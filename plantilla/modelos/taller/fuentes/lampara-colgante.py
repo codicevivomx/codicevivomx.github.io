@@ -10,7 +10,7 @@ La salida (rincon-mesa.glb, horneado, PNG) la hace rincon.py, que llama a constr
 En vivo (MCP de Blender) se ejecuta este mismo archivo con ETAPA en el namespace.
 Arma la escena «Taller_lampara»; no toca otras escenas.
 
-Pantalla cónica de lámina esmaltada (verde por fuera, crema por dentro, 46 cm de boca), foco a la vista,
+Pantalla cónica de lámina esmaltada (verde por fuera, crema por dentro, 46 cm de boca, a 1.1 m sobre la cubierta), foco a la vista,
 cable de 1.3 m y florón. Centrada sobre la mesa (x = y = 0). FOCO es donde rincon.py pone la luz cálida.
 """
 import bpy, os, sys, importlib
@@ -26,12 +26,12 @@ import comun
 importlib.reload(comun)
 
 ETAPAS = ["pantalla", "foco", "cable"]
-Z_BOCA, Z_CIMA = 1.55, 1.78        # 65 cm sobre la mesa
+Z_BOCA, Z_CIMA = 2.00, 2.23        # boca de la pantalla a 1.10 m sobre la cubierta (0.90)
 R_BOCA, R_CIMA = 0.23, 0.065
 LAMINA = 0.004
 CABLE = 1.30
 N = 24
-FOCO = (0.0, 0.0, 1.635)           # centro del foco
+FOCO = (0.0, 0.0, 2.085)           # centro del foco
 R_FOCO = 0.048
 
 

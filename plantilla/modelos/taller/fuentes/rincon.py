@@ -49,19 +49,20 @@ ETAPAS = ["piezas", "uv", "horneado"]
 ATLAS = 2048
 FRANJA = 0.975                   # u desde donde empieza la franja reservada del foco
 MUESTRAS = 1024
-LUZ_CALIDA = {"color": (1.0, 0.76, 0.50), "potencia": 75.0, "radio": 0.015}   # radio chico: sombra nítida
+LUZ_CALIDA = {"color": (1.0, 0.76, 0.50), "potencia": 38.0, "radio": 0.015}   # radio chico: sombra nítida
 # Portón en la diagonal del frente (+X, -Y): ilumina los dos cantos que ve la cámara (brillo del bisel).
-LUZ_FRIA = {"color": (0.70, 0.82, 1.0), "potencia": 50.0, "tam": (2.6, 2.0),
+LUZ_FRIA = {"color": (0.70, 0.82, 1.0), "potencia": 90.0, "tam": (2.6, 2.0),
             "pos": (2.7, -2.7, 1.5), "mira": (-0.69, 0.69, -0.22)}
 # Rebote de los muros del garaje (irán en -X y +Y): área tenue y baja que aclara bajo la mesa.
-REBOTE = {"color": (0.95, 0.90, 0.84), "potencia": 12.0, "tam": (3.0, 1.2), "pos": (-3.0, 0.4, 0.6),
+REBOTE = {"color": (0.95, 0.90, 0.84), "potencia": 25.0, "tam": (3.0, 1.2), "pos": (-3.0, 0.4, 0.6),
           "giro_y": radians(-90)}
-AMBIENTE = {"color": (0.60, 0.62, 0.66), "fuerza": 0.30}
+AMBIENTE = {"color": (0.60, 0.62, 0.66), "fuerza": 0.60}
 AO_DISTANCIA, AO_FUERZA = 0.35, 0.65     # contacto: patas, travesaños, bajo la repisa y el diorama
 # Curva de tono del atlas: A·x / (1 + x/B). Deja un foco fuerte (sombra nítida de la mesa en el piso)
 # sin quemar la cubierta que tiene justo abajo.
-TONO = (1.10, 2.0)
-VETA = (0.90, 1.04)                      # rango de la veta (multiplica la luz de la madera)
+TONO = (1.0, 4.0)
+VETA = (0.91, 1.09)                      # veta ±9 % (multiplica la luz de la madera)
+PORO = (0.96, 1.03)                      # poro fino encima de la veta
 BLEND = os.path.join(os.path.expanduser("~"), "Documents", "codice-blender", "taller", "rincon.blend")
 
 
@@ -329,7 +330,24 @@ def material_veta():
     rango.inputs["From Max"].default_value = 1.05
     rango.inputs["To Min"].default_value = VETA[0]
     rango.inputs["To Max"].default_value = VETA[1]
-    L(rango.outputs["Result"], em.inputs["Color"])
+    # Poro fino: ruido muy alargado a lo largo de X (rayitas de 1-3 mm), multiplica entre PORO[0] y PORO[1].
+    fino = nodo(nt, "ShaderNodeMapping")
+    fino.inputs["Scale"].default_value = (0.12, 1.0, 1.0)
+    L(pos, fino.inputs["Vector"])
+    poro = nodo(nt, "ShaderNodeTexNoise")
+    poro.inputs["Scale"].default_value = 320.0
+    poro.inputs["Detail"].default_value = 0.0
+    L(fino.outputs[0], poro.inputs["Vector"])
+    rango_p = nodo(nt, "ShaderNodeMapRange")
+    L(poro.outputs["Fac"], rango_p.inputs["Value"])
+    rango_p.inputs["From Min"].default_value = 0.35
+    rango_p.inputs["From Max"].default_value = 0.65
+    rango_p.inputs["To Min"].default_value = PORO[0]
+    rango_p.inputs["To Max"].default_value = PORO[1]
+    junto = nodo(nt, "ShaderNodeMath", operation="MULTIPLY")
+    L(rango.outputs["Result"], junto.inputs[0])
+    L(rango_p.outputs["Result"], junto.inputs[1])
+    L(junto.outputs[0], em.inputs["Color"])
     return m
 
 
@@ -439,7 +457,7 @@ def hornear(sc, ob, muestras, manchas):
 SONDA = {"mesa_foco": ("madera", -0.45, 0.15), "mesa_orilla": ("madera", -0.9, -0.4),
          "tapete": ("tapete", 0.05, -0.15), "piso_porton": ("concreto", 1.7, -1.0),
          "piso_fondo": ("concreto", -1.6, 1.1), "piso_bajo_mesa": ("concreto", -0.2, 0.1),
-         "piso_luz_foco": ("concreto", -0.6, -1.35), "piso_sombra_foco": ("concreto", -0.6, -0.85), "entrepano": ("madera_oscura", -0.5, 0.0)}
+         "piso_luz_foco": ("concreto", -0.6, -1.3), "piso_sombra_foco": ("concreto", -0.6, -0.6), "entrepano": ("madera_oscura", -0.5, 0.0)}
 
 
 def sondear(ob, img):

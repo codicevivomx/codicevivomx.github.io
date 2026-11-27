@@ -37,12 +37,12 @@ def _paleta_de(ruta):
 PALETA_MESA = _paleta_de(os.path.join(MODELOS, "mesa", "fuentes", "mesa.py"))
 TALLER = {
     # Concreto pulido, sin textura fotográfica: la losa, sus cantos y la junta (las manchas van horneadas).
-    "concreto": "B8B3AA", "concreto_canto": "A29D94", "junta": "8F8A81",
-    # Mesa: roble claro apagado (cara, bisel que atrapa la luz, cantos) y entrepaño de roble más oscuro.
+    "concreto": "C9C4BB", "concreto_canto": "ADA89F", "junta": "9A958C",
+    # Mesa: madera cálida (cara, bisel que atrapa la luz, cantos) y entrepaño más oscuro.
     # La veta no es color: sale en el horneado (rincon.py, pase «variación»).
-    "madera": "C9B79A", "madera_bisel": "DDCFB6", "madera_canto": "AE9B7E", "madera_oscura": "8E7B62",
+    "madera": "C59A6B", "madera_bisel": "E0BE94", "madera_canto": "A67B50", "madera_oscura": "87613F",
     # Tapete de corte verde con su retícula.
-    "tapete": "2F7A5A", "tapete_linea": "79B898",
+    "tapete": "23875A", "tapete_linea": "8FD1AE",
     # Lámpara industrial: esmalte verde por fuera, crema por dentro (crema y foco ya vienen de la mesa).
     "esmalte": "2F5E50",
 }

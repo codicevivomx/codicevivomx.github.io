@@ -203,6 +203,12 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
     para tener un foco fuerte (sombra nítida de la mesa en el piso, borde 0.54 vs 0.26) sin quemar la cubierta.
     Menos rebote y ambiente. Números: rincón 1 732 tri; **4 draw calls, 12 254 triángulos**. Atlas 222 KB (la veta
     y el AO pesan más que la v1).
+  - Lote 2.2, ajuste de look (rama `taller/lote-2-2`, 27-nov-2026, **en espera de OK de Gato**): Gato prefiere los
+    colores de la v1. Madera cálida un pelo menos saturada (`C59A6B`, filo `E0BE94`), concreto claro (`C9C4BB`),
+    tapete verde intenso (`23875A`). Se conservan AO, canto redondo con filo claro y manchas tenues. Madera con veta
+    ±9 % + poro fino (ruido alargado, 0.96-1.03), horneados en el pase EMIT. Luz de vuelta a niveles de la v1 (más
+    ambiente y rebote, curva de tono suave 1.0·x/(1+x/4)). Pantalla de la lámpara a 1.1 m sobre la cubierta (boca en
+    z = 2.0; florón en 3.6). Números: **4 draw calls, 12 254 triángulos**; atlas 199 KB.
   Ojo: gltfpack cuantiza los dos UV con los mismos límites y pone KHR_texture_transform solo en la paleta; el lightmap
   y el toon copian esa transformación. `OrbitControls.js` r187 agregado a `assets/js/vendor/three-r187/addons/controls/`.
 - [x] Láminas 2.0, piloto tiro parabólico (17-nov-2026, ronda 1, **en espera de OK de Gato**). Diseño: `docs/diseno-laminas-2.md`.
