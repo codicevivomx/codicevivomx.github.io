@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Comprime los .glb del rincón del taller con meshopt (gltfpack 1.3.0, MIT, de meshoptimizer).
+# Correr DESPUÉS de regenerar con Blender (diorama.py y rincon.py exportan sin comprimir):
+#     bash plantilla/modelos/taller/fuentes/comprimir.sh
+# -cc: compresión meshopt alta · -kn: conserva nombres de nodos (Rincon, ancla_diorama, Diorama, Detalle)
+# -km: conserva materiales · -ke: conserva extras (intensidad_luz del lightmap)
+# -kv: conserva atributos aunque ningún material los use (el UV «lightmap», TEXCOORD_1, lo usa ver.html).
+# Las páginas los leen con GLTFLoader.setMeshoptDecoder (assets/js/vendor/three-r187/addons/libs/).
+set -e
+cd "$(dirname "$0")/.."
+for m in rincon-mesa diorama-caida-libre; do
+  if grep -q EXT_meshopt_compression "$m.glb"; then   # ya comprimido: recomprimir acumula error
+    echo "$m.glb: ya estaba comprimido (regenéralo con Blender para volver a comprimir)"; continue
+  fi
+  npx --yes gltfpack@1.3.0 -i "$m.glb" -o "$m.glb" -cc -kn -km -ke -kv
+  echo "$m.glb: $(wc -c < "$m.glb") B"
+done

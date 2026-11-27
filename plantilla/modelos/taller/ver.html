@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller · rincón de la mesa (look dev)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #e9e6e0; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #hud { position: fixed; left: 10px; top: 10px; padding: 8px 10px; border-radius: 8px;
+    background: rgba(34, 33, 43, .82); color: #fff4d6; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace;
+    white-space: pre; pointer-events: none; }
+  #hud b { color: #3fbf8c; font-weight: 600; }
+  #aviso { position: fixed; inset: 0; display: grid; place-items: center; color: #22212b;
+    font: 14px system-ui, sans-serif; }
+  .captura #hud { display: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "../../../assets/js/vendor/three-r187/three.module.min.js",
+    "three/addons/": "../../../assets/js/vendor/three-r187/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="aviso">Cargando el rincón…</div>
+<div id="hud"></div>
+<script type="module">
+// Rincón de la mesa del Taller Códice Vivo (lote 2.1 «look dev»).
+// Taller «táctil»: rincon-mesa.glb (1 malla, 1 material) con color de paleta.png (UV 0) por luz horneada
+// (rincon-mesa-luz.webp, UV 1) en MeshBasicMaterial: sin luces en tiempo real.
+// Diorama: toon de 2 tonos + contorno (toon-paleta.js). Cámara ortográfica en dirección (1, 0.95, 1).
+// ?captura → sin HUD, tamaño fijo y fondo listo para rincon-mesa.png (fuentes/captura.sh).
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { ajustarContorno } from "../../interactivos/caida-libre/taller/toon.js";
+import { estilizarDiorama, texturaPaleta } from "./toon-paleta.js";
+
+const params = new URLSearchParams(location.search);
+const captura = params.has("captura");
+if (captura) document.body.classList.add("captura");
+const DIR = new THREE.Vector3(1, 0.95, 1).normalize();
+const hud = document.getElementById("hud");
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: captura });
+renderer.setPixelRatio(captura ? 1 : Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0xe9e6e0);
+document.body.appendChild(renderer.domElement);
+const escena = new THREE.Scene();
+const camara = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+const controles = new OrbitControls(camara, renderer.domElement);
+controles.enableDamping = true;
+controles.screenSpacePanning = true;
+
+const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const [gRincon, gDiorama, luz] = await Promise.all([
+  cargador.loadAsync("rincon-mesa.glb"),
+  cargador.loadAsync("diorama-caida-libre.glb"),
+  new THREE.TextureLoader().loadAsync("rincon-mesa-luz.webp"),
+]);
+document.getElementById("aviso").remove();
+
+// Rincón: color de paleta × luz horneada.
+const rincon = gRincon.scene;
+const nodo = rincon.getObjectByName("Rincon");
+const intensidad = nodo.userData.intensidad_luz ?? 1;
+luz.flipY = false;                       // convención de UV de glTF
+luz.colorSpace = THREE.SRGBColorSpace;   // el atlas se guardó en sRGB
+luz.channel = 1;                         // UV «lightmap» (TEXCOORD_1)
+rincon.traverse((o) => {
+  if (!o.isMesh) return;
+  const mapa = o.material.map;
+  // gltfpack cuantiza los dos UV con los mismos límites y guarda la corrección (KHR_texture_transform)
+  // solo en la textura de paleta: el lightmap usa la misma.
+  luz.offset.copy(mapa.offset); luz.repeat.copy(mapa.repeat); luz.rotation = mapa.rotation; luz.center.copy(mapa.center);
+  o.material = new THREE.MeshBasicMaterial({
+    map: texturaPaleta(mapa), lightMap: luz,
+    lightMapIntensity: intensidad * Math.PI,   // MeshBasicMaterial divide la luz del lightMap entre π
+  });
+});
+escena.add(rincon);
+
+// Diorama sobre el tapete (nodo «ancla_diorama»).
+const diorama = gDiorama.scene;
+const trisDiorama = estilizarDiorama(diorama);
+rincon.getObjectByName("ancla_diorama").add(diorama);
+
+// Cámara: mira al centro del rincón desde DIR; el encuadre cubre los vértices reales del rincón
+// (las esquinas de su caja dejan mucho aire arriba: allá solo llega el cable).
+const caja = new THREE.Box3().setFromObject(rincon);
+const centro = caja.getCenter(new THREE.Vector3());
+camara.position.copy(centro).addScaledVector(DIR, 30);
+camara.lookAt(centro);
+camara.updateMatrixWorld();
+const enCam = new THREE.Box3(), p = new THREE.Vector3();
+rincon.updateMatrixWorld(true);
+rincon.traverse((o) => {
+  if (!o.isMesh) return;
+  const pos = o.geometry.attributes.position;
+  for (let i = 0; i < pos.count; i++)
+    enCam.expandByPoint(p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).applyMatrix4(camara.matrixWorldInverse));
+});
+// Corre cámara y objetivo para que la caja proyectada quede al centro de la pantalla.
+const mitad = enCam.getCenter(new THREE.Vector3());
+const corrimiento = new THREE.Vector3(mitad.x, mitad.y, 0).applyMatrix3(new THREE.Matrix3().setFromMatrix4(camara.matrixWorld));
+centro.add(corrimiento); camara.position.add(corrimiento);
+controles.target.copy(centro);
+const ancho = (enCam.max.x - enCam.min.x) / 2 * 1.04;
+const alto = (enCam.max.y - enCam.min.y) / 2 * 1.04;
+// ?zoom=3&objetivo=diorama: acercamiento para revisar (también en la captura).
+if (params.get("objetivo") === "diorama") {
+  const d = new THREE.Box3().setFromObject(diorama).getCenter(new THREE.Vector3());
+  camara.position.add(d.clone().sub(centro)); centro.copy(d); controles.target.copy(d);
+}
+camara.zoom = Number(params.get("zoom")) || 1;
+
+function tamano() {
+  const w = captura ? 1600 : innerWidth, h = captura ? 1000 : innerHeight;
+  renderer.setSize(w, h, !captura);
+  const asp = w / h;
+  const mitadAlto = Math.max(alto, ancho / asp);
+  camara.left = -mitadAlto * asp; camara.right = mitadAlto * asp;
+  camara.top = mitadAlto; camara.bottom = -mitadAlto;
+  camara.updateProjectionMatrix();
+  ajustarContorno(renderer, 1.5);
+}
+addEventListener("resize", tamano);
+tamano();
+
+// Contador: fps (promedio de 0.5 s), llamadas de dibujo y triángulos del último cuadro.
+let cuadros = 0, t0 = performance.now(), fps = 0;
+function bucle(t) {
+  controles.update();
+  renderer.render(escena, camara);
+  cuadros++;
+  if (t - t0 > 500) { fps = cuadros * 1000 / (t - t0); cuadros = 0; t0 = t; }
+  const r = renderer.info.render;
+  hud.innerHTML = `<b>${fps.toFixed(0)}</b> fps\n${r.calls} draw calls\n${r.triangles.toLocaleString("es-MX")} triángulos` +
+    `\n<span style="opacity:.6">diorama ${trisDiorama.toLocaleString("es-MX")} tri (+ contorno)</span>`;
+  requestAnimationFrame(bucle);
+}
+requestAnimationFrame(bucle);
+window.listo = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+"""
+comun.py — Piezas compartidas por los scripts del rincón del taller (Lote 2.1 «look dev»).
+No construye nada por sí solo: lo importan piso.py, mesa.py, lampara-colgante.py, rincon.py y diorama.py.
+
+PALETA: la de plantilla/modelos/mesa/fuentes/mesa.py (se lee de ese archivo, no se copia) más los colores
+del taller (concreto, madera, tapete, esmalte). El diorama usa además los colores de la avioneta y de la
+persona (leídos de caida-libre/fuentes/avioneta.py y persona.py).
+
+Color base = textura de paleta de 256 px (paleta.png): 16 × 16 celdas de 16 px, un color por celda.
+Cada cara lleva en su UV «paleta» el centro de la celda de su color; así todo el rincón comparte un
+solo material (pocas llamadas de dibujo).
+
+Escala 1 u = 1 m. Ejes de Blender: Z arriba. La cámara del rincón mira desde (1, -1, 0.95) en Blender
+= (1, 0.95, 1) en three.js (+Y arriba); los muros del garaje irán en -X y +Y.
+"""
+import bpy, bmesh, ast, os, sys, math
+from math import radians, sin, cos, pi
+from mathutils import Vector, Matrix
+
+try:
+    AQUI = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    AQUI = os.getcwd()
+SALIDA = os.path.dirname(AQUI)          # plantilla/modelos/taller
+MODELOS = os.path.dirname(SALIDA)       # plantilla/modelos
+
+
+def _paleta_de(ruta):
+    """Lee el diccionario PALETA de otro script sin ejecutarlo."""
+    arbol = ast.parse(open(ruta, encoding="utf-8").read())
+    for n in arbol.body:
+        if isinstance(n, ast.Assign) and any(getattr(t, "id", None) == "PALETA" for t in n.targets):
+            return ast.literal_eval(n.value)
+    raise KeyError(f"sin PALETA en {ruta}")
+
+
+PALETA_MESA = _paleta_de(os.path.join(MODELOS, "mesa", "fuentes", "mesa.py"))
+TALLER = {
+    # Concreto pulido, sin textura fotográfica: la losa, sus cantos y la junta (las manchas van horneadas).
+    "concreto": "B8B3AA", "concreto_canto": "A29D94", "junta": "8F8A81",
+    # Mesa: roble claro apagado (cara, bisel que atrapa la luz, cantos) y entrepaño de roble más oscuro.
+    # La veta no es color: sale en el horneado (rincon.py, pase «variación»).
+    "madera": "C9B79A", "madera_bisel": "DDCFB6", "madera_canto": "AE9B7E", "madera_oscura": "8E7B62",
+    # Tapete de corte verde con su retícula.
+    "tapete": "2F7A5A", "tapete_linea": "79B898",
+    # Lámpara industrial: esmalte verde por fuera, crema por dentro (crema y foco ya vienen de la mesa).
+    "esmalte": "2F5E50",
+}
+PALETA = {**PALETA_MESA, **TALLER}
+PALETA_CAIDA = {**_paleta_de(os.path.join(MODELOS, "caida-libre", "fuentes", "avioneta.py")),
+                **_paleta_de(os.path.join(MODELOS, "caida-libre", "fuentes", "persona.py"))}
+
+# Celdas: primero la paleta del taller, luego los colores de caída libre que no estén repetidos.
+CELDAS = []
+for _h in list(PALETA.values()) + list(PALETA_CAIDA.values()):
+    if _h.upper() not in CELDAS:
+        CELDAS.append(_h.upper())
+assert len(CELDAS) <= 256, len(CELDAS)
+LADO_PALETA, POR_FILA = 256, 16
+
+
+def lineal(h):
+    out = []
+    for k in (0, 2, 4):
+        c = int(h[k:k + 2], 16) / 255
+        out.append(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
+    return out
+
+
+def hex_de(lin):
+    """Color lineal (Blender) → «RRGGBB» en sRGB."""
+    s = ""
+    for c in lin[:3]:
+        c = max(0.0, min(1.0, c))
+        c = c * 12.92 if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+        s += f"{round(c * 255):02X}"
+    return s
+
+
+def uv_celda(h):
+    """Centro de la celda del color «h» (UV de Blender: v hacia arriba, fila 0 abajo)."""
+    i = CELDAS.index(h.upper())
+    return ((i % POR_FILA) + 0.5) / POR_FILA, ((i // POR_FILA) + 0.5) / POR_FILA
+
+
+def escribir_paleta(ruta):
+    """paleta.png de 256 px. Celdas sin uso en gris medio."""
+    n = LADO_PALETA
+    img = bpy.data.images.get("paleta") or bpy.data.images.new("paleta", n, n, alpha=False)
+    if tuple(img.size) != (n, n):
+        img.scale(n, n)
+    img.colorspace_settings.name = "sRGB"
+    lado = n // POR_FILA
+    px = [0.5] * (n * n * 4)
+    for i, h in enumerate(CELDAS):
+        cx, cy = (i % POR_FILA) * lado, (i // POR_FILA) * lado
+        rgb = [int(h[k:k + 2], 16) / 255 for k in (0, 2, 4)]   # imagen de 8 bits: valores tal cual (sRGB)
+        for y in range(cy, cy + lado):
+            for x in range(cx, cx + lado):
+                j = (y * n + x) * 4
+                px[j:j + 4] = rgb + [1.0]
+    for j in range(3, len(px), 4):
+        px[j] = 1.0
+    img.pixels.foreach_set(px)
+    img.filepath_raw = ruta
+    img.file_format = "PNG"
+    img.save()
+    img.filepath = ruta
+    img.reload()
+    return img
+
+
+def material(nombre, paleta=None):
+    """Material de construcción: un color de la paleta (para revisar en Blender y para el rebote al hornear)."""
+    paleta = paleta or PALETA
+    m = bpy.data.materials.get(nombre) or bpy.data.materials.new(nombre)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if b is None:
+        b = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+        nt.links.new(b.outputs[0], out.inputs[0])
+    col = (*lineal(paleta[nombre]), 1.0)
+    b.inputs["Base Color"].default_value = col
+    b.inputs["Roughness"].default_value = 0.85
+    b.inputs["Metallic"].default_value = 0.0
+    m.diffuse_color = col
+    m["hex"] = paleta[nombre].upper()
+    return m
+
+
+def material_paleta(nombre, img):
+    """Material final de una pieza fusionada: color base = paleta.png por el UV «paleta» (celda nítida)."""
+    m = bpy.data.materials.get(nombre) or bpy.data.materials.new(nombre)
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        if n.type not in ("OUTPUT_MATERIAL",):
+            nt.nodes.remove(n)
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    b = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    b.inputs["Roughness"].default_value = 0.85
+    tx = nt.nodes.new("ShaderNodeTexImage")
+    tx.image = img
+    tx.interpolation = "Closest"
+    tx.name = "paleta"
+    uv = nt.nodes.new("ShaderNodeUVMap")
+    uv.uv_map = "paleta"
+    nt.links.new(uv.outputs[0], tx.inputs[0])
+    nt.links.new(tx.outputs[0], b.inputs["Base Color"])
+    nt.links.new(b.outputs[0], out.inputs[0])
+    return m
+
+
+# ---------------------------------------------------------------- construcción
+class Pieza:
+    """bmesh + materiales por nombre de la paleta. Cajas con bisel, troncos de cono, esferas."""
+
+    def __init__(s):
+        s.bm = bmesh.new()
+        s.mats = []
+
+    def mi(s, n):
+        if n not in s.mats:
+            s.mats.append(n)
+        return s.mats.index(n)
+
+    def _agregar(s, tmp):
+        me = bpy.data.meshes.new("_tmp")
+        tmp.to_mesh(me)
+        tmp.free()
+        s.bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
+
+    def caja(s, c, t, mat, bisel=0.0, mat_canto=None, suave=False, sin_abajo=False, segmentos=1, mat_bisel=None):
+        """Caja centrada en c, tamaño t. mat_canto: color de las caras que no miran arriba (cantos y bisel).
+        sin_abajo: sin la cara de abajo (apoyada en el piso: nunca se ve y no gasta atlas).
+        segmentos > 1: bisel redondo con sombreado suave; mat_bisel: color de sus caras altas (0.2 < n.z < 0.95)."""
+        tmp = bmesh.new()
+        bmesh.ops.create_cube(tmp, size=1.0)
+        for v in tmp.verts:
+            v.co = Vector((c[0] + v.co.x * t[0], c[1] + v.co.y * t[1], c[2] + v.co.z * t[2]))
+        if bisel:
+            bmesh.ops.bevel(tmp, geom=tmp.edges[:], offset=bisel, offset_type="OFFSET", segments=segmentos,
+                            profile=0.5, affect="EDGES", clamp_overlap=True)
+        tmp.normal_update()
+        if sin_abajo:
+            bmesh.ops.delete(tmp, geom=[f for f in tmp.faces if f.normal.z < -0.99], context="FACES_ONLY")
+        for f in tmp.faces:
+            nz = f.normal.z
+            arriba = nz > 0.95 if segmentos > 1 else nz > 0.9
+            plano = max(abs(f.normal.x), abs(f.normal.y), abs(nz)) > 0.99
+            if arriba or not mat_canto:
+                m = mat
+            elif mat_bisel and 0.2 < nz <= 0.95:
+                m = mat_bisel
+            else:
+                m = mat_canto
+            f.material_index = s.mi(m)
+            f.smooth = suave or (segmentos > 1 and not plano)
+        s._agregar(tmp)
+
+    def tronco(s, c, r0, r1, h, n, mat, tapa0=True, tapa1=True, mat_tapa=None, suave=True, eje="Z", invertir=False):
+        """Tronco de cono (cilindro si r0 = r1) desde c (base, radio r0) hasta c + h (radio r1)."""
+        tmp = bmesh.new()
+        a0 = [tmp.verts.new((r0 * cos(2 * pi * k / n), r0 * sin(2 * pi * k / n), 0)) for k in range(n)]
+        a1 = [tmp.verts.new((r1 * cos(2 * pi * k / n), r1 * sin(2 * pi * k / n), h)) for k in range(n)]
+        for k in range(n):
+            q = (a0[k], a0[(k + 1) % n], a1[(k + 1) % n], a1[k])
+            f = tmp.faces.new(tuple(reversed(q)) if invertir else q)
+            f.material_index = s.mi(mat)
+            f.smooth = suave
+        for anillo, ok, inv in ((a0, tapa0, True), (a1, tapa1, False)):
+            if ok and (r0 if anillo is a0 else r1) > 0:
+                f = tmp.faces.new(list(reversed(anillo)) if inv != invertir else anillo)
+                f.material_index = s.mi(mat_tapa or mat)
+                f.smooth = False
+        if eje == "X":
+            bmesh.ops.rotate(tmp, verts=tmp.verts[:], matrix=Matrix.Rotation(pi / 2, 3, "Y"))
+        elif eje == "Y":
+            bmesh.ops.rotate(tmp, verts=tmp.verts[:], matrix=Matrix.Rotation(-pi / 2, 3, "X"))
+        bmesh.ops.translate(tmp, verts=tmp.verts[:], vec=Vector(c))
+        s._agregar(tmp)
+
+    def esfera(s, c, r, mat, seg=12, anillos=8, escala=(1, 1, 1)):
+        tmp = bmesh.new()
+        bmesh.ops.create_uvsphere(tmp, u_segments=seg, v_segments=anillos, radius=r)
+        for v in tmp.verts:
+            v.co = Vector((c[0] + v.co.x * escala[0], c[1] + v.co.y * escala[1], c[2] + v.co.z * escala[2]))
+        for f in tmp.faces:
+            f.material_index = s.mi(mat)
+            f.smooth = True
+        s._agregar(tmp)
+
+    def poligono(s, pts, z, mat):
+        """Cara plana horizontal (mira arriba) con los puntos (x, y) en orden antihorario."""
+        tmp = bmesh.new()
+        vs = [tmp.verts.new((x, y, z)) for x, y in pts]
+        f = tmp.faces.new(vs)
+        f.material_index = s.mi(mat)
+        f.smooth = False
+        bmesh.ops.triangulate(tmp, faces=[f])
+        s._agregar(tmp)
+
+    def objeto(s, nombre, col, paleta=None):
+        bm = s.bm
+        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-6)
+        bm.normal_update()
+        me = bpy.data.meshes.new(nombre)
+        bm.to_mesh(me)
+        bm.free()
+        for n in s.mats:
+            me.materials.append(material(n, paleta))
+        ob = bpy.data.objects.new(nombre, me)
+        col.objects.link(ob)
+        return ob
+
+
+# ---------------------------------------------------------------- escena
+def preparar_escena(nombre):
+    """Escena propia y activa. El exportador glTF corre en la escena activa
+    (con temp_override(scene=...) Blender 5.2 se cae al evaluar el depsgraph)."""
+    if bpy.app.background:
+        # blender -b --factory-startup: la escena de fábrica es desechable; se vacía y se renombra.
+        sc = bpy.context.scene
+        for o in list(sc.objects):
+            bpy.data.objects.remove(o, do_unlink=True)
+        sc.name = nombre
+    else:
+        sc = bpy.data.scenes.get(nombre) or bpy.data.scenes.new(nombre)
+    sc.unit_settings.system = "METRIC"
+    sc.unit_settings.scale_length = 1.0
+    if bpy.context.window is not None and bpy.context.window.scene != sc:
+        bpy.context.window.scene = sc
+    return sc
+
+
+def coleccion(sc, nombre):
+    col = bpy.data.collections.get(nombre)
+    if col is None:
+        col = bpy.data.collections.new(nombre)
+    if col.name not in sc.collection.children:
+        sc.collection.children.link(col)
+    for o in list(col.all_objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    for d in (bpy.data.meshes, bpy.data.cameras, bpy.data.lights, bpy.data.armatures):
+        for x in list(d):
+            if x.users == 0:
+                d.remove(x)
+    return col
+
+
+def leer_args(etapas):
+    """ETAPA / EXPORTAR en el namespace (MCP) o «-- --etapa X --sin-exportar» en la línea de comandos."""
+    g = sys.modules["__main__"].__dict__
+    etapa = g.get("ETAPA") or etapas[-1]
+    exportar = g.get("EXPORTAR", True)
+    if "--" in sys.argv:
+        a = sys.argv[sys.argv.index("--") + 1:]
+        if "--etapa" in a:
+            etapa = a[a.index("--etapa") + 1]
+        if "--sin-exportar" in a:
+            exportar = False
+    if etapa not in etapas:
+        raise ValueError(f"etapa «{etapa}»: usa una de {etapas}")
+    return etapa, exportar
+
+
+def triangulos(ob, dg=None):
+    dg = dg or bpy.context.evaluated_depsgraph_get()
+    oe = ob.evaluated_get(dg)
+    me = oe.to_mesh()
+    n = sum(len(p.vertices) - 2 for p in me.polygons)
+    oe.to_mesh_clear()
+    return n
+
+
+def unir(objs, nombre):
+    """Une mallas con el operador join (conserva normales propias de los .glb importados)."""
+    objs = [o for o in objs if o.type == "MESH"]
+    activo = objs[0]
+    with bpy.context.temp_override(active_object=activo, object=activo,
+                                   selected_objects=objs, selected_editable_objects=objs):
+        bpy.ops.object.join()
+    activo.name = nombre
+    activo.data.name = nombre
+    return activo
+
+
+def a_paleta(ob, mat_final, quitar_uv=True, por_nombre=None):
+    """UV «paleta» por cara según el color de su material; después, un solo material.
+    por_nombre: {nombre de material: hex} para los .glb importados (el nombre sin «.001»)."""
+    me = ob.data
+    cols = []
+    for m in me.materials:
+        h = m.get("hex") if m else None
+        if not h and m and por_nombre:
+            h = por_nombre.get(m.name.split(".")[0])
+        if not h:
+            b = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if m and m.node_tree else None
+            lin = b.inputs["Base Color"].default_value if b else (m.diffuse_color if m else (0.5, 0.5, 0.5, 1))
+            h = hex_de(lin)
+        cols.append(uv_celda(h) if h.upper() in CELDAS else f"color {h} del material «{m.name if m else '-'}»")
+    if quitar_uv:
+        while me.uv_layers:
+            me.uv_layers.remove(me.uv_layers[0])
+    uv = me.uv_layers.get("paleta") or me.uv_layers.new(name="paleta")
+    datos = [0.0] * (len(me.loops) * 2)
+    for p in me.polygons:
+        if isinstance(cols[p.material_index], str):      # solo es error si alguna cara lo usa
+            raise KeyError(cols[p.material_index] + " no está en la paleta")
+        u, v = cols[p.material_index]
+        for li in p.loop_indices:
+            datos[2 * li], datos[2 * li + 1] = u, v
+    uv.data.foreach_set("uv", datos)
+    me.uv_layers.active = uv
+    uv.active_render = True
+    me.materials.clear()
+    me.materials.append(mat_final)
+    me.polygons.foreach_set("material_index", [0] * len(me.polygons))
+    me.update()
+
+
+def exportar_glb(sc, raiz, ruta):
+    vl = sc.view_layers[0]
+    for o in sc.objects:
+        o.select_set(False, view_layer=vl)
+    for o in [raiz] + list(raiz.children_recursive):
+        o.select_set(True, view_layer=vl)
+    if bpy.context.scene != sc:
+        raise RuntimeError(f"La escena «{sc.name}» debe estar activa para exportar.")
+    bpy.ops.export_scene.gltf(
+        filepath=ruta, export_format="GLB", use_selection=True, export_yup=True,
+        export_apply=True, export_animations=False, export_cameras=False,
+        export_lights=False, export_extras=True, export_image_format="AUTO")

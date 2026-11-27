@@ -184,6 +184,27 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
 - [ ] Unificar three.js: las láminas anteriores usan `assets/js/vendor/three.min.js` (r187, sin módulos). La lámina del
   taller y la copia de `ver.html` pueden usar `assets/js/vendor/three-r187/` (módulos); `ver.html` sigue con CDN.
   Llevar `taller/toon.js` (toon de 2 tonos + contorno) a pieza compartida para las siguientes láminas 3D.
+- [x] Taller Códice Vivo · Fase 2, lote 2.1 «look dev» (27-nov-2026, **en espera de OK de Gato**): un rincón terminado
+  del garaje (losa 4 × 3 m, mesa 2 × 1 × 0.9 m con tapete, lámpara colgante y el diorama de caída libre) en
+  `plantilla/modelos/taller/`. Fuentes bpy en `fuentes/` (piso, mesa, lampara-colgante, diorama, `rincon.py` que funde,
+  hornea y exporta; `comun.py` con la PALETA de `modelos/mesa/fuentes/mesa.py` + concreto/madera/tapete/esmalte).
+  Orden: `diorama.py` → `rincon.py` → `comprimir.sh` → `captura.sh` (PNG = captura de `ver.html` con Chrome sin ventana).
+  Taller táctil: 1 malla, 1 material; color de `paleta.png` (256 px, UV 0) × luz horneada en Cycles (foco cálido +
+  portón frío por +X + rebote de muros, UV «lightmap», atlas 2048 → `rincon-mesa-luz.webp`, 95 KB, guardado en sRGB
+  dividido entre `intensidad_luz` de los extras). Manchas, junta y retícula del tapete son «calcas»: toman la luz de la
+  cara de abajo. Diorama sin hornear: avioneta 1:20 de 3/4, maniquí en el estribo (pose «parada», 92 %), 4 nubes;
+  toon de 2 tonos + contorno con `toon-paleta.js` (shader de `taller/toon.js` leyendo la paleta). Números: rincón
+  1 630 tri, diorama 5 772 tri; en pantalla **4 draw calls y 12 152 triángulos** (con contorno). Peso: 26 KB + 50 KB
+  de .glb + 95 KB de luz. fps sin medir en navegador real (el contador está en `ver.html`).
+  - v2 «look» (27-nov-2026, **en espera de OK de Gato**): roble claro apagado (`madera`, `madera_bisel`,
+    `madera_canto`, `madera_oscura` nuevas en `comun.py`); canto redondo de 1.8 cm en 3 segmentos con brillo
+    (portón movido a la diagonal del frente). Atlas = luz × AO (35 cm, fuerza 0.65) × pase EMIT de variación (veta
+    procedural ±5 % y manchas del piso suaves, ya sin geometría: `piso.MANCHAS`), con curva de tono A·x/(1+x/B)
+    para tener un foco fuerte (sombra nítida de la mesa en el piso, borde 0.54 vs 0.26) sin quemar la cubierta.
+    Menos rebote y ambiente. Números: rincón 1 732 tri; **4 draw calls, 12 254 triángulos**. Atlas 222 KB (la veta
+    y el AO pesan más que la v1).
+  Ojo: gltfpack cuantiza los dos UV con los mismos límites y pone KHR_texture_transform solo en la paleta; el lightmap
+  y el toon copian esa transformación. `OrbitControls.js` r187 agregado a `assets/js/vendor/three-r187/addons/controls/`.
 - [x] Láminas 2.0, piloto tiro parabólico (17-nov-2026, ronda 1, **en espera de OK de Gato**). Diseño: `docs/diseno-laminas-2.md`.
   Piezas compartidas en `plantilla/laminas2/` (módulos ES + `laminas2.css` + `fuentes/caveat-700.woff2`): `tiempo.js`,
   `prediccion.js`, `cuaderno.js`, `herramientas.js`, `escenas.js` (selector + ayudantes de tinta), `practica.js` (motor de retos

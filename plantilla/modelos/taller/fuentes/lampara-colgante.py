@@ -1,0 +1,72 @@
+"""
+lampara-colgante.py — Fuente de verdad de la lámpara industrial colgante del rincón (Taller Códice Vivo, lote 2.1).
+
+Solo la pieza (para revisarla):
+    blender -b --factory-startup -P plantilla/modelos/taller/fuentes/lampara-colgante.py
+Opciones (después de "--"):
+    --etapa <pantalla|foco|cable>   construye hasta esa etapa
+La salida (rincon-mesa.glb, horneado, PNG) la hace rincon.py, que llama a construir() de este archivo.
+
+En vivo (MCP de Blender) se ejecuta este mismo archivo con ETAPA en el namespace.
+Arma la escena «Taller_lampara»; no toca otras escenas.
+
+Pantalla cónica de lámina esmaltada (verde por fuera, crema por dentro, 46 cm de boca), foco a la vista,
+cable de 1.3 m y florón. Centrada sobre la mesa (x = y = 0). FOCO es donde rincon.py pone la luz cálida.
+"""
+import bpy, os, sys, importlib
+
+sys.dont_write_bytecode = True
+try:
+    AQUI = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    AQUI = os.getcwd()
+if AQUI not in sys.path:
+    sys.path.insert(0, AQUI)
+import comun
+importlib.reload(comun)
+
+ETAPAS = ["pantalla", "foco", "cable"]
+Z_BOCA, Z_CIMA = 1.55, 1.78        # 65 cm sobre la mesa
+R_BOCA, R_CIMA = 0.23, 0.065
+LAMINA = 0.004
+CABLE = 1.30
+N = 24
+FOCO = (0.0, 0.0, 1.635)           # centro del foco
+R_FOCO = 0.048
+
+
+def construir(col, etapa=ETAPAS[-1]):
+    n = ETAPAS.index(etapa)
+    P = comun.Pieza()
+    h = Z_CIMA - Z_BOCA
+    # Pantalla: cono exterior, cono interior y el labio de la boca (anillo plano).
+    P.tronco((0, 0, Z_BOCA), R_BOCA, R_CIMA, h, N, "esmalte", tapa0=False, tapa1=True)
+    P.tronco((0, 0, Z_BOCA + 0.002), R_BOCA - LAMINA, R_CIMA - LAMINA, h - 0.004, N, "crema",
+             tapa0=False, tapa1=True, invertir=True)
+    P.tronco((0, 0, Z_BOCA - 0.006), R_BOCA + 0.004, R_BOCA + 0.004, 0.008, N, "esmalte",
+             tapa0=False, tapa1=False)                                # labio enrollado
+    P.tronco((0, 0, Z_CIMA), 0.03, 0.026, 0.05, 12, "metal", tapa1=True)         # cuello
+    P.tronco((0, 0, Z_CIMA + 0.05), 0.012, 0.012, 0.02, 8, "metal_oscuro")       # prensacable
+    if n >= 1:
+        P.tronco((0, 0, FOCO[2] + R_FOCO * 0.6), 0.022, 0.022, Z_CIMA - FOCO[2] - R_FOCO * 0.6, 12,
+                 "metal_oscuro", tapa1=False)                         # socket
+        P.esfera(FOCO, R_FOCO, "foco", seg=12, anillos=8, escala=(1, 1, 1.1))
+    if n >= 2:
+        z0 = Z_CIMA + 0.07
+        P.tronco((0, 0, z0), 0.0035, 0.0035, CABLE, 6, "tinta", tapa0=False, tapa1=False)
+        P.tronco((0, 0, z0 + CABLE), 0.05, 0.045, 0.03, 16, "metal", tapa0=True, tapa1=True)   # florón
+    return P.objeto("Lampara", col)
+
+
+def main():
+    etapa, _ = comun.leer_args(ETAPAS)
+    sc = comun.preparar_escena("Taller_lampara")
+    col = comun.coleccion(sc, "Taller_lampara")
+    ob = construir(col, etapa)
+    info = {"etapa": etapa, "triangulos": comun.triangulos(ob)}
+    print("LAMPARA", info)
+    return info
+
+
+if not globals().get("SOLO_DEFINIR"):
+    RESULTADO = main()
