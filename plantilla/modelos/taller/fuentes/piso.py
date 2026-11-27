@@ -1,5 +1,5 @@
 """
-piso.py — Fuente de verdad de la losa de concreto del rincón de la mesa (Taller Códice Vivo, lote 2.1).
+piso.py — Fuente de verdad de la losa de concreto del garaje-taller (Taller Códice Vivo, lotes 2.1-2.2).
 
 Solo la pieza (para revisarla):
     blender -b --factory-startup -P plantilla/modelos/taller/fuentes/piso.py
@@ -10,7 +10,8 @@ La salida (rincon-mesa.glb, horneado, PNG) la hace rincon.py, que llama a constr
 En vivo (MCP de Blender) se ejecuta este mismo archivo con ETAPA en el namespace.
 Arma la escena «Taller_piso»; no toca otras escenas.
 
-Losa de 4 × 3 × 0.12 m con la cara de arriba en z = 0, cantos con bisel de 1 cm y una junta de control.
+Losa de 12 × 6 × 0.12 m (x de -6 a 6, y de -3 a 3 en Blender = z de 3 a -3 en three) con la cara de arriba en
+z = 0, cantos con bisel de 1 cm y una junta de control a lo ancho.
 Las manchas NO son geometría: MANCHAS las lee rincon.py y las hornea como oscurecimiento suave y difuso
 (distancia con ruido, sin borde recortado ni textura fotográfica).
 """
@@ -27,12 +28,13 @@ import comun
 importlib.reload(comun)
 
 ETAPAS = ["losa", "junta"]
-LARGO, ANCHO, GRUESO = 4.0, 3.0, 0.12
+LARGO, ANCHO, GRUESO = 12.0, 6.0, 0.12
 # Manchas (agua y aceite viejos): centro (x, y), radio, alargamiento en y, cuánto oscurecen (0-1).
 # El borde se deshace con ruido: forma irregular suave.
-MANCHAS = [((1.35, -0.85), 0.42, 0.75, 0.055),
-           ((-1.30, 0.95), 0.55, 0.85, 0.045),
-           ((0.30, -0.95), 0.30, 0.70, 0.040)]
+MANCHAS = [((4.10, -1.30), 0.55, 0.75, 0.050),      # aceite donde se estaciona, cerca del portón
+           ((0.60, -1.90), 0.42, 0.85, 0.040),
+           ((-2.30, 1.10), 0.50, 0.70, 0.045),
+           ((-4.60, -1.80), 0.35, 0.80, 0.035)]
 
 
 def construir(col, etapa=ETAPAS[-1]):
@@ -41,7 +43,7 @@ def construir(col, etapa=ETAPAS[-1]):
     P.caja((0, 0, -GRUESO / 2), (LARGO, ANCHO, GRUESO), "concreto", bisel=0.01, mat_canto="concreto_canto",
            sin_abajo=True)
     if n >= 1:   # junta de control a lo ancho (las losas del garaje irán cortadas cada ~3 m)
-        P.caja((1.25, 0, 0.0012), (0.008, ANCHO - 0.03, 0.0024), "junta")
+        P.caja((-0.75, 0, 0.0012), (0.008, ANCHO - 0.03, 0.0024), "junta")
     return P.objeto("Piso", col)
 
 

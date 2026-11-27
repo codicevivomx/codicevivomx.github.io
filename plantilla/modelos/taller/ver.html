@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Taller · rincón de la mesa (look dev)</title>
+<title>Taller · garaje (look dev)</title>
 <style>
   html, body { margin: 0; height: 100%; background: #e9e6e0; overflow: hidden; }
   canvas { display: block; width: 100%; height: 100%; touch-action: none; }
@@ -11,9 +11,12 @@
     background: rgba(34, 33, 43, .82); color: #fff4d6; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace;
     white-space: pre; pointer-events: none; }
   #hud b { color: #3fbf8c; font-weight: 600; }
+  #botones { position: fixed; right: 10px; top: 10px; display: flex; gap: 6px; }
+  #botones button { font: 13px system-ui, sans-serif; padding: 8px 12px; border: 0; border-radius: 8px;
+    background: #22212b; color: #fff4d6; cursor: pointer; }
   #aviso { position: fixed; inset: 0; display: grid; place-items: center; color: #22212b;
     font: 14px system-ui, sans-serif; }
-  .captura #hud { display: none; }
+  .captura #hud, .captura #botones { display: none; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -23,14 +26,17 @@
 </script>
 </head>
 <body>
-<div id="aviso">Cargando el rincón…</div>
+<div id="aviso">Cargando el taller…</div>
 <div id="hud"></div>
+<div id="botones"><button id="b-porton">Abrir portón</button><button id="b-cerchas">Ocultar cerchas</button></div>
 <script type="module">
-// Rincón de la mesa del Taller Códice Vivo (lote 2.1 «look dev»).
-// Taller «táctil»: rincon-mesa.glb (1 malla, 1 material) con color de paleta.png (UV 0) por luz horneada
-// (rincon-mesa-luz.webp, UV 1) en MeshBasicMaterial: sin luces en tiempo real.
-// Diorama: toon de 2 tonos + contorno (toon-paleta.js). Cámara ortográfica en dirección (1, 0.95, 1).
-// ?captura → sin HUD, tamaño fijo y fondo listo para rincon-mesa.png (fuentes/captura.sh).
+// Garaje-taller del Taller Códice Vivo (lotes 2.1-2.2): cascarón, cerchas, portón, rincón de la mesa y diorama.
+// Taller «táctil»: cada .glb horneado es 1 malla con 1 material: color de paleta.png (UV 0) × luz horneada
+// (atlas .webp, UV 1, nombre e intensidad en los extras del nodo raíz) en MeshBasicMaterial.
+//   garaje-cascaron.glb + cerchas.glb → garaje-luz.webp · rincon-mesa.glb → rincon-mesa-luz.webp
+// Portón: 6 paneles sueltos (sin lightmap: Lambert con una luz sencilla), con sus posiciones cerrado/abierto
+// en los extras. Diorama: toon de 2 tonos + contorno (toon-paleta.js). Cámara ortográfica en dirección (1, 0.95, 1).
+// ?captura → sin HUD, 1600 × 1000 (fuentes/captura.sh) · ?porton=abierto · ?objetivo=rincon|diorama · ?zoom=N
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -49,71 +55,107 @@ renderer.setPixelRatio(captura ? 1 : Math.min(devicePixelRatio, 2));
 renderer.setClearColor(0xe9e6e0);
 document.body.appendChild(renderer.domElement);
 const escena = new THREE.Scene();
-const camara = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+const camara = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
 const controles = new OrbitControls(camara, renderer.domElement);
 controles.enableDamping = true;
 controles.screenSpacePanning = true;
+// Luz solo para los paneles del portón (los demás materiales no usan luces).
+escena.add(new THREE.HemisphereLight(0xeef4ff, 0x9a958c, 1.6));
+const sol = new THREE.DirectionalLight(0xffffff, 1.2);
+sol.position.set(6, 5, 4);
+escena.add(sol);
 
 const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-const [gRincon, gDiorama, luz] = await Promise.all([
-  cargador.loadAsync("rincon-mesa.glb"),
-  cargador.loadAsync("diorama-caida-libre.glb"),
-  new THREE.TextureLoader().loadAsync("rincon-mesa-luz.webp"),
+const texturas = new THREE.TextureLoader();
+const cargar = (n) => cargador.loadAsync(n);
+const [gCasc, gCer, gPor, gRin, gDio, luzGaraje, luzRincon] = await Promise.all([
+  cargar("garaje-cascaron.glb"), cargar("cerchas.glb"), cargar("porton.glb"), cargar("rincon-mesa.glb"),
+  cargar("diorama-caida-libre.glb"), texturas.loadAsync("garaje-luz.webp"), texturas.loadAsync("rincon-mesa-luz.webp"),
 ]);
 document.getElementById("aviso").remove();
 
-// Rincón: color de paleta × luz horneada.
-const rincon = gRincon.scene;
-const nodo = rincon.getObjectByName("Rincon");
-const intensidad = nodo.userData.intensidad_luz ?? 1;
-luz.flipY = false;                       // convención de UV de glTF
-luz.colorSpace = THREE.SRGBColorSpace;   // el atlas se guardó en sRGB
-luz.channel = 1;                         // UV «lightmap» (TEXCOORD_1)
-rincon.traverse((o) => {
-  if (!o.isMesh) return;
-  const mapa = o.material.map;
-  // gltfpack cuantiza los dos UV con los mismos límites y guarda la corrección (KHR_texture_transform)
-  // solo en la textura de paleta: el lightmap usa la misma.
-  luz.offset.copy(mapa.offset); luz.repeat.copy(mapa.repeat); luz.rotation = mapa.rotation; luz.center.copy(mapa.center);
-  o.material = new THREE.MeshBasicMaterial({
-    map: texturaPaleta(mapa), lightMap: luz,
-    lightMapIntensity: intensidad * Math.PI,   // MeshBasicMaterial divide la luz del lightMap entre π
+// Horneado: color de paleta × luz. gltfpack cuantiza los dos UV con los mismos límites y guarda la corrección
+// (KHR_texture_transform) solo en la textura de paleta: cada malla usa su propia copia del atlas con esa misma.
+function horneado(raiz, nombre, luz, { transparente = false } = {}) {
+  const intensidad = raiz.getObjectByName(nombre).userData.intensidad_luz ?? 1;
+  const mats = [];
+  raiz.traverse((o) => {
+    if (!o.isMesh) return;
+    const mapa = o.material.map;
+    const lm = luz.clone();
+    lm.flipY = false;                       // convención de UV de glTF
+    lm.colorSpace = THREE.SRGBColorSpace;   // el atlas se guardó en sRGB
+    lm.channel = 1;                         // UV «lightmap» (TEXCOORD_1)
+    lm.offset.copy(mapa.offset); lm.repeat.copy(mapa.repeat); lm.rotation = mapa.rotation; lm.center.copy(mapa.center);
+    lm.needsUpdate = true;
+    o.material = new THREE.MeshBasicMaterial({
+      map: texturaPaleta(mapa), lightMap: lm, transparent: transparente,
+      lightMapIntensity: intensidad * Math.PI,   // MeshBasicMaterial divide la luz del lightMap entre π
+    });
+    mats.push(o.material);
   });
+  escena.add(raiz);
+  return mats;
+}
+horneado(gCasc.scene, "Cascaron", luzGaraje);
+const matCerchas = horneado(gCer.scene, "Cerchas", luzGaraje, { transparente: true });
+horneado(gRin.scene, "Rincon", luzRincon);
+
+// Portón: paneles con color de paleta y luz sencilla; posiciones en los extras (ejes de three).
+const paneles = [];
+gPor.scene.traverse((o) => {
+  if (!o.isMesh || !/porton_panel_/.test(o.name)) return;
+  o.material = new THREE.MeshLambertMaterial({ map: texturaPaleta(o.material.map) });
+  const u = o.userData;
+  paneles.push({ o, p0: new THREE.Vector3(...u.cerrado_pos), p1: new THREE.Vector3(...u.abierto_pos),
+    q0: new THREE.Quaternion(), q1: new THREE.Quaternion().setFromEuler(new THREE.Euler(...u.abierto_rot)) });
 });
-escena.add(rincon);
+escena.add(gPor.scene);
+let abrir = params.get("porton") === "abierto" ? 1 : 0, apertura = abrir;
+function ponerPorton(a) {
+  // Sube en orden: cada panel arranca un poco después del de arriba (todos van por el mismo riel).
+  for (const pn of paneles) {
+    const k = Number(pn.o.name.split("_").pop());           // 1 abajo … 6 arriba
+    const t = THREE.MathUtils.clamp(a * 1.5 - (6 - k) * 0.1, 0, 1);
+    const e = t * t * (3 - 2 * t);
+    pn.o.position.lerpVectors(pn.p0, pn.p1, e);
+    pn.o.quaternion.slerpQuaternions(pn.q0, pn.q1, THREE.MathUtils.clamp(e * 1.6 - 0.3, 0, 1));
+  }
+}
+ponerPorton(apertura);
 
 // Diorama sobre el tapete (nodo «ancla_diorama»).
-const diorama = gDiorama.scene;
+const diorama = gDio.scene;
 const trisDiorama = estilizarDiorama(diorama);
-rincon.getObjectByName("ancla_diorama").add(diorama);
+gRin.scene.getObjectByName("ancla_diorama").add(diorama);
 
-// Cámara: mira al centro del rincón desde DIR; el encuadre cubre los vértices reales del rincón
-// (las esquinas de su caja dejan mucho aire arriba: allá solo llega el cable).
-const caja = new THREE.Box3().setFromObject(rincon);
-const centro = caja.getCenter(new THREE.Vector3());
-camara.position.copy(centro).addScaledVector(DIR, 30);
-camara.lookAt(centro);
-camara.updateMatrixWorld();
-const enCam = new THREE.Box3(), p = new THREE.Vector3();
-rincon.updateMatrixWorld(true);
-rincon.traverse((o) => {
-  if (!o.isMesh) return;
-  const pos = o.geometry.attributes.position;
-  for (let i = 0; i < pos.count; i++)
-    enCam.expandByPoint(p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).applyMatrix4(camara.matrixWorldInverse));
-});
-// Corre cámara y objetivo para que la caja proyectada quede al centro de la pantalla.
-const mitad = enCam.getCenter(new THREE.Vector3());
-const corrimiento = new THREE.Vector3(mitad.x, mitad.y, 0).applyMatrix3(new THREE.Matrix3().setFromMatrix4(camara.matrixWorld));
-centro.add(corrimiento); camara.position.add(corrimiento);
-controles.target.copy(centro);
-const ancho = (enCam.max.x - enCam.min.x) / 2 * 1.04;
-const alto = (enCam.max.y - enCam.min.y) / 2 * 1.04;
-// ?zoom=3&objetivo=diorama: acercamiento para revisar (también en la captura).
-if (params.get("objetivo") === "diorama") {
-  const d = new THREE.Box3().setFromObject(diorama).getCenter(new THREE.Vector3());
-  camara.position.add(d.clone().sub(centro)); centro.copy(d); controles.target.copy(d);
+// Cámara: encuadra los vértices reales (del garaje o del rincón) vistos desde DIR.
+function encuadre(raices) {
+  const caja = new THREE.Box3();
+  raices.forEach((r) => caja.expandByObject(r));
+  const centro = caja.getCenter(new THREE.Vector3());
+  camara.position.copy(centro).addScaledVector(DIR, 60);
+  camara.lookAt(centro);
+  camara.updateMatrixWorld();
+  const enCam = new THREE.Box3(), p = new THREE.Vector3();
+  for (const r of raices) {
+    r.updateMatrixWorld(true);
+    r.traverse((o) => {
+      if (!o.isMesh || o.name === "contorno") return;
+      const pos = o.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++)
+        enCam.expandByPoint(p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).applyMatrix4(camara.matrixWorldInverse));
+    });
+  }
+  const mitad = enCam.getCenter(new THREE.Vector3());
+  const corr = new THREE.Vector3(mitad.x, mitad.y, 0).applyMatrix3(new THREE.Matrix3().setFromMatrix4(camara.matrixWorld));
+  centro.add(corr); camara.position.add(corr);
+  controles.target.copy(centro);
+  return { ancho: (enCam.max.x - enCam.min.x) / 2 * 1.04, alto: (enCam.max.y - enCam.min.y) / 2 * 1.04 };
 }
+const objetivo = params.get("objetivo");
+const { ancho, alto } = objetivo === "rincon" ? encuadre([gRin.scene])
+  : objetivo === "diorama" ? encuadre([diorama]) : encuadre([gCasc.scene, gCer.scene, gPor.scene]);
 camara.zoom = Number(params.get("zoom")) || 1;
 
 function tamano() {
@@ -129,9 +171,23 @@ function tamano() {
 addEventListener("resize", tamano);
 tamano();
 
+// Botones: portón (anima) y cerchas (se desvanecen).
+const bPorton = document.getElementById("b-porton"), bCerchas = document.getElementById("b-cerchas");
+bPorton.textContent = abrir ? "Cerrar portón" : "Abrir portón";
+bPorton.onclick = () => { abrir = 1 - abrir; bPorton.textContent = abrir ? "Cerrar portón" : "Abrir portón"; };
+let verCerchas = 1, opacidad = 1;
+bCerchas.onclick = () => { verCerchas = 1 - verCerchas; bCerchas.textContent = verCerchas ? "Ocultar cerchas" : "Mostrar cerchas"; };
+
 // Contador: fps (promedio de 0.5 s), llamadas de dibujo y triángulos del último cuadro.
-let cuadros = 0, t0 = performance.now(), fps = 0;
+let cuadros = 0, t0 = performance.now(), fps = 0, antes = performance.now();
 function bucle(t) {
+  const dt = Math.min(0.05, (t - antes) / 1000); antes = t;
+  if (apertura !== abrir) { apertura = THREE.MathUtils.clamp(apertura + (abrir ? dt : -dt) / 2.5, 0, 1); ponerPorton(apertura); }
+  if (opacidad !== verCerchas) {
+    opacidad = THREE.MathUtils.clamp(opacidad + (verCerchas ? dt : -dt) / 0.4, 0, 1);
+    for (const m of matCerchas) { m.opacity = opacidad; m.depthWrite = opacidad > 0.99; }
+    gCer.scene.visible = opacidad > 0;
+  }
   controles.update();
   renderer.render(escena, camara);
   cuadros++;

@@ -209,6 +209,23 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
     ±9 % + poro fino (ruido alargado, 0.96-1.03), horneados en el pase EMIT. Luz de vuelta a niveles de la v1 (más
     ambiente y rebote, curva de tono suave 1.0·x/(1+x/4)). Pantalla de la lámpara a 1.1 m sobre la cubierta (boca en
     z = 2.0; florón en 3.6). Números: **4 draw calls, 12 254 triángulos**; atlas 199 KB.
+  - Lote 2.2 «cascarón» (rama `taller/lote-2-2`, 27-nov-2026, **en espera de OK de Gato**): garaje-taller de
+    12 × 6 m en corte de casa de muñecas. Fuentes nuevas: `cascaron.py` (muros de 3.4 m con zoclo, 3 ventanas altas,
+    puerta trasera con ventanita, marco/rieles/tambor del portón, tapanco con 2 postes, barandal y escalera de 6
+    peldaños), `cerchas.py` (4 cerchas + larguero), `porton.py` (6 paneles `porton_panel_1…6`, extras
+    `cerrado_pos` / `abierto_pos` / `abierto_rot` en ejes de three); `piso.py` pasa a 12 × 6 (4 manchas, 1 junta).
+    `rincon.py` arma y hornea todo: mesa en (2.6, 0.2) de three, lámpara colgada del larguero (cable hasta 3.74 m;
+    queda 20 cm detrás del centro de la mesa porque el larguero va en z = 0).
+    Horneado con techo, muro del frente y muro de la entrada INVISIBLES (oclusores solo para hornear) y portón
+    abierto: cielo frío por el portón (área + cielo del mundo), ventanas altas (vidrio transparente al hornear y
+    pintado de luz), foco cálido de 110 W y rebote desde el techo. Remate de los muros en color «corte» (luz plena,
+    como maqueta). Atlas: `garaje-luz.webp` (2048, cascarón + cerchas, 359 KB) y `rincon-mesa-luz.webp` (1024,
+    139 KB). Salidas: `garaje-cascaron.glb` 20 KB, `cerchas.glb` 9 KB, `porton.glb` 9 KB, `rincon-mesa.glb` 26 KB,
+    `garaje.png` (todo, portón cerrado) y `rincon-mesa.png` (`?objetivo=rincon`). `ver.html` carga todo, con botones
+    para abrir el portón y desvanecer las cerchas. Números: **12 draw calls, 14 194 triángulos** (presupuesto ≤ 12 /
+    < 40 k). Sonda del piso: portón 0.78, centro 1.07, fondo 0.61, bajo el tapanco 0.22.
+    Pendiente: los paneles abiertos tapan la mesa desde arriba (la página decide la cámara); fps sin medir en
+    navegador real.
   Ojo: gltfpack cuantiza los dos UV con los mismos límites y pone KHR_texture_transform solo en la paleta; el lightmap
   y el toon copian esa transformación. `OrbitControls.js` r187 agregado a `assets/js/vendor/three-r187/addons/controls/`.
 - [x] Láminas 2.0, piloto tiro parabólico (17-nov-2026, ronda 1, **en espera de OK de Gato**). Diseño: `docs/diseno-laminas-2.md`.

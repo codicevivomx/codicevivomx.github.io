@@ -45,6 +45,12 @@ TALLER = {
     "tapete": "23875A", "tapete_linea": "8FD1AE",
     # Lámpara industrial: esmalte verde por fuera, crema por dentro (crema y foco ya vienen de la mesa).
     "esmalte": "2F5E50",
+    # Garaje (lote 2.2): muros crema con canto y zoclo azul petróleo; ventanas con marco de esmalte verde
+    # (como la lámpara) y vidrio que «brilla» (franja del atlas); puerta coral; portón blanco cálido con
+    # ranuras; cerchas de madera (color propio: se separan por él); escalera y tapanco de madera.
+    "muro": "EFE7D7", "muro_canto": "D8CDB9", "zoclo": "3D5F86", "corte": "D2C7B3",   # corte: remate de los muros
+    "vidrio_ventana": "D6EAF7", "vidrio_puerta": "9FC2E0", "puerta": "D9694F",
+    "porton": "F2EEE6", "porton_ranura": "CDC8BE", "cercha": "BC8F60",
 }
 PALETA = {**PALETA_MESA, **TALLER}
 PALETA_CAIDA = {**_paleta_de(os.path.join(MODELOS, "caida-libre", "fuentes", "avioneta.py")),
@@ -173,9 +179,38 @@ class Pieza:
         s.bm.from_mesh(me)
         bpy.data.meshes.remove(me)
 
-    def caja(s, c, t, mat, bisel=0.0, mat_canto=None, suave=False, sin_abajo=False, segmentos=1, mat_bisel=None):
+    def rango(s, x0, x1, y0, y1, z0, z1, mat, **kw):
+        """Caja por rangos (más cómodo para muros y huecos)."""
+        s.caja(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), mat, **kw)
+
+    def viga(s, p0, p1, ancho, alto, mat, mat_canto=None):
+        """Viga recta de p0 a p1 con sección ancho × alto («alto» lo más vertical posible)."""
+        p0, p1 = Vector(p0), Vector(p1)
+        d = p1 - p0
+        L = d.length
+        x = d.normalized()
+        y = Vector((0, 0, 1)).cross(x)
+        if y.length < 1e-6:
+            y = Vector((0, 1, 0))
+        y.normalize()
+        z = x.cross(y)
+        R = Matrix((x, y, z)).transposed()
+        tmp = bmesh.new()
+        bmesh.ops.create_cube(tmp, size=1.0)
+        m = (p0 + p1) / 2
+        for v in tmp.verts:
+            v.co = m + R @ Vector((v.co.x * L, v.co.y * ancho, v.co.z * alto))
+        tmp.normal_update()
+        for f in tmp.faces:
+            f.material_index = s.mi(mat if (f.normal.z > 0.5 or not mat_canto) else mat_canto)
+            f.smooth = False
+        s._agregar(tmp)
+
+    def caja(s, c, t, mat, bisel=0.0, mat_canto=None, suave=False, sin_abajo=False, segmentos=1, mat_bisel=None,
+             sin=()):
         """Caja centrada en c, tamaño t. mat_canto: color de las caras que no miran arriba (cantos y bisel).
         sin_abajo: sin la cara de abajo (apoyada en el piso: nunca se ve y no gasta atlas).
+        sin: caras a quitar por dirección, p. ej. ("+y", "-z") (caras que nunca se ven).
         segmentos > 1: bisel redondo con sombreado suave; mat_bisel: color de sus caras altas (0.2 < n.z < 0.95)."""
         tmp = bmesh.new()
         bmesh.ops.create_cube(tmp, size=1.0)
@@ -185,8 +220,13 @@ class Pieza:
             bmesh.ops.bevel(tmp, geom=tmp.edges[:], offset=bisel, offset_type="OFFSET", segments=segmentos,
                             profile=0.5, affect="EDGES", clamp_overlap=True)
         tmp.normal_update()
-        if sin_abajo:
-            bmesh.ops.delete(tmp, geom=[f for f in tmp.faces if f.normal.z < -0.99], context="FACES_ONLY")
+        quitar = set(sin) | ({"-z"} if sin_abajo else set())
+        if quitar:
+            ejes = {"x": 0, "y": 1, "z": 2}
+            fuera = [f for f in tmp.faces
+                     if any((f.normal[ejes[q[1]]] > 0.99) if q[0] == "+" else (f.normal[ejes[q[1]]] < -0.99)
+                            for q in quitar)]
+            bmesh.ops.delete(tmp, geom=fuera, context="FACES_ONLY")
         for f in tmp.faces:
             nz = f.normal.z
             arriba = nz > 0.95 if segmentos > 1 else nz > 0.9
@@ -325,6 +365,9 @@ def unir(objs, nombre):
         bpy.ops.object.join()
     activo.name = nombre
     activo.data.name = nombre
+    if activo.parent is None and activo.matrix_basis != Matrix.Identity(4):   # vértices en coordenadas de mundo
+        activo.data.transform(activo.matrix_basis)
+        activo.matrix_basis = Matrix.Identity(4)
     return activo
 
 
