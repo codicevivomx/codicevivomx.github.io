@@ -50,14 +50,14 @@ const ajuste = (w, h) => Math.min((camara.right - camara.left) / w, (camara.top 
 
 // Zonas (ejes de three: X a lo largo, fondo -6 · entrada +6; Z a lo ancho, muro del fondo -3).
 // d = dirección de la cámara por zona (inclinación variable): isométrico de lejos; de cerca la cámara «se endereza»:
-// la mesa desde arriba (28°: así la lámpara colgante no tapa el diorama; mesa derecha en pantalla) y lo que está en la pared, de frente.
+// la mesa desde arriba (34°: así la lámpara colgante no tapa el diorama; mesa derecha en pantalla) y lo que está en la pared, de frente.
 const dirDe = (x, y, z) => new V3(x, y, z).normalize();
-const CENITAL = dirDe(0, Math.cos(THREE.MathUtils.degToRad(28)), Math.sin(THREE.MathUtils.degToRad(28)));
+const CENITAL = dirDe(0, Math.cos(THREE.MathUtils.degToRad(34)), Math.sin(THREE.MathUtils.degToRad(34)));
 const ZONAS = {
   panorama: { n: "Panorama", t: new V3(0, 1.0, 0), w: 15.5, h: 10.5, d: DIR },
   entrada: { n: "Entrada", t: new V3(4.6, 1.4, 0.4), w: 5.6, h: 4.4, d: DIR },
   mesa: { n: "Mesa", t: new V3(1.8, 0.95, 0.2), w: 2.5, h: 1.9, d: CENITAL },
-  herramientas: { n: "Herramientas", t: new V3(0, 1.45, -2.75), w: 3.2, h: 2.3, d: dirDe(0, 0.32, 1) },
+  herramientas: { n: "Herramientas", t: new V3(0, 1.45, -2.75), w: 3.2, h: 2.3, d: dirDe(0, 0.55, 1) },
   pizarron: { n: "Pizarrón", t: new V3(-1.9, 1.35, 0.5), w: 2.6, h: 2.0, d: dirDe(0.34, 0.3, 0.94) },
   biblioteca: { n: "Biblioteca", t: new V3(-4.8, 2.75, -1.9), w: 3.6, h: 2.7, d: dirDe(0.6, 1.1, 1) },
   proximamente: { n: "Próximamente", t: new V3(-4.5, 1.0, 1.4), w: 4.8, h: 3.5, d: DIR },
@@ -69,6 +69,25 @@ const ETIQUETAS = [
   ["Biblioteca · historia (pronto)", [-4.9, 3.45, -2.75], true], ["Química (pronto)", [-5.55, 2.55, 0.9], true],
   ["Robótica (pronto)", [-3.2, 1.45, 2.1], true],
 ];
+// Puntos clave del garaje: plantilla/modelos/taller/zonas.json (lo escribe fuentes/rincon.py desde fuentes/escala.py).
+// La página arma sus encuadres y etiquetas desde ahí; si cambia el garaje en Blender, la página se acomoda sola.
+let PUNTOS = null;
+function aplicarPuntos(z) {
+  PUNTOS = z;
+  const v = (a, dx = 0, dy = 0, dz = 0) => new V3(a[0] + dx, a[1] + dy, a[2] + dz);
+  const gmin = z.garaje.min, gmax = z.garaje.max, ancho = gmax[0] - gmin[0];
+  const r = z.proximamente.robotica, q = z.proximamente.quimica;
+  Object.assign(ZONAS.panorama, { t: new V3((gmin[0] + gmax[0]) / 2, 0.85, (gmin[2] + gmax[2]) / 2), w: ancho * 1.16, h: ancho * 0.8 });
+  Object.assign(ZONAS.entrada, { t: v(z.porton, -1.3, 0.1, 0.3), w: 4.8, h: 3.7 });
+  Object.assign(ZONAS.mesa, { t: v(z.mesa), w: 2.9, h: 2.1 });
+  Object.assign(ZONAS.herramientas, { t: v(z.tablero, 0, -0.05, 0), w: 2.9, h: 2.2 });
+  Object.assign(ZONAS.pizarron, { t: v(z.pizarron, 0, -0.1, 0), w: 2.8, h: 2.2 });
+  Object.assign(ZONAS.biblioteca, { t: v(z.biblioteca, 0, 0.2, 0.3), w: 3.2, h: 2.4 });
+  Object.assign(ZONAS.proximamente, { t: new V3((r[0] + q[0]) / 2, 0.9, (r[2] + q[2]) / 2), w: 4.2, h: 3.1 });
+  const pos = [v(z.porton, 0, -0.95, 2.2), v(z.corcho, 0, 0.65, 0.05), v(z.mesa, 0, 0.8, 0), v(z.tablero, 0, 0.85, 0),
+    v(z.pizarron, 0.3, 1.25, -0.3), v(z.biblioteca, 0, 1.0, 0), v(q, 0, 1.1, 0), v(r, 0, -0.35, 0.6)];
+  pos.forEach((p, i) => { ETIQUETAS[i][1] = [p.x, p.y, p.z]; });
+}
 $("#zonas").innerHTML = Object.keys(ZONAS).map((k) => `<button class="chip" data-zona="${k}">${ZONAS[k].n}</button>`).join("");
 $("#etiquetas").innerHTML = ETIQUETAS.map(([t, , p]) => `<div class="et${p ? " pronto" : ""}"></div>`).join("");
 const etiquetas = [...document.querySelectorAll("#etiquetas .et")];
@@ -175,7 +194,7 @@ let texTipo = null;
 // Estilo ilustrado (contra el «look de plastilina»): la luz horneada se pinta en bandas suaves, con sombras frías y
 // luces cálidas (como un ilustrador), un poco más de saturación y contorno de tinta fino en los objetos.
 // fuerza 0 = como sale de Blender; 1 = ilustrado.
-const ESTILO = { fuerza: { value: guardado.get("cv-taller-estilo", 1) } };
+const ESTILO = { fuerza: { value: guardado.get("cv-taller-estilo", 0) } };   // versión posible: arranca apagado
 const contornosTaller = [];
 function tipoDePaleta(img) {
   const cv = document.createElement("canvas"); cv.width = cv.height = 16;
@@ -243,7 +262,9 @@ async function cargarTodo() {
     "detalle-madera.webp", "detalle-concreto.webp", "detalle-metal.webp"];
   let hechos = 0;
   const marca = (p) => p.then((r) => { hechos++; $("#avance").textContent = Math.round(hechos / lista.length * 100); return r; });
+  const puntos = fetch(MODELOS + "zonas.json").then((x) => x.json()).then(aplicarPuntos).catch(() => {});
   const r = await Promise.all(lista.map((n) => marca(n.endsWith(".glb") ? cargador.loadAsync(MODELOS + n) : texturas.loadAsync(MODELOS + n))));
+  await puntos;
   const [casc, cer, por, rin, dio, mob, lon, her, lGar, lRin, lMob, lLon, lHer, dMad, dCon, dMet] = r;
   txDetalle = [dMad, dCon, dMet];
   g = { casc: casc.scene, cer: cer.scene, por: por.scene, rin: rin.scene, mob: mob.scene, lon: lon.scene, her: her.scene };
@@ -251,6 +272,7 @@ async function cargarTodo() {
   matCerchas = horneado(g.cer, "Cerchas", lGar, true, false);
   horneado(g.rin, "Rincon", lRin);
   horneado(g.mob, "Mobiliario", lMob);
+  registrarAnimables(g.rin); registrarAnimables(g.mob); registrarAnimables(g.her);
   matLonas = horneado(g.lon, "Lonas", lLon, true);
   horneado(g.her, "Herramientas", lHer);
   // Portón: paneles sin lightmap (se mueven) con luz sencilla; posiciones cerrado/abierto en los extras.
@@ -265,7 +287,7 @@ async function cargarTodo() {
   });
   escena.add(g.por);
   // Diorama (toon) sobre su ancla en el tapete + sello de «completado».
-  diorama = dio.scene; estilizarDiorama(diorama);
+  diorama = dio.scene; estilizarDiorama(diorama); registrarAnimables(diorama);
   ancla = g.rin.getObjectByName("ancla_diorama"); ancla.add(diorama);
   sello = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.012, 6, 48), new THREE.MeshBasicMaterial({ color: 0x3fbf8c }));
   sello.rotation.x = Math.PI / 2; sello.position.y = 0.08; sello.visible = guardado.get("cv-hecho-caida-libre", false);
@@ -297,6 +319,7 @@ function cargarDetalle() {
           o.renderOrder = 1;
         });
         gd.scene.visible = false;
+        registrarAnimables(gd.scene);
         det = { raiz: gd.scene, ancla: gd.scene.getObjectByName("ancla_diorama") };
         return det;
       })
@@ -333,6 +356,7 @@ function cargarHeroe() {
             o.renderOrder = 2;
           }
         });
+        registrarAnimables(gh.scene);
         gh.scene.visible = false; escena.add(gh.scene);
         heroe = { raiz: gh.scene, env };
         return heroe;
@@ -390,7 +414,8 @@ let polvo = null;
 function crearPolvo() {
   const n = 140, pos = new Float32Array(n * 3), fase = new Float32Array(n);
   for (let i = 0; i < n; i++) {
-    pos[i * 3] = 2.6 + Math.random() * 3.3; pos[i * 3 + 1] = 0.2 + Math.random() * 2.6; pos[i * 3 + 2] = -2.2 + Math.random() * 4.6;
+    const px = PUNTOS ? PUNTOS.porton[0] : 6, zz = PUNTOS ? PUNTOS.garaje.max[2] : 3;
+    pos[i * 3] = px - 3.0 + Math.random() * 2.8; pos[i * 3 + 1] = 0.2 + Math.random() * 2.3; pos[i * 3 + 2] = -zz * 0.85 + Math.random() * zz * 1.7;
     fase[i] = Math.random() * 100;
   }
   const geo = new THREE.BufferGeometry();
@@ -410,6 +435,53 @@ function crearPolvo() {
       void main() { float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(1.0, 0.94, 0.8) * vA * smoothstep(0.5, 0.0, d), 1.0); }`,
   });
   polvo = new THREE.Points(geo, mat); polvo.frustumCulled = false; escena.add(polvo);
+}
+// Vida en reposo: lámpara que se mece, plantas con brisa, hélice del diorama y agujas de los instrumentos.
+// Cada objeto trae su pivote como origen (fuentes/escala.py). Se registran al cargar cada modelo.
+const anim = { lamparas: [], plantas: [], helices: [], agujasCrono: [], agujasAlti: [] };
+function ejeDeHelice(o) {
+  // El eje de giro es la normal del disco de la hélice: la dirección de menor varianza de sus vértices.
+  let malla = null; o.traverse((m) => { if (m.isMesh && !malla && m.name !== "contorno") malla = m; });
+  if (!malla) return new V3(1, 0, 0);
+  const pos = malla.geometry.attributes.position, p = new V3(), c = new V3();
+  malla.updateMatrix();
+  const pts = [];
+  for (let i = 0; i < pos.count; i++) { p.fromBufferAttribute(pos, i).applyMatrix4(malla.matrix); pts.push(p.clone()); c.add(p); }
+  c.divideScalar(pts.length);
+  const C = new THREE.Matrix3().set(0, 0, 0, 0, 0, 0, 0, 0, 0), e = C.elements;
+  for (const q of pts) { const d = q.clone().sub(c), a = [d.x, d.y, d.z]; for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) e[k * 3 + r] += a[r] * a[k]; }
+  const potencia = (M, v) => { for (let i = 0; i < 40; i++) v.applyMatrix3(M).normalize(); return v; };
+  const v1 = potencia(C, new V3(1, 0.3, 0.2));
+  const l1 = v1.clone().applyMatrix3(C).dot(v1);
+  const D = C.clone(), de = D.elements;
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) de[k * 3 + r] -= l1 * v1.getComponent(r) * v1.getComponent(k);
+  const v2 = potencia(D, new V3(0.2, 1, 0.3));
+  return new V3().crossVectors(v1, v2).normalize();
+}
+function registrarAnimables(raiz) {
+  raiz.traverse((o) => {
+    if (o.name === "lampara_colgante") anim.lamparas.push(o);
+    else if (/^planta_\d+$/.test(o.name)) anim.plantas.push({ o, fase: Math.random() * 6 });
+    else if (o.name === "helice") anim.helices.push({ o, eje: ejeDeHelice(o), q0: o.quaternion.clone() });
+    else if (o.name === "cronometro_aguja") anim.agujasCrono.push(o);
+    else if (o.name === "altimetro_aguja") anim.agujasAlti.push(o);
+  });
+}
+const qGiro = new THREE.Quaternion();
+function animar(t) {
+  if (reducir) return;
+  // La lámpara se mece.
+  // En la mesa sube un poco (no tapa el diorama desde arriba); frente al tablero se recoge del todo.
+  const subir = zona === "herramientas" ? 2.6 : zona === "mesa" ? 0.55 : 0;
+  for (const o of anim.lamparas) {
+    o.userData.y0 ??= o.position.y; o.userData.sube = (o.userData.sube ?? 0) + (subir - (o.userData.sube ?? 0)) * 0.08;
+    o.position.y = o.userData.y0 + o.userData.sube; o.visible = o.userData.sube < 2.3;
+    o.rotation.x = 0.03 * Math.sin(t * 0.8); o.rotation.z = 0.02 * Math.sin(t * 0.63 + 1);
+  }
+  for (const { o, fase } of anim.plantas) { o.rotation.z = 0.05 * Math.sin(t * 1.3 + fase); o.rotation.x = 0.03 * Math.sin(t * 0.9 + fase); }
+  for (const h of anim.helices) h.o.quaternion.copy(h.q0).multiply(qGiro.setFromAxisAngle(h.eje, t * 2.2));
+  for (const o of anim.agujasCrono) o.rotation.z = -(t % 30) / 30 * Math.PI * 2;        // 30 s por vuelta, en sentido horario
+  for (const o of anim.agujasAlti) o.rotation.z = 0.04 * Math.sin(t * 2.7) * Math.sin(t * 0.7); // tiembla un poco
 }
 function moverDiorama(a) { a.add(diorama); a.add(sello); ancla = a; }
 async function ponerDetalle(si) {
@@ -529,19 +601,23 @@ function tocar(x, y) {
   const o = hit.object, p = hit.point;
   const herr = idHerramienta(o);
   if (herr) { enfocar(herr); return; }
-  if (esDe(o, diorama) || ((esDe(o, g.rin) || (detActivo && esDe(o, det.raiz))) && Math.hypot(p.x - 1.8, p.z - 0.2) < 1.1 && p.y > 0.85)) {
+  const pm = PUNTOS ? PUNTOS.mesa : [1.8, 0.95, 0.2];
+  if (esDe(o, diorama) || ((esDe(o, g.rin) || (detActivo && esDe(o, det.raiz))) && Math.hypot(p.x - pm[0], p.z - pm[2]) < 1.3 && p.y > pm[1] - 0.1)) {
     if (zona === "mesa") zambullir(); else ir("mesa");
     return;
   }
   if (esDe(o, g.lon)) {
-    const cual = p.y > 1.9 ? "Historia" : p.x > -4.4 ? "Robótica" : "Química";
+    const cerca = (a) => (a ? Math.hypot(p.x - a[0], p.z - a[2]) : 1e9);
+    const cual = PUNTOS ? [["Historia", cerca(PUNTOS.historia)], ["Robótica", cerca(PUNTOS.proximamente.robotica)], ["Química", cerca(PUNTOS.proximamente.quimica)]]
+      .sort((a, b) => a[1] - b[1])[0][0] : (p.y > 1.9 ? "Historia" : p.x > -4.4 ? "Robótica" : "Química");
     if (zona !== "biblioteca" && cual === "Historia") ir("biblioteca");
     else if (zona !== "proximamente" && cual !== "Historia") ir("proximamente");
     aviso(`${cual}: próximamente en el taller`);
     return;
   }
-  const zc = p.y > 1.95 && p.x < -3.5 ? "biblioteca" : zonaCercana(p);
-  if (zc === "entrada" && p.x > 3.9 && p.z < -2.4 && zona === "entrada") {
+  const zc = PUNTOS && p.y > PUNTOS.biblioteca[1] - 0.6 && Math.hypot(p.x - PUNTOS.biblioteca[0], p.z - PUNTOS.biblioteca[2]) < 1.8 ? "biblioteca" : zonaCercana(p);
+  const pc = PUNTOS ? PUNTOS.corcho : [4.65, 1.65, -2.95];
+  if (zc === "entrada" && Math.hypot(p.x - pc[0], p.y - pc[1]) < 0.9 && p.z < pc[2] + 0.4 && zona === "entrada") {
     aviso(guardado.get("cv-hecho-caida-libre", false) ? "Corcho: 1 experimento completado" : "Corcho: aquí verás tu avance");
     return;
   }
@@ -619,6 +695,7 @@ function bucle(ahora) {
   if (!g) return;
   pasoTween(ahora);
   pasoBrincos(ahora);
+  animar(ahora / 1000);
   if (polvo) { polvo.material.uniforms.t.value = ahora / 1000; polvo.material.uniforms.escala.value = renderer.getPixelRatio() * Math.min(2.5, Math.max(0.8, cam.zoom / 2)); polvo.visible = !ligero; }
   if (intro) {
     const k = clamp((ahora - intro.t0) / 2200, 0, 1);
