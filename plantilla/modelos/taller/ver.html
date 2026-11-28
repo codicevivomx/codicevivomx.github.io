@@ -42,6 +42,10 @@
 // ?captura → sin HUD, 1600 × 1000 (fuentes/captura.sh) · ?porton=abierto · ?objetivo=rincon|banco|diorama · ?zoom=N
 // ?detalle=1 → la mesa de cerca (lote 2.5): mesa-detalle.glb + mesa-detalle-luz.webp en lugar de rincon-mesa.glb
 //   (mismo lugar y misma ancla; el parche de piso «Piso_detalle» se desvanece con su alfa por vértice).
+// ?heroe=1 → herramientas de cerca (lote 2.6): herramientas-heroe.glb (PBR: metal y vidrio que reflejan entorno.webp)
+//   en lugar de las de herramientas-tablero.glb (mismo lugar y origen) + texturas de detalle (detalle-*.webp)
+//   multiplicadas sobre el color horneado (madera, concreto y metal según el color de paleta; ?texturas=1 solo eso).
+// ?objetivo=herramientas → las 3 herramientas del tablero · ?objetivo=herramienta:cronometro|computadora|altimetro → una.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -82,6 +86,10 @@ const [gCasc, gCer, gPor, gRin, gDio, gMob, gLon, gHer, luzGaraje, luzRincon, lu
 const detalle = params.get("detalle") === "1";
 const [gDet, luzDet] = detalle
   ? await Promise.all([cargar("mesa-detalle.glb"), texturas.loadAsync("mesa-detalle-luz.webp")]) : [null, null];
+const heroe = params.get("heroe") === "1", conDetalle = heroe || params.get("texturas") === "1";
+const [gHeroe, texEntorno] = heroe ? await Promise.all([cargar("herramientas-heroe.glb"), texturas.loadAsync("entorno.webp")]) : [null, null];
+const [txMadera, txConcreto, txMetal] = conDetalle
+  ? await Promise.all(["madera", "concreto", "metal"].map((n) => texturas.loadAsync(`detalle-${n}.webp`))) : [];
 document.getElementById("aviso").remove();
 
 // Horneado: color de paleta × luz. gltfpack cuantiza los dos UV con los mismos límites y guarda la corrección
@@ -123,6 +131,77 @@ if (detalle) {
 horneado(gMob.scene, "Mobiliario", luzMob);
 const matLonas = horneado(gLon.scene, "Lonas", luzLon, { transparente: true });
 horneado(gHer.scene, "Herramientas", luzHer);
+
+// Herramientas héroe: PBR con el mapa de entorno (panorama del garaje desde el tablero, Cycles).
+if (heroe) {
+  texEntorno.mapping = THREE.EquirectangularReflectionMapping;
+  texEntorno.colorSpace = THREE.SRGBColorSpace;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  escena.environment = pmrem.fromEquirectangular(texEntorno).texture;
+  pmrem.dispose();
+  gHeroe.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = o.material;
+    if (m.name === "vidrio") {
+      // Vidrio: casi no tapa lo de abajo y SUMA el reflejo (mezcla propia: el reflejo no se multiplica por la opacidad).
+      Object.assign(m, { color: new THREE.Color(0x000000), roughness: 0.03, metalness: 0, opacity: 0.06,
+        transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor,
+        blendDst: THREE.OneMinusSrcAlphaFactor, envMapIntensity: 1.6, side: THREE.FrontSide });   // 1 pasada
+      o.renderOrder = 2;
+    }
+  });
+  escena.add(gHeroe.scene);
+  gHer.scene.visible = false;
+}
+
+// Texturas de detalle: tipo por celda de la paleta (R madera, G concreto, B metal) y proyección triplanar en mundo.
+const CLASE = { madera: ["C59A6B", "E0BE94", "A67B50", "87613F"], concreto: ["C9C4BB", "ADA89F", "9A958C"],
+  metal: ["9AA0AA", "5E636D", "C9CED6", "8E94A0", "C3C8CE", "8E9398"] };
+let texTipo = null;
+function tipoDePaleta(img) {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 16;
+  const g2 = cv.getContext("2d"); g2.imageSmoothingEnabled = false; g2.drawImage(img, 0, 0, 16, 16);
+  const px = g2.getImageData(0, 0, 16, 16).data, datos = new Uint8Array(16 * 16 * 4);
+  const hex = (i) => [0, 1, 2].map((k) => px[i + k].toString(16).padStart(2, "0")).join("").toUpperCase();
+  const cerca = (h, lista) => lista.some((l) => [0, 2, 4].every((k) => Math.abs(parseInt(h.substr(k, 2), 16) - parseInt(l.substr(k, 2), 16)) <= 3));
+  for (let i = 0; i < 256; i++) {
+    const h = hex(i * 4);
+    datos[i * 4] = cerca(h, CLASE.madera) ? 255 : 0; datos[i * 4 + 1] = cerca(h, CLASE.concreto) ? 255 : 0;
+    datos[i * 4 + 2] = cerca(h, CLASE.metal) ? 255 : 0; datos[i * 4 + 3] = 255;
+  }
+  const t = new THREE.DataTexture(datos, 16, 16);   // fila 0 = arriba de la imagen = v 0 (las texturas glTF no se voltean)
+  t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true;
+  return t;
+}
+function detallar(m) {
+  if (!m.map) return;
+  texTipo ??= tipoDePaleta(m.map.image);
+  for (const t of [txMadera, txConcreto, txMetal]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; }
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { tTipo: { value: texTipo }, tMadera: { value: txMadera }, tConcreto: { value: txConcreto }, tMetal: { value: txMetal } });
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW;")
+      .replace("#include <fog_vertex>", "#include <fog_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * normal);");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+varying vec3 vPosW; varying vec3 vNorW;
+uniform sampler2D tTipo, tMadera, tConcreto, tMetal;
+float triplanar(sampler2D t, vec3 p, vec3 w) { return texture2D(t, p.zy).r * w.x + texture2D(t, p.xz).r * w.y + texture2D(t, p.xy).r * w.z; }`)
+      .replace("#include <map_fragment>", `#include <map_fragment>
+{
+  vec3 tipo = texture2D(tTipo, vMapUv).rgb;
+  if (tipo.r + tipo.g + tipo.b > 0.5) {
+    vec3 w = abs(normalize(vNorW)); w /= (w.x + w.y + w.z);
+    float k = tipo.r * (triplanar(tMadera, vPosW / 0.6, w) * 2.0 - 1.0) * 0.30
+            + tipo.g * (triplanar(tConcreto, vPosW / 1.2, w) * 2.0 - 1.0) * 0.40
+            + tipo.b * (triplanar(tMetal, vPosW / 0.3, w) * 2.0 - 1.0) * 0.25;
+    diffuseColor.rgb *= 1.0 + k;
+  }
+}`);
+  };
+  m.customProgramCacheKey = () => "detalle";
+  m.needsUpdate = true;
+}
+if (conDetalle) for (const r of [gCasc.scene, gCer.scene, gRin.scene, gMob.scene, gLon.scene, gHer.scene].concat(gDet ? [gDet.scene] : []))
+  r.traverse((o) => { if (o.isMesh && o.material.isMeshBasicMaterial) detallar(o.material); });
 
 // Portón: paneles con color de paleta y luz sencilla; posiciones en los extras (ejes de three).
 const paneles = [];
@@ -187,6 +266,8 @@ function encuadre(raices, filtro = null) {
 }
 const objetivo = params.get("objetivo");
 const { ancho, alto } = objetivo === "rincon" ? encuadre([gRin.scene])
+  : objetivo === "herramientas" ? encuadre([heroe ? gHeroe.scene : gHer.scene])
+  : objetivo?.startsWith("herramienta:") ? encuadre([(heroe ? gHeroe : gHer).scene.getObjectByName(objetivo.slice(12))])
   : objetivo === "banco" ? encuadre([gHer.scene, gMob.scene.getObjectByName("Mobiliario")], recorteBanco)
   : objetivo === "diorama" ? encuadre([diorama]) : encuadre([gCasc.scene, gCer.scene, gPor.scene]);
 camara.zoom = Number(params.get("zoom")) || 1;
@@ -209,7 +290,7 @@ const bPorton = document.getElementById("b-porton"), bCerchas = document.getElem
 bPorton.textContent = abrir ? "Cerrar portón" : "Abrir portón";
 bPorton.onclick = () => { abrir = 1 - abrir; bPorton.textContent = abrir ? "Cerrar portón" : "Abrir portón"; };
 // En el acercamiento al banco las cerchas arrancan ocultas (tapan el tablero de sombras).
-let verCerchas = objetivo === "banco" ? 0 : 1, opacidad = verCerchas, verLonas = 1, opLonas = 1;
+let verCerchas = objetivo === "banco" || objetivo?.startsWith("herramienta") ? 0 : 1, opacidad = verCerchas, verLonas = 1, opLonas = 1;
 if (!verCerchas) { gCer.scene.visible = false; bCerchas.textContent = "Mostrar cerchas"; }
 const bLonas = document.getElementById("b-lonas");
 bLonas.onclick = () => { verLonas = 1 - verLonas; bLonas.textContent = verLonas ? "Destapar" : "Tapar"; };

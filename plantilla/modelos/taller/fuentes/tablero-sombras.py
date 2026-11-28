@@ -12,11 +12,13 @@ perforaciones no son geometría: rincon.py las hornea como puntos (pase de varia
 12 lugares en 4 × 3 (knolling):
   · 9 SILUETAS pintadas (placas de 2 mm color «silueta», horneadas con el tablero): martillo, llave, desarmador,
     pinzas, serrucho, escuadra, nivel, flexómetro y tijeras.
-  · 3 herramientas REALES en 3D, colgadas de su gancho, cada una sobre su silueta: cronómetro de bolsillo,
-    velocímetro de aguja y altímetro de muñeca (colores de plantilla/modelos/mesa/inst-*.webp).
-    Van aparte (herramientas-tablero.glb, objetos «cronometro», «velocimetro», «altimetro», origen en su
-    centro) porque serán tocables. Escala de maqueta: ESCALA_REAL = 1.75× su tamaño real, centradas en su lugar
-    y separadas SEPARACION del tablero para que proyecten sombra (relieve frente a las siluetas planas).
+  · 3 herramientas REALES en 3D, colgadas de su gancho, cada una sobre su silueta (lote 2.6): cronómetro analógico
+    de bolsillo (30 s por vuelta), computadora de salto de muñeca (velocidad vertical en m/s; sustituye al
+    velocímetro de aguja) y altímetro analógico de muñeca 0-4 000 m. La geometría y las medidas reales salen de
+    herramientas.py (la misma que usa la versión héroe, herramientas-heroe.py: se cambian sin salto).
+    Van aparte (herramientas-tablero.glb, objetos «cronometro», «computadora», «altimetro», origen en
+    herramientas.origen()) porque son tocables. Escala de maqueta: ESCALA_REAL = 1.75× su tamaño real, centradas en
+    su lugar y separadas SEPARACION del tablero para que proyecten sombra (relieve frente a las siluetas planas).
 Ejes de Blender: el muro del fondo está en y = 3 (= z −3 de three); la cara del tablero mira a −y.
 """
 import bpy, os, sys, importlib
@@ -32,15 +34,18 @@ if AQUI not in sys.path:
     sys.path.insert(0, AQUI)
 import comun
 importlib.reload(comun)
+import herramientas as H
+importlib.reload(H)
 
 CX, CZ = 0.0, 1.7
 ANCHO, ALTO = 2.7, 1.2
 Y_MURO = 3.0
 Y_CARA = Y_MURO - 0.032                      # cara del tablero (separado del muro por listones)
 COLS, FILAS = 4, 3
-REALES = {(0, 1): "cronometro", (1, 2): "velocimetro", (2, 0): "altimetro"}   # (fila desde arriba, columna)
+REALES = {(0, 1): "cronometro", (1, 2): "computadora", (2, 0): "altimetro"}   # (fila desde arriba, columna)
 ESCALA_REAL = 1.75                           # herramientas reales: 1.75× (es maqueta)
 SEPARACION = 0.02                            # holgura extra entre la herramienta y el tablero (sombra horneada)
+GRUPO = {"cronometro": 2, "computadora": 3, "altimetro": 4}   # atributo «grupo» (rincon.py separa por él)
 SILUETAS = ["martillo", "llave", "desarmador", "pinzas", "serrucho", "escuadra", "nivel", "flexometro", "tijeras"]
 
 
@@ -105,67 +110,28 @@ def gancho(P, x, z):
 
 
 # ---------------------------------------------------------------- herramientas reales (miran a −y)
-def cronometro(col, x, z):
+def herramienta(nombre, col, x, z):
+    """Versión de lejos (herramientas.py, detalle=False) puesta en su lugar del tablero."""
     P = comun.Pieza()
-    y = Y_CARA - 0.03
-    P.tronco((x, y, z), 0.068, 0.068, 0.022, 28, "cromo", eje="Y")                       # caja
-    P.toro((x, y, z), 0.064, 0.006, "cromo", n=28, m=6, eje="Y")                         # bisel
-    P.tronco((x, y - 0.002, z), 0.058, 0.058, 0.002, 28, "crema", eje="Y", tapa1=False)  # carátula
-    for k in range(12):
-        a = 2 * pi * k / 12
-        r0, r1 = (0.044, 0.054) if k % 3 else (0.040, 0.054)
-        P.viga((x + r0 * sin(a), y - 0.004, z + r0 * cos(a)), (x + r1 * sin(a), y - 0.004, z + r1 * cos(a)),
-               0.002, 0.004 if k % 3 else 0.006, "tinta")
-    P.viga((x, y - 0.006, z), (x + 0.03, y - 0.006, z + 0.025), 0.002, 0.005, "tinta")   # horario
-    P.viga((x, y - 0.007, z), (x - 0.012, y - 0.007, z + 0.048), 0.002, 0.003, "coral")  # segundero
-    P.tronco((x, y - 0.008, z), 0.005, 0.005, 0.004, 10, "coral", eje="Y")
-    P.tronco((x, y + 0.011, z + 0.066), 0.008, 0.008, 0.016, 10, "cromo")               # corona
-    P.toro((x, y + 0.011, z + 0.095), 0.014, 0.003, "cromo", n=14, m=5, eje="Y")         # argolla
-    return comun.marcar(P.objeto("cronometro", col), 2)
+    H.CONSTRUIR[nombre](P, False)
+    return H.a_tablero(P.objeto(nombre, col), x, z, Y_CARA, SEPARACION)
 
 
-def velocimetro(col, x, z):
-    P = comun.Pieza()
-    y = Y_CARA - 0.04
-    P.tronco((x, y, z), 0.09, 0.09, 0.035, 32, "carcasa", eje="Y")                       # caja
-    P.toro((x, y - 0.002, z), 0.084, 0.007, "cromo", n=32, m=6, eje="Y")                # bisel
-    P.tronco((x, y - 0.002, z), 0.078, 0.078, 0.002, 32, "carcasa_borde", eje="Y", tapa1=False)
-    for k in range(9):                                                                  # 0 … 80 km/h en 270°
-        a = radians(-135 + 270 * k / 8)
-        P.viga((x + 0.058 * sin(a), y - 0.004, z + 0.058 * cos(a)), (x + 0.072 * sin(a), y - 0.004, z + 0.072 * cos(a)),
-               0.002, 0.006, "crema")
-    a = radians(40)
-    P.viga((x, y - 0.007, z), (x + 0.066 * sin(a), y - 0.007, z + 0.066 * cos(a)), 0.002, 0.006, "coral")  # aguja
-    P.tronco((x, y - 0.009, z), 0.009, 0.009, 0.006, 12, "cromo", eje="Y")
-    P.rango(x - 0.02, x + 0.02, y + 0.02, y + 0.035, z - 0.11, z - 0.08, "metal_oscuro")  # abrazadera
-    for s in (-1, 1):
-        P.tronco((x + s * 0.06, y - 0.005, z - 0.06), 0.004, 0.004, 0.003, 6, "cromo", eje="Y")   # tornillos
-    return comun.marcar(P.objeto("velocimetro", col), 3)
+def huella(P, nombre, x, z):
+    """Silueta pintada de la herramienta: su huella real × ESCALA_REAL, 12 mm más grande alrededor."""
+    for forma in H.HUELLA[nombre]:
+        if forma[0] == "disco":
+            disco(P, x, z, forma[1] * ESCALA_REAL + 0.012, 28)
+        else:
+            w, h = forma[1] * ESCALA_REAL / 2 + 0.012, forma[2] * ESCALA_REAL / 2 + 0.012
+            placa(P, x - w, x + w, z - h, z + h)
 
 
-def altimetro(col, x, z):
-    P = comun.Pieza()
-    y = Y_CARA - 0.025
-    P.rango(x - 0.02, x + 0.02, y + 0.004, y + 0.012, z + 0.04, z + 0.105, "tinta", bisel=0.002)  # correa de arriba
-    P.rango(x - 0.02, x + 0.02, y + 0.004, y + 0.012, z - 0.105, z - 0.04, "tinta", bisel=0.002)  # correa de abajo
-    P.rango(x - 0.042, x + 0.042, y - 0.012, y + 0.008, z - 0.05, z + 0.05, "carcasa", bisel=0.006)
-    P.rango(x - 0.038, x + 0.038, y - 0.015, y - 0.012, z - 0.046, z + 0.046, "menta")              # marco
-    P.rango(x - 0.03, x + 0.03, y - 0.017, y - 0.015, z - 0.025, z + 0.035, "lcd")                  # pantalla
-    for k in range(3):                                                                               # dígitos
-        P.rango(x - 0.022 + k * 0.016, x - 0.012 + k * 0.016, y - 0.018, y - 0.017, z + 0.0, z + 0.022, "tinta")
-    for s in (-1, 1):
-        for dz in (-0.02, 0.02):
-            P.rango(x + s * 0.042 - 0.004, x + s * 0.042 + 0.004, y - 0.006, y + 0.002, z + dz - 0.006, z + dz + 0.006,
-                    "cromo")
-    return comun.marcar(P.objeto("altimetro", col), 4)
-
-
-def a_maqueta(ob, x, z):
-    """Escala la herramienta ESCALA_REAL× desde su centro sobre el tablero y la despega SEPARACION."""
-    piv = Vector((x, Y_CARA, z))
-    for v in ob.data.vertices:
-        v.co = piv + (v.co - piv) * ESCALA_REAL + Vector((0, -SEPARACION, 0))
-    return ob
+def origen(nombre):
+    """Origen de la herramienta (el mismo en herramientas-tablero.glb y en herramientas-heroe.glb)."""
+    f, c = next(k for k, v in REALES.items() if v == nombre)
+    x, z = celda(f, c)
+    return H.origen(x, z, Y_CARA, SEPARACION)
 
 
 def construir(col):
@@ -180,12 +146,10 @@ def construir(col):
             if not real:
                 silueta(P, next(nombres), x, z)
                 continue
-            alto = {"cronometro": 0.11, "velocimetro": 0.1, "altimetro": 0.1}[real] * ESCALA_REAL
-            P.viga((x, Y_CARA, z + alto), (x, Y_CARA - 0.07, z + alto + 0.02), 0.01, 0.01, "metal")   # gancho
-            r = {"cronometro": 0.075, "velocimetro": 0.098, "altimetro": 0.06}[real] * ESCALA_REAL
-            disco(P, x, z, r + 0.012, 28)                                            # su silueta (asoma alrededor)
-            h = {"cronometro": cronometro, "velocimetro": velocimetro, "altimetro": altimetro}[real](col, x, z)
-            herramientas.append(a_maqueta(h, x, z))
+            alto = H.TOPE[real] * ESCALA_REAL + 0.012                                # gancho justo arriba
+            P.viga((x, Y_CARA, z + alto), (x, Y_CARA - 0.07, z + alto + 0.02), 0.01, 0.01, "metal")
+            huella(P, real, x, z)                                                    # su silueta (asoma alrededor)
+            herramientas.append(comun.marcar(herramienta(real, col, x, z), GRUPO[real]))
     return {"fijo": [P.objeto("Tablero_sombras", col)], "herramientas": herramientas}
 
 

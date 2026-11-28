@@ -512,4 +512,4 @@ def exportar_glb(sc, raiz, ruta, **extra):
     bpy.ops.export_scene.gltf(
         filepath=ruta, export_format="GLB", use_selection=True, export_yup=True,
         export_apply=True, export_animations=False, export_cameras=False,
-        export_lights=False, export_extras=True, export_image_format="AUTO", **extra)
+        export_lights=False, export_extras=True, **{"export_image_format": "AUTO", **extra})

@@ -12,6 +12,9 @@ Opciones (después de "--"):
     --solo A,B                     hornea y exporta solo esas mallas (p. ej. Mobiliario_malla,Lonas_malla);
                                    las demás se usan para la luz pero sus .glb y atlas no se tocan
     --sin-exportar                 no escribe archivos
+    --entorno                      no hornea: renderiza entorno.webp (panorama equirectangular 1024 × 512 desde el
+                                   frente del tablero de sombras, con la misma luz) para los reflejos de las
+                                   herramientas héroe (lote 2.6)
 
 En vivo (MCP de Blender) se ejecuta este mismo archivo con ETAPA / EXPORTAR / MUESTRAS en el namespace.
 Todo se arma en la escena «Taller»; no toca otras escenas. Ejes de Blender (Z arriba); en three.js z = −y.
@@ -835,6 +838,12 @@ def separar_grupo(ob, grupo, nombre, col):
     return nuevo
 
 
+def poner_origen(ob, c):
+    """Origen en c (coordenadas de mundo) sin mover la malla."""
+    ob.data.transform(Matrix.Translation(-c))
+    ob.location = c
+
+
 def centrar_origen(ob):
     """Origen al centro de su caja (las herramientas se tocan y se mueven desde su centro)."""
     vs = [v.co for v in ob.data.vertices]
@@ -844,6 +853,51 @@ def centrar_origen(ob):
     c = (lo + hi) / 2
     ob.data.transform(Matrix.Translation(-c))
     ob.location = c
+
+
+ENTORNO = {"tam": (1024, 512), "muestras": 256, "calidad": 85, "frente": 0.25, "exposicion": -1.3}   # frente: m delante del tablero
+
+
+def render_entorno(sc, aux, g_casc, foco, ocultar):
+    """Panorama equirectangular desde el centro del tablero de sombras (25 cm al frente), con oclusores (techo y
+    muros: un garaje cerrado) y la luz del horneado; portón abierto. Mirando a +x de Blender (= +x de three) y con
+    la derecha hacia −y: es la convención de EquirectangularReflectionMapping de three.js."""
+    tab = pieza("tablero-sombras.py")
+    oclusores(aux, g_casc["CLARO_ANCHO"], g_casc["CLARO_ALTO"])
+    luces(sc, aux, foco, g_casc["VENTANAS"], g_casc["V_ALFEIZAR"], g_casc["V_ALTO"], g_casc["V_ANCHO"])
+    for o in ocultar:
+        o.hide_render = True
+    cam = bpy.data.cameras.new("Entorno")
+    cam.type = "PANO"
+    try:
+        cam.panorama_type = "EQUIRECTANGULAR"
+    except AttributeError:
+        cam.cycles.panorama_type = "EQUIRECTANGULAR"
+    ob = bpy.data.objects.new("Entorno", cam)
+    aux.objects.link(ob)
+    ob.location = (tab["CX"], tab["Y_CARA"] - ENTORNO["frente"], tab["CZ"])
+    ob.rotation_euler = (radians(90), 0, radians(-90))       # mira a +x, arriba +z
+    sc.camera = ob
+    try:
+        sc.render.engine = "CYCLES"
+    except TypeError as e:
+        print("motor:", e)
+    dispositivo = gpu(sc)
+    sc.cycles.samples = ENTORNO["muestras"]
+    sc.cycles.use_denoising = True
+    sc.render.resolution_x, sc.render.resolution_y = ENTORNO["tam"]
+    sc.render.resolution_percentage = 100
+    sc.view_settings.view_transform = "Standard"
+    sc.view_settings.exposure = ENTORNO["exposicion"]          # sin quemar los blancos (es un LDR)
+    sc.render.image_settings.file_format = "WEBP"
+    sc.render.image_settings.quality = ENTORNO["calidad"]
+    sc.render.image_settings.color_mode = "RGB"
+    ruta = os.path.join(comun.SALIDA, "entorno.webp")
+    sc.render.filepath = ruta
+    bpy.ops.render.render(write_still=True)
+    info = {"entorno": ruta, "dispositivo": dispositivo, "bytes": os.path.getsize(ruta)}
+    print("RINCON", info)
+    return info
 
 
 def main():
@@ -902,6 +956,8 @@ def main():
     ancla_pos = Vector((MESA[0] + cx, MESA[1] + cy, g_mesa["Z_TAPETE"]))
     foco = Vector((LAMPARA[0], LAMPARA[1], 0)) + Vector(g_lamp["FOCO"])
     info = {"etapa": etapa}
+    if "--entorno" in sys.argv:
+        return render_entorno(sc, aux, g_casc, foco, ocultar=[detalle, herr] + list(paneles))
     ks = {}
     if n >= 1:
         for ob, _ in horneables:
@@ -949,9 +1005,10 @@ def main():
                     ks[ob.name] = guardar_atlas(imgs[ob.name], os.path.join(comun.SALIDA, LUZ[ob.name]))
     cerchas = separar(garaje, "cercha", "Cerchas_malla", col_g)
     herramientas = []
-    for grupo, nombre in ((2, "cronometro"), (3, "velocimetro"), (4, "altimetro")):
+    tab = pieza("tablero-sombras.py")
+    for nombre, grupo in tab["GRUPO"].items():
         h = separar_grupo(herr, grupo, nombre, col_m)
-        centrar_origen(h)
+        poner_origen(h, tab["origen"](nombre))      # el mismo que en herramientas-heroe.glb (lote 2.6)
         herramientas.append(h)
     bpy.data.objects.remove(herr, do_unlink=True)
     piso_det = separar_grupo(detalle, DET["GRUPO_PISO"], "Piso_detalle", col_d)

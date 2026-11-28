@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Vistas previas: capturas de ver.html?captura (1600 × 1000) con Chrome sin ventana, para que sean exactamente
 # lo que dibuja three.js (luz horneada + toon del diorama), cámara ortográfica en dirección (1, 0.95, 1).
-#     bash plantilla/modelos/taller/fuentes/captura.sh   # garaje.png (todo) + rincon-mesa.png + mesa-detalle.png + banco-tablero.png
+#     bash plantilla/modelos/taller/fuentes/captura.sh   # garaje.png (todo) + rincon-mesa.png + mesa-detalle.png + banco-tablero.png + herramientas-heroe.png (3 acercamientos)
 # Una vista suelta:  captura.sh "&zoom=5&objetivo=diorama" /ruta/acercamiento.png
 # Requiere node y Google Chrome. Sirve el repo en http://localhost:8765 mientras dura la captura.
 set -e
@@ -35,4 +35,12 @@ else
   capturar "&objetivo=rincon" "$TALLER/rincon-mesa.png"
   capturar "&objetivo=rincon&detalle=1" "$TALLER/mesa-detalle.png"   # mismo encuadre que rincon-mesa.png
   capturar "&objetivo=banco" "$TALLER/banco-tablero.png"
+  # Herramientas héroe: un acercamiento por herramienta (CDP) y los 3 lado a lado (1602 × 1000).
+  TMP="$(mktemp -d)"
+  for h in cronometro computadora altimetro; do
+    z=1; [ "$h" = cronometro ] && z=0.6
+    node "$TALLER/fuentes/captura-cdp.mjs" "http://localhost:8765/plantilla/modelos/taller/ver.html?captura&objetivo=herramienta:$h&heroe=1&zoom=$z" "$TMP/$h.png"
+  done
+  ffmpeg -y -loglevel error -i "$TMP/cronometro.png" -i "$TMP/computadora.png" -i "$TMP/altimetro.png"     -filter_complex "[0]crop=534:1000[a];[1]crop=534:1000[b];[2]crop=534:1000[c];[a][b][c]hstack=3" "$TALLER/herramientas-heroe.png"
+  echo "herramientas-heroe.png: $(wc -c < "$TALLER/herramientas-heroe.png") B"
 fi

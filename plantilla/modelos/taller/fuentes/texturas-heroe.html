@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!-- texturas-heroe.html — Atlas dibujado (sin fotos) de las herramientas héroe (Taller Códice Vivo, lote 2.6).
+     Lo captura herramientas-heroe.sh con Chrome sin ventana: 1024 × 1024.
+       (sin consulta) → color (sRGB)      ?mr → metal/rugosidad de glTF (R = 1, G = rugosidad, B = metal)
+     Regiones (px, origen arriba a la izquierda; herramientas-heroe.py usa las mismas):
+       A   0,0 – 512,512     esfera del cronómetro (30 s por vuelta, marcas de 0.1 s; contador de 15 min)
+       B 512,0 – 1024,512    esfera del altímetro (0-4 000 m, marcas cada 100 m; zonas amarilla y roja)
+       C   0,512 – 512,896   pantalla de la computadora de salto (velocidad vertical en m/s)
+       D   0,896 – 512,1024  correa de nylon con costura (a lo largo = u)
+       E 512,512 – 1024,1024 celdas de 64 px, en el orden de CELDAS (= HEROE en herramientas-heroe.py) -->
+<html lang="es-MX"><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1024" height="1024"></canvas>
+<script>
+const MR = location.search.includes("mr");
+// nombre, color, metal, rugosidad (mismo orden que HEROE en herramientas-heroe.py)
+const CELDAS = [
+  ["cromo", "#D9DDE2", 1, 0.12], ["acero", "#B5BAC0", 1, 0.32], ["carcasa", "#26282D", 0, 0.45],
+  ["caucho", "#3B3E44", 0, 0.75], ["aguja_blanca", "#F1F0EA", 0, 0.35], ["aguja_roja", "#D9432C", 0, 0.35],
+  ["tinta", "#1C1C21", 0, 0.3], ["menta", "#3FBF8C", 0, 0.4], ["correa_canto", "#25272B", 0, 0.9],
+];
+const c = document.getElementById("c"), g = c.getContext("2d");
+const mr = (metal, rug) => `rgb(255,${Math.round(rug * 255)},${Math.round(metal * 255)})`;
+const rad = (grados) => (grados - 90) * Math.PI / 180;      // 0° arriba, sentido de las manecillas
+function rayita(cx, cy, r0, r1, ang, ancho, color) {
+  const a = rad(ang);
+  g.strokeStyle = color; g.lineWidth = ancho; g.lineCap = "butt";
+  g.beginPath(); g.moveTo(cx + r0 * Math.cos(a), cy + r0 * Math.sin(a)); g.lineTo(cx + r1 * Math.cos(a), cy + r1 * Math.sin(a)); g.stroke();
+}
+function texto(t, x, y, tam, color, peso = 700, fam = "Arial, Helvetica, sans-serif", esp = 0) {
+  g.fillStyle = color; g.font = `${peso} ${tam}px ${fam}`; g.textAlign = "center"; g.textBaseline = "middle";
+  if (esp) g.letterSpacing = esp + "px"; else g.letterSpacing = "0px";
+  g.fillText(t, x, y);
+}
+function polar(cx, cy, r, ang) { const a = rad(ang); return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+
+if (MR) {
+  g.fillStyle = mr(0, 0.5); g.fillRect(0, 0, 1024, 512);          // esferas: papel esmaltado
+  g.fillStyle = mr(0, 0.6); g.fillRect(0, 512, 512, 384);          // pantalla LCD (bajo el vidrio)
+  g.fillStyle = mr(0, 0.9); g.fillRect(0, 896, 512, 128);          // nylon
+} else {
+  // ---------------- A: cronómetro de bolsillo, 30 s por vuelta
+  const ax = 256, ay = 256;
+  let gr = g.createRadialGradient(ax, ay - 60, 40, ax, ay, 260);
+  gr.addColorStop(0, "#FBF9F3"); gr.addColorStop(1, "#ECE7DA");
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+  g.strokeStyle = "#1E1E24"; g.lineWidth = 2;
+  g.beginPath(); g.arc(ax, ay, 244, 0, 2 * Math.PI); g.stroke();
+  for (let i = 0; i < 300; i++) {                                   // 0.1 s
+    const ang = i / 300 * 360;
+    const [l, w] = i % 50 === 0 ? [28, 3.4] : i % 10 === 0 ? [19, 2.4] : i % 5 === 0 ? [13, 1.5] : [8, 0.95];
+    rayita(ax, ay, 243 - l, 243, ang, w, "#1E1E24");
+  }
+  for (let s = 5; s <= 30; s += 5) { const [x, y] = polar(ax, ay, 190, s / 30 * 360); texto(String(s), x, y, 36, "#1E1E24"); }
+  for (let s = 35; s <= 60; s += 5) { const [x, y] = polar(ax, ay, 152, (s - 30) / 30 * 360); texto(String(s), x, y, 19, "#B8342A"); }
+  texto("1/10 SEC", ax, ay - 92, 17, "#1E1E24", 700, "Arial, sans-serif", 3);
+  texto("30 SEC", ax, ay - 70, 13, "#55555C", 700, "Arial, sans-serif", 2);
+  // Contador de 15 minutos, a las 6 (centro 10.5 mm abajo: 111.7 px).
+  const sx = ax, sy = ay + 111.7, sr = 66;
+  g.fillStyle = "#E4DFD1"; g.beginPath(); g.arc(sx, sy, sr, 0, 2 * Math.PI); g.fill();
+  g.strokeStyle = "#1E1E24"; g.lineWidth = 1.6; g.beginPath(); g.arc(sx, sy, sr, 0, 2 * Math.PI); g.stroke();
+  for (let i = 0; i < 30; i++) rayita(sx, sy, sr - (i % 2 ? 6 : 11), sr - 1, i / 30 * 360, i % 2 ? 1 : 2, "#1E1E24");
+  for (const [m, a] of [["15", 0], ["5", 120], ["10", 240]]) { const [x, y] = polar(sx, sy, sr - 26, a); texto(m, x, y, 16, "#1E1E24"); }
+  texto("MIN", sx, sy + 20, 10, "#55555C", 700, "Arial, sans-serif", 1);
+
+  // ---------------- B: altímetro de muñeca 0-4 000 m (una vuelta)
+  const bx = 768, by = 256;
+  gr = g.createRadialGradient(bx, by - 50, 30, bx, by, 260);
+  gr.addColorStop(0, "#232429"); gr.addColorStop(1, "#141518");
+  g.fillStyle = gr; g.fillRect(512, 0, 512, 512);
+  const arco = (a0, a1, color) => { g.strokeStyle = color; g.lineWidth = 16; g.beginPath(); g.arc(bx, by, 236, rad(a0), rad(a1)); g.stroke(); };
+  arco(0, 90, "#C8372D");                 // 0-1 000 m: abajo de la altura de apertura
+  arco(90, 135, "#E8B930");               // 1 000-1 500 m: decide y abre
+  for (let i = 0; i < 40; i++) {          // cada 100 m
+    const [l, w] = i % 10 === 0 ? [34, 5] : i % 5 === 0 ? [24, 3.4] : [15, 2];
+    rayita(bx, by, 244 - l, 244, i * 9, w, "#F4F2EA");
+  }
+  for (let k = 0; k < 4; k++) { const [x, y] = polar(bx, by, 172, k * 90); texto(String(k), x, y, 64, "#F4F2EA"); }
+  for (let k = 0; k < 4; k++) { const [x, y] = polar(bx, by, 186, k * 90 + 45); texto("5", x, y, 22, "#B9B8B0"); }
+  texto("× 1000 m", bx, by + 78, 22, "#F4F2EA", 700, "Arial, sans-serif", 1);
+  texto("ALT", bx, by - 78, 18, "#8FD3B0", 700, "Arial, sans-serif", 4);
+
+  // ---------------- C: pantalla de la computadora de salto (LCD de segmentos)
+  gr = g.createLinearGradient(0, 512, 0, 896);
+  gr.addColorStop(0, "#C3D0BA"); gr.addColorStop(1, "#B0BFA7");
+  g.fillStyle = gr; g.fillRect(0, 512, 512, 384);
+  const TINTA = "#1D231F", FANTASMA = "rgba(29,35,31,0.07)";
+  // Siete segmentos: a b c d e f g.
+  const SEG = { "0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc",
+    "7": "abc", "8": "abcdefg", "9": "abcfgd" };
+  function digito(ch, x, y, w, h, t) {
+    const on = SEG[ch] || "";
+    const s = { a: [x + t, y, w - 2 * t, t], d: [x + t, y + h - t, w - 2 * t, t], g: [x + t, y + h / 2 - t / 2, w - 2 * t, t],
+      f: [x, y + t, t, h / 2 - 1.5 * t], b: [x + w - t, y + t, t, h / 2 - 1.5 * t],
+      e: [x, y + h / 2 + t / 2, t, h / 2 - 1.5 * t], c: [x + w - t, y + h / 2 + t / 2, t, h / 2 - 1.5 * t] };
+    for (const k of "abcdefg") {
+      const [sx, sy, sw, sh] = s[k];
+      g.fillStyle = on.includes(k) ? TINTA : FANTASMA;
+      const m = Math.max(1, t * 0.1);                                    // separación entre segmentos
+      g.save(); g.translate(sx + sw / 2, sy + sh / 2); g.transform(1, 0, -0.06, 1, 0, 0);   // inclinado como un LCD
+      g.fillRect(-sw / 2 + m, -sh / 2 + m, sw - 2 * m, sh - 2 * m); g.restore();
+    }
+  }
+  texto("VEL. VERTICAL", 140, 552, 24, TINTA, 700, "Arial, sans-serif", 1);
+  g.strokeStyle = TINTA; g.lineWidth = 3; g.strokeRect(430, 538, 52, 26); g.fillStyle = TINTA;   // pila
+  g.fillRect(482, 545, 6, 12); g.fillRect(434, 542, 32, 18);
+  digito("5", 64, 590, 128, 210, 30); digito("2", 214, 590, 128, 210, 30);
+  texto("m/s", 410, 720, 52, TINTA, 700);
+  g.beginPath(); g.moveTo(385, 610); g.lineTo(435, 610); g.lineTo(410, 650); g.closePath(); g.fill();   // bajando
+  g.fillStyle = TINTA; g.fillRect(24, 822, 464, 3);
+  texto("ALT", 60, 856, 26, TINTA, 700);
+  texto("2350", 228, 858, 54, TINTA, 700, "Consolas, \"Courier New\", monospace", 4);   // renglón chico: texto (los segmentos chicos no se leen)
+  texto("m", 380, 860, 30, TINTA, 700);
+  texto("SALTO 27", 452, 856, 18, TINTA, 700);
+
+  // ---------------- D: correa de nylon con costura
+  g.fillStyle = "#2A2C30"; g.fillRect(0, 896, 512, 128);
+  for (let v = 0; v < 128; v += 4) { g.fillStyle = v % 8 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.18)"; g.fillRect(0, 896 + v, 512, 2); }
+  g.fillStyle = "rgba(255,255,255,0.05)"; g.fillRect(0, 896, 512, 6); g.fillRect(0, 1018, 512, 6);
+  g.strokeStyle = "#A3A7AE"; g.lineWidth = 3; g.setLineDash([11, 6]);
+  for (const v of [916, 1004]) { g.beginPath(); g.moveTo(6, v); g.lineTo(506, v); g.stroke(); }
+  g.setLineDash([]);
+  g.lineWidth = 2.6; g.strokeStyle = "#A3A7AE";                                         // costura de caja con X
+  g.strokeRect(18, 922, 60, 76); g.beginPath(); g.moveTo(18, 922); g.lineTo(78, 998); g.moveTo(78, 922); g.lineTo(18, 998); g.stroke();
+}
+// ---------------- E: celdas
+CELDAS.forEach(([n, col, metal, rug], k) => {
+  g.fillStyle = MR ? mr(metal, rug) : col;
+  g.fillRect(512 + (k % 8) * 64, 512 + Math.floor(k / 8) * 64, 64, 64);
+});
+</script></body></html>

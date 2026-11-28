@@ -308,7 +308,40 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
   Números: detalle **3 152 triángulos, 2 draw calls**, atlas **254 KB** (presupuesto < 25 k / ≤ 3 / ≤ 300 KB). En
   `ver.html` (encuadre del rincón): 16 → 17 draw calls, 25 314 → 26 760 triángulos. fps sin medir en navegador real.
   Pendiente: que `taller/taller.js` cambie `rincon-mesa.glb` por `mesa-detalle.glb` al entrar a la zona Mesa (la
-  página es de claude.ai: no se tocó).
+  página es de claude.ai: no se tocó). → Hecho por claude.ai (commit `6f6da93`, con la cámara por zona).
+- [x] Taller · lote 2.6 «objetos héroe» (rama `taller/lote-2-6` desde `taller/lote-2-5`, 27-nov-2026, **en espera de
+  OK de Gato**). Herramientas reales, las que usa un profesional:
+  · `cronometro`: cronómetro analógico de bolsillo de 55 mm, 30 s por vuelta con marcas de 0.1 s (números rojos
+    35-60 de la segunda vuelta) y contador de 15 min; corona estriada con botón, aro y cristal abombado.
+  · `computadora`: computadora de salto de muñeca (sustituye al velocímetro de aguja): caja de 46 × 58 × 16 mm, LCD de
+    segmentos con velocidad vertical «52 m/s» y altitud 2 350 m, 3 botones de hule y correa con hebilla.
+  · `altimetro`: altímetro analógico de muñeca 0-4 000 m (marcas cada 100 m, zona roja 0-1 000 y amarilla 1 000-1 500),
+    aguja, bisel estriado y correa de nylon con costura.
+  Una sola fuente de medidas: `fuentes/herramientas.py` (versión de lejos y héroe; marco local, medidas reales ×
+  1.75). Origen de las dos versiones = `tablero-sombras.origen()` (centro del lugar, a media profundidad): mismos
+  nodos y posiciones en `herramientas-tablero.glb` y `herramientas-heroe.glb` (verificado).
+  · Lejos: `tablero-sombras.py` usa herramientas.py; siluetas según la huella real (disco, caja y correas) y ganchos
+    a la altura real. Rehorneado `--solo Herramientas_malla,Mobiliario_malla`.
+  · Héroe: `fuentes/herramientas-heroe.sh` → atlas dibujado en canvas (`texturas-heroe.html`, Chrome sin ventana:
+    carátulas, LCD, correa con costura, celdas de material; color 1024 + metal/rugosidad 256, fuera del repo en
+    `Documents/codice-blender/taller/`) → `herramientas-heroe.py` → `herramientas-heroe.glb` (texturas WebP dentro).
+    2 materiales PBR por objeto: «heroe» (baseColor + metallicRoughness: cromo rug. 0.12, acero 0.32, plástico,
+    hule…) y «vidrio» (BLEND, rugosidad 0.03, una cara).
+  · Entorno: `rincon.py -- --entorno` renderiza con Cycles `entorno.webp` (1024 × 512, equirectangular desde 25 cm
+    frente al tablero, misma luz, techo y muros cerrados, portón abierto; exposición −1.3).
+  · Texturas de detalle: `fuentes/texturas-detalle.mjs` (ruido periódico, ffmpeg): `detalle-madera.webp`,
+    `detalle-concreto.webp`, `detalle-metal.webp` (512, gris neutro). ver.html las multiplica sobre el color horneado
+    según la celda de paleta (madera, concreto, metal) con proyección triplanar.
+  `ver.html?objetivo=banco&heroe=1` (héroe + entorno PMREM + texturas de detalle; `?texturas=1` solo las texturas),
+  `?objetivo=herramientas` y `?objetivo=herramienta:<nombre>`. Capturas: `banco-tablero.png` y
+  `herramientas-heroe.png` (3 acercamientos lado a lado; `captura.sh` los hace con `fuentes/captura-cdp.mjs`, porque
+  con `--screenshot` la carga de las texturas dentro del .glb no termina).
+  Números del paquete héroe: **18 350 triángulos** (6 562 / 5 770 / 6 018), **6 draw calls**, texturas **106 KB**
+  (atlas dentro del .glb 50 KB + entorno 25 KB + detalle 33 KB); `herramientas-heroe.glb` 142 KB. Presupuesto
+  < 30 k / ≤ 6 / ≤ 600 KB. En ver.html (banco): 16 → 19 draw calls, 24 124 → 41 454 triángulos. Versión de lejos:
+  1 020 triángulos (antes 1 964). fps sin medir en navegador real.
+  Pendiente (claude.ai): en `taller/taller.js` la ficha `velocimetro` → `computadora` y, si se quiere, cargar
+  `herramientas-heroe.glb` + `entorno.webp` al entrar a la zona Herramientas (como la mesa de detalle).
 - [x] Láminas 2.0, piloto tiro parabólico (17-nov-2026, ronda 1, **en espera de OK de Gato**). Diseño: `docs/diseno-laminas-2.md`.
   Piezas compartidas en `plantilla/laminas2/` (módulos ES + `laminas2.css` + `fuentes/caveat-700.woff2`): `tiempo.js`,
   `prediccion.js`, `cuaderno.js`, `herramientas.js`, `escenas.js` (selector + ayudantes de tinta), `practica.js` (motor de retos
