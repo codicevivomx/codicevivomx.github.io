@@ -1,0 +1,60 @@
+/* Taller Códice Vivo — página del garaje-taller (lote 2.4). Colores de la PALETA de la lámina. */
+:root { --tinta: #22212b; --crema: #fff4d6; --menta: #3fbf8c; --menta-o: #2e9a6f; --coral: #f0644a;
+  --fondo: #e9e6e0; --chip: #fffffff0; --borde: #0000001a; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--fondo); color: var(--tinta);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+#lienzo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+button { font: 600 14px system-ui, sans-serif; color: var(--tinta); }
+.chip { background: var(--chip); border: 1px solid var(--borde); border-radius: 999px; min-height: 44px; padding: 0 15px;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap;
+  text-decoration: none; color: var(--tinta); font: 600 14px system-ui, sans-serif; flex: none; }
+.chip:focus-visible { outline: 3px solid var(--menta); outline-offset: 2px; }
+.chip[aria-pressed="true"], .chip[aria-current="true"] { background: var(--tinta); color: var(--crema); }
+.chip-fuerte { background: var(--tinta); color: var(--crema); border: 0; min-height: 52px; padding: 0 26px; font-size: 16px; }
+.nota { color: #5e636d; font-size: 14px; }
+[hidden] { display: none !important; }
+
+/* Portada */
+#portada { position: fixed; inset: 0; display: grid; place-items: center; background: var(--fondo); z-index: 5;
+  transition: opacity .5s; padding: 16px; }
+#portada img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center 40%;
+  opacity: .9; }
+.portada-txt { position: relative; margin-top: auto; margin-bottom: max(6vh, 24px); text-align: center;
+  background: #fffffff2; border-radius: 20px; padding: 18px 20px; max-width: 420px; box-shadow: 0 10px 30px #0002; }
+.portada-txt h1 { font-size: clamp(26px, 6vw, 36px); line-height: 1.05; margin: 0 0 6px; text-wrap: balance; }
+.portada-txt p { margin: 0 0 14px; }
+#portada.fuera { opacity: 0; pointer-events: none; }
+
+/* Barra y zonas */
+#barra { position: fixed; top: 0; left: 0; right: 0; display: flex; gap: 8px; padding: 10px; flex-wrap: wrap;
+  pointer-events: none; z-index: 3; }
+#barra > * { pointer-events: auto; }
+#barra a { margin-right: auto; }
+#medidor { font-variant-numeric: tabular-nums; font-size: 13px; }
+#zonas { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; overflow-x: auto; z-index: 3;
+  padding: 10px 10px calc(12px + env(safe-area-inset-bottom)); scrollbar-width: none; }
+#pista { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(72px + env(safe-area-inset-bottom));
+  background: var(--tinta); color: var(--crema); border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 600;
+  pointer-events: none; display: none; white-space: nowrap; z-index: 3; }
+@media (pointer: coarse) { #pista.si { display: block; } }
+#etiquetas .et { position: fixed; transform: translate(-50%, -100%); background: var(--chip); padding: 3px 9px;
+  border-radius: 7px; font: 600 12px system-ui, sans-serif; white-space: nowrap; pointer-events: none;
+  border: 1px solid var(--borde); }
+#etiquetas .et.pronto { color: var(--menta-o); }
+#saltar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 4; }
+
+/* Ficha de herramienta / aviso */
+#ficha { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom));
+  width: min(420px, calc(100% - 20px)); background: #fffdf7; border-radius: 18px; padding: 16px 18px;
+  box-shadow: 0 10px 30px #0003; z-index: 4; border: 1px solid var(--borde); }
+#ficha h2 { font-size: 19px; margin: 0 40px 8px 0; line-height: 1.2; }
+#ficha dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 14px; }
+#ficha dt { color: #5e636d; } #ficha dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+#ficha .nota { margin: 10px 0 0; }
+#ficha-cerrar { position: absolute; top: 10px; right: 10px; min-height: 36px; width: 36px; padding: 0; }
+#aviso { position: fixed; left: 50%; top: 66px; transform: translateX(-50%); background: var(--tinta); color: var(--crema);
+  border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: 14px; z-index: 4; max-width: calc(100% - 20px);
+  text-align: center; }
+#velo { position: fixed; inset: 0; background: #fbfaf6; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 6; }
+@media (prefers-reduced-motion: reduce) { #velo, #portada { transition: none; } }

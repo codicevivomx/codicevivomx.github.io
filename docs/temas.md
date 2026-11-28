@@ -271,6 +271,19 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
     se tocan). Números: **17 draw calls, 26 220 triángulos**.
   Ojo: gltfpack cuantiza los dos UV con los mismos límites y pone KHR_texture_transform solo en la paleta; el lightmap
   y el toon copian esa transformación. `OrbitControls.js` r187 agregado a `assets/js/vendor/three-r187/addons/controls/`.
+- [x] Taller · lote 2.4 «página» (rama `taller/lote-2-4` desde `taller/lote-2-3`, 27-nov-2026, **en espera de OK de
+  Gato**). Página de claude.ai integrada sin cambios de diseño: `taller/index.html`, `estilos.css`, `taller.js`,
+  `garaje.webp` (portada fija; el 3D carga al tocar «Entrar»). Usa los .glb y atlas de `plantilla/modelos/taller/`.
+  Revisión con `npx serve` + Chrome sin ventana por CDP (412 × 860, render por software):
+  · Consola sin errores de la página (solo el 404 de `/favicon.ico` que pide el navegador y avisos del driver por las
+    capturas).
+  · Las 7 zonas por botón llevan la cámara a su punto y marcan su chip; draw calls de 3 a 11, 10-26 k triángulos.
+  · Ficha: tocar el cronómetro en «Herramientas» abre «Cronómetro de bolsillo» con sus datos; ✕ la cierra.
+  · Zambullida: tocar el diorama en «Mesa» abre `plantilla/interactivos/caida-libre/taller/?desde=taller`; con
+    «atrás» regresa a la zona Mesa con el aviso «Experimento completado: ya tiene su sello», el anillo verde en el
+    tapete y `cv-hecho-caida-libre` guardado.
+  · Intro del portón en la primera visita: corre y marca `cv-taller-intro`.
+  Con render por software (~40 fps) la escala dinámica activó el modo ligero sola. Falta probar en celular real.
 - [x] Láminas 2.0, piloto tiro parabólico (17-nov-2026, ronda 1, **en espera de OK de Gato**). Diseño: `docs/diseno-laminas-2.md`.
   Piezas compartidas en `plantilla/laminas2/` (módulos ES + `laminas2.css` + `fuentes/caveat-700.woff2`): `tiempo.js`,
   `prediccion.js`, `cuaderno.js`, `herramientas.js`, `escenas.js` (selector + ayudantes de tinta), `practica.js` (motor de retos

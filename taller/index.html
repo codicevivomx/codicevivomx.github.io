@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller Códice Vivo</title>
+<meta name="description" content="El taller de Códice Vivo: experimentos de física para el examen de admisión.">
+<link rel="stylesheet" href="estilos.css">
+<script type="importmap">
+{ "imports": {
+    "three": "../assets/js/vendor/three-r187/three.module.min.js",
+    "three/addons/": "../assets/js/vendor/three-r187/addons/"
+} }
+</script>
+</head>
+<body>
+<canvas id="lienzo" aria-label="Taller Códice Vivo: garaje-taller en 3D"></canvas>
+
+<!-- Portada: imagen fija de respaldo; el 3D solo carga al tocar. -->
+<section id="portada">
+  <img src="garaje.webp" alt="El garaje-taller de Códice Vivo visto desde arriba" width="1200" height="750">
+  <div class="portada-txt">
+    <h1>Taller Códice Vivo</h1>
+    <p>Un garaje lleno de experimentos. Entra, elige uno y mira la física por dentro.</p>
+    <button id="entrar" class="chip chip-fuerte">Entrar al taller</button>
+    <p id="cargando" class="nota" hidden>Abriendo el portón… <span id="avance">0</span>%</p>
+  </div>
+</section>
+
+<header id="barra">
+  <a class="chip" href="../">← Códice Vivo</a>
+  <span id="medidor" class="chip" hidden></span>
+  <button id="b-sonido" class="chip" aria-pressed="false">Sonido: no</button>
+  <button id="b-ligero" class="chip" aria-pressed="false">Ligero</button>
+</header>
+
+<div id="etiquetas" aria-hidden="true"></div>
+<nav id="zonas" aria-label="Zonas del taller" hidden></nav>
+<div id="pista">Desliza ← → para recorrer el garaje</div>
+<button id="saltar" class="chip" hidden>Saltar</button>
+
+<section id="ficha" hidden aria-live="polite">
+  <button id="ficha-cerrar" class="chip" aria-label="Cerrar">✕</button>
+  <h2 id="ficha-titulo"></h2>
+  <dl id="ficha-datos"></dl>
+  <p id="ficha-nota" class="nota"></p>
+</section>
+<div id="aviso" role="status" hidden></div>
+<div id="velo"></div>
+
+<script type="module" src="taller.js"></script>
+</body>
+</html>
