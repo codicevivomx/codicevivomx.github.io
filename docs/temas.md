@@ -377,6 +377,43 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
   las agujas aparte), texturas 112 KB. fps sin medir en navegador real.
   Pendiente (claude.ai): que `taller/taller.js` lea sus encuadres de `zonas.json` (las coordenadas viejas de ZONAS ya
   no coinciden con el garaje de 10 × 5), y animar `lampara_colgante`, `helice`, `planta_k` y las agujas.
+  → Cambios de claude.ai en `taller.js` guardados en el commit `f372b90` (antes del lote 2.8).
+- [x] Taller · lote 2.8 «pasada de detalle» (rama `taller/lote-2-8` desde `taller/lote-2-7`, 28-nov-2026, **en espera
+  de OK de Gato**). Vibra: garaje mexicano con alma de artesano; sin fotos ni marcas; todo geometría.
+  · De lejos por zona: `mobiliario.glb` = `Mobiliario_entrada`, `_herramientas`, `_pizarron`, `_biblioteca`,
+    `_proximamente` (+ `planta_1…3`), todas con `mobiliario-luz.webp`; `lonas.glb` = `Lona_robotica`, `Lona_quimica`,
+    `Manta_historia`. Zona de cada pieza en `escala.ZONA_DE` / `ZONA_MACETA` (atributo «zona»; lonas: «lona»).
+  · Paquetes de cerca `detalle-<zona>.glb` + `detalle-<zona>-luz.webp`: las MISMAS piezas con `construir(col,
+    detalle=True)` (gemelas exactas, mismo origen), horneadas con la misma luz y su gemela de lejos fuera del render
+    (el mobiliario se hornea sin esa zona). Sus lonas comparten el atlas: se hornean aparte (con el resto del paquete
+    visible) y se juntan con una máscara de sus islas. Plantas y lonas del paquete con los mismos nombres que de lejos.
+    `fuentes/detalle.py` (nuevo): letra a mano de trazos propia, garabatos, tornillos, chinchetas, ganchos J, mecate,
+    dibujo de banda.
+    - entrada: notas escritas a mano (GIS, PILAS AA, v = g·t, SALTO 3, 5 15 25 m), chinchetas de colores; centro de
+      carga sin puerta (en las dos versiones) con 10 breakers, palancas y etiquetas escritas; tornillos en las
+      abrazaderas del conduit; llantas con dibujo de banda; pernos del portón.
+    - herramientas: siluetas con borde pintado, ganchos J sueltos; tornillo de banco con quijadas estriadas, rosca,
+      palanca con bolas y pernos; caja con broches y bisagra; brochas y lápices en los botes; trapo; cajonera (en las
+      dos versiones) con jaladeras gastadas y etiquetas. Los agujeros del tablero NO son geometría (6 912 agujeros
+      pasarían de 13 k triángulos): se hornean a la resolución del paquete.
+    - pizarron: marco y repisa de aluminio (las dos versiones), «v = g·t», «g = 10 m/s» y el diagrama de tramos
+      (0-3 s, 5-15-25 m) a mano, gis de tres colores, borrador y polvo; anaquel con cajas rotuladas a mano (CABLES,
+      TUERCAS, PILAS…) y PC con teclas, ratón y cables.
+    - biblioteca: lomos con franjas y títulos dibujados (FISICA, CALCULO, MAPAS…), sujetalibros, lámpara de lectura,
+      banquito (las dos versiones) y manta con pliegues hondos.
+    - proximamente: lonas con pliegues, amarres de mecate con nudo, etiquetas «PRONTO» y una caja asomando.
+  · Plantas (`macetas.py` reescrito): suculenta en roseta, cactus de costillas con espinas y flor, sansevieria de hojas
+    largas con borde amarillo; macetas de barro con borde, plato y tierra. `planta_1…3` con su pivote en las dos.
+  · `zonas.json` → `"paquetes"`: archivo, luz, `lejos` (Mobiliario_<zona>), `lona` (lista de lonas de lejos que
+    reemplaza) y `plantas` (las de lejos que también hay que ocultar).
+  · `ver.html?objetivo=<zona>&detalle=1` (con `objetivo=rincon&detalle=1` sigue la mesa de detalle). Capturas
+    `<zona>-detalle.png` (5) y `garaje.png`. Colores nuevos al final de la paleta (`comun.AL_FINAL`).
+  Números: garaje base **31 draw calls, 29 275 triángulos** (presupuesto ≤ 32). Paquetes (draw calls / triángulos /
+  lightmap): entrada 2 / 17 245 / 293 KiB (1 792 px, calidad 68), herramientas 3 / 13 286 / 291 KiB (q72), pizarron 1 /
+  10 530 / 256 KiB (q76), biblioteca 2 / 12 686 / 278 KiB (q80), proximamente 3 / 6 750 / 180 KiB (q80); presupuesto
+  ≤ 4 / < 25 k / ≤ 300 KB (`TOPE_PAQUETE`: la calidad baja sola hasta caber). fps sin medir en navegador real.
+  Pendiente (claude.ai): que la página cambie `Mobiliario_<zona>` + sus lonas y plantas por `detalle-<zona>.glb` al
+  entrar a cada zona (con `zonas.json` → `paquetes`).
 - [x] Láminas 2.0, piloto tiro parabólico (17-nov-2026, ronda 1, **en espera de OK de Gato**). Diseño: `docs/diseno-laminas-2.md`.
   Piezas compartidas en `plantilla/laminas2/` (módulos ES + `laminas2.css` + `fuentes/caveat-700.woff2`): `tiempo.js`,
   `prediccion.js`, `cuaderno.js`, `herramientas.js`, `escenas.js` (selector + ayudantes de tinta), `practica.js` (motor de retos

@@ -35,6 +35,9 @@ else
   capturar "&objetivo=rincon" "$TALLER/rincon-mesa.png"
   capturar "&objetivo=rincon&detalle=1" "$TALLER/mesa-detalle.png"   # mismo encuadre que rincon-mesa.png
   capturar "&objetivo=banco" "$TALLER/banco-tablero.png"
+  for z in entrada herramientas pizarron biblioteca proximamente; do   # lote 2.8: cada zona con su paquete
+    capturar "&objetivo=$z&detalle=1" "$TALLER/$z-detalle.png"
+  done
   # Herramientas héroe: un acercamiento por herramienta (CDP) y los 3 lado a lado (1602 × 1000).
   TMP="$(mktemp -d)"
   for h in cronometro computadora altimetro; do

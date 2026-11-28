@@ -91,6 +91,12 @@ PORO = (0.96, 1.03)              # poro fino encima de la veta
 PERFORADO = (0.025, 0.14, 0.45)  # tablero: paso de 2.5 cm, radio relativo del agujero, oscuridad del agujero
 CALIDAD_WEBP = 80                # atlas: calidad 80 (misma resolución); ~40 % menos peso que 90
 CALIDAD_POR_ATLAS = {"mesa-detalle-luz.webp": 72}   # lote 2.7: la mesa más grande pasaba de 300 KB a calidad 80
+TOPE_PAQUETE = 300 * 1024        # lote 2.8: detalle-<zona>-luz.webp baja de calidad (80 → 60) hasta caber
+# Lote 2.8: un paquete de cerca por zona (gemelo de Mobiliario_<zona>); sus lonas comparten atlas (Detalle_<zona>_lonas).
+for _z in E.ZONAS:
+    ATLAS[f"Detalle_{_z}_malla"] = ATLAS[f"Detalle_{_z}_lonas"] = 2048
+    LUZ[f"Detalle_{_z}_malla"] = f"detalle-{_z}-luz.webp"
+ATLAS["Detalle_entrada_malla"] = ATLAS["Detalle_entrada_lonas"] = 1792   # la más extendida: a 2048 no cabía en 300 KB
 BLEND = os.path.join(os.path.expanduser("~"), "Documents", "codice-blender", "taller", "rincon.blend")
 # Calcas: color → cara de abajo de la que toman la luz (tan delgadas que una isla propia sale de 1 px).
 CALCAS = {"junta": "concreto", "tapete_linea": "tapete"}
@@ -666,7 +672,7 @@ def indices_luz(ob):
     return [1 if p.index in tr else 0 for p in ob.data.polygons]
 
 
-def pase(ob, mats, indices, img, tipo, **kw):
+def pase(ob, mats, indices, img, tipo, margin=8, **kw):
     """Un horneado de la malla con estos materiales por cara, al atlas «img»."""
     poner(ob, mats, indices)
     nodos = []
@@ -678,7 +684,7 @@ def pase(ob, mats, indices, img, tipo, **kw):
         t.select = True
         m.node_tree.nodes.active = t
         nodos.append((m, t))
-    bpy.ops.object.bake(type=tipo, uv_layer="lightmap", margin=8, use_clear=True, target="IMAGE_TEXTURES", **kw)
+    bpy.ops.object.bake(type=tipo, uv_layer="lightmap", margin=margin, use_clear=True, target="IMAGE_TEXTURES", **kw)
     for m, t in nodos:
         m.node_tree.nodes.remove(t)
 
@@ -790,11 +796,21 @@ def guardar_atlas(img, ruta):
     im.pixels.foreach_set(out.ravel())
     im.filepath_raw = ruta
     im.file_format = "WEBP"
-    try:
-        im.save(filepath=ruta, quality=CALIDAD_POR_ATLAS.get(os.path.basename(ruta), CALIDAD_WEBP))
-    except TypeError:
-        im.save()
+    calidades = [CALIDAD_POR_ATLAS.get(nombre, CALIDAD_WEBP)]
+    if nombre.startswith("detalle-"):
+        calidades = list(range(CALIDAD_WEBP, 59, -4))
+    for q in calidades:
+        try:
+            im.save(filepath=ruta, quality=q)
+        except TypeError:
+            im.save()
+        if not nombre.startswith("detalle-") or os.path.getsize(ruta) <= TOPE_PAQUETE:
+            break
+    CALIDAD_USADA[nombre] = q
     return round(k, 4)
+
+
+CALIDAD_USADA = {}
 
 
 def separar(ob, color, nombre, col):
@@ -824,6 +840,43 @@ def raiz(col, nombre, hijos, extras=None):
     for k, v in (extras or {}).items():
         r[k] = v
     return r
+
+
+def separar_attr(ob, atributo, valor, nombre, col):
+    """Saca a otra malla las caras con atributo == valor (valor None: las que tengan cualquier valor > 0)."""
+    import bmesh
+    nuevo = ob.copy()
+    nuevo.data = ob.data.copy()
+    nuevo.name = nuevo.data.name = nombre
+    col.objects.link(nuevo)
+    for o, quitar in ((ob, True), (nuevo, False)):
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        capa = bm.faces.layers.int.get(atributo)
+        dentro = (lambda f: f[capa] > 0) if valor is None else (lambda f: f[capa] == valor)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if dentro(f) == quitar], context="FACES")
+        bm.to_mesh(o.data)
+        bm.free()
+    return nuevo
+
+
+def mascara(sc, ob):
+    """Islas de «ob» en su atlas (emisión blanca con margen de 2 px): para juntar dos horneados en un atlas."""
+    import numpy as np
+    m, nt, em, _ = material_emision("mascara_horneado")
+    em.inputs["Color"].default_value = (1, 1, 1, 1)
+    vl = bpy.context.view_layer
+    for o in vl.objects:
+        o.select_set(False)
+    ob.select_set(True)
+    vl.objects.active = ob
+    tam = ATLAS[ob.name]
+    sc.cycles.samples = 1
+    img = atlas(ob.name + "_mascara", tam)
+    pase(ob, [m], [0] * len(ob.data.polygons), img, "EMIT", margin=2)
+    a = np.empty(tam * tam * 4, dtype=np.float32)
+    img.pixels.foreach_get(a)
+    return a
 
 
 def separar_grupo(ob, grupo, nombre, col):
@@ -940,6 +993,10 @@ def escribir_zonas(ancla_pos, g_mesa, g_lamp, tab, g_mac):
         "proximamente": {"robotica": T(rob[0], rob[1], rob[4] + 0.2), "quimica": T(qui[0], qui[1], qui[4] + 0.4)},
         "porton": T(E.X1, 0.0, E.CLARO_ALTO / 2),
         "corcho": T(cor[0], E.Y1, cor[1]),
+        "paquetes": {z: {"archivo": f"detalle-{z}.glb", "luz": f"detalle-{z}-luz.webp", "lejos": f"Mobiliario_{z}",
+                         "lona": E.LONA_DE_ZONA.get(z, []),
+                         "plantas": [f"planta_{k}" for k in range(1, len(E.ZONA_MACETA) + 1) if E.ZONA_MACETA[k - 1] == z]}
+                     for z in E.ZONAS},
         "animables": {
             "lampara_colgante": T(LAMPARA[0], LAMPARA[1], g_lamp["PIVOTE_Z"]),
             "plantas": {f"planta_{k}": T(*g_mac["base_planta"](x)) for k, (x, _) in enumerate(g_mac["MACETAS"], start=1)},
@@ -985,18 +1042,43 @@ def main():
     r_det = DET["construir"](col_d)
     detalle = comun.unir(r_det["fijo"] + r_det["piso"], "Detalle_malla")
     # Mobiliario (lote 2.3): cada script devuelve {"fijo", "lonas", "herramientas"}.
+    # Lote 2.8: cada pieza lleva su zona (atributo «zona») y cada lona su nombre (atributo «lona»): después de
+    # hornear, Mobiliario_malla se parte en Mobiliario_<zona> y Lonas_malla en Lona_robotica, Lona_quimica y
+    # Manta_historia.
     grupos = {"fijo": [], "lonas": [], "herramientas": []}
     for archivo in MOBILIARIO:
         for k, obs in pieza(archivo)["construir"](col_m).items():
+            for o in obs:
+                if k != "herramientas":
+                    comun.marcar_attr(o, "zona", E.ZONAS.index(o.get("zona") or E.ZONA_DE[archivo]) + 1)
+                if k == "lonas":
+                    comun.marcar_attr(o, "lona", E.LONAS.index(o.name.split(".")[0]) + 1)
             grupos[k] += obs
     mobiliario = comun.unir(grupos["fijo"], "Mobiliario_malla")
     lonas = comun.unir(grupos["lonas"], "Lonas_malla")
     herr = comun.unir(grupos["herramientas"], "Herramientas_malla")
+    # Paquetes de cerca (lote 2.8): las mismas piezas con detalle=True, filtradas por zona (gemelas exactas).
+    col_z = comun.coleccion(sc, "Paquetes")
+    paq = {}
+    for zona in E.ZONAS:
+        fijos, lons = [], []
+        for archivo in MOBILIARIO:
+            if E.ZONA_DE[archivo] not in (zona, None):
+                continue
+            for k, obs in pieza(archivo)["construir"](col_z, detalle=True).items():
+                for o in obs:
+                    if k == "herramientas" or (o.get("zona") or E.ZONA_DE[archivo]) != zona:
+                        bpy.data.objects.remove(o, do_unlink=True)
+                        continue
+                    comun.marcar_attr(o, "lona", E.LONAS.index(o.name.split(".")[0]) + 1 if k == "lonas" else 0)
+                    (lons if k == "lonas" else fijos).append(o)
+        paq[zona] = comun.unir(fijos + lons, f"Detalle_{zona}_malla")
+    zona_de = {ob: z for z, ob in paq.items()}
 
     img_pal = comun.escribir_paleta(os.path.join(comun.SALIDA, "paleta.png"))
     horneables = []                                       # (malla, material final)
     for ob, nombre in ((garaje, "garaje"), (mobiliario, "mobiliario"), (lonas, "lonas"), (herr, "herramientas"),
-                       (rincon, "rincon"), (detalle, "detalle")):
+                       (rincon, "rincon"), (detalle, "detalle")) + tuple((paq[z], "detalle_" + z) for z in E.ZONAS):
         m = comun.material_paleta(nombre, img_pal)
         comun.a_paleta(ob, m)
         horneables.append((ob, m))
@@ -1009,11 +1091,17 @@ def main():
     foco = Vector((LAMPARA[0], LAMPARA[1], 0)) + Vector(g_lamp["FOCO"])
     info = {"etapa": etapa}
     if "--entorno" in sys.argv:
-        return render_entorno(sc, aux, g_casc, foco, ocultar=[detalle, herr] + list(paneles))
+        return render_entorno(sc, aux, g_casc, foco, ocultar=[detalle, herr] + list(paneles) + list(paq.values()))
     ks = {}
+    paq_lonas = {}
     if n >= 1:
         for ob, _ in horneables:
             uv_lightmap(ob)
+        # Las lonas del paquete se separan DESPUÉS del UV (comparten el atlas del paquete; se hornean aparte).
+        for z, ob in paq.items():
+            if any(v.value > 0 for v in ob.data.attributes["lona"].data):
+                paq_lonas[z] = separar_attr(ob, "lona", None, f"Detalle_{z}_lonas", col_z)
+                zona_de[paq_lonas[z]] = z
     if n >= 2:
         # Escena de horneado: portón abierto (sin paneles: enrollados envolverían al tambor y lo dejarían negro;
         # arriba no tapan el claro), oclusores, luces y la sombra del diorama.
@@ -1031,26 +1119,81 @@ def main():
         sc.world.light_settings.distance = AO_DISTANCIA
         transp = material_transparente()
         imgs, sonda = {}, {}
+        import numpy as np
+        mat_de = {ob: m for ob, m in horneables}
+        mat_de.update({lon: mat_de[paq[z]] for z, lon in paq_lonas.items()})
+        # Mobiliario sin cada zona: lo que alumbra al paquete de esa zona (su gemela de lejos no debe estar).
+        sin_zona = {}
+        if solo is None or any(paq[z].name in solo for z in E.ZONAS):
+            import bmesh
+            for z in E.ZONAS:
+                copia = mobiliario.copy()
+                copia.data = mobiliario.data.copy()
+                copia.name = f"_sin_{z}"
+                aux.objects.link(copia)
+                bm = bmesh.new()
+                bm.from_mesh(copia.data)
+                capa = bm.faces.layers.int.get("zona")
+                bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[capa] == E.ZONAS.index(z) + 1], context="FACES")
+                bm.to_mesh(copia.data)
+                bm.free()
+                sin_zona[z] = copia
+                mat_de[copia] = mat_de[mobiliario]
+        todos = list(mat_de)
+
+        def visible(o2, ob):
+            """Escena de horneado de «ob»: lonas fuera (salvo la propia), gemelas fuera, cada paquete con su
+            mobiliario sin su zona (lote 2.7: fuera del render, no solo transparentes; el AO ignora materiales)."""
+            if o2 is ob:
+                return True
+            pz = zona_de.get(ob)
+            if o2 is lonas or o2 in paq_lonas.values() or o2 is detalle:
+                return False
+            if o2 is rincon:
+                return ob is not detalle
+            if o2 in zona_de:                                   # el fijo de un paquete: solo en su paquete
+                return pz is not None and zona_de[o2] == pz
+            if o2 is mobiliario:
+                return pz is None
+            if o2 in sin_zona.values():
+                return pz is not None and sin_zona.get(pz) is o2
+            return True
+
+        def preparar(ob):
+            for o2 in todos:
+                o2.hide_render = not visible(o2, ob)
+                if o2 is not ob:
+                    poner(o2, [mat_de[o2], transp], indices_luz(o2))
+            ob.hide_render = False
+            vl.update()
+
         for ob, m in horneables:
             if not toca(ob.name):
                 continue
-            # Las demás mallas: [final, transparente]; las lonas no tapan nada mientras se hornea lo demás
-            # (lo que cubren ya trae su luz al destaparlo).
-            for o2, m2 in horneables:
-                if o2 is ob:
-                    continue
-                # Las dos mesas ocupan el mismo lugar: cada una se hornea sin la otra; lo demás, sin la de detalle.
-                gemela = (ob is detalle and o2 is rincon) or (o2 is detalle)
-                # Lote 2.7: la gemela y las lonas FUERA del render (no solo transparentes): el pase AO ignora los
-                # materiales y su geometría dejaba manchas de contacto (p. ej. la libreta sobre la mesa de lejos).
-                o2.hide_render = o2 is lonas or gemela
-                poner(o2, [m2, transp], indices_luz(o2))
-            ob.hide_render = False
-            vl.update()
-            imgs[ob.name] = hornear(sc, ob, m, muestras, g_piso["MANCHAS"])
-            sonda[ob.name] = sondear(ob, imgs[ob.name])
-        for ob, m in horneables:
-            poner(ob, [m], [0] * len(ob.data.polygons))
+            preparar(ob)
+            img = hornear(sc, ob, m, muestras, g_piso["MANCHAS"])
+            sonda[ob.name] = sondear(ob, img)
+            z = zona_de.get(ob)
+            if z in paq_lonas:                                  # sus lonas, con el fijo del paquete visible
+                lon = paq_lonas[z]
+                preparar(lon)
+                img_l = hornear(sc, lon, m, muestras, g_piso["MANCHAS"])
+                msk = mascara(sc, lon)
+                sc.cycles.samples = muestras
+                tam = ATLAS[ob.name]
+                a, b = (np.empty(tam * tam * 4, dtype=np.float32) for _ in range(2))
+                img.pixels.foreach_get(a)
+                img_l.pixels.foreach_get(b)
+                c = np.repeat(np.clip(msk.reshape(-1, 4)[:, :1], 0, 1), 4, axis=1).ravel()
+                fin = a * (1 - c) + b * c
+                fin[3::4] = 1.0
+                img.pixels.foreach_set(fin)
+            imgs[ob.name] = img
+        for o in sin_zona.values():
+            del mat_de[o]
+            bpy.data.objects.remove(o, do_unlink=True)
+        for ob in mat_de:
+            poner(ob, [mat_de[ob]], [0] * len(ob.data.polygons))
             ob.hide_render = False
         info["sonda"] = sonda
         if exportar:
@@ -1087,6 +1230,30 @@ def main():
         p = separar_grupo(mobiliario, g_mac["GRUPO_PLANTA"] + k, f"planta_{k}", col_m)
         poner_origen(p, Vector(g_mac["base_planta"](x)))
         plantas.append(p)
+    # Lote 2.8: mobiliario de lejos por zona y lonas con nombre (comparten su atlas).
+    ext_mob = {"intensidad_luz": ks[mobiliario.name], "lightmap": LUZ[mobiliario.name]} if mobiliario.name in ks else {}
+    ext_lon = {"intensidad_luz": ks[lonas.name], "lightmap": LUZ[lonas.name]} if lonas.name in ks else {}
+    mob_zonas = [separar_attr(mobiliario, "zona", E.ZONAS.index(z) + 1, f"Mobiliario_{z}", col_m) for z in E.ZONAS]
+    bpy.data.objects.remove(mobiliario, do_unlink=True)
+    lonas_n = [separar_attr(lonas, "lona", k + 1, nombre, col_m) for k, nombre in enumerate(E.LONAS)]
+    bpy.data.objects.remove(lonas, do_unlink=True)
+    # Paquetes: plantas sueltas (mismo pivote que de lejos) y lonas con nombre; «_cerca» se quita al exportar.
+    paquetes = {}
+    for z in E.ZONAS:
+        ob = paq[z]
+        hijos = [ob]
+        for k, (x, _) in enumerate(g_mac["MACETAS"], start=1):
+            if E.ZONA_MACETA[k - 1] == z:
+                p = separar_grupo(ob, g_mac["GRUPO_PLANTA"] + k, f"planta_{k}_cerca", col_z)
+                poner_origen(p, Vector(g_mac["base_planta"](x)))
+                hijos.append(p)
+        if z in paq_lonas:
+            lon = paq_lonas[z]
+            for k, nombre in enumerate(E.LONAS):
+                if nombre in E.LONA_DE_ZONA.get(z, []):
+                    hijos.append(separar_attr(lon, "lona", k + 1, nombre + "_cerca", col_z))
+            bpy.data.objects.remove(lon, do_unlink=True)
+        paquetes[z] = hijos
     piso_det = separar_grupo(detalle, DET["GRUPO_PISO"], "Piso_detalle", col_d)
     detalle.data.color_attributes.remove(detalle.data.color_attributes["alfa"])     # el alfa es solo del parche
     piso_det.data.color_attributes.active_color = piso_det.data.color_attributes["alfa"]
@@ -1097,8 +1264,8 @@ def main():
     raices = {
         "garaje-cascaron": raiz(col_g, "Cascaron", [garaje], ext_g),
         "cerchas": raiz(col_g, "Cerchas", [cerchas], ext_g),
-        "mobiliario": raiz(col_m, "Mobiliario", [mobiliario] + plantas, ext(mobiliario)),
-        "lonas": raiz(col_m, "Lonas", [lonas], ext(lonas)),
+        "mobiliario": raiz(col_m, "Mobiliario", mob_zonas + plantas, ext_mob),
+        "lonas": raiz(col_m, "Lonas", lonas_n, ext_lon),
         "herramientas-tablero": raiz(col_m, "Herramientas", herramientas,
                                      {"intensidad_luz": ks.get("Herramientas_malla"),
                                       "lightmap": LUZ["Herramientas_malla"]} if ks else {}),
@@ -1106,6 +1273,8 @@ def main():
         "porton": raiz(col_p, "Porton", paneles),
         "mesa-detalle": raiz(col_d, "MesaDetalle", [detalle, piso_det, lamp_d], ext(detalle)),
     }
+    for z in E.ZONAS:
+        raices[f"detalle-{z}"] = raiz(col_z, f"Detalle_{z}", paquetes[z], ext(paq[z]))
     for a, h in agujas:                                   # la aguja va dentro de su herramienta (se toca con ella)
         a.parent = h
         a.matrix_parent_inverse = Matrix.Translation(h.location).inverted()   # (matrix_world aún no se actualiza)
@@ -1120,16 +1289,18 @@ def main():
     vl.update()
     dg = vl.depsgraph
     tri = {"cascaron": comun.triangulos(garaje, dg), "cerchas": comun.triangulos(cerchas, dg),
-           "mobiliario": comun.triangulos(mobiliario, dg), "lonas": comun.triangulos(lonas, dg),
+           "mobiliario": sum(comun.triangulos(o, dg) for o in mob_zonas),
+           "lonas": sum(comun.triangulos(o, dg) for o in lonas_n),
            "plantas": sum(comun.triangulos(p, dg) for p in plantas),
            "herramientas": sum(comun.triangulos(h, dg) for h in herramientas + [a for a, _ in agujas]),
            "rincon": comun.triangulos(rincon, dg) + comun.triangulos(lamp_r, dg),
            "porton": sum(comun.triangulos(p, dg) for p in paneles),
            "detalle": comun.triangulos(detalle, dg) + comun.triangulos(piso_det, dg) + comun.triangulos(lamp_d, dg)}
-    info.update(triangulos=tri, total=sum(v for k, v in tri.items() if k != "detalle"), intensidad=ks)
+    info.update(triangulos=tri, total=sum(v for k, v in tri.items() if k != "detalle"), intensidad=ks,
+                paquetes={z: sum(comun.triangulos(o, dg) for o in paquetes[z]) for z in E.ZONAS})
     fuente = {"garaje-cascaron": "Cascaron_malla", "cerchas": "Cascaron_malla", "mobiliario": "Mobiliario_malla",
               "lonas": "Lonas_malla", "herramientas-tablero": "Herramientas_malla", "rincon-mesa": "Rincon_malla",
-              "porton": None, "mesa-detalle": "Detalle_malla"}
+              "porton": None, "mesa-detalle": "Detalle_malla", **{f"detalle-{z}": f"Detalle_{z}_malla" for z in E.ZONAS}}
     if exportar:
         for nombre, r in raices.items():
             if solo is not None and fuente[nombre] not in solo:
@@ -1142,8 +1313,23 @@ def main():
                 ancla_d.name, ancla.name = "ancla_diorama_detalle", "ancla_diorama"
                 lamp_d.name, lamp_r.name = "lampara_colgante_detalle", "lampara_colgante"
                 continue
+            if nombre.startswith("detalle-"):
+                # Mismos nombres que de lejos (planta_k, Lona_*): la gemela de lejos se renombra mientras se exporta.
+                cerca = [o for o in r.children if o.name.endswith("_cerca")]
+                lejos = [bpy.data.objects[o.name[:-6]] for o in cerca if o.name[:-6] in bpy.data.objects]
+                for o in lejos:
+                    o.name = o.name + "_lejos"
+                for o in cerca:
+                    o.name = o.name[:-6]
+                comun.exportar_glb(sc, r, os.path.join(comun.SALIDA, nombre + ".glb"))
+                for o in cerca:
+                    o.name = o.name + "_cerca"
+                for o in lejos:
+                    o.name = o.name[:-6]
+                continue
             comun.exportar_glb(sc, r, os.path.join(comun.SALIDA, nombre + ".glb"))
         info["exportado"] = comun.SALIDA
+        info["calidad"] = CALIDAD_USADA
         info["zonas"] = escribir_zonas(ancla_pos, g_mesa, g_lamp, tab, g_mac)
         if bpy.app.background:
             os.makedirs(os.path.dirname(BLEND), exist_ok=True)

@@ -22,17 +22,23 @@ import comun
 importlib.reload(comun)
 import escala as E
 importlib.reload(E)
+import detalle as D
+importlib.reload(D)
 
 CENTRO = E.LLANTAS                   # lote 2.7: escala.py; llantas gorditas
 R, TUBO, ALTO = 0.29, 0.135, 0.26
 DESFASE = [(0.0, 0.0), (0.04, -0.025), (-0.025, 0.03)]
 
 
-def construir(col):
+def construir(col, detalle=False):
+    """detalle=True (lote 2.8): más lados y dibujo de banda (tacos en dos hileras alternadas)."""
     P = comun.Pieza()
     for k, (dx, dy) in enumerate(DESFASE):
         c = (CENTRO[0] + dx, CENTRO[1] + dy, ALTO / 2 + k * ALTO)
-        P.toro(c, R, TUBO, "neumatico", n=24, m=10, escala_tubo=(1.0, ALTO / 2 / TUBO))
+        P.toro(c, R, TUBO, "neumatico", n=40 if detalle else 24, m=14 if detalle else 10,
+               escala_tubo=(1.0, ALTO / 2 / TUBO))
+        if detalle:
+            D.banda_llanta(P, c, R, TUBO * 0.96, ALTO * 0.9, "neumatico", n=30 + 2 * k)
     return {"fijo": [P.objeto("Llantas", col)]}
 
 

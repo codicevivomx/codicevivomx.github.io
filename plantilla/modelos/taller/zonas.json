@@ -84,6 +84,53 @@
     1.65,
     -2.5
   ],
+  "paquetes": {
+    "entrada": {
+      "archivo": "detalle-entrada.glb",
+      "luz": "detalle-entrada-luz.webp",
+      "lejos": "Mobiliario_entrada",
+      "lona": [],
+      "plantas": [
+        "planta_3"
+      ]
+    },
+    "herramientas": {
+      "archivo": "detalle-herramientas.glb",
+      "luz": "detalle-herramientas-luz.webp",
+      "lejos": "Mobiliario_herramientas",
+      "lona": [],
+      "plantas": [
+        "planta_1",
+        "planta_2"
+      ]
+    },
+    "pizarron": {
+      "archivo": "detalle-pizarron.glb",
+      "luz": "detalle-pizarron-luz.webp",
+      "lejos": "Mobiliario_pizarron",
+      "lona": [],
+      "plantas": []
+    },
+    "biblioteca": {
+      "archivo": "detalle-biblioteca.glb",
+      "luz": "detalle-biblioteca-luz.webp",
+      "lejos": "Mobiliario_biblioteca",
+      "lona": [
+        "Manta_historia"
+      ],
+      "plantas": []
+    },
+    "proximamente": {
+      "archivo": "detalle-proximamente.glb",
+      "luz": "detalle-proximamente-luz.webp",
+      "lejos": "Mobiliario_proximamente",
+      "lona": [
+        "Lona_robotica",
+        "Lona_quimica"
+      ],
+      "plantas": []
+    }
+  },
   "animables": {
     "lampara_colgante": [
       1.6,
@@ -93,17 +140,17 @@
     "plantas": {
       "planta_1": [
         0.45,
-        2.6105,
+        2.6261,
         -2.44
       ],
       "planta_2": [
         1.15,
-        2.6105,
+        2.6261,
         -2.44
       ],
       "planta_3": [
         3.45,
-        2.6105,
+        2.6261,
         -2.44
       ]
     },

@@ -72,7 +72,11 @@ TALLER = {
 # Colores nuevos DESPUÉS de las celdas de caída libre: si fueran en TALLER recorrerían esas celdas y los .glb que no
 # se reexportan (el diorama) tomarían otro color. Lote 2.5: acero a la vista donde el esmalte se gastó y las marcas
 # de la regla (calca).
-AL_FINAL = {"acero_gastado": "8E9398", "regla_marca": "2E2D36"}
+AL_FINAL = {"acero_gastado": "8E9398", "regla_marca": "2E2D36",
+            # Lote 2.8 (paquetes de cerca): barro, plantas, gis, trapo, cuerda, papel, aluminio…
+            "barro_oscuro": "A9532F", "hoja_clara": "8DBF7A", "sanse_borde": "D8D27E", "espina": "F1E9CF",
+            "polvo_gis": "E4E2D9", "trapo": "B5604C", "cerda": "C9A46A", "cuerda": "B8A277", "silueta_borde": "F3EFE4",
+            "aluminio": "BAC0C6", "papel": "F4ECD6", "oro": "D6B25C", "fieltro": "5E626B", "breaker": "2B2D33", "pizarra_polvo": "4A715E"}
 PALETA = {**PALETA_MESA, **TALLER, **AL_FINAL}
 PALETA_CAIDA = {**_paleta_de(os.path.join(MODELOS, "caida-libre", "fuentes", "avioneta.py")),
                 **_paleta_de(os.path.join(MODELOS, "caida-libre", "fuentes", "persona.py"))}
@@ -311,7 +315,7 @@ class Pieza:
         bmesh.ops.translate(tmp, verts=tmp.verts[:], vec=Vector(c))
         s._agregar(tmp)
 
-    def lona(s, x0, x1, y0, y1, z_arriba, z_abajo, mat, holgura=0.04, cortes=5, semilla=0):
+    def lona(s, x0, x1, y0, y1, z_arriba, z_abajo, mat, holgura=0.04, cortes=5, semilla=0, pliegue=0.012):
         """Lona o manta echada sobre una caja: sin fondo, con pliegues suaves y el faldón un poco abierto."""
         tmp = bmesh.new()
         bmesh.ops.create_cube(tmp, size=1.0)
@@ -328,7 +332,9 @@ class Pieza:
             t = (v.co.z - z_abajo) / alto                      # 0 abajo … 1 arriba
             dx, dy = v.co.x - cx, v.co.y - cy
             abre = (1 - min(t, 1)) ** 2 * 0.05                 # faldón
-            pl = 0.012 * sin(v.co.x * 9 + semilla) * sin(v.co.y * 7 + 1.3 * semilla) * (1 - 0.6 * min(t, 1))
+            pl = pliegue * sin(v.co.x * 9 + semilla) * sin(v.co.y * 7 + 1.3 * semilla) * (1 - 0.6 * min(t, 1))
+            if pliegue > 0.012:                                # de cerca: un segundo pliegue más fino (tela de verdad)
+                pl += pliegue * 0.35 * sin(v.co.x * 23 + 2 * semilla) * sin(v.co.y * 19 - semilla) * (1 - min(t, 1))
             if abs(dx) > hx - 1e-4 or abs(dy) > hy - 1e-4:     # costados: abre y ondula
                 v.co.x += (abre + pl) * (1 if dx > 0 else -1) * (abs(dx) > hx - 1e-4)
                 v.co.y += (abre + pl) * (1 if dy > 0 else -1) * (abs(dy) > hy - 1e-4)
@@ -448,6 +454,13 @@ def triangulos(ob, dg=None):
     n = sum(len(p.vertices) - 2 for p in me.polygons)
     oe.to_mesh_clear()
     return n
+
+
+def marcar_attr(ob, nombre, valor):
+    """Marca todas las caras con un valor entero en el atributo «nombre» (p. ej. «zona», «lona»)."""
+    a = ob.data.attributes.get(nombre) or ob.data.attributes.new(nombre, "INT", "FACE")
+    a.data.foreach_set("value", [valor] * len(ob.data.polygons))
+    return ob
 
 
 def marcar(ob, grupo):

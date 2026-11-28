@@ -24,6 +24,9 @@ if AQUI not in sys.path:
     sys.path.insert(0, AQUI)
 import comun
 importlib.reload(comun)
+import detalle as D
+importlib.reload(D)
+from mathutils import Vector
 import escala as E
 importlib.reload(E)
 
@@ -58,31 +61,76 @@ def quimica(P):
 EW, EH = 0.22, 0.15                     # etiqueta: ancho × alto (juguete)
 
 
-def etiqueta(L, x, y, z, eje):
-    """Etiqueta menta de 18 × 12 cm colgada de un cordón; eje: hacia dónde mira ("-y" o "+x")."""
+def etiqueta(L, x, y, z, eje, detalle=False):
+    """Etiqueta menta colgada de un cordón; eje: hacia dónde mira ("-y" o "+x"). De cerca dice «PRONTO» a mano."""
     renglones = ((0.12, 0.04), (0.09, 0.07))                                    # «letras»: ancho, bajada
     if eje == "-y":
         L.rango(x - EW / 2, x + EW / 2, y - 0.005, y, z - EH, z, "etiqueta", bisel=0.003)
-        for w, b in renglones:
-            L.rango(x - w / 2, x + w / 2, y - 0.0065, y - 0.005, z - b - 0.012, z - b, "tinta")
+        if detalle:
+            D.escribir(L, "PRONTO", (x - EW / 2 + 0.018, y - 0.0052, z - 0.07), (1, 0, 0), (0, 0, 1), 0.04, "tinta",
+                       grosor=0.0008, semilla=1)
+            D.garabato(L, (x - EW / 2 + 0.02, y - 0.0052, z - EH + 0.018), (1, 0, 0), (0, 0, 1), EW * 0.7, 0.014,
+                       "tinta", semilla=2)
+        else:
+            for w, b in renglones:
+                L.rango(x - w / 2, x + w / 2, y - 0.0065, y - 0.005, z - b - 0.012, z - b, "tinta")
         L.viga((x, y + 0.003, z + 0.09), (x, y - 0.002, z), 0.005, 0.005, "tinta")      # cordón
     else:
         L.rango(x, x + 0.005, y - EW / 2, y + EW / 2, z - EH, z, "etiqueta", bisel=0.003)
-        for w, b in renglones:
-            L.rango(x + 0.005, x + 0.0065, y - w / 2, y + w / 2, z - b - 0.012, z - b, "tinta")
+        if detalle:
+            D.escribir(L, "PRONTO", (x + 0.0052, y - EW / 2 + 0.018, z - 0.07), (0, 1, 0), (0, 0, 1), 0.04, "tinta",
+                       grosor=0.0008, semilla=3)
+            D.garabato(L, (x + 0.0052, y - EW / 2 + 0.02, z - EH + 0.018), (0, 1, 0), (0, 0, 1), EW * 0.7, 0.014,
+                       "tinta", semilla=4)
+        else:
+            for w, b in renglones:
+                L.rango(x + 0.005, x + 0.0065, y - w / 2, y + w / 2, z - b - 0.012, z - b, "tinta")
         L.viga((x - 0.003, y, z + 0.09), (x + 0.002, y, z), 0.005, 0.005, "tinta")
 
 
-def construir(col):
+def amarre_robotica(L, x, y0, y1, zt):
+    """Mecate por encima de la lona, de un lado al otro, con nudo y punta colgando al frente."""
+    a, b = y0 - 0.06, y1 + 0.06
+    pts = [(x, a, zt - 0.28), (x, a, zt + 0.03), (x, y0 - 0.02, zt + 0.07), (x, (y0 + y1) / 2, zt + 0.055),
+           (x, y1 + 0.02, zt + 0.07), (x, b, zt + 0.03), (x, b, zt - 0.28)]
+    D.cuerda(L, pts, 0.007, "cuerda", cerrada=False)
+    L.esfera((x, a - 0.004, zt - 0.28), 0.016, "cuerda", seg=8, anillos=6)                 # nudo
+    D.cuerda(L, [(x, a - 0.006, zt - 0.29), (x + 0.02, a - 0.012, zt - 0.4), (x + 0.01, a - 0.01, zt - 0.5)], 0.006,
+             "cuerda", cerrada=False)
+
+
+def amarre_quimica(L, x0, x1, y0, y1, z):
+    """Mecate rodeando la lona alta de química a la altura z (cuadro cerrado) con nudo."""
+    e = 0.07
+    D.cuerda(L, [(x0 - e, y0 - e, z), (x1 + e, y0 - e, z), (x1 + e, y1 + e, z), (x0 - e, y1 + e, z)], 0.007, "cuerda")
+    L.esfera((x1 + e + 0.004, y0 + 0.25, z), 0.016, "cuerda", seg=8, anillos=6)
+
+
+def construir(col, detalle=False):
+    """Lonas en dos mallas con nombre (lote 2.8): Lona_robotica y Lona_quimica.
+    detalle=True (paquete «proximamente»): más pliegues, amarres de mecate, etiqueta escrita y una caja asomando."""
     P = comun.Pieza()
-    L = comun.Pieza()
+    L1, L2 = comun.Pieza(), comun.Pieza()
     x0, x1, y0, y1, zt = robotica(P)
-    L.lona(x0, x1, y0, y1, zt + 0.04, 0.12, "lona", semilla=1)          # 4 cm de holgura sobre la caja
-    etiqueta(L, x0 + 0.36, y0 - 0.075, zt - 0.06, "-y")
+    if detalle:
+        L1.lona(x0, x1, y0, y1, zt + 0.04, 0.12, "lona", semilla=1, cortes=12, pliegue=0.022)
+        for xa in (x0 + 0.38, x1 - 0.38):
+            amarre_robotica(L1, xa, y0, y1, zt + 0.04)
+        P.rango(x1 - 0.32, x1 + 0.03, y0 - 0.13, y0 + 0.14, 0, 0.22, "carton", bisel=0.01)          # caja asomando
+        P.rango(x1 - 0.2, x1 + 0.03, y0 - 0.1305, y0 - 0.13, 0.1, 0.13, "papel")                    # cinta
+    else:
+        L1.lona(x0, x1, y0, y1, zt + 0.04, 0.12, "lona", semilla=1)          # 4 cm de holgura sobre la caja
+    etiqueta(L1, x0 + 0.36, y0 - 0.075, zt - 0.06, "-y", detalle)
     x0, x1, y0, y1, zt = quimica(P)
-    L.lona(x0, x1, y0, y1, zt, 0.1, "lona", cortes=6, semilla=2)
-    etiqueta(L, x1 + 0.075, y0 + 0.42, 1.45, "+x")
-    return {"fijo": [P.objeto("Bajo_lona", col)], "lonas": [comun.marcar(L.objeto("Lonas_proximamente", col), 1)]}
+    if detalle:
+        L2.lona(x0, x1, y0, y1, zt, 0.1, "lona", cortes=14, semilla=2, pliegue=0.022)
+        for z in (0.98, 1.72):
+            amarre_quimica(L2, x0, x1, y0, y1, z)
+    else:
+        L2.lona(x0, x1, y0, y1, zt, 0.1, "lona", cortes=6, semilla=2)
+    etiqueta(L2, x1 + 0.075, y0 + 0.42, 1.45, "+x", detalle)
+    return {"fijo": [P.objeto("Bajo_lona", col)],
+            "lonas": [comun.marcar(L1.objeto("Lona_robotica", col), 1), comun.marcar(L2.objeto("Lona_quimica", col), 1)]}
 
 
 if not globals().get("SOLO_DEFINIR"):

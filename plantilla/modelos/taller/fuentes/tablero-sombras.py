@@ -23,7 +23,7 @@ Ejes de Blender: el muro del fondo está en y = 3 (= z −3 de three); la cara d
 """
 import bpy, os, sys, importlib
 from math import radians, sin, cos, pi
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 sys.dont_write_bytecode = True
 try:
@@ -38,6 +38,8 @@ import escala as E
 importlib.reload(E)
 import herramientas as H
 importlib.reload(H)
+import detalle as D
+importlib.reload(D)
 
 CX, CZ = E.TABLERO                           # lote 2.7: escala.py (tablero de 3.2 × 1.35)
 ANCHO, ALTO = E.TABLERO_TAM
@@ -148,9 +150,22 @@ def origen(nombre):
     return H.origen(x, z, Y_CARA, SEPARACION)
 
 
-def construir(col):
+def ganchos_sueltos(P):
+    """De cerca: ganchos J vacíos en las esquinas de los lugares (donde el tablero se ve con sus agujeros)."""
+    w, h = ANCHO / COLS, ALTO / FILAS
+    for c in range(1, COLS):
+        x = CX - ANCHO / 2 + c * w
+        for z in (CZ + ALTO / 2 - 0.07, CZ - ALTO / 2 + 0.05, CZ + h / 2 - 0.02):
+            D.gancho_j(P, (x, Y_CARA, z), "metal", largo=0.06, alto=0.03, grosor=0.007)
+
+
+def construir(col, detalle=False):
+    """detalle=True (lote 2.8, paquete «herramientas»): siluetas con borde pintado y ganchos J sueltos.
+    Las herramientas reales no cambian (tienen su propio paquete: herramientas-heroe.glb)."""
     P = comun.Pieza()
     tablero(P)
+    if detalle:
+        ganchos_sueltos(P)
     nombres = iter(SILUETAS)
     herramientas = []
     for f in range(FILAS):
@@ -159,8 +174,15 @@ def construir(col):
             real = REALES.get((f, c))
             if not real:
                 T = comun.Pieza()
-                silueta(T, next(nombres), x, z)
+                nombre = next(nombres)
+                silueta(T, nombre, x, z)
                 comun.incrustar(P, T, comun.en_punto((x, Y_CARA, z), (S_SILUETA, 1.0, S_SILUETA)))
+                if detalle:                                  # borde pintado: la misma silueta un poco más grande, detrás
+                    B = comun.Pieza()
+                    silueta(B, nombre, x, z)
+                    B.mats = ["silueta_borde" if m == "silueta" else m for m in B.mats]
+                    comun.incrustar(P, B, Matrix.Translation((0, 0.0006, 0)) @
+                                    comun.en_punto((x, Y_CARA, z), (S_SILUETA * 1.07, 1.0, S_SILUETA * 1.07)))
                 continue
             alto = H.TOPE[real] * ESCALA_REAL + 0.012                                # gancho justo arriba
             P.viga((x, Y_CARA, z + alto), (x, Y_CARA - 0.08, z + alto + 0.025), 0.014, 0.014, "metal", bisel=0.003)

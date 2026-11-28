@@ -52,10 +52,21 @@ ROBOTICA = (-2.85, -1.72)                   # centro del banco de robótica
 QUIMICA = (-4.5, -0.85)                     # centro de la mesa de química (a lo largo de y)
 LIBROS = (-4.1, 2.25)                       # estante de libros en el tapanco
 HISTORIA = (-4.75, 0.95)                    # estante de historia (bajo la manta) en el tapanco
-MACETAS = [(0.45, "mata"), (1.15, "cactus"), (3.45, "hojas")]   # x en los alféizares (y = muro del fondo)
+MACETAS = [(0.45, "suculenta"), (1.15, "cactus"), (3.45, "sansevieria")]   # x en los alféizares (y = muro del fondo)
 # Tablero de sombras: 4 × 3 lugares de 0.8 × 0.45 m; herramientas a 2.1× su tamaño real (antes 1.75×; mismos datos).
 TABLERO_TAM = (3.2, 1.35)
 ESCALA_HERRAMIENTAS = 2.1
+
+# ---------------------------------------------------------------- zonas (lote 2.8)
+# Cada zona tiene su malla de lejos (Mobiliario_<zona>, todas con el atlas mobiliario-luz.webp) y su paquete de cerca
+# (detalle-<zona>.glb + detalle-<zona>-luz.webp, gemelo exacto). Las macetas van en la zona de su ventana.
+ZONAS = ["entrada", "herramientas", "pizarron", "biblioteca", "proximamente"]
+ZONA_DE = {"banco.py": "herramientas", "tablero-sombras.py": "herramientas", "muro.py": "entrada",
+           "anaquel.py": "pizarron", "pizarron.py": "pizarron", "llantas.py": "entrada", "lonas.py": "proximamente",
+           "tapanco-estantes.py": "biblioteca", "macetas.py": None}           # None: cada objeto trae su zona
+ZONA_MACETA = ["herramientas", "herramientas", "entrada"]                    # maceta 1, 2, 3
+LONAS = ["Lona_robotica", "Lona_quimica", "Manta_historia"]                 # lonas.glb partido en 3 mallas
+LONA_DE_ZONA = {"proximamente": ["Lona_robotica", "Lona_quimica"], "biblioteca": ["Manta_historia"]}
 
 # ---------------------------------------------------------------- utilidades
 def a_three(x, y, z):

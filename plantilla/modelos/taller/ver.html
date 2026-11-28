@@ -46,6 +46,8 @@
 //   en lugar de las de herramientas-tablero.glb (mismo lugar y origen) + texturas de detalle (detalle-*.webp)
 //   multiplicadas sobre el color horneado (madera, concreto y metal según el color de paleta; ?texturas=1 solo eso).
 // ?objetivo=herramientas → las 3 herramientas del tablero · ?objetivo=herramienta:cronometro|computadora|altimetro → una.
+// ?objetivo=<zona>&detalle=1 (lote 2.8; entrada, herramientas, pizarron, biblioteca, proximamente) → la zona con su
+//   paquete de cerca (detalle-<zona>.glb): oculta su Mobiliario_<zona>, sus lonas y sus plantas de lejos, según zonas.json.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -83,9 +85,15 @@ const [gCasc, gCer, gPor, gRin, gDio, gMob, gLon, gHer, luzGaraje, luzRincon, lu
   texturas.loadAsync("garaje-luz.webp"), texturas.loadAsync("rincon-mesa-luz.webp"), texturas.loadAsync("mobiliario-luz.webp"),
   texturas.loadAsync("lonas-luz.webp"), texturas.loadAsync("herramientas-luz.webp"),
 ]);
-const detalle = params.get("detalle") === "1";
+const ZONAS_P = ["entrada", "herramientas", "pizarron", "biblioteca", "proximamente"];
+const zonaP = params.get("detalle") === "1" && ZONAS_P.includes(params.get("objetivo")) ? params.get("objetivo") : null;
+const detalle = params.get("detalle") === "1" && !zonaP;
 const [gDet, luzDet] = detalle
   ? await Promise.all([cargar("mesa-detalle.glb"), texturas.loadAsync("mesa-detalle-luz.webp")]) : [null, null];
+const zonasJson = await (await fetch("zonas.json")).json();
+const [gZona, luzZona] = zonaP
+  ? await Promise.all([cargar(zonasJson.paquetes[zonaP].archivo), texturas.loadAsync(zonasJson.paquetes[zonaP].luz)])
+  : [null, null];
 const heroe = params.get("heroe") === "1", conDetalle = heroe || params.get("texturas") === "1";
 const [gHeroe, texEntorno] = heroe ? await Promise.all([cargar("herramientas-heroe.glb"), texturas.loadAsync("entorno.webp")]) : [null, null];
 const [txMadera, txConcreto, txMetal] = conDetalle
@@ -130,6 +138,14 @@ if (detalle) {
 }
 horneado(gMob.scene, "Mobiliario", luzMob);
 const matLonas = horneado(gLon.scene, "Lonas", luzLon, { transparente: true });
+if (zonaP) {
+  // Paquete de cerca de la zona: gemelo de su malla de lejos (y de sus lonas y plantas), con su propio lightmap.
+  const p = zonasJson.paquetes[zonaP];
+  horneado(gZona.scene, "Detalle_" + zonaP, luzZona);
+  gMob.scene.getObjectByName(p.lejos).visible = false;
+  for (const n of p.plantas) gMob.scene.getObjectByName(n).visible = false;
+  for (const n of p.lona) gLon.scene.getObjectByName(n).visible = false;
+}
 horneado(gHer.scene, "Herramientas", luzHer);
 
 // Herramientas héroe: PBR con el mapa de entorno (panorama del garaje desde el tablero, Cycles).
@@ -266,7 +282,8 @@ function encuadre(raices, filtro = null) {
   return { ancho: (enCam.max.x - enCam.min.x) / 2 * 1.04, alto: (enCam.max.y - enCam.min.y) / 2 * 1.04 };
 }
 const objetivo = params.get("objetivo");
-const { ancho, alto } = objetivo === "rincon" ? encuadre([gRin.scene])
+const { ancho, alto } = zonaP ? encuadre([gZona.scene])
+  : objetivo === "rincon" ? encuadre([gRin.scene])
   : objetivo === "herramientas" ? encuadre([heroe ? gHeroe.scene : gHer.scene])
   : objetivo?.startsWith("herramienta:") ? encuadre([(heroe ? gHeroe : gHer).scene.getObjectByName(objetivo.slice(12))])
   : objetivo === "banco" ? encuadre([gHer.scene, gMob.scene.getObjectByName("Mobiliario")], recorteBanco)

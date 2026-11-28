@@ -9,7 +9,8 @@
 # Las páginas los leen con GLTFLoader.setMeshoptDecoder (assets/js/vendor/three-r187/addons/libs/).
 set -e
 cd "$(dirname "$0")/.."
-for m in garaje-cascaron cerchas porton mobiliario lonas herramientas-tablero herramientas-heroe rincon-mesa mesa-detalle diorama-caida-libre; do
+for m in garaje-cascaron cerchas porton mobiliario lonas herramientas-tablero herramientas-heroe rincon-mesa mesa-detalle diorama-caida-libre \
+         detalle-entrada detalle-herramientas detalle-pizarron detalle-biblioteca detalle-proximamente; do
   if grep -q EXT_meshopt_compression "$m.glb"; then   # ya comprimido: recomprimir acumula error
     echo "$m.glb: ya estaba comprimido (regenéralo con Blender para volver a comprimir)"; continue
   fi
