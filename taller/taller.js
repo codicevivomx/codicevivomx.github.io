@@ -2,7 +2,8 @@
 // Diseño: claude/diseno-taller.md · Tubería de los modelos: plantilla/modelos/taller/ver.html (lotes 2.1-2.3).
 // Zonas con botones y deslizar (riel con snap), intro del portón (primera visita), oclusión dinámica de cerchas,
 // herramientas tocables con ficha, lonas «próximamente», zambullida al diorama → lámina de caída libre y regreso,
-// detalle de la mesa y herramientas héroe al acercarse (LOD), texturas de detalle, sonido silenciado al inicio, modo ligero y escala de resolución dinámica. ?prueba muestra fps/draw calls.
+// atmósfera (cielo, isla de pasto, rayos de luz, halos y bruma; botón «Atmósfera» en modo prueba),
+// detalle por zona al acercarse (mesa, herramientas héroe y paquetes de zonas.json), texturas de detalle, sonido silenciado al inicio, modo ligero y escala de resolución dinámica. ?prueba muestra fps/draw calls.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -33,6 +34,7 @@ if (location.hash === "#caida-libre") location.replace(LAMINA);
 const lienzo = $("#lienzo");
 const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: "high-performance" });
 renderer.setClearColor(0xe9e6e0);
+renderer.info.autoReset = false;   // el medidor cuenta también las pasadas de «película»
 let ligero = guardado.get("cv-taller-ligero", reducir);
 let escalaRes = guardado.get("cv-taller-res", Math.min(devicePixelRatio || 1, 2));
 const resMax = () => Math.min(devicePixelRatio || 1, ligero ? 1.5 : 2);
@@ -196,6 +198,7 @@ let texTipo = null;
 // fuerza 0 = como sale de Blender; 1 = ilustrado.
 const ESTILO = { fuerza: { value: guardado.get("cv-taller-estilo", 0) } };   // versión posible: arranca apagado
 const contornosTaller = [];
+const ATMOS_TARDE = { value: guardado.get("cv-taller-atmos", false) ? 1 : 0 };   // lo usa la atmósfera (más abajo)
 function tipoDePaleta(img) {
   const cv = document.createElement("canvas"); cv.width = cv.height = 16;
   const c2 = cv.getContext("2d"); c2.imageSmoothingEnabled = false; c2.drawImage(img, 0, 0, 16, 16);
@@ -217,12 +220,12 @@ function detallar(m) {
   const [txMadera, txConcreto, txMetal] = txDetalle;
   for (const t of txDetalle) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; }
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { tTipo: { value: texTipo }, tMadera: { value: txMadera }, tConcreto: { value: txConcreto }, tMetal: { value: txMetal }, uEstilo: ESTILO.fuerza });
+    Object.assign(sh.uniforms, { tTipo: { value: texTipo }, tMadera: { value: txMadera }, tConcreto: { value: txConcreto }, tMetal: { value: txMetal }, uEstilo: ESTILO.fuerza, uTarde: ATMOS_TARDE });
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW;")
       .replace("#include <fog_vertex>", "#include <fog_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * normal);");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
 varying vec3 vPosW; varying vec3 vNorW;
-uniform sampler2D tTipo, tMadera, tConcreto, tMetal; uniform float uEstilo;
+uniform sampler2D tTipo, tMadera, tConcreto, tMetal; uniform float uEstilo, uTarde;
 float triplanar(sampler2D t, vec3 p, vec3 w) { return texture2D(t, p.zy).r * w.x + texture2D(t, p.xz).r * w.y + texture2D(t, p.xy).r * w.z; }`)
       .replace("#include <map_fragment>", `#include <map_fragment>
 {
@@ -247,6 +250,8 @@ float triplanar(sampler2D t, vec3 p, vec3 w) { return texture2D(t, p.zy).r * w.x
   float ls = mix(l, lb, 0.75 * uEstilo);
   vec3 tinte = mix(vec3(0.80, 0.86, 1.04), vec3(1.05, 1.0, 0.90), smoothstep(0.2, 0.95, ls));
   reflectedLight.indirectDiffuse = Lc * (ls / max(l, 1e-3)) * mix(vec3(1.0), tinte, uEstilo);
+  // Atmósfera: el interior queda un poco a la sombra (fresco) para que los rayos de sol se lean.
+  reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(0.9, 0.91, 0.97), uTarde);
 }
 #endif
 #include <aomap_fragment>`);
@@ -293,6 +298,7 @@ async function cargarTodo() {
   sello.rotation.x = Math.PI / 2; sello.position.y = 0.08; sello.visible = guardado.get("cv-hecho-caida-libre", false);
   ancla.add(sello);
   crearPolvo();
+  crearAtmosfera();
 }
 function ponerPorton(a) {
   for (const pn of paneles) {
@@ -379,7 +385,7 @@ async function ponerHeroe(si) {
 // Acercamiento a una herramienta: la cámara se pone de frente a ella (aquí se luce la versión héroe) y abre su ficha.
 let enfoque = null;
 function enfocar(id) {
-  if (zona !== "herramientas") { zona = "herramientas"; marcarZona(); ponerDetalle(false); }
+  if (zona !== "herramientas") { zona = "herramientas"; marcarZona(); ponerDetalle(false); ponerPaquete("herramientas"); }
   ponerHeroe(true);
   const o = (heroeActivo ? heroe.raiz : g.her).getObjectByName(id) || g.her.getObjectByName(id);
   if (!o) { abrirFicha(id); return; }
@@ -436,6 +442,376 @@ function crearPolvo() {
   });
   polvo = new THREE.Points(geo, mat); polvo.frustumCulled = false; escena.add(polvo);
 }
+// ---------- Atmósfera (lote A, «como lo pintaría Ghibli»): cielo pintado, isla de pasto, rayos de luz, halos y bruma ----------
+// Todo es de la página (sin modelos nuevos): 2 pasadas a pantalla completa + 4 mallas aditivas. Se compara con el botón «Atmósfera».
+const ATMOS = { on: guardado.get("cv-taller-atmos", false), t: { value: 0 }, octavas: { value: 4 }, par: { value: new THREE.Vector2() },
+  haz: { value: 1 }, halo: 1, grupos: [], halos: [] };
+const RUIDO = `
+  float h21(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+  uniform float octavas;
+  float fbm(vec2 p) { float s = 0.0, a = 0.5, n = 0.0; for (int i = 0; i < 5; i++) { if (float(i) >= octavas) break; s += a * vnoise(p); n += a; p = p * 2.03 + 17.1; a *= 0.5; } return s / n; }`;
+let texHalo = null;
+function haloTextura() {
+  if (texHalo) return texHalo;
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const x = c.getContext("2d"), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, "rgba(255,240,200,1)"); gr.addColorStop(0.25, "rgba(255,214,150,0.55)"); gr.addColorStop(1, "rgba(255,200,130,0)");
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  texHalo = new THREE.CanvasTexture(c); texHalo.colorSpace = THREE.SRGBColorSpace;
+  return texHalo;
+}
+function halo(escalaX, escalaY, fuerza) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTextura(), blending: THREE.AdditiveBlending, depthWrite: false,
+    transparent: true, opacity: fuerza, fog: false }));
+  s.scale.set(escalaX, escalaY, 1); s.userData.fuerza = fuerza; s.visible = ATMOS.on; ATMOS.halos.push(s);
+  return s;
+}
+function haloLampara(o) {
+  // El foco queda abajo de la pantalla de la lámpara (se mide con su caja en reposo).
+  o.updateWorldMatrix(true, true);
+  const caja = new THREE.Box3().setFromObject(o), foco = new V3((caja.min.x + caja.max.x) / 2, caja.min.y - 0.02, (caja.min.z + caja.max.z) / 2);
+  const h = halo(0.95, 0.95, 0.5); h.position.copy(o.worldToLocal(foco)); h.userData.lampara = true; o.add(h);
+}
+// Rayo de luz (god ray): un tronco de pirámide aditivo que nace en una abertura y llega al piso, donde deja
+// una mancha de sol (charco de luz). Las caras de lado se desvanecen para que se vea como volumen y no como vidrio.
+const matRayo = (fuerza, piso) => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  uniforms: { t: ATMOS.t, fuerza: { value: fuerza }, haz: ATMOS.haz },
+  vertexShader: `varying vec2 vUv; varying float vCara; varying vec3 vP;
+    void main() { vUv = uv; vP = position; vec3 n = normalize(normalMatrix * normal); vCara = abs(n.z);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform float t, fuerza, haz; varying vec2 vUv; varying float vCara; varying vec3 vP;
+    void main() {
+      ${piso ? `float a = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x) * smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.82, vUv.y);
+      a *= 0.9 + 0.1 * sin(t * 0.5 + vP.x * 1.7);`
+      : `float a = smoothstep(0.0, 0.1, vUv.y) * (0.3 + 0.7 * (1.0 - vUv.y));
+      a *= smoothstep(0.0, 0.3, vUv.x) * smoothstep(1.0, 0.7, vUv.x) * (0.3 + 0.7 * vCara);
+      a *= 0.75 + 0.25 * sin(vUv.x * 19.0 + vP.y * 2.0 + t * 0.6) * sin(vUv.x * 7.0 - t * 0.35);`}
+      gl_FragColor = vec4(vec3(1.0, 0.84, 0.56) * a * fuerza * haz, 1.0);
+    }`,
+});
+function rayoDeLuz(esquinas, dir, abre, fuerza) {
+  const ini = esquinas.map((p) => new V3(...p));
+  let fin = ini.map((p) => p.clone().addScaledVector(dir, (p.y - 0.015) / -dir.y));     // donde cada orilla toca el piso
+  const cf = fin.reduce((a, p) => a.add(p), new V3()).multiplyScalar(0.25);
+  fin = fin.map((p) => p.sub(cf).multiplyScalar(abre).add(cf));
+  const pos = [], uv = [];
+  for (let i = 0; i < 4; i++) {
+    const a = ini[i], b = ini[(i + 1) % 4], a2 = fin[i], b2 = fin[(i + 1) % 4];
+    for (const [p, u, v] of [[a, 0, 0], [b, 1, 0], [b2, 1, 1], [a, 0, 0], [b2, 1, 1], [a2, 0, 1]]) { pos.push(p.x, p.y, p.z); uv.push(u, v); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geo.computeVertexNormals();
+  const haz = new THREE.Mesh(geo, matRayo(fuerza, false)); haz.renderOrder = 3; haz.frustumCulled = false;
+  // Mancha de sol en el piso (el cuadrilátero donde aterriza el rayo).
+  const gp = new THREE.BufferGeometry(), q = fin;
+  gp.setAttribute("position", new THREE.Float32BufferAttribute([q[0], q[1], q[2], q[0], q[2], q[3]].flatMap((p) => [p.x, p.y, p.z]), 3));
+  gp.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2));
+  gp.setAttribute("normal", new THREE.Float32BufferAttribute(Array(18).fill(0).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  const mancha = new THREE.Mesh(gp, matRayo(fuerza * 1.3, true)); mancha.renderOrder = 2; mancha.frustumCulled = false;
+  return [haz, mancha];
+}
+function crearAtmosfera() {
+  const gmin = PUNTOS ? PUNTOS.garaje.min : [-5.2, 0, -2.7], gmax = PUNTOS ? PUNTOS.garaje.max : [5.06, 3, 2.5];
+  const px = PUNTOS ? PUNTOS.porton[0] : 5;
+  // 1. Cielo pintado: degradado de tarde y cúmulos de dos tonos (luz cálida arriba, sombra lila abajo) que avanzan despacio.
+  const cielo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false,
+    uniforms: { t: ATMOS.t, aspecto: { value: 1 }, octavas: ATMOS.octavas, par: ATMOS.par, glitch: POST.glitch },
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.9999, 1.0); }`,
+    fragmentShader: `uniform float t, aspecto, glitch; uniform vec2 par; varying vec2 vUv; ${RUIDO}
+      void main() {
+        // Falla de videojuego: de vez en cuando una franja del cielo se corre y se pixela un instante.
+        vec2 uv0 = vUv; float tg = floor(t * 2.0), act = step(0.82, h21(vec2(tg, 3.0))) * glitch;
+        float yb = h21(vec2(tg, 7.0)), enb = act * step(abs(vUv.y - yb), 0.035);
+        vec2 vUv = mix(uv0, floor(uv0 * vec2(48.0, 90.0)) / vec2(48.0, 90.0) + vec2((h21(vec2(tg, 9.0)) - 0.5) * 0.12, 0.0), enb);
+        vec3 arriba = vec3(0.36, 0.62, 0.88), medio = vec3(0.66, 0.83, 0.94), abajo = vec3(0.99, 0.88, 0.72);
+        vec3 c = mix(abajo, medio, smoothstep(0.0, 0.45, vUv.y)); c = mix(c, arriba, smoothstep(0.45, 1.0, vUv.y));
+        vec2 p = vec2(vUv.x * aspecto, vUv.y) * 2.2 + par + vec2(t * 0.012 + 31.7, 11.3);
+        // Cúmulos: cada celda puede tener una nube hecha de 7 bolitas en domo, con base plana;
+        // arriba crema (le pega el sol) y abajo lila (sombra). Dos capas: lejana (pálida) y cercana.
+        {
+         vec2 q=p*vec2(0.8,1.6) + vec2(1.0*13.7, 1.0*5.1);
+         float m=-1.0, luz=0.0; float baseY=0.0;
+         vec2 ci=floor(q);
+         for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){
+           vec2 c0=ci+vec2(i,j); float h=h21(c0+1.0*41.0);
+           if(h<0.55) continue;
+           vec2 cen=c0+vec2(0.5,0.4)+(vec2(h21(c0+3.1),h21(c0+7.7))-0.5)*vec2(0.4,0.3);
+           float ancho=0.55+0.35*h21(c0+9.3);
+           float bajo=cen.y-0.06;
+           float mc=-1.0, lc=0.0;
+           for(int k=0;k<7;k++){ float fk=float(k)/6.0*2.0-1.0;
+             float rnd=h21(c0+float(k)*1.37);
+             vec2 pc=cen+vec2(fk*ancho*0.5, (1.0-fk*fk)*0.12+rnd*0.04);
+             float rad=(0.1+0.09*(1.0-fk*fk)+0.04*rnd)*(0.7+0.5*ancho);
+             float d=rad-length(q-pc);
+             if(d>mc){ mc=d; lc=clamp(((q.y-pc.y)/rad)*0.8+0.55 - (q.x-pc.x)/rad*0.25,0.0,1.0); }
+           }
+           mc=min(mc,(q.y-bajo)*0.8);       // base plana
+           if(mc>m){ m=mc; luz=smoothstep(0.03,0.2,q.y-bajo)*0.8+0.2*lc; }
+         }
+         float ed=fwidth(m)*0.8+0.0015;
+         float forma=smoothstep(-ed,ed,m)*0.55*smoothstep(0.25,0.55,vUv.y);
+         vec3 cs=vec3(0.73,0.75,0.9), cl=vec3(1.0,0.97,0.9);
+         float l2=smoothstep(0.45,0.55,luz)*0.85+0.15*luz; l2=max(l2, smoothstep(0.03,0.0,m)*step(0.4,luz));
+         c=mix(c,mix(cs,cl,l2),forma);
+         }
+        
+         {
+         vec2 q=p*vec2(0.5,1.0) + vec2(2.0*13.7, 2.0*5.1);
+         float m=-1.0, luz=0.0; float baseY=0.0;
+         vec2 ci=floor(q);
+         for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){
+           vec2 c0=ci+vec2(i,j); float h=h21(c0+2.0*41.0);
+           if(h<0.62) continue;
+           vec2 cen=c0+vec2(0.5,0.4)+(vec2(h21(c0+3.1),h21(c0+7.7))-0.5)*vec2(0.4,0.3);
+           float ancho=0.55+0.35*h21(c0+9.3);
+           float bajo=cen.y-0.06;
+           float mc=-1.0, lc=0.0;
+           for(int k=0;k<7;k++){ float fk=float(k)/6.0*2.0-1.0;
+             float rnd=h21(c0+float(k)*1.37);
+             vec2 pc=cen+vec2(fk*ancho*0.5, (1.0-fk*fk)*0.12+rnd*0.04);
+             float rad=(0.1+0.09*(1.0-fk*fk)+0.04*rnd)*(0.7+0.5*ancho);
+             float d=rad-length(q-pc);
+             if(d>mc){ mc=d; lc=clamp(((q.y-pc.y)/rad)*0.8+0.55 - (q.x-pc.x)/rad*0.25,0.0,1.0); }
+           }
+           mc=min(mc,(q.y-bajo)*0.8);       // base plana
+           if(mc>m){ m=mc; luz=smoothstep(0.03,0.2,q.y-bajo)*0.8+0.2*lc; }
+         }
+         float ed=fwidth(m)*0.8+0.0015;
+         float forma=smoothstep(-ed,ed,m)*0.95*smoothstep(0.25,0.55,vUv.y);
+         vec3 cs=vec3(0.73,0.75,0.9), cl=vec3(1.0,0.97,0.9);
+         float l2=smoothstep(0.45,0.55,luz)*0.85+0.15*luz; l2=max(l2, smoothstep(0.03,0.0,m)*step(0.4,luz));
+         c=mix(c,mix(cs,cl,l2),forma);
+         }
+        
+        gl_FragColor = vec4(pow(c, vec3(2.2)), 1.0);   // a lineal: three lo convierte al pintar el fondo
+      }`,
+  }));
+  cielo.frustumCulled = false;
+  // El cielo se pinta en una textura chica (es suave) y se refresca cada pocos cuadros: casi no cuesta.
+  ATMOS.escCielo = new THREE.Scene(); ATMOS.escCielo.add(cielo); ATMOS.camCielo = new THREE.Camera();
+  ATMOS.rt = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
+  ATMOS.cuadro = 0;
+  // 2. Isla de pasto bajo el garaje: pasto con manchones, cochera de concreto frente al portón, sombras de nubes que pasan
+  //    y sombra de contacto junto a los muros. Se desvanece en el cielo en sus orillas (diorama).
+  const cx = (gmin[0] + gmax[0]) / 2, cz = (gmin[2] + gmax[2]) / 2;
+  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(34, 26).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { t: ATMOS.t, glitch: POST.glitch, octavas: ATMOS.octavas, gmin: { value: new THREE.Vector2(gmin[0], gmin[2]) },
+      gmax: { value: new THREE.Vector2(gmax[0], gmax[2]) }, centro: { value: new THREE.Vector2(cx + 1.5, cz + 0.8) }, px: { value: px } },
+    vertexShader: `varying vec2 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float t, px, glitch; uniform vec2 gmin, gmax, centro; varying vec2 vW; ${RUIDO}
+      void main() {
+        float m = fbm(vW * 0.35), f = vnoise(vW * 3.1);
+        vec3 c = mix(vec3(0.45, 0.66, 0.36), vec3(0.62, 0.76, 0.4), smoothstep(0.35, 0.65, m));
+        c = mix(c, vec3(0.78, 0.8, 0.45), smoothstep(0.62, 0.72, m) * 0.6);
+        c *= 0.93 + 0.1 * f;
+        // Cochera (frente al portón) y banqueta a lo largo del frente.
+        float coch = step(px - 0.1, vW.x) * step(abs(vW.y), 1.75) * step(vW.x, px + 5.0);
+        float banq = step(gmax.y + 0.9, vW.y) * step(vW.y, gmax.y + 2.0);
+        vec3 conc = vec3(0.86, 0.83, 0.77) * (0.95 + 0.06 * f);
+        c = mix(c, conc, max(coch, banq));
+        c = mix(c, conc * 0.8, banq * step(fract(vW.x * 0.5), 0.03));
+        // Sombra de contacto junto al garaje.
+        vec2 d = max(gmin - vW, vW - gmax); float fuera = length(max(d, 0.0));
+        c *= mix(0.72, 1.0, smoothstep(0.0, 0.9, fuera));
+        // Sombras de nubes que pasan (las mismas nubes del cielo, sobre el suelo).
+        float nub = smoothstep(0.45, 0.6, fbm(vW * 0.09 + vec2(t * 0.02, t * 0.006)));
+        c = mix(c, c * vec3(0.78, 0.82, 0.95), nub * 0.5);
+        // Orilla de la isla: se funde con el cielo, con borde irregular.
+        float r = length((vW - centro) / vec2(11.5, 8.0)) + (m - 0.5) * 0.25;
+        float alfa = smoothstep(1.0, 0.82, r);
+        // Mundo sin cargar: en la orilla el pasto se vuelve píxeles grandes; algunos faltan y otros parpadean.
+        vec2 cel = floor(vW / 0.42), wq = (cel + 0.5) * 0.42;
+        float rq = length((wq - centro) / vec2(11.5, 8.0)) + (fbm(wq * 0.35) - 0.5) * 0.25;
+        float hc = h21(cel + floor(t * 1.5 + h21(cel) * 4.0) * step(0.86, rq) * 7.0);
+        vec3 cq = mix(vec3(0.45, 0.66, 0.36), vec3(0.62, 0.76, 0.4), step(0.5, h21(cel * 1.7)));
+        float borde = smoothstep(0.66, 0.74, rq);
+        vec3 cg = mix(c, cq * (0.96 + 0.08 * h21(cel + 9.0)), borde);
+        float ag = step(rq, 0.8 + 0.2 * hc);
+        c = mix(c, cg, glitch); alfa = mix(alfa, ag, glitch);
+        gl_FragColor = vec4(c, alfa);
+      }`,
+  }));
+  suelo.position.y = -0.02; suelo.renderOrder = -50;
+  // 3. Rayos de luz: por el portón (hacia adentro y abajo) y por las dos ventanas altas del muro del fondo.
+  const zf = gmin[2] + 0.22;
+  const rayos = [
+    ...rayoDeLuz([[px, 2.2, -1.3], [px, 2.2, 1.3], [px, 0.1, 1.3], [px, 0.1, -1.3]], new V3(-1, -0.62, -0.18).normalize(), 1.08, 0.15),
+    ...rayoDeLuz([[0.15, 2.92, zf], [1.45, 2.92, zf], [1.45, 2.62, zf], [0.15, 2.62, zf]], new V3(-0.25, -1, 0.95).normalize(), 1.25, 0.22),
+    ...rayoDeLuz([[3.05, 2.92, zf], [3.85, 2.92, zf], [3.85, 2.62, zf], [3.05, 2.62, zf]], new V3(-0.25, -1, 0.95).normalize(), 1.25, 0.22),
+  ];
+  // 4. Halos: ventanas y lámpara (la lámpara lo recibe en registrarAnimables).
+  const hv = [halo(1.9, 0.75, 0.45), halo(1.3, 0.7, 0.4)];
+  hv[0].position.set(0.8, 2.78, zf + 0.05); hv[1].position.set(3.45, 2.78, zf + 0.05);
+  for (const o of anim.lamparas) haloLampara(o);
+  // 5. Bruma de tarde: lo lejano se aclara un poco hacia el azul del cielo (perspectiva atmosférica).
+  ATMOS.niebla = new THREE.Fog(0xdde6ee, 57, 112);
+  // 6. Acabado de pantalla: viñeta fría en las esquinas y un poco de luz cálida entrando por arriba a la derecha.
+  const acabado = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false, transparent: true, uniforms: { aspecto: { value: 1 } },
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+    fragmentShader: `uniform float aspecto; varying vec2 vUv;
+      void main() {
+        vec2 q = (vUv - 0.5) * vec2(aspecto, 1.0); float v = smoothstep(0.42, 1.05, length(q) * 1.25);
+        float sol = smoothstep(0.85, 0.0, length(vUv - vec2(1.05, 1.02)));
+        vec3 c = mix(vec3(0.2, 0.22, 0.4), vec3(1.0, 0.9, 0.7), sol / max(sol + v, 0.001));
+        gl_FragColor = vec4(c, v * 0.2 + sol * 0.14);
+      }`,
+  }));
+  acabado.frustumCulled = false; acabado.renderOrder = 1000;
+  const fondo = new THREE.Group(); voxeles = crearVoxeles(); fondo.add(suelo, voxeles);
+  const luz = new THREE.Group(); luz.add(...rayos, ...hv);
+  escena.add(fondo, luz, acabado);
+  ATMOS.grupos = [fondo, luz, acabado];
+  ATMOS.cielo = cielo; ATMOS.acabado = acabado;
+  ponerAtmos(ATMOS.on);
+}
+function ponerAtmos(v) {
+  ATMOS.on = v; guardado.set("cv-taller-atmos", v);
+  for (const gr of ATMOS.grupos) gr.visible = v;
+  for (const h of ATMOS.halos) h.visible = v;
+  escena.fog = v ? ATMOS.niebla : null; ATMOS_TARDE.value = v ? 1 : 0;
+  escena.background = v && ATMOS.rt ? ATMOS.rt.texture : null; ATMOS.cuadro = 0;
+  if (ATMOS.acabado) ATMOS.acabado.visible = v && !ligero;
+  const b = $("#b-atmos"); if (b) { b.textContent = "Atmósfera: " + (v ? "sí" : "no"); b.setAttribute("aria-pressed", v); }
+}
+function pasoAtmos(t, dt) {
+  if (!ATMOS.on || !ATMOS.cielo) return;
+  ATMOS.t.value = reducir ? 0 : t;
+  ATMOS.octavas.value = ligero ? 2 : 4;
+  const a = innerWidth / innerHeight;
+  ATMOS.cielo.material.uniforms.aspecto.value = a; ATMOS.acabado.material.uniforms.aspecto.value = a;
+  const div = ligero ? 4 : 2.5, rw = Math.max(4, Math.round(innerWidth * renderer.getPixelRatio() / div)), rh = Math.max(4, Math.round(innerHeight * renderer.getPixelRatio() / div));
+  if (ATMOS.rt.width !== rw || ATMOS.rt.height !== rh) { ATMOS.rt.setSize(rw, rh); ATMOS.cuadro = 0; }
+  ATMOS.acabado.visible = !ligero;
+  // Paralaje: el cielo se corre un poco al moverse entre zonas (se siente lejos).
+  ATMOS.par.value.set((cam.objetivo.x - cam.objetivo.z) * 0.035, cam.objetivo.y * 0.03);
+  if (ATMOS.cuadro-- <= 0) {
+    ATMOS.cuadro = ligero ? 6 : 3;
+    renderer.setRenderTarget(ATMOS.rt); renderer.render(ATMOS.escCielo, ATMOS.camCielo); renderer.setRenderTarget(null);
+  }
+  // De cerca los rayos y halos bajan para no lavar los detalles (la mesa desde arriba y el tablero de frente).
+  const meta = zona === "herramientas" ? 0.3 : zona === "mesa" ? 0.45 : modo === "zambullida" ? 0 : 1;
+  ATMOS.haz.value += (meta - ATMOS.haz.value) * Math.min(1, dt * 4);
+  const metaT = zona === "panorama" || zona === "entrada" || zona === "proximamente" ? 1 : zona === "mesa" ? 0.35 : 0.55;
+  POST.fuerzaTilt += (metaT - POST.fuerzaTilt) * Math.min(1, dt * 3);
+  for (const h of ATMOS.halos) h.material.opacity = h.userData.fuerza * (h.userData.lampara ? Math.max(0.5, ATMOS.haz.value) : ATMOS.haz.value);
+}
+// ---------- «Look película» y «mundo sin cargar» (prueba B del estilo) ----------
+// Película: el cuadro ya pintado se copia y se le aplica tilt-shift (desenfoque arriba y abajo: se lee como maqueta),
+// bloom (lo brillante sangra luz) y gradación de color (sombras azuladas, luces durazno). Se trabaja sobre la copia
+// de la pantalla para respetar los colores de todos los materiales tal como ya se ven.
+// Mundo sin cargar: la orilla de la isla se deshace en píxeles y alrededor flotan vóxeles que suben, parpadean y se
+// rearman, como un videojuego que todavía está cargando el mapa (1 draw call). Con «reducir movimiento» se quedan quietos.
+const POST = { pelicula: guardado.get("cv-taller-pelicula", false), glitch: { value: guardado.get("cv-taller-glitch", false) ? 1 : 0 },
+  fuerzaTilt: 1 };
+let post = null;
+function crearPost() {
+  const vs = `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false;
+  const esc = new THREE.Scene(); esc.add(quad);
+  const op = { depthBuffer: false };
+  const p = { quad, esc, cam: new THREE.Camera(), fb: null, rtA: new THREE.WebGLRenderTarget(4, 4, op), rtB: new THREE.WebGLRenderTarget(4, 4, op),
+    rtC: new THREE.WebGLRenderTarget(4, 4, op), rtD: new THREE.WebGLRenderTarget(4, 4, op), tam: new THREE.Vector2() };
+  p.blur = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tex: { value: null }, dir: { value: new THREE.Vector2() } }, vertexShader: vs,
+    fragmentShader: `uniform sampler2D tex; uniform vec2 dir; varying vec2 vUv;
+      void main() {
+        vec4 s = texture2D(tex, vUv) * 0.227;
+        s += (texture2D(tex, vUv + dir * 1.38) + texture2D(tex, vUv - dir * 1.38)) * 0.316;
+        s += (texture2D(tex, vUv + dir * 3.23) + texture2D(tex, vUv - dir * 3.23)) * 0.07;
+        gl_FragColor = s;
+      }` });
+  p.brillo = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tex: { value: null } }, vertexShader: vs,
+    fragmentShader: `uniform sampler2D tex; varying vec2 vUv;
+      void main() { vec3 c = texture2D(tex, vUv).rgb; float l = dot(c, vec3(0.3, 0.59, 0.11));
+        gl_FragColor = vec4(c * smoothstep(0.93, 1.0, l), 1.0); }` });
+  p.final = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false,
+    uniforms: { nitida: { value: null }, borrosa: { value: null }, brillo: { value: null }, tilt: { value: 1 } }, vertexShader: vs,
+    fragmentShader: `uniform sampler2D nitida, borrosa, brillo; uniform float tilt; varying vec2 vUv;
+      void main() {
+        vec3 a = texture2D(nitida, vUv).rgb, b = texture2D(borrosa, vUv).rgb;
+        float k = smoothstep(0.14, 0.46, abs(vUv.y - 0.52)) * tilt;          // franja enfocada en medio
+        vec3 c = mix(a, b, k);
+        c += texture2D(brillo, vUv).rgb * 0.35;                                // bloom
+        float l = dot(c, vec3(0.3, 0.59, 0.11));
+        c = mix(vec3(l), c, 1.12);                                             // un poco más de color
+        c *= mix(vec3(0.93, 0.97, 1.07), vec3(1.05, 1.0, 0.93), smoothstep(0.15, 0.85, l));   // sombras frías, luces cálidas
+        c = c + (c - 0.5) * 0.06;                                              // contraste suave
+        gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+      }` });
+  return p;
+}
+function pasada(m, destino) { post.quad.material = m; renderer.setRenderTarget(destino); renderer.render(post.esc, post.cam); }
+function dibujarConPelicula() {
+  post ??= crearPost();
+  renderer.render(escena, camara);
+  const tam = renderer.getDrawingBufferSize(new THREE.Vector2());
+  if (!post.fb || !tam.equals(post.tam)) {
+    post.tam.copy(tam); post.fb?.dispose();
+    post.fb = new THREE.FramebufferTexture(tam.x, tam.y);
+    post.rtA.setSize(tam.x >> 1, tam.y >> 1); post.rtB.setSize(tam.x >> 1, tam.y >> 1);
+    post.rtC.setSize(tam.x >> 2, tam.y >> 2); post.rtD.setSize(tam.x >> 2, tam.y >> 2);
+  }
+  renderer.copyFramebufferToTexture(post.fb);
+  const b = post.blur.uniforms;
+  // Tilt-shift: desenfoque separable a media resolución.
+  b.tex.value = post.fb; b.dir.value.set(1.6 / post.rtA.width, 0); pasada(post.blur, post.rtA);
+  b.tex.value = post.rtA.texture; b.dir.value.set(0, 1.6 / post.rtA.height); pasada(post.blur, post.rtB);
+  // Bloom: solo lo brillante, a un cuarto de resolución y bien difuminado.
+  post.brillo.uniforms.tex.value = post.fb; pasada(post.brillo, post.rtC);
+  b.tex.value = post.rtC.texture; b.dir.value.set(2.5 / post.rtC.width, 0); pasada(post.blur, post.rtD);
+  b.tex.value = post.rtD.texture; b.dir.value.set(0, 2.5 / post.rtC.height); pasada(post.blur, post.rtC);
+  const f = post.final.uniforms;
+  f.nitida.value = post.fb; f.borrosa.value = post.rtB.texture; f.brillo.value = post.rtC.texture; f.tilt.value = POST.fuerzaTilt;
+  pasada(post.final, null);
+}
+// Vóxeles sueltos alrededor de la isla.
+let voxeles = null;
+function crearVoxeles() {
+  const gmin = PUNTOS ? PUNTOS.garaje.min : [-5.2, 0, -2.7], gmax = PUNTOS ? PUNTOS.garaje.max : [5.06, 3, 2.5];
+  const centro = new THREE.Vector2((gmin[0] + gmax[0]) / 2 + 1.5, (gmin[2] + gmax[2]) / 2 + 0.8);
+  const n = 700, geo = new THREE.BoxGeometry(1, 1, 1), dato = new Float32Array(n * 4);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { t: ATMOS.t, glitch: POST.glitch },
+    vertexShader: `attribute vec4 dato; uniform float t, glitch; varying vec3 vC; varying float vL;
+      float h(float x) { return fract(sin(x * 91.17) * 43758.5); }
+      void main() {
+        vec3 base = instanceMatrix[3].xyz;
+        float fase = dato.x, vel = dato.y, tam = dato.z, alto = dato.w;
+        float ciclo = fract(t * vel + fase);
+        float paso = floor(t * 7.0 + fase * 61.0), r = h(paso);
+        float s = tam * smoothstep(1.0, 0.75, ciclo) * smoothstep(0.0, 0.08, ciclo) * step(r, 0.96) * glitch;
+        vec3 p = base + vec3(0.0, ciclo * ciclo * alto, 0.0);
+        if (r > 0.9) p.x += (h(paso + 3.0) - 0.5) * 0.5;                       // brinco de glitch
+        p = floor(p / 0.06) * 0.06;                                           // se mueve «por píxeles»
+        vL = normal.y > 0.5 ? 1.0 : (abs(normal.x) > 0.5 ? 0.84 : 0.7);
+        vC = instanceColor;
+        gl_Position = projectionMatrix * viewMatrix * vec4(p + position * s, 1.0);
+      }`,
+    fragmentShader: `varying vec3 vC; varying float vL; void main() { gl_FragColor = vec4(vC * vL, 1.0); }`,
+  });
+  const im = new THREE.InstancedMesh(geo, mat, n), m4 = new THREE.Matrix4(), col = new THREE.Color();
+  const paleta = ["#73a85c", "#9cc266", "#c7cc73", "#a9d3ef", "#fff4d6", "#d9d3c4", "#3fbf8c"];
+  for (let i = 0; i < n; i++) {
+    const ang = Math.random() * Math.PI * 2, r = 0.8 + Math.pow(Math.random(), 1.6) * 0.5;
+    const x = centro.x + Math.cos(ang) * 11.5 * r, z = centro.y + Math.sin(ang) * 8.0 * r;
+    const tam = 0.12 + Math.random() * (r > 1.0 ? 0.32 : 0.2);
+    const lejos = (r - 0.8) / 0.5;
+    m4.makeTranslation(x, tam / 2 - 0.02, z); im.setMatrixAt(i, m4);
+    const k = Math.random() < 0.05 ? 6 : lejos > 0.55 && Math.random() < 0.5 ? (Math.random() < 0.6 ? 3 : 4) : Math.floor(Math.random() * 3);
+    im.setColorAt(i, col.set(paleta[k]));
+    dato.set([Math.random(), 0.02 + Math.random() * 0.05, tam, 0.6 + lejos * 4.5], i * 4);
+  }
+  geo.setAttribute("dato", new THREE.InstancedBufferAttribute(dato, 4));
+  im.frustumCulled = false; im.renderOrder = -40;
+  return im;
+}
 // Vida en reposo: lámpara que se mece, plantas con brisa, hélice del diorama y agujas de los instrumentos.
 // Cada objeto trae su pivote como origen (fuentes/escala.py). Se registran al cargar cada modelo.
 const anim = { lamparas: [], plantas: [], helices: [], agujasCrono: [], agujasAlti: [] };
@@ -460,7 +836,7 @@ function ejeDeHelice(o) {
 }
 function registrarAnimables(raiz) {
   raiz.traverse((o) => {
-    if (o.name === "lampara_colgante") anim.lamparas.push(o);
+    if (o.name === "lampara_colgante") { anim.lamparas.push(o); if (ATMOS.cielo) haloLampara(o); }
     else if (/^planta_\d+$/.test(o.name)) anim.plantas.push({ o, fase: Math.random() * 6 });
     else if (o.name === "helice") anim.helices.push({ o, eje: ejeDeHelice(o), q0: o.quaternion.clone() });
     else if (o.name === "cronometro_aguja") anim.agujasCrono.push(o);
@@ -468,13 +844,13 @@ function registrarAnimables(raiz) {
   });
 }
 const qGiro = new THREE.Quaternion();
-function animar(t) {
+function animar(t, dt) {
   if (reducir) return;
   // La lámpara se mece.
   // En la mesa sube un poco (no tapa el diorama desde arriba); frente al tablero se recoge del todo.
   const subir = zona === "herramientas" ? 2.6 : zona === "mesa" ? 0.55 : 0;
   for (const o of anim.lamparas) {
-    o.userData.y0 ??= o.position.y; o.userData.sube = (o.userData.sube ?? 0) + (subir - (o.userData.sube ?? 0)) * 0.08;
+    o.userData.y0 ??= o.position.y; o.userData.sube = (o.userData.sube ?? 0) + (subir - (o.userData.sube ?? 0)) * Math.min(1, dt * 5);
     o.position.y = o.userData.y0 + o.userData.sube; o.visible = o.userData.sube < 2.3;
     o.rotation.x = 0.03 * Math.sin(t * 0.8); o.rotation.z = 0.02 * Math.sin(t * 0.63 + 1);
   }
@@ -482,6 +858,52 @@ function animar(t) {
   for (const h of anim.helices) h.o.quaternion.copy(h.q0).multiply(qGiro.setFromAxisAngle(h.eje, t * 2.2));
   for (const o of anim.agujasCrono) o.rotation.z = -(t % 30) / 30 * Math.PI * 2;        // 30 s por vuelta, en sentido horario
   for (const o of anim.agujasAlti) o.rotation.z = 0.04 * Math.sin(t * 2.7) * Math.sin(t * 0.7); // tiembla un poco
+}
+// Paquetes de detalle por zona (lote 2.8): zonas.json dice, por zona, qué archivo cargar y qué malla de lejos,
+// lonas y plantas reemplaza. Se descarga al entrar a la zona y se libera al salir (como la mesa de detalle).
+const paquetes = {};          // zona → { promesa, raiz }
+let paqueteActivo = null;
+function partesDeLejos(zonaId) {
+  const info = PUNTOS?.paquetes?.[zonaId];
+  if (!info || !g) return [];
+  return [g.mob.getObjectByName(info.lejos), ...(info.lona || []).map((n) => g.lon.getObjectByName(n)),
+    ...(info.plantas || []).map((n) => g.mob.getObjectByName(n))].filter(Boolean);
+}
+function cargarPaquete(zonaId) {
+  const info = PUNTOS?.paquetes?.[zonaId];
+  if (!info) return Promise.resolve(null);
+  paquetes[zonaId] ??= {};
+  const pq = paquetes[zonaId];
+  if (!pq.promesa) {
+    pq.promesa = Promise.all([cargador.loadAsync(MODELOS + info.archivo), texturas.loadAsync(MODELOS + info.luz)])
+      .then(([gp, luz]) => {
+        const raiz = gp.scene, nombre = raiz.children.find((c) => c.userData?.intensidad_luz !== undefined)?.name
+          || "Detalle_" + zonaId;
+        horneado(raiz, nombre, luz);
+        registrarAnimables(raiz);
+        raiz.visible = false;
+        pq.raiz = raiz;
+        return pq;
+      })
+      .catch(() => { pq.promesa = null; return null; });
+  }
+  return pq.promesa;
+}
+async function ponerPaquete(zonaId) {
+  if (paqueteActivo === zonaId) return;
+  if (paqueteActivo) {
+    // Regresa la versión de lejos de la zona anterior y suelta la memoria del paquete.
+    const anterior = paquetes[paqueteActivo];
+    for (const o of partesDeLejos(paqueteActivo)) o.visible = true;
+    if (anterior?.raiz) { anterior.raiz.visible = false; liberar(anterior.raiz); }
+    paqueteActivo = null;
+  }
+  if (!PUNTOS?.paquetes?.[zonaId]) return;
+  const pq = await cargarPaquete(zonaId);
+  if (!pq || zona !== zonaId || paqueteActivo) return;
+  paqueteActivo = zonaId;
+  for (const o of partesDeLejos(zonaId)) o.visible = false;
+  pq.raiz.visible = true;
 }
 function moverDiorama(a) { a.add(diorama); a.add(sello); ancla = a; }
 async function ponerDetalle(si) {
@@ -527,6 +949,7 @@ function ir(id, instantaneo) {
   const z = ZONAS[id]; irA(z.t, ajuste(z.w, z.h), instantaneo ? 0 : 850, null, z.d, true);
   ponerDetalle(id === "mesa");
   ponerHeroe(id === "herramientas");
+  ponerPaquete(id);
 }
 function aplicarRiel(s) {
   s = clamp(s, 0, RIEL.length - 1);
@@ -596,7 +1019,8 @@ function zonaCercana(p) {
 function tocar(x, y) {
   ndc.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2);
   rayo.setFromCamera(ndc, camara);
-  const hit = rayo.intersectObjects([heroeActivo ? heroe.raiz : g.her, diorama, g.lon, g.mob, detActivo ? det.raiz : g.rin], true).find((h) => h.object.name !== "contorno");
+  const hit = rayo.intersectObjects([heroeActivo ? heroe.raiz : g.her, diorama, g.lon, g.mob, detActivo ? det.raiz : g.rin]
+    .concat(paqueteActivo && paquetes[paqueteActivo]?.raiz ? [paquetes[paqueteActivo].raiz] : []), true).find((h) => h.object.name !== "contorno");
   if (!hit) return;
   const o = hit.object, p = hit.point;
   const herr = idHerramienta(o);
@@ -604,6 +1028,14 @@ function tocar(x, y) {
   const pm = PUNTOS ? PUNTOS.mesa : [1.8, 0.95, 0.2];
   if (esDe(o, diorama) || ((esDe(o, g.rin) || (detActivo && esDe(o, det.raiz))) && Math.hypot(p.x - pm[0], p.z - pm[2]) < 1.3 && p.y > pm[1] - 0.1)) {
     if (zona === "mesa") zambullir(); else ir("mesa");
+    return;
+  }
+  const lonaNombre = (() => { for (let q = o; q; q = q.parent) if (/^(Lona_robotica|Lona_quimica|Manta_historia)$/.test(q.name)) return q.name; return null; })();
+  if (lonaNombre) {
+    const cual = { Lona_robotica: "Robótica", Lona_quimica: "Química", Manta_historia: "Historia" }[lonaNombre];
+    if (cual === "Historia" && zona !== "biblioteca") ir("biblioteca");
+    else if (cual !== "Historia" && zona !== "proximamente") ir("proximamente");
+    aviso(`${cual}: próximamente en el taller`);
     return;
   }
   if (esDe(o, g.lon)) {
@@ -695,7 +1127,8 @@ function bucle(ahora) {
   if (!g) return;
   pasoTween(ahora);
   pasoBrincos(ahora);
-  animar(ahora / 1000);
+  animar(ahora / 1000, dt);
+  pasoAtmos(ahora / 1000, dt);
   if (polvo) { polvo.material.uniforms.t.value = ahora / 1000; polvo.material.uniforms.escala.value = renderer.getPixelRatio() * Math.min(2.5, Math.max(0.8, cam.zoom / 2)); polvo.visible = !ligero; }
   if (intro) {
     const k = clamp((ahora - intro.t0) / 2200, 0, 1);
@@ -722,7 +1155,8 @@ function bucle(ahora) {
     opLon = clamp(opLon + (verLonas ? dt : -dt) / 0.6, 0, 1);
     for (const m of matLonas) { m.opacity = opLon; m.depthWrite = opLon > 0.99; }
   }
-  renderer.render(escena, camara);
+  renderer.info.reset();
+  if (POST.pelicula && !ligero) dibujarConPelicula(); else renderer.render(escena, camara);
   revisarMuestra(ahora);
   // Etiquetas solo en el panorama.
   const ver = modo === "taller" && zona === "panorama" && !tw;
@@ -767,8 +1201,15 @@ function ponerEstilo(v) {
 }
 if (prueba) { $("#b-estilo").hidden = false; ponerEstilo(ESTILO.fuerza.value); }
 $("#b-estilo").addEventListener("click", () => ponerEstilo(ESTILO.fuerza.value ? 0 : 1));
+if (prueba) $("#b-atmos").hidden = false;
+$("#b-atmos").addEventListener("click", () => ponerAtmos(!ATMOS.on));
+function ponerPelicula(v) { POST.pelicula = v; guardado.set("cv-taller-pelicula", v); $("#b-pelicula").textContent = "Película: " + (v ? "sí" : "no"); $("#b-pelicula").setAttribute("aria-pressed", v); }
+function ponerGlitch(v) { POST.glitch.value = v ? 1 : 0; guardado.set("cv-taller-glitch", v); ATMOS.cuadro = 0; $("#b-glitch").textContent = "Sin cargar: " + (v ? "sí" : "no"); $("#b-glitch").setAttribute("aria-pressed", v); }
+if (prueba) { $("#b-pelicula").hidden = false; $("#b-glitch").hidden = false; ponerPelicula(POST.pelicula); ponerGlitch(POST.glitch.value > 0); }
+$("#b-pelicula").addEventListener("click", () => ponerPelicula(!POST.pelicula));
+$("#b-glitch").addEventListener("click", () => ponerGlitch(!(POST.glitch.value > 0)));
 $("#entrar").addEventListener("click", entrar);
-if (prueba) window.__taller = { camara, cam, ZONAS, ajuste, aplicarCam, V3 };
+if (prueba) window.__taller = { camara, cam, ZONAS, ajuste, aplicarCam, V3, escena, THREE };
 // Si vienes de regreso del experimento, no hay que volver a tocar «Entrar».
 if (sesion.get("cv-taller-zambullida") === "1") entrar();
 tamano();
