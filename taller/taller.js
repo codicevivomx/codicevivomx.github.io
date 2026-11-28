@@ -2,11 +2,11 @@
 // Diseño: claude/diseno-taller.md · Tubería de los modelos: plantilla/modelos/taller/ver.html (lotes 2.1-2.3).
 // Zonas con botones y deslizar (riel con snap), intro del portón (primera visita), oclusión dinámica de cerchas,
 // herramientas tocables con ficha, lonas «próximamente», zambullida al diorama → lámina de caída libre y regreso,
-// detalle de la mesa al acercarse (LOD), sonido silenciado al inicio, modo ligero y escala de resolución dinámica. ?prueba muestra fps/draw calls.
+// detalle de la mesa y herramientas héroe al acercarse (LOD), texturas de detalle, sonido silenciado al inicio, modo ligero y escala de resolución dinámica. ?prueba muestra fps/draw calls.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { ajustarContorno } from "../plantilla/interactivos/caida-libre/taller/toon.js";
+import { ajustarContorno, agregarContorno } from "../plantilla/interactivos/caida-libre/taller/toon.js";
 import { estilizarDiorama, texturaPaleta } from "../plantilla/modelos/taller/toon-paleta.js";
 
 const MODELOS = "../plantilla/modelos/taller/";
@@ -119,13 +119,14 @@ function aviso(txt, ms = 2600) {
   const el = $("#aviso"); el.textContent = txt; el.hidden = false;
   clearTimeout(avisoT); avisoT = setTimeout(() => { el.hidden = true; }, ms);
 }
+// Fichas: solo instrumentos reales, con los datos que tendría uno profesional (claude/diseno-taller.md §6).
 const FICHAS = {
-  cronometro: { t: "Cronómetro de bolsillo", d: [["Mide", "tiempo"], ["Rango", "30 s por vuelta"], ["Resolución", "0.01 s"],
-    ["Error", "± 0.2 s (tu reacción)"]], n: "Lo usas en «El salto» para medir cuánto tarda la caída." },
-  velocimetro: { t: "Velocímetro de aguja", d: [["Mide", "rapidez"], ["Rango", "0–80 m/s (0–288 km/h)"], ["Resolución", "1 m/s"]],
-    n: "Lo usas en «El salto»: mira cómo la aguja sube 10 m/s cada segundo." },
-  altimetro: { t: "Altímetro de muñeca", d: [["Mide", "altura"], ["Rango", "0–5 000 m"], ["Resolución", "10 m"]],
-    n: "Lo usas en «El salto»: con 10 m de resolución no ves los primeros 5 m." },
+  cronometro: { t: "Cronómetro analógico de bolsillo", d: [["Mide", "tiempo"], ["Rango", "30 s por vuelta (contador de 15 min)"],
+    ["Resolución", "0.1 s"], ["Error", "± 0.2 s (tu reacción)"]], n: "Lo usas en «El salto» para medir cuánto tarda la caída." },
+  computadora: { t: "Computadora de salto de muñeca", d: [["Mide", "velocidad vertical y altitud"], ["Rango", "0–80 m/s"],
+    ["Resolución", "1 m/s"]], n: "La llevan los paracaidistas: calcula la velocidad con el cambio de presión del aire." },
+  altimetro: { t: "Altímetro analógico de muñeca", d: [["Mide", "altura"], ["Rango", "0–4 000 m"], ["Marcas", "cada 100 m"]],
+    n: "El instrumento que lleva todo paracaidista; las zonas amarilla y roja avisan cuándo abrir." },
 };
 function abrirFicha(id) {
   const f = FICHAS[id]; if (!f) return;
@@ -138,43 +139,116 @@ function abrirFicha(id) {
   $("#ficha-nota").textContent = f.n;
   $("#ficha").hidden = false; sfx("clic");
 }
-$("#ficha-cerrar").addEventListener("click", () => { $("#ficha").hidden = true; });
+$("#ficha-cerrar").addEventListener("click", () => { $("#ficha").hidden = true; if (enfoque) { enfoque = null; ir(zona); } });
 function velo(v, cb) { $("#velo").style.opacity = v; setTimeout(() => cb && cb(), reducir ? 0 : 320); }
 
 // ---------- Carga de modelos (al tocar «Entrar») ----------
 const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const texturas = new THREE.TextureLoader();
 let g = null;               // escenas cargadas
+let txDetalle = null;       // texturas de detalle (madera, concreto, metal)
 let matCerchas = [], matLonas = [], matPorton = [], paneles = [], diorama = null, sello = null, ancla = null;
 // Horneado: color de paleta × luz. gltfpack guarda la corrección de UV cuantizado (KHR_texture_transform)
 // solo en la paleta: el lightmap usa esa misma (ver plantilla/modelos/taller/ver.html).
-function horneado(raiz, nombre, luz, transparente = false) {
+function horneado(raiz, nombre, luz, transparente = false, contorno = true) {
   const intensidad = raiz.getObjectByName(nombre)?.userData.intensidad_luz ?? 1;
   const mats = [];
   raiz.traverse((o) => {
-    if (!o.isMesh) return;
+    if (!o.isMesh || o.name === "contorno") return;
     const mapa = o.material.map, lm = luz.clone();
     lm.flipY = false; lm.colorSpace = THREE.SRGBColorSpace; lm.channel = 1;
     lm.offset.copy(mapa.offset); lm.repeat.copy(mapa.repeat); lm.rotation = mapa.rotation; lm.center.copy(mapa.center);
     lm.needsUpdate = true;
     o.material = new THREE.MeshBasicMaterial({ map: texturaPaleta(mapa), lightMap: lm, transparent: transparente,
       lightMapIntensity: intensidad * Math.PI });
-    mats.push(o.material);
+    detallar(o.material); mats.push(o.material);
+    if (contorno && !/piso_detalle/i.test(o.name + " " + (o.parent?.name || ""))) { const c = agregarContorno(o); c.visible = ESTILO.fuerza.value > 0.5; contornosTaller.push(c); }
   });
   escena.add(raiz);
   return mats;
 }
+// Texturas de detalle (contra el «look de plastilina»): cada celda de la paleta tiene un tipo (R madera, G concreto,
+// B metal) y se multiplica una textura repetible con proyección triplanar en mundo (como plantilla/modelos/taller/ver.html).
+const CLASE = { madera: ["C59A6B", "E0BE94", "A67B50", "87613F"], concreto: ["C9C4BB", "ADA89F", "9A958C"],
+  metal: ["9AA0AA", "5E636D", "C9CED6", "8E94A0", "C3C8CE", "8E9398"] };
+let texTipo = null;
+// Estilo ilustrado (contra el «look de plastilina»): la luz horneada se pinta en bandas suaves, con sombras frías y
+// luces cálidas (como un ilustrador), un poco más de saturación y contorno de tinta fino en los objetos.
+// fuerza 0 = como sale de Blender; 1 = ilustrado.
+const ESTILO = { fuerza: { value: guardado.get("cv-taller-estilo", 1) } };
+const contornosTaller = [];
+function tipoDePaleta(img) {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 16;
+  const c2 = cv.getContext("2d"); c2.imageSmoothingEnabled = false; c2.drawImage(img, 0, 0, 16, 16);
+  const px = c2.getImageData(0, 0, 16, 16).data, datos = new Uint8Array(16 * 16 * 4);
+  const hex = (i) => [0, 1, 2].map((k) => px[i + k].toString(16).padStart(2, "0")).join("").toUpperCase();
+  const cerca = (h, lista) => lista.some((l) => [0, 2, 4].every((k) => Math.abs(parseInt(h.substr(k, 2), 16) - parseInt(l.substr(k, 2), 16)) <= 3));
+  for (let i = 0; i < 256; i++) {
+    const h = hex(i * 4);
+    datos[i * 4] = cerca(h, CLASE.madera) ? 255 : 0; datos[i * 4 + 1] = cerca(h, CLASE.concreto) ? 255 : 0;
+    datos[i * 4 + 2] = cerca(h, CLASE.metal) ? 255 : 0; datos[i * 4 + 3] = 255;
+  }
+  const t = new THREE.DataTexture(datos, 16, 16);
+  t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true;
+  return t;
+}
+function detallar(m) {
+  if (!m.map || !txDetalle || !m.map.image) return;
+  texTipo ??= tipoDePaleta(m.map.image);
+  const [txMadera, txConcreto, txMetal] = txDetalle;
+  for (const t of txDetalle) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; }
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { tTipo: { value: texTipo }, tMadera: { value: txMadera }, tConcreto: { value: txConcreto }, tMetal: { value: txMetal }, uEstilo: ESTILO.fuerza });
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW;")
+      .replace("#include <fog_vertex>", "#include <fog_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * normal);");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+varying vec3 vPosW; varying vec3 vNorW;
+uniform sampler2D tTipo, tMadera, tConcreto, tMetal; uniform float uEstilo;
+float triplanar(sampler2D t, vec3 p, vec3 w) { return texture2D(t, p.zy).r * w.x + texture2D(t, p.xz).r * w.y + texture2D(t, p.xy).r * w.z; }`)
+      .replace("#include <map_fragment>", `#include <map_fragment>
+{
+  vec3 tipo = texture2D(tTipo, vMapUv).rgb;
+  if (tipo.r + tipo.g + tipo.b > 0.5) {
+    vec3 w = abs(normalize(vNorW)); w /= (w.x + w.y + w.z);
+    float k = tipo.r * (triplanar(tMadera, vPosW / 0.6, w) * 2.0 - 1.0) * 0.30
+            + tipo.g * (triplanar(tConcreto, vPosW / 1.2, w) * 2.0 - 1.0) * 0.40
+            + tipo.b * (triplanar(tMetal, vPosW / 0.3, w) * 2.0 - 1.0) * 0.25;
+    diffuseColor.rgb *= 1.0 + k;
+  }
+  float lumC = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+  diffuseColor.rgb = mix(vec3(lumC), diffuseColor.rgb, 1.0 + 0.18 * uEstilo);   // un poco más de color
+}`)
+      .replace("#include <aomap_fragment>", `#ifdef USE_LIGHTMAP
+{
+  // Luz en bandas suaves + sombras frías / luces cálidas.
+  vec3 Lc = reflectedLight.indirectDiffuse;
+  float l = dot(Lc, vec3(0.299, 0.587, 0.114));
+  float b = l * 3.0;
+  float lb = (floor(b) + smoothstep(0.3, 0.7, fract(b))) / 3.0;
+  float ls = mix(l, lb, 0.75 * uEstilo);
+  vec3 tinte = mix(vec3(0.80, 0.86, 1.04), vec3(1.05, 1.0, 0.90), smoothstep(0.2, 0.95, ls));
+  reflectedLight.indirectDiffuse = Lc * (ls / max(l, 1e-3)) * mix(vec3(1.0), tinte, uEstilo);
+}
+#endif
+#include <aomap_fragment>`);
+  };
+  m.customProgramCacheKey = () => "detalle";
+  m.needsUpdate = true;
+}
+
 async function cargarTodo() {
   const lista = ["garaje-cascaron.glb", "cerchas.glb", "porton.glb", "rincon-mesa.glb", "diorama-caida-libre.glb",
     "mobiliario.glb", "lonas.glb", "herramientas-tablero.glb", "garaje-luz.webp", "rincon-mesa-luz.webp",
-    "mobiliario-luz.webp", "lonas-luz.webp", "herramientas-luz.webp"];
+    "mobiliario-luz.webp", "lonas-luz.webp", "herramientas-luz.webp",
+    "detalle-madera.webp", "detalle-concreto.webp", "detalle-metal.webp"];
   let hechos = 0;
   const marca = (p) => p.then((r) => { hechos++; $("#avance").textContent = Math.round(hechos / lista.length * 100); return r; });
   const r = await Promise.all(lista.map((n) => marca(n.endsWith(".glb") ? cargador.loadAsync(MODELOS + n) : texturas.loadAsync(MODELOS + n))));
-  const [casc, cer, por, rin, dio, mob, lon, her, lGar, lRin, lMob, lLon, lHer] = r;
+  const [casc, cer, por, rin, dio, mob, lon, her, lGar, lRin, lMob, lLon, lHer, dMad, dCon, dMet] = r;
+  txDetalle = [dMad, dCon, dMet];
   g = { casc: casc.scene, cer: cer.scene, por: por.scene, rin: rin.scene, mob: mob.scene, lon: lon.scene, her: her.scene };
   horneado(g.casc, "Cascaron", lGar);
-  matCerchas = horneado(g.cer, "Cerchas", lGar, true);
+  matCerchas = horneado(g.cer, "Cerchas", lGar, true, false);
   horneado(g.rin, "Rincon", lRin);
   horneado(g.mob, "Mobiliario", lMob);
   matLonas = horneado(g.lon, "Lonas", lLon, true);
@@ -196,6 +270,7 @@ async function cargarTodo() {
   sello = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.012, 6, 48), new THREE.MeshBasicMaterial({ color: 0x3fbf8c }));
   sello.rotation.x = Math.PI / 2; sello.position.y = 0.08; sello.visible = guardado.get("cv-hecho-caida-libre", false);
   ancla.add(sello);
+  crearPolvo();
 }
 function ponerPorton(a) {
   for (const pn of paneles) {
@@ -237,6 +312,105 @@ function liberar(raiz) {
     for (const m of [].concat(o.material)) { m.map?.dispose(); m.lightMap?.dispose(); m.dispose(); }
   });
 }
+// Herramientas héroe (LOD de la zona Herramientas): PBR que refleja el taller (entorno.webp, Cycles).
+let heroe = null, heroePromesa = null, heroeActivo = false;
+function cargarHeroe() {
+  if (!heroePromesa) {
+    heroePromesa = Promise.all([cargador.loadAsync(MODELOS + "herramientas-heroe.glb"), texturas.loadAsync(MODELOS + "entorno.webp")])
+      .then(([gh, ent]) => {
+        ent.mapping = THREE.EquirectangularReflectionMapping; ent.colorSpace = THREE.SRGBColorSpace;
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const env = pmrem.fromEquirectangular(ent).texture; pmrem.dispose(); ent.dispose();
+        gh.scene.traverse((o) => {
+          if (!o.isMesh) return;
+          o.material.envMap = env;
+          if (o.material.name !== "vidrio" && !o.name.startsWith("contorno")) { const c = agregarContorno(o); c.visible = ESTILO.fuerza.value > 0.5; contornosTaller.push(c); }
+          if (o.material.name === "vidrio") {
+            // Vidrio: casi no tapa lo de abajo y SUMA el reflejo (igual que ver.html; una sola pasada).
+            Object.assign(o.material, { color: new THREE.Color(0x000000), roughness: 0.03, metalness: 0, opacity: 0.06,
+              transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor,
+              blendDst: THREE.OneMinusSrcAlphaFactor, envMapIntensity: 1.6, side: THREE.FrontSide });
+            o.renderOrder = 2;
+          }
+        });
+        gh.scene.visible = false; escena.add(gh.scene);
+        heroe = { raiz: gh.scene, env };
+        return heroe;
+      })
+      .catch(() => { heroePromesa = null; return null; });
+  }
+  return heroePromesa;
+}
+async function ponerHeroe(si) {
+  if (si === heroeActivo || !g) return;
+  if (si) {
+    const h = await cargarHeroe();
+    if (!h || heroeActivo || zona !== "herramientas") return;
+    heroeActivo = true; h.raiz.visible = true; g.her.visible = false;
+  } else {
+    heroeActivo = false; g.her.visible = true;
+    if (heroe) { heroe.raiz.visible = false; liberar(heroe.raiz); }
+  }
+}
+// Acercamiento a una herramienta: la cámara se pone de frente a ella (aquí se luce la versión héroe) y abre su ficha.
+let enfoque = null;
+function enfocar(id) {
+  if (zona !== "herramientas") { zona = "herramientas"; marcarZona(); ponerDetalle(false); }
+  ponerHeroe(true);
+  const o = (heroeActivo ? heroe.raiz : g.her).getObjectByName(id) || g.her.getObjectByName(id);
+  if (!o) { abrirFicha(id); return; }
+  enfoque = id; brincar(o);
+  cargarHeroe().then((h) => { const oh = h?.raiz.getObjectByName(id); if (oh && enfoque === id) brincar(oh); });
+  const z = ZONAS.herramientas, p = o.getWorldPosition(new V3());
+  // La ficha tapa la parte de abajo: la herramienta se ve un poco arriba del centro.
+  irA(p.clone().add(new V3(0, -0.07, 0)), ajuste(0.3, 0.3), 800, null, z.d);
+  abrirFicha(id);
+}
+// Brinquito al tocar (squash and stretch): se aplasta, salta estirándose y rebota hasta quedarse quieta.
+const brincos = [];
+function brincar(o) {
+  if (reducir || brincos.some((b) => b.o === o)) return;
+  brincos.push({ o, base: o.scale.clone(), y0: o.position.y, t0: performance.now() });
+}
+function pasoBrincos(ahora) {
+  for (let i = brincos.length - 1; i >= 0; i--) {
+    const b = brincos[i], t = (ahora - b.t0) / 1000;
+    if (t > 0.9) { b.o.scale.copy(b.base); b.o.position.y = b.y0; brincos.splice(i, 1); continue; }
+    const aplasta = t < 0.1 ? Math.sin(t / 0.1 * Math.PI) * 0.18 : 0;            // anticipación
+    const salto = t >= 0.1 && t < 0.45 ? Math.sin((t - 0.1) / 0.35 * Math.PI) : 0; // en el aire
+    const resorte = t >= 0.45 ? Math.exp(-(t - 0.45) * 9) * Math.sin((t - 0.45) * 30) * 0.08 : 0;
+    const sy = 1 - aplasta + salto * 0.12 + resorte, sx = 1 + aplasta * 0.6 - salto * 0.05 - resorte * 0.5;
+    b.o.scale.set(b.base.x * sx, b.base.y * sy, b.base.z * sx);
+    b.o.position.y = b.y0 + salto * 0.035;
+  }
+}
+
+// Polvo flotando en el haz de luz del portón (vida en reposo; 1 draw call).
+let polvo = null;
+function crearPolvo() {
+  const n = 140, pos = new Float32Array(n * 3), fase = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    pos[i * 3] = 2.6 + Math.random() * 3.3; pos[i * 3 + 1] = 0.2 + Math.random() * 2.6; pos[i * 3 + 2] = -2.2 + Math.random() * 4.6;
+    fase[i] = Math.random() * 100;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("fase", new THREE.BufferAttribute(fase, 1));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { t: { value: 0 }, escala: { value: 1 } },
+    vertexShader: `attribute float fase; uniform float t; uniform float escala; varying float vA;
+      void main() {
+        vec3 p = position + vec3(sin(t * 0.21 + fase) * 0.25, mod(t * 0.05 + fase * 0.13, 0.6) - 0.3, cos(t * 0.17 + fase * 1.3) * 0.25);
+        vA = 0.35 + 0.35 * sin(t * 0.8 + fase * 3.0);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = 3.0 * escala;
+      }`,
+    fragmentShader: `varying float vA;
+      void main() { float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(1.0, 0.94, 0.8) * vA * smoothstep(0.5, 0.0, d), 1.0); }`,
+  });
+  polvo = new THREE.Points(geo, mat); polvo.frustumCulled = false; escena.add(polvo);
+}
 function moverDiorama(a) { a.add(diorama); a.add(sello); ancla = a; }
 async function ponerDetalle(si) {
   if (si === detActivo || !g) return;
@@ -255,15 +429,17 @@ let tw = null, modo = "portada", zona = "panorama";
 const qA = new THREE.Quaternion(), qB = new THREE.Quaternion();
 // Gira la dirección de a hacia b una fracción e (interpolación esférica).
 function mezclarDir(sal, a, b, e) { qA.setFromUnitVectors(a, b); qB.identity().slerp(qA, e); return sal.copy(a).applyQuaternion(qB); }
-function irA(t, z, dur, cb, d = cam.dir) {
+// Llegada con rebote (juice): el zoom se pasa un poquito y regresa (easeOutBack suave).
+const conRebote = (k) => { const c = 1.25; return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2; };
+function irA(t, z, dur, cb, d = cam.dir, rebote = false) {
   if (!dur || dur <= 0 || reducir) { tw = null; cam.objetivo.copy(t); cam.zoom = z; cam.dir.copy(d); aplicarCam(); cb && cb(); return; }
-  tw = { ft: cam.objetivo.clone(), fz: cam.zoom, fd: cam.dir.clone(), tt: t.clone(), tz: z, td: d.clone(), t0: performance.now(), dur, cb };
+  tw = { ft: cam.objetivo.clone(), fz: cam.zoom, fd: cam.dir.clone(), tt: t.clone(), tz: z, td: d.clone(), t0: performance.now(), dur, cb, rebote };
 }
 function pasoTween(ahora) {
   if (!tw) return;
-  const k = Math.min(1, (ahora - tw.t0) / tw.dur), e = suave(k);
+  const k = Math.min(1, (ahora - tw.t0) / tw.dur), e = suave(k), ez = tw.rebote && !ligero ? conRebote(k) : e;
   cam.objetivo.lerpVectors(tw.ft, tw.tt, e);
-  cam.zoom = Math.exp(Math.log(tw.fz) + (Math.log(tw.tz) - Math.log(tw.fz)) * e);
+  cam.zoom = Math.exp(Math.log(tw.fz) + (Math.log(tw.tz) - Math.log(tw.fz)) * ez);
   mezclarDir(cam.dir, tw.fd, tw.td, e);
   aplicarCam();
   if (k >= 1) { const cb = tw.cb; tw = null; cb && cb(); }
@@ -275,9 +451,10 @@ function marcarZona() {
 }
 function ir(id, instantaneo) {
   if (modo !== "taller") return;
-  sfx("clic"); zona = id; marcarZona(); $("#ficha").hidden = true;
-  const z = ZONAS[id]; irA(z.t, ajuste(z.w, z.h), instantaneo ? 0 : 800, null, z.d);
+  sfx("clic"); zona = id; marcarZona(); $("#ficha").hidden = true; enfoque = null;
+  const z = ZONAS[id]; irA(z.t, ajuste(z.w, z.h), instantaneo ? 0 : 850, null, z.d, true);
   ponerDetalle(id === "mesa");
+  ponerHeroe(id === "herramientas");
 }
 function aplicarRiel(s) {
   s = clamp(s, 0, RIEL.length - 1);
@@ -347,11 +524,11 @@ function zonaCercana(p) {
 function tocar(x, y) {
   ndc.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2);
   rayo.setFromCamera(ndc, camara);
-  const hit = rayo.intersectObjects([g.her, diorama, g.lon, g.mob, detActivo ? det.raiz : g.rin], true).find((h) => h.object.name !== "contorno");
+  const hit = rayo.intersectObjects([heroeActivo ? heroe.raiz : g.her, diorama, g.lon, g.mob, detActivo ? det.raiz : g.rin], true).find((h) => h.object.name !== "contorno");
   if (!hit) return;
   const o = hit.object, p = hit.point;
   const herr = idHerramienta(o);
-  if (herr) { if (zona !== "herramientas") ir("herramientas"); abrirFicha(herr); return; }
+  if (herr) { enfocar(herr); return; }
   if (esDe(o, diorama) || ((esDe(o, g.rin) || (detActivo && esDe(o, det.raiz))) && Math.hypot(p.x - 1.8, p.z - 0.2) < 1.1 && p.y > 0.85)) {
     if (zona === "mesa") zambullir(); else ir("mesa");
     return;
@@ -441,6 +618,8 @@ function bucle(ahora) {
   const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora;
   if (!g) return;
   pasoTween(ahora);
+  pasoBrincos(ahora);
+  if (polvo) { polvo.material.uniforms.t.value = ahora / 1000; polvo.material.uniforms.escala.value = renderer.getPixelRatio() * Math.min(2.5, Math.max(0.8, cam.zoom / 2)); polvo.visible = !ligero; }
   if (intro) {
     const k = clamp((ahora - intro.t0) / 2200, 0, 1);
     apertura = suave(k); ponerPorton(apertura);
@@ -504,6 +683,13 @@ async function entrar() {
   apertura = 1; ponerPorton(1);
   zona = ZONAS[h] ? h : "panorama"; marcarZona(); ir(zona, true); medirResolucion();
 }
+function ponerEstilo(v) {
+  ESTILO.fuerza.value = v; guardado.set("cv-taller-estilo", v);
+  for (const c of contornosTaller) c.visible = v > 0.5;
+  $("#b-estilo").textContent = v ? "Estilo: ilustrado" : "Estilo: antes";
+}
+if (prueba) { $("#b-estilo").hidden = false; ponerEstilo(ESTILO.fuerza.value); }
+$("#b-estilo").addEventListener("click", () => ponerEstilo(ESTILO.fuerza.value ? 0 : 1));
 $("#entrar").addEventListener("click", entrar);
 if (prueba) window.__taller = { camara, cam, ZONAS, ajuste, aplicarCam, V3 };
 // Si vienes de regreso del experimento, no hay que volver a tocar «Entrar».
