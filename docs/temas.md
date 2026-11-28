@@ -129,6 +129,17 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
   en `assets/fuentes/` (Caveat de `laminas2/`). Peso: 218 KB gzip al abrir + 380 KB al tocar. En la lámina la avioneta
   vuela sin la hoja de la puerta y las personas van al 92 % de la escala de la avioneta (caben en el estribo).
   Pendiente menor: aligerar fuentes (Bricolage 77 KB y Caveat 51 KB son casi todo el peso inicial).
+- [x] Lámina «El salto» · estuche con el juego del tablero del Taller (rama `lamina/caida-libre-estuche`, 28-nov-2026,
+  **solo renders; en espera de OK de Gato**). `instrumentos.py` → pieza `compu` (`inst-compu.webp`, 160 × 190, ESCALA 3):
+  la computadora de salto de `taller/fuentes/herramientas.py` a 2.52 u/mm; caja (80, 95) 116 × 146 radio 20, LCD vacía
+  x 34–126 / y 58–128 en `C9DCC2` plano (emisión, sin reflejos) con marco negro y marco menta, 3 botones de hule con
+  anillo de acero en y 146 (x 48.5 / 80 / 111.5; en 142 el anillo pisaba el marco), correas 55 u de y 0–20 y 170–190.
+  `mesa.py`: huecos nuevos en `estuche.webp` y `estuche-v.webp` (velo → caja + correas de la computadora,
+  alti → disco + elástico del altímetro analógico); cronómetro y tapa igual. % de cada hueco (left / top / width):
+  h → crono 6.82 / 25.8 / 27.1 · compu 37.5 / 27.5 / 27.1 · altia 69.63 / 31.81 / 24.3;
+  v → crono 7.27 / 7.04 / 37.95 · compu 54.78 / 8.39 / 37.95 · altia 20.49 / 50.35 / 34.03.
+  `inst-velo.webp` e `inst-alti.webp` se quedan. Pendiente (claude.ai): `mesa.js`, `index.html`, `estilos.css`, JSON.
+  Commit aparte antes: «lámina caída libre: cronómetro a 0.1 s» (cambio de Gato en `mesa.js`).
 - [x] Lámina «El salto» versión cine (rama `lamina/caida-libre-cine`, 25-nov-2026; **aprobada por Gato el 26-nov, lista para publicar**): guion de 9 tomas en el bloque nuevo `taller.cine` del JSON (~45 s sin pausas; establecimiento
   desde la tierra, travelling, rampas tiempo real → cámara lenta ×⅓ → real, tilt down con la tierra al fondo, grúa
   final y órbita libre). Reloj de cine en `datos.js` (tiempo de escena → tiempo físico; la física y el cronómetro
