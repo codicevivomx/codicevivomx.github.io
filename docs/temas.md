@@ -238,6 +238,25 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
     4. Rehorneado con la misma luz; el techo invisible sube a 4.5 m y el rebote a 4.3 m (arriba de las cerchas: si
        no, el larguero salía negro). Halo cálido sobre la mesa nueva (sonda: piso junto a la mesa 1.0, cubierta 1.8).
     Números: **12 draw calls, 15 014 triángulos** (cerchas 1 100 por los biseles). Atlas 307 KB + 132 KB.
+- [x] Taller · lote 2.3 «mobiliario» (rama `taller/lote-2-3`, 27-nov-2026, **en espera de OK de Gato**). Un script por
+  grupo en `plantilla/modelos/taller/fuentes/` (cada `construir()` devuelve `{"fijo", "lonas", "herramientas"}`):
+  `banco.py` (banco corrido 3.75 × 0.68 con tornillo de banco, caja de herramientas y botes), `tablero-sombras.py`
+  (tablero perforado 2.7 × 1.2 en 4 × 3: 9 siluetas pintadas + cronómetro, velocímetro y altímetro en 3D colgados
+  de su gancho), `muro.py` (corcho con 3 notas y chinches; tablero de breakers con 3 conduit), `anaquel.py` (4
+  entrepaños con cajas y PC vieja con CRT), `pizarron.py` (verde con ruedas, girado 20°, «v = g·t» y una parábola),
+  `macetas.py` (3 en los alféizares), `llantas.py` (3 apiladas), `lonas.py` (banco de robótica y mesa de química
+  con campana y ducto, bajo lona azul) y `tapanco-estantes.py` (estante de libros y estante de historia con manta).
+  `rincon.py` hornea 5 mallas con la luz del 2.2: cascarón (2048), mobiliario (2048), lonas (1024), herramientas
+  (512) y rincón (1024). Mientras hornea lo demás, las lonas son transparentes (lo de abajo ya trae su luz al
+  destaparlo). Pase de variación nuevo: perforaciones del tablero (puntos cada 2.5 cm) y grano del corcho. Las
+  herramientas se separan por el atributo de cara «grupo» (`comun.marcar`) y llevan el origen en su centro.
+  Ajustes: tambor `50555F` (el negro venía de hornear con los paneles enrollados envolviéndolo: ahora se hornea
+  sin paneles) y oclusor de la entrada 50 cm afuera (los postes salían negros).
+  Salidas: `mobiliario.glb` 108 KB, `lonas.glb` 12 KB, `herramientas-tablero.glb` 29 KB (objetos `cronometro`,
+  `velocimetro`, `altimetro`), atlas `mobiliario-luz.webp` 540 KB (pesado: candidato a 1024 o a calidad 80),
+  `lonas-luz.webp` 177 KB, `herramientas-luz.webp` 66 KB; `garaje.png`, `rincon-mesa.png`, `banco-tablero.png`
+  (`?objetivo=banco`, sin cerchas). `ver.html` carga todo; botón «Destapar» desvanece las lonas.
+  Números: **17 draw calls, 26 056 triángulos** (presupuesto ≤ 20 / < 70 k). fps sin medir en navegador real.
   Ojo: gltfpack cuantiza los dos UV con los mismos límites y pone KHR_texture_transform solo en la paleta; el lightmap
   y el toon copian esa transformación. `OrbitControls.js` r187 agregado a `assets/js/vendor/three-r187/addons/controls/`.
 - [x] Láminas 2.0, piloto tiro parabólico (17-nov-2026, ronda 1, **en espera de OK de Gato**). Diseño: `docs/diseno-laminas-2.md`.

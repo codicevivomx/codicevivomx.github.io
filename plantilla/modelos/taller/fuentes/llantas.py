@@ -1,0 +1,38 @@
+"""
+llantas.py — Fuente de verdad de las llantas apiladas junto al portón (Taller Códice Vivo, lote 2.3).
+
+Solo la pieza (para revisarla):
+    blender -b --factory-startup -P plantilla/modelos/taller/fuentes/llantas.py
+La salida la hace rincon.py. En vivo (MCP de Blender) se ejecuta este mismo archivo.
+Arma la escena «Taller_llantas»; no toca otras escenas.
+
+Tres llantas acostadas, apiladas un poco chuecas, por dentro del portón en x 5.2, z 2.3 de three
+(= y -2.3 de Blender). Toro aplanado de hule con la cara lateral un poco más clara.
+"""
+import bpy, os, sys, importlib
+
+sys.dont_write_bytecode = True
+try:
+    AQUI = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    AQUI = os.getcwd()
+if AQUI not in sys.path:
+    sys.path.insert(0, AQUI)
+import comun
+importlib.reload(comun)
+
+CENTRO = (5.2, -2.3)
+R, TUBO, ALTO = 0.24, 0.09, 0.20
+DESFASE = [(0.0, 0.0), (0.03, -0.02), (-0.02, 0.025)]
+
+
+def construir(col):
+    P = comun.Pieza()
+    for k, (dx, dy) in enumerate(DESFASE):
+        c = (CENTRO[0] + dx, CENTRO[1] + dy, ALTO / 2 + k * ALTO)
+        P.toro(c, R, TUBO, "neumatico", n=20, m=8, escala_tubo=(1.0, ALTO / 2 / TUBO))
+    return {"fijo": [P.objeto("Llantas", col)]}
+
+
+if not globals().get("SOLO_DEFINIR"):
+    RESULTADO = comun.correr("Taller_llantas", construir)

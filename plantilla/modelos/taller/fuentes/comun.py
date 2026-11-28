@@ -52,6 +52,21 @@ TALLER = {
     "vidrio_ventana": "D6EAF7", "vidrio_puerta": "9FC2E0", "puerta": "D9694F",
     "porton": "F2EEE6", "porton_ranura": "CDC8BE",
     "cercha": "6F87A3",          # acero pintado gris azulado (familia del zoclo, más claro: se lee ligero)
+    "tambor": "50555F",          # tambor del portón: gris muy oscuro, no negro (con la luz del horneado)
+    # Mobiliario (lote 2.3).
+    "tablero": "E8E2D4", "silueta": "3D5F86",                       # tablero perforado y siluetas pintadas
+    "corcho": "B98A5C", "nota_amarilla": "F2D36B", "nota_menta": "9ED9BE", "nota_coral": "F3A58F",
+    "lamina": "C3C8CE", "advertencia": "E8C547", "gris": "D6D7D5",  # tablero eléctrico (gris = el de caída libre)
+    "carton": "C9A274", "caja_azul": "5D8FCF",
+    "crt": "DCD3BE", "pantalla_crt": "2E4A42", "tecla": "C4B99F",   # PC vieja
+    "pizarra": "35614E", "gis": "F1F1EA",
+    "terracota": "C8673E", "tierra": "6B4A33", "hoja": "4FA35C", "hoja_oscura": "2F7D4C",
+    "neumatico": "34373F",
+    "lona": "3F78B5", "manta": "C77964",
+    "tornillo_banco": "4F78B0", "caja_herr": "D64B3A",
+    "lcd": "C9DCC2",
+    "libro_1": "E3B95A", "libro_2": "5D8FCF", "libro_3": "E0573F", "libro_4": "3FBF8C",
+    "libro_5": "8E5A9E", "libro_6": "2F5E50", "libro_7": "DCD3BE", "libro_8": "C77964",
 }
 PALETA = {**PALETA_MESA, **TALLER}
 PALETA_CAIDA = {**_paleta_de(os.path.join(MODELOS, "caida-libre", "fuentes", "avioneta.py")),
@@ -267,6 +282,57 @@ class Pieza:
         bmesh.ops.translate(tmp, verts=tmp.verts[:], vec=Vector(c))
         s._agregar(tmp)
 
+    def toro(s, c, R, r, mat, n=20, m=8, eje="Z", escala_tubo=(1.0, 1.0)):
+        """Toro de radio R y tubo r alrededor del eje dado (llantas, biseles de carátula, argollas)."""
+        tmp = bmesh.new()
+        anillos = []
+        for i in range(n):
+            a = 2 * pi * i / n
+            anillos.append([tmp.verts.new(((R + r * escala_tubo[0] * cos(2 * pi * j / m)) * cos(a),
+                                           (R + r * escala_tubo[0] * cos(2 * pi * j / m)) * sin(a),
+                                           r * escala_tubo[1] * sin(2 * pi * j / m))) for j in range(m)])
+        for i in range(n):
+            for j in range(m):
+                q = (anillos[i][j], anillos[(i + 1) % n][j], anillos[(i + 1) % n][(j + 1) % m], anillos[i][(j + 1) % m])
+                f = tmp.faces.new(q)
+                f.material_index = s.mi(mat)
+                f.smooth = True
+        bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces[:])
+        if eje == "X":
+            bmesh.ops.rotate(tmp, verts=tmp.verts[:], matrix=Matrix.Rotation(pi / 2, 3, "Y"))
+        elif eje == "Y":
+            bmesh.ops.rotate(tmp, verts=tmp.verts[:], matrix=Matrix.Rotation(-pi / 2, 3, "X"))
+        bmesh.ops.translate(tmp, verts=tmp.verts[:], vec=Vector(c))
+        s._agregar(tmp)
+
+    def lona(s, x0, x1, y0, y1, z_arriba, z_abajo, mat, holgura=0.04, cortes=5, semilla=0):
+        """Lona o manta echada sobre una caja: sin fondo, con pliegues suaves y el faldón un poco abierto."""
+        tmp = bmesh.new()
+        bmesh.ops.create_cube(tmp, size=1.0)
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        hx, hy = (x1 - x0) / 2 + holgura, (y1 - y0) / 2 + holgura
+        for v in tmp.verts:
+            v.co = Vector((cx + v.co.x * 2 * hx, cy + v.co.y * 2 * hy,
+                           z_abajo + (v.co.z + 0.5) * (z_arriba + 0.015 - z_abajo)))
+        tmp.normal_update()
+        bmesh.ops.delete(tmp, geom=[f for f in tmp.faces if f.normal.z < -0.9], context="FACES_ONLY")
+        bmesh.ops.subdivide_edges(tmp, edges=tmp.edges[:], cuts=cortes, use_grid_fill=True)
+        alto = z_arriba - z_abajo
+        for v in tmp.verts:
+            t = (v.co.z - z_abajo) / alto                      # 0 abajo … 1 arriba
+            dx, dy = v.co.x - cx, v.co.y - cy
+            abre = (1 - min(t, 1)) ** 2 * 0.05                 # faldón
+            pl = 0.012 * sin(v.co.x * 9 + semilla) * sin(v.co.y * 7 + 1.3 * semilla) * (1 - 0.6 * min(t, 1))
+            if abs(dx) > hx - 1e-4 or abs(dy) > hy - 1e-4:     # costados: abre y ondula
+                v.co.x += (abre + pl) * (1 if dx > 0 else -1) * (abs(dx) > hx - 1e-4)
+                v.co.y += (abre + pl) * (1 if dy > 0 else -1) * (abs(dy) > hy - 1e-4)
+            else:                                              # arriba: se hunde un poco al centro
+                v.co.z -= 0.02 * (1 - (dx / hx) ** 2) * (1 - (dy / hy) ** 2) - pl * 0.5
+        for f in tmp.faces:
+            f.material_index = s.mi(mat)
+            f.smooth = True
+        s._agregar(tmp)
+
     def esfera(s, c, r, mat, seg=12, anillos=8, escala=(1, 1, 1)):
         tmp = bmesh.new()
         bmesh.ops.create_uvsphere(tmp, u_segments=seg, v_segments=anillos, radius=r)
@@ -358,6 +424,25 @@ def triangulos(ob, dg=None):
     n = sum(len(p.vertices) - 2 for p in me.polygons)
     oe.to_mesh_clear()
     return n
+
+
+def marcar(ob, grupo):
+    """Marca todas las caras con un grupo (atributo «grupo»): después de hornear se separan por él."""
+    a = ob.data.attributes.get("grupo") or ob.data.attributes.new("grupo", "INT", "FACE")
+    a.data.foreach_set("value", [grupo] * len(ob.data.polygons))
+    return ob
+
+
+def correr(escena, construir, etapas=None):
+    """main() estándar de una pieza suelta: arma en su escena y cuenta triángulos."""
+    etapa = leer_args(etapas)[0] if etapas else None
+    sc = preparar_escena(escena)
+    col = coleccion(sc, escena)
+    r = construir(col, etapa) if etapas else construir(col)
+    obs = [o for v in r.values() for o in v] if isinstance(r, dict) else [r]
+    info = {"triangulos": sum(triangulos(o) for o in obs), "objetos": len(obs)}
+    print(escena.upper(), info)
+    return info
 
 
 def unir(objs, nombre):

@@ -27,7 +27,7 @@ Cada malla horneada lleva:
   · UV «lightmap» (TEXCOORD_1): luz horneada con Cycles (atlas de 2048 px el garaje, 1024 la mesa). La franja derecha del atlas
     (u > 0.975) es para lo que «brilla» (foco, vidrio de las ventanas): se pinta de luz plena.
 Luz (Cycles), con techo, muro del frente y muro de la entrada INVISIBLES (oclusores solo para hornear: el
-corte de casa de muñecas no debe hornearse como exterior) y el portón abierto:
+corte de casa de muñecas no debe hornearse como exterior) y el portón abierto (sin paneles):
   · cielo frío entrando por el portón (área grande + cielo del mundo): la luz principal del piso;
   · luz suave por las 3 ventanas altas (sus vidrios son transparentes al hornear);
   · foco cálido en la lámpara sobre la mesa; rebote tenue desde el techo.
@@ -39,7 +39,7 @@ como lightMapIntensity (× π en MeshBasicMaterial).
 """
 import bpy, os, sys, runpy, importlib
 from math import radians
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 sys.dont_write_bytecode = True
 try:
@@ -52,7 +52,14 @@ import comun
 importlib.reload(comun)
 
 ETAPAS = ["piezas", "uv", "horneado"]
-ATLAS = {"Cascaron_malla": 2048, "Rincon_malla": 1024}   # px del atlas de cada malla (la mesa sola no pide más)
+# Mallas horneadas: px del atlas y archivo de luz de cada una.
+ATLAS = {"Cascaron_malla": 2048, "Mobiliario_malla": 2048, "Lonas_malla": 1024, "Herramientas_malla": 512,
+         "Rincon_malla": 1024}
+LUZ = {"Cascaron_malla": "garaje-luz.webp", "Mobiliario_malla": "mobiliario-luz.webp", "Lonas_malla": "lonas-luz.webp",
+       "Herramientas_malla": "herramientas-luz.webp", "Rincon_malla": "rincon-mesa-luz.webp"}
+# Lote 2.3: scripts del mobiliario (cada construir() devuelve {"fijo", "lonas", "herramientas"}).
+MOBILIARIO = ["banco.py", "tablero-sombras.py", "muro.py", "anaquel.py", "pizarron.py", "macetas.py", "llantas.py",
+              "lonas.py", "tapanco-estantes.py"]
 FRANJA = 0.975                   # u desde donde empieza la franja reservada (lo que brilla)
 MUESTRAS = 1024
 MESA = (1.8, -0.2)               # centro de la mesa (= x 1.8, z 0.2 en three), lejos del portón
@@ -70,6 +77,7 @@ AO_DISTANCIA, AO_FUERZA = 0.35, 0.65
 TONO = (1.0, 4.0)                # curva de tono del atlas: A·x / (1 + x/B)
 VETA = (0.91, 1.09)              # veta ±9 % (multiplica la luz de la madera)
 PORO = (0.96, 1.03)              # poro fino encima de la veta
+PERFORADO = (0.025, 0.14, 0.45)  # tablero: paso de 2.5 cm, radio relativo del agujero, oscuridad del agujero
 BLEND = os.path.join(os.path.expanduser("~"), "Documents", "codice-blender", "taller", "rincon.blend")
 # Calcas: color → cara de abajo de la que toman la luz (tan delgadas que una isla propia sale de 1 px).
 CALCAS = {"junta": "concreto", "tapete_linea": "tapete"}
@@ -78,7 +86,7 @@ SONDA = {"piso_porton": ("concreto", 4.8, -1.0), "piso_centro": ("concreto", 0.0
          "piso_fondo": ("concreto", -4.6, -1.8), "piso_bajo_tapanco": ("concreto", -5.0, 1.6),
          "piso_bajo_mesa": ("concreto", 1.65, -0.1), "piso_halo": ("concreto", 1.8, -1.1), "tapanco": ("madera_oscura", -4.8, 1.5),
          "mesa_foco": ("madera", 1.35, -0.05), "mesa_orilla": ("madera", 0.9, -0.6),
-         "tapete": ("tapete", 1.85, -0.35)}
+         "tapete": ("tapete", 1.85, -0.35), "banco": ("madera", 0.6, 2.45), "tapanco_libros": ("madera", -4.0, 2.7)}
 
 
 def args():
@@ -234,11 +242,14 @@ def oclusores(col, claro_ancho, claro_alto):
     el techo: solo para hornear como interior. No se exportan."""
     P = comun.Pieza()
     h = claro_ancho / 2
-    P.rango(-6.4, 6.4, -3.4, 3.4, 4.5, 4.65, "muro")                     # techo (arriba de cerchas y rebote)
-    P.rango(-6.4, 6.4, -3.4, -3.15, -0.12, 4.5, "muro")                  # muro largo del frente
-    P.rango(6.08, 6.3, -3.4, -h - 0.2, -0.12, 4.5, "muro")               # muro de la entrada
-    P.rango(6.08, 6.3, h + 0.2, 3.4, -0.12, 4.5, "muro")
-    P.rango(6.08, 6.3, -h - 0.2, h + 0.2, claro_alto + 0.25, 4.5, "muro")
+    P.rango(-6.4, 6.9, -3.4, 3.4, 4.5, 4.65, "muro")                     # techo (arriba de cerchas y rebote)
+    P.rango(-6.4, 6.9, -3.4, -3.15, -0.12, 4.5, "muro")                  # muro largo del frente
+    # Muro de la entrada 50 cm afuera del marco (pegado a los postes los dejaba negros).
+    P.rango(6.55, 6.75, -3.4, -h - 0.2, -0.12, 4.5, "muro")
+    P.rango(6.55, 6.75, h + 0.2, 3.4, -0.12, 4.5, "muro")
+    P.rango(6.55, 6.75, -h - 0.2, h + 0.2, claro_alto + 0.25, 4.5, "muro")
+    P.rango(6.0, 6.55, 3.0, 3.4, -0.12, 4.5, "muro")                     # cierres a los lados
+    P.rango(6.0, 6.55, -3.4, -3.15, -0.12, 4.5, "muro")
     P.rango(-6.4, 6.4, 3.0, 3.4, 3.4, 4.5, "muro")                       # remate del muro largo
     P.rango(-6.4, -6.0, -3.4, 3.4, 3.4, 4.5, "muro")                     # remate del muro corto
     return P.objeto("Oclusores", col)
@@ -386,6 +397,51 @@ def material_veta():
     return m
 
 
+def material_perforado():
+    """Pase «variación» del tablero perforado: puntos oscuros cada PERFORADO[0] m (en x y z: el tablero es vertical)."""
+    m, nt, em, pos = material_emision("perforado_horneado")
+    L = nt.links.new
+    esc = nodo(nt, "ShaderNodeVectorMath", operation="MULTIPLY")
+    L(pos, esc.inputs[0])
+    esc.inputs[1].default_value = (1 / PERFORADO[0], 1 / PERFORADO[0], 1 / PERFORADO[0])
+    fr = nodo(nt, "ShaderNodeVectorMath", operation="FRACTION")
+    L(esc.outputs[0], fr.inputs[0])
+    cen = nodo(nt, "ShaderNodeVectorMath", operation="SUBTRACT")
+    L(fr.outputs[0], cen.inputs[0])
+    cen.inputs[1].default_value = (0.5, 0.5, 0.5)
+    xz = nodo(nt, "ShaderNodeVectorMath", operation="MULTIPLY")
+    L(cen.outputs[0], xz.inputs[0])
+    xz.inputs[1].default_value = (1, 0, 1)
+    d = nodo(nt, "ShaderNodeVectorMath", operation="LENGTH")
+    L(xz.outputs[0], d.inputs[0])
+    r = nodo(nt, "ShaderNodeMapRange", interpolation_type="SMOOTHSTEP")
+    L(d.outputs["Value"], r.inputs["Value"])
+    r.inputs["From Min"].default_value = PERFORADO[1]
+    r.inputs["From Max"].default_value = PERFORADO[1] + 0.08
+    r.inputs["To Min"].default_value = PERFORADO[2]
+    r.inputs["To Max"].default_value = 1.0
+    L(r.outputs["Result"], em.inputs["Color"])
+    return m
+
+
+def material_corcho():
+    """Pase «variación» del corcho: grano fino de dos escalas."""
+    m, nt, em, pos = material_emision("corcho_horneado")
+    L = nt.links.new
+    fino = nodo(nt, "ShaderNodeTexNoise")
+    fino.inputs["Scale"].default_value = 180.0
+    fino.inputs["Detail"].default_value = 2.0
+    L(pos, fino.inputs["Vector"])
+    r = nodo(nt, "ShaderNodeMapRange")
+    L(fino.outputs["Fac"], r.inputs["Value"])
+    r.inputs["From Min"].default_value = 0.3
+    r.inputs["From Max"].default_value = 0.7
+    r.inputs["To Min"].default_value = 0.82
+    r.inputs["To Max"].default_value = 1.08
+    L(r.outputs["Result"], em.inputs["Color"])
+    return m
+
+
 def material_transparente():
     m = bpy.data.materials.get("transparente_horneado") or bpy.data.materials.new("transparente_horneado")
     m.use_nodes = True
@@ -445,7 +501,10 @@ def hornear(sc, ob, mat_final, muestras, manchas):
     transp = material_transparente()
     madera = set(i for c in MADERAS for i in caras_de(ob, c))
     idx_luz = indices_luz(ob)
-    idx_var = [1 if t else (2 if p.index in madera else 0) for p, t in zip(me.polygons, idx_luz)]
+    perforado = set(caras_de(ob, "tablero"))
+    corcho = set(caras_de(ob, "corcho"))
+    idx_var = [1 if t else (2 if p.index in madera else (3 if p.index in perforado else (4 if p.index in corcho else 0)))
+               for p, t in zip(me.polygons, idx_luz)]
     # Mientras hornea, las calcas van a la franja reservada (si no, escriben su negro sobre lo de abajo).
     lm = me.uv_layers["lightmap"]
     uv_lm = [0.0] * (len(me.loops) * 2)
@@ -469,7 +528,8 @@ def hornear(sc, ob, mat_final, muestras, manchas):
     pase(ob, [mat_final, transp], idx_luz, img_ao, "AO")
     sc.cycles.samples = 16                                       # la variación es emisión pura
     img_var = atlas(ob.name + "_variacion", tam)
-    pase(ob, [material_manchas(manchas), transp, material_veta()], idx_var, img_var, "EMIT")
+    pase(ob, [material_manchas(manchas), transp, material_veta(), material_perforado(), material_corcho()], idx_var,
+         img_var, "EMIT")
     sc.cycles.samples = muestras
     lm.data.foreach_set("uv", uv_lm)
     poner(ob, [mat_final, transp], idx_luz)
@@ -567,6 +627,35 @@ def raiz(col, nombre, hijos, extras=None):
     return r
 
 
+def separar_grupo(ob, grupo, nombre, col):
+    """Saca a otra malla las caras marcadas con ese grupo (atributo «grupo», comun.marcar)."""
+    import bmesh
+    nuevo = ob.copy()
+    nuevo.data = ob.data.copy()
+    nuevo.name = nuevo.data.name = nombre
+    col.objects.link(nuevo)
+    for o, quitar in ((ob, True), (nuevo, False)):
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        capa = bm.faces.layers.int.get("grupo")
+        fuera = [f for f in bm.faces if (f[capa] == grupo) == quitar]
+        bmesh.ops.delete(bm, geom=fuera, context="FACES")
+        bm.to_mesh(o.data)
+        bm.free()
+    return nuevo
+
+
+def centrar_origen(ob):
+    """Origen al centro de su caja (las herramientas se tocan y se mueven desde su centro)."""
+    vs = [v.co for v in ob.data.vertices]
+    c = sum(vs, Vector()) / len(vs)
+    lo = Vector([min(v[i] for v in vs) for i in range(3)])
+    hi = Vector([max(v[i] for v in vs) for i in range(3)])
+    c = (lo + hi) / 2
+    ob.data.transform(Matrix.Translation(-c))
+    ob.location = c
+
+
 def main():
     etapa, exportar, muestras = args()
     n = ETAPAS.index(etapa)
@@ -575,6 +664,7 @@ def main():
     col_g = comun.coleccion(sc, "Garaje")
     col_r = comun.coleccion(sc, "Rincon")
     col_p = comun.coleccion(sc, "Porton")
+    col_m = comun.coleccion(sc, "Mobiliario")
     aux = comun.coleccion(sc, "Taller_horneado")
     for o in [o for o in bpy.data.objects if o.type == "LIGHT" and not o.users_collection]:
         bpy.data.objects.remove(o)
@@ -584,18 +674,28 @@ def main():
     # Garaje: piso + cascarón + cerchas en una malla (las cerchas se separan después de hornear).
     garaje = comun.unir([g_piso["construir"](col_g), g_casc["construir"](col_g), g_cer["construir"](col_g)],
                         "Cascaron_malla")
-    # Rincón: mesa en MESA y lámpara colgada del larguero en LAMPARA.
+    # Rincón: mesa en MESA y lámpara sobre su centro.
     mesa = g_mesa["construir"](col_r)
     mesa.location = (*MESA, 0)
     lamp = g_lamp["construir"](col_r)
     lamp.location = (*LAMPARA, 0)
     rincon = comun.unir([mesa, lamp], "Rincon_malla")
+    # Mobiliario (lote 2.3): cada script devuelve {"fijo", "lonas", "herramientas"}.
+    grupos = {"fijo": [], "lonas": [], "herramientas": []}
+    for archivo in MOBILIARIO:
+        for k, obs in pieza(archivo)["construir"](col_m).items():
+            grupos[k] += obs
+    mobiliario = comun.unir(grupos["fijo"], "Mobiliario_malla")
+    lonas = comun.unir(grupos["lonas"], "Lonas_malla")
+    herr = comun.unir(grupos["herramientas"], "Herramientas_malla")
+
     img_pal = comun.escribir_paleta(os.path.join(comun.SALIDA, "paleta.png"))
-    mat_g = comun.material_paleta("garaje", img_pal)
-    mat_r = comun.material_paleta("rincon", img_pal)
-    comun.a_paleta(garaje, mat_g)
-    comun.a_paleta(rincon, mat_r)
-    # Portón (cerrado, para exportar).
+    horneables = []                                       # (malla, material final)
+    for ob, nombre in ((garaje, "garaje"), (mobiliario, "mobiliario"), (lonas, "lonas"), (herr, "herramientas"),
+                       (rincon, "rincon")):
+        m = comun.material_paleta(nombre, img_pal)
+        comun.a_paleta(ob, m)
+        horneables.append((ob, m))
     paneles = g_port["construir"](col_p)
     mat_p = comun.material_paleta("porton", img_pal)
     for p in paneles:
@@ -604,14 +704,13 @@ def main():
     ancla_pos = Vector((MESA[0] + cx, MESA[1] + cy, g_mesa["Z_TAPETE"]))
     foco = Vector((LAMPARA[0], LAMPARA[1], 0)) + Vector(g_lamp["FOCO"])
     info = {"etapa": etapa}
-    k_g = k_r = None
+    ks = {}
     if n >= 1:
-        uv_lightmap(garaje)
-        uv_lightmap(rincon)
+        for ob, _ in horneables:
+            uv_lightmap(ob)
     if n >= 2:
-        # Escena de horneado: portón abierto, oclusores, luces y la sombra del diorama.
-        for p in g_port["construir"](aux, abierto=True, prefijo="porton_abierto_"):
-            comun.a_paleta(p, mat_p)
+        # Escena de horneado: portón abierto (sin paneles: enrollados envolverían al tambor y lo dejarían negro;
+        # arriba no tapan el claro), oclusores, luces y la sombra del diorama.
         oclusores(aux, g_casc["CLARO_ANCHO"], g_casc["CLARO_ALTO"])
         luces(sc, aux, foco, g_casc["VENTANAS"], g_casc["V_ALFEIZAR"], g_casc["V_ALTO"], g_casc["V_ANCHO"])
         sombra_diorama(aux, ancla_pos)
@@ -625,36 +724,61 @@ def main():
         sc.render.bake.use_clear = True
         sc.world.light_settings.distance = AO_DISTANCIA
         transp = material_transparente()
-        poner(garaje, [mat_g, transp], indices_luz(garaje))
-        poner(rincon, [mat_r, transp], indices_luz(rincon))
-        vl.update()
-        img_g = hornear(sc, garaje, mat_g, muestras, g_piso["MANCHAS"])
-        img_r = hornear(sc, rincon, mat_r, muestras, g_piso["MANCHAS"])
-        for ob, m in ((garaje, mat_g), (rincon, mat_r)):
+        imgs, sonda = {}, {}
+        for ob, m in horneables:
+            # Las demás mallas: [final, transparente]; las lonas no tapan nada mientras se hornea lo demás
+            # (lo que cubren ya trae su luz al destaparlo).
+            for o2, m2 in horneables:
+                if o2 is ob:
+                    continue
+                if o2 is lonas:
+                    poner(o2, [transp], [0] * len(o2.data.polygons))
+                else:
+                    poner(o2, [m2, transp], indices_luz(o2))
+            vl.update()
+            imgs[ob.name] = hornear(sc, ob, m, muestras, g_piso["MANCHAS"])
+            sonda.update(sondear(ob, imgs[ob.name]))
+        for ob, m in horneables:
             poner(ob, [m], [0] * len(ob.data.polygons))
-        info["sonda"] = {**sondear(garaje, img_g), **sondear(rincon, img_r)}
+        info["sonda"] = sonda
         if exportar:
-            k_g = guardar_atlas(img_g, os.path.join(comun.SALIDA, "garaje-luz.webp"))
-            k_r = guardar_atlas(img_r, os.path.join(comun.SALIDA, "rincon-mesa-luz.webp"))
+            for ob, _ in horneables:
+                ks[ob.name] = guardar_atlas(imgs[ob.name], os.path.join(comun.SALIDA, LUZ[ob.name]))
     cerchas = separar(garaje, "cercha", "Cerchas_malla", col_g)
-    ext_g = {"intensidad_luz": k_g, "lightmap": "garaje-luz.webp"} if k_g else {}
-    r_casc = raiz(col_g, "Cascaron", [garaje], ext_g)
-    r_cer = raiz(col_g, "Cerchas", [cerchas], ext_g)
-    r_rin = raiz(col_r, "Rincon", [rincon],
-                 {"intensidad_luz": k_r, "lightmap": "rincon-mesa-luz.webp"} if k_r else {})
+    herramientas = []
+    for grupo, nombre in ((2, "cronometro"), (3, "velocimetro"), (4, "altimetro")):
+        h = separar_grupo(herr, grupo, nombre, col_m)
+        centrar_origen(h)
+        herramientas.append(h)
+    bpy.data.objects.remove(herr, do_unlink=True)
+
+    def ext(ob):
+        return {"intensidad_luz": ks[ob.name], "lightmap": LUZ[ob.name]} if ob.name in ks else {}
+    ext_g = ext(garaje)
+    raices = {
+        "garaje-cascaron": raiz(col_g, "Cascaron", [garaje], ext_g),
+        "cerchas": raiz(col_g, "Cerchas", [cerchas], ext_g),
+        "mobiliario": raiz(col_m, "Mobiliario", [mobiliario], ext(mobiliario)),
+        "lonas": raiz(col_m, "Lonas", [lonas], ext(lonas)),
+        "herramientas-tablero": raiz(col_m, "Herramientas", herramientas,
+                                     {"intensidad_luz": ks.get("Herramientas_malla"),
+                                      "lightmap": LUZ["Herramientas_malla"]} if ks else {}),
+        "rincon-mesa": raiz(col_r, "Rincon", [rincon], ext(rincon)),
+        "porton": raiz(col_p, "Porton", paneles),
+    }
     ancla = bpy.data.objects.new("ancla_diorama", None)
     col_r.objects.link(ancla)
-    ancla.parent = r_rin
+    ancla.parent = raices["rincon-mesa"]
     ancla.location = ancla_pos
-    r_por = raiz(col_p, "Porton", paneles)
     vl.update()
     dg = vl.depsgraph
     tri = {"cascaron": comun.triangulos(garaje, dg), "cerchas": comun.triangulos(cerchas, dg),
+           "mobiliario": comun.triangulos(mobiliario, dg), "lonas": comun.triangulos(lonas, dg),
+           "herramientas": sum(comun.triangulos(h, dg) for h in herramientas),
            "rincon": comun.triangulos(rincon, dg), "porton": sum(comun.triangulos(p, dg) for p in paneles)}
-    info.update(triangulos=tri, total=sum(tri.values()), intensidad=(k_g, k_r))
+    info.update(triangulos=tri, total=sum(tri.values()), intensidad=ks)
     if exportar:
-        for r, nombre in ((r_casc, "garaje-cascaron"), (r_cer, "cerchas"), (r_rin, "rincon-mesa"),
-                          (r_por, "porton")):
+        for nombre, r in raices.items():
             comun.exportar_glb(sc, r, os.path.join(comun.SALIDA, nombre + ".glb"))
         info["exportado"] = comun.SALIDA
         if bpy.app.background:

@@ -5,8 +5,8 @@ Solo la pieza (para revisarla):
     blender -b --factory-startup -P plantilla/modelos/taller/fuentes/porton.py
 Opciones (después de "--"):
     --abierto   arma los paneles en la posición abierta (enrollados en el tambor)
-La salida (porton.glb) la hace rincon.py: construir(col) con el portón cerrado; para hornear usa una copia
-abierta (prefijo «porton_abierto_»: no se exporta) para que la luz del cielo entre por el claro.
+La salida (porton.glb) la hace rincon.py: construir(col) con el portón cerrado. Al hornear el claro va libre
+(sin paneles: enrollados envolverían al tambor y lo dejarían negro).
 
 En vivo (MCP de Blender) se ejecuta este mismo archivo con ABIERTO en el namespace.
 Arma la escena «Taller_porton»; no toca otras escenas.

@@ -96,7 +96,7 @@ def porton(P):
         P.rango(TAMBOR[0] - 0.05, 5.86, ys[0], ys[1], TAMBOR[1] - 0.06, TAMBOR[1] + 0.06, "metal_oscuro")  # soporte
     P.rango(5.86, 6.06, -h - 0.2, h + 0.2, CLARO_ALTO, CLARO_ALTO + 0.25, "metal_oscuro", bisel=0.006)  # cabezal
     tx, tz, tr = TAMBOR
-    P.tronco((tx, -h, tz), tr, tr, CLARO_ANCHO, 16, "metal_oscuro", eje="Y")                           # tambor
+    P.tronco((tx, -h, tz), tr, tr, CLARO_ANCHO, 16, "tambor", eje="Y")                                 # tambor
     P.tronco((tx, -h - 0.06, tz), 0.03, 0.03, CLARO_ANCHO + 0.12, 8, "metal", eje="Y")                 # eje
 
 

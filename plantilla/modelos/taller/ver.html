@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Taller · garaje (look dev)</title>
+<title>Taller · garaje con mobiliario (look dev)</title>
 <style>
   html, body { margin: 0; height: 100%; background: #e9e6e0; overflow: hidden; }
   canvas { display: block; width: 100%; height: 100%; touch-action: none; }
@@ -28,15 +28,18 @@
 <body>
 <div id="aviso">Cargando el taller…</div>
 <div id="hud"></div>
-<div id="botones"><button id="b-porton">Abrir portón</button><button id="b-cerchas">Ocultar cerchas</button></div>
+<div id="botones"><button id="b-porton">Abrir portón</button><button id="b-cerchas">Ocultar cerchas</button><button id="b-lonas">Destapar</button></div>
 <script type="module">
-// Garaje-taller del Taller Códice Vivo (lotes 2.1-2.2): cascarón, cerchas, portón, rincón de la mesa y diorama.
+// Garaje-taller del Taller Códice Vivo (lotes 2.1-2.3): cascarón, cerchas, portón, mobiliario, lonas, herramientas del
+// tablero de sombras, rincón de la mesa y diorama.
 // Taller «táctil»: cada .glb horneado es 1 malla con 1 material: color de paleta.png (UV 0) × luz horneada
 // (atlas .webp, UV 1, nombre e intensidad en los extras del nodo raíz) en MeshBasicMaterial.
 //   garaje-cascaron.glb + cerchas.glb → garaje-luz.webp · rincon-mesa.glb → rincon-mesa-luz.webp
+//   mobiliario.glb → mobiliario-luz.webp · lonas.glb → lonas-luz.webp · herramientas-tablero.glb → herramientas-luz.webp
+//   (cronometro, velocimetro y altimetro son objetos sueltos: serán tocables)
 // Portón: 6 paneles sueltos (sin lightmap: Lambert con una luz sencilla), con sus posiciones cerrado/abierto
 // en los extras. Diorama: toon de 2 tonos + contorno (toon-paleta.js). Cámara ortográfica en dirección (1, 0.95, 1).
-// ?captura → sin HUD, 1600 × 1000 (fuentes/captura.sh) · ?porton=abierto · ?objetivo=rincon|diorama · ?zoom=N
+// ?captura → sin HUD, 1600 × 1000 (fuentes/captura.sh) · ?porton=abierto · ?objetivo=rincon|banco|diorama · ?zoom=N
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -68,9 +71,11 @@ escena.add(sol);
 const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const texturas = new THREE.TextureLoader();
 const cargar = (n) => cargador.loadAsync(n);
-const [gCasc, gCer, gPor, gRin, gDio, luzGaraje, luzRincon] = await Promise.all([
+const [gCasc, gCer, gPor, gRin, gDio, gMob, gLon, gHer, luzGaraje, luzRincon, luzMob, luzLon, luzHer] = await Promise.all([
   cargar("garaje-cascaron.glb"), cargar("cerchas.glb"), cargar("porton.glb"), cargar("rincon-mesa.glb"),
-  cargar("diorama-caida-libre.glb"), texturas.loadAsync("garaje-luz.webp"), texturas.loadAsync("rincon-mesa-luz.webp"),
+  cargar("diorama-caida-libre.glb"), cargar("mobiliario.glb"), cargar("lonas.glb"), cargar("herramientas-tablero.glb"),
+  texturas.loadAsync("garaje-luz.webp"), texturas.loadAsync("rincon-mesa-luz.webp"), texturas.loadAsync("mobiliario-luz.webp"),
+  texturas.loadAsync("lonas-luz.webp"), texturas.loadAsync("herramientas-luz.webp"),
 ]);
 document.getElementById("aviso").remove();
 
@@ -100,6 +105,9 @@ function horneado(raiz, nombre, luz, { transparente = false } = {}) {
 horneado(gCasc.scene, "Cascaron", luzGaraje);
 const matCerchas = horneado(gCer.scene, "Cerchas", luzGaraje, { transparente: true });
 horneado(gRin.scene, "Rincon", luzRincon);
+horneado(gMob.scene, "Mobiliario", luzMob);
+const matLonas = horneado(gLon.scene, "Lonas", luzLon, { transparente: true });
+horneado(gHer.scene, "Herramientas", luzHer);
 
 // Portón: paneles con color de paleta y luz sencilla; posiciones en los extras (ejes de three).
 const paneles = [];
@@ -133,9 +141,12 @@ const trisDiorama = estilizarDiorama(diorama);
 gRin.scene.getObjectByName("ancla_diorama").add(diorama);
 
 // Cámara: encuadra los vértices reales (del garaje o del rincón) vistos desde DIR.
-function encuadre(raices) {
+// Banco + tablero de sombras: solo los vértices de esa zona del muro del fondo (ejes de three).
+function recorteBanco(p) { return p.x > -2.0 && p.x < 2.0 && p.z < -2.2 && p.y < 2.45; }
+function encuadre(raices, filtro = null) {
   const caja = new THREE.Box3();
   raices.forEach((r) => caja.expandByObject(r));
+  if (filtro) caja.set(new THREE.Vector3(-2, 0, -3), new THREE.Vector3(2, 2.45, -2.2));
   const centro = caja.getCenter(new THREE.Vector3());
   camara.position.copy(centro).addScaledVector(DIR, 60);
   camara.lookAt(centro);
@@ -146,8 +157,11 @@ function encuadre(raices) {
     r.traverse((o) => {
       if (!o.isMesh || o.name === "contorno") return;
       const pos = o.geometry.attributes.position;
-      for (let i = 0; i < pos.count; i++)
-        enCam.expandByPoint(p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).applyMatrix4(camara.matrixWorldInverse));
+      for (let i = 0; i < pos.count; i++) {
+        p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        if (filtro && !filtro(p)) continue;
+        enCam.expandByPoint(p.applyMatrix4(camara.matrixWorldInverse));
+      }
     });
   }
   const mitad = enCam.getCenter(new THREE.Vector3());
@@ -158,6 +172,7 @@ function encuadre(raices) {
 }
 const objetivo = params.get("objetivo");
 const { ancho, alto } = objetivo === "rincon" ? encuadre([gRin.scene])
+  : objetivo === "banco" ? encuadre([gHer.scene, gMob.scene.getObjectByName("Mobiliario")], recorteBanco)
   : objetivo === "diorama" ? encuadre([diorama]) : encuadre([gCasc.scene, gCer.scene, gPor.scene]);
 camara.zoom = Number(params.get("zoom")) || 1;
 
@@ -178,7 +193,11 @@ tamano();
 const bPorton = document.getElementById("b-porton"), bCerchas = document.getElementById("b-cerchas");
 bPorton.textContent = abrir ? "Cerrar portón" : "Abrir portón";
 bPorton.onclick = () => { abrir = 1 - abrir; bPorton.textContent = abrir ? "Cerrar portón" : "Abrir portón"; };
-let verCerchas = 1, opacidad = 1;
+// En el acercamiento al banco las cerchas arrancan ocultas (tapan el tablero de sombras).
+let verCerchas = objetivo === "banco" ? 0 : 1, opacidad = verCerchas, verLonas = 1, opLonas = 1;
+if (!verCerchas) { gCer.scene.visible = false; bCerchas.textContent = "Mostrar cerchas"; }
+const bLonas = document.getElementById("b-lonas");
+bLonas.onclick = () => { verLonas = 1 - verLonas; bLonas.textContent = verLonas ? "Destapar" : "Tapar"; };
 bCerchas.onclick = () => { verCerchas = 1 - verCerchas; bCerchas.textContent = verCerchas ? "Ocultar cerchas" : "Mostrar cerchas"; };
 
 // Contador: fps (promedio de 0.5 s), llamadas de dibujo y triángulos del último cuadro.
@@ -190,6 +209,11 @@ function bucle(t) {
     opacidad = THREE.MathUtils.clamp(opacidad + (verCerchas ? dt : -dt) / 0.4, 0, 1);
     for (const m of matCerchas) { m.opacity = opacidad; m.depthWrite = opacidad > 0.99; }
     gCer.scene.visible = opacidad > 0;
+  }
+  if (opLonas !== verLonas) {
+    opLonas = THREE.MathUtils.clamp(opLonas + (verLonas ? dt : -dt) / 0.6, 0, 1);
+    for (const m of matLonas) { m.opacity = opLonas; m.depthWrite = opLonas > 0.99; }
+    gLon.scene.visible = opLonas > 0;
   }
   controles.update();
   renderer.render(escena, camara);
