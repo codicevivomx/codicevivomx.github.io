@@ -62,7 +62,8 @@ TALLER = {
     "pizarra": "35614E", "gis": "F1F1EA",
     "terracota": "C8673E", "tierra": "6B4A33", "hoja": "4FA35C", "hoja_oscura": "2F7D4C",
     "neumatico": "34373F",
-    "lona": "3F78B5", "manta": "C77964",
+    "lona": "D8D0BF", "manta": "C77964",   # lona: manta cruda (beige-gris de tela)
+    "etiqueta": "8FD3B0",                  # etiqueta «próximamente» (menta)
     "tornillo_banco": "4F78B0", "caja_herr": "D64B3A",
     "lcd": "C9DCC2",
     "libro_1": "E3B95A", "libro_2": "5D8FCF", "libro_3": "E0573F", "libro_4": "3FBF8C",

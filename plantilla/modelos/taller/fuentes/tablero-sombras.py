@@ -15,11 +15,13 @@ perforaciones no son geometría: rincon.py las hornea como puntos (pase de varia
   · 3 herramientas REALES en 3D, colgadas de su gancho, cada una sobre su silueta: cronómetro de bolsillo,
     velocímetro de aguja y altímetro de muñeca (colores de plantilla/modelos/mesa/inst-*.webp).
     Van aparte (herramientas-tablero.glb, objetos «cronometro», «velocimetro», «altimetro», origen en su
-    centro) porque serán tocables.
+    centro) porque serán tocables. Escala de maqueta: ESCALA_REAL = 1.75× su tamaño real, centradas en su lugar
+    y separadas SEPARACION del tablero para que proyecten sombra (relieve frente a las siluetas planas).
 Ejes de Blender: el muro del fondo está en y = 3 (= z −3 de three); la cara del tablero mira a −y.
 """
 import bpy, os, sys, importlib
 from math import radians, sin, cos, pi
+from mathutils import Vector
 
 sys.dont_write_bytecode = True
 try:
@@ -37,6 +39,8 @@ Y_MURO = 3.0
 Y_CARA = Y_MURO - 0.032                      # cara del tablero (separado del muro por listones)
 COLS, FILAS = 4, 3
 REALES = {(0, 1): "cronometro", (1, 2): "velocimetro", (2, 0): "altimetro"}   # (fila desde arriba, columna)
+ESCALA_REAL = 1.75                           # herramientas reales: 1.75× (es maqueta)
+SEPARACION = 0.02                            # holgura extra entre la herramienta y el tablero (sombra horneada)
 SILUETAS = ["martillo", "llave", "desarmador", "pinzas", "serrucho", "escuadra", "nivel", "flexometro", "tijeras"]
 
 
@@ -142,8 +146,8 @@ def velocimetro(col, x, z):
 def altimetro(col, x, z):
     P = comun.Pieza()
     y = Y_CARA - 0.025
-    P.rango(x - 0.02, x + 0.02, y + 0.004, y + 0.012, z + 0.04, z + 0.17, "tinta", bisel=0.002)   # correa de arriba
-    P.rango(x - 0.02, x + 0.02, y + 0.004, y + 0.012, z - 0.17, z - 0.04, "tinta", bisel=0.002)   # correa de abajo
+    P.rango(x - 0.02, x + 0.02, y + 0.004, y + 0.012, z + 0.04, z + 0.105, "tinta", bisel=0.002)  # correa de arriba
+    P.rango(x - 0.02, x + 0.02, y + 0.004, y + 0.012, z - 0.105, z - 0.04, "tinta", bisel=0.002)  # correa de abajo
     P.rango(x - 0.042, x + 0.042, y - 0.012, y + 0.008, z - 0.05, z + 0.05, "carcasa", bisel=0.006)
     P.rango(x - 0.038, x + 0.038, y - 0.015, y - 0.012, z - 0.046, z + 0.046, "menta")              # marco
     P.rango(x - 0.03, x + 0.03, y - 0.017, y - 0.015, z - 0.025, z + 0.035, "lcd")                  # pantalla
@@ -154,6 +158,14 @@ def altimetro(col, x, z):
             P.rango(x + s * 0.042 - 0.004, x + s * 0.042 + 0.004, y - 0.006, y + 0.002, z + dz - 0.006, z + dz + 0.006,
                     "cromo")
     return comun.marcar(P.objeto("altimetro", col), 4)
+
+
+def a_maqueta(ob, x, z):
+    """Escala la herramienta ESCALA_REAL× desde su centro sobre el tablero y la despega SEPARACION."""
+    piv = Vector((x, Y_CARA, z))
+    for v in ob.data.vertices:
+        v.co = piv + (v.co - piv) * ESCALA_REAL + Vector((0, -SEPARACION, 0))
+    return ob
 
 
 def construir(col):
@@ -168,10 +180,12 @@ def construir(col):
             if not real:
                 silueta(P, next(nombres), x, z)
                 continue
-            gancho(P, x, z + 0.11)
-            r = {"cronometro": 0.075, "velocimetro": 0.098, "altimetro": 0.06}[real]
-            disco(P, x, z, r, 24)                                                    # su silueta
-            herramientas.append({"cronometro": cronometro, "velocimetro": velocimetro, "altimetro": altimetro}[real](col, x, z))
+            alto = {"cronometro": 0.11, "velocimetro": 0.1, "altimetro": 0.1}[real] * ESCALA_REAL
+            P.viga((x, Y_CARA, z + alto), (x, Y_CARA - 0.07, z + alto + 0.02), 0.01, 0.01, "metal")   # gancho
+            r = {"cronometro": 0.075, "velocimetro": 0.098, "altimetro": 0.06}[real] * ESCALA_REAL
+            disco(P, x, z, r + 0.012, 28)                                            # su silueta (asoma alrededor)
+            h = {"cronometro": cronometro, "velocimetro": velocimetro, "altimetro": altimetro}[real](col, x, z)
+            herramientas.append(a_maqueta(h, x, z))
     return {"fijo": [P.objeto("Tablero_sombras", col)], "herramientas": herramientas}
 
 

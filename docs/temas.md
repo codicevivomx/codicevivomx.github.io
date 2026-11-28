@@ -257,6 +257,18 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
   `lonas-luz.webp` 177 KB, `herramientas-luz.webp` 66 KB; `garaje.png`, `rincon-mesa.png`, `banco-tablero.png`
   (`?objetivo=banco`, sin cerchas). `ver.html` carga todo; botón «Destapar» desvanece las lonas.
   Números: **17 draw calls, 26 056 triángulos** (presupuesto ≤ 20 / < 70 k). fps sin medir en navegador real.
+  - Ajustes (27-nov-2026, misma rama, **en espera de OK de Gato**):
+    1. Lonas de robótica y química en manta cruda (`lona` `D8D0BF`, pliegues suaves) con etiqueta menta de
+       «próximamente» de 18 × 12 cm colgada de un cordón; la lona de robótica sube 4 cm (asomaba la caja). La manta
+       coral del estante de historia se queda.
+    2. Herramientas del tablero a 1.75× (`tablero-sombras.ESCALA_REAL`), centradas en su lugar, despegadas 2 cm del
+       tablero (sombra horneada) sobre su silueta un poco más grande; correa del altímetro acortada para caber en su
+       lugar. Mismos nombres y origen al centro.
+    3. Atlas a calidad 80 (`rincon.CALIDAD_WEBP`), misma resolución: **1 324 782 B → 552 108 B** (−58 %). El
+       cascarón y el rincón no se rehornearon: se recomprimieron desde su .webp de calidad 90 con ffmpeg (libwebp
+       q80); mobiliario, lonas y herramientas sí se rehornearon.
+    `rincon.py` tiene `--solo A,B`: hornea y exporta solo esas mallas (las demás dan luz, pero sus .glb y atlas no
+    se tocan). Números: **17 draw calls, 26 220 triángulos**.
   Ojo: gltfpack cuantiza los dos UV con los mismos límites y pone KHR_texture_transform solo en la paleta; el lightmap
   y el toon copian esa transformación. `OrbitControls.js` r187 agregado a `assets/js/vendor/three-r187/addons/controls/`.
 - [x] Láminas 2.0, piloto tiro parabólico (17-nov-2026, ronda 1, **en espera de OK de Gato**). Diseño: `docs/diseno-laminas-2.md`.

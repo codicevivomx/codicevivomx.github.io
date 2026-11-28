@@ -8,9 +8,10 @@ La salida la hace rincon.py: los muebles van al mobiliario (horneados como si no
 destaparlos ya traigan su luz) y las lonas a lonas.glb (un material). En vivo se ejecuta este mismo archivo.
 Arma la escena «Taller_lonas»; no toca otras escenas.
 
-  · Robótica: banco de 1.65 × 0.68 × 1.0 m en x -3.2, z 2.1 de three (= y -2.1 de Blender), con lona azul.
+  · Robótica: banco de 1.65 × 0.68 × 1.0 m en x -3.2, z 2.1 de three (= y -2.1 de Blender), bajo manta cruda.
   · Química: mesa de laboratorio a lo largo de Z en x -5.55, z 0.9 de three (0.75 × 1.8 m) con campana de
-    extracción y su ducto que sube al remate del muro; todo bajo una lona (el ducto asoma).
+    extracción y su ducto que sube al remate del muro; todo bajo manta cruda (el ducto asoma).
+Cada lona lleva una etiqueta menta de «próximamente» colgada de un cordón, del lado que ve la cámara.
 """
 import bpy, os, sys, importlib
 
@@ -52,13 +53,33 @@ def quimica(P):
     return (x0, x1, y0, y1, CAMPANA_ALTO)
 
 
+EW, EH = 0.18, 0.12                     # etiqueta: ancho × alto
+
+
+def etiqueta(L, x, y, z, eje):
+    """Etiqueta menta de 18 × 12 cm colgada de un cordón; eje: hacia dónde mira ("-y" o "+x")."""
+    renglones = ((0.12, 0.04), (0.09, 0.07))                                    # «letras»: ancho, bajada
+    if eje == "-y":
+        L.rango(x - EW / 2, x + EW / 2, y - 0.005, y, z - EH, z, "etiqueta", bisel=0.003)
+        for w, b in renglones:
+            L.rango(x - w / 2, x + w / 2, y - 0.0065, y - 0.005, z - b - 0.012, z - b, "tinta")
+        L.viga((x, y + 0.003, z + 0.09), (x, y - 0.002, z), 0.005, 0.005, "tinta")      # cordón
+    else:
+        L.rango(x, x + 0.005, y - EW / 2, y + EW / 2, z - EH, z, "etiqueta", bisel=0.003)
+        for w, b in renglones:
+            L.rango(x + 0.005, x + 0.0065, y - w / 2, y + w / 2, z - b - 0.012, z - b, "tinta")
+        L.viga((x - 0.003, y, z + 0.09), (x + 0.002, y, z), 0.005, 0.005, "tinta")
+
+
 def construir(col):
     P = comun.Pieza()
     L = comun.Pieza()
     x0, x1, y0, y1, zt = robotica(P)
-    L.lona(x0, x1, y0, y1, zt, 0.12, "lona", semilla=1)
+    L.lona(x0, x1, y0, y1, zt + 0.04, 0.12, "lona", semilla=1)          # 4 cm de holgura sobre la caja
+    etiqueta(L, x0 + 0.32, y0 - 0.075, zt - 0.06, "-y")
     x0, x1, y0, y1, zt = quimica(P)
     L.lona(x0, x1, y0, y1, zt, 0.1, "lona", cortes=6, semilla=2)
+    etiqueta(L, x1 + 0.075, y0 + 0.45, 1.45, "+x")
     return {"fijo": [P.objeto("Bajo_lona", col)], "lonas": [comun.marcar(L.objeto("Lonas_proximamente", col), 1)]}
 
 

@@ -9,6 +9,8 @@ Regenerar (en plantilla/modelos/taller/):
 Opciones (después de "--"):
     --etapa <piezas|uv|horneado>   hasta esa etapa (piezas: solo une; uv: + UV «lightmap»; horneado: todo)
     --muestras N                   muestras de Cycles al hornear (1024 por omisión)
+    --solo A,B                     hornea y exporta solo esas mallas (p. ej. Mobiliario_malla,Lonas_malla);
+                                   las demás se usan para la luz pero sus .glb y atlas no se tocan
     --sin-exportar                 no escribe archivos
 
 En vivo (MCP de Blender) se ejecuta este mismo archivo con ETAPA / EXPORTAR / MUESTRAS en el namespace.
@@ -78,6 +80,7 @@ TONO = (1.0, 4.0)                # curva de tono del atlas: A·x / (1 + x/B)
 VETA = (0.91, 1.09)              # veta ±9 % (multiplica la luz de la madera)
 PORO = (0.96, 1.03)              # poro fino encima de la veta
 PERFORADO = (0.025, 0.14, 0.45)  # tablero: paso de 2.5 cm, radio relativo del agujero, oscuridad del agujero
+CALIDAD_WEBP = 80                # atlas: calidad 80 (misma resolución); ~40 % menos peso que 90
 BLEND = os.path.join(os.path.expanduser("~"), "Documents", "codice-blender", "taller", "rincon.blend")
 # Calcas: color → cara de abajo de la que toman la luz (tan delgadas que una isla propia sale de 1 px).
 CALCAS = {"junta": "concreto", "tapete_linea": "tapete"}
@@ -93,11 +96,14 @@ def args():
     etapa, exportar = comun.leer_args(ETAPAS)
     g = sys.modules["__main__"].__dict__
     muestras = g.get("MUESTRAS", MUESTRAS)
+    solo = g.get("SOLO")
     if "--" in sys.argv:
         a = sys.argv[sys.argv.index("--") + 1:]
         if "--muestras" in a:
             muestras = int(a[a.index("--muestras") + 1])
-    return etapa, exportar, muestras
+        if "--solo" in a:
+            solo = a[a.index("--solo") + 1].split(",")
+    return etapa, exportar, muestras, set(solo) if solo else None
 
 
 def pieza(archivo):
@@ -571,7 +577,7 @@ def sondear(ob, img):
 
 def guardar_atlas(img, ruta):
     """Divide entre la intensidad (percentil 99.5 → 0.95), pinta la franja de lo que brilla, codifica sRGB y
-    guarda WebP. Devuelve la intensidad."""
+    guarda WebP (CALIDAD_WEBP). Devuelve la intensidad."""
     import numpy as np
     n = img.size[0]
     px = np.empty(n * n * 4, dtype=np.float32)
@@ -592,7 +598,7 @@ def guardar_atlas(img, ruta):
     im.filepath_raw = ruta
     im.file_format = "WEBP"
     try:
-        im.save(filepath=ruta, quality=90)
+        im.save(filepath=ruta, quality=CALIDAD_WEBP)
     except TypeError:
         im.save()
     return round(k, 4)
@@ -657,8 +663,9 @@ def centrar_origen(ob):
 
 
 def main():
-    etapa, exportar, muestras = args()
+    etapa, exportar, muestras, solo = args()
     n = ETAPAS.index(etapa)
+    toca = lambda nombre: solo is None or nombre in solo
     sc = comun.preparar_escena("Taller")
     vl = sc.view_layers[0]
     col_g = comun.coleccion(sc, "Garaje")
@@ -726,6 +733,8 @@ def main():
         transp = material_transparente()
         imgs, sonda = {}, {}
         for ob, m in horneables:
+            if not toca(ob.name):
+                continue
             # Las demás mallas: [final, transparente]; las lonas no tapan nada mientras se hornea lo demás
             # (lo que cubren ya trae su luz al destaparlo).
             for o2, m2 in horneables:
@@ -743,7 +752,8 @@ def main():
         info["sonda"] = sonda
         if exportar:
             for ob, _ in horneables:
-                ks[ob.name] = guardar_atlas(imgs[ob.name], os.path.join(comun.SALIDA, LUZ[ob.name]))
+                if toca(ob.name):
+                    ks[ob.name] = guardar_atlas(imgs[ob.name], os.path.join(comun.SALIDA, LUZ[ob.name]))
     cerchas = separar(garaje, "cercha", "Cerchas_malla", col_g)
     herramientas = []
     for grupo, nombre in ((2, "cronometro"), (3, "velocimetro"), (4, "altimetro")):
@@ -777,8 +787,13 @@ def main():
            "herramientas": sum(comun.triangulos(h, dg) for h in herramientas),
            "rincon": comun.triangulos(rincon, dg), "porton": sum(comun.triangulos(p, dg) for p in paneles)}
     info.update(triangulos=tri, total=sum(tri.values()), intensidad=ks)
+    fuente = {"garaje-cascaron": "Cascaron_malla", "cerchas": "Cascaron_malla", "mobiliario": "Mobiliario_malla",
+              "lonas": "Lonas_malla", "herramientas-tablero": "Herramientas_malla", "rincon-mesa": "Rincon_malla",
+              "porton": None}
     if exportar:
         for nombre, r in raices.items():
+            if solo is not None and fuente[nombre] not in solo:
+                continue                                   # no se horneó: su .glb y su atlas se quedan como están
             comun.exportar_glb(sc, r, os.path.join(comun.SALIDA, nombre + ".glb"))
         info["exportado"] = comun.SALIDA
         if bpy.app.background:
