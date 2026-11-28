@@ -26,15 +26,18 @@ if AQUI not in sys.path:
     sys.path.insert(0, AQUI)
 import comun
 importlib.reload(comun)
+import escala as E
+importlib.reload(E)
 
 ETAPAS = ["losa", "junta"]
-LARGO, ANCHO, GRUESO = 12.0, 6.0, 0.12
+LARGO, ANCHO, GRUESO = E.LARGO, E.ANCHO, 0.12        # lote 2.7: 10 × 5 (escala.py)
 # Manchas (agua y aceite viejos): centro (x, y), radio, alargamiento en y, cuánto oscurecen (0-1).
 # El borde se deshace con ruido: forma irregular suave.
-MANCHAS = [((4.10, -1.30), 0.55, 0.75, 0.050),      # aceite donde se estaciona, cerca del portón
-           ((0.60, -1.90), 0.42, 0.85, 0.040),
-           ((-2.30, 1.10), 0.50, 0.70, 0.045),
-           ((-4.60, -1.80), 0.35, 0.80, 0.035)]
+MANCHAS = [((3.30, -1.05), 0.50, 0.75, 0.050),      # aceite donde se estaciona, cerca del portón
+           ((0.20, -1.75), 0.40, 0.85, 0.040),
+           ((-1.70, 0.60), 0.45, 0.70, 0.045),
+           ((-3.90, -1.55), 0.32, 0.80, 0.035)]
+JUNTA_X = -0.45
 
 
 def construir(col, etapa=ETAPAS[-1]):
@@ -43,7 +46,7 @@ def construir(col, etapa=ETAPAS[-1]):
     P.caja((0, 0, -GRUESO / 2), (LARGO, ANCHO, GRUESO), "concreto", bisel=0.01, mat_canto="concreto_canto",
            sin_abajo=True)
     if n >= 1:   # junta de control a lo ancho (las losas del garaje irán cortadas cada ~3 m)
-        P.caja((-0.75, 0, 0.0012), (0.008, ANCHO - 0.03, 0.0024), "junta")
+        P.caja((JUNTA_X, 0, 0.0012), (0.008, ANCHO - 0.03, 0.0024), "junta")
     return P.objeto("Piso", col)
 
 

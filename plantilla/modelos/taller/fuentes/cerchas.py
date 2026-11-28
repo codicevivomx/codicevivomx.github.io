@@ -27,13 +27,15 @@ if AQUI not in sys.path:
     sys.path.insert(0, AQUI)
 import comun
 importlib.reload(comun)
+import escala as E
+importlib.reload(E)
 
 ETAPAS = ["cerchas", "larguero"]
-XS = [-4.5, -1.5, 1.5, 4.5]
-Y_BORDE = 3.0
-Z_TIRANTE, Z_CUMBRERA = 3.2, 3.9
-TUBO, TUBO_DIAG, BISEL = 0.07, 0.05, 0.004
-LARGUERO = (0.08, 0.10)                   # ancho, alto (cara de abajo en Z_CUMBRERA − 0.10 = 3.80)
+XS = E.CERCHAS_X                          # lote 2.7: escala.py
+Y_BORDE = E.Y1
+Z_TIRANTE, Z_CUMBRERA = E.Z_TIRANTE, E.Z_CUMBRERA
+TUBO, TUBO_DIAG, BISEL = 0.085, 0.06, 0.012   # juguete: tubos más gorditos
+LARGUERO = E.LARGUERO                     # ancho, alto (cara de abajo en E.Z_GANCHO)
 
 
 def construir(col, etapa=ETAPAS[-1]):
@@ -49,7 +51,7 @@ def construir(col, etapa=ETAPAS[-1]):
         P.viga((x, 0, zt), (x, 0, zc), TUBO, TUBO, "cercha", bisel=BISEL)                             # pendolón
     if n >= 1:
         a, h = LARGUERO
-        P.rango(-6.0, 6.0, -a / 2, a / 2, zc - h, zc, "cercha", bisel=BISEL)
+        P.rango(E.X0, E.X1, -a / 2, a / 2, zc - h, zc, "cercha", bisel=BISEL)
     return P.objeto("Cerchas", col)
 
 

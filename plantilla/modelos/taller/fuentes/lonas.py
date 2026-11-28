@@ -24,36 +24,38 @@ if AQUI not in sys.path:
     sys.path.insert(0, AQUI)
 import comun
 importlib.reload(comun)
+import escala as E
+importlib.reload(E)
 
-ROBOTICA = (-3.2, -2.1, 1.65, 0.68, 1.0)              # x, y del centro, largo (x), fondo (y), alto
-QUIMICA = (-5.55, -0.9, 0.75, 1.8, 0.9)               # x, y del centro, fondo (x), largo (y), alto
-CAMPANA_ALTO = 2.3
+ROBOTICA = (*E.ROBOTICA, 1.9, 0.8, 0.95)              # x, y del centro, largo (x), fondo (y), alto (lote 2.7)
+QUIMICA = (*E.QUIMICA, 0.85, 1.55, 0.95)              # x, y del centro, fondo (x), largo (y), alto
+CAMPANA_ALTO = 2.15
 
 
 def robotica(P):
     cx, cy, l, f, h = ROBOTICA
     x0, x1, y0, y1 = cx - l / 2, cx + l / 2, cy - f / 2, cy + f / 2
-    P.rango(x0, x1, y0, y1, h - 0.04, h, "lamina", bisel=0.005)
-    for x in (x0 + 0.04, x1 - 0.04):
-        for y in (y0 + 0.04, y1 - 0.04):
-            P.rango(x - 0.02, x + 0.02, y - 0.02, y + 0.02, 0, h - 0.04, "metal_oscuro", sin_abajo=True)
-    P.rango(x0 + 0.04, x1 - 0.04, y0 + 0.04, y1 - 0.04, 0.2, 0.225, "lamina")
-    P.rango(cx - 0.3, cx + 0.1, cy - 0.15, cy + 0.15, h, h + 0.18, "caja_azul", bisel=0.01)     # un robot en caja
-    return (x0, x1, y0, y1, h + 0.18)
+    P.rango(x0, x1, y0, y1, h - 0.06, h, "lamina", bisel=0.02)
+    for x in (x0 + 0.06, x1 - 0.06):
+        for y in (y0 + 0.06, y1 - 0.06):
+            P.rango(x - 0.035, x + 0.035, y - 0.035, y + 0.035, 0, h - 0.06, "metal_oscuro", bisel=0.01, sin_abajo=True)
+    P.rango(x0 + 0.06, x1 - 0.06, y0 + 0.06, y1 - 0.06, 0.2, 0.235, "lamina", bisel=0.008)
+    P.rango(cx - 0.38, cx + 0.14, cy - 0.2, cy + 0.2, h, h + 0.24, "caja_azul", bisel=0.025)    # un robot en caja
+    return (x0, x1, y0, y1, h + 0.24)
 
 
 def quimica(P):
     cx, cy, f, l, h = QUIMICA
     x0, x1, y0, y1 = cx - f / 2, cx + f / 2, cy - l / 2, cy + l / 2
-    P.rango(x0, x1, y0, y1, h - 0.04, h, "gris", bisel=0.005)                                  # cubierta
-    P.rango(x0 + 0.03, x1 - 0.03, y0 + 0.03, y1 - 0.03, 0, h - 0.04, "crema", sin_abajo=True)   # gabinete
-    P.rango(x0 + 0.05, x1 - 0.2, y0 + 0.2, y1 - 0.2, h, CAMPANA_ALTO, "crema", bisel=0.01)     # campana
-    P.rango(x1 - 0.21, x1 - 0.19, y0 + 0.22, y1 - 0.22, h + 0.25, CAMPANA_ALTO - 0.25, "vidrio_puerta")   # ventana
-    P.tronco((cx - 0.15, cy, CAMPANA_ALTO), 0.1, 0.1, 3.4 - CAMPANA_ALTO, 12, "metal")         # ducto
+    P.rango(x0, x1, y0, y1, h - 0.06, h, "gris", bisel=0.02)                                   # cubierta
+    P.rango(x0 + 0.04, x1 - 0.04, y0 + 0.04, y1 - 0.04, 0, h - 0.06, "crema", bisel=0.02, sin_abajo=True)   # gabinete
+    P.rango(x0 + 0.05, x1 - 0.2, y0 + 0.18, y1 - 0.18, h, CAMPANA_ALTO, "crema", bisel=0.03)   # campana
+    P.rango(x1 - 0.21, x1 - 0.19, y0 + 0.24, y1 - 0.24, h + 0.22, CAMPANA_ALTO - 0.22, "vidrio_puerta")   # ventana
+    P.tronco((cx - 0.15, cy, CAMPANA_ALTO), 0.12, 0.12, E.ALTO - CAMPANA_ALTO, 14, "metal")    # ducto
     return (x0, x1, y0, y1, CAMPANA_ALTO)
 
 
-EW, EH = 0.18, 0.12                     # etiqueta: ancho × alto
+EW, EH = 0.22, 0.15                     # etiqueta: ancho × alto (juguete)
 
 
 def etiqueta(L, x, y, z, eje):
@@ -76,10 +78,10 @@ def construir(col):
     L = comun.Pieza()
     x0, x1, y0, y1, zt = robotica(P)
     L.lona(x0, x1, y0, y1, zt + 0.04, 0.12, "lona", semilla=1)          # 4 cm de holgura sobre la caja
-    etiqueta(L, x0 + 0.32, y0 - 0.075, zt - 0.06, "-y")
+    etiqueta(L, x0 + 0.36, y0 - 0.075, zt - 0.06, "-y")
     x0, x1, y0, y1, zt = quimica(P)
     L.lona(x0, x1, y0, y1, zt, 0.1, "lona", cortes=6, semilla=2)
-    etiqueta(L, x1 + 0.075, y0 + 0.45, 1.45, "+x")
+    etiqueta(L, x1 + 0.075, y0 + 0.42, 1.45, "+x")
     return {"fijo": [P.objeto("Bajo_lona", col)], "lonas": [comun.marcar(L.objeto("Lonas_proximamente", col), 1)]}
 
 

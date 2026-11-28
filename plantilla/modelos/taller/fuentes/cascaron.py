@@ -33,19 +33,22 @@ if AQUI not in sys.path:
     sys.path.insert(0, AQUI)
 import comun
 importlib.reload(comun)
+import escala as E
+importlib.reload(E)
 
 ETAPAS = ["muros", "ventanas", "porton", "tapanco", "puerta"]
-ALTO, GRUESO = 3.4, 0.2
-X0, X1, Y0, Y1 = -6.0, 6.0, -3.0, 3.0          # cara interior de los muros / bordes de la losa
-VENTANAS = [-2.25, 0.75, 3.75]
-V_ANCHO, V_ALTO, V_ALFEIZAR = 1.35, 0.45, 2.6
-PUERTA_Y, P_ANCHO, P_ALTO = -2.4, 0.85, 2.1
-CLARO_ANCHO, CLARO_ALTO = 4.8, 2.7
-TAMBOR = (5.45, 3.30, 0.12)                       # x, z del eje y radio (porton.py enrolla ahí los paneles)
-TAPANCO = (-6.0, -3.6, 0.0, 3.0, 2.1)            # x0, x1, y0, y1, nivel del piso
-ESCALERA_Y = (0.2, 1.0)                          # ancho de la escalera (centrada en y = 0.6)
-PELDANOS, HUELLA = 6, 0.28
-ZOCLO = 0.12
+# Lote 2.7: todas las medidas salen de escala.py (garaje de 10 × 5, muros de 3.0 m).
+ALTO, GRUESO = E.ALTO, E.GRUESO
+X0, X1, Y0, Y1 = E.X0, E.X1, E.Y0, E.Y1
+VENTANAS = E.VENTANAS
+V_ANCHO, V_ALTO, V_ALFEIZAR = E.V_ANCHO, E.V_ALTO, E.V_ALFEIZAR
+PUERTA_Y, P_ANCHO, P_ALTO = E.PUERTA_Y, E.P_ANCHO, E.P_ALTO
+CLARO_ANCHO, CLARO_ALTO = E.CLARO_ANCHO, E.CLARO_ALTO
+TAMBOR = E.TAMBOR                                 # x, z del eje y radio (porton.py enrolla ahí los paneles)
+TAPANCO = E.TAPANCO                               # x0, x1, y0, y1, nivel del piso
+ESCALERA_Y = E.ESCALERA_Y
+PELDANOS, HUELLA = E.PELDANOS, E.HUELLA
+ZOCLO = E.ZOCLO
 
 
 def muros(P, n):
@@ -82,19 +85,19 @@ def ventanas(P):
         P.rango(x1 - e, x1, ym - f / 2, ym + f / 2, z0 + e, z1 - e, "esmalte")
         P.rango(c - 0.02, c + 0.02, ym - f / 2, ym + f / 2, z0 + e, z1 - e, "esmalte")          # parteluz
         P.rango(x0 + e, x1 - e, ym - 0.004, ym + 0.004, z0 + e, z1 - e, "vidrio_ventana")
-        P.rango(x0 - 0.04, x1 + 0.04, Y1 - 0.06, Y1, z0 - 0.035, z0, "muro_canto", mat_canto="muro")  # alféizar
+        P.rango(x0 - 0.05, x1 + 0.05, Y1 - 0.13, Y1, z0 - 0.045, z0, "muro_canto", mat_canto="muro", bisel=0.012)  # alféizar
 
 
 def porton(P):
     h = CLARO_ANCHO / 2
     for s in (-1, 1):
         y0, y1 = sorted((s * h, s * (h + 0.2)))
-        P.rango(5.86, 6.06, y0, y1, 0, CLARO_ALTO + 0.25, "metal_oscuro", bisel=0.006, sin_abajo=True)   # poste
+        P.rango(X1 - 0.14, X1 + 0.06, y0, y1, 0, CLARO_ALTO + 0.25, "metal_oscuro", bisel=0.02, sin_abajo=True)   # poste
         r0, r1 = sorted((s * (h - 0.06), s * (h + 0.0)))
-        P.rango(5.74, 5.80, r0, r1, 0, CLARO_ALTO + 0.12, "metal")                        # guía vertical
+        P.rango(X1 - 0.26, X1 - 0.20, r0, r1, 0, CLARO_ALTO + 0.12, "metal")                    # guía vertical
         ys = sorted((s * (h + 0.03), s * (h + 0.09)))
-        P.rango(TAMBOR[0] - 0.05, 5.86, ys[0], ys[1], TAMBOR[1] - 0.06, TAMBOR[1] + 0.06, "metal_oscuro")  # soporte
-    P.rango(5.86, 6.06, -h - 0.2, h + 0.2, CLARO_ALTO, CLARO_ALTO + 0.25, "metal_oscuro", bisel=0.006)  # cabezal
+        P.rango(TAMBOR[0] - 0.05, X1 - 0.14, ys[0], ys[1], TAMBOR[1] - 0.06, TAMBOR[1] + 0.06, "metal_oscuro")  # soporte
+    P.rango(X1 - 0.14, X1 + 0.06, -h - 0.2, h + 0.2, CLARO_ALTO, CLARO_ALTO + 0.25, "metal_oscuro", bisel=0.02)  # cabezal
     tx, tz, tr = TAMBOR
     P.tronco((tx, -h, tz), tr, tr, CLARO_ANCHO, 16, "tambor", eje="Y")                                 # tambor
     P.tronco((tx, -h - 0.06, tz), 0.03, 0.03, CLARO_ANCHO + 0.12, 8, "metal", eje="Y")                 # eje
@@ -102,30 +105,31 @@ def porton(P):
 
 def tapanco(P):
     x0, x1, y0, y1, nivel = TAPANCO
-    P.rango(x0, x1, y0, y1, nivel - 0.12, nivel, "madera_oscura", mat_canto="madera_canto")
-    P.rango(x0, x1, y0, y0 + 0.14, nivel - 0.32, nivel - 0.12, "madera_canto")              # vigas de borde
-    P.rango(x1 - 0.14, x1, y0, y1, nivel - 0.32, nivel - 0.12, "madera_canto")
-    for y in (y0 + 0.07, y1 - 0.1):                                                        # 2 postes
-        P.rango(x1 - 0.14, x1, y - 0.07, y + 0.07, 0, nivel - 0.32, "madera", sin_abajo=True)
-    # Barandal (0.95 m): lado y = 0 completo; lado x = -3.6 con el hueco de la escalera.
-    top, med = nivel + 0.95, nivel + 0.5
-    for x in (x0 + 0.05, -5.2, -4.4, x1 - 0.03):
-        P.rango(x - 0.03, x + 0.03, y0, y0 + 0.06, nivel, top, "madera")
-    P.rango(x0, x1, y0, y0 + 0.06, top - 0.05, top, "madera")
-    P.rango(x0, x1, y0 + 0.01, y0 + 0.05, med - 0.02, med + 0.02, "madera")
+    # Juguete: losa de 16 cm, vigas y postes gruesos con bisel redondo, barandal con pasamanos gordito.
+    b = dict(bisel=0.03, segmentos=3, mat_canto="madera_canto", mat_bisel="madera_bisel")
+    P.rango(x0, x1, y0, y1, nivel - 0.16, nivel, "madera_oscura", **b)
+    P.rango(x0, x1, y0, y0 + 0.18, nivel - 0.36, nivel - 0.16, "madera_canto", bisel=0.02)          # vigas de borde
+    P.rango(x1 - 0.18, x1, y0, y1, nivel - 0.36, nivel - 0.16, "madera_canto", bisel=0.02)
+    for y in (y0 + 0.09, y1 - 0.12):                                                        # 2 postes
+        P.rango(x1 - 0.18, x1, y - 0.09, y + 0.09, 0, nivel - 0.36, "madera", sin_abajo=True, **b)
+    top, med = nivel + E.BARANDAL, nivel + E.BARANDAL / 2
+    for x in (x0 + 0.06, x0 + 0.65, x0 + 1.25, x1 - 0.04):
+        P.rango(x - 0.04, x + 0.04, y0, y0 + 0.08, nivel, top, "madera", bisel=0.015)
+    P.rango(x0, x1, y0 - 0.01, y0 + 0.09, top - 0.07, top, "madera", **b)                 # pasamanos
+    P.rango(x0, x1, y0 + 0.01, y0 + 0.07, med - 0.025, med + 0.025, "madera", bisel=0.012)
     e0, e1 = ESCALERA_Y
-    for y in (e1 + 0.03, 1.8, 2.6, y1 - 0.03):
-        P.rango(x1 - 0.06, x1, y - 0.03, y + 0.03, nivel, top, "madera")
-    P.rango(x1 - 0.06, x1, e1, y1, top - 0.05, top, "madera")
-    P.rango(x1 - 0.05, x1 - 0.01, e1, y1, med - 0.02, med + 0.02, "madera")
+    for y in (e1 + 0.04, 1.6, 2.05, y1 - 0.04):
+        P.rango(x1 - 0.08, x1, y - 0.04, y + 0.04, nivel, top, "madera", bisel=0.015)
+    P.rango(x1 - 0.09, x1 + 0.01, e1, y1, top - 0.07, top, "madera", **b)
+    P.rango(x1 - 0.07, x1 - 0.01, e1, y1, med - 0.025, med + 0.025, "madera", bisel=0.012)
     # Escalera: 6 peldaños bajando hacia +X (7 contrahuellas de 0.3 m).
     sube = nivel / (PELDANOS + 1)
     pie = x1 + (PELDANOS + 1) * HUELLA
     for y in (e0 + 0.025, e1 - 0.025):
-        P.viga((pie, y, 0.0), (x1, y, nivel - 0.02), 0.05, 0.24, "madera_canto")             # zancas
+        P.viga((pie, y, 0.0), (x1, y, nivel - 0.02), 0.06, 0.26, "madera_canto", bisel=0.012)   # zancas
     for k in range(1, PELDANOS + 1):
         xa = pie - k * HUELLA
-        P.rango(xa - HUELLA, xa, e0 + 0.05, e1 - 0.05, k * sube - 0.04, k * sube, "madera", mat_canto="madera_canto")
+        P.rango(xa - HUELLA, xa, e0 + 0.06, e1 - 0.06, k * sube - 0.06, k * sube, "madera", bisel=0.02, mat_canto="madera_canto")
 
 
 def puerta(P):

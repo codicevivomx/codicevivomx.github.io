@@ -34,18 +34,22 @@ if AQUI not in sys.path:
     sys.path.insert(0, AQUI)
 import comun
 importlib.reload(comun)
+import escala as E
+importlib.reload(E)
 import herramientas as H
 importlib.reload(H)
 
-CX, CZ = 0.0, 1.7
-ANCHO, ALTO = 2.7, 1.2
-Y_MURO = 3.0
+CX, CZ = E.TABLERO                           # lote 2.7: escala.py (tablero de 3.2 × 1.35)
+ANCHO, ALTO = E.TABLERO_TAM
+Y_MURO = E.Y1
 Y_CARA = Y_MURO - 0.032                      # cara del tablero (separado del muro por listones)
 COLS, FILAS = 4, 3
 REALES = {(0, 1): "cronometro", (1, 2): "computadora", (2, 0): "altimetro"}   # (fila desde arriba, columna)
-ESCALA_REAL = 1.75                           # herramientas reales: 1.75× (es maqueta)
+ESCALA_REAL = E.ESCALA_HERRAMIENTAS          # herramientas reales: 2.1× (es maqueta de juguete)
+S_SILUETA = (E.TABLERO_TAM[0] / 4) / 0.675   # las 9 siluetas pintadas crecen con su lugar (antes 0.675 m)
 SEPARACION = 0.02                            # holgura extra entre la herramienta y el tablero (sombra horneada)
 GRUPO = {"cronometro": 2, "computadora": 3, "altimetro": 4}   # atributo «grupo» (rincon.py separa por él)
+GRUPO_AGUJA = 10                             # la aguja suelta lleva GRUPO + GRUPO_AGUJA
 SILUETAS = ["martillo", "llave", "desarmador", "pinzas", "serrucho", "escuadra", "nivel", "flexometro", "tijeras"]
 
 
@@ -111,10 +115,20 @@ def gancho(P, x, z):
 
 # ---------------------------------------------------------------- herramientas reales (miran a −y)
 def herramienta(nombre, col, x, z):
-    """Versión de lejos (herramientas.py, detalle=False) puesta en su lugar del tablero."""
-    P = comun.Pieza()
-    H.CONSTRUIR[nombre](P, False)
-    return H.a_tablero(P.objeto(nombre, col), x, z, Y_CARA, SEPARACION)
+    """Versión de lejos (herramientas.py, detalle=False) puesta en su lugar del tablero; con aguja suelta si tiene."""
+    P, A = comun.Pieza(), comun.Pieza()
+    H.CONSTRUIR[nombre](P, False, A) if nombre in H.CON_AGUJA else H.CONSTRUIR[nombre](P, False)
+    obs = [comun.marcar(H.a_tablero(P.objeto(nombre, col), x, z, Y_CARA, SEPARACION), GRUPO[nombre])]
+    if nombre in H.CON_AGUJA:
+        a = H.a_tablero(A.objeto(nombre + "_aguja", col), x, z, Y_CARA, SEPARACION)
+        obs.append(comun.marcar(a, GRUPO[nombre] + GRUPO_AGUJA))
+    return obs
+
+
+def pivote_aguja(nombre):
+    f, c = next(k for k, v in REALES.items() if v == nombre)
+    x, z = celda(f, c)
+    return H.pivote_aguja(nombre, x, z, Y_CARA, SEPARACION)
 
 
 def huella(P, nombre, x, z):
@@ -144,12 +158,14 @@ def construir(col):
             x, z = celda(f, c)
             real = REALES.get((f, c))
             if not real:
-                silueta(P, next(nombres), x, z)
+                T = comun.Pieza()
+                silueta(T, next(nombres), x, z)
+                comun.incrustar(P, T, comun.en_punto((x, Y_CARA, z), (S_SILUETA, 1.0, S_SILUETA)))
                 continue
             alto = H.TOPE[real] * ESCALA_REAL + 0.012                                # gancho justo arriba
-            P.viga((x, Y_CARA, z + alto), (x, Y_CARA - 0.07, z + alto + 0.02), 0.01, 0.01, "metal")
+            P.viga((x, Y_CARA, z + alto), (x, Y_CARA - 0.08, z + alto + 0.025), 0.014, 0.014, "metal", bisel=0.003)
             huella(P, real, x, z)                                                    # su silueta (asoma alrededor)
-            herramientas.append(comun.marcar(herramienta(real, col, x, z), GRUPO[real]))
+            herramientas += herramienta(real, col, x, z)
     return {"fijo": [P.objeto("Tablero_sombras", col)], "herramientas": herramientas}
 
 

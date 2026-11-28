@@ -123,9 +123,23 @@ def imagen(nombre, no_color=False):
 
 
 def herramienta(nombre, col, mat_h, mat_v, x, z, origen, tab):
-    P = comun.Pieza()
-    H.CONSTRUIR[nombre](P, True)
-    ob = P.objeto(nombre, col, PAL)
+    """La herramienta y, si tiene, su aguja suelta («<nombre>_aguja», hija, pivote en el centro de la carátula)."""
+    P, A = comun.Pieza(), comun.Pieza()
+    if nombre in H.CON_AGUJA:
+        H.CONSTRUIR[nombre](P, True, A)
+    else:
+        H.CONSTRUIR[nombre](P, True)
+    ob = preparar(P.objeto(nombre, col, PAL), mat_h, mat_v, x, z, origen, tab)
+    if nombre in H.CON_AGUJA:
+        a = preparar(A.objeto(nombre + "_aguja", col, PAL), mat_h, mat_v, x, z, tab["pivote_aguja"](nombre), tab)
+        a["eje"] = [0, 0, 1]                                  # gira en +z de three (la carátula mira a +z)
+        a.parent = ob
+        a.matrix_parent_inverse = Matrix.Translation(ob.location).inverted()   # (matrix_world aún no se actualiza)
+    return ob
+
+
+def preparar(ob, mat_h, mat_v, x, z, origen, tab):
+    """UV del atlas, materiales PBR, al tablero y origen en «origen»."""
     me = ob.data
     nombres = [m.name for m in me.materials]
     # Inicio de la correa (|y| mínimo de sus vértices) y su ancho, para la costura.
@@ -165,7 +179,7 @@ def main():
         x, z = tab["celda"](f, c)
         ob = herramienta(nombre, col, mat_h, mat_v, x, z, tab["origen"](nombre), tab)
         ob.parent = raiz
-        tri[nombre] = comun.triangulos(ob)
+        tri[nombre] = sum(comun.triangulos(o) for o in [ob] + list(ob.children))
     info = {"triangulos": tri, "total": sum(tri.values())}
     if exportar:
         ruta = os.path.join(comun.SALIDA, "herramientas-heroe.glb")

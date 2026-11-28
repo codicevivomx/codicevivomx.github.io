@@ -20,17 +20,19 @@ if AQUI not in sys.path:
     sys.path.insert(0, AQUI)
 import comun
 importlib.reload(comun)
+import escala as E
+importlib.reload(E)
 
-CENTRO = (5.2, -2.3)
-R, TUBO, ALTO = 0.24, 0.09, 0.20
-DESFASE = [(0.0, 0.0), (0.03, -0.02), (-0.02, 0.025)]
+CENTRO = E.LLANTAS                   # lote 2.7: escala.py; llantas gorditas
+R, TUBO, ALTO = 0.29, 0.135, 0.26
+DESFASE = [(0.0, 0.0), (0.04, -0.025), (-0.025, 0.03)]
 
 
 def construir(col):
     P = comun.Pieza()
     for k, (dx, dy) in enumerate(DESFASE):
         c = (CENTRO[0] + dx, CENTRO[1] + dy, ALTO / 2 + k * ALTO)
-        P.toro(c, R, TUBO, "neumatico", n=20, m=8, escala_tubo=(1.0, ALTO / 2 / TUBO))
+        P.toro(c, R, TUBO, "neumatico", n=24, m=10, escala_tubo=(1.0, ALTO / 2 / TUBO))
     return {"fijo": [P.objeto("Llantas", col)]}
 
 

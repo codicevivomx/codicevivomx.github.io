@@ -55,6 +55,8 @@ if AQUI not in sys.path:
     sys.path.insert(0, AQUI)
 import comun
 importlib.reload(comun)
+import escala as E
+importlib.reload(E)
 
 ETAPAS = ["piezas", "uv", "horneado"]
 # Mallas horneadas: px del atlas y archivo de luz de cada una.
@@ -69,16 +71,18 @@ MOBILIARIO = ["banco.py", "tablero-sombras.py", "muro.py", "anaquel.py", "pizarr
 ESCALA_UV_PISO = 0.45             # el parche de piso de la mesa de detalle gasta menos atlas que la mesa
 FRANJA = 0.975                   # u desde donde empieza la franja reservada (lo que brilla)
 MUESTRAS = 1024
-MESA = (1.8, -0.2)               # centro de la mesa (= x 1.8, z 0.2 en three), lejos del portón
-LAMPARA = MESA                   # justo sobre el centro; la ménsula la une al larguero (y = 0)
+MESA = E.MESA                    # centro de la mesa (lote 2.7: escala.py)
+LAMPARA = E.LAMPARA              # justo sobre el centro; la ménsula la une al larguero (y = 0)
 EMISIVOS = ("foco", "vidrio_ventana", "corte")   # «corte»: remate de los muros, claro como en una maqueta
 MADERAS = ("madera", "madera_bisel", "madera_canto", "madera_oscura")   # las cerchas son de acero: sin veta
 # Luces. Cielo: área del tamaño del claro del portón, afuera, mirando hacia adentro y un poco abajo.
-CIELO = {"color": (0.78, 0.87, 1.0), "potencia": 2600.0, "tam": (4.8, 2.7), "pos": (7.6, 0.0, 2.6),
-         "mira": (-1.0, 0.0, -0.6)}
-VENTANA = {"color": (0.86, 0.92, 1.0), "potencia": 220.0, "y": 3.7, "mira": (0.0, -1.0, -0.7)}
+# Lote 2.7: las mismas luces, puestas según el cuarto de 10 × 5 (escala.py).
+CIELO = {"color": (0.78, 0.87, 1.0), "potencia": 3600.0, "tam": (E.CLARO_ANCHO, E.CLARO_ALTO),   # portón más chico: más potencia
+         "pos": (E.X1 + 1.6, 0.0, 2.25), "mira": (-1.0, 0.0, -0.6)}
+VENTANA = {"color": (0.86, 0.92, 1.0), "potencia": 280.0, "y": E.Y1 + 0.7, "mira": (0.0, -1.0, -0.7)}
 LUZ_CALIDA = {"color": (1.0, 0.70, 0.42), "potencia": 110.0, "radio": 0.015}   # el rincón cálido
-REBOTE = {"color": (1.0, 0.95, 0.88), "potencia": 250.0, "tam": (10.0, 5.0), "pos": (0.0, 0.0, 4.3)}   # sobre las cerchas
+REBOTE = {"color": (1.0, 0.95, 0.88), "potencia": 330.0, "tam": (8.5, 4.2), "pos": (0.0, 0.0, 3.75)}   # sobre las cerchas
+TECHO = 3.9                      # oclusor del techo (arriba de cerchas y rebote)
 MUNDO = {"color": (0.62, 0.72, 0.88), "fuerza": 1.4}         # el cielo de afuera (solo entra por el portón)
 AO_DISTANCIA, AO_FUERZA = 0.35, 0.65
 TONO = (1.0, 4.0)                # curva de tono del atlas: A·x / (1 + x/B)
@@ -86,15 +90,16 @@ VETA = (0.91, 1.09)              # veta ±9 % (multiplica la luz de la madera)
 PORO = (0.96, 1.03)              # poro fino encima de la veta
 PERFORADO = (0.025, 0.14, 0.45)  # tablero: paso de 2.5 cm, radio relativo del agujero, oscuridad del agujero
 CALIDAD_WEBP = 80                # atlas: calidad 80 (misma resolución); ~40 % menos peso que 90
+CALIDAD_POR_ATLAS = {"mesa-detalle-luz.webp": 72}   # lote 2.7: la mesa más grande pasaba de 300 KB a calidad 80
 BLEND = os.path.join(os.path.expanduser("~"), "Documents", "codice-blender", "taller", "rincon.blend")
 # Calcas: color → cara de abajo de la que toman la luz (tan delgadas que una isla propia sale de 1 px).
 CALCAS = {"junta": "concreto", "tapete_linea": "tapete"}
 # Sonda: exposición horneada (color final = albedo × valor) en puntos fijos (x, y de Blender).
-SONDA = {"piso_porton": ("concreto", 4.8, -1.0), "piso_centro": ("concreto", 0.0, -1.2),
-         "piso_fondo": ("concreto", -4.6, -1.8), "piso_bajo_tapanco": ("concreto", -5.0, 1.6),
-         "piso_bajo_mesa": ("concreto", 1.65, -0.1), "piso_halo": ("concreto", 1.8, -1.1), "tapanco": ("madera_oscura", -4.8, 1.5),
-         "mesa_foco": ("madera", 1.35, -0.05), "mesa_orilla": ("madera", 0.9, -0.6),
-         "tapete": ("tapete", 1.85, -0.35), "banco": ("madera", 0.6, 2.45), "tapanco_libros": ("madera", -4.0, 2.7)}
+SONDA = {"piso_porton": ("concreto", 4.0, -0.8), "piso_centro": ("concreto", 0.0, -1.0),
+         "piso_fondo": ("concreto", -3.5, -0.6), "piso_bajo_tapanco": ("concreto", -4.2, 1.4),
+         "piso_bajo_mesa": ("concreto", 1.45, -0.25), "piso_halo": ("concreto", 1.6, -1.3), "tapanco": ("madera_oscura", -4.0, 1.2),
+         "mesa_foco": ("madera", 1.25, -0.2), "mesa_orilla": ("madera", 0.6, -0.8),
+         "tapete": ("tapete", 2.12, -0.3), "banco": ("madera", -0.2, 1.95), "tapanco_libros": ("madera", -4.0, 2.3)}
 
 
 DET = None                       # módulo mesa-detalle.py (lo carga main)
@@ -269,16 +274,17 @@ def oclusores(col, claro_ancho, claro_alto):
     el techo: solo para hornear como interior. No se exportan."""
     P = comun.Pieza()
     h = claro_ancho / 2
-    P.rango(-6.4, 6.9, -3.4, 3.4, 4.5, 4.65, "muro")                     # techo (arriba de cerchas y rebote)
-    P.rango(-6.4, 6.9, -3.4, -3.15, -0.12, 4.5, "muro")                  # muro largo del frente
-    # Muro de la entrada 50 cm afuera del marco (pegado a los postes los dejaba negros).
-    P.rango(6.55, 6.75, -3.4, -h - 0.2, -0.12, 4.5, "muro")
-    P.rango(6.55, 6.75, h + 0.2, 3.4, -0.12, 4.5, "muro")
-    P.rango(6.55, 6.75, -h - 0.2, h + 0.2, claro_alto + 0.25, 4.5, "muro")
-    P.rango(6.0, 6.55, 3.0, 3.4, -0.12, 4.5, "muro")                     # cierres a los lados
-    P.rango(6.0, 6.55, -3.4, -3.15, -0.12, 4.5, "muro")
-    P.rango(-6.4, 6.4, 3.0, 3.4, 3.4, 4.5, "muro")                       # remate del muro largo
-    P.rango(-6.4, -6.0, -3.4, 3.4, 3.4, 4.5, "muro")                     # remate del muro corto
+    x0, x1, y0, y1, t = E.X0 - 0.4, E.X1 + 0.9, E.Y0 - 0.4, E.Y1 + 0.4, TECHO
+    xe = E.X1 + 0.55                                                     # muro de la entrada 55 cm afuera del marco
+    P.rango(x0, x1, y0, y1, t, t + 0.15, "muro")                        # techo (arriba de cerchas y rebote)
+    P.rango(x0, x1, y0, E.Y0 - 0.15, -0.12, t, "muro")                  # muro largo del frente
+    P.rango(xe, xe + 0.2, y0, -h - 0.2, -0.12, t, "muro")
+    P.rango(xe, xe + 0.2, h + 0.2, y1, -0.12, t, "muro")
+    P.rango(xe, xe + 0.2, -h - 0.2, h + 0.2, claro_alto + 0.25, t, "muro")
+    P.rango(E.X1, xe, E.Y1, y1, -0.12, t, "muro")                       # cierres a los lados
+    P.rango(E.X1, xe, y0, E.Y0 - 0.15, -0.12, t, "muro")
+    P.rango(x0, E.X1 + 0.4, E.Y1, y1, E.ALTO, t, "muro")                # remate del muro largo
+    P.rango(x0, E.X0, y0, y1, E.ALTO, t, "muro")                        # remate del muro corto
     return P.objeto("Oclusores", col)
 
 
@@ -438,11 +444,11 @@ def material_madera_detalle(det):
     L(loc, xyz.inputs[0])
     X, Y, Z = xyz.outputs["X"], xyz.outputs["Y"], xyz.outputs["Z"]
     # Tablas a lo largo de x: índice, tono propio y junta.
-    tabla = M("FLOOR", M("DIVIDE", M("ADD", Y, 0.5), det["TABLAS"]))
+    tabla = M("FLOOR", M("DIVIDE", M("ADD", Y, det["MEDIA"][1]), det["TABLAS"]))
     azar = nodo(nt, "ShaderNodeTexWhiteNoise", noise_dimensions="1D")
     L(tabla, azar.inputs["W"])
     tono = _rango(nt, azar.outputs["Value"], 0, 1, 0.95, 1.05)
-    fr = M("FRACT", M("DIVIDE", M("ADD", Y, 0.5), det["TABLAS"]))
+    fr = M("FRACT", M("DIVIDE", M("ADD", Y, det["MEDIA"][1]), det["TABLAS"]))
     junta_d = M("MULTIPLY", M("MINIMUM", fr, M("SUBTRACT", 1.0, fr)), det["TABLAS"])
     junta = _rango(nt, junta_d, 0.0, 0.0022, 0.70, 1.0, suave=True)
     # Veta: bandas finas (como material_veta, más contraste) × figura ancha; desfasada en cada tabla.
@@ -480,8 +486,8 @@ def material_madera_detalle(det):
     L(fino.outputs[0], poro.inputs["Vector"])
     por = _rango(nt, poro.outputs["Fac"], 0.35, 0.65, PORO[0], PORO[1])
     # Cantos gastados: cerca de la orilla de la cubierta (2 × 1 m), más al frente (y < 0), deshecho con ruido.
-    dx = M("SUBTRACT", 1.0, M("ABSOLUTE", X))
-    dy = M("SUBTRACT", 0.5, M("ABSOLUTE", Y))
+    dx = M("SUBTRACT", det["MEDIA"][0], M("ABSOLUTE", X))
+    dy = M("SUBTRACT", det["MEDIA"][1], M("ABSOLUTE", Y))
     cerca = _rango(nt, M("MINIMUM", dx, dy), 0.0, det["DESGASTE"]["canto"], 1.0, 0.0, suave=True)
     r_canto = nodo(nt, "ShaderNodeTexNoise")
     r_canto.inputs["Scale"].default_value = 22.0
@@ -785,7 +791,7 @@ def guardar_atlas(img, ruta):
     im.filepath_raw = ruta
     im.file_format = "WEBP"
     try:
-        im.save(filepath=ruta, quality=CALIDAD_WEBP)
+        im.save(filepath=ruta, quality=CALIDAD_POR_ATLAS.get(os.path.basename(ruta), CALIDAD_WEBP))
     except TypeError:
         im.save()
     return round(k, 4)
@@ -900,6 +906,52 @@ def render_entorno(sc, aux, g_casc, foco, ocultar):
     return info
 
 
+def escribir_zonas(ancla_pos, g_mesa, g_lamp, tab, g_mac):
+    """zonas.json: puntos clave en ejes de three (la página saca de aquí sus encuadres)."""
+    import json
+    T = lambda x, y, z: E.a_three(x, y, z)
+    g_piz = pieza("pizarron.py")
+    g_lon = pieza("lonas.py")
+    g_tap = pieza("tapanco-estantes.py")
+    g_muro = pieza("muro.py")
+    mx, my = MESA
+    piz_z = (g_piz["Z0"] + g_piz["H"] / 2) * g_piz["ESCALA"]
+    rob, qui = g_lon["ROBOTICA"], g_lon["QUIMICA"]
+    lib = g_tap["LIBROS"]
+    cor = g_muro["CORCHO"]
+    a = T(E.X0 - E.GRUESO, E.Y0, 0.0)
+    b = T(E.X1 + 0.06, E.Y1 + E.GRUESO, E.ALTO)
+    herr = {}
+    for nombre in tab["REALES"].values():
+        o = tab["origen"](nombre)
+        herr[nombre] = T(*o)
+    zonas = {
+        "nota": "Lote 2.7 «escala de juguete». Ejes de three.js (y arriba; el muro del fondo en z = %.1f). "
+                "Generado por fuentes/rincon.py desde fuentes/escala.py: no editar a mano." % (-E.Y1),
+        "garaje": {"min": [min(a[i], b[i]) for i in range(3)], "max": [max(a[i], b[i]) for i in range(3)],
+                   "muros": E.ALTO, "tirante": E.Z_TIRANTE, "cumbrera": E.Z_CUMBRERA},
+        "mesa": T(mx, my, g_mesa["H"]),
+        "ancla_diorama": T(*ancla_pos),
+        "tablero": T(tab["CX"], tab["Y_CARA"], tab["CZ"]),
+        "herramientas": herr,
+        "pizarron": T(*g_piz["POS"], piz_z),
+        "biblioteca": T(lib[0], lib[1], g_tap["PISO"] + lib[3] / 2),
+        "historia": T(*E.HISTORIA, g_tap["PISO"] + 0.5),
+        "proximamente": {"robotica": T(rob[0], rob[1], rob[4] + 0.2), "quimica": T(qui[0], qui[1], qui[4] + 0.4)},
+        "porton": T(E.X1, 0.0, E.CLARO_ALTO / 2),
+        "corcho": T(cor[0], E.Y1, cor[1]),
+        "animables": {
+            "lampara_colgante": T(LAMPARA[0], LAMPARA[1], g_lamp["PIVOTE_Z"]),
+            "plantas": {f"planta_{k}": T(*g_mac["base_planta"](x)) for k, (x, _) in enumerate(g_mac["MACETAS"], start=1)},
+            "agujas": {n + "_aguja": T(*tab["pivote_aguja"](n)) for n in tab["H"].CON_AGUJA},
+        },
+    }
+    ruta = os.path.join(comun.SALIDA, "zonas.json")
+    with open(ruta, "w", encoding="utf-8") as f:
+        json.dump(zonas, f, ensure_ascii=False, indent=2)
+    return ruta
+
+
 def main():
     etapa, exportar, muestras, solo = args()
     n = ETAPAS.index(etapa)
@@ -989,15 +1041,17 @@ def main():
                     continue
                 # Las dos mesas ocupan el mismo lugar: cada una se hornea sin la otra; lo demás, sin la de detalle.
                 gemela = (ob is detalle and o2 is rincon) or (o2 is detalle)
-                if o2 is lonas or gemela:
-                    poner(o2, [transp], [0] * len(o2.data.polygons))
-                else:
-                    poner(o2, [m2, transp], indices_luz(o2))
+                # Lote 2.7: la gemela y las lonas FUERA del render (no solo transparentes): el pase AO ignora los
+                # materiales y su geometría dejaba manchas de contacto (p. ej. la libreta sobre la mesa de lejos).
+                o2.hide_render = o2 is lonas or gemela
+                poner(o2, [m2, transp], indices_luz(o2))
+            ob.hide_render = False
             vl.update()
             imgs[ob.name] = hornear(sc, ob, m, muestras, g_piso["MANCHAS"])
             sonda[ob.name] = sondear(ob, imgs[ob.name])
         for ob, m in horneables:
             poner(ob, [m], [0] * len(ob.data.polygons))
+            ob.hide_render = False
         info["sonda"] = sonda
         if exportar:
             for ob, _ in horneables:
@@ -1010,7 +1064,29 @@ def main():
         h = separar_grupo(herr, grupo, nombre, col_m)
         poner_origen(h, tab["origen"](nombre))      # el mismo que en herramientas-heroe.glb (lote 2.6)
         herramientas.append(h)
+    # Agujas sueltas (lote 2.7): hijas de su herramienta, pivote en el centro de la carátula (giran en +z de three).
+    agujas = []
+    for h in herramientas:
+        n_ag = h.name + "_aguja"
+        if n_ag.split("_aguja")[0] in tab["H"].CON_AGUJA:
+            a = separar_grupo(herr, tab["GRUPO"][h.name] + tab["GRUPO_AGUJA"], n_ag, col_m)
+            poner_origen(a, tab["pivote_aguja"](h.name))
+            a["eje"] = [0, 0, 1]
+            agujas.append((a, h))
     bpy.data.objects.remove(herr, do_unlink=True)
+    # Lámpara: la parte que se mece, con pivote en el techo (en las dos mesas gemelas).
+    piv_lamp = Vector((LAMPARA[0], LAMPARA[1], g_lamp["PIVOTE_Z"]))
+    lamp_r = separar_grupo(rincon, g_lamp["GRUPO_COLGANTE"], "lampara_colgante", col_r)
+    poner_origen(lamp_r, piv_lamp)
+    lamp_d = separar_grupo(detalle, g_lamp["GRUPO_COLGANTE"], "lampara_colgante_detalle", col_d)   # se exporta como lampara_colgante
+    poner_origen(lamp_d, piv_lamp)
+    # Plantas de las macetas: pivote en su base, para mecerse con el viento.
+    g_mac = pieza("macetas.py")
+    plantas = []
+    for k, (x, _) in enumerate(g_mac["MACETAS"], start=1):
+        p = separar_grupo(mobiliario, g_mac["GRUPO_PLANTA"] + k, f"planta_{k}", col_m)
+        poner_origen(p, Vector(g_mac["base_planta"](x)))
+        plantas.append(p)
     piso_det = separar_grupo(detalle, DET["GRUPO_PISO"], "Piso_detalle", col_d)
     detalle.data.color_attributes.remove(detalle.data.color_attributes["alfa"])     # el alfa es solo del parche
     piso_det.data.color_attributes.active_color = piso_det.data.color_attributes["alfa"]
@@ -1021,15 +1097,18 @@ def main():
     raices = {
         "garaje-cascaron": raiz(col_g, "Cascaron", [garaje], ext_g),
         "cerchas": raiz(col_g, "Cerchas", [cerchas], ext_g),
-        "mobiliario": raiz(col_m, "Mobiliario", [mobiliario], ext(mobiliario)),
+        "mobiliario": raiz(col_m, "Mobiliario", [mobiliario] + plantas, ext(mobiliario)),
         "lonas": raiz(col_m, "Lonas", [lonas], ext(lonas)),
         "herramientas-tablero": raiz(col_m, "Herramientas", herramientas,
                                      {"intensidad_luz": ks.get("Herramientas_malla"),
                                       "lightmap": LUZ["Herramientas_malla"]} if ks else {}),
-        "rincon-mesa": raiz(col_r, "Rincon", [rincon], ext(rincon)),
+        "rincon-mesa": raiz(col_r, "Rincon", [rincon, lamp_r], ext(rincon)),
         "porton": raiz(col_p, "Porton", paneles),
-        "mesa-detalle": raiz(col_d, "MesaDetalle", [detalle, piso_det], ext(detalle)),
+        "mesa-detalle": raiz(col_d, "MesaDetalle", [detalle, piso_det, lamp_d], ext(detalle)),
     }
+    for a, h in agujas:                                   # la aguja va dentro de su herramienta (se toca con ella)
+        a.parent = h
+        a.matrix_parent_inverse = Matrix.Translation(h.location).inverted()   # (matrix_world aún no se actualiza)
     ancla = bpy.data.objects.new("ancla_diorama", None)
     col_r.objects.link(ancla)
     ancla.parent = raices["rincon-mesa"]
@@ -1042,9 +1121,11 @@ def main():
     dg = vl.depsgraph
     tri = {"cascaron": comun.triangulos(garaje, dg), "cerchas": comun.triangulos(cerchas, dg),
            "mobiliario": comun.triangulos(mobiliario, dg), "lonas": comun.triangulos(lonas, dg),
-           "herramientas": sum(comun.triangulos(h, dg) for h in herramientas),
-           "rincon": comun.triangulos(rincon, dg), "porton": sum(comun.triangulos(p, dg) for p in paneles),
-           "detalle": comun.triangulos(detalle, dg) + comun.triangulos(piso_det, dg)}
+           "plantas": sum(comun.triangulos(p, dg) for p in plantas),
+           "herramientas": sum(comun.triangulos(h, dg) for h in herramientas + [a for a, _ in agujas]),
+           "rincon": comun.triangulos(rincon, dg) + comun.triangulos(lamp_r, dg),
+           "porton": sum(comun.triangulos(p, dg) for p in paneles),
+           "detalle": comun.triangulos(detalle, dg) + comun.triangulos(piso_det, dg) + comun.triangulos(lamp_d, dg)}
     info.update(triangulos=tri, total=sum(v for k, v in tri.items() if k != "detalle"), intensidad=ks)
     fuente = {"garaje-cascaron": "Cascaron_malla", "cerchas": "Cascaron_malla", "mobiliario": "Mobiliario_malla",
               "lonas": "Lonas_malla", "herramientas-tablero": "Herramientas_malla", "rincon-mesa": "Rincon_malla",
@@ -1056,11 +1137,14 @@ def main():
             if nombre == "mesa-detalle":
                 # Mismo nombre de ancla que en rincon-mesa.glb (en Blender no puede haber dos «ancla_diorama»).
                 ancla.name, ancla_d.name = "ancla_diorama_rincon", "ancla_diorama"
+                lamp_r.name, lamp_d.name = "lampara_colgante_rincon", "lampara_colgante"
                 comun.exportar_glb(sc, r, os.path.join(comun.SALIDA, nombre + ".glb"), export_vertex_color="ACTIVE")
                 ancla_d.name, ancla.name = "ancla_diorama_detalle", "ancla_diorama"
+                lamp_d.name, lamp_r.name = "lampara_colgante_detalle", "lampara_colgante"
                 continue
             comun.exportar_glb(sc, r, os.path.join(comun.SALIDA, nombre + ".glb"))
         info["exportado"] = comun.SALIDA
+        info["zonas"] = escribir_zonas(ancla_pos, g_mesa, g_lamp, tab, g_mac)
         if bpy.app.background:
             os.makedirs(os.path.dirname(BLEND), exist_ok=True)
             bpy.ops.wm.save_as_mainfile(filepath=BLEND, copy=True)

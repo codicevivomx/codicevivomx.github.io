@@ -22,9 +22,14 @@ if AQUI not in sys.path:
     sys.path.insert(0, AQUI)
 import comun
 importlib.reload(comun)
+import escala as E
+importlib.reload(E)
 
-Z_ALFEIZAR, Y = 2.6, 2.955
-MACETAS = [(0.42, "mata"), (1.08, "cactus"), (3.45, "hojas")]
+# Lote 2.7: macetas al 130 % y cada planta como objeto suelto «planta_k» (pivote en su base, para mecerse).
+Z_ALFEIZAR, Y = E.V_ALFEIZAR, E.Y1 - 0.06
+MACETAS = E.MACETAS
+K = E.JUGUETE
+GRUPO_PLANTA = 20                    # atributo «grupo»: planta_k lleva GRUPO_PLANTA + k (rincon.py la separa)
 
 
 def bola(P, c, r, mat):
@@ -38,11 +43,18 @@ def bola(P, c, r, mat):
     P._agregar(tmp)
 
 
-def maceta(P, x, tipo):
+def base_planta(x):
+    """Pivote de la planta: centro de la tierra (ya agrandada K)."""
+    return (x, Y, Z_ALFEIZAR + 0.085 * K)
+
+
+def maceta(P, x, tipo, Q):
+    """Maceta en P y su planta en Q (las dos a escala real; construir() las agranda K)."""
     z = Z_ALFEIZAR
-    P.tronco((x, Y, z), 0.036, 0.05, 0.085, 12, "terracota", tapa0=False)
-    P.tronco((x, Y, z + 0.075), 0.053, 0.053, 0.018, 12, "terracota", tapa0=False)   # borde
-    P.tronco((x, Y, z + 0.082), 0.047, 0.047, 0.002, 12, "tierra", tapa0=False)
+    P.tronco((x, Y, z), 0.036, 0.05, 0.085, 14, "terracota", tapa0=False)
+    P.tronco((x, Y, z + 0.075), 0.053, 0.053, 0.018, 14, "terracota", tapa0=False)   # borde
+    P.tronco((x, Y, z + 0.082), 0.047, 0.047, 0.002, 14, "tierra", tapa0=False)
+    P = Q
     zt = z + 0.085
     if tipo == "mata":
         for dx, dy, dz, r, m in ((0, 0, 0.06, 0.06, "hoja"), (0.04, -0.02, 0.04, 0.042, "hoja_oscura"),
@@ -62,9 +74,15 @@ def maceta(P, x, tipo):
 
 def construir(col):
     P = comun.Pieza()
-    for x, tipo in MACETAS:
-        maceta(P, x, tipo)
-    return {"fijo": [P.objeto("Macetas", col)]}
+    plantas = []
+    for k, (x, tipo) in enumerate(MACETAS, start=1):
+        T, Q = comun.Pieza(), comun.Pieza()
+        maceta(T, x, tipo, Q)
+        comun.incrustar(P, T, comun.en_punto((x, Y, Z_ALFEIZAR), K))
+        Qk = comun.Pieza()
+        comun.incrustar(Qk, Q, comun.en_punto((x, Y, Z_ALFEIZAR), K))
+        plantas.append(comun.marcar(Qk.objeto(f"planta_{k}", col), GRUPO_PLANTA + k))
+    return {"fijo": [P.objeto("Macetas", col)] + plantas}
 
 
 if not globals().get("SOLO_DEFINIR"):

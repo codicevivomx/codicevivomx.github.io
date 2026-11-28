@@ -236,11 +236,12 @@ const trisDiorama = estilizarDiorama(diorama);
 
 // Cámara: encuadra los vértices reales (del garaje o del rincón) vistos desde DIR.
 // Banco + tablero de sombras: solo los vértices de esa zona del muro del fondo (ejes de three).
-function recorteBanco(p) { return p.x > -2.0 && p.x < 2.0 && p.z < -2.2 && p.y < 2.45; }
+// Lote 2.7: banco y tablero de 3.2 m centrados en x 0.8, contra el muro del fondo (z −2.5); ver zonas.json.
+function recorteBanco(p) { return p.x > -1.1 && p.x < 2.7 && p.z < -1.55 && p.y < 2.5; }
 function encuadre(raices, filtro = null) {
   const caja = new THREE.Box3();
   raices.forEach((r) => caja.expandByObject(r));
-  if (filtro) caja.set(new THREE.Vector3(-2, 0, -3), new THREE.Vector3(2, 2.45, -2.2));
+  if (filtro) caja.set(new THREE.Vector3(-1.1, 0, -2.5), new THREE.Vector3(2.7, 2.5, -1.55));
   const centro = caja.getCenter(new THREE.Vector3());
   camara.position.copy(centro).addScaledVector(DIR, 60);
   camara.lookAt(centro);

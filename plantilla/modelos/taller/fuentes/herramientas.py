@@ -18,8 +18,11 @@ Materiales por nombre: los de paleta (lejos) o los de HEROE (héroe; «esfera_cr
 import bmesh
 from math import cos, sin, pi, radians, atan2
 from mathutils import Vector, Matrix
+import importlib
+import escala as E
+importlib.reload(E)
 
-ESCALA = 1.75                       # = tablero-sombras.ESCALA_REAL
+ESCALA = E.ESCALA_HERRAMIENTAS      # = tablero-sombras.ESCALA_REAL (lote 2.7: 2.1×)
 ORIGEN_Z = 0.008                    # profundidad local del origen (centro aproximado del cuerpo)
 # Medidas reales
 CRONO = {"r": 0.0275, "alto": 0.0125, "r_esfera": 0.0235, "z_esfera": 0.0115}
@@ -150,7 +153,9 @@ def girar(pts, ang):
 
 
 # ---------------------------------------------------------------- las tres herramientas
-def cronometro(P, detalle):
+def cronometro(P, detalle, A=None):
+    """A: pieza aparte para la aguja (cronometro_aguja, pivote en el centro de la carátula); sin A va en P."""
+    A = A or P
     d = CRONO
     n = 128 if detalle else 24
     r, h = d["r"], d["alto"]
@@ -164,9 +169,9 @@ def cronometro(P, detalle):
         torno(P, [(0.0242, h - 0.0003), (0.020, h + 0.0016), (0.012, h + 0.0030), (0.0, h + 0.0034)], n, "cristal")
         # Manecillas: segundero (30 s por vuelta) apuntando a 7.3 s y minutero del contador a 1.5 min.
         z = d["z_esfera"]
-        prisma(P, girar(aguja(0.0222, 0.0065, 0.0011), 7.3 / 30 * 360), z + 0.0010, z + 0.0013, "aguja_roja")
-        disco(P, (0, 0), 0.0013, z + 0.0016, 16, "aguja_roja")
-        torno(P, [(0.0013, z + 0.0006), (0.0013, z + 0.0016)], 16, "aguja_roja")
+        prisma(A, girar(aguja(0.0222, 0.0065, 0.0011), 7.3 / 30 * 360), z + 0.0010, z + 0.0013, "aguja_roja")
+        disco(A, (0, 0), 0.0013, z + 0.0016, 16, "aguja_roja")
+        torno(A, [(0.0013, z + 0.0006), (0.0013, z + 0.0016)], 16, "aguja_roja")
         prisma(P, girar(aguja(0.0052, 0.0012, 0.0007), 1.5 / 15 * 360), z + 0.0004, z + 0.0006, "tinta",
                c=(0, -0.0105))
         disco(P, (0, -0.0105), 0.0007, z + 0.0007, 12, "tinta")
@@ -186,8 +191,9 @@ def cronometro(P, detalle):
             a = 2 * pi * k / 6
             P.viga((0.019 * sin(a), 0.019 * cos(a), h + 0.0006), (0.0235 * sin(a), 0.0235 * cos(a), h + 0.0006),
                    0.0012, 0.0004, "tinta")
-        P.viga((0, 0, h + 0.0009), (0.0222 * sin(radians(88)), 0.0222 * cos(radians(88)), h + 0.0009), 0.001, 0.0004,
+        A.viga((0, 0, h + 0.0009), (0.0222 * sin(radians(88)), 0.0222 * cos(radians(88)), h + 0.0009), 0.0012, 0.0005,
                "coral")
+        A.tronco((0, 0, h + 0.0004), 0.0016, 0.0016, 0.0009, 8, "coral")
         P.tronco((0, r - 0.0005, 0.006), 0.0024, 0.0024, 0.0035, 8, "cromo", eje="Y")
         P.tronco((0, r + 0.003, 0.006), 0.0044, 0.0044, 0.0045, 10, "cromo", eje="Y")
         P.toro((0, r + 0.0063, 0.006), 0.0103, 0.0016, "cromo", n=14, m=4)
@@ -205,7 +211,7 @@ def _torno_y(P, perfil, n, mat, c):
     P._agregar(bm)
 
 
-def computadora(P, detalle):
+def computadora(P, detalle, A=None):
     d = COMPU
     w, h, g, r = d["ancho"], d["alto"], d["grueso"], d["radio"]
     pw, ph = d["pant"]
@@ -273,7 +279,9 @@ def correa(P, ancho, y0, largo, z, grueso, detalle, hebilla=False):
                   "correa_canto", c=(0, yh, 0))
 
 
-def altimetro(P, detalle):
+def altimetro(P, detalle, A=None):
+    """A: pieza aparte para la aguja (altimetro_aguja, pivote en el centro de la carátula); sin A va en P."""
+    A = A or P
     d = ALTI
     r, rb, re, ze, h = d["r"], d["r_bisel"], d["r_esfera"], d["z_esfera"], d["alto"]
     n = 160 if detalle else 24
@@ -291,10 +299,10 @@ def altimetro(P, detalle):
         torno(P, [(re + 0.0004, h - 0.0013), (0.020, h - 0.0005), (0.0, h - 0.0001)], n, "cristal")
         # Aguja blanca con punta coral (marca 2 350 m) y contrapeso.
         ang = 2350 / 4000 * 360
-        prisma(P, girar(aguja(0.0235, 0.0075, 0.0018), ang), ze + 0.0008, ze + 0.0012, "aguja_blanca")
-        prisma(P, girar([(0, 0.0235), (-0.0006, 0.0185), (0.0006, 0.0185)], ang), ze + 0.0012, ze + 0.0013, "aguja_roja")
-        disco(P, (0, 0), 0.0019, ze + 0.0016, 20, "carcasa")
-        torno(P, [(0.0019, ze + 0.0006), (0.0019, ze + 0.0016)], 20, "carcasa")
+        prisma(A, girar(aguja(0.0235, 0.0075, 0.0018), ang), ze + 0.0008, ze + 0.0012, "aguja_blanca")
+        prisma(A, girar([(0, 0.0235), (-0.0006, 0.0185), (0.0006, 0.0185)], ang), ze + 0.0012, ze + 0.0013, "aguja_roja")
+        disco(A, (0, 0), 0.0019, ze + 0.0016, 20, "carcasa")
+        torno(A, [(0.0019, ze + 0.0006), (0.0019, ze + 0.0016)], 20, "carcasa")
         # Orejas de la correa.
         for s in (1, -1):
             P.rango(-d["correa"] / 2 - 0.0015, d["correa"] / 2 + 0.0015, s * (r - 0.004) - 0.004, s * (r - 0.004) + 0.004,
@@ -308,11 +316,13 @@ def altimetro(P, detalle):
             P.viga((0.020 * sin(a), 0.020 * cos(a), h + 0.0006), (0.026 * sin(a), 0.026 * cos(a), h + 0.0006), 0.0012,
                    0.0004, "crema")
         a = radians(2350 / 4000 * 360)
-        P.viga((0, 0, h + 0.0009), (0.0235 * sin(a), 0.0235 * cos(a), h + 0.0009), 0.0016, 0.0004, "crema")
+        A.viga((0, 0, h + 0.0009), (0.0235 * sin(a), 0.0235 * cos(a), h + 0.0009), 0.0018, 0.0005, "crema")
+        A.tronco((0, 0, h + 0.0004), 0.0022, 0.0022, 0.0009, 8, "carcasa_borde")
     correa(P, d["correa"], r - 0.004, d["largo_correa"], 0.0025, 0.0035, detalle, hebilla=True)
 
 
 CONSTRUIR = {"cronometro": cronometro, "computadora": computadora, "altimetro": altimetro}
+CON_AGUJA = {"cronometro": CRONO["z_esfera"], "altimetro": ALTI["z_esfera"]}   # aguja suelta: z local de su pivote
 
 
 def a_tablero(ob, x, z, y_cara, separacion):
@@ -323,6 +333,11 @@ def a_tablero(ob, x, z, y_cara, separacion):
         v.co = Vector((x + ESCALA * lx, y_cara - separacion - ESCALA * lz, z + ESCALA * ly))
     ob.data.update()
     return ob
+
+
+def pivote_aguja(nombre, x, z, y_cara, separacion):
+    """Centro de la carátula (mundo): pivote de «<nombre>_aguja»; gira alrededor de −y de Blender (+z de three)."""
+    return Vector((x, y_cara - separacion - ESCALA * CON_AGUJA[nombre], z))
 
 
 def origen(x, z, y_cara, separacion):

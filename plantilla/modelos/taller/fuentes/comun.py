@@ -423,6 +423,24 @@ def leer_args(etapas):
     return etapa, exportar
 
 
+def incrustar(P, T, matriz):
+    """Mete la pieza T (otra Pieza) en P transformada por «matriz» (4 × 4), con sus colores.
+    Lote 2.7: agrandar objetos a escala de juguete sobre su base, girar siluetas, etc."""
+    bm = T.bm
+    bm.transform(matriz)
+    for f in bm.faces:
+        f.material_index = P.mi(T.mats[f.material_index])
+    P._agregar(bm)
+    T.bm = bmesh.new()
+
+
+def en_punto(c, k, giro_z=0.0):
+    """Matriz que escala k (número o (kx, ky, kz)) y gira giro_z (°) alrededor del punto c."""
+    ks = (k, k, k) if isinstance(k, (int, float)) else k
+    S = Matrix.Diagonal((*ks, 1.0))
+    return Matrix.Translation(Vector(c)) @ Matrix.Rotation(radians(giro_z), 4, "Z") @ S @ Matrix.Translation(-Vector(c))
+
+
 def triangulos(ob, dg=None):
     dg = dg or bpy.context.evaluated_depsgraph_get()
     oe = ob.evaluated_get(dg)

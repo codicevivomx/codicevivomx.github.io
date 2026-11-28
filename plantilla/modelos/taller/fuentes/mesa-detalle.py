@@ -30,23 +30,30 @@ if AQUI not in sys.path:
     sys.path.insert(0, AQUI)
 import comun
 importlib.reload(comun)
+import escala as E
+importlib.reload(E)
 
-MESA = (1.8, -0.2)                 # = rincon.MESA (centro de la mesa, Blender)
-H = 0.90                           # cubierta (mesa.H)
-PISO = (1.4, 0.9, 0.40, 0.001)     # parche: medio largo, medio ancho, franja de desvanecido, altura sobre la losa
+MESA = E.MESA                      # = rincon.MESA (centro de la mesa, Blender)
+H = 0.95                           # cubierta (mesa.H, lote 2.7)
+MEDIA = (1.2, 0.625)               # medio largo y medio ancho de la cubierta (mesa.L / 2, mesa.A / 2)
+K = E.JUGUETE                      # objetos de la mesa al 130 %
+PISO = (1.7, 1.1, 0.45, 0.001)     # parche: medio largo, medio ancho, franja de desvanecido, altura sobre la losa
 GRUPO_PISO = 5                     # atributo «grupo» del parche (rincon.py lo separa después de hornear)
 # Marcas viejas en la cubierta (coordenadas locales de la mesa: x a lo largo, y hacia el fondo; frente = y < 0).
 MARCAS = {
-    "taza": {"c": (-0.15, -0.33), "r": 0.042, "ancho": 0.0045, "color": (0.80, 0.75, 0.70)},
-    "rayon": {"p0": (0.04, -0.405), "p1": (0.31, -0.365), "ancho": 0.0022, "aclara": 1.13},
-    "tinta": {"c": (-0.27, 0.33), "r": 0.024, "gota": ((-0.235, 0.305), 0.007), "color": (0.42, 0.47, 0.66)},
+    "taza": {"c": (-0.18, -0.41), "r": 0.05, "ancho": 0.005, "color": (0.80, 0.75, 0.70)},
+    "rayon": {"p0": (0.05, -0.51), "p1": (0.38, -0.46), "ancho": 0.0026, "aclara": 1.13},
+    "tinta": {"c": (-0.33, 0.42), "r": 0.03, "gota": ((-0.29, 0.39), 0.009), "color": (0.42, 0.47, 0.66)},
 }
-DESGASTE = {"canto": 0.035, "aclara": 1.12, "frente": 1.0, "fondo": 0.45}   # cantos gastados (más claros)
-TABLAS = 0.20                      # ancho de las tablas de la cubierta (a lo largo de x)
+DESGASTE = {"canto": 0.045, "aclara": 1.12, "frente": 1.0, "fondo": 0.45}   # cantos gastados (más claros)
+TABLAS = 0.25                      # ancho de las tablas de la cubierta (a lo largo de x)
+TRAV = (-0.495, 0.135, 0.205)      # travesaño bajo del frente: y local, z de abajo, z de arriba (mesa.py)
+CORTE_PATA = 0.15                  # aristas gastadas de las patas: debajo de este corte
 
 
 def _transformar(ob, giro_z, pos):
-    ob.data.transform(Matrix.Translation(Vector(pos)) @ Matrix.Rotation(radians(giro_z), 4, "Z"))
+    """Objeto armado a escala real en el origen → agrandado K, girado y puesto en pos."""
+    ob.data.transform(Matrix.Translation(Vector(pos)) @ Matrix.Rotation(radians(giro_z), 4, "Z") @ Matrix.Scale(K, 4))
     return ob
 
 
@@ -70,15 +77,15 @@ def desgaste_metal(mesa):
     bm = bmesh.new()
     bm.from_mesh(me)
     # Corte horizontal de las patas a 13 cm: las aristas de abajo se pintan aparte (no cambia la forma).
-    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0.13), plane_no=(0, 0, 1))
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, CORTE_PATA), plane_no=(0, 0, 1))
     # Travesaño bajo del frente (y ≈ −0.42 local, z 0.14-0.18): cortes en x para dos tramos gastados.
-    trav = [f for f in bm.faces if 0.135 < f.calc_center_median().z < 0.185 and
-            abs(f.calc_center_median().y - (MESA[1] - 0.42)) < 0.03]
-    for x in (-0.34, -0.12, 0.14, 0.38):
+    trav = [f for f in bm.faces if TRAV[1] < f.calc_center_median().z < TRAV[2] and
+            abs(f.calc_center_median().y - (MESA[1] + TRAV[0])) < 0.04]
+    for x in (-0.41, -0.14, 0.17, 0.46):
         g = list({e for f in trav for e in f.edges}) + trav + list({v for f in trav for v in f.verts})
         r = bmesh.ops.bisect_plane(bm, geom=g, plane_co=(MESA[0] + x, 0, 0), plane_no=(1, 0, 0))
-        trav = [f for f in bm.faces if 0.135 < f.calc_center_median().z < 0.185 and
-                abs(f.calc_center_median().y - (MESA[1] - 0.42)) < 0.03]
+        trav = [f for f in bm.faces if TRAV[1] < f.calc_center_median().z < TRAV[2] and
+                abs(f.calc_center_median().y - (MESA[1] + TRAV[0])) < 0.04]
     bm.to_mesh(me)
     bm.free()
     me.update()
@@ -89,11 +96,11 @@ def desgaste_metal(mesa):
         if nombre != "metal_oscuro":
             continue
         diag = abs(n.x) > 0.3 and abs(n.y) > 0.3 and abs(n.z) < 0.4          # bisel vertical de la pata
-        if diag and c.z < 0.13:
+        if diag and c.z < CORTE_PATA:
             gastar.append(p.index)
         x = c.x - MESA[0]
-        en_tramo = (-0.34 < x < -0.12) or (0.14 < x < 0.38)
-        if en_tramo and 0.135 < c.z < 0.185 and abs(c.y - (MESA[1] - 0.42)) < 0.03 and n.z > 0.3 and n.y < -0.2:
+        en_tramo = (-0.41 < x < -0.14) or (0.17 < x < 0.46)
+        if en_tramo and TRAV[1] < c.z < TRAV[2] and abs(c.y - (MESA[1] + TRAV[0])) < 0.04 and n.z > 0.3 and n.y < -0.2:
             gastar.append(p.index)                                           # arista de arriba y del frente
     _recolor(mesa, gastar, "acero_gastado")
     return len(gastar)
@@ -106,8 +113,9 @@ def labio_gastado(lamp, col, g_lamp):
     zb, rb = g_lamp["Z_BOCA"], g_lamp["R_BOCA"]
     bm = bmesh.new()
     bm.from_mesh(me)
-    lab = [f for f in bm.faces if zb - 0.0065 < f.calc_center_median().z < zb + 0.0025 and
-           abs((f.calc_center_median().xy - Vector(MESA)).length - (rb + 0.004)) < 0.0015]
+    rl = rb + g_lamp["LABIO"]
+    lab = [f for f in bm.faces if zb - 0.0085 < f.calc_center_median().z < zb + 0.0035 and
+           abs((f.calc_center_median().xy - Vector(MESA)).length - rl) < 0.0015]
     bmesh.ops.delete(bm, geom=lab, context="FACES")
     bm.to_mesh(me)
     bm.free()
@@ -115,9 +123,9 @@ def labio_gastado(lamp, col, g_lamp):
     n = 72
     chips = {4, 5, 23, 32, 33, 52, 66}       # despostilladas: pocas y sueltas (2 cm cada una)
     tmp = bmesh.new()
-    r = rb + 0.004
-    a0 = [tmp.verts.new((MESA[0] + r * cos(2 * pi * k / n), MESA[1] + r * sin(2 * pi * k / n), zb - 0.006)) for k in range(n)]
-    a1 = [tmp.verts.new((MESA[0] + r * cos(2 * pi * k / n), MESA[1] + r * sin(2 * pi * k / n), zb + 0.002)) for k in range(n)]
+    r = rl
+    a0 = [tmp.verts.new((MESA[0] + r * cos(2 * pi * k / n), MESA[1] + r * sin(2 * pi * k / n), zb - 0.008)) for k in range(n)]
+    a1 = [tmp.verts.new((MESA[0] + r * cos(2 * pi * k / n), MESA[1] + r * sin(2 * pi * k / n), zb + 0.003)) for k in range(n)]
     for k in range(n):
         f = tmp.faces.new((a0[k], a0[(k + 1) % n], a1[(k + 1) % n], a1[k]))
         f.material_index = P.mi("acero_gastado" if k in chips else "esmalte")
@@ -150,7 +158,7 @@ def libreta(col):
     P.caja((0, 0, 0.01375), (l, a, 0.0015), "manta", bisel=0.0006)                            # tapa de arriba
     P.caja((-l / 2 + 0.006, 0, 0.0075), (0.012, a, 0.0135), "manta", bisel=0.002)             # lomo
     P.caja((l / 2 - 0.028, 0, 0.0075), (0.005, a + 0.002, 0.0155), "tinta", bisel=0.0012)     # liga
-    return _transformar(P.objeto("Libreta", col), 6, (*_local(-0.53, 0.09), H))
+    return _transformar(P.objeto("Libreta", col), 6, (*_local(-0.64, 0.11), H))
 
 
 def lapiz_carpintero(col):
@@ -159,7 +167,7 @@ def lapiz_carpintero(col):
     P.caja((0, 0, 0.0035), (L, 0.012, 0.007), "caja_herr", bisel=0.0018)
     P.tronco((L / 2, 0, 0.0035), 0.0045, 0.0018, 0.022, 6, "madera_bisel", tapa0=False, tapa1=True, eje="X")
     P.caja((L / 2 + 0.024, 0, 0.0035), (0.004, 0.003, 0.0016), "tinta")                       # mina plana
-    return _transformar(P.objeto("Lapiz", col), 96, (*_local(-0.375, 0.065), H))
+    return _transformar(P.objeto("Lapiz", col), 96, (*_local(-0.44, 0.08), H))
 
 
 def regla(col):
@@ -170,7 +178,7 @@ def regla(col):
         x = -L / 2 + 0.008 + k * 0.0095
         largo = 0.011 if k % 10 == 0 else (0.007 if k % 5 == 0 else 0.004)
         P.caja((x, -A / 2 + 0.001 + largo / 2, G + 0.0001), (0.0006, largo, 0.0002), "regla_marca")
-    return _transformar(P.objeto("Regla", col), -3, (*_local(-0.60, -0.31), H))
+    return _transformar(P.objeto("Regla", col), -3, (*_local(-0.72, -0.39), H))
 
 
 def lata(col):
@@ -192,7 +200,7 @@ def lata(col):
         p2 = p1 + d * 0.016
         P.viga(p1, p2, 0.005, 0.005, "madera_bisel")                                          # punta afilada
         P.viga(p2, p2 + d * 0.005, 0.002, 0.002, "tinta")                                      # mina
-    return _transformar(P.objeto("Lata", col), 0, (*_local(-0.83, 0.30), H))
+    return _transformar(P.objeto("Lata", col), 0, (*_local(-0.99, 0.38), H))
 
 
 def parche_piso(col):
@@ -228,8 +236,9 @@ def construir(col):
     desgaste_metal(mesa)
     labio = labio_gastado(lamp, col, g_lamp)
     objetos = [libreta(col), lapiz_carpintero(col), regla(col), lata(col)]
-    for o in [mesa, lamp, labio] + objetos:
+    for o in [mesa] + objetos:
         comun.marcar(o, 0)
+    comun.marcar(labio, g_lamp["GRUPO_COLGANTE"])          # el labio se mece con la pantalla (lampara_colgante)
     return {"fijo": [mesa, lamp, labio] + objetos, "piso": [parche_piso(col)]}
 
 

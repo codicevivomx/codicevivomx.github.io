@@ -342,6 +342,41 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
   1 020 triángulos (antes 1 964). fps sin medir en navegador real.
   Pendiente (claude.ai): en `taller/taller.js` la ficha `velocimetro` → `computadora` y, si se quiere, cargar
   `herramientas-heroe.glb` + `entorno.webp` al entrar a la zona Herramientas (como la mesa de detalle).
+  → Hecho por claude.ai (commit `879cdb8`: héroe, acercamiento, fichas reales, texturas, estilo ilustrado, brinco).
+- [x] Taller · lote 2.7 «escala de juguete + vida» (rama `taller/lote-2-7` desde `taller/lote-2-6`, 28-nov-2026, **en
+  espera de OK de Gato**). Cuarto más chico y objetos más grandes y gorditos (sin caricatura):
+  · `fuentes/escala.py` (nuevo): una sola fuente del cuarto y de la disposición. Garaje de 10 × 5 (x −5…5, y −2.5…2.5
+    de Blender = z de three), muros de 3.0, tirante a 2.8, cumbrera a 3.4; tapanco a 1.6 m con barandal de 0.8;
+    portón de 4.0 × 2.3; ventanas a 2.5 m. Mismo orden de zonas. `JUGUETE = 1.3`. Piso, cascarón, cerchas, portón,
+    lámpara y todos los muebles leen de aquí.
+  · Muebles al ~130 %: mesa de 2.4 × 1.25 × 0.95 con cubierta de 9 cm y canto redondo de 3.5 cm, patas de 9 cm;
+    banco de 3.2 m con cubierta de 8.5 cm; anaquel de 1.8 × 2.0; pizarrón al 120 %; tapanco con losa de 16 cm, postes
+    y pasamanos gorditos; lámpara de 60 cm de boca; llantas gorditas; lonas, estantes y corcho más grandes; tornillo,
+    caja, PC, macetas y objetos de la mesa al 130 % (`comun.incrustar` + `comun.en_punto`: se agrandan sobre su base).
+    Herramientas del tablero a 2.1× (antes 1.75×; mismos datos y carátulas), tablero de 3.2 × 1.35. Diorama al 125 %
+    (escala del nodo raíz).
+  · Objetos sueltos para animar (pivote en su lugar, mismo atlas de luz):
+    `lampara_colgante` (pantalla + cable + foco + labio; pivote en el techo, en `rincon-mesa.glb` y en
+    `mesa-detalle.glb`, mismo lugar), `helice` (en `diorama-caida-libre.glb`; pivote en su eje, extras `eje` en ejes de
+    three; sale del nodo `Helice` de `caida-libre/avioneta.glb` sin tocar ese archivo), `planta_1…3` (en
+    `mobiliario.glb`; pivote en la base), `cronometro_aguja` y `altimetro_aguja` (hijas de su herramienta, pivote en el
+    centro de la carátula, extras `eje` [0, 0, 1]; en `herramientas-tablero.glb` y en `herramientas-heroe.glb`, mismo
+    punto).
+  · `zonas.json` (nuevo, lo escribe `rincon.py`): caja del garaje, mesa, ancla del diorama, tablero y cada
+    herramienta, pizarrón, biblioteca, historia, próximamente (robótica y química), portón, corcho y pivotes de lo animable,
+    en ejes de three.
+  · Horneado: gemela y lonas FUERA del render mientras se hornea lo demás (el pase AO ignoraba la transparencia y
+    dejaba manchas: p. ej. la libreta sobre la mesa de lejos). Luces recolocadas al cuarto; cielo 3 600 W, ventanas
+    280 W y rebote 330 W (el portón es más chico). Sonda: piso al centro 1.03 (antes 1.09), bajo la mesa 0.026 / 0.022
+    (garaje / detalle). `mesa-detalle-luz.webp` a calidad 72 (`CALIDAD_POR_ATLAS`): 215 KB.
+  · Regenerados: todos los .glb y atlas, `mesa-detalle`, `herramientas-heroe`, `diorama-caida-libre` y `entorno.webp`.
+    Capturas: `garaje.png`, `rincon-mesa.png`, `mesa-detalle.png`, `banco-tablero.png`, `herramientas-heroe.png`.
+  Números (ver.html): garaje base **25 draw calls, 28 106 triángulos** (presupuesto ≤ 25 / < 50 k; las agujas, las
+  plantas y la lámpara sueltas suman 6 llamadas). Mesa de detalle: 3 448 triángulos, 3 draw calls (mesa, parche,
+  lámpara), atlas 215 KB. Héroe: 18 350 triángulos, **8 draw calls** (6 + 2 agujas sueltas: se pasa de 6 por pedir
+  las agujas aparte), texturas 112 KB. fps sin medir en navegador real.
+  Pendiente (claude.ai): que `taller/taller.js` lea sus encuadres de `zonas.json` (las coordenadas viejas de ZONAS ya
+  no coinciden con el garaje de 10 × 5), y animar `lampara_colgante`, `helice`, `planta_k` y las agujas.
 - [x] Láminas 2.0, piloto tiro parabólico (17-nov-2026, ronda 1, **en espera de OK de Gato**). Diseño: `docs/diseno-laminas-2.md`.
   Piezas compartidas en `plantilla/laminas2/` (módulos ES + `laminas2.css` + `fuentes/caveat-700.woff2`): `tiempo.js`,
   `prediccion.js`, `cuaderno.js`, `herramientas.js`, `escenas.js` (selector + ayudantes de tinta), `practica.js` (motor de retos

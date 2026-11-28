@@ -42,6 +42,8 @@ SIN_CONTORNO = re.compile(r"interior|cuerda|costura|hebilla|reloj_|slider_borde|
 
 LADO, ALTO = 0.55, 0.07
 ESCALA = 1 / 20
+JUGUETE = 1.25                     # lote 2.7: el diorama entero al 125 % (escala del nodo raíz) para la mesa nueva
+HELICE = "Helice"                  # nodo de avioneta.glb (caída libre, sin tocar): su malla sale como «helice»
 # Avioneta de 3/4: nariz hacia +X (abajo a la derecha en la vista del rincón) y la puerta (lado -X del
 # .glb) hacia -Y, a 45° de la cámara: así el ala alta no tapa la puerta ni al maniquí. Nariz 4° arriba.
 # Origen del .glb = centro de masa.
@@ -138,17 +140,43 @@ def soporte(P):
     P.tronco((0, 0, ALTO + 0.006), 0.004, 0.004, tope - ALTO - 0.006, 8, "gris_oscuro", tapa1=False)
 
 
+def helice_suelta(objs, col, dg):
+    """Congela la hélice aparte: un objeto «helice» con el origen en su eje (el nodo «Helice» del .glb).
+    Devuelve (objeto, eje en ejes de Blender): la dirección de la nariz (−y del .glb importado) con la pose del diorama."""
+    hel = objs
+    if not hel:
+        return None, None
+    m = m_avioneta()
+    c = m @ hel[0].parent.matrix_world.translation
+    eje = (m.to_3x3() @ Vector((0, -1, 0))).normalized()
+    piezas = congelar(hel, m, col, dg)
+    ob = comun.unir(piezas, "helice") if len(piezas) > 1 else piezas[0]
+    if ob.matrix_basis != Matrix.Identity(4):
+        ob.data.transform(ob.matrix_basis)
+        ob.matrix_basis = Matrix.Identity(4)
+    ob.name = ob.data.name = "helice"
+    ob.data.transform(Matrix.Translation(-c))
+    ob.location = c
+    return ob, eje
+
+
 def construir(col, etapa, dg_vl):
     n = ETAPAS.index(etapa)
     P = comun.Pieza()
     base(P)
     piezas = []
+    global HELICE_OB, HELICE_EJE
+    HELICE_OB = HELICE_EJE = None
     if n >= 1:
         soporte(P)
         objs = importar(os.path.join(CAIDA, "avioneta.glb"))
         dg_vl.update()
+        hel = [o for o in objs if o.parent is not None and o.parent.name.startswith(HELICE)]
+        objs = [o for o in objs if o not in hel]
+        HELICE_OB, HELICE_EJE = helice_suelta(hel, col, dg_vl.depsgraph)
         piezas += congelar(objs, m_avioneta(), col, dg_vl.depsgraph,
-                           quitar=lambda o: o.parent is not None and o.parent.name.startswith("Puerta"))
+                           quitar=lambda o: o.parent is not None and (o.parent.name.startswith("Puerta")
+                                                                      or o.parent.name.startswith(HELICE)))
     if n >= 2:
         objs = importar(os.path.join(CAIDA, "paracaidista.glb"))
         arm = next(o for o in objs if o.type == "ARMATURE")
@@ -204,9 +232,17 @@ def main():
     col.objects.link(raiz)
     for o in (malla, det):
         o.parent = raiz
+    if HELICE_OB:
+        comun.a_paleta(HELICE_OB, mat, por_nombre=PALETA)
+        if "detalle" in HELICE_OB.data.attributes:
+            HELICE_OB.data.attributes.remove(HELICE_OB.data.attributes["detalle"])
+        HELICE_OB.parent = raiz
+        e = HELICE_EJE
+        HELICE_OB["eje"] = [round(e.x, 4), round(e.z, 4), round(-e.y, 4)]     # eje de giro en ejes de three (local)
+    raiz.scale = (JUGUETE, JUGUETE, JUGUETE)
     vl.update()
     dg = vl.depsgraph
-    tri = {o.name: comun.triangulos(o, dg) for o in (malla, det)}
+    tri = {o.name: comun.triangulos(o, dg) for o in (malla, det) + ((HELICE_OB,) if HELICE_OB else ())}
     info = {"etapa": etapa, "triangulos": tri, "total": sum(tri.values())}
     if exportar:
         ruta = os.path.join(comun.SALIDA, NOMBRE + ".glb")

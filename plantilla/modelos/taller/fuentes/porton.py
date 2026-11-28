@@ -31,13 +31,15 @@ if AQUI not in sys.path:
     sys.path.insert(0, AQUI)
 import comun
 importlib.reload(comun)
+import escala as E
+importlib.reload(E)
 
 N_PANELES = 6
-ANCHO, ALTO_CLARO = 4.8, 2.7
+ANCHO, ALTO_CLARO = E.CLARO_ANCHO, E.CLARO_ALTO          # lote 2.7: escala.py
 H = ALTO_CLARO / N_PANELES          # 0.45 m
 GRUESO = 0.045
-X_PLANO = 5.82                      # plano de los paneles cerrados (detrás del marco, entre las guías)
-TAMBOR = (5.45, 3.30)               # eje del tambor (x, z): cascaron.TAMBOR
+X_PLANO = E.X_PLANO_PORTON          # plano de los paneles cerrados (detrás del marco, entre las guías)
+TAMBOR = E.TAMBOR[:2]               # eje del tambor (x, z)
 APOTEMA = H / (2 * tan(pi / 6))     # rollo: hexágono de lado H alrededor del eje
 
 

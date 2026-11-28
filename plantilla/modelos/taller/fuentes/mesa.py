@@ -11,8 +11,9 @@ La salida (rincon-mesa.glb, horneado, PNG) la hace rincon.py, que llama a constr
 En vivo (MCP de Blender) se ejecuta este mismo archivo con ETAPA en el namespace.
 Arma la escena «Taller_mesa»; no toca otras escenas.
 
-Mesa de 2 × 1 × 0.9 m centrada en el origen: cubierta de roble claro de 4.5 cm con canto redondo de 1.8 cm (3 segmentos), patas de
-tubo cuadrado de 5 cm, bastidor y entrepaño abajo, tapete de corte verde de 90 × 60 cm con retícula.
+Lote 2.7 «escala de juguete»: mesa de 2.4 × 1.25 × 0.95 m centrada en el origen, cubierta de roble claro de 9 cm con
+canto redondo de 3.5 cm (4 segmentos), patas cortas y robustas de tubo de 9 cm con bisel de 2 cm, bastidor y entrepaño
+gruesos, tapete de corte verde de 110 × 75 cm con retícula (las líneas siguen a 10 cm: el tapete es real).
 TAPETE (centro) es donde rincon.py pone el diorama (nodo «ancla_diorama»).
 """
 import bpy, os, sys, importlib
@@ -28,10 +29,13 @@ import comun
 importlib.reload(comun)
 
 ETAPAS = ["cubierta", "patas", "bastidor", "tapete"]
-L, A, H = 2.0, 1.0, 0.90           # largo (x), ancho (y), alto
-G = 0.045                          # grueso de la cubierta
-PATA, DENTRO = 0.05, 0.08          # tubo cuadrado y distancia del canto de la cubierta al eje de la pata
-TAPETE = (0.42, 0.04, 0.90, 0.60)  # centro x, centro y, largo, ancho
+L, A, H = 2.4, 1.25, 0.95          # largo (x), ancho (y), alto
+G = 0.09                           # grueso de la cubierta (juguete: gordita)
+BISEL, SEG = 0.035, 4              # canto redondo de la cubierta
+PATA, DENTRO = 0.09, 0.13          # tubo cuadrado y distancia del canto de la cubierta al eje de la pata
+PERFIL = (0.05, 0.08)              # bastidor: grueso, alto
+Z_TRAV, TRAV = 0.17, (0.05, 0.06)  # travesaños del entrepaño: altura del centro, grueso, alto
+TAPETE = (0.52, 0.05, 1.10, 0.75)  # centro x, centro y, largo, ancho
 G_TAPETE = 0.003
 Z_TAPETE = H + G_TAPETE            # cara de arriba del tapete: ahí se apoya el diorama
 
@@ -39,26 +43,26 @@ Z_TAPETE = H + G_TAPETE            # cara de arriba del tapete: ahí se apoya el
 def construir(col, etapa=ETAPAS[-1]):
     n = ETAPAS.index(etapa)
     P = comun.Pieza()
-    P.caja((0, 0, H - G / 2), (L, A, G), "madera", bisel=0.018, mat_canto="madera_canto", segmentos=3,
+    P.caja((0, 0, H - G / 2), (L, A, G), "madera", bisel=BISEL, mat_canto="madera_canto", segmentos=SEG,
            mat_bisel="madera_bisel")                       # canto redondo que atrapa la luz
     px, py = L / 2 - DENTRO, A / 2 - DENTRO
     z_bajo = H - G                                            # cara de abajo de la cubierta
     if n >= 1:
         for sx in (-1, 1):
             for sy in (-1, 1):
-                P.caja((sx * px, sy * py, (z_bajo - 0.012) / 2 + 0.012), (PATA, PATA, z_bajo - 0.012),
-                       "metal_oscuro", bisel=0.004)
-                P.caja((sx * px, sy * py, 0.006), (0.07, 0.07, 0.012), "tinta", bisel=0.003,
+                P.caja((sx * px, sy * py, (z_bajo - 0.018) / 2 + 0.018), (PATA, PATA, z_bajo - 0.018),
+                       "metal_oscuro", bisel=0.02)
+                P.caja((sx * px, sy * py, 0.009), (0.12, 0.12, 0.018), "tinta", bisel=0.008,
                        sin_abajo=True)   # regatón
     if n >= 2:
         # Bastidor bajo la cubierta y travesaños del entrepaño (perfil de 4 × 3 cm).
-        for z, alto in ((z_bajo - 0.03, 0.06), (0.16, 0.04)):
+        for z, (g, alto) in ((z_bajo - PERFIL[1] / 2, PERFIL), (Z_TRAV, TRAV)):
             for sy in (-1, 1):
-                P.caja((0, sy * py, z), (2 * px - PATA, 0.03, alto), "metal_oscuro", bisel=0.003)
+                P.caja((0, sy * py, z), (2 * px - PATA, g, alto), "metal_oscuro", bisel=0.008)
             for sx in (-1, 1):
-                P.caja((sx * px, 0, z), (0.03, 2 * py - PATA, alto), "metal_oscuro", bisel=0.003)
-        P.caja((0, 0, 0.16 + 0.02 + 0.0125), (2 * px - 0.02, 2 * py - 0.02, 0.025), "madera_oscura",
-               bisel=0.006, mat_canto="madera_canto")
+                P.caja((sx * px, 0, z), (g, 2 * py - PATA, alto), "metal_oscuro", bisel=0.008)
+        P.caja((0, 0, Z_TRAV + TRAV[1] / 2 + 0.02), (2 * px - 0.02, 2 * py - 0.02, 0.04), "madera_oscura",
+               bisel=0.012, mat_canto="madera_canto")
     if n >= 3:
         cx, cy, tl, ta = TAPETE
         P.caja((cx, cy, H + G_TAPETE / 2), (tl, ta, G_TAPETE), "tapete")
