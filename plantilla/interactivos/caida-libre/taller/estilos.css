@@ -116,9 +116,7 @@ footer{display:flex;align-items:center;gap:10px}footer .eti{color:#3A2A14}
 .estuche{position:relative;width:100%;aspect-ratio:560/440;container-type:inline-size;--tapa:40.91%}
 .estuche::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--tapa));bottom:0;background:url(../../../modelos/mesa/estuche.webp) center/100% 100% no-repeat;pointer-events:none}
 .est-instr{padding-top:32.14%}   /* lugar para la tapa (180/560 del ancho) */
-/* altímetro analógico: descansa sobre la espuma de la tapa, junto al digital */
-.i-altiA{left:74%;top:calc(-1 * var(--tapa) + 9.5%);width:19%}
-.estuche .e-altiA{left:61%;top:calc(-1 * var(--tapa) + 20%)!important;white-space:normal;max-width:24%}
+/* el juego del tablero del taller: cronómetro, computadora de salto y altímetro analógico, cada uno en su hueco */
 /* registrador de cinta: el aparato y la tira que sale sobre la mesa (45 m caben siempre: escala al ancho) */
 .est-registro{grid-column:1/-1;position:relative;background:linear-gradient(#E9E2D2,#DDD3BE);border-radius:10px;padding:8px 10px 10px;
   box-shadow:inset 0 2px 0 rgba(255,255,255,.4),1px 2px 0 #B9AE95,2px 4px 0 #A79C83,8px 14px 16px rgba(0,0,0,.35)}
@@ -141,13 +139,13 @@ footer{display:flex;align-items:center;gap:10px}footer .eti{color:#3A2A14}
 .cota-tramo.s1{--c:#C9971F}.cota-tramo.s2{--c:#2E9A6F}.cota-tramo.s3{--c:#D9694F}
 .estuche svg{position:absolute;height:auto;display:block}
 .i-crono{left:6.82%;top:25.8%;width:27.1%}
-.i-velo{left:37.5%;top:27.5%;width:27.1%}
-.i-alti{left:69.6%;top:28.3%;width:24.3%}
+.i-compu{left:37.5%;top:27.5%;width:27.1%}
+.i-altiA{left:69.63%;top:31.81%;width:24.3%}
 .estuche .etq{position:absolute;top:68.4%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(8.5px,2.05cqw,12px)!important;padding:.25em .55em!important;line-height:1.25;text-align:center}
 /* estuche angosto (celular): las etiquetas pasan debajo del estuche, alineadas con su instrumento */
 
-.e-crono{left:20.4%}.e-velo{left:51.1%}
-.estuche .e-crono,.estuche .e-velo{white-space:normal;max-width:29%}   /* con la vuelta, dos renglones antes que encimarse */.e-alti{left:81.8%;top:71%!important}
+.e-crono{left:20.4%}.e-compu{left:51.1%}
+.estuche .e-crono,.estuche .e-compu,.estuche .e-altiA{white-space:normal;max-width:29%}   /* con la vuelta, dos renglones antes que encimarse */.e-altiA{left:81.8%;top:66%!important;max-width:27%!important}
 .etq{display:inline-block;font:500 12px "Geist Mono",monospace;background:#FFFEFA;padding:3px 8px;border-radius:3px;box-shadow:2px 4px 6px rgba(0,0,0,.35);z-index:2}
 /* regla y lápiz en sus ranuras */
 .t-regla{position:absolute;left:6.4%;top:77%;width:87.1%;height:5.9%;border-radius:2px;--div:9;
@@ -168,8 +166,6 @@ footer{display:flex;align-items:center;gap:10px}footer .eti{color:#3A2A14}
   .estuche{aspect-ratio:400/560;--tapa:32.14%}
   .estuche::before{background-image:url(../../../modelos/mesa/estuche-v.webp)}
   .est-instr{padding-top:45%}
-  .i-altiA{left:66%;top:calc(-1 * var(--tapa) + 3.5%);width:28%}
-  .estuche .e-altiA{left:42%;top:calc(-1 * var(--tapa) + 13%)!important;max-width:38%}
   /* cotas: franja horizontal debajo del video */
   .escena-fila{flex-direction:column;gap:6px}
   .cotas{width:auto;flex-direction:row;padding:4px 14px 18px 14px;font-size:10px}
@@ -182,11 +178,11 @@ footer{display:flex;align-items:center;gap:10px}footer .eti{color:#3A2A14}
   .cota-tramo .rot{left:50%;top:6px;transform:translateX(-50%);text-align:center;white-space:nowrap}
   .cota-tramo.on{border-top-color:var(--c)}
   .i-crono{left:7.27%;top:7.04%;width:37.95%}
-  .i-velo{left:54.78%;top:8.39%;width:37.95%}
-  .i-alti{left:20.49%;top:47.62%;width:34.03%}
+  .i-compu{left:54.78%;top:8.39%;width:37.95%}
+  .i-altiA{left:20.49%;top:50.35%;width:34.03%}
   .estuche .etq{font-size:12px!important;white-space:normal;max-width:44%;transform:translate(-50%,0)}
-  .e-crono{left:26.25%;top:40.7%!important}.e-velo{left:73.75%;top:40.7%!important}
-  .e-alti{left:77%;top:57%!important;max-width:40%!important}
+  .e-crono{left:26.25%;top:40.7%!important}.e-compu{left:73.75%;top:40.7%!important}
+  .e-altiA{left:77%;top:60%!important;max-width:40%!important}
   .t-regla{left:5%;top:84.1%;width:90%;height:5.36%}
   .t-lapiz{left:17.5%;top:91.4%;width:65%}
   .bandeja{padding:14px 12px 16px;gap:12px}

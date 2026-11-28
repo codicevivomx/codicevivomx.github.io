@@ -138,7 +138,10 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
   alti → disco + elástico del altímetro analógico); cronómetro y tapa igual. % de cada hueco (left / top / width):
   h → crono 6.82 / 25.8 / 27.1 · compu 37.5 / 27.5 / 27.1 · altia 69.63 / 31.81 / 24.3;
   v → crono 7.27 / 7.04 / 37.95 · compu 54.78 / 8.39 / 37.95 · altia 20.49 / 50.35 / 34.03.
-  `inst-velo.webp` e `inst-alti.webp` se quedan. Pendiente (claude.ai): `mesa.js`, `index.html`, `estilos.css`, JSON.
+  `inst-velo.webp` e `inst-alti.webp` se quedan.
+  ✓ Hecho (claude.ai, 28-nov-2026): velocímetro → pantalla de la computadora de salto y altímetro digital → altímetro
+  analógico en su hueco (`mesa.js`, `index.html`, `estilos.css`, JSON con `computadoraMax` 80 y textos). Commit
+  «lámina caída libre: pantalla de la computadora + altímetro en su hueco».
   Commit aparte antes: «lámina caída libre: cronómetro a 0.1 s» (cambio de Gato en `mesa.js`).
 - [x] Lámina «El salto» versión cine (rama `lamina/caida-libre-cine`, 25-nov-2026; **aprobada por Gato el 26-nov, lista para publicar**): guion de 9 tomas en el bloque nuevo `taller.cine` del JSON (~45 s sin pausas; establecimiento
   desde la tierra, travelling, rampas tiempo real → cámara lenta ×⅓ → real, tilt down con la tierra al fondo, grúa
