@@ -414,6 +414,19 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
   ≤ 4 / < 25 k / ≤ 300 KB (`TOPE_PAQUETE`: la calidad baja sola hasta caber). fps sin medir en navegador real.
   Pendiente (claude.ai): que la página cambie `Mobiliario_<zona>` + sus lonas y plantas por `detalle-<zona>.glb` al
   entrar a cada zona (con `zonas.json` → `paquetes`).
+- [x] Taller · lote 2.9 «KTX2» (rama `taller/lote-2-8`, 28-nov-2026): **herramienta lista, en pausa**. `fuentes/a-ktx2.sh`
+  (toktx 4.4.2) → 15 `.ktx2` junto a sus `.webp`: 11 luces UASTC + zstd 18 + mipmaps (sRGB, sin RDO: con
+  RDO λ 1 baja solo 20 % y el error máximo sube de 16 a 30 niveles); `detalle-madera|concreto|metal` ETC1S lineal y
+  `entorno` ETC1S sRGB, con mipmaps. Orientación por omisión: `ktx info` → `KTXorientation: rd` en las 15. Entrada:
+  no hay PNG sin pérdida del horneado (`guardar_atlas` escribe webp directo), así que se decodifican los webp a PNG
+  con Pillow en temporal. `paleta.png` intacta. Vendor r187: `KTX2Loader.js`, `utils/WorkerPool.js`,
+  `libs/ktx-parse.module.js`, `libs/zstddec.module.js`, `math/ColorSpaces.js`, `libs/basis/` (transcoder .js + .wasm).
+  Prueba en Chrome (CDP): las 15 cargan con KTX2Loader (BC7 en escritorio), misma orientación que el webp con
+  flipY = false (diferencia media 1–6 niveles; volteada 34–104). Peso y memoria: tabla en `docs/registro-tokens.md`
+  (descarga 2.2 → 25.5 MB; memoria de video 184 → 46 MB). Pendiente (claude.ai): `taller.js` con KTX2Loader.
+  Decisión de Gato: los `.ktx2` no se suben (`*.ktx2` en `.gitignore`; 12× más descarga y la memoria con webp ya
+  está bien gracias a la liberación por zona). Se activa si la memoria pasa de ~250 MB o hay recargas en celulares:
+  correr `a-ktx2.sh` y que la página use KTX2Loader.
 - [x] Láminas 2.0, piloto tiro parabólico (17-nov-2026, ronda 1, **en espera de OK de Gato**). Diseño: `docs/diseno-laminas-2.md`.
   Piezas compartidas en `plantilla/laminas2/` (módulos ES + `laminas2.css` + `fuentes/caveat-700.woff2`): `tiempo.js`,
   `prediccion.js`, `cuaderno.js`, `herramientas.js`, `escenas.js` (selector + ayudantes de tinta), `practica.js` (motor de retos

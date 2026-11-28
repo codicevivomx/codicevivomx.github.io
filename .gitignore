@@ -32,3 +32,6 @@ plantilla/modelos/mesa/fuentes/*.png
 # Python (caché de los scripts de Blender)
 __pycache__/
 *.pyc
+
+# Lote 2.9: texturas KTX2 en pausa (se generan con plantilla/modelos/taller/fuentes/a-ktx2.sh)
+*.ktx2

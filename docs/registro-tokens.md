@@ -50,3 +50,36 @@ Weekly Fable
 56%
 
 | 2026-11-22 → 26 | caida-libre «El salto»: 4 modelos 3D (avioneta, paracaidista, tándem, paracaídas) + lámina taller → versión cine (9 tomas, mesa por estaciones, herramientas renderizadas, registrador de cinta, cotas) | Claude Code · Opus 5.5 | sin medir | sin medir | Sí | 7 rondas de ajustes con capturas; modelos con meshopt (657 → 175 KB); 178 fps escritorio / ~124 emulación de celular |
+
+## Taller · lote 2.9 «KTX2» (28-nov-2026): peso y memoria de video de las texturas
+
+Descarga en KB (archivo). Memoria de video estimada en MB con mipmaps (× 4/3): webp se sube sin comprimir (RGBA8,
+4 B/px); UASTC se transcodifica a ASTC 4×4 o BC7 (1 B/px); ETC1S a BC7 en escritorio (1 B/px) / ETC2 RGB en celular
+(0.5 B/px). Verificado en Chrome de escritorio: las 15 cargan como BC7.
+
+| Archivo | Tamaño | KTX2 | Antes KB (webp) | Después KB (ktx2) | Antes MB video | Después MB video |
+|---|---|---|---:|---:|---:|---:|
+| `garaje-luz` | 2048×2048 | UASTC + zstd | 173 | 2883 | 21.3 | 5.3 |
+| `mobiliario-luz` | 2048×2048 | UASTC + zstd | 284 | 3088 | 21.3 | 5.3 |
+| `lonas-luz` | 1024×1024 | UASTC + zstd | 50 | 827 | 5.3 | 1.3 |
+| `herramientas-luz` | 512×512 | UASTC + zstd | 39 | 231 | 1.3 | 0.3 |
+| `rincon-mesa-luz` | 1024×1024 | UASTC + zstd | 85 | 857 | 5.3 | 1.3 |
+| `mesa-detalle-luz` | 2048×2048 | UASTC + zstd | 210 | 3286 | 21.3 | 5.3 |
+| `detalle-entrada-luz` | 1792×1792 | UASTC + zstd | 293 | 2459 | 16.3 | 4.1 |
+| `detalle-herramientas-luz` | 2048×2048 | UASTC + zstd | 291 | 3417 | 21.3 | 5.3 |
+| `detalle-pizarron-luz` | 2048×2048 | UASTC + zstd | 256 | 3273 | 21.3 | 5.3 |
+| `detalle-biblioteca-luz` | 2048×2048 | UASTC + zstd | 278 | 2767 | 21.3 | 5.3 |
+| `detalle-proximamente-luz` | 2048×2048 | UASTC + zstd | 180 | 2798 | 21.3 | 5.3 |
+| `detalle-madera` | 512×512 | ETC1S | 9 | 33 | 1.3 | 0.3 / 0.2 |
+| `detalle-concreto` | 512×512 | ETC1S | 20 | 57 | 1.3 | 0.3 / 0.2 |
+| `detalle-metal` | 512×512 | ETC1S | 3 | 18 | 1.3 | 0.3 / 0.2 |
+| `entorno` | 1024×512 | ETC1S | 28 | 75 | 2.7 | 0.7 / 0.3 |
+| **Total** | | | **2201** | **26070** | **184.3** | **46.1** / 45.3 |
+
+Lectura: la memoria de video baja 4× (184 → 46 MB), pero la descarga de las luces sube ~12× (UASTC ronda 8 bits/px
+y zstd comprime poco el ruido del horneado). Al abrir el garaje (garaje + mobiliario + lonas + herramientas + rincón)
+serían ~7.7 MB en lugar de ~630 KB. RDO (λ 1) solo quita 20 % y deja escalones; opciones para decidir: luces a
+1024 px en KTX2 (¼ del peso), ETC1S en las luces lejanas, o KTX2 solo en los paquetes de cerca.
+**KTX2 en pausa: se activa si la memoria pasa de ~250 MB o hay recargas en celulares.** Los `.ktx2` no se suben
+(`*.ktx2` en `.gitignore`); se regeneran con `plantilla/modelos/taller/fuentes/a-ktx2.sh`.
+Consumo de la sesión: sin medir.
