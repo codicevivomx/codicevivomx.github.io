@@ -2,7 +2,7 @@
 // Diseño: claude/diseno-taller.md · Tubería de los modelos: plantilla/modelos/taller/ver.html (lotes 2.1-2.3).
 // Zonas con botones y deslizar (riel con snap), intro del portón (primera visita), oclusión dinámica de cerchas,
 // herramientas tocables con ficha, lonas «próximamente», zambullida al diorama → lámina de caída libre y regreso,
-// sonido silenciado al inicio, modo ligero y escala de resolución dinámica. ?prueba muestra fps/draw calls.
+// detalle de la mesa al acercarse (LOD), sonido silenciado al inicio, modo ligero y escala de resolución dinámica. ?prueba muestra fps/draw calls.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -39,9 +39,9 @@ const resMax = () => Math.min(devicePixelRatio || 1, ligero ? 1.5 : 2);
 const escena = new THREE.Scene();
 const DIR = new V3(1, 0.95, 1).normalize();
 const camara = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
-const cam = { objetivo: new V3(), zoom: 1 };
+const cam = { objetivo: new V3(), zoom: 1, dir: DIR.clone() };
 function aplicarCam() {
-  camara.position.copy(cam.objetivo).addScaledVector(DIR, 60);
+  camara.position.copy(cam.objetivo).addScaledVector(cam.dir, 60);
   camara.lookAt(cam.objetivo);
   camara.zoom = cam.zoom;
   camara.updateProjectionMatrix();
@@ -49,14 +49,18 @@ function aplicarCam() {
 const ajuste = (w, h) => Math.min((camara.right - camara.left) / w, (camara.top - camara.bottom) / h);
 
 // Zonas (ejes de three: X a lo largo, fondo -6 · entrada +6; Z a lo ancho, muro del fondo -3).
+// d = dirección de la cámara por zona (inclinación variable): isométrico de lejos; de cerca la cámara «se endereza»:
+// la mesa desde arriba (28°: así la lámpara colgante no tapa el diorama; mesa derecha en pantalla) y lo que está en la pared, de frente.
+const dirDe = (x, y, z) => new V3(x, y, z).normalize();
+const CENITAL = dirDe(0, Math.cos(THREE.MathUtils.degToRad(28)), Math.sin(THREE.MathUtils.degToRad(28)));
 const ZONAS = {
-  panorama: { n: "Panorama", t: new V3(0, 1.0, 0), w: 15.5, h: 10.5 },
-  entrada: { n: "Entrada", t: new V3(4.6, 1.4, 0.4), w: 5.6, h: 4.4 },
-  mesa: { n: "Mesa", t: new V3(1.8, 1.0, 0.2), w: 3.4, h: 2.6 },
-  herramientas: { n: "Herramientas", t: new V3(0, 1.55, -2.8), w: 3.3, h: 2.5 },
-  pizarron: { n: "Pizarrón", t: new V3(-2.0, 1.15, -0.6), w: 4.2, h: 3.2 },
-  biblioteca: { n: "Biblioteca", t: new V3(-4.8, 2.75, -1.9), w: 3.6, h: 2.7 },
-  proximamente: { n: "Próximamente", t: new V3(-4.5, 1.0, 1.4), w: 4.8, h: 3.5 },
+  panorama: { n: "Panorama", t: new V3(0, 1.0, 0), w: 15.5, h: 10.5, d: DIR },
+  entrada: { n: "Entrada", t: new V3(4.6, 1.4, 0.4), w: 5.6, h: 4.4, d: DIR },
+  mesa: { n: "Mesa", t: new V3(1.8, 0.95, 0.2), w: 2.5, h: 1.9, d: CENITAL },
+  herramientas: { n: "Herramientas", t: new V3(0, 1.45, -2.75), w: 3.2, h: 2.3, d: dirDe(0, 0.32, 1) },
+  pizarron: { n: "Pizarrón", t: new V3(-1.9, 1.35, 0.5), w: 2.6, h: 2.0, d: dirDe(0.34, 0.3, 0.94) },
+  biblioteca: { n: "Biblioteca", t: new V3(-4.8, 2.75, -1.9), w: 3.6, h: 2.7, d: dirDe(0.6, 1.1, 1) },
+  proximamente: { n: "Próximamente", t: new V3(-4.5, 1.0, 1.4), w: 4.8, h: 3.5, d: DIR },
 };
 const RIEL = ["entrada", "mesa", "herramientas", "pizarron", "biblioteca", "proximamente"];
 const ETIQUETAS = [
@@ -142,6 +146,24 @@ const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const texturas = new THREE.TextureLoader();
 let g = null;               // escenas cargadas
 let matCerchas = [], matLonas = [], matPorton = [], paneles = [], diorama = null, sello = null, ancla = null;
+// Horneado: color de paleta × luz. gltfpack guarda la corrección de UV cuantizado (KHR_texture_transform)
+// solo en la paleta: el lightmap usa esa misma (ver plantilla/modelos/taller/ver.html).
+function horneado(raiz, nombre, luz, transparente = false) {
+  const intensidad = raiz.getObjectByName(nombre)?.userData.intensidad_luz ?? 1;
+  const mats = [];
+  raiz.traverse((o) => {
+    if (!o.isMesh) return;
+    const mapa = o.material.map, lm = luz.clone();
+    lm.flipY = false; lm.colorSpace = THREE.SRGBColorSpace; lm.channel = 1;
+    lm.offset.copy(mapa.offset); lm.repeat.copy(mapa.repeat); lm.rotation = mapa.rotation; lm.center.copy(mapa.center);
+    lm.needsUpdate = true;
+    o.material = new THREE.MeshBasicMaterial({ map: texturaPaleta(mapa), lightMap: lm, transparent: transparente,
+      lightMapIntensity: intensidad * Math.PI });
+    mats.push(o.material);
+  });
+  escena.add(raiz);
+  return mats;
+}
 async function cargarTodo() {
   const lista = ["garaje-cascaron.glb", "cerchas.glb", "porton.glb", "rincon-mesa.glb", "diorama-caida-libre.glb",
     "mobiliario.glb", "lonas.glb", "herramientas-tablero.glb", "garaje-luz.webp", "rincon-mesa-luz.webp",
@@ -151,24 +173,6 @@ async function cargarTodo() {
   const r = await Promise.all(lista.map((n) => marca(n.endsWith(".glb") ? cargador.loadAsync(MODELOS + n) : texturas.loadAsync(MODELOS + n))));
   const [casc, cer, por, rin, dio, mob, lon, her, lGar, lRin, lMob, lLon, lHer] = r;
   g = { casc: casc.scene, cer: cer.scene, por: por.scene, rin: rin.scene, mob: mob.scene, lon: lon.scene, her: her.scene };
-  // Horneado: color de paleta × luz. gltfpack guarda la corrección de UV cuantizado (KHR_texture_transform)
-  // solo en la paleta: el lightmap usa esa misma (ver plantilla/modelos/taller/ver.html).
-  function horneado(raiz, nombre, luz, transparente = false) {
-    const intensidad = raiz.getObjectByName(nombre)?.userData.intensidad_luz ?? 1;
-    const mats = [];
-    raiz.traverse((o) => {
-      if (!o.isMesh) return;
-      const mapa = o.material.map, lm = luz.clone();
-      lm.flipY = false; lm.colorSpace = THREE.SRGBColorSpace; lm.channel = 1;
-      lm.offset.copy(mapa.offset); lm.repeat.copy(mapa.repeat); lm.rotation = mapa.rotation; lm.center.copy(mapa.center);
-      lm.needsUpdate = true;
-      o.material = new THREE.MeshBasicMaterial({ map: texturaPaleta(mapa), lightMap: lm, transparent: transparente,
-        lightMapIntensity: intensidad * Math.PI });
-      mats.push(o.material);
-    });
-    escena.add(raiz);
-    return mats;
-  }
   horneado(g.casc, "Cascaron", lGar);
   matCerchas = horneado(g.cer, "Cerchas", lGar, true);
   horneado(g.rin, "Rincon", lRin);
@@ -203,17 +207,64 @@ function ponerPorton(a) {
 }
 const centroDiorama = () => ancla.localToWorld(new V3(0, 0.2, 0));
 
+// ---------- Detalle por zona (LOD): la mesa de cerca se descarga al entrar a la zona Mesa y se libera al salir ----------
+let det = null, detPromesa = null, detActivo = false;
+const quiereDetalle = () => zona === "mesa" || modo === "zambullida" || modo === "regreso";
+function cargarDetalle() {
+  if (!detPromesa) {
+    detPromesa = Promise.all([cargador.loadAsync(MODELOS + "mesa-detalle.glb"), texturas.loadAsync(MODELOS + "mesa-detalle-luz.webp")])
+      .then(([gd, luz]) => {
+        horneado(gd.scene, "MesaDetalle", luz);
+        // Parche de piso: se desvanece en sus orillas con el alfa por vértice (ver plantilla/modelos/taller/ver.html).
+        gd.scene.getObjectByName("Piso_detalle")?.traverse((o) => {
+          if (!o.isMesh) return;
+          Object.assign(o.material, { transparent: true, vertexColors: true, depthWrite: false }); o.material.needsUpdate = true;
+          o.renderOrder = 1;
+        });
+        gd.scene.visible = false;
+        det = { raiz: gd.scene, ancla: gd.scene.getObjectByName("ancla_diorama") };
+        return det;
+      })
+      .catch(() => { detPromesa = null; return null; });
+  }
+  return detPromesa;
+}
+function liberar(raiz) {
+  // Suelta la memoria de video; si se vuelve a mostrar, three la sube de nuevo (el archivo ya está en caché).
+  raiz.traverse((o) => {
+    if (!o.isMesh) return;
+    o.geometry.dispose();
+    for (const m of [].concat(o.material)) { m.map?.dispose(); m.lightMap?.dispose(); m.dispose(); }
+  });
+}
+function moverDiorama(a) { a.add(diorama); a.add(sello); ancla = a; }
+async function ponerDetalle(si) {
+  if (si === detActivo || !g) return;
+  if (si) {
+    const d = await cargarDetalle();
+    if (!d || detActivo || !quiereDetalle()) return;
+    detActivo = true; d.raiz.visible = true; g.rin.visible = false; moverDiorama(d.ancla);
+  } else {
+    detActivo = false; g.rin.visible = true; moverDiorama(g.rin.getObjectByName("ancla_diorama"));
+    if (det) { det.raiz.visible = false; liberar(det.raiz); }
+  }
+}
+
 // ---------- Cámara: tween, riel y zonas ----------
 let tw = null, modo = "portada", zona = "panorama";
-function irA(t, z, dur, cb) {
-  if (!dur || dur <= 0 || reducir) { tw = null; cam.objetivo.copy(t); cam.zoom = z; aplicarCam(); cb && cb(); return; }
-  tw = { ft: cam.objetivo.clone(), fz: cam.zoom, tt: t.clone(), tz: z, t0: performance.now(), dur, cb };
+const qA = new THREE.Quaternion(), qB = new THREE.Quaternion();
+// Gira la dirección de a hacia b una fracción e (interpolación esférica).
+function mezclarDir(sal, a, b, e) { qA.setFromUnitVectors(a, b); qB.identity().slerp(qA, e); return sal.copy(a).applyQuaternion(qB); }
+function irA(t, z, dur, cb, d = cam.dir) {
+  if (!dur || dur <= 0 || reducir) { tw = null; cam.objetivo.copy(t); cam.zoom = z; cam.dir.copy(d); aplicarCam(); cb && cb(); return; }
+  tw = { ft: cam.objetivo.clone(), fz: cam.zoom, fd: cam.dir.clone(), tt: t.clone(), tz: z, td: d.clone(), t0: performance.now(), dur, cb };
 }
 function pasoTween(ahora) {
   if (!tw) return;
   const k = Math.min(1, (ahora - tw.t0) / tw.dur), e = suave(k);
   cam.objetivo.lerpVectors(tw.ft, tw.tt, e);
   cam.zoom = Math.exp(Math.log(tw.fz) + (Math.log(tw.tz) - Math.log(tw.fz)) * e);
+  mezclarDir(cam.dir, tw.fd, tw.td, e);
   aplicarCam();
   if (k >= 1) { const cb = tw.cb; tw = null; cb && cb(); }
 }
@@ -225,7 +276,8 @@ function marcarZona() {
 function ir(id, instantaneo) {
   if (modo !== "taller") return;
   sfx("clic"); zona = id; marcarZona(); $("#ficha").hidden = true;
-  const z = ZONAS[id]; irA(z.t, ajuste(z.w, z.h), instantaneo ? 0 : 700);
+  const z = ZONAS[id]; irA(z.t, ajuste(z.w, z.h), instantaneo ? 0 : 800, null, z.d);
+  ponerDetalle(id === "mesa");
 }
 function aplicarRiel(s) {
   s = clamp(s, 0, RIEL.length - 1);
@@ -233,6 +285,7 @@ function aplicarRiel(s) {
   const A = ZONAS[RIEL[i]], B = ZONAS[RIEL[i + 1]], za = ajuste(A.w, A.h), zb = ajuste(B.w, B.h);
   cam.objetivo.lerpVectors(A.t, B.t, f);
   cam.zoom = Math.exp(Math.log(za) + (Math.log(zb) - Math.log(za)) * f);
+  mezclarDir(cam.dir, A.d, B.d, f);
   aplicarCam();
 }
 $("#zonas").addEventListener("click", (e) => { const b = e.target.closest("[data-zona]"); if (b) ir(b.dataset.zona); });
@@ -242,13 +295,13 @@ let apertura = 1, intro = null;
 function empezarIntro() {
   const z = ZONAS.entrada; zona = "entrada"; marcarZona();
   apertura = 0; ponerPorton(0);
-  irA(z.t, ajuste(z.w, z.h) * 0.82, 0);
+  irA(z.t, ajuste(z.w, z.h) * 0.82, 0, null, z.d);
   if (ligero || reducir) { terminarIntro(); return; }
   intro = { t0: performance.now() + 450 }; setTimeout(() => sfx("porton"), 450);
 }
 function terminarIntro() {
   intro = null; apertura = 1; ponerPorton(1); guardado.set("cv-taller-intro", true);
-  const z = ZONAS.entrada; irA(z.t, ajuste(z.w, z.h), 500, medirResolucion);
+  const z = ZONAS.entrada; irA(z.t, ajuste(z.w, z.h), 500, medirResolucion, z.d);
 }
 
 // ---------- Zambullida al diorama → lámina, y regreso ----------
@@ -265,9 +318,9 @@ function regresar() {
   if (sesion.get("cv-taller-zambullida") !== "1") return false;
   sesion.set("cv-taller-zambullida", null);
   guardado.set("cv-hecho-caida-libre", true); if (sello) sello.visible = true;
-  zona = "mesa"; marcarZona(); modo = "regreso";
+  zona = "mesa"; marcarZona(); modo = "regreso"; ponerDetalle(true);
   const z = ZONAS.mesa;
-  irA(centroDiorama(), ajuste(z.w, z.h) * 6.5, 0);
+  irA(centroDiorama(), ajuste(z.w, z.h) * 6.5, 0, null, z.d);
   $("#velo").style.opacity = 1;
   requestAnimationFrame(() => velo(0));
   irA(z.t, ajuste(z.w, z.h), ligero || reducir ? 0 : 900, () => { modo = "taller"; aviso("Experimento completado: ya tiene su sello"); });
@@ -294,12 +347,12 @@ function zonaCercana(p) {
 function tocar(x, y) {
   ndc.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2);
   rayo.setFromCamera(ndc, camara);
-  const hit = rayo.intersectObjects([g.her, diorama, g.lon, g.mob, g.rin], true).find((h) => h.object.name !== "contorno");
+  const hit = rayo.intersectObjects([g.her, diorama, g.lon, g.mob, detActivo ? det.raiz : g.rin], true).find((h) => h.object.name !== "contorno");
   if (!hit) return;
   const o = hit.object, p = hit.point;
   const herr = idHerramienta(o);
   if (herr) { if (zona !== "herramientas") ir("herramientas"); abrirFicha(herr); return; }
-  if (esDe(o, diorama) || (esDe(o, g.rin) && Math.hypot(p.x - 1.8, p.z - 0.2) < 1.1 && p.y > 0.85)) {
+  if (esDe(o, diorama) || ((esDe(o, g.rin) || (detActivo && esDe(o, det.raiz))) && Math.hypot(p.x - 1.8, p.z - 0.2) < 1.1 && p.y > 0.85)) {
     if (zona === "mesa") zambullir(); else ir("mesa");
     return;
   }
@@ -358,7 +411,7 @@ function tamano() {
   const w = innerWidth, h = innerHeight, a = w / h, mh = Math.max(6, 8.5 / a);
   renderer.setSize(w, h, false);
   camara.left = -mh * a; camara.right = mh * a; camara.top = mh; camara.bottom = -mh;
-  if (!tw && (modo === "taller" || modo === "portada")) { const z = ZONAS[zona]; cam.objetivo.copy(z.t); cam.zoom = ajuste(z.w, z.h); }
+  if (!tw && (modo === "taller" || modo === "portada")) { const z = ZONAS[zona]; cam.objetivo.copy(z.t); cam.zoom = ajuste(z.w, z.h); cam.dir.copy(z.d); }
   aplicarCam();
   ajustarContorno(renderer, 1.5);
 }
