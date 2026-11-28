@@ -40,6 +40,8 @@
 // Portón: 6 paneles sueltos (sin lightmap: Lambert con una luz sencilla), con sus posiciones cerrado/abierto
 // en los extras. Diorama: toon de 2 tonos + contorno (toon-paleta.js). Cámara ortográfica en dirección (1, 0.95, 1).
 // ?captura → sin HUD, 1600 × 1000 (fuentes/captura.sh) · ?porton=abierto · ?objetivo=rincon|banco|diorama · ?zoom=N
+// ?detalle=1 → la mesa de cerca (lote 2.5): mesa-detalle.glb + mesa-detalle-luz.webp en lugar de rincon-mesa.glb
+//   (mismo lugar y misma ancla; el parche de piso «Piso_detalle» se desvanece con su alfa por vértice).
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -77,6 +79,9 @@ const [gCasc, gCer, gPor, gRin, gDio, gMob, gLon, gHer, luzGaraje, luzRincon, lu
   texturas.loadAsync("garaje-luz.webp"), texturas.loadAsync("rincon-mesa-luz.webp"), texturas.loadAsync("mobiliario-luz.webp"),
   texturas.loadAsync("lonas-luz.webp"), texturas.loadAsync("herramientas-luz.webp"),
 ]);
+const detalle = params.get("detalle") === "1";
+const [gDet, luzDet] = detalle
+  ? await Promise.all([cargar("mesa-detalle.glb"), texturas.loadAsync("mesa-detalle-luz.webp")]) : [null, null];
 document.getElementById("aviso").remove();
 
 // Horneado: color de paleta × luz. gltfpack cuantiza los dos UV con los mismos límites y guarda la corrección
@@ -105,6 +110,16 @@ function horneado(raiz, nombre, luz, { transparente = false } = {}) {
 horneado(gCasc.scene, "Cascaron", luzGaraje);
 const matCerchas = horneado(gCer.scene, "Cerchas", luzGaraje, { transparente: true });
 horneado(gRin.scene, "Rincon", luzRincon);
+if (detalle) {
+  // LOD de cerca: misma posición que rincon-mesa.glb, que se oculta (se queda para el encuadre: mismo cuadro).
+  horneado(gDet.scene, "MesaDetalle", luzDet);
+  gDet.scene.getObjectByName("Piso_detalle")?.traverse((o) => {
+    if (!o.isMesh) return;
+    Object.assign(o.material, { transparent: true, vertexColors: true, depthWrite: false });
+    o.renderOrder = 1;
+  });
+  gRin.scene.visible = false;
+}
 horneado(gMob.scene, "Mobiliario", luzMob);
 const matLonas = horneado(gLon.scene, "Lonas", luzLon, { transparente: true });
 horneado(gHer.scene, "Herramientas", luzHer);
@@ -138,7 +153,7 @@ ponerPorton(apertura);
 // Diorama sobre el tapete (nodo «ancla_diorama»).
 const diorama = gDio.scene;
 const trisDiorama = estilizarDiorama(diorama);
-gRin.scene.getObjectByName("ancla_diorama").add(diorama);
+(detalle ? gDet : gRin).scene.getObjectByName("ancla_diorama").add(diorama);
 
 // Cámara: encuadra los vértices reales (del garaje o del rincón) vistos desde DIR.
 // Banco + tablero de sombras: solo los vértices de esa zona del muro del fondo (ejes de three).

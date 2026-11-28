@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Vistas previas: capturas de ver.html?captura (1600 × 1000) con Chrome sin ventana, para que sean exactamente
 # lo que dibuja three.js (luz horneada + toon del diorama), cámara ortográfica en dirección (1, 0.95, 1).
-#     bash plantilla/modelos/taller/fuentes/captura.sh   # garaje.png (todo) + rincon-mesa.png + banco-tablero.png
+#     bash plantilla/modelos/taller/fuentes/captura.sh   # garaje.png (todo) + rincon-mesa.png + mesa-detalle.png + banco-tablero.png
 # Una vista suelta:  captura.sh "&zoom=5&objetivo=diorama" /ruta/acercamiento.png
 # Requiere node y Google Chrome. Sirve el repo en http://localhost:8765 mientras dura la captura.
 set -e
@@ -33,5 +33,6 @@ if [ $# -gt 0 ]; then
 else
   capturar "" "$TALLER/garaje.png"
   capturar "&objetivo=rincon" "$TALLER/rincon-mesa.png"
+  capturar "&objetivo=rincon&detalle=1" "$TALLER/mesa-detalle.png"   # mismo encuadre que rincon-mesa.png
   capturar "&objetivo=banco" "$TALLER/banco-tablero.png"
 fi

@@ -56,12 +56,14 @@ importlib.reload(comun)
 ETAPAS = ["piezas", "uv", "horneado"]
 # Mallas horneadas: px del atlas y archivo de luz de cada una.
 ATLAS = {"Cascaron_malla": 2048, "Mobiliario_malla": 2048, "Lonas_malla": 1024, "Herramientas_malla": 512,
-         "Rincon_malla": 1024}
+         "Rincon_malla": 1024, "Detalle_malla": 2048}
 LUZ = {"Cascaron_malla": "garaje-luz.webp", "Mobiliario_malla": "mobiliario-luz.webp", "Lonas_malla": "lonas-luz.webp",
-       "Herramientas_malla": "herramientas-luz.webp", "Rincon_malla": "rincon-mesa-luz.webp"}
+       "Herramientas_malla": "herramientas-luz.webp", "Rincon_malla": "rincon-mesa-luz.webp",
+       "Detalle_malla": "mesa-detalle-luz.webp"}
 # Lote 2.3: scripts del mobiliario (cada construir() devuelve {"fijo", "lonas", "herramientas"}).
 MOBILIARIO = ["banco.py", "tablero-sombras.py", "muro.py", "anaquel.py", "pizarron.py", "macetas.py", "llantas.py",
               "lonas.py", "tapanco-estantes.py"]
+ESCALA_UV_PISO = 0.45             # el parche de piso de la mesa de detalle gasta menos atlas que la mesa
 FRANJA = 0.975                   # u desde donde empieza la franja reservada (lo que brilla)
 MUESTRAS = 1024
 MESA = (1.8, -0.2)               # centro de la mesa (= x 1.8, z 0.2 en three), lejos del portón
@@ -90,6 +92,9 @@ SONDA = {"piso_porton": ("concreto", 4.8, -1.0), "piso_centro": ("concreto", 0.0
          "piso_bajo_mesa": ("concreto", 1.65, -0.1), "piso_halo": ("concreto", 1.8, -1.1), "tapanco": ("madera_oscura", -4.8, 1.5),
          "mesa_foco": ("madera", 1.35, -0.05), "mesa_orilla": ("madera", 0.9, -0.6),
          "tapete": ("tapete", 1.85, -0.35), "banco": ("madera", 0.6, 2.45), "tapanco_libros": ("madera", -4.0, 2.7)}
+
+
+DET = None                       # módulo mesa-detalle.py (lo carga main)
 
 
 def args():
@@ -159,6 +164,19 @@ def uv_lightmap(ob):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.uv.smart_project(angle_limit=radians(60), island_margin=0.003, area_weight=0.0,
                              correct_aspect=True, scale_to_bounds=False)
+    grupo = me.attributes.get("grupo")
+    if grupo is not None and DET is not None:
+        # Mesa de detalle: el parche de piso (grupo GRUPO_PISO) se encoge antes de empacar: más atlas para la mesa.
+        bpy.ops.object.mode_set(mode="OBJECT")
+        me = ob.data
+        g = [0] * len(me.polygons)
+        me.attributes["grupo"].data.foreach_get("value", g)
+        uvd = me.uv_layers["lightmap"].data
+        for p in me.polygons:
+            if g[p.index] == DET["GRUPO_PISO"]:
+                for li in p.loop_indices:
+                    uvd[li].uv = uvd[li].uv * ESCALA_UV_PISO
+        bpy.ops.object.mode_set(mode="EDIT")
     try:
         bpy.ops.uv.pack_islands(rotate=True, margin=0.002)
     except RuntimeError as e:
@@ -403,6 +421,171 @@ def material_veta():
     return m
 
 
+def material_madera_detalle(det):
+    """Pase «variación» de la madera de la mesa de detalle (lote 2.5; det = módulo mesa-detalle.py):
+    veta más rica (dos escalas, distinta en cada tabla), tablas de TABLAS con su junta, cantos gastados más claros
+    (más al frente) y las MARCAS viejas sobre la cubierta (anillo de taza, rayón, mancha de tinta)."""
+    m, nt, em, pos = material_emision("madera_detalle_horneado")
+    L = nt.links.new
+    V = lambda op, a, b=None, **kw: _vm(nt, op, a, b, **kw)
+    M = lambda op, a, b=None: _m(nt, op, a, b)
+    mx, my = det["MESA"]
+    loc = V("SUBTRACT", pos, (mx, my, 0.0))
+    xyz = nodo(nt, "ShaderNodeSeparateXYZ")
+    L(loc, xyz.inputs[0])
+    X, Y, Z = xyz.outputs["X"], xyz.outputs["Y"], xyz.outputs["Z"]
+    # Tablas a lo largo de x: índice, tono propio y junta.
+    tabla = M("FLOOR", M("DIVIDE", M("ADD", Y, 0.5), det["TABLAS"]))
+    azar = nodo(nt, "ShaderNodeTexWhiteNoise", noise_dimensions="1D")
+    L(tabla, azar.inputs["W"])
+    tono = _rango(nt, azar.outputs["Value"], 0, 1, 0.95, 1.05)
+    fr = M("FRACT", M("DIVIDE", M("ADD", Y, 0.5), det["TABLAS"]))
+    junta_d = M("MULTIPLY", M("MINIMUM", fr, M("SUBTRACT", 1.0, fr)), det["TABLAS"])
+    junta = _rango(nt, junta_d, 0.0, 0.0022, 0.70, 1.0, suave=True)
+    # Veta: bandas finas (como material_veta, más contraste) × figura ancha; desfasada en cada tabla.
+    comb = nodo(nt, "ShaderNodeCombineXYZ")
+    L(M("MULTIPLY", tabla, 0.37), comb.inputs["Z"])
+    vtab = V("ADD", loc, comb.outputs[0])
+    onda = nodo(nt, "ShaderNodeTexWave", wave_type="BANDS", bands_direction="Y")
+    onda.inputs["Scale"].default_value = 38.0
+    onda.inputs["Distortion"].default_value = 8.0
+    onda.inputs["Detail"].default_value = 4.0
+    L(vtab, onda.inputs["Vector"])
+    estira = nodo(nt, "ShaderNodeMapping")
+    estira.inputs["Scale"].default_value = (0.35, 7.0, 7.0)
+    L(vtab, estira.inputs["Vector"])
+    ruido = nodo(nt, "ShaderNodeTexNoise")
+    ruido.inputs["Scale"].default_value = 3.0
+    ruido.inputs["Detail"].default_value = 3.0
+    L(estira.outputs[0], ruido.inputs["Vector"])
+    mezcla = nodo(nt, "ShaderNodeMath", operation="MULTIPLY_ADD")
+    L(onda.outputs["Fac"], mezcla.inputs[0])
+    mezcla.inputs[1].default_value = 0.55
+    L(ruido.outputs["Fac"], mezcla.inputs[2])
+    veta = _rango(nt, mezcla.outputs[0], 0.55, 1.05, 0.87, 1.11)
+    figura = nodo(nt, "ShaderNodeTexWave", wave_type="BANDS", bands_direction="Y")
+    figura.inputs["Scale"].default_value = 6.0
+    figura.inputs["Distortion"].default_value = 4.0
+    L(vtab, figura.inputs["Vector"])
+    fig = _rango(nt, figura.outputs["Fac"], 0.0, 1.0, 0.96, 1.04)
+    fino = nodo(nt, "ShaderNodeMapping")
+    fino.inputs["Scale"].default_value = (0.12, 1.0, 1.0)
+    L(pos, fino.inputs["Vector"])
+    poro = nodo(nt, "ShaderNodeTexNoise")
+    poro.inputs["Scale"].default_value = 320.0
+    poro.inputs["Detail"].default_value = 0.0
+    L(fino.outputs[0], poro.inputs["Vector"])
+    por = _rango(nt, poro.outputs["Fac"], 0.35, 0.65, PORO[0], PORO[1])
+    # Cantos gastados: cerca de la orilla de la cubierta (2 × 1 m), más al frente (y < 0), deshecho con ruido.
+    dx = M("SUBTRACT", 1.0, M("ABSOLUTE", X))
+    dy = M("SUBTRACT", 0.5, M("ABSOLUTE", Y))
+    cerca = _rango(nt, M("MINIMUM", dx, dy), 0.0, det["DESGASTE"]["canto"], 1.0, 0.0, suave=True)
+    r_canto = nodo(nt, "ShaderNodeTexNoise")
+    r_canto.inputs["Scale"].default_value = 22.0
+    r_canto.inputs["Detail"].default_value = 3.0
+    L(loc, r_canto.inputs["Vector"])
+    irreg = _rango(nt, r_canto.outputs["Fac"], 0.35, 0.65, 0.3, 1.0)
+    lado = _rango(nt, Y, -0.1, 0.1, det["DESGASTE"]["frente"], det["DESGASTE"]["fondo"])
+    gasto = M("MULTIPLY", M("MULTIPLY", cerca, irreg), lado)
+    aclara = M("ADD", 1.0, M("MULTIPLY", gasto, det["DESGASTE"]["aclara"] - 1.0))
+    # Marcas: solo en la cara de arriba de la cubierta.
+    arriba = M("GREATER_THAN", Z, det["H"] - 0.004)
+    mk = det["MARCAS"]
+    xy = V("MULTIPLY", loc, (1.0, 1.0, 0.0))
+    t = mk["taza"]
+    d_taza = V("LENGTH", V("SUBTRACT", xy, (*t["c"], 0.0)), out="Value")
+    aro = _rango(nt, M("ABSOLUTE", M("SUBTRACT", d_taza, t["r"])), 0.0, t["ancho"], 1.0, 0.0, suave=True)
+    r_aro = nodo(nt, "ShaderNodeTexNoise")
+    r_aro.inputs["Scale"].default_value = 55.0
+    L(loc, r_aro.inputs["Vector"])
+    aro = M("MULTIPLY", M("MULTIPLY", aro, _rango(nt, r_aro.outputs["Fac"], 0.38, 0.6, 0.15, 1.0)), arriba)
+    s = mk["rayon"]
+    p0, p1 = Vector((*s["p0"], 0)), Vector((*s["p1"], 0))
+    d = p1 - p0
+    p = V("SUBTRACT", xy, tuple(p0))
+    tt = M("MINIMUM", M("MAXIMUM", M("DIVIDE", V("DOT_PRODUCT", p, tuple(d), out="Value"), d.dot(d)), 0.0), 1.0)
+    proy = nodo(nt, "ShaderNodeVectorMath", operation="SCALE")
+    proy.inputs[0].default_value = tuple(d)
+    L(tt, proy.inputs["Scale"])
+    d_ray = V("LENGTH", V("SUBTRACT", p, proy.outputs[0]), out="Value")
+    q = M("SUBTRACT", M("MULTIPLY", tt, 2.0), 1.0)
+    afila = M("SUBTRACT", 1.0, M("MULTIPLY", q, q))   # se adelgaza en las puntas
+    raya = M("MULTIPLY", M("MULTIPLY", _rango(nt, d_ray, 0.0, s["ancho"], 1.0, 0.0, suave=True), afila), arriba)
+    aclara = M("MULTIPLY", aclara, M("ADD", 1.0, M("MULTIPLY", raya, s["aclara"] - 1.0)))
+    k = mk["tinta"]
+    r_t = nodo(nt, "ShaderNodeTexNoise")
+    r_t.inputs["Scale"].default_value = 40.0
+    L(loc, r_t.inputs["Vector"])
+    desvio = V("SCALE", V("SUBTRACT", r_t.outputs["Color"], (0.5, 0.5, 0.5)), None, escala=0.02)
+    xy_t = V("MULTIPLY", V("ADD", xy, desvio), (1.0, 1.0, 0.0))
+    d_t = V("LENGTH", V("SUBTRACT", xy_t, (*k["c"], 0.0)), out="Value")
+    mancha = _rango(nt, d_t, k["r"] * 0.7, k["r"], 1.0, 0.0, suave=True)
+    (gc, gr) = k["gota"]
+    d_g = V("LENGTH", V("SUBTRACT", xy, (*gc, 0.0)), out="Value")
+    tinta = M("MULTIPLY", M("MAXIMUM", mancha, _rango(nt, d_g, gr * 0.6, gr, 1.0, 0.0, suave=True)), arriba)
+    # Junta todo: escalar × colores de las marcas.
+    esc = M("MULTIPLY", M("MULTIPLY", M("MULTIPLY", veta, fig), M("MULTIPLY", tono, por)), M("MULTIPLY", junta, aclara))
+    col = _mezcla(nt, esc, aro, t["color"], 0.9)
+    col = _mezcla(nt, col, tinta, k["color"], 1.0)
+    L(col, em.inputs["Color"])
+    return m
+
+
+def _vm(nt, op, a, b=None, out=0, escala=None):
+    n = nodo(nt, "ShaderNodeVectorMath", operation=op)
+    for i, x in enumerate((a, b)):
+        if x is None:
+            continue
+        if isinstance(x, (tuple, list)):
+            n.inputs[i].default_value = x
+        else:
+            nt.links.new(x, n.inputs[i])
+    if escala is not None:
+        n.inputs["Scale"].default_value = escala
+    return n.outputs[out]
+
+
+def _m(nt, op, a, b=None):
+    n = nodo(nt, "ShaderNodeMath", operation=op)
+    for i, x in enumerate((a, b)):
+        if x is None:
+            continue
+        if isinstance(x, (int, float)):
+            n.inputs[i].default_value = x
+        else:
+            nt.links.new(x, n.inputs[i])
+    return n.outputs[0]
+
+
+def _rango(nt, x, a, b, c, d, suave=False):
+    n = nodo(nt, "ShaderNodeMapRange", interpolation_type="SMOOTHSTEP" if suave else "LINEAR")
+    nt.links.new(x, n.inputs["Value"])
+    n.inputs["From Min"].default_value = a
+    n.inputs["From Max"].default_value = b
+    n.inputs["To Min"].default_value = c
+    n.inputs["To Max"].default_value = d
+    n.clamp = True
+    return n.outputs["Result"]
+
+
+def _mezcla(nt, base, fac, color, fuerza):
+    """base (escalar o color) × mezcla(1, color, fac·fuerza)."""
+    f = _m(nt, "MULTIPLY", fac, fuerza)
+    mz = nodo(nt, "ShaderNodeMix", data_type="RGBA")
+    nt.links.new(f, mz.inputs["Factor"])
+    mz.inputs[6].default_value = (1, 1, 1, 1)
+    mz.inputs[7].default_value = (*color, 1)
+    mul = nodo(nt, "ShaderNodeVectorMath", operation="MULTIPLY")
+    if base.type == "VALUE":
+        cb = nodo(nt, "ShaderNodeCombineXYZ")
+        for i in range(3):
+            nt.links.new(base, cb.inputs[i])
+        base = cb.outputs[0]
+    nt.links.new(base, mul.inputs[0])
+    nt.links.new(mz.outputs[2], mul.inputs[1])
+    return mul.outputs[0]
+
+
 def material_perforado():
     """Pase «variación» del tablero perforado: puntos oscuros cada PERFORADO[0] m (en x y z: el tablero es vertical)."""
     m, nt, em, pos = material_emision("perforado_horneado")
@@ -534,7 +717,8 @@ def hornear(sc, ob, mat_final, muestras, manchas):
     pase(ob, [mat_final, transp], idx_luz, img_ao, "AO")
     sc.cycles.samples = 16                                       # la variación es emisión pura
     img_var = atlas(ob.name + "_variacion", tam)
-    pase(ob, [material_manchas(manchas), transp, material_veta(), material_perforado(), material_corcho()], idx_var,
+    veta = material_madera_detalle(DET) if ob.name == "Detalle_malla" else material_veta()
+    pase(ob, [material_manchas(manchas), transp, veta, material_perforado(), material_corcho()], idx_var,
          img_var, "EMIT")
     sc.cycles.samples = muestras
     lm.data.foreach_set("uv", uv_lm)
@@ -687,6 +871,13 @@ def main():
     lamp = g_lamp["construir"](col_r)
     lamp.location = (*LAMPARA, 0)
     rincon = comun.unir([mesa, lamp], "Rincon_malla")
+    # Mesa de detalle (lote 2.5): misma mesa y lámpara en el mismo lugar + desgaste, objetos y parche de piso.
+    global DET
+    col_d = comun.coleccion(sc, "Detalle")
+    DET = pieza("mesa-detalle.py")
+    assert tuple(DET["MESA"]) == tuple(MESA), "mesa-detalle.MESA debe ser igual a rincon.MESA"
+    r_det = DET["construir"](col_d)
+    detalle = comun.unir(r_det["fijo"] + r_det["piso"], "Detalle_malla")
     # Mobiliario (lote 2.3): cada script devuelve {"fijo", "lonas", "herramientas"}.
     grupos = {"fijo": [], "lonas": [], "herramientas": []}
     for archivo in MOBILIARIO:
@@ -699,7 +890,7 @@ def main():
     img_pal = comun.escribir_paleta(os.path.join(comun.SALIDA, "paleta.png"))
     horneables = []                                       # (malla, material final)
     for ob, nombre in ((garaje, "garaje"), (mobiliario, "mobiliario"), (lonas, "lonas"), (herr, "herramientas"),
-                       (rincon, "rincon")):
+                       (rincon, "rincon"), (detalle, "detalle")):
         m = comun.material_paleta(nombre, img_pal)
         comun.a_paleta(ob, m)
         horneables.append((ob, m))
@@ -740,13 +931,15 @@ def main():
             for o2, m2 in horneables:
                 if o2 is ob:
                     continue
-                if o2 is lonas:
+                # Las dos mesas ocupan el mismo lugar: cada una se hornea sin la otra; lo demás, sin la de detalle.
+                gemela = (ob is detalle and o2 is rincon) or (o2 is detalle)
+                if o2 is lonas or gemela:
                     poner(o2, [transp], [0] * len(o2.data.polygons))
                 else:
                     poner(o2, [m2, transp], indices_luz(o2))
             vl.update()
             imgs[ob.name] = hornear(sc, ob, m, muestras, g_piso["MANCHAS"])
-            sonda.update(sondear(ob, imgs[ob.name]))
+            sonda[ob.name] = sondear(ob, imgs[ob.name])
         for ob, m in horneables:
             poner(ob, [m], [0] * len(ob.data.polygons))
         info["sonda"] = sonda
@@ -761,6 +954,9 @@ def main():
         centrar_origen(h)
         herramientas.append(h)
     bpy.data.objects.remove(herr, do_unlink=True)
+    piso_det = separar_grupo(detalle, DET["GRUPO_PISO"], "Piso_detalle", col_d)
+    detalle.data.color_attributes.remove(detalle.data.color_attributes["alfa"])     # el alfa es solo del parche
+    piso_det.data.color_attributes.active_color = piso_det.data.color_attributes["alfa"]
 
     def ext(ob):
         return {"intensidad_luz": ks[ob.name], "lightmap": LUZ[ob.name]} if ob.name in ks else {}
@@ -775,25 +971,37 @@ def main():
                                       "lightmap": LUZ["Herramientas_malla"]} if ks else {}),
         "rincon-mesa": raiz(col_r, "Rincon", [rincon], ext(rincon)),
         "porton": raiz(col_p, "Porton", paneles),
+        "mesa-detalle": raiz(col_d, "MesaDetalle", [detalle, piso_det], ext(detalle)),
     }
     ancla = bpy.data.objects.new("ancla_diorama", None)
     col_r.objects.link(ancla)
     ancla.parent = raices["rincon-mesa"]
     ancla.location = ancla_pos
+    ancla_d = bpy.data.objects.new("ancla_diorama_detalle", None)     # se llama «ancla_diorama» al exportar
+    col_d.objects.link(ancla_d)
+    ancla_d.parent = raices["mesa-detalle"]
+    ancla_d.location = ancla_pos
     vl.update()
     dg = vl.depsgraph
     tri = {"cascaron": comun.triangulos(garaje, dg), "cerchas": comun.triangulos(cerchas, dg),
            "mobiliario": comun.triangulos(mobiliario, dg), "lonas": comun.triangulos(lonas, dg),
            "herramientas": sum(comun.triangulos(h, dg) for h in herramientas),
-           "rincon": comun.triangulos(rincon, dg), "porton": sum(comun.triangulos(p, dg) for p in paneles)}
-    info.update(triangulos=tri, total=sum(tri.values()), intensidad=ks)
+           "rincon": comun.triangulos(rincon, dg), "porton": sum(comun.triangulos(p, dg) for p in paneles),
+           "detalle": comun.triangulos(detalle, dg) + comun.triangulos(piso_det, dg)}
+    info.update(triangulos=tri, total=sum(v for k, v in tri.items() if k != "detalle"), intensidad=ks)
     fuente = {"garaje-cascaron": "Cascaron_malla", "cerchas": "Cascaron_malla", "mobiliario": "Mobiliario_malla",
               "lonas": "Lonas_malla", "herramientas-tablero": "Herramientas_malla", "rincon-mesa": "Rincon_malla",
-              "porton": None}
+              "porton": None, "mesa-detalle": "Detalle_malla"}
     if exportar:
         for nombre, r in raices.items():
             if solo is not None and fuente[nombre] not in solo:
                 continue                                   # no se horneó: su .glb y su atlas se quedan como están
+            if nombre == "mesa-detalle":
+                # Mismo nombre de ancla que en rincon-mesa.glb (en Blender no puede haber dos «ancla_diorama»).
+                ancla.name, ancla_d.name = "ancla_diorama_rincon", "ancla_diorama"
+                comun.exportar_glb(sc, r, os.path.join(comun.SALIDA, nombre + ".glb"), export_vertex_color="ACTIVE")
+                ancla_d.name, ancla.name = "ancla_diorama_detalle", "ancla_diorama"
+                continue
             comun.exportar_glb(sc, r, os.path.join(comun.SALIDA, nombre + ".glb"))
         info["exportado"] = comun.SALIDA
         if bpy.app.background:

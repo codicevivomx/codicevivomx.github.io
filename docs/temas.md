@@ -284,6 +284,31 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
     tapete y `cv-hecho-caida-libre` guardado.
   · Intro del portón en la primera visita: corre y marca `cv-taller-intro`.
   Con render por software (~40 fps) la escala dinámica activó el modo ligero sola. Falta probar en celular real.
+- [x] Taller · lote 2.5 «detalle de la mesa» (rama `taller/lote-2-5` desde `taller/lote-2-4`, 27-nov-2026, **en espera
+  de OK de Gato**). LOD de cerca de la mesa: `fuentes/mesa-detalle.py` → `mesa-detalle.glb` (45 KB) +
+  `mesa-detalle-luz.webp` (2048, calidad 80, 254 KB). Arma la mesa y la lámpara con `mesa.py` y
+  `lampara-colgante.py` en el mismo `MESA` (mismo origen y lugar que `rincon-mesa.glb`; `ancla_diorama` en la misma
+  posición: en las capturas no hay salto). Detalle:
+  · Metal: acero a la vista (`acero_gastado` `8E9398`) en las aristas de las patas abajo (corte a 13 cm), en dos
+    tramos del travesaño del frente donde se apoyan los pies y en el labio de la pantalla (72 lados, 7 despostilladas,
+    más 3 diminutas en el cono).
+  · Madera (pase de variación `material_madera_detalle` en `rincon.py`): veta de dos escalas, tablas de 20 cm con
+    su junta y tono propio, cantos gastados más claros (más al frente) y `MARCAS`: anillo de taza, rayón y mancha
+    de tinta azulada.
+  · En la mitad libre de la mesa: libreta cerrada con liga, lápiz de carpintero, regla metálica (marcas como calca:
+    `regla_marca`) y lata con 4 lápices. El tapete y el diorama quedan despejados.
+  · Piso cercano: parche de 2.8 × 1.8 m, 1 mm arriba de la losa, con alfa por vértice (`COLOR_0`) que se desvanece en
+    40 cm. Ocupa 0.45 del atlas (`ESCALA_UV_PISO`). No se ve costura con el piso del garaje.
+  Horneado con la misma luz del garaje: `rincon.py -- --solo Detalle_malla` (cada mesa se hornea sin su gemela; las
+  demás, sin la de detalle). Sonda: piso bajo la mesa 0.03 (igual que el garaje), tapete 2.01 (rincón 2.02).
+  Colores nuevos en `comun.AL_FINAL`: van DESPUÉS de las celdas de caída libre para no recorrerlas (el diorama no
+  se reexporta). `paleta.png` gana 2 celdas.
+  `ver.html?objetivo=rincon&detalle=1` usa el detalle en lugar del rincón (`Piso_detalle` transparente con
+  vertexColors). Capturas `rincon-mesa.png` y `mesa-detalle.png` con el mismo encuadre (`captura.sh` hace las dos).
+  Números: detalle **3 152 triángulos, 2 draw calls**, atlas **254 KB** (presupuesto < 25 k / ≤ 3 / ≤ 300 KB). En
+  `ver.html` (encuadre del rincón): 16 → 17 draw calls, 25 314 → 26 760 triángulos. fps sin medir en navegador real.
+  Pendiente: que `taller/taller.js` cambie `rincon-mesa.glb` por `mesa-detalle.glb` al entrar a la zona Mesa (la
+  página es de claude.ai: no se tocó).
 - [x] Láminas 2.0, piloto tiro parabólico (17-nov-2026, ronda 1, **en espera de OK de Gato**). Diseño: `docs/diseno-laminas-2.md`.
   Piezas compartidas en `plantilla/laminas2/` (módulos ES + `laminas2.css` + `fuentes/caveat-700.woff2`): `tiempo.js`,
   `prediccion.js`, `cuaderno.js`, `herramientas.js`, `escenas.js` (selector + ayudantes de tinta), `practica.js` (motor de retos

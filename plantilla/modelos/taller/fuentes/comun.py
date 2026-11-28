@@ -69,13 +69,18 @@ TALLER = {
     "libro_1": "E3B95A", "libro_2": "5D8FCF", "libro_3": "E0573F", "libro_4": "3FBF8C",
     "libro_5": "8E5A9E", "libro_6": "2F5E50", "libro_7": "DCD3BE", "libro_8": "C77964",
 }
-PALETA = {**PALETA_MESA, **TALLER}
+# Colores nuevos DESPUÉS de las celdas de caída libre: si fueran en TALLER recorrerían esas celdas y los .glb que no
+# se reexportan (el diorama) tomarían otro color. Lote 2.5: acero a la vista donde el esmalte se gastó y las marcas
+# de la regla (calca).
+AL_FINAL = {"acero_gastado": "8E9398", "regla_marca": "2E2D36"}
+PALETA = {**PALETA_MESA, **TALLER, **AL_FINAL}
 PALETA_CAIDA = {**_paleta_de(os.path.join(MODELOS, "caida-libre", "fuentes", "avioneta.py")),
                 **_paleta_de(os.path.join(MODELOS, "caida-libre", "fuentes", "persona.py"))}
 
-# Celdas: primero la paleta del taller, luego los colores de caída libre que no estén repetidos.
+# Celdas: primero la paleta del taller, luego los colores de caída libre que no estén repetidos y al final AL_FINAL.
 CELDAS = []
-for _h in list(PALETA.values()) + list(PALETA_CAIDA.values()):
+for _h in ([h for k, h in PALETA.items() if k not in AL_FINAL] + list(PALETA_CAIDA.values())
+           + list(AL_FINAL.values())):
     if _h.upper() not in CELDAS:
         CELDAS.append(_h.upper())
 assert len(CELDAS) <= 256, len(CELDAS)
@@ -495,7 +500,8 @@ def a_paleta(ob, mat_final, quitar_uv=True, por_nombre=None):
     me.update()
 
 
-def exportar_glb(sc, raiz, ruta):
+def exportar_glb(sc, raiz, ruta, **extra):
+    """extra: opciones del exportador glTF (p. ej. export_vertex_color="ACTIVE" para el alfa del parche de piso)."""
     vl = sc.view_layers[0]
     for o in sc.objects:
         o.select_set(False, view_layer=vl)
@@ -506,4 +512,4 @@ def exportar_glb(sc, raiz, ruta):
     bpy.ops.export_scene.gltf(
         filepath=ruta, export_format="GLB", use_selection=True, export_yup=True,
         export_apply=True, export_animations=False, export_cameras=False,
-        export_lights=False, export_extras=True, export_image_format="AUTO")
+        export_lights=False, export_extras=True, export_image_format="AUTO", **extra)
