@@ -28,3 +28,7 @@ Thumbs.db
 
 # renders intermedios de la mesa (las salidas son los .webp de plantilla/modelos/mesa/)
 plantilla/modelos/mesa/fuentes/*.png
+
+# Python (caché de los scripts de Blender)
+__pycache__/
+*.pyc
