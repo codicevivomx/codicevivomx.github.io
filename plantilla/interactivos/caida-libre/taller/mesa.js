@@ -70,9 +70,9 @@ export function instrumentos(D, ruta) {
   const C = $("cronometro"); defs(C, "c"); const VUELTA = E.cronometroVuelta, cx = 80, cy = 106;
   cuerpo(C, ruta + "inst-crono.webp", 160, 190);
   const corona = cuerpo(C, ruta + "inst-crono-corona.webp", 160, 190);
-  const DIV = VUELTA * 5;
-  for (let i = 0; i < DIV; i++) { const a = i / DIV * 6.283, may = i % 25 === 0, med = i % 5 === 0; const [x1, y1] = pol(cx, cy, 64, a), [x2, y2] = pol(cx, cy, may ? 52 : med ? 56.5 : 60, a);
-    el("line", { x1, y1, x2, y2, stroke: may ? "#C0392B" : INK, "stroke-width": may ? 2.2 : med ? 1.1 : .45 }, C); }
+  const DIV = VUELTA * 10;                                             // marcas de 0.1 s (cronómetro analógico real de 1/10 s)
+  for (let i = 0; i < DIV; i++) { const a = i / DIV * 6.283, may = i % 50 === 0, med = i % 10 === 0, mit = i % 5 === 0; const [x1, y1] = pol(cx, cy, 64, a), [x2, y2] = pol(cx, cy, may ? 52 : med ? 56.5 : mit ? 59.5 : 61.6, a);
+    el("line", { x1, y1, x2, y2, stroke: may ? "#C0392B" : INK, "stroke-width": may ? 2.2 : med ? 1.1 : mit ? .6 : .32 }, C); }
   el("circle", { cx, cy, r: 64.5, fill: "none", stroke: INK, "stroke-width": .5 }, C);
   for (let s = 5; s <= VUELTA; s += 5) { const [x, y] = pol(cx, cy, 44, s / VUELTA * 6.283); el("text", { x, y: y + 4, "text-anchor": "middle", "font-family": MONO, "font-size": 11, "font-weight": 500, fill: INK }, C).textContent = s; }
   el("text", { x: cx, y: 80, "text-anchor": "middle", "font-family": "Geist,sans-serif", "font-size": 5.6, "letter-spacing": 1.6, fill: "#6E7480" }, C).textContent = "CÓDICE VIVO";
