@@ -11,8 +11,10 @@ En vivo (MCP de Blender) se ejecuta este mismo archivo con ETAPA en el namespace
 Arma la escena «Taller_lampara»; no toca otras escenas.
 
 Pantalla cónica de lámina esmaltada (verde por fuera, crema por dentro, 46 cm de boca, a 1.1 m sobre la cubierta), foco a la vista,
-cable hasta el larguero central de las cerchas (Z_GANCHO) y abrazadera. Se arma en x = y = 0; rincon.py la mueve
-bajo el larguero, sobre la mesa. FOCO (relativo) es donde rincon.py pone la luz cálida.
+cable vertical hasta una ménsula corta (MENSULA, hacia +y) que se abraza al larguero central de las cerchas
+(cara de abajo en Z_GANCHO): así la lámpara queda justo sobre el centro de la mesa aunque el larguero vaya
+20 cm atrás. Se arma con el cable en x = y = 0; rincon.py la mueve sobre la mesa. FOCO (relativo) es donde
+rincon.py pone la luz cálida.
 """
 import bpy, os, sys, importlib
 
@@ -30,7 +32,8 @@ ETAPAS = ["pantalla", "foco", "cable"]
 Z_BOCA, Z_CIMA = 2.00, 2.23        # boca de la pantalla a 1.10 m sobre la cubierta (0.90)
 R_BOCA, R_CIMA = 0.23, 0.065
 LAMINA = 0.004
-Z_GANCHO = 3.74                    # cara de abajo del larguero (cerchas.py: cumbrera 3.9 − 0.16)
+Z_GANCHO = 3.80                    # cara de abajo del larguero (cerchas.py: cumbrera 3.9 − 0.10)
+MENSULA = 0.20                     # del cable al larguero, hacia +y (rincon.py: larguero en y = 0, mesa en y = −0.2)
 N = 24
 FOCO = (0.0, 0.0, 2.085)           # centro del foco
 R_FOCO = 0.048
@@ -54,8 +57,9 @@ def construir(col, etapa=ETAPAS[-1]):
         P.esfera(FOCO, R_FOCO, "foco", seg=12, anillos=8, escala=(1, 1, 1.1))
     if n >= 2:
         z0 = Z_CIMA + 0.07
-        P.tronco((0, 0, z0), 0.0035, 0.0035, Z_GANCHO - 0.04 - z0, 6, "tinta", tapa0=False, tapa1=False)
-        P.caja((0, 0, Z_GANCHO - 0.02), (0.05, 0.14, 0.04), "metal_oscuro", bisel=0.004)   # abrazadera
+        P.tronco((0, 0, z0), 0.0035, 0.0035, Z_GANCHO - 0.05 - z0, 6, "tinta", tapa0=False, tapa1=False)
+        P.caja((0, MENSULA / 2, Z_GANCHO - 0.04), (0.03, MENSULA + 0.03, 0.02), "metal_oscuro", bisel=0.003)  # ménsula
+        P.caja((0, MENSULA, Z_GANCHO - 0.02), (0.05, 0.12, 0.04), "metal_oscuro", bisel=0.004)               # abrazadera
     return P.objeto("Lampara", col)
 
 

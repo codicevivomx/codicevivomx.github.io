@@ -17,8 +17,8 @@ fondo está en y = +3 (= z −3 de three.js). Los muros miden 3.4 m y van por fu
     alféizar a 2.6 m. Vidrio «vidrio_ventana» (rincon.py lo hace transparente al hornear y lo pinta de luz).
   · Muro corto del fondo (x = -6) con puerta trasera centrada en y = -2.4 (= z 2.4), 0.85 × 2.1 m, con ventanita.
   · Zoclo de 12 cm en los dos muros.
-  · Marco del portón en la entrada (x = +6): postes + cabezal, claro de 4.8 × 2.7 m, rieles y tambor arriba.
-    Los paneles van aparte (porton.py → porton.glb).
+  · Marco del portón ENROLLABLE en la entrada (x = +6): postes con guías verticales, cabezal, claro de
+    4.8 × 2.7 m y tambor arriba (TAMBOR) con sus soportes. Los paneles van aparte (porton.py → porton.glb).
   · Tapanco en el fondo: x de -6 a -3.6, y de 0 a 3, piso a 2.1 m, 2 postes, barandal en los dos lados
     abiertos y escalera de 6 peldaños que baja hacia +X junto a y = 0.6 (= z −0.6).
 """
@@ -41,6 +41,7 @@ VENTANAS = [-2.25, 0.75, 3.75]
 V_ANCHO, V_ALTO, V_ALFEIZAR = 1.35, 0.45, 2.6
 PUERTA_Y, P_ANCHO, P_ALTO = -2.4, 0.85, 2.1
 CLARO_ANCHO, CLARO_ALTO = 4.8, 2.7
+TAMBOR = (5.45, 3.30, 0.12)                       # x, z del eje y radio (porton.py enrolla ahí los paneles)
 TAPANCO = (-6.0, -3.6, 0.0, 3.0, 2.1)            # x0, x1, y0, y1, nivel del piso
 ESCALERA_Y = (0.2, 1.0)                          # ancho de la escalera (centrada en y = 0.6)
 PELDANOS, HUELLA = 6, 0.28
@@ -90,12 +91,13 @@ def porton(P):
         y0, y1 = sorted((s * h, s * (h + 0.2)))
         P.rango(5.86, 6.06, y0, y1, 0, CLARO_ALTO + 0.25, "metal_oscuro", bisel=0.006, sin_abajo=True)   # poste
         r0, r1 = sorted((s * (h - 0.06), s * (h + 0.0)))
-        P.rango(5.74, 5.80, r0, r1, 0, CLARO_ALTO + 0.12, "metal")                        # riel vertical
-        P.rango(3.05, 5.80, r0, r1, CLARO_ALTO + 0.12, CLARO_ALTO + 0.18, "metal")        # riel horizontal
-        P.rango(5.62, 5.70, s * (h - 0.02) - 0.03, s * (h - 0.02) + 0.03, 2.98, 3.30, "metal_oscuro")   # soporte
+        P.rango(5.74, 5.80, r0, r1, 0, CLARO_ALTO + 0.12, "metal")                        # guía vertical
+        ys = sorted((s * (h + 0.03), s * (h + 0.09)))
+        P.rango(TAMBOR[0] - 0.05, 5.86, ys[0], ys[1], TAMBOR[1] - 0.06, TAMBOR[1] + 0.06, "metal_oscuro")  # soporte
     P.rango(5.86, 6.06, -h - 0.2, h + 0.2, CLARO_ALTO, CLARO_ALTO + 0.25, "metal_oscuro", bisel=0.006)  # cabezal
-    P.tronco((5.66, -h, 3.14), 0.13, 0.13, CLARO_ANCHO, 16, "metal_oscuro", eje="Y")                    # tambor
-    P.tronco((5.66, -h - 0.04, 3.14), 0.03, 0.03, CLARO_ANCHO + 0.08, 8, "metal", eje="Y")              # eje
+    tx, tz, tr = TAMBOR
+    P.tronco((tx, -h, tz), tr, tr, CLARO_ANCHO, 16, "metal_oscuro", eje="Y")                           # tambor
+    P.tronco((tx, -h - 0.06, tz), 0.03, 0.03, CLARO_ANCHO + 0.12, 8, "metal", eje="Y")                 # eje
 
 
 def tapanco(P):

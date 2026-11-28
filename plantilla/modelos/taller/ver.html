@@ -104,8 +104,11 @@ horneado(gRin.scene, "Rincon", luzRincon);
 // Portón: paneles con color de paleta y luz sencilla; posiciones en los extras (ejes de three).
 const paneles = [];
 gPor.scene.traverse((o) => {
-  if (!o.isMesh || !/porton_panel_/.test(o.name)) return;
-  o.material = new THREE.MeshLambertMaterial({ map: texturaPaleta(o.material.map) });
+  if (o.isMesh) o.material = new THREE.MeshLambertMaterial({ map: texturaPaleta(o.material.map) });
+});
+gPor.scene.traverse((o) => {
+  // El nombre y los extras van en el nodo (gltfpack puede dejar la malla como hijo sin nombre).
+  if (!/^porton_panel_\d$/.test(o.name) || !o.userData.abierto_pos) return;
   const u = o.userData;
   paneles.push({ o, p0: new THREE.Vector3(...u.cerrado_pos), p1: new THREE.Vector3(...u.abierto_pos),
     q0: new THREE.Quaternion(), q1: new THREE.Quaternion().setFromEuler(new THREE.Euler(...u.abierto_rot)) });

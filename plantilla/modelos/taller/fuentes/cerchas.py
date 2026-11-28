@@ -11,9 +11,10 @@ después se separan por su color («cercha») a cerchas.glb, con UN solo materia
 En vivo (MCP de Blender) se ejecuta este mismo archivo con ETAPA en el namespace.
 Arma la escena «Taller_cerchas»; no toca otras escenas.
 
-Cuatro cerchas tipo rey en x = -4.5, -1.5, 1.5, 4.5 (ejes de Blender): tirante a 3.2 m, cumbrera a 3.9 m,
-pendolón, dos diagonales y pares que llegan a los bordes (y = ±3). Larguero central a lo largo de X bajo la
-cumbrera (cara de abajo en 3.74: de ahí cuelga la lámpara).
+Cuatro cerchas de ACERO tipo rey en x = -4.5, -1.5, 1.5, 4.5 (ejes de Blender): tubo cuadrado de 7 cm (5 cm las
+diagonales) pintado gris azulado («cercha»), biseles mínimos. Tirante a 3.2 m, cumbrera a 3.9 m, pendolón, dos
+diagonales y pares que llegan a los bordes (y = ±3). Larguero central de 8 × 10 cm a lo largo de X bajo la
+cumbrera (cara de abajo en 3.80: de ahí cuelga la lámpara con su ménsula). Ligeras: el ojo va a la mesa.
 """
 import bpy, os, sys, importlib
 
@@ -31,8 +32,8 @@ ETAPAS = ["cerchas", "larguero"]
 XS = [-4.5, -1.5, 1.5, 4.5]
 Y_BORDE = 3.0
 Z_TIRANTE, Z_CUMBRERA = 3.2, 3.9
-ANCHO, ALTO = 0.08, 0.15
-LARGUERO = (0.10, 0.16)                   # ancho, alto (cara de abajo en Z_CUMBRERA − 0.16 = 3.74)
+TUBO, TUBO_DIAG, BISEL = 0.07, 0.05, 0.004
+LARGUERO = (0.08, 0.10)                   # ancho, alto (cara de abajo en Z_CUMBRERA − 0.10 = 3.80)
 
 
 def construir(col, etapa=ETAPAS[-1]):
@@ -40,14 +41,15 @@ def construir(col, etapa=ETAPAS[-1]):
     P = comun.Pieza()
     zt, zc = Z_TIRANTE, Z_CUMBRERA
     for x in XS:
-        P.viga((x, -Y_BORDE, zt), (x, Y_BORDE, zt), ANCHO, ALTO, "cercha")                 # tirante
+        P.viga((x, -Y_BORDE, zt), (x, Y_BORDE, zt), TUBO, TUBO, "cercha", bisel=BISEL)                 # tirante
         for s in (-1, 1):
-            P.viga((x, s * Y_BORDE, zt + 0.02), (x, 0, zc), ANCHO, ALTO, "cercha")         # par
-            P.viga((x, 0, zt), (x, s * Y_BORDE / 2, (zt + zc) / 2 + 0.02), ANCHO * 0.8, ALTO * 0.7, "cercha")  # diagonal
-        P.viga((x, 0, zt), (x, 0, zc), ANCHO, ALTO * 0.8, "cercha")                          # pendolón
+            P.viga((x, s * Y_BORDE, zt + 0.02), (x, 0, zc - 0.02), TUBO, TUBO, "cercha", bisel=BISEL)  # par
+            P.viga((x, 0, zt), (x, s * Y_BORDE / 2, (zt + zc) / 2), TUBO_DIAG, TUBO_DIAG, "cercha",
+                   bisel=BISEL)                                                                        # diagonal
+        P.viga((x, 0, zt), (x, 0, zc), TUBO, TUBO, "cercha", bisel=BISEL)                             # pendolón
     if n >= 1:
         a, h = LARGUERO
-        P.rango(-6.0, 6.0, -a / 2, a / 2, zc - h, zc, "cercha")
+        P.rango(-6.0, 6.0, -a / 2, a / 2, zc - h, zc, "cercha", bisel=BISEL)
     return P.objeto("Cerchas", col)
 
 

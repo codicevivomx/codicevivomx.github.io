@@ -47,10 +47,11 @@ TALLER = {
     "esmalte": "2F5E50",
     # Garaje (lote 2.2): muros crema con canto y zoclo azul petróleo; ventanas con marco de esmalte verde
     # (como la lámpara) y vidrio que «brilla» (franja del atlas); puerta coral; portón blanco cálido con
-    # ranuras; cerchas de madera (color propio: se separan por él); escalera y tapanco de madera.
+    # ranuras; cerchas de acero gris azulado (color propio: se separan por él); escalera y tapanco de madera.
     "muro": "EFE7D7", "muro_canto": "D8CDB9", "zoclo": "3D5F86", "corte": "D2C7B3",   # corte: remate de los muros
     "vidrio_ventana": "D6EAF7", "vidrio_puerta": "9FC2E0", "puerta": "D9694F",
-    "porton": "F2EEE6", "porton_ranura": "CDC8BE", "cercha": "BC8F60",
+    "porton": "F2EEE6", "porton_ranura": "CDC8BE",
+    "cercha": "6F87A3",          # acero pintado gris azulado (familia del zoclo, más claro: se lee ligero)
 }
 PALETA = {**PALETA_MESA, **TALLER}
 PALETA_CAIDA = {**_paleta_de(os.path.join(MODELOS, "caida-libre", "fuentes", "avioneta.py")),
@@ -183,8 +184,8 @@ class Pieza:
         """Caja por rangos (más cómodo para muros y huecos)."""
         s.caja(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), mat, **kw)
 
-    def viga(s, p0, p1, ancho, alto, mat, mat_canto=None):
-        """Viga recta de p0 a p1 con sección ancho × alto («alto» lo más vertical posible)."""
+    def viga(s, p0, p1, ancho, alto, mat, mat_canto=None, bisel=0.0):
+        """Viga recta de p0 a p1 con sección ancho × alto («alto» lo más vertical posible); bisel opcional."""
         p0, p1 = Vector(p0), Vector(p1)
         d = p1 - p0
         L = d.length
@@ -200,6 +201,9 @@ class Pieza:
         m = (p0 + p1) / 2
         for v in tmp.verts:
             v.co = m + R @ Vector((v.co.x * L, v.co.y * ancho, v.co.z * alto))
+        if bisel:
+            bmesh.ops.bevel(tmp, geom=tmp.edges[:], offset=bisel, offset_type="OFFSET", segments=1,
+                            profile=0.5, affect="EDGES", clamp_overlap=True)
         tmp.normal_update()
         for f in tmp.faces:
             f.material_index = s.mi(mat if (f.normal.z > 0.5 or not mat_canto) else mat_canto)

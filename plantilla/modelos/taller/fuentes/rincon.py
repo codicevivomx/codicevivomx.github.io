@@ -18,7 +18,8 @@ Salidas:
   · garaje-cascaron.glb: piso.py + cascaron.py en UNA malla con UN material (1 llamada de dibujo).
   · cerchas.glb: cerchas.py, una malla y un material (la página las desvanece). Se hornean junto con el
     cascarón (mismo atlas: garaje-luz.webp) y se separan después por su color «cercha».
-  · rincon-mesa.glb: mesa.py + lampara-colgante.py (mesa centrada en MESA, lámpara colgada del larguero),
+  · rincon-mesa.glb: mesa.py + lampara-colgante.py (mesa centrada en MESA, lámpara sobre su centro colgada
+    del larguero con una ménsula),
     atlas rincon-mesa-luz.webp, nodo «ancla_diorama» sobre el tapete.
   · porton.glb: porton.py, 6 paneles cerrados (porton_panel_1…6) sin lightmap.
 Cada malla horneada lleva:
@@ -54,16 +55,16 @@ ETAPAS = ["piezas", "uv", "horneado"]
 ATLAS = {"Cascaron_malla": 2048, "Rincon_malla": 1024}   # px del atlas de cada malla (la mesa sola no pide más)
 FRANJA = 0.975                   # u desde donde empieza la franja reservada (lo que brilla)
 MUESTRAS = 1024
-MESA = (2.6, -0.2)               # centro de la mesa (= x 2.6, z 0.2 en three)
-LAMPARA = (2.6, 0.0)             # bajo el larguero central (y = 0), sobre la mesa
+MESA = (1.8, -0.2)               # centro de la mesa (= x 1.8, z 0.2 en three), lejos del portón
+LAMPARA = MESA                   # justo sobre el centro; la ménsula la une al larguero (y = 0)
 EMISIVOS = ("foco", "vidrio_ventana", "corte")   # «corte»: remate de los muros, claro como en una maqueta
-MADERAS = ("madera", "madera_bisel", "madera_canto", "madera_oscura", "cercha")
+MADERAS = ("madera", "madera_bisel", "madera_canto", "madera_oscura")   # las cerchas son de acero: sin veta
 # Luces. Cielo: área del tamaño del claro del portón, afuera, mirando hacia adentro y un poco abajo.
 CIELO = {"color": (0.78, 0.87, 1.0), "potencia": 2600.0, "tam": (4.8, 2.7), "pos": (7.6, 0.0, 2.6),
          "mira": (-1.0, 0.0, -0.6)}
 VENTANA = {"color": (0.86, 0.92, 1.0), "potencia": 220.0, "y": 3.7, "mira": (0.0, -1.0, -0.7)}
 LUZ_CALIDA = {"color": (1.0, 0.70, 0.42), "potencia": 110.0, "radio": 0.015}   # el rincón cálido
-REBOTE = {"color": (1.0, 0.95, 0.88), "potencia": 250.0, "tam": (10.0, 5.0), "pos": (0.0, 0.0, 3.85)}
+REBOTE = {"color": (1.0, 0.95, 0.88), "potencia": 250.0, "tam": (10.0, 5.0), "pos": (0.0, 0.0, 4.3)}   # sobre las cerchas
 MUNDO = {"color": (0.62, 0.72, 0.88), "fuerza": 1.4}         # el cielo de afuera (solo entra por el portón)
 AO_DISTANCIA, AO_FUERZA = 0.35, 0.65
 TONO = (1.0, 4.0)                # curva de tono del atlas: A·x / (1 + x/B)
@@ -75,9 +76,9 @@ CALCAS = {"junta": "concreto", "tapete_linea": "tapete"}
 # Sonda: exposición horneada (color final = albedo × valor) en puntos fijos (x, y de Blender).
 SONDA = {"piso_porton": ("concreto", 4.8, -1.0), "piso_centro": ("concreto", 0.0, -1.2),
          "piso_fondo": ("concreto", -4.6, -1.8), "piso_bajo_tapanco": ("concreto", -5.0, 1.6),
-         "piso_bajo_mesa": ("concreto", 2.45, -0.1), "tapanco": ("madera_oscura", -4.8, 1.5),
-         "mesa_foco": ("madera", 2.15, -0.05), "mesa_orilla": ("madera", 1.7, -0.6),
-         "tapete": ("tapete", 2.65, -0.35)}
+         "piso_bajo_mesa": ("concreto", 1.65, -0.1), "piso_halo": ("concreto", 1.8, -1.1), "tapanco": ("madera_oscura", -4.8, 1.5),
+         "mesa_foco": ("madera", 1.35, -0.05), "mesa_orilla": ("madera", 0.9, -0.6),
+         "tapete": ("tapete", 1.85, -0.35)}
 
 
 def args():
@@ -233,13 +234,13 @@ def oclusores(col, claro_ancho, claro_alto):
     el techo: solo para hornear como interior. No se exportan."""
     P = comun.Pieza()
     h = claro_ancho / 2
-    P.rango(-6.4, 6.4, -3.4, 3.4, 4.0, 4.15, "muro")                     # techo
-    P.rango(-6.4, 6.4, -3.4, -3.15, -0.12, 4.0, "muro")                  # muro largo del frente
-    P.rango(6.08, 6.3, -3.4, -h - 0.2, -0.12, 4.0, "muro")               # muro de la entrada
-    P.rango(6.08, 6.3, h + 0.2, 3.4, -0.12, 4.0, "muro")
-    P.rango(6.08, 6.3, -h - 0.2, h + 0.2, claro_alto + 0.25, 4.0, "muro")
-    P.rango(-6.4, 6.4, 3.0, 3.4, 3.4, 4.0, "muro")                       # remate del muro largo
-    P.rango(-6.4, -6.0, -3.4, 3.4, 3.4, 4.0, "muro")                     # remate del muro corto
+    P.rango(-6.4, 6.4, -3.4, 3.4, 4.5, 4.65, "muro")                     # techo (arriba de cerchas y rebote)
+    P.rango(-6.4, 6.4, -3.4, -3.15, -0.12, 4.5, "muro")                  # muro largo del frente
+    P.rango(6.08, 6.3, -3.4, -h - 0.2, -0.12, 4.5, "muro")               # muro de la entrada
+    P.rango(6.08, 6.3, h + 0.2, 3.4, -0.12, 4.5, "muro")
+    P.rango(6.08, 6.3, -h - 0.2, h + 0.2, claro_alto + 0.25, 4.5, "muro")
+    P.rango(-6.4, 6.4, 3.0, 3.4, 3.4, 4.5, "muro")                       # remate del muro largo
+    P.rango(-6.4, -6.0, -3.4, 3.4, 3.4, 4.5, "muro")                     # remate del muro corto
     return P.objeto("Oclusores", col)
 
 

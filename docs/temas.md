@@ -226,6 +226,18 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
     < 40 k). Sonda del piso: portón 0.78, centro 1.07, fondo 0.61, bajo el tapanco 0.22.
     Pendiente: los paneles abiertos tapan la mesa desde arriba (la página decide la cámara); fps sin medir en
     navegador real.
+  - Ajuste del cascarón (27-nov-2026, misma rama, **en espera de OK de Gato**):
+    1. Portón ENROLLABLE: sin rieles horizontales; quedan guías verticales, cabezal y tambor (`cascaron.TAMBOR`,
+       eje en x 5.45, z 3.30, con soportes). Abiertos, los 6 paneles forman el rollo (hexágono de lado 0.45 m
+       alrededor del eje); `abierto_pos` / `abierto_rot` actualizados. `ver.html` ya encuentra los paneles por el
+       nombre del nodo (gltfpack deja la malla como hijo sin nombre) y los anima con el botón o `?porton=abierto`.
+    2. Mesa en x = 1.8 (z = 0.2) con el diorama; la lámpara queda justo sobre el centro, colgada del larguero con
+       una ménsula de 20 cm (`lampara-colgante.MENSULA`), pantalla a 1.1 m sobre la cubierta.
+    3. Cerchas de ACERO: tubo cuadrado de 7 cm (5 cm las diagonales), bisel de 4 mm, gris azulado `6F87A3`
+       (familia del zoclo), sin veta; larguero de 8 × 10 cm (cara de abajo en 3.80). Mismo trazo y mismo `cerchas.glb`.
+    4. Rehorneado con la misma luz; el techo invisible sube a 4.5 m y el rebote a 4.3 m (arriba de las cerchas: si
+       no, el larguero salía negro). Halo cálido sobre la mesa nueva (sonda: piso junto a la mesa 1.0, cubierta 1.8).
+    Números: **12 draw calls, 15 014 triángulos** (cerchas 1 100 por los biseles). Atlas 307 KB + 132 KB.
   Ojo: gltfpack cuantiza los dos UV con los mismos límites y pone KHR_texture_transform solo en la paleta; el lightmap
   y el toon copian esa transformación. `OrbitControls.js` r187 agregado a `assets/js/vendor/three-r187/addons/controls/`.
 - [x] Láminas 2.0, piloto tiro parabólico (17-nov-2026, ronda 1, **en espera de OK de Gato**). Diseño: `docs/diseno-laminas-2.md`.

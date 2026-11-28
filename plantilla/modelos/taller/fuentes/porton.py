@@ -1,10 +1,10 @@
 """
-porton.py — Fuente de verdad de los paneles del portón seccional (Taller Códice Vivo, lote 2.2).
+porton.py — Fuente de verdad de los paneles del portón enrollable (Taller Códice Vivo, lote 2.2).
 
 Solo la pieza (para revisarla):
     blender -b --factory-startup -P plantilla/modelos/taller/fuentes/porton.py
 Opciones (después de "--"):
-    --abierto   arma los paneles en la posición abierta (sobre los rieles horizontales)
+    --abierto   arma los paneles en la posición abierta (enrollados en el tambor)
 La salida (porton.glb) la hace rincon.py: construir(col) con el portón cerrado; para hornear usa una copia
 abierta (prefijo «porton_abierto_»: no se exporta) para que la luz del cielo entre por el claro.
 
@@ -12,14 +12,15 @@ En vivo (MCP de Blender) se ejecuta este mismo archivo con ABIERTO en el namespa
 Arma la escena «Taller_porton»; no toca otras escenas.
 
 Seis paneles horizontales de 4.8 × 0.45 m (porton_panel_1 abajo … porton_panel_6 arriba), cada uno un
-objeto con el origen en su centro, para animar que suben. Marco, rieles y tambor están en el cascarón.
+objeto con el origen en su centro, para animar que suben y se enrollan en el tambor (arriba de la entrada).
+Marco, guías verticales y tambor están en el cascarón.
 Cada panel lleva en sus extras las dos posiciones en ejes de three.js (+Y arriba):
     cerrado_pos [x, y, z] · abierto_pos [x, y, z] · abierto_rot [rx, ry, rz] (Euler XYZ, radianes)
-Abierto: el panel queda horizontal sobre los rieles (z = 2.85 m), el de arriba más adentro.
+Abierto: los 6 paneles forman el rollo alrededor del tambor (hexágono de lado 0.45 m, el 1 hacia la entrada).
 Sin lightmap (se mueven): la página los dibuja con el color de la paleta y una luz sencilla.
 """
 import bpy, os, sys, importlib
-from math import radians, pi
+from math import radians, pi, tan, sin, cos
 
 sys.dont_write_bytecode = True
 try:
@@ -35,8 +36,9 @@ N_PANELES = 6
 ANCHO, ALTO_CLARO = 4.8, 2.7
 H = ALTO_CLARO / N_PANELES          # 0.45 m
 GRUESO = 0.045
-X_PLANO = 5.82                      # plano de los paneles cerrados (detrás del marco, delante de los rieles)
-Z_RIEL = 2.85                       # altura de los paneles abiertos
+X_PLANO = 5.82                      # plano de los paneles cerrados (detrás del marco, entre las guías)
+TAMBOR = (5.45, 3.30)               # eje del tambor (x, z): cascaron.TAMBOR
+APOTEMA = H / (2 * tan(pi / 6))     # rollo: hexágono de lado H alrededor del eje
 
 
 def a_three(v):
@@ -56,21 +58,23 @@ def panel(k, col, nombre):
 
 
 def posiciones(k):
+    """Cerrado: en el plano del claro. Abierto: cara k del rollo, a φ = (k − 1)·60° del eje (0° = hacia la entrada)."""
     cerrado = (X_PLANO, 0.0, (k - 0.5) * H)
-    abierto = (X_PLANO - 0.25 - (k - 1) * H, 0.0, Z_RIEL)     # el 1 queda junto a la entrada
-    return cerrado, abierto
+    phi = radians(60 * (k - 1))
+    abierto = (TAMBOR[0] + APOTEMA * cos(phi), 0.0, TAMBOR[1] + APOTEMA * sin(phi))
+    return cerrado, abierto, phi
 
 
 def construir(col, abierto=False, prefijo="porton_panel_"):
     obs = []
     for k in range(1, N_PANELES + 1):
         ob = panel(k, col, f"{prefijo}{k}")
-        cerrado, ab = posiciones(k)
+        cerrado, ab, phi = posiciones(k)
         ob.location = ab if abierto else cerrado
-        ob.rotation_euler = (0, radians(90), 0) if abierto else (0, 0, 0)
+        ob.rotation_euler = (0, -phi, 0) if abierto else (0, 0, 0)   # la cara de afuera mira hacia fuera del rollo
         ob["cerrado_pos"] = a_three(cerrado)
         ob["abierto_pos"] = a_three(ab)
-        ob["abierto_rot"] = [0.0, 0.0, round(-pi / 2, 5)]     # 90° sobre Y de Blender = −90° sobre Z de three
+        ob["abierto_rot"] = [0.0, 0.0, round(phi, 5)]         # −φ sobre Y de Blender = +φ sobre Z de three
         obs.append(ob)
     return obs
 
