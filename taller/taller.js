@@ -183,7 +183,7 @@ function horneado(raiz, nombre, luz, transparente = false, contorno = true) {
     o.material = new THREE.MeshBasicMaterial({ map: texturaPaleta(mapa), lightMap: lm, transparent: transparente,
       lightMapIntensity: intensidad * Math.PI });
     detallar(o.material); mats.push(o.material);
-    if (contorno && !/piso_detalle/i.test(o.name + " " + (o.parent?.name || ""))) { const c = agregarContorno(o); c.visible = ESTILO.fuerza.value > 0.5; contornosTaller.push(c); }
+    if (contorno && !/piso_detalle/i.test(o.name + " " + (o.parent?.name || ""))) { const c = agregarContorno(o); c.userData.interactivo = nombre === "Herramientas"; c.visible = verContorno(c); contornosTaller.push(c); }
   });
   escena.add(raiz);
   return mats;
@@ -198,6 +198,12 @@ let texTipo = null;
 // fuerza 0 = como sale de Blender; 1 = ilustrado.
 const ESTILO = { fuerza: { value: guardado.get("cv-taller-estilo", 0) } };   // versión posible: arranca apagado
 const contornosTaller = [];
+// Preset «Ghibli» (prueba de estilo): sombras de color sin bandas, manchas de sol entre hojas, filtro de pintura y
+// contorno solo en lo que se puede tocar (como los personajes de Ghibli sobre fondos pintados).
+const GHIBLI = { on: guardado.get("cv-taller-ghibli", false), sombra: { value: 0 }, pintura: 0,
+  pincel: { value: guardado.get("cv-taller-pincel", false) ? 1 : 0 } };
+GHIBLI.sombra.value = GHIBLI.on ? 1 : 0;
+const verContorno = (c) => !c.userData.sinContorno && (ESTILO.fuerza.value > 0.5 || (GHIBLI.on && c.userData.interactivo));
 const ATMOS_TARDE = { value: guardado.get("cv-taller-atmos", false) ? 1 : 0 };   // lo usa la atmósfera (más abajo)
 function tipoDePaleta(img) {
   const cv = document.createElement("canvas"); cv.width = cv.height = 16;
@@ -220,13 +226,21 @@ function detallar(m) {
   const [txMadera, txConcreto, txMetal] = txDetalle;
   for (const t of txDetalle) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; }
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { tTipo: { value: texTipo }, tMadera: { value: txMadera }, tConcreto: { value: txConcreto }, tMetal: { value: txMetal }, uEstilo: ESTILO.fuerza, uTarde: ATMOS_TARDE });
+    Object.assign(sh.uniforms, { tTipo: { value: texTipo }, tMadera: { value: txMadera }, tConcreto: { value: txConcreto }, tMetal: { value: txMetal }, uEstilo: ESTILO.fuerza, uTarde: ATMOS_TARDE, uSombra: GHIBLI.sombra, uPincel: GHIBLI.pincel });
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW;")
       .replace("#include <fog_vertex>", "#include <fog_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * normal);");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
 varying vec3 vPosW; varying vec3 vNorW;
-uniform sampler2D tTipo, tMadera, tConcreto, tMetal; uniform float uEstilo, uTarde;
-float triplanar(sampler2D t, vec3 p, vec3 w) { return texture2D(t, p.zy).r * w.x + texture2D(t, p.xz).r * w.y + texture2D(t, p.xy).r * w.z; }`)
+uniform sampler2D tTipo, tMadera, tConcreto, tMetal; uniform float uEstilo, uTarde, uSombra, uPincel;
+float triplanar(sampler2D t, vec3 p, vec3 w) { return texture2D(t, p.zy).r * w.x + texture2D(t, p.xz).r * w.y + texture2D(t, p.xy).r * w.z; }
+// Pincel (prueba de estilo «pintado a mano»): ruido procedural en mundo, sin texturas.
+float pH(vec2 p) { return fract(sin(dot(mod(p, 289.0), vec2(127.1, 311.7))) * 43758.5453); }
+float pN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(pH(i), pH(i + vec2(1, 0)), f.x), mix(pH(i + vec2(0, 1)), pH(i + vec2(1, 1)), f.x), f.y); }
+float pMancha(vec2 p) { return 0.6 * pN(p) + 0.4 * pN(p * 2.3 + 7.1); }
+// Trazo de pincel: ruido muy estirado en una dirección (un poco inclinada), en dos tamaños.
+float pTrazo(vec2 p) { p = mat2(0.94, 0.34, -0.34, 0.94) * p;
+  return (0.6 * pN(vec2(p.x * 2.0, p.y * 15.0)) + 0.4 * pN(vec2(p.x * 1.1 + 3.0, p.y * 6.5))) * 2.0 - 1.0; }`)
       .replace("#include <map_fragment>", `#include <map_fragment>
 {
   vec3 tipo = texture2D(tTipo, vMapUv).rgb;
@@ -239,6 +253,17 @@ float triplanar(sampler2D t, vec3 p, vec3 w) { return texture2D(t, p.zy).r * w.x
   }
   float lumC = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
   diffuseColor.rgb = mix(vec3(lumC), diffuseColor.rgb, 1.0 + 0.18 * uEstilo);   // un poco más de color
+  if (uPincel > 0.0) {
+    // Como gouache: dentro de una misma superficie el color cambia de tono (manchas cálidas y frías) y se notan
+    // los trazos del pincel. Proyección triplanar con mezcla cerrada para que el trazo siga la cara.
+    vec3 w2 = pow(abs(normalize(vNorW)), vec3(4.0)); w2 /= (w2.x + w2.y + w2.z);
+    vec3 q = vPosW;
+    float man = pMancha(q.zy * 1.4) * w2.x + pMancha(q.xz * 1.4 + 11.0) * w2.y + pMancha(q.xy * 1.4 + 23.0) * w2.z;
+    float tra = pTrazo(q.zy * 1.6) * w2.x + pTrazo(q.xz * 1.6 + 5.0) * w2.y + pTrazo(q.xy * 1.6 + 9.0) * w2.z;
+    vec3 tono = mix(vec3(0.89, 0.96, 1.10), vec3(1.09, 1.0, 0.87), smoothstep(0.25, 0.75, man));
+    diffuseColor.rgb *= mix(vec3(1.0), tono * (1.0 + tra * 0.11), uPincel);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * diffuseColor.rgb * 1.25, 0.12 * uPincel);  // colores más densos
+  }
 }`)
       .replace("#include <aomap_fragment>", `#ifdef USE_LIGHTMAP
 {
@@ -249,9 +274,12 @@ float triplanar(sampler2D t, vec3 p, vec3 w) { return texture2D(t, p.zy).r * w.x
   float lb = (floor(b) + smoothstep(0.3, 0.7, fract(b))) / 3.0;
   float ls = mix(l, lb, 0.75 * uEstilo);
   vec3 tinte = mix(vec3(0.80, 0.86, 1.04), vec3(1.05, 1.0, 0.90), smoothstep(0.2, 0.95, ls));
-  reflectedLight.indirectDiffuse = Lc * (ls / max(l, 1e-3)) * mix(vec3(1.0), tinte, uEstilo);
+  reflectedLight.indirectDiffuse = Lc * (ls / max(l, 1e-3)) * mix(vec3(1.0), tinte, max(uEstilo, 0.85 * uSombra));
   // Atmósfera: el interior queda un poco a la sombra (fresco) para que los rayos de sol se lean.
   reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(0.9, 0.91, 0.97), uTarde);
+  // Pincel: filo de luz pintado en las orillas redondeadas (donde la normal cambia rápido en pantalla).
+  float filo = clamp(length(fwidth(normalize(vNorW))) * 5.0 - 0.15, 0.0, 1.0);
+  reflectedLight.indirectDiffuse *= 1.0 + filo * 0.28 * uPincel * vec3(1.0, 0.96, 0.86);
 }
 #endif
 #include <aomap_fragment>`);
@@ -299,6 +327,8 @@ async function cargarTodo() {
   ancla.add(sello);
   crearPolvo();
   crearAtmosfera();
+  // Exterior (banqueta, barda con bugambilia, árbol, poste): siempre visible, pero se baja después del garaje.
+  cargarPaquete("exterior").then((pq) => { if (pq?.raiz) pq.raiz.visible = true; });
 }
 function ponerPorton(a) {
   for (const pn of paneles) {
@@ -353,7 +383,7 @@ function cargarHeroe() {
         gh.scene.traverse((o) => {
           if (!o.isMesh) return;
           o.material.envMap = env;
-          if (o.material.name !== "vidrio" && !o.name.startsWith("contorno")) { const c = agregarContorno(o); c.visible = ESTILO.fuerza.value > 0.5; contornosTaller.push(c); }
+          if (o.material.name !== "vidrio" && !o.name.startsWith("contorno")) { const c = agregarContorno(o); c.userData.interactivo = true; c.visible = verContorno(c); contornosTaller.push(c); }
           if (o.material.name === "vidrio") {
             // Vidrio: casi no tapa lo de abajo y SUMA el reflejo (igual que ver.html; una sola pasada).
             Object.assign(o.material, { color: new THREE.Color(0x000000), roughness: 0.03, metalness: 0, opacity: 0.06,
@@ -478,14 +508,20 @@ function haloLampara(o) {
 // una mancha de sol (charco de luz). Las caras de lado se desvanecen para que se vea como volumen y no como vidrio.
 const matRayo = (fuerza, piso) => new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-  uniforms: { t: ATMOS.t, fuerza: { value: fuerza }, haz: ATMOS.haz },
+  uniforms: { t: ATMOS.t, fuerza: { value: fuerza }, haz: ATMOS.haz, hojas: GHIBLI.sombra },
   vertexShader: `varying vec2 vUv; varying float vCara; varying vec3 vP;
     void main() { vUv = uv; vP = position; vec3 n = normalize(normalMatrix * normal); vCara = abs(n.z);
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragmentShader: `uniform float t, fuerza, haz; varying vec2 vUv; varying float vCara; varying vec3 vP;
+  fragmentShader: `uniform float t, fuerza, haz, hojas; varying vec2 vUv; varying float vCara; varying vec3 vP;
+    float hh(vec2 p) { return fract(sin(dot(mod(p, 289.0), vec2(127.1, 311.7))) * 43758.5453); }
+    float rr(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hh(i), hh(i + vec2(1, 0)), f.x), mix(hh(i + vec2(0, 1)), hh(i + vec2(1, 1)), f.x), f.y); }
     void main() {
       ${piso ? `float a = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x) * smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.82, vUv.y);
-      a *= 0.9 + 0.1 * sin(t * 0.5 + vP.x * 1.7);`
+      a *= 0.9 + 0.1 * sin(t * 0.5 + vP.x * 1.7);
+      // Luz entre hojas (komorebi): la mancha de sol se rompe en manchitas que tiemblan con el viento.
+      vec2 q = vP.xz * 3.2 + vec2(sin(t * 0.7) * 0.25, cos(t * 0.53) * 0.2);
+      float hoja = smoothstep(0.42, 0.6, rr(q) * 0.65 + rr(q * 2.3 + 7.0) * 0.35);
+      a *= mix(1.0, mix(0.35, 1.25, hoja), hojas);`
       : `float a = smoothstep(0.0, 0.1, vUv.y) * (0.3 + 0.7 * (1.0 - vUv.y));
       a *= smoothstep(0.0, 0.3, vUv.x) * smoothstep(1.0, 0.7, vUv.x) * (0.3 + 0.7 * vCara);
       a *= 0.75 + 0.25 * sin(vUv.x * 19.0 + vP.y * 2.0 + t * 0.6) * sin(vUv.x * 7.0 - t * 0.35);`}
@@ -701,6 +737,9 @@ function pasoAtmos(t, dt) {
   ATMOS.haz.value += (meta - ATMOS.haz.value) * Math.min(1, dt * 4);
   const metaT = zona === "panorama" || zona === "entrada" || zona === "proximamente" ? 1 : zona === "mesa" ? 0.35 : 0.55;
   POST.fuerzaTilt += (metaT - POST.fuerzaTilt) * Math.min(1, dt * 3);
+  // La pintura afloja de cerca para que las herramientas se lean nítidas.
+  const metaP = !GHIBLI.on ? 0 : zona === "herramientas" ? 0.25 : zona === "mesa" ? 0.35 : 0.55;
+  GHIBLI.pintura += (metaP - GHIBLI.pintura) * Math.min(1, dt * 3);
   for (const h of ATMOS.halos) h.material.opacity = h.userData.fuerza * (h.userData.lampara ? Math.max(0.5, ATMOS.haz.value) : ATMOS.haz.value);
 }
 // ---------- «Look película» y «mundo sin cargar» (prueba B del estilo) ----------
@@ -731,11 +770,37 @@ function crearPost() {
     fragmentShader: `uniform sampler2D tex; varying vec2 vUv;
       void main() { vec3 c = texture2D(tex, vUv).rgb; float l = dot(c, vec3(0.3, 0.59, 0.11));
         gl_FragColor = vec4(c * smoothstep(0.93, 1.0, l), 1.0); }` });
+  // Filtro de pintura (Kuwahara de 4 cuadrantes, media resolución): cada pixel toma el color del cuadrante más parejo
+  // de su vecindad, así las superficies se vuelven manchas de pincel y los bordes se conservan.
+  p.rtP = new THREE.WebGLRenderTarget(4, 4, op);
+  p.pintura = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tex: { value: null }, px: { value: new THREE.Vector2() } }, vertexShader: vs,
+    fragmentShader: `uniform sampler2D tex; uniform vec2 px; varying vec2 vUv;
+      void main() {
+        vec3 m[4]; vec3 s2[4];
+        for (int k = 0; k < 4; k++) { m[k] = vec3(0.0); s2[k] = vec3(0.0); }
+        for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
+          vec3 c = texture2D(tex, vUv + vec2(float(i), float(j)) * px).rgb;
+          if (i <= 0 && j <= 0) { m[0] += c; s2[0] += c * c; }
+          if (i >= 0 && j <= 0) { m[1] += c; s2[1] += c * c; }
+          if (i <= 0 && j >= 0) { m[2] += c; s2[2] += c * c; }
+          if (i >= 0 && j >= 0) { m[3] += c; s2[3] += c * c; }
+        }
+        float mejor = 1e9; vec3 res = vec3(0.0);
+        for (int k = 0; k < 4; k++) { vec3 mu = m[k] / 9.0, v = s2[k] / 9.0 - mu * mu; float sg = v.r + v.g + v.b;
+          if (sg < mejor) { mejor = sg; res = mu; } }
+        gl_FragColor = vec4(res, 1.0);
+      }` });
   p.final = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false,
-    uniforms: { nitida: { value: null }, borrosa: { value: null }, brillo: { value: null }, tilt: { value: 1 } }, vertexShader: vs,
-    fragmentShader: `uniform sampler2D nitida, borrosa, brillo; uniform float tilt; varying vec2 vUv;
+    uniforms: { nitida: { value: null }, borrosa: { value: null }, brillo: { value: null }, pintada: { value: null }, tilt: { value: 1 }, pintura: { value: 0 }, res: { value: new THREE.Vector2(1, 1) } }, vertexShader: vs,
+    fragmentShader: `uniform sampler2D nitida, borrosa, brillo, pintada; uniform float tilt, pintura; uniform vec2 res; varying vec2 vUv;
+      float hp(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       void main() {
         vec3 a = texture2D(nitida, vUv).rgb, b = texture2D(borrosa, vUv).rgb;
+        if (pintura > 0.0) {
+          a = mix(a, texture2D(pintada, vUv).rgb, pintura);
+          vec2 g = floor(vUv * res / 2.0);                                     // grano de papel de acuarela
+          a *= 1.0 - pintura * 0.05 * (hp(g) - 0.5) - pintura * 0.03 * (hp(floor(g / 7.0)) - 0.5);
+        }
         float k = smoothstep(0.14, 0.46, abs(vUv.y - 0.52)) * tilt;          // franja enfocada en medio
         vec3 c = mix(a, b, k);
         c += texture2D(brillo, vUv).rgb * 0.35;                                // bloom
@@ -756,7 +821,7 @@ function dibujarConPelicula() {
     post.tam.copy(tam); post.fb?.dispose();
     post.fb = new THREE.FramebufferTexture(tam.x, tam.y);
     post.rtA.setSize(tam.x >> 1, tam.y >> 1); post.rtB.setSize(tam.x >> 1, tam.y >> 1);
-    post.rtC.setSize(tam.x >> 2, tam.y >> 2); post.rtD.setSize(tam.x >> 2, tam.y >> 2);
+    post.rtC.setSize(tam.x >> 2, tam.y >> 2); post.rtD.setSize(tam.x >> 2, tam.y >> 2); post.rtP.setSize(tam.x >> 1, tam.y >> 1);
   }
   renderer.copyFramebufferToTexture(post.fb);
   const b = post.blur.uniforms;
@@ -767,8 +832,12 @@ function dibujarConPelicula() {
   post.brillo.uniforms.tex.value = post.fb; pasada(post.brillo, post.rtC);
   b.tex.value = post.rtC.texture; b.dir.value.set(2.5 / post.rtC.width, 0); pasada(post.blur, post.rtD);
   b.tex.value = post.rtD.texture; b.dir.value.set(0, 2.5 / post.rtC.height); pasada(post.blur, post.rtC);
+  if (GHIBLI.pintura > 0.01) {
+    post.pintura.uniforms.tex.value = post.fb; post.pintura.uniforms.px.value.set(1 / tam.x * 2, 1 / tam.y * 2); pasada(post.pintura, post.rtP);
+  }
   const f = post.final.uniforms;
   f.nitida.value = post.fb; f.borrosa.value = post.rtB.texture; f.brillo.value = post.rtC.texture; f.tilt.value = POST.fuerzaTilt;
+  f.pintada.value = post.rtP.texture; f.pintura.value = GHIBLI.pintura; f.res.value.copy(tam);
   pasada(post.final, null);
 }
 // Vóxeles sueltos alrededor de la isla.
@@ -859,6 +928,40 @@ function animar(t, dt) {
   for (const o of anim.agujasCrono) o.rotation.z = -(t % 30) / 30 * Math.PI * 2;        // 30 s por vuelta, en sentido horario
   for (const o of anim.agujasAlti) o.rotation.z = 0.04 * Math.sin(t * 2.7) * Math.sin(t * 0.7); // tiembla un poco
 }
+// Viento (lote 2.10b): cada paquete con «viento» trae UNA malla (malla_viento) con atributos por vértice: _pivote,
+// _peso (0 en la base, 1 en la punta), _pieza (índice en «viento», con su amplitud en metros) y _fase. Se mece en el
+// shader: vaivén suave con ráfagas de vez en cuando, como en Ghibli. 0 draw calls extra. Con «reducir movimiento», quieto.
+const VIENTO = { t: { value: 0 }, f: { value: reducir ? 0 : 1 } };
+function prepararViento(raiz, info) {
+  const malla = info?.malla_viento && raiz.getObjectByName(info.malla_viento);
+  if (!malla) return;
+  const amps = new Array(16).fill(0);
+  for (const v of info.viento || []) if (v.pieza < 16) amps[v.pieza] = v.amplitud;
+  malla.traverse((o) => {
+    if (!o.isMesh || !o.geometry.attributes._peso) return;
+    if (o.name === "contorno") { o.visible = false; o.userData.sinContorno = true; return; }   // el contorno no se mece: fuera
+    const m = o.material, previo = m.onBeforeCompile;
+    if (m.userData.viento) return;
+    m.userData.viento = true;
+    m.onBeforeCompile = (sh, r) => {
+      previo?.call(m, sh, r);
+      sh.uniforms.uVT = VIENTO.t; sh.uniforms.uVF = VIENTO.f; sh.uniforms.uAmps = { value: amps };
+      sh.vertexShader = "attribute vec3 _pivote; attribute float _peso, _pieza, _fase;\nuniform float uVT, uVF, uAmps[16];\n" +
+        sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+        {
+          float amp = uAmps[int(_pieza + 0.5)];
+          float ph = _fase * 6.2832 + dot(_pivote.xz, vec2(0.7, 0.4));
+          float ola = 0.65 * sin(uVT * 1.35 + ph) + 0.25 * sin(uVT * 2.9 + ph * 1.7 + position.y * 1.3);
+          float rafaga = 0.55 + 0.45 * smoothstep(0.55, 1.0, 0.5 + 0.5 * sin(uVT * 0.21 + _fase));
+          vec3 d = vec3(1.0, 0.0, 0.35) * (amp * _peso * _peso * ola * rafaga * uVF);
+          transformed += d; transformed.y -= length(d) * 0.3;
+        }`);
+    };
+    m.customProgramCacheKey = () => "detalle-viento";
+    m.needsUpdate = true;
+    o.frustumCulled = false;
+  });
+}
 // Paquetes de detalle por zona (lote 2.8): zonas.json dice, por zona, qué archivo cargar y qué malla de lejos,
 // lonas y plantas reemplaza. Se descarga al entrar a la zona y se libera al salir (como la mesa de detalle).
 const paquetes = {};          // zona → { promesa, raiz }
@@ -881,6 +984,7 @@ function cargarPaquete(zonaId) {
           || "Detalle_" + zonaId;
         horneado(raiz, nombre, luz);
         registrarAnimables(raiz);
+        prepararViento(raiz, info);
         raiz.visible = false;
         pq.raiz = raiz;
         return pq;
@@ -1129,6 +1233,7 @@ function bucle(ahora) {
   pasoBrincos(ahora);
   animar(ahora / 1000, dt);
   pasoAtmos(ahora / 1000, dt);
+  VIENTO.t.value = ahora / 1000;
   if (polvo) { polvo.material.uniforms.t.value = ahora / 1000; polvo.material.uniforms.escala.value = renderer.getPixelRatio() * Math.min(2.5, Math.max(0.8, cam.zoom / 2)); polvo.visible = !ligero; }
   if (intro) {
     const k = clamp((ahora - intro.t0) / 2200, 0, 1);
@@ -1196,7 +1301,7 @@ async function entrar() {
 }
 function ponerEstilo(v) {
   ESTILO.fuerza.value = v; guardado.set("cv-taller-estilo", v);
-  for (const c of contornosTaller) c.visible = v > 0.5;
+  for (const c of contornosTaller) c.visible = verContorno(c);
   $("#b-estilo").textContent = v ? "Estilo: ilustrado" : "Estilo: antes";
 }
 if (prueba) { $("#b-estilo").hidden = false; ponerEstilo(ESTILO.fuerza.value); }
@@ -1208,6 +1313,21 @@ function ponerGlitch(v) { POST.glitch.value = v ? 1 : 0; guardado.set("cv-taller
 if (prueba) { $("#b-pelicula").hidden = false; $("#b-glitch").hidden = false; ponerPelicula(POST.pelicula); ponerGlitch(POST.glitch.value > 0); }
 $("#b-pelicula").addEventListener("click", () => ponerPelicula(!POST.pelicula));
 $("#b-glitch").addEventListener("click", () => ponerGlitch(!(POST.glitch.value > 0)));
+function ponerGhibli(v, inicio = false) {
+  GHIBLI.on = v; GHIBLI.sombra.value = v ? 1 : 0; guardado.set("cv-taller-ghibli", v);
+  if (!inicio) ponerPincel(v);
+  if (!inicio || v) { ponerAtmos(v); ponerPelicula(v); if (v) ponerGlitch(false); }
+  for (const c of contornosTaller) c.visible = verContorno(c);
+  $("#b-ghibli").textContent = "Ghibli: " + (v ? "sí" : "no"); $("#b-ghibli").setAttribute("aria-pressed", v);
+}
+if (prueba) { $("#b-ghibli").hidden = false; ponerGhibli(GHIBLI.on, true); }
+$("#b-ghibli").addEventListener("click", () => ponerGhibli(!GHIBLI.on));
+function ponerPincel(v) {
+  GHIBLI.pincel.value = v ? 1 : 0; guardado.set("cv-taller-pincel", v);
+  $("#b-pincel").textContent = "Pincel: " + (v ? "sí" : "no"); $("#b-pincel").setAttribute("aria-pressed", v);
+}
+if (prueba) { $("#b-pincel").hidden = false; ponerPincel(GHIBLI.pincel.value > 0); }
+$("#b-pincel").addEventListener("click", () => ponerPincel(!(GHIBLI.pincel.value > 0)));
 $("#entrar").addEventListener("click", entrar);
 if (prueba) window.__taller = { camara, cam, ZONAS, ajuste, aplicarCam, V3, escena, THREE };
 // Si vienes de regreso del experimento, no hay que volver a tocar «Entrar».
