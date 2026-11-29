@@ -452,8 +452,8 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
   · Luz (todo el taller rehorneado, 1024 muestras, 20 min): SOL de tarde (cálido, 22° de altura, desde +x/−y) por el
     portón, cielo azul violeta (MUNDO), CIELO del portón más bajo (3600 → 500 W), REBOTE del techo frío (el cálido sale
     del piso asoleado), EXPOSICION 0.7 en el interior y el exterior llevado a su percentil 90 = 1.0. El rayo de sol
-    se lee con el portón abierto pero sutil (≈1.9× la sombra antes de la curva de tono): **revisar con Gato** si se
-    quiere más marcado (otro rehorneado completo).
+    se lee con el portón abierto pero sutil (≈1.9× la sombra antes de la curva de tono): se deja sutil; se ajusta al
+    rehacer la Entrada con el kit nuevo (sol 2.5–3 veces más claro que la sombra).
   · Sin contorno en el escenario (el horneado no usa Freestyle; ver.html no le pone contorno).
   Números: paquete Entrada **3 draw calls, 24 903 triángulos, lightmap 276 KB** (1 536 px, q80; presupuesto ≤ 4 /
   < 25 k / ≤ 300 KB); exterior **2 draw calls, 4 342 triángulos**, lightmap 96 KB (presupuesto ≤ 3 / < 15 k).
