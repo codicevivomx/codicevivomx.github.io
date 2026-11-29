@@ -180,10 +180,15 @@ function horneado(raiz, nombre, luz, transparente = false, contorno = true) {
     lm.flipY = false; lm.colorSpace = THREE.SRGBColorSpace; lm.channel = 1;
     lm.offset.copy(mapa.offset); lm.repeat.copy(mapa.repeat); lm.rotation = mapa.rotation; lm.center.copy(mapa.center);
     lm.needsUpdate = true;
-    o.material = new THREE.MeshBasicMaterial({ map: texturaPaleta(mapa), lightMap: lm, transparent: transparente,
-      lightMapIntensity: intensidad * Math.PI });
-    detallar(o.material); mats.push(o.material);
-    if (contorno && !/piso_detalle/i.test(o.name + " " + (o.parent?.name || ""))) { const c = agregarContorno(o); c.userData.interactivo = nombre === "Herramientas"; c.visible = verContorno(c); contornosTaller.push(c); }
+    // Follaje del kit (tarjetas pintadas): su propio atlas (no la paleta), alfa recortado y doble cara; sin contorno.
+    const follaje = /^follaje/i.test(o.material.name || "") || o.material.alphaTest > 0;
+    const conLuz = !!o.geometry.attributes.uv1;
+    o.material = new THREE.MeshBasicMaterial({ map: follaje ? mapa : texturaPaleta(mapa), lightMap: conLuz ? lm : null,
+      transparent: transparente, lightMapIntensity: intensidad * Math.PI,
+      alphaTest: follaje ? 0.5 : 0, side: follaje ? THREE.DoubleSide : THREE.FrontSide });
+    if (!follaje) detallar(o.material);
+    mats.push(o.material);
+    if (contorno && !follaje && !/piso_detalle/i.test(o.name + " " + (o.parent?.name || ""))) { const c = agregarContorno(o); c.userData.interactivo = nombre === "Herramientas"; c.visible = verContorno(c); contornosTaller.push(c); }
   });
   escena.add(raiz);
   return mats;
@@ -201,7 +206,10 @@ const contornosTaller = [];
 // Preset «Ghibli» (prueba de estilo): sombras de color sin bandas, manchas de sol entre hojas, filtro de pintura y
 // contorno solo en lo que se puede tocar (como los personajes de Ghibli sobre fondos pintados).
 const GHIBLI = { on: guardado.get("cv-taller-ghibli", false), sombra: { value: 0 }, pintura: 0,
-  pincel: { value: guardado.get("cv-taller-pincel", false) ? 1 : 0 } };
+  pincel: { value: guardado.get("cv-taller-pincel", false) ? 1 : 0 },
+  npr: { value: guardado.get("cv-taller-npr", false) ? 1 : 0 } };
+// Dirección del sol de tarde (entra por el portón, +x) para la luz de borde del render ilustrado.
+const SOL = new THREE.Vector3(1, 0.85, 0.35).normalize();
 GHIBLI.sombra.value = GHIBLI.on ? 1 : 0;
 const verContorno = (c) => !c.userData.sinContorno && (ESTILO.fuerza.value > 0.5 || (GHIBLI.on && c.userData.interactivo));
 const ATMOS_TARDE = { value: guardado.get("cv-taller-atmos", false) ? 1 : 0 };   // lo usa la atmósfera (más abajo)
@@ -220,18 +228,75 @@ function tipoDePaleta(img) {
   t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true;
   return t;
 }
+// GLSL del render ilustrado (NPR), compartido por el escenario y las herramientas héroe.
+const GLSL_NPR = `
+float nH(vec2 p) { return fract(sin(dot(mod(p, 289.0), vec2(127.1, 311.7))) * 43758.5453); }
+float nN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(nH(i), nH(i + vec2(1, 0)), f.x), mix(nH(i + vec2(0, 1)), nH(i + vec2(1, 1)), f.x), f.y); }
+vec3 aHSV(vec3 c) { vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+  vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r)); float d = q.x - min(q.w, q.y);
+  return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-10)), d / (q.x + 1e-10), q.x); }
+vec3 aRGB(vec3 c) { vec3 p = abs(fract(c.xxx + vec3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0); return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y); }
+// Sombra de color: el tono gira hacia el azul por el camino corto, gana saturación y baja de valor.
+// Lo casi neutro (blancos, cremas, grises) se sombrea azul-lavanda, como en las pinturas de fondo.
+vec3 nprSombra(vec3 a) { vec3 h = aHSV(a); float d = 0.62 - h.x; d -= floor(d + 0.5);
+  float gris = 1.0 - smoothstep(0.1, 0.32, h.y);
+  vec3 colorida = aRGB(vec3(fract(h.x + clamp(d, -0.05, 0.08)), clamp(h.y * 1.2, 0.0, 1.0), h.z * 0.62));
+  vec3 neutra = aRGB(vec3(0.64, 0.17, h.z * 0.68));
+  return mix(colorida, neutra, gris); }
+// 3 tonos (sombra / medio / luz cálida) con orilla suave que tiembla con ruido en coordenadas de pantalla.
+vec3 nprTonos(vec3 a, float l, float u1, float u2) {
+  float nz = nN(gl_FragCoord.xy / 7.0) * 0.6 + nN(gl_FragCoord.xy / 2.6) * 0.4 - 0.5;
+  float e1 = smoothstep(u1 - 0.05, u1 + 0.05, l + nz * 0.09), e2 = smoothstep(u2 - 0.05, u2 + 0.05, l + nz * 0.07);
+  return mix(mix(nprSombra(a), a * 0.88, e1), a * vec3(1.04, 1.0, 0.94), e2);
+}`;
+// Herramientas héroe en render ilustrado: metal con el matcap pintado del kit (bandas + brillo dibujado),
+// lo demás con 3 tonos, luz de borde; lo impreso de la carátula conserva su color (cae en el tono de luz).
+let matcapMetal = null;
+function materialHeroeNPR(orig) {
+  return new THREE.ShaderMaterial({
+    uniforms: { mapa: { value: orig.map }, mr: { value: orig.metalnessMap || orig.roughnessMap }, matMetal: { value: matcapMetal }, uSol: { value: SOL } },
+    vertexShader: `varying vec2 vUv; varying vec3 vN, vNv, vPosW;
+      void main() { vUv = uv; vN = normalize(mat3(modelMatrix) * normal); vNv = normalize(normalMatrix * normal);
+        vec4 w = modelMatrix * vec4(position, 1.0); vPosW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `#include <common>
+      uniform sampler2D mapa, mr, matMetal; uniform vec3 uSol; varying vec2 vUv; varying vec3 vN, vNv, vPosW;
+      ${GLSL_NPR}
+      void main() {
+        vec3 a = texture2D(mapa, vUv).rgb; float metal = texture2D(mr, vUv).b;
+        vec3 N = normalize(vN), V = normalize(cameraPosition - vPosW);
+        float l = dot(N, uSol) * 0.5 + 0.5;
+        vec3 c = nprTonos(a, l, 0.36, 0.62);
+        vec3 mc = texture2D(matMetal, normalize(vNv).xy * 0.48 + 0.5).rgb;
+        c = mix(c, mc * mix(vec3(1.0), a * 1.5, 0.2), smoothstep(0.4, 0.6, metal));
+        c += vec3(1.0, 0.84, 0.6) * pow(1.0 - max(dot(N, V), 0.0), 3.0) * max(dot(N, uSol), 0.0) * 0.35;
+        gl_FragColor = vec4(c, 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+function aplicarNPRHeroe() {
+  if (!heroe) return;
+  heroe.raiz.traverse((o) => {
+    if (!o.isMesh || o.name.startsWith("contorno") || o.material?.name === "vidrio") return;
+    if (!o.userData.matPBR) { if (!o.material.map) return; o.userData.matPBR = o.material; }
+    if (GHIBLI.npr.value > 0 && matcapMetal) o.material = (o.userData.matNPR ??= materialHeroeNPR(o.userData.matPBR));
+    else o.material = o.userData.matPBR;
+  });
+}
 function detallar(m) {
   if (!m.map || !txDetalle || !m.map.image) return;
   texTipo ??= tipoDePaleta(m.map.image);
   const [txMadera, txConcreto, txMetal] = txDetalle;
   for (const t of txDetalle) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; }
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { tTipo: { value: texTipo }, tMadera: { value: txMadera }, tConcreto: { value: txConcreto }, tMetal: { value: txMetal }, uEstilo: ESTILO.fuerza, uTarde: ATMOS_TARDE, uSombra: GHIBLI.sombra, uPincel: GHIBLI.pincel });
+    Object.assign(sh.uniforms, { tTipo: { value: texTipo }, tMadera: { value: txMadera }, tConcreto: { value: txConcreto }, tMetal: { value: txMetal }, uEstilo: ESTILO.fuerza, uTarde: ATMOS_TARDE, uSombra: GHIBLI.sombra, uPincel: GHIBLI.pincel, uNPR: GHIBLI.npr, uSol: { value: SOL } });
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW;")
       .replace("#include <fog_vertex>", "#include <fog_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * normal);");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
 varying vec3 vPosW; varying vec3 vNorW;
-uniform sampler2D tTipo, tMadera, tConcreto, tMetal; uniform float uEstilo, uTarde, uSombra, uPincel;
+uniform sampler2D tTipo, tMadera, tConcreto, tMetal; uniform float uEstilo, uTarde, uSombra, uPincel, uNPR; uniform vec3 uSol;
+${GLSL_NPR}
 float triplanar(sampler2D t, vec3 p, vec3 w) { return texture2D(t, p.zy).r * w.x + texture2D(t, p.xz).r * w.y + texture2D(t, p.xy).r * w.z; }
 // Pincel (prueba de estilo «pintado a mano»): ruido procedural en mundo, sin texturas.
 float pH(vec2 p) { return fract(sin(dot(mod(p, 289.0), vec2(127.1, 311.7))) * 43758.5453); }
@@ -280,6 +345,18 @@ float pTrazo(vec2 p) { p = mat2(0.94, 0.34, -0.34, 0.94) * p;
   // Pincel: filo de luz pintado en las orillas redondeadas (donde la normal cambia rápido en pantalla).
   float filo = clamp(length(fwidth(normalize(vNorW))) * 5.0 - 0.15, 0.0, 1.0);
   reflectedLight.indirectDiffuse *= 1.0 + filo * 0.28 * uPincel * vec3(1.0, 0.96, 0.86);
+  // Render ilustrado (NPR pintado, como el laboratorio del kit): 3 tonos con orilla de pincel que tiembla en
+  // pantalla, sombra de color saturada (gira hacia el azul), luz de borde cálida y grano de papel.
+  if (uNPR > 0.0) {
+    vec3 a = max(diffuseColor.rgb, vec3(0.02));
+    float lv = dot(reflectedLight.indirectDiffuse, vec3(0.299, 0.587, 0.114));
+    vec3 c = nprTonos(a, lv, 0.46, 0.80);
+    c = mix(c, c * (lv / max(mix(mix(0.36, 0.7, smoothstep(0.42, 0.5, lv)), 1.0, smoothstep(0.76, 0.84, lv)), 0.05)), 0.22);
+    vec3 N = normalize(vNorW), V = normalize(cameraPosition - vPosW);
+    c += a * vec3(1.0, 0.84, 0.6) * pow(1.0 - max(dot(N, V), 0.0), 3.0) * max(dot(N, uSol), 0.0) * 0.5;
+    c *= 1.0 + (pN(gl_FragCoord.xy * 0.9) - 0.5) * 0.045;
+    reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, c / a, uNPR);
+  }
 }
 #endif
 #include <aomap_fragment>`);
@@ -375,8 +452,10 @@ function liberar(raiz) {
 let heroe = null, heroePromesa = null, heroeActivo = false;
 function cargarHeroe() {
   if (!heroePromesa) {
-    heroePromesa = Promise.all([cargador.loadAsync(MODELOS + "herramientas-heroe.glb"), texturas.loadAsync(MODELOS + "entorno.webp")])
-      .then(([gh, ent]) => {
+    heroePromesa = Promise.all([cargador.loadAsync(MODELOS + "herramientas-heroe.glb"), texturas.loadAsync(MODELOS + "entorno.webp"),
+      texturas.loadAsync(MODELOS + "matcap-metal-pintado.webp").catch(() => null)])
+      .then(([gh, ent, mc]) => {
+        if (mc) { mc.colorSpace = THREE.SRGBColorSpace; matcapMetal = mc; }
         ent.mapping = THREE.EquirectangularReflectionMapping; ent.colorSpace = THREE.SRGBColorSpace;
         const pmrem = new THREE.PMREMGenerator(renderer);
         const env = pmrem.fromEquirectangular(ent).texture; pmrem.dispose(); ent.dispose();
@@ -395,6 +474,7 @@ function cargarHeroe() {
         registrarAnimables(gh.scene);
         gh.scene.visible = false; escena.add(gh.scene);
         heroe = { raiz: gh.scene, env };
+        aplicarNPRHeroe();
         return heroe;
       })
       .catch(() => { heroePromesa = null; return null; });
@@ -738,7 +818,7 @@ function pasoAtmos(t, dt) {
   const metaT = zona === "panorama" || zona === "entrada" || zona === "proximamente" ? 1 : zona === "mesa" ? 0.35 : 0.55;
   POST.fuerzaTilt += (metaT - POST.fuerzaTilt) * Math.min(1, dt * 3);
   // La pintura afloja de cerca para que las herramientas se lean nítidas.
-  const metaP = !GHIBLI.on ? 0 : zona === "herramientas" ? 0.25 : zona === "mesa" ? 0.35 : 0.55;
+  const metaP = (!GHIBLI.on ? 0 : zona === "herramientas" ? 0.25 : zona === "mesa" ? 0.35 : 0.55) * (GHIBLI.npr.value > 0 ? 0.4 : 1);
   GHIBLI.pintura += (metaP - GHIBLI.pintura) * Math.min(1, dt * 3);
   for (const h of ATMOS.halos) h.material.opacity = h.userData.fuerza * (h.userData.lampara ? Math.max(0.5, ATMOS.haz.value) : ATMOS.haz.value);
 }
@@ -1315,7 +1395,7 @@ $("#b-pelicula").addEventListener("click", () => ponerPelicula(!POST.pelicula));
 $("#b-glitch").addEventListener("click", () => ponerGlitch(!(POST.glitch.value > 0)));
 function ponerGhibli(v, inicio = false) {
   GHIBLI.on = v; GHIBLI.sombra.value = v ? 1 : 0; guardado.set("cv-taller-ghibli", v);
-  if (!inicio) ponerPincel(v);
+  if (!inicio) { ponerPincel(v); ponerNPR(v); }
   if (!inicio || v) { ponerAtmos(v); ponerPelicula(v); if (v) ponerGlitch(false); }
   for (const c of contornosTaller) c.visible = verContorno(c);
   $("#b-ghibli").textContent = "Ghibli: " + (v ? "sí" : "no"); $("#b-ghibli").setAttribute("aria-pressed", v);
@@ -1328,6 +1408,12 @@ function ponerPincel(v) {
 }
 if (prueba) { $("#b-pincel").hidden = false; ponerPincel(GHIBLI.pincel.value > 0); }
 $("#b-pincel").addEventListener("click", () => ponerPincel(!(GHIBLI.pincel.value > 0)));
+function ponerNPR(v) {
+  GHIBLI.npr.value = v ? 1 : 0; guardado.set("cv-taller-npr", v); aplicarNPRHeroe();
+  $("#b-npr").textContent = "Ilustrado: " + (v ? "sí" : "no"); $("#b-npr").setAttribute("aria-pressed", v);
+}
+if (prueba) { $("#b-npr").hidden = false; ponerNPR(GHIBLI.npr.value > 0); }
+$("#b-npr").addEventListener("click", () => ponerNPR(!(GHIBLI.npr.value > 0)));
 $("#entrar").addEventListener("click", entrar);
 if (prueba) window.__taller = { camara, cam, ZONAS, ajuste, aplicarCam, V3, escena, THREE };
 // Si vienes de regreso del experimento, no hay que volver a tocar «Entrar».
