@@ -184,17 +184,20 @@ def a_webp(ruta_png, ruta_webp, calidad):
 # ---------------------------------------------------------------- estuche (hondo, con tapa abierta)
 # Dos acomodos: «h» (PC, 560 × 440) y «v» (celular, 400 × 560, instrumentos más grandes). Medidas en px CSS
 # de la caja a 1×; la tapa abierta asoma arriba TAPA px (la página la pone sobre la caja con un ::before).
+# 28-nov-2026: mismo juego que el tablero del Taller → cronómetro, computadora de salto (inst-compu, 160 × 190, a la
+# escala del velocímetro: 0.9485 px/u en h y v, misma posición de imagen que .i-velo) y altímetro analógico de muñeca
+# (inst-altia, 160 × 160, a 0.85 px/u, disco centrado donde estaba el altímetro digital). La tapa, sin hueco.
 TAPA = 180
 LAYOUTS = {
     "h": (560, 440, {
         "crono": ("circulo", 114, 214, 76), "crono_corona": ("caja", 114, 128, 34, 26),
-        "velo": ("circulo", 286, 214, 78),
-        "alti": ("caja", 458, 208, 106, 118), "alti_correa_a": ("caja", 458, 130, 60, 46), "alti_correa_b": ("caja", 458, 286, 60, 46),
+        "compu": ("caja", 286, 211, 114, 142, .16), "compu_correa_a": ("caja", 286, 135, 56, 32), "compu_correa_b": ("caja", 286, 287, 56, 32),
+        "altia": ("circulo", 458, 208, 63), "altia_elastico": ("caja", 458, 208, 140, 40, .04),
         "regla": ("caja", 280, 352, 492, 30), "lapiz": ("caja", 280, 394, 300, 22)}),
     "v": (400, 560, {
         "crono": ("circulo", 105, 140, 76), "crono_corona": ("caja", 105, 54, 34, 26),
-        "velo": ("circulo", 295, 140, 78),
-        "alti": ("caja", 150, 350, 106, 118), "alti_correa_a": ("caja", 150, 272, 60, 46), "alti_correa_b": ("caja", 150, 428, 60, 46),
+        "compu": ("caja", 295, 137, 114, 142, .16), "compu_correa_a": ("caja", 295, 64, 56, 32), "compu_correa_b": ("caja", 295, 213, 56, 32),
+        "altia": ("circulo", 150, 350, 63), "altia_elastico": ("caja", 150, 350, 140, 40, .04),
         "regla": ("caja", 200, 486, 360, 30), "lapiz": ("caja", 200, 526, 260, 22)}),
 }
 ALTO, TOPE_ESPUMA, HONDO = 0.90, 0.80, 0.50        # carcasa, espuma y profundidad de los huecos (m; 1 px = 1 cm)
@@ -235,14 +238,14 @@ def estuche(col, clave):
     esp = caja_bm(px(cx, cy, TOPE_ESPUMA - esp_alto / 2), ((w - 20) * .01, (h - 20) * .01, esp_alto), m_esp, col, "Espuma", bisel=0.015, seg=2, suave=False)
     cortes = []
     for nombre, hh in huecos.items():
-        hondo = HONDO if nombre in ("crono", "velo", "alti", "crono_corona", "alti_correa_a", "alti_correa_b") else 0.3
+        hondo = HONDO if nombre.startswith(("crono", "compu", "altia")) else 0.3
         zc = TOPE_ESPUMA - hondo + 0.3
         if hh[0] == "circulo":
             _, x, y, r = hh
             cortes.append(cilindro(px(x, y, zc), r * .01, 0.6, m_fondo, col, "c_" + nombre, 72))
         else:
-            _, x, y, a, b = hh
-            cortes.append(caja_bm(px(x, y, zc), (a * .01, b * .01, 0.6), m_fondo, col, "c_" + nombre, bisel=0.06 if nombre.startswith("alti") else 0.02))
+            _, x, y, a, b, *bis = hh
+            cortes.append(caja_bm(px(x, y, zc), (a * .01, b * .01, 0.6), m_fondo, col, "c_" + nombre, bisel=bis[0] if bis else 0.02))
     restar(esp, cortes)
     for x in (cx - w * .3, cx, cx + w * .3):                     # bisagras arriba, broches menta abajo
         cilindro(px(x, y0 - 2, ALTO - .02), 0.055, 0.8, m_cromo, col, "Bisagra").rotation_euler = (0, radians(90), 0)
