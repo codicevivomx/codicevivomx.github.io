@@ -119,8 +119,12 @@ function horneado(raiz, nombre, luz, { transparente = false } = {}) {
     lm.channel = 1;                         // UV «lightmap» (TEXCOORD_1)
     lm.offset.copy(mapa.offset); lm.repeat.copy(mapa.repeat); lm.rotation = mapa.rotation; lm.center.copy(mapa.center);
     lm.needsUpdate = true;
+    // Lote 2.10c: tarjetas de follaje del kit (material follaje_*): su propio atlas, alfa recortado, doble cara y
+    // sin lightmap (no se hornean), como en taller/taller.js.
+    const follaje = /^follaje/i.test(o.material.name || "") || o.material.alphaTest > 0;
     o.material = new THREE.MeshBasicMaterial({
-      map: texturaPaleta(mapa), lightMap: lm, transparent: transparente,
+      map: follaje ? mapa : texturaPaleta(mapa), lightMap: o.geometry.attributes.uv1 ? lm : null,
+      transparent: transparente, alphaTest: follaje ? 0.5 : 0, side: follaje ? THREE.DoubleSide : THREE.FrontSide,
       lightMapIntensity: intensidad * Math.PI,   // MeshBasicMaterial divide la luz del lightMap entre π
     });
     mats.push(o.material);
@@ -160,7 +164,7 @@ let vientoInfo = "";
 function viento(raiz, paquete) {
   const amp = zonasJson.paquetes[paquete]?.viento?.map((v) => v.amplitud) ?? [];
   raiz?.traverse((o) => {
-    if (!o.isMesh || !o.name.startsWith("viento_")) return;
+    if (!o.isMesh || !(o.name.startsWith("viento_") || o.parent?.name?.startsWith("viento_"))) return;   // + hijas (follaje)
     const g = o.geometry, pos = g.attributes.position, piv = g.attributes._pivote, pieza = g.attributes._pieza;
     if (!piv) { vientoInfo += `\n${o.name}: SIN _pivote`; return; }
     // Distancia mínima vértice–pivote por pieza: si _pivote estuviera en otro espacio que la posición decodificada,

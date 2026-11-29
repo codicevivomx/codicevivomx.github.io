@@ -74,7 +74,68 @@ const prims = malla.primitives.map((p) => {
 });
 P.json.meshes.push({ name: malla.name || nodoV.name, primitives: prims });
 P.json.nodes.push({ name: nodoV.name, mesh: P.json.meshes.length - 1 });
-(raiz.children = raiz.children || []).push(P.json.nodes.length - 1);
+const iNodoV = P.json.nodes.length - 1;
+(raiz.children = raiz.children || []).push(iNodoV);
+
+// Lote 2.10c: hijas del nodo de viento = tarjetas de follaje del kit. Llevan SU material (atlas WebP, alphaMode
+// MASK, doble cara, extra «translucidez»), sus UV tal cual (el atlas no pasa por la corrección de gltfpack) y los
+// mismos atributos de viento. La página busca el viento solo dentro del nodo viento_<paquete>: por eso van de hijas.
+const copias = { materials: new Map(), textures: new Map(), images: new Map(), samplers: new Map() };
+function bytes(iVista) {
+  const v = Vt.json.bufferViews[iVista];
+  const datos = Vt.bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength);
+  bin = Buffer.concat([bin, Buffer.alloc((4 - (bin.length % 4)) % 4)]);
+  P.json.bufferViews.push({ buffer: 0, byteOffset: bin.length, byteLength: datos.length });
+  bin = Buffer.concat([bin, datos]);
+  return P.json.bufferViews.length - 1;
+}
+function copia(tipo, i, hacer) {
+  if (!copias[tipo].has(i)) {
+    (P.json[tipo] = P.json[tipo] || []).push(hacer(Vt.json[tipo][i]));
+    copias[tipo].set(i, P.json[tipo].length - 1);
+  }
+  return copias[tipo].get(i);
+}
+const imagen = (i) => copia("images", i, (im) => ({ ...im, bufferView: bytes(im.bufferView) }));
+const muestreador = (i) => copia("samplers", i, (s) => ({ ...s }));
+const textura = (i) => copia("textures", i, (t) => {
+  const n = { ...t };
+  if (t.source !== undefined) n.source = imagen(t.source);
+  if (t.sampler !== undefined) n.sampler = muestreador(t.sampler);
+  if (t.extensions?.EXT_texture_webp) n.extensions = { ...t.extensions, EXT_texture_webp: { source: imagen(t.extensions.EXT_texture_webp.source) } };
+  return n;
+});
+const material = (i) => copia("materials", i, (m) => {
+  const n = JSON.parse(JSON.stringify(m));
+  const fijar = (info) => { if (info && info.index !== undefined) info.index = textura(info.index); };
+  fijar(n.pbrMetallicRoughness?.baseColorTexture); fijar(n.pbrMetallicRoughness?.metallicRoughnessTexture);
+  fijar(n.normalTexture); fijar(n.occlusionTexture); fijar(n.emissiveTexture);
+  return n;
+});
+for (const iH of nodoV.children || []) {
+  const h = Vt.json.nodes[iH];
+  if (h.mesh === undefined) continue;
+  const mh = Vt.json.meshes[h.mesh];
+  const ph = mh.primitives.map((p) => {
+    const attributes = {};
+    for (const [k, i] of Object.entries(p.attributes)) attributes[k] = copiar(i, 34962, null);
+    const q = { attributes, indices: copiar(p.indices, 34963), mode: p.mode ?? 4 };
+    if (p.material !== undefined) q.material = material(p.material);
+    return q;
+  });
+  P.json.meshes.push({ name: mh.name || h.name, primitives: ph });
+  const nh = { name: h.name, mesh: P.json.meshes.length - 1 };
+  for (const k of ["translation", "rotation", "scale", "matrix"]) if (h[k]) nh[k] = h[k];
+  P.json.nodes.push(nh);
+  (P.json.nodes[iNodoV].children = P.json.nodes[iNodoV].children || []).push(P.json.nodes.length - 1);
+  console.log(`  + hija ${h.name} (${ph.length} primitiva/s, material ${Vt.json.materials?.[mh.primitives[0].material]?.name})`);
+}
+for (const k of ["extensionsUsed", "extensionsRequired"]) {
+  const e = new Set([...(P.json[k] || []), ...((Vt.json[k] || []).filter((x) => x === "EXT_texture_webp" && copias.textures.size))]);
+  if (k === "extensionsUsed")          // las de los materiales copiados (p. ej. KHR_materials_specular) se declaran
+    for (const i of copias.materials.values()) for (const x of Object.keys(P.json.materials[i].extensions || {})) e.add(x);
+  if (e.size) P.json[k] = [...e];
+}
 P.json.buffers[0].byteLength = bin.length;
 escribir(rutaP, P.json, bin);
 console.log(`${rutaP}: + ${nodoV.name} (${Object.keys(prims[0].attributes).join(", ")}; ${Vt.json.accessors[malla.primitives[0].attributes.POSITION].count} vértices) → ${fs.statSync(rutaP).size} B`);

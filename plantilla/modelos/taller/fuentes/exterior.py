@@ -10,7 +10,9 @@ exterior-luz.webp. Arma la escena «Taller_exterior». Arte propio, todo geometr
   · barda que sigue la línea del muro del fondo, con remate y castillo, y una bugambilia que la cubre y se descuelga;
   · el árbol del vecino: tronco que se inclina y copa de masas redondas de hojas (no hojas sueltas);
   · poste de concreto con cruceta, aisladores, cables de la calle y la acometida a la mufa de la barda.
-Lo que se mece (viento.py): copa, bugambilia y cables, en la malla viento_exterior. Todo atrás de la línea del
+Lo que se mece (viento.py): copa, bugambilia y cables, en la malla viento_exterior. Lote 2.10c: la bugambilia es
+la del kit (plantilla/modelos/kit/flores.py); sus tarjetas de follaje (material follaje_bugambilia) cuelgan del
+nodo viento_exterior con los mismos atributos de viento. Todo atrás de la línea del
 muro del fondo o a la derecha de la banqueta: no tapa el portón desde la cámara (que mira desde +x, −y).
 """
 import bpy, os, sys, importlib, random
@@ -32,6 +34,9 @@ import detalle as D
 importlib.reload(D)
 import viento as V
 importlib.reload(V)
+KIT = os.path.normpath(os.path.join(AQUI, "..", "..", "kit"))      # plantilla/modelos/kit (lote 2.10c)
+if KIT not in sys.path:
+    sys.path.insert(0, KIT)
 
 PIEZAS_VIENTO = [("copa", 0.03), ("bugambilia", 0.05), ("cables", 0.08)]   # amplitud: m de vaivén con _peso = 1
 Y0, Y1 = E.EXT_Y
@@ -95,27 +100,39 @@ def barda(P):
     return Vector((x1 - 0.08, y0 - 0.06, 2.66))
 
 
-def bugambilia(P, Vt, detalle=True):
-    """Bugambilia sobre la barda: ramas leñosas que suben por detrás y masas de brácteas magenta con hojas verdes,
-    que se descuelgan por la cara de adelante."""
+def bugambilia(P, Vt, detalle=True, col=None):
+    """Lote 2.10c: la bugambilia del kit (kit/flores.py, la prueba aprobada) en la barda. Las ramas leñosas van al
+    paquete (se hornean con la paleta); las tarjetas van en su propio material (follaje_bugambilia: atlas pintado,
+    alphaMode MASK, doble cara, extra «translucidez») y NO se hornean. Las dos llevan los atributos de viento de la
+    pieza «bugambilia»: 0 en el tronco de atrás, poco en la corona, más hacia las puntas que cuelgan por el frente.
+    Devuelve (ramas, follaje)."""
+    import flores
+    import pintado
     x0, x1, y0, y1, h = E.BARDA
-    rnd = random.Random(7)
-    for xa, xb in ((5.55, 5.9), (6.45, 6.1)):                                   # ramas leñosas (fijas)
-        D.cuerda(P, [(xa, y1 + 0.12, 0.0), (xa + 0.05, y1 + 0.1, 0.8), ((xa + xb) / 2, y1 + 0.02, 1.5),
-                     (xb, y0 + 0.08, h + 0.08)], 0.035, "tronco", cerrada=False)
-    n = 16 if detalle else 10
-    for k in range(n):
-        x = 5.25 + 1.6 * (k + rnd.uniform(-0.3, 0.3)) / n
-        caida = rnd.random()
-        if caida < 0.55:                                                         # sobre el remate
-            c = (x, (y0 + y1) / 2 + rnd.uniform(-0.15, 0.15), h + 0.12 + rnd.uniform(0, 0.2))
-        else:                                                                    # descolgada por delante
-            c = (x, y0 - 0.12 - rnd.uniform(0, 0.08), h - 0.15 - rnd.uniform(0, 0.55))
-        piv = (x, (y0 + y1) / 2, h + 0.05)
-        Q = Vt.elemento("bugambilia", piv, largo=0.9)
-        verde = k % 3 == 0
-        V.mancha(Q, c, rnd.uniform(0.14, 0.24), "copa_oscura" if verde else ("bugambilia_clara" if k % 2 else "bugambilia"),
-                 sub=2, aplastar=(1.15, 0.85, 0.8), bulto=0.22, semilla=100 + k)
+    xb1 = x1 - 0.16                                   # la barda sin el castillo
+    alto = h + 0.05                                   # arriba del remate
+    col = col or bpy.context.scene.collection
+    b = flores.bugambilia("bugambilia", xb1 - x0, alto, y1 - y0, semilla=7, col=col, paso_rama=0.08, lados_rama=4,
+                          img_ruta=os.path.join(AQUI, ".viento", "atlas_bugambilia.png"))
+    pintado.apagar_ambiente([b["follaje"].active_material])        # la emisión de vista previa no se hornea ni exporta
+    T = Matrix.Translation(((x0 + xb1) / 2, (y0 + y1) / 2, 0))
+    for o in (b["ramas"], b["follaje"]):                             # la malla en el mundo, el objeto en el origen
+        o.data.transform(T)
+        o.matrix_world = Matrix.Identity(4)
+
+    def peso(co):
+        if co.y > y1 + 0.02 and co.z < alto:                         # tronco y ramas de atrás: quietos
+            return 0.0
+        if co.z >= alto:                                             # corona sobre el remate: poco
+            return 0.12 + 0.3 * min(1.0, (co.z - alto) / 0.5)
+        return 0.15 + 0.85 * min(1.0, (alto - co.z) / 0.9)          # lo que cuelga por el frente: más hacia abajo
+
+    def pivote(co):
+        return Vector((co.x, y0, alto))
+
+    Vt.adoptar(b["ramas"], "bugambilia", peso, pivote)
+    Vt.adoptar(b["follaje"], "bugambilia", peso, pivote, por_cara=True, marcar=False)
+    return b["ramas"], b["follaje"]
 
 
 def arbol(P, Vt, detalle=True):
@@ -169,10 +186,12 @@ def construir(col, detalle=True):
     piso(P)
     pasto(P, detalle)
     mufa = barda(P)
-    bugambilia(P, Vt, detalle)
+    ramas, follaje = bugambilia(P, Vt, detalle, col)
     arbol(P, Vt, detalle)
     poste(P, Vt, mufa, detalle)
-    return {"fijo": [P.objeto("Exterior_fijo", col)], "viento": Vt.objetos(col, "viento_ext"), "piezas": Vt.json()}
+    # «follaje»: tarjetas del kit (no se hornean); rincon.py las cuelga del nodo viento_exterior después de hornear.
+    return {"fijo": [P.objeto("Exterior_fijo", col)], "viento": Vt.objetos(col, "viento_ext") + [ramas],
+            "follaje": [follaje], "piezas": Vt.json()}
 
 
 if not globals().get("SOLO_DEFINIR"):

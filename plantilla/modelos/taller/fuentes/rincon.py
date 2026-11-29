@@ -91,7 +91,10 @@ REBOTE = {"color": (0.90, 0.94, 1.0), "potencia": 330.0, "tam": (8.5, 4.2), "pos
 TECHO = 3.9                      # oclusor del techo (arriba de cerchas y rebote)
 MUNDO = {"color": (0.50, 0.58, 0.95), "fuerza": 1.4}         # el cielo de afuera: azul violeta (sombras frías)
 # Lote 2.10b: sol de tarde, bajo y cálido, que entra por el portón (viene de +x y un poco del frente, −y).
-SOL = {"color": (1.0, 0.72, 0.46), "fuerza": 16.0, "angulo": 3.0, "azimut": 28.0, "elevacion": 22.0}
+# Lote 2.10c: el sol casi no entraba (los paneles del portón se quedaban en el horneado, ver «portón abierto» abajo).
+# Con el portón de verdad abierto y fuerza 36, el piso al sol queda ~2.7 veces más claro que la sombra junto a él antes
+# de la curva de tono (medido en garaje-luz.webp deshaciendo sRGB, intensidad y TONO; con 31 daba ~2.4).
+SOL = {"color": (1.0, 0.72, 0.46), "fuerza": 36.0, "angulo": 3.0, "azimut": 28.0, "elevacion": 22.0}
 PINCEL = ("Detalle_entrada_malla", "Exterior_malla")         # pase de variación «pincel» en lugar de veta/manchas
 FOLLAJE = ("hoja", "hoja_oscura", "hoja_clara", "copa", "copa_clara", "copa_oscura", "bugambilia", "bugambilia_clara",
            "hiedra", "hiedra_clara", "pasto", "pasto_oscuro", "sanse_borde")
@@ -121,7 +124,10 @@ SONDA = {"piso_porton": ("concreto", 4.0, -0.8), "piso_centro": ("concreto", 0.0
          "piso_fondo": ("concreto", -3.5, -0.6), "piso_bajo_tapanco": ("concreto", -4.2, 1.4),
          "piso_bajo_mesa": ("concreto", 1.45, -0.25), "piso_halo": ("concreto", 1.6, -1.3), "tapanco": ("madera_oscura", -4.0, 1.2),
          "mesa_foco": ("madera", 1.25, -0.2), "mesa_orilla": ("madera", 0.6, -0.8),
-         "tapete": ("tapete", 2.12, -0.3), "banco": ("madera", -0.2, 1.95), "tapanco_libros": ("madera", -4.0, 2.3)}
+         "tapete": ("tapete", 2.12, -0.3), "banco": ("madera", -0.2, 1.95), "tapanco_libros": ("madera", -4.0, 2.3),
+         # lote 2.10c: razón sol / sombra en el piso, a 1 m del portón: dentro de la mancha de sol (y de -1.47 a 2.53
+         # en x = 4) y junto a ella, en la sombra del muro de la entrada (mismo concreto, misma malla)
+         "sol_piso": ("concreto", 4.0, 0.3), "sombra_piso": ("concreto", 4.0, -2.2)}
 
 
 DET = None                       # módulo mesa-detalle.py (lo carga main)
@@ -1051,6 +1057,10 @@ def render_entorno(sc, aux, g_casc, foco, ocultar):
 
 
 VIENTO_JSON = {}                 # paquete → [{"pieza", "nombre", "amplitud"}] (lo da cada script)
+# Lote 2.10c: tarjetas de follaje del kit por paquete (zona o «exterior»). No se hornean (luz normal de la página);
+# durante el horneado se ven solo con su paquete (para que su sombra caiga donde debe) y después cuelgan del nodo
+# viento_<paquete> con sus atributos de viento (la página busca el viento solo en ese nodo).
+FOLLAJE_KIT = {}
 VIENTO_OB = {}                   # nombre del .glb → malla viento_<paquete>
 VIENTO_DIR = os.path.join(AQUI, ".viento")
 
@@ -1065,7 +1075,9 @@ def exportar_con_viento(sc, r, nombre):
     vo.parent = None
     comun.exportar_glb(sc, r, os.path.join(comun.SALIDA, nombre + ".glb"))
     os.makedirs(VIENTO_DIR, exist_ok=True)
-    comun.exportar_glb(sc, vo, os.path.join(VIENTO_DIR, nombre + "-viento.glb"), export_attributes=True)
+    # Con sus hijas (tarjetas del kit, lote 2.10c) y el atlas del follaje en WebP: esta malla no pasa por gltfpack.
+    comun.exportar_glb(sc, vo, os.path.join(VIENTO_DIR, nombre + "-viento.glb"), export_attributes=True,
+                       export_image_format="WEBP", export_image_quality=80)
     vo.parent = r
     vo.matrix_parent_inverse = Matrix.Identity(4)
 
@@ -1169,6 +1181,10 @@ def main():
         for k, obs in pieza(archivo)["construir"](col_m).items():
             if k == "piezas":
                 continue
+            if k == "follaje":                                 # de lejos no hay tarjetas del kit (paquete de paleta)
+                for o in obs:
+                    bpy.data.objects.remove(o, do_unlink=True)
+                continue
             k = "fijo" if k == "viento" else k                 # de lejos lo que se mece va fijo
             for o in obs:
                 if k != "herramientas":
@@ -1191,6 +1207,9 @@ def main():
                 if k == "piezas":
                     VIENTO_JSON[zona] = obs
                     continue
+                if k == "follaje":
+                    FOLLAJE_KIT.setdefault(zona, []).extend(obs)
+                    continue
                 for o in obs:
                     if k == "herramientas" or (o.get("zona") or E.ZONA_DE[archivo]) != zona:
                         bpy.data.objects.remove(o, do_unlink=True)
@@ -1203,6 +1222,7 @@ def main():
     col_x = comun.coleccion(sc, "Exterior")
     r_ext = pieza("exterior.py")["construir"](col_x)
     VIENTO_JSON["exterior"] = r_ext["piezas"]
+    FOLLAJE_KIT["exterior"] = r_ext.get("follaje", [])
     exterior = comun.unir(r_ext["fijo"] + r_ext["viento"], "Exterior_malla")
 
     img_pal = comun.escribir_paleta(os.path.join(comun.SALIDA, "paleta.png"))
@@ -1296,9 +1316,17 @@ def main():
                 o2.hide_render = not visible(o2, ob)
                 if o2 is not ob:
                     poner(o2, [mat_de[o2], transp], indices_luz(o2))
+            for zf, fols in FOLLAJE_KIT.items():                # tarjetas del kit: con su paquete (el exterior, siempre)
+                ver = zf == "exterior" or zona_de.get(ob) == zf
+                for f in fols:
+                    f.hide_render = not ver
             ob.hide_render = False
             vl.update()
 
+        # Lote 2.10c: el portón se hornea ABIERTO, como dice el encabezado; hasta el lote 2.10b los paneles cerrados
+        # quedaban en el render y tapaban el sol de tarde (por eso el rayo salía «sutil»). Se ocultan solo al hornear.
+        for p_ in paneles:
+            p_.hide_render = True
         for ob, m in horneables:
             if not toca(ob.name):
                 continue
@@ -1321,6 +1349,8 @@ def main():
                 fin[3::4] = 1.0
                 img.pixels.foreach_set(fin)
             imgs[ob.name] = img
+        for p_ in paneles:
+            p_.hide_render = False
         for o in sin_zona.values():
             del mat_de[o]
             bpy.data.objects.remove(o, do_unlink=True)
@@ -1413,6 +1443,19 @@ def main():
         raices[f"detalle-{z}"] = raiz(col_z, f"Detalle_{z}", paquetes[z], ext(paq[z]))
     VIENTO_OB["exterior"] = separar_attr(exterior, "viento", None, "viento_exterior", col_x)
     raices["exterior"] = raiz(col_x, "Exterior", [exterior, VIENTO_OB["exterior"]], ext(exterior))
+    tri_fol, dc_fol = {}, {}
+    for zf, fols in FOLLAJE_KIT.items():                  # tarjetas del kit: hijas del nodo viento_<paquete>
+        vo = VIENTO_OB["exterior" if zf == "exterior" else f"detalle-{zf}"]
+        for f in fols:
+            f.hide_render = False
+            mw = f.matrix_world.copy()
+            f.parent = vo
+            f.matrix_parent_inverse = vo.matrix_world.inverted()
+            f.matrix_world = mw
+        dc_fol[zf] = len({m.name for f in fols for m in f.data.materials if m})
+    vl.update()
+    for zf, fols in FOLLAJE_KIT.items():
+        tri_fol[zf] = sum(comun.triangulos(f, vl.depsgraph) for f in fols)
     for a, h in agujas:                                   # la aguja va dentro de su herramienta (se toca con ella)
         a.parent = h
         a.matrix_parent_inverse = Matrix.Translation(h.location).inverted()   # (matrix_world aún no se actualiza)
@@ -1435,10 +1478,11 @@ def main():
            "porton": sum(comun.triangulos(p, dg) for p in paneles),
            "detalle": comun.triangulos(detalle, dg) + comun.triangulos(piso_det, dg) + comun.triangulos(lamp_d, dg)}
     info.update(triangulos=tri, total=sum(v for k, v in tri.items() if k != "detalle"), intensidad=ks,
-                paquetes={z: sum(comun.triangulos(o, dg) for o in paquetes[z]) for z in E.ZONAS},
-                exterior=comun.triangulos(exterior, dg) + comun.triangulos(VIENTO_OB["exterior"], dg),
+                paquetes={z: sum(comun.triangulos(o, dg) for o in paquetes[z]) + tri_fol.get(z, 0) for z in E.ZONAS},
+                exterior=comun.triangulos(exterior, dg) + comun.triangulos(VIENTO_OB["exterior"], dg) + tri_fol.get("exterior", 0),
                 viento={k: comun.triangulos(o, dg) for k, o in VIENTO_OB.items()},
-                llamadas={**{z: len(paquetes[z]) for z in E.ZONAS}, "exterior": 2})
+                follaje={"triangulos": tri_fol, "llamadas": dc_fol},
+                llamadas={**{z: len(paquetes[z]) + dc_fol.get(z, 0) for z in E.ZONAS}, "exterior": 2 + dc_fol.get("exterior", 0)})
     fuente = {"garaje-cascaron": "Cascaron_malla", "cerchas": "Cascaron_malla", "mobiliario": "Mobiliario_malla",
               "lonas": "Lonas_malla", "herramientas-tablero": "Herramientas_malla", "rincon-mesa": "Rincon_malla",
               "porton": None, "mesa-detalle": "Detalle_malla", "exterior": "Exterior_malla",

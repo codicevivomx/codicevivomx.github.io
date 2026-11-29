@@ -11,6 +11,8 @@ viento_entrada). Arma la escena «Taller_entrada». Arte propio, todo geometría
     hiedra que entra por la ventana del fondo y cae por el muro; maceta de piso con una planta frondosa, maceta
     colgante de macramé en la cercha y hojas secas en el piso.
 Lo que se mece (viento.py): ramas colgantes de las dos hiedras, la maceta colgante, la planta de piso y las hojas.
+Lote 2.10c: de cerca, las dos hiedras son las del kit (plantilla/modelos/kit/hiedra.py); sus tarjetas (material
+follaje_hiedra) cuelgan del nodo viento_entrada con los mismos atributos de viento. De lejos, las simples.
 construir(col, detalle=False): detalle=True es la versión de cerca; la de lejos es la misma con menos caras (sin
 rayos de la bici, sin cuadrícula del calendario, sin hojas sueltas).
 """
@@ -33,6 +35,9 @@ import detalle as D
 importlib.reload(D)
 import viento as V
 importlib.reload(V)
+KIT = os.path.normpath(os.path.join(AQUI, "..", "..", "kit"))      # plantilla/modelos/kit (lote 2.10c)
+if KIT not in sys.path:
+    sys.path.insert(0, KIT)
 
 PIEZAS_VIENTO = [("hiedra_porton", 0.04), ("hiedra_ventana", 0.03), ("maceta_colgante", 0.06),
                  ("planta_piso", 0.03), ("hojas", 0.05)]          # amplitud: m de vaivén con _peso = 1
@@ -195,6 +200,74 @@ def hiedra_ventana(P, Vt, detalle):
                      semilla=420 + 10 * k + j)
 
 
+# ---------------------------------------------------------------- hiedras del kit (lote 2.10c, versión de cerca)
+def _caja(nombre, x0, x1, y0, y1, z0, z1, col):
+    """Caja de apoyo temporal para que la hiedra se pegue a la geometría real (poste, cabezal, alféizar, muro)."""
+    import bmesh
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts:
+        v.co = Vector(((x0 + x1) / 2 + v.co.x * (x1 - x0), (y0 + y1) / 2 + v.co.y * (y1 - y0), (z0 + z1) / 2 + v.co.z * (z1 - z0)))
+    me = bpy.data.meshes.new(nombre)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(nombre, me)
+    col.objects.link(ob)
+    return ob
+
+
+def hiedras_kit(Vt, col):
+    """Las dos hiedras con kit/hiedra.py (la prueba aprobada), en los mismos lugares que la versión de lejos:
+    · portón: sube por la cara de afuera del poste (x = X1 + 0.06), cruza el cabezal y cuelga adentro en 8 tiras de
+      largos distintos detrás de las guías (el portón cerrado las tapa), como antes;
+    · ventana del fondo: entra, se apoya en el alféizar y cae por el muro en 5 tiras.
+    Tallos al paquete (se hornean con la paleta); tarjetas de las dos en UN material (follaje_hiedra, un atlas: una
+    llamada de dibujo) y en UN objeto, sin hornear. Viento: «hiedra_porton» y «hiedra_ventana», solo lo que cuelga.
+    Devuelve (tallos_porton, tallos_ventana, follaje)."""
+    import hiedra as KH
+    import pintado
+    X1, ca = E.X1, E.CLARO_ALTO
+    # Poste (y > 0) y cabezal del portón, como en cascaron.porton(); alféizar y muro de la ventana, como en cascaron.
+    poste = _caja("_apoyo_poste", X1 - 0.14, X1 + 0.06, H, H + 0.2, 0.0, ca + 0.25, col)
+    cabezal = _caja("_apoyo_cabezal", X1 - 0.14, X1 + 0.06, -H - 0.2, H + 0.2, ca, ca + 0.25, col)
+    xv, zs = E.VENTANAS[2], E.V_ALFEIZAR
+    alfeizar = _caja("_apoyo_alfeizar", xv - E.V_ANCHO / 2 - 0.05, xv + E.V_ANCHO / 2 + 0.05, Y - 0.13, Y, zs - 0.045, zs, col)
+    muro = _caja("_apoyo_muro", xv - 0.9, xv + 0.9, Y, Y + 0.2, zs - 1.2, zs, col)
+    fx = X1 + 0.06
+    guia_p = [(fx, H + 0.12, 0.0), (fx, H + 0.08, 0.7), (fx, H + 0.14, 1.4), (fx, H + 0.1, 2.1), (X1 - 0.02, H + 0.1, ca + 0.25),
+              (X1 - 0.05, H - 0.4, ca + 0.25), (X1 - 0.05, H - 1.1, ca + 0.25)]
+    largos = [0.6, 1.0, 0.45, 1.15, 0.7, 0.38, 0.85, 0.5]
+    colgar_p = [((X1 - 0.34, H - 0.05 - 0.16 * k, ca - 0.02), l) for k, l in enumerate(largos)]
+    hp = KH.crecer_hiedra("hiedra_porton", [poste, cabezal], guia_p, colgar_p, semilla=21, col=col,
+                          img_ruta=os.path.join(AQUI, ".viento", "atlas_hiedra.png"), pegar_colgantes=False,
+                          paso_tallo=0.07)                # presupuesto del paquete Entrada (< 25 k)
+    guia_v = [(xv + 0.58, Y - 0.04, zs + 0.01), (xv + 0.38, Y - 0.08, zs + 0.01), (xv + 0.15, Y - 0.06, zs + 0.01)]
+    colgar_v = [((xv + dx, Y - 0.13, zs - 0.045), l) for dx, l in ((0.2, 0.32), (0.3, 0.5), (0.4, 0.26), (0.5, 0.42), (0.58, 0.22))]
+    hv = KH.crecer_hiedra("hiedra_ventana", [alfeizar, muro], guia_v, colgar_v, semilla=31, col=col, ramas=1)
+    for o in (poste, cabezal, alfeizar, muro):
+        bpy.data.objects.remove(o, do_unlink=True)
+    mat = hp["follaje"].active_material
+    mat.name = "follaje_hiedra"
+    pintado.apagar_ambiente([mat])
+    viejo = hv["follaje"].active_material
+    hv["follaje"].data.materials[0] = mat                 # las dos con el mismo atlas (misma distribución de celdas)
+    bpy.data.materials.remove(viejo)
+
+    def peso_p(co):                                       # solo las tiras que cuelgan adentro, bajo el cabezal
+        return min(1.0, (ca - 0.02 - co.z) / 1.05) if co.x < X1 - 0.16 and co.z < ca else 0.0
+
+    def peso_v(co):                                       # lo que cae del alféizar
+        return min(1.0, (zs - 0.045 - co.z) / 0.5) if co.z < zs - 0.045 else 0.0
+
+    piv_p = lambda co: Vector((co.x, co.y, ca - 0.02))
+    piv_v = lambda co: Vector((co.x, co.y, zs - 0.045))
+    for t, (pz, pv, pieza) in ((hp, (peso_p, piv_p, "hiedra_porton")), (hv, (peso_v, piv_v, "hiedra_ventana"))):
+        Vt.adoptar(t["tallos"], pieza, pz, pv)
+        Vt.adoptar(t["follaje"], pieza, pz, pv, por_cara=True, marcar=False)
+    follaje = comun.unir([hp["follaje"], hv["follaje"]], "follaje_entrada")
+    return hp["tallos"], hv["tallos"], follaje
+
+
 def maceta_piso(P, Vt, detalle):
     x, y = E.MACETA_PISO
     n = 20 if detalle else 12
@@ -265,13 +338,19 @@ def construir(col, detalle=False):
     cubeta(P, detalle)
     calendario(P, detalle)
     tapete(P, detalle)
-    hiedra_porton(P, Vt, detalle)
-    hiedra_ventana(P, Vt, detalle)
+    extra, follaje = [], []
+    if detalle:                       # cerca: hiedras del kit (lote 2.10c); sus tarjetas cuelgan del nodo viento_entrada
+        tp, tv, fol = hiedras_kit(Vt, col)
+        extra, follaje = [tp, tv], [fol]
+    else:                             # lejos (paquete de solo paleta): las hiedras simples de siempre
+        hiedra_porton(P, Vt, detalle)
+        hiedra_ventana(P, Vt, detalle)
     maceta_piso(P, Vt, detalle)
     maceta_colgante(P, Vt, detalle)
     if detalle:
         hojas(Vt)
-    return {"fijo": [P.objeto("Entrada_cosas", col)], "viento": Vt.objetos(col, "viento_ent"), "piezas": Vt.json()}
+    return {"fijo": [P.objeto("Entrada_cosas", col)], "viento": Vt.objetos(col, "viento_ent") + extra,
+            "follaje": follaje, "piezas": Vt.json()}
 
 
 if not globals().get("SOLO_DEFINIR"):

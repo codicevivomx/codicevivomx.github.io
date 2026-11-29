@@ -489,6 +489,44 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
   solo en mate, contorno del color oscuro de cada pieza, translucidez del follaje (extra `translucidez`).
   Pendiente (Claude Code): rehacer la bugambilia y la hiedra de la Entrada/exterior con el kit; cronómetro gordito en
   `herramientas.py`/`herramientas-heroe.py` (cambia la forma del héroe); construir `telas` y `exportar`.
+- [x] Taller · **lote 2.10c** «Entrada y herramientas con el kit» (rama `taller/lote-2-8`, 29-nov-2026, **en espera de OK
+  de Gato**; sin push). Antes, en commits aparte: `730a4fc` render ilustrado NPR de claude.ai (prueba) y `d3428ed` su
+  arreglo del shader del follaje con viento.
+  · Entrada/exterior: la bugambilia (`exterior.py`) y las dos hiedras de cerca (`entrada.py`: poste y cabezal del portón,
+    8 tiras detrás de las guías; ventana del fondo, 5 tiras) son las del kit (`kit/flores.py`, `kit/hiedra.py`), en sus
+    mismos lugares. Ramas y tallos van al paquete (paleta + lightmap); las tarjetas van en su material (`follaje_bugambilia`,
+    `follaje_hiedra`: atlas WebP dentro del .glb, alphaMode MASK, doble cara, extra `translucidez`), SIN hornear, y son
+    **hijas del nodo `viento_<paquete>`** con `_PIVOTE/_PESO/_PIEZA/_FASE` (`viento.Viento.adoptar`); amplitudes en
+    zonas.json como siempre (bugambilia 0.05, hiedra_porton 0.04, hiedra_ventana 0.03). Al hornear, las tarjetas se ven
+    solo con su paquete (la Entrada) o siempre (exterior), para que su sombra caiga donde debe. De lejos (mobiliario.glb,
+    solo paleta) se quedan las hiedras simples. `viento-glb.mjs` copia ahora las hijas del nodo de viento con su material,
+    textura, imagen y UV tal cual (y declara EXT_texture_webp y KHR_materials_specular).
+  · Herramientas (`herramientas.py`, lejos y héroe): cronómetro gordito aprobado (caja de 65 mm tipo piedra de río,
+    tambor con surcos, botón y aro coral con pivotes, agujas redondas) y la misma regla en la computadora (caja +35 %,
+    esquinas más redondas, botones +35 %, correa más gruesa) y el altímetro (bisel alto con 36 estrías, aguja redonda).
+    Sin cambio: carátulas y pantalla (mismo atlas y UV), lecturas de las agujas, nombres de nodos (`cronometro`,
+    `cronometro_aguja`, …). `HUELLA`/`TOPE` siguen las medidas nuevas (siluetas pintadas y ganchos del tablero). Celda
+    nueva «coral» (D9694F) en el atlas héroe (`texturas-heroe.html`, `HEROE`); de lejos, «puerta» (mismo color).
+    Héroe: cronómetro 8 884, computadora 7 106, altímetro 9 797 triángulos (presupuesto 5-10 k c/u).
+  · Luz (horneado normal de Cycles, sin npr.py): **el portón se horneaba cerrado** (el encabezado de rincon.py decía
+    abierto, pero los paneles nunca se ocultaban: el sol de tarde casi no entraba y el rayo salía «sutil»). Ahora se ocultan
+    solo al hornear. SOL 16 → 36: piso al sol / piso en la sombra junto a él = **2.56** antes de la curva de tono (promedio
+    de 3 pares a 2.5-3.5 m del portón: 2.12, 2.68, 2.87; medido en garaje-luz.webp deshaciendo sRGB, intensidad y TONO).
+    `entorno.webp` (reflejos de la héroe) regenerado con la luz nueva; `entorno.ktx2` no (herramienta KTX2 en pausa).
+  · Presupuestos: Entrada **4 llamadas, 24 663 triángulos, lightmap 278 KB**; exterior **3 llamadas, 6 294 triángulos**,
+    lightmap 115 KB. Peso: `detalle-entrada.glb` 472 → 580 KB y `exterior.glb` 205 → 430 KB (la malla de viento va sin
+    cuantizar y ahora lleva ramas, tallos y los atlas WebP del follaje, ~54 + 40 KB). `mobiliario-luz.webp` 332 KB.
+  · `ver.html`: el follaje del kit con su atlas (alfa recortado, doble cara, sin lightmap), como en taller.js; con
+    `?viento=1` también se mecen las hijas del nodo de viento. `captura.sh`: las vistas de cerca ahora por
+    `captura-cdp.mjs` (tiempo real), porque cargan exterior.glb con imágenes dentro y con `--screenshot` se quedaban en
+    «Cargando el taller…». Capturas regeneradas; antes/después y revisión NPR de las herramientas en
+    `Documents\codice-blender\laboratorio\capturas\lote-2-10c\`.
+  · Kit: `hiedra.crecer_hiedra(pegar_colgantes=, paso_tallo=)` y `flores.bugambilia(paso_rama=, lados_rama=)` para el
+    presupuesto de la escena.
+  Pendiente (claude.ai): `taller.js` ya trata el follaje (MASK) y su viento; revisar en la página la bugambilia, las
+  hiedras y las herramientas gorditas con el render ilustrado, y la mancha de sol nueva por el portón.
+  Pendiente (Claude Code): bajar el peso de las mallas de viento (sin normales o con cuantización propia que
+  `viento-glb.mjs` entienda); `mobiliario-luz.webp` pasa de 300 KB.
 
 - [x] Láminas 2.0, piloto tiro parabólico (17-nov-2026, ronda 1, **en espera de OK de Gato**). Diseño: `docs/diseno-laminas-2.md`.
   Piezas compartidas en `plantilla/laminas2/` (módulos ES + `laminas2.css` + `fuentes/caveat-700.woff2`): `tiempo.js`,

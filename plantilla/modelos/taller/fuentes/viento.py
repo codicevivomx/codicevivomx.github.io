@@ -73,6 +73,41 @@ class Viento:
             obs.append(ob)
         return obs
 
+    def adoptar(s, ob, pieza, peso, pivote, fase=None, por_cara=False, marcar=True):
+        """Mete en el viento un objeto ya hecho (lote 2.10c, kit: ramas, tallos o tarjetas de follaje) con los
+        mismos atributos que elemento()+objetos(). La malla debe estar en coordenadas del mundo (objeto en el
+        origen sin transformación). peso(co) → 0-1 y pivote(co) → Vector (Blender), con co en el mundo; fase:
+        número fijo, o None para una fase que cambia suave con la posición (las ramas no se rompen).
+        por_cara=True (tarjetas): cada vértice toma peso, pivote y fase del centro de su cara, así la tarjeta se
+        mueve entera. marcar: pone el entero «viento» por cara (para separarlo del paquete después de hornear;
+        las tarjetas de follaje no se hornean y no lo necesitan)."""
+        i = s.nombres.index(pieza)
+        me = ob.data
+        base_f = s.rnd.random()
+        fase_de = (lambda co: fase) if fase is not None else \
+            (lambda co: (base_f + 0.31 * co.x + 0.17 * co.y + 0.05 * co.z) % 1.0)
+        n = len(me.vertices)
+        pesos, pivs, fases = [0.0] * n, [Vector()] * n, [0.0] * n
+        if por_cara:
+            for p in me.polygons:
+                c = p.center
+                w, pv, f = peso(c), pivote(c), fase_de(c) if fase is not None else (base_f + s.rnd.random()) % 1.0
+                for vi in p.vertices:
+                    pesos[vi], pivs[vi], fases[vi] = w, pv, f
+        else:
+            for v in me.vertices:
+                pesos[v.index], pivs[v.index], fases[v.index] = peso(v.co), pivote(v.co), fase_de(v.co)
+        datos_piv = [c for pv in pivs for c in a_gltf(pv)]
+        for nombre, tipo, datos, campo in (("_PIVOTE", "FLOAT_VECTOR", datos_piv, "vector"),
+                                           ("_PESO", "FLOAT", [max(0.0, min(1.0, w)) for w in pesos], "value"),
+                                           ("_PIEZA", "FLOAT", [float(i)] * n, "value"),
+                                           ("_FASE", "FLOAT", fases, "value")):
+            at = me.attributes.get(nombre) or me.attributes.new(nombre, tipo, "POINT")
+            at.data.foreach_set(campo, datos)
+        if marcar:
+            comun.marcar_attr(ob, "viento", i + 1)
+        return ob
+
     def json(s):
         return [{"pieza": i, "nombre": n, "amplitud": a} for i, (n, a) in enumerate(s.piezas)]
 

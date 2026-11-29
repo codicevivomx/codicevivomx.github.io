@@ -33,11 +33,13 @@ importlib.reload(H)
 ATLAS_DIR = os.path.join(os.path.expanduser("~"), "Documents", "codice-blender", "taller")   # fuera del repo
 ATLAS_COLOR, ATLAS_MR = "heroe-color.png", "heroe-mr.png"
 # Mismo orden que CELDAS en texturas-heroe.html (región E: 512,512 – 1024,1024, celdas de 64 px).
-HEROE = ["cromo", "acero", "carcasa", "caucho", "aguja_blanca", "aguja_roja", "tinta", "menta", "correa_canto"]
+HEROE = ["cromo", "acero", "carcasa", "caucho", "aguja_blanca", "aguja_roja", "tinta", "menta", "correa_canto",
+         "coral"]                                       # lote 2.10c: botón y aro del cronómetro gordito
 CALIDAD = 90
 # Colores de construcción (solo para Blender; el color final sale del atlas).
 PAL = {"cromo": "D9DDE2", "acero": "B5BAC0", "carcasa": "26282D", "caucho": "3B3E44", "aguja_blanca": "F1F0EA",
        "aguja_roja": "D9432C", "tinta": "1C1C21", "menta": "3FBF8C", "correa_canto": "25272B", "correa": "2A2C30",
+       "coral": "D9694F",
        "esfera_crono": "F4F1E8", "esfera_alti": "16171B", "pantalla": "B9C7B0", "cristal": "FFFFFF"}
 
 

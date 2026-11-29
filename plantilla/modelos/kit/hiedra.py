@@ -86,16 +86,17 @@ def _tira(inicio, largo, rnd, paso=0.05):
 
 
 def crecer_hiedra(nombre, superficies, guia, colgar_de, semilla=11, ramas=3, img_ruta=None, col=None,
-                  tam=1.0, densidad_base=1.0):
+                  tam=1.0, densidad_base=1.0, pegar_colgantes=True, paso_tallo=0.04):
     """superficies: objetos por los que trepa. guia: puntos de control del tallo principal (sobre las superficies).
-    colgar_de: [(punto, largo)] de donde cuelgan las tiras (orilla del apoyo).
+    colgar_de: [(punto, largo)] de donde cuelgan las tiras (orilla del apoyo). pegar_colgantes=False: las tiras
+    nacen en el punto dado tal cual (p. ej. detrás de unas guías), sin pegarse a la superficie más cercana.
     Devuelve dict con 'tallos', 'follaje' (un objeto, un material) e 'imagen'."""
     rnd = random.Random(semilla)
     P = pintado.paleta()
     sup = Superficie(superficies)
 
     # --- tallo principal pegado, ramas laterales que doblan esquinas, tiras colgantes
-    base = formas.ruta_suave(guia, paso=0.04, ruido=0.0)
+    base = formas.ruta_suave(guia, paso=paso_tallo, ruido=0.0)       # paso_tallo: más largo = menos triángulos
     tallo, nrms = _pegar(sup, base, 0.015, rnd, temblor=0.012)
     largo_total = sum((b - a).length for a, b in zip(tallo, tallo[1:]))
     rutas = [(tallo, nrms, 0.014)]
@@ -105,12 +106,15 @@ def crecer_hiedra(nombre, superficies, guia, colgar_de, semilla=11, ramas=3, img
         lateral = n0.cross(Vector((0, 0, 1))).normalized() * rnd.choice((-1, 1))
         ctrl = [p0, p0 + lateral * 0.12 + Vector((0, 0, 0.12)), p0 + lateral * 0.24 + Vector((0, 0, 0.32)),
                 p0 + lateral * 0.3 + Vector((0, 0, rnd.uniform(0.45, 0.7)))]
-        r_pts, r_n = _pegar(sup, formas.ruta_suave(ctrl, paso=0.04), 0.014, rnd, temblor=0.008)
+        r_pts, r_n = _pegar(sup, formas.ruta_suave(ctrl, paso=paso_tallo), 0.014, rnd, temblor=0.008)
         rutas.append((r_pts, r_n, 0.011))
     tiras = []
     for p, largo in colgar_de:
-        loc, nrm, _ = sup.cercano(Vector(p))
-        tiras.append(_tira(loc + nrm * 0.02, largo, rnd))
+        if pegar_colgantes:
+            loc, nrm, _ = sup.cercano(Vector(p))
+            tiras.append(_tira(loc + nrm * 0.02, largo, rnd))
+        else:
+            tiras.append(_tira(Vector(p), largo, rnd))
 
     bm = bmesh.new()
     for pts, _, r0 in rutas:

@@ -66,7 +66,7 @@ def _en_ruta(ruta, f):
 
 
 def bugambilia(nombre, largo, alto, grosor, semilla=7, cobertura=0.85, colgantes=3, img_ruta=None, col=None,
-               densidad=1.7, tam=1.0):
+               densidad=1.7, tam=1.0, paso_rama=0.05, lados_rama=5):
     """Bugambilia sobre una barda centrada en el origen (largo en X, frente en -Y, remate en z = alto).
     tam escala las tarjetas (1 = 0.45-0.75 m arriba). Devuelve dict con 'ramas', 'follaje' (un objeto, un
     material), 'elipsoides' e 'imagen'."""
@@ -107,13 +107,13 @@ def bugambilia(nombre, largo, alto, grosor, semilla=7, cobertura=0.85, colgantes
     t_pts, t_rad = formas.rama_organica([(x_raiz, yb, 0.0), (x_raiz + 0.03, yb + 0.01, z_horq * 0.5),
                                          (x_raiz - 0.02, yb, z_horq)], 0.058, 0.036, semilla, paso=0.06,
                                         torcido=0.012, nudos=(2, 3), potencia=1.0)
-    formas.tubo(bm, t_pts, t_rad, lados=7)
+    formas.tubo(bm, t_pts, t_rad, lados=lados_rama + 2)
     horq = tuple(t_pts[-1])
     colgantes_rutas, colgantes_rad = [], []
 
     def rama(ctrl, r0=0.026, r1=0.0032, torcido=0.014):
-        pts, rad = formas.rama_organica(ctrl, r0, r1, rnd.randrange(10**6), paso=0.05, torcido=torcido)
-        formas.tubo(bm, pts, rad, lados=5)
+        pts, rad = formas.rama_organica(ctrl, r0, r1, rnd.randrange(10**6), paso=paso_rama, torcido=torcido)
+        formas.tubo(bm, pts, rad, lados=lados_rama)
         return pts, rad
 
     # puntas colgantes con ritmo irregular: por cortina 1-4 ramas, agrupadas o sueltas, de largos muy distintos
@@ -151,8 +151,8 @@ def bugambilia(nombre, largo, alto, grosor, semilla=7, cobertura=0.85, colgantes
                 p = pts[i]
                 d = Vector((rnd.uniform(-1, 1), -rnd.uniform(0.2, 0.8), rnd.uniform(-0.6, 0.2))).normalized()
                 rp, rr = formas.rama_organica([p, p + d * 0.06, p + d * 0.12 + Vector((0, 0, -0.03))], rad[i] * 0.6,
-                                              0.0025, rnd.randrange(10**6), paso=0.025, torcido=0.004, nudos=(0, 1))
-                formas.tubo(bm, rp, rr, lados=4, tapa=False)
+                                              0.0025, rnd.randrange(10**6), paso=paso_rama / 2, torcido=0.004, nudos=(0, 1))
+                formas.tubo(bm, rp, rr, lados=max(3, lados_rama - 1), tapa=False)
     me = bpy.data.meshes.new(nombre + "_ramas")
     bm.to_mesh(me)
     bm.free()
