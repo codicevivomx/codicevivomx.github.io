@@ -1037,7 +1037,7 @@ function prepararViento(raiz, info) {
           transformed += d; transformed.y -= length(d) * 0.3;
         }`);
     };
-    m.customProgramCacheKey = () => "detalle-viento";
+    m.customProgramCacheKey = () => (previo ? "detalle-viento" : "follaje-viento");   // el follaje no lleva detallar
     m.needsUpdate = true;
     o.frustumCulled = false;
   });
