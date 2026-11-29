@@ -40,6 +40,12 @@ Atlas = luz (DIFFUSE) × contacto (AO de 35 cm) × variación (pase EMIT: veta y
 suaves del piso = piso.MANCHAS), con curva de tono TONO. Se guarda dividido entre su intensidad (sRGB, para
 no perder los oscuros); el valor va en los extras del nodo raíz (intensidad_luz, lightmap) y ver.html lo usa
 como lightMapIntensity (× π en MeshBasicMaterial).
+Lote 2.10b «Entrada estilo Ghibli»: sol de tarde cálido entrando por el portón (SOL) y cielo azul violeta (MUNDO,
+CIELO) que tiñe de frío las sombras; el rebote cálido sale del piso asoleado (REBOTE, el cielo que rebota en el techo, va frío). En la Entrada y el exterior el pase de variación es
+«pincel» (trazos y manchas procedurales, sin foto: madera, concreto, follaje y lo demás; material_pincel).
+Paquete «exterior» (exterior.py → exterior.glb + exterior-luz.webp, sin gemela de lejos) y mallas «viento_<paquete>»
+(viento.py): se hornean con su paquete y se separan después por el atributo «viento»; se exportan aparte a
+fuentes/.viento/ con sus atributos (_PIVOTE, _PESO, _PIEZA, _FASE) y comprimir.sh las vuelve a meter (viento-glb.mjs).
 .blend de trabajo (fuera del repo): Documents/codice-blender/taller/rincon.blend
 """
 import bpy, os, sys, runpy, importlib
@@ -61,13 +67,13 @@ importlib.reload(E)
 ETAPAS = ["piezas", "uv", "horneado"]
 # Mallas horneadas: px del atlas y archivo de luz de cada una.
 ATLAS = {"Cascaron_malla": 2048, "Mobiliario_malla": 2048, "Lonas_malla": 1024, "Herramientas_malla": 512,
-         "Rincon_malla": 1024, "Detalle_malla": 2048}
+         "Rincon_malla": 1024, "Detalle_malla": 2048, "Exterior_malla": 1024}
 LUZ = {"Cascaron_malla": "garaje-luz.webp", "Mobiliario_malla": "mobiliario-luz.webp", "Lonas_malla": "lonas-luz.webp",
        "Herramientas_malla": "herramientas-luz.webp", "Rincon_malla": "rincon-mesa-luz.webp",
-       "Detalle_malla": "mesa-detalle-luz.webp"}
+       "Detalle_malla": "mesa-detalle-luz.webp", "Exterior_malla": "exterior-luz.webp"}
 # Lote 2.3: scripts del mobiliario (cada construir() devuelve {"fijo", "lonas", "herramientas"}).
 MOBILIARIO = ["banco.py", "tablero-sombras.py", "muro.py", "anaquel.py", "pizarron.py", "macetas.py", "llantas.py",
-              "lonas.py", "tapanco-estantes.py"]
+              "lonas.py", "tapanco-estantes.py", "entrada.py"]
 ESCALA_UV_PISO = 0.45             # el parche de piso de la mesa de detalle gasta menos atlas que la mesa
 FRANJA = 0.975                   # u desde donde empieza la franja reservada (lo que brilla)
 MUESTRAS = 1024
@@ -77,13 +83,20 @@ EMISIVOS = ("foco", "vidrio_ventana", "corte")   # «corte»: remate de los muro
 MADERAS = ("madera", "madera_bisel", "madera_canto", "madera_oscura")   # las cerchas son de acero: sin veta
 # Luces. Cielo: área del tamaño del claro del portón, afuera, mirando hacia adentro y un poco abajo.
 # Lote 2.7: las mismas luces, puestas según el cuarto de 10 × 5 (escala.py).
-CIELO = {"color": (0.78, 0.87, 1.0), "potencia": 3600.0, "tam": (E.CLARO_ANCHO, E.CLARO_ALTO),   # portón más chico: más potencia
+CIELO = {"color": (0.66, 0.74, 1.0), "potencia": 500.0, "tam": (E.CLARO_ANCHO, E.CLARO_ALTO),   # portón más chico: más potencia
          "pos": (E.X1 + 1.6, 0.0, 2.25), "mira": (-1.0, 0.0, -0.6)}
 VENTANA = {"color": (0.86, 0.92, 1.0), "potencia": 280.0, "y": E.Y1 + 0.7, "mira": (0.0, -1.0, -0.7)}
 LUZ_CALIDA = {"color": (1.0, 0.70, 0.42), "potencia": 110.0, "radio": 0.015}   # el rincón cálido
-REBOTE = {"color": (1.0, 0.95, 0.88), "potencia": 330.0, "tam": (8.5, 4.2), "pos": (0.0, 0.0, 3.75)}   # sobre las cerchas
+REBOTE = {"color": (0.90, 0.94, 1.0), "potencia": 330.0, "tam": (8.5, 4.2), "pos": (0.0, 0.0, 3.75)}   # sobre las cerchas
 TECHO = 3.9                      # oclusor del techo (arriba de cerchas y rebote)
-MUNDO = {"color": (0.62, 0.72, 0.88), "fuerza": 1.4}         # el cielo de afuera (solo entra por el portón)
+MUNDO = {"color": (0.50, 0.58, 0.95), "fuerza": 1.4}         # el cielo de afuera: azul violeta (sombras frías)
+# Lote 2.10b: sol de tarde, bajo y cálido, que entra por el portón (viene de +x y un poco del frente, −y).
+SOL = {"color": (1.0, 0.72, 0.46), "fuerza": 16.0, "angulo": 3.0, "azimut": 28.0, "elevacion": 22.0}
+PINCEL = ("Detalle_entrada_malla", "Exterior_malla")         # pase de variación «pincel» en lugar de veta/manchas
+FOLLAJE = ("hoja", "hoja_oscura", "hoja_clara", "copa", "copa_clara", "copa_oscura", "bugambilia", "bugambilia_clara",
+           "hiedra", "hiedra_clara", "pasto", "pasto_oscuro", "sanse_borde")
+CONCRETOS = ("concreto", "concreto_canto", "banqueta", "asfalto", "barda", "barda_remate", "muro", "muro_canto",
+             "tierra_jardin", "terracota", "barro_oscuro")
 AO_DISTANCIA, AO_FUERZA = 0.35, 0.65
 TONO = (1.0, 4.0)                # curva de tono del atlas: A·x / (1 + x/B)
 VETA = (0.91, 1.09)              # veta ±9 % (multiplica la luz de la madera)
@@ -96,7 +109,10 @@ TOPE_PAQUETE = 300 * 1024        # lote 2.8: detalle-<zona>-luz.webp baja de cal
 for _z in E.ZONAS:
     ATLAS[f"Detalle_{_z}_malla"] = ATLAS[f"Detalle_{_z}_lonas"] = 2048
     LUZ[f"Detalle_{_z}_malla"] = f"detalle-{_z}-luz.webp"
-ATLAS["Detalle_entrada_malla"] = ATLAS["Detalle_entrada_lonas"] = 1792   # la más extendida: a 2048 no cabía en 300 KB
+ATLAS["Detalle_entrada_malla"] = ATLAS["Detalle_entrada_lonas"] = 1536   # la más extendida (2.10b: con hiedra, bici…)
+# Lote 2.10b: el exterior se hornea a pleno sol; se lleva su percentil 90 a esta exposición (como la del interior).
+EXPOSICION_P90 = {"Exterior_malla": 1.0}
+EXPOSICION = 0.7                 # lote 2.10b: con el sol de tarde, el resto del interior más bajo (el rayo se lee)
 BLEND = os.path.join(os.path.expanduser("~"), "Documents", "codice-blender", "taller", "rincon.blend")
 # Calcas: color → cara de abajo de la que toman la luz (tan delgadas que una isla propia sale de 1 px).
 CALCAS = {"junta": "concreto", "tapete_linea": "tapete"}
@@ -260,6 +276,13 @@ def luces(sc, col, foco, ventanas, alfeizar, alto_v, ancho_v):
         area(col, f"Ventana_{k + 1}", VENTANA, (ancho_v, alto_v), (x, VENTANA["y"], alfeizar + alto_v / 2 + 0.3),
              VENTANA["mira"])
     area(col, "Rebote", REBOTE, REBOTE["tam"], REBOTE["pos"], (0, 0, -1))
+    from math import cos as _c, sin as _s
+    a, e = radians(SOL["azimut"]), radians(SOL["elevacion"])
+    sl = bpy.data.lights.new("Sol", "SUN")
+    sl.color, sl.energy, sl.angle = SOL["color"], SOL["fuerza"], radians(SOL["angulo"])
+    so = bpy.data.objects.new("Sol", sl)
+    so.rotation_euler = Vector((-_c(e) * _c(a), _c(e) * _s(a), -_s(e))).to_track_quat("-Z", "Y").to_euler()
+    col.objects.link(so)
     pt = bpy.data.lights.new("FocoCalido", "POINT")
     pt.color = LUZ_CALIDA["color"]
     pt.energy = LUZ_CALIDA["potencia"]
@@ -601,6 +624,61 @@ def _mezcla(nt, base, fac, color, fuerza):
     return mul.outputs[0]
 
 
+PINCEL_CLASES = {   # A: manchas (Voronoi suave), B: trazos (ruido estirado y girado), escalas, tinte frío↔cálido
+    "general": {"A": 0.035, "B": 0.03, "mancha": 9.0, "trazo": (3.0, 3.0, 16.0), "giro": (0.5, 0.3, 0.8), "tinte": 0.025},
+    "madera": {"A": 0.03, "B": 0.075, "mancha": 6.0, "trazo": (0.7, 14.0, 14.0), "giro": (0.0, 0.0, 0.0), "tinte": 0.02},
+    "concreto": {"A": 0.06, "B": 0.025, "mancha": 3.5, "trazo": (2.0, 2.0, 10.0), "giro": (0.7, 0.2, 0.5), "tinte": 0.035},
+    "follaje": {"A": 0.16, "B": 0.04, "mancha": 6.0, "trazo": (4.0, 4.0, 12.0), "giro": (0.3, 0.6, 0.2), "tinte": 0.08},
+}
+
+
+def material_pincel(clase):
+    """Pase «variación» pintado (lote 2.10b): manchas de pincel de borde suave (Voronoi «Smooth F1», un valor por
+    mancha) + trazos (ruido estirado en una diagonal) + un tinte que va de frío a cálido (ruido muy grande; en el
+    follaje, las masas claras más amarillas). Color = valor × tinte: el atlas lleva el color de la pincelada."""
+    d = PINCEL_CLASES[clase]
+    m, nt, em, pos = material_emision("pincel_" + clase)
+    L = nt.links.new
+    vor = nodo(nt, "ShaderNodeTexVoronoi", feature="SMOOTH_F1")
+    vor.inputs["Scale"].default_value = d["mancha"]
+    vor.inputs["Smoothness"].default_value = 1.0
+    vor.inputs["Randomness"].default_value = 1.0
+    L(pos, vor.inputs["Vector"])
+    gris = nodo(nt, "ShaderNodeRGBToBW")
+    L(vor.outputs["Color"], gris.inputs[0])
+    mp = nodo(nt, "ShaderNodeMapping")
+    mp.inputs["Rotation"].default_value = d["giro"]
+    mp.inputs["Scale"].default_value = d["trazo"]
+    L(pos, mp.inputs["Vector"])
+    tr = nodo(nt, "ShaderNodeTexNoise")
+    tr.inputs["Scale"].default_value = 1.0
+    tr.inputs["Detail"].default_value = 2.0
+    tr.inputs["Distortion"].default_value = 0.6
+    L(mp.outputs[0], tr.inputs["Vector"])
+    a = _m(nt, "SUBTRACT", gris.outputs[0], 0.5)
+    a = _m(nt, "MULTIPLY", a, 2 * d["A"])
+    b = _m(nt, "SUBTRACT", tr.outputs["Fac"], 0.5)
+    b = _m(nt, "MULTIPLY", b, 2 * d["B"])
+    val = _m(nt, "ADD", _m(nt, "ADD", a, b), 1.0)
+    lento = nodo(nt, "ShaderNodeTexNoise")
+    lento.inputs["Scale"].default_value = 0.45
+    lento.inputs["Detail"].default_value = 1.0
+    L(pos, lento.inputs["Vector"])
+    t = lento.outputs["Fac"]
+    if clase == "follaje":
+        t = _m(nt, "ADD", _m(nt, "MULTIPLY", t, 0.4), _m(nt, "MULTIPLY", gris.outputs[0], 0.6))
+    k = d["tinte"]
+    mez = nodo(nt, "ShaderNodeMix", data_type="RGBA")
+    mez.inputs["A"].default_value = (1 - k * 1.3, 1 - k * 0.5, 1 + k * 0.6, 1)       # frío
+    mez.inputs["B"].default_value = (1 + k * 0.9, 1 + k * 0.6, 1 - k * 1.6, 1)       # cálido
+    L(t, mez.inputs["Factor"])
+    fin = nodo(nt, "ShaderNodeVectorMath", operation="SCALE")
+    L(mez.outputs["Result"], fin.inputs[0])
+    L(val, fin.inputs["Scale"])
+    L(fin.outputs[0], em.inputs["Color"])
+    return m
+
+
 def material_perforado():
     """Pase «variación» del tablero perforado: puntos oscuros cada PERFORADO[0] m (en x y z: el tablero es vertical)."""
     m, nt, em, pos = material_emision("perforado_horneado")
@@ -732,9 +810,17 @@ def hornear(sc, ob, mat_final, muestras, manchas):
     pase(ob, [mat_final, transp], idx_luz, img_ao, "AO")
     sc.cycles.samples = 16                                       # la variación es emisión pura
     img_var = atlas(ob.name + "_variacion", tam)
-    veta = material_madera_detalle(DET) if ob.name == "Detalle_malla" else material_veta()
-    pase(ob, [material_manchas(manchas), transp, veta, material_perforado(), material_corcho()], idx_var,
-         img_var, "EMIT")
+    if ob.name in PINCEL:
+        fol = set(i for c in FOLLAJE for i in caras_de(ob, c))
+        con = set(i for c in CONCRETOS for i in caras_de(ob, c))
+        idx_p = [1 if t else (2 if p.index in madera else (3 if p.index in fol else (4 if p.index in con else 0)))
+                 for p, t in zip(me.polygons, idx_luz)]
+        pase(ob, [material_pincel("general"), transp, material_pincel("madera"), material_pincel("follaje"),
+                  material_pincel("concreto")], idx_p, img_var, "EMIT")
+    else:
+        veta = material_madera_detalle(DET) if ob.name == "Detalle_malla" else material_veta()
+        pase(ob, [material_manchas(manchas), transp, veta, material_perforado(), material_corcho()], idx_var,
+             img_var, "EMIT")
     sc.cycles.samples = muestras
     lm.data.foreach_set("uv", uv_lm)
     poner(ob, [mat_final, transp], idx_luz)
@@ -745,6 +831,11 @@ def hornear(sc, ob, mat_final, muestras, manchas):
     img_var.pixels.foreach_get(c)
     contacto = 1.0 - AO_FUERZA * (1.0 - np.clip(b, 0, 1))
     final = a * contacto * c
+    if ob.name in EXPOSICION_P90:
+        lum = final.reshape(-1, 4)[:, :3].mean(axis=1)
+        final *= EXPOSICION_P90[ob.name] / float(np.percentile(lum[lum > 1e-4], 90))
+    else:
+        final *= EXPOSICION
     final = TONO[0] * final / (1.0 + final / TONO[1])
     final[3::4] = 1.0
     img.pixels.foreach_set(final)
@@ -959,6 +1050,26 @@ def render_entorno(sc, aux, g_casc, foco, ocultar):
     return info
 
 
+VIENTO_JSON = {}                 # paquete → [{"pieza", "nombre", "amplitud"}] (lo da cada script)
+VIENTO_OB = {}                   # nombre del .glb → malla viento_<paquete>
+VIENTO_DIR = os.path.join(AQUI, ".viento")
+
+
+def exportar_con_viento(sc, r, nombre):
+    """Exporta el .glb sin su malla de viento y la malla de viento sola (con sus atributos propios) a
+    fuentes/.viento/<nombre>-viento.glb; comprimir.sh la vuelve a meter, sin cuantizar, en el .glb comprimido."""
+    vo = VIENTO_OB.get(nombre)
+    if vo is None:
+        comun.exportar_glb(sc, r, os.path.join(comun.SALIDA, nombre + ".glb"))
+        return
+    vo.parent = None
+    comun.exportar_glb(sc, r, os.path.join(comun.SALIDA, nombre + ".glb"))
+    os.makedirs(VIENTO_DIR, exist_ok=True)
+    comun.exportar_glb(sc, vo, os.path.join(VIENTO_DIR, nombre + "-viento.glb"), export_attributes=True)
+    vo.parent = r
+    vo.matrix_parent_inverse = Matrix.Identity(4)
+
+
 def escribir_zonas(ancla_pos, g_mesa, g_lamp, tab, g_mac):
     """zonas.json: puntos clave en ejes de three (la página saca de aquí sus encuadres)."""
     import json
@@ -992,10 +1103,14 @@ def escribir_zonas(ancla_pos, g_mesa, g_lamp, tab, g_mac):
         "historia": T(*E.HISTORIA, g_tap["PISO"] + 0.5),
         "proximamente": {"robotica": T(rob[0], rob[1], rob[4] + 0.2), "quimica": T(qui[0], qui[1], qui[4] + 0.4)},
         "porton": T(E.X1, 0.0, E.CLARO_ALTO / 2),
+        "nota_viento": "Lote 2.10b: cada paquete con «viento» trae la malla «malla_viento» con atributos por vértice "
+                       "(_pivote vec3 en el espacio local de la malla, _peso 0-1, _pieza = índice en «viento», _fase 0-1). "
+                       "amplitud: metros de vaivén con _peso = 1.",
         "corcho": T(cor[0], E.Y1, cor[1]),
         "paquetes": {z: {"archivo": f"detalle-{z}.glb", "luz": f"detalle-{z}-luz.webp", "lejos": f"Mobiliario_{z}",
                          "lona": E.LONA_DE_ZONA.get(z, []),
-                         "plantas": [f"planta_{k}" for k in range(1, len(E.ZONA_MACETA) + 1) if E.ZONA_MACETA[k - 1] == z]}
+                         "plantas": [f"planta_{k}" for k in range(1, len(E.ZONA_MACETA) + 1) if E.ZONA_MACETA[k - 1] == z],
+                         **({"malla_viento": f"viento_{z}", "viento": VIENTO_JSON[z]} if z in VIENTO_JSON else {})}
                      for z in E.ZONAS},
         "animables": {
             "lampara_colgante": T(LAMPARA[0], LAMPARA[1], g_lamp["PIVOTE_Z"]),
@@ -1003,6 +1118,10 @@ def escribir_zonas(ancla_pos, g_mesa, g_lamp, tab, g_mac):
             "agujas": {n + "_aguja": T(*tab["pivote_aguja"](n)) for n in tab["H"].CON_AGUJA},
         },
     }
+    if "exterior" in VIENTO_JSON:          # lote 2.10b: paquete sin gemela de lejos (nada que ocultar)
+        zonas["paquetes"]["exterior"] = {"archivo": "exterior.glb", "luz": "exterior-luz.webp", "lejos": None,
+                                         "lona": [], "plantas": [], "malla_viento": "viento_exterior",
+                                         "viento": VIENTO_JSON["exterior"]}
     ruta = os.path.join(comun.SALIDA, "zonas.json")
     with open(ruta, "w", encoding="utf-8") as f:
         json.dump(zonas, f, ensure_ascii=False, indent=2)
@@ -1048,6 +1167,9 @@ def main():
     grupos = {"fijo": [], "lonas": [], "herramientas": []}
     for archivo in MOBILIARIO:
         for k, obs in pieza(archivo)["construir"](col_m).items():
+            if k == "piezas":
+                continue
+            k = "fijo" if k == "viento" else k                 # de lejos lo que se mece va fijo
             for o in obs:
                 if k != "herramientas":
                     comun.marcar_attr(o, "zona", E.ZONAS.index(o.get("zona") or E.ZONA_DE[archivo]) + 1)
@@ -1066,6 +1188,9 @@ def main():
             if E.ZONA_DE[archivo] not in (zona, None):
                 continue
             for k, obs in pieza(archivo)["construir"](col_z, detalle=True).items():
+                if k == "piezas":
+                    VIENTO_JSON[zona] = obs
+                    continue
                 for o in obs:
                     if k == "herramientas" or (o.get("zona") or E.ZONA_DE[archivo]) != zona:
                         bpy.data.objects.remove(o, do_unlink=True)
@@ -1074,11 +1199,17 @@ def main():
                     (lons if k == "lonas" else fijos).append(o)
         paq[zona] = comun.unir(fijos + lons, f"Detalle_{zona}_malla")
     zona_de = {ob: z for z, ob in paq.items()}
+    # Exterior (lote 2.10b): paquete sin gemela de lejos; lo que se mece va en la misma malla hasta después de hornear.
+    col_x = comun.coleccion(sc, "Exterior")
+    r_ext = pieza("exterior.py")["construir"](col_x)
+    VIENTO_JSON["exterior"] = r_ext["piezas"]
+    exterior = comun.unir(r_ext["fijo"] + r_ext["viento"], "Exterior_malla")
 
     img_pal = comun.escribir_paleta(os.path.join(comun.SALIDA, "paleta.png"))
     horneables = []                                       # (malla, material final)
     for ob, nombre in ((garaje, "garaje"), (mobiliario, "mobiliario"), (lonas, "lonas"), (herr, "herramientas"),
-                       (rincon, "rincon"), (detalle, "detalle")) + tuple((paq[z], "detalle_" + z) for z in E.ZONAS):
+                       (rincon, "rincon"), (detalle, "detalle"), (exterior, "exterior")) + tuple(
+                          (paq[z], "detalle_" + z) for z in E.ZONAS):
         m = comun.material_paleta(nombre, img_pal)
         comun.a_paleta(ob, m)
         horneables.append((ob, m))
@@ -1105,7 +1236,7 @@ def main():
     if n >= 2:
         # Escena de horneado: portón abierto (sin paneles: enrollados envolverían al tambor y lo dejarían negro;
         # arriba no tapan el claro), oclusores, luces y la sombra del diorama.
-        oclusores(aux, g_casc["CLARO_ANCHO"], g_casc["CLARO_ALTO"])
+        ocl = oclusores(aux, g_casc["CLARO_ANCHO"], g_casc["CLARO_ALTO"])
         luces(sc, aux, foco, g_casc["VENTANAS"], g_casc["V_ALFEIZAR"], g_casc["V_ALTO"], g_casc["V_ANCHO"])
         sombra_diorama(aux, ancla_pos)
         try:
@@ -1160,6 +1291,7 @@ def main():
             return True
 
         def preparar(ob):
+            ocl.hide_render = ob is exterior                    # el exterior se hornea a cielo abierto
             for o2 in todos:
                 o2.hide_render = not visible(o2, ob)
                 if o2 is not ob:
@@ -1247,6 +1379,10 @@ def main():
                 p = separar_grupo(ob, g_mac["GRUPO_PLANTA"] + k, f"planta_{k}_cerca", col_z)
                 poner_origen(p, Vector(g_mac["base_planta"](x)))
                 hijos.append(p)
+        va = ob.data.attributes.get("viento")
+        if va is not None and any(v.value > 0 for v in va.data):
+            VIENTO_OB[f"detalle-{z}"] = separar_attr(ob, "viento", None, f"viento_{z}", col_z)
+            hijos.append(VIENTO_OB[f"detalle-{z}"])
         if z in paq_lonas:
             lon = paq_lonas[z]
             for k, nombre in enumerate(E.LONAS):
@@ -1275,6 +1411,8 @@ def main():
     }
     for z in E.ZONAS:
         raices[f"detalle-{z}"] = raiz(col_z, f"Detalle_{z}", paquetes[z], ext(paq[z]))
+    VIENTO_OB["exterior"] = separar_attr(exterior, "viento", None, "viento_exterior", col_x)
+    raices["exterior"] = raiz(col_x, "Exterior", [exterior, VIENTO_OB["exterior"]], ext(exterior))
     for a, h in agujas:                                   # la aguja va dentro de su herramienta (se toca con ella)
         a.parent = h
         a.matrix_parent_inverse = Matrix.Translation(h.location).inverted()   # (matrix_world aún no se actualiza)
@@ -1297,10 +1435,14 @@ def main():
            "porton": sum(comun.triangulos(p, dg) for p in paneles),
            "detalle": comun.triangulos(detalle, dg) + comun.triangulos(piso_det, dg) + comun.triangulos(lamp_d, dg)}
     info.update(triangulos=tri, total=sum(v for k, v in tri.items() if k != "detalle"), intensidad=ks,
-                paquetes={z: sum(comun.triangulos(o, dg) for o in paquetes[z]) for z in E.ZONAS})
+                paquetes={z: sum(comun.triangulos(o, dg) for o in paquetes[z]) for z in E.ZONAS},
+                exterior=comun.triangulos(exterior, dg) + comun.triangulos(VIENTO_OB["exterior"], dg),
+                viento={k: comun.triangulos(o, dg) for k, o in VIENTO_OB.items()},
+                llamadas={**{z: len(paquetes[z]) for z in E.ZONAS}, "exterior": 2})
     fuente = {"garaje-cascaron": "Cascaron_malla", "cerchas": "Cascaron_malla", "mobiliario": "Mobiliario_malla",
               "lonas": "Lonas_malla", "herramientas-tablero": "Herramientas_malla", "rincon-mesa": "Rincon_malla",
-              "porton": None, "mesa-detalle": "Detalle_malla", **{f"detalle-{z}": f"Detalle_{z}_malla" for z in E.ZONAS}}
+              "porton": None, "mesa-detalle": "Detalle_malla", "exterior": "Exterior_malla",
+              **{f"detalle-{z}": f"Detalle_{z}_malla" for z in E.ZONAS}}
     if exportar:
         for nombre, r in raices.items():
             if solo is not None and fuente[nombre] not in solo:
@@ -1321,16 +1463,17 @@ def main():
                     o.name = o.name + "_lejos"
                 for o in cerca:
                     o.name = o.name[:-6]
-                comun.exportar_glb(sc, r, os.path.join(comun.SALIDA, nombre + ".glb"))
+                exportar_con_viento(sc, r, nombre)
                 for o in cerca:
                     o.name = o.name + "_cerca"
                 for o in lejos:
                     o.name = o.name[:-6]
                 continue
-            comun.exportar_glb(sc, r, os.path.join(comun.SALIDA, nombre + ".glb"))
+            exportar_con_viento(sc, r, nombre)
         info["exportado"] = comun.SALIDA
         info["calidad"] = CALIDAD_USADA
         info["zonas"] = escribir_zonas(ancla_pos, g_mesa, g_lamp, tab, g_mac)
+        info["viento_json"] = VIENTO_JSON
         if bpy.app.background:
             os.makedirs(os.path.dirname(BLEND), exist_ok=True)
             bpy.ops.wm.save_as_mainfile(filepath=BLEND, copy=True)

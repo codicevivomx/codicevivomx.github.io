@@ -35,3 +35,6 @@ __pycache__/
 
 # Lote 2.9: texturas KTX2 en pausa (se generan con plantilla/modelos/taller/fuentes/a-ktx2.sh)
 *.ktx2
+
+# Lote 2.10b: mallas de viento intermedias (rincon.py → comprimir.sh las mete en el .glb comprimido)
+plantilla/modelos/taller/fuentes/.viento/

@@ -79,6 +79,7 @@
     1.15,
     -0.0
   ],
+  "nota_viento": "Lote 2.10b: cada paquete con «viento» trae la malla «malla_viento» con atributos por vértice (_pivote vec3 en el espacio local de la malla, _peso 0-1, _pieza = índice en «viento», _fase 0-1). amplitud: metros de vaivén con _peso = 1.",
   "corcho": [
     4.05,
     1.65,
@@ -92,6 +93,34 @@
       "lona": [],
       "plantas": [
         "planta_3"
+      ],
+      "malla_viento": "viento_entrada",
+      "viento": [
+        {
+          "pieza": 0,
+          "nombre": "hiedra_porton",
+          "amplitud": 0.04
+        },
+        {
+          "pieza": 1,
+          "nombre": "hiedra_ventana",
+          "amplitud": 0.03
+        },
+        {
+          "pieza": 2,
+          "nombre": "maceta_colgante",
+          "amplitud": 0.06
+        },
+        {
+          "pieza": 3,
+          "nombre": "planta_piso",
+          "amplitud": 0.03
+        },
+        {
+          "pieza": 4,
+          "nombre": "hojas",
+          "amplitud": 0.05
+        }
       ]
     },
     "herramientas": {
@@ -129,6 +158,31 @@
         "Lona_quimica"
       ],
       "plantas": []
+    },
+    "exterior": {
+      "archivo": "exterior.glb",
+      "luz": "exterior-luz.webp",
+      "lejos": null,
+      "lona": [],
+      "plantas": [],
+      "malla_viento": "viento_exterior",
+      "viento": [
+        {
+          "pieza": 0,
+          "nombre": "copa",
+          "amplitud": 0.03
+        },
+        {
+          "pieza": 1,
+          "nombre": "bugambilia",
+          "amplitud": 0.05
+        },
+        {
+          "pieza": 2,
+          "nombre": "cables",
+          "amplitud": 0.08
+        }
+      ]
     }
   },
   "animables": {

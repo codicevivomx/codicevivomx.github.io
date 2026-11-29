@@ -76,7 +76,16 @@ AL_FINAL = {"acero_gastado": "8E9398", "regla_marca": "2E2D36",
             # Lote 2.8 (paquetes de cerca): barro, plantas, gis, trapo, cuerda, papel, aluminio…
             "barro_oscuro": "A9532F", "hoja_clara": "8DBF7A", "sanse_borde": "D8D27E", "espina": "F1E9CF",
             "polvo_gis": "E4E2D9", "trapo": "B5604C", "cerda": "C9A46A", "cuerda": "B8A277", "silueta_borde": "F3EFE4",
-            "aluminio": "BAC0C6", "papel": "F4ECD6", "oro": "D6B25C", "fieltro": "5E626B", "breaker": "2B2D33", "pizarra_polvo": "4A715E"}
+            "aluminio": "BAC0C6", "papel": "F4ECD6", "oro": "D6B25C", "fieltro": "5E626B", "breaker": "2B2D33", "pizarra_polvo": "4A715E",
+            # Lote 2.10b «Entrada estilo Ghibli»: exterior (banqueta, barda, árbol, bugambilia, poste) y la naturaleza
+            # que se mete (hiedra, hojas secas), bici, cubeta y tapete. Colores de tarde, sin saturar de más.
+            "banqueta": "D3CCBF", "asfalto": "5D6069", "barda": "E3AE85", "barda_remate": "C98F68",
+            "tierra_jardin": "93704F", "pasto": "79AE58", "pasto_oscuro": "558F48", "tronco": "6F5646",
+            "copa": "4F8F4F", "copa_clara": "7DB060", "copa_oscura": "3B6F45",
+            "bugambilia": "C93C82", "bugambilia_clara": "E57DB0", "poste": "BDB7AC", "cable": "2E3036",
+            "hiedra": "3F7E4B", "hiedra_clara": "6CA95D", "hoja_seca": "CF9150", "hoja_seca_oscura": "A9693C",
+            "bici": "3E8FA6", "bici_asiento": "3A3434", "cubeta": "4D89C9", "tapete_coco": "8A6748",
+            "calendario_rojo": "D9573F"}
 PALETA = {**PALETA_MESA, **TALLER, **AL_FINAL}
 PALETA_CAIDA = {**_paleta_de(os.path.join(MODELOS, "caida-libre", "fuentes", "avioneta.py")),
                 **_paleta_de(os.path.join(MODELOS, "caida-libre", "fuentes", "persona.py"))}

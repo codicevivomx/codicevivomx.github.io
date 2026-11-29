@@ -427,6 +427,41 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
   Decisión de Gato: los `.ktx2` no se suben (`*.ktx2` en `.gitignore`; 12× más descarga y la memoria con webp ya
   está bien gracias a la liberación por zona). Se activa si la memoria pasa de ~250 MB o hay recargas en celulares:
   correr `a-ktx2.sh` y que la página use KTX2Loader.
+- [x] Taller · lote 2.10b «Entrada estilo Ghibli» (rama `taller/lote-2-8`, 28-nov-2026, **en espera de OK de Gato**).
+  Rebanada vertical: la zona Entrada terminada como referencia de estilo. Arte propio, todo geometría.
+  · `fuentes/exterior.py` → paquete nuevo **exterior** (`exterior.glb` + `exterior-luz.webp`, sin gemela de lejos):
+    cochera al ras de la losa, banqueta en losas con junta, guarnición, calle, pasto en manchas, barda con remate y
+    castillo, bugambilia que la cubre y se descuelga, árbol del vecino con copa de 8 masas redondas, poste con
+    cruceta, aisladores, cables hacia atrás y acometida a la mufa (los cables del frente cruzaban el portón: fuera).
+  · `fuentes/entrada.py` (zona entrada, lejos y cerca): bici recargada bajo el corcho, escoba, cubeta con trapo,
+    calendario con paisaje pintado y fecha encerrada, tapete; hiedra por el poste del portón (cruza el cabezal y
+    cuelga adentro, detrás de las guías) y por la ventana del fondo; maceta de piso y maceta colgante de macramé en
+    la cercha; hojas secas en el piso. Colores nuevos al final de la paleta (`comun.AL_FINAL`).
+  · Viento (opción A, `fuentes/viento.py`): una malla `viento_<paquete>` por paquete con `_PIVOTE` (vec3, espacio
+    local de la malla, ya en ejes glTF), `_PESO` (0 base/amarres → 1 punta/media catenaria), `_PIEZA` y `_FASE`
+    (al azar por elemento; la copa entera con una sola fase). `zonas.json` → `paquetes.<p>.viento` =
+    [{pieza, nombre, amplitud}] (m de vaivén con _peso 1) y `malla_viento`. Entrada: hiedra_porton 0.04,
+    hiedra_ventana 0.03, maceta_colgante 0.06, planta_piso 0.03, hojas 0.05. Exterior: copa 0.03, bugambilia 0.05,
+    cables 0.08. **gltfpack 1.3.0 tira los atributos propios** (aun con -kv): rincon.py exporta la malla de viento
+    aparte (`fuentes/.viento/`, ignorada) y `fuentes/viento-glb.mjs` (en `comprimir.sh`) la mete sin cuantizar en
+    el .glb comprimido, con sus UV llevadas al espacio de la corrección de gltfpack (KHR_texture_transform).
+    Comprobado en `ver.html?viento=1` (se mecen; HUD): posición Float32 sin nodo de cuantización y vértice–pivote
+    mínimo por pieza 0.3–1.5 cm (copa 55 cm: sus masas nacen lejos del tronco; cables 2.4 cm).
+  · Pincel (`rincon.material_pincel`): en la Entrada y el exterior el pase de variación son manchas de borde suave
+    (Voronoi «Smooth F1») + trazos en diagonal + tinte frío↔cálido, por clase (madera, concreto, follaje, lo demás).
+  · Luz (todo el taller rehorneado, 1024 muestras, 20 min): SOL de tarde (cálido, 22° de altura, desde +x/−y) por el
+    portón, cielo azul violeta (MUNDO), CIELO del portón más bajo (3600 → 500 W), REBOTE del techo frío (el cálido sale
+    del piso asoleado), EXPOSICION 0.7 en el interior y el exterior llevado a su percentil 90 = 1.0. El rayo de sol
+    se lee con el portón abierto pero sutil (≈1.9× la sombra antes de la curva de tono): **revisar con Gato** si se
+    quiere más marcado (otro rehorneado completo).
+  · Sin contorno en el escenario (el horneado no usa Freestyle; ver.html no le pone contorno).
+  Números: paquete Entrada **3 draw calls, 24 903 triángulos, lightmap 276 KB** (1 536 px, q80; presupuesto ≤ 4 /
+  < 25 k / ≤ 300 KB); exterior **2 draw calls, 4 342 triángulos**, lightmap 96 KB (presupuesto ≤ 3 / < 15 k).
+  Peso: `detalle-entrada.glb` 250 → 472 KB y `exterior.glb` 205 KB (la malla de viento va sin comprimir: ~220 KB y
+  ~170 KB). Garaje base 31 draw calls (+2 si la página carga el exterior siempre). `mobiliario-luz.webp` 311 KB.
+  Capturas: `garaje.png`, `entrada-detalle.png` y demás regeneradas (antes: las del commit anterior).
+  Pendiente (claude.ai): `taller.js` carga `exterior.glb` y hace el viento con los atributos (`_pivote`, `_peso`,
+  `_pieza`, `_fase`) y las amplitudes de `zonas.json`; `entorno.webp` (reflejos de la héroe) no se rehízo con la luz nueva.
 - [x] Láminas 2.0, piloto tiro parabólico (17-nov-2026, ronda 1, **en espera de OK de Gato**). Diseño: `docs/diseno-laminas-2.md`.
   Piezas compartidas en `plantilla/laminas2/` (módulos ES + `laminas2.css` + `fuentes/caveat-700.woff2`): `tiempo.js`,
   `prediccion.js`, `cuaderno.js`, `herramientas.js`, `escenas.js` (selector + ayudantes de tinta), `practica.js` (motor de retos

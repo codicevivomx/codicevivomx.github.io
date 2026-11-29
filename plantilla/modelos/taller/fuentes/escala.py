@@ -63,10 +63,30 @@ ESCALA_HERRAMIENTAS = 2.1
 ZONAS = ["entrada", "herramientas", "pizarron", "biblioteca", "proximamente"]
 ZONA_DE = {"banco.py": "herramientas", "tablero-sombras.py": "herramientas", "muro.py": "entrada",
            "anaquel.py": "pizarron", "pizarron.py": "pizarron", "llantas.py": "entrada", "lonas.py": "proximamente",
-           "tapanco-estantes.py": "biblioteca", "macetas.py": None}           # None: cada objeto trae su zona
+           "tapanco-estantes.py": "biblioteca", "macetas.py": None, "entrada.py": "entrada"}           # None: cada objeto trae su zona
 ZONA_MACETA = ["herramientas", "herramientas", "entrada"]                    # maceta 1, 2, 3
 LONAS = ["Lona_robotica", "Lona_quimica", "Manta_historia"]                 # lonas.glb partido en 3 mallas
 LONA_DE_ZONA = {"proximamente": ["Lona_robotica", "Lona_quimica"], "biblioteca": ["Manta_historia"]}
+
+# ---------------------------------------------------------------- entrada y exterior (lote 2.10b «Entrada estilo Ghibli»)
+# Entrada (fuentes/entrada.py, zona «entrada»): objetos con historia y la naturaleza que se mete por el portón.
+BICI = (3.95, 2.27)                         # centro de la bici recargada en el muro del fondo (bajo el corcho)
+ESCOBA = (4.84, 2.36)                       # pie de la escoba (recargada en la esquina del fondo)
+CUBETA = (4.66, -1.30)
+CALENDARIO = (2.95, 2.16)                   # x, z del centro en el muro del fondo (arriba de los breakers)
+TAPETE = (4.42, -0.35, 0.78, 1.15)          # x, y del centro, largo (x), ancho (y): en el umbral del portón
+MACETA_PISO = (4.62, 1.58)
+MACETA_COLGANTE = (3.75, 1.25, 2.02)        # x, y, z del fondo de la maceta; cuelga de la cercha de x = 3.75
+# Exterior (fuentes/exterior.py, paquete «exterior»): afuera del portón (x > 5.06). Atrás de la línea del muro del
+# fondo para no tapar el portón desde la cámara (que mira desde +x, −y).
+EXT_Y = (-3.3, 4.4)                         # largo del exterior a lo largo de la calle (y)
+COCHERA_X = (X1, 7.2)             # piso de la cochera (al ras de la losa) frente al portón
+BANQUETA_X = (7.2, 8.4)                     # banqueta (arriba 6 cm), guarnición y calle
+GUARNICION = 0.16
+CALLE_X1 = 9.3
+BARDA = (X1, 7.05, Y1, Y1 + 0.2, 1.85)      # x0, x1, y0, y1, alto: sigue la línea del muro del fondo
+ARBOL = (6.15, 3.75)                        # el árbol del vecino asoma por encima de la barda
+POSTE = (7.95, 3.95, 5.2)                   # x, y, alto (en la banqueta)
 
 # ---------------------------------------------------------------- utilidades
 def a_three(x, y, z):

@@ -48,6 +48,9 @@
 // ?objetivo=herramientas → las 3 herramientas del tablero · ?objetivo=herramienta:cronometro|computadora|altimetro → una.
 // ?objetivo=<zona>&detalle=1 (lote 2.8; entrada, herramientas, pizarron, biblioteca, proximamente) → la zona con su
 //   paquete de cerca (detalle-<zona>.glb): oculta su Mobiliario_<zona>, sus lonas y sus plantas de lejos, según zonas.json.
+// Lote 2.10b: exterior.glb (paquete «exterior» de zonas.json) siempre que exista. ?viento=1 → las mallas viento_* se
+//   mecen con sus atributos (_pivote, _peso, _pieza, _fase; amplitud de zonas.json) y el HUD comprueba que _pivote
+//   está en el mismo espacio que la posición ya decodificada (float, sin nodo de cuantización).
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -91,6 +94,8 @@ const detalle = params.get("detalle") === "1" && !zonaP;
 const [gDet, luzDet] = detalle
   ? await Promise.all([cargar("mesa-detalle.glb"), texturas.loadAsync("mesa-detalle-luz.webp")]) : [null, null];
 const zonasJson = await (await fetch("zonas.json")).json();
+const pExt = zonasJson.paquetes.exterior;
+const [gExt, luzExt] = pExt ? await Promise.all([cargar(pExt.archivo), texturas.loadAsync(pExt.luz)]) : [null, null];
 const [gZona, luzZona] = zonaP
   ? await Promise.all([cargar(zonasJson.paquetes[zonaP].archivo), texturas.loadAsync(zonasJson.paquetes[zonaP].luz)])
   : [null, null];
@@ -147,6 +152,46 @@ if (zonaP) {
   for (const n of p.lona) gLon.scene.getObjectByName(n).visible = false;
 }
 horneado(gHer.scene, "Herramientas", luzHer);
+if (gExt) horneado(gExt.scene, "Exterior", luzExt);
+
+// Viento (lote 2.10b): vaivén en el vertex shader con los atributos de la malla viento_<paquete>.
+const vientoT = { value: 0 };
+let vientoInfo = "";
+function viento(raiz, paquete) {
+  const amp = zonasJson.paquetes[paquete]?.viento?.map((v) => v.amplitud) ?? [];
+  raiz?.traverse((o) => {
+    if (!o.isMesh || !o.name.startsWith("viento_")) return;
+    const g = o.geometry, pos = g.attributes.position, piv = g.attributes._pivote, pieza = g.attributes._pieza;
+    if (!piv) { vientoInfo += `\n${o.name}: SIN _pivote`; return; }
+    // Distancia mínima vértice–pivote por pieza: si _pivote estuviera en otro espacio que la posición decodificada,
+    // saldría de metros; en el mismo espacio es ~0 donde el elemento nace en su pivote (tallos, cuerdas, hojas).
+    const minimo = {};
+    const p = new THREE.Vector3(), q = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      p.fromBufferAttribute(pos, i); q.fromBufferAttribute(piv, i);
+      const k = Math.round(pieza.getX(i));
+      minimo[k] = Math.min(minimo[k] ?? 1e9, p.distanceTo(q));
+    }
+    o.updateMatrixWorld(true);
+    const identidad = o.matrixWorld.equals(new THREE.Matrix4());
+    const nombres = zonasJson.paquetes[paquete]?.viento ?? [];
+    vientoInfo += `\n${o.name}: ${pos.array.constructor.name} ${identidad ? "sin transformar" : "CON transformación"}; ` +
+      Object.entries(minimo).map(([k, d]) => `${nombres[k]?.nombre ?? k} ${(d * 100).toFixed(1)} cm`).join(", ");
+    if (params.get("viento") !== "1") return;
+    o.material.onBeforeCompile = (sh) => {
+      sh.uniforms.uT = vientoT;
+      sh.uniforms.uAmp = { value: Array.from({ length: 8 }, (_, k) => amp[k] ?? 0) };
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>
+attribute vec3 _pivote; attribute float _peso; attribute float _pieza; attribute float _fase;
+uniform float uT; uniform float uAmp[8];`).replace("#include <begin_vertex>", `#include <begin_vertex>
+float va = uAmp[int(_pieza + 0.5)] * _peso;
+float ph = _fase * 6.2831853;
+transformed += vec3(sin(uT * 1.6 + ph), 0.0, 0.6 * sin(uT * 1.1 + ph * 1.7)) * va;`);
+    };
+  });
+}
+viento(gExt?.scene, "exterior");
+if (zonaP) viento(gZona.scene, zonaP);
 
 // Herramientas héroe: PBR con el mapa de entorno (panorama del garaje desde el tablero, Cycles).
 if (heroe) {
@@ -329,13 +374,14 @@ function bucle(t) {
     for (const m of matLonas) { m.opacity = opLonas; m.depthWrite = opLonas > 0.99; }
     gLon.scene.visible = opLonas > 0;
   }
+  vientoT.value = t / 1000;
   controles.update();
   renderer.render(escena, camara);
   cuadros++;
   if (t - t0 > 500) { fps = cuadros * 1000 / (t - t0); cuadros = 0; t0 = t; }
   const r = renderer.info.render;
   hud.innerHTML = `<b>${fps.toFixed(0)}</b> fps\n${r.calls} draw calls\n${r.triangles.toLocaleString("es-MX")} triángulos` +
-    `\n<span style="opacity:.6">diorama ${trisDiorama.toLocaleString("es-MX")} tri (+ contorno)</span>`;
+    `\n<span style="opacity:.6">diorama ${trisDiorama.toLocaleString("es-MX")} tri (+ contorno)</span>` + vientoInfo;
   requestAnimationFrame(bucle);
 }
 requestAnimationFrame(bucle);
