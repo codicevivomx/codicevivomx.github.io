@@ -462,6 +462,34 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
   Capturas: `garaje.png`, `entrada-detalle.png` y demás regeneradas (antes: las del commit anterior).
   Pendiente (claude.ai): `taller.js` carga `exterior.glb` y hace el viento con los atributos (`_pivote`, `_peso`,
   `_pieza`, `_fase`) y las amplitudes de `zonas.json`; `entorno.webp` (reflejos de la héroe) no se rehízo con la luz nueva.
+- [x] Taller · **kit Ghibli + NPR pintado** (rama `taller/lote-2-8`, 29-nov-2026; aprobado por Gato en el laboratorio
+  `Documents\codice-blender\laboratorio\`, pasado al repo sin su OK paso a paso, ver «Reporte de la noche»).
+  · `plantilla/modelos/kit/` (módulos bpy, `sys.path` al kit): `formas` (caja/cilindro gordito con bisel real, torneados,
+    `arco`, `tubo`, `prisma_gordito`, `corona_estriada`, `toro`, `rama_organica` torcida con nudos), `pintado` (texturas
+    por código con numpy: masas de color lobuladas con detalle solo en la orilla, brácteas, hojas de corazón, ramillete,
+    tira de hiedra, atlas rectangular, webp; paleta leída de `taller/fuentes/comun.py` sin ejecutarlo), `follaje`
+    (tarjetas con normales de volumen, 45 % hacia la cámara fija, atributo `cuelga`), `flores` (bugambilia en barda),
+    `hiedra` (tallo continuo pegado a la malla, tiras apiladas), `luz` (sol de tarde + cielo frío), `revision` (render
+    desde la cámara del taller, silueta, conteo, `valores_follaje` con mapa de oscuros), `npr` (Eevee: rampa pintada de
+    3 tonos con orilla de pincel, sombra que gira de tono y se satura, luz de borde, grano solo en mate, metal pintado
+    con banda oscura limpia y brillo blanco, carátula con la tinta fuera de la rampa, contorno por pieza más grueso en la
+    sombra, aplanado, humedad, desgaste), `cables` (catenaria), `telas` y `exportar` (esqueletos).
+  · `kit/pruebas/`: `prueba_bugambilia`, `prueba_hiedra`, `prueba_cronometro` (PBR) y `prueba_npr_bugambilia`,
+    `prueba_npr_cronometro`. Salidas fuera del repo (`CODICE_LAB`, por defecto `Documents/codice-blender/laboratorio`).
+  · Números (PBR, glTF con atlas WebP, `alphaMode: MASK`, doble cara, extra `translucidez: 0.35`): bugambilia en barda de
+    2 × 1.2 m **5 226 triángulos, 2 draw calls**, atlas 1536 × 1024 (53 KB webp), .glb 157 KB; hiedra en poste de 2.4 m
+    **2 108 triángulos, 2 draw calls**, atlas 37 KB, .glb 89 KB; follaje sin píxeles bajo valor 0.18 (p1 ≈ 0.27).
+    Cronómetro gordito NPR (caja de 65 mm aprobada, carátula idéntica: región A del atlas héroe con el UV de `uv_de`):
+    ~12 k triángulos sin contorno (23.8 k con el contorno inverted hull, que es solo de laboratorio).
+  · Matcaps (`kit/matcaps.py`, esfera de frente, 256 px, fondo transparente): `plantilla/modelos/taller/matcap-`
+    `metal-pintado`, `coral`, `menta`, `hule-negro`, `papel-caratula` `.webp` (3-6 KB). Referencias:
+    `kit/referencias/cronometro-npr-frente.webp` y `cronometro-npr-3-4.webp` (55 KB c/u).
+  Pendiente (claude.ai): en `taller.js` usar los matcaps para las herramientas (MeshMatcapMaterial) y llevar al shader
+  «Pincel» lo que no viaja en glTF: rampa de 3 tonos con orilla de pincel, sombra con giro de tono, luz de borde, grano
+  solo en mate, contorno del color oscuro de cada pieza, translucidez del follaje (extra `translucidez`).
+  Pendiente (Claude Code): rehacer la bugambilia y la hiedra de la Entrada/exterior con el kit; cronómetro gordito en
+  `herramientas.py`/`herramientas-heroe.py` (cambia la forma del héroe); construir `telas` y `exportar`.
+
 - [x] Láminas 2.0, piloto tiro parabólico (17-nov-2026, ronda 1, **en espera de OK de Gato**). Diseño: `docs/diseno-laminas-2.md`.
   Piezas compartidas en `plantilla/laminas2/` (módulos ES + `laminas2.css` + `fuentes/caveat-700.woff2`): `tiempo.js`,
   `prediccion.js`, `cuaderno.js`, `herramientas.js`, `escenas.js` (selector + ayudantes de tinta), `practica.js` (motor de retos
@@ -582,3 +610,37 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
   Prueba: `node retos/esquiador/prueba.mjs` (20 semillas por nivel + barrido de 2000; 0 fallas). Probado en Chrome sin
   ventana a 420 px y 1280 px: los 4 niveles completos, pistas, desnivel hacia abajo y choque con la orilla del escalón.
   Sin probar en celular real ni con «menos movimiento».
+
+## Reporte de la noche (29-nov-2026, kit Ghibli → repo)
+Gato se fue a dormir y pidió hacerlo todo de corrido, sin esperar OK.
+**Qué hice**
+1. Los 3 ajustes en el laboratorio: metal sin grano, desgaste del aro sutil solo en la orilla de arriba, sombra de la
+   barda menos roja. Rerendericé cronómetro y bugambilia NPR; capturas en `laboratorio\capturas\npr\` y antes/después
+   en `laboratorio\capturas\npr\ajustes\`.
+2. Kit a `plantilla/modelos/kit/` y 5 scripts de prueba a `kit/pruebas/`; corrí los 5 desde el repo y salen bien.
+3. Matcaps (5) y referencias del cronómetro NPR (2).
+4. Commits en `taller/lote-2-8`: kit (`b087f33`), matcaps y referencias (`79be0eb`), docs (este). Push a
+   `taller/lote-2-8`. Sin PR ni merge; no toqué `taller/taller.js`, la página ni `main`.
+**Qué decidí solo**
+- «Grano solo en mate»: además del metal, sin grano también los plásticos (coral, menta, agujas, tinta) y el hule; con
+  grano el papel, el yeso de la barda, la madera del tablero y el follaje.
+- Desgaste del aro: fuerza 0.9 → 0.5, orilla más angosta y máscara por la normal del mundo hacia arriba (solo la orilla
+  superior de la pieza colgada, donde se agarra).
+- Barda: la sombra gira 0.05 hacia el azul (antes 0.11) y se satura 1.04 (antes 1.18), solo en barda y remate
+  (parámetros nuevos `giro_sombra`/`sat_sombra` de `npr.rampa_pintada`; los demás materiales no cambian). Queda
+  terracota, no rojo.
+- Copié al repo las 3 pruebas en PBR y las 2 NPR; no copié `prueba_cronometro_variantes` (fue exploración A/B/C).
+- El kit lee `comun.py` relativo a su carpeta (con respaldo a la ruta del repo si corre en el laboratorio).
+- `cables.py` va con la catenaria escrita (corta), pero **sin probar en una escena**; `telas` y `exportar`, esqueletos.
+- Matcaps: luz de sol desde arriba a la izquierda y al frente (35°); el hule negro es mate (sin brillo dibujado).
+- Referencias a resolución completa en webp q85 (55 KB c/u).
+- La bugambilia PBR subió de 4 668 a 5 226 triángulos por las ramas orgánicas (dentro de < 15 k del exterior).
+**Qué quedó pendiente**
+- Página (claude.ai): matcaps y shader «Pincel» (ver la entrada del kit arriba). El NPR del kit vive en nodos de Blender
+  y no se exporta en glTF.
+- Usar el kit en las zonas (Entrada/exterior) y el cronómetro gordito en las herramientas del tablero.
+- La regla «translucidez; ninguna hoja visible queda negra» se escribió en la copia local de la skill
+  `modelado-ghibli-blender`; hay que guardarla en la cuenta (ajustes de skills de claude.ai) o se pierde en la próxima
+  sincronización. La skill tampoco menciona todavía `npr.py` ni los matcaps.
+- No anoté consumo en `docs/registro-tokens.md` (no tengo el porcentaje de la sesión).
+- `css-prensa.txt` sigue sin rastrear en la raíz; no es mío y no lo toqué.
