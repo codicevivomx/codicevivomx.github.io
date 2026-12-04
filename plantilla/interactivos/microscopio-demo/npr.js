@@ -100,7 +100,7 @@ export function contorno(malla, grosor, material = null) {
   return hull;
 }
 
-export function materialRealce(color = "#d9694f") {   // contorno grueso de color para resaltar un control
+export function materialRealce(color = "#a8323e") {   // contorno grueso de color para resaltar un control
   return new THREE.ShaderMaterial({
     vertexShader: VS_CONTORNO, fragmentShader: FS_CONTORNO, side: THREE.BackSide, depthWrite: false,
     uniforms: { uGrosor: { value: 0.0018 }, uColor: { value: new THREE.Color(color) } },
