@@ -3,6 +3,7 @@
 Primera pieza del **piloto escolar** (material gratis en la secundaria de Gato, propuesto vía el representante de
 un diputado). Es la puerta al «libro de química/biología» por niveles. Se trabaja con el método de
 `docs/metodo-piezas.md`: una pieza a la vez en el laboratorio, aprobación de Gato y luego integración.
+Nombre provisional del proyecto: **Amoxtli**.
 
 ## Rumbo (decisiones de Gato, 3 dic)
 - Microscopio **óptico compuesto, monocular, con luz LED**, como los de secundaria. Todas las partes funcionan.
@@ -75,10 +76,32 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
 100× con aceite, células procariotas).
 
 ## Orden de producción
-1. Este guion (✔ borrador 3 dic, espera aprobación de Gato).
-2. **Microscopio en el laboratorio** (Claude Code + skill): capturas NPR en 3/4 y desde arriba; fotos de un
-   microscopio real de la secundaria como referencia, si se consiguen.
-3. Laminilla + cajón de laminillas.
-4. Vista por el ocular (página): enfoque, diafragma, carro invertido, aumentos.
-5. Las 3 muestras (ilustrada + real).
-6. Tutorial completo con sonidos; prueba en el cel; presentación para el piloto.
+1. Este guion (✔ borrador 3 dic; la demo lo usa).
+2. **Microscopio en el laboratorio** (Claude Code + skill): ✔ aprobado 3 dic (+ detalle de cerca: grabados reales,
+   tornillos de la platina, resorte de la pinza). Faltan fotos de un microscopio real de la secundaria como referencia.
+3. Laminilla + cajón de laminillas: ✔ en la demo (cajón con 3 muestras; la laminilla 3D va sin muestra).
+4. Vista por el ocular (página): ✔ en la demo (enfoque, diafragma, intensidad, carro invertido, aumentos).
+5. Las 3 muestras: ilustradas ✔ (dibujadas en canvas); reales (fotos con licencia o de la escuela) y deslizador
+   ilustrada ↔ real, pendientes.
+6. Tutorial: «Guíame» en 6 pasos ✔ (versión corta del guion). Pendientes: los errores con consecuencia completos
+   (cargarlo de lado, estrellar la laminilla en 40×, empezar en 40×, dedo en la lente), sonidos, prueba en el cel
+   real y presentación para el piloto.
+
+## Demo (rama `demo/microscopio`, 3 dic, sin push)
+- Página: `plantilla/interactivos/microscopio-demo/` (se publica sola: three r187 copiado, fuente local, rutas
+  relativas). Modelo: `plantilla/modelos/microscopio/microscopio.glb` (`fuentes/exportar.sh`).
+- Cómo se usa: tocar una parte → ficha (para qué sirve / cómo se usa / error común); arrastrar tornillos, revólver
+  (encaja), perillas del carro, palanca del diafragma y perilla de luz; tocar el interruptor. Acercamientos:
+  Tornillos, Revólver, Platina, Luz, Vista completa. Ocular en vivo en la esquina.
+- «Mirar por el ocular»: la cámara viaja al ocular; campo grande + encuadre 3D de los controles; la guía resalta
+  en coral el control que conviene mover (interruptor → macro → micro → diafragma / intensidad).
+- «Guíame»: luz → 4× → subir la platina con el macro mirando de lado → enfocar con el micro → diafragma → 10×;
+  cada paso se marca solo.
+- Cajón de laminillas: epidermis de cebolla (lugol), mucosa de la mejilla (azul de metileno, sin pared celular) y
+  epidermis de hoja (envés, sin tinción; estomas), con lo que se ve a 4×, 10× y 40×.
+- Estilos A/B (selector) y paleta añil y grana: de claude.ai.
+- Sin internet: `node plantilla/modelos/microscopio/fuentes/empaquetar-usb.mjs` → `Documents\microscopio-usb`
+  (LEEME.txt para el maestro; Windows: «Abrir microscopio (Windows).bat», que levanta un servidor local con
+  PowerShell). Abrir `index.html` con doble clic no carga el 3D en Chrome (bloquea módulos desde archivo): la
+  portada lo explica.
+- Pruebas: `node plantilla/modelos/microscopio/fuentes/captura-demo.mjs <carpeta>` (cel 412×915 y 1280×720).

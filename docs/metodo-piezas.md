@@ -36,7 +36,7 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 5. Cascarón: paredes, piso, portón, ventanas.
 6. Exterior, biblioteca, lonas; al final Griseldo y Chikis.
 
-## Estado al 3 dic
+## Estado al 3 dic (noche)
 - Lote 2.10c **con push** en taller/lote-2-8 (730a4fc, d3428ed, 9e00c13). `css-prensa.txt` sin rastrear, no es de Code.
 - Herramientas con la skill, aprobadas, en el laboratorio (sin repo ni commits):
   - Computadora: `pruebas\prueba_npr_computadora.py` (+ .blend en pruebas\computadora\). Héroe 9 504 tri,
@@ -47,7 +47,29 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
     Carátula, `altimetro_aguja` (pivote) y origen sin cambio.
   - Pendiente al integrar: comprobar que las puntas de las correas (hasta 7 mm detrás de la caja) caben con la
     separación real del tablero.
-- Capturas: `laboratorio\capturas\{cronometro,computadora,altimetro,lote-2-10c}\`.
+- **Microscopio** (piloto escolar, `docs/microscopio-tutorial.md`): **aprobado 3 dic, en el laboratorio** (sin repo
+  ni commits del modelo). `pruebas\prueba_npr_microscopio.py` (+ pruebas\microscopio\microscopio-npr.blend).
+  Proporciones reales (~33 cm), solo los controles al 120 %; crema FFF4D6, platina negro mate, coral D9694F en el
+  interruptor. Revólver invertido (4× en uso al frente), una pinza en el carro, condensador colgado de la platina.
+  22 partes con nombre `micro_*` y pivote en su eje; eje óptico en x = y = 0. Héroe 23 571 tri; con el detalle de
+  cerca que pidió Gato después (grabados reales 4×/0.10 … 100×/1.25 oil, tornillos de la platina, resorte de la
+  pinza): 24 797 tri.
+  - Pendiente al integrar: hoy son 48 dc (grabados, bandas y lentes con material propio): bajar con atlas o color
+    por vértice; versión de lejos si la página la necesita.
+- **Demo del microscopio** para la secundaria (nombre provisional **Amoxtli**), rama `demo/microscopio`, **sin push**:
+  página autónoma `plantilla/interactivos/microscopio-demo/` (three r187 copiado, Instrument Sans local, rutas
+  relativas, nada externo); modelo `plantilla/modelos/microscopio/microscopio.glb` (gltfpack, 130 KB, 48 dc; se
+  regenera con `fuentes/exportar.sh` desde el .blend del laboratorio).
+  - Hecho (3 dic): controles directos en el 3D con zonas de toque e inercia (tornillos, revólver con encaje, carro,
+    diafragma, luz); ocular en vivo y modo «Mirar por el ocular» (transición, campo + encuadre 3D de los controles,
+    guía coral con flecha); fichas en 3 líneas (para qué sirve / cómo se usa / error común); «Guíame» en 6 pasos;
+    cajón de laminillas con 3 muestras dibujadas (cebolla, mejilla, hoja); estilos A/B y paleta añil y grana
+    (claude.ai); versión sin internet para USB (`fuentes/empaquetar-usb.mjs` → `Documents\microscopio-usb`).
+  - Pruebas: `fuentes/captura-demo.mjs` (cel emulado 412×915 y 1280×720, toques y arrastres reales).
+  - Pendiente: celular real e iOS/Safari; elegir A o B; versión de doble clic sin servidor (necesita un empaquetador
+    como esbuild, no se pudo instalar); fotos reales de las muestras y deslizador ilustrada ↔ real; sonidos; bajar
+    dc con atlas si se integra al taller.
+- Capturas: `laboratorio\capturas\{cronometro,computadora,altimetro,microscopio,lote-2-10c}\`.
 - Página: falta revisar en el cel el follaje nuevo y la mancha de sol.
 - Pesos a vigilar (encargo chico aparte): exterior.glb 430 KB, detalle-entrada.glb 580 KB (malla de viento sin
   cuantizar), mobiliario-luz.webp 332 KB (> 300).
