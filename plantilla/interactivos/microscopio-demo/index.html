@@ -32,7 +32,10 @@
     <header class="barra">
       <h1>El microscopio</h1>
       <p id="estado" class="estado" aria-live="polite">Objetivo 4× · luz apagada</p>
-      <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+      <div class="barra-fila">
+        <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+        <button id="b-laminilla" class="laminilla-btn" type="button" aria-haspopup="dialog">Laminilla: Cebolla</button>
+      </div>
     </header>
     <button id="mini" class="mini" type="button" aria-label="Ocular en vivo. Toca para verlo grande.">
       <canvas id="mini-campo" width="240" height="240"></canvas>
@@ -86,6 +89,7 @@
         <div class="vineta"></div>
       </div>
       <p id="ocular-info" class="ocular-info">Objetivo 4× · aumento total 40×</p>
+      <button id="o-laminilla" class="laminilla-btn oscuro" type="button" aria-haspopup="dialog">Laminilla: Cebolla</button>
       <details class="alternativos">
         <summary>Controles alternativos</summary>
         <div class="mandos">
@@ -122,6 +126,15 @@
         <button id="o-volver" class="boton principal" type="button">Volver al microscopio</button>
       </div>
 
+    </div>
+  </section>
+
+  <section id="cajon" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="cajon-titulo">
+    <div class="cajon-panel">
+      <h2 id="cajon-titulo">Cajón de laminillas</h2>
+      <p class="cajon-nota">Elige una muestra. Qué buscar con cada objetivo:</p>
+      <div id="cajon-lista" class="cajon-lista"></div>
+      <button id="cajon-cerrar" class="cerrar" type="button" aria-label="Cerrar el cajón">×</button>
     </div>
   </section>
 

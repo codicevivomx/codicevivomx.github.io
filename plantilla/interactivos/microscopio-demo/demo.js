@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { crearCelulas, dibujarCampo } from "./celulas.js";
+import { MUESTRAS, muestra, dibujarCampo } from "./celulas.js";
 import { materialNPR, contorno, materialRealce, uSolVista, LED_ON, LED_OFF, materiales, halo } from "./npr.js";
 
 const $ = (id) => document.getElementById(id);
@@ -53,7 +53,7 @@ const PLATINA_Y = 0.12, PLATINA_MIN = -0.02, MICRO = 0.0003, CARRO_X = 0.025, CA
 
 const E = {
   luz: false, intensidad: 0.3, diafragma: 0.5, rev: 0, revVis: 0, revVel: 0, platina: -0.01, micro: 0, carroX: 0, carroY: 0,
-  modo: "normal", arrastrandoRev: false,
+  modo: "normal", arrastrandoRev: false, muestra: "cebolla",
 };
 const objActual = () => ((Math.round(E.rev) % 4) + 4) % 4;
 
@@ -257,6 +257,7 @@ function sincronizarUI() {
     $(id).setAttribute("aria-pressed", String(E.luz));
   }
   $("ocular-info").textContent = `Objetivo ${o.aum}× · aumento total ${o.aum * 10}×`;
+  for (const id of ["b-laminilla", "o-laminilla"]) { $(id).textContent = `Laminilla: ${MUESTRAS[E.muestra].corto}`; $(id).setAttribute("aria-label", `Cambiar laminilla (ahora: ${MUESTRAS[E.muestra].nombre})`); }
   const r = { "r-macro": E.platina, "r-micro": E.micro, "r-int": E.intensidad, "r-diaf": E.diafragma };
   for (const [id, v] of Object.entries(r)) if (document.activeElement !== $(id)) $(id).value = String(v);
   $("r-macro").max = String(o.max);
@@ -265,7 +266,36 @@ let sucio = true;
 function cambio() { sucio = true; }
 
 // ---------------------------------------------------------------- óptica: lo que se ve y qué conviene mover
-const celulas = crearCelulas(7);
+// cajón de laminillas: cambiar de muestra (vista normal y ocular); cada una con su ficha de qué se ve por aumento
+function ponerMuestra(id) {
+  if (!MUESTRAS[id]) return;
+  E.muestra = id;
+  muestra(id);
+  document.querySelectorAll("#cajon [data-muestra]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.muestra === id)));
+  cambio();
+}
+function abrirCajon(v = true) {
+  $("cajon").hidden = !v;
+  if (v) $("cajon").querySelector("[aria-pressed=true]")?.focus();
+}
+function llenarCajon() {
+  const lista = $("cajon-lista");
+  lista.innerHTML = "";
+  for (const [id, m] of Object.entries(MUESTRAS)) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "laminilla";
+    b.dataset.muestra = id;
+    b.setAttribute("aria-pressed", String(id === E.muestra));
+    b.innerHTML = `<span class="laminilla-nombre"></span><span class="laminilla-tincion"></span>
+      <dl class="laminilla-ve"><div><dt>4×</dt><dd></dd></div><div><dt>10×</dt><dd></dd></div><div><dt>40×</dt><dd></dd></div></dl>`;
+    b.querySelector(".laminilla-nombre").textContent = m.nombre;
+    b.querySelector(".laminilla-tincion").textContent = m.tincion;
+    b.querySelectorAll("dd").forEach((dd, k) => (dd.textContent = m.ve[k]));
+    b.addEventListener("click", () => { ponerMuestra(id); abrirCajon(false); });
+    lista.appendChild(b);
+  }
+}
 const OCULARES = [{ lienzo: $("mini-campo"), velo: $("mini-velo") }, { lienzo: $("campo"), velo: $("velo") }];
 
 function estadoOptico() {
@@ -293,7 +323,8 @@ function guia(celulasVistas = 1) {
   if (s.blur > 0.6) return { control: "micro", sentido: s.foco < 0 ? 1 : -1, texto: "Casi: afina despacio con el micrométrico." };
   if (celulasVistas === 0) return { control: null, texto: "Solo se ve vidrio: arrastra la imagen para mover la laminilla." };
   if (E.diafragma > 0.85) return { control: "diafragma", sentido: -1, texto: "Se ve lavado: cierra un poco el diafragma para ver los bordes." };
-  return { control: null, texto: "¡Enfocado! Células de cebolla con lugol: pared celular y núcleo." };
+  const m = MUESTRAS[E.muestra];
+  return { control: null, texto: `¡Enfocado! ${m.nombre}: ${m.ve[Math.min(objActual(), 2)]}` };
 }
 
 // «Guíame»: 6 pasos; cada uno se marca solo al cumplirse y la guía coral apunta a su control
@@ -346,7 +377,7 @@ function pintarOculares() {
   for (const [i, oc] of OCULARES.entries()) {
     if (i === 1 && E.modo === "normal") continue;
     const D = oc.lienzo.width, ctx = oc.lienzo.getContext("2d");
-    vistas = dibujarCampo(ctx, D, celulas, s.o.fov, E.carroX * 1e6, E.carroY * 1e6);
+    vistas = dibujarCampo(ctx, D, muestra(E.muestra), s.o.fov, E.carroX * 1e6, E.carroY * 1e6);
     const nitidez = Math.max(0.1, Math.exp(-s.d / (s.o.tol * 14)));   // muy lejos del foco: luz pareja (se «lava»)
     ctx.fillStyle = `rgba(246, 236, 207, ${(1 - nitidez).toFixed(3)})`;
     ctx.fillRect(0, 0, D, D);
@@ -624,6 +655,10 @@ $("o-revolver").addEventListener("click", siguienteObjetivo);
 $("o-revolver-2")?.addEventListener("click", siguienteObjetivo);
 $("b-ocular").addEventListener("click", () => abrirOcular());
 $("b-guia").addEventListener("click", () => abrirGuia(!GUIA.activa));
+llenarCajon();
+for (const id of ["b-laminilla", "o-laminilla"]) $(id).addEventListener("click", () => abrirCajon(true));
+$("cajon-cerrar").addEventListener("click", () => abrirCajon(false));
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("cajon").hidden) abrirCajon(false); });
 $("pasos-cerrar").addEventListener("click", () => abrirGuia(false));
 $("mini").addEventListener("click", () => abrirOcular());
 $("o-volver").addEventListener("click", () => cerrarOcular());
@@ -654,14 +689,17 @@ if (captura) {
     paso: () => GUIA.paso,
     abrirGuia,
     modo: () => E.modo,
-    irA, abrirOcular, cerrarOcular,
+    irA, abrirOcular, cerrarOcular, ponerMuestra, abrirCajon,
   };
+  const q = new URLSearchParams(location.search);
   document.addEventListener("microscopio-listo", () => {
+    if (q.get("m")) ponerMuestra(q.get("m"));
+    if (q.get("cajon")) abrirCajon(true);
     if (captura === "ficha") { luz(true); ficha("micro_revolver"); }
     if (captura.startsWith("ocular")) {
       luz(true);
       E.intensidad = 0.5;
-      siguienteObjetivo();
+      if (q.get("k") !== null) { E.rev = +q.get("k"); encajarRevolver(); } else siguienteObjetivo();   // k: objetivo (0 = 4×, 1 = 10×, 2 = 40×)
       E.revVis = E.rev;
       E.platina = captura === "ocular" ? 0 : captura === "ocular-borroso" ? -0.0006 : -0.01;
       if (captura === "ocular-apagado") E.luz = false;

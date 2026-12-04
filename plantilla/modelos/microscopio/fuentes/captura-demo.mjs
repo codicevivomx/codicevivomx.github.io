@@ -138,6 +138,7 @@ await vista(412, 915, true, "index.html?captura=ocular", "cel-ocular-enfocado.pn
 res.push({ prueba: "cel: enfocado sin resaltar", guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.guia()")) === null });
 
 }
+if (process.env.SOLO !== "muestras") {
 // inercia: un arrastre rápido sigue moviendo la platina después de soltar
 await abrir(412, 915, true, "index.html?captura=ocular-lejos");
 {
@@ -182,6 +183,30 @@ await evalua("__demo.irA(\"completa\", true)"); await w(400); await foto("cel-gu
 await vista(1280, 720, false, "index.html?captura=inicio", "pc-guia-0.png");
 await evalua("document.getElementById(\"b-guia\").click()"); await w(600); await foto("pc-guia-1.png");
 
+}
+// ---------------------------------------------------------------- cajón de laminillas: 3 muestras × 3 aumentos, selector real
+if (!process.env.SOLO || process.env.SOLO === "muestras") {
+  MOVIL = true;
+  for (const m of ["cebolla", "mejilla", "hoja"]) for (const k of [0, 1, 2]) {
+    await vista(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}`, `cel-muestra-${m}-${[4, 10, 40][k]}x.png`);
+    const t = await evalua("document.getElementById(\"ocular-pista\").textContent");
+    res.push({ prueba: `muestra ${m} a ${[4, 10, 40][k]}×`, texto: t, ok: t.startsWith("¡Enfocado!") });
+  }
+  await vista(1280, 720, false, "index.html?captura=ocular&m=hoja&k=2", "pc-muestra-hoja-40x.png");
+  await vista(412, 915, true, "index.html?captura=enfocado&cajon=1", "cel-cajon.png");
+  await vista(1280, 720, false, "index.html?captura=enfocado&cajon=1", "pc-cajon.png");
+  // selector real: botón «Laminilla» → elegir la mejilla (vista normal) y la hoja (dentro del ocular)
+  await abrir(412, 915, true, "index.html?captura=enfocado");
+  const tocarEl = async (sel) => { const r = JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })())`)); await toque(r.x, r.y); };
+  await tocarEl("#b-laminilla"); await tocarEl("#cajon [data-muestra=mejilla]");
+  res.push({ prueba: "selector en la vista normal", muestra: await evalua("__demo.E.muestra"), ok: (await evalua("__demo.E.muestra")) === "mejilla" && (await evalua("document.getElementById(\"cajon\").hidden")) });
+  await w(400); await foto("cel-mini-mejilla.png");
+  await evalua("__demo.abrirOcular(true)"); await w(500);
+  await tocarEl("#o-laminilla"); await tocarEl("#cajon [data-muestra=hoja]");
+  res.push({ prueba: "selector en el ocular", muestra: await evalua("__demo.E.muestra"), ok: (await evalua("__demo.E.muestra")) === "hoja" });
+  await w(400); await foto("cel-ocular-hoja.png");
+  const ms = await evalua(`(() => { const c = document.getElementById("campo"); const t0 = performance.now(); for (let i = 0; i < 5; i++) { __demo.E.carroX += 0.0001; } return 0; })()`);
+}
 for (const r of res) console.log("PRUEBA", JSON.stringify(r));
 if (consola.length) console.log("consola:", [...new Set(consola)].join(" | "));
 ws.close(); ch.kill(); srv.close(); process.exit(0);
