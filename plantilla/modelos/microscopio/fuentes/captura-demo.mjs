@@ -207,6 +207,12 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   await w(400); await foto("cel-ocular-hoja.png");
   const ms = await evalua(`(() => { const c = document.getElementById("campo"); const t0 = performance.now(); for (let i = 0; i < 5; i++) { __demo.E.carroX += 0.0001; } return 0; })()`);
 }
+// estilo A (el B es el que queda por defecto): vista normal, ocular y cajón
+if (!process.env.SOLO) {
+  await vista(412, 915, true, "index.html?captura=enfocado#a", "cel-estilo-a.png");
+  await vista(412, 915, true, "index.html?captura=ocular&m=mejilla&k=1#a", "cel-estilo-a-ocular.png");
+  await vista(1280, 720, false, "index.html?captura=enfocado&cajon=1#a", "pc-estilo-a-cajon.png");
+}
 for (const r of res) console.log("PRUEBA", JSON.stringify(r));
 if (consola.length) console.log("consola:", [...new Set(consola)].join(" | "));
 ws.close(); ch.kill(); srv.close(); process.exit(0);
