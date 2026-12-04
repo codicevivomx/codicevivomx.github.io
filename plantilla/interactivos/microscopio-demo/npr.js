@@ -1,0 +1,114 @@
+// Render ilustrado (NPR) del taller, hecho en three.js para la demo: 3 tonos con sombra de color, metal pintado en
+// bandas con brillo dibujado, luz de borde, contorno de color (casco invertido) y grabados planos. Los materiales del
+// .glb traen extras {cv_tipo, cv_hex, cv_gris} (exportar-microscopio.py).
+import * as THREE from "three";
+
+const VS = /* glsl */ `
+varying vec3 vN; varying vec3 vV;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vN = normalize(normalMatrix * normal);
+  vV = normalize(-mv.xyz);
+  gl_Position = projectionMatrix * mv;
+}`;
+const FS = /* glsl */ `
+uniform vec3 uColor, uSol, uSombra; uniform float uLuz, uMetal, uGris, uOpacidad;
+varying vec3 vN; varying vec3 vV;
+void main() {
+  vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+  vec3 v = normalize(vV);
+  float l = dot(n, uSol) * 0.5 + 0.5;
+  vec3 c;
+  if (uMetal > 0.5) {               // metal pintado: casi sin medio tono, brillo blanco dibujado y banda oscura
+    float g = uGris;
+    vec3 s = vec3(g * 0.30, g * 0.32, g * 0.44), m = vec3(g, g, g * 1.04), h = min(vec3(1.0), vec3(g * 1.6, g * 1.6, g * 1.58));
+    c = mix(mix(s, m, smoothstep(0.36, 0.40, l)), h, smoothstep(0.74, 0.78, l));
+    float e = max(dot(reflect(-uSol, n), v), 0.0);
+    float alto = smoothstep(0.955, 0.965, e), cerca = smoothstep(0.86, 0.875, e);
+    c = mix(c, vec3(0.008, 0.008, 0.014), cerca * (1.0 - alto));
+    c = mix(c, vec3(1.0), alto);
+  } else {                          // toon: sombra de color (más azul), luz cálida
+    vec3 s = uColor * uSombra;
+    vec3 h = min(uColor * uLuz * vec3(1.03, 1.0, 0.93), vec3(1.0));
+    c = mix(mix(s, uColor, smoothstep(0.26, 0.31, l)), h, smoothstep(0.63, 0.68, l));
+  }
+  float rasante = 1.0 - max(dot(n, v), 0.0);                       // luz de borde del lado del sol
+  c = mix(c, min(c * 1.25 + vec3(0.08, 0.05, 0.0), vec3(1.0)), smoothstep(0.62, 0.7, rasante) * smoothstep(0.55, 0.65, l) * 0.55);
+  gl_FragColor = vec4(c, uOpacidad);
+  #include <colorspace_fragment>
+}`;
+const VS_CONTORNO = /* glsl */ `
+uniform float uGrosor;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  mv.xyz += normalize(normalMatrix * normal) * uGrosor;
+  gl_Position = projectionMatrix * mv;
+}`;
+const FS_CONTORNO = /* glsl */ `
+uniform vec3 uColor;
+void main() { gl_FragColor = vec4(uColor, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+export const uSolVista = { value: new THREE.Vector3() };     // dirección del sol en espacio de vista (cada cuadro)
+const cache = new Map();
+export const LED_ON = new THREE.Color("#fff3c4"), LED_OFF = new THREE.Color("#c9c2ae");
+export const materiales = { led: null };
+
+function oscuro(hex) {
+  const c = new THREE.Color("#" + hex), h = {};
+  c.getHSL(h, THREE.SRGBColorSpace);
+  return new THREE.Color().setHSL(h.h, Math.min(1, h.s * 0.9 + 0.08), h.l * 0.24, THREE.SRGBColorSpace);
+}
+
+export function materialNPR(m) {
+  const x = m.userData || {};
+  const tipo = x.cv_tipo || "toon", hex = x.cv_hex || "888888";
+  if (cache.has(m.name)) return cache.get(m.name);
+  let nuevo;
+  if (tipo === "plano" || tipo === "led") {
+    nuevo = new THREE.MeshBasicMaterial({ color: "#" + hex });
+    if (tipo === "led") { materiales.led = nuevo; nuevo.color.copy(LED_OFF); }
+  } else {
+    const negro = hex === "2B2D33", crema = hex === "FFF4D6";
+    nuevo = new THREE.ShaderMaterial({
+      vertexShader: VS, fragmentShader: FS,
+      uniforms: {
+        uColor: { value: new THREE.Color("#" + hex) }, uSol: uSolVista,
+        uSombra: { value: new THREE.Vector3(...(tipo === "coral" ? [0.78, 0.78, 0.78] : crema ? [0.7, 0.66, 0.74] : negro ? [0.62, 0.64, 0.82] : [0.5, 0.53, 0.72])) },
+        uLuz: { value: negro ? 1.45 : crema ? 1.0 : 1.12 }, uMetal: { value: tipo === "metal" ? 1 : 0 }, uGris: { value: x.cv_gris || 0 },
+        uOpacidad: { value: tipo === "vidrio" ? 0.32 : 1 },
+      },
+      transparent: tipo === "vidrio", depthWrite: tipo !== "vidrio", side: THREE.DoubleSide,
+    });
+  }
+  nuevo.userData.tipo = tipo;
+  nuevo.userData.hex = hex;
+  cache.set(m.name, nuevo);
+  return nuevo;
+}
+
+// casco invertido con el color oscuro de la pieza (solo lo tocable); no participa en el raycast
+export function contorno(malla, grosor) {
+  const hull = new THREE.Mesh(malla.geometry, new THREE.ShaderMaterial({
+    vertexShader: VS_CONTORNO, fragmentShader: FS_CONTORNO, side: THREE.BackSide,
+    uniforms: { uGrosor: { value: grosor }, uColor: { value: oscuro(malla.material.userData.hex) } },
+  }));
+  hull.raycast = () => {};
+  malla.add(hull);
+  return hull;
+}
+
+export function halo() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, "rgba(255,255,255,1)");
+  r.addColorStop(0.35, "rgba(255,240,190,.55)");
+  r.addColorStop(1, "rgba(255,240,190,0)");
+  g.fillStyle = r;
+  g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
