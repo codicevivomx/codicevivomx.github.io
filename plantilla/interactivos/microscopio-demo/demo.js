@@ -91,8 +91,8 @@ let controles;
 const VISTAS = {     // acercamientos: hacia dónde mira, desde qué dirección y cuánto debe caber (m)
   completa: { t: [0, 0.13, 0], d: [1, 0.95, 1], tam: 0.2 },
   tornillos: { t: [0.03, 0.085, -0.05], d: [1, 0.3, 0.55], tam: 0.14 },
-  revolver: { t: [0, 0.16, 0.005], d: [0.35, 0.3, 1], tam: 0.12 },
-  platina: { t: [0.02, 0.11, 0], d: [0.5, 1.1, 1], tam: 0.16 },
+  revolver: { t: [0, 0.155, 0.005], d: [0.35, 0.3, 1], tam: 0.1 },
+  platina: { t: [0.015, 0.115, 0], d: [0.5, 1.1, 1], tam: 0.12 },
   luz: { t: [0.045, 0.06, 0.0], d: [1, 0.45, 0.6], tam: 0.15 },
 };
 let viaje = null;
