@@ -89,14 +89,22 @@ export function materialNPR(m) {
 }
 
 // casco invertido con el color oscuro de la pieza (solo lo tocable); no participa en el raycast
-export function contorno(malla, grosor) {
-  const hull = new THREE.Mesh(malla.geometry, new THREE.ShaderMaterial({
+// material: opcional (p. ej. el realce coral de la guía, que comparte uniforms para pulsar)
+export function contorno(malla, grosor, material = null) {
+  const hull = new THREE.Mesh(malla.geometry, material || new THREE.ShaderMaterial({
     vertexShader: VS_CONTORNO, fragmentShader: FS_CONTORNO, side: THREE.BackSide,
     uniforms: { uGrosor: { value: grosor }, uColor: { value: oscuro(malla.material.userData.hex) } },
   }));
   hull.raycast = () => {};
   malla.add(hull);
   return hull;
+}
+
+export function materialRealce(color = "#d9694f") {   // contorno grueso de color para resaltar un control
+  return new THREE.ShaderMaterial({
+    vertexShader: VS_CONTORNO, fragmentShader: FS_CONTORNO, side: THREE.BackSide, depthWrite: false,
+    uniforms: { uGrosor: { value: 0.0018 }, uColor: { value: new THREE.Color(color) } },
+  });
 }
 
 export function halo() {

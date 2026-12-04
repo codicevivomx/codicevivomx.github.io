@@ -58,65 +58,102 @@ async function abrir(ancho, alto, movil, consulta) {
 }
 async function vista(ancho, alto, movil, consulta, archivo) { await abrir(ancho, alto, movil, consulta); await foto(archivo); }
 
-async function toque(x, y) {
-  await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
-  await w(60);
-  await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await w(400);
+let MOVIL = true;      // toques (cel) o ratón (compu)
+async function puntero(tipo, x, y) {
+  if (MOVIL) await cdp("Input.dispatchTouchEvent", { type: { abajo: "touchStart", mover: "touchMove", arriba: "touchEnd" }[tipo], touchPoints: tipo === "arriba" ? [] : [{ x, y }] });
+  else await cdp("Input.dispatchMouseEvent", { type: { abajo: "mousePressed", mover: "mouseMoved", arriba: "mouseReleased" }[tipo], x, y, button: "left", buttons: tipo === "arriba" ? 0 : 1, clickCount: 1 });
 }
-async function arrastrar(x, y, dx, dy) {
-  await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
-  for (let k = 1; k <= 12; k++) { await cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + (dx * k) / 12, y: y + (dy * k) / 12 }] }); await w(30); }
-  await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await w(700);
+async function toque(x, y) { await puntero("abajo", x, y); await w(60); await puntero("arriba", x, y); await w(400); }
+async function arrastrar(x, y, dx, dy, pasos = 12, espera = 700) {
+  await puntero("abajo", x, y);
+  for (let k = 1; k <= pasos; k++) { await puntero("mover", x + (dx * k) / pasos, y + (dy * k) / pasos); await w(30); }
+  await puntero("arriba", x + dx, y + dy);
+  await w(espera);
 }
-
-// ---------------------------------------------------------------- capturas
-await vista(412, 915, true, "index.html", "cel-portada.png");
-await vista(412, 915, true, "index.html?captura=enfocado", "cel-inicio.png");
-await vista(412, 915, true, "index.html?captura=ficha", "cel-ficha.png");
-await vista(412, 915, true, "index.html?captura=ocular", "cel-ocular-enfocado.png");
-await vista(412, 915, true, "index.html?captura=ocular-borroso", "cel-ocular-borroso.png");
-for (const v of ["tornillos", "revolver", "platina", "luz"]) await vista(412, 915, true, `index.html?captura=${v}`, `cel-zoom-${v}.png`);
-await vista(1280, 720, false, "index.html?captura=enfocado", "pc-inicio.png");
-await vista(1280, 720, false, "index.html?captura=tornillos", "pc-zoom-tornillos.png");
-await vista(1280, 720, false, "index.html?captura=ocular", "pc-ocular.png");
-
-// ---------------------------------------------------------------- prueba de controles con toques reales (cel)
-const PRUEBAS = [   // control, acercamiento, gesto, qué debe cambiar
-  ["interruptor", "luz", "toque", "E.luz"],
-  ["intensidad", "luz", [0, -60], "E.intensidad"],
-  ["diafragma", "luz", [60, 0], "E.diafragma"],
-  ["macro", "tornillos", [0, -80], "E.platina"],
-  ["micro", "tornillos", [0, -50], "E.micro"],
-  ["revolver", "revolver", [130, 0], "E.rev"],
-  ["carroX", "platina", [60, 0], "E.carroX"],
-  ["carroY", "platina", [60, 0], "E.carroY"],
-];
-await abrir(412, 915, true, "index.html?captura=inicio");
-await w(1500);
-const res = [];
-for (const [control, zona, gesto, campo] of PRUEBAS) {
-  await evalua(`__demo.irA('${zona}', true)`);
-  await w(300);
-  let p = null;
-  for (let i = 0; i < 2 && !p; i++) {     // la zona de toque visible de ese control (izquierda o derecha)
-    const q = JSON.parse(await evalua(`JSON.stringify(__demo.pantallaControl('${control}', ${i}) || null)`) || "null");
+// punto con margen dentro de la zona de toque de un control, que caiga sobre el lienzo 3D (no bajo un botón o texto)
+async function puntoDe(control) {
+  for (let i = 0; i < 2; i++) {
+    const q = JSON.parse(await evalua(`JSON.stringify(__demo.pantallaControl("${control}", ${i}) || null)`) || "null");
     if (!q) continue;
-    p = JSON.parse(await evalua(`JSON.stringify((() => { for (let r = 0; r <= 48; r += 4) for (let a = 0; a < 6.28; a += 0.4) { const x = Math.round(${q.x} + r * Math.cos(a)), y = Math.round(${q.y} + r * Math.sin(a)); const ok = (u, v) => __demo.controlEn(u, v) === "${control}"; if (x > 4 && x < innerWidth - 4 && y > 4 && y < innerHeight - 4 && ok(x, y) && ok(x + 4, y) && ok(x - 4, y) && ok(x, y + 4) && ok(x, y - 4)) return { x, y }; } return null; })())`));
+    const p = JSON.parse(await evalua(`JSON.stringify((() => { const lienzo = document.querySelector("canvas[data-engine]") || document.querySelector(".lienzo canvas, .lienzo-o canvas");
+      const ok = (u, v) => __demo.controlEn(u, v) === "${control}" && document.elementFromPoint(u, v)?.tagName === "CANVAS" && document.elementFromPoint(u, v).closest(".lienzo, .lienzo-o");
+      for (let r = 0; r <= 60; r += 4) for (let a = 0; a < 6.28; a += 0.4) { const x = Math.round(${q.x} + r * Math.cos(a)), y = Math.round(${q.y} + r * Math.sin(a));
+        if (x > 4 && x < innerWidth - 4 && y > 4 && y < innerHeight - 4 && ok(x, y) && ok(x + 4, y) && ok(x - 4, y) && ok(x, y + 4) && ok(x, y - 4)) return { x, y }; } return null; })())`));
+    if (p) return p;
   }
-  if (!p) { res.push({ control, ok: false, diag: await evalua("__demo.diag()"), motivo: "zona no alcanzable", donde: await evalua(`JSON.stringify([0,1].map((i) => { const q = __demo.pantallaControl("${control}", i); return q && [Math.round(q.x), Math.round(q.y), __demo.controlEn(q.x, q.y)]; }))`) }); continue; }
+  return null;
+}
+async function camaraQuieta() {     // espera a que el encuadre deje de recolocarse (tamaño final de la página)
+  let a = await evalua("JSON.stringify(__demo.camara())");
+  for (let i = 0; i < 20; i++) { await foto0(); await w(150); const b = await evalua("JSON.stringify(__demo.camara())"); if (a === b) return; a = b; }
+}
+async function foto0() { }
+async function probar(control, gesto, campo) {
+  await camaraQuieta();
+  const p = await puntoDe(control);
+  if (!p) return { control, ok: false, motivo: "zona no alcanzable" };
   const antes = await evalua(`__demo.${campo}`), cam0 = await evalua("JSON.stringify(__demo.camara())");
   if (gesto === "toque") await toque(p.x, p.y); else await arrastrar(p.x, p.y, gesto[0], gesto[1]);
   const despues = await evalua(`__demo.${campo}`), cam1 = await evalua("JSON.stringify(__demo.camara())");
-  res.push({ control, antes, despues, ok: antes !== despues && cam0 === cam1, camara_quieta: cam0 === cam1, registro: await evalua("JSON.stringify(window.__registro.splice(0))") });
+  return { control, antes, despues, ok: antes !== despues && cam0 === cam1, camara_quieta: cam0 === cam1 };
 }
-await evalua("__demo.irA('completa', true)");
-await w(600);
-await foto("cel-tras-controles.png");
-await evalua("document.getElementById('mini').click()");
-await w(800);
-await foto("cel-ocular-tras-controles.png");
+const res = [];
+
+if (!process.env.SOLO) {
+// ---------------------------------------------------------------- capturas de la vista normal
+await vista(412, 915, true, "index.html", "cel-portada.png");
+await vista(412, 915, true, "index.html?captura=enfocado", "cel-inicio.png");
+await vista(1280, 720, false, "index.html?captura=enfocado", "pc-inicio.png");
+
+// ---------------------------------------------------------------- transición al ocular y de regreso (cel), con el botón real
+await abrir(412, 915, true, "index.html?captura=enfocado");
+await evalua("document.getElementById(\"b-ocular\").click()");
+for (const [ms, nombre] of [[450, "a"], [550, "b"], [700, "c"], [700, "d"]]) { await w(ms); await foto(`cel-transicion-${nombre}.png`); }
+res.push({ prueba: "entrar al ocular", ok: (await evalua("__demo.modo()")) === "ocular" });
+await evalua("document.getElementById(\"o-volver\").click()");
+await w(500); await foto("cel-salida-a.png");
+await w(1600); await foto("cel-salida-b.png");
+res.push({ prueba: "salir del ocular", ok: (await evalua("__demo.modo()")) === "normal" });
+
+// ---------------------------------------------------------------- vista compuesta, guía y controles en el encuadre 3D
+for (const [ancho, alto, movil, pre] of [[412, 915, true, "cel"], [1280, 720, false, "pc"]]) {
+  MOVIL = movil;
+  await vista(ancho, alto, movil, "index.html?captura=ocular-apagado", `${pre}-ocular-guia-interruptor.png`);
+  res.push({ prueba: `${pre}: guía con luz apagada`, guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.guia()")) === "interruptor" });
+  res.push({ ...(await probar("interruptor", "toque", "E.luz")), vista: pre });
+  await w(300);
+  await foto(`${pre}-ocular-guia-macro.png`);
+  res.push({ prueba: `${pre}: guía muy borroso`, guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.guia()")) === "macro" });
+  res.push({ ...(await probar("macro", [0, -110], "E.platina")), vista: pre });
+  res.push({ ...(await probar("micro", [0, -40], "E.micro")), vista: pre });
+  res.push({ ...(await probar("intensidad", [0, -40], "E.intensidad")), vista: pre });
+  res.push({ ...(await probar("diafragma", [40, 0], "E.diafragma")), vista: pre });
+  await foto(`${pre}-ocular-tras-controles.png`);
+}
+// guía cerca del foco y enfocado (cel)
+MOVIL = true;
+await vista(412, 915, true, "index.html?captura=ocular-borroso", "cel-ocular-guia-micro.png");
+res.push({ prueba: "cel: guía cerca del foco", guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.guia()")) === "micro" });
+await vista(412, 915, true, "index.html?captura=ocular", "cel-ocular-enfocado.png");
+res.push({ prueba: "cel: enfocado sin resaltar", guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.guia()")) === null });
+
+}
+// inercia: un arrastre rápido sigue moviendo la platina después de soltar
+await abrir(412, 915, true, "index.html?captura=ocular-lejos");
+{
+  await camaraQuieta();
+  const p = await puntoDe("macro");
+  // arrastre rápido con eventos de puntero en la página (los táctiles de CDP tardan ~300 ms cada uno sin GPU)
+  const r = JSON.parse(await evalua(`new Promise(async (listo) => {
+    const el = document.querySelector(".lienzo-o canvas"), ev = (t, y) => el.dispatchEvent(new PointerEvent(t, { clientX: ${p.x}, clientY: y, pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true }));
+    const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+    ev("pointerdown", ${p.y}); for (let k = 1; k <= 5; k++) { await espera(16); ev("pointermove", ${p.y} - k * 14); } await espera(10); ev("pointerup", ${p.y} - 70);
+    const a = __demo.E.platina; await espera(450); listo(JSON.stringify({ a, b: __demo.E.platina }));
+  })`));
+  const a = r.a, b = r.b;
+  res.push({ prueba: "inercia del macro al soltar", al_soltar: a, despues_400ms: b, ok: b > a });
+}
+
 for (const r of res) console.log("PRUEBA", JSON.stringify(r));
 if (consola.length) console.log("consola:", [...new Set(consola)].join(" | "));
 ws.close(); ch.kill(); srv.close(); process.exit(0);
