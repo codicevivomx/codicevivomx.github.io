@@ -89,7 +89,10 @@
         <div class="vineta"></div>
       </div>
       <p id="ocular-info" class="ocular-info">Objetivo 4× · aumento total 40×</p>
+      <div class="o-fila">
+      <button id="o-centrar" class="laminilla-btn oscuro centrar" type="button">Centrar muestra</button>
       <button id="o-laminilla" class="laminilla-btn oscuro" type="button" aria-haspopup="dialog">Laminilla: Cebolla</button>
+      </div>
       <details class="alternativos">
         <summary>Controles alternativos</summary>
         <div class="mandos">
@@ -114,8 +117,9 @@
       </details>
     </div>
     <div class="o-zona-mandos">
-      <div id="lienzo-o" class="lienzo-o" aria-label="Controles del microscopio: arrastra un tornillo o perilla para moverlo"></div>
       <p id="ocular-pista" class="guia-texto" aria-live="polite"></p>
+      <div class="o-3d">
+      <div id="lienzo-o" class="lienzo-o" aria-label="Controles del microscopio: arrastra un tornillo o perilla para moverlo"></div>
       <div id="flecha" class="flecha" hidden aria-hidden="true">
         <svg viewBox="0 0 80 80"><g class="arco"><path d="M22 62 A30 30 0 0 1 22 18" /><path class="punta" d="M12 24 L22 16 L30 27" /></g>
           <circle class="anillo" cx="40" cy="40" r="22" /></svg>
@@ -125,7 +129,7 @@
         <button id="o-revolver-2" class="boton" type="button">Girar revólver</button>
         <button id="o-volver" class="boton principal" type="button">Volver al microscopio</button>
       </div>
-
+      </div>
     </div>
   </section>
 
@@ -134,6 +138,7 @@
       <h2 id="cajon-titulo">Cajón de laminillas</h2>
       <p class="cajon-nota">Elige una muestra. Qué buscar con cada objetivo:</p>
       <div id="cajon-lista" class="cajon-lista"></div>
+      <button id="cajon-centrar" class="boton" type="button">Centrar muestra</button>
       <button id="cajon-cerrar" class="cerrar" type="button" aria-label="Cerrar el cajón">×</button>
     </div>
   </section>

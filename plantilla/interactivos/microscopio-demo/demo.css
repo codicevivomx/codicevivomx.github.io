@@ -273,3 +273,11 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 .barra-fila .laminilla-btn { margin-top: 0; min-width: 0; }
 .aviso-archivo { margin: 4px 0 0; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--linea); background: var(--papel);
   color: var(--tinta); font-size: 16px; font-weight: 600; line-height: 1.4; }
+
+/* ocular: el cartel de la guía va ARRIBA del encuadre 3D (no lo tapa ni recibe toques) */
+.o-zona-mandos { display: flex; flex-direction: column; }
+.o-zona-mandos .guia-texto { position: static; flex: none; margin: 8px 8px 0; pointer-events: none; }
+.o-3d { position: relative; flex: 1 1 auto; min-height: 0; }
+.o-fila { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.laminilla-btn.centrar::after { content: none; }
+#cajon-centrar { width: 100%; margin-top: 12px; }

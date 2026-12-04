@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { MUESTRAS, muestra, dibujarCampo } from "./celulas.js";
+import { MUESTRAS, TEJIDO, muestra, dibujarCampo } from "./celulas.js";
 import { materialNPR, contorno, materialRealce, uSolVista, LED_ON, LED_OFF, materiales, halo } from "./npr.js";
 
 const $ = (id) => document.getElementById(id);
@@ -44,7 +44,7 @@ const FICHAS = {
 
 // objetivos en el orden del revólver (k × 90° alrededor de su eje). max: lo más que puede subir la platina sin chocar.
 const OBJ = [
-  { clave: "4x", aum: 4, fov: 4500, max: 0.015, tol: 0.0005 },
+  { clave: "4x", aum: 4, fov: 4500, max: 0.015, tol: 0.0009 },          // rango de foco amplio: fácil de encontrar
   { clave: "10x", aum: 10, fov: 1800, max: 0.006, tol: 0.00018 },
   { clave: "40x", aum: 40, fov: 450, max: 0.0006, tol: 0.00004 },
   { clave: "100x", aum: 100, fov: 180, max: 0.0002, tol: 0.00002, aceite: true },
@@ -53,7 +53,7 @@ const PLATINA_Y = 0.12, PLATINA_MIN = -0.02, MICRO = 0.0003, CARRO_X = 0.025, CA
 
 const E = {
   luz: false, intensidad: 0.3, diafragma: 0.5, rev: 0, revVis: 0, revVel: 0, platina: -0.01, micro: 0, carroX: 0, carroY: 0,
-  modo: "normal", arrastrandoRev: false, muestra: "cebolla",
+  modo: "normal", arrastrandoRev: false, muestra: "cebolla", macroCrudo: -0.01,
 };
 const objActual = () => ((Math.round(E.rev) % 4) + 4) % 4;
 
@@ -73,11 +73,15 @@ const CON_INERCIA = new Set(["macro", "micro", "carroX", "carroY", "diafragma", 
 
 function arrastrarControl(c, dx, dy) {          // dx, dy: px desde el último movimiento
   if (GUIA.activa) GUIA.usado[c] = true;
-  if (c === "macro") moverPlatina(E.platina - dy * 0.00008);          // rápido: 100 px ≈ 8 mm
+  if (c === "macro") {                     // 100 px ≈ 4 mm; con 4× y 10× «agarra» el foco al pasar cerca
+    E.macroCrudo = limitar(E.macroCrudo - dy * 0.00004, PLATINA_MIN, OBJ[objActual()].max - E.micro);
+    const z = AGARRE[objActual()];
+    moverPlatina(z && Math.abs(E.macroCrudo + E.micro) < z ? -E.micro : E.macroCrudo);
+  }
   else if (c === "micro") moverMicro(E.micro - dy * 0.000002);        // fino: 100 px ≈ 0.2 mm (una vuelta)
   else if (c === "revolver") { E.rev += dx / 110; E.revVis = E.rev; E.revVel = 0; }
-  else if (c === "carroX") E.carroX = limitar(E.carroX + dx * 0.0001, -CARRO_X, CARRO_X);
-  else if (c === "carroY") E.carroY = limitar(E.carroY + dx * 0.0001, -CARRO_Y, CARRO_Y);
+  else if (c === "carroX") { E.carroX = limitar(E.carroX + dx * 0.0001, -CARRO_X, CARRO_X); limitarCarro(); }
+  else if (c === "carroY") { E.carroY = limitar(E.carroY + dx * 0.0001, -CARRO_Y, CARRO_Y); limitarCarro(); }
   else if (c === "diafragma") E.diafragma = limitar(E.diafragma + dx / 160, 0, 1);
   else if (c === "intensidad") E.intensidad = limitar(E.intensidad - dy / 160, 0, 1);
   cambio();
@@ -267,10 +271,38 @@ function cambio() { sucio = true; }
 
 // ---------------------------------------------------------------- óptica: lo que se ve y qué conviene mover
 // cajón de laminillas: cambiar de muestra (vista normal y ocular); cada una con su ficha de qué se ve por aumento
+const AGARRE = [0.0006, 0.0002, 0, 0];     // m: zona en la que el macro se queda en foco (4×, 10×; con 40× solo micro)
+
+// el carro no deja salir la muestra: el punto del tejido bajo el centro del campo se queda dentro del trozo
+function limitarCarro() {
+  const m = muestra(E.muestra), cg = Math.cos(m.giro), sg = Math.sin(m.giro);
+  const wx = -E.carroX * 1e6, wy = -E.carroY * 1e6;                 // punto de la muestra (girada) bajo el centro
+  let qx = wx * cg + wy * sg, qy = -wx * sg + wy * cg;               // en el marco de la muestra
+  const k = Math.hypot(qx / (TEJIDO.rx * 0.7), qy / (TEJIDO.ry * 0.7));
+  if (k > 1) {
+    qx /= k; qy /= k;
+    E.carroX = -(qx * cg - qy * sg) * 1e-6;
+    E.carroY = -(qx * sg + qy * cg) * 1e-6;
+  }
+}
+function centrarMuestra() {                // al centro del tejido (en la mejilla: la célula más cercana al centro)
+  const m = muestra(E.muestra);
+  let x = 0, y = 0;
+  if (m.id === "mejilla") {
+    const c = m.celulas.reduce((a, b) => (Math.hypot(b.wx, b.wy) < Math.hypot(a.wx, a.wy) ? b : a));
+    x = c.wx; y = c.wy;
+  }
+  E.carroX = x ? -x * 1e-6 : 0;            // sin «−0»
+  E.carroY = y ? -y * 1e-6 : 0;
+  inercia = null;
+  cambio();
+}
+
 function ponerMuestra(id) {
   if (!MUESTRAS[id]) return;
   E.muestra = id;
   muestra(id);
+  centrarMuestra();
   document.querySelectorAll("#cajon [data-muestra]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.muestra === id)));
   cambio();
 }
@@ -427,8 +459,15 @@ function rayo(ev) {
   camara.updateMatrixWorld();
   ray.setFromCamera(puntero, camara);
 }
-function controlEn(ev) {               // las zonas de toque ganan aunque la pieza quede detrás de otra
+// qué control toca el dedo: primero la pieza VISIBLE bajo el dedo (si es un control, ese gana: así una zona grande de
+// otro control no le roba el gesto); si no, la zona de toque invisible más cercana (controles chicos o tapados)
+const CONTROL_DE_NODO = Object.fromEntries(Object.entries(CONTROLES).map(([c, d]) => [d.nodo, c]));
+function controlEn(ev) {
   rayo(ev);
+  const m = ray.intersectObjects(tocables, false)[0];
+  const p = m && parteDe(m.object);
+  if (p && CONTROL_DE_NODO[p]) return CONTROL_DE_NODO[p];
+  if (p && p.startsWith("micro_objetivo")) return "revolver";
   const h = ray.intersectObjects(zonas, false)[0];
   return h ? h.object.userData.control : null;
 }
@@ -444,7 +483,9 @@ function conectarToques() {
   el.addEventListener("pointerdown", (ev) => {
     if (E.modo === "viaje") return;
     const control = controlEn(ev);
-    gesto = { x: ev.clientX, y: ev.clientY, ux: ev.clientX, uy: ev.clientY, t: performance.now(), tu: performance.now(), vx: 0, vy: 0, control, movio: false };
+    if (gesto) return;                     // otro dedo mientras ya hay un gesto: se ignora
+    gesto = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, ux: ev.clientX, uy: ev.clientY, t: performance.now(), tu: performance.now(), vx: 0, vy: 0, control, movio: false };
+    if (control === "macro") E.macroCrudo = E.platina;
     inercia = null;
     if (control || E.modo === "ocular") controles.enabled = false;
     if (control) {
@@ -454,7 +495,7 @@ function conectarToques() {
     }
   }, { capture: true });
   el.addEventListener("pointermove", (ev) => {
-    if (!gesto) return;
+    if (!gesto || ev.pointerId !== gesto.id) return;
     const ahora = performance.now(), dt = Math.max(1, ahora - gesto.tu);
     const dx = ev.clientX - gesto.ux, dy = ev.clientY - gesto.uy;
     if (Math.hypot(ev.clientX - gesto.x, ev.clientY - gesto.y) > 8) gesto.movio = true;
@@ -466,7 +507,7 @@ function conectarToques() {
     gesto.ux = ev.clientX; gesto.uy = ev.clientY; gesto.tu = ahora;
   });
   const soltar = (ev) => {
-    if (!gesto) return;
+    if (!gesto || ev.pointerId !== gesto.id) return;
     const g = gesto;
     gesto = null;
     controles.enabled = E.modo === "normal";
@@ -491,23 +532,24 @@ function conectarToques() {
     if (nombre) ficha(nombre); else $("ficha").hidden = true;
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", () => { gesto = null; controles.enabled = E.modo === "normal"; if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); } });
+  el.addEventListener("pointercancel", (ev) => { if (!gesto || ev.pointerId !== gesto.id) return; gesto = null; controles.enabled = E.modo === "normal"; if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); } });
 }
 
 // arrastrar la imagen grande mueve la laminilla (la imagen sigue al dedo; la laminilla va al revés)
 function conectarCampoGrande() {
   const el = $("campo");
-  let ant = null;
-  el.addEventListener("pointerdown", (ev) => { ant = [ev.clientX, ev.clientY]; el.setPointerCapture(ev.pointerId); });
+  let ant = null, dedo = null;              // un arrastre que empieza en el campo solo mueve la laminilla
+  el.addEventListener("pointerdown", (ev) => { if (ant) return; ant = [ev.clientX, ev.clientY]; dedo = ev.pointerId; try { el.setPointerCapture(ev.pointerId); } catch { /* prueba */ } });
   el.addEventListener("pointermove", (ev) => {
-    if (!ant) return;
+    if (!ant || ev.pointerId !== dedo) return;
     const um = OBJ[objActual()].fov / el.getBoundingClientRect().width;
     E.carroX = limitar(E.carroX - (ev.clientX - ant[0]) * um * 1e-6, -CARRO_X, CARRO_X);
     E.carroY = limitar(E.carroY - (ev.clientY - ant[1]) * um * 1e-6, -CARRO_Y, CARRO_Y);
+    limitarCarro();
     ant = [ev.clientX, ev.clientY];
     cambio();
   });
-  const fin = () => (ant = null);
+  const fin = (ev) => { if (ev.pointerId === dedo) { ant = null; dedo = null; } };
   el.addEventListener("pointerup", fin);
   el.addEventListener("pointercancel", fin);
 }
@@ -541,6 +583,7 @@ async function abrirOcular(inmediato = false) {
     await ida;
   }
   E.modo = "ocular";
+  centrarMuestra();
   $("escena").hidden = true;
   $("ocular").hidden = false;
   moverLienzo($("lienzo-o"));
@@ -656,6 +699,7 @@ $("o-revolver-2")?.addEventListener("click", siguienteObjetivo);
 $("b-ocular").addEventListener("click", () => abrirOcular());
 $("b-guia").addEventListener("click", () => abrirGuia(!GUIA.activa));
 llenarCajon();
+for (const id of ["o-centrar", "cajon-centrar"]) $(id).addEventListener("click", () => { centrarMuestra(); if (id === "cajon-centrar") abrirCajon(false); });
 for (const id of ["b-laminilla", "o-laminilla"]) $(id).addEventListener("click", () => abrirCajon(true));
 $("cajon-cerrar").addEventListener("click", () => abrirCajon(false));
 addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("cajon").hidden) abrirCajon(false); });

@@ -19,6 +19,7 @@ function azar(semilla) {          // mulberry32: mismo dibujo siempre
 }
 
 const RX = 4000, RY = 3000;       // µm: semiejes del trozo de muestra
+export const TEJIDO = { rx: RX, ry: RY };
 function dentro(cx, cy, fase = 1.3) {   // orilla rasgada
   const ang = Math.atan2(cy / RY, cx / RX);
   const orilla = 1 + 0.10 * Math.sin(ang * 5 + fase) + 0.06 * Math.sin(ang * 11 + 0.4);
@@ -86,7 +87,7 @@ function pintarCebolla(ctx, s, vis) {
 // veces se enciman; membrana delgada (sin pared celular) y núcleo pequeño, ovalado, azul oscuro. Algunos pliegues.
 function crearMejilla(r) {
   const celulas = [];
-  const grupos = 70;
+  const grupos = 160;                 // muchos grupitos: siempre hay células cerca del centro del campo
   for (let g = 0; g < grupos; g++) {
     let gx, gy;
     do { gx = (r() * 2 - 1) * RX; gy = (r() * 2 - 1) * RY; } while (!dentro(gx, gy, 0.6));

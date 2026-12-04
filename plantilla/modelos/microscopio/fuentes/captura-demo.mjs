@@ -213,6 +213,46 @@ if (!process.env.SOLO) {
   await vista(412, 915, true, "index.html?captura=ocular&m=mejilla&k=1#a", "cel-estilo-a-ocular.png");
   await vista(1280, 720, false, "index.html?captura=enfocado&cajon=1#a", "pc-estilo-a-cajon.png");
 }
+// ---------------------------------------------------------------- arreglos urgentes: carro, centrar, agarre del foco, gestos cruzados
+if (!process.env.SOLO || process.env.SOLO === "urgente") {
+  MOVIL = true;
+  const centroDe = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
+  for (const m of ["cebolla", "mejilla", "hoja"]) {
+    await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=1`);
+    const c = await centroDe("#campo");
+    await evalua("__demo.E.carroX = 0.024; __demo.E.carroY = 0.014");      // como si se hubiera llevado la laminilla al extremo
+    await arrastrar(c.x, c.y, 30, 30, 4, 300);                              // cualquier movimiento aplica el límite
+    const t = await evalua("document.getElementById(\"ocular-pista\").textContent");
+    res.push({ prueba: `carro al límite (${m})`, carro_mm: [await evalua("+(__demo.E.carroX*1000).toFixed(2)"), await evalua("+(__demo.E.carroY*1000).toFixed(2)")], texto: t, ok: !t.includes("Solo se ve vidrio") });
+    if (m === "mejilla") await foto("cel-carro-limite-mejilla.png");
+  }
+  // «Centrar muestra» y cambio de laminilla
+  const b = await centroDe("#o-centrar"); await toque(b.x, b.y);
+  res.push({ prueba: "botón Centrar muestra", ok: Math.abs(await evalua("__demo.E.carroX")) < 0.002 && Math.abs(await evalua("__demo.E.carroY")) < 0.002 });
+  await evalua("__demo.E.carroX = 0.002; __demo.ponerMuestra(\"cebolla\")");
+  res.push({ prueba: "cambiar laminilla centra", ok: (await evalua("__demo.E.carroX")) === 0 });
+  // agarre del foco con el macro (4×): desde 3 mm abajo, subir de a poco hasta pasar por el foco
+  await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=0");
+  await evalua("__demo.E.platina = -0.003");
+  await camaraQuieta();
+  const pm = await puntoDe("macro");
+  let agarro = false;
+  for (let k = 0; k < 12 && !agarro; k++) { await arrastrar(pm.x, pm.y, 0, -10, 2, 150); agarro = (await evalua("__demo.E.platina + __demo.E.micro")) === 0; }
+  res.push({ prueba: "el macro agarra el foco al pasar cerca (4×)", platina: await evalua("__demo.E.platina"), ok: agarro });
+  res.push({ prueba: "registro del agarre", registro: await evalua("JSON.stringify(window.__registro.slice(-14))"), punto: pm });
+  await foto("cel-agarre-foco.png");
+  // gestos cruzados con toques reales
+  await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=1");
+  await camaraQuieta();
+  const pmac = await puntoDe("macro"), cc = await centroDe("#campo");
+  let p0 = await evalua("__demo.E.platina"), x0 = await evalua("__demo.E.carroX");
+  await arrastrar(cc.x, cc.y, pmac.x - cc.x, pmac.y - cc.y, 10, 400);      // empieza en el campo y termina sobre el macro
+  res.push({ prueba: "arrastre desde el campo: solo laminilla", ok: (await evalua("__demo.E.platina")) === p0 && (await evalua("__demo.E.carroX")) !== x0 });
+  p0 = await evalua("__demo.E.platina"); x0 = await evalua("__demo.E.carroX");
+  await arrastrar(pmac.x, pmac.y, cc.x - pmac.x, cc.y - pmac.y, 10, 600);  // empieza en el macro y termina sobre el campo
+  res.push({ prueba: "arrastre desde el macro: solo perilla", ok: (await evalua("__demo.E.platina")) !== p0 && (await evalua("__demo.E.carroX")) === x0 });
+  await foto("cel-ocular-guia-arriba.png");
+}
 for (const r of res) console.log("PRUEBA", JSON.stringify(r));
 if (consola.length) console.log("consola:", [...new Set(consola)].join(" | "));
 ws.close(); ch.kill(); srv.close(); process.exit(0);
