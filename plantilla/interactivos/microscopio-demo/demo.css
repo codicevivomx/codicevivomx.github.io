@@ -1,0 +1,94 @@
+/* Demo del microscopio: primero celular vertical; también horizontal (compu/proyector). Botones grandes. */
+:root {
+  --crema: #f6eedc; --crema-2: #efe3c8; --tinta: #2b2d33; --tinta-2: #5a5a62; --coral: #d9694f; --coral-osc: #b8523b;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --titulo: Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--crema); color: var(--tinta); font-family: var(--ui); }
+body { overflow: hidden; -webkit-tap-highlight-color: transparent; }
+#app { position: fixed; inset: 0; }
+[hidden] { display: none !important; }
+h1, h2 { font-family: var(--titulo); font-weight: 600; margin: 0; }
+
+.boton {
+  min-height: 56px; padding: 0 20px; border-radius: 16px; border: 2px solid var(--tinta);
+  background: #fffaf0; color: var(--tinta); font: 600 18px/1.1 var(--ui); cursor: pointer;
+  box-shadow: 0 3px 0 var(--tinta); touch-action: manipulation;
+}
+.boton:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--tinta); }
+.boton.principal { background: var(--coral); border-color: var(--coral-osc); color: #fff; box-shadow: 0 3px 0 var(--coral-osc); }
+.boton[aria-pressed="true"] { background: #ffe9b0; }
+.boton:focus-visible { outline: 3px solid #3d5f86; outline-offset: 3px; }
+
+/* portada */
+.portada { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; padding: 16px; text-align: center; }
+.portada img { max-height: 58vh; max-width: 90vw; width: auto; height: auto; }
+.portada-texto { max-width: 30em; display: grid; gap: 10px; justify-items: center; }
+.portada h1 { font-size: 34px; }
+.portada p { margin: 0; font-size: 17px; line-height: 1.4; }
+.sobre { color: var(--tinta-2); font-size: 14px !important; letter-spacing: .06em; text-transform: uppercase; }
+.portada .boton { min-width: 220px; font-size: 20px; }
+
+/* escena */
+.escena { position: absolute; inset: 0; }
+.lienzo { position: absolute; inset: 0; touch-action: none; }
+.lienzo canvas { display: block; }
+.barra { position: absolute; top: 0; left: 0; right: 0; padding: max(12px, env(safe-area-inset-top)) 16px 8px;
+  pointer-events: none; }
+.barra h1 { font-size: 26px; }
+.estado { margin: 4px 0 0; font-size: 16px; color: var(--tinta-2); }
+.cargando, .pista { position: absolute; left: 0; right: 0; text-align: center; margin: 0; pointer-events: none; color: var(--tinta-2); }
+.cargando { top: 45%; font-size: 18px; }
+.pista { bottom: calc(96px + env(safe-area-inset-bottom)); font-size: 15px; }
+
+.ficha { position: absolute; left: 12px; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom));
+  background: #fffaf0; border: 2px solid var(--tinta); border-radius: 18px; padding: 14px 52px 16px 16px;
+  box-shadow: 0 4px 0 rgba(43, 45, 51, .25); }
+.ficha h2 { font-size: 22px; }
+.ficha p { margin: 6px 0 0; font-size: 17px; line-height: 1.4; }
+.cerrar { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border: 0; background: none;
+  font-size: 30px; line-height: 1; color: var(--tinta); cursor: pointer; }
+.aviso { position: absolute; left: 12px; right: 12px; top: 96px; margin: 0; padding: 12px 14px; border-radius: 14px;
+  background: var(--coral); color: #fff; font-weight: 600; font-size: 17px; text-align: center; }
+
+.acciones { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  padding: 10px 12px max(12px, env(safe-area-inset-bottom)); }
+.acciones #b-ocular { grid-column: 1 / -1; order: -1; }
+.escena .pista { bottom: calc(150px + env(safe-area-inset-bottom)); }
+.escena .ficha { bottom: calc(146px + env(safe-area-inset-bottom)); }
+
+/* vista por el ocular */
+.ocular { position: absolute; inset: 0; background: #111214; color: #f1f0ea; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px; padding: 16px; }
+.campo { position: relative; width: min(86vw, 52vh); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #000; }
+.campo canvas { width: 100%; height: 100%; display: block; }
+.velo { position: absolute; inset: 0; background: #000; opacity: 1; transition: opacity .25s; }
+.vineta { position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle, transparent 58%, rgba(0, 0, 0, .55) 80%, #000 100%); pointer-events: none; }
+.mandos { width: min(92vw, 440px); display: grid; gap: 10px; }
+.ocular-info { margin: 0; font-size: 18px; font-weight: 600; text-align: center; }
+.ocular-pista { margin: 0; min-height: 1.3em; font-size: 15px; text-align: center; color: #cfc9b8; }
+.control { display: grid; gap: 4px; font-size: 15px; }
+.control input { width: 100%; height: 40px; accent-color: var(--coral); }
+.fila { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ocular .boton { background: #2b2d33; color: #f1f0ea; border-color: #f1f0ea; box-shadow: 0 3px 0 #000; }
+.ocular .boton.principal { background: var(--coral); border-color: var(--coral-osc); box-shadow: 0 3px 0 var(--coral-osc); }
+
+/* horizontal: compu / proyector */
+@media (min-aspect-ratio: 1/1) {
+  .portada { flex-direction: row; gap: 40px; }
+  .portada img { max-height: 86vh; max-width: 48vw; }
+  .portada-texto { justify-items: start; text-align: left; }
+  .portada h1 { font-size: 44px; }
+  .lienzo { right: 300px; }
+  .acciones { left: auto; top: 0; bottom: 0; width: 300px; grid-template-columns: 1fr; align-content: end; padding: 24px; }
+  .acciones #b-ocular { order: 0; }
+  .escena .pista { bottom: 18px; right: 300px; }
+  .escena .ficha { left: auto; right: 24px; width: 252px; top: 96px; bottom: auto; }
+  .barra h1 { font-size: 32px; }
+  .ocular { flex-direction: row; gap: 40px; }
+  .campo { width: min(86vh, 52vw); }
+  .mandos { width: min(36vw, 420px); }
+}
