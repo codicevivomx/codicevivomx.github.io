@@ -253,6 +253,44 @@ if (!process.env.SOLO || process.env.SOLO === "urgente") {
   res.push({ prueba: "arrastre desde el macro: solo perilla", ok: (await evalua("__demo.E.platina")) !== p0 && (await evalua("__demo.E.carroX")) === x0 });
   await foto("cel-ocular-guia-arriba.png");
 }
+// ---------------------------------------------------------------- revólver: laminilla mejilla → girar 5 veces rápido → hoja →
+// arrastrar el revólver y soltar a medias → abrir ocular → girar dentro del ocular (como en el Motorola). Sin errores ni negro.
+if (!process.env.SOLO || process.env.SOLO === "revolver") {
+  MOVIL = true;
+  consola.length = 0;
+  const centroDe2 = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
+  const tocar = async (sel) => { const c = await centroDe2(sel); await puntero("abajo", c.x, c.y); await w(40); await puntero("arriba", c.x, c.y); };
+  const estado = async () => JSON.parse(await evalua(`JSON.stringify({ rev: __demo.E.rev, revVis: +__demo.E.revVis.toFixed(3), muestra: __demo.E.muestra, modo: __demo.modo(),
+    velo: +getComputedStyle(document.getElementById("velo")).opacity, perdido: !!document.querySelector(".lienzo canvas, .lienzo-o canvas")?.getContext("webgl2")?.isContextLost(),
+    errores: (window.__errores || []).length })`));
+  await abrir(412, 915, true, "index.html?captura=enfocado");
+  await tocar("#b-laminilla"); await w(200); await tocar("#cajon [data-muestra=mejilla]"); await w(200);
+  await evalua("__demo.irA(\"revolver\", true)"); await camaraQuieta();
+  const pr = await puntoDe("revolver");
+  for (let k = 0; k < 5; k++) { await puntero("abajo", pr.x, pr.y); await w(30); await puntero("arriba", pr.x, pr.y); await w(60); }
+  await w(1200);
+  await puntero("abajo", pr.x, pr.y); await w(30); await puntero("arriba", pr.x, pr.y); await w(120);
+  await foto("cel-revolver-a-media-vuelta.png");                                            // contornos y materiales a media vuelta
+  await w(1200);
+  await evalua("__demo.abrirOcular(true)"); await w(500); await evalua("__demo.E.platina = -0.01"); await w(400); await foto("cel-revolver-realce-ocular.png"); await evalua("document.getElementById('o-volver').click()"); await w(2600); await evalua("__demo.irA('revolver', true)"); await w(300);
+    res.push({ prueba: "revólver: 5 toques rápidos", ...(await estado()) });
+  await tocar("#b-laminilla"); await w(100); await tocar("#cajon [data-muestra=hoja]");     // a media animación
+  res.push({ prueba: "revólver: cambiar a hoja a media animación", ...(await estado()) });
+  await w(800);
+  await puntero("abajo", pr.x, pr.y); for (let k = 1; k <= 6; k++) { await puntero("mover", pr.x + k * 9, pr.y); await w(30); } await puntero("arriba", pr.x + 54, pr.y);   // media vuelta
+  await evalua("document.getElementById(\"b-ocular\").click()");                         // abrir el ocular enseguida
+  for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "ocular"; i++) await w(400);   // sin GPU la transición es lenta
+  await w(1600);
+  const e1 = await estado();
+  res.push({ prueba: "revólver: soltar a medias y abrir el ocular", ...e1, ok: e1.rev === Math.round(e1.rev) && Math.abs(e1.revVis - e1.rev) < 0.01 && e1.velo < 0.1 && !e1.perdido && e1.modo === "ocular" });
+  await foto("cel-revolver-ocular-hoja.png");
+  for (let k = 0; k < 4; k++) { await tocar("#o-revolver-2"); await w(70); }              // dentro del ocular, rápido
+  await w(1500);
+  const e2 = await estado();
+  res.push({ prueba: "revólver: girar 4 veces rápido dentro del ocular", ...e2, ok: e2.rev === Math.round(e2.rev) && Math.abs(e2.revVis - e2.rev) < 0.01 && e2.velo < 0.1 && !e2.perdido });
+  await foto("cel-revolver-ocular-tras-giros.png");
+  res.push({ prueba: "revólver: errores en consola", errores: [...new Set(consola)].slice(0, 6), ok: consola.filter((c) => c.startsWith("ERROR")).length === 0 });
+}
 for (const r of res) console.log("PRUEBA", JSON.stringify(r));
 if (consola.length) console.log("consola:", [...new Set(consola)].join(" | "));
 ws.close(); ch.kill(); srv.close(); process.exit(0);

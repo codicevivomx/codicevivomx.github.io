@@ -141,6 +141,7 @@ function irA(nombre, inmediato = false) {
   viajar(poseVista(nombre), inmediato ? 0 : 850);
 }
 function viajar(pose, dur, alTerminar) {
+  if (viaje?.alTerminar) { const f = viaje.alTerminar; viaje = null; f(); }   // un viaje nuevo no deja colgado al anterior
   if (!dur) { ponerCamara(pose); viaje = null; alTerminar?.(); return; }
   viaje = { t0: performance.now(), dur, p0: camara.position.clone(), p1: pose.p, q0: (controles?.target || pose.t).clone(), q1: pose.t, alTerminar };
 }
@@ -235,7 +236,10 @@ function encajarRevolver() {        // al soltar: encaja en el objetivo más cer
   if (o.aceite) aviso("El 100× necesita aceite de inmersión (nivel prepa).");
   cambio();
 }
+function animandoRev() { return Math.abs(E.revVis - E.rev) > 1e-3 || Math.abs(E.revVel) > 1e-3; }
+function terminarGiro() { E.revVis = E.rev; E.revVel = 0; E.revT = 0; E.revInicio = 0; cambio(); }
 function siguienteObjetivo() {      // tocar el revólver o el botón: 4× → 10× → 40× → (pasa por el 100×) → 4×
+  if (animandoRev() || E.arrastrandoRev) return;     // no se enciman dos giros
   E.rev += objActual() === 2 ? 2 : 1;
   encajarRevolver();
 }
@@ -300,6 +304,8 @@ function centrarMuestra() {                // al centro del tejido (en la mejill
 
 function ponerMuestra(id) {
   if (!MUESTRAS[id]) return;
+  if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); }
+  if (animandoRev()) terminarGiro();
   E.muestra = id;
   muestra(id);
   centrarMuestra();
@@ -332,7 +338,7 @@ const OCULARES = [{ lienzo: $("mini-campo"), velo: $("mini-velo") }, { lienzo: $
 
 function estadoOptico() {
   const o = OBJ[objActual()];
-  const desalineado = Math.min(1, Math.abs(E.revVis - Math.round(E.revVis)) * 7);
+  const desalineado = E.arrastrandoRev ? Math.min(1, Math.abs(E.revVis - Math.round(E.revVis)) * 7) : 0;
   const foco = E.platina + E.micro;                    // distancia con signo al plano de foco (parfocales: 0)
   const d = Math.abs(foco);
   const b = E.luz ? (0.25 + 1.3 * E.intensidad) * (0.35 + 0.9 * E.diafragma) : 0;
@@ -409,10 +415,15 @@ function pintarOculares() {
   for (const [i, oc] of OCULARES.entries()) {
     if (i === 1 && E.modo === "normal") continue;
     const D = oc.lienzo.width, ctx = oc.lienzo.getContext("2d");
-    vistas = dibujarCampo(ctx, D, muestra(E.muestra), s.o.fov, E.carroX * 1e6, E.carroY * 1e6);
     const nitidez = Math.max(0.1, Math.exp(-s.d / (s.o.tol * 14)));   // muy lejos del foco: luz pareja (se «lava»)
-    ctx.fillStyle = `rgba(246, 236, 207, ${(1 - nitidez).toFixed(3)})`;
-    ctx.fillRect(0, 0, D, D);
+    const clave = [E.muestra, objActual(), E.carroX.toFixed(7), E.carroY.toFixed(7), D, nitidez.toFixed(2)].join("|");
+    if (oc.clave !== clave) {               // dibujar la muestra es caro (la hoja: ~10 000 células): solo si cambió algo
+      oc.vistas = dibujarCampo(ctx, D, muestra(E.muestra), s.o.fov, E.carroX * 1e6, E.carroY * 1e6);
+      ctx.fillStyle = `rgba(246, 236, 207, ${(1 - nitidez).toFixed(3)})`;
+      ctx.fillRect(0, 0, D, D);
+      oc.clave = clave;
+    }
+    vistas = oc.vistas;
     const px = oc.lienzo.getBoundingClientRect().width || 120;
     oc.lienzo.style.filter = `blur(${(s.blur * px / 300).toFixed(2)}px) brightness(${s.b.toFixed(3)}) contrast(${s.c.toFixed(3)})`;
     oc.velo.style.opacity = String(E.luz ? s.desalineado : 1);
@@ -532,6 +543,7 @@ function conectarToques() {
     if (nombre) ficha(nombre); else $("ficha").hidden = true;
   };
   el.addEventListener("pointerup", soltar);
+  el.addEventListener("lostpointercapture", (ev) => { if (gesto && ev.pointerId === gesto.id) setTimeout(() => { if (gesto && gesto.id === ev.pointerId) cerrarGesto(); }, 0); });
   el.addEventListener("pointercancel", (ev) => { if (!gesto || ev.pointerId !== gesto.id) return; gesto = null; controles.enabled = E.modo === "normal"; if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); } });
 }
 
@@ -572,8 +584,15 @@ function moverLienzo(destino) {
   ajustar();
 }
 
+function cerrarGesto() {          // gesto a medias (cambio de vista, captura perdida): suelta y encaja
+  gesto = null;
+  inercia = null;
+  if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); }
+  if (controles) controles.enabled = E.modo === "normal";
+}
 async function abrirOcular(inmediato = false) {
   if (E.modo !== "normal") return;
+  cerrarGesto();
   $("ficha").hidden = true;
   if (!inmediato) {
     E.modo = "viaje";
@@ -599,6 +618,7 @@ async function abrirOcular(inmediato = false) {
 
 async function cerrarOcular() {
   if (E.modo !== "ocular") return;
+  cerrarGesto();
   E.modo = "viaje";
   const campo = document.querySelector(".campo");
   await animar(400, (k) => (campo.style.clipPath = `circle(${((1 - k) * 50).toFixed(2)}% at 50% 50%)`));
@@ -652,7 +672,20 @@ function iniciar() {
   }, undefined, () => ($("cargando").textContent = "No se pudo cargar el microscopio."));
 
   let tAnt = performance.now();
+  // si el celular pierde el contexto WebGL (falta de memoria), three espera a que vuelva; si no vuelve solo, se pide
+  const lienzo3d = renderer.domElement;
+  lienzo3d.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    contextoPerdido = true;
+    registrarError(new Error("contexto WebGL perdido"));
+    setTimeout(() => { if (contextoPerdido) try { renderer.forceContextRestore(); } catch (err) { registrarError(err); } }, 1200);
+  });
+  lienzo3d.addEventListener("webglcontextrestored", () => { contextoPerdido = false; for (const oc of OCULARES) oc.clave = null; cambio(); });
   renderer.setAnimationLoop((t) => {
+    if (contextoPerdido) return;
+    try { cuadro(t); } catch (err) { registrarError(err); sucio = true; }   // un error en un cuadro no tumba el render
+  });
+  function cuadro(t) {
     const dt = Math.min(50, t - tAnt);
     tAnt = t;
     if (viaje) {                                     // la cámara viaja suave (zonas y ocular)
@@ -669,12 +702,18 @@ function iniciar() {
       inercia.vx *= f; inercia.vy *= f;
       if (Math.hypot(inercia.vx, inercia.vy) < 0.01) inercia = null;
     }
-    if (!E.arrastrandoRev && (Math.abs(E.revVis - E.rev) > 1e-4 || Math.abs(E.revVel) > 1e-4)) {   // encaje con rebotito
-      E.revVel = (E.revVel + (E.rev - E.revVis) * 0.11) * 0.74;
-      E.revVis += E.revVel;
-      if (Math.abs(E.revVis - E.rev) < 1e-4 && Math.abs(E.revVel) < 1e-4) { E.revVis = E.rev; E.revVel = 0; }
+    if (!E.arrastrandoRev && animandoRev()) {        // encaje con rebotito, por tiempo (igual en un cel lento)
+      E.revT = (E.revT || 0) + dt;
+      for (let n = 0; n < 8 && E.revT >= 16.7; n++, E.revT -= 16.7) {
+        E.revVel = (E.revVel + (E.rev - E.revVis) * 0.11) * 0.74;
+        E.revVis += E.revVel;
+      }
+      E.revInicio ||= t;                             // tope en tiempo real: encaja en ≤ 1.4 s aunque los cuadros sean lentos
+      if ((Math.abs(E.revVis - E.rev) < 1e-4 && Math.abs(E.revVel) < 1e-4) || t - E.revInicio > 1400) terminarGiro();
       sucio = true;
-    }
+    } else E.revInicio = 0;
+    const girando = animandoRev() || E.arrastrandoRev;
+    for (const id of ["o-revolver-2", "o-revolver"]) if ($(id).disabled !== girando) $(id).disabled = girando;
     if (sucio) {
       sucio = false;
       actualizarModelo();
@@ -688,7 +727,13 @@ function iniciar() {
     colocarFlecha();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     renderer.render(escena, camara);
-  });
+  }
+}
+let contextoPerdido = false;
+const vistosErrores = new Set();
+function registrarError(err) {       // a la consola una vez por mensaje, y a window.__errores (pruebas)
+  (window.__errores ||= []).push(String(err && err.message || err));
+  if (!vistosErrores.has(String(err))) { vistosErrores.add(String(err)); console.error("[microscopio]", err); }
 }
 
 $("empezar").addEventListener("click", iniciar);
