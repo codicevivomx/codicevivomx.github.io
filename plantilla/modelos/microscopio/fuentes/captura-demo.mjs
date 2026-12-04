@@ -154,6 +154,34 @@ await abrir(412, 915, true, "index.html?captura=ocular-lejos");
   res.push({ prueba: "inercia del macro al soltar", al_soltar: a, despues_400ms: b, ok: b > a });
 }
 
+// ---------------------------------------------------------------- fichas en 3 líneas y «Guíame» (6 pasos) con toques reales
+MOVIL = true;
+await vista(412, 915, true, "index.html?captura=ficha", "cel-ficha.png");
+await vista(1280, 720, false, "index.html?captura=ficha", "pc-ficha.png");
+await abrir(412, 915, true, "index.html?captura=inicio");
+await evalua("document.getElementById(\"b-guia\").click()");
+await w(500);
+const pasoGuia = async (nombre) => res.push({ prueba: "guíame: " + nombre, paso: await evalua("__demo.paso()"), guia: await evalua("__demo.guia()") });
+await pasoGuia("al abrir");
+await foto("cel-guia-1.png");
+await evalua("__demo.irA(\"luz\", true)"); res.push({ ...(await probar("interruptor", "toque", "E.luz")), vista: "guíame" });
+await pasoGuia("luz prendida (el 4× ya estaba: se marca solo)");
+await evalua("__demo.irA(\"completa\", true)"); await w(400); await foto("cel-guia-3.png");
+await evalua("__demo.irA(\"tornillos\", true)"); res.push({ ...(await probar("macro", [0, -100], "E.platina")), vista: "guíame" });
+await pasoGuia("platina cerca del foco");
+await foto("cel-guia-4.png");
+await evalua("__demo.E.platina = -0.0002; __demo.abrirGuia && 0");     // como si se hubiera afinado con el macro
+res.push({ ...(await probar("micro", [0, -50], "E.micro")), vista: "guíame" });
+await pasoGuia("enfocado con el micro");
+await evalua("__demo.irA(\"luz\", true)"); res.push({ ...(await probar("diafragma", [30, 0], "E.diafragma")), vista: "guíame" });
+await pasoGuia("diafragma ajustado");
+await evalua("__demo.irA(\"revolver\", true)"); res.push({ ...(await probar("revolver", [130, 0], "E.rev")), vista: "guíame" });
+await w(800);
+await pasoGuia("10× (fin)");
+await evalua("__demo.irA(\"completa\", true)"); await w(400); await foto("cel-guia-fin.png");
+await vista(1280, 720, false, "index.html?captura=inicio", "pc-guia-0.png");
+await evalua("document.getElementById(\"b-guia\").click()"); await w(600); await foto("pc-guia-1.png");
+
 for (const r of res) console.log("PRUEBA", JSON.stringify(r));
 if (consola.length) console.log("consola:", [...new Set(consola)].join(" | "));
 ws.close(); ch.kill(); srv.close(); process.exit(0);

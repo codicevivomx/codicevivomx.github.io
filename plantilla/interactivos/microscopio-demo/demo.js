@@ -16,29 +16,30 @@ const limitar = (v, a, b) => Math.min(Math.max(v, a), b);
 const suave = (k) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
 
 // ---------------------------------------------------------------- fichas (docs/microscopio-tutorial.md)
+// cada ficha: [nombre, para qué sirve, cómo se usa, error común]
 const FICHAS = {
-  micro_ocular: ["Ocular (10×)", "Amplía la imagen que forma el objetivo. Por aquí se mira."],
-  micro_tubo: ["Tubo", "Lleva la imagen del objetivo hasta el ocular."],
-  micro_revolver: ["Revólver", "Cambia de objetivo: arrástralo de lado hasta que encaje (o tócalo)."],
-  micro_objetivo_4x: ["Objetivo 4×", "Primera ampliación. Aumento total = ocular × objetivo = 10 × 4 = 40×."],
-  micro_objetivo_10x: ["Objetivo 10×", "Primera ampliación. Aumento total = 10 × 10 = 100×."],
-  micro_objetivo_40x: ["Objetivo 40×", "Aumento total = 10 × 40 = 400×. Enfoca solo con el micrométrico."],
-  micro_objetivo_100x: ["Objetivo 100×", "Aumento total 1000×. Se usa con aceite de inmersión (nivel prepa)."],
-  micro_platina: ["Platina", "Sostiene la laminilla. Sube y baja con los tornillos de enfoque."],
-  micro_pinza: ["Pinza", "Sujeta la laminilla en el carro para que no se mueva."],
-  micro_laminilla: ["Laminilla", "Vidrio delgado con la muestra; va sobre el orificio de la platina."],
-  micro_carro: ["Carro", "Mueve la laminilla con sus perillas. La imagen se mueve al revés."],
-  micro_carro_perilla_x: ["Perilla del carro (X)", "Arrástrala de lado: mueve la laminilla a la izquierda y a la derecha."],
-  micro_carro_perilla_y: ["Perilla del carro (Y)", "Arrástrala de lado: mueve la laminilla hacia adelante y hacia atrás."],
-  micro_condensador: ["Condensador", "Concentra la luz en la muestra."],
-  micro_diafragma_palanca: ["Diafragma", "Arrastra la palanca: regula cuánta luz pasa y el contraste."],
-  micro_tornillo_macro: ["Tornillo macrométrico", "Enfoque grueso: arrástralo hacia arriba o abajo y la platina sube o baja."],
-  micro_tornillo_micro: ["Tornillo micrométrico", "Enfoque fino: arrástralo despacio para afinar la imagen."],
-  micro_luz_led: ["Fuente de luz LED", "Ilumina la muestra desde abajo."],
-  micro_interruptor: ["Interruptor", "Prende y apaga la luz. Tócalo."],
-  micro_perilla_luz: ["Perilla de intensidad", "Arrástrala hacia arriba o abajo: qué tan fuerte es la luz. Empieza bajita."],
-  micro_brazo: ["Brazo", "Une la base con la cabeza. Por aquí se carga, con la otra mano bajo la base."],
-  micro_base: ["Base", "Sostiene todo el microscopio y guarda la fuente de luz."],
+  micro_ocular: ["Ocular (10×)", "Amplía 10 veces la imagen que forma el objetivo.", "Acerca un ojo sin tocar la lente y deja el otro abierto.", "Tocar la lente con el dedo: la imagen queda con una mancha borrosa."],
+  micro_tubo: ["Tubo", "Lleva la imagen del objetivo hasta el ocular.", "No se mueve: solo sostiene el ocular en su lugar.", "Cargar el microscopio por el tubo: se puede desajustar."],
+  micro_revolver: ["Revólver", "Cambia el objetivo que queda sobre la muestra.", "Gíralo de lado hasta que haga clic en el objetivo que quieres.", "Dejarlo a medias: ningún objetivo queda alineado y no se ve nada."],
+  micro_objetivo_4x: ["Objetivo 4×", "Es el aumento más bajo: 10 × 4 = 40× en total.", "Empieza siempre con él para encontrar la muestra.", "Empezar directo en 40×: el campo es tan chico que no encuentras nada."],
+  micro_objetivo_10x: ["Objetivo 10×", "Aumento medio: 10 × 10 = 100× en total.", "Cámbiate a él cuando ya enfocaste con el 4×; afina solo con el micrométrico.", "Volver a usar el macrométrico: pierdes el enfoque que ya tenías."],
+  micro_objetivo_40x: ["Objetivo 40×", "Aumento alto: 10 × 40 = 400× en total; se ven los núcleos.", "Enfoca solo con el micrométrico: queda a menos de 1 mm de la laminilla.", "Usar el macrométrico: el objetivo choca y rompe la laminilla."],
+  micro_objetivo_100x: ["Objetivo 100×", "Aumento máximo: 10 × 100 = 1000× en total.", "Lleva una gota de aceite de inmersión sobre la laminilla (nivel prepa).", "Usarlo sin aceite: la imagen se ve borrosa y oscura."],
+  micro_platina: ["Platina", "Sostiene la laminilla sobre el orificio por donde pasa la luz.", "Súbela o bájala con los tornillos de enfoque.", "Subirla mirando por el ocular: el objetivo puede chocar con la laminilla."],
+  micro_pinza: ["Pinza", "Sujeta la laminilla para que no se mueva.", "Ábrela, apoya la laminilla contra la mordaza y suéltala con cuidado.", "Soltarla de golpe: la laminilla se puede romper."],
+  micro_laminilla: ["Laminilla", "Vidrio delgado donde va la muestra.", "Ponla con la muestra centrada sobre el orificio de la platina.", "Tocar el centro con los dedos: las huellas se ven al mirar."],
+  micro_carro: ["Carro", "Mueve la laminilla con precisión para recorrer la muestra.", "Usa sus dos perillas: una para cada dirección.", "Olvidar que la imagen se mueve al revés y buscar hacia el otro lado."],
+  micro_carro_perilla_x: ["Perilla del carro (X)", "Mueve la laminilla a la izquierda y a la derecha.", "Arrástrala de lado; la imagen se mueve al lado contrario.", "Girarla rápido con aumento alto: la muestra se sale del campo."],
+  micro_carro_perilla_y: ["Perilla del carro (Y)", "Mueve la laminilla hacia adelante y hacia atrás.", "Arrástrala de lado; la imagen se mueve al revés.", "Moverla sin mirar: pierdes la zona que estabas viendo."],
+  micro_condensador: ["Condensador", "Concentra la luz sobre la muestra.", "Déjalo arriba, casi pegado a la platina.", "Bajarlo mucho: la imagen se ve oscura y sin detalle."],
+  micro_diafragma_palanca: ["Diafragma", "Regula cuánta luz pasa y el contraste.", "Mueve la palanca hasta que se vean bien los bordes de las células.", "Dejarlo muy abierto (imagen lavada) o muy cerrado (imagen oscura)."],
+  micro_tornillo_macro: ["Tornillo macrométrico", "Enfoque grueso: sube y baja la platina varios milímetros.", "Úsalo con 4× y 10×; sube la platina mirando de lado.", "Usarlo con 40×: el objetivo choca con la laminilla."],
+  micro_tornillo_micro: ["Tornillo micrométrico", "Enfoque fino: mueve la platina muy poco.", "Gíralo despacio mientras miras por el ocular.", "Buscar el enfoque con él desde muy lejos: tardas muchísimo."],
+  micro_luz_led: ["Fuente de luz LED", "Ilumina la muestra desde abajo.", "Se prende con el interruptor y se regula con la perilla de intensidad.", "Mirar directo a la luz al máximo: deslumbra."],
+  micro_interruptor: ["Interruptor", "Prende y apaga la luz.", "Tócalo; empieza siempre con la intensidad baja.", "Prender con la intensidad al máximo: al mirar todo se ve blanco."],
+  micro_perilla_luz: ["Perilla de intensidad", "Regula qué tan fuerte es la luz.", "Arrástrala hacia arriba para subirla, poco a poco.", "Dejarla al máximo: la imagen se lava y cansa la vista."],
+  micro_brazo: ["Brazo", "Une la base con la cabeza; por aquí se carga.", "Carga con una mano en el brazo y la otra bajo la base.", "Cargarlo de un solo lado: se ladea y se puede caer."],
+  micro_base: ["Base", "Sostiene todo el microscopio y guarda la fuente de luz.", "Ponlo sobre una mesa firme, lejos de la orilla.", "Dejarlo en la orilla de la mesa: se puede caer."],
 };
 
 // objetivos en el orden del revólver (k × 90° alrededor de su eje). max: lo más que puede subir la platina sin chocar.
@@ -71,6 +72,7 @@ const CONTROLES = {
 const CON_INERCIA = new Set(["macro", "micro", "carroX", "carroY", "diafragma", "intensidad"]);
 
 function arrastrarControl(c, dx, dy) {          // dx, dy: px desde el último movimiento
+  if (GUIA.activa) GUIA.usado[c] = true;
   if (c === "macro") moverPlatina(E.platina - dy * 0.00008);          // rápido: 100 px ≈ 8 mm
   else if (c === "micro") moverMicro(E.micro - dy * 0.000002);        // fino: 100 px ≈ 0.2 mm (una vuelta)
   else if (c === "revolver") { E.rev += dx / 110; E.revVis = E.rev; E.revVel = 0; }
@@ -241,7 +243,9 @@ function ficha(nombre) {
   const f = FICHAS[nombre];
   if (!f) return;
   $("ficha-titulo").textContent = f[0];
-  $("ficha-texto").textContent = f[1];
+  $("ficha-sirve").textContent = f[1];
+  $("ficha-uso").textContent = f[2];
+  $("ficha-error").textContent = f[3];
   $("ficha").hidden = false;
   $("pista").hidden = true;
 }
@@ -292,6 +296,49 @@ function guia(celulasVistas = 1) {
   return { control: null, texto: "¡Enfocado! Células de cebolla con lugol: pared celular y núcleo." };
 }
 
+// «Guíame»: 6 pasos; cada uno se marca solo al cumplirse y la guía coral apunta a su control
+const PASOS = [
+  { titulo: "Prende la luz", texto: "Prende la luz con el interruptor (con la intensidad baja).", control: "interruptor", sentido: () => 0, hecho: () => E.luz },
+  { titulo: "Objetivo 4×", texto: "Gira el revólver hasta que encaje el objetivo 4× (el más corto).", control: "revolver", sentido: () => 1,
+    hecho: (s) => objActual() === 0 && s.desalineado < 0.05 },
+  { titulo: "Sube la platina", texto: "Sube la platina con el tornillo grande mirando de lado, hasta que el objetivo quede cerca de la laminilla; luego mira por el ocular.",
+    control: "macro", sentido: (s) => (s.foco < 0 ? 1 : -1), hecho: (s) => objActual() === 0 && s.d < OBJ[0].tol * 8 },
+  { titulo: "Enfoca", texto: "Mirando por el ocular, gira despacio el tornillo chico (micrométrico) hasta que las células se vean nítidas.",
+    control: "micro", sentido: (s) => (s.foco < 0 ? 1 : -1), hecho: (s) => GUIA.usado.micro && s.blur < 0.6 },
+  { titulo: "Diafragma", texto: "Mueve la palanca del diafragma hasta que se vean bien los bordes de las células.", control: "diafragma",
+    sentido: () => (E.diafragma > 0.5 ? -1 : 1), hecho: (s) => GUIA.usado.diafragma && s.b > 0.45 && s.b < 1.45 && E.diafragma > 0.2 && E.diafragma < 0.8 },
+  { titulo: "Objetivo 10×", texto: "Cambia al objetivo 10× con el revólver; afina solo con el micrométrico.", control: "revolver", sentido: () => 1,
+    hecho: (s) => objActual() === 1 && s.desalineado < 0.05 },
+];
+const GUIA = { activa: false, paso: 0, usado: {} };
+function evaluarPasos(s) {
+  if (!GUIA.activa) return;
+  while (GUIA.paso < PASOS.length && PASOS[GUIA.paso].hecho(s)) GUIA.paso++;     // se marcan solos, en orden
+  const n = Math.min(GUIA.paso + 1, PASOS.length), listo = GUIA.paso >= PASOS.length;
+  $("paso-num").textContent = listo ? "¡Listo!" : `Paso ${n} de ${PASOS.length}`;
+  $("paso-texto").textContent = listo ? "Usaste el microscopio como en el laboratorio: luz, 4×, macro, micro, diafragma y 10×." : PASOS[GUIA.paso].texto;
+  document.querySelectorAll("#pasos-lista li").forEach((li, k) => {
+    li.dataset.estado = k < GUIA.paso ? "hecho" : k === GUIA.paso ? "actual" : "";
+    li.setAttribute("aria-label", `${k + 1}. ${PASOS[k].titulo}${k < GUIA.paso ? " (hecho)" : ""}`);
+  });
+}
+function guiaDelPaso(s) {           // la guía coral sigue al paso actual
+  const p = PASOS[GUIA.paso];
+  if (!p) return { control: null, texto: "¡Listo! Usaste el microscopio como en el laboratorio." };
+  const enOcular = E.modo === "ocular";
+  if (enOcular && p.control === "revolver") return { control: null, boton: "o-revolver-2", texto: `Paso ${GUIA.paso + 1} de 6 · Toca «Girar revólver».` };
+  return { control: p.control, sentido: p.sentido(s), texto: enOcular ? `Paso ${GUIA.paso + 1} de 6 · ${p.texto}` : p.texto };
+}
+function abrirGuia(v = true) {
+  GUIA.activa = v;
+  GUIA.paso = 0;
+  GUIA.usado = {};
+  $("pasos").hidden = !v;
+  $("b-guia").setAttribute("aria-pressed", String(v));
+  if (v) { $("ficha").hidden = true; $("pista").hidden = true; }
+  cambio();
+}
+
 let guiaActual = { control: null };
 function pintarOculares() {
   const s = estadoOptico();
@@ -307,25 +354,31 @@ function pintarOculares() {
     oc.lienzo.style.filter = `blur(${(s.blur * px / 300).toFixed(2)}px) brightness(${s.b.toFixed(3)}) contrast(${s.c.toFixed(3)})`;
     oc.velo.style.opacity = String(E.luz ? s.desalineado : 1);
   }
-  guiaActual = guia(vistas);
+  evaluarPasos(s);
+  guiaActual = GUIA.activa ? guiaDelPaso(s) : guia(vistas);
+  $("o-revolver-2").classList.toggle("guiado", guiaActual.boton === "o-revolver-2");
   $("ocular-pista").textContent = guiaActual.texto;
   $("mini").setAttribute("aria-label", "Ocular en vivo: " + guiaActual.texto + " Toca para verlo grande.");
   for (const [c, r] of Object.entries(realces)) {
-    const ver = E.modo === "ocular" && c === guiaActual.control;
+    const ver = (E.modo === "ocular" || (GUIA.activa && E.modo === "normal")) && c === guiaActual.control;
     for (const m of r.mallas) m.visible = ver;
   }
 }
 
 // flecha curva sobre el control resaltado, con el sentido de giro (solo en la vista del ocular)
-const flecha = $("flecha");
 const VERTICAL = new Set(["macro", "micro", "intensidad"]);
 function colocarFlecha() {
   const g = guiaActual;
-  if (E.modo !== "ocular" || !g.control || !zonas.length) { flecha.hidden = true; return; }
+  const flecha = E.modo === "ocular" ? $("flecha") : $("flecha-n");
+  const otra = E.modo === "ocular" ? $("flecha-n") : $("flecha");
+  otra.hidden = true;
+  const ver = E.modo === "ocular" || (E.modo === "normal" && GUIA.activa);
+  if (!ver || !g.control || !zonas.length) { flecha.hidden = true; return; }
   const z = zonas.find((x) => x.userData.control === g.control && x.getWorldPosition(new THREE.Vector3()).x >= 0) || zonas.find((x) => x.userData.control === g.control);
   const v = z.getWorldPosition(new THREE.Vector3()).project(camara);
   const r = renderer.domElement.getBoundingClientRect(), base = flecha.parentElement.getBoundingClientRect();
   const x = r.left - base.left + (v.x + 1) / 2 * r.width, y = r.top - base.top + (1 - v.y) / 2 * r.height;
+  if (v.z > 1 || x < 0 || y < 0 || x > base.width || y > base.height) { flecha.hidden = true; return; }
   flecha.hidden = false;
   flecha.style.left = `${x}px`;
   flecha.style.top = `${y}px`;
@@ -392,15 +445,15 @@ function conectarToques() {
       if (g.control && CON_INERCIA.has(g.control) && performance.now() - g.tu < 80 && Math.hypot(g.vx, g.vy) > 0.05) {
         inercia = { control: g.control, vx: g.vx * 0.6, vy: g.vy * 0.6 };   // sigue girando y frena suave
       }
-      if (g.control) ficha(CONTROLES[g.control].nodo);
+      if (g.control && !GUIA.activa) ficha(CONTROLES[g.control].nodo);    // con «Guíame» abierto, el panel de pasos ya explica
       return;
     }
     if (performance.now() - g.t > 700) return;
     const parte = parteEn(ev);
-    if (g.control === "interruptor") { luz(); ficha("micro_interruptor"); return; }
+    if (g.control === "interruptor") { luz(); if (!GUIA.activa) ficha("micro_interruptor"); return; }
     if (g.control === "revolver") {
       siguienteObjetivo();
-      ficha(parte && parte.startsWith("micro_objetivo") ? "micro_objetivo_" + OBJ[objActual()].clave : "micro_revolver");
+      if (!GUIA.activa) ficha(parte && parte.startsWith("micro_objetivo") ? "micro_objetivo_" + OBJ[objActual()].clave : "micro_revolver");
       return;
     }
     const nombre = g.control ? CONTROLES[g.control].nodo : parte;
@@ -570,13 +623,15 @@ for (const id of ["b-luz", "o-luz"]) $(id).addEventListener("click", () => luz()
 $("o-revolver").addEventListener("click", siguienteObjetivo);
 $("o-revolver-2")?.addEventListener("click", siguienteObjetivo);
 $("b-ocular").addEventListener("click", () => abrirOcular());
+$("b-guia").addEventListener("click", () => abrirGuia(!GUIA.activa));
+$("pasos-cerrar").addEventListener("click", () => abrirGuia(false));
 $("mini").addEventListener("click", () => abrirOcular());
 $("o-volver").addEventListener("click", () => cerrarOcular());
 document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
 $("r-macro").addEventListener("input", (e) => moverPlatina(parseFloat(e.target.value)));
-$("r-micro").addEventListener("input", (e) => moverMicro(parseFloat(e.target.value)));
+$("r-micro").addEventListener("input", (e) => { if (GUIA.activa) GUIA.usado.micro = true; moverMicro(parseFloat(e.target.value)); });
 $("r-int").addEventListener("input", (e) => { E.intensidad = parseFloat(e.target.value); cambio(); });
-$("r-diaf").addEventListener("input", (e) => { E.diafragma = parseFloat(e.target.value); cambio(); });
+$("r-diaf").addEventListener("input", (e) => { if (GUIA.activa) GUIA.usado.diafragma = true; E.diafragma = parseFloat(e.target.value); cambio(); });
 
 // Solo para capturas y pruebas automáticas: ?captura=… (arranca sin la portada)
 const captura = new URLSearchParams(location.search).get("captura");
@@ -596,6 +651,8 @@ if (captura) {
     controlEn: (x, y) => controlEn({ clientX: x, clientY: y }),
     camara: () => camara.position.toArray().map((v) => +v.toFixed(4)),
     guia: () => guiaActual.control,
+    paso: () => GUIA.paso,
+    abrirGuia,
     modo: () => E.modo,
     irA, abrirOcular, cerrarOcular,
   };

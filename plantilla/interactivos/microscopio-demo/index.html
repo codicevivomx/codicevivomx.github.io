@@ -47,11 +47,28 @@
     <p id="pista" class="pista">Arrastra un tornillo o una perilla para moverlo · toca una parte para saber qué es</p>
     <article id="ficha" class="ficha" hidden aria-live="polite">
       <h2 id="ficha-titulo"></h2>
-      <p id="ficha-texto"></p>
+      <dl class="ficha-lineas">
+        <div><dt>Para qué sirve</dt><dd id="ficha-sirve"></dd></div>
+        <div><dt>Cómo se usa</dt><dd id="ficha-uso"></dd></div>
+        <div><dt>Error común</dt><dd id="ficha-error"></dd></div>
+      </dl>
       <button id="ficha-cerrar" class="cerrar" type="button" aria-label="Cerrar ficha">×</button>
     </article>
     <p id="aviso" class="aviso" hidden role="alert"></p>
+    <section id="pasos" class="pasos" hidden aria-live="polite" aria-label="Guía paso a paso">
+      <p id="paso-num" class="paso-num">Paso 1 de 6</p>
+      <p id="paso-texto" class="paso-texto"></p>
+      <ol id="pasos-lista" class="pasos-lista">
+        <li>Luz</li><li>4×</li><li>Platina</li><li>Enfoca</li><li>Diafragma</li><li>10×</li>
+      </ol>
+      <button id="pasos-cerrar" class="cerrar" type="button" aria-label="Cerrar la guía">×</button>
+    </section>
+    <div id="flecha-n" class="flecha" hidden aria-hidden="true">
+      <svg viewBox="0 0 80 80"><g class="arco"><path d="M22 62 A30 30 0 0 1 22 18" /><path class="punta" d="M12 24 L22 16 L30 27" /></g>
+        <circle class="anillo" cx="40" cy="40" r="22" /></svg>
+    </div>
     <nav class="acciones" aria-label="Acciones">
+      <button id="b-guia" class="boton" type="button" aria-pressed="false">Guíame</button>
       <button id="b-luz" class="boton" type="button" aria-pressed="false">Prender luz</button>
       <button id="b-ocular" class="boton principal" type="button">Mirar por el ocular</button>
     </nav>
