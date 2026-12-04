@@ -141,6 +141,18 @@
   <div id="cortina" class="cortina" hidden></div>
 
 </main>
+<script>
+  // Abierta como archivo (doble clic en index.html): el navegador no deja cargar el 3D (módulos y modelo).
+  // Se explica cómo abrirla con el servidor local incluido en la copia para USB.
+  if (location.protocol === "file:") {
+    var t = document.querySelector(".portada-texto"), aviso = document.createElement("p");
+    aviso.className = "aviso-archivo";
+    aviso.setAttribute("role", "alert");
+    aviso.textContent = "Así abierta, el navegador no deja cargar el microscopio 3D. Cierra esta pestaña y abre «Abrir microscopio (Windows).bat» (en Mac o Linux: «abrir-mac-linux.command»), que está junto a la carpeta «microscopio».";
+    t.appendChild(aviso);
+    document.getElementById("empezar").hidden = true;
+  }
+</script>
 <script type="module" src="demo.js"></script>
 </body>
 </html>
