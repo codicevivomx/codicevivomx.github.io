@@ -374,3 +374,11 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
   .campo { width: min(calc(100vh - 110px), 50vw); }
 }
 .alternativos[open] .mandos { background: #17181c; }
+/* horizontal (compu / proyector): el panel de alternativos se abre fijo a la derecha, sobre el 3D (el campo queda a la
+   vista); antes se abría hacia abajo y quedaba fuera de la pantalla */
+@media (min-aspect-ratio: 1/1) {
+  .campo { width: min(calc(100vh - 170px), 50vw); }
+  .alternativos[open] .mandos { position: fixed; z-index: 25; top: 16px; bottom: auto; left: auto; right: 16px; transform: none;
+    width: min(440px, calc(44vw - 32px)); max-height: calc(100vh - 32px); }
+  .alternativos[open] .mandos { top: 80px; max-height: calc(100vh - 170px); }   /* debajo del texto de la guía */
+}

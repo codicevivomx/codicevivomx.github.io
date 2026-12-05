@@ -651,6 +651,12 @@ function conectarPerilla(el, c) {
   });
   el.addEventListener("pointercancel", (ev) => { if (g && ev.pointerId === g.id) soltar(); });
   el.addEventListener("lostpointercapture", (ev) => { if (g && ev.pointerId === g.id) setTimeout(() => { if (g && g.id === ev.pointerId) soltar(); }, 0); });
+  el.addEventListener("wheel", (e) => {                       // rueda del mouse: hacia arriba sube / abre
+    if (E.modo !== "ocular") return;
+    e.preventDefault();
+    if (c === "macro") E.macroCrudo = E.platina;
+    moverPerilla(c, limitar(-e.deltaY * (e.deltaMode === 1 ? 8 : 0.25), -40, 40));
+  }, { passive: false });
   el.addEventListener("keydown", (e) => {                     // teclado: flechas giran; Enter o espacio prende la luz
     const paso = { ArrowUp: 6, ArrowRight: 6, ArrowDown: -6, ArrowLeft: -6 }[e.key];
     if (paso) { e.preventDefault(); if (c === "macro") E.macroCrudo = E.platina; moverPerilla(c, paso); }

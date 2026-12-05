@@ -414,6 +414,37 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   await vista(412, 915, true, "index.html?captura=ocular", "cel-sonido-ocular.png");
   res.push({ prueba: "sonido: botón visible en el ocular", ok: (await btn()).visible && JSON.parse(await evalua("JSON.stringify(document.getElementById('b-sonido').getBoundingClientRect().top >= 0)")) });
 }
+// ---------------------------------------------------------------- «Controles alternativos»: PC con mouse (clic, arrastre, rueda) y cel
+if (!process.env.SOLO || process.env.SOLO === "alternativos") {
+  const centroEl = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
+  const panel = async () => JSON.parse(await evalua(`JSON.stringify((() => { const d = document.getElementById("alternativos"), b = d.querySelector(".mandos").getBoundingClientRect();
+    const dentro = b.top >= 0 && b.left >= 0 && b.bottom <= innerHeight && b.right <= innerWidth;
+    const encima = [...document.querySelectorAll(".perilla svg")].every((s) => { const r = s.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest(".perilla") === s.closest(".perilla"); });
+    return { abierto: d.open, dentro, encima, caja: [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)] }; })())`));
+  for (const [ancho, alto, movil, pre] of [[1280, 720, false, "pc"], [1920, 1080, false, "pc1080"], [412, 915, true, "cel"]]) {
+    MOVIL = movil;
+    await abrir(ancho, alto, movil, "index.html?captura=ocular-lejos");
+    const sm = await centroEl("#alternativos summary");
+    await toque(sm.x, sm.y);                                                     // clic real (mouse en PC, dedo en cel)
+    const pa = await panel();
+    res.push({ prueba: `${pre}: alternativos se abre visible y encima`, ...pa, ok: pa.abierto && pa.dentro && pa.encima });
+    await foto(`${pre}-alternativos-abierto.png`);
+    res.push({ ...(await probarPerilla("macro", [0, -100], "E.platina")), prueba: `${pre}: arrastre en la perilla Macro` });
+    res.push({ ...(await probarPerilla("diafragma", "circulo", "E.diafragma")), prueba: `${pre}: perilla Diafragma en círculo` });
+    if (!movil) {
+      const q = await perillaEn("micro"), m0 = await evalua("__demo.E.micro");
+      for (let k = 0; k < 3; k++) { await cdp("Input.dispatchMouseEvent", { type: "mouseWheel", x: q.x, y: q.y, deltaX: 0, deltaY: -100 }); await w(80); }
+      await w(300);
+      const m1 = await evalua("__demo.E.micro");
+      const qi = await perillaEn("intensidad"), i0 = await evalua("__demo.E.intensidad");
+      await cdp("Input.dispatchMouseEvent", { type: "mouseWheel", x: qi.x, y: qi.y, deltaX: 0, deltaY: 100 }); await w(300);
+      res.push({ prueba: `${pre}: rueda del mouse en Micro (sube) e Intensidad (baja)`, micro: [m0, m1], intensidad: [i0, await evalua("__demo.E.intensidad")], ok: m1 > m0 && (await evalua("__demo.E.intensidad")) < i0 });
+    }
+    await foto(`${pre}-alternativos-tras-perillas.png`);
+    await toque(sm.x, sm.y);
+    res.push({ prueba: `${pre}: alternativos se cierra con otro clic`, ok: !(await evalua("document.getElementById('alternativos').open")) });
+  }
+}
 for (const r of res) console.log("PRUEBA", JSON.stringify(r));
 if (consola.length) console.log("consola:", [...new Set(consola)].join(" | "));
 ws.close(); ch.kill(); srv.close(); process.exit(0);
