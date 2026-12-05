@@ -51,7 +51,10 @@
       <button type="button" data-vista="luz">Luz</button>
     </nav>
     <p id="cargando" class="cargando">Cargando el microscopio…</p>
-    <p id="pista" class="pista">Arrastra un tornillo o una perilla para moverlo · toca una parte para saber qué es</p>
+    <p id="pista" class="pista">Arrastra un tornillo o una perilla para moverlo · toca ⓘ para conocer las partes</p>
+    <div class="zona-conocer">
+    <p id="conocer-banda" class="conocer-banda" hidden><span>Toca una parte para conocerla</span>
+      <button id="b-usar" type="button">Volver a Usar</button></p>
     <article id="ficha" class="ficha" hidden aria-live="polite">
       <h2 id="ficha-titulo"></h2>
       <dl class="ficha-lineas">
@@ -61,6 +64,7 @@
       </dl>
       <button id="ficha-cerrar" class="cerrar" type="button" aria-label="Cerrar ficha">×</button>
     </article>
+    </div>
     <p id="aviso" class="aviso" hidden role="alert"></p>
     <section id="pasos" class="pasos" hidden aria-live="polite" aria-label="Guía paso a paso">
       <p id="paso-num" class="paso-num">Paso 1 de 6</p>
@@ -77,6 +81,7 @@
     <nav class="acciones" aria-label="Acciones">
       <button id="b-guia" class="boton" type="button" aria-pressed="false">Guíame</button>
       <button id="b-luz" class="boton" type="button" aria-pressed="false">Prender luz</button>
+      <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es"><span aria-hidden="true">ⓘ</span></button>
       <button id="b-ocular" class="boton principal" type="button">Mirar por el ocular</button>
     </nav>
   </section>
@@ -119,16 +124,17 @@
     <div class="o-zona-mandos">
       <p id="ocular-pista" class="guia-texto" aria-live="polite"></p>
       <div class="o-3d">
-      <div id="lienzo-o" class="lienzo-o" aria-label="Controles del microscopio: arrastra un tornillo o perilla para moverlo"></div>
-      <div id="flecha" class="flecha" hidden aria-hidden="true">
-        <svg viewBox="0 0 80 80"><g class="arco"><path d="M22 62 A30 30 0 0 1 22 18" /><path class="punta" d="M12 24 L22 16 L30 27" /></g>
-          <circle class="anillo" cx="40" cy="40" r="22" /></svg>
-      </div>
+      <div id="lienzo-o" class="lienzo-o" aria-label="El microscopio visto de lado: se mueve con las perillas de abajo"></div>
       <p id="o-aviso" class="aviso o-aviso" hidden role="alert"></p>
+      </div>
+      <div id="consola" class="consola" role="group" aria-label="Perillas del microscopio"></div>
       <div class="o-barra">
         <button id="o-revolver-2" class="boton" type="button">Girar revólver</button>
         <button id="o-volver" class="boton principal" type="button">Volver al microscopio</button>
       </div>
+      <div id="flecha" class="flecha" hidden aria-hidden="true">
+        <svg viewBox="0 0 80 80"><g class="arco"><path d="M22 62 A30 30 0 0 1 22 18" /><path class="punta" d="M12 24 L22 16 L30 27" /></g>
+          <circle class="anillo" cx="40" cy="40" r="22" /></svg>
       </div>
     </div>
   </section>

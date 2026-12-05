@@ -281,3 +281,63 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 .o-fila { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .laminilla-btn.centrar::after { content: none; }
 #cajon-centrar { width: 100%; margin-top: 12px; }
+
+/* ---- vuelta de usabilidad en el cel (4 dic) — sin colores nuevos: solo variables del tema ---- */
+/* Usar / Conocer: ⓘ junto a Guíame y la luz; en «Conocer» una banda dice qué hacer y cómo volver */
+.acciones { grid-template-columns: 1fr 1fr 56px; }
+.boton.conocer { padding: 0; font-size: 26px; font-weight: 400; }
+.boton.conocer[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--anil); }
+.zona-conocer { position: absolute; left: 12px; right: 12px; bottom: calc(var(--abajo) + 134px); z-index: 3;
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.zona-conocer > * { pointer-events: auto; }
+.zona-conocer:has(.ficha:not([hidden])) { bottom: var(--abajo); }   /* la ficha va abajo, sobre los botones */
+.conocer-banda { margin: 0; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 14px;
+  background: var(--panel); border: 2px solid var(--anil); box-shadow: var(--sombra); font-size: 15px; font-weight: 700;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: subir .2s ease-out; }
+.conocer-banda span { flex: 1; }
+.conocer-banda span::before { content: "ⓘ "; color: var(--anil); }
+.conocer-banda button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--anil);
+  color: var(--papel); font: 600 14px var(--ui); cursor: pointer; touch-action: manipulation; }
+/* ficha compacta: tarjeta abajo, a lo más 1/3 del alto */
+.escena .ficha { position: relative; left: auto; right: auto; bottom: auto; max-height: 33vh; overflow-y: auto;
+  padding: 12px 52px 12px 14px; border-radius: 16px; }
+.escena .ficha::before { margin-bottom: 2px; font-size: 11px; }
+.escena .ficha h2 { font-size: 18px; }
+.escena .ficha .ficha-lineas { margin-top: 4px; gap: 4px; }
+.escena .ficha .ficha-lineas dt { font-size: 11px; }
+.escena .ficha .ficha-lineas dd { font-size: 14px; line-height: 1.3; }
+.escena .ficha .cerrar { top: 6px; right: 6px; }
+
+/* ocular: consola de perillas bajo el encuadre 3D (el 3D solo es referencia: no recibe toques) */
+.lienzo-o { pointer-events: none; }
+.o-zona-mandos .o-barra { position: static; flex: none; margin: 0 8px 8px; }
+.consola { flex: none; display: flex; justify-content: space-around; gap: 4px; padding: 4px 6px 6px; }
+.perilla { position: relative; display: grid; justify-items: center; gap: 2px; width: 80px; padding: 0; border: 0; background: none;
+  color: var(--tinta); font-family: var(--ui); touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.perilla:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset: 2px; border-radius: 12px; }
+.perilla svg { width: 80px; height: 80px; display: block; overflow: visible; }
+.perilla .marca { stroke: var(--tinta-3); stroke-width: 2; stroke-linecap: round; }
+.perilla .cuerpo { fill: var(--papel); stroke: var(--linea); stroke-width: 1.5; }
+.perilla .moleteado { stroke: var(--tinta-3); stroke-width: 2.2; stroke-linecap: round; opacity: .7; }
+.perilla .indice { stroke: var(--anil); stroke-width: 5; stroke-linecap: round; }
+.perilla .centro { fill: var(--linea); }
+.perilla[data-prendida="true"] .centro { fill: var(--anil); }
+.perilla .aro { fill: none; stroke: var(--coral); stroke-width: 4; opacity: 0; }
+.perilla.guiado .aro { opacity: 1; animation: latir 1.1s ease-in-out infinite; transform-origin: 50px 50px; }
+.perilla-nombre { font-size: 13px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.perilla-valor { font-size: 11px; font-weight: 600; color: var(--tinta-2); line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.perilla.activa svg { transform: scale(1.04); }
+.o-zona-mandos > .flecha { z-index: 4; }
+@media (min-aspect-ratio: 1/1) {
+  .zona-conocer, .zona-conocer:has(.ficha:not([hidden])) { left: auto; right: 20px; width: 300px; top: 168px; bottom: auto; }
+  .escena .ficha { top: auto; width: auto; max-height: calc(100vh - 380px); box-shadow: none; }
+  .acciones { grid-template-columns: 1fr 1fr 56px; }
+}
+.o-3d .o-aviso { top: 8px; }
+.perilla .cuerpo { fill: var(--anil-suave); }
+/* flecha sobre una perilla: arco alrededor del borde con el sentido de giro (horario = subir / abrir) */
+.flecha.en-perilla { width: 116px; height: 116px; margin: -58px 0 0 -58px; }
+.flecha.en-perilla[data-tipo="horario"] svg { transform: rotate(180deg); }
+.flecha.en-perilla[data-tipo="antihorario"] svg { transform: scaleX(-1); }
+/* con la ficha abierta (cubre los botones de abajo) no se asoman sus orillas */
+.escena:has(.ficha:not([hidden])) .acciones { visibility: hidden; }

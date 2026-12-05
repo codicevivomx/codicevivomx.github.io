@@ -97,6 +97,25 @@ async function probar(control, gesto, campo) {
   const despues = await evalua(`__demo.${campo}`), cam1 = await evalua("JSON.stringify(__demo.camara())");
   return { control, antes, despues, ok: antes !== despues && cam0 === cam1, camara_quieta: cam0 === cam1 };
 }
+// perillas de la consola del ocular (toques reales sobre el elemento)
+async function perillaEn(c) { return JSON.parse(await evalua(`JSON.stringify(__demo.perilla("${c}"))`)); }
+async function arrastrarCirculo(cx, cy, r, g0, g1, pasos = 12, espera = 700) {   // grados en pantalla (0 = derecha, 90 = abajo): g1 > g0 gira a la derecha
+  const pt = (g) => [cx + r * Math.cos(g * Math.PI / 180), cy + r * Math.sin(g * Math.PI / 180)];
+  await puntero("abajo", ...pt(g0));
+  for (let k = 1; k <= pasos; k++) { await puntero("mover", ...pt(g0 + (g1 - g0) * k / pasos)); await w(30); }
+  await puntero("arriba", ...pt(g1));
+  await w(espera);
+}
+async function probarPerilla(c, gesto, campo) {
+  const q = await perillaEn(c);
+  const antes = await evalua(`__demo.${campo}`), cam0 = await evalua("JSON.stringify(__demo.camara())");
+  if (gesto === "toque") await toque(q.x, q.y);
+  else if (gesto === "circulo") await arrastrarCirculo(q.x, q.y, q.r * 0.85, -90, 0);
+  else await arrastrar(q.x, q.y, gesto[0], gesto[1]);
+  const despues = await evalua(`__demo.${campo}`), cam1 = await evalua("JSON.stringify(__demo.camara())");
+  return { perilla: c, gesto: typeof gesto === "string" ? gesto : "vertical", antes, despues, ok: antes !== despues && cam0 === cam1, camara_quieta: cam0 === cam1 };
+}
+const guiada = async () => evalua("document.querySelector('.perilla.guiado')?.dataset.control || null");
 const res = [];
 
 if (!process.env.SOLO) {
@@ -119,15 +138,22 @@ res.push({ prueba: "salir del ocular", ok: (await evalua("__demo.modo()")) === "
 for (const [ancho, alto, movil, pre] of [[412, 915, true, "cel"], [1280, 720, false, "pc"]]) {
   MOVIL = movil;
   await vista(ancho, alto, movil, "index.html?captura=ocular-apagado", `${pre}-ocular-guia-interruptor.png`);
-  res.push({ prueba: `${pre}: guía con luz apagada`, guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.guia()")) === "interruptor" });
-  res.push({ ...(await probar("interruptor", "toque", "E.luz")), vista: pre });
+  res.push({ prueba: `${pre}: guía con luz apagada → perilla Luz`, guia: await evalua("__demo.guia()"), perilla: await guiada(), ok: (await evalua("__demo.guia()")) === "interruptor" && (await guiada()) === "intensidad" });
+  res.push({ ...(await probarPerilla("intensidad", "toque", "E.luz")), vista: pre });
   await w(300);
   await foto(`${pre}-ocular-guia-macro.png`);
-  res.push({ prueba: `${pre}: guía muy borroso`, guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.guia()")) === "macro" });
-  res.push({ ...(await probar("macro", [0, -110], "E.platina")), vista: pre });
-  res.push({ ...(await probar("micro", [0, -40], "E.micro")), vista: pre });
-  res.push({ ...(await probar("intensidad", [0, -40], "E.intensidad")), vista: pre });
-  res.push({ ...(await probar("diafragma", [40, 0], "E.diafragma")), vista: pre });
+  res.push({ prueba: `${pre}: guía muy borroso → perilla Macro con flecha`, guia: await evalua("__demo.guia()"), perilla: await guiada(), flecha: !(await evalua("document.getElementById('flecha').hidden")),
+    ok: (await evalua("__demo.guia()")) === "macro" && (await guiada()) === "macro" && !(await evalua("document.getElementById('flecha').hidden")) });
+  res.push({ ...(await probarPerilla("macro", [0, -110], "E.platina")), vista: pre });
+  res.push({ ...(await probarPerilla("micro", "circulo", "E.micro")), vista: pre });
+  res.push({ ...(await probarPerilla("intensidad", [0, -40], "E.intensidad")), vista: pre });
+  res.push({ ...(await probarPerilla("diafragma", "circulo", "E.diafragma")), vista: pre });
+  {   // el 3D de atrás no recibe toques
+    const r = JSON.parse(await evalua("JSON.stringify((() => { const b = document.querySelector('.o-3d').getBoundingClientRect(); return { x: b.x + b.width * 0.6, y: b.y + b.height * 0.5 }; })())"));
+    const e0 = await evalua("JSON.stringify([__demo.E.platina, __demo.E.micro, __demo.E.rev, __demo.camara()])");
+    await arrastrar(r.x, r.y, 0, -60); await toque(r.x, r.y);
+    res.push({ prueba: `${pre}: el 3D del ocular no recibe toques`, ok: e0 === (await evalua("JSON.stringify([__demo.E.platina, __demo.E.micro, __demo.E.rev, __demo.camara()])")) });
+  }
   await foto(`${pre}-ocular-tras-controles.png`);
 }
 // guía cerca del foco y enfocado (cel)
@@ -142,17 +168,16 @@ if (process.env.SOLO !== "muestras") {
 // inercia: un arrastre rápido sigue moviendo la platina después de soltar
 await abrir(412, 915, true, "index.html?captura=ocular-lejos");
 {
-  await camaraQuieta();
-  const p = await puntoDe("macro");
+  const p = await perillaEn("macro");
   // arrastre rápido con eventos de puntero en la página (los táctiles de CDP tardan ~300 ms cada uno sin GPU)
   const r = JSON.parse(await evalua(`new Promise(async (listo) => {
-    const el = document.querySelector(".lienzo-o canvas"), ev = (t, y) => el.dispatchEvent(new PointerEvent(t, { clientX: ${p.x}, clientY: y, pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true }));
+    const el = document.querySelector(".perilla[data-control=macro]"), ev = (t, y) => el.dispatchEvent(new PointerEvent(t, { clientX: ${p.x}, clientY: y, pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true }));
     const espera = (ms) => new Promise((r) => setTimeout(r, ms));
     ev("pointerdown", ${p.y}); for (let k = 1; k <= 5; k++) { await espera(16); ev("pointermove", ${p.y} - k * 14); } await espera(10); ev("pointerup", ${p.y} - 70);
     const a = __demo.E.platina; await espera(450); listo(JSON.stringify({ a, b: __demo.E.platina }));
   })`));
   const a = r.a, b = r.b;
-  res.push({ prueba: "inercia del macro al soltar", al_soltar: a, despues_400ms: b, ok: b > a });
+  res.push({ prueba: "inercia de la perilla Macro al soltar", al_soltar: a, despues_400ms: b, ok: b > a });
 }
 
 // ---------------------------------------------------------------- fichas en 3 líneas y «Guíame» (6 pasos) con toques reales
@@ -234,8 +259,7 @@ if (!process.env.SOLO || process.env.SOLO === "urgente") {
   // agarre del foco con el macro (4×): desde 3 mm abajo, subir de a poco hasta pasar por el foco
   await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=0");
   await evalua("__demo.E.platina = -0.003");
-  await camaraQuieta();
-  const pm = await puntoDe("macro");
+  const pm = await perillaEn("macro");
   let agarro = false;
   for (let k = 0; k < 12 && !agarro; k++) { await arrastrar(pm.x, pm.y, 0, -10, 2, 150); agarro = (await evalua("__demo.E.platina + __demo.E.micro")) === 0; }
   res.push({ prueba: "el macro agarra el foco al pasar cerca (4×)", platina: await evalua("__demo.E.platina"), ok: agarro });
@@ -243,14 +267,13 @@ if (!process.env.SOLO || process.env.SOLO === "urgente") {
   await foto("cel-agarre-foco.png");
   // gestos cruzados con toques reales
   await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=1");
-  await camaraQuieta();
-  const pmac = await puntoDe("macro"), cc = await centroDe("#campo");
+  const pmac = await perillaEn("macro"), cc = await centroDe("#campo");
   let p0 = await evalua("__demo.E.platina"), x0 = await evalua("__demo.E.carroX");
   await arrastrar(cc.x, cc.y, pmac.x - cc.x, pmac.y - cc.y, 10, 400);      // empieza en el campo y termina sobre el macro
   res.push({ prueba: "arrastre desde el campo: solo laminilla", ok: (await evalua("__demo.E.platina")) === p0 && (await evalua("__demo.E.carroX")) !== x0 });
   p0 = await evalua("__demo.E.platina"); x0 = await evalua("__demo.E.carroX");
   await arrastrar(pmac.x, pmac.y, cc.x - pmac.x, cc.y - pmac.y, 10, 600);  // empieza en el macro y termina sobre el campo
-  res.push({ prueba: "arrastre desde el macro: solo perilla", ok: (await evalua("__demo.E.platina")) !== p0 && (await evalua("__demo.E.carroX")) === x0 });
+  res.push({ prueba: "arrastre desde la perilla Macro: solo perilla", ok: (await evalua("__demo.E.platina")) !== p0 && (await evalua("__demo.E.carroX")) === x0 });
   await foto("cel-ocular-guia-arriba.png");
 }
 // ---------------------------------------------------------------- revólver: laminilla mejilla → girar 5 veces rápido → hoja →
@@ -290,6 +313,75 @@ if (!process.env.SOLO || process.env.SOLO === "revolver") {
   res.push({ prueba: "revólver: girar 4 veces rápido dentro del ocular", ...e2, ok: e2.rev === Math.round(e2.rev) && Math.abs(e2.revVis - e2.rev) < 0.01 && e2.velo < 0.1 && !e2.perdido });
   await foto("cel-revolver-ocular-tras-giros.png");
   res.push({ prueba: "revólver: errores en consola", errores: [...new Set(consola)].slice(0, 6), ok: consola.filter((c) => c.startsWith("ERROR")).length === 0 });
+}
+// ---------------------------------------------------------------- usabilidad (4 dic): arranque fijo, Usar / Conocer, consola
+if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
+  MOVIL = true;
+  const centro = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
+  const tocarSel = async (sel) => { const c = await centro(sel); await toque(c.x, c.y); };
+  const inicio = async () => JSON.parse(await evalua(`JSON.stringify({ rev: __demo.E.rev, revVis: __demo.E.revVis, luz: __demo.E.luz, platina: __demo.E.platina, estado: document.getElementById("estado").textContent,
+    vista: document.querySelector("#vistas [aria-pressed=true]")?.dataset.vista, camara: __demo.camara(), esperada: __demo.poseCompleta() })`));
+  const inicioOk = (e) => e.rev === 0 && e.revVis === 0 && !e.luz && e.estado === "Objetivo 4× · luz apagada" && e.vista === "completa" && JSON.stringify(e.camara) === JSON.stringify(e.esperada);
+  // 1) arranque en frío ×3 con «Empezar» tocado de verdad; la 3.ª arranca con la página casi sin alto (como dentro de una app) y luego crece
+  for (let n = 1; n <= 3; n++) {
+    await abrir(412, n === 3 ? 160 : 915, true, "index.html?captura=frio");
+    if (n === 3) await evalua("document.getElementById('empezar').click()"); else await tocarSel("#empezar");   // con 160 px el botón queda fuera de la pantalla
+    for (let i = 0; i < 40 && !(await evalua("document.getElementById('cargando').hidden")); i++) await w(300);
+    if (n === 3) { await w(500); await cdp("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 2.625, mobile: true }); }
+    await w(1500);
+    const e = await inicio();
+    res.push({ prueba: `arranque en frío ${n}${n === 3 ? " (sin alto al empezar)" : ""}`, ...e, ok: inicioOk(e) });
+    await foto(`cel-arranque-${n}.png`);
+  }
+  // 2) «Usar» (por defecto): tocar una parte no abre ficha; el interruptor prende; arrastrar el macro mueve sin ficha
+  await abrir(412, 915, true, "index.html?captura=inicio");
+  await camaraQuieta();
+  const puntoParte = async (nombre) => JSON.parse(await evalua(`JSON.stringify((() => { for (let y = 200; y < 760; y += 6) for (let x = 20; x < 392; x += 6)
+    if (__demo.parteEn(x, y) === "${nombre}" && __demo.parteEn(x + 5, y) === "${nombre}" && __demo.parteEn(x, y + 5) === "${nombre}" && document.elementFromPoint(x, y)?.tagName === "CANVAS") return { x, y }; return null; })())`));
+  const brazo = await puntoParte("micro_brazo");
+  await toque(brazo.x, brazo.y);
+  res.push({ prueba: "Usar: tocar el brazo no abre ficha", ok: await evalua("document.getElementById('ficha').hidden") });
+  await evalua("__demo.irA('luz', true)"); await w(300);
+  const sw = await probar("interruptor", "toque", "E.luz");
+  res.push({ prueba: "Usar: tocar el interruptor prende la luz, sin ficha", ...sw, ok: sw.ok && (await evalua("document.getElementById('ficha').hidden")) });
+  await evalua("__demo.irA('tornillos', true)"); await w(300);
+  const mc = await probar("macro", [0, -80], "E.platina");
+  res.push({ prueba: "Usar: arrastrar el macro mueve la platina, sin ficha", ...mc, ok: mc.ok && (await evalua("document.getElementById('ficha').hidden")) });
+  await foto("cel-modo-usar.png");
+  // 3) «Conocer»: ⓘ activo + banda; tocar una parte → ficha compacta (≤ 1/3 del alto); arrastrar no mueve controles; volver a Usar
+  await evalua("__demo.irA('completa', true)"); await w(300);
+  await tocarSel("#b-conocer"); await w(300);
+  res.push({ prueba: "Conocer: ⓘ activo y banda visible", ok: (await evalua("document.getElementById('b-conocer').getAttribute('aria-pressed')")) === "true" && !(await evalua("document.getElementById('conocer-banda').hidden")) });
+  await foto("cel-modo-conocer.png");
+  const brazo2 = await puntoParte("micro_brazo");
+  await toque(brazo2.x, brazo2.y);
+  const f = JSON.parse(await evalua("JSON.stringify((() => { const b = document.getElementById('ficha').getBoundingClientRect(), n = document.getElementById('conocer-banda').getBoundingClientRect(); return { titulo: document.getElementById('ficha-titulo').textContent, alto: Math.round(b.height), arriba: Math.round(n.top), visible: !document.getElementById('ficha').hidden }; })())"));
+  res.push({ prueba: "Conocer: tocar el brazo abre la ficha compacta", ...f, ok: f.visible && f.titulo === "Brazo" && f.alto <= 915 / 3 });
+  await foto("cel-conocer-ficha.png");
+  await evalua("__demo.irA('tornillos', true)"); await w(300);
+  const p0 = await evalua("__demo.E.platina"); const pmc = await puntoDe("macro");
+  await arrastrar(pmc.x, pmc.y, 0, -80);
+  res.push({ prueba: "Conocer: arrastrar sobre el macro no lo mueve (gira la cámara)", ok: (await evalua("__demo.E.platina")) === p0 });
+  await toque(pmc.x, pmc.y); await w(200);
+  res.push({ prueba: "Conocer: tocar el tornillo muestra su ficha", titulo: await evalua("document.getElementById('ficha-titulo').textContent"), ok: (await evalua("document.getElementById('ficha-titulo').textContent")) === "Tornillo macrométrico" });
+  await foto("cel-conocer-ficha-macro.png");
+  await tocarSel("#b-usar"); await w(300);
+  res.push({ prueba: "Volver a Usar: banda y ficha se cierran", ok: (await evalua("document.getElementById('b-conocer').getAttribute('aria-pressed')")) === "false" && (await evalua("document.getElementById('conocer-banda').hidden")) && (await evalua("document.getElementById('ficha').hidden")) });
+  await vista(1280, 720, false, "index.html?captura=ficha", "pc-conocer-ficha.png");
+  // 4) consola del ocular: guía en la perilla de cada paso, giro en círculo y vertical, captura de cada cosa
+  MOVIL = true;
+  await vista(412, 915, true, "index.html?captura=ocular-apagado", "cel-consola-luz.png");
+  await probarPerilla("intensidad", "toque", "E.luz"); await w(300);
+  await foto("cel-consola-macro.png");
+  const q = await perillaEn("macro");
+  for (let k = 0; k < 6; k++) await arrastrar(q.x, q.y, 0, -40, 4, 120);     // subir la platina a tirones verticales
+  res.push({ prueba: "consola: subir con la perilla Macro hasta cerca del foco", platina: await evalua("__demo.E.platina"), guia: await evalua("__demo.guia()"), perilla: await guiada() });
+  await foto("cel-consola-micro.png");
+  const qm = await perillaEn("micro");
+  await arrastrarCirculo(qm.x, qm.y, qm.r * 0.85, -90, 60, 14);               // en círculo a la derecha
+  res.push({ prueba: "consola: perilla Micro en círculo", micro: await evalua("__demo.E.micro"), guia: await evalua("__demo.guia()"), texto: await evalua("document.getElementById('ocular-pista').textContent") });
+  await foto("cel-consola-tras-micro.png");
+  await vista(1280, 720, false, "index.html?captura=ocular-lejos", "pc-consola.png");
 }
 for (const r of res) console.log("PRUEBA", JSON.stringify(r));
 if (consola.length) console.log("consola:", [...new Set(consola)].join(" | "));

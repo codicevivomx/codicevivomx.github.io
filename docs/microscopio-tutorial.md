@@ -90,11 +90,14 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
 ## Demo (rama `demo/microscopio`, 3 dic, sin push)
 - Página: `plantilla/interactivos/microscopio-demo/` (se publica sola: three r187 copiado, fuente local, rutas
   relativas). Modelo: `plantilla/modelos/microscopio/microscopio.glb` (`fuentes/exportar.sh`).
-- Cómo se usa: tocar una parte → ficha (para qué sirve / cómo se usa / error común); arrastrar tornillos, revólver
-  (encaja), perillas del carro, palanca del diafragma y perilla de luz; tocar el interruptor. Acercamientos:
-  Tornillos, Revólver, Platina, Luz, Vista completa. Ocular en vivo en la esquina.
-- «Mirar por el ocular»: la cámara viaja al ocular; campo grande + encuadre 3D de los controles; la guía resalta
-  en coral el control que conviene mover (interruptor → macro → micro → diafragma / intensidad).
+- Cómo se usa: modo «Usar» (por defecto): arrastrar tornillos, revólver (encaja), perillas del carro, palanca del
+  diafragma y perilla de luz; tocar el interruptor; nunca abre fichas. Modo «Conocer» (botón ⓘ, con la banda «Toca
+  una parte para conocerla» y «Volver a Usar»): tocar una parte → ficha compacta abajo (para qué sirve / cómo se usa /
+  error común). Acercamientos: Tornillos, Revólver, Platina, Luz, Vista completa. Ocular en vivo en la esquina.
+  Arranca siempre igual: 4×, luz apagada, vista completa en 3/4 (se reencuadra si la página cambia de tamaño).
+- «Mirar por el ocular»: la cámara viaja al ocular; campo grande + consola de 4 perillas grandes (Macro, Micro, Luz,
+  Diafragma; se giran en círculo o de arriba abajo, con inercia; tocar Luz la prende) + botón Revólver. El 3D de atrás
+  es solo referencia (gira a la par, sin toques). La guía resalta en coral la perilla que conviene mover.
 - «Guíame»: luz → 4× → subir la platina con el macro mirando de lado → enfocar con el micro → diafragma → 10×;
   cada paso se marca solo.
 - Cajón de laminillas: epidermis de cebolla (lugol), mucosa de la mejilla (azul de metileno, sin pared celular) y
