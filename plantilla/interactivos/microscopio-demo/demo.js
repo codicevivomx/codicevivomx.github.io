@@ -10,6 +10,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { MUESTRAS, TEJIDO, muestra, dibujarCampo } from "./celulas.js";
 import { materialNPR, contorno, materialRealce, uSolVista, LED_ON, LED_OFF, materiales, halo } from "./npr.js";
+import { alternarSonido, sonidoActivo, sonar, luzLED, vibrar } from "./sonido.js";
 
 const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(Math.max(v, a), b);
@@ -57,20 +58,20 @@ const E = {
   conocer: false,             // «Usar» (tocar mueve las piezas) o «Conocer» (tocar muestra la ficha)
 };
 const INICIAL = { luz: false, intensidad: 0.3, diafragma: 0.5, rev: 0, revVis: 0, revVel: 0, revT: 0, revInicio: 0, platina: -0.01, micro: 0,
-  carroX: 0, carroY: 0, arrastrandoRev: false, macroCrudo: -0.01 };
+  carroX: 0, carroY: 0, arrastrandoRev: false, macroCrudo: -0.01, revClic: true };
 const objActual = () => ((Math.round(E.rev) % 4) + 4) % 4;
 
 // ---------------------------------------------------------------- controles directos y sus zonas de toque
 // zonas: [x, y, z, radio] (esfera) o [x, y, z, radio, alto] (disco de eje Y), en el marco local del nodo (sobre su eje)
 const CONTROLES = {
-  macro: { nodo: "micro_tornillo_macro", zonas: [[0.026, 0, 0, 0.024], [-0.026, 0, 0, 0.024]] },
-  micro: { nodo: "micro_tornillo_micro", zonas: [[0.041, 0, 0, 0.016], [-0.041, 0, 0, 0.016]] },
-  revolver: { nodo: "micro_revolver", zonas: [[0, 0.012, 0, 0.04]] },
-  carroY: { nodo: "micro_carro_perilla_y", zonas: [[0, 0, 0, 0.017, 0.0095]] },      // discos apilados: no se enciman
-  carroX: { nodo: "micro_carro_perilla_x", zonas: [[0, -0.0005, 0, 0.023, 0.0095]] },   // más ancho: asoma debajo de la de arriba
-  diafragma: { nodo: "micro_diafragma_palanca", zonas: [[0.017, 0, 0.027, 0.013]] },
-  intensidad: { nodo: "micro_perilla_luz", zonas: [[0.006, 0, 0, 0.017]] },
-  interruptor: { nodo: "micro_interruptor", zonas: [[0.003, 0, 0, 0.016]] },
+  macro: { nodo: "micro_tornillo_macro", zonas: [[0.026, 0, 0, 0.029], [-0.026, 0, 0, 0.029]] },
+  micro: { nodo: "micro_tornillo_micro", zonas: [[0.043, 0, 0, 0.021], [-0.043, 0, 0, 0.021]] },
+  revolver: { nodo: "micro_revolver", zonas: [[0, 0.012, 0, 0.045]] },
+  carroY: { nodo: "micro_carro_perilla_y", zonas: [[0, 0, 0, 0.021, 0.0095]] },      // discos apilados: no se enciman
+  carroX: { nodo: "micro_carro_perilla_x", zonas: [[0, -0.0005, 0, 0.028, 0.0095]] },   // más ancho: asoma debajo de la de arriba
+  diafragma: { nodo: "micro_diafragma_palanca", zonas: [[0.017, 0, 0.027, 0.017]] },
+  intensidad: { nodo: "micro_perilla_luz", zonas: [[0.007, 0, 0, 0.022]] },
+  interruptor: { nodo: "micro_interruptor", zonas: [[0.004, 0, 0, 0.021]] },
 };
 const CON_INERCIA = new Set(["macro", "micro", "carroX", "carroY", "diafragma", "intensidad"]);
 
@@ -107,7 +108,7 @@ const VISTAS = {     // acercamientos: hacia dónde mira, desde qué dirección 
   luz: { t: [0.045, 0.06, 0.0], d: [1, 0.45, 0.6], tam: 0.15 },
 };
 // encuadre fijo de los controles mientras se mira por el ocular: lateral derecho y cercano
-const LATERAL = { t: [0.035, 0.06, -0.006], d: [1, 0.25, 0.3], caja: [0.19, 0.225] };   // caja: ancho y alto que deben caber (m)
+const LATERAL = { t: [0.043, 0.062, -0.008], d: [1, 0.25, 0.3], caja: [0.155, 0.165] };   // caja: ancho y alto que deben caber (m)
 let viaje = null, vistaNormal = "completa", orbitado = false, tInicio = 0;
 
 function distPara(tam) {
@@ -220,18 +221,32 @@ function aviso(t) {
   clearTimeout(temporizadorAviso);
   temporizadorAviso = setTimeout(() => { $("aviso").hidden = true; $("o-aviso").hidden = true; }, 3200);
 }
+let ultimoCrujido = 0;
 function moverPlatina(y) {
-  const max = OBJ[objActual()].max - E.micro;
-  if (y > max + 1e-9 && objActual() >= 2) aviso(`¡Alto! Con el ${OBJ[objActual()].aum}× usa solo el micrométrico: el objetivo casi toca la laminilla.`);
+  const max = OBJ[objActual()].max - E.micro, antes = E.platina;
   E.platina = limitar(y, PLATINA_MIN, max);
+  const tope = y >= max - 1e-9 ? max : y <= PLATINA_MIN + 1e-9 ? PLATINA_MIN : null;
+  if (tope !== null && Math.abs(antes - tope) > 1e-9) {           // llega al tope del tornillo
+    vibrar(10);
+    if (tope === max && objActual() >= 2) {                        // con 40× el objetivo toca la laminilla
+      aviso(`¡Alto! Con el ${OBJ[objActual()].aum}× usa solo el micrométrico: el objetivo tocó la laminilla.`);
+      if (performance.now() - ultimoCrujido > 1200) { ultimoCrujido = performance.now(); sonar.crujido(); }
+    }
+  }
   cambio();
 }
 function moverMicro(m) {
-  E.micro = limitar(m, -MICRO, Math.min(MICRO, OBJ[objActual()].max - E.platina));
+  const lo = -MICRO, hi = Math.min(MICRO, OBJ[objActual()].max - E.platina), antes = E.micro;
+  E.micro = limitar(m, lo, hi);
+  const tope = m >= hi - 1e-12 ? hi : m <= lo + 1e-12 ? lo : null;
+  if (tope !== null && Math.abs(antes - tope) > 1e-12) vibrar(10);
   cambio();
 }
+function clicRevolver() { E.revClic = true; sonar.revolver(); vibrar(10); }
 function encajarRevolver() {        // al soltar: encaja en el objetivo más cercano (el resorte da un rebotito)
   E.rev = Math.round(E.rev);
+  E.revClic = false;                 // el clic suena cuando el objetivo llega a su lugar
+  if (!animandoRev()) clicRevolver();
   const o = OBJ[objActual()];
   if (E.platina + E.micro > o.max) {
     E.platina = o.max - E.micro;
@@ -241,13 +256,13 @@ function encajarRevolver() {        // al soltar: encaja en el objetivo más cer
   cambio();
 }
 function animandoRev() { return Math.abs(E.revVis - E.rev) > 1e-3 || Math.abs(E.revVel) > 1e-3; }
-function terminarGiro() { E.revVis = E.rev; E.revVel = 0; E.revT = 0; E.revInicio = 0; cambio(); }
+function terminarGiro() { if (E.revClic === false) clicRevolver(); E.revVis = E.rev; E.revVel = 0; E.revT = 0; E.revInicio = 0; cambio(); }
 function siguienteObjetivo() {      // tocar el revólver o el botón: 4× → 10× → 40× → (pasa por el 100×) → 4×
   if (animandoRev() || E.arrastrandoRev) return;     // no se enciman dos giros
   E.rev += objActual() === 2 ? 2 : 1;
   encajarRevolver();
 }
-function luz(v = !E.luz) { E.luz = v; cambio(); }
+function luz(v = !E.luz) { if (v !== E.luz) sonar.interruptor(); E.luz = v; luzLED(v); cambio(); }
 
 // ---------------------------------------------------------------- UI
 function ficha(nombre) {
@@ -278,9 +293,6 @@ function sincronizarUI() {
   }
   $("ocular-info").textContent = `Objetivo ${o.aum}× · aumento total ${o.aum * 10}×`;
   for (const id of ["b-laminilla", "o-laminilla"]) { $(id).textContent = `Laminilla: ${MUESTRAS[E.muestra].corto}`; $(id).setAttribute("aria-label", `Cambiar laminilla (ahora: ${MUESTRAS[E.muestra].nombre})`); }
-  const r = { "r-macro": E.platina, "r-micro": E.micro, "r-int": E.intensidad, "r-diaf": E.diafragma };
-  for (const [id, v] of Object.entries(r)) if (document.activeElement !== $(id)) $(id).value = String(v);
-  $("r-macro").max = String(o.max);
   sincronizarPerillas();
 }
 let sucio = true;
@@ -320,6 +332,7 @@ function ponerMuestra(id) {
   if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); }
   if (animandoRev()) terminarGiro();
   E.muestra = id;
+  sonar.vidrio();                    // la laminilla se apoya en la platina
   muestra(id);
   centrarMuestra();
   document.querySelectorAll("#cajon [data-muestra]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.muestra === id)));
@@ -363,7 +376,7 @@ function estadoOptico() {
 // guía: qué control conviene mover y hacia dónde (sentido: +1 arriba/derecha, −1 abajo/izquierda)
 function guia(celulasVistas = 1) {
   const s = estadoOptico();
-  if (!E.luz) return { control: "interruptor", sentido: 0, texto: E.modo === "ocular" ? "Está oscuro: toca la perilla Luz para prender la luz." : "Está oscuro: toca el interruptor para prender la luz." };
+  if (!E.luz) return { control: "interruptor", sentido: 0, texto: "Está oscuro: toca el interruptor para prender la luz." };
   if (s.desalineado > 0.3) return { control: null, texto: "El revólver no está en posición: gíralo hasta que encaje." };
   if (s.b < 0.3) return { control: "intensidad", sentido: 1, texto: "Muy oscuro: sube la intensidad de la luz." };
   if (s.b > 1.55) return { control: "diafragma", sentido: -1, texto: "Demasiada luz, todo blanco: cierra un poco el diafragma." };
@@ -408,7 +421,6 @@ function guiaDelPaso(s) {           // la guía coral sigue al paso actual
   const p = PASOS[GUIA.paso];
   if (!p) return { control: null, texto: "¡Listo! Usaste el microscopio como en el laboratorio." };
   const enOcular = E.modo === "ocular";
-  if (enOcular && p.control === "interruptor") return { control: p.control, sentido: 0, texto: `Paso ${GUIA.paso + 1} de 6 · Toca la perilla Luz para prender la luz (con la intensidad baja).` };
   if (enOcular && p.control === "revolver") return { control: null, boton: "o-revolver-2", texto: `Paso ${GUIA.paso + 1} de 6 · Toca «Girar revólver».` };
   return { control: p.control, sentido: p.sentido(s), texto: enOcular ? `Paso ${GUIA.paso + 1} de 6 · ${p.texto}` : p.texto };
 }
@@ -448,10 +460,10 @@ function pintarOculares() {
   $("ocular-pista").textContent = guiaActual.texto;
   $("mini").setAttribute("aria-label", "Ocular en vivo: " + guiaActual.texto + " Toca para verlo grande.");
   for (const [c, r] of Object.entries(realces)) {
-    const ver = GUIA.activa && E.modo === "normal" && c === guiaActual.control;
+    const ver = (E.modo === "ocular" || (GUIA.activa && E.modo === "normal")) && c === guiaActual.control;
     for (const m of r.mallas) m.visible = ver;
   }
-  const pg = E.modo === "ocular" ? PERILLA_DE[guiaActual.control] : null;
+  const pg = E.modo === "ocular" ? PERILLA_DE[guiaActual.control] : null;   // también en «Controles alternativos»
   for (const [c, el] of Object.entries(perillas)) el.classList.toggle("guiado", c === pg);
 }
 
@@ -462,19 +474,8 @@ function colocarFlecha() {
   const flecha = E.modo === "ocular" ? $("flecha") : $("flecha-n");
   const otra = E.modo === "ocular" ? $("flecha-n") : $("flecha");
   otra.hidden = true;
-  if (E.modo === "ocular") {                         // sobre la perilla de la consola (un toque: basta su aro)
-    const el = perillas[PERILLA_DE[g.control]];
-    if (!el || g.sentido === 0) { flecha.hidden = true; return; }
-    const r = el.querySelector("svg").getBoundingClientRect(), base = flecha.parentElement.getBoundingClientRect();
-    flecha.hidden = false;
-    flecha.style.left = `${r.left - base.left + r.width / 2}px`;
-    flecha.style.top = `${r.top - base.top + r.height / 2}px`;
-    flecha.classList.add("en-perilla");
-    flecha.dataset.tipo = g.sentido > 0 ? "horario" : "antihorario";   // en la consola todas suben (o abren) girando a la derecha
-    return;
-  }
-  flecha.classList.remove("en-perilla");
-  if (E.modo !== "normal" || !GUIA.activa || !g.control || !zonas.length) { flecha.hidden = true; return; }
+  const ver = E.modo === "ocular" || (E.modo === "normal" && GUIA.activa);
+  if (!ver || !g.control || !zonas.length || $("alternativos")?.open) { flecha.hidden = true; return; }
   const z = zonas.find((x) => x.userData.control === g.control && x.getWorldPosition(new THREE.Vector3()).x >= 0) || zonas.find((x) => x.userData.control === g.control);
   const v = z.getWorldPosition(new THREE.Vector3()).project(camara);
   const r = renderer.domElement.getBoundingClientRect(), base = flecha.parentElement.getBoundingClientRect();
@@ -519,9 +520,9 @@ function conectarToques() {
   const el = renderer.domElement;
   // en captura: corre antes que OrbitControls; con el dedo en un control, la cámara no gira
   el.addEventListener("pointerdown", (ev) => {
-    if (E.modo !== "normal") return;               // en el ocular el 3D es solo referencia (se usa la consola)
+    if (E.modo === "viaje") return;
     if (performance.now() - tInicio < 500) return;   // el toque de «Empezar» no se cuela al revólver
-    const control = E.conocer ? null : controlEn(ev);  // «Conocer»: arrastrar solo gira la cámara
+    const control = E.conocer && E.modo === "normal" ? null : controlEn(ev);  // «Conocer»: arrastrar solo gira la cámara
     if (gesto) return;                     // otro dedo mientras ya hay un gesto: se ignora
     gesto = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, ux: ev.clientX, uy: ev.clientY, t: performance.now(), tu: performance.now(), vx: 0, vy: 0, control, movio: false };
     if (control === "macro") E.macroCrudo = E.platina;
@@ -559,7 +560,7 @@ function conectarToques() {
       return;                                          // «Usar»: mover nunca abre fichas
     }
     if (performance.now() - g.t > 700) return;
-    if (E.conocer) {                                   // «Conocer»: tocar una parte muestra su ficha
+    if (E.conocer && E.modo === "normal") {            // «Conocer»: tocar una parte muestra su ficha
       const parte = parteEn(ev);
       if (parte) ficha(parte); else $("ficha").hidden = true;
       return;
@@ -772,8 +773,17 @@ function ajustar() {
 }
 
 // estado inicial, siempre igual: 4×, luz apagada, platina abajo, vista completa en 3/4
+// trinquete: un diente cada 1/24 de vuelta de cualquiera de los dos tornillos; más seguido y fuerte si se gira rápido
+let dientesAnt = null;
+function trinquete() {
+  const d = [Math.floor(E.platina / 0.01 * 24), Math.floor(E.micro / 0.0002 * 24)];
+  if (dientesAnt) { const n = Math.abs(d[0] - dientesAnt[0]) + Math.abs(d[1] - dientesAnt[1]); if (n) sonar.trinquete(Math.min(1, n / 3)); }
+  dientesAnt = d;
+}
 function estadoInicial() {
   Object.assign(E, INICIAL);
+  luzLED(false);
+  dientesAnt = null;
   inercia = null;
   gesto = null;
   if (E.modo === "normal") irA("completa", true);
@@ -784,6 +794,7 @@ function iniciar() {
   if (iniciado) return;
   iniciado = true;
   tInicio = performance.now();
+  $("b-sonido").hidden = false;
   $("portada").hidden = true;
   $("escena").hidden = false;
   $("lienzo").appendChild(renderer.domElement);
@@ -851,6 +862,7 @@ function iniciar() {
         E.revVel = (E.revVel + (E.rev - E.revVis) * 0.11) * 0.74;
         E.revVis += E.revVel;
       }
+      if (E.revClic === false && Math.abs(E.revVis - E.rev) < 0.04) clicRevolver();   // clic al llegar a su lugar
       E.revInicio ||= t;                             // tope en tiempo real: encaja en ≤ 1.4 s aunque los cuadros sean lentos
       if ((Math.abs(E.revVis - E.rev) < 1e-4 && Math.abs(E.revVel) < 1e-4) || t - E.revInicio > 1400) terminarGiro();
       sucio = true;
@@ -859,9 +871,13 @@ function iniciar() {
     for (const id of ["o-revolver-2", "o-revolver"]) if ($(id).disabled !== girando) $(id).disabled = girando;
     if (sucio) {
       sucio = false;
+      trinquete();
       actualizarModelo();
       sincronizarUI();
       pintarOculares();
+    }
+    if (E.modo === "ocular" && guiaActual.control && realces[guiaActual.control]) {    // el realce coral pulsa
+      realces[guiaActual.control].material.uniforms.uGrosor.value = 0.0016 + 0.0012 * (0.5 + 0.5 * Math.sin(t / 220));
     }
     colocarFlecha();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
@@ -896,10 +912,13 @@ $("pasos-cerrar").addEventListener("click", () => abrirGuia(false));
 $("mini").addEventListener("click", () => abrirOcular());
 $("o-volver").addEventListener("click", () => cerrarOcular());
 document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
-$("r-macro").addEventListener("input", (e) => moverPlatina(parseFloat(e.target.value)));
-$("r-micro").addEventListener("input", (e) => { if (GUIA.activa) GUIA.usado.micro = true; moverMicro(parseFloat(e.target.value)); });
-$("r-int").addEventListener("input", (e) => { E.intensidad = parseFloat(e.target.value); cambio(); });
-$("r-diaf").addEventListener("input", (e) => { if (GUIA.activa) GUIA.usado.diafragma = true; E.diafragma = parseFloat(e.target.value); cambio(); });
+// sonido: el AudioContext se crea al tocar este botón (arranca silenciado)
+$("b-sonido").addEventListener("click", () => {
+  const v = alternarSonido();
+  $("b-sonido").dataset.activo = String(v);
+  $("b-sonido").setAttribute("aria-label", v ? "Silenciar" : "Activar sonido");
+  luzLED(E.luz);
+});
 
 // Solo para capturas y pruebas automáticas: ?captura=… (arranca sin la portada)
 const captura = new URLSearchParams(location.search).get("captura");

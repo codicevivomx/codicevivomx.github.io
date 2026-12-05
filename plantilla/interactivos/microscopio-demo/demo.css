@@ -341,3 +341,36 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 .flecha.en-perilla[data-tipo="antihorario"] svg { transform: scaleX(-1); }
 /* con la ficha abierta (cubre los botones de abajo) no se asoman sus orillas */
 .escena:has(.ficha:not([hidden])) .acciones { visibility: hidden; }
+
+/* ---- cambio de rumbo en el ocular (4 dic): se manipula el 3D; las perillas van en «Controles alternativos» ---- */
+.lienzo-o { pointer-events: auto; }
+.o-zona-campo { flex-basis: 45%; gap: 8px; }
+.campo { width: min(88vw, calc(45vh - 142px)); }
+/* el panel de alternativos se abre hacia abajo, sobre el 3D: el campo queda a la vista mientras se giran las perillas */
+.alternativos[open] .mandos { top: calc(100% + 8px); bottom: auto; max-height: 52vh; }
+.mandos .consola { padding: 2px 0 0; }
+.mandos .perilla { color: #eeece6; }
+.mandos .perilla .cuerpo { fill: rgba(255, 255, 255, .12); stroke: rgba(255, 255, 255, .18); }
+.mandos .perilla .marca, .mandos .perilla .moleteado { stroke: #8f8b80; }
+.mandos .perilla .indice { stroke: #fffdf8; }
+.mandos .perilla .centro { fill: rgba(255, 255, 255, .16); }
+.mandos .perilla[data-prendida="true"] .centro { fill: #fffdf8; }
+.mandos .perilla-valor { color: #c9c4b6; }
+
+/* botón de sonido: bocina con el trazo de los demás botones; raya diagonal si está silenciado */
+.sonido-btn { position: fixed; z-index: 30; top: var(--arriba); right: 136px; width: 44px; height: 44px; padding: 0; display: grid;
+  place-items: center; border-radius: 12px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta);
+  box-shadow: var(--sombra); cursor: pointer; touch-action: manipulation; }
+.sonido-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sonido-btn[data-activo="false"] .ondas { display: none; }
+.sonido-btn[data-activo="true"] .raya { display: none; }
+.sonido-btn:active { transform: scale(.96); }
+#app:has(#ocular:not([hidden])) .sonido-btn { right: 12px; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .12);
+  color: #eeece6; box-shadow: none; }
+@media (min-aspect-ratio: 1/1) {
+  .sonido-btn { right: 548px; top: 24px; }
+  #app:has(#ocular:not([hidden])) .sonido-btn { right: auto; left: 12px; top: 12px; }
+  .o-zona-campo { flex-basis: 56%; }
+  .campo { width: min(calc(100vh - 110px), 50vw); }
+}
+.alternativos[open] .mandos { background: #17181c; }

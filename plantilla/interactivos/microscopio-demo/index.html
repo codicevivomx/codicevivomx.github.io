@@ -98,22 +98,11 @@
       <button id="o-centrar" class="laminilla-btn oscuro centrar" type="button">Centrar muestra</button>
       <button id="o-laminilla" class="laminilla-btn oscuro" type="button" aria-haspopup="dialog">Laminilla: Cebolla</button>
       </div>
-      <details class="alternativos">
+      <details id="alternativos" class="alternativos">
         <summary>Controles alternativos</summary>
         <div class="mandos">
-          <label class="control">Platina · tornillo macrométrico
-            <input id="r-macro" type="range" min="-0.02" max="0.015" step="0.00005" value="-0.01">
-          </label>
-          <label class="control">Tornillo micrométrico (fino)
-            <input id="r-micro" type="range" min="-0.0003" max="0.0003" step="0.000002" value="0">
-          </label>
-          <label class="control">Intensidad de la luz
-            <input id="r-int" type="range" min="0" max="1" step="0.01" value="0.3">
-          </label>
-          <label class="control">Diafragma (cerrado ↔ abierto)
-            <input id="r-diaf" type="range" min="0" max="1" step="0.01" value="0.5">
-          </label>
-          <p class="ocular-nota">Arrastra la imagen para mover la laminilla.</p>
+          <div id="consola" class="consola" role="group" aria-label="Perillas del microscopio"></div>
+          <p class="ocular-nota">Gira cada perilla en círculo o arrastrándola hacia arriba o abajo. Arrastra la imagen para mover la laminilla.</p>
           <div class="fila">
             <button id="o-revolver" class="boton" type="button">Girar revólver</button>
             <button id="o-luz" class="boton" type="button">Prender luz</button>
@@ -124,10 +113,9 @@
     <div class="o-zona-mandos">
       <p id="ocular-pista" class="guia-texto" aria-live="polite"></p>
       <div class="o-3d">
-      <div id="lienzo-o" class="lienzo-o" aria-label="El microscopio visto de lado: se mueve con las perillas de abajo"></div>
+      <div id="lienzo-o" class="lienzo-o" aria-label="Controles del microscopio: arrastra un tornillo o perilla para moverlo"></div>
       <p id="o-aviso" class="aviso o-aviso" hidden role="alert"></p>
       </div>
-      <div id="consola" class="consola" role="group" aria-label="Perillas del microscopio"></div>
       <div class="o-barra">
         <button id="o-revolver-2" class="boton" type="button">Girar revólver</button>
         <button id="o-volver" class="boton principal" type="button">Volver al microscopio</button>
@@ -148,6 +136,12 @@
       <button id="cajon-cerrar" class="cerrar" type="button" aria-label="Cerrar el cajón">×</button>
     </div>
   </section>
+
+  <!-- sonido: arranca silenciado; siempre visible (vista normal y ocular) -->
+  <button id="b-sonido" class="sonido-btn" type="button" aria-label="Activar sonido" data-activo="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bocina" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="raya" d="M3.5 3.5l17 17" /></svg>
+  </button>
 
   <div id="cortina" class="cortina" hidden></div>
 

@@ -83,8 +83,8 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
 4. Vista por el ocular (página): ✔ en la demo (enfoque, diafragma, intensidad, carro invertido, aumentos).
 5. Las 3 muestras: ilustradas ✔ (dibujadas en canvas); reales (fotos con licencia o de la escuela) y deslizador
    ilustrada ↔ real, pendientes.
-6. Tutorial: «Guíame» en 6 pasos ✔ (versión corta del guion). Pendientes: los errores con consecuencia completos
-   (cargarlo de lado, estrellar la laminilla en 40×, empezar en 40×, dedo en la lente), sonidos, prueba en el cel
+6. Tutorial: «Guíame» en 6 pasos ✔ (versión corta del guion). Sonidos ✔ (4 dic). Pendientes: los errores con consecuencia completos
+   (cargarlo de lado, estrellar la laminilla en 40×, empezar en 40×, dedo en la lente), prueba en el cel
    real y presentación para el piloto.
 
 ## Demo (rama `demo/microscopio`, 3 dic, sin push)
@@ -95,9 +95,12 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   una parte para conocerla» y «Volver a Usar»): tocar una parte → ficha compacta abajo (para qué sirve / cómo se usa /
   error común). Acercamientos: Tornillos, Revólver, Platina, Luz, Vista completa. Ocular en vivo en la esquina.
   Arranca siempre igual: 4×, luz apagada, vista completa en 3/4 (se reencuadra si la página cambia de tamaño).
-- «Mirar por el ocular»: la cámara viaja al ocular; campo grande + consola de 4 perillas grandes (Macro, Micro, Luz,
-  Diafragma; se giran en círculo o de arriba abajo, con inercia; tocar Luz la prende) + botón Revólver. El 3D de atrás
-  es solo referencia (gira a la par, sin toques). La guía resalta en coral la perilla que conviene mover.
+- «Mirar por el ocular»: la cámara viaja al ocular; campo arriba (~45 % en cel) + 3D grande y cercano de tornillos,
+  perilla de luz, interruptor y diafragma, que se manejan con el dedo (zonas de agarre amplias). La guía resalta en coral
+  la pieza que conviene mover. «Controles alternativos»: 4 perillas (Macro, Micro, Luz, Diafragma) + revólver y luz.
+- Sonido (Web Audio, sintetizado, `sonido.js`): clic del revólver, trinquete de los tornillos, interruptor y zumbido del
+  LED, vidrio al cambiar laminilla, crujido al chocar con 40×. Arranca silenciado (botón de bocina siempre visible).
+  Vibración de 10 ms en cada encaje del revólver y en los topes del tornillo (si el cel la tiene).
 - «Guíame»: luz → 4× → subir la platina con el macro mirando de lado → enfocar con el micro → diafragma → 10×;
   cada paso se marca solo.
 - Cajón de laminillas: epidermis de cebolla (lugol), mucosa de la mejilla (azul de metileno, sin pared celular) y
