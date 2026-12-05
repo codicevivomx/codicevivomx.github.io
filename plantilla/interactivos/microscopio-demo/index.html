@@ -98,10 +98,15 @@
     <div class="o-zona-campo">
       <div class="campo">
         <canvas id="campo" width="800" height="800" aria-label="Lo que se ve por el ocular; arrástralo para mover la laminilla"></canvas>
+        <img id="foto" class="foto" alt="" hidden>
         <div id="velo" class="velo"></div>
         <div class="vineta"></div>
       </div>
+      <p id="foto-credito" class="foto-credito" aria-live="polite"></p>
       <p id="ocular-info" class="ocular-info">Objetivo 4× · aumento total 40×</p>
+      <div class="o-foto"><span aria-hidden="true">Dibujo</span>
+        <input id="o-foto" type="range" min="0" max="1" step="0.05" value="0" autocomplete="off" aria-label="Dibujo o foto real" aria-valuetext="Dibujo">
+        <span aria-hidden="true">Foto real</span></div>
       <div class="o-fila">
       <button id="o-centrar" class="laminilla-btn oscuro centrar" type="button">Centrar muestra</button>
       <button id="o-laminilla" class="laminilla-btn oscuro" type="button" aria-haspopup="dialog">Laminilla: Cebolla</button>

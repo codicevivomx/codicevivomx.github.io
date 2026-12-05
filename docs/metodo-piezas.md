@@ -65,9 +65,11 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
     guía coral con flecha); fichas en 3 líneas (para qué sirve / cómo se usa / error común); «Guíame» en 6 pasos;
     cajón de laminillas con 3 muestras dibujadas (cebolla, mejilla, hoja); estilos A/B y paleta añil y grana
     (claude.ai); versión sin internet para USB (`fuentes/empaquetar-usb.mjs` → `Documents\microscopio-usb`).
+  - Hecho (5 dic): modelo con más detalle (`microscopio-detalle.glb`, el anterior se conserva), laminillas más
+    reales y deslizador «Dibujo ↔ Foto real» con 5 fotos de Commons (créditos en `fotos/creditos.json`).
   - Pruebas: `fuentes/captura-demo.mjs` (cel emulado 412×915 y 1280×720, toques y arrastres reales).
   - Pendiente: celular real e iOS/Safari; elegir A o B; versión de doble clic sin servidor (necesita un empaquetador
-    como esbuild, no se pudo instalar); fotos reales de las muestras y deslizador ilustrada ↔ real; sonidos; bajar
+    como esbuild, no se pudo instalar); fotos reales que faltan (cebolla 4×, mejilla 4× y 10×, hoja 4×: de la escuela); bajar
     dc con atlas si se integra al taller.
 - Capturas: `laboratorio\capturas\{cronometro,computadora,altimetro,microscopio,lote-2-10c}\`.
 - Página: falta revisar en el cel el follaje nuevo y la mancha de sol.

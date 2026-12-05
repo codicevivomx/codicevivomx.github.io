@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const DEMO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos", "microscopio-demo");
 const SALIDA = process.argv[2] || join(tmpdir(), "microscopio-demo-capturas");
 mkdirSync(SALIDA, { recursive: true });
-const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp" };
+const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json" };
 const srv = createServer((q, r) => {
   const f = join(DEMO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
@@ -225,6 +225,21 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   res.push({ prueba: "selector en el ocular", muestra: await evalua("__demo.E.muestra"), ok: (await evalua("__demo.E.muestra")) === "hoja" });
   await w(400); await foto("cel-ocular-hoja.png");
   const ms = await evalua(`(() => { const c = document.getElementById("campo"); const t0 = performance.now(); for (let i = 0; i < 5; i++) { __demo.E.carroX += 0.0001; } return 0; })()`);
+  // foto real (estándar §5): con foto, el deslizador la muestra con su crédito; sin foto, solo dibujo
+  const fotoEstado = async (m, k, v) => {
+    await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}`);
+    await evalua(`(() => { const r = document.getElementById("o-foto"); r.value = ${v}; r.dispatchEvent(new Event("input")); })()`); await w(700);
+    return JSON.parse(await evalua(`JSON.stringify({ img: !document.getElementById("foto").hidden && document.getElementById("foto").complete && document.getElementById("foto").naturalWidth > 0,
+      opac: +document.getElementById("foto").style.opacity, desactivado: document.getElementById("o-foto").disabled,
+      enlaces: document.querySelectorAll("#foto-credito a").length, credito: document.getElementById("foto-credito").textContent })`));
+  };
+  let f = await fotoEstado("mejilla", 2, 1);
+  res.push({ prueba: "foto real: mejilla 40× con crédito", ...f, ok: f.img && f.opac === 1 && !f.desactivado && f.enlaces === 2 });
+  await foto("cel-foto-mejilla-40x.png");
+  f = await fotoEstado("mejilla", 0, 1);
+  res.push({ prueba: "foto real: sin foto a 4×, solo dibujo", ...f, ok: !f.img && f.desactivado && f.credito.includes("solo dibujo") });
+  f = await fotoEstado("hoja", 1, 0.5);
+  res.push({ prueba: "foto real: hoja 10× a la mitad", ...f, ok: f.img && f.opac === 0.5 && f.enlaces === 2 });
 }
 // estilo A (el B es el que queda por defecto): vista normal, ocular y cajón
 if (!process.env.SOLO) {
@@ -376,7 +391,7 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   res.push({ ...(await probarPerilla("macro", [0, -100], "E.platina")), prueba: "alternativos: perilla Macro vertical" });
   res.push({ ...(await probarPerilla("micro", "circulo", "E.micro")), prueba: "alternativos: perilla Micro en círculo" });
   res.push({ ...(await probarPerilla("diafragma", "circulo", "E.diafragma")), prueba: "alternativos: perilla Diafragma en círculo" });
-  res.push({ prueba: "alternativos: sin deslizadores", ok: (await evalua("document.querySelectorAll('#ocular input[type=range]').length")) === 0 });
+  res.push({ prueba: "alternativos: sin deslizadores", ok: (await evalua("document.querySelectorAll('#alternativos input[type=range]').length")) === 0 });   // el de «Dibujo ↔ Foto real» no es un control del microscopio
   await foto("cel-alternativos-tras-perillas.png");
   // 5) sonido (arranca silenciado; el AudioContext nace al tocar el botón) y vibración
   await abrir(412, 915, true, "index.html?captura=inicio");

@@ -81,8 +81,9 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
    tornillos de la platina, resorte de la pinza). Faltan fotos de un microscopio real de la secundaria como referencia.
 3. Laminilla + cajón de laminillas: ✔ en la demo (cajón con 3 muestras; la laminilla 3D va sin muestra).
 4. Vista por el ocular (página): ✔ en la demo (enfoque, diafragma, intensidad, carro invertido, aumentos).
-5. Las 3 muestras: ilustradas ✔ (dibujadas en canvas); reales (fotos con licencia o de la escuela) y deslizador
-   ilustrada ↔ real, pendientes.
+5. Las 3 muestras: ilustradas ✔ (dibujadas en canvas, con burbujas, basura, pliegues, grano y capa desenfocada, 5 dic);
+   reales ✔ parcial (5 dic): deslizador «Dibujo ↔ Foto real» con 5 fotos de Wikimedia Commons (cebolla 10× y 40×,
+   mejilla 40×, hoja 10× y 40×). Faltan cebolla 4×, mejilla 4× y 10× y hoja 4× (ahí solo dibujo): tomarlas en la escuela.
 6. Tutorial: «Guíame» en 6 pasos ✔ (versión corta del guion). Sonidos ✔ (4 dic). Pendientes: los errores con consecuencia completos
    (cargarlo de lado, estrellar la laminilla en 40×, empezar en 40×, dedo en la lente), prueba en el cel
    real y presentación para el piloto.
@@ -113,6 +114,16 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   cada paso se marca solo.
 - Cajón de laminillas: epidermis de cebolla (lugol), mucosa de la mejilla (azul de metileno, sin pared celular) y
   epidermis de hoja (envés, sin tinción; estomas), con lo que se ve a 4×, 10× y 40×.
+- Laminillas más reales (5 dic, `celulas.js`): burbujas de aire (borde negro grueso, centro claro), tamaños variables,
+  células encimadas, citoplasma granulado, capa desenfocada detrás, basura y pliegues en las orillas. Ficha de la
+  laminilla: «Error común: confundir una burbuja con una célula».
+- Foto real (5 dic, estándar §5): deslizador «Dibujo ↔ Foto real» bajo el campo del ocular grande; la foto se
+  desenfoca y se oscurece igual que el dibujo; crédito (autor, licencia, enlace) bajo el campo. Fotos en
+  `microscopio-demo/fotos/` (webp, ~300 KB en total) y créditos en `fotos/creditos.json` (también lo que falta). Solo
+  CC0, CC BY o CC BY-SA, verificadas en la página de cada archivo. La foto no se mueve con el carro.
+- Modelo con más detalle (5 dic): `microscopio-detalle.glb` (copa de hule, tornillos, patas, iris, condensador con
+  aro, grabados finos, logo «amoxtli», cable, desgaste). La constante `MODELO` en `demo.js` elige cuál cargar;
+  `microscopio.glb` se conserva. Se exporta con `fuentes/exportar-detalle.sh`. La portada no cambió.
 - Estilos A/B (selector) y paleta añil y grana: de claude.ai.
 - Sin internet: `node plantilla/modelos/microscopio/fuentes/empaquetar-usb.mjs` → `Documents\microscopio-usb`
   (LEEME.txt para el maestro; Windows: «Abrir microscopio (Windows).bat», que levanta un servidor local con

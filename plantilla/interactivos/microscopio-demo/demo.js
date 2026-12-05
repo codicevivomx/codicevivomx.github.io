@@ -609,6 +609,36 @@ function abrirGuia(v = true) {
   cambio();
 }
 
+// Foto real (estándar §5): deslizador «Dibujo ↔ Foto real» en el ocular grande, con su crédito debajo.
+// Si no hay foto para la muestra y el aumento, solo se ve el dibujo (lo que falta está anotado en fotos/creditos.json).
+const FOTO = { lista: {}, clave: null, pref: 0, img: $("foto"), rango: $("o-foto"), credito: $("foto-credito") };
+fetch("fotos/creditos.json").then((r) => r.json()).then((j) => { FOTO.lista = j.fotos || {}; FOTO.clave = null; cambio(); }).catch(() => {});
+FOTO.rango.addEventListener("input", () => { FOTO.pref = +FOTO.rango.value; FOTO.clave = null; cambio(); });
+function enlace(texto, url) {
+  const a = document.createElement("a");
+  a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = texto;
+  return a;
+}
+function pintarFoto(s, filtro) {
+  const o = OBJ[objActual()], f = FOTO.lista[`${E.muestra}-${o.clave}`], v = f ? FOTO.pref : 0;
+  const clave = [E.muestra, o.clave, !!f, v].join("|");
+  if (FOTO.clave !== clave) {
+    FOTO.clave = clave;
+    FOTO.rango.disabled = !f;
+    FOTO.rango.value = String(v);                          // sin foto: se ve en «Dibujo» (se recuerda la elección)
+    FOTO.rango.setAttribute("aria-valuetext", !f ? "Sin foto real para este aumento" : v === 0 ? "Dibujo" : v === 1 ? "Foto real" : `${Math.round(v * 100)} % foto real`);
+    if (f && !FOTO.img.src.endsWith(f.archivo)) FOTO.img.src = "fotos/" + f.archivo;
+    FOTO.img.hidden = !f || v === 0;
+    FOTO.img.style.opacity = String(v);
+    FOTO.img.alt = f && v > 0 ? `Foto real: ${MUESTRAS[E.muestra].nombre} a ${f.aumento_original}` : "";
+    const c = FOTO.credito; c.replaceChildren();
+    if (!f) c.textContent = `Sin foto real a ${o.aum}×: solo dibujo.`;
+    else if (v === 0) c.textContent = "Desliza hacia «Foto real» para ver una foto de verdad.";
+    else c.append(`Foto (${f.aumento_original}): ${f.autor} · `, enlace(f.licencia, f.licencia_url), " · ", enlace("Wikimedia Commons", f.enlace));
+  }
+  if (!FOTO.img.hidden) FOTO.img.style.filter = filtro;      // la foto también se desenfoca y se oscurece como el dibujo
+}
+
 let guiaActual = { control: null };
 function pintarOculares() {
   const s = estadoOptico();
@@ -628,6 +658,7 @@ function pintarOculares() {
     const px = oc.lienzo.getBoundingClientRect().width || 120;
     oc.lienzo.style.filter = `blur(${(s.blur * px / 300).toFixed(2)}px) brightness(${s.b.toFixed(3)}) contrast(${s.c.toFixed(3)})`;
     oc.velo.style.opacity = String(E.luz ? s.desalineado : 1);
+    if (i === 1) pintarFoto(s, oc.lienzo.style.filter);
   }
   evaluarPasos(s);
   guiaActual = GUIA.activa ? guiaDelPaso(s) : guia(vistas);

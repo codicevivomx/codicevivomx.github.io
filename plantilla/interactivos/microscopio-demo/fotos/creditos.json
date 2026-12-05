@@ -1,0 +1,68 @@
+{
+  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo el 5 dic 2026. Cambios hechos aquí: recorte cuadrado, reducción a 800 px (288 px la de cebolla 40×) y conversión a webp (sin metadatos EXIF).",
+  "fotos": {
+    "cebolla-10x": {
+      "archivo": "cebolla-10x.webp",
+      "titulo": "Living cells of onion epidermis (33605021164).jpg",
+      "autor": "Berkshire Community College Bioscience Image Library",
+      "licencia": "CC0 1.0",
+      "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Living_cells_of_onion_epidermis_(33605021164).jpg",
+      "aumento_original": "120×",
+      "tincion": "sin teñir (no es lugol)",
+      "cambios": "recorte cuadrado centrado, 800 px, webp"
+    },
+    "cebolla-40x": {
+      "archivo": "cebolla-40x.webp",
+      "titulo": "Zwiebelkern 400 jod.JPG",
+      "autor": "Zituba (Wikipedia en alemán)",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Zwiebelkern_400_jod.JPG",
+      "aumento_original": "400×",
+      "tincion": "yodo (lugol)",
+      "cambios": "recorte cuadrado sin la orilla blanca, webp; original de solo 352×288 px",
+      "nota": "Doble licencia GFDL / CC BY-SA 3.0: se usa CC BY-SA 3.0."
+    },
+    "mejilla-40x": {
+      "archivo": "mejilla-40x.webp",
+      "titulo": "Human Cheek Cells (Methylene Blue Stain).jpg",
+      "autor": "Fritzmann2002",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Human_Cheek_Cells_(Methylene_Blue_Stain).jpg",
+      "aumento_original": "400×",
+      "tincion": "azul de metileno",
+      "cambios": "recorte cuadrado centrado, 800 px, webp (sin datos GPS del original)"
+    },
+    "hoja-10x": {
+      "archivo": "hoja-10x.webp",
+      "titulo": "Phaseolus coccineus leaf epidermis and stomata 100x.jpg",
+      "autor": "ChrisInMilton",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Phaseolus_coccineus_leaf_epidermis_and_stomata_100x.jpg",
+      "aumento_original": "100×",
+      "tincion": "sin teñir; impresión de la epidermis en gel (no la hoja misma)",
+      "cambios": "recorte cuadrado a la derecha (quita la barra de escala), 800 px, webp"
+    },
+    "hoja-40x": {
+      "archivo": "hoja-40x.webp",
+      "titulo": "Phaseolus coccineus Leaf epidermis print with stomata 400x.jpg",
+      "autor": "ChrisInMilton",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Phaseolus_coccineus_Leaf_epidermis_print_with_stomata_400x.jpg",
+      "aumento_original": "400×",
+      "tincion": "sin teñir; impresión de la epidermis en gel (no la hoja misma)",
+      "cambios": "recorte cuadrado a la izquierda (quita la barra de escala), 800 px, webp"
+    }
+  },
+  "faltan": {
+    "cebolla-4x": "Las candidatas (aumento total 40×) traen números o retícula encima.",
+    "mejilla-4x": "No hay en Commons con licencia permitida.",
+    "mejilla-10x": "No hay en Commons con licencia permitida (todas son a 400×).",
+    "hoja-4x": "No hay en Commons con licencia permitida.",
+    "100x": "El 100× (aceite) muestra solo el dibujo."
+  }
+}
