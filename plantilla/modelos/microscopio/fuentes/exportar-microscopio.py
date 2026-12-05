@@ -8,6 +8,8 @@
 2. Deja solo el árbol «microscopio» (fuera mesa y cronómetro), quita los contornos (la página los dibuja) y cambia
    cada material NPR por uno simple con su color base y extras {cv_tipo, cv_gris}: la página arma el NPR en three.js.
    Nombres «micro_*» y pivotes (origen de cada nodo) sin cambio; Blender Z arriba → glTF Y arriba.
+
+Versión con detalle (exportar-detalle.sh): MICRO_GLB=<ruta del .glb> y MICRO_SIN_PORTADA=1 (la portada no cambia).
 """
 import os
 import sys
@@ -19,7 +21,8 @@ REPO = os.path.abspath(os.path.join(AQUI, "..", "..", "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "plantilla", "modelos", "kit"))
 import revision  # noqa: E402
 
-SALIDA_GLB = os.path.join(REPO, "plantilla", "modelos", "microscopio", "microscopio.glb")
+SALIDA_GLB = os.environ.get("MICRO_GLB") or os.path.join(REPO, "plantilla", "modelos", "microscopio", "microscopio.glb")
+SIN_PORTADA = os.environ.get("MICRO_SIN_PORTADA") == "1"
 PORTADA = os.path.join(REPO, "plantilla", "interactivos", "microscopio-demo", "portada.webp")
 os.makedirs(os.path.dirname(PORTADA), exist_ok=True)
 
@@ -39,15 +42,16 @@ otros = [o for o in bpy.data.objects if not bajo(o) and o.type in ("MESH", "EMPT
 
 # ---------------------------------------------------------------- 1. portada
 sc = bpy.context.scene
-for o in otros:
-    o.hide_render = True
-sc.render.film_transparent = True
-revision.camara_juego(micro, 720, direccion=revision.DIR_TALLER)
-sc.render.image_settings.file_format = "WEBP"
-sc.render.image_settings.color_mode = "RGBA"
-sc.render.image_settings.quality = 82
-sc.render.filepath = PORTADA
-bpy.ops.render.render(write_still=True)
+if not SIN_PORTADA:
+    for o in otros:
+        o.hide_render = True
+    sc.render.film_transparent = True
+    revision.camara_juego(micro, 720, direccion=revision.DIR_TALLER)
+    sc.render.image_settings.file_format = "WEBP"
+    sc.render.image_settings.color_mode = "RGBA"
+    sc.render.image_settings.quality = 82
+    sc.render.filepath = PORTADA
+    bpy.ops.render.render(write_still=True)
 
 # ---------------------------------------------------------------- 2. limpiar y exportar
 for o in otros:
@@ -65,6 +69,9 @@ MATS = {
     "grabado_blanco": ("F1F0EA", "plano", 0), "grabado_negro": ("1C1C21", "plano", 0),
     "surco_revolver": ("34363D", "plano", 0), "lente": ("16263D", "plano", 0), "led": ("FFE9B0", "led", 0),
     "vidrio_laminilla": ("D6EAF7", "vidrio", 0),
+    # versión con detalle (prueba_npr_microscopio_detalle.py)
+    "hule_toon": ("1F2024", "toon", 0), "crema_gastado": ("FFFAEE", "toon", 0), "negro_gastado": ("4A4D55", "toon", 0),
+    "grabado_crema": ("CDBE98", "plano", 0),
 }
 
 

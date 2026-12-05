@@ -10,6 +10,11 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { MUESTRAS, TEJIDO, muestra, dibujarCampo } from "./celulas.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "./npr.js";
+
+// Qué modelo carga la página (para volver atrás en una línea):
+//   "microscopio-detalle.glb" — con detalle (5 dic): copa de hule, tornillos, patas, iris, aro del condensador, logo, cable
+//   "microscopio.glb"         — el aprobado del 3 dic
+const MODELO = "microscopio-detalle.glb";
 import { alternarSonido, sonidoActivo, sonar, luzLED, vibrar } from "./sonido.js";
 
 const $ = (id) => document.getElementById(id);
@@ -996,7 +1001,7 @@ function iniciar() {
   conectarToques();
   conectarCampoGrande();
 
-  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load("microscopio.glb", (g) => {
+  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODELO, (g) => {
     escena.add(g.scene);
     prepararModelo(g.scene);
     estadoInicial();
