@@ -6,6 +6,9 @@
 //   - cebolla: epidermis teñida con lugol — «ladrillos» en hileras, pared celular gruesa, núcleo café.
 //   - mejilla: mucosa con azul de metileno — células planas irregulares, sueltas, núcleo azul, SIN pared celular.
 //   - hoja: epidermis del envés, sin tinción — células onduladas tipo rompecabezas y estomas (dos células oclusivas).
+// Como en una preparación real (5 dic): burbujas de aire (borde negro grueso, centro claro), células de tamaños
+// variables, citoplasma granulado, una capa de células desenfocada detrás (10× y 40×), basura (motas, fibras,
+// cristales, más en las orillas) y pliegues donde el tejido se dobló sobre sí mismo cerca de la orilla.
 
 function azar(semilla) {          // mulberry32: mismo dibujo siempre
   let a = semilla >>> 0;
@@ -31,10 +34,10 @@ function girado(x, y, giro) { return [x * Math.cos(giro) - y * Math.sin(giro), x
 function crearCebolla(r) {
   const GIRO = (11 * Math.PI) / 180, celulas = [];
   for (let y = -RY * 1.3; y < RY * 1.3;) {
-    const alto = 52 + r() * 22;
+    const alto = 44 + r() * 40;
     let x = -RX * 1.3 - r() * 300;
     while (x < RX * 1.3) {
-      const largo = 170 + r() * 170;
+      const largo = 140 + r() * 240 * (r() < 0.12 ? 1.6 : 1);
       const cx = x + largo / 2, cy = y + alto / 2;
       if (dentro(cx, cy)) {
         const j = () => (r() - 0.5) * 9;    // esquinas un poco chuecas (como el tejido real)
@@ -95,7 +98,7 @@ function crearMejilla(r) {
     for (let k = 0; k < n; k++) {
       const a = r() * Math.PI * 2, d = Math.sqrt(r()) * radioG;
       const cx = gx + Math.cos(a) * d, cy = gy + Math.sin(a) * d;
-      const R = 24 + r() * 16, lados = 9, giro = r() * Math.PI;
+      const R = 18 + r() * 28, lados = 9, giro = r() * Math.PI;
       const pts = Array.from({ length: lados }, (_, i) => {
         const t = giro + (i / lados) * Math.PI * 2, rr = R * (0.72 + r() * 0.42);
         return [cx + Math.cos(t) * rr * 1.08, cy + Math.sin(t) * rr * 0.9];
@@ -261,10 +264,195 @@ export const MUESTRAS = {
       "Estoma: dos células oclusivas en forma de frijol, abiertas o cerradas."],
   },
 };
+// ---------------------------------------------------------------- lo que tiene toda preparación real
+// Burbujas, basura y pliegues (coordenadas del mundo, ya giradas; los pliegues también en el marco de la muestra).
+const FASE = { cebolla: 1.3, mejilla: 0.6, hoja: 2.1 };
+const GRANO = { cebolla: "110, 70, 30", mejilla: "40, 70, 130", hoja: "80, 100, 50" };
+function orilla(ang, fase) { return 1 + 0.10 * Math.sin(ang * 5 + fase) + 0.06 * Math.sin(ang * 11 + 0.4); }
+function crearComunes(r, id, giro) {
+  const fase = FASE[id], aMundo = (x, y) => girado(x, y, giro);
+  const enOrilla = (k) => { const a = r() * Math.PI * 2, f = orilla(a, fase) * k; return [RX * f * Math.cos(a), RY * f * Math.sin(a)]; };
+  // burbujas de aire: pocas (una preparación bien hecha tiene algunas), casi todas chicas (8-450 µm de radio)
+  const burbujas = Array.from({ length: 26 }, () => {
+    const R = 8 * Math.pow(56, r() ** 2.6);
+    const [x, y] = r() < 0.7 ? enOrilla(Math.sqrt(r()) * 0.95) : [(r() * 2 - 1) * RX * 1.2, (r() * 2 - 1) * RY * 1.2];
+    const [wx, wy] = aMundo(x, y);
+    return { wx, wy, R, ex: 1 + (R > 120 ? (r() - 0.5) * 0.12 : 0), g: r() * Math.PI };
+  });
+  // basura: motas, fibras y cristales; 60 % hacia la orilla del tejido (desde donde ya llega el carro)
+  const basura = Array.from({ length: 520 }, () => {
+    const [x, y] = r() < 0.6 ? enOrilla(0.6 + r() * 0.5) : [(r() * 2 - 1) * RX * 1.15, (r() * 2 - 1) * RY * 1.15];
+    const [wx, wy] = aMundo(x, y), t = r();
+    if (t < 0.55) {                       // mota: polígono irregular oscuro
+      const R = 2 + r() ** 2 * 14, n = 6;
+      return { tipo: "mota", wx, wy, R, pts: Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, rr = R * (0.55 + r() * 0.6); return [Math.cos(a) * rr, Math.sin(a) * rr]; }) };
+    }
+    if (t < 0.85) {                       // fibra: hebra curva y delgada
+      const L = 40 + r() * 230, a = r() * Math.PI, c = (r() - 0.5) * L * 0.5;
+      return { tipo: "fibra", wx, wy, R: L / 2, a, c, w: 1.4 + r() * 2.6 };
+    }
+    const R = 3 + r() * 8;                // cristal: astilla angulosa
+    return { tipo: "cristal", wx, wy, R, pts: [[-R, -R * 0.3], [R * 0.2, -R * 0.8], [R, R * 0.1], [-R * 0.1, R * 0.7]].map(([u, v]) => [u * (0.8 + r() * 0.4), v * (0.8 + r() * 0.4)]) };
+  });
+  // pliegues: el tejido se dobló sobre sí mismo hacia la orilla (franja doble y una línea de doblez); al 60-70 % del
+  // trozo, que es hasta donde el carro deja llevar el centro del campo (limitarCarro en demo.js)
+  const pliegues = Array.from({ length: 4 }, () => {
+    const a = r() * Math.PI * 2, f = orilla(a, fase) * (0.6 + r() * 0.1);
+    const px = RX * f * Math.cos(a), py = RY * f * Math.sin(a);
+    let nx = -Math.cos(a) / RX, ny = -Math.sin(a) / RY;   // hacia adentro (normal de la elipse)
+    const nl = Math.hypot(nx, ny); nx /= nl; ny /= nl;
+    const [wx, wy] = aMundo(px, py);
+    return { px, py, nx, ny, ux: -ny, uy: nx, L: 600 + r() * 800, w: 90 + r() * 160, wx, wy };
+  });
+  return { burbujas, basura, pliegues };
+}
+
 const hechas = {};
 export function muestra(id) {             // se genera una sola vez (misma semilla: siempre el mismo dibujo)
-  if (!hechas[id]) hechas[id] = { id, ...MUESTRAS[id], ...MUESTRAS[id].crear(azar({ cebolla: 7, mejilla: 21, hoja: 33 }[id])) };
+  if (!hechas[id]) {
+    const base = MUESTRAS[id].crear(azar({ cebolla: 7, mejilla: 21, hoja: 33 }[id]));
+    hechas[id] = { id, ...MUESTRAS[id], ...base, ...crearComunes(azar({ cebolla: 107, mejilla: 121, hoja: 133 }[id]), id, base.giro) };
+  }
   return hechas[id];
+}
+
+// textura de granitos del citoplasma (una por color de tinción), en µm: 96 px = 48 µm
+const granos = {};
+function patronGrano(ctx, id) {
+  if (!granos[id]) {
+    const c = document.createElement("canvas"), r = azar(5);
+    c.width = c.height = 96;
+    const g = c.getContext("2d");
+    for (let k = 0; k < 170; k++) {
+      g.beginPath();
+      g.arc(r() * 96, r() * 96, 0.5 + r() * 1.1, 0, Math.PI * 2);
+      g.fillStyle = `rgba(${GRANO[id]}, ${(0.25 + r() * 0.5).toFixed(2)})`;
+      g.fill();
+    }
+    granos[id] = c;
+  }
+  const p = ctx.createPattern(granos[id], "repeat");
+  p.setTransform?.(new DOMMatrix().scale(0.5));
+  return p;
+}
+function caminoTejido(ctx, fase) {
+  ctx.beginPath();
+  for (let k = 0; k <= 120; k++) {
+    const a = (k / 120) * Math.PI * 2, f = orilla(a, fase);
+    ctx.lineTo(RX * f * Math.cos(a), RY * f * Math.sin(a));
+  }
+  ctx.closePath();
+}
+function pintarBurbuja(ctx, b) {
+  ctx.save();
+  ctx.translate(b.wx, b.wy);
+  ctx.rotate(b.g);
+  ctx.scale(b.ex, 1 / b.ex);
+  const R = b.R, g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.06);
+  g.addColorStop(0, "rgba(255, 255, 255, .55)");             // centro claro (la burbuja enfoca la luz)
+  g.addColorStop(0.55, "rgba(255, 255, 255, .22)");
+  g.addColorStop(0.68, "rgba(90, 90, 90, .3)");
+  g.addColorStop(0.78, "rgba(22, 22, 24, .92)");             // borde negro grueso (refracción en la orilla)
+  g.addColorStop(0.95, "rgba(14, 14, 16, .96)");
+  g.addColorStop(1, "rgba(30, 30, 30, 0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, R * 1.06, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();                                           // reflejo pequeño
+  ctx.arc(-R * 0.22, -R * 0.24, R * 0.1, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255, 255, 255, .7)";
+  ctx.fill();
+  ctx.restore();
+}
+function pintarBasura(ctx, s, b) {
+  if (b.R * 2 * s < 0.8) return;             // más chica que un píxel: no se ve
+  ctx.save();
+  ctx.translate(b.wx, b.wy);
+  if (b.tipo === "fibra") {
+    ctx.rotate(b.a);
+    ctx.beginPath();
+    ctx.moveTo(-b.R, 0);
+    ctx.quadraticCurveTo(0, b.c, b.R, 0);
+    ctx.strokeStyle = "rgba(95, 85, 72, .55)";
+    ctx.lineWidth = Math.max(b.w, 0.8 / s);
+    ctx.lineCap = "round";
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    b.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+    ctx.fillStyle = b.tipo === "mota" ? "rgba(70, 56, 42, .8)" : "rgba(48, 50, 56, .55)";
+    ctx.fill();
+    if (b.tipo === "cristal" && s > 0.3) { ctx.strokeStyle = "rgba(255, 255, 255, .5)"; ctx.lineWidth = 0.8 / s; ctx.stroke(); }
+  }
+  ctx.restore();
+}
+// capa desenfocada: otra capa de células más abajo, dibujada en un lienzo chico y ampliada (se ve borrosa; sin filtros)
+let lienzoAtras = null;
+function capaAtras(ctx, D, m, s, dx, dy, fov) {
+  const f = 6, d = Math.max(16, Math.round(D / f));
+  if (!lienzoAtras) lienzoAtras = document.createElement("canvas");
+  if (lienzoAtras.width !== d) { lienzoAtras.width = d; lienzoAtras.height = d; }
+  const c = lienzoAtras.getContext("2d");
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, d, d);
+  const sc = s / f, ox = dx + 37, oy = dy - 23;           // corrida y un poco girada respecto a la de arriba
+  c.translate(d / 2, d / 2);
+  c.scale(-sc, -sc);
+  c.translate(ox, oy);
+  c.rotate(m.giro + 0.06);
+  const lim = fov / 2 + 260, vis = m.celulas.filter((q) => Math.abs(q.wx + ox) < lim && Math.abs(q.wy + oy) < lim);
+  m.pintar(c, sc, vis, m, lim, ox, oy);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 0.3;
+  ctx.globalCompositeOperation = "multiply";               // se ve a través de las células de arriba
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(lienzoAtras, 0, 0, D, D);
+  ctx.restore();
+}
+// pliegue: el tejido se dobló sobre sí mismo; del lado de adentro de la línea de doblez queda una franja doble
+// (más oscura, con las células de abajo reflejadas encima) de orilla curva, que se adelgaza en las puntas
+function pintarPliegue(ctx, D, m, s, vis, p, lim, dx, dy) {
+  const { px, py, nx, ny, ux, uy, L, w } = p;
+  const A = [px - ux * L / 2, py - uy * L / 2], B = [px + ux * L / 2, py + uy * L / 2];
+  ctx.save();
+  ctx.beginPath();                              // franja doble: de la línea de doblez a una orilla curva
+  ctx.moveTo(...A);
+  ctx.lineTo(...B);
+  ctx.bezierCurveTo(px + ux * L * 0.3 + nx * w * 1.2, py + uy * L * 0.3 + ny * w * 1.2,
+    px - ux * L * 0.1 + nx * w * 0.8, py - uy * L * 0.1 + ny * w * 0.8, ...A);
+  ctx.closePath();
+  ctx.clip();
+  ctx.fillStyle = `rgba(${GRANO[m.id]}, .16)`;
+  ctx.fill();
+  const k = 2 * (px * nx + py * ny);           // reflejo por la línea de doblez
+  ctx.transform(1 - 2 * nx * nx, -2 * nx * ny, -2 * nx * ny, 1 - 2 * ny * ny, k * nx, k * ny);
+  ctx.globalAlpha = 0.5;
+  m.pintar(ctx, s, vis, m, lim, dx, dy);
+  ctx.restore();
+  ctx.beginPath();                              // orilla de la franja doble: delgada
+  ctx.moveTo(...B);
+  ctx.bezierCurveTo(px + ux * L * 0.3 + nx * w * 1.2, py + uy * L * 0.3 + ny * w * 1.2,
+    px - ux * L * 0.1 + nx * w * 0.8, py - uy * L * 0.1 + ny * w * 0.8, ...A);
+  ctx.strokeStyle = `rgba(${GRANO[m.id]}, .45)`;
+  ctx.lineWidth = Math.max(1.5, 0.8 / s);
+  ctx.stroke();
+  ctx.beginPath();                              // línea del doblez: oscura y gruesa, con un filo claro al lado
+  ctx.moveTo(...A);
+  ctx.lineTo(...B);
+  ctx.lineCap = "round";
+  ctx.strokeStyle = `rgba(${GRANO[m.id]}, .8)`;
+  ctx.lineWidth = Math.max(5, 2.5 / s);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(A[0] - nx * 4, A[1] - ny * 4);
+  ctx.lineTo(B[0] - nx * 4, B[1] - ny * 4);
+  ctx.strokeStyle = "rgba(255, 255, 255, .45)";
+  ctx.lineWidth = Math.max(2, 1 / s);
+  ctx.stroke();
 }
 
 // Campo de diámetro D px para un campo visual de `fov` µm, con la laminilla desplazada (dx, dy) µm por el carro.
@@ -283,10 +471,32 @@ export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0) {
   ctx.translate(D / 2, D / 2);
   ctx.scale(-s, -s);
   ctx.translate(dx, dy);
+  const lim = fov / 2 + 260, cerca = (o, extra = 0) => Math.abs(o.wx + dx) < lim + extra && Math.abs(o.wy + dy) < lim + extra;
+  ctx.save();
   ctx.rotate(m.giro);
-  const lim = fov / 2 + 260;
-  const vis = m.celulas.filter((c) => Math.abs(c.wx + dx) < lim && Math.abs(c.wy + dy) < lim);
+  const vis = m.celulas.filter((c) => cerca(c));
   m.pintar(ctx, s, vis, m, lim, dx, dy);
+  const cerca10 = fov <= 2000;                             // 10× y 40× (con 4× no se distingue y sería caro)
+  if (cerca10) capaAtras(ctx, D, m, s, dx, dy, fov);       // se adivina otra capa abajo, fuera de foco
+  if (cerca10 && m.id) {                                   // citoplasma granulado (solo sobre el tejido)
+    ctx.save();
+    caminoTejido(ctx, FASE[m.id]);
+    ctx.clip();
+    ctx.globalAlpha = fov > 1000 ? 0.3 : 0.55;
+    ctx.fillStyle = patronGrano(ctx, m.id);
+    const [cx, cy] = girado(-dx, -dy, -m.giro);           // centro del campo en el marco (girado) de la muestra
+    ctx.fillRect(cx - lim * 1.5, cy - lim * 1.5, lim * 3, lim * 3);
+    ctx.restore();
+  }
+  for (const p of m.pliegues || []) {
+    if (!cerca(p, p.L)) continue;
+    const r = p.L / 2 + p.w + 120;                       // con 4× el reflejo no se distingue: solo franja y doblez
+    const junto = cerca10 ? vis.filter((c) => Math.abs(c.wx - p.wx) < r && Math.abs(c.wy - p.wy) < r) : [];
+    pintarPliegue(ctx, D, m, s, junto, p, lim, dx, dy);
+  }
+  ctx.restore();
+  for (const b of m.basura || []) if (cerca(b, b.R)) pintarBasura(ctx, s, b);
+  for (const b of m.burbujas || []) if (cerca(b, b.R)) pintarBurbuja(ctx, b);
   ctx.restore();
   return vis.length;
 }

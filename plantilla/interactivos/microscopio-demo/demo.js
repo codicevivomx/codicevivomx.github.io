@@ -33,7 +33,7 @@ const FICHAS = {
   micro_objetivo_100x: ["Objetivo 100×", "Aumento máximo: 10 × 100 = 1000× en total.", "Lleva una gota de aceite de inmersión sobre la laminilla (nivel prepa).", "Usarlo sin aceite: la imagen se ve borrosa y oscura."],
   micro_platina: ["Platina", "Sostiene la laminilla sobre el orificio por donde pasa la luz.", "Súbela o bájala con los tornillos de enfoque.", "Subirla mirando por el ocular: el objetivo puede chocar con la laminilla."],
   micro_pinza: ["Pinza", "Sujeta la laminilla para que no se mueva.", "Ábrela, apoya la laminilla contra la mordaza y suéltala con cuidado.", "Soltarla de golpe: la laminilla se puede romper."],
-  micro_laminilla: ["Laminilla", "Vidrio delgado donde va la muestra.", "Ponla con la muestra centrada sobre el orificio de la platina.", "Tocar el centro con los dedos: las huellas se ven al mirar."],
+  micro_laminilla: ["Laminilla", "Vidrio delgado donde va la muestra.", "Ponla con la muestra centrada sobre el orificio de la platina.", "Confundir una burbuja con una célula: la burbuja es redonda, de borde negro grueso y centro claro."],
   micro_carro: ["Carro", "Mueve la laminilla con precisión para recorrer la muestra.", "Usa sus dos perillas: una para cada dirección.", "Olvidar que la imagen se mueve al revés y buscar hacia el otro lado."],
   micro_carro_perilla_x: ["Perilla del carro (X)", "Mueve la laminilla a la izquierda y a la derecha.", "Arrástrala de lado; la imagen se mueve al lado contrario.", "Girarla rápido con aumento alto: la muestra se sale del campo."],
   micro_carro_perilla_y: ["Perilla del carro (Y)", "Mueve la laminilla hacia adelante y hacia atrás.", "Arrástrala de lado; la imagen se mueve al revés.", "Moverla sin mirar: pierdes la zona que estabas viendo."],
