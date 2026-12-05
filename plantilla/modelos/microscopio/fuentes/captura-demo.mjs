@@ -455,8 +455,13 @@ if (!process.env.SOLO || process.env.SOLO === "recorrido") {
     z = document.querySelector(".zona-conocer").getBoundingClientRect(), lado = z.left > innerWidth / 2;
     return { sel: __demo.seleccion(), titulo: document.getElementById("ficha-titulo").textContent, num: document.getElementById("rec-num").textContent,
       etiqueta: et.hidden ? null : et.textContent, etiquetaDentro: !et.hidden && b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight,
+      tapa: (() => { const q = __demo.rectSeleccion(); if (!q || et.hidden) return null; const ix = Math.max(0, Math.min(b.right, q.x1) - Math.max(b.left, q.x0)), iy = Math.max(0, Math.min(b.bottom, q.y1) - Math.max(b.top, q.y0)); return +(ix * iy / (b.width * b.height)).toFixed(2); })(),
+      lineaVisible: (() => { const sv = document.getElementById("etiqueta-linea"); return !sv.hasAttribute("hidden") && getComputedStyle(sv).display !== "none" && sv.getBoundingClientRect().width > 0; })(),
+      linea: (() => { const l = document.querySelector("#etiqueta-linea line"); return Math.round(Math.hypot(l.x2.baseVal.value - l.x1.baseVal.value, l.y2.baseVal.value - l.y1.baseVal.value)); })(),
+      enfoque: getComputedStyle(document.querySelector(".barra")).display === "none" && getComputedStyle(document.getElementById("vistas")).display === "none",
       pieza: c && [Math.round(c.x), Math.round(c.y)], piezaVisible: !!c && c.x > 0 && c.x < innerWidth && c.y > 0 && (lado ? c.y < innerHeight : c.y < z.top) }; })())`));
-  const parteOk = (r, i, nombre) => r.sel === nombre && r.num === `Parte ${i + 1} de 22` && r.etiqueta === r.titulo && r.etiquetaDentro && r.piezaVisible;
+  const parteOk = (r, i, nombre) => r.sel === nombre && r.num === `${i + 1} de 22` && r.etiqueta === r.titulo && r.etiquetaDentro && r.piezaVisible && r.lineaVisible && r.linea >= 16 && (r.tapa === null || r.tapa <= 0.25);
+  const tapadas = [];
   // Conocer al tocar (sin recorrido): resaltado + etiqueta
   MOVIL = true;
   await abrir(412, 915, true, "index.html?captura=inicio");
@@ -477,7 +482,10 @@ if (!process.env.SOLO || process.env.SOLO === "recorrido") {
       const r = await revisar(); orden.push(r.sel);
       const nombre = JSON.parse(await evalua("JSON.stringify(__demo.recorrido())")).parte;
       if (!parteOk(r, i, nombre)) malas.push({ i, ...r });
-      if (["micro_ocular", "micro_condensador", "micro_base"].includes(nombre) && modo !== "teclado") await foto(`${pre}-recorrido-${nombre.replace("micro_", "")}.png`);
+      if (r.tapa > 0) tapadas.push(`${pre}/${modo} ${nombre.replace("micro_", "")} ${r.tapa}`);
+      if (i === 0) res.push({ prueba: `recorrido ${pre}: modo enfoque`, enfoque: r.enfoque, ok: movil ? r.enfoque : !r.enfoque });
+      if (process.env.HOJA) await foto(`hoja-${pre}-${String(i + 1).padStart(2, "0")}.png`);
+      if (["micro_objetivo_40x", "micro_condensador", "micro_base"].includes(nombre) && modo !== "teclado") await foto(`${pre}-recorrido-${nombre.replace("micro_", "")}.png`);
       if (i < 21) { if (modo === "teclado") await tecla("ArrowRight"); else { const s2 = await centroEl("#rec-sig"); await toque(s2.x, s2.y); } }
     }
     res.push({ prueba: `recorrido ${pre} (${modo}): 22 partes en orden, resaltadas, con etiqueta y ficha`, malas, orden: orden.map((x) => x.replace("micro_", "")).join(" → "), ok: malas.length === 0 && orden.length === 22 });
@@ -485,11 +493,12 @@ if (!process.env.SOLO || process.env.SOLO === "recorrido") {
     if (modo === "teclado") { await tecla("ArrowLeft"); await quieto(); }
     else { const a2 = await centroEl("#rec-ant"); await toque(a2.x, a2.y); await quieto(); }
     res.push({ prueba: `recorrido ${pre} (${modo}): Siguiente se apaga al final y Anterior regresa`, fin, ahora: await evalua("__demo.recorrido().i"), ok: fin.sig && fin.i === 21 && (await evalua("__demo.recorrido().i")) === 20 });
-    if (modo === "teclado") await tecla("Escape"); else { const sx = await centroEl("#rec-salir"); await toque(sx.x, sx.y); }
+    if (modo === "teclado") await tecla("Escape"); else { const sx = await centroEl("#ficha-cerrar"); await toque(sx.x, sx.y); }
     await w(1200);
     const fuera = JSON.parse(await evalua("JSON.stringify({ activo: __demo.recorrido().activo, sel: __demo.seleccion(), ficha: document.getElementById('ficha').hidden, etiqueta: document.getElementById('etiqueta').hidden, banda: !document.getElementById('conocer-banda').hidden })"));
     res.push({ prueba: `recorrido ${pre} (${modo}): salir`, ...fuera, ok: !fuera.activo && !fuera.sel && fuera.ficha && fuera.etiqueta && fuera.banda });
   }
+  res.push({ prueba: "recorrido: etiquetas que tocan la caja de su pieza (≤ 25 % permitido)", tapadas, ok: true });
   res.push({ prueba: "recorrido: errores en consola", ok: consola.filter((c) => c.startsWith("ERROR")).length === 0 });
 }
 for (const r of res) console.log("PRUEBA", JSON.stringify(r));

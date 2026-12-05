@@ -93,9 +93,14 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
 - Cómo se usa: modo «Usar» (por defecto): arrastrar tornillos, revólver (encaja), perillas del carro, palanca del
   diafragma y perilla de luz; tocar el interruptor; nunca abre fichas. Modo «Conocer» (botón ⓘ, con la banda «Toca
   una parte para conocerla» y «Volver a Usar»): tocar una parte → ficha compacta abajo (para qué sirve / cómo se usa /
-  error común); la parte se ilumina en color de realce (contorno + brillo que pulsa) y una etiqueta con su nombre la
-  señala con una línea fina. «Conocer las partes»: recorrido de las 22 partes de arriba abajo, con la cámara viajando a
-  cada una; Anterior / Siguiente, «Parte N de 22», salir con × (teclado: ← → y Esc).
+  error común); la parte conserva su color con un contorno de realce que pulsa y respeta la profundidad, y el resto se
+  atenúa (menos saturación y contraste, sin transparencias; uniforme `uAtenuar` en npr.js). La laminilla (vidrio) se
+  resalta con sus aristas. Una etiqueta con su nombre va al lado de la pieza (derecha o izquierda si cabe; si no, arriba
+  o abajo, donde no tape otra pieza) con una línea visible hasta un punto sobre la pieza (estándar §11).
+  «Conocer las partes»: recorrido de las 22 partes de arriba abajo, con la cámara viajando a cada una (un poco lejos,
+  con contexto; ángulos que dejan a la vista condensador, diafragma, LED y objetivo 40×). Anterior / «N de 22» /
+  Siguiente van en la cabecera de la ficha, una sola × para salir (teclado: ← → y Esc). En cel vertical, modo enfoque:
+  se esconden título, A/B, laminilla y acercamientos.
   Acercamientos: Tornillos, Revólver, Platina, Luz, Vista completa. Ocular en vivo en la esquina.
   Arranca siempre igual: 4×, luz apagada, vista completa en 3/4 (se reencuadra si la página cambia de tamaño).
 - «Mirar por el ocular»: la cámara viaja al ocular; campo arriba (~45 % en cel) + 3D grande y cercano de tornillos,

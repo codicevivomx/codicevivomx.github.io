@@ -9,7 +9,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { MUESTRAS, TEJIDO, muestra, dibujarCampo } from "./celulas.js";
-import { materialNPR, contorno, materialRealce, uSolVista, LED_ON, LED_OFF, materiales, halo } from "./npr.js";
+import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "./npr.js";
 import { alternarSonido, sonidoActivo, sonar, luzLED, vibrar } from "./sonido.js";
 
 const $ = (id) => document.getElementById(id);
@@ -287,11 +287,12 @@ function modoConocer(v = !E.conocer) {
 }
 
 // ---------------------------------------------------------------- Conocer: resaltado + etiqueta, y recorrido de las 22 partes
-// (docs/estandar-instrumentos.md §1). La parte tocada se ilumina con el color de realce de la guía (contorno + brillo
-// suave que pulsa y se ve aunque otra pieza la tape) y una etiqueta con su nombre la señala con una línea fina.
+// (docs/estandar-instrumentos.md §1 y §11). La parte tocada conserva su color con el contorno de realce de la guía (que
+// respeta la profundidad: nada se traspasa); el resto se atenúa (menos saturación y contraste, sin transparencia).
+// Una etiqueta con su nombre va al lado de la pieza, nunca encima, unida con una línea fina.
 const ORDEN = Object.keys(FICHAS);        // las fichas ya van de arriba abajo: ocular → … → base (22)
 const DIR_PARTE = {                        // desde dónde se mira cada parte en el recorrido (por defecto, 3/4 desde arriba)
-  micro_revolver: [0.35, 0.3, 1], micro_objetivo_4x: [0.35, 0.2, 1], micro_objetivo_10x: [0.35, 0.2, 1], micro_objetivo_40x: [0.6, 0.2, 1],
+  micro_revolver: [0.35, 0.3, 1], micro_objetivo_4x: [0.35, 0.2, 1], micro_objetivo_10x: [0.35, 0.2, 1], micro_objetivo_40x: [1, 0.2, 0],
   micro_objetivo_100x: [-0.3, 0.2, 1], micro_platina: [0.5, 1.1, 1], micro_pinza: [0.5, 1.1, 1], micro_laminilla: [0.5, 1.2, 1],
   micro_carro: [0.6, 0.9, 1], micro_carro_perilla_x: [1, 0.3, 0.6], micro_carro_perilla_y: [1, 0.3, 0.6],
   micro_condensador: [1, 0.1, 0.7], micro_diafragma_palanca: [1, 0.12, 0.7], micro_tornillo_macro: [1, 0.3, 0.55],
@@ -299,15 +300,7 @@ const DIR_PARTE = {                        // desde dónde se mira cada parte en
   micro_brazo: [1, 0.45, -0.25],
 };
 const matSel = materialRealce();
-const matBrillo = new THREE.ShaderMaterial({
-  vertexShader: `varying vec3 vN, vV;
-    void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); mv.xyz += normalize(normalMatrix * normal) * 0.0003;
-      vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
-  fragmentShader: `uniform vec3 uColor; uniform float uOpacidad; varying vec3 vN, vV;
-    void main() { float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.0); gl_FragColor = vec4(uColor, uOpacidad * (0.35 + 0.65 * f)); }`,
-  uniforms: { uColor: { value: matSel.uniforms.uColor.value }, uOpacidad: { value: 0.3 } },
-  transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
-});
+const matSelVidrio = new THREE.LineBasicMaterial({ color: matSel.uniforms.uColor.value });
 let seleccion = null;
 function seleccionar(nombre) {
   if (seleccion?.nombre === nombre) return;
@@ -316,10 +309,22 @@ function seleccionar(nombre) {
   if (!raiz) return;
   const base = [];
   raiz.traverse((o) => { if (o.isMesh && o.material.userData?.tipo && parteDe(o) === nombre) base.push(o); });   // sin las piezas hijas
-  const extras = [];
+  const extras = [], propios = new Map();
   for (const o of base) {
-    const c = contorno(o, 0.0015, matSel); c.renderOrder = 3; extras.push(c);
-    const b = new THREE.Mesh(o.geometry, matBrillo); b.raycast = () => {}; b.renderOrder = 4; o.add(b); extras.push(b);
+    if (o.material.userData.tipo === "vidrio") {      // vidrio: el casco se vería como fantasma a través; solo sus aristas
+      const l = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), matSelVidrio);
+      l.renderOrder = 3; o.add(l); extras.push(l);
+    } else { const c = contorno(o, 0.0015, matSel); c.renderOrder = 3; extras.push(c); }
+    if (o.material.isShaderMaterial) {               // copia del material sin atenuar (los materiales se comparten entre piezas)
+      if (!propios.has(o.material)) {
+        const m = o.material.clone();
+        m.uniforms.uSol = uSolVista;
+        m.uniforms.uAtenuar = { value: 0 };
+        propios.set(o.material, m);
+      }
+      o.userData.materialOriginal = o.material;
+      o.material = propios.get(o.material);
+    }
   }
   seleccion = { nombre, base, extras };
   $("etiqueta").textContent = FICHAS[nombre][0];
@@ -327,10 +332,20 @@ function seleccionar(nombre) {
 }
 function quitarSeleccion() {
   if (!seleccion) return;
-  for (const o of seleccion.extras) o.parent?.remove(o);
+  for (const o of seleccion.extras) { o.parent?.remove(o); if (o.isLineSegments) o.geometry.dispose(); }
+  for (const o of seleccion.base) if (o.userData.materialOriginal) { o.material.dispose(); o.material = o.userData.materialOriginal; delete o.userData.materialOriginal; }
   seleccion = null;
   $("etiqueta").hidden = true;
-  $("etiqueta-linea").hidden = true;
+  $("etiqueta-linea").toggleAttribute("hidden", true);   // es <svg>: .hidden no existe en SVGElement
+}
+function rectPantalla(caja, r) {          // proyección de las 8 esquinas de la caja (px del lienzo)
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    const v = new THREE.Vector3(i & 1 ? caja.max.x : caja.min.x, i & 2 ? caja.max.y : caja.min.y, i & 4 ? caja.max.z : caja.min.z).project(camara);
+    const x = (v.x + 1) / 2 * r.width, y = (1 - v.y) / 2 * r.height;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  return { x0, y0, x1, y1 };
 }
 function cajaSeleccion() {
   const caja = new THREE.Box3();
@@ -340,37 +355,67 @@ function cajaSeleccion() {
 // zona libre de la pantalla para la pieza (debajo de la barra de acercamientos y arriba de la ficha), en px del lienzo
 function zonaLibre() {
   const r = renderer.domElement.getBoundingClientRect();
-  const v = $("vistas").getBoundingClientRect();
-  const arriba = v.left >= r.right - 1 ? Math.max(0, document.querySelector(".barra h1").getBoundingClientRect().bottom - r.top + 12) : Math.max(0, v.bottom - r.top + 8);
+  let arriba = 0;
+  for (const el of [$("vistas"), document.querySelector(".barra"), $("mini"), $("b-sonido")]) {
+    const b = el.getBoundingClientRect();
+    if (b.height && b.left < r.right - 1 && b.bottom < r.top + r.height * 0.6) arriba = Math.max(arriba, b.bottom - r.top + 8);
+  }
   const zc = document.querySelector(".zona-conocer").getBoundingClientRect();
   const abajo = zc.left > r.left + r.width / 2 || zc.height === 0 ? r.height : Math.min(r.height, zc.top - r.top - 8);   // horizontal: la ficha va al lado
   return { r, arriba: arriba > r.height * 0.6 ? 0 : arriba, abajo: Math.max(abajo, arriba + 60) };
 }
+const LADO = { nombre: null, t: 0, i: 0, f: 0.4 };
 function colocarEtiqueta() {
   const et = $("etiqueta"), ln = $("etiqueta-linea");
-  if (!seleccion || E.modo !== "normal") { et.hidden = true; ln.hidden = true; return; }
-  const c = cajaSeleccion().getCenter(new THREE.Vector3()).project(camara);
+  if (!seleccion || E.modo !== "normal") { et.hidden = true; ln.toggleAttribute("hidden", true); return; }
+  const caja = cajaSeleccion(), c = caja.getCenter(new THREE.Vector3()).project(camara);
   const { r, arriba, abajo } = zonaLibre(), e = $("escena").getBoundingClientRect();
   const px = (c.x + 1) / 2 * r.width, py = (1 - c.y) / 2 * r.height;
-  if (c.z > 1 || px < 0 || px > r.width || py < 0 || py > r.height) { et.hidden = true; ln.hidden = true; return; }
-  et.hidden = false; ln.hidden = false;
-  const w = et.offsetWidth, h = et.offsetHeight;
-  const lado = px < r.width / 2 ? -1 : 1;                                  // hacia la orilla más cercana (donde suele haber aire)
-  let lx = px + lado * (w / 2 + 34), ly = py - 46;
-  lx = limitar(lx, w / 2 + 8, r.width - w / 2 - 8);
-  ly = limitar(ly, arriba + h / 2, Math.max(arriba + h / 2, abajo - h / 2));
+  if (c.z > 1 || px < 0 || px > r.width || py < 0 || py > r.height) { et.hidden = true; ln.toggleAttribute("hidden", true); return; }
+  et.hidden = false; ln.toggleAttribute("hidden", false);
+  const w = et.offsetWidth, h = et.offsetHeight, m = 8, sep = 26;
+  const pr = rectPantalla(caja, r);                                         // rectángulo de la pieza en pantalla
+  // lugares candidatos fuera de la pieza. Gana el que cabe y no cae encima de otra pieza (rayo desde la cámara):
+  // primero derecha o izquierda; si no, arriba o abajo, donde haya más aire. Se decide cada 250 ms (sin brincos).
+  // El punto de la línea va dentro de la pieza, corrido hacia la etiqueta (en piezas grandes el centro puede quedar tapado).
+  const hacia = (a, b) => a + LADO.f * (b - a);
+  const opciones = [
+    { lx: pr.x1 + sep + w / 2, ly: py, aire: r.width - m - (pr.x1 + sep + w), dx: hacia(px, pr.x1), dy: py },
+    { lx: pr.x0 - sep - w / 2, ly: py, aire: pr.x0 - sep - w - m, dx: hacia(px, pr.x0), dy: py },
+    { lx: px, ly: pr.y0 - sep - h / 2, aire: pr.y0 - sep - h - arriba, dx: px, dy: hacia(py, pr.y0) },
+    { lx: px, ly: pr.y1 + sep + h / 2, aire: abajo - (pr.y1 + sep + h), dx: px, dy: hacia(py, pr.y1) },
+  ];
+  const pos = (q) => [limitar(q.lx, w / 2 + m, r.width - w / 2 - m), limitar(q.ly, arriba + h / 2, Math.max(arriba + h / 2, abajo - h / 2))];
+  const ahora = performance.now();
+  if (LADO.nombre !== seleccion.nombre || ahora - LADO.t > 250) {
+    const libre = (q) => { const [x, y] = pos(q); return [-0.4, 0, 0.4].every((k) => !parteEn({ clientX: r.left + x + k * w, clientY: r.top + y })); };
+    const mas = (a, b) => (b.aire > a.aire ? b : a);
+    const cabe = opciones.map((q, i) => ({ q, i })).filter((c) => c.q.aire >= 0);
+    const buenos = cabe.filter((c) => libre(c.q));
+    const elegir = (lista) => lista.find((c) => c.i < 2) || (lista.length ? lista.reduce((a, b) => (mas(a.q, b.q) === b.q ? b : a)) : null);
+    const g = elegir(buenos) || elegir(cabe);
+    LADO.i = g ? g.i : opciones.indexOf(mas(mas(opciones[0], opciones[1]), mas(opciones[2], opciones[3])));
+    // el punto de la línea: el primero (del centro hacia la orilla del lado de la etiqueta) que cae sobre la pieza misma
+    const ob = opciones[LADO.i], bx = LADO.i === 0 ? pr.x1 : LADO.i === 1 ? pr.x0 : px, by = LADO.i < 2 ? py : LADO.i === 2 ? pr.y0 : pr.y1;
+    LADO.f = [0.4, 0.6, 0.2, 0, 0.8].find((f) => parteEn({ clientX: r.left + px + f * (bx - px), clientY: r.top + py + f * (by - py) }) === seleccion.nombre) ?? 0.4;
+    LADO.nombre = seleccion.nombre; LADO.t = ahora;
+    opciones[LADO.i] = { ...ob, dx: px + LADO.f * (bx - px), dy: py + LADO.f * (by - py) };
+  }
+  const o = opciones[LADO.i];
+  const [lx, ly] = pos(o);
+  et.dataset.lado = String(opciones.indexOf(o));
   const ox = r.left - e.left, oy = r.top - e.top;
   et.style.left = `${ox + lx}px`; et.style.top = `${oy + ly}px`;
   const l = ln.querySelector("line"), p = ln.querySelector("circle");
-  l.setAttribute("x1", lx); l.setAttribute("y1", ly); l.setAttribute("x2", px); l.setAttribute("y2", py);
-  p.setAttribute("cx", px); p.setAttribute("cy", py);
+  l.setAttribute("x1", lx); l.setAttribute("y1", ly); l.setAttribute("x2", o.dx); l.setAttribute("y2", o.dy);
+  p.setAttribute("cx", o.dx); p.setAttribute("cy", o.dy);
 }
 
 const REC = { activo: false, i: 0 };
 function poseParte(nombre) {
   const caja = cajaSeleccion(), c = caja.getCenter(new THREE.Vector3()), tam = caja.getSize(new THREE.Vector3()).length();
   const dir = new THREE.Vector3(...(DIR_PARTE[nombre] || [1, 0.95, 1])).normalize();
-  const dist = Math.max(distPara(Math.max(tam * 0.55, 0.055)), 0.16);    // piezas chicas: con algo de contexto alrededor
+  const dist = Math.max(distPara(Math.max(tam * 0.55, 0.06)) * 1.4, 0.24);   // la pieza y su contexto alrededor
   const { r, arriba, abajo } = zonaLibre();
   const f = ((arriba + abajo) / 2 - r.height / 2) / r.height;             // < 0: la pieza debe quedar arriba del centro
   const alto = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2);
@@ -382,7 +427,7 @@ function irParte(i) {
   REC.i = limitar(i, 0, ORDEN.length - 1);
   const nombre = ORDEN[REC.i];
   ficha(nombre);
-  $("rec-num").textContent = `Parte ${REC.i + 1} de ${ORDEN.length}`;
+  $("rec-num").textContent = `${REC.i + 1} de ${ORDEN.length}`;
   $("rec-ant").disabled = REC.i === 0;
   $("rec-sig").disabled = REC.i === ORDEN.length - 1;
   orbitado = false;
@@ -394,12 +439,16 @@ function abrirRecorrido(i = 0) {
   REC.activo = true;
   $("conocer-banda").hidden = true;
   $("recorrido").hidden = false;
+  $("escena").classList.add("enfoque");              // cel: se esconden título, A/B, laminilla y vistas
+  $("ficha-cerrar").setAttribute("aria-label", "Salir del recorrido");
   irParte(i);
 }
 function salirRecorrido(volver = true) {
   if (!REC.activo) return;
   REC.activo = false;
   $("recorrido").hidden = true;
+  $("escena").classList.remove("enfoque");
+  $("ficha-cerrar").setAttribute("aria-label", "Cerrar ficha");
   $("conocer-banda").hidden = !E.conocer;
   $("ficha").hidden = true;
   quitarSeleccion();
@@ -1010,11 +1059,9 @@ function iniciar() {
     if (E.modo === "ocular" && guiaActual.control && realces[guiaActual.control]) {    // el realce coral pulsa
       realces[guiaActual.control].material.uniforms.uGrosor.value = 0.0016 + 0.0012 * (0.5 + 0.5 * Math.sin(t / 220));
     }
-    if (seleccion) {                                   // la parte resaltada pulsa suave
-      const k = 0.5 + 0.5 * Math.sin(t / 260);
-      matSel.uniforms.uGrosor.value = 0.0012 + 0.0008 * k;
-      matBrillo.uniforms.uOpacidad.value = 0.18 + 0.2 * k;
-    }
+    if (seleccion) matSel.uniforms.uGrosor.value = 0.0012 + 0.0008 * (0.5 + 0.5 * Math.sin(t / 260));   // el contorno pulsa suave
+    const atenuar = seleccion && E.modo === "normal" ? 1 : 0;                                           // el resto se atenúa (suave)
+    if (uAtenuar.value !== atenuar) { uAtenuar.value += Math.sign(atenuar - uAtenuar.value) * Math.min(Math.abs(atenuar - uAtenuar.value), dt / 250); }
     colocarEtiqueta();
     colocarFlecha();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
@@ -1038,7 +1085,6 @@ $("ficha-cerrar").addEventListener("click", () => { if (REC.activo) salirRecorri
 $("b-recorrido").addEventListener("click", () => abrirRecorrido(0));
 $("rec-ant").addEventListener("click", () => irParte(REC.i - 1));
 $("rec-sig").addEventListener("click", () => irParte(REC.i + 1));
-$("rec-salir").addEventListener("click", () => salirRecorrido());
 addEventListener("keydown", (e) => {                  // teclado en el recorrido: ← → y Esc
   if (!REC.activo || E.modo !== "normal" || !$("cajon").hidden) return;
   if (e.key === "ArrowRight") { e.preventDefault(); irParte(REC.i + 1); }
@@ -1091,9 +1137,11 @@ if (captura) {
     irA, abrirOcular, cerrarOcular, ponerMuestra, abrirCajon, modoConocer,
     perilla(c) { const r = perillas[c].querySelector("svg").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; },
     orbitado: () => orbitado,
+    DIR_PARTE,
     recorrido: () => ({ activo: REC.activo, i: REC.i, parte: ORDEN[REC.i], total: ORDEN.length }),
     seleccion: () => seleccion?.nombre || null,
     viajando: () => !!viaje,
+    rectSeleccion() { if (!seleccion) return null; camara.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), q = rectPantalla(cajaSeleccion(), r); return { x0: q.x0 + r.left, x1: q.x1 + r.left, y0: q.y0 + r.top, y1: q.y1 + r.top }; },
     centroSeleccion() { if (!seleccion) return null; camara.updateMatrixWorld(); const v = cajaSeleccion().getCenter(new THREE.Vector3()).project(camara), r = renderer.domElement.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; },
     parteEn: (x, y) => parteEn({ clientX: x, clientY: y }),
     poseCompleta: () => poseVista("completa").p.toArray().map((v) => +v.toFixed(4)),

@@ -408,3 +408,20 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
   .recorrido { grid-template-columns: 1fr 1fr 40px; }
   .rec-num { grid-column: 1 / -1; order: -1; }
 }
+
+/* ---- Conocer pulido (§11): navegación del recorrido en la cabecera de la ficha y modo enfoque en cel ---- */
+.ficha .recorrido { margin: -2px 0 8px; padding: 0; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none;
+  backdrop-filter: none; grid-template-columns: 1fr auto 1fr; gap: 8px; animation: none; }
+.ficha .recorrido button:not(.cerrar) { min-height: 40px; font-size: 14px; }
+.ficha .rec-num { grid-column: auto; order: 0; font-size: 14px; }
+.ficha:has(.recorrido:not([hidden]))::before { display: none; }
+@media (max-aspect-ratio: 1/1) {
+  .escena.enfoque .barra, .escena.enfoque #vistas { display: none; }
+}
+@media (min-aspect-ratio: 1/1) {
+  .ficha .recorrido { grid-template-columns: 1fr auto 1fr; }
+  .ficha .rec-num { grid-column: auto; order: 0; }
+}
+
+/* el número del recorrido es un <p>: no lo esconde la regla de la ficha compacta */
+.ficha .rec-num { display: block; }

@@ -53,6 +53,13 @@ cel, PC, proyector y USB sin internet.
 - Cuenta pasos completados, errores y tiempo de los retos, **sin datos personales**, para el antes/después que se
   le entrega al maestro y a la DGEST.
 
+## 11. Acabado: nada se traspasa
+- Ninguna pieza atraviesa a otra (geometría sin intersecciones visibles) y no hay parpadeo de caras encimadas.
+- Resaltados, brillos y contornos respetan la profundidad: nunca se ven a través de otra pieza. Para una pieza
+  tapada se mueve la cámara o se atenúa el resto (sin transparencias), no se pinta encima.
+- Las etiquetas no tapan la pieza que señalan: van al lado, con su línea visible.
+- Regla para revisar cada captura: si algo se ve «fantasma», encimado o atravesado, no pasa.
+
 ## Cómo se reutiliza (regla de tres)
 - Lo común (resaltado, ficha, Guíame, prueba, sonido, controles alternativos) se volverá un **kit**; cada
   instrumento aportará su modelo y un archivo de datos (partes, pasos, preguntas, retos).

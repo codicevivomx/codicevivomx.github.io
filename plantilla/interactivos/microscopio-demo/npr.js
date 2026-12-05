@@ -12,7 +12,7 @@ void main() {
   gl_Position = projectionMatrix * mv;
 }`;
 const FS = /* glsl */ `
-uniform vec3 uColor, uSol, uSombra; uniform float uLuz, uMetal, uGris, uOpacidad;
+uniform vec3 uColor, uSol, uSombra; uniform float uLuz, uMetal, uGris, uOpacidad, uAtenuar;
 varying vec3 vN; varying vec3 vV;
 void main() {
   vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
@@ -34,6 +34,9 @@ void main() {
   }
   float rasante = 1.0 - max(dot(n, v), 0.0);                       // luz de borde del lado del sol
   c = mix(c, min(c * 1.25 + vec3(0.08, 0.05, 0.0), vec3(1.0)), smoothstep(0.62, 0.7, rasante) * smoothstep(0.55, 0.65, l) * 0.55);
+  // atenuado (modo «Conocer»: todo menos la parte elegida): menos saturación y contraste, sin transparencia
+  float gris = dot(c, vec3(0.299, 0.587, 0.114));
+  c = mix(c, mix(mix(c, vec3(gris), 0.7), vec3(0.42), 0.4), uAtenuar);
   gl_FragColor = vec4(c, uOpacidad);
   #include <colorspace_fragment>
 }`;
@@ -51,6 +54,7 @@ void main() { gl_FragColor = vec4(uColor, 1.0);
 }`;
 
 export const uSolVista = { value: new THREE.Vector3() };     // dirección del sol en espacio de vista (cada cuadro)
+export const uAtenuar = { value: 0 };                         // 0: normal · 1: atenuado (compartido por todos los materiales)
 const cache = new Map();
 export const LED_ON = new THREE.Color("#fff3c4"), LED_OFF = new THREE.Color("#c9c2ae");
 export const materiales = { led: null };
@@ -77,7 +81,7 @@ export function materialNPR(m) {
         uColor: { value: new THREE.Color("#" + hex) }, uSol: uSolVista,
         uSombra: { value: new THREE.Vector3(...(tipo === "coral" ? [0.78, 0.78, 0.78] : crema ? [0.7, 0.66, 0.74] : negro ? [0.62, 0.64, 0.82] : [0.5, 0.53, 0.72])) },
         uLuz: { value: negro ? 1.45 : crema ? 1.0 : 1.12 }, uMetal: { value: tipo === "metal" ? 1 : 0 }, uGris: { value: x.cv_gris || 0 },
-        uOpacidad: { value: tipo === "vidrio" ? 0.32 : 1 },
+        uOpacidad: { value: tipo === "vidrio" ? 0.32 : 1 }, uAtenuar,
       },
       transparent: tipo === "vidrio", depthWrite: tipo !== "vidrio", side: THREE.DoubleSide,
     });
