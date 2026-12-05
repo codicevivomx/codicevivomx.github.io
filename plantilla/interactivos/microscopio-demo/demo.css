@@ -382,3 +382,29 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
     width: min(440px, calc(44vw - 32px)); max-height: calc(100vh - 32px); }
   .alternativos[open] .mandos { top: 80px; max-height: calc(100vh - 170px); }   /* debajo del texto de la guía */
 }
+
+/* ---- Conocer: resaltado con etiqueta y recorrido de las 22 partes (estándar §1) ---- */
+.conocer-banda { flex-wrap: wrap; padding: 8px; row-gap: 8px; }
+.conocer-banda span { flex: 1 1 100%; padding-left: 6px; }
+.conocer-banda button { flex: 1 1 0; }
+.conocer-banda button.secundario { background: transparent; color: var(--anil); box-shadow: inset 0 0 0 2px var(--anil); }
+.recorrido { margin: 0; display: grid; grid-template-columns: 1fr auto 1fr 40px; align-items: center; gap: 6px; padding: 6px;
+  border-radius: 14px; background: var(--panel); border: 2px solid var(--anil); box-shadow: var(--sombra);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: subir .2s ease-out; }
+.recorrido button:not(.cerrar) { min-height: 44px; padding: 0 10px; border-radius: 10px; border: 0; background: var(--anil);
+  color: var(--papel); font: 600 15px var(--ui); cursor: pointer; touch-action: manipulation; }
+.recorrido button:disabled { opacity: .35; cursor: default; }
+.recorrido .cerrar { position: static; width: 40px; height: 40px; }
+.rec-num { margin: 0; font-size: 14px; font-weight: 700; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* etiqueta con el nombre de la parte, unida a la pieza con una línea fina */
+.etiqueta { position: absolute; z-index: 2; margin: 0; padding: 6px 12px; border-radius: 999px; background: var(--papel);
+  color: var(--tinta); border: 2px solid var(--coral); box-shadow: var(--sombra); font-size: 15px; font-weight: 700;
+  white-space: nowrap; pointer-events: none; transform: translate(-50%, -50%); }
+.etiqueta-linea { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; overflow: visible; }
+.etiqueta-linea line { stroke: var(--coral); stroke-width: 1.5; }
+.etiqueta-linea circle { fill: var(--coral); stroke: var(--papel); stroke-width: 1.5; }
+@media (min-aspect-ratio: 1/1) { .etiqueta-linea { right: 340px; width: auto; } }
+@media (min-aspect-ratio: 1/1) {   /* panel de 300 px: «Parte N de 22» arriba y los botones abajo */
+  .recorrido { grid-template-columns: 1fr 1fr 40px; }
+  .rec-num { grid-column: 1 / -1; order: -1; }
+}

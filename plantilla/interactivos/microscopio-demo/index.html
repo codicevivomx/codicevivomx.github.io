@@ -50,11 +50,20 @@
       <button type="button" data-vista="platina">Platina</button>
       <button type="button" data-vista="luz">Luz</button>
     </nav>
+    <svg id="etiqueta-linea" class="etiqueta-linea" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg>
+    <p id="etiqueta" class="etiqueta" hidden aria-hidden="true"></p>
     <p id="cargando" class="cargando">Cargando el microscopio…</p>
     <p id="pista" class="pista">Arrastra un tornillo o una perilla para moverlo · toca ⓘ para conocer las partes</p>
     <div class="zona-conocer">
-    <p id="conocer-banda" class="conocer-banda" hidden><span>Toca una parte para conocerla</span>
-      <button id="b-usar" type="button">Volver a Usar</button></p>
+    <div id="conocer-banda" class="conocer-banda" hidden><span>Toca una parte para conocerla</span>
+      <button id="b-recorrido" type="button" class="secundario">Conocer las partes</button>
+      <button id="b-usar" type="button">Volver a Usar</button></div>
+    <nav id="recorrido" class="recorrido" hidden aria-label="Recorrido de las partes">
+      <button id="rec-ant" type="button" aria-label="Parte anterior">‹ Anterior</button>
+      <p id="rec-num" class="rec-num" aria-live="polite">Parte 1 de 22</p>
+      <button id="rec-sig" type="button" aria-label="Parte siguiente">Siguiente ›</button>
+      <button id="rec-salir" class="cerrar" type="button" aria-label="Salir del recorrido">×</button>
+    </nav>
     <article id="ficha" class="ficha" hidden aria-live="polite">
       <h2 id="ficha-titulo"></h2>
       <dl class="ficha-lineas">

@@ -445,6 +445,53 @@ if (!process.env.SOLO || process.env.SOLO === "alternativos") {
     res.push({ prueba: `${pre}: alternativos se cierra con otro clic`, ok: !(await evalua("document.getElementById('alternativos').open")) });
   }
 }
+// ---------------------------------------------------------------- Conocer: resaltado con etiqueta y recorrido de las 22 partes
+if (!process.env.SOLO || process.env.SOLO === "recorrido") {
+  const centroEl = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
+  const tecla = async (key) => { for (const t of ["keyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type: t, key, code: key, windowsVirtualKeyCode: { ArrowRight: 39, ArrowLeft: 37, Escape: 27 }[key] }); };
+  const quieto = async () => { for (let i = 0; i < 30 && (await evalua("__demo.viajando()")); i++) await w(150); await w(250); };
+  // revisión de la parte actual: resaltada, en pantalla (zona libre), etiqueta visible dentro de la pantalla, ficha correcta
+  const revisar = async (esperada) => JSON.parse(await evalua(`JSON.stringify((() => { const c = __demo.centroSeleccion(), et = document.getElementById("etiqueta"), b = et.getBoundingClientRect(),
+    z = document.querySelector(".zona-conocer").getBoundingClientRect(), lado = z.left > innerWidth / 2;
+    return { sel: __demo.seleccion(), titulo: document.getElementById("ficha-titulo").textContent, num: document.getElementById("rec-num").textContent,
+      etiqueta: et.hidden ? null : et.textContent, etiquetaDentro: !et.hidden && b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight,
+      pieza: c && [Math.round(c.x), Math.round(c.y)], piezaVisible: !!c && c.x > 0 && c.x < innerWidth && c.y > 0 && (lado ? c.y < innerHeight : c.y < z.top) }; })())`));
+  const parteOk = (r, i, nombre) => r.sel === nombre && r.num === `Parte ${i + 1} de 22` && r.etiqueta === r.titulo && r.etiquetaDentro && r.piezaVisible;
+  // Conocer al tocar (sin recorrido): resaltado + etiqueta
+  MOVIL = true;
+  await abrir(412, 915, true, "index.html?captura=inicio");
+  await toque(...Object.values(await centroEl("#b-conocer")));
+  const pb = JSON.parse(await evalua(`JSON.stringify((() => { for (let y = 200; y < 700; y += 6) for (let x = 20; x < 392; x += 6) if (__demo.parteEn(x, y) === "micro_tubo" && document.elementFromPoint(x, y)?.tagName === "CANVAS") return { x, y }; return null; })())`));
+  await toque(pb.x, pb.y); await w(300);
+  const rt = await revisar();
+  res.push({ prueba: "Conocer: tocar el tubo lo resalta con etiqueta", sel: rt.sel, etiqueta: rt.etiqueta, ok: rt.sel === "micro_tubo" && rt.etiqueta === "Tubo" && rt.etiquetaDentro });
+  await foto("cel-conocer-resaltado-tubo.png");
+  for (const [ancho, alto, movil, pre, modo] of [[412, 915, true, "cel", "dedo"], [1280, 720, false, "pc", "mouse"], [1280, 720, false, "pc", "teclado"]]) {
+    MOVIL = movil;
+    await abrir(ancho, alto, movil, "index.html?captura=inicio");
+    const bc = await centroEl("#b-conocer"); await toque(bc.x, bc.y);
+    const br = await centroEl("#b-recorrido"); await toque(br.x, br.y);
+    const malas = [], orden = [];
+    for (let i = 0; i < 22; i++) {
+      await quieto();
+      const r = await revisar(); orden.push(r.sel);
+      const nombre = JSON.parse(await evalua("JSON.stringify(__demo.recorrido())")).parte;
+      if (!parteOk(r, i, nombre)) malas.push({ i, ...r });
+      if (["micro_ocular", "micro_condensador", "micro_base"].includes(nombre) && modo !== "teclado") await foto(`${pre}-recorrido-${nombre.replace("micro_", "")}.png`);
+      if (i < 21) { if (modo === "teclado") await tecla("ArrowRight"); else { const s2 = await centroEl("#rec-sig"); await toque(s2.x, s2.y); } }
+    }
+    res.push({ prueba: `recorrido ${pre} (${modo}): 22 partes en orden, resaltadas, con etiqueta y ficha`, malas, orden: orden.map((x) => x.replace("micro_", "")).join(" → "), ok: malas.length === 0 && orden.length === 22 });
+    const fin = JSON.parse(await evalua("JSON.stringify({ sig: document.getElementById('rec-sig').disabled, i: __demo.recorrido().i })"));
+    if (modo === "teclado") { await tecla("ArrowLeft"); await quieto(); }
+    else { const a2 = await centroEl("#rec-ant"); await toque(a2.x, a2.y); await quieto(); }
+    res.push({ prueba: `recorrido ${pre} (${modo}): Siguiente se apaga al final y Anterior regresa`, fin, ahora: await evalua("__demo.recorrido().i"), ok: fin.sig && fin.i === 21 && (await evalua("__demo.recorrido().i")) === 20 });
+    if (modo === "teclado") await tecla("Escape"); else { const sx = await centroEl("#rec-salir"); await toque(sx.x, sx.y); }
+    await w(1200);
+    const fuera = JSON.parse(await evalua("JSON.stringify({ activo: __demo.recorrido().activo, sel: __demo.seleccion(), ficha: document.getElementById('ficha').hidden, etiqueta: document.getElementById('etiqueta').hidden, banda: !document.getElementById('conocer-banda').hidden })"));
+    res.push({ prueba: `recorrido ${pre} (${modo}): salir`, ...fuera, ok: !fuera.activo && !fuera.sel && fuera.ficha && fuera.etiqueta && fuera.banda });
+  }
+  res.push({ prueba: "recorrido: errores en consola", ok: consola.filter((c) => c.startsWith("ERROR")).length === 0 });
+}
 for (const r of res) console.log("PRUEBA", JSON.stringify(r));
 if (consola.length) console.log("consola:", [...new Set(consola)].join(" | "));
 ws.close(); ch.kill(); srv.close(); process.exit(0);

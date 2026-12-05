@@ -275,14 +275,135 @@ function ficha(nombre) {
   $("ficha-error").textContent = f[3];
   $("ficha").hidden = false;
   $("pista").hidden = true;
+  seleccionar(nombre);
 }
 function modoConocer(v = !E.conocer) {
   E.conocer = v;
   $("b-conocer").setAttribute("aria-pressed", String(v));
   $("conocer-banda").hidden = !v;
   $("pista").hidden = v || GUIA.activa;
-  if (!v) $("ficha").hidden = true;
+  if (!v) { salirRecorrido(false); $("ficha").hidden = true; quitarSeleccion(); }
   if (gesto) cerrarGesto();
+}
+
+// ---------------------------------------------------------------- Conocer: resaltado + etiqueta, y recorrido de las 22 partes
+// (docs/estandar-instrumentos.md §1). La parte tocada se ilumina con el color de realce de la guía (contorno + brillo
+// suave que pulsa y se ve aunque otra pieza la tape) y una etiqueta con su nombre la señala con una línea fina.
+const ORDEN = Object.keys(FICHAS);        // las fichas ya van de arriba abajo: ocular → … → base (22)
+const DIR_PARTE = {                        // desde dónde se mira cada parte en el recorrido (por defecto, 3/4 desde arriba)
+  micro_revolver: [0.35, 0.3, 1], micro_objetivo_4x: [0.35, 0.2, 1], micro_objetivo_10x: [0.35, 0.2, 1], micro_objetivo_40x: [0.6, 0.2, 1],
+  micro_objetivo_100x: [-0.3, 0.2, 1], micro_platina: [0.5, 1.1, 1], micro_pinza: [0.5, 1.1, 1], micro_laminilla: [0.5, 1.2, 1],
+  micro_carro: [0.6, 0.9, 1], micro_carro_perilla_x: [1, 0.3, 0.6], micro_carro_perilla_y: [1, 0.3, 0.6],
+  micro_condensador: [1, 0.1, 0.7], micro_diafragma_palanca: [1, 0.12, 0.7], micro_tornillo_macro: [1, 0.3, 0.55],
+  micro_tornillo_micro: [1, 0.3, 0.55], micro_luz_led: [1, 0.3, 0.8], micro_interruptor: [1, 0.45, 0.6], micro_perilla_luz: [1, 0.45, 0.6],
+  micro_brazo: [1, 0.45, -0.25],
+};
+const matSel = materialRealce();
+const matBrillo = new THREE.ShaderMaterial({
+  vertexShader: `varying vec3 vN, vV;
+    void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); mv.xyz += normalize(normalMatrix * normal) * 0.0003;
+      vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform vec3 uColor; uniform float uOpacidad; varying vec3 vN, vV;
+    void main() { float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.0); gl_FragColor = vec4(uColor, uOpacidad * (0.35 + 0.65 * f)); }`,
+  uniforms: { uColor: { value: matSel.uniforms.uColor.value }, uOpacidad: { value: 0.3 } },
+  transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+let seleccion = null;
+function seleccionar(nombre) {
+  if (seleccion?.nombre === nombre) return;
+  quitarSeleccion();
+  const raiz = partes[nombre];
+  if (!raiz) return;
+  const base = [];
+  raiz.traverse((o) => { if (o.isMesh && o.material.userData?.tipo && parteDe(o) === nombre) base.push(o); });   // sin las piezas hijas
+  const extras = [];
+  for (const o of base) {
+    const c = contorno(o, 0.0015, matSel); c.renderOrder = 3; extras.push(c);
+    const b = new THREE.Mesh(o.geometry, matBrillo); b.raycast = () => {}; b.renderOrder = 4; o.add(b); extras.push(b);
+  }
+  seleccion = { nombre, base, extras };
+  $("etiqueta").textContent = FICHAS[nombre][0];
+  cambio();
+}
+function quitarSeleccion() {
+  if (!seleccion) return;
+  for (const o of seleccion.extras) o.parent?.remove(o);
+  seleccion = null;
+  $("etiqueta").hidden = true;
+  $("etiqueta-linea").hidden = true;
+}
+function cajaSeleccion() {
+  const caja = new THREE.Box3();
+  for (const o of seleccion.base) caja.expandByObject(o);
+  return caja;
+}
+// zona libre de la pantalla para la pieza (debajo de la barra de acercamientos y arriba de la ficha), en px del lienzo
+function zonaLibre() {
+  const r = renderer.domElement.getBoundingClientRect();
+  const v = $("vistas").getBoundingClientRect();
+  const arriba = v.left >= r.right - 1 ? Math.max(0, document.querySelector(".barra h1").getBoundingClientRect().bottom - r.top + 12) : Math.max(0, v.bottom - r.top + 8);
+  const zc = document.querySelector(".zona-conocer").getBoundingClientRect();
+  const abajo = zc.left > r.left + r.width / 2 || zc.height === 0 ? r.height : Math.min(r.height, zc.top - r.top - 8);   // horizontal: la ficha va al lado
+  return { r, arriba: arriba > r.height * 0.6 ? 0 : arriba, abajo: Math.max(abajo, arriba + 60) };
+}
+function colocarEtiqueta() {
+  const et = $("etiqueta"), ln = $("etiqueta-linea");
+  if (!seleccion || E.modo !== "normal") { et.hidden = true; ln.hidden = true; return; }
+  const c = cajaSeleccion().getCenter(new THREE.Vector3()).project(camara);
+  const { r, arriba, abajo } = zonaLibre(), e = $("escena").getBoundingClientRect();
+  const px = (c.x + 1) / 2 * r.width, py = (1 - c.y) / 2 * r.height;
+  if (c.z > 1 || px < 0 || px > r.width || py < 0 || py > r.height) { et.hidden = true; ln.hidden = true; return; }
+  et.hidden = false; ln.hidden = false;
+  const w = et.offsetWidth, h = et.offsetHeight;
+  const lado = px < r.width / 2 ? -1 : 1;                                  // hacia la orilla más cercana (donde suele haber aire)
+  let lx = px + lado * (w / 2 + 34), ly = py - 46;
+  lx = limitar(lx, w / 2 + 8, r.width - w / 2 - 8);
+  ly = limitar(ly, arriba + h / 2, Math.max(arriba + h / 2, abajo - h / 2));
+  const ox = r.left - e.left, oy = r.top - e.top;
+  et.style.left = `${ox + lx}px`; et.style.top = `${oy + ly}px`;
+  const l = ln.querySelector("line"), p = ln.querySelector("circle");
+  l.setAttribute("x1", lx); l.setAttribute("y1", ly); l.setAttribute("x2", px); l.setAttribute("y2", py);
+  p.setAttribute("cx", px); p.setAttribute("cy", py);
+}
+
+const REC = { activo: false, i: 0 };
+function poseParte(nombre) {
+  const caja = cajaSeleccion(), c = caja.getCenter(new THREE.Vector3()), tam = caja.getSize(new THREE.Vector3()).length();
+  const dir = new THREE.Vector3(...(DIR_PARTE[nombre] || [1, 0.95, 1])).normalize();
+  const dist = Math.max(distPara(Math.max(tam * 0.55, 0.055)), 0.16);    // piezas chicas: con algo de contexto alrededor
+  const { r, arriba, abajo } = zonaLibre();
+  const f = ((arriba + abajo) / 2 - r.height / 2) / r.height;             // < 0: la pieza debe quedar arriba del centro
+  const alto = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2);
+  const der = dir.clone().negate().cross(new THREE.Vector3(0, 1, 0)).normalize(), arribaCam = der.clone().cross(dir.clone().negate()).normalize();
+  const t = c.clone().addScaledVector(arribaCam, f * alto);
+  return { p: t.clone().addScaledVector(dir, dist), t };
+}
+function irParte(i) {
+  REC.i = limitar(i, 0, ORDEN.length - 1);
+  const nombre = ORDEN[REC.i];
+  ficha(nombre);
+  $("rec-num").textContent = `Parte ${REC.i + 1} de ${ORDEN.length}`;
+  $("rec-ant").disabled = REC.i === 0;
+  $("rec-sig").disabled = REC.i === ORDEN.length - 1;
+  orbitado = false;
+  viajar(poseParte(nombre), 900);
+}
+function abrirRecorrido(i = 0) {
+  if (E.modo !== "normal") return;
+  if (!E.conocer) modoConocer(true);
+  REC.activo = true;
+  $("conocer-banda").hidden = true;
+  $("recorrido").hidden = false;
+  irParte(i);
+}
+function salirRecorrido(volver = true) {
+  if (!REC.activo) return;
+  REC.activo = false;
+  $("recorrido").hidden = true;
+  $("conocer-banda").hidden = !E.conocer;
+  $("ficha").hidden = true;
+  quitarSeleccion();
+  if (volver) irA("completa");
 }
 function sincronizarUI() {
   const o = OBJ[objActual()];
@@ -562,7 +683,9 @@ function conectarToques() {
     if (performance.now() - g.t > 700) return;
     if (E.conocer && E.modo === "normal") {            // «Conocer»: tocar una parte muestra su ficha
       const parte = parteEn(ev);
-      if (parte) ficha(parte); else $("ficha").hidden = true;
+      if (REC.activo) { if (parte) irParte(ORDEN.indexOf(parte)); }
+      else if (parte) ficha(parte);
+      else { $("ficha").hidden = true; quitarSeleccion(); }
       return;
     }
     if (g.control === "interruptor") luz();
@@ -722,6 +845,8 @@ function cerrarGesto() {          // gesto a medias (cambio de vista, captura pe
 async function abrirOcular(inmediato = false) {
   if (E.modo !== "normal" || !partes.micro_ocular) return;     // (antes de que cargue el modelo no hay ocular)
   cerrarGesto();
+  salirRecorrido(false);
+  quitarSeleccion();
   controles.enabled = false;
   $("ficha").hidden = true;
   if (!inmediato) {
@@ -885,6 +1010,12 @@ function iniciar() {
     if (E.modo === "ocular" && guiaActual.control && realces[guiaActual.control]) {    // el realce coral pulsa
       realces[guiaActual.control].material.uniforms.uGrosor.value = 0.0016 + 0.0012 * (0.5 + 0.5 * Math.sin(t / 220));
     }
+    if (seleccion) {                                   // la parte resaltada pulsa suave
+      const k = 0.5 + 0.5 * Math.sin(t / 260);
+      matSel.uniforms.uGrosor.value = 0.0012 + 0.0008 * k;
+      matBrillo.uniforms.uOpacidad.value = 0.18 + 0.2 * k;
+    }
+    colocarEtiqueta();
     colocarFlecha();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     renderer.render(escena, camara);
@@ -903,7 +1034,17 @@ addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
 crearConsola();
 $("b-conocer").addEventListener("click", () => modoConocer());
 $("b-usar").addEventListener("click", () => modoConocer(false));
-$("ficha-cerrar").addEventListener("click", () => ($("ficha").hidden = true));
+$("ficha-cerrar").addEventListener("click", () => { if (REC.activo) salirRecorrido(); else { $("ficha").hidden = true; quitarSeleccion(); } });
+$("b-recorrido").addEventListener("click", () => abrirRecorrido(0));
+$("rec-ant").addEventListener("click", () => irParte(REC.i - 1));
+$("rec-sig").addEventListener("click", () => irParte(REC.i + 1));
+$("rec-salir").addEventListener("click", () => salirRecorrido());
+addEventListener("keydown", (e) => {                  // teclado en el recorrido: ← → y Esc
+  if (!REC.activo || E.modo !== "normal" || !$("cajon").hidden) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); irParte(REC.i + 1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); irParte(REC.i - 1); }
+  else if (e.key === "Escape") { e.preventDefault(); salirRecorrido(); }
+});
 for (const id of ["b-luz", "o-luz"]) $(id).addEventListener("click", () => luz());
 $("o-revolver").addEventListener("click", siguienteObjetivo);
 $("o-revolver-2")?.addEventListener("click", siguienteObjetivo);
@@ -950,6 +1091,10 @@ if (captura) {
     irA, abrirOcular, cerrarOcular, ponerMuestra, abrirCajon, modoConocer,
     perilla(c) { const r = perillas[c].querySelector("svg").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; },
     orbitado: () => orbitado,
+    recorrido: () => ({ activo: REC.activo, i: REC.i, parte: ORDEN[REC.i], total: ORDEN.length }),
+    seleccion: () => seleccion?.nombre || null,
+    viajando: () => !!viaje,
+    centroSeleccion() { if (!seleccion) return null; camara.updateMatrixWorld(); const v = cajaSeleccion().getCenter(new THREE.Vector3()).project(camara), r = renderer.domElement.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; },
     parteEn: (x, y) => parteEn({ clientX: x, clientY: y }),
     poseCompleta: () => poseVista("completa").p.toArray().map((v) => +v.toFixed(4)),
   };
