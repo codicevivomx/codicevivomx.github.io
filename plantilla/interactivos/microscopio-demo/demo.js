@@ -114,10 +114,12 @@ function puntoMano(c, k) {            // punto del mundo que lleva la mano: la p
 let avisoPinza = 0;
 const CON_INERCIA = new Set(["macro", "micro", "carroX", "carroY", "diafragma", "intensidad"]);
 
-function arrastrarControl(c, dx, dy) {          // dx, dy: px desde el último movimiento
+function arrastrarControl(c, dx, dy, mano = true) {   // dx, dy: px desde el último movimiento; mano = false: inercia
   if (GUIA.activa) GUIA.usado[c] = true;
   if (c === "macro") {                     // 100 px ≈ 4 mm; con 4× y 10× «agarra» el foco al pasar cerca
-    E.macroCrudo = limitar(E.macroCrudo - dy * 0.00004, PLATINA_MIN, OBJ[objActual()].max - E.micro);
+    const lo = PLATINA_MIN, hi = OBJ[objActual()].max - E.micro, crudo = E.macroCrudo - dy * 0.00004;
+    if (mano) empujarTope(crudo > hi ? crudo - hi : crudo < lo ? lo - crudo : 0);
+    E.macroCrudo = limitar(crudo, lo, hi);
     const z = AGARRE[objActual()];
     moverPlatina(z && Math.abs(E.macroCrudo + E.micro) < z ? 0 - E.micro : E.macroCrudo);
   }
@@ -295,12 +297,17 @@ function limpiarAvisos() {
   $("o-pista-nota").hidden = true; $("o-pista-nota").textContent = "";
 }
 let ultimoCrujido = 0;
-let ultimoForzar = 0;
+// forzar el tornillo en el tope (Resumen): lo que la mano sigue girando más allá del tope se acumula (macroCrudo ya llega
+// recortado, así que se mide antes de recortarlo); pasado ~0.8 mm de giro de más cuenta un error, uno cada 2.5 s como mucho.
+// La inercia no cuenta (al soltar, el tornillo no se fuerza solo).
+let ultimoForzar = 0, empuje = 0;
+function empujarTope(exceso) {
+  if (exceso <= 0) { empuje = 0; return; }
+  empuje += exceso;
+  if (empuje > 0.0008 && performance.now() - ultimoForzar > 2500) { ultimoForzar = performance.now(); empuje = 0; sesion.error("tope"); }
+}
 function moverPlatina(y) {
   const max = OBJ[objActual()].max - E.micro, antes = E.platina;
-  if ((antes >= max - 1e-9 && y > max + 0.0008) || (antes <= PLATINA_MIN + 1e-9 && y < PLATINA_MIN - 0.0008)) {   // ya en el tope y sigue girando
-    if (performance.now() - ultimoForzar > 2500) { ultimoForzar = performance.now(); sesion.error("tope"); }
-  }
   E.platina = limitar(y, PLATINA_MIN, max);
   const tope = y >= max - 1e-9 ? max : y <= PLATINA_MIN + 1e-9 ? PLATINA_MIN : null;
   if (tope !== null && Math.abs(antes - tope) > 1e-9) {           // llega al tope del tornillo
@@ -1654,7 +1661,7 @@ function iniciar() {
       if (k >= 1) { const f = viaje.alTerminar; viaje = null; f?.(); }
     } else if (E.modo === "normal") controles.update();
     if (inercia) {                                   // perillas: siguen girando al soltar y frenan suave
-      arrastrarControl(inercia.control, inercia.vx * dt, inercia.vy * dt);
+      arrastrarControl(inercia.control, inercia.vx * dt, inercia.vy * dt, false);
       const f = Math.exp(-dt / 90);
       inercia.vx *= f; inercia.vy *= f;
       if (Math.hypot(inercia.vx, inercia.vy) < 0.01) inercia = null;

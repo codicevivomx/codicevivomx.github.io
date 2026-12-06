@@ -205,6 +205,10 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   esté. Dibujo y Realista generados (`crearDiatomeas`): naviculoides, cimbeloides, nitzschias, gonfonemas y céntricas en el
   mismo cuadro, con el cúmulo de restos arriba como en la foto; las demás en posiciones al azar (semilla fija), más
   abundantes que en la foto para que haya qué ver en cada campo. A 40×: estrías y rafe. Botón Dibujo → Realista → Foto.
+- Contador «forzar el tornillo en el tope» (7 dic): no contaba nunca (macroCrudo llegaba ya recortado al tope, así que
+  la condición de moverPlatina no se cumplía). Ahora `empujarTope` acumula lo que la mano sigue girando más allá del tope
+  y, pasado ~0.8 mm de giro de más, cuenta un error (uno cada 2.5 s como mucho). La inercia al soltar no cuenta. Probado a
+  mano: bajar el macro 200 px más allá del tope cuenta 1; llegar al tope y soltar, 0. Prueba en el grupo usabilidad.
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
   aumento) abre la tarjeta «Así se ve en la vida real»: foto, muestra · aumento · tinción, nota de la tinción y crédito.
   Esc, × o tocar fuera la cierran. Sirvieron de referencia de color para el modo Realista. Fotos en
