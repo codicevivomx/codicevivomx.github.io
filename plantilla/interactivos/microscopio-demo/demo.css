@@ -293,6 +293,11 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
   background: var(--panel); border: 1px solid var(--linea); box-shadow: var(--sombra); font-size: 15px; font-weight: 800;
   font-variant-numeric: tabular-nums; pointer-events: none; }
 .reto-reloj.poco { box-shadow: 0 0 0 2px var(--coral); }
+/* Resumen de la sesión */
+.resumen-lista { margin: 4px 0 8px; display: grid; gap: 8px; }
+.resumen-lista div { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--linea); }
+.resumen-lista dt { font-size: 14px; color: var(--tinta-2); }
+.resumen-lista dd { margin: 0; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
 @media (min-aspect-ratio: 1/1) { .reto-reloj { bottom: 56px; left: calc(50% - 170px); } }   /* arriba de la pista, sin tapar el título ni el sonido */
 .barra-fila { display: flex; align-items: center; gap: 8px; margin-top: 8px; pointer-events: auto; }
 .barra-fila .tema-sel { margin-top: 0; }

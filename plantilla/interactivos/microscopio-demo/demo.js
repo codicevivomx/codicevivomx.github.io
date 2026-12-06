@@ -245,8 +245,12 @@ function aviso(t) {
   temporizadorAviso = setTimeout(() => { $("aviso").hidden = true; $("o-aviso").hidden = true; }, 3200);
 }
 let ultimoCrujido = 0;
+let ultimoForzar = 0;
 function moverPlatina(y) {
   const max = OBJ[objActual()].max - E.micro, antes = E.platina;
+  if ((antes >= max - 1e-9 && y > max + 0.0008) || (antes <= PLATINA_MIN + 1e-9 && y < PLATINA_MIN - 0.0008)) {   // ya en el tope y sigue girando
+    if (performance.now() - ultimoForzar > 2500) { ultimoForzar = performance.now(); sesion.error("tope"); }
+  }
   E.platina = limitar(y, PLATINA_MIN, max);
   const tope = y >= max - 1e-9 ? max : y <= PLATINA_MIN + 1e-9 ? PLATINA_MIN : null;
   if (tope !== null && Math.abs(antes - tope) > 1e-9) {           // llega al tope del tornillo
@@ -685,6 +689,54 @@ function abrirGuia(v = true) {
   cambio();
 }
 
+// ---------------------------------------------------------------- evidencia para el piloto (§10)
+// Contador local: pasos completados, errores y retos. Sin nombre ni datos personales; solo en localStorage de este equipo.
+const SESION_CLAVE = "microscopio-sesion-v1";
+const sesion = (() => {
+  const nueva = () => ({ inicio: Date.now(), pasos: 0, errores: { choque: 0, mancha: 0, tope: 0 }, preguntas: { bien: 0, total: 0 },
+    examenes: [], retos: [] });
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(SESION_CLAVE)); } catch { /* sin almacenamiento: solo en memoria */ }
+  if (!d || typeof d !== "object" || !d.errores) d = nueva();
+  const guardar = () => { try { localStorage.setItem(SESION_CLAVE, JSON.stringify(d)); } catch { /* lleno o bloqueado */ } };
+  return {
+    datos: () => d,
+    pasos(n) { d.pasos += n; guardar(); },
+    error(tipo) { d.errores[tipo] = (d.errores[tipo] || 0) + 1; guardar(); },
+    pregunta(bien) { d.preguntas.total++; if (bien) d.preguntas.bien++; guardar(); },
+    examen(bien, de) { d.examenes.push({ bien, de }); guardar(); },
+    reto(r) { d.retos.push(r); guardar(); },
+    reiniciar() { d = nueva(); guardar(); },
+  };
+})();
+window.__sesion = sesion;
+function abrirResumen(v = true) {
+  $("resumen").hidden = !v;
+  if (!v) return;
+  const d = sesion.datos(), min = Math.max(0, Math.round((Date.now() - d.inicio) / 60000));
+  const logrados = d.retos.filter((r) => r.ok), mejor = logrados.length ? Math.min(...logrados.map((r) => r.ms)) : null;
+  const ult = d.examenes[d.examenes.length - 1];
+  const filas = [
+    ["Tiempo de la sesión", min < 1 ? "menos de 1 min" : `${min} min`],
+    ["Pasos de Guíame completados", String(d.pasos)],
+    ["Choques del objetivo con la laminilla", String(d.errores.choque || 0)],
+    ["Manchas en la lente (dedo)", String(d.errores.mancha || 0)],
+    ["Forzar el tornillo en el tope", String(d.errores.tope || 0)],
+    ["Preguntas contestadas bien", `${d.preguntas.bien} de ${d.preguntas.total}`],
+    ["Último examen (5 preguntas)", ult ? `${ult.bien} de ${ult.de}` : "—"],
+    ["Retos: intentos / logrados", `${d.retos.length} / ${logrados.length}`],
+    ["Mejor tiempo del reto", mejor === null ? "—" : mmss(mejor)],
+  ];
+  $("resumen-lista").replaceChildren(...filas.map(([t, v]) => {
+    const div = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = t; dd.textContent = v; div.append(dt, dd); return div;
+  }));
+  $("resumen-ok").focus();
+}
+$("resumen-ok").addEventListener("click", () => abrirResumen(false));
+$("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
+$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
+
 // ---------------------------------------------------------------- Ponte a prueba (§6): 5 preguntas + reto práctico
 // [pregunta, opciones, índice de la correcta, explicación]
 const PREGUNTAS = [
@@ -736,6 +788,7 @@ function mostrarPregunta() {
     lista.appendChild(b);
   });
   botones.append(botonP("Saltar al reto", mostrarReto));
+  if (PRUEBA.i === 0) botones.append(botonP("Resumen de la sesión", () => { abrirPrueba(false); abrirResumen(true); }));
   c.replaceChildren(num, pq, lista, explica, botones);
 }
 function mostrarFinPreguntas() {
@@ -1545,7 +1598,8 @@ if (captura) {
     paso: () => GUIA.paso,
     abrirGuia,
     modo: () => E.modo,
-    irA, abrirOcular, cerrarOcular, ponerMuestra, abrirCajon, modoConocer, abrirPrueba, empezarReto, reto: () => ({ ...RETO }),
+    irA, abrirOcular, cerrarOcular, ponerMuestra, abrirCajon, modoConocer, abrirPrueba, empezarReto, reto: () => ({ ...RETO }), abrirResumen,
+    sesion: () => JSON.parse(JSON.stringify(sesion.datos())),
     perilla(c) { const r = perillas[c].querySelector("svg").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; },
     orbitado: () => orbitado,
     DIR_PARTE,

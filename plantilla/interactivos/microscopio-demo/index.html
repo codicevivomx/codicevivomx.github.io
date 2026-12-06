@@ -183,6 +183,20 @@
   </section>
   <p id="reto-reloj" class="reto-reloj" hidden role="timer" aria-live="off">Reto · 2:00</p>
 
+  <!-- evidencia para el piloto (estándar §10): solo en este dispositivo, sin nombre ni datos personales -->
+  <section id="resumen" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="resumen-titulo">
+    <div class="cajon-panel">
+      <h2 id="resumen-titulo">Resumen de la sesión</h2>
+      <dl id="resumen-lista" class="resumen-lista"></dl>
+      <p class="cajon-nota">Se guarda solo en este dispositivo, sin nombre ni datos personales.</p>
+      <div class="prueba-botones">
+        <button id="resumen-nueva" class="boton" type="button">Nueva sesión (borrar)</button>
+        <button id="resumen-ok" class="boton principal" type="button">Cerrar</button>
+      </div>
+      <button id="resumen-cerrar" class="cerrar" type="button" aria-label="Cerrar el resumen">×</button>
+    </div>
+  </section>
+
   <!-- sonido: arranca silenciado; siempre visible (vista normal y ocular) -->
   <button id="b-sonido" class="sonido-btn" type="button" aria-label="Activar sonido" data-activo="false" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bocina" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />

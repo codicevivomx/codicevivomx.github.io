@@ -633,7 +633,7 @@ if (!process.env.SOLO || process.env.SOLO === "recorrido") {
   res.push({ prueba: "recorrido: etiquetas que tocan la caja de su pieza (≤ 25 % permitido)", tapadas, ok: true });
   res.push({ prueba: "recorrido: errores en consola", ok: consola.filter((c) => c.startsWith("ERROR")).length === 0 });
 }
-// ---------------------------------------------------------------- C. Ponte a prueba (§6)
+// ---------------------------------------------------------------- C. Ponte a prueba (§6) y D. resumen de la sesión (§10)
 if (!process.env.SOLO || process.env.SOLO === "prueba") {
   MOVIL = true;
   await abrir(412, 915, true, "index.html?captura=inicio");
@@ -664,6 +664,12 @@ if (!process.env.SOLO || process.env.SOLO === "prueba") {
   const pm = await puntoDe("macro"); await arrastrar(pm.x, pm.y, 0, -60, 6, 500); await w(500);
   const r2 = await evalua("document.querySelector('#prueba-cuerpo .prueba-resultado')?.textContent || ''");
   res.push({ prueba: "reto: chocar con 40× rompe la laminilla → no logrado, repetir", resultado: r2, repetir: await evalua("[...document.querySelectorAll('#prueba-cuerpo .boton')].some((b) => b.textContent === 'Repetir reto')"), ok: r2 === "Esta vez no" });
+  // D. resumen: contadores locales sin datos personales
+  await evalua("[...document.querySelectorAll('#prueba-cuerpo .boton')].find((b) => b.textContent === 'Resumen de la sesión').click()"); await w(400);
+  const filas = JSON.parse(await evalua("JSON.stringify(Object.fromEntries([...document.querySelectorAll('#resumen-lista div')].map((d) => [d.querySelector('dt').textContent, d.querySelector('dd').textContent])))"));
+  const guardado = await evalua("localStorage.getItem('microscopio-sesion-v1')");
+  res.push({ prueba: "resumen de la sesión: retos, errores y preguntas (solo local)", filas, ok: filas["Retos: intentos / logrados"] === "2 / 1" && filas["Choques del objetivo con la laminilla"] === "1" && filas["Preguntas contestadas bien"] === "4 de 5" && !/nombre|correo|email/i.test(guardado) });
+  await foto("cel-resumen.png");
 }
 for (const r of res) console.log("PRUEBA", JSON.stringify(r));
 if (consola.length) console.log("consola:", [...new Set(consola)].join(" | "));

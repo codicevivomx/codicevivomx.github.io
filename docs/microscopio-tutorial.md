@@ -167,6 +167,11 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   a 40× sin romper la laminilla en menos de 2 min» (empieza apagado, en 4×, con la mejilla; reloj abajo, arriba de la
   pista). Se logra con luz, 40×, centrado y enfocado; subir la platina al tope con 40× la rompe → «Esta vez no» con el
   motivo y «Repetir reto».
+- Evidencia para el piloto (6 dic, estándar §10): contador local en `localStorage` («microscopio-sesion-v1»), SIN nombre
+  ni datos personales: tiempo desde el inicio, pasos de Guíame, errores (choque con 40×, mancha del dedo, forzar el
+  tornillo en el tope: se cuenta máx. 1 cada 2.5 s), preguntas, último examen y retos (intentos, logrados, mejor
+  tiempo). Pantalla «Resumen de la sesión» desde Ponte a prueba (inicio y final del reto); «Nueva sesión (borrar)» lo
+  reinicia (p. ej. entre alumnos en el mismo equipo). En la consola: `__sesion.datos()`.
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
   aumento) abre la tarjeta «Así se ve en la vida real»: foto, muestra · aumento · tinción, nota de la tinción y crédito.
   Esc, × o tocar fuera la cierran. Sirvieron de referencia de color para el modo Realista. Fotos en
