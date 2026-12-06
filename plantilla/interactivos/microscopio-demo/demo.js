@@ -655,7 +655,14 @@ function actualizarFoto() {                             // deslizador y crédito
   c.replaceChildren();
   if (!f) c.textContent = hay ? `Foto real disponible a ${hay}.` : "Sin foto real para esta muestra: solo dibujo.";
   else if (v === 0) c.textContent = "Desliza hacia «Foto real» para ver una foto de verdad.";
-  else c.append(`Foto (${f.aumento_original}): ${f.autor} · `, enlace(f.licencia, f.licencia_url), " · ", enlace("Wikimedia Commons", f.enlace));
+  else c.append(`Foto (${f.aumento_pantalla || f.aumento_original}): ${f.autor} · `, enlace(f.licencia, f.licencia_url), " · ", enlace("Wikimedia Commons", f.enlace));
+  const conNota = !!(f && v > 0 && f.nota_pantalla);
+  c.parentElement.classList.toggle("con-nota", conNota);  // el campo se achica para dejarle lugar
+  if (conNota) {                                         // p. ej. otra tinción que la del dibujo
+    const n = document.createElement("span");
+    n.className = "foto-nota"; n.textContent = f.nota_pantalla;
+    c.append(n);
+  }
   return v;
 }
 

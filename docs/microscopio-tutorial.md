@@ -82,8 +82,10 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
 3. Laminilla + cajón de laminillas: ✔ en la demo (cajón con 3 muestras; la laminilla 3D va sin muestra).
 4. Vista por el ocular (página): ✔ en la demo (enfoque, diafragma, intensidad, carro invertido, aumentos).
 5. Las 3 muestras: ilustradas ✔ (dibujadas en canvas, con burbujas, basura, pliegues, grano y capa desenfocada, 5 dic);
-   reales ✔ parcial (5 dic): deslizador «Dibujo ↔ Foto real» con 5 fotos de Wikimedia Commons (cebolla 10× y 40×,
-   mejilla 40×, hoja 10× y 40×). Faltan cebolla 4×, mejilla 4× y 10× y hoja 4× (ahí solo dibujo): tomarlas en la escuela.
+   reales ✔ parcial (5 dic): deslizador «Dibujo ↔ Foto real» con 6 fotos de Wikimedia Commons (cebolla 4×, 10× y 40×,
+   mejilla 40×, hoja 10× y 40×). La cebolla 4× está teñida de rosa (no lugol) y lo dice una nota bajo la foto. Faltan
+   mejilla 4× y 10× y hoja 4× (ahí solo dibujo): no hay en Commons ni en Berkshire con licencia permitida; tomarlas en la
+   escuela (razones en `fotos/creditos.json`, «faltan»).
 6. Tutorial: «Guíame» en 6 pasos ✔ (versión corta del guion). Sonidos ✔ (4 dic). Pendientes: los errores con consecuencia completos
    (cargarlo de lado, estrellar la laminilla en 40×, empezar en 40×, dedo en la lente), prueba en el cel
    real y presentación para el piloto.
@@ -119,8 +121,9 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   laminilla: «Error común: confundir una burbuja con una célula».
 - Foto real (5 dic, estándar §5): deslizador «Dibujo ↔ Foto real» bajo el campo del ocular grande; la foto se
   desenfoca y se oscurece igual que el dibujo; crédito (autor, licencia, enlace) bajo el campo. Fotos en
-  `microscopio-demo/fotos/` (webp, ~300 KB en total) y créditos en `fotos/creditos.json` (también lo que falta). Solo
-  CC0, CC BY o CC BY-SA, verificadas en la página de cada archivo. La foto no se mueve con el carro.
+  `microscopio-demo/fotos/` (webp, ~860 KB en total, se descargan solo al usarlas) y créditos en `fotos/creditos.json` (también lo que falta). Solo
+  CC0, CC BY o CC BY-SA, verificadas en la página de cada archivo. Campos opcionales por foto: `aumento_pantalla` (texto corto en pantalla) y `nota_pantalla` (renglón bajo el
+  crédito, p. ej. otra tinción; el campo se achica para dejarle lugar).
 - Modelo con más detalle (5 dic): `microscopio-detalle.glb` (copa de hule, tornillos, patas, iris, condensador con
   aro, grabados finos, logo «amoxtli», cable, desgaste). La constante `MODELO` en `demo.js` elige cuál cargar;
   `microscopio.glb` se conserva. Se exporta con `fuentes/exportar-detalle.sh`. La portada no cambió.

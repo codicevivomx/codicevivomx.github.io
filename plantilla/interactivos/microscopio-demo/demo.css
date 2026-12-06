@@ -428,8 +428,9 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 .ficha .rec-num { display: block; }
 
 /* ---- foto real (estándar §5): deslizador «Dibujo ↔ Foto real» bajo el campo y crédito de la foto ---- */
-.foto-credito { margin: 4px 0 0; max-width: min(92vw, 520px); min-height: 2.7em; font-size: 12px; line-height: 1.35; text-align: center;
+.foto-credito { flex: none; margin: 4px 0 0; max-width: min(92vw, 520px); min-height: 2.7em; font-size: 12px; line-height: 1.35; text-align: center;
   color: #b9b5aa; }
+.foto-credito .foto-nota { display: block; margin-top: 2px; color: #eeece6; }
 .foto-credito a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .o-foto { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #eeece6; }
 .o-foto input { width: min(46vw, 200px); accent-color: var(--coral); }
@@ -438,3 +439,4 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 @keyframes avisa-foto { 0% { transform: scale(1.06); } 100% { transform: none; } }
 .campo { width: min(88vw, calc(45vh - 190px)); }
 @media (min-aspect-ratio: 1/1) { .campo { width: min(calc(100vh - 220px), 50vw); } }
+@media (max-aspect-ratio: 1/1) { .con-nota .campo { width: min(88vw, calc(45vh - 226px)); } }   /* 2 renglones más para la nota */

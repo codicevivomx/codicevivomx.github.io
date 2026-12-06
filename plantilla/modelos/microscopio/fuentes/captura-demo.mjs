@@ -246,6 +246,9 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   await foto("cel-foto-sin-foto-4x.png");
   f = await fotoEstado("hoja", 0, 1);
   res.push({ prueba: "foto real: hoja 4× dice 10× y 40×", ...f, ok: f.credito === "Foto real disponible a 10× y 40×." });
+  f = await fotoEstado("cebolla", 0, 1);
+  res.push({ prueba: "foto real: cebolla 4× con nota de la tinción", ...f, ok: f.cambio > 1 && f.enlaces === 2 && f.credito.includes("Teñida con otro colorante (rosa). Con lugol, como en el dibujo, se ve amarillo-café.") });
+  await foto("cel-foto-cebolla-4x.png");
   f = await fotoEstado("hoja", 1, 0.5);
   res.push({ prueba: "foto real: hoja 10× a la mitad", ...f, ok: f.cambio > 1 && f.valor === 0.5 && f.enlaces === 2 });
   // foto movible: el carro recorre la foto (misma dirección que el dibujo), con tope suave sin mostrar vacío; al volver

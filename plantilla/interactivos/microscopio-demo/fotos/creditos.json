@@ -1,6 +1,19 @@
 {
   "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026). Cambios hechos aquí: recorte (orillas, barras de escala o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro.",
   "fotos": {
+    "cebolla-4x": {
+      "archivo": "cebolla-4x.webp",
+      "titulo": "Onion epidermis (microscopic image) 007533277M.jpg",
+      "autor": "Juan Carlos Fonseca Mata",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Onion_epidermis_(microscopic_image)_007533277M.jpg",
+      "aumento_original": "≈ 40× (campo amplio; el archivo no indica el aumento)",
+      "aumento_pantalla": "≈ 40×",
+      "tincion": "colorante rosa (no lugol)",
+      "cambios": "recorte cuadrado dentro del círculo del ocular (sin el borde negro), 1600 px, webp (sin datos GPS del original)",
+      "nota_pantalla": "Teñida con otro colorante (rosa). Con lugol, como en el dibujo, se ve amarillo-café."
+    },
     "cebolla-10x": {
       "archivo": "cebolla-10x.webp",
       "titulo": "Living cells of onion epidermis (33605021164).jpg",
@@ -59,10 +72,9 @@
     }
   },
   "faltan": {
-    "cebolla-4x": "Las candidatas (aumento total 40×) traen números o retícula encima.",
-    "mejilla-4x": "No hay en Commons con licencia permitida.",
-    "mejilla-10x": "No hay en Commons con licencia permitida (todas son a 400×).",
-    "hoja-4x": "No hay en Commons con licencia permitida.",
+    "mejilla-4x": "No hay en Wikimedia Commons ni en la colección Berkshire (CC0) con licencia permitida: las de mucosa bucal con azul de metileno son todas de ~400×. Tomarla en la escuela.",
+    "mejilla-10x": "Igual que a 4×: ninguna a ~100× con licencia permitida. Tomarla en la escuela.",
+    "hoja-4x": "Las de hoja con estomas son de 100× o 400× (las marcadas «40x» son de objetivo 40×, es decir 400×); la de Rhoeo 100× trae texto encima. Tomarla en la escuela.",
     "100x": "El 100× (aceite) muestra solo el dibujo."
   }
 }
