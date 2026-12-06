@@ -10,6 +10,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { MUESTRAS, TEJIDO, muestra, contarVisibles } from "./celulas.js";
 import { CampoRapido } from "./campo.js";
+import * as TEX from "./texturas.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "./npr.js";
 
 // Qué modelo carga la página (para volver atrás en una línea):
@@ -475,6 +476,7 @@ function sincronizarUI() {
   for (const id of ["b-laminilla", "o-laminilla"]) $(id).setAttribute("aria-label", `Cambiar laminilla (ahora: ${MUESTRAS[E.muestra].nombre})`);
   sincronizarOjo();
   sincronizarPerillas();
+  actualizarTexturas();
 }
 let sucio = true;
 let sucio3d = true, tPulso = 0;
@@ -629,6 +631,7 @@ function ponerEstilo(v, anim = false) {
   ESTILO.boton.setAttribute("aria-pressed", String(real));
   ESTILO.boton.setAttribute("aria-label", `Imagen: ${nombre}. Toca para cambiar entre dibujo y realista; arrástralo de lado para mezclar`);
   ESTILO.boton.style.setProperty("--mezcla", ESTILO.v);
+  actualizarTexturas();
   cambio();
 }
 function animarEstilo(destino) {
@@ -715,7 +718,7 @@ function conectarFranjaOjo() {
 // Foto real (estándar §5): ya no va dentro del campo. «Ver foto real» abre la tarjeta «Así se ve en la vida real» con la
 // foto, su crédito y la nota de la tinción; el botón sale solo donde hay foto (lo que falta: fotos/creditos.json).
 const FOTO = { lista: {}, abierta: false };
-fetch("fotos/creditos.json").then((r) => r.json()).then((j) => { FOTO.lista = j.fotos || {}; actualizarBotonFoto(); }).catch(() => {});
+TEX.creditos.then((j) => { FOTO.lista = j.fotos || {}; FOTO.creditos = j; actualizarBotonFoto(); actualizarTexturas(); });
 function fotoActual() { return FOTO.lista[`${E.muestra}-${OBJ[objActual()].clave}`]; }
 function enlace(texto, url) {
   const a = document.createElement("a");
@@ -736,6 +739,27 @@ function llenarFoto(f) {
   $("foto-nota").hidden = !f.nota_pantalla;
   $("foto-nota").textContent = f.nota_pantalla || "";
   $("foto-credito").replaceChildren(`Foto: ${f.autor} · `, enlace(f.licencia, f.licencia_url), " · ", enlace("Wikimedia Commons", f.enlace));
+  llenarCreditosTexturas($("foto-texturas"), true);
+}
+// texturas del modo Realista (recortes de fotos; cada una con la licencia de su foto): en la tarjeta, con qué se tomó de
+// cada foto y los cambios; en el ocular, una línea corta «Texturas: autor (licencia)» mientras se ve algo de Realista
+function llenarCreditosTexturas(el, largo) {
+  const lista = TEX.creditosDe(FOTO.creditos || {}, E.muestra);
+  el.hidden = !lista.length;
+  if (!lista.length) { el.replaceChildren(); return; }
+  const partes = [largo ? "Texturas del modo Realista, recortadas de fotos reales y repetidas dentro de las células dibujadas: " : "Texturas: "];
+  lista.forEach((t, i) => {
+    if (i) partes.push(largo ? "; " : " · ");
+    if (largo) partes.push(`${t.partes.join(", ")}, de «`, enlace(t.titulo, t.enlace), `», ${t.autor}, `, enlace(t.licencia, t.licencia_url));
+    else partes.push(enlace(t.autor_corto || t.autor, t.enlace), " (", enlace(t.licencia, t.licencia_url), ")");
+  });
+  if (largo) partes.push(". Cambios: recorte, solo el detalle en gris, orillas fundidas; se giran, escalan y mezclan con el color de cada célula.");
+  el.replaceChildren(...partes);
+}
+function actualizarTexturas() {
+  const el = $("o-texturas");
+  if (el.dataset.muestra !== E.muestra) { llenarCreditosTexturas(el, false); el.dataset.muestra = E.muestra; }
+  el.classList.toggle("visible", ESTILO.v > 0 && !el.hidden);
 }
 function abrirFoto(v = true) {
   const f = fotoActual();
@@ -768,8 +792,11 @@ function pintarOculares() {
     const nitidez = Math.max(0.1, Math.exp(-s.d / (s.o.tol * 14)));   // muy lejos del foco: luz pareja (se «lava»)
     const m = muestra(E.muestra), dx = E.carroX * 1e6, dy = E.carroY * 1e6;
     const clave = [oc.campo.D, E.muestra, objActual(), dx.toFixed(1), dy.toFixed(1), nitidez.toFixed(3), s.blur.toFixed(2),
-      s.b.toFixed(3), s.c.toFixed(3), ESTILO.v].join("|");
-    if (animandoRev()) { oc.clave = null; vistas = oc.vistas ?? vistas; continue; }   // girando: se pinta al encajar (no se hornean los objetivos de paso)
+      s.b.toFixed(3), s.c.toFixed(3), ESTILO.v, TEX.version].join("|");
+    if (animandoRev()) {                         // girando: se pinta al encajar (no se hornean los objetivos de paso)
+      oc.clave = null; oc.campo.tMov = performance.now();   // y la precarga espera (hornear a media vuelta da tirones)
+      vistas = oc.vistas ?? vistas; continue;
+    }
     if (prendido && oc.clave !== clave) {
       oc.vistas = oc.campo.pintar({ m, fov: s.o.fov, dx, dy, sigma: s.blur, lavado: 1 - nitidez, b: s.b, c: s.c, real: ESTILO.v });
       oc.clave = clave;
@@ -1333,7 +1360,8 @@ if (captura) {
     poseCompleta: () => poseVista("completa").p.toArray().map((v) => +v.toFixed(4)),
   };
   const q = new URLSearchParams(location.search);
-  document.addEventListener("microscopio-listo", () => {
+  document.addEventListener("microscopio-listo", async () => {
+    await TEX.listas;                            // con las texturas ya cargadas (si no, las baldosas realistas se hornean dos veces)
     if (q.get("m")) ponerMuestra(q.get("m"));
     if (q.get("estilo") === "realista") ponerEstilo(1);
     if (q.get("cajon")) abrirCajon(true);

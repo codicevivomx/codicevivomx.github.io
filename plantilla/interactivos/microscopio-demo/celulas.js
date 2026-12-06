@@ -10,6 +10,8 @@
 // variables, citoplasma granulado, una capa de células desenfocada detrás (10× y 40×), basura (motas, fibras,
 // cristales, más en las orillas) y pliegues donde el tejido se dobló sobre sí mismo cerca de la orilla.
 
+import { patron, textura } from "./texturas.js";
+
 function azar(semilla) {          // mulberry32: mismo dibujo siempre
   let a = semilla >>> 0;
   return () => {
@@ -93,23 +95,72 @@ function nucleoSuave(ctx, x, y, rx, ry, giro, color, alfa, s) {
   g.addColorStop(0, `rgba(${color}, ${alfa})`); g.addColorStop(0.62, `rgba(${color}, ${alfa * 0.8})`); g.addColorStop(1, `rgba(${color}, 0)`);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx * 1.25, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
+// textura real dentro de las células: el detalle de una foto (oscuro y claro con transparencia, texturas.js) sobre el
+// color de cada célula. Cada
+// célula cae en una de 5 variantes (giro, escala, corrimiento e intensidad distintos; atada a la célula: igual en
+// baldosas vecinas) y cada variante se pinta de un trazo: 5 rellenos por baldosa, no uno por célula. Con poco aumento el
+// detalle de la foto no se resolvería (sería menor que un píxel): no se deja bajar de ~¼ px por texel.
+const VARIANTES = 5;
+function frac(v) { return v - Math.floor(v); }
+function azarDe(c, k) { return frac(Math.sin(c.wx * 12.9898 + c.wy * 78.233 + k * 37.719) * 43758.5453); }
+function lotes(s) { return s > 0.12 && Array.from({ length: VARIANTES }, () => new Path2D()); }
+function aLote(l, c, camino) { if (l) l[Math.floor(azarDe(c, 1) * VARIANTES)].addPath(camino); }
+function texturaLotes(ctx, s, id, l, alfa) {
+  const p = l && patron(ctx, id);
+  if (!p) return;
+  const t = textura(id), base = Math.max(t.um, 0.25 / s), a0 = ctx.globalAlpha;   // dentro del pliegue se pinta con transparencia
+  ctx.fillStyle = p;
+  l.forEach((camino, k) => {
+    p.setTransform(new DOMMatrix().translateSelf(k * 41.3, k * 17.9).rotateSelf(k * 72 + 23).scaleSelf(base * (0.8 + 0.11 * ((k * 3) % 5))));
+    ctx.globalAlpha = a0 * alfa * (0.7 + 0.1 * ((k * 2) % 5));
+    ctx.fill(camino);
+  });
+  ctx.globalAlpha = a0;
+}
+// núcleo real (recorte con orilla difusa): «frac» = parte del recorte que ocupa el núcleo; false si no está cargado
+function nucleoFoto(ctx, s, id, x, y, largo, giro, frac, alfa) {
+  const t = textura(id);
+  if (!t || largo * s < 12) return false;                 // más chico no se distingue: el núcleo difuso de siempre
+  const L = largo / frac, a0 = ctx.globalAlpha;
+  ctx.globalAlpha = a0 * alfa;
+  if (giro === null) ctx.drawImage(t.im, x - L / 2, y - L / 2, L, L);   // redondo: sin girar (más rápido)
+  else { ctx.save(); ctx.translate(x, y); ctx.rotate(giro); ctx.drawImage(t.im, -L / 2, -L / 2, L, L); ctx.restore(); }
+  ctx.globalAlpha = a0;
+  return true;
+}
+
 function pintarCebollaR(ctx, s, vis) {
   ctx.lineJoin = "round";
-  const w = Math.max(2.2, 0.8 / s);
+  const w = Math.max(2.2, 0.8 / s), tex = s < 1 ? "cebolla-grano" : "cebolla-citoplasma";   // 10×: vetas de la foto a poco aumento
+  const l = lotes(s);
   for (const c of vis) {
-    ctx.beginPath();
-    c.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    ctx.closePath();
+    const p = new Path2D();
+    c.pts.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
+    p.closePath();
     ctx.fillStyle = `hsl(${36 + c.tono * 6}, ${80 + c.tono * 12}%, ${79 - c.tono * 9}%)`;   // lugol (foto: #f7c067 → #de9b45)
-    ctx.fill();
+    ctx.fill(p);
+    aLote(l, c, p);
   }
+  texturaLotes(ctx, s, tex, l, 0.85);
   for (const [ancho, color] of [[w * 3.2, "rgba(186, 104, 31, .15)"], [w * 1.2, "rgba(179, 103, 31, .66)"]]) {   // pared: halo ancho y centro
     ctx.lineWidth = ancho; ctx.strokeStyle = color;
     ctx.beginPath();
     for (const c of vis) { c.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); }
     ctx.stroke();
   }
+  const pp = s > 0.12 && patron(ctx, "cebolla-pared");
+  if (pp) {                                      // pared con la textura real (puntitos y grosor desigual), atada a la muestra
+    pp.setTransform(new DOMMatrix().scaleSelf(Math.max(textura("cebolla-pared").um, 0.25 / s)));
+    const a0 = ctx.globalAlpha;
+    ctx.globalAlpha = a0 * 0.6;
+    ctx.lineWidth = w * 2.4; ctx.strokeStyle = pp; ctx.stroke();
+    ctx.globalAlpha = a0;
+  }
   for (const c of vis) {
+    if (nucleoFoto(ctx, s, "cebolla-nucleo", c.nx, c.ny, c.nr * 2.2, null, 0.74, 0.92)) {
+      if (s > 0.3) { ctx.fillStyle = "rgba(170, 100, 35, .3)"; for (const [gx, gy, gr] of c.gran) { ctx.beginPath(); ctx.arc(gx, gy, gr * 1.3, 0, Math.PI * 2); ctx.fill(); } }
+      continue;
+    }
     nucleoSuave(ctx, c.nx, c.ny, c.nr * 1.25, c.nr, 0, "160, 92, 26", 0.72, s);
     if (s > 0.3) {
       nucleoSuave(ctx, c.nx + c.nr * 0.25, c.ny - c.nr * 0.15, c.nr * 0.34, c.nr * 0.34, 0, "105, 50, 10", 0.7, s);
@@ -148,9 +199,9 @@ function crearMejilla(r) {
   const bacterias = Array.from({ length: 2600 }, () => { let x, y; do { x = (r() * 2 - 1) * RX; y = (r() * 2 - 1) * RY; } while (!dentro(x, y, 0.6)); return [x, y]; });
   return { giro: 0, celulas, bacterias };
 }
-function curvaSuave(ctx, pts) {     // contorno suave por los puntos medios (sin esquinas)
+function curvaSuave(ctx, pts) {     // contorno suave por los puntos medios (sin esquinas); también en un Path2D
   const n = pts.length, m = (i) => [(pts[i % n][0] + pts[(i + 1) % n][0]) / 2, (pts[i % n][1] + pts[(i + 1) % n][1]) / 2];
-  ctx.beginPath();
+  ctx.beginPath?.();
   ctx.moveTo(...m(0));
   for (let i = 1; i <= n; i++) ctx.quadraticCurveTo(pts[i % n][0], pts[i % n][1], ...m(i));
   ctx.closePath();
@@ -194,12 +245,15 @@ function pintarMejilla(ctx, s, vis, extra, lim, dx, dy) {
 // realista: azul de metileno de foto: célula azul pálido translúcida (se oscurece donde se enciman), núcleo azul intenso
 function pintarMejillaR(ctx, s, vis, extra, lim, dx, dy) {
   ctx.lineJoin = "round";
+  const l = lotes(s);
   for (const c of vis) {
-    curvaSuave(ctx, c.pts);
+    const p = new Path2D();
+    curvaSuave(p, c.pts);
     ctx.fillStyle = `hsla(${206 + c.tono * 8}, ${58 + c.tono * 16}%, ${75 - c.tono * 10}%, ${0.5 + c.tono * 0.22})`;   // azul de metileno (foto: #a4c5e0)
-    ctx.fill();
-    ctx.lineWidth = Math.max(2.4, 1.6 / s); ctx.strokeStyle = "rgba(70, 120, 195, .13)"; ctx.stroke();
-    ctx.lineWidth = Math.max(0.8, 0.45 / s); ctx.strokeStyle = "rgba(55, 105, 185, .38)"; ctx.stroke();
+    ctx.fill(p);
+    aLote(l, c, p);
+    ctx.lineWidth = Math.max(2.4, 1.6 / s); ctx.strokeStyle = "rgba(70, 120, 195, .13)"; ctx.stroke(p);
+    ctx.lineWidth = Math.max(0.8, 0.45 / s); ctx.strokeStyle = "rgba(55, 105, 185, .38)"; ctx.stroke(p);
     if (c.pliegue && s > 0.08) {
       const [px, py, a, L] = c.pliegue;
       ctx.beginPath();
@@ -208,8 +262,11 @@ function pintarMejillaR(ctx, s, vis, extra, lim, dx, dy) {
       ctx.lineWidth = Math.max(1.6, 1 / s); ctx.strokeStyle = "rgba(55, 105, 185, .22)"; ctx.stroke();
     }
   }
+  texturaLotes(ctx, s, "mejilla-citoplasma", l, 1);
   for (const c of vis) {
-    nucleoSuave(ctx, c.nx, c.ny, c.nr * 1.3, c.nr, c.ng, "31, 98, 205", 0.88, s);   // foto: #1f6fd7
+    // núcleo de la foto: su eje largo (vertical en el recorte) va a lo largo del óvalo
+    if (!nucleoFoto(ctx, s, "mejilla-nucleo", c.nx, c.ny, c.nr * 3.1, c.ng + Math.PI / 2, 0.8, 0.95))
+      nucleoSuave(ctx, c.nx, c.ny, c.nr * 1.3, c.nr, c.ng, "31, 98, 205", 0.88, s);   // foto: #1f6fd7
     if (s > 0.3) {
       ctx.fillStyle = "rgba(40, 90, 180, .25)";
       for (const [gx, gy, gr] of c.gran) { ctx.beginPath(); ctx.arc(gx, gy, gr * 1.2, 0, Math.PI * 2); ctx.fill(); }
@@ -319,14 +376,19 @@ function pintarHojaR(ctx, s, vis, extra, lim, dx, dy) {
   ctx.lineJoin = "round";
   ctx.lineWidth = Math.max(1.5, 0.65 / s);
   ctx.strokeStyle = "rgba(74, 96, 90, .55)";                // foto: #526560
+  const l = lotes(s), conTex = l && patron(ctx, "hoja-citoplasma"), caminos = [];
   for (const c of vis) {
-    ctx.beginPath();
-    ctx.moveTo(c.q[0][0], c.q[0][1]);
-    for (let k = 0; k < 4; k++) pared(ctx, c.q[k], c.q[(k + 1) % 4], c.ondas[k], ondulada, pasos);
-    ctx.closePath();
+    const p = new Path2D();
+    p.moveTo(c.q[0][0], c.q[0][1]);
+    for (let k = 0; k < 4; k++) pared(p, c.q[k], c.q[(k + 1) % 4], c.ondas[k], ondulada, pasos);
+    p.closePath();
     ctx.fillStyle = `hsl(${135 + c.tono * 40}, ${9 + c.tono * 7}%, ${84 - c.tono * 7}%)`;   // sin teñir, gris verdoso frío (foto: #bac9c9 → #93a09f)
-    ctx.fill();
-    ctx.stroke();
+    ctx.fill(p);
+    if (conTex) { aLote(l, c, p); caminos.push(p); } else ctx.stroke(p);
+  }
+  if (conTex) {                                              // textura y luego las paredes encima, una por célula
+    texturaLotes(ctx, s, "hoja-citoplasma", l, 0.9);
+    for (const p of caminos) ctx.stroke(p);
   }
   const ver = extra.estomas.filter((e) => Math.abs(e.wx + dx) < lim && Math.abs(e.wy + dy) < lim);
   for (const e of ver) {

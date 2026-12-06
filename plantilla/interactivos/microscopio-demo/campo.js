@@ -8,6 +8,7 @@
 // La muestra entera no cabe en un solo bitmap (a 40× serían ~14 000 × 10 700 px), por eso va en baldosas del tamaño del
 // campo: a 4× caben todas en la caché; a 10× y 40× las que salen de la caché se dibujan otra vez al volver.
 import { dibujarCampo, contarVisibles } from "./celulas.js";
+import { version as versionTexturas } from "./texturas.js";
 
 const MAX_BALDOSAS = 24;          // ≈ 24 × D² × 4 B (con D = 600: 35 MB): las de la vista (≤ 9) y las vecinas a medio campo (≤ 16 en total)
 const ocioso = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 400 }) : (f) => setTimeout(f, 60);
@@ -126,6 +127,7 @@ export class CampoRapido {
     this.vinetas = new Map();
     this.tmp = [];                                      // lienzos de trabajo para hornear baldosas realistas
     this.dibujadas = 0;                                 // baldosas dibujadas (para las pruebas)
+    this.texturas = versionTexturas;
   }
   tamano(D) {
     if (D === this.D) return;
@@ -189,6 +191,11 @@ export class CampoRapido {
     const D = this.D, P = this.P, W = D + 2 * P, s = D / fov;
     const bx = Math.round(-dx * s + P), by = Math.round(-dy * s + P);           // desplazamiento entero: sin costuras
     const r = Math.round(real * 100) / 100;
+    if (this.texturas !== versionTexturas) {            // llegaron las texturas reales: las baldosas realistas se rehacen
+      this.texturas = versionTexturas;
+      for (const k of [...this.baldosas.keys()]) if (k.endsWith("|realista")) this.baldosas.delete(k);
+      this.claveF = null;
+    }
     const clave = `${m.id}|${fov}|${bx}|${by}|${r}`;
     if (clave === this.claveF) return;
     this.claveF = clave; this.piramideLista = false;

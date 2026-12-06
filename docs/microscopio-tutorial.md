@@ -127,6 +127,15 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   sin costuras). El deslizador mezcla las baldosas de los dos estilos. En ratos libres se precargan las baldosas
   vecinas cuando el campo lleva 400 ms quieto, y las de la vista en el otro estilo. `?estilo=realista` arranca en
   realista (capturas).
+- Texturas reales en Realista (6 dic): el acomodo sigue generado, pero dentro de cada célula va el detalle de una foto
+  real: citoplasma y pared (cebolla, lugol, Zituba), vetas a 10× (cebolla sin teñir, Berkshire, CC0), citoplasma y
+  núcleo (mejilla, Fritzmann2002), superficie (hoja, ChrisInMilton) y núcleos recortados. Parches en
+  `fotos/texturas/` (~24 KB), hechos con `plantilla/modelos/microscopio/fuentes/recortar-texturas.mjs`, que también
+  escribe `creditos.json` → «texturas» (cada una con la licencia de su foto: CC0 o CC BY-SA). El detalle es gris
+  (sin la luz de fondo, sin costuras); `texturas.js` lo pasa a claro/oscuro con transparencia y `celulas.js` lo pinta
+  sobre el color de cada célula en 5 variantes (giro, escala, intensidad) atadas a la célula: 5 rellenos por baldosa.
+  Crédito: línea «Texturas: …» bajo la fila (solo con algo de Realista) y párrafo en la tarjeta de la foto. Con
+  `?captura` el arranque espera a las texturas.
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
   aumento) abre la tarjeta «Así se ve en la vida real»: foto, muestra · aumento · tinción, nota de la tinción y crédito.
   Esc, × o tocar fuera la cierran. Sirvieron de referencia de color para el modo Realista. Fotos en

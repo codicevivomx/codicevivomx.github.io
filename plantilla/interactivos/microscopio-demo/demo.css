@@ -434,6 +434,12 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 .foto-nota { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--tinta); }
 .foto-credito { margin: 0; font-size: 12px; line-height: 1.4; color: var(--tinta-2); }
 .foto-credito a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.foto-texturas { font-size: 11px; }
+/* crédito de las texturas reales del modo Realista: una línea chica bajo la fila (ocupa su lugar siempre: no salta) */
+.o-texturas { margin: 0; max-width: min(100%, 460px); font-size: 10.5px; line-height: 14px; height: 14px; color: var(--tinta-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; visibility: hidden; }
+.o-texturas.visible { visibility: visible; }
+.o-texturas a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---- ocular en cel vertical: el campo es el protagonista (≈ 88 % del ancho) y abajo UNA fila compacta ---- */
 .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
