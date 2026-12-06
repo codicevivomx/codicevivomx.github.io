@@ -130,6 +130,7 @@ export class CampoRapido {
   tamano(D) {
     if (D === this.D) return;
     this.D = D; this.c.width = this.c.height = D;
+    this.max = D > 760 ? 14 : MAX_BALDOSAS;             // campo grande («ojo en el ocular»): menos baldosas, misma memoria
     this.P = Math.ceil(D / 10);                         // margen alrededor del campo
     this.baldosas.clear(); this.vinetas.clear(); this.tmp = [];
     this.F = lienzo(D + 2 * this.P); this.claveF = null; this.nivelesF = [];
@@ -139,7 +140,7 @@ export class CampoRapido {
     const k = `${m.id}|${fov}|${i}|${j}|${estilo}`;
     let b = this.baldosas.get(k);
     if (b) { this.baldosas.delete(k); this.baldosas.set(k, b); return b; }       // la más usada al final (LRU)
-    if (this.baldosas.size >= MAX_BALDOSAS) {                                   // se recicla el canvas más viejo
+    if (this.baldosas.size >= this.max) {                                       // se recicla el canvas más viejo
       const viejo = this.baldosas.keys().next().value;
       b = this.baldosas.get(viejo); this.baldosas.delete(viejo);
     } else b = lienzo(this.D);
@@ -191,6 +192,7 @@ export class CampoRapido {
     const clave = `${m.id}|${fov}|${bx}|${by}|${r}`;
     if (clave === this.claveF) return;
     this.claveF = clave; this.piramideLista = false;
+    this.tMov = performance.now();                      // la precarga espera a que el campo se quede quieto
     const g = this.F.getContext("2d");
     g.setTransform(1, 0, 0, 1, 0, 0);
     // la baldosa (i, j) cae en x = bx + i·D, y = by + j·D
@@ -213,9 +215,11 @@ export class CampoRapido {
     this.esperando = true;
     ocioso(() => {
       this.esperando = false;
+      const quieto = performance.now() - (this.tMov || 0);
+      if (quieto < 400) { this.esperando = true; setTimeout(() => { this.esperando = false; this.precargar(); }, 420 - quieto); return; }   // hornear (~0.1 s) a media marcha daría tirones
       const v = this.vista;
       if (!v || !v.estilo) return;                            // mezclando los dos estilos no caben
-      if ((v.a1 - v.a0 + 1) * (v.b1 - v.b0 + 1) > MAX_BALDOSAS - 2) return;
+      if ((v.a1 - v.a0 + 1) * (v.b1 - v.b0 + 1) > this.max - 2) return;
       for (let i = v.a0; i <= v.a1; i++) for (let j = v.b0; j <= v.b1; j++) {
         if (this.baldosas.has(`${v.m.id}|${v.fov}|${i}|${j}|${v.estilo}`)) continue;
         const k = this.dibujadas;
@@ -226,7 +230,31 @@ export class CampoRapido {
         this.precargar();                                     // una por rato libre
         return;
       }
+      // luego, las de la vista en el otro estilo (el primer cambio Dibujo ↔ Realista no se traba), si caben todas
+      const otro = v.estilo === "dibujo" ? "realista" : "dibujo", nv = (v.i1 - v.i0 + 1) * (v.j1 - v.j0 + 1);
+      if ((v.a1 - v.a0 + 1) * (v.b1 - v.b0 + 1) + nv > this.max - 2) return;
+      for (let i = v.i0; i <= v.i1; i++) for (let j = v.j0; j <= v.j1; j++) {
+        if (this.baldosas.has(`${v.m.id}|${v.fov}|${i}|${j}|${otro}`)) continue;
+        const k = this.dibujadas;
+        this.baldosa(v.m, v.fov, i, j, otro);
+        this.precargadas = (this.precargadas || 0) + (this.dibujadas - k);
+        this.precargar();
+        return;
+      }
     });
+  }
+  // cuántas baldosas le faltan a la precarga (pruebas: esperar a que termine)
+  pendientes() {
+    const v = this.vista;
+    if (!v || !v.estilo) return 0;
+    const N = (v.a1 - v.a0 + 1) * (v.b1 - v.b0 + 1), nv = (v.i1 - v.i0 + 1) * (v.j1 - v.j0 + 1);
+    if (N > this.max - 2) return 0;
+    const falta = (i, j, e) => !this.baldosas.has(`${v.m.id}|${v.fov}|${i}|${j}|${e}`);
+    let n = 0;
+    for (let i = v.a0; i <= v.a1; i++) for (let j = v.b0; j <= v.b1; j++) n += falta(i, j, v.estilo);
+    const otro = v.estilo === "dibujo" ? "realista" : "dibujo";
+    if (N + nv <= this.max - 2) for (let i = v.i0; i <= v.i1; i++) for (let j = v.j0; j <= v.j1; j++) n += falta(i, j, otro);
+    return n;
   }
   vineta(m, real = false) {                            // la luz cae un poco hacia la orilla del campo
     const k = m.id + (real ? "|r" : "");
@@ -247,6 +275,7 @@ export class CampoRapido {
   pintar(o) {
     const D = this.D, P = this.P, W = D + 2 * P, g = this.g;
     const real = o.real || 0;
+    this.tMov = performance.now();                      // enfocar, la luz o el carro: la precarga espera a que se quede quieto
     this.componer(o.m, o.fov, o.dx, o.dy, real);
     const sigma = o.sigma * D / 300;                   // mismo desenfoque que el filtro CSS de antes
     if (sigma > 0.4 && !this.piramideLista) { piramide(this.F, this.nivelesF); this.piramideLista = true; }

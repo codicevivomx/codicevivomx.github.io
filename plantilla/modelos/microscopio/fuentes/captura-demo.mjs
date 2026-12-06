@@ -162,16 +162,19 @@ if (process.env.SOLO !== "muestras") {
 await abrir(412, 915, true, "index.html?captura=ocular-lejos");
 {
   await camaraQuieta();
+  // que termine la precarga de baldosas (en ratos libres; sin GPU cada una tarda > 0.1 s y retrasaría los eventos)
+  for (let i = 0; i < 60 && (await evalua("__demo.pendientes()")) > 0; i++) await w(500);
   const p = await puntoDe("macro");
   // arrastre rápido con eventos de puntero en la página (los táctiles de CDP tardan ~300 ms cada uno sin GPU)
   const r = JSON.parse(await evalua(`new Promise(async (listo) => {
     const el = document.querySelector(".lienzo-o canvas"), ev = (t, y) => el.dispatchEvent(new PointerEvent(t, { clientX: ${p.x}, clientY: y, pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true }));
     const espera = (ms) => new Promise((r) => setTimeout(r, ms));
     ev("pointerdown", ${p.y}); for (let k = 1; k <= 5; k++) { await espera(16); ev("pointermove", ${p.y} - k * 14); } await espera(10); ev("pointerup", ${p.y} - 70);
-    const a = __demo.E.platina; await espera(450); listo(JSON.stringify({ a, b: __demo.E.platina }));
+    const a = __demo.E.platina; for (let i = 0; i < 40 && __demo.E.platina === a; i++) await espera(50);   // sin GPU el primer cuadro tras soltar puede tardar > 0.5 s
+    await espera(150); listo(JSON.stringify({ a, b: __demo.E.platina }));
   })`));
   const a = r.a, b = r.b;
-  res.push({ prueba: "inercia del macro al soltar", al_soltar: a, despues_400ms: b, ok: b > a });
+  res.push({ prueba: "inercia del macro al soltar", al_soltar: a, despues_400ms: b, gesto: JSON.parse(await evalua("JSON.stringify((window.__registro || []).slice(-1))")), ok: b > a });
 }
 
 // ---------------------------------------------------------------- fichas en 3 líneas y «Guíame» (6 pasos) con toques reales
@@ -230,20 +233,20 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   const pix = `(() => { const c = document.getElementById("campo"); return c.getContext("2d").getImageData(c.width / 4, c.height / 4, c.width / 2, c.height / 2).data; })()`;
   const guardarPix = `(() => { window.__pix = ${pix}; return 0; })()`;
   const difPix = `(() => { const a = window.__pix, b = ${pix}; let t = 0; for (let i = 0; i < a.length; i += 4) t += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return +(t / (a.length / 4) / 3).toFixed(2); })()`;
-  const estilo = (v) => evalua(`(() => { const r = document.getElementById("o-estilo"); r.value = ${v}; r.dispatchEvent(new Event("input")); })()`);
+  const estilo = (v) => evalua(`__demo.ponerEstilo(${v})`);
   for (const m of ["cebolla", "mejilla", "hoja"]) for (const k of [0, 1, 2, 3]) {
     await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}`); await w(400);
     await evalua(guardarPix);
     await estilo(1); await w(500);
     const dif = await evalua(difPix);
-    const r = JSON.parse(await evalua(`JSON.stringify({ valor: __demo.estilo(), texto: document.getElementById("o-estilo").getAttribute("aria-valuetext"), errores: (window.__errores || []).length })`));
+    const r = JSON.parse(await evalua(`JSON.stringify({ valor: __demo.estilo(), texto: document.getElementById("o-estilo-txt").textContent, errores: (window.__errores || []).length })`));
     res.push({ prueba: `realista: ${m} a ${[4, 10, 40, 100][k]}×`, ...r, dif, ok: dif > 4 && r.valor === 1 && r.texto === "Realista" && r.errores === 0 });
     if (k === 1) await foto(`cel-realista-${m}-10x.png`);
   }
   await abrir(412, 915, true, "index.html?captura=ocular&m=hoja&k=1"); await w(400);
-  const d0 = await evalua(firma); await estilo(1); await w(400); const d1 = await evalua(firma); await estilo(0.5); await w(400); const dm = await evalua(firma);
-  res.push({ prueba: "realista: a la mitad mezcla los dos", dibujo: d0, realista: d1, mitad: dm, texto: await evalua("document.getElementById('o-estilo').getAttribute('aria-valuetext')"),
-    ok: Math.min(d0, d1) < dm && dm < Math.max(d0, d1) });
+  await evalua(guardarPix); await estilo(1); await w(400); const dR = await evalua(difPix); await estilo(0.5); await w(400); const dM = await evalua(difPix);
+  res.push({ prueba: "realista: a la mitad mezcla los dos", difRealista: dR, difMitad: dM, texto: await evalua("document.getElementById('o-estilo').getAttribute('aria-label')"),
+    ok: dM > dR * 0.25 && dM < dR * 0.75 });
   // en realista, ir y volver con el carro tampoco redibuja (las baldosas realistas también van en caché)
   await estilo(1); await w(400);
   for (const d of [0.0002, -0.0002]) { await evalua(`(() => { __demo.E.carroX += ${d}; __demo.cambio(); })()`); await w(300); }
@@ -252,6 +255,50 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   const r1 = JSON.parse(await evalua("JSON.stringify(__demo.baldosas())"));
   res.push({ prueba: "realista: caché, ir y volver no redibuja", antes: r0, despues: r1, ok: r1[1] === r0[1] });
   await estilo(0); await w(200);
+  // fila compacta: el botón «Dibujo/Realista» cambia con un fundido; arrastrarlo de lado mezcla
+  const centroDe = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
+  await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=1"); await w(500);
+  await tocarEl("#o-estilo"); for (let i = 0; i < 30 && (await evalua("__demo.estilo()")) < 1; i++) await w(200);
+  const e1 = JSON.parse(await evalua(`JSON.stringify({ v: __demo.estilo(), txt: document.getElementById("o-estilo-txt").textContent, pulsado: document.getElementById("o-estilo").getAttribute("aria-pressed") })`));
+  res.push({ prueba: "fila: tocar «Dibujo» pasa a «Realista»", ...e1, ok: e1.v === 1 && e1.txt === "Realista" && e1.pulsado === "true" });
+  const eb = await centroDe("#o-estilo"); await arrastrar(eb.x, eb.y, -70, 0, 10, 400);
+  const e2 = await evalua("__demo.estilo()");
+  res.push({ prueba: "fila: arrastrar el botón de estilo mezcla", v: e2, ok: e2 > 0.3 && e2 < 0.7 });
+  await estilo(0); await w(200);
+  await tocarEl("#o-aumento"); await w(1800);
+  res.push({ prueba: "fila: el botón de aumento gira el revólver", txt: await evalua("document.getElementById('o-aumento-txt').textContent"), ok: (await evalua("document.getElementById('o-aumento-txt').textContent")) === "40×" });
+  // el campo es el protagonista: ≈ 88 % del ancho, una sola fila debajo, todo dentro de la pantalla
+  await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=1"); await w(600);
+  const lay = JSON.parse(await evalua(`JSON.stringify((() => { const c = document.getElementById("campo").getBoundingClientRect(), bs = [...document.querySelectorAll(".o-fila > .o-btn:not([hidden]), .o-fila > details > summary")].map((b) => b.getBoundingClientRect());
+    return { campo: Math.round(c.width), filas: new Set(bs.map((b) => Math.round(b.top))).size, botones: bs.length, abajo: Math.round(Math.max(...bs.map((b) => b.bottom))), dentro: bs.every((b) => b.left >= 0 && b.right <= innerWidth), alto3d: Math.round(document.getElementById("lienzo-o").getBoundingClientRect().height) }; })())`));
+  res.push({ prueba: "ocular cel: campo ≈ 88 % del ancho y una sola fila", ...lay, ok: lay.campo >= 355 && lay.filas === 1 && lay.botones >= 5 && lay.dentro && lay.alto3d > 200 });
+  await foto("cel-ocular-normal.png");
+  // «ojo en el ocular»: doble toque en el campo; franja con macro, micro y luz; «Salir» o doble toque regresan
+  const cc = await centroDe("#campo");
+  const dobleToque = async () => { await puntero("abajo", cc.x, cc.y); await w(50); await puntero("arriba", cc.x, cc.y); await w(110); await puntero("abajo", cc.x, cc.y); await w(50); await puntero("arriba", cc.x, cc.y); await w(700); };
+  const sinPrecarga = async () => { for (let i = 0; i < 60 && (await evalua("__demo.pendientes()")) > 0; i++) await w(500); await w(300); };   // sin GPU, hornear retrasa los toques
+  await sinPrecarga();
+  // y que la página se asiente (sin GPU los toques llegan al ritmo de los cuadros): cuadros en 1.5 s
+  const cuadros = await evalua("new Promise((r) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 1500) requestAnimationFrame(f); else r(n); }; requestAnimationFrame(f); })");
+  const carro0 = await evalua("__demo.E.carroX");
+  await dobleToque();
+  const ojo = JSON.parse(await evalua(`JSON.stringify({ ojo: __demo.ojo(), campo: Math.round(document.getElementById("campo").getBoundingClientRect().width), franja: getComputedStyle(document.querySelector(".ojo-franja")).display, mandos: getComputedStyle(document.querySelector(".o-zona-mandos")).display, carro: __demo.E.carroX })`));
+  res.push({ prueba: "ojo en el ocular: el doble toque agranda el campo", ...ojo, cuadros, ok: ojo.ojo && ojo.campo > 480 && ojo.franja === "grid" && ojo.mandos === "none" && ojo.carro === carro0 });
+  await foto("cel-ocular-ojo.png");
+  const p0 = await evalua("__demo.E.platina + __demo.E.micro");
+  const tm = await centroDe("#ojo-macro"); await arrastrar(tm.x - 40, tm.y, 80, 0, 10, 400);
+  const p1 = await evalua("__demo.E.platina + __demo.E.micro");
+  const tu = await centroDe("#ojo-micro"); await arrastrar(tu.x - 40, tu.y, 80, 0, 10, 400);
+  const p2 = await evalua("__demo.E.platina + __demo.E.micro");
+  res.push({ prueba: "ojo en el ocular: macro y micro con arrastre de lado", p0, p1, p2, ok: p1 > p0 && p2 > p1 && p2 - p1 < p1 - p0 });
+  const luz0 = await evalua("__demo.E.luz"); await tocarEl("#ojo-luz"); await w(300);
+  res.push({ prueba: "ojo en el ocular: tocar «Luz» la apaga", antes: luz0, despues: await evalua("__demo.E.luz"), ok: luz0 && !(await evalua("__demo.E.luz")) });
+  await tocarEl("#ojo-luz"); await w(300);
+  await tocarEl("#ojo-salir"); await w(500);
+  await sinPrecarga();
+  res.push({ prueba: "ojo en el ocular: «Salir» regresa", ojo: await evalua("__demo.ojo()"), ok: !(await evalua("__demo.ojo()")) && (await evalua("getComputedStyle(document.querySelector('.o-zona-mandos')).display")) !== "none" });
+  await dobleToque(); const o1 = await evalua("__demo.ojo()"); const cc2 = await centroDe("#campo"); await dobleToque(); const o2 = await evalua("__demo.ojo()");
+  res.push({ prueba: "ojo en el ocular: otro doble toque regresa", o1, o2, cc, cc2, ok: o1 && !o2 });
   // «Ver foto real»: solo donde hay foto; abre «Así se ve en la vida real» con foto, crédito y nota; Esc cierra
   const tarjeta = `JSON.stringify({ boton: !document.getElementById("o-verfoto").hidden, abierta: !document.getElementById("foto-tarjeta").hidden,
     titulo: document.getElementById("foto-titulo").textContent, enlaces: document.querySelectorAll("#foto-credito a").length,
@@ -431,8 +478,8 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   // 4) ocular: 3D grande con toques reales; perillas dentro de «Controles alternativos»
   MOVIL = true;
   await vista(412, 915, true, "index.html?captura=ocular-apagado", "cel-ocular-3d.png");
-  const alto = JSON.parse(await evalua("JSON.stringify({ campo: Math.round(document.querySelector('.o-zona-campo').getBoundingClientRect().height), o3d: Math.round(document.querySelector('.o-3d').getBoundingClientRect().height) })"));
-  res.push({ prueba: "ocular: campo ~45 % del alto y 3D grande", ...alto, ok: Math.abs(alto.campo / 915 - 0.45) < 0.02 && alto.o3d > 300 });
+  const alto = JSON.parse(await evalua("JSON.stringify({ campo: Math.round(document.querySelector('.o-zona-campo').getBoundingClientRect().height), ancho: Math.round(document.getElementById('campo').getBoundingClientRect().width), o3d: Math.round(document.querySelector('.o-3d').getBoundingClientRect().height) })"));
+  res.push({ prueba: "ocular: campo ≈ 88 % del ancho (≤ 52 % del alto) y 3D grande", ...alto, ok: alto.ancho >= 355 && alto.campo / 915 <= 0.52 && alto.o3d > 300 });
   for (const c of ["macro", "micro", "intensidad", "interruptor", "diafragma"]) res.push({ prueba: `ocular: zona de ${c} alcanzable en el 3D`, ok: !!(await puntoDe(c)) });
   await tocarSel("#alternativos summary"); await w(400);
   await foto("cel-alternativos.png");

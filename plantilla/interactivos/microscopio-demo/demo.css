@@ -435,10 +435,41 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 .foto-credito { margin: 0; font-size: 12px; line-height: 1.4; color: var(--tinta-2); }
 .foto-credito a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
-/* ---- «Dibujo ↔ Realista» bajo el campo ---- */
-.o-estilo { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #eeece6; }
-.o-estilo input { width: min(46vw, 200px); accent-color: var(--coral); }
-/* la fila de botones del ocular cabe en un renglón (el de alternativos queda a la vista) */
-.o-fila { flex-wrap: nowrap; gap: 6px; }
-.o-fila .laminilla-btn { font-size: 12.5px; padding: 6px 10px; white-space: nowrap; }
-#o-verfoto::after { content: none; }
+/* ---- ocular en cel vertical: el campo es el protagonista (≈ 88 % del ancho) y abajo UNA fila compacta ---- */
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.o-fila { position: relative; display: flex; gap: 6px; flex-wrap: nowrap; justify-content: center; width: min(100%, 460px); }
+.o-fila > .alternativos { position: static; flex: 1 1 0; min-width: 0; display: flex; }
+.o-btn { position: relative; flex: 1 1 0; min-width: 0; min-height: 50px; display: grid; justify-items: center; align-content: center; gap: 3px;
+  padding: 5px 3px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .08); color: #eeece6;
+  font: inherit; font-size: 11.5px; font-weight: 600; line-height: 1.1; cursor: pointer; touch-action: manipulation; overflow: hidden; }
+.o-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.o-btn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.o-btn:active { transform: scale(.96); }
+.o-btn:disabled { opacity: .5; }
+.o-btn[aria-pressed="true"] { border-color: rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .16); }
+#o-estilo { touch-action: none; }                   /* se arrastra de lado (mezcla): que el navegador no se lo quede */
+.o-mezcla { position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--mezcla, 0) * 100%); background: var(--coral); }
+.alternativos summary.o-btn { width: 100%; padding: 5px 3px; border-radius: 12px; font-size: 11.5px; color: #eeece6; }
+.o-fila > .alternativos[open] .mandos { left: 50%; }
+@media (max-aspect-ratio: 1/1) {
+  .o-zona-campo { flex: 0 0 auto; gap: 10px; padding-bottom: 8px; }
+  .campo { width: min(88vw, calc(56vh - 76px)); }
+}
+
+/* ---- «ojo en el ocular» (doble toque): campo casi a pantalla completa y una franja delgada para enfocar ---- */
+.ojo-franja, .ojo-salir { display: none; }
+.ocular.ojo .o-zona-mandos, .ocular.ojo .o-fila { display: none; }
+.ocular.ojo .o-zona-campo { flex: 1 1 auto; padding: 0 0 calc(var(--abajo) + 72px); overflow: hidden; }
+.ocular.ojo .campo { width: min(150vw, calc(100vh - 110px)); box-shadow: none; }   /* en vertical el círculo se sale por los lados */
+@media (min-aspect-ratio: 1/1) { .ocular.ojo .campo { width: min(96vw, calc(100vh - 96px)); } }
+.ocular.ojo .ojo-salir { display: block; position: absolute; z-index: 6; top: var(--arriba); left: 12px; min-height: 44px; padding: 0 16px;
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(23, 24, 28, .8); color: #eeece6; font: inherit;
+  font-size: 14px; font-weight: 600; cursor: pointer; }
+.ocular.ojo .ojo-franja { display: grid; position: absolute; z-index: 6; left: 8px; right: 8px; bottom: calc(var(--abajo) + 6px); height: 58px;
+  grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.ojo-tira { display: grid; place-items: center; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14); color: #eeece6;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .11) 0 2px, transparent 2px 10px), rgba(23, 24, 28, .9);
+  font-size: 14px; font-weight: 700; touch-action: none; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.ojo-tira:focus-visible, .ojo-salir:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
+.ojo-tira.luz { background: linear-gradient(90deg, rgba(255, 214, 120, .35) calc(var(--luz, 0) * 100%), transparent 0), rgba(23, 24, 28, .9); cursor: pointer; }
+.ojo-tira.luz[data-prendida="false"] { color: #8f8b80; }

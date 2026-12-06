@@ -125,7 +125,8 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   sin contornos de dibujo, bordes y núcleos suaves, grano, zonas un poco fuera de foco e intensidad desigual
   (`pintar*R` en `celulas.js`; acabado en `hornearRealista` de `campo.js`, una vez por baldosa y atado a la muestra,
   sin costuras). El deslizador mezcla las baldosas de los dos estilos. En ratos libres se precargan las baldosas
-  vecinas. `?estilo=realista` arranca en realista (capturas).
+  vecinas cuando el campo lleva 400 ms quieto, y las de la vista en el otro estilo. `?estilo=realista` arranca en
+  realista (capturas).
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
   aumento) abre la tarjeta «Así se ve en la vida real»: foto, muestra · aumento · tinción, nota de la tinción y crédito.
   Esc, × o tocar fuera la cierran. Sirvieron de referencia de color para el modo Realista. Fotos en
@@ -143,6 +144,14 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   ~15 cuadros/s). La caja de la guía del ocular tiene alto fijo de 3 líneas: si cambiaba de alto, se recreaba el
   lienzo WebGL en cada cuadro. Medición: `node plantilla/modelos/microscopio/fuentes/medir-ocular.mjs` (CPU limitada 4×).
 - Foto real movible (5 dic): reemplazada por el modo «Realista» (las fotos ya no van dentro del campo).
+- Ocular en cel vertical (5 dic): el campo es el protagonista (≈ 88 % del ancho; 363 px en 412 px). Debajo, UNA fila
+  compacta de botones con ícono: aumento (gira el revólver), Dibujo/Realista (tocar = fundido; arrastrarlo de lado =
+  mezcla), Laminilla, Centrar, Foto real (solo donde hay) y Perillas (controles alternativos). El texto «Objetivo · aumento
+  total» queda para el lector de pantalla. Créditos y notas solo en la tarjeta de la foto.
+- «Ojo en el ocular» (5 dic): doble toque en el campo → el campo ocupa casi toda la pantalla (en vertical, 150 % del ancho;
+  el círculo se sale por los lados) y abajo una franja delgada: Macro, Micro y Luz con arrastre de lado (tocar Luz la
+  prende o apaga). Otro doble toque, «Salir» o Esc regresan; el carro no se mueve con el doble toque. Se queda la
+  resolución del campo normal (el CSS lo amplía): entrar y salir no vuelve a hornear baldosas. El 3D no se dibuja.
 - Estilos A/B (selector) y paleta añil y grana: de claude.ai.
 - Sin internet: `node plantilla/modelos/microscopio/fuentes/empaquetar-usb.mjs` → `Documents\microscopio-usb`
   (LEEME.txt para el maestro; Windows: «Abrir microscopio (Windows).bat», que levanta un servidor local con

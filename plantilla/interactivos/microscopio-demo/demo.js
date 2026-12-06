@@ -468,7 +468,12 @@ function sincronizarUI() {
     $(id).setAttribute("aria-pressed", String(E.luz));
   }
   $("ocular-info").textContent = `Objetivo ${o.aum}× · aumento total ${o.aum * 10}×`;
-  for (const id of ["b-laminilla", "o-laminilla"]) { $(id).textContent = `Laminilla: ${MUESTRAS[E.muestra].corto}`; $(id).setAttribute("aria-label", `Cambiar laminilla (ahora: ${MUESTRAS[E.muestra].nombre})`); }
+  $("o-aumento-txt").textContent = `${o.aum}×`;
+  $("o-aumento").setAttribute("aria-label", `Objetivo ${o.aum}× (aumento total ${o.aum * 10}×): toca para girar el revólver`);
+  $("b-laminilla").textContent = `Laminilla: ${MUESTRAS[E.muestra].corto}`;
+  $("o-laminilla-txt").textContent = MUESTRAS[E.muestra].corto;
+  for (const id of ["b-laminilla", "o-laminilla"]) $(id).setAttribute("aria-label", `Cambiar laminilla (ahora: ${MUESTRAS[E.muestra].nombre})`);
+  sincronizarOjo();
   sincronizarPerillas();
 }
 let sucio = true;
@@ -614,14 +619,98 @@ function abrirGuia(v = true) {
 
 // «Dibujo ↔ Realista»: el mismo campo explorable con dos acabados (celulas.js / campo.js). Funciona en todas las muestras y
 // aumentos; el valor intermedio mezcla los dos.
-const ESTILO = { v: 0, rango: $("o-estilo") };
-function ponerEstilo(v) {
-  ESTILO.v = Math.max(0, Math.min(1, v));
-  ESTILO.rango.value = String(ESTILO.v);
-  ESTILO.rango.setAttribute("aria-valuetext", ESTILO.v === 0 ? "Dibujo" : ESTILO.v === 1 ? "Realista" : `${Math.round(ESTILO.v * 100)} % realista`);
+// Botón «Dibujo/Realista» de la fila: tocar cambia con un fundido corto; arrastrarlo de lado es el deslizador (mezcla).
+const ESTILO = { v: 0, boton: $("o-estilo"), anim: 0, arrastre: null, movio: false };
+function ponerEstilo(v, anim = false) {
+  if (!anim && ESTILO.anim) { cancelAnimationFrame(ESTILO.anim); ESTILO.anim = 0; }
+  ESTILO.v = Math.max(0, Math.min(1, Math.round(v * 100) / 100));
+  const real = ESTILO.v >= 0.5, nombre = ESTILO.v === 0 ? "Dibujo" : ESTILO.v === 1 ? "Realista" : `${Math.round(ESTILO.v * 100)} % realista`;
+  $("o-estilo-txt").textContent = real ? "Realista" : "Dibujo";
+  ESTILO.boton.setAttribute("aria-pressed", String(real));
+  ESTILO.boton.setAttribute("aria-label", `Imagen: ${nombre}. Toca para cambiar entre dibujo y realista; arrástralo de lado para mezclar`);
+  ESTILO.boton.style.setProperty("--mezcla", ESTILO.v);
   cambio();
 }
-ESTILO.rango.addEventListener("input", () => ponerEstilo(+ESTILO.rango.value));
+function animarEstilo(destino) {
+  const v0 = ESTILO.v, t0 = performance.now();
+  cancelAnimationFrame(ESTILO.anim);
+  const paso = (t) => { const k = Math.min(1, (t - t0) / 350); ponerEstilo(v0 + (destino - v0) * (1 - (1 - k) ** 2), true); ESTILO.anim = k < 1 ? requestAnimationFrame(paso) : 0; };
+  ESTILO.anim = requestAnimationFrame(paso);
+}
+ESTILO.boton.addEventListener("pointerdown", (e) => { ESTILO.arrastre = { x: e.clientX, v: ESTILO.v, id: e.pointerId }; ESTILO.movio = false; });
+ESTILO.boton.addEventListener("pointermove", (e) => {
+  const a = ESTILO.arrastre;
+  if (!a || e.pointerId !== a.id) return;
+  if (!ESTILO.movio && Math.abs(e.clientX - a.x) > 6) { ESTILO.movio = true; try { ESTILO.boton.setPointerCapture(e.pointerId); } catch { /* prueba */ } }
+  if (ESTILO.movio) ponerEstilo(a.v + (e.clientX - a.x) / 140);
+});
+for (const t of ["pointerup", "pointercancel"]) ESTILO.boton.addEventListener(t, () => { ESTILO.arrastre = null; });
+ESTILO.boton.addEventListener("click", () => { if (ESTILO.movio) { ESTILO.movio = false; return; } animarEstilo(ESTILO.v >= 0.5 ? 0 : 1); });
+ESTILO.boton.addEventListener("keydown", (e) => {
+  const d = { ArrowRight: 0.1, ArrowUp: 0.1, ArrowLeft: -0.1, ArrowDown: -0.1 }[e.key];
+  if (d) { e.preventDefault(); ponerEstilo(ESTILO.v + d); }
+});
+
+// «Ojo en el ocular»: doble toque en el campo (o Esc / «Salir» para volver). El campo ocupa casi toda la pantalla y abajo
+// queda una franja delgada: macro, micro y luz se mueven arrastrando de lado; tocar «Luz» la prende o apaga.
+function ponerOjo(v) {
+  if (v && E.modo !== "ocular") return;
+  if (!!E.ojo === v) return;
+  E.ojo = v;
+  $("ocular").classList.toggle("ojo", v);
+  if (v) { $("alternativos").open = false; $("ojo-salir").focus({ preventScroll: true }); }
+  for (const oc of OCULARES) oc.clave = null;
+  sucio3d = true;
+  cambio();
+}
+function sincronizarOjo() {
+  const mm = (E.platina + E.micro) * 1000;
+  for (const [id, c] of [["ojo-macro", "macro"], ["ojo-micro", "micro"]]) {
+    const el = $(id);
+    el.setAttribute("aria-valuenow", String(Math.round(Math.max(-100, Math.min(100, mm * 10)))));
+    el.setAttribute("aria-valuetext", `Platina a ${mm.toFixed(c === "macro" ? 1 : 2)} mm del foco`);
+    el.style.backgroundPositionX = `${((c === "macro" ? E.platina / 0.01 : E.micro / 0.0002) * 240).toFixed(1)}px`;   // el moleteado avanza al girar
+  }
+  const l = $("ojo-luz");
+  l.setAttribute("aria-valuenow", String(E.luz ? Math.round(E.intensidad * 100) : 0));
+  l.setAttribute("aria-valuetext", E.luz ? `Luz prendida al ${Math.round(E.intensidad * 100)} %` : "Luz apagada");
+  l.dataset.prendida = String(E.luz);
+  l.style.setProperty("--luz", E.luz ? E.intensidad : 0);
+}
+function conectarFranjaOjo() {
+  for (const el of document.querySelectorAll(".ojo-tira")) {
+    const c = el.dataset.control;
+    let g = null;
+    el.addEventListener("pointerdown", (ev) => {
+      if (g) return;
+      ev.preventDefault();
+      g = { id: ev.pointerId, x0: ev.clientX, x: ev.clientX, t: performance.now(), movio: false };
+      inercia = null;
+      if (c === "macro") E.macroCrudo = E.platina;
+      try { el.setPointerCapture(ev.pointerId); } catch { /* prueba */ }
+    });
+    el.addEventListener("pointermove", (ev) => {
+      if (!g || ev.pointerId !== g.id) return;
+      if (!g.movio && Math.abs(ev.clientX - g.x0) > 5) g.movio = true;
+      if (g.movio) moverPerilla(c, (ev.clientX - g.x) * (c === "micro" ? 0.7 : 1));   // a la derecha: sube
+      g.x = ev.clientX;
+    });
+    const fin = (ev) => {
+      if (!g || ev.pointerId !== g.id) return;
+      const q = g; g = null;
+      if (!q.movio && c === "intensidad" && performance.now() - q.t < 700) luz();
+    };
+    el.addEventListener("pointerup", fin);
+    el.addEventListener("pointercancel", fin);
+    el.addEventListener("keydown", (e) => {
+      const paso = { ArrowUp: 6, ArrowRight: 6, ArrowDown: -6, ArrowLeft: -6 }[e.key];
+      if (paso) { e.preventDefault(); if (c === "macro") E.macroCrudo = E.platina; moverPerilla(c, paso); }
+      else if (c === "intensidad" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); luz(); }
+    });
+  }
+  $("ojo-salir").addEventListener("click", () => ponerOjo(false));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && E.ojo && $("cajon").hidden && !FOTO.abierta) ponerOjo(false); });
+}
 
 // Foto real (estándar §5): ya no va dentro del campo. «Ver foto real» abre la tarjeta «Así se ve en la vida real» con la
 // foto, su crédito y la nota de la tinción; el botón sale solo donde hay foto (lo que falta: fotos/creditos.json).
@@ -673,11 +762,14 @@ function pintarOculares() {
     const css = oc.lienzo.getBoundingClientRect().width;
     if (!css) continue;
     oc.campo ||= new CampoRapido(oc.lienzo);
-    oc.campo.tamano(Math.max(48, Math.round(css * dpr * (i === 0 ? 0.5 : 1))));   // mini ocular: a la mitad
+    // mini ocular: a la mitad. Con «ojo en el ocular» se queda la resolución de antes y el CSS lo amplía: entrar y salir
+    // no vuelve a hornear baldosas y cada cuadro cuesta lo mismo
+    if (!(i === 1 && E.ojo && oc.campo.D)) oc.campo.tamano(Math.max(48, Math.min(900, Math.round(css * dpr * (i === 0 ? 0.5 : 1)))));
     const nitidez = Math.max(0.1, Math.exp(-s.d / (s.o.tol * 14)));   // muy lejos del foco: luz pareja (se «lava»)
     const m = muestra(E.muestra), dx = E.carroX * 1e6, dy = E.carroY * 1e6;
     const clave = [oc.campo.D, E.muestra, objActual(), dx.toFixed(1), dy.toFixed(1), nitidez.toFixed(3), s.blur.toFixed(2),
       s.b.toFixed(3), s.c.toFixed(3), ESTILO.v].join("|");
+    if (animandoRev()) { oc.clave = null; vistas = oc.vistas ?? vistas; continue; }   // girando: se pinta al encajar (no se hornean los objetivos de paso)
     if (prendido && oc.clave !== clave) {
       oc.vistas = oc.campo.pintar({ m, fov: s.o.fov, dx, dy, sigma: s.blur, lavado: 1 - nitidez, b: s.b, c: s.c, real: ESTILO.v });
       oc.clave = clave;
@@ -913,7 +1005,13 @@ function sincronizarPerillas() {
 function conectarCampoGrande() {
   const el = $("campo");
   let ant = null, dedo = null;              // un arrastre que empieza en el campo solo mueve la laminilla
-  el.addEventListener("pointerdown", (ev) => { if (ant) return; ant = [ev.clientX, ev.clientY]; dedo = ev.pointerId; try { el.setPointerCapture(ev.pointerId); } catch { /* prueba */ } });
+  let toque = null, previo = null;          // doble toque: «ojo en el ocular» (el carro vuelve a donde estaba antes del primer toque)
+  el.addEventListener("pointerdown", (ev) => {
+    if (ant) return;
+    ant = [ev.clientX, ev.clientY]; dedo = ev.pointerId;
+    toque = { x: ev.clientX, y: ev.clientY, t: ev.timeStamp, cx: E.carroX, cy: E.carroY };   // hora del toque (aunque la página esté ocupada)
+    try { el.setPointerCapture(ev.pointerId); } catch { /* prueba */ }
+  });
   el.addEventListener("pointermove", (ev) => {
     if (!ant || ev.pointerId !== dedo) return;
     const um = OBJ[objActual()].fov / el.getBoundingClientRect().width;
@@ -924,7 +1022,18 @@ function conectarCampoGrande() {
     cambio();
   });
   const fin = (ev) => { if (ev.pointerId === dedo) { ant = null; dedo = null; } };
-  el.addEventListener("pointerup", fin);
+  el.addEventListener("pointerup", (ev) => {
+    if (ev.pointerId !== dedo) return;
+    const ahora = ev.timeStamp;
+    if (toque && ahora - toque.t < 300 && Math.hypot(ev.clientX - toque.x, ev.clientY - toque.y) < 10) {
+      if (previo && ahora - previo.t < 380 && Math.hypot(ev.clientX - previo.x, ev.clientY - previo.y) < 40) {
+        E.carroX = previo.cx; E.carroY = previo.cy;
+        previo = null;
+        ponerOjo(!E.ojo);
+      } else previo = { ...toque, t: ahora };
+    } else previo = null;
+    fin(ev);
+  });
   el.addEventListener("pointercancel", fin);
 }
 
@@ -984,6 +1093,7 @@ async function abrirOcular(inmediato = false) {
 
 async function cerrarOcular() {
   if (E.modo !== "ocular") return;
+  ponerOjo(false);
   cerrarGesto();
   E.modo = "viaje";
   const campo = document.querySelector(".campo");
@@ -1057,6 +1167,7 @@ function iniciar() {
   irA("completa", true);
   conectarToques();
   conectarCampoGrande();
+  conectarFranjaOjo();
 
   new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODELO, (g) => {
     escena.add(g.scene);
@@ -1110,7 +1221,7 @@ function iniciar() {
       sucio = true;
     } else E.revInicio = 0;
     const girando = animandoRev() || E.arrastrandoRev;
-    for (const id of ["o-revolver-2", "o-revolver"]) if ($(id).disabled !== girando) $(id).disabled = girando;
+    for (const id of ["o-revolver-2", "o-revolver", "o-aumento"]) if ($(id).disabled !== girando) $(id).disabled = girando;
     if (sucio) {
       sucio = false;
       sucio3d = true;
@@ -1131,7 +1242,7 @@ function iniciar() {
     colocarEtiqueta();
     colocarFlecha();
     // en el ocular el 3D (los controles) solo se dibuja cuando algo cambió; en la vista normal, siempre (cámara orbital)
-    if (E.modo !== "ocular" || sucio3d || RENDER3D_SIEMPRE) {
+    if ((E.modo !== "ocular" || sucio3d || RENDER3D_SIEMPRE) && !E.ojo) {   // con «ojo en el ocular» el 3D no se ve
       sucio3d = false;
       uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
       renderer.render(escena, camara);
@@ -1164,6 +1275,7 @@ addEventListener("keydown", (e) => {                  // teclado en el recorrido
 for (const id of ["b-luz", "o-luz"]) $(id).addEventListener("click", () => luz());
 $("o-revolver").addEventListener("click", siguienteObjetivo);
 $("o-revolver-2")?.addEventListener("click", siguienteObjetivo);
+$("o-aumento").addEventListener("click", siguienteObjetivo);
 $("b-ocular").addEventListener("click", () => abrirOcular());
 $("b-guia").addEventListener("click", () => abrirGuia(!GUIA.activa));
 llenarCajon();
@@ -1189,9 +1301,10 @@ if (captura) {
   window.__registro = [];
   window.__demo = {
     E, cambio,
-    ponerEstilo, estilo: () => ESTILO.v, abrirFoto,
+    ponerEstilo, estilo: () => ESTILO.v, abrirFoto, ponerOjo, ojo: () => !!E.ojo,
     baldosas: () => OCULARES.map((oc) => (oc.campo?.dibujadas ?? 0) - (oc.campo?.precargadas ?? 0)),   // dibujadas al momento, sin la precarga (mini, grande)
     precargadas: () => OCULARES.map((oc) => oc.campo?.precargadas ?? 0),
+    pendientes: () => OCULARES.reduce((n, oc) => n + (oc.campo?.pendientes() ?? 0), 0),
     pantallaControl(control, i = 0) {          // centro en pantalla de la zona de toque de un control
       const z = zonas.filter((x) => x.userData.control === control)[i];
       if (!z) return null;

@@ -101,17 +101,16 @@
         <div id="velo" class="velo"></div>
         <div class="vineta"></div>
       </div>
-      <p id="ocular-info" class="ocular-info">Objetivo 4× · aumento total 40×</p>
-      <div class="o-estilo"><span aria-hidden="true">Dibujo</span>
-        <input id="o-estilo" type="range" min="0" max="1" step="0.05" value="0" autocomplete="off" aria-label="Dibujo o realista" aria-valuetext="Dibujo">
-        <span aria-hidden="true">Realista</span></div>
-      <div class="o-fila">
-      <button id="o-centrar" class="laminilla-btn oscuro centrar" type="button">Centrar muestra</button>
-      <button id="o-laminilla" class="laminilla-btn oscuro" type="button" aria-haspopup="dialog">Laminilla: Cebolla</button>
-      <button id="o-verfoto" class="laminilla-btn oscuro" type="button" aria-haspopup="dialog" hidden>Ver foto real</button>
-      </div>
+      <p id="ocular-info" class="solo-lector" aria-live="polite">Objetivo 4× · aumento total 40×</p>
+      <!-- una sola fila compacta bajo el campo: el campo es el protagonista -->
+      <div class="o-fila" role="toolbar" aria-label="Opciones del ocular">
+        <button id="o-aumento" class="o-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="7.6" r="2.1"/><circle cx="8" cy="14.6" r="2.1"/><circle cx="16" cy="14.6" r="2.1"/></svg><span id="o-aumento-txt">4×</span></button>
+        <button id="o-estilo" class="o-btn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17"/><path d="M12 7.5a4.5 4.5 0 0 1 0 9" /><path d="M5.5 9.5l3 3M5 13.5l2 2"/></svg><span id="o-estilo-txt">Dibujo</span><i class="o-mezcla" aria-hidden="true"></i></button>
+        <button id="o-laminilla" class="o-btn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><rect x="9" y="9.6" width="6" height="4.8" rx="1"/></svg><span id="o-laminilla-txt">Cebolla</span></button>
+        <button id="o-centrar" class="o-btn" type="button" aria-label="Centrar muestra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5"/></svg><span>Centrar</span></button>
+        <button id="o-verfoto" class="o-btn" type="button" aria-haspopup="dialog" aria-label="Ver foto real" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="M8.5 6.5l1.5-2.5h4l1.5 2.5"/><circle cx="12" cy="13" r="3.6"/></svg><span>Foto real</span></button>
       <details id="alternativos" class="alternativos">
-        <summary>Controles alternativos</summary>
+        <summary class="o-btn" aria-label="Controles alternativos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 12l3.6-3.6"/><path d="M12 2.5v2M21.5 12h-2M4.5 12h-2"/></svg><span>Perillas</span></summary>
         <div class="mandos">
           <div id="consola" class="consola" role="group" aria-label="Perillas del microscopio"></div>
           <p class="ocular-nota">Gira cada perilla en círculo o arrastrándola hacia arriba o abajo. Arrastra la imagen para mover la laminilla.</p>
@@ -121,6 +120,7 @@
           </div>
         </div>
       </details>
+      </div>
     </div>
     <div class="o-zona-mandos">
       <p id="ocular-pista" class="guia-texto" aria-live="polite"></p>
@@ -136,6 +136,13 @@
         <svg viewBox="0 0 80 80"><g class="arco"><path d="M22 62 A30 30 0 0 1 22 18" /><path class="punta" d="M12 24 L22 16 L30 27" /></g>
           <circle class="anillo" cx="40" cy="40" r="22" /></svg>
       </div>
+    </div>
+    <!-- «ojo en el ocular» (doble toque en el campo): el campo casi a pantalla completa y una franja delgada abajo -->
+    <button id="ojo-salir" class="ojo-salir" type="button">Salir</button>
+    <div class="ojo-franja" role="group" aria-label="Enfoque y luz">
+      <div id="ojo-macro" class="ojo-tira" role="slider" tabindex="0" aria-label="Macrométrico (enfoque grueso): arrastra a los lados" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" data-control="macro"><span>‹ Macro ›</span></div>
+      <div id="ojo-micro" class="ojo-tira" role="slider" tabindex="0" aria-label="Micrométrico (enfoque fino): arrastra a los lados" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" data-control="micro"><span>‹ Micro ›</span></div>
+      <div id="ojo-luz" class="ojo-tira luz" role="slider" tabindex="0" aria-label="Luz: arrastra a los lados; toca para prender o apagar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-control="intensidad"><span>‹ Luz ›</span></div>
     </div>
   </section>
 
