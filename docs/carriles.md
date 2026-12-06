@@ -9,5 +9,35 @@ y los usa desde su propia carpeta.
 
 | Carril | Rama | Carpeta | Archivos que posee | Encargo actual | Estado | Pedidos al núcleo |
 |---|---|---|---|---|---|---|
-| A | `demo/microscopio` | `C:\Users\Gato\Documents\biblioteca-infografias` | `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001 | Demo del microscopio (§12, arranque ligero, laminillas) | Listo para PR a main | — |
+| A | `demo/microscopio` | `C:\Users\Gato\Documents\biblioteca-infografias` | `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001 | Demo del microscopio: Guíame compacta en cel (§12) ✔ y núcleo `tema.css` (pedido de B) ✔ | Último commit `d7c9b91`; 2 commits sin push sobre `origin/demo/microscopio` (PR #25 abierto). Ver «Notas para retomar — A» | — |
 | B | `biblioteca/catalogo` (desde main) | `C:\Users\Gato\Documents\biblioteca-B` | `plantilla/biblioteca/` (nueva) · puerto 8002 | Catálogo de la biblioteca (por definir) | Sin empezar | ✔ Fuente (Instrument Sans) y valores base (`--ui`, paleta crema, `--arriba`/`--abajo`, box-sizing) movidos de `demo.css` a `tema.css` (hecho por A, 7 dic): enlazar `../interactivos/microscopio-demo/tema.css` |
+
+## Notas para retomar — A (7 dic)
+
+- **Hecho en esta sesión:**
+  - cambio de laminilla desde el ocular;
+  - arranque ligero (texturas, créditos y fotos a demanda; modelo desde la portada);
+  - aviso «No hay laminilla» en el ocular;
+  - crédito corto de diatomeas;
+  - merge de origin/main (PR #25 sin conflicto);
+  - Guíame compacta en cel (`e406128`);
+  - fuente y variables base a `tema.css` (`d7c9b91`).
+- **Sin push:** `e406128` y `d7c9b91` (más este commit). El push lo pide Gato.
+- **Pruebas:** `node plantilla/modelos/microscopio/fuentes/captura-demo.mjs <salida>`.
+  - Grupos con `SOLO=`: muestras | usabilidad | alternativos | revolver | urgente…
+  - Puerto 8001; Chrome en `PUERTO + 1336`; temporales en `%TEMP%\carril-A\`.
+  - Último resultado: usabilidad 57/0, alternativos 32/32.
+- **Pendiente:**
+  - La prueba «inercia del macro al soltar» falla a veces cuando la PC está cargada (es por el tiempo, no por el código); si falla, repetir el grupo.
+  - Al fusionar el PR #25: marcar el microscopio en `docs/temas.md` (regla: no antes de integrar).
+- **Guíame en cel (< 600 px):**
+  - barra «n/12» y pastilla (clase `.minimizada`; `.mini` es del mini ocular);
+  - `cuidarTarjeta` la baja o la minimiza si tapa el control;
+  - ganchos de prueba: `__demo.irPaso(k)` y `__demo.tarjeta()`.
+- **Núcleo:** `tema.css` tiene la fuente, `:root` (paleta crema, `--ui`, `--arriba`/`--abajo`) y los estilos A/B. En `demo.css` solo va lo del microscopio. `tema.css` carga después de `demo.css`.
+- **Detalle de la demo:** `docs/microscopio-tutorial.md` (sección «Demo»).
+- **Reglas que siguen vigentes:**
+  - nunca agregar `css-prensa.txt` (sin rastrear);
+  - fotos solo CC0 / CC BY / CC BY-SA, con crédito;
+  - 60 fps;
+  - pedir OK antes de borrar archivos.
