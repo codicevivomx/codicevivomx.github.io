@@ -166,5 +166,19 @@
       "um_por_px": 0.075,
       "cambios": "recorte de 80×80 px de «hoja-40x.webp» (x 840, y 445), escalado a 160 px; solo el detalle fino en gris (se quitaron el color y la luz de fondo y se igualó el contraste) y orillas fundidas para repetirse como mosaico; en la página se gira, escala y mezcla con el color de cada célula dibujada"
     }
+  },
+  "laminillas": {
+    "raiz": {
+      "archivo": "raiz/raiz.webp",
+      "que": "corte transversal de raíz de jitomate (laminilla explorable)",
+      "titulo": "Tomtato Root Cross-Section Images",
+      "toma": "Quantifications/pictures/P11_E2_To_C01_Z20_03 export1.png",
+      "autor": "Marco D'Agostino (UCLouvain)",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+      "enlace": "https://doi.org/10.5281/zenodo.20677866",
+      "um_por_px": 0.35,
+      "cambios": "recorte del corte completo sin la barra de escala (100 µm = 362 px → 0.276 µm/px en el original), reducida a 0.35 µm/px, orillas fundidas al blanco y conversión a webp"
+    }
   }
 }

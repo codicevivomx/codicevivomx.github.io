@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { MUESTRAS, TEJIDO, muestra, contarVisibles } from "./celulas.js";
+import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos } from "./celulas.js";
 import { CampoRapido } from "./campo.js";
 import * as TEX from "./texturas.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "./npr.js";
@@ -504,7 +504,8 @@ function limitarCarro() {
   const m = muestra(E.muestra), cg = Math.cos(m.giro), sg = Math.sin(m.giro);
   const wx = -E.carroX * 1e6, wy = -E.carroY * 1e6;                 // punto de la muestra (girada) bajo el centro
   let qx = wx * cg + wy * sg, qy = -wx * sg + wy * cg;               // en el marco de la muestra
-  const k = Math.hypot(qx / (TEJIDO.rx * 0.7), qy / (TEJIDO.ry * 0.7));
+  const L = m.limite || { rx: TEJIDO.rx * 0.7, ry: TEJIDO.ry * 0.7 };   // muestras con foto: hasta la orilla de la foto
+  const k = Math.hypot(qx / L.rx, qy / L.ry);
   if (k > 1) {
     qx /= k; qy /= k;
     E.carroX = -(qx * cg - qy * sg) * 1e-6;
@@ -533,6 +534,7 @@ function ponerMuestra(id) {
   muestra(id);
   centrarMuestra();
   document.querySelectorAll("#cajon [data-muestra]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.muestra === id)));
+  ponerEstilo(ESTILO.v);                     // el botón dice «Foto» en las laminillas que solo tienen foto
   cambio();
 }
 function abrirCajon(v = true) {
@@ -553,6 +555,13 @@ function llenarCajon() {
     b.querySelector(".laminilla-nombre").textContent = m.nombre;
     b.querySelector(".laminilla-tincion").textContent = m.tincion;
     b.querySelectorAll("dd").forEach((dd, k) => (dd.textContent = m.ve[k]));
+    if (m.tejidos) {                          // ficha de tejidos (raíz)
+      const ul = document.createElement("ul");
+      ul.className = "laminilla-tejidos";
+      ul.setAttribute("aria-label", "Tejidos que se ven");
+      for (const [t, d] of m.tejidos) { const li = document.createElement("li"), bb = document.createElement("b"); bb.textContent = t; li.append(bb, ` ${d}`); ul.appendChild(li); }
+      b.appendChild(ul);
+    }
     b.addEventListener("click", () => { ponerMuestra(id); abrirCajon(false); });
     lista.appendChild(b);
   }
@@ -635,13 +644,18 @@ function abrirGuia(v = true) {
 // aumentos; el valor intermedio mezcla los dos.
 // Botón «Dibujo/Realista» de la fila: tocar cambia con un fundido corto; arrastrarlo de lado es el deslizador (mezcla).
 const ESTILO = { v: 0, boton: $("o-estilo"), anim: 0, arrastre: null, movio: false };
+const esFoto = () => !!MUESTRAS[E.muestra]?.soloFoto;   // la laminilla se ve con su foto real
+document.addEventListener("foto-lista", () => cambio());
 function ponerEstilo(v, anim = false) {
   if (!anim && ESTILO.anim) { cancelAnimationFrame(ESTILO.anim); ESTILO.anim = 0; }
   ESTILO.v = Math.max(0, Math.min(1, Math.round(v * 100) / 100));
   const real = ESTILO.v >= 0.5, nombre = ESTILO.v === 0 ? "Dibujo" : ESTILO.v === 1 ? "Realista" : `${Math.round(ESTILO.v * 100)} % realista`;
-  $("o-estilo-txt").textContent = real ? "Realista" : "Dibujo";
+  const soloFoto = !!MUESTRAS[E.muestra]?.soloFoto;
+  $("o-estilo-txt").textContent = soloFoto ? "Foto" : real ? "Realista" : "Dibujo";
   ESTILO.boton.setAttribute("aria-pressed", String(real));
-  ESTILO.boton.setAttribute("aria-label", `Imagen: ${nombre}. Toca para cambiar entre dibujo y realista; arrástralo de lado para mezclar`);
+  ESTILO.boton.setAttribute("aria-disabled", String(soloFoto));
+  ESTILO.boton.setAttribute("aria-label", soloFoto ? "Imagen: foto real (esta laminilla solo tiene foto)"
+    : `Imagen: ${nombre}. Toca para cambiar entre dibujo y realista; arrástralo de lado para mezclar`);
   ESTILO.boton.style.setProperty("--mezcla", ESTILO.v);
   actualizarTexturas();
   cambio();
@@ -756,6 +770,13 @@ function llenarFoto(f) {
 // texturas del modo Realista (recortes de fotos; cada una con la licencia de su foto): en la tarjeta, con qué se tomó de
 // cada foto y los cambios; en el ocular, una línea corta «Texturas: autor (licencia)» mientras se ve algo de Realista
 function llenarCreditosTexturas(el, largo) {
+  const c = MUESTRAS[E.muestra].credito;
+  if (c) {                                   // laminilla de foto real: su crédito, siempre a la vista
+    el.hidden = false;
+    el.replaceChildren(largo ? "Foto real explorable: «" : "Foto: ", ...(largo ? [enlace(c.titulo, c.enlace), `», ${c.autor}, `] : [enlace(c.autor, c.enlace), " ("]),
+      enlace(c.licencia, c.licencia_url), largo ? `. Cambios: ${c.cambios}.` : ")");
+    return;
+  }
   const lista = TEX.creditosDe(FOTO.creditos || {}, E.muestra);
   el.hidden = !lista.length;
   if (!lista.length) { el.replaceChildren(); return; }
@@ -771,7 +792,7 @@ function llenarCreditosTexturas(el, largo) {
 function actualizarTexturas() {
   const el = $("o-texturas");
   if (el.dataset.muestra !== E.muestra) { llenarCreditosTexturas(el, false); el.dataset.muestra = E.muestra; }
-  el.classList.toggle("visible", ESTILO.v > 0 && !el.hidden);
+  el.classList.toggle("visible", (ESTILO.v > 0 || esFoto()) && !el.hidden);
 }
 function abrirFoto(v = true) {
   const f = fotoActual();
@@ -804,13 +825,13 @@ function pintarOculares() {
     const nitidez = Math.max(0.1, Math.exp(-s.d / (s.o.tol * 14)));   // muy lejos del foco: luz pareja (se «lava»)
     const m = muestra(E.muestra), dx = E.carroX * 1e6, dy = E.carroY * 1e6;
     const clave = [oc.campo.D, E.muestra, objActual(), dx.toFixed(1), dy.toFixed(1), nitidez.toFixed(3), s.blur.toFixed(2),
-      s.b.toFixed(3), s.c.toFixed(3), ESTILO.v, TEX.version].join("|");
+      s.b.toFixed(3), s.c.toFixed(3), ESTILO.v, TEX.version, versionFotos, esFoto()].join("|");
     if (animandoRev()) {                         // girando: se pinta al encajar (no se hornean los objetivos de paso)
       oc.clave = null; oc.campo.tMov = performance.now();   // y la precarga espera (hornear a media vuelta da tirones)
       vistas = oc.vistas ?? vistas; continue;
     }
     if (prendido && oc.clave !== clave) {
-      oc.vistas = oc.campo.pintar({ m, fov: s.o.fov, dx, dy, sigma: s.blur, lavado: 1 - nitidez, b: s.b, c: s.c, real: ESTILO.v });
+      oc.vistas = oc.campo.pintar({ m, fov: s.o.fov, dx, dy, sigma: s.blur, lavado: 1 - nitidez, b: s.b, c: s.c, real: ESTILO.v, foto: esFoto() });
       oc.clave = clave;
     } else if (!prendido) { oc.vistas = contarVisibles(m, s.o.fov, dx, dy); oc.clave = null; }
     vistas = oc.vistas;

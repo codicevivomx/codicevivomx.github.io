@@ -266,6 +266,9 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 .laminilla-ve { margin: 4px 0 0; display: grid; gap: 2px; }
 .laminilla-ve div { display: grid; grid-template-columns: 34px 1fr; gap: 6px; font-size: 13px; line-height: 1.35; }
 .laminilla-ve dt { font-weight: 700; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.laminilla-tejidos { margin: 6px 0 0; padding: 0 0 0 16px; display: grid; gap: 2px; font-size: 13px; line-height: 1.35; }
+.laminilla-tejidos b { color: var(--tinta-2); }
+#o-estilo[aria-disabled="true"] { opacity: .6; }
 .laminilla-ve dd { margin: 0; color: var(--tinta-2); }
 .cajon .cerrar { top: 12px; right: 12px; }
 .barra-fila { display: flex; align-items: center; gap: 8px; margin-top: 8px; pointer-events: auto; }

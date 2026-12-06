@@ -127,6 +127,11 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   sin costuras). El deslizador mezcla las baldosas de los dos estilos. En ratos libres se precargan las baldosas
   vecinas cuando el campo lleva 400 ms quieto, y las de la vista en el otro estilo. `?estilo=realista` arranca en
   realista (capturas).
+- Laminilla 5: raíz de jitomate (6 dic): FOTO real explorable (no dibujada), corte transversal de ~0.4 mm (Zenodo
+  20677866, Marco D'Agostino, UCLouvain, CC BY 4.0), recortada sin la barra de escala a 0.35 µm/px (`fotos/raiz/raiz.webp`,
+  190 KB; `plantilla/modelos/microscopio/fuentes/recortar-raiz.py`). A 4× es un puntito, a 10× se ve completa y a 40× se
+  recorre; el carro no sale de la foto. El botón de estilo dice «Foto» (no hay dibujo). En el cajón: ficha de tejidos
+  (epidermis, corteza, endodermis, xilema). Crédito siempre a la vista bajo los botones del ocular y en creditos.json.
 - Choques y enfoque visible (6 dic, §11): con cualquier objetivo en uso, los demás libran la platina, la laminilla y
   el carro en todo el rango de la platina (comprobado con las mallas reales en Blender en los 4 encajes, platina arriba
   y abajo, y en el giro del revólver). Para lograrlo: tope de la platina 4× +4 mm (antes +15) y 10× +3 mm (antes +6),

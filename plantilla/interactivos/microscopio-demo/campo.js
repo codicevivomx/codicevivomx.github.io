@@ -7,7 +7,7 @@
 //     (desenfoque suave, zonas un poco fuera de foco, intensidad desigual y grano), todo atado a la muestra: sin costuras.
 // La muestra entera no cabe en un solo bitmap (a 40× serían ~14 000 × 10 700 px), por eso va en baldosas del tamaño del
 // campo: a 4× caben todas en la caché; a 10× y 40× las que salen de la caché se dibujan otra vez al volver.
-import { dibujarCampo, contarVisibles } from "./celulas.js";
+import { dibujarCampo, dibujarFoto, contarVisibles, versionFotos } from "./celulas.js";
 import { version as versionTexturas } from "./texturas.js";
 
 const MAX_BALDOSAS = 24;          // ≈ 24 × D² × 4 B (con D = 600: 35 MB): las de la vista (≤ 9) y las vecinas a medio campo (≤ 16 en total)
@@ -128,6 +128,7 @@ export class CampoRapido {
     this.tmp = [];                                      // lienzos de trabajo para hornear baldosas realistas
     this.dibujadas = 0;                                 // baldosas dibujadas (para las pruebas)
     this.texturas = versionTexturas;
+    this.fotos = versionFotos;
   }
   tamano(D) {
     if (D === this.D) return;
@@ -146,7 +147,8 @@ export class CampoRapido {
       const viejo = this.baldosas.keys().next().value;
       b = this.baldosas.get(viejo); this.baldosas.delete(viejo);
     } else b = lienzo(this.D);
-    if (estilo === "realista") this.hornearRealista(b, m, fov, i * fov, j * fov);
+    if (estilo === "foto") dibujarFoto(b.getContext("2d"), this.D, m, fov, i * fov, j * fov);
+    else if (estilo === "realista") this.hornearRealista(b, m, fov, i * fov, j * fov);
     else dibujarCampo(b.getContext("2d"), this.D, m, fov, i * fov, j * fov, { fondoPlano: true });
     this.dibujadas++;
     this.baldosas.set(k, b);
@@ -187,7 +189,7 @@ export class CampoRapido {
     g.drawImage(ruido(D), 0, 0);
     g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
   }
-  componer(m, fov, dx, dy, real = 0) {
+  componer(m, fov, dx, dy, real = 0, foto = false) {
     const D = this.D, P = this.P, W = D + 2 * P, s = D / fov;
     const bx = Math.round(-dx * s + P), by = Math.round(-dy * s + P);           // desplazamiento entero: sin costuras
     const r = Math.round(real * 100) / 100;
@@ -196,7 +198,12 @@ export class CampoRapido {
       for (const k of [...this.baldosas.keys()]) if (k.endsWith("|realista")) this.baldosas.delete(k);
       this.claveF = null;
     }
-    const clave = `${m.id}|${fov}|${bx}|${by}|${r}`;
+    if (this.fotos !== versionFotos) {                  // llegó una foto: sus baldosas (hechas sin ella) se rehacen
+      this.fotos = versionFotos;
+      for (const k of [...this.baldosas.keys()]) if (k.endsWith("|foto")) this.baldosas.delete(k);
+      this.claveF = null;
+    }
+    const clave = `${m.id}|${fov}|${bx}|${by}|${foto ? "foto" : r}`;
     if (clave === this.claveF) return;
     this.claveF = clave; this.piramideLista = false;
     this.tMov = performance.now();                      // la precarga espera a que el campo se quede quieto
@@ -205,7 +212,7 @@ export class CampoRapido {
     // la baldosa (i, j) cae en x = bx + i·D, y = by + j·D
     const i0 = Math.floor(-bx / D), i1 = Math.floor((W - 1 - bx) / D), j0 = Math.floor(-by / D), j1 = Math.floor((W - 1 - by) / D);
     const M = D / 2;                                    // vecinas: las que entran si el carro se mueve medio campo
-    this.vista = { m, fov, i0, i1, j0, j1, estilo: r === 0 ? "dibujo" : r === 1 ? "realista" : null,
+    this.vista = { m, fov, i0, i1, j0, j1, estilo: foto ? "foto" : r === 0 ? "dibujo" : r === 1 ? "realista" : null,
       a0: Math.floor((-bx - M) / D), a1: Math.floor((W - 1 - bx + M) / D), b0: Math.floor((-by - M) / D), b1: Math.floor((W - 1 - by + M) / D) };
     this.precargar();
     const capa = (estilo, alfa) => {
@@ -213,6 +220,7 @@ export class CampoRapido {
       for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) g.drawImage(this.baldosa(m, fov, i, j, estilo), bx + i * D, by + j * D);
       g.globalAlpha = 1;
     };
+    if (foto) { capa("foto", 1); return; }
     if (r < 1) capa("dibujo", 1);
     if (r > 0) capa("realista", r);
   }
@@ -238,6 +246,7 @@ export class CampoRapido {
         return;
       }
       // luego, las de la vista en el otro estilo (el primer cambio Dibujo ↔ Realista no se traba), si caben todas
+      if (v.estilo === "foto") return;
       const otro = v.estilo === "dibujo" ? "realista" : "dibujo", nv = (v.i1 - v.i0 + 1) * (v.j1 - v.j0 + 1);
       if ((v.a1 - v.a0 + 1) * (v.b1 - v.b0 + 1) + nv > this.max - 2) return;
       for (let i = v.i0; i <= v.i1; i++) for (let j = v.j0; j <= v.j1; j++) {
@@ -260,7 +269,7 @@ export class CampoRapido {
     let n = 0;
     for (let i = v.a0; i <= v.a1; i++) for (let j = v.b0; j <= v.b1; j++) n += falta(i, j, v.estilo);
     const otro = v.estilo === "dibujo" ? "realista" : "dibujo";
-    if (N + nv <= this.max - 2) for (let i = v.i0; i <= v.i1; i++) for (let j = v.j0; j <= v.j1; j++) n += falta(i, j, otro);
+    if (v.estilo !== "foto" && N + nv <= this.max - 2) for (let i = v.i0; i <= v.i1; i++) for (let j = v.j0; j <= v.j1; j++) n += falta(i, j, otro);
     return n;
   }
   vineta(m, real = false) {                            // la luz cae un poco hacia la orilla del campo
@@ -283,7 +292,7 @@ export class CampoRapido {
     const D = this.D, P = this.P, W = D + 2 * P, g = this.g;
     const real = o.real || 0;
     this.tMov = performance.now();                      // enfocar, la luz o el carro: la precarga espera a que se quede quieto
-    this.componer(o.m, o.fov, o.dx, o.dy, real);
+    this.componer(o.m, o.fov, o.dx, o.dy, real, !!o.foto);
     const sigma = o.sigma * D / 300;                   // mismo desenfoque que el filtro CSS de antes
     if (sigma > 0.4 && !this.piramideLista) { piramide(this.F, this.nivelesF); this.piramideLista = true; }
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -291,8 +300,11 @@ export class CampoRapido {
     if (sigma <= 0.4) g.drawImage(this.F, -P, -P);
     else conDesenfoque(g, this.nivelesF, sigma, -P, -P, W, W);
     g.globalCompositeOperation = "multiply";
-    if (real < 1) { g.globalAlpha = 1 - real; g.drawImage(this.vineta(o.m), 0, 0); }
-    if (real > 0) { g.globalAlpha = real; g.drawImage(this.vineta(o.m, true), 0, 0); }
+    if (o.foto) g.drawImage(this.vineta(o.m, true), 0, 0);
+    else {
+      if (real < 1) { g.globalAlpha = 1 - real; g.drawImage(this.vineta(o.m), 0, 0); }
+      if (real > 0) { g.globalAlpha = real; g.drawImage(this.vineta(o.m, true), 0, 0); }
+    }
     g.globalAlpha = 1;
     g.globalCompositeOperation = "source-over";
     if (o.lavado > 0.002) { g.fillStyle = `rgba(246, 236, 207, ${o.lavado.toFixed(3)})`; g.fillRect(0, 0, D, D); }

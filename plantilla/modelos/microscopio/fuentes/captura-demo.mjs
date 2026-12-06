@@ -209,7 +209,7 @@ await evalua("document.getElementById(\"b-guia\").click()"); await w(600); await
 // ---------------------------------------------------------------- cajón de laminillas: 3 muestras × 3 aumentos, selector real
 if (!process.env.SOLO || process.env.SOLO === "muestras") {
   MOVIL = true;
-  for (const m of ["cebolla", "mejilla", "hoja"]) for (const k of [0, 1, 2]) {
+  for (const m of ["cebolla", "mejilla", "hoja", "raiz"]) for (const k of [0, 1, 2]) {
     await vista(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}`, `cel-muestra-${m}-${[4, 10, 40][k]}x.png`);
     const t = await evalua("document.getElementById(\"ocular-pista\").textContent");
     res.push({ prueba: `muestra ${m} a ${[4, 10, 40][k]}×`, texto: t, ok: t.startsWith("¡Enfocado!") });

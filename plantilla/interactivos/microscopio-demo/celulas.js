@@ -6,6 +6,8 @@
 //   - cebolla: epidermis teñida con lugol — «ladrillos» en hileras, pared celular gruesa, núcleo café.
 //   - mejilla: mucosa con azul de metileno — células planas irregulares, sueltas, núcleo azul, SIN pared celular.
 //   - hoja: epidermis del envés, sin tinción — células onduladas tipo rompecabezas y estomas (dos células oclusivas).
+//   - raíz (5.ª, 6 dic): FOTO real explorable (no dibujada): corte transversal de raíz de jitomate, ~0.4 mm; a 10× se ve
+//     completo y a 40× se recorre. Sus datos de foto van en «foto» (µm por px) y el carro se limita a la foto.
 // Como en una preparación real (5 dic): burbujas de aire (borde negro grueso, centro claro), células de tamaños
 // variables, citoplasma granulado, una capa de células desenfocada detrás (10× y 40×), basura (motas, fibras,
 // cristales, más en las orillas) y pliegues donde el tejido se dobló sobre sí mismo cerca de la orilla.
@@ -412,6 +414,16 @@ function pintarHojaR(ctx, s, vis, extra, lim, dx, dy) {
 }
 
 // ---------------------------------------------------------------- cajón: datos de cada muestra
+// muestras con foto real: la imagen se carga una vez; al llegar sube versionFotos (campo.js rehace sus baldosas)
+export let versionFotos = 0;
+function cargarFoto(f) {
+  if (f.img) return;
+  f.img = new Image();
+  f.img.decoding = "async";
+  f.img.onload = () => { versionFotos++; document.dispatchEvent(new Event("foto-lista")); };   // demo.js vuelve a pintar
+  f.img.src = f.src;
+}
+const sinCelulas = () => ({ celulas: [], giro: 0 });
 export const MUESTRAS = {
   cebolla: {
     nombre: "Epidermis de cebolla", corto: "Cebolla", tincion: "Lugol (yodo)", fondo: ["#fbf3dc", "#efe2bf"], crear: crearCebolla, pintar: pintarCebolla,
@@ -429,6 +441,21 @@ export const MUESTRAS = {
     pintarR: pintarHojaR, fondoR: "#f6f3e6",
     ve: ["Superficie verde pálido con una textura fina.", "Células onduladas tipo rompecabezas y estomas repartidos.",
       "Estoma: dos células oclusivas en forma de frijol, abiertas o cerradas."],
+  },
+  raiz: {
+    nombre: "Corte de raíz de jitomate", corto: "Raíz", tincion: "Foto real · azul de toluidina", fondo: ["#ffffff", "#e9eeee"], fondoR: "#ffffff",
+    crear: sinCelulas, soloFoto: true,
+    foto: { src: "fotos/raiz/raiz.webp", um: 0.35, w: 1184, h: 1141 },
+    limite: { rx: 200, ry: 195 },             // µm: el centro del campo no sale de la foto
+    ve: ["Un puntito azul redondo en medio del campo. Sube a 10×.", "El corte completo: anillos de células alrededor de un centro más oscuro.",
+      "Epidermis, corteza, endodermis y, en el centro, los vasos grandes del xilema."],
+    tejidos: [["Epidermis", "La capa de afuera: protege la raíz y absorbe agua."],
+      ["Corteza", "Muchas células grandes y redondeadas: guardan reservas y dejan pasar el agua hacia adentro."],
+      ["Endodermis", "Un anillo de células apretadas alrededor del centro: filtra lo que entra."],
+      ["Xilema", "Los vasos grandes y claros del centro: suben el agua y las sales hacia el tallo."]],
+    credito: { autor: "Marco D'Agostino (UCLouvain)", titulo: "Tomtato Root Cross-Section Images", licencia: "CC BY 4.0",
+      licencia_url: "https://creativecommons.org/licenses/by/4.0/deed.es", enlace: "https://doi.org/10.5281/zenodo.20677866",
+      cambios: "recorte sin la barra de escala, reducida a 0.35 µm por píxel y orillas fundidas al blanco" },
   },
 };
 // ---------------------------------------------------------------- lo que tiene toda preparación real
@@ -477,8 +504,10 @@ function crearComunes(r, id, giro) {
 const hechas = {};
 export function muestra(id) {             // se genera una sola vez (misma semilla: siempre el mismo dibujo)
   if (!hechas[id]) {
-    const base = MUESTRAS[id].crear(azar({ cebolla: 7, mejilla: 21, hoja: 33 }[id]));
-    hechas[id] = { id, ...MUESTRAS[id], ...base, ...crearComunes(azar({ cebolla: 107, mejilla: 121, hoja: 133 }[id]), id, base.giro) };
+    const M = MUESTRAS[id];
+    if (M.foto) cargarFoto(M.foto);
+    const base = M.crear(azar({ cebolla: 7, mejilla: 21, hoja: 33 }[id] || 1));
+    hechas[id] = { id, ...M, ...base, ...(M.soloFoto ? {} : crearComunes(azar({ cebolla: 107, mejilla: 121, hoja: 133 }[id]), id, base.giro)) };
   }
   return hechas[id];
 }
@@ -626,6 +655,10 @@ function pintarPliegue(ctx, D, m, s, vis, p, lim, dx, dy, pinta = m.pintar) {
 // Devuelve cuántas células (o estructuras) quedan cerca del campo: 0 = solo vidrio.
 // células cerca del campo (la guía avisa «solo se ve vidrio» con 0)
 export function contarVisibles(m, fov, dx = 0, dy = 0) {
+  if (m.soloFoto) {                          // foto: ¿el campo toca la foto?
+    const f = m.foto, w = f.w * f.um / 2, h = f.h * f.um / 2;
+    return Math.abs(dx) < w + fov / 2 && Math.abs(dy) < h + fov / 2 ? 1 : 0;
+  }
   const lim = fov / 2 + 260;
   let n = 0;
   for (const c of m.celulas) if (Math.abs(c.wx + dx) < lim && Math.abs(c.wy + dy) < lim) n++;
@@ -634,7 +667,25 @@ export function contarVisibles(m, fov, dx = 0, dy = 0) {
 
 // estilo "realista": mismos objetos con colores de foto y sin contornos de dibujo (el acabado fotográfico — desenfoque
 // suave, grano, variaciones de enfoque e intensidad — lo pone campo.js al hornear cada baldosa)
+// foto real: el centro de la foto bajo el centro del campo con el carro en 0; la foto ya es la imagen del microscopio
+// (invertida), así que no se voltea otra vez
+export function dibujarFoto(ctx, D, m, fov, dx = 0, dy = 0) {
+  const s = D / fov, f = m.foto;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+  ctx.fillStyle = m.fondoR;
+  ctx.fillRect(0, 0, D, D);
+  if (f.img?.complete && f.img.naturalWidth) {
+    const W = f.w * f.um * s, H = f.h * f.um * s;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(f.img, D / 2 - dx * s - W / 2, D / 2 - dy * s - H / 2, W, H);
+  }
+  ctx.restore();
+  return 1;
+}
 export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = false, estilo = "dibujo" } = {}) {
+  if (m.soloFoto) return dibujarFoto(ctx, D, m, fov, dx, dy);
   const s = D / fov;                        // px por µm
   const real = estilo === "realista", pinta = real ? m.pintarR : m.pintar;
   ctx.save();
