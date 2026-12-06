@@ -1,6 +1,6 @@
 // captura-demo.mjs — Prueba la demo del microscopio en Chrome sin ventana (CDP, sin dependencias; Node ≥ 22):
 // celular vertical emulado (412 × 915, DPR 2.625, táctil) y compu/proyector (1280 × 720). Sirve la carpeta de la demo
-// en http://localhost:8766, toma capturas y prueba con toques reales cada control del 3D (arrastre o toque), revisando
+// en http://localhost:PUERTO (8001, carril A), toma capturas y prueba con toques reales cada control del 3D (arrastre o toque), revisando
 // que el estado cambie y que la cámara NO gire mientras el dedo está en un control.
 //     node plantilla/modelos/microscopio/fuentes/captura-demo.mjs <carpeta de salida>
 import { spawn } from "node:child_process";
@@ -11,21 +11,23 @@ import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const DEMO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos", "microscopio-demo");
-const SALIDA = process.argv[2] || join(tmpdir(), "microscopio-demo-capturas");
+// carril A (docs/metodo-paralelo.md): puerto 8001 y su propia carpeta temporal; PUERTO cambia el servidor (y el de Chrome)
+const PUERTO = +(process.env.PUERTO || 8001);
+const SALIDA = process.argv[2] || join(tmpdir(), "carril-A", "microscopio-demo-capturas");
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json" };
 const srv = createServer((q, r) => {
   const f = join(DEMO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
-}).listen(8766);
+}).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1200000);
 
-const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", "--remote-debugging-port=9337",
+const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
   `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
 for (let i = 0; i < 40 && !ws; i++) {
-  try { const l = await (await fetch("http://127.0.0.1:9337/json")).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {}
+  try { const l = await (await fetch(`http://127.0.0.1:${PUERTO + 1336}/json`)).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {}
   await w(250);
 }
 if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener("open", r));
@@ -49,7 +51,7 @@ async function foto(archivo) {
 async function abrir(ancho, alto, movil, consulta) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: movil ? 2.625 : 1, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
-  await cdp("Page.navigate", { url: `http://localhost:8766/${consulta}` });
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/${consulta}` });
   for (let i = 0; i < 60; i++) {
     if (await evalua("!!document.getElementById('cargando') && (document.getElementById('cargando').hidden || !document.getElementById('portada').hidden)")) break;
     await w(500);
