@@ -1,0 +1,993 @@
+// Cajón de laminillas: muestras DIBUJADAS en canvas (no fotos), con datos de docs/microscopio-tutorial.md.
+// Todo en micrómetros. El campo visual depende del objetivo (número de campo 18 mm del ocular 10× → 4×: 4.5 mm,
+// 10×: 1.8 mm, 40×: 0.45 mm, 100×: 0.18 mm). Cada muestra ocupa un trozo de ~8 × 6 mm con orilla irregular (fuera de
+// él solo hay vidrio). La imagen sale INVERTIDA, como en el microscopio: si la laminilla se mueve a la derecha, la
+// imagen se va a la izquierda.
+//   - cebolla: epidermis teñida con lugol — «ladrillos» en hileras, pared celular gruesa, núcleo café.
+//   - mejilla: mucosa con azul de metileno — células planas irregulares, sueltas, núcleo azul, SIN pared celular.
+//   - hoja: epidermis del envés, sin tinción — células onduladas tipo rompecabezas y estomas (dos células oclusivas).
+//   - raíz (5.ª, 6 dic): FOTO real explorable (no dibujada): corte transversal de raíz de jitomate, ~0.4 mm; a 10× se ve
+//     completo y a 40× se recorre. Sus datos de foto van en «foto» (µm por px) y el carro se limita a la foto.
+// Como en una preparación real (5 dic): burbujas de aire (borde negro grueso, centro claro), células de tamaños
+// variables, citoplasma granulado, una capa de células desenfocada detrás (10× y 40×), basura (motas, fibras,
+// cristales, más en las orillas) y pliegues donde el tejido se dobló sobre sí mismo cerca de la orilla.
+
+import { patron, textura } from "./texturas.js";
+
+function azar(semilla) {          // mulberry32: mismo dibujo siempre
+  let a = semilla >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const RX = 4000, RY = 3000;       // µm: semiejes del trozo de muestra
+export const TEJIDO = { rx: RX, ry: RY };
+function dentro(cx, cy, fase = 1.3) {   // orilla rasgada
+  const ang = Math.atan2(cy / RY, cx / RX);
+  const orilla = 1 + 0.10 * Math.sin(ang * 5 + fase) + 0.06 * Math.sin(ang * 11 + 0.4);
+  return (cx / RX) ** 2 + (cy / RY) ** 2 < orilla * orilla;
+}
+function girado(x, y, giro) { return [x * Math.cos(giro) - y * Math.sin(giro), x * Math.sin(giro) + y * Math.cos(giro)]; }
+
+// ---------------------------------------------------------------- epidermis de cebolla (lugol)
+function crearCebolla(r) {
+  const GIRO = (11 * Math.PI) / 180, celulas = [];
+  for (let y = -RY * 1.3; y < RY * 1.3;) {
+    const alto = 44 + r() * 40;
+    let x = -RX * 1.3 - r() * 300;
+    while (x < RX * 1.3) {
+      const largo = 140 + r() * 240 * (r() < 0.12 ? 1.6 : 1);
+      const cx = x + largo / 2, cy = y + alto / 2;
+      if (dentro(cx, cy)) {
+        const j = () => (r() - 0.5) * 9;    // esquinas un poco chuecas (como el tejido real)
+        const [wx, wy] = girado(cx, cy, GIRO);
+        celulas.push({
+          pts: [[x + j(), y + j()], [x + largo + j(), y + j()], [x + largo + j(), y + alto + j()], [x + j(), y + alto + j()]],
+          wx, wy, nx: x + largo * (0.25 + r() * 0.5), ny: y + alto * (0.3 + r() * 0.4),
+          nr: 8 + r() * 3.5, tono: r(), gran: Array.from({ length: 5 }, () => [x + r() * largo, y + r() * alto, 0.8 + r() * 1.4]),
+        });
+      }
+      x += largo;
+    }
+    y += alto;
+  }
+  return { giro: GIRO, celulas };
+}
+function pintarCebolla(ctx, s, vis) {
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#8a5a2b";
+  ctx.lineWidth = Math.max(2.6, 0.7 / s);
+  for (const c of vis) {
+    ctx.beginPath();
+    c.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+    ctx.fillStyle = `hsl(${40 + c.tono * 6}, ${62 + c.tono * 10}%, ${76 - c.tono * 7}%)`;
+    ctx.fill();
+    ctx.stroke();
+  }
+  for (const c of vis) {                    // núcleo; nucléolo y granulitos solo con aumento alto
+    ctx.beginPath();
+    ctx.ellipse(c.nx, c.ny, c.nr * 1.25, c.nr, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#9b6326";
+    ctx.fill();
+    if (s > 0.3) {
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "#6e4318";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(c.nx + c.nr * 0.25, c.ny - c.nr * 0.15, c.nr * 0.32, 0, Math.PI * 2);
+      ctx.fillStyle = "#5a3412";
+      ctx.fill();
+      ctx.fillStyle = "rgba(150, 95, 40, .45)";
+      for (const [gx, gy, gr] of c.gran) { ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill(); }
+    }
+  }
+}
+
+// realista: colores de una foto con lugol (pared ámbar, citoplasma amarillo), sin contorno de dibujo, núcleo difuso
+function nucleoSuave(ctx, x, y, rx, ry, giro, color, alfa, s) {
+  if (rx * s < 2.2) { ctx.globalAlpha = alfa * 0.8; ctx.fillStyle = `rgb(${color})`; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, giro, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; return; }
+  ctx.save(); ctx.translate(x, y); ctx.rotate(giro); ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx * 1.25);
+  g.addColorStop(0, `rgba(${color}, ${alfa})`); g.addColorStop(0.62, `rgba(${color}, ${alfa * 0.8})`); g.addColorStop(1, `rgba(${color}, 0)`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx * 1.25, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+}
+// textura real dentro de las células: el detalle de una foto (oscuro y claro con transparencia, texturas.js) sobre el
+// color de cada célula. Cada
+// célula cae en una de 5 variantes (giro, escala, corrimiento e intensidad distintos; atada a la célula: igual en
+// baldosas vecinas) y cada variante se pinta de un trazo: 5 rellenos por baldosa, no uno por célula. Con poco aumento el
+// detalle de la foto no se resolvería (sería menor que un píxel): no se deja bajar de ~¼ px por texel.
+const VARIANTES = 5;
+function frac(v) { return v - Math.floor(v); }
+// A1 (realista): cada célula tiene una altura z; el tejido no es plano (ondula suave) y cada célula se sale un poco.
+// Se reparten en 3 planos: 0 (el de la laminilla), 1 (arriba) y 2 (abajo). campo.js enfoca un plano y desenfoca los otros.
+export const PLANOS = 3;
+export function planoDe(c) {
+  if (c.plano !== undefined) return c.plano;
+  const x = c.wx ?? c.x ?? 0, y = c.wy ?? c.y ?? 0;
+  const onda = Math.sin(x / 700 + 1.3) * Math.cos(y / 560 - 0.4) + 0.5 * Math.sin((x + y) / 330);
+  const z = 0.55 * onda / 1.5 + 0.45 * (2 * frac(Math.sin(x * 12.9898 + y * 78.233 + 9 * 37.719) * 43758.5453) - 1);
+  return (c.plano = z > 0.36 ? 1 : z < -0.36 ? 2 : 0);
+}
+function azarDe(c, k) { return frac(Math.sin(c.wx * 12.9898 + c.wy * 78.233 + k * 37.719) * 43758.5453); }
+function lotes(s) { return s > 0.12 && Array.from({ length: VARIANTES }, () => new Path2D()); }
+function aLote(l, c, camino) { if (l) l[Math.floor(azarDe(c, 1) * VARIANTES)].addPath(camino); }
+function texturaLotes(ctx, s, id, l, alfa) {
+  const p = l && patron(ctx, id);
+  if (!p) return;
+  const t = textura(id), base = Math.max(t.um, 0.25 / s), a0 = ctx.globalAlpha;   // dentro del pliegue se pinta con transparencia
+  ctx.fillStyle = p;
+  l.forEach((camino, k) => {
+    p.setTransform(new DOMMatrix().translateSelf(k * 41.3, k * 17.9).rotateSelf(k * 72 + 23).scaleSelf(base * (0.8 + 0.11 * ((k * 3) % 5))));
+    ctx.globalAlpha = a0 * alfa * (0.7 + 0.1 * ((k * 2) % 5));
+    ctx.fill(camino);
+  });
+  ctx.globalAlpha = a0;
+}
+// núcleo real (recorte con orilla difusa): «frac» = parte del recorte que ocupa el núcleo; false si no está cargado
+function nucleoFoto(ctx, s, id, x, y, largo, giro, frac, alfa) {
+  const t = textura(id);
+  if (!t || largo * s < 12) return false;                 // más chico no se distingue: el núcleo difuso de siempre
+  const L = largo / frac, a0 = ctx.globalAlpha;
+  ctx.globalAlpha = a0 * alfa;
+  if (giro === null) ctx.drawImage(t.im, x - L / 2, y - L / 2, L, L);   // redondo: sin girar (más rápido)
+  else { ctx.save(); ctx.translate(x, y); ctx.rotate(giro); ctx.drawImage(t.im, -L / 2, -L / 2, L, L); ctx.restore(); }
+  ctx.globalAlpha = a0;
+  return true;
+}
+
+function pintarCebollaR(ctx, s, vis) {
+  ctx.lineJoin = "round";
+  const w = Math.max(2.2, 0.8 / s), tex = s < 1 ? "cebolla-grano" : "cebolla-citoplasma";   // 10×: vetas de la foto a poco aumento
+  const l = lotes(s);
+  for (const c of vis) {
+    const p = new Path2D();
+    c.pts.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
+    p.closePath();
+    ctx.fillStyle = `hsl(${36 + c.tono * 6}, ${80 + c.tono * 12}%, ${79 - c.tono * 9}%)`;   // lugol (foto: #f7c067 → #de9b45)
+    ctx.fill(p);
+    aLote(l, c, p);
+  }
+  texturaLotes(ctx, s, tex, l, 0.85);
+  for (const [ancho, color] of [[w * 3.2, "rgba(186, 104, 31, .15)"], [w * 1.2, "rgba(179, 103, 31, .66)"]]) {   // pared: halo ancho y centro
+    ctx.lineWidth = ancho; ctx.strokeStyle = color;
+    ctx.beginPath();
+    for (const c of vis) { c.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); }
+    ctx.stroke();
+  }
+  const pp = s > 0.12 && patron(ctx, "cebolla-pared");
+  if (pp) {                                      // pared con la textura real (puntitos y grosor desigual), atada a la muestra
+    pp.setTransform(new DOMMatrix().scaleSelf(Math.max(textura("cebolla-pared").um, 0.25 / s)));
+    const a0 = ctx.globalAlpha;
+    ctx.globalAlpha = a0 * 0.6;
+    ctx.lineWidth = w * 2.4; ctx.strokeStyle = pp; ctx.stroke();
+    ctx.globalAlpha = a0;
+  }
+  for (const c of vis) {
+    if (nucleoFoto(ctx, s, "cebolla-nucleo", c.nx, c.ny, c.nr * 2.2, null, 0.74, 0.92)) {
+      if (s > 0.3) { ctx.fillStyle = "rgba(170, 100, 35, .3)"; for (const [gx, gy, gr] of c.gran) { ctx.beginPath(); ctx.arc(gx, gy, gr * 1.3, 0, Math.PI * 2); ctx.fill(); } }
+      continue;
+    }
+    nucleoSuave(ctx, c.nx, c.ny, c.nr * 1.25, c.nr, 0, "160, 92, 26", 0.72, s);
+    if (s > 0.3) {
+      nucleoSuave(ctx, c.nx + c.nr * 0.25, c.ny - c.nr * 0.15, c.nr * 0.34, c.nr * 0.34, 0, "105, 50, 10", 0.7, s);
+      ctx.fillStyle = "rgba(170, 100, 35, .3)";
+      for (const [gx, gy, gr] of c.gran) { ctx.beginPath(); ctx.arc(gx, gy, gr * 1.3, 0, Math.PI * 2); ctx.fill(); }
+    }
+  }
+}
+
+// ---------------------------------------------------------------- mucosa de la mejilla (azul de metileno)
+// Células escamosas planas de 50-80 µm, de contorno irregular (polígono suave), sueltas en grupitos o solas, que a
+// veces se enciman; membrana delgada (sin pared celular) y núcleo pequeño, ovalado, azul oscuro. Algunos pliegues.
+function crearMejilla(r) {
+  const celulas = [];
+  const grupos = 160;                 // muchos grupitos: siempre hay células cerca del centro del campo
+  for (let g = 0; g < grupos; g++) {
+    let gx, gy;
+    do { gx = (r() * 2 - 1) * RX; gy = (r() * 2 - 1) * RY; } while (!dentro(gx, gy, 0.6));
+    const n = 4 + Math.floor(r() * 30), radioG = 80 + r() * 260;
+    for (let k = 0; k < n; k++) {
+      const a = r() * Math.PI * 2, d = Math.sqrt(r()) * radioG;
+      const cx = gx + Math.cos(a) * d, cy = gy + Math.sin(a) * d;
+      const R = 18 + r() * 28, lados = 9, giro = r() * Math.PI;
+      const pts = Array.from({ length: lados }, (_, i) => {
+        const t = giro + (i / lados) * Math.PI * 2, rr = R * (0.72 + r() * 0.42);
+        return [cx + Math.cos(t) * rr * 1.08, cy + Math.sin(t) * rr * 0.9];
+      });
+      celulas.push({
+        pts, wx: cx, wy: cy, nx: cx + (r() - 0.5) * R * 0.5, ny: cy + (r() - 0.5) * R * 0.5, nr: 4 + r() * 1.8, ng: r() * Math.PI,
+        tono: r(), pliegue: r() < 0.35 ? [cx + (r() - 0.5) * R, cy + (r() - 0.5) * R, r() * Math.PI, R * (0.5 + r() * 0.5)] : null,
+        gran: Array.from({ length: 6 }, () => [cx + (r() - 0.5) * R * 1.3, cy + (r() - 0.5) * R * 1.1, 0.5 + r() * 0.9]),
+      });
+    }
+  }
+  // bacterias de la boca: puntitos muy chicos sobre y entre las células (se distinguen solo con 40×)
+  const bacterias = Array.from({ length: 2600 }, () => { let x, y; do { x = (r() * 2 - 1) * RX; y = (r() * 2 - 1) * RY; } while (!dentro(x, y, 0.6)); return [x, y]; });
+  return { giro: 0, celulas, bacterias };
+}
+function curvaSuave(ctx, pts) {     // contorno suave por los puntos medios (sin esquinas); también en un Path2D
+  const n = pts.length, m = (i) => [(pts[i % n][0] + pts[(i + 1) % n][0]) / 2, (pts[i % n][1] + pts[(i + 1) % n][1]) / 2];
+  ctx.beginPath?.();
+  ctx.moveTo(...m(0));
+  for (let i = 1; i <= n; i++) ctx.quadraticCurveTo(pts[i % n][0], pts[i % n][1], ...m(i));
+  ctx.closePath();
+}
+function pintarMejilla(ctx, s, vis, extra, lim, dx, dy) {
+  ctx.lineJoin = "round";
+  for (const c of vis) {
+    curvaSuave(ctx, c.pts);
+    ctx.fillStyle = `hsla(${206 + c.tono * 12}, ${55 + c.tono * 15}%, ${80 - c.tono * 8}%, .72)`;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(40, 80, 150, .55)";           // membrana: delgada (no hay pared celular)
+    ctx.lineWidth = Math.max(0.9, 0.5 / s);
+    ctx.stroke();
+    if (c.pliegue && s > 0.08) {
+      const [px, py, a, L] = c.pliegue;
+      ctx.beginPath();
+      ctx.moveTo(px - Math.cos(a) * L / 2, py - Math.sin(a) * L / 2);
+      ctx.quadraticCurveTo(px + Math.sin(a) * 4, py - Math.cos(a) * 4, px + Math.cos(a) * L / 2, py + Math.sin(a) * L / 2);
+      ctx.strokeStyle = "rgba(40, 80, 150, .35)";
+      ctx.stroke();
+    }
+  }
+  for (const c of vis) {
+    ctx.beginPath();
+    ctx.ellipse(c.nx, c.ny, c.nr * 1.3, c.nr, c.ng, 0, Math.PI * 2);
+    ctx.fillStyle = "#24427e";
+    ctx.fill();
+    if (s > 0.3) {
+      ctx.fillStyle = "rgba(36, 66, 126, .35)";
+      for (const [gx, gy, gr] of c.gran) { ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill(); }
+    }
+  }
+  if (s > 0.3) {
+    ctx.fillStyle = "rgba(25, 45, 100, .7)";
+    for (const [x, y] of extra.bacterias) {
+      if (Math.abs(x + dx) < lim && Math.abs(y + dy) < lim) { ctx.beginPath(); ctx.arc(x, y, 0.7, 0, Math.PI * 2); ctx.fill(); }
+    }
+  }
+}
+
+// realista: azul de metileno de foto: célula azul pálido translúcida (se oscurece donde se enciman), núcleo azul intenso
+function pintarMejillaR(ctx, s, vis, extra, lim, dx, dy) {
+  ctx.lineJoin = "round";
+  const l = lotes(s);
+  for (const c of vis) {
+    const p = new Path2D();
+    curvaSuave(p, c.pts);
+    ctx.fillStyle = `hsla(${206 + c.tono * 8}, ${58 + c.tono * 16}%, ${75 - c.tono * 10}%, ${0.5 + c.tono * 0.22})`;   // azul de metileno (foto: #a4c5e0)
+    ctx.globalCompositeOperation = "multiply";        // A5: donde se enciman dos células la tinción se suma
+    ctx.fill(p);
+    ctx.globalCompositeOperation = "source-over";
+    aLote(l, c, p);
+    ctx.lineWidth = Math.max(2.4, 1.6 / s); ctx.strokeStyle = "rgba(70, 120, 195, .13)"; ctx.stroke(p);
+    ctx.lineWidth = Math.max(0.8, 0.45 / s); ctx.strokeStyle = "rgba(55, 105, 185, .38)"; ctx.stroke(p);
+    if (c.pliegue && s > 0.08) {
+      const [px, py, a, L] = c.pliegue;
+      ctx.beginPath();
+      ctx.moveTo(px - Math.cos(a) * L / 2, py - Math.sin(a) * L / 2);
+      ctx.quadraticCurveTo(px + Math.sin(a) * 4, py - Math.cos(a) * 4, px + Math.cos(a) * L / 2, py + Math.sin(a) * L / 2);
+      ctx.lineWidth = Math.max(1.6, 1 / s); ctx.strokeStyle = "rgba(55, 105, 185, .22)"; ctx.stroke();
+    }
+  }
+  texturaLotes(ctx, s, "mejilla-citoplasma", l, 1);
+  for (const c of vis) {
+    // núcleo de la foto: su eje largo (vertical en el recorte) va a lo largo del óvalo
+    if (!nucleoFoto(ctx, s, "mejilla-nucleo", c.nx, c.ny, c.nr * 3.1, c.ng + Math.PI / 2, 0.8, 0.95))
+      nucleoSuave(ctx, c.nx, c.ny, c.nr * 1.3, c.nr, c.ng, "31, 98, 205", 0.88, s);   // foto: #1f6fd7
+    if (s > 0.3) {
+      ctx.fillStyle = "rgba(40, 90, 180, .25)";
+      for (const [gx, gy, gr] of c.gran) { ctx.beginPath(); ctx.arc(gx, gy, gr * 1.2, 0, Math.PI * 2); ctx.fill(); }
+    }
+  }
+  if (s > 0.3) {
+    ctx.fillStyle = "rgba(30, 75, 165, .5)";
+    for (const [x, y] of extra.bacterias) {
+      if (Math.abs(x + dx) < lim && Math.abs(y + dy) < lim) { ctx.beginPath(); ctx.arc(x, y, 0.8, 0, Math.PI * 2); ctx.fill(); }
+    }
+  }
+}
+
+// ---------------------------------------------------------------- epidermis de hoja, envés (sin tinción)
+// Malla de vértices con temblor (~48 µm): cada celda es una célula; sus paredes se dibujan onduladas (rompecabezas).
+// En algunos vértices hay un estoma: dos células oclusivas en forma de frijol alrededor de un poro (ostiolo) y con
+// cloroplastos (las demás células de la epidermis casi no tienen).
+function crearHoja(r) {
+  const P = 48, GIRO = (-23 * Math.PI) / 180;
+  const nx = Math.ceil((RX * 2.6) / P), ny = Math.ceil((RY * 2.6) / P);
+  const v = [];
+  for (let j = 0; j <= ny; j++) {
+    v.push([]);
+    for (let i = 0; i <= nx; i++) v[j].push([-RX * 1.3 + i * P + (r() - 0.5) * P * 0.5, -RY * 1.3 + j * P + (r() - 0.5) * P * 0.5]);
+  }
+  const celulas = [], estomas = [];
+  for (let j = 0; j < ny; j++) {
+    for (let i = 0; i < nx; i++) {
+      const q = [v[j][i], v[j][i + 1], v[j + 1][i + 1], v[j + 1][i]];
+      const ids = [j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i];
+      const cx = (q[0][0] + q[2][0]) / 2, cy = (q[0][1] + q[2][1]) / 2;
+      if (!dentro(cx, cy, 2.1)) continue;
+      const [wx, wy] = girado(cx, cy, GIRO);
+      // cada pared con su propia onda (2-3 lóbulos), definida por sus dos vértices: idéntica desde las dos células vecinas
+      const ondas = [0, 1, 2, 3].map((k) => {
+        const a = Math.min(ids[k], ids[(k + 1) % 4]), b = Math.max(ids[k], ids[(k + 1) % 4]), sem = (a * 7349 + b * 9157) % 997;
+        return { n: 2 + (sem % 2), a: 4 + (sem % 5), adelante: ids[k] < ids[(k + 1) % 4] };
+      });
+      celulas.push({ q, wx, wy, ondas, tono: r() });
+      if (r() < 0.11) {
+        const [ex, ey] = q[2];
+        const [ewx, ewy] = girado(ex, ey, GIRO);
+        estomas.push({ x: ex, y: ey, wx: ewx, wy: ewy, ang: r() * Math.PI, abierto: 0.25 + r() * 0.75, clo: Array.from({ length: 10 }, () => [r(), r()]) });
+      }
+    }
+  }
+  return { giro: GIRO, celulas, estomas };
+}
+function pared(ctx, a, b, onda, ondulada, pasos = 10) {
+  if (!ondulada) { ctx.lineTo(b[0], b[1]); return; }
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+  const sg = onda.adelante ? 1 : -1, nxp = (-dy / L) * sg, nyp = (dx / L) * sg;   // normal y parámetro en el sentido canónico de la pared
+  for (let k = 1; k <= pasos; k++) {
+    const t = k / pasos, tc = onda.adelante ? t : 1 - t, o = Math.sin(tc * Math.PI * onda.n) * onda.a;
+    ctx.lineTo(a[0] + dx * t + nxp * o, a[1] + dy * t + nyp * o);
+  }
+}
+function pintarHoja(ctx, s, vis, extra, lim, dx, dy) {
+  const ondulada = s > 0.12;               // con 4× las ondas no se distinguen: paredes rectas (más rápido)
+  ctx.lineJoin = "round";
+  ctx.lineWidth = Math.max(1.6, 0.6 / s);
+  ctx.strokeStyle = "rgba(92, 112, 72, .85)";
+  for (const c of vis) {
+    ctx.beginPath();
+    ctx.moveTo(c.q[0][0], c.q[0][1]);
+    for (let k = 0; k < 4; k++) pared(ctx, c.q[k], c.q[(k + 1) % 4], c.ondas[k], ondulada);
+    ctx.closePath();
+    ctx.fillStyle = `hsl(${78 + c.tono * 14}, ${22 + c.tono * 10}%, ${86 - c.tono * 5}%)`;
+    ctx.fill();
+    ctx.stroke();
+  }
+  const ver = extra.estomas.filter((e) => Math.abs(e.wx + dx) < lim && Math.abs(e.wy + dy) < lim);
+  for (const e of ver) {                   // dos células oclusivas (frijoles) y el poro entre ellas
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    ctx.rotate(e.ang);
+    const L = 15, A = 11, poro = 1.2 + 3.2 * e.abierto;
+    for (const lado of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(0, lado * (A / 2 + poro / 2) * 0.9, L, A / 2 + 1.5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "hsl(98, 38%, 62%)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(60, 90, 45, .95)";
+      ctx.lineWidth = Math.max(1.4, 0.6 / s);
+      ctx.stroke();
+      if (s > 0.3) {                       // cloroplastos
+        ctx.fillStyle = "hsl(110, 45%, 38%)";
+        for (const [u, w] of e.clo) {
+          ctx.beginPath();
+          ctx.arc((u - 0.5) * L * 1.3, lado * (A / 2 + poro / 2) * 0.9 + (w - 0.5) * A * 0.6, 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.beginPath();                       // ostiolo (poro)
+    ctx.ellipse(0, 0, L * 0.62, poro / 2, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(40, 52, 30, .85)";
+    ctx.fill();
+    ctx.restore();
+  }
+  return ver.length;
+}
+
+// realista: sin teñir, gris verdoso pálido con paredes suaves; las células oclusivas sí son verdes (cloroplastos)
+function pintarHojaR(ctx, s, vis, extra, lim, dx, dy) {
+  const ondulada = s > 0.12, pasos = s < 0.5 ? 6 : 10;      // un trazo por célula (un camino gigante es mucho más lento)
+  ctx.lineJoin = "round";
+  ctx.lineWidth = Math.max(1.5, 0.65 / s);
+  ctx.strokeStyle = "rgba(74, 96, 90, .55)";                // foto: #526560
+  const l = lotes(s), conTex = l && patron(ctx, "hoja-citoplasma"), caminos = [];
+  for (const c of vis) {
+    const p = new Path2D();
+    p.moveTo(c.q[0][0], c.q[0][1]);
+    for (let k = 0; k < 4; k++) pared(p, c.q[k], c.q[(k + 1) % 4], c.ondas[k], ondulada, pasos);
+    p.closePath();
+    ctx.fillStyle = `hsl(${135 + c.tono * 40}, ${9 + c.tono * 7}%, ${84 - c.tono * 7}%)`;   // sin teñir, gris verdoso frío (foto: #bac9c9 → #93a09f)
+    ctx.fill(p);
+    if (conTex) { aLote(l, c, p); caminos.push(p); } else ctx.stroke(p);
+  }
+  if (conTex) {                                              // textura y luego las paredes encima, una por célula
+    texturaLotes(ctx, s, "hoja-citoplasma", l, 0.9);
+    for (const p of caminos) ctx.stroke(p);
+  }
+  const ver = extra.estomas.filter((e) => Math.abs(e.wx + dx) < lim && Math.abs(e.wy + dy) < lim);
+  for (const e of ver) {
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    ctx.rotate(e.ang);
+    const L = 15, A = 11, poro = 1.2 + 3.2 * e.abierto;
+    for (const lado of [-1, 1]) {
+      const cy = lado * (A / 2 + poro / 2) * 0.9;
+      ctx.beginPath();
+      ctx.ellipse(0, cy, L, A / 2 + 1.5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "hsl(96, 30%, 66%)";
+      ctx.fill();
+      ctx.lineWidth = Math.max(2.4, 1.2 / s); ctx.strokeStyle = "rgba(62, 92, 52, .35)"; ctx.stroke();
+      if (s > 0.3) for (const [u, v] of e.clo) nucleoSuave(ctx, (u - 0.5) * L * 1.3, cy + (v - 0.5) * A * 0.6, 1.7, 1.5, 0, "62, 105, 45", 0.75, s);
+    }
+    nucleoSuave(ctx, 0, 0, L * 0.62, Math.max(0.8, poro / 2), 0, "48, 60, 40", 0.8, s);
+    ctx.restore();
+  }
+  return ver.length;
+}
+
+// ---------------------------------------------------------------- corte transversal de raíz de jitomate (azul de toluidina)
+// Misma forma general que la foto (fotos/raiz): un disco de ~355 µm; de afuera hacia adentro: epidermis (una capa
+// delgada), corteza (5 anillos de células grandes y redondeadas), endodermis (un anillo de células apretadas) y el
+// cilindro vascular, corrido a la derecha, con células chicas y los vasos del xilema (dos grandes a los lados, uno
+// arriba y varios chicos en medio). Coordenadas de la foto (µm desde su centro), negadas: la foto ya está invertida.
+const RAIZ = {
+  C: [10.5, 18.2], R: 177,                       // centro y radio del corte
+  S: [29, 21], RS: 84,                           // cilindro vascular (estela)
+  vasos: [[-21.7, 21.7, 21.5], [83.3, 21.7, 21.5], [25.5, -7, 19], [21, 32, 6.5], [38.5, 30.5, 6], [53, 34, 6.5], [39, 45, 5.5],
+    [57, 45, 5], [20, 45, 5]],
+  floema: [31, 73.5, 20],                        // célula grande granulosa abajo del centro (en la foto)
+};
+function crearRaiz(r) {
+  const { C, R, S, RS } = RAIZ, celulas = [];
+  const orillaR = (a) => R * (1 + 0.035 * Math.sin(a * 3 + 0.8) + 0.025 * Math.sin(a * 7 + 2.1));
+  // punto a una «profundidad» t (0 = borde de la estela, 1 = borde del corte) en la dirección a
+  const anillo = (a, t) => {
+    const dx = Math.cos(a), dy = Math.sin(a);
+    const ix = S[0] + dx * RS, iy = S[1] + dy * RS, ox = C[0] + dx * orillaR(a), oy = C[1] + dy * orillaR(a);
+    return [ix + (ox - ix) * t, iy + (oy - iy) * t];
+  };
+  const agregar = (pts, tipo, tono) => {
+    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    celulas.push({ tipo, plano: 0, pts: pts.map(([x, y]) => [-x, -y]), wx: -cx, wy: -cy, tono });
+  };
+  // anillos de la corteza (de adentro hacia afuera), la endodermis y la epidermis: [t0, t1, ancho de célula µm, tipo]
+  const bandas = [[0, 0.07, 13, "endodermis"], [0.07, 0.22, 24, "corteza"], [0.22, 0.38, 30, "corteza"], [0.38, 0.55, 34, "corteza"],
+    [0.55, 0.72, 36, "corteza"], [0.72, 0.92, 38, "corteza"], [0.92, 1, 12, "epidermis"]];
+  for (const [t0, t1, ancho, tipo] of bandas) {
+    const rm = RS + (R - RS) * (t0 + t1) / 2, n = Math.max(8, Math.round((2 * Math.PI * rm) / ancho)), a0 = r() * Math.PI * 2;
+    const cortes = Array.from({ length: n }, (_, k) => a0 + ((k + 0.5 * (r() - 0.5)) / n) * Math.PI * 2);
+    for (let k = 0; k < n; k++) {
+      const aA = cortes[k], aB = k + 1 < n ? cortes[k + 1] : cortes[0] + Math.PI * 2;
+      const tA = t0 + (r() - 0.5) * 0.02 * (tipo === "corteza"), tB = t1 + (r() - 0.5) * 0.03 * (tipo === "corteza");
+      const am = (aA + aB) / 2;
+      agregar([anillo(aA, tA), anillo(am, tA - 0.004), anillo(aB, tA), anillo(aB, (tA + tB) / 2), anillo(aB, tB), anillo(am, tB + 0.004),
+        anillo(aA, tB), anillo(aA, (tA + tB) / 2)], tipo, r());
+    }
+  }
+  // estela: células chicas en anillos alrededor de su centro, sin encimarse con los vasos
+  const libre = (x, y, m) => RAIZ.vasos.concat([RAIZ.floema]).every(([vx, vy, vr]) => Math.hypot(x - vx, y - vy) > vr + m);
+  for (let rr = 6; rr < RS - 4; rr += 8.5) {
+    const n = Math.max(4, Math.round((2 * Math.PI * rr) / 9)), a0 = r() * Math.PI * 2;
+    for (let k = 0; k < n; k++) {
+      const a = a0 + (k / n) * Math.PI * 2, x = S[0] + Math.cos(a) * rr, y = S[1] + Math.sin(a) * rr;
+      if (!libre(x, y, 4.5)) continue;
+      const da = Math.PI / n, r0 = rr - 4.2, r1 = rr + 4.2;
+      const p = (aa, ra) => [S[0] + Math.cos(aa) * ra, S[1] + Math.sin(aa) * ra];
+      agregar([p(a - da, r0), p(a, r0), p(a + da, r0), p(a + da, rr), p(a + da, r1), p(a, r1), p(a - da, r1), p(a - da, rr)], "estela", r());
+    }
+  }
+  for (const [x, y, rv] of RAIZ.vasos) celulas.push({ tipo: "vaso", x: -x, y: -y, rv, wx: -x, wy: -y, plano: 0, tono: r() });
+  const [fx, fy, fr] = RAIZ.floema;
+  celulas.push({ tipo: "floema", x: -fx, y: -fy, rv: fr, wx: -fx, wy: -fy, plano: 0, tono: r(), granos: Array.from({ length: 60 }, () => [r(), r()]) });
+  return { giro: 0, celulas };
+}
+// contorno redondeado de una célula: hacia su centro (deja la pared entre vecinas)
+function celulaRaiz(p, c, encoge) {
+  const pts = c.pts.map(([x, y]) => [c.wx + (x - c.wx) * encoge, c.wy + (y - c.wy) * encoge]);
+  curvaSuave(p, pts);
+  return p;
+}
+function tejidoRaiz(ctx, fill) {          // el corte entero (fondo de las paredes)
+  const { C, R } = RAIZ;
+  ctx.beginPath();
+  for (let k = 0; k <= 96; k++) {
+    const a = (k / 96) * Math.PI * 2, rr = R * (1 + 0.035 * Math.sin(a * 3 + 0.8) + 0.025 * Math.sin(a * 7 + 2.1)) + 1.5;
+    ctx.lineTo(-(C[0] + Math.cos(a) * rr), -(C[1] + Math.sin(a) * rr));
+  }
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+const COLOR_RAIZ = {        // dibujo: colores de libro (cada tejido distinto); realista: tonos de la foto (toluidina)
+  dibujo: { pared: "#3d4f8c", corteza: [190, 62, 84], endodermis: [205, 55, 70], epidermis: [176, 55, 76], estela: [196, 45, 80],
+    vaso: "#fbfdff", floema: [200, 40, 72] },
+  realista: { pared: "#1c2462", corteza: [184, 68, 70], endodermis: [188, 60, 62], epidermis: [182, 62, 66], estela: [186, 55, 66],
+    vaso: "#f2fdff", floema: [180, 40, 62] },
+};
+function pintarRaizCon(ctx, s, vis, estilo) {
+  if (!vis.length) return 0;                             // planos 1 y 2 (vacíos en la raíz): nada, ni el fondo del corte
+  const K = COLOR_RAIZ[estilo], real = estilo === "realista";
+  ctx.save();
+  tejidoRaiz(ctx, K.pared);
+  const encoge = real ? (s < 0.3 ? 0.93 : 0.91) : (s < 0.3 ? 0.9 : 0.86);   // realista: paredes más finas, como en la foto
+  for (const c of vis) {
+    if (c.tipo === "vaso" || c.tipo === "floema") continue;
+    const [h, sa, l] = K[c.tipo], d = (c.tono - 0.5) * (real ? 10 : 6);
+    ctx.fillStyle = `hsl(${h + d * 0.6}, ${sa}%, ${l + d}%)`;
+    ctx.fill(celulaRaiz(new Path2D(), c, encoge));
+  }
+  for (const c of vis) {
+    if (c.tipo !== "vaso" && c.tipo !== "floema") continue;
+    ctx.beginPath(); ctx.arc(c.x, c.y, c.rv + 1.6, 0, Math.PI * 2); ctx.fillStyle = K.pared; ctx.fill();   // pared gruesa (lignina)
+    if (c.tipo === "vaso") {
+      const g = ctx.createRadialGradient(c.x - c.rv * 0.2, c.y - c.rv * 0.25, 0, c.x, c.y, c.rv);
+      g.addColorStop(0, K.vaso); g.addColorStop(0.8, real ? "#d8f6fa" : "#eef7fb"); g.addColorStop(1, real ? "#7fd8e2" : "#cfe6f0");
+      ctx.beginPath(); ctx.arc(c.x, c.y, c.rv, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    } else {
+      const [h, sa, l] = K.floema;
+      ctx.beginPath(); ctx.arc(c.x, c.y, c.rv, 0, Math.PI * 2); ctx.fillStyle = `hsl(${h}, ${sa}%, ${l}%)`; ctx.fill();
+      if (s > 0.3) {                                      // contenido granuloso
+        ctx.fillStyle = real ? "rgba(30, 70, 70, .35)" : "rgba(40, 70, 110, .35)";
+        for (const [u, v] of c.granos) { const a = u * Math.PI * 2, rr = Math.sqrt(v) * c.rv * 0.9; ctx.fillRect(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr, 1.6, 1.6); }
+      }
+    }
+  }
+  if (!real && s > 0.25) {                               // dibujo: la endodermis marcada con su banda (Caspary)
+    ctx.strokeStyle = "rgba(180, 60, 70, .7)"; ctx.lineWidth = Math.max(1.5, 0.8 / s);
+    ctx.beginPath(); ctx.arc(-RAIZ.S[0], -RAIZ.S[1], RAIZ.RS + 6.5, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+  return vis.length;
+}
+function pintarRaiz(ctx, s, vis) { return pintarRaizCon(ctx, s, vis, "dibujo"); }
+function pintarRaizR(ctx, s, vis) { return pintarRaizCon(ctx, s, vis, "realista"); }
+
+// ---------------------------------------------------------------- diatomeas de río (frústulas limpias, sin tinción)
+// Algas de una célula con una «caja» de vidrio (sílice) de dos mitades. Formas del río Menne (la foto): naviculoides
+// (lanzadera con rafe al centro), cimbeloides (media luna), nitzschias (agujas), gonfonemas (maza) y céntricas (discos).
+// Repartidas en el mismo cuadro que la foto (~580 µm), con un cúmulo de restos y frústulas arriba, como en la foto
+// (coordenadas negadas respecto a la foto: la foto ya está invertida). Los restos van como «células» del plano 0.
+const DIAT_LADO = 290;                          // µm: medio lado del cuadro
+function crearDiatomeas(r) {
+  const celulas = [];
+  const tipos = [["navicula", 0.38], ["cymbella", 0.18], ["nitzschia", 0.18], ["gomphonema", 0.12], ["centrica", 0.14]];
+  const elegir = () => { let u = r(); for (const [t, p] of tipos) { if ((u -= p) < 0) return t; } return "navicula"; };
+  const poner = (x, y) => {
+    const tipo = elegir(), L = tipo === "nitzschia" ? 35 + r() * 45 : tipo === "centrica" ? 9 + r() * 14 : 18 + r() * 30;
+    const A = tipo === "nitzschia" ? 3.5 + r() * 2 : tipo === "centrica" ? L : L * (0.22 + r() * 0.12);
+    celulas.push({ tipo, x, y, wx: x, wy: y, L, A, giro: r() * Math.PI, estria: 0.8 + r() * 0.5, tono: r(), plano: r() < 0.25 ? 1 + Math.floor(r() * 2) : 0 });
+  };
+  for (let k = 0; k < 34; k++) poner((r() * 2 - 1) * DIAT_LADO * 0.92, (r() * 2 - 1) * DIAT_LADO * 0.92);
+  for (let k = 0; k < 9; k++) poner(10 + (r() - 0.5) * 120, 200 + (r() - 0.5) * 90);        // el cúmulo (como en la foto)
+  for (let k = 0; k < 160; k++) {                // restos: arena fina y trozos de frústulas
+    const cum = r() < 0.45, x = cum ? 10 + (r() - 0.5) * 150 : (r() * 2 - 1) * DIAT_LADO, y = cum ? 200 + (r() - 0.5) * 110 : (r() * 2 - 1) * DIAT_LADO;
+    const R = 0.8 + r() ** 2 * (cum ? 7 : 4), n = 5;
+    celulas.push({ tipo: "resto", x, y, wx: x, wy: y, plano: 0, R, pts: Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, rr = R * (0.5 + r() * 0.7); return [Math.cos(a) * rr, Math.sin(a) * rr]; }) });
+  }
+  return { giro: 0, celulas };
+}
+// contorno de la frústula en su marco (largo en x): lanzadera, media luna, aguja o maza
+function contornoDiatomea(p, c) {
+  const { L, A, tipo } = c, n = 28;
+  if (tipo === "centrica") { p.arc(0, 0, L / 2, 0, Math.PI * 2); return; }
+  for (let k = 0; k <= n * 2; k++) {
+    const lado = k <= n ? 1 : -1, t = k <= n ? k / n : (k - n) / n, u = lado > 0 ? -1 + 2 * t : 1 - 2 * t;   // u: −1 … 1 a lo largo
+    let ancho = Math.pow(Math.max(0, 1 - u * u), tipo === "nitzschia" ? 0.35 : 0.6) * A / 2;
+    if (tipo === "gomphonema") ancho *= 0.55 + 0.45 * (1 + u) / 2 + 0.25 * Math.max(0, u - 0.6);          // maza: una punta más ancha
+    let y = lado * ancho;
+    if (tipo === "cymbella") y = lado > 0 ? -ancho * 0.25 + (1 - u * u) * A * 0.18 : ancho * 1.1 + (1 - u * u) * A * 0.18 - A * 0.05;   // media luna: lomo curvo
+    const x = (u * L) / 2;
+    if (k === 0) p.moveTo(x, y); else p.lineTo(x, y);
+  }
+  p.closePath();
+}
+function pintarDiatomeasCon(ctx, s, vis, extra, estilo) {
+  const real = estilo === "realista";
+  ctx.save();
+  for (const b of vis) {                                   // restos: motas grises (antes que las frústulas)
+    if (b.tipo !== "resto" || b.R * 2 * s < 0.8) continue;
+    ctx.beginPath(); b.pts.forEach(([x, y], i) => (i ? ctx.lineTo(b.x + x, b.y + y) : ctx.moveTo(b.x + x, b.y + y))); ctx.closePath();
+    ctx.fillStyle = real ? "rgba(120, 120, 118, .45)" : "rgba(130, 115, 90, .5)"; ctx.fill();
+  }
+  for (const c of vis) {
+    if (c.tipo === "resto") continue;
+    ctx.save();
+    ctx.translate(c.x, c.y); ctx.rotate(c.giro);
+    const p = new Path2D(); contornoDiatomea(p, c);
+    if (real) {                                            // vidrio: casi transparente, filo oscuro y otro claro adentro
+      ctx.fillStyle = "rgba(225, 225, 222, .55)"; ctx.fill(p);
+      ctx.lineWidth = Math.max(1.1, 0.55 / s); ctx.strokeStyle = "rgba(70, 70, 70, .85)"; ctx.stroke(p);
+      if (s > 0.35) { ctx.save(); ctx.clip(p); ctx.lineWidth = Math.max(1, 0.9 / s); ctx.strokeStyle = "rgba(255, 255, 255, .7)"; ctx.stroke(p); ctx.restore(); }
+    } else {                                               // dibujo: frústula dorada (como viva) con su contorno marcado
+      ctx.fillStyle = `hsl(${42 + c.tono * 10}, 60%, ${78 - c.tono * 8}%)`; ctx.fill(p);
+      ctx.lineWidth = Math.max(1.4, 0.7 / s); ctx.strokeStyle = "rgba(110, 80, 30, .95)"; ctx.stroke(p);
+    }
+    if (s > 0.5) {                                         // 40× y 100×: estrías y rafe
+      ctx.save(); ctx.clip(p);
+      ctx.strokeStyle = real ? "rgba(60, 60, 60, .35)" : "rgba(120, 85, 35, .55)";
+      ctx.lineWidth = Math.max(0.8, 0.35 / s);
+      ctx.beginPath();
+      if (c.tipo === "centrica") for (let k = 0; k < 28; k++) { const a = (k / 28) * Math.PI * 2; ctx.moveTo(Math.cos(a) * c.L * 0.2, Math.sin(a) * c.L * 0.2); ctx.lineTo(Math.cos(a) * c.L / 2, Math.sin(a) * c.L / 2); }
+      else for (let x = -c.L / 2; x <= c.L / 2; x += c.estria) { ctx.moveTo(x, -c.A); ctx.lineTo(x, c.A); }
+      ctx.stroke();
+      if (c.tipo !== "centrica" && c.tipo !== "nitzschia") {   // rafe: la ranura del centro, con su nódulo
+        ctx.strokeStyle = real ? "rgba(50, 50, 50, .6)" : "rgba(100, 70, 25, .9)"; ctx.lineWidth = Math.max(1, 0.5 / s);
+        ctx.beginPath(); ctx.moveTo(-c.L * 0.42, c.tipo === "cymbella" ? c.A * 0.12 : 0); ctx.lineTo(c.L * 0.42, c.tipo === "cymbella" ? c.A * 0.12 : 0); ctx.stroke();
+        ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(0, c.tipo === "cymbella" ? c.A * 0.12 : 0, Math.max(0.9, c.A * 0.1), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+  return vis.length;
+}
+function pintarDiatomeas(ctx, s, vis, extra) { return pintarDiatomeasCon(ctx, s, vis, extra, "dibujo"); }
+function pintarDiatomeasR(ctx, s, vis, extra) { return pintarDiatomeasCon(ctx, s, vis, extra, "realista"); }
+
+// ---------------------------------------------------------------- cajón: datos de cada muestra
+// muestras con foto real: la imagen se carga una vez; al llegar sube versionFotos (campo.js rehace sus baldosas)
+export let versionFotos = 0;
+function cargarFoto(f) {
+  if (f.niveles) { cargarFoto(f.niveles[0]); return; }      // por niveles: de entrada solo el más burdo (pocos KB)
+  if (f.img || !f.src) return;                              // (el campo vacío no tiene archivo)
+  f.img = new Image();
+  f.img.decoding = "async";
+  f.img.onload = () => { versionFotos++; document.dispatchEvent(new Event("foto-lista")); };   // demo.js vuelve a pintar
+  f.img.src = f.src;
+}
+// foto por niveles (diatomeas): el más burdo que todavía da ~1 px de foto por px de pantalla; se descarga al pedirlo y,
+// mientras llega, se usa el más fino que ya esté (al llegar sube versionFotos y campo.js rehace sus baldosas)
+function nivelFoto(f, umPx) {
+  if (!f.niveles) { cargarFoto(f); return f; }               // la foto se baja al pedir la vista «Foto» (o un poco antes)
+  const N = f.niveles, ideal = N.find((n) => n.um <= umPx * 1.4) || N[N.length - 1];
+  cargarFoto(ideal);
+  if (ideal.img.complete && ideal.img.naturalWidth) return ideal;
+  return [...N].reverse().find((n) => n.img?.complete && n.img.naturalWidth) || ideal;
+}
+export const MUESTRAS = {
+  cebolla: {
+    nombre: "Epidermis de cebolla", corto: "Cebolla", tincion: "Lugol (yodo)", fondo: ["#fbf3dc", "#efe2bf"], crear: crearCebolla, pintar: pintarCebolla,
+    pintarR: pintarCebollaR, fondoR: "#fcf3da",
+    ve: ["Una capa delgada, como papel, con líneas finas.", "Células rectangulares tipo ladrillo, en hileras.", "Pared celular gruesa y núcleo café con nucléolo."],
+  },
+  mejilla: {
+    nombre: "Mucosa de la mejilla", corto: "Mejilla", tincion: "Azul de metileno", fondo: ["#f5f7fb", "#e3e9f2"], crear: crearMejilla, pintar: pintarMejilla,
+    pintarR: pintarMejillaR, fondoR: "#f9f4ea",
+    ve: ["Casi nada: puntitos azules sueltos. Sube a 10×.", "Células planas sueltas, como manchitas azules irregulares.",
+      "Núcleo azul oscuro y membrana delgada: no tienen pared celular (compáralas con la cebolla)."],
+  },
+  hoja: {
+    nombre: "Epidermis de hoja (envés)", corto: "Hoja", tincion: "Sin tinción", fondo: ["#f7f8ef", "#e6ead6"], crear: crearHoja, pintar: pintarHoja,
+    pintarR: pintarHojaR, fondoR: "#f6f3e6",
+    ve: ["Superficie verde pálido con una textura fina.", "Células onduladas tipo rompecabezas y estomas repartidos.",
+      "Estoma: dos células oclusivas en forma de frijol, abiertas o cerradas."],
+  },
+  raiz: {
+    nombre: "Corte de raíz de jitomate", corto: "Raíz", tincion: "Azul de toluidina", fondo: ["#ffffff", "#e9eeee"], fondoR: "#ffffff",
+    crear: crearRaiz, pintar: pintarRaiz, pintarR: pintarRaizR, sinComunes: true,   // Dibujo y Realista generados; Foto: la real
+    foto: { src: "fotos/raiz/raiz.webp", um: 0.35, w: 1184, h: 1141 },
+    limite: { rx: 200, ry: 195 },             // µm: el centro del campo no sale de la foto
+    ve: ["Un puntito azul redondo en medio del campo. Sube a 10×.", "El corte completo: anillos de células alrededor de un centro más oscuro.",
+      "Epidermis, corteza, endodermis y, en el centro, los vasos grandes del xilema."],
+    tejidos: [["Epidermis", "La capa de afuera: protege la raíz y absorbe agua."],
+      ["Corteza", "Muchas células grandes y redondeadas: guardan reservas y dejan pasar el agua hacia adentro."],
+      ["Endodermis", "Un anillo de células apretadas alrededor del centro: filtra lo que entra."],
+      ["Xilema", "Los vasos grandes y claros del centro: suben el agua y las sales hacia el tallo."]],
+    credito: { autor: "Marco D'Agostino (UCLouvain)", titulo: "Tomtato Root Cross-Section Images", licencia: "CC BY 4.0",
+      licencia_url: "https://creativecommons.org/licenses/by/4.0/deed.es", enlace: "https://doi.org/10.5281/zenodo.20677866",
+      cambios: "recorte sin la barra de escala, reducida a 0.35 µm por píxel y orillas fundidas al blanco" },
+  },
+  diatomeas: {
+    nombre: "Diatomeas de río", corto: "Diatomeas", tincion: "Sin tinción (solo su «caja» de vidrio)", fondo: ["#fbfbf6", "#e8ebe4"], fondoR: "#eeeeec",
+    crear: crearDiatomeas, pintar: pintarDiatomeas, pintarR: pintarDiatomeasR, sinComunes: true,   // Dibujo y Realista generados; Foto: la real
+    foto: { niveles: [[2, 291], [1, 581], [0.5, 1162], [0.25, 2325]].map(([um, w]) => ({ src: `fotos/diatomeas/diat-${um}.webp`, um, w, h: w })) },
+    limite: { rx: 260, ry: 260 },              // µm: el centro del campo no sale de la foto (581 µm de lado)
+    ve: ["Casi nada: puntitos y rayitas sueltos sobre el vidrio. Sube a 10×.", "Formas de lanzadera, agujas, medias lunas y discos: cada una es un alga de una sola célula.",
+      "La «caja» de vidrio de cada diatomea, con sus estrías finísimas y la ranura del centro (rafe)."],
+    tejidosEtiqueta: "Partes que se ven",
+    tejidos: [["Frústula", "La «caja» de vidrio (sílice) de la célula: dos mitades que encajan como la tapa de una caja."],
+      ["Estrías", "Hileras de poros diminutos; su dibujo sirve para reconocer cada especie."],
+      ["Rafe", "La ranura a lo largo de algunas diatomeas: por ahí sueltan una baba con la que se deslizan."]],
+    credito: { autor: "Michael Kloster, Andrea M. Burfeid-Castellanos y Bánk Beszteri", autorCorto: "Kloster et al.", titulo: "Slide scans of diatom preparations from river Menne", licencia: "CC BY 4.0",
+      licencia_url: "https://creativecommons.org/licenses/by/4.0/deed.es", enlace: "https://doi.org/10.5281/zenodo.7078938",
+      cambios: "recorte de 581 µm del escaneo M4, luz de fondo igualada (sin las franjas del escáner) y niveles de 0.25 a 2 µm por píxel en webp" },
+  },
+};
+// ---------------------------------------------------------------- lo que tiene toda preparación real
+// Burbujas, basura y pliegues (coordenadas del mundo, ya giradas; los pliegues también en el marco de la muestra).
+const FASE = { cebolla: 1.3, mejilla: 0.6, hoja: 2.1 };
+const GRANO = { cebolla: "110, 70, 30", mejilla: "40, 70, 130", hoja: "80, 100, 50" };
+function orilla(ang, fase) { return 1 + 0.10 * Math.sin(ang * 5 + fase) + 0.06 * Math.sin(ang * 11 + 0.4); }
+function crearComunes(r, id, giro) {
+  const fase = FASE[id], aMundo = (x, y) => girado(x, y, giro);
+  const enOrilla = (k) => { const a = r() * Math.PI * 2, f = orilla(a, fase) * k; return [RX * f * Math.cos(a), RY * f * Math.sin(a)]; };
+  // burbujas de aire: pocas (una preparación bien hecha tiene algunas), casi todas chicas (8-450 µm de radio)
+  const burbujas = Array.from({ length: 26 }, () => {
+    const R = 8 * Math.pow(56, r() ** 2.6);
+    const [x, y] = r() < 0.7 ? enOrilla(Math.sqrt(r()) * 0.95) : [(r() * 2 - 1) * RX * 1.2, (r() * 2 - 1) * RY * 1.2];
+    const [wx, wy] = aMundo(x, y);
+    return { wx, wy, R, ex: 1 + (R > 120 ? (r() - 0.5) * 0.12 : 0), g: r() * Math.PI };
+  });
+  // basura: motas, fibras y cristales; 60 % hacia la orilla del tejido (desde donde ya llega el carro)
+  const basura = Array.from({ length: 520 }, () => {
+    const [x, y] = r() < 0.6 ? enOrilla(0.6 + r() * 0.5) : [(r() * 2 - 1) * RX * 1.15, (r() * 2 - 1) * RY * 1.15];
+    const [wx, wy] = aMundo(x, y), t = r();
+    if (t < 0.55) {                       // mota: polígono irregular oscuro
+      const R = 2 + r() ** 2 * 14, n = 6;
+      return { tipo: "mota", wx, wy, R, pts: Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, rr = R * (0.55 + r() * 0.6); return [Math.cos(a) * rr, Math.sin(a) * rr]; }) };
+    }
+    if (t < 0.85) {                       // fibra: hebra curva y delgada
+      const L = 40 + r() * 230, a = r() * Math.PI, c = (r() - 0.5) * L * 0.5;
+      return { tipo: "fibra", wx, wy, R: L / 2, a, c, w: 1.4 + r() * 2.6 };
+    }
+    const R = 3 + r() * 8;                // cristal: astilla angulosa
+    return { tipo: "cristal", wx, wy, R, pts: [[-R, -R * 0.3], [R * 0.2, -R * 0.8], [R, R * 0.1], [-R * 0.1, R * 0.7]].map(([u, v]) => [u * (0.8 + r() * 0.4), v * (0.8 + r() * 0.4)]) };
+  });
+  // pliegues: el tejido se dobló sobre sí mismo hacia la orilla (franja doble y una línea de doblez); al 60-70 % del
+  // trozo, que es hasta donde el carro deja llevar el centro del campo (limitarCarro en demo.js)
+  const pliegues = Array.from({ length: 4 }, () => {
+    const a = r() * Math.PI * 2, f = orilla(a, fase) * (0.6 + r() * 0.1);
+    const px = RX * f * Math.cos(a), py = RY * f * Math.sin(a);
+    let nx = -Math.cos(a) / RX, ny = -Math.sin(a) / RY;   // hacia adentro (normal de la elipse)
+    const nl = Math.hypot(nx, ny); nx /= nl; ny /= nl;
+    const [wx, wy] = aMundo(px, py);
+    return { px, py, nx, ny, ux: -ny, uy: nx, L: 600 + r() * 800, w: 90 + r() * 160, wx, wy };
+  });
+  return { burbujas, basura, pliegues };
+}
+
+// arranque ligero: la foto de una laminilla no se baja al elegirla; demo.js la adelanta al llegar a «Realista» (el
+// siguiente toque del botón es «Foto»)
+export function precargarFoto(id) { const f = MUESTRAS[id]?.foto; if (f) cargarFoto(f); }
+const hechas = {};
+export function muestra(id) {             // se genera una sola vez (misma semilla: siempre el mismo dibujo)
+  if (!hechas[id]) {
+    const M = MUESTRAS[id];
+    const base = M.crear(azar({ cebolla: 7, mejilla: 21, hoja: 33 }[id] || 1));
+    hechas[id] = { id, ...M, ...base, ...(M.soloFoto || M.sinComunes ? {} : crearComunes(azar({ cebolla: 107, mejilla: 121, hoja: 133 }[id]), id, base.giro)) };
+  }
+  return hechas[id];
+}
+
+// textura de granitos del citoplasma (una por color de tinción), en µm: 96 px = 48 µm
+const granos = {};
+function patronGrano(ctx, id) {
+  if (!granos[id]) {
+    const c = document.createElement("canvas"), r = azar(5);
+    c.width = c.height = 96;
+    const g = c.getContext("2d");
+    for (let k = 0; k < 170; k++) {
+      g.beginPath();
+      g.arc(r() * 96, r() * 96, 0.5 + r() * 1.1, 0, Math.PI * 2);
+      g.fillStyle = `rgba(${GRANO[id]}, ${(0.25 + r() * 0.5).toFixed(2)})`;
+      g.fill();
+    }
+    granos[id] = c;
+  }
+  const p = ctx.createPattern(granos[id], "repeat");
+  p.setTransform?.(new DOMMatrix().scale(0.5));
+  return p;
+}
+function caminoTejido(ctx, fase) {
+  ctx.beginPath();
+  for (let k = 0; k <= 120; k++) {
+    const a = (k / 120) * Math.PI * 2, f = orilla(a, fase);
+    ctx.lineTo(RX * f * Math.cos(a), RY * f * Math.sin(a));
+  }
+  ctx.closePath();
+}
+function pintarBurbuja(ctx, b) {
+  ctx.save();
+  ctx.translate(b.wx, b.wy);
+  ctx.rotate(b.g);
+  ctx.scale(b.ex, 1 / b.ex);
+  const R = b.R, g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.06);
+  g.addColorStop(0, "rgba(255, 255, 255, .55)");             // centro claro (la burbuja enfoca la luz)
+  g.addColorStop(0.55, "rgba(255, 255, 255, .22)");
+  g.addColorStop(0.68, "rgba(90, 90, 90, .3)");
+  g.addColorStop(0.78, "rgba(22, 22, 24, .92)");             // borde negro grueso (refracción en la orilla)
+  g.addColorStop(0.95, "rgba(14, 14, 16, .96)");
+  g.addColorStop(1, "rgba(30, 30, 30, 0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, R * 1.06, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();                                           // reflejo pequeño
+  ctx.arc(-R * 0.22, -R * 0.24, R * 0.1, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255, 255, 255, .7)";
+  ctx.fill();
+  ctx.restore();
+}
+function pintarBasura(ctx, s, b) {
+  if (b.R * 2 * s < 0.8) return;             // más chica que un píxel: no se ve
+  ctx.save();
+  ctx.translate(b.wx, b.wy);
+  if (b.tipo === "fibra") {
+    ctx.rotate(b.a);
+    ctx.beginPath();
+    ctx.moveTo(-b.R, 0);
+    ctx.quadraticCurveTo(0, b.c, b.R, 0);
+    ctx.strokeStyle = "rgba(95, 85, 72, .55)";
+    ctx.lineWidth = Math.max(b.w, 0.8 / s);
+    ctx.lineCap = "round";
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    b.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+    ctx.fillStyle = b.tipo === "mota" ? "rgba(70, 56, 42, .8)" : "rgba(48, 50, 56, .55)";
+    ctx.fill();
+    if (b.tipo === "cristal" && s > 0.3) { ctx.strokeStyle = "rgba(255, 255, 255, .5)"; ctx.lineWidth = 0.8 / s; ctx.stroke(); }
+  }
+  ctx.restore();
+}
+// capa desenfocada: otra capa de células más abajo, dibujada en un lienzo chico y ampliada (se ve borrosa; sin filtros)
+let lienzoAtras = null;
+function capaAtras(ctx, D, m, s, dx, dy, fov, pinta = m.pintar) {
+  const f = 6, d = Math.max(16, Math.round(D / f));
+  if (!lienzoAtras) lienzoAtras = document.createElement("canvas");
+  if (lienzoAtras.width !== d) { lienzoAtras.width = d; lienzoAtras.height = d; }
+  const c = lienzoAtras.getContext("2d");
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, d, d);
+  const sc = s / f, ox = dx + 37, oy = dy - 23;           // corrida y un poco girada respecto a la de arriba
+  c.translate(d / 2, d / 2);
+  c.scale(-sc, -sc);
+  c.translate(ox, oy);
+  c.rotate(m.giro + 0.06);
+  const lim = fov / 2 + 260, vis = m.celulas.filter((q) => Math.abs(q.wx + ox) < lim && Math.abs(q.wy + oy) < lim);
+  pinta(c, sc, vis, m, lim, ox, oy);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 0.3;
+  ctx.globalCompositeOperation = "multiply";               // se ve a través de las células de arriba
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(lienzoAtras, 0, 0, D, D);
+  ctx.restore();
+}
+// pliegue: el tejido se dobló sobre sí mismo; del lado de adentro de la línea de doblez queda una franja doble
+// (más oscura, con las células de abajo reflejadas encima) de orilla curva, que se adelgaza en las puntas
+function pintarPliegue(ctx, D, m, s, vis, p, lim, dx, dy, pinta = m.pintar) {
+  const { px, py, nx, ny, ux, uy, L, w } = p;
+  const A = [px - ux * L / 2, py - uy * L / 2], B = [px + ux * L / 2, py + uy * L / 2];
+  ctx.save();
+  ctx.beginPath();                              // franja doble: de la línea de doblez a una orilla curva
+  ctx.moveTo(...A);
+  ctx.lineTo(...B);
+  ctx.bezierCurveTo(px + ux * L * 0.3 + nx * w * 1.2, py + uy * L * 0.3 + ny * w * 1.2,
+    px - ux * L * 0.1 + nx * w * 0.8, py - uy * L * 0.1 + ny * w * 0.8, ...A);
+  ctx.closePath();
+  ctx.clip();
+  const real = pinta === m.pintarR;
+  ctx.fillStyle = `rgba(${GRANO[m.id]}, ${real ? 0.3 : 0.16})`;   // A5: el tejido doble se tiñe el doble
+  if (real) ctx.globalCompositeOperation = "multiply";
+  ctx.fill();
+  ctx.globalCompositeOperation = "source-over";
+  const k = 2 * (px * nx + py * ny);           // reflejo por la línea de doblez
+  ctx.transform(1 - 2 * nx * nx, -2 * nx * ny, -2 * nx * ny, 1 - 2 * ny * ny, k * nx, k * ny);
+  ctx.globalAlpha = 0.5;
+  pinta(ctx, s, vis, m, lim, dx, dy);
+  ctx.restore();
+  ctx.beginPath();                              // orilla de la franja doble: delgada
+  ctx.moveTo(...B);
+  ctx.bezierCurveTo(px + ux * L * 0.3 + nx * w * 1.2, py + uy * L * 0.3 + ny * w * 1.2,
+    px - ux * L * 0.1 + nx * w * 0.8, py - uy * L * 0.1 + ny * w * 0.8, ...A);
+  ctx.strokeStyle = `rgba(${GRANO[m.id]}, .45)`;
+  ctx.lineWidth = Math.max(1.5, 0.8 / s);
+  ctx.stroke();
+  ctx.beginPath();                              // línea del doblez: oscura y gruesa, con un filo claro al lado
+  ctx.moveTo(...A);
+  ctx.lineTo(...B);
+  ctx.lineCap = "round";
+  ctx.strokeStyle = `rgba(${GRANO[m.id]}, .8)`;
+  ctx.lineWidth = Math.max(5, 2.5 / s);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(A[0] - nx * 4, A[1] - ny * 4);
+  ctx.lineTo(B[0] - nx * 4, B[1] - ny * 4);
+  ctx.strokeStyle = "rgba(255, 255, 255, .45)";
+  ctx.lineWidth = Math.max(2, 1 / s);
+  ctx.stroke();
+}
+
+// Campo de diámetro D px para un campo visual de `fov` µm, con la laminilla desplazada (dx, dy) µm por el carro.
+// Devuelve cuántas células (o estructuras) quedan cerca del campo: 0 = solo vidrio.
+// células cerca del campo (la guía avisa «solo se ve vidrio» con 0)
+export function contarVisibles(m, fov, dx = 0, dy = 0) {
+  if (m.vacia) return 0;
+  if (m.soloFoto) {                          // foto: ¿el campo toca la foto?
+    const f = m.foto, w = f.w * f.um / 2, h = f.h * f.um / 2;
+    return Math.abs(dx) < w + fov / 2 && Math.abs(dy) < h + fov / 2 ? 1 : 0;
+  }
+  const lim = fov / 2 + 260;
+  let n = 0;
+  for (const c of m.celulas) if (Math.abs(c.wx + dx) < lim && Math.abs(c.wy + dy) < lim) n++;
+  return n;
+}
+
+// estilo "realista": mismos objetos con colores de foto y sin contornos de dibujo (el acabado fotográfico — desenfoque
+// suave, grano, variaciones de enfoque e intensidad — lo pone campo.js al hornear cada baldosa)
+function dibujarPlano(ctx, D, m, fov, dx, dy, plano) {
+  const s = D / fov, lim = fov / 2 + 260;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, D, D);
+  ctx.translate(D / 2, D / 2);
+  ctx.scale(-s, -s);
+  ctx.translate(dx, dy);
+  ctx.rotate(m.giro);
+  const vis = m.celulas.filter((c) => Math.abs(c.wx + dx) < lim && Math.abs(c.wy + dy) < lim && planoDe(c) === plano);
+  m.pintarR(ctx, s, vis, m, lim, dx, dy);
+  ctx.restore();
+  return vis.length;
+}
+// foto real: el centro de la foto bajo el centro del campo con el carro en 0; la foto ya es la imagen del microscopio
+// (invertida), así que no se voltea otra vez
+export function dibujarFoto(ctx, D, m, fov, dx = 0, dy = 0) {
+  const s = D / fov, f = nivelFoto(m.foto, 1 / s);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+  ctx.fillStyle = m.fondoR;
+  ctx.fillRect(0, 0, D, D);
+  if (f.img?.complete && f.img.naturalWidth) {
+    const W = f.w * f.um * s, H = f.h * f.um * s;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(f.img, D / 2 - dx * s - W / 2, D / 2 - dy * s - H / 2, W, H);
+  }
+  ctx.restore();
+  return 1;
+}
+// plano: null = todas las células; 0 = el plano de la laminilla con el fondo y todo lo demás; 1 o 2 = solo esas
+// células, sobre transparente (campo.js las pone encima con su propio desenfoque)
+export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = false, estilo = "dibujo", plano = null } = {}) {
+  if (m.soloFoto) return dibujarFoto(ctx, D, m, fov, dx, dy);
+  if (plano > 0) return dibujarPlano(ctx, D, m, fov, dx, dy, plano);
+  const s = D / fov;                        // px por µm
+  const real = estilo === "realista", pinta = real ? m.pintarR : m.pintar;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, D, D);
+  let fondo = real ? m.fondoR : m.fondo[0]; // baldosas (campo.js): fondo parejo; la caída de luz se pone al componer
+  if (!fondoPlano && !real) {
+    fondo = ctx.createRadialGradient(D / 2, D / 2, 0, D / 2, D / 2, D / 2);   // luz que atraviesa el vidrio
+    fondo.addColorStop(0, m.fondo[0]);
+    fondo.addColorStop(1, m.fondo[1]);
+  }
+  ctx.fillStyle = fondo;
+  ctx.fillRect(0, 0, D, D);
+  // imagen invertida: un punto p de la laminilla está en p + d; en pantalla sale en −(p + d)
+  ctx.translate(D / 2, D / 2);
+  ctx.scale(-s, -s);
+  ctx.translate(dx, dy);
+  const lim = fov / 2 + 260, cerca = (o, extra = 0) => Math.abs(o.wx + dx) < lim + extra && Math.abs(o.wy + dy) < lim + extra;
+  ctx.save();
+  ctx.rotate(m.giro);
+  const vis = m.celulas.filter((c) => cerca(c) && (plano === null || planoDe(c) === plano));
+  pinta(ctx, s, vis, m, lim, dx, dy);
+  const cerca10 = fov <= 2000;                             // 10× y 40× (con 4× no se distingue y sería caro)
+  if (cerca10 && !m.sinComunes) capaAtras(ctx, D, m, s, dx, dy, fov, pinta);       // se adivina otra capa abajo, fuera de foco
+  if (cerca10 && FASE[m.id] !== undefined) {                                   // citoplasma granulado (solo sobre el tejido)
+    ctx.save();
+    caminoTejido(ctx, FASE[m.id]);
+    ctx.clip();
+    ctx.globalAlpha = (fov > 1000 ? 0.3 : 0.55) * (real ? 0.7 : 1);
+    ctx.fillStyle = patronGrano(ctx, m.id);
+    const [cx, cy] = girado(-dx, -dy, -m.giro);           // centro del campo en el marco (girado) de la muestra
+    ctx.fillRect(cx - lim * 1.5, cy - lim * 1.5, lim * 3, lim * 3);
+    ctx.restore();
+  }
+  for (const p of m.pliegues || []) {
+    if (!cerca(p, p.L)) continue;
+    const r = p.L / 2 + p.w + 120;                       // con 4× el reflejo no se distingue: solo franja y doblez
+    const junto = cerca10 ? vis.filter((c) => Math.abs(c.wx - p.wx) < r && Math.abs(c.wy - p.wy) < r) : [];
+    pintarPliegue(ctx, D, m, s, junto, p, lim, dx, dy, pinta);
+  }
+  ctx.restore();
+  for (const b of m.basura || []) if (cerca(b, b.R)) pintarBasura(ctx, s, b);
+  for (const b of m.burbujas || []) if (cerca(b, b.R)) pintarBurbuja(ctx, b);
+  ctx.restore();
+  return vis.length;
+}

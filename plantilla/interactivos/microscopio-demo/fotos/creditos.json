@@ -1,0 +1,196 @@
+{
+  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026). Cambios hechos aquí: recorte (orillas, barras de escala o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro.",
+  "fotos": {
+    "cebolla-4x": {
+      "archivo": "cebolla-4x.webp",
+      "titulo": "Onion epidermis (microscopic image) 007533277M.jpg",
+      "autor": "Juan Carlos Fonseca Mata",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Onion_epidermis_(microscopic_image)_007533277M.jpg",
+      "aumento_original": "≈ 40× (campo amplio; el archivo no indica el aumento)",
+      "aumento_pantalla": "≈ 40×",
+      "tincion": "colorante rosa (no lugol)",
+      "cambios": "recorte cuadrado dentro del círculo del ocular (sin el borde negro), 1600 px, webp (sin datos GPS del original)",
+      "nota_pantalla": "Teñida con otro colorante (rosa). Con lugol, como en el dibujo, se ve amarillo-café."
+    },
+    "cebolla-10x": {
+      "archivo": "cebolla-10x.webp",
+      "titulo": "Living cells of onion epidermis (33605021164).jpg",
+      "autor": "Berkshire Community College Bioscience Image Library",
+      "licencia": "CC0 1.0",
+      "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Living_cells_of_onion_epidermis_(33605021164).jpg",
+      "aumento_original": "120×",
+      "tincion": "sin teñir (no es lugol)",
+      "cambios": "foto completa, 1600×902 px, webp"
+    },
+    "cebolla-40x": {
+      "archivo": "cebolla-40x.webp",
+      "titulo": "Zwiebelkern 400 jod.JPG",
+      "autor": "Zituba (Wikipedia en alemán)",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Zwiebelkern_400_jod.JPG",
+      "aumento_original": "400×",
+      "tincion": "yodo (lugol)",
+      "cambios": "recorte sin la orilla blanca, webp; original de solo 352×288 px (se mueve poco)",
+      "nota": "Doble licencia GFDL / CC BY-SA 3.0: se usa CC BY-SA 3.0."
+    },
+    "mejilla-40x": {
+      "archivo": "mejilla-40x.webp",
+      "titulo": "Human Cheek Cells (Methylene Blue Stain).jpg",
+      "autor": "Fritzmann2002",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Human_Cheek_Cells_(Methylene_Blue_Stain).jpg",
+      "aumento_original": "400×",
+      "tincion": "azul de metileno",
+      "cambios": "foto completa, webp (sin datos GPS del original)"
+    },
+    "hoja-10x": {
+      "archivo": "hoja-10x.webp",
+      "titulo": "Phaseolus coccineus leaf epidermis and stomata 100x.jpg",
+      "autor": "ChrisInMilton",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Phaseolus_coccineus_leaf_epidermis_and_stomata_100x.jpg",
+      "aumento_original": "100×",
+      "tincion": "sin teñir; impresión de la epidermis en gel (no la hoja misma)",
+      "cambios": "recorte sin el 22 % izquierdo (quita la barra de escala), 1600 px, webp"
+    },
+    "hoja-40x": {
+      "archivo": "hoja-40x.webp",
+      "titulo": "Phaseolus coccineus Leaf epidermis print with stomata 400x.jpg",
+      "autor": "ChrisInMilton",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Phaseolus_coccineus_Leaf_epidermis_print_with_stomata_400x.jpg",
+      "aumento_original": "400×",
+      "tincion": "sin teñir; impresión de la epidermis en gel (no la hoja misma)",
+      "cambios": "recorte sin el 17 % derecho (quita la barra de escala), 1600 px, webp"
+    }
+  },
+  "faltan": {
+    "mejilla-4x": "No hay en Wikimedia Commons ni en la colección Berkshire (CC0) con licencia permitida: las de mucosa bucal con azul de metileno son todas de ~400×. Tomarla en la escuela.",
+    "mejilla-10x": "Igual que a 4×: ninguna a ~100× con licencia permitida. Tomarla en la escuela.",
+    "hoja-4x": "Las de hoja con estomas son de 100× o 400× (las marcadas «40x» son de objetivo 40×, es decir 400×); la de Rhoeo 100× trae texto encima. Tomarla en la escuela.",
+    "100x": "El 100× (aceite) muestra solo el dibujo."
+  },
+  "texturas": {
+    "cebolla-citoplasma": {
+      "archivo": "texturas/cebolla-citoplasma.webp",
+      "de": "cebolla-40x",
+      "que": "citoplasma con granitos (lugol)",
+      "titulo": "Zwiebelkern 400 jod.JPG",
+      "autor": "Zituba (Wikipedia en alemán)",
+      "autor_corto": "Zituba",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Zwiebelkern_400_jod.JPG",
+      "um_por_px": 0.1237,
+      "cambios": "recorte de 60×60 px de «cebolla-40x.webp» (x 225, y 95), escalado a 160 px; solo el detalle fino en gris (se quitaron el color y la luz de fondo y se igualó el contraste) y orillas fundidas para repetirse como mosaico; en la página se gira, escala y mezcla con el color de cada célula dibujada"
+    },
+    "cebolla-pared": {
+      "archivo": "texturas/cebolla-pared.webp",
+      "de": "cebolla-40x",
+      "que": "orilla de la pared con puntitos",
+      "titulo": "Zwiebelkern 400 jod.JPG",
+      "autor": "Zituba (Wikipedia en alemán)",
+      "autor_corto": "Zituba",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Zwiebelkern_400_jod.JPG",
+      "um_por_px": 0.165,
+      "cambios": "recorte de 80×80 px de «cebolla-40x.webp» (x 120, y 38), escalado a 160 px; solo el detalle fino en gris (se quitaron el color y la luz de fondo y se igualó el contraste) y orillas fundidas para repetirse como mosaico; en la página se gira, escala y mezcla con el color de cada célula dibujada"
+    },
+    "cebolla-nucleo": {
+      "archivo": "texturas/cebolla-nucleo.webp",
+      "de": "cebolla-40x",
+      "que": "núcleo con nucléolo (lugol)",
+      "titulo": "Zwiebelkern 400 jod.JPG",
+      "autor": "Zituba (Wikipedia en alemán)",
+      "autor_corto": "Zituba",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Zwiebelkern_400_jod.JPG",
+      "um_por_px": 0.2166,
+      "cambios": "recorte de 84×84 px de «cebolla-40x.webp» (x 136, y 96), escalado a 128 px, orilla difusa (transparencia) alrededor del núcleo, color un poco menos saturado y más café; en la página se gira y escala dentro de cada célula dibujada"
+    },
+    "cebolla-grano": {
+      "archivo": "texturas/cebolla-grano.webp",
+      "de": "cebolla-10x",
+      "que": "vetas del citoplasma a poco aumento (sin teñir)",
+      "titulo": "Living cells of onion epidermis (33605021164).jpg",
+      "autor": "Berkshire Community College Bioscience Image Library",
+      "autor_corto": "Berkshire Community College",
+      "licencia": "CC0 1.0",
+      "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Living_cells_of_onion_epidermis_(33605021164).jpg",
+      "um_por_px": 0.9,
+      "cambios": "recorte de 160×160 px de «cebolla-10x.webp» (x 860, y 640), escalado a 160 px; solo el detalle fino en gris (se quitaron el color y la luz de fondo y se igualó el contraste) y orillas fundidas para repetirse como mosaico; en la página se gira, escala y mezcla con el color de cada célula dibujada"
+    },
+    "mejilla-citoplasma": {
+      "archivo": "texturas/mejilla-citoplasma.webp",
+      "de": "mejilla-40x",
+      "que": "citoplasma granuloso (azul de metileno)",
+      "titulo": "Human Cheek Cells (Methylene Blue Stain).jpg",
+      "autor": "Fritzmann2002",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Human_Cheek_Cells_(Methylene_Blue_Stain).jpg",
+      "um_por_px": 0.1375,
+      "cambios": "recorte de 100×100 px de «mejilla-40x.webp» (x 440, y 600), escalado a 160 px; solo el detalle fino en gris (se quitaron el color y la luz de fondo y se igualó el contraste) y orillas fundidas para repetirse como mosaico; en la página se gira, escala y mezcla con el color de cada célula dibujada"
+    },
+    "mejilla-nucleo": {
+      "archivo": "texturas/mejilla-nucleo.webp",
+      "de": "mejilla-40x",
+      "que": "núcleo ovalado (azul de metileno)",
+      "titulo": "Human Cheek Cells (Methylene Blue Stain).jpg",
+      "autor": "Fritzmann2002",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Human_Cheek_Cells_(Methylene_Blue_Stain).jpg",
+      "um_por_px": 0.1467,
+      "cambios": "recorte de 64×64 px de «mejilla-40x.webp» (x 352, y 531), escalado a 96 px, orilla difusa (transparencia) alrededor del núcleo; en la página se gira y escala dentro de cada célula dibujada"
+    },
+    "hoja-citoplasma": {
+      "archivo": "texturas/hoja-citoplasma.webp",
+      "de": "hoja-40x",
+      "que": "superficie de la célula (impresión en gel)",
+      "titulo": "Phaseolus coccineus Leaf epidermis print with stomata 400x.jpg",
+      "autor": "ChrisInMilton",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Phaseolus_coccineus_Leaf_epidermis_print_with_stomata_400x.jpg",
+      "um_por_px": 0.075,
+      "cambios": "recorte de 80×80 px de «hoja-40x.webp» (x 840, y 445), escalado a 160 px; solo el detalle fino en gris (se quitaron el color y la luz de fondo y se igualó el contraste) y orillas fundidas para repetirse como mosaico; en la página se gira, escala y mezcla con el color de cada célula dibujada"
+    }
+  },
+  "laminillas": {
+    "raiz": {
+      "archivo": "raiz/raiz.webp",
+      "que": "corte transversal de raíz de jitomate (laminilla explorable)",
+      "titulo": "Tomtato Root Cross-Section Images",
+      "toma": "Quantifications/pictures/P11_E2_To_C01_Z20_03 export1.png",
+      "autor": "Marco D'Agostino (UCLouvain)",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+      "enlace": "https://doi.org/10.5281/zenodo.20677866",
+      "um_por_px": 0.35,
+      "cambios": "recorte del corte completo sin la barra de escala (100 µm = 362 px → 0.276 µm/px en el original), reducida a 0.35 µm/px, orillas fundidas al blanco y conversión a webp"
+    },
+    "diatomeas": {
+      "archivo": "diatomeas/diat-0.25.webp (y diat-0.5, diat-1, diat-2)",
+      "que": "diatomeas de río, frústulas limpias (laminilla explorable)",
+      "titulo": "Slide scans of diatom preparations from river Menne",
+      "toma": "M4.tif (x 8400, y 6800, 6400 × 6400 px)",
+      "autor": "Michael Kloster, Andrea M. Burfeid-Castellanos, Bánk Beszteri",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+      "enlace": "https://doi.org/10.5281/zenodo.7078938",
+      "um_por_px": 0.25,
+      "cambios": "recorte de 6400 × 6400 px (0.0908 µm/px en el original, 581 µm de lado); luz de fondo igualada por columnas y filas (se quitaron las franjas del escáner) y contraste ×2.4; niveles de 0.25, 0.5, 1 y 2 µm/px en webp"
+    }
+  }
+}

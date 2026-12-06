@@ -1,0 +1,224 @@
+{
+  "nota": "Lote 2.7 «escala de juguete». Ejes de three.js (y arriba; el muro del fondo en z = -2.5). Generado por fuentes/rincon.py desde fuentes/escala.py: no editar a mano.",
+  "garaje": {
+    "min": [
+      -5.2,
+      0.0,
+      -2.7
+    ],
+    "max": [
+      5.06,
+      3.0,
+      2.5
+    ],
+    "muros": 3.0,
+    "tirante": 2.8,
+    "cumbrera": 3.4
+  },
+  "mesa": [
+    1.6,
+    0.95,
+    0.35
+  ],
+  "ancla_diorama": [
+    2.12,
+    0.953,
+    0.3
+  ],
+  "tablero": [
+    0.8,
+    1.75,
+    -2.468
+  ],
+  "herramientas": {
+    "cronometro": [
+      0.4,
+      2.2,
+      -2.4312
+    ],
+    "computadora": [
+      1.2,
+      1.75,
+      -2.4312
+    ],
+    "altimetro": [
+      -0.4,
+      1.3,
+      -2.4312
+    ]
+  },
+  "pizarron": [
+    -0.85,
+    1.62,
+    1.0
+  ],
+  "biblioteca": [
+    -4.1,
+    2.025,
+    -2.25
+  ],
+  "historia": [
+    -4.75,
+    2.1,
+    -0.95
+  ],
+  "proximamente": {
+    "robotica": [
+      -2.85,
+      1.15,
+      1.72
+    ],
+    "quimica": [
+      -4.5,
+      1.35,
+      0.85
+    ]
+  },
+  "porton": [
+    5.0,
+    1.15,
+    -0.0
+  ],
+  "nota_viento": "Lote 2.10b: cada paquete con «viento» trae la malla «malla_viento» con atributos por vértice (_pivote vec3 en el espacio local de la malla, _peso 0-1, _pieza = índice en «viento», _fase 0-1). amplitud: metros de vaivén con _peso = 1.",
+  "corcho": [
+    4.05,
+    1.65,
+    -2.5
+  ],
+  "paquetes": {
+    "entrada": {
+      "archivo": "detalle-entrada.glb",
+      "luz": "detalle-entrada-luz.webp",
+      "lejos": "Mobiliario_entrada",
+      "lona": [],
+      "plantas": [
+        "planta_3"
+      ],
+      "malla_viento": "viento_entrada",
+      "viento": [
+        {
+          "pieza": 0,
+          "nombre": "hiedra_porton",
+          "amplitud": 0.04
+        },
+        {
+          "pieza": 1,
+          "nombre": "hiedra_ventana",
+          "amplitud": 0.03
+        },
+        {
+          "pieza": 2,
+          "nombre": "maceta_colgante",
+          "amplitud": 0.06
+        },
+        {
+          "pieza": 3,
+          "nombre": "planta_piso",
+          "amplitud": 0.03
+        },
+        {
+          "pieza": 4,
+          "nombre": "hojas",
+          "amplitud": 0.05
+        }
+      ]
+    },
+    "herramientas": {
+      "archivo": "detalle-herramientas.glb",
+      "luz": "detalle-herramientas-luz.webp",
+      "lejos": "Mobiliario_herramientas",
+      "lona": [],
+      "plantas": [
+        "planta_1",
+        "planta_2"
+      ]
+    },
+    "pizarron": {
+      "archivo": "detalle-pizarron.glb",
+      "luz": "detalle-pizarron-luz.webp",
+      "lejos": "Mobiliario_pizarron",
+      "lona": [],
+      "plantas": []
+    },
+    "biblioteca": {
+      "archivo": "detalle-biblioteca.glb",
+      "luz": "detalle-biblioteca-luz.webp",
+      "lejos": "Mobiliario_biblioteca",
+      "lona": [
+        "Manta_historia"
+      ],
+      "plantas": []
+    },
+    "proximamente": {
+      "archivo": "detalle-proximamente.glb",
+      "luz": "detalle-proximamente-luz.webp",
+      "lejos": "Mobiliario_proximamente",
+      "lona": [
+        "Lona_robotica",
+        "Lona_quimica"
+      ],
+      "plantas": []
+    },
+    "exterior": {
+      "archivo": "exterior.glb",
+      "luz": "exterior-luz.webp",
+      "lejos": null,
+      "lona": [],
+      "plantas": [],
+      "malla_viento": "viento_exterior",
+      "viento": [
+        {
+          "pieza": 0,
+          "nombre": "copa",
+          "amplitud": 0.03
+        },
+        {
+          "pieza": 1,
+          "nombre": "bugambilia",
+          "amplitud": 0.05
+        },
+        {
+          "pieza": 2,
+          "nombre": "cables",
+          "amplitud": 0.08
+        }
+      ]
+    }
+  },
+  "animables": {
+    "lampara_colgante": [
+      1.6,
+      3.25,
+      0.35
+    ],
+    "plantas": {
+      "planta_1": [
+        0.45,
+        2.6261,
+        -2.44
+      ],
+      "planta_2": [
+        1.15,
+        2.6261,
+        -2.44
+      ],
+      "planta_3": [
+        3.45,
+        2.6261,
+        -2.44
+      ]
+    },
+    "agujas": {
+      "cronometro_aguja": [
+        0.4,
+        2.2,
+        -2.4067
+      ],
+      "altimetro_aguja": [
+        -0.4,
+        1.3,
+        -2.406
+      ]
+    }
+  }
+}

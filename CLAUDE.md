@@ -1,5 +1,7 @@
 # Códice Vivo
 
+Taller: antes de trabajar lee docs/metodo-piezas.md, docs/estandar-instrumentos.md (lo que debe llevar todo instrumento interactivo) y docs/fase2-arte.md. Al cerrar una pieza o zona, actualiza «Estado» en metodo-piezas.md.
+
 Material de estudio interactivo para exámenes de admisión en México (EXANI-II, UNAM, IPN).
 Prototipo en GitHub Pages (repo público) → después se migra a Shopify.
 

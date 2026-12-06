@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller · garaje con mobiliario (look dev)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #e9e6e0; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #hud { position: fixed; left: 10px; top: 10px; padding: 8px 10px; border-radius: 8px;
+    background: rgba(34, 33, 43, .82); color: #fff4d6; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace;
+    white-space: pre; pointer-events: none; }
+  #hud b { color: #3fbf8c; font-weight: 600; }
+  #botones { position: fixed; right: 10px; top: 10px; display: flex; gap: 6px; }
+  #botones button { font: 13px system-ui, sans-serif; padding: 8px 12px; border: 0; border-radius: 8px;
+    background: #22212b; color: #fff4d6; cursor: pointer; }
+  #aviso { position: fixed; inset: 0; display: grid; place-items: center; color: #22212b;
+    font: 14px system-ui, sans-serif; }
+  .captura #hud, .captura #botones { display: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "../../../assets/js/vendor/three-r187/three.module.min.js",
+    "three/addons/": "../../../assets/js/vendor/three-r187/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="aviso">Cargando el taller…</div>
+<div id="hud"></div>
+<div id="botones"><button id="b-porton">Abrir portón</button><button id="b-cerchas">Ocultar cerchas</button><button id="b-lonas">Destapar</button></div>
+<script type="module">
+// Garaje-taller del Taller Códice Vivo (lotes 2.1-2.3): cascarón, cerchas, portón, mobiliario, lonas, herramientas del
+// tablero de sombras, rincón de la mesa y diorama.
+// Taller «táctil»: cada .glb horneado es 1 malla con 1 material: color de paleta.png (UV 0) × luz horneada
+// (atlas .webp, UV 1, nombre e intensidad en los extras del nodo raíz) en MeshBasicMaterial.
+//   garaje-cascaron.glb + cerchas.glb → garaje-luz.webp · rincon-mesa.glb → rincon-mesa-luz.webp
+//   mobiliario.glb → mobiliario-luz.webp · lonas.glb → lonas-luz.webp · herramientas-tablero.glb → herramientas-luz.webp
+//   (cronometro, velocimetro y altimetro son objetos sueltos: serán tocables)
+// Portón: 6 paneles sueltos (sin lightmap: Lambert con una luz sencilla), con sus posiciones cerrado/abierto
+// en los extras. Diorama: toon de 2 tonos + contorno (toon-paleta.js). Cámara ortográfica en dirección (1, 0.95, 1).
+// ?captura → sin HUD, 1600 × 1000 (fuentes/captura.sh) · ?porton=abierto · ?objetivo=rincon|banco|diorama · ?zoom=N
+// ?detalle=1 → la mesa de cerca (lote 2.5): mesa-detalle.glb + mesa-detalle-luz.webp en lugar de rincon-mesa.glb
+//   (mismo lugar y misma ancla; el parche de piso «Piso_detalle» se desvanece con su alfa por vértice).
+// ?heroe=1 → herramientas de cerca (lote 2.6): herramientas-heroe.glb (PBR: metal y vidrio que reflejan entorno.webp)
+//   en lugar de las de herramientas-tablero.glb (mismo lugar y origen) + texturas de detalle (detalle-*.webp)
+//   multiplicadas sobre el color horneado (madera, concreto y metal según el color de paleta; ?texturas=1 solo eso).
+// ?objetivo=herramientas → las 3 herramientas del tablero · ?objetivo=herramienta:cronometro|computadora|altimetro → una.
+// ?objetivo=<zona>&detalle=1 (lote 2.8; entrada, herramientas, pizarron, biblioteca, proximamente) → la zona con su
+//   paquete de cerca (detalle-<zona>.glb): oculta su Mobiliario_<zona>, sus lonas y sus plantas de lejos, según zonas.json.
+// Lote 2.10b: exterior.glb (paquete «exterior» de zonas.json) siempre que exista. ?viento=1 → las mallas viento_* se
+//   mecen con sus atributos (_pivote, _peso, _pieza, _fase; amplitud de zonas.json) y el HUD comprueba que _pivote
+//   está en el mismo espacio que la posición ya decodificada (float, sin nodo de cuantización).
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { ajustarContorno } from "../../interactivos/caida-libre/taller/toon.js";
+import { estilizarDiorama, texturaPaleta } from "./toon-paleta.js";
+
+const params = new URLSearchParams(location.search);
+const captura = params.has("captura");
+if (captura) document.body.classList.add("captura");
+const DIR = new THREE.Vector3(1, 0.95, 1).normalize();
+const hud = document.getElementById("hud");
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: captura });
+renderer.setPixelRatio(captura ? 1 : Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0xe9e6e0);
+document.body.appendChild(renderer.domElement);
+const escena = new THREE.Scene();
+const camara = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+const controles = new OrbitControls(camara, renderer.domElement);
+controles.enableDamping = true;
+controles.screenSpacePanning = true;
+// Luz solo para los paneles del portón (los demás materiales no usan luces).
+escena.add(new THREE.HemisphereLight(0xeef4ff, 0x9a958c, 1.6));
+const sol = new THREE.DirectionalLight(0xffffff, 1.2);
+sol.position.set(6, 5, 4);
+escena.add(sol);
+
+const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const texturas = new THREE.TextureLoader();
+const cargar = (n) => cargador.loadAsync(n);
+const [gCasc, gCer, gPor, gRin, gDio, gMob, gLon, gHer, luzGaraje, luzRincon, luzMob, luzLon, luzHer] = await Promise.all([
+  cargar("garaje-cascaron.glb"), cargar("cerchas.glb"), cargar("porton.glb"), cargar("rincon-mesa.glb"),
+  cargar("diorama-caida-libre.glb"), cargar("mobiliario.glb"), cargar("lonas.glb"), cargar("herramientas-tablero.glb"),
+  texturas.loadAsync("garaje-luz.webp"), texturas.loadAsync("rincon-mesa-luz.webp"), texturas.loadAsync("mobiliario-luz.webp"),
+  texturas.loadAsync("lonas-luz.webp"), texturas.loadAsync("herramientas-luz.webp"),
+]);
+const ZONAS_P = ["entrada", "herramientas", "pizarron", "biblioteca", "proximamente"];
+const zonaP = params.get("detalle") === "1" && ZONAS_P.includes(params.get("objetivo")) ? params.get("objetivo") : null;
+const detalle = params.get("detalle") === "1" && !zonaP;
+const [gDet, luzDet] = detalle
+  ? await Promise.all([cargar("mesa-detalle.glb"), texturas.loadAsync("mesa-detalle-luz.webp")]) : [null, null];
+const zonasJson = await (await fetch("zonas.json")).json();
+const pExt = zonasJson.paquetes.exterior;
+const [gExt, luzExt] = pExt ? await Promise.all([cargar(pExt.archivo), texturas.loadAsync(pExt.luz)]) : [null, null];
+const [gZona, luzZona] = zonaP
+  ? await Promise.all([cargar(zonasJson.paquetes[zonaP].archivo), texturas.loadAsync(zonasJson.paquetes[zonaP].luz)])
+  : [null, null];
+const heroe = params.get("heroe") === "1", conDetalle = heroe || params.get("texturas") === "1";
+const [gHeroe, texEntorno] = heroe ? await Promise.all([cargar("herramientas-heroe.glb"), texturas.loadAsync("entorno.webp")]) : [null, null];
+const [txMadera, txConcreto, txMetal] = conDetalle
+  ? await Promise.all(["madera", "concreto", "metal"].map((n) => texturas.loadAsync(`detalle-${n}.webp`))) : [];
+document.getElementById("aviso").remove();
+
+// Horneado: color de paleta × luz. gltfpack cuantiza los dos UV con los mismos límites y guarda la corrección
+// (KHR_texture_transform) solo en la textura de paleta: cada malla usa su propia copia del atlas con esa misma.
+function horneado(raiz, nombre, luz, { transparente = false } = {}) {
+  const intensidad = raiz.getObjectByName(nombre).userData.intensidad_luz ?? 1;
+  const mats = [];
+  raiz.traverse((o) => {
+    if (!o.isMesh) return;
+    const mapa = o.material.map;
+    const lm = luz.clone();
+    lm.flipY = false;                       // convención de UV de glTF
+    lm.colorSpace = THREE.SRGBColorSpace;   // el atlas se guardó en sRGB
+    lm.channel = 1;                         // UV «lightmap» (TEXCOORD_1)
+    lm.offset.copy(mapa.offset); lm.repeat.copy(mapa.repeat); lm.rotation = mapa.rotation; lm.center.copy(mapa.center);
+    lm.needsUpdate = true;
+    // Lote 2.10c: tarjetas de follaje del kit (material follaje_*): su propio atlas, alfa recortado, doble cara y
+    // sin lightmap (no se hornean), como en taller/taller.js.
+    const follaje = /^follaje/i.test(o.material.name || "") || o.material.alphaTest > 0;
+    o.material = new THREE.MeshBasicMaterial({
+      map: follaje ? mapa : texturaPaleta(mapa), lightMap: o.geometry.attributes.uv1 ? lm : null,
+      transparent: transparente, alphaTest: follaje ? 0.5 : 0, side: follaje ? THREE.DoubleSide : THREE.FrontSide,
+      lightMapIntensity: intensidad * Math.PI,   // MeshBasicMaterial divide la luz del lightMap entre π
+    });
+    mats.push(o.material);
+  });
+  escena.add(raiz);
+  return mats;
+}
+horneado(gCasc.scene, "Cascaron", luzGaraje);
+const matCerchas = horneado(gCer.scene, "Cerchas", luzGaraje, { transparente: true });
+horneado(gRin.scene, "Rincon", luzRincon);
+if (detalle) {
+  // LOD de cerca: misma posición que rincon-mesa.glb, que se oculta (se queda para el encuadre: mismo cuadro).
+  horneado(gDet.scene, "MesaDetalle", luzDet);
+  gDet.scene.getObjectByName("Piso_detalle")?.traverse((o) => {
+    if (!o.isMesh) return;
+    Object.assign(o.material, { transparent: true, vertexColors: true, depthWrite: false });
+    o.renderOrder = 1;
+  });
+  gRin.scene.visible = false;
+}
+horneado(gMob.scene, "Mobiliario", luzMob);
+const matLonas = horneado(gLon.scene, "Lonas", luzLon, { transparente: true });
+if (zonaP) {
+  // Paquete de cerca de la zona: gemelo de su malla de lejos (y de sus lonas y plantas), con su propio lightmap.
+  const p = zonasJson.paquetes[zonaP];
+  horneado(gZona.scene, "Detalle_" + zonaP, luzZona);
+  gMob.scene.getObjectByName(p.lejos).visible = false;
+  for (const n of p.plantas) gMob.scene.getObjectByName(n).visible = false;
+  for (const n of p.lona) gLon.scene.getObjectByName(n).visible = false;
+}
+horneado(gHer.scene, "Herramientas", luzHer);
+if (gExt) horneado(gExt.scene, "Exterior", luzExt);
+
+// Viento (lote 2.10b): vaivén en el vertex shader con los atributos de la malla viento_<paquete>.
+const vientoT = { value: 0 };
+let vientoInfo = "";
+function viento(raiz, paquete) {
+  const amp = zonasJson.paquetes[paquete]?.viento?.map((v) => v.amplitud) ?? [];
+  raiz?.traverse((o) => {
+    if (!o.isMesh || !(o.name.startsWith("viento_") || o.parent?.name?.startsWith("viento_"))) return;   // + hijas (follaje)
+    const g = o.geometry, pos = g.attributes.position, piv = g.attributes._pivote, pieza = g.attributes._pieza;
+    if (!piv) { vientoInfo += `\n${o.name}: SIN _pivote`; return; }
+    // Distancia mínima vértice–pivote por pieza: si _pivote estuviera en otro espacio que la posición decodificada,
+    // saldría de metros; en el mismo espacio es ~0 donde el elemento nace en su pivote (tallos, cuerdas, hojas).
+    const minimo = {};
+    const p = new THREE.Vector3(), q = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      p.fromBufferAttribute(pos, i); q.fromBufferAttribute(piv, i);
+      const k = Math.round(pieza.getX(i));
+      minimo[k] = Math.min(minimo[k] ?? 1e9, p.distanceTo(q));
+    }
+    o.updateMatrixWorld(true);
+    const identidad = o.matrixWorld.equals(new THREE.Matrix4());
+    const nombres = zonasJson.paquetes[paquete]?.viento ?? [];
+    vientoInfo += `\n${o.name}: ${pos.array.constructor.name} ${identidad ? "sin transformar" : "CON transformación"}; ` +
+      Object.entries(minimo).map(([k, d]) => `${nombres[k]?.nombre ?? k} ${(d * 100).toFixed(1)} cm`).join(", ");
+    if (params.get("viento") !== "1") return;
+    o.material.onBeforeCompile = (sh) => {
+      sh.uniforms.uT = vientoT;
+      sh.uniforms.uAmp = { value: Array.from({ length: 8 }, (_, k) => amp[k] ?? 0) };
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>
+attribute vec3 _pivote; attribute float _peso; attribute float _pieza; attribute float _fase;
+uniform float uT; uniform float uAmp[8];`).replace("#include <begin_vertex>", `#include <begin_vertex>
+float va = uAmp[int(_pieza + 0.5)] * _peso;
+float ph = _fase * 6.2831853;
+transformed += vec3(sin(uT * 1.6 + ph), 0.0, 0.6 * sin(uT * 1.1 + ph * 1.7)) * va;`);
+    };
+  });
+}
+viento(gExt?.scene, "exterior");
+if (zonaP) viento(gZona.scene, zonaP);
+
+// Herramientas héroe: PBR con el mapa de entorno (panorama del garaje desde el tablero, Cycles).
+if (heroe) {
+  texEntorno.mapping = THREE.EquirectangularReflectionMapping;
+  texEntorno.colorSpace = THREE.SRGBColorSpace;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  escena.environment = pmrem.fromEquirectangular(texEntorno).texture;
+  pmrem.dispose();
+  gHeroe.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = o.material;
+    if (m.name === "vidrio") {
+      // Vidrio: casi no tapa lo de abajo y SUMA el reflejo (mezcla propia: el reflejo no se multiplica por la opacidad).
+      Object.assign(m, { color: new THREE.Color(0x000000), roughness: 0.03, metalness: 0, opacity: 0.06,
+        transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor,
+        blendDst: THREE.OneMinusSrcAlphaFactor, envMapIntensity: 1.6, side: THREE.FrontSide });   // 1 pasada
+      o.renderOrder = 2;
+    }
+  });
+  escena.add(gHeroe.scene);
+  gHer.scene.visible = false;
+}
+
+// Texturas de detalle: tipo por celda de la paleta (R madera, G concreto, B metal) y proyección triplanar en mundo.
+const CLASE = { madera: ["C59A6B", "E0BE94", "A67B50", "87613F"], concreto: ["C9C4BB", "ADA89F", "9A958C"],
+  metal: ["9AA0AA", "5E636D", "C9CED6", "8E94A0", "C3C8CE", "8E9398"] };
+let texTipo = null;
+function tipoDePaleta(img) {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 16;
+  const g2 = cv.getContext("2d"); g2.imageSmoothingEnabled = false; g2.drawImage(img, 0, 0, 16, 16);
+  const px = g2.getImageData(0, 0, 16, 16).data, datos = new Uint8Array(16 * 16 * 4);
+  const hex = (i) => [0, 1, 2].map((k) => px[i + k].toString(16).padStart(2, "0")).join("").toUpperCase();
+  const cerca = (h, lista) => lista.some((l) => [0, 2, 4].every((k) => Math.abs(parseInt(h.substr(k, 2), 16) - parseInt(l.substr(k, 2), 16)) <= 3));
+  for (let i = 0; i < 256; i++) {
+    const h = hex(i * 4);
+    datos[i * 4] = cerca(h, CLASE.madera) ? 255 : 0; datos[i * 4 + 1] = cerca(h, CLASE.concreto) ? 255 : 0;
+    datos[i * 4 + 2] = cerca(h, CLASE.metal) ? 255 : 0; datos[i * 4 + 3] = 255;
+  }
+  const t = new THREE.DataTexture(datos, 16, 16);   // fila 0 = arriba de la imagen = v 0 (las texturas glTF no se voltean)
+  t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true;
+  return t;
+}
+function detallar(m) {
+  if (!m.map) return;
+  texTipo ??= tipoDePaleta(m.map.image);
+  for (const t of [txMadera, txConcreto, txMetal]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; }
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { tTipo: { value: texTipo }, tMadera: { value: txMadera }, tConcreto: { value: txConcreto }, tMetal: { value: txMetal } });
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW;")
+      .replace("#include <fog_vertex>", "#include <fog_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * normal);");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+varying vec3 vPosW; varying vec3 vNorW;
+uniform sampler2D tTipo, tMadera, tConcreto, tMetal;
+float triplanar(sampler2D t, vec3 p, vec3 w) { return texture2D(t, p.zy).r * w.x + texture2D(t, p.xz).r * w.y + texture2D(t, p.xy).r * w.z; }`)
+      .replace("#include <map_fragment>", `#include <map_fragment>
+{
+  vec3 tipo = texture2D(tTipo, vMapUv).rgb;
+  if (tipo.r + tipo.g + tipo.b > 0.5) {
+    vec3 w = abs(normalize(vNorW)); w /= (w.x + w.y + w.z);
+    float k = tipo.r * (triplanar(tMadera, vPosW / 0.6, w) * 2.0 - 1.0) * 0.30
+            + tipo.g * (triplanar(tConcreto, vPosW / 1.2, w) * 2.0 - 1.0) * 0.40
+            + tipo.b * (triplanar(tMetal, vPosW / 0.3, w) * 2.0 - 1.0) * 0.25;
+    diffuseColor.rgb *= 1.0 + k;
+  }
+}`);
+  };
+  m.customProgramCacheKey = () => "detalle";
+  m.needsUpdate = true;
+}
+if (conDetalle) for (const r of [gCasc.scene, gCer.scene, gRin.scene, gMob.scene, gLon.scene, gHer.scene].concat(gDet ? [gDet.scene] : []))
+  r.traverse((o) => { if (o.isMesh && o.material.isMeshBasicMaterial) detallar(o.material); });
+
+// Portón: paneles con color de paleta y luz sencilla; posiciones en los extras (ejes de three).
+const paneles = [];
+gPor.scene.traverse((o) => {
+  if (o.isMesh) o.material = new THREE.MeshLambertMaterial({ map: texturaPaleta(o.material.map) });
+});
+gPor.scene.traverse((o) => {
+  // El nombre y los extras van en el nodo (gltfpack puede dejar la malla como hijo sin nombre).
+  if (!/^porton_panel_\d$/.test(o.name) || !o.userData.abierto_pos) return;
+  const u = o.userData;
+  paneles.push({ o, p0: new THREE.Vector3(...u.cerrado_pos), p1: new THREE.Vector3(...u.abierto_pos),
+    q0: new THREE.Quaternion(), q1: new THREE.Quaternion().setFromEuler(new THREE.Euler(...u.abierto_rot)) });
+});
+escena.add(gPor.scene);
+let abrir = params.get("porton") === "abierto" ? 1 : 0, apertura = abrir;
+function ponerPorton(a) {
+  // Sube en orden: cada panel arranca un poco después del de arriba (todos van por el mismo riel).
+  for (const pn of paneles) {
+    const k = Number(pn.o.name.split("_").pop());           // 1 abajo … 6 arriba
+    const t = THREE.MathUtils.clamp(a * 1.5 - (6 - k) * 0.1, 0, 1);
+    const e = t * t * (3 - 2 * t);
+    pn.o.position.lerpVectors(pn.p0, pn.p1, e);
+    pn.o.quaternion.slerpQuaternions(pn.q0, pn.q1, THREE.MathUtils.clamp(e * 1.6 - 0.3, 0, 1));
+  }
+}
+ponerPorton(apertura);
+
+// Diorama sobre el tapete (nodo «ancla_diorama»).
+const diorama = gDio.scene;
+const trisDiorama = estilizarDiorama(diorama);
+(detalle ? gDet : gRin).scene.getObjectByName("ancla_diorama").add(diorama);
+
+// Cámara: encuadra los vértices reales (del garaje o del rincón) vistos desde DIR.
+// Banco + tablero de sombras: solo los vértices de esa zona del muro del fondo (ejes de three).
+// Lote 2.7: banco y tablero de 3.2 m centrados en x 0.8, contra el muro del fondo (z −2.5); ver zonas.json.
+function recorteBanco(p) { return p.x > -1.1 && p.x < 2.7 && p.z < -1.55 && p.y < 2.5; }
+function encuadre(raices, filtro = null) {
+  const caja = new THREE.Box3();
+  raices.forEach((r) => caja.expandByObject(r));
+  if (filtro) caja.set(new THREE.Vector3(-1.1, 0, -2.5), new THREE.Vector3(2.7, 2.5, -1.55));
+  const centro = caja.getCenter(new THREE.Vector3());
+  camara.position.copy(centro).addScaledVector(DIR, 60);
+  camara.lookAt(centro);
+  camara.updateMatrixWorld();
+  const enCam = new THREE.Box3(), p = new THREE.Vector3();
+  for (const r of raices) {
+    r.updateMatrixWorld(true);
+    r.traverse((o) => {
+      if (!o.isMesh || o.name === "contorno") return;
+      const pos = o.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        if (filtro && !filtro(p)) continue;
+        enCam.expandByPoint(p.applyMatrix4(camara.matrixWorldInverse));
+      }
+    });
+  }
+  const mitad = enCam.getCenter(new THREE.Vector3());
+  const corr = new THREE.Vector3(mitad.x, mitad.y, 0).applyMatrix3(new THREE.Matrix3().setFromMatrix4(camara.matrixWorld));
+  centro.add(corr); camara.position.add(corr);
+  controles.target.copy(centro);
+  return { ancho: (enCam.max.x - enCam.min.x) / 2 * 1.04, alto: (enCam.max.y - enCam.min.y) / 2 * 1.04 };
+}
+const objetivo = params.get("objetivo");
+const { ancho, alto } = zonaP ? encuadre([gZona.scene])
+  : objetivo === "rincon" ? encuadre([gRin.scene])
+  : objetivo === "herramientas" ? encuadre([heroe ? gHeroe.scene : gHer.scene])
+  : objetivo?.startsWith("herramienta:") ? encuadre([(heroe ? gHeroe : gHer).scene.getObjectByName(objetivo.slice(12))])
+  : objetivo === "banco" ? encuadre([gHer.scene, gMob.scene.getObjectByName("Mobiliario")], recorteBanco)
+  : objetivo === "diorama" ? encuadre([diorama]) : encuadre([gCasc.scene, gCer.scene, gPor.scene]);
+camara.zoom = Number(params.get("zoom")) || 1;
+
+function tamano() {
+  const w = captura ? 1600 : innerWidth, h = captura ? 1000 : innerHeight;
+  renderer.setSize(w, h, !captura);
+  const asp = w / h;
+  const mitadAlto = Math.max(alto, ancho / asp);
+  camara.left = -mitadAlto * asp; camara.right = mitadAlto * asp;
+  camara.top = mitadAlto; camara.bottom = -mitadAlto;
+  camara.updateProjectionMatrix();
+  ajustarContorno(renderer, 1.5);
+}
+addEventListener("resize", tamano);
+tamano();
+
+// Botones: portón (anima) y cerchas (se desvanecen).
+const bPorton = document.getElementById("b-porton"), bCerchas = document.getElementById("b-cerchas");
+bPorton.textContent = abrir ? "Cerrar portón" : "Abrir portón";
+bPorton.onclick = () => { abrir = 1 - abrir; bPorton.textContent = abrir ? "Cerrar portón" : "Abrir portón"; };
+// En el acercamiento al banco las cerchas arrancan ocultas (tapan el tablero de sombras).
+let verCerchas = objetivo === "banco" || objetivo?.startsWith("herramienta") ? 0 : 1, opacidad = verCerchas, verLonas = 1, opLonas = 1;
+if (!verCerchas) { gCer.scene.visible = false; bCerchas.textContent = "Mostrar cerchas"; }
+const bLonas = document.getElementById("b-lonas");
+bLonas.onclick = () => { verLonas = 1 - verLonas; bLonas.textContent = verLonas ? "Destapar" : "Tapar"; };
+bCerchas.onclick = () => { verCerchas = 1 - verCerchas; bCerchas.textContent = verCerchas ? "Ocultar cerchas" : "Mostrar cerchas"; };
+
+// Contador: fps (promedio de 0.5 s), llamadas de dibujo y triángulos del último cuadro.
+let cuadros = 0, t0 = performance.now(), fps = 0, antes = performance.now();
+function bucle(t) {
+  const dt = Math.min(0.05, (t - antes) / 1000); antes = t;
+  if (apertura !== abrir) { apertura = THREE.MathUtils.clamp(apertura + (abrir ? dt : -dt) / 2.5, 0, 1); ponerPorton(apertura); }
+  if (opacidad !== verCerchas) {
+    opacidad = THREE.MathUtils.clamp(opacidad + (verCerchas ? dt : -dt) / 0.4, 0, 1);
+    for (const m of matCerchas) { m.opacity = opacidad; m.depthWrite = opacidad > 0.99; }
+    gCer.scene.visible = opacidad > 0;
+  }
+  if (opLonas !== verLonas) {
+    opLonas = THREE.MathUtils.clamp(opLonas + (verLonas ? dt : -dt) / 0.6, 0, 1);
+    for (const m of matLonas) { m.opacity = opLonas; m.depthWrite = opLonas > 0.99; }
+    gLon.scene.visible = opLonas > 0;
+  }
+  vientoT.value = t / 1000;
+  controles.update();
+  renderer.render(escena, camara);
+  cuadros++;
+  if (t - t0 > 500) { fps = cuadros * 1000 / (t - t0); cuadros = 0; t0 = t; }
+  const r = renderer.info.render;
+  hud.innerHTML = `<b>${fps.toFixed(0)}</b> fps\n${r.calls} draw calls\n${r.triangles.toLocaleString("es-MX")} triángulos` +
+    `\n<span style="opacity:.6">diorama ${trisDiorama.toLocaleString("es-MX")} tri (+ contorno)</span>` + vientoInfo;
+  requestAnimationFrame(bucle);
+}
+requestAnimationFrame(bucle);
+window.listo = true;
+</script>
+</body>
+</html>

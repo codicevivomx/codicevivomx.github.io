@@ -1,0 +1,47 @@
+/* Dos estilos para comparar: A · laboratorio claro, B · instrumento oscuro.
+   Se eligen con el selector «Estilo» (o #a / #b en la dirección). Sobrescriben la paleta base. */
+.tema-sel { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; background: rgba(127,127,127,.14); pointer-events: auto; }
+.tema-sel button { min-height: 32px; min-width: 40px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent;
+  color: var(--tinta-2); font: 600 13px var(--ui); cursor: pointer; }
+.tema-sel button[aria-pressed="true"] { background: var(--papel); color: var(--tinta); box-shadow: 0 0 0 1px var(--linea); }
+.barra .tema-sel { margin-top: 8px; display: flex; width: max-content; }
+
+html[data-tema="a"] {
+  --crema: #fafafa; --papel: #ffffff; --tinta: #18181b; --tinta-2: #52525b; --tinta-3: #8e8e96;
+  --linea: #e4e4e7; --panel: rgba(255,255,255,.94);
+  --anil: #18181b; --anil-osc: #000000; --anil-suave: #f4f4f5;
+  --coral: #2563eb; --coral-osc: #1d4ed8; --coral-suave: #dbeafe;
+  --sombra: 0 1px 2px rgba(0,0,0,.05);
+}
+html[data-tema="a"] .portada, html[data-tema="a"] .escena { background: #fafafa; }
+html[data-tema="a"] .boton { border-radius: 10px; box-shadow: none; }
+html[data-tema="a"] .boton.principal { box-shadow: none; }
+html[data-tema="a"] .vistas { background: #f4f4f5; border-color: transparent; box-shadow: none; }
+html[data-tema="a"] .vistas button[aria-pressed="true"] { background: #fff; color: #18181b; box-shadow: 0 0 0 1px #e4e4e7; }
+html[data-tema="a"] .ficha, html[data-tema="a"] .pasos { box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06); }
+html[data-tema="a"] .o-zona-mandos { background: #fafafa; }
+html[data-tema="a"] .sobre::before { background: #18181b; }
+
+html[data-tema="b"] {
+  --crema: #14161b; --papel: #1f232b; --tinta: #f4f4f5; --tinta-2: #a1a7b3; --tinta-3: #6f7684;
+  --linea: rgba(255,255,255,.10); --panel: rgba(31,35,43,.90);
+  --anil: #f4f4f5; --anil-osc: #d4d7dd; --anil-suave: #323844;
+  --coral: #e2676f; --coral-osc: #f08a91; --coral-suave: #3a2226;
+  --sombra: 0 1px 2px rgba(0,0,0,.4);
+}
+html[data-tema="b"] body { background: #14161b; }
+html[data-tema="b"] .portada { background: radial-gradient(120% 70% at 50% 30%, #1d2129 0%, #14161b 70%); }
+html[data-tema="b"] .escena { background: radial-gradient(110% 80% at 50% 45%, #1d2129 0%, #14161b 75%); }
+html[data-tema="b"] .boton { box-shadow: none; }
+html[data-tema="b"] .boton.principal, html[data-tema="b"] .ocular .boton.principal,
+html[data-tema="b"] .ocular .o-barra .boton.principal { background: #f4f4f5; color: #14161b; box-shadow: none; }
+html[data-tema="b"] .boton[aria-pressed="true"] { background: #323844; color: #fff; border-color: transparent; }
+html[data-tema="b"] .vistas { background: rgba(31,35,43,.9); }
+html[data-tema="b"] .vistas button[aria-pressed="true"] { background: #323844; color: #fff; }
+html[data-tema="b"] .pasos-lista li { background: rgba(255,255,255,.06); }
+html[data-tema="b"] .pasos-lista li[data-estado="hecho"] { background: #f4f4f5; color: #14161b; }
+html[data-tema="b"] .cerrar { background: rgba(255,255,255,.08); }
+html[data-tema="b"] .ficha, html[data-tema="b"] .pasos { box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+html[data-tema="b"] .o-zona-mandos { background: radial-gradient(110% 90% at 50% 40%, #222731 0%, #1a1d24 80%); }
+html[data-tema="b"] .mini { box-shadow: 0 0 0 5px #2a2f39, 0 0 0 6px #3d4350, 0 10px 24px rgba(0,0,0,.5); }
+html[data-tema="b"] .tema-sel button[aria-pressed="true"] { background: #323844; color: #fff; box-shadow: none; }

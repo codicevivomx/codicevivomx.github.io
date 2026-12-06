@@ -28,3 +28,16 @@ Thumbs.db
 
 # renders intermedios de la mesa (las salidas son los .webp de plantilla/modelos/mesa/)
 plantilla/modelos/mesa/fuentes/*.png
+
+# Python (caché de los scripts de Blender)
+__pycache__/
+*.pyc
+
+# Lote 2.9: texturas KTX2 en pausa (se generan con plantilla/modelos/taller/fuentes/a-ktx2.sh)
+*.ktx2
+
+# Lote 2.10b: mallas de viento intermedias (rincon.py → comprimir.sh las mete en el .glb comprimido)
+plantilla/modelos/taller/fuentes/.viento/
+
+# salida de plantilla/modelos/microscopio/fuentes/medir-ocular.mjs (mediciones locales)
+medicion.json

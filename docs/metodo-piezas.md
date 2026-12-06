@@ -1,0 +1,85 @@
+# Método pieza por pieza (desde 29 nov 2026) — leer al empezar cualquier sesión del taller
+
+> Desde el 3 dic 2026 este archivo vive en el repo (`docs/`) y es la fuente de verdad. Claude Code lo actualiza al
+> cerrar cada pieza o zona. En claude.ai (proyecto) queda solo una copia de resumen.
+
+## Por qué
+El fin de semana del 28-29 nov se gastó casi todo el uso semanal de Pro: se trabajó sin rumbo fijo
+(probar estilos sobre el taller completo, rehacer, volver a probar) y en un solo chat larguísimo.
+Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprobación.
+
+## Estilo decidido (no se vuelve a discutir salvo que Gato lo pida)
+- Look Ghibli en 3D = **render ilustrado (NPR) pintado**: 3 tonos con orilla de pincel, sombras de color
+  saturadas, luz de borde cálida, grano de papel en lo mate, metal pintado (matcap), contorno de color solo en
+  lo tocable, lo impreso siempre nítido. Ni fotorrealista (PBR) ni plano tipo vector.
+- Formas «gorditas»: exagerar la forma, nunca los datos (regla de realismo).
+- Follaje con tarjetas pintadas, masas de color, translucidez, ninguna hoja negra.
+- Todo esto está en la skill `modelado-ghibli-blender` y en `plantilla/modelos/kit/` (rama taller/lote-2-8).
+
+## Pipeline de aprobación
+1. **Laboratorio** (`Documents\codice-blender\laboratorio\`, fuera del repo): Claude Code modela UNA pieza
+   con la skill y el kit; capturas NPR desde la cámara del taller, a 400 px y grande, + lista de revisión.
+   Script por pieza en `laboratorio\pruebas\prueba_npr_<pieza>.py`; funciones nuevas ahí, el kit no se toca sin
+   preguntar.
+2. **Gato aprueba** o pide cambios (todos los comentarios de una captura en un solo mensaje; máx. 3 vueltas).
+3. **Integración por zona**: cuando todas las piezas de una zona están aprobadas, se meten juntas al taller
+   con un solo rehorneado (~20 min). Luego claude.ai conecta la página y Gato revisa en su cel.
+   docs/temas.md se marca en la integración, no antes.
+- **Piezas grandes (piso, paredes, portón):** en el laboratorio van como muestra (p. ej. piso 2 × 2 m, un tramo
+  de pared con ventana) con la luz de tarde del taller y una pieza aprobada encima como referencia de escala.
+
+## Orden de piezas
+1. Herramientas: cronómetro, computadora, altímetro — **las tres aprobadas (3 dic). Falta integrar la zona.**
+2. Mesa de experimentos + diorama.
+3. Objetos de la Entrada: bici, cubeta, escoba, maceta, tapete, calendario (bugambilia e hiedra aprobadas).
+4. Muebles grandes: banco, anaqueles, tablero, pizarrón.
+5. Cascarón: paredes, piso, portón, ventanas.
+6. Exterior, biblioteca, lonas; al final Griseldo y Chikis.
+
+## Estado al 3 dic (noche)
+- Lote 2.10c **con push** en taller/lote-2-8 (730a4fc, d3428ed, 9e00c13). `css-prensa.txt` sin rastrear, no es de Code.
+- Herramientas con la skill, aprobadas, en el laboratorio (sin repo ni commits):
+  - Computadora: `pruebas\prueba_npr_computadora.py` (+ .blend en pruebas\computadora\). Héroe 9 504 tri,
+    lejos 498 tri / 2 dc. Caja almohada gris pizarra oscuro (30343C), bisel metal pintado, botón central coral,
+    correas `correas_familia()` (función compartida). Pantalla, UV, nodo y origen sin cambio. Reproducible al píxel.
+  - Altímetro: `pruebas\prueba_npr_altimetro.py` (+ pruebas\altimetro\). Héroe 9 597 tri, lejos 648 tri / 2 dc.
+    Bisel giratorio grueso con tazón interior (deja ver la banda roja 0-1), marcador coral en las 12, mismas correas.
+    Carátula, `altimetro_aguja` (pivote) y origen sin cambio.
+  - Pendiente al integrar: comprobar que las puntas de las correas (hasta 7 mm detrás de la caja) caben con la
+    separación real del tablero.
+- **Microscopio** (piloto escolar, `docs/microscopio-tutorial.md`): **aprobado 3 dic, en el laboratorio** (sin repo
+  ni commits del modelo). `pruebas\prueba_npr_microscopio.py` (+ pruebas\microscopio\microscopio-npr.blend).
+  Proporciones reales (~33 cm), solo los controles al 120 %; crema FFF4D6, platina negro mate, coral D9694F en el
+  interruptor. Revólver invertido (4× en uso al frente), una pinza en el carro, condensador colgado de la platina.
+  22 partes con nombre `micro_*` y pivote en su eje; eje óptico en x = y = 0. Héroe 23 571 tri; con el detalle de
+  cerca que pidió Gato después (grabados reales 4×/0.10 … 100×/1.25 oil, tornillos de la platina, resorte de la
+  pinza): 24 797 tri.
+  - Pendiente al integrar: hoy son 48 dc (grabados, bandas y lentes con material propio): bajar con atlas o color
+    por vértice; versión de lejos si la página la necesita.
+- **Demo del microscopio** para la secundaria (nombre provisional **Amoxtli**), rama `demo/microscopio`, **sin push**:
+  página autónoma `plantilla/interactivos/microscopio-demo/` (three r187 copiado, Instrument Sans local, rutas
+  relativas, nada externo); modelo `plantilla/modelos/microscopio/microscopio.glb` (gltfpack, 130 KB, 48 dc; se
+  regenera con `fuentes/exportar.sh` desde el .blend del laboratorio).
+  - Hecho (3 dic): controles directos en el 3D con zonas de toque e inercia (tornillos, revólver con encaje, carro,
+    diafragma, luz); ocular en vivo y modo «Mirar por el ocular» (transición, campo + encuadre 3D de los controles,
+    guía coral con flecha); fichas en 3 líneas (para qué sirve / cómo se usa / error común); «Guíame» en 6 pasos;
+    cajón de laminillas con 3 muestras dibujadas (cebolla, mejilla, hoja); estilos A/B y paleta añil y grana
+    (claude.ai); versión sin internet para USB (`fuentes/empaquetar-usb.mjs` → `Documents\microscopio-usb`).
+  - Hecho (5 dic): modelo con más detalle (`microscopio-detalle.glb`, el anterior se conserva), laminillas más
+    reales y deslizador «Dibujo ↔ Foto real» con 5 fotos de Commons (créditos en `fotos/creditos.json`).
+  - Pruebas: `fuentes/captura-demo.mjs` (cel emulado 412×915 y 1280×720, toques y arrastres reales).
+  - Pendiente: celular real e iOS/Safari; elegir A o B; versión de doble clic sin servidor (necesita un empaquetador
+    como esbuild, no se pudo instalar); fotos reales que faltan (cebolla 4×, mejilla 4× y 10×, hoja 4×: de la escuela); bajar
+    dc con atlas si se integra al taller.
+- Capturas: `laboratorio\capturas\{cronometro,computadora,altimetro,microscopio,lote-2-10c}\`.
+- Página: falta revisar en el cel el follaje nuevo y la mancha de sol.
+- Pesos a vigilar (encargo chico aparte): exterior.glb 430 KB, detalle-entrada.glb 580 KB (malla de viento sin
+  cuantizar), mobiliario-luz.webp 332 KB (> 300).
+- Siguiente: integración de la zona de herramientas (plan: sábado 5 dic con Max) → mesa de experimentos + diorama.
+
+## Cómo trabajar para ahorrar uso
+- **Una sesión nueva por fase o por zona**; este documento + `docs/fase2-arte.md` dan el contexto.
+- En Claude Code, `/clear` entre tareas distintas.
+- Mandar pocas capturas (la comparativa a 400 px basta para decidir; la grande solo si hay duda).
+- Decisiones de rumbo primero en papel (2-3 líneas), luego producir.
+- Al cerrar una pieza o zona, Claude Code actualiza «Estado» en este archivo (en el mismo commit de la integración).

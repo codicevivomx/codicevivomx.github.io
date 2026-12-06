@@ -198,6 +198,350 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
 - [ ] Unificar three.js: las láminas anteriores usan `assets/js/vendor/three.min.js` (r187, sin módulos). La lámina del
   taller y la copia de `ver.html` pueden usar `assets/js/vendor/three-r187/` (módulos); `ver.html` sigue con CDN.
   Llevar `taller/toon.js` (toon de 2 tonos + contorno) a pieza compartida para las siguientes láminas 3D.
+- [x] Taller Códice Vivo · Fase 2, lote 2.1 «look dev» (27-nov-2026, **en espera de OK de Gato**): un rincón terminado
+  del garaje (losa 4 × 3 m, mesa 2 × 1 × 0.9 m con tapete, lámpara colgante y el diorama de caída libre) en
+  `plantilla/modelos/taller/`. Fuentes bpy en `fuentes/` (piso, mesa, lampara-colgante, diorama, `rincon.py` que funde,
+  hornea y exporta; `comun.py` con la PALETA de `modelos/mesa/fuentes/mesa.py` + concreto/madera/tapete/esmalte).
+  Orden: `diorama.py` → `rincon.py` → `comprimir.sh` → `captura.sh` (PNG = captura de `ver.html` con Chrome sin ventana).
+  Taller táctil: 1 malla, 1 material; color de `paleta.png` (256 px, UV 0) × luz horneada en Cycles (foco cálido +
+  portón frío por +X + rebote de muros, UV «lightmap», atlas 2048 → `rincon-mesa-luz.webp`, 95 KB, guardado en sRGB
+  dividido entre `intensidad_luz` de los extras). Manchas, junta y retícula del tapete son «calcas»: toman la luz de la
+  cara de abajo. Diorama sin hornear: avioneta 1:20 de 3/4, maniquí en el estribo (pose «parada», 92 %), 4 nubes;
+  toon de 2 tonos + contorno con `toon-paleta.js` (shader de `taller/toon.js` leyendo la paleta). Números: rincón
+  1 630 tri, diorama 5 772 tri; en pantalla **4 draw calls y 12 152 triángulos** (con contorno). Peso: 26 KB + 50 KB
+  de .glb + 95 KB de luz. fps sin medir en navegador real (el contador está en `ver.html`).
+  - v2 «look» (27-nov-2026, **en espera de OK de Gato**): roble claro apagado (`madera`, `madera_bisel`,
+    `madera_canto`, `madera_oscura` nuevas en `comun.py`); canto redondo de 1.8 cm en 3 segmentos con brillo
+    (portón movido a la diagonal del frente). Atlas = luz × AO (35 cm, fuerza 0.65) × pase EMIT de variación (veta
+    procedural ±5 % y manchas del piso suaves, ya sin geometría: `piso.MANCHAS`), con curva de tono A·x/(1+x/B)
+    para tener un foco fuerte (sombra nítida de la mesa en el piso, borde 0.54 vs 0.26) sin quemar la cubierta.
+    Menos rebote y ambiente. Números: rincón 1 732 tri; **4 draw calls, 12 254 triángulos**. Atlas 222 KB (la veta
+    y el AO pesan más que la v1).
+  - Lote 2.2, ajuste de look (rama `taller/lote-2-2`, 27-nov-2026, **en espera de OK de Gato**): Gato prefiere los
+    colores de la v1. Madera cálida un pelo menos saturada (`C59A6B`, filo `E0BE94`), concreto claro (`C9C4BB`),
+    tapete verde intenso (`23875A`). Se conservan AO, canto redondo con filo claro y manchas tenues. Madera con veta
+    ±9 % + poro fino (ruido alargado, 0.96-1.03), horneados en el pase EMIT. Luz de vuelta a niveles de la v1 (más
+    ambiente y rebote, curva de tono suave 1.0·x/(1+x/4)). Pantalla de la lámpara a 1.1 m sobre la cubierta (boca en
+    z = 2.0; florón en 3.6). Números: **4 draw calls, 12 254 triángulos**; atlas 199 KB.
+  - Lote 2.2 «cascarón» (rama `taller/lote-2-2`, 27-nov-2026, **en espera de OK de Gato**): garaje-taller de
+    12 × 6 m en corte de casa de muñecas. Fuentes nuevas: `cascaron.py` (muros de 3.4 m con zoclo, 3 ventanas altas,
+    puerta trasera con ventanita, marco/rieles/tambor del portón, tapanco con 2 postes, barandal y escalera de 6
+    peldaños), `cerchas.py` (4 cerchas + larguero), `porton.py` (6 paneles `porton_panel_1…6`, extras
+    `cerrado_pos` / `abierto_pos` / `abierto_rot` en ejes de three); `piso.py` pasa a 12 × 6 (4 manchas, 1 junta).
+    `rincon.py` arma y hornea todo: mesa en (2.6, 0.2) de three, lámpara colgada del larguero (cable hasta 3.74 m;
+    queda 20 cm detrás del centro de la mesa porque el larguero va en z = 0).
+    Horneado con techo, muro del frente y muro de la entrada INVISIBLES (oclusores solo para hornear) y portón
+    abierto: cielo frío por el portón (área + cielo del mundo), ventanas altas (vidrio transparente al hornear y
+    pintado de luz), foco cálido de 110 W y rebote desde el techo. Remate de los muros en color «corte» (luz plena,
+    como maqueta). Atlas: `garaje-luz.webp` (2048, cascarón + cerchas, 359 KB) y `rincon-mesa-luz.webp` (1024,
+    139 KB). Salidas: `garaje-cascaron.glb` 20 KB, `cerchas.glb` 9 KB, `porton.glb` 9 KB, `rincon-mesa.glb` 26 KB,
+    `garaje.png` (todo, portón cerrado) y `rincon-mesa.png` (`?objetivo=rincon`). `ver.html` carga todo, con botones
+    para abrir el portón y desvanecer las cerchas. Números: **12 draw calls, 14 194 triángulos** (presupuesto ≤ 12 /
+    < 40 k). Sonda del piso: portón 0.78, centro 1.07, fondo 0.61, bajo el tapanco 0.22.
+    Pendiente: los paneles abiertos tapan la mesa desde arriba (la página decide la cámara); fps sin medir en
+    navegador real.
+  - Ajuste del cascarón (27-nov-2026, misma rama, **en espera de OK de Gato**):
+    1. Portón ENROLLABLE: sin rieles horizontales; quedan guías verticales, cabezal y tambor (`cascaron.TAMBOR`,
+       eje en x 5.45, z 3.30, con soportes). Abiertos, los 6 paneles forman el rollo (hexágono de lado 0.45 m
+       alrededor del eje); `abierto_pos` / `abierto_rot` actualizados. `ver.html` ya encuentra los paneles por el
+       nombre del nodo (gltfpack deja la malla como hijo sin nombre) y los anima con el botón o `?porton=abierto`.
+    2. Mesa en x = 1.8 (z = 0.2) con el diorama; la lámpara queda justo sobre el centro, colgada del larguero con
+       una ménsula de 20 cm (`lampara-colgante.MENSULA`), pantalla a 1.1 m sobre la cubierta.
+    3. Cerchas de ACERO: tubo cuadrado de 7 cm (5 cm las diagonales), bisel de 4 mm, gris azulado `6F87A3`
+       (familia del zoclo), sin veta; larguero de 8 × 10 cm (cara de abajo en 3.80). Mismo trazo y mismo `cerchas.glb`.
+    4. Rehorneado con la misma luz; el techo invisible sube a 4.5 m y el rebote a 4.3 m (arriba de las cerchas: si
+       no, el larguero salía negro). Halo cálido sobre la mesa nueva (sonda: piso junto a la mesa 1.0, cubierta 1.8).
+    Números: **12 draw calls, 15 014 triángulos** (cerchas 1 100 por los biseles). Atlas 307 KB + 132 KB.
+- [x] Taller · lote 2.3 «mobiliario» (rama `taller/lote-2-3`, 27-nov-2026, **en espera de OK de Gato**). Un script por
+  grupo en `plantilla/modelos/taller/fuentes/` (cada `construir()` devuelve `{"fijo", "lonas", "herramientas"}`):
+  `banco.py` (banco corrido 3.75 × 0.68 con tornillo de banco, caja de herramientas y botes), `tablero-sombras.py`
+  (tablero perforado 2.7 × 1.2 en 4 × 3: 9 siluetas pintadas + cronómetro, velocímetro y altímetro en 3D colgados
+  de su gancho), `muro.py` (corcho con 3 notas y chinches; tablero de breakers con 3 conduit), `anaquel.py` (4
+  entrepaños con cajas y PC vieja con CRT), `pizarron.py` (verde con ruedas, girado 20°, «v = g·t» y una parábola),
+  `macetas.py` (3 en los alféizares), `llantas.py` (3 apiladas), `lonas.py` (banco de robótica y mesa de química
+  con campana y ducto, bajo lona azul) y `tapanco-estantes.py` (estante de libros y estante de historia con manta).
+  `rincon.py` hornea 5 mallas con la luz del 2.2: cascarón (2048), mobiliario (2048), lonas (1024), herramientas
+  (512) y rincón (1024). Mientras hornea lo demás, las lonas son transparentes (lo de abajo ya trae su luz al
+  destaparlo). Pase de variación nuevo: perforaciones del tablero (puntos cada 2.5 cm) y grano del corcho. Las
+  herramientas se separan por el atributo de cara «grupo» (`comun.marcar`) y llevan el origen en su centro.
+  Ajustes: tambor `50555F` (el negro venía de hornear con los paneles enrollados envolviéndolo: ahora se hornea
+  sin paneles) y oclusor de la entrada 50 cm afuera (los postes salían negros).
+  Salidas: `mobiliario.glb` 108 KB, `lonas.glb` 12 KB, `herramientas-tablero.glb` 29 KB (objetos `cronometro`,
+  `velocimetro`, `altimetro`), atlas `mobiliario-luz.webp` 540 KB (pesado: candidato a 1024 o a calidad 80),
+  `lonas-luz.webp` 177 KB, `herramientas-luz.webp` 66 KB; `garaje.png`, `rincon-mesa.png`, `banco-tablero.png`
+  (`?objetivo=banco`, sin cerchas). `ver.html` carga todo; botón «Destapar» desvanece las lonas.
+  Números: **17 draw calls, 26 056 triángulos** (presupuesto ≤ 20 / < 70 k). fps sin medir en navegador real.
+  - Ajustes (27-nov-2026, misma rama, **en espera de OK de Gato**):
+    1. Lonas de robótica y química en manta cruda (`lona` `D8D0BF`, pliegues suaves) con etiqueta menta de
+       «próximamente» de 18 × 12 cm colgada de un cordón; la lona de robótica sube 4 cm (asomaba la caja). La manta
+       coral del estante de historia se queda.
+    2. Herramientas del tablero a 1.75× (`tablero-sombras.ESCALA_REAL`), centradas en su lugar, despegadas 2 cm del
+       tablero (sombra horneada) sobre su silueta un poco más grande; correa del altímetro acortada para caber en su
+       lugar. Mismos nombres y origen al centro.
+    3. Atlas a calidad 80 (`rincon.CALIDAD_WEBP`), misma resolución: **1 324 782 B → 552 108 B** (−58 %). El
+       cascarón y el rincón no se rehornearon: se recomprimieron desde su .webp de calidad 90 con ffmpeg (libwebp
+       q80); mobiliario, lonas y herramientas sí se rehornearon.
+    `rincon.py` tiene `--solo A,B`: hornea y exporta solo esas mallas (las demás dan luz, pero sus .glb y atlas no
+    se tocan). Números: **17 draw calls, 26 220 triángulos**.
+  Ojo: gltfpack cuantiza los dos UV con los mismos límites y pone KHR_texture_transform solo en la paleta; el lightmap
+  y el toon copian esa transformación. `OrbitControls.js` r187 agregado a `assets/js/vendor/three-r187/addons/controls/`.
+- [x] Taller · lote 2.4 «página» (rama `taller/lote-2-4` desde `taller/lote-2-3`, 27-nov-2026, **en espera de OK de
+  Gato**). Página de claude.ai integrada sin cambios de diseño: `taller/index.html`, `estilos.css`, `taller.js`,
+  `garaje.webp` (portada fija; el 3D carga al tocar «Entrar»). Usa los .glb y atlas de `plantilla/modelos/taller/`.
+  Revisión con `npx serve` + Chrome sin ventana por CDP (412 × 860, render por software):
+  · Consola sin errores de la página (solo el 404 de `/favicon.ico` que pide el navegador y avisos del driver por las
+    capturas).
+  · Las 7 zonas por botón llevan la cámara a su punto y marcan su chip; draw calls de 3 a 11, 10-26 k triángulos.
+  · Ficha: tocar el cronómetro en «Herramientas» abre «Cronómetro de bolsillo» con sus datos; ✕ la cierra.
+  · Zambullida: tocar el diorama en «Mesa» abre `plantilla/interactivos/caida-libre/taller/?desde=taller`; con
+    «atrás» regresa a la zona Mesa con el aviso «Experimento completado: ya tiene su sello», el anillo verde en el
+    tapete y `cv-hecho-caida-libre` guardado.
+  · Intro del portón en la primera visita: corre y marca `cv-taller-intro`.
+  Con render por software (~40 fps) la escala dinámica activó el modo ligero sola. Falta probar en celular real.
+- [x] Taller · lote 2.5 «detalle de la mesa» (rama `taller/lote-2-5` desde `taller/lote-2-4`, 27-nov-2026, **en espera
+  de OK de Gato**). LOD de cerca de la mesa: `fuentes/mesa-detalle.py` → `mesa-detalle.glb` (45 KB) +
+  `mesa-detalle-luz.webp` (2048, calidad 80, 254 KB). Arma la mesa y la lámpara con `mesa.py` y
+  `lampara-colgante.py` en el mismo `MESA` (mismo origen y lugar que `rincon-mesa.glb`; `ancla_diorama` en la misma
+  posición: en las capturas no hay salto). Detalle:
+  · Metal: acero a la vista (`acero_gastado` `8E9398`) en las aristas de las patas abajo (corte a 13 cm), en dos
+    tramos del travesaño del frente donde se apoyan los pies y en el labio de la pantalla (72 lados, 7 despostilladas,
+    más 3 diminutas en el cono).
+  · Madera (pase de variación `material_madera_detalle` en `rincon.py`): veta de dos escalas, tablas de 20 cm con
+    su junta y tono propio, cantos gastados más claros (más al frente) y `MARCAS`: anillo de taza, rayón y mancha
+    de tinta azulada.
+  · En la mitad libre de la mesa: libreta cerrada con liga, lápiz de carpintero, regla metálica (marcas como calca:
+    `regla_marca`) y lata con 4 lápices. El tapete y el diorama quedan despejados.
+  · Piso cercano: parche de 2.8 × 1.8 m, 1 mm arriba de la losa, con alfa por vértice (`COLOR_0`) que se desvanece en
+    40 cm. Ocupa 0.45 del atlas (`ESCALA_UV_PISO`). No se ve costura con el piso del garaje.
+  Horneado con la misma luz del garaje: `rincon.py -- --solo Detalle_malla` (cada mesa se hornea sin su gemela; las
+  demás, sin la de detalle). Sonda: piso bajo la mesa 0.03 (igual que el garaje), tapete 2.01 (rincón 2.02).
+  Colores nuevos en `comun.AL_FINAL`: van DESPUÉS de las celdas de caída libre para no recorrerlas (el diorama no
+  se reexporta). `paleta.png` gana 2 celdas.
+  `ver.html?objetivo=rincon&detalle=1` usa el detalle en lugar del rincón (`Piso_detalle` transparente con
+  vertexColors). Capturas `rincon-mesa.png` y `mesa-detalle.png` con el mismo encuadre (`captura.sh` hace las dos).
+  Números: detalle **3 152 triángulos, 2 draw calls**, atlas **254 KB** (presupuesto < 25 k / ≤ 3 / ≤ 300 KB). En
+  `ver.html` (encuadre del rincón): 16 → 17 draw calls, 25 314 → 26 760 triángulos. fps sin medir en navegador real.
+  Pendiente: que `taller/taller.js` cambie `rincon-mesa.glb` por `mesa-detalle.glb` al entrar a la zona Mesa (la
+  página es de claude.ai: no se tocó). → Hecho por claude.ai (commit `6f6da93`, con la cámara por zona).
+- [x] Taller · lote 2.6 «objetos héroe» (rama `taller/lote-2-6` desde `taller/lote-2-5`, 27-nov-2026, **en espera de
+  OK de Gato**). Herramientas reales, las que usa un profesional:
+  · `cronometro`: cronómetro analógico de bolsillo de 55 mm, 30 s por vuelta con marcas de 0.1 s (números rojos
+    35-60 de la segunda vuelta) y contador de 15 min; corona estriada con botón, aro y cristal abombado.
+  · `computadora`: computadora de salto de muñeca (sustituye al velocímetro de aguja): caja de 46 × 58 × 16 mm, LCD de
+    segmentos con velocidad vertical «52 m/s» y altitud 2 350 m, 3 botones de hule y correa con hebilla.
+  · `altimetro`: altímetro analógico de muñeca 0-4 000 m (marcas cada 100 m, zona roja 0-1 000 y amarilla 1 000-1 500),
+    aguja, bisel estriado y correa de nylon con costura.
+  Una sola fuente de medidas: `fuentes/herramientas.py` (versión de lejos y héroe; marco local, medidas reales ×
+  1.75). Origen de las dos versiones = `tablero-sombras.origen()` (centro del lugar, a media profundidad): mismos
+  nodos y posiciones en `herramientas-tablero.glb` y `herramientas-heroe.glb` (verificado).
+  · Lejos: `tablero-sombras.py` usa herramientas.py; siluetas según la huella real (disco, caja y correas) y ganchos
+    a la altura real. Rehorneado `--solo Herramientas_malla,Mobiliario_malla`.
+  · Héroe: `fuentes/herramientas-heroe.sh` → atlas dibujado en canvas (`texturas-heroe.html`, Chrome sin ventana:
+    carátulas, LCD, correa con costura, celdas de material; color 1024 + metal/rugosidad 256, fuera del repo en
+    `Documents/codice-blender/taller/`) → `herramientas-heroe.py` → `herramientas-heroe.glb` (texturas WebP dentro).
+    2 materiales PBR por objeto: «heroe» (baseColor + metallicRoughness: cromo rug. 0.12, acero 0.32, plástico,
+    hule…) y «vidrio» (BLEND, rugosidad 0.03, una cara).
+  · Entorno: `rincon.py -- --entorno` renderiza con Cycles `entorno.webp` (1024 × 512, equirectangular desde 25 cm
+    frente al tablero, misma luz, techo y muros cerrados, portón abierto; exposición −1.3).
+  · Texturas de detalle: `fuentes/texturas-detalle.mjs` (ruido periódico, ffmpeg): `detalle-madera.webp`,
+    `detalle-concreto.webp`, `detalle-metal.webp` (512, gris neutro). ver.html las multiplica sobre el color horneado
+    según la celda de paleta (madera, concreto, metal) con proyección triplanar.
+  `ver.html?objetivo=banco&heroe=1` (héroe + entorno PMREM + texturas de detalle; `?texturas=1` solo las texturas),
+  `?objetivo=herramientas` y `?objetivo=herramienta:<nombre>`. Capturas: `banco-tablero.png` y
+  `herramientas-heroe.png` (3 acercamientos lado a lado; `captura.sh` los hace con `fuentes/captura-cdp.mjs`, porque
+  con `--screenshot` la carga de las texturas dentro del .glb no termina).
+  Números del paquete héroe: **18 350 triángulos** (6 562 / 5 770 / 6 018), **6 draw calls**, texturas **106 KB**
+  (atlas dentro del .glb 50 KB + entorno 25 KB + detalle 33 KB); `herramientas-heroe.glb` 142 KB. Presupuesto
+  < 30 k / ≤ 6 / ≤ 600 KB. En ver.html (banco): 16 → 19 draw calls, 24 124 → 41 454 triángulos. Versión de lejos:
+  1 020 triángulos (antes 1 964). fps sin medir en navegador real.
+  Pendiente (claude.ai): en `taller/taller.js` la ficha `velocimetro` → `computadora` y, si se quiere, cargar
+  `herramientas-heroe.glb` + `entorno.webp` al entrar a la zona Herramientas (como la mesa de detalle).
+  → Hecho por claude.ai (commit `879cdb8`: héroe, acercamiento, fichas reales, texturas, estilo ilustrado, brinco).
+- [x] Taller · lote 2.7 «escala de juguete + vida» (rama `taller/lote-2-7` desde `taller/lote-2-6`, 28-nov-2026, **en
+  espera de OK de Gato**). Cuarto más chico y objetos más grandes y gorditos (sin caricatura):
+  · `fuentes/escala.py` (nuevo): una sola fuente del cuarto y de la disposición. Garaje de 10 × 5 (x −5…5, y −2.5…2.5
+    de Blender = z de three), muros de 3.0, tirante a 2.8, cumbrera a 3.4; tapanco a 1.6 m con barandal de 0.8;
+    portón de 4.0 × 2.3; ventanas a 2.5 m. Mismo orden de zonas. `JUGUETE = 1.3`. Piso, cascarón, cerchas, portón,
+    lámpara y todos los muebles leen de aquí.
+  · Muebles al ~130 %: mesa de 2.4 × 1.25 × 0.95 con cubierta de 9 cm y canto redondo de 3.5 cm, patas de 9 cm;
+    banco de 3.2 m con cubierta de 8.5 cm; anaquel de 1.8 × 2.0; pizarrón al 120 %; tapanco con losa de 16 cm, postes
+    y pasamanos gorditos; lámpara de 60 cm de boca; llantas gorditas; lonas, estantes y corcho más grandes; tornillo,
+    caja, PC, macetas y objetos de la mesa al 130 % (`comun.incrustar` + `comun.en_punto`: se agrandan sobre su base).
+    Herramientas del tablero a 2.1× (antes 1.75×; mismos datos y carátulas), tablero de 3.2 × 1.35. Diorama al 125 %
+    (escala del nodo raíz).
+  · Objetos sueltos para animar (pivote en su lugar, mismo atlas de luz):
+    `lampara_colgante` (pantalla + cable + foco + labio; pivote en el techo, en `rincon-mesa.glb` y en
+    `mesa-detalle.glb`, mismo lugar), `helice` (en `diorama-caida-libre.glb`; pivote en su eje, extras `eje` en ejes de
+    three; sale del nodo `Helice` de `caida-libre/avioneta.glb` sin tocar ese archivo), `planta_1…3` (en
+    `mobiliario.glb`; pivote en la base), `cronometro_aguja` y `altimetro_aguja` (hijas de su herramienta, pivote en el
+    centro de la carátula, extras `eje` [0, 0, 1]; en `herramientas-tablero.glb` y en `herramientas-heroe.glb`, mismo
+    punto).
+  · `zonas.json` (nuevo, lo escribe `rincon.py`): caja del garaje, mesa, ancla del diorama, tablero y cada
+    herramienta, pizarrón, biblioteca, historia, próximamente (robótica y química), portón, corcho y pivotes de lo animable,
+    en ejes de three.
+  · Horneado: gemela y lonas FUERA del render mientras se hornea lo demás (el pase AO ignoraba la transparencia y
+    dejaba manchas: p. ej. la libreta sobre la mesa de lejos). Luces recolocadas al cuarto; cielo 3 600 W, ventanas
+    280 W y rebote 330 W (el portón es más chico). Sonda: piso al centro 1.03 (antes 1.09), bajo la mesa 0.026 / 0.022
+    (garaje / detalle). `mesa-detalle-luz.webp` a calidad 72 (`CALIDAD_POR_ATLAS`): 215 KB.
+  · Regenerados: todos los .glb y atlas, `mesa-detalle`, `herramientas-heroe`, `diorama-caida-libre` y `entorno.webp`.
+    Capturas: `garaje.png`, `rincon-mesa.png`, `mesa-detalle.png`, `banco-tablero.png`, `herramientas-heroe.png`.
+  Números (ver.html): garaje base **25 draw calls, 28 106 triángulos** (presupuesto ≤ 25 / < 50 k; las agujas, las
+  plantas y la lámpara sueltas suman 6 llamadas). Mesa de detalle: 3 448 triángulos, 3 draw calls (mesa, parche,
+  lámpara), atlas 215 KB. Héroe: 18 350 triángulos, **8 draw calls** (6 + 2 agujas sueltas: se pasa de 6 por pedir
+  las agujas aparte), texturas 112 KB. fps sin medir en navegador real.
+  Pendiente (claude.ai): que `taller/taller.js` lea sus encuadres de `zonas.json` (las coordenadas viejas de ZONAS ya
+  no coinciden con el garaje de 10 × 5), y animar `lampara_colgante`, `helice`, `planta_k` y las agujas.
+  → Cambios de claude.ai en `taller.js` guardados en el commit `f372b90` (antes del lote 2.8).
+- [x] Taller · lote 2.8 «pasada de detalle» (rama `taller/lote-2-8` desde `taller/lote-2-7`, 28-nov-2026, **en espera
+  de OK de Gato**). Vibra: garaje mexicano con alma de artesano; sin fotos ni marcas; todo geometría.
+  · De lejos por zona: `mobiliario.glb` = `Mobiliario_entrada`, `_herramientas`, `_pizarron`, `_biblioteca`,
+    `_proximamente` (+ `planta_1…3`), todas con `mobiliario-luz.webp`; `lonas.glb` = `Lona_robotica`, `Lona_quimica`,
+    `Manta_historia`. Zona de cada pieza en `escala.ZONA_DE` / `ZONA_MACETA` (atributo «zona»; lonas: «lona»).
+  · Paquetes de cerca `detalle-<zona>.glb` + `detalle-<zona>-luz.webp`: las MISMAS piezas con `construir(col,
+    detalle=True)` (gemelas exactas, mismo origen), horneadas con la misma luz y su gemela de lejos fuera del render
+    (el mobiliario se hornea sin esa zona). Sus lonas comparten el atlas: se hornean aparte (con el resto del paquete
+    visible) y se juntan con una máscara de sus islas. Plantas y lonas del paquete con los mismos nombres que de lejos.
+    `fuentes/detalle.py` (nuevo): letra a mano de trazos propia, garabatos, tornillos, chinchetas, ganchos J, mecate,
+    dibujo de banda.
+    - entrada: notas escritas a mano (GIS, PILAS AA, v = g·t, SALTO 3, 5 15 25 m), chinchetas de colores; centro de
+      carga sin puerta (en las dos versiones) con 10 breakers, palancas y etiquetas escritas; tornillos en las
+      abrazaderas del conduit; llantas con dibujo de banda; pernos del portón.
+    - herramientas: siluetas con borde pintado, ganchos J sueltos; tornillo de banco con quijadas estriadas, rosca,
+      palanca con bolas y pernos; caja con broches y bisagra; brochas y lápices en los botes; trapo; cajonera (en las
+      dos versiones) con jaladeras gastadas y etiquetas. Los agujeros del tablero NO son geometría (6 912 agujeros
+      pasarían de 13 k triángulos): se hornean a la resolución del paquete.
+    - pizarron: marco y repisa de aluminio (las dos versiones), «v = g·t», «g = 10 m/s» y el diagrama de tramos
+      (0-3 s, 5-15-25 m) a mano, gis de tres colores, borrador y polvo; anaquel con cajas rotuladas a mano (CABLES,
+      TUERCAS, PILAS…) y PC con teclas, ratón y cables.
+    - biblioteca: lomos con franjas y títulos dibujados (FISICA, CALCULO, MAPAS…), sujetalibros, lámpara de lectura,
+      banquito (las dos versiones) y manta con pliegues hondos.
+    - proximamente: lonas con pliegues, amarres de mecate con nudo, etiquetas «PRONTO» y una caja asomando.
+  · Plantas (`macetas.py` reescrito): suculenta en roseta, cactus de costillas con espinas y flor, sansevieria de hojas
+    largas con borde amarillo; macetas de barro con borde, plato y tierra. `planta_1…3` con su pivote en las dos.
+  · `zonas.json` → `"paquetes"`: archivo, luz, `lejos` (Mobiliario_<zona>), `lona` (lista de lonas de lejos que
+    reemplaza) y `plantas` (las de lejos que también hay que ocultar).
+  · `ver.html?objetivo=<zona>&detalle=1` (con `objetivo=rincon&detalle=1` sigue la mesa de detalle). Capturas
+    `<zona>-detalle.png` (5) y `garaje.png`. Colores nuevos al final de la paleta (`comun.AL_FINAL`).
+  Números: garaje base **31 draw calls, 29 275 triángulos** (presupuesto ≤ 32). Paquetes (draw calls / triángulos /
+  lightmap): entrada 2 / 17 245 / 293 KiB (1 792 px, calidad 68), herramientas 3 / 13 286 / 291 KiB (q72), pizarron 1 /
+  10 530 / 256 KiB (q76), biblioteca 2 / 12 686 / 278 KiB (q80), proximamente 3 / 6 750 / 180 KiB (q80); presupuesto
+  ≤ 4 / < 25 k / ≤ 300 KB (`TOPE_PAQUETE`: la calidad baja sola hasta caber). fps sin medir en navegador real.
+  Pendiente (claude.ai): que la página cambie `Mobiliario_<zona>` + sus lonas y plantas por `detalle-<zona>.glb` al
+  entrar a cada zona (con `zonas.json` → `paquetes`).
+- [x] Taller · lote 2.9 «KTX2» (rama `taller/lote-2-8`, 28-nov-2026): **herramienta lista, en pausa**. `fuentes/a-ktx2.sh`
+  (toktx 4.4.2) → 15 `.ktx2` junto a sus `.webp`: 11 luces UASTC + zstd 18 + mipmaps (sRGB, sin RDO: con
+  RDO λ 1 baja solo 20 % y el error máximo sube de 16 a 30 niveles); `detalle-madera|concreto|metal` ETC1S lineal y
+  `entorno` ETC1S sRGB, con mipmaps. Orientación por omisión: `ktx info` → `KTXorientation: rd` en las 15. Entrada:
+  no hay PNG sin pérdida del horneado (`guardar_atlas` escribe webp directo), así que se decodifican los webp a PNG
+  con Pillow en temporal. `paleta.png` intacta. Vendor r187: `KTX2Loader.js`, `utils/WorkerPool.js`,
+  `libs/ktx-parse.module.js`, `libs/zstddec.module.js`, `math/ColorSpaces.js`, `libs/basis/` (transcoder .js + .wasm).
+  Prueba en Chrome (CDP): las 15 cargan con KTX2Loader (BC7 en escritorio), misma orientación que el webp con
+  flipY = false (diferencia media 1–6 niveles; volteada 34–104). Peso y memoria: tabla en `docs/registro-tokens.md`
+  (descarga 2.2 → 25.5 MB; memoria de video 184 → 46 MB). Pendiente (claude.ai): `taller.js` con KTX2Loader.
+  Decisión de Gato: los `.ktx2` no se suben (`*.ktx2` en `.gitignore`; 12× más descarga y la memoria con webp ya
+  está bien gracias a la liberación por zona). Se activa si la memoria pasa de ~250 MB o hay recargas en celulares:
+  correr `a-ktx2.sh` y que la página use KTX2Loader.
+- [x] Taller · lote 2.10b «Entrada estilo Ghibli» (rama `taller/lote-2-8`, 28-nov-2026, **en espera de OK de Gato**).
+  Rebanada vertical: la zona Entrada terminada como referencia de estilo. Arte propio, todo geometría.
+  · `fuentes/exterior.py` → paquete nuevo **exterior** (`exterior.glb` + `exterior-luz.webp`, sin gemela de lejos):
+    cochera al ras de la losa, banqueta en losas con junta, guarnición, calle, pasto en manchas, barda con remate y
+    castillo, bugambilia que la cubre y se descuelga, árbol del vecino con copa de 8 masas redondas, poste con
+    cruceta, aisladores, cables hacia atrás y acometida a la mufa (los cables del frente cruzaban el portón: fuera).
+  · `fuentes/entrada.py` (zona entrada, lejos y cerca): bici recargada bajo el corcho, escoba, cubeta con trapo,
+    calendario con paisaje pintado y fecha encerrada, tapete; hiedra por el poste del portón (cruza el cabezal y
+    cuelga adentro, detrás de las guías) y por la ventana del fondo; maceta de piso y maceta colgante de macramé en
+    la cercha; hojas secas en el piso. Colores nuevos al final de la paleta (`comun.AL_FINAL`).
+  · Viento (opción A, `fuentes/viento.py`): una malla `viento_<paquete>` por paquete con `_PIVOTE` (vec3, espacio
+    local de la malla, ya en ejes glTF), `_PESO` (0 base/amarres → 1 punta/media catenaria), `_PIEZA` y `_FASE`
+    (al azar por elemento; la copa entera con una sola fase). `zonas.json` → `paquetes.<p>.viento` =
+    [{pieza, nombre, amplitud}] (m de vaivén con _peso 1) y `malla_viento`. Entrada: hiedra_porton 0.04,
+    hiedra_ventana 0.03, maceta_colgante 0.06, planta_piso 0.03, hojas 0.05. Exterior: copa 0.03, bugambilia 0.05,
+    cables 0.08. **gltfpack 1.3.0 tira los atributos propios** (aun con -kv): rincon.py exporta la malla de viento
+    aparte (`fuentes/.viento/`, ignorada) y `fuentes/viento-glb.mjs` (en `comprimir.sh`) la mete sin cuantizar en
+    el .glb comprimido, con sus UV llevadas al espacio de la corrección de gltfpack (KHR_texture_transform).
+    Comprobado en `ver.html?viento=1` (se mecen; HUD): posición Float32 sin nodo de cuantización y vértice–pivote
+    mínimo por pieza 0.3–1.5 cm (copa 55 cm: sus masas nacen lejos del tronco; cables 2.4 cm).
+  · Pincel (`rincon.material_pincel`): en la Entrada y el exterior el pase de variación son manchas de borde suave
+    (Voronoi «Smooth F1») + trazos en diagonal + tinte frío↔cálido, por clase (madera, concreto, follaje, lo demás).
+  · Luz (todo el taller rehorneado, 1024 muestras, 20 min): SOL de tarde (cálido, 22° de altura, desde +x/−y) por el
+    portón, cielo azul violeta (MUNDO), CIELO del portón más bajo (3600 → 500 W), REBOTE del techo frío (el cálido sale
+    del piso asoleado), EXPOSICION 0.7 en el interior y el exterior llevado a su percentil 90 = 1.0. El rayo de sol
+    se lee con el portón abierto pero sutil (≈1.9× la sombra antes de la curva de tono): se deja sutil; se ajusta al
+    rehacer la Entrada con el kit nuevo (sol 2.5–3 veces más claro que la sombra).
+  · Sin contorno en el escenario (el horneado no usa Freestyle; ver.html no le pone contorno).
+  Números: paquete Entrada **3 draw calls, 24 903 triángulos, lightmap 276 KB** (1 536 px, q80; presupuesto ≤ 4 /
+  < 25 k / ≤ 300 KB); exterior **2 draw calls, 4 342 triángulos**, lightmap 96 KB (presupuesto ≤ 3 / < 15 k).
+  Peso: `detalle-entrada.glb` 250 → 472 KB y `exterior.glb` 205 KB (la malla de viento va sin comprimir: ~220 KB y
+  ~170 KB). Garaje base 31 draw calls (+2 si la página carga el exterior siempre). `mobiliario-luz.webp` 311 KB.
+  Capturas: `garaje.png`, `entrada-detalle.png` y demás regeneradas (antes: las del commit anterior).
+  Pendiente (claude.ai): `taller.js` carga `exterior.glb` y hace el viento con los atributos (`_pivote`, `_peso`,
+  `_pieza`, `_fase`) y las amplitudes de `zonas.json`; `entorno.webp` (reflejos de la héroe) no se rehízo con la luz nueva.
+- [x] Taller · **kit Ghibli + NPR pintado** (rama `taller/lote-2-8`, 29-nov-2026; aprobado por Gato en el laboratorio
+  `Documents\codice-blender\laboratorio\`, pasado al repo sin su OK paso a paso, ver «Reporte de la noche»).
+  · `plantilla/modelos/kit/` (módulos bpy, `sys.path` al kit): `formas` (caja/cilindro gordito con bisel real, torneados,
+    `arco`, `tubo`, `prisma_gordito`, `corona_estriada`, `toro`, `rama_organica` torcida con nudos), `pintado` (texturas
+    por código con numpy: masas de color lobuladas con detalle solo en la orilla, brácteas, hojas de corazón, ramillete,
+    tira de hiedra, atlas rectangular, webp; paleta leída de `taller/fuentes/comun.py` sin ejecutarlo), `follaje`
+    (tarjetas con normales de volumen, 45 % hacia la cámara fija, atributo `cuelga`), `flores` (bugambilia en barda),
+    `hiedra` (tallo continuo pegado a la malla, tiras apiladas), `luz` (sol de tarde + cielo frío), `revision` (render
+    desde la cámara del taller, silueta, conteo, `valores_follaje` con mapa de oscuros), `npr` (Eevee: rampa pintada de
+    3 tonos con orilla de pincel, sombra que gira de tono y se satura, luz de borde, grano solo en mate, metal pintado
+    con banda oscura limpia y brillo blanco, carátula con la tinta fuera de la rampa, contorno por pieza más grueso en la
+    sombra, aplanado, humedad, desgaste), `cables` (catenaria), `telas` y `exportar` (esqueletos).
+  · `kit/pruebas/`: `prueba_bugambilia`, `prueba_hiedra`, `prueba_cronometro` (PBR) y `prueba_npr_bugambilia`,
+    `prueba_npr_cronometro`. Salidas fuera del repo (`CODICE_LAB`, por defecto `Documents/codice-blender/laboratorio`).
+  · Números (PBR, glTF con atlas WebP, `alphaMode: MASK`, doble cara, extra `translucidez: 0.35`): bugambilia en barda de
+    2 × 1.2 m **5 226 triángulos, 2 draw calls**, atlas 1536 × 1024 (53 KB webp), .glb 157 KB; hiedra en poste de 2.4 m
+    **2 108 triángulos, 2 draw calls**, atlas 37 KB, .glb 89 KB; follaje sin píxeles bajo valor 0.18 (p1 ≈ 0.27).
+    Cronómetro gordito NPR (caja de 65 mm aprobada, carátula idéntica: región A del atlas héroe con el UV de `uv_de`):
+    ~12 k triángulos sin contorno (23.8 k con el contorno inverted hull, que es solo de laboratorio).
+  · Matcaps (`kit/matcaps.py`, esfera de frente, 256 px, fondo transparente): `plantilla/modelos/taller/matcap-`
+    `metal-pintado`, `coral`, `menta`, `hule-negro`, `papel-caratula` `.webp` (3-6 KB). Referencias:
+    `kit/referencias/cronometro-npr-frente.webp` y `cronometro-npr-3-4.webp` (55 KB c/u).
+  Pendiente (claude.ai): en `taller.js` usar los matcaps para las herramientas (MeshMatcapMaterial) y llevar al shader
+  «Pincel» lo que no viaja en glTF: rampa de 3 tonos con orilla de pincel, sombra con giro de tono, luz de borde, grano
+  solo en mate, contorno del color oscuro de cada pieza, translucidez del follaje (extra `translucidez`).
+  Pendiente (Claude Code): rehacer la bugambilia y la hiedra de la Entrada/exterior con el kit; cronómetro gordito en
+  `herramientas.py`/`herramientas-heroe.py` (cambia la forma del héroe); construir `telas` y `exportar`.
+- [x] Taller · **lote 2.10c** «Entrada y herramientas con el kit» (rama `taller/lote-2-8`, 29-nov-2026, **en espera de OK
+  de Gato**; sin push). Antes, en commits aparte: `730a4fc` render ilustrado NPR de claude.ai (prueba) y `d3428ed` su
+  arreglo del shader del follaje con viento.
+  · Entrada/exterior: la bugambilia (`exterior.py`) y las dos hiedras de cerca (`entrada.py`: poste y cabezal del portón,
+    8 tiras detrás de las guías; ventana del fondo, 5 tiras) son las del kit (`kit/flores.py`, `kit/hiedra.py`), en sus
+    mismos lugares. Ramas y tallos van al paquete (paleta + lightmap); las tarjetas van en su material (`follaje_bugambilia`,
+    `follaje_hiedra`: atlas WebP dentro del .glb, alphaMode MASK, doble cara, extra `translucidez`), SIN hornear, y son
+    **hijas del nodo `viento_<paquete>`** con `_PIVOTE/_PESO/_PIEZA/_FASE` (`viento.Viento.adoptar`); amplitudes en
+    zonas.json como siempre (bugambilia 0.05, hiedra_porton 0.04, hiedra_ventana 0.03). Al hornear, las tarjetas se ven
+    solo con su paquete (la Entrada) o siempre (exterior), para que su sombra caiga donde debe. De lejos (mobiliario.glb,
+    solo paleta) se quedan las hiedras simples. `viento-glb.mjs` copia ahora las hijas del nodo de viento con su material,
+    textura, imagen y UV tal cual (y declara EXT_texture_webp y KHR_materials_specular).
+  · Herramientas (`herramientas.py`, lejos y héroe): cronómetro gordito aprobado (caja de 65 mm tipo piedra de río,
+    tambor con surcos, botón y aro coral con pivotes, agujas redondas) y la misma regla en la computadora (caja +35 %,
+    esquinas más redondas, botones +35 %, correa más gruesa) y el altímetro (bisel alto con 36 estrías, aguja redonda).
+    Sin cambio: carátulas y pantalla (mismo atlas y UV), lecturas de las agujas, nombres de nodos (`cronometro`,
+    `cronometro_aguja`, …). `HUELLA`/`TOPE` siguen las medidas nuevas (siluetas pintadas y ganchos del tablero). Celda
+    nueva «coral» (D9694F) en el atlas héroe (`texturas-heroe.html`, `HEROE`); de lejos, «puerta» (mismo color).
+    Héroe: cronómetro 8 884, computadora 7 106, altímetro 9 797 triángulos (presupuesto 5-10 k c/u).
+  · Luz (horneado normal de Cycles, sin npr.py): **el portón se horneaba cerrado** (el encabezado de rincon.py decía
+    abierto, pero los paneles nunca se ocultaban: el sol de tarde casi no entraba y el rayo salía «sutil»). Ahora se ocultan
+    solo al hornear. SOL 16 → 36: piso al sol / piso en la sombra junto a él = **2.56** antes de la curva de tono (promedio
+    de 3 pares a 2.5-3.5 m del portón: 2.12, 2.68, 2.87; medido en garaje-luz.webp deshaciendo sRGB, intensidad y TONO).
+    `entorno.webp` (reflejos de la héroe) regenerado con la luz nueva; `entorno.ktx2` no (herramienta KTX2 en pausa).
+  · Presupuestos: Entrada **4 llamadas, 24 663 triángulos, lightmap 278 KB**; exterior **3 llamadas, 6 294 triángulos**,
+    lightmap 115 KB. Peso: `detalle-entrada.glb` 472 → 580 KB y `exterior.glb` 205 → 430 KB (la malla de viento va sin
+    cuantizar y ahora lleva ramas, tallos y los atlas WebP del follaje, ~54 + 40 KB). `mobiliario-luz.webp` 332 KB.
+  · `ver.html`: el follaje del kit con su atlas (alfa recortado, doble cara, sin lightmap), como en taller.js; con
+    `?viento=1` también se mecen las hijas del nodo de viento. `captura.sh`: las vistas de cerca ahora por
+    `captura-cdp.mjs` (tiempo real), porque cargan exterior.glb con imágenes dentro y con `--screenshot` se quedaban en
+    «Cargando el taller…». Capturas regeneradas; antes/después y revisión NPR de las herramientas en
+    `Documents\codice-blender\laboratorio\capturas\lote-2-10c\`.
+  · Kit: `hiedra.crecer_hiedra(pegar_colgantes=, paso_tallo=)` y `flores.bugambilia(paso_rama=, lados_rama=)` para el
+    presupuesto de la escena.
+  Pendiente (claude.ai): `taller.js` ya trata el follaje (MASK) y su viento; revisar en la página la bugambilia, las
+  hiedras y las herramientas gorditas con el render ilustrado, y la mancha de sol nueva por el portón.
+  Pendiente (Claude Code): bajar el peso de las mallas de viento (sin normales o con cuantización propia que
+  `viento-glb.mjs` entienda); `mobiliario-luz.webp` pasa de 300 KB.
+
 - [x] Láminas 2.0, piloto tiro parabólico (17-nov-2026, ronda 1, **en espera de OK de Gato**). Diseño: `docs/diseno-laminas-2.md`.
   Piezas compartidas en `plantilla/laminas2/` (módulos ES + `laminas2.css` + `fuentes/caveat-700.woff2`): `tiempo.js`,
   `prediccion.js`, `cuaderno.js`, `herramientas.js`, `escenas.js` (selector + ayudantes de tinta), `practica.js` (motor de retos
@@ -318,3 +662,37 @@ Pendiente: confirmar con otra lámina las reglas marcadas «nuevo» en estilo-pr
   Prueba: `node retos/esquiador/prueba.mjs` (20 semillas por nivel + barrido de 2000; 0 fallas). Probado en Chrome sin
   ventana a 420 px y 1280 px: los 4 niveles completos, pistas, desnivel hacia abajo y choque con la orilla del escalón.
   Sin probar en celular real ni con «menos movimiento».
+
+## Reporte de la noche (29-nov-2026, kit Ghibli → repo)
+Gato se fue a dormir y pidió hacerlo todo de corrido, sin esperar OK.
+**Qué hice**
+1. Los 3 ajustes en el laboratorio: metal sin grano, desgaste del aro sutil solo en la orilla de arriba, sombra de la
+   barda menos roja. Rerendericé cronómetro y bugambilia NPR; capturas en `laboratorio\capturas\npr\` y antes/después
+   en `laboratorio\capturas\npr\ajustes\`.
+2. Kit a `plantilla/modelos/kit/` y 5 scripts de prueba a `kit/pruebas/`; corrí los 5 desde el repo y salen bien.
+3. Matcaps (5) y referencias del cronómetro NPR (2).
+4. Commits en `taller/lote-2-8`: kit (`b087f33`), matcaps y referencias (`79be0eb`), docs (este). Push a
+   `taller/lote-2-8`. Sin PR ni merge; no toqué `taller/taller.js`, la página ni `main`.
+**Qué decidí solo**
+- «Grano solo en mate»: además del metal, sin grano también los plásticos (coral, menta, agujas, tinta) y el hule; con
+  grano el papel, el yeso de la barda, la madera del tablero y el follaje.
+- Desgaste del aro: fuerza 0.9 → 0.5, orilla más angosta y máscara por la normal del mundo hacia arriba (solo la orilla
+  superior de la pieza colgada, donde se agarra).
+- Barda: la sombra gira 0.05 hacia el azul (antes 0.11) y se satura 1.04 (antes 1.18), solo en barda y remate
+  (parámetros nuevos `giro_sombra`/`sat_sombra` de `npr.rampa_pintada`; los demás materiales no cambian). Queda
+  terracota, no rojo.
+- Copié al repo las 3 pruebas en PBR y las 2 NPR; no copié `prueba_cronometro_variantes` (fue exploración A/B/C).
+- El kit lee `comun.py` relativo a su carpeta (con respaldo a la ruta del repo si corre en el laboratorio).
+- `cables.py` va con la catenaria escrita (corta), pero **sin probar en una escena**; `telas` y `exportar`, esqueletos.
+- Matcaps: luz de sol desde arriba a la izquierda y al frente (35°); el hule negro es mate (sin brillo dibujado).
+- Referencias a resolución completa en webp q85 (55 KB c/u).
+- La bugambilia PBR subió de 4 668 a 5 226 triángulos por las ramas orgánicas (dentro de < 15 k del exterior).
+**Qué quedó pendiente**
+- Página (claude.ai): matcaps y shader «Pincel» (ver la entrada del kit arriba). El NPR del kit vive en nodos de Blender
+  y no se exporta en glTF.
+- Usar el kit en las zonas (Entrada/exterior) y el cronómetro gordito en las herramientas del tablero.
+- La regla «translucidez; ninguna hoja visible queda negra» se escribió en la copia local de la skill
+  `modelado-ghibli-blender`; hay que guardarla en la cuenta (ajustes de skills de claude.ai) o se pierde en la próxima
+  sincronización. La skill tampoco menciona todavía `npr.py` ni los matcaps.
+- No anoté consumo en `docs/registro-tokens.md` (no tengo el porcentaje de la sesión).
+- `css-prensa.txt` sigue sin rastrear en la raíz; no es mío y no lo toqué.
