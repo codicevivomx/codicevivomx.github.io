@@ -30,7 +30,11 @@ cel, PC, proyector y USB sin internet.
 
 ## 5. Resultado
 - Lo que el instrumento muestra o mide, en versión ilustrada (qué buscar) y real (foto propia o con licencia
-  libre y crédito; lectura real), con deslizador entre las dos. Fotos propias tomadas en la escuela, de preferencia.
+  libre y crédito; lectura real). La licencia de cada imagen (y de lo que se derive de ella) sigue a su origen.
+- **Elegir muestras por la imagen real que existe:** para un catálogo nuevo (laminillas, especímenes, lecturas),
+  se priorizan las que tienen imagen real **explorable** (escaneo completo o mosaico grande) con licencia libre
+  verificada, del temario y aptas para escuela. Las que solo tienen fotos sueltas usan modo Realista generado
+  (con texturas tomadas de esas fotos) y la foto aparte en «Así se ve en la vida real».
 
 ## 6. Ponte a prueba
 - Preguntas rápidas de partes y uso.
@@ -59,6 +63,15 @@ cel, PC, proyector y USB sin internet.
   tapada se mueve la cámara o se atenúa el resto (sin transparencias), no se pinta encima.
 - Las etiquetas no tapan la pieza que señalan: van al lado, con su línea visible.
 - Regla para revisar cada captura: si algo se ve «fantasma», encimado o atravesado, no pasa.
+
+## 12. Interfaz que no estorba
+- Lo protagonista (el instrumento, el campo del ocular) nunca queda tapado por botones, fichas ni mensajes.
+- Mensajes con prioridad: la guía del paso actual manda; los avisos de logro («¡Listo!») duran unos segundos y
+  se van solos; al cambiar de vista (p. ej. entrar al ocular) se limpian los mensajes de la vista anterior.
+- Un solo mensaje a la vez en el mismo lugar; los botones van en filas compactas fuera del área de trabajo.
+- Toda acción que el texto describe con la mano («abre la pinza», «quita la laminilla») se hace con la mano en el
+  3D; el botón equivalente vive solo en Controles alternativos.
+- Cada muestra del catálogo tiene sus tres vistas: Dibujo, Realista y (si existe) Foto real.
 
 ## Cómo se reutiliza (regla de tres)
 - Lo común (resaltado, ficha, Guíame, prueba, sonido, controles alternativos) se volverá un **kit**; cada
