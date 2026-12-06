@@ -457,14 +457,25 @@ function pintarPliegue(ctx, D, m, s, vis, p, lim, dx, dy) {
 
 // Campo de diámetro D px para un campo visual de `fov` µm, con la laminilla desplazada (dx, dy) µm por el carro.
 // Devuelve cuántas células (o estructuras) quedan cerca del campo: 0 = solo vidrio.
-export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0) {
+// células cerca del campo (la guía avisa «solo se ve vidrio» con 0)
+export function contarVisibles(m, fov, dx = 0, dy = 0) {
+  const lim = fov / 2 + 260;
+  let n = 0;
+  for (const c of m.celulas) if (Math.abs(c.wx + dx) < lim && Math.abs(c.wy + dy) < lim) n++;
+  return n;
+}
+
+export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = false } = {}) {
   const s = D / fov;                        // px por µm
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, D, D);
-  const fondo = ctx.createRadialGradient(D / 2, D / 2, 0, D / 2, D / 2, D / 2);   // luz que atraviesa el vidrio
-  fondo.addColorStop(0, m.fondo[0]);
-  fondo.addColorStop(1, m.fondo[1]);
+  let fondo = m.fondo[0];                   // baldosas (campo.js): fondo parejo; la caída de luz se pone al componer
+  if (!fondoPlano) {
+    fondo = ctx.createRadialGradient(D / 2, D / 2, 0, D / 2, D / 2, D / 2);   // luz que atraviesa el vidrio
+    fondo.addColorStop(0, m.fondo[0]);
+    fondo.addColorStop(1, m.fondo[1]);
+  }
   ctx.fillStyle = fondo;
   ctx.fillRect(0, 0, D, D);
   // imagen invertida: un punto p de la laminilla está en p + d; en pantalla sale en −(p + d)

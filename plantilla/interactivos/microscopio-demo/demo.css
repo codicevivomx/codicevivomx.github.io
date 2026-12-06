@@ -276,7 +276,8 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 
 /* ocular: el cartel de la guía va ARRIBA del encuadre 3D (no lo tapa ni recibe toques) */
 .o-zona-mandos { display: flex; flex-direction: column; }
-.o-zona-mandos .guia-texto { position: static; flex: none; margin: 8px 8px 0; pointer-events: none; }
+.o-zona-mandos .guia-texto { position: static; flex: none; margin: 8px 8px 0; pointer-events: none;
+  min-height: calc(4.05em + 18px); display: flex; align-items: center; justify-content: center; }   /* alto fijo de 3 líneas: si el texto cambia de largo, el 3D no cambia de tamaño (eso recreaba el lienzo WebGL) */
 .o-3d { position: relative; flex: 1 1 auto; min-height: 0; }
 .o-fila { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .laminilla-btn.centrar::after { content: none; }
@@ -427,12 +428,13 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 .ficha .rec-num { display: block; }
 
 /* ---- foto real (estándar §5): deslizador «Dibujo ↔ Foto real» bajo el campo y crédito de la foto ---- */
-.foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; opacity: 0; }
 .foto-credito { margin: 4px 0 0; max-width: min(92vw, 520px); min-height: 2.7em; font-size: 12px; line-height: 1.35; text-align: center;
   color: #b9b5aa; }
 .foto-credito a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .o-foto { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #eeece6; }
 .o-foto input { width: min(46vw, 200px); accent-color: var(--coral); }
-.o-foto:has(input:disabled) { opacity: .45; }
+.o-foto:has(input[data-sin-foto="true"]) { opacity: .6; }   /* sin foto a este aumento: responde y avisa dónde sí hay */
+.foto-credito.avisa { color: #fffdf8; animation: avisa-foto .6s ease-out; }
+@keyframes avisa-foto { 0% { transform: scale(1.06); } 100% { transform: none; } }
 .campo { width: min(88vw, calc(45vh - 190px)); }
 @media (min-aspect-ratio: 1/1) { .campo { width: min(calc(100vh - 220px), 50vw); } }

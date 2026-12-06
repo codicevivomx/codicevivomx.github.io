@@ -8,7 +8,8 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { MUESTRAS, TEJIDO, muestra, dibujarCampo } from "./celulas.js";
+import { MUESTRAS, TEJIDO, muestra, contarVisibles } from "./celulas.js";
+import { CampoRapido } from "./campo.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "./npr.js";
 
 // Qué modelo carga la página (para volver atrás en una línea):
@@ -471,6 +472,8 @@ function sincronizarUI() {
   sincronizarPerillas();
 }
 let sucio = true;
+let sucio3d = true, tPulso = 0;
+const RENDER3D_SIEMPRE = new URLSearchParams(location.search).get("render3d") === "siempre";   // solo para medir
 function cambio() { sucio = true; }
 
 // ---------------------------------------------------------------- óptica: lo que se ve y qué conviene mover
@@ -610,56 +613,78 @@ function abrirGuia(v = true) {
 }
 
 // Foto real (estándar §5): deslizador «Dibujo ↔ Foto real» en el ocular grande, con su crédito debajo.
-// Si no hay foto para la muestra y el aumento, solo se ve el dibujo (lo que falta está anotado en fotos/creditos.json).
-const FOTO = { lista: {}, clave: null, pref: 0, img: $("foto"), rango: $("o-foto"), credito: $("foto-credito") };
+// Si no hay foto para la muestra y el aumento, solo se ve el dibujo y el deslizador dice en qué aumentos sí hay
+// (lo que falta está anotado en fotos/creditos.json).
+const FOTO = { lista: {}, clave: null, pref: 0, img: null, rango: $("o-foto"), credito: $("foto-credito"), avisoHasta: 0 };
 fetch("fotos/creditos.json").then((r) => r.json()).then((j) => { FOTO.lista = j.fotos || {}; FOTO.clave = null; cambio(); }).catch(() => {});
-FOTO.rango.addEventListener("input", () => { FOTO.pref = +FOTO.rango.value; FOTO.clave = null; cambio(); });
+FOTO.rango.addEventListener("input", () => {
+  if (!fotoActual()) {                                  // sin foto aquí: regresa a «Dibujo» y avisa dónde sí hay
+    FOTO.rango.value = "0";
+    FOTO.avisoHasta = performance.now() + 2500;
+    FOTO.credito.classList.remove("avisa"); void FOTO.credito.offsetWidth; FOTO.credito.classList.add("avisa");
+  } else FOTO.pref = +FOTO.rango.value;
+  FOTO.clave = null; cambio();
+});
+function fotoActual() { return FOTO.lista[`${E.muestra}-${OBJ[objActual()].clave}`]; }
+function fotosDisponibles() {                           // «10× y 40×» según la muestra
+  const a = OBJ.filter((o) => FOTO.lista[`${E.muestra}-${o.clave}`]).map((o) => `${o.aum}×`);
+  return a.length > 1 ? a.slice(0, -1).join(", ") + " y " + a[a.length - 1] : a[0] || "";
+}
 function enlace(texto, url) {
   const a = document.createElement("a");
   a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = texto;
   return a;
 }
-function pintarFoto(s, filtro) {
-  const o = OBJ[objActual()], f = FOTO.lista[`${E.muestra}-${o.clave}`], v = f ? FOTO.pref : 0;
-  const clave = [E.muestra, o.clave, !!f, v].join("|");
-  if (FOTO.clave !== clave) {
-    FOTO.clave = clave;
-    FOTO.rango.disabled = !f;
-    FOTO.rango.value = String(v);                          // sin foto: se ve en «Dibujo» (se recuerda la elección)
-    FOTO.rango.setAttribute("aria-valuetext", !f ? "Sin foto real para este aumento" : v === 0 ? "Dibujo" : v === 1 ? "Foto real" : `${Math.round(v * 100)} % foto real`);
-    if (f && !FOTO.img.src.endsWith(f.archivo)) FOTO.img.src = "fotos/" + f.archivo;
-    FOTO.img.hidden = !f || v === 0;
-    FOTO.img.style.opacity = String(v);
-    FOTO.img.alt = f && v > 0 ? `Foto real: ${MUESTRAS[E.muestra].nombre} a ${f.aumento_original}` : "";
-    const c = FOTO.credito; c.replaceChildren();
-    if (!f) c.textContent = `Sin foto real a ${o.aum}×: solo dibujo.`;
-    else if (v === 0) c.textContent = "Desliza hacia «Foto real» para ver una foto de verdad.";
-    else c.append(`Foto (${f.aumento_original}): ${f.autor} · `, enlace(f.licencia, f.licencia_url), " · ", enlace("Wikimedia Commons", f.enlace));
+function actualizarFoto() {                             // deslizador y crédito; la foto se pinta en el canvas (campo.js)
+  const o = OBJ[objActual()], f = fotoActual(), v = f ? FOTO.pref : 0;
+  const clave = [E.muestra, o.clave, !!f, v, Object.keys(FOTO.lista).length].join("|");
+  if (FOTO.clave === clave) return v;
+  FOTO.clave = clave;
+  FOTO.rango.value = String(v);                          // sin foto: se ve en «Dibujo» (se recuerda la elección)
+  FOTO.rango.dataset.sinFoto = String(!f);
+  const hay = fotosDisponibles();
+  FOTO.rango.setAttribute("aria-valuetext", !f ? (hay ? `Sin foto real a ${o.aum}×. Foto real disponible a ${hay}` : "Sin foto real para esta muestra")
+    : v === 0 ? "Dibujo" : v === 1 ? "Foto real" : `${Math.round(v * 100)} % foto real`);
+  if (f && (!FOTO.img || !FOTO.img.src.endsWith(f.archivo))) {
+    const img = new Image();
+    img.onload = () => { FOTO.clave = null; for (const oc of OCULARES) oc.clave = null; cambio(); };
+    img.src = "fotos/" + f.archivo;
+    FOTO.img = img;
   }
-  if (!FOTO.img.hidden) FOTO.img.style.filter = filtro;      // la foto también se desenfoca y se oscurece como el dibujo
+  const c = FOTO.credito;
+  c.replaceChildren();
+  if (!f) c.textContent = hay ? `Foto real disponible a ${hay}.` : "Sin foto real para esta muestra: solo dibujo.";
+  else if (v === 0) c.textContent = "Desliza hacia «Foto real» para ver una foto de verdad.";
+  else c.append(`Foto (${f.aumento_original}): ${f.autor} · `, enlace(f.licencia, f.licencia_url), " · ", enlace("Wikimedia Commons", f.enlace));
+  return v;
 }
 
 let guiaActual = { control: null };
 function pintarOculares() {
   const s = estadoOptico();
   let vistas = 0;
+  const dpr = Math.min(devicePixelRatio || 1, 2);          // en cel, máximo 2 px por px de CSS
+  const prendido = E.luz && s.desalineado < 1;             // a oscuras (velo negro encima) no hace falta pintar
   for (const [i, oc] of OCULARES.entries()) {
-    if (i === 1 && E.modo === "normal") continue;
-    const D = oc.lienzo.width, ctx = oc.lienzo.getContext("2d");
-    const nitidez = Math.max(0.1, Math.exp(-s.d / (s.o.tol * 14)));   // muy lejos del foco: luz pareja (se «lava»)
-    const clave = [E.muestra, objActual(), E.carroX.toFixed(7), E.carroY.toFixed(7), D, nitidez.toFixed(2)].join("|");
-    if (oc.clave !== clave) {               // dibujar la muestra es caro (la hoja: ~10 000 células): solo si cambió algo
-      oc.vistas = dibujarCampo(ctx, D, muestra(E.muestra), s.o.fov, E.carroX * 1e6, E.carroY * 1e6);
-      ctx.fillStyle = `rgba(246, 236, 207, ${(1 - nitidez).toFixed(3)})`;
-      ctx.fillRect(0, 0, D, D);
-      oc.clave = clave;
-    }
-    vistas = oc.vistas;
-    const px = oc.lienzo.getBoundingClientRect().width || 120;
-    oc.lienzo.style.filter = `blur(${(s.blur * px / 300).toFixed(2)}px) brightness(${s.b.toFixed(3)}) contrast(${s.c.toFixed(3)})`;
     oc.velo.style.opacity = String(E.luz ? s.desalineado : 1);
-    if (i === 1) pintarFoto(s, oc.lienzo.style.filter);
+    if (i === 1 && E.modo === "normal") continue;
+    const css = oc.lienzo.getBoundingClientRect().width;
+    if (!css) continue;
+    oc.campo ||= new CampoRapido(oc.lienzo);
+    oc.campo.tamano(Math.max(48, Math.round(css * dpr * (i === 0 ? 0.5 : 1))));   // mini ocular: a la mitad
+    const alfaFoto = i === 1 ? actualizarFoto() : 0;
+    const foto = alfaFoto > 0 && FOTO.img && FOTO.img.complete && FOTO.img.naturalWidth ? FOTO.img : null;
+    const nitidez = Math.max(0.1, Math.exp(-s.d / (s.o.tol * 14)));   // muy lejos del foco: luz pareja (se «lava»)
+    const m = muestra(E.muestra), dx = E.carroX * 1e6, dy = E.carroY * 1e6;
+    const clave = [oc.campo.D, E.muestra, objActual(), dx.toFixed(1), dy.toFixed(1), nitidez.toFixed(3), s.blur.toFixed(2),
+      s.b.toFixed(3), s.c.toFixed(3), foto ? foto.src : "", alfaFoto].join("|");
+    if (prendido && oc.clave !== clave) {
+      oc.vistas = oc.campo.pintar({ m, fov: s.o.fov, dx, dy, sigma: s.blur, lavado: 1 - nitidez, b: s.b, c: s.c, foto, alfaFoto });
+      oc.clave = clave;
+    } else if (!prendido) { oc.vistas = contarVisibles(m, s.o.fov, dx, dy); oc.clave = null; }
+    vistas = oc.vistas;
   }
+  if (FOTO.avisoHasta && performance.now() > FOTO.avisoHasta) { FOTO.avisoHasta = 0; FOTO.credito.classList.remove("avisa"); }
   evaluarPasos(s);
   guiaActual = GUIA.activa ? guiaDelPaso(s) : guia(vistas);
   $("o-revolver-2").classList.toggle("guiado", guiaActual.boton === "o-revolver-2");
@@ -984,6 +1009,7 @@ function ajustar() {
   const w = cont.clientWidth, h = cont.clientHeight;
   if (!w || !h) return;
   renderer.setSize(w, h);
+  sucio3d = true;                                   // cambiar el tamaño borra el lienzo WebGL
   camara.aspect = w / h;
   camara.updateProjectionMatrix();
 }
@@ -1087,21 +1113,29 @@ function iniciar() {
     for (const id of ["o-revolver-2", "o-revolver"]) if ($(id).disabled !== girando) $(id).disabled = girando;
     if (sucio) {
       sucio = false;
+      sucio3d = true;
       trinquete();
       actualizarModelo();
       sincronizarUI();
       pintarOculares();
     }
-    if (E.modo === "ocular" && guiaActual.control && realces[guiaActual.control]) {    // el realce coral pulsa
+    if (viaje) sucio3d = true;
+    if (E.modo === "ocular" && guiaActual.control && realces[guiaActual.control] && t - tPulso > 66) {   // el realce coral pulsa (≈ 15 cuadros/s)
+      tPulso = t;
       realces[guiaActual.control].material.uniforms.uGrosor.value = 0.0016 + 0.0012 * (0.5 + 0.5 * Math.sin(t / 220));
+      sucio3d = true;
     }
     if (seleccion) matSel.uniforms.uGrosor.value = 0.0012 + 0.0008 * (0.5 + 0.5 * Math.sin(t / 260));   // el contorno pulsa suave
     const atenuar = seleccion && E.modo === "normal" ? 1 : 0;                                           // el resto se atenúa (suave)
-    if (uAtenuar.value !== atenuar) { uAtenuar.value += Math.sign(atenuar - uAtenuar.value) * Math.min(Math.abs(atenuar - uAtenuar.value), dt / 250); }
+    if (uAtenuar.value !== atenuar) { sucio3d = true; uAtenuar.value += Math.sign(atenuar - uAtenuar.value) * Math.min(Math.abs(atenuar - uAtenuar.value), dt / 250); }
     colocarEtiqueta();
     colocarFlecha();
-    uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
-    renderer.render(escena, camara);
+    // en el ocular el 3D (los controles) solo se dibuja cuando algo cambió; en la vista normal, siempre (cámara orbital)
+    if (E.modo !== "ocular" || sucio3d || RENDER3D_SIEMPRE) {
+      sucio3d = false;
+      uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
+      renderer.render(escena, camara);
+    }
   }
 }
 let contextoPerdido = false;
@@ -1154,7 +1188,8 @@ const captura = new URLSearchParams(location.search).get("captura");
 if (captura) {
   window.__registro = [];
   window.__demo = {
-    E,
+    E, cambio,
+    baldosas: () => OCULARES.map((oc) => oc.campo?.dibujadas ?? 0),   // baldosas dibujadas (mini, grande)
     pantallaControl(control, i = 0) {          // centro en pantalla de la zona de toque de un control
       const z = zonas.filter((x) => x.userData.control === control)[i];
       if (!z) return null;

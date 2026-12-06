@@ -124,6 +124,13 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
 - Modelo con más detalle (5 dic): `microscopio-detalle.glb` (copa de hule, tornillos, patas, iris, condensador con
   aro, grabados finos, logo «amoxtli», cable, desgaste). La constante `MODELO` en `demo.js` elige cuál cargar;
   `microscopio.glb` se conserva. Se exporta con `fuentes/exportar-detalle.sh`. La portada no cambió.
+- Rendimiento del ocular en cel (5 dic, `campo.js`): la muestra se dibuja por baldosas del tamaño del campo, cada una
+  una sola vez por laminilla, aumento y lugar (caché de 16; la muestra entera a 40× no cabe en un bitmap). Mover el carro
+  solo desplaza bitmaps; el desenfoque mezcla 2 niveles de una pirámide precalculada; brillo y contraste van por capas
+  de composición (sin filtro CSS por cuadro). La foto real se pinta igual, en el mismo canvas. Campo a máx. 2 px por px
+  de CSS y mini ocular a la mitad. En el ocular, el 3D se dibuja solo cuando algo cambia (el realce de la guía pulsa a
+  ~15 cuadros/s). La caja de la guía del ocular tiene alto fijo de 3 líneas: si cambiaba de alto, se recreaba el
+  lienzo WebGL en cada cuadro. Medición: `node plantilla/modelos/microscopio/fuentes/medir-ocular.mjs` (CPU limitada 4×).
 - Estilos A/B (selector) y paleta añil y grana: de claude.ai.
 - Sin internet: `node plantilla/modelos/microscopio/fuentes/empaquetar-usb.mjs` → `Documents\microscopio-usb`
   (LEEME.txt para el maestro; Windows: «Abrir microscopio (Windows).bat», que levanta un servidor local con

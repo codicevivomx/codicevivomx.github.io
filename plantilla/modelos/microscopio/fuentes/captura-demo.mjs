@@ -225,21 +225,42 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   res.push({ prueba: "selector en el ocular", muestra: await evalua("__demo.E.muestra"), ok: (await evalua("__demo.E.muestra")) === "hoja" });
   await w(400); await foto("cel-ocular-hoja.png");
   const ms = await evalua(`(() => { const c = document.getElementById("campo"); const t0 = performance.now(); for (let i = 0; i < 5; i++) { __demo.E.carroX += 0.0001; } return 0; })()`);
-  // foto real (estándar §5): con foto, el deslizador la muestra con su crédito; sin foto, solo dibujo
+  // foto real (estándar §5): con foto, el deslizador la mezcla en el campo con su crédito; sin foto, solo dibujo y el
+  // deslizador avisa en qué aumentos sí hay
+  const firma = `(() => { const c = document.getElementById("campo"), g = c.getContext("2d"), d = g.getImageData(c.width / 4, c.height / 4, c.width / 2, c.height / 2).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] * 3 + d[i + 1] * 5 + d[i + 2] * 7; return s / d.length; })()`;
   const fotoEstado = async (m, k, v) => {
     await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}`);
+    await w(500);
+    const antes = await evalua(firma);
     await evalua(`(() => { const r = document.getElementById("o-foto"); r.value = ${v}; r.dispatchEvent(new Event("input")); })()`); await w(700);
-    return JSON.parse(await evalua(`JSON.stringify({ img: !document.getElementById("foto").hidden && document.getElementById("foto").complete && document.getElementById("foto").naturalWidth > 0,
-      opac: +document.getElementById("foto").style.opacity, desactivado: document.getElementById("o-foto").disabled,
-      enlaces: document.querySelectorAll("#foto-credito a").length, credito: document.getElementById("foto-credito").textContent })`));
+    const despues = await evalua(firma);
+    return { ...JSON.parse(await evalua(`JSON.stringify({ valor: +document.getElementById("o-foto").value, desactivado: document.getElementById("o-foto").disabled,
+      avisa: document.getElementById("foto-credito").classList.contains("avisa"),
+      enlaces: document.querySelectorAll("#foto-credito a").length, credito: document.getElementById("foto-credito").textContent })`)), cambio: +Math.abs(despues - antes).toFixed(2) };
   };
   let f = await fotoEstado("mejilla", 2, 1);
-  res.push({ prueba: "foto real: mejilla 40× con crédito", ...f, ok: f.img && f.opac === 1 && !f.desactivado && f.enlaces === 2 });
+  res.push({ prueba: "foto real: mejilla 40× con crédito", ...f, ok: f.cambio > 1 && f.valor === 1 && f.enlaces === 2 });
   await foto("cel-foto-mejilla-40x.png");
   f = await fotoEstado("mejilla", 0, 1);
-  res.push({ prueba: "foto real: sin foto a 4×, solo dibujo", ...f, ok: !f.img && f.desactivado && f.credito.includes("solo dibujo") });
+  res.push({ prueba: "foto real: sin foto a 4× avisa dónde sí hay", ...f, ok: f.cambio === 0 && !f.desactivado && f.valor === 0 && f.avisa && f.credito === "Foto real disponible a 40×." });
+  await foto("cel-foto-sin-foto-4x.png");
+  f = await fotoEstado("hoja", 0, 1);
+  res.push({ prueba: "foto real: hoja 4× dice 10× y 40×", ...f, ok: f.credito === "Foto real disponible a 10× y 40×." });
   f = await fotoEstado("hoja", 1, 0.5);
-  res.push({ prueba: "foto real: hoja 10× a la mitad", ...f, ok: f.img && f.opac === 0.5 && f.enlaces === 2 });
+  res.push({ prueba: "foto real: hoja 10× a la mitad", ...f, ok: f.cambio > 1 && f.valor === 0.5 && f.enlaces === 2 });
+  // caché del campo: mover el carro dentro de lo ya dibujado no vuelve a dibujar células, solo desplaza el bitmap
+  await abrir(412, 915, true, "index.html?captura=ocular&m=hoja&k=1");
+  await w(500);
+  await evalua("(() => { __demo.E.carroX += 0.0002; __demo.cambio(); })()"); await w(300);
+  await evalua("(() => { __demo.E.carroX -= 0.0002; __demo.cambio(); })()"); await w(300);
+  const b0 = JSON.parse(await evalua("JSON.stringify(__demo.baldosas())"));
+  for (let i = 0; i < 6; i++) { await evalua(`(() => { __demo.E.carroX += ${i % 2 ? -0.0002 : 0.0002}; __demo.cambio(); })()`); await w(120); }
+  const b1 = JSON.parse(await evalua("JSON.stringify(__demo.baldosas())"));
+  res.push({ prueba: "caché: ir y volver con el carro no redibuja la muestra", antes: b0, despues: b1, ok: b0[1] > 0 && b1[1] === b0[1] });
+  const tam = JSON.parse(await evalua(`JSON.stringify({ campo: document.getElementById("campo").width, css: document.getElementById("campo").getBoundingClientRect().width,
+    mini: document.getElementById("mini-campo").width, miniCss: document.getElementById("mini-campo").getBoundingClientRect().width, dpr: devicePixelRatio })`));
+  res.push({ prueba: "resolución: campo ≤ 2 px por px de CSS y mini a la mitad", ...tam,
+    ok: tam.campo <= Math.round(tam.css * 2) + 1 && (tam.miniCss === 0 || tam.mini <= Math.round(tam.miniCss * Math.min(tam.dpr, 2) / 2) + 1) });
 }
 // estilo A (el B es el que queda por defecto): vista normal, ocular y cajón
 if (!process.env.SOLO) {
