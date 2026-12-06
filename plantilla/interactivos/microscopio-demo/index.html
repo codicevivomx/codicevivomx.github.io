@@ -93,11 +93,16 @@
       <p id="paso-texto" class="paso-texto"></p>
       <p id="paso-nota" class="paso-nota" role="alert"></p>
       <div id="paso-acciones" class="paso-acciones" hidden></div>
+      <button id="pasos-barra" class="pasos-barra" type="button" aria-expanded="false" aria-controls="pasos-lista" aria-label="Ver los 12 pasos">
+        <span class="pasos-riel"><span id="pasos-relleno" class="pasos-relleno"></span></span><span id="pasos-barra-txt" class="pasos-barra-txt">1/12</span>
+      </button>
       <ol id="pasos-lista" class="pasos-lista">
         <li>Luz</li><li>4×</li><li>Platina</li><li>Enfoca</li><li>Diafragma</li><li>10×</li>
         <li>Bajar</li><li>4×</li><li>Quitar</li><li>Limpiar</li><li>Luz baja</li><li>Apagar</li>
       </ol>
+      <button id="pasos-min" class="pasos-min" type="button" aria-label="Minimizar la guía">–</button>
       <button id="pasos-cerrar" class="cerrar" type="button" aria-label="Cerrar la guía">×</button>
+      <button id="pasos-pastilla" class="pasos-pastilla" type="button" aria-label="Abrir la guía">Paso 1 · Prende la luz</button>
     </section>
     <div id="flecha-n" class="flecha" hidden aria-hidden="true">
       <svg viewBox="0 0 80 80"><g class="arco"><path d="M22 62 A30 30 0 0 1 22 18" /><path class="punta" d="M12 24 L22 16 L30 27" /></g>

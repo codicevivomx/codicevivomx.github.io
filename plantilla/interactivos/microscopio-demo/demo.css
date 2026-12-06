@@ -257,6 +257,35 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
   .escena .ficha { top: 168px; bottom: auto; }
 }
 
+/* §12 Guíame en cel (< 600 px): tarjeta compacta (texto en 2 renglones; la cuadrícula de pasos, plegada tras una barra
+   delgada «3/12»), se minimiza a una pastilla y, si tapa el control guiado o su flecha, se va al borde de abajo
+   (demo.js: cuidarTarjeta). En PC nada de esto se ve. */
+.pasos-barra, .pasos-min, .pasos-pastilla { display: none; }
+@media (max-width: 599px) {
+  .pasos { padding: 8px 88px 8px 12px; border-radius: 14px; }
+  .pasos .cerrar { top: 4px; right: 4px; }
+  .pasos-min { display: grid; place-items: center; position: absolute; top: 4px; right: 48px; width: 40px; height: 40px; border: 0;
+    border-radius: 50%; background: transparent; color: var(--tinta-2); font: inherit; font-size: 22px; font-weight: 700; cursor: pointer; }
+  .paso-num { font-size: 12px; }
+  .paso-texto { margin: 2px 0 4px; font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .paso-nota { min-height: 0; }
+  .paso-acciones { margin: 0 0 4px; }
+  .pasos-barra { display: flex; align-items: center; gap: 8px; width: calc(100% + 76px); min-height: 32px; margin: 0; padding: 0;
+    border: 0; background: transparent; color: var(--tinta-2); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .pasos-riel { position: relative; flex: 1; height: 4px; border-radius: 2px; background: rgba(35, 37, 43, .12); overflow: hidden; }
+  .pasos-relleno { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 2px; background: var(--anil); transition: width .3s ease-out; }
+  .pasos-barra-txt { font-variant-numeric: tabular-nums; }
+  .pasos-lista { display: none; width: calc(100% + 76px); margin-top: 4px; }
+  .pasos.desplegada .pasos-lista { display: flex; }
+  .pasos[data-lado="abajo"] { top: auto; bottom: calc(var(--abajo) + 138px); }
+  .pasos.minimizada { right: auto; padding: 0; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .pasos.minimizada > * { display: none !important; }
+  .pasos.minimizada .pasos-pastilla { display: block !important; max-width: calc(100vw - 24px); min-height: 40px; padding: 8px 16px;
+    border: 1px solid var(--linea); border-radius: 999px; background: var(--panel); box-shadow: var(--sombra); color: var(--tinta);
+    font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+}
 /* cel angosto: la fila de pasos muestra solo número o ✓ (el texto del paso actual ya va arriba) */
 @media (max-width: 520px) and (max-aspect-ratio: 1/1) {
   .pasos-lista li { font-size: 0; padding: 6px 0; }

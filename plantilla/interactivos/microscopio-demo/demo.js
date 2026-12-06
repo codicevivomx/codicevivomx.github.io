@@ -823,6 +823,10 @@ function evaluarPasos(s) {
     caja.hidden = !acc;
   }
   if (GUIA.paso > (GUIA.marcados ?? 0)) { window.__sesion?.pasos(GUIA.paso - (GUIA.marcados ?? 0)); GUIA.marcados = GUIA.paso; }
+  $("pasos-barra-txt").textContent = `${n}/${PASOS.length}`;                    // cel: barra de progreso y pastilla
+  $("pasos-relleno").style.width = `${(Math.min(GUIA.paso, PASOS.length) / PASOS.length) * 100}%`;
+  $("pasos-pastilla").textContent = listo ? "¡Listo!" : `Paso ${n} · ${PASOS[GUIA.paso].titulo}`;
+  if (TARJETA.paso !== GUIA.paso) { TARJETA.paso = GUIA.paso; TARJETA.choques = 0; ponerTarjeta("arriba", false); }   // paso nuevo: la tarjeta vuelve arriba
   document.querySelectorAll("#pasos-lista li").forEach((li, k) => {
     li.dataset.estado = k < GUIA.paso ? "hecho" : k === GUIA.paso ? "actual" : "";
     li.setAttribute("aria-label", `${k + 1}. ${PASOS[k].titulo}${k < GUIA.paso ? " (hecho)" : ""}`);
@@ -835,6 +839,44 @@ function guiaDelPaso(s) {           // la guía coral sigue al paso actual
   if (enOcular && p.control === "revolver") return { control: null, boton: "o-revolver-2", texto: `Paso ${GUIA.paso + 1} de ${PASOS.length} · Toca «Girar revólver».` };
   const control = typeof p.control === "function" ? p.control(s) : p.control;
   return { control, sentido: p.sentido?.(s) ?? 0, texto: enOcular ? `Paso ${GUIA.paso + 1} de ${PASOS.length} · ${p.texto}` : p.texto };
+}
+// §12 Guíame en cel (< 600 px): la tarjeta es compacta, se minimiza a una pastilla y nunca tapa el control guiado ni su
+// flecha: si le cae encima, se va al borde de abajo (el encuadre del 3D la sigue: marcoMeta) y, si ahí también estorba,
+// se minimiza sola. Se revisa junto con el encuadre (cada 150 ms) y solo si choca dos veces seguidas (la cámara se mueve).
+const TARJETA = { paso: -1, choques: 0, lado: "arriba", min: false, auto: false };
+const angosta = () => innerWidth < 600;
+function ponerTarjeta(lado, auto) {
+  const t = $("pasos");
+  TARJETA.lado = lado; TARJETA.auto = auto;
+  if (lado === "abajo") t.dataset.lado = "abajo"; else delete t.dataset.lado;
+  t.classList.toggle("minimizada", TARJETA.min || auto);
+}
+function minimizarTarjeta(v) {
+  TARJETA.min = v; TARJETA.auto = false; TARJETA.choques = 0;
+  if (!v) ponerTarjeta("arriba", false); else $("pasos").classList.add("minimizada");
+  (v ? $("pasos-pastilla") : $("pasos-min")).focus({ preventScroll: true });
+  cambio();
+}
+function rectGuiado() {               // dónde está el control guiado en pantalla (la flecha, si se ve; si no, el control)
+  const f = $("flecha-n");
+  if (!f.hidden) return f.getBoundingClientRect();
+  const c = guiaActual.control && window.__demo?.pantallaControl(guiaActual.control);
+  return c ? { left: c.x - 30, right: c.x + 30, top: c.y - 30, bottom: c.y + 30 } : null;
+}
+function cuidarTarjeta() {
+  const t = $("pasos");
+  if (!GUIA.activa || t.hidden || E.modo !== "normal" || !angosta() || TARJETA.min || viaje) return;
+  const g = rectGuiado();
+  if (!g) return;
+  const q = t.getBoundingClientRect(), m = 6;
+  const choca = g.right > q.left - m && g.left < q.right + m && g.bottom > q.top - m && g.top < q.bottom + m;
+  TARJETA.choques = choca ? TARJETA.choques + 1 : 0;
+  if (TARJETA.choques < 2) return;
+  TARJETA.choques = 0;
+  if (TARJETA.auto) return;
+  if (TARJETA.lado === "arriba") ponerTarjeta("abajo", false);     // al otro borde (y el 3D se reencuadra)
+  else ponerTarjeta("arriba", true);                                // tampoco abajo: pastilla arriba
+  cambio();
 }
 function cerrarGuiaLista() {          // «¡Listo!» ya se leyó: la caja se va y el microscopio queda libre
   GUIA.tListo = null;
@@ -854,6 +896,8 @@ function abrirGuia(v = true) {
   GUIA.usado = {};
   if (v && !E.laminilla) { E.laminilla = true; E.lam = 0; E.pinza = 0; E.pendiente = null; sonar.vidrio(); }     // empezar otra vez: la laminilla regresa a la platina
   $("pasos").hidden = !v;
+  $("pasos").classList.remove("desplegada"); $("pasos-barra").setAttribute("aria-expanded", "false");
+  TARJETA.paso = -1; TARJETA.min = false; ponerTarjeta("arriba", false);
   $("b-guia").setAttribute("aria-pressed", String(v));
   if (v) { $("ficha").hidden = true; $("pista").hidden = true; }
   cambio();
@@ -1624,7 +1668,7 @@ function marcoMeta() {
   let a = 0, b = r.height;
   const arriba = E.modo === "ocular" ? [] : [$("vistas"), document.querySelector(".barra"), $("mini"), $("b-sonido"), $("pasos")];
   const abajo = E.modo === "ocular" ? [document.querySelector(".o-barra")]
-    : [document.querySelector(".acciones"), $("pista"), document.querySelector(".zona-conocer"), $("reto-reloj")];
+    : [document.querySelector(".acciones"), $("pista"), document.querySelector(".zona-conocer"), $("reto-reloj"), $("pasos")];   // la guía, arriba o abajo
   for (const el of arriba) { const q = sobre(el); if (q && q.top - r.top < r.height * 0.5) a = Math.max(a, q.bottom - r.top + 6); }
   for (const el of abajo) { const q = sobre(el); if (q && q.bottom - r.top > r.height * 0.5) b = Math.min(b, q.top - r.top - 6); }
   return b - a < r.height * 0.3 ? { a: 0, b: r.height } : { a, b };
@@ -1637,7 +1681,7 @@ function proyectar() {
   camara.updateProjectionMatrix();
 }
 function seguirMarco(t, dt) {      // se mide cada 150 ms (sin forzar el diseño en cada cuadro) y se acerca suave
-  if (t - MARCO.t > 150) { MARCO.t = t; const m = marcoMeta(); if (m) { MARCO.ta = m.a; MARCO.tb = m.b; } }
+  if (t - MARCO.t > 150) { MARCO.t = t; cuidarTarjeta(); const m = marcoMeta(); if (m) { MARCO.ta = m.a; MARCO.tb = m.b; } }
   const k = Math.min(1, dt / 140), cerca = (x, y) => Math.abs(x - y) < 0.5;
   const a = cerca(MARCO.a, MARCO.ta) ? MARCO.ta : MARCO.a + (MARCO.ta - MARCO.a) * k;
   const b = cerca(MARCO.b, MARCO.tb) ? MARCO.tb : MARCO.b + (MARCO.tb - MARCO.b) * k;
@@ -1820,6 +1864,14 @@ $("o-revolver-2")?.addEventListener("click", siguienteObjetivo);
 $("o-aumento").addEventListener("click", siguienteObjetivo);
 $("b-ocular").addEventListener("click", () => abrirOcular());
 $("b-guia").addEventListener("click", () => abrirGuia(!GUIA.activa));
+$("pasos-barra").addEventListener("click", () => {        // cel: la barra «3/12» despliega (o pliega) la cuadrícula de pasos
+  const v = !$("pasos").classList.contains("desplegada");
+  $("pasos").classList.toggle("desplegada", v);
+  $("pasos-barra").setAttribute("aria-expanded", String(v));
+  cambio();
+});
+$("pasos-min").addEventListener("click", () => minimizarTarjeta(true));
+$("pasos-pastilla").addEventListener("click", () => minimizarTarjeta(false));
 llenarCajon();
 for (const id of ["o-centrar", "cajon-centrar"]) $(id).addEventListener("click", () => { centrarMuestra(); if (id === "cajon-centrar") abrirCajon(false); });
 for (const id of ["b-laminilla", "o-laminilla"]) $(id).addEventListener("click", () => abrirCajon(true));
@@ -1865,6 +1917,8 @@ if (captura) {
     modo: () => E.modo,
     irA, abrirOcular, cerrarOcular, ponerMuestra, abrirCajon, modoConocer, abrirPrueba, empezarReto, reto: () => ({ ...RETO }), abrirResumen, aviso, vectorMano,
     cambiando: () => !!CAMBIO.id,
+    irPaso(k) { GUIA.paso = k; GUIA.marcados = k; cambio(); },        // pruebas: ir a un paso de Guíame
+    tarjeta: () => ({ ...TARJETA, mini: $("pasos").classList.contains("minimizada") }),
     cambioRapido: () => { quitarLaminilla(); ponerLaminilla(); },   // lo mismo que los dos toques de Controles alternativos
     quitarLaminilla, ponerLaminilla,
     sesion: () => JSON.parse(JSON.stringify(sesion.datos())),

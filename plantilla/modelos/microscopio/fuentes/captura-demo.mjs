@@ -222,10 +222,14 @@ res.push({ prueba: "mano: la pinza a medias regresa sola con clic", pinza: await
 await arrastrarMano("pinza", 1.6); await w(700);
 res.push({ prueba: "mano: la pinza hasta su tope se queda abierta", pinza: await evalua("__demo.E.pinza"), guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.E.pinza")) === 1 && (await evalua("__demo.guia()")) === "laminilla" });
 await foto("cel-mano-pinza-abierta.png");
-const centroLam = async () => { const a = JSON.parse(await evalua("JSON.stringify(__demo.pantallaControl('laminilla', 0))")), b = JSON.parse(await evalua("JSON.stringify(__demo.pantallaControl('laminilla', 1))")); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+// un punto de la zona central de la laminilla que se vea (entre sus dos orillas; el objetivo puede tapar el centro exacto)
+const centroLam = async () => { const a = JSON.parse(await evalua("JSON.stringify(__demo.pantallaControl('laminilla', 0))")), b = JSON.parse(await evalua("JSON.stringify(__demo.pantallaControl('laminilla', 1))"));
+  for (const t of [0.5, 0.45, 0.55, 0.4, 0.6, 0.35, 0.65]) for (const dy of [0, 12, -12, 24, -24]) { const p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t + dy };
+    if ((await evalua(`__demo.controlEn(${p.x}, ${p.y})`)) === "huella") return p; }
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
 const h0 = await evalua("__demo.sesion().errores.huella || 0"), pc = await centroLam();
 await toque(pc.x, pc.y); await w(200);
-res.push({ prueba: "mano: tocar la laminilla por el centro avisa (huellas) y cuenta el error", nota: await evalua("document.getElementById('paso-nota').textContent"), huellas: (await evalua("__demo.sesion().errores.huella || 0")) - h0, lam: await evalua("__demo.E.lam"), ok: /orillas/.test(await evalua("document.getElementById('paso-nota').textContent")) && (await evalua("__demo.sesion().errores.huella || 0")) - h0 === 1 && (await evalua("__demo.E.lam")) === 0 });
+res.push({ prueba: "mano: tocar la laminilla por el centro avisa (huellas) y cuenta el error", punto: pc, nota: await evalua("document.getElementById('paso-nota').textContent"), huellas: (await evalua("__demo.sesion().errores.huella || 0")) - h0, lam: await evalua("__demo.E.lam"), ok: /orillas/.test(await evalua("document.getElementById('paso-nota').textContent")) && (await evalua("__demo.sesion().errores.huella || 0")) - h0 === 1 && (await evalua("__demo.E.lam")) === 0 });
 await arrastrarMano("laminilla", 1.6); await w(500);
 res.push({ prueba: "cuidar: la laminilla sale por una orilla (3D, chip y campo)", laminilla: await evalua("__demo.E.laminilla"), lam: await evalua("__demo.E.lam"), chip: await evalua("document.getElementById('b-laminilla').textContent"), paso: await evalua("__demo.paso()"), ok: (await evalua("__demo.E.laminilla")) === false && (await evalua("__demo.E.lam")) === 1 && (await evalua("document.getElementById('b-laminilla').textContent")) === "Sin laminilla" && (await evalua("__demo.paso()")) === 9 });
 await foto("cel-mano-laminilla-afuera.png");
@@ -555,6 +559,83 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   MOVIL = true;
   const centro = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
   const tocarSel = async (sel) => { const c = await centro(sel); await toque(c.x, c.y); };
+  // §12 Guíame en cel (412 px): tarjeta compacta (2 renglones, barra «n/12» que despliega la cuadrícula), pastilla al
+  // minimizar, y en los 12 pasos la tarjeta no tapa el control guiado ni su flecha
+  {
+    await abrir(412, 915, true, "index.html?captura=inicio"); await camaraQuieta();
+    await tocarSel("#b-guia"); await w(600);
+    const comp = JSON.parse(await evalua(`JSON.stringify((() => { const t = document.getElementById("paso-texto"), lh = parseFloat(getComputedStyle(t).lineHeight);
+      return { renglones: Math.round(t.getBoundingClientRect().height / lh), lista: document.getElementById("pasos-lista").getBoundingClientRect().height,
+        barra: document.getElementById("pasos-barra-txt").textContent, alto: Math.round(document.getElementById("pasos").getBoundingClientRect().height) }; })())`));
+    await foto("cel-guia-compacta.png");
+    await tocarSel("#pasos-barra"); await w(300);
+    const desp = await evalua("document.getElementById(\"pasos-lista\").getBoundingClientRect().height");
+    await foto("cel-guia-desplegada.png");
+    await tocarSel("#pasos-barra"); await w(300);
+    res.push({ prueba: "Guíame cel: tarjeta compacta (≤ 2 renglones, barra «1/12» que despliega los 12 pasos)", ...comp, desplegada: desp,
+      ok: comp.renglones <= 2 && comp.lista === 0 && comp.barra === "1/12" && desp > 20 && comp.alto < 150 });
+    await tocarSel("#pasos-min"); await w(300);
+    const mini = JSON.parse(await evalua(`JSON.stringify({ pastilla: document.getElementById("pasos-pastilla").textContent, alto: Math.round(document.getElementById("pasos").getBoundingClientRect().height), mini: __demo.tarjeta().mini })`));
+    await foto("cel-guia-pastilla.png");
+    await tocarSel("#pasos-pastilla"); await w(300);
+    const abierta = await evalua("!document.getElementById(\"pasos\").classList.contains(\"minimizada\")");
+    res.push({ prueba: "Guíame cel: minimizar a pastilla «Paso 1 · Prende la luz» y un toque la abre", ...mini, abierta,
+      ok: mini.mini && mini.pastilla === "Paso 1 · Prende la luz" && mini.alto <= 48 && abierta });
+    // los 12 pasos: estado de cada uno (que el paso NO esté hecho) y la tarjeta lejos del control guiado
+    const prep = [
+      "E.luz = false",
+      "E.luz = true; E.rev = E.revVis = 1",
+      "E.luz = true; E.rev = E.revVis = 0; E.platina = -0.01",
+      "E.luz = true; E.platina = 0",
+      "E.luz = true; E.platina = 0",
+      "E.luz = true; E.rev = E.revVis = 0",
+      "E.luz = true; E.rev = E.revVis = 1; E.platina = 0",
+      "E.luz = true; E.rev = E.revVis = 1; E.platina = -0.01",
+      "E.luz = true; E.rev = E.revVis = 0; E.laminilla = true; E.lam = 0; E.pinza = 0",
+      "E.luz = true; E.laminilla = false; E.lam = 1; E.polvo = true",
+      "E.luz = true; E.polvo = false; E.mancha = false; E.intensidad = 0.5",
+      "E.luz = true; E.intensidad = 0.05",
+    ];
+    const pasos = [];
+    for (let k = 0; k < 12; k++) {
+      await evalua(`(() => { const E = __demo.E; ${prep[k]}; __demo.irPaso(${k}); })()`);
+      await w(1300);
+      const r = JSON.parse(await evalua(`JSON.stringify((() => { const t = document.getElementById("pasos").getBoundingClientRect(), f = document.getElementById("flecha-n");
+        const ctl = __demo.guia(), p = ctl && __demo.pantallaControl(ctl), g = !f.hidden ? f.getBoundingClientRect() : p ? { left: p.x - 30, right: p.x + 30, top: p.y - 30, bottom: p.y + 30 } : null;
+        const choca = !!g && g.right > t.left && g.left < t.right && g.bottom > t.top && g.top < t.bottom;
+        return { paso: __demo.tarjeta().paso, ctl, flecha: !f.hidden, lado: __demo.tarjeta().lado, mini: __demo.tarjeta().mini, choca,
+          enPantalla: !g || (g.top > 0 && g.bottom < innerHeight) }; })())`));
+      pasos.push(r);
+      if (r.choca || r.lado !== "arriba" || r.mini) await foto(`cel-guia-paso-${k + 1}.png`);
+    }
+    res.push({ prueba: "Guíame cel 412 px: en los 12 pasos la tarjeta no tapa el control guiado ni su flecha", pasos: pasos.map((r, k) => `${k + 1}:${r.ctl || "-"}${r.flecha ? "↗" : ""}/${r.lado}${r.mini ? "·mini" : ""}${r.choca ? "·TAPA" : ""}`).join(" "),
+      ok: pasos.every((r, k) => r.paso === k && !r.choca && r.enPantalla) });
+    // si la tarjeta le cae encima al control guiado, se va al borde de abajo; si ahí también, pastilla. El encuadre (§12)
+    // casi siempre lo evita solo, así que aquí el choque se simula: la flecha dice estar donde está la tarjeta.
+    const choque = async (fija) => {
+      await evalua(`(() => { const E = __demo.E; E.luz = true; __demo.cambio(); })()`); await w(300);
+      await evalua(`(() => { const E = __demo.E; E.luz = false; __demo.irPaso(0); })()`); await w(1000);
+      await evalua(`(() => { const f = document.getElementById("flecha-n"), t = document.getElementById("pasos"), r0 = t.getBoundingClientRect();
+        f.getBoundingClientRect = ${fija} ? () => r0 : () => t.getBoundingClientRect(); })()`);
+      await w(1500);
+      const r = JSON.parse(await evalua("JSON.stringify(__demo.tarjeta())"));
+      return { lado: r.lado, mini: r.mini };
+    };
+    const c1 = await choque(true);
+    await foto("cel-guia-choque-abajo.png");
+    const c2 = await choque(false);
+    await foto("cel-guia-choque-pastilla.png");
+    await evalua("delete document.getElementById(\"flecha-n\").getBoundingClientRect");
+    res.push({ prueba: "Guíame cel: si tapa el control se va abajo; si abajo también, se vuelve pastilla", abajo: c1, ambos: c2,
+      ok: c1.lado === "abajo" && !c1.mini && c2.mini });
+    // PC sin cambios: sin barra, sin minimizar, con la cuadrícula de pasos a la vista
+    await abrir(1280, 720, false, "index.html?captura=inicio"); await w(500);
+    await evalua("document.getElementById(\"b-guia\").click()"); await w(500);
+    const pc = JSON.parse(await evalua(`JSON.stringify({ barra: getComputedStyle(document.getElementById("pasos-barra")).display, min: getComputedStyle(document.getElementById("pasos-min")).display,
+      lista: document.getElementById("pasos-lista").getBoundingClientRect().height, ancho: Math.round(document.getElementById("pasos").getBoundingClientRect().width) })`));
+    res.push({ prueba: "Guíame en PC sin cambios (cuadrícula visible, sin barra ni minimizar)", ...pc, ok: pc.barra === "none" && pc.min === "none" && pc.lista > 20 });
+    await evalua("document.getElementById(\"b-guia\").click()"); await w(300);
+  }
   const inicio = async () => JSON.parse(await evalua(`JSON.stringify({ rev: __demo.E.rev, revVis: __demo.E.revVis, luz: __demo.E.luz, platina: __demo.E.platina, estado: document.getElementById("estado").textContent,
     vista: document.querySelector("#vistas [aria-pressed=true]")?.dataset.vista, camara: __demo.camara(), esperada: __demo.poseCompleta() })`));
   const inicioOk = (e) => e.rev === 0 && e.revVis === 0 && !e.luz && e.estado === "Objetivo 4× · luz apagada" && e.vista === "completa" && JSON.stringify(e.camara) === JSON.stringify(e.esperada);

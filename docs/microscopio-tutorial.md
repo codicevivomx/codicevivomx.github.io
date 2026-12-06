@@ -231,6 +231,13 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   el ocular. Con Guíame activo el botón te saca («Pon la laminilla: abre la pinza… Después regresas al ocular»), la guía
   va a la pinza y al ponerla regresa solo. Mientras se cambia a mano tras salir del ocular, la guía de la pinza manda
   sobre el paso de Guíame. En la vista normal, con otra muestra pendiente, la pista y el realce también van a la pinza.
+- Guíame en cel (7 dic, §12; solo < 600 px, en PC sin cambios): tarjeta compacta (texto máx. 2 renglones); la
+  cuadrícula de 12 pasos se cambia por una barra delgada «n/12» que al tocarla la despliega. «–» la minimiza a una
+  pastilla («Paso 3 · Sube la platina»); un toque la abre. Nunca tapa el control guiado: el encuadre ya la cuenta como
+  estorbo (arriba y abajo); si aun así la flecha o el control le caen encima dos revisiones seguidas, se va al borde de
+  abajo (`data-lado="abajo"`) y, si ahí también, se vuelve pastilla sola (`cuidarTarjeta`, cada 150 ms con el encuadre;
+  al cambiar de paso regresa arriba). Clase `.minimizada` (`.mini` ya era del mini ocular). Pruebas: `__demo.irPaso(k)`
+  recorre los 12 pasos a 412 px; en ninguno hizo falta moverla.
 - Crédito de diatomeas: bajo el campo, corto («Foto: Kloster et al. (CC BY 4.0)», `autorCorto`); los nombres completos y
   el título, en la ficha de la laminilla en el cajón (`.laminilla-credito`, también en la raíz) y en creditos.json.
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
