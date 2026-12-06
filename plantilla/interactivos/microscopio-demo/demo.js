@@ -66,9 +66,11 @@ const E = {
   modo: "normal", arrastrandoRev: false, muestra: "cebolla", macroCrudo: -0.01,
   conocer: false,             // «Usar» (tocar mueve las piezas) o «Conocer» (tocar muestra la ficha)
   polvo: true,                // A3: motas de polvo en el ocular (modo Realista) hasta limpiarlo con papel para lentes
+  laminilla: true,            // la laminilla está sobre la platina (Guíame la quita al final)
+  mancha: false,              // huella del dedo en la lente: imagen con una mancha borrosa hasta limpiarla
 };
 const INICIAL = { luz: false, intensidad: 0.3, diafragma: 0.5, rev: 0, revVis: 0, revVel: 0, revT: 0, revInicio: 0, platina: -0.01, micro: 0,
-  carroX: 0, carroY: 0, arrastrandoRev: false, macroCrudo: -0.01, revClic: true };
+  carroX: 0, carroY: 0, arrastrandoRev: false, macroCrudo: -0.01, revClic: true, laminilla: true, mancha: false };
 const objActual = () => ((Math.round(E.rev) % 4) + 4) % 4;
 
 // ---------------------------------------------------------------- controles directos y sus zonas de toque
@@ -223,6 +225,7 @@ function actualizarModelo() {
   if (partes.micro_pinon) partes.micro_pinon.rotation.x = ((E.platina + E.micro) / 0.01) * Math.PI * 2;   // piñón: 10 mm de cremallera por vuelta
   partes.micro_revolver.quaternion.copy(partes.revolver0).multiply(qTmp.setFromAxisAngle(EJE_Y, -E.revVis * Math.PI / 2));
   partes.micro_carro.position.set(E.carroX, 0, -E.carroY);
+  partes.micro_laminilla.visible = E.laminilla;
   partes.micro_carro_perilla_x.rotation.y = (E.carroX / 0.004) * Math.PI * 2;
   partes.micro_carro_perilla_y.rotation.y = (E.carroY / 0.004) * Math.PI * 2;
   partes.micro_diafragma_palanca.rotation.y = (E.diafragma - 0.5) * 1.1;
@@ -531,6 +534,7 @@ function ponerMuestra(id) {
   if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); }
   if (animandoRev()) terminarGiro();
   E.muestra = id;
+  E.laminilla = true;
   sonar.vidrio();                    // la laminilla se apoya en la platina
   muestra(id);
   centrarMuestra();
@@ -593,6 +597,8 @@ function guia(celulasVistas = 1) {
     return { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: s.foco < 0 ? "Borroso: gira el macrométrico para subir la platina." : "Borroso: gira el macrométrico para bajar la platina." };
   }
   if (s.blur > 0.6) return { control: "micro", sentido: s.foco < 0 ? 1 : -1, texto: "Casi: afina despacio con el micrométrico." };
+  if (!E.laminilla) return { control: null, texto: "No hay laminilla en la platina: elige una en el cajón de laminillas." };
+  if (E.mancha) return { control: null, texto: "Hay una mancha borrosa: es grasa del dedo en la lente. Límpiala con papel para lentes." };
   if (celulasVistas === 0) return { control: null, texto: "Solo se ve vidrio: arrastra la imagen para mover la laminilla." };
   if (E.diafragma > 0.85) return { control: "diafragma", sentido: -1, texto: "Se ve lavado: cierra un poco el diafragma para ver los bordes." };
   const m = MUESTRAS[E.muestra];
@@ -612,14 +618,47 @@ const PASOS = [
     sentido: () => (E.diafragma > 0.5 ? -1 : 1), hecho: (s) => GUIA.usado.diafragma && s.b > 0.45 && s.b < 1.45 && E.diafragma > 0.2 && E.diafragma < 0.8 },
   { titulo: "Objetivo 10×", texto: "Cambia al objetivo 10× con el revólver; afina solo con el micrométrico.", control: "revolver", sentido: () => 1,
     hecho: (s) => objActual() === 1 && s.desalineado < 0.05 },
+  // cuidar el microscopio al terminar (§4)
+  { titulo: "Baja la platina", corto: "Bajar", texto: "Terminaste de observar: baja la platina con el macrométrico, hasta abajo.", control: "macro", sentido: () => -1,
+    hecho: () => E.platina <= -0.008 },
+  { titulo: "Regresa a 4×", corto: "4×", texto: "Gira el revólver hasta el 4× (el más corto): así el siguiente empieza bien y nada choca.", control: "revolver",
+    sentido: () => 1, hecho: (s) => objActual() === 0 && s.desalineado < 0.05 },
+  { titulo: "Quita la laminilla", corto: "Quitar", texto: "Abre la pinza y quita la laminilla tomándola por las orillas.", control: null,
+    acciones: [["Quitar la laminilla", () => quitarLaminilla()]], hecho: () => !E.laminilla },
+  { titulo: "Limpia el ocular", corto: "Limpiar", texto: "Limpia la lente del ocular con papel para lentes (nunca con el dedo ni con la ropa).", control: null,
+    acciones: [["Papel para lentes", () => limpiarOcular()], ["Con el dedo", () => tocarLente()]], hecho: () => !E.polvo && !E.mancha },
+  { titulo: "Baja la luz", corto: "Luz baja", texto: "Baja la intensidad de la luz hasta el mínimo antes de apagar.", control: "intensidad", sentido: () => -1,
+    hecho: () => E.intensidad <= 0.12 },
+  { titulo: "Apaga", corto: "Apagar", texto: "Apaga el microscopio con el interruptor.", control: "interruptor", sentido: () => 0, hecho: () => !E.luz },
 ];
+// cuidar: quitar la laminilla, limpiar la lente (papel para lentes) o el error de tocarla con el dedo
+function quitarLaminilla() { if (!E.laminilla) return; E.laminilla = false; sonar.vidrio(); vibrar(10); cambio(); }
+function limpiarOcular() {
+  const habia = E.polvo || E.mancha;
+  E.polvo = false; E.mancha = false;
+  aviso(habia ? "Lente limpia: el papel para lentes quita el polvo y la grasa sin rayar." : "La lente ya estaba limpia.");
+  cambio();
+}
+function tocarLente() {
+  E.mancha = true;
+  window.__sesion?.error("mancha");
+  aviso("¡Ups! El dedo deja grasa en la lente: todo se ve con una mancha borrosa. Límpiala con papel para lentes.");
+  cambio();
+}
 const GUIA = { activa: false, paso: 0, usado: {} };
 function evaluarPasos(s) {
   if (!GUIA.activa) return;
   while (GUIA.paso < PASOS.length && PASOS[GUIA.paso].hecho(s)) GUIA.paso++;     // se marcan solos, en orden
   const n = Math.min(GUIA.paso + 1, PASOS.length), listo = GUIA.paso >= PASOS.length;
   $("paso-num").textContent = listo ? "¡Listo!" : `Paso ${n} de ${PASOS.length}`;
-  $("paso-texto").textContent = listo ? "Usaste el microscopio como en el laboratorio: luz, 4×, macro, micro, diafragma y 10×." : PASOS[GUIA.paso].texto;
+  $("paso-texto").textContent = listo ? "Usaste el microscopio como en el laboratorio y lo dejaste limpio y apagado." : PASOS[GUIA.paso].texto;
+  const acc = listo ? null : PASOS[GUIA.paso].acciones, caja = $("paso-acciones");
+  if (caja.dataset.paso !== String(listo ? -1 : GUIA.paso)) {          // botones del paso (quitar, limpiar): solo al cambiar de paso
+    caja.dataset.paso = String(listo ? -1 : GUIA.paso);
+    caja.replaceChildren(...(acc || []).map(([t, f]) => { const b = document.createElement("button"); b.type = "button"; b.className = "boton"; b.textContent = t; b.addEventListener("click", f); return b; }));
+    caja.hidden = !acc;
+  }
+  if (GUIA.paso > (GUIA.marcados ?? 0)) { window.__sesion?.pasos(GUIA.paso - (GUIA.marcados ?? 0)); GUIA.marcados = GUIA.paso; }
   document.querySelectorAll("#pasos-lista li").forEach((li, k) => {
     li.dataset.estado = k < GUIA.paso ? "hecho" : k === GUIA.paso ? "actual" : "";
     li.setAttribute("aria-label", `${k + 1}. ${PASOS[k].titulo}${k < GUIA.paso ? " (hecho)" : ""}`);
@@ -629,13 +668,15 @@ function guiaDelPaso(s) {           // la guía coral sigue al paso actual
   const p = PASOS[GUIA.paso];
   if (!p) return { control: null, texto: "¡Listo! Usaste el microscopio como en el laboratorio." };
   const enOcular = E.modo === "ocular";
-  if (enOcular && p.control === "revolver") return { control: null, boton: "o-revolver-2", texto: `Paso ${GUIA.paso + 1} de 6 · Toca «Girar revólver».` };
-  return { control: p.control, sentido: p.sentido(s), texto: enOcular ? `Paso ${GUIA.paso + 1} de 6 · ${p.texto}` : p.texto };
+  if (enOcular && p.control === "revolver") return { control: null, boton: "o-revolver-2", texto: `Paso ${GUIA.paso + 1} de ${PASOS.length} · Toca «Girar revólver».` };
+  return { control: p.control, sentido: p.sentido?.(s) ?? 0, texto: enOcular ? `Paso ${GUIA.paso + 1} de ${PASOS.length} · ${p.texto}` : p.texto };
 }
 function abrirGuia(v = true) {
   GUIA.activa = v;
   GUIA.paso = 0;
+  GUIA.marcados = 0;
   GUIA.usado = {};
+  if (v && !E.laminilla) { E.laminilla = true; sonar.vidrio(); }     // empezar otra vez: la laminilla regresa a la platina
   $("pasos").hidden = !v;
   $("b-guia").setAttribute("aria-pressed", String(v));
   if (v) { $("ficha").hidden = true; $("pista").hidden = true; }
@@ -647,6 +688,8 @@ function abrirGuia(v = true) {
 // Botón «Dibujo/Realista» de la fila: tocar cambia con un fundido corto; arrastrarlo de lado es el deslizador (mezcla).
 const ESTILO = { v: 0, boton: $("o-estilo"), anim: 0, arrastre: null, movio: false };
 const esFoto = () => !!MUESTRAS[E.muestra]?.soloFoto;   // la laminilla se ve con su foto real
+// sin laminilla en la platina: solo la luz que pasa (una «foto» vacía)
+const VACIA = { id: "vacia", soloFoto: true, vacia: true, fondo: ["#fbf6e8", "#efe6cf"], fondoR: "#fcf6e8", celulas: [], giro: 0, foto: { w: 1, h: 1, um: 1 } };
 document.addEventListener("foto-lista", () => cambio());
 function ponerEstilo(v, anim = false) {
   if (!anim && ESTILO.anim) { cancelAnimationFrame(ESTILO.anim); ESTILO.anim = 0; }
@@ -827,16 +870,16 @@ function pintarOculares() {
     const nitidez = Math.max(0.1, Math.exp(-s.d / (s.o.tol * 14)));   // muy lejos del foco: luz pareja (se «lava»)
     const m = muestra(E.muestra), dx = E.carroX * 1e6, dy = E.carroY * 1e6;
     const clave = [oc.campo.D, E.muestra, objActual(), dx.toFixed(1), dy.toFixed(1), nitidez.toFixed(3), s.blur.toFixed(2),
-      s.b.toFixed(3), s.c.toFixed(3), ESTILO.v, TEX.version, versionFotos, esFoto(), E.polvo, s.foco.toExponential(3), s.dof.toFixed(3)].join("|");
+      s.b.toFixed(3), s.c.toFixed(3), ESTILO.v, TEX.version, versionFotos, esFoto(), E.polvo, s.foco.toExponential(3), s.dof.toFixed(3), E.laminilla, E.mancha].join("|");
     if (animandoRev()) {                         // girando: se pinta al encajar (no se hornean los objetivos de paso)
       oc.clave = null; oc.campo.tMov = performance.now();   // y la precarga espera (hornear a media vuelta da tirones)
       vistas = oc.vistas ?? vistas; continue;
     }
     if (prendido && oc.clave !== clave) {
-      oc.vistas = oc.campo.pintar({ m, fov: s.o.fov, dx, dy, sigma: s.blur, lavado: 1 - nitidez, b: s.b, c: s.c, real: ESTILO.v, foto: esFoto(),
-        polvo: E.polvo, foco: s.o.aceite ? undefined : s.foco / s.o.tol, dof: s.dof });
+      oc.vistas = oc.campo.pintar({ m: E.laminilla ? m : VACIA, fov: s.o.fov, dx, dy, sigma: s.blur, lavado: 1 - nitidez, b: s.b, c: s.c, real: ESTILO.v,
+        foto: esFoto() || !E.laminilla, mancha: E.mancha, polvo: E.polvo, foco: s.o.aceite ? undefined : s.foco / s.o.tol, dof: s.dof });
       oc.clave = clave;
-    } else if (!prendido) { oc.vistas = contarVisibles(m, s.o.fov, dx, dy); oc.clave = null; }
+    } else if (!prendido) { oc.vistas = E.laminilla ? contarVisibles(m, s.o.fov, dx, dy) : 0; oc.clave = null; }
     vistas = oc.vistas;
   }
   actualizarBotonFoto();

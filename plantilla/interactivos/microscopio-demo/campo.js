@@ -362,6 +362,20 @@ export class CampoRapido {
     }
     return c;
   }
+  // huella de dedo en la lente del ocular: una zona grande lechosa y desenfocada, con arcos tenues de la huella
+  manchaDedo() {
+    if (this._mancha?.width === this.D) return this._mancha;
+    const D = this.D, c = this._mancha = lienzo(D), g = c.getContext("2d");
+    const x = D * 0.58, y = D * 0.42, r = D * 0.36;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, "rgba(238, 232, 214, .62)"); gr.addColorStop(0.6, "rgba(238, 232, 214, .38)"); gr.addColorStop(1, "rgba(238, 232, 214, 0)");
+    g.fillStyle = gr; g.fillRect(0, 0, D, D);
+    if (conFiltro) g.filter = `blur(${(D / 160).toFixed(1)}px)`;
+    g.strokeStyle = "rgba(255, 252, 240, .35)"; g.lineWidth = D / 90;
+    for (let k = 0; k < 7; k++) { g.beginPath(); g.ellipse(x, y + k * D * 0.012, r * (0.25 + k * 0.08), r * (0.18 + k * 0.06), -0.4, 0.3, 2.6); g.stroke(); }
+    g.filter = "none";
+    return c;
+  }
   vineta(m, real = false) {                            // la luz cae un poco hacia la orilla del campo
     const k = m.id + (real ? "|r" : "");
     let v = this.vinetas.get(k);
@@ -410,6 +424,7 @@ export class CampoRapido {
     g.globalCompositeOperation = "source-over";
     if (o.lavado > 0.002) { g.fillStyle = `rgba(246, 236, 207, ${o.lavado.toFixed(3)})`; g.fillRect(0, 0, D, D); }
     if (o.polvo && real > 0) { g.globalAlpha = real; g.drawImage(this.polvo(), 0, 0); g.globalAlpha = 1; }   // A3: no se mueve con el carro
+    if (o.mancha) g.drawImage(this.manchaDedo(), 0, 0);   // huella del dedo en la lente: no se mueve con el carro
     brilloContraste(g, D, o.b, o.c);
     return contarVisibles(o.m, o.fov, o.dx, o.dy);
   }

@@ -158,6 +158,10 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   mueven con el carro. (4) Halos: arriba del foco las orillas se ven con halo claro y abajo con halo oscuro (se invierte
   al pasar por el foco). (5) Donde se enciman células de mejilla o hay pliegues, la tinción se suma (multiplicar).
   Solo en Realista (Dibujo no cambia) y no con aceite. Rendimiento con CPU 4× (realista): carro p95 11–17 ms, foco 17 ms.
+- Cuidar al terminar (6 dic, estándar §4): Guíame pasa de 6 a 12 pasos. Después de 10×: bajar la platina, regresar
+  a 4×, quitar la laminilla (botón; desaparece en el 3D y el campo queda vacío), limpiar el ocular (botones «Papel para
+  lentes» y «Con el dedo»), bajar la luz y apagar. El dedo es el error: deja una mancha de huella borrosa en el campo
+  (`manchaDedo` en `campo.js`) hasta limpiarla con papel; el papel también quita el polvo del modo Realista.
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
   aumento) abre la tarjeta «Así se ve en la vida real»: foto, muestra · aumento · tinción, nota de la tinción y crédito.
   Esc, × o tocar fuera la cierran. Sirvieron de referencia de color para el modo Realista. Fotos en

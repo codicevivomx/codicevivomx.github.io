@@ -200,7 +200,27 @@ await evalua("__demo.irA(\"luz\", true)"); res.push({ ...(await probar("diafragm
 await pasoGuia("diafragma ajustado");
 await evalua("__demo.irA(\"revolver\", true)"); res.push({ ...(await probar("revolver", [130, 0], "E.rev")), vista: "guíame" });
 await w(800);
-await pasoGuia("10× (fin)");
+await pasoGuia("10× (sigue cuidar: baja la platina)");
+// B. cuidar al terminar: bajar platina, 4×, quitar laminilla, limpiar (el dedo deja mancha), bajar la luz y apagar
+await evalua("(() => { __demo.E.platina = __demo.E.macroCrudo = -0.01; __demo.E.micro = 0; __demo.cambio(); })()"); await w(400);
+await pasoGuia("platina abajo → regresa a 4×");
+await evalua("(() => { __demo.E.rev = __demo.E.revVis = 0; __demo.cambio(); })()"); await w(400);
+const accionesPaso = async () => JSON.parse(await evalua("JSON.stringify([...document.querySelectorAll('#paso-acciones button')].map((b) => b.textContent))"));
+const tocarAccion = (t) => evalua(`[...document.querySelectorAll('#paso-acciones button')].find((b) => b.textContent === ${JSON.stringify(t)}).click()`);
+const acc1 = await accionesPaso();
+res.push({ prueba: "cuidar: paso «Quita la laminilla» con su botón", paso: await evalua("__demo.paso()"), acciones: acc1, ok: (await evalua("__demo.paso()")) === 8 && acc1[0] === "Quitar la laminilla" });
+await tocarAccion("Quitar la laminilla"); await w(400);
+res.push({ prueba: "cuidar: la laminilla se quita (3D y campo)", laminilla: await evalua("__demo.E.laminilla"), paso: await evalua("__demo.paso()"), ok: (await evalua("__demo.E.laminilla")) === false && (await evalua("__demo.paso()")) === 9 });
+await tocarAccion("Con el dedo"); await w(400);
+const manchaOk = await evalua("__demo.E.mancha"), errMancha = await evalua("__demo.sesion?.().errores.mancha ?? -1");
+res.push({ prueba: "cuidar: tocar la lente con el dedo deja mancha (error contado)", mancha: manchaOk, errMancha, paso: await evalua("__demo.paso()"), ok: manchaOk === true && (await evalua("__demo.paso()")) === 9 });
+await evalua("__demo.abrirOcular(true)"); await w(700); await foto("cel-cuidar-mancha.png"); await evalua("__demo.cerrarOcular()"); await w(900);
+await tocarAccion("Papel para lentes"); await w(400);
+res.push({ prueba: "cuidar: el papel para lentes limpia mancha y polvo", mancha: await evalua("__demo.E.mancha"), polvo: await evalua("__demo.E.polvo"), paso: await evalua("__demo.paso()"), ok: (await evalua("__demo.E.mancha")) === false && (await evalua("__demo.E.polvo")) === false && (await evalua("__demo.paso()")) === 10 });
+await evalua("(() => { __demo.E.intensidad = 0.1; __demo.cambio(); })()"); await w(400);
+await evalua("document.getElementById('b-luz').click()"); await w(500);
+res.push({ prueba: "cuidar: luz baja y apagado → ¡Listo!", paso: await evalua("__demo.paso()"), texto: await evalua("document.getElementById('paso-num').textContent"), ok: (await evalua("__demo.paso()")) === 12 && (await evalua("document.getElementById('paso-num').textContent")) === "¡Listo!" });
+await foto("cel-cuidar-listo.png");
 await evalua("__demo.irA(\"completa\", true)"); await w(400); await foto("cel-guia-fin.png");
 await vista(1280, 720, false, "index.html?captura=inicio", "pc-guia-0.png");
 await evalua("document.getElementById(\"b-guia\").click()"); await w(600); await foto("pc-guia-1.png");

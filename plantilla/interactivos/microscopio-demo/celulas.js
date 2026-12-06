@@ -670,6 +670,7 @@ function pintarPliegue(ctx, D, m, s, vis, p, lim, dx, dy, pinta = m.pintar) {
 // Devuelve cuántas células (o estructuras) quedan cerca del campo: 0 = solo vidrio.
 // células cerca del campo (la guía avisa «solo se ve vidrio» con 0)
 export function contarVisibles(m, fov, dx = 0, dy = 0) {
+  if (m.vacia) return 0;
   if (m.soloFoto) {                          // foto: ¿el campo toca la foto?
     const f = m.foto, w = f.w * f.um / 2, h = f.h * f.um / 2;
     return Math.abs(dx) < w + fov / 2 && Math.abs(dy) < h + fov / 2 ? 1 : 0;
