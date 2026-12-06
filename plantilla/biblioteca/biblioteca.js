@@ -1,61 +1,75 @@
-// Biblioteca: arma las tarjetas desde catalogo.json (única fuente). Filtros por materia, grado y tipo, y búsqueda.
+// Biblioteca: arma la página desde catalogo.json (única fuente).
+//   · La pieza «destacado» (lista) va arriba, grande. Las demás listas, en «También listo».
+//   · Lo «próximamente» se muestra como mapa de lo que viene, por materia; no abre.
+//   · Búsqueda y filtros (materia, grado, tipo) sobre lo de abajo.
 // Las rutas del catálogo van desde la raíz del repo; esta página vive en plantilla/biblioteca/.
 const RAIZ = "../../";
 const $ = (s) => document.querySelector(s);
-const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const llano = (t) => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-const svg = (d) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const llano = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const svg = (d) => `<svg class="svg-i" viewBox="0 0 20 20" aria-hidden="true" focusable="false">${d}</svg>`;
 
 const ICONOS = {
   // materias
   "Biología": '<path d="M4 16C4 9 8 4 16 4c0 8-5 12-12 12z"/><path d="M4 16l7-7"/>',
   "Física": '<ellipse cx="10" cy="10" rx="8" ry="3.2"/><ellipse cx="10" cy="10" rx="8" ry="3.2" transform="rotate(60 10 10)"/><ellipse cx="10" cy="10" rx="8" ry="3.2" transform="rotate(120 10 10)"/>',
-  "Química": '<path d="M8 3h4M8.5 3v5L4 16a1 1 0 0 0 .9 1.5h10.2A1 1 0 0 0 16 16l-4.500-8V3"/><path d="M6.300 13h7.400"/>',
+  "Química": '<path d="M8 3h4M8.5 3v5L4 16a1 1 0 0 0 .9 1.5h10.2A1 1 0 0 0 16 16l-4.5-8V3"/><path d="M6.3 13h7.4"/>',
   // tipos
-  instrumento: '<path d="M11 3l3 1.500-3.500 7-3-1.500z"/><path d="M9 11.500l-1 2M5 17h10M7 17c0-2 1-3.500 3-3.500 2.500 0 4-1.500 4-4"/>',
-  herramienta: '<circle cx="10" cy="11.500" r="6"/><path d="M10 11.500V8M8 2.500h4M10 2.500v3"/>',
-  "lámina": '<rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 13l4-4 3 3 2.500-2.500L17 14"/>',
+  instrumento: '<path d="M11 3l3 1.5-3.5 7-3-1.5z"/><path d="M9 11.5l-1 2M5 17h10M7 17c0-2 1-3.5 3-3.5 2.5 0 4-1.5 4-4"/>',
+  herramienta: '<circle cx="10" cy="11.5" r="6"/><path d="M10 11.5V8M8 2.5h4M10 2.5v3"/>',
+  "lámina": '<rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 13l4-4 3 3 2.5-2.5L17 14"/>',
   reto: '<path d="M5 17V3M5 4h9l-2 3 2 3H5"/>',
+  // piezas (dibujo propio en el mapa)
+  microscopio: '<path d="M11 3l3 1.5-3.5 7-3-1.5z"/><path d="M9 11.5l-1 2M5 17h10M7 17c0-2 1-3.5 3-3.5 2.5 0 4-1.5 4-4"/>',
+  "microscopio-estereoscopico": '<path d="M6 3h3v5H6zM11 3h3v5h-3z"/><path d="M7.5 8v2.5h5V8M10 10.5V13M5 17h10M8 13h4v4H8z"/>',
+  "laminillas-nuevas": '<rect x="2.5" y="7" width="15" height="6" rx="1"/><circle cx="10" cy="10" r="1.8"/><path d="M5 7V5.5M15 7V5.5"/>',
+  cronometro: '<circle cx="10" cy="11.5" r="6"/><path d="M10 11.5V8M8 2.5h4M10 2.5v3M15 6l1.3-1.3"/>',
+  altimetro: '<circle cx="10" cy="10" r="7"/><path d="M10 10l3.5-3.5M10 4v1.5M16 10h-1.5M4 10h1.5"/>',
+  "caida-libre": '<path d="M4 8a6 4.5 0 0 1 12 0z"/><path d="M4 8l6 6 6-6M10 8v6"/><circle cx="10" cy="16" r="1.5"/>',
+  balanza: '<path d="M10 3v13M6 17h8M4 6h12"/><path d="M4 6l-2 5h4zM16 6l-2 5h4z"/>',
+  probeta: '<path d="M7.5 2.5h5M8.5 2.5v13a1.5 1.5 0 0 0 3 0v-13"/><path d="M8.5 9h3M6 17.5h8"/>',
+  mechero: '<path d="M8 17h4M7.5 17l1-8h3l1 8"/><path d="M10 7c-1.5-1.2-1.5-2.8 0-4.5 1.5 1.7 1.5 3.3 0 4.5z"/>',
   // otros
   flecha: '<path d="M5 10h10M11 6l4 4-4 4"/>',
-  reloj: '<circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.500 2"/>',
+  reloj: '<circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 2"/>',
 };
-const TIPO_NOMBRE = { instrumento: "Instrumento", herramienta: "Herramienta", "lámina": "Lámina", reto: "Reto" };
-const GRADO = (g) => `${g}.° de secundaria`;
+const TIPO = { instrumento: ["Instrumento", "Instrumentos"], herramienta: ["Herramienta", "Herramientas"], "lámina": ["Lámina", "Láminas"], reto: ["Reto", "Retos"] };
+const gradoTexto = (g) => `${g}.° de secundaria`;
 
 const estado = { materia: "", grado: "", tipo: "", texto: "" };
-let datos = { materias: [], tipos: [], piezas: [] };
+let datos = { materias: [], tipos: [], piezas: [], fuente: {} };
+
+function bloqueSep(p) {
+  const s = p.sep || {};
+  if (s.estado !== "verificado" || !s.contenido)
+    return `<p class="sep sep--pendiente"><span class="sep-etiqueta">Programa SEP · pendiente</span>Contenido por verificar.</p>`;
+  return `<p class="sep"><span class="sep-etiqueta">Programa SEP · ${esc(p.materia)}</span><span>${esc(s.contenido)}${s.pagina ? ` <span class="sep-pagina">(p. ${s.pagina})</span>` : ""}</span></p>`;
+}
+
+function pintarDestacado() {
+  const p = datos.piezas.find((x) => x.destacado && x.estado === "listo") || datos.piezas.find((x) => x.estado === "listo");
+  if (!p) { $("#destacado").hidden = true; return null; }
+  $("#destacado").innerHTML = `<article class="destacada" aria-labelledby="d-${esc(p.id)}">
+    <div class="destacada-imagen">${p.miniatura ? `<img src="${esc(RAIZ + p.miniatura)}" alt="" width="720" height="1008" decoding="async" fetchpriority="high">` : svg(ICONOS[p.id] || ICONOS[p.tipo])}</div>
+    <div class="destacada-texto">
+      <span class="estado-listo">Listo · ${esc(TIPO[p.tipo][0])} · ${esc(p.materia)}, ${esc(gradoTexto(p.grado))}</span>
+      <h2 id="d-${esc(p.id)}">${esc(p.titulo)}</h2>
+      <p class="destacada-desc">${esc(p.descripcion)}</p>
+      ${bloqueSep(p)}
+      <a class="boton-abrir" href="${esc(RAIZ + p.ruta)}">Abrir ${esc(p.titulo.replace(/^El /, "el "))}${svg(ICONOS.flecha)}</a>
+    </div></article>`;
+  return p;
+}
 
 function ficha(grupo, valor, texto, icono) {
-  return `<button type="button" class="ficha-f" data-grupo="${grupo}" data-valor="${esc(valor)}" aria-pressed="${estado[grupo] === String(valor)}">${icono ? svg(ICONOS[icono]) : ""}${esc(texto)}</button>`;
+  return `<button type="button" class="ficha-f" data-grupo="${grupo}" data-valor="${esc(valor)}" aria-pressed="${estado[grupo] === String(valor)}">${icono ? svg(icono) : ""}${esc(texto)}</button>`;
 }
 function pintarFiltros() {
-  const grados = [...new Set(datos.piezas.map((p) => p.grado))].sort();
-  $('[data-filtro="materia"]').innerHTML = ficha("materia", "", "Todas") + datos.materias.map((m) => ficha("materia", m, m, m)).join("");
+  const grados = [...new Set(datos.materias.map((m) => m.grado))].sort();
+  const tipos = datos.tipos.filter((t) => datos.piezas.some((p) => p.tipo === t)); // solo los que hay
+  $('[data-filtro="materia"]').innerHTML = ficha("materia", "", "Todas") + datos.materias.map((m) => ficha("materia", m.nombre, m.nombre, ICONOS[m.nombre])).join("");
   $('[data-filtro="grado"]').innerHTML = ficha("grado", "", "Todos") + grados.map((g) => ficha("grado", g, `${g}.°`)).join("");
-  $('[data-filtro="tipo"]').innerHTML = ficha("tipo", "", "Todos") + datos.tipos.map((t) => ficha("tipo", t, TIPO_NOMBRE[t] + "s", t)).join("");
-}
-
-function tarjeta(p) {
-  const pronto = p.estado === "próximamente" || !p.ruta;
-  const figura = /.svg$/.test(p.miniatura || "");
-  const img = p.miniatura
-    ? `<img src="${esc(RAIZ + p.miniatura)}" alt="" loading="lazy" decoding="async"${/\.svg$/.test(p.miniatura) ? "" : ' class="llena"'}>`
-    : `<span class="sin-imagen">${svg(ICONOS[p.tipo])}</span>`;
-  const sello = pronto ? '<span class="sello">Próximamente</span>' : p.estado === "vitrina" ? '<span class="sello">Vitrina</span>' : "";
-  const cuerpo = `
-    <div class="tarjeta-imagen${figura ? " figura" : ""}">${img}${sello}</div>
-    <div class="tarjeta-cuerpo">
-      <span class="tarjeta-tipo">${svg(ICONOS[p.tipo])}${TIPO_NOMBRE[p.tipo]}</span>
-      <h3>${esc(p.titulo)}</h3>
-      <p class="tarjeta-tema">${esc(p.temaSep)}</p>
-      <div class="tarjeta-pie"><span class="tarjeta-grado">${p.grado}.° sec.</span>
-        <span class="tarjeta-abrir">${pronto ? svg(ICONOS.reloj) + "Pronto" : "Abrir" + svg(ICONOS.flecha)}</span></div>
-    </div>`;
-  const nombre = `${TIPO_NOMBRE[p.tipo]}: ${p.titulo}. ${p.materia}, ${GRADO(p.grado)}.`;
-  return pronto
-    ? `<li><div class="tarjeta pronto" aria-disabled="true" aria-label="${esc(nombre)} Próximamente.">${cuerpo}</div></li>`
-    : `<li><a class="tarjeta" href="${esc(RAIZ + p.ruta)}" aria-label="${esc(nombre)} Abrir.">${cuerpo}</a></li>`;
+  $('[data-filtro="tipo"]').innerHTML = ficha("tipo", "", "Todos") + tipos.map((t) => ficha("tipo", t, TIPO[t][1], ICONOS[t])).join("");
 }
 
 function pasa(p) {
@@ -63,39 +77,63 @@ function pasa(p) {
   if (estado.grado && String(p.grado) !== estado.grado) return false;
   if (estado.tipo && p.tipo !== estado.tipo) return false;
   if (estado.texto) {
-    const pajar = llano([p.titulo, p.materia, p.temaSep, p.tipo, p.descripcion || "", p.estado].join(" "));
+    const pajar = llano([p.titulo, p.materia, p.sep?.contenido, TIPO[p.tipo][0], p.descripcion, gradoTexto(p.grado)].join(" "));
     if (!estado.texto.split(/\s+/).every((t) => pajar.includes(t))) return false;
   }
   return true;
 }
 
-function pintar() {
-  const ORDEN = { listo: 0, vitrina: 1, "próximamente": 2 };
-  const visibles = datos.piezas.filter(pasa);
-  $("#catalogo").innerHTML = datos.materias.map((m) => {
-    const de = visibles.filter((p) => p.materia === m).sort((a, b) => ORDEN[a.estado] - ORDEN[b.estado]);
+function piezaMapa(p) {
+  return `<li class="paso"><article class="pieza" aria-label="${esc(`${p.titulo}. ${TIPO[p.tipo][0]} de ${p.materia}, ${gradoTexto(p.grado)}. Próximamente.`)}">
+    <span class="pieza-icono">${svg(ICONOS[p.id] || ICONOS[p.tipo])}</span>
+    <div class="pieza-fila"><h4>${esc(p.titulo)}</h4><span class="pieza-tipo">${esc(TIPO[p.tipo][0])}</span></div>
+    <p class="pieza-desc">${esc(p.descripcion)}</p>
+    ${bloqueSep(p)}
+    <span class="pieza-pronto">${svg(ICONOS.reloj)}Próximamente</span>
+  </article></li>`;
+}
+
+function pintar(destacada) {
+  const visibles = datos.piezas.filter((p) => p !== destacada && pasa(p));
+  const listos = visibles.filter((p) => p.estado === "listo");
+  const pronto = visibles.filter((p) => p.estado !== "listo");
+
+  $("#listos").hidden = listos.length === 0;
+  $("#listos-lista").innerHTML = listos.map((p) => `<li><a class="tarjeta" href="${esc(RAIZ + p.ruta)}">
+    <span class="tarjeta-imagen">${p.miniatura ? `<img src="${esc(RAIZ + p.miniatura)}" alt="" loading="lazy" decoding="async">` : svg(ICONOS[p.id] || ICONOS[p.tipo])}</span>
+    <span class="tarjeta-cuerpo"><h3>${esc(p.titulo)}</h3><p>${esc(p.descripcion)}</p></span></a></li>`).join("");
+
+  $("#mapa").innerHTML = datos.materias.map((m) => {
+    const de = pronto.filter((p) => p.materia === m.nombre);
     if (!de.length) return "";
-    const grado = de[0].grado;
-    return `<section class="materia" aria-labelledby="m-${llano(m)}">
-      <div class="materia-cabeza"><span class="materia-icono">${svg(ICONOS[m])}</span><h2 id="m-${llano(m)}">${esc(m)}</h2>
-        <span class="materia-dato">${grado}.° · ${de.length} ${de.length === 1 ? "pieza" : "piezas"}</span></div>
-      <ul class="rejilla">${de.map(tarjeta).join("")}</ul></section>`;
+    return `<section class="ruta-materia" aria-labelledby="r-${llano(m.nombre)}">
+      <div class="ruta-cabeza"><span class="materia-icono">${svg(ICONOS[m.nombre])}</span><h3 id="r-${llano(m.nombre)}">${esc(m.nombre)}</h3>
+        <span class="ruta-grado">${m.grado}.° · ${de.length} ${de.length === 1 ? "pieza" : "piezas"}</span></div>
+      <ol class="ruta-lista">${de.map(piezaMapa).join("")}</ol></section>`;
   }).join("");
+
+  const total = datos.piezas.filter((p) => p !== destacada).length;
   $("#vacio").hidden = visibles.length > 0;
-  $("#cuenta").textContent = visibles.length === datos.piezas.length ? `${visibles.length} piezas` : `${visibles.length} de ${datos.piezas.length} piezas`;
+  $("#cuenta").textContent = visibles.length === total ? `${pronto.length} piezas en camino` : `${visibles.length} de ${total} piezas`;
   document.querySelectorAll(".ficha-f").forEach((b) => b.setAttribute("aria-pressed", String(estado[b.dataset.grupo] === b.dataset.valor)));
 }
 
-document.addEventListener("click", (e) => {
-  const b = e.target.closest(".ficha-f");
-  if (b) { estado[b.dataset.grupo] = b.dataset.valor; pintar(); return; }
-  if (e.target.closest("#limpiar")) { Object.assign(estado, { materia: "", grado: "", tipo: "", texto: "" }); $("#buscar").value = ""; pintar(); }
-});
-$("#buscar").addEventListener("input", (e) => { estado.texto = llano(e.target.value.trim()); pintar(); });
+function pintarFuente() {
+  const f = datos.fuente;
+  if (!f?.documento) return;
+  $("#fuente").innerHTML = `Contenidos tomados de: ${esc(f.autor)}, <cite>${esc(f.documento)}</cite>, ${esc(f.edicion.toLowerCase())}. ${esc(f.plan)}. <a href="${esc(f.url)}" rel="noopener">Documento oficial (PDF)</a>.`;
+}
 
 try {
   datos = await (await fetch("catalogo.json")).json();
-  pintarFiltros(); pintar();
+  const destacada = pintarDestacado();
+  pintarFiltros(); pintar(destacada); pintarFuente();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".ficha-f");
+    if (b) { estado[b.dataset.grupo] = b.dataset.valor; pintar(destacada); return; }
+    if (e.target.closest("#limpiar")) { Object.assign(estado, { materia: "", grado: "", tipo: "", texto: "" }); $("#buscar").value = ""; pintar(destacada); }
+  });
+  $("#buscar").addEventListener("input", (e) => { estado.texto = llano(e.target.value.trim()); pintar(destacada); });
 } catch (err) {
   $("#cuenta").textContent = "No se pudo cargar el catálogo.";
 }
