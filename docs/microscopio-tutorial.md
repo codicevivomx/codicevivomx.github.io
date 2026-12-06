@@ -131,6 +131,11 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   de CSS y mini ocular a la mitad. En el ocular, el 3D se dibuja solo cuando algo cambia (el realce de la guía pulsa a
   ~15 cuadros/s). La caja de la guía del ocular tiene alto fijo de 3 líneas: si cambiaba de alto, se recreaba el
   lienzo WebGL en cada cuadro. Medición: `node plantilla/modelos/microscopio/fuentes/medir-ocular.mjs` (CPU limitada 4×).
+- Foto real movible (5 dic): con «Foto real», arrastrar el campo recorre la foto en la misma dirección (invertida) y
+  a la misma velocidad aparente que el dibujo; tope suave en las orillas, sin mostrar vacío (vibra al llegar). El carro
+  no cambia: al volver a «Dibujo» sigue donde estaba. Fotos sin recortar a cuadrado (lado largo ≤ 1600 px); se
+  descargan solo al mover el deslizador. La ventana es el 60 % del lado corto (mín. 400 px): la de Zituba casi no se
+  mueve.
 - Estilos A/B (selector) y paleta añil y grana: de claude.ai.
 - Sin internet: `node plantilla/modelos/microscopio/fuentes/empaquetar-usb.mjs` → `Documents\microscopio-usb`
   (LEEME.txt para el maestro; Windows: «Abrir microscopio (Windows).bat», que levanta un servidor local con

@@ -645,7 +645,7 @@ function actualizarFoto() {                             // deslizador y crédito
   const hay = fotosDisponibles();
   FOTO.rango.setAttribute("aria-valuetext", !f ? (hay ? `Sin foto real a ${o.aum}×. Foto real disponible a ${hay}` : "Sin foto real para esta muestra")
     : v === 0 ? "Dibujo" : v === 1 ? "Foto real" : `${Math.round(v * 100)} % foto real`);
-  if (f && (!FOTO.img || !FOTO.img.src.endsWith(f.archivo))) {
+  if (f && v > 0 && (!FOTO.img || !FOTO.img.src.endsWith(f.archivo))) {   // se descarga solo al usarla
     const img = new Image();
     img.onload = () => { FOTO.clave = null; for (const oc of OCULARES) oc.clave = null; cambio(); };
     img.src = "fotos/" + f.archivo;
@@ -657,6 +657,37 @@ function actualizarFoto() {                             // deslizador y crédito
   else if (v === 0) c.textContent = "Desliza hacia «Foto real» para ver una foto de verdad.";
   else c.append(`Foto (${f.aumento_original}): ${f.autor} · `, enlace(f.licencia, f.licencia_url), " · ", enlace("Wikimedia Commons", f.enlace));
   return v;
+}
+
+// Foto movible: el carro desplaza una ventana dentro de la foto, en la misma dirección (invertida) y con la misma
+// velocidad aparente que el dibujo. Tope suave en las orillas, sin mostrar vacío; el carro no cambia, así que al volver
+// a «Dibujo» sigue donde estaba. Si la foto es apenas del tamaño del campo, se mueve lo poco que permite.
+const PAN = new Map();                                   // por foto: ancla del carro (µm), desplazamiento y si está en el tope
+function encuadreFoto(f, img, fov, dx, dy, activa) {
+  const W = img.naturalWidth, H = img.naturalHeight, corto = Math.min(W, H);
+  const lado = Math.min(corto, Math.max(corto * 0.6, 400));          // ventana (px de la foto) que llena el campo
+  const esc = lado / fov;                                              // px de la foto por µm de carro
+  let p = PAN.get(f.archivo);
+  if (!p) PAN.set(f.archivo, (p = { ax: dx, ay: dy, rx: 0, ry: 0, activa: false, tope: false }));
+  if (activa && !p.activa) { p.ax = dx - p.rx / esc; p.ay = dy - p.ry / esc; }   // al volver a la foto: donde se quedó
+  p.activa = activa;
+  const eje = (d, a, lim) => {                         // tope duro: el carro sigue, la foto se queda en la orilla
+    let raw = (d - a) * esc;
+    if (Math.abs(raw) > lim) { raw = Math.sign(raw) * lim; a = d - raw / esc; }
+    return [raw, a];
+  };
+  const hx = Math.max(0, (W - lado) / 2), hy = Math.max(0, (H - lado) / 2);
+  [p.rx, p.ax] = eje(dx, p.ax, hx);
+  [p.ry, p.ay] = eje(dy, p.ay, hy);
+  const suave = (raw, lim) => {                        // tope suave: frena en el último tramo y nunca llega al borde
+    const k = Math.min(lado * 0.08, lim * 0.5), a = Math.abs(raw), u = lim - k;
+    if (k <= 0) return 0;
+    return a <= u ? raw : Math.sign(raw) * (u + k * (1 - Math.exp(-(a - u) / k)));
+  };
+  const tope = (hx > 0 && Math.abs(p.rx) >= hx - 1e-6) || (hy > 0 && Math.abs(p.ry) >= hy - 1e-6);
+  if (activa && tope && !p.tope) vibrar(8);
+  p.tope = tope;
+  return { lado, cx: suave(p.rx, hx), cy: suave(p.ry, hy) };
 }
 
 let guiaActual = { control: null };
@@ -676,10 +707,12 @@ function pintarOculares() {
     const foto = alfaFoto > 0 && FOTO.img && FOTO.img.complete && FOTO.img.naturalWidth ? FOTO.img : null;
     const nitidez = Math.max(0.1, Math.exp(-s.d / (s.o.tol * 14)));   // muy lejos del foco: luz pareja (se «lava»)
     const m = muestra(E.muestra), dx = E.carroX * 1e6, dy = E.carroY * 1e6;
+    const ventana = foto ? encuadreFoto(fotoActual(), foto, s.o.fov, dx, dy, true) : null;
+    if (i === 1 && !foto && FOTO.img && fotoActual() && PAN.get(fotoActual().archivo)) PAN.get(fotoActual().archivo).activa = false;
     const clave = [oc.campo.D, E.muestra, objActual(), dx.toFixed(1), dy.toFixed(1), nitidez.toFixed(3), s.blur.toFixed(2),
-      s.b.toFixed(3), s.c.toFixed(3), foto ? foto.src : "", alfaFoto].join("|");
+      s.b.toFixed(3), s.c.toFixed(3), foto ? foto.src : "", alfaFoto, ventana ? ventana.cx.toFixed(1) + "," + ventana.cy.toFixed(1) : ""].join("|");
     if (prendido && oc.clave !== clave) {
-      oc.vistas = oc.campo.pintar({ m, fov: s.o.fov, dx, dy, sigma: s.blur, lavado: 1 - nitidez, b: s.b, c: s.c, foto, alfaFoto });
+      oc.vistas = oc.campo.pintar({ m, fov: s.o.fov, dx, dy, sigma: s.blur, lavado: 1 - nitidez, b: s.b, c: s.c, foto, alfaFoto, ventana });
       oc.clave = clave;
     } else if (!prendido) { oc.vistas = contarVisibles(m, s.o.fov, dx, dy); oc.clave = null; }
     vistas = oc.vistas;
@@ -1189,6 +1222,7 @@ if (captura) {
   window.__registro = [];
   window.__demo = {
     E, cambio,
+    encuadre: () => { const f = fotoActual(), p = f && PAN.get(f.archivo); return p ? { rx: +p.rx.toFixed(2), ry: +p.ry.toFixed(2), tope: p.tope } : null; },
     baldosas: () => OCULARES.map((oc) => oc.campo?.dibujadas ?? 0),   // baldosas dibujadas (mini, grande)
     pantallaControl(control, i = 0) {          // centro en pantalla de la zona de toque de un control
       const z = zonas.filter((x) => x.userData.control === control)[i];

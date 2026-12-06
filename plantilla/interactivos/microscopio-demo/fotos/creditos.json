@@ -1,5 +1,5 @@
 {
-  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo el 5 dic 2026. Cambios hechos aquí: recorte cuadrado, reducción a 800 px (288 px la de cebolla 40×) y conversión a webp (sin metadatos EXIF).",
+  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026). Cambios hechos aquí: recorte (orillas, barras de escala o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro.",
   "fotos": {
     "cebolla-10x": {
       "archivo": "cebolla-10x.webp",
@@ -10,7 +10,7 @@
       "enlace": "https://commons.wikimedia.org/wiki/File:Living_cells_of_onion_epidermis_(33605021164).jpg",
       "aumento_original": "120×",
       "tincion": "sin teñir (no es lugol)",
-      "cambios": "recorte cuadrado centrado, 800 px, webp"
+      "cambios": "foto completa, 1600×902 px, webp"
     },
     "cebolla-40x": {
       "archivo": "cebolla-40x.webp",
@@ -21,7 +21,7 @@
       "enlace": "https://commons.wikimedia.org/wiki/File:Zwiebelkern_400_jod.JPG",
       "aumento_original": "400×",
       "tincion": "yodo (lugol)",
-      "cambios": "recorte cuadrado sin la orilla blanca, webp; original de solo 352×288 px",
+      "cambios": "recorte sin la orilla blanca, webp; original de solo 352×288 px (se mueve poco)",
       "nota": "Doble licencia GFDL / CC BY-SA 3.0: se usa CC BY-SA 3.0."
     },
     "mejilla-40x": {
@@ -33,7 +33,7 @@
       "enlace": "https://commons.wikimedia.org/wiki/File:Human_Cheek_Cells_(Methylene_Blue_Stain).jpg",
       "aumento_original": "400×",
       "tincion": "azul de metileno",
-      "cambios": "recorte cuadrado centrado, 800 px, webp (sin datos GPS del original)"
+      "cambios": "foto completa, webp (sin datos GPS del original)"
     },
     "hoja-10x": {
       "archivo": "hoja-10x.webp",
@@ -44,7 +44,7 @@
       "enlace": "https://commons.wikimedia.org/wiki/File:Phaseolus_coccineus_leaf_epidermis_and_stomata_100x.jpg",
       "aumento_original": "100×",
       "tincion": "sin teñir; impresión de la epidermis en gel (no la hoja misma)",
-      "cambios": "recorte cuadrado a la derecha (quita la barra de escala), 800 px, webp"
+      "cambios": "recorte sin el 22 % izquierdo (quita la barra de escala), 1600 px, webp"
     },
     "hoja-40x": {
       "archivo": "hoja-40x.webp",
@@ -55,7 +55,7 @@
       "enlace": "https://commons.wikimedia.org/wiki/File:Phaseolus_coccineus_Leaf_epidermis_print_with_stomata_400x.jpg",
       "aumento_original": "400×",
       "tincion": "sin teñir; impresión de la epidermis en gel (no la hoja misma)",
-      "cambios": "recorte cuadrado a la izquierda (quita la barra de escala), 800 px, webp"
+      "cambios": "recorte sin el 17 % derecho (quita la barra de escala), 1600 px, webp"
     }
   },
   "faltan": {

@@ -248,6 +248,26 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   res.push({ prueba: "foto real: hoja 4× dice 10× y 40×", ...f, ok: f.credito === "Foto real disponible a 10× y 40×." });
   f = await fotoEstado("hoja", 1, 0.5);
   res.push({ prueba: "foto real: hoja 10× a la mitad", ...f, ok: f.cambio > 1 && f.valor === 0.5 && f.enlaces === 2 });
+  // foto movible: el carro recorre la foto (misma dirección que el dibujo), con tope suave sin mostrar vacío; al volver
+  // a «Dibujo» el carro sigue donde estaba
+  await abrir(412, 915, true, "index.html?captura=ocular&m=hoja&k=1");
+  await evalua(`(() => { const r = document.getElementById("o-foto"); r.value = 1; r.dispatchEvent(new Event("input")); })()`); await w(1500);
+  const mover = async (d) => { await evalua(`(() => { __demo.E.carroX += ${d}; __demo.cambio(); })()`); await w(150); };
+  const e0 = JSON.parse(await evalua("JSON.stringify(__demo.encuadre())"));
+  await mover(0.0002);
+  const e1 = JSON.parse(await evalua("JSON.stringify(__demo.encuadre())"));
+  res.push({ prueba: "foto movible: el carro desplaza la foto en el mismo sentido", antes: e0, despues: e1, ok: e1.rx > e0.rx + 50 });
+  for (let i = 0; i < 12; i++) await mover(0.0004);
+  const e2 = JSON.parse(await evalua("JSON.stringify(__demo.encuadre())"));
+  const orilla = await evalua(`(() => { const c = document.getElementById("campo"), g = c.getContext("2d"), n = Math.round(c.width * 0.04), d = g.getImageData(c.width - n, c.height * 0.4, n, c.height * 0.2).data; let a = 0, m = 0; for (let i = 0; i < d.length; i += 4) { a += d[i + 3]; m += d[i] + d[i + 1] + d[i + 2]; } return { alfa: +(a / (d.length / 4)).toFixed(1), luz: +(m / (d.length / 4) / 3).toFixed(1) }; })()`);
+  res.push({ prueba: "foto movible: tope en la orilla sin vacío", encuadre: e2, orilla, ok: e2.tope && orilla.alfa > 250 && orilla.luz > 40 });
+  await foto("cel-foto-tope.png");
+  await mover(-0.0002);
+  const e3 = JSON.parse(await evalua("JSON.stringify(__demo.encuadre())"));
+  res.push({ prueba: "foto movible: al regresar responde de inmediato", tope: e2.rx, ahora: e3.rx, ok: e3.rx < e2.rx - 50 });
+  const carro = await evalua("__demo.E.carroX");
+  await evalua(`(() => { const r = document.getElementById("o-foto"); r.value = 0; r.dispatchEvent(new Event("input")); })()`); await w(400);
+  res.push({ prueba: "foto movible: al volver a «Dibujo» el carro sigue donde estaba", ok: (await evalua("__demo.E.carroX")) === carro });
   // caché del campo: mover el carro dentro de lo ya dibujado no vuelve a dibujar células, solo desplaza el bitmap
   await abrir(412, 915, true, "index.html?captura=ocular&m=hoja&k=1");
   await w(500);

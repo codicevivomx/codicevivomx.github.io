@@ -33,14 +33,20 @@ function piramide(base, niveles = []) {
   return niveles;
 }
 
-// dibuja la pirámide con un desenfoque de «sigma» px: mezcla los 2 niveles vecinos
-function conDesenfoque(g, niveles, sigma, x, y, w, h, alfa = 1) {
+// dibuja la pirámide con un desenfoque de «sigma» px: mezcla los 2 niveles vecinos. src (opcional): el trozo de la
+// imagen base que se dibuja { x, y, w, h } (en px del nivel 0)
+function conDesenfoque(g, niveles, sigma, x, y, w, h, alfa = 1, src = null) {
   let n = 0;
   while (n + 1 < NIVELES && SIGMAS[n + 1] <= sigma) n++;
   const f = n + 1 < NIVELES ? (sigma - SIGMAS[n]) / (SIGMAS[n + 1] - SIGMAS[n]) : 0;
+  const pon = (c) => {
+    if (!src) return g.drawImage(c, x, y, w, h);
+    const k = c.width / niveles[0].width;
+    g.drawImage(c, src.x * k, src.y * k, src.w * k, src.h * k, x, y, w, h);
+  };
   g.globalAlpha = alfa;
-  g.drawImage(niveles[n], x, y, w, h);
-  if (f > 0.02) { g.globalAlpha = alfa * f; g.drawImage(niveles[n + 1], x, y, w, h); }
+  pon(niveles[n]);
+  if (f > 0.02) { g.globalAlpha = alfa * f; pon(niveles[n + 1]); }
   g.globalAlpha = 1;
 }
 
@@ -129,17 +135,23 @@ export class CampoRapido {
     this.vinetas.set(m.id, v);
     return v;
   }
-  piramideFoto(img) {
-    let p = this.fotos.get(img.src);
+  // la foto entera, escalada UNA vez para que la ventana (lado «ventana» en px de la foto) llene el campo, con su
+  // pirámide de desenfoque; cada cuadro solo se recorta la ventana (moverla no cuesta)
+  piramideFoto(img, ventana) {
+    const clave = img.src + "|" + ventana;
+    let p = this.fotos.get(clave);
     if (p) return p;
-    const base = lienzo(this.D), g = base.getContext("2d");
+    const k = Math.min(1, this.D / ventana);            // nunca más grande que la foto original
+    const base = lienzo(Math.max(2, Math.round(img.naturalWidth * k)), Math.max(2, Math.round(img.naturalHeight * k))), g = base.getContext("2d");
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
-    g.drawImage(img, 0, 0, this.D, this.D);
-    p = piramide(base, []);
-    this.fotos.set(img.src, p);
+    g.drawImage(img, 0, 0, base.width, base.height);
+    p = { niveles: piramide(base, []), k };
+    this.fotos.clear();                                 // basta la foto en uso
+    this.fotos.set(clave, p);
     return p;
   }
-  // o: { m, fov, dx, dy (µm), sigma (desenfoque, en «px de 300»), lavado (0‥1), b, c, foto: Image|null, alfaFoto }
+  // o: { m, fov, dx, dy (µm), sigma (desenfoque, en «px de 300»), lavado (0‥1), b, c, foto: Image|null, alfaFoto,
+  //      ventana: { lado, cx, cy } (px de la foto: lado de la ventana y su centro respecto al centro de la foto) }
   pintar(o) {
     const D = this.D, P = this.P, W = D + 2 * P, g = this.g;
     this.componer(o.m, o.fov, o.dx, o.dy);
@@ -153,7 +165,11 @@ export class CampoRapido {
     g.drawImage(this.vineta(o.m), 0, 0);
     g.globalCompositeOperation = "source-over";
     if (o.lavado > 0.002) { g.fillStyle = `rgba(246, 236, 207, ${o.lavado.toFixed(3)})`; g.fillRect(0, 0, D, D); }
-    if (o.foto && o.alfaFoto > 0) conDesenfoque(g, this.piramideFoto(o.foto), sigma, 0, 0, D, D, o.alfaFoto);
+    if (o.foto && o.alfaFoto > 0) {
+      const v = o.ventana, p = this.piramideFoto(o.foto, v.lado), lado = v.lado * p.k;
+      const src = { x: (o.foto.naturalWidth / 2 + v.cx) * p.k - lado / 2, y: (o.foto.naturalHeight / 2 + v.cy) * p.k - lado / 2, w: lado, h: lado };
+      conDesenfoque(g, p.niveles, sigma, 0, 0, D, D, o.alfaFoto, src);
+    }
     brilloContraste(g, D, o.b, o.c);
     return contarVisibles(o.m, o.fov, o.dx, o.dy);
   }
