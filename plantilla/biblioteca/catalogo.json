@@ -1,5 +1,5 @@
 {
-  "nota": "Catálogo de la Biblioteca: única fuente de la página plantilla/biblioteca/. Solo sale como «listo» lo que cumple docs/estandar-instrumentos.md; lo demás es «próximamente» (no abre). «ruta» y «miniatura» van desde la raíz del repo. «sep.contenido» copia sin cambios el texto del Contenido en el programa oficial (ver «fuente»); «sep.pagina» es la página del PDF donde aparece con sus Procesos de desarrollo de aprendizaje. Si no se pudo ligar a un Contenido con certeza, «sep.estado» es «pendiente» y «contenido» queda vacío.",
+  "nota": "Catálogo de la Biblioteca: única fuente de la página plantilla/biblioteca/. Solo sale como «listo» lo que cumple docs/estandar-instrumentos.md; lo demás es «próximamente» (no abre). «ruta» y «miniatura» van desde la raíz del repo. «sep.contenido» copia sin cambios el texto del Contenido en el programa oficial (ver «fuente»); «sep.pagina» es la página del PDF donde aparece con sus Procesos de desarrollo de aprendizaje. «marca» es el nombre que muestra la página (solo aquí). «filtrosVisibles»: los filtros que se ven (grado y tipo siguen en el código, ocultos mientras haya pocas piezas). Si no se pudo ligar a un Contenido con certeza, «sep.estado» es «pendiente» y «contenido» queda vacío.",
   "fuente": {
     "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6",
     "plan": "Plan de Estudios 2022 · Fase 6 (secundaria) · Campo formativo Saberes y Pensamiento Científico",
@@ -8,6 +8,8 @@
     "url": "https://educacionbasica.sep.gob.mx/wp-content/uploads/2024/06/Programa_Sintetico_Fase_6.pdf",
     "consultado": "2026-12-06"
   },
+  "marca": "Códice Vivo",
+  "filtrosVisibles": ["materia"],
   "materias": [
     { "nombre": "Biología", "grado": 1 },
     { "nombre": "Física", "grado": 2 },
@@ -53,8 +55,7 @@
       "ruta": "", "miniatura": "" },
     { "id": "mechero", "titulo": "Mechero de Bunsen", "materia": "Química", "grado": 3, "tipo": "instrumento", "estado": "próximamente",
       "descripcion": "Enciéndelo con seguridad y regula la flama con el paso del aire.",
-      "sep": { "contenido": "", "pagina": null, "estado": "pendiente",
-        "nota": "El programa no nombra el mechero. Candidatos: métodos de separación como la evaporación (p. 69) o las reacciones químicas con absorción o desprendimiento de calor (p. 71). Falta decidir cuál." },
+      "sep": { "contenido": "Las reacciones químicas: manifestaciones, propiedades e interpretación de las ecuaciones químicas con base en la Ley de conservación de la materia, así como la absorción o desprendimiento de energía en forma de calor.", "pagina": 71, "estado": "verificado" },
       "ruta": "", "miniatura": "" }
   ]
 }

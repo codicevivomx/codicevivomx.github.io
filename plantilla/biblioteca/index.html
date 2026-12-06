@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#14161b">
-<title>Biblioteca · Códice Vivo</title>
+<title>Biblioteca</title>
 <meta name="description" content="Instrumentos interactivos de Biología, Física y Química para secundaria, alineados al programa de la SEP. Ábrelos directo.">
 <link rel="icon" href="../../assets/logo/codice-vivo-icono.svg" type="image/svg+xml">
 <link rel="preload" href="../interactivos/microscopio-demo/fuentes/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,7 +19,8 @@
 
 <header class="cabecera">
   <div class="ancho cabecera-fila">
-    <a class="marca" href="../../" aria-label="Códice Vivo, inicio"><span class="marca-punto" aria-hidden="true"></span>Códice Vivo</a>
+    <!-- el nombre de la marca sale de «marca» en catalogo.json (un solo lugar) -->
+    <a class="marca" href="../../"><span class="marca-punto" aria-hidden="true"></span><span data-marca></span></a>
     <span class="cabecera-dato">Secundaria · Programa SEP 2022</span>
   </div>
 </header>
@@ -48,12 +49,12 @@
       <label class="buscar">
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>
         <span class="solo-lector">Buscar en la biblioteca</span>
-        <input id="buscar" type="search" placeholder="Buscar: balanza, célula, medidas…" autocomplete="off" spellcheck="false">
+        <input id="buscar" type="search" placeholder="Buscar: balanza, calor, medidas…" autocomplete="off" spellcheck="false">
       </label>
       <div class="filtros" aria-label="Filtros">
-        <div class="filtro" role="group" aria-labelledby="f-materia"><span class="filtro-nombre" id="f-materia">Materia</span><div class="fichas" data-filtro="materia"></div></div>
-        <div class="filtro" role="group" aria-labelledby="f-grado"><span class="filtro-nombre" id="f-grado">Grado</span><div class="fichas" data-filtro="grado"></div></div>
-        <div class="filtro" role="group" aria-labelledby="f-tipo"><span class="filtro-nombre" id="f-tipo">Tipo</span><div class="fichas" data-filtro="tipo"></div></div>
+        <div class="filtro" role="group" aria-labelledby="f-materia" data-grupo-filtro="materia"><span class="filtro-nombre" id="f-materia">Materia</span><div class="fichas" data-filtro="materia"></div></div>
+        <div class="filtro" role="group" aria-labelledby="f-grado" data-grupo-filtro="grado"><span class="filtro-nombre" id="f-grado">Grado</span><div class="fichas" data-filtro="grado"></div></div>
+        <div class="filtro" role="group" aria-labelledby="f-tipo" data-grupo-filtro="tipo"><span class="filtro-nombre" id="f-tipo">Tipo</span><div class="fichas" data-filtro="tipo"></div></div>
       </div>
     </div>
 

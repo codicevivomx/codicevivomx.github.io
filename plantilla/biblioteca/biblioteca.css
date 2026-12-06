@@ -89,21 +89,30 @@ button, input { font-family: var(--ui); }
 .materia-icono svg { width: 20px; height: 20px; }
 .ruta-cabeza h3 { font-size: 19px; line-height: 1.15; font-weight: 700; }
 .ruta-grado { margin-left: auto; color: var(--tinta-3); font-size: 13px; font-weight: 600; white-space: nowrap; }
-.ruta-lista { position: relative; list-style: none; margin: 0; padding: 0 0 0 18px; display: grid; gap: 10px; }
-.ruta-lista::before { content: ""; position: absolute; left: 5px; top: 18px; bottom: 18px; border-left: 2px dashed var(--anil-suave); }
+.ruta-lista { position: relative; list-style: none; margin: 0; padding: 0 0 0 18px; display: grid; gap: 8px; }
+.ruta-lista::before { content: ""; position: absolute; left: 5px; top: 16px; bottom: 16px; border-left: 2px dashed var(--anil-suave); }
 .paso { position: relative; }
-.paso::before { content: ""; position: absolute; left: -18px; top: 18px; width: 12px; height: 12px; border-radius: 50%; background: var(--crema); border: 2px solid var(--tinta-3); }
-.pieza { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; padding: 12px; border-radius: 14px; border: 1px dashed rgba(255,255,255,.16); background: var(--tarjeta); }
-.pieza-icono { grid-row: span 3; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; border: 1px dashed rgba(255,255,255,.16); color: var(--tinta-3); }
-.pieza-icono svg { width: 22px; height: 22px; }
+.paso::before { content: ""; position: absolute; left: -18px; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: var(--crema); border: 2px solid var(--tinta-3); }
+/* tarjeta compacta (details): se despliega al tocarla */
+.pieza { border-radius: 12px; border: 1px dashed rgba(255,255,255,.16); background: var(--tarjeta); }
+.pieza summary { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 2px 12px; align-items: start; padding: 10px 12px; min-height: 44px;
+  list-style: none; cursor: pointer; border-radius: 12px; touch-action: manipulation; }
+.pieza summary::-webkit-details-marker { display: none; }
+@media (hover: hover) { .pieza summary:hover { background: rgba(255,255,255,.03); } }
+.pieza-icono { grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; border: 1px dashed rgba(255,255,255,.16); color: var(--tinta-3); }
+.pieza-icono svg { width: 20px; height: 20px; }
 .pieza-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
-.pieza h4 { margin: 0; font-size: 16px; line-height: 1.25; font-weight: 700; color: var(--tinta); overflow-wrap: anywhere; }
-.pieza-tipo { color: var(--tinta-3); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
-.pieza-desc { color: var(--tinta-2); font-size: 14px; line-height: 1.4; }
-.pieza .sep { grid-column: 2; margin-top: 4px; padding: 6px 0 0 10px; font-size: 13px; }
+.pieza-nombre { font-size: 16px; line-height: 1.25; font-weight: 700; color: var(--tinta); min-width: 0; overflow-wrap: anywhere; }
+.pieza-sep { display: inline-flex; align-items: center; gap: 2px; flex: none; color: var(--tinta-3); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.pieza-sep svg { width: 14px; height: 14px; transition: transform .15s; }
+.pieza[open] .pieza-sep svg { transform: rotate(180deg); }
+.pieza-sep--pendiente { color: var(--coral); }
+.pieza-desc { color: var(--tinta-2); font-size: 14px; line-height: 1.35; }
+.pieza-mas { display: grid; gap: 8px; padding: 0 12px 12px 60px; }
+.pieza-meta { display: inline-flex; align-items: center; gap: 6px; color: var(--tinta-3); font-size: 12px; font-weight: 600; }
+.pieza-meta svg { width: 14px; height: 14px; flex: none; }
+.pieza .sep { padding: 4px 0 2px 10px; font-size: 13px; }
 .sep--pendiente .sep-etiqueta { color: var(--coral); }
-.pieza-pronto { grid-column: 2; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--tinta-3); font-size: 12px; font-weight: 600; }
-.pieza-pronto svg { width: 14px; height: 14px; }
 
 /* también listo (cuando haya más de una pieza que cumpla el estándar) */
 .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; }

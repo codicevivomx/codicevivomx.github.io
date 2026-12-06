@@ -32,6 +32,7 @@ const ICONOS = {
   // otros
   flecha: '<path d="M5 10h10M11 6l4 4-4 4"/>',
   reloj: '<circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 2"/>',
+  abajo: '<path d="M6 8l4 4 4-4"/>',
 };
 const TIPO = { instrumento: ["Instrumento", "Instrumentos"], herramienta: ["Herramienta", "Herramientas"], "lámina": ["Lámina", "Láminas"], reto: ["Reto", "Retos"] };
 const gradoTexto = (g) => `${g}.° de secundaria`;
@@ -83,14 +84,21 @@ function pasa(p) {
   return true;
 }
 
+// Tarjeta compacta: ícono, nombre, descripción y etiqueta «SEP · p. NN». Al tocarla se despliega el texto oficial.
 function piezaMapa(p) {
-  return `<li class="paso"><article class="pieza" aria-label="${esc(`${p.titulo}. ${TIPO[p.tipo][0]} de ${p.materia}, ${gradoTexto(p.grado)}. Próximamente.`)}">
-    <span class="pieza-icono">${svg(ICONOS[p.id] || ICONOS[p.tipo])}</span>
-    <div class="pieza-fila"><h4>${esc(p.titulo)}</h4><span class="pieza-tipo">${esc(TIPO[p.tipo][0])}</span></div>
-    <p class="pieza-desc">${esc(p.descripcion)}</p>
-    ${bloqueSep(p)}
-    <span class="pieza-pronto">${svg(ICONOS.reloj)}Próximamente</span>
-  </article></li>`;
+  const s = p.sep || {}, ok = s.estado === "verificado" && s.contenido;
+  const etiqueta = ok ? `SEP · p. ${s.pagina}` : "SEP · pendiente";
+  return `<li class="paso"><details class="pieza">
+    <summary aria-label="${esc(`${p.titulo}. ${p.descripcion} Próximamente. ${ok ? `Programa SEP, página ${s.pagina}` : "Contenido SEP pendiente"}. Toca para ver el contenido.`)}">
+      <span class="pieza-icono">${svg(ICONOS[p.id] || ICONOS[p.tipo])}</span>
+      <span class="pieza-fila"><span class="pieza-nombre">${esc(p.titulo)}</span><span class="pieza-sep${ok ? "" : " pieza-sep--pendiente"}">${esc(etiqueta)}${svg(ICONOS.abajo)}</span></span>
+      <span class="pieza-desc">${esc(p.descripcion)}</span>
+    </summary>
+    <div class="pieza-mas">
+      <p class="pieza-meta">${svg(ICONOS.reloj)}Próximamente · ${esc(TIPO[p.tipo][0])} · ${esc(gradoTexto(p.grado))}</p>
+      ${bloqueSep(p)}
+    </div>
+  </details></li>`;
 }
 
 function pintar(destacada) {
@@ -118,6 +126,19 @@ function pintar(destacada) {
   document.querySelectorAll(".ficha-f").forEach((b) => b.setAttribute("aria-pressed", String(estado[b.dataset.grupo] === b.dataset.valor)));
 }
 
+// Marca: un solo lugar (catalogo.json → «marca»)
+function pintarMarca() {
+  const m = datos.marca || "";
+  document.title = m ? `Biblioteca · ${m}` : "Biblioteca";
+  document.querySelectorAll("[data-marca]").forEach((e) => { e.textContent = m; });
+  document.querySelector(".marca")?.setAttribute("aria-label", `${m}, inicio`);
+}
+// Filtros que se ven (catalogo.json → «filtrosVisibles»); los demás siguen en el código, ocultos
+function mostrarFiltros() {
+  const ver = datos.filtrosVisibles || ["materia", "grado", "tipo"];
+  document.querySelectorAll("[data-grupo-filtro]").forEach((e) => { e.hidden = !ver.includes(e.dataset.grupoFiltro); });
+}
+
 function pintarFuente() {
   const f = datos.fuente;
   if (!f?.documento) return;
@@ -126,6 +147,7 @@ function pintarFuente() {
 
 try {
   datos = await (await fetch("catalogo.json")).json();
+  pintarMarca(); mostrarFiltros();
   const destacada = pintarDestacado();
   pintarFiltros(); pintar(destacada); pintarFuente();
   document.addEventListener("click", (e) => {

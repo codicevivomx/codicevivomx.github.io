@@ -33,6 +33,14 @@ revisa(!!(cat.fuente?.documento && cat.fuente?.url && cat.fuente?.edicion), "cit
 revisa(cat.piezas.every((p) => p.sep && (p.sep.estado === "pendiente" ? !p.sep.contenido : p.sep.estado === "verificado" && p.sep.contenido && p.sep.pagina)),
   "cada pieza tiene contenido SEP verificado (con página) o marcado como pendiente");
 revisa(!/cantidad de movimiento/i.test(JSON.stringify(cat)), "sin «cantidad de movimiento»");
+revisa(cat.piezas.find((p) => p.id === "mechero")?.sep.pagina === 71 && /^Las reacciones químicas: .*absorción o desprendimiento de energía en forma de calor.$/.test(cat.piezas.find((p) => p.id === "mechero").sep.contenido),
+  "mechero: reacciones químicas con calor (p. 71)");
+revisa(typeof cat.marca === "string" && cat.marca.length > 0, "la marca está en el catálogo");
+{ // la marca sale de un solo lugar: no aparece escrita en la página, el JS ni el CSS
+  const marca = cat.marca, en = ["index.html", "biblioteca.js", "biblioteca.css"].filter((f) => readFileSync(join(AQUI, "..", f), "utf8").includes(marca));
+  revisa(en.length === 0, "la marca no está repetida en otros archivos" + (en.length ? ": " + en.join(", ") : ""));
+}
+revisa(JSON.stringify(cat.filtrosVisibles) === '["materia"]', "filtros visibles: solo Materia");
 
 // ---------- 2. La página ----------
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json",
@@ -89,7 +97,7 @@ const ENCIMADO = `(() => {
   if (document.documentElement.scrollWidth > innerWidth) malos.push("desborde horizontal " + document.documentElement.scrollWidth + " > " + innerWidth);
   const toca = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
   const grupos = [[".destacada", ".destacada-imagen, .estado-listo, .destacada h2, .destacada-desc, .destacada .sep, .boton-abrir"],
-    [".pieza", ".pieza-icono, .pieza h4, .pieza-tipo, .pieza-desc, .pieza .sep, .pieza-pronto"],
+    [".pieza summary", ".pieza-icono, .pieza-nombre, .pieza-sep, .pieza-desc"], [".pieza-mas", ".pieza-meta, .sep"],
     [".ruta-cabeza", ".materia-icono, h3, .ruta-grado"], [".cabecera-fila", ".marca, .cabecera-dato"]];
   for (const [caja, hijos] of grupos) for (const t of document.querySelectorAll(caja)) {
     const c = t.getBoundingClientRect(), nombre = (t.querySelector("h2, h3, h4, .marca") || t).textContent.trim().slice(0, 30);
@@ -113,6 +121,10 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   await abrir(ancho, alto, dpr, movil);
   revisa(await js("document.documentElement.dataset.tema === 'b' && !document.querySelector('.tema-sel')"), "estilo B fijo, sin selector A/B (aunque haya «a» guardado)");
   revisa(await js("getComputedStyle(document.body).backgroundColor === 'rgb(20, 22, 27)'"), "paleta B del núcleo aplicada");
+  revisa(await js(`document.title === "Biblioteca · ${cat.marca}" && document.querySelector(".marca").textContent.trim() === "${cat.marca}" && document.querySelector(".marca").getAttribute("aria-label") === "${cat.marca}, inicio"`),
+    "la marca del catálogo llega al título, la cabecera y su etiqueta");
+  revisa(await js("!document.querySelector('[data-grupo-filtro=materia]').hidden && document.querySelector('[data-grupo-filtro=grado]').hidden && document.querySelector('[data-grupo-filtro=tipo]').hidden && !!document.querySelector('.ficha-f[data-grupo=grado]')"),
+    "solo se ven búsqueda y Materia (Grado y Tipo ocultos, pero en el código)");
   const malos = await js(ENCIMADO);
   revisa(malos.length === 0, "nada encimado, cortado ni desbordado" + (malos.length ? ": " + [...new Set(malos)].slice(0, 6).join(" | ") : ""));
   revisa(await js("[...document.images].every(i => i.naturalWidth > 0)"), "las imágenes cargan");
@@ -122,12 +134,29 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   const r = await fetch(await js("document.querySelector('.boton-abrir').href"));
   revisa(r.ok, "la ruta del microscopio existe");
   revisa(await js("document.querySelectorAll('.pieza').length") === 8 && await js("document.querySelectorAll('.ruta-materia').length") === 3, "mapa: 8 piezas en 3 materias");
-  revisa(await js("![...document.querySelectorAll('.pieza')].some(p => p.closest('a') || p.querySelector('a, button'))"), "«próximamente» no abre (sin enlaces)");
+  revisa(await js("![...document.querySelectorAll('.pieza')].some(p => p.closest('a') || p.querySelector('a, button'))"), "«próximamente» no abre (sin enlaces ni botones)");
   revisa(await js("[...document.querySelectorAll('.pieza, .destacada')].every(p => p.querySelector('.pieza-desc, .destacada-desc')?.textContent.length > 10)"), "toda tarjeta muestra su descripción");
-  revisa(await js("document.querySelectorAll('.sep--pendiente').length") === 1, "un contenido SEP marcado pendiente (mechero)");
+  revisa(await js("document.querySelectorAll('.sep--pendiente, .pieza-sep--pendiente').length") === 0, "ningún contenido SEP pendiente");
+  revisa(await js("[...document.querySelectorAll('.pieza')].every(p => !p.open && (t => t.startsWith('SEP · p. ') && Number(t.slice(9)) > 0)(p.querySelector('.pieza-sep').textContent.trim()) && !p.querySelector('.pieza-mas .sep').checkVisibility())"),
+    "tarjetas compactas: etiqueta «SEP · p. NN» y el texto oficial plegado");
+  const altoMapa = await js("(() => { const r = [...document.querySelectorAll('.ruta-materia')]; return r[r.length - 1].getBoundingClientRect().bottom - r[0].getBoundingClientRect().top; })()");
+  if (nombre === "cel") revisa(altoMapa <= 915 * 1.5, `las 8 piezas caben en ~1.5 pantallas (${Math.round(altoMapa)} px de ${Math.round(915 * 1.5)})`);
   revisa(await js("/Programa Sint[eé]tico de la Fase 6/.test(document.querySelector('#fuente').textContent) && !!document.querySelector('#fuente a[href*=\"sep.gob.mx\"]')"), "pie con la cita de la SEP");
   await foto(nombre);
   await foto(nombre + "-arriba", false);
+
+  // tocar una tarjeta despliega el texto oficial (y otra vez lo pliega)
+  await js("document.querySelector('.pieza summary').scrollIntoView({ block: 'center' })"); await w(100);
+  const pt = await js("(() => { const r = document.querySelector('.pieza summary').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()");
+  const toca = async () => { for (const type of ["mousePressed", "mouseReleased"]) await cdp("Input.dispatchMouseEvent", { type, x: pt.x, y: pt.y, button: "left", clickCount: 1 }); await w(150); };
+  await toca();
+  revisa(await js("document.querySelector('.pieza').open && document.querySelector('.pieza .sep').textContent.includes('Importancia del microscopio') && document.querySelector('.pieza .sep').checkVisibility()"),
+    "al tocar la tarjeta se despliega el texto oficial");
+  const malos2 = await js(ENCIMADO);
+  revisa(malos2.length === 0, "desplegada: nada encimado" + (malos2.length ? ": " + [...new Set(malos2)].slice(0, 4).join(" | ") : ""));
+  await foto(nombre + "-desplegada", false);
+  await toca();
+  revisa(await js("!document.querySelector('.pieza').open"), "al tocar otra vez se pliega");
 
   // filtros y búsqueda
   await js(`document.querySelector('.ficha-f[data-grupo="materia"][data-valor="Química"]').click()`);
@@ -139,6 +168,8 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   revisa(await js("!document.querySelector('.ficha-f[data-valor=\"reto\"]')"), "sin filtros de tipos que no existen");
   await js(`document.querySelector('.ficha-f[data-grupo="tipo"][data-valor=""]').click(); { const b = document.querySelector('#buscar'); b.value = 'MEDIDAS fisica'; b.dispatchEvent(new Event('input')); }`);
   revisa(await js("document.querySelectorAll('.pieza').length") === 2, "búsqueda por contenido SEP, sin acentos ni mayúsculas");
+  await js(`{ const b = document.querySelector('#buscar'); b.value = 'calor'; b.dispatchEvent(new Event('input')); }`);
+  revisa(await js("[...document.querySelectorAll('.pieza-nombre')].map(e => e.textContent).join()") === "Mechero de Bunsen", "búsqueda «calor» → mechero");
   await js(`{ const b = document.querySelector('#buscar'); b.value = 'zzz'; b.dispatchEvent(new Event('input')); }`);
   revisa(await js("!document.querySelector('#vacio').hidden && !!document.querySelector('.destacada')"), "sin resultados: aviso, y el destacado sigue");
   await js("document.querySelector('#limpiar').click()");
