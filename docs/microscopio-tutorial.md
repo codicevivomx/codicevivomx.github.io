@@ -150,6 +150,14 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   sobre el color de cada célula en 5 variantes (giro, escala, intensidad) atadas a la célula: 5 rellenos por baldosa.
   Crédito: línea «Texturas: …» bajo la fila (solo con algo de Realista) y párrafo en la tarjeta de la foto. Con
   `?captura` el arranque espera a las texturas.
+- Realismo óptico en Realista (6 dic): (1) profundidad: cada célula tiene altura (onda suave + azar) y cae en uno de
+  3 planos (`PLANOS`/`planoDe` en `celulas.js`); a 10× y 40× las baldosas de los planos alto/bajo van a media
+  resolución con su propia pirámide, y cada plano se desenfoca según su distancia al foco (`Z_PLANO` en `campo.js`):
+  al girar el micro, unas células se aclaran mientras otras se borran. (2) Diafragma: cerrar da más contraste y más
+  profundidad de foco (`dof = 0.55 + 0.9·diafragma`) y menos luz. (3) Polvo en el ocular: motas fijas al campo, no se
+  mueven con el carro. (4) Halos: arriba del foco las orillas se ven con halo claro y abajo con halo oscuro (se invierte
+  al pasar por el foco). (5) Donde se enciman células de mejilla o hay pliegues, la tinción se suma (multiplicar).
+  Solo en Realista (Dibujo no cambia) y no con aceite. Rendimiento con CPU 4× (realista): carro p95 11–17 ms, foco 17 ms.
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
   aumento) abre la tarjeta «Así se ve en la vida real»: foto, muestra · aumento · tinción, nota de la tinción y crédito.
   Esc, × o tocar fuera la cierran. Sirvieron de referencia de color para el modo Realista. Fotos en

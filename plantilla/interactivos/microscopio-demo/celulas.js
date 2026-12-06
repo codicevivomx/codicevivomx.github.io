@@ -104,6 +104,16 @@ function nucleoSuave(ctx, x, y, rx, ry, giro, color, alfa, s) {
 // detalle de la foto no se resolvería (sería menor que un píxel): no se deja bajar de ~¼ px por texel.
 const VARIANTES = 5;
 function frac(v) { return v - Math.floor(v); }
+// A1 (realista): cada célula tiene una altura z; el tejido no es plano (ondula suave) y cada célula se sale un poco.
+// Se reparten en 3 planos: 0 (el de la laminilla), 1 (arriba) y 2 (abajo). campo.js enfoca un plano y desenfoca los otros.
+export const PLANOS = 3;
+export function planoDe(c) {
+  if (c.plano !== undefined) return c.plano;
+  const x = c.wx ?? c.x ?? 0, y = c.wy ?? c.y ?? 0;
+  const onda = Math.sin(x / 700 + 1.3) * Math.cos(y / 560 - 0.4) + 0.5 * Math.sin((x + y) / 330);
+  const z = 0.55 * onda / 1.5 + 0.45 * (2 * frac(Math.sin(x * 12.9898 + y * 78.233 + 9 * 37.719) * 43758.5453) - 1);
+  return (c.plano = z > 0.36 ? 1 : z < -0.36 ? 2 : 0);
+}
 function azarDe(c, k) { return frac(Math.sin(c.wx * 12.9898 + c.wy * 78.233 + k * 37.719) * 43758.5453); }
 function lotes(s) { return s > 0.12 && Array.from({ length: VARIANTES }, () => new Path2D()); }
 function aLote(l, c, camino) { if (l) l[Math.floor(azarDe(c, 1) * VARIANTES)].addPath(camino); }
@@ -252,7 +262,9 @@ function pintarMejillaR(ctx, s, vis, extra, lim, dx, dy) {
     const p = new Path2D();
     curvaSuave(p, c.pts);
     ctx.fillStyle = `hsla(${206 + c.tono * 8}, ${58 + c.tono * 16}%, ${75 - c.tono * 10}%, ${0.5 + c.tono * 0.22})`;   // azul de metileno (foto: #a4c5e0)
+    ctx.globalCompositeOperation = "multiply";        // A5: donde se enciman dos células la tinción se suma
     ctx.fill(p);
+    ctx.globalCompositeOperation = "source-over";
     aLote(l, c, p);
     ctx.lineWidth = Math.max(2.4, 1.6 / s); ctx.strokeStyle = "rgba(70, 120, 195, .13)"; ctx.stroke(p);
     ctx.lineWidth = Math.max(0.8, 0.45 / s); ctx.strokeStyle = "rgba(55, 105, 185, .38)"; ctx.stroke(p);
@@ -622,8 +634,11 @@ function pintarPliegue(ctx, D, m, s, vis, p, lim, dx, dy, pinta = m.pintar) {
     px - ux * L * 0.1 + nx * w * 0.8, py - uy * L * 0.1 + ny * w * 0.8, ...A);
   ctx.closePath();
   ctx.clip();
-  ctx.fillStyle = `rgba(${GRANO[m.id]}, .16)`;
+  const real = pinta === m.pintarR;
+  ctx.fillStyle = `rgba(${GRANO[m.id]}, ${real ? 0.3 : 0.16})`;   // A5: el tejido doble se tiñe el doble
+  if (real) ctx.globalCompositeOperation = "multiply";
   ctx.fill();
+  ctx.globalCompositeOperation = "source-over";
   const k = 2 * (px * nx + py * ny);           // reflejo por la línea de doblez
   ctx.transform(1 - 2 * nx * nx, -2 * nx * ny, -2 * nx * ny, 1 - 2 * ny * ny, k * nx, k * ny);
   ctx.globalAlpha = 0.5;
@@ -667,6 +682,20 @@ export function contarVisibles(m, fov, dx = 0, dy = 0) {
 
 // estilo "realista": mismos objetos con colores de foto y sin contornos de dibujo (el acabado fotográfico — desenfoque
 // suave, grano, variaciones de enfoque e intensidad — lo pone campo.js al hornear cada baldosa)
+function dibujarPlano(ctx, D, m, fov, dx, dy, plano) {
+  const s = D / fov, lim = fov / 2 + 260;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, D, D);
+  ctx.translate(D / 2, D / 2);
+  ctx.scale(-s, -s);
+  ctx.translate(dx, dy);
+  ctx.rotate(m.giro);
+  const vis = m.celulas.filter((c) => Math.abs(c.wx + dx) < lim && Math.abs(c.wy + dy) < lim && planoDe(c) === plano);
+  m.pintarR(ctx, s, vis, m, lim, dx, dy);
+  ctx.restore();
+  return vis.length;
+}
 // foto real: el centro de la foto bajo el centro del campo con el carro en 0; la foto ya es la imagen del microscopio
 // (invertida), así que no se voltea otra vez
 export function dibujarFoto(ctx, D, m, fov, dx = 0, dy = 0) {
@@ -684,8 +713,11 @@ export function dibujarFoto(ctx, D, m, fov, dx = 0, dy = 0) {
   ctx.restore();
   return 1;
 }
-export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = false, estilo = "dibujo" } = {}) {
+// plano: null = todas las células; 0 = el plano de la laminilla con el fondo y todo lo demás; 1 o 2 = solo esas
+// células, sobre transparente (campo.js las pone encima con su propio desenfoque)
+export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = false, estilo = "dibujo", plano = null } = {}) {
   if (m.soloFoto) return dibujarFoto(ctx, D, m, fov, dx, dy);
+  if (plano > 0) return dibujarPlano(ctx, D, m, fov, dx, dy, plano);
   const s = D / fov;                        // px por µm
   const real = estilo === "realista", pinta = real ? m.pintarR : m.pintar;
   ctx.save();
@@ -706,7 +738,7 @@ export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = fals
   const lim = fov / 2 + 260, cerca = (o, extra = 0) => Math.abs(o.wx + dx) < lim + extra && Math.abs(o.wy + dy) < lim + extra;
   ctx.save();
   ctx.rotate(m.giro);
-  const vis = m.celulas.filter((c) => cerca(c));
+  const vis = m.celulas.filter((c) => cerca(c) && (plano === null || planoDe(c) === plano));
   pinta(ctx, s, vis, m, lim, dx, dy);
   const cerca10 = fov <= 2000;                             // 10× y 40× (con 4× no se distingue y sería caro)
   if (cerca10) capaAtras(ctx, D, m, s, dx, dy, fov, pinta);       // se adivina otra capa abajo, fuera de foco

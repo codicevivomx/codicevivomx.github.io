@@ -65,6 +65,7 @@ const E = {
   luz: false, intensidad: 0.3, diafragma: 0.5, rev: 0, revVis: 0, revVel: 0, platina: -0.01, micro: 0, carroX: 0, carroY: 0,
   modo: "normal", arrastrandoRev: false, muestra: "cebolla", macroCrudo: -0.01,
   conocer: false,             // «Usar» (tocar mueve las piezas) o «Conocer» (tocar muestra la ficha)
+  polvo: true,                // A3: motas de polvo en el ocular (modo Realista) hasta limpiarlo con papel para lentes
 };
 const INICIAL = { luz: false, intensidad: 0.3, diafragma: 0.5, rev: 0, revVis: 0, revVel: 0, revT: 0, revInicio: 0, platina: -0.01, micro: 0,
   carroX: 0, carroY: 0, arrastrandoRev: false, macroCrudo: -0.01, revClic: true };
@@ -575,8 +576,9 @@ function estadoOptico() {
   const d = Math.abs(foco);
   const b = E.luz ? (0.25 + 1.3 * E.intensidad) * (0.35 + 0.9 * E.diafragma) : 0;
   const c = 0.6 + 0.9 * (1 - E.diafragma);
-  const blur = Math.min(d / o.tol, 30) + (o.aceite ? 5 : 0);
-  return { o, desalineado, foco, d, b, c, blur };
+  const dof = 0.55 + 0.9 * E.diafragma;                // A2: cerrar el diafragma da más profundidad de foco (a la mitad: 1)
+  const blur = Math.min(d / o.tol * dof, 30) + (o.aceite ? 5 : 0);
+  return { o, desalineado, foco, d, b, c, blur, dof };
 }
 
 // guía: qué control conviene mover y hacia dónde (sentido: +1 arriba/derecha, −1 abajo/izquierda)
@@ -825,13 +827,14 @@ function pintarOculares() {
     const nitidez = Math.max(0.1, Math.exp(-s.d / (s.o.tol * 14)));   // muy lejos del foco: luz pareja (se «lava»)
     const m = muestra(E.muestra), dx = E.carroX * 1e6, dy = E.carroY * 1e6;
     const clave = [oc.campo.D, E.muestra, objActual(), dx.toFixed(1), dy.toFixed(1), nitidez.toFixed(3), s.blur.toFixed(2),
-      s.b.toFixed(3), s.c.toFixed(3), ESTILO.v, TEX.version, versionFotos, esFoto()].join("|");
+      s.b.toFixed(3), s.c.toFixed(3), ESTILO.v, TEX.version, versionFotos, esFoto(), E.polvo, s.foco.toExponential(3), s.dof.toFixed(3)].join("|");
     if (animandoRev()) {                         // girando: se pinta al encajar (no se hornean los objetivos de paso)
       oc.clave = null; oc.campo.tMov = performance.now();   // y la precarga espera (hornear a media vuelta da tirones)
       vistas = oc.vistas ?? vistas; continue;
     }
     if (prendido && oc.clave !== clave) {
-      oc.vistas = oc.campo.pintar({ m, fov: s.o.fov, dx, dy, sigma: s.blur, lavado: 1 - nitidez, b: s.b, c: s.c, real: ESTILO.v, foto: esFoto() });
+      oc.vistas = oc.campo.pintar({ m, fov: s.o.fov, dx, dy, sigma: s.blur, lavado: 1 - nitidez, b: s.b, c: s.c, real: ESTILO.v, foto: esFoto(),
+        polvo: E.polvo, foco: s.o.aceite ? undefined : s.foco / s.o.tol, dof: s.dof });
       oc.clave = clave;
     } else if (!prendido) { oc.vistas = contarVisibles(m, s.o.fov, dx, dy); oc.clave = null; }
     vistas = oc.vistas;
