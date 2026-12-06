@@ -255,7 +255,7 @@ await evalua("document.getElementById(\"b-guia\").click()"); await w(600); await
 // ---------------------------------------------------------------- cajón de laminillas: 3 muestras × 3 aumentos, selector real
 if (!process.env.SOLO || process.env.SOLO === "muestras") {
   MOVIL = true;
-  for (const m of ["cebolla", "mejilla", "hoja", "raiz"]) for (const k of [0, 1, 2]) {
+  for (const m of ["cebolla", "mejilla", "hoja", "raiz", "diatomeas"]) for (const k of [0, 1, 2]) {
     await vista(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}`, `cel-muestra-${m}-${[4, 10, 40][k]}x.png`);
     const t = await evalua("document.getElementById(\"ocular-pista\").textContent");
     res.push({ prueba: `muestra ${m} a ${[4, 10, 40][k]}×`, texto: t, ok: t.startsWith("¡Enfocado!") });
@@ -298,19 +298,23 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   await evalua(guardarPix); await estilo(1); await w(400); const dR = await evalua(difPix); await estilo(0.5); await w(400); const dM = await evalua(difPix);
   res.push({ prueba: "realista: a la mitad mezcla los dos", difRealista: dR, difMitad: dM, texto: await evalua("document.getElementById('o-estilo').getAttribute('aria-label')"),
     ok: dM > dR * 0.25 && dM < dR * 0.75 });
-  // raíz (§12, tres vistas): el botón recorre Dibujo → Realista → Foto → Dibujo, y cada vista se ve distinta
-  for (const k of [0, 1, 2]) {
-    await abrir(412, 915, true, `index.html?captura=ocular&m=raiz&k=${k}`); await w(600);
+  // raíz y diatomeas (§12, tres vistas): el botón recorre Dibujo → Realista → Foto → Dibujo, y cada vista se ve distinta
+  for (const mt of ["raiz", "diatomeas"]) for (const k of [0, 1, 2]) {
+    await abrir(412, 915, true, `index.html?captura=ocular&m=${mt}&k=${k}`); await w(600);
     const vistaR = () => evalua(`JSON.stringify({ v: __demo.vistaEstilo(), t: document.getElementById("o-estilo-txt").textContent })`).then(JSON.parse);
     const pasos = [await vistaR()]; const difs = [];
     for (let i = 0; i < 3; i++) {
       await evalua(guardarPix); await evalua("document.getElementById('o-estilo').click()"); await w(900);
       difs.push(await evalua(difPix)); pasos.push(await vistaR());
-      if (k === 1) await foto(`cel-raiz-10x-${pasos.at(-1).v}.png`);
+      if (k === (mt === "raiz" ? 1 : 2)) await foto(`cel-${mt}-${[4, 10, 40][k]}x-${pasos.at(-1).v}.png`);
+    }
+    if (mt === "diatomeas") {                     // foto por niveles: solo baja el nivel que pide el aumento
+      const bajados = JSON.parse(await evalua("JSON.stringify(performance.getEntriesByType(\"resource\").map((r) => r.name.match(/diat-([0-9.]+)\.webp/)?.[1]).filter(Boolean))"));
+      res.push({ prueba: `diatomeas ${[4, 10, 40][k]}×: foto por niveles`, bajados, ok: k === 2 ? bajados.includes("0.5") || bajados.includes("0.25") : !bajados.includes("0.25") });
     }
     const errores = await evalua("(window.__errores || []).length");
-    res.push({ prueba: `raíz ${[4, 10, 40][k]}×: Dibujo → Realista → Foto → Dibujo`, pasos: pasos.map((p) => p.t).join(" → "), difs, errores,
-      ok: pasos.map((p) => p.v).join() === "dibujo,realista,foto,dibujo" && pasos.map((p) => p.t).join() === "Dibujo,Realista,Foto,Dibujo" && difs.every((d) => d > (k ? 3 : 1)) && errores === 0 });   // a 4× el corte es un puntito
+    res.push({ prueba: `${mt} ${[4, 10, 40][k]}×: Dibujo → Realista → Foto → Dibujo`, pasos: pasos.map((p) => p.t).join(" → "), difs, errores,
+      ok: pasos.map((p) => p.v).join() === "dibujo,realista,foto,dibujo" && pasos.map((p) => p.t).join() === "Dibujo,Realista,Foto,Dibujo" && difs.every((d) => d > (k && mt === "raiz" ? 3 : 1)) && errores === 0 });   // a 4× el corte es un puntito; diatomeas: vidrio casi gris
   }
   // en realista, ir y volver con el carro tampoco redibuja (las baldosas realistas también van en caché)
   await estilo(1); await w(400);

@@ -197,6 +197,14 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   atrás (`sinComunes`): es un corte, no una capa de epidermis. Botón: Dibujo → Realista → Foto → Dibujo en las laminillas
   con foto explorable (arrastrarlo de lado sigue mezclando Dibujo ↔ Realista). El crédito de la foto queda a la vista en las
   tres (el dibujo sale de ella).
+- Diatomeas de río (7 dic, §12): foto real del escaneo M4 de Kloster, Burfeid-Castellanos y Beszteri (Zenodo 7078938,
+  CC BY 4.0; el reintento de la descarga funcionó). Recorte de 581 µm con la luz de fondo igualada (las franjas del escáner
+  se quitaron con la mediana por columna y por fila). Decisión: la «pirámide» son 4 imágenes completas (2, 1, 0.5 y
+  0.25 µm/px; 1, 4, 17 y 59 KB en webp), no baldosas: pesan tan poco que partirlas no ahorra nada. `nivelFoto` baja solo el
+  nivel que pide el aumento (el más burdo con ~1 px de foto por px de pantalla) y, mientras llega, usa el más fino que ya
+  esté. Dibujo y Realista generados (`crearDiatomeas`): naviculoides, cimbeloides, nitzschias, gonfonemas y céntricas en el
+  mismo cuadro, con el cúmulo de restos arriba como en la foto; las demás en posiciones al azar (semilla fija), más
+  abundantes que en la foto para que haya qué ver en cada campo. A 40×: estrías y rafe. Botón Dibujo → Realista → Foto.
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
   aumento) abre la tarjeta «Así se ve en la vida real»: foto, muestra · aumento · tinción, nota de la tinción y crédito.
   Esc, × o tocar fuera la cierran. Sirvieron de referencia de color para el modo Realista. Fotos en

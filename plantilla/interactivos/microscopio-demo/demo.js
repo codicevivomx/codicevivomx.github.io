@@ -617,7 +617,7 @@ function llenarCajon() {
     if (m.tejidos) {                          // ficha de tejidos (raíz)
       const ul = document.createElement("ul");
       ul.className = "laminilla-tejidos";
-      ul.setAttribute("aria-label", "Tejidos que se ven");
+      ul.setAttribute("aria-label", m.tejidosEtiqueta || "Tejidos que se ven");
       for (const [t, d] of m.tejidos) { const li = document.createElement("li"), bb = document.createElement("b"); bb.textContent = t; li.append(bb, ` ${d}`); ul.appendChild(li); }
       b.appendChild(ul);
     }

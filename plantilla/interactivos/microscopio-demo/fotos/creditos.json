@@ -179,6 +179,18 @@
       "enlace": "https://doi.org/10.5281/zenodo.20677866",
       "um_por_px": 0.35,
       "cambios": "recorte del corte completo sin la barra de escala (100 µm = 362 px → 0.276 µm/px en el original), reducida a 0.35 µm/px, orillas fundidas al blanco y conversión a webp"
+    },
+    "diatomeas": {
+      "archivo": "diatomeas/diat-0.25.webp (y diat-0.5, diat-1, diat-2)",
+      "que": "diatomeas de río, frústulas limpias (laminilla explorable)",
+      "titulo": "Slide scans of diatom preparations from river Menne",
+      "toma": "M4.tif (x 8400, y 6800, 6400 × 6400 px)",
+      "autor": "Michael Kloster, Andrea M. Burfeid-Castellanos, Bánk Beszteri",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+      "enlace": "https://doi.org/10.5281/zenodo.7078938",
+      "um_por_px": 0.25,
+      "cambios": "recorte de 6400 × 6400 px (0.0908 µm/px en el original, 581 µm de lado); luz de fondo igualada por columnas y filas (se quitaron las franjas del escáner) y contraste ×2.4; niveles de 0.25, 0.5, 1 y 2 µm/px en webp"
     }
   }
 }

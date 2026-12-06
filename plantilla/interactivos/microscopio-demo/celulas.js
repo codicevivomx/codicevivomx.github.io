@@ -542,15 +542,108 @@ function pintarRaizCon(ctx, s, vis, estilo) {
 function pintarRaiz(ctx, s, vis) { return pintarRaizCon(ctx, s, vis, "dibujo"); }
 function pintarRaizR(ctx, s, vis) { return pintarRaizCon(ctx, s, vis, "realista"); }
 
+// ---------------------------------------------------------------- diatomeas de río (frústulas limpias, sin tinción)
+// Algas de una célula con una «caja» de vidrio (sílice) de dos mitades. Formas del río Menne (la foto): naviculoides
+// (lanzadera con rafe al centro), cimbeloides (media luna), nitzschias (agujas), gonfonemas (maza) y céntricas (discos).
+// Repartidas en el mismo cuadro que la foto (~580 µm), con un cúmulo de restos y frústulas arriba, como en la foto
+// (coordenadas negadas respecto a la foto: la foto ya está invertida). Los restos van como «células» del plano 0.
+const DIAT_LADO = 290;                          // µm: medio lado del cuadro
+function crearDiatomeas(r) {
+  const celulas = [];
+  const tipos = [["navicula", 0.38], ["cymbella", 0.18], ["nitzschia", 0.18], ["gomphonema", 0.12], ["centrica", 0.14]];
+  const elegir = () => { let u = r(); for (const [t, p] of tipos) { if ((u -= p) < 0) return t; } return "navicula"; };
+  const poner = (x, y) => {
+    const tipo = elegir(), L = tipo === "nitzschia" ? 35 + r() * 45 : tipo === "centrica" ? 9 + r() * 14 : 18 + r() * 30;
+    const A = tipo === "nitzschia" ? 3.5 + r() * 2 : tipo === "centrica" ? L : L * (0.22 + r() * 0.12);
+    celulas.push({ tipo, x, y, wx: x, wy: y, L, A, giro: r() * Math.PI, estria: 0.8 + r() * 0.5, tono: r(), plano: r() < 0.25 ? 1 + Math.floor(r() * 2) : 0 });
+  };
+  for (let k = 0; k < 34; k++) poner((r() * 2 - 1) * DIAT_LADO * 0.92, (r() * 2 - 1) * DIAT_LADO * 0.92);
+  for (let k = 0; k < 9; k++) poner(10 + (r() - 0.5) * 120, 200 + (r() - 0.5) * 90);        // el cúmulo (como en la foto)
+  for (let k = 0; k < 160; k++) {                // restos: arena fina y trozos de frústulas
+    const cum = r() < 0.45, x = cum ? 10 + (r() - 0.5) * 150 : (r() * 2 - 1) * DIAT_LADO, y = cum ? 200 + (r() - 0.5) * 110 : (r() * 2 - 1) * DIAT_LADO;
+    const R = 0.8 + r() ** 2 * (cum ? 7 : 4), n = 5;
+    celulas.push({ tipo: "resto", x, y, wx: x, wy: y, plano: 0, R, pts: Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, rr = R * (0.5 + r() * 0.7); return [Math.cos(a) * rr, Math.sin(a) * rr]; }) });
+  }
+  return { giro: 0, celulas };
+}
+// contorno de la frústula en su marco (largo en x): lanzadera, media luna, aguja o maza
+function contornoDiatomea(p, c) {
+  const { L, A, tipo } = c, n = 28;
+  if (tipo === "centrica") { p.arc(0, 0, L / 2, 0, Math.PI * 2); return; }
+  for (let k = 0; k <= n * 2; k++) {
+    const lado = k <= n ? 1 : -1, t = k <= n ? k / n : (k - n) / n, u = lado > 0 ? -1 + 2 * t : 1 - 2 * t;   // u: −1 … 1 a lo largo
+    let ancho = Math.pow(Math.max(0, 1 - u * u), tipo === "nitzschia" ? 0.35 : 0.6) * A / 2;
+    if (tipo === "gomphonema") ancho *= 0.55 + 0.45 * (1 + u) / 2 + 0.25 * Math.max(0, u - 0.6);          // maza: una punta más ancha
+    let y = lado * ancho;
+    if (tipo === "cymbella") y = lado > 0 ? -ancho * 0.25 + (1 - u * u) * A * 0.18 : ancho * 1.1 + (1 - u * u) * A * 0.18 - A * 0.05;   // media luna: lomo curvo
+    const x = (u * L) / 2;
+    if (k === 0) p.moveTo(x, y); else p.lineTo(x, y);
+  }
+  p.closePath();
+}
+function pintarDiatomeasCon(ctx, s, vis, extra, estilo) {
+  const real = estilo === "realista";
+  ctx.save();
+  for (const b of vis) {                                   // restos: motas grises (antes que las frústulas)
+    if (b.tipo !== "resto" || b.R * 2 * s < 0.8) continue;
+    ctx.beginPath(); b.pts.forEach(([x, y], i) => (i ? ctx.lineTo(b.x + x, b.y + y) : ctx.moveTo(b.x + x, b.y + y))); ctx.closePath();
+    ctx.fillStyle = real ? "rgba(120, 120, 118, .45)" : "rgba(130, 115, 90, .5)"; ctx.fill();
+  }
+  for (const c of vis) {
+    if (c.tipo === "resto") continue;
+    ctx.save();
+    ctx.translate(c.x, c.y); ctx.rotate(c.giro);
+    const p = new Path2D(); contornoDiatomea(p, c);
+    if (real) {                                            // vidrio: casi transparente, filo oscuro y otro claro adentro
+      ctx.fillStyle = "rgba(225, 225, 222, .55)"; ctx.fill(p);
+      ctx.lineWidth = Math.max(1.1, 0.55 / s); ctx.strokeStyle = "rgba(70, 70, 70, .85)"; ctx.stroke(p);
+      if (s > 0.35) { ctx.save(); ctx.clip(p); ctx.lineWidth = Math.max(1, 0.9 / s); ctx.strokeStyle = "rgba(255, 255, 255, .7)"; ctx.stroke(p); ctx.restore(); }
+    } else {                                               // dibujo: frústula dorada (como viva) con su contorno marcado
+      ctx.fillStyle = `hsl(${42 + c.tono * 10}, 60%, ${78 - c.tono * 8}%)`; ctx.fill(p);
+      ctx.lineWidth = Math.max(1.4, 0.7 / s); ctx.strokeStyle = "rgba(110, 80, 30, .95)"; ctx.stroke(p);
+    }
+    if (s > 0.5) {                                         // 40× y 100×: estrías y rafe
+      ctx.save(); ctx.clip(p);
+      ctx.strokeStyle = real ? "rgba(60, 60, 60, .35)" : "rgba(120, 85, 35, .55)";
+      ctx.lineWidth = Math.max(0.8, 0.35 / s);
+      ctx.beginPath();
+      if (c.tipo === "centrica") for (let k = 0; k < 28; k++) { const a = (k / 28) * Math.PI * 2; ctx.moveTo(Math.cos(a) * c.L * 0.2, Math.sin(a) * c.L * 0.2); ctx.lineTo(Math.cos(a) * c.L / 2, Math.sin(a) * c.L / 2); }
+      else for (let x = -c.L / 2; x <= c.L / 2; x += c.estria) { ctx.moveTo(x, -c.A); ctx.lineTo(x, c.A); }
+      ctx.stroke();
+      if (c.tipo !== "centrica" && c.tipo !== "nitzschia") {   // rafe: la ranura del centro, con su nódulo
+        ctx.strokeStyle = real ? "rgba(50, 50, 50, .6)" : "rgba(100, 70, 25, .9)"; ctx.lineWidth = Math.max(1, 0.5 / s);
+        ctx.beginPath(); ctx.moveTo(-c.L * 0.42, c.tipo === "cymbella" ? c.A * 0.12 : 0); ctx.lineTo(c.L * 0.42, c.tipo === "cymbella" ? c.A * 0.12 : 0); ctx.stroke();
+        ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(0, c.tipo === "cymbella" ? c.A * 0.12 : 0, Math.max(0.9, c.A * 0.1), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+  return vis.length;
+}
+function pintarDiatomeas(ctx, s, vis, extra) { return pintarDiatomeasCon(ctx, s, vis, extra, "dibujo"); }
+function pintarDiatomeasR(ctx, s, vis, extra) { return pintarDiatomeasCon(ctx, s, vis, extra, "realista"); }
+
 // ---------------------------------------------------------------- cajón: datos de cada muestra
 // muestras con foto real: la imagen se carga una vez; al llegar sube versionFotos (campo.js rehace sus baldosas)
 export let versionFotos = 0;
 function cargarFoto(f) {
+  if (f.niveles) { cargarFoto(f.niveles[0]); return; }      // por niveles: de entrada solo el más burdo (pocos KB)
   if (f.img) return;
   f.img = new Image();
   f.img.decoding = "async";
   f.img.onload = () => { versionFotos++; document.dispatchEvent(new Event("foto-lista")); };   // demo.js vuelve a pintar
   f.img.src = f.src;
+}
+// foto por niveles (diatomeas): el más burdo que todavía da ~1 px de foto por px de pantalla; se descarga al pedirlo y,
+// mientras llega, se usa el más fino que ya esté (al llegar sube versionFotos y campo.js rehace sus baldosas)
+function nivelFoto(f, umPx) {
+  if (!f.niveles) return f;
+  const N = f.niveles, ideal = N.find((n) => n.um <= umPx * 1.4) || N[N.length - 1];
+  cargarFoto(ideal);
+  if (ideal.img.complete && ideal.img.naturalWidth) return ideal;
+  return [...N].reverse().find((n) => n.img?.complete && n.img.naturalWidth) || ideal;
 }
 export const MUESTRAS = {
   cebolla: {
@@ -584,6 +677,21 @@ export const MUESTRAS = {
     credito: { autor: "Marco D'Agostino (UCLouvain)", titulo: "Tomtato Root Cross-Section Images", licencia: "CC BY 4.0",
       licencia_url: "https://creativecommons.org/licenses/by/4.0/deed.es", enlace: "https://doi.org/10.5281/zenodo.20677866",
       cambios: "recorte sin la barra de escala, reducida a 0.35 µm por píxel y orillas fundidas al blanco" },
+  },
+  diatomeas: {
+    nombre: "Diatomeas de río", corto: "Diatomeas", tincion: "Sin tinción (solo su «caja» de vidrio)", fondo: ["#fbfbf6", "#e8ebe4"], fondoR: "#eeeeec",
+    crear: crearDiatomeas, pintar: pintarDiatomeas, pintarR: pintarDiatomeasR, sinComunes: true,   // Dibujo y Realista generados; Foto: la real
+    foto: { niveles: [[2, 291], [1, 581], [0.5, 1162], [0.25, 2325]].map(([um, w]) => ({ src: `fotos/diatomeas/diat-${um}.webp`, um, w, h: w })) },
+    limite: { rx: 260, ry: 260 },              // µm: el centro del campo no sale de la foto (581 µm de lado)
+    ve: ["Casi nada: puntitos y rayitas sueltos sobre el vidrio. Sube a 10×.", "Formas de lanzadera, agujas, medias lunas y discos: cada una es un alga de una sola célula.",
+      "La «caja» de vidrio de cada diatomea, con sus estrías finísimas y la ranura del centro (rafe)."],
+    tejidosEtiqueta: "Partes que se ven",
+    tejidos: [["Frústula", "La «caja» de vidrio (sílice) de la célula: dos mitades que encajan como la tapa de una caja."],
+      ["Estrías", "Hileras de poros diminutos; su dibujo sirve para reconocer cada especie."],
+      ["Rafe", "La ranura a lo largo de algunas diatomeas: por ahí sueltan una baba con la que se deslizan."]],
+    credito: { autor: "Michael Kloster, Andrea M. Burfeid-Castellanos y Bánk Beszteri", titulo: "Slide scans of diatom preparations from river Menne", licencia: "CC BY 4.0",
+      licencia_url: "https://creativecommons.org/licenses/by/4.0/deed.es", enlace: "https://doi.org/10.5281/zenodo.7078938",
+      cambios: "recorte de 581 µm del escaneo M4, luz de fondo igualada (sin las franjas del escáner) y niveles de 0.25 a 2 µm por píxel en webp" },
   },
 };
 // ---------------------------------------------------------------- lo que tiene toda preparación real
@@ -816,7 +924,7 @@ function dibujarPlano(ctx, D, m, fov, dx, dy, plano) {
 // foto real: el centro de la foto bajo el centro del campo con el carro en 0; la foto ya es la imagen del microscopio
 // (invertida), así que no se voltea otra vez
 export function dibujarFoto(ctx, D, m, fov, dx = 0, dy = 0) {
-  const s = D / fov, f = m.foto;
+  const s = D / fov, f = nivelFoto(m.foto, 1 / s);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
