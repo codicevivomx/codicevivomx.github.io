@@ -649,9 +649,13 @@ function estadoOptico() {
 // guía: qué control conviene mover y hacia dónde (sentido: +1 arriba/derecha, −1 abajo/izquierda)
 function guia(celulasVistas = 1) {
   const s = estadoOptico();
+  if (CAMBIO.id) return { control: null, texto: `Cambiando la laminilla: ${MUESTRAS[CAMBIO.id].nombre.toLowerCase()}…` };
   if (!E.laminilla) return E.pinza < 0.5
     ? { control: "pinza", sentido: 1, texto: "No hay laminilla en la platina: abre la pinza del carro arrastrándola hasta su tope." }
     : { control: "laminilla", sentido: -1, texto: "Ahora desliza la laminilla por una orilla hasta el centro de la platina." };
+  if (E.pendiente && E.pendiente !== E.muestra) return E.pinza < 0.5     // se eligió otra en el cajón: primero sacar esta
+    ? { control: "pinza", sentido: 1, texto: "Cambia la laminilla: abre la pinza arrastrándola hasta su tope." }
+    : { control: "laminilla", sentido: 1, texto: "Ahora saca la laminilla tomándola por una orilla." };
   if (!E.luz) return { control: "interruptor", sentido: 0, texto: "Está oscuro: toca el interruptor para prender la luz." };
   if (s.desalineado > 0.3) return { control: null, texto: "El revólver no está en posición: gíralo hasta que encaje." };
   if (s.b < 0.3) return { control: "intensidad", sentido: 1, texto: "Muy oscuro: sube la intensidad de la luz." };
@@ -715,6 +719,41 @@ function laminillaPuesta() {          // la laminilla llegó al centro de la pla
   E.laminilla = true; E.lam = 0;
   sonar.vidrio(); vibrar(10);
   centrarMuestra();
+  if (VOLVER.ocular && !CAMBIO.id) {    // se salió del ocular solo para cambiarla: al terminar, regresa solo
+    VOLVER.ocular = false;
+    setTimeout(() => { if (E.modo === "normal" && E.laminilla) abrirOcular(); }, 450);
+  }
+}
+// §12: desde el ocular, el cambio de laminilla es una animación corta en el 3D de abajo (la pinza se abre, sale una
+// laminilla, entra la otra, la pinza cierra con clic) y el campo cambia; te quedas en el ocular, mismo aumento, muestra
+// centrada. El cambio a mano queda para Guíame/Cuidar y para la vista normal.
+const CAMBIO = { id: null, t0: 0, fase: 0, habia: true, siguiente: null };
+const T_CAMBIO = [300, 700, 1150, 1450];   // ms: pinza abierta · laminilla afuera · la nueva puesta · pinza cerrada
+const VOLVER = { ocular: false };
+function cambiarDesdeOcular(id) {
+  if (CAMBIO.id) {                       // a media animación: si aún no entra la nueva, se cambia cuál entra; si no, sigue otra
+    if (CAMBIO.fase < 2) CAMBIO.id = id; else CAMBIO.siguiente = id;
+    return;
+  }
+  Object.assign(CAMBIO, { id, t0: performance.now(), fase: 0, habia: E.laminilla || E.lam < 1, siguiente: null });
+  E.pinzaVuelve = false; E.pendiente = null;
+  cambio();
+}
+function animarCambio(t) {
+  const c = CAMBIO, k = t - c.t0, [a, b, d, e] = T_CAMBIO;
+  const tramo = (x0, x1) => { const x = Math.min(1, Math.max(0, (k - x0) / (x1 - x0))); return x * x * (3 - 2 * x); };
+  E.pinza = k < d ? tramo(0, a) : 1 - tramo(d, e);
+  E.lam = k < b ? (c.habia ? tramo(a, b) : 1) : 1 - tramo(b, d);
+  if (c.fase === 0 && k >= a) { c.fase = 1; if (c.habia) { E.laminilla = false; sonar.vidrio(); } cambio(); }   // sale: el campo queda en blanco
+  if (c.fase === 1 && k >= b) { c.fase = 2; E.muestra = c.id; muestra(c.id); marcarCajon(); ponerEstilo(ESTILO.v); }
+  if (c.fase === 2 && k >= d) { c.fase = 3; laminillaPuesta(); cambio(); }                  // entra la nueva, centrada
+  if (k >= e) {
+    E.pinza = 0; E.lam = 0; c.id = null; sonar.pinza(); vibrar(12);
+    const sig = c.siguiente; c.siguiente = null;
+    if (sig && sig !== E.muestra) cambiarDesdeOcular(sig);
+    cambio();
+  }
+  actualizarModelo();
 }
 function soltarLaminilla() {          // al soltar a medio camino: se va al lado más cercano
   if (E.lam >= 0.5) { E.lam = 1; E.laminilla = false; laminillaAfuera(); sonar.vidrio(); }
@@ -726,9 +765,11 @@ function soltarPinza() {              // en su tope se queda abierta; antes del 
   else if (E.pinza > 0) E.pinzaVuelve = true;
   cambio();
 }
-function elegirMuestra(id) {          // cajón: la laminilla se cambia con la mano (o con Controles alternativos)
+function elegirMuestra(id) {          // cajón: desde el ocular, animación; en la vista normal y en Guíame, con la mano
   abrirCajon(false);
+  if (CAMBIO.id) { cambiarDesdeOcular(id); return; }
   if (id === E.muestra && E.laminilla) return;
+  if (E.modo === "ocular" && !GUIA.activa) { cambiarDesdeOcular(id); return; }
   if (!E.laminilla && E.lam === 1) {  // no hay laminilla puesta: la nueva queda lista afuera, para ponerla
     E.pendiente = id; laminillaAfuera();
     aviso(`Pon la laminilla de ${MUESTRAS[id].corto.toLowerCase()}: abre la pinza y deslízala por una orilla hasta el centro.`);
@@ -736,8 +777,10 @@ function elegirMuestra(id) {          // cajón: la laminilla se cambia con la m
     E.pendiente = id;
     aviso(`Para cambiarla: abre la pinza y saca la laminilla por una orilla; luego pon la de ${MUESTRAS[id].corto.toLowerCase()}.`);
   }
-  if (E.modo === "ocular") cerrarOcular();
-  else irA("platina");
+  if (E.modo === "ocular") {             // Guíame enseña el cambio a mano: se sale, se dice por qué y luego regresa solo
+    VOLVER.ocular = true;
+    cerrarOcular().then(() => aviso("Cambia la laminilla: abre la pinza y sácala por una orilla; luego pon la nueva. Después regresas al ocular."));
+  } else irA("platina");
   cambio();
 }
 function marcarCajon() {
@@ -1687,6 +1730,7 @@ function iniciar() {
       sincronizarUI();
       pintarOculares();
     }
+    if (CAMBIO.id) { animarCambio(t); sucio3d = true; }
     if (E.pinzaVuelve) {                 // el resorte regresa la pinza; al llegar, clic contra la laminilla (o la mordaza)
       E.pinza = Math.max(0, E.pinza - dt / 160);
       if (E.pinza === 0) { E.pinzaVuelve = false; sonar.pinza(); vibrar(12); }
@@ -1786,6 +1830,7 @@ if (captura) {
     abrirGuia,
     modo: () => E.modo,
     irA, abrirOcular, cerrarOcular, ponerMuestra, abrirCajon, modoConocer, abrirPrueba, empezarReto, reto: () => ({ ...RETO }), abrirResumen, aviso, vectorMano,
+    cambiando: () => !!CAMBIO.id,
     cambioRapido: () => { quitarLaminilla(); ponerLaminilla(); },   // lo mismo que los dos toques de Controles alternativos
     quitarLaminilla, ponerLaminilla,
     sesion: () => JSON.parse(JSON.stringify(sesion.datos())),

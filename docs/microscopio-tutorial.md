@@ -209,6 +209,13 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   la condición de moverPlatina no se cumplía). Ahora `empujarTope` acumula lo que la mano sigue girando más allá del tope
   y, pasado ~0.8 mm de giro de más, cuenta un error (uno cada 2.5 s como mucho). La inercia al soltar no cuenta. Probado a
   mano: bajar el macro 200 px más allá del tope cuenta 1; llegar al tope y soltar, 0. Prueba en el grupo usabilidad.
+- Cambio de laminilla desde el ocular (7 dic, §12): elegir otra en el cajón ya no saca del ocular. Animación de 1.45 s en
+  el 3D de abajo (`CAMBIO`, `animarCambio`): la pinza se abre (0.3 s), la laminilla sale (campo en blanco), entra la nueva,
+  la pinza cierra con clic. Mismo aumento, muestra centrada; la pista dice «Cambiando la laminilla: …». Elegir otra a media
+  animación: si la nueva aún no entra, entra la última elegida; si ya entró, sigue otra animación. El cambio a mano queda
+  en la vista normal y en Guíame/Cuidar: con Guíame activo, desde el ocular se sale, el aviso dice por qué («Cambia la
+  laminilla: abre la pinza…»), la guía señala la pinza (también en la vista normal cuando hay una pendiente) y, al poner la
+  nueva, regresa solo al ocular (`VOLVER.ocular`).
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
   aumento) abre la tarjeta «Así se ve en la vida real»: foto, muestra · aumento · tinción, nota de la tinción y crédito.
   Esc, × o tocar fuera la cierran. Sirvieron de referencia de color para el modo Realista. Fotos en
