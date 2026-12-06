@@ -631,6 +631,12 @@ function llenarCajon() {
       for (const [t, d] of m.tejidos) { const li = document.createElement("li"), bb = document.createElement("b"); bb.textContent = t; li.append(bb, ` ${d}`); ul.appendChild(li); }
       b.appendChild(ul);
     }
+    if (m.credito) {                          // foto real explorable: el crédito completo va en su ficha (bajo el campo, el corto)
+      const cr = document.createElement("span");
+      cr.className = "laminilla-credito";
+      cr.textContent = `Foto: «${m.credito.titulo}», ${m.credito.autor} · ${m.credito.licencia}`;
+      b.appendChild(cr);
+    }
     b.addEventListener("click", () => elegirMuestra(id));
     lista.appendChild(b);
   }
@@ -1171,7 +1177,7 @@ function llenarCreditosTexturas(el, largo) {
   const c = MUESTRAS[E.muestra].credito;
   if (c) {                                   // laminilla de foto real: su crédito, siempre a la vista
     el.hidden = false;
-    el.replaceChildren(largo ? "Foto real explorable: «" : "Foto: ", ...(largo ? [enlace(c.titulo, c.enlace), `», ${c.autor}, `] : [enlace(c.autor, c.enlace), " ("]),
+    el.replaceChildren(largo ? "Foto real explorable: «" : "Foto: ", ...(largo ? [enlace(c.titulo, c.enlace), `», ${c.autor}, `] : [enlace(c.autorCorto || c.autor, c.enlace), " ("]),
       enlace(c.licencia, c.licencia_url), largo ? `. Cambios: ${c.cambios}.` : ")");
     return;
   }

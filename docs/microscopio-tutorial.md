@@ -231,6 +231,8 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   el ocular. Con Guíame activo el botón te saca («Pon la laminilla: abre la pinza… Después regresas al ocular»), la guía
   va a la pinza y al ponerla regresa solo. Mientras se cambia a mano tras salir del ocular, la guía de la pinza manda
   sobre el paso de Guíame. En la vista normal, con otra muestra pendiente, la pista y el realce también van a la pinza.
+- Crédito de diatomeas: bajo el campo, corto («Foto: Kloster et al. (CC BY 4.0)», `autorCorto`); los nombres completos y
+  el título, en la ficha de la laminilla en el cajón (`.laminilla-credito`, también en la raíz) y en creditos.json.
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
   aumento) abre la tarjeta «Así se ve en la vida real»: foto, muestra · aumento · tinción, nota de la tinción y crédito.
   Esc, × o tocar fuera la cierran. Sirvieron de referencia de color para el modo Realista. Fotos en

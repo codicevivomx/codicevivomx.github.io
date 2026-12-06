@@ -689,7 +689,7 @@ export const MUESTRAS = {
     tejidos: [["Frústula", "La «caja» de vidrio (sílice) de la célula: dos mitades que encajan como la tapa de una caja."],
       ["Estrías", "Hileras de poros diminutos; su dibujo sirve para reconocer cada especie."],
       ["Rafe", "La ranura a lo largo de algunas diatomeas: por ahí sueltan una baba con la que se deslizan."]],
-    credito: { autor: "Michael Kloster, Andrea M. Burfeid-Castellanos y Bánk Beszteri", titulo: "Slide scans of diatom preparations from river Menne", licencia: "CC BY 4.0",
+    credito: { autor: "Michael Kloster, Andrea M. Burfeid-Castellanos y Bánk Beszteri", autorCorto: "Kloster et al.", titulo: "Slide scans of diatom preparations from river Menne", licencia: "CC BY 4.0",
       licencia_url: "https://creativecommons.org/licenses/by/4.0/deed.es", enlace: "https://doi.org/10.5281/zenodo.7078938",
       cambios: "recorte de 581 µm del escaneo M4, luz de fondo igualada (sin las franjas del escáner) y niveles de 0.25 a 2 µm por píxel en webp" },
   },

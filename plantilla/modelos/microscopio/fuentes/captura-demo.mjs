@@ -361,6 +361,10 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
       difs.push(await evalua(difPix)); pasos.push(await vistaR());
       if (k === (mt === "raiz" ? 1 : 2)) await foto(`cel-${mt}-${[4, 10, 40][k]}x-${pasos.at(-1).v}.png`);
     }
+    if (mt === "diatomeas" && k === 2) {          // crédito corto bajo el campo; los nombres completos, en la ficha del cajón
+      const cr = JSON.parse(await evalua("JSON.stringify({ corto: document.getElementById(\"o-texturas\").textContent, ficha: document.querySelector(\"#cajon [data-muestra=diatomeas] .laminilla-credito\")?.textContent || \"\" })"));
+      res.push({ prueba: "diatomeas: crédito corto «Kloster et al. (CC BY 4.0)» y completo en la ficha", ...cr, ok: cr.corto === "Foto: Kloster et al. (CC BY 4.0)" && /Burfeid-Castellanos/.test(cr.ficha) && /Beszteri/.test(cr.ficha) && /CC BY 4.0/.test(cr.ficha) });
+    }
     if (mt === "diatomeas") {                     // foto por niveles: solo baja el nivel que pide el aumento
       const bajados = JSON.parse(await evalua("JSON.stringify(performance.getEntriesByType(\"resource\").map((r) => r.name.match(/diat-([0-9.]+)\.webp/)?.[1]).filter(Boolean))"));
       res.push({ prueba: `diatomeas ${[4, 10, 40][k]}×: foto por niveles`, bajados, ok: k === 2 ? bajados.includes("0.5") || bajados.includes("0.25") : !bajados.includes("0.25") });
