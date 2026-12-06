@@ -126,10 +126,12 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   (`pintar*R` en `celulas.js`; acabado en `hornearRealista` de `campo.js`, una vez por baldosa y atado a la muestra,
   sin costuras). El deslizador mezcla las baldosas de los dos estilos. En ratos libres se precargan las baldosas
   vecinas. `?estilo=realista` arranca en realista (capturas).
-- Fotos reales (estándar §5): fuera del campo (ver «Ver foto real»). Fotos en
+- Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
+  aumento) abre la tarjeta «Así se ve en la vida real»: foto, muestra · aumento · tinción, nota de la tinción y crédito.
+  Esc, × o tocar fuera la cierran. Sirvieron de referencia de color para el modo Realista. Fotos en
   `microscopio-demo/fotos/` (webp, ~860 KB en total, se descargan solo al usarlas) y créditos en `fotos/creditos.json` (también lo que falta). Solo
   CC0, CC BY o CC BY-SA, verificadas en la página de cada archivo. Campos opcionales por foto: `aumento_pantalla`
-  (texto corto en pantalla) y `nota_pantalla` (p. ej. otra tinción).
+  (texto corto en la tarjeta) y `nota_pantalla` (p. ej. otra tinción).
 - Modelo con más detalle (5 dic): `microscopio-detalle.glb` (copa de hule, tornillos, patas, iris, condensador con
   aro, grabados finos, logo «amoxtli», cable, desgaste). La constante `MODELO` en `demo.js` elige cuál cargar;
   `microscopio.glb` se conserva. Se exporta con `fuentes/exportar-detalle.sh`. La portada no cambió.

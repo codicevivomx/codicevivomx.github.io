@@ -252,6 +252,30 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   const r1 = JSON.parse(await evalua("JSON.stringify(__demo.baldosas())"));
   res.push({ prueba: "realista: caché, ir y volver no redibuja", antes: r0, despues: r1, ok: r1[1] === r0[1] });
   await estilo(0); await w(200);
+  // «Ver foto real»: solo donde hay foto; abre «Así se ve en la vida real» con foto, crédito y nota; Esc cierra
+  const tarjeta = `JSON.stringify({ boton: !document.getElementById("o-verfoto").hidden, abierta: !document.getElementById("foto-tarjeta").hidden,
+    titulo: document.getElementById("foto-titulo").textContent, enlaces: document.querySelectorAll("#foto-credito a").length,
+    nota: document.getElementById("foto-nota").hidden ? "" : document.getElementById("foto-nota").textContent, img: document.getElementById("foto-img").getAttribute("src"),
+    cargada: document.getElementById("foto-img").naturalWidth > 0, foco: document.activeElement?.id })`;
+  await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=0"); await w(800);
+  await tocarEl("#o-verfoto"); await w(1200);
+  let t1 = JSON.parse(await evalua(tarjeta));
+  res.push({ prueba: "foto real: cebolla 4× abre la tarjeta con crédito y nota", ...t1, ok: t1.boton && t1.abierta && t1.titulo === "Así se ve en la vida real" && t1.enlaces === 2 && t1.cargada
+    && t1.img === "fotos/cebolla-4x.webp" && t1.nota === "Teñida con otro colorante (rosa). Con lugol, como en el dibujo, se ve amarillo-café." && t1.foco === "foto-cerrar" });
+  await foto("cel-foto-tarjeta-cebolla-4x.png");
+  await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await w(300);
+  t1 = JSON.parse(await evalua(tarjeta));
+  res.push({ prueba: "foto real: Esc cierra la tarjeta", ...t1, ok: !t1.abierta && t1.foco === "o-verfoto" });
+  await abrir(412, 915, true, "index.html?captura=ocular&m=mejilla&k=2"); await w(800);
+  await tocarEl("#o-verfoto"); await w(1000);
+  t1 = JSON.parse(await evalua(tarjeta));
+  res.push({ prueba: "foto real: mejilla 40× sin nota", ...t1, ok: t1.abierta && t1.enlaces === 2 && t1.nota === "" && t1.cargada });
+  await foto("cel-foto-tarjeta-mejilla-40x.png");
+  for (const [m, k] of [["mejilla", 0], ["mejilla", 1], ["hoja", 0]]) {
+    await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}`); await w(800);
+    t1 = JSON.parse(await evalua(tarjeta));
+    res.push({ prueba: `foto real: sin botón donde no hay foto (${m} ${[4, 10][k]}×)`, ...t1, ok: !t1.boton && !t1.abierta });
+  }
   // caché del campo: mover el carro dentro de lo ya dibujado no vuelve a dibujar células, solo desplaza el bitmap
   await abrir(412, 915, true, "index.html?captura=ocular&m=hoja&k=1");
   await w(500);

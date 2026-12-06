@@ -100,10 +100,10 @@ function pintarCebollaR(ctx, s, vis) {
     ctx.beginPath();
     c.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
     ctx.closePath();
-    ctx.fillStyle = `hsl(${40 + c.tono * 6}, ${68 + c.tono * 14}%, ${81 - c.tono * 8}%)`;
+    ctx.fillStyle = `hsl(${36 + c.tono * 6}, ${80 + c.tono * 12}%, ${79 - c.tono * 9}%)`;   // lugol (foto: #f7c067 → #de9b45)
     ctx.fill();
   }
-  for (const [ancho, color] of [[w * 3.2, "rgba(186, 112, 36, .14)"], [w * 1.2, "rgba(172, 98, 28, .6)"]]) {   // pared: halo ancho y centro
+  for (const [ancho, color] of [[w * 3.2, "rgba(186, 104, 31, .15)"], [w * 1.2, "rgba(179, 103, 31, .66)"]]) {   // pared: halo ancho y centro
     ctx.lineWidth = ancho; ctx.strokeStyle = color;
     ctx.beginPath();
     for (const c of vis) { c.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); }
@@ -196,7 +196,7 @@ function pintarMejillaR(ctx, s, vis, extra, lim, dx, dy) {
   ctx.lineJoin = "round";
   for (const c of vis) {
     curvaSuave(ctx, c.pts);
-    ctx.fillStyle = `hsla(${205 + c.tono * 10}, ${50 + c.tono * 18}%, ${76 - c.tono * 10}%, ${0.42 + c.tono * 0.2})`;
+    ctx.fillStyle = `hsla(${206 + c.tono * 8}, ${58 + c.tono * 16}%, ${75 - c.tono * 10}%, ${0.5 + c.tono * 0.22})`;   // azul de metileno (foto: #a4c5e0)
     ctx.fill();
     ctx.lineWidth = Math.max(2.4, 1.6 / s); ctx.strokeStyle = "rgba(70, 120, 195, .13)"; ctx.stroke();
     ctx.lineWidth = Math.max(0.8, 0.45 / s); ctx.strokeStyle = "rgba(55, 105, 185, .38)"; ctx.stroke();
@@ -209,7 +209,7 @@ function pintarMejillaR(ctx, s, vis, extra, lim, dx, dy) {
     }
   }
   for (const c of vis) {
-    nucleoSuave(ctx, c.nx, c.ny, c.nr * 1.3, c.nr, c.ng, "28, 78, 175", 0.85, s);
+    nucleoSuave(ctx, c.nx, c.ny, c.nr * 1.3, c.nr, c.ng, "31, 98, 205", 0.88, s);   // foto: #1f6fd7
     if (s > 0.3) {
       ctx.fillStyle = "rgba(40, 90, 180, .25)";
       for (const [gx, gy, gr] of c.gran) { ctx.beginPath(); ctx.arc(gx, gy, gr * 1.2, 0, Math.PI * 2); ctx.fill(); }
@@ -318,13 +318,13 @@ function pintarHojaR(ctx, s, vis, extra, lim, dx, dy) {
   const ondulada = s > 0.12, pasos = s < 0.5 ? 6 : 10;      // un trazo por célula (un camino gigante es mucho más lento)
   ctx.lineJoin = "round";
   ctx.lineWidth = Math.max(1.5, 0.65 / s);
-  ctx.strokeStyle = "rgba(76, 92, 84, .5)";
+  ctx.strokeStyle = "rgba(74, 96, 90, .55)";                // foto: #526560
   for (const c of vis) {
     ctx.beginPath();
     ctx.moveTo(c.q[0][0], c.q[0][1]);
     for (let k = 0; k < 4; k++) pared(ctx, c.q[k], c.q[(k + 1) % 4], c.ondas[k], ondulada, pasos);
     ctx.closePath();
-    ctx.fillStyle = `hsl(${105 + c.tono * 30}, ${8 + c.tono * 8}%, ${85 - c.tono * 6}%)`;
+    ctx.fillStyle = `hsl(${135 + c.tono * 40}, ${9 + c.tono * 7}%, ${84 - c.tono * 7}%)`;   // sin teñir, gris verdoso frío (foto: #bac9c9 → #93a09f)
     ctx.fill();
     ctx.stroke();
   }

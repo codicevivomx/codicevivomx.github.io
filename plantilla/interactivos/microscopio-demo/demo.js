@@ -623,6 +623,44 @@ function ponerEstilo(v) {
 }
 ESTILO.rango.addEventListener("input", () => ponerEstilo(+ESTILO.rango.value));
 
+// Foto real (estándar §5): ya no va dentro del campo. «Ver foto real» abre la tarjeta «Así se ve en la vida real» con la
+// foto, su crédito y la nota de la tinción; el botón sale solo donde hay foto (lo que falta: fotos/creditos.json).
+const FOTO = { lista: {}, abierta: false };
+fetch("fotos/creditos.json").then((r) => r.json()).then((j) => { FOTO.lista = j.fotos || {}; actualizarBotonFoto(); }).catch(() => {});
+function fotoActual() { return FOTO.lista[`${E.muestra}-${OBJ[objActual()].clave}`]; }
+function enlace(texto, url) {
+  const a = document.createElement("a");
+  a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = texto;
+  return a;
+}
+function actualizarBotonFoto() {
+  const f = fotoActual(), b = $("o-verfoto");
+  if (b.hidden !== !f) b.hidden = !f;
+  if (f && FOTO.abierta && !$("foto-img").src.endsWith(f.archivo)) llenarFoto(f);   // cambió el aumento con la tarjeta abierta
+  if (!f && FOTO.abierta) abrirFoto(false);
+}
+function llenarFoto(f) {
+  const m = MUESTRAS[E.muestra], img = $("foto-img");
+  img.src = "fotos/" + f.archivo;                                  // se descarga solo al abrir la tarjeta
+  img.alt = `Foto por microscopio de ${m.nombre.toLowerCase()} (${f.tincion})`;
+  $("foto-pie").textContent = `${m.nombre} · ${f.aumento_pantalla || f.aumento_original} · ${f.tincion}`;
+  $("foto-nota").hidden = !f.nota_pantalla;
+  $("foto-nota").textContent = f.nota_pantalla || "";
+  $("foto-credito").replaceChildren(`Foto: ${f.autor} · `, enlace(f.licencia, f.licencia_url), " · ", enlace("Wikimedia Commons", f.enlace));
+}
+function abrirFoto(v = true) {
+  const f = fotoActual();
+  if (v && !f) return;
+  FOTO.abierta = v;
+  if (v) llenarFoto(f);
+  $("foto-tarjeta").hidden = !v;
+  if (v) $("foto-cerrar").focus(); else if (!$("o-verfoto").hidden) $("o-verfoto").focus();
+}
+$("o-verfoto").addEventListener("click", () => abrirFoto(true));
+$("foto-cerrar").addEventListener("click", () => abrirFoto(false));
+$("foto-tarjeta").addEventListener("click", (e) => { if (e.target === $("foto-tarjeta")) abrirFoto(false); });   // tocar fuera cierra
+addEventListener("keydown", (e) => { if (e.key === "Escape" && FOTO.abierta) abrirFoto(false); });
+
 let guiaActual = { control: null };
 function pintarOculares() {
   const s = estadoOptico();
@@ -646,6 +684,7 @@ function pintarOculares() {
     } else if (!prendido) { oc.vistas = contarVisibles(m, s.o.fov, dx, dy); oc.clave = null; }
     vistas = oc.vistas;
   }
+  actualizarBotonFoto();
   evaluarPasos(s);
   guiaActual = GUIA.activa ? guiaDelPaso(s) : guia(vistas);
   $("o-revolver-2").classList.toggle("guiado", guiaActual.boton === "o-revolver-2");
@@ -1150,7 +1189,7 @@ if (captura) {
   window.__registro = [];
   window.__demo = {
     E, cambio,
-    ponerEstilo, estilo: () => ESTILO.v,
+    ponerEstilo, estilo: () => ESTILO.v, abrirFoto,
     baldosas: () => OCULARES.map((oc) => (oc.campo?.dibujadas ?? 0) - (oc.campo?.precargadas ?? 0)),   // dibujadas al momento, sin la precarga (mini, grande)
     precargadas: () => OCULARES.map((oc) => oc.campo?.precargadas ?? 0),
     pantallaControl(control, i = 0) {          // centro en pantalla de la zona de toque de un control

@@ -108,6 +108,7 @@
       <div class="o-fila">
       <button id="o-centrar" class="laminilla-btn oscuro centrar" type="button">Centrar muestra</button>
       <button id="o-laminilla" class="laminilla-btn oscuro" type="button" aria-haspopup="dialog">Laminilla: Cebolla</button>
+      <button id="o-verfoto" class="laminilla-btn oscuro" type="button" aria-haspopup="dialog" hidden>Ver foto real</button>
       </div>
       <details id="alternativos" class="alternativos">
         <summary>Controles alternativos</summary>
@@ -145,6 +146,18 @@
       <div id="cajon-lista" class="cajon-lista"></div>
       <button id="cajon-centrar" class="boton" type="button">Centrar muestra</button>
       <button id="cajon-cerrar" class="cerrar" type="button" aria-label="Cerrar el cajón">×</button>
+    </div>
+  </section>
+
+  <!-- foto real (estándar §5): fuera del campo, en su tarjeta, con crédito y nota de la tinción -->
+  <section id="foto-tarjeta" class="cajon foto-tarjeta" hidden role="dialog" aria-modal="true" aria-labelledby="foto-titulo">
+    <div class="cajon-panel foto-panel">
+      <h2 id="foto-titulo">Así se ve en la vida real</h2>
+      <p id="foto-pie" class="cajon-nota"></p>
+      <div class="foto-marco"><img id="foto-img" alt="" decoding="async"></div>
+      <p id="foto-nota" class="foto-nota" hidden></p>
+      <p id="foto-credito" class="foto-credito"></p>
+      <button id="foto-cerrar" class="cerrar" type="button" aria-label="Cerrar la foto">×</button>
     </div>
   </section>
 

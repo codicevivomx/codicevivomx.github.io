@@ -427,6 +427,18 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 /* el número del recorrido es un <p>: no lo esconde la regla de la ficha compacta */
 .ficha .rec-num { display: block; }
 
+/* ---- tarjeta «Así se ve en la vida real» (foto + crédito + nota) ---- */
+.foto-panel { width: min(100%, 520px); }
+.foto-marco { margin: 4px 0 10px; display: flex; justify-content: center; }
+.foto-marco img { display: block; max-width: 100%; max-height: 56vh; border-radius: 12px; }   /* el marco toma la forma de la foto */
+.foto-nota { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--tinta); }
+.foto-credito { margin: 0; font-size: 12px; line-height: 1.4; color: var(--tinta-2); }
+.foto-credito a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
 /* ---- «Dibujo ↔ Realista» bajo el campo ---- */
 .o-estilo { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #eeece6; }
 .o-estilo input { width: min(46vw, 200px); accent-color: var(--coral); }
+/* la fila de botones del ocular cabe en un renglón (el de alternativos queda a la vista) */
+.o-fila { flex-wrap: nowrap; gap: 6px; }
+.o-fila .laminilla-btn { font-size: 12.5px; padding: 6px 10px; white-space: nowrap; }
+#o-verfoto::after { content: none; }
