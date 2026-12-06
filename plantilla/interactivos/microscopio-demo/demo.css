@@ -2,21 +2,8 @@
    Primero celular vertical; también horizontal (compu/proyector).
    Paneles claros translúcidos sobre el 3D, una sola familia tipográfica (Instrument Sans),
    añil para la acción principal y lo activo; grana solo para la guía y los avisos (pigmentos de los códices). */
-/* Instrument Sans (OFL, fuentes/OFL-instrument-sans.txt): fuente variable local, pesos 400-700, subconjunto latino */
-@font-face { font-family: "Instrument Sans"; src: url("fuentes/instrument-sans.woff2") format("woff2"); font-weight: 400 700;
-  font-style: normal; font-display: swap; }
-:root {
-  --crema: #f3f0e8; --papel: #fffdf8; --tinta: #1c2333; --tinta-2: #525a6b; --tinta-3: #858b97;
-  --anil: #24365e; --anil-osc: #1a2846; --anil-suave: #e3e8f2;
-  --linea: rgba(28, 35, 51, .12); --panel: rgba(255, 253, 248, .88);
-  --coral: #a8323e; --coral-osc: #8a2632; --coral-suave: #f3dfe1; /* grana: solo guía y avisos */
-  --sombra: 0 1px 2px rgba(35, 37, 43, .08), 0 8px 24px rgba(35, 37, 43, .10);
-  --ui: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --arriba: max(12px, env(safe-area-inset-top));
-  --abajo: max(12px, env(safe-area-inset-bottom));
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--crema); color: var(--tinta); font-family: var(--ui); }
+/* La fuente, la paleta y las variables base (--ui, --arriba, --abajo…) viven en tema.css (núcleo). */
+html, body { margin: 0; height: 100%; }
 body { overflow: hidden; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
 #app { position: fixed; inset: 0; }
 [hidden] { display: none !important; }
