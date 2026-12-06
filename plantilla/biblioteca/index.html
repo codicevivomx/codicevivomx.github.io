@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biblioteca · Códice Vivo</title>
+<meta name="description" content="Todo el material de Códice Vivo en un solo lugar: instrumentos, herramientas, láminas y retos de Biología, Física y Química.">
+<link rel="icon" href="../../assets/logo/codice-vivo-icono.svg" type="image/svg+xml">
+<link rel="preload" href="../interactivos/microscopio-demo/fuentes/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="biblioteca.css">
+<!-- núcleo del carril A, sin editar: paleta A/B y selector de estilo -->
+<link rel="stylesheet" href="../interactivos/microscopio-demo/tema.css">
+<script src="../interactivos/microscopio-demo/tema.js"></script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<header class="cabecera">
+  <div class="ancho cabecera-fila">
+    <a class="marca" href="../../" aria-label="Códice Vivo, inicio"><span class="marca-punto" aria-hidden="true"></span>Códice Vivo</a>
+    <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+  </div>
+</header>
+
+<main id="contenido" class="ancho">
+  <section class="intro">
+    <h1>Biblioteca</h1>
+    <p class="intro-texto">Todo el material en un solo lugar. Elige y ábrelo directo.</p>
+    <label class="buscar">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>
+      <span class="solo-lector">Buscar en la biblioteca</span>
+      <input id="buscar" type="search" placeholder="Buscar: microscopio, energía, reto…" autocomplete="off" spellcheck="false">
+    </label>
+  </section>
+
+  <section class="filtros" aria-label="Filtros">
+    <div class="filtro" role="group" aria-labelledby="f-materia"><span class="filtro-nombre" id="f-materia">Materia</span><div class="fichas" data-filtro="materia"></div></div>
+    <div class="filtro" role="group" aria-labelledby="f-grado"><span class="filtro-nombre" id="f-grado">Grado</span><div class="fichas" data-filtro="grado"></div></div>
+    <div class="filtro" role="group" aria-labelledby="f-tipo"><span class="filtro-nombre" id="f-tipo">Tipo</span><div class="fichas" data-filtro="tipo"></div></div>
+  </section>
+
+  <p class="cuenta" id="cuenta" role="status" aria-live="polite"></p>
+
+  <div id="catalogo"></div>
+
+  <div class="vacio" id="vacio" hidden>
+    <p>No hay material con esos filtros.</p>
+    <button type="button" class="boton-liso" id="limpiar">Quitar filtros</button>
+  </div>
+  <noscript><p class="vacio">La biblioteca necesita JavaScript para mostrar el catálogo.</p></noscript>
+</main>
+
+<footer class="pie ancho">
+  <p>Códice Vivo · Secundaria: Biología 1.°, Física 2.° y Química 3.°</p>
+</footer>
+
+<script type="module" src="biblioteca.js"></script>
+</body>
+</html>
