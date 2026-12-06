@@ -127,6 +127,15 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   sin costuras). El deslizador mezcla las baldosas de los dos estilos. En ratos libres se precargan las baldosas
   vecinas cuando el campo lleva 400 ms quieto, y las de la vista en el otro estilo. `?estilo=realista` arranca en
   realista (capturas).
+- Choques y enfoque visible (6 dic, §11): con cualquier objetivo en uso, los demás libran la platina, la laminilla y
+  el carro en todo el rango de la platina (comprobado con las mallas reales en Blender en los 4 encajes, platina arriba
+  y abajo, y en el giro del revólver). Para lograrlo: tope de la platina 4× +4 mm (antes +15) y 10× +3 mm (antes +6),
+  barra del carro de 3 mm (antes 5) y, mientras el revólver gira, la platina que se ve no pasa del tope más bajo de los
+  dos objetivos (al encajar se baja de verdad, como antes). Más inclinación del revólver no sirve: el objetivo de atrás
+  choca con el brazo. Mecanismo nuevo: canal con guía de cola de milano al frente del brazo, la platina entra con una
+  lengüeta; cremallera vertical en la platina y piñón (10 mm por vuelta, igual que el macro) en el eje que atraviesa el
+  brazo. La cremallera va en el bloque de la platina, no fija al brazo: si las dos piezas fueran fijas, nada se movería.
+  Fichas nuevas: «Cremallera y piñón» (el piñón comparte ficha) y «Guía de la platina»; el recorrido pasa de 22 a 24.
 - Texturas reales en Realista (6 dic): el acomodo sigue generado, pero dentro de cada célula va el detalle de una foto
   real: citoplasma y pared (cebolla, lugol, Zituba), vetas a 10× (cebolla sin teñir, Berkshire, CC0), citoplasma y
   núcleo (mejilla, Fritzmann2002), superficie (hoja, ChrisInMilton) y núcleos recortados. Parches en

@@ -41,8 +41,10 @@ const FICHAS = {
   micro_carro_perilla_y: ["Perilla del carro (Y)", "Mueve la laminilla hacia adelante y hacia atrás.", "Arrástrala de lado; la imagen se mueve al revés.", "Moverla sin mirar: pierdes la zona que estabas viendo."],
   micro_condensador: ["Condensador", "Concentra la luz sobre la muestra.", "Déjalo arriba, casi pegado a la platina.", "Bajarlo mucho: la imagen se ve oscura y sin detalle."],
   micro_diafragma_palanca: ["Diafragma", "Regula cuánta luz pasa y el contraste.", "Mueve la palanca hasta que se vean bien los bordes de las células.", "Dejarlo muy abierto (imagen lavada) o muy cerrado (imagen oscura)."],
-  micro_tornillo_macro: ["Tornillo macrométrico", "Enfoque grueso: sube y baja la platina varios milímetros.", "Úsalo con 4× y 10×; sube la platina mirando de lado.", "Usarlo con 40×: el objetivo choca con la laminilla."],
+  micro_tornillo_macro: ["Tornillo macrométrico", "Enfoque grueso: sube y baja la platina varios milímetros.", "Úsalo con 4× y 10×; sube la platina mirando de lado.", "Usarlo con 40× (el objetivo choca con la laminilla) o forzarlo al llegar al tope."],
   micro_tornillo_micro: ["Tornillo micrométrico", "Enfoque fino: mueve la platina muy poco.", "Gíralo despacio mientras miras por el ocular.", "Buscar el enfoque con él desde muy lejos: tardas muchísimo."],
+  micro_cremallera: ["Cremallera y piñón", "Convierten el giro de los tornillos en la subida y bajada de la platina: el piñón (rueda dentada del eje) empuja la cremallera (barra dentada).", "Gira el macro o el micro: el piñón gira y la cremallera sube o baja con la platina.", "Forzar el tornillo al llegar al tope: se barren los dientes y la platina ya no sube pareja."],
+  micro_guia_platina: ["Guía de la platina", "Riel en cola de milano del brazo: la platina se desliza por él sin ladearse.", "No se toca: la platina sube y baja por ella al girar los tornillos.", "Forzar la platina con la mano o apretar el tornillo en el tope: la guía se atora o se desajusta."],
   micro_luz_led: ["Fuente de luz LED", "Ilumina la muestra desde abajo.", "Se prende con el interruptor y se regula con la perilla de intensidad.", "Mirar directo a la luz al máximo: deslumbra."],
   micro_interruptor: ["Interruptor", "Prende y apaga la luz.", "Tócalo; empieza siempre con la intensidad baja.", "Prender con la intensidad al máximo: al mirar todo se ve blanco."],
   micro_perilla_luz: ["Perilla de intensidad", "Regula qué tan fuerte es la luz.", "Arrástrala hacia arriba para subirla, poco a poco.", "Dejarla al máximo: la imagen se lava y cansa la vista."],
@@ -52,8 +54,8 @@ const FICHAS = {
 
 // objetivos en el orden del revólver (k × 90° alrededor de su eje). max: lo más que puede subir la platina sin chocar.
 const OBJ = [
-  { clave: "4x", aum: 4, fov: 4500, max: 0.015, tol: 0.0009 },          // rango de foco amplio: fácil de encontrar
-  { clave: "10x", aum: 10, fov: 1800, max: 0.006, tol: 0.00018 },
+  { clave: "4x", aum: 4, fov: 4500, max: 0.004, tol: 0.0009 },           // tope de la platina: los objetivos que no se usan
+  { clave: "10x", aum: 10, fov: 1800, max: 0.003, tol: 0.00018 },         // libran la laminilla y el carro (§11, nada se traspasa)
   { clave: "40x", aum: 40, fov: 450, max: 0.0006, tol: 0.00004 },
   { clave: "100x", aum: 100, fov: 180, max: 0.0002, tol: 0.00002, aceite: true },
 ];
@@ -164,13 +166,14 @@ const GROSOR = { micro_base: 0.0011, micro_brazo: 0.0011, micro_platina: 0.001, 
 const brillo = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(), color: 0xfff1c0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
 brillo.scale.set(0.07, 0.07, 1);
 
+const ALIAS = { micro_pinon: "micro_cremallera" };   // el piñón comparte ficha con la cremallera
 function parteDe(o) {
-  while (o) { if (FICHAS[o.name]) return o.name; o = o.parent; }
+  while (o) { const n = ALIAS[o.name] || o.name; if (FICHAS[n]) return n; o = o.parent; }
   return null;
 }
 
 function prepararModelo(raiz) {
-  raiz.traverse((o) => { if (FICHAS[o.name]) partes[o.name] = o; });
+  raiz.traverse((o) => { if (FICHAS[o.name] || ALIAS[o.name]) partes[o.name] = o; });
   const mallas = [];
   raiz.traverse((o) => { if (o.isMesh) mallas.push(o); });
   const nodoControl = Object.fromEntries(Object.entries(CONTROLES).map(([c, d]) => [d.nodo, c]));
@@ -203,11 +206,20 @@ function prepararModelo(raiz) {
 }
 
 const EJE_Y = new THREE.Vector3(0, 1, 0), qTmp = new THREE.Quaternion();
+// mientras el revólver gira, la platina que se ve no pasa del tope más bajo de los dos objetivos entre los que va
+// (el que llega pasaría por la laminilla); al encajar, encajarRevolver() la baja de verdad si hace falta
+function topeGiro() {
+  const f = E.revVis - Math.floor(E.revVis);
+  if (f < 1e-3 || f > 1 - 1e-3) return Infinity;
+  const a = OBJ[((Math.floor(E.revVis) % 4) + 4) % 4].max, b = OBJ[((Math.ceil(E.revVis) % 4) + 4) % 4].max, m = Math.min(a, b);
+  return f < 0.1 ? a + (m - a) * (f / 0.1) : f > 0.9 ? m + (b - m) * ((f - 0.9) / 0.1) : m;
+}
 function actualizarModelo() {
   if (!partes.micro_platina) return;
-  partes.micro_platina.position.y = PLATINA_Y + E.platina + E.micro;
+  partes.micro_platina.position.y = PLATINA_Y + Math.min(E.platina + E.micro, topeGiro());
   partes.micro_tornillo_macro.rotation.x = (E.platina / 0.01) * Math.PI * 2;      // 10 mm por vuelta
   partes.micro_tornillo_micro.rotation.x = (E.micro / 0.0002) * Math.PI * 2;      // 0.2 mm por vuelta
+  if (partes.micro_pinon) partes.micro_pinon.rotation.x = ((E.platina + E.micro) / 0.01) * Math.PI * 2;   // piñón: 10 mm de cremallera por vuelta
   partes.micro_revolver.quaternion.copy(partes.revolver0).multiply(qTmp.setFromAxisAngle(EJE_Y, -E.revVis * Math.PI / 2));
   partes.micro_carro.position.set(E.carroX, 0, -E.carroY);
   partes.micro_carro_perilla_x.rotation.y = (E.carroX / 0.004) * Math.PI * 2;
@@ -293,17 +305,17 @@ function modoConocer(v = !E.conocer) {
   if (gesto) cerrarGesto();
 }
 
-// ---------------------------------------------------------------- Conocer: resaltado + etiqueta, y recorrido de las 22 partes
+// ---------------------------------------------------------------- Conocer: resaltado + etiqueta, y recorrido de las 24 partes
 // (docs/estandar-instrumentos.md §1 y §11). La parte tocada conserva su color con el contorno de realce de la guía (que
 // respeta la profundidad: nada se traspasa); el resto se atenúa (menos saturación y contraste, sin transparencia).
 // Una etiqueta con su nombre va al lado de la pieza, nunca encima, unida con una línea fina.
-const ORDEN = Object.keys(FICHAS);        // las fichas ya van de arriba abajo: ocular → … → base (22)
+const ORDEN = Object.keys(FICHAS);        // las fichas ya van de arriba abajo: ocular → … → base (24)
 const DIR_PARTE = {                        // desde dónde se mira cada parte en el recorrido (por defecto, 3/4 desde arriba)
   micro_revolver: [0.35, 0.3, 1], micro_objetivo_4x: [0.35, 0.2, 1], micro_objetivo_10x: [0.35, 0.2, 1], micro_objetivo_40x: [1, 0.2, 0],
   micro_objetivo_100x: [-0.3, 0.2, 1], micro_platina: [0.5, 1.1, 1], micro_pinza: [0.5, 1.1, 1], micro_laminilla: [0.5, 1.2, 1],
   micro_carro: [0.6, 0.9, 1], micro_carro_perilla_x: [1, 0.3, 0.6], micro_carro_perilla_y: [1, 0.3, 0.6],
   micro_condensador: [1, 0.1, 0.7], micro_diafragma_palanca: [1, 0.12, 0.7], micro_tornillo_macro: [1, 0.3, 0.55],
-  micro_tornillo_micro: [1, 0.3, 0.55], micro_luz_led: [1, 0.3, 0.8], micro_interruptor: [1, 0.45, 0.6], micro_perilla_luz: [1, 0.45, 0.6],
+  micro_tornillo_micro: [1, 0.3, 0.55], micro_cremallera: [0.45, 0.2, 1], micro_guia_platina: [0.45, 0.2, 1], micro_luz_led: [1, 0.3, 0.8], micro_interruptor: [1, 0.45, 0.6], micro_perilla_luz: [1, 0.45, 0.6],
   micro_brazo: [1, 0.45, -0.25],
 };
 const matSel = materialRealce();

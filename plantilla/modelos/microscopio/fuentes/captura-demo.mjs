@@ -285,6 +285,7 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   const ojo = JSON.parse(await evalua(`JSON.stringify({ ojo: __demo.ojo(), campo: Math.round(document.getElementById("campo").getBoundingClientRect().width), franja: getComputedStyle(document.querySelector(".ojo-franja")).display, mandos: getComputedStyle(document.querySelector(".o-zona-mandos")).display, carro: __demo.E.carroX })`));
   res.push({ prueba: "ojo en el ocular: el doble toque agranda el campo", ...ojo, cuadros, ok: ojo.ojo && ojo.campo > 480 && ojo.franja === "grid" && ojo.mandos === "none" && ojo.carro === carro0 });
   await foto("cel-ocular-ojo.png");
+  await evalua("(() => { __demo.E.platina = __demo.E.macroCrudo = -0.006; __demo.E.micro = 0; __demo.cambio(); })()");   // lejos del tope (4×: +4 mm)
   const p0 = await evalua("__demo.E.platina + __demo.E.micro");
   const tm = await centroDe("#ojo-macro"); await arrastrar(tm.x - 40, tm.y, 80, 0, 10, 400);
   const p1 = await evalua("__demo.E.platina + __demo.E.micro");
@@ -556,7 +557,7 @@ if (!process.env.SOLO || process.env.SOLO === "alternativos") {
     res.push({ prueba: `${pre}: alternativos se cierra con otro clic`, ok: !(await evalua("document.getElementById('alternativos').open")) });
   }
 }
-// ---------------------------------------------------------------- Conocer: resaltado con etiqueta y recorrido de las 22 partes
+// ---------------------------------------------------------------- Conocer: resaltado con etiqueta y recorrido de las 24 partes
 if (!process.env.SOLO || process.env.SOLO === "recorrido") {
   const centroEl = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
   const tecla = async (key) => { for (const t of ["keyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type: t, key, code: key, windowsVirtualKeyCode: { ArrowRight: 39, ArrowLeft: 37, Escape: 27 }[key] }); };
@@ -571,7 +572,7 @@ if (!process.env.SOLO || process.env.SOLO === "recorrido") {
       linea: (() => { const l = document.querySelector("#etiqueta-linea line"); return Math.round(Math.hypot(l.x2.baseVal.value - l.x1.baseVal.value, l.y2.baseVal.value - l.y1.baseVal.value)); })(),
       enfoque: getComputedStyle(document.querySelector(".barra")).display === "none" && getComputedStyle(document.getElementById("vistas")).display === "none",
       pieza: c && [Math.round(c.x), Math.round(c.y)], piezaVisible: !!c && c.x > 0 && c.x < innerWidth && c.y > 0 && (lado ? c.y < innerHeight : c.y < z.top) }; })())`));
-  const parteOk = (r, i, nombre) => r.sel === nombre && r.num === `${i + 1} de 22` && r.etiqueta === r.titulo && r.etiquetaDentro && r.piezaVisible && r.lineaVisible && r.linea >= 16 && (r.tapa === null || r.tapa <= 0.25);
+  const parteOk = (r, i, nombre) => r.sel === nombre && r.num === `${i + 1} de 24` && r.etiqueta === r.titulo && r.etiquetaDentro && r.piezaVisible && r.lineaVisible && r.linea >= 16 && (r.tapa === null || r.tapa <= 0.25);
   const tapadas = [];
   // Conocer al tocar (sin recorrido): resaltado + etiqueta
   MOVIL = true;
@@ -588,7 +589,7 @@ if (!process.env.SOLO || process.env.SOLO === "recorrido") {
     const bc = await centroEl("#b-conocer"); await toque(bc.x, bc.y);
     const br = await centroEl("#b-recorrido"); await toque(br.x, br.y);
     const malas = [], orden = [];
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 24; i++) {
       await quieto();
       const r = await revisar(); orden.push(r.sel);
       const nombre = JSON.parse(await evalua("JSON.stringify(__demo.recorrido())")).parte;
@@ -597,13 +598,13 @@ if (!process.env.SOLO || process.env.SOLO === "recorrido") {
       if (i === 0) res.push({ prueba: `recorrido ${pre}: modo enfoque`, enfoque: r.enfoque, ok: movil ? r.enfoque : !r.enfoque });
       if (process.env.HOJA) await foto(`hoja-${pre}-${String(i + 1).padStart(2, "0")}.png`);
       if (["micro_objetivo_40x", "micro_condensador", "micro_base"].includes(nombre) && modo !== "teclado") await foto(`${pre}-recorrido-${nombre.replace("micro_", "")}.png`);
-      if (i < 21) { if (modo === "teclado") await tecla("ArrowRight"); else { const s2 = await centroEl("#rec-sig"); await toque(s2.x, s2.y); } }
+      if (i < 23) { if (modo === "teclado") await tecla("ArrowRight"); else { const s2 = await centroEl("#rec-sig"); await toque(s2.x, s2.y); } }
     }
-    res.push({ prueba: `recorrido ${pre} (${modo}): 22 partes en orden, resaltadas, con etiqueta y ficha`, malas, orden: orden.map((x) => x.replace("micro_", "")).join(" → "), ok: malas.length === 0 && orden.length === 22 });
+    res.push({ prueba: `recorrido ${pre} (${modo}): 24 partes en orden, resaltadas, con etiqueta y ficha`, malas, orden: orden.map((x) => x.replace("micro_", "")).join(" → "), ok: malas.length === 0 && orden.length === 24 });
     const fin = JSON.parse(await evalua("JSON.stringify({ sig: document.getElementById('rec-sig').disabled, i: __demo.recorrido().i })"));
     if (modo === "teclado") { await tecla("ArrowLeft"); await quieto(); }
     else { const a2 = await centroEl("#rec-ant"); await toque(a2.x, a2.y); await quieto(); }
-    res.push({ prueba: `recorrido ${pre} (${modo}): Siguiente se apaga al final y Anterior regresa`, fin, ahora: await evalua("__demo.recorrido().i"), ok: fin.sig && fin.i === 21 && (await evalua("__demo.recorrido().i")) === 20 });
+    res.push({ prueba: `recorrido ${pre} (${modo}): Siguiente se apaga al final y Anterior regresa`, fin, ahora: await evalua("__demo.recorrido().i"), ok: fin.sig && fin.i === 23 && (await evalua("__demo.recorrido().i")) === 22 });
     if (modo === "teclado") await tecla("Escape"); else { const sx = await centroEl("#ficha-cerrar"); await toque(sx.x, sx.y); }
     await w(1200);
     const fuera = JSON.parse(await evalua("JSON.stringify({ activo: __demo.recorrido().activo, sel: __demo.seleccion(), ficha: document.getElementById('ficha').hidden, etiqueta: document.getElementById('etiqueta').hidden, banda: !document.getElementById('conocer-banda').hidden })"));
