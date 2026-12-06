@@ -82,8 +82,9 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
 3. Laminilla + cajón de laminillas: ✔ en la demo (cajón con 3 muestras; la laminilla 3D va sin muestra).
 4. Vista por el ocular (página): ✔ en la demo (enfoque, diafragma, intensidad, carro invertido, aumentos).
 5. Las 3 muestras: ilustradas ✔ (dibujadas en canvas, con burbujas, basura, pliegues, grano y capa desenfocada, 5 dic);
-   reales ✔ parcial (5 dic): deslizador «Dibujo ↔ Foto real» con 6 fotos de Wikimedia Commons (cebolla 4×, 10× y 40×,
-   mejilla 40×, hoja 10× y 40×). La cebolla 4× está teñida de rosa (no lugol) y lo dice una nota bajo la foto. Faltan
+   realista ✔ (5 dic): deslizador «Dibujo ↔ Realista» (generado, sin fotos) en todas las muestras y aumentos.
+   Fotos reales ✔ parcial: 6 de Wikimedia Commons (cebolla 4×, 10× y 40×, mejilla 40×, hoja 10× y 40×), fuera del
+   campo. La cebolla 4× está teñida de rosa (no lugol) y lo dice una nota. Faltan
    mejilla 4× y 10× y hoja 4× (ahí solo dibujo): no hay en Commons ni en Berkshire con licencia permitida; tomarlas en la
    escuela (razones en `fotos/creditos.json`, «faltan»).
 6. Tutorial: «Guíame» en 6 pasos ✔ (versión corta del guion). Sonidos ✔ (4 dic). Pendientes: los errores con consecuencia completos
@@ -119,26 +120,27 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
 - Laminillas más reales (5 dic, `celulas.js`): burbujas de aire (borde negro grueso, centro claro), tamaños variables,
   células encimadas, citoplasma granulado, capa desenfocada detrás, basura y pliegues en las orillas. Ficha de la
   laminilla: «Error común: confundir una burbuja con una célula».
-- Foto real (5 dic, estándar §5): deslizador «Dibujo ↔ Foto real» bajo el campo del ocular grande; la foto se
-  desenfoca y se oscurece igual que el dibujo; crédito (autor, licencia, enlace) bajo el campo. Fotos en
+- Modo «Realista» (5 dic): la misma muestra explorable de 8 × 6 mm con acabado de foto: colores de cada tinción
+  tomados de las fotos (lugol amarillo-café, azul de metileno, hoja sin teñir gris verdosa), luz cálida con viñeta,
+  sin contornos de dibujo, bordes y núcleos suaves, grano, zonas un poco fuera de foco e intensidad desigual
+  (`pintar*R` en `celulas.js`; acabado en `hornearRealista` de `campo.js`, una vez por baldosa y atado a la muestra,
+  sin costuras). El deslizador mezcla las baldosas de los dos estilos. En ratos libres se precargan las baldosas
+  vecinas. `?estilo=realista` arranca en realista (capturas).
+- Fotos reales (estándar §5): fuera del campo (ver «Ver foto real»). Fotos en
   `microscopio-demo/fotos/` (webp, ~860 KB en total, se descargan solo al usarlas) y créditos en `fotos/creditos.json` (también lo que falta). Solo
-  CC0, CC BY o CC BY-SA, verificadas en la página de cada archivo. Campos opcionales por foto: `aumento_pantalla` (texto corto en pantalla) y `nota_pantalla` (renglón bajo el
-  crédito, p. ej. otra tinción; el campo se achica para dejarle lugar).
+  CC0, CC BY o CC BY-SA, verificadas en la página de cada archivo. Campos opcionales por foto: `aumento_pantalla`
+  (texto corto en pantalla) y `nota_pantalla` (p. ej. otra tinción).
 - Modelo con más detalle (5 dic): `microscopio-detalle.glb` (copa de hule, tornillos, patas, iris, condensador con
   aro, grabados finos, logo «amoxtli», cable, desgaste). La constante `MODELO` en `demo.js` elige cuál cargar;
   `microscopio.glb` se conserva. Se exporta con `fuentes/exportar-detalle.sh`. La portada no cambió.
 - Rendimiento del ocular en cel (5 dic, `campo.js`): la muestra se dibuja por baldosas del tamaño del campo, cada una
-  una sola vez por laminilla, aumento y lugar (caché de 16; la muestra entera a 40× no cabe en un bitmap). Mover el carro
+  una sola vez por laminilla, aumento, lugar y estilo (caché de 24; la muestra entera a 40× no cabe en un bitmap). Mover el carro
   solo desplaza bitmaps; el desenfoque mezcla 2 niveles de una pirámide precalculada; brillo y contraste van por capas
-  de composición (sin filtro CSS por cuadro). La foto real se pinta igual, en el mismo canvas. Campo a máx. 2 px por px
+  de composición (sin filtro CSS por cuadro). Campo a máx. 2 px por px
   de CSS y mini ocular a la mitad. En el ocular, el 3D se dibuja solo cuando algo cambia (el realce de la guía pulsa a
   ~15 cuadros/s). La caja de la guía del ocular tiene alto fijo de 3 líneas: si cambiaba de alto, se recreaba el
   lienzo WebGL en cada cuadro. Medición: `node plantilla/modelos/microscopio/fuentes/medir-ocular.mjs` (CPU limitada 4×).
-- Foto real movible (5 dic): con «Foto real», arrastrar el campo recorre la foto en la misma dirección (invertida) y
-  a la misma velocidad aparente que el dibujo; tope suave en las orillas, sin mostrar vacío (vibra al llegar). El carro
-  no cambia: al volver a «Dibujo» sigue donde estaba. Fotos sin recortar a cuadrado (lado largo ≤ 1600 px); se
-  descargan solo al mover el deslizador. La ventana es el 60 % del lado corto (mín. 400 px): la de Zituba casi no se
-  mueve.
+- Foto real movible (5 dic): reemplazada por el modo «Realista» (las fotos ya no van dentro del campo).
 - Estilos A/B (selector) y paleta añil y grana: de claude.ai.
 - Sin internet: `node plantilla/modelos/microscopio/fuentes/empaquetar-usb.mjs` → `Documents\microscopio-usb`
   (LEEME.txt para el maestro; Windows: «Abrir microscopio (Windows).bat», que levanta un servidor local con

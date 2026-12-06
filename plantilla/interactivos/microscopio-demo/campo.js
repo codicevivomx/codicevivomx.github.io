@@ -2,17 +2,58 @@
 // cuadro solo se componen bitmaps:
 //   · mover el carro = desplazar las baldosas con drawImage (sin volver a dibujar células);
 //   · desenfoque = mezcla de 2 niveles precalculados de una pirámide (cada nivel a la mitad del anterior);
-//   · brillo y contraste = capas de composición sobre el canvas (sin filtro CSS por cuadro).
+//   · brillo y contraste = capas de composición sobre el canvas (sin filtro CSS por cuadro);
+//   · «Dibujo ↔ Realista» = mezcla de las baldosas de los dos estilos. Las realistas se hornean con el acabado de foto
+//     (desenfoque suave, zonas un poco fuera de foco, intensidad desigual y grano), todo atado a la muestra: sin costuras.
 // La muestra entera no cabe en un solo bitmap (a 40× serían ~14 000 × 10 700 px), por eso va en baldosas del tamaño del
 // campo: a 4× caben todas en la caché; a 10× y 40× las que salen de la caché se dibujan otra vez al volver.
 import { dibujarCampo, contarVisibles } from "./celulas.js";
 
-const MAX_BALDOSAS = 16;          // ≈ 16 × D² × 4 B (con D = 600: 23 MB)
+const MAX_BALDOSAS = 24;          // ≈ 24 × D² × 4 B (con D = 600: 35 MB): las de la vista (≤ 9) y las vecinas a medio campo (≤ 16 en total)
+const ocioso = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 400 }) : (f) => setTimeout(f, 60);
 const NIVELES = 7;                // 0 nítido; n: 1/2ⁿ de resolución
 const SIGMAS = [0, 1.9, 3.8, 7.6, 15.2, 30.4, 60.8];   // desenfoque equivalente (px) de cada nivel al ampliarlo (medido a ojo contra el filtro CSS)
 const conFiltro = (() => { try { return "filter" in document.createElement("canvas").getContext("2d"); } catch { return false; } })();
 
 function lienzo(w, h = w) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+
+// desenfoque de un lienzo entero (con filtro; sin él, reducir y ampliar)
+function desenfocar(dst, src, sigma) {
+  const g = dst.getContext("2d");
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "copy"; g.globalAlpha = 1;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  if (conFiltro) { g.filter = `blur(${sigma.toFixed(2)}px)`; g.drawImage(src, 0, 0, dst.width, dst.height); g.filter = "none"; return; }
+  const k = Math.max(1, sigma * 1.4), t = lienzo(Math.max(2, Math.round(src.width / k)), Math.max(2, Math.round(src.height / k)));
+  t.getContext("2d").drawImage(src, 0, 0, t.width, t.height);
+  g.drawImage(t, 0, 0, dst.width, dst.height);
+}
+// manchas suaves fijas a la muestra (µm del mundo): la misma mancha cae igual en baldosas vecinas
+function hash(a, b, c) { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(c, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function manchas(g, W, s, fov, dx, dy, semilla, pinta) {
+  const c = fov * 0.42, mitad = W / (2 * s);                 // una mancha por celda de ~0.4 campos
+  const x0 = Math.floor((-dx - mitad) / c) - 1, x1 = Math.floor((-dx + mitad) / c) + 1;
+  const y0 = Math.floor((-dy - mitad) / c) - 1, y1 = Math.floor((-dy + mitad) / c) + 1;
+  for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
+    const px = (i + hash(i, j, semilla)) * c, py = (j + hash(j, i, semilla + 1)) * c, r = c * (0.55 + 0.6 * hash(i, j, semilla + 2));
+    pinta(W / 2 - (px + dx) * s, W / 2 - (py + dy) * s, r * s, hash(i, j, semilla + 3));
+  }
+}
+const ruidos = new Map();                                    // grano de cámara: un ruido D×D que se repite por baldosa
+function ruido(D) {
+  let c = ruidos.get(D);
+  if (c) return c;
+  c = lienzo(D); const g = c.getContext("2d"), im = g.createImageData(D, D), d = im.data;
+  let a = 12345;
+  for (let i = 0; i < d.length; i += 4) {
+    a = (Math.imul(a, 1664525) + 1013904223) >>> 0; const u = a / 4294967296;
+    a = (Math.imul(a, 1664525) + 1013904223) >>> 0; const v = (u + a / 4294967296) / 2;   // triangular: más cerca del gris
+    const q = Math.round(128 + (v - 0.5) * 120);
+    d[i] = d[i + 1] = d[i + 2] = q; d[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  ruidos.set(D, c);
+  return c;
+}
 
 // pirámide de desenfoque: cada nivel es el anterior a la mitad (suavizado); ampliado, se ve desenfocado
 function piramide(base, niveles = []) {
@@ -33,17 +74,12 @@ function piramide(base, niveles = []) {
   return niveles;
 }
 
-// dibuja la pirámide con un desenfoque de «sigma» px: mezcla los 2 niveles vecinos. src (opcional): el trozo de la
-// imagen base que se dibuja { x, y, w, h } (en px del nivel 0)
-function conDesenfoque(g, niveles, sigma, x, y, w, h, alfa = 1, src = null) {
+// dibuja la pirámide con un desenfoque de «sigma» px: mezcla los 2 niveles vecinos
+function conDesenfoque(g, niveles, sigma, x, y, w, h, alfa = 1) {
   let n = 0;
   while (n + 1 < NIVELES && SIGMAS[n + 1] <= sigma) n++;
   const f = n + 1 < NIVELES ? (sigma - SIGMAS[n]) / (SIGMAS[n + 1] - SIGMAS[n]) : 0;
-  const pon = (c) => {
-    if (!src) return g.drawImage(c, x, y, w, h);
-    const k = c.width / niveles[0].width;
-    g.drawImage(c, src.x * k, src.y * k, src.w * k, src.h * k, x, y, w, h);
-  };
+  const pon = (c) => g.drawImage(c, x, y, w, h);
   g.globalAlpha = alfa;
   pon(niveles[n]);
   if (f > 0.02) { g.globalAlpha = alfa * f; pon(niveles[n + 1]); }
@@ -87,74 +123,131 @@ export class CampoRapido {
     this.baldosas = new Map();
     this.F = null; this.claveF = null;                  // campo compuesto con margen (para desenfocar sin orillas)
     this.nivelesF = []; this.piramideLista = false;
-    this.fotos = new Map();                             // pirámide de cada foto real
     this.vinetas = new Map();
+    this.tmp = [];                                      // lienzos de trabajo para hornear baldosas realistas
     this.dibujadas = 0;                                 // baldosas dibujadas (para las pruebas)
   }
   tamano(D) {
     if (D === this.D) return;
     this.D = D; this.c.width = this.c.height = D;
     this.P = Math.ceil(D / 10);                         // margen alrededor del campo
-    this.baldosas.clear(); this.fotos.clear(); this.vinetas.clear();
+    this.baldosas.clear(); this.vinetas.clear(); this.tmp = [];
     this.F = lienzo(D + 2 * this.P); this.claveF = null; this.nivelesF = [];
   }
-  baldosa(m, fov, i, j) {
-    const k = `${m.id}|${fov}|${i}|${j}`;
+  lienzoTmp(n, w) { let c = this.tmp[n]; if (!c || c.width !== w) c = this.tmp[n] = lienzo(w); return c; }
+  baldosa(m, fov, i, j, estilo = "dibujo") {
+    const k = `${m.id}|${fov}|${i}|${j}|${estilo}`;
     let b = this.baldosas.get(k);
     if (b) { this.baldosas.delete(k); this.baldosas.set(k, b); return b; }       // la más usada al final (LRU)
     if (this.baldosas.size >= MAX_BALDOSAS) {                                   // se recicla el canvas más viejo
       const viejo = this.baldosas.keys().next().value;
       b = this.baldosas.get(viejo); this.baldosas.delete(viejo);
     } else b = lienzo(this.D);
-    dibujarCampo(b.getContext("2d"), this.D, m, fov, i * fov, j * fov, { fondoPlano: true });
+    if (estilo === "realista") this.hornearRealista(b, m, fov, i * fov, j * fov);
+    else dibujarCampo(b.getContext("2d"), this.D, m, fov, i * fov, j * fov, { fondoPlano: true });
     this.dibujadas++;
     this.baldosas.set(k, b);
     return b;
   }
-  componer(m, fov, dx, dy) {
+  // baldosa realista: se pinta con margen (para que el desenfoque no deje orillas), se desenfoca suave, se mezcla con una
+  // copia más borrosa donde caen las manchas de «fuera de foco», se le da intensidad desigual y al final el grano
+  hornearRealista(b, m, fov, dx, dy) {
+    const D = this.D, q = Math.ceil(D * 0.05), W = D + 2 * q, s = D / fov, u = D / 600;
+    const A = this.lienzoTmp(0, W), B = this.lienzoTmp(1, W), C = this.lienzoTmp(2, Math.ceil(W / 2)), M = this.lienzoTmp(3, W);
+    dibujarCampo(A.getContext("2d"), W, m, fov * W / D, dx, dy, { fondoPlano: true, estilo: "realista" });
+    desenfocar(B, A, 0.7 * u);                                       // bordes y núcleos suaves (no hay contorno nítido)
+    desenfocar(C, A, 1.4 * u);                                       // mitad de resolución: ampliado, ≈ 3 px de desenfoque
+    const gm = M.getContext("2d");                                   // dónde está un poco fuera de foco
+    gm.setTransform(1, 0, 0, 1, 0, 0); gm.globalCompositeOperation = "copy"; gm.fillStyle = "rgba(0,0,0,0)"; gm.fillRect(0, 0, W, W);
+    gm.globalCompositeOperation = "source-over";
+    manchas(gm, W, s, fov, dx, dy, 11, (x, y, r, h) => {
+      if (h < 0.45) return;
+      const gr = gm.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, `rgba(0,0,0,${(0.35 + 0.5 * h).toFixed(2)})`); gr.addColorStop(1, "rgba(0,0,0,0)");
+      gm.fillStyle = gr; gm.fillRect(x - r, y - r, 2 * r, 2 * r);
+    });
+    const gc = C.getContext("2d");
+    gc.globalCompositeOperation = "destination-in"; gc.drawImage(M, 0, 0, C.width, C.height); gc.globalCompositeOperation = "source-over";
+    const gb = B.getContext("2d");
+    gb.globalCompositeOperation = "source-over"; gb.drawImage(C, 0, 0, W, W);
+    gb.globalCompositeOperation = "multiply";                        // intensidad desigual: tinción y grosor no son parejos
+    manchas(gb, W, s, fov, dx, dy, 23, (x, y, r, h) => {
+      const gr = gb.createRadialGradient(x, y, 0, x, y, r), k = 0.04 + 0.08 * h;
+      gr.addColorStop(0, `rgba(205, 190, 165, ${k.toFixed(3)})`); gr.addColorStop(1, "rgba(205, 190, 165, 0)");
+      gb.fillStyle = gr; gb.fillRect(x - r, y - r, 2 * r, 2 * r);
+    });
+    gb.globalCompositeOperation = "source-over";
+    const g = b.getContext("2d");
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "copy"; g.globalAlpha = 1;
+    g.drawImage(B, -q, -q);
+    g.globalCompositeOperation = "soft-light"; g.globalAlpha = 0.32;  // grano de la cámara
+    g.drawImage(ruido(D), 0, 0);
+    g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+  }
+  componer(m, fov, dx, dy, real = 0) {
     const D = this.D, P = this.P, W = D + 2 * P, s = D / fov;
     const bx = Math.round(-dx * s + P), by = Math.round(-dy * s + P);           // desplazamiento entero: sin costuras
-    const clave = `${m.id}|${fov}|${bx}|${by}`;
+    const r = Math.round(real * 100) / 100;
+    const clave = `${m.id}|${fov}|${bx}|${by}|${r}`;
     if (clave === this.claveF) return;
     this.claveF = clave; this.piramideLista = false;
     const g = this.F.getContext("2d");
     g.setTransform(1, 0, 0, 1, 0, 0);
     // la baldosa (i, j) cae en x = bx + i·D, y = by + j·D
     const i0 = Math.floor(-bx / D), i1 = Math.floor((W - 1 - bx) / D), j0 = Math.floor(-by / D), j1 = Math.floor((W - 1 - by) / D);
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) g.drawImage(this.baldosa(m, fov, i, j), bx + i * D, by + j * D);
+    const M = D / 2;                                    // vecinas: las que entran si el carro se mueve medio campo
+    this.vista = { m, fov, i0, i1, j0, j1, estilo: r === 0 ? "dibujo" : r === 1 ? "realista" : null,
+      a0: Math.floor((-bx - M) / D), a1: Math.floor((W - 1 - bx + M) / D), b0: Math.floor((-by - M) / D), b1: Math.floor((W - 1 - by + M) / D) };
+    this.precargar();
+    const capa = (estilo, alfa) => {
+      g.globalAlpha = alfa;
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) g.drawImage(this.baldosa(m, fov, i, j, estilo), bx + i * D, by + j * D);
+      g.globalAlpha = 1;
+    };
+    if (r < 1) capa("dibujo", 1);
+    if (r > 0) capa("realista", r);
   }
-  vineta(m) {                                          // la luz cae un poco hacia la orilla del campo
-    let v = this.vinetas.get(m.id);
+  // en ratos libres, hornea una por una las baldosas vecinas de las que se ven: al mover el carro ya están listas
+  precargar() {
+    if (this.esperando) return;
+    this.esperando = true;
+    ocioso(() => {
+      this.esperando = false;
+      const v = this.vista;
+      if (!v || !v.estilo) return;                            // mezclando los dos estilos no caben
+      if ((v.a1 - v.a0 + 1) * (v.b1 - v.b0 + 1) > MAX_BALDOSAS - 2) return;
+      for (let i = v.a0; i <= v.a1; i++) for (let j = v.b0; j <= v.b1; j++) {
+        if (this.baldosas.has(`${v.m.id}|${v.fov}|${i}|${j}|${v.estilo}`)) continue;
+        const k = this.dibujadas;
+        this.baldosa(v.m, v.fov, i, j, v.estilo);
+        this.precargadas = (this.precargadas || 0) + (this.dibujadas - k);
+        // las de la vista vuelven al final de la cola (que la precarga no las saque de la caché)
+        for (let a = v.i0; a <= v.i1; a++) for (let b = v.j0; b <= v.j1; b++) this.baldosa(v.m, v.fov, a, b, v.estilo);
+        this.precargar();                                     // una por rato libre
+        return;
+      }
+    });
+  }
+  vineta(m, real = false) {                            // la luz cae un poco hacia la orilla del campo
+    const k = m.id + (real ? "|r" : "");
+    let v = this.vinetas.get(k);
     if (v) return v;
     const D = this.D, a = m.fondo[0], b = m.fondo[1], ch = (h, i) => parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16);
     const r = [0, 1, 2].map((i) => Math.round(255 * ch(b, i) / ch(a, i)));
     v = lienzo(D);
     const g = v.getContext("2d"), gr = g.createRadialGradient(D / 2, D / 2, 0, D / 2, D / 2, D / 2);
-    gr.addColorStop(0, "#fff"); gr.addColorStop(1, `rgb(${r.join(",")})`);
+    gr.addColorStop(0, "#fff");
+    if (real) { gr.addColorStop(0.6, "#fdf9f2"); gr.addColorStop(1, "#e4d4b8"); }   // foco de luz cálida, más caída en la orilla
+    else gr.addColorStop(1, `rgb(${r.join(",")})`);
     g.fillStyle = gr; g.fillRect(0, 0, D, D);
-    this.vinetas.set(m.id, v);
+    this.vinetas.set(k, v);
     return v;
   }
-  // la foto entera, escalada UNA vez para que la ventana (lado «ventana» en px de la foto) llene el campo, con su
-  // pirámide de desenfoque; cada cuadro solo se recorta la ventana (moverla no cuesta)
-  piramideFoto(img, ventana) {
-    const clave = img.src + "|" + ventana;
-    let p = this.fotos.get(clave);
-    if (p) return p;
-    const k = Math.min(1, this.D / ventana);            // nunca más grande que la foto original
-    const base = lienzo(Math.max(2, Math.round(img.naturalWidth * k)), Math.max(2, Math.round(img.naturalHeight * k))), g = base.getContext("2d");
-    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
-    g.drawImage(img, 0, 0, base.width, base.height);
-    p = { niveles: piramide(base, []), k };
-    this.fotos.clear();                                 // basta la foto en uso
-    this.fotos.set(clave, p);
-    return p;
-  }
-  // o: { m, fov, dx, dy (µm), sigma (desenfoque, en «px de 300»), lavado (0‥1), b, c, foto: Image|null, alfaFoto,
-  //      ventana: { lado, cx, cy } (px de la foto: lado de la ventana y su centro respecto al centro de la foto) }
+  // o: { m, fov, dx, dy (µm), sigma (desenfoque, en «px de 300»), lavado (0‥1), b, c, real (0 dibujo ‥ 1 realista) }
   pintar(o) {
     const D = this.D, P = this.P, W = D + 2 * P, g = this.g;
-    this.componer(o.m, o.fov, o.dx, o.dy);
+    const real = o.real || 0;
+    this.componer(o.m, o.fov, o.dx, o.dy, real);
     const sigma = o.sigma * D / 300;                   // mismo desenfoque que el filtro CSS de antes
     if (sigma > 0.4 && !this.piramideLista) { piramide(this.F, this.nivelesF); this.piramideLista = true; }
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -162,14 +255,11 @@ export class CampoRapido {
     if (sigma <= 0.4) g.drawImage(this.F, -P, -P);
     else conDesenfoque(g, this.nivelesF, sigma, -P, -P, W, W);
     g.globalCompositeOperation = "multiply";
-    g.drawImage(this.vineta(o.m), 0, 0);
+    if (real < 1) { g.globalAlpha = 1 - real; g.drawImage(this.vineta(o.m), 0, 0); }
+    if (real > 0) { g.globalAlpha = real; g.drawImage(this.vineta(o.m, true), 0, 0); }
+    g.globalAlpha = 1;
     g.globalCompositeOperation = "source-over";
     if (o.lavado > 0.002) { g.fillStyle = `rgba(246, 236, 207, ${o.lavado.toFixed(3)})`; g.fillRect(0, 0, D, D); }
-    if (o.foto && o.alfaFoto > 0) {
-      const v = o.ventana, p = this.piramideFoto(o.foto, v.lado), lado = v.lado * p.k;
-      const src = { x: (o.foto.naturalWidth / 2 + v.cx) * p.k - lado / 2, y: (o.foto.naturalHeight / 2 + v.cy) * p.k - lado / 2, w: lado, h: lado };
-      conDesenfoque(g, p.niveles, sigma, 0, 0, D, D, o.alfaFoto, src);
-    }
     brilloContraste(g, D, o.b, o.c);
     return contarVisibles(o.m, o.fov, o.dx, o.dy);
   }

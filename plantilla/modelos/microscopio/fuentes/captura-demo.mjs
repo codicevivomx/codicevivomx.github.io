@@ -18,7 +18,7 @@ const srv = createServer((q, r) => {
   const f = join(DEMO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(8766);
-setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 600000);
+setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1200000);
 
 const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", "--remote-debugging-port=9337",
   `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
@@ -225,52 +225,33 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   res.push({ prueba: "selector en el ocular", muestra: await evalua("__demo.E.muestra"), ok: (await evalua("__demo.E.muestra")) === "hoja" });
   await w(400); await foto("cel-ocular-hoja.png");
   const ms = await evalua(`(() => { const c = document.getElementById("campo"); const t0 = performance.now(); for (let i = 0; i < 5; i++) { __demo.E.carroX += 0.0001; } return 0; })()`);
-  // foto real (estándar §5): con foto, el deslizador la mezcla en el campo con su crédito; sin foto, solo dibujo y el
-  // deslizador avisa en qué aumentos sí hay
+  // «Dibujo ↔ Realista»: el deslizador cambia el acabado del campo en todas las muestras y aumentos (sin fotos)
   const firma = `(() => { const c = document.getElementById("campo"), g = c.getContext("2d"), d = g.getImageData(c.width / 4, c.height / 4, c.width / 2, c.height / 2).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] * 3 + d[i + 1] * 5 + d[i + 2] * 7; return s / d.length; })()`;
-  const fotoEstado = async (m, k, v) => {
-    await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}`);
-    await w(500);
-    const antes = await evalua(firma);
-    await evalua(`(() => { const r = document.getElementById("o-foto"); r.value = ${v}; r.dispatchEvent(new Event("input")); })()`); await w(700);
-    const despues = await evalua(firma);
-    return { ...JSON.parse(await evalua(`JSON.stringify({ valor: +document.getElementById("o-foto").value, desactivado: document.getElementById("o-foto").disabled,
-      avisa: document.getElementById("foto-credito").classList.contains("avisa"),
-      enlaces: document.querySelectorAll("#foto-credito a").length, credito: document.getElementById("foto-credito").textContent })`)), cambio: +Math.abs(despues - antes).toFixed(2) };
-  };
-  let f = await fotoEstado("mejilla", 2, 1);
-  res.push({ prueba: "foto real: mejilla 40× con crédito", ...f, ok: f.cambio > 1 && f.valor === 1 && f.enlaces === 2 });
-  await foto("cel-foto-mejilla-40x.png");
-  f = await fotoEstado("mejilla", 0, 1);
-  res.push({ prueba: "foto real: sin foto a 4× avisa dónde sí hay", ...f, ok: f.cambio === 0 && !f.desactivado && f.valor === 0 && f.avisa && f.credito === "Foto real disponible a 40×." });
-  await foto("cel-foto-sin-foto-4x.png");
-  f = await fotoEstado("hoja", 0, 1);
-  res.push({ prueba: "foto real: hoja 4× dice 10× y 40×", ...f, ok: f.credito === "Foto real disponible a 10× y 40×." });
-  f = await fotoEstado("cebolla", 0, 1);
-  res.push({ prueba: "foto real: cebolla 4× con nota de la tinción", ...f, ok: f.cambio > 1 && f.enlaces === 2 && f.credito.includes("Teñida con otro colorante (rosa). Con lugol, como en el dibujo, se ve amarillo-café.") });
-  await foto("cel-foto-cebolla-4x.png");
-  f = await fotoEstado("hoja", 1, 0.5);
-  res.push({ prueba: "foto real: hoja 10× a la mitad", ...f, ok: f.cambio > 1 && f.valor === 0.5 && f.enlaces === 2 });
-  // foto movible: el carro recorre la foto (misma dirección que el dibujo), con tope suave sin mostrar vacío; al volver
-  // a «Dibujo» el carro sigue donde estaba
-  await abrir(412, 915, true, "index.html?captura=ocular&m=hoja&k=1");
-  await evalua(`(() => { const r = document.getElementById("o-foto"); r.value = 1; r.dispatchEvent(new Event("input")); })()`); await w(1500);
-  const mover = async (d) => { await evalua(`(() => { __demo.E.carroX += ${d}; __demo.cambio(); })()`); await w(150); };
-  const e0 = JSON.parse(await evalua("JSON.stringify(__demo.encuadre())"));
-  await mover(0.0002);
-  const e1 = JSON.parse(await evalua("JSON.stringify(__demo.encuadre())"));
-  res.push({ prueba: "foto movible: el carro desplaza la foto en el mismo sentido", antes: e0, despues: e1, ok: e1.rx > e0.rx + 50 });
-  for (let i = 0; i < 12; i++) await mover(0.0004);
-  const e2 = JSON.parse(await evalua("JSON.stringify(__demo.encuadre())"));
-  const orilla = await evalua(`(() => { const c = document.getElementById("campo"), g = c.getContext("2d"), n = Math.round(c.width * 0.04), d = g.getImageData(c.width - n, c.height * 0.4, n, c.height * 0.2).data; let a = 0, m = 0; for (let i = 0; i < d.length; i += 4) { a += d[i + 3]; m += d[i] + d[i + 1] + d[i + 2]; } return { alfa: +(a / (d.length / 4)).toFixed(1), luz: +(m / (d.length / 4) / 3).toFixed(1) }; })()`);
-  res.push({ prueba: "foto movible: tope en la orilla sin vacío", encuadre: e2, orilla, ok: e2.tope && orilla.alfa > 250 && orilla.luz > 40 });
-  await foto("cel-foto-tope.png");
-  await mover(-0.0002);
-  const e3 = JSON.parse(await evalua("JSON.stringify(__demo.encuadre())"));
-  res.push({ prueba: "foto movible: al regresar responde de inmediato", tope: e2.rx, ahora: e3.rx, ok: e3.rx < e2.rx - 50 });
-  const carro = await evalua("__demo.E.carroX");
-  await evalua(`(() => { const r = document.getElementById("o-foto"); r.value = 0; r.dispatchEvent(new Event("input")); })()`); await w(400);
-  res.push({ prueba: "foto movible: al volver a «Dibujo» el carro sigue donde estaba", ok: (await evalua("__demo.E.carroX")) === carro });
+  const pix = `(() => { const c = document.getElementById("campo"); return c.getContext("2d").getImageData(c.width / 4, c.height / 4, c.width / 2, c.height / 2).data; })()`;
+  const guardarPix = `(() => { window.__pix = ${pix}; return 0; })()`;
+  const difPix = `(() => { const a = window.__pix, b = ${pix}; let t = 0; for (let i = 0; i < a.length; i += 4) t += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return +(t / (a.length / 4) / 3).toFixed(2); })()`;
+  const estilo = (v) => evalua(`(() => { const r = document.getElementById("o-estilo"); r.value = ${v}; r.dispatchEvent(new Event("input")); })()`);
+  for (const m of ["cebolla", "mejilla", "hoja"]) for (const k of [0, 1, 2, 3]) {
+    await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}`); await w(400);
+    await evalua(guardarPix);
+    await estilo(1); await w(500);
+    const dif = await evalua(difPix);
+    const r = JSON.parse(await evalua(`JSON.stringify({ valor: __demo.estilo(), texto: document.getElementById("o-estilo").getAttribute("aria-valuetext"), errores: (window.__errores || []).length })`));
+    res.push({ prueba: `realista: ${m} a ${[4, 10, 40, 100][k]}×`, ...r, dif, ok: dif > 4 && r.valor === 1 && r.texto === "Realista" && r.errores === 0 });
+    if (k === 1) await foto(`cel-realista-${m}-10x.png`);
+  }
+  await abrir(412, 915, true, "index.html?captura=ocular&m=hoja&k=1"); await w(400);
+  const d0 = await evalua(firma); await estilo(1); await w(400); const d1 = await evalua(firma); await estilo(0.5); await w(400); const dm = await evalua(firma);
+  res.push({ prueba: "realista: a la mitad mezcla los dos", dibujo: d0, realista: d1, mitad: dm, texto: await evalua("document.getElementById('o-estilo').getAttribute('aria-valuetext')"),
+    ok: Math.min(d0, d1) < dm && dm < Math.max(d0, d1) });
+  // en realista, ir y volver con el carro tampoco redibuja (las baldosas realistas también van en caché)
+  await estilo(1); await w(400);
+  for (const d of [0.0002, -0.0002]) { await evalua(`(() => { __demo.E.carroX += ${d}; __demo.cambio(); })()`); await w(300); }
+  const r0 = JSON.parse(await evalua("JSON.stringify(__demo.baldosas())"));
+  for (let i = 0; i < 6; i++) { await evalua(`(() => { __demo.E.carroX += ${i % 2 ? -0.0002 : 0.0002}; __demo.cambio(); })()`); await w(120); }
+  const r1 = JSON.parse(await evalua("JSON.stringify(__demo.baldosas())"));
+  res.push({ prueba: "realista: caché, ir y volver no redibuja", antes: r0, despues: r1, ok: r1[1] === r0[1] });
+  await estilo(0); await w(200);
   // caché del campo: mover el carro dentro de lo ya dibujado no vuelve a dibujar células, solo desplaza el bitmap
   await abrir(412, 915, true, "index.html?captura=ocular&m=hoja&k=1");
   await w(500);
@@ -435,7 +416,7 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   res.push({ ...(await probarPerilla("macro", [0, -100], "E.platina")), prueba: "alternativos: perilla Macro vertical" });
   res.push({ ...(await probarPerilla("micro", "circulo", "E.micro")), prueba: "alternativos: perilla Micro en círculo" });
   res.push({ ...(await probarPerilla("diafragma", "circulo", "E.diafragma")), prueba: "alternativos: perilla Diafragma en círculo" });
-  res.push({ prueba: "alternativos: sin deslizadores", ok: (await evalua("document.querySelectorAll('#alternativos input[type=range]').length")) === 0 });   // el de «Dibujo ↔ Foto real» no es un control del microscopio
+  res.push({ prueba: "alternativos: sin deslizadores", ok: (await evalua("document.querySelectorAll('#alternativos input[type=range]').length")) === 0 });   // el de «Dibujo ↔ Realista» no es un control del microscopio
   await foto("cel-alternativos-tras-perillas.png");
   // 5) sonido (arranca silenciado; el AudioContext nace al tocar el botón) y vibración
   await abrir(412, 915, true, "index.html?captura=inicio");

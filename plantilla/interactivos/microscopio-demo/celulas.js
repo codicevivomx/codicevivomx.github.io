@@ -85,6 +85,40 @@ function pintarCebolla(ctx, s, vis) {
   }
 }
 
+// realista: colores de una foto con lugol (pared ámbar, citoplasma amarillo), sin contorno de dibujo, núcleo difuso
+function nucleoSuave(ctx, x, y, rx, ry, giro, color, alfa, s) {
+  if (rx * s < 2.2) { ctx.globalAlpha = alfa * 0.8; ctx.fillStyle = `rgb(${color})`; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, giro, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; return; }
+  ctx.save(); ctx.translate(x, y); ctx.rotate(giro); ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx * 1.25);
+  g.addColorStop(0, `rgba(${color}, ${alfa})`); g.addColorStop(0.62, `rgba(${color}, ${alfa * 0.8})`); g.addColorStop(1, `rgba(${color}, 0)`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx * 1.25, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+}
+function pintarCebollaR(ctx, s, vis) {
+  ctx.lineJoin = "round";
+  const w = Math.max(2.2, 0.8 / s);
+  for (const c of vis) {
+    ctx.beginPath();
+    c.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+    ctx.fillStyle = `hsl(${40 + c.tono * 6}, ${68 + c.tono * 14}%, ${81 - c.tono * 8}%)`;
+    ctx.fill();
+  }
+  for (const [ancho, color] of [[w * 3.2, "rgba(186, 112, 36, .14)"], [w * 1.2, "rgba(172, 98, 28, .6)"]]) {   // pared: halo ancho y centro
+    ctx.lineWidth = ancho; ctx.strokeStyle = color;
+    ctx.beginPath();
+    for (const c of vis) { c.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); }
+    ctx.stroke();
+  }
+  for (const c of vis) {
+    nucleoSuave(ctx, c.nx, c.ny, c.nr * 1.25, c.nr, 0, "160, 92, 26", 0.72, s);
+    if (s > 0.3) {
+      nucleoSuave(ctx, c.nx + c.nr * 0.25, c.ny - c.nr * 0.15, c.nr * 0.34, c.nr * 0.34, 0, "105, 50, 10", 0.7, s);
+      ctx.fillStyle = "rgba(170, 100, 35, .3)";
+      for (const [gx, gy, gr] of c.gran) { ctx.beginPath(); ctx.arc(gx, gy, gr * 1.3, 0, Math.PI * 2); ctx.fill(); }
+    }
+  }
+}
+
 // ---------------------------------------------------------------- mucosa de la mejilla (azul de metileno)
 // Células escamosas planas de 50-80 µm, de contorno irregular (polígono suave), sueltas en grupitos o solas, que a
 // veces se enciman; membrana delgada (sin pared celular) y núcleo pequeño, ovalado, azul oscuro. Algunos pliegues.
@@ -157,6 +191,38 @@ function pintarMejilla(ctx, s, vis, extra, lim, dx, dy) {
   }
 }
 
+// realista: azul de metileno de foto: célula azul pálido translúcida (se oscurece donde se enciman), núcleo azul intenso
+function pintarMejillaR(ctx, s, vis, extra, lim, dx, dy) {
+  ctx.lineJoin = "round";
+  for (const c of vis) {
+    curvaSuave(ctx, c.pts);
+    ctx.fillStyle = `hsla(${205 + c.tono * 10}, ${50 + c.tono * 18}%, ${76 - c.tono * 10}%, ${0.42 + c.tono * 0.2})`;
+    ctx.fill();
+    ctx.lineWidth = Math.max(2.4, 1.6 / s); ctx.strokeStyle = "rgba(70, 120, 195, .13)"; ctx.stroke();
+    ctx.lineWidth = Math.max(0.8, 0.45 / s); ctx.strokeStyle = "rgba(55, 105, 185, .38)"; ctx.stroke();
+    if (c.pliegue && s > 0.08) {
+      const [px, py, a, L] = c.pliegue;
+      ctx.beginPath();
+      ctx.moveTo(px - Math.cos(a) * L / 2, py - Math.sin(a) * L / 2);
+      ctx.quadraticCurveTo(px + Math.sin(a) * 4, py - Math.cos(a) * 4, px + Math.cos(a) * L / 2, py + Math.sin(a) * L / 2);
+      ctx.lineWidth = Math.max(1.6, 1 / s); ctx.strokeStyle = "rgba(55, 105, 185, .22)"; ctx.stroke();
+    }
+  }
+  for (const c of vis) {
+    nucleoSuave(ctx, c.nx, c.ny, c.nr * 1.3, c.nr, c.ng, "28, 78, 175", 0.85, s);
+    if (s > 0.3) {
+      ctx.fillStyle = "rgba(40, 90, 180, .25)";
+      for (const [gx, gy, gr] of c.gran) { ctx.beginPath(); ctx.arc(gx, gy, gr * 1.2, 0, Math.PI * 2); ctx.fill(); }
+    }
+  }
+  if (s > 0.3) {
+    ctx.fillStyle = "rgba(30, 75, 165, .5)";
+    for (const [x, y] of extra.bacterias) {
+      if (Math.abs(x + dx) < lim && Math.abs(y + dy) < lim) { ctx.beginPath(); ctx.arc(x, y, 0.8, 0, Math.PI * 2); ctx.fill(); }
+    }
+  }
+}
+
 // ---------------------------------------------------------------- epidermis de hoja, envés (sin tinción)
 // Malla de vértices con temblor (~48 µm): cada celda es una célula; sus paredes se dibujan onduladas (rompecabezas).
 // En algunos vértices hay un estoma: dos células oclusivas en forma de frijol alrededor de un poro (ostiolo) y con
@@ -192,9 +258,9 @@ function crearHoja(r) {
   }
   return { giro: GIRO, celulas, estomas };
 }
-function pared(ctx, a, b, onda, ondulada) {
+function pared(ctx, a, b, onda, ondulada, pasos = 10) {
   if (!ondulada) { ctx.lineTo(b[0], b[1]); return; }
-  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), pasos = 10;
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
   const sg = onda.adelante ? 1 : -1, nxp = (-dy / L) * sg, nyp = (dx / L) * sg;   // normal y parámetro en el sentido canónico de la pared
   for (let k = 1; k <= pasos; k++) {
     const t = k / pasos, tc = onda.adelante ? t : 1 - t, o = Math.sin(tc * Math.PI * onda.n) * onda.a;
@@ -247,19 +313,58 @@ function pintarHoja(ctx, s, vis, extra, lim, dx, dy) {
   return ver.length;
 }
 
+// realista: sin teñir, gris verdoso pálido con paredes suaves; las células oclusivas sí son verdes (cloroplastos)
+function pintarHojaR(ctx, s, vis, extra, lim, dx, dy) {
+  const ondulada = s > 0.12, pasos = s < 0.5 ? 6 : 10;      // un trazo por célula (un camino gigante es mucho más lento)
+  ctx.lineJoin = "round";
+  ctx.lineWidth = Math.max(1.5, 0.65 / s);
+  ctx.strokeStyle = "rgba(76, 92, 84, .5)";
+  for (const c of vis) {
+    ctx.beginPath();
+    ctx.moveTo(c.q[0][0], c.q[0][1]);
+    for (let k = 0; k < 4; k++) pared(ctx, c.q[k], c.q[(k + 1) % 4], c.ondas[k], ondulada, pasos);
+    ctx.closePath();
+    ctx.fillStyle = `hsl(${105 + c.tono * 30}, ${8 + c.tono * 8}%, ${85 - c.tono * 6}%)`;
+    ctx.fill();
+    ctx.stroke();
+  }
+  const ver = extra.estomas.filter((e) => Math.abs(e.wx + dx) < lim && Math.abs(e.wy + dy) < lim);
+  for (const e of ver) {
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    ctx.rotate(e.ang);
+    const L = 15, A = 11, poro = 1.2 + 3.2 * e.abierto;
+    for (const lado of [-1, 1]) {
+      const cy = lado * (A / 2 + poro / 2) * 0.9;
+      ctx.beginPath();
+      ctx.ellipse(0, cy, L, A / 2 + 1.5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "hsl(96, 30%, 66%)";
+      ctx.fill();
+      ctx.lineWidth = Math.max(2.4, 1.2 / s); ctx.strokeStyle = "rgba(62, 92, 52, .35)"; ctx.stroke();
+      if (s > 0.3) for (const [u, v] of e.clo) nucleoSuave(ctx, (u - 0.5) * L * 1.3, cy + (v - 0.5) * A * 0.6, 1.7, 1.5, 0, "62, 105, 45", 0.75, s);
+    }
+    nucleoSuave(ctx, 0, 0, L * 0.62, Math.max(0.8, poro / 2), 0, "48, 60, 40", 0.8, s);
+    ctx.restore();
+  }
+  return ver.length;
+}
+
 // ---------------------------------------------------------------- cajón: datos de cada muestra
 export const MUESTRAS = {
   cebolla: {
     nombre: "Epidermis de cebolla", corto: "Cebolla", tincion: "Lugol (yodo)", fondo: ["#fbf3dc", "#efe2bf"], crear: crearCebolla, pintar: pintarCebolla,
+    pintarR: pintarCebollaR, fondoR: "#fcf3da",
     ve: ["Una capa delgada, como papel, con líneas finas.", "Células rectangulares tipo ladrillo, en hileras.", "Pared celular gruesa y núcleo café con nucléolo."],
   },
   mejilla: {
     nombre: "Mucosa de la mejilla", corto: "Mejilla", tincion: "Azul de metileno", fondo: ["#f5f7fb", "#e3e9f2"], crear: crearMejilla, pintar: pintarMejilla,
+    pintarR: pintarMejillaR, fondoR: "#f9f4ea",
     ve: ["Casi nada: puntitos azules sueltos. Sube a 10×.", "Células planas sueltas, como manchitas azules irregulares.",
       "Núcleo azul oscuro y membrana delgada: no tienen pared celular (compáralas con la cebolla)."],
   },
   hoja: {
     nombre: "Epidermis de hoja (envés)", corto: "Hoja", tincion: "Sin tinción", fondo: ["#f7f8ef", "#e6ead6"], crear: crearHoja, pintar: pintarHoja,
+    pintarR: pintarHojaR, fondoR: "#f6f3e6",
     ve: ["Superficie verde pálido con una textura fina.", "Células onduladas tipo rompecabezas y estomas repartidos.",
       "Estoma: dos células oclusivas en forma de frijol, abiertas o cerradas."],
   },
@@ -390,7 +495,7 @@ function pintarBasura(ctx, s, b) {
 }
 // capa desenfocada: otra capa de células más abajo, dibujada en un lienzo chico y ampliada (se ve borrosa; sin filtros)
 let lienzoAtras = null;
-function capaAtras(ctx, D, m, s, dx, dy, fov) {
+function capaAtras(ctx, D, m, s, dx, dy, fov, pinta = m.pintar) {
   const f = 6, d = Math.max(16, Math.round(D / f));
   if (!lienzoAtras) lienzoAtras = document.createElement("canvas");
   if (lienzoAtras.width !== d) { lienzoAtras.width = d; lienzoAtras.height = d; }
@@ -403,7 +508,7 @@ function capaAtras(ctx, D, m, s, dx, dy, fov) {
   c.translate(ox, oy);
   c.rotate(m.giro + 0.06);
   const lim = fov / 2 + 260, vis = m.celulas.filter((q) => Math.abs(q.wx + ox) < lim && Math.abs(q.wy + oy) < lim);
-  m.pintar(c, sc, vis, m, lim, ox, oy);
+  pinta(c, sc, vis, m, lim, ox, oy);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 0.3;
@@ -415,7 +520,7 @@ function capaAtras(ctx, D, m, s, dx, dy, fov) {
 }
 // pliegue: el tejido se dobló sobre sí mismo; del lado de adentro de la línea de doblez queda una franja doble
 // (más oscura, con las células de abajo reflejadas encima) de orilla curva, que se adelgaza en las puntas
-function pintarPliegue(ctx, D, m, s, vis, p, lim, dx, dy) {
+function pintarPliegue(ctx, D, m, s, vis, p, lim, dx, dy, pinta = m.pintar) {
   const { px, py, nx, ny, ux, uy, L, w } = p;
   const A = [px - ux * L / 2, py - uy * L / 2], B = [px + ux * L / 2, py + uy * L / 2];
   ctx.save();
@@ -431,7 +536,7 @@ function pintarPliegue(ctx, D, m, s, vis, p, lim, dx, dy) {
   const k = 2 * (px * nx + py * ny);           // reflejo por la línea de doblez
   ctx.transform(1 - 2 * nx * nx, -2 * nx * ny, -2 * nx * ny, 1 - 2 * ny * ny, k * nx, k * ny);
   ctx.globalAlpha = 0.5;
-  m.pintar(ctx, s, vis, m, lim, dx, dy);
+  pinta(ctx, s, vis, m, lim, dx, dy);
   ctx.restore();
   ctx.beginPath();                              // orilla de la franja doble: delgada
   ctx.moveTo(...B);
@@ -465,13 +570,16 @@ export function contarVisibles(m, fov, dx = 0, dy = 0) {
   return n;
 }
 
-export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = false } = {}) {
+// estilo "realista": mismos objetos con colores de foto y sin contornos de dibujo (el acabado fotográfico — desenfoque
+// suave, grano, variaciones de enfoque e intensidad — lo pone campo.js al hornear cada baldosa)
+export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = false, estilo = "dibujo" } = {}) {
   const s = D / fov;                        // px por µm
+  const real = estilo === "realista", pinta = real ? m.pintarR : m.pintar;
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, D, D);
-  let fondo = m.fondo[0];                   // baldosas (campo.js): fondo parejo; la caída de luz se pone al componer
-  if (!fondoPlano) {
+  let fondo = real ? m.fondoR : m.fondo[0]; // baldosas (campo.js): fondo parejo; la caída de luz se pone al componer
+  if (!fondoPlano && !real) {
     fondo = ctx.createRadialGradient(D / 2, D / 2, 0, D / 2, D / 2, D / 2);   // luz que atraviesa el vidrio
     fondo.addColorStop(0, m.fondo[0]);
     fondo.addColorStop(1, m.fondo[1]);
@@ -486,14 +594,14 @@ export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = fals
   ctx.save();
   ctx.rotate(m.giro);
   const vis = m.celulas.filter((c) => cerca(c));
-  m.pintar(ctx, s, vis, m, lim, dx, dy);
+  pinta(ctx, s, vis, m, lim, dx, dy);
   const cerca10 = fov <= 2000;                             // 10× y 40× (con 4× no se distingue y sería caro)
-  if (cerca10) capaAtras(ctx, D, m, s, dx, dy, fov);       // se adivina otra capa abajo, fuera de foco
+  if (cerca10) capaAtras(ctx, D, m, s, dx, dy, fov, pinta);       // se adivina otra capa abajo, fuera de foco
   if (cerca10 && m.id) {                                   // citoplasma granulado (solo sobre el tejido)
     ctx.save();
     caminoTejido(ctx, FASE[m.id]);
     ctx.clip();
-    ctx.globalAlpha = fov > 1000 ? 0.3 : 0.55;
+    ctx.globalAlpha = (fov > 1000 ? 0.3 : 0.55) * (real ? 0.7 : 1);
     ctx.fillStyle = patronGrano(ctx, m.id);
     const [cx, cy] = girado(-dx, -dy, -m.giro);           // centro del campo en el marco (girado) de la muestra
     ctx.fillRect(cx - lim * 1.5, cy - lim * 1.5, lim * 3, lim * 3);
@@ -503,7 +611,7 @@ export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = fals
     if (!cerca(p, p.L)) continue;
     const r = p.L / 2 + p.w + 120;                       // con 4× el reflejo no se distingue: solo franja y doblez
     const junto = cerca10 ? vis.filter((c) => Math.abs(c.wx - p.wx) < r && Math.abs(c.wy - p.wy) < r) : [];
-    pintarPliegue(ctx, D, m, s, junto, p, lim, dx, dy);
+    pintarPliegue(ctx, D, m, s, junto, p, lim, dx, dy, pinta);
   }
   ctx.restore();
   for (const b of m.basura || []) if (cerca(b, b.R)) pintarBasura(ctx, s, b);
