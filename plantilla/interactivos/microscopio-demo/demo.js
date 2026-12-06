@@ -966,10 +966,12 @@ $("b-prueba").addEventListener("click", () => abrirPrueba(true));
 $("prueba-cerrar").addEventListener("click", () => abrirPrueba(false));
 
 // «Dibujo ↔ Realista»: el mismo campo explorable con dos acabados (celulas.js / campo.js). Funciona en todas las muestras y
-// aumentos; el valor intermedio mezcla los dos.
+// aumentos; el valor intermedio mezcla los dos. Las laminillas con foto real explorable (raíz) tienen una tercera vista (§12):
+// el botón recorre Dibujo → Realista → Foto.
 // Botón «Dibujo/Realista» de la fila: tocar cambia con un fundido corto; arrastrarlo de lado es el deslizador (mezcla).
-const ESTILO = { v: 0, boton: $("o-estilo"), anim: 0, arrastre: null, movio: false };
-const esFoto = () => !!MUESTRAS[E.muestra]?.soloFoto;   // la laminilla se ve con su foto real
+const ESTILO = { v: 0, foto: false, boton: $("o-estilo"), anim: 0, arrastre: null, movio: false };
+const conFoto = () => !!MUESTRAS[E.muestra]?.foto;
+const esFoto = () => !!MUESTRAS[E.muestra]?.soloFoto || (conFoto() && ESTILO.foto);   // la laminilla se ve con su foto real
 // sin laminilla en la platina: solo la luz que pasa (una «foto» vacía)
 const VACIA = { id: "vacia", soloFoto: true, vacia: true, fondo: ["#fbf6e8", "#efe6cf"], fondoR: "#fcf6e8", celulas: [], giro: 0, foto: { w: 1, h: 1, um: 1 } };
 document.addEventListener("foto-lista", () => cambio());
@@ -977,12 +979,14 @@ function ponerEstilo(v, anim = false) {
   if (!anim && ESTILO.anim) { cancelAnimationFrame(ESTILO.anim); ESTILO.anim = 0; }
   ESTILO.v = Math.max(0, Math.min(1, Math.round(v * 100) / 100));
   const real = ESTILO.v >= 0.5, nombre = ESTILO.v === 0 ? "Dibujo" : ESTILO.v === 1 ? "Realista" : `${Math.round(ESTILO.v * 100)} % realista`;
-  const soloFoto = !!MUESTRAS[E.muestra]?.soloFoto;
-  $("o-estilo-txt").textContent = soloFoto ? "Foto" : real ? "Realista" : "Dibujo";
-  ESTILO.boton.setAttribute("aria-pressed", String(real));
+  const soloFoto = !!MUESTRAS[E.muestra]?.soloFoto, foto = esFoto(), tres = conFoto() && !soloFoto;
+  $("o-estilo-txt").textContent = foto ? "Foto" : real ? "Realista" : "Dibujo";
+  ESTILO.boton.setAttribute("aria-pressed", String(real || foto));
   ESTILO.boton.setAttribute("aria-disabled", String(soloFoto));
   ESTILO.boton.setAttribute("aria-label", soloFoto ? "Imagen: foto real (esta laminilla solo tiene foto)"
+    : tres ? `Imagen: ${foto ? "foto real" : nombre}. Toca para pasar de dibujo a realista y a la foto real`
     : `Imagen: ${nombre}. Toca para cambiar entre dibujo y realista; arrástralo de lado para mezclar`);
+  ESTILO.boton.classList.toggle("es-foto", foto);
   ESTILO.boton.style.setProperty("--mezcla", ESTILO.v);
   actualizarTexturas();
   cambio();
@@ -998,13 +1002,20 @@ ESTILO.boton.addEventListener("pointermove", (e) => {
   const a = ESTILO.arrastre;
   if (!a || e.pointerId !== a.id) return;
   if (!ESTILO.movio && Math.abs(e.clientX - a.x) > 6) { ESTILO.movio = true; try { ESTILO.boton.setPointerCapture(e.pointerId); } catch { /* prueba */ } }
-  if (ESTILO.movio) ponerEstilo(a.v + (e.clientX - a.x) / 140);
+  if (ESTILO.movio) { ESTILO.foto = false; ponerEstilo(a.v + (e.clientX - a.x) / 140); }
 });
 for (const t of ["pointerup", "pointercancel"]) ESTILO.boton.addEventListener(t, () => { ESTILO.arrastre = null; });
-ESTILO.boton.addEventListener("click", () => { if (ESTILO.movio) { ESTILO.movio = false; return; } animarEstilo(ESTILO.v >= 0.5 ? 0 : 1); });
+ESTILO.boton.addEventListener("click", () => {
+  if (ESTILO.movio) { ESTILO.movio = false; return; }
+  if (conFoto() && !MUESTRAS[E.muestra].soloFoto) {             // tres vistas: Dibujo → Realista → Foto → Dibujo
+    if (ESTILO.foto) { ESTILO.foto = false; ponerEstilo(0); return; }
+    if (ESTILO.v >= 0.5) { ESTILO.foto = true; ponerEstilo(1); return; }
+  }
+  animarEstilo(ESTILO.v >= 0.5 ? 0 : 1);
+});
 ESTILO.boton.addEventListener("keydown", (e) => {
   const d = { ArrowRight: 0.1, ArrowUp: 0.1, ArrowLeft: -0.1, ArrowDown: -0.1 }[e.key];
-  if (d) { e.preventDefault(); ponerEstilo(ESTILO.v + d); }
+  if (d) { e.preventDefault(); ESTILO.foto = false; ponerEstilo(ESTILO.v + d); }
 });
 
 // «Ojo en el ocular»: doble toque en el campo (o Esc / «Salir» para volver). El campo ocupa casi toda la pantalla y abajo
@@ -1119,7 +1130,7 @@ function llenarCreditosTexturas(el, largo) {
 function actualizarTexturas() {
   const el = $("o-texturas");
   if (el.dataset.muestra !== E.muestra) { llenarCreditosTexturas(el, false); el.dataset.muestra = E.muestra; }
-  el.classList.toggle("visible", (ESTILO.v > 0 || esFoto()) && !el.hidden);
+  el.classList.toggle("visible", (ESTILO.v > 0 || esFoto() || !!MUESTRAS[E.muestra]?.credito) && !el.hidden);   // la raíz: el dibujo sale de su foto
 }
 function abrirFoto(v = true) {
   const f = fotoActual();
@@ -1748,7 +1759,7 @@ if (captura) {
   window.__registro = [];
   window.__demo = {
     E, cambio,
-    ponerEstilo, estilo: () => ESTILO.v, abrirFoto, ponerOjo, ojo: () => !!E.ojo,
+    ponerEstilo, estilo: () => ESTILO.v, vistaEstilo: () => (esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo"), abrirFoto, ponerOjo, ojo: () => !!E.ojo,
     baldosas: () => OCULARES.map((oc) => (oc.campo?.dibujadas ?? 0) - (oc.campo?.precargadas ?? 0)),   // dibujadas al momento, sin la precarga (mini, grande)
     precargadas: () => OCULARES.map((oc) => oc.campo?.precargadas ?? 0),
     pendientes: () => OCULARES.reduce((n, oc) => n + (oc.campo?.pendientes() ?? 0), 0),

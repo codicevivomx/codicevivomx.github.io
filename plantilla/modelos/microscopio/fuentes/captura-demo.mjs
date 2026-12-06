@@ -298,6 +298,20 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   await evalua(guardarPix); await estilo(1); await w(400); const dR = await evalua(difPix); await estilo(0.5); await w(400); const dM = await evalua(difPix);
   res.push({ prueba: "realista: a la mitad mezcla los dos", difRealista: dR, difMitad: dM, texto: await evalua("document.getElementById('o-estilo').getAttribute('aria-label')"),
     ok: dM > dR * 0.25 && dM < dR * 0.75 });
+  // raíz (§12, tres vistas): el botón recorre Dibujo → Realista → Foto → Dibujo, y cada vista se ve distinta
+  for (const k of [0, 1, 2]) {
+    await abrir(412, 915, true, `index.html?captura=ocular&m=raiz&k=${k}`); await w(600);
+    const vistaR = () => evalua(`JSON.stringify({ v: __demo.vistaEstilo(), t: document.getElementById("o-estilo-txt").textContent })`).then(JSON.parse);
+    const pasos = [await vistaR()]; const difs = [];
+    for (let i = 0; i < 3; i++) {
+      await evalua(guardarPix); await evalua("document.getElementById('o-estilo').click()"); await w(900);
+      difs.push(await evalua(difPix)); pasos.push(await vistaR());
+      if (k === 1) await foto(`cel-raiz-10x-${pasos.at(-1).v}.png`);
+    }
+    const errores = await evalua("(window.__errores || []).length");
+    res.push({ prueba: `raíz ${[4, 10, 40][k]}×: Dibujo → Realista → Foto → Dibujo`, pasos: pasos.map((p) => p.t).join(" → "), difs, errores,
+      ok: pasos.map((p) => p.v).join() === "dibujo,realista,foto,dibujo" && pasos.map((p) => p.t).join() === "Dibujo,Realista,Foto,Dibujo" && difs.every((d) => d > (k ? 3 : 1)) && errores === 0 });   // a 4× el corte es un puntito
+  }
   // en realista, ir y volver con el carro tampoco redibuja (las baldosas realistas también van en caché)
   await estilo(1); await w(400);
   for (const d of [0.0002, -0.0002]) { await evalua(`(() => { __demo.E.carroX += ${d}; __demo.cambio(); })()`); await w(300); }
@@ -562,8 +576,10 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   const n0 = (await sonidos()).filter((x) => x === "trinquete").length;
   await probar("macro", [0, -60], "E.platina");
   res.push({ prueba: "sonido: trinquete del macro al girar", dientes: (await sonidos()).filter((x) => x === "trinquete").length - n0, ok: (await sonidos()).filter((x) => x === "trinquete").length - n0 >= 3 });
-  const pmac = await puntoDe("macro");
-  await arrastrar(pmac.x, pmac.y, 0, 400, 16, 600);                         // bajar hasta el tope de abajo
+  const pmac = await puntoDe("macro"), tope0 = await evalua("__demo.sesion().errores.tope || 0");
+  await arrastrar(pmac.x, pmac.y, 0, 400, 16, 600);                         // bajar hasta el tope de abajo (y seguir girando)
+  res.push({ prueba: "resumen: forzar el tornillo en el tope cuenta un error", tope: (await evalua("__demo.sesion().errores.tope || 0")) - tope0,
+    ok: (await evalua("__demo.sesion().errores.tope || 0")) - tope0 >= 1 });
   res.push({ prueba: "vibración: tope del tornillo", platina: await evalua("__demo.E.platina"), vibr: await evalua("JSON.stringify(window.__vibraciones)"), ok: (await evalua("__demo.E.platina")) === -0.02 && (await evalua("window.__vibraciones.length")) >= 1 });
   await tocarSel("#b-laminilla"); await w(200); await tocarSel("#cajon [data-muestra=hoja]"); await evalua("__demo.cambioRapido()"); await w(300);
   res.push({ prueba: "sonido: vidrio al cambiar laminilla", ok: (await sonidos()).includes("vidrio") });

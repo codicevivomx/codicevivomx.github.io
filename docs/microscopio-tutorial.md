@@ -190,6 +190,13 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   queda afuera ya es la elegida. «Quitar / Poner la laminilla» solo en Controles alternativos. Sin laminilla: el chip dice
   «Sin laminilla» (en el ocular «Ninguna»), el campo queda vacío y la pista (también sin Guíame) dice qué hacer. Decisión: al
   abrir la página la laminilla sigue puesta (Guíame no cambia); se pone con la mano solo cuando falta.
+- Raíz de jitomate en tres vistas (7 dic, §12): Dibujo y Realista generados (`crearRaiz` en celulas.js) con la forma de la
+  foto: disco de ~355 µm, epidermis, 5 anillos de corteza, endodermis (en Dibujo, con su banda marcada) y el cilindro
+  vascular corrido a la derecha con los vasos del xilema (dos grandes a los lados, uno arriba, varios chicos) y una célula
+  granulosa abajo. Coordenadas medidas en la foto y negadas (la foto ya está invertida). Sin burbujas, basura ni capa de
+  atrás (`sinComunes`): es un corte, no una capa de epidermis. Botón: Dibujo → Realista → Foto → Dibujo en las laminillas
+  con foto explorable (arrastrarlo de lado sigue mezclando Dibujo ↔ Realista). El crédito de la foto queda a la vista en las
+  tres (el dibujo sale de ella).
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
   aumento) abre la tarjeta «Así se ve en la vida real»: foto, muestra · aumento · tinción, nota de la tinción y crédito.
   Esc, × o tocar fuera la cierran. Sirvieron de referencia de color para el modo Realista. Fotos en

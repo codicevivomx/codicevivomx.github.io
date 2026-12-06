@@ -425,6 +425,123 @@ function pintarHojaR(ctx, s, vis, extra, lim, dx, dy) {
   return ver.length;
 }
 
+// ---------------------------------------------------------------- corte transversal de raíz de jitomate (azul de toluidina)
+// Misma forma general que la foto (fotos/raiz): un disco de ~355 µm; de afuera hacia adentro: epidermis (una capa
+// delgada), corteza (5 anillos de células grandes y redondeadas), endodermis (un anillo de células apretadas) y el
+// cilindro vascular, corrido a la derecha, con células chicas y los vasos del xilema (dos grandes a los lados, uno
+// arriba y varios chicos en medio). Coordenadas de la foto (µm desde su centro), negadas: la foto ya está invertida.
+const RAIZ = {
+  C: [10.5, 18.2], R: 177,                       // centro y radio del corte
+  S: [29, 21], RS: 84,                           // cilindro vascular (estela)
+  vasos: [[-21.7, 21.7, 21.5], [83.3, 21.7, 21.5], [25.5, -7, 19], [21, 32, 6.5], [38.5, 30.5, 6], [53, 34, 6.5], [39, 45, 5.5],
+    [57, 45, 5], [20, 45, 5]],
+  floema: [31, 73.5, 20],                        // célula grande granulosa abajo del centro (en la foto)
+};
+function crearRaiz(r) {
+  const { C, R, S, RS } = RAIZ, celulas = [];
+  const orillaR = (a) => R * (1 + 0.035 * Math.sin(a * 3 + 0.8) + 0.025 * Math.sin(a * 7 + 2.1));
+  // punto a una «profundidad» t (0 = borde de la estela, 1 = borde del corte) en la dirección a
+  const anillo = (a, t) => {
+    const dx = Math.cos(a), dy = Math.sin(a);
+    const ix = S[0] + dx * RS, iy = S[1] + dy * RS, ox = C[0] + dx * orillaR(a), oy = C[1] + dy * orillaR(a);
+    return [ix + (ox - ix) * t, iy + (oy - iy) * t];
+  };
+  const agregar = (pts, tipo, tono) => {
+    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    celulas.push({ tipo, plano: 0, pts: pts.map(([x, y]) => [-x, -y]), wx: -cx, wy: -cy, tono });
+  };
+  // anillos de la corteza (de adentro hacia afuera), la endodermis y la epidermis: [t0, t1, ancho de célula µm, tipo]
+  const bandas = [[0, 0.07, 13, "endodermis"], [0.07, 0.22, 24, "corteza"], [0.22, 0.38, 30, "corteza"], [0.38, 0.55, 34, "corteza"],
+    [0.55, 0.72, 36, "corteza"], [0.72, 0.92, 38, "corteza"], [0.92, 1, 12, "epidermis"]];
+  for (const [t0, t1, ancho, tipo] of bandas) {
+    const rm = RS + (R - RS) * (t0 + t1) / 2, n = Math.max(8, Math.round((2 * Math.PI * rm) / ancho)), a0 = r() * Math.PI * 2;
+    const cortes = Array.from({ length: n }, (_, k) => a0 + ((k + 0.5 * (r() - 0.5)) / n) * Math.PI * 2);
+    for (let k = 0; k < n; k++) {
+      const aA = cortes[k], aB = k + 1 < n ? cortes[k + 1] : cortes[0] + Math.PI * 2;
+      const tA = t0 + (r() - 0.5) * 0.02 * (tipo === "corteza"), tB = t1 + (r() - 0.5) * 0.03 * (tipo === "corteza");
+      const am = (aA + aB) / 2;
+      agregar([anillo(aA, tA), anillo(am, tA - 0.004), anillo(aB, tA), anillo(aB, (tA + tB) / 2), anillo(aB, tB), anillo(am, tB + 0.004),
+        anillo(aA, tB), anillo(aA, (tA + tB) / 2)], tipo, r());
+    }
+  }
+  // estela: células chicas en anillos alrededor de su centro, sin encimarse con los vasos
+  const libre = (x, y, m) => RAIZ.vasos.concat([RAIZ.floema]).every(([vx, vy, vr]) => Math.hypot(x - vx, y - vy) > vr + m);
+  for (let rr = 6; rr < RS - 4; rr += 8.5) {
+    const n = Math.max(4, Math.round((2 * Math.PI * rr) / 9)), a0 = r() * Math.PI * 2;
+    for (let k = 0; k < n; k++) {
+      const a = a0 + (k / n) * Math.PI * 2, x = S[0] + Math.cos(a) * rr, y = S[1] + Math.sin(a) * rr;
+      if (!libre(x, y, 4.5)) continue;
+      const da = Math.PI / n, r0 = rr - 4.2, r1 = rr + 4.2;
+      const p = (aa, ra) => [S[0] + Math.cos(aa) * ra, S[1] + Math.sin(aa) * ra];
+      agregar([p(a - da, r0), p(a, r0), p(a + da, r0), p(a + da, rr), p(a + da, r1), p(a, r1), p(a - da, r1), p(a - da, rr)], "estela", r());
+    }
+  }
+  for (const [x, y, rv] of RAIZ.vasos) celulas.push({ tipo: "vaso", x: -x, y: -y, rv, wx: -x, wy: -y, plano: 0, tono: r() });
+  const [fx, fy, fr] = RAIZ.floema;
+  celulas.push({ tipo: "floema", x: -fx, y: -fy, rv: fr, wx: -fx, wy: -fy, plano: 0, tono: r(), granos: Array.from({ length: 60 }, () => [r(), r()]) });
+  return { giro: 0, celulas };
+}
+// contorno redondeado de una célula: hacia su centro (deja la pared entre vecinas)
+function celulaRaiz(p, c, encoge) {
+  const pts = c.pts.map(([x, y]) => [c.wx + (x - c.wx) * encoge, c.wy + (y - c.wy) * encoge]);
+  curvaSuave(p, pts);
+  return p;
+}
+function tejidoRaiz(ctx, fill) {          // el corte entero (fondo de las paredes)
+  const { C, R } = RAIZ;
+  ctx.beginPath();
+  for (let k = 0; k <= 96; k++) {
+    const a = (k / 96) * Math.PI * 2, rr = R * (1 + 0.035 * Math.sin(a * 3 + 0.8) + 0.025 * Math.sin(a * 7 + 2.1)) + 1.5;
+    ctx.lineTo(-(C[0] + Math.cos(a) * rr), -(C[1] + Math.sin(a) * rr));
+  }
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+const COLOR_RAIZ = {        // dibujo: colores de libro (cada tejido distinto); realista: tonos de la foto (toluidina)
+  dibujo: { pared: "#3d4f8c", corteza: [190, 62, 84], endodermis: [205, 55, 70], epidermis: [176, 55, 76], estela: [196, 45, 80],
+    vaso: "#fbfdff", floema: [200, 40, 72] },
+  realista: { pared: "#1c2462", corteza: [184, 68, 70], endodermis: [188, 60, 62], epidermis: [182, 62, 66], estela: [186, 55, 66],
+    vaso: "#f2fdff", floema: [180, 40, 62] },
+};
+function pintarRaizCon(ctx, s, vis, estilo) {
+  if (!vis.length) return 0;                             // planos 1 y 2 (vacíos en la raíz): nada, ni el fondo del corte
+  const K = COLOR_RAIZ[estilo], real = estilo === "realista";
+  ctx.save();
+  tejidoRaiz(ctx, K.pared);
+  const encoge = real ? (s < 0.3 ? 0.93 : 0.91) : (s < 0.3 ? 0.9 : 0.86);   // realista: paredes más finas, como en la foto
+  for (const c of vis) {
+    if (c.tipo === "vaso" || c.tipo === "floema") continue;
+    const [h, sa, l] = K[c.tipo], d = (c.tono - 0.5) * (real ? 10 : 6);
+    ctx.fillStyle = `hsl(${h + d * 0.6}, ${sa}%, ${l + d}%)`;
+    ctx.fill(celulaRaiz(new Path2D(), c, encoge));
+  }
+  for (const c of vis) {
+    if (c.tipo !== "vaso" && c.tipo !== "floema") continue;
+    ctx.beginPath(); ctx.arc(c.x, c.y, c.rv + 1.6, 0, Math.PI * 2); ctx.fillStyle = K.pared; ctx.fill();   // pared gruesa (lignina)
+    if (c.tipo === "vaso") {
+      const g = ctx.createRadialGradient(c.x - c.rv * 0.2, c.y - c.rv * 0.25, 0, c.x, c.y, c.rv);
+      g.addColorStop(0, K.vaso); g.addColorStop(0.8, real ? "#d8f6fa" : "#eef7fb"); g.addColorStop(1, real ? "#7fd8e2" : "#cfe6f0");
+      ctx.beginPath(); ctx.arc(c.x, c.y, c.rv, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    } else {
+      const [h, sa, l] = K.floema;
+      ctx.beginPath(); ctx.arc(c.x, c.y, c.rv, 0, Math.PI * 2); ctx.fillStyle = `hsl(${h}, ${sa}%, ${l}%)`; ctx.fill();
+      if (s > 0.3) {                                      // contenido granuloso
+        ctx.fillStyle = real ? "rgba(30, 70, 70, .35)" : "rgba(40, 70, 110, .35)";
+        for (const [u, v] of c.granos) { const a = u * Math.PI * 2, rr = Math.sqrt(v) * c.rv * 0.9; ctx.fillRect(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr, 1.6, 1.6); }
+      }
+    }
+  }
+  if (!real && s > 0.25) {                               // dibujo: la endodermis marcada con su banda (Caspary)
+    ctx.strokeStyle = "rgba(180, 60, 70, .7)"; ctx.lineWidth = Math.max(1.5, 0.8 / s);
+    ctx.beginPath(); ctx.arc(-RAIZ.S[0], -RAIZ.S[1], RAIZ.RS + 6.5, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+  return vis.length;
+}
+function pintarRaiz(ctx, s, vis) { return pintarRaizCon(ctx, s, vis, "dibujo"); }
+function pintarRaizR(ctx, s, vis) { return pintarRaizCon(ctx, s, vis, "realista"); }
+
 // ---------------------------------------------------------------- cajón: datos de cada muestra
 // muestras con foto real: la imagen se carga una vez; al llegar sube versionFotos (campo.js rehace sus baldosas)
 export let versionFotos = 0;
@@ -435,7 +552,6 @@ function cargarFoto(f) {
   f.img.onload = () => { versionFotos++; document.dispatchEvent(new Event("foto-lista")); };   // demo.js vuelve a pintar
   f.img.src = f.src;
 }
-const sinCelulas = () => ({ celulas: [], giro: 0 });
 export const MUESTRAS = {
   cebolla: {
     nombre: "Epidermis de cebolla", corto: "Cebolla", tincion: "Lugol (yodo)", fondo: ["#fbf3dc", "#efe2bf"], crear: crearCebolla, pintar: pintarCebolla,
@@ -455,8 +571,8 @@ export const MUESTRAS = {
       "Estoma: dos células oclusivas en forma de frijol, abiertas o cerradas."],
   },
   raiz: {
-    nombre: "Corte de raíz de jitomate", corto: "Raíz", tincion: "Foto real · azul de toluidina", fondo: ["#ffffff", "#e9eeee"], fondoR: "#ffffff",
-    crear: sinCelulas, soloFoto: true,
+    nombre: "Corte de raíz de jitomate", corto: "Raíz", tincion: "Azul de toluidina", fondo: ["#ffffff", "#e9eeee"], fondoR: "#ffffff",
+    crear: crearRaiz, pintar: pintarRaiz, pintarR: pintarRaizR, sinComunes: true,   // Dibujo y Realista generados; Foto: la real
     foto: { src: "fotos/raiz/raiz.webp", um: 0.35, w: 1184, h: 1141 },
     limite: { rx: 200, ry: 195 },             // µm: el centro del campo no sale de la foto
     ve: ["Un puntito azul redondo en medio del campo. Sube a 10×.", "El corte completo: anillos de células alrededor de un centro más oscuro.",
@@ -519,7 +635,7 @@ export function muestra(id) {             // se genera una sola vez (misma semil
     const M = MUESTRAS[id];
     if (M.foto) cargarFoto(M.foto);
     const base = M.crear(azar({ cebolla: 7, mejilla: 21, hoja: 33 }[id] || 1));
-    hechas[id] = { id, ...M, ...base, ...(M.soloFoto ? {} : crearComunes(azar({ cebolla: 107, mejilla: 121, hoja: 133 }[id]), id, base.giro)) };
+    hechas[id] = { id, ...M, ...base, ...(M.soloFoto || M.sinComunes ? {} : crearComunes(azar({ cebolla: 107, mejilla: 121, hoja: 133 }[id]), id, base.giro)) };
   }
   return hechas[id];
 }
@@ -742,8 +858,8 @@ export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = fals
   const vis = m.celulas.filter((c) => cerca(c) && (plano === null || planoDe(c) === plano));
   pinta(ctx, s, vis, m, lim, dx, dy);
   const cerca10 = fov <= 2000;                             // 10× y 40× (con 4× no se distingue y sería caro)
-  if (cerca10) capaAtras(ctx, D, m, s, dx, dy, fov, pinta);       // se adivina otra capa abajo, fuera de foco
-  if (cerca10 && m.id) {                                   // citoplasma granulado (solo sobre el tejido)
+  if (cerca10 && !m.sinComunes) capaAtras(ctx, D, m, s, dx, dy, fov, pinta);       // se adivina otra capa abajo, fuera de foco
+  if (cerca10 && FASE[m.id] !== undefined) {                                   // citoplasma granulado (solo sobre el tejido)
     ctx.save();
     caminoTejido(ctx, FASE[m.id]);
     ctx.clip();
