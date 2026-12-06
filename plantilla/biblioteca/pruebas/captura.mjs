@@ -41,6 +41,10 @@ revisa(typeof cat.marca === "string" && cat.marca.length > 0, "la marca está en
   revisa(en.length === 0, "la marca no está repetida en otros archivos" + (en.length ? ": " + en.join(", ") : ""));
 }
 revisa(JSON.stringify(cat.filtrosVisibles) === '["materia"]', "filtros visibles: solo Materia");
+{ // la página ya no trae Fraunces, Instrument Sans, grano ni greca
+  const todo = ["index.html", "biblioteca.js", "biblioteca.css"].map((f) => readFileSync(join(AQUI, "..", f), "utf8")).join(" ");
+  revisa(!/Fraunces|Instrument Sans|instrument-sans|grano.svg|greca/i.test(todo), "sin Fraunces, Instrument Sans, grano ni greca en los archivos de la página");
+}
 
 // ---------- 2. La página ----------
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json",
@@ -117,12 +121,20 @@ const ENCIMADO = `(() => {
 for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["cel", 412, 915, 2, true]]) {
   console.log(nombre);
   await abrir(ancho, alto, dpr, movil);
-  revisa(await js("!document.querySelector('.tema-sel') && getComputedStyle(document.body).backgroundColor === 'rgb(243, 240, 232)' && getComputedStyle(document.body).color === 'rgb(36, 54, 94)'"), "papel cálido y tinta añil, sin selector de estilo");
-  revisa(await js("getComputedStyle(document.querySelector('.boton-abrir')).backgroundColor === 'rgb(168, 50, 62)' && !document.querySelector('.boton-abrir svg')"), "botón de grana, sin flecha");
-  revisa(await js("['h1', '.destacada h2', '#mapa-t'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Fraunces')) && ['.destacada-desc', '.pieza-nombre', '.ruta-cabeza h3', 'figcaption', '.marca'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Instrument Sans')) && document.fonts.check('60px Fraunces') && document.fonts.check('16px \"Instrument Sans\"')"),
-    "serif solo en títulos grandes; lo demás en Instrument Sans");
+  revisa(await js("!document.querySelector('.tema-sel') && getComputedStyle(document.body).backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(document.body).backgroundImage === 'none' && getComputedStyle(document.documentElement).backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(document.body).color === 'rgb(17, 19, 24)'"), "fondo blanco liso (sin crema ni grano) y tinta #111318");
+  revisa(await js("(() => { const g = 'rgb(168, 50, 62)'; return [...document.querySelectorAll('body *')].filter(e => { const c = getComputedStyle(e); return c.color === g || c.backgroundColor === g || c.borderTopColor === g; }).every(e => e.classList.contains('boton-abrir')) && getComputedStyle(document.querySelector('.boton-abrir')).backgroundColor === g && !document.querySelector('.boton-abrir svg'); })()"), "la grana, solo en el botón (sin flecha)");
+  const usadas = await js("[...new Set([...document.querySelectorAll('body, body *')].map(e => getComputedStyle(e).fontFamily.split(',')[0].replace(/\"/g, '').trim()))]");
+  revisa(usadas.every((u) => u === "Unbounded" || u === "Hanken Grotesk") && await js("document.fonts.check('40px Unbounded') && document.fonts.check('16px \"Hanken Grotesk\"') && [...document.fonts].every(f => ['Unbounded', 'Hanken Grotesk'].includes(f.family.replace(/\"/g, '')))"),
+    "solo Unbounded y Hanken Grotesk, cargadas y locales" + (usadas.every((u) => u === "Unbounded" || u === "Hanken Grotesk") ? "" : " · se encontró: " + usadas.join(", ")));
+  revisa(!usadas.some((u) => ["Fraunces", "Instrument", "Inter", "Playfair", "DM Sans", "DM Serif", "Space Grotesk", "Geist", "Bricolage"].some((x) => u.startsWith(x))), "ninguna fuente prohibida");
+  revisa(await js("['h1', '.destacada h2', '#mapa-t', '.ruta-num', '.marca'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Unbounded')) && ['h1', '.destacada h2', '#mapa-t', '.ruta-num'].every(s => { const c = getComputedStyle(document.querySelector(s)); return Math.abs(parseFloat(c.letterSpacing) / parseFloat(c.fontSize) + 0.06) < 0.002 && c.fontWeight === '600'; }) && ['.destacada-desc', '.pieza-nombre', '.ruta-cabeza h3', 'figcaption', '.ficha-f', '#buscar', '.boton-abrir', '#fuente'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Hanken Grotesk'))"),
+    "títulos, números de materia y marca en Unbounded (interletra −0.06 em); lo demás en Hanken Grotesk");
+  revisa(await js(`JSON.stringify(['h1', '.destacada h2', '#mapa-t'].map(s => Math.round(parseFloat(getComputedStyle(document.querySelector(s)).fontSize)))) === "${nombre === "pc" ? "[81,37,40]" : "[43,32,27]"}" && parseFloat(getComputedStyle(document.querySelector('.marca')).fontSize) <= 14`), "escala de títulos de la v3; marca chica");
+  revisa(await js("['h1', '.destacada h2', '#mapa-t', '.marca'].every(s => { const e = document.querySelector(s), c = getComputedStyle(e), r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return b.height <= parseFloat(c.fontSize) * 1.7 && b.left >= 0 && b.right <= innerWidth - 16; })"),"ningún título en Unbounded se corta ni se parte en dos renglones");
+  const altoMicro = await js("document.querySelector('.fig-modelo img').getBoundingClientRect().height");
+  revisa(Math.abs(altoMicro - (nombre === "pc" ? 600 : 360)) <= 4, `microscopio al tamaño de la v3 (${Math.round(altoMicro)} px)`);
   revisa(await js("[...document.querySelectorAll('main *, header *')].filter(e => e.children.length === 0 && e.textContent.trim() && getComputedStyle(e).textTransform === 'uppercase').length") === 0, "sin etiquetas en mayúsculas");
-  revisa(await js("document.querySelectorAll('.greca').length === 1 && !document.querySelector('.destacada .sep, .estado-listo, .heroe-estado')"), "un solo adorno (greca fina) y sin fila de metadatos ni bloque con línea");
+  revisa(await js("!document.querySelector('.greca, .destacada .sep, .estado-listo') && [...document.querySelectorAll('body, body *')].every(e => !/grano|greca/.test(getComputedStyle(e).backgroundImage + getComputedStyle(e).maskImage))"), "sin greca ni grano; sin fila de metadatos ni bloque con línea");
   revisa(await js("[...document.querySelectorAll('.fig-num')].map(e => e.textContent).join() === 'Fig. 1,Fig. 2' && /CC0/.test(document.querySelector('.fig-vista .credito').textContent) && document.querySelector('.fig-vista img').naturalWidth > 0"),
     "Fig. 1 y Fig. 2 con pie de foto y crédito de la foto real");
 

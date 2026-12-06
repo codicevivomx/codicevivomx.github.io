@@ -1,21 +1,22 @@
-/* Biblioteca — lámina editorial: papel cálido, tinta añil y grana solo para la acción y los números de figura.
-   Un serif con carácter (Fraunces) solo en los títulos grandes; todo lo demás en Instrument Sans (la fuente del
-   núcleo de la demo, sin editar). Detalles de libro científico (Fig. 1, Fig. 2, pies de foto, índice numerado)
-   en vez de adornos. Primero celular (412 px). El respaldo de la versión oscura está en respaldo-oscuro/. */
-@font-face { font-family: "Instrument Sans"; src: url("../interactivos/microscopio-demo/fuentes/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
-@font-face { font-family: "Fraunces"; src: url("../../assets/fuentes/fraunces-es.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+/* Biblioteca — fondo blanco liso y tinta casi negra; la grana, solo en el botón; un color por materia en el índice.
+   Títulos en Unbounded (apretados); todo lo demás en Hanken Grotesk (v3 del muestrario; fuentes OFL locales en
+   assets/fuentes/). Detalles de libro científico (Fig. 1, Fig. 2, pies de foto, índice numerado), sin adornos.
+   Primero celular (412 px). El respaldo de la versión oscura está en respaldo-oscuro/. */
+@font-face { font-family: "Unbounded"; src: url("../../assets/fuentes/unbounded-latin.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("../../assets/fuentes/hanken-grotesk-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 :root {
-  --papel: #f3f0e8; --hoja: #fffdf8; --anil: #24365E; --grana: #A8323E; --grana-osc: #8a2632;
-  --tinta: #24365E; --tinta-2: #4b5876; --tinta-3: #7c869d; --linea: rgba(36, 54, 94, .16);
+  --papel: #ffffff; --hoja: #ffffff; --anil: #111318; --grana: #A8323E; --grana-osc: #8a2632;   /* --papel: fondo · --anil: tinta de los controles */
+  --tinta: #111318; --tinta-2: #424348; --tinta-3: #88898b; --linea: #d9d9da;
   /* un color por materia (pigmentos): jade, azul maya y ocre */
   --biologia: #2f7d62; --fisica: #3d7ea6; --quimica: #b9791a;
-  --ui: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --titulos: "Fraunces", Georgia, "Times New Roman", serif;
+  --ui: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --titulos: "Unbounded", system-ui, sans-serif;
+  --peso-t: 600; --apretado: -.06em;   /* títulos: peso e interletra de la v3 (tamaños = base × 0.72) */
   --margen: 20px;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--papel); }
-body { margin: 0; min-height: 100vh; background: url("grano.svg") var(--papel); color: var(--tinta); font: 400 16px/1.5 var(--ui);
+body { margin: 0; min-height: 100vh; background: var(--papel); color: var(--tinta); font: 400 16px/1.5 var(--ui);
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
@@ -32,28 +33,28 @@ button, input { font-family: var(--ui); }
 
 /* cabecera: solo el nombre */
 .cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding-top: env(safe-area-inset-top); }
-.marca { display: inline-flex; align-items: center; min-height: 44px; color: var(--tinta); font-size: 17px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; }
+.marca { display: inline-flex; align-items: center; min-height: 44px; color: var(--tinta); font-family: var(--titulos); font-size: 14px; font-weight: 600; letter-spacing: -.04em; text-decoration: none; }
 .cabecera-dato { color: var(--tinta-3); font-size: 14px; }
 
 /* título */
 .intro { padding: 28px 0 36px; display: grid; gap: 12px; }
-.intro h1 { font-family: var(--titulos); font-weight: 400; font-size: 60px; line-height: .95; letter-spacing: -.03em; }
+.intro h1 { font-family: var(--titulos); font-weight: var(--peso-t); font-size: 43px; line-height: .95; letter-spacing: var(--apretado); }
 .intro-texto { color: var(--tinta-2); font-size: 18px; line-height: 1.45; max-width: 26em; }
 
 /* pieza destacada: dos figuras y su texto, directo sobre el papel (sin marco ni fondos) */
 .destacada { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.destacada-figuras { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: end; }
+.destacada-figuras { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); gap: 14px; align-items: end; }
 .fig { display: grid; gap: 10px; min-width: 0; }
-.fig-modelo img { display: block; width: 100%; height: auto; max-height: 440px; object-fit: contain; filter: drop-shadow(0 16px 16px rgba(36, 54, 94, .18)); }
-.ocular { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1.5px var(--anil), 0 12px 28px rgba(36, 54, 94, .16); background: #dfe6da; }
+.fig-modelo img { display: block; width: 100%; height: auto; max-height: 600px; object-fit: contain; filter: drop-shadow(0 18px 18px rgba(20, 22, 27, .16)); }
+.ocular { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1.5px var(--tinta), 0 12px 28px rgba(20, 22, 27, .14); background: #dfe6da; }
 .ocular img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .fig figcaption { color: var(--tinta-2); font-size: 13px; line-height: 1.4; }
-.fig-num { color: var(--grana); font-weight: 700; margin-right: 6px; white-space: nowrap; }
+.fig-num { color: var(--tinta); font-weight: 700; margin-right: 6px; white-space: nowrap; }
 .credito { display: block; margin-top: 2px; color: var(--tinta-3); font-size: 12px; }
 .credito a { color: inherit; text-decoration: none; }
 @media (hover: hover) { .credito a:hover { text-decoration: underline; } }
 .destacada-texto { display: grid; gap: 14px; align-content: center; justify-items: start; min-width: 0; }
-.destacada h2 { font-family: var(--titulos); font-weight: 400; font-size: 44px; line-height: 1; letter-spacing: -.03em; }
+.destacada h2 { font-family: var(--titulos); font-weight: var(--peso-t); font-size: 32px; line-height: 1; letter-spacing: var(--apretado); }
 .destacada-desc { font-size: 18px; line-height: 1.45; color: var(--tinta); max-width: 26em; }
 .destacada-sep { color: var(--tinta-2); font-size: 14px; line-height: 1.5; max-width: 34em; }
 .boton-abrir { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; margin-top: 6px; width: 100%; border-radius: 8px;
@@ -64,7 +65,7 @@ button, input { font-family: var(--ui); }
 /* secciones */
 .bloque { padding-top: 72px; }
 .bloque-cabeza { display: grid; gap: 10px; margin-bottom: 24px; }
-.bloque h2 { font-family: var(--titulos); font-weight: 400; font-size: 38px; line-height: 1; letter-spacing: -.025em; }
+.bloque h2 { font-family: var(--titulos); font-weight: var(--peso-t); font-size: 27px; line-height: 1; letter-spacing: var(--apretado); }
 .bloque-texto { color: var(--tinta-2); font-size: 16px; max-width: 34em; }
 
 /* búsqueda y filtros */
@@ -82,14 +83,14 @@ button, input { font-family: var(--ui); }
 .ficha-f::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--m); flex: none; }
 .ficha-f:not([data-m]):before, .ficha-f[data-m=""]::before { display: none; }
 .ficha-f[aria-pressed="true"] { background: var(--anil); border-color: var(--anil); color: var(--hoja); }
-@media (hover: hover) { .ficha-f:not([aria-pressed="true"]):hover { background: rgba(36, 54, 94, .06); } }
+@media (hover: hover) { .ficha-f:not([aria-pressed="true"]):hover { background: rgba(17, 19, 24, .05); } }
 .cuenta { padding: 18px 0 0; color: var(--tinta-3); font-size: 14px; }
 
 /* índice numerado: una columna por materia, con su número y su color */
 .mapa { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 20px; }
 .ruta-materia { min-width: 0; border-top: 2px solid var(--m); }
 .ruta-cabeza { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0 14px; padding: 14px 0 12px; }
-.ruta-num { grid-row: span 2; font-family: var(--titulos); font-weight: 400; font-size: 44px; line-height: .9; letter-spacing: -.03em; color: var(--m); }
+.ruta-num { grid-row: span 2; font-family: var(--titulos); font-weight: var(--peso-t); font-size: 32px; line-height: .9; letter-spacing: var(--apretado); color: var(--m); }
 .ruta-cabeza h3 { font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; }
 .ruta-grado { color: var(--tinta-3); font-size: 14px; }
 .pieza-li { border-top: 1px solid var(--linea); }
@@ -119,26 +120,24 @@ button, input { font-family: var(--ui); }
 /* sin resultados y pie */
 .vacio { margin: 24px 0; padding: 28px 16px; border: 1px solid var(--linea); border-radius: 8px; text-align: center; color: var(--tinta-2); display: grid; gap: 12px; justify-items: center; }
 .boton-liso { min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--anil); background: transparent; color: var(--tinta); font-size: 15px; font-weight: 600; cursor: pointer; }
-.pie { margin-top: 88px; padding-bottom: max(32px, env(safe-area-inset-bottom)); color: var(--tinta-3); font-size: 13px; line-height: 1.55; display: grid; gap: 16px; }
+.pie { margin-top: 88px; padding-top: 20px; border-top: 1px solid var(--linea); padding-bottom: max(32px, env(safe-area-inset-bottom)); color: var(--tinta-3); font-size: 13px; line-height: 1.55; display: grid; gap: 16px; }
 .pie p { max-width: 62em; }
 .pie a { color: var(--tinta-2); }
-/* el único adorno de la página: una greca fina, una vez, como colofón */
-.greca { display: block; width: 96px; height: 10px; background: var(--grana); -webkit-mask: url("greca.svg") repeat-x left center / 16px 10px; mask: url("greca.svg") repeat-x left center / 16px 10px; }
 
 @media (min-width: 760px) {
   :root { --margen: 40px; }
   .cabecera { min-height: 76px; }
   .intro { padding: 56px 0 72px; gap: 16px; }
-  .intro h1 { font-size: 112px; }
+  .intro h1 { font-size: 81px; }
   .intro-texto { font-size: 21px; }
-  .destacada { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: center; }
-  .destacada-figuras { gap: 32px; }
+  .destacada { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 56px; align-items: center; }
+  .destacada-figuras { grid-template-columns: minmax(0, 5fr) minmax(0, 2fr); gap: 28px; }
   .fig figcaption { font-size: 14px; }
-  .destacada h2 { font-size: 64px; }
+  .destacada h2 { font-size: 37px; }
   .destacada-desc { font-size: 20px; }
   .boton-abrir { width: auto; }
   .bloque { padding-top: 128px; }
-  .bloque h2 { font-size: 56px; }
+  .bloque h2 { font-size: 40px; }
   .bloque-cabeza { margin-bottom: 32px; }
   .herramientas { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); align-items: center; gap: 20px; }
   .mapa { padding-top: 28px; }
