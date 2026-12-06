@@ -221,6 +221,16 @@ await evalua("(() => { __demo.E.intensidad = 0.1; __demo.cambio(); })()"); await
 await evalua("document.getElementById('b-luz').click()"); await w(500);
 res.push({ prueba: "cuidar: luz baja y apagado → ¡Listo!", paso: await evalua("__demo.paso()"), texto: await evalua("document.getElementById('paso-num').textContent"), ok: (await evalua("__demo.paso()")) === 12 && (await evalua("document.getElementById('paso-num').textContent")) === "¡Listo!" });
 await foto("cel-cuidar-listo.png");
+// §12: «¡Listo!» se va solo (~4 s) y deja libre el microscopio; con la guía activa, un aviso va dentro de su caja
+await w(4300);
+res.push({ prueba: "§12: «¡Listo!» se cierra solo a los ~4 s", pasos: await evalua("document.getElementById('pasos').hidden"), ok: (await evalua("document.getElementById('pasos').hidden")) === true });
+await evalua("document.getElementById('b-guia').click()"); await w(300);
+await evalua("__demo.aviso('Aviso de prueba')"); await w(200);
+const nota = JSON.parse(await evalua("JSON.stringify({ nota: document.getElementById('paso-nota').textContent, suelto: !document.getElementById('aviso').hidden })"));
+res.push({ prueba: "§12: con la guía, el aviso va dentro de su caja (un solo mensaje)", ...nota, ok: nota.nota === "Aviso de prueba" && !nota.suelto });
+await w(4200);
+res.push({ prueba: "§12: el aviso se va solo a los ~4 s", ok: (await evalua("document.getElementById('paso-nota').textContent")) === "" });
+await evalua("document.getElementById('b-guia').click()"); await w(300);
 await evalua("__demo.irA(\"completa\", true)"); await w(400); await foto("cel-guia-fin.png");
 await vista(1280, 720, false, "index.html?captura=inicio", "pc-guia-0.png");
 await evalua("document.getElementById(\"b-guia\").click()"); await w(600); await foto("pc-guia-1.png");

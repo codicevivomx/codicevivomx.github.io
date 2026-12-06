@@ -238,11 +238,22 @@ function actualizarModelo() {
 }
 
 // ---------------------------------------------------------------- reglas
+// §12: un solo mensaje a la vez en cada vista. La guía manda: con la guía activa el aviso va dentro de su caja, debajo
+// del paso; en el ocular, debajo de la indicación. Duran ~4 s y se van solos (× por si acaso); al cambiar de vista se limpian.
 let temporizadorAviso;
-function aviso(t) {
-  for (const id of ["aviso", "o-aviso"]) { const a = $(id); a.textContent = t; a.hidden = false; }
+const AVISO_MS = 4000;
+function aviso(t, ms = AVISO_MS) {
+  limpiarAvisos();
+  if (E.modo === "ocular") { $("o-pista-nota").textContent = t; $("o-pista-nota").hidden = false; }
+  else if (GUIA.activa) $("paso-nota").textContent = t;
+  else { $("aviso-texto").textContent = t; $("aviso").hidden = false; }
+  temporizadorAviso = setTimeout(limpiarAvisos, ms);
+}
+function limpiarAvisos() {
   clearTimeout(temporizadorAviso);
-  temporizadorAviso = setTimeout(() => { $("aviso").hidden = true; $("o-aviso").hidden = true; }, 3200);
+  $("aviso").hidden = true; $("o-aviso").hidden = true;
+  $("paso-nota").textContent = "";
+  $("o-pista-nota").hidden = true; $("o-pista-nota").textContent = "";
 }
 let ultimoCrujido = 0;
 let ultimoForzar = 0;
@@ -445,11 +456,8 @@ function poseParte(nombre) {
   const caja = cajaSeleccion(), c = caja.getCenter(new THREE.Vector3()), tam = caja.getSize(new THREE.Vector3()).length();
   const dir = new THREE.Vector3(...(DIR_PARTE[nombre] || [1, 0.95, 1])).normalize();
   const dist = Math.max(distPara(Math.max(tam * 0.55, 0.06)) * 1.4, 0.24);   // la pieza y su contexto alrededor
-  const { r, arriba, abajo } = zonaLibre();
-  const f = ((arriba + abajo) / 2 - r.height / 2) / r.height;             // < 0: la pieza debe quedar arriba del centro
-  const alto = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2);
-  const der = dir.clone().negate().cross(new THREE.Vector3(0, 1, 0)).normalize(), arribaCam = der.clone().cross(dir.clone().negate()).normalize();
-  const t = c.clone().addScaledVector(arribaCam, f * alto);
+  // el marco libre (§12) ya deja la pieza en la franja sin interfaz encima: aquí va al centro
+  const t = c.clone();
   return { p: t.clone().addScaledVector(dir, dist), t };
 }
 function irParte(i) {
@@ -657,6 +665,7 @@ function evaluarPasos(s) {
   while (GUIA.paso < PASOS.length && PASOS[GUIA.paso].hecho(s)) GUIA.paso++;     // se marcan solos, en orden
   const n = Math.min(GUIA.paso + 1, PASOS.length), listo = GUIA.paso >= PASOS.length;
   $("paso-num").textContent = listo ? "¡Listo!" : `Paso ${n} de ${PASOS.length}`;
+  if (listo && !GUIA.tListo) GUIA.tListo = setTimeout(cerrarGuiaLista, AVISO_MS);   // aviso de logro: ~4 s y se va solo
   $("paso-texto").textContent = listo ? "Usaste el microscopio como en el laboratorio y lo dejaste limpio y apagado." : PASOS[GUIA.paso].texto;
   const acc = listo ? null : PASOS[GUIA.paso].acciones, caja = $("paso-acciones");
   if (caja.dataset.paso !== String(listo ? -1 : GUIA.paso)) {          // botones del paso (quitar, limpiar): solo al cambiar de paso
@@ -677,7 +686,18 @@ function guiaDelPaso(s) {           // la guía coral sigue al paso actual
   if (enOcular && p.control === "revolver") return { control: null, boton: "o-revolver-2", texto: `Paso ${GUIA.paso + 1} de ${PASOS.length} · Toca «Girar revólver».` };
   return { control: p.control, sentido: p.sentido?.(s) ?? 0, texto: enOcular ? `Paso ${GUIA.paso + 1} de ${PASOS.length} · ${p.texto}` : p.texto };
 }
+function cerrarGuiaLista() {          // «¡Listo!» ya se leyó: la caja se va y el microscopio queda libre
+  GUIA.tListo = null;
+  if (!GUIA.activa || GUIA.paso < PASOS.length) return;
+  GUIA.activa = false;
+  $("pasos").hidden = true;
+  $("b-guia").setAttribute("aria-pressed", "false");
+  $("pista").hidden = false;
+  cambio();
+}
 function abrirGuia(v = true) {
+  clearTimeout(GUIA.tListo); GUIA.tListo = null;
+  limpiarAvisos();
   GUIA.activa = v;
   GUIA.paso = 0;
   GUIA.marcados = 0;
@@ -1058,7 +1078,7 @@ function pintarOculares() {
   evaluarPasos(s);
   guiaActual = GUIA.activa ? guiaDelPaso(s) : guia(vistas);
   $("o-revolver-2").classList.toggle("guiado", guiaActual.boton === "o-revolver-2");
-  $("ocular-pista").textContent = guiaActual.texto;
+  $("o-pista-guia").textContent = guiaActual.texto;
   $("mini").setAttribute("aria-label", "Ocular en vivo: " + guiaActual.texto + " Toca para verlo grande.");
   for (const [c, r] of Object.entries(realces)) {
     const ver = (E.modo === "ocular" || (GUIA.activa && E.modo === "normal")) && c === guiaActual.control;
@@ -1340,6 +1360,7 @@ function cerrarGesto() {          // gesto a medias (cambio de vista, captura pe
   if (controles) controles.enabled = E.modo === "normal";
 }
 async function abrirOcular(inmediato = false) {
+  limpiarAvisos();                                   // §12: los mensajes de la vista anterior no se quedan
   if (E.modo !== "normal" || !partes.micro_ocular) return;     // (antes de que cargue el modelo no hay ocular)
   cerrarGesto();
   salirRecorrido(false);
@@ -1370,6 +1391,7 @@ async function abrirOcular(inmediato = false) {
 }
 
 async function cerrarOcular() {
+  limpiarAvisos();                                   // §12: los mensajes de la vista anterior no se quedan
   if (E.modo !== "ocular") return;
   ponerOjo(false);
   cerrarGesto();
@@ -1398,8 +1420,43 @@ function ajustar() {
   if (!w || !h) return;
   renderer.setSize(w, h);
   sucio3d = true;                                   // cambiar el tamaño borra el lienzo WebGL
-  camara.aspect = w / h;
+  const m = marcoMeta();
+  MARCO.a = MARCO.ta = m ? m.a : 0; MARCO.b = MARCO.tb = m ? m.b : h; MARCO.t = performance.now();
+  proyectar();
+}
+// §12: la pieza se encuadra en la franja libre del lienzo (sin barras, guía, ficha ni botones encima). La cámara mira
+// como si el lienzo midiera solo esa franja (setViewOffset): lo que queda fuera es fondo, nunca el microscopio.
+const MARCO = { a: 0, b: 0, ta: 0, tb: 0, t: 0 };
+function marcoMeta() {
+  const r = renderer.domElement.getBoundingClientRect();
+  if (!r.height || !r.width || E.ojo) return null;
+  const sobre = (el) => {
+    if (!el || el.hidden || el.closest("[hidden]")) return null;
+    const q = el.getBoundingClientRect();
+    const x0 = r.left + r.width * 0.3, x1 = r.right - r.width * 0.3;           // solo estorba lo que cae sobre la franja central (la pieza)
+    return q.width && q.height && q.right > x0 && q.left < x1 && q.bottom > r.top && q.top < r.bottom ? q : null;
+  };
+  let a = 0, b = r.height;
+  const arriba = E.modo === "ocular" ? [] : [$("vistas"), document.querySelector(".barra"), $("mini"), $("b-sonido"), $("pasos")];
+  const abajo = E.modo === "ocular" ? [document.querySelector(".o-barra")]
+    : [document.querySelector(".acciones"), $("pista"), document.querySelector(".zona-conocer"), $("reto-reloj")];
+  for (const el of arriba) { const q = sobre(el); if (q && q.top - r.top < r.height * 0.5) a = Math.max(a, q.bottom - r.top + 6); }
+  for (const el of abajo) { const q = sobre(el); if (q && q.bottom - r.top > r.height * 0.5) b = Math.min(b, q.top - r.top - 6); }
+  return b - a < r.height * 0.3 ? { a: 0, b: r.height } : { a, b };
+}
+function proyectar() {
+  const W = renderer.domElement.clientWidth, H = renderer.domElement.clientHeight;
+  if (!W || !H) return;
+  if (MARCO.a <= 0.5 && Math.abs(MARCO.b - H) <= 0.5) { camara.clearViewOffset(); camara.aspect = W / H; }
+  else { const hf = Math.max(1, MARCO.b - MARCO.a); camara.aspect = W / hf; camara.setViewOffset(W, hf, 0, -MARCO.a, W, H); }
   camara.updateProjectionMatrix();
+}
+function seguirMarco(t, dt) {      // se mide cada 150 ms (sin forzar el diseño en cada cuadro) y se acerca suave
+  if (t - MARCO.t > 150) { MARCO.t = t; const m = marcoMeta(); if (m) { MARCO.ta = m.a; MARCO.tb = m.b; } }
+  const k = Math.min(1, dt / 140), cerca = (x, y) => Math.abs(x - y) < 0.5;
+  const a = cerca(MARCO.a, MARCO.ta) ? MARCO.ta : MARCO.a + (MARCO.ta - MARCO.a) * k;
+  const b = cerca(MARCO.b, MARCO.tb) ? MARCO.tb : MARCO.b + (MARCO.tb - MARCO.b) * k;
+  if (a !== MARCO.a || b !== MARCO.b) { MARCO.a = a; MARCO.b = b; proyectar(); sucio3d = true; }
 }
 
 // estado inicial, siempre igual: 4×, luz apagada, platina abajo, vista completa en 3/4
@@ -1517,6 +1574,7 @@ function iniciar() {
     if (seleccion) matSel.uniforms.uGrosor.value = 0.0012 + 0.0008 * (0.5 + 0.5 * Math.sin(t / 260));   // el contorno pulsa suave
     const atenuar = seleccion && E.modo === "normal" ? 1 : 0;                                           // el resto se atenúa (suave)
     if (uAtenuar.value !== atenuar) { sucio3d = true; uAtenuar.value += Math.sign(atenuar - uAtenuar.value) * Math.min(Math.abs(atenuar - uAtenuar.value), dt / 250); }
+    if (!E.ojo) seguirMarco(t, dt);
     colocarEtiqueta();
     colocarFlecha();
     // en el ocular el 3D (los controles) solo se dibuja cuando algo cambió; en la vista normal, siempre (cámara orbital)
@@ -1562,6 +1620,7 @@ for (const id of ["b-laminilla", "o-laminilla"]) $(id).addEventListener("click",
 $("cajon-cerrar").addEventListener("click", () => abrirCajon(false));
 addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("cajon").hidden) abrirCajon(false); });
 $("pasos-cerrar").addEventListener("click", () => abrirGuia(false));
+$("aviso-cerrar").addEventListener("click", limpiarAvisos);
 $("mini").addEventListener("click", () => abrirOcular());
 $("o-volver").addEventListener("click", () => cerrarOcular());
 document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
@@ -1598,7 +1657,7 @@ if (captura) {
     paso: () => GUIA.paso,
     abrirGuia,
     modo: () => E.modo,
-    irA, abrirOcular, cerrarOcular, ponerMuestra, abrirCajon, modoConocer, abrirPrueba, empezarReto, reto: () => ({ ...RETO }), abrirResumen,
+    irA, abrirOcular, cerrarOcular, ponerMuestra, abrirCajon, modoConocer, abrirPrueba, empezarReto, reto: () => ({ ...RETO }), abrirResumen, aviso,
     sesion: () => JSON.parse(JSON.stringify(sesion.datos())),
     perilla(c) { const r = perillas[c].querySelector("svg").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; },
     orbitado: () => orbitado,

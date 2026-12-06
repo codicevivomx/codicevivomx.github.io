@@ -172,6 +172,13 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   tornillo en el tope: se cuenta máx. 1 cada 2.5 s), preguntas, último examen y retos (intentos, logrados, mejor
   tiempo). Pantalla «Resumen de la sesión» desde Ponte a prueba (inicio y final del reto); «Nueva sesión (borrar)» lo
   reinicia (p. ej. entre alumnos en el mismo equipo). En la consola: `__sesion.datos()`.
+- Interfaz que no estorba (7 dic, estándar §12): la cámara encuadra la pieza en la franja libre del lienzo (`marcoMeta`/
+  `proyectar` en `demo.js`, con `setViewOffset`): debajo de la barra, el mini ocular, el sonido y la caja de Guíame, y arriba
+  de la pista, los botones, la ficha y el reloj del reto. Solo cuenta lo que cae sobre el 30–70 % central del lienzo (en PC el
+  mini ocular de la derecha no achica nada). El cambio es suave (se mide cada 150 ms). Mensajes: un solo lugar por vista. Sin
+  guía, el aviso va arriba (sobre el título y los chips, a la izquierda del mini ocular) con ×; con la guía, dentro de su caja
+  bajo el paso (la guía manda); en el ocular, bajo la indicación. Duran 4 s y se van solos; al entrar o salir del ocular se
+  limpian. «¡Listo!» de Guíame se cierra solo a los 4 s.
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
   aumento) abre la tarjeta «Así se ve en la vida real»: foto, muestra · aumento · tinción, nota de la tinción y crédito.
   Esc, × o tocar fuera la cierran. Sirvieron de referencia de color para el modo Realista. Fotos en

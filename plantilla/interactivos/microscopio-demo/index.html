@@ -73,10 +73,11 @@
       <button id="ficha-cerrar" class="cerrar" type="button" aria-label="Cerrar ficha">×</button>
     </article>
     </div>
-    <p id="aviso" class="aviso" hidden role="alert"></p>
+    <p id="aviso" class="aviso" hidden role="alert"><span id="aviso-texto"></span><button id="aviso-cerrar" class="aviso-x" type="button" aria-label="Cerrar el aviso">×</button></p>
     <section id="pasos" class="pasos" hidden aria-live="polite" aria-label="Guía paso a paso">
       <p id="paso-num" class="paso-num">Paso 1 de 12</p>
       <p id="paso-texto" class="paso-texto"></p>
+      <p id="paso-nota" class="paso-nota" role="alert"></p>
       <div id="paso-acciones" class="paso-acciones" hidden></div>
       <ol id="pasos-lista" class="pasos-lista">
         <li>Luz</li><li>4×</li><li>Platina</li><li>Enfoca</li><li>Diafragma</li><li>10×</li>
@@ -127,7 +128,7 @@
       <p id="o-texturas" class="o-texturas"></p>
     </div>
     <div class="o-zona-mandos">
-      <p id="ocular-pista" class="guia-texto" aria-live="polite"></p>
+      <p id="ocular-pista" class="guia-texto" aria-live="polite"><span id="o-pista-guia"></span><span id="o-pista-nota" class="pista-nota" role="alert" hidden></span></p>
       <div class="o-3d">
       <div id="lienzo-o" class="lienzo-o" aria-label="Controles del microscopio: arrastra un tornillo o perilla para moverlo"></div>
       <p id="o-aviso" class="aviso o-aviso" hidden role="alert"></p>

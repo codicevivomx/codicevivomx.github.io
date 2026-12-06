@@ -124,6 +124,15 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 .o-barra { position: absolute; left: 10px; right: 10px; bottom: 10px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
 .o-barra .boton { min-height: 46px; font-size: 15px; }
 .o-aviso { position: absolute; left: 10px; right: 10px; top: 64px; z-index: 3; }
+/* §12: los avisos van en la franja de arriba (sobre el título, a la izquierda del mini ocular), no sobre el microscopio */
+.escena .aviso { top: calc(var(--arriba) + 50px); right: 136px; z-index: 6; padding: 10px 40px 10px 14px; font-size: 14px; line-height: 1.3; text-align: left; }
+.aviso-x { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 30px; height: 30px; border: 0; border-radius: 50%;
+  background: transparent; color: inherit; font: inherit; font-size: 20px; line-height: 1; opacity: .75; cursor: pointer; }
+/* con la guía activa el aviso va dentro de su caja, debajo del paso (la guía manda) */
+.paso-nota { margin: 0; min-height: 1.3em; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--coral-osc, var(--coral)); }
+.paso-nota:empty { visibility: hidden; }
+.o-zona-mandos .guia-texto { flex-direction: column; gap: 2px; }
+.pista-nota { display: block; font-size: 13px; line-height: 1.3; color: var(--coral-osc, var(--coral)); }
 
 /* guía: flecha curva coral con el sentido de giro (o un anillo para «toca») */
 .flecha { position: absolute; width: 76px; height: 76px; margin: -38px 0 0 -38px; pointer-events: none; z-index: 2;
@@ -192,6 +201,7 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
   .pista { right: 360px; bottom: 20px; }
   .escena .ficha { left: auto; right: 20px; width: 300px; top: 168px; bottom: auto; z-index: 2; box-shadow: none; }
   .aviso { left: 28px; right: 364px; top: 110px; z-index: 2; }
+  .escena .aviso { left: 28px; right: auto; width: min(520px, calc(100vw - 420px)); top: 16px; }
   .cargando { right: 340px; }
   .ocular { flex-direction: row; }
   .o-zona-campo { flex: 0 0 56%; padding: 24px 20px; }
