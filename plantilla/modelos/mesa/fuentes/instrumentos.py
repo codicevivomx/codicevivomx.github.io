@@ -3,7 +3,7 @@ instrumentos.py — Cuerpos pre-renderizados de los instrumentos de la mesa (lá
 
 Regenerar (plantilla/modelos/mesa/*.webp):
     blender -b --factory-startup -P plantilla/modelos/mesa/fuentes/instrumentos.py
-Opción: -- --solo crono|velo|alti|altia|registrador
+Opción: -- --solo crono|velo|alti|altia|compu|registrador
 
 Misma técnica que la lámpara (mesa.py): Cycles + contorno Freestyle, fondo transparente, metal con reflejos
 de una caja de luz. Cada render ocupa EXACTAMENTE el viewBox del SVG del instrumento (1 unidad = 1 cm), así
@@ -20,7 +20,7 @@ G = {"__file__": os.path.join(AQUI, "mesa.py"), "__name__": "mesa_lib"}
 exec(compile(src, "mesa.py", "exec"), G)
 material, caja_bm, cilindro, tubo, preparar, renderiza, a_webp, px = (G[k] for k in
     ("material", "caja_bm", "cilindro", "tubo", "preparar", "renderiza", "a_webp", "px"))
-G["PALETA"].update({"esfera": "F7F5EF", "caratula": "17181D", "caucho": "24262D", "lcd": "C9DCC2",
+G["PALETA"].update({"lcd_plana": "000000", "esfera": "F7F5EF", "caratula": "17181D", "caucho": "24262D", "lcd": "C9DCC2",
                     "lcd_marco": "0A0B0D", "azul_aparato": "3D6FCB", "rojo": "D9694F", "negro": "1A1B20"})
 SALIDA = os.path.dirname(AQUI)
 ESCALA = 3                                                  # render a 3× del viewBox (nítido en pantallas densas)
@@ -135,6 +135,68 @@ def altia(col):
     cam(col, 160, 160)
 
 
+# ---------------------------------------------------------------- computadora de salto (160 × 190)
+# La MISMA del tablero del Taller (plantilla/modelos/taller/fuentes/herramientas.py, COMPU): caja 46 × 58 × 16 mm
+# a 2.52 u/mm, carcasa negra redondeada, marco menta, LCD de segmentos vacía, 3 botones de hule con anillo de acero
+# bajo la LCD, correa arriba y abajo. Medidas fijas para dibujar encima (lote estuche, 28-nov-2026):
+#   caja centrada en (80, 95), 116 × 146 · LCD x 34–126, y 58–128 (C9DCC2) con marco negro · correas y 0–20 / 170–190.
+COMPU_U = {"caja": (80, 95, 116, 146, 20), "lcd": (34, 58, 126, 128), "marco": 3.0, "menta": 2.5,
+           "botones": ((48.5, 146), (80, 146), (111.5, 146)), "r_boton": 8.6, "r_anillo": 10.4, "correa": 55}
+
+
+def placa(c, w, h, r, alto, mat, col, nombre, bisel=0.0, n=10):
+    """Rectángulo de esquinas redondeadas (u de la imagen) extruido hacia arriba desde c.z; bisel solo en el canto."""
+    bm = bmesh.new()
+    cx, cy = c[0], c[1]
+    pts = []
+    for k, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        ox, oy = cx + sx * (w / 2 - r), cy + sy * (h / 2 - r)
+        for i in range(n + 1):
+            a = pi / 2 * k + pi / 2 * i / n
+            pts.append(px(ox + r * cos(a), oy + r * sin(a), 0))
+    base = [bm.verts.new((p.x, p.y, c[2])) for p in pts]
+    cara = bm.faces.new(base[::-1])
+    ext = bmesh.ops.extrude_face_region(bm, geom=[cara])
+    for v in (e for e in ext["geom"] if isinstance(e, bmesh.types.BMVert)):
+        v.co.z += alto
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(nombre); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(nombre, me); col.objects.link(ob); ob.data.materials.append(mat)
+    for p in me.polygons: p.use_smooth = True
+    if bisel:
+        m = ob.modifiers.new("Bisel", "BEVEL"); m.width = bisel; m.segments = 3; m.limit_method = "ANGLE"
+        m.angle_limit = radians(60)
+    return ob
+
+
+def lcd_plano():
+    """LCD de color exacto (C9DCC2 en el webp): solo emisión, sin reflejos, para dibujar los segmentos encima."""
+    m = material("lcd_plana", 1.0)
+    b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    b.inputs["Base Color"].default_value = (0, 0, 0, 1); b.inputs["Specular IOR Level"].default_value = 0
+    b.inputs["Emission Color"].default_value = (*G["lineal"](G["PALETA"]["lcd"]), 1); b.inputs["Emission Strength"].default_value = 1
+    return m
+
+
+def compu(col):
+    d = COMPU_U
+    carc, cau, met = material("negro", .4), material("caucho", .8), material("cromo", .22, .95)
+    cx, cy, w, h, r = d["caja"]
+    for y0, y1 in ((-6, 30), (160, 196)):                    # correa (pasa por detrás de la caja; el marco la corta)
+        biselar(caja_bm(px(cx, (y0 + y1) / 2, .04), (d["correa"] * .01, (y1 - y0) * .01, .05), cau, col, "Correa", 0), .02)
+    placa((cx, cy, .06), w, h, r, .16, carc, col, "Caja", bisel=.035)
+    x0, y0, x1, y1 = d["lcd"]
+    lw, lh, lc = x1 - x0, y1 - y0, ((x0 + x1) / 2, (y0 + y1) / 2)
+    mm, mt = d["marco"], d["menta"]
+    placa((*lc, .215), lw + 2 * (mm + mt), lh + 2 * (mm + mt), 7, .012, material("menta", .4), col, "MarcoMenta", bisel=.004)
+    placa((*lc, .224), lw + 2 * mm, lh + 2 * mm, 5, .006, material("lcd_marco", .5), col, "MarcoLCD")
+    placa((*lc, .228), lw, lh, 3, .004, lcd_plano(), col, "LCD")
+    for bx, by in d["botones"]:                              # anillo de acero + botón de hule abombado
+        cilindro(px(bx, by, .23), d["r_anillo"] * .01, .02, met, col, "Anillo", 64)
+        b = biselar(cilindro(px(bx, by, .245), d["r_boton"] * .01, .04, cau, col, "Boton", 48), .012, 3)
+    cam(col, 160, 190)
+
+
 # ---------------------------------------------------------------- registrador de cinta (140 × 90; la cinta sale en 132, 50)
 def registrador(col):
     azul, met, neg = material("azul_aparato", .45), material("cromo", .25, .9), material("negro", .5)
@@ -155,7 +217,7 @@ def registrador(col):
 
 
 PIEZAS = {"crono": (crono, 160, 190), "velo": (velo, 160, 190), "alti": (alti, 160, 200),
-          "altia": (altia, 160, 160), "registrador": (registrador, 140, 90)}
+          "altia": (altia, 160, 160), "compu": (compu, 160, 190), "registrador": (registrador, 140, 90)}
 
 
 def main():

@@ -1,4 +1,4 @@
-// La mesa del taller: borde pintado de la lámina, instrumentos (cronómetro, velocímetro, altímetro) sobre
+// La mesa del taller: borde pintado de la lámina, instrumentos (cronómetro, computadora de salto, altímetro) sobre
 // el estuche pre-renderizado, regla y hoja que se levanta para leer. La mesa es recta (cenital).
 // Sin three.js: se ve desde el primer momento, antes de cargar el 3D.
 const $ = (id) => document.getElementById(id);
@@ -70,9 +70,9 @@ export function instrumentos(D, ruta) {
   const C = $("cronometro"); defs(C, "c"); const VUELTA = E.cronometroVuelta, cx = 80, cy = 106;
   cuerpo(C, ruta + "inst-crono.webp", 160, 190);
   const corona = cuerpo(C, ruta + "inst-crono-corona.webp", 160, 190);
-  const DIV = VUELTA * 5;
-  for (let i = 0; i < DIV; i++) { const a = i / DIV * 6.283, may = i % 25 === 0, med = i % 5 === 0; const [x1, y1] = pol(cx, cy, 64, a), [x2, y2] = pol(cx, cy, may ? 52 : med ? 56.5 : 60, a);
-    el("line", { x1, y1, x2, y2, stroke: may ? "#C0392B" : INK, "stroke-width": may ? 2.2 : med ? 1.1 : .45 }, C); }
+  const DIV = VUELTA * 10;                                             // marcas de 0.1 s (cronómetro analógico real de 1/10 s)
+  for (let i = 0; i < DIV; i++) { const a = i / DIV * 6.283, may = i % 50 === 0, med = i % 10 === 0, mit = i % 5 === 0; const [x1, y1] = pol(cx, cy, 64, a), [x2, y2] = pol(cx, cy, may ? 52 : med ? 56.5 : mit ? 59.5 : 61.6, a);
+    el("line", { x1, y1, x2, y2, stroke: may ? "#C0392B" : INK, "stroke-width": may ? 2.2 : med ? 1.1 : mit ? .6 : .32 }, C); }
   el("circle", { cx, cy, r: 64.5, fill: "none", stroke: INK, "stroke-width": .5 }, C);
   for (let s = 5; s <= VUELTA; s += 5) { const [x, y] = pol(cx, cy, 44, s / VUELTA * 6.283); el("text", { x, y: y + 4, "text-anchor": "middle", "font-family": MONO, "font-size": 11, "font-weight": 500, fill: INK }, C).textContent = s; }
   el("text", { x: cx, y: 80, "text-anchor": "middle", "font-family": "Geist,sans-serif", "font-size": 5.6, "letter-spacing": 1.6, fill: "#6E7480" }, C).textContent = "CÓDICE VIVO";
@@ -94,49 +94,24 @@ export function instrumentos(D, ruta) {
   el("circle", { cx, cy, r: 1.8, fill: "#C0392B" }, C);
   cristal(C, "c", cx, cy, 66);
 
-  // Velocímetro de tablero, m/s y km/h (km/h = taller.formulas.kmh)
-  const V = $("velocimetro"); defs(V, "v"); const MAX = E.velocimetroMax, A0 = -2.36, A1 = 2.36, ang = (v) => A0 + (A1 - A0) * Math.min(v, MAX) / MAX, vy = 98;
-  cuerpo(V, ruta + "inst-velo.webp", 160, 190);
-  const arco = (r, a, b, c, w, extra = {}) => { const [x1, y1] = pol(cx, vy, r, a), [x2, y2] = pol(cx, vy, r, b); return el("path", { d: `M${x1} ${y1} A ${r} ${r} 0 ${b - a > 3.14 ? 1 : 0} 1 ${x2} ${y2}`, fill: "none", stroke: c, "stroke-width": w, ...extra }, V); };
-  arco(63.5, A0, A1, "#2A2D36", 3);
-  const encendido = arco(63.5, A0, A0 + 1e-3, "#3FA581", 3, { "stroke-linecap": "round" });
-  arco(58.5, ang(MAX * 5 / 6), ang(MAX), "#D9694F", 4.5);
-  for (let v = 0; v <= MAX; v += 1) { const a = ang(v), may = v % 10 === 0, med = v % 5 === 0, [x1, y1] = pol(cx, vy, 61, a), [x2, y2] = pol(cx, vy, may ? 50 : med ? 54 : 57.5, a);
-    el("line", { x1, y1, x2, y2, stroke: "#F4F1EA", "stroke-width": may ? 2 : med ? 1.1 : .55, opacity: may || med ? 1 : .7 }, V);
-    if (may) { const [x, y] = pol(cx, vy, 42, a); el("text", { x, y: y + 4, "text-anchor": "middle", "font-family": MONO, "font-size": 10, "font-weight": 500, fill: "#F4F1EA" }, V).textContent = v; } }
-  const kmhMax = D.calc({ v: MAX }).kmh;
-  arco(31, A0, A1, "rgba(227,185,90,.45)", .6);
-  for (let k = 0; k <= kmhMax + 1e-6; k += 10) { const a = ang(MAX * k / kmhMax), may = k % 50 === 0, [x1, y1] = pol(cx, vy, 31, a), [x2, y2] = pol(cx, vy, may ? 34.5 : 33, a);
-    el("line", { x1, y1, x2, y2, stroke: "#E3B95A", "stroke-width": may ? .9 : .5 }, V);
-    if (may) { const [x, y] = pol(cx, vy, 26, a); el("text", { x, y: y + 2.5, "text-anchor": "middle", "font-family": MONO, "font-size": 6.2, fill: "#E3B95A" }, V).textContent = k; } }
-  el("rect", { x: 61, y: 122, width: 38, height: 14, rx: 2.5, fill: "#0A0B0D", stroke: "#3A3D47", "stroke-width": .8 }, V);
-  el("text", { x: 95, y: 132.5, "text-anchor": "end", "font-family": MONO, "font-size": 9.5, fill: "#FFB347", opacity: .14 }, V).textContent = "88.8";
-  const lcdV = el("text", { x: 95, y: 132.5, "text-anchor": "end", "font-family": MONO, "font-size": 9.5, "font-weight": 500, fill: "#FFB347" }, V);
-  el("text", { x: cx, y: 145, "text-anchor": "middle", "font-family": MONO, "font-size": 7, fill: "#F4F1EA" }, V).textContent = "m/s";
-  el("text", { x: cx, y: 153, "text-anchor": "middle", "font-family": MONO, "font-size": 6, fill: "#E3B95A" }, V).textContent = "km/h";
-  el("circle", { cx, cy: vy, r: 65.5, fill: "url(#vsombraInt)" }, V);
-  const gV = aguja(V, cx, vy, (g, sombra) => {
-    el("path", { d: `M${cx - 2} ${vy + 12} L ${cx - .8} ${vy - 56} L ${cx} ${vy - 60} L ${cx + .8} ${vy - 56} L ${cx + 2} ${vy + 12} Z`, fill: sombra || "#FF6A3D" }, g);
-    if (!sombra) el("path", { d: `M${cx - .35} ${vy - 4} L ${cx} ${vy - 57} L ${cx + .35} ${vy - 4} Z`, fill: "#FFD2B8" }, g);
-  });
-  el("circle", { cx, cy: vy, r: 7.5, fill: "url(#vnegro)", stroke: "#5A5E6B", "stroke-width": 1 }, V);
-  el("circle", { cx: cx - 2, cy: vy - 2.4, r: 2.2, fill: "rgba(255,255,255,.35)" }, V);
-  cristal(V, "v", cx, vy, 64);
-
-  // Altímetro digital de muñeca: altitud − h (taller.formulas.alt). El cuerpo y la pantalla vacía son el render.
-  const L = $("altimetro"); defs(L, "a");
-  cuerpo(L, ruta + "inst-alti.webp", 160, 200);
-  el("text", { x: 44, y: 67, "font-family": MONO, "font-size": 7.5, fill: "#3B4A3A" }, L).textContent = "ALT";
-  el("text", { x: 116, y: 67, "text-anchor": "end", "font-family": MONO, "font-size": 7.5, fill: "#3B4A3A" }, L).textContent = "m";
-  const baja = el("path", { d: "M62 61 L 68 61 L 65 66 Z", fill: "#1E2A22", opacity: .15 }, L);
-  el("text", { x: 116, y: 102, "text-anchor": "end", "font-family": MONO, "font-size": 27, "font-weight": 500, fill: "#1E2A22", opacity: .09 }, L).textContent = "8888";
-  const alt = el("text", { x: 116, y: 102, "text-anchor": "end", "font-family": MONO, "font-size": 27, "font-weight": 500, fill: "#1E2A22" }, L);
-  el("rect", { x: 44, y: 108, width: 72, height: 6, rx: 1, fill: "none", stroke: "#3B4A3A", "stroke-width": .7 }, L);
-  for (let k = 1; k < 6; k++) el("line", { x1: 44 + k * 12, y1: 114, x2: 44 + k * 12, y2: 116.5, stroke: "#3B4A3A", "stroke-width": .5 }, L);
-  const barra = el("rect", { x: 45, y: 109, width: 0, height: 4, fill: "#1E2A22" }, L);
-  const caida = el("text", { x: 80, y: 141, "text-anchor": "middle", "font-family": "Geist,sans-serif", "font-size": 7, "letter-spacing": 1.5, fill: "#8FE3C0", opacity: .3 }, L);
-  caida.textContent = "FREEFALL";
-  el("path", { d: "M40 56 L 78 56 L 50 120 L 40 120 Z", fill: "rgba(255,255,255,.16)" }, L);
+  // Computadora de salto de muñeca: la MISMA del tablero del taller (plantilla/modelos/taller/fuentes/herramientas.py).
+  // LCD de segmentos: velocidad vertical en m/s enteros (resolución real: 1 m/s; escala 0–computadoraMax) y altitud.
+  // El cuerpo y la LCD vacía son el render (inst-compu.webp: LCD de x 34 a 126 y de y 58 a 128).
+  const P = $("computadora"); defs(P, "p"); const VMAX = E.computadoraMax, TINTA = "#1E2A22", TENUE = "#3B4A3A";
+  cuerpo(P, ruta + "inst-compu.webp", 160, 190);
+  el("text", { x: 38, y: 65.5, "font-family": "Geist,sans-serif", "font-size": 4.6, "letter-spacing": 1.1, fill: TENUE }, P).textContent = "CÓDICE VIVO";
+  const ff = el("text", { x: 122, y: 65.5, "text-anchor": "end", "font-family": MONO, "font-size": 5.5, "font-weight": 600, fill: TINTA, opacity: .12 }, P);
+  ff.textContent = "FF";
+  el("text", { x: 38, y: 76, "font-family": MONO, "font-size": 6, fill: TENUE }, P).textContent = "VEL ↓";
+  el("text", { x: 122, y: 100, "text-anchor": "end", "font-family": MONO, "font-size": 30, "font-weight": 500, fill: TINTA, opacity: .09 }, P).textContent = "88";
+  const vel = el("text", { x: 122, y: 100, "text-anchor": "end", "font-family": MONO, "font-size": 30, "font-weight": 500, fill: TINTA }, P);
+  el("text", { x: 38, y: 100, "font-family": MONO, "font-size": 6, fill: TENUE }, P).textContent = "m/s";
+  const SEG = 16, segs = Array.from({ length: SEG }, (_, i) => el("rect", { x: 38 + i * 5.25, y: 105, width: 4.2, height: 3.2, fill: TINTA, opacity: .1 }, P));
+  el("line", { x1: 38, y1: 112.5, x2: 122, y2: 112.5, stroke: TENUE, "stroke-width": .5, opacity: .6 }, P);
+  el("text", { x: 38, y: 123, "font-family": MONO, "font-size": 6, fill: TENUE }, P).textContent = "ALT";
+  el("text", { x: 122, y: 123, "text-anchor": "end", "font-family": MONO, "font-size": 10, "font-weight": 500, fill: TINTA, opacity: .09 }, P).textContent = "8888 m";
+  const altP = el("text", { x: 122, y: 123, "text-anchor": "end", "font-family": MONO, "font-size": 10, "font-weight": 500, fill: TINTA }, P);
+  el("path", { d: "M34 58 L 74 58 L 46 128 L 34 128 Z", fill: "rgba(255,255,255,.14)" }, P);     // reflejo del cristal
 
   // Altímetro analógico de paracaidista: carátula 0–altimetroMax m, una vuelta. Con 45 m de caída la aguja
   // apenas gira (≈ 4°): es realista y la etiqueta lo dice.
@@ -171,7 +146,6 @@ export function instrumentos(D, ruta) {
   const etqSeg = D.tramos.map((_, i) => el("text", { x: 0, y: 86, "text-anchor": "middle", "font-family": MONO, "font-size": 15, "font-weight": 600, fill: colSeg[i % 3], opacity: 0 }, R));
   etqSeg.forEach((e, i) => (e.textContent = D.tpl(XI.registroSeg, { k: i + 1 })));
   $("nReg").textContent = D.tpl(XI.registro, { dt: D.num(dt, 2) });
-  $("nAltA").textContent = D.tpl(XI.altimetroNota, { h: D.num(HT, 0), grados: D.num(HT / AMAX * 360, 0) });
 
   let ant = null;
   return (t) => {
@@ -180,12 +154,9 @@ export function instrumentos(D, ruta) {
     gC(t / VUELTA * 360);
     gS((t < 1 ? t : Math.min(D.TC, Math.floor(t + 1e-9))) / VUELTA * 360);
     corona.setAttribute("transform", t > 0 ? "translate(0 3.2)" : "");
-    gV(ang(v.v) * 180 / Math.PI);
-    const [x1, y1] = pol(cx, vy, 63.5, A0), [x2, y2] = pol(cx, vy, 63.5, ang(v.v) + 1e-3);
-    encendido.setAttribute("d", `M${x1} ${y1} A 63.5 63.5 0 ${ang(v.v) - A0 > 3.14 ? 1 : 0} 1 ${x2} ${y2}`);
-    lcdV.textContent = f.v;
-    alt.textContent = D.num(v.alt, 0).replace(/\s/g, ""); barra.setAttribute("width", Math.min(70, v.h / HT * 70));
-    caida.setAttribute("opacity", t > 0 ? 1 : .3); baja.setAttribute("opacity", t > 0 ? 1 : .15);
+    const vEnt = Math.round(v.v);                                         // la computadora lee de 1 en 1 m/s
+    vel.textContent = vEnt; altP.textContent = D.num(v.alt, 0).replace(/\s/g, "") + " m"; ff.setAttribute("opacity", t > 0 ? 1 : .12);
+    segs.forEach((r, i) => r.setAttribute("opacity", (i + 1) / SEG * VMAX <= v.v + 1e-6 ? 1 : .1));
     gA(v.alt / AMAX * 360);
     // cinta: cada punto ya hecho está a h(t) − h(t_i) de la salida del aparato
     tira.setAttribute("width", t > 0 ? v.h * K + 10 : 0);
@@ -196,8 +167,8 @@ export function instrumentos(D, ruta) {
     });
     const k = t < 1 ? 0 : Math.min(D.tramos.length, Math.floor(t + 1e-9));
     $("nCrono").textContent = k ? D.tpl(XI.cronoVuelta, { ...f, k }) : D.tpl(X.cronometro, f);
-    $("nVel").textContent = D.tpl(X.velocimetro, f);
-    $("nAlt").textContent = D.tpl(X.altimetro, f);
+    $("nCompu").textContent = D.tpl(X.computadora, { ...f, v: D.num(vEnt, 0), kmh: D.num(vEnt * 3.6, 0) });
+    $("nAltA").textContent = D.tpl(XI.altimetroNota, { h: f.h, grados: D.num(v.h / AMAX * 360, 0) });
   };
 }
 
