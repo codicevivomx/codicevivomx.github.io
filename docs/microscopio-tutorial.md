@@ -226,6 +226,11 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   caché, gzip como GitHub Pages, mediana de 3): hasta poder usarlo 3.86 → 3.41 s tocando «Empezar» de inmediato; con 2 s
   leyendo la portada, de «Empezar» a listo 0.99 s → inmediato. Antes de usarlo: 28 → 20 archivos, 581 → 555 KB. Sin
   gzip (servidor local): 8.96 → 8.36 s. Lo que queda es three.js (~200 KB con gzip): no se tocó.
+- Ocular sin laminilla (7 dic, §12): la pista dice «No hay laminilla en la platina.» con el botón «Poner laminilla» (en el
+  mismo renglón: el cartel no crece), que hace la animación corta (entra la elegida en el cajón o la última) y te deja en
+  el ocular. Con Guíame activo el botón te saca («Pon la laminilla: abre la pinza… Después regresas al ocular»), la guía
+  va a la pinza y al ponerla regresa solo. Mientras se cambia a mano tras salir del ocular, la guía de la pinza manda
+  sobre el paso de Guíame. En la vista normal, con otra muestra pendiente, la pista y el realce también van a la pinza.
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
   aumento) abre la tarjeta «Así se ve en la vida real»: foto, muestra · aumento · tinción, nota de la tinción y crédito.
   Esc, × o tocar fuera la cierran. Sirvieron de referencia de color para el modo Realista. Fotos en

@@ -653,6 +653,7 @@ function estadoOptico() {
 function guia(celulasVistas = 1) {
   const s = estadoOptico();
   if (CAMBIO.id) return { control: null, texto: `Cambiando la laminilla: ${MUESTRAS[CAMBIO.id].nombre.toLowerCase()}…` };
+  if (!E.laminilla && E.modo === "ocular") return { control: null, texto: "No hay laminilla en la platina." };   // con su botón «Poner laminilla»
   if (!E.laminilla) return E.pinza < 0.5
     ? { control: "pinza", sentido: 1, texto: "No hay laminilla en la platina: abre la pinza del carro arrastrándola hasta su tope." }
     : { control: "laminilla", sentido: -1, texto: "Ahora desliza la laminilla por una orilla hasta el centro de la platina." };
@@ -1237,14 +1238,16 @@ function pintarOculares() {
   actualizarBotonFoto();
   revisarReto(s, vistas);
   evaluarPasos(s);
-  guiaActual = GUIA.activa ? guiaDelPaso(s) : guia(vistas);
+  guiaActual = GUIA.activa && !VOLVER.ocular ? guiaDelPaso(s) : guia(vistas);   // salió del ocular a cambiar la laminilla: la guía va a la pinza
   $("o-revolver-2").classList.toggle("guiado", guiaActual.boton === "o-revolver-2");
   $("o-pista-guia").textContent = guiaActual.texto;
+  const sinLam = E.modo === "ocular" && !E.laminilla && !CAMBIO.id;      // §12: en el ocular sin laminilla, un botón la pone
+  if ($("o-poner-lam").hidden === sinLam) { $("o-poner-lam").hidden = !sinLam; $("ocular-pista").classList.toggle("con-boton", sinLam); }
   PISTA.base ??= $("pista").textContent;
-  $("pista").textContent = !E.laminilla && !GUIA.activa ? guiaActual.texto : PISTA.base;   // sin laminilla: la pista dice qué hacer
+  $("pista").textContent = (!E.laminilla || E.pendiente) && !GUIA.activa ? guiaActual.texto : PISTA.base;   // sin laminilla: la pista dice qué hacer
   $("mini").setAttribute("aria-label", "Ocular en vivo: " + guiaActual.texto + " Toca para verlo grande.");
   for (const [c, r] of Object.entries(realces)) {
-    const ver = (E.modo === "ocular" || (E.modo === "normal" && (GUIA.activa || !E.laminilla))) && c === guiaActual.control;
+    const ver = (E.modo === "ocular" || (E.modo === "normal" && (GUIA.activa || !E.laminilla || E.pendiente))) && c === guiaActual.control;
     for (const m of r.mallas) m.visible = ver;
   }
   const pg = E.modo === "ocular" ? PERILLA_DE[guiaActual.control] : null;   // también en «Controles alternativos»
@@ -1259,7 +1262,7 @@ function colocarFlecha() {
   const flecha = E.modo === "ocular" ? $("flecha") : $("flecha-n");
   const otra = E.modo === "ocular" ? $("flecha-n") : $("flecha");
   otra.hidden = true;
-  const ver = E.modo === "ocular" || (E.modo === "normal" && (GUIA.activa || !E.laminilla));
+  const ver = E.modo === "ocular" || (E.modo === "normal" && (GUIA.activa || !E.laminilla || E.pendiente));
   if (!ver || !g.control || !zonas.length || $("alternativos")?.open) { flecha.hidden = true; return; }
   const z = zonas.find((x) => x.userData.control === g.control && x.getWorldPosition(new THREE.Vector3()).x >= 0) || zonas.find((x) => x.userData.control === g.control);
   const v = z.getWorldPosition(new THREE.Vector3()).project(camara);
@@ -1796,6 +1799,17 @@ addEventListener("keydown", (e) => {                  // teclado en el recorrido
 for (const id of ["b-luz", "o-luz"]) $(id).addEventListener("click", () => luz());
 $("o-revolver").addEventListener("click", siguienteObjetivo);
 $("o-lam-mano").addEventListener("click", () => (E.laminilla ? quitarLaminilla() : ponerLaminilla()));
+// en el ocular sin laminilla: «Poner laminilla» hace la animación corta (la elegida en el cajón o la última) y te quedas en
+// el ocular. Con Guíame (enseña a ponerla con la mano) te saca, dice por qué y, al ponerla, regresas solo.
+$("o-poner-lam").addEventListener("click", () => {
+  if (E.modo !== "ocular" || E.laminilla || CAMBIO.id) return;
+  if (GUIA.activa) {
+    VOLVER.ocular = true;
+    cerrarOcular().then(() => aviso("Pon la laminilla: abre la pinza y deslízala por una orilla hasta el centro. Después regresas al ocular."));
+    return;
+  }
+  cambiarDesdeOcular(E.pendiente || E.muestra);
+});
 $("o-revolver-2")?.addEventListener("click", siguienteObjetivo);
 $("o-aumento").addEventListener("click", siguienteObjetivo);
 $("b-ocular").addEventListener("click", () => abrirOcular());

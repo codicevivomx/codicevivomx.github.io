@@ -274,10 +274,13 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   await evalua("__demo.abrirOcular(true)"); await w(500);
   // §12: desde el ocular, el cajón cambia la laminilla con una animación corta y te quedas en el ocular (mismo aumento)
   const rev0 = await evalua("__demo.E.rev");
-  const cambiarO = async (m, fotoMedio) => {
-    await tocarEl("#o-laminilla"); await w(150);
-    await evalua(`document.querySelector("#cajon [data-muestra=${m}]").scrollIntoView({ block: "center" })`); await w(150);
+  const tocarCajon = async (m) => {              // abre el cajón, lleva la ficha a la vista y la toca
+    for (let i = 0; i < 3 && (await evalua("document.getElementById(\"cajon\").hidden")); i++) { await tocarEl("#o-laminilla"); await w(200); }
+    await evalua(`document.querySelector("#cajon [data-muestra=${m}]").scrollIntoView({ block: "center" })`); await w(200);
     await tocarEl(`#cajon [data-muestra=${m}]`);
+  };
+  const cambiarO = async (m, fotoMedio) => {
+    await tocarCajon(m);
     const t0 = Date.now(); let medio = false, tMedio = 0;
     for (let i = 0; i < 40 && (await evalua("__demo.cambiando()")); i++) { if (fotoMedio && !medio && Date.now() - t0 > 450) { medio = true; const a = Date.now(); await foto(fotoMedio); tMedio = Date.now() - a; } await w(100); }
     const r = JSON.parse(await evalua("JSON.stringify({ modo: __demo.modo(), muestra: __demo.E.muestra, lam: __demo.E.laminilla, pinza: __demo.E.pinza, rev: __demo.E.rev, carro: [__demo.E.carroX, __demo.E.carroY], cambiando: __demo.cambiando() })"));
@@ -289,16 +292,25 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   for (const m of ["cebolla", "diatomeas", "raiz", "mejilla"]) seq.push(await cambiarO(m));
   res.push({ prueba: "ocular: cebolla → diatomeas → raíz → mejilla seguido", seq: seq.map((r) => `${r.muestra}/${r.modo}/${r.ms}ms`).join(" "), errores: await evalua("(window.__errores || []).length"),
     ok: seq.map((r) => r.muestra).join() === "cebolla,diatomeas,raiz,mejilla" && seq.every((r) => r.modo === "ocular" && r.lam && r.pinza === 0 && r.rev === rev0) && (await evalua("(window.__errores || []).length")) === 0 });
+  // §12: en el ocular sin laminilla, «No hay laminilla» con su botón «Poner laminilla» (animación corta, sin salir)
+  await evalua("__demo.quitarLaminilla()"); await w(400);
+  const sl = JSON.parse(await evalua("JSON.stringify({ texto: document.getElementById(\"o-pista-guia\").textContent, boton: !document.getElementById(\"o-poner-lam\").hidden, chip: document.getElementById(\"o-laminilla\").textContent.trim() })"));
+  await foto("cel-ocular-sin-laminilla.png");
+  await tocarEl("#o-poner-lam");
+  for (let i = 0; i < 50 && ((await evalua("__demo.cambiando()")) || !(await evalua("__demo.E.laminilla"))); i++) await w(100);
+  const sl2 = JSON.parse(await evalua("JSON.stringify({ modo: __demo.modo(), lam: __demo.E.laminilla, muestra: __demo.E.muestra, boton: !document.getElementById(\"o-poner-lam\").hidden, pinza: __demo.E.pinza })"));
+  res.push({ prueba: "ocular sin laminilla: aviso y botón «Poner laminilla» (te quedas en el ocular)", ...sl, despues: sl2,
+    ok: /No hay laminilla/.test(sl.texto) && sl.boton && sl2.modo === "ocular" && sl2.lam && sl2.muestra === "mejilla" && !sl2.boton && sl2.pinza === 0 });
   // dos elecciones sin esperar: entra la última
-  await tocarEl("#o-laminilla"); await tocarEl("#cajon [data-muestra=cebolla]"); await w(200);
-  await tocarEl("#o-laminilla"); await tocarEl("#cajon [data-muestra=hoja]");
+  await tocarCajon("cebolla"); await w(100);
+  await tocarCajon("hoja");
   for (let i = 0; i < 50 && (await evalua("__demo.cambiando()")); i++) await w(100);
   res.push({ prueba: "ocular: elegir otra a media animación entra la última", muestra: await evalua("__demo.E.muestra"), ok: (await evalua("__demo.E.muestra")) === "hoja" && (await evalua("__demo.modo()")) === "ocular" });
   // con Guíame (enseña el cambio a mano): sale del ocular, dice por qué, guía en la pinza y al terminar regresa solo
   await evalua("__demo.cerrarOcular()"); for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "normal"; i++) await w(300);
   await evalua("document.getElementById(\"b-guia\").click()"); await w(500);
   await evalua("__demo.abrirOcular(true)"); await w(400);
-  await tocarEl("#o-laminilla"); await tocarEl("#cajon [data-muestra=cebolla]");
+  await tocarCajon("cebolla");
   for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "normal"; i++) await w(300);
   await w(300);
   const g1 = JSON.parse(await evalua("JSON.stringify({ modo: __demo.modo(), pendiente: __demo.E.pendiente, nota: document.getElementById(\"paso-nota\").textContent + document.getElementById(\"aviso-texto\").textContent, pista: __demo.guia() })"));
@@ -306,6 +318,15 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   await evalua("__demo.quitarLaminilla()"); await w(200); await evalua("__demo.ponerLaminilla()");
   for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "ocular"; i++) await w(300);
   res.push({ prueba: "Guíame: al poner la nueva regresa solo al ocular", modo: await evalua("__demo.modo()"), muestra: await evalua("__demo.E.muestra"), ok: (await evalua("__demo.modo()")) === "ocular" && (await evalua("__demo.E.muestra")) === "cebolla" });
+  // con Guíame, «Poner laminilla» te saca del ocular (se pone con la mano), avisa por qué y al ponerla regresa solo
+  await evalua("__demo.quitarLaminilla()"); await w(400);
+  await tocarEl("#o-poner-lam");
+  for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "normal"; i++) await w(300);
+  await w(300);
+  const g2 = JSON.parse(await evalua("JSON.stringify({ modo: __demo.modo(), nota: document.getElementById(\"paso-nota\").textContent, lam: __demo.E.laminilla })"));
+  await evalua("__demo.ponerLaminilla()");
+  for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "ocular"; i++) await w(300);
+  res.push({ prueba: "Guíame: «Poner laminilla» saca del ocular con aviso y regresa solo", ...g2, vuelve: await evalua("__demo.modo()"), ok: g2.modo === "normal" && /Pon la laminilla/.test(g2.nota) && !g2.lam && (await evalua("__demo.modo()")) === "ocular" });
   await evalua("__demo.cerrarOcular()"); for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "normal"; i++) await w(300);
   await evalua("document.getElementById(\"b-guia\").click()"); await w(300);
   await evalua("__demo.cambioRapido && __demo.ponerMuestra ? __demo.ponerMuestra(\"hoja\") : 0"); await evalua("__demo.abrirOcular(true)"); await w(500);
