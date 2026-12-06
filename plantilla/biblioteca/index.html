@@ -4,45 +4,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0f1114">
 <title>Biblioteca</title>
 <meta name="description" content="Instrumentos interactivos de Biología, Física y Química para secundaria, alineados al programa de la SEP. Ábrelos directo.">
 <link rel="icon" href="../../assets/logo/codice-vivo-icono.svg" type="image/svg+xml">
 <link rel="preload" href="../../assets/fuentes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../assets/fuentes/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../interactivos/microscopio-demo/portada.webp" as="image">
+<link rel="preload" href="../interactivos/microscopio-demo/portada.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="biblioteca.css">
 </head>
 <body>
 <a class="saltar" href="#contenido">Ir al contenido</a>
 
-<header class="cabecera ancho">
-  <!-- el nombre de la marca sale de «marca» en catalogo.json (un solo lugar) -->
-  <a class="marca" href="../../"><span data-marca></span></a>
-  <span class="cabecera-dato">Secundaria</span>
+<!-- barra fija translúcida; el nombre de la marca sale de «marca» en catalogo.json (un solo lugar) -->
+<header class="barra" data-tono="oscuro">
+  <div class="barra-in ancho">
+    <a class="marca" href="../../"><span data-marca></span></a>
+    <span class="barra-dato">Secundaria</span>
+  </div>
 </header>
 
-<main id="contenido" class="ancho">
-  <section class="intro">
-    <h1>Biblioteca</h1>
-    <p class="intro-texto">Instrumentos que se usan como los de verdad. Ábrelos directo, sin registro.</p>
+<main id="contenido">
+  <!-- escenario: la pieza marcada «destacado» en catalogo.json (lo arma biblioteca.js) -->
+  <section class="hero" id="destacado" aria-labelledby="hero-t">
+    <div class="hero-in ancho">
+      <h1 class="hero-linea">Biblioteca</h1>
+      <div class="hero-cuerpo" id="hero-cuerpo"></div>
+    </div>
   </section>
 
-  <!-- pieza destacada: la arma biblioteca.js con la pieza marcada «destacado» en catalogo.json -->
-  <section id="destacado" aria-label="Listo para usar"></section>
+  <section class="veras ancho" id="veras" aria-labelledby="veras-t" hidden>
+    <div class="veras-rejilla">
+      <h2 id="veras-t" data-aparece>Lo que verás</h2>
+      <figure class="veras-figura" id="veras-figura" data-aparece></figure>
+      <div class="veras-texto" data-aparece>
+        <p class="veras-desc" id="veras-desc"></p>
+        <ul class="datos" id="veras-datos"></ul>
+      </div>
+    </div>
+    <p class="nota-sep" id="veras-sep" data-aparece></p>
+  </section>
 
-  <section id="listos" class="bloque" aria-labelledby="listos-t" hidden>
+  <section id="listos" class="bloque ancho" aria-labelledby="listos-t" hidden>
     <h2 id="listos-t">También listo</h2>
     <ul class="listos" id="listos-lista"></ul>
   </section>
 
-  <section class="bloque" aria-labelledby="mapa-t">
-    <div class="bloque-cabeza">
+  <section class="bloque ancho" aria-labelledby="mapa-t">
+    <div class="bloque-cabeza" data-aparece>
       <h2 id="mapa-t">Lo que viene</h2>
       <p class="bloque-texto">Cada pieza llega cuando cumple el estándar: se mueve con la mano, tiene guía y te pone a prueba.</p>
     </div>
 
-    <div class="herramientas">
+    <div class="herramientas" data-aparece>
       <label class="buscar">
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>
         <span class="solo-lector">Buscar en la biblioteca</span>
@@ -56,14 +70,14 @@
     </div>
 
     <p class="cuenta" id="cuenta" role="status" aria-live="polite"></p>
-    <div class="mapa" id="mapa"></div>
+    <ol class="mapa" id="mapa" data-aparece></ol>
 
     <div class="vacio" id="vacio" hidden>
       <p>No hay piezas con esos filtros.</p>
       <button type="button" class="boton-liso" id="limpiar">Quitar filtros</button>
     </div>
   </section>
-  <noscript><p class="vacio">La biblioteca necesita JavaScript para mostrar el catálogo.</p></noscript>
+  <noscript><p class="vacio ancho">La biblioteca necesita JavaScript para mostrar el catálogo.</p></noscript>
 </main>
 
 <footer class="pie ancho">

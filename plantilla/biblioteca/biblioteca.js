@@ -1,7 +1,8 @@
 // Biblioteca: arma la página desde catalogo.json (única fuente).
-//   · La pieza «destacado» (lista) va arriba: Fig. 1 el instrumento, Fig. 2 lo que se ve con él («vista»).
-//   · Las demás listas, en «También listo». Lo «próximamente» es el índice numerado por materia; no abre.
-//   · Búsqueda y filtros (materia; grado y tipo ocultos con «filtrosVisibles») sobre el índice.
+//   · La pieza «destacado» (lista) es el escenario: título, frase y botón; debajo, «Lo que verás» (su «vista» por el
+//     ocular, sus «datos» y la nota de la SEP).
+//   · Las demás listas, en «También listo». Lo «próximamente» son tarjetas en cuadrícula; no abren.
+//   · Búsqueda y filtros (materia; grado y tipo ocultos con «filtrosVisibles») sobre las tarjetas.
 // Las rutas del catálogo van desde la raíz del repo; esta página vive en plantilla/biblioteca/.
 const RAIZ = "../../";
 const $ = (s) => document.querySelector(s);
@@ -25,6 +26,7 @@ const ICONOS = {
   probeta: '<path d="M7.5 2.5h5M8.5 2.5v13a1.5 1.5 0 0 0 3 0v-13"/><path d="M8.5 9h3M6 17.5h8"/>',
   mechero: '<path d="M8 17h4M7.5 17l1-8h3l1 8"/><path d="M10 7c-1.5-1.2-1.5-2.8 0-4.5 1.5 1.7 1.5 3.3 0 4.5z"/>',
   abajo: '<path d="M6 8l4 4 4-4"/>',
+  flecha: '<path d="M10 4v12M5 11l5 5 5-5"/>',
 };
 const TIPO = { instrumento: ["Instrumento", "Instrumentos"], herramienta: ["Herramienta", "Herramientas"], "lámina": ["Lámina", "Láminas"], reto: ["Reto", "Retos"] };
 const gradoTexto = (g) => `${g}.° de secundaria`;
@@ -50,22 +52,21 @@ function pintarDestacado() {
   const p = datos.piezas.find((x) => x.destacado && x.estado === "listo") || datos.piezas.find((x) => x.estado === "listo");
   if (!p) { $("#destacado").hidden = true; return null; }
   const v = p.vista;
-  const sep = sepOk(p)
-    ? `<p class="destacada-sep">${esc(p.materia)}, ${esc(gradoTexto(p.grado))}. En el programa de la SEP: «${esc(p.sep.contenido.replace(/\.$/, ""))}» <span class="sep-pagina">(p. ${p.sep.pagina})</span>.</p>`
-    : `<p class="destacada-sep">${esc(p.materia)}, ${esc(gradoTexto(p.grado))}.</p>`;
-  $("#destacado").innerHTML = `<article class="destacada" aria-labelledby="d-${esc(p.id)}">
-    <div class="destacada-figuras">
-      <figure class="fig fig-modelo"><img src="${esc(RAIZ + p.miniatura)}" alt="${esc(p.titulo)}" width="720" height="1008" decoding="async" fetchpriority="high">
-        <figcaption><span class="fig-num">Fig. 1</span>${esc(p.titulo)}.</figcaption></figure>
-      ${v ? `<figure class="fig fig-vista"><span class="ocular"><img src="${esc(RAIZ + v.imagen)}" alt="" width="1600" height="902" decoding="async"></span>
-        <figcaption><span class="fig-num">Fig. 2</span>${esc(v.pie)}<span class="credito">${v.enlace ? `<a href="${esc(v.enlace)}" rel="noopener">${esc(v.credito)}</a>` : esc(v.credito)}</span></figcaption></figure>` : ""}
-    </div>
-    <div class="destacada-texto">
-      <h2 id="d-${esc(p.id)}">${esc(p.titulo)}</h2>
-      <p class="destacada-desc">${esc(p.descripcion)}</p>
-      ${sep}
+  $("#hero-cuerpo").innerHTML = `<h2 id="hero-t">${esc(p.titulo)}</h2>
+    <p class="hero-frase">${esc(p.frase || p.descripcion)}</p>
+    <div class="hero-botones">
       <a class="boton-abrir" href="${esc(RAIZ + p.ruta)}">Abrir ${esc(p.titulo.replace(/^El /, "el "))}</a>
-    </div></article>`;
+      <a class="boton-texto" href="#veras">Cómo funciona${svg(ICONOS.flecha)}</a>
+    </div>
+    <div class="hero-escena"><img src="${esc(RAIZ + p.miniatura)}" alt="${esc(p.titulo)}" width="720" height="1008" decoding="async" fetchpriority="high"></div>`;
+  // «Lo que verás»: la vista por el ocular, la descripción, los datos y la nota de la SEP
+  $("#veras").hidden = false;
+  $("#veras-figura").innerHTML = v ? `<span class="ocular"><img src="${esc(RAIZ + v.imagen)}" alt="" width="1600" height="902" loading="lazy" decoding="async"></span>
+    <figcaption>${esc(v.pie)}<span class="credito">${v.enlace ? `<a href="${esc(v.enlace)}" rel="noopener">${esc(v.credito)}</a>` : esc(v.credito)}</span></figcaption>` : "";
+  $("#veras-figura").hidden = !v;
+  $("#veras-desc").textContent = p.descripcion;
+  $("#veras-datos").innerHTML = (p.datos || []).map((d) => `<li class="dato"><span class="dato-valor">${esc(d.valor)}</span><span class="dato-unidad">${esc(d.unidad)}</span><span class="dato-texto">${esc(d.texto)}</span></li>`).join("");
+  $("#veras-sep").innerHTML = `<span>${esc(p.materia)}, ${esc(gradoTexto(p.grado))}.${sepOk(p) ? ` En el programa de la SEP: «${esc(p.sep.contenido.replace(/.$/, ""))}» <span class="sep-pagina">(p. ${p.sep.pagina})</span>.` : ""}</span>`;
   return p;
 }
 
@@ -91,18 +92,20 @@ function pasa(p) {
   return true;
 }
 
-// Renglón del índice: ícono, nombre, descripción y «SEP · p. NN». Al tocarlo se despliega el texto oficial.
-function piezaMapa(p) {
+// Tarjeta: ícono grande con el color de la materia, «Próximamente», nombre, descripción y «SEP · p. NN».
+// Al tocarla se despliega el texto oficial. «ancho» son las columnas que ocupa (de 6) en PC.
+function piezaMapa(p, ancho) {
   const ok = sepOk(p), s = p.sep || {};
-  return `<li class="pieza-li"><details class="pieza">
-    <summary aria-label="${esc(`${p.titulo}. ${p.descripcion} Próximamente. ${ok ? `Programa SEP, página ${s.pagina}` : "Contenido SEP pendiente"}. Toca para ver el contenido.`)}">
-      <span class="pieza-icono">${svg(ICONOS[p.id] || ICONOS[p.tipo])}</span>
-      <span class="pieza-fila"><span class="pieza-nombre">${esc(p.titulo)}</span><span class="pieza-sep">${ok ? `SEP · p. ${s.pagina}` : "SEP · pendiente"}${svg(ICONOS.abajo)}</span></span>
+  return `<li class="pieza-li" data-m="${llano(p.materia)}" style="--ancho:${ancho}"><details class="pieza">
+    <summary aria-label="${esc(`${p.titulo}. ${p.descripcion} Próximamente. ${p.materia}, ${gradoTexto(p.grado)}. ${ok ? `Programa SEP, página ${s.pagina}` : "Contenido SEP pendiente"}. Toca para ver el contenido.`)}">
+      <span class="pieza-cima"><span class="pieza-icono">${svg(ICONOS[p.id] || ICONOS[p.tipo])}</span><span class="pieza-estado">Próximamente</span></span>
+      <span class="pieza-nombre">${esc(p.titulo)}</span>
       <span class="pieza-desc">${esc(p.descripcion)}</span>
+      <span class="pieza-base"><span class="pieza-materia">${esc(p.materia)} · ${p.grado}.°</span><span class="pieza-sep">${ok ? `SEP · p. ${s.pagina}` : "SEP · pendiente"}${svg(ICONOS.abajo)}</span></span>
     </summary>
     <div class="pieza-mas">
-      <p class="sep">${ok ? `En el programa de la SEP: «${esc(s.contenido.replace(/\.$/, ""))}» <span class="sep-pagina">(p. ${s.pagina})</span>.` : "Contenido del programa de la SEP por verificar."}</p>
-      <p class="pieza-meta">Próximamente. ${esc(TIPO[p.tipo][0])} de ${esc(gradoTexto(p.grado))}.</p>
+      <p class="sep">${ok ? `En el programa de la SEP: «${esc(s.contenido.replace(/.$/, ""))}» <span class="sep-pagina">(p. ${s.pagina})</span>.` : "Contenido del programa de la SEP por verificar."}</p>
+      <p class="pieza-meta">${esc(TIPO[p.tipo][0])} de ${esc(gradoTexto(p.grado))}.</p>
     </div>
   </details></li>`;
 }
@@ -117,13 +120,10 @@ function pintar(destacada) {
     ${p.miniatura ? `<img src="${esc(RAIZ + p.miniatura)}" alt="" loading="lazy" decoding="async">` : ""}
     <h3>${esc(p.titulo)}</h3><p>${esc(p.descripcion)}</p></a></li>`).join("");
 
-  $("#mapa").innerHTML = datos.materias.map((m, i) => {
-    const de = pronto.filter((p) => p.materia === m.nombre);
-    if (!de.length) return "";
-    return `<section class="ruta-materia" data-m="${llano(m.nombre)}" aria-labelledby="r-${llano(m.nombre)}">
-      <div class="ruta-cabeza"><span class="ruta-num" aria-hidden="true">${i + 1}</span><h3 id="r-${llano(m.nombre)}">${esc(m.nombre)}</h3>
-        <span class="ruta-grado">${esc(gradoTexto(m.grado))}</span></div>
-      <ol class="ruta-lista">${de.map(piezaMapa).join("")}</ol></section>`;
+  // cada materia llena renglones completos de 6 columnas: 1 pieza = 6, 2 o 4 = 3 cada una, lo demás = 2
+  $("#mapa").innerHTML = datos.materias.map((m) => {
+    const de = pronto.filter((p) => p.materia === m.nombre), ancho = de.length === 1 ? 6 : de.length === 2 || de.length === 4 ? 3 : 2;
+    return de.map((p) => piezaMapa(p, ancho)).join("");
   }).join("");
 
   const total = datos.piezas.filter((p) => p !== destacada).length;
@@ -138,6 +138,18 @@ function pintarFuente() {
   $("#fuente").innerHTML = `Contenidos tomados de: ${esc(f.autor)}, <cite>${esc(f.documento)}</cite>, ${esc(f.edicion.toLowerCase())}. <a href="${esc(f.url)}" rel="noopener">Documento oficial (PDF)</a>.`;
 }
 
+// La barra es oscura mientras pasa sobre el escenario y clara sobre la página.
+// Cada bloque [data-aparece] aparece suave la primera vez que entra a la pantalla (y ya no se vuelve a ocultar).
+function observar() {
+  if (!("IntersectionObserver" in window)) return;
+  const barra = $(".barra");
+  new IntersectionObserver(([e]) => { barra.dataset.tono = e.isIntersecting ? "oscuro" : "claro"; }, { rootMargin: `-${barra.offsetHeight}px 0px 0px 0px` }).observe($(".hero"));
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ojo = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visto"); ojo.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  document.documentElement.classList.add("anima");
+  document.querySelectorAll("[data-aparece]").forEach((e) => ojo.observe(e));
+}
+
 try {
   datos = await (await fetch("catalogo.json")).json();
   pintarMarca(); mostrarFiltros();
@@ -149,6 +161,7 @@ try {
     if (e.target.closest("#limpiar")) { Object.assign(estado, { materia: "", grado: "", tipo: "", texto: "" }); $("#buscar").value = ""; pintar(destacada); }
   });
   $("#buscar").addEventListener("input", (e) => { estado.texto = llano(e.target.value.trim()); pintar(destacada); });
+  observar();
 } catch (err) {
   $("#cuenta").textContent = "No se pudo cargar el catálogo.";
 }
