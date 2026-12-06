@@ -38,3 +38,6 @@ __pycache__/
 
 # Lote 2.10b: mallas de viento intermedias (rincon.py → comprimir.sh las mete en el .glb comprimido)
 plantilla/modelos/taller/fuentes/.viento/
+
+# salida de plantilla/modelos/microscopio/fuentes/medir-ocular.mjs (mediciones locales)
+medicion.json
