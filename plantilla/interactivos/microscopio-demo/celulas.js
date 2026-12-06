@@ -630,7 +630,7 @@ function pintarDiatomeasR(ctx, s, vis, extra) { return pintarDiatomeasCon(ctx, s
 export let versionFotos = 0;
 function cargarFoto(f) {
   if (f.niveles) { cargarFoto(f.niveles[0]); return; }      // por niveles: de entrada solo el más burdo (pocos KB)
-  if (f.img) return;
+  if (f.img || !f.src) return;                              // (el campo vacío no tiene archivo)
   f.img = new Image();
   f.img.decoding = "async";
   f.img.onload = () => { versionFotos++; document.dispatchEvent(new Event("foto-lista")); };   // demo.js vuelve a pintar
@@ -639,7 +639,7 @@ function cargarFoto(f) {
 // foto por niveles (diatomeas): el más burdo que todavía da ~1 px de foto por px de pantalla; se descarga al pedirlo y,
 // mientras llega, se usa el más fino que ya esté (al llegar sube versionFotos y campo.js rehace sus baldosas)
 function nivelFoto(f, umPx) {
-  if (!f.niveles) return f;
+  if (!f.niveles) { cargarFoto(f); return f; }               // la foto se baja al pedir la vista «Foto» (o un poco antes)
   const N = f.niveles, ideal = N.find((n) => n.um <= umPx * 1.4) || N[N.length - 1];
   cargarFoto(ideal);
   if (ideal.img.complete && ideal.img.naturalWidth) return ideal;
@@ -737,11 +737,13 @@ function crearComunes(r, id, giro) {
   return { burbujas, basura, pliegues };
 }
 
+// arranque ligero: la foto de una laminilla no se baja al elegirla; demo.js la adelanta al llegar a «Realista» (el
+// siguiente toque del botón es «Foto»)
+export function precargarFoto(id) { const f = MUESTRAS[id]?.foto; if (f) cargarFoto(f); }
 const hechas = {};
 export function muestra(id) {             // se genera una sola vez (misma semilla: siempre el mismo dibujo)
   if (!hechas[id]) {
     const M = MUESTRAS[id];
-    if (M.foto) cargarFoto(M.foto);
     const base = M.crear(azar({ cebolla: 7, mejilla: 21, hoja: 33 }[id] || 1));
     hechas[id] = { id, ...M, ...base, ...(M.soloFoto || M.sinComunes ? {} : crearComunes(azar({ cebolla: 107, mejilla: 121, hoja: 133 }[id]), id, base.giro)) };
   }

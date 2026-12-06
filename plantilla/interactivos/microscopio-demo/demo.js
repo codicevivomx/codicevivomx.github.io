@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos } from "./celulas.js";
+import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto } from "./celulas.js";
 import { CampoRapido } from "./campo.js";
 import * as TEX from "./texturas.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "./npr.js";
@@ -17,6 +17,9 @@ import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED
 //   "microscopio-detalle.glb" — con detalle (5 dic): copa de hule, tornillos, patas, iris, aro del condensador, logo, cable
 //   "microscopio.glb"         — el aprobado del 3 dic
 const MODELO = "microscopio-detalle.glb";
+// arranque ligero: el modelo empieza a bajar en cuanto carga la página (mientras se lee la portada), no al tocar «Empezar»
+const modeloPrevio = fetch(MODELO).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))));
+modeloPrevio.catch(() => {});
 import { alternarSonido, sonidoActivo, sonar, luzLED, vibrar } from "./sonido.js";
 
 const $ = (id) => document.getElementById(id);
@@ -1038,6 +1041,10 @@ function ponerEstilo(v, anim = false) {
     : `Imagen: ${nombre}. Toca para cambiar entre dibujo y realista; arrástralo de lado para mezclar`);
   ESTILO.boton.classList.toggle("es-foto", foto);
   ESTILO.boton.style.setProperty("--mezcla", ESTILO.v);
+  if (ESTILO.v > 0 && MUESTRAS[E.muestra]) {            // a demanda: texturas y créditos de esta laminilla; en Realista, su foto
+    pedirCreditos(); TEX.pedir(E.muestra);
+    if (ESTILO.v >= 0.5) precargarFoto(E.muestra);
+  }
   actualizarTexturas();
   cambio();
 }
@@ -1132,7 +1139,9 @@ function conectarFranjaOjo() {
 // Foto real (estándar §5): ya no va dentro del campo. «Ver foto real» abre la tarjeta «Así se ve en la vida real» con la
 // foto, su crédito y la nota de la tinción; el botón sale solo donde hay foto (lo que falta: fotos/creditos.json).
 const FOTO = { lista: {}, abierta: false };
-TEX.creditos.then((j) => { FOTO.lista = j.fotos || {}; FOTO.creditos = j; actualizarBotonFoto(); actualizarTexturas(); });
+// arranque ligero: los créditos (y con ellos el botón «Ver foto real») se piden al entrar al ocular o en un rato libre
+function pedirCreditos() { return TEX.pedirCreditos().then((j) => { if (FOTO.creditos !== j) { FOTO.lista = j.fotos || {}; FOTO.creditos = j; actualizarBotonFoto(); delete $("o-texturas").dataset.muestra; actualizarTexturas(); } return j; }); }
+document.addEventListener("texturas-listas", () => cambio());
 function fotoActual() { return FOTO.lista[`${E.muestra}-${OBJ[objActual()].clave}`]; }
 function enlace(texto, url) {
   const a = document.createElement("a");
@@ -1166,7 +1175,7 @@ function llenarCreditosTexturas(el, largo) {
     return;
   }
   const lista = TEX.creditosDe(FOTO.creditos || {}, E.muestra);
-  el.hidden = !lista.length;
+  el.hidden = largo && !lista.length;        // bajo el campo el renglón queda siempre reservado (si no, al llegar los créditos brinca el 3D)
   if (!lista.length) { el.replaceChildren(); return; }
   const partes = [largo ? "Texturas del modo Realista, recortadas de fotos reales y repetidas dentro de las células dibujadas: " : "Texturas: "];
   lista.forEach((t, i) => {
@@ -1527,6 +1536,8 @@ function cerrarGesto() {          // gesto a medias (cambio de vista, captura pe
 async function abrirOcular(inmediato = false) {
   limpiarAvisos();                                   // §12: los mensajes de la vista anterior no se quedan
   if (E.modo !== "normal" || !partes.micro_ocular) return;     // (antes de que cargue el modelo no hay ocular)
+  pedirCreditos();                                   // el botón «Ver foto real» y los créditos
+  VOLVER.ocular = false;
   cerrarGesto();
   salirRecorrido(false);
   quitarSeleccion();
@@ -1669,14 +1680,17 @@ function iniciar() {
   conectarCampoGrande();
   conectarFranjaOjo();
 
-  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODELO, (g) => {
+  const sinModelo = () => ($("cargando").textContent = "No se pudo cargar el microscopio.");
+  modeloPrevio.then((datos) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(datos, "", (g) => {
     escena.add(g.scene);
     prepararModelo(g.scene);
     estadoInicial();
     $("cargando").hidden = true;
     cambio();
     document.dispatchEvent(new Event("microscopio-listo"));
-  }, undefined, () => ($("cargando").textContent = "No se pudo cargar el microscopio."));
+    // ya se puede usar: lo demás, en ratos libres (créditos, texturas de la laminilla puesta, baldosas del otro estilo)
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { TEX.permitirOcio(); pedirCreditos(); TEX.pedir(E.muestra); }), 1500);
+  }, sinModelo)).catch(sinModelo);
 
   let tAnt = performance.now();
   // si el celular pierde el contexto WebGL (falta de memoria), three espera a que vuelva; si no vuelve solo, se pide
@@ -1847,8 +1861,8 @@ if (captura) {
   };
   const q = new URLSearchParams(location.search);
   document.addEventListener("microscopio-listo", async () => {
-    await TEX.listas;                            // con las texturas ya cargadas (si no, las baldosas realistas se hornean dos veces)
     if (q.get("m")) ponerMuestra(q.get("m"));
+    await pedirCreditos(); await TEX.pedir(E.muestra);   // con las texturas ya cargadas (si no, las baldosas realistas se hornean dos veces)
     if (q.get("estilo") === "realista") ponerEstilo(1);
     if (q.get("cajon")) abrirCajon(true);
     if (captura === "ficha") { luz(true); modoConocer(true); ficha("micro_revolver"); }

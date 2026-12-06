@@ -581,7 +581,7 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   MOVIL = true;
   await vista(412, 915, true, "index.html?captura=ocular-apagado", "cel-ocular-3d.png");
   const alto = JSON.parse(await evalua("JSON.stringify({ campo: Math.round(document.querySelector('.o-zona-campo').getBoundingClientRect().height), ancho: Math.round(document.getElementById('campo').getBoundingClientRect().width), o3d: Math.round(document.querySelector('.o-3d').getBoundingClientRect().height) })"));
-  res.push({ prueba: "ocular: campo ≈ 88 % del ancho (≤ 52 % del alto) y 3D grande", ...alto, ok: alto.ancho >= 355 && alto.campo / 915 <= 0.52 && alto.o3d > 300 });
+  res.push({ prueba: "ocular: campo ≈ 88 % del ancho (≤ 52 % del alto) y 3D grande", ...alto, ok: alto.ancho >= 355 && alto.campo / 915 <= 0.52 && alto.o3d >= 290 });   // con el renglón de créditos siempre reservado (14 px + separación)
   for (const c of ["macro", "micro", "intensidad", "interruptor", "diafragma"]) res.push({ prueba: `ocular: zona de ${c} alcanzable en el 3D`, ok: !!(await puntoDe(c)) });
   await tocarSel("#alternativos summary"); await w(400);
   await foto("cel-alternativos.png");

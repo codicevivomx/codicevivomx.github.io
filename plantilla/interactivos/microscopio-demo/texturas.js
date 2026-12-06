@@ -6,13 +6,23 @@ const T = {};
 const patrones = new WeakMap();
 export let version = 0;                              // cambia al terminar de cargar (las baldosas realistas se rehacen)
 
-export const creditos = fetch("fotos/creditos.json").then((r) => r.json()).catch(() => ({}));
-export const listas = creditos.then((j) => Promise.all(Object.entries(j.texturas || {}).map(([id, t]) => new Promise((ok) => {
-  const im = new Image();
-  im.onload = () => { T[id] = { ...t, im: id.endsWith("nucleo") ? im : claroOscuro(im), um: t.um_por_px || 1 }; ok(); };
-  im.onerror = () => ok();
-  im.src = "fotos/" + t.archivo;
-})))).then(() => { version++; });
+// Arranque ligero: nada se baja al abrir. Los créditos (fotos/creditos.json) y las texturas de cada laminilla se piden
+// cuando hacen falta (modo Realista de esa laminilla) o en un rato libre; al llegar las de una laminilla sube `version` y
+// se avisa con el evento «texturas-listas» (demo.js vuelve a pintar; campo.js rehace sus baldosas realistas).
+let pCreditos = null;
+export function pedirCreditos() { return (pCreditos ||= fetch("fotos/creditos.json").then((r) => r.json()).catch(() => ({}))); }
+const pedidas = {}, hechas = new Set();
+export function pedir(muestra) {
+  return (pedidas[muestra] ||= pedirCreditos().then((j) => Promise.all(Object.entries(j.texturas || {}).filter(([id]) => id.startsWith(muestra + "-")).map(([id, t]) => new Promise((ok) => {
+    const im = new Image();
+    im.onload = () => { T[id] = { ...t, im: id.endsWith("nucleo") ? im : claroOscuro(im), um: t.um_por_px || 1 }; ok(1); };
+    im.onerror = () => ok(0);
+    im.src = "fotos/" + t.archivo;
+  })))).then((r) => { hechas.add(muestra); if (r.some(Boolean)) { version++; document.dispatchEvent(new Event("texturas-listas")); } }));
+}
+export let ocio = false;                              // la precarga en ratos libres espera a que el arranque termine
+export function permitirOcio() { ocio = true; }
+export const listasDe = (muestra) => hechas.has(muestra);   // ya llegaron (o no tiene): las baldosas realistas salen definitivas
 
 // el detalle gris (128 = sin cambio) pasa a negro y blanco con transparencia: se pinta en modo normal sobre el color de
 // la célula (oscurece los granitos, aclara los brillos) — la mezcla «luz suave» haría lo mismo pero cuesta el doble

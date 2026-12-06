@@ -14,7 +14,7 @@ import { dibujarCampo, dibujarFoto, contarVisibles, versionFotos } from "./celul
 const Z_PLANO = [0, 1.6, -1.6];   // altura de cada plano, en «tolerancias de foco» del objetivo
 const MAX_PLANOS = 36;            // baldosas de los planos 1 y 2 (vista y vecinas), a media resolución: ¼ de memoria
 const conPlanos = (fov) => fov <= 1800;
-import { version as versionTexturas } from "./texturas.js";
+import { version as versionTexturas, pedir as pedirTexturas, listasDe as texturasListas, ocio as ocioPermitido } from "./texturas.js";
 
 const MAX_BALDOSAS = 24;          // ≈ 24 × D² × 4 B (con D = 600: 35 MB): las de la vista (≤ 9) y las vecinas a medio campo (≤ 16 en total)
 const ocioso = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 400 }) : (f) => setTimeout(f, 60);
@@ -294,6 +294,10 @@ export class CampoRapido {
       // luego, las de la vista en el otro estilo (el primer cambio Dibujo ↔ Realista no se traba), si caben todas
       if (v.estilo === "foto") return;
       const otro = v.estilo === "dibujo" ? "realista" : "dibujo", nv = (v.i1 - v.i0 + 1) * (v.j1 - v.j0 + 1);
+      if (otro === "realista" && !texturasListas(v.m.id)) {   // primero sus texturas (rato libre); al llegar se vuelve a pintar y sigue
+        if (ocioPermitido && v.m.id !== "vacia") pedirTexturas(v.m.id);
+        return;
+      }
       if ((v.a1 - v.a0 + 1) * (v.b1 - v.b0 + 1) + nv > this.max - 2) return;
       for (let i = v.i0; i <= v.i1; i++) for (let j = v.j0; j <= v.j1; j++) {
         if (this.baldosas.has(`${v.m.id}|${v.fov}|${i}|${j}|${otro}`)) continue;

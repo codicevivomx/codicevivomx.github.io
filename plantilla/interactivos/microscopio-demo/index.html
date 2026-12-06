@@ -11,6 +11,20 @@
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
 </script>
+<!-- arranque ligero: los módulos bajan a la vez (sin esperar a que cada uno descubra al siguiente) -->
+<link rel="modulepreload" href="demo.js">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="vendor/three.core.js">
+<link rel="modulepreload" href="vendor/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="vendor/addons/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="vendor/addons/utils/SkeletonUtils.js">
+<link rel="modulepreload" href="vendor/addons/controls/OrbitControls.js">
+<link rel="modulepreload" href="vendor/addons/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="celulas.js">
+<link rel="modulepreload" href="campo.js">
+<link rel="modulepreload" href="texturas.js">
+<link rel="modulepreload" href="npr.js">
+<link rel="modulepreload" href="sonido.js">
 </head>
 <body>
 <main id="app">

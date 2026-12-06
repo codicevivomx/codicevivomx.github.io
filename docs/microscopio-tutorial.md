@@ -216,6 +216,16 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   en la vista normal y en Guíame/Cuidar: con Guíame activo, desde el ocular se sale, el aviso dice por qué («Cambia la
   laminilla: abre la pinza…»), la guía señala la pinza (también en la vista normal cuando hay una pendiente) y, al poner la
   nueva, regresa solo al ocular (`VOLVER.ocular`).
+- Arranque ligero (7 dic): al abrir solo se carga lo de cebolla · Dibujo · 4×. (1) `texturas.js` ya no baja nada al
+  importarse: `pedirCreditos()` y `pedir(muestra)` traen creditos.json y las texturas de UNA laminilla al pasar a Realista
+  o, 1.5 s después de «microscopio-listo», en un rato libre (requestIdleCallback) las de la laminilla puesta; al llegar,
+  evento «texturas-listas». (2) Las fotos (raíz, diatomeas) se bajan al pedir la vista Foto, o al llegar a Realista (un
+  toque antes). (3) campo.js no hornea baldosas realistas en ratos libres hasta tener las texturas (antes las horneaba dos
+  veces). (4) Los módulos van con `<link rel="modulepreload">` (bajan a la vez) y el .glb empieza a bajar al cargar la
+  página, no al tocar «Empezar». Medido con `medir-arranque` (cel simulado: CPU 4× más lenta, 1.6 Mbps y 150 ms, sin
+  caché, gzip como GitHub Pages, mediana de 3): hasta poder usarlo 3.86 → 3.41 s tocando «Empezar» de inmediato; con 2 s
+  leyendo la portada, de «Empezar» a listo 0.99 s → inmediato. Antes de usarlo: 28 → 20 archivos, 581 → 555 KB. Sin
+  gzip (servidor local): 8.96 → 8.36 s. Lo que queda es three.js (~200 KB con gzip): no se tocó.
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
   aumento) abre la tarjeta «Así se ve en la vida real»: foto, muestra · aumento · tinción, nota de la tinción y crédito.
   Esc, × o tocar fuera la cierran. Sirvieron de referencia de color para el modo Realista. Fotos en
