@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+<defs><linearGradient id="gc"><stop offset="0" stop-color="#f3e6c4"/><stop offset="1" stop-color="#d2bd8c"/></linearGradient><linearGradient id="go"><stop offset="0" stop-color="#50535c"/><stop offset="1" stop-color="#232529"/></linearGradient><linearGradient id="gm"><stop offset="0" stop-color="#e6e9ec"/><stop offset="1" stop-color="#9da3ad"/></linearGradient><linearGradient id="gv"><stop offset="0" stop-color="#e9f5f7"/><stop offset="1" stop-color="#a9cad3"/></linearGradient><linearGradient id="ga"><stop offset="0" stop-color="#c8964c"/><stop offset=".5" stop-color="#b9791a"/><stop offset="1" stop-color="#905e14"/></linearGradient><filter id="s" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
+<g fill="#111318" fill-opacity=".16" filter="url(#s)"><ellipse cx="48" cy="55.62" rx="36.47" ry="21.05"/></g>
+<g stroke="#2b2723" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M10 39.16L50.71 62.67L50.71 75.21L10 51.7Z" fill="#ead9b0"/>
+<path d="M86 42.3L50.71 62.67L50.71 75.21L86 54.84Z" fill="#d6c292"/>
+<path d="M45.29 18.79L86 42.3L50.71 62.67L10 39.16Z" fill="#f7edd3"/>
+<path d="M15.43 45.12L35.79 56.87L35.79 63.45L15.43 51.7Z" fill="#2c2f36"/>
+<path d="M18.14 48.57L30.36 55.62L30.36 58.44L18.14 51.39Z" fill="#c8964c" stroke="none"/>
+<circle cx="40.54" cy="62.91" r="1.57" fill="#363940"/>
+<circle cx="45.29" cy="65.65" r="1.57" fill="#363940"/>
+<path d="M44.37 36.81V39.95A4.99 2.88 0 0 0 54.35 39.95V36.81A4.99 2.88 0 0 0 44.37 36.81Z" fill="url(#gm)"/>
+<ellipse cx="49.36" cy="36.81" rx="4.99" ry="2.88" fill="#eef0f2"/>
+<path d="M28.24 34.93V36.81A21.11 12.19 0 0 0 70.47 36.81V34.93A21.11 12.19 0 0 0 28.24 34.93Z" fill="url(#gm)"/>
+<ellipse cx="49.36" cy="34.93" rx="21.11" ry="12.19" fill="#eef0f2"/>
+<path d="M42.83 28.35V34.93A6.53 3.77 0 0 0 55.88 34.93V28.35A6.53 3.77 0 0 0 42.83 28.35Z" fill="url(#ga)"/>
+<ellipse cx="49.36" cy="28.35" rx="6.53" ry="3.77" fill="#c8964c"/>
+<path d="M46.67 25.84V28.35A2.69 1.55 0 0 0 52.04 28.35V25.84A2.69 1.55 0 0 0 46.67 25.84Z" fill="url(#ga)"/>
+<ellipse cx="49.36" cy="25.84" rx="2.69" ry="1.55" fill="#c8964c"/>
+</g>
+</svg>

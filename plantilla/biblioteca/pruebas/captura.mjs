@@ -5,7 +5,7 @@
 //     node plantilla/biblioteca/pruebas/captura.mjs [carpeta de salida]
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -59,6 +59,29 @@ revisa(JSON.stringify(cat.filtrosVisibles) === '["materia"]', "filtros visibles:
   revisa(d[1]?.valor === String(objetivos.length) && objetivos.every((o) => d[1].texto.includes(o + "×")), `dato real: ${objetivos.length} objetivos (${objetivos.map((o) => o + "×").join(", ")})`);
   revisa(d[2]?.valor === String(muestras) && muestras > 0, `dato real: ${muestras} laminillas en la demo`);
   revisa(typeof micro0.frase === "string" && micro0.frase.length <= 40, "el microscopio tiene una frase corta");
+  revisa(!micro0.descripcion.toLowerCase().includes(micro0.frase.toLowerCase().replace(/\.$/, "")), "la frase del escenario no repite la de «Lo que verás»");
+  const enEsc = d.filter((x) => x.enEscenario);
+  revisa(enEsc.length === 1 && enEsc[0].corto === `${Math.min(...objetivos)}× a ${Math.max(...objetivos)}×`, `dato del escenario: «${enEsc[0]?.valor} ${enEsc[0]?.unidad} · ${enEsc[0]?.corto}» (real)`);
+}
+{ // ilustraciones propias: una por pieza «próximamente», misma familia (lienzo, contorno, crema) y el acento de su materia
+  const COLOR = { "Biología": "#2f7d62", "Física": "#3d7ea6", "Química": "#b9791a" }, DIR = join(AQUI, "..", "iconos");
+  const pronto = cat.piezas.filter((p) => p.estado !== "listo"), malas = [];
+  for (const p of pronto) {
+    const f = join(DIR, p.id + ".svg");
+    if (!existsSync(f)) { malas.push(p.id + " (no existe)"); continue; }
+    const s = readFileSync(f, "utf8");
+    if (!s.includes('viewBox="0 0 96 96"') || !s.includes('stroke="#2b2723" stroke-width="1.3"') || !/#f7edd3|url\(#gc\)/.test(s) || !s.includes("feGaussianBlur")) malas.push(p.id + " (fuera de la familia)");
+    if (!s.includes(COLOR[p.materia])) malas.push(p.id + " (sin el acento de " + p.materia + ")");
+    if (Object.entries(COLOR).some(([m, c]) => m !== p.materia && s.includes(c))) malas.push(p.id + " (acento de otra materia)");
+    if (/data:|<image|<script/i.test(s) || s.length > 6000) malas.push(p.id + " (pesada o con incrustados)");
+  }
+  revisa(pronto.length === 8 && malas.length === 0, "8 ilustraciones isométricas propias, de la misma familia y con el acento de su materia" + (malas.length ? ": " + malas.join(", ") : ""));
+}
+{ // vidrio con respaldo sólido: todo backdrop-filter vive dentro de @supports y fuera queda un fondo sólido
+  let css = readFileSync(join(AQUI, "..", "biblioteca.css"), "utf8"), dentro = 0;
+  for (let a; (a = css.indexOf("@supports")) >= 0;) { let i = css.indexOf("{", a), n = 1; while (n && ++i < css.length) n += css[i] === "{" ? 1 : css[i] === "}" ? -1 : 0; dentro += (css.slice(a, i).match(/backdrop-filter/g) || []).length; css = css.slice(0, a) + css.slice(i + 1); }
+  revisa(dentro >= 6 && !/backdrop-filter/.test(css.replace(/\/\*[\s\S]*?\*\//g, "")) && /\.vidrio \{[^}]*background: #2b2f36/.test(css) && /\.pieza \{[^}]*background: rgba\(255, 255, 255, \.95\)/.test(css) && /\.barra \{[^}]*background: rgba\(15, 17, 20, \.94\)/.test(css),
+    "vidrio solo dentro de @supports (backdrop-filter); fuera, respaldo sólido en barra, píldoras y tarjetas");
 }
 
 // ---------- 2. La página ----------
@@ -119,7 +142,7 @@ const ENCIMADO = `(() => {
   const malos = [];
   if (document.documentElement.scrollWidth > innerWidth) malos.push("desborde horizontal " + document.documentElement.scrollWidth + " > " + innerWidth);
   const toca = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-  const grupos = [[".hero-in", ".hero-linea, h2, .hero-frase, .hero-botones, .hero-escena"], [".hero-botones", ".boton-abrir, .boton-texto"],
+  const grupos = [[".hero-in", ".hero-linea, h2, .hero-frase, .hero-botones, .hero-escena"], [".hero-botones", ".boton-abrir, .boton-texto"], [".hero-dato", ".hero-dato-valor, .hero-dato-unidad, .hero-dato-texto"],
     [".veras-rejilla", "h2, .veras-figura, .veras-texto"], [".veras-figura", ".ocular, figcaption"], [".veras-texto", ".veras-desc, .datos"], [".datos", ".dato"],
     [".dato", ".dato-valor, .dato-unidad, .dato-texto"], [".veras", ".veras-rejilla, .nota-sep"],
     [".pieza summary", ".pieza-icono, .pieza-estado, .pieza-nombre, .pieza-desc, .pieza-materia, .pieza-sep"], [".pieza", "summary, .pieza-mas"], [".pieza-mas", ".pieza-meta, .sep"],
@@ -150,7 +173,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   const pc = nombre === "pc";
 
   // 1 · barra fija translúcida; «Biblioteca» es una línea chica
-  revisa(await js("(() => { const b = document.querySelector('.barra'), c = getComputedStyle(b); return c.position === 'fixed' && b.getBoundingClientRect().height <= 52 && (c.backdropFilter || c.webkitBackdropFilter).includes('blur') && c.backgroundColor.startsWith('rgba(') && b.dataset.tono === 'oscuro'; })()"), "barra fija, fina y translúcida (blur), oscura sobre el escenario");
+  revisa(await js("(() => { const b = document.querySelector('.barra'), c = getComputedStyle(b); return c.position === 'fixed' && b.getBoundingClientRect().height <= 52 && (c.backdropFilter || c.webkitBackdropFilter).includes('blur') && c.backgroundColor.startsWith('rgba(') && c.backgroundImage.includes('linear-gradient') && c.boxShadow.includes('inset') && b.dataset.tono === 'oscuro'; })()"), "barra fija y fina, de vidrio sobre el escenario (desenfoque, borde de luz arriba y reflejo)");
   revisa(await js("(() => { const m = document.querySelector('.marca').getBoundingClientRect(), d = document.querySelector('.barra-dato'), r = d.getBoundingClientRect(); return m.left < innerWidth / 3 && r.right > innerWidth * 2 / 3 && d.textContent === 'Secundaria'; })()"), "marca a la izquierda y «Secundaria» a la derecha");
   revisa(await js("(() => { const h = document.querySelector('h1'); return h.textContent === 'Biblioteca' && parseFloat(getComputedStyle(h).fontSize) <= 17 && h.getBoundingClientRect().bottom <= document.querySelector('.hero h2').getBoundingClientRect().top; })()"), "«Biblioteca» es una línea chica sobre el título del escenario");
 
@@ -158,9 +181,10 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   revisa(await js("(() => { const h = document.querySelector('.hero'), c = getComputedStyle(h); return c.backgroundImage.includes('rgb(15, 17, 20)') && c.backgroundImage.includes('rgb(26, 29, 34)') && h.getBoundingClientRect().width === innerWidth && getComputedStyle(document.querySelector('.hero-escena'), '::before').backgroundImage.includes('radial-gradient'); })()"), "escenario de ancho completo, carbón (#0F1114 → #1A1D22) con foco de luz");
   revisa(await js("(() => { const h = document.querySelector('.hero h2'), c = getComputedStyle(h), r = h.getBoundingClientRect(); return h.textContent === 'El microscopio' && c.color === 'rgb(255, 255, 255)' && Math.abs((r.left + r.right) / 2 - innerWidth / 2) < 2 && parseFloat(c.fontSize) >= " + (pc ? 96 : 40) + "; })()"), "«El microscopio» enorme, blanco y centrado");
   revisa(await js(`document.querySelector('.hero-frase').textContent === ${JSON.stringify(micro0.frase)} && document.querySelector('.hero-frase').getBoundingClientRect().height < 40`), "una sola frase corta");
-  revisa(await js("(() => { const b = document.querySelector('.boton-abrir'), c = getComputedStyle(b), t = document.querySelector('.boton-texto'); return b.textContent === 'Abrir el microscopio' && c.backgroundColor === 'rgb(255, 255, 255)' && parseFloat(c.borderRadius) >= 26 && c.color === 'rgb(17, 19, 24)' && t.textContent.trim() === 'Cómo funciona' && !!t.querySelector('svg') && t.getAttribute('href') === '#veras' && getComputedStyle(t).backgroundColor === 'rgba(0, 0, 0, 0)'; })()"), "botón principal en píldora blanca y secundario de texto «Cómo funciona» con flecha");
+  revisa(await js("(() => { const b = document.querySelector('.boton-abrir'), t = document.querySelector('.boton-texto'); const vidrio = e => { const c = getComputedStyle(e); return (c.backdropFilter || c.webkitBackdropFilter).includes('blur') && parseFloat(c.borderRadius) >= 23 && c.boxShadow.includes('inset') && c.backgroundImage.includes('radial-gradient') && c.borderTopWidth === '1px' && c.color === 'rgb(255, 255, 255)' && e.getBoundingClientRect().height >= 44; }; return b.textContent === 'Abrir el microscopio' && t.textContent.trim() === 'Cómo funciona' && !!t.querySelector('svg') && t.getAttribute('href') === '#veras' && vidrio(b) && vidrio(t); })()"), "«Abrir el microscopio» y «Cómo funciona» (con flecha), píldoras de vidrio");
+  revisa(await js(`(() => { const d = document.querySelector('.hero-dato'), c = getComputedStyle(d), r = d.getBoundingClientRect(), i = document.querySelector('.hero-escena').getBoundingClientRect(), b = document.querySelector('.hero-botones').getBoundingClientRect(); return [...d.children].map(e => e.textContent).join('|') === ${JSON.stringify(micro0.datos.filter((x) => x.enEscenario).map((x) => [x.valor, x.unidad, x.corto].join("|"))[0])} && (c.backdropFilter || c.webkitBackdropFilter).includes('blur') && c.boxShadow.includes('inset') && c.borderTopLeftRadius === '20px' && r.top >= b.bottom && r.top >= i.top && r.bottom <= i.bottom && r.left >= 16 && r.right <= innerWidth - 16 && c.animationName === 'flota'; })()`), "un dato en tarjeta de vidrio flotando junto al microscopio («4 objetivos · 4× a 100×»)");
   const micro = await js("(() => { const i = document.querySelector('.hero-escena img'), r = i.getBoundingClientRect(), e = Math.min(r.width / i.naturalWidth, r.height / i.naturalHeight); return { alto: i.naturalHeight * e, centro: (r.left + r.right) / 2 - innerWidth / 2, anim: getComputedStyle(i).animationName, dur: getComputedStyle(i).animationDuration }; })()");
-  revisa(micro.alto >= (pc ? 500 : 400) && Math.abs(micro.centro) < 2, `microscopio grande y centrado (${Math.round(micro.alto)} px de alto)`);
+  revisa(micro.alto >= 400 && Math.abs(micro.centro) < 2, `microscopio grande y centrado (${Math.round(micro.alto)} px de alto)`);
   revisa(micro.anim === "flota" && parseFloat(micro.dur) >= 4, "el microscopio flota muy lento");
   { const ys = []; for (let i = 0; i < 14; i++) { ys.push(await js("new DOMMatrix(getComputedStyle(document.querySelector('.hero-escena img')).transform).m42")); await w(400); }
     const rango = Math.max(...ys) - Math.min(...ys);
@@ -169,13 +193,8 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
     const h = await js("document.querySelector('.hero').getBoundingClientRect().height");
     revisa(Math.abs(h - alto) <= 2, `cel: el escenario mide una pantalla (${Math.round(h)} de ${alto} px)`);
     revisa(await js("(() => { const i = document.querySelector('.hero-escena').getBoundingClientRect(), b = document.querySelector('.hero-botones').getBoundingClientRect(); return i.top >= b.bottom - 1 && i.bottom <= innerHeight; })()"), "cel: título, botones y microscopio completos en la primera pantalla");
-  } else revisa(await js("document.querySelector('.hero-escena').getBoundingClientRect().top < innerHeight * 0.6"), "pc: el microscopio se ve al abrir");
+  } else revisa(await js("(() => { const h = document.querySelector('.hero').getBoundingClientRect(), i = document.querySelector('.hero-escena').getBoundingClientRect(); return h.bottom <= innerHeight + 1 && i.bottom <= innerHeight && i.top >= document.querySelector('.hero-botones').getBoundingClientRect().bottom; })()"), "pc (1280 × 800): el microscopio completo cabe en el escenario, sin bajar");
   await foto(nombre + "-hero", false);
-  if (pc) {   // el escenario completo (en 1280 × 800 la base del microscopio queda bajo el doblez)
-    const h = await js("document.querySelector('.hero').getBoundingClientRect().height");
-    const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 88, captureBeyondViewport: true, clip: { x: 0, y: 0, width: ancho, height: h, scale: 1 } });
-    writeFileSync(join(SALIDA, "pc-hero-completo.webp"), Buffer.from(r.result.data, "base64"));
-  }
 
   // 6 · aparición al hacer scroll, una sola vez
   revisa(await js("document.documentElement.classList.contains('anima') && (() => { const e = document.querySelector('#mapa'), c = getComputedStyle(e); return !e.classList.contains('visto') && c.opacity === '0' && new DOMMatrix(c.transform).m42 === 8; })()"), "lo que está abajo espera oculto (opacidad 0, 8 px abajo)");
@@ -188,12 +207,12 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
 
   // tipografía, color y fondo (v3)
   revisa(await js("getComputedStyle(document.body).backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(document.body).backgroundImage === 'none' && getComputedStyle(document.body).color === 'rgb(17, 19, 24)'"), "página blanca lisa y tinta #111318");
-  revisa(await js("(() => { const g = 'rgb(168, 50, 62)'; return ![...document.querySelectorAll('body *')].some(e => { const c = getComputedStyle(e); return c.color === g || c.backgroundColor === g || c.borderTopColor === g; }); })()"), "sin grana: el botón principal es la píldora blanca");
+  revisa(await js("(() => { const g = 'rgb(168, 50, 62)'; return ![...document.querySelectorAll('body *')].some(e => { const c = getComputedStyle(e); return c.color === g || c.backgroundColor === g || c.borderTopColor === g; }); })()"), "sin grana en la página");
   const usadas = await js("[...new Set([...document.querySelectorAll('body, body *')].map(e => getComputedStyle(e).fontFamily.split(',')[0].replace(/\"/g, '').trim()))]");
   revisa(usadas.every((u) => u === "Unbounded" || u === "Hanken Grotesk") && await js("document.fonts.check('40px Unbounded') && document.fonts.check('16px \"Hanken Grotesk\"') && [...document.fonts].every(f => ['Unbounded', 'Hanken Grotesk'].includes(f.family.replace(/\"/g, '')))"),
     "solo Unbounded y Hanken Grotesk, cargadas y locales" + (usadas.every((u) => u === "Unbounded" || u === "Hanken Grotesk") ? "" : " · se encontró: " + usadas.join(", ")));
   revisa(!usadas.some((u) => ["Fraunces", "Instrument", "Inter", "Playfair", "DM Sans", "DM Serif", "Space Grotesk", "Geist", "Bricolage"].some((x) => u.startsWith(x))), "ninguna fuente prohibida");
-  revisa(await js("['.hero h2', '#veras-t', '#mapa-t', '.dato-valor', '.marca'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Unbounded')) && ['.hero h2', '#veras-t', '#mapa-t', '.dato-valor'].every(s => { const c = getComputedStyle(document.querySelector(s)); return Math.abs(parseFloat(c.letterSpacing) / parseFloat(c.fontSize) + 0.06) < 0.002 && c.fontWeight === '600'; }) && ['h1', '.hero-frase', '.boton-abrir', '.boton-texto', '.veras-desc', '.dato-texto', '.pieza-nombre', '.pieza-estado', 'figcaption', '.ficha-f', '#buscar', '#fuente'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Hanken Grotesk')) && parseFloat(getComputedStyle(document.querySelector('.marca')).fontSize) <= 14"),
+  revisa(await js("['.hero h2', '#veras-t', '#mapa-t', '.dato-valor', '.hero-dato-valor', '.marca'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Unbounded')) && ['.hero h2', '#veras-t', '#mapa-t', '.dato-valor'].every(s => { const c = getComputedStyle(document.querySelector(s)); return Math.abs(parseFloat(c.letterSpacing) / parseFloat(c.fontSize) + 0.06) < 0.002 && c.fontWeight === '600'; }) && ['h1', '.hero-frase', '.boton-abrir', '.boton-texto', '.veras-desc', '.dato-texto', '.pieza-nombre', '.pieza-estado', 'figcaption', '.ficha-f', '#buscar', '#fuente'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Hanken Grotesk')) && parseFloat(getComputedStyle(document.querySelector('.marca')).fontSize) <= 14"),
     "títulos, cifras y marca en Unbounded (interletra −0.06 em, peso 600); lo demás en Hanken Grotesk");
   revisa(await js(UNA_LINEA([".hero h2", "#veras-t", "#mapa-t", ".marca", "h1"])), "ningún título en Unbounded se corta ni se parte en dos renglones");
   revisa(await js("[...document.querySelectorAll('main *, header *')].filter(e => e.children.length === 0 && e.textContent.trim() && getComputedStyle(e).textTransform === 'uppercase').length") === 0, "sin etiquetas en mayúsculas");
@@ -219,7 +238,11 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   // 5 · tarjetas
   revisa(await js("document.querySelectorAll('.pieza').length === 8 && new Set([...document.querySelectorAll('.pieza-li')].map(e => e.dataset.m)).size === 3"), "8 tarjetas de 3 materias");
   revisa(await js("[...document.querySelectorAll('.pieza')].every(p => { const c = getComputedStyle(p); return c.borderTopLeftRadius === '20px' && c.borderTopWidth === '1px' && c.borderTopStyle === 'solid'; })"), "tarjetas con esquinas de 20 px y borde de 1 px");
-  revisa(await js("(() => { const col = { biologia: 'rgb(47, 125, 98)', fisica: 'rgb(61, 126, 166)', quimica: 'rgb(185, 121, 26)' }; return [...document.querySelectorAll('.pieza-li')].every(li => { const i = li.querySelector('.pieza-icono svg'); return i.getBoundingClientRect().width >= 32 && getComputedStyle(li.querySelector('.pieza-icono')).color === col[li.dataset.m]; }); })()"), "ícono grande con el color de su materia");
+  revisa(await js("[...document.querySelectorAll('.pieza-li')].every(li => { const i = li.querySelector('.pieza-icono img'), r = i.getBoundingClientRect(); return i.complete && i.naturalWidth > 0 && Math.round(r.width) === 72 && Math.round(r.height) === 72 && i.getAttribute('src').startsWith('iconos/') && i.getAttribute('src').endsWith('.svg') && !li.querySelector('.pieza-icono svg'); }) && new Set([...document.querySelectorAll('.pieza-icono img')].map(i => i.getAttribute('src'))).size === 8"), "cada tarjeta lleva su ilustración propia a 72 px (archivo SVG aparte)");
+  revisa(await js("(() => { const f = getComputedStyle(document.querySelector('#mapa'), '::before').backgroundImage; return (f.match(/radial-gradient/g) || []).length >= 6 && ['47, 125, 98', '61, 126, 166', '185, 121, 26'].every(c => f.includes(c)) && [...document.querySelectorAll('.pieza')].every(p => { const c = getComputedStyle(p); return (c.backdropFilter || c.webkitBackdropFilter).includes('blur') && c.boxShadow.includes('inset') && c.backgroundImage.includes('rgba(255, 255, 255, 0.52)'); }); })()"), "manchas suaves de jade, azul y ocre detrás de la cuadrícula; tarjetas de vidrio claro");
+  { // contraste AA del texto de las tarjetas en el peor caso: la mancha más intensa, saturada por el vidrio, bajo la parte más transparente de la tarjeta
+    const peor = await js("(() => { const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); }; const num = s => s.match(/[\\d.]+/g).map(Number); const sobre = (c, a, f) => c.map((v, i) => v * a + f[i] * (1 - a)); const s = 1.6, sat = ([r, g, b]) => [(0.213 + 0.787 * s) * r + (0.715 - 0.715 * s) * g + (0.072 - 0.072 * s) * b, (0.213 - 0.213 * s) * r + (0.715 + 0.285 * s) * g + (0.072 - 0.072 * s) * b, (0.213 - 0.213 * s) * r + (0.715 - 0.715 * s) * g + (0.072 + 0.928 * s) * b].map(v => Math.max(0, Math.min(255, v))); const manchas = [...getComputedStyle(document.querySelector('#mapa'), '::before').backgroundImage.matchAll(/rgba\\(([^)]+)\\)/g)].map(m => num(m[1])).filter(m => m[3] > 0); const fondos = manchas.map(m => sobre([255, 255, 255], 0.52, sat(sobre(m.slice(0, 3), m[3], [255, 255, 255])))); let min = 99, quien = ''; for (const e of document.querySelectorAll('.pieza-nombre, .pieza-desc, .pieza-estado, .pieza-materia, .pieza-sep, .pieza-meta, .pieza-mas .sep, .pieza-mas .sep-pagina')) { const t = num(getComputedStyle(e).color).slice(0, 3); for (let f of fondos) { if (e.classList.contains('pieza-estado')) f = sobre([17, 19, 24], 0.06, f); const a = lum(t), b = lum(f), k = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); if (k < min) { min = k; quien = e.className; } } } return { min, quien, n: fondos.length }; })()");
+    revisa(peor.n >= 6 && peor.min >= 4.5, `texto de las tarjetas con contraste AA sobre el vidrio (peor caso ${peor.min.toFixed(1)} : 1, en .${peor.quien})`); }
   revisa(await js("[...document.querySelectorAll('.pieza')].every(p => !p.open && p.querySelector('.pieza-estado').textContent === 'Próximamente' && (t => t.startsWith('SEP · p. ') && Number(t.slice(9)) > 0)(p.querySelector('.pieza-sep').textContent.trim()) && p.querySelector('.pieza-desc').textContent.length > 10 && !p.querySelector('.pieza-mas .sep').checkVisibility())"),
     "cada tarjeta: «Próximamente», descripción y «SEP · p. NN»; el texto oficial plegado");
   revisa(await js("![...document.querySelectorAll('.pieza')].some(p => p.closest('a') || p.querySelector('a, button'))"), "«próximamente» no abre (sin enlaces ni botones)");
@@ -238,6 +261,11 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   await foto(nombre);
   await irA("#veras", pc ? -40 : 30); await foto(nombre + "-ocular", false);
   await irA("#mapa-t", 80); await foto(nombre + "-tarjetas", false);
+  { // una tarjeta de cerca (al doble), con algo de las manchas alrededor
+    await irA(".pieza-li:nth-child(3)", 140);
+    const c = await js("(() => { const r = document.querySelector('.pieza-li:nth-child(3)').getBoundingClientRect(); return { x: Math.max(0, r.left - 20), y: r.top + scrollY - 20, width: Math.min(innerWidth, r.width + 40), height: r.height + 40 }; })()");
+    const f = await cdp("Page.captureScreenshot", { format: "webp", quality: 92, captureBeyondViewport: true, clip: { ...c, scale: pc ? 2 : 1 } });
+    writeFileSync(join(SALIDA, nombre + "-tarjeta.webp"), Buffer.from(f.result.data, "base64")); }
 
   // tocar una tarjeta despliega el texto oficial (y otra vez lo pliega)
   await js("document.querySelector('.pieza summary').scrollIntoView({ block: 'center', behavior: 'instant' })"); await w(200);
@@ -296,7 +324,7 @@ await cdp("Emulation.setCPUThrottlingRate", { rate: 1 });
 await cdp("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
 await cdp("Network.setCacheDisabled", { cacheDisabled: false });
 { const peor = { lcp: Math.max(...tiempos.map((t) => t.lcp)), carga: Math.max(...tiempos.map((t) => t.carga)) };
-  revisa(peor.lcp > 0 && peor.lcp < 2500 && peor.carga < 2500, `carga en cel < 2.5 s (peor de 3: lo más grande pintado a los ${(peor.lcp / 1000).toFixed(2)} s, carga completa a los ${(peor.carga / 1000).toFixed(2)} s; ${tiempos[0].kb} KB al abrir)`); }
+  revisa(peor.lcp > 0 && peor.lcp < 2500 && peor.carga < 2500, `carga en cel < 2.5 s, con vidrio (peor de 3: lo más grande pintado a los ${(peor.lcp / 1000).toFixed(2)} s, carga completa a los ${(peor.carga / 1000).toFixed(2)} s; ${tiempos[0].kb} KB al abrir)`); }
 
 // los respaldos siguen funcionando
 console.log("respaldos");
@@ -305,6 +333,11 @@ await cdp("Emulation.setTouchEmulationEnabled", { enabled: false });
 await cdp("Page.navigate", { url: URL_ + "respaldo-v3/" });
 await espera("!!document.querySelector('.destacada') && document.querySelectorAll('.pieza').length === 8 && document.fonts.status === 'loaded' && [...document.images].every(i => i.complete)");
 revisa(await js("!!document.querySelector('.destacada') && document.querySelectorAll('.pieza').length === 8 && getComputedStyle(document.body).backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(document.querySelector('.boton-abrir')).backgroundColor === 'rgb(168, 50, 62)' && getComputedStyle(document.querySelector('h1')).fontFamily.includes('Unbounded') && document.fonts.check('40px Unbounded') && [...document.images].every(i => i.complete && i.naturalWidth > 0)"), "respaldo-v3/ (b7c3a64) carga con su estilo");
+await cdp("Page.navigate", { url: URL_ + "respaldo-oscuro/" });
+await espera("!!document.querySelector('.destacada') && document.querySelectorAll('.pieza').length === 8 && [...document.images].every(i => i.complete)");
+await cdp("Page.navigate", { url: URL_ + "respaldo-producto/" });
+await espera("!!document.querySelector('.hero-escena img') && document.querySelectorAll('.pieza').length === 8 && document.fonts.status === 'loaded' && document.querySelector('.hero-escena img').complete");
+revisa(await js("document.querySelector('.hero h2').textContent === 'El microscopio' && document.querySelectorAll('.pieza').length === 8 && getComputedStyle(document.querySelector('.boton-abrir')).backgroundColor === 'rgb(255, 255, 255)' && !document.querySelector('.hero-dato') && document.querySelector('.hero-escena img').naturalWidth > 0 && document.fonts.check('40px Unbounded')"), "respaldo-producto/ (0b60b81) carga con su estilo");
 await cdp("Page.navigate", { url: URL_ + "respaldo-oscuro/" });
 await espera("!!document.querySelector('.destacada') && document.querySelectorAll('.pieza').length === 8 && [...document.images].every(i => i.complete)");
 revisa(await js("!!document.querySelector('.destacada') && document.querySelectorAll('.pieza').length === 8 && getComputedStyle(document.body).backgroundColor === 'rgb(20, 22, 27)' && [...document.images].every(i => i.complete && i.naturalWidth > 0)"), "respaldo-oscuro/ carga con su estilo");

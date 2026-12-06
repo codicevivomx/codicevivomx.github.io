@@ -19,11 +19,11 @@
   "estados": ["listo", "próximamente"],
   "piezas": [
     { "id": "microscopio", "titulo": "El microscopio", "materia": "Biología", "grado": 1, "tipo": "instrumento", "estado": "listo", "destacado": true,
-      "frase": "Manéjalo como el de verdad.",
+      "frase": "Prende la luz, enfoca y observa.",
       "descripcion": "Manéjalo como el de verdad: gira los tornillos, el revólver y las perillas con el dedo, prende la luz y mira células por el ocular.",
       "datos": [
         { "valor": "12", "unidad": "pasos", "texto": "La guía «Guíame» te lleva de prender la luz a dejarlo limpio y apagado." },
-        { "valor": "4", "unidad": "objetivos", "texto": "En el revólver: 4×, 10×, 40× y 100×." },
+        { "valor": "4", "unidad": "objetivos", "texto": "En el revólver: 4×, 10×, 40× y 100×.", "corto": "4× a 100×", "enEscenario": true },
         { "valor": "5", "unidad": "laminillas", "texto": "Cebolla, mejilla, hoja, raíz de jitomate y diatomeas de río." }
       ],
       "sep": { "contenido": "Importancia del microscopio para el conocimiento de la unidad y la diversidad de los seres vivos.", "pagina": 65, "estado": "verificado" },

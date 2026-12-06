@@ -1,7 +1,8 @@
 // Biblioteca: arma la página desde catalogo.json (única fuente).
-//   · La pieza «destacado» (lista) es el escenario: título, frase y botón; debajo, «Lo que verás» (su «vista» por el
-//     ocular, sus «datos» y la nota de la SEP).
-//   · Las demás listas, en «También listo». Lo «próximamente» son tarjetas en cuadrícula; no abren.
+//   · La pieza «destacado» (lista) es el escenario: título, frase, botones y un dato en tarjeta de vidrio; debajo,
+//     «Lo que verás» (su «vista» por el ocular, sus «datos» y la nota de la SEP).
+//   · Las demás listas, en «También listo». Lo «próximamente» son tarjetas en cuadrícula con su ilustración
+//     (iconos/<id>.svg, las dibuja iconos/generar.mjs); no abren.
 //   · Búsqueda y filtros (materia; grado y tipo ocultos con «filtrosVisibles») sobre las tarjetas.
 // Las rutas del catálogo van desde la raíz del repo; esta página vive en plantilla/biblioteca/.
 const RAIZ = "../../";
@@ -16,18 +17,11 @@ const ICONOS = {
   herramienta: '<circle cx="10" cy="11.5" r="6"/><path d="M10 11.5V8M8 2.5h4M10 2.5v3"/>',
   "lámina": '<rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 13l4-4 3 3 2.5-2.5L17 14"/>',
   reto: '<path d="M5 17V3M5 4h9l-2 3 2 3H5"/>',
-  // piezas
-  "microscopio-estereoscopico": '<path d="M6 3h3v5H6zM11 3h3v5h-3z"/><path d="M7.5 8v2.5h5V8M10 10.5V13M5 17h10M8 13h4v4H8z"/>',
-  "laminillas-nuevas": '<rect x="2.5" y="7" width="15" height="6" rx="1"/><circle cx="10" cy="10" r="1.8"/><path d="M5 7V5.5M15 7V5.5"/>',
-  cronometro: '<circle cx="10" cy="11.5" r="6"/><path d="M10 11.5V8M8 2.5h4M10 2.5v3M15 6l1.3-1.3"/>',
-  altimetro: '<circle cx="10" cy="10" r="7"/><path d="M10 10l3.5-3.5M10 4v1.5M16 10h-1.5M4 10h1.5"/>',
-  "caida-libre": '<path d="M4 8a6 4.5 0 0 1 12 0z"/><path d="M4 8l6 6 6-6M10 8v6"/><circle cx="10" cy="16" r="1.5"/>',
-  balanza: '<path d="M10 3v13M6 17h8M4 6h12"/><path d="M4 6l-2 5h4zM16 6l-2 5h4z"/>',
-  probeta: '<path d="M7.5 2.5h5M8.5 2.5v13a1.5 1.5 0 0 0 3 0v-13"/><path d="M8.5 9h3M6 17.5h8"/>',
-  mechero: '<path d="M8 17h4M7.5 17l1-8h3l1 8"/><path d="M10 7c-1.5-1.2-1.5-2.8 0-4.5 1.5 1.7 1.5 3.3 0 4.5z"/>',
   abajo: '<path d="M6 8l4 4 4-4"/>',
   flecha: '<path d="M10 4v12M5 11l5 5 5-5"/>',
 };
+// piezas con ilustración propia en iconos/<id>.svg (las demás usan el ícono de línea de su tipo)
+const ILUSTRADAS = new Set(["microscopio-estereoscopico", "laminillas-nuevas", "cronometro", "altimetro", "caida-libre", "balanza", "probeta", "mechero"]);
 const TIPO = { instrumento: ["Instrumento", "Instrumentos"], herramienta: ["Herramienta", "Herramientas"], "lámina": ["Lámina", "Láminas"], reto: ["Reto", "Retos"] };
 const gradoTexto = (g) => `${g}.° de secundaria`;
 const sepOk = (p) => p.sep?.estado === "verificado" && p.sep.contenido;
@@ -51,14 +45,15 @@ function mostrarFiltros() {
 function pintarDestacado() {
   const p = datos.piezas.find((x) => x.destacado && x.estado === "listo") || datos.piezas.find((x) => x.estado === "listo");
   if (!p) { $("#destacado").hidden = true; return null; }
-  const v = p.vista;
+  const v = p.vista, dato = (p.datos || []).find((d) => d.enEscenario);
   $("#hero-cuerpo").innerHTML = `<h2 id="hero-t">${esc(p.titulo)}</h2>
     <p class="hero-frase">${esc(p.frase || p.descripcion)}</p>
     <div class="hero-botones">
-      <a class="boton-abrir" href="${esc(RAIZ + p.ruta)}">Abrir ${esc(p.titulo.replace(/^El /, "el "))}</a>
-      <a class="boton-texto" href="#veras">Cómo funciona${svg(ICONOS.flecha)}</a>
+      <a class="boton-abrir vidrio" href="${esc(RAIZ + p.ruta)}">Abrir ${esc(p.titulo.replace(/^El /, "el "))}</a>
+      <a class="boton-texto vidrio" href="#veras">Cómo funciona${svg(ICONOS.flecha)}</a>
     </div>
-    <div class="hero-escena"><img src="${esc(RAIZ + p.miniatura)}" alt="${esc(p.titulo)}" width="720" height="1008" decoding="async" fetchpriority="high"></div>`;
+    <div class="hero-escena"><img src="${esc(RAIZ + p.miniatura)}" alt="${esc(p.titulo)}" width="720" height="1008" decoding="async" fetchpriority="high">
+      ${dato ? `<p class="hero-dato vidrio"><span class="hero-dato-valor">${esc(dato.valor)}</span><span class="hero-dato-unidad">${esc(dato.unidad)}</span><span class="hero-dato-texto">${esc(dato.corto || dato.texto)}</span></p>` : ""}</div>`;
   // «Lo que verás»: la vista por el ocular, la descripción, los datos y la nota de la SEP
   $("#veras").hidden = false;
   $("#veras-figura").innerHTML = v ? `<span class="ocular"><img src="${esc(RAIZ + v.imagen)}" alt="" width="1600" height="902" loading="lazy" decoding="async"></span>
@@ -92,13 +87,13 @@ function pasa(p) {
   return true;
 }
 
-// Tarjeta: ícono grande con el color de la materia, «Próximamente», nombre, descripción y «SEP · p. NN».
+// Tarjeta: la ilustración de la pieza (con el acento de su materia), «Próximamente», nombre, descripción y «SEP · p. NN».
 // Al tocarla se despliega el texto oficial. «ancho» son las columnas que ocupa (de 6) en PC.
 function piezaMapa(p, ancho) {
   const ok = sepOk(p), s = p.sep || {};
   return `<li class="pieza-li" data-m="${llano(p.materia)}" style="--ancho:${ancho}"><details class="pieza">
     <summary aria-label="${esc(`${p.titulo}. ${p.descripcion} Próximamente. ${p.materia}, ${gradoTexto(p.grado)}. ${ok ? `Programa SEP, página ${s.pagina}` : "Contenido SEP pendiente"}. Toca para ver el contenido.`)}">
-      <span class="pieza-cima"><span class="pieza-icono">${svg(ICONOS[p.id] || ICONOS[p.tipo])}</span><span class="pieza-estado">Próximamente</span></span>
+      <span class="pieza-cima"><span class="pieza-icono">${ILUSTRADAS.has(p.id) ? `<img src="iconos/${esc(p.id)}.svg" alt="" width="72" height="72" loading="lazy" decoding="async">` : svg(ICONOS[p.tipo])}</span><span class="pieza-estado">Próximamente</span></span>
       <span class="pieza-nombre">${esc(p.titulo)}</span>
       <span class="pieza-desc">${esc(p.descripcion)}</span>
       <span class="pieza-base"><span class="pieza-materia">${esc(p.materia)} · ${p.grado}.°</span><span class="pieza-sep">${ok ? `SEP · p. ${s.pagina}` : "SEP · pendiente"}${svg(ICONOS.abajo)}</span></span>
