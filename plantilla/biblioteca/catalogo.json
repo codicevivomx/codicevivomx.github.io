@@ -1,5 +1,5 @@
 {
-  "nota": "Catálogo de la Biblioteca: única fuente de la página plantilla/biblioteca/. Solo sale como «listo» lo que cumple docs/estandar-instrumentos.md; lo demás es «próximamente» (no abre). «ruta» y «miniatura» van desde la raíz del repo. «sep.contenido» copia sin cambios el texto del Contenido en el programa oficial (ver «fuente»); «sep.pagina» es la página del PDF donde aparece con sus Procesos de desarrollo de aprendizaje. «marca» es el nombre que muestra la página (solo aquí). «filtrosVisibles»: los filtros que se ven (grado y tipo siguen en el código, ocultos mientras haya pocas piezas). Si no se pudo ligar a un Contenido con certeza, «sep.estado» es «pendiente» y «contenido» queda vacío.",
+  "nota": "Catálogo de la Biblioteca: única fuente de la página plantilla/biblioteca/. Solo sale como «listo» lo que cumple docs/estandar-instrumentos.md; lo demás es «próximamente» (no abre). «ruta» y «miniatura» van desde la raíz del repo. «sep.contenido» copia sin cambios el texto del Contenido en el programa oficial (ver «fuente»); «sep.pagina» es la página del PDF donde aparece con sus Procesos de desarrollo de aprendizaje. «vista» (opcional, en la pieza destacada) es la foto real de lo que se ve con el instrumento, con su pie y crédito. «marca» es el nombre que muestra la página (solo aquí). «filtrosVisibles»: los filtros que se ven (grado y tipo siguen en el código, ocultos mientras haya pocas piezas). Si no se pudo ligar a un Contenido con certeza, «sep.estado» es «pendiente» y «contenido» queda vacío.",
   "fuente": {
     "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6",
     "plan": "Plan de Estudios 2022 · Fase 6 (secundaria) · Campo formativo Saberes y Pensamiento Científico",
@@ -8,7 +8,7 @@
     "url": "https://educacionbasica.sep.gob.mx/wp-content/uploads/2024/06/Programa_Sintetico_Fase_6.pdf",
     "consultado": "2026-12-06"
   },
-  "marca": "Códice Vivo",
+  "marca": "Amoxtli",
   "filtrosVisibles": ["materia"],
   "materias": [
     { "nombre": "Biología", "grado": 1 },
@@ -21,7 +21,8 @@
     { "id": "microscopio", "titulo": "El microscopio", "materia": "Biología", "grado": 1, "tipo": "instrumento", "estado": "listo", "destacado": true,
       "descripcion": "Manéjalo como el de verdad: gira los tornillos, el revólver y las perillas con el dedo, prende la luz y mira células por el ocular.",
       "sep": { "contenido": "Importancia del microscopio para el conocimiento de la unidad y la diversidad de los seres vivos.", "pagina": 65, "estado": "verificado" },
-      "ruta": "plantilla/interactivos/microscopio-demo/", "miniatura": "plantilla/interactivos/microscopio-demo/portada.webp" },
+      "ruta": "plantilla/interactivos/microscopio-demo/", "miniatura": "plantilla/interactivos/microscopio-demo/portada.webp",
+      "vista": { "imagen": "plantilla/interactivos/microscopio-demo/fotos/cebolla-10x.webp", "pie": "Células de epidermis de cebolla, como se ven por el ocular.", "credito": "Foto: Berkshire Community College Bioscience Image Library, CC0 1.0, vía Wikimedia Commons.", "enlace": "https://commons.wikimedia.org/wiki/File:Living_cells_of_onion_epidermis_(33605021164).jpg" } },
 
     { "id": "microscopio-estereoscopico", "titulo": "Microscopio estereoscópico", "materia": "Biología", "grado": 1, "tipo": "instrumento", "estado": "próximamente",
       "descripcion": "La lupa binocular: insectos, hojas y semillas enteros, en relieve.",

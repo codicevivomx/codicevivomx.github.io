@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-tema="b">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#14161b">
+<title>Biblioteca</title>
+<meta name="description" content="Instrumentos interactivos de Biología, Física y Química para secundaria, alineados al programa de la SEP. Ábrelos directo.">
+<link rel="icon" href="../../../assets/logo/codice-vivo-icono.svg" type="image/svg+xml">
+<link rel="preload" href="../../interactivos/microscopio-demo/fuentes/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../interactivos/microscopio-demo/portada.webp" as="image">
+<link rel="stylesheet" href="biblioteca.css">
+<!-- núcleo del carril A, sin editar: paleta del estilo B (fijo con data-tema="b"; sin selector) -->
+<link rel="stylesheet" href="../../interactivos/microscopio-demo/tema.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<header class="cabecera">
+  <div class="ancho cabecera-fila">
+    <!-- el nombre de la marca sale de «marca» en catalogo.json (un solo lugar) -->
+    <a class="marca" href="../../../"><span class="marca-punto" aria-hidden="true"></span><span data-marca></span></a>
+    <span class="cabecera-dato">Secundaria · Programa SEP 2022</span>
+  </div>
+</header>
+
+<main id="contenido" class="ancho">
+  <section class="intro">
+    <h1>Biblioteca</h1>
+    <p class="intro-texto">Instrumentos que se usan como los de verdad. Ábrelos directo, sin registro.</p>
+  </section>
+
+  <!-- pieza destacada: la arma biblioteca.js con la pieza marcada «destacado» en catalogo.json -->
+  <section id="destacado" aria-label="Listo para usar"></section>
+
+  <section id="listos" class="bloque" aria-labelledby="listos-t" hidden>
+    <div class="bloque-cabeza"><h2 id="listos-t">También listo</h2></div>
+    <ul class="rejilla" id="listos-lista"></ul>
+  </section>
+
+  <section class="bloque" aria-labelledby="mapa-t">
+    <div class="bloque-cabeza">
+      <h2 id="mapa-t">Lo que viene</h2>
+      <p class="bloque-texto">Cada pieza llega cuando cumple el estándar: se mueve con la mano, tiene guía y te pone a prueba.</p>
+    </div>
+
+    <div class="herramientas">
+      <label class="buscar">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>
+        <span class="solo-lector">Buscar en la biblioteca</span>
+        <input id="buscar" type="search" placeholder="Buscar: balanza, calor, medidas…" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="filtros" aria-label="Filtros">
+        <div class="filtro" role="group" aria-labelledby="f-materia" data-grupo-filtro="materia"><span class="filtro-nombre" id="f-materia">Materia</span><div class="fichas" data-filtro="materia"></div></div>
+        <div class="filtro" role="group" aria-labelledby="f-grado" data-grupo-filtro="grado"><span class="filtro-nombre" id="f-grado">Grado</span><div class="fichas" data-filtro="grado"></div></div>
+        <div class="filtro" role="group" aria-labelledby="f-tipo" data-grupo-filtro="tipo"><span class="filtro-nombre" id="f-tipo">Tipo</span><div class="fichas" data-filtro="tipo"></div></div>
+      </div>
+    </div>
+
+    <p class="cuenta" id="cuenta" role="status" aria-live="polite"></p>
+    <div class="mapa" id="mapa"></div>
+
+    <div class="vacio" id="vacio" hidden>
+      <p>No hay piezas con esos filtros.</p>
+      <button type="button" class="boton-liso" id="limpiar">Quitar filtros</button>
+    </div>
+  </section>
+  <noscript><p class="vacio">La biblioteca necesita JavaScript para mostrar el catálogo.</p></noscript>
+</main>
+
+<footer class="pie ancho">
+  <p id="fuente">Contenidos: SEP, <cite>Programa Sintético de la Fase 6</cite> (Plan de Estudios 2022).</p>
+</footer>
+
+<script type="module" src="biblioteca.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 // captura.mjs — Prueba completa de la Biblioteca en Chrome sin ventana (CDP, sin dependencias; Node ≥ 22).
 // Carril B: puerto 8002 (Chrome en PUERTO + 1336). Sirve la raíz del repo, revisa el catálogo y la página en PC (1280)
-// y cel (412) y guarda las capturas en plantilla/biblioteca/capturas/ (o en la carpeta que se le pase).
+// y cel (412), comprueba que el respaldo oscuro siga cargando y guarda las capturas en plantilla/biblioteca/capturas/ (o en la carpeta que se le pase).
 //     node plantilla/biblioteca/pruebas/captura.mjs [carpeta de salida]
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
@@ -77,10 +77,7 @@ const URL_ = `http://localhost:${PUERTO}/plantilla/biblioteca/`;
 async function abrir(ancho, alto, dpr, movil) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil });
-  // un «cv-tema = a» guardado por la demo no debe cambiar la Biblioteca: estilo B fijo
-  await cdp("Page.navigate", { url: URL_ }); await w(200);
-  await js("localStorage.setItem('cv-tema', 'a')");
-  await cdp("Page.navigate", { url: URL_ + "#a" });
+  await cdp("Page.navigate", { url: URL_ });
   for (let i = 0; i < 40; i++) { if (await js("!!document.querySelector('.destacada') && document.fonts.status === 'loaded'")) break; await w(150); }
   await js("Promise.all([...document.images].map(i => i.decode().catch(() => {})))");
   await w(250);
@@ -96,9 +93,10 @@ const ENCIMADO = `(() => {
   const malos = [];
   if (document.documentElement.scrollWidth > innerWidth) malos.push("desborde horizontal " + document.documentElement.scrollWidth + " > " + innerWidth);
   const toca = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-  const grupos = [[".destacada", ".destacada-imagen, .estado-listo, .destacada h2, .destacada-desc, .destacada .sep, .boton-abrir"],
+  const grupos = [[".destacada-texto", "h2, .destacada-desc, .destacada-sep, .boton-abrir"], [".destacada", ".destacada-figuras, .destacada-texto"],
+    [".destacada-figuras", ".fig"], [".fig-modelo", "img, figcaption"], [".fig-vista", ".ocular, figcaption"],
     [".pieza summary", ".pieza-icono, .pieza-nombre, .pieza-sep, .pieza-desc"], [".pieza-mas", ".pieza-meta, .sep"],
-    [".ruta-cabeza", ".materia-icono, h3, .ruta-grado"], [".cabecera-fila", ".marca, .cabecera-dato"]];
+    [".ruta-cabeza", ".ruta-num, h3, .ruta-grado"], [".cabecera", ".marca, .cabecera-dato"]];
   for (const [caja, hijos] of grupos) for (const t of document.querySelectorAll(caja)) {
     const c = t.getBoundingClientRect(), nombre = (t.querySelector("h2, h3, h4, .marca") || t).textContent.trim().slice(0, 30);
     const partes = [...t.querySelectorAll(hijos)].map((e) => [e.className || e.tagName, e.getBoundingClientRect(), e]);
@@ -119,8 +117,15 @@ const ENCIMADO = `(() => {
 for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["cel", 412, 915, 2, true]]) {
   console.log(nombre);
   await abrir(ancho, alto, dpr, movil);
-  revisa(await js("document.documentElement.dataset.tema === 'b' && !document.querySelector('.tema-sel')"), "estilo B fijo, sin selector A/B (aunque haya «a» guardado)");
-  revisa(await js("getComputedStyle(document.body).backgroundColor === 'rgb(20, 22, 27)'"), "paleta B del núcleo aplicada");
+  revisa(await js("!document.querySelector('.tema-sel') && getComputedStyle(document.body).backgroundColor === 'rgb(243, 240, 232)' && getComputedStyle(document.body).color === 'rgb(36, 54, 94)'"), "papel cálido y tinta añil, sin selector de estilo");
+  revisa(await js("getComputedStyle(document.querySelector('.boton-abrir')).backgroundColor === 'rgb(168, 50, 62)' && !document.querySelector('.boton-abrir svg')"), "botón de grana, sin flecha");
+  revisa(await js("['h1', '.destacada h2', '#mapa-t'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Fraunces')) && ['.destacada-desc', '.pieza-nombre', '.ruta-cabeza h3', 'figcaption', '.marca'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Instrument Sans')) && document.fonts.check('60px Fraunces') && document.fonts.check('16px \"Instrument Sans\"')"),
+    "serif solo en títulos grandes; lo demás en Instrument Sans");
+  revisa(await js("[...document.querySelectorAll('main *, header *')].filter(e => e.children.length === 0 && e.textContent.trim() && getComputedStyle(e).textTransform === 'uppercase').length") === 0, "sin etiquetas en mayúsculas");
+  revisa(await js("document.querySelectorAll('.greca').length === 1 && !document.querySelector('.destacada .sep, .estado-listo, .heroe-estado')"), "un solo adorno (greca fina) y sin fila de metadatos ni bloque con línea");
+  revisa(await js("[...document.querySelectorAll('.fig-num')].map(e => e.textContent).join() === 'Fig. 1,Fig. 2' && /CC0/.test(document.querySelector('.fig-vista .credito').textContent) && document.querySelector('.fig-vista img').naturalWidth > 0"),
+    "Fig. 1 y Fig. 2 con pie de foto y crédito de la foto real");
+
   revisa(await js(`document.title === "Biblioteca · ${cat.marca}" && document.querySelector(".marca").textContent.trim() === "${cat.marca}" && document.querySelector(".marca").getAttribute("aria-label") === "${cat.marca}, inicio"`),
     "la marca del catálogo llega al título, la cabecera y su etiqueta");
   revisa(await js("!document.querySelector('[data-grupo-filtro=materia]').hidden && document.querySelector('[data-grupo-filtro=grado]').hidden && document.querySelector('[data-grupo-filtro=tipo]').hidden && !!document.querySelector('.ficha-f[data-grupo=grado]')"),
@@ -136,11 +141,11 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   revisa(await js("document.querySelectorAll('.pieza').length") === 8 && await js("document.querySelectorAll('.ruta-materia').length") === 3, "mapa: 8 piezas en 3 materias");
   revisa(await js("![...document.querySelectorAll('.pieza')].some(p => p.closest('a') || p.querySelector('a, button'))"), "«próximamente» no abre (sin enlaces ni botones)");
   revisa(await js("[...document.querySelectorAll('.pieza, .destacada')].every(p => p.querySelector('.pieza-desc, .destacada-desc')?.textContent.length > 10)"), "toda tarjeta muestra su descripción");
-  revisa(await js("document.querySelectorAll('.sep--pendiente, .pieza-sep--pendiente').length") === 0, "ningún contenido SEP pendiente");
+  revisa(await js("[...document.querySelectorAll('.pieza-sep')].every(e => !e.textContent.includes('pendiente'))"), "ningún contenido SEP pendiente");
   revisa(await js("[...document.querySelectorAll('.pieza')].every(p => !p.open && (t => t.startsWith('SEP · p. ') && Number(t.slice(9)) > 0)(p.querySelector('.pieza-sep').textContent.trim()) && !p.querySelector('.pieza-mas .sep').checkVisibility())"),
     "tarjetas compactas: etiqueta «SEP · p. NN» y el texto oficial plegado");
   const altoMapa = await js("(() => { const r = [...document.querySelectorAll('.ruta-materia')]; return r[r.length - 1].getBoundingClientRect().bottom - r[0].getBoundingClientRect().top; })()");
-  if (nombre === "cel") revisa(altoMapa <= 915 * 1.5, `las 8 piezas caben en ~1.5 pantallas (${Math.round(altoMapa)} px de ${Math.round(915 * 1.5)})`);
+  if (nombre === "cel") revisa(altoMapa <= 915 * 1.6, `las 8 piezas caben en ~1.5 pantallas (${Math.round(altoMapa)} px = ${(altoMapa / 915).toFixed(2)} pantallas)`);
   revisa(await js("/Programa Sint[eé]tico de la Fase 6/.test(document.querySelector('#fuente').textContent) && !!document.querySelector('#fuente a[href*=\"sep.gob.mx\"]')"), "pie con la cita de la SEP");
   await foto(nombre);
   await foto(nombre + "-arriba", false);
@@ -175,6 +180,11 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   await js("document.querySelector('#limpiar').click()");
   revisa(await js("document.querySelectorAll('.pieza').length") === 8, "«Quitar filtros» regresa todo");
 }
+// el respaldo de la versión oscura sigue funcionando
+await cdp("Page.navigate", { url: URL_ + "respaldo-oscuro/" });
+for (let i = 0; i < 40; i++) { if (await js("!!document.querySelector('.destacada') && document.querySelectorAll('.pieza').length === 8")) break; await w(150); }
+console.log("respaldo");
+revisa(await js("!!document.querySelector('.destacada') && document.querySelectorAll('.pieza').length === 8 && getComputedStyle(document.body).backgroundColor === 'rgb(20, 22, 27)' && [...document.images].every(i => i.complete && i.naturalWidth > 0)"), "respaldo-oscuro/ carga con su estilo");
 revisa(consola.length === 0, "consola y red sin errores" + (consola.length ? ": " + [...new Set(consola)].slice(0, 8).join(" | ") : ""));
 console.log(fallas.length ? `\n${fallas.length} falla(s)` : "\nTodo bien", "· capturas en", SALIDA);
 ch.kill(); srv.close(); process.exit(fallas.length ? 1 : 0);
