@@ -92,6 +92,7 @@
       <button id="b-guia" class="boton" type="button" aria-pressed="false">Guíame</button>
       <button id="b-luz" class="boton" type="button" aria-pressed="false">Prender luz</button>
       <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es"><span aria-hidden="true">ⓘ</span></button>
+      <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto"><span aria-hidden="true">✓</span></button>
       <button id="b-ocular" class="boton principal" type="button">Mirar por el ocular</button>
     </nav>
   </section>
@@ -171,6 +172,16 @@
       <button id="foto-cerrar" class="cerrar" type="button" aria-label="Cerrar la foto">×</button>
     </div>
   </section>
+
+  <!-- Ponte a prueba (estándar §6): 5 preguntas y un reto práctico con tiempo -->
+  <section id="prueba" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="prueba-titulo">
+    <div class="cajon-panel prueba-panel">
+      <h2 id="prueba-titulo">Ponte a prueba</h2>
+      <div id="prueba-cuerpo" class="prueba-cuerpo" aria-live="polite"></div>
+      <button id="prueba-cerrar" class="cerrar" type="button" aria-label="Cerrar Ponte a prueba">×</button>
+    </div>
+  </section>
+  <p id="reto-reloj" class="reto-reloj" hidden role="timer" aria-live="off">Reto · 2:00</p>
 
   <!-- sonido: arranca silenciado; siempre visible (vista normal y ocular) -->
   <button id="b-sonido" class="sonido-btn" type="button" aria-label="Activar sonido" data-activo="false" hidden>

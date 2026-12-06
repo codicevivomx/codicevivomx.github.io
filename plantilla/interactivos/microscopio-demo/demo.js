@@ -252,6 +252,8 @@ function moverPlatina(y) {
   if (tope !== null && Math.abs(antes - tope) > 1e-9) {           // llega al tope del tornillo
     vibrar(10);
     if (tope === max && objActual() >= 2) {                        // con 40× el objetivo toca la laminilla
+      if (RETO.activo) RETO.roto = true;
+      window.__sesion?.error("choque");
       aviso(`¡Alto! Con el ${OBJ[objActual()].aum}× usa solo el micrométrico: el objetivo tocó la laminilla.`);
       if (performance.now() - ultimoCrujido > 1200) { ultimoCrujido = performance.now(); sonar.crujido(); }
     }
@@ -683,6 +685,122 @@ function abrirGuia(v = true) {
   cambio();
 }
 
+// ---------------------------------------------------------------- Ponte a prueba (§6): 5 preguntas + reto práctico
+// [pregunta, opciones, índice de la correcta, explicación]
+const PREGUNTAS = [
+  ["¿Con qué objetivo se empieza siempre a observar?", ["40×", "4×", "100×", "10×"], 1,
+    "Con el 4× el campo es grande y es fácil encontrar la muestra; luego se sube de aumento."],
+  ["Con el objetivo de 40×, ¿qué tornillo usas para enfocar?", ["El macrométrico, rápido", "Los dos al mismo tiempo", "Solo el micrométrico", "Ninguno: ya queda enfocado"], 2,
+    "Con 40× el objetivo queda a menos de 1 mm de la laminilla: el macro la rompería. Solo el micro, despacio."],
+  ["¿Para qué sirve el diafragma?", ["Para subir la platina", "Para regular la luz y el contraste", "Para cambiar el aumento", "Para mover la laminilla"], 1,
+    "Abierto da más luz (imagen lavada); cerrado da más contraste y más profundidad de foco, pero menos luz."],
+  ["Si mueves la laminilla hacia la derecha, ¿hacia dónde se mueve la imagen en el ocular?", ["Hacia la izquierda", "Hacia la derecha", "Hacia arriba", "No se mueve"], 0,
+    "El microscopio invierte la imagen: todo se mueve al revés."],
+  ["¿Qué convierte el giro de los tornillos de enfoque en la subida de la platina?", ["El revólver", "El condensador", "La pinza", "La cremallera y el piñón"], 3,
+    "El piñón del eje de los tornillos empuja la cremallera de la platina, que sube por su guía."],
+];
+const PRUEBA = { i: 0, aciertos: 0 };
+const RETO = { activo: false, t0: 0, limite: 120000, roto: false, reloj: 0 };
+const mmss = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+function botonP(texto, f, principal = false) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "boton" + (principal ? " principal" : ""); b.textContent = texto;
+  b.addEventListener("click", f); return b;
+}
+function abrirPrueba(v = true, vista = "preguntas") {
+  $("prueba").hidden = !v;
+  if (!v) return;
+  if (vista === "preguntas") { PRUEBA.i = 0; PRUEBA.aciertos = 0; mostrarPregunta(); }
+  $("prueba-cerrar").focus();
+}
+function mostrarPregunta() {
+  const [q, ops, ok, exp] = PREGUNTAS[PRUEBA.i], c = $("prueba-cuerpo");
+  const num = document.createElement("p"); num.className = "prueba-num"; num.textContent = `Pregunta ${PRUEBA.i + 1} de ${PREGUNTAS.length}`;
+  const pq = document.createElement("p"); pq.className = "prueba-pregunta"; pq.textContent = q; pq.id = "prueba-q";
+  const lista = document.createElement("div"); lista.className = "prueba-ops"; lista.setAttribute("role", "group"); lista.setAttribute("aria-labelledby", "prueba-q");
+  const explica = document.createElement("p"); explica.className = "prueba-explica"; explica.hidden = true;
+  const botones = document.createElement("div"); botones.className = "prueba-botones";
+  ops.forEach((t, k) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "prueba-op"; b.textContent = t; b.dataset.k = String(k);
+    b.addEventListener("click", () => {
+      const bien = k === ok;
+      if (bien) PRUEBA.aciertos++;
+      window.__sesion?.pregunta(bien);
+      lista.querySelectorAll("button").forEach((x, j) => { x.disabled = true; if (j === ok) x.dataset.estado = "bien"; });
+      if (!bien) b.dataset.estado = "mal";
+      explica.textContent = (bien ? "¡Correcto! " : `No: es «${ops[ok]}». `) + exp;
+      explica.hidden = false;
+      const ultima = PRUEBA.i === PREGUNTAS.length - 1;
+      botones.replaceChildren(botonP(ultima ? "Ver resultado" : "Siguiente", () => { if (ultima) mostrarFinPreguntas(); else { PRUEBA.i++; mostrarPregunta(); } }, true));
+      botones.querySelector("button").focus();
+    });
+    lista.appendChild(b);
+  });
+  botones.append(botonP("Saltar al reto", mostrarReto));
+  c.replaceChildren(num, pq, lista, explica, botones);
+}
+function mostrarFinPreguntas() {
+  window.__sesion?.examen(PRUEBA.aciertos, PREGUNTAS.length);
+  const r = document.createElement("p"); r.className = "prueba-resultado"; r.textContent = `${PRUEBA.aciertos} de ${PREGUNTAS.length} bien`;
+  const t = document.createElement("p"); t.className = "prueba-explica";
+  t.textContent = PRUEBA.aciertos === PREGUNTAS.length ? "¡Perfecto! Ahora demuéstralo con el microscopio." : "Repasa con «Conocer las partes» o sigue con el reto práctico.";
+  const b = document.createElement("div"); b.className = "prueba-botones";
+  b.append(botonP("Reto práctico", mostrarReto, true), botonP("Repetir preguntas", () => abrirPrueba(true)));
+  $("prueba-cuerpo").replaceChildren(r, t, b);
+}
+function mostrarReto() {
+  const p = document.createElement("p"); p.className = "prueba-pregunta"; p.textContent = "Reto: enfoca la mejilla a 40× sin romper la laminilla en menos de 2 minutos.";
+  const t = document.createElement("p"); t.className = "prueba-explica";
+  t.textContent = "El microscopio empieza apagado, con el 4× y la platina abajo. Prende la luz, enfoca con 4×, sube a 10× y luego a 40×; con 40× usa solo el micrométrico.";
+  const b = document.createElement("div"); b.className = "prueba-botones";
+  b.append(botonP("Empezar reto (2 min)", empezarReto, true));
+  $("prueba-cuerpo").replaceChildren(p, t, b);
+}
+function empezarReto() {
+  abrirPrueba(false);
+  if (GUIA.activa) abrirGuia(false);
+  if (E.modo === "ocular") cerrarOcular(true);
+  Object.assign(E, INICIAL);
+  luzLED(false);
+  ponerMuestra("mejilla");
+  Object.assign(RETO, { activo: true, t0: performance.now(), roto: false });
+  $("reto-reloj").hidden = false;
+  clearInterval(RETO.reloj);
+  RETO.reloj = setInterval(() => {                      // el reloj corre aunque no se mueva nada
+    const quedan = RETO.limite - (performance.now() - RETO.t0);
+    $("reto-reloj").textContent = `Reto · ${mmss(Math.max(0, quedan))}`;
+    $("reto-reloj").classList.toggle("poco", quedan < 20000);
+    if (quedan <= 0) terminarReto(false, "Se acabó el tiempo (2 min). Recuerda: 4× para encontrar, 10× y luego 40× solo con el micrométrico.");
+  }, 250);
+  aviso("¡Reto! Enfoca la mejilla a 40× en menos de 2 minutos.");
+  cambio();
+}
+function revisarReto(s, vistas) {
+  if (!RETO.activo) return;
+  if (RETO.roto) { terminarReto(false, "Se rompió la laminilla: con el 40× subiste la platina hasta tocar el objetivo. Usa solo el micrométrico."); return; }
+  if (E.muestra === "mejilla" && E.laminilla !== false && E.luz && objActual() === 2 && s.desalineado < 0.05 && s.b > 0.3 && s.blur < 0.6 && vistas > 0)
+    terminarReto(true);
+}
+function terminarReto(ok, motivo = "") {
+  if (!RETO.activo) return;
+  const ms = performance.now() - RETO.t0;
+  RETO.activo = false;
+  clearInterval(RETO.reloj);
+  $("reto-reloj").hidden = true;
+  window.__sesion?.reto({ ok, ms: Math.round(ms), motivo: ok ? "logrado" : RETO.roto ? "rota" : "tiempo" });
+  const r = document.createElement("p"); r.className = "prueba-resultado"; r.textContent = ok ? `¡Lo lograste en ${mmss(ms)}!` : "Esta vez no";
+  const t = document.createElement("p"); t.className = "prueba-explica";
+  t.textContent = ok ? "Mejilla enfocada a 40× (400× en total) sin tocar la laminilla: núcleo azul y membrana delgada." : motivo;
+  const b = document.createElement("div"); b.className = "prueba-botones";
+  b.append(botonP("Repetir reto", empezarReto, true), botonP("Cerrar", () => abrirPrueba(false)));
+  if (window.__sesion) b.append(botonP("Resumen de la sesión", () => { abrirPrueba(false); if (typeof abrirResumen === "function") abrirResumen(true); }));
+  $("prueba-cuerpo").replaceChildren(r, t, b);
+  $("prueba").hidden = false;
+  b.querySelector("button").focus();
+  if (ok) vibrar(30);
+}
+$("b-prueba").addEventListener("click", () => abrirPrueba(true));
+$("prueba-cerrar").addEventListener("click", () => abrirPrueba(false));
+
 // «Dibujo ↔ Realista»: el mismo campo explorable con dos acabados (celulas.js / campo.js). Funciona en todas las muestras y
 // aumentos; el valor intermedio mezcla los dos.
 // Botón «Dibujo/Realista» de la fila: tocar cambia con un fundido corto; arrastrarlo de lado es el deslizador (mezcla).
@@ -883,6 +1001,7 @@ function pintarOculares() {
     vistas = oc.vistas;
   }
   actualizarBotonFoto();
+  revisarReto(s, vistas);
   evaluarPasos(s);
   guiaActual = GUIA.activa ? guiaDelPaso(s) : guia(vistas);
   $("o-revolver-2").classList.toggle("guiado", guiaActual.boton === "o-revolver-2");
@@ -1426,7 +1545,7 @@ if (captura) {
     paso: () => GUIA.paso,
     abrirGuia,
     modo: () => E.modo,
-    irA, abrirOcular, cerrarOcular, ponerMuestra, abrirCajon, modoConocer,
+    irA, abrirOcular, cerrarOcular, ponerMuestra, abrirCajon, modoConocer, abrirPrueba, empezarReto, reto: () => ({ ...RETO }),
     perilla(c) { const r = perillas[c].querySelector("svg").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; },
     orbitado: () => orbitado,
     DIR_PARTE,

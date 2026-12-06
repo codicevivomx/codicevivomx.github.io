@@ -633,6 +633,38 @@ if (!process.env.SOLO || process.env.SOLO === "recorrido") {
   res.push({ prueba: "recorrido: etiquetas que tocan la caja de su pieza (≤ 25 % permitido)", tapadas, ok: true });
   res.push({ prueba: "recorrido: errores en consola", ok: consola.filter((c) => c.startsWith("ERROR")).length === 0 });
 }
+// ---------------------------------------------------------------- C. Ponte a prueba (§6)
+if (!process.env.SOLO || process.env.SOLO === "prueba") {
+  MOVIL = true;
+  await abrir(412, 915, true, "index.html?captura=inicio");
+  await evalua("localStorage.removeItem('microscopio-sesion-v1')");
+  await abrir(412, 915, true, "index.html?captura=inicio");
+  await evalua("document.getElementById('b-prueba').click()"); await w(400);
+  await foto("cel-prueba-pregunta.png");
+  const correctas = [1, 2, 1, 0, 3];
+  for (const [i, k] of correctas.entries()) {
+    await evalua(`document.querySelector('#prueba-cuerpo .prueba-op[data-k="${i === 2 ? 0 : k}"]').click()`); await w(150);   // la 3.ª, mal a propósito
+    if (i === 2) await foto("cel-prueba-explica.png");
+    await evalua("document.querySelector('#prueba-cuerpo .prueba-botones .boton').click()"); await w(150);
+  }
+  const resultado = await evalua("document.querySelector('#prueba-cuerpo .prueba-resultado')?.textContent");
+  res.push({ prueba: "ponte a prueba: 5 preguntas con resultado", resultado, ok: resultado === "4 de 5 bien" });
+  // reto: logrado (estado puesto directo: mejilla, luz, 40× enfocado)
+  await evalua("__demo.empezarReto()"); await w(500);
+  const r0 = JSON.parse(await evalua("JSON.stringify({ reto: __demo.reto().activo, muestra: __demo.E.muestra, luz: __demo.E.luz, obj: __demo.E.rev, reloj: !document.getElementById('reto-reloj').hidden })"));
+  res.push({ prueba: "reto: empieza apagado, con 4× y la mejilla, con reloj", ...r0, ok: r0.reto && r0.muestra === "mejilla" && !r0.luz && r0.obj === 0 && r0.reloj });
+  await foto("cel-reto-reloj.png");
+  await evalua("(() => { const E = __demo.E; document.getElementById('b-luz').click(); E.intensidad = 0.5; E.rev = E.revVis = 2; E.platina = E.macroCrudo = 0; E.micro = 0; __demo.cambio(); })()"); await w(900);
+  const r1 = await evalua("document.querySelector('#prueba-cuerpo .prueba-resultado')?.textContent || ''");
+  res.push({ prueba: "reto: enfocar la mejilla a 40× → logrado con tiempo", resultado: r1, ok: /^¡Lo lograste en \d:\d\d!$/.test(r1) && !(await evalua("__demo.reto().activo")) });
+  await foto("cel-reto-logrado.png");
+  // reto: se rompe la laminilla (macro hacia arriba con 40×)
+  await evalua("__demo.empezarReto()"); await w(400);
+  await evalua("(() => { const E = __demo.E; E.rev = E.revVis = 2; E.platina = E.macroCrudo = 0.0004; E.micro = 0; __demo.cambio(); __demo.irA('tornillos', true); })()"); await w(500);
+  const pm = await puntoDe("macro"); await arrastrar(pm.x, pm.y, 0, -60, 6, 500); await w(500);
+  const r2 = await evalua("document.querySelector('#prueba-cuerpo .prueba-resultado')?.textContent || ''");
+  res.push({ prueba: "reto: chocar con 40× rompe la laminilla → no logrado, repetir", resultado: r2, repetir: await evalua("[...document.querySelectorAll('#prueba-cuerpo .boton')].some((b) => b.textContent === 'Repetir reto')"), ok: r2 === "Esta vez no" });
+}
 for (const r of res) console.log("PRUEBA", JSON.stringify(r));
 if (consola.length) console.log("consola:", [...new Set(consola)].join(" | "));
 ws.close(); ch.kill(); srv.close(); process.exit(0);

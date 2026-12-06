@@ -162,6 +162,11 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   a 4×, quitar la laminilla (botón; desaparece en el 3D y el campo queda vacío), limpiar el ocular (botones «Papel para
   lentes» y «Con el dedo»), bajar la luz y apagar. El dedo es el error: deja una mancha de huella borrosa en el campo
   (`manchaDedo` en `campo.js`) hasta limpiarla con papel; el papel también quita el polvo del modo Realista.
+- Ponte a prueba (6 dic, estándar §6): botón ✓ junto a ⓘ. 5 preguntas de opción múltiple (`PREGUNTAS` en `demo.js`),
+  cada una con explicación al contestar; al final, «N de 5 bien» y opción de repetir. Luego el reto: «Enfoca la mejilla
+  a 40× sin romper la laminilla en menos de 2 min» (empieza apagado, en 4×, con la mejilla; reloj abajo, arriba de la
+  pista). Se logra con luz, 40×, centrado y enfocado; subir la platina al tope con 40× la rompe → «Esta vez no» con el
+  motivo y «Repetir reto».
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
   aumento) abre la tarjeta «Así se ve en la vida real»: foto, muestra · aumento · tinción, nota de la tinción y crédito.
   Esc, × o tocar fuera la cierran. Sirvieron de referencia de color para el modo Realista. Fotos en

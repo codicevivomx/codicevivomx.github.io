@@ -275,6 +275,25 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 #o-estilo[aria-disabled="true"] { opacity: .6; }
 .laminilla-ve dd { margin: 0; color: var(--tinta-2); }
 .cajon .cerrar { top: 12px; right: 12px; }
+/* Ponte a prueba */
+.prueba-cuerpo { display: grid; gap: 10px; }
+.prueba-num { margin: 0; font-size: 13px; font-weight: 700; color: var(--anil); font-variant-numeric: tabular-nums; }
+.prueba-pregunta { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; }
+.prueba-ops { display: grid; gap: 8px; }
+.prueba-op { min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--linea); background: transparent; color: inherit;
+  font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+.prueba-op[data-estado="bien"] { background: var(--anil); border-color: var(--anil); color: var(--crema); }   /* --crema es el contrario de --anil en los dos temas */
+.prueba-op[data-estado="mal"] { box-shadow: inset 0 0 0 2px var(--coral); }
+.prueba-op:disabled { cursor: default; }
+.prueba-explica { margin: 0; font-size: 14px; line-height: 1.4; color: var(--tinta-2); }
+.prueba-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.prueba-botones .boton { min-height: 46px; padding: 0 16px; }
+.prueba-resultado { margin: 0; font-size: 22px; font-weight: 800; }
+.reto-reloj { position: fixed; bottom: calc(var(--abajo) + 176px); left: 50%; transform: translateX(-50%); z-index: 60; margin: 0; padding: 6px 14px; border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--linea); box-shadow: var(--sombra); font-size: 15px; font-weight: 800;
+  font-variant-numeric: tabular-nums; pointer-events: none; }
+.reto-reloj.poco { box-shadow: 0 0 0 2px var(--coral); }
+@media (min-aspect-ratio: 1/1) { .reto-reloj { bottom: 56px; left: calc(50% - 170px); } }   /* arriba de la pista, sin tapar el título ni el sonido */
 .barra-fila { display: flex; align-items: center; gap: 8px; margin-top: 8px; pointer-events: auto; }
 .barra-fila .tema-sel { margin-top: 0; }
 .barra-fila .laminilla-btn { margin-top: 0; min-width: 0; }
@@ -292,7 +311,7 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 
 /* ---- vuelta de usabilidad en el cel (4 dic) — sin colores nuevos: solo variables del tema ---- */
 /* Usar / Conocer: ⓘ junto a Guíame y la luz; en «Conocer» una banda dice qué hacer y cómo volver */
-.acciones { grid-template-columns: 1fr 1fr 56px; }
+.acciones { grid-template-columns: 1fr 1fr 56px 56px; }
 .boton.conocer { padding: 0; font-size: 26px; font-weight: 400; }
 .boton.conocer[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--anil); }
 .zona-conocer { position: absolute; left: 12px; right: 12px; bottom: calc(var(--abajo) + 134px); z-index: 3;
@@ -339,7 +358,8 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 @media (min-aspect-ratio: 1/1) {
   .zona-conocer, .zona-conocer:has(.ficha:not([hidden])) { left: auto; right: 20px; width: 300px; top: 168px; bottom: auto; }
   .escena .ficha { top: auto; width: auto; max-height: calc(100vh - 380px); box-shadow: none; }
-  .acciones { grid-template-columns: 1fr 1fr 56px; }
+  .acciones { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 52px 52px; }   /* 4 botones en el panel de 340 px */
+  .acciones > .boton { padding-left: 8px; padding-right: 8px; }
 }
 .o-3d .o-aviso { top: 8px; }
 .perilla .cuerpo { fill: var(--anil-suave); }
