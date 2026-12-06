@@ -67,6 +67,13 @@ export const sonar = {
     tono(t, { f: 180, dur: 0.05, gan: 0.25 });
     golpe(t + 0.012, { f: 4200, q: 4, dur: 0.012, gan: 0.2 });
   },
+  pinza() {                    // la pinza de resorte regresa y golpea la mordaza: clic metálico
+    if (!listo()) return; anotar("pinza");
+    const t = ctx.currentTime;
+    golpe(t, { f: 3000, q: 4, dur: 0.02, gan: 0.5 });
+    tono(t, { f: 1250, dur: 0.07, gan: 0.12, forma: "triangle" });
+    golpe(t + 0.02, { f: 5200, q: 5, dur: 0.01, gan: 0.15 });
+  },
   vidrio() {                   // laminilla de vidrio que se apoya sobre la platina de metal
     if (!listo()) return; anotar("vidrio");
     const t = ctx.currentTime;

@@ -70,7 +70,8 @@ const E = {
   mancha: false,              // huella del dedo en la lente: imagen con una mancha borrosa hasta limpiarla
 };
 const INICIAL = { luz: false, intensidad: 0.3, diafragma: 0.5, rev: 0, revVis: 0, revVel: 0, revT: 0, revInicio: 0, platina: -0.01, micro: 0,
-  carroX: 0, carroY: 0, arrastrandoRev: false, macroCrudo: -0.01, revClic: true, laminilla: true, mancha: false };
+  carroX: 0, carroY: 0, arrastrandoRev: false, macroCrudo: -0.01, revClic: true, laminilla: true, mancha: false,
+  pinza: 0, pinzaVuelve: false, lam: 0, pendiente: null };   // pinza: 0 cerrada … 1 abierta (en su tope); lam: 0 en la platina … 1 afuera
 const objActual = () => ((Math.round(E.rev) % 4) + 4) % 4;
 
 // ---------------------------------------------------------------- controles directos y sus zonas de toque
@@ -84,7 +85,33 @@ const CONTROLES = {
   diafragma: { nodo: "micro_diafragma_palanca", zonas: [[0.017, 0, 0.027, 0.017]] },
   intensidad: { nodo: "micro_perilla_luz", zonas: [[0.007, 0, 0, 0.022]] },
   interruptor: { nodo: "micro_interruptor", zonas: [[0.004, 0, 0, 0.021]] },
+  pinza: { nodo: "micro_pinza", zonas: [[-0.0045, 0, 0.014, 0.008]] },                          // el brazo curvo de la pinza
+  laminilla: { nodo: "micro_laminilla", zonas: [[0.031, 0.0007, 0, 0.009], [-0.031, 0.0007, 0, 0.009]] },   // sus orillas
 };
+// §12: la laminilla se quita y se pone con la mano. La pinza gira sobre su resorte (abre hasta su tope y ahí se queda);
+// con la pinza abierta, la laminilla se desliza por una orilla hacia el frente (o hacia adentro para ponerla).
+const PINZA_ANG = 0.9, LAM_Z = 0.062, LAM_CENTRO = 0.016;          // rad · m hacia el frente · media zona de la muestra (no se toca)
+// afuera = hacia el frente de la platina (hacia quien la usa): por ahí no hay nada en el camino (§11)
+const laminillaMovible = () => E.pinza > 0.5 || E.lam > 0 || !E.laminilla;
+function vectorMano(c) {              // px de pantalla por unidad (0…1) de la pinza o la laminilla, donde están ahora
+  const k = c === "pinza" ? E.pinza : E.lam, h = 0.05, k0 = Math.min(k, 1 - h);
+  const a = puntoMano(c, k0).project(camara), b = puntoMano(c, k0 + h).project(camara);
+  const r = renderer.domElement.getBoundingClientRect();
+  return { vx: (b.x - a.x) / 2 * r.width / h, vy: -(b.y - a.y) / 2 * r.height / h };
+}
+function avance(c, dx, dy) {          // cuánto avanza con el arrastre (px → 0…1), según cómo se ve en pantalla
+  const { vx, vy } = vectorMano(c), n2 = vx * vx + vy * vy;
+  return n2 < 1 ? 0 : (dx * vx + dy * vy) / n2;
+}
+function puntoMano(c, k) {            // punto del mundo que lleva la mano: la punta de la pinza o el centro de la laminilla
+  const n = c === "pinza" ? partes.micro_pinza : partes.micro_laminilla;
+  if (c === "pinza") {
+    const q = n.userData.q0.clone().multiply(qTmp.setFromAxisAngle(EJE_Y, k * PINZA_ANG));
+    return n.parent.localToWorld(new THREE.Vector3(-0.0085, 0, 0.022).applyQuaternion(q).add(n.position));
+  }
+  return n.parent.localToWorld(n.userData.p0.clone().setZ(n.userData.p0.z + k * LAM_Z));
+}
+let avisoPinza = 0;
 const CON_INERCIA = new Set(["macro", "micro", "carroX", "carroY", "diafragma", "intensidad"]);
 
 function arrastrarControl(c, dx, dy) {          // dx, dy: px desde el último movimiento
@@ -100,6 +127,15 @@ function arrastrarControl(c, dx, dy) {          // dx, dy: px desde el último m
   else if (c === "carroY") { E.carroY = limitar(E.carroY + dx * 0.0001, -CARRO_Y, CARRO_Y); limitarCarro(); }
   else if (c === "diafragma") E.diafragma = limitar(E.diafragma + dx / 160, 0, 1);
   else if (c === "intensidad") E.intensidad = limitar(E.intensidad - dy / 160, 0, 1);
+  else if (c === "pinza") { E.pinzaVuelve = false; E.pinza = limitar(E.pinza + avance("pinza", dx, dy), 0, 1); }
+  else if (c === "laminilla") {
+    if (E.pinza < 0.5) {               // con la pinza cerrada la laminilla no se mueve
+      if (performance.now() - avisoPinza > 3000) { avisoPinza = performance.now(); aviso("Primero abre la pinza: arrástrala hasta su tope."); }
+    } else {
+      E.lam = limitar(E.lam + avance("laminilla", dx, dy), 0, 1);
+      if (E.lam > 0.02 && E.laminilla) E.laminilla = false;          // ya no está sobre el orificio: el campo se queda sin muestra
+    }
+  }
   cambio();
 }
 
@@ -225,7 +261,10 @@ function actualizarModelo() {
   if (partes.micro_pinon) partes.micro_pinon.rotation.x = ((E.platina + E.micro) / 0.01) * Math.PI * 2;   // piñón: 10 mm de cremallera por vuelta
   partes.micro_revolver.quaternion.copy(partes.revolver0).multiply(qTmp.setFromAxisAngle(EJE_Y, -E.revVis * Math.PI / 2));
   partes.micro_carro.position.set(E.carroX, 0, -E.carroY);
-  partes.micro_laminilla.visible = E.laminilla;
+  const lm = partes.micro_laminilla, pz = partes.micro_pinza;
+  lm.userData.p0 ||= lm.position.clone(); pz.userData.q0 ||= pz.quaternion.clone();
+  lm.position.z = lm.userData.p0.z + E.lam * LAM_Z;                               // afuera: en la orilla del frente de la platina
+  pz.quaternion.copy(pz.userData.q0).multiply(qTmp.setFromAxisAngle(EJE_Y, E.pinza * PINZA_ANG));
   partes.micro_carro_perilla_x.rotation.y = (E.carroX / 0.004) * Math.PI * 2;
   partes.micro_carro_perilla_y.rotation.y = (E.carroY / 0.004) * Math.PI * 2;
   partes.micro_diafragma_palanca.rotation.y = (E.diafragma - 0.5) * 1.1;
@@ -501,8 +540,9 @@ function sincronizarUI() {
   $("ocular-info").textContent = `Objetivo ${o.aum}× · aumento total ${o.aum * 10}×`;
   $("o-aumento-txt").textContent = `${o.aum}×`;
   $("o-aumento").setAttribute("aria-label", `Objetivo ${o.aum}× (aumento total ${o.aum * 10}×): toca para girar el revólver`);
-  $("b-laminilla").textContent = `Laminilla: ${MUESTRAS[E.muestra].corto}`;
-  $("o-laminilla-txt").textContent = MUESTRAS[E.muestra].corto;
+  $("b-laminilla").textContent = E.laminilla ? `Laminilla: ${MUESTRAS[E.muestra].corto}` : "Sin laminilla";
+  $("o-laminilla-txt").textContent = E.laminilla ? MUESTRAS[E.muestra].corto : "Ninguna";
+  $("o-lam-mano").textContent = E.laminilla ? "Quitar la laminilla" : "Poner la laminilla";
   for (const id of ["b-laminilla", "o-laminilla"]) $(id).setAttribute("aria-label", `Cambiar laminilla (ahora: ${MUESTRAS[E.muestra].nombre})`);
   sincronizarOjo();
   sincronizarPerillas();
@@ -548,7 +588,7 @@ function ponerMuestra(id) {
   if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); }
   if (animandoRev()) terminarGiro();
   E.muestra = id;
-  E.laminilla = true;
+  E.laminilla = true; E.lam = 0; E.pinza = 0; E.pinzaVuelve = false; E.pendiente = null;
   sonar.vidrio();                    // la laminilla se apoya en la platina
   muestra(id);
   centrarMuestra();
@@ -581,7 +621,7 @@ function llenarCajon() {
       for (const [t, d] of m.tejidos) { const li = document.createElement("li"), bb = document.createElement("b"); bb.textContent = t; li.append(bb, ` ${d}`); ul.appendChild(li); }
       b.appendChild(ul);
     }
-    b.addEventListener("click", () => { ponerMuestra(id); abrirCajon(false); });
+    b.addEventListener("click", () => elegirMuestra(id));
     lista.appendChild(b);
   }
 }
@@ -602,6 +642,9 @@ function estadoOptico() {
 // guía: qué control conviene mover y hacia dónde (sentido: +1 arriba/derecha, −1 abajo/izquierda)
 function guia(celulasVistas = 1) {
   const s = estadoOptico();
+  if (!E.laminilla) return E.pinza < 0.5
+    ? { control: "pinza", sentido: 1, texto: "No hay laminilla en la platina: abre la pinza del carro arrastrándola hasta su tope." }
+    : { control: "laminilla", sentido: -1, texto: "Ahora desliza la laminilla por una orilla hasta el centro de la platina." };
   if (!E.luz) return { control: "interruptor", sentido: 0, texto: "Está oscuro: toca el interruptor para prender la luz." };
   if (s.desalineado > 0.3) return { control: null, texto: "El revólver no está en posición: gíralo hasta que encaje." };
   if (s.b < 0.3) return { control: "intensidad", sentido: 1, texto: "Muy oscuro: sube la intensidad de la luz." };
@@ -611,7 +654,6 @@ function guia(celulasVistas = 1) {
     return { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: s.foco < 0 ? "Borroso: gira el macrométrico para subir la platina." : "Borroso: gira el macrométrico para bajar la platina." };
   }
   if (s.blur > 0.6) return { control: "micro", sentido: s.foco < 0 ? 1 : -1, texto: "Casi: afina despacio con el micrométrico." };
-  if (!E.laminilla) return { control: null, texto: "No hay laminilla en la platina: elige una en el cajón de laminillas." };
   if (E.mancha) return { control: null, texto: "Hay una mancha borrosa: es grasa del dedo en la lente. Límpiala con papel para lentes." };
   if (celulasVistas === 0) return { control: null, texto: "Solo se ve vidrio: arrastra la imagen para mover la laminilla." };
   if (E.diafragma > 0.85) return { control: "diafragma", sentido: -1, texto: "Se ve lavado: cierra un poco el diafragma para ver los bordes." };
@@ -637,8 +679,8 @@ const PASOS = [
     hecho: () => E.platina <= -0.008 },
   { titulo: "Regresa a 4×", corto: "4×", texto: "Gira el revólver hasta el 4× (el más corto): así el siguiente empieza bien y nada choca.", control: "revolver",
     sentido: () => 1, hecho: (s) => objActual() === 0 && s.desalineado < 0.05 },
-  { titulo: "Quita la laminilla", corto: "Quitar", texto: "Abre la pinza y quita la laminilla tomándola por las orillas.", control: null,
-    acciones: [["Quitar la laminilla", () => quitarLaminilla()]], hecho: () => !E.laminilla },
+  { titulo: "Quita la laminilla", corto: "Quitar", texto: "Abre la pinza hasta su tope y saca la laminilla tomándola por una orilla.",
+    control: () => (E.pinza < 0.5 && E.laminilla ? "pinza" : "laminilla"), sentido: () => 1, hecho: () => !E.laminilla },
   { titulo: "Limpia el ocular", corto: "Limpiar", texto: "Limpia la lente del ocular con papel para lentes (nunca con el dedo ni con la ropa).", control: null,
     acciones: [["Papel para lentes", () => limpiarOcular()], ["Con el dedo", () => tocarLente()]], hecho: () => !E.polvo && !E.mancha },
   { titulo: "Baja la luz", corto: "Luz baja", texto: "Baja la intensidad de la luz hasta el mínimo antes de apagar.", control: "intensidad", sentido: () => -1,
@@ -646,7 +688,54 @@ const PASOS = [
   { titulo: "Apaga", corto: "Apagar", texto: "Apaga el microscopio con el interruptor.", control: "interruptor", sentido: () => 0, hecho: () => !E.luz },
 ];
 // cuidar: quitar la laminilla, limpiar la lente (papel para lentes) o el error de tocarla con el dedo
-function quitarLaminilla() { if (!E.laminilla) return; E.laminilla = false; sonar.vidrio(); vibrar(10); cambio(); }
+function quitarLaminilla() {         // Controles alternativos: lo mismo que con la mano
+  if (!E.laminilla && E.lam === 1) return;
+  E.laminilla = false; E.lam = 1; E.pinza = 0; E.pinzaVuelve = false;
+  laminillaAfuera();
+  sonar.vidrio(); vibrar(10); cambio();
+}
+function ponerLaminilla() {
+  if (E.laminilla) return;
+  E.lam = 0; E.pinza = 0; E.pinzaVuelve = false;
+  laminillaPuesta();
+  cambio();
+}
+function laminillaAfuera() {          // la laminilla quedó afuera: si se eligió otra en el cajón, ahora se toma esa
+  if (E.pendiente && E.pendiente !== E.muestra) { E.muestra = E.pendiente; muestra(E.muestra); marcarCajon(); ponerEstilo(ESTILO.v); }
+  E.pendiente = null;
+}
+function laminillaPuesta() {          // la laminilla llegó al centro de la platina
+  E.laminilla = true; E.lam = 0;
+  sonar.vidrio(); vibrar(10);
+  centrarMuestra();
+}
+function soltarLaminilla() {          // al soltar a medio camino: se va al lado más cercano
+  if (E.lam >= 0.5) { E.lam = 1; E.laminilla = false; laminillaAfuera(); sonar.vidrio(); }
+  else { laminillaPuesta(); }
+  cambio();
+}
+function soltarPinza() {              // en su tope se queda abierta; antes del tope, el resorte la regresa (clic al llegar)
+  if (E.pinza > 0.85) { E.pinza = 1; vibrar(8); }
+  else if (E.pinza > 0) E.pinzaVuelve = true;
+  cambio();
+}
+function elegirMuestra(id) {          // cajón: la laminilla se cambia con la mano (o con Controles alternativos)
+  abrirCajon(false);
+  if (id === E.muestra && E.laminilla) return;
+  if (!E.laminilla && E.lam === 1) {  // no hay laminilla puesta: la nueva queda lista afuera, para ponerla
+    E.pendiente = id; laminillaAfuera();
+    aviso(`Pon la laminilla de ${MUESTRAS[id].corto.toLowerCase()}: abre la pinza y deslízala por una orilla hasta el centro.`);
+  } else {
+    E.pendiente = id;
+    aviso(`Para cambiarla: abre la pinza y saca la laminilla por una orilla; luego pon la de ${MUESTRAS[id].corto.toLowerCase()}.`);
+  }
+  if (E.modo === "ocular") cerrarOcular();
+  else irA("platina");
+  cambio();
+}
+function marcarCajon() {
+  document.querySelectorAll("#cajon [data-muestra]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.muestra === E.muestra)));
+}
 function limpiarOcular() {
   const habia = E.polvo || E.mancha;
   E.polvo = false; E.mancha = false;
@@ -684,7 +773,8 @@ function guiaDelPaso(s) {           // la guía coral sigue al paso actual
   if (!p) return { control: null, texto: "¡Listo! Usaste el microscopio como en el laboratorio." };
   const enOcular = E.modo === "ocular";
   if (enOcular && p.control === "revolver") return { control: null, boton: "o-revolver-2", texto: `Paso ${GUIA.paso + 1} de ${PASOS.length} · Toca «Girar revólver».` };
-  return { control: p.control, sentido: p.sentido?.(s) ?? 0, texto: enOcular ? `Paso ${GUIA.paso + 1} de ${PASOS.length} · ${p.texto}` : p.texto };
+  const control = typeof p.control === "function" ? p.control(s) : p.control;
+  return { control, sentido: p.sentido?.(s) ?? 0, texto: enOcular ? `Paso ${GUIA.paso + 1} de ${PASOS.length} · ${p.texto}` : p.texto };
 }
 function cerrarGuiaLista() {          // «¡Listo!» ya se leyó: la caja se va y el microscopio queda libre
   GUIA.tListo = null;
@@ -702,7 +792,7 @@ function abrirGuia(v = true) {
   GUIA.paso = 0;
   GUIA.marcados = 0;
   GUIA.usado = {};
-  if (v && !E.laminilla) { E.laminilla = true; sonar.vidrio(); }     // empezar otra vez: la laminilla regresa a la platina
+  if (v && !E.laminilla) { E.laminilla = true; E.lam = 0; E.pinza = 0; E.pendiente = null; sonar.vidrio(); }     // empezar otra vez: la laminilla regresa a la platina
   $("pasos").hidden = !v;
   $("b-guia").setAttribute("aria-pressed", String(v));
   if (v) { $("ficha").hidden = true; $("pista").hidden = true; }
@@ -741,6 +831,7 @@ function abrirResumen(v = true) {
     ["Pasos de Guíame completados", String(d.pasos)],
     ["Choques del objetivo con la laminilla", String(d.errores.choque || 0)],
     ["Manchas en la lente (dedo)", String(d.errores.mancha || 0)],
+    ["Huellas en la muestra (laminilla por el centro)", String(d.errores.huella || 0)],
     ["Forzar el tornillo en el tope", String(d.errores.tope || 0)],
     ["Preguntas contestadas bien", `${d.preguntas.bien} de ${d.preguntas.total}`],
     ["Último examen (5 preguntas)", ult ? `${ult.bien} de ${ult.de}` : "—"],
@@ -1079,9 +1170,11 @@ function pintarOculares() {
   guiaActual = GUIA.activa ? guiaDelPaso(s) : guia(vistas);
   $("o-revolver-2").classList.toggle("guiado", guiaActual.boton === "o-revolver-2");
   $("o-pista-guia").textContent = guiaActual.texto;
+  PISTA.base ??= $("pista").textContent;
+  $("pista").textContent = !E.laminilla && !GUIA.activa ? guiaActual.texto : PISTA.base;   // sin laminilla: la pista dice qué hacer
   $("mini").setAttribute("aria-label", "Ocular en vivo: " + guiaActual.texto + " Toca para verlo grande.");
   for (const [c, r] of Object.entries(realces)) {
-    const ver = (E.modo === "ocular" || (GUIA.activa && E.modo === "normal")) && c === guiaActual.control;
+    const ver = (E.modo === "ocular" || (E.modo === "normal" && (GUIA.activa || !E.laminilla))) && c === guiaActual.control;
     for (const m of r.mallas) m.visible = ver;
   }
   const pg = E.modo === "ocular" ? PERILLA_DE[guiaActual.control] : null;   // también en «Controles alternativos»
@@ -1089,13 +1182,14 @@ function pintarOculares() {
 }
 
 // flecha curva sobre el control resaltado, con el sentido de giro (solo en la vista del ocular)
+const PISTA = { base: null };
 const VERTICAL = new Set(["macro", "micro", "intensidad"]);
 function colocarFlecha() {
   const g = guiaActual;
   const flecha = E.modo === "ocular" ? $("flecha") : $("flecha-n");
   const otra = E.modo === "ocular" ? $("flecha-n") : $("flecha");
   otra.hidden = true;
-  const ver = E.modo === "ocular" || (E.modo === "normal" && GUIA.activa);
+  const ver = E.modo === "ocular" || (E.modo === "normal" && (GUIA.activa || !E.laminilla));
   if (!ver || !g.control || !zonas.length || $("alternativos")?.open) { flecha.hidden = true; return; }
   const z = zonas.find((x) => x.userData.control === g.control && x.getWorldPosition(new THREE.Vector3()).x >= 0) || zonas.find((x) => x.userData.control === g.control);
   const v = z.getWorldPosition(new THREE.Vector3()).project(camara);
@@ -1126,9 +1220,13 @@ function controlEn(ev) {
   rayo(ev);
   const m = ray.intersectObjects(tocables, false)[0];
   const p = m && parteDe(m.object);
-  if (p && CONTROL_DE_NODO[p]) return CONTROL_DE_NODO[p];
+  if (p === "micro_laminilla" && laminillaMovible()) {
+    const x = partes.micro_laminilla.worldToLocal(m.point.clone()).x;
+    return Math.abs(x) < LAM_CENTRO ? "huella" : "laminilla";
+  }
+  if (p && p !== "micro_laminilla" && CONTROL_DE_NODO[p]) return CONTROL_DE_NODO[p];
   if (p && p.startsWith("micro_objetivo")) return "revolver";
-  const h = ray.intersectObjects(zonas, false)[0];
+  const h = ray.intersectObjects(zonas, false).find((x) => x.object.userData.control !== "laminilla" || laminillaMovible());
   return h ? h.object.userData.control : null;
 }
 function parteEn(ev) {
@@ -1147,6 +1245,10 @@ function conectarToques() {
     if (gesto) return;                     // otro dedo mientras ya hay un gesto: se ignora
     gesto = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, ux: ev.clientX, uy: ev.clientY, t: performance.now(), tu: performance.now(), vx: 0, vy: 0, control, movio: false };
     if (control === "macro") E.macroCrudo = E.platina;
+    if (control === "huella") {          // por el centro: el dedo deja huellas en la muestra
+      aviso("Tómala por las orillas para no dejar huellas en la muestra.");
+      window.__sesion?.error("huella");
+    }
     inercia = null;
     if (control || E.modo === "ocular") controles.enabled = false;
     if (control) {
@@ -1173,6 +1275,8 @@ function conectarToques() {
     gesto = null;
     controles.enabled = E.modo === "normal";
     if (g.control === "revolver") { E.arrastrandoRev = false; if (g.movio) encajarRevolver(); }
+    if (g.control === "pinza") { if (g.movio) soltarPinza(); else if (E.pinza > 0) { E.pinzaVuelve = true; cambio(); } }   // tocarla abierta: se suelta
+    if (g.control === "laminilla" && g.movio && E.pinza >= 0.5) soltarLaminilla();
     window.__registro?.push({ control: g.control, ms: Math.round(performance.now() - g.t), desde_ultimo: Math.round(performance.now() - g.tu), v: +Math.hypot(g.vx, g.vy).toFixed(3), movio: g.movio });
     if (g.movio) {
       if (g.control && CON_INERCIA.has(g.control) && performance.now() - g.tu < 80 && Math.hypot(g.vx, g.vy) > 0.05) {
@@ -1565,6 +1669,11 @@ function iniciar() {
       sincronizarUI();
       pintarOculares();
     }
+    if (E.pinzaVuelve) {                 // el resorte regresa la pinza; al llegar, clic contra la laminilla (o la mordaza)
+      E.pinza = Math.max(0, E.pinza - dt / 160);
+      if (E.pinza === 0) { E.pinzaVuelve = false; sonar.pinza(); vibrar(12); }
+      actualizarModelo(); sucio3d = true;
+    }
     if (viaje) sucio3d = true;
     if (E.modo === "ocular" && guiaActual.control && realces[guiaActual.control] && t - tPulso > 66) {   // el realce coral pulsa (≈ 15 cuadros/s)
       tPulso = t;
@@ -1610,6 +1719,7 @@ addEventListener("keydown", (e) => {                  // teclado en el recorrido
 });
 for (const id of ["b-luz", "o-luz"]) $(id).addEventListener("click", () => luz());
 $("o-revolver").addEventListener("click", siguienteObjetivo);
+$("o-lam-mano").addEventListener("click", () => (E.laminilla ? quitarLaminilla() : ponerLaminilla()));
 $("o-revolver-2")?.addEventListener("click", siguienteObjetivo);
 $("o-aumento").addEventListener("click", siguienteObjetivo);
 $("b-ocular").addEventListener("click", () => abrirOcular());
@@ -1657,7 +1767,9 @@ if (captura) {
     paso: () => GUIA.paso,
     abrirGuia,
     modo: () => E.modo,
-    irA, abrirOcular, cerrarOcular, ponerMuestra, abrirCajon, modoConocer, abrirPrueba, empezarReto, reto: () => ({ ...RETO }), abrirResumen, aviso,
+    irA, abrirOcular, cerrarOcular, ponerMuestra, abrirCajon, modoConocer, abrirPrueba, empezarReto, reto: () => ({ ...RETO }), abrirResumen, aviso, vectorMano,
+    cambioRapido: () => { quitarLaminilla(); ponerLaminilla(); },   // lo mismo que los dos toques de Controles alternativos
+    quitarLaminilla, ponerLaminilla,
     sesion: () => JSON.parse(JSON.stringify(sesion.datos())),
     perilla(c) { const r = perillas[c].querySelector("svg").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; },
     orbitado: () => orbitado,

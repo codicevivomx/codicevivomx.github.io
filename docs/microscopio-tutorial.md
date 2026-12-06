@@ -179,6 +179,17 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   guía, el aviso va arriba (sobre el título y los chips, a la izquierda del mini ocular) con ×; con la guía, dentro de su caja
   bajo el paso (la guía manda); en el ocular, bajo la indicación. Duran 4 s y se van solos; al entrar o salir del ocular se
   limpian. «¡Listo!» de Guíame se cierra solo a los 4 s.
+- Laminilla con la mano (7 dic, §12): la pinza del carro es un control (`pinza`): se abre arrastrándola (gira sobre su
+  resorte, 0.9 rad hacia el frente, lejos de la laminilla). Si se suelta antes de su tope, el resorte la regresa con clic
+  (`sonar.pinza`) y vibración; en su tope (> 85 %) se queda abierta y un toque la suelta. Con la pinza abierta, la laminilla
+  (control `laminilla`, zonas en sus orillas) se desliza hacia el frente de la platina (6.2 cm; por ahí no hay nada en el
+  camino, §11) y, al soltarla, se va al lado más cercano: afuera (sin laminilla) o al centro (puesta, con vidrio). Con la pinza
+  cerrada no se agarra (arrastrar gira la cámara). Tocarla por el centro avisa «Tómala por las orillas…» y cuenta como error
+  «huella» (fila nueva en el Resumen). Paso 9 de Guíame: sin botón; la guía señala la pinza y luego la laminilla. Cajón: elegir
+  otra muestra la deja pendiente (aviso: sácala y pon la nueva); desde el ocular regresa al microscopio. Al sacarla, la que
+  queda afuera ya es la elegida. «Quitar / Poner la laminilla» solo en Controles alternativos. Sin laminilla: el chip dice
+  «Sin laminilla» (en el ocular «Ninguna»), el campo queda vacío y la pista (también sin Guíame) dice qué hacer. Decisión: al
+  abrir la página la laminilla sigue puesta (Guíame no cambia); se pone con la mano solo cuando falta.
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
   aumento) abre la tarjeta «Así se ve en la vida real»: foto, muestra · aumento · tinción, nota de la tinción y crédito.
   Esc, × o tocar fuera la cierran. Sirvieron de referencia de color para el modo Realista. Fotos en

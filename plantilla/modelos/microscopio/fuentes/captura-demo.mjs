@@ -208,9 +208,25 @@ await evalua("(() => { __demo.E.rev = __demo.E.revVis = 0; __demo.cambio(); })()
 const accionesPaso = async () => JSON.parse(await evalua("JSON.stringify([...document.querySelectorAll('#paso-acciones button')].map((b) => b.textContent))"));
 const tocarAccion = (t) => evalua(`[...document.querySelectorAll('#paso-acciones button')].find((b) => b.textContent === ${JSON.stringify(t)}).click()`);
 const acc1 = await accionesPaso();
-res.push({ prueba: "cuidar: paso «Quita la laminilla» con su botón", paso: await evalua("__demo.paso()"), acciones: acc1, ok: (await evalua("__demo.paso()")) === 8 && acc1[0] === "Quitar la laminilla" });
-await tocarAccion("Quitar la laminilla"); await w(400);
-res.push({ prueba: "cuidar: la laminilla se quita (3D y campo)", laminilla: await evalua("__demo.E.laminilla"), paso: await evalua("__demo.paso()"), ok: (await evalua("__demo.E.laminilla")) === false && (await evalua("__demo.paso()")) === 9 });
+res.push({ prueba: "cuidar: paso «Quita la laminilla» sin botón (§12: con la mano)", paso: await evalua("__demo.paso()"), acciones: acc1, guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.paso()")) === 8 && acc1.length === 0 && (await evalua("__demo.guia()")) === "pinza" });
+// la pinza y la laminilla con la mano: se arrastran en la dirección en que se mueven en pantalla
+await evalua("__demo.irA('platina', true)"); await w(700);
+const arrastrarMano = async (c, u) => { const v = JSON.parse(await evalua(`JSON.stringify(__demo.vectorMano("${c}"))`)), p = (await puntoDe(c)) || JSON.parse(await evalua(`JSON.stringify(__demo.pantallaControl("${c}", 0))`)); await arrastrar(p.x, p.y, v.vx * u, v.vy * u, 10, 500); };   // cerrada: la laminilla no se agarra (gira la cámara)
+await evalua("__demo.aviso(''); window.__sonidos = []");
+await arrastrarMano("laminilla", 1); await w(300);
+res.push({ prueba: "mano: con la pinza cerrada la laminilla no se mueve", lam: await evalua("__demo.E.lam"), ok: (await evalua("__demo.E.lam")) === 0 && (await evalua("__demo.E.laminilla")) === true });
+await arrastrarMano("pinza", 0.5); await w(700);
+res.push({ prueba: "mano: la pinza a medias regresa sola con clic", pinza: await evalua("__demo.E.pinza"), sonidos: await evalua("JSON.stringify(window.__sonidos)"), ok: (await evalua("__demo.E.pinza")) === 0 && (await evalua("(window.__sonidos || []).includes('pinza') || !window.__sonidoActivo")) !== false });
+await arrastrarMano("pinza", 1.6); await w(700);
+res.push({ prueba: "mano: la pinza hasta su tope se queda abierta", pinza: await evalua("__demo.E.pinza"), guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.E.pinza")) === 1 && (await evalua("__demo.guia()")) === "laminilla" });
+await foto("cel-mano-pinza-abierta.png");
+const centroLam = async () => { const a = JSON.parse(await evalua("JSON.stringify(__demo.pantallaControl('laminilla', 0))")), b = JSON.parse(await evalua("JSON.stringify(__demo.pantallaControl('laminilla', 1))")); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+const h0 = await evalua("__demo.sesion().errores.huella || 0"), pc = await centroLam();
+await toque(pc.x, pc.y); await w(200);
+res.push({ prueba: "mano: tocar la laminilla por el centro avisa (huellas) y cuenta el error", nota: await evalua("document.getElementById('paso-nota').textContent"), huellas: (await evalua("__demo.sesion().errores.huella || 0")) - h0, lam: await evalua("__demo.E.lam"), ok: /orillas/.test(await evalua("document.getElementById('paso-nota').textContent")) && (await evalua("__demo.sesion().errores.huella || 0")) - h0 === 1 && (await evalua("__demo.E.lam")) === 0 });
+await arrastrarMano("laminilla", 1.6); await w(500);
+res.push({ prueba: "cuidar: la laminilla sale por una orilla (3D, chip y campo)", laminilla: await evalua("__demo.E.laminilla"), lam: await evalua("__demo.E.lam"), chip: await evalua("document.getElementById('b-laminilla').textContent"), paso: await evalua("__demo.paso()"), ok: (await evalua("__demo.E.laminilla")) === false && (await evalua("__demo.E.lam")) === 1 && (await evalua("document.getElementById('b-laminilla').textContent")) === "Sin laminilla" && (await evalua("__demo.paso()")) === 9 });
+await foto("cel-mano-laminilla-afuera.png");
 await tocarAccion("Con el dedo"); await w(400);
 const manchaOk = await evalua("__demo.E.mancha"), errMancha = await evalua("__demo.sesion?.().errores.mancha ?? -1");
 res.push({ prueba: "cuidar: tocar la lente con el dedo deja mancha (error contado)", mancha: manchaOk, errMancha, paso: await evalua("__demo.paso()"), ok: manchaOk === true && (await evalua("__demo.paso()")) === 9 });
@@ -251,10 +267,15 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   await abrir(412, 915, true, "index.html?captura=enfocado");
   const tocarEl = async (sel) => { const r = JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })())`)); await toque(r.x, r.y); };
   await tocarEl("#b-laminilla"); await tocarEl("#cajon [data-muestra=mejilla]");
-  res.push({ prueba: "selector en la vista normal", muestra: await evalua("__demo.E.muestra"), ok: (await evalua("__demo.E.muestra")) === "mejilla" && (await evalua("document.getElementById(\"cajon\").hidden")) });
+  res.push({ prueba: "selector en la vista normal: pide cambiarla con la mano", pendiente: await evalua("__demo.E.pendiente"), aviso: await evalua("document.getElementById(\"aviso-texto\").textContent"), ok: (await evalua("__demo.E.pendiente")) === "mejilla" && (await evalua("__demo.E.muestra")) === "cebolla" && (await evalua("document.getElementById(\"cajon\").hidden")) });
+  await evalua("__demo.cambioRapido()"); await w(200);
+  res.push({ prueba: "selector: quitar y poner (Controles alternativos) cambia la laminilla", muestra: await evalua("__demo.E.muestra"), ok: (await evalua("__demo.E.muestra")) === "mejilla" && (await evalua("__demo.E.laminilla")) === true });
   await w(400); await foto("cel-mini-mejilla.png");
   await evalua("__demo.abrirOcular(true)"); await w(500);
   await tocarEl("#o-laminilla"); await tocarEl("#cajon [data-muestra=hoja]");
+  for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "normal"; i++) await w(300);   // sin GPU la transición es lenta
+  res.push({ prueba: "selector en el ocular: vuelve al microscopio para cambiarla", modo: await evalua("__demo.modo()"), pendiente: await evalua("__demo.E.pendiente"), ok: (await evalua("__demo.E.pendiente")) === "hoja" && (await evalua("__demo.modo()")) === "normal" });
+  await evalua("__demo.cambioRapido()"); await evalua("__demo.abrirOcular(true)"); await w(500);
   res.push({ prueba: "selector en el ocular", muestra: await evalua("__demo.E.muestra"), ok: (await evalua("__demo.E.muestra")) === "hoja" });
   await w(400); await foto("cel-ocular-hoja.png");
   const ms = await evalua(`(() => { const c = document.getElementById("campo"); const t0 = performance.now(); for (let i = 0; i < 5; i++) { __demo.E.carroX += 0.0001; } return 0; })()`);
@@ -425,7 +446,7 @@ if (!process.env.SOLO || process.env.SOLO === "revolver") {
     velo: +getComputedStyle(document.getElementById("velo")).opacity, perdido: !!document.querySelector(".lienzo canvas, .lienzo-o canvas")?.getContext("webgl2")?.isContextLost(),
     errores: (window.__errores || []).length })`));
   await abrir(412, 915, true, "index.html?captura=enfocado");
-  await tocar("#b-laminilla"); await w(200); await tocar("#cajon [data-muestra=mejilla]"); await w(200);
+  await tocar("#b-laminilla"); await w(200); await tocar("#cajon [data-muestra=mejilla]"); await evalua("__demo.cambioRapido()"); await w(200);
   await evalua("__demo.irA(\"revolver\", true)"); await camaraQuieta();
   const pr = await puntoDe("revolver");
   for (let k = 0; k < 5; k++) { await puntero("abajo", pr.x, pr.y); await w(30); await puntero("arriba", pr.x, pr.y); await w(60); }
@@ -435,7 +456,7 @@ if (!process.env.SOLO || process.env.SOLO === "revolver") {
   await w(1200);
   await evalua("__demo.abrirOcular(true)"); await w(500); await evalua("__demo.E.platina = -0.01"); await w(400); await foto("cel-revolver-realce-ocular.png"); await evalua("document.getElementById('o-volver').click()"); await w(2600); await evalua("__demo.irA('revolver', true)"); await w(300);
     res.push({ prueba: "revólver: 5 toques rápidos", ...(await estado()) });
-  await tocar("#b-laminilla"); await w(100); await tocar("#cajon [data-muestra=hoja]");     // a media animación
+  await tocar("#b-laminilla"); await w(100); await tocar("#cajon [data-muestra=hoja]"); await evalua("__demo.cambioRapido(); __demo.irA(\"revolver\", true)");     // a media animación
   res.push({ prueba: "revólver: cambiar a hoja a media animación", ...(await estado()) });
   await w(800);
   await puntero("abajo", pr.x, pr.y); for (let k = 1; k <= 6; k++) { await puntero("mover", pr.x + k * 9, pr.y); await w(30); } await puntero("arriba", pr.x + 54, pr.y);   // media vuelta
@@ -544,7 +565,7 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   const pmac = await puntoDe("macro");
   await arrastrar(pmac.x, pmac.y, 0, 400, 16, 600);                         // bajar hasta el tope de abajo
   res.push({ prueba: "vibración: tope del tornillo", platina: await evalua("__demo.E.platina"), vibr: await evalua("JSON.stringify(window.__vibraciones)"), ok: (await evalua("__demo.E.platina")) === -0.02 && (await evalua("window.__vibraciones.length")) >= 1 });
-  await tocarSel("#b-laminilla"); await w(200); await tocarSel("#cajon [data-muestra=hoja]"); await w(300);
+  await tocarSel("#b-laminilla"); await w(200); await tocarSel("#cajon [data-muestra=hoja]"); await evalua("__demo.cambioRapido()"); await w(300);
   res.push({ prueba: "sonido: vidrio al cambiar laminilla", ok: (await sonidos()).includes("vidrio") });
   await evalua("__demo.E.rev = 6; __demo.E.revVis = 6; __demo.E.platina = 0; __demo.E.micro = 0; __demo.E.macroCrudo = 0");    // 40× enfocado
   await evalua("__demo.irA('tornillos', true)"); await w(400);
@@ -680,6 +701,20 @@ if (!process.env.SOLO || process.env.SOLO === "prueba") {
   const guardado = await evalua("localStorage.getItem('microscopio-sesion-v1')");
   res.push({ prueba: "resumen de la sesión: retos, errores y preguntas (solo local)", filas, ok: filas["Retos: intentos / logrados"] === "2 / 1" && filas["Choques del objetivo con la laminilla"] === "1" && filas["Preguntas contestadas bien"] === "4 de 5" && !/nombre|correo|email/i.test(guardado) });
   await foto("cel-resumen.png");
+  await evalua("__demo.abrirResumen(false); __demo.abrirPrueba(false)"); await w(300);
+  // §12: poner la laminilla con la mano (a la inversa): abrir la pinza, deslizarla hasta el centro, soltar la pinza
+  await evalua("__demo.quitarLaminilla(); __demo.irA('platina', true)"); await w(900);
+  const g0 = await evalua("__demo.guia()"), pista0 = await evalua("document.getElementById('pista').textContent");
+  const vM = async (c) => JSON.parse(await evalua(`JSON.stringify(__demo.vectorMano("${c}"))`));
+  const pM = async (c) => (await puntoDe(c)) || JSON.parse(await evalua(`JSON.stringify(__demo.pantallaControl("${c}", 0))`));
+  let v = await vM("pinza"), p = await pM("pinza"); await arrastrar(p.x, p.y, v.vx * 1.6, v.vy * 1.6, 10, 500); await w(400);
+  const pinzaAbierta = await evalua("__demo.E.pinza"), pl = p;
+  v = await vM("laminilla"); p = await pM("laminilla"); await arrastrar(p.x, p.y, -v.vx * 1.6, -v.vy * 1.6, 10, 500); await w(400);
+  const puesta = await evalua("__demo.E.laminilla");
+  p = await pM("pinza"); await toque(p.x, p.y); await w(500);
+  res.push({ prueba: "mano: poner la laminilla (pinza, deslizar, soltar)", guia0: g0, pista0, pinzaAbierta, pl, puesta, lam: await evalua("__demo.E.lam"), pinza: await evalua("__demo.E.pinza"), chip: await evalua("document.getElementById('b-laminilla').textContent"),
+    ok: g0 === "pinza" && /pinza/.test(pista0) && puesta === true && (await evalua("__demo.E.pinza")) === 0 && /^Laminilla: /.test(await evalua("document.getElementById('b-laminilla').textContent")) });
+  await foto("cel-mano-laminilla-puesta.png");
 }
 for (const r of res) console.log("PRUEBA", JSON.stringify(r));
 if (consola.length) console.log("consola:", [...new Set(consola)].join(" | "));
