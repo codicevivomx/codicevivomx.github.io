@@ -112,7 +112,7 @@ const ENCIMADO = `(() => {
   const grupos = [[".destacada-texto", "h2, .destacada-desc, .destacada-datos, .destacada-sep, .boton-abrir"], [".destacada-datos", "li"], [".destacada", ".destacada-figuras, .destacada-texto"],
     [".destacada-figuras", ".fig"], [".fig-modelo", "img, figcaption"], [".fig-vista", ".ocular, figcaption"],
     [".pieza summary", ".pieza-icono, .pieza-nombre, .pieza-sep, .pieza-desc"], [".pieza-mas", ".pieza-meta, .sep"],
-    [".ruta-cabeza", ".ruta-num, h3, .ruta-grado"], [".cabecera", ".marca, .cabecera-dato"]];
+    [".ruta-cabeza", ".ruta-num, h3, .ruta-grado"], [".cabecera", ".marca, .cabecera-dato"], [".marca", ".marca-glifo, [data-marca]"], [".intro", "h1, .intro-texto, .intro-nota"], [".pie", ".pie-hecho, #fuente"]];
   for (const [caja, hijos] of grupos) for (const t of document.querySelectorAll(caja)) {
     const c = t.getBoundingClientRect(), nombre = (t.querySelector("h2, h3, h4, .marca") || t).textContent.trim().slice(0, 30);
     const partes = [...t.querySelectorAll(hijos)].map((e) => [e.className || e.tagName, e.getBoundingClientRect(), e]);
@@ -134,7 +134,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   console.log(nombre);
   await abrir(ancho, alto, dpr, movil);
   revisa(await js("!document.querySelector('.tema-sel') && getComputedStyle(document.body).backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(document.body).backgroundImage === 'none' && getComputedStyle(document.documentElement).backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(document.body).color === 'rgb(17, 19, 24)'"), "fondo blanco liso (sin crema ni grano) y tinta #111318");
-  revisa(await js("(() => { const g = 'rgb(168, 50, 62)'; return [...document.querySelectorAll('body *')].filter(e => { const c = getComputedStyle(e); return c.color === g || c.backgroundColor === g || c.borderTopColor === g; }).every(e => e.classList.contains('boton-abrir')) && getComputedStyle(document.querySelector('.boton-abrir')).backgroundColor === g && !document.querySelector('.boton-abrir svg'); })()"), "la grana, solo en el botón (sin flecha)");
+  revisa(await js("(() => { const g = 'rgb(168, 50, 62)'; return [...document.querySelectorAll('body *')].filter(e => { const c = getComputedStyle(e); return c.color === g || c.backgroundColor === g || c.borderTopColor === g; }).every(e => e.classList.contains('boton-abrir')) && getComputedStyle(document.querySelector('.boton-abrir')).backgroundColor === g && !document.querySelector('.boton-abrir svg'); })()"), "la grana, solo en el botón (sin flecha), la franja de arriba y el punto del glifo");
   const usadas = await js("[...new Set([...document.querySelectorAll('body, body *')].map(e => getComputedStyle(e).fontFamily.split(',')[0].replace(/\"/g, '').trim()))]");
   revisa(usadas.every((u) => u === "Unbounded" || u === "Hanken Grotesk") && await js("document.fonts.check('40px Unbounded') && document.fonts.check('16px \"Hanken Grotesk\"') && [...document.fonts].every(f => ['Unbounded', 'Hanken Grotesk'].includes(f.family.replace(/\"/g, '')))"),
     "solo Unbounded y Hanken Grotesk, cargadas y locales" + (usadas.every((u) => u === "Unbounded" || u === "Hanken Grotesk") ? "" : " · se encontró: " + usadas.join(", ")));
@@ -143,10 +143,19 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
     "títulos, números de materia y marca en Unbounded (interletra −0.06 em); lo demás en Hanken Grotesk");
   revisa(await js(`JSON.stringify(['h1', '.destacada h2', '#mapa-t'].map(s => Math.round(parseFloat(getComputedStyle(document.querySelector(s)).fontSize)))) === "${nombre === "pc" ? "[81,37,40]" : "[43,32,27]"}" && parseFloat(getComputedStyle(document.querySelector('.marca')).fontSize) <= 14`), "escala de títulos de la v3; marca chica");
   revisa(await js("['h1', '.destacada h2', '#mapa-t', '.marca'].every(s => { const e = document.querySelector(s), c = getComputedStyle(e), r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return b.height <= parseFloat(c.fontSize) * 1.7 && b.left >= 0 && b.right <= innerWidth - 16; })"),"ningún título en Unbounded se corta ni se parte en dos renglones");
+  // toque mexicano sutil: glifo, nota de náhuatl, franja grana y «Hecho en México»
+  revisa(await js("(() => { const g = document.querySelector('.marca-glifo'), r = g.getBoundingClientRect(), n = document.querySelector('.marca [data-marca]').getBoundingClientRect(), l = document.querySelector('link[rel=icon]'); return g.complete && g.naturalWidth > 0 && g.getAttribute('src') === 'glifo.svg' && Math.round(r.width) === 22 && r.right <= n.left && Math.abs((r.top + r.bottom) / 2 - (n.top + n.bottom) / 2) <= 2 && l.getAttribute('href') === 'glifo.svg' && !document.documentElement.innerHTML.includes('codice-vivo-icono'); })()"), "glifo junto al nombre y como ícono de la pestaña (ya no el de Códice Vivo)");
+  revisa(await js(`(() => { const n = document.querySelector('.intro-nota'), t = document.querySelector('.intro-texto'); return n.textContent === "${cat.marca}: libro, en náhuatl." && parseFloat(getComputedStyle(n).fontSize) <= 14 && n.getBoundingClientRect().top >= t.getBoundingClientRect().bottom && n.getBoundingClientRect().height < 24; })()`), "bajo la intro, en chico: «Amoxtli: libro, en náhuatl.»");
+  revisa(await js("(() => { const c = getComputedStyle(document.documentElement), a = parseFloat(c.borderTopWidth); return a >= 3 && a <= 4 && c.borderTopColor === 'rgb(168, 50, 62)' && c.borderTopStyle === 'solid' && document.querySelector('.cabecera').getBoundingClientRect().top >= a; })()"), "franja grana de 3–4 px en el borde superior");
+  revisa(await js("(() => { const h = document.querySelector('.pie-hecho'), f = document.querySelector('#fuente'); return h.textContent === 'Hecho en México' && h.getBoundingClientRect().bottom <= f.getBoundingClientRect().top && h.closest('footer') === f.closest('footer'); })()"), "en el pie, «Hecho en México» antes del crédito SEP");
+  { // encabezado de cerca (al doble en PC)
+    const alto = await js("Math.ceil(document.querySelector('.intro').getBoundingClientRect().bottom + scrollY)");
+    const f = await cdp("Page.captureScreenshot", { format: "webp", quality: 92, captureBeyondViewport: true, clip: { x: 0, y: 0, width: Math.min(ancho, 760), height: alto, scale: nombre === "pc" ? 2 : 1 } });
+    writeFileSync(join(SALIDA, nombre + "-encabezado.webp"), Buffer.from(f.result.data, "base64")); }
   const altoMicro = await js("document.querySelector('.fig-modelo img').getBoundingClientRect().height");
   revisa(Math.abs(altoMicro - (nombre === "pc" ? 600 : 360)) <= 12, `microscopio al tamaño de la v3 (${Math.round(altoMicro)} px)`);
   if (nombre === "pc") {
-    const g = await js("(() => { const i = document.querySelector('.intro-texto').getBoundingClientRect(), m = document.querySelector('.fig-modelo img').getBoundingClientRect(), t = document.querySelector('.destacada-texto').getBoundingClientRect(); return { hueco: m.top - i.bottom, arriba: m.top, centro: (t.top + t.bottom) / 2 - (m.top + m.bottom) / 2, alto: t.height }; })()");
+    const g = await js("(() => { const i = document.querySelector('.intro-nota').getBoundingClientRect(), m = document.querySelector('.fig-modelo img').getBoundingClientRect(), t = document.querySelector('.destacada-texto').getBoundingClientRect(); return { hueco: m.top - i.bottom, arriba: m.top, centro: (t.top + t.bottom) / 2 - (m.top + m.bottom) / 2, alto: t.height }; })()");
     revisa(g.hueco <= 48 && g.arriba < 800 * 0.45, `pc 1280 × 800: menos aire bajo la intro (${Math.round(g.hueco)} px) y el microscopio asoma en la primera pantalla (empieza a los ${Math.round(g.arriba)} px)`);
     revisa(Math.abs(g.centro) <= 4, `pc: el texto del microscopio, centrado con el dibujo (diferencia ${g.centro.toFixed(1)} px)`);
   }
@@ -212,6 +221,24 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   await js("document.querySelector('#limpiar').click()");
   revisa(await js("document.querySelectorAll('.pieza').length") === 8, "«Quitar filtros» regresa todo");
 }
+// las 3 propuestas de glifo
+console.log("glifo");
+{ const DIR = join(AQUI, "..", "muestrario", "glifo"), malos = [];
+  for (const k of [1, 2, 3]) { const s = readFileSync(join(DIR, `glifo-${k}.svg`), "utf8"), colores = [...new Set((s.match(/#[0-9a-fA-F]{3,6}\b/g) || []).map((c) => c.toLowerCase()))].filter((c) => c !== "#fff");
+    if (colores.sort().join() !== "#111318,#a8323e" || !s.includes('viewBox="0 0 32 32"') || s.length > 1200 || /data:|<image/.test(s)) malos.push(k + " (" + colores.join(" ") + ")"); }
+  revisa(malos.length === 0, "3 propuestas de glifo: una tinta (#111318) y un toque grana, SVG ligeros" + (malos.length ? " · mal: " + malos.join(", ") : ""));
+  revisa([1, 2, 3].some((k) => readFileSync(join(DIR, `glifo-${k}.svg`), "utf8") === readFileSync(join(AQUI, "..", "glifo.svg"), "utf8")), "el glifo en uso es una de las 3 propuestas");
+  await cdp("Emulation.setDeviceMetricsOverride", { width: 1000, height: 560, deviceScaleFactor: 2, mobile: false });
+  await cdp("Emulation.setTouchEmulationEnabled", { enabled: false });
+  await cdp("Page.navigate", { url: URL_ + "muestrario/glifo/" });
+  for (let i = 0; i < 40; i++) { if (await js("document.querySelectorAll('.caja').length === 3 && document.fonts.status === 'loaded' && [...document.images].every(i => i.complete && i.naturalWidth > 0)")) break; await w(150); }
+  revisa(await js("document.querySelectorAll('.caja').length === 3 && document.querySelectorAll('.elegido').length === 1 && [...document.images].every(i => i.naturalWidth > 0) && document.documentElement.scrollWidth <= innerWidth"), "muestrario/glifo/ muestra las 3 (grande, junto al nombre y a 16 px) y marca la que está en uso");
+  await w(200);
+  const m = await js("({ w: innerWidth, h: document.documentElement.scrollHeight })");
+  const f = await cdp("Page.captureScreenshot", { format: "webp", quality: 92, captureBeyondViewport: true, clip: { x: 0, y: 0, width: m.w, height: m.h, scale: 1 } });
+  writeFileSync(join(DIR, "propuestas.webp"), Buffer.from(f.result.data, "base64"));
+  await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false }); }
+
 // los respaldos siguen funcionando
 await cdp("Page.navigate", { url: URL_ + "respaldo-v3/" });
 for (let i = 0; i < 40; i++) { if (await js("!!document.querySelector('.destacada') && document.querySelectorAll('.pieza').length === 8 && [...document.images].every(i => i.complete)")) break; await w(150); }
