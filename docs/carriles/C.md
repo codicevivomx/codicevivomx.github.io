@@ -117,3 +117,32 @@ Además de lo ya previsto (Conocer, Guíame, Ponte a prueba, sonido, controles a
 13. **Tiempo acelerado** para esperas (el tubo se enfría en 2 min) y **arranques alternos** por reto (balanza
     desajustada, manguera agrietada).
 14. **Evidencia por `id` de error**, igual para todos.
+
+## Segundo encargo de noche (7 dic) · avance y lo que falta
+
+Se cortó por límite de uso. Todo lo hecho tiene commit; nada con push.
+
+**Hecho**
+- Balanza: pesas corredizas metálicas con placa índice, sombra suave del tono de la mesa, escalas verificadas contra OHAUS, masas de monedas oficiales de Banxico (sin «verificar»).
+- Mechero: base ancha y pedestal alto, flama amarilla alta y ondulada, flama azul corta con cono marcado, manguera de látex. La ficha de Humboldt ya abrió: altura, tubo, entrada de gas y materiales quedan leídos. Base y largo del tubo no están publicados (Gato los medirá).
+- Probeta: patrón de rayas según ISO 384 (largas, medias, cortas). Numeración cada 10 mL: inferida, sin cita textual. El menisco se lee en su punto más bajo.
+- Nuevos, con modelo, capturas y datos: vaso de precipitados de 250 mL, matraz Erlenmeyer de 250 mL y embudo con papel filtro. Carpetas nuevas del carril: `plantilla/modelos/vaso/`, `matraz/`, `embudo/`.
+- `plantilla/modelos/balanza/fuentes/vidrio_c.py`: recipientes de vidrio, graduaciones a la altura real de cada volumen y contrato del líquido.
+
+**Falta**
+- Soporte universal con anillo (y tela de alambre), agitador de vidrio, tiras de pH con su carta, frasco gotero. La investigación ya está hecha (medidas con fuente en el informe de la sesión; hay que pasarla a `datos.json`). Carpetas vacías creadas: `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`.
+- `plantilla/datos-instrumentos/sustancias.json` (agua, agua con arena, agua con sal, vinagre, limón, jabón): los JSON de vaso, matraz y embudo ya lo citan y todavía no existe.
+- Las dos prácticas («Separar una mezcla» y «Medir el pH»), con contenidos SEP `qui-3` (p. 69) y `qui-11` (p. 72).
+- Termómetro y calorímetro (tercer encargo): solo se leyó la propuesta de B y se lanzó la investigación.
+- Tabla de colores de pH: ningún fabricante la publica por valor; solo hay intervalos (rojo ≤ 3, naranja-amarillo 4–6, verde 7, azul 8–10, violeta ≥ 11). Habrá que copiar la carta del envase real.
+
+## Lo que el kit tendrá que ofrecer para líquidos que se vierten y cambian de color
+
+1. **Líquido recortable:** cada recipiente trae `<id>_liquido` con su interior completo. El kit lo corta con un plano horizontal a la altura del nivel y tapa el corte con un disco. Sirve igual para cilindro, cono y embudo.
+2. **Tabla volumen → altura** por recipiente (`contenido.nivel_por_volumen` en cada JSON): el kit interpola.
+3. **Verter:** al inclinar, el plano sigue horizontal; sale líquido cuando el plano alcanza el labio. El volumen que sale de uno entra al otro (se conserva), con chorro dibujado entre los dos.
+4. **Sustancia como dato:** color, opacidad, turbidez y sólidos salen de una lista común; cambiar de sustancia cambia el color del material sin cambiar de modelo.
+5. **Mezclar colores y estados:** turbio al agitar, se aclara al reposar; el sedimento (`<id>_arena`) y la costra (`<id>_sal`) aparecen, se escalan y se ocultan.
+6. **Cambiar de color por reacción:** la zona de la tira de pH toma el color de la carta según el pH de la sustancia, con una transición de 1 a 2 segundos.
+7. **Gotas y goteo:** una gota que se repite (embudo, gotero) con ritmo variable.
+8. **Evaporar:** el nivel baja con el calor, aparece vapor y al final queda el sólido disuelto.
