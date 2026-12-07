@@ -2,7 +2,7 @@
    fuente, paleta base (crema, papel, tinta, añil y grana), variables comunes y los estilos A/B.
    Cada instrumento enlaza este archivo y en su propio CSS deja solo lo suyo. */
 /* Instrument Sans (OFL, fuentes/OFL-instrument-sans.txt): fuente variable local, pesos 400-700, subconjunto latino */
-@font-face { font-family: "Instrument Sans"; src: url("fuentes/instrument-sans.woff2") format("woff2"); font-weight: 400 700;
+@font-face { font-family: "Instrument Sans"; src: url("../microscopio-demo/fuentes/instrument-sans.woff2") format("woff2"); font-weight: 400 700;
   font-style: normal; font-display: swap; }
 :root {
   --crema: #f3f0e8; --papel: #fffdf8; --tinta: #1c2333; --tinta-2: #525a6b; --tinta-3: #858b97;

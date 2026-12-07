@@ -1,6 +1,6 @@
 // Mide los fps del ocular con la CPU limitada (cel simulado): mover el carro (arrastre real), enfocar (barrido del
 // micrométrico alrededor del foco) y quieto, en las 3 laminillas a 4×, 10× y 40×.
-// Uso: node medir-ocular.mjs [salida.json]   env: CPU (4), DPR (2.625), CASOS (p. ej. hoja-1,mejilla-2),
+// Uso: node medir-ocular.mjs [salida.json]   env: CPU (4), DPR (2.625), LAMS (cebolla,mejilla,hoja), CASOS (p. ej. hoja-1,mejilla-2),
 //      FOTO=1 (con «Foto real»: solo los casos con foto),
 //      Q ("&render3d=siempre" = 3D en cada cuadro, como antes), SW=1 (WebGL por software: GPU débil), DEMO (carpeta)
 // Nota: en headless los cuadros no se topan a 60; arriba de 60 fps indica holgura. Mirar también p95ms.
@@ -8,7 +8,7 @@ import fs from "node:fs"; import { spawn } from "node:child_process"; import { c
 import { fileURLToPath } from "node:url";
 const DEMO = process.env.DEMO || join(fileURLToPath(new URL(".", import.meta.url)), "../../../interactivos/microscopio-demo"), CPU = +(process.env.CPU || 4), DPR = +(process.env.DPR || 2.625);
 const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json", ".glb": "model/gltf-binary" };
-const srv = createServer((q, r) => { const f = join(DEMO, decodeURIComponent(q.url.split("?")[0])); readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": T[extname(f)] || "application/octet-stream" }); r.end(d); }); }).listen(8769);
+const srv = createServer((q, r) => { const u = decodeURIComponent(q.url.split("?")[0]), f = join(DEMO, "..", u); readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": T[extname(f)] || "application/octet-stream" }); r.end(d); }); }).listen(8769);
 // GPU real (sin swiftshader) para que el 3D no cargue la CPU de forma irreal
 const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", "--remote-debugging-port=9340", `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, ...(process.env.SW ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--enable-gpu", "--ignore-gpu-blocklist"]), "about:blank"], { stdio: "ignore" });
 const w = (ms) => new Promise((r) => setTimeout(r, ms)); let ws;
@@ -31,10 +31,10 @@ async function gesto(x0, y0, dx, dy, ms = 2000) {      // arrastre a ~60 eventos
 }
 const res = [];
 const SOLO = process.env.CASOS ? process.env.CASOS.split(",") : null;
-for (const m of ["cebolla", "mejilla", "hoja"]) for (const k of [0, 1, 2]) {
+for (const m of (process.env.LAMS || "cebolla,mejilla,hoja").split(",")) for (const k of [0, 1, 2]) {
   if (SOLO && !SOLO.includes(m + "-" + k)) continue;
   await cdp("Emulation.setCPUThrottlingRate", { rate: 1 });
-  await cdp("Page.navigate", { url: `http://localhost:8769/index.html?captura=ocular&m=${m}&k=${k}${process.env.Q || ""}` }); await w(7000);
+  await cdp("Page.navigate", { url: `http://localhost:8769/microscopio-demo/index.html?captura=ocular&m=${m}&k=${k}${process.env.Q || ""}` }); await w(7000);
   if (process.env.FOTO) {                               // con «Foto real» (solo donde hay foto)
     const hay = await ev(`(() => { const r = document.getElementById("o-foto"); r.value = 1; r.dispatchEvent(new Event("input")); return r.dataset.sinFoto !== "true"; })()`);
     if (!hay) continue;

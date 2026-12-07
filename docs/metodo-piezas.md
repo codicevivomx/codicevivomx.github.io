@@ -67,10 +67,20 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
     (claude.ai); versión sin internet para USB (`fuentes/empaquetar-usb.mjs` → `Documents\microscopio-usb`).
   - Hecho (5 dic): modelo con más detalle (`microscopio-detalle.glb`, el anterior se conserva), laminillas más
     reales y deslizador «Dibujo ↔ Foto real» con 5 fotos de Commons (créditos en `fotos/creditos.json`).
+  - Hecho (7 dic): laminillas fase 1 (planos, «Señalar», guía) y fase 2: charco, sangre, yogur y nopal, con 7 fotos
+    reales CC (9 laminillas en el cajón). Detalle en `docs/microscopio-tutorial.md` («Demo»).
   - Pruebas: `fuentes/captura-demo.mjs` (cel emulado 412×915 y 1280×720, toques y arrastres reales).
   - Pendiente: celular real e iOS/Safari; elegir A o B; versión de doble clic sin servidor (necesita un empaquetador
     como esbuild, no se pudo instalar); fotos reales que faltan (cebolla 4×, mejilla 4× y 10×, hoja 4×: de la escuela); bajar
     dc con atlas si se integra al taller.
+- **Kit común + estereoscópico** (7 dic, rama `demo/microscopio`, sin push):
+  - El kit está en `plantilla/interactivos/kit/`: datos (lee la forma del carril C), condiciones, resaltado y ficha,
+    Guíame, Ponte a prueba y reto, evidencia y perillas.
+  - El microscopio ya corre sobre el kit y su suite sigue en verde.
+  - El estereoscópico escolar (Velab VE-S1: 20×/40×, dos oculares, luz de arriba y de abajo, placa blanca, negra o de
+    cristal) es el primer instrumento hecho con modelo + archivo de datos + kit.
+  - Lleva 4 muestras enteras (hormiga, hoja, chía, moneda) con foto real CC.
+  - Cómo se arma uno nuevo: `docs/estandar-instrumentos.md` («El kit»). Decisiones y pendientes: `docs/carriles/A.md`.
 - Capturas: `laboratorio\capturas\{cronometro,computadora,altimetro,microscopio,lote-2-10c}\`.
 - Página: falta revisar en el cel el follaje nuevo y la mancha de sol.
 - Pesos a vigilar (encargo chico aparte): exterior.glb 430 KB, detalle-entrada.glb 580 KB (malla de viento sin

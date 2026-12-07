@@ -9,7 +9,7 @@ Cómo trabajan varias sesiones de Claude Code a la vez sin pisarse. El tablero c
    Cada carril abre su propia ventana de VS Code en su carpeta.
 2. **Cada carril solo toca sus archivos** (columna «archivos que posee» del tablero).
 3. **El núcleo compartido tiene UN dueño** (hoy, el carril A):
-   - `plantilla/interactivos/microscopio-demo/tema.css`, `tema.js`, `npr.js`, `sonido.js`
+   - `plantilla/interactivos/kit/` (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `demo.css` y los módulos del kit)
    - `docs/estandar-instrumentos.md`
    - el kit (`plantilla/modelos/kit/`) cuando exista
 

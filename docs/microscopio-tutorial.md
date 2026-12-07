@@ -252,6 +252,21 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   tiene «Guía de la laminilla» (desplegable) con Qué es · Qué buscar · Truco · Error común · Mini reto (tocar una opción
   marca la correcta y da una línea de por qué). La tarjeta del cajón pasa de un solo botón a botón + guía.
   Pruebas: grupo `laminillas` de `captura-demo.mjs` (`PARTE=1|2|3`).
+- Laminillas, fase 2 (7 dic): 4 nuevas con el formato «Laminilla nueva», dibujadas en `celulas2.js` (se baja solo al elegir una o
+  al abrir el cajón, con `cargarDibujo`; sus datos del cajón siguen en `MUESTRAS` de celulas.js) y con su módulo en `laminillas/`: **agua de charco** (en vivo: paramecios con cilios, macronúcleo, vacuolas
+  contráctiles y surco oral; espirogira con su cloroplasto en espiral; algas de una célula con mancha ocular; 3 planos),
+  **frotis de sangre** (Giemsa: glóbulos rojos de 7.5 µm con centro claro, 1 blanco por ~550 rojos —neutrófilo,
+  linfocito, monocito, eosinófilo—, plaquetas; grueso en un extremo y delgado hacia la punta; arriba, precipitado del
+  colorante), **yogur** (azul de metileno: bacilos y cadenas de cocos de ~1 µm, que a 40× son puntitos y rayitas apenas
+  visibles y a 10× no se distinguen; grumos de caseína; arriba, gotitas de grasa; el 100× sigue borroso sin aceite, como en
+  el real, y la guía lo explica) y **epidermis de nopal** (células de ~22 µm de pared ondulada, ~25 estomas por mm² con 3
+  anillos de células anexas, como en la foto de Amada44; abajo, la hipodermis con drusas de oxalato de calcio). Sangre,
+  yogur y nopal tienen cientos de miles de células: van por **baldosas de 100 µm** (una entrada de `celulas` por baldosa)
+  cuyo contenido se genera la primera vez que se ve (semilla fija); a 4× se pinta la mancha del frotis o la capa con sus
+  estomas, sin generar las células. Fotos reales (7, de Commons, CC BY / CC BY-SA) en «Ver foto real», que ahora acepta
+  varias por aumento (`<id>-<aumento>-<algo>`, botón «Otra foto (1/2)»); bajo el campo, el crédito corto de la foto de ese
+  aumento (`fichaFotos`) y en la ficha del cajón el completo. Prueba `laminillas`: `nitidez()` lee de una copia del campo
+  (leer el lienzo lo pasaba a la CPU y la reducción a 64 px de la sangre, muy fina, daba un «brinco» falso).
 - Crédito de diatomeas: bajo el campo, corto («Foto: Kloster et al. (CC BY 4.0)», `autorCorto`); los nombres completos y
   el título, en la ficha de la laminilla en el cajón (`.laminilla-credito`, también en la raíz) y en creditos.json.
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
@@ -285,3 +300,8 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   PowerShell). Abrir `index.html` con doble clic no carga el 3D en Chrome (bloquea módulos desde archivo): la
   portada lo explica.
 - Pruebas: `node plantilla/modelos/microscopio/fuentes/captura-demo.mjs <carpeta>` (cel 412×915 y 1280×720).
+- Kit común (7 dic): lo que se repite con el estereoscópico salió a `plantilla/interactivos/kit/` (Guíame, Ponte a
+  prueba y reto, evidencia, resaltado y ficha, perillas de la consola). `demo.js` lo usa con sus mismos pasos, preguntas y
+  textos; la página, las pruebas y los ganchos `__demo` no cambian. El servidor de pruebas sirve `plantilla/interactivos/`
+  (la demo en `/microscopio-demo/`, el kit en `/kit/`) y el USB copia `kit/` junto a la demo. Cómo se arma un instrumento
+  con el kit: `docs/estandar-instrumentos.md` («El kit»).

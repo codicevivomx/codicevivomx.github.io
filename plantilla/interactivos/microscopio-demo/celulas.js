@@ -701,6 +701,51 @@ export const MUESTRAS = {
       licencia_url: "https://creativecommons.org/licenses/by/4.0/deed.es", enlace: "https://doi.org/10.5281/zenodo.7078938",
       cambios: "recorte de 581 µm del escaneo M4, luz de fondo igualada (sin las franjas del escáner) y niveles de 0.25 a 2 µm por píxel en webp" },
   },
+  // fase 2 (7 dic): cómo se dibujan, en celulas2.js (se baja al elegirlas: cargarDibujo)
+  charco: {
+    nombre: "Agua de charco", corto: "Charco", tincion: "Sin tinción (en vivo)", fondo: ["#f8f8ef", "#e6e8da"], fondoR: "#f1f0e8",
+    dibujo2: true, sinComunes: true,
+    capaDe: (c) => c.plano,
+    ve: ["Puntitos y unos hilos verdes sobre el agua. Sube a 10×.", "Paramecios como suelitas y algas en hilo, con su espiral verde.",
+      "Cilios, núcleo y vacuolas del paramecio; el cloroplasto en espiral del alga."],
+    tejidosEtiqueta: "Seres que se ven",
+    tejidos: [["Paramecio", "Un ser de una sola célula que nada con miles de cilios y come bacterias."],
+      ["Espirogira", "Un alga verde en hilo: células en fila, cada una con un cloroplasto en espiral."],
+      ["Alga de una célula", "Bolitas verdes que nadan con dos flagelos y tienen una mancha roja (ojo)."]],
+    fichaFotos: true,
+  },
+  sangre: {
+    nombre: "Frotis de sangre", corto: "Sangre", tincion: "Giemsa", fondo: ["#fbf6f6", "#ece2e3"], fondoR: "#f6f1f2",
+    dibujo2: true, sinComunes: true,
+    ve: ["Una mancha rosada, más oscura en un extremo. Sube a 10×.", "Muchísimos puntitos rosas (glóbulos rojos) y, de vez en cuando, uno morado.",
+      "Glóbulos rojos con el centro claro y glóbulos blancos con núcleo morado."],
+    tejidosEtiqueta: "Células que se ven",
+    tejidos: [["Glóbulo rojo", "Disco hundido en medio, sin núcleo: lleva el oxígeno."],
+      ["Glóbulo blanco", "Más grande y con núcleo morado: defiende al cuerpo."],
+      ["Plaqueta", "Pedacito morado muy chico: ayuda a tapar las heridas."]],
+    fichaFotos: true,
+  },
+  yogur: {
+    nombre: "Bacterias del yogur", corto: "Yogur", tincion: "Azul de metileno", fondo: ["#f7f9fc", "#e4e9f1"], fondoR: "#f5f6f8",
+    dibujo2: true, sinComunes: true,
+    ve: ["Una mancha azul muy pálida. Sube a 10×.", "Grumos de proteína; las bacterias todavía no se distinguen.",
+      "Puntitos y rayitas apenas visibles: las bacterias. Se ven bien a 100× con aceite."],
+    tejidosEtiqueta: "Bacterias que se ven",
+    tejidos: [["Bacilo (Lactobacillus)", "Bastoncito de 2 a 7 µm, solo o en cadenitas."],
+      ["Coco (Streptococcus)", "Bolita de menos de 1 µm, en cadenas como collar."]],
+    fichaFotos: true,
+  },
+  nopal: {
+    nombre: "Epidermis de nopal", corto: "Nopal", tincion: "Sin tinción", fondo: ["#f6f8ee", "#e4e9d6"], fondoR: "#efefea",
+    dibujo2: true, sinComunes: true, comunes: { burbujas: 10, basura: 160 },
+    ve: ["Una capa verde pálido con anillitos repartidos (los estomas).", "Células chiquitas y estomas rodeados de anillos, como dianas.",
+      "Las dos células oclusivas del estoma y los anillos de células anexas."],
+    tejidosEtiqueta: "Partes que se ven",
+    tejidos: [["Estoma", "Poro entre dos células oclusivas: por ahí entra el aire y sale el agua."],
+      ["Células anexas", "Anillos de células alrededor de cada estoma, como una diana."],
+      ["Drusa", "Cristal en estrella (oxalato de calcio) en la capa de abajo."]],
+    fichaFotos: true,
+  },
 };
 // ---------------------------------------------------------------- lo que tiene toda preparación real
 // Burbujas, basura y pliegues (coordenadas del mundo, ya giradas; los pliegues también en el marco de la muestra).
@@ -831,11 +876,24 @@ function raizOtroLado(ctx, s, m, o) {
 // siguiente toque del botón es «Foto»)
 export function precargarFoto(id) { const f = MUESTRAS[id]?.foto; if (f) cargarFoto(f); }
 const hechas = {};
+// laminillas de la fase 2: su dibujo (celulas2.js) se baja al elegirlas o al abrir el cajón; mientras llega, la muestra está
+// vacía y al llegar sube versionPlanos (campo.js rehace sus baldosas) y se avisa como con las fotos (demo.js vuelve a pintar)
+let pDibujo2 = null, comunes2 = null;
+export function cargarDibujo(id) {
+  if (id && !MUESTRAS[id]?.dibujo2) return Promise.resolve();
+  return (pDibujo2 ||= import("./celulas2.js").then((mod) => {
+    for (const [k, d] of Object.entries(mod.DIBUJO2)) { Object.assign(MUESTRAS[k], d); delete hechas[k]; }
+    comunes2 = mod.comunes2;
+    versionPlanos++;
+    document.dispatchEvent(new Event("foto-lista"));
+  }).catch(() => { pDibujo2 = null; }));
+}
 export function muestra(id) {             // se genera una sola vez (misma semilla: siempre el mismo dibujo)
   if (!hechas[id]) {
     const M = MUESTRAS[id];
+    if (M.dibujo2 && !M.crear) { cargarDibujo(id); return { id, ...M, giro: 0, celulas: [], pintar: () => 0, pintarR: () => 0 }; }
     const base = M.crear(azar({ cebolla: 7, mejilla: 21, hoja: 33 }[id] || 1));
-    hechas[id] = { id, ...M, ...base, ...(M.soloFoto || M.sinComunes ? {} : crearComunes(azar({ cebolla: 107, mejilla: 121, hoja: 133 }[id]), id, base.giro)) };
+    hechas[id] = { id, ...M, ...base, ...(M.comunes ? comunes2(id, M.comunes) : {}), ...(M.soloFoto || M.sinComunes ? {} : crearComunes(azar({ cebolla: 107, mejilla: 121, hoja: 133 }[id]), id, base.giro)) };
   }
   return hechas[id];
 }
