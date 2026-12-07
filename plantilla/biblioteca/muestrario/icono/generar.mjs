@@ -2,7 +2,8 @@
 // 180 px con Chrome sin ventana, guarda los SVG grandes de la A-quetzal, pone uno en uso (../../icono-amoxtli.png) y
 // captura las hojas de comparación (pestanas.webp y pestanas-quetzal.webp).
 // Versiones guardadas, ya sin generar: estela-suelta/, barbas/, ala/, quetzal-v1/ y quetzal-v2/.
-//     node plantilla/biblioteca/muestrario/icono/generar.mjs [en uso: quetzal-oscuro (por omisión), quetzal-claro, opcion-1…3]
+//     node plantilla/biblioteca/muestrario/icono/generar.mjs [en uso: a-grana (por omisión: la «A» simple en Unbounded sobre grana, anterior-a-grana.png), quetzal-oscuro, quetzal-claro, opcion-1…3]
+// La A-quetzal está en pausa: se retomará calcando el dibujo de Gato.
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { copyFileSync, mkdtempSync, readFile, writeFileSync } from "node:fs";
@@ -12,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { OPCIONES, QUETZAL } from "./formas.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), REPO = join(AQUI, "..", "..", "..", ".."), PUERTO = +(process.env.PUERTO || 8002);
-const EN_USO = process.argv[2] || "quetzal-oscuro", LADOS = [16, 32, 180];
+const EN_USO = process.argv[2] || "a-grana", LADOS = [16, 32, 180];
 // cada pieza: su clave de archivo y el SVG que le toca a cada tamaño (la A-quetzal lleva un solo trazo de cola a 16 px, 3 plumas a 32 px y 10 en grande)
 const PIEZAS = [...OPCIONES.map((o) => ({ clave: `opcion-${o.id}`, svg: () => o.svg })), ...QUETZAL.map((q) => ({ clave: `quetzal-${q.id}`, svg: (lado) => (lado < 32 ? q.chico : lado < 100 ? q.medio : q.completo) }))];
 for (const q of QUETZAL) writeFileSync(join(AQUI, `quetzal-${q.id}.svg`), q.completo.replace("<svg ", '<svg width="1024" height="1024" ') + "\n");
@@ -40,7 +41,7 @@ for (const [n, o] of PIEZAS.entries()) for (const lado of LADOS) {
   const f = await cdp("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: lado, height: lado, scale: 1 } });
   writeFileSync(join(AQUI, `${o.clave}-${lado}.png`), Buffer.from(f.result.data, "base64"));
 }
-copyFileSync(join(AQUI, `${EN_USO}-180.png`), join(AQUI, "..", "..", "icono-amoxtli.png"));
+copyFileSync(join(AQUI, EN_USO === "a-grana" ? "anterior-a-grana.png" : `${EN_USO}-180.png`), join(AQUI, "..", "..", "icono-amoxtli.png"));
 await cdp("Emulation.setDefaultBackgroundColorOverride", { color: { r: 255, g: 255, b: 255, a: 255 } });
 await cdp("Emulation.setDeviceMetricsOverride", { width: 980, height: 700, deviceScaleFactor: 1, mobile: false });
 for (const [pagina, salida] of [["index.html", "pestanas.webp"], [`quetzal.html?uso=${EN_USO}`, "pestanas-quetzal.webp"]]) {
