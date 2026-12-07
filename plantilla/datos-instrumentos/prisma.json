@@ -1,0 +1,206 @@
+{
+  "esquema": 1,
+  "id": "prisma",
+  "nombre": "Prisma de vidrio con caja de luz, rendija y pantalla",
+  "nombre_corto": "Prisma",
+  "que_mide": "No mide: separa la luz blanca en sus colores, siempre en el mismo orden, y deja ver cuál se desvía más.",
+  "modelo": {
+    "glb": "../modelos/prisma/prisma.glb",
+    "portada": "../modelos/prisma/portada.webp",
+    "raiz": "prisma",
+    "prefijo": "prisma_",
+    "investigacion": "../modelos/prisma/datos.json",
+    "referencia": "Prisma equilátero de vidrio Eisco PH0556B, 38 × 38 mm, 60° (sin marca en el modelo). La caja de luz, la rendija y la pantalla son genéricas, con medidas estimadas.",
+    "colocacion": "el centro del prisma es el origen; el haz viaja hacia +x a z = 0.00833 y entre y = 0.013 y 0.025; la pantalla queda al fondo a la derecha, de cara al usuario",
+    "estado_del_glb": "rendija de 1 mm, prisma en desviación mínima para el amarillo, pantalla a 0.40 m, interruptor apagado; el haz, el abanico y la mancha van dibujados en esa pose",
+    "vista_recomendada": "desde el frente-izquierda y arriba (en Blender, dirección −0.55, −1, 0.85): así se ve la cara iluminada de la pantalla"
+  },
+
+  "sep": {
+    "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6 (SEP, 2024)",
+    "url": "https://educacionbasica.sep.gob.mx/wp-content/uploads/2024/06/Programa_Sintetico_Fase_6.pdf",
+    "campo": "Saberes y Pensamiento Científico", "materia": "Física", "grado": 2,
+    "tomado_de": "plantilla/biblioteca/curriculo.json (rama biblioteca/catalogo): textos oficiales sin cambios; relación tomada de la ficha docs/propuestas/prisma-espectroscopio.md",
+    "contenidos": [
+      { "id": "fis-8", "pagina": 67, "relacion": "principal", "contenido": "Interacciones de la electricidad y el magnetismo.",
+        "procesos": [{ "n": 3, "pagina": 67, "texto": "Experimenta e interpreta el comportamiento de la luz como resultado de la interacción entre electricidad y magnetismo.", "como": "Se descompone la luz blanca con el prisma y se observa que cada color se desvía distinto." }] },
+      { "id": "fis-7", "pagina": 67, "relacion": "apoyo", "contenido": "Saberes y prácticas para el aprovechamiento de energías y la sustentabilidad.",
+        "procesos": [{ "n": 4, "pagina": 67, "texto": "Realiza experimentos en donde se aproveche la energía del Sol ya sea considerando las propiedades de la luz (energía solar) o las de la materia (convección).", "como": "Un experimento con las propiedades de la luz: refracción y dispersión; lo que hay más allá del rojo y del violeta." }] },
+      { "id": "fis-9", "pagina": 67, "relacion": "apoyo", "contenido": "Composición del Universo y el Sistema Solar.",
+        "procesos": [{ "n": 2, "pagina": 67, "texto": "Indaga cómo se lleva a cabo la exploración de los cuerpos celestes, por medio de la detección y procesamiento de las ondas electromagnéticas que emiten.", "como": "El espectro es la base del espectroscopio: se continúa en la pieza «espectroscopio»." }] }
+    ]
+  },
+
+  "constantes": {
+    "angulo_del_prisma_grados": 60,
+    "lado_del_prisma_m": 0.038,
+    "indices": {
+      "fuente": "OpenStax, University Physics Volume 3, tabla 1.2, renglón «Glass, crown» (leído)",
+      "tabla": [
+        { "color": "rojo", "nm": 660, "n": 1.512, "hex": "FF3B2A" }, { "color": "naranja", "nm": 610, "n": 1.514, "hex": "FF8A1F" }, { "color": "amarillo", "nm": 580, "n": 1.518, "hex": "FFE21F" },
+        { "color": "verde", "nm": 550, "n": 1.519, "hex": "4FD63C" }, { "color": "azul", "nm": 470, "n": 1.524, "hex": "2F7BFF" }, { "color": "violeta", "nm": 410, "n": 1.530, "hex": "8B45F2" }
+      ],
+      "nota": "El tipo de vidrio del prisma de referencia no está publicado: «vidrio crown» es un supuesto. Los hex son colores de pantalla aproximados.", "verificar": true
+    },
+    "incidencia_de_la_pose_grados": 49.376,
+    "geometria_three_m": {
+      "vertices_del_prisma_xz": [[0.00728, 0.0207], [0.01428, -0.01665], [-0.02156, -0.00404]],
+      "vertice_de_refraccion": "el primero (apunta al usuario); la cara de entrada va del tercero al primero y la de salida del primero al segundo",
+      "haz": { "z": 0.00833, "y": [0.013, 0.025], "sale_de_x": -0.1082, "direccion": [1, 0, 0] },
+      "entrada_xz": [-0.00714, 0.00833], "salida_xz": [0.01078, 0.00202],
+      "direccion_de_salida_del_amarillo_xz": [0.77986, -0.62595],
+      "orilla_fija_de_la_rendija_z": 0.00783
+    },
+    "exageracion_del_dibujo": 1
+  },
+
+  "variables": [
+    { "id": "encendida", "nombre": "Caja de luz encendida", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "abertura_mm", "nombre": "Abertura de la rendija", "unidad": "mm", "min": 0, "max": 12, "paso": 0.5, "inicial": 8, "nota": "en el .glb va a 1 mm" },
+    { "id": "prisma_en_haz", "nombre": "Dónde está el prisma", "tipo": "estado", "valores": ["a un lado", "en el haz"], "inicial": "a un lado", "nota": "«a un lado» = 0.07 m hacia el usuario (z = +0.07); en el .glb va en el haz" },
+    { "id": "giro_prisma", "nombre": "Giro del prisma", "unidad": "grados", "min": -90, "max": 90, "paso": 0.5, "inicial": -25, "nota": "0 = desviación mínima para el amarillo (así va en el .glb); positivo = contra las manecillas visto desde arriba" },
+    { "id": "distancia_pantalla_m", "nombre": "Distancia del prisma a la pantalla", "unidad": "m", "min": 0.05, "max": 0.4, "paso": 0.005, "inicial": 0.08, "nota": "en el .glb va a 0.40 m" },
+    { "id": "huellas", "nombre": "Huellas en las caras pulidas", "tipo": "estado", "valores": [false, true], "inicial": false }
+  ],
+  "derivadas": [
+    { "id": "incidencia", "unidad": "grados", "formula": "i = 49.376 + giro_prisma", "nota": "ángulo entre el haz y la perpendicular a la cara de entrada; el haz toca esa cara mientras 0 < i < 90. Fuera de eso la página traza el rayo contra el triángulo (vértices en constantes.geometria_three_m, girados giro_prisma alrededor del origen)." },
+    { "id": "refraccion_cara_1", "formula": "sen(r1) = sen(i) ÷ n   (ley de Snell: aire → vidrio)", "nota": "n de cada color en constantes.indices" },
+    { "id": "refraccion_cara_2", "formula": "r2 = 60° − r1;   sen(e) = n × sen(r2)   (vidrio → aire)" },
+    { "id": "reflexion_total", "formula": "si n × sen(r2) ≥ 1 no sale luz por esa cara: se refleja por dentro y sale por la base", "nota": "pasa con i < 28.83° (rojo) a 30.19° (violeta), o sea giro_prisma < −19.2° a −20.5°: primero se pierde el violeta" },
+    { "id": "desviacion", "unidad": "grados", "formula": "D = i + e − 60°", "nota": "en la pose (i = 49.376°): rojo 38.227, naranja 38.401, amarillo 38.752, verde 38.840, azul 39.283, violeta 39.818. El violeta es el que más se desvía." },
+    { "id": "separacion_angular", "unidad": "grados", "formula": "D(violeta) − D(rojo)", "nota": "1.592° en la pose: la dispersión real es chica y no se exagera" },
+    { "id": "posicion_en_pantalla", "unidad": "mm", "formula": "s(color) = 1000 × distancia_pantalla_m × tan(D(color) − 38.752°), medido sobre la pantalla desde el punto de la pose", "nota": "la pantalla es perpendicular al rayo amarillo de la pose. A 0.40 m: rojo −3.70, naranja −2.47, amarillo 0, verde +0.62, azul +3.74, violeta +7.51 mm" },
+    { "id": "separacion_en_pantalla", "unidad": "mm", "formula": "s(violeta) − s(rojo)  ≈  28 × distancia_pantalla_m (en m)", "nota": "11.21 mm a 0.40 m; 1.4 mm a 0.05 m" },
+    { "id": "ancho_de_la_mancha", "unidad": "mm", "formula": "separacion_en_pantalla + abertura_mm", "nota": "cada color pinta una imagen de la rendija, tan ancha como la abertura (haz paralelo: simplificación)", "verificar": true },
+    { "id": "pureza", "formula": "separacion_en_pantalla ÷ abertura_mm", "nota": "< 1: centro blanco y solo orillas de color (rojo de un lado, violeta del otro) · 1 a 4: colores encimados · > 4: colores limpios. Umbrales ilustrativos.", "verificar": true },
+    { "id": "espectro_visible", "formula": "encendida y prisma_en_haz == «en el haz» y no hay reflexión total y el abanico cae en la pantalla" }
+  ],
+
+  "partes": [
+    { "nodo": "prisma_fuente", "nombre": "Caja de luz", "para_que": "Da la luz blanca: adentro tiene un foco.", "como": "Enciéndela con su interruptor y apúntala al prisma.", "error": "Mirar el foco de frente: deslumbra." },
+    { "nodo": "prisma_interruptor", "nombre": "Interruptor", "para_que": "Enciende y apaga el foco de la caja.", "como": "Oprímelo al empezar y apágalo al terminar.", "error": "Dejar la caja encendida: se calienta." },
+    { "nodo": "prisma_rendija", "nombre": "Rendija", "para_que": "Hace el haz delgado.", "como": "Se cierra hasta que los colores dejan de encimarse.", "error": "Dejarla muy abierta: el centro se ve blanco." },
+    { "nodo": "prisma_prisma", "nombre": "Prisma", "para_que": "Desvía cada color en un ángulo distinto.", "como": "Se gira hasta que el haz sale abierto en colores.", "error": "Orientarlo mal: la luz se refleja por dentro y sale hacia otro lado." },
+    { "nodo": "prisma_pantalla", "nombre": "Pantalla", "para_que": "Recibe el espectro.", "como": "Se aleja para que los colores se separen más.", "error": "Ponerla pegada al prisma: queda una manchita." },
+    { "nodo": "prisma_haz", "nombre": "Haz de luz blanca", "para_que": "Es la luz que sale por la rendija, con todos los colores juntos.", "como": "Debe pegar en una cara pulida del prisma.", "error": "Que pase por un lado del prisma: no se desvía." },
+    { "nodo": "prisma_espectro", "nombre": "Abanico de colores", "para_que": "Muestra que cada color tomó un camino distinto.", "como": "Síguelo del prisma a la pantalla: el rojo casi no se abre, el violeta es el que más.", "error": "Creer que el prisma pinta la luz: los colores ya venían en la luz blanca." },
+    { "nodo": "prisma_mancha", "nombre": "Espectro en la pantalla", "para_que": "Es el resultado: rojo, naranja, amarillo, verde, azul y violeta.", "como": "Lee el orden de un extremo al otro.", "error": "Buscar siete franjas exactas: los colores se funden uno con otro." }
+  ],
+
+  "controles": [
+    { "id": "encender", "nodo": "prisma_interruptor", "variable": "encendida", "gesto": "tocar el interruptor", "alternativo": "botón «Encender / Apagar» o tecla E", "sonido": "clic", "vibra_ms": 15 },
+    { "id": "rendija", "nodo": "prisma_rendija", "variable": "abertura_mm", "gesto": "arrastrar la pestaña coral hacia ti (abre) o hacia el fondo (cierra)", "alternativo": "deslizador «Rendija» o teclas A / S", "sonido": "clic de la rendija cada 1 mm", "vibra_ms": 8 },
+    { "id": "mover_prisma", "nodo": "prisma_prisma", "variable": "prisma_en_haz", "gesto": "arrastrar el prisma sobre la mesa, tomándolo por las bases esmeriladas", "alternativo": "botón «Poner el prisma en el haz»", "sonido": "vidrio sobre la mesa" },
+    { "id": "girar_prisma", "nodo": "prisma_prisma", "variable": "giro_prisma", "gesto": "arrastrar en círculo alrededor del prisma (o con dos dedos)", "alternativo": "perilla «Girar el prisma», rueda del mouse o flechas ← →", "sonido": "roce suave; tope seco en ± 90°", "vibra_ms": 10 },
+    { "id": "pantalla", "nodo": "prisma_pantalla", "variable": "distancia_pantalla_m", "gesto": "arrastrar la pantalla sobre su línea, hacia el prisma o lejos de él", "alternativo": "deslizador «Pantalla» o flechas ↑ ↓", "sonido": "cartón que se desliza" }
+  ],
+
+  "movimientos": [
+    { "nodo": "prisma_interruptor", "tipo": "girar", "eje_three": "z", "pivote": "base de la tecla (origen del nodo)", "rango": "rotation.z de −0.12 rad (apagado) a +0.12 rad (encendido)", "topes": "los dos extremos", "nota": "en el .glb va en 0 (plano): la página lo inclina al arrancar" },
+    { "nodo": "prisma_rendija", "tipo": "deslizar", "eje_three": "z", "pivote": "orilla de la placa que forma la rendija (origen del nodo)", "rango": "position.z = 0.00783 + abertura_mm ÷ 1000   (de 0.00783 cerrada a 0.01983 con 12 mm)", "topes": "0 mm (toca la orilla fija) y 12 mm (descubre toda la ventana)", "encajes": "muesca cada 1 mm", "nota": "la rendija queda entre la orilla fija de la ventana (z = 0.00783) y la orilla de la placa; su centro se corre: z = 0.00783 + abertura ÷ 2000" },
+    { "nodo": "prisma_prisma", "tipo": "girar", "eje_three": "y", "pivote": "centroide del triángulo, sobre la mesa (origen del nodo)", "rango": "rotation.y = giro_prisma en radianes, de −π/2 a +π/2", "topes": "± 90°", "nota": "también se arrastra sobre la mesa: position (x, 0, z). «A un lado» = (0, 0, 0.07)" },
+    { "nodo": "prisma_pantalla", "tipo": "deslizar", "eje_three": "(0.77986, 0, −0.62595)", "pivote": "punto de la cartulina donde cae el amarillo en la pose, al nivel de la mesa", "rango": "position = (0.01078, 0, −0.00202) + distancia_pantalla_m × (0.77986, 0, −0.62595)   (en el .glb: 0.3227, 0, −0.2484)", "topes": "0.05 m y 0.40 m", "nota": "arrastra a la mancha (es su hija)" },
+    { "nodo": "prisma_haz", "tipo": "redibujar", "eje_three": "x", "rango": "lámina de luz de pie, de x = −0.1082 al punto de entrada del prisma; ancho = abertura_mm; visible solo si encendida", "nota": "tipo de material «luz». Sin prisma en el camino sigue recto hasta salir de la mesa. Con el giro, el punto de entrada cambia: se recalcula con el trazo del rayo." },
+    { "nodo": "prisma_espectro", "tipo": "recalcular", "rango": "una lámina por color: dentro del prisma (de la entrada a la salida) y de la salida a la pantalla, con las fórmulas de `derivadas`", "nota": "tipo de material «luz», un material por color (luz_rojo … luz_violeta). El .glb trae la pose; la página lo vuelve a dibujar al girar el prisma, mover la pantalla o cambiar la abertura. Con reflexión total el rayo rebota en la cara y sale por la base." },
+    { "nodo": "prisma_mancha", "tipo": "redibujar", "rango": "franja de 12 mm de alto sobre la cartulina; cada color centrado en posicion_en_pantalla y con el ancho de la abertura; donde se enciman, se suman hacia el blanco", "nota": "tipo de material «luz» (mancha_rojo … mancha_violeta); la página puede cambiarla por un degradado continuo" }
+  ],
+
+  "guia": [
+    { "id": "encender", "texto": "Enciende la caja de luz.", "apunta": "prisma_interruptor", "se_cumple": "encendida" },
+    { "id": "cerrar_rendija", "texto": "Cierra la rendija hasta tener un haz delgado.", "apunta": "prisma_rendija", "se_cumple": "abertura_mm entre 0.5 y 2" },
+    { "id": "poner_prisma", "texto": "Pon el prisma en el camino del haz. Tómalo por las bases opacas.", "apunta": "prisma_prisma", "se_cumple": "prisma_en_haz == «en el haz»" },
+    { "id": "girar", "texto": "Gíralo despacio hasta que la luz salga abierta en colores.", "apunta": "prisma_prisma", "se_cumple": "espectro_visible y giro_prisma entre −10 y 15" },
+    { "id": "alejar", "texto": "Aleja la pantalla: los colores se separan más.", "apunta": "prisma_pantalla", "se_cumple": "distancia_pantalla_m ≥ 0.30" },
+    { "id": "cual_mas", "texto": "¿Qué color se desvió más?", "apunta": "prisma_mancha", "se_cumple": "elige «violeta»", "pide_respuesta": true },
+    { "id": "orden", "texto": "Di el orden de los colores, empezando por el rojo.", "apunta": "prisma_mancha", "se_cumple": "rojo, naranja, amarillo, verde, azul, violeta", "pide_respuesta": true },
+    { "id": "guardar", "texto": "Apaga la caja y guarda el prisma envuelto.", "apunta": "prisma_prisma", "se_cumple": "encendida == false y prisma guardado" }
+  ],
+
+  "cuidado": {
+    "antes": [
+      { "texto": "Toma el prisma por las bases opacas, no por las caras pulidas.", "se_cumple": "huellas == false" },
+      { "texto": "Nunca mires al Sol ni a un láser, tampoco con el prisma.", "se_cumple": "leído" }
+    ],
+    "despues": [
+      { "texto": "Apaga la caja de luz.", "se_cumple": "encendida == false" },
+      { "texto": "Guarda el prisma en su funda o envuelto en un paño.", "se_cumple": "prisma guardado" }
+    ],
+    "seguridad": [
+      "Nunca mires al Sol ni a un láser, ni directo ni a través del prisma.",
+      "El prisma es de vidrio: si se cae, se despostilla y corta. Trabaja lejos de la orilla de la mesa.",
+      "La caja de luz se calienta: apágala al terminar."
+    ],
+    "fuentes": "NASA, «Eclipse Safety» (leído): «Do NOT look at the Sun through a camera lens, telescope, binoculars, or any other optical device». Tomar el prisma por las caras opacas: ficha de diseño del carril B (sin fuente externa leída)."
+  },
+
+  "errores": [
+    { "id": "rendija_abierta", "cuando": "espectro_visible y pureza < 4", "consecuencia": "Los colores se enciman; con la rendija muy abierta el centro de la mancha queda blanco y solo las orillas tienen color.", "se_corrige": "Cerrar la rendija hasta 1 o 2 mm." },
+    { "id": "prisma_mal_orientado", "cuando": "prisma en el haz y (reflexion_total o el abanico no cae en la pantalla)", "consecuencia": "El haz se refleja dentro del prisma y sale hacia otro lado: en la pantalla no hay colores.", "sonido": "ninguno", "se_corrige": "Girar el prisma hasta que la luz salga hacia la pantalla." },
+    { "id": "pantalla_cerca", "cuando": "espectro_visible y separacion_en_pantalla < 3 mm (distancia_pantalla_m < 0.11)", "consecuencia": "El espectro es una manchita donde no se distinguen los colores.", "se_corrige": "Alejar la pantalla." },
+    { "id": "huellas", "cuando": "se toma el prisma por una cara pulida", "consecuencia": "Queda una huella: el haz sale borroso y la mancha pierde brillo hasta limpiarlo.", "se_corrige": "Limpiar con un paño suave y tomarlo por las bases.", "verificar": true },
+    { "id": "prisma_fuera_del_haz", "cuando": "encendida y el haz no toca el prisma", "consecuencia": "El haz sigue derecho y blanco: no hay colores.", "se_corrige": "Mover el prisma al camino del haz." },
+    { "id": "mirar_el_foco", "cuando": "la cámara se pone frente a la ventana de la caja encendida", "consecuencia": "La pantalla se deslumbra un momento y sale el aviso de no mirar la fuente.", "se_corrige": "Mirar la pantalla, no la fuente." }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "posicion_en_pantalla", "como_se_lee": "En la pantalla: los colores van siempre en el mismo orden. El rojo queda del lado que menos se desvió y el violeta del que más." },
+    "orden_de_los_colores": ["rojo", "naranja", "amarillo", "verde", "azul", "violeta"],
+    "cual_se_desvia_mas": { "respuesta": "violeta", "fuente": "OpenStax, University Physics Volume 3, 1.5 (leído)", "cita": "Thus, violet light is bent more than red light, as shown for a prism in Figure 1.22(b).", "por_que": "El vidrio frena más al violeta: su índice de refracción es mayor.", "cita_2": "Note that for a given medium, n increases as wavelength decreases and is greatest for violet light." },
+    "vistas": { "dibujo": "vista desde arriba: haz blanco, prisma, abanico con sus ángulos reales y un acercamiento a la mancha", "real": "foto propia del espectro con el prisma de la escuela, en salón oscuro (pendiente)" },
+    "muestras": [
+      { "id": "rojo", "nm": 660, "n": 1.512, "desviacion_grados": 38.227, "en_pantalla_mm": -3.7 },
+      { "id": "naranja", "nm": 610, "n": 1.514, "desviacion_grados": 38.401, "en_pantalla_mm": -2.47 },
+      { "id": "amarillo", "nm": 580, "n": 1.518, "desviacion_grados": 38.752, "en_pantalla_mm": 0 },
+      { "id": "verde", "nm": 550, "n": 1.519, "desviacion_grados": 38.84, "en_pantalla_mm": 0.62 },
+      { "id": "azul", "nm": 470, "n": 1.524, "desviacion_grados": 39.283, "en_pantalla_mm": 3.74 },
+      { "id": "violeta", "nm": 410, "n": 1.530, "desviacion_grados": 39.818, "en_pantalla_mm": 7.51 }
+    ],
+    "nota_muestras": "Calculado por el script (Snell en las dos caras) con los índices de OpenStax, en la pose y con la pantalla a 0.40 m. No es una medición.",
+    "mas_alla": [
+      { "id": "infrarrojo", "donde": "más allá del rojo", "que_es": "Luz que el ojo no ve; se siente como calor.", "rango": "empieza en ≈ 800 nm", "fuente": "OpenStax, University Physics Volume 3, figura 1.21 (leído)", "cita": "Infrared starts at 800 nanometers.", "cita_2": "Between visible light and radio waves are the wavelengths of infrared or heat radiation." },
+      { "id": "ultravioleta", "donde": "más allá del violeta", "que_es": "Luz que el ojo no ve; es la que quema la piel.", "rango": "de 400 nm a ≈ 10 nm", "fuente": "OpenStax, College Physics 2e, 24.3 (leído)", "cita": "The wavelengths of ultraviolet extend from 400 nm down to about 10 nm at its highest frequencies," }
+    ],
+    "rango_visible": { "valor": "de ≈ 400 a 750 nm", "fuente": "OpenStax, College Physics 2e, 24.3 (leído)", "cita": "We usually refer to visible light as having wavelengths of between 400 nm and 750 nm." },
+    "lecturas_reales": []
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿En qué orden salen los colores?", "opciones": ["Rojo, naranja, amarillo, verde, azul, violeta", "Rojo, verde, amarillo, azul, naranja, violeta", "Cambia cada vez"], "correcta": 0, "porque": "Siempre es el mismo orden: del que menos se desvía al que más." },
+      { "nivel": "secundaria", "pregunta": "¿Qué color se desvía más al pasar por el prisma?", "opciones": ["El rojo", "El amarillo", "El violeta"], "correcta": 2, "porque": "El vidrio desvía más al violeta y menos al rojo." },
+      { "nivel": "secundaria", "pregunta": "Con la rendija muy abierta, el centro de la mancha se ve:", "opciones": ["Negro", "Blanco", "Verde"], "correcta": 1, "porque": "Los colores se enciman y juntos vuelven a dar blanco." },
+      { "nivel": "secundaria", "pregunta": "¿De dónde salen los colores?", "opciones": ["Los pinta el vidrio", "Ya venían juntos en la luz blanca", "De la pantalla"], "correcta": 1, "porque": "La luz blanca es la mezcla de todos; el prisma solo los separa." },
+      { "nivel": "secundaria", "pregunta": "¿Qué hay justo después del rojo, donde ya no se ve luz?", "opciones": ["Ultravioleta", "Infrarrojo", "Nada"], "correcta": 1, "porque": "El infrarrojo: no se ve, pero calienta." },
+      { "nivel": "prepa", "pregunta": "El índice de refracción del vidrio crown es 1.512 para el rojo y 1.530 para el violeta. Por eso:", "opciones": ["El violeta se desvía más", "El rojo se desvía más", "Se desvían igual"], "correcta": 0, "porque": "A mayor índice, mayor desviación (ley de Snell)." },
+      { "nivel": "prepa", "pregunta": "Un rayo entra del aire al vidrio (n = 1.5) a 30° de la perpendicular. Dentro del vidrio queda a:", "opciones": ["19.5°", "30°", "48.6°"], "correcta": 0, "porque": "sen r = sen 30° ÷ 1.5 = 0.333, y r = 19.5°." },
+      { "nivel": "examen", "pregunta": "De estos colores, ¿cuál tiene la mayor longitud de onda?", "opciones": ["Violeta", "Verde", "Rojo"], "correcta": 2, "porque": "El rojo (≈ 660 nm); el violeta tiene la menor (≈ 410 nm)." },
+      { "nivel": "examen", "pregunta": "La separación de la luz blanca en colores al pasar por un prisma se llama:", "opciones": ["Reflexión", "Dispersión", "Difracción"], "correcta": 1, "porque": "Dispersión: cada color se refracta en un ángulo distinto." }
+    ],
+    "retos": [
+      { "id": "espectro_limpio", "nivel": "secundaria", "texto": "Consigue un espectro con los colores bien separados.", "arranque": { "encendida": false, "abertura_mm": 8, "prisma_en_haz": "a un lado", "giro_prisma": -25, "distancia_pantalla_m": 0.08 }, "condiciones": ["espectro_visible", "pureza > 4", "separacion_en_pantalla ≥ 8 mm", "sin huellas en el prisma"], "tiempo_s": 90 },
+      { "id": "predecir", "nivel": "secundaria", "texto": "Antes de encender, marca en la pantalla de qué lado caerá el violeta. Luego compruébalo.", "condiciones": ["predicción del lado correcto", "espectro_visible"], "tiempo_s": 120 },
+      { "id": "desviacion_minima", "nivel": "prepa", "texto": "Gira el prisma hasta que el haz se desvíe lo menos posible y anota el ángulo.", "condiciones": ["giro_prisma entre −2 y 2", "desviación anotada dentro de ± 1° de 38.8°"], "tiempo_s": 180 }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Descomponer la luz blanca, el orden de los colores, cuál se desvía más y qué hay más allá del rojo y del violeta.",
+    "prepa": "Refracción e índice de refracción, ley de Snell en las dos caras, desviación mínima, reflexión total.",
+    "examen": "Longitud de onda y frecuencia de cada color, espectro electromagnético, dispersión."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "errores por tipo", "abertura y distancia finales", "respuesta a «qué color se desvió más»", "tiempo del reto"] },
+
+  "fuentes": {
+    "datos": "../modelos/prisma/datos.json (prisma: ficha de distribuidor leída; índices, frases y rangos: OpenStax y NASA, leídos; ángulos: calculados por el script con la ley de Snell)",
+    "pendientes": [
+      "Pedido al kit: tipo de material «luz» (aditivo, translúcido; haz, abanico, mancha y foco) y tipo «pantalla» (la cartulina, que recibe la mancha). Hoy npr.js los pinta opacos.",
+      "Pedido al kit: trazo de rayos en 2D (Snell en las dos caras y reflexión total) para redibujar prisma_haz, prisma_espectro y prisma_mancha al mover los controles.",
+      "Ver qué prisma tiene la escuela (vidrio o acrílico), medirlo y ver si sus bases son esmeriladas: el tipo de vidrio y las bases esmeriladas son supuestos.",
+      "La caja de luz, la rendija y la pantalla no tienen modelo de referencia: medir las de la escuela (o confirmar si usan linterna con cartón ranurado).",
+      "La separación rojo–violeta sale de 1.59° con la tabla de OpenStax (3 decimales); con N-BK7 de SCHOTT sería parecida. Comprobar con el prisma real.",
+      "Los umbrales de «colores encimados» y el efecto de las huellas son ilustrativos.",
+      "Fotos reales del espectro (ninguna se dibuja de memoria)."
+    ]
+  }
+}
