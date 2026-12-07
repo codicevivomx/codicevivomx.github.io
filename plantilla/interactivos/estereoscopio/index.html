@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Microscopio estereoscópico · demo · Códice Vivo</title>
+<meta name="description" content="Conoce las partes del microscopio estereoscópico, manéjalo como el de verdad y mira una hormiga, una hoja, semillas de chía y una moneda en relieve.">
+<!-- carcasa común de los instrumentos (kit): estilos del microscopio y tema; luego lo propio del estereoscópico -->
+<link rel="stylesheet" href="../microscopio-demo/demo.css">
+<link rel="stylesheet" href="../microscopio-demo/tema.css">
+<link rel="stylesheet" href="estereo.css">
+<script src="../microscopio-demo/tema.js"></script>
+<script type="importmap">
+{ "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }
+</script>
+<link rel="modulepreload" href="estereo.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/three.module.min.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/three.core.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/utils/SkeletonUtils.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/controls/OrbitControls.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="../microscopio-demo/npr.js">
+<link rel="modulepreload" href="../microscopio-demo/sonido.js">
+<link rel="modulepreload" href="../kit/datos.js">
+<link rel="modulepreload" href="../kit/condicion.js">
+<link rel="modulepreload" href="../kit/resaltado.js">
+<link rel="modulepreload" href="../kit/guiame.js">
+<link rel="modulepreload" href="../kit/prueba.js">
+<link rel="modulepreload" href="../kit/evidencia.js">
+<link rel="modulepreload" href="../kit/perillas.js">
+<link rel="modulepreload" href="muestras.js">
+</head>
+<body class="estereo">
+<main id="app">
+
+  <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
+  <section id="portada" class="portada">
+    <img src="portada.webp" alt="Microscopio estereoscópico binocular con luz de arriba y de abajo" width="720" height="900">
+    <div class="portada-texto">
+      <p class="sobre">Códice Vivo · demo</p>
+      <h1>El estereoscópico</h1>
+      <p>El microscopio de los objetos enteros: mira una hormiga, una hoja, semillas de chía y una moneda en relieve, con luz de arriba o de abajo.</p>
+      <button id="empezar" class="boton principal" type="button">Empezar</button>
+      <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+    </div>
+  </section>
+
+  <section id="escena" class="escena" hidden>
+    <div id="lienzo" class="lienzo" aria-label="Estereoscópico en 3D: arrastra para girarlo; arrastra una perilla, el selector o los tubos para moverlos; toca una parte para saber qué es"></div>
+    <header class="barra">
+      <h1>El estereoscópico</h1>
+      <p id="estado" class="estado" aria-live="polite">2× (20 aumentos) · luces apagadas</p>
+      <div class="barra-fila">
+        <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+        <button id="b-laminilla" class="laminilla-btn" type="button" aria-haspopup="dialog">Muestra: Hormiga</button>
+      </div>
+    </header>
+    <nav id="vistas" class="vistas" aria-label="Acercar a">
+      <button type="button" data-vista="completa" aria-pressed="true">Vista completa</button>
+      <button type="button" data-vista="enfoque">Enfoque</button>
+      <button type="button" data-vista="oculares">Oculares</button>
+      <button type="button" data-vista="platina">Platina</button>
+      <button type="button" data-vista="luces">Luces</button>
+    </nav>
+    <svg id="etiqueta-linea" class="etiqueta-linea" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg>
+    <p id="etiqueta" class="etiqueta" hidden aria-hidden="true"></p>
+    <p id="cargando" class="cargando">Cargando el estereoscópico…</p>
+    <p id="pista" class="pista">Arrastra una perilla, el selector o los tubos para moverlos · toca ⓘ para conocer las partes</p>
+    <div class="zona-conocer">
+    <div id="conocer-banda" class="conocer-banda" hidden><span>Toca una parte para conocerla</span>
+      <button id="b-recorrido" type="button" class="secundario">Conocer las partes</button>
+      <button id="b-usar" type="button">Volver a Usar</button></div>
+    <article id="ficha" class="ficha" hidden aria-live="polite">
+      <nav id="recorrido" class="recorrido" hidden aria-label="Recorrido de las partes">
+        <button id="rec-ant" type="button" aria-label="Parte anterior">‹ Anterior</button>
+        <p id="rec-num" class="rec-num" aria-live="polite">1 de 15</p>
+        <button id="rec-sig" type="button" aria-label="Parte siguiente">Siguiente ›</button>
+      </nav>
+      <h2 id="ficha-titulo"></h2>
+      <dl class="ficha-lineas">
+        <div><dt>Para qué sirve</dt><dd id="ficha-sirve"></dd></div>
+        <div><dt>Cómo se usa</dt><dd id="ficha-uso"></dd></div>
+        <div><dt>Error común</dt><dd id="ficha-error"></dd></div>
+      </dl>
+      <button id="ficha-cerrar" class="cerrar" type="button" aria-label="Cerrar ficha">×</button>
+    </article>
+    </div>
+    <p id="aviso" class="aviso" hidden role="alert"><span id="aviso-texto"></span><button id="aviso-cerrar" class="aviso-x" type="button" aria-label="Cerrar el aviso">×</button></p>
+    <section id="pasos" class="pasos" hidden aria-live="polite" aria-label="Guía paso a paso">
+      <p id="paso-num" class="paso-num">Paso 1 de 10</p>
+      <p id="paso-texto" class="paso-texto"></p>
+      <p id="paso-nota" class="paso-nota" role="alert"></p>
+      <div id="paso-acciones" class="paso-acciones" hidden></div>
+      <button id="pasos-barra" class="pasos-barra" type="button" aria-expanded="false" aria-controls="pasos-lista" aria-label="Ver los pasos">
+        <span class="pasos-riel"><span id="pasos-relleno" class="pasos-relleno"></span></span><span id="pasos-barra-txt" class="pasos-barra-txt">1/10</span>
+      </button>
+      <ol id="pasos-lista" class="pasos-lista"></ol>
+      <button id="pasos-min" class="pasos-min" type="button" aria-label="Minimizar la guía">–</button>
+      <button id="pasos-cerrar" class="cerrar" type="button" aria-label="Cerrar la guía">×</button>
+      <button id="pasos-pastilla" class="pasos-pastilla" type="button" aria-label="Abrir la guía">Paso 1</button>
+    </section>
+    <nav class="acciones" aria-label="Acciones">
+      <button id="b-guia" class="boton" type="button" aria-pressed="false">Guíame</button>
+      <button id="b-luz" class="boton" type="button" aria-pressed="false">Luz de arriba</button>
+      <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es"><span aria-hidden="true">ⓘ</span></button>
+      <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto"><span aria-hidden="true">✓</span></button>
+      <button id="b-ocular" class="boton principal" type="button">Mirar por los oculares</button>
+    </nav>
+  </section>
+
+  <!-- vista por los oculares: el campo arriba; abajo las perillas (enfoque, tubos, dioptrías) y lo que se puede cambiar -->
+  <section id="ocular" class="ocular e-ocular" hidden aria-label="Vista por los oculares">
+    <div class="o-zona-campo">
+      <div class="campo e-campo">
+        <canvas id="campo" width="640" height="440" aria-label="Lo que se ve por los oculares; arrástralo para mover la muestra"></canvas>
+      </div>
+      <p id="ocular-info" class="solo-lector" aria-live="polite">20 aumentos</p>
+      <div class="o-fila" role="toolbar" aria-label="Opciones de los oculares">
+        <button id="o-aumento" class="o-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 6v12M6 12h12"/></svg><span id="o-aumento-txt">2×</span></button>
+        <button id="o-luz-arriba" class="o-btn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M12 13v8M8.5 17.5l3.5 3.5 3.5-3.5"/></svg><span>Arriba</span></button>
+        <button id="o-luz-abajo" class="o-btn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="16" r="3.5"/><path d="M12 11V3M8.5 6.5L12 3l3.5 3.5"/></svg><span>Abajo</span></button>
+        <button id="o-placa" class="o-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13" rx="8.5" ry="4"/><path d="M3.5 13v2c0 2.2 3.8 4 8.5 4s8.5-1.8 8.5-4v-2"/></svg><span id="o-placa-txt">Blanca</span></button>
+        <button id="o-laminilla" class="o-btn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="5" ry="7"/><path d="M12 5v14"/></svg><span id="o-laminilla-txt">Hormiga</span></button>
+        <button id="o-ojo" class="o-btn" type="button" aria-label="Tapar un ojo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/></svg><span id="o-ojo-txt">Dos ojos</span></button>
+        <button id="o-verfoto" class="o-btn" type="button" aria-haspopup="dialog" aria-label="Ver foto real"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="M8.5 6.5l1.5-2.5h4l1.5 2.5"/><circle cx="12" cy="13" r="3.6"/></svg><span>Foto real</span></button>
+      </div>
+      <p id="o-texturas" class="o-texturas"></p>
+    </div>
+    <div class="o-zona-mandos e-mandos">
+      <p id="ocular-pista" class="guia-texto" aria-live="polite"><span id="o-pista-guia"></span><span id="o-pista-nota" class="pista-nota" role="alert" hidden></span></p>
+      <div id="consola" class="consola e-consola" role="group" aria-label="Perillas del estereoscópico"></div>
+      <p id="o-aviso" class="aviso o-aviso" hidden role="alert"></p>
+      <div class="o-barra">
+        <button id="o-revolver-2" class="boton" type="button">Cambiar a 4×</button>
+        <button id="o-volver" class="boton principal" type="button">Volver al estereoscópico</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="cajon" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="cajon-titulo">
+    <div class="cajon-panel">
+      <h2 id="cajon-titulo">Muestras</h2>
+      <p class="cajon-nota">Elige qué poner en la platina. Qué buscar a 20× y a 40×, y qué luz conviene:</p>
+      <div id="cajon-lista" class="cajon-lista"></div>
+      <button id="cajon-cerrar" class="cerrar" type="button" aria-label="Cerrar las muestras">×</button>
+    </div>
+  </section>
+
+  <section id="foto-tarjeta" class="cajon foto-tarjeta" hidden role="dialog" aria-modal="true" aria-labelledby="foto-titulo">
+    <div class="cajon-panel foto-panel">
+      <h2 id="foto-titulo">Así se ve en la vida real</h2>
+      <p id="foto-pie" class="cajon-nota"></p>
+      <div class="foto-marco"><img id="foto-img" alt="" decoding="async"></div>
+      <p id="foto-nota" class="foto-nota" hidden></p>
+      <button id="foto-otra" class="boton foto-otra" type="button" hidden>Otra foto</button>
+      <p id="foto-credito" class="foto-credito"></p>
+      <button id="foto-cerrar" class="cerrar" type="button" aria-label="Cerrar la foto">×</button>
+    </div>
+  </section>
+
+  <section id="prueba" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="prueba-titulo">
+    <div class="cajon-panel prueba-panel">
+      <h2 id="prueba-titulo">Ponte a prueba</h2>
+      <div id="prueba-cuerpo" class="prueba-cuerpo" aria-live="polite"></div>
+      <button id="prueba-cerrar" class="cerrar" type="button" aria-label="Cerrar Ponte a prueba">×</button>
+    </div>
+  </section>
+  <p id="reto-reloj" class="reto-reloj" hidden role="timer" aria-live="off">Reto · 1:30</p>
+
+  <section id="resumen" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="resumen-titulo">
+    <div class="cajon-panel">
+      <h2 id="resumen-titulo">Resumen de la sesión</h2>
+      <dl id="resumen-lista" class="resumen-lista"></dl>
+      <p class="cajon-nota">Se guarda solo en este dispositivo, sin nombre ni datos personales.</p>
+      <div class="prueba-botones">
+        <button id="resumen-nueva" class="boton" type="button">Nueva sesión (borrar)</button>
+        <button id="resumen-ok" class="boton principal" type="button">Cerrar</button>
+      </div>
+      <button id="resumen-cerrar" class="cerrar" type="button" aria-label="Cerrar el resumen">×</button>
+    </div>
+  </section>
+
+  <button id="b-sonido" class="sonido-btn" type="button" aria-label="Activar sonido" data-activo="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bocina" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="raya" d="M3.5 3.5l17 17" /></svg>
+  </button>
+
+</main>
+<script>
+  if (location.protocol === "file:") {
+    var t = document.querySelector(".portada-texto"), aviso = document.createElement("p");
+    aviso.className = "aviso-archivo";
+    aviso.setAttribute("role", "alert");
+    aviso.textContent = "Así abierta, el navegador no deja cargar el estereoscópico 3D. Ábrela con un servidor local (como la copia para USB del microscopio).";
+    t.appendChild(aviso);
+    document.getElementById("empezar").hidden = true;
+  }
+</script>
+<script type="module" src="estereo.js"></script>
+</body>
+</html>

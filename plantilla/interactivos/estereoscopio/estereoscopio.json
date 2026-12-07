@@ -1,0 +1,673 @@
+{
+  "esquema": 1,
+  "id": "estereoscopio",
+  "nombre": "Microscopio estereoscópico binocular",
+  "nombre_corto": "Estereoscópico",
+  "que_mide": "No mide: aumenta 20 o 40 veces objetos enteros y los deja ver en relieve (3D)",
+  "modelo": {
+    "glb": "estereoscopio.glb",
+    "raiz": "estereoscopio",
+    "prefijo": "estereo_",
+    "fuentes": "../../modelos/estereoscopio/fuentes/modelar.py",
+    "referencia": "Velab VE-S1, estereoscopio binocular seleccionable 2X/4X (sin marca en el modelo)"
+  },
+  "variables": [
+    {
+      "id": "aumento",
+      "nombre": "Objetivo",
+      "unidad": "×",
+      "min": 2,
+      "max": 4,
+      "valores": [
+        2,
+        4
+      ],
+      "inicial": 2,
+      "encaja": true
+    },
+    {
+      "id": "altura",
+      "nombre": "Altura de los objetivos sobre la placa",
+      "unidad": "mm",
+      "min": 30,
+      "max": 80,
+      "paso": 0.05,
+      "inicial": 72,
+      "foco": "enfoca lo que está a (altura − 55.4 mm) sobre la placa: distancia de trabajo del modelo (verificar)",
+      "nota": "la mueven las perillas de enfoque (cremallera y piñón); 18 mm por vuelta (verificar)"
+    },
+    {
+      "id": "ipd",
+      "nombre": "Distancia entre los oculares",
+      "unidad": "mm",
+      "min": 55,
+      "max": 75,
+      "paso": 0.5,
+      "inicial": 70
+    },
+    {
+      "id": "dioptria",
+      "nombre": "Anillo de dioptrías (ocular izquierdo)",
+      "unidad": "dioptrías",
+      "min": -5,
+      "max": 5,
+      "paso": 0.25,
+      "inicial": 2.5,
+      "nota": "arranca movido, como lo dejó el grupo anterior"
+    },
+    {
+      "id": "luz_arriba",
+      "nombre": "Luz de arriba (incidente)",
+      "tipo": "estado",
+      "valores": [
+        false,
+        true
+      ],
+      "inicial": false
+    },
+    {
+      "id": "luz_abajo",
+      "nombre": "Luz de abajo (transmitida)",
+      "tipo": "estado",
+      "valores": [
+        false,
+        true
+      ],
+      "inicial": false
+    },
+    {
+      "id": "placa",
+      "nombre": "Placa de la platina",
+      "tipo": "estado",
+      "valores": [
+        "blanca",
+        "negra",
+        "cristal"
+      ],
+      "inicial": "blanca"
+    },
+    {
+      "id": "muestra",
+      "nombre": "Muestra",
+      "tipo": "estado",
+      "valores": [
+        "hormiga",
+        "hoja",
+        "chia",
+        "moneda"
+      ],
+      "inicial": "hormiga"
+    },
+    {
+      "id": "ojo",
+      "nombre": "Ojo tapado",
+      "tipo": "estado",
+      "valores": [
+        "ninguno",
+        "izq",
+        "der"
+      ],
+      "inicial": "ninguno"
+    },
+    {
+      "id": "ojo_alumno",
+      "nombre": "Distancia entre los ojos del alumno",
+      "unidad": "mm",
+      "inicial": 60,
+      "nota": "promedio a los 12–14 años (verificar); el alumno ajusta los tubos a sus ojos"
+    }
+  ],
+  "derivadas": [
+    {
+      "id": "aumento_total",
+      "unidad": "×",
+      "formula": "aumento × 10"
+    },
+    {
+      "id": "campo_mm",
+      "unidad": "mm",
+      "formula": "20 / aumento",
+      "nota": "número de campo del ocular (20 mm) ÷ objetivo: 10 mm a 20×, 5 mm a 40×"
+    },
+    {
+      "id": "un_circulo",
+      "formula": "abs(ipd - ojo_alumno) <= 2",
+      "nota": "con más diferencia se ven dos círculos encimados"
+    },
+    {
+      "id": "dioptria_bien",
+      "formula": "abs(dioptria) <= 0.5"
+    }
+  ],
+  "partes": [
+    {
+      "nodo": "estereo_ocular_der",
+      "otros_nodos": [
+        "estereo_ocular_izq"
+      ],
+      "nombre": "Oculares (10×)",
+      "para_que": "Uno para cada ojo: cada uno aumenta 10 veces la imagen.",
+      "como": "Acerca los ojos sin tocar el vidrio; mira con los dos abiertos.",
+      "error": "Tocar la lente con el dedo: queda grasa y todo se ve borroso."
+    },
+    {
+      "nodo": "estereo_anillo_dioptrias",
+      "nombre": "Anillo de dioptrías",
+      "para_que": "Corrige la diferencia de vista entre tu ojo izquierdo y el derecho.",
+      "como": "Enfoca con el ojo derecho; luego gíralo mirando solo con el izquierdo.",
+      "error": "Enfocar con el anillo en vez de las perillas: el derecho queda borroso."
+    },
+    {
+      "nodo": "estereo_tubo_der",
+      "otros_nodos": [
+        "estereo_tubo_izq"
+      ],
+      "nombre": "Tubos binoculares",
+      "para_que": "Llevan la imagen a los oculares; se abren y cierran para tus ojos.",
+      "como": "Júntalos o sepáralos hasta ver un solo círculo.",
+      "error": "Dejarlos como estaban: ves dos círculos y te cansas la vista."
+    },
+    {
+      "nodo": "estereo_cabeza",
+      "nombre": "Cabeza binocular",
+      "para_que": "Tiene dos caminos de luz, uno para cada ojo: por eso se ve en 3D.",
+      "como": "Está inclinada a 45° para mirar sentado y derecho.",
+      "error": "Cargar el aparato de la cabeza: se puede aflojar del anillo."
+    },
+    {
+      "nodo": "estereo_selector",
+      "nombre": "Selector de aumento (2× / 4×)",
+      "para_que": "Cambia los objetivos: 2× da 20 aumentos y 4× da 40.",
+      "como": "Gíralo hasta que encaje con clic; empieza con 2×.",
+      "error": "Empezar con 4×: el campo es chico y cuesta encontrar la muestra."
+    },
+    {
+      "nodo": "estereo_cabezal",
+      "nombre": "Anillo portacabeza",
+      "para_que": "Sostiene la cabeza y sube o baja con la cremallera.",
+      "como": "Se mueve solo con las perillas de enfoque.",
+      "error": "Empujarlo con la mano: se fuerza la cremallera."
+    },
+    {
+      "nodo": "estereo_perilla_der",
+      "otros_nodos": [
+        "estereo_perilla_izq"
+      ],
+      "nombre": "Perillas de enfoque",
+      "para_que": "Suben y bajan la cabeza hasta que la muestra se ve nítida.",
+      "como": "Gíralas despacio, viendo por los oculares.",
+      "error": "Enfocar con un ojo cerrado y olvidar el otro: se cansa la vista."
+    },
+    {
+      "nodo": "estereo_soporte",
+      "nombre": "Bloque de enfoque",
+      "para_que": "Guarda el piñón que mueve la cremallera; va fijo en la columna.",
+      "como": "Su altura se ajusta con el tornillo de atrás (lo hace el maestro).",
+      "error": "Aflojar el tornillo sin sostener la cabeza: se cae de golpe."
+    },
+    {
+      "nodo": "estereo_columna",
+      "nombre": "Columna",
+      "para_que": "Sostiene el bloque de enfoque y la cabeza sobre la base.",
+      "como": "Para muestras altas, el bloque se sube por la columna.",
+      "error": "Cargar el aparato de la columna: se ladea y se cae la cabeza."
+    },
+    {
+      "nodo": "estereo_luz_arriba",
+      "nombre": "Luz de arriba (incidente)",
+      "para_que": "Ilumina la muestra desde arriba, como el sol.",
+      "como": "Úsala para todo lo que no deja pasar luz: insectos, semillas, monedas.",
+      "error": "Usar solo la de abajo con algo opaco: se ve una sombra negra."
+    },
+    {
+      "nodo": "estereo_platina",
+      "nombre": "Placa de la platina",
+      "para_que": "Ahí va la muestra; tiene cara blanca, cara negra y una de cristal.",
+      "como": "Blanca o negra para que resalte; cristal para la luz de abajo.",
+      "error": "Usar la de cristal con la luz de arriba: la muestra no resalta."
+    },
+    {
+      "nodo": "estereo_pinza_der",
+      "otros_nodos": [
+        "estereo_pinza_izq"
+      ],
+      "nombre": "Pinzas",
+      "para_que": "Detienen una muestra plana, como una hoja, para que no se mueva.",
+      "como": "Levántalas, pon la muestra y bájalas con cuidado.",
+      "error": "Apretar un insecto con ellas: se rompe."
+    },
+    {
+      "nodo": "estereo_luz_abajo",
+      "nombre": "Luz de abajo (transmitida)",
+      "para_que": "Ilumina desde abajo, a través de la placa de cristal.",
+      "como": "Úsala para lo delgado que deja pasar luz: hojas, alas.",
+      "error": "Prenderla con la placa blanca o negra: la luz no pasa."
+    },
+    {
+      "nodo": "estereo_interruptor_arriba",
+      "otros_nodos": [
+        "estereo_interruptor_abajo"
+      ],
+      "nombre": "Interruptores de luz",
+      "para_que": "Prenden y apagan cada luz por separado.",
+      "como": "Uno es para la luz de arriba y el otro para la de abajo.",
+      "error": "Dejarlas prendidas al terminar: se gastan las pilas."
+    },
+    {
+      "nodo": "estereo_base",
+      "nombre": "Base",
+      "para_que": "Sostiene todo y guarda las pilas y la luz de abajo.",
+      "como": "Cárgalo con una mano en la columna y otra bajo la base.",
+      "error": "Ponerlo en la orilla de la mesa: se puede caer."
+    }
+  ],
+  "controles": [
+    {
+      "id": "enfoque",
+      "nodo": "estereo_perilla_der",
+      "variable": "altura",
+      "gesto": "girar",
+      "alternativo": "perilla «Enfoque»",
+      "sonido": "trinquete",
+      "vibra_ms": 6
+    },
+    {
+      "id": "selector",
+      "nodo": "estereo_selector",
+      "variable": "aumento",
+      "gesto": "girar o tocar",
+      "alternativo": "botón «2× / 4×»",
+      "sonido": "clic de encaje",
+      "vibra_ms": 10
+    },
+    {
+      "id": "tubos",
+      "nodo": "estereo_tubo_der",
+      "variable": "ipd",
+      "gesto": "deslizar de lado",
+      "alternativo": "perilla «Entre ojos»"
+    },
+    {
+      "id": "dioptrias",
+      "nodo": "estereo_anillo_dioptrias",
+      "variable": "dioptria",
+      "gesto": "girar",
+      "alternativo": "perilla «Dioptrías»"
+    },
+    {
+      "id": "interruptor_arriba",
+      "nodo": "estereo_interruptor_arriba",
+      "variable": "luz_arriba",
+      "gesto": "tocar",
+      "alternativo": "botón «Luz arriba»",
+      "sonido": "clic de interruptor"
+    },
+    {
+      "id": "interruptor_abajo",
+      "nodo": "estereo_interruptor_abajo",
+      "variable": "luz_abajo",
+      "gesto": "tocar",
+      "alternativo": "botón «Luz abajo»",
+      "sonido": "clic de interruptor"
+    },
+    {
+      "id": "placa",
+      "nodo": "estereo_platina",
+      "variable": "placa",
+      "gesto": "tocar (se voltea o se cambia)",
+      "alternativo": "botón «Placa»",
+      "sonido": "vidrio sobre plástico"
+    }
+  ],
+  "movimientos": [
+    {
+      "nodo": "estereo_cabezal",
+      "tipo": "deslizar",
+      "eje_three": "y",
+      "rango": "position.y = y0 + (altura − 55.4 mm)",
+      "topes": "30 y 80 mm sobre la placa"
+    },
+    {
+      "nodo": "estereo_perilla_der",
+      "tipo": "girar",
+      "eje_three": "x",
+      "rango": "1 vuelta = 18 mm de altura (verificar)"
+    },
+    {
+      "nodo": "estereo_selector",
+      "tipo": "girar",
+      "eje_three": "y",
+      "rango": "0° (2×) o 180° (4×)",
+      "encajes": "2"
+    },
+    {
+      "nodo": "estereo_tubo_der",
+      "tipo": "girar",
+      "eje_three": "y",
+      "rango": "el portaprismas gira sobre su eje: oculares de 55 a 75 mm entre centros"
+    },
+    {
+      "nodo": "estereo_anillo_dioptrias",
+      "tipo": "girar",
+      "eje_three": "eje del ocular",
+      "rango": "± 5 dioptrías ≈ ± 150°"
+    },
+    {
+      "nodo": "estereo_platina",
+      "tipo": "voltear",
+      "rango": "se levanta, se voltea (blanca ↔ negra) o se cambia por la de cristal"
+    }
+  ],
+  "guia": [
+    {
+      "id": "placa",
+      "titulo": "Placa blanca",
+      "corto": "Placa",
+      "texto": "La hormiga no deja pasar luz: usa la placa blanca (o la negra) para que resalte.",
+      "apunta": "estereo_platina",
+      "se_cumple": "placa != cristal"
+    },
+    {
+      "id": "luz",
+      "titulo": "Luz de arriba",
+      "corto": "Luz",
+      "texto": "Prende la luz de arriba con su interruptor: ilumina la hormiga como el sol.",
+      "apunta": "estereo_interruptor_arriba",
+      "se_cumple": "luz_arriba"
+    },
+    {
+      "id": "aumento2",
+      "titulo": "Empieza con 2×",
+      "corto": "2×",
+      "texto": "Deja el selector en 2× (20 aumentos): ves más campo y es fácil encontrarla.",
+      "apunta": "estereo_selector",
+      "se_cumple": "aumento == 2"
+    },
+    {
+      "id": "tubos",
+      "titulo": "Un solo círculo",
+      "corto": "Tubos",
+      "texto": "Mira por los oculares: junta o separa los tubos hasta ver un solo círculo.",
+      "apunta": "estereo_tubo_der",
+      "se_cumple": "un_circulo"
+    },
+    {
+      "id": "enfoca",
+      "titulo": "Enfoca",
+      "corto": "Enfoca",
+      "texto": "Tapa tu ojo izquierdo y gira las perillas hasta que la hormiga se vea nítida.",
+      "apunta": "estereo_perilla_der",
+      "se_cumple": "enfocado_der"
+    },
+    {
+      "id": "dioptria",
+      "titulo": "Dioptrías",
+      "corto": "Dioptría",
+      "texto": "Ahora tapa el derecho y gira el anillo del ocular izquierdo hasta verla nítida.",
+      "apunta": "estereo_anillo_dioptrias",
+      "se_cumple": "dioptria_bien"
+    },
+    {
+      "id": "aumento4",
+      "titulo": "Sube a 4×",
+      "corto": "4×",
+      "texto": "Gira el selector a 4× (40 aumentos) y afina con las perillas.",
+      "apunta": "estereo_selector",
+      "se_cumple": "aumento == 4 y enfocado"
+    },
+    {
+      "id": "apaga",
+      "titulo": "Apaga las luces",
+      "corto": "Apagar",
+      "texto": "Terminaste: apaga las dos luces.",
+      "apunta": "estereo_interruptor_arriba",
+      "se_cumple": "no luz_arriba y no luz_abajo"
+    },
+    {
+      "id": "regresa",
+      "titulo": "Regresa a 2×",
+      "corto": "2×",
+      "texto": "Deja el selector en 2× para el siguiente grupo.",
+      "apunta": "estereo_selector",
+      "se_cumple": "aumento == 2"
+    },
+    {
+      "id": "limpia",
+      "titulo": "Limpia y tapa",
+      "corto": "Funda",
+      "texto": "Limpia los oculares con papel para lentes y ponle su funda de plástico.",
+      "se_cumple": "funda"
+    }
+  ],
+  "cuidado": {
+    "antes": [
+      {
+        "texto": "Cárgalo con una mano en la columna y la otra bajo la base.",
+        "se_cumple": "verdadero"
+      },
+      {
+        "texto": "Quítale la funda y ponlo en una mesa firme, lejos de la orilla.",
+        "se_cumple": "no funda"
+      }
+    ],
+    "despues": [
+      {
+        "texto": "Apaga las dos luces.",
+        "se_cumple": "no luz_arriba y no luz_abajo"
+      },
+      {
+        "texto": "Deja el selector en 2×.",
+        "se_cumple": "aumento == 2"
+      },
+      {
+        "texto": "Limpia los oculares con papel para lentes y ponle la funda.",
+        "se_cumple": "funda"
+      }
+    ],
+    "seguridad": [
+      "No mires el LED de cerca ni directo: deslumbra.",
+      "Los insectos van muertos y secos; manéjalos con pinzas, no con los dedos.",
+      "Las lentes solo se limpian con papel para lentes."
+    ],
+    "fuentes": "Cuidado y uso: buenas prácticas de laboratorio escolar; la funda de plástico viene con el modelo de referencia (ficha Velab VE-S1)."
+  },
+  "errores": [
+    {
+      "id": "silueta",
+      "etiqueta": "Luz de abajo con una muestra opaca",
+      "cuando": "luz_abajo y no luz_arriba con hormiga, chía o moneda",
+      "consecuencia": "La muestra se ve como una sombra negra sobre fondo claro: no se ven sus colores.",
+      "se_corrige": "Prender la luz de arriba.",
+      "cuenta_como_error": true
+    },
+    {
+      "id": "placa_opaca",
+      "etiqueta": "Luz de abajo con placa blanca o negra",
+      "cuando": "luz_abajo y placa != cristal y no luz_arriba",
+      "consecuencia": "No llega luz: el campo queda oscuro.",
+      "se_corrige": "Cambiar a la placa de cristal o usar la luz de arriba."
+    },
+    {
+      "id": "mancha",
+      "etiqueta": "Manchas en la lente (dedo)",
+      "cuando": "se limpia el ocular con el dedo",
+      "consecuencia": "Todo se ve con una mancha borrosa.",
+      "se_corrige": "Limpiar con papel para lentes."
+    }
+  ],
+  "resultado": {
+    "lectura": {
+      "como_se_lee": "No da un número: se ve la muestra entera, derecha (no al revés) y en relieve. Aumento total = ocular 10× × objetivo."
+    },
+    "vistas": {
+      "dibujo": "dibujo a escala de cada muestra, con luz de arriba y de abajo, sobre placa blanca, negra o de cristal",
+      "real": "fotos de Commons con licencia libre (fotos/creditos.json); faltan fotos propias de la escuela"
+    },
+    "muestras": [
+      {
+        "id": "hormiga",
+        "nombre": "Hormiga roja cosechadora (obrera)",
+        "cientifico": "Pogonomyrmex barbatus",
+        "largo_mm": 6.5,
+        "alto_mm": 1.6,
+        "opaca": true,
+        "fuente": "AntWeb (casent0102894); obreras de 5 a 7 mm (verificar con la ficha de la especie)",
+        "verificar": true
+      },
+      {
+        "id": "hoja",
+        "nombre": "Hoja con pelos (envés)",
+        "alto_mm": 0.5,
+        "opaca": false,
+        "fuente": "foto con barra de 2 mm (Stefan.lefnaer, Commons)"
+      },
+      {
+        "id": "chia",
+        "nombre": "Semillas de chía",
+        "cientifico": "Salvia hispanica",
+        "largo_mm": 2,
+        "ancho_mm": 1.3,
+        "alto_mm": 0.9,
+        "opaca": true,
+        "fuente": "Commons (Alexander Abair): «cada semilla mide cerca de 2 mm»"
+      },
+      {
+        "id": "moneda",
+        "nombre": "Moneda (de cerca)",
+        "diametro_mm": 21,
+        "alto_mm": 1.9,
+        "opaca": true,
+        "fuente": "moneda de $1 de México: 21 mm (Banco de México); el dibujo no copia su diseño"
+      }
+    ]
+  },
+  "prueba": {
+    "preguntas": [
+      {
+        "nivel": "secundaria",
+        "pregunta": "Con oculares de 10× y el objetivo de 4×, ¿cuántos aumentos ves?",
+        "opciones": [
+          "40×",
+          "14×",
+          "4×"
+        ],
+        "correcta": 0,
+        "porque": "Se multiplican: 10 × 4 = 40 aumentos."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "Mueves la muestra a la derecha. ¿Hacia dónde se mueve la imagen?",
+        "opciones": [
+          "A la izquierda",
+          "No se mueve",
+          "A la derecha"
+        ],
+        "correcta": 2,
+        "porque": "El estereoscópico da la imagen derecha, no al revés como el microscopio compuesto."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "¿Qué luz usas para ver una moneda?",
+        "opciones": [
+          "La de abajo",
+          "La de arriba",
+          "Ninguna"
+        ],
+        "correcta": 1,
+        "porque": "La moneda no deja pasar luz: con la de abajo solo verías su sombra."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "Ves dos círculos en vez de uno. ¿Qué ajustas?",
+        "opciones": [
+          "Las perillas de enfoque",
+          "La luz",
+          "La distancia entre los tubos"
+        ],
+        "correcta": 2,
+        "porque": "Los tubos se juntan o separan hasta que coinciden con tus ojos."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "¿Por qué el estereoscópico se ve en relieve (3D)?",
+        "opciones": [
+          "Porque cada ojo ve por su propio objetivo",
+          "Porque aumenta mucho",
+          "Por la luz de abajo"
+        ],
+        "correcta": 0,
+        "porque": "Cada ojo mira desde un ángulo distinto, como tus ojos sin microscopio."
+      },
+      {
+        "nivel": "prepa",
+        "pregunta": "A 20× el campo mide 10 mm. ¿Cuánto mide a 40×?",
+        "opciones": [
+          "20 mm",
+          "5 mm",
+          "10 mm"
+        ],
+        "correcta": 1,
+        "porque": "Al doble de aumento, el campo se reduce a la mitad: 20 mm ÷ 4 = 5 mm."
+      },
+      {
+        "nivel": "examen",
+        "pregunta": "¿Qué conviene observar con estereoscópico y no con el compuesto?",
+        "opciones": [
+          "Células de cebolla",
+          "Bacterias",
+          "Un insecto entero"
+        ],
+        "correcta": 2,
+        "porque": "El estereoscópico es para objetos enteros y opacos con pocos aumentos; el compuesto, para cortes delgados."
+      }
+    ],
+    "retos": [
+      {
+        "id": "chia",
+        "nivel": "secundaria",
+        "titulo": "Reto: enfoca las semillas de chía a 40× con la luz correcta y un solo círculo, en menos de 90 segundos.",
+        "texto": "Empieza todo movido: las luces apagadas, los tubos abiertos y la cabeza arriba. Elige la luz, junta los tubos, enfoca a 20× y sube a 40×.",
+        "condiciones": [
+          "muestra == chia",
+          "aumento == 4",
+          "luz_arriba",
+          "un_circulo",
+          "enfocado"
+        ],
+        "tiempo_s": 90,
+        "arranque": {
+          "muestra": "chia",
+          "luz_arriba": false,
+          "luz_abajo": false,
+          "ipd": 72,
+          "altura": 75,
+          "aumento": 2
+        }
+      }
+    ]
+  },
+  "niveles": {
+    "secundaria": "Partes, cuándo usar cada luz, enfocar, ajustar tubos y dioptrías; por qué se ve en 3D.",
+    "prepa": "Aumento total, tamaño del campo (20 mm ÷ objetivo) y profundidad de foco.",
+    "examen": "Diferencias con el microscopio compuesto: imagen derecha, menos aumento, objetos enteros y en relieve."
+  },
+  "evidencia": {
+    "sin_datos_personales": true,
+    "cuenta": [
+      "pasos de la guía completados",
+      "errores por tipo (id de «errores»)",
+      "preguntas y examen",
+      "tiempo de cada reto"
+    ]
+  },
+  "fuentes": {
+    "modelo": "Ficha técnica Velab VE-S1 (velab.com.mx): cabeza a 45°, oculares WF 10×/20 mm, objetivos 2×/4× (20× y 40×), platina de 60 mm (cristal opaco y blanco/negro) con pinzas, interpupilar 55–75 mm, LED transmitida e incidente con interruptores independientes, 160 × 270 × 200 mm, 3 pilas AA y adaptador, funda de plástico.",
+    "verificar": [
+      "distancia de trabajo (el modelo da 55 mm; las fichas de otros escolares, 53–63 mm)",
+      "recorrido del enfoque por vuelta (18 mm)",
+      "profundidad de foco (2 mm a 20× y 0.8 mm a 40×)",
+      "anillo de dioptrías ± 5 (ficha AmScope SE306R; la del VE-S1 no lo dice)",
+      "distancia entre los ojos a los 12–14 años (60 mm)"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+/* estereoscópico: lo que cambia respecto a la cáscara común (../microscopio-demo/demo.css y tema.css) */
+.ficha::before { content: "Parte del estereoscópico"; }
+
+/* por los oculares se ven dos círculos (uno por ojo): el campo es ancho, no redondo */
+.e-campo { width: min(94vw, calc((58vh - 146px) * 1.45)); aspect-ratio: 16 / 11; border-radius: 22px; background: #050506; }
+.e-campo canvas { touch-action: none; }
+.e-ocular .o-zona-mandos { justify-content: center; gap: 10px; }
+.e-consola { justify-content: center; gap: 18px; }
+.o-fila .o-btn[aria-pressed="true"] { background: #eeece6; color: #17181c; }
+
+@media (orientation: landscape) and (min-width: 820px) {
+  .e-campo { width: min(calc((100vh - 110px) * 1.45), 54vw); }
+}

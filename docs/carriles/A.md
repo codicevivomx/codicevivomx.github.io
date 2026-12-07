@@ -5,9 +5,58 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `demo/microscopio`
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-infografias`
 - **Archivos que posee:** `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001
-- **Encargo actual:** Estereoscópico + kit (en curso). Antes: laminillas fase 2 ✔ (`97290b3`)
-- **Estado:** Fase 2 de laminillas en commit sin push (PR #25 abierto). Empezando el estereoscópico y el kit
-- **Pedidos al núcleo:** —
+- **Encargo actual:** Estereoscópico + kit ✔ (commits sin push). Antes: laminillas fase 2 ✔ (`97290b3`)
+- **Estado:** kit común en `plantilla/interactivos/kit/` (el microscopio ya corre sobre él) y estereoscópico completo en `plantilla/interactivos/estereoscopio/`. Sin push
+- **Pedidos al núcleo:** mover `npr.js`, `sonido.js`, `tema.css`, `tema.js` y `demo.css` de `microscopio-demo/` a `kit/` (es borrar y crear archivos: espera OK de Gato; B enlaza `tema.css`)
+- **Pedido al carril C:** 30 de 73 pasos están en texto libre y el kit no los evalúa (lista: `leerDatos(d).sinEntender`); volverlos variables o escribirlos con la gramática de `docs/estandar-instrumentos.md` («Condiciones que entiende el kit»)
+
+## Notas para retomar — A (estereoscópico + kit)
+
+- **Kit** (`plantilla/interactivos/kit/`):
+  - módulos: datos, condicion, resaltado, guiame, prueba, evidencia, perillas;
+  - doc: `docs/estandar-instrumentos.md` («El kit»);
+  - el microscopio lo usa con los mismos textos y ganchos.
+- **Servidores de prueba:** sirven `plantilla/interactivos/` (la demo en `/microscopio-demo/`), porque la página pide
+  `../kit/` y el kit pide `../microscopio-demo/npr.js`.
+- **USB:** ahora lleva `microscopio-demo/` y `kit/` lado a lado, y el servidor sirve la carpeta del paquete. Antes
+  servía solo `microscopio/` y el kit no se habría alcanzado. Probado: rutas en 200, nada externo.
+- **Estereoscópico:**
+  - modelo: `plantilla/modelos/estereoscopio/fuentes/modelar.py`, modelo real Velab VE-S1 (escolar, 20×/40×, luz de
+    arriba y de abajo, 160×270×200 mm);
+  - página: `plantilla/interactivos/estereoscopio/` (`estereo.js`, `muestras.js`, `estereoscopio.json` con la forma
+    del carril C);
+  - fotos CC: hormiga (AntWeb), chía (Abair), hoja (Potentilla, Stefan.lefnaer) y moneda (Philipleephoto).
+- **Pruebas del estereoscópico:**
+  - `plantilla/modelos/estereoscopio/fuentes/captura-estereo.mjs`: 32 casos;
+  - `medir-estereo.mjs`: cps con GPU real y CPU ×4;
+  - `medir-arranque.mjs` con `PAGINA=estereoscopio`;
+  - capturas en `fuentes/capturas/` (webp a la mitad).
+- **Medido (7 dic):**
+  - suite del microscopio sobre el kit: 292 ok, 0 fallas;
+  - suite del estereoscópico: 31 ok, 0 fallas;
+  - arranque GZ=1 (mediana de 5): microscopio 3.400 s (base 3.462 s; el kit va en modulepreload) y estereoscópico 3.377 s;
+  - campo del estereoscópico con GPU real y CPU ×4: mínimo 84 cps (al enfocar la hoja a 40×), arrastre 140–1000 cps.
+- **Decisiones de modo noche** (lo más fiel al real):
+  - **Distancia de trabajo:** se quitó el error «choque». Con 55 mm de distancia de trabajo el objetivo nunca toca
+    la muestra.
+  - **Errores que sí cuentan:** silueta (luz de abajo con muestra opaca), placa opaca (luz de abajo con placa blanca
+    o negra) y mancha (dedo en la lente).
+  - **Imagen:** derecha (arrastrar mueve la muestra hacia el mismo lado).
+  - **Campo:** 10 mm a 20× y 5 mm a 40×.
+  - **Dos círculos:** si los tubos difieren más de 2 mm de los ojos del alumno (60 mm).
+  - **Dioptrías:** solo en el ocular izquierdo. Guíame: enfocar tapando el ojo izquierdo y luego ajustar el anillo.
+  - **Perillas:** el ocular usa perillas del kit (Enfoque, Entre ojos, Dioptrías) en lugar del encuadre 3D de abajo
+    del microscopio.
+  - **Moneda:** dibujo genérico «$1». La foto real es un centavo de EUA, porque las monedas de Banxico requieren
+    autorización (anotado en `fotos/creditos.json`).
+  - **Valores por confirmar** (marcados «verificar» en `fuentes` del JSON): distancia de trabajo 55.4 mm,
+    profundidad de foco 2 / 0.8 mm, 18 mm por vuelta y distancia entre ojos del alumno 60 mm.
+  - **Respuestas de la prueba:** la correcta estaba siempre en la opción 2; se reacomodaron, porque el kit no revuelve.
+  - **Ubicación:** el JSON del estereoscópico vive en su carpeta, no en `datos-instrumentos/` (esa es del carril C).
+- **Pendiente:**
+  - el modelo pesa 179 KB y tiene 41 k triángulos (se puede bajar);
+  - celular real;
+  - los 5 archivos del núcleo a `kit/` (pedido arriba).
 
 ## Notas para retomar — A (fase 2 de laminillas)
 

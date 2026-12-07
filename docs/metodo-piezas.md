@@ -73,6 +73,14 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   - Pendiente: celular real e iOS/Safari; elegir A o B; versión de doble clic sin servidor (necesita un empaquetador
     como esbuild, no se pudo instalar); fotos reales que faltan (cebolla 4×, mejilla 4× y 10×, hoja 4×: de la escuela); bajar
     dc con atlas si se integra al taller.
+- **Kit común + estereoscópico** (7 dic, rama `demo/microscopio`, sin push):
+  - El kit está en `plantilla/interactivos/kit/`: datos (lee la forma del carril C), condiciones, resaltado y ficha,
+    Guíame, Ponte a prueba y reto, evidencia y perillas.
+  - El microscopio ya corre sobre el kit y su suite sigue en verde.
+  - El estereoscópico escolar (Velab VE-S1: 20×/40×, dos oculares, luz de arriba y de abajo, placa blanca, negra o de
+    cristal) es el primer instrumento hecho con modelo + archivo de datos + kit.
+  - Lleva 4 muestras enteras (hormiga, hoja, chía, moneda) con foto real CC.
+  - Cómo se arma uno nuevo: `docs/estandar-instrumentos.md` («El kit»). Decisiones y pendientes: `docs/carriles/A.md`.
 - Capturas: `laboratorio\capturas\{cronometro,computadora,altimetro,microscopio,lote-2-10c}\`.
 - Página: falta revisar en el cel el follaje nuevo y la mancha de sol.
 - Pesos a vigilar (encargo chico aparte): exterior.glb 430 KB, detalle-entrada.glb 580 KB (malla de viento sin

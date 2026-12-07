@@ -1,0 +1,48 @@
+{
+  "nota": "Fotos reales del estereoscópico (estándar §5): Wikimedia Commons, solo CC0 / CC BY / CC BY-SA, con crédito. Convertidas a WebP de 1200 px como máximo; sin otros cambios. aumento_pantalla: a qué aumento total del estereoscópico (oculares 10× y objetivo 2× o 4×) corresponde el campo que se ve, estimado por el tamaño real de lo fotografiado.",
+  "fotos": {
+    "hormiga-20x": {
+      "titulo": "Hormiga roja cosechadora (Pogonomyrmex barbatus), obrera vista desde arriba",
+      "autor": "Jen Fogarty (AntWeb.org)", "autor_corto": "Fogarty/AntWeb", "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Pogonomyrmex_barbatus_casent0102894_dorsal_1.jpg",
+      "aumento_pantalla": "20× (la obrera mide ≈ 6–7 mm; el campo a 20×, 10 mm)",
+      "cambios": "convertida a WebP de 1133 px de ancho",
+      "nota_pantalla": "Ejemplar de colección fotografiado con varias capas de enfoque juntas: en el estereoscópico solo una parte queda nítida a la vez."
+    },
+    "chia-20x": {
+      "titulo": "Semillas de chía (Salvia hispanica)",
+      "autor": "Alexander Abair", "autor_corto": "Abair", "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Salvia_hispanica_seeds_macro.png",
+      "aumento_pantalla": "20× (cada semilla mide ≈ 2 mm)",
+      "cambios": "convertida a WebP de 1200 px de ancho"
+    },
+    "chia-20x-escala": {
+      "titulo": "Semillas de chía sobre una regla de acero en centímetros",
+      "autor": "Alexander Abair", "autor_corto": "Abair", "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Salvia_hispanica_seeds_with_cm_scale.png",
+      "aumento_pantalla": "menos de 20× (se ve la regla: las rayas son milímetros)",
+      "cambios": "convertida a WebP de 1200 px de alto"
+    },
+    "hoja-40x": {
+      "titulo": "Envés de una hoja con pelos (Potentilla pusilla) visto con estereoscópico",
+      "autor": "Stefan.lefnaer", "autor_corto": "Stefan.lefnaer", "licencia": "CC BY-SA 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Potentilla_pusilla_sl33.jpg",
+      "aumento_pantalla": "40× (la barra mide 2 mm; el campo a 40×, 5 mm)",
+      "cambios": "convertida a WebP de 1200 px de ancho; se dejó la barra de escala del autor"
+    },
+    "moneda-20x": {
+      "titulo": "Moneda de un centavo de Estados Unidos, de cerca",
+      "autor": "Philipleephoto", "autor_corto": "Philipleephoto", "licencia": "CC BY 3.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/3.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Penny_(57422582).jpeg",
+      "aumento_pantalla": "20× (la moneda mide 19 mm; se ve poco más de la mitad)",
+      "cambios": "convertida a WebP de 1200 px de ancho",
+      "nota_pantalla": "Es una moneda de Estados Unidos: el diseño de las monedas mexicanas es del Banco de México, que pide autorización para reproducirlo, y no encontramos fotos libres."
+    }
+  },
+  "faltan": "Fotos propias en el estereoscópico de la escuela (a 20× y 40×) de las cuatro muestras; la de la hoja con la misma planta del dibujo; de una moneda mexicana, solo con autorización del Banco de México."
+}

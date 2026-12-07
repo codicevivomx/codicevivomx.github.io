@@ -1,0 +1,173 @@
+{
+  "fecha": "2026-12-07T07:49:23.817Z",
+  "ok": 31,
+  "fallas": 0,
+  "res": [
+    {
+      "prueba": "arranca desde la portada",
+      "ok": true
+    },
+    {
+      "prueba": "3D: selector (toque)",
+      "ok": true,
+      "antes": "2",
+      "despues": "4",
+      "sobre": "CANVAS",
+      "camara_quieta": true
+    },
+    {
+      "prueba": "3D: interruptor_arriba (toque)",
+      "ok": true,
+      "antes": "false",
+      "despues": "true",
+      "sobre": "CANVAS",
+      "camara_quieta": true
+    },
+    {
+      "prueba": "3D: interruptor_abajo (toque)",
+      "ok": true,
+      "antes": "false",
+      "despues": "true",
+      "sobre": "CANVAS",
+      "camara_quieta": true
+    },
+    {
+      "prueba": "3D: enfoque (arrastre)",
+      "ok": true,
+      "antes": "72",
+      "despues": "76",
+      "sobre": "CANVAS",
+      "camara_quieta": true
+    },
+    {
+      "prueba": "3D: tubos (arrastre)",
+      "ok": true,
+      "antes": "70",
+      "despues": "72.75",
+      "sobre": "CANVAS",
+      "camara_quieta": true
+    },
+    {
+      "prueba": "3D: placa (toque)",
+      "ok": true,
+      "antes": "\"blanca\"",
+      "despues": "\"negra\"",
+      "sobre": "CANVAS",
+      "camara_quieta": true
+    },
+    {
+      "prueba": "arrastrar fuera de los controles gira la cámara",
+      "ok": true
+    },
+    {
+      "prueba": "fuera de foco se ve borroso",
+      "ok": true,
+      "enfocado": 2,
+      "borroso": 1.3
+    },
+    {
+      "prueba": "luz de abajo con la chía: silueta oscura",
+      "ok": true,
+      "arriba": 116,
+      "silueta": 27
+    },
+    {
+      "prueba": "error «silueta» en la evidencia",
+      "ok": true,
+      "sesion": "{\"inicio\":1796629710311,\"pasos\":0,\"errores\":{\"silueta\":2,\"placa_opaca\":0,\"mancha\":0},\"preguntas\":{\"bien\":0,\"total\":0},\"examenes\":[],\"retos\":[]}"
+    },
+    {
+      "prueba": "tubos abiertos: dos círculos",
+      "ok": true
+    },
+    {
+      "prueba": "dioptría movida: el ojo izquierdo se ve borroso",
+      "ok": true
+    },
+    {
+      "prueba": "perilla del kit: enfoque",
+      "ok": true,
+      "antes": "56.25",
+      "despues": "58.17500061035153"
+    },
+    {
+      "prueba": "perilla del kit: tubos",
+      "ok": true,
+      "antes": "60",
+      "despues": "62.20000000000003"
+    },
+    {
+      "prueba": "perilla del kit: dioptrias",
+      "ok": true,
+      "antes": "0",
+      "despues": "0.916666259765625"
+    },
+    {
+      "prueba": "arrastrar el campo: la muestra va hacia el mismo lado",
+      "ok": true,
+      "sx": "1.6659399871149951"
+    },
+    {
+      "prueba": "regresa a la vista normal",
+      "ok": true
+    },
+    {
+      "prueba": "Guíame avanza solo con el estado (9 pasos)",
+      "ok": true,
+      "activa": true,
+      "paso": 9,
+      "control": null
+    },
+    {
+      "prueba": "limpia con el dedo: error «mancha»",
+      "ok": true
+    },
+    {
+      "prueba": "no se guarda sin limpiar",
+      "ok": true
+    },
+    {
+      "prueba": "Guíame completa (10 de 10)",
+      "ok": true
+    },
+    {
+      "prueba": "ficha del selector",
+      "ok": true
+    },
+    {
+      "prueba": "recorrido llega a la última parte",
+      "ok": true
+    },
+    {
+      "prueba": "examen: todas bien",
+      "ok": true,
+      "examen": "{\"bien\":5,\"de\":5}"
+    },
+    {
+      "prueba": "reto empieza movido",
+      "ok": true
+    },
+    {
+      "prueba": "reto superado",
+      "ok": true,
+      "reto": "[{\"ok\":true,\"ms\":609,\"motivo\":\"logrado\"}]"
+    },
+    {
+      "prueba": "resumen con errores del archivo de datos",
+      "ok": true
+    },
+    {
+      "prueba": "cajón con 4 muestras",
+      "ok": true
+    },
+    {
+      "prueba": "foto real de la chía cargada",
+      "ok": true
+    },
+    {
+      "prueba": "sin errores en la consola",
+      "ok": true,
+      "consola": []
+    }
+  ]
+}

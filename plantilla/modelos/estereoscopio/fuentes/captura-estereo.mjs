@@ -1,0 +1,267 @@
+// captura-estereo.mjs — Prueba la demo del estereoscópico en Chrome sin ventana (CDP, sin dependencias; Node ≥ 22), como
+// captura-demo.mjs del microscopio: celular vertical (412 × 915, DPR 2.625, táctil) y compu (1280 × 720). Sirve
+// plantilla/interactivos/ (la página en /estereoscopio/, el kit en /kit/) en http://localhost:PUERTO (8001, carril A).
+//     node plantilla/modelos/estereoscopio/fuentes/captura-estereo.mjs [carpeta de salida]   (por defecto %TEMP%\carril-A\estereo-capturas;
+//     al repo van en webp a la mitad: fuentes/capturas/)
+// Revisa: arranque sin errores, toques reales en los controles del 3D (la cámara no gira con el dedo en un control),
+// perillas del kit en la vista por los oculares, lo que se ve con cada luz/placa/muestra, Guíame completa con el archivo
+// de datos, Conocer (ficha y recorrido), Ponte a prueba, reto y evidencia. Los cps del campo: medir-estereo.mjs.
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { mkdirSync, mkdtempSync, readFile, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos");
+const PUERTO = +(process.env.PUERTO || 8001);
+const SALIDA = process.argv[2] || join(tmpdir(), "carril-A", "estereo-capturas");
+mkdirSync(SALIDA, { recursive: true });
+const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
+const srv = createServer((q, r) => {
+  const f = join(RAIZ, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
+  readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
+}).listen(PUERTO);
+setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 900000);
+
+const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
+  `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
+const w = (ms) => new Promise((r) => setTimeout(r, ms));
+let ws;
+for (let i = 0; i < 40 && !ws; i++) {
+  try { const l = await (await fetch(`http://127.0.0.1:${PUERTO + 1336}/json`)).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {}
+  await w(250);
+}
+if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener("open", r));
+let id = 0; const pend = new Map(); const consola = [];
+ws.addEventListener("message", (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") consola.push("ERROR " + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
+  if (m.method === "Runtime.consoleAPICalled" && m.params.type !== "log") consola.push(m.params.type + ": " + m.params.args.map((a) => a.value ?? a.description).join(" "));
+  if (m.method === "Network.loadingFailed" && !m.params.canceled) consola.push("RED " + m.params.errorText);
+});
+const cdp = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const evalua = async (expr) => { const r = (await cdp("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true })).result; if (r.exceptionDetails) throw new Error(expr.slice(0, 80) + " → " + (r.exceptionDetails.exception?.description || r.exceptionDetails.text)); return r.result.value; };
+await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Network.enable");
+
+async function foto(archivo) {
+  const r = await cdp("Page.captureScreenshot", { format: "png" });
+  writeFileSync(join(SALIDA, archivo), Buffer.from(r.result.data, "base64"));
+  console.log("captura", archivo);
+}
+let MOVIL = true;
+async function abrir(ancho, alto, movil, consulta = "?captura=1") {
+  MOVIL = movil;
+  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: movil ? 2.625 : 1, mobile: movil });
+  await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/estereoscopio/index.html${consulta}` });
+  for (let i = 0; i < 80; i++) { if (await evalua("!!window.__estereo && (__estereo.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
+  await evalua("localStorage.clear()");
+  await w(1500);
+}
+async function puntero(tipo, x, y) {
+  if (MOVIL) await cdp("Input.dispatchTouchEvent", { type: { abajo: "touchStart", mover: "touchMove", arriba: "touchEnd" }[tipo], touchPoints: tipo === "arriba" ? [] : [{ x, y }] });
+  else await cdp("Input.dispatchMouseEvent", { type: { abajo: "mousePressed", mover: "mouseMoved", arriba: "mouseReleased" }[tipo], x, y, button: "left", buttons: tipo === "arriba" ? 0 : 1, clickCount: 1 });
+}
+async function toque(x, y) { await puntero("abajo", x, y); await w(60); await puntero("arriba", x, y); await w(500); }
+async function arrastrar(x, y, dx, dy, pasos = 12) {
+  await puntero("abajo", x, y);
+  for (let k = 1; k <= pasos; k++) { await puntero("mover", x + (dx * k) / pasos, y + (dy * k) / pasos); await w(30); }
+  await puntero("arriba", x + dx, y + dy); await w(700);
+}
+const E = (campo) => evalua(`JSON.stringify(__estereo.E.${campo})`);
+const camara = () => evalua("JSON.stringify([__estereo.camara?.() ?? null])");
+const res = [];
+const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok, ...extra }); console.log(ok ? "ok " : "FALLA", prueba, Object.keys(extra).length ? JSON.stringify(extra) : ""); };
+const pon = (o) => evalua(`(Object.assign(__estereo.E, ${JSON.stringify(o)}), __estereo.cambio(), true)`);
+
+// ---------------------------------------------------------------- portada y vista normal
+await abrir(412, 915, true, "");
+await foto("cel-portada.png");
+await evalua("document.getElementById('empezar').click()");
+for (let i = 0; i < 60 && !(await evalua("__estereo.listo()")); i++) await w(400);
+await w(2000);
+anota("arranca desde la portada", await evalua("__estereo.listo() && document.getElementById('cargando').hidden"));
+await foto("cel-inicio.png");
+await abrir(1280, 720, false);
+await foto("pc-inicio.png");
+
+// ---------------------------------------------------------------- toques reales en el 3D (cel)
+await abrir(412, 915, true);
+await evalua("__estereo.irA('completa', true)"); await w(800);
+async function enPantalla(c) { return JSON.parse(await evalua(`JSON.stringify(__estereo.pantallaControl("${c}"))`)); }
+async function probar3d(control, gesto, campo, vistaN) {
+  await evalua(`__estereo.irA("${vistaN}", true)`); await w(900);
+  const p = await enPantalla(control);
+  if (!p) return anota(`3D: ${control}`, false, { motivo: "sin punto" });
+  const sobre = await evalua(`document.elementFromPoint(${p.x}, ${p.y})?.tagName`);
+  const antes = await E(campo), cam0 = await evalua("JSON.stringify(__estereo.cam())");
+  if (gesto === "toque") await toque(p.x, p.y); else await arrastrar(p.x, p.y, gesto[0], gesto[1]);
+  const despues = await E(campo), cam1 = await evalua("JSON.stringify(__estereo.cam())");
+  anota(`3D: ${control} (${gesto === "toque" ? "toque" : "arrastre"})`, antes !== despues && cam0 === cam1, { antes, despues, sobre, camara_quieta: cam0 === cam1 });
+}
+await probar3d("selector", "toque", "aumento", "completa");
+await probar3d("interruptor_arriba", "toque", "luz_arriba", "luces");
+await probar3d("interruptor_abajo", "toque", "luz_abajo", "luces");
+await probar3d("enfoque", [0, -80], "altura", "enfoque");
+await probar3d("tubos", [60, 0], "ipd", "oculares");
+await probar3d("placa", "toque", "placa", "platina");
+await w(800);
+await foto("cel-luces-prendidas.png");
+// arrastrar fuera de un control sí gira la cámara
+{
+  await evalua("__estereo.irA('completa', true)"); await w(900);
+  const cam0 = await evalua("JSON.stringify(__estereo.cam())");
+  const lib = await evalua("(() => { for (let y = 760; y > 200; y -= 20) for (let x = 30; x < 380; x += 20) { const el = document.elementFromPoint(x, y); if (el?.tagName === 'CANVAS' && !__estereo.nodoEn?.(x, y)) return [x, y]; } return null; })()");
+  await arrastrar(lib[0], lib[1], 120, 0); await w(600);
+  anota("arrastrar fuera de los controles gira la cámara", cam0 !== (await evalua("JSON.stringify(__estereo.cam())")));
+}
+
+// ---------------------------------------------------------------- por los oculares: lo que se ve
+await abrir(412, 915, true);
+await evalua("__estereo.abrirOcular()"); await w(600);
+// los cuadros por segundo se miden aparte con GPU real: medir-estereo.mjs (aquí Chrome va por software y no es medida)
+const enfocar = (m) => evalua(`(() => { const z = { hormiga: 1.35, hoja: 0.55, chia: 0.85, moneda: 1.9 }["${m}"]; __estereo.E.altura = 55.4 + z; __estereo.cambio(); return true; })()`);
+const escenas = [
+  ["hormiga", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 2 }, "hormiga-20x-arriba"],
+  ["hormiga", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 4 }, "hormiga-40x-arriba"],
+  ["hormiga", { luz_arriba: false, luz_abajo: true, placa: "cristal", aumento: 2 }, "hormiga-silueta"],
+  ["hoja", { luz_arriba: false, luz_abajo: true, placa: "cristal", aumento: 2 }, "hoja-20x-abajo"],
+  ["hoja", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 4 }, "hoja-40x-arriba"],
+  ["chia", { luz_arriba: true, luz_abajo: false, placa: "negra", aumento: 2 }, "chia-20x-negra"],
+  ["chia", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 4 }, "chia-40x-blanca"],
+  ["moneda", { luz_arriba: true, luz_abajo: false, placa: "negra", aumento: 2 }, "moneda-20x"],
+];
+for (const [m, o, nombre] of escenas) {
+  await evalua(`__estereo.ponerMuestra("${m}")`);
+  await pon({ ...o, ipd: 60, dioptria: 0, ojo: "ninguno", selVis: o.aumento === 4 ? Math.PI : 0 });
+  await enfocar(m); await w(500);
+  await foto(`cel-ocular-${nombre}.png`);
+}
+// brillo medio del campo: con la muestra opaca y solo luz de abajo, el centro se ve oscuro (silueta)
+const brillo = () => evalua(`(() => { const c = document.getElementById("campo"), g = c.getContext("2d"); const d = g.getImageData(c.width/2 - 20, c.height/2 - 20, 40, 40).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i+1] + d[i+2]; return s / (d.length / 4) / 3; })()`);
+const nitidez = () => evalua(`(() => { const c = document.getElementById("campo"), g = c.getContext("2d"); const W = 160, d = g.getImageData(c.width/2 - W/2, c.height/2 - W/2, W, W).data; let s = 0; for (let y = 0; y < W; y++) for (let x = 1; x < W; x++) { const i = (y*W + x)*4; s += Math.abs(d[i] - d[i-4]); } return s / (W*W); })()`);
+await evalua(`__estereo.ponerMuestra("chia")`); await pon({ luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 2, selVis: 0, ipd: 60, dioptria: 0, ojo: "ninguno" }); await enfocar("chia"); await w(400);
+const bArriba = await brillo(), nEnfocado = await nitidez();
+await pon({ altura: 55.4 + 0.85 + 6 }); await w(400);
+const nBorroso = await nitidez();
+anota("fuera de foco se ve borroso", nBorroso < nEnfocado * 0.7, { enfocado: +nEnfocado.toFixed(2), borroso: +nBorroso.toFixed(2) });
+await enfocar("chia");
+await pon({ placa: "cristal" }); await evalua("__estereo.luz('arriba', false)"); await evalua("__estereo.luz('abajo', true)"); await w(400);
+const bSilueta = await brillo();
+anota("luz de abajo con la chía: silueta oscura", bSilueta < bArriba * 0.5, { arriba: Math.round(bArriba), silueta: Math.round(bSilueta) });
+anota("error «silueta» en la evidencia", (await evalua("__estereo.sesion().errores?.silueta ?? 0")) >= 1, { sesion: await evalua("JSON.stringify(__estereo.sesion())") });
+await evalua("__estereo.luz('abajo', false)"); await evalua("__estereo.luz('arriba', true)");
+await pon({ ipd: 72 }); await w(400); await foto("cel-ocular-dos-circulos.png");
+anota("tubos abiertos: dos círculos", !(await evalua("__estereo.estado().un_circulo")));
+await pon({ ipd: 60, dioptria: 4, ojo: "der" }); await w(400); await foto("cel-ocular-dioptria-mal.png");
+const nDiopMal = await nitidez();
+await pon({ dioptria: 0 }); await w(400);
+anota("dioptría movida: el ojo izquierdo se ve borroso", nDiopMal < (await nitidez()) * 0.8);
+await pon({ ojo: "ninguno" });
+
+// perillas del kit con toques reales
+async function perilla(c, dx, dy, campo) {
+  const q = JSON.parse(await evalua(`JSON.stringify((() => { const el = document.querySelector('#consola [data-control="${c}"]') || [...document.querySelectorAll('#consola .perilla')].find((e) => e.textContent.includes("${c}")); const r = el.getBoundingClientRect(); return { x: r.left + r.width/2, y: r.top + r.height/2 }; })())`));
+  const antes = await E(campo);
+  await arrastrar(q.x, q.y, dx, dy);
+  anota(`perilla del kit: ${c}`, antes !== (await E(campo)), { antes, despues: await E(campo) });
+}
+await perilla("enfoque", 0, -70, "altura");
+await perilla("tubos", 0, -60, "ipd");
+await perilla("dioptrias", 0, -50, "dioptria");
+// arrastrar el campo mueve la muestra en la misma dirección (imagen derecha)
+{
+  const r = JSON.parse(await evalua("JSON.stringify(document.getElementById('campo').getBoundingClientRect())"));
+  const sx0 = +(await E("sx"));
+  await arrastrar(r.x + r.width / 2, r.y + r.height / 2, 40, 0);
+  anota("arrastrar el campo: la muestra va hacia el mismo lado", +(await E("sx")) > sx0, { sx: await E("sx") });
+}
+await evalua("__estereo.cerrarOcular()"); await w(600);
+anota("regresa a la vista normal", (await E("modo")) === '"normal"');
+
+// ---------------------------------------------------------------- Guíame con el archivo de datos
+await abrir(412, 915, true);
+await evalua("__estereo.abrirGuia(true)"); await w(500);
+await foto("cel-guiame-1.png");
+const paso = async () => JSON.parse(await evalua("JSON.stringify(__estereo.guia())"));
+const acciones = [
+  ["placa", () => pon({ placa: "blanca" })],
+  ["luz", () => evalua("__estereo.luz('arriba', true)")],
+  ["aumento2", () => evalua("__estereo.cambiarAumento(2)")],
+  ["tubos", () => pon({ ipd: 60 })],
+  ["enfoca", () => enfocar("hormiga")],
+  ["dioptria", () => pon({ dioptria: 0 })],
+  ["aumento4", () => evalua("__estereo.cambiarAumento(4)")],
+  ["apaga", async () => { await evalua("__estereo.luz('arriba', false)"); await evalua("__estereo.luz('abajo', false)"); }],
+  ["regresa", () => evalua("__estereo.cambiarAumento(2)")],
+];
+let pasoOk = true;
+for (const [i, [n, f]] of acciones.entries()) {
+  await f();
+  let p = await paso();
+  for (let t = 0; t < 30 && p.paso < i + 1; t++) { await w(100); p = await paso(); }   // con la PC cargada el cuadro tarda
+  if (p.paso < i + 1) { pasoOk = false; anota(`Guíame: paso «${n}»`, false, p); }
+  if (i === 3) await foto("cel-guiame-4.png");
+}
+anota("Guíame avanza solo con el estado (9 pasos)", pasoOk, await paso());
+await evalua("document.querySelector('#paso-acciones button:nth-child(2)').click()"); await w(300);   // con el dedo: error
+anota("limpia con el dedo: error «mancha»", (await evalua("__estereo.sesion().errores?.mancha ?? 0")) >= 1);
+await evalua("document.querySelector('#paso-acciones button:nth-child(3)').click()"); await w(300);   // funda sin limpiar: no
+anota("no se guarda sin limpiar", !JSON.parse(await E("funda")));
+await evalua("document.querySelector('#paso-acciones button:nth-child(1)').click()"); await w(300);
+await evalua("document.querySelector('#paso-acciones button:nth-child(3)').click()"); await w(500);
+anota("Guíame completa (10 de 10)", (await paso()).paso === 10);
+await foto("cel-guiame-listo.png");
+
+// ---------------------------------------------------------------- Conocer: ficha y recorrido
+await abrir(412, 915, true);
+await evalua("__estereo.modoConocer(true)"); await evalua("__estereo.ficha('estereo_selector')"); await w(900);
+anota("ficha del selector", (await evalua("document.getElementById('ficha-titulo').textContent")).length > 3 && (await evalua("__estereo.seleccion()")) === "estereo_selector");
+await foto("cel-ficha.png");
+await evalua("__estereo.abrirRecorrido()"); await w(1300);
+await foto("cel-recorrido-1.png");
+const nPartes = await evalua("__estereo.L.orden.length");
+await evalua(`__estereo.irParte(${nPartes - 1})`); await w(1300);
+anota("recorrido llega a la última parte", (await evalua("document.getElementById('rec-num').textContent")) === `${nPartes} de ${nPartes}`);
+await abrir(1280, 720, false);
+await evalua("__estereo.modoConocer(true)"); await evalua("__estereo.ficha('estereo_anillo_dioptrias')"); await w(900);
+await foto("pc-ficha.png");
+
+// ---------------------------------------------------------------- Ponte a prueba, reto y evidencia
+await abrir(412, 915, true);
+await evalua("__estereo.prueba().abrir(true)"); await w(400);
+await foto("cel-prueba.png");
+const preguntas = await evalua("__estereo.L.preguntas.length");
+for (let k = 0; k < preguntas; k++) {
+  const ok = await evalua(`__estereo.L.preguntas[${k}][2]`);
+  await evalua(`document.querySelectorAll('#prueba-cuerpo .prueba-op')[${ok}].click()`); await w(250);
+  await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Siguiente|Ver resultado|Continuar/.test(b.textContent))?.click()"); await w(250);
+}
+await foto("cel-prueba-final.png");
+anota("examen: todas bien", (await evalua("JSON.stringify(__estereo.sesion().examenes.at(-1) || null)")).includes(String(preguntas)), { examen: await evalua("JSON.stringify(__estereo.sesion().examenes.at(-1) || null)") });
+await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /reto/i.test(b.textContent))?.click()"); await w(300);
+await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Empezar reto/.test(b.textContent))?.click()"); await w(600);
+anota("reto empieza movido", (await E("altura")) === "75" && (await E("muestra")) === '"chia"' && (await evalua("__estereo.prueba().reto.activo")));
+await evalua("__estereo.luz('arriba', true)"); await pon({ ipd: 60, dioptria: 0 }); await enfocar("chia"); await evalua("__estereo.cambiarAumento(4)"); await w(800);
+anota("reto superado", !(await evalua("__estereo.prueba().reto.activo")) && (await evalua("__estereo.sesion().retos.length")) > 0, { reto: await evalua("JSON.stringify(__estereo.sesion().retos)") });
+await foto("cel-reto.png");
+await evalua("__estereo.abrirResumen(true)"); await w(400);
+await foto("cel-resumen.png");
+anota("resumen con errores del archivo de datos", (await evalua("document.getElementById('resumen-lista').textContent")).includes("Luz de abajo"));
+
+// ---------------------------------------------------------------- foto real y cajón
+await abrir(412, 915, true);
+await evalua("__estereo.abrirOcular()"); await evalua("__estereo.abrirCajon(true)"); await w(400);
+await foto("cel-cajon.png");
+anota("cajón con 4 muestras", (await evalua("document.querySelectorAll('#cajon-lista button').length")) === 4);
+await evalua("__estereo.abrirCajon(false)"); await evalua("__estereo.ponerMuestra('chia')"); await evalua("__estereo.abrirFoto(true)"); await w(1500);
+anota("foto real de la chía cargada", await evalua("document.getElementById('foto-img').complete && document.getElementById('foto-img').naturalWidth > 0"));
+await foto("cel-foto-real.png");
+
+anota("sin errores en la consola", !consola.length && !(await evalua("(window.__errores || []).length")), { consola: consola.slice(0, 8) });
+const malos = res.filter((r) => !r.ok);
+writeFileSync(join(SALIDA, "resultado.json"), JSON.stringify({ fecha: new Date().toISOString(), ok: res.length - malos.length, fallas: malos.length, res }, null, 2));
+console.log(`\n${res.length - malos.length} ok, ${malos.length} fallas`);
+ch.kill(); srv.close(); process.exit(malos.length ? 1 : 0);
