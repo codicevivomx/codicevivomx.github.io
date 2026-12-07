@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+<!-- Códice cerrado, de canto: dos tapas y la tira plegada entre ellas; un punto grana en la tapa -->
+<rect x="4" y="4.5" width="24" height="6" rx="1.6" fill="#111318"/>
+<rect x="4" y="21.5" width="24" height="6" rx="1.6" fill="#111318"/>
+<path d="M25.5 13.2H6.5v2.8h19v2.8h-19" fill="none" stroke="#111318" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="16" cy="7.5" r="1.9" fill="#A8323E"/>
+</svg>

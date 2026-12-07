@@ -1,0 +1,91 @@
+/* Dirección C · «Plano del laboratorio»: la página es un plano en añil con retícula; «Lo que viene» es el plano del
+   laboratorio con tres mesas (una por materia, con su color) y cada pieza en su lugar: punteada si está en
+   construcción, llena de grana si ya se abre. Títulos en Bricolage Grotesque, rótulos técnicos en Geist Mono. */
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../../../assets/fuentes/bricolage-grotesque-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("../../../../assets/fuentes/geist-mono-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+:root {
+  --fondo: #24365E; --tinta: #f3f0e8; --tinta-2: #cdd4e6; --tinta-3: #a3aecb; --linea: rgba(243,240,232,.34); --campo: rgba(26,40,70,.6);
+  --accion: var(--grana); --accion-tinta: #fffdf8; --foco: #f3f0e8;
+  --titulos: "Bricolage Grotesque", var(--ui); --mono: "Geist Mono", ui-monospace, Consolas, monospace;
+  --biologia: #7fd1b0; --fisica: #8cc4ee; --quimica: #f0bd62;
+}
+/* retícula de plano: fina cada 24 px, marcada cada 120 px */
+body { background:
+  linear-gradient(rgba(243,240,232,.09) 1px, transparent 1px) 0 0 / 120px 120px,
+  linear-gradient(90deg, rgba(243,240,232,.09) 1px, transparent 1px) 0 0 / 120px 120px,
+  linear-gradient(rgba(243,240,232,.04) 1px, transparent 1px) 0 0 / 24px 24px,
+  linear-gradient(90deg, rgba(243,240,232,.04) 1px, transparent 1px) 0 0 / 24px 24px, #24365E; }
+.rotulo, .antetitulo, .cabecera-dato, .heroe-estado, .cuenta, .materia-grado, .materia-cuenta, .pieza-sep, .leyenda, .ft-rotulo, .sep-etiqueta, .pieza-meta {
+  font-family: var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.cabecera { border-bottom: 1.5px solid var(--tinta); background: #24365E; }
+.marca { font-family: var(--titulos); font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+.marca-punto { width: 12px; height: 12px; background: var(--grana); }
+.cabecera-dato { font-size: 11px; }
+
+.antetitulo { font-size: 12px; color: var(--tinta-3); }
+.intro { padding: 24px 0 14px; display: grid; gap: 6px; }
+.intro h1 { font-family: var(--titulos); font-weight: 800; font-size: 54px; line-height: .92; letter-spacing: -.035em; }
+.intro-texto { color: var(--tinta-2); font-size: 17px; max-width: 30em; }
+
+/* ficha técnica: el microscopio y su vista por el ocular, sobre la misma retícula (sin fondo aparte) */
+.heroe { padding: 4px 0 8px; }
+.ficha-tecnica { position: relative; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: center; padding: 14px;
+  border: 1.5px solid var(--tinta); border-radius: 6px; }
+.ft-modelo { display: block; width: 100%; height: auto; max-height: 400px; object-fit: contain; filter: drop-shadow(0 16px 18px rgba(10,16,34,.45)); }
+.ft-ocular { display: grid; gap: 10px; justify-items: center; min-width: 0; padding-top: 34px; }
+.ocular { display: block; width: 100%; max-width: 220px; aspect-ratio: 1 / 1; border-radius: 50%; overflow: hidden; border: 3px solid var(--tinta); outline: 1.5px dashed var(--tinta); outline-offset: 5px; }
+.ocular img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ft-rotulo { font-size: 11px; line-height: 1.5; text-align: center; color: var(--tinta-2); }
+.sello { position: absolute; top: 10px; right: 10px; padding: 4px 10px; background: var(--grana); color: #fffdf8; font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; border-radius: 3px; }
+.heroe-estado { font-size: 11px; color: var(--tinta-2); }
+.heroe h2 { font-weight: 800; font-size: 46px; letter-spacing: -.035em; }
+.sep-etiqueta { font-size: 11px; }
+.boton-abrir { border-radius: 6px; border: 1.5px solid #fffdf8; }
+@media (hover: hover) { .boton-abrir:hover { background: #b93a47; } }
+
+.bloque { padding-top: 44px; }
+.bloque-cabeza { display: grid; gap: 6px; margin-bottom: 16px; }
+.bloque h2 { font-family: var(--titulos); font-weight: 800; font-size: 38px; line-height: .95; letter-spacing: -.03em; }
+.bloque-texto { color: var(--tinta-2); font-size: 15px; max-width: 40em; }
+.buscar input { border-radius: 6px; border: 1.5px solid var(--linea); }
+.ficha-f { border-radius: 6px; border-width: 1.5px; color: var(--tinta); }
+.ficha-f[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--anil); }
+.ficha-f[data-m]:not([data-m=""]):not([aria-pressed="true"]) svg { color: var(--m); }
+.cuenta { padding: 14px 0 6px; font-size: 11px; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-bottom: 12px; font-size: 11px; color: var(--tinta-2); }
+.leyenda-item { display: inline-flex; align-items: center; gap: 8px; }
+.muestra { display: inline-block; width: 18px; height: 14px; border-radius: 3px; }
+.muestra--lista { background: var(--grana); border: 1.5px solid #fffdf8; }
+.muestra--obra { border: 1.5px dashed var(--tinta); }
+
+/* el plano: un cuarto con tres mesas */
+.mapa { gap: 14px; padding: 14px; border: 2px solid var(--tinta); border-radius: 8px; background: rgba(26,40,70,.55); }
+.materia { border: 1.5px solid var(--m); border-radius: 6px; background: #24365E; }
+.materia-cabeza { display: grid; grid-template-columns: 28px auto minmax(0, 1fr); align-items: center; gap: 0 10px; padding: 8px 10px; background: var(--m); color: #14203a; border-radius: 4px 4px 0 0; }
+.materia-icono { width: 28px; height: 28px; grid-row: span 2; }
+.materia-num { display: inline; font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.materia-num::before { content: "MESA "; }
+.materia-cabeza h3 { font-weight: 800; font-size: 20px; letter-spacing: -.02em; grid-column: 2 / -1; grid-row: 2; }
+.materia-grado { display: block; text-align: right; font-size: 11px; color: rgba(20,32,58,.8); }
+.materia-cuenta { display: none; }
+.piezas { margin: 0; padding: 10px; gap: 8px; }
+.pieza { border: 1.5px dashed rgba(243,240,232,.55); border-radius: 6px; }
+.pieza-icono { color: var(--m); }
+.pieza-sep { font-size: 11px; }
+.pieza-meta { font-size: 11px; }
+.pieza .sep { border-left-color: var(--m); }
+@media (hover: hover) { .pieza summary:hover { background: rgba(243,240,232,.05); } }
+.pieza--lista { border: 1.5px solid #fffdf8; background: var(--grana); color: #fffdf8; }
+.pieza--lista .pieza-icono, .pieza--lista .pieza-sep, .pieza--lista .pieza-desc { color: #fffdf8; }
+.pie { border-top: 1.5px solid var(--tinta); }
+
+@media (min-width: 760px) {
+  .intro { padding: 40px 0 22px; }
+  .intro h1 { font-size: 96px; }
+  .ficha-tecnica { padding: 24px; gap: 20px; }
+  .heroe h2 { font-size: 68px; }
+  .heroe-desc { font-size: 19px; }
+  .bloque { padding-top: 64px; }
+  .bloque h2 { font-size: 56px; }
+  .mapa { padding: 20px; gap: 18px; align-items: start; }
+}

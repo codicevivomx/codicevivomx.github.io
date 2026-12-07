@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-muestra="v3 Unbounded + Hanken Grotesk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>v3 · Muestrario</title>
+<link rel="icon" href="../../../../assets/logo/codice-vivo-icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../muestrario.css">
+<style>
+/* v3: Unbounded en títulos + Hanken Grotesk en texto · fondo blanco · tinta #111318. Fuentes locales (OFL, assets/fuentes/). */
+@font-face { font-family: "Unbounded"; src: url("../../../../assets/fuentes/unbounded-latin.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("../../../../assets/fuentes/hanken-grotesk-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --fondo: #ffffff; --tinta: #111318; --f-titulos: "Unbounded", system-ui, sans-serif; --f-texto: "Hanken Grotesk", system-ui, sans-serif; --peso-t: 600; --apretado: -.06em; --escala: .72; }
+</style>
+</head>
+<body>
+<header class="cabecera ancho">
+  <a class="marca" href="../"><span data-marca></span></a>
+  <span class="cabecera-dato">Secundaria</span>
+</header>
+<main class="ancho">
+  <section class="intro">
+    <h1>Biblioteca</h1>
+    <p class="intro-texto">Instrumentos que se usan como los de verdad. Ábrelos directo, sin registro.</p>
+  </section>
+  <section id="destacado" aria-label="Listo para usar"></section>
+  <section class="bloque">
+    <div class="bloque-cabeza">
+      <h2>Lo que viene</h2>
+      <p class="bloque-texto">Cada pieza llega cuando cumple el estándar: se mueve con la mano, tiene guía y te pone a prueba.</p>
+    </div>
+    <div class="mapa" id="mapa"></div>
+    <p class="ficha-muestra">v3 · Unbounded en títulos + Hanken Grotesk en texto · fondo blanco · tinta #111318</p>
+  </section>
+</main>
+<script type="module" src="../muestrario.js"></script>
+</body>
+</html>

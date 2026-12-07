@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+<defs><linearGradient id="gc"><stop offset="0" stop-color="#f3e6c4"/><stop offset="1" stop-color="#d2bd8c"/></linearGradient><linearGradient id="go"><stop offset="0" stop-color="#50535c"/><stop offset="1" stop-color="#232529"/></linearGradient><linearGradient id="gm"><stop offset="0" stop-color="#e6e9ec"/><stop offset="1" stop-color="#9da3ad"/></linearGradient><linearGradient id="gv"><stop offset="0" stop-color="#e9f5f7"/><stop offset="1" stop-color="#a9cad3"/></linearGradient><linearGradient id="ga"><stop offset="0" stop-color="#689aba"/><stop offset=".5" stop-color="#3d7ea6"/><stop offset="1" stop-color="#306281"/></linearGradient><filter id="s" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
+<g fill="#111318" fill-opacity=".16" filter="url(#s)"><ellipse cx="48" cy="85" rx="11.52" ry="6.65"/></g>
+<g stroke="#2b2723" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M38.5 66.98L48 72.46L48 85L38.5 79.52Z" fill="#ead9b0"/>
+<path d="M57.5 66.98L48 72.46L48 85L57.5 79.52Z" fill="#d6c292"/>
+<path d="M48 61.49L57.5 66.98L48 72.46L38.5 66.98Z" fill="#f7edd3"/>
+<path d="M76.79 32.51L48 66.98" fill="none" stroke-width="1"/>
+<path d="M68.36 44.26L48 66.98" fill="none" stroke-width="1"/>
+<path d="M48 49.13L48 66.98" fill="none" stroke-width="1"/>
+<path d="M27.64 44.26L48 66.98" fill="none" stroke-width="1"/>
+<path d="M19.21 32.51L48 66.98" fill="none" stroke-width="1"/>
+<path d="M19.21 32.51C19.21 14.88 32.17 9 48 9C63.83 9 76.79 14.88 76.79 32.51A28.79 16.62 0 0 1 19.21 32.51Z" fill="url(#gc)"/>
+<path d="M48 9Q71.96 18.17 74.05 39.58A28.79 16.62 0 0 1 60.26 47.54Q59.28 20.56 48 9Z" fill="#3d7ea6"/>
+<path d="M48 9Q36.72 20.56 35.74 47.54A28.79 16.62 0 0 1 21.95 39.58Q24.04 18.17 48 9Z" fill="#3d7ea6"/>
+</g>
+</svg>
