@@ -61,9 +61,18 @@
       ],
       "sep": { "contenido": "Importancia del microscopio para el conocimiento de la unidad y la diversidad de los seres vivos.", "pagina": 65, "estado": "verificado" },
       "ruta": "plantilla/interactivos/estereoscopio/", "miniatura": "plantilla/interactivos/estereoscopio/portada.webp" },
+    { "id": "balanza", "titulo": "Balanza granataria", "materia": "Química", "grado": 3, "tipo": "instrumento", "estado": "listo",
+      "descripcion": "Ajusta el cero, mueve las tres pesas y pesa monedas, una piedra y sal como en el laboratorio.",
+      "datos": [
+        { "valor": "13", "unidad": "pasos de guía", "texto": "La guía «Guíame» te lleva de cargarla bien a dejarla limpia y guardada." },
+        { "valor": "3", "unidad": "pesas", "texto": "En los brazos de 500, 100 y 10 g; se lee a la décima de gramo." },
+        { "valor": "11", "unidad": "objetos para pesar", "texto": "Cinco monedas, una piedra de río, sal, una probeta vacía y con agua, un crisol caliente y una botella de 1 L." }
+      ],
+      "sep": { "contenido": "Las propiedades extensivas e intensivas, como una forma de identificar sustancias y materiales de uso común, así como el aprovechamiento en actividades humanas.", "pagina": 69, "estado": "verificado" },
+      "ruta": "plantilla/interactivos/balanza/", "miniatura": "plantilla/interactivos/balanza/portada.webp" },
 
-    { "id": "laminillas-nuevas", "titulo": "Laminillas nuevas", "materia": "Biología", "grado": 1, "tipo": "instrumento", "estado": "en desarrollo", "mes": "",
-      "descripcion": "Más muestras para el microscopio, con su dibujo, su vista realista y su foto real.",
+    { "id": "aceite-inmersion", "titulo": "Aceite de inmersión (100×)", "materia": "Biología", "grado": 1, "tipo": "instrumento", "estado": "en diseño", "mes": "",
+      "descripcion": "Una gota de aceite entre la laminilla y el objetivo de 100× para ver bacterias y células con nitidez.",
       "sep": { "contenido": "Importancia del microscopio para el conocimiento de la unidad y la diversidad de los seres vivos.", "pagina": 65, "estado": "verificado" },
       "ruta": "", "miniatura": "" },
     { "id": "biologia-bio-1", "titulo": "Señal y respuesta", "materia": "Biología", "grado": 1, "tipo": "actividad", "estado": "en diseño", "mes": "",
@@ -92,9 +101,8 @@
       "descripcion": "Observa organismos, agrúpalos con tu criterio y propón quién es pariente de quién.",
       "sep": { "contenido": "Los procesos vitales de los seres vivos: nutrición, relación con el medio y reproducción.", "pagina": 64, "estado": "verificado" },
       "diseno": { "ficha": "docs/propuestas/biologia-bio-5.md", "formato": "Reto de clasificación con observación", "reutiliza": [
-        { "id": "microscopio", "como": "Con él se observa la estructura de los organismos pequeños." },
-        { "id": "microscopio-estereoscopico", "como": "Con él se observan enteros los insectos, hojas y semillas." },
-        { "id": "laminillas-nuevas", "como": "Aportan las muestras que se clasifican." }
+        { "id": "microscopio", "como": "Con él y sus laminillas se observa la estructura de los organismos pequeños." },
+        { "id": "microscopio-estereoscopico", "como": "Con él se observan enteros los insectos, hojas y semillas." }
       ] },
       "ruta": "", "miniatura": "" },
     { "id": "biologia-bio-6", "titulo": "Picos y semillas", "materia": "Biología", "grado": 1, "tipo": "actividad", "estado": "en diseño", "mes": "",
@@ -111,8 +119,7 @@
       "descripcion": "Suelta un brote en una población y prueba cuánta vacunación lo detiene.",
       "sep": { "contenido": "Las vacunas: su relevancia en el control de algunas enfermedades infecciosas.", "pagina": 65, "estado": "verificado" },
       "diseno": { "ficha": "docs/propuestas/biologia-bio-9.md", "formato": "Simulación", "reutiliza": [
-        { "id": "microscopio", "como": "Con él se intenta ver al agente: la bacteria se ve, el virus no." },
-        { "id": "laminillas-nuevas", "como": "Aportan la muestra con bacterias." }
+        { "id": "microscopio", "como": "Con él se intenta ver al agente: la bacteria se ve (laminilla de bacterias del yogur), el virus no." }
       ] },
       "ruta": "", "miniatura": "" },
 
@@ -168,10 +175,6 @@
       "sep": { "contenido": "Interacciones en fenómenos relacionados con la fuerza y el movimiento.", "pagina": 66, "estado": "verificado" },
       "ruta": "", "miniatura": "" },
 
-    { "id": "balanza", "titulo": "Balanza", "materia": "Química", "grado": 3, "tipo": "instrumento", "estado": "en desarrollo", "mes": "",
-      "descripcion": "Calibra, tara y pesa sustancias como en el laboratorio.",
-      "sep": { "contenido": "Las propiedades extensivas e intensivas, como una forma de identificar sustancias y materiales de uso común, así como el aprovechamiento en actividades humanas.", "pagina": 69, "estado": "verificado" },
-      "ruta": "", "miniatura": "" },
     { "id": "probeta", "titulo": "Probeta", "materia": "Química", "grado": 3, "tipo": "instrumento", "estado": "en desarrollo", "mes": "",
       "descripcion": "Mide volúmenes leyendo el menisco a la altura de los ojos.",
       "sep": { "contenido": "Las propiedades extensivas e intensivas, como una forma de identificar sustancias y materiales de uso común, así como el aprovechamiento en actividades humanas.", "pagina": 69, "estado": "verificado" },

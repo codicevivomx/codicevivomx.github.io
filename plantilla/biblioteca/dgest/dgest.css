@@ -103,7 +103,7 @@
 
 /* impresión: hojas carta, sin barra fija ni botón; cada enlace con su dirección escrita */
 @media print {
-  @page { size: letter; margin: 8mm 14mm; }
+  @page { size: letter; margin: 6mm 14mm; }
   html, body { background: #fff; }
   body { min-height: 0; font-size: 9.5pt; line-height: 1.38; }
   #d-piloto-datos { grid-template-columns: 1fr 1fr; gap: 0 6mm; }   /* el piloto en dos columnas */
@@ -144,7 +144,7 @@
   .dg-pendiente { padding: 0 4pt; font-size: 8.5pt; border-width: .75pt; }
   .dg-puntos { gap: 2.5pt; } .dg-puntos li { padding-left: 6pt; border-left-width: 1.5pt; }
   .dg-pieza { font-size: 9pt; }
-  .dg-listos { grid-template-columns: 1fr 1fr; gap: 3pt 5mm; align-items: start; } .dg-listos li { gap: 0; min-width: 0; break-inside: avoid; }   /* lo listo, de dos en dos: la hoja sigue en 3 páginas */
+  .dg-listos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3pt 4mm; align-items: start; } .dg-listos li { gap: 0; min-width: 0; break-inside: avoid; }   /* lo listo, de tres en tres: la hoja sigue en 3 páginas */
   .dg-listos .dg-url { overflow-wrap: anywhere; } .dg-listos a, .dg-enlace a { min-height: 0; }
   .dg a { text-decoration: none; }
   .dg-camino { grid-template-columns: 1fr 1fr; gap: 0 5mm; }   /* dos columnas: ocupa la mitad de la hoja */

@@ -54,11 +54,11 @@ revisa(ACT.every((p) => typeof p.diseno.formato === "string" && p.diseno.formato
 revisa(LAB.every((p) => ["sí", "no", "poco común"].includes(p.diseno.real) && typeof p.diseno.realNota === "string" && (p.diseno.realNota === "" || p.diseno.realNota.endsWith(".")) && p.titulo.length > 5), "cada pieza de laboratorio dice si existe como instrumento real de laboratorio escolar");
 revisa(CON.every((p) => Array.isArray(p.diseno.reutiliza) && p.diseno.reutiliza.every((r) => r.id !== p.id && cat.piezas.some((q) => q.id === r.id) && r.como.endsWith("."))), "cada una marca qué piezas del catálogo aprovecha y cómo");
 { const des = cat.piezas.filter((p) => p.estado === "en desarrollo").map((p) => p.id).sort().join(), cuenta = (e) => cat.piezas.filter((p) => p.estado === e).length;
-  revisa(des === ["laminillas-nuevas", "balanza", "probeta", "mechero", "termometro", "separacion-de-mezclas", "indicador-ph"].sort().join() && cat.piezas.find((p) => p.id === "calorimetro").estado === "en diseño" && CON.every((p) => ["en desarrollo", "en diseño"].includes(p.estado)) && cuenta("listo") === 2 && cat.piezas.filter((p) => p.estado === "listo").map((p) => p.id).join() === "microscopio,microscopio-estereoscopico" && cuenta("en diseño") === 18 && cuenta("planeado") === 3,
+  revisa(des === ["probeta", "mechero", "termometro", "separacion-de-mezclas", "indicador-ph"].sort().join() && cat.piezas.find((p) => p.id === "calorimetro").estado === "en diseño" && CON.every((p) => ["en desarrollo", "en diseño"].includes(p.estado)) && cuenta("listo") === 3 && cat.piezas.filter((p) => p.estado === "listo").map((p) => p.id).join() === "microscopio,microscopio-estereoscopico,balanza" && !cat.piezas.some((p) => p.id === "laminillas-nuevas") && cat.piezas.find((p) => p.id === "aceite-inmersion")?.estado === "en diseño" && cuenta("en diseño") === 19 && cuenta("planeado") === 3,
     `estados según lo hecho: en desarrollo, lo que ya tiene modelo (${cuenta("en desarrollo")}); en diseño, lo que tiene ficha (${cuenta("en diseño")}; el calorímetro de lata, entre ellas); planeado, ${cuenta("planeado")}`);
   const om = cat.materias.map((m) => m.nombre), k = (p) => [(p.estado !== "listo") * 1, om.indexOf(p.materia), cat.estados.indexOf(p.estado)];
   revisa(cat.piezas.every((p, i) => !i || k(cat.piezas[i - 1]).join() <= k(p).join()), "el catálogo va en orden: lo listo, y luego por materia: en desarrollo, en diseño, planeado"); }
-revisa(E.hoy["sin pieza"] === 0 && E.conPieza === todos.length && todos.length === 31 && E.hoy.cubierto === 1, `los ${todos.length} contenidos tienen al menos una pieza en el catálogo (${E.hoy.cubierto} cubierto, ${E.hoy["en camino"]} en camino, ${E.hoy["sin pieza"]} sin pieza)`);
+revisa(E.hoy["sin pieza"] === 0 && E.conPieza === todos.length && todos.length === 31 && E.hoy.cubierto === 3, `los ${todos.length} contenidos tienen al menos una pieza en el catálogo (${E.hoy.cubierto} cubierto, ${E.hoy["en camino"]} en camino, ${E.hoy["sin pieza"]} sin pieza)`);
 
 // fichas docentes en borrador: toda pieza con ficha de diseño la tiene, con la misma estructura que la ficha del microscopio.
 // Viven en maestros/borradores.json, fuera del catálogo: solo las carga maestros/borrador.html
@@ -68,7 +68,7 @@ const BORRADORES = lee("maestros/borradores.json").fichas, BORR = cat.piezas.fil
     && Array.isArray(d.actividad) && d.actividad.length === 5 && d.actividad.every((t) => lleno(t) && /^\(\d+ min\) /.test(t)) && d.actividad.reduce((s, t) => s + +t.match(/^\((\d+) min\)/)[1], 0) === 50 && d.duracion.startsWith("50 min")
     && Array.isArray(d.logros) && d.logros.length === 4 && d.logros.every(lleno);
   const mal = BORR.filter((p) => !bien(p.docente)).map((p) => p.id);
-  revisa(mal.length === 0 && CON.every((p) => BORRADORES[p.id]) && !!BORRADORES["microscopio-estereoscopico"] && BORR.length === Object.keys(BORRADORES).length && BORR.length === CON.length + 1 && BORR.every((p) => !existsSync(join(BIBLIO, "maestros", p.id + ".html"))) && BORR.every((p) => JSON.stringify(Object.keys(p.docente)) === JSON.stringify(Object.keys(cat.piezas.find((q) => q.id === "microscopio").docente))),
+  revisa(mal.length === 0 && CON.every((p) => BORRADORES[p.id]) && !!BORRADORES["microscopio-estereoscopico"] && !!BORRADORES.balanza && BORR.length === Object.keys(BORRADORES).length && BORR.length === CON.length + 2 && BORR.every((p) => !existsSync(join(BIBLIO, "maestros", p.id + ".html"))) && BORR.every((p) => JSON.stringify(Object.keys(p.docente)) === JSON.stringify(Object.keys(cat.piezas.find((q) => q.id === "microscopio").docente))),
     `ficha docente en borrador para las ${CON.length} piezas con ficha de diseño y el estereoscópico, con la estructura de la del microscopio (duración, 3 usos, 5 pasos que suman 50 min, 4 logros)` + (mal.length ? ": " + mal.join(", ") : ""));
   const piden = ["index.html", "biblioteca.js", "mapa/mapa.js", "mapa/index.html", "dgest/dgest.js", "dgest/index.html", "maestros/ficha.js", "maestros/microscopio.html"].filter((f) => readFileSync(join(BIBLIO, f), "utf8").includes("borradores.json"));
   const peso = statSync(join(BIBLIO, "catalogo.json")).size;
@@ -218,7 +218,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
 console.log("dgest · con el catálogo cambiado");
 { const otro = structuredClone(cat);
   otro.piezas.find((p) => p.id === "cronometro").estado = "listo";
-  otro.piezas.find((p) => p.id === "balanza").mes = "mar 2027";
+  otro.piezas.find((p) => p.id === "probeta").mes = "mar 2027";
   const e2 = espera_(otro);
   catalogoCambiado = otro;
   await abrir(URL_, 1280, 800, 1, false);
@@ -236,7 +236,7 @@ await espera("'lista' in document.documentElement.dataset && document.fonts.stat
 await cdp("Emulation.setEmulatedMedia", { media: "print" });
 await w(500);
 revisa(await js("!document.querySelector('.dg-botones').checkVisibility() && !document.querySelector('.saltar').checkVisibility() && !document.querySelector('.barra-dato').checkVisibility() && getComputedStyle(document.querySelector('.barra')).position === 'static'"), "al imprimir: sin botón ni barra fija");
-revisa(await js("(() => { const u = [...document.querySelectorAll('.dg-url')]; return u.length === 4 && u.every(e => e.checkVisibility() && e.textContent.startsWith('http')) && u[0].textContent.endsWith('/plantilla/interactivos/microscopio-demo/') && u[1].textContent.endsWith('/plantilla/interactivos/estereoscopio/') && u[2].textContent.endsWith('/plantilla/biblioteca/mapa/') && u[3].textContent.endsWith('/plantilla/biblioteca/maestros/microscopio.html') && document.querySelector('.dg-direccion').checkVisibility() && document.querySelector('.dg-direccion').textContent.endsWith('/plantilla/biblioteca/dgest/'); })()"), "la hoja lleva escritas las direcciones del microscopio, el estereoscópico, el mapa, la ficha y la presentación");
+revisa(await js("(() => { const u = [...document.querySelectorAll('.dg-url')]; return u.length === 5 && u.every(e => e.checkVisibility() && e.textContent.startsWith('http')) && u[0].textContent.endsWith('/plantilla/interactivos/microscopio-demo/') && u[1].textContent.endsWith('/plantilla/interactivos/estereoscopio/') && u[2].textContent.endsWith('/plantilla/interactivos/balanza/') && u[3].textContent.endsWith('/plantilla/biblioteca/mapa/') && u[4].textContent.endsWith('/plantilla/biblioteca/maestros/microscopio.html') && document.querySelector('.dg-direccion').checkVisibility() && document.querySelector('.dg-direccion').textContent.endsWith('/plantilla/biblioteca/dgest/'); })()"), "la hoja lleva escritas las direcciones del microscopio, el estereoscópico, la balanza, el mapa, la ficha y la presentación");
 { // el QR: archivo SVG local, con la dirección pública del microscopio (sitio + ruta del catálogo) escrita dentro y al lado
   const destino = cat.sitio + E.listas[0].ruta, svg = readFileSync(join(BIBLIO, "dgest", "qr-microscopio.svg"), "utf8");
   revisa(svg.includes(`<title id="t">Código QR: ${destino}</title>`) && !/https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(svg.replace(destino, "")) && !/base64|<image|<script/.test(svg) && svg.length < 12000 && /^https:\/\/[a-z0-9.-]+\/$/.test(cat.sitio),

@@ -50,8 +50,7 @@ La valoración social y económica de las vacunas se argumenta en clase; la piez
 
 ## Piezas del catálogo que aprovecha
 
-- **El microscopio.** Con él se intenta ver al agente: la bacteria se ve, el virus no.
-- **Laminillas nuevas.** Aportan la muestra con bacterias.
+- **El microscopio.** Con él se intenta ver al agente: la bacteria se ve (laminilla de bacterias del yogur), el virus no.
 
 ## Evidencia para el piloto
 
