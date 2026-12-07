@@ -1,0 +1,39 @@
+{
+  "id": "gotero",
+  "nombre": "Frasco gotero de vidrio ámbar de 30 mL",
+  "consultado": "2026-12-07",
+  "modelo_de_referencia": {
+    "modelo": "Frasco gotero de vidrio ámbar de 30 mL con boca DIN 18 y gotero (tapa, bulbo de hule y pipeta de vidrio)",
+    "nota": "Medidas del frasco de una ficha de envases leída (Berlin Packaging). El gotero (tapa, bulbo y pipeta) no tiene ficha con medidas: estimado. Sin marca."
+  },
+  "niveles_de_evidencia": { "leido": "se abrió la ficha y la cita es textual", "fragmento": "solo visto en el resumen del buscador" },
+  "fuentes": {
+    "F1": { "nivel": "leido", "tipo": "fabricante de envases", "titulo": "Berlin Packaging, frasco gotero de vidrio de 30 mL DIN18", "url": "https://berlinpackaging.eu/en-international/products/dropper-glass-bottles-30-ml-din18" },
+    "T1": { "nivel": "leido", "tipo": "tercero", "titulo": "Wikipedia (EN), «Drop (unit)»", "url": "https://en.wikipedia.org/wiki/Drop_(unit)" }
+  },
+  "especificaciones": {
+    "capacidad_mL": { "valor": 30, "fuente": "F1" },
+    "altura_del_frasco_mm": { "valor": 78.8, "fuente": "F1", "cita": "78.8mm", "nota": "sin el gotero" },
+    "diametro_mm": { "valor": 33, "fuente": "F1", "cita": "Max Diameter / Diagonal: 33mm" },
+    "boca": { "valor": "DIN 18", "fuente": "F1", "cita": "Finish: DIN18" },
+    "color": { "valor": "ámbar", "fuente": "F1", "cita": "Amber" },
+    "masa_g": { "valor": 48, "fuente": "F1", "cita": "Weight: 48g" },
+    "gota": { "valor": "≈ 0.05 mL (20 gotas por mL)", "fuente": "T1", "cita": "a drop is typically considered to be approximately 0.05 mL", "nota": "es una convención, sin fuente primaria: el tamaño real depende del gotero y del líquido" }
+  },
+  "partes": [
+    { "id": "gotero_frasco", "es": "Frasco de vidrio ámbar con zona para rotular" },
+    { "id": "gotero_liquido", "es": "Líquido (interior completo; la página lo recorta al nivel)" },
+    { "id": "gotero_tapa", "es": "Gotero: tapa de rosca con la pipeta de vidrio" },
+    { "id": "gotero_bulbo", "es": "Bulbo de hule (se aprieta)" },
+    { "id": "gotero_gota", "es": "Gota en la punta de la pipeta" }
+  ],
+  "modelo_3d": {
+    "nota": "«dato» = leído en la ficha; «estimado» = elegido para el modelo.",
+    "altura_del_frasco_m": { "valor": 0.0788, "tipo": "dato" },
+    "diametro_m": { "valor": 0.033, "tipo": "dato" },
+    "diametro_de_la_boca_m": { "valor": 0.018, "tipo": "dato (DIN 18)" },
+    "grosor_de_pared_m": { "valor": 0.002, "tipo": "estimado" },
+    "altura_con_gotero_m": { "valor": 0.110, "tipo": "estimado" },
+    "pipeta": { "valor": "tubo de vidrio de 7 mm que llega a 8 mm del fondo, con punta de 2.4 mm", "tipo": "estimado" }
+  }
+}
