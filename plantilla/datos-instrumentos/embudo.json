@@ -1,0 +1,122 @@
+{
+  "esquema": 1,
+  "id": "embudo",
+  "nombre": "Embudo de vidrio con papel filtro",
+  "nombre_corto": "Embudo",
+  "que_mide": "No mide: separa. El papel deja pasar el líquido y detiene lo sólido que no se disolvió.",
+  "modelo": {
+    "glb": "../modelos/embudo/embudo.glb",
+    "portada": "../modelos/embudo/portada.webp",
+    "raiz": "embudo",
+    "prefijo": "embudo_",
+    "investigacion": "../modelos/embudo/datos.json",
+    "referencia": "PYREX 6180-75 y papel filtro de 125 mm (sin marca en el modelo)",
+    "colocacion": "la punta del tallo es y = 0; en un anillo de 51 mm de interior asienta con su punto y = 0.1122 a la altura del anillo"
+  },
+
+  "contenido": {
+    "sustancias": "sustancias.json",
+    "inicial": null,
+    "liquido": { "nodo": "embudo_liquido", "como": "interior del papel completo (45 mL): se recorta con un plano horizontal a la altura del nivel" },
+    "solidos": [ { "nodo": "embudo_residuo", "que": "arena retenida en el papel", "como": "scale uniforme = raíz cúbica de (gramos retenidos / 4); a escala 1 son ≈ 4 g (cono de 12.5 mm)" } ],
+    "nivel_por_volumen": { "unidad": ["mL", "m (y en three.js, con la punta del tallo en 0)"], "tabla": [[0, 0.07477], [5, 0.09906], [10, 0.10537], [20, 0.11332], [30, 0.1189], [40, 0.12334]], "borde_del_papel_y": 0.1265, "borde_del_embudo_y": 0.133, "capacidad_del_papel_mL": 45 },
+    "gota": { "nodo": "embudo_gota", "como": "se repite: crece en la punta, cae y desaparece al tocar el filtrado; el ritmo depende del nivel en el papel" }
+  },
+
+  "variables": [
+    { "id": "papel", "nombre": "Papel filtro", "tipo": "estado", "valores": ["plano", "doblado_a_la_mitad", "doblado_en_cuatro", "cono_abierto", "asentado", "mojado", "roto"], "inicial": "plano" },
+    { "id": "volumen", "nombre": "Mezcla dentro del papel", "unidad": "mL", "min": 0, "max": 60, "paso": 0.5, "inicial": 0, "nota": "por arriba de 45 mL rebasa el borde del papel" },
+    { "id": "retenido_g", "nombre": "Sólido retenido", "unidad": "g", "min": 0, "max": 40, "inicial": 0 },
+    { "id": "filtrado_mL", "nombre": "Filtrado que ya pasó", "unidad": "mL", "min": 0, "max": 250, "inicial": 0 },
+    { "id": "altura_anillo", "nombre": "Altura del embudo en el soporte", "unidad": "m", "min": 0.15, "max": 0.45, "inicial": 0.30, "nota": "la mueve el anillo del soporte" }
+  ],
+  "derivadas": [
+    { "id": "caudal", "unidad": "mL/s", "formula": "si papel == mojado: 0.6 × raíz(altura del líquido sobre el ápice en cm); si asentado sin mojar: la mitad; 0 si no hay líquido", "nota": "valor ilustrativo: a mayor nivel, gotea más rápido; con mucho residuo baja 30 %" },
+    { "id": "se_cuela", "formula": "volumen > 45 (rebasó el borde del papel) o papel no asentado", "nota": "la mezcla pasa entre el papel y el vidrio: filtrado turbio" },
+    { "id": "filtrado_turbio", "formula": "se_cuela o papel == roto" },
+    { "id": "tallo_toca_pared", "formula": "distancia de la punta del tallo a la pared del recipiente < 2 mm" }
+  ],
+
+  "partes": [
+    { "nodo": "embudo_cuerpo", "nombre": "Embudo", "para_que": "Sostiene el papel filtro y lleva el líquido hacia el recipiente.", "como": "Se asienta en el anillo del soporte, derecho.", "error": "Sostenerlo con la mano mientras filtras: se mueve y se derrama." },
+    { "nodo": "embudo_cuerpo", "id_ficha": "tallo", "nombre": "Tallo", "para_que": "Tubo por donde baja el filtrado.", "como": "Su punta debe tocar la pared del recipiente: el líquido escurre sin salpicar.", "error": "Dejarlo al centro: las gotas caen de alto y salpican.", "punto": [0.0, 0.03, 0.004] },
+    { "nodo": "embudo_papel", "nombre": "Papel filtro", "para_que": "Tiene poros diminutos: pasa el agua con lo disuelto, no pasan los granos.", "como": "Dóblalo en cuatro, ábrelo en cono (una capa de un lado, tres del otro) y mójalo para que se pegue.", "error": "Llenarlo hasta arriba: la mezcla se cuela entre el papel y el vidrio." },
+    { "nodo": "embudo_residuo", "nombre": "Residuo", "para_que": "Es lo sólido que se quedó en el papel: la arena.", "como": "Al terminar, abre el papel y déjalo secar.", "error": "Tirarlo al lavabo: tapa la tubería. Va al bote." },
+    { "nodo": "embudo_gota", "nombre": "Filtrado", "para_que": "El líquido que sí pasó: agua con lo que estaba disuelto.", "como": "Debe gotear transparente.", "error": "Creer que ya es agua pura: la sal disuelta pasó con ella." }
+  ],
+
+  "controles": [
+    { "id": "doblar", "nodo": "embudo_papel", "variable": "papel", "gesto": "dos dobleces con el dedo (deslizar de una orilla a la otra) y abrir separando una capa", "alternativo": "botón «Doblar» (tres toques)", "sonido": "papel" },
+    { "id": "asentar", "nodo": "embudo_papel", "variable": "papel", "gesto": "arrastrar el cono al embudo", "alternativo": "botón «Asentar»", "sonido": "papel contra vidrio" },
+    { "id": "mojar", "nodo": "embudo_papel", "variable": "papel", "gesto": "unas gotas con la piseta o el gotero", "alternativo": "botón «Mojar»", "sonido": "gotas" },
+    { "id": "verter", "nodo": "embudo_liquido", "variable": "volumen", "gesto": "inclinar el vaso sobre el embudo, con el agitador de guía", "alternativo": "deslizador «Verter»", "sonido": "chorro suave y goteo" }
+  ],
+
+  "movimientos": [
+    { "nodo": "embudo_papel", "tipo": "quitar y poner", "eje_three": "y", "rango": "position.y de 0.0724 (asentado) a 0.20 (fuera del embudo)", "topes": "asienta contra el cono de vidrio", "nota": "el doblado (plano → mitad → cuarto → cono) no está en el modelo: la página lo dibuja en 2D o con una malla propia" },
+    { "nodo": "embudo_liquido", "tipo": "recortar", "eje_three": "y (del mundo)", "rango": "plano de corte según nivel_por_volumen", "topes": "0.0748 (ápice) y 0.1265 (borde del papel)" },
+    { "nodo": "embudo_residuo", "tipo": "escalar", "eje_three": "x, y, z", "pivote": "ápice interior del papel", "rango": "escala uniforme de 0 a 1.6 según retenido_g" },
+    { "nodo": "embudo_gota", "tipo": "caer", "eje_three": "y", "rango": "de la punta del tallo (0) al nivel del filtrado; escala de 0.3 a 1 mientras se forma", "nota": "si el tallo toca la pared no hay gota: un hilo escurre por el vidrio" },
+    { "nodo": "embudo (raíz)", "tipo": "deslizar", "eje_three": "y", "rango": "sube y baja con el anillo del soporte", "topes": "los de la varilla" }
+  ],
+
+  "guia": [
+    { "id": "doblar", "texto": "Dobla el papel a la mitad y otra vez a la mitad.", "apunta": "embudo_papel", "se_cumple": "papel == doblado_en_cuatro" },
+    { "id": "abrir", "texto": "Ábrelo en cono: una capa de un lado y tres del otro.", "apunta": "embudo_papel", "se_cumple": "papel == cono_abierto" },
+    { "id": "asentar", "texto": "Asiéntalo en el embudo y mójalo para que se pegue.", "apunta": "embudo_papel", "se_cumple": "papel == mojado" },
+    { "id": "tallo", "texto": "Baja el anillo hasta que el tallo toque la pared del matraz.", "apunta": "embudo_cuerpo", "se_cumple": "tallo_toca_pared" },
+    { "id": "verter", "texto": "Vierte poco a poco, sin pasar del borde del papel.", "apunta": "embudo_liquido", "se_cumple": "filtrado_mL > 0 y volumen <= 45 todo el tiempo" },
+    { "id": "esperar", "texto": "Espera a que deje de gotear.", "apunta": "embudo_gota", "se_cumple": "volumen == 0 y caudal == 0" }
+  ],
+
+  "cuidado": {
+    "antes": [ { "texto": "Usa un papel nuevo y seco, sin roturas.", "se_cumple": "papel sin usar" } ],
+    "despues": [
+      { "texto": "Saca el papel con el residuo y tíralo al bote, no al lavabo.", "se_cumple": "papel fuera y en el bote" },
+      { "texto": "Lava el embudo y déjalo escurrir.", "se_cumple": "lavado" }
+    ],
+    "seguridad": [ "El tallo es delgado: no lo fuerces contra el anillo ni contra el vaso.", "No piques el papel con el agitador." ]
+  },
+
+  "errores": [
+    { "id": "sin_mojar", "cuando": "se vierte con el papel asentado pero seco", "consecuencia": "El papel se levanta de un lado y quedan bolsas de aire: filtra a la mitad de la velocidad.", "se_corrige": "Mojarlo antes para que se pegue al vidrio." },
+    { "id": "rebasar_el_papel", "cuando": "volumen > 45", "consecuencia": "La mezcla pasa entre el papel y el vidrio: el filtrado baja turbio, con arena.", "sonido": "chorro", "se_corrige": "Verter en partes, siempre debajo del borde del papel. Hay que volver a filtrar." },
+    { "id": "picar_el_papel", "cuando": "el agitador toca el papel con fuerza", "consecuencia": "El papel se rompe en la punta y pasa todo.", "sonido": "papel que se rasga", "se_corrige": "Cambiar el papel y repetir; el agitador solo guía el chorro." },
+    { "id": "dos_y_dos", "cuando": "se abre el cono con dos capas de cada lado", "consecuencia": "El cono no cierra en la punta: queda un hueco por donde se va la arena.", "se_corrige": "Separar una capa de las otras tres." },
+    { "id": "tallo_al_centro", "cuando": "se filtra sin que el tallo toque la pared", "consecuencia": "El filtrado gotea de alto y salpica fuera del recipiente.", "sonido": "goteo que salpica", "se_corrige": "Bajar el anillo o mover el recipiente." },
+    { "id": "embudo_en_la_mano", "cuando": "se vierte sin haber puesto el embudo en el anillo", "consecuencia": "El embudo se ladea y la mezcla se derrama.", "se_corrige": "Montarlo en el soporte." }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "filtrado_turbio", "como_se_lee": "Filtrado transparente y arena en el papel: la filtración salió bien. Filtrado turbio: algo se coló." },
+    "vistas": { "dibujo": "corte del embudo: mezcla arriba, papel, gotas de filtrado", "real": "fotos propias de cada etapa (pendiente)" },
+    "muestras": "sustancias.json",
+    "lecturas_reales": [
+      { "dato": "El papel de este tipo retiene partículas de más de 11 micrómetros; un grano de arena mide de 60 a 2 000 micrómetros.", "fuente": "Whatman grado 1 (fragmento de distribuidor) y escala de Wentworth" },
+      { "dato": "Dentro del papel caben unos 45 mL (en el modelo): 100 mL de mezcla se filtran en tres partes." }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Qué se queda en el papel filtro al filtrar agua con arena y sal?", "opciones": ["La sal", "La arena", "Las dos"], "correcta": 1, "porque": "La arena no se disuelve y sus granos no caben por los poros; la sal disuelta pasa con el agua." },
+      { "nivel": "secundaria", "pregunta": "¿Cómo se abre el papel doblado en cuatro?", "opciones": ["Dos capas de cada lado", "Una capa de un lado y tres del otro", "Se corta la punta"], "correcta": 1, "porque": "Así el cono queda cerrado en la punta." },
+      { "nivel": "secundaria", "pregunta": "¿Hasta dónde se llena el embudo?", "opciones": ["Hasta el borde de vidrio", "Siempre debajo del borde del papel", "Hasta la mitad del tallo"], "correcta": 1, "porque": "Si rebasa el papel, la mezcla se cuela sin filtrarse." },
+      { "nivel": "prepa", "pregunta": "¿Qué propiedad aprovecha la filtración?", "opciones": ["El punto de ebullición", "El tamaño de las partículas (y que no se disuelven)", "La densidad"], "correcta": 1, "porque": "Separa un sólido insoluble de un líquido por el tamaño de sus partículas." }
+    ],
+    "retos": []
+  },
+
+  "niveles": {
+    "secundaria": "Doblar el papel, montar y filtrar una mezcla heterogénea.",
+    "prepa": "Lavado del residuo, filtración al vacío, elegir el papel por su poro.",
+    "examen": "Métodos de separación y la propiedad que aprovecha cada uno."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "errores por tipo", "filtrado transparente o turbio", "tiempo de filtración"] },
+
+  "fuentes": {
+    "datos": "../modelos/embudo/datos.json (ficha Corning 6180-75 y doblado según LibreTexts, leídos; papel Whatman en fragmento)",
+    "pendientes": ["Medir el embudo y el papel que usa la escuela (¿tallo corto o largo?, ¿papel de 11 o 12.5 cm?).", "Confirmar los datos del papel (la ficha no abrió).", "Fotos reales."]
+  }
+}
