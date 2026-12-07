@@ -50,7 +50,11 @@
     { "id": "giro_tapa", "nombre": "Giro de la tapa de la rendija", "unidad": "grados", "min": -90, "max": 90, "paso": 1, "inicial": 35, "nota": "0 = rendija paralela a las líneas de la rejilla (así va en el .glb)" },
     { "id": "huella_en_rejilla", "nombre": "Huella en la rejilla", "tipo": "estado", "valores": [false, true], "inicial": false },
     { "id": "ojo_en_rejilla", "nombre": "Mirando por la rejilla", "tipo": "estado", "valores": [false, true], "inicial": false },
-    { "id": "guardado", "nombre": "Espectro guardado para comparar", "tipo": "lista", "valores": ["foco", "ahorradora", "led", "hoja", "desconocida"], "inicial": [], "nota": "cada espectro guardado recuerda la abertura con que se tomó" }
+    { "id": "guardado", "nombre": "Espectro guardado para comparar", "tipo": "lista", "valores": ["foco", "ahorradora", "led", "hoja", "desconocida"], "inicial": [], "nota": "cada espectro guardado recuerda la abertura con que se tomó" },
+    { "id": "foco_guardado", "nombre": "El espectro del foco está guardado para comparar", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "el control «guardar_espectro» con objetivo == foco lo vuelve verdadero (a la vez agrega «foco» a guardado)" },
+    { "id": "ahorradora_guardada", "nombre": "El espectro de la ahorradora está guardado para comparar", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "el control «guardar_espectro» con objetivo == ahorradora lo vuelve verdadero (a la vez agrega «ahorradora» a guardado)" },
+    { "id": "aviso_leido", "nombre": "Se leyó el aviso de no apuntar al Sol ni a un láser", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar «Entendido» en ese aviso de la lista de «Antes» lo vuelve verdadero" },
+    { "id": "tubo_guardado", "nombre": "El espectroscopio está guardado con la rejilla tapada", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "dejar el tubo (espectroscopio_tubo) en su lugar de guardado con la rejilla tapada lo vuelve verdadero; tomarlo de nuevo, falso" }
   ],
   "derivadas": [
     { "id": "rejilla", "formula": "d × sen(θ) = m × λ", "nota": "d = separación entre líneas (1666.67 nm con 600 líneas/mm; 1600 nm con 625), m = orden (1 para el espectro que se usa), λ = longitud de onda. El ángulo θ de cada línea va en resultado.muestras." },
@@ -58,9 +62,11 @@
     { "id": "posicion_en_el_ocular", "formula": "x = (λ − 400) ÷ 300 sobre la escala de 400 a 700 nm (0 = violeta, 1 = rojo)", "nota": "simplificación: escala lineal en nm, como la del espectroscopio de fábrica" },
     { "id": "ancho_de_linea_nm", "unidad": "nm", "formula": "Δλ ≈ d × cos(θ) × abertura ÷ largo_del_tubo   (≈ 8.7 × abertura_mm, con 600 líneas/mm y tubo de 0.18 m)", "nota": "con 0.2 mm: ≈ 1.7 nm (líneas finas); con 2 mm: ≈ 17 nm (las líneas se vuelven franjas anchas que se enciman). Calculado; el tubo es estimado.", "verificar": true },
     { "id": "brillo", "formula": "proporcional a abertura_mm", "nota": "rendija muy cerrada: espectro limpio pero oscuro" },
-    { "id": "alineada", "formula": "|giro_tapa| ≤ 5°", "nota": "si no, las líneas salen inclinadas y corridas: ancho extra ≈ 8.7 × 22 mm × sen(|giro_tapa|) nm (ilustrativo)", "verificar": true },
+    { "id": "alineada", "formula": "abs(giro_tapa) <= 5", "nota": "si no, las líneas salen inclinadas y corridas: ancho extra ≈ 8.7 × 22 mm × sen(|giro_tapa|) nm (ilustrativo)", "verificar": true },
     { "id": "espectro_visto", "formula": "resultado.muestras[objetivo], con cada línea ensanchada a ancho_de_linea_nm; si huella_en_rejilla, todo empañado (contraste a la mitad)" },
-    { "id": "comparacion_valida", "formula": "los dos espectros se tomaron con la misma abertura_mm (± 0.1), alineada y sin huella" }
+    { "id": "comparacion_valida", "formula": "los dos espectros se tomaron con la misma abertura_mm (± 0.1), alineada y sin huella" },
+    { "id": "espectro_del_foco", "valores": ["continuo", "lineas_separadas", "solo_amarillo"], "formula": "continuo", "nota": "respuesta correcta del paso «que_ves» y sus opciones (una palabra cada una): continuo, todos los colores seguidos" },
+    { "id": "diferencia_foco_ahorradora", "valores": ["ahorradora_con_lineas", "foco_con_lineas", "son_iguales"], "formula": "ahorradora_con_lineas", "nota": "respuesta correcta del paso «comparar» y sus opciones (una palabra cada una): el de la ahorradora tiene líneas separadas" }
   ],
 
   "partes": [
@@ -99,11 +105,11 @@
     { "id": "tomar", "texto": "Toma el espectroscopio por el tubo, sin tocar la rejilla.", "apunta": "espectroscopio_tubo", "se_cumple": "en_mano y huella_en_rejilla == false" },
     { "id": "foco", "texto": "Enciende el foco de filamento y apúntale la rendija.", "apunta": "espectroscopio_foco", "se_cumple": "encendida == foco y objetivo == foco" },
     { "id": "mirar", "texto": "Mira por la rejilla, del lado del aro coral.", "apunta": "espectroscopio_rejilla", "se_cumple": "ojo_en_rejilla" },
-    { "id": "cerrar", "texto": "Cierra la rendija hasta que quede como un cabello.", "apunta": "espectroscopio_navaja", "se_cumple": "abertura_mm ≤ 0.3" },
+    { "id": "cerrar", "texto": "Cierra la rendija hasta que quede como un cabello.", "apunta": "espectroscopio_navaja", "se_cumple": "abertura_mm <= 0.3" },
     { "id": "alinear", "texto": "Gira la tapa hasta que el espectro se vea derecho.", "apunta": "espectroscopio_tapa_rendija", "se_cumple": "alineada" },
-    { "id": "que_ves", "texto": "¿Cómo es el espectro del foco?", "apunta": "espectroscopio_foco", "se_cumple": "elige «continuo: todos los colores seguidos»", "pide_respuesta": true },
+    { "id": "que_ves", "texto": "¿Cómo es el espectro del foco?", "apunta": "espectroscopio_foco", "se_cumple": "respuesta == continuo", "pide_respuesta": true, "opciones": ["continuo", "lineas_separadas", "solo_amarillo"] },
     { "id": "ahorradora", "texto": "Ahora mira la lámpara ahorradora y compara.", "apunta": "espectroscopio_ahorradora", "se_cumple": "encendida == ahorradora y objetivo == ahorradora y ojo_en_rejilla" },
-    { "id": "comparar", "texto": "Pon los dos espectros juntos. ¿En qué se distinguen?", "apunta": "espectroscopio_ahorradora", "se_cumple": "guardado incluye foco y ahorradora, y elige «el de la ahorradora tiene líneas separadas»", "pide_respuesta": true },
+    { "id": "comparar", "texto": "Pon los dos espectros juntos. ¿En qué se distinguen?", "apunta": "espectroscopio_ahorradora", "se_cumple": "foco_guardado y ahorradora_guardada y respuesta == ahorradora_con_lineas", "pide_respuesta": true, "opciones": ["ahorradora_con_lineas", "foco_con_lineas", "son_iguales"] },
     { "id": "dia", "texto": "Para la luz del día, apunta a la hoja blanca. Nunca al Sol.", "apunta": "espectroscopio_hoja", "se_cumple": "objetivo == hoja" },
     { "id": "guardar", "texto": "Apaga las lámparas y guarda el espectroscopio sin tocar la rejilla.", "apunta": "espectroscopio_rejilla", "se_cumple": "encendida == ninguna y en_mano == false" }
   ],
@@ -111,11 +117,11 @@
   "cuidado": {
     "antes": [
       { "texto": "Revisa que la rejilla esté limpia, sin tocarla.", "se_cumple": "huella_en_rejilla == false" },
-      { "texto": "Nunca apuntes al Sol ni a un láser.", "se_cumple": "leído" }
+      { "texto": "Nunca apuntes al Sol ni a un láser.", "se_cumple": "aviso_leido" }
     ],
     "despues": [
       { "texto": "Apaga las lámparas y espera a que se enfríen.", "se_cumple": "encendida == ninguna" },
-      { "texto": "Guarda el espectroscopio con la rejilla tapada, sin tocarla.", "se_cumple": "guardado" }
+      { "texto": "Guarda el espectroscopio con la rejilla tapada, sin tocarla.", "se_cumple": "tubo_guardado" }
     ],
     "seguridad": [
       "Nunca mires al Sol con el espectroscopio ni a simple vista. La luz del día se observa reflejada en una hoja blanca.",
@@ -202,7 +208,7 @@
       { "nivel": "examen", "pregunta": "En un espectro de emisión, cada línea corresponde a:", "opciones": ["Una longitud de onda que el átomo emite", "Una mancha de la rejilla", "Un color que falta"], "correcta": 0, "porque": "El átomo solo emite ciertas longitudes de onda; las que faltan son de un espectro de absorción." }
     ],
     "retos": [
-      { "id": "fuente_desconocida", "nivel": "secundaria", "texto": "Identifica la fuente de luz desconocida comparando su espectro con los del catálogo.", "arranque": { "objetivo": "nada", "abertura_mm": 2, "giro_tapa": 35, "desconocida": "al azar entre hidrógeno, sodio, neón, helio y mercurio" }, "condiciones": ["elegir la sustancia correcta", "abertura_mm ≤ 0.3", "alineada", "sin huella en la rejilla"], "tiempo_s": 120 },
+      { "id": "fuente_desconocida", "nivel": "secundaria", "texto": "Identifica la fuente de luz desconocida comparando su espectro con los del catálogo.", "arranque": { "objetivo": "nada", "abertura_mm": 2, "giro_tapa": 35, "desconocida": "al azar entre hidrógeno, sodio, neón, helio y mercurio" }, "condiciones": ["elegir la sustancia correcta", "abertura_mm <= 0.3", "alineada", "huella_en_rejilla == false"], "tiempo_s": 120 },
       { "id": "tres_lamparas", "nivel": "secundaria", "texto": "Sin ver cuál está encendida, di si la luz es de foco, de ahorradora o de LED.", "condiciones": ["3 aciertos seguidos", "una sola lámpara encendida cada vez"], "tiempo_s": 150 },
       { "id": "medir_linea", "nivel": "prepa", "texto": "Mide la longitud de onda de la línea verde de la ahorradora y di de qué elemento es.", "condiciones": ["lectura entre 536 y 556 nm", "responde «mercurio»"], "tiempo_s": 180 }
     ]

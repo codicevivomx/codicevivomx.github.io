@@ -21,11 +21,15 @@
     { "id": "altura_pinza", "nombre": "Altura de la pinza", "unidad": "m", "min": 0.10, "max": 0.58, "paso": 0.001, "inicial": 0.46 },
     { "id": "pinza_apretada", "nombre": "Mariposa de la pinza apretada", "tipo": "estado", "valores": [true, false], "inicial": true },
     { "id": "pinza_visible", "nombre": "Se usa la pinza", "tipo": "estado", "valores": [false, true], "inicial": false, "nota": "solo en las prácticas con termómetro" },
-    { "id": "carga", "nombre": "Qué sostiene el anillo", "tipo": "estado", "valores": ["nada", "embudo", "vaso", "capsula"], "inicial": "nada" }
+    { "id": "carga", "nombre": "Qué sostiene el anillo", "tipo": "estado", "valores": ["nada", "embudo", "vaso", "capsula"], "inicial": "nada" },
+    { "id": "revisado", "nombre": "Ya se revisó que la varilla esté firme", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar soporte_varilla (se ve que no baila en la base) lo vuelve verdadero" },
+    { "id": "anillo_sostenido", "nombre": "Una mano sostiene el anillo", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "mantener un dedo sobre soporte_anillo (o el botón «Sostener») lo vuelve verdadero; soltarlo, falso" },
+    { "id": "altura_pedida", "nombre": "Altura a la que se pide el anillo", "unidad": "m", "min": 0.06, "max": 0.56, "paso": 0.001, "inicial": null, "lo_cambia": "la pone la práctica o el reto en curso: altura_para_el_embudo (0.242) para filtrar o una dentro de altura_para_calentar para calentar; sin práctica queda vacía y el paso no se cumple solo" },
+    { "id": "frio", "nombre": "El anillo y la tela ya están fríos", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "calentar con el mechero bajo el anillo lo vuelve falso; vuelve a verdadero 2 minutos después de apagar (el mismo plazo del error tocar_caliente)" }
   ],
   "derivadas": [
-    { "id": "anillo_sobre_la_base", "formula": "siempre: el anillo queda sobre la base, no hacia afuera", "nota": "si la página permite girarlo, fuera de la base el montaje se voltea" },
-    { "id": "altura_para_el_embudo", "formula": "0.242 con el matraz de 132 mm: la punta del tallo queda 10 mm dentro de la boca" },
+    { "id": "anillo_sobre_la_base", "formula": "verdadero", "nota": "siempre: el anillo queda sobre la base, no hacia afuera; si la página permite girarlo, fuera de la base el montaje se voltea" },
+    { "id": "altura_para_el_embudo", "unidad": "m", "formula": "0.242", "nota": "con el matraz de 132 mm: la punta del tallo queda 10 mm dentro de la boca" },
     { "id": "altura_para_calentar", "formula": "entre 0.17 y 0.19: la tela queda a la altura de la punta del cono azul del mechero (137 mm + 27 mm de cono)" }
   ],
 
@@ -57,15 +61,15 @@
 
   "guia": [
     { "id": "revisar", "texto": "Revisa que la varilla esté firme en la base.", "apunta": "soporte_varilla", "se_cumple": "revisado" },
-    { "id": "aflojar", "texto": "Sostén el anillo y afloja la mariposa.", "apunta": "soporte_mariposa", "se_cumple": "anillo_apretado == false con el anillo sostenido" },
-    { "id": "altura", "texto": "Lleva el anillo a la altura que necesitas.", "apunta": "soporte_anillo", "se_cumple": "altura_anillo dentro de ± 5 mm de la altura pedida" },
+    { "id": "aflojar", "texto": "Sostén el anillo y afloja la mariposa.", "apunta": "soporte_mariposa", "se_cumple": "anillo_apretado == false y anillo_sostenido" },
+    { "id": "altura", "texto": "Lleva el anillo a la altura que necesitas.", "apunta": "soporte_anillo", "se_cumple": "altura_anillo == altura_pedida (± 0.005)" },
     { "id": "apretar", "texto": "Aprieta la mariposa.", "apunta": "soporte_mariposa", "se_cumple": "anillo_apretado == true" }
   ],
 
   "cuidado": {
     "antes": [ { "texto": "Varilla firme y mariposas apretadas.", "se_cumple": "revisado" } ],
     "despues": [
-      { "texto": "Deja enfriar el anillo y la tela antes de tocarlos.", "se_cumple": "frío" },
+      { "texto": "Deja enfriar el anillo y la tela antes de tocarlos.", "se_cumple": "frio" },
       { "texto": "Baja el anillo y guarda el soporte seco (el hierro se oxida).", "se_cumple": "altura_anillo < 0.15" }
     ],
     "seguridad": [

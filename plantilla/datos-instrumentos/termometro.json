@@ -32,15 +32,25 @@
     { "id": "toca", "nombre": "El bulbo toca", "tipo": "estado", "valores": ["nada", "fondo", "pared"], "inicial": "nada" },
     { "id": "ojos", "nombre": "Altura de los ojos respecto a la punta de la columna", "unidad": "mm", "min": -120, "max": 120, "inicial": 80 },
     { "id": "sujeto", "nombre": "Cómo está sostenido", "tipo": "estado", "valores": ["pinza", "mano", "mesa"], "inicial": "mesa" },
-    { "id": "columna_cortada", "nombre": "La columna tiene burbujas", "tipo": "estado", "valores": [false, true], "inicial": false, "nota": "en los retos puede arrancar cortada" }
+    { "id": "columna_cortada", "nombre": "La columna tiene burbujas", "tipo": "estado", "valores": [false, true], "inicial": false, "nota": "en los retos puede arrancar cortada" },
+    { "id": "revisado", "nombre": "Ya se revisó que el vidrio no tenga grietas", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar termometro_cuerpo o termometro_columna en modo Conocer lo vuelve verdadero" },
+    { "id": "volumen_del_vaso", "nombre": "Agua en el vaso", "unidad": "mL", "min": 0, "max": 284, "paso": 1, "inicial": 0, "lo_cambia": "es la variable volumen de vaso.json: sube al servir agua en el vaso (su control servir)" },
+    { "id": "llave", "nombre": "Llave del gas del mechero", "unidad": "grados", "min": 0, "max": 90, "paso": 1, "inicial": 0, "lo_cambia": "es la variable llave de mechero.json: la mueve la palanca mechero_llave_palanca (0 = cerrada)" },
+    { "id": "tipo_de_flama", "nombre": "Flama del mechero", "tipo": "estado", "valores": ["apagada", "luminosa", "azul", "calada", "sopla"], "inicial": "apagada", "lo_cambia": "es la derivada tipo_de_flama de mechero.json: cambia al encender y al girar el collarín del mechero" },
+    { "id": "lecturas_anotadas", "nombre": "Lecturas por minuto anotadas dentro de ± 1 °C", "min": 0, "max": 10, "paso": 1, "inicial": 0, "lo_cambia": "sube 1 cada vez que se anota en la tabla una lectura que queda dentro de ± 1 °C de lectura; una anotación fuera de ese margen no cuenta" },
+    { "id": "lecturas_en_ebullicion", "nombre": "Lecturas anotadas con el agua hirviendo", "min": 0, "max": 10, "paso": 1, "inicial": 0, "lo_cambia": "sube 1 cada vez que se anota una lectura mientras el agua del vaso hierve" },
+    { "id": "en_la_orilla", "nombre": "Quedó en la orilla de la mesa", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "soltarlo acostado cerca del borde de la mesa lo vuelve verdadero (error orilla); lejos del borde o en su estuche, falso" },
+    { "id": "enfriado_al_aire", "nombre": "Se enfrió al aire", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "calentarlo lo vuelve falso; vuelve a verdadero cuando la lectura regresa a la temperatura ambiente fuera del líquido (inmersion_mm == 0); meterlo caliente al agua fría no lo cumple (error choque_termico)" },
+    { "id": "guardado", "nombre": "Seco y acostado en su estuche", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "secarlo y soltarlo acostado en su estuche lo vuelve verdadero" }
   ],
   "derivadas": [
     { "id": "altura_de_la_lectura", "unidad": "m", "formula": "0.085 + (lectura + 10) × 0.0015833", "nota": "1.583 mm por grado (estimado)" },
-    { "id": "respuesta", "formula": "la lectura se acerca a temperatura_del_bulbo poco a poco: cada 3 s recorre la mitad de lo que le falta (ilustrativo; el tiempo real no está publicado)" },
+    { "id": "respuesta_termica", "formula": "la lectura se acerca a temperatura_del_bulbo poco a poco: cada 3 s recorre la mitad de lo que le falta (ilustrativo; el tiempo real no está publicado)" },
     { "id": "estable", "formula": "la lectura cambió menos de 0.2 °C en los últimos 3 s" },
     { "id": "error_por_inmersion", "formula": "si inmersion_mm < 76: marca hasta 2 °C menos que el líquido caliente (proporcional a lo que falta)", "nota": "es de inmersión parcial: está hecho para sumergirse hasta la línea de 76 mm" },
     { "id": "error_por_tocar", "formula": "si toca == fondo y hay flama: marca de 3 a 8 °C más que el agua (mide el vidrio caliente)" },
-    { "id": "ojos_a_nivel", "formula": "abs(ojos) <= 5" }
+    { "id": "ojos_a_nivel", "formula": "abs(ojos) <= 5" },
+    { "id": "al_hervir", "valores": ["sigue_subiendo", "se_queda_igual", "baja"], "formula": "se_queda_igual", "nota": "lo que hace la temperatura mientras el agua hierve; son las opciones del paso hervir de la guía" }
   ],
 
   "partes": [
@@ -68,14 +78,14 @@
   "guia": [
     { "id": "revisar", "texto": "Revisa el termómetro: sin grietas y con la columna entera.", "apunta": "termometro_columna", "se_cumple": "revisado y columna_cortada == false" },
     { "id": "sujetar", "texto": "Sujétalo en la pinza, por arriba de la escala.", "apunta": "termometro_cuerpo", "se_cumple": "sujeto == pinza" },
-    { "id": "agua", "texto": "Pon agua en el vaso.", "apunta": "vaso_cuerpo", "se_cumple": "volumen del vaso >= 150" },
+    { "id": "agua", "texto": "Pon agua en el vaso.", "apunta": "vaso_cuerpo", "se_cumple": "volumen_del_vaso >= 150" },
     { "id": "bajar", "texto": "Baja el termómetro hasta la línea de inmersión, sin tocar el vaso.", "apunta": "termometro_bulbo", "se_cumple": "inmersion_mm entre 70 y 85 y toca == nada" },
     { "id": "ojos", "texto": "Ponte a la altura de la punta de la columna.", "apunta": "termometro_columna", "se_cumple": "ojos_a_nivel" },
-    { "id": "leer", "texto": "Espera a que se detenga y lee.", "apunta": "termometro_cuerpo", "se_cumple": "estable y respuesta dentro de ± 0.5 °C", "pide_respuesta": true },
-    { "id": "encender", "texto": "Enciende el mechero.", "apunta": "mechero_llave_palanca", "se_cumple": "flama azul" },
-    { "id": "anotar", "texto": "Anota la temperatura cada minuto.", "apunta": "termometro_columna", "se_cumple": "5 lecturas anotadas, cada una dentro de ± 1 °C" },
-    { "id": "hervir", "texto": "Sigue anotando cuando hierva: ¿sigue subiendo?", "apunta": "termometro_columna", "se_cumple": "2 lecturas durante la ebullición y respuesta: se queda igual", "pide_respuesta": true },
-    { "id": "guardar", "texto": "Apaga, deja enfriar al aire y guárdalo acostado.", "apunta": "termometro_tapa", "se_cumple": "llave == 0 y sujeto == mesa lejos de la orilla" }
+    { "id": "leer", "texto": "Espera a que se detenga y lee.", "apunta": "termometro_cuerpo", "se_cumple": "estable y respuesta == lectura (± 0.5 °C)", "pide_respuesta": true },
+    { "id": "encender", "texto": "Enciende el mechero.", "apunta": "mechero_llave_palanca", "se_cumple": "tipo_de_flama == azul" },
+    { "id": "anotar", "texto": "Anota la temperatura cada minuto.", "apunta": "termometro_columna", "se_cumple": "lecturas_anotadas >= 5" },
+    { "id": "hervir", "texto": "Sigue anotando cuando hierva: ¿sigue subiendo?", "apunta": "termometro_columna", "se_cumple": "lecturas_en_ebullicion >= 2 y respuesta == se_queda_igual", "pide_respuesta": true, "opciones": ["sigue_subiendo", "se_queda_igual", "baja"] },
+    { "id": "guardar", "texto": "Apaga, deja enfriar al aire y guárdalo acostado.", "apunta": "termometro_tapa", "se_cumple": "llave == 0 y sujeto == mesa y no en_la_orilla" }
   ],
 
   "cuidado": {
@@ -84,7 +94,7 @@
       { "texto": "Revisa que la columna no esté cortada (con burbujas).", "se_cumple": "columna_cortada == false" }
     ],
     "despues": [
-      { "texto": "Déjalo enfriar al aire: nunca lo metas caliente al agua fría.", "se_cumple": "enfriado al aire" },
+      { "texto": "Déjalo enfriar al aire: nunca lo metas caliente al agua fría.", "se_cumple": "enfriado_al_aire" },
       { "texto": "Sécalo y guárdalo acostado en su estuche.", "se_cumple": "guardado" }
     ],
     "seguridad": [

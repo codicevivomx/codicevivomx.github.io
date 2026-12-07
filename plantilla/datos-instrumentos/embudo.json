@@ -28,7 +28,11 @@
     { "id": "volumen", "nombre": "Mezcla dentro del papel", "unidad": "mL", "min": 0, "max": 60, "paso": 0.5, "inicial": 0, "nota": "por arriba de 45 mL rebasa el borde del papel" },
     { "id": "retenido_g", "nombre": "Sólido retenido", "unidad": "g", "min": 0, "max": 40, "inicial": 0 },
     { "id": "filtrado_mL", "nombre": "Filtrado que ya pasó", "unidad": "mL", "min": 0, "max": 250, "inicial": 0 },
-    { "id": "altura_anillo", "nombre": "Altura del embudo en el soporte", "unidad": "m", "min": 0.15, "max": 0.45, "inicial": 0.30, "nota": "la mueve el anillo del soporte" }
+    { "id": "altura_anillo", "nombre": "Altura del embudo en el soporte", "unidad": "m", "min": 0.15, "max": 0.45, "inicial": 0.30, "nota": "la mueve el anillo del soporte" },
+    { "id": "rebaso_el_papel", "nombre": "La mezcla rebasó el borde del papel en algún momento", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "se vuelve verdadero en cuanto volumen > 45 (error «rebasar_el_papel») y así se queda hasta cambiar el papel y volver a filtrar" },
+    { "id": "papel_nuevo", "nombre": "El papel es nuevo y seco, sin roturas", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "verter mezcla en el papel (volumen > 0) o que se rompa (papel == roto) lo vuelve falso; tomar otro papel del paquete, verdadero" },
+    { "id": "papel_en_el_bote", "nombre": "El papel con el residuo está en el bote", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "sacar embudo_papel (con embudo_residuo) del embudo y soltarlo en el bote lo vuelve verdadero; soltarlo en el lavabo no cuenta" },
+    { "id": "lavado", "nombre": "El embudo está lavado y escurriendo", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "enjuagar embudo_cuerpo ya sin papel lo vuelve verdadero; volver a usarlo, falso" }
   ],
   "derivadas": [
     { "id": "caudal", "unidad": "mL/s", "formula": "si papel == mojado: 0.6 × raíz(altura del líquido sobre el ápice en cm); si asentado sin mojar: la mitad; 0 si no hay líquido", "nota": "valor ilustrativo: a mayor nivel, gotea más rápido; con mucho residuo baja 30 %" },
@@ -65,21 +69,21 @@
     { "id": "abrir", "texto": "Ábrelo en cono: una capa de un lado y tres del otro.", "apunta": "embudo_papel", "se_cumple": "papel == cono_abierto" },
     { "id": "asentar", "texto": "Asiéntalo en el embudo y mójalo para que se pegue.", "apunta": "embudo_papel", "se_cumple": "papel == mojado" },
     { "id": "tallo", "texto": "Baja el anillo hasta que el tallo toque la pared del matraz.", "apunta": "embudo_cuerpo", "se_cumple": "tallo_toca_pared" },
-    { "id": "verter", "texto": "Vierte poco a poco, sin pasar del borde del papel.", "apunta": "embudo_liquido", "se_cumple": "filtrado_mL > 0 y volumen <= 45 todo el tiempo" },
+    { "id": "verter", "texto": "Vierte poco a poco, sin pasar del borde del papel.", "apunta": "embudo_liquido", "se_cumple": "filtrado_mL > 0 y volumen <= 45 y no rebaso_el_papel" },
     { "id": "esperar", "texto": "Espera a que deje de gotear.", "apunta": "embudo_gota", "se_cumple": "volumen == 0 y caudal == 0" }
   ],
 
   "cuidado": {
-    "antes": [ { "texto": "Usa un papel nuevo y seco, sin roturas.", "se_cumple": "papel sin usar" } ],
+    "antes": [ { "texto": "Usa un papel nuevo y seco, sin roturas.", "se_cumple": "papel_nuevo" } ],
     "despues": [
-      { "texto": "Saca el papel con el residuo y tíralo al bote, no al lavabo.", "se_cumple": "papel fuera y en el bote" },
+      { "texto": "Saca el papel con el residuo y tíralo al bote, no al lavabo.", "se_cumple": "papel_en_el_bote" },
       { "texto": "Lava el embudo y déjalo escurrir.", "se_cumple": "lavado" }
     ],
     "seguridad": [ "El tallo es delgado: no lo fuerces contra el anillo ni contra el vaso.", "No piques el papel con el agitador." ]
   },
 
   "errores": [
-    { "id": "sin_mojar", "cuando": "se vierte con el papel asentado pero seco", "consecuencia": "El papel se levanta de un lado y quedan bolsas de aire: filtra a la mitad de la velocidad.", "se_corrige": "Mojarlo antes para que se pegue al vidrio." },
+    { "id": "sin_mojar", "cuando": "volumen > 0 y papel == asentado", "nota": "se vierte con el papel asentado pero seco", "consecuencia": "El papel se levanta de un lado y quedan bolsas de aire: filtra a la mitad de la velocidad.", "se_corrige": "Mojarlo antes para que se pegue al vidrio." },
     { "id": "rebasar_el_papel", "cuando": "volumen > 45", "consecuencia": "La mezcla pasa entre el papel y el vidrio: el filtrado baja turbio, con arena.", "sonido": "chorro", "se_corrige": "Verter en partes, siempre debajo del borde del papel. Hay que volver a filtrar." },
     { "id": "picar_el_papel", "cuando": "el agitador toca el papel con fuerza", "consecuencia": "El papel se rompe en la punta y pasa todo.", "sonido": "papel que se rasga", "se_corrige": "Cambiar el papel y repetir; el agitador solo guía el chorro." },
     { "id": "dos_y_dos", "cuando": "se abre el cono con dos capas de cada lado", "consecuencia": "El cono no cierra en la punta: queda un hueco por donde se va la arena.", "se_corrige": "Separar una capa de las otras tres." },

@@ -25,12 +25,18 @@
     { "id": "volumen", "nombre": "Líquido en el matraz", "unidad": "mL", "min": 0, "max": 281, "paso": 1, "inicial": 0 },
     { "id": "sustancia", "nombre": "Qué contiene", "tipo": "estado", "valores": "id de sustancias.json", "inicial": null },
     { "id": "giro", "nombre": "Se agita en círculos", "tipo": "estado", "valores": [false, true], "inicial": false },
-    { "id": "inclinacion", "nombre": "Inclinación", "unidad": "grados", "min": 0, "max": 120, "inicial": 0 }
+    { "id": "inclinacion", "nombre": "Inclinación", "unidad": "grados", "min": 0, "max": 120, "inicial": 0 },
+    { "id": "bajo_el_embudo", "nombre": "El matraz está bajo el embudo", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "colocarlo bajo el embudo (control «recibir») lo vuelve verdadero; retirarlo, falso" },
+    { "id": "tallo_toca_pared", "nombre": "El tallo del embudo toca la pared interior", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "acomodar el matraz bajo el embudo hasta que el tallo toque su pared de adentro (control «recibir») lo vuelve verdadero; separarlo, falso" },
+    { "id": "goteando", "nombre": "El embudo sigue goteando en el matraz", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "verdadero mientras cae filtrado del embudo y sube volumen; falso cuando el embudo deja de gotear" },
+    { "id": "borde_revisado", "nombre": "Se revisó el borde de la boca", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar la ficha «Cuello y boca» de matraz_cuerpo en el modo Conocer lo vuelve verdadero" },
+    { "id": "lavado", "nombre": "El matraz está lavado y escurriendo boca abajo", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "enjuagarlo ya vacío y dejarlo boca abajo lo vuelve verdadero; volver a recibir líquido, falso" }
   ],
   "derivadas": [
     { "id": "nivel_y", "formula": "interpolar nivel_por_volumen(volumen)" },
     { "id": "lectura_aproximada", "unidad": "mL", "formula": "redondear(volumen, 25) entre 50 y 200" },
-    { "id": "turbio", "formula": "la sustancia que recibió traía sólidos (filtrado mal hecho)" }
+    { "id": "turbio", "formula": "la sustancia que recibió traía sólidos (filtrado mal hecho)" },
+    { "id": "aspecto", "valores": ["transparente", "turbio"], "formula": "«turbio» si turbio; si no, «transparente»", "nota": "lo que se ve al mirar el filtrado contra la luz; contra esto se compara la respuesta del paso «revisar»" }
   ],
 
   "partes": [
@@ -53,13 +59,13 @@
   ],
 
   "guia": [
-    { "id": "colocar", "texto": "Pon el matraz bajo el embudo: el tallo debe tocar la pared de adentro.", "apunta": "matraz_cuerpo", "se_cumple": "matraz bajo el embudo y tallo en contacto" },
-    { "id": "recibir", "texto": "Espera a que termine de gotear.", "apunta": "matraz_liquido", "se_cumple": "goteo terminado" },
-    { "id": "revisar", "texto": "Mira el filtrado contra la luz: ¿está transparente?", "apunta": "matraz_liquido", "se_cumple": "respuesta correcta (transparente o turbio)", "pide_respuesta": true }
+    { "id": "colocar", "texto": "Pon el matraz bajo el embudo: el tallo debe tocar la pared de adentro.", "apunta": "matraz_cuerpo", "se_cumple": "bajo_el_embudo y tallo_toca_pared" },
+    { "id": "recibir", "texto": "Espera a que termine de gotear.", "apunta": "matraz_liquido", "se_cumple": "volumen > 0 y no goteando" },
+    { "id": "revisar", "texto": "Mira el filtrado contra la luz: ¿está transparente?", "apunta": "matraz_liquido", "se_cumple": "respuesta == aspecto", "pide_respuesta": true, "opciones": ["transparente", "turbio"] }
   ],
 
   "cuidado": {
-    "antes": [ { "texto": "Revisa que el borde no esté despostillado.", "se_cumple": "revisado en modo Conocer" } ],
+    "antes": [ { "texto": "Revisa que el borde no esté despostillado.", "se_cumple": "borde_revisado" } ],
     "despues": [ { "texto": "Vacíalo, lávalo y déjalo escurrir boca abajo.", "se_cumple": "volumen == 0 y lavado" } ],
     "seguridad": [
       "No lo tapes mientras lo calientas o mientras filtras.",
@@ -69,7 +75,7 @@
   },
 
   "errores": [
-    { "id": "tallo_al_centro", "cuando": "se filtra con el tallo del embudo sin tocar la pared", "consecuencia": "Las gotas caen desde lo alto, salpican y la filtración va más lenta.", "sonido": "goteo que salpica", "se_corrige": "Acomodar el matraz para que el tallo toque la pared." },
+    { "id": "tallo_al_centro", "cuando": "goteando y no tallo_toca_pared", "nota": "se filtra con el tallo del embudo sin tocar la pared", "consecuencia": "Las gotas caen desde lo alto, salpican y la filtración va más lenta.", "sonido": "goteo que salpica", "se_corrige": "Acomodar el matraz para que el tallo toque la pared." },
     { "id": "medir_con_matraz", "cuando": "se responde un volumen exacto leído en el matraz", "consecuencia": "Se pasa el líquido a la probeta: la lectura no coincide.", "se_corrige": "Medir con la probeta." },
     { "id": "agitar_vertical", "cuando": "se agita de arriba abajo", "consecuencia": "El líquido sale por la boca y moja la mesa.", "sonido": "salpicadura", "se_corrige": "Agitar en círculos, tomándolo del cuello." },
     { "id": "derrame", "cuando": "volumen > 281", "consecuencia": "El filtrado se derrama por la boca.", "se_corrige": "Usar un recipiente más grande o filtrar en partes." }

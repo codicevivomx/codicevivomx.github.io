@@ -22,8 +22,12 @@
   "variables": [
     { "id": "apertura", "nombre": "Qué tan abiertas están", "unidad": "grados", "min": 0, "max": 74, "paso": 0.5, "inicial": 0, "nota": "74° da 102 mm entre puntas (dato de la hermana de 8 in): verificar", "verificar": true },
     { "id": "donde", "nombre": "Dónde están", "tipo": "estado", "valores": ["mesa", "en_la_mano"], "inicial": "mesa" },
-    { "id": "sujeta", "nombre": "Qué tienen tomado", "tipo": "estado", "valores": [null, "capsula"], "inicial": null },
-    { "id": "puntas_limpias", "nombre": "Puntas limpias", "tipo": "estado", "valores": [true, false], "inicial": true }
+    { "id": "sujeta", "nombre": "Qué tienen tomado", "tipo": "estado", "valores": ["nada", "capsula"], "inicial": "nada" },
+    { "id": "puntas_limpias", "nombre": "Puntas limpias", "tipo": "estado", "valores": [true, false], "inicial": true, "lo_cambia": "pasar el paño por las puntas lo vuelve verdadero" },
+    { "id": "capsula_colocada", "nombre": "La cápsula llegó sin caerse a donde va a enfriar", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "asentar la cápsula tomada con agarre_firme en el lugar donde va a enfriar lo vuelve verdadero; si se cae (errores «agarre_flojo» o «soltar_en_el_aire») se queda en falso" },
+    { "id": "probadas", "nombre": "Se abrieron y cerraron una vez para probarlas", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "abrirlas y volver a cerrarlas (apertura de vuelta en 0) con el control «abrir» lo vuelve verdadero" },
+    { "id": "tocando_puntas", "nombre": "Un dedo está tocando las puntas", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar las puntas (ficha «puntas» de pinzas_brazo_a) lo vuelve verdadero mientras dura el toque; al soltar, falso" },
+    { "id": "guardadas", "nombre": "Las pinzas están guardadas, secas y cerradas", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "soltarlas cerradas (apertura == 0) en su lugar de guardado lo vuelve verdadero; tomarlas de nuevo, falso" }
   ],
   "derivadas": [
     { "id": "entre_puntas_mm", "formula": "0.6 + 2 × 85 × sen(apertura ÷ 2)", "nota": "≈ 1.5 mm por cada grado" },
@@ -57,17 +61,17 @@
     { "id": "tomar", "texto": "Toma las pinzas por los ojos, como unas tijeras.", "apunta": "pinzas_brazo_b", "se_cumple": "donde == en_la_mano" },
     { "id": "abrir", "texto": "Ábrelas un poco y acércalas al borde de la cápsula.", "apunta": "pinzas_brazo_a", "se_cumple": "apertura entre 3 y 20" },
     { "id": "morder", "texto": "Una punta por dentro y otra por fuera del borde. Cierra.", "apunta": "pinzas_brazo_a", "se_cumple": "agarre_firme" },
-    { "id": "llevar", "texto": "Levanta despacio y llévala a donde va a enfriar.", "apunta": "pinzas_brazo_a", "se_cumple": "cápsula colocada sin caerse" },
+    { "id": "llevar", "texto": "Levanta despacio y llévala a donde va a enfriar.", "apunta": "pinzas_brazo_a", "se_cumple": "capsula_colocada" },
     { "id": "dejar", "texto": "Deja las pinzas en la mesa, lejos de la orilla.", "apunta": "pinzas_brazo_b", "se_cumple": "donde == mesa" }
   ],
 
   "cuidado": {
     "antes": [
-      { "texto": "Revisa que abran y cierren bien y que el remache no tenga juego.", "se_cumple": "abiertas y cerradas una vez" },
-      { "texto": "Limpia las puntas: lo que traigan cae en tu muestra.", "se_cumple": "limpiadas con el paño" }
+      { "texto": "Revisa que abran y cierren bien y que el remache no tenga juego.", "se_cumple": "probadas" },
+      { "texto": "Limpia las puntas: lo que traigan cae en tu muestra.", "se_cumple": "puntas_limpias" }
     ],
     "despues": [
-      { "texto": "Déjalas enfriar: las puntas también se calientan.", "se_cumple": "30 s sin tocarlas por las puntas" },
+      { "texto": "Déjalas enfriar: las puntas también se calientan.", "se_cumple": "tocando_puntas == false durante 30 s" },
       { "texto": "Guárdalas secas y cerradas.", "se_cumple": "guardadas" }
     ],
     "seguridad": [

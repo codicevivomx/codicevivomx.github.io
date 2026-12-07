@@ -17,7 +17,10 @@
   "variables": [
     { "id": "donde", "nombre": "Dónde está", "tipo": "estado", "valores": ["mesa", "en_el_vaso", "de_guia", "en_la_mano"], "inicial": "mesa" },
     { "id": "giro", "nombre": "Vueltas por segundo al agitar", "unidad": "1/s", "min": 0, "max": 4, "inicial": 0 },
-    { "id": "fuerza", "nombre": "Fuerza contra el vidrio o el papel", "unidad": "0 a 1", "min": 0, "max": 1, "inicial": 0 }
+    { "id": "fuerza", "nombre": "Fuerza contra el vidrio o el papel", "unidad": "0 a 1", "min": 0, "max": 1, "inicial": 0 },
+    { "id": "vertiendo", "nombre": "Se está vertiendo del vaso al embudo", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "inclinar el vaso sobre el embudo la vuelve verdadera mientras cae el chorro; al enderezarlo, falsa" },
+    { "id": "puntas_revisadas", "nombre": "Se revisaron las dos puntas", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar las dos puntas de agitador_varilla (ficha «Punta redondeada») la vuelve verdadera" },
+    { "id": "lejos_de_la_orilla", "nombre": "Está lejos de la orilla de la mesa", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "soltarla junto a la orilla de la mesa la vuelve falsa (ahí rueda: movimiento «rodar»); dejarla al centro o apoyada dentro del vaso, verdadera" }
   ],
   "derivadas": [
     { "id": "agitando", "formula": "donde == en_el_vaso y giro > 0.5" },
@@ -42,21 +45,21 @@
   ],
 
   "guia": [
-    { "id": "agitar", "texto": "Agita en círculos hasta que ya no se vea la sal.", "apunta": "agitador_varilla", "se_cumple": "agitando durante 5 s sin golpear" },
-    { "id": "guiar", "texto": "Apoya el pico del vaso en la varilla y vierte.", "apunta": "agitador_varilla", "se_cumple": "donde == de_guia mientras se vierte" }
+    { "id": "agitar", "texto": "Agita en círculos hasta que ya no se vea la sal.", "apunta": "agitador_varilla", "se_cumple": "(agitando y no golpea) durante 5 s" },
+    { "id": "guiar", "texto": "Apoya el pico del vaso en la varilla y vierte.", "apunta": "agitador_varilla", "se_cumple": "donde == de_guia y vertiendo" }
   ],
 
   "cuidado": {
-    "antes": [ { "texto": "Revisa que las puntas no estén despostilladas.", "se_cumple": "revisado" } ],
-    "despues": [ { "texto": "Enjuágala y déjala donde no ruede.", "se_cumple": "donde == mesa, lejos de la orilla" } ],
+    "antes": [ { "texto": "Revisa que las puntas no estén despostilladas.", "se_cumple": "puntas_revisadas" } ],
+    "despues": [ { "texto": "Enjuágala y déjala donde no ruede.", "se_cumple": "donde == mesa y lejos_de_la_orilla" } ],
     "seguridad": [ "No la uses como palanca ni para machacar: el vidrio se quiebra y corta.", "No la dejes dentro de un vaso que se calienta fuerte sin vigilar." ]
   },
 
   "errores": [
     { "id": "golpear", "cuando": "golpea", "consecuencia": "Tintinea contra el vaso; si se insiste, el vaso se estrella.", "sonido": "tintineo fuerte y crujido", "se_corrige": "Agitar despacio, sin tocar el vidrio." },
     { "id": "picar_el_papel", "cuando": "fuerza > 0.5 sobre el papel filtro", "consecuencia": "El papel se rompe y la mezcla pasa sin filtrarse.", "sonido": "papel que se rasga", "se_corrige": "La varilla solo guía el chorro; no toca el papel." },
-    { "id": "verter_sin_guia", "cuando": "se vierte al embudo de golpe, sin la varilla", "consecuencia": "El chorro salpica fuera del papel: se pierde mezcla.", "sonido": "salpicadura", "se_corrige": "Verter contra la varilla." },
-    { "id": "orilla", "cuando": "se deja en la orilla de la mesa", "consecuencia": "Rueda, cae y se rompe.", "sonido": "vidrio roto", "se_corrige": "Dejarla apoyada dentro del vaso o lejos de la orilla." }
+    { "id": "verter_sin_guia", "cuando": "vertiendo y donde != de_guia", "nota": "se vierte al embudo de golpe, sin la varilla", "consecuencia": "El chorro salpica fuera del papel: se pierde mezcla.", "sonido": "salpicadura", "se_corrige": "Verter contra la varilla." },
+    { "id": "orilla", "cuando": "donde == mesa y no lejos_de_la_orilla", "nota": "se deja en la orilla de la mesa", "consecuencia": "Rueda, cae y se rompe.", "sonido": "vidrio roto", "se_corrige": "Dejarla apoyada dentro del vaso o lejos de la orilla." }
   ],
 
   "resultado": {

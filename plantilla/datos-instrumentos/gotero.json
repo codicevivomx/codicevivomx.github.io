@@ -29,7 +29,10 @@
     { "id": "tapa", "nombre": "Dónde está el gotero", "tipo": "estado", "valores": ["cerrado", "afuera", "sobre_la_mesa"], "inicial": "cerrado" },
     { "id": "apriete", "nombre": "Qué tanto se aprieta el bulbo", "unidad": "0 a 1", "min": 0, "max": 1, "inicial": 0 },
     { "id": "en_la_pipeta_mL", "nombre": "Líquido dentro de la pipeta", "unidad": "mL", "min": 0, "max": 1, "inicial": 0 },
-    { "id": "pipeta_sucia_de", "nombre": "Última sustancia que tocó la pipeta", "tipo": "estado", "valores": "id de sustancias.json o null", "inicial": null }
+    { "id": "pipeta_sucia_de", "nombre": "Última sustancia que tocó la pipeta", "tipo": "estado", "valores": "id de sustancias.json o null", "inicial": null },
+    { "id": "etiqueta_leida", "nombre": "Se leyó la etiqueta", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar la etiqueta de gotero_frasco la vuelve verdadera" },
+    { "id": "gotas_en_la_tira", "nombre": "Gotas que cayeron sobre la tira", "min": 0, "max": 20, "paso": 1, "inicial": 0, "lo_cambia": "cada gotero_gota que cae sobre la tira suma 1; un chorro (apretar de golpe) suma de una vez todas las gotas que había en la pipeta" },
+    { "id": "punta_toco", "nombre": "La punta tocó la tira u otro líquido", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar la tira u otro líquido con la punta de la pipeta la vuelve verdadera (error «tocar_con_la_punta»); enjuagar el gotero, falsa" }
   ],
   "derivadas": [
     { "id": "gotas_que_salen", "formula": "apretar despacio: 1 gota (0.05 mL) por cada 0.1 de apriete; apretar de golpe (más de 0.5 en menos de 0.2 s): chorro de todo lo que hay en la pipeta" },
@@ -58,9 +61,9 @@
   ],
 
   "guia": [
-    { "id": "leer", "texto": "Lee la etiqueta del frasco.", "apunta": "gotero_frasco", "se_cumple": "etiqueta tocada" },
+    { "id": "leer", "texto": "Lee la etiqueta del frasco.", "apunta": "gotero_frasco", "se_cumple": "etiqueta_leida" },
     { "id": "cargar", "texto": "Aprieta el bulbo, y suéltalo despacio con la punta dentro del líquido.", "apunta": "gotero_bulbo", "se_cumple": "en_la_pipeta_mL > 0.2" },
-    { "id": "gota", "texto": "Lleva el gotero sobre la tira y deja caer una sola gota.", "apunta": "gotero_gota", "se_cumple": "1 gota entregada sin tocar la tira" },
+    { "id": "gota", "texto": "Lleva el gotero sobre la tira y deja caer una sola gota.", "apunta": "gotero_gota", "se_cumple": "gotas_en_la_tira == 1 y no punta_toco" },
     { "id": "cerrar", "texto": "Regresa el gotero a su frasco y ciérralo.", "apunta": "gotero_tapa", "se_cumple": "tapa == cerrado y no contaminado" }
   ],
 
@@ -76,7 +79,7 @@
     { "id": "gotero_cambiado", "cuando": "se cierra un frasco con el gotero de otro", "consecuencia": "Las dos sustancias se mezclan: las lecturas siguientes de ese frasco salen corridas.", "se_corrige": "Cada gotero a su frasco." },
     { "id": "voltear", "cuando": "el gotero se inclina más de 90° con líquido adentro", "consecuencia": "El líquido corre hacia el bulbo y luego escurre sin control.", "se_corrige": "Mantenerlo con la punta hacia abajo." },
     { "id": "sin_etiqueta", "cuando": "se usa un frasco con rotulo == false", "consecuencia": "La tabla de resultados queda con «¿?» en lugar del nombre: la medida no sirve.", "se_corrige": "Rotular antes de usar." },
-    { "id": "dejar_abierto", "cuando": "tapa == sobre_la_mesa por más de 30 s", "consecuencia": "La pipeta deja un charquito en la mesa y se le pega polvo.", "se_corrige": "Regresarlo al frasco en cuanto se usa." }
+    { "id": "dejar_abierto", "cuando": "tapa == sobre_la_mesa durante 30 s", "nota": "por más de 30 s", "consecuencia": "La pipeta deja un charquito en la mesa y se le pega polvo.", "se_corrige": "Regresarlo al frasco en cuanto se usa." }
   ],
 
   "resultado": {

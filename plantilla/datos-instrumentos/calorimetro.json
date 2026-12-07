@@ -47,15 +47,22 @@
     { "id": "tapa", "nombre": "Tapa", "tipo": "estado", "valores": ["puesta", "quitada"], "inicial": "puesta" },
     { "id": "agitador_y", "nombre": "Altura del aro del agitador", "unidad": "m", "min": 0.055, "max": 0.100, "inicial": 0.055 },
     { "id": "segundos_destapado", "nombre": "Tiempo con la tapa quitada desde que entró el agua caliente", "unidad": "s", "min": 0, "max": 300, "inicial": 0 },
-    { "id": "agua_entre_vasos", "nombre": "Cayó agua en el espacio entre los vasos", "tipo": "estado", "valores": [false, true], "inicial": false }
+    { "id": "agua_entre_vasos", "nombre": "Cayó agua en el espacio entre los vasos", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "lectura_estable", "nombre": "La lectura del termómetro lleva 3 s quieta", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "verter el agua caliente (control «verter») la vuelve falsa; vuelve a verdadera cuando la columna lleva 3 s sin moverse (sin agitar no se detiene: error «no_agitar»)" },
+    { "id": "seco", "nombre": "Los dos vasos están vacíos y secos", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "verter agua (control «verter») lo vuelve falso; vaciar y pasar la franela por calorimetro_vaso_interior y calorimetro_vaso_exterior, verdadero" },
+    { "id": "armado", "nombre": "Calorímetro armado: vaso interior en el anillo y tapa puesta con tapón y agitador", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "sacar el vaso interior (control «sacar_vaso») o quitar la tapa (control «destapar») lo vuelve falso; regresar el vaso al anillo y poner la tapa con su tapón y agitador, verdadero" },
+    { "id": "vasos_revisados", "nombre": "Se revisó que los vasos estén secos y limpios", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar calorimetro_vaso_interior y calorimetro_vaso_exterior para revisarlos la vuelve verdadera" },
+    { "id": "anillo_revisado", "nombre": "Se revisó que el anillo esté bien asentado", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar calorimetro_aislante para revisarlo la vuelve verdadera" }
   ],
   "derivadas": [
     { "id": "t_equilibrio_ideal", "unidad": "°C", "formula": "(m_fria·c·t_fria + m_cal·c·t_caliente + m_vaso·c_al·t_fria + m_pieza·c_pieza·t_fria) ÷ (m_fria·c + m_cal·c + m_vaso·c_al + m_pieza·c_pieza)", "nota": "el vaso interior y la pieza arrancan a la temperatura del agua fría" },
     { "id": "perdida", "unidad": "°C", "formula": "0.02 × segundos_destapado + (2 si agua_entre_vasos) + (0.5 si no se agitó)", "nota": "valores ilustrativos: el calor que se escapa baja la temperatura final" },
     { "id": "t_final", "unidad": "°C", "formula": "t_equilibrio_ideal − perdida" },
-    { "id": "volumen_mL", "formula": "agua_fria_g + agua_caliente_g (1 g de agua ≈ 1 mL)" },
+    { "id": "volumen_mL", "formula": "agua_fria_g + agua_caliente_g", "nota": "1 g de agua ≈ 1 mL" },
     { "id": "mezclado", "formula": "el agitador subió y bajó al menos 3 veces después de agregar el agua caliente" },
-    { "id": "ejemplo", "formula": "20 g a 20 °C + 30 g a 70 °C + vaso de 35 g de aluminio → (20·20 + 30·70 + 35·0.215·20) ÷ (20 + 30 + 35·0.215) = 46.1 °C (sin el vaso serían 50 °C)" }
+    { "id": "ejemplo", "formula": "20 g a 20 °C + 30 g a 70 °C + vaso de 35 g de aluminio → (20·20 + 30·70 + 35·0.215·20) ÷ (20 + 30 + 35·0.215) = 46.1 °C (sin el vaso serían 50 °C)" },
+    { "id": "masa_vaso_g", "unidad": "g", "formula": "35", "nota": "lo que marca la balanza al pesar el vaso interior seco: es constantes.masa_del_vaso_interior_g.valor (valor de ejemplo)", "verificar": true },
+    { "id": "por_que_no_mitad", "valores": ["mas_caliente_y_vaso", "el_calor_se_escapo", "el_termometro_falla"], "formula": "mas_caliente_y_vaso", "nota": "respuesta correcta del paso «pensar» con las cantidades de la guía (20 g fríos y 30 g calientes): había más agua caliente y el vaso también ganó calor; las otras dos opciones son distractores propuestos", "verificar": true }
   ],
 
   "partes": [
@@ -86,21 +93,21 @@
   ],
 
   "guia": [
-    { "id": "pesar_vaso", "texto": "Saca el vaso interior, seco, y pésalo.", "apunta": "calorimetro_vaso_interior", "se_cumple": "masa del vaso anotada (± 0.1 g)", "pide_respuesta": true },
+    { "id": "pesar_vaso", "texto": "Saca el vaso interior, seco, y pésalo.", "apunta": "calorimetro_vaso_interior", "se_cumple": "respuesta == masa_vaso_g (± 0.1 g)", "pide_respuesta": true },
     { "id": "agua_fria", "texto": "Vierte 20 mL de agua de la llave en el vaso interior, sin mojar entre los vasos.", "apunta": "calorimetro_vaso_interior", "se_cumple": "agua_fria_g entre 19 y 21 y agua_entre_vasos == false" },
-    { "id": "t1", "texto": "Tapa, espera un minuto y lee la temperatura inicial.", "apunta": "calorimetro_tapon", "se_cumple": "tapa == puesta y lectura de t_fria dentro de ± 0.5 °C", "pide_respuesta": true },
-    { "id": "caliente", "texto": "Mide 30 mL de agua caliente y anota su temperatura.", "apunta": "calorimetro_vaso_interior", "se_cumple": "t_caliente leída dentro de ± 1 °C", "pide_respuesta": true },
+    { "id": "t1", "texto": "Tapa, espera un minuto y lee la temperatura inicial.", "apunta": "calorimetro_tapon", "se_cumple": "tapa == puesta y respuesta == t_fria (± 0.5 °C)", "pide_respuesta": true },
+    { "id": "caliente", "texto": "Mide 30 mL de agua caliente y anota su temperatura.", "apunta": "calorimetro_vaso_interior", "se_cumple": "respuesta == t_caliente (± 1 °C)", "pide_respuesta": true },
     { "id": "mezclar", "texto": "Viértela y tapa lo más rápido que puedas.", "apunta": "calorimetro_tapa", "se_cumple": "agua_caliente_g entre 29 y 31 y segundos_destapado < 10" },
     { "id": "agitar", "texto": "Agita despacio, subiendo y bajando el agitador.", "apunta": "calorimetro_agitador", "se_cumple": "mezclado" },
-    { "id": "tf", "texto": "Espera a que la lectura se detenga y anota la temperatura final.", "apunta": "calorimetro_tapon", "se_cumple": "lectura estable y respuesta dentro de ± 0.5 °C de t_final", "pide_respuesta": true },
-    { "id": "pensar", "texto": "¿Quedó a la mitad entre las dos temperaturas? ¿Por qué no?", "apunta": "calorimetro_liquido", "se_cumple": "elige: había más agua caliente y el vaso también ganó calor", "pide_respuesta": true },
+    { "id": "tf", "texto": "Espera a que la lectura se detenga y anota la temperatura final.", "apunta": "calorimetro_tapon", "se_cumple": "lectura_estable y respuesta == t_final (± 0.5 °C)", "pide_respuesta": true },
+    { "id": "pensar", "texto": "¿Quedó a la mitad entre las dos temperaturas? ¿Por qué no?", "apunta": "calorimetro_liquido", "se_cumple": "respuesta == mas_caliente_y_vaso", "pide_respuesta": true, "opciones": ["mas_caliente_y_vaso", "el_calor_se_escapo", "el_termometro_falla"], "nota": "correcta: había más agua caliente y el vaso también ganó calor", "verificar": true },
     { "id": "guardar", "texto": "Vacía, seca los dos vasos y guarda.", "apunta": "calorimetro_vaso_exterior", "se_cumple": "seco y armado" }
   ],
 
   "cuidado": {
     "antes": [
-      { "texto": "Vasos secos y limpios, por dentro y por fuera.", "se_cumple": "revisado" },
-      { "texto": "Anillo bien asentado: el vaso interior no debe tocar al exterior.", "se_cumple": "revisado" }
+      { "texto": "Vasos secos y limpios, por dentro y por fuera.", "se_cumple": "vasos_revisados" },
+      { "texto": "Anillo bien asentado: el vaso interior no debe tocar al exterior.", "se_cumple": "anillo_revisado" }
     ],
     "despues": [
       { "texto": "Seca todo: el aluminio se mancha si se guarda mojado.", "se_cumple": "seco" },

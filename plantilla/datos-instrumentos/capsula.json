@@ -35,7 +35,11 @@
     { "id": "sal_g", "nombre": "Sal disuelta o ya en cristales", "unidad": "g", "min": 0, "max": 25, "inicial": 0 },
     { "id": "temperatura", "nombre": "Temperatura de la cápsula", "unidad": "°C", "min": 20, "max": 300, "inicial": 20 },
     { "id": "donde", "nombre": "Dónde está", "tipo": "estado", "valores": ["mesa", "tripie", "en_las_pinzas", "balanza"], "inicial": "mesa" },
-    { "id": "inclinacion", "nombre": "Inclinación", "unidad": "grados", "min": 0, "max": 100, "inicial": 0 }
+    { "id": "inclinacion", "nombre": "Inclinación", "unidad": "grados", "min": 0, "max": 100, "inicial": 0 },
+    { "id": "revisada", "nombre": "Ya se revisó que esté limpia, seca y sin grietas", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar capsula_cuerpo en modo Conocer la vuelve verdadero" },
+    { "id": "mechero_encendido", "nombre": "Hay flama en el mechero bajo el tripié", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "es la variable encendido de mechero.json: verdadero al encenderlo, falso al cerrar su llave" },
+    { "id": "seca_por_fuera", "nombre": "Está seca por fuera", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "pasarle el paño por fuera antes de calentar la vuelve verdadero; mojarla por fuera, falso" },
+    { "id": "lavada", "nombre": "Lavada y seca", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "lavarla ya fría y secarla la vuelve verdadero; servirle algo, falso" }
   ],
   "derivadas": [
     { "id": "nivel_y", "formula": "interpolar nivel_por_volumen(volumen)" },
@@ -43,7 +47,7 @@
     { "id": "hirviendo", "formula": "temperatura >= 100 y volumen > 0", "nota": "a nivel del mar; en lugares altos hierve antes (Ciudad de México, cerca de 93 °C)", "verificar": true },
     { "id": "casi_seca", "formula": "volumen < 5 y sal_g > 0", "nota": "aquí la sal empieza a brincar si la flama sigue alta" },
     { "id": "caliente", "formula": "temperatura > 50", "nota": "la porcelana caliente se ve igual que la fría" },
-    { "id": "masa_total_g", "formula": "51 + volumen × 1.0 + sal_g (si ya no hay agua: 51 + sal_g)", "nota": "51 g es la masa de la cápsula vacía de la ficha; pesa la tuya antes de empezar" }
+    { "id": "masa_total_g", "unidad": "g", "formula": "51 + volumen × 1.0 + sal_g", "nota": "si ya no hay agua queda 51 + sal_g; 51 g es la masa de la cápsula vacía de la ficha; pesa la tuya antes de empezar" }
   ],
 
   "partes": [
@@ -68,19 +72,19 @@
   ],
 
   "guia": [
-    { "id": "revisar", "texto": "Revisa que la cápsula esté limpia, seca y sin grietas.", "apunta": "capsula_cuerpo", "se_cumple": "revisada en modo Conocer" },
-    { "id": "pesar_vacia", "texto": "Pésala vacía y anota su masa.", "apunta": "capsula_cuerpo", "se_cumple": "donde == balanza y lectura anotada (± 0.1 g)" },
+    { "id": "revisar", "texto": "Revisa que la cápsula esté limpia, seca y sin grietas.", "apunta": "capsula_cuerpo", "se_cumple": "revisada" },
+    { "id": "pesar_vacia", "texto": "Pésala vacía y anota su masa.", "apunta": "capsula_cuerpo", "se_cumple": "donde == balanza y respuesta == masa_total_g (± 0.1 g)", "pide_respuesta": true },
     { "id": "servir", "texto": "Pasa el filtrado. No la llenes más de dos tercios.", "apunta": "capsula_liquido", "se_cumple": "volumen > 0 y volumen <= 53" },
     { "id": "al_tripie", "texto": "Ponla al centro de la tela, sobre el tripié.", "apunta": "capsula_cuerpo", "se_cumple": "donde == tripie" },
-    { "id": "retirar", "texto": "Cuando la sal empiece a brincar, apaga. Deja que se seque sola.", "apunta": "capsula_sal", "se_cumple": "mechero apagado con volumen entre 1 y 5 mL" },
-    { "id": "enfriar", "texto": "Si hay que moverla caliente, tómala del borde con las pinzas.", "apunta": "capsula_cuerpo", "se_cumple": "movida con pinzas o temperatura < 50" },
+    { "id": "retirar", "texto": "Cuando la sal empiece a brincar, apaga. Deja que se seque sola.", "apunta": "capsula_sal", "se_cumple": "no mechero_encendido y volumen entre 1 y 5 mL" },
+    { "id": "enfriar", "texto": "Si hay que moverla caliente, tómala del borde con las pinzas.", "apunta": "capsula_cuerpo", "se_cumple": "donde == en_las_pinzas o temperatura < 50" },
     { "id": "pesar_final", "texto": "Ya fría, pésala con la sal y resta la masa de la cápsula.", "apunta": "capsula_sal", "se_cumple": "temperatura < 40 y donde == balanza" }
   ],
 
   "cuidado": {
     "antes": [
-      { "texto": "Revisa que no tenga grietas ni esté despostillada.", "se_cumple": "revisada en modo Conocer" },
-      { "texto": "Sécala por fuera antes de calentar.", "se_cumple": "seca" }
+      { "texto": "Revisa que no tenga grietas ni esté despostillada.", "se_cumple": "revisada" },
+      { "texto": "Sécala por fuera antes de calentar.", "se_cumple": "seca_por_fuera" }
     ],
     "despues": [
       { "texto": "Déjala enfriar sobre la tela, no sobre la mesa fría.", "se_cumple": "temperatura < 40" },
@@ -97,10 +101,10 @@
   "errores": [
     { "id": "con_la_mano", "cuando": "se toca la cápsula con temperatura > 50 °C sin las pinzas", "consecuencia": "La mano la suelta: la cápsula cae y se rompe. La práctica se detiene.", "sonido": "porcelana que se rompe", "vibra_ms": 60, "se_corrige": "Tomarla con las pinzas para crisol, por el borde." },
     { "id": "flama_alta_al_final", "cuando": "casi_seca con el gas del mechero > 0.4", "consecuencia": "La sal brinca fuera de la cápsula: baja la masa recuperada.", "sonido": "chisporroteo", "se_corrige": "Bajar la flama al final y apagar antes de que seque." },
-    { "id": "llena_de_mas", "cuando": "hirviendo con volumen > 53", "consecuencia": "El líquido se derrama al hervir y apaga la flama; se pierde sal.", "sonido": "siseo", "se_corrige": "Evaporar en dos partes." },
+    { "id": "llena_de_mas", "cuando": "hirviendo y volumen > 53", "consecuencia": "El líquido se derrama al hervir y apaga la flama; se pierde sal.", "sonido": "siseo", "se_corrige": "Evaporar en dos partes." },
     { "id": "sin_tela", "cuando": "se calienta sobre el tripié sin la tela de alambre", "consecuencia": "La cápsula no asienta en el triángulo: se ladea y se tira.", "se_corrige": "Poner primero la tela de alambre." },
     { "id": "choque_termico", "cuando": "se pone la cápsula con temperatura > 150 °C sobre la mesa o se le echa agua fría", "consecuencia": "Aparece una grieta: la cápsula ya no sirve.", "sonido": "crujido", "se_corrige": "Dejarla enfriar sobre la tela." },
-    { "id": "pesar_caliente", "cuando": "donde == balanza con temperatura > 40 °C", "consecuencia": "El fiel de la balanza tiembla y la lectura cambia sola.", "se_corrige": "Esperar a que enfríe." }
+    { "id": "pesar_caliente", "cuando": "donde == balanza y temperatura > 40 °C", "consecuencia": "El fiel de la balanza tiembla y la lectura cambia sola.", "se_corrige": "Esperar a que enfríe." }
   ],
 
   "resultado": {

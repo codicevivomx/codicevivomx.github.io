@@ -19,14 +19,16 @@
     { "id": "ojos", "nombre": "Altura de los ojos respecto al menisco", "unidad": "mm", "min": -120, "max": 120, "paso": 1, "inicial": 90, "nota": "es la altura de la cámara; 0 = a la altura del menisco. Arranca arriba, como quien mira de pie" },
     { "id": "inclinacion", "nombre": "Inclinación de la probeta", "unidad": "grados", "min": 0, "max": 110, "inicial": 0, "nota": "para deslizar un sólido (≈ 45°) o vaciarla (> 90°)" },
     { "id": "protector", "nombre": "Protector puesto", "tipo": "estado", "valores": ["puesto", "quitado"], "inicial": "puesto" },
-    { "id": "mesa", "nombre": "Dónde está apoyada", "tipo": "estado", "valores": ["plana", "inclinada", "en_la_mano"], "inicial": "plana" }
+    { "id": "mesa", "nombre": "Dónde está apoyada", "tipo": "estado", "valores": ["plana", "inclinada", "en_la_mano"], "inicial": "plana" },
+    { "id": "rota", "nombre": "La probeta está rota o estrellada", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "los errores solido_de_golpe (piedra o metal soltado con inclinacion < 20), caliente y orilla_de_la_mesa sin protector la vuelven verdadero; en los retos puede arrancar con una fisura" },
+    { "id": "revisada", "nombre": "Ya se revisó que no esté estrellada ni despostillada", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar probeta_cuerpo en modo Conocer la vuelve verdadero (aparece sana o con una fisura en los retos)" }
   ],
   "derivadas": [
     { "id": "nivel", "unidad": "mL", "formula": "agua + solido", "nota": "lo que marca el punto más bajo del menisco" },
     { "id": "altura_del_menisco", "unidad": "m", "formula": "0.012 + 0.001913 × nivel", "nota": "1.913 mm por mL (deducido del diámetro interior estimado)" },
     { "id": "lectura_aparente", "unidad": "mL", "formula": "nivel + ojos × 12.9 / (distancia_de_la_camara × 1.913)", "nota": "paralaje: sale sola de la perspectiva 3D (la escala va en la pared de enfrente, a 12.9 mm del centro del menisco). Con los ojos arriba se lee de más; abajo, de menos" },
     { "id": "ojos_a_nivel", "formula": "abs(ojos) <= 5" },
-    { "id": "volumen_del_solido", "unidad": "mL", "formula": "nivel_final − nivel_inicial" }
+    { "id": "volumen_del_solido", "unidad": "mL", "formula": "nivel − agua", "nota": "nivel_final − nivel_inicial: lo que subió el nivel al meter el sólido (el agua es la misma antes y después)" }
   ],
 
   "partes": [
@@ -63,14 +65,14 @@
     { "id": "ojos", "texto": "Baja los ojos hasta la altura del agua.", "apunta": "probeta_menisco", "se_cumple": "ojos_a_nivel" },
     { "id": "gotas", "texto": "Completa gota a gota: lo más bajo de la curva debe tocar la raya de 50.", "apunta": "probeta_menisco", "se_cumple": "nivel entre 49.8 y 50.2 y ojos_a_nivel" },
     { "id": "leer", "texto": "Lee el volumen y escríbelo.", "apunta": "probeta_escala", "se_cumple": "respuesta == nivel (± 0.5 mL)", "pide_respuesta": true },
-    { "id": "solido", "texto": "Inclina la probeta y deja resbalar la piedra.", "apunta": "probeta_cuerpo", "se_cumple": "solido > 0 y sin romper" },
+    { "id": "solido", "texto": "Inclina la probeta y deja resbalar la piedra.", "apunta": "probeta_cuerpo", "se_cumple": "solido > 0 y no rota" },
     { "id": "leer2", "texto": "Lee el nuevo nivel. Lo que subió es el volumen de la piedra.", "apunta": "probeta_menisco", "se_cumple": "respuesta == volumen_del_solido (± 1 mL)", "pide_respuesta": true },
     { "id": "vaciar", "texto": "Vacía por el pico, saca la piedra y deja la probeta escurriendo.", "apunta": "probeta_cuerpo", "se_cumple": "agua == 0 y solido == 0" }
   ],
 
   "cuidado": {
     "antes": [
-      { "texto": "Revisa que no esté estrellada ni despostillada.", "se_cumple": "tocar la probeta en modo Conocer (aparece sana o con una fisura en los retos)" },
+      { "texto": "Revisa que no esté estrellada ni despostillada.", "se_cumple": "revisada" },
       { "texto": "Sube el protector cerca de la boca.", "se_cumple": "protector == puesto" },
       { "texto": "Ponla lejos de la orilla de la mesa.", "se_cumple": "mesa == plana" }
     ],
