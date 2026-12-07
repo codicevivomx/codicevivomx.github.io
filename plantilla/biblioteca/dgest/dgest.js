@@ -85,10 +85,11 @@ try {
   $("#d-propuestas").innerHTML = propuestas.map((p) => `<li>
       <p class="dg-pieza">${esc(p.titulo)}</p>
       <p class="dg-menor">${esc(REAL[p.real] || p.real)}.${p.realNota ? " " + esc(p.realNota) : ""}</p>
+      ${p.reutiliza?.length ? `<p class="dg-menor dg-reusa">Aprovecha ${p.reutiliza.length === 1 ? "una pieza" : "piezas"} del catálogo: ${esc(lista(p.reutiliza.map((r) => pieza(r.id)?.titulo || r.id)))}.</p>` : ""}
       <p class="dg-suma">${p.nuevos.length ? "Suma " + pl(p.nuevos.length, "contenido", "contenidos") : "No suma contenidos; atiende más procesos"}</p>
       <ul class="dg-contenidos">${p.contenidos.map((x) => { const c = cont(x.id); return `<li${p.nuevos.includes(x.id) ? ' data-nuevo=""' : ""}>${esc(c.contenido)} <span class="sep-pagina">(${esc(c.materia)}, p. ${c.pagina})</span></li>`; }).join("")}</ul></li>`).join("");
   const sin = todos.filter((c) => !ya.has(c.id));
-  $("#d-propuestas-nota").textContent = `Los contenidos en negritas son los que hoy no tienen pieza y esa propuesta sumaría. Qué contenidos atendería cada propuesta es una estimación propia a partir del texto del programa; la SEP no lo establece. ` +
+  $("#d-propuestas-nota").textContent = `El orden pone primero la que más contenidos sin pieza suma y, si empatan, la que aprovecha más piezas del catálogo. Los contenidos en negritas son los que hoy no tienen pieza y esa propuesta sumaría. Qué contenidos atendería cada propuesta es una estimación propia a partir del texto del programa; la SEP no lo establece. ` +
     `Seguirían sin pieza ${pl(sin.length, "contenido", "contenidos")} (${cur.materias.map((x) => `${sin.filter((c) => c.materia === x.nombre).length} de ${x.nombre}`).join(", ")}).`;
 
   // 5. para maestros: la ficha de cada pieza lista que la tiene

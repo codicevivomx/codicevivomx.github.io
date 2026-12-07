@@ -43,7 +43,7 @@
 .dg-propuestas { display: grid; counter-reset: prop; }
 .dg-propuestas > li { counter-increment: prop; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 8px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
 .dg-propuestas > li:first-child { border-top: 1px solid var(--linea); }
-.dg-propuestas > li::before { content: counter(prop); grid-row: span 4; color: var(--tinta-3); font-weight: 600; }
+.dg-propuestas > li::before { content: counter(prop); grid-row: span 5; color: var(--tinta-3); font-weight: 600; }
 .dg-propuestas > li > * { grid-column: 2; min-width: 0; }
 .dg-suma { color: var(--tinta); font-size: 14px; font-weight: 600; }
 .dg-contenidos { display: grid; gap: 3px; margin-top: 2px; font-size: 14px; line-height: 1.4; }

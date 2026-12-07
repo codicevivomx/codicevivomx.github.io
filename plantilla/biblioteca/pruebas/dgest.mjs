@@ -17,6 +17,7 @@ const lee = (f) => JSON.parse(readFileSync(join(BIBLIO, f), "utf8"));
 const cat = lee("catalogo.json"), cur = lee("curriculo.json"), pro = lee("propuestas.json");
 const todos = cur.materias.flatMap((m) => m.contenidos.map((c) => ({ ...c, materia: m.nombre, grado: m.grado })));
 const pl = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+const enLista = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " y " + a.at(-1);
 
 // lo que la página debe decir, calculado aquí por separado para un catálogo dado
 function espera_(c) {
@@ -38,8 +39,14 @@ revisa(pro.piezas.length === 10 && new Set(pro.piezas.map((p) => p.id)).size ===
 revisa(pro.piezas.every((p) => p.contenidos.length >= 1 && new Set(p.contenidos.map((x) => x.id)).size === p.contenidos.length && p.contenidos.every((x) => { const c = todos.find((y) => y.id === x.id); return c && x.procesos.length >= 1 && x.procesos.every((n) => Number.isInteger(n) && n >= 1 && n <= c.procesos.length); })),
   "cada propuesta atiende contenidos y procesos que existen en el currículo");
 revisa(pro.piezas.every((p) => ["sí", "no", "poco común"].includes(p.real) && typeof p.realNota === "string" && (p.realNota === "" || p.realNota.endsWith(".")) && p.titulo.length > 5), "cada propuesta dice si existe como instrumento real de laboratorio escolar");
-revisa(pro.piezas.every((p, i) => i === 0 || p.contenidos.length <= pro.piezas[i - 1].contenidos.length || E.nuevos[i].length >= 1), "en orden: de la que más contenidos atiende a la que menos (o suma uno nuevo)");
-revisa(E.conPieza === 5 && E.conPropuestas === 20 && E.nuevos.map((n) => n.length).join() === "3,3,2,2,2,0,1,1,1,0", `hoy ${E.conPieza} de ${todos.length}; con las propuestas, ${E.conPropuestas} (suman ${E.nuevos.map((n) => n.length).join(", ")})`);
+{ // regla del orden: en cada lugar, la que más contenidos sin pieza suma; en empate, la que reutiliza más piezas del catálogo; luego, la que más contenidos atiende
+  const ya = new Set(todos.filter((x) => x.piezas.length).map((x) => x.id)), resto = [...pro.piezas], orden = [];
+  while (resto.length) { const k = (p) => [p.contenidos.filter((x) => !ya.has(x.id)).length, p.reutiliza.length, p.contenidos.length];
+    resto.sort((a, b) => { const x = k(a), y = k(b); return y[0] - x[0] || y[1] - x[1] || y[2] - x[2]; }); const p = resto.shift(); p.contenidos.forEach((x) => ya.add(x.id)); orden.push(p.id); }
+  revisa(orden.join() === pro.piezas.map((p) => p.id).join(), "en orden: primero la que más contenidos sin pieza suma; en empate, la que reutiliza más piezas del catálogo"); }
+revisa(pro.piezas.every((p) => Array.isArray(p.reutiliza) && p.reutiliza.every((r) => ["balanza", "probeta", "mechero"].includes(r.id) && cat.piezas.some((q) => q.id === r.id) && r.como.endsWith("."))) && pro.piezas.filter((p) => p.reutiliza.length).map((p) => p.id).join() === "separacion-de-mezclas,termometro,calorimetro,indicador-ph",
+  "cada propuesta marca qué piezas del catálogo aprovecha (balanza, probeta o mechero) y cómo: separación de mezclas, termómetro, calorímetro e indicador de pH");
+revisa(E.conPieza === 5 && E.conPropuestas === 20 && E.nuevos.map((n) => n.length).join() === "3,3,3,2,1,1,1,1,0,0", `hoy ${E.conPieza} de ${todos.length}; con las propuestas, ${E.conPropuestas} (suman ${E.nuevos.map((n) => n.length).join(", ")})`);
 
 // ---------- 2. Solo existe por su dirección ----------
 console.log("sin enlaces");
@@ -130,9 +137,9 @@ async function numeros(c, e, donde) {
   revisa(await txt("#d-camino-titulo") === `En camino: ${pl(e.enCamino.length, "pieza", "piezas")} del catálogo` && await js("JSON.stringify([...document.querySelectorAll('#d-camino li')].map(l => [l.querySelector('.dg-pieza').textContent.trim(), l.querySelector('.dg-menor').textContent.trim()]))")
     === JSON.stringify(e.enCamino.map((p) => [p.titulo, `${p.materia} · ${p.grado}.° · ${({ "en desarrollo": "en desarrollo", "en diseño": "en diseño", planeado: "planeada" })[p.estado]}${p.mes ? " · " + p.mes : ""} · contenido de la p. ${p.sep.pagina}`])),
     `${donde}las ${e.enCamino.length} piezas en camino del catálogo, con materia, estado y página de su contenido`);
-  revisa(await js("JSON.stringify([...document.querySelectorAll('#d-propuestas > li')].map(l => [l.querySelector('.dg-pieza').textContent, l.querySelector('.dg-suma').textContent, [...l.querySelectorAll('.dg-contenidos li')].map(c => [c.textContent, 'nuevo' in c.dataset])]))")
-    === JSON.stringify(pro.piezas.map((p, i) => [p.titulo, e.nuevos[i].length ? "Suma " + pl(e.nuevos[i].length, "contenido", "contenidos") : "No suma contenidos; atiende más procesos", p.contenidos.map((x) => { const k = todos.find((y) => y.id === x.id); return [`${k.contenido} (${k.materia}, p. ${k.pagina})`, e.nuevos[i].includes(x.id)]; })])),
-    `${donde}las ${np} propuestas en orden, cada una con sus contenidos (texto oficial y página) y cuántos suma`);
+  revisa(await js("JSON.stringify([...document.querySelectorAll('#d-propuestas > li')].map(l => [l.querySelector('.dg-pieza').textContent + (l.querySelector('.dg-reusa') ? '|' + l.querySelector('.dg-reusa').textContent : ''), l.querySelector('.dg-suma').textContent, [...l.querySelectorAll('.dg-contenidos li')].map(c => [c.textContent, 'nuevo' in c.dataset])]))")
+    === JSON.stringify(pro.piezas.map((p, i) => [p.titulo + (p.reutiliza.length ? "|Aprovecha " + (p.reutiliza.length === 1 ? "una pieza" : "piezas") + " del catálogo: " + enLista(p.reutiliza.map((r) => c.piezas.find((q) => q.id === r.id).titulo)) + "." : ""), e.nuevos[i].length ? "Suma " + pl(e.nuevos[i].length, "contenido", "contenidos") : "No suma contenidos; atiende más procesos", p.contenidos.map((x) => { const k = todos.find((y) => y.id === x.id); return [`${k.contenido} (${k.materia}, p. ${k.pagina})`, e.nuevos[i].includes(x.id)]; })])),
+    `${donde}las ${np} propuestas en orden, cada una con las piezas del catálogo que aprovecha, sus contenidos (texto oficial y página) y cuántos suma`);
   revisa((await txt("#d-propuestas-nota")).endsWith(`Seguirían sin pieza ${pl(e.sin.length, "contenido", "contenidos")} (${cur.materias.map((m) => `${e.sin.filter((x) => x.materia === m.nombre).length} de ${m.nombre}`).join(", ")}).`) && e.sin.length === N - e.conPropuestas, `${donde}dice cuántos contenidos seguirían sin pieza (${e.sin.length})`);
 }
 

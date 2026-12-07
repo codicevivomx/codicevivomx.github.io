@@ -1,11 +1,42 @@
 {
-  "nota": "Piezas propuestas que todavía NO están en catalogo.json: las 10 que más Contenidos del programa atenderían, en orden (ver docs/carriles/B.md, sección «Mapa curricular»). Qué contenidos y procesos atiende cada una es propuesta del carril B leyendo el texto oficial de curriculo.json; la SEP no lo dice. «contenidos» usa los id de curriculo.json y «procesos» el número del proceso dentro de ese contenido. «real» dice si existe como instrumento de laboratorio escolar: «sí», «no» o «poco común»; «realNota» (opcional) lo precisa. La página dgest/ calcula de aquí cuánto subiría la cobertura; cuando una propuesta entre al catálogo, se borra de este archivo.",
+  "nota": "Piezas propuestas que todavía NO están en catalogo.json, en orden. Regla del orden (la comprueba pruebas/dgest.mjs): en cada lugar va la que más Contenidos sin pieza suma; si empatan, la que reutiliza más piezas del catálogo; si siguen empatadas, la que más contenidos atiende. Qué contenidos y procesos atiende cada una es propuesta del carril B leyendo el texto oficial de curriculo.json; la SEP no lo dice. «contenidos» usa los id de curriculo.json y «procesos» el número del proceso dentro de ese contenido. «real» dice si existe como instrumento de laboratorio escolar: «sí», «no» o «poco común»; «realNota» (opcional) lo precisa. «reutiliza» marca qué piezas del catálogo aprovecha (balanza, probeta o mechero, que ya se están modelando) y cómo. La página dgest/ calcula de aquí cuánto subiría la cobertura; cuando una propuesta entre al catálogo, se borra de este archivo. Las tres primeras tienen ficha de diseño en docs/propuestas/<id>.md.",
   "piezas": [
+    {
+      "id": "separacion-de-mezclas",
+      "titulo": "Equipo de separación de mezclas",
+      "real": "sí",
+      "realNota": "Embudo, papel filtro y cristalizador: material básico de laboratorio.",
+      "reutiliza": [
+        {
+          "id": "balanza",
+          "como": "Se pesa lo que se disuelve y lo que queda al separar."
+        },
+        {
+          "id": "probeta",
+          "como": "Se mide el volumen del disolvente y de lo que se recupera."
+        },
+        {
+          "id": "mechero",
+          "como": "Se evapora y se cristaliza calentando con el mechero."
+        }
+      ],
+      "contenidos": [
+        { "id": "qui-3", "procesos": [1, 3] },
+        { "id": "qui-4", "procesos": [1] },
+        { "id": "qui-6", "procesos": [1] }
+      ]
+    },
     {
       "id": "termometro",
       "titulo": "Termómetro de laboratorio",
       "real": "sí",
       "realNota": "Está en cualquier laboratorio de secundaria.",
+      "reutiliza": [
+        {
+          "id": "mechero",
+          "como": "Se calienta agua con el mechero hasta que hierve y se lee la temperatura."
+        }
+      ],
       "contenidos": [
         { "id": "fis-4", "procesos": [1, 2] },
         { "id": "fis-7", "procesos": [2, 4] },
@@ -17,6 +48,7 @@
       "titulo": "Tabla periódica interactiva",
       "real": "no",
       "realNota": "Es la lámina mural que tiene todo laboratorio.",
+      "reutiliza": [],
       "contenidos": [
         { "id": "qui-7", "procesos": [1, 2, 3, 4] },
         { "id": "qui-8", "procesos": [2] },
@@ -24,21 +56,11 @@
       ]
     },
     {
-      "id": "modelo-de-particulas",
-      "titulo": "Modelo de partículas",
-      "real": "no",
-      "realNota": "Es un modelo; su equivalente real son los juegos de esferas para armar.",
-      "contenidos": [
-        { "id": "fis-3", "procesos": [2] },
-        { "id": "fis-4", "procesos": [1, 2] },
-        { "id": "qui-6", "procesos": [2] }
-      ]
-    },
-    {
       "id": "prisma-espectroscopio",
       "titulo": "Prisma y espectroscopio escolar",
       "real": "poco común",
       "realNota": "El prisma es común; el espectroscopio existe en versión escolar, pero pocas secundarias lo tienen.",
+      "reutiliza": [],
       "contenidos": [
         { "id": "fis-7", "procesos": [4] },
         { "id": "fis-8", "procesos": [3] },
@@ -46,31 +68,20 @@
       ]
     },
     {
-      "id": "separacion-de-mezclas",
-      "titulo": "Equipo de separación de mezclas",
-      "real": "sí",
-      "realNota": "Embudo, papel filtro y cristalizador: material básico de laboratorio.",
-      "contenidos": [
-        { "id": "qui-3", "procesos": [1, 3] },
-        { "id": "qui-4", "procesos": [1] },
-        { "id": "qui-6", "procesos": [1] }
-      ]
-    },
-    {
-      "id": "multimetro",
-      "titulo": "Multímetro con circuito sencillo",
-      "real": "sí",
-      "realNota": "Con pila y foco.",
-      "contenidos": [
-        { "id": "fis-8", "procesos": [1] },
-        { "id": "qui-8", "procesos": [1] }
-      ]
-    },
-    {
       "id": "calorimetro",
       "titulo": "Calorímetro sencillo",
       "real": "sí",
       "realNota": "Existe; en secundaria suele improvisarse con una lata y un termómetro.",
+      "reutiliza": [
+        {
+          "id": "balanza",
+          "como": "Se pesa la muestra de alimento antes y después de quemarla."
+        },
+        {
+          "id": "probeta",
+          "como": "Se mide el agua que se va a calentar."
+        }
+      ],
       "contenidos": [
         { "id": "fis-7", "procesos": [2] },
         { "id": "qui-9", "procesos": [4] }
@@ -81,8 +92,26 @@
       "titulo": "Indicador y tiras de pH",
       "real": "sí",
       "realNota": "Papel tornasol e indicador universal.",
+      "reutiliza": [
+        {
+          "id": "probeta",
+          "como": "Se miden los volúmenes de ácido y de base en la neutralización."
+        }
+      ],
       "contenidos": [
         { "id": "qui-11", "procesos": [1, 2, 3] }
+      ]
+    },
+    {
+      "id": "modelo-de-particulas",
+      "titulo": "Modelo de partículas",
+      "real": "no",
+      "realNota": "Es un modelo; su equivalente real son los juegos de esferas para armar.",
+      "reutiliza": [],
+      "contenidos": [
+        { "id": "fis-3", "procesos": [2] },
+        { "id": "fis-4", "procesos": [1, 2] },
+        { "id": "qui-6", "procesos": [2] }
       ]
     },
     {
@@ -90,8 +119,20 @@
       "titulo": "Prensa hidráulica de jeringas",
       "real": "sí",
       "realNota": "Como dispositivo didáctico: dos jeringas y una manguera.",
+      "reutiliza": [],
       "contenidos": [
         { "id": "fis-6", "procesos": [1, 2] }
+      ]
+    },
+    {
+      "id": "multimetro",
+      "titulo": "Multímetro con circuito sencillo",
+      "real": "sí",
+      "realNota": "Con pila y foco.",
+      "reutiliza": [],
+      "contenidos": [
+        { "id": "fis-8", "procesos": [1] },
+        { "id": "qui-8", "procesos": [1] }
       ]
     },
     {
@@ -99,6 +140,7 @@
       "titulo": "Telescopio",
       "real": "poco común",
       "realNota": "",
+      "reutiliza": [],
       "contenidos": [
         { "id": "fis-9", "procesos": [2, 3] }
       ]
