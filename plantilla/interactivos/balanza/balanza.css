@@ -1,4 +1,4 @@
-/* balanza: lo que cambia respecto a la cáscara común (../microscopio-demo/demo.css y tema.css) */
+/* balanza: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
 .ficha::before { content: "Parte de la balanza"; }
 
 /* lectura de cerca: los tres brazos dibujados de frente (no es un campo redondo) */

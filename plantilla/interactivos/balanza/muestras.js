@@ -1,8 +1,8 @@
-// Muestras de la balanza: los objetos que se pesan, dibujados con el mismo render del taller (../microscopio-demo/npr.js).
+// Muestras de la balanza: los objetos que se pesan, dibujados con el mismo render del taller (../kit/npr.js).
 // La masa, el nombre y la fuente de cada una vienen del archivo de datos (resultado.muestras y resultado.recipiente);
 // aquí solo va su forma. Medidas en metros. El grosor de las monedas (2 mm) y las formas son estimados: no pesan.
 import * as THREE from "three";
-import { materialNPR, contorno } from "../microscopio-demo/npr.js";
+import { materialNPR, contorno } from "../kit/npr.js";
 
 const mat = (nombre, cv_tipo, cv_hex, cv_gris = 0) => materialNPR({ name: `muestra_${nombre}`, userData: { cv_tipo, cv_hex, cv_gris } });
 const M = {

@@ -10,9 +10,8 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
   (3) la balanza armada con el kit. Detalle en «Quinto encargo»
 - **Estado:** 21 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **1 página
   armada con el kit (balanza)**. Todo **sin push**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
-- **Depende de:** la rama `demo/microscopio` (kit y cáscara del carril A). La página de la balanza importa
-  `../kit/` y `../microscopio-demo/`, que **no están en esta rama**: funciona cuando Gato una las dos ramas. No se
-  hizo el merge aquí (no le toca al carril C); se probó contra una copia de solo lectura de esa rama
+- **Kit:** main ya trae el kit (PR #28), unido a esta rama el 7 dic. La balanza importa `../kit/` (npr, sonido, tema
+  y estilos se mudaron ahí) y `../microscopio-demo/vendor/`; la suite pasa 62 de 62 sobre la rama unida
 - **Pedidos al núcleo:** ver «Qué le faltó al kit» y «Lo que el kit tendrá que ofrecer». Ninguno bloquea
 
 ## Qué quedó listo
@@ -283,8 +282,8 @@ Ejes en three.js (Y arriba). El pivote es el origen del nodo.
 - **Lo propio de la página:** el fiel (resorte amortiguado, topes), las muestras en la mesa (se arrastran o se tocan),
   el vidrio de reloj, el polvo y el paño, cargarla bien o mal, la lectura de cerca dibujada con lupa del brazo de 10 g
   y la respuesta escrita.
-- **Suite:** `node plantilla/modelos/balanza/fuentes/captura-balanza.mjs` (env `SITIO` = carpeta con `kit/` y
-  `microscopio-demo/` mientras no estén en la rama). **62 pruebas, 0 fallas**, cel y compu, sin errores en consola.
+- **Suite:** `node plantilla/modelos/balanza/fuentes/captura-balanza.mjs` (env `SITIO` solo si el kit está en otra
+  carpeta). **62 pruebas, 0 fallas**, cel y compu, sin errores en consola.
   Capturas en `plantilla/modelos/balanza/fuentes/capturas-pagina/` (44, webp a la mitad) con `resultado.json`.
 - **Arranque** (cel simulado: CPU 4× lenta, 4G lenta, gzip, mediana de 3): portada 2.4 s, Empezar → lista 0.5 s,
   458 KB en 27 archivos, sin bloqueos largos. Medido con una copia de `medir-arranque.mjs` (ver punto 7 abajo).

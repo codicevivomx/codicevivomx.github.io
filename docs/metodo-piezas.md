@@ -100,8 +100,8 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - **Quinto encargo (7 dic):** los 242 pasos de Guíame y de cuidado de las 21 piezas ya los evalúa el kit (revisor:
   `plantilla/datos-instrumentos/revisar-condiciones.mjs`, 0 fallas); circuito con foco #1533 de 0.15 A y LED para la
   conductividad; **balanza armada con el kit** en `plantilla/interactivos/balanza/` (suite 62 de 62, arranque 2.8 s
-  y 458 KB en cel lento simulado). La página necesita `kit/` y `microscopio-demo/` de la rama `demo/microscopio`:
-  corre al unir las ramas. Sin probar en teléfono real.
+  y 458 KB en cel lento simulado). Unida con main (ya trae el kit):
+  suite 62 de 62 sobre la rama unida. Sin probar en teléfono real.
 - Pendiente: aprobación de Gato con las capturas, medir el material real de la escuela, copiar los colores de la
   carta de pH del envase (los del modelo no son de un fabricante) y armarlas con el kit cuando A lo extraiga.
 
