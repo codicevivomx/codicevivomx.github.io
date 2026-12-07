@@ -1,5 +1,5 @@
 {
-  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026). Cambios hechos aquí: recorte (orillas, barras de escala o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro.",
+  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026; las de charco, sangre, yogur y nopal, 7 dic). Cambios hechos aquí: recorte (orillas, barras de escala o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro.",
   "fotos": {
     "cebolla-4x": {
       "archivo": "cebolla-4x.webp",
@@ -69,13 +69,107 @@
       "aumento_original": "400×",
       "tincion": "sin teñir; impresión de la epidermis en gel (no la hoja misma)",
       "cambios": "recorte sin el 17 % derecho (quita la barra de escala), 1600 px, webp"
+    },
+    "charco-10x": {
+      "archivo": "charco-10x.webp",
+      "titulo": "Paramecium caudatum (Light Microscope).jpg",
+      "autor": "Fritzmann2002",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Paramecium_caudatum_(Light_Microscope).jpg",
+      "aumento_original": "no indicado (paramecios de ~0.2 mm: ≈ 100×)",
+      "aumento_pantalla": "≈ 100×",
+      "tincion": "en vivo, sin tinción",
+      "cambios": "foto completa, webp (sin metadatos)",
+      "nota_pantalla": "Dos paramecios nadando en una gota de agua."
+    },
+    "charco-40x": {
+      "archivo": "charco-40x.webp",
+      "titulo": "Paramécium caudátum.jpg",
+      "autor": "MTadey",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Paramécium_caudátum.jpg",
+      "aumento_original": "no indicado (≈ 400×, por el tamaño del paramecio)",
+      "aumento_pantalla": "≈ 400×",
+      "tincion": "en vivo, sin tinción",
+      "cambios": "reducida a 1600 px, webp (sin metadatos)",
+      "nota_pantalla": "Se ven los cilios en la orilla y el surco oral."
+    },
+    "charco-40x-alga": {
+      "archivo": "charco-40x-alga.webp",
+      "titulo": "The freshwater alga Spirogyra.jpg",
+      "autor": "Wiedehopf20",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:The_freshwater_alga_Spirogyra.jpg",
+      "aumento_original": "no indicado (≈ 400×, por el ancho de los hilos)",
+      "aumento_pantalla": "≈ 400×",
+      "tincion": "en vivo, sin tinción; contraste diferencial (DIC), por eso el fondo gris",
+      "cambios": "reducida a 1600 px, webp (sin metadatos)",
+      "nota_pantalla": "Espirogira: el cloroplasto en espiral de cada célula."
+    },
+    "sangre-40x": {
+      "archivo": "sangre-40x.webp",
+      "titulo": "Normal Adult Blood Smear.JPG",
+      "autor": "Keith Chambers",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Normal_Adult_Blood_Smear.JPG",
+      "aumento_original": "no indicado (≈ 400×, por los glóbulos rojos de 7.5 µm)",
+      "aumento_pantalla": "≈ 400×",
+      "tincion": "Giemsa",
+      "cambios": "foto completa, webp (sin metadatos)",
+      "nota_pantalla": "Un monocito (arriba) y dos neutrófilos (abajo) entre los glóbulos rojos."
+    },
+    "yogur-100x": {
+      "archivo": "yogur-100x.webp",
+      "titulo": "Eubacteria (263 09) Yoghurt bacteria.jpg",
+      "autor": "Josef Reischig",
+      "autor_corto": "Reischig",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Eubacteria_(263_09)_Yoghurt_bacteria.jpg",
+      "aumento_original": "1000× (barra de 10 µm en el original)",
+      "aumento_pantalla": "≈ 1000× con aceite",
+      "tincion": "sin teñir; contraste de fases (por eso se ven doradas sobre fondo oscuro)",
+      "cambios": "recorte sin la barra de escala (12 % de abajo), reducida a 1600 px, webp",
+      "nota_pantalla": "Bacilos y cadenas de cocos. Con azul de metileno se verían azules."
+    },
+    "yogur-100x-cocos": {
+      "archivo": "yogur-100x-cocos.webp",
+      "titulo": "Bactéries de yaourt.jpg",
+      "autor": "Savant-fou",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Bactéries_de_yaourt.jpg",
+      "aumento_original": "no indicado (≈ 1000×)",
+      "aumento_pantalla": "≈ 1000× con aceite",
+      "tincion": "sin teñir",
+      "cambios": "foto completa, webp (sin metadatos)",
+      "nota_pantalla": "Cadenas de cocos (Streptococcus), como collares.",
+      "nota": "Doble licencia GFDL / CC BY-SA 3.0: se usa CC BY-SA 3.0."
+    },
+    "nopal-10x": {
+      "archivo": "nopal-10x.webp",
+      "titulo": "Opuntia epidermis with stomata - 5030.png",
+      "autor": "Amada44",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Opuntia_epidermis_with_stomata_-_5030.png",
+      "aumento_original": "no indicado (≈ 100×: unos 2 mm de ancho, por los estomas)",
+      "aumento_pantalla": "≈ 100×",
+      "tincion": "sin teñir",
+      "cambios": "reducida a 1200 px, webp; la raya negra es el puntero del ocular (se dejó)",
+      "nota_pantalla": "Cada estoma con sus anillos de células alrededor. La raya negra es el puntero del ocular."
     }
   },
   "faltan": {
     "mejilla-4x": "No hay en Wikimedia Commons ni en la colección Berkshire (CC0) con licencia permitida: las de mucosa bucal con azul de metileno son todas de ~400×. Tomarla en la escuela.",
     "mejilla-10x": "Igual que a 4×: ninguna a ~100× con licencia permitida. Tomarla en la escuela.",
     "hoja-4x": "Las de hoja con estomas son de 100× o 400× (las marcadas «40x» son de objetivo 40×, es decir 400×); la de Rhoeo 100× trae texto encima. Tomarla en la escuela.",
-    "100x": "El 100× (aceite) muestra solo el dibujo."
+    "100x": "El 100× (aceite) muestra solo el dibujo.",
+    "fase2": "Charco: sin foto a 4×. Sangre, yogur y nopal: solo la foto de su aumento (no hay otras con licencia permitida). Tomar las que faltan en la escuela."
   },
   "texturas": {
     "cebolla-citoplasma": {

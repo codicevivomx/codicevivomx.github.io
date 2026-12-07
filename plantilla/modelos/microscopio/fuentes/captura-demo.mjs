@@ -17,7 +17,8 @@ const SALIDA = process.argv[2] || join(tmpdir(), "carril-A", "microscopio-demo-c
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json" };
 const srv = createServer((q, r) => {
-  const f = join(DEMO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
+  const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
+  const f = join(DEMO, "..", u);     // se sirve plantilla/interactivos/: la página en /microscopio-demo/ y el kit común en /kit/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 2700000);   // 45 min: la suite completa (con «laminillas») pasa de 20
@@ -51,7 +52,7 @@ async function foto(archivo) {
 async function abrir(ancho, alto, movil, consulta) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: movil ? 2.625 : 1, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
-  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/${consulta}` });
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/microscopio-demo/${consulta}` });
   for (let i = 0; i < 60; i++) {
     if (await evalua("!!document.getElementById('cargando') && (document.getElementById('cargando').hidden || !document.getElementById('portada').hidden)")) break;
     await w(500);
@@ -880,13 +881,15 @@ if (!process.env.SOLO || process.env.SOLO === "prueba") {
 }
 if (!process.env.SOLO || process.env.SOLO === "laminillas") {
   // ---------------------------------------------------------------- laminillas: planos de enfoque, Señalar y guía (fase 1)
-  const LAMS = ["cebolla", "mejilla", "hoja", "raiz", "diatomeas"];
+  const LAMS = ["cebolla", "mejilla", "hoja", "raiz", "diatomeas", "charco", "sangre", "yogur", "nopal"];   // fase 2: las 4 últimas
   const cuadro = () => evalua("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))");
   // campo reducido a 64×64 en gris (para comparar imágenes)
   const leerCampo = () => evalua(`(() => { const c = document.getElementById("campo"), t = document.createElement("canvas"); t.width = t.height = 64;
     const g = t.getContext("2d"); g.drawImage(c, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data, a = [];
     for (let i = 0; i < d.length; i += 4) a.push(Math.round((d[i] + d[i + 1] + d[i + 2]) / 3)); return a; })()`);
-  const nitidez = () => evalua(`(() => { const c = document.getElementById("campo"), D = c.width, g = c.getContext("2d"), q = Math.round(D * 0.3), d = g.getImageData(q, q, D - 2 * q, D - 2 * q);
+  // (se lee de una copia: leer el lienzo del campo lo pasaría a la CPU y cambiaría cómo se pinta y se reduce después)
+  const nitidez = () => evalua(`(() => { const c0 = document.getElementById("campo"), D = c0.width, c = document.createElement("canvas"); c.width = c.height = D; const g = c.getContext("2d"); g.drawImage(c0, 0, 0);
+    const q = Math.round(D * 0.3), d = g.getImageData(q, q, D - 2 * q, D - 2 * q);
     const w = d.width, h = d.height, v = (x, y) => d.data[(y * w + x) * 4 + 1]; let s = 0, n = 0;
     for (let y = 1; y < h - 1; y += 2) for (let x = 1; x < w - 1; x += 2) { s += Math.abs(v(x + 1, y) - v(x - 1, y)) + Math.abs(v(x, y + 1) - v(x, y - 1)); n++; } return +(s / n).toFixed(2); })()`);
   const dif = (a, b) => +(a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length).toFixed(2);
@@ -934,6 +937,16 @@ if (!process.env.SOLO || process.env.SOLO === "laminillas") {
     hoja: [[10, "medio", ["Estoma", "Célula de la epidermis"], ["Célula oclusiva"]], [40, "medio", ["Célula oclusiva", "Poro (ostiolo)"], ["Estoma"]], [40, "abajo", ["Cloroplastos del interior"], ["Estoma", "Célula oclusiva"]]],
     raiz: [[4, "medio", ["Corte de raíz"], ["Xilema"]], [10, "medio", ["Epidermis", "Corteza", "Xilema"], ["Endodermis"]], [40, "medio", ["Xilema", "Epidermis", "Corteza", "Endodermis"], []], [40, "abajo", ["Células del otro lado"], ["Xilema"]]],
     diatomeas: [[10, "medio", ["Diatomea"], ["Rafe"]], [40, "medio", ["Diatomea", "Rafe", "Estrías"], []], [40, "arriba", ["Diatomea"], ["Restos y arena"]]],
+    // fase 2
+    charco: [[4, "medio", ["Paramecio", "Espirogira (alga)"], ["Cilios"]], [10, "medio", ["Paramecio", "Espirogira (alga)"], ["Cilios", "Macronúcleo"]],
+      [40, "medio", ["Macronúcleo", "Cilios", "Vacuola contráctil", "Surco oral", "Cloroplasto en espiral"], ["Restos", "Alga de una célula"]],
+      [40, "arriba", ["Paramecio", "Cilios"], ["Espirogira (alga)"]], [40, "abajo", ["Alga de una célula", "Restos"], ["Macronúcleo", "Espirogira (alga)"]]],
+    sangre: [[4, "medio", ["Frotis de sangre"], ["Glóbulo rojo"]], [10, "medio", ["Glóbulo blanco", "Glóbulo rojo"], ["Centro claro", "Plaqueta"]],
+      [40, "medio", ["Glóbulo blanco", "Núcleo (glóbulo blanco)", "Centro claro", "Glóbulo rojo"], ["Frotis de sangre"]], [40, "arriba", ["Colorante (no es célula)"], ["Glóbulo rojo"]]],
+    yogur: [[4, "medio", ["Frotis de yogur"], ["Bacilos (Lactobacillus)"]], [10, "medio", ["Grumo de proteína"], ["Bacilos (Lactobacillus)", "Cocos (Streptococcus)"]],
+      [40, "medio", ["Bacilos (Lactobacillus)", "Cocos (Streptococcus)"], ["Glóbulo de grasa"]], [40, "arriba", ["Glóbulo de grasa"], ["Bacilos (Lactobacillus)"]]],
+    nopal: [[4, "medio", ["Estoma"], ["Célula oclusiva"]], [10, "medio", ["Estoma", "Células anexas", "Célula de la epidermis"], ["Célula oclusiva", "Drusa (cristal)"]],
+      [40, "medio", ["Célula oclusiva", "Células anexas"], ["Estoma", "Drusa (cristal)"]], [40, "abajo", ["Drusa (cristal)"], ["Estoma", "Célula oclusiva"]]],
   };
   const casos = [];
   for (const [m, filas] of Object.entries(esperado)) for (const f of filas) casos.push([m, ...f]);
@@ -949,6 +962,7 @@ if (!process.env.SOLO || process.env.SOLO === "laminillas") {
       ok: s.on && temaPag === tema.slice(1) && s.n >= 1 && s.n <= 4 && deben.some((t) => s.textos.includes(t)) && !noDeben.some((t) => s.textos.includes(t)) && g.dentro && g.choques === 0 && g.fuera === 0 });
     if (m === "cebolla" && aum === 40 && plano === "medio") await foto(`cel-senalar-cebolla-40x${tema === "#b" ? "-b" : ""}.png`);
     if (m === "hoja" && aum === 40 && plano === "medio" && tema === "#a") await foto("cel-senalar-hoja-40x.png");
+    if (["charco", "sangre", "yogur", "nopal"].includes(m) && tema === "#a" && (aum === 40 || (aum === 10 && plano === "medio"))) await foto(`cel-senalar-${m}-${aum}x-${plano}.png`);
   }
   // desenfocado: no hay señales (solo el aviso); apagar Señalar las quita
   await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=2"); await tocarSel("#o-senalar"); await w(300);
@@ -1007,6 +1021,7 @@ if (!process.env.SOLO || process.env.SOLO === "laminillas") {
       res.push({ prueba: `guía ${m} ${movil ? "cel" : "PC"} ${tema}`, ...info, reto,
         ok: info.tarjetas.join("|") === "Qué es|Qué buscar|Truco|Error común|Mini reto" && info.vacias === 0 && info.renglones.every((n) => n <= 2) && reto.res.includes("bien") && reto.res.includes("mal") && !!reto.porque && reto.renglones <= 2 });
       if (m === "cebolla") await foto(`${movil ? "cel" : "pc"}-guia-cebolla${tema === "#b" ? "-b" : ""}.png`);
+      if (["yogur", "nopal"].includes(m) && tema === "#a") await foto(`${movil ? "cel" : "pc"}-guia-${m}.png`);
     }
   }
   MOVIL = true;

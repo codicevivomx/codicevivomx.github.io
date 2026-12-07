@@ -6,6 +6,7 @@
 // Coordenadas: µm «de la imagen», desde el centro, x a la derecha e y hacia abajo, con el carro centrado (como se ve en
 // el ocular; para las fotos, medidas sobre la foto). En pantalla: x = D/2 + escala · (u − carro).
 import { capaDe, CAPA, ATRAS, mesofiloEn } from "./celulas.js";
+import { candidatos2 } from "./celulas2.js";
 
 const MAX = 4;
 const rot = (x, y, g) => [x * Math.cos(g) - y * Math.sin(g), x * Math.sin(g) + y * Math.cos(g)];
@@ -82,6 +83,7 @@ function candidatos(regla, m, k, estilo, cx, cy, radio) {
       }
       break;
     case "restos": for (const c of m.celulas || []) if (c.tipo === "resto" && c.R > 3) out.push([-c.x, -c.y]); break;
+    default: return candidatos2(regla, m, k, cx, cy, radio);   // laminillas de la fase 2 (charco, sangre, yogur, nopal)
   }
   return out;
 }
