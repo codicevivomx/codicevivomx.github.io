@@ -94,55 +94,51 @@ export const ALA = {
 // plumas largas de cola de quetzal que nacen todas de la punta de la A y se curvan hacia afuera y abajo, en abanico.
 // La que hace de pata baja hasta el pie; las demás se despegan cada vez más arriba y son más cortas. Una barra corta
 // une la pata izquierda con esa primera pluma. Todo es una sola silueta, de trazo grueso que adelgaza poco. Sin color.
-// Cada pluma: a = ángulo con que sale (grados desde la vertical, hacia afuera), l = largo, R = tamaño del rizo,
-// g = grosor al nacer. La de abajo es la más grande y larga y corre lejos a la derecha; subiendo, cada una es más
-// corta y chica. Nacen anchas, se adelgazan (afina = fracción del grosor al llegar al rizo, fin = en la punta) y
-// terminan en un rizo hacia adentro, como voluta (vueltas = cuánto se enrosca, en medias vueltas).
-const NACE = [15.4, 5.6];                                              // todas las plumas nacen aquí, dentro de la punta
-const quetzal = ({ plumas, afina, fin, vueltas, pata, barra, margen = 3 }) => (fondo, tinta) => {
-  const r = (v) => +v.toFixed(2), polis = [], rad = Math.PI / 180, suave = (v) => { const u = Math.min(Math.max(v, 0), 1); return u * u * (3 - 2 * u); };
-  const eje = ({ a, l, R, g }, j) => {                                    // puntos [x, y, grosor] del centro de la pluma
-    const pts = [], N = 60; let [x, y] = NACE, fi = a;
-    for (let k = 0; k <= N; k++) {                                     // tallo: baja casi recto, dobla y corre a la derecha
-      const s = k / N; fi = a + (94 - a) * suave((s - (j ? 0.2 : 0.36)) / (j ? 0.5 : 0.4));        // la de abajo dobla más tarde: llega al suelo
-      pts.push([x, y, g * (1 + (afina - 1) * s)]);
-      x += Math.sin(fi * rad) * l / N; y += Math.cos(fi * rad) * l / N;
+// v3: la cola es un mechón. Todas las plumas siguen el mismo arco (nacen de la punta, suben y caen hacia afuera y
+// abajo, como una fuente), pegadas y casi paralelas: la pluma i va desplazada i·d hacia el lado de afuera del arco.
+// La de adentro (la de abajo) es la más larga y hace de pata derecha; hacia afuera son cada vez más cortas.
+// largos = fracción del arco que recorre cada pluma; rizos = tamaño del rizo de las primeras (las demás, punta fina).
+const NACE = [15.05, 6.9];                                             // el mechón nace aquí: sale de la punta de la pata izquierda
+const quetzal = ({ largos, rizos = [], d, w, L = 33, afina = 0.6, pata, barra, margen = 2.4 }) => (fondo, tinta) => {
+  const r = (v) => +v.toFixed(2), polis = [], rad = Math.PI / 180, N = 110;
+  const base = []; { let [x, y] = NACE;                                // el arco: sube, dobla en el hombro y cae casi recto
+    for (let k = 0; k <= N; k++) { const s = L * k / N, fi = 160 - 136 * (1 - Math.exp(-((s / 7) ** 1.6))) - 0.1 * s; base.push([x, y, fi, s]); x += Math.sin(fi * rad) * L / N; y += Math.cos(fi * rad) * L / N; } }
+  const eje = (i) => {                                                 // puntos [x, y, grosor] del centro de la pluma i
+    const fin = largos[i] * L, pts = []; let ult;
+    for (const [x, y, fi, s] of base) {
+      if (s > fin) break;
+      const o = i * d * (0.45 + 0.55 * Math.min(s / 8, 1)), u = s / fin, g = w * (1 + (afina - 1) * u) * (rizos[i] ? 1 : Math.min(1, (1 - u) / 0.16 + 0.12));
+      pts.push([x + Math.cos(fi * rad) * o, y - Math.sin(fi * rad) * o, g]); ult = fi;
     }
-    const T = vueltas * Math.PI, d = 0.08;                             // rizo: espiral que se cierra
-    for (let q = d; q <= T; q += d) {
-      const rr = R * Math.exp(-0.3 * q); fi += d / rad;
-      x += Math.sin(fi * rad) * rr * d; y += Math.cos(fi * rad) * rr * d;
-      pts.push([x, y, g * (afina + (fin - afina) * q / T)]);
-    }
+    if (rizos[i]) { let [x, y] = pts.at(-1), fi = ult; const T = 1.7 * Math.PI, q0 = 0.08;        // rizo hacia afuera, donde ya no hay plumas
+      for (let q = q0; q <= T; q += q0) { const rr = rizos[i] * Math.exp(-0.3 * q); fi += q0 / rad; x += Math.sin(fi * rad) * rr * q0; y += Math.cos(fi * rad) * rr * q0; pts.push([x, y, w * afina * (1 - 0.4 * q / T)]); } }
     return pts;
   };
   const cinta = (pts) => {
     const un = [], otro = []; let nx = 0, ny = 0;
-    pts.forEach(([x, y, w], k) => {
+    pts.forEach(([x, y, g], k) => {
       const p = pts[Math.max(k - 1, 0)], s = pts[Math.min(k + 1, pts.length - 1)], l = Math.hypot(s[0] - p[0], s[1] - p[1]);
       nx = -(s[1] - p[1]) / l; ny = (s[0] - p[0]) / l;
-      un.push([x + nx * w / 2, y + ny * w / 2]); otro.unshift([x - nx * w / 2, y - ny * w / 2]);
+      un.push([x + nx * g / 2, y + ny * g / 2]); otro.unshift([x - nx * g / 2, y - ny * g / 2]);
     });
-    const [px, py, w] = pts.at(-1), punta = [];
-    for (let k = 1; k < 8; k++) { const q = Math.PI * k / 8, h = w / 2; punta.push([px + h * (nx * Math.cos(q) + ny * Math.sin(q)), py + h * (ny * Math.cos(q) - nx * Math.sin(q))]); }
+    const [px, py, g] = pts.at(-1), punta = [];
+    for (let k = 1; k < 6; k++) { const q = Math.PI * k / 6, h = g / 2; punta.push([px + h * (nx * Math.cos(q) + ny * Math.sin(q)), py + h * (ny * Math.cos(q) - nx * Math.sin(q))]); }
     return [...un, ...punta, ...otro];
   };
-  const ejes = plumas.map(eje), [yb1, yb2] = barra;
-  let xb = 0; for (const [x, y] of ejes[0]) if (y <= (yb1 + yb2) / 2 && x < 24) xb = Math.max(xb, x);                          // la barra llega hasta la primera pluma
+  const ejes = largos.map((_, i) => eje(i)), [yb1, yb2] = barra;
+  let xb = 0; for (const [x, y] of ejes[0].slice(0, N * largos[0])) if (y <= (yb1 + yb2) / 2) xb = x;                          // la barra llega hasta la primera pluma
   const xp = (y) => 12.4 - (y - 4.5) * 8.8 / 23;                                                                               // borde exterior de la pata izquierda
-  polis.push([[12.4, 4.5], [12.4 + pata + 1.4, 4.5], [12.4 + pata + 1.1, 7.2], [12.4 + pata - 1, 7.2], [3.6 + pata, 27.5], [3.6, 27.5]]);   // pata izquierda, con la punta de la A
-  polis.push([[xp(yb1) + pata - 1, yb1], [xb, yb1], [xb + 0.8, yb2], [xp(yb2) + pata - 1, yb2]]);                              // barra corta
+  polis.push([[xp(5.4), 5.4], [xp(5.4) + pata, 5.4], [3.6 + pata, 27.5], [3.6, 27.5]]);                                         // pata izquierda; su punta se continúa en el mechón
+  polis.push([[xp(yb1) + pata - 1, yb1], [xb, yb1], [xb + 0.4, yb2], [xp(yb2) + pata - 1, yb2]]);                              // barra
   for (const e of ejes) polis.push(cinta(e));
   const xs = polis.flat().map((p) => p[0]), ys = polis.flat().map((p) => p[1]), x1 = Math.min(...xs), x2 = Math.max(...xs), y1 = Math.min(...ys), y2 = Math.max(...ys);
   const e = Math.min((32 - 2 * margen) / (x2 - x1), (32 - 2 * margen) / (y2 - y1)), tx = 16 - e * (x1 + x2) / 2, ty = 16 - e * (y1 + y2) / 2;
   return svg(fondo, `<g fill="${tinta}" transform="translate(${r(tx)} ${r(ty)}) scale(${r(e)})">${polis.map((p) => `<polygon points="${p.map(([x, y]) => `${r(x)},${r(y)}`).join(" ")}"/>`).join("")}</g>`);
 };
-const Q_COMPLETO = quetzal({ afina: 0.4, fin: 0.25, vueltas: 1.7, pata: 3.4, barra: [18, 20.6], margen: 2.6,                  // 180 px y SVG
-  plumas: [{ a: 14, l: 36, R: 3, g: 3.3 }, { a: 26, l: 26.5, R: 2.3, g: 2.9 }, { a: 38, l: 19, R: 1.8, g: 2.5 }, { a: 50, l: 12.5, R: 1.35, g: 2.1 }, { a: 62, l: 7.5, R: 1, g: 1.7 }] });
-const Q_MEDIO = quetzal({ afina: 0.55, fin: 0.45, vueltas: 1.3, pata: 3.8, barra: [18, 20.8], margen: 2.2,                   // 32 px
-  plumas: [{ a: 14, l: 34, R: 3, g: 3.6 }, { a: 29, l: 23.5, R: 2.3, g: 3.1 }, { a: 44, l: 15, R: 1.7, g: 2.6 }, { a: 59, l: 8.5, R: 1.2, g: 2.1 }] });
-const Q_CHICO = quetzal({ afina: 0.72, fin: 0.62, vueltas: 0.95, pata: 4.6, barra: [17.6, 21], margen: 1.4,                     // 16 px
-  plumas: [{ a: 14, l: 27, R: 2.6, g: 4.6 }, { a: 44, l: 12, R: 1.9, g: 3.8 }] });
+const Q_COMPLETO = quetzal({ d: 0.8, w: 0.69, pata: 3.4, barra: [18, 20.6], rizos: [2.2, 1.7, 1.3],                           // 180 px y SVG: 10 plumas
+  largos: [1, 0.82, 0.66, 0.58, 0.52, 0.47, 0.43, 0.39, 0.36, 0.33] });
+const Q_MEDIO = quetzal({ d: 2.3, w: 1.8, pata: 3.8, barra: [18, 20.8], rizos: [2.4], largos: [1, 0.7, 0.46] });              // 32 px: 3 plumas
+const Q_CHICO = quetzal({ d: 0, w: 4.4, afina: 0.75, pata: 4.6, barra: [17.6, 21], margen: 1.4, largos: [1] });               // 16 px: la A con un solo trazo de cola
 export const QUETZAL = [
   { id: "oscuro", nombre: "A-quetzal blanca sobre tinta", chico: Q_CHICO(TINTA, "#fff"), medio: Q_MEDIO(TINTA, "#fff"), completo: Q_COMPLETO(TINTA, "#fff") },
   { id: "claro", nombre: "A-quetzal en tinta sobre blanco", chico: Q_CHICO("#fff", TINTA), medio: Q_MEDIO("#fff", TINTA), completo: Q_COMPLETO("#fff", TINTA) },

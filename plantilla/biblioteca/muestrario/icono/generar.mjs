@@ -1,7 +1,7 @@
 // generar.mjs — Pinta los íconos de formas.mjs (3 opciones y la A-quetzal en sus dos fondos) como PNG de 16, 32 y
 // 180 px con Chrome sin ventana, guarda los SVG grandes de la A-quetzal, pone uno en uso (../../icono-amoxtli.png) y
 // captura las hojas de comparación (pestanas.webp y pestanas-quetzal.webp).
-// Versiones guardadas, ya sin generar: estela-suelta/, barbas/, ala/ y quetzal-v1/.
+// Versiones guardadas, ya sin generar: estela-suelta/, barbas/, ala/, quetzal-v1/ y quetzal-v2/.
 //     node plantilla/biblioteca/muestrario/icono/generar.mjs [en uso: quetzal-oscuro (por omisión), quetzal-claro, opcion-1…3]
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
@@ -13,7 +13,7 @@ import { OPCIONES, QUETZAL } from "./formas.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), REPO = join(AQUI, "..", "..", "..", ".."), PUERTO = +(process.env.PUERTO || 8002);
 const EN_USO = process.argv[2] || "quetzal-oscuro", LADOS = [16, 32, 180];
-// cada pieza: su clave de archivo y el SVG que le toca a cada tamaño (la A-quetzal lleva 2 plumas a 16 px, 4 a 32 px y 5 en grande)
+// cada pieza: su clave de archivo y el SVG que le toca a cada tamaño (la A-quetzal lleva un solo trazo de cola a 16 px, 3 plumas a 32 px y 10 en grande)
 const PIEZAS = [...OPCIONES.map((o) => ({ clave: `opcion-${o.id}`, svg: () => o.svg })), ...QUETZAL.map((q) => ({ clave: `quetzal-${q.id}`, svg: (lado) => (lado < 32 ? q.chico : lado < 100 ? q.medio : q.completo) }))];
 for (const q of QUETZAL) writeFileSync(join(AQUI, `quetzal-${q.id}.svg`), q.completo.replace("<svg ", '<svg width="1024" height="1024" ') + "\n");
 const TIPOS = { ".html": "text/html; charset=utf-8", ".png": "image/png", ".woff2": "font/woff2", ".css": "text/css", ".webp": "image/webp", ".mjs": "text/javascript", ".svg": "image/svg+xml" };
