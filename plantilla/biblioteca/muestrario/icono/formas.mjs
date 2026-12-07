@@ -58,3 +58,33 @@ export const BARBAS = {
   chico: barbas(2.6, [{ e: 17, m: 0.8, b: 27.5 }, { e: 13.5, w: 2.4, m: 1.0, b: 23 }], 2),             // 16 px: 2 barbas gruesas
   completo: barbas(2.6, [{ e: 18.5, m: 0.75, b: 27 }, { e: 16, w: 2.1, m: 0.95, b: 24.5 }, { e: 13, w: 2, m: 1.3, b: 20.5 }]),
 };
+
+// ── A con ala (en uso) ──────────────────────────────────────────────────────────────────────────────────────────
+// A blanca sobre grana, de una pieza, con patas de curvatura ligera. La pata derecha es el cañón de un ala: por su
+// lado exterior le salen plumas redondeadas (lóbulos de punta redonda, como en el dibujo de Gato), paradas hacia
+// afuera y pegadas al trazo, que crecen de arriba hacia abajo y se enciman un poco. Un filete grana separa cada pluma; el nervio solo va en la versión grande.
+// plumas: n = cuántas, t1–t2 = tramo de la pata (0 punta, 1 pie), l1–l2 = largo, w1–w2 = ancho, a1–a2 = caída en grados.
+const ala = ({ n: N, t1, t2, l1, l2, w1, w2, a1 = 14, a2 = 26, filete, nervio = 0, margen = 3 }) => {
+  const r = (v) => +v.toFixed(2), mez = (a, b, f) => a + (b - a) * f;
+  const EXT = [[19, 4.5], [24.5, 15], [28, 27.5]];                                    // borde exterior de la pata derecha (curva)
+  const enCurva = (t) => [0, 1].map((i) => (1 - t) ** 2 * EXT[0][i] + 2 * t * (1 - t) * EXT[1][i] + t * t * EXT[2][i]);
+  const izq = `M13,4.5 L17.6,4.5 Q12.2,15 8.6,27.5 L4,27.5 Q7.5,15 13,4.5 Z`;
+  const der = `M14.4,4.5 L19,4.5 Q24.5,15 28,27.5 L23.4,27.5 Q19.9,15 14.4,4.5 Z`;
+  const barra = `M10.6,18.5 L21.4,18.5 L22.6,22.5 L9.4,22.5 Z`;
+  const plumas = [], xs = [4, 28];
+  for (let i = N - 1; i >= 0; i--) {                                                  // de abajo hacia arriba: cada pluma monta sobre la de abajo
+    const f = N === 1 ? 1 : i / (N - 1), [bx, by] = enCurva(mez(t1, t2, f)), L = mez(l1, l2, f), W = mez(w1, w2, f), g = mez(a1, a2, f) * Math.PI / 180;
+    const c = Math.cos(g), s = Math.sin(g), x0 = bx - 1, p = (u, v) => `${r(x0 + u * c - v * s)},${r(by + u * s + v * c)}`;
+    plumas.push(`<path d="M${p(-1.2, -W / 2)} L${p(L * 0.2, -W / 2)} C${p(L * 0.72, -W / 2)} ${p(L, -W * 0.34)} ${p(L, 0)} C${p(L, W * 0.34)} ${p(L * 0.72, W / 2)} ${p(L * 0.2, W / 2)} L${p(-1.2, W / 2)} Z" fill="#fff" stroke="${GRANA}" stroke-width="${filete}" stroke-linejoin="round"/>`
+      + (nervio ? `<path d="M${p(0.6, 0)} L${p(L * 0.78, 0)}" fill="none" stroke="${GRANA}" stroke-width="${nervio}" stroke-linecap="round"/>` : ""));
+    xs.push(x0 + L * c + W * 0.2);
+  }
+  const x1 = Math.min(...xs), x2 = Math.max(...xs), e = Math.min((32 - 2 * margen) / (x2 - x1), 1), tx = 16 - e * (x1 + x2) / 2, ty = 16 - e * 16;
+  return svg(GRANA, `<g transform="translate(${r(tx)} ${r(ty)}) scale(${r(e)})">${plumas.join("")}<path d="${izq} ${barra} ${der}" fill="#fff"/></g>`);
+};
+export const ALA = {
+  nombre: "A con ala",
+  chico: ala({ n: 3, t1: 0.22, t2: 0.84, l1: 4.5, l2: 10, w1: 5.4, w2: 6.6, filete: 1.4, margen: 1.6 }),                        // 16 px
+  medio: ala({ n: 4, t1: 0.16, t2: 0.86, l1: 3.4, l2: 10, w1: 4.6, w2: 5.6, filete: 0.9 }),                                      // 32 px
+  completo: ala({ n: 5, t1: 0.13, t2: 0.88, l1: 2.8, l2: 10, w1: 3.8, w2: 4.8, filete: 0.5, nervio: 0.28 }),                     // 180 px y SVG
+};
