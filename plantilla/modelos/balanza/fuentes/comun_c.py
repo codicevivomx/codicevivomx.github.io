@@ -255,7 +255,7 @@ def texto_malla(cuerpo, alto, mat, alinear="CENTER"):
     cu.body = cuerpo
     cu.size = alto
     cu.align_x, cu.align_y = alinear, "CENTER"
-    cu.resolution_u = 2
+    cu.resolution_u = 3
     ob = bpy.data.objects.new("t", cu)
     sc.collection.objects.link(ob)
     bpy.context.view_layer.update()
