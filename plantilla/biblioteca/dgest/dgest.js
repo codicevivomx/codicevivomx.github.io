@@ -99,6 +99,7 @@ try {
 
   // en la hoja no se puede tocar un enlace: cada uno lleva su dirección completa
   document.querySelectorAll(".dg-url").forEach((e) => { e.textContent = new URL(e.dataset.url, location.href).href; });
+  $("#d-qr-url").textContent = listas[0] ? (cat.sitio || "") + listas[0].ruta : "";
   $("#d-direccion").textContent = `Esta presentación, en línea: ${location.origin}${location.pathname}`;
   $("#d-imprimir").addEventListener("click", () => print());
   document.documentElement.dataset.lista = "";

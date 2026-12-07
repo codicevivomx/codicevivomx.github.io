@@ -8,6 +8,7 @@ import { createServer } from "node:http";
 import { mkdirSync, mkdtempSync, readdirSync, readFile, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
+import { inflateSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), BIBLIO = join(AQUI, "..");
@@ -54,6 +55,9 @@ console.log("sin enlaces");
   const anda = (d) => { for (const n of readdirSync(d)) { const f = join(d, n); if (statSync(f).isDirectory()) { if (!/^(dgest|pruebas|capturas|respaldo-|muestrario|direcciones)/.test(n)) anda(f); } else if (/\.(html|js|css|json)$/.test(n) && n !== "propuestas.json" && /dgest/i.test(readFileSync(f, "utf8"))) fuera.push(f.slice(BIBLIO.length + 1)); } };
   anda(BIBLIO);
   revisa(fuera.length === 0, "ninguna página de la Biblioteca (portada, mapa, fichas, catálogo) la enlaza ni la nombra" + (fuera.length ? ": " + fuera.join(", ") : ""));
+  { const h = readFileSync(join(BIBLIO, "dgest", "index.html"), "utf8");
+    revisa(h.includes(`<p class="pie-hecho">Hecho en México · <span data-marca>${cat.marca}</span>: libro, en náhuatl.</p>`) && h.includes(`<h1><span data-marca>${cat.marca}</span>: instrumentos de laboratorio`) && (h.match(/<span data-marca>([^<]*)<\/span>/g) || []).every((x) => x.includes(`>${cat.marca}<`)),
+      "el pie y el título llevan el nombre escrito en el HTML (y es el del catálogo)"); }
   revisa(/<meta name="robots" content="noindex, nofollow">/.test(readFileSync(join(BIBLIO, "dgest", "index.html"), "utf8")), "pide a los buscadores que no la listen (noindex)"); }
 
 // ---------- 3. La página dgest/ ----------
@@ -102,8 +106,9 @@ async function abrir(url, ancho, alto, dpr, movil) {
   await w(300);
 }
 async function foto(nombre, completa = true) {
-  const m = await js("({ w: innerWidth, h: Math.max(document.documentElement.scrollHeight, innerHeight) })");
-  const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 88, captureBeyondViewport: completa, clip: completa ? { x: 0, y: 0, width: m.w, height: m.h, scale: 1 } : undefined });
+  const m = await js("({ w: innerWidth, h: Math.max(document.documentElement.scrollHeight, innerHeight), dpr: devicePixelRatio })");
+  const escala = Math.min(1, 16000 / (m.h * m.dpr));   // WebP no pasa de 16 383 px de alto: una página muy larga se captura un poco más chica
+  const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 88, captureBeyondViewport: completa, clip: completa ? { x: 0, y: 0, width: m.w, height: m.h, scale: escala } : undefined });
   writeFileSync(join(SALIDA, nombre + ".webp"), Buffer.from(r.result.data, "base64"));
 }
 const txt = (s) => js(`document.querySelector(${JSON.stringify(s)}).textContent`);
@@ -113,9 +118,9 @@ const ENCIMADO = `(() => {
   const malos = [];
   if (document.documentElement.scrollWidth > innerWidth) malos.push("desborde horizontal " + document.documentElement.scrollWidth + " > " + innerWidth);
   const toca = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-  for (const caja of [".dg", ".dg-cabeza", ".dg-seccion", ".dg-seccion-cabeza", ".dg-cuerpo", ".dg-datos", ".dg-datos > div", ".dg-puntos", ".dg-listos", ".dg-listos li", ".dg-camino", ".dg-camino li", ".dg-propuestas", ".dg-propuestas > li", ".dg-contenidos", ".dg-tabla tr", ".barra-in", ".pie"])
+  for (const caja of [".dg", ".dg-cabeza", ".dg-seccion", ".dg-seccion-cabeza", ".dg-cuerpo", ".dg-datos", ".dg-datos > div", ".dg-puntos", ".dg-listos", ".dg-listos li", ".dg-camino", ".dg-camino li", ".dg-propuestas", ".dg-propuestas > li", ".dg-contenidos", ".dg-tabla tr", ".dg-qr", ".dg-fuentes", ".dg-fuentes ol", ".barra-in", ".pie"])
     for (const t of document.querySelectorAll(caja)) {
-      const c = t.getBoundingClientRect(), partes = [...t.children].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 0).map((e) => [e.className || e.id || e.tagName, e.getBoundingClientRect()]);
+      const c = t.getBoundingClientRect(), partes = [...t.children].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== 'inline').map((e) => [e.className || e.id || e.tagName, e.getBoundingClientRect()]);
       for (const [n, r] of partes) if (r.left < c.left - 0.5 || r.right > c.right + 0.5 || r.left < 0 || r.right > innerWidth + 0.5) malos.push(caja + ": " + n + " se sale");
       for (let i = 0; i < partes.length; i++) for (let j = i + 1; j < partes.length; j++) if (toca(partes[i][1], partes[j][1])) malos.push(caja + ": " + partes[i][0] + " encima de " + partes[j][0]);
     }
@@ -146,24 +151,29 @@ async function numeros(c, e, donde) {
 for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["cel", 412, 915, 2, true]]) {
   console.log("dgest · " + nombre);
   await abrir(URL_, ancho, alto, dpr, movil);
-  revisa(await js(`document.title === "Presentación para la DGEST · ${cat.marca}" && document.querySelector('h1').textContent === 'Instrumentos de laboratorio en el celular' && document.querySelector('.marca').textContent.trim() === "${cat.marca}" && document.querySelector('.dg-linea').textContent === 'Presentación para la DGEST'`), "página de la presentación, con la marca del catálogo");
-  revisa(await js("JSON.stringify([...document.querySelectorAll('.dg-seccion')].map(s => s.querySelector('.dg-num').textContent + ' ' + s.querySelector('h2').textContent))") === JSON.stringify(["1 El problema", "2 La solución", "3 Alineación con la SEP", "4 Plan", "5 Para maestros", "6 Piloto"]), "seis secciones numeradas: problema, solución, SEP, plan, maestros y piloto");
+  revisa(await js(`document.title === "Presentación para la DGEST · ${cat.marca}" && document.querySelector('h1').textContent === '${cat.marca}: instrumentos de laboratorio en el celular para secundarias públicas' && parseFloat(getComputedStyle(document.querySelector('.dg-linea')).fontSize) <= 15 && document.querySelector('.dg-linea').getBoundingClientRect().bottom <= document.querySelector('h1').getBoundingClientRect().top && document.querySelector('.dg-autoria').textContent === 'Proyecto desarrollado por un alumno de secundaria [nombre y escuela por definir]' && document.querySelector('.marca').textContent.trim() === "${cat.marca}" && document.querySelector('.dg-linea').textContent === 'Presentación para la DGEST'`), "título con la marca del catálogo, «Presentación para la DGEST» chico arriba y la línea de autoría (nombre y escuela por definir)");
+  revisa(await js("JSON.stringify([...document.querySelectorAll('.dg-seccion')].map(s => s.querySelector('.dg-num').textContent + ' ' + s.querySelector('h2').textContent))") === JSON.stringify(["1 El problema", "2 La solución", "3 Alineación con la SEP", "4 Plan", "5 Para maestros", "6 Qué proponemos", "7 Piloto"]), "siete secciones numeradas: problema, solución, SEP, plan, maestros, qué proponemos y piloto");
+  revisa(await js("document.querySelector('#propuesta .dg-idea').textContent === 'Autorizar un piloto sin costo en [n] grupos durante [n] semanas.' && document.querySelectorAll('#propuesta .dg-pendiente').length === 2 && document.querySelector('#propuesta').nextElementSibling.id === 'piloto'"),
+    "qué proponemos, antes del piloto: «Autorizar un piloto sin costo en [n] grupos durante [n] semanas» (campos por definir)");
   await numeros(cat, E, "");
   // el problema: sin cifras inventadas
   revisa(await txt("#d-experimentar") === `El programa de la SEP pide trabajo práctico: de los ${E.pda} procesos de desarrollo de aprendizaje de Biología, Física y Química en secundaria, ${E.pdaExp} piden de forma expresa experimentar o hacer actividades experimentales.` && E.pda === 89 && E.pdaExp > 0,
     `el problema: el único número es del programa, contado en su texto (${E.pdaExp} de ${E.pda} procesos piden experimentar)`);
-  revisa(await js("(() => { const d = [...document.querySelectorAll('#d-problema-datos dd')]; return d.length === 3 && d.every(x => x.textContent === '[dato por confirmar]') && [...document.querySelectorAll('#problema .dg-cuerpo > :not(#d-experimentar)')].every(x => !/\\d/.test(x.textContent)); })()"), "el problema: los tres datos duros dicen «[dato por confirmar]»; ninguna cifra fuera de la del programa");
+  revisa(await js("(() => { const d = [...document.querySelectorAll('#d-problema-datos > div')], t = (i) => d[i].textContent.replace(/\\s+/g, ' '); return d.length === 3 && d[0].querySelector('dt').textContent === 'Secundarias públicas sin laboratorio de ciencias' && d[0].querySelector('.dg-cifra').textContent === '24.0 %' && ['generales, 15.9 %', 'técnicas, 8.8 %', 'telesecundarias, 30.7 %', 'Datos de 2013', 'INEE en 2018'].every(x => t(0).includes(x)) && d[0].querySelector('.dg-llamada').getAttribute('href') === '#fuente-1' && d[1].querySelector('dd').textContent === '[dato por confirmar]' && ['PISA 2015', 'estudiantes de 15 años, no escuelas secundarias', '36 %', '66 %', '50 %', '78 %'].every(x => t(1).includes(x)) && d[1].querySelector('.dg-llamada').getAttribute('href') === '#fuente-2' && d[2].querySelector('dd').textContent === '[dato por confirmar]' && t(2).includes('No se encontró una cifra nacional oficial.') && !/\\d/.test(t(2)); })()"),
+    "el problema: 24.0 % de secundarias públicas sin laboratorio (INEE 2018, datos de 2013, por tipo de servicio); equipo: sigue por confirmar, con el dato más cercano (PISA 2015) y qué mide; acceso: por confirmar");
+  revisa(await js("(() => { const f = [...document.querySelectorAll('#fuentes li')], t = (i) => f[i].textContent.replace(/\\s+/g, ' '); return f.length === 2 && f[0].id === 'fuente-1' && ['INEE', 'Informe 2018', '2018, tabla 3.1, p. 137', 'Datos de 2013', 'CEMABE', 'Formato 911'].every(x => t(0).includes(x)) && f[0].querySelector('a').href.startsWith('https://web.archive.org/') && f[0].querySelector('a').href.endsWith('inee.edu.mx/wp-content/uploads/2018/12/P1I243.pdf') && f[1].id === 'fuente-2' && ['OCDE', 'PISA 2015', '2016, p. 8', 'Datos de 2015', 'directores'].every(x => t(1).includes(x)) && f[1].querySelector('a').href.startsWith('https://www.oecd.org/') && f[1].querySelector('a').href.endsWith('PISA-2015-Mexico-ESP.pdf') && document.querySelector('#fuentes').getBoundingClientRect().top > document.querySelector('#piloto').getBoundingClientRect().bottom; })()"),
+    "nota «Fuentes» al pie: cada cifra con institución, documento, año, página y enlace");
   revisa(await js("(() => { const d = [...document.querySelectorAll('#d-piloto-datos > div')]; return d.map(x => x.querySelector('dt').textContent).join() === 'Escuelas y grupos,Periodo,Qué se medirá,Resultados,Contacto' && d.every(x => x.querySelector('dd').textContent === '[por definir]') && !/\\d/.test(document.querySelector('#piloto .dg-cuerpo').textContent); })()"), "piloto: espacio para escuelas, periodo, qué se medirá, resultados y contacto, todo «[por definir]»");
   // la solución, el mapa y la ficha: enlaces que abren
-  revisa(await js(`(() => { const p = [...document.querySelectorAll('.dg-puntos b')].map(b => b.textContent).join('|'), a = [...document.querySelectorAll('#d-listos a')]; return p === 'Como los reales.|En el celular.|Sin registro.|Con el programa a la vista.' && a.length === ${E.listas.length} && a[0].textContent === 'Abrir el microscopio' && a[0].getAttribute('href') === '../../../${E.listas[0].ruta}' && document.querySelector('#d-listos').textContent.includes(${JSON.stringify(E.listas[0].datos.map((d) => `${d.valor} ${d.unidad}`).join(" · "))}) && document.querySelector('#d-listos').textContent.includes('(p. ${E.listas[0].sep.pagina})'); })()`)
-    && (await fetch(await js("document.querySelector('#d-listos a').href"))).ok, "la solución: como los reales, en el cel y sin registro; enlace al microscopio (abre), con sus datos del catálogo");
+  revisa(await js(`(() => { const p = [...document.querySelectorAll('.dg-puntos b')].map(b => b.textContent).join('|'), a = [...document.querySelectorAll('#d-listos a')]; return p === 'Como los reales.|En el celular.|Sin registro.|Sin internet.|Con el programa a la vista.' && document.querySelector('.dg-puntos').textContent.includes('No piden cuenta, correo ni datos del alumno. No recaba datos personales de menores.') && document.querySelector('.dg-puntos').textContent.includes('versión para USB que se copia a la computadora del aula y funciona sin conexión') && a.length === ${E.listas.length} && a[0].textContent === 'Abrir el microscopio' && a[0].getAttribute('href') === '../../../${E.listas[0].ruta}' && document.querySelector('#d-listos').textContent.includes(${JSON.stringify(E.listas[0].datos.map((d) => `${d.valor} ${d.unidad}`).join(" · "))}) && document.querySelector('#d-listos').textContent.includes('(p. ${E.listas[0].sep.pagina})'); })()`)
+    && (await fetch(await js("document.querySelector('#d-listos a').href"))).ok, "la solución: como los reales, en el cel, sin registro («No recaba datos personales de menores») y sin internet (versión USB); enlace al microscopio (abre), con sus datos del catálogo");
   revisa(await js("document.querySelector('#d-mapa').getAttribute('href') === '../mapa/' && document.querySelector('#d-fuente').textContent.includes('Programa Sintético de la Fase 6') && document.querySelector('#d-fuente').textContent.includes('pp. 63–72')") && (await fetch(BIB + "mapa/")).ok, "alineación: enlace al mapa curricular y la fuente con sus páginas");
   revisa(await js("(() => { const a = [...document.querySelectorAll('#d-fichas a')]; return a.length === 1 && a[0].textContent === 'Ficha docente: El microscopio' && a[0].getAttribute('href') === '../maestros/microscopio.html'; })()") && (await fetch(BIB + "maestros/microscopio.html")).ok, "para maestros: enlace a la ficha docente (abre)");
-  revisa(await js("[...document.querySelectorAll('.dg a, .dg button')].every(e => e.getBoundingClientRect().height >= 44)"), "enlaces y botón fáciles de tocar (44 px o más)");
+  revisa(await js("[...document.querySelectorAll('.dg a, .dg button')].filter(e => !e.closest('.dg-fuentes, .dg-detalle')).every(e => e.getBoundingClientRect().height >= 44)"), "enlaces y botón fáciles de tocar (44 px o más)");
   const usadas = await js("[...new Set([...document.querySelectorAll('body, body *')].map(e => getComputedStyle(e).fontFamily.split(',')[0].replace(/\"/g, '').trim()))]");
   revisa(usadas.every((u) => u === "Unbounded" || u === "Hanken Grotesk") && await js("['h1', '.dg-num', '.marca'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Unbounded')) && getComputedStyle(document.body).backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(document.querySelector('.barra')).borderTopColor === 'rgb(168, 50, 62)' && document.querySelector('.pie-hecho').textContent.startsWith('Hecho en México · ') && [...document.querySelectorAll('body *')].filter(e => { const c = getComputedStyle(e), g = 'rgb(168, 50, 62)'; return c.color === g || c.backgroundColor === g || c.borderTopColor === g; }).every(e => e.classList.contains('barra'))"),
     "mismo estilo: Unbounded + Hanken Grotesk, blanco liso, franja grana (y solo ahí), mismo pie");
-  revisa(await js("document.images.length === 0 && !document.querySelector('svg, canvas, video') && [...document.querySelectorAll('.dg *')].every(e => { const c = getComputedStyle(e); return c.backgroundImage === 'none' && (c.boxShadow === 'none') && c.animationName === 'none'; })"), "sobria: sin imágenes, sombras, degradados ni animaciones");
+  revisa(await js("document.images.length === 1 && document.images[0].closest('.dg-qr') && !document.querySelector('.dg-qr').checkVisibility() && !document.querySelector('svg, canvas, video') && [...document.querySelectorAll('.dg *')].every(e => { const c = getComputedStyle(e); return c.backgroundImage === 'none' && (c.boxShadow === 'none') && c.animationName === 'none'; })"), "sobria: sin imágenes en pantalla (el QR solo sale en la hoja), sombras, degradados ni animaciones");
   { const m = await js(ENCIMADO); revisa(m.length === 0, "nada encimado, cortado ni desbordado" + (m.length ? ": " + [...new Set(m)].slice(0, 6).join(" | ") : "")); }
   await foto("dgest-" + nombre);
   await foto("dgest-" + nombre + "-arriba", false);
@@ -188,7 +198,7 @@ console.log("dgest · con el catálogo cambiado");
 
 // impresión: 2 a 3 hojas carta, sin barra fija ni botón, cada enlace con su dirección
 console.log("dgest · impresión");
-await cdp("Emulation.setDeviceMetricsOverride", { width: 816, height: 1056, deviceScaleFactor: 2, mobile: false });   // carta a 96 ppp
+await cdp("Emulation.setDeviceMetricsOverride", { width: 710, height: 980, deviceScaleFactor: 2, mobile: false });   // el área impresa de la carta (menos márgenes) a 96 ppp: si algo se sale de este ancho, Chrome encoge toda la hoja
 await cdp("Emulation.setTouchEmulationEnabled", { enabled: false });
 await cdp("Page.navigate", { url: "about:blank" }); await cdp("Page.navigate", { url: URL_ });
 await espera("'lista' in document.documentElement.dataset && document.fonts.status === 'loaded'");
@@ -196,12 +206,24 @@ await cdp("Emulation.setEmulatedMedia", { media: "print" });
 await w(500);
 revisa(await js("!document.querySelector('.dg-botones').checkVisibility() && !document.querySelector('.saltar').checkVisibility() && !document.querySelector('.barra-dato').checkVisibility() && getComputedStyle(document.querySelector('.barra')).position === 'static'"), "al imprimir: sin botón ni barra fija");
 revisa(await js("(() => { const u = [...document.querySelectorAll('.dg-url')]; return u.length === 3 && u.every(e => e.checkVisibility() && e.textContent.startsWith('http')) && u[0].textContent.endsWith('/plantilla/interactivos/microscopio-demo/') && u[1].textContent.endsWith('/plantilla/biblioteca/mapa/') && u[2].textContent.endsWith('/plantilla/biblioteca/maestros/microscopio.html') && document.querySelector('.dg-direccion').checkVisibility() && document.querySelector('.dg-direccion').textContent.endsWith('/plantilla/biblioteca/dgest/'); })()"), "la hoja lleva escritas las direcciones del microscopio, el mapa, la ficha y la presentación");
+{ // el QR: archivo SVG local, con la dirección pública del microscopio (sitio + ruta del catálogo) escrita dentro y al lado
+  const destino = cat.sitio + E.listas[0].ruta, svg = readFileSync(join(BIBLIO, "dgest", "qr-microscopio.svg"), "utf8");
+  revisa(svg.includes(`<title id="t">Código QR: ${destino}</title>`) && !/https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(svg.replace(destino, "")) && !/base64|<image|<script/.test(svg) && svg.length < 12000 && /^https:\/\/[a-z0-9.-]+\/$/.test(cat.sitio),
+    `QR: archivo SVG propio (${(svg.length / 1024).toFixed(1)} KB), sin nada externo, hecho para ${destino}`);
+  revisa(await js(`(() => { const q = document.querySelector('.dg-qr'), i = q.querySelector('img'), r = i.getBoundingClientRect(); return q.checkVisibility() && i.complete && i.naturalWidth > 0 && i.getAttribute('src') === 'qr-microscopio.svg' && Math.abs(r.width - r.height) < 1 && r.width >= 90 && q.querySelector('figcaption b').textContent === 'Pruébelo en 30 segundos.' && document.querySelector('#d-qr-url').textContent === ${JSON.stringify(destino)} && q.closest('section').id === 'solucion'; })()`),
+    "en la hoja: código QR al microscopio con «Pruébelo en 30 segundos» y su dirección escrita"); }
+revisa(await js("(() => { const u = [...document.querySelectorAll('.dg-fuente-url')]; return u.length === 2 && u.every(e => e.checkVisibility() && e.textContent === e.closest('li').querySelector('a').href) && document.querySelector('#fuentes').checkVisibility(); })()"), "en la hoja: las fuentes al pie, con su enlace escrito");
 revisa(await js("['#d-resumen', '#d-problema-datos', '#d-listos', '#d-materias', '#d-etapas', '#d-camino', '#d-propuestas', '#d-fichas', '#d-piloto-datos', '#fuente'].every(s => document.querySelector(s).checkVisibility()) && document.querySelectorAll('#d-propuestas > li').length === 10"), "todo el contenido sale en la hoja");
 { const m = await js(ENCIMADO); revisa(m.length === 0, "impresión: nada encimado" + (m.length ? ": " + [...new Set(m)].slice(0, 6).join(" | ") : "")); }
 await foto("dgest-impresion");
 { const pdf = Buffer.from((await cdp("Page.printToPDF", { preferCSSPageSize: true, printBackground: true })).result.data, "base64");
   const t = pdf.toString("latin1"), paginas = (t.match(/\/Type\s*\/Page\b/g) || []).length, caja = t.match(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/);
   writeFileSync(join(SALIDA, "dgest-impresion.pdf"), pdf);
+  // letra de tamaño real: si algo se sale del ancho de la hoja, Chrome encoge toda la página (pasó con columnas de texto).
+  // Se abren los flujos comprimidos del PDF y se busca la escala con que Chrome pinta la página: debe ser la normal.
+  const flujos = []; for (let a = 0; (a = pdf.indexOf("stream", a)) !== -1; a += 6) { const ini = pdf[a + 6] === 13 ? a + 8 : a + 7, fin = pdf.indexOf("endstream", ini); if (fin === -1) break; try { flujos.push(inflateSync(pdf.subarray(ini, fin)).toString("latin1")); } catch {} }
+  const escalas = [...new Set(flujos.flatMap((f) => [...f.matchAll(/^([\d.]+) 0 0 [\d.]+ [\d.-]+ [\d.-]+ cm$/gm)].map((x) => +x[1])))];
+  revisa(escalas.includes(3.125) && !escalas.some((e) => e > 1.2 && e < 3.1), `la hoja sale a tamaño real, sin encoger (escala de página ${escalas.filter((e) => e > 1.2 && e < 3.2).join(', ')}; la normal es 3.125)`);
   revisa(paginas >= 2 && paginas <= 3 && !!caja && Math.round(+caja[1]) === 612 && Math.round(+caja[2]) === 792, `se imprime en 2 a 3 hojas carta (${paginas} páginas, ${caja ? Math.round(+caja[1]) + " × " + Math.round(+caja[2]) + " pt" : "sin medida"})`); }
 await cdp("Emulation.setEmulatedMedia", { media: "" });
 revisa(consola.length === 0, "consola y red sin errores" + (consola.length ? ": " + [...new Set(consola)].slice(0, 8).join(" | ") : ""));

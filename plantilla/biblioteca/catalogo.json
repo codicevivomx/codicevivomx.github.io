@@ -9,6 +9,7 @@
     "consultado": "2026-12-06"
   },
   "marca": "Amoxtli",
+  "sitio": "https://codicevivomx.github.io/",
   "filtrosVisibles": ["materia"],
   "materias": [
     { "nombre": "Biología", "grado": 1 },
