@@ -54,21 +54,26 @@ revisa(ACT.every((p) => typeof p.diseno.formato === "string" && p.diseno.formato
 revisa(LAB.every((p) => ["sí", "no", "poco común"].includes(p.diseno.real) && typeof p.diseno.realNota === "string" && (p.diseno.realNota === "" || p.diseno.realNota.endsWith(".")) && p.titulo.length > 5), "cada pieza de laboratorio dice si existe como instrumento real de laboratorio escolar");
 revisa(CON.every((p) => Array.isArray(p.diseno.reutiliza) && p.diseno.reutiliza.every((r) => r.id !== p.id && cat.piezas.some((q) => q.id === r.id) && r.como.endsWith("."))), "cada una marca qué piezas del catálogo aprovecha y cómo");
 { const des = cat.piezas.filter((p) => p.estado === "en desarrollo").map((p) => p.id).sort().join(), cuenta = (e) => cat.piezas.filter((p) => p.estado === e).length;
-  revisa(des === ["laminillas-nuevas", "balanza", "probeta", "mechero", "termometro", "calorimetro", "separacion-de-mezclas", "indicador-ph"].sort().join() && CON.every((p) => ["en desarrollo", "en diseño"].includes(p.estado)) && cuenta("listo") === 1 && cuenta("en diseño") === 18 && cuenta("planeado") === 3,
-    `estados según lo hecho: en desarrollo, lo que ya tiene modelo (${cuenta("en desarrollo")}); en diseño, lo que tiene ficha (${cuenta("en diseño")}); planeado, ${cuenta("planeado")}`);
+  revisa(des === ["laminillas-nuevas", "microscopio-estereoscopico", "balanza", "probeta", "mechero", "termometro", "separacion-de-mezclas", "indicador-ph"].sort().join() && cat.piezas.find((p) => p.id === "calorimetro").estado === "en diseño" && CON.every((p) => ["en desarrollo", "en diseño"].includes(p.estado)) && cuenta("listo") === 1 && cuenta("en diseño") === 18 && cuenta("planeado") === 3,
+    `estados según lo hecho: en desarrollo, lo que ya tiene modelo (${cuenta("en desarrollo")}); en diseño, lo que tiene ficha (${cuenta("en diseño")}; el calorímetro de lata, entre ellas); planeado, ${cuenta("planeado")}`);
   const om = cat.materias.map((m) => m.nombre), k = (p) => [(p.estado !== "listo") * 1, om.indexOf(p.materia), cat.estados.indexOf(p.estado)];
   revisa(cat.piezas.every((p, i) => !i || k(cat.piezas[i - 1]).join() <= k(p).join()), "el catálogo va en orden: lo listo, y luego por materia: en desarrollo, en diseño, planeado"); }
 revisa(E.hoy["sin pieza"] === 0 && E.conPieza === todos.length && todos.length === 31 && E.hoy.cubierto === 1, `los ${todos.length} contenidos tienen al menos una pieza en el catálogo (${E.hoy.cubierto} cubierto, ${E.hoy["en camino"]} en camino, ${E.hoy["sin pieza"]} sin pieza)`);
 
-// fichas docentes en borrador: toda pieza con ficha de diseño la tiene, con la misma estructura que la ficha del microscopio
-const BORR = cat.piezas.filter((p) => p.docente?.borrador);
+// fichas docentes en borrador: toda pieza con ficha de diseño la tiene, con la misma estructura que la ficha del microscopio.
+// Viven en maestros/borradores.json, fuera del catálogo: solo las carga maestros/borrador.html
+const BORRADORES = lee("maestros/borradores.json").fichas, BORR = cat.piezas.filter((p) => BORRADORES[p.id]).map((p) => ({ ...p, docente: BORRADORES[p.id] }));
 { const lleno = (t) => typeof t === "string" && t.trim().length > 8 && /[.?»]$/.test(t.trim());
-  const bien = (d) => !!d && d.borrador === true && lleno(d.duracion) && Array.isArray(d.usos) && d.usos.length === 3 && d.usos.map((u) => u.modo).join() === cat.piezas.find((p) => p.id === "microscopio").docente.usos.map((u) => u.modo).join() && d.usos.every((u) => lleno(u.texto))
+  const bien = (d) => !!d && lleno(d.duracion) && Array.isArray(d.usos) && d.usos.length === 3 && d.usos.map((u) => u.modo).join() === cat.piezas.find((p) => p.id === "microscopio").docente.usos.map((u) => u.modo).join() && d.usos.every((u) => lleno(u.texto))
     && Array.isArray(d.actividad) && d.actividad.length === 5 && d.actividad.every((t) => lleno(t) && /^\(\d+ min\) /.test(t)) && d.actividad.reduce((s, t) => s + +t.match(/^\((\d+) min\)/)[1], 0) === 50 && d.duracion.startsWith("50 min")
     && Array.isArray(d.logros) && d.logros.length === 4 && d.logros.every(lleno);
-  const mal = CON.filter((p) => !bien(p.docente)).map((p) => p.id);
-  revisa(mal.length === 0 && BORR.length === CON.length && BORR.every((p) => p.estado !== "listo" && !existsSync(join(BIBLIO, "maestros", p.id + ".html"))) && JSON.stringify(Object.keys(CON[0].docente).filter((k) => k !== "borrador")) === JSON.stringify(Object.keys(cat.piezas.find((p) => p.id === "microscopio").docente)),
-    `ficha docente en borrador para las ${CON.length} piezas con ficha de diseño, con la estructura de la del microscopio (duración, 3 usos, 5 pasos que suman 50 min, 4 logros)` + (mal.length ? ": " + mal.join(", ") : "")); }
+  const mal = BORR.filter((p) => !bien(p.docente)).map((p) => p.id);
+  revisa(mal.length === 0 && CON.every((p) => BORRADORES[p.id]) && !!BORRADORES["microscopio-estereoscopico"] && BORR.length === Object.keys(BORRADORES).length && BORR.length === CON.length + 1 && BORR.every((p) => !existsSync(join(BIBLIO, "maestros", p.id + ".html"))) && BORR.every((p) => JSON.stringify(Object.keys(p.docente)) === JSON.stringify(Object.keys(cat.piezas.find((q) => q.id === "microscopio").docente))),
+    `ficha docente en borrador para las ${CON.length} piezas con ficha de diseño y el estereoscópico, con la estructura de la del microscopio (duración, 3 usos, 5 pasos que suman 50 min, 4 logros)` + (mal.length ? ": " + mal.join(", ") : ""));
+  const piden = ["index.html", "biblioteca.js", "mapa/mapa.js", "mapa/index.html", "dgest/dgest.js", "dgest/index.html", "maestros/ficha.js", "maestros/microscopio.html"].filter((f) => readFileSync(join(BIBLIO, f), "utf8").includes("borradores.json"));
+  const peso = statSync(join(BIBLIO, "catalogo.json")).size;
+  revisa(cat.piezas.every((p) => !p.docente?.borrador) && cat.piezas.filter((p) => p.docente).map((p) => p.id).join() === "microscopio" && piden.length === 0 && readFileSync(join(BIBLIO, "maestros", "borrador.js"), "utf8").includes('"borradores.json"') && peso < 26000,
+    `los borradores van aparte, en maestros/borradores.json: el catálogo no los trae (${(peso / 1024).toFixed(1)} KB) y solo los carga maestros/borrador.html` + (piden.length ? ": " + piden.join(", ") : "")); }
 
 // ---------- 2. Solo existe por su dirección ----------
 console.log("sin enlaces");

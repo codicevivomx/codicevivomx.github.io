@@ -95,8 +95,6 @@ try {
   $("#d-fichas").innerHTML = `<ul class="dg-listos">` + conFicha.map((p) =>
     `<li data-m="${llano(p.materia)}"><p class="dg-pieza"><span class="punto"></span><a href="../maestros/${esc(p.id)}.html">Ficha docente: ${esc(p.titulo)}</a></p><span class="dg-url" data-url="../maestros/${esc(p.id)}.html"></span></li>`).join("") + "</ul>";
 
-  { const n = cat.piezas.filter((p) => p.docente?.borrador).length; $("#d-borradores").textContent = `En borrador: fichas docentes de ${pl(n, "pieza", "piezas")} en camino`; $(".dg-borradores").hidden = !n; }
-
   // en la hoja no se puede tocar un enlace: cada uno lleva su dirección completa
   document.querySelectorAll(".dg-url").forEach((e) => { e.textContent = new URL(e.dataset.url, location.href).href; });
   $("#d-qr-url").textContent = listas[0] ? (cat.sitio || "") + listas[0].ruta : "";

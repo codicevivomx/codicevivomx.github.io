@@ -6,6 +6,11 @@ Propuesta de `plantilla/biblioteca/propuestas.json` (`calorimetro`). Solo diseñ
 **Por qué importa:** suma el contenido de Química sobre los alimentos como fuente de energía, que hoy no tiene pieza, y
 aprovecha la balanza y la probeta que el carril C ya modela, además del termómetro propuesto.
 
+**Decisión de Gato (7 dic 2026):** va este montaje, el de lata con alimento. El calorímetro de doble vaso de aluminio
+que modeló el carril C (`plantilla/modelos/calorimetro/` en su rama) queda para el nivel de prepa. En el catálogo la
+pieza está «en diseño»: de este montaje ya están modelados la balanza, la probeta, el termómetro y el soporte; faltan
+la lata, el portamuestras y la pantalla.
+
 ## El instrumento real
 
 En secundaria casi nunca hay un calorímetro de fábrica: se **arma con una lata**. Es el montaje para medir cuánta
