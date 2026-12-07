@@ -1,5 +1,6 @@
 // Biblioteca: arma la página desde catalogo.json (única fuente).
-//   · La pieza «destacado» (lista) va arriba: Fig. 1 el instrumento, Fig. 2 lo que se ve con él («vista»), y la fila de sus «datos».
+//   · La pieza «destacado» (lista) es el escenario: título, frase y botones; debajo, «Lo que verás» (su «vista» por el
+//     ocular, sus «datos» y la nota de la SEP).
 //   · Las demás listas, en «También listo». Lo «próximamente» es el índice numerado por materia; no abre.
 //   · Búsqueda y filtros (materia; grado y tipo ocultos con «filtrosVisibles») sobre el índice.
 // Las rutas del catálogo van desde la raíz del repo; esta página vive en plantilla/biblioteca/.
@@ -25,6 +26,7 @@ const ICONOS = {
   probeta: '<path d="M7.5 2.5h5M8.5 2.5v13a1.5 1.5 0 0 0 3 0v-13"/><path d="M8.5 9h3M6 17.5h8"/>',
   mechero: '<path d="M8 17h4M7.5 17l1-8h3l1 8"/><path d="M10 7c-1.5-1.2-1.5-2.8 0-4.5 1.5 1.7 1.5 3.3 0 4.5z"/>',
   abajo: '<path d="M6 8l4 4 4-4"/>',
+  flecha: '<path d="M10 4v12M5 11l5 5 5-5"/>',
 };
 const TIPO = { instrumento: ["Instrumento", "Instrumentos"], herramienta: ["Herramienta", "Herramientas"], "lámina": ["Lámina", "Láminas"], reto: ["Reto", "Retos"] };
 const gradoTexto = (g) => `${g}.° de secundaria`;
@@ -50,23 +52,21 @@ function pintarDestacado() {
   const p = datos.piezas.find((x) => x.destacado && x.estado === "listo") || datos.piezas.find((x) => x.estado === "listo");
   if (!p) { $("#destacado").hidden = true; return null; }
   const v = p.vista;
-  const sep = sepOk(p)
-    ? `<p class="destacada-sep">${esc(p.materia)}, ${esc(gradoTexto(p.grado))}. En el programa de la SEP: «${esc(p.sep.contenido.replace(/\.$/, ""))}» <span class="sep-pagina">(p. ${p.sep.pagina})</span>.</p>`
-    : `<p class="destacada-sep">${esc(p.materia)}, ${esc(gradoTexto(p.grado))}.</p>`;
-  $("#destacado").innerHTML = `<article class="destacada" aria-labelledby="d-${esc(p.id)}">
-    <div class="destacada-figuras">
-      <figure class="fig fig-modelo"><img src="${esc(RAIZ + p.miniatura)}" alt="${esc(p.titulo)}" width="720" height="1008" decoding="async" fetchpriority="high">
-        <figcaption><span class="fig-num">Fig. 1</span>${esc(p.titulo)}.</figcaption></figure>
-      ${v ? `<figure class="fig fig-vista"><span class="ocular"><img src="${esc(RAIZ + v.imagen)}" alt="" width="1600" height="902" decoding="async"></span>
-        <figcaption><span class="fig-num">Fig. 2</span>${esc(v.pie)}<span class="credito">${v.enlace ? `<a href="${esc(v.enlace)}" rel="noopener">${esc(v.credito)}</a>` : esc(v.credito)}</span></figcaption></figure>` : ""}
-    </div>
-    <div class="destacada-texto">
-      <h2 id="d-${esc(p.id)}">${esc(p.titulo)}</h2>
-      <p class="destacada-desc">${esc(p.descripcion)}</p>
-      ${p.datos?.length ? `<ul class="destacada-datos" aria-label="En la demo">${p.datos.map((d) => `<li><b>${esc(d.valor)}</b> ${esc(d.unidad)}</li>`).join("")}</ul>` : ""}
-      ${sep}
+  $("#hero-cuerpo").innerHTML = `<h2 id="hero-t">${esc(p.titulo)}</h2>
+    <p class="hero-frase">${esc(p.frase || p.descripcion)}</p>
+    <div class="hero-botones">
       <a class="boton-abrir" href="${esc(RAIZ + p.ruta)}">Abrir ${esc(p.titulo.replace(/^El /, "el "))}</a>
-    </div></article>`;
+      <a class="boton-texto" href="#veras">Cómo funciona${svg(ICONOS.flecha)}</a>
+    </div>
+    <div class="hero-escena"><img src="${esc(RAIZ + p.miniatura)}" alt="${esc(p.titulo)}" width="720" height="1008" decoding="async" fetchpriority="high"></div>`;
+  // «Lo que verás»: la vista por el ocular, la descripción, los datos y la nota de la SEP
+  $("#veras").hidden = false;
+  $("#veras-figura").innerHTML = v ? `<span class="ocular"><img src="${esc(RAIZ + v.imagen)}" alt="" width="1600" height="902" loading="lazy" decoding="async"></span>
+    <figcaption>${esc(v.pie)}<span class="credito">${v.enlace ? `<a href="${esc(v.enlace)}" rel="noopener">${esc(v.credito)}</a>` : esc(v.credito)}</span></figcaption>` : "";
+  $("#veras-figura").hidden = !v;
+  $("#veras-desc").textContent = p.descripcion;
+  $("#veras-datos").innerHTML = (p.datos || []).map((d) => `<li class="dato"><span class="dato-valor">${esc(d.valor)}</span><span class="dato-unidad">${esc(d.unidad)}</span><span class="dato-texto">${esc(d.texto)}</span></li>`).join("");
+  $("#veras-sep").innerHTML = `<span>${esc(p.materia)}, ${esc(gradoTexto(p.grado))}.${sepOk(p) ? ` En el programa de la SEP: «${esc(p.sep.contenido.replace(/.$/, ""))}» <span class="sep-pagina">(p. ${p.sep.pagina})</span>.` : ""}</span>`;
   return p;
 }
 
@@ -139,6 +139,13 @@ function pintarFuente() {
   $("#fuente").innerHTML = `Contenidos tomados de: ${esc(f.autor)}, <cite>${esc(f.documento)}</cite>, ${esc(f.edicion.toLowerCase())}. <a href="${esc(f.url)}" rel="noopener">Documento oficial (PDF)</a>.`;
 }
 
+// La barra es oscura mientras pasa sobre el escenario y clara sobre la página.
+function observar() {
+  if (!("IntersectionObserver" in window)) return;
+  const barra = $(".barra");
+  new IntersectionObserver(([e]) => { barra.dataset.tono = e.isIntersecting ? "oscuro" : "claro"; }, { rootMargin: `-${barra.offsetHeight}px 0px 0px 0px` }).observe($(".hero"));
+}
+
 try {
   datos = await (await fetch("catalogo.json")).json();
   pintarMarca(); mostrarFiltros();
@@ -150,6 +157,7 @@ try {
     if (e.target.closest("#limpiar")) { Object.assign(estado, { materia: "", grado: "", tipo: "", texto: "" }); $("#buscar").value = ""; pintar(destacada); }
   });
   $("#buscar").addEventListener("input", (e) => { estado.texto = llano(e.target.value.trim()); pintar(destacada); });
+  observar();
 } catch (err) {
   $("#cuenta").textContent = "No se pudo cargar el catálogo.";
 }
