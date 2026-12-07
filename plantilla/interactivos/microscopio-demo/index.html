@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Microscopio · demo · Códice Vivo</title>
 <meta name="description" content="Conoce las partes del microscopio óptico, manéjalo como el de verdad y mira células de cebolla por el ocular.">
-<link rel="stylesheet" href="demo.css">
-<link rel="stylesheet" href="tema.css">
-<script src="tema.js"></script>
+<link rel="stylesheet" href="../kit/demo.css">
+<link rel="stylesheet" href="../kit/tema.css">
+<script src="../kit/tema.js"></script>
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
 </script>
@@ -23,8 +23,13 @@
 <link rel="modulepreload" href="celulas.js">
 <link rel="modulepreload" href="campo.js">
 <link rel="modulepreload" href="texturas.js">
-<link rel="modulepreload" href="npr.js">
-<link rel="modulepreload" href="sonido.js">
+<link rel="modulepreload" href="../kit/npr.js">
+<link rel="modulepreload" href="../kit/sonido.js">
+<link rel="modulepreload" href="../kit/evidencia.js">
+<link rel="modulepreload" href="../kit/prueba.js">
+<link rel="modulepreload" href="../kit/guiame.js">
+<link rel="modulepreload" href="../kit/resaltado.js">
+<link rel="modulepreload" href="../kit/perillas.js">
 </head>
 <body>
 <main id="app">
@@ -190,6 +195,7 @@
       <p id="foto-pie" class="cajon-nota"></p>
       <div class="foto-marco"><img id="foto-img" alt="" decoding="async"></div>
       <p id="foto-nota" class="foto-nota" hidden></p>
+      <button id="foto-otra" class="boton foto-otra" type="button" hidden>Otra foto</button>
       <p id="foto-credito" class="foto-credito"></p>
       <p id="foto-texturas" class="foto-credito foto-texturas" hidden></p>
       <button id="foto-cerrar" class="cerrar" type="button" aria-label="Cerrar la foto">×</button>
