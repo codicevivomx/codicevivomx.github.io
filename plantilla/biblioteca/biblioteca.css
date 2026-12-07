@@ -80,6 +80,29 @@ button, input { font-family: var(--ui); }
   box-shadow: 0 0 0 12px var(--tinta), 0 28px 48px rgba(17, 19, 24, .22); margin-top: 12px; }
 .ocular img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ocular::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 46px 6px rgba(0, 0, 0, .42); pointer-events: none; }
+/* enfoque: la foto se enfoca girando el micrométrico (enfoque.js). La perilla va pegada al aro del ocular, abajo a la
+   derecha, sin tapar la foto; «--sobra» es lo que asoma a la derecha y abajo, para que foto y perilla queden centradas. */
+.enfoque { --perilla: 84px; --sobra: 30px; position: relative; width: min(calc(100% - 64px), 400px); margin: 12px var(--sobra) var(--sobra) 0; }
+.enfoque .ocular { width: 100%; max-width: none; margin-top: 0; }
+.enfoque .ocular img { will-change: filter; }
+.perilla { position: absolute; width: var(--perilla); height: var(--perilla); border-radius: 50%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  left: calc(50% + (50% + var(--perilla) / 2 + 4px) * .7071 - var(--perilla) / 2); top: calc(50% + (50% + var(--perilla) / 2 + 4px) * .7071 - var(--perilla) / 2); }
+.perilla[data-agarrada] { cursor: grabbing; }
+.perilla:focus-visible { outline-offset: 4px; }
+.perilla-svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 8px 10px rgba(17, 19, 24, .3)); }
+.perilla-invita { transform-box: view-box; transform-origin: 50% 50%; }
+.veras-figura[data-visto]:not([data-tocada]) .perilla-invita { animation: invita 1.1s ease-in-out .3s 2; }
+@keyframes invita { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(16deg); } 65% { transform: rotate(-10deg); } }
+/* la pista y el logro ocupan el mismo lugar: al enfocar no se mueve nada */
+.enfoque-mensaje { display: grid; justify-items: center; align-items: center; max-width: 24em; text-align: center; }
+.enfoque-aviso, .enfoque-logro { grid-area: 1 / 1; transition: opacity .25s, transform .25s, visibility .25s; }
+.enfoque-aviso { color: var(--tinta-2); font-size: 15px; font-weight: 500; }
+.enfoque-logro { display: grid; justify-items: center; gap: 10px; color: var(--tinta); font-size: 15px; line-height: 1.4; visibility: hidden; opacity: 0; transform: translateY(6px); }
+.veras-figura[data-logrado] .enfoque-aviso { visibility: hidden; opacity: 0; }
+.veras-figura[data-logrado] .enfoque-logro { visibility: visible; opacity: 1; transform: none; }
+.boton-enfoque { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--tinta); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; touch-action: manipulation; }
+@media (hover: hover) { .boton-enfoque:hover { background: #2b2e36; } }
+/* fin enfoque */
 .veras-figura figcaption { max-width: 30em; text-align: center; color: var(--tinta-2); font-size: 14px; line-height: 1.45; }
 .credito { display: block; margin-top: 2px; color: var(--tinta-3); font-size: 12px; }
 .credito a { color: inherit; text-decoration: none; }
@@ -185,6 +208,7 @@ button, input { font-family: var(--ui); }
   .veras h2 { grid-area: titulo; align-self: end; }
   .veras h2, .bloque h2 { font-size: 40px; }
   .veras-figura { grid-area: figura; align-self: center; }
+  .enfoque { --perilla: 104px; --sobra: 34px; width: min(calc(100% - 40px), 400px); }
   .veras-texto { grid-area: texto; gap: 32px; }
   .veras-desc { font-size: 21px; }
   .datos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }

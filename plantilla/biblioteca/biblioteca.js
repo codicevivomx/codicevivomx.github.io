@@ -1,12 +1,14 @@
 // Biblioteca: arma la página desde catalogo.json (única fuente).
 //   · La pieza «destacado» (lista) es el escenario: título, frase y botones (el principal es el camino del alumno;
 //     «Soy maestro» lleva a su ficha docente, maestros/<id>.html, si la pieza tiene «docente»); debajo, «Lo que verás» (su «vista» por el
-//     ocular, sus «datos» y la nota de la SEP).
+//     ocular, sus «datos» y la nota de la SEP). Si la vista trae «enfoque», la foto empieza desenfocada y se enfoca
+//     girando el micrométrico (enfoque.js); al enfocar aparece su «logro» con el botón para abrir la pieza.
 //   · Las demás listas, en «También listo». Lo que no está listo es el plan («Lo que viene»): índice numerado por materia,
 //     cada renglón con su estado (en desarrollo, en diseño o planeado) y su «mes» si lo tiene; no abre.
 //     Dentro de cada materia, en orden de estado: en desarrollo, en diseño, planeado.
 //   · Búsqueda y filtros (materia; estado, grado y tipo ocultos con «filtrosVisibles») sobre el índice.
 // Las rutas del catálogo van desde la raíz del repo; esta página vive en plantilla/biblioteca/.
+import { montarEnfoque, perillaSVG } from "./enfoque.js";
 const RAIZ = "../../";
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -63,20 +65,23 @@ function mostrarFiltros() {
 function pintarDestacado() {
   const p = datos.piezas.find((x) => x.destacado && x.estado === "listo") || datos.piezas.find((x) => x.estado === "listo");
   if (!p) { $("#destacado").hidden = true; return null; }
-  const v = p.vista;
+  const v = p.vista, abrir = `Abrir ${p.titulo.replace(/^El /, "el ")}`;
   $("#hero-cuerpo").innerHTML = `<h2 id="hero-t">${esc(p.titulo)}</h2>
     <p class="hero-frase">${esc(p.frase || p.descripcion)}</p>
     <div class="hero-botones">
-      <a class="boton-abrir" href="${esc(RAIZ + p.ruta)}">Abrir ${esc(p.titulo.replace(/^El /, "el "))}</a>
+      <a class="boton-abrir" href="${esc(RAIZ + p.ruta)}">${esc(abrir)}</a>
       <a class="boton-texto" href="#veras">Cómo funciona${svg(ICONOS.flecha)}</a>
     </div>
     ${p.docente ? `<a class="hero-maestro" href="maestros/${esc(p.id)}.html">Soy maestro${svg(ICONOS.derecha)}</a>` : ""}
     <div class="hero-escena"><img src="${esc(RAIZ + p.miniatura)}" alt="${esc(p.titulo)}" width="720" height="1008" decoding="async" fetchpriority="high"></div>`;
   // «Lo que verás»: la vista por el ocular, la descripción, los datos y la nota de la SEP
   $("#veras").hidden = false;
-  $("#veras-figura").innerHTML = v ? `<span class="ocular"><img src="${esc(RAIZ + v.imagen)}" alt="" width="1600" height="902" loading="lazy" decoding="async"></span>
+  const ocular = v ? `<span class="ocular"><img src="${esc(RAIZ + v.imagen)}" alt="" width="1600" height="902" loading="lazy" decoding="async"></span>` : "", enf = v?.enfoque;
+  $("#veras-figura").innerHTML = v ? `${enf ? `<div class="enfoque">${ocular}<div class="perilla" role="slider" tabindex="0" aria-label="Tornillo micrométrico: gíralo para enfocar" aria-valuemin="0" aria-valuemax="100">${perillaSVG()}</div></div>
+    <div class="enfoque-mensaje" aria-live="polite"><p class="enfoque-aviso">${esc(enf.pista)}</p><p class="enfoque-logro"><span>${esc(enf.logro)}</span><a class="boton-enfoque" href="${esc(RAIZ + p.ruta)}">${esc(abrir)}</a></p></div>` : ocular}
     <figcaption>${esc(v.pie)}<span class="credito">${v.enlace ? `<a href="${esc(v.enlace)}" rel="noopener">${esc(v.credito)}</a>` : esc(v.credito)}</span></figcaption>` : "";
   $("#veras-figura").hidden = !v;
+  if (enf) montarEnfoque($("#veras-figura"));
   $("#veras-desc").textContent = p.descripcion;
   $("#veras-datos").innerHTML = (p.datos || []).map((d) => `<li class="dato"><span class="dato-valor">${esc(d.valor)}</span><span class="dato-unidad">${esc(d.unidad)}</span><span class="dato-texto">${esc(d.texto)}</span></li>`).join("");
   $("#veras-sep").innerHTML = `<span>${esc(p.materia)}, ${esc(gradoTexto(p.grado))}.${sepOk(p) ? ` En el programa de la SEP: «${esc(p.sep.contenido.replace(/.$/, ""))}» <span class="sep-pagina">(p. ${p.sep.pagina})</span>.` : ""}</span>`;

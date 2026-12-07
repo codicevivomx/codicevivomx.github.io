@@ -74,6 +74,14 @@ revisa(JSON.stringify(cat.filtrosVisibles) === '["materia"]', "filtros visibles:
   revisa(d[2]?.valor === String(muestras) && muestras > 0, `dato real: ${muestras} laminillas en la demo`);
   revisa(micro0.frase === "Prende la luz, enfoca y observa.", "frase del escenario: «Prende la luz, enfoca y observa.»");
 }
+{ // «Lo que verás» que se usa: textos en el catálogo; ligero y sin nada de la demo
+  const e = micro0.vista?.enfoque;
+  revisa(e?.pista === "Gira la perilla para enfocar." && e?.logro === "¡Así se enfoca! En el microscopio hay 2 perillas más y 4 objetivos.", "enfoque: la pista y el logro salen del catálogo");
+  const js_ = readFileSync(join(AQUI, "..", "enfoque.js"), "utf8").replace(/^\s*\/\/.*$/gm, ""), css = readFileSync(join(AQUI, "..", "biblioteca.css"), "utf8");
+  const bloque = css.slice(css.indexOf("/* enfoque:"), css.indexOf("/* fin enfoque */")), extra = Buffer.byteLength(js_) + Buffer.byteLength(bloque) + 900;   // + lo que arma biblioteca.js
+  revisa(!/three|microscopio-demo|import\s/i.test(js_) && !/Audio|\.play\(|<audio/i.test(js_), "enfoque.js sin three.js, sin código de la demo y sin sonido");
+  revisa(extra < 30 * 1024, `enfoque ligero: ${(extra / 1024).toFixed(1)} KB extra (< 30 KB, sin comprimir)`);
+}
 
 // ---------- 2. La página ----------
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json",
@@ -136,7 +144,7 @@ const ENCIMADO = `(() => {
   if (document.documentElement.scrollWidth > innerWidth) malos.push("desborde horizontal " + document.documentElement.scrollWidth + " > " + innerWidth);
   const toca = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
   const grupos = [[".hero-in", ".hero-linea, h2, .hero-frase, .hero-botones, .hero-maestro, .hero-escena"], [".hero-botones", ".boton-abrir, .boton-texto"],
-    [".veras-rejilla", "h2, .veras-figura, .veras-texto"], [".veras-figura", ".ocular, figcaption"], [".veras-texto", ".veras-desc, .datos"], [".datos", ".dato"],
+    [".veras-rejilla", "h2, .veras-figura, .veras-texto"], [".veras-figura", ".enfoque, .enfoque-mensaje, figcaption"], [".veras-texto", ".veras-desc, .datos"], [".datos", ".dato"],
     [".dato", ".dato-valor, .dato-unidad, .dato-texto"], [".veras", ".veras-rejilla, .nota-sep"],
     [".pieza summary", ".pieza-icono, .pieza-nombre, .pieza-sep, .pieza-desc, .pieza-plan"], [".pieza-plan", ".pieza-plan-estado, .pieza-mes"], [".pieza-mas", ".pieza-meta, .sep"], [".ruta-cabeza", ".ruta-num, h3, .ruta-grado"],
     [".barra-in", ".marca, .barra-dato"], [".bloque-cabeza", "h2, .plan-cuenta, .bloque-texto"], [".pie", ".pie-hecho, #fuente"]];
@@ -146,7 +154,7 @@ const ENCIMADO = `(() => {
     for (const [n, r, e] of partes) {
       if (r.left < c.left - 0.5 || r.right > c.right + 0.5 || r.bottom > c.bottom + 0.5) malos.push(nombre + ": " + n + " se sale");
       if (r.left < 0 || r.right > innerWidth + 0.5) malos.push(nombre + ": " + n + " fuera de la pantalla");
-      if (e.scrollWidth > e.clientWidth + 1 && !["inline", "inline-flex"].includes(getComputedStyle(e).display) && e.tagName !== "H2" && n !== "hero-escena") malos   /* el foco de luz del escenario se sale a propósito (lo recorta .hero) */.push(nombre + ": " + n + " cortado");
+      if (e.scrollWidth > e.clientWidth + 1 && !["inline", "inline-flex"].includes(getComputedStyle(e).display) && e.tagName !== "H2" && n !== "hero-escena" && n !== "enfoque") malos   /* el foco de luz del escenario y la perilla del enfoque se salen a propósito */.push(nombre + ": " + n + " cortado");
     }
     for (let i = 0; i < partes.length; i++) for (let j = i + 1; j < partes.length; j++)
       if (toca(partes[i][1], partes[j][1])) malos.push(nombre + ": " + partes[i][0] + " encima de " + partes[j][0]);
@@ -264,6 +272,60 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   await irA("#veras", pc ? -40 : 30); await foto(nombre + "-ocular", false);
   await irA("#mapa-t", 80); await foto(nombre + "-lista", false);
 
+  // «Lo que verás» que se usa: la foto se enfoca con el micrométrico
+  revisa(await js("(() => { const f = document.querySelector('#veras-figura'), p = document.querySelector('.perilla'), b = parseFloat((getComputedStyle(document.querySelector('.ocular img')).filter.match(/blur\\(([\\d.]+)px/) || [0, 0])[1]); return f.dataset.foco === 'desenfocada' && b >= 6 && p.getAttribute('role') === 'slider' && p.tabIndex === 0 && p.getAttribute('aria-valuetext') === 'Desenfocada' && p.getAttribute('aria-valuenow') === '10' && /micrométrico/.test(p.getAttribute('aria-label')); })()"), "la foto arranca desenfocada; la perilla es un control deslizable con nombre");
+  revisa(await js("(() => { const a = document.querySelector('.enfoque-aviso'), l = document.querySelector('.enfoque-logro'); return a.textContent === 'Gira la perilla para enfocar.' && a.checkVisibility({ visibilityProperty: true }) && !l.checkVisibility({ visibilityProperty: true }); })()"), "antes de enfocar: la pista, sin el logro");
+  revisa(await js(`(() => { const o = document.querySelector('.ocular').getBoundingClientRect(), p = document.querySelector('.perilla').getBoundingClientRect(), f = document.querySelector('.veras-figura').getBoundingClientRect();
+    const r = o.width / 2, R = p.width / 2, d = Math.hypot(p.left + R - o.left - r, p.top + R - o.top - r);
+    return p.width >= ${pc ? 100 : 80} && d >= r + R - 0.5 && d <= r + R + 12 && p.left >= f.left && p.right <= f.right + 0.5 && p.right <= innerWidth - 8 && Math.abs((o.left + p.right) / 2 - (f.left + f.right) / 2) < 3; })()`), `perilla de ${pc ? "104" : "84"} px pegada al aro: no tapa la foto, no se sale y foto + perilla quedan centradas`);
+  revisa(await js("(() => { const s = document.querySelector('.perilla svg').outerHTML; return ['#1f2027', '#181920', '#f1ece0', '#fdf2d4', '#bba893', '#111318'].every(c => s.includes(c)); })()"), "la perilla con los colores del dibujo (disco negro con escala blanca, montura crema)");
+  await irA("#veras", pc ? -40 : 30); await w(1200);
+  await foto(nombre + "-desenfocada", false);
+  await js("window.__vib = []; navigator.vibrate = (p) => (window.__vib.push(p), true)");
+  const gira = async (grados, pasos = 48, cada = 16) => {
+    const c = await js("(() => { const r = document.querySelector('.perilla').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width * 0.36 }; })()");
+    let a = -Math.PI / 2; const pt = (a) => ({ x: c.x + c.r * Math.cos(a), y: c.y + c.r * Math.sin(a) });
+    const ev = (tipo, p) => movil ? cdp("Input.dispatchTouchEvent", { type: { down: "touchStart", move: "touchMove", up: "touchEnd" }[tipo], touchPoints: tipo === "up" ? [] : [{ x: p.x, y: p.y, id: 1 }] })
+      : cdp("Input.dispatchMouseEvent", { type: { down: "mousePressed", move: "mouseMoved", up: "mouseReleased" }[tipo], x: p.x, y: p.y, button: "left", buttons: tipo === "up" ? 0 : 1, clickCount: 1 });
+    await ev("down", pt(a));
+    for (let i = 0; i < pasos; i++) { a += (grados * Math.PI / 180) / pasos; await ev("move", pt(a)); if (cada) await w(cada); }
+    await ev("up", pt(a)); await w(150);
+  };
+  const blur = () => js("parseFloat((getComputedStyle(document.querySelector('.ocular img')).filter.match(/blur\\(([\\d.]+)px/) || [0, 0])[1])");
+  const b0 = await blur();
+  await gira(150);
+  const b1 = await blur();
+  revisa(b1 < b0 && b1 > 0 && await js("document.querySelector('#veras-figura').dataset.foco !== 'enfocada'"), `${movil ? "con el dedo" : "con el mouse"}: al girar se va enfocando (${b0.toFixed(1)} → ${b1.toFixed(1)} px de desenfoque)`);
+  await gira(138);
+  revisa(await js("(() => { const f = document.querySelector('#veras-figura'), i = getComputedStyle(document.querySelector('.ocular img')).filter; return f.dataset.foco === 'enfocada' && 'logrado' in f.dataset && (i === 'none' || parseFloat(i.match(/[\\d.]+/)[0]) < 1) && document.querySelector('.perilla').getAttribute('aria-valuetext') === 'Enfocada'; })()"), "a media vuelta del recorrido la foto queda nítida");
+  await w(400);
+  revisa(await js(`(() => { const l = document.querySelector('.enfoque-logro'), b = l.querySelector('a'); return l.checkVisibility({ visibilityProperty: true }) && !document.querySelector('.enfoque-aviso').checkVisibility({ visibilityProperty: true }) && l.querySelector('span').textContent === ${JSON.stringify(micro0.vista.enfoque.logro)} && b.textContent === 'Abrir el microscopio' && b.getAttribute('href') === '../../plantilla/interactivos/microscopio-demo/' && b.getBoundingClientRect().height >= 44 && parseFloat(getComputedStyle(l).fontSize) <= 15; })()`), "al enfocar aparece, en chico, «¡Así se enfoca! …» con «Abrir el microscopio»");
+  revisa(await js("(() => { const g = document.querySelector('.perilla-giro').getAttribute('transform'); return /rotate\\(([\\d.]+)/.test(g) && Math.abs(parseFloat(g.match(/rotate\\(([\\d.]+)/)[1]) - 360) < 1; })()"), "la escala de la perilla gira con el dedo (360° = media carrera)");
+  const vib = await js("window.__vib");
+  revisa(vib.filter((p) => p === 6).length >= 10 && vib.some((p) => Array.isArray(p)), `clic al girar: ${vib.filter((p) => p === 6).length} vibraciones cortas y una doble al enfocar (sin sonido)`);
+  { const m = await js(ENCIMADO); revisa(m.length === 0, "enfocada: nada encimado" + (m.length ? ": " + [...new Set(m)].slice(0, 4).join(" | ") : "")); }
+  revisa(await js("!document.querySelector('.perilla').matches(':focus-visible')"), "al girar con " + (movil ? "el dedo" : "el mouse") + " no sale el anillo de foco del teclado");
+  await foto(nombre + "-enfocada", false);
+  await gira(108);
+  revisa(await js("document.querySelector('#veras-figura').dataset.foco === 'desenfocada'") && await blur() > 2 && await js("document.querySelector('.enfoque-logro').checkVisibility({ visibilityProperty: true })"), "si te pasas, se vuelve a desenfocar (el logro se queda)");
+  // teclado
+  await js("document.querySelector('.perilla').focus()");
+  const tecla = async (key, code) => { for (const type of ["keyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode: code }); await w(40); };
+  await tecla("Home", 36); const v0 = await js("document.querySelector('.perilla').getAttribute('aria-valuenow')");
+  await tecla("ArrowRight", 39); const v1 = await js("document.querySelector('.perilla').getAttribute('aria-valuenow')");
+  await tecla("End", 35); const v2 = await js("document.querySelector('.perilla').getAttribute('aria-valuenow')");
+  for (let i = 0; i < 5; i++) await tecla("PageDown", 34);
+  revisa(v0 === "0" && v1 === "1" && v2 === "100" && await js("document.querySelector('.perilla').getAttribute('aria-valuenow') === '50' && document.querySelector('#veras-figura').dataset.foco === 'enfocada' && document.activeElement === document.querySelector('.perilla')"), "con teclado: Inicio, flechas, Fin y AvPág (5 veces) llegan al foco");
+  // fluidez al girar (cel: procesador 4× más lento)
+  if (!movil) await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: 4, y: 4 });
+  if (movil) await cdp("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await js("window.__f = []; window.__alto = false; window.__lt = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) window.__lt += e.duration; }).observe({ type: 'longtask' }); (() => { let u = performance.now(); const b = (t) => { window.__f.push(t - u); u = t; if (!window.__alto) requestAnimationFrame(b); }; requestAnimationFrame(b); })()");
+  await gira(-540, 90, 12);
+  await js("window.__alto = true");
+  if (movil) await cdp("Emulation.setCPUThrottlingRate", { rate: 1 });
+  { const f = (await js("window.__f")).slice(2).sort((a, b) => a - b), p95 = f[Math.floor(f.length * 0.95)], lentos = f.filter((x) => x > 34).length / f.length, lt = await js("window.__lt");
+    revisa(f.length > 30 && p95 <= 34 && lentos < 0.1 && lt < 200, `fluidez al girar${movil ? " (CPU ×4)" : ""}: ${f.length} cuadros, 95 % en ≤ ${p95.toFixed(1)} ms, ${(lentos * 100).toFixed(0)} % lentos (> 34 ms), ${Math.round(lt)} ms de tareas largas`); }
+
   // tocar una tarjeta despliega el texto oficial (y otra vez lo pliega)
   await js("document.querySelector('.pieza summary').scrollIntoView({ block: 'center', behavior: 'instant' })"); await w(200);
   const pt = await js("(() => { const r = document.querySelector('.pieza summary').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()");
@@ -366,6 +428,14 @@ await cdp("Emulation.setEmulatedMedia", { media: "" });
 console.log("movimiento reducido (cel)");
 await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 await abrir(412, 915, 2, true);
+await js("document.querySelector('#veras').scrollIntoView({ behavior: 'instant' })"); await w(700);
+revisa(await js("getComputedStyle(document.querySelector('.perilla-invita')).animationName === 'none' && 'visto' in document.querySelector('#veras-figura').dataset && parseFloat(getComputedStyle(document.querySelector('.enfoque-logro')).transitionDuration) === 0"), "movimiento reducido: la perilla no hace vaivén y el logro aparece sin animación");
+await js("document.querySelector('.perilla').focus()");
+for (const type of ["keyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type, key: "End", code: "End", windowsVirtualKeyCode: 35 });
+for (let i = 0; i < 5; i++) for (const type of ["keyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type, key: "PageDown", code: "PageDown", windowsVirtualKeyCode: 34 });
+await w(100);
+revisa(await js("document.querySelector('#veras-figura').dataset.foco === 'enfocada' && document.querySelector('.ocular img').style.filter === 'none'"), "movimiento reducido: se enfoca igual (con teclado)");
+await js("scrollTo(0, 0)");
 revisa(await js("getComputedStyle(document.querySelector('.hero-escena img')).animationName === 'none' && !document.documentElement.classList.contains('anima') && [...document.querySelectorAll('[data-aparece]')].every(e => getComputedStyle(e).opacity === '1') && getComputedStyle(document.documentElement).scrollBehavior === 'auto'"), "sin vaivén y sin scroll suave");
 await cdp("Emulation.setEmulatedMedia", { features: [] });
 
