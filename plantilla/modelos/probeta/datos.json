@@ -1,7 +1,7 @@
 {
   "id": "probeta",
   "nombre": "Probeta graduada de 100 mL",
-  "consultado": "2026-12-06",
+  "consultado": "2026-12-07",
   "modelo_de_referencia": {
     "fabricante": "Corning (PYREX)",
     "modelo": "PYREX 3022-100, probeta de vidrio de 100 mL, escala métrica sencilla, con pico y protector de plástico",
@@ -15,54 +15,241 @@
     "R": "solo visto en el resumen de resultados de búsqueda (la página no abrió): verificar antes de publicar"
   },
   "fuentes": {
-    "F1": { "tipo": "F", "titulo": "Corning, ficha PYREX 3022-100 «Single Metric Scale, 100 mL Graduated Cylinder, TC»", "url": "https://ecatalog.corning.com/life-sciences/b2c/US/en/Molecular-Biology/p/3022-100" },
-    "N1": { "tipo": "N", "titulo": "ISO 4788:2005, Laboratory glassware — Graduated measuring cylinders (muestra)", "url": "https://cdn.standards.iteh.ai/samples/38679/b2a8838a12ae419a96ade7b59c80e28e/ISO-4788-2005.pdf" },
-    "T1": { "tipo": "T", "titulo": "UAEH (campus Cd. Sahagún), Manual de Química General, 2017", "url": "https://www.uaeh.edu.mx/campus/sahagun/servicios_academicos/laboratorios/usos-multiples-licenciatura/manuales/quimica-general-mecanica.pdf" },
-    "T2": { "tipo": "T", "titulo": "Facultad de Química, UNAM (AMyD), presentación «Medición del volumen»", "url": "https://amyd.quimica.unam.mx/mod/resource/view.php?id=6794" },
-    "T3": { "tipo": "T", "titulo": "Universidad de Sonora, Física General, práctica 5 (densidad)", "url": "https://info.fisica.uson.mx/manuales/fis-gen/fisgen-lab05.pdf" },
-    "T4": { "tipo": "T", "titulo": "Facultad de Química, UNAM, Compendio de prácticas de Metrología (mayo 2022)", "url": "https://amyd.quimica.unam.mx/pluginfile.php/16173/mod_resource/content/1/COMPENDIO%20DE%20PRA%C3%ACCTICAS%20METROLOGIA%20MAYO%202022.pdf" },
-    "R1": { "tipo": "R", "titulo": "Avantor, PYREX Single-Scale Precision Cylinders (3022-100)", "url": "https://www.avantorsciences.com/mx/es/product/8885117/pyrex-single-scale-precision-cylinders" },
-    "R2": { "tipo": "R", "titulo": "DWK, KIMAX 20024-100 (alternativa clase B con protector)", "url": "https://www.dwk.com/na/kimble-kimax-graduated-cylinders-class-b-with-single-metric-scale-and-bumper" }
+    "F1": {
+      "tipo": "F",
+      "titulo": "Corning, ficha PYREX 3022-100 «Single Metric Scale, 100 mL Graduated Cylinder, TC»",
+      "url": "https://ecatalog.corning.com/life-sciences/b2c/US/en/Molecular-Biology/p/3022-100"
+    },
+    "N1": {
+      "tipo": "N",
+      "titulo": "ISO 4788:2005, Laboratory glassware — Graduated measuring cylinders (muestra)",
+      "url": "https://cdn.standards.iteh.ai/samples/38679/b2a8838a12ae419a96ade7b59c80e28e/ISO-4788-2005.pdf"
+    },
+    "T1": {
+      "tipo": "T",
+      "titulo": "UAEH (campus Cd. Sahagún), Manual de Química General, 2017",
+      "url": "https://www.uaeh.edu.mx/campus/sahagun/servicios_academicos/laboratorios/usos-multiples-licenciatura/manuales/quimica-general-mecanica.pdf"
+    },
+    "T2": {
+      "tipo": "T",
+      "titulo": "Facultad de Química, UNAM (AMyD), presentación «Medición del volumen»",
+      "url": "https://amyd.quimica.unam.mx/mod/resource/view.php?id=6794"
+    },
+    "T3": {
+      "tipo": "T",
+      "titulo": "Universidad de Sonora, Física General, práctica 5 (densidad)",
+      "url": "https://info.fisica.uson.mx/manuales/fis-gen/fisgen-lab05.pdf"
+    },
+    "T4": {
+      "tipo": "T",
+      "titulo": "Facultad de Química, UNAM, Compendio de prácticas de Metrología (mayo 2022)",
+      "url": "https://amyd.quimica.unam.mx/pluginfile.php/16173/mod_resource/content/1/COMPENDIO%20DE%20PRA%C3%ACCTICAS%20METROLOGIA%20MAYO%202022.pdf"
+    },
+    "R1": {
+      "tipo": "R",
+      "titulo": "Avantor, PYREX Single-Scale Precision Cylinders (3022-100)",
+      "url": "https://www.avantorsciences.com/mx/es/product/8885117/pyrex-single-scale-precision-cylinders"
+    },
+    "R2": {
+      "tipo": "R",
+      "titulo": "DWK, KIMAX 20024-100 (alternativa clase B con protector)",
+      "url": "https://www.dwk.com/na/kimble-kimax-graduated-cylinders-class-b-with-single-metric-scale-and-bumper"
+    },
+    "N2": {
+      "tipo": "N",
+      "titulo": "ISO 384:2015, Laboratory glass and plastics ware — Principles of design and construction of volumetric instruments (muestra)",
+      "url": "https://cdn.standards.iteh.ai/samples/63918/9ded0d36c2ff43bfbc2c53080a3bd3f7/ISO-384-2015.pdf"
+    }
   },
   "especificaciones": {
-    "capacidad_mL": { "valor": 100, "fuente": "F1" },
-    "subdivision_mL": { "valor": 1, "fuente": "F1", "cita": "Graduation Interval: 1 mL" },
-    "tolerancia_mL": { "valor": 1, "fuente": "F1", "cita": "Tolerance: 1 mL", "nota": "± 1 mL; coincide con la clase B de ISO 4788 (clase A: ± 0.5 mL, N1), aunque Corning no declara clase" },
-    "calibracion": { "valor": "TC, para contener", "fuente": "F1", "cita": "Cylinder Scale: Single Metric - To Contain", "nota": "no es «para verter» (TD)" },
-    "temperatura_de_referencia_C": { "valor": 20, "fuente": "N1", "cita": "The standard reference temperature… shall be 20 °C.", "nota": "para la 3022-100 solo hay un extracto de Avantor (R1): «calibrated to contain at 20 °C»" },
-    "normas": { "valor": "ASTM E-133 y E-1272", "fuente": "F1" },
-    "altura_mm": { "valor": 254, "fuente": "F1", "cita": "Height: 254 mm (approx.)" },
-    "diametro_exterior_mm": { "valor": 29, "fuente": "F1", "cita": "O.D.: 29 mm (approx.)" },
-    "boca": { "valor": "con pico", "fuente": "F1", "cita": "Top Style: Pourout" },
-    "protector": { "valor": "de plástico, incluido", "fuente": "F1", "cita": "Supplied with plastic bumper guards to reduce accidental breakage.", "nota": "su posición en el cuerpo y su material exacto no están en la ficha" },
-    "graduacion": { "color": "esmalte blanco", "fuente": "F1", "cita": "white enamel graduations" },
-    "base": { "valor": "hexagonal", "fuente": "R1", "nota": "Corning no la describe; ISO (N1) permite «either hexagonal or of other form». Medida entre caras: no encontrada" },
-    "material": { "valor": "vidrio borosilicato", "fuente": "R1", "nota": "la ficha de Corning no lo escribe; ISO pide vidrio de clase hidrolítica HGB3 o mejor (N1)" },
-    "intervalo_graduado": { "valor": "no encontrado para la 3022-100", "nota": "ISO: la marca más baja corresponde a 10 mL o menos (N1); la KIMAX 20024-100 va de 5 a 100 mL (R2). El modelo se gradúa de 10 a 100 mL" },
-    "iso_4788_fila_100mL": { "altura_total_max_mm": 260, "distancia_min_escala_a_boca_mm": 35, "altura_interna_min_a_marca_mas_alta_mm": 145, "error_max_clase_A_mL": 0.5, "error_max_clase_B_mL": 1, "fuente": "N1" },
-    "estabilidad": { "fuente": "N1", "cita": "shall stand vertically without rocking or spinning when placed on a level surface", "nota": "vacía no debe volcarse en una superficie inclinada 15°" }
+    "capacidad_mL": {
+      "valor": 100,
+      "fuente": "F1"
+    },
+    "subdivision_mL": {
+      "valor": 1,
+      "fuente": "F1",
+      "cita": "Graduation Interval: 1 mL"
+    },
+    "tolerancia_mL": {
+      "valor": 1,
+      "fuente": "F1",
+      "cita": "Tolerance: 1 mL",
+      "nota": "± 1 mL; coincide con la clase B de ISO 4788 (clase A: ± 0.5 mL, N1), aunque Corning no declara clase"
+    },
+    "calibracion": {
+      "valor": "TC, para contener",
+      "fuente": "F1",
+      "cita": "Cylinder Scale: Single Metric - To Contain",
+      "nota": "no es «para verter» (TD)"
+    },
+    "temperatura_de_referencia_C": {
+      "valor": 20,
+      "fuente": "N1",
+      "cita": "The standard reference temperature… shall be 20 °C.",
+      "nota": "para la 3022-100 solo hay un extracto de Avantor (R1): «calibrated to contain at 20 °C»"
+    },
+    "normas": {
+      "valor": "ASTM E-133 y E-1272",
+      "fuente": "F1"
+    },
+    "altura_mm": {
+      "valor": 254,
+      "fuente": "F1",
+      "cita": "Height: 254 mm (approx.)"
+    },
+    "diametro_exterior_mm": {
+      "valor": 29,
+      "fuente": "F1",
+      "cita": "O.D.: 29 mm (approx.)"
+    },
+    "boca": {
+      "valor": "con pico",
+      "fuente": "F1",
+      "cita": "Top Style: Pourout"
+    },
+    "protector": {
+      "valor": "de plástico, incluido",
+      "fuente": "F1",
+      "cita": "Supplied with plastic bumper guards to reduce accidental breakage.",
+      "nota": "su posición en el cuerpo y su material exacto no están en la ficha"
+    },
+    "graduacion": {
+      "color": "esmalte blanco",
+      "fuente": "F1",
+      "cita": "white enamel graduations"
+    },
+    "base": {
+      "valor": "hexagonal",
+      "fuente": "R1",
+      "nota": "Corning no la describe; ISO (N1) permite «either hexagonal or of other form». Medida entre caras: no encontrada"
+    },
+    "material": {
+      "valor": "vidrio borosilicato",
+      "fuente": "R1",
+      "nota": "la ficha de Corning no lo escribe; ISO pide vidrio de clase hidrolítica HGB3 o mejor (N1)"
+    },
+    "intervalo_graduado": {
+      "valor": "no encontrado para la 3022-100",
+      "nota": "ISO: la marca más baja corresponde a 10 mL o menos (N1); la KIMAX 20024-100 va de 5 a 100 mL (R2). El modelo se gradúa de 10 a 100 mL"
+    },
+    "iso_4788_fila_100mL": {
+      "altura_total_max_mm": 260,
+      "distancia_min_escala_a_boca_mm": 35,
+      "altura_interna_min_a_marca_mas_alta_mm": 145,
+      "error_max_clase_A_mL": 0.5,
+      "error_max_clase_B_mL": 1,
+      "fuente": "N1"
+    },
+    "estabilidad": {
+      "fuente": "N1",
+      "cita": "shall stand vertically without rocking or spinning when placed on a level surface",
+      "nota": "vacía no debe volcarse en una superficie inclinada 15°"
+    },
+    "patron_de_graduacion": {
+      "subdivision": {
+        "valor": "1 mL",
+        "fuente": "N1 (Tabla 1, 100 mL) y F1"
+      },
+      "remision": {
+        "fuente": "N1",
+        "cita": "10.1 Graduation … in accordance with ISO 384:1978, Clause 9, Graduation pattern II in the case of Class A cylinders and Graduation pattern III in the cases of Class B and Type 2"
+      },
+      "lineas": {
+        "fuente": "N2",
+        "cita": "a) every tenth graduation line is a long line; b) there is a medium line midway between two consecutive long lines; c) there are four short lines between consecutive medium and long lines.",
+        "nota": "con división de 1 mL: raya larga cada 10 mL, media cada 5 mL y cuatro cortas entre ellas. Patrón III: cortas de 10–20 % de la circunferencia, medias ≈ 1.5 veces la corta, largas al menos 2 veces"
+      },
+      "numeracion": {
+        "valor": "cada 10 mL (en cada raya larga)",
+        "fuente": "inferencia",
+        "nota": "ISO 4788:2005 no trae tabla propia de numeración: remite a ISO 384 («10.2 Figuring shall be in accordance with ISO 384:1978, 10.4»), y esa cláusula no está en las muestras gratuitas. La edición de 1980 dice (fragmento) que se numera cada raya larga. Raya larga cada 10 mL + número en cada raya larga = número cada 10 mL. Sin cita textual"
+      },
+      "verificacion_del_modelo": {
+        "fecha": "2026-12-07",
+        "resultado": "El modelo cumple: 91 rayas de 10 a 100 mL cada 1 mL; largas cada 10 (23 % de la circunferencia), medias cada 5 (17 %) y cortas (11 %); números 10, 20 … 100. El origen del nodo probeta_menisco es el punto más bajo de la curva y coincide con la altura de la raya del volumen: se lee abajo de la curva"
+      }
+    }
   },
   "lectura": {
-    "menisco": { "fuente": "T1", "cita": "hay que cerciorarse que los ojos estén a la altura del menisco y se lee el volumen tomando como base la línea que está directamente debajo del menisco" },
-    "norma": { "fuente": "N1", "cita": "the plane of the top edge of the graduation line is horizontally tangential to the lowest point of the meniscus, the line of sight being in the same plane." },
-    "punto_bajo": { "fuente": "T2", "cita": "La lectura se hace en el punto más bajo del menisco" },
-    "precision": { "fuente": "T1", "cita": "en una probeta de 100 ml. solo podemos tener una precisión de aproximadamente 1 ml" },
-    "ojos": { "fuente": "T3", "cita": "El menisco del agua debe quedar tangente a la marca… sus ojos estén a la misma altura del nivel del líquido" },
-    "desplazamiento": { "fuente": "T1", "cita": "Colocar 20 ml de agua en una probeta graduada… Introducir completamente el sólido… anotar el volumen de agua que ha sido desplazado" }
+    "menisco": {
+      "fuente": "T1",
+      "cita": "hay que cerciorarse que los ojos estén a la altura del menisco y se lee el volumen tomando como base la línea que está directamente debajo del menisco"
+    },
+    "norma": {
+      "fuente": "N1",
+      "cita": "the plane of the top edge of the graduation line is horizontally tangential to the lowest point of the meniscus, the line of sight being in the same plane."
+    },
+    "punto_bajo": {
+      "fuente": "T2",
+      "cita": "La lectura se hace en el punto más bajo del menisco"
+    },
+    "precision": {
+      "fuente": "T1",
+      "cita": "en una probeta de 100 ml. solo podemos tener una precisión de aproximadamente 1 ml"
+    },
+    "ojos": {
+      "fuente": "T3",
+      "cita": "El menisco del agua debe quedar tangente a la marca… sus ojos estén a la misma altura del nivel del líquido"
+    },
+    "desplazamiento": {
+      "fuente": "T1",
+      "cita": "Colocar 20 ml de agua en una probeta graduada… Introducir completamente el sólido… anotar el volumen de agua que ha sido desplazado"
+    }
   },
   "partes": [
-    { "id": "probeta_cuerpo", "es": "Cuerpo (tubo de vidrio con pico)", "en": "Cylinder body with pourout / spout", "fuente": "F1, N1" },
-    { "id": "probeta_escala", "es": "Escala (graduación)", "en": "Graduation lines", "fuente": "F1, N1" },
-    { "id": "probeta_base", "es": "Base hexagonal", "en": "Hexagonal base", "fuente": "N1, R1" },
-    { "id": "probeta_protector", "es": "Protector de plástico", "en": "Bumper guard", "fuente": "F1" },
-    { "id": "probeta_liquido", "es": "Líquido", "en": "Liquid", "fuente": "—" },
-    { "id": "probeta_menisco", "es": "Menisco", "en": "Meniscus", "fuente": "T1, N1" }
+    {
+      "id": "probeta_cuerpo",
+      "es": "Cuerpo (tubo de vidrio con pico)",
+      "en": "Cylinder body with pourout / spout",
+      "fuente": "F1, N1"
+    },
+    {
+      "id": "probeta_escala",
+      "es": "Escala (graduación)",
+      "en": "Graduation lines",
+      "fuente": "F1, N1"
+    },
+    {
+      "id": "probeta_base",
+      "es": "Base hexagonal",
+      "en": "Hexagonal base",
+      "fuente": "N1, R1"
+    },
+    {
+      "id": "probeta_protector",
+      "es": "Protector de plástico",
+      "en": "Bumper guard",
+      "fuente": "F1"
+    },
+    {
+      "id": "probeta_liquido",
+      "es": "Líquido",
+      "en": "Liquid",
+      "fuente": "—"
+    },
+    {
+      "id": "probeta_menisco",
+      "es": "Menisco",
+      "en": "Meniscus",
+      "fuente": "T1, N1"
+    }
   ],
   "cuidado": {
     "con_fuente": [
-      { "texto": "El protector de plástico reduce las roturas si la probeta se cae de lado.", "fuente": "F1" },
-      { "texto": "Un calentamiento irregular o un cambio brusco de temperatura puede romper el vidrio.", "fuente": "T2", "cita": "un calentamiento irregular o un cambio brusco de temperatura provoca tensiones térmicas que pueden conducir a la rotura del vidrio" },
-      { "texto": "Debe quedar de pie, sin bailar, sobre una superficie plana.", "fuente": "N1" }
+      {
+        "texto": "El protector de plástico reduce las roturas si la probeta se cae de lado.",
+        "fuente": "F1"
+      },
+      {
+        "texto": "Un calentamiento irregular o un cambio brusco de temperatura puede romper el vidrio.",
+        "fuente": "T2",
+        "cita": "un calentamiento irregular o un cambio brusco de temperatura provoca tensiones térmicas que pueden conducir a la rotura del vidrio"
+      },
+      {
+        "texto": "Debe quedar de pie, sin bailar, sobre una superficie plana.",
+        "fuente": "N1"
+      }
     ],
     "practica_habitual_sin_cita": [
       "No calentarla a la flama.",
@@ -73,15 +260,48 @@
   },
   "modelo_3d": {
     "nota": "«dato» = viene de una fuente; «estimado» = elegido para el modelo, a confirmar midiendo una probeta real.",
-    "altura_m": { "valor": 0.254, "tipo": "dato" },
-    "diametro_exterior_m": { "valor": 0.029, "tipo": "dato" },
-    "grosor_de_pared_m": { "valor": 0.0016, "tipo": "estimado" },
-    "diametro_interior_m": { "valor": 0.0258, "tipo": "estimado" },
-    "mm_por_mL": { "valor": 1.913, "tipo": "deducido", "nota": "1 mL = 1 cm³ entre el área interior (π × 12.9² mm²). Queda entre la cota mínima de ISO (1.45 mm/mL) y la máxima geométrica (≈ 2.2 mm/mL). Para darlo como dato: medir con regla de la marca de 10 a la de 100 y dividir entre 90" },
-    "fondo_interior_m": { "valor": 0.012, "tipo": "estimado" },
-    "marca_de_100_m": { "valor": 0.2033, "tipo": "deducido", "nota": "quedan 50.7 mm libres hasta la boca (ISO pide al menos 35)" },
-    "base_entre_caras_m": { "valor": 0.062, "tipo": "estimado" },
-    "protector": { "valor": "anillo hexagonal a 230–239 mm de altura", "tipo": "estimado" },
-    "leyenda": { "valor": "«100 mL», «TC 20 °C», «± 1 mL»", "tipo": "deducido", "nota": "ninguna fuente describe la leyenda impresa; se arma con los datos de la ficha (capacidad, para contener, tolerancia)" }
+    "altura_m": {
+      "valor": 0.254,
+      "tipo": "dato"
+    },
+    "diametro_exterior_m": {
+      "valor": 0.029,
+      "tipo": "dato"
+    },
+    "grosor_de_pared_m": {
+      "valor": 0.0016,
+      "tipo": "estimado"
+    },
+    "diametro_interior_m": {
+      "valor": 0.0258,
+      "tipo": "estimado"
+    },
+    "mm_por_mL": {
+      "valor": 1.913,
+      "tipo": "deducido",
+      "nota": "1 mL = 1 cm³ entre el área interior (π × 12.9² mm²). Queda entre la cota mínima de ISO (1.45 mm/mL) y la máxima geométrica (≈ 2.2 mm/mL). Para darlo como dato: medir con regla de la marca de 10 a la de 100 y dividir entre 90"
+    },
+    "fondo_interior_m": {
+      "valor": 0.012,
+      "tipo": "estimado"
+    },
+    "marca_de_100_m": {
+      "valor": 0.2033,
+      "tipo": "deducido",
+      "nota": "quedan 50.7 mm libres hasta la boca (ISO pide al menos 35)"
+    },
+    "base_entre_caras_m": {
+      "valor": 0.062,
+      "tipo": "estimado"
+    },
+    "protector": {
+      "valor": "anillo hexagonal a 230–239 mm de altura",
+      "tipo": "estimado"
+    },
+    "leyenda": {
+      "valor": "«100 mL», «TC 20 °C», «± 1 mL»",
+      "tipo": "deducido",
+      "nota": "ninguna fuente describe la leyenda impresa; se arma con los datos de la ficha (capacidad, para contener, tolerancia)"
+    }
   }
 }

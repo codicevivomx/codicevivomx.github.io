@@ -106,14 +106,14 @@ def hacer_escala():
     quads = []
     for ml in range(10, 101):
         if ml % 10 == 0:
-            quads += arco(z_de(ml), math.radians(36), 0.00050, r)
+            quads += arco(z_de(ml), math.radians(42), 0.00050, r)        # larga: ≥ 2 × la corta (ISO 384, patrón III)
         elif ml % 5 == 0:
-            quads += arco(z_de(ml), math.radians(24), 0.00038, r)
+            quads += arco(z_de(ml), math.radians(30), 0.00038, r)        # media: ≈ 1.5 × la corta
         else:
-            quads += arco(z_de(ml), math.radians(15), 0.00032, r)
+            quads += arco(z_de(ml), math.radians(20), 0.00032, r)        # corta: 11 % de la circunferencia (ISO: 10–20 %)
     obs = [c.cuadros("rayas", quads, M["grabado_blanco"])]
     for ml in range(10, 101, 10):                               # números a la derecha de cada raya de 10
-        obs.append(c.grabado_cilindro(f"n_{ml}", str(ml), 0.0046, R, FRENTE_PHI + math.radians(58), z_de(ml) + 0.0002,
+        obs.append(c.grabado_cilindro(f"n_{ml}", str(ml), 0.0046, R, FRENTE_PHI + math.radians(64), z_de(ml) + 0.0002,
                                       Matrix.Identity(4), M["grabado_blanco"]))
     for txt, z, alto in (("100 mL", 0.2228, 0.0044), ("TC 20 °C", 0.2166, 0.0034), ("± 1 mL", 0.2112, 0.0034)):
         obs.append(c.grabado_cilindro("ley_" + txt, txt, alto, R, FRENTE_PHI, z, Matrix.Identity(4), M["grabado_blanco"]))
