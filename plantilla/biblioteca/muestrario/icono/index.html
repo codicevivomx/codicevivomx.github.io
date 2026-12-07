@@ -38,7 +38,7 @@ import { OPCIONES } from "./formas.mjs";
 document.getElementById("opciones").innerHTML = OPCIONES.map((o) => `
   <section class="opcion">
     <h2><span>${o.id}.</span> ${o.nombre}</h2>
-    ${o.id === 2 ? '<p class="uso">Base de la A con ala (ver ala.html).</p>' : '<p class="uso">&nbsp;</p>'}
+    ${o.id === 2 ? '<p class="uso">&nbsp;</p>' : '<p class="uso">&nbsp;</p>'}
     <div><div class="tira clara"><div class="pestana"><img src="opcion-${o.id}-16.png" alt="">Amoxtli · Biblioteca</div></div>
     <div class="tira oscura"><div class="pestana"><img src="opcion-${o.id}-16.png" alt="">Amoxtli · Biblioteca</div></div></div>
     <div class="tamanos">

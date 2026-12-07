@@ -6,8 +6,8 @@
 <title>Amoxtli · ícono: A con ala</title>
 <link rel="icon" href="ala-32.png" type="image/png">
 <style>
-@font-face { font-family: "Unbounded"; src: url("../../../../assets/fuentes/unbounded-latin.woff2") format("woff2"); font-weight: 200 900; }
-@font-face { font-family: "Hanken Grotesk"; src: url("../../../../assets/fuentes/hanken-grotesk-latin.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Unbounded"; src: url("../../../../../assets/fuentes/unbounded-latin.woff2") format("woff2"); font-weight: 200 900; }
+@font-face { font-family: "Hanken Grotesk"; src: url("../../../../../assets/fuentes/hanken-grotesk-latin.woff2") format("woff2"); font-weight: 100 900; }
 * { box-sizing: border-box; }
 body { margin: 0; padding: 32px; font: 16px/1.45 "Hanken Grotesk", system-ui, sans-serif; color: #111318; background: #fff; }
 h1 { font: 600 26px/1.1 "Unbounded", sans-serif; letter-spacing: -.05em; margin: 0 0 6px; }
@@ -31,16 +31,16 @@ h1 { font: 600 26px/1.1 "Unbounded", sans-serif; letter-spacing: -.05em; margin:
 </style>
 </head>
 <body>
-<h1>A con ala</h1>
+<h1>A con ala (descartada)</h1>
 <p class="nota">La A blanca sobre grana, de una pieza y con patas de curvatura ligera. La pata derecha es el cañón de un ala: por fuera le salen plumas redondeadas que crecen de la punta al pie y se enciman un poco. A 16 px lleva 3 plumas; a 32 px, 4; a 180 px y en el SVG, 5 con su nervio. Pestaña clara y oscura a 16 px (tamaño real), con lupa ×6, y en grande. Logo en SVG: <code>ala.svg</code>.</p>
 <div class="opciones" id="opciones"></div>
 <script type="module">
-import { ALA as BARBAS } from "./formas.mjs";
+import { ALA as BARBAS } from "../formas.mjs";
 const uso = new URLSearchParams(location.search).get("uso") || "ala";
 document.getElementById("opciones").innerHTML = `
   <section class="opcion">
     <h2>${BARBAS.nombre}</h2>
-    ${uso === "ala" ? '<p class="uso">En uso hoy en la Biblioteca.</p>' : '<p class="uso">&nbsp;</p>'}
+    ${uso === "ala" ? '<p class="uso">&nbsp;</p>' : '<p class="uso">&nbsp;</p>'}
     <div><div class="tira clara"><div class="pestana"><img src="ala-16.png" alt="">Amoxtli · Biblioteca</div></div>
     <div class="tira oscura"><div class="pestana"><img src="ala-16.png" alt="">Amoxtli · Biblioteca</div></div></div>
     <div class="tamanos">

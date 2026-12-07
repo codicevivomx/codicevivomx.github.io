@@ -88,3 +88,46 @@ export const ALA = {
   medio: ala({ n: 4, t1: 0.16, t2: 0.86, l1: 3.4, l2: 10, w1: 4.6, w2: 5.6, filete: 0.9 }),                                      // 32 px
   completo: ala({ n: 5, t1: 0.13, t2: 0.88, l1: 2.8, l2: 10, w1: 3.8, w2: 4.8, filete: 0.5, nervio: 0.28 }),                     // 180 px y SVG
 };
+
+// ── A-quetzal (en uso) ──────────────────────────────────────────────────────────────────────────────────────────
+// Según el dibujo de Gato: la pata izquierda es un trazo recto y sólido; la derecha no existe como línea, la forman
+// plumas largas de cola de quetzal que nacen todas de la punta de la A y se curvan hacia afuera y abajo, en abanico.
+// La que hace de pata baja hasta el pie; las demás se despegan cada vez más arriba y son más cortas. Una barra corta
+// une la pata izquierda con esa primera pluma. Todo es una sola silueta, de trazo grueso que adelgaza poco. Sin color.
+// Cada pluma: a = ángulo con que sale (grados desde la vertical, hacia afuera), l = largo. Las cortas salen más
+// abiertas y se enroscan más; grosor g1 en la base y g2 en la punta, que es redonda.
+const NACE = [15.4, 5.6];                                              // todas las plumas nacen aquí, dentro de la punta
+const quetzal = ({ plumas, g1, g2, pata, barra, margen = 3 }) => (fondo, tinta) => {
+  const r = (v) => +v.toFixed(2), M = 36, polis = [], rad = Math.PI / 180, hacia = (g, d) => [Math.sin(g * rad) * d, Math.cos(g * rad) * d];
+  const curva = ({ a, l }, j) => {
+    const giro = 20 + 3 * j, fin = a + 64 + 5 * j, u = hacia(a, l * 0.45), v = hacia(a + giro, l * 0.85), w = hacia(fin, l * 0.3);
+    const p3 = [NACE[0] + v[0], NACE[1] + v[1]];
+    return [NACE, [NACE[0] + u[0], NACE[1] + u[1]], [p3[0] - w[0], p3[1] - w[1]], p3];
+  };
+  const en = ([p, q, s, d], t) => [0, 1].map((i) => (1 - t) ** 3 * p[i] + 3 * (1 - t) ** 2 * t * q[i] + 3 * (1 - t) * t * t * s[i] + t ** 3 * d[i]);
+  const cinta = (c) => {
+    const un = [], otro = []; let nx = 0, ny = 0, px = 0, py = 0;
+    for (let k = 0; k <= M; k++) {
+      const t = k / M, [x, y] = en(c, t), [xa, ya] = en(c, Math.max(t - 0.01, 0)), [xb, yb] = en(c, Math.min(t + 0.01, 1)), l = Math.hypot(xb - xa, yb - ya), h = (g1 + (g2 - g1) * t) / 2;
+      nx = -(yb - ya) / l; ny = (xb - xa) / l; px = x; py = y;
+      un.push([x + nx * h, y + ny * h]); otro.unshift([x - nx * h, y - ny * h]);
+    }
+    const punta = []; for (let k = 1; k < 8; k++) { const q = Math.PI * k / 8, h = g2 / 2; punta.push([px + h * (nx * Math.cos(q) + ny * Math.sin(q)), py + h * (ny * Math.cos(q) - nx * Math.sin(q))]); }
+    return [...un, ...punta, ...otro];
+  };
+  const curvas = plumas.map(curva), [yb1, yb2] = barra;
+  let xb = 0; for (let k = 0; k <= 200; k++) { const [x, y] = en(curvas[0], k / 200); if (y <= (yb1 + yb2) / 2) xb = x; }      // la barra llega hasta la primera pluma
+  const xp = (y) => 12.4 - (y - 4.5) * 8.8 / 23;                                                                               // borde exterior de la pata izquierda
+  polis.push([[12.4, 4.5], [12.4 + pata + 1.4, 4.5], [12.4 + pata + 1.1, 7.2], [12.4 + pata - 1, 7.2], [3.6 + pata, 27.5], [3.6, 27.5]]);   // pata izquierda, con la punta de la A
+  polis.push([[xp(yb1) + pata - 1, yb1], [xb, yb1], [xb + 0.8, yb2], [xp(yb2) + pata - 1, yb2]]);                              // barra corta
+  for (const c of curvas) polis.push(cinta(c));
+  const xs = polis.flat().map((p) => p[0]), ys = polis.flat().map((p) => p[1]), x1 = Math.min(...xs), x2 = Math.max(...xs), y1 = Math.min(...ys), y2 = Math.max(...ys);
+  const e = Math.min((32 - 2 * margen) / (x2 - x1), (32 - 2 * margen) / (y2 - y1)), tx = 16 - e * (x1 + x2) / 2, ty = 16 - e * (y1 + y2) / 2;
+  return svg(fondo, `<g fill="${tinta}" transform="translate(${r(tx)} ${r(ty)}) scale(${r(e)})">${polis.map((p) => `<polygon points="${p.map(([x, y]) => `${r(x)},${r(y)}`).join(" ")}"/>`).join("")}</g>`);
+};
+const Q_COMPLETO = quetzal({ g1: 2.5, g2: 1.7, pata: 3.4, barra: [18, 20.6], plumas: [{ a: 10, l: 31.5 }, { a: 20, l: 26.5 }, { a: 30, l: 22 }, { a: 40, l: 17.5 }, { a: 50, l: 13.5 }] });
+const Q_CHICO = quetzal({ g1: 3.6, g2: 2.8, pata: 4.6, barra: [17.6, 21], margen: 1.6, plumas: [{ a: 10, l: 31.5 }, { a: 29, l: 23 }, { a: 48, l: 15.5 }] });
+export const QUETZAL = [
+  { id: "oscuro", nombre: "A-quetzal blanca sobre tinta", chico: Q_CHICO(TINTA, "#fff"), completo: Q_COMPLETO(TINTA, "#fff") },
+  { id: "claro", nombre: "A-quetzal en tinta sobre blanco", chico: Q_CHICO("#fff", TINTA), completo: Q_COMPLETO("#fff", TINTA) },
+];
