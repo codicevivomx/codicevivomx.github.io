@@ -1,0 +1,85 @@
+{
+  "id": "balanza",
+  "nombre": "Balanza granataria de triple brazo",
+  "consultado": "2026-12-06",
+  "modelo_de_referencia": {
+    "fabricante": "OHAUS",
+    "modelo": "Triple Beam 750-S0 (serie 700, métrica, platillo fijo de acero inoxidable)",
+    "por_que": "Es la balanza de triple brazo clásica de laboratorio escolar; la ficha y el manual bilingüe del fabricante cubren este modelo. En México se vende además un equivalente genérico con las mismas capacidades (Velab VE-2610).",
+    "nota_marca": "El modelo 3D no lleva marca ni logotipo (arte propio); solo los datos son del instrumento real."
+  },
+  "fuentes": {
+    "F1": { "tipo": "fabricante", "titulo": "OHAUS, ficha «Triple Beam Mechanical Balances» 80774286_B", "url": "https://assets.testequity.com/te1/Documents/pdf/Ohaus/Ohaus_750-S0_Scale_DataSheet_0826_v2.pdf" },
+    "F2": { "tipo": "fabricante", "titulo": "OHAUS, manual «Triple Beam Balance / Balanza de Triple Brazo», P/N 3258-00 A (2005), inglés y español", "url": "https://assets.testequity.com/te1/Documents/pdf/Ohaus/Ohaus_750-S0_Scale_Manual_0826.pdf" },
+    "T1": { "tipo": "tercero (fabricante del equivalente genérico)", "titulo": "Velab, ficha VE-2610 MX «Báscula granataria de triple brazo»", "url": "https://cdn.shopify.com/s/files/1/1618/8597/files/VE-2610_MX.pdf" },
+    "T2": { "tipo": "tercero (universidad)", "titulo": "SMU Physics, «Triple beam balance»", "url": "https://www.physics.smu.edu/scalise/apparatus/triplebeam/" },
+    "T3": { "tipo": "tercero", "titulo": "Wikipedia (EN), «Triple beam balance»", "url": "https://en.wikipedia.org/wiki/Triple_beam_balance" },
+    "T4": { "tipo": "tercero", "titulo": "Lifeder, «Balanza granataria»", "url": "https://www.lifeder.com/balanza-granataria/" },
+    "T5": { "tipo": "tercero (distribuidor, visto solo en extracto de búsqueda; página no abierta)", "titulo": "San Diego Scale, OHAUS 750-S0", "url": "https://sandiegoscale.com/products/ohaus-750-s0-triple-beam-700-series-balance-610-g-capacity-0-1-g-readability" }
+  },
+  "especificaciones": {
+    "capacidad_g": { "valor": 610, "con_pesas_adicionales": 2610, "fuente": "F2", "cita": "Capacidad: Con juego de pesas 2610g / Sin juego de pesas 610g" },
+    "legibilidad_g": { "valor": 0.1, "fuente": "F2", "cita": "Lectura 0.1g" },
+    "brazos": {
+      "orden": "de adelante hacia atrás: delantero, central, trasero; escalonados (el trasero queda más alto)",
+      "delantero": { "rango_g": [0, 10], "division_g": 0.1, "muescas": false, "fuente": "F2", "cita": "Brazo delantero 10g x 0.1g" },
+      "central": { "rango_g": [0, 500], "division_g": 100, "muescas": true, "fuente": "F2", "cita": "Brazo central 500g x 100g" },
+      "trasero": { "rango_g": [0, 100], "division_g": 10, "muescas": true, "fuente": "F2", "cita": "Brazo trasero 100g x 10g" },
+      "sin_muescas_delantero": { "fuente": "T2", "cita": "The beam in front is not notched; the slider can move anywhere along the beam." },
+      "escalonados": { "fuente": "F1", "cita": "Notched and tiered beams… positive poise positioning" }
+    },
+    "error_de_lectura_g": { "valor": 0.05, "fuente": "T2", "cita": "the reading error is 0.05 gram", "nota": "se puede estimar media división" },
+    "platillo": { "diametro_mm": 152, "material": "acero inoxidable", "fuente": "F2", "cita": "Platillo de balanza, de acero inoxidable, 15.2 cm de diámetro" },
+    "dimensiones_mm": {
+      "largo": 451, "ancho": 168, "alto": 161,
+      "fuente": "T5",
+      "nota": "La ficha del fabricante (F1) da una sola cifra para toda la serie: 45.7 × 30.5 × 22.9 cm (incluye modelos con cuchara de 30.5 cm). Para el 750-S0 se usa la del distribuidor (168 × 451 × 161 mm), que coincide en el largo. El genérico Velab mide 470 × 150 × 180 mm (T1). DUDA: confirmar ancho y alto con una balanza real de la escuela."
+    },
+    "peso_kg": { "valor": 3.2, "fuente": "F1" },
+    "amortiguacion": { "tipo": "magnética (aleta de aluminio entre imanes)", "fuente": "F2", "cita": "acelera el pesaje, haciendo que el brazo llegue al reposo en forma rápida sin afectar ni la sensibilidad ni la exactitud" },
+    "pesas_adicionales": {
+      "juego": "dos de 1000 g y una de 500 g (accesorio 707-00, se vende aparte)",
+      "donde": "se cuelgan de los pivotes del extremo derecho del brazo",
+      "fuente": "F2",
+      "masa_real_generico": { "valor": "295 g la de «1 kg» y 147.5 g la de «500 g»", "fuente": "T1", "nota": "pesan menos que su valor nominal por la palanca: relación ≈ 3.39" }
+    },
+    "ambiente_generico": { "temperatura_C": [10, 40], "estabilizacion_s": 2, "fuente": "T1" }
+  },
+  "partes": [
+    { "id": "balanza_platillo", "es": "Platillo", "en": "Scale plate / platform", "fuente": "F2" },
+    { "id": "balanza_soporte_platillo", "es": "Soporte del platillo", "en": "Platform support", "fuente": "F2 (dibujo de partes)" },
+    { "id": "balanza_brazo", "es": "Brazos (delantero, central y trasero)", "en": "Beams (front, center, rear)", "fuente": "F2" },
+    { "id": "balanza_jinete_500g", "es": "Pesa corrediza de 500 g (jinetillo)", "en": "500 g poise", "fuente": "F2; «jinetillo» y «caballete» son nombres de uso escolar (T4)" },
+    { "id": "balanza_jinete_100g", "es": "Pesa corrediza de 100 g (jinetillo)", "en": "100 g poise", "fuente": "F2" },
+    { "id": "balanza_jinete_10g", "es": "Pesa corrediza de 10 g (jinetillo)", "en": "10 g poise (slider)", "fuente": "F2" },
+    { "id": "balanza_tornillo_cero", "es": "Perilla de ajuste a cero", "en": "Knurled knob (zero adjust)", "fuente": "F2", "cita": "ajuste la perilla moleteada que se halla en el extremo izquierdo del brazo" },
+    { "id": "balanza_fiel", "es": "Fiel (indicador)", "en": "Pointer", "fuente": "F2 lo llama «indicador»; «fiel» es el nombre escolar (T4)" },
+    { "id": "balanza_escala_cero", "es": "Marca de cero", "en": "Zero mark", "fuente": "T4 (el manual no le da nombre)" },
+    { "id": "balanza_amortiguador", "es": "Amortiguador magnético", "en": "Magnetic damping (vane and magnets)", "fuente": "F2" },
+    { "id": "balanza_base", "es": "Base", "en": "Base", "fuente": "F2" }
+  ],
+  "uso_segun_manual": {
+    "fuente": "F2",
+    "pasos": [
+      "Colocar la balanza sobre una superficie lisa y plana.",
+      "Con todas las pesas en cero, el indicador debe quedar próximo a cero; para la puesta exacta a cero se ajusta la perilla moleteada del extremo izquierdo del brazo.",
+      "Colocar el espécimen en el centro de la plataforma.",
+      "Mover la pesa de 500 g a la derecha hasta la primera muesca que haga caer el indicador y regresarla una muesca.",
+      "Repetir con la pesa de 100 g.",
+      "Deslizar la pesa de 10 g hasta que el indicador descanse en cero.",
+      "La masa es la suma de las posiciones de las tres pesas, leídas en los brazos graduados."
+    ],
+    "cuidado": "Mantener la balanza limpia; quitar el polvo con una jeringa de aire; nunca lubricar cuchillas ni cojinetes ni dejar que acumulen sustancias extrañas; la garantía excluye el daño por materiales corrosivos.",
+    "no_esta_en_el_manual": "No pesar sustancias directamente sobre el platillo, no pesar objetos calientes, cargarla por la base y regresar las pesas a cero al terminar son buenas prácticas de laboratorio escolar (no vienen en el manual OHAUS)."
+  },
+  "modelo_3d": {
+    "nota": "Cotas elegidas para el modelo. «dato» = viene de una fuente; «estimado» = proporción tomada del dibujo del manual, a confirmar midiendo una balanza real.",
+    "largo_total_m": { "valor": 0.451, "tipo": "dato" },
+    "alto_total_m": { "valor": 0.161, "tipo": "dato" },
+    "diametro_platillo_m": { "valor": 0.152, "tipo": "dato" },
+    "largo_de_escala_m": { "valor": 0.180, "tipo": "estimado", "nota": "las tres escalas miden lo mismo: 1.8 mm por 0.1 g en el brazo delantero, 36 mm por muesca en el central y 18 mm por muesca en el trasero" },
+    "brazo_de_carga_m": { "valor": 0.075, "tipo": "estimado", "nota": "del fulcro a la cuchilla del platillo" },
+    "brazo_de_pivotes_m": { "valor": 0.254, "tipo": "estimado", "nota": "del fulcro a los pivotes de las pesas adicionales; relación 3.39 deducida de las masas reales del genérico (T1)" },
+    "recorrido_del_fiel_grados": { "valor": 1.3, "tipo": "estimado", "nota": "± 1.3°, ≈ ± 6 mm en la punta del fiel, entre los dos topes" }
+  }
+}
