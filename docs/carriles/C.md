@@ -4,9 +4,13 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 - **Rama:** `instrumentos/piezas` (desde main)
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-C`
-- **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/` · puerto 8003
-- **Encargo actual:** tres encargos de noche terminados (6–7 dic): (1) balanza, probeta y mechero; (2) pulido + material de vidrio, separación de mezclas y pH; (3) termómetro y calorímetro
-- **Estado:** 12 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas. Un commit por pieza, **sin push**. Falta la aprobación de Gato (capturas en cada `capturas/`) y confirmar lo marcado como pendiente. Nada se ha probado cargado en la página
+- **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/` · puerto 8003
+- **Encargo actual:** cuarto encargo de noche terminado (7 dic): cápsula, tripié y pinzas para evaporar (con la
+  práctica de separación ajustada y la arena corregida), prisma, espectroscopio, multímetro con circuito sencillo,
+  prensa hidráulica de jeringas y dinamómetro
+- **Estado:** 21 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas. Un commit por
+  pieza, **sin push**. Falta la aprobación de Gato (capturas en cada `capturas/`) y confirmar lo marcado como
+  pendiente. Nada se ha probado cargado en la página
 - **Pedidos al núcleo:** ver «Lo que el kit tendrá que ofrecer». Ninguno bloquea
 
 ## Qué quedó listo
@@ -25,20 +29,29 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
 | Frasco gotero de 30 mL | frasco ámbar DIN 18 | frasco leído; gotero estimado | 28 KB | 5 |
 | Termómetro −10 a 110 °C | Brannan LAB010, 305 × 6.5 mm | ficha del fabricante, leída | 28 KB | 4 |
 | Calorímetro de doble vaso | Eisco PH0454A (sin resistencia) | ficha leída | 44 KB | 8 |
-
+| Cápsula de porcelana de 80 mL | Eisco CH0071C, Ø 80 × 30 mm | ficha leída; espesor de pared ajustado a la masa | 29 KB | 5 |
+| Tripié con tela de alambre | Eisco CH0645A (120 × 210 mm) y tela CH0525A de 125 mm | fichas leídas | 14 KB | 5 |
+| Pinzas para crisol | Eisco CH0729B, 241 mm, con arco | ficha leída (solo el largo; el resto, de la foto) | 33 KB | 6 |
+| Prensa hidráulica de jeringas | montaje escolar; jeringas Norm-Ject de 5 y 20 mL | carta de diámetros del fabricante, leída; soporte y manguera propios | 56 KB | 11 |
+| Dinamómetro de 5 N | Eisco PH0033C, división 0.1 N / 10 g | ficha de distribuidor leída; **medidas estimadas** (la ficha no las da) | 48 KB | 6 |
+| Prisma con caja de luz | Eisco PH0556B, equilátero de 38 mm | ficha de distribuidor leída; índices del vidrio de tabla; dispersión calculada | 29 KB | 8 |
+| Espectroscopio escolar | tubo de cartón, rendija de 0.2 mm, rejilla de 600 líneas/mm | dos guías abiertas leídas (rendija); rejilla del Eisco PH0595 | 54 KB | 8 |
+| Multímetro digital | Steren MUL-005 (disposición) y DT830 (tamaño 139 × 78 × 40 mm) | manuales leídos; posición de perilla y bornes, de la foto | 42 KB | 10 |
+| Circuito sencillo | pila E91, portapilas Keystone 2462, foco #14, interruptor PASCO EM-8815, caimanes Adafruit 1008 | fichas leídas; formas finas estimadas; electrodos de diseño propio | 58 KB | 10 |
 - **Por pieza:** `plantilla/modelos/<id>/` trae `datos.json` (investigación, cada dato con fuente y nivel de evidencia),
   `fuentes/<id>.py`, `<id>.glb`, `portada.webp` y `capturas/`; `plantilla/datos-instrumentos/<id>.json` trae los datos
-  del estándar (§1–§10) y los movimientos. En las 12, ninguna pieza atraviesa a otra (prueba de choques en cada script).
+  del estándar (§1–§10) y los movimientos. En todas, ninguna pieza atraviesa a otra (prueba de choques en cada script).
 - **Sustancias:** `plantilla/datos-instrumentos/sustancias.json` (agua, agua con arena, agua con sal, las tres juntas,
   vinagre, limón, agua jabonosa y ampliación), con color, turbidez, pH y fuente.
-- **Prácticas:** `plantilla/datos-instrumentos/practicas/separar-mezcla.json` (SEP `qui-3`, `qui-4`, `qui-2`, p. 69) y
+- **Prácticas:** `plantilla/datos-instrumentos/practicas/separar-mezcla.json` (SEP `qui-3`, `qui-4`, `qui-2`, p. 69, y
+  `qui-6`, p. 70; ya evapora en cápsula sobre tripié y la toma con pinzas, con `variante_sin_capsula`) y
   `medir-ph.json` (SEP `qui-11`, p. 72, y `qui-2`). Los textos oficiales están copiados sin cambios de
   `plantilla/biblioteca/curriculo.json` del carril B.
 - **Cómo se regenera cualquiera:** `bash plantilla/modelos/balanza/fuentes/exportar.sh <id>` (Blender 5.2 en segundo
   plano + `gltfpack -cc -kn -km -ke`, igual que el microscopio). No hay `.blend` que guardar.
 - **Código común** (en `plantilla/modelos/balanza/fuentes/`): `comun_c.py` (escena NPR, paleta, grabados, prueba de
   choques, exportación con extras `cv_*`), `vidrio_c.py` (recipientes de vidrio, graduaciones a la altura real de cada
-  volumen, molde del líquido) y `ver-glb.mjs` (lista nodos y materiales). Usan el kit sin tocarlo.
+  volumen, molde del líquido, cápsula ajustada a su volumen, vidrio y agua que dejan ver el sedimento) y `ver-glb.mjs` (lista nodos y materiales). Usan el kit sin tocarlo.
 - **Forma de los datos:** `plantilla/datos-instrumentos/README.md`.
 
 ## Pulido del segundo encargo
@@ -52,6 +65,18 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
   altura 137 mm, tubo de 11 mm, entrada de 5/16 in y materiales quedan leídos.
 - **Probeta:** rayas con el patrón de ISO 384 (larga cada 10 mL, media cada 5, cuatro cortas entre ellas, con sus
   largos). El menisco se lee en su punto más bajo (origen del nodo).
+
+## Cuarto encargo (7 dic)
+
+- **Arena gris bajo el agua: corregida.** No era la arena: el azul del agua y el velo del vidrio se pintaban encima.
+  Ahora el agua y el vidrio se vuelven casi transparentes justo donde la vista cruza el sedimento
+  (`sobre_sedimento` y `molde_sobre` en `vidrio_c.py`) y la sombra de la arena es más clara. Solo cambian las
+  capturas del vaso; el `.glb` es el mismo. En la página habrá que aplicar la misma regla (ver pedido 29).
+- **Práctica de separación:** se filtra al segundo vaso, se pasa el filtrado a la cápsula, se evapora sobre el tripié
+  con tela y la cápsula caliente solo se mueve con pinzas. Errores nuevos: tomarla con la mano, descentrarla,
+  evaporar a sequedad con flama alta (salpica), ponerla caliente en la balanza.
+- **Tres agentes en paralelo** investigaron y construyeron óptica, electricidad y fuerza; yo revisé capturas,
+  estructura del `.glb` y datos antes de cada commit.
 
 ## Movimientos (resumen; el detalle con fórmulas está en `movimientos` de cada JSON)
 
@@ -68,7 +93,20 @@ Ejes en three.js (Y arriba). El pivote es el origen del nodo.
 - **Gotero:** la tapa se desenrosca y sube; el bulbo se angosta al apretar; la gota crece y cae.
 - **Termómetro:** la columna se escala (1.583 mm por grado); la cámara sube y baja (paralaje).
 - **Calorímetro:** la tapa sale con tapón y agitador; el agitador sube y baja 45 mm; el vaso interior se saca para pesarlo.
-
+- **Cápsula:** se coloca en mesa, tripié o balanza; se inclina hacia el pico; el líquido se recorta y la sal aparece.
+- **Tripié:** la tela se quita y se pone (se centra sola); el mechero entra entre dos patas; la cápsula apoya en y = 0.2125.
+- **Pinzas:** los dos brazos giran en el remache, cada uno la mitad de la apertura (0–37°) en sentidos opuestos.
+- **Prensa de jeringas:** los dos émbolos se deslizan ligados por el volumen (el grande sube ≈ 1/3.6 de lo que baja el
+  chico); el agua de cada barril se escala; la pesa se pone y se quita del platillo.
+- **Dinamómetro:** el indicador baja 20 mm por newton y el resorte se estira; el ajuste de cero gira (± 3 mm); el
+  cilindro de aluminio se cuelga y se sumerge.
+- **Prisma:** la rendija se abre de 0 a 12 mm; el prisma gira sobre su eje; la pantalla se acerca y se aleja; el interruptor enciende; el abanico y la
+  mancha se colocan con los ángulos de la tabla calculada (rojo–violeta: 1.59°).
+- **Espectroscopio:** el tubo se toma y se apunta a una de tres lámparas; la tapa de la rendija gira ± 90°.
+- **Multímetro:** la perilla gira en 20 encajes de 18°; las clavijas entran y salen de los tres bornes; las puntas
+  van libres; la pantalla la pinta la página (no hay dígitos en el `.glb`).
+- **Circuito:** la navaja del interruptor gira 0–90°; el foco se desenrosca; las pilas salen y se voltean; los
+  caimanes muerden las 8 terminales; los electrodos se cuelgan del vaso. Los cables los dibuja la página.
 ## Decisiones tomadas sin preguntar (modo noche)
 
 1. **Sin marcas** en ningún modelo, y **paleta del microscopio** con un acento coral por pieza.
@@ -84,8 +122,8 @@ Ejes en three.js (Y arriba). El pivote es el origen del nodo.
    la geometría no da los 139 mm «aprox.» de la ficha.
 8. **Soporte:** incluye tela de alambre y una pinza sencilla para el termómetro, que nadie pidió pero el montaje
    necesita. Anillo de 60 mm de interior: el embudo de 75 mm asienta en él.
-9. **Evaporar en vaso, no en cápsula.** La propuesta del carril B usa cápsula de porcelana, tripié y pinzas para
-   crisol; no estaban en el encargo y no se modelaron.
+9. **Evaporar en cápsula** (desde el cuarto encargo), como la ficha del carril B. La variante en vaso quedó como
+   `variante_sin_capsula` en la práctica, por si la escuela no tiene cápsula.
 10. **Tiras de pH:** papel de un solo color por lectura (el escolar típico), no tiras de cuatro zonas. La carta trae
     los 14 números aunque la del fabricante consultado no trae 4, 11 ni 13.
 11. **Termómetro:** de inmersión parcial (76 mm), que es el modelo de la ficha con ese intervalo exacto. Números
@@ -93,10 +131,28 @@ Ejes en three.js (Y arriba). El pivote es el origen del nodo.
 12. **Calorímetro:** doble vaso de aluminio (el que pide la práctica de la Universidad de Sonora), sin resistencia
     eléctrica y con cámara de aire en lugar de forro de unicel. No existe ficha de diseño del carril B para esta pieza.
 13. **Capturas en JPG** y **`docs/temas.md` sin tocar** (se marca al integrar).
-
+14. **Cápsula:** la ficha da 80 mL, Ø 80 y 30 mm de alto; el perfil interior se ajusta por script hasta dar 80 mL al
+    ras. Se dibuja blanca vidriada por dentro y por fuera, con pico.
+15. **Tripié triangular con tela aparte** (no el redondo): es el que tiene ficha con medidas leída.
+16. **Pinzas:** proporciones del arco, las asas y el remache tomadas de la foto del producto; la ficha solo da el largo.
+17. **Prensa de jeringas:** 5 mL contra 20 mL (ventaja ≈ 2.6 con los diámetros leídos, no el 4 «de libro»); el
+    rozamiento de los émbolos va como constante estimada. Se añadió una pesa de 100 g, regla y burbuja de aire como error.
+18. **Dinamómetro:** no estaba en el encargo; se hizo porque la ficha de la prensa lo usa para medir la fuerza. Trae
+    el cilindro de aluminio para Arquímedes.
+19. **Prisma:** va con su caja de luz, rendija corrediza y pantalla en un solo `.glb`; seis colores (sin añil) y el
+    abanico exagerado no: los ángulos son los calculados, por eso la mancha es angosta.
+20. **Espectroscopio:** el casero de tubo de cartón con rejilla de 600 líneas/mm (la variante con CD queda
+    documentada en sus datos), con foco, ahorradora y LED para comparar. El espectro que se ve lo dibuja la página.
+21. **Multímetro:** disposición del modelo escolar más común en México con manual leído; sale con la perilla en OFF
+    y sin tapa de la pila (queda contra la mesa). Cables y dígitos no van en el `.glb`.
+22. **Circuito:** todas las piezas en un solo `.glb`, sueltas; el circuito armado y el foco encendido solo existen
+    en las capturas. Los datos lo describen como grafo (terminales, componentes con su resistencia, dos armados).
+    Se añadieron electrodos para la prueba de conductividad en el vaso de 250 mL.
+23. **La corriente se mide por el borne de 10 A:** con 2 pilas AA y el foco #14 salen ≈ 0.34 A, arriba de la escala
+    de 200 mA (fundiría el fusible). Así quedó la guía.
 ## Dudas y pendientes para Gato
 
-- **Aprobar los 12 modelos** con sus capturas (máximo 3 vueltas por pieza).
+- **Aprobar los 21 modelos** con sus capturas (máximo 3 vueltas por pieza).
 - **Colores de la carta de pH: no son reales.** Ningún fabricante los publica por valor; solo hay intervalos con fuente
   (rojo ≤ 3, naranja-amarillo 4–6, verde 7, azul 8–10, violeta ≥ 11). Los 14 del modelo son una interpolación propia,
   marcada `"verificar": true`. Hay que copiar la carta del envase que use la escuela.
@@ -113,8 +169,18 @@ Ejes en three.js (Y arriba). El pivote es el origen del nodo.
   choque térmico; tolerancia del vaso y del matraz.
 - **Fotos reales** para la vista «real» de cada resultado.
 - **Sin probar en la página:** los `.glb` se revisaron en Blender y por su estructura, no cargados en three.js.
-- **Detalle visual por revisar:** la arena bajo el agua se ve gris en las capturas del vaso (es el azul del líquido
-  encima); en la página dependerá de cómo se dibuje el líquido.
+- **Sin fuente abierta en lo nuevo:** medidas del dinamómetro (largo, diámetro, carrera de 20 mm por newton);
+  rozamiento de los émbolos de la prensa (5.5 N, visto solo en un resumen); proporciones de las pinzas; tipo de
+  vidrio del prisma (se supuso crown); medidas del tubo del espectroscopio, de las lámparas y de la caja de luz.
+- **Electricidad, por decidir o probar:** (a) todas las lecturas esperadas son calculadas, ninguna medida (3.00 V
+  abierto, 2.82 V en el foco, 0.34 A); (b) el foco probablemente **no brilla** con agua con sal (≈ 0.1 A): la
+  conductividad se leería con el multímetro, o se cambia el foco por un led; (c) dos pilas dan ≈ 2.8 V a un foco
+  de 2.47 V: brilla de más; (d) resistencia del filamento en frío y conductividad del agua con sal, sin fuente;
+  (e) solo el aviso de 127 V tiene cita (PROFECO); falta el protocolo de seguridad de la escuela.
+- **Detalles visuales por revisar:** los caimanes quedan 2 mm antes del metal (no «muerden») y no tienen dientes;
+  los rótulos del multímetro no se leen a 400 px; el prisma se ve chico en la vista general.
+- **Medir en la escuela (nuevo):** cápsula (capacidad y diámetro), tripié (alto: el mechero debe caber debajo con su
+  flama), prisma (lado), dinamómetros que haya (capacidad y división), jeringas que se consigan (diámetro interior).
 
 ## Lo que el kit tendrá que ofrecer
 
@@ -169,3 +235,21 @@ Ejes en three.js (Y arriba). El pivote es el origen del nodo.
 27. **Temperatura del líquido** como variable compartida con el termómetro y el calorímetro (calentar, mezclar,
     equilibrio), con el retardo de la lectura.
 28. **Color a través de vidrio de color:** el líquido del gotero se ve por el ámbar del frasco.
+29. **Sedimento visible:** el líquido y el vidrio no deben teñir el sólido del fondo (arena). En las capturas se
+    resolvió bajando su opacidad donde la vista cruza el sedimento; la página necesita una regla equivalente
+    (dibujar el sedimento después, o líquido menos opaco cerca del fondo).
+
+**Para las piezas del cuarto encargo**
+
+30. **Tipos de material nuevos:** `luz` (haz y colores: emisivo, sin sombra, aditivo), `pantalla` (recibe la mancha)
+    y `rejilla` (película tornasol). Hoy se pintarían opacos.
+31. **Variables ligadas entre dos nodos** (los émbolos de la prensa comparten el volumen; los brazos de las pinzas
+    comparten la apertura) y **objetos que se toman con otra pieza** (cápsula con pinzas).
+32. **Resultado dibujado en 2D** junto al 3D: lo que se ve por el espectroscopio (espectro continuo o de líneas) y la
+    pantalla del multímetro, generados con los datos del JSON.
+33. **Clave `constantes`** en los datos (diámetros, índices, ángulos calculados): valores fijos que usan las fórmulas.
+34. **Cables entre nodos:** curvas que la página dibuja de una terminal a otra (caimanes, puntas del multímetro,
+    manguera de la prensa) y que siguen a las piezas al moverlas.
+35. **Circuito como grafo:** saber si el lazo está cerrado y calcular voltaje y corriente en cada componente
+    (ley de Ohm en serie) a partir de `circuito.json`; el multímetro lee de ahí según perilla y bornes.
+36. **Trazo de rayos en 2D** (Snell en las dos caras del prisma y reflexión total) para redibujar haz, abanico y mancha.
