@@ -249,6 +249,41 @@ def molde_sobre(nombre, interior, mat, z_desde, z_hasta, holgura=0.00025, lados=
     return ob
 
 
+# ---------------------------------------------------------------- cápsula de porcelana (la usan capsula.py y tripie.py)
+def perfil_capsula(R, H, pared, fondo, asiento, p, n=18):
+    """Cuenco de superelipse de exponente p (2 = media elipse): devuelve (exterior, interior) para `recipiente`.
+    R = radio exterior en la boca, H = altura, asiento = radio de la parte plana de abajo."""
+    def r_de(z, a, h, z0):
+        return a * (1 - (1 - (z - z0) / (h - z0)) ** p) ** (1 / p)
+
+    ext = [(0.0, 0.0), (asiento, 0.0)]
+    for k in range(1, n + 1):
+        z = H * (k / n) ** 1.6
+        r = r_de(z, R, H, 0.0)
+        if r > asiento + 0.002 and z < H - 0.0009:
+            ext.append((r, z))
+    ext += [(R, H - 0.0009), (R - 0.0006, H)]
+    inte = [(0.0, fondo)]
+    for k in range(1, n + 1):
+        z = fondo + (H - fondo) * (k / n) ** 1.6
+        if z < H - 0.0007:
+            inte.append((r_de(z, R - pared, H, fondo), z))
+    inte += [(R - pared, H - 0.0007), (R - pared + 0.0006, H)]
+    return ext, inte
+
+
+def capsula_ajustada(R, H, pared, fondo, asiento, ml):
+    """Busca el exponente con el que al borde caben `ml` mililitros. Devuelve (exterior, interior, p)."""
+    a, b = 1.3, 4.0
+    for _ in range(40):
+        p = (a + b) / 2
+        if volumen_hasta(perfil_capsula(R, H, pared, fondo, asiento, p)[1], H) * 1e6 < ml:
+            a = p
+        else:
+            b = p
+    return (*perfil_capsula(R, H, pared, fondo, asiento, p), p)
+
+
 def marca(p):
     """Punto invisible para encuadrar un acercamiento."""
     me = bpy.data.meshes.new("marca")

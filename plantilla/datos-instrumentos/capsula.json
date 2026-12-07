@@ -1,0 +1,141 @@
+{
+  "esquema": 1,
+  "id": "capsula",
+  "nombre": "Cápsula de porcelana de 80 mL",
+  "nombre_corto": "Cápsula",
+  "que_mide": "No mide: es el plato de porcelana donde se evapora un líquido para recuperar lo que tenía disuelto.",
+  "modelo": {
+    "glb": "../modelos/capsula/capsula.glb",
+    "portada": "../modelos/capsula/portada.webp",
+    "raiz": "capsula",
+    "prefijo": "capsula_",
+    "investigacion": "../modelos/capsula/datos.json",
+    "referencia": "Eisco CH0071C, 80 mL, Ø 80 × 30 mm, 51 g (sin marca en el modelo)",
+    "colocacion": "el origen es el centro de la base; el pico apunta a −x. Sobre el tripié asienta en y = 0.2125 (centro cerámico de la tela)"
+  },
+
+  "contenido": {
+    "sustancias": "sustancias.json",
+    "inicial": null,
+    "liquido": { "nodo": "capsula_liquido", "como": "es el interior completo: se recorta con un plano horizontal a la altura del nivel y se tapa con un disco; el color sale de la sustancia" },
+    "solidos": [
+      { "nodo": "capsula_sal", "que": "costra de cristales de sal", "como": "aparece al evaporar agua con sal; scale.y = sal_g / 10 (a escala 1 abulta ≈ 8 cm³, unos 10 g de cristales sueltos: estimado)", "verificar": true }
+    ],
+    "nivel_por_volumen": { "unidad": ["mL", "m (y en three.js)"], "tabla": [[0, 0.003], [10, 0.01117], [20, 0.01489], [30, 0.0179], [40, 0.02058], [50, 0.02307], [60, 0.02544], [70, 0.02774], [80, 0.03]], "al_borde_mL": 80 }
+  },
+
+  "sep": {
+    "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6 (SEP, 2024)",
+    "practica": "practicas/separar-mezcla.json (ahí están los contenidos y procesos oficiales: qui-3, qui-4, qui-6 y qui-2)"
+  },
+
+  "variables": [
+    { "id": "volumen", "nombre": "Líquido en la cápsula", "unidad": "mL", "min": 0, "max": 80, "paso": 1, "inicial": 0 },
+    { "id": "sustancia", "nombre": "Qué contiene", "tipo": "estado", "valores": "id de sustancias.json", "inicial": null },
+    { "id": "sal_g", "nombre": "Sal disuelta o ya en cristales", "unidad": "g", "min": 0, "max": 25, "inicial": 0 },
+    { "id": "temperatura", "nombre": "Temperatura de la cápsula", "unidad": "°C", "min": 20, "max": 300, "inicial": 20 },
+    { "id": "donde", "nombre": "Dónde está", "tipo": "estado", "valores": ["mesa", "tripie", "en_las_pinzas", "balanza"], "inicial": "mesa" },
+    { "id": "inclinacion", "nombre": "Inclinación", "unidad": "grados", "min": 0, "max": 100, "inicial": 0 }
+  ],
+  "derivadas": [
+    { "id": "nivel_y", "formula": "interpolar nivel_por_volumen(volumen)" },
+    { "id": "llena_de_mas", "formula": "volumen > 53", "nota": "dos tercios de 80 mL: al hervir, más que eso se derrama" },
+    { "id": "hirviendo", "formula": "temperatura >= 100 y volumen > 0", "nota": "a nivel del mar; en lugares altos hierve antes (Ciudad de México, cerca de 93 °C)", "verificar": true },
+    { "id": "casi_seca", "formula": "volumen < 5 y sal_g > 0", "nota": "aquí la sal empieza a brincar si la flama sigue alta" },
+    { "id": "caliente", "formula": "temperatura > 50", "nota": "la porcelana caliente se ve igual que la fría" },
+    { "id": "masa_total_g", "formula": "51 + volumen × 1.0 + sal_g (si ya no hay agua: 51 + sal_g)", "nota": "51 g es la masa de la cápsula vacía de la ficha; pesa la tuya antes de empezar" }
+  ],
+
+  "partes": [
+    { "nodo": "capsula_cuerpo", "nombre": "Cápsula", "para_que": "Plato de porcelana que aguanta la flama: ahí se evapora el líquido.", "como": "Va sobre la tela de alambre del tripié, nunca directo en la flama.", "error": "Llenarla hasta el borde: al hervir se derrama." },
+    { "nodo": "capsula_cuerpo", "id_ficha": "pico", "nombre": "Pico", "para_que": "Deja verter sin escurrir.", "como": "Vierte por el pico, despacio.", "error": "Verter por otro lado: el líquido escurre por fuera.", "punto": [-0.046, 0.030, 0.0] },
+    { "nodo": "capsula_cuerpo", "id_ficha": "base", "nombre": "Base sin esmalte", "para_que": "La única parte mate: ahí asienta sobre la tela.", "como": "Revísala: una cápsula estrellada no se calienta.", "error": "Ponerla mojada por fuera sobre la flama: puede estrellarse.", "punto": [0.0, 0.0, 0.0] },
+    { "nodo": "capsula_liquido", "nombre": "Filtrado", "para_que": "Agua con sal disuelta: se ve transparente, pero la sal ahí está.", "como": "Al calentar, el agua se va como vapor y la sal se queda.", "error": "Creer que es agua pura porque es transparente." },
+    { "nodo": "capsula_sal", "nombre": "Sal recuperada", "para_que": "Los cristales que quedan al irse el agua.", "como": "Deja que el último poco de agua se seque solo, con el mechero apagado.", "error": "Seguir con flama alta hasta secar: la sal brinca fuera." }
+  ],
+
+  "controles": [
+    { "id": "servir", "nodo": "capsula_cuerpo", "variable": "volumen", "gesto": "verter el filtrado desde el vaso, por su pico", "alternativo": "botón «Pasar el filtrado»", "sonido": "chorro corto" },
+    { "id": "mover", "nodo": "capsula (raíz)", "variable": "donde", "gesto": "arrastrarla al tripié, a la mesa o a la balanza (si está caliente, solo con las pinzas)", "alternativo": "botones «Al tripié», «A la mesa», «A la balanza»", "sonido": "porcelana que asienta", "vibra_ms": 15 },
+    { "id": "verter", "nodo": "capsula (raíz)", "variable": "inclinacion", "gesto": "arrastrar el borde para inclinarla hacia el pico", "alternativo": "deslizador «Inclinar»", "sonido": "chorro" }
+  ],
+
+  "movimientos": [
+    { "nodo": "capsula (raíz)", "tipo": "colocar", "rango": "mesa (y = 0), tripié (y = 0.2125, al centro de la tela) o platillo de la balanza", "nota": "con temperatura > 50 °C solo se mueve si las pinzas la tienen tomada" },
+    { "nodo": "capsula (raíz)", "tipo": "girar", "eje_three": "z", "pivote": "borde de la base del lado del pico", "rango": "0° a 100° hacia el pico", "topes": "0° y 100°" },
+    { "nodo": "capsula_liquido", "tipo": "recortar", "eje_three": "y (del mundo)", "rango": "plano de corte en nivel_y", "topes": "0.003 (fondo) y 0.030 (borde)", "nota": "al evaporar, el volumen baja según el calor del mechero; burbujas y vapor los pone la página" },
+    { "nodo": "capsula_sal", "tipo": "aparecer y escalar", "eje_three": "y", "pivote": "fondo interior", "rango": "opacidad de 0 a 1 mientras el volumen baja de 10 a 0 mL; scale.y = sal_g / 10", "nota": "si no había sal disuelta, no aparece" }
+  ],
+
+  "guia": [
+    { "id": "revisar", "texto": "Revisa que la cápsula esté limpia, seca y sin grietas.", "apunta": "capsula_cuerpo", "se_cumple": "revisada en modo Conocer" },
+    { "id": "pesar_vacia", "texto": "Pésala vacía y anota su masa.", "apunta": "capsula_cuerpo", "se_cumple": "donde == balanza y lectura anotada (± 0.1 g)" },
+    { "id": "servir", "texto": "Pasa el filtrado. No la llenes más de dos tercios.", "apunta": "capsula_liquido", "se_cumple": "volumen > 0 y volumen <= 53" },
+    { "id": "al_tripie", "texto": "Ponla al centro de la tela, sobre el tripié.", "apunta": "capsula_cuerpo", "se_cumple": "donde == tripie" },
+    { "id": "retirar", "texto": "Cuando la sal empiece a brincar, apaga. Deja que se seque sola.", "apunta": "capsula_sal", "se_cumple": "mechero apagado con volumen entre 1 y 5 mL" },
+    { "id": "enfriar", "texto": "Si hay que moverla caliente, tómala del borde con las pinzas.", "apunta": "capsula_cuerpo", "se_cumple": "movida con pinzas o temperatura < 50" },
+    { "id": "pesar_final", "texto": "Ya fría, pésala con la sal y resta la masa de la cápsula.", "apunta": "capsula_sal", "se_cumple": "temperatura < 40 y donde == balanza" }
+  ],
+
+  "cuidado": {
+    "antes": [
+      { "texto": "Revisa que no tenga grietas ni esté despostillada.", "se_cumple": "revisada en modo Conocer" },
+      { "texto": "Sécala por fuera antes de calentar.", "se_cumple": "seca" }
+    ],
+    "despues": [
+      { "texto": "Déjala enfriar sobre la tela, no sobre la mesa fría.", "se_cumple": "temperatura < 40" },
+      { "texto": "Lávala y guárdala seca.", "se_cumple": "lavada" }
+    ],
+    "seguridad": [
+      "La porcelana caliente se ve igual que la fría: tómala con las pinzas.",
+      "Sube y baja el calor poco a poco: un cambio brusco la estrella.",
+      "Al final la sal brinca: lentes puestos y no te inclines sobre la cápsula.",
+      "No la pongas caliente sobre una mesa fría o mojada."
+    ]
+  },
+
+  "errores": [
+    { "id": "con_la_mano", "cuando": "se toca la cápsula con temperatura > 50 °C sin las pinzas", "consecuencia": "La mano la suelta: la cápsula cae y se rompe. La práctica se detiene.", "sonido": "porcelana que se rompe", "vibra_ms": 60, "se_corrige": "Tomarla con las pinzas para crisol, por el borde." },
+    { "id": "flama_alta_al_final", "cuando": "casi_seca con el gas del mechero > 0.4", "consecuencia": "La sal brinca fuera de la cápsula: baja la masa recuperada.", "sonido": "chisporroteo", "se_corrige": "Bajar la flama al final y apagar antes de que seque." },
+    { "id": "llena_de_mas", "cuando": "hirviendo con volumen > 53", "consecuencia": "El líquido se derrama al hervir y apaga la flama; se pierde sal.", "sonido": "siseo", "se_corrige": "Evaporar en dos partes." },
+    { "id": "sin_tela", "cuando": "se calienta sobre el tripié sin la tela de alambre", "consecuencia": "La cápsula no asienta en el triángulo: se ladea y se tira.", "se_corrige": "Poner primero la tela de alambre." },
+    { "id": "choque_termico", "cuando": "se pone la cápsula con temperatura > 150 °C sobre la mesa o se le echa agua fría", "consecuencia": "Aparece una grieta: la cápsula ya no sirve.", "sonido": "crujido", "se_corrige": "Dejarla enfriar sobre la tela." },
+    { "id": "pesar_caliente", "cuando": "donde == balanza con temperatura > 40 °C", "consecuencia": "El fiel de la balanza tiembla y la lectura cambia sola.", "se_corrige": "Esperar a que enfríe." }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "sal_g", "unidad": "g", "como_se_lee": "No se lee en la cápsula: se pesa. Masa de la cápsula con sal menos masa de la cápsula vacía." },
+    "vistas": { "dibujo": "la cápsula antes (filtrado transparente) y después (cristales blancos)", "real": "foto propia de la sal recuperada en la cápsula de la escuela (pendiente)" },
+    "muestras": "sustancias.json (agua_con_sal; con «agua» no queda nada)",
+    "lecturas_reales": [
+      { "dato": "La cápsula de la ficha pesa 51 g vacía y le caben 80 mL al borde." },
+      { "dato": "El agua hierve cerca de los 100 °C; la sal no se funde hasta los 801 °C: por eso se queda.", "verificar": true }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Por qué se evapora en cápsula de porcelana y no en un vaso de plástico?", "opciones": ["Porque es más bonita", "Porque aguanta el calor de la flama", "Porque pesa menos"], "correcta": 1, "porque": "La porcelana resiste temperaturas muy altas; el plástico se derrite." },
+      { "nivel": "secundaria", "pregunta": "Al evaporar agua con sal, ¿qué queda en la cápsula?", "opciones": ["Nada", "Agua", "Cristales de sal"], "correcta": 2, "porque": "El agua se va como vapor; la sal no se evapora y se queda." },
+      { "nivel": "secundaria", "pregunta": "¿Con qué tomas la cápsula caliente?", "opciones": ["Con la mano, rápido", "Con las pinzas para crisol", "Con una servilleta"], "correcta": 1, "porque": "Caliente se ve igual que fría, pero quema." },
+      { "nivel": "secundaria", "pregunta": "La sal empieza a brincar. ¿Qué haces?", "opciones": ["Subo la flama", "Apago y dejo que se seque sola", "Le echo agua fría"], "correcta": 1, "porque": "El calor que queda termina de secarla sin que salte." },
+      { "nivel": "prepa", "pregunta": "Cápsula vacía: 51.0 g. Con la sal seca: 60.2 g. ¿Cuánta sal recuperaste?", "opciones": ["9.2 g", "60.2 g", "111.2 g"], "correcta": 0, "porque": "60.2 − 51.0 = 9.2 g." }
+    ],
+    "retos": [
+      { "id": "sin_perder_sal", "nivel": "secundaria", "texto": "Evapora 40 mL de agua con sal sin que brinque un solo cristal.", "condiciones": ["sin error flama_alta_al_final", "sin error llena_de_mas", "sal recuperada >= 95 % de la disuelta"], "tiempo_s": 180, "usa": ["tripie", "mechero", "pinzas"], "arranque": "cápsula con 40 mL de agua_con_sal (8 g de sal) sobre el tripié" }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Evaporar para recuperar un sólido disuelto, con seguridad.",
+    "prepa": "Masa recuperada, porcentaje de recuperación y cristalización lenta (sin calentar).",
+    "examen": "Evaporación y cristalización como métodos de separación de mezclas homogéneas."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "errores por tipo", "gramos de sal perdidos", "tiempo del reto"] },
+
+  "fuentes": {
+    "datos": "../modelos/capsula/datos.json (ficha Eisco CH0071C en Rapid y CP Lab Safety, leída)",
+    "pendientes": ["Grosor de pared: solo de otra marca y en fragmento (2.5 mm); medir una cápsula real.", "Temperatura máxima de este modelo: no publicada.", "«Apagar cuando empiece a brincar»: la práctica de la RSC no abrió; solo fragmento y Preproom (leído). Copiar la cita a mano.", "Cuánto abultan 10 g de sal recuperada (alto de la costra): estimado.", "Punto de fusión de la sal y ebullición según la altitud: poner fuente.", "Fotos reales."]
+  }
+}
