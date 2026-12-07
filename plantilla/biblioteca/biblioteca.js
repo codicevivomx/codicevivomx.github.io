@@ -2,8 +2,9 @@
 //   · La pieza «destacado» (lista) es el escenario: título, frase y botones (el principal es el camino del alumno;
 //     «Soy maestro» lleva a su ficha docente, maestros/<id>.html, si la pieza tiene «docente»); debajo, «Lo que verás» (su «vista» por el
 //     ocular, sus «datos» y la nota de la SEP).
-//   · Las demás listas, en «También listo». Lo «próximamente» es el índice numerado por materia; no abre.
-//   · Búsqueda y filtros (materia; grado y tipo ocultos con «filtrosVisibles») sobre el índice.
+//   · Las demás listas, en «También listo». Lo que no está listo es el plan («Lo que viene»): índice numerado por materia,
+//     cada renglón con su estado (en desarrollo, en diseño o planeado) y su «mes» si lo tiene; no abre.
+//   · Búsqueda y filtros (materia y estado; grado y tipo ocultos con «filtrosVisibles») sobre el índice.
 // Las rutas del catálogo van desde la raíz del repo; esta página vive en plantilla/biblioteca/.
 const RAIZ = "../../";
 const $ = (s) => document.querySelector(s);
@@ -31,10 +32,17 @@ const ICONOS = {
   flecha: '<path d="M10 4v12M5 11l5 5 5-5"/>',
 };
 const TIPO = { instrumento: ["Instrumento", "Instrumentos"], herramienta: ["Herramienta", "Herramientas"], "lámina": ["Lámina", "Láminas"], reto: ["Reto", "Retos"] };
+// Estados del plan: clave (para el punto), texto del renglón y del filtro, y cómo se cuenta (uno, varios)
+const PLAN = {
+  "en desarrollo": { clave: "desarrollo", texto: "En desarrollo", cuenta: ["en desarrollo", "en desarrollo"] },
+  "en diseño": { clave: "diseno", texto: "En diseño", cuenta: ["en diseño", "en diseño"] },
+  planeado: { clave: "planeado", texto: "Planeado", cuenta: ["planeada", "planeadas"] },
+};
+const plan = (p) => PLAN[p.estado] || PLAN.planeado;
 const gradoTexto = (g) => `${g}.° de secundaria`;
 const sepOk = (p) => p.sep?.estado === "verificado" && p.sep.contenido;
 
-const estado = { materia: "", grado: "", tipo: "", texto: "" };
+const estado = { materia: "", estado: "", grado: "", tipo: "", texto: "" };
 let datos = { materias: [], tipos: [], piezas: [], fuente: {} };
 
 // Marca: un solo lugar (catalogo.json → «marca»)
@@ -46,7 +54,7 @@ function pintarMarca() {
 }
 // Filtros que se ven (catalogo.json → «filtrosVisibles»); los demás siguen en el código, ocultos
 function mostrarFiltros() {
-  const ver = datos.filtrosVisibles || ["materia", "grado", "tipo"];
+  const ver = datos.filtrosVisibles || ["materia", "estado", "grado", "tipo"];
   document.querySelectorAll("[data-grupo-filtro]").forEach((e) => { e.hidden = !ver.includes(e.dataset.grupoFiltro); });
 }
 
@@ -80,35 +88,45 @@ function pintarFiltros() {
   const grados = [...new Set(datos.materias.map((m) => m.grado))].sort();
   const tipos = datos.tipos.filter((t) => datos.piezas.some((p) => p.tipo === t)); // solo los que hay
   $('[data-filtro="materia"]').innerHTML = ficha("materia", "", "Todas") + datos.materias.map((m) => ficha("materia", m.nombre, m.nombre, m.nombre)).join("");
+  $('[data-filtro="estado"]').innerHTML = ficha("estado", "", "Todas") + Object.entries(PLAN).map(([v, e]) => ficha("estado", v, e.texto)).join("");
   $('[data-filtro="grado"]').innerHTML = ficha("grado", "", "Todos") + grados.map((g) => ficha("grado", g, `${g}.°`)).join("");
   $('[data-filtro="tipo"]').innerHTML = ficha("tipo", "", "Todos") + tipos.map((t) => ficha("tipo", t, TIPO[t][1])).join("");
 }
 
 function pasa(p) {
   if (estado.materia && p.materia !== estado.materia) return false;
+  if (estado.estado && p.estado !== estado.estado) return false;
   if (estado.grado && String(p.grado) !== estado.grado) return false;
   if (estado.tipo && p.tipo !== estado.tipo) return false;
   if (estado.texto) {
-    const pajar = llano([p.titulo, p.materia, p.sep?.contenido, TIPO[p.tipo][0], p.descripcion, gradoTexto(p.grado)].join(" "));
+    const pajar = llano([p.titulo, p.materia, p.sep?.contenido, TIPO[p.tipo][0], p.descripcion, gradoTexto(p.grado), plan(p).texto, p.mes].join(" "));
     if (!estado.texto.split(/\s+/).every((t) => pajar.includes(t))) return false;
   }
   return true;
 }
 
-// Renglón del índice: ícono, nombre, descripción y «SEP · p. NN». Al tocarlo se despliega el texto oficial.
+// Renglón del índice: ícono, nombre, descripción, «SEP · p. NN» y su estado (punto + texto, y el mes a la derecha si lo tiene). Al tocarlo se despliega el texto oficial.
 function piezaMapa(p) {
-  const ok = sepOk(p), s = p.sep || {};
+  const ok = sepOk(p), s = p.sep || {}, e = plan(p);
   return `<li class="pieza-li"><details class="pieza">
-    <summary aria-label="${esc(`${p.titulo}. ${p.descripcion} Próximamente. ${ok ? `Programa SEP, página ${s.pagina}` : "Contenido SEP pendiente"}. Toca para ver el contenido.`)}">
+    <summary aria-label="${esc(`${p.titulo}. ${p.descripcion} ${e.texto}${p.mes ? `, ${p.mes}` : ""}. ${ok ? `Programa SEP, página ${s.pagina}` : "Contenido SEP pendiente"}. Toca para ver el contenido.`)}">
       <span class="pieza-icono">${svg(ICONOS[p.id] || ICONOS[p.tipo])}</span>
       <span class="pieza-fila"><span class="pieza-nombre">${esc(p.titulo)}</span><span class="pieza-sep">${ok ? `SEP · p. ${s.pagina}` : "SEP · pendiente"}${svg(ICONOS.abajo)}</span></span>
       <span class="pieza-desc">${esc(p.descripcion)}</span>
+      <span class="pieza-plan" data-plan="${e.clave}"><span class="pieza-plan-estado"><span class="punto"></span>${e.texto}</span>${p.mes ? `<span class="pieza-mes">${esc(p.mes)}</span>` : ""}</span>
     </summary>
     <div class="pieza-mas">
       <p class="sep">${ok ? `En el programa de la SEP: «${esc(s.contenido.replace(/\.$/, ""))}» <span class="sep-pagina">(p. ${s.pagina})</span>.` : "Contenido del programa de la SEP por verificar."}</p>
-      <p class="pieza-meta">Próximamente. ${esc(TIPO[p.tipo][0])} de ${esc(gradoTexto(p.grado))}.</p>
+      <p class="pieza-meta">${e.texto}. ${esc(TIPO[p.tipo][0])} de ${esc(gradoTexto(p.grado))}.</p>
     </div>
   </details></li>`;
+}
+
+// Bajo el título: cuántas hay en cada estado, contadas del catálogo (sin filtros)
+function pintarPlan() {
+  const enCamino = datos.piezas.filter((p) => p.estado !== "listo");
+  $("#plan-cuenta").textContent = Object.values(PLAN).map((e) => [enCamino.filter((p) => plan(p) === e).length, e])
+    .filter(([n]) => n > 0).map(([n, e]) => `${n} ${e.cuenta[n === 1 ? 0 : 1]}`).join(" · ");
 }
 
 function pintar(destacada) {
@@ -153,11 +171,11 @@ try {
   datos = await (await fetch("catalogo.json")).json();
   pintarMarca(); mostrarFiltros();
   const destacada = pintarDestacado();
-  pintarFiltros(); pintar(destacada); pintarFuente();
+  pintarFiltros(); pintarPlan(); pintar(destacada); pintarFuente();
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".ficha-f");
     if (b) { estado[b.dataset.grupo] = b.dataset.valor; pintar(destacada); return; }
-    if (e.target.closest("#limpiar")) { Object.assign(estado, { materia: "", grado: "", tipo: "", texto: "" }); $("#buscar").value = ""; pintar(destacada); }
+    if (e.target.closest("#limpiar")) { Object.assign(estado, { materia: "", estado: "", grado: "", tipo: "", texto: "" }); $("#buscar").value = ""; pintar(destacada); }
   });
   $("#buscar").addEventListener("input", (e) => { estado.texto = llano(e.target.value.trim()); pintar(destacada); });
   observar();

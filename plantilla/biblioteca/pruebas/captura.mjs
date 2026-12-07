@@ -35,13 +35,16 @@ const micro0 = cat.piezas.find((p) => p.id === "microscopio");
     revisa(min.every((m) => m > 0) && min.reduce((a, b) => a + b, 0) === 50, `los pasos de la actividad suman la sesión (${min.join(" + ")} = ${min.reduce((a, b) => a + b, 0)} min)`); }
 }
 revisa(new Set(ids).size === ids.length, "ids únicos");
-revisa(cat.piezas.every((p) => ["listo", "próximamente"].includes(p.estado)), "solo estados «listo» y «próximamente» (sin «vitrina»)");
+revisa(cat.piezas.every((p) => ["listo", "en desarrollo", "en diseño", "planeado"].includes(p.estado)) && JSON.stringify(cat.estados) === '["listo","en desarrollo","en diseño","planeado"]', "solo estados «listo», «en desarrollo», «en diseño» y «planeado»");
+{ const plan = cat.piezas.filter((p) => p.estado !== "listo"), de = (e) => plan.filter((p) => p.estado === e).map((p) => p.id).join();
+  revisa(de("en desarrollo") === "laminillas-nuevas" && de("en diseño") === "microscopio-estereoscopico" && plan.filter((p) => p.estado === "planeado").length === 6, "plan inicial: laminillas en desarrollo, estereoscópico en diseño y las otras 6 planeadas");
+  revisa(plan.every((p) => p.mes === ""), "toda pieza del plan tiene «mes», vacío por ahora"); }
 revisa(cat.piezas.filter((p) => p.estado === "listo").map((p) => p.id).join() === "microscopio", "lo único «listo» es el microscopio (estándar)");
 revisa(cat.piezas.every((p) => cat.materias.some((m) => m.nombre === p.materia && m.grado === p.grado)), "materia y grado coherentes");
 revisa(cat.piezas.every((p) => cat.tipos.includes(p.tipo)), "tipos válidos");
 revisa(cat.piezas.every((p) => p.descripcion && p.descripcion.length <= 140), "toda pieza tiene descripción corta");
 revisa(cat.piezas.every((p) => p.estado !== "listo" || (p.ruta && p.miniatura)), "lo listo tiene ruta y miniatura");
-revisa(cat.piezas.every((p) => p.estado === "listo" || !p.ruta), "lo próximamente no tiene ruta");
+revisa(cat.piezas.every((p) => p.estado === "listo" || !p.ruta), "lo que no está listo no tiene ruta");
 revisa(!!(cat.fuente?.documento && cat.fuente?.url && cat.fuente?.edicion), "cita del documento de la SEP");
 revisa(cat.piezas.every((p) => p.sep && (p.sep.estado === "pendiente" ? !p.sep.contenido : p.sep.estado === "verificado" && p.sep.contenido && p.sep.pagina)),
   "cada pieza tiene contenido SEP verificado (con página) o marcado como pendiente");
@@ -53,7 +56,7 @@ revisa(typeof cat.marca === "string" && cat.marca.length > 0, "la marca está en
   const marca = cat.marca, en = ["index.html", "biblioteca.js", "biblioteca.css", "maestros/microscopio.html", "maestros/ficha.js", "maestros/ficha.css"].filter((f) => readFileSync(join(AQUI, "..", f), "utf8").includes(marca));
   revisa(en.length === 0, "la marca no está repetida en otros archivos" + (en.length ? ": " + en.join(", ") : ""));
 }
-revisa(JSON.stringify(cat.filtrosVisibles) === '["materia"]', "filtros visibles: solo Materia");
+revisa(JSON.stringify(cat.filtrosVisibles) === '["materia","estado"]', "filtros visibles: Materia y Estado");
 { // la página no trae Fraunces, Instrument Sans, grano, greca ni grana
   const todo = ["index.html", "biblioteca.js", "biblioteca.css"].map((f) => readFileSync(join(AQUI, "..", f), "utf8")).join(" ");
   revisa(!/Fraunces|Instrument Sans|instrument-sans|grano.svg|greca|glifo|backdrop-filter/i.test(todo), "sin Fraunces, Instrument Sans, grano, greca, glifo ni vidrio en los archivos de la página");
@@ -75,7 +78,9 @@ revisa(JSON.stringify(cat.filtrosVisibles) === '["materia"]', "filtros visibles:
 // ---------- 2. La página ----------
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json",
   ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png", ".glb": "model/gltf-binary" };
+let mesDePrueba = "";
 const srv = createServer((q, r) => {
+  if (mesDePrueba && q.url.split("?")[0].endsWith("/biblioteca/catalogo.json")) { const c = structuredClone(cat); c.piezas.find((p) => p.id === "laminillas-nuevas").mes = mesDePrueba; r.writeHead(200, { "Content-Type": "application/json" }); r.end(JSON.stringify(c)); return; }
   const f = join(REPO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
@@ -133,8 +138,8 @@ const ENCIMADO = `(() => {
   const grupos = [[".hero-in", ".hero-linea, h2, .hero-frase, .hero-botones, .hero-maestro, .hero-escena"], [".hero-botones", ".boton-abrir, .boton-texto"],
     [".veras-rejilla", "h2, .veras-figura, .veras-texto"], [".veras-figura", ".ocular, figcaption"], [".veras-texto", ".veras-desc, .datos"], [".datos", ".dato"],
     [".dato", ".dato-valor, .dato-unidad, .dato-texto"], [".veras", ".veras-rejilla, .nota-sep"],
-    [".pieza summary", ".pieza-icono, .pieza-nombre, .pieza-sep, .pieza-desc"], [".pieza-mas", ".pieza-meta, .sep"], [".ruta-cabeza", ".ruta-num, h3, .ruta-grado"],
-    [".barra-in", ".marca, .barra-dato"], [".bloque-cabeza", "h2, .bloque-texto"], [".pie", ".pie-hecho, #fuente"]];
+    [".pieza summary", ".pieza-icono, .pieza-nombre, .pieza-sep, .pieza-desc, .pieza-plan"], [".pieza-plan", ".pieza-plan-estado, .pieza-mes"], [".pieza-mas", ".pieza-meta, .sep"], [".ruta-cabeza", ".ruta-num, h3, .ruta-grado"],
+    [".barra-in", ".marca, .barra-dato"], [".bloque-cabeza", "h2, .plan-cuenta, .bloque-texto"], [".pie", ".pie-hecho, #fuente"]];
   for (const [caja, hijos] of grupos) for (const t of document.querySelectorAll(caja)) {
     const c = t.getBoundingClientRect(), nombre = (t.querySelector("h2, h3, .pieza-nombre, .dato-unidad, .marca") || t).textContent.trim().slice(0, 30);
     const partes = [...t.querySelectorAll(hijos)].filter((e) => e.checkVisibility()).map((e) => [e.className || e.tagName, e.getBoundingClientRect(), e]);
@@ -218,8 +223,8 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   if (pc) revisa(await js("(() => { const f = document.querySelector('.veras-figura').getBoundingClientRect(), t = document.querySelector('.veras-texto').getBoundingClientRect(); return f.right <= t.left && f.top < t.bottom && t.top < f.bottom; })()"), "pc: la foto a un lado y los datos al otro");
   revisa(await js("(() => { const n = document.querySelector('.nota-sep'), c = getComputedStyle(n); return n.textContent.includes('«Importancia del microscopio para el conocimiento de la unidad y la diversidad de los seres vivos» (p. 65)') && parseFloat(c.fontSize) <= 14 && n.getBoundingClientRect().top >= document.querySelector('.veras-rejilla').getBoundingClientRect().bottom && !document.querySelector('.hero').textContent.includes('SEP'); })()"), "la frase SEP, como nota chica bajo la sección");
 
-  revisa(await js("!document.querySelector('[data-grupo-filtro=materia]').hidden && document.querySelector('[data-grupo-filtro=grado]').hidden && document.querySelector('[data-grupo-filtro=tipo]').hidden && !!document.querySelector('.ficha-f[data-grupo=grado]')"),
-    "solo se ven búsqueda y Materia (Grado y Tipo ocultos, pero en el código)");
+  revisa(await js("!document.querySelector('[data-grupo-filtro=materia]').hidden && !document.querySelector('[data-grupo-filtro=estado]').hidden && document.querySelector('[data-grupo-filtro=grado]').hidden && document.querySelector('[data-grupo-filtro=tipo]').hidden && !!document.querySelector('.ficha-f[data-grupo=grado]')"),
+    "se ven búsqueda, Materia y Estado (Grado y Tipo ocultos, pero en el código)");
   const malos = await js(ENCIMADO);
   revisa(malos.length === 0, "nada encimado, cortado ni desbordado" + (malos.length ? ": " + [...new Set(malos)].slice(0, 6).join(" | ") : ""));
   revisa(await js("[...document.images].every(i => i.naturalWidth > 0)"), "las imágenes cargan");
@@ -231,7 +236,12 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   revisa(await js("document.querySelectorAll('.pieza').length") === 8 && await js("document.querySelectorAll('.ruta-materia').length") === 3, "lista: 8 piezas en 3 materias numeradas");
   revisa(await js("[...document.querySelectorAll('.pieza')].every(p => { const c = getComputedStyle(p); return c.borderTopWidth === '0px' && c.borderTopLeftRadius === '0px' && c.boxShadow === 'none' && c.backgroundColor === 'rgba(0, 0, 0, 0)'; }) && !document.querySelector('.pieza-estado, .pieza-icono img')"), "es lista, no tarjetas (sin marco, sombra ni ilustraciones)");
   revisa(await js("(() => { const col = { biologia: 'rgb(47, 125, 98)', fisica: 'rgb(61, 126, 166)', quimica: 'rgb(185, 121, 26)' }; return [...document.querySelectorAll('.pieza')].every(p => { const s = p.querySelector('.pieza-icono svg'), w = s.getBoundingClientRect().width, m = p.closest('.ruta-materia').dataset.m; return w >= 20 && w <= 22 && getComputedStyle(s).color === col[m] && getComputedStyle(s).fill === 'none'; }); })()"), "íconos de línea de 20–22 px en el color de su materia");
-  revisa(await js("![...document.querySelectorAll('.pieza')].some(p => p.closest('a') || p.querySelector('a, button'))"), "«próximamente» no abre (sin enlaces ni botones)");
+  revisa(await js("![...document.querySelectorAll('.pieza')].some(p => p.closest('a') || p.querySelector('a, button'))"), "lo que viene no abre (sin enlaces ni botones)");
+  // el plan: conteo bajo el título, y en cada renglón punto + estado (sin mes mientras esté vacío)
+  revisa(await js("(() => { const c = document.querySelector('#plan-cuenta'), h = document.querySelector('#mapa-t').getBoundingClientRect(), r = c.getBoundingClientRect(); return c.textContent === '1 en desarrollo · 1 en diseño · 6 planeadas' && r.top >= h.bottom && r.bottom <= document.querySelector('.bloque-texto').getBoundingClientRect().top && parseFloat(getComputedStyle(c).fontSize) <= 14; })()"), "bajo el título, la línea chica «1 en desarrollo · 1 en diseño · 6 planeadas»");
+  revisa(await js("JSON.stringify([...document.querySelectorAll('.pieza')].map(p => p.querySelector('.pieza-plan-estado').textContent))") === JSON.stringify(cat.piezas.filter((p) => p.estado !== "listo").map((p) => ({ "en desarrollo": "En desarrollo", "en diseño": "En diseño", planeado: "Planeado" })[p.estado])), "cada renglón dice su estado, tal como está en el catálogo");
+  revisa(await js("(() => { const jade = 'rgb(47, 125, 98)', de = (t) => [...document.querySelectorAll('.pieza')].filter(p => p.querySelector('.pieza-plan-estado').textContent === t).map(p => getComputedStyle(p.querySelector('.punto'))); const a = de('En desarrollo'), b = de('En diseño'), c = de('Planeado'); return a.length === 1 && a[0].backgroundColor === jade && b.length === 1 && b[0].backgroundColor === 'rgba(0, 0, 0, 0)' && b[0].boxShadow.includes(jade) && b[0].boxShadow.includes('inset') && c.length === 6 && c.every(s => s.backgroundColor === 'rgb(111, 112, 116)' && s.boxShadow === 'none') && [...document.querySelectorAll('.punto')].every(p => p.getBoundingClientRect().width === 8); })()"), "punto de 8 px: lleno en el color de la materia (desarrollo), contorno (diseño) y gris (planeado)");
+  revisa(await js("!document.querySelector('.pieza-mes')"), "sin mes mientras «mes» esté vacío");
   revisa(await js("[...document.querySelectorAll('.pieza')].every(p => !p.open && (t => t.startsWith('SEP · p. ') && Number(t.slice(9)) > 0)(p.querySelector('.pieza-sep').textContent.trim()) && p.querySelector('.pieza-desc').textContent.length > 10 && !p.querySelector('.pieza-mas .sep').checkVisibility())"),
     "cada renglón: descripción y «SEP · p. NN»; el texto oficial plegado");
   revisa(await js("(() => { const h = document.querySelector('.pie-hecho'), f = document.querySelector('#fuente'); return h.textContent === 'Hecho en México · ' + document.querySelector('.marca').textContent.trim() + ': libro, en náhuatl.' && h.getBoundingClientRect().bottom <= f.getBoundingClientRect().top && f.textContent.includes('Programa Sintético de la Fase 6') && !!f.querySelector('a[href*=\"sep.gob.mx\"]'); })()"), "en el pie, «Hecho en México · Amoxtli: libro, en náhuatl.» antes del crédito SEP");
@@ -258,7 +268,19 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   // filtros y búsqueda
   await js(`document.querySelector('.ficha-f[data-grupo="materia"][data-valor="Química"]').click()`);
   revisa(await js("document.querySelectorAll('.pieza').length === 3 && document.querySelectorAll('.ruta-materia').length === 1 && document.querySelector('.ruta-materia').dataset.m === 'quimica'"), "filtro de materia (Química: 3)");
-  await js(`document.querySelector('.ficha-f[data-grupo="materia"][data-valor=""]').click(); document.querySelector('.ficha-f[data-grupo="grado"][data-valor="2"]').click()`);
+  revisa(await js("[...document.querySelectorAll('.ficha-f[data-grupo=estado]')].map(b => b.textContent).join(' · ')") === "Todas · En desarrollo · En diseño · Planeado", "filtro por estado: Todas · En desarrollo · En diseño · Planeado");
+  await js(`document.querySelector('.ficha-f[data-grupo="estado"][data-valor="planeado"]').click()`);
+  revisa(await js("document.querySelectorAll('.pieza').length === 3 && document.querySelector('#plan-cuenta').textContent === '1 en desarrollo · 1 en diseño · 6 planeadas' && document.querySelector('#cuenta').textContent === '3 de 8 piezas'"), "materia y estado juntos (Química + Planeado: 3); el conteo del título no cambia");
+  await js(`document.querySelector('.ficha-f[data-grupo="estado"][data-valor="en desarrollo"]').click()`);
+  revisa(await js("document.querySelectorAll('.pieza').length === 0 && !document.querySelector('#vacio').hidden"), "Química + En desarrollo: nada, con aviso");
+  await js(`document.querySelector('.ficha-f[data-grupo="materia"][data-valor=""]').click()`);
+  revisa(await js("[...document.querySelectorAll('.pieza-nombre')].map(e => e.textContent).join()") === "Laminillas nuevas", "filtro En desarrollo → laminillas nuevas");
+  await js(`document.querySelector('.ficha-f[data-grupo="estado"][data-valor="en diseño"]').click()`);
+  revisa(await js("[...document.querySelectorAll('.pieza-nombre')].map(e => e.textContent).join() === 'Microscopio estereoscópico' && document.querySelector('.ficha-f[data-grupo=estado][aria-pressed=true]').textContent === 'En diseño'"), "filtro En diseño → microscopio estereoscópico");
+  await js(`document.querySelector('.ficha-f[data-grupo="estado"][data-valor="planeado"]').click()`);
+  revisa(await js("document.querySelectorAll('.pieza').length") === 6, "filtro Planeado: 6");
+  await foto(nombre + "-filtro-estado", false);
+  await js(`document.querySelector('.ficha-f[data-grupo="estado"][data-valor=""]').click(); document.querySelector('.ficha-f[data-grupo="grado"][data-valor="2"]').click()`);
   revisa(await js("document.querySelectorAll('.pieza').length") === 3, "filtro de grado (2.°: 3)");
   await js(`document.querySelector('.ficha-f[data-grupo="grado"][data-valor=""]').click(); document.querySelector('.ficha-f[data-grupo="tipo"][data-valor="herramienta"]').click()`);
   revisa(await js("document.querySelectorAll('.pieza').length") === 2, "filtro de tipo (herramientas: 2)");
@@ -270,7 +292,17 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   await js(`{ const b = document.querySelector('#buscar'); b.value = 'zzz'; b.dispatchEvent(new Event('input')); }`);
   revisa(await js("!document.querySelector('#vacio').hidden && !!document.querySelector('.hero h2')"), "sin resultados: aviso, y el escenario sigue");
   await js("document.querySelector('#limpiar').click()");
-  revisa(await js("document.querySelectorAll('.pieza').length") === 8, "«Quitar filtros» regresa todo");
+  await js(`document.querySelector('.ficha-f[data-grupo="estado"][data-valor="planeado"]').click(); { const b = document.querySelector('#buscar'); b.value = 'zzz'; b.dispatchEvent(new Event('input')); }`);
+  await js("document.querySelector('#limpiar').click()");
+  revisa(await js("document.querySelectorAll('.pieza').length === 8 && document.querySelector('.ficha-f[data-grupo=estado][aria-pressed=true]').dataset.valor === ''"), "«Quitar filtros» regresa todo (también el estado)");
+
+  // con mes: sale a la derecha del estado (catálogo de prueba servido por esta prueba; el archivo no cambia)
+  mesDePrueba = "ene 2027";
+  await abrir(ancho, alto, dpr, movil);
+  revisa(await js("(() => { const m = document.querySelectorAll('.pieza-mes'); if (m.length !== 1) return false; const f = m[0].closest('.pieza-plan'), r = m[0].getBoundingClientRect(), e = f.querySelector('.pieza-plan-estado').getBoundingClientRect(), s = m[0].closest('summary'); return m[0].textContent === 'ene 2027' && s.querySelector('.pieza-nombre').textContent === 'Laminillas nuevas' && e.right < r.left && Math.abs(r.right - s.getBoundingClientRect().right) < 1 && Math.abs((r.top + r.bottom) / 2 - (e.top + e.bottom) / 2) < 2; })()"), "con mes («ene 2027»): sale a la derecha del renglón, solo en esa pieza");
+  { const m = await js(ENCIMADO); revisa(m.length === 0, "con mes: nada encimado" + (m.length ? ": " + [...new Set(m)].slice(0, 4).join(" | ") : "")); }
+  await irA("#mapa-t", 80); await foto(nombre + "-mes", false);
+  mesDePrueba = "";
 }
 
 // ---------- 3. La ficha para maestros ----------
