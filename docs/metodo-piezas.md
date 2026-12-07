@@ -102,6 +102,9 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   conductividad; **balanza armada con el kit** en `plantilla/interactivos/balanza/` (suite 62 de 62, arranque 2.8 s
   y 458 KB en cel lento simulado). Unida con main (ya trae el kit):
   suite 62 de 62 sobre la rama unida. Sin probar en teléfono real.
+- **Sexto encargo (7 dic):** **termómetro armado con el kit** en `plantilla/interactivos/termometro/` (lectura del
+  menisco a la altura de los ojos, agua que se calienta hasta 93 °C, errores con consecuencia, Guíame de 12 pasos,
+  tres retos; suite 65 de 65, arranque 2.4 s y 560 KB en cel lento simulado). Sin probar en teléfono real.
 - Pendiente: aprobación de Gato con las capturas, medir el material real de la escuela, copiar los colores de la
   carta de pH del envase (los del modelo no son de un fabricante) y armarlas con el kit cuando A lo extraiga.
 
