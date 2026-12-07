@@ -17,12 +17,13 @@ const ICONOS = {
   herramienta: '<circle cx="10" cy="11.5" r="6"/><path d="M10 11.5V8M8 2.5h4M10 2.5v3"/>',
   "lámina": '<rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 13l4-4 3 3 2.5-2.5L17 14"/>',
   reto: '<path d="M5 17V3M5 4h9l-2 3 2 3H5"/>',
+  actividad: '<rect x="4" y="3" width="12" height="14" rx="2"/><path d="M7 7.5h6M7 10.5h6M7 13.5h3"/>',
   abajo: '<path d="M6 8l4 4 4-4"/>',
   flecha: '<path d="M10 4v12M5 11l5 5 5-5"/>',
 };
 // piezas con ilustración propia en iconos/<id>.svg (las demás usan el ícono de línea de su tipo)
 const ILUSTRADAS = new Set(["microscopio-estereoscopico", "laminillas-nuevas", "cronometro", "altimetro", "caida-libre", "balanza", "probeta", "mechero"]);
-const TIPO = { instrumento: ["Instrumento", "Instrumentos"], herramienta: ["Herramienta", "Herramientas"], "lámina": ["Lámina", "Láminas"], reto: ["Reto", "Retos"] };
+const TIPO = { instrumento: ["Instrumento", "Instrumentos"], herramienta: ["Herramienta", "Herramientas"], "lámina": ["Lámina", "Láminas"], reto: ["Reto", "Retos"], actividad: ["Actividad", "Actividades"] };   // «actividad»: tipo que el catálogo sumó después de este respaldo
 const gradoTexto = (g) => `${g}.° de secundaria`;
 const sepOk = (p) => p.sep?.estado === "verificado" && p.sep.contenido;
 

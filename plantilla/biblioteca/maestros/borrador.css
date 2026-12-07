@@ -1,5 +1,5 @@
-/* Fichas para maestros en borrador (piezas propuestas). Se apoya en ficha.css; aquí solo va lo propio del borrador:
-   el aviso, la marca «borrador» en cada sección, la lista de contenidos de la SEP y el índice de propuestas. */
+/* Fichas para maestros en borrador (piezas en camino). Se apoya en ficha.css; aquí solo va lo propio del borrador:
+   el aviso, la marca «borrador» en cada sección, la lista de contenidos de la SEP y el índice de piezas. */
 .borr-aviso { padding: 10px 12px; border: 1px dashed var(--tinta-3); border-radius: 4px; color: var(--tinta-2); font-size: 15px; line-height: 1.45; max-width: 46em; }
 .borr-aviso b { color: var(--tinta); font-weight: 700; }
 .borr-marca { display: inline-block; margin-left: 6px; padding: 1px 8px; border: 1px dashed var(--tinta-3); border-radius: 4px; color: var(--tinta-3); font-family: var(--ui); font-size: 13px; font-weight: 500; letter-spacing: 0; vertical-align: middle; white-space: nowrap; }

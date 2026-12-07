@@ -157,6 +157,11 @@ button, input { font-family: var(--ui); }
 .ruta-cabeza h3 { font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; }
 .ruta-grado { color: var(--tinta-3); font-size: 14px; }
 .pieza-li { border-top: 1px solid var(--linea); }
+/* «Ver las N más»: cuando una materia tiene muchas piezas, se ven las primeras y este botón */
+.ruta-mas { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 48px; padding: 0; border: 0; border-top: 1px solid var(--linea); background: none; color: var(--tinta); font-family: var(--ui); font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; touch-action: manipulation; }
+.ruta-mas .svg-i { width: 20px; height: 20px; flex: none; color: var(--tinta-3); }
+.ruta-mas[aria-expanded="true"] .svg-i { transform: rotate(180deg); }
+@media (hover: hover) { .ruta-mas:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } }
 .pieza summary { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 2px 14px; align-items: start; padding: 14px 0; min-height: 44px; list-style: none; cursor: pointer; touch-action: manipulation; }
 .pieza summary::-webkit-details-marker { display: none; }
 .pieza-icono { grid-row: span 2; display: grid; place-items: center; width: 26px; height: 26px; margin-top: -2px; color: var(--m); }

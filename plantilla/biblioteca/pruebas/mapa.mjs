@@ -51,8 +51,9 @@ revisa(cat.piezas.every((p) => { const pr = rels.filter((r) => r.id === p.id && 
 revisa(rels.filter((r) => r.tipo === "apoyo").every((r) => r.c.contenido !== pieza(r.id).sep.contenido) && todos.every((c) => new Set(c.piezas.map((r) => r.id)).size === c.piezas.length), "los apoyos son con otros contenidos; ninguna pieza se repite en un contenido");
 revisa(rels.every((r) => (pieza(r.id).estado === "listo") === !/(ará|erá|irá|arán|erán|irán)(?![a-záéíóúñ])/.test(r.como)), "lo listo se cuenta en presente y lo que viene, en futuro");
 const cuenta = { cubierto: 0, "en camino": 0, "sin pieza": 0 }; todos.forEach((c) => cuenta[estadoDe(c)]++);
-revisa(todos.filter((c) => estadoDe(c) === "cubierto").map((c) => c.id).join() === "bio-8" && todos.filter((c) => estadoDe(c) === "en camino").map((c) => c.id).join() === "fis-2,fis-5,qui-2,qui-10",
-  `estado calculado: ${cuenta.cubierto} cubierto (bio-8), ${cuenta["en camino"]} en camino (fis-2, fis-5, qui-2, qui-10) y ${cuenta["sin pieza"]} sin pieza`);
+revisa(todos.filter((c) => estadoDe(c) === "cubierto").map((c) => c.id).join() === "bio-8" && cuenta["en camino"] === 30 && cuenta["sin pieza"] === 0,
+  `estado calculado: ${cuenta.cubierto} cubierto (bio-8), ${cuenta["en camino"]} en camino (todos los demás) y ${cuenta["sin pieza"]} sin pieza`);
+const pdaTotal = todos.reduce((s, c) => s + c.procesos.length, 0), pdaAtendidos = todos.reduce((s, c) => s + new Set(c.piezas.flatMap((r) => r.procesos)).size, 0);
 
 // ---------- 3. La página mapa/ ----------
 const REPO = join(AQUI, "..", "..", "..");
@@ -97,8 +98,9 @@ async function abrir(url, ancho, alto, dpr, movil) {
   await w(300);
 }
 async function foto(nombre, completa = true) {
-  const m = await js("({ w: innerWidth, h: Math.max(document.documentElement.scrollHeight, innerHeight) })");
-  const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 88, captureBeyondViewport: completa, clip: completa ? { x: 0, y: 0, width: m.w, height: m.h, scale: 1 } : undefined });
+  const m = await js("({ w: innerWidth, h: Math.max(document.documentElement.scrollHeight, innerHeight), dpr: devicePixelRatio })");
+  const escala = Math.min(1, 16000 / (m.h * m.dpr));   // WebP no pasa de 16 383 px de alto: una página muy larga se captura un poco más chica
+  const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 88, captureBeyondViewport: completa, clip: completa ? { x: 0, y: 0, width: m.w, height: m.h, scale: escala } : undefined });
   writeFileSync(join(SALIDA, nombre + ".webp"), Buffer.from(r.result.data, "base64"));
 }
 const ESTADO = { cubierto: "Cubierto", "en camino": "En camino", "sin pieza": "Sin pieza" };
@@ -123,8 +125,8 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   console.log("mapa · " + nombre);
   await abrir(URL_, ancho, alto, dpr, movil);
   revisa(await js(`document.title === "Mapa curricular · ${cat.marca}" && document.querySelector('h1').textContent === 'Mapa curricular' && document.querySelector('.marca').textContent.trim() === "${cat.marca}" && document.querySelector('#m-linea').textContent === 'Saberes y Pensamiento Científico · Secundaria'`), "página del mapa, armada desde el currículo y el catálogo");
-  revisa(await js("document.querySelector('#m-resumen').textContent") === `${conPieza} de ${todos.length} contenidos cubiertos o en camino` && conPieza === 5 && todos.length === 31, `resumen arriba, calculado: «${conPieza} de ${todos.length} contenidos cubiertos o en camino»`);
-  revisa(await js("document.querySelector('#m-desglose').textContent") === "1 cubierto · 4 en camino · 26 sin pieza. De los 89 procesos de desarrollo de aprendizaje, las piezas atienden de forma directa 6.", "desglose: 1 cubierto · 4 en camino · 26 sin pieza; 6 de 89 procesos atendidos de forma directa");
+  revisa(await js("document.querySelector('#m-resumen').textContent") === `${conPieza} de ${todos.length} contenidos cubiertos o en camino` && conPieza === 31 && todos.length === 31, `resumen arriba, calculado: «${conPieza} de ${todos.length} contenidos cubiertos o en camino»`);
+  revisa(await js("document.querySelector('#m-desglose').textContent") === `1 cubierto · 30 en camino · 0 sin pieza. De los ${pdaTotal} procesos de desarrollo de aprendizaje, las piezas atienden de forma directa ${pdaAtendidos}.` && pdaTotal === 89 && pdaAtendidos > 6 && pdaAtendidos <= pdaTotal, `desglose: 1 cubierto · 30 en camino · 0 sin pieza; ${pdaAtendidos} de ${pdaTotal} procesos atendidos de forma directa`);
   revisa(await js("[...document.querySelectorAll('.mapac-leyenda li')].map(l => l.querySelector('b').textContent).join() === 'Cubierto:,En camino:,Sin pieza:' && document.querySelector('#m-fuente').textContent.includes('Programa Sintético de la Fase 6') && document.querySelector('#m-fuente').textContent.includes('pp. 63–72')"), "leyenda de los tres estados y la fuente con sus páginas (63–72)");
   revisa(await js("JSON.stringify([...document.querySelectorAll('.mapac-materia')].map(s => [s.querySelector('h2').textContent, s.querySelector('.mapac-materia-dato').textContent, s.querySelector('.mapac-materia-cuenta').textContent, s.querySelectorAll('.mapac-contenido').length]))")
     === JSON.stringify(cur.materias.map((m) => [m.nombre, `${m.grado}.° de secundaria · pp. ${m.paginas.join("–")}`, `${m.contenidos.filter((c) => estadoDe(c) !== "sin pieza").length} de ${m.contenidos.length} cubiertos o en camino`, m.contenidos.length])),
@@ -188,7 +190,7 @@ await foto("mapa-impresion");   // antes del PDF: al terminar de imprimir, la p�
 { const pdf = Buffer.from((await cdp("Page.printToPDF", { preferCSSPageSize: true, printBackground: true })).result.data, "base64");
   const txt = pdf.toString("latin1"), paginas = (txt.match(/\/Type\s*\/Page\b/g) || []).length, caja = txt.match(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/);
   writeFileSync(join(SALIDA, "mapa-impresion.pdf"), pdf);
-  revisa(paginas >= 2 && paginas <= 7 && !!caja && Math.round(+caja[1]) === 612 && Math.round(+caja[2]) === 792, `se imprime en carta (${paginas} páginas, ${caja ? Math.round(+caja[1]) + " × " + Math.round(+caja[2]) + " pt" : "sin medida"})`); }
+  revisa(paginas >= 2 && paginas <= 10 && !!caja && Math.round(+caja[1]) === 612 && Math.round(+caja[2]) === 792, `se imprime en carta (${paginas} páginas, ${caja ? Math.round(+caja[1]) + " × " + Math.round(+caja[2]) + " pt" : "sin medida"})`); }
 await cdp("Emulation.setEmulatedMedia", { media: "" });
 await w(300);
 revisa(await js("[...document.querySelectorAll('.mapac-procesos')].every(d => !d.open)"), "al terminar de imprimir, los procesos vuelven a plegarse");

@@ -1,10 +1,11 @@
 // Presentación para la DGEST: llena la página con números calculados de ../curriculo.json (Contenidos y procesos
-// oficiales y sus relaciones con las piezas), ../catalogo.json (las piezas y su estado) y ../propuestas.json (las piezas
-// propuestas que aún no están en el catálogo). Ningún número se escribe a mano: si cambia el catálogo, cambia la página.
+// oficiales y sus relaciones con las piezas) y ../catalogo.json (las piezas, su estado y, si la tienen, su ficha de
+// diseño en «diseno»). Ningún número se escribe a mano: si cambia el catálogo, cambia la página.
 //   · estado de cada contenido, igual que en el mapa: «cubierto» si alguna de sus piezas está lista, «en camino» si
 //     tiene piezas pero ninguna lista, «sin pieza» si no tiene;
-//   · etapas: hoy → con las piezas en camino ya listas → con las piezas propuestas;
-//   · «nuevos» de una propuesta: contenidos que hoy no tienen pieza y que ninguna propuesta anterior sumó.
+//   · etapas: hoy → con las piezas en desarrollo ya listas → con las que están en diseño → con las planeadas;
+//   · plan: las piezas en camino sin ficha de diseño van en corto; las que tienen ficha, con si el instrumento existe
+//     en el laboratorio escolar (o qué clase de actividad es), qué piezas aprovecha y qué contenidos atiende.
 // Lo que no se sabe (datos del problema, piloto) está escrito en el HTML como «[dato por confirmar]» o «[por definir]».
 const RAIZ = "../../../";
 const $ = (s) => document.querySelector(s);
@@ -16,7 +17,7 @@ const PIEZA = { listo: "lista", "en desarrollo": "en desarrollo", "en diseño": 
 const REAL = { "sí": "Instrumento real de laboratorio escolar", "no": "No es un instrumento", "poco común": "Instrumento real, pero poco común en secundarias" };
 
 try {
-  const [cur, cat, pro] = await Promise.all(["../curriculo.json", "../catalogo.json", "../propuestas.json"].map(async (u) => (await fetch(u)).json()));
+  const [cur, cat] = await Promise.all(["../curriculo.json", "../catalogo.json"].map(async (u) => (await fetch(u)).json()));
   const pieza = (id) => cat.piezas.find((p) => p.id === id);
   const estadoDe = (c) => !c.piezas.length ? "sin pieza" : c.piezas.some((r) => pieza(r.id)?.estado === "listo") ? "cubierto" : "en camino";
   const todos = cur.materias.flatMap((m) => m.contenidos.map((c) => ({ ...c, materia: m.nombre, grado: m.grado })));
@@ -27,17 +28,11 @@ try {
   const pda = todos.reduce((s, c) => s + c.procesos.length, 0);
   const pdaExp = todos.reduce((s, c) => s + c.procesos.filter((p) => /experiment/i.test(p.texto)).length, 0);
 
-  // propuestas, en orden: cuáles contenidos suman que antes no tenían pieza
-  const ya = new Set(todos.filter((c) => c.piezas.length).map((c) => c.id));
-  let conLab = conPieza;   // cuántos contenidos tendrían pieza al terminar las piezas de laboratorio (antes de las actividades)
-  const propuestas = pro.piezas.map((p) => {
-    const nuevos = p.contenidos.map((x) => x.id).filter((id) => !ya.has(id));
-    nuevos.forEach((id) => ya.add(id));
-    if (p.tipo !== "actividad") conLab = ya.size;
-    return { ...p, nuevos };
-  });
-  const conPropuestas = ya.size;
-  const deLab = propuestas.filter((p) => p.tipo !== "actividad"), actividades = propuestas.filter((p) => p.tipo === "actividad");
+  // etapas por estado de las piezas: cuántos contenidos tendrían una pieza lista si todas las de ese estado (y los anteriores) lo estuvieran
+  const ESTADOS = (cat.estados || Object.keys(PIEZA)).filter((e) => e !== "listo");
+  const cubiertosCon = (estados) => todos.filter((c) => c.piezas.some((r) => estados.includes(pieza(r.id)?.estado))).length;
+  const conDiseno = cat.piezas.filter((p) => p.estado !== "listo" && p.diseno), sinDiseno = cat.piezas.filter((p) => p.estado !== "listo" && !p.diseno);
+  const deLab = conDiseno.filter((p) => p.tipo !== "actividad"), actividades = conDiseno.filter((p) => p.tipo === "actividad");
   const enCamino = cat.piezas.filter((p) => p.estado !== "listo");
   const listas = cat.piezas.filter((p) => p.estado === "listo" && p.ruta);
   const m = cat.marca || "", f = cur.fuente || {};
@@ -47,7 +42,7 @@ try {
   $(".marca").setAttribute("aria-label", `${m}, Biblioteca`);
   const materias = lista(cur.materias.map((x) => x.nombre));
   $("#d-resumen").textContent = `${m} es una biblioteca de instrumentos de laboratorio de secundaria que se manejan en el celular como los reales, sin registro. ` +
-    `Hoy tiene piezas listas o en camino para ${conPieza} de los ${N} contenidos de ${materias} del programa de la SEP; con las ${propuestas.length} propuestas (${pl(deLab.length, "pieza de laboratorio", "piezas de laboratorio")} y ${pl(actividades.length, "actividad", "actividades")}) serían ${conPropuestas} de ${N}.`;
+    `Hoy tiene ${pl(listas.length, "pieza lista", "piezas listas")} y ${enCamino.length} en camino (${lista(ESTADOS.map((e) => [enCamino.filter((p) => p.estado === e).length, e]).filter(([n]) => n).map(([n, e]) => `${n} ${n === 1 ? PIEZA[e] : PIEZA[e].replace(/a$/, "as")}`))}); juntas atienden ${conPieza} de los ${N} contenidos de ${materias} del programa de la SEP.`;
 
   // 1. el problema: lo único con número es lo que pide el programa, contado en el texto oficial
   $("#d-experimentar").textContent = `El programa de la SEP pide trabajo práctico: de los ${pda} procesos de desarrollo de aprendizaje de ${materias} en secundaria, ${pdaExp} piden de forma expresa experimentar o hacer actividades experimentales.`;
@@ -69,39 +64,38 @@ try {
   $("#d-fuente").innerHTML = `Contenidos y procesos tomados sin cambios de: ${esc(f.autor)}, <cite>${esc(f.documento)}</cite>, ${esc(f.edicion.toLowerCase())}, pp. ${esc(f.paginas.replace("-", "–"))}.`;
   $("#fuente").innerHTML = `Contenidos tomados de: ${esc(f.autor)}, <cite>${esc(f.documento)}</cite>, ${esc(f.edicion.toLowerCase())}. <a href="${esc(f.url)}" rel="noopener">Documento oficial (PDF)</a>.`;
 
-  // 4. plan: etapas, piezas en camino y propuestas
-  $("#d-plan-resumen").textContent = `De ${conPieza} a ${conPropuestas} de ${N} contenidos.`;
-  $("#d-etapas tbody").innerHTML = [
-    ["Hoy", hoy.cubierto, hoy["en camino"], hoy["sin pieza"]],
-    [`Con las ${pl(enCamino.length, "pieza en camino ya lista", "piezas en camino ya listas")}`, conPieza, 0, N - conPieza],
-    [`Además, con las ${pl(deLab.length, "pieza de laboratorio propuesta", "piezas de laboratorio propuestas")}`, conPieza, conLab - conPieza, N - conLab],
-    [`Y con las ${pl(actividades.length, "actividad propuesta", "actividades propuestas")}`, conPieza, conPropuestas - conPieza, N - conPropuestas],
+  // 4. plan: etapas por estado, piezas en camino sin ficha de diseño (en corto) y con ficha (con su detalle)
+  $("#d-plan-resumen").textContent = `De ${hoy.cubierto} a ${conPieza} de ${N} contenidos cubiertos, conforme las piezas queden listas.`;
+  $("#d-etapas tbody").innerHTML = [["Hoy", hoy.cubierto, hoy["en camino"], hoy["sin pieza"]],
+    ...ESTADOS.map((e, i) => [enCamino.filter((p) => p.estado === e).length, e, cubiertosCon(["listo", ...ESTADOS.slice(0, i + 1)])]).filter(([n]) => n)
+      .map(([n, e, cub], i) => [`${i ? "Y con" : "Con"} ${n === 1 ? "la pieza" : `las ${n} piezas`} ${n === 1 ? PIEZA[e] : PIEZA[e].replace(/a$/, "as")} ya ${n === 1 ? "lista" : "listas"}`, cub, conPieza - cub, N - conPieza]),
   ].map((r) => `<tr><th scope="row">${esc(r[0])}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("");
 
-  $("#d-camino-titulo").textContent = `En camino: ${pl(enCamino.length, "pieza", "piezas")} del catálogo`;
-  $("#d-camino").innerHTML = enCamino.map((p) => {
+  $("#d-camino-titulo").textContent = `En camino: ${pl(enCamino.length, "pieza", "piezas")} del catálogo${sinDiseno.length && conDiseno.length ? `. Sin ficha de diseño todavía: ${sinDiseno.length}` : ""}`;
+  $("#d-camino").innerHTML = sinDiseno.map((p) => {
     const c = todos.find((x) => x.contenido === p.sep.contenido);
     return `<li data-m="${llano(p.materia)}" data-plan="${llano(p.estado).replace(" ", "-")}"><span class="dg-pieza"><span class="punto"></span>${esc(p.titulo)}</span>
       <span class="dg-menor">${esc(p.materia)} · ${p.grado}.° · ${PIEZA[p.estado] || esc(p.estado)}${p.mes ? " · " + esc(p.mes) : ""}${c ? ` · contenido de la p. ${c.pagina}` : ""}</span></li>`;
   }).join("");
 
-  $("#d-propuestas-titulo").textContent = `Propuestas: ${pl(deLab.length, "pieza de laboratorio", "piezas de laboratorio")} y ${pl(actividades.length, "actividad", "actividades")}, en orden`;
-  $("#d-propuestas").innerHTML = propuestas.map((p) => `<li data-tipo="${esc(p.tipo)}">
+  $("#d-propuestas-titulo").textContent = `Con ficha de diseño: ${pl(deLab.length, "pieza de laboratorio", "piezas de laboratorio")} y ${pl(actividades.length, "actividad", "actividades")}`;
+  $("#d-propuestas-titulo").hidden = $("#d-propuestas").hidden = $("#d-propuestas-nota").hidden = !conDiseno.length;
+  $("#d-propuestas").innerHTML = conDiseno.map((p) => { const d = p.diseno, cs = todos.filter((c) => c.piezas.some((r) => r.id === p.id)).map((c) => ({ ...c, principal: c.piezas.find((r) => r.id === p.id).tipo === "principal" })).sort((a, b) => b.principal - a.principal);
+    return `<li data-tipo="${esc(p.tipo)}" data-plan="${llano(p.estado).replace(" ", "-")}">
       <p class="dg-pieza">${esc(p.titulo)}</p>
-      <p class="dg-menor dg-clase">${p.tipo === "actividad" ? `Actividad, no instrumento: ${esc(p.formato.toLowerCase())}.` : `${esc(REAL[p.real] || p.real)}.${p.realNota ? " " + esc(p.realNota) : ""}`}</p>
-      ${p.reutiliza?.length ? `<p class="dg-menor dg-reusa">Aprovecha ${p.reutiliza.length === 1 ? "una pieza" : "piezas"} del catálogo: ${esc(lista(p.reutiliza.map((r) => pieza(r.id)?.titulo || r.id)))}.</p>` : ""}
-      <p class="dg-suma">${p.nuevos.length ? "Suma " + pl(p.nuevos.length, "contenido", "contenidos") : "No suma contenidos; atiende más procesos"}</p>
-      <ul class="dg-contenidos">${p.contenidos.map((x) => { const c = cont(x.id); return `<li${p.nuevos.includes(x.id) ? ' data-nuevo=""' : ""}>${esc(c.contenido)} <span class="sep-pagina">(${esc(c.materia)}, p. ${c.pagina})</span></li>`; }).join("")}</ul></li>`).join("");
-  const sin = todos.filter((c) => !ya.has(c.id));
-  $("#d-propuestas-nota").textContent = `Primero van las piezas de laboratorio: la que más contenidos sin pieza suma y, si empatan, la que aprovecha más piezas del catálogo. Después, las actividades, para los contenidos que piden indagar y argumentar más que medir. Los contenidos en negritas son los que hoy no tienen pieza y esa propuesta sumaría. Qué contenidos atendería cada propuesta es una estimación propia a partir del texto del programa; la SEP no lo establece. ` +
-    `Seguirían sin pieza ${pl(sin.length, "contenido", "contenidos")} (${cur.materias.map((x) => `${sin.filter((c) => c.materia === x.nombre).length} de ${x.nombre}`).join(", ")}).`;
+      <p class="dg-menor dg-clase">${p.tipo === "actividad" ? `Actividad, no instrumento: ${esc(d.formato.toLowerCase())}.` : `${esc(REAL[d.real] || d.real)}.${d.realNota ? " " + esc(d.realNota) : ""}`}</p>
+      ${d.reutiliza?.length ? `<p class="dg-menor dg-reusa">Aprovecha ${d.reutiliza.length === 1 ? "una pieza" : "piezas"} del catálogo: ${esc(lista(d.reutiliza.map((r) => pieza(r.id)?.titulo || r.id)))}.</p>` : ""}
+      <p class="dg-suma">${esc((PIEZA[p.estado] || p.estado).replace(/^./, (x) => x.toUpperCase()))}${p.mes ? " · " + esc(p.mes) : ""}</p>
+      <ul class="dg-contenidos">${cs.map((c) => `<li${c.principal ? ' data-nuevo=""' : ""}>${esc(c.contenido)} <span class="sep-pagina">(${esc(c.materia)}, p. ${c.pagina})</span></li>`).join("")}</ul></li>`; }).join("");
+  $("#d-propuestas-nota").textContent = `Van en el orden del catálogo: por materia y, dentro de cada una, primero lo más avanzado. En negritas, el contenido principal de cada pieza. Qué contenidos atiende cada pieza es una estimación propia a partir del texto del programa; la SEP no lo establece.` +
+    (hoy["sin pieza"] ? ` Siguen sin pieza ${pl(hoy["sin pieza"], "contenido", "contenidos")}.` : ` Con ellas, los ${N} contenidos tienen al menos una pieza diseñada.`);
 
   // 5. para maestros: la ficha de cada pieza lista que la tiene
   const conFicha = listas.filter((p) => p.docente);
   $("#d-fichas").innerHTML = `<ul class="dg-listos">` + conFicha.map((p) =>
     `<li data-m="${llano(p.materia)}"><p class="dg-pieza"><span class="punto"></span><a href="../maestros/${esc(p.id)}.html">Ficha docente: ${esc(p.titulo)}</a></p><span class="dg-url" data-url="../maestros/${esc(p.id)}.html"></span></li>`).join("") + "</ul>";
 
-  { const n = propuestas.filter((p) => p.docente).length; $("#d-borradores").textContent = `En borrador: fichas docentes de las ${n} propuestas`; $(".dg-borradores").hidden = !n; }
+  { const n = cat.piezas.filter((p) => p.docente?.borrador).length; $("#d-borradores").textContent = `En borrador: fichas docentes de ${pl(n, "pieza", "piezas")} en camino`; $(".dg-borradores").hidden = !n; }
 
   // en la hoja no se puede tocar un enlace: cada uno lleva su dirección completa
   document.querySelectorAll(".dg-url").forEach((e) => { e.textContent = new URL(e.dataset.url, location.href).href; });

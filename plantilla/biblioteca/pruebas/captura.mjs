@@ -23,11 +23,18 @@ console.log("catálogo");
 const cat = JSON.parse(readFileSync(join(AQUI, "..", "catalogo.json"), "utf8"));
 const ids = cat.piezas.map((p) => p.id);
 const micro0 = cat.piezas.find((p) => p.id === "microscopio");
+// «Lo que viene», calculado aquí del catálogo: el plan, por materia en orden de estado, y lo que se ve antes de «Ver las N más»
+const CORTE = 4, ORDEN_E = ["en desarrollo", "en diseño", "planeado"], PLAN = cat.piezas.filter((p) => p.estado !== "listo");
+const deMateria = (m) => PLAN.filter((p) => p.materia === m).sort((a, b) => ORDEN_E.indexOf(a.estado) - ORDEN_E.indexOf(b.estado));
+const VISTAS = cat.materias.flatMap((m) => deMateria(m.nombre).slice(0, CORTE));
+const llanoP = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const pajar = (p) => llanoP([p.titulo, p.materia, p.sep?.contenido, { instrumento: "Instrumento", herramienta: "Herramienta", "lámina": "Lámina", reto: "Reto", actividad: "Actividad" }[p.tipo], p.descripcion, `${p.grado}.° de secundaria`, { "en desarrollo": "En desarrollo", "en diseño": "En diseño", planeado: "Planeado" }[p.estado], p.mes].join(" "));
 { // ficha docente: misma estructura en toda pieza que la tenga; cada una con su página en maestros/
   const texto = (v) => typeof v === "string", conFicha = cat.piezas.filter((p) => p.docente);
   const bien = (d) => texto(d.duracion) && Array.isArray(d.usos) && d.usos.every((u) => texto(u.modo) && texto(u.texto)) && Array.isArray(d.actividad) && d.actividad.every(texto) && Array.isArray(d.logros) && d.logros.every(texto);
   revisa(!!micro0.docente && conFicha.every((p) => bien(p.docente)), "ficha docente con la misma estructura (duración, usos, actividad, logros)");
-  revisa(conFicha.every((p) => existsSync(join(AQUI, "..", "maestros", p.id + ".html")) && readFileSync(join(AQUI, "..", "maestros", p.id + ".html"), "utf8").includes(`data-pieza="${p.id}"`)), "cada pieza con ficha tiene su página en maestros/");
+  revisa(conFicha.filter((p) => !p.docente.borrador).every((p) => existsSync(join(AQUI, "..", "maestros", p.id + ".html")) && readFileSync(join(AQUI, "..", "maestros", p.id + ".html"), "utf8").includes(`data-pieza="${p.id}"`)) && conFicha.filter((p) => p.docente.borrador).every((p) => p.estado !== "listo"),
+    "cada pieza con ficha revisada tiene su página en maestros/ (las que están en borrador, todas en camino, se ven en maestros/borrador.html)");
   revisa(micro0.docente.usos.map((u) => u.modo).join(" / ") === "Proyectado / Cada alumno en su cel / En parejas", "usos en clase: proyectado / cada alumno en su cel / en parejas");
   { const d = micro0.docente, lleno = (v) => typeof v === "string" && v.trim().length > 0 && !v.includes("por definir");
     revisa(lleno(d.duracion) && d.duracion.startsWith("50 min") && d.usos.every((u) => lleno(u.texto)) && d.actividad.length === 5 && d.actividad.every(lleno) && d.logros.length === 4 && d.logros.every(lleno), "ficha del microscopio completa: duración, 3 usos, 5 pasos y 4 logros");
@@ -37,7 +44,7 @@ const micro0 = cat.piezas.find((p) => p.id === "microscopio");
 revisa(new Set(ids).size === ids.length, "ids únicos");
 revisa(cat.piezas.every((p) => ["listo", "en desarrollo", "en diseño", "planeado"].includes(p.estado)) && JSON.stringify(cat.estados) === '["listo","en desarrollo","en diseño","planeado"]', "solo estados «listo», «en desarrollo», «en diseño» y «planeado»");
 { const plan = cat.piezas.filter((p) => p.estado !== "listo"), de = (e) => plan.filter((p) => p.estado === e).map((p) => p.id).join();
-  revisa(de("en desarrollo") === "laminillas-nuevas" && de("en diseño") === "microscopio-estereoscopico" && plan.filter((p) => p.estado === "planeado").length === 6, "plan inicial: laminillas en desarrollo, estereoscópico en diseño y las otras 6 planeadas");
+  revisa(de("en desarrollo").split(",").length === 8 && de("en desarrollo").startsWith("laminillas-nuevas,") && de("en diseño").split(",").length === 18 && de("planeado") === "cronometro,altimetro,caida-libre", "el plan completo: 8 en desarrollo, 18 en diseño y 3 planeadas");
   revisa(plan.every((p) => p.mes === ""), "toda pieza del plan tiene «mes», vacío por ahora"); }
 revisa(cat.piezas.filter((p) => p.estado === "listo").map((p) => p.id).join() === "microscopio", "lo único «listo» es el microscopio (estándar)");
 revisa(cat.piezas.every((p) => cat.materias.some((m) => m.nombre === p.materia && m.grado === p.grado)), "materia y grado coherentes");
@@ -250,18 +257,29 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   const r = await fetch(await js("document.querySelector('.boton-abrir').href"));
   revisa(r.ok, "la ruta del microscopio existe");
 
-  // 5 · «Lo que viene» como lista de la v3
-  revisa(await js("document.querySelectorAll('.pieza').length") === 8 && await js("document.querySelectorAll('.ruta-materia').length") === 3, "lista: 8 piezas en 3 materias numeradas");
+  // 5 · «Lo que viene» como lista de la v3; con muchas piezas, cada materia muestra las primeras y «Ver las N más»
+  revisa(await js("document.querySelectorAll('.pieza').length") === VISTAS.length && VISTAS.length === 12 && await js("document.querySelectorAll('.ruta-materia').length") === 3, `lista: ${PLAN.length} piezas en 3 materias numeradas; se ven las ${CORTE} primeras de cada una (${VISTAS.length})`);
+  revisa(await js("JSON.stringify([...document.querySelectorAll('.ruta-mas')].map(b => [b.textContent.trim(), b.getAttribute('aria-expanded'), b.getBoundingClientRect().height >= 44, b.closest('.ruta-materia').querySelectorAll('.pieza').length]))") === JSON.stringify(cat.materias.map((m) => [`Ver las ${deMateria(m.nombre).length - CORTE} más de ${m.nombre}`, "false", true, CORTE])),
+    "cada materia con más de 4 piezas trae su botón «Ver las N más de …» (toque de 44 px o más)");
+  { await js("document.querySelectorAll('.ruta-mas')[1].click()");
+    const fis = deMateria("Física");
+    revisa(await js("JSON.stringify([...document.querySelectorAll('.ruta-materia[data-m=fisica] .pieza-nombre')].map(e => e.textContent))") === JSON.stringify(fis.map((p) => p.titulo)) && await js("(() => { const b = document.querySelector('.ruta-materia[data-m=fisica] .ruta-mas'); return b.textContent.trim() === 'Ver menos' && b.getAttribute('aria-expanded') === 'true' && document.activeElement === b && document.querySelectorAll('.ruta-materia[data-m=biologia] .pieza').length === " + CORTE + "; })()"),
+      `al tocarlo se ven todas las de esa materia (Física: ${fis.length}) y el botón pasa a «Ver menos»; las otras materias no cambian`);
+    { const m = await js(ENCIMADO); revisa(m.length === 0, "desplegada: nada encimado ni fuera" + (m.length ? ": " + [...new Set(m)].slice(0, 5).join(" | ") : "")); }
+    revisa(await js("(() => { const col = { biologia: 'rgb(47, 125, 98)', fisica: 'rgb(61, 126, 166)', quimica: 'rgb(185, 121, 26)' }; return [...document.querySelectorAll('.pieza')].every(p => { const s = getComputedStyle(p.querySelector('.punto')), m = col[p.closest('.ruta-materia').dataset.m], e = p.querySelector('.pieza-plan-estado').textContent; return e === 'En desarrollo' ? s.backgroundColor === m : e === 'En diseño' ? s.backgroundColor === 'rgba(0, 0, 0, 0)' && s.boxShadow.includes(m) && s.boxShadow.includes('inset') : s.backgroundColor === 'rgb(111, 112, 116)' && s.boxShadow === 'none'; }) && ['En desarrollo', 'En diseño', 'Planeado'].every(t => [...document.querySelectorAll('.pieza-plan-estado')].some(e => e.textContent === t)) && [...document.querySelectorAll('.punto')].every(p => p.getBoundingClientRect().width === 8); })()"),
+      "punto de 8 px: lleno en el color de la materia (desarrollo), contorno (diseño) y gris (planeado)");
+    await foto(nombre + "-ver-mas");
+    await js("document.querySelector('.ruta-materia[data-m=fisica] .ruta-mas').click()");
+    revisa(await js("document.querySelectorAll('.pieza').length") === VISTAS.length && await js("document.querySelector('.ruta-materia[data-m=fisica] .ruta-mas').getAttribute('aria-expanded') === 'false'"), "«Ver menos» la regresa a las 4 primeras"); }
   revisa(await js("[...document.querySelectorAll('.pieza')].every(p => { const c = getComputedStyle(p); return c.borderTopWidth === '0px' && c.borderTopLeftRadius === '0px' && c.boxShadow === 'none' && c.backgroundColor === 'rgba(0, 0, 0, 0)'; }) && !document.querySelector('.pieza-estado, .pieza-icono img')"), "es lista, no tarjetas (sin marco, sombra ni ilustraciones)");
   revisa(await js("(() => { const col = { biologia: 'rgb(47, 125, 98)', fisica: 'rgb(61, 126, 166)', quimica: 'rgb(185, 121, 26)' }; return [...document.querySelectorAll('.pieza')].every(p => { const s = p.querySelector('.pieza-icono svg'), w = s.getBoundingClientRect().width, m = p.closest('.ruta-materia').dataset.m; return w >= 20 && w <= 22 && getComputedStyle(s).color === col[m] && getComputedStyle(s).fill === 'none'; }); })()"), "íconos de línea de 20–22 px en el color de su materia");
   revisa(await js("![...document.querySelectorAll('.pieza')].some(p => p.closest('a') || p.querySelector('a, button'))"), "lo que viene no abre (sin enlaces ni botones)");
   // el plan: conteo bajo el título, y en cada renglón punto + estado (sin mes mientras esté vacío)
-  revisa(await js("(() => { const c = document.querySelector('#plan-cuenta'), h = document.querySelector('#mapa-t').getBoundingClientRect(), r = c.getBoundingClientRect(); return c.textContent === '1 en desarrollo · 1 en diseño · 6 planeadas' && r.top >= h.bottom && r.bottom <= document.querySelector('.bloque-texto').getBoundingClientRect().top && parseFloat(getComputedStyle(c).fontSize) <= 14; })()"), "bajo el título, la línea chica «1 en desarrollo · 1 en diseño · 6 planeadas»");
+  revisa(await js("(() => { const c = document.querySelector('#plan-cuenta'), h = document.querySelector('#mapa-t').getBoundingClientRect(), r = c.getBoundingClientRect(); return c.textContent === '8 en desarrollo · 18 en diseño · 3 planeadas' && r.top >= h.bottom && r.bottom <= document.querySelector('.bloque-texto').getBoundingClientRect().top && parseFloat(getComputedStyle(c).fontSize) <= 14; })()"), "bajo el título, la línea chica «8 en desarrollo · 18 en diseño · 3 planeadas»");
   { const T = { "en desarrollo": "En desarrollo", "en diseño": "En diseño", planeado: "Planeado" }, O = Object.keys(T);
-    const esperado = cat.materias.flatMap((m) => cat.piezas.filter((p) => p.estado !== "listo" && p.materia === m.nombre).sort((a, b) => O.indexOf(a.estado) - O.indexOf(b.estado))).map((p) => p.titulo + ": " + T[p.estado]);
+    const esperado = VISTAS.map((p) => p.titulo + ": " + T[p.estado]);
     revisa(await js("JSON.stringify([...document.querySelectorAll('.pieza')].map(p => p.querySelector('.pieza-nombre').textContent + ': ' + p.querySelector('.pieza-plan-estado').textContent))") === JSON.stringify(esperado), "cada renglón dice su estado, como en el catálogo");
-    revisa(await js("[...document.querySelectorAll('.ruta-materia')].every(s => { const o = ['En desarrollo', 'En diseño', 'Planeado'], v = [...s.querySelectorAll('.pieza-plan-estado')].map(e => o.indexOf(e.textContent)); return v.every((x, i) => i === 0 || v[i - 1] <= x); }) && [...document.querySelectorAll('.ruta-materia[data-m=biologia] .pieza-nombre')].map(e => e.textContent).join() === 'Laminillas nuevas,Microscopio estereoscópico'"), "dentro de cada materia: en desarrollo, luego en diseño, luego planeado (Biología: laminillas antes del estereoscópico)"); }
-  revisa(await js("(() => { const jade = 'rgb(47, 125, 98)', de = (t) => [...document.querySelectorAll('.pieza')].filter(p => p.querySelector('.pieza-plan-estado').textContent === t).map(p => getComputedStyle(p.querySelector('.punto'))); const a = de('En desarrollo'), b = de('En diseño'), c = de('Planeado'); return a.length === 1 && a[0].backgroundColor === jade && b.length === 1 && b[0].backgroundColor === 'rgba(0, 0, 0, 0)' && b[0].boxShadow.includes(jade) && b[0].boxShadow.includes('inset') && c.length === 6 && c.every(s => s.backgroundColor === 'rgb(111, 112, 116)' && s.boxShadow === 'none') && [...document.querySelectorAll('.punto')].every(p => p.getBoundingClientRect().width === 8); })()"), "punto de 8 px: lleno en el color de la materia (desarrollo), contorno (diseño) y gris (planeado)");
+    revisa(await js("[...document.querySelectorAll('.ruta-materia')].every(s => { const o = ['En desarrollo', 'En diseño', 'Planeado'], v = [...s.querySelectorAll('.pieza-plan-estado')].map(e => o.indexOf(e.textContent)); return v.every((x, i) => i === 0 || v[i - 1] <= x); }) && [...document.querySelectorAll('.ruta-materia[data-m=biologia] .pieza-nombre')].map(e => e.textContent).join().startsWith('Laminillas nuevas,Microscopio estereoscópico,')"), "dentro de cada materia: en desarrollo, luego en diseño, luego planeado (Biología: laminillas antes del estereoscópico)"); }
   revisa(await js("!document.querySelector('.pieza-mes')"), "sin mes mientras «mes» esté vacío");
   revisa(await js("[...document.querySelectorAll('.pieza')].every(p => !p.open && (t => t.startsWith('SEP · p. ') && Number(t.slice(9)) > 0)(p.querySelector('.pieza-sep').textContent.trim()) && p.querySelector('.pieza-desc').textContent.length > 10 && !p.querySelector('.pieza-mas .sep').checkVisibility())"),
     "cada renglón: descripción y «SEP · p. NN»; el texto oficial plegado");
@@ -342,22 +360,23 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
 
   // filtros y búsqueda
   await js(`document.querySelector('.ficha-f[data-grupo="materia"][data-valor="Química"]').click()`);
-  revisa(await js("document.querySelectorAll('.pieza').length === 3 && document.querySelectorAll('.ruta-materia').length === 1 && document.querySelector('.ruta-materia').dataset.m === 'quimica'"), "filtro de materia (Química: 3)");
+  revisa(await js("document.querySelectorAll('.pieza').length === " + deMateria("Química").length + " && document.querySelectorAll('.ruta-materia').length === 1 && document.querySelector('.ruta-materia').dataset.m === 'quimica' && !document.querySelector('.ruta-mas')"), `filtro de materia (Química: sus ${deMateria("Química").length}, todas, sin «ver más»)`);
   await js(`document.querySelector('.ficha-f[data-grupo="materia"][data-valor=""]').click(); document.querySelector('.ficha-f[data-grupo="grado"][data-valor="2"]').click()`);
-  revisa(await js("document.querySelectorAll('.pieza').length") === 3, "filtro de grado (2.°: 3)");
+  revisa(await js("document.querySelectorAll('.ruta-materia').length === 1 && document.querySelector('.ruta-materia').dataset.m === 'fisica' && document.querySelectorAll('.pieza').length === " + CORTE), "filtro de grado (2.°: solo Física)");
   await js(`document.querySelector('.ficha-f[data-grupo="grado"][data-valor=""]').click(); document.querySelector('.ficha-f[data-grupo="tipo"][data-valor="herramienta"]').click()`);
-  revisa(await js("document.querySelectorAll('.pieza').length") === 2, "filtro de tipo (herramientas: 2)");
+  revisa(await js("JSON.stringify([...document.querySelectorAll('.pieza-nombre')].map(e => e.textContent))") === JSON.stringify(cat.materias.flatMap((m) => deMateria(m.nombre).filter((p) => p.tipo === "herramienta")).map((p) => p.titulo)), `filtro de tipo (herramientas: ${PLAN.filter((p) => p.tipo === "herramienta").length})`);
   revisa(await js("!document.querySelector('.ficha-f[data-valor=\"reto\"]')"), "sin filtros de tipos que no existen");
   await js(`document.querySelector('.ficha-f[data-grupo="tipo"][data-valor=""]').click(); { const b = document.querySelector('#buscar'); b.value = 'MEDIDAS fisica'; b.dispatchEvent(new Event('input')); }`);
   revisa(await js("document.querySelectorAll('.pieza').length") === 2, "búsqueda por contenido SEP, sin acentos ni mayúsculas");
   await js(`{ const b = document.querySelector('#buscar'); b.value = 'calor'; b.dispatchEvent(new Event('input')); }`);
-  revisa(await js("[...document.querySelectorAll('.pieza-nombre')].map(e => e.textContent).join()") === "Mechero de Bunsen", "búsqueda «calor» → mechero");
+  { const con = cat.materias.flatMap((m) => deMateria(m.nombre).filter((p) => pajar(p).includes("calor"))).map((p) => p.titulo);
+    revisa(await js("JSON.stringify([...document.querySelectorAll('.pieza-nombre')].map(e => e.textContent))") === JSON.stringify(con) && con.includes("Mechero de Bunsen") && con.includes("Calorímetro sencillo") && con.length < PLAN.length && await js("!document.querySelector('.ruta-mas')"), `búsqueda «calor» → ${con.length} piezas (mechero, calorímetro…), todas a la vista, sin «ver más»`); }
   await js(`{ const b = document.querySelector('#buscar'); b.value = 'zzz'; b.dispatchEvent(new Event('input')); }`);
   revisa(await js("!document.querySelector('#vacio').hidden && !!document.querySelector('.hero h2')"), "sin resultados: aviso, y el escenario sigue");
   await js("document.querySelector('#limpiar').click()");
   await js(`document.querySelector('.ficha-f[data-grupo="materia"][data-valor="Física"]').click(); { const b = document.querySelector('#buscar'); b.value = 'zzz'; b.dispatchEvent(new Event('input')); }`);
   await js("document.querySelector('#limpiar').click()");
-  revisa(await js("document.querySelectorAll('.pieza').length === 8 && document.querySelector('.ficha-f[data-grupo=materia][aria-pressed=true]').dataset.valor === ''"), "«Quitar filtros» regresa todo");
+  revisa(await js("document.querySelectorAll('.pieza').length === " + VISTAS.length + " && document.querySelector('.ficha-f[data-grupo=materia][aria-pressed=true]').dataset.valor === ''"), "«Quitar filtros» regresa todo");
 
   // con mes: sale a la derecha del estado (catálogo de prueba servido por esta prueba; el archivo no cambia)
   mesDePrueba = "ene 2027";
@@ -466,13 +485,13 @@ await cdp("Emulation.setTouchEmulationEnabled", { enabled: false });
 for (const [dir, nom, marca, extra] of [["respaldo-v3-retocada/", "7f9e74b", ".destacada", " && !!document.querySelector('.marca-glifo') && !!document.querySelector('.destacada-datos')"], ["respaldo-v3/", "b7c3a64", ".destacada", " && !document.querySelector('.destacada-datos')"],
   ["respaldo-producto/", "0b60b81", ".hero-escena img", " && !document.querySelector('.hero-dato')"], ["respaldo-vidrio/", "3c3a6ac", ".hero-escena img", " && !!document.querySelector('.hero-dato')"]]) {
   await cdp("Page.navigate", { url: URL_ + dir });
-  await espera(`!!document.querySelector('${marca}') && document.querySelectorAll('.pieza').length === 8 && document.fonts.status === 'loaded'`);
+  await espera(`!!document.querySelector('${marca}') && document.querySelectorAll('.pieza').length === ${PLAN.length} && document.fonts.status === 'loaded'`);
   await js("(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } })()"); await w(500);
-  revisa(await js(`!!document.querySelector('${marca}') && document.querySelectorAll('.pieza').length === 8 && document.fonts.check('40px Unbounded') && [...document.images].every(i => i.complete && i.naturalWidth > 0)${extra}`), `${dir} (${nom}) carga con su estilo`);
+  revisa(await js(`!!document.querySelector('${marca}') && document.querySelectorAll('.pieza').length === ${PLAN.length} && document.fonts.check('40px Unbounded') && [...document.images].every(i => i.complete && i.naturalWidth > 0)${extra}`), `${dir} (${nom}) carga con su estilo`);
 }
 await cdp("Page.navigate", { url: URL_ + "respaldo-oscuro/" });
-await espera("!!document.querySelector('.destacada') && document.querySelectorAll('.pieza').length === 8 && [...document.images].every(i => i.complete)");
-revisa(await js("!!document.querySelector('.destacada') && document.querySelectorAll('.pieza').length === 8 && getComputedStyle(document.body).backgroundColor === 'rgb(20, 22, 27)' && [...document.images].every(i => i.complete && i.naturalWidth > 0)"), "respaldo-oscuro/ carga con su estilo");
+await espera("!!document.querySelector('.destacada') && document.querySelectorAll('.pieza').length === " + PLAN.length + " && [...document.images].every(i => i.complete)");
+revisa(await js("!!document.querySelector('.destacada') && document.querySelectorAll('.pieza').length === " + PLAN.length + " && getComputedStyle(document.body).backgroundColor === 'rgb(20, 22, 27)' && [...document.images].every(i => i.complete && i.naturalWidth > 0)"), "respaldo-oscuro/ carga con su estilo");
 revisa(consola.length === 0, "consola y red sin errores" + (consola.length ? ": " + [...new Set(consola)].slice(0, 8).join(" | ") : ""));
 console.log(fallas.length ? `\n${fallas.length} falla(s)` : "\nTodo bien", "· capturas en", SALIDA);
 ch.kill(); srv.close(); process.exit(fallas.length ? 1 : 0);

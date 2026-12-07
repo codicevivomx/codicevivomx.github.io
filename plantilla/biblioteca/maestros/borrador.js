@@ -1,7 +1,8 @@
-// Fichas para maestros en borrador: las de las piezas propuestas (../propuestas.json), que todavía no existen.
+// Fichas para maestros en borrador: las de las piezas en camino de ../catalogo.json cuyo «docente» lleva
+// «borrador»: true (todavía no existen y sus textos no los ha revisado un docente).
 // Misma estructura que la ficha definitiva (ficha.js): «docente» = { borrador, duracion, usos, actividad, logros }.
-// Sin ?pieza muestra la lista de propuestas; con ?pieza=<id>, la ficha de esa. Los contenidos de la SEP salen de
-// ../curriculo.json (texto oficial) según los «contenidos» de la propuesta.
+// Sin ?pieza muestra la lista; con ?pieza=<id>, la ficha de esa. Los contenidos de la SEP salen de ../curriculo.json
+// (texto oficial): los que tienen a la pieza en sus «piezas», primero el principal.
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const PENDIENTE = '<span class="por-definir">[por definir]</span>';
@@ -11,28 +12,29 @@ const enLista = (a) => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + 
 const TIPO = { instrumento: "Instrumento", herramienta: "Herramienta", actividad: "Actividad" };
 
 try {
-  const [pro, cur, cat] = await Promise.all(["../propuestas.json", "../curriculo.json", "../catalogo.json"].map(async (u) => (await fetch(u)).json()));
+  const [cur, cat] = await Promise.all(["../curriculo.json", "../catalogo.json"].map(async (u) => (await fetch(u)).json()));
   const m = cat.marca || "";
   document.querySelectorAll("[data-marca]").forEach((e) => { e.textContent = m; });
   $(".marca").setAttribute("aria-label", `${m}, Biblioteca`);
   const f = cur.fuente || cat.fuente || {};
   $("#fuente").innerHTML = f.documento ? `Contenidos tomados de: ${esc(f.autor)}, <cite>${esc(f.documento)}</cite>, ${esc(f.edicion.toLowerCase())}. <a href="${esc(f.url)}" rel="noopener">Documento oficial (PDF)</a>.` : "";
-  const contenido = (id) => { for (const mat of cur.materias) { const c = mat.contenidos.find((x) => x.id === id); if (c) return { ...c, materia: mat.nombre, grado: mat.grado }; } };
-  const conFicha = pro.piezas.filter((p) => p.docente);
+  // contenidos que atiende una pieza, con los procesos que atiende de cada uno; primero el principal
+  const contenidos = (id) => cur.materias.flatMap((mat) => mat.contenidos.filter((c) => c.piezas.some((r) => r.id === id)).map((c) => { const r = c.piezas.find((x) => x.id === id); return { ...c, materia: mat.nombre, grado: mat.grado, cuales: r.procesos, principal: r.tipo === "principal" }; }))
+    .sort((a, b) => b.principal - a.principal);
+  const conFicha = cat.piezas.filter((p) => p.docente?.borrador);
   const id = new URLSearchParams(location.search).get("pieza");
 
   if (!id) {   // índice
     document.title = `Fichas para maestros en borrador${m ? " · " + m : ""}`;
     $("#f-titulo").textContent = "Fichas en borrador";
-    $("#f-aviso").innerHTML = `<b>Borradores.</b> Son las fichas de las ${conFicha.length} piezas propuestas: ninguna existe todavía. Los textos no han sido revisados por un docente.`;
+    $("#f-aviso").innerHTML = `<b>Borradores.</b> Son las fichas de ${conFicha.length} piezas en camino: ninguna existe todavía. Los textos no han sido revisados por un docente.`;
     $("#f-meta").hidden = true;
-    $("#f-lista").innerHTML = conFicha.map((p) => { const cs = p.contenidos.map((x) => contenido(x.id));
-      return `<li><a href="borrador.html?pieza=${encodeURIComponent(p.id)}">${esc(p.titulo)} <span>${TIPO[p.tipo] || ""} · ${esc(enLista([...new Set(cs.map((c) => c.materia))]))}</span></a></li>`; }).join("");
+    $("#f-lista").innerHTML = conFicha.map((p) => `<li><a href="borrador.html?pieza=${encodeURIComponent(p.id)}">${esc(p.titulo)} <span>${TIPO[p.tipo] || ""} · ${esc(p.materia)} · ${esc(p.estado)}</span></a></li>`).join("");
     $("#b-lista").hidden = false;
   } else {
     const p = conFicha.find((x) => x.id === id);
-    if (!p) throw new Error("propuesta desconocida");
-    const d = p.docente, cs = p.contenidos.map((x) => ({ ...contenido(x.id), cuales: x.procesos }));
+    if (!p) throw new Error("pieza desconocida");
+    const d = p.docente, cs = contenidos(p.id);
     document.title = `${p.titulo} · Ficha para maestros (borrador)${m ? " · " + m : ""}`;
     $("#f-titulo").textContent = p.titulo;
     $("#f-meta").innerHTML = [["Materia", esc(enLista([...new Set(cs.map((c) => c.materia))]))], ["Grado", esc(enLista([...new Set(cs.map((c) => `${c.grado}.°`))])) + " de secundaria"], ["Duración sugerida", o(d.duracion)]]
