@@ -77,6 +77,18 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   cuantizar), mobiliario-luz.webp 332 KB (> 300).
 - Siguiente: integración de la zona de herramientas (plan: sábado 5 dic con Max) → mesa de experimentos + diorama.
 
+## Estado al 6 dic (carril C: balanza, probeta y mechero)
+- Segundo, tercer y cuarto instrumento del piloto, **sin aprobar todavía** (hechos en modo noche, rama `instrumentos/piezas`,
+  sin push). Tablero y detalle: `docs/carriles/C.md`.
+- A diferencia del microscopio, se construyen completos desde el repo (no hay `.blend` en el laboratorio):
+  `bash plantilla/modelos/balanza/fuentes/exportar.sh <balanza|probeta|mechero>` → `.glb`, portada y `capturas/`.
+- Balanza (OHAUS 750-S0): 11 partes `balanza_*`, 9 334 tri, 55 KB. Probeta (PYREX 3022-100): 6 partes `probeta_*`,
+  7 809 tri, 43 KB. Mechero (Humboldt H-5835): 11 partes `mechero_*`, 16 685 tri, 74 KB. Ninguna pieza atraviesa a otra.
+- Investigación con fuente en `plantilla/modelos/<id>/datos.json`; datos del estándar (§1–§10) y movimientos en
+  `plantilla/datos-instrumentos/<id>.json` (misma forma para los tres).
+- Pendiente: aprobación de Gato con las capturas, confirmar las medidas del mechero y los valores marcados
+  `"verificar": true`, y armarlos con el kit cuando A lo extraiga.
+
 ## Cómo trabajar para ahorrar uso
 - **Una sesión nueva por fase o por zona**; este documento + `docs/fase2-arte.md` dan el contexto.
 - En Claude Code, `/clear` entre tareas distintas.
