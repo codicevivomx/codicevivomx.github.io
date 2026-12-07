@@ -1,0 +1,39 @@
+{
+  "id": "matraz",
+  "nombre": "Matraz Erlenmeyer de 250 mL",
+  "consultado": "2026-12-07",
+  "modelo_de_referencia": {
+    "fabricante": "Corning (PYREX)",
+    "modelo": "PYREX 4980-250, matraz Erlenmeyer de boca angosta con borde reforzado, 250 mL",
+    "nota_marca": "El modelo 3D no lleva marca ni logotipo (arte propio); solo los datos son del instrumento real."
+  },
+  "fuentes": {
+    "F1": { "nivel": "leido", "tipo": "fabricante", "titulo": "Corning, ficha PYREX 4980-250 «Narrow Mouth Erlenmeyer Flasks with Heavy Duty Rim»", "url": "https://ecatalog.corning.com/life-sciences/b2c/US/en/Glassware/Flasks/Flasks%2C-Erlenmeyer/PYREX%C2%AE-Narrow-Mouth-Erlenmeyer-Flasks-with-Heavy-Duty-Rim/p/4980-250" }
+  },
+  "especificaciones": {
+    "capacidad_mL": { "valor": 250, "fuente": "F1" },
+    "altura_mm": { "valor": 132, "fuente": "F1", "cita": "132 mm (approx.)" },
+    "diametro_exterior_mm": { "valor": 82, "fuente": "F1", "cita": "82 mm (approx.)", "nota": "la ficha dice «O.D.»: es el diámetro máximo, el de la base" },
+    "intervalo_graduado_mL": { "valor": [50, 200], "fuente": "F1", "cita": "50 - 200 mL" },
+    "division_mL": { "valor": 25, "fuente": "F1", "cita": "25 mL" },
+    "tapon": { "valor": "de hule del número 6", "fuente": "F1", "cita": "Rubber Stopper No. 6" },
+    "diametro_del_cuello": { "valor": "no encontrado", "nota": "se estima por el tapón del 6 (≈ 26 mm abajo y 32 mm arriba): boca de ≈ 29 mm de interior" },
+    "tolerancia": { "valor": "no encontrada en la ficha" }
+  },
+  "partes": [
+    { "id": "matraz_cuerpo", "es": "Cuerpo cónico con cuello, borde reforzado, escala y zona para rotular" },
+    { "id": "matraz_liquido", "es": "Líquido (interior completo; la página lo recorta al nivel)" }
+  ],
+  "modelo_3d": {
+    "nota": "«dato» = leído en la ficha; «estimado» = elegido para el modelo, a confirmar midiendo un matraz real.",
+    "altura_m": { "valor": 0.132, "tipo": "dato" },
+    "diametro_de_la_base_m": { "valor": 0.082, "tipo": "dato" },
+    "diametro_exterior_del_cuello_m": { "valor": 0.034, "tipo": "estimado" },
+    "altura_del_hombro_m": { "valor": 0.098, "tipo": "estimado", "nota": "donde termina el cono y empieza el cuello" },
+    "grosor_de_pared_m": { "valor": 0.002, "tipo": "estimado" },
+    "grosor_de_fondo_m": { "valor": 0.003, "tipo": "estimado" },
+    "marcas_mL": { "valor": [50, 75, 100, 125, 150, 175, 200], "tipo": "dato" },
+    "numeros_mL": { "valor": [50, 100, 150, 200], "tipo": "estimado" },
+    "leyenda": { "valor": ["250 mL", "vol. aprox."], "tipo": "estimado" }
+  }
+}

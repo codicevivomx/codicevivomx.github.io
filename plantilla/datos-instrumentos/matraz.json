@@ -1,0 +1,108 @@
+{
+  "esquema": 1,
+  "id": "matraz",
+  "nombre": "Matraz Erlenmeyer de 250 mL",
+  "nombre_corto": "Matraz",
+  "que_mide": "No es para medir: recibe, contiene y permite agitar sin salpicar. Su escala es aproximada.",
+  "modelo": {
+    "glb": "../modelos/matraz/matraz.glb",
+    "portada": "../modelos/matraz/portada.webp",
+    "raiz": "matraz",
+    "prefijo": "matraz_",
+    "investigacion": "../modelos/matraz/datos.json",
+    "referencia": "PYREX 4980-250 (sin marca en el modelo)"
+  },
+
+  "contenido": {
+    "sustancias": "sustancias.json",
+    "inicial": null,
+    "liquido": { "nodo": "matraz_liquido", "como": "interior completo: se recorta con un plano horizontal a la altura del nivel; color y turbidez según la sustancia" },
+    "solidos": [],
+    "nivel_por_volumen": { "unidad": ["mL", "m (y en three.js)"], "tabla": [[0, 0.003], [25, 0.00895], [50, 0.01434], [75, 0.02018], [100, 0.02652], [125, 0.03347], [150, 0.04121], [175, 0.05001], [200, 0.06032], [225, 0.07306], [250, 0.09052], [275, 0.12351]], "al_borde_mL": 281, "nota": "en el cono, cada 25 mL sube más que los anteriores: las rayas se van separando hacia arriba" }
+  },
+
+  "variables": [
+    { "id": "volumen", "nombre": "Líquido en el matraz", "unidad": "mL", "min": 0, "max": 281, "paso": 1, "inicial": 0 },
+    { "id": "sustancia", "nombre": "Qué contiene", "tipo": "estado", "valores": "id de sustancias.json", "inicial": null },
+    { "id": "giro", "nombre": "Se agita en círculos", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "inclinacion", "nombre": "Inclinación", "unidad": "grados", "min": 0, "max": 120, "inicial": 0 }
+  ],
+  "derivadas": [
+    { "id": "nivel_y", "formula": "interpolar nivel_por_volumen(volumen)" },
+    { "id": "lectura_aproximada", "unidad": "mL", "formula": "redondear(volumen, 25) entre 50 y 200" },
+    { "id": "turbio", "formula": "la sustancia que recibió traía sólidos (filtrado mal hecho)" }
+  ],
+
+  "partes": [
+    { "nodo": "matraz_cuerpo", "nombre": "Cuerpo cónico", "para_que": "Ancho abajo y angosto arriba: se puede agitar sin que salpique.", "como": "Tómalo del cuello y gíralo en círculos sobre la mesa.", "error": "Agitarlo de arriba abajo: el líquido sale por la boca." },
+    { "nodo": "matraz_cuerpo", "id_ficha": "cuello", "nombre": "Cuello y boca", "para_que": "Boca angosta: entra el tallo del embudo y se pierde menos líquido.", "como": "Ahí descansa el embudo al filtrar; acepta un tapón del número 6.", "error": "Taparlo por completo mientras se filtra o se calienta: el aire no sale.", "punto": [0.0, 0.125, 0.017] },
+    { "nodo": "matraz_cuerpo", "id_ficha": "escala", "nombre": "Escala", "para_que": "Rayas de 50 a 200 mL, cada 25: solo dan una idea del volumen.", "como": "Estima con ella; para medir usa la probeta.", "error": "Creer que la mitad de la altura es la mitad del volumen: abajo cabe mucho más.", "punto": [0.0, 0.041, 0.031] },
+    { "nodo": "matraz_liquido", "nombre": "Filtrado", "para_que": "Lo que atravesó el papel filtro y se junta aquí.", "como": "Míralo contra la luz: debe verse transparente.", "error": "Darlo por bueno si se ve turbio: pasó sólido y hay que volver a filtrar." }
+  ],
+
+  "controles": [
+    { "id": "recibir", "nodo": "matraz_cuerpo", "variable": "volumen", "gesto": "colocarlo bajo el embudo (el tallo toca la pared interior)", "alternativo": "botón «Poner bajo el embudo»", "sonido": "goteo que cambia de tono al llenarse" },
+    { "id": "agitar", "nodo": "matraz_cuerpo", "variable": "giro", "gesto": "tomar del cuello y mover en círculos", "alternativo": "botón «Agitar»", "sonido": "líquido que gira" },
+    { "id": "verter", "nodo": "matraz (raíz)", "variable": "inclinacion", "gesto": "arrastrar la boca para inclinarlo sobre otro recipiente", "alternativo": "deslizador «Inclinar»", "sonido": "chorro" }
+  ],
+
+  "movimientos": [
+    { "nodo": "matraz (raíz)", "tipo": "girar", "eje_three": "z", "pivote": "borde de la base (x = −0.041)", "rango": "0° a 120°", "topes": "0° y 120°", "nota": "por la forma cónica el líquido no sale hasta ≈ 60°" },
+    { "nodo": "matraz (raíz)", "tipo": "trasladar en círculo", "eje_three": "x, z", "rango": "círculo de 15 mm de radio sobre la mesa, 2 vueltas por segundo mientras se agita", "nota": "la superficie del líquido se inclina hacia afuera y gira" },
+    { "nodo": "matraz_liquido", "tipo": "recortar", "eje_three": "y (del mundo)", "rango": "plano de corte en nivel_y", "topes": "0.003 (fondo) y 0.132 (borde)" }
+  ],
+
+  "guia": [
+    { "id": "colocar", "texto": "Pon el matraz bajo el embudo: el tallo debe tocar la pared de adentro.", "apunta": "matraz_cuerpo", "se_cumple": "matraz bajo el embudo y tallo en contacto" },
+    { "id": "recibir", "texto": "Espera a que termine de gotear.", "apunta": "matraz_liquido", "se_cumple": "goteo terminado" },
+    { "id": "revisar", "texto": "Mira el filtrado contra la luz: ¿está transparente?", "apunta": "matraz_liquido", "se_cumple": "respuesta correcta (transparente o turbio)", "pide_respuesta": true }
+  ],
+
+  "cuidado": {
+    "antes": [ { "texto": "Revisa que el borde no esté despostillado.", "se_cumple": "revisado en modo Conocer" } ],
+    "despues": [ { "texto": "Vacíalo, lávalo y déjalo escurrir boca abajo.", "se_cumple": "volumen == 0 y lavado" } ],
+    "seguridad": [
+      "No lo tapes mientras lo calientas o mientras filtras.",
+      "Al calentarlo, la boca nunca apunta hacia una persona.",
+      "Tómalo del cuello solo si está frío; caliente, con pinzas."
+    ]
+  },
+
+  "errores": [
+    { "id": "tallo_al_centro", "cuando": "se filtra con el tallo del embudo sin tocar la pared", "consecuencia": "Las gotas caen desde lo alto, salpican y la filtración va más lenta.", "sonido": "goteo que salpica", "se_corrige": "Acomodar el matraz para que el tallo toque la pared." },
+    { "id": "medir_con_matraz", "cuando": "se responde un volumen exacto leído en el matraz", "consecuencia": "Se pasa el líquido a la probeta: la lectura no coincide.", "se_corrige": "Medir con la probeta." },
+    { "id": "agitar_vertical", "cuando": "se agita de arriba abajo", "consecuencia": "El líquido sale por la boca y moja la mesa.", "sonido": "salpicadura", "se_corrige": "Agitar en círculos, tomándolo del cuello." },
+    { "id": "derrame", "cuando": "volumen > 281", "consecuencia": "El filtrado se derrama por la boca.", "se_corrige": "Usar un recipiente más grande o filtrar en partes." }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "lectura_aproximada", "unidad": "mL", "como_se_lee": "La raya más cercana al nivel, entre 50 y 200 mL." },
+    "vistas": { "dibujo": "corte del matraz con el tallo del embudo tocando la pared", "real": "foto propia del filtrado transparente y de uno turbio (pendiente)" },
+    "muestras": "sustancias.json",
+    "lecturas_reales": [
+      { "dato": "De 50 a 75 mL el nivel sube 5.8 mm; de 175 a 200 mL sube 10.3 mm (en el modelo): por eso las rayas no están parejas." }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Por qué el matraz Erlenmeyer tiene forma de cono?", "opciones": ["Para que quepa más", "Para agitar sin salpicar", "Para medir mejor"], "correcta": 1, "porque": "La boca angosta detiene el líquido cuando se agita en círculos." },
+      { "nivel": "secundaria", "pregunta": "El filtrado salió turbio. ¿Qué significa?", "opciones": ["Que la filtración salió bien", "Que pasó sólido: hay que filtrar otra vez", "Que el agua está caliente"], "correcta": 1, "porque": "El papel se rompió o la mezcla se coló por un lado." },
+      { "nivel": "prepa", "pregunta": "En el matraz, las rayas de arriba están más separadas porque…", "opciones": ["El vidrio es más grueso", "Arriba es más angosto: el mismo volumen ocupa más altura", "Están mal impresas"], "correcta": 1, "porque": "Volumen = área × altura: si el área es menor, la altura es mayor." }
+    ],
+    "retos": []
+  },
+
+  "niveles": {
+    "secundaria": "Recibir el filtrado, agitar en círculos, reconocer un filtrado transparente.",
+    "prepa": "Titulaciones (agitar mientras se agrega con la bureta).",
+    "examen": "Identificar el material por su forma y su uso."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "errores por tipo", "mL derramados"] },
+
+  "fuentes": {
+    "datos": "../modelos/matraz/datos.json (ficha Corning 4980-250, leída)",
+    "pendientes": ["Medir el cuello y la altura del hombro en un matraz real.", "Confirmar qué rayas llevan número."]
+  }
+}
