@@ -19,14 +19,17 @@ if (existsSync(SALIDA)) {                  // solo se reemplaza un paquete anter
   rmSync(SALIDA, { recursive: true, force: true });
 }
 mkdirSync(SALIDA, { recursive: true });
-cpSync(DEMO, join(SALIDA, "microscopio"), { recursive: true });
+// la demo y el kit común van lado a lado, con los mismos nombres que en el repo: la página pide ../kit/ y el kit pide
+// ../microscopio-demo/npr.js; el servidor sirve la carpeta del paquete completa
+cpSync(DEMO, join(SALIDA, "microscopio-demo"), { recursive: true });
+cpSync(join(DEMO, "..", "kit"), join(SALIDA, "kit"), { recursive: true });
 
 // ---------------------------------------------------------------- servidor local (Windows, PowerShell)
 const PS1 = String.raw`# Servidor local del microscopio (solo esta computadora, sin internet). No cierres esta ventana mientras lo usas.
 # -SinAbrir: no abre el navegador (para pruebas).
 param([switch]$SinAbrir)
 $ErrorActionPreference = "Stop"
-$raiz = Join-Path $PSScriptRoot "microscopio"
+$raiz = $PSScriptRoot
 $tipos = @{ ".html"="text/html; charset=utf-8"; ".js"="text/javascript; charset=utf-8"; ".css"="text/css; charset=utf-8";
   ".glb"="model/gltf-binary"; ".webp"="image/webp"; ".png"="image/png"; ".woff2"="font/woff2"; ".txt"="text/plain; charset=utf-8"; ".json"="application/json" }
 $oyente = $null
@@ -34,7 +37,7 @@ foreach ($p in 8765..8785) {
   try { $o = New-Object System.Net.HttpListener; $o.Prefixes.Add("http://localhost:$p/"); $o.Start(); $oyente = $o; $puerto = $p; break } catch { }
 }
 if (-not $oyente) { Write-Host "No se pudo abrir el servidor local (puertos 8765-8785 ocupados)."; Read-Host "Enter para salir"; exit 1 }
-$url = "http://localhost:$puerto/index.html"
+$url = "http://localhost:$puerto/microscopio-demo/index.html"
 Write-Host ""
 Write-Host "  Microscopio listo en $url"
 Write-Host "  No cierres esta ventana mientras uses el microscopio."
@@ -46,7 +49,7 @@ while ($oyente.IsListening) {
   $c = $oyente.GetContext()
   try {
     $ruta = [Uri]::UnescapeDataString($c.Request.Url.AbsolutePath).TrimStart("/")
-    if ($ruta -eq "") { $ruta = "index.html" }
+    if ($ruta -eq "") { $ruta = "microscopio-demo/index.html" }
     $archivo = [IO.Path]::GetFullPath((Join-Path $raiz $ruta))
     if (-not $archivo.StartsWith([IO.Path]::GetFullPath($raiz)) -or -not (Test-Path $archivo -PathType Leaf)) {
       $c.Response.StatusCode = 404
@@ -69,9 +72,9 @@ writeFileSync(join(SALIDA, "Abrir microscopio (Windows).bat"),
 // ---------------------------------------------------------------- Mac / Linux (Python 3, que traen casi siempre)
 writeFileSync(join(SALIDA, "abrir-mac-linux.command"), `#!/bin/sh
 # Abre el microscopio con un servidor local (sin internet). No cierres esta ventana mientras lo usas.
-cd "$(dirname "$0")/microscopio" || exit 1
+cd "$(dirname "$0")" || exit 1
 PUERTO=8765
-( sleep 1; (open "http://localhost:$PUERTO/index.html" 2>/dev/null || xdg-open "http://localhost:$PUERTO/index.html") ) &
+( sleep 1; (open "http://localhost:$PUERTO/microscopio-demo/index.html" 2>/dev/null || xdg-open "http://localhost:$PUERTO/microscopio-demo/index.html") ) &
 python3 -m http.server $PUERTO --bind 127.0.0.1
 `);
 
@@ -79,7 +82,7 @@ python3 -m http.server $PUERTO --bind 127.0.0.1
 writeFileSync(join(SALIDA, "LEEME.txt"), [
   "Microscopio interactivo (Códice Vivo) - funciona sin internet.",
   "1. Copia esta carpeta completa a la computadora o úsala desde la USB.",
-  "2. Abre «microscopio/index.html» con Google Chrome (doble clic o arrastrándolo a Chrome).",
+  "2. Abre «microscopio-demo/index.html» con Google Chrome (doble clic o arrastrándolo a Chrome).",
   "3. Si aparece un aviso de que no carga por seguridad del navegador, abre «Abrir microscopio (Windows).bat» (Mac/Linux: «abrir-mac-linux.command»): inicia un servidor local y abre Chrome solo.",
   "4. Deja abierta la ventana negra del servidor mientras uses el microscopio; ciérrala al terminar.",
 ].join("\r\n") + "\r\n");
@@ -95,7 +98,7 @@ const recorrer = (d) => readdirSync(d).forEach((n) => {
     externos.push(`${relative(SALIDA, f)}: ${m[0].slice(0, 80)}`);
   }
 });
-recorrer(join(SALIDA, "microscopio"));
+recorrer(join(SALIDA, "microscopio-demo")); recorrer(join(SALIDA, "kit"));
 const peso = (d) => readdirSync(d).reduce((s, n) => { const f = join(d, n); return s + (statSync(f).isDirectory() ? peso(f) : statSync(f).size); }, 0);
 console.log("PAQUETE", SALIDA);
 console.log("PESO_KB", Math.round(peso(SALIDA) / 1024));

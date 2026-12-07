@@ -12,6 +12,11 @@ import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto,
 import { CampoRapido } from "./campo.js";
 import * as TEX from "./texturas.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "./npr.js";
+import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
+import { crearPrueba } from "../kit/prueba.js";
+import { crearGuiame } from "../kit/guiame.js";
+import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
+import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 
 // Qué modelo carga la página (para volver atrás en una línea):
 //   "microscopio-detalle.glb" — con detalle (5 dic): copa de hule, tornillos, patas, iris, aro del condensador, logo, cable
@@ -358,11 +363,7 @@ function ficha(nombre) {
   if (E.modo !== "normal") return;
   const f = FICHAS[nombre];
   if (!f) return;
-  $("ficha-titulo").textContent = f[0];
-  $("ficha-sirve").textContent = f[1];
-  $("ficha-uso").textContent = f[2];
-  $("ficha-error").textContent = f[3];
-  $("ficha").hidden = false;
+  llenarFicha(f);
   $("pista").hidden = true;
   seleccionar(nombre);
 }
@@ -388,59 +389,6 @@ const DIR_PARTE = {                        // desde dónde se mira cada parte en
   micro_tornillo_micro: [1, 0.3, 0.55], micro_cremallera: [0.45, 0.2, 1], micro_guia_platina: [0.45, 0.2, 1], micro_luz_led: [1, 0.3, 0.8], micro_interruptor: [1, 0.45, 0.6], micro_perilla_luz: [1, 0.45, 0.6],
   micro_brazo: [1, 0.45, -0.25],
 };
-const matSel = materialRealce();
-const matSelVidrio = new THREE.LineBasicMaterial({ color: matSel.uniforms.uColor.value });
-let seleccion = null;
-function seleccionar(nombre) {
-  if (seleccion?.nombre === nombre) return;
-  quitarSeleccion();
-  const raiz = partes[nombre];
-  if (!raiz) return;
-  const base = [];
-  raiz.traverse((o) => { if (o.isMesh && o.material.userData?.tipo && parteDe(o) === nombre) base.push(o); });   // sin las piezas hijas
-  const extras = [], propios = new Map();
-  for (const o of base) {
-    if (o.material.userData.tipo === "vidrio") {      // vidrio: el casco se vería como fantasma a través; solo sus aristas
-      const l = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), matSelVidrio);
-      l.renderOrder = 3; o.add(l); extras.push(l);
-    } else { const c = contorno(o, 0.0015, matSel); c.renderOrder = 3; extras.push(c); }
-    if (o.material.isShaderMaterial) {               // copia del material sin atenuar (los materiales se comparten entre piezas)
-      if (!propios.has(o.material)) {
-        const m = o.material.clone();
-        m.uniforms.uSol = uSolVista;
-        m.uniforms.uAtenuar = { value: 0 };
-        propios.set(o.material, m);
-      }
-      o.userData.materialOriginal = o.material;
-      o.material = propios.get(o.material);
-    }
-  }
-  seleccion = { nombre, base, extras };
-  $("etiqueta").textContent = FICHAS[nombre][0];
-  cambio();
-}
-function quitarSeleccion() {
-  if (!seleccion) return;
-  for (const o of seleccion.extras) { o.parent?.remove(o); if (o.isLineSegments) o.geometry.dispose(); }
-  for (const o of seleccion.base) if (o.userData.materialOriginal) { o.material.dispose(); o.material = o.userData.materialOriginal; delete o.userData.materialOriginal; }
-  seleccion = null;
-  $("etiqueta").hidden = true;
-  $("etiqueta-linea").toggleAttribute("hidden", true);   // es <svg>: .hidden no existe en SVGElement
-}
-function rectPantalla(caja, r) {          // proyección de las 8 esquinas de la caja (px del lienzo)
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (let i = 0; i < 8; i++) {
-    const v = new THREE.Vector3(i & 1 ? caja.max.x : caja.min.x, i & 2 ? caja.max.y : caja.min.y, i & 4 ? caja.max.z : caja.min.z).project(camara);
-    const x = (v.x + 1) / 2 * r.width, y = (1 - v.y) / 2 * r.height;
-    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-  }
-  return { x0, y0, x1, y1 };
-}
-function cajaSeleccion() {
-  const caja = new THREE.Box3();
-  for (const o of seleccion.base) caja.expandByObject(o);
-  return caja;
-}
 // zona libre de la pantalla para la pieza (debajo de la barra de acercamientos y arriba de la ficha), en px del lienzo
 function zonaLibre() {
   const r = renderer.domElement.getBoundingClientRect();
@@ -453,52 +401,11 @@ function zonaLibre() {
   const abajo = zc.left > r.left + r.width / 2 || zc.height === 0 ? r.height : Math.min(r.height, zc.top - r.top - 8);   // horizontal: la ficha va al lado
   return { r, arriba: arriba > r.height * 0.6 ? 0 : arriba, abajo: Math.max(abajo, arriba + 60) };
 }
-const LADO = { nombre: null, t: 0, i: 0, f: 0.4 };
-function colocarEtiqueta() {
-  const et = $("etiqueta"), ln = $("etiqueta-linea");
-  if (!seleccion || E.modo !== "normal") { et.hidden = true; ln.toggleAttribute("hidden", true); return; }
-  const caja = cajaSeleccion(), c = caja.getCenter(new THREE.Vector3()).project(camara);
-  const { r, arriba, abajo } = zonaLibre(), e = $("escena").getBoundingClientRect();
-  const px = (c.x + 1) / 2 * r.width, py = (1 - c.y) / 2 * r.height;
-  if (c.z > 1 || px < 0 || px > r.width || py < 0 || py > r.height) { et.hidden = true; ln.toggleAttribute("hidden", true); return; }
-  et.hidden = false; ln.toggleAttribute("hidden", false);
-  const w = et.offsetWidth, h = et.offsetHeight, m = 8, sep = 26;
-  const pr = rectPantalla(caja, r);                                         // rectángulo de la pieza en pantalla
-  // lugares candidatos fuera de la pieza. Gana el que cabe y no cae encima de otra pieza (rayo desde la cámara):
-  // primero derecha o izquierda; si no, arriba o abajo, donde haya más aire. Se decide cada 250 ms (sin brincos).
-  // El punto de la línea va dentro de la pieza, corrido hacia la etiqueta (en piezas grandes el centro puede quedar tapado).
-  const hacia = (a, b) => a + LADO.f * (b - a);
-  const opciones = [
-    { lx: pr.x1 + sep + w / 2, ly: py, aire: r.width - m - (pr.x1 + sep + w), dx: hacia(px, pr.x1), dy: py },
-    { lx: pr.x0 - sep - w / 2, ly: py, aire: pr.x0 - sep - w - m, dx: hacia(px, pr.x0), dy: py },
-    { lx: px, ly: pr.y0 - sep - h / 2, aire: pr.y0 - sep - h - arriba, dx: px, dy: hacia(py, pr.y0) },
-    { lx: px, ly: pr.y1 + sep + h / 2, aire: abajo - (pr.y1 + sep + h), dx: px, dy: hacia(py, pr.y1) },
-  ];
-  const pos = (q) => [limitar(q.lx, w / 2 + m, r.width - w / 2 - m), limitar(q.ly, arriba + h / 2, Math.max(arriba + h / 2, abajo - h / 2))];
-  const ahora = performance.now();
-  if (LADO.nombre !== seleccion.nombre || ahora - LADO.t > 250) {
-    const libre = (q) => { const [x, y] = pos(q); return [-0.4, 0, 0.4].every((k) => !parteEn({ clientX: r.left + x + k * w, clientY: r.top + y })); };
-    const mas = (a, b) => (b.aire > a.aire ? b : a);
-    const cabe = opciones.map((q, i) => ({ q, i })).filter((c) => c.q.aire >= 0);
-    const buenos = cabe.filter((c) => libre(c.q));
-    const elegir = (lista) => lista.find((c) => c.i < 2) || (lista.length ? lista.reduce((a, b) => (mas(a.q, b.q) === b.q ? b : a)) : null);
-    const g = elegir(buenos) || elegir(cabe);
-    LADO.i = g ? g.i : opciones.indexOf(mas(mas(opciones[0], opciones[1]), mas(opciones[2], opciones[3])));
-    // el punto de la línea: el primero (del centro hacia la orilla del lado de la etiqueta) que cae sobre la pieza misma
-    const ob = opciones[LADO.i], bx = LADO.i === 0 ? pr.x1 : LADO.i === 1 ? pr.x0 : px, by = LADO.i < 2 ? py : LADO.i === 2 ? pr.y0 : pr.y1;
-    LADO.f = [0.4, 0.6, 0.2, 0, 0.8].find((f) => parteEn({ clientX: r.left + px + f * (bx - px), clientY: r.top + py + f * (by - py) }) === seleccion.nombre) ?? 0.4;
-    LADO.nombre = seleccion.nombre; LADO.t = ahora;
-    opciones[LADO.i] = { ...ob, dx: px + LADO.f * (bx - px), dy: py + LADO.f * (by - py) };
-  }
-  const o = opciones[LADO.i];
-  const [lx, ly] = pos(o);
-  et.dataset.lado = String(opciones.indexOf(o));
-  const ox = r.left - e.left, oy = r.top - e.top;
-  et.style.left = `${ox + lx}px`; et.style.top = `${oy + ly}px`;
-  const l = ln.querySelector("line"), p = ln.querySelector("circle");
-  l.setAttribute("x1", lx); l.setAttribute("y1", ly); l.setAttribute("x2", o.dx); l.setAttribute("y2", o.dy);
-  p.setAttribute("cx", o.dx); p.setAttribute("cy", o.dy);
-}
+// resaltado + etiqueta del kit (../kit/resaltado.js)
+const RES = crearResaltado({ partes, parteDe, parteEn, camara, lienzo: renderer.domElement, escena: $("escena"), zonaLibre,
+  titulo: (n) => FICHAS[n][0], activo: () => E.modo === "normal", cambio: () => cambio() });
+const matSel = RES.material;
+const seleccionar = RES.seleccionar, quitarSeleccion = RES.quitar, colocarEtiqueta = RES.colocar, cajaSeleccion = RES.caja, rectPantalla = RES.rectPantalla;
 
 const REC = { activo: false, i: 0 };
 function poseParte(nombre) {
@@ -868,30 +775,16 @@ function tocarLente() {
   aviso("¡Ups! El dedo deja grasa en la lente: todo se ve con una mancha borrosa. Límpiala con papel para lentes.");
   cambio();
 }
-const GUIA = { activa: false, paso: 0, usado: {} };
-function evaluarPasos(s) {
-  if (!GUIA.activa) return;
-  while (GUIA.paso < PASOS.length && PASOS[GUIA.paso].hecho(s)) GUIA.paso++;     // se marcan solos, en orden
-  const n = Math.min(GUIA.paso + 1, PASOS.length), listo = GUIA.paso >= PASOS.length;
-  $("paso-num").textContent = listo ? "¡Listo!" : `Paso ${n} de ${PASOS.length}`;
-  if (listo && !GUIA.tListo) GUIA.tListo = setTimeout(cerrarGuiaLista, AVISO_MS);   // aviso de logro: ~4 s y se va solo
-  $("paso-texto").textContent = listo ? "Usaste el microscopio como en el laboratorio y lo dejaste limpio y apagado." : PASOS[GUIA.paso].texto;
-  const acc = listo ? null : PASOS[GUIA.paso].acciones, caja = $("paso-acciones");
-  if (caja.dataset.paso !== String(listo ? -1 : GUIA.paso)) {          // botones del paso (quitar, limpiar): solo al cambiar de paso
-    caja.dataset.paso = String(listo ? -1 : GUIA.paso);
-    caja.replaceChildren(...(acc || []).map(([t, f]) => { const b = document.createElement("button"); b.type = "button"; b.className = "boton"; b.textContent = t; b.addEventListener("click", f); return b; }));
-    caja.hidden = !acc;
-  }
-  if (GUIA.paso > (GUIA.marcados ?? 0)) { window.__sesion?.pasos(GUIA.paso - (GUIA.marcados ?? 0)); GUIA.marcados = GUIA.paso; }
-  $("pasos-barra-txt").textContent = `${n}/${PASOS.length}`;                    // cel: barra de progreso y pastilla
-  $("pasos-relleno").style.width = `${(Math.min(GUIA.paso, PASOS.length) / PASOS.length) * 100}%`;
-  $("pasos-pastilla").textContent = listo ? "¡Listo!" : `Paso ${n} · ${PASOS[GUIA.paso].titulo}`;
-  if (TARJETA.paso !== GUIA.paso) { TARJETA.paso = GUIA.paso; TARJETA.choques = 0; ponerTarjeta("arriba", false); }   // paso nuevo: la tarjeta vuelve arriba
-  document.querySelectorAll("#pasos-lista li").forEach((li, k) => {
-    li.dataset.estado = k < GUIA.paso ? "hecho" : k === GUIA.paso ? "actual" : "";
-    li.setAttribute("aria-label", `${k + 1}. ${PASOS[k].titulo}${k < GUIA.paso ? " (hecho)" : ""}`);
-  });
-}
+// motor de pasos del kit (../kit/guiame.js); aquí solo lo propio del microscopio (tarjeta en cel, revólver en el ocular)
+const GUIAME = crearGuiame({
+  pasos: PASOS,
+  sesion: { pasos: (n) => window.__sesion?.pasos(n) },
+  listo: "Usaste el microscopio como en el laboratorio y lo dejaste limpio y apagado.",
+  alListo: () => { if (!GUIA.tListo) GUIA.tListo = setTimeout(cerrarGuiaLista, AVISO_MS); },   // aviso de logro: ~4 s y se va solo
+  alCambiarPaso: (k) => { if (TARJETA.paso !== k) { TARJETA.paso = k; TARJETA.choques = 0; ponerTarjeta("arriba", false); } },   // paso nuevo: la tarjeta vuelve arriba
+});
+const GUIA = GUIAME.G;
+const evaluarPasos = (s) => GUIAME.evaluar(s);
 function guiaDelPaso(s) {           // la guía coral sigue al paso actual
   const p = PASOS[GUIA.paso];
   if (!p) return { control: null, texto: "¡Listo! Usaste el microscopio como en el laboratorio." };
@@ -950,10 +843,7 @@ function cerrarGuiaLista() {          // «¡Listo!» ya se leyó: la caja se va
 function abrirGuia(v = true) {
   clearTimeout(GUIA.tListo); GUIA.tListo = null;
   limpiarAvisos();
-  GUIA.activa = v;
-  GUIA.paso = 0;
-  GUIA.marcados = 0;
-  GUIA.usado = {};
+  GUIAME.reiniciar(v);
   if (v && !E.laminilla) { E.laminilla = true; E.lam = 0; E.pinza = 0; E.pendiente = null; sonar.vidrio(); }     // empezar otra vez: la laminilla regresa a la platina
   $("pasos").hidden = !v;
   $("pasos").classList.remove("desplegada"); $("pasos-barra").setAttribute("aria-expanded", "false");
@@ -966,53 +856,25 @@ function abrirGuia(v = true) {
 // ---------------------------------------------------------------- evidencia para el piloto (§10)
 // Contador local: pasos completados, errores y retos. Sin nombre ni datos personales; solo en localStorage de este equipo.
 const SESION_CLAVE = "microscopio-sesion-v1";
-const sesion = (() => {
-  const nueva = () => ({ inicio: Date.now(), pasos: 0, errores: { choque: 0, mancha: 0, tope: 0 }, preguntas: { bien: 0, total: 0 },
-    examenes: [], retos: [] });
-  let d = null;
-  try { d = JSON.parse(localStorage.getItem(SESION_CLAVE)); } catch { /* sin almacenamiento: solo en memoria */ }
-  if (!d || typeof d !== "object" || !d.errores) d = nueva();
-  const guardar = () => { try { localStorage.setItem(SESION_CLAVE, JSON.stringify(d)); } catch { /* lleno o bloqueado */ } };
-  return {
-    datos: () => d,
-    pasos(n) { d.pasos += n; guardar(); },
-    error(tipo) { d.errores[tipo] = (d.errores[tipo] || 0) + 1; guardar(); },
-    pregunta(bien) { d.preguntas.total++; if (bien) d.preguntas.bien++; guardar(); },
-    examen(bien, de) { d.examenes.push({ bien, de }); guardar(); },
-    reto(r) { d.retos.push(r); guardar(); },
-    reiniciar() { d = nueva(); guardar(); },
-  };
-})();
+const sesion = crearSesion(SESION_CLAVE, ["choque", "mancha", "tope"]);     // ../kit/evidencia.js
 window.__sesion = sesion;
+const ERRORES_RESUMEN = [
+  ["choque", "Choques del objetivo con la laminilla"],
+  ["mancha", "Manchas en la lente (dedo)"],
+  ["huella", "Huellas en la muestra (laminilla por el centro)"],
+  ["tope", "Forzar el tornillo en el tope"],
+];
 function abrirResumen(v = true) {
   $("resumen").hidden = !v;
   if (!v) return;
-  const d = sesion.datos(), min = Math.max(0, Math.round((Date.now() - d.inicio) / 60000));
-  const logrados = d.retos.filter((r) => r.ok), mejor = logrados.length ? Math.min(...logrados.map((r) => r.ms)) : null;
-  const ult = d.examenes[d.examenes.length - 1];
-  const filas = [
-    ["Tiempo de la sesión", min < 1 ? "menos de 1 min" : `${min} min`],
-    ["Pasos de Guíame completados", String(d.pasos)],
-    ["Choques del objetivo con la laminilla", String(d.errores.choque || 0)],
-    ["Manchas en la lente (dedo)", String(d.errores.mancha || 0)],
-    ["Huellas en la muestra (laminilla por el centro)", String(d.errores.huella || 0)],
-    ["Forzar el tornillo en el tope", String(d.errores.tope || 0)],
-    ["Preguntas contestadas bien", `${d.preguntas.bien} de ${d.preguntas.total}`],
-    ["Último examen (5 preguntas)", ult ? `${ult.bien} de ${ult.de}` : "—"],
-    ["Retos: intentos / logrados", `${d.retos.length} / ${logrados.length}`],
-    ["Mejor tiempo del reto", mejor === null ? "—" : mmss(mejor)],
-  ];
-  $("resumen-lista").replaceChildren(...filas.map(([t, v]) => {
-    const div = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
-    dt.textContent = t; dd.textContent = v; div.append(dt, dd); return div;
-  }));
+  llenarResumen($("resumen-lista"), filasResumen(sesion.datos(), ERRORES_RESUMEN, PREGUNTAS.length));
   $("resumen-ok").focus();
 }
 $("resumen-ok").addEventListener("click", () => abrirResumen(false));
 $("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
 $("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
 
-// ---------------------------------------------------------------- Ponte a prueba (§6): 5 preguntas + reto práctico
+// ---------------------------------------------------------------- Ponte a prueba (§6): 5 preguntas + reto práctico (../kit/prueba.js)
 // [pregunta, opciones, índice de la correcta, explicación]
 const PREGUNTAS = [
   ["¿Con qué objetivo se empieza siempre a observar?", ["40×", "4×", "100×", "10×"], 1,
@@ -1026,105 +888,34 @@ const PREGUNTAS = [
   ["¿Qué convierte el giro de los tornillos de enfoque en la subida de la platina?", ["El revólver", "El condensador", "La pinza", "La cremallera y el piñón"], 3,
     "El piñón del eje de los tornillos empuja la cremallera de la platina, que sube por su guía."],
 ];
-const PRUEBA = { i: 0, aciertos: 0 };
-const RETO = { activo: false, t0: 0, limite: 120000, roto: false, reloj: 0 };
-const mmss = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
-function botonP(texto, f, principal = false) {
-  const b = document.createElement("button"); b.type = "button"; b.className = "boton" + (principal ? " principal" : ""); b.textContent = texto;
-  b.addEventListener("click", f); return b;
-}
-function abrirPrueba(v = true, vista = "preguntas") {
-  $("prueba").hidden = !v;
-  if (!v) return;
-  if (vista === "preguntas") { PRUEBA.i = 0; PRUEBA.aciertos = 0; mostrarPregunta(); }
-  $("prueba-cerrar").focus();
-}
-function mostrarPregunta() {
-  const [q, ops, ok, exp] = PREGUNTAS[PRUEBA.i], c = $("prueba-cuerpo");
-  const num = document.createElement("p"); num.className = "prueba-num"; num.textContent = `Pregunta ${PRUEBA.i + 1} de ${PREGUNTAS.length}`;
-  const pq = document.createElement("p"); pq.className = "prueba-pregunta"; pq.textContent = q; pq.id = "prueba-q";
-  const lista = document.createElement("div"); lista.className = "prueba-ops"; lista.setAttribute("role", "group"); lista.setAttribute("aria-labelledby", "prueba-q");
-  const explica = document.createElement("p"); explica.className = "prueba-explica"; explica.hidden = true;
-  const botones = document.createElement("div"); botones.className = "prueba-botones";
-  ops.forEach((t, k) => {
-    const b = document.createElement("button"); b.type = "button"; b.className = "prueba-op"; b.textContent = t; b.dataset.k = String(k);
-    b.addEventListener("click", () => {
-      const bien = k === ok;
-      if (bien) PRUEBA.aciertos++;
-      window.__sesion?.pregunta(bien);
-      lista.querySelectorAll("button").forEach((x, j) => { x.disabled = true; if (j === ok) x.dataset.estado = "bien"; });
-      if (!bien) b.dataset.estado = "mal";
-      explica.textContent = (bien ? "¡Correcto! " : `No: es «${ops[ok]}». `) + exp;
-      explica.hidden = false;
-      const ultima = PRUEBA.i === PREGUNTAS.length - 1;
-      botones.replaceChildren(botonP(ultima ? "Ver resultado" : "Siguiente", () => { if (ultima) mostrarFinPreguntas(); else { PRUEBA.i++; mostrarPregunta(); } }, true));
-      botones.querySelector("button").focus();
-    });
-    lista.appendChild(b);
-  });
-  botones.append(botonP("Saltar al reto", mostrarReto));
-  if (PRUEBA.i === 0) botones.append(botonP("Resumen de la sesión", () => { abrirPrueba(false); abrirResumen(true); }));
-  c.replaceChildren(num, pq, lista, explica, botones);
-}
-function mostrarFinPreguntas() {
-  window.__sesion?.examen(PRUEBA.aciertos, PREGUNTAS.length);
-  const r = document.createElement("p"); r.className = "prueba-resultado"; r.textContent = `${PRUEBA.aciertos} de ${PREGUNTAS.length} bien`;
-  const t = document.createElement("p"); t.className = "prueba-explica";
-  t.textContent = PRUEBA.aciertos === PREGUNTAS.length ? "¡Perfecto! Ahora demuéstralo con el microscopio." : "Repasa con «Conocer las partes» o sigue con el reto práctico.";
-  const b = document.createElement("div"); b.className = "prueba-botones";
-  b.append(botonP("Reto práctico", mostrarReto, true), botonP("Repetir preguntas", () => abrirPrueba(true)));
-  $("prueba-cuerpo").replaceChildren(r, t, b);
-}
-function mostrarReto() {
-  const p = document.createElement("p"); p.className = "prueba-pregunta"; p.textContent = "Reto: enfoca la mejilla a 40× sin romper la laminilla en menos de 2 minutos.";
-  const t = document.createElement("p"); t.className = "prueba-explica";
-  t.textContent = "El microscopio empieza apagado, con el 4× y la platina abajo. Prende la luz, enfoca con 4×, sube a 10× y luego a 40×; con 40× usa solo el micrométrico.";
-  const b = document.createElement("div"); b.className = "prueba-botones";
-  b.append(botonP("Empezar reto (2 min)", empezarReto, true));
-  $("prueba-cuerpo").replaceChildren(p, t, b);
-}
-function empezarReto() {
-  abrirPrueba(false);
-  if (GUIA.activa) abrirGuia(false);
-  if (E.modo === "ocular") cerrarOcular(true);
-  Object.assign(E, INICIAL);
-  luzLED(false);
-  ponerMuestra("mejilla");
-  Object.assign(RETO, { activo: true, t0: performance.now(), roto: false });
-  $("reto-reloj").hidden = false;
-  clearInterval(RETO.reloj);
-  RETO.reloj = setInterval(() => {                      // el reloj corre aunque no se mueva nada
-    const quedan = RETO.limite - (performance.now() - RETO.t0);
-    $("reto-reloj").textContent = `Reto · ${mmss(Math.max(0, quedan))}`;
-    $("reto-reloj").classList.toggle("poco", quedan < 20000);
-    if (quedan <= 0) terminarReto(false, "Se acabó el tiempo (2 min). Recuerda: 4× para encontrar, 10× y luego 40× solo con el micrométrico.");
-  }, 250);
-  aviso("¡Reto! Enfoca la mejilla a 40× en menos de 2 minutos.");
-  cambio();
-}
+const PRUEBA_K = crearPrueba({
+  preguntas: PREGUNTAS, sesion, abrirResumen, vibrar,
+  perfecto: "¡Perfecto! Ahora demuéstralo con el microscopio.",
+  repaso: "Repasa con «Conocer las partes» o sigue con el reto práctico.",
+  reto: {
+    titulo: "Reto: enfoca la mejilla a 40× sin romper la laminilla en menos de 2 minutos.",
+    texto: "El microscopio empieza apagado, con el 4× y la platina abajo. Prende la luz, enfoca con 4×, sube a 10× y luego a 40×; con 40× usa solo el micrométrico.",
+    boton: "Empezar reto (2 min)", limite: 120000,
+    fueraDeTiempo: "Se acabó el tiempo (2 min). Recuerda: 4× para encontrar, 10× y luego 40× solo con el micrométrico.",
+    bien: "Mejilla enfocada a 40× (400× en total) sin tocar la laminilla: núcleo azul y membrana delgada.",
+    empezar() {
+      if (GUIA.activa) abrirGuia(false);
+      if (E.modo === "ocular") cerrarOcular(true);
+      Object.assign(E, INICIAL);
+      luzLED(false);
+      ponerMuestra("mejilla");
+      RETO.roto = false;
+    },
+    alEmpezar() { aviso("¡Reto! Enfoca la mejilla a 40× en menos de 2 minutos."); cambio(); },
+  },
+});
+const RETO = PRUEBA_K.reto;
+const abrirPrueba = PRUEBA_K.abrir, empezarReto = PRUEBA_K.empezarReto;
 function revisarReto(s, vistas) {
   if (!RETO.activo) return;
-  if (RETO.roto) { terminarReto(false, "Se rompió la laminilla: con el 40× subiste la platina hasta tocar el objetivo. Usa solo el micrométrico."); return; }
+  if (RETO.roto) { PRUEBA_K.terminarReto(false, "Se rompió la laminilla: con el 40× subiste la platina hasta tocar el objetivo. Usa solo el micrométrico.", "rota"); return; }
   if (E.muestra === "mejilla" && E.laminilla !== false && E.luz && objActual() === 2 && s.desalineado < 0.05 && s.b > 0.3 && s.blur < 0.6 && vistas > 0)
-    terminarReto(true);
-}
-function terminarReto(ok, motivo = "") {
-  if (!RETO.activo) return;
-  const ms = performance.now() - RETO.t0;
-  RETO.activo = false;
-  clearInterval(RETO.reloj);
-  $("reto-reloj").hidden = true;
-  window.__sesion?.reto({ ok, ms: Math.round(ms), motivo: ok ? "logrado" : RETO.roto ? "rota" : "tiempo" });
-  const r = document.createElement("p"); r.className = "prueba-resultado"; r.textContent = ok ? `¡Lo lograste en ${mmss(ms)}!` : "Esta vez no";
-  const t = document.createElement("p"); t.className = "prueba-explica";
-  t.textContent = ok ? "Mejilla enfocada a 40× (400× en total) sin tocar la laminilla: núcleo azul y membrana delgada." : motivo;
-  const b = document.createElement("div"); b.className = "prueba-botones";
-  b.append(botonP("Repetir reto", empezarReto, true), botonP("Cerrar", () => abrirPrueba(false)));
-  if (window.__sesion) b.append(botonP("Resumen de la sesión", () => { abrirPrueba(false); if (typeof abrirResumen === "function") abrirResumen(true); }));
-  $("prueba-cuerpo").replaceChildren(r, t, b);
-  $("prueba").hidden = false;
-  b.querySelector("button").focus();
-  if (ok) vibrar(30);
+    PRUEBA_K.terminarReto(true);
 }
 $("b-prueba").addEventListener("click", () => abrirPrueba(true));
 $("prueba-cerrar").addEventListener("click", () => abrirPrueba(false));
@@ -1567,80 +1358,13 @@ const perillas = {};
 const vectorPerilla = (c, u) => (c === "diafragma" ? { vx: u, vy: 0 } : { vx: 0, vy: -u });   // u > 0: subir / abrir
 function moverPerilla(c, u) { const v = vectorPerilla(c, u); arrastrarControl(c, v.vx, v.vy); }
 
-function crearConsola() {
-  const linea = (grados, r0, r1) => {
-    const a = grados * Math.PI / 180, x = (r) => (50 + r * Math.sin(a)).toFixed(2), y = (r) => (50 - r * Math.cos(a)).toFixed(2);
-    return `<line x1="${x(r0)}" y1="${y(r0)}" x2="${x(r1)}" y2="${y(r1)}"/>`;
-  };
-  for (const p of PERILLAS) {
-    let marcas = "", moleteado = "";
-    if (p.continua) for (let k = 0; k < 24; k++) marcas += linea(k * 15, 42.5, k % 6 ? 45.5 : 48);
-    else for (let k = 0; k <= 10; k++) marcas += linea(-135 + 27 * k, 42.5, k % 5 ? 45.5 : 48.5);
-    for (let k = 0; k < 20; k++) moleteado += linea(k * 18, 31, 35.5);
-    const el = document.createElement("div");
-    el.className = "perilla";
-    el.dataset.control = p.id;
-    el.tabIndex = 0;
-    el.setAttribute("role", "slider");
-    el.setAttribute("aria-label", p.aria);
-    el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="aro" cx="50" cy="50" r="48"/><g class="marca">${marcas}</g>
-      <g class="giro"><circle class="cuerpo" cx="50" cy="50" r="38"/><g class="moleteado">${moleteado}</g><line class="indice" x1="50" y1="16" x2="50" y2="28"/></g>
-      <circle class="centro" cx="50" cy="50" r="7"/></svg><span class="perilla-nombre">${p.nombre}</span><span class="perilla-valor"></span>`;
-    $("consola").appendChild(el);
-    perillas[p.id] = el;
-    conectarPerilla(el, p.id);
-  }
-}
-function conectarPerilla(el, c) {
-  let g = null;
-  const soltar = () => { g = null; el.classList.remove("activa"); };
-  el.addEventListener("pointerdown", (ev) => {
-    if (g || E.modo !== "ocular") return;
-    ev.preventDefault();
-    const r = el.querySelector("svg").getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, t = performance.now();
-    g = { id: ev.pointerId, cx, cy, x0: ev.clientX, y0: ev.clientY, uy: ev.clientY, a: Math.atan2(ev.clientY - cy, ev.clientX - cx), t, tu: t, v: 0, circulo: false, movio: false };
-    inercia = null;
-    if (c === "macro") E.macroCrudo = E.platina;
-    el.classList.add("activa");
-    try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos de prueba */ }
-  });
-  el.addEventListener("pointermove", (ev) => {
-    if (!g || ev.pointerId !== g.id || E.modo !== "ocular") return;
-    const ahora = performance.now(), dt = Math.max(1, ahora - g.tu);
-    const a = Math.atan2(ev.clientY - g.cy, ev.clientX - g.cx);
-    if (!g.movio && Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) {
-      g.movio = true;                 // en círculo si empezó en el borde y se mueve de lado (tangente al borde); si no, vertical
-      const rx = g.x0 - g.cx, ry = g.y0 - g.cy, rr = Math.hypot(rx, ry), mx = ev.clientX - g.x0, my = ev.clientY - g.y0;
-      g.circulo = rr > 20 && Math.abs(-ry * mx + rx * my) > 1.2 * Math.abs(rx * mx + ry * my);
-    }
-    if (g.movio) {
-      let u;
-      if (g.circulo) { let d = a - g.a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; u = d * 45; }   // a la derecha: sube
-      else u = g.uy - ev.clientY;                                                                                                // hacia arriba: sube
-      moverPerilla(c, u);
-      g.v = g.v * 0.6 + (u / dt) * 0.4;
-    }
-    g.a = a; g.uy = ev.clientY; g.tu = ahora;
-  });
-  el.addEventListener("pointerup", (ev) => {
-    if (!g || ev.pointerId !== g.id) return;
-    const q = g;
-    soltar();
-    if (!q.movio) { if (c === "intensidad" && performance.now() - q.t < 700) luz(); return; }
-    if (performance.now() - q.tu < 80 && Math.abs(q.v) > 0.05) inercia = { control: c, ...vectorPerilla(c, q.v * 0.6) };
-  });
-  el.addEventListener("pointercancel", (ev) => { if (g && ev.pointerId === g.id) soltar(); });
-  el.addEventListener("lostpointercapture", (ev) => { if (g && ev.pointerId === g.id) setTimeout(() => { if (g && g.id === ev.pointerId) soltar(); }, 0); });
-  el.addEventListener("wheel", (e) => {                       // rueda del mouse: hacia arriba sube / abre
-    if (E.modo !== "ocular") return;
-    e.preventDefault();
-    if (c === "macro") E.macroCrudo = E.platina;
-    moverPerilla(c, limitar(-e.deltaY * (e.deltaMode === 1 ? 8 : 0.25), -40, 40));
-  }, { passive: false });
-  el.addEventListener("keydown", (e) => {                     // teclado: flechas giran; Enter o espacio prende la luz
-    const paso = { ArrowUp: 6, ArrowRight: 6, ArrowDown: -6, ArrowLeft: -6 }[e.key];
-    if (paso) { e.preventDefault(); if (c === "macro") E.macroCrudo = E.platina; moverPerilla(c, paso); }
-    else if (c === "intensidad" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); luz(); }
+function crearConsola() {                 // perillas del kit (../kit/perillas.js)
+  for (const p of PERILLAS) perillas[p.id] = crearPerilla($("consola"), p, {
+    activo: () => E.modo === "ocular",
+    mover: moverPerilla,
+    empezar(c, tipo) { if (tipo === "mano") inercia = null; if (c === "macro") E.macroCrudo = E.platina; },
+    tocar(c) { if (c === "intensidad") luz(); },
+    soltar(c, v) { inercia = { control: c, ...vectorPerilla(c, v * 0.6) }; },
   });
 }
 function sincronizarPerillas() {
@@ -1648,11 +1372,7 @@ function sincronizarPerillas() {
   const valor = { macro: "grueso", micro: "fino", intensidad: E.luz ? `${Math.round(E.intensidad * 100)} %` : "apagada", diafragma: `${Math.round(E.diafragma * 100)} % abierto` };
   const texto = { macro: `Platina a ${((E.platina + E.micro) * 1000).toFixed(1)} mm del foco`, micro: `Platina a ${((E.platina + E.micro) * 1000).toFixed(2)} mm del foco`,
     intensidad: E.luz ? `Luz prendida al ${Math.round(E.intensidad * 100)} %` : "Luz apagada", diafragma: `Diafragma ${Math.round(E.diafragma * 100)} % abierto` };
-  for (const [c, el] of Object.entries(perillas)) {
-    el.querySelector(".giro").setAttribute("transform", `rotate(${giro[c].toFixed(1)} 50 50)`);
-    el.querySelector(".perilla-valor").textContent = valor[c];
-    el.setAttribute("aria-valuetext", texto[c]);
-  }
+  for (const [c, el] of Object.entries(perillas)) girarPerilla(el, giro[c], valor[c], texto[c]);
   perillas.intensidad.dataset.prendida = String(E.luz);
 }
 
@@ -1939,8 +1659,8 @@ function iniciar() {
       realces[guiaActual.control].material.uniforms.uGrosor.value = 0.0016 + 0.0012 * (0.5 + 0.5 * Math.sin(t / 220));
       sucio3d = true;
     }
-    if (seleccion) matSel.uniforms.uGrosor.value = 0.0012 + 0.0008 * (0.5 + 0.5 * Math.sin(t / 260));   // el contorno pulsa suave
-    const atenuar = seleccion && E.modo === "normal" ? 1 : 0;                                           // el resto se atenúa (suave)
+    if (RES.actual()) matSel.uniforms.uGrosor.value = 0.0012 + 0.0008 * (0.5 + 0.5 * Math.sin(t / 260));   // el contorno pulsa suave
+    const atenuar = RES.actual() && E.modo === "normal" ? 1 : 0;                                           // el resto se atenúa (suave)
     if (uAtenuar.value !== atenuar) { sucio3d = true; uAtenuar.value += Math.sign(atenuar - uAtenuar.value) * Math.min(Math.abs(atenuar - uAtenuar.value), dt / 250); }
     if (!E.ojo) seguirMarco(t, dt);
     colocarEtiqueta();
@@ -2060,10 +1780,10 @@ if (captura) {
     orbitado: () => orbitado,
     DIR_PARTE,
     recorrido: () => ({ activo: REC.activo, i: REC.i, parte: ORDEN[REC.i], total: ORDEN.length }),
-    seleccion: () => seleccion?.nombre || null,
+    seleccion: () => RES.actual()?.nombre || null,
     viajando: () => !!viaje,
-    rectSeleccion() { if (!seleccion) return null; camara.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), q = rectPantalla(cajaSeleccion(), r); return { x0: q.x0 + r.left, x1: q.x1 + r.left, y0: q.y0 + r.top, y1: q.y1 + r.top }; },
-    centroSeleccion() { if (!seleccion) return null; camara.updateMatrixWorld(); const v = cajaSeleccion().getCenter(new THREE.Vector3()).project(camara), r = renderer.domElement.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; },
+    rectSeleccion() { if (!RES.actual()) return null; camara.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), q = rectPantalla(cajaSeleccion(), r); return { x0: q.x0 + r.left, x1: q.x1 + r.left, y0: q.y0 + r.top, y1: q.y1 + r.top }; },
+    centroSeleccion() { if (!RES.actual()) return null; camara.updateMatrixWorld(); const v = cajaSeleccion().getCenter(new THREE.Vector3()).project(camara), r = renderer.domElement.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; },
     parteEn: (x, y) => parteEn({ clientX: x, clientY: y }),
     poseCompleta: () => poseVista("completa").p.toArray().map((v) => +v.toFixed(4)),
   };

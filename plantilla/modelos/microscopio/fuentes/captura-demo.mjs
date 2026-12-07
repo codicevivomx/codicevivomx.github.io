@@ -17,7 +17,8 @@ const SALIDA = process.argv[2] || join(tmpdir(), "carril-A", "microscopio-demo-c
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json" };
 const srv = createServer((q, r) => {
-  const f = join(DEMO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
+  const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
+  const f = join(DEMO, "..", u);     // se sirve plantilla/interactivos/: la página en /microscopio-demo/ y el kit común en /kit/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 2700000);   // 45 min: la suite completa (con «laminillas») pasa de 20
@@ -51,7 +52,7 @@ async function foto(archivo) {
 async function abrir(ancho, alto, movil, consulta) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: movil ? 2.625 : 1, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
-  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/${consulta}` });
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/microscopio-demo/${consulta}` });
   for (let i = 0; i < 60; i++) {
     if (await evalua("!!document.getElementById('cargando') && (document.getElementById('cargando').hidden || !document.getElementById('portada').hidden)")) break;
     await w(500);

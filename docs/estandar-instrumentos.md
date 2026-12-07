@@ -115,8 +115,62 @@ Una laminilla = **una entrada en `MUESTRAS`** (`celulas.js`: cómo se dibuja) **
 6. **Pruebas**: agregar el id a `LAMS` y sus casos a `esperado` en el grupo `laminillas` de `captura-demo.mjs`
    (`SOLO=laminillas`, `PARTE=1|2|3`): planos distintos y paso suave, Señalar por aumento y plano, guía completa.
 
-## Cómo se reutiliza (regla de tres)
-- Lo común (resaltado, ficha, Guíame, prueba, sonido, controles alternativos) se volverá un **kit**; cada
-  instrumento aportará su modelo y un archivo de datos (partes, pasos, preguntas, retos).
-- **No se generaliza todavía:** primero se termina el microscopio; con el **segundo instrumento** se extrae el kit
-  de lo que de verdad se repitió.
+## El kit: cómo se arma un instrumento nuevo (modelo + archivo de datos)
+
+Desde el estereoscópico (7 dic 2026) lo común vive en `plantilla/interactivos/kit/`, sacado del microscopio por la regla de
+tres (lo que de verdad se repitió). El microscopio ya corre sobre el kit (misma suite en verde) y el estereoscópico
+(`plantilla/interactivos/estereoscopio/`) es el primer instrumento hecho con él: es el ejemplo a copiar.
+
+### Lo que pone cada instrumento
+
+| Pieza | Dónde | Qué es |
+|---|---|---|
+| Modelo | `plantilla/modelos/<id>/fuentes/modelar.py` → `<id>.glb` | Blender por código; nodos `<prefijo>_<parte>` con el pivote en su eje; materiales simples con extras `cv_tipo`, `cv_hex`, `cv_gris` (los pinta `npr.js`) |
+| Datos | `plantilla/interactivos/<id>/<id>.json` | la forma de `plantilla/datos-instrumentos/` (carril C, su `README.md`): partes, controles, guía, cuidado, errores, resultado, prueba, niveles, evidencia, fuentes |
+| Página | `index.html` + `<id>.js` + `<id>.css` | la cáscara común (`../microscopio-demo/demo.css`, `tema.css`, `tema.js`) con los mismos ids; el JS conecta modelo, datos y kit, y hace lo propio del instrumento (física, vista por el ocular, sonidos) |
+| Pruebas | `plantilla/modelos/<id>/fuentes/captura-<id>.mjs`, `medir-<id>.mjs` | toques reales, Guíame completa, prueba, reto, evidencia; cps con GPU real y CPU ×4 |
+
+### Los módulos del kit
+
+| Módulo | Da | Ids que espera en la página |
+|---|---|---|
+| `datos.js` | `cargarDatos(url)` y `leerDatos(d, { hechos, formulas, nivel })` → fichas, orden, alias (`otros_nodos`), controles, pasos con `hecho(s)` ya compilado, cuidado, errores y `resumenErrores`, preguntas y retos del nivel, `derivar(s)` (las `derivadas` con fórmula), `faltan` (claves ausentes) y `sinEntender` (condiciones en texto libre) | — |
+| `condicion.js` | `compilar(texto)` → función del estado, o `null` si no se entiende | — |
+| `resaltado.js` | `crearResaltado({ partes, parteDe, parteEn, camara, lienzo, escena, zonaLibre, titulo, activo, cambio, grosor })` → seleccionar, quitar, colocar (etiqueta con línea), caja; `llenarFicha([nombre, para_que, como, error])` | `etiqueta`, `etiqueta-linea`, `ficha`, `ficha-titulo/sirve/uso/error` |
+| `guiame.js` | `crearGuiame({ pasos, sesion, listo, alListo, alCambiarPaso })` → `G` (activa, paso), `evaluar(s)` (marca sola los pasos en orden), `actual(s)` (control a resaltar), `llenarLista()`; un paso con `acciones: [[texto, f]]` muestra botones (p. ej. «limpiar con papel / con el dedo») | `pasos`, `paso-num`, `paso-texto`, `paso-acciones`, `pasos-lista`, `pasos-barra-txt`, `pasos-relleno`, `pasos-pastilla` |
+| `prueba.js` | `crearPrueba({ preguntas, reto, sesion, abrirResumen, perfecto, repaso, vibrar })` → abrir, empezarReto, terminarReto(ok), `reto.activo`; el reto lo revisa la página en cada cambio | `prueba`, `prueba-cuerpo`, `prueba-cerrar`, `reto-reloj` |
+| `evidencia.js` | `crearSesion(clave, idsDeErrores)` (localStorage, sin datos personales) → pasos, error(id), pregunta, examen, reto; `filasResumen` + `llenarResumen` | `resumen`, `resumen-lista` |
+| `perillas.js` | `crearPerilla(contenedor, { id, nombre, aria, continua }, { activo, mover(id, u), tocar? })`: arrastre vertical o en círculo, rueda, teclado (flechas, Enter); `girarPerilla(el, grados, valor, texto)` | un contenedor (p. ej. `consola`) |
+
+Siguen en `microscopio-demo/` y se importan de ahí (moverlos es borrar archivos: pedido pendiente a Gato):
+`npr.js` (materiales, contorno, realce), `sonido.js` (sonar, alternarSonido, vibrar, luzLED), `tema.css`, `tema.js` y
+`demo.css` (la cáscara: portada, barra, vistas, ficha, Guíame, prueba, resumen, ocular).
+
+### Pasos para uno nuevo
+
+1. **Modelo** con el instrumento real de referencia (ficha técnica con medidas) en `fuentes/modelar.py`; exportar con
+   gltfpack (`-cc -kn -km -ke`) y copiar el `.glb` a la carpeta de la página.
+2. **Datos**: copiar la forma de un JSON del carril C. Las condiciones van en texto con los `id` de `variables` y
+   `derivadas`; correr `leerDatos` y dejar `faltan` vacío. Lo que quede en `sinEntender` lo da la página en `hechos`.
+3. **Página**: copiar `estereoscopio/index.html` (mismos ids) y su JS como base:
+   - modelo → `materialNPR`;
+   - mapa nodo → control;
+   - zonas de toque para lo chico;
+   - gestos en el 3D con la cámara quieta mientras el dedo está en un control;
+   - un `estado()` con las variables y lo que calcula la página;
+   - cada cuadro: `GUIAME.evaluar(estado())`, revisión de errores (contados una vez por situación) y del reto.
+4. **Conocer**: `crearResaltado` + recorrido por `L.orden`; la ficha sale de `L.fichas`.
+5. **Pruebas y medidas**: copiar `captura-estereo.mjs` y `medir-estereo.mjs`; medir arranque con `medir-arranque.mjs`.
+
+### Condiciones que entiende el kit (para el carril C)
+
+- `y`, `o`, `no`, paréntesis, `== != < > <= >=`, `+ − * × /`, `abs min max piso limitar`, `verdadero/falso/true/false`.
+- `x entre a y b`; `A == B (± t)`; números con unidad (`10 mm`, `± 0.5 mL`, `°C`).
+- `… durante N s`: la página debe evaluarla en cada cuadro mientras el paso esté activo.
+- Un id que no es variable vale como texto (`placa != cristal`).
+- **No entiende** texto libre («platillo limpio», «papel en el bote», «dentro de ± 0.5 °C de t_final», «sin romper»,
+  «mientras se vierte»). Dos salidas:
+  - volverlo variable (`platillo_limpio`, `papel_en_bote`) y escribirlo con la gramática;
+  - o dejarlo como paso que la página marca en `hechos`.
+- Hoy, de 73 pasos del carril C, 30 quedan en texto libre (lista con `leerDatos(d).sinEntender`).
+

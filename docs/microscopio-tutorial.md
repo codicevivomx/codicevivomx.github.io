@@ -300,3 +300,8 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   PowerShell). Abrir `index.html` con doble clic no carga el 3D en Chrome (bloquea módulos desde archivo): la
   portada lo explica.
 - Pruebas: `node plantilla/modelos/microscopio/fuentes/captura-demo.mjs <carpeta>` (cel 412×915 y 1280×720).
+- Kit común (7 dic): lo que se repite con el estereoscópico salió a `plantilla/interactivos/kit/` (Guíame, Ponte a
+  prueba y reto, evidencia, resaltado y ficha, perillas de la consola). `demo.js` lo usa con sus mismos pasos, preguntas y
+  textos; la página, las pruebas y los ganchos `__demo` no cambian. El servidor de pruebas sirve `plantilla/interactivos/`
+  (la demo en `/microscopio-demo/`, el kit en `/kit/`) y el USB copia `kit/` junto a la demo. Cómo se arma un instrumento
+  con el kit: `docs/estandar-instrumentos.md` («El kit»).
