@@ -74,7 +74,8 @@ export function leerDatos(d, { hechos = {}, formulas = {}, cuando = {}, nivel = 
       hecho: hecho || (() => false), manual: !hecho, cadaCuadro: !!hecho?.durante, pide,
     };
   };
-  const errores = (d.errores || []).map((e) => ({ ...e, cuenta: e.cuenta_como_error !== false, f: cumple(e.id, e.cuando, cuando[e.id], "error") }));
+  // Un error con `en_esta_pagina: false` está declarado pero la página aún no lo simula: ni se compila ni cuenta como «sin entender».
+  const errores = (d.errores || []).map((e) => ({ ...e, cuenta: e.cuenta_como_error !== false, f: e.en_esta_pagina === false ? null : cumple(e.id, e.cuando, cuando[e.id], "error") }));
   const retos = (d.prueba?.retos || []).filter(delNivel).map((r) => ({
     ...r, arranque: r.arranque || {},
     condiciones: (r.condiciones || []).map((c, j) => {

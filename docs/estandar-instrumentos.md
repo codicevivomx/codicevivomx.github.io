@@ -244,6 +244,6 @@ vertido con los `.glb` de C, la tira, las gotas, el resorte y el arrastre. Pide 
   «mientras se vierte»). Dos salidas:
   - volverlo variable (`platillo_limpio`, `papel_en_bote`) y escribirlo con la gramática;
   - o dejarlo como paso que la página marca en `hechos`.
-- Errores (`cuando`) y condiciones de retos se compilan igual (kit v2). Lo que no se entiende queda en `sinEntender` con su tipo (`paso`, `error`, `reto`, `derivada`); una derivada con `la_calcula: "pagina"` no cuenta.
+- Errores (`cuando`) y condiciones de retos se compilan igual (kit v2). Lo que no se entiende queda en `sinEntender` con su tipo (`paso`, `error`, `reto`, `derivada`); una derivada con `la_calcula: "pagina"` no cuenta, ni un error con `en_esta_pagina: false` (declarado, pero la página aún no lo simula: queda con `f: null`).
 - Revisión de todo el carril C: `node plantilla/datos-instrumentos/revisar-condiciones.mjs <kit>` (carril C) y `node plantilla/modelos/kit-instrumentos/fuentes/probar-kit.mjs` (kit).
 
