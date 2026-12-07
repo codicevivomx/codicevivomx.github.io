@@ -147,7 +147,7 @@ const ENCIMADO = `(() => {
     [".veras-rejilla", "h2, .veras-figura, .veras-texto"], [".veras-figura", ".enfoque, .enfoque-mensaje, figcaption"], [".veras-texto", ".veras-desc, .datos"], [".datos", ".dato"],
     [".dato", ".dato-valor, .dato-unidad, .dato-texto"], [".veras", ".veras-rejilla, .nota-sep"],
     [".pieza summary", ".pieza-icono, .pieza-nombre, .pieza-sep, .pieza-desc, .pieza-plan"], [".pieza-plan", ".pieza-plan-estado, .pieza-mes"], [".pieza-mas", ".pieza-meta, .sep"], [".ruta-cabeza", ".ruta-num, h3, .ruta-grado"],
-    [".barra-in", ".marca, .barra-dato"], [".bloque-cabeza", "h2, .plan-cuenta, .bloque-texto"], [".pie", ".pie-hecho, #fuente"]];
+    [".barra-in", ".marca, .barra-dato"], [".bloque-cabeza", "h2, .plan-cuenta, .bloque-texto"], [".pie", ".pie-hecho, #fuente, .pie-mapa"]];
   for (const [caja, hijos] of grupos) for (const t of document.querySelectorAll(caja)) {
     const c = t.getBoundingClientRect(), nombre = (t.querySelector("h2, h3, .pieza-nombre, .dato-unidad, .marca") || t).textContent.trim().slice(0, 30);
     const partes = [...t.querySelectorAll(hijos)].filter((e) => e.checkVisibility()).map((e) => [e.className || e.tagName, e.getBoundingClientRect(), e]);
@@ -375,7 +375,7 @@ const ENCIMADO_F = `(() => {
   if (document.documentElement.scrollWidth > innerWidth) malos.push("desborde horizontal");
   const toca = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
   for (const [caja, hijos] of [[".ficha", ".ficha-cabeza, .ficha-seccion, .ficha-botones"], [".ficha-cabeza", ".ficha-titulo, .ficha-imagen"], [".ficha-titulo", ".ficha-linea, h1, .ficha-meta"], [".ficha-meta", "div"],
-    [".ficha-usos", "li"], [".ficha-seccion", "h2, .ficha-sep, .ficha-fuente, .ficha-usos, .ficha-pasos, .ficha-logros"], [".ficha-botones", "a"], [".barra-in", ".marca, .barra-dato"], [".pie", ".pie-hecho, #fuente"]])
+    [".ficha-usos", "li"], [".ficha-seccion", "h2, .ficha-sep, .ficha-fuente, .ficha-mapa, .ficha-usos, .ficha-pasos, .ficha-logros"], [".ficha-botones", "a"], [".barra-in", ".marca, .barra-dato"], [".pie", ".pie-hecho, #fuente"]])
     for (const t of document.querySelectorAll(caja)) {
       const c = t.getBoundingClientRect(), partes = [...t.querySelectorAll(hijos)].filter((e) => e.checkVisibility()).map((e) => [e.className || e.tagName, e.getBoundingClientRect()]);
       for (const [n, r] of partes) if (r.left < c.left - 0.5 || r.right > c.right + 0.5 || r.left < 0 || r.right > innerWidth + 0.5) malos.push(caja + ": " + n + " se sale");

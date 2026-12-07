@@ -28,6 +28,7 @@ try {
 
   const ok = p.sep?.estado === "verificado" && p.sep.contenido;
   $("#f-sep").innerHTML = ok ? `«${esc(p.sep.contenido.replace(/\.$/, ""))}» <span class="sep-pagina">(p. ${p.sep.pagina})</span>` : PENDIENTE;
+  $("#f-mapa").href = `../mapa/#pieza=${encodeURIComponent(p.id)}`;   // el mapa lleva al Contenido principal de esta pieza
   const f = cat.fuente || {};
   $("#f-fuente").innerHTML = f.documento ? `Texto oficial, sin cambios: ${esc(f.autor)}, <cite>${esc(f.documento)}</cite>, ${esc(f.edicion.toLowerCase())}.` : "";
   $("#fuente").innerHTML = f.documento ? `Contenidos tomados de: ${esc(f.autor)}, <cite>${esc(f.documento)}</cite>, ${esc(f.edicion.toLowerCase())}. <a href="${esc(f.url)}" rel="noopener">Documento oficial (PDF)</a>.` : "";

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!-- Mapa curricular: todos los Contenidos de Biología, Física y Química del programa de la SEP y qué piezas de la
+     Biblioteca los cubren. Todo sale de ../curriculo.json y ../catalogo.json (lo arma mapa.js). Imprimible en carta. -->
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>Mapa curricular</title>
+<meta name="description" content="Mapa curricular: los contenidos de Biología, Física y Química de secundaria (SEP) y cuáles cubre la Biblioteca. Listo para imprimir.">
+<link rel="icon" href="../icono-amoxtli.png" type="image/png">
+<link rel="preload" href="../../../assets/fuentes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../assets/fuentes/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../biblioteca.css">
+<link rel="stylesheet" href="mapa.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<header class="barra" data-tono="claro">
+  <div class="barra-in ancho">
+    <a class="marca" href="../"><span data-marca></span></a>
+    <span class="barra-dato">Para maestros</span>
+  </div>
+</header>
+
+<main id="contenido" class="mapac ancho">
+  <header class="mapac-cabeza">
+    <p class="mapac-linea" id="m-linea"></p>
+    <h1>Mapa curricular</h1>
+    <p class="mapac-resumen" id="m-resumen" role="status"></p>
+    <p class="mapac-desglose" id="m-desglose"></p>
+    <ul class="mapac-leyenda" id="m-leyenda"></ul>
+    <p class="mapac-fuente" id="m-fuente"></p>
+    <nav class="mapac-saltos" id="m-saltos" aria-label="Materias"></nav>
+  </header>
+
+  <div id="m-materias"></div>
+
+  <div class="mapac-botones">
+    <button type="button" class="mapac-imprimir" id="m-imprimir">Imprimir el mapa</button>
+    <a class="mapac-volver" href="../">Volver a la Biblioteca</a>
+  </div>
+  <p class="mapac-url" id="m-url"></p>
+  <noscript><p>El mapa necesita JavaScript para mostrar sus datos.</p></noscript>
+</main>
+
+<footer class="pie ancho">
+  <p class="pie-hecho">Hecho en México · <span data-marca></span>: libro, en náhuatl.</p>
+  <p id="fuente"></p>
+</footer>
+
+<script type="module" src="mapa.js"></script>
+</body>
+</html>
