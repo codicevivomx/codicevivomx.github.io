@@ -202,6 +202,6 @@ def materiales_vidrio(M):
     M["vidrio"] = c.vidrio("vidrio_claro", "D6EAF7", alfa=0.26)
     M["agua"] = c.vidrio("agua", "8CC4EC", alfa=0.60)
     M["agua"]["cv_tipo"] = "liquido"
-    M["arena"] = c.toon("arena", "C8A46A", papel=1.0, giro_sombra=0.03, sat_sombra=1.0, sombra=0.7)
+    M["arena"] = c.toon("arena", "B5874A", papel=1.0, giro_sombra=0.03, sat_sombra=1.0, sombra=0.7)
     M["sal"] = c.toon("sal", "F4F2EC", papel=0.4, giro_sombra=0.05, sat_sombra=1.0, sombra=0.82)
     return M

@@ -1,0 +1,133 @@
+{
+  "esquema": 1,
+  "id": "vaso",
+  "nombre": "Vaso de precipitados de 250 mL",
+  "nombre_corto": "Vaso",
+  "que_mide": "No es para medir: sirve para contener, mezclar, calentar y verter. Su escala es aproximada.",
+  "modelo": {
+    "glb": "../modelos/vaso/vaso.glb",
+    "portada": "../modelos/vaso/portada.webp",
+    "raiz": "vaso",
+    "prefijo": "vaso_",
+    "investigacion": "../modelos/vaso/datos.json",
+    "referencia": "PYREX 1000-250 (sin marca en el modelo)"
+  },
+
+  "contenido": {
+    "sustancias": "sustancias.json",
+    "inicial": null,
+    "liquido": { "nodo": "vaso_liquido", "como": "es el interior completo: se recorta con un plano horizontal a la altura del nivel y se tapa con un disco; el color y la turbidez salen de la sustancia" },
+    "solidos": [
+      { "nodo": "vaso_arena", "que": "sedimento de arena", "como": "visible si la sustancia trae arena; scale.y = gramos de arena / 20 (a escala 1 son ≈ 20 g asentados, 6.5 mm)" },
+      { "nodo": "vaso_sal", "que": "costra de sal", "como": "aparece al evaporar agua con sal; su opacidad crece conforme baja el nivel" }
+    ],
+    "nivel_por_volumen": { "unidad": ["mL", "m (y en three.js)"], "tabla": [[0, 0.0026], [25, 0.01084], [50, 0.01852], [75, 0.02619], [100, 0.03387], [125, 0.04154], [150, 0.04922], [175, 0.05689], [200, 0.06457], [225, 0.07224], [250, 0.07992], [275, 0.08747]], "al_borde_mL": 284 }
+  },
+
+  "variables": [
+    { "id": "volumen", "nombre": "Líquido en el vaso", "unidad": "mL", "min": 0, "max": 284, "paso": 1, "inicial": 0 },
+    { "id": "sustancia", "nombre": "Qué contiene", "tipo": "estado", "valores": "id de sustancias.json", "inicial": null },
+    { "id": "arena_g", "nombre": "Arena en el vaso", "unidad": "g", "min": 0, "max": 40, "inicial": 0 },
+    { "id": "sal_g", "nombre": "Sal disuelta", "unidad": "g", "min": 0, "max": 90, "inicial": 0, "nota": "a 25 °C se disuelven 36 g por cada 100 g de agua; lo que sobra queda en el fondo" },
+    { "id": "inclinacion", "nombre": "Inclinación", "unidad": "grados", "min": 0, "max": 110, "inicial": 0 },
+    { "id": "temperatura", "nombre": "Temperatura del líquido", "unidad": "°C", "min": 20, "max": 100, "inicial": 20 },
+    { "id": "agitando", "nombre": "Se está agitando", "tipo": "estado", "valores": [false, true], "inicial": false }
+  ],
+  "derivadas": [
+    { "id": "nivel_y", "formula": "interpolar nivel_por_volumen(volumen)" },
+    { "id": "lectura_aproximada", "unidad": "mL", "formula": "redondear(volumen, 25)", "nota": "la escala va de 25 en 25: no da para más" },
+    { "id": "turbio", "formula": "arena_g > 0 y (agitando o hace menos de 20 s que se agitó)", "nota": "al dejar reposar, la arena se asienta y el agua se aclara" },
+    { "id": "saturada", "formula": "sal_g > 0.36 × volumen" },
+    { "id": "hirviendo", "formula": "temperatura >= 100", "nota": "a nivel del mar; en lugares altos hierve antes (en la Ciudad de México, a 2 240 m, cerca de 93 °C): ajustar según la escuela" }
+  ],
+
+  "partes": [
+    { "nodo": "vaso_cuerpo", "nombre": "Cuerpo", "para_que": "Vidrio que aguanta calor: para mezclar, calentar y contener.", "como": "Llénalo hasta dos tercios como máximo, para que no se derrame al agitar.", "error": "Usarlo para medir con exactitud: su escala solo es aproximada." },
+    { "nodo": "vaso_cuerpo", "id_ficha": "pico", "nombre": "Pico", "para_que": "Deja salir el líquido en un chorro delgado.", "como": "Vierte por el pico, apoyando el agitador para guiar el chorro.", "error": "Verter por otro lado: el líquido escurre por fuera.", "punto": [-0.040, 0.089, 0.0] },
+    { "nodo": "vaso_cuerpo", "id_ficha": "escala", "nombre": "Escala", "para_que": "Rayas cada 25 mL, de 25 a 200: dan una idea del volumen.", "como": "Úsala para estimar. Para medir de verdad, usa la probeta.", "error": "Reportar «exactamente 150 mL» medidos con el vaso.", "punto": [0.0, 0.049, 0.034] },
+    { "nodo": "vaso_cuerpo", "id_ficha": "zona", "nombre": "Zona para rotular", "para_que": "Recuadro mate donde se escribe con lápiz qué hay adentro.", "como": "Anota la sustancia antes de servirla.", "error": "Dejar vasos sin nombre: después nadie sabe qué contienen.", "punto": [0.034, 0.044, 0.002] },
+    { "nodo": "vaso_liquido", "nombre": "Contenido", "para_que": "Lo que estás trabajando: puede ser agua, una mezcla o una disolución.", "como": "Obsérvalo: ¿se ve una sola fase o se distinguen partes?", "error": "Probar u oler de cerca una sustancia del laboratorio." }
+  ],
+
+  "controles": [
+    { "id": "servir", "nodo": "vaso_cuerpo", "variable": "volumen", "gesto": "verter desde otro recipiente o desde la llave", "alternativo": "botones + 25 / + 5 mL", "sonido": "chorro de agua" },
+    { "id": "agregar_solido", "nodo": "vaso_cuerpo", "variable": "arena_g, sal_g", "gesto": "arrastrar la cucharada (arena o sal) y soltarla dentro", "alternativo": "botones «+ 1 cucharada»", "sonido": "granos que caen" },
+    { "id": "verter", "nodo": "vaso (raíz)", "variable": "inclinacion", "gesto": "arrastrar el borde para inclinarlo sobre otro recipiente", "alternativo": "deslizador «Inclinar»", "sonido": "chorro" },
+    { "id": "agitar", "nodo": "agitador", "variable": "agitando", "gesto": "mover el agitador en círculos dentro del vaso", "alternativo": "botón «Agitar 5 s»", "sonido": "vidrio contra vidrio, suave" }
+  ],
+
+  "movimientos": [
+    { "nodo": "vaso (raíz)", "tipo": "girar", "eje_three": "z", "pivote": "borde de la base del lado del pico (x = −0.034)", "rango": "0° a 110° hacia el pico", "topes": "0° y 110°", "nota": "el líquido sale cuando el plano del nivel alcanza el labio del pico; con poca inclinación sale despacio" },
+    { "nodo": "vaso_liquido", "tipo": "recortar", "eje_three": "y (del mundo)", "rango": "plano de corte en nivel_y; con el vaso inclinado el plano sigue horizontal y pasa por el punto que conserva el volumen", "topes": "0.0026 (fondo) y 0.090 (borde)" },
+    { "nodo": "vaso_arena", "tipo": "escalar", "eje_three": "y", "pivote": "fondo interior", "rango": "scale.y = arena_g / 20; oculta si arena_g = 0", "nota": "al agitar se oculta y el líquido se vuelve turbio; al reposar reaparece de abajo arriba" },
+    { "nodo": "vaso_sal", "tipo": "aparecer", "rango": "opacidad de 0 a 1 mientras el volumen baja de 30 a 0 mL al evaporar una disolución de sal", "nota": "si no hay sal disuelta no aparece: el vaso queda limpio" }
+  ],
+
+  "guia": [
+    { "id": "rotular", "texto": "Anota en la zona mate qué vas a poner.", "apunta": "vaso_cuerpo", "se_cumple": "rótulo escrito" },
+    { "id": "servir", "texto": "Sirve agua hasta cerca de la raya de 100.", "apunta": "vaso_cuerpo", "se_cumple": "volumen entre 90 y 110" },
+    { "id": "mezclar", "texto": "Agrega una cucharada de arena y agita con la varilla.", "apunta": "vaso_liquido", "se_cumple": "arena_g > 0 y agitando durante 3 s" },
+    { "id": "verter", "texto": "Vierte despacio por el pico, guiando el chorro con el agitador.", "apunta": "vaso_cuerpo", "se_cumple": "volumen baja sin derrame" }
+  ],
+
+  "cuidado": {
+    "antes": [
+      { "texto": "Revisa que no esté estrellado ni despostillado.", "se_cumple": "revisado en modo Conocer" },
+      { "texto": "Rotula el vaso.", "se_cumple": "rótulo escrito" }
+    ],
+    "despues": [
+      { "texto": "Vacíalo donde indique tu maestra o maestro (no todo va al lavabo).", "se_cumple": "volumen == 0" },
+      { "texto": "Lávalo y déjalo escurrir boca abajo.", "se_cumple": "lavado" }
+    ],
+    "seguridad": [
+      "Un vaso caliente se ve igual que uno frío: tómalo con pinzas o franela.",
+      "No lo pongas directo en la flama: va sobre la tela de alambre.",
+      "No lo llenes más de dos tercios si vas a calentar o agitar.",
+      "Nunca pruebes lo que hay en un vaso del laboratorio."
+    ]
+  },
+
+  "errores": [
+    { "id": "medir_con_vaso", "cuando": "se responde un volumen con más precisión que 25 mL usando solo el vaso", "consecuencia": "Se compara con la probeta: el mismo líquido marca distinto (hasta 10 mL de diferencia).", "se_corrige": "Medir con la probeta y usar el vaso solo para contener." },
+    { "id": "derrame", "cuando": "volumen > 284 o inclinación brusca con el vaso lleno", "consecuencia": "El líquido se derrama por el borde y moja la mesa.", "sonido": "salpicadura", "se_corrige": "Servir menos y verter despacio por el pico." },
+    { "id": "escurre", "cuando": "se vierte por un lado que no es el pico", "consecuencia": "El líquido escurre por la pared de afuera hasta la mesa.", "se_corrige": "Girar el vaso para verter por el pico." },
+    { "id": "caliente_con_la_mano", "cuando": "se toca el vaso con temperatura > 50 °C sin pinzas", "consecuencia": "La mano se retira sola y aparece el aviso de quemadura.", "sonido": "siseo corto", "se_corrige": "Usar pinzas para vaso o esperar a que enfríe." },
+    { "id": "directo_a_la_flama", "cuando": "se calienta sin tela de alambre", "consecuencia": "El fondo se tizna y aparece una grieta: el calor llega en un solo punto.", "sonido": "crujido de vidrio", "se_corrige": "Poner la tela de alambre sobre el anillo." },
+    { "id": "evaporar_a_sequedad_fuerte", "cuando": "se sigue calentando fuerte con menos de 10 mL de disolución de sal", "consecuencia": "La sal brinca y salpica fuera del vaso (se pierde producto).", "sonido": "chisporroteo", "se_corrige": "Bajar la flama al final y retirar antes de que seque por completo." }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "lectura_aproximada", "unidad": "mL", "como_se_lee": "La raya más cercana al nivel: «cerca de 150 mL». La escala de la izquierda dice lo que falta para 250." },
+    "vistas": { "dibujo": "corte del vaso con su contenido por fases", "real": "foto propia de un vaso con agua y arena antes y después de reposar (pendiente)" },
+    "muestras": "sustancias.json",
+    "lecturas_reales": [
+      { "dato": "Entre dos rayas hay 25 mL y 7.7 mm de altura: 1 mm de error al leer son más de 3 mL." },
+      { "dato": "Hasta el borde le caben unos 284 mL (en el modelo)." }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Para qué NO sirve el vaso de precipitados?", "opciones": ["Para mezclar", "Para medir volúmenes exactos", "Para calentar líquidos"], "correcta": 1, "porque": "Su escala es aproximada; para medir se usa la probeta." },
+      { "nivel": "secundaria", "pregunta": "¿Cada cuántos mililitros hay una raya en este vaso?", "opciones": ["Cada 1 mL", "Cada 10 mL", "Cada 25 mL"], "correcta": 2, "porque": "Va de 25 a 200 mL, de 25 en 25." },
+      { "nivel": "secundaria", "pregunta": "Agitaste agua con arena y la dejaste reposar. ¿Qué pasa?", "opciones": ["La arena se disuelve", "La arena se asienta en el fondo", "La arena flota"], "correcta": 1, "porque": "La arena no se disuelve en agua y es más densa: se va al fondo." },
+      { "nivel": "secundaria", "pregunta": "¿Con qué tomas un vaso que estuvo en la flama?", "opciones": ["Con la mano, rápido", "Con pinzas o franela", "Con papel"], "correcta": 1, "porque": "El vidrio caliente no se ve distinto del frío, pero quema." }
+    ],
+    "retos": [
+      { "id": "sin_derramar", "nivel": "secundaria", "texto": "Pasa 100 mL del vaso a la probeta sin tirar una gota.", "condiciones": ["verter por el pico", "sin derrame", "probeta entre 99 y 101 mL (completar con gotero)"], "tiempo_s": 120, "usa": ["probeta"] }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Contener, mezclar, verter y calentar con seguridad; por qué no se mide con el vaso.",
+    "prepa": "Disoluciones saturadas, decantación, evaporación controlada.",
+    "examen": "Mezclas homogéneas y heterogéneas; métodos de separación según las propiedades."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "errores por tipo", "tiempo de los retos", "mL derramados"] },
+
+  "fuentes": {
+    "datos": "../modelos/vaso/datos.json (ficha Corning 1000-250, leída)",
+    "pendientes": ["Confirmar con un vaso real qué rayas llevan número y cómo va la escala inversa.", "Tolerancia: la ficha no la da.", "Fotos reales."]
+  }
+}
