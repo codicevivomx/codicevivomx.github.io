@@ -1,0 +1,186 @@
+{
+  "esquema": 1,
+  "tipo": "practica",
+  "id": "separar-mezcla",
+  "titulo": "Separar una mezcla: filtración y evaporación",
+  "pregunta_guia": "Revolviste arena y sal en agua. ¿Cómo recuperas cada una?",
+  "idea_central": "Cada método aprovecha una propiedad: la arena no se disuelve y no cabe por los poros del papel (filtración); la sal no se evapora con el agua (evaporación).",
+
+  "sep": {
+    "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6 (SEP, 2024)",
+    "url": "https://educacionbasica.sep.gob.mx/wp-content/uploads/2024/06/Programa_Sintetico_Fase_6.pdf",
+    "campo": "Saberes y Pensamiento Científico",
+    "materia": "Química",
+    "grado": 3,
+    "tomado_de": "plantilla/biblioteca/curriculo.json (rama biblioteca/catalogo): textos oficiales sin cambios",
+    "contenidos": [
+      {
+        "id": "qui-3", "pagina": 69, "relacion": "principal",
+        "contenido": "Composición de las mezclas y su clasificación en homogéneas y heterogéneas, así como métodos de separación (evaporación, decantación, filtración, extracción, sublimación, cromatografía y cristalización) aplicados en diferentes contextos.",
+        "procesos": [
+          { "n": 1, "pagina": 69, "texto": "Describe los componentes de una mezcla (soluto–disolvente; fase dispersa y fase dispersante) mediante actividades experimentales y las clasifica en homogéneas y heterogéneas en materiales de uso cotidiano.", "como": "Se arma la mezcla, se observa qué se disuelve y qué no, y se clasifica antes y después de filtrar." },
+          { "n": 3, "pagina": 69, "texto": "Deduce métodos para separar mezclas (evaporación, decantación, filtración, extracción, sublimación, cromatografía y cristalización) mediante actividades experimentales con base en las propiedades físicas de las sustancias involucradas, así como su funcionalidad en actividades humanas.", "como": "Se elige y se ejecuta la filtración y la evaporación; cada error muestra por qué el método funciona." }
+        ]
+      },
+      {
+        "id": "qui-4", "pagina": 69, "relacion": "apoyo",
+        "contenido": "Importancia de la concentración de sustancias en mezclas de productos de uso cotidiano.",
+        "procesos": [
+          { "n": 1, "pagina": 69, "texto": "Analiza la concentración de sustancias de una mezcla expresadas en porcentaje en masa y porcentaje en volumen en productos de higiene personal, alimentos y limpieza, entre otros, para la toma de decisiones orientadas al cuidado de la salud y al consumo responsable.", "como": "Nivel prepa: con la balanza y la probeta se calcula el porcentaje en masa de sal en el filtrado." }
+        ]
+      },
+      {
+        "id": "qui-2", "pagina": 69, "relacion": "apoyo",
+        "contenido": "Las propiedades extensivas e intensivas, como una forma de identificar sustancias y materiales de uso común, así como el aprovechamiento en actividades humanas.",
+        "procesos": [
+          { "n": 2, "pagina": 69, "texto": "Reconoce la importancia del uso de instrumentos de medición para identificar y diferenciar propiedades de sustancias y materiales cotidianos.", "como": "Se pesa la sal al inicio y al final, y se mide el agua con la probeta." }
+        ]
+      }
+    ]
+  },
+
+  "instrumentos": [
+    { "id": "balanza", "para": "pesar la sal y la arena al inicio y la sal recuperada al final" },
+    { "id": "probeta", "para": "medir los 50 mL de agua" },
+    { "id": "vaso", "cuantos": 2, "para": "uno para preparar la mezcla; otro para evaporar el filtrado" },
+    { "id": "agitador", "para": "disolver la sal y guiar el chorro" },
+    { "id": "embudo", "para": "filtrar (con su papel filtro)" },
+    { "id": "soporte", "para": "sostener el embudo (anillo sin tela) y después el vaso sobre la flama (anillo con tela)" },
+    { "id": "matraz", "para": "recibir el filtrado" },
+    { "id": "mechero", "para": "evaporar el agua" }
+  ],
+  "auxiliares": ["cuchara o espátula", "vidrio de reloj o papel para pesar", "piseta con agua", "pinzas para vaso o franela", "cerillos", "bote para residuos"],
+  "piezas_que_faltan": "La propuesta del carril B usa cápsula de porcelana, tripié y pinzas para crisol. Esas tres piezas no están modeladas: aquí se evapora en el segundo vaso, sobre la tela del anillo. Si la escuela usa cápsula y tripié, hay que agregarlas.",
+
+  "cantidades": {
+    "verificar": true,
+    "nota": "Cantidades propuestas para que todo quepa y se disuelva; no vienen de un manual. Confirmarlas con el manual de prácticas de la escuela.",
+    "sal_g": 10, "arena_g": 10, "agua_mL": 50,
+    "por_que": "10 g de sal en 50 g de agua está muy por debajo del límite (36 g por cada 100 g de agua a 25 °C, PubChem): se disuelve toda. 50 mL se filtran en dos partes (al papel le caben 45 mL)."
+  },
+  "sustancias": { "archivo": "../sustancias.json", "usa": ["agua", "agua_con_sal", "agua_con_arena", "agua_con_arena_y_sal", "filtrado_turbio"], "variantes": "la misma práctica se puede correr con «agua con arena» (solo filtrar) o «agua con sal» (solo evaporar): sirven para ver que filtrar NO separa la sal" },
+
+  "estado": [
+    { "id": "sal_inicial_g", "inicial": 0 }, { "id": "arena_inicial_g", "inicial": 0 }, { "id": "agua_mL", "inicial": 0 },
+    { "id": "sal_disuelta_g", "inicial": 0 }, { "id": "sal_perdida_g", "inicial": 0, "nota": "lo que se derrama, salpica o se cuela" },
+    { "id": "filtrado_mL", "inicial": 0 }, { "id": "filtrado_turbio", "inicial": false },
+    { "id": "arena_en_el_papel_g", "inicial": 0 }, { "id": "sal_recuperada_g", "inicial": 0 }
+  ],
+  "calculos": [
+    { "id": "recuperacion", "formula": "sal_recuperada_g ÷ sal_inicial_g × 100", "unidad": "%", "meta": "90 % o más" },
+    { "id": "concentracion", "nivel": "prepa", "formula": "sal_g ÷ (sal_g + masa del agua) × 100", "unidad": "% en masa", "ejemplo": "10 ÷ (10 + 50) × 100 = 16.7 %" }
+  ],
+
+  "etapas": [
+    {
+      "id": "preparar", "titulo": "1 · Preparar la mezcla",
+      "pasos": [
+        { "id": "protegerse", "texto": "Lentes puestos, cabello recogido y mesa despejada.", "instrumento": "mechero", "se_cumple": "lista de preparación completa" },
+        { "id": "pesar_sal", "texto": "Pesa 10 g de sal en la balanza (sobre un papel, no directo en el platillo).", "instrumento": "balanza", "se_cumple": "sal_inicial_g entre 9.9 y 10.1 y sin error «directo_al_platillo»" },
+        { "id": "pesar_arena", "texto": "Pesa 10 g de arena.", "instrumento": "balanza", "se_cumple": "arena_inicial_g entre 9.9 y 10.1" },
+        { "id": "medir_agua", "texto": "Mide 50 mL de agua en la probeta, con los ojos a la altura del menisco.", "instrumento": "probeta", "se_cumple": "agua_mL entre 49.5 y 50.5 y sin error «paralaje»" },
+        { "id": "mezclar", "texto": "Pasa todo a un vaso y agita hasta que la sal ya no se vea.", "instrumento": "agitador", "se_cumple": "sal_disuelta_g == sal_inicial_g − sal_perdida_g" },
+        { "id": "observar", "texto": "Deja reposar y observa: ¿qué se asentó y qué desapareció?", "instrumento": "vaso", "se_cumple": "respuesta: la arena se asienta, la sal se disolvió", "pide_respuesta": true }
+      ]
+    },
+    {
+      "id": "filtrar", "titulo": "2 · Filtrar",
+      "pasos": [
+        { "id": "doblar", "texto": "Dobla el papel filtro en cuatro y ábrelo en cono (una capa y tres).", "instrumento": "embudo", "se_cumple": "papel == cono_abierto" },
+        { "id": "montar", "texto": "Quita la tela del anillo, asienta el embudo con su papel y mójalo.", "instrumento": "soporte", "se_cumple": "tela == quitada y papel == mojado" },
+        { "id": "altura", "texto": "Pon el matraz debajo y baja el anillo hasta que el tallo toque la pared.", "instrumento": "soporte", "se_cumple": "tallo_toca_pared y anillo_apretado" },
+        { "id": "verter", "texto": "Agita y vierte poco a poco contra la varilla, sin pasar del borde del papel.", "instrumento": "vaso", "se_cumple": "todo vertido con volumen en el papel <= 45 mL" },
+        { "id": "esperar", "texto": "Espera a que deje de gotear.", "instrumento": "embudo", "se_cumple": "caudal == 0" },
+        { "id": "revisar", "texto": "Mira el filtrado contra la luz: debe estar transparente.", "instrumento": "matraz", "se_cumple": "filtrado_turbio == false (si no, se vuelve a filtrar con papel nuevo)" }
+      ]
+    },
+    {
+      "id": "evaporar", "titulo": "3 · Evaporar",
+      "pasos": [
+        { "id": "pasar", "texto": "Pasa el filtrado a un vaso limpio.", "instrumento": "matraz", "se_cumple": "filtrado en el vaso" },
+        { "id": "tela", "texto": "Pon la tela de alambre en el anillo y el vaso encima, al centro.", "instrumento": "soporte", "se_cumple": "tela == puesta y carga == vaso" },
+        { "id": "encender", "texto": "Enciende el mechero (primero el cerillo, luego el gas) y deja flama azul.", "instrumento": "mechero", "se_cumple": "tipo_de_flama == azul sin llamarada" },
+        { "id": "calentar", "texto": "Calienta sin dejarlo solo. Cuando quede poco líquido, baja la flama.", "instrumento": "mechero", "se_cumple": "gas <= 0.4 cuando el volumen baja de 10 mL" },
+        { "id": "apagar", "texto": "Apaga antes de que seque por completo: el calor que queda termina el trabajo.", "instrumento": "mechero", "se_cumple": "llave == 0 con 1 a 5 mL en el vaso" },
+        { "id": "enfriar", "texto": "Deja enfriar. No toques el vaso ni la tela.", "instrumento": "vaso", "se_cumple": "temperatura < 40 °C sin error «caliente_con_la_mano»" }
+      ]
+    },
+    {
+      "id": "concluir", "titulo": "4 · Pesar y concluir",
+      "pasos": [
+        { "id": "pesar_final", "texto": "Pesa la sal que quedó (resta la masa del vaso vacío).", "instrumento": "balanza", "se_cumple": "sal_recuperada_g medida dentro de ± 0.1 g" },
+        { "id": "calcular", "texto": "Calcula qué porcentaje de la sal recuperaste.", "instrumento": null, "se_cumple": "respuesta == recuperacion (± 1 %)", "pide_respuesta": true },
+        { "id": "explicar", "texto": "¿Por qué la sal pasó el papel y la arena no?", "instrumento": null, "se_cumple": "elige: la sal está disuelta (partículas diminutas); los granos de arena no caben por los poros", "pide_respuesta": true },
+        { "id": "limpiar", "texto": "Papel con arena al bote, vidrio lavado, gas cerrado.", "instrumento": null, "se_cumple": "todo guardado y llave == 0" }
+      ]
+    }
+  ],
+
+  "errores": [
+    { "id": "no_disolvio", "cuando": "se filtra sin haber agitado hasta disolver la sal", "consecuencia": "Parte de la sal se queda en el papel con la arena: baja la sal recuperada.", "afecta": "sal_perdida_g" },
+    { "id": "rebasar_el_papel", "ver": "embudo.rebasar_el_papel", "consecuencia": "Filtrado turbio: hay que repetir la filtración.", "afecta": "filtrado_turbio" },
+    { "id": "papel_roto", "ver": "embudo.picar_el_papel / agitador.picar_el_papel", "consecuencia": "Pasa todo; filtrado turbio.", "afecta": "filtrado_turbio" },
+    { "id": "salpicar", "ver": "agitador.verter_sin_guia", "consecuencia": "Se pierde mezcla fuera del papel.", "afecta": "sal_perdida_g" },
+    { "id": "evaporar_turbio", "cuando": "se evapora un filtrado turbio", "consecuencia": "La «sal» final sale café y pesa de más: trae arena. El porcentaje pasa de 100 % y se marca como inválido.", "afecta": "sal_recuperada_g" },
+    { "id": "flama_alta_al_final", "ver": "vaso.evaporar_a_sequedad_fuerte", "consecuencia": "La sal brinca fuera del vaso.", "afecta": "sal_perdida_g" },
+    { "id": "sin_tela", "ver": "soporte.vaso_sin_tela", "consecuencia": "El vaso se estrella; la práctica se detiene.", "afecta": "todo" },
+    { "id": "pesar_caliente", "cuando": "se pesa el vaso con temperatura > 40 °C", "consecuencia": "El fiel de la balanza tiembla y la lectura cambia sola.", "ver": "balanza.caliente" },
+    { "id": "dejar_solo", "ver": "mechero.solo", "consecuencia": "Aviso: nunca se deja solo un mechero encendido." },
+    { "id": "arena_al_lavabo", "cuando": "se tira el papel con arena a la tarja", "consecuencia": "El lavabo se tapa y el agua se queda estancada.", "afecta": "cuidado" }
+  ],
+
+  "resultado": {
+    "tabla": [
+      { "renglon": "Masa de sal al inicio", "unidad": "g", "de": "sal_inicial_g" },
+      { "renglon": "Masa de arena al inicio", "unidad": "g", "de": "arena_inicial_g" },
+      { "renglon": "Volumen de agua", "unidad": "mL", "de": "agua_mL" },
+      { "renglon": "¿Filtrado transparente?", "de": "filtrado_turbio" },
+      { "renglon": "Masa de sal recuperada", "unidad": "g", "de": "sal_recuperada_g" },
+      { "renglon": "Recuperación", "unidad": "%", "de": "recuperacion" }
+    ],
+    "lo_que_se_ve": ["Antes: mezcla heterogénea (se distingue la arena).", "En el papel: arena. En el matraz: líquido transparente (mezcla homogénea de agua y sal).", "En el vaso, al evaporar: cristales blancos de sal."],
+    "vistas": { "dibujo": "esquema de las tres etapas con lo que queda en cada lugar", "real": "fotos propias de cada etapa en el laboratorio de la escuela (pendiente)" }
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "Agua con arena es una mezcla:", "opciones": ["Homogénea", "Heterogénea", "Pura"], "correcta": 1, "porque": "Se distinguen sus partes a simple vista." },
+      { "nivel": "secundaria", "pregunta": "Agua con sal bien disuelta es una mezcla:", "opciones": ["Homogénea", "Heterogénea", "No es mezcla"], "correcta": 0, "porque": "Se ve pareja: no se distinguen el agua y la sal." },
+      { "nivel": "secundaria", "pregunta": "¿Con qué método separas la arena del agua?", "opciones": ["Evaporación", "Filtración", "Imantación"], "correcta": 1, "porque": "La arena no se disuelve y sus granos no pasan el papel." },
+      { "nivel": "secundaria", "pregunta": "¿Con qué método recuperas la sal disuelta?", "opciones": ["Filtración", "Evaporación", "Decantación"], "correcta": 1, "porque": "El agua se evapora y la sal se queda." },
+      { "nivel": "secundaria", "pregunta": "Después de filtrar, el líquido del matraz es:", "opciones": ["Agua pura", "Agua con sal", "Agua con arena"], "correcta": 1, "porque": "La sal disuelta atraviesa el papel junto con el agua." },
+      { "nivel": "secundaria", "pregunta": "En el agua con sal, el soluto es:", "opciones": ["El agua", "La sal", "La arena"], "correcta": 1, "porque": "El soluto es lo que se disuelve; el agua es el disolvente." },
+      { "nivel": "prepa", "pregunta": "Disuelves 10 g de sal en 50 g de agua. ¿Cuál es el porcentaje en masa?", "opciones": ["20 %", "16.7 %", "5 %"], "correcta": 1, "porque": "10 ÷ (10 + 50) × 100 = 16.7 %." },
+      { "nivel": "prepa", "pregunta": "Empezaste con 10.0 g de sal y recuperaste 9.2 g. ¿Qué porcentaje recuperaste?", "opciones": ["92 %", "108 %", "0.92 %"], "correcta": 0, "porque": "9.2 ÷ 10.0 × 100 = 92 %." },
+      { "nivel": "examen", "pregunta": "¿Qué método separa dos líquidos que no se mezclan, como agua y aceite?", "opciones": ["Filtración", "Decantación", "Evaporación"], "correcta": 1, "porque": "Se aprovecha la diferencia de densidades: el aceite queda arriba." },
+      { "nivel": "examen", "pregunta": "La evaporación aprovecha la diferencia en:", "opciones": ["El tamaño de partícula", "El punto de ebullición", "El color"], "correcta": 1, "porque": "El agua hierve a unos 100 °C; la sal, a más de 1 400 °C." }
+    ],
+    "retos": [
+      { "id": "recuperar_90", "nivel": "secundaria", "texto": "Recupera al menos 90 % de la sal, con el filtrado transparente y sin romper nada.", "condiciones": ["recuperacion >= 90", "filtrado_turbio == false", "sin vidrio roto", "sin llamarada"], "tiempo_s": 300, "nota": "es el reto de la propuesta del carril B" },
+      { "id": "que_metodo", "nivel": "secundaria", "texto": "Te dan tres vasos (agua con arena, agua con sal, agua con arena y sal). Elige el método para cada uno.", "condiciones": ["tres elecciones correctas", "sin evaporar el que solo necesita filtrarse"], "tiempo_s": 120 },
+      { "id": "filtrado_limpio", "nivel": "secundaria", "texto": "Filtra 50 mL de agua con arena sin que pase un solo grano.", "condiciones": ["filtrado_turbio == false", "sin rebasar el papel", "tallo tocando la pared"], "tiempo_s": 150 }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Clasificar la mezcla, filtrar, evaporar y explicar por qué funciona cada método.",
+    "prepa": "Porcentaje en masa, porcentaje de recuperación, cristalización lenta.",
+    "examen": "Elegir el método de separación según las propiedades de los componentes."
+  },
+
+  "seguridad": [
+    "Lentes de seguridad y cabello recogido desde que se enciende el mechero.",
+    "El vaso, la tela y el anillo quedan calientes varios minutos: se toman con pinzas o se espera.",
+    "No te inclines sobre el vaso al final: la sal puede brincar.",
+    "No pruebes la sal recuperada: se hizo con material de laboratorio."
+  ],
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados por etapa", "errores por tipo (id del instrumento + id del error)", "porcentaje de sal recuperada", "filtrado transparente o turbio", "tiempo total y del reto"] },
+
+  "fuentes": {
+    "sep": "Programa Sintético de la Fase 6, pp. 69 (vía plantilla/biblioteca/curriculo.json)",
+    "diseno": "docs/propuestas/separacion-de-mezclas.md (carril B, rama biblioteca/catalogo)",
+    "datos": ["solubilidad de la sal: PubChem (leído)", "doblado del papel: LibreTexts (leído)", "montaje con anillo, embudo y vaso para arena y NaCl: IPN CECyT 11, Química I, práctica 5 (bachillerato; leído en parte): https://ipn.mx/assets/files/cecyt11/docs/guias-practicas/practicas/quimica/practica-5.pdf"],
+    "pendientes": ["Cantidades según el manual de la escuela.", "No se encontró un libro de secundaria (Conaliteg) con esta práctica exacta: revisarlo a mano.", "Cápsula de porcelana, tripié y pinzas para crisol, si la escuela las usa.", "Velocidad real de filtración y de evaporación (medirlas).", "Fotos de cada etapa."]
+  }
+}
