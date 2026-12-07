@@ -1,12 +1,14 @@
 """Circuito sencillo para medir con el multímetro: portapilas con dos pilas AA (Keystone 2462 + Energizer E91),
-interruptor de navaja de un polo (PASCO EM-8815: 37 × 24 × 30 mm), portafoco E10 con foco miniatura #14
-(2.47 V, 0.30 A; bulbo G3½ de 11.8 × 23.9 mm), seis caimanes de 31.8 mm (tres cables de 38 cm que dibuja la página)
-y un par de electrodos con puente para el vaso de 250 mL del carril C. NPR del taller. Datos en ../datos.json. Sin marca.
+interruptor de navaja de un polo (PASCO EM-8815: 37 × 24 × 30 mm), portafoco E10 con foco miniatura #1533
+(2.7 V, 0.15 A; bulbo G3½ de 11.8 × 23.9 mm, el mismo del #14), seis caimanes de 31.8 mm (tres cables de 38 cm que
+dibuja la página), un par de electrodos con puente para el vaso de 250 mL del carril C y un indicador LED (LED rojo
+difuso de 5 mm con su resistencia de 100 Ω sobre una base con dos postes) para la prueba de conductividad.
+NPR del taller. Datos en ../datos.json. Sin marca.
 
 Mundo: Z arriba, usuario en −Y, base en z = 0. En fila sobre la mesa: pilas (−X) → interruptor → foco (+X).
 Partes `circuito_*`. Estado del .glb: navaja abierta (60°), foco enroscado, pilas puestas, caimanes sueltos al frente
 (su +X local apunta a la mordaza) y electrodos acostados atrás (rotación X de −90°; con rotación 0 quedan colgados).
-Los cables y el brillo del foco solo salen en las capturas (objetos de pose, sin padre: no se exportan).
+El indicador LED queda atrás a la derecha. Los cables y el brillo del foco y del LED solo salen en las capturas (objetos de pose, sin padre: no se exportan).
 
     bash ../../balanza/fuentes/exportar.sh circuito
 """
@@ -34,6 +36,9 @@ M["amarillo"] = c.toon("amarillo_cable", "E8B923", papel=0.0, giro_sombra=0.02, 
 M["laton"] = c.toon("laton", "C9A227", papel=0.0)
 M["vidrio"] = c.vidrio("vidrio_claro", "D6EAF7", alfa=0.22)
 M["luz"] = c.plano("filamento", "A8793A")
+M["led"] = c.toon("led_rojo", "B8382E", papel=0.0, giro_sombra=0.0, sat_sombra=1.0, sombra=0.70)
+M["led"]["cv_tipo"] = "luz"                           # la cápsula del LED también la enciende la página
+M["cafe"] = c.toon("cafe_banda", "6B4423", papel=0.0)
 M["luz"]["cv_tipo"] = "luz"                           # tipo nuevo para el kit: la página lo enciende (emisivo + halo)
 SUELTOS = []                                          # objetos de pose (no se exportan)
 TERM = {}                                             # terminales: nombre → punto (Blender)
@@ -154,7 +159,7 @@ def hacer_foco():
     porta = c.unir(ob, "circuito_portafoco")
     c.parte(porta, "circuito_portafoco", 0.0009, piv=(cx, cy, 0))
 
-    # foco #14: contacto, casquillo E10 con su rosca, bulbo G3½ y soportes del filamento
+    # foco #1533 (mismo bulbo y casquillo que el #14): contacto, casquillo E10 con su rosca, bulbo G3½ y soportes del filamento
     Db, Lf = val("foco_m")
     Dr, paso = val("rosca_m")
     z0 = zb + 0.0008                                                # el contacto de la punta, 0.4 mm sobre el del portafoco
@@ -185,6 +190,51 @@ def hacer_foco():
     c.colgar_de(fil, foco)
     c.colgar_de(foco, porta)
     return Vector((cx, cy, z0 + zc)), ruta, z0 + Lf
+
+
+# ---------------------------------------------------------------- indicador LED
+def hacer_led():
+    """Base con dos postes (+ a la izquierda), resistencia de 100 Ω a la vista y LED rojo de 5 mm de pie."""
+    Lb, Wb, zb = val("led_base_m")
+    cx, cy = val("led_centro_m")
+    dp = val("led_postes_m")
+    Dl, Hl, Df = val("led_m")
+    sep = val("led_patas_m")
+    Lr, Dr = val("resistencia_m")
+    xl = cx + 0.0050                                                # eje del LED
+    za = zb + 0.0022                                                # altura de los alambres
+    z_led = zb + 0.0040                                             # asiento de la cápsula
+    ob = [c.caja("base", (Lb, Wb, zb), (cx, cy, zb / 2), M["crema"], bisel=0.16)]
+    for s, nombre, letra in ((-1, "led_mas", "+"), (1, "led_menos", "−")):
+        ob.append(poste(cx + s * dp, cy, zb))
+        ob.append(signo(letra, 0.0042, cx + s * dp, cy - 0.0070, zb + 0.00012))
+        TERM[nombre] = Vector((cx + s * dp, cy, zb + 0.0035))
+    xr = cx - 0.0055                                                # centro de la resistencia
+    xa, xk = xl - sep / 2, xl + sep / 2                             # patas: ánodo (del lado del +) y cátodo
+    ob.append(c.tubo("alambre", [(cx - dp + 0.0024, cy, za), (xa, cy, za)], 0.00030, M["cromo"], lados=6))
+    ob.append(c.tubo("alambre", [(xk, cy, za), (cx + dp - 0.0024, cy, za)], 0.00030, M["cromo"], lados=6))
+    h, r = Lr / 2, Dr / 2
+    marco = eje_x((xr, cy, za))
+    ob.append(c.torneado("resistencia", [(0.0, -h), (r * 0.7, -h), (r, -h + 0.0006), (r * 0.86, -h + 0.0014), (r * 0.86, h - 0.0014), (r, h - 0.0006), (r * 0.7, h), (0.0, h)], 14,
+                         M["crema"], abajo=False, arriba=False, marco=marco))
+    for z, mat in ((-0.0012, "cafe"), (-0.0004, "negro"), (0.0004, "cafe"), (0.0014, "laton")):          # café, negro, café = 100 Ω; dorado = 5 %
+        ob.append(c.torneado("banda", [(r * 0.86, z - 0.00022), (r * 0.86 + 0.00008, z - 0.0002), (r * 0.86 + 0.00008, z + 0.0002), (r * 0.86, z + 0.00022)], 14,
+                             M[mat], abajo=False, arriba=False, marco=marco))
+    for x, alto in ((xa, z_led - 0.0001), (xk, z_led - 0.0001)):
+        ob.append(c.tubo("pata", [(x, cy, zb - 0.0002), (x, cy, alto)], 0.00028, M["cromo"], lados=6))
+    led = c.unir(ob, "circuito_led")
+    c.parte(led, "circuito_led", 0.0008, piv=(cx, cy, 0))
+
+    R = Dl / 2
+    perfil = [(0.0, 0.0), (Df / 2, 0.0), (Df / 2, 0.0010), (R, 0.0010)]
+    for k in range(9):
+        a = math.radians(90 * k / 8)
+        perfil.append((max(R * math.cos(a), 0.0), Hl - R + R * math.sin(a)))
+    T = Matrix.Translation((xl, cy, z_led))
+    capsula = c.unir([c.torneado("capsula", perfil, 24, M["led"], abajo=False, arriba=False, marco=T)], "circuito_led_luz")
+    c.parte(capsula, "circuito_led_luz", 0.0006, piv=(xl, cy, z_led))
+    c.colgar_de(capsula, led)
+    return Vector((xl, cy, z_led + Hl - R)), T, perfil, z_led + Hl
 
 
 # ---------------------------------------------------------------- caimanes
@@ -236,6 +286,7 @@ CENTRO_BULBO, RUTA_FIL, Z_FOCO = hacer_foco()
 COLORES = ("rojo", "rojo", "negro", "negro", "amarillo", "amarillo")
 CAIMANES = [hacer_caiman(n + 1, col, -0.075 + 0.030 * n, -0.0400, 90) for n, col in enumerate(COLORES)]
 ELEC = hacer_electrodos()
+CENTRO_LED, T_LED, PERFIL_LED, Z_LED = hacer_led()
 P = c.PARTES
 ABIERTA = -math.radians(val("navaja_abierta_grados"))
 P["circuito_navaja"].rotation_euler.y = ABIERTA
@@ -256,6 +307,7 @@ def morder(n, terminal, grados):
     """Pose: el caimán n llega a la terminal apuntando hacia `grados`; la mordaza queda al ras del metal, sin
     atravesarlo (1.7 mm antes del eje de un poste, 2.7 mm antes del centro de una zapata). Devuelve dónde sale su cable."""
     ob = CAIMANES[n - 1]
+    ob.rotation_euler.y = 0.0
     d = Vector((math.cos(math.radians(grados)), math.sin(math.radians(grados)), 0))
     p = Vector(TERM[terminal]) - d * (0.0027 if terminal.startswith("pilas") else 0.0017)
     ob.location = (p.x, p.y, p.z)
@@ -298,6 +350,16 @@ halo.location = CENTRO_BULBO
 halo.visible_shadow = False
 vivo = c.tubo("filamento_vivo", c.catmull(RUTA_FIL, 4), 0.00055, brillo("filamento_vivo", "FFF6C8", 1.0, 3.0), lados=6)
 vivo.visible_shadow = False
+halo_led = formas.perfil_torneado("halo_led", [(0.0, -0.0075)] + [(0.0075 * math.cos(math.radians(a)), 0.0075 * math.sin(math.radians(a))) for a in range(-80, 81, 20)] + [(0.0, 0.0075)],
+                                  24, material=brillo("halo_led", "FF5A4A", 0.26, 1.6), tapa_abajo=False, tapa_arriba=False)
+halo_led.location = CENTRO_LED
+halo_led.visible_shadow = False
+led_vivo = c.torneado("led_vivo", [(x * 1.06 + (0.0001 if x else 0.0), z + 0.0001) for x, z in PERFIL_LED[3:]], 24, brillo("led_vivo", "FF7A66", 1.0, 2.6), abajo=False, arriba=False, marco=T_LED)
+led_vivo.visible_shadow = False
+LUZ_LED = [halo_led, led_vivo]
+SUELTOS += LUZ_LED
+for o in LUZ_LED:
+    o.hide_render = True
 LUZ = [halo, vivo]
 SUELTOS += LUZ
 for o in LUZ:
@@ -342,10 +404,58 @@ for o in P.values():
 ELEC.location, ELEC.rotation_euler.x = acostado
 vaso.hide_render = True
 
+# prueba de conductividad con el indicador LED: pilas (+) → electrodo → disolución → electrodo → LED (+ … −) → pilas (−).
+# Los caimanes de los electrodos llegan de arriba y quedan al ras del canto de cada lámina (no lo atraviesan).
+for o in CABLES:
+    o.hide_render = True
+ELEC.location = (0.0, Y_ELEC, Hv + 0.0002)
+ELEC.rotation_euler.x = 0.0
+vaso.hide_render = False
+Z_OREJA = Hv + 0.0002 + 0.0120
+
+
+def de_arriba(n, s):
+    ob = CAIMANES[n - 1]
+    ob.location = (s * val("electrodos_separacion_m") / 2, Y_ELEC, Z_OREJA + 0.0003)
+    ob.rotation_euler.z = 0.0
+    ob.rotation_euler.y = math.radians(90)
+    return Vector((ob.location.x, Y_ELEC, Z_OREJA + 0.0003 + LC))
+
+
+k1, e1 = morder(1, "pilas_mas", 180)
+k2 = de_arriba(2, -1)
+k5 = de_arriba(5, 1)
+k6, e6 = morder(6, "led_mas", 0)
+k4, e4 = morder(4, "led_menos", 180)
+k3, e3 = morder(3, "pilas_menos", 135)
+sube = Vector((0, 0, 0.012))
+CABLES_LED = [
+    cable("cable_rojo_led", [k1, k1 - e1 * 0.010, (-0.0300, 0.0450, 0.0040), (-0.0600, 0.0800, 0.0040), (-0.0660, 0.1020, 0.0080), (-0.0640, 0.1160, 0.0500), (-0.0540, 0.1230, 0.1200),
+                             (-0.0320, Y_ELEC, 0.1520), k2 + sube, k2], "rojo"),
+    cable("cable_amarillo_led", [k5, k5 + sube, (0.0320, Y_ELEC, 0.1520), (0.0540, 0.1220, 0.1200), (0.0640, 0.1130, 0.0500), (0.0590, 0.1010, 0.0080), (0.0540, 0.0920, 0.0050),
+                                 (0.0580, 0.0862, 0.0075), k6], "amarillo"),
+    cable("cable_negro_led", [k4, k4 - e4 * 0.010, (0.1840, 0.0700, 0.0040), (0.1700, 0.0100, 0.0040), (0.1100, -0.0420, 0.0040), (0.0300, -0.0520, 0.0040), (-0.0250, -0.0420, 0.0040),
+                              k3 - e3 * 0.012, k3], "negro"),
+]
+FUERA = [P[k] for k in ("circuito_interruptor", "circuito_navaja", "circuito_portafoco", "circuito_foco", "circuito_foco_luz")]
+for o in FUERA:
+    o.hide_render = True
+for o in LUZ_LED:
+    o.hide_render = False
+bpy.context.view_layer.update()
+EN_ESCENA = [P["circuito_portapilas"], P["circuito_led"], P["circuito_led_luz"], ELEC, vaso] + CAIMANES + CABLES_LED
+c.render(EN_ESCENA, os.path.join(CAPTURAS, "conductividad-led.jpg"), 1500, (0.30, -1.0, 0.70))
+c.render([P["circuito_led"], P["circuito_led_luz"], halo_led, CAIMANES[3], CAIMANES[5]], os.path.join(CAPTURAS, "cerca-led.jpg"), 1100, (0.25, -1.0, 0.55))
+for o in FUERA:
+    o.hide_render = False
+ELEC.location, ELEC.rotation_euler.x = acostado
+vaso.hide_render = True
+
 # estado del .glb: navaja abierta, caimanes sueltos, sin cables
 P["circuito_navaja"].rotation_euler.y = ABIERTA
 for o, (loc, rz) in zip(CAIMANES, SUELTA):
     o.location, o.rotation_euler.z = loc, rz
+    o.rotation_euler.y = 0.0
 for o in SUELTOS:
     o.hide_render = True
 bpy.context.view_layer.update()
@@ -358,7 +468,7 @@ def three(p):
 
 c.informe(cuenta, heroe)
 print("DATO", json.dumps({"terminales_three": {k: three(p) for k, p in TERM.items()}, "eje_de_las_pilas_y": round(Z_PILA, 4), "alto_interruptor_cerrado": round(Z_MANGO, 4),
-                          "alto_del_foco": round(Z_FOCO, 4), "centro_del_bulbo_three": three(CENTRO_BULBO), "caiman_y": Z_CAIMAN,
+                          "alto_del_foco": round(Z_FOCO, 4), "alto_del_led": round(Z_LED, 4), "centro_del_led_three": three(CENTRO_LED), "oreja_del_electrodo_y_local": 0.012, "centro_del_bulbo_three": three(CENTRO_BULBO), "caiman_y": Z_CAIMAN,
                           "electrodos_colgados_y": round(Hv + 0.0002, 4), "electrodos_acostados_three": three(ELEC.location)}))
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(c.TEMP, "circuito-npr.blend"))
 c.exportar_glb(raiz, os.path.join(CARPETA, "circuito.glb"))
