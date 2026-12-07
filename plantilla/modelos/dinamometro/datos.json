@@ -1,0 +1,70 @@
+{
+  "id": "dinamometro",
+  "nombre": "Dinamómetro tubular de 5 N / 500 g",
+  "consultado": "2026-12-07",
+  "modelo_de_referencia": {
+    "fabricante": "Eisco",
+    "modelo": "PH0033C, «Newton Force Meter Spring Scale»: 5 N / 500 g, división de 0.1 N / 10 g, tubo de acrílico transparente, argolla arriba, gancho abajo y ajuste de cero",
+    "por_que": "Es el dinamómetro escolar con ficha de distribuidor que se pudo leer: capacidad, división, material, argolla, gancho y ajuste de cero.",
+    "diferencias_con_el_modelo": "La ficha leída no da medidas. El largo (25.4 cm) y el ancho (2.5 cm) salen de otra línea de Eisco de 5 N vista solo en el resumen del buscador: se usan como estimado. La forma interior (resorte, indicador, tuerca de cero) y el largo de la escala (20 mm por newton) son estimados. No se sabe si la escuela tiene dinamómetro.",
+    "nota_marca": "Sin marca ni logotipo en el modelo."
+  },
+  "niveles_de_evidencia": {
+    "leido": "se abrió la página o el PDF y la cita es textual (las de OpenStax y las de distribuidor se leyeron con el extractor, que limita la cita a ≈ 125 caracteres)",
+    "fragmento": "solo visto en el resumen del buscador o la página no abrió"
+  },
+  "fuentes": {
+    "G1": { "nivel": "leido", "tipo": "distribuidor con ficha del fabricante", "titulo": "CP Lab Safety, Eisco PH0033C «Newton Force Meter Spring Scale, Max Capacity 5N, 500gm, Dual Scale Labeled»", "url": "https://www.cplabsafety.com/newton-force-meter-spring-scale-max-capacity-5n-500gm-dual-scale-labeled/eis-ph0033ck" },
+    "G2": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Ward's, Eisco Newton force meter 470345-510", "url": "https://www.wardsci.com/us/en/product/NA5210117/eisco-newton-force-meter-spring-scales" },
+    "G3": { "nivel": "fragmento", "tipo": "distribuidor (otra línea de Eisco)", "titulo": "Fisher, Eisco «Premium Dynamometers» S88336, 500 g / 5 N", "url": "https://www.fishersci.com/shop/products/premium-dynamometers-spring-scales-10/S88336" },
+    "G4": { "nivel": "fragmento", "tipo": "distribuidor (otra marca)", "titulo": "Zoro, Ohaus 8002-MN, 500 g / 5 N", "url": "https://www.zoro.com/ohaus-8002-mn-pull-spring-scale-500-g-ohaus-8002-mn/i/G304175876/" },
+    "G8": { "nivel": "fragmento", "tipo": "distribuidores", "titulo": "Eisco «Specific Gravity Metal Cylinder Set» (aluminio, latón, cobre, acero)", "url": "https://www.fishersci.com/shop/products/eisco-specific-gravity-metal-cylinder-set/S12803" },
+    "F1": { "nivel": "leido", "tipo": "texto universitario abierto (CC BY-NC-SA)", "titulo": "OpenStax, Física universitaria vol. 1, 14.4 «Principio de Arquímedes y flotabilidad»", "url": "https://openstax.org/books/física-universitaria-volumen-1/pages/14-4-principio-de-arquimedes-y-flotabilidad" },
+    "F2": { "nivel": "leido", "tipo": "texto universitario abierto", "titulo": "OpenStax, Física universitaria vol. 1, 14.1 «Fluidos, densidad y presión» (tablas 14.1 y 14.2)", "url": "https://openstax.org/books/física-universitaria-volumen-1/pages/14-1-fluidos-densidad-y-presion" },
+    "F3": { "nivel": "leido", "tipo": "texto universitario abierto", "titulo": "OpenStax, Física universitaria vol. 1, 3.5 «Caída libre» (valor de g)", "url": "https://openstax.org/books/física-universitaria-volumen-1/pages/3-5-caida-libre" },
+    "C3": { "nivel": "leido", "tipo": "bachillerato mexicano (IPN)", "titulo": "IPN CECyT 11, Laboratorio de Física II, Práctica 8 «Presión hidrostática y principios de Arquímedes y Pascal»", "url": "https://ipn.mx/assets/files/cecyt11/docs/guias-practicas/practicas/fisica/f2/practica-8.pdf" }
+  },
+  "especificaciones": {
+    "capacidad": { "valor": "5 N / 500 g", "fuente": "G1", "cita": "Maximum measurement is 500gm (5N)" },
+    "division": { "valor": "0.1 N / 10 g", "fuente": "G1", "cita": ".1N (10gm)resolution" },
+    "escala_doble": { "valor": "newtons y gramos", "fuente": "G1", "cita": "Dual Scale Labeled" },
+    "cuerpo": { "valor": "tubo transparente de acrílico", "fuente": "G1", "cita": "Clear tube made of strong acrylic" },
+    "argolla_y_gancho": { "valor": "argolla arriba, gancho abajo", "fuente": "G1", "cita": "Mounting ring connected to top. Mass hook connected to the bottom." },
+    "ajuste_de_cero": { "valor": "sí, integrado", "fuente": "G1", "cita": "Zero(ing) adjustment built into unit." },
+    "largo_y_diametro": { "valor": "no encontrado para el PH0033C", "nota": "referencia usada: 25.4 cm de largo y 2.5 cm de ancho, de otra línea de Eisco de 5 N (G3, fragmento: «Width (Metric) 2.5 cm … Length (Metric) 25.4 cm»). El Ohaus 8002-MN mide 23 × 193 × 46 mm y lee de 0.2 N en 0.2 N (G4, fragmento)." },
+    "largo_de_la_escala": { "valor": "no encontrado", "nota": "estimado en el modelo: 100 mm de 0 a 5 N (20 mm por newton, 2 mm por división)" },
+    "relacion_gramos_newtons": { "valor": "peso (N) = masa (kg) × 9.8; 100 g pesan 0.98 N y 500 g pesan 4.9 N", "fuente": "F3", "cita": "utilizaremos en este texto un valor medio de 9,8 m/s2", "nota": "en el modelo la raya de 500 g queda 2 mm antes que la de 5 N (a 98 mm). En el aparato real las dos escalas suelen coincidir de forma aproximada: revisarlo en el de la escuela." },
+    "principio_de_arquimedes": { "valor": "el empuje es igual al peso del fluido desplazado: E = ρ g V", "fuente": "F1, C3", "cita": "F1: «La fuerza de flotación de un objeto es igual al peso del fluido que desplaza.» C3: «Un cuerpo sumergido en un fluido, sufre un empuje vertical ascendente igual al peso del volumen del fluido desalojado. E = ρ g V»" },
+    "peso_aparente": { "valor": "lo que marca el dinamómetro con el objeto sumergido; la pérdida es el empuje", "fuente": "F1", "cita": "«el objeto parece pesar menos cuando está sumergido; a esta medida la llamamos peso aparente del objeto.»; «El objeto sufre una pérdida de peso aparente igual al peso del fluido desplazado.»" },
+    "densidad_relativa_por_doble_pesada": { "valor": "ρr = m1 ÷ (m1 − m2)", "fuente": "C3", "cita": "Se pesa el cuerpo en el aire, obteniendo m1= … Se sumerge el cuerpo en agua y se vuelve a pesar m2 =" },
+    "densidad_del_agua": { "valor": "1 g/cm³ = 1000 kg/m³ (a 4 °C); 998.2 kg/m³ a 20 °C", "fuente": "F2", "cita": "«la densidad del agua es 1g/cm3»; tabla 14.2: «Agua (4 °C) 1,000×10³», «Agua (20 °C) 9,982×10²»" },
+    "densidades_kg_m3": { "valor": { "aluminio": 2700, "hierro": 7860, "latón": 8440, "cobre": 8920, "plomo": 11300, "vidrio": 2600, "roble": 710, "pino": 373, "corcho": 240, "hielo": 917 }, "fuente": "F2 (tablas 14.1 y 14.2, sólidos a 0 °C)", "cita": "«Aluminio 2,70×10³»; «Hierro 7,86×10³»; «Latón 8,44×10³»; «Cobre 8,92×10³»; «Plomo 1,13×10⁴»; «Vidrio 2,60×10³»; «Roble 7,10×10²»; «Pino 3,73×10²»; «Corcho 2,40×10²»; «Hielo (0 °C) 9,17×10²»", "nota": "acero y plastilina: no encontrado en la tabla" },
+    "ejemplos_del_programa": { "valor": "barcos, submarinos, globos", "fuente": "F1", "cita": "«Lo mismo ocurre con los barcos de acero.»; «Los submarinos tienen densidad ajustable (tanques de lastre) para que puedan flotar o hundirse según se desee.»; «Los globos llenos de helio tiran hacia arriba de sus cuerdas, lo que demuestra el efecto de flotación del aire»" },
+    "cilindro_de_aluminio": { "valor": "Ø 25 mm × 50 mm con argolla: estimado", "nota": "cálculo: V = π × 1.25² × 5 = 24.54 cm³; masa = 24.54 × 2.70 = 66.3 g; peso = 0.0663 × 9.8 = 0.649 N; empuje en agua = 1000 × 9.8 × 24.54×10⁻⁶ = 0.241 N; peso aparente = 0.409 N. Los cilindros escolares con ficha vista (G8, fragmento) miden 38 × Ø 10 mm o ≈ 50 × Ø 13 mm: su empuje (0.03–0.07 N) no llega a una división." },
+    "montaje_mexicano_de_referencia": { "valor": "cilindro macizo colgado en un recipiente con agua (con balanza, no con dinamómetro)", "fuente": "C3", "cita": "Montar en la balanza el cilindro hueco y suspendido de él el cilindro macizo, de tal manera que el cilindro macizo pueda introducirse en un recipiente con agua" }
+  },
+  "partes": [
+    { "id": "dinamometro_tubo", "es": "Tubo transparente con tapas y doble escala impresa (N y g)" },
+    { "id": "dinamometro_argolla", "es": "Argolla para colgarlo o sostenerlo" },
+    { "id": "dinamometro_cero", "es": "Tuerca de ajuste de cero (sube o baja el resorte)" },
+    { "id": "dinamometro_resorte", "es": "Resorte (se estira con la fuerza)" },
+    { "id": "dinamometro_indicador", "es": "Indicador coral con su vástago y el gancho" },
+    { "id": "dinamometro_cilindro", "es": "Cilindro de aluminio con argolla (objeto para Arquímedes)" }
+  ],
+  "modelo_3d": {
+    "nota": "«dato» = leído en la ficha; «fragmento» = visto solo en el resumen del buscador; «estimado» = elegido para el modelo.",
+    "largo_total_m": { "valor": 0.254, "tipo": "estimado", "nota": "fragmento G3 (otra línea de Eisco): de la argolla al gancho en reposo" },
+    "d_tubo_m": { "valor": 0.025, "tipo": "estimado", "nota": "fragmento G3 («Width 2.5 cm»)" },
+    "pared_tubo_m": { "valor": 0.002, "tipo": "estimado" },
+    "capacidad_N": { "valor": 5, "tipo": "dato" },
+    "division_N": { "valor": 0.1, "tipo": "dato" },
+    "capacidad_g": { "valor": 500, "tipo": "dato" },
+    "division_g": { "valor": 10, "tipo": "dato" },
+    "g_m_s2": { "valor": 9.8, "tipo": "dato" },
+    "m_por_newton": { "valor": 0.02, "tipo": "estimado", "nota": "largo de escala de 100 mm" },
+    "z_gancho_reposo_m": { "valor": 0.1, "tipo": "estimado", "nota": "altura del punto más bajo del gancho sin carga; con 5 N llega a z = 0" },
+    "resorte_m": { "valor": [0.006, 0.0008, 0.044, 12], "tipo": "estimado", "nota": "radio de la espira, radio del alambre, largo en reposo y número de espiras" },
+    "cilindro_m": { "valor": [0.025, 0.05], "tipo": "estimado", "nota": "diámetro y alto; aluminio de 2.70 g/cm³ (dato de OpenStax)" },
+    "cilindro_xy_m": { "valor": [0.07, 0.0], "tipo": "estimado", "nota": "de pie sobre la mesa, a la derecha" }
+  }
+}

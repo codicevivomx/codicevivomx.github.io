@@ -1,0 +1,47 @@
+{
+  "id": "tripie",
+  "nombre": "Tripié con tela de alambre",
+  "consultado": "2026-12-07",
+  "modelo_de_referencia": {
+    "fabricante": "Eisco",
+    "modelo": "CH0645A, tripié triangular de 120 mm de lado y 210 mm de alto (triángulo de hierro colado galvanizado, patas de acero) con tela de alambre de 125 × 125 mm con centro cerámico (CH0525A)",
+    "nota_marca": "El modelo 3D no lleva marca ni logotipo."
+  },
+  "niveles_de_evidencia": { "leido": "se abrió la ficha y la cita es textual (extraída por la herramienta de lectura)", "fragmento": "solo visto en el resumen del buscador" },
+  "fuentes": {
+    "T1": { "nivel": "leido", "tipo": "distribuidor con ficha del fabricante", "titulo": "Rapid, «Eisco Tripod 120 Wide x 210mm Tall» (CH0645A)", "url": "https://www.rapidonline.com/eisco-tripod-120-wide-x-210mm-tall-single-52-3387" },
+    "T2": { "nivel": "leido", "tipo": "distribuidor", "titulo": "Geyer Instructional, Eisco CH0645ASPL (variante de patas removibles)", "url": "https://www.geyerinstructional.com/eisco-labs-triangular-tripod-stand-with-removable-legs-zinc-plated-8-25" },
+    "T3": { "nivel": "leido", "tipo": "distribuidor", "titulo": "Hope Education, «Triangular Tripod Stand» (200 mm, lado 130 mm)", "url": "https://www.hope-education.co.uk/product/fe00001731" },
+    "T4": { "nivel": "leido", "tipo": "distribuidor", "titulo": "Rapid, «Economy Triangular Tripod Stand» (150 mm, lado 100 mm)", "url": "https://www.rapidonline.com/economy-triangular-tripod-stand-52-0513" },
+    "T5": { "nivel": "leido", "tipo": "distribuidor con ficha del fabricante", "titulo": "Rapid, «Eisco Wire Gauze with Ceramic Centre 125 x 125mm» (CH0525A)", "url": "https://www.rapidonline.com/eisco-wire-gauze-with-ceramic-centre-125-x-125mm-pack-of-10-52-3327" },
+    "T7": { "nivel": "leido", "tipo": "distribuidor", "titulo": "LabFriend, «ISOLAB Wire Gauze, 150x150 mm, Ceramic Center, 90 mm»", "url": "https://www.labfriend.com.au/isolab-wire-gauze-150x150mm-ceramic-center-90mm" }
+  },
+  "especificaciones": {
+    "altura_mm": { "valor": 210, "fuente": "T1", "cita": "Height 210mm" },
+    "lado_del_triangulo_mm": { "valor": 120, "fuente": "T1", "cita": "Length of side 120mm" },
+    "materiales": { "valor": "triángulo de hierro colado galvanizado; patas de acero dulce", "fuente": "T1", "cita": "A laboratory tripod with a triangular zinc-plated, cast-iron top and mild steel legs." },
+    "pies": { "valor": "de plástico en la variante CH0645ASPL", "fuente": "T2", "cita": "Feet: Plastic feet", "nota": "la ficha del CH0645A no dice si lleva pies" },
+    "patas_abiertas": { "valor": "en otros tripiés escolares las patas se abren hacia afuera abajo", "fuente": "T4", "cita": "Steel legs are bent out at the bottom for increased stability" },
+    "diametro_de_las_patas": { "valor": "no encontrado en ninguna ficha" },
+    "ancho_de_la_barra_del_triangulo": { "valor": "no encontrado" },
+    "tela_de_alambre_mm": { "valor": [125, 125], "fuente": "T5", "cita": "A 125 x 125mm iron wire gauze square with a ceramic centre," },
+    "tela_uso": { "valor": "sobre el tripié, reparte el calor", "fuente": "T5", "cita": "while being heated on a tripod stand." },
+    "centro_ceramico": { "valor": "no encontrado para la tela de 125 mm", "nota": "en una tela de 150 mm de otra marca mide 90 mm (T7): en proporción, 75 mm" }
+  },
+  "partes": [
+    { "id": "tripie_cuerpo", "es": "Triángulo de hierro con sus tres patas y pies" },
+    { "id": "tripie_tela", "es": "Tela de alambre con centro cerámico (se quita y se pone)" }
+  ],
+  "modelo_3d": {
+    "nota": "«dato» = de la ficha; «estimado» = elegido para el modelo, a confirmar midiendo un tripié real.",
+    "altura_m": { "valor": 0.210, "tipo": "dato" },
+    "lado_m": { "valor": 0.120, "tipo": "dato" },
+    "ancho_de_barra_m": { "valor": 0.013, "tipo": "estimado" },
+    "grosor_del_triangulo_m": { "valor": 0.006, "tipo": "estimado" },
+    "diametro_de_pata_m": { "valor": 0.008, "tipo": "estimado" },
+    "apertura_de_las_patas_m": { "valor": 0.012, "tipo": "estimado", "nota": "cuánto se abren hacia afuera del triángulo a ras de mesa" },
+    "tela_m": { "valor": 0.125, "tipo": "dato" },
+    "centro_ceramico_m": { "valor": 0.075, "tipo": "estimado (proporción de otra marca)" },
+    "origen": { "valor": "el centro del triángulo es x = z = 0 (three.js), a ras de mesa: ahí se alinean el mechero (abajo) y la cápsula (arriba)", "tipo": "convención" }
+  }
+}

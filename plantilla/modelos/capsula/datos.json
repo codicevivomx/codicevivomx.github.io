@@ -1,0 +1,51 @@
+{
+  "id": "capsula",
+  "nombre": "Cápsula de porcelana de 80 mL",
+  "consultado": "2026-12-07",
+  "modelo_de_referencia": {
+    "fabricante": "Eisco",
+    "modelo": "CH0071C, cápsula de evaporación de porcelana, forma redonda con pico, 80 mL, Ø 80 mm × 30 mm",
+    "nota_marca": "El modelo 3D no lleva marca ni logotipo (arte propio); solo los datos son de la pieza real."
+  },
+  "niveles_de_evidencia": { "leido": "se abrió la ficha y la cita es textual (extraída por la herramienta de lectura)", "fragmento": "solo visto en el resumen del buscador: confirmar antes de publicar" },
+  "fuentes": {
+    "C1": { "nivel": "leido", "tipo": "distribuidor con ficha del fabricante", "titulo": "Rapid, «Eisco Porcelain Evaporating Dish 80ml» (CH0071C)", "url": "https://www.rapidonline.com/eisco-porcelain-evaporating-dish-80ml-52-3378" },
+    "C2": { "nivel": "leido", "tipo": "distribuidor", "titulo": "CP Lab Safety, «Evaporating Dish, Round Form with Spout, 80mL» (EIS-CH0071C)", "url": "https://www.cplabsafety.com/evaporating-dish-round-form-with-spout-80ml-outer-dia-80mm-30mm-height-eisco/eis-ch0071c" },
+    "C5": { "nivel": "leido", "tipo": "distribuidor", "titulo": "Faust, «LLG Evaporating dishes, porcelain, low form» (DIN 12903)", "url": "https://faustlabscience.de/en/LLG-Evaporating-dishes-porcelain-low-form/8167" },
+    "C6": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Fisher Scientific, cápsulas de porcelana Fisherbrand (FB968C)", "url": "https://www.fishersci.com/shop/products/fisherbrand-porcelain-evaporating-dishes/FB968C" },
+    "R2": { "nivel": "leido", "tipo": "práctica escolar (Reino Unido)", "titulo": "Preproom.org, práctica 1020 (separar arena y sal: tripié, mechero, tela y cápsula)", "url": "https://www.preproom.org/practicals/pr.aspx?prID=1020" },
+    "R1": { "nivel": "fragmento", "tipo": "práctica escolar", "titulo": "RSC Education, «Separating sand and salt by filtering and evaporation» (la página no abrió)", "url": "https://edu.rsc.org/experiments/separating-sand-and-salt-by-filtering-and-evaporation/386.article" },
+    "R4": { "nivel": "leido", "tipo": "práctica de bachillerato (México)", "titulo": "IPN CECyT 11, Química I, práctica 5, «Métodos de separación de mezclas»", "url": "https://ipn.mx/assets/files/cecyt11/docs/guias-practicas/practicas/quimica/practica-5.pdf" }
+  },
+  "especificaciones": {
+    "capacidad_mL": { "valor": 80, "fuente": "C1", "cita": "Capacity 80ml" },
+    "diametro_exterior_mm": { "valor": 80, "fuente": "C1", "cita": "Outer diameter 80mm" },
+    "altura_mm": { "valor": 30, "fuente": "C1", "cita": "Height 30mm" },
+    "masa_g": { "valor": 51, "fuente": "C1", "cita": "Weight 51g" },
+    "forma": { "valor": "redonda, con pico", "fuente": "C1", "cita": "porcelain round-form evaporating dish with pouring spout" },
+    "esmalte": { "valor": "por dentro y por fuera, menos la base de afuera", "fuente": "C1", "cita": "The dish is fully glazed except for the outside base." },
+    "calentar": { "valor": "subir y bajar el calor poco a poco", "fuente": "C2", "cita": "For example when using a direct flame gradually increase heat and cooling." },
+    "grosor_de_pared_mm": { "valor": 2.5, "fuente": "C6", "cita": "thickness 2.5 mm", "nota": "de otra cápsula de 80 mL / 80 mm / 30 mm (Fisher), solo fragmento; la ficha de Eisco no lo da" },
+    "temperatura_maxima_C": { "valor": "no encontrada para este modelo", "nota": "otras cápsulas: 900 °C (C5, DIN 12903, leído en paráfrasis) y 1150 °C (C6, fragmento)" },
+    "uso_en_la_practica": { "valor": "la cápsula va sobre la tela de alambre, en el tripié, con el mechero abajo", "fuente": "R2", "cita": "«Tripod», «Bunsen burner», «Gauze», «Evaporating basin»" },
+    "cuando_dejar_de_calentar": { "valor": "calentar suave hasta que la sal empiece a saltar; apagar y dejar que la sal húmeda termine de secarse sola", "fuente": "R1, R2", "cita": "R1 (fragmento): «heat the salt solution gently until it starts to decrepitate (spit)»; R2 (leído): «spit»", "nota": "confirmar la cita abriendo a mano la página de la RSC" },
+    "practica_mexicana": { "valor": "el IPN evapora en cápsula de porcelana sobre tela de alambre y anillo (no tripié) y no usa pinzas", "fuente": "R4", "cita": "«1 Cápsula de porcelana.» / «1 Tela de alambre con asbesto.» / «1 Anillo de hierro.»" }
+  },
+  "partes": [
+    { "id": "capsula_cuerpo", "es": "Cápsula con pico" },
+    { "id": "capsula_liquido", "es": "Líquido (interior completo; la página lo recorta al nivel)" },
+    { "id": "capsula_sal", "es": "Costra de cristales de sal que queda al evaporar" }
+  ],
+  "modelo_3d": {
+    "nota": "«dato» = de la ficha; «estimado» = elegido para el modelo; «deducido» = calculado por el script.",
+    "diametro_exterior_m": { "valor": 0.080, "tipo": "dato" },
+    "altura_m": { "valor": 0.030, "tipo": "dato" },
+    "grosor_de_pared_m": { "valor": 0.0025, "tipo": "dato (fragmento, de otra marca)" },
+    "grosor_de_fondo_m": { "valor": 0.0030, "tipo": "estimado" },
+    "radio_del_asiento_m": { "valor": 0.011, "tipo": "estimado", "nota": "parte plana de abajo, sin esmalte" },
+    "capacidad_al_borde_mL": { "valor": 80, "tipo": "dato", "nota": "el script ajusta la curva del cuenco (superelipse) hasta que al borde le quepan 80 mL" },
+    "curva_del_cuenco": { "valor": "exponente impreso por el script (DATO); ≈ 2 = media elipse", "tipo": "deducido" },
+    "comprobacion_de_masa": { "valor": "el volumen de porcelana del modelo × 2.4 g/cm³ debe dar cerca de 51 g (lo imprime el script)", "tipo": "deducido", "nota": "2.4 g/cm³ es la densidad usual de la porcelana, sin cita: solo sirve de comprobación" },
+    "origen": { "valor": "centro de la base; el pico apunta a −x (izquierda)", "tipo": "convención" }
+  }
+}

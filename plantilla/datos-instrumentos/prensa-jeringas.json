@@ -1,0 +1,253 @@
+{
+  "esquema": 1,
+  "id": "prensa-jeringas",
+  "nombre": "Prensa hidráulica de jeringas",
+  "nombre_corto": "Prensa de jeringas",
+  "que_mide": "No mide: muestra el principio de Pascal. Empujas poco en la jeringa chica y la grande levanta la carga, pero sube menos de lo que bajó la chica.",
+  "modelo": {
+    "glb": "../modelos/prensa-jeringas/prensa-jeringas.glb",
+    "portada": "../modelos/prensa-jeringas/portada.webp",
+    "raiz": "prensa_jeringas",
+    "prefijo": "prensa_jeringas_",
+    "investigacion": "../modelos/prensa-jeringas/datos.json",
+    "referencia": "Jeringas de 2 piezas HSW Norm-Ject de 5 mL y 20 mL (medidas leídas), manguera de 4/6 mm, pesa de latón de 100 g (sin marca en el modelo)",
+    "colocacion": "la base va sobre la mesa (y = 0); jeringa chica en x = −0.022 y grande en x = 0.052, las dos con la raya de 0 mL en y = 0.060; el usuario mira desde +Z",
+    "jerarquia": "barril_chico → (embolo_chico, agua_chica); barril_grande → (embolo_grande → plato → carga, agua_grande); manguera → (agua_manguera, burbuja); base y regla sueltas"
+  },
+
+  "sep": {
+    "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6 (SEP, 2024)",
+    "url": "https://educacionbasica.sep.gob.mx/wp-content/uploads/2024/06/Programa_Sintetico_Fase_6.pdf",
+    "campo": "Saberes y Pensamiento Científico",
+    "materia": "Física",
+    "grado": 2,
+    "tomado_de": "plantilla/biblioteca/curriculo.json (rama biblioteca/catalogo): textos oficiales sin cambios",
+    "contenidos": [
+      {
+        "id": "fis-6", "pagina": 67, "relacion": "principal",
+        "contenido": "Principios de Pascal y de Arquímedes.",
+        "procesos": [
+          { "n": 1, "pagina": 67, "texto": "Experimenta e interpreta las interacciones de la fuerza y el movimiento relacionados con los principios de Pascal y de Arquímedes, para explicar actividades cotidianas.", "como": "Se empuja un émbolo y se ve moverse el otro: se comparan fuerzas y recorridos. Arquímedes se trabaja con la pieza «dinamometro»." },
+          { "n": 2, "pagina": 67, "texto": "Identifica algunos dispositivos de uso cotidiano en los cuales se aplica el Principio de Pascal (sistemas de frenos hidráulicos, elevadores y gatos hidráulicos) y de Arquímedes (flotación de barcos, submarinos y globos aerostáticos, entre otros); colabora en equipo para proponer actividades experimentales y resolver problemas sencillos relativos a las propiedades de los fluidos.", "como": "Se relaciona la prensa con frenos, gatos y elevadores, y se resuelven problemas sencillos de fuerza y área. Proponer actividades en equipo se hace en el salón." }
+        ]
+      }
+    ],
+    "diseno": "docs/propuestas/prensa-hidraulica.md (carril B, rama biblioteca/catalogo)"
+  },
+
+  "contenido": {
+    "sustancias": "sustancias.json",
+    "liquido": {
+      "nodos": ["prensa_jeringas_agua_chica", "prensa_jeringas_agua_grande", "prensa_jeringas_agua_manguera"],
+      "como": "agua con colorante (material de tipo «liquido», azul 2F7FD0). Aquí NO se recorta con un plano: las dos columnas son cilindros con el pivote en el fondo y se escalan en Y; la de la manguera no cambia",
+      "sustancia": "agua con unas gotas de colorante vegetal (el color solo deja ver cómo se mueve)"
+    },
+    "aire": { "nodo": "prensa_jeringas_burbuja", "visible_inicial": false, "como": "aparece si no se purgó; se escala en X (su largo) al comprimirse" }
+  },
+
+  "constantes": {
+    "g_m_s2": { "valor": 9.8, "fuente": "OpenStax, Física universitaria vol. 1, 3.5 (leído)" },
+    "presion_atmosferica_kPa": { "valor": 101.3, "fuente": "OpenStax, tabla 14.1, encabezado de los gases (leído)" },
+    "jeringas": {
+      "nota": "diámetros leídos de la carta de Henke-Sass, Wolf (Norm-Ject) y de la tabla GMI/Restek; áreas calculadas (π · d² ÷ 4)",
+      "5 mL": { "d_interior_mm": 12.45, "area_cm2": 1.217, "mm_por_mL": 8.214 },
+      "10 mL": { "d_interior_mm": 15.9, "area_cm2": 1.986, "mm_por_mL": 5.036 },
+      "20 mL": { "d_interior_mm": 20.05, "area_cm2": 3.157, "mm_por_mL": 3.167 },
+      "50 mL": { "d_interior_mm": 29.0, "area_cm2": 6.605, "mm_por_mL": 1.514 }
+    },
+    "multiplica_la_fuerza": { "5 a 10 mL": 1.63, "5 a 20 mL": 2.59, "5 a 50 mL": 5.43, "10 a 20 mL": 1.59, "10 a 50 mL": 3.33, "nota": "A_salida ÷ A_entrada, calculado" },
+    "friccion_del_embolo_N": { "valor": 5.5, "verificar": true, "nota": "jeringa de 2 piezas, en seco, al expulsar (6 N con agua): dato visto solo en el resumen de un artículo, sin tamaño de jeringa. Las de 3 piezas (con goma): 2.3–2.9 N. Medirlo en el montaje real." },
+    "masa_del_platillo_g": { "valor": 10, "verificar": true, "nota": "el platillo es diseño propio: valor de ejemplo" }
+  },
+
+  "variables": [
+    { "id": "agua_chica_mL", "nombre": "Agua en la jeringa chica", "unidad": "mL", "min": 0, "max": 5, "paso": 0.1, "inicial": 5, "nota": "es lo que la mano cambia al empujar o jalar el émbolo chico" },
+    { "id": "rapidez_mm_s", "nombre": "Rapidez con que baja el émbolo chico", "unidad": "mm/s", "min": 0, "max": 200, "inicial": 0, "nota": "la da el gesto" },
+    { "id": "carga_g", "nombre": "Carga sobre el platillo", "unidad": "g", "tipo": "estado", "valores": [0, 100], "inicial": 100 },
+    { "id": "carga_centrada", "nombre": "La carga está al centro del platillo", "tipo": "estado", "valores": [true, false], "inicial": true },
+    { "id": "jeringa_salida", "nombre": "Jeringa de salida", "unidad": "mL", "tipo": "estado", "valores": [10, 20, 50], "inicial": 20, "nota": "el valor es la capacidad en mL (10, 20 o 50); el .glb solo trae la de 20 mL; las otras son datos para el reto (ver pendientes)" },
+    { "id": "aire_mL", "nombre": "Aire que quedó en la manguera", "unidad": "mL", "min": 0, "max": 1, "paso": 0.1, "inicial": 0, "nota": "0 = bien purgada; en los retos puede arrancar con aire" },
+    { "id": "manguera", "nombre": "Estado de la manguera", "tipo": "estado", "valores": ["bien", "floja", "doblada", "zafada"], "inicial": "bien" },
+    { "id": "regla_en", "nombre": "Dónde está la regla", "tipo": "estado", "valores": ["guardada", "chica", "grande"], "inicial": "guardada" },
+    { "id": "recorridos_medidos", "nombre": "Recorridos anotados", "tipo": "lista", "valores": ["chico", "grande"], "inicial": [] },
+    { "id": "partes_vistas", "nombre": "Ya se recorrieron las piezas", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "terminar el recorrido de las fichas de partes (modo Conocer) lo vuelve verdadero" },
+    { "id": "rapidez_max_mm_s", "nombre": "Mayor rapidez del émbolo chico en este empuje", "unidad": "mm/s", "min": 0, "max": 200, "inicial": 0, "lo_cambia": "al empujar (control «empujar») guarda el mayor valor que alcanzó rapidez_mm_s; vuelve a 0 cuando el émbolo chico regresa a 5 mL" },
+    { "id": "medido_chico_mm", "nombre": "Recorrido del émbolo chico que anotó el alumno", "unidad": "mm", "min": 0, "max": 60, "paso": 1, "inicial": 0, "lo_cambia": "anotar el renglón «Cuánto bajó el émbolo chico» de la tabla con la regla junto a la chica (regla_en == chica); además agrega «chico» a recorridos_medidos. 0 = sin anotar" },
+    { "id": "medido_grande_mm", "nombre": "Recorrido del émbolo grande que anotó el alumno", "unidad": "mm", "min": 0, "max": 60, "paso": 1, "inicial": 0, "lo_cambia": "anotar el renglón «Cuánto subió el émbolo grande» de la tabla con la regla junto a la grande (regla_en == grande); además agrega «grande» a recorridos_medidos. 0 = sin anotar" },
+    { "id": "empuje_leido", "nombre": "Ya se leyó el empuje con el dinamómetro", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "cumplir el paso «empuje» de la pieza «dinamometro» (restar las dos lecturas) lo vuelve verdadero" },
+    { "id": "aparatos_bien", "nombre": "Aparatos puestos en su principio", "min": 0, "max": 6, "paso": 1, "inicial": 0, "lo_cambia": "en la respuesta del paso «aparatos»: cuenta los aparatos soltados en su principio (frenos, gato y elevador en Pascal; barco, submarino y globo en Arquímedes)" },
+    { "id": "sin_aguja", "nombre": "Se revisó que las jeringas no traen aguja", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "marcar ese cuidado en la lista de «Antes» lo vuelve verdadero" },
+    { "id": "mesa_protegida", "nombre": "La mesa está protegida y hay un trapo a la mano", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "marcar ese cuidado en la lista de «Antes» lo vuelve verdadero" },
+    { "id": "jeringas_vacias", "nombre": "Las jeringas y la manguera ya no tienen agua", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "vaciar el agua de las dos jeringas y de la manguera lo vuelve verdadero; volver a llenar, falso" },
+    { "id": "jeringas_secas", "nombre": "Las jeringas están secas", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "pasar el trapo por las jeringas ya vacías lo vuelve verdadero; volver a llenar, falso" },
+    { "id": "jeringas_guardadas", "nombre": "Las jeringas están guardadas con el émbolo fuera", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "sacar los dos émbolos (prensa_jeringas_embolo_chico y prensa_jeringas_embolo_grande) y soltar las jeringas en su lugar de guardado lo vuelve verdadero" }
+  ],
+  "derivadas": [
+    { "id": "h_chico_mm", "unidad": "mm", "formula": "agua_chica_mL × 8.214", "nota": "altura del sello chico sobre su raya de 0; 41.1 mm con 5 mL" },
+    { "id": "pasado_mL", "unidad": "mL", "formula": "5 − agua_chica_mL − aire_perdido_mL", "nota": "el agua no se comprime: lo que sale de una jeringa entra en la otra" },
+    { "id": "h_grande_mm", "unidad": "mm", "formula": "(5 + pasado_mL) × mm_por_mL de la jeringa de salida", "nota": "la grande arranca con 5 mL (15.8 mm). Con la de 20 mL: de 15.8 a 31.7 mm" },
+    { "id": "recorridos", "formula": "Δh_grande = Δh_chico × (A_chica ÷ A_grande) = Δh_chico ÷ 2.59", "nota": "el chico baja 41.1 mm y el grande sube 15.8 mm: lo que se gana en fuerza se pierde en distancia" },
+    { "id": "fuerza_salida_N", "unidad": "N", "formula": "(carga_g + masa_del_platillo_g) ÷ 1000 × 9.8", "nota": "peso que carga el émbolo grande; 100 g pesan 0.98 N" },
+    { "id": "presion_kPa", "unidad": "kPa", "formula": "fuerza_salida_N ÷ area_salida_m2 ÷ 1000", "nota": "la misma en las dos jeringas (Pascal). 0.98 N sobre 3.157 cm² = 3.1 kPa" },
+    { "id": "fuerza_entrada_ideal_N", "unidad": "N", "formula": "fuerza_salida_N × (A_chica ÷ A_salida)", "nota": "F1 ÷ A1 = F2 ÷ A2. Para 100 g con 5 y 20 mL: 0.98 ÷ 2.59 = 0.38 N (lo que pesan 39 g)" },
+    { "id": "fuerza_entrada_real_N", "unidad": "N", "formula": "fuerza_entrada_ideal_N + friccion_chica + friccion_grande × (A_chica ÷ A_salida)", "verificar": true, "nota": "con la fricción sin verificar (≈ 5.5 N por émbolo) la mano empuja ≈ 8 N: la fricción pesa más que la carga de 100 g" },
+    { "id": "aire_perdido_mL", "unidad": "mL", "formula": "aire_mL × (1 − 101.3 ÷ (101.3 + presion_con_friccion_kPa))", "verificar": true, "nota": "el aire sí se comprime (ley de Boyle): ese volumen no llega a la jeringa grande. Efecto pequeño con cargas ligeras; la página puede exagerarlo para que se vea" },
+    { "id": "trabajo", "formula": "F1 × Δh1 = F2 × Δh2 (sin fricción)", "nivel": "prepa" },
+    { "id": "bajo_chico_mm", "unidad": "mm", "formula": "41.07 − h_chico_mm", "nota": "cuánto ha bajado el sello chico desde su raya de 5 mL: 41.1 mm al llegar al fondo" },
+    { "id": "subio_grande_mm", "unidad": "mm", "formula": "h_grande_mm × pasado_mL / (5 + pasado_mL)", "nota": "cuánto ha subido el sello grande desde sus 5 mL iniciales (es pasado_mL × mm_por_mL de la jeringa de salida): 15.8 mm con la de 20 mL" },
+    { "id": "quien_recorre_y_quien_empuja", "valores": ["chico_recorre_grande_empuja", "grande_recorre_chico_empuja", "chico_recorre_y_empuja", "grande_recorre_y_empuja"], "formula": "chico_recorre_grande_empuja", "nota": "respuesta correcta del paso «comparar» y sus opciones (una palabra cada una): el chico recorre más; el grande empuja más" }
+  ],
+
+  "partes": [
+    { "nodo": "prensa_jeringas_embolo_chico", "nombre": "Émbolo chico", "para_que": "Recibe la fuerza de tu dedo.", "como": "Empújalo despacio por su apoyo de color.", "error": "Empujar de golpe: la carga brinca y la manguera se zafa." },
+    { "nodo": "prensa_jeringas_barril_chico", "nombre": "Jeringa chica (5 mL)", "para_que": "Es la entrada: su émbolo es angosto.", "como": "Va sin aguja, con la punta hacia abajo.", "error": "Usarla con aguja: aquí nunca se usa." },
+    { "nodo": "prensa_jeringas_manguera", "nombre": "Manguera", "para_que": "Comunica las dos jeringas.", "como": "Bien metida en las dos puntas y sin dobleces.", "error": "Dejarla doblada: el agua no pasa." },
+    { "nodo": "prensa_jeringas_agua_manguera", "nombre": "Agua", "para_que": "Lleva la presión a todos lados por igual.", "como": "Se llena sin burbujas; el colorante deja ver cómo se mueve.", "error": "Dejar aire: el émbolo se siente esponjoso y la carga apenas sube." },
+    { "nodo": "prensa_jeringas_barril_grande", "nombre": "Jeringa grande (20 mL)", "para_que": "Es la salida: su émbolo ancho empuja con más fuerza.", "como": "Lee en su escala cuánta agua entró.", "error": "Esperar que suba lo mismo que bajó la chica." },
+    { "nodo": "prensa_jeringas_embolo_grande", "nombre": "Émbolo grande", "para_que": "Levanta el platillo con la carga.", "como": "Déjalo subir solo; no lo jales.", "error": "Jalarlo con la mano: entra aire por la manguera." },
+    { "nodo": "prensa_jeringas_plato", "nombre": "Platillo", "para_que": "Sostiene la carga sobre el émbolo grande.", "como": "Asiéntalo parejo.", "error": "Dejarlo chueco: la carga resbala." },
+    { "nodo": "prensa_jeringas_carga", "nombre": "Pesa de 100 g", "para_que": "Es lo que se levanta. Pesa casi 1 newton.", "como": "Ponla al centro del platillo.", "error": "Ponerla en la orilla: el émbolo se ladea y se atora." },
+    { "nodo": "prensa_jeringas_regla", "nombre": "Regla", "para_que": "Mide cuánto bajó un émbolo y cuánto subió el otro.", "como": "Ponla junto a cada jeringa y lee dónde queda el sello.", "error": "Medir solo un lado: no hay nada que comparar." },
+    { "nodo": "prensa_jeringas_base", "nombre": "Base con abrazaderas", "para_que": "Mantiene las jeringas derechas.", "como": "Sobre la mesa, con un trapo cerca.", "error": "Sostener las jeringas con la mano: se ladean." },
+    { "nodo": "prensa_jeringas_burbuja", "nombre": "Burbuja de aire", "para_que": "No debe estar: el aire se aplasta y se roba el empuje.", "como": "Se saca al purgar, con la punta hacia arriba.", "error": "No purgar antes de conectar.", "visible_inicial": false }
+  ],
+
+  "controles": [
+    { "id": "empujar", "nodo": "prensa_jeringas_embolo_chico", "variable": "agua_chica_mL", "gesto": "arrastrar el apoyo coral hacia abajo (o hacia arriba para regresar)", "alternativo": "deslizador «Émbolo chico» o flechas ↓ ↑", "sonido": "plástico que se desliza", "vibra_ms": "proporcional a fuerza_entrada_real_N (10–60)" },
+    { "id": "carga", "nodo": "prensa_jeringas_carga", "variable": "carga_g, carga_centrada", "gesto": "arrastrar la pesa al platillo o a la mesa", "alternativo": "botón «Poner / Quitar la carga»", "sonido": "metal sobre plástico", "vibra_ms": 20 },
+    { "id": "regla", "nodo": "prensa_jeringas_regla", "variable": "regla_en", "gesto": "arrastrar la regla junto a una jeringa", "alternativo": "botones «Medir la chica» y «Medir la grande»", "sonido": "clic suave" },
+    { "id": "purgar", "nodo": "prensa_jeringas_manguera", "variable": "aire_mL", "gesto": "tocar la manguera para soltarla, subir la punta y empujar hasta que salga el aire", "alternativo": "botón «Purgar»", "sonido": "burbujeo", "vibra_ms": 15 },
+    { "id": "conectar", "nodo": "prensa_jeringas_manguera", "variable": "manguera", "gesto": "empujar la manguera en la punta hasta el tope", "alternativo": "botón «Conectar bien»", "sonido": "clic de la manguera", "vibra_ms": 25 },
+    { "id": "cambiar_jeringa", "nodo": "prensa_jeringas_barril_grande", "variable": "jeringa_salida", "gesto": "elegir otra jeringa de salida", "alternativo": "botones «10 mL», «20 mL», «50 mL»", "sonido": "clic" }
+  ],
+
+  "movimientos": [
+    { "nodo": "prensa_jeringas_embolo_chico", "tipo": "deslizar", "eje_three": "y", "pivote": "centro de la cara del sello (la orilla del agua)", "rango": "position.y local = h_chico_mm ÷ 1000: de 0.04107 (5 mL, inicial) a 0 (vacía)", "topes": "0 = fondo del barril; 0.04107 = raya de 5 mL (la escala sigue hasta 6 mL = 0.0493, no se usa)", "nota": "es hijo del barril, cuyo origen está en la raya de 0" },
+    { "nodo": "prensa_jeringas_agua_chica", "tipo": "escalar", "eje_three": "y", "pivote": "fondo del barril (raya de 0)", "rango": "scale.y = h_chico_mm ÷ 41.07; ocultar cuando sea 0", "nota": "modelada con 5 mL" },
+    { "nodo": "prensa_jeringas_embolo_grande", "tipo": "deslizar", "eje_three": "y", "pivote": "centro de la cara del sello", "rango": "position.y local = h_grande_mm ÷ 1000: de 0.01584 (5 mL, inicial) a 0.03167 (10 mL)", "topes": "0 = fondo; 0.0760 = raya de 24 mL", "nota": "arrastra al platillo y a la carga (son sus hijos). Sube 3.167 mm por cada mL que entra" },
+    { "nodo": "prensa_jeringas_agua_grande", "tipo": "escalar", "eje_three": "y", "pivote": "fondo del barril", "rango": "scale.y = h_grande_mm ÷ 15.84", "nota": "modelada con 5 mL" },
+    { "nodo": "prensa_jeringas_agua_manguera", "tipo": "fijo", "nota": "siempre llena; solo cambia de color con la sustancia. Para mostrar el flujo, la página puede animar una textura o puntitos (no vienen en el modelo)" },
+    { "nodo": "prensa_jeringas_burbuja", "tipo": "mostrar y escalar", "eje_three": "x", "pivote": "su centro, en el tramo de abajo de la manguera (x = 0.006 local)", "rango": "visible si aire_mL > 0; scale.x = 101.3 ÷ (101.3 + presion_kPa) al empujar (se ve aplastarse)", "nota": "mide 9 mm × Ø 3.8 mm ≈ 0.1 mL; para más aire, repetirla o alargarla" },
+    { "nodo": "prensa_jeringas_plato", "tipo": "quitar y poner", "eje_three": "y", "rango": "asentado en position.y local = 0.1136 sobre el sello grande; sale hacia arriba 4 mm", "topes": "su ceja abraza el apoyo del émbolo" },
+    { "nodo": "prensa_jeringas_carga", "tipo": "quitar y poner", "eje_three": "y", "pivote": "centro de su cara de abajo", "rango": "sobre el platillo en position.y local = 0.0027; en la mesa en y = 0 del mundo", "nota": "descentrada: x local > 0.008" },
+    { "nodo": "prensa_jeringas_regla", "tipo": "arrastrar", "pivote": "centro de su extremo de abajo; la raya del 0 está 5 mm arriba", "rango": "de pie junto a la jeringa chica (x = −0.072, inicial), o entre las dos, recargada en el respaldo (z = −0.0182)", "nota": "lectura del sello = (y del sello − 0.0172) × 1000 mm. Chico: de 83.9 a 42.8 mm. Grande: de 58.6 a 74.5 mm" },
+    { "nodo": "prensa_jeringas_manguera", "tipo": "fijo (por ahora)", "nota": "es una malla rígida en U. «Zafada» y «doblada» necesitan otra malla o que la página la deforme: ver pendientes" }
+  ],
+
+  "guia": [
+    { "id": "reconocer", "texto": "Reconoce las piezas: jeringa chica, jeringa grande, manguera y carga.", "apunta": "prensa_jeringas_base", "se_cumple": "partes_vistas" },
+    { "id": "llenar", "texto": "Llena de agua la jeringa chica y la manguera.", "apunta": "prensa_jeringas_barril_chico", "se_cumple": "agua_chica_mL == 5" },
+    { "id": "purgar", "texto": "Saca las burbujas: punta hacia arriba y empuja despacio.", "apunta": "prensa_jeringas_manguera", "se_cumple": "aire_mL == 0" },
+    { "id": "conectar", "texto": "Conecta la manguera a la jeringa grande, hasta el tope.", "apunta": "prensa_jeringas_barril_grande", "se_cumple": "manguera == bien" },
+    { "id": "cargar", "texto": "Pon la pesa al centro del platillo.", "apunta": "prensa_jeringas_carga", "se_cumple": "carga_g == 100 y carga_centrada" },
+    { "id": "empujar", "texto": "Empuja despacio el émbolo chico hasta el fondo.", "apunta": "prensa_jeringas_embolo_chico", "se_cumple": "agua_chica_mL == 0 y rapidez_max_mm_s <= 60" },
+    { "id": "medir", "texto": "Con la regla, mide cuánto bajó el chico y cuánto subió el grande.", "apunta": "prensa_jeringas_regla", "se_cumple": "medido_chico_mm > 0 y medido_grande_mm > 0 y medido_chico_mm == bajo_chico_mm (± 2 mm) y medido_grande_mm == subio_grande_mm (± 2 mm)", "pide_respuesta": true },
+    { "id": "comparar", "texto": "¿Cuál recorrió más? ¿Cuál empuja con más fuerza?", "apunta": "prensa_jeringas_embolo_grande", "se_cumple": "respuesta == chico_recorre_grande_empuja", "pide_respuesta": true, "opciones": ["chico_recorre_grande_empuja", "grande_recorre_chico_empuja", "chico_recorre_y_empuja", "grande_recorre_y_empuja"] },
+    { "id": "cambiar", "texto": "Cambia la jeringa grande por otra y repite.", "apunta": "prensa_jeringas_barril_grande", "se_cumple": "jeringa_salida != 20 mL y agua_chica_mL == 0" },
+    { "id": "arquimedes", "texto": "Ahora cuelga un objeto del dinamómetro y mételo al agua.", "apunta": "prensa_jeringas_base", "se_cumple": "empuje_leido", "usa": ["dinamometro", "vaso"] },
+    { "id": "aparatos", "texto": "Di en qué aparato se usa cada principio.", "apunta": "prensa_jeringas_base", "se_cumple": "aparatos_bien == 6", "pide_respuesta": true },
+    { "id": "guardar", "texto": "Vacía, seca y guarda las jeringas con el émbolo fuera.", "apunta": "prensa_jeringas_barril_chico", "se_cumple": "jeringas_vacias y jeringas_secas" }
+  ],
+
+  "cuidado": {
+    "antes": [
+      { "texto": "Jeringas sin aguja.", "se_cumple": "sin_aguja" },
+      { "texto": "Mesa protegida y un trapo a la mano.", "se_cumple": "mesa_protegida" },
+      { "texto": "Manguera bien metida en las dos puntas.", "se_cumple": "manguera == bien" }
+    ],
+    "despues": [
+      { "texto": "Vacía el agua.", "se_cumple": "jeringas_vacias" },
+      { "texto": "Seca y guarda las jeringas con el émbolo fuera, para que no se peguen.", "se_cumple": "jeringas_secas y jeringas_guardadas" }
+    ],
+    "seguridad": [
+      "Nunca uses jeringas con aguja ni jeringas ya usadas.",
+      "El agua con colorante mancha: trabaja sobre un trapo.",
+      "Si se tira agua, sécala enseguida: el piso mojado resbala."
+    ],
+    "fuentes": "Vaciar el agua al terminar y llevarlo preparado: Universitat de València, DEMO 113 (leído). Jeringas sin aguja, trapo y guardar con el émbolo fuera: ficha del carril B."
+  },
+
+  "errores": [
+    { "id": "aire", "cuando": "aire_mL > 0 al empujar", "consecuencia": "Se ve la burbuja aplastarse en la manguera; el émbolo grande sube tarde y menos.", "sonido": "burbujeo", "se_corrige": "Soltar la manguera, purgar con la punta hacia arriba y volver a conectar." },
+    { "id": "manguera_zafada", "cuando": "manguera == floja y se empuja", "consecuencia": "La manguera se sale de la punta y el agua de color se tira en la base.", "sonido": "pop y chorro", "se_corrige": "Secar, llenar de nuevo y meter la manguera hasta el tope." },
+    { "id": "de_golpe", "cuando": "rapidez_mm_s > 60 y carga_g > 0", "consecuencia": "La pesa brinca y se cae del platillo; si la manguera estaba floja, se zafa.", "sonido": "golpe metálico", "se_corrige": "Regresar el émbolo, poner la pesa y empujar despacio." },
+    { "id": "manguera_doblada", "cuando": "manguera == doblada", "consecuencia": "El émbolo chico no baja y el grande no se mueve: el agua no pasa.", "sonido": "plástico que rechina", "se_corrige": "Enderezar la manguera." },
+    { "id": "carga_descentrada", "cuando": "carga_centrada == false al empujar", "consecuencia": "El platillo se inclina y el émbolo grande se atora a medio camino.", "sonido": "roce", "se_corrige": "Centrar la pesa en el platillo." },
+    { "id": "un_solo_recorrido", "cuando": "se responde «comparar» con un solo recorrido medido", "consecuencia": "La tabla queda con un hueco: no se puede comparar.", "se_corrige": "Medir también la otra jeringa." },
+    { "id": "jalar_el_grande", "cuando": "se arrastra el émbolo grande hacia arriba con la manguera floja", "consecuencia": "Entra aire: aparece una burbuja en la manguera.", "sonido": "succión", "se_corrige": "Purgar otra vez." }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "h_grande_mm y h_chico_mm", "unidad": "mm", "decimales": 0, "como_se_lee": "En la regla, a la altura del sello de cada émbolo (la orilla del agua), antes y después de empujar." },
+    "tabla": [
+      { "renglon": "Cuánto bajó el émbolo chico", "unidad": "mm" },
+      { "renglon": "Cuánto subió el émbolo grande", "unidad": "mm" },
+      { "renglon": "¿Cuál empuja con más fuerza?", "unidad": "—" },
+      { "renglon": "Área de cada émbolo", "unidad": "cm²", "nivel": "prepa" },
+      { "renglon": "Fuerza de salida ÷ fuerza de entrada", "unidad": "veces", "nivel": "prepa" }
+    ],
+    "vistas": { "dibujo": "corte de las dos jeringas con flechas de fuerza (chica y grande) y la misma presión en toda el agua", "real": "foto propia del montaje hecho en la escuela (pendiente)" },
+    "muestras": [
+      { "id": "5_y_10", "nombre": "Entrada de 5 mL, salida de 10 mL", "multiplica": 1.63, "sube_mm_por_41_mm": 25.2 },
+      { "id": "5_y_20", "nombre": "Entrada de 5 mL, salida de 20 mL", "multiplica": 2.59, "sube_mm_por_41_mm": 15.8 },
+      { "id": "5_y_50", "nombre": "Entrada de 5 mL, salida de 50 mL", "multiplica": 5.43, "sube_mm_por_41_mm": 7.6 }
+    ],
+    "lecturas_reales": [
+      { "caso": "5 mL pasan de la jeringa de 5 mL a la de 20 mL", "chico_baja_mm": 41.1, "grande_sube_mm": 15.8, "nota": "calculado con los diámetros leídos; medirlo en el montaje real", "verificar": true },
+      { "caso": "levantar 100 g con 5 y 20 mL, sin fricción", "fuerza_salida_N": 0.98, "fuerza_entrada_N": 0.38, "nota": "calculado" }
+    ],
+    "donde_se_usa": [
+      { "aparato": "Frenos hidráulicos", "como": "El pedal empuja un émbolo chico; el líquido aprieta los frenos de las ruedas." },
+      { "aparato": "Gato hidráulico", "como": "Con la palanca empujas poco muchas veces y el émbolo grande levanta el coche." },
+      { "aparato": "Elevador hidráulico", "como": "En el taller, un émbolo ancho sube el coche completo." }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "Al empujar, ¿qué es igual en las dos jeringas?", "opciones": ["La fuerza", "La presión del agua", "Lo que recorre el émbolo"], "correcta": 1, "porque": "Principio de Pascal: la presión se transmite igual a toda el agua." },
+      { "nivel": "secundaria", "pregunta": "El émbolo chico baja 4 cm. El grande sube:", "opciones": ["Más de 4 cm", "4 cm", "Menos de 4 cm"], "correcta": 2, "porque": "La misma agua ocupa menos altura en la jeringa ancha." },
+      { "nivel": "secundaria", "pregunta": "¿Qué pasa si queda aire en la manguera?", "opciones": ["Nada", "La carga sube tarde y poco", "La carga sube más"], "correcta": 1, "porque": "El aire se aplasta; el agua no. El empuje se pierde en aplastar la burbuja." },
+      { "nivel": "secundaria", "pregunta": "¿Cuál usa el principio de Pascal?", "opciones": ["Un barco", "Los frenos de un coche", "Un globo aerostático"], "correcta": 1, "porque": "El pedal empuja un líquido encerrado que aprieta los frenos." },
+      { "nivel": "secundaria", "pregunta": "Para levantar la carga con menos fuerza conviene que la jeringa de salida sea:", "opciones": ["Más ancha", "Más angosta", "Igual a la de entrada"], "correcta": 0, "porque": "A mayor área, más fuerza con la misma presión." },
+      { "nivel": "prepa", "pregunta": "Áreas de 1.2 y 3.2 cm². Si empujas con 1 N, la salida empuja con:", "opciones": ["0.4 N", "1 N", "2.7 N"], "correcta": 2, "porque": "F2 = F1 × A2 ÷ A1 = 1 × 3.2 ÷ 1.2 ≈ 2.7 N." },
+      { "nivel": "examen", "pregunta": "La presión se calcula como:", "opciones": ["Fuerza × área", "Fuerza ÷ área", "Área ÷ fuerza"], "correcta": 1, "porque": "P = F ÷ A; se mide en pascales (N/m²)." }
+    ],
+    "retos": [
+      { "id": "menor_fuerza", "nivel": "secundaria", "texto": "Levanta la carga con la menor fuerza: elige las jeringas y purga bien.", "arranque": { "aire_mL": 0.3, "manguera": "floja", "jeringa_salida": 10, "carga_g": 100 }, "condiciones": ["aire_mL == 0", "manguera == bien", "jeringa_salida == 50 mL", "la carga sube sin caerse"], "tiempo_s": 180, "nota": "las cargas y tamaños definitivos se fijan con el material real (ficha del carril B)" },
+      { "id": "predecir_recorrido", "nivel": "secundaria", "texto": "Antes de empujar, di cuánto subirá el émbolo grande. Luego mídelo.", "arranque": { "agua_chica_mL": 5, "jeringa_salida": 20 }, "condiciones": ["predicción dentro de ± 3 mm de 15.8", "medir los dos recorridos"], "tiempo_s": 150 },
+      { "id": "calcular_fuerza", "nivel": "prepa", "texto": "Calcula con qué fuerza hay que empujar para sostener 100 g (sin fricción).", "condiciones": ["respuesta entre 0.35 y 0.41"], "tiempo_s": 240, "nota": "la respuesta va en newtons" }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Experimentar: empujar, comparar recorridos y fuerzas, ver qué hace el aire, reconocer frenos, gatos y elevadores.",
+    "prepa": "Presión = fuerza ÷ área; F1 ÷ A1 = F2 ÷ A2; trabajo igual en los dos émbolos; fricción.",
+    "examen": "Principio de Pascal, prensa hidráulica, problemas de fuerza y área, unidades (Pa)."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "errores por tipo (aire, conexión, empuje brusco, manguera doblada, carga descentrada, un solo recorrido)", "error de los recorridos medidos", "tiempo del reto"] },
+
+  "fuentes": {
+    "datos": "../modelos/prensa-jeringas/datos.json (jeringas: carta de Henke-Sass, Wolf y tabla GMI/Restek, leídas; montaje y purga: Universitat de València DEMO 113 y Universidad de Carabobo, leídas; principio y fórmula: OpenStax Física universitaria vol. 1, 14.3, e IPN CECyT 11 práctica 8, leídos)",
+    "sep": "Programa Sintético de la Fase 6, p. 67 (vía plantilla/biblioteca/curriculo.json)",
+    "diseno": "docs/propuestas/prensa-hidraulica.md (carril B, rama biblioteca/catalogo)",
+    "interactivo_previo": "Ya existe un interactivo de la prensa en plantilla/interactivos/prensa-hidraulica/ (material de estudio para examen). Esta pieza no lo toca; qué se aprovecha de él lo decide Gato.",
+    "decisiones_del_modelo": [
+      "El agua de la manguera es un nodo aparte (agua_manguera), hijo de la manguera, para poder teñirla u ocultarla.",
+      "Los números de las escalas van derechos (se leen con la jeringa de pie); en una jeringa real van girados.",
+      "La boquilla de la jeringa de 20 mL va centrada; la Luer slip real de esa marca la tiene excéntrica.",
+      "Las dos jeringas arrancan con 5 mL: la chica llena y la grande con 5 de 20."
+    ],
+    "pendientes": [
+      "Medir las jeringas de la escuela (casi siempre de 3 piezas y de otra marca): de ahí salen las áreas reales.",
+      "Fricción del émbolo: solo hay un dato de resumen (≈ 5.5 N, sin tamaño). Con 100 g la fricción pesa más que la carga; para SENTIR la multiplicación quizá convenga 500 g o 1 kg. Medirlo.",
+      "Graduación de las jeringas (0.2 mL y 1 mL) y forma de las aletas: estimadas.",
+      "Jeringa de 50 mL: tiene diámetros leídos, pero no largos; no hay modelo. Para el reto «cambia la jeringa» faltan los barriles de 10 y 50 mL (o escalar el de 20 mL en X y Z: 0.793 y 1.446).",
+      "Manguera zafada y doblada: la malla es rígida; hace falta otra malla o deformarla en la página.",
+      "Pedido al kit: columnas de líquido que se escalan (no se recortan) y una burbuja que se comprime.",
+      "No se encontró la práctica de dos jeringas en un libro o guía de secundaria de México (SEP, Conaliteg): revisarlo a mano.",
+      "Masa del platillo y fotos reales del montaje."
+    ]
+  }
+}

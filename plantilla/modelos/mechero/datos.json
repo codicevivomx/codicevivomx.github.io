@@ -1,0 +1,395 @@
+{
+  "id": "mechero",
+  "nombre": "Mechero de Bunsen",
+  "consultado": "2026-12-07",
+  "modelo_de_referencia": {
+    "fabricante": "Humboldt Mfg.",
+    "modelo": "H-5835, mechero estándar de tubo recto con regulador de aire (collarín), sin válvula de aguja, para gas LP",
+    "por_que": "Es el mechero sencillo (solo regulador de aire) que más se parece a los de las escuelas mexicanas y tiene medidas y consumo publicados. Una guía de laboratorio en español confirma que los mecheros simples de laboratorio no tienen regulación de gas propia.",
+    "advertencia": "Segunda consulta (7 dic): la página del fabricante y su catálogo PDF SÍ abrieron y confirman altura, tubo, entrada de gas y materiales (fuentes F0 y F0b, leídas). El diámetro de la base y el largo del tubo no están publicados en ninguna fuente abierta: Gato medirá un mechero real de su escuela. Thomas, Fisher y Eisco siguieron sin abrir (403, timeout, 429).",
+    "alternativas": "Labbox BUNS-B01-001 (ficha de fabricante leída completa, pero con llave de gas y estabilizador de llama); Eisco CH0087A (gas LP).",
+    "nota_marca": "El modelo 3D no lleva marca ni logotipo (arte propio); solo los datos son del instrumento real."
+  },
+  "niveles_de_evidencia": {
+    "leido": "se abrió el documento y la cita es textual",
+    "fragmento": "solo visto en el resumen del buscador: abrir la URL y confirmar antes de publicar"
+  },
+  "fuentes": {
+    "F0": {
+      "nivel": "leido",
+      "tipo": "fabricante",
+      "titulo": "Humboldt Mfg., «Standard Burner, Air Regulator Only» (H-5825 / H-5835)",
+      "url": "https://www.humboldtmfg.com/standard-burner-air-regulator-only.html"
+    },
+    "F0b": {
+      "nivel": "leido",
+      "tipo": "fabricante",
+      "titulo": "Humboldt Mfg., catálogo «Laboratory Essentials» (PDF)",
+      "url": "https://www.humboldtmfg.com/pdf/LaboratoryEssentials.pdf"
+    },
+    "D1": {
+      "nivel": "fragmento",
+      "tipo": "distribuidor",
+      "titulo": "Thomas Scientific, «Standard Burner with Air Regulator Only» (Humboldt H-5825 / H-5835)",
+      "url": "https://www.thomassci.com/p/standard-burner-with-air-regulator-only"
+    },
+    "D2": {
+      "nivel": "fragmento",
+      "tipo": "distribuidor",
+      "titulo": "Fisher Scientific, Humboldt Bunsen Burner (22-043141)",
+      "url": "https://www.fishersci.com/shop/products/humboldt-bunsen-burner-3/22043141"
+    },
+    "D3": {
+      "nivel": "fragmento",
+      "tipo": "distribuidor",
+      "titulo": "Fisher Scientific, Eisco «Simple Bunsen Burner» CH0087A",
+      "url": "https://www.fishersci.com/shop/products/simple-bunsen-burner-2/S95940"
+    },
+    "F1": {
+      "nivel": "leido",
+      "tipo": "fabricante",
+      "titulo": "Labbox, ficha PDS-535 «Mechero Bunsen con llave»",
+      "url": "https://labbox.es/wp-content/uploads/FT/PDS-535.pdf"
+    },
+    "G1": {
+      "nivel": "leido",
+      "tipo": "guía de laboratorio (institución no identificada, no mexicana)",
+      "titulo": "«Mechero Bunsen»",
+      "url": "https://storage.e-nodos.com.ar/generico/2022-06/762512_Mechero_Bunsen.pdf"
+    },
+    "G2": {
+      "nivel": "leido",
+      "tipo": "universidad",
+      "titulo": "Universidad de Chile, Facultad de Ciencias Químicas, «Protocolo de uso de mechero»",
+      "url": "https://quimica.uchile.cl/dam/jcr:ea211d45-bc43-4ebf-9553-8fd842db90c1/Protocolo-Uso-de-Mechero.pdf"
+    },
+    "M1": {
+      "nivel": "leido",
+      "tipo": "universidad mexicana",
+      "titulo": "UAEH (campus Cd. Sahagún), Manual de Química General, 2017",
+      "url": "https://www.uaeh.edu.mx/campus/sahagun/servicios_academicos/laboratorios/usos-multiples-licenciatura/manuales/quimica-general-mecanica.pdf"
+    },
+    "M2": {
+      "nivel": "leido",
+      "tipo": "universidad mexicana",
+      "titulo": "UABC, Facultad de Ciencias, Manual de Química",
+      "url": "https://ciencias.ens.uabc.mx/documentos/manual/bio/ManualdeQuimica.pdf"
+    },
+    "S1": {
+      "nivel": "leido",
+      "tipo": "proveedor de material educativo",
+      "titulo": "Flinn Scientific, guía de uso del mechero de Bunsen",
+      "url": "https://www.flinnsci.com/api/library/Download/8da5921ef5fd46c890be345ff2c06292"
+    },
+    "S2": {
+      "nivel": "leido",
+      "tipo": "universidad",
+      "titulo": "Arizona State University, «Bunsen burner safety tips»",
+      "url": "https://www.asu.edu/ehs/documents/bunsen-burner-safety-tips.pdf"
+    },
+    "S3": {
+      "nivel": "leido",
+      "tipo": "instituto de investigación",
+      "titulo": "IdiPAZ, «Aparatos con llama»",
+      "url": "https://idipaz.es/sites/default/files/08RRHH/SeguridadSalud/UsoEquiposMateriales/APARATOS%20CON%20LLAMA(1)_0.pdf"
+    },
+    "S4": {
+      "nivel": "leido",
+      "tipo": "universidad",
+      "titulo": "University of Kentucky, «Bunsen burner & gas valve guide»",
+      "url": "https://hive.as.uky.edu/sites/default/files/Bunsen%20burner%20%26%20gas%20valve%20guide.pdf"
+    },
+    "S5": {
+      "nivel": "leido",
+      "tipo": "universidad",
+      "titulo": "WPI, Environmental Health & Safety, «Bunsen burners»",
+      "url": "https://www.wpi.edu/offices/environmental-health-safety/laboratory/bunsen"
+    }
+  },
+  "especificaciones": {
+    "gas": {
+      "valor": "LP (cilindro)",
+      "fuente": "F0",
+      "cita": "Standard Burner, LP (Cylinder) gas, 7/16\"(11mm) Mixing Tube OD, 0.55 CFH, 1,342 BTU Output, 5-3/8\" (137mm) Overall Height",
+      "nota": "el gemelo de gas natural es el H-5825 (1.33 CFH, 1,365 BTU): cada gas lleva su boquilla"
+    },
+    "altura_total_mm": {
+      "valor": 137,
+      "fuente": "F0, F0b",
+      "cita": "5-3/8\" (137mm) Overall Height"
+    },
+    "tubo_diametro_exterior_mm": {
+      "valor": 11,
+      "fuente": "F0, F0b",
+      "cita": "7/16\"(11mm) Mixing Tube OD"
+    },
+    "consumo": {
+      "valor": "0.55 CFH (pies cúbicos por hora), 1,342 BTU",
+      "fuente": "F0"
+    },
+    "entrada_de_gas": {
+      "valor": "oliva estriada de 5/16\" (7.9 mm por conversión)",
+      "fuente": "F0",
+      "cita": "Inlet OD for all Burners: 5/16\" Serrated"
+    },
+    "materiales": {
+      "valor": "base de zinc fundido niquelada, tubo de aluminio, entrada de gas estriada",
+      "fuente": "F0",
+      "cita": "nickel-plated, die-cast zinc bases […] Burners feature aluminum mixing tubes and serrated gas inlet connections.",
+      "nota": "el catálogo dice «die-cast alloy bases». Otras marcas: tubo de latón niquelado (F1) y base de hierro fundido (G1)"
+    },
+    "tubo_diametro_interior_mm": {
+      "valor": "no encontrado"
+    },
+    "diametro_de_la_base_mm": {
+      "valor": "no publicado",
+      "nota": "Eisco CH0087A: 85 mm (D3, fragmento, con listados que no coinciden entre sí). Pendiente: medir un mechero real"
+    },
+    "manguera": {
+      "valor": "no encontrado para este modelo",
+      "nota": "otros modelos Eisco aceptan manguera de 6 a 8 mm de interior (D3)"
+    },
+    "orificio_de_la_boquilla": {
+      "fuente": "G1",
+      "cita": "El orificio de la salida de la boquilla (pico) es de un diámetro muy pequeño, que puede variar de acuerdo al tipo de gas usado. Por ejemplo, para gas propano esta debe ser de 1/64\" de diámetro."
+    },
+    "presion_de_trabajo_generico": {
+      "valor": "30–200 mbar (recomendada 50–150)",
+      "fuente": "F1"
+    },
+    "sin_regulacion_de_gas": {
+      "fuente": "G1",
+      "cita": "Los que se emplean en el laboratorio son simples, pertenecen al segundo tipo"
+    },
+    "largo_del_tubo_mm": {
+      "valor": "no publicado",
+      "nota": "G1: «un tubo de hierro de más o menos 10 cm de largo»; Labbox (con llave): 11 × 130 mm (F1)"
+    }
+  },
+  "partes": [
+    {
+      "id": "mechero_base",
+      "es": "Base",
+      "documentado": "«pie metálico»; «La Base […] de hierro fundido, para hacerlo pesado y firme»",
+      "fuente": "G2, G1"
+    },
+    {
+      "id": "mechero_entrada_gas",
+      "es": "Entrada de gas (oliva)",
+      "documentado": "«pequeño tubo lateral para la entrada de gas»",
+      "fuente": "G1"
+    },
+    {
+      "id": "mechero_esprea",
+      "es": "Boquilla (esprea)",
+      "documentado": "«La Boquilla […] de bronce fundido», con su orificio o «pico»",
+      "fuente": "G1",
+      "nota": "«esprea» y «chiclé» son de uso común en México, sin cita"
+    },
+    {
+      "id": "mechero_collarin",
+      "es": "Collarín (regulador de aire)",
+      "documentado": "«anillo metálico móvil o collarín también perforado»; «anillo regulador»",
+      "fuente": "G2, G1"
+    },
+    {
+      "id": "mechero_canon",
+      "es": "Tubo (cañón)",
+      "documentado": "«tubo vertical»; «El tubo o Vástago»; «boca» para el extremo de arriba",
+      "fuente": "G2, G1",
+      "nota": "«cañón» y «barril» son de uso común, sin cita"
+    },
+    {
+      "id": "mechero_manguera",
+      "es": "Manguera",
+      "documentado": "«tubo de goma», «manguera de goma»",
+      "fuente": "G2, G1"
+    },
+    {
+      "id": "mechero_llave_gas",
+      "es": "Llave del gas (de la mesa)",
+      "documentado": "«llave del gas», «toma de gas»",
+      "fuente": "M1, M2"
+    },
+    {
+      "id": "mechero_flama_*",
+      "es": "Flama",
+      "documentado": "los manuales mexicanos usan «flama» y «llama» por igual",
+      "fuente": "M1, M2"
+    }
+  ],
+  "flama": {
+    "luminosa": {
+      "fuente": "S3",
+      "cita": "llama de temperatura más fría y color rojizo o amarillento, la cual se llama \"llama segura\" o \"llama luminosa\"",
+      "nota": "luminosa «debido a pequeñas partículas de hollín incandescentes»; deja carbón en lo que se calienta"
+    },
+    "no_calentar_con_luminosa": {
+      "fuente": "G2",
+      "cita": "Una llama de estas características nunca debe ser usada para calentar."
+    },
+    "azul": {
+      "fuente": "G2",
+      "cita": "A medida que ingresa más oxígeno la llama se vuelve azulada y se oye un sonido grave (llama \"sonora\")"
+    },
+    "zonas": {
+      "fuente": "G1",
+      "fria": "Zona Fría: de color oscuro, constituida por una mezcla de gases y aire, sin quemar.",
+      "cono_interno": "Cono Interno: de color azul-verdoso brillante […] zona reductora.",
+      "cono_externo": "Cono Externo: […] azul pálido […] la más alta temperatura […] zona enérgicamente oxidante. El punto más caliente de la llama se encuentra en esta zona, sobre la punta del cono interior."
+    },
+    "temperaturas": [
+      {
+        "donde": "punta del cono azul interno",
+        "valor_C": 1500,
+        "fuente": "S1",
+        "cita": "reaching 1500 °C. The cool region inside the innermost blue cone may only be 300 °C"
+      },
+      {
+        "donde": "interior del cono (gas sin quemar)",
+        "valor_C": "300–350",
+        "fuente": "S1"
+      },
+      {
+        "donde": "punta del cono interno",
+        "valor_C": 1200,
+        "fuente": "S2",
+        "cita": "is about 1200 °C"
+      }
+    ],
+    "intervalo_defendible": "entre unos 1200 y 1500 °C en el punto más caliente, según la fuente y el gas. Temperatura de la flama amarilla y cifras separadas por gas: no encontradas.",
+    "retroceso": {
+      "fuente": "G1",
+      "cita": "la llama se introducirá dentro del tubo mechero hasta la boquilla, donde se ha calado, y usted no debe tocar el tubo o vástago porque estará sumamente caliente",
+      "nota": "ocurre con el aire totalmente abierto. La instrucción «cerrar el gas, dejar enfriar, cerrar el collarín y volver a encender» es práctica habitual, sin cita leída"
+    },
+    "exceso_de_aire": {
+      "fuente": "G2",
+      "cita": "Si la llama del mechero se entrecorta o \"sopla\" es indicio de un exceso de oxígeno […] se deberá cerrar el ingreso de aire"
+    }
+  },
+  "encendido_y_apagado": [
+    {
+      "paso": "Despejar la mesa de materiales inflamables.",
+      "fuente": "S1"
+    },
+    {
+      "paso": "Conectar la manguera con la llave cerrada y revisar que no tenga grietas.",
+      "fuente": "S1, G2"
+    },
+    {
+      "paso": "Cerrar la entrada de aire.",
+      "fuente": "G2",
+      "cita": "Verificar que la entrada de aire del mechero se encuentre cerrada"
+    },
+    {
+      "paso": "Encender primero el cerillo y acercarlo a la boca del mechero; luego abrir despacio la llave del gas.",
+      "fuente": "M1, M2",
+      "cita": "Para encender un mechero, primero prenda el cerillo acercarlo a éste. Abrir lentamente la llave del gas hasta obtener la llama deseada."
+    },
+    {
+      "paso": "Abrir el aire girando el collarín hasta tener flama azul.",
+      "fuente": "S1, M2"
+    },
+    {
+      "paso": "Apagar cerrando la llave del gas.",
+      "fuente": "S4, M1",
+      "cita": "Always turn off the burner by the gas source valve"
+    }
+  ],
+  "discrepancia_cerillo": "ASU, Kentucky y WPI prohíben el cerillo y piden chispero («Never use a match to ignite a burner», S5); los manuales mexicanos leídos (M1, M2) sí usan cerillo. La pieza sigue los manuales mexicanos y ofrece también encendedor largo.",
+  "seguridad": [
+    {
+      "texto": "Cabello recogido.",
+      "fuente": "M1",
+      "cita": "Trabajar con el pelo recogido"
+    },
+    {
+      "texto": "Bata de algodón.",
+      "fuente": "M1",
+      "cita": "Usar bata de algodón, preferentemente, porque de otro material arde con facilidad"
+    },
+    {
+      "texto": "Lentes de seguridad.",
+      "fuente": "M1",
+      "cita": "Usar gafas, lentes o careta para proteger cara ojos"
+    },
+    {
+      "texto": "Nada inflamable cerca.",
+      "fuente": "M2",
+      "cita": "Si al efectuar un calentamiento con flama, se encuentra un reactivo inflamable cerca de la fuente de calor ¡retíralo!"
+    },
+    {
+      "texto": "No dejarlo encendido sin atención.",
+      "fuente": "S1",
+      "cita": "Never leave a lit burner unattended"
+    },
+    {
+      "texto": "Si huele a gas: no encender cerillos ni luces, abrir puertas y ventanas, avisar.",
+      "fuente": "M2",
+      "cita": "Al darse cuenta de una fuga de gas, no se deben encender cerillos ni luces, abrir puertas y ventanas para que se ventile y no provocar una explosión."
+    },
+    {
+      "texto": "Dejar enfriar antes de tocarlo.",
+      "fuente": "S2",
+      "cita": "Allow the burner to cool before handling"
+    },
+    {
+      "texto": "Revisar la manguera y cambiarla si tiene defectos.",
+      "fuente": "S2",
+      "cita": "Inspect hose for cracks, holes, pinched points or any other defect"
+    },
+    {
+      "texto": "Lo maneja una sola persona.",
+      "fuente": "G2",
+      "cita": "El mechero deberá ser manipulado por una sola persona"
+    }
+  ],
+  "modelo_3d": {
+    "nota": "«dato» = leído en la ficha del fabricante; «estimado» = elegido para el modelo, a confirmar midiendo un mechero real.",
+    "altura_total_m": {
+      "valor": 0.137,
+      "tipo": "dato"
+    },
+    "tubo_diametro_exterior_m": {
+      "valor": 0.011,
+      "tipo": "dato"
+    },
+    "oliva_diametro_m": {
+      "valor": 0.0079,
+      "tipo": "dato"
+    },
+    "tubo_diametro_interior_m": {
+      "valor": 0.009,
+      "tipo": "estimado"
+    },
+    "diametro_de_la_base_m": {
+      "valor": 0.09,
+      "tipo": "estimado",
+      "nota": "base ancha con pedestal alto: así el tubo visible mide 71 mm y la proporción es la de un mechero escolar"
+    },
+    "collarin": {
+      "valor": "manga de 20 mm de alto con dos ventanas rectangulares opuestas; gira 90° de cerrado a abierto",
+      "tipo": "estimado",
+      "nota": "G1: anillo regulador de «unos 2 cm» con «dos o más aberturas, diametralmente opuestas»"
+    },
+    "manguera": {
+      "valor": "látex ámbar de laboratorio, 9 mm de interior y 13 mm de exterior",
+      "tipo": "estimado"
+    },
+    "llave_del_gas": {
+      "valor": "llave de mesa con palanca de un cuarto de vuelta",
+      "tipo": "estimado",
+      "nota": "no es parte del mechero; se modela porque el encendido y el apagado se hacen ahí"
+    },
+    "flama": {
+      "valor": "azul (con aire): cono externo de 62 mm y cono interno de 27 mm, bien marcado; luminosa (sin aire): 150 mm, ondulada, con núcleo claro",
+      "tipo": "estimado"
+    },
+    "pedestal_m": {
+      "valor": 0.046,
+      "tipo": "estimado",
+      "nota": "altura donde asientan el tubo y el collarín"
+    }
+  }
+}

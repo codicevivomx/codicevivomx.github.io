@@ -1,0 +1,169 @@
+{
+  "esquema": 1,
+  "id": "termometro",
+  "nombre": "Termómetro de laboratorio (−10 a 110 °C)",
+  "nombre_corto": "Termómetro",
+  "que_mide": "Temperatura, en grados Celsius (°C)",
+  "modelo": {
+    "glb": "../modelos/termometro/termometro.glb",
+    "portada": "../modelos/termometro/portada.webp",
+    "raiz": "termometro",
+    "prefijo": "termometro_",
+    "investigacion": "../modelos/termometro/datos.json",
+    "referencia": "Brannan LAB010, 305 × 6.5 mm, líquido rojo, inmersión parcial de 76 mm (sin marca en el modelo)",
+    "diseno": "docs/propuestas/termometro.md (carril B, rama biblioteca/catalogo)",
+    "colocacion": "la punta del bulbo es el origen y el termómetro sube por +y; en el soporte va sujeto por la pinza, sobre el eje del anillo"
+  },
+
+  "sep": {
+    "documento": "Programa Sintético de la Fase 6 (SEP, 2024)", "materia": "Física", "grado": 2,
+    "contenidos": [
+      { "id": "fis-4", "pagina": 66, "contenido": "Estados de agregación de la materia.", "procesos": [1, 2], "como": "curva de calentamiento (fusión y ebullición) y equilibrio térmico" },
+      { "id": "fis-7", "pagina": 67, "contenido": "Saberes y prácticas para el aprovechamiento de energías y la sustentabilidad.", "procesos": [2], "como": "el calor como forma de energía" },
+      { "id": "fis-2", "pagina": 66, "contenido": "Unidades y medidas utilizados en Física.", "procesos": [3], "como": "un instrumento de medición y su escala" }
+    ],
+    "nota": "relación propuesta por el carril B en docs/propuestas/termometro.md (ahí cita también fis-10, p. 68); los textos completos están en plantilla/biblioteca/curriculo.json"
+  },
+
+  "variables": [
+    { "id": "temperatura_del_bulbo", "nombre": "Temperatura real del bulbo", "unidad": "°C", "min": -10, "max": 110, "inicial": 23, "nota": "lo que rodea al bulbo: aire, agua, hielo, o el vidrio del vaso si lo toca" },
+    { "id": "lectura", "nombre": "Temperatura que marca la columna", "unidad": "°C", "min": -10, "max": 110, "paso": 0.1, "inicial": 23 },
+    { "id": "inmersion_mm", "nombre": "Cuánto está sumergido", "unidad": "mm", "min": 0, "max": 150, "inicial": 0 },
+    { "id": "toca", "nombre": "El bulbo toca", "tipo": "estado", "valores": ["nada", "fondo", "pared"], "inicial": "nada" },
+    { "id": "ojos", "nombre": "Altura de los ojos respecto a la punta de la columna", "unidad": "mm", "min": -120, "max": 120, "inicial": 80 },
+    { "id": "sujeto", "nombre": "Cómo está sostenido", "tipo": "estado", "valores": ["pinza", "mano", "mesa"], "inicial": "mesa" },
+    { "id": "columna_cortada", "nombre": "La columna tiene burbujas", "tipo": "estado", "valores": [false, true], "inicial": false, "nota": "en los retos puede arrancar cortada" },
+    { "id": "revisado", "nombre": "Ya se revisó que el vidrio no tenga grietas", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar termometro_cuerpo o termometro_columna en modo Conocer lo vuelve verdadero" },
+    { "id": "volumen_del_vaso", "nombre": "Agua en el vaso", "unidad": "mL", "min": 0, "max": 284, "paso": 1, "inicial": 0, "lo_cambia": "es la variable volumen de vaso.json: sube al servir agua en el vaso (su control servir)" },
+    { "id": "llave", "nombre": "Llave del gas del mechero", "unidad": "grados", "min": 0, "max": 90, "paso": 1, "inicial": 0, "lo_cambia": "es la variable llave de mechero.json: la mueve la palanca mechero_llave_palanca (0 = cerrada)" },
+    { "id": "tipo_de_flama", "nombre": "Flama del mechero", "tipo": "estado", "valores": ["apagada", "luminosa", "azul", "calada", "sopla"], "inicial": "apagada", "lo_cambia": "es la derivada tipo_de_flama de mechero.json: cambia al encender y al girar el collarín del mechero" },
+    { "id": "lecturas_anotadas", "nombre": "Lecturas por minuto anotadas dentro de ± 1 °C", "min": 0, "max": 10, "paso": 1, "inicial": 0, "lo_cambia": "sube 1 cada vez que se anota en la tabla una lectura que queda dentro de ± 1 °C de lectura; una anotación fuera de ese margen no cuenta" },
+    { "id": "lecturas_en_ebullicion", "nombre": "Lecturas anotadas con el agua hirviendo", "min": 0, "max": 10, "paso": 1, "inicial": 0, "lo_cambia": "sube 1 cada vez que se anota una lectura mientras el agua del vaso hierve" },
+    { "id": "en_la_orilla", "nombre": "Quedó en la orilla de la mesa", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "soltarlo acostado cerca del borde de la mesa lo vuelve verdadero (error orilla); lejos del borde o en su estuche, falso" },
+    { "id": "enfriado_al_aire", "nombre": "Se enfrió al aire", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "calentarlo lo vuelve falso; vuelve a verdadero cuando la lectura regresa a la temperatura ambiente fuera del líquido (inmersion_mm == 0); meterlo caliente al agua fría no lo cumple (error choque_termico)" },
+    { "id": "guardado", "nombre": "Seco y acostado en su estuche", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "secarlo y soltarlo acostado en su estuche lo vuelve verdadero" }
+  ],
+  "derivadas": [
+    { "id": "altura_de_la_lectura", "unidad": "m", "formula": "0.085 + (lectura + 10) × 0.0015833", "nota": "1.583 mm por grado (estimado)" },
+    { "id": "respuesta_termica", "formula": "la lectura se acerca a temperatura_del_bulbo poco a poco: cada 3 s recorre la mitad de lo que le falta (ilustrativo; el tiempo real no está publicado)" },
+    { "id": "estable", "formula": "la lectura cambió menos de 0.2 °C en los últimos 3 s" },
+    { "id": "error_por_inmersion", "formula": "si inmersion_mm < 76: marca hasta 2 °C menos que el líquido caliente (proporcional a lo que falta)", "nota": "es de inmersión parcial: está hecho para sumergirse hasta la línea de 76 mm" },
+    { "id": "error_por_tocar", "formula": "si toca == fondo y hay flama: marca de 3 a 8 °C más que el agua (mide el vidrio caliente)" },
+    { "id": "ojos_a_nivel", "formula": "abs(ojos) <= 5" },
+    { "id": "al_hervir", "valores": ["sigue_subiendo", "se_queda_igual", "baja"], "formula": "se_queda_igual", "nota": "lo que hace la temperatura mientras el agua hierve; son las opciones del paso hervir de la guía" }
+  ],
+
+  "partes": [
+    { "nodo": "termometro_bulbo", "nombre": "Bulbo", "para_que": "Guarda el líquido rojo, que se dilata con el calor.", "como": "Debe quedar todo dentro del agua, sin tocar el vaso.", "error": "Apoyarlo en el fondo: marca de más." },
+    { "nodo": "termometro_columna", "nombre": "Columna de líquido", "para_que": "Es lo que se lee: sube cuando el líquido se calienta.", "como": "Espera a que deje de moverse.", "error": "Leer mientras todavía sube." },
+    { "nodo": "termometro_cuerpo", "id_ficha": "escala", "nombre": "Escala", "para_que": "Da el valor en grados Celsius: cada raya es 1 °C.", "como": "Lee la raya a la altura de la punta de la columna, con los ojos a ese nivel.", "error": "Creer que cada raya vale 10: los números van de 10 en 10, las rayas de 1 en 1.", "punto": [0.0, 0.18, 0.003] },
+    { "nodo": "termometro_cuerpo", "id_ficha": "inmersion", "nombre": "Línea de inmersión", "para_que": "Anillo a 76 mm de la punta: hasta ahí se sumerge.", "como": "Baja el termómetro hasta que el líquido llegue a esa línea.", "error": "Meter solo la puntita: marca de menos.", "punto": [0.0, 0.076, 0.003] },
+    { "nodo": "termometro_cuerpo", "nombre": "Vástago", "para_que": "Tubo de vidrio; de ahí se sujeta.", "como": "La pinza lo aprieta por arriba, sin tapar la escala.", "error": "Apretar de más: el vidrio se estrella." },
+    { "nodo": "termometro_tapa", "nombre": "Tapa con ojal", "para_que": "Sus caras planas evitan que ruede; el ojal sirve para colgarlo.", "como": "Al terminar, déjalo acostado lejos de la orilla o en su estuche.", "error": "Dejarlo en la orilla de la mesa." }
+  ],
+
+  "controles": [
+    { "id": "bajar", "nodo": "soporte_pinza", "variable": "inmersion_mm", "gesto": "aflojar la nuez, deslizar la pinza y apretar", "alternativo": "deslizador «Altura del termómetro»", "sonido": "clic de la nuez; vidrio contra vidrio si toca el vaso" },
+    { "id": "mirar", "nodo": "termometro_columna", "variable": "ojos", "gesto": "arrastrar hacia arriba o abajo: sube o baja la cámara", "alternativo": "deslizador «Altura de los ojos» y flechas ↑ ↓", "sonido": "ninguno" },
+    { "id": "leer", "nodo": "termometro_cuerpo", "variable": "lectura", "gesto": "escribir la lectura (con una decimal estimada)", "alternativo": "teclado", "sonido": "ninguno" }
+  ],
+
+  "movimientos": [
+    { "nodo": "termometro_columna", "tipo": "escalar", "eje_three": "y", "pivote": "boca del bulbo (origen del nodo, y = 0.015)", "rango": "scale.y = (altura_de_la_lectura − 0.015) ÷ (0.275 − 0.015); a escala 1 marca 110 °C", "topes": "−10 °C (scale.y = 0.269) y 110 °C (1.0)", "nota": "en el .glb va a escala 1" },
+    { "nodo": "termometro (raíz)", "tipo": "deslizar", "eje_three": "y", "rango": "sube y baja con la pinza del soporte", "topes": "abajo, el fondo del vaso (contacto = error); arriba, la altura de la varilla" },
+    { "nodo": "cámara", "tipo": "deslizar", "eje_three": "y", "rango": "altura_de_la_lectura + ojos (± 120 mm), mirando a la punta de la columna", "nota": "la paralaje se ve sola: la columna va 1.3 mm detrás de la escala impresa" },
+    { "nodo": "termometro (raíz)", "tipo": "rodar y caer", "rango": "acostado en la orilla sin la tapa hacia adentro, rueda y cae", "nota": "consecuencia de error" }
+  ],
+
+  "guia": [
+    { "id": "revisar", "texto": "Revisa el termómetro: sin grietas y con la columna entera.", "apunta": "termometro_columna", "se_cumple": "revisado y columna_cortada == false" },
+    { "id": "sujetar", "texto": "Sujétalo en la pinza, por arriba de la escala.", "apunta": "termometro_cuerpo", "se_cumple": "sujeto == pinza" },
+    { "id": "agua", "texto": "Pon agua en el vaso.", "apunta": "vaso_cuerpo", "se_cumple": "volumen_del_vaso >= 150" },
+    { "id": "bajar", "texto": "Baja el termómetro hasta la línea de inmersión, sin tocar el vaso.", "apunta": "termometro_bulbo", "se_cumple": "inmersion_mm entre 70 y 85 y toca == nada" },
+    { "id": "ojos", "texto": "Ponte a la altura de la punta de la columna.", "apunta": "termometro_columna", "se_cumple": "ojos_a_nivel" },
+    { "id": "leer", "texto": "Espera a que se detenga y lee.", "apunta": "termometro_cuerpo", "se_cumple": "estable y respuesta == lectura (± 0.5 °C)", "pide_respuesta": true },
+    { "id": "encender", "texto": "Enciende el mechero.", "apunta": "mechero_llave_palanca", "se_cumple": "tipo_de_flama == azul" },
+    { "id": "anotar", "texto": "Anota la temperatura cada minuto.", "apunta": "termometro_columna", "se_cumple": "lecturas_anotadas >= 5" },
+    { "id": "hervir", "texto": "Sigue anotando cuando hierva: ¿sigue subiendo?", "apunta": "termometro_columna", "se_cumple": "lecturas_en_ebullicion >= 2 y respuesta == se_queda_igual", "pide_respuesta": true, "opciones": ["sigue_subiendo", "se_queda_igual", "baja"] },
+    { "id": "guardar", "texto": "Apaga, deja enfriar al aire y guárdalo acostado.", "apunta": "termometro_tapa", "se_cumple": "llave == 0 y sujeto == mesa y no en_la_orilla" }
+  ],
+
+  "cuidado": {
+    "antes": [
+      { "texto": "Revisa que el vidrio no tenga grietas.", "se_cumple": "revisado" },
+      { "texto": "Revisa que la columna no esté cortada (con burbujas).", "se_cumple": "columna_cortada == false" }
+    ],
+    "despues": [
+      { "texto": "Déjalo enfriar al aire: nunca lo metas caliente al agua fría.", "se_cumple": "enfriado_al_aire" },
+      { "texto": "Sécalo y guárdalo acostado en su estuche.", "se_cumple": "guardado" }
+    ],
+    "seguridad": [
+      "Si se rompe: no toques el vidrio con la mano; avisa.",
+      "No lo uses para agitar.",
+      "No lo sacudas como los termómetros de casa: este no lo necesita.",
+      "No lo acerques a la flama: se sale de su escala y revienta."
+    ],
+    "fuentes": "Columna cortada y guardado: Carolina (leído). Lectura sin paralaje y no tocar el bulbo: UNAM, Facultad de Ingeniería (fragmento). No agitar, choque térmico y bulbo sin tocar el vaso: práctica habitual, sin cita leída."
+  },
+
+  "errores": [
+    { "id": "toca_el_fondo", "cuando": "toca == fondo o pared mientras se calienta", "consecuencia": "Marca más que el agua: está midiendo el vidrio caliente. La curva sale con un brinco.", "sonido": "vidrio contra vidrio", "se_corrige": "Subir el termómetro: el bulbo va en medio del líquido." },
+    { "id": "medio_sumergido", "cuando": "inmersion_mm < 40 al leer", "consecuencia": "Marca de menos; se resalta la línea de inmersión fuera del agua.", "se_corrige": "Bajarlo hasta la línea de 76 mm." },
+    { "id": "paralaje", "cuando": "se responde con abs(ojos) > 5 mm", "consecuencia": "La cámara baja sola a la altura de la columna y se ve cómo cambia la raya.", "sonido": "nota grave corta", "se_corrige": "Poner los ojos a la altura de la punta de la columna." },
+    { "id": "leer_antes", "cuando": "se responde con estable == falso", "consecuencia": "La respuesta no se acepta y la columna sigue subiendo a la vista.", "se_corrige": "Esperar a que la columna se detenga." },
+    { "id": "sacarlo_para_leer", "cuando": "se saca del agua y se lee", "consecuencia": "La columna baja mientras lo lees: la lectura ya no es la del agua.", "se_corrige": "Leerlo dentro del líquido." },
+    { "id": "agitar", "cuando": "se usa para agitar", "consecuencia": "El bulbo se rompe: vidrio y líquido rojo en el vaso. La práctica se detiene.", "sonido": "vidrio que se quiebra", "se_corrige": "Agitar con la varilla de vidrio." },
+    { "id": "choque_termico", "cuando": "pasa de más de 80 °C a menos de 10 °C en menos de 5 s (o al revés)", "consecuencia": "El vidrio se estrella y aparece una grieta en el bulbo.", "sonido": "crujido de vidrio", "se_corrige": "Dejar que se enfríe al aire antes de meterlo al hielo." },
+    { "id": "apretar_de_mas", "cuando": "la pinza se aprieta más de lo necesario", "consecuencia": "El vástago se estrella en la pinza.", "sonido": "crujido", "se_corrige": "Apretar lo justo: que no resbale." },
+    { "id": "pinza_floja", "cuando": "la pinza queda floja", "consecuencia": "El termómetro resbala hasta el fondo del vaso.", "sonido": "golpe de vidrio", "se_corrige": "Apretar la nuez después de ajustar la altura." },
+    { "id": "orilla", "cuando": "se deja en la orilla de la mesa", "consecuencia": "Rueda y cae.", "sonido": "vidrio roto", "se_corrige": "Dejarlo lejos de la orilla o en su estuche." },
+    { "id": "columna_cortada", "cuando": "se mide con columna_cortada == true", "consecuencia": "La columna se ve en dos tramos con un hueco: la lectura sale varios grados arriba.", "se_corrige": "Avisar: se reúne con golpecitos suaves, en vertical." }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "lectura", "unidad": "°C", "decimales": 1, "como_se_lee": "Número de abajo + rayas hasta la punta de la columna; entre dos rayas se estima la mitad. Ejemplo del modelo: 20 + 3 rayas = 23 °C." },
+    "curva": "La tabla de lecturas por minuto se vuelve una gráfica: con hielo se queda en 0 °C mientras se funde; luego sube; al hervir se queda quieta aunque la flama siga.",
+    "vistas": { "dibujo": "acercamiento a la columna con la línea de lectura y la de los ojos", "real": "foto propia del termómetro de la escuela en hielo, a temperatura ambiente y en agua hirviendo (pendiente)" },
+    "muestras": [
+      { "id": "hielo", "nombre": "Hielo con agua", "temperatura_C": 0, "nota": "punto de fusión del agua" },
+      { "id": "ambiente", "nombre": "Agua de la llave", "temperatura_C": 20, "verificar": true, "nota": "depende del día: medirla" },
+      { "id": "tibia", "nombre": "Agua tibia", "temperatura_C": 40, "verificar": true },
+      { "id": "hirviendo", "nombre": "Agua hirviendo", "temperatura_C": 100, "nota": "a nivel del mar; en la Ciudad de México (2 240 m), ≈ 92–93 °C (sin fuente primaria leída)", "verificar": true },
+      { "id": "mezcla", "nombre": "Mezcla de agua caliente y fría", "temperatura_C": null, "nota": "equilibrio térmico: queda en un valor intermedio (ver calorímetro)" }
+    ],
+    "lecturas_reales": [
+      { "dato": "1 °C = 1.58 mm en la escala del modelo (estimado); de 0 a 100 °C la columna sube 158 mm.", "verificar": true },
+      { "dato": "Exactitud del termómetro real: ± 1 °C.", "fuente": "Brannan LAB010 (leído)" }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Cuánto vale cada raya de este termómetro?", "opciones": ["1 °C", "5 °C", "10 °C"], "correcta": 0, "porque": "Entre 20 y 30 hay 10 rayas." },
+      { "nivel": "secundaria", "pregunta": "¿Dónde debe quedar el bulbo?", "opciones": ["Apoyado en el fondo del vaso", "Dentro del líquido, sin tocar el vaso", "Fuera del agua"], "correcta": 1, "porque": "Si toca el vidrio, mide el vaso caliente y no el agua." },
+      { "nivel": "secundaria", "pregunta": "El agua ya está hirviendo y la flama sigue. La temperatura:", "opciones": ["Sigue subiendo", "Se queda igual", "Baja"], "correcta": 1, "porque": "Durante la ebullición, el calor se usa en pasar de líquido a gas." },
+      { "nivel": "secundaria", "pregunta": "¿Con qué NO se agita?", "opciones": ["Con la varilla de vidrio", "Con el termómetro", "Con el agitador"], "correcta": 1, "porque": "El bulbo es de vidrio muy delgado y se rompe." },
+      { "nivel": "secundaria", "pregunta": "Juntas agua a 60 °C con la misma cantidad de agua a 20 °C. Queda a:", "opciones": ["80 °C", "40 °C", "20 °C"], "correcta": 1, "porque": "Llegan al equilibrio térmico en un valor intermedio." },
+      { "nivel": "prepa", "pregunta": "25 °C en kelvin son:", "opciones": ["298 K", "−248 K", "77 K"], "correcta": 0, "porque": "K = °C + 273." },
+      { "nivel": "examen", "pregunta": "En un lugar alto, el agua hierve a menos de 100 °C porque:", "opciones": ["Hace más frío", "La presión del aire es menor", "El agua es distinta"], "correcta": 1, "porque": "Con menos presión atmosférica, el agua necesita menos temperatura para hervir." }
+    ],
+    "retos": [
+      { "id": "leer_tres", "nivel": "secundaria", "texto": "Lee tres termómetros ya puestos (la cámara arranca arriba).", "arranque": { "ojos": 80, "lecturas": [17, 46, 83] }, "condiciones": ["tres lecturas dentro de ± 0.5 °C", "sin error de paralaje"], "tiempo_s": 120 },
+      { "id": "hervir", "nivel": "secundaria", "texto": "Lleva el agua hasta que hierva, anota la temperatura cada minuto sin que el bulbo toque el vaso y di a qué temperatura hirvió.", "condiciones": ["bulbo sin tocar el vaso", "respuesta con error de un grado o menos", "sin llamarada"], "tiempo_s": 240, "usa": ["mechero", "soporte", "vaso"], "nota": "es el reto de la propuesta del carril B" },
+      { "id": "columna", "nivel": "prepa", "texto": "Este termómetro marca raro. Encuentra por qué antes de usarlo.", "arranque": { "columna_cortada": true }, "condiciones": ["detectar la columna cortada", "no medir con él"], "tiempo_s": 60 }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Leer la escala, curva de calentamiento y equilibrio térmico.",
+    "prepa": "Escalas Kelvin y Fahrenheit, calor específico, inmersión parcial y total.",
+    "examen": "Por qué el agua hierve a menor temperatura en lugares altos; conversiones de escala."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "errores por tipo", "diferencia entre la lectura del alumno y la real, en °C", "tiempo del reto"] },
+
+  "fuentes": {
+    "datos": "../modelos/termometro/datos.json (ficha Brannan LAB010, leída)",
+    "pendientes": ["Medir y fotografiar el termómetro de la escuela: intervalo, división, dónde empieza la escala y tamaño del bulbo.", "Temperatura de ebullición a la altitud de la escuela, con fuente primaria y una lectura real.", "Velocidad real de respuesta y de calentamiento (grados por minuto con ese vaso y esa flama).", "Abrir el manual de la UNAM citado (solo se vio en fragmento)."]
+  }
+}

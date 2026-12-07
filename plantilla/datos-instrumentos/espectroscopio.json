@@ -1,0 +1,239 @@
+{
+  "esquema": 1,
+  "id": "espectroscopio",
+  "nombre": "Espectroscopio escolar de mano (tubo con rendija y rejilla)",
+  "nombre_corto": "Espectroscopio",
+  "que_mide": "Muestra el espectro de una fuente de luz: continuo o en líneas. Comparando líneas se sabe de qué está hecha la fuente.",
+  "modelo": {
+    "glb": "../modelos/espectroscopio/espectroscopio.glb",
+    "portada": "../modelos/espectroscopio/portada.webp",
+    "raiz": "espectroscopio",
+    "prefijo": "espectroscopio_",
+    "investigacion": "../modelos/espectroscopio/datos.json",
+    "referencia": "Espectroscopio casero de tubo de cartón (medidas estimadas) con rendija de 0.2 mm (Science in School y CMU) y rejilla de 600 líneas/mm (dato del Eisco PH0595). Sin marca en el modelo.",
+    "variante": "Rejilla de trozo de CD: 1.6 µm entre pistas → 625 líneas/mm. Los ángulos de las dos van en resultado.muestras.",
+    "colocacion": "el espectroscopio va acostado al frente (eje en x: rendija en +x, ojo en −x); las lámparas en fila al fondo (z = −0.12) y la hoja a la derecha",
+    "estado_del_glb": "espectroscopio sobre la mesa, rendija de 0.2 mm (dibujada de 0.6 mm) y alineada, lámparas apagadas",
+    "vista_del_ocular": "no hay pieza: el espectro que se ve al mirar por la rejilla lo dibuja la página en 2D con resultado.muestras"
+  },
+
+  "sep": {
+    "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6 (SEP, 2024)",
+    "url": "https://educacionbasica.sep.gob.mx/wp-content/uploads/2024/06/Programa_Sintetico_Fase_6.pdf",
+    "campo": "Saberes y Pensamiento Científico", "materia": "Física", "grado": 2,
+    "tomado_de": "plantilla/biblioteca/curriculo.json (rama biblioteca/catalogo): textos oficiales sin cambios; relación tomada de la ficha docs/propuestas/prisma-espectroscopio.md",
+    "contenidos": [
+      { "id": "fis-9", "pagina": 67, "relacion": "principal", "contenido": "Composición del Universo y el Sistema Solar.",
+        "procesos": [{ "n": 2, "pagina": 67, "texto": "Indaga cómo se lleva a cabo la exploración de los cuerpos celestes, por medio de la detección y procesamiento de las ondas electromagnéticas que emiten.", "como": "Cada sustancia deja sus propias líneas: comparando el espectro con un catálogo se sabe de qué está hecha una fuente lejana sin tocarla." }] },
+      { "id": "fis-8", "pagina": 67, "relacion": "apoyo", "contenido": "Interacciones de la electricidad y el magnetismo.",
+        "procesos": [{ "n": 3, "pagina": 67, "texto": "Experimenta e interpreta el comportamiento de la luz como resultado de la interacción entre electricidad y magnetismo.", "como": "Se comparan los espectros de un foco de filamento, una lámpara ahorradora y un LED." }] },
+      { "id": "fis-7", "pagina": 67, "relacion": "apoyo", "contenido": "Saberes y prácticas para el aprovechamiento de energías y la sustentabilidad.",
+        "procesos": [{ "n": 4, "pagina": 67, "texto": "Realiza experimentos en donde se aproveche la energía del Sol ya sea considerando las propiedades de la luz (energía solar) o las de la materia (convección).", "como": "La luz del día se observa reflejada en una hoja blanca, nunca mirando al Sol." }] }
+    ]
+  },
+
+  "constantes": {
+    "rejilla": { "lineas_por_mm": 600, "d_nm": 1666.67, "fuente": "Eisco, manual del PH0595 (leído)", "cita": "If there are 600 lines/mm, then there are 1.66 x 10 -6 m between the slits." },
+    "rejilla_variante_cd": { "lineas_por_mm": 625, "d_nm": 1600, "fuente": "Science in School (leído); 625 = 1000 ÷ 1.6 (calculado)", "cita": "The grooves, which are spaced just 1.6 µm (1600 nm) apart, act as a grating." },
+    "rendija_recomendada_mm": { "valor": 0.2, "fuente": "Science in School (leído)", "cita": "A width of 0.2 mm seems to work well, but one can experiment." },
+    "largo_del_tubo_m": { "valor": 0.18, "verificar": true, "nota": "estimado" },
+    "escala_del_ocular_nm": { "valor": [400, 700], "fuente": "Eisco, manual del PH0595 (leído)", "cita": "The scale is marked 400-700 to denote the visible spectrum. The measure is in nanometers (nm).", "nota": "el tubo casero no la trae: la página la dibuja" },
+    "puntos_de_ajuste_nm": { "valor": [436, 546], "fuente": "Eisco, manual del PH0595 (leído)", "cita": "the bright purple line should coincide with 436 n m and the green line should coincide with 546 nm." },
+    "pose_de_uso_three": { "ejemplo": "apuntando a la ahorradora: tubo en position (−0.025, 0.117, 0.075) con rotation.y = +π/2", "regla": "para una lámpara en (x, 0, z): position = (x, 0.117, z + 0.195), rotation.y = +π/2 (la rendija, que es +x local, queda hacia la lámpara, a ≈ 8 cm)" }
+  },
+
+  "variables": [
+    { "id": "en_mano", "nombre": "Espectroscopio en la mano", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "objetivo", "nombre": "A dónde apunta", "tipo": "estado", "valores": ["nada", "foco", "ahorradora", "led", "hoja", "desconocida", "sol"], "inicial": "nada", "nota": "«sol» nunca se alcanza: la pieza lo impide (ver errores)" },
+    { "id": "encendida", "nombre": "Lámpara encendida", "tipo": "estado", "valores": ["ninguna", "foco", "ahorradora", "led"], "inicial": "ninguna", "nota": "una a la vez, para no mezclar luces" },
+    { "id": "abertura_mm", "nombre": "Abertura de la rendija", "unidad": "mm", "min": 0.1, "max": 3, "paso": 0.1, "inicial": 2, "nota": "en el .glb va a 0.2 mm" },
+    { "id": "giro_tapa", "nombre": "Giro de la tapa de la rendija", "unidad": "grados", "min": -90, "max": 90, "paso": 1, "inicial": 35, "nota": "0 = rendija paralela a las líneas de la rejilla (así va en el .glb)" },
+    { "id": "huella_en_rejilla", "nombre": "Huella en la rejilla", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "ojo_en_rejilla", "nombre": "Mirando por la rejilla", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "guardado", "nombre": "Espectro guardado para comparar", "tipo": "lista", "valores": ["foco", "ahorradora", "led", "hoja", "desconocida"], "inicial": [], "nota": "cada espectro guardado recuerda la abertura con que se tomó" },
+    { "id": "foco_guardado", "nombre": "El espectro del foco está guardado para comparar", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "el control «guardar_espectro» con objetivo == foco lo vuelve verdadero (a la vez agrega «foco» a guardado)" },
+    { "id": "ahorradora_guardada", "nombre": "El espectro de la ahorradora está guardado para comparar", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "el control «guardar_espectro» con objetivo == ahorradora lo vuelve verdadero (a la vez agrega «ahorradora» a guardado)" },
+    { "id": "aviso_leido", "nombre": "Se leyó el aviso de no apuntar al Sol ni a un láser", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar «Entendido» en ese aviso de la lista de «Antes» lo vuelve verdadero" },
+    { "id": "tubo_guardado", "nombre": "El espectroscopio está guardado con la rejilla tapada", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "dejar el tubo (espectroscopio_tubo) en su lugar de guardado con la rejilla tapada lo vuelve verdadero; tomarlo de nuevo, falso" }
+  ],
+  "derivadas": [
+    { "id": "rejilla", "formula": "d × sen(θ) = m × λ", "nota": "d = separación entre líneas (1666.67 nm con 600 líneas/mm; 1600 nm con 625), m = orden (1 para el espectro que se usa), λ = longitud de onda. El ángulo θ de cada línea va en resultado.muestras." },
+    { "id": "angulo", "unidad": "grados", "formula": "θ = arcsen(λ ÷ d)", "nota": "con 600 líneas/mm: 400 nm → 13.89°, 546 nm → 19.13°, 700 nm → 24.83°. El segundo orden empieza en 28.69°: no se encima con el primero. (El manual de Eisco da 13.75° para 400 nm porque redondea d a 1.66 × 10⁻⁶ m.)" },
+    { "id": "posicion_en_el_ocular", "formula": "x = (λ − 400) ÷ 300 sobre la escala de 400 a 700 nm (0 = violeta, 1 = rojo)", "nota": "simplificación: escala lineal en nm, como la del espectroscopio de fábrica" },
+    { "id": "ancho_de_linea_nm", "unidad": "nm", "formula": "Δλ ≈ d × cos(θ) × abertura ÷ largo_del_tubo   (≈ 8.7 × abertura_mm, con 600 líneas/mm y tubo de 0.18 m)", "nota": "con 0.2 mm: ≈ 1.7 nm (líneas finas); con 2 mm: ≈ 17 nm (las líneas se vuelven franjas anchas que se enciman). Calculado; el tubo es estimado.", "verificar": true },
+    { "id": "brillo", "formula": "proporcional a abertura_mm", "nota": "rendija muy cerrada: espectro limpio pero oscuro" },
+    { "id": "alineada", "formula": "abs(giro_tapa) <= 5", "nota": "si no, las líneas salen inclinadas y corridas: ancho extra ≈ 8.7 × 22 mm × sen(|giro_tapa|) nm (ilustrativo)", "verificar": true },
+    { "id": "espectro_visto", "formula": "resultado.muestras[objetivo], con cada línea ensanchada a ancho_de_linea_nm; si huella_en_rejilla, todo empañado (contraste a la mitad)" },
+    { "id": "comparacion_valida", "formula": "los dos espectros se tomaron con la misma abertura_mm (± 0.1), alineada y sin huella" },
+    { "id": "espectro_del_foco", "valores": ["continuo", "lineas_separadas", "solo_amarillo"], "formula": "continuo", "nota": "respuesta correcta del paso «que_ves» y sus opciones (una palabra cada una): continuo, todos los colores seguidos" },
+    { "id": "diferencia_foco_ahorradora", "valores": ["ahorradora_con_lineas", "foco_con_lineas", "son_iguales"], "formula": "ahorradora_con_lineas", "nota": "respuesta correcta del paso «comparar» y sus opciones (una palabra cada una): el de la ahorradora tiene líneas separadas" }
+  ],
+
+  "partes": [
+    { "nodo": "espectroscopio_tubo", "nombre": "Tubo", "para_que": "Deja entrar solo la luz de la rendija.", "como": "Se apunta a la fuente de luz.", "error": "Apuntarlo al Sol: daña la vista." },
+    { "nodo": "espectroscopio_tapa_rendija", "nombre": "Tapa de la rendija", "para_que": "Por su ranura entra una línea delgada de luz.", "como": "Gírala hasta que las líneas del espectro se vean derechas y finas.", "error": "Dejarla chueca: las líneas salen inclinadas y borrosas." },
+    { "nodo": "espectroscopio_navaja", "nombre": "Hoja de la rendija", "para_que": "Con la otra hoja forma la rendija: abre o cierra el paso de luz.", "como": "Acércala hasta dejar una ranura como un cabello (0.2 mm).", "error": "Rendija muy abierta: las líneas se vuelven franjas y se enciman." },
+    { "nodo": "espectroscopio_rejilla", "nombre": "Rejilla", "para_que": "Separa la luz en colores, igual que el prisma, en un tubo pequeño.", "como": "Se mira por ella hacia la rendija.", "error": "Tocarla con los dedos: se mancha." },
+    { "nodo": "espectroscopio_foco", "nombre": "Foco de filamento", "para_que": "Su alambre al rojo blanco da luz de todos los colores.", "como": "Enciéndelo y míralo con el espectroscopio.", "error": "Tocarlo encendido: quema." },
+    { "nodo": "espectroscopio_ahorradora", "nombre": "Lámpara ahorradora", "para_que": "Tiene vapor de mercurio: da líneas de color separadas.", "como": "Enciéndela, espera un minuto y compara con el foco.", "error": "Romperla: el tubo tiene mercurio." },
+    { "nodo": "espectroscopio_led", "nombre": "Foco LED", "para_que": "Da luz blanca con un pico azul.", "como": "Compáralo con los otros dos.", "error": "Creer que toda la luz blanca es igual: cada fuente tiene su espectro." },
+    { "nodo": "espectroscopio_hoja", "nombre": "Hoja blanca", "para_que": "Refleja la luz del día para poder observarla sin peligro.", "como": "Ponla donde le dé la luz de la ventana y apunta a la hoja.", "error": "Apuntar al cielo cerca del Sol en vez de a la hoja." }
+  ],
+
+  "controles": [
+    { "id": "tomar", "nodo": "espectroscopio_tubo", "variable": "en_mano", "gesto": "tocar el tubo para tomarlo; tocar la mesa para dejarlo", "alternativo": "botón «Tomar / Dejar»", "sonido": "cartón" },
+    { "id": "apuntar", "nodo": "espectroscopio_tubo", "variable": "objetivo", "gesto": "con el tubo en la mano, arrastrarlo hasta que la rendija quede frente a una fuente", "alternativo": "botones con el nombre de cada fuente, o teclas 1 a 4", "sonido": "ninguno", "vibra_ms": 10 },
+    { "id": "encender", "nodo": "espectroscopio_foco, espectroscopio_ahorradora, espectroscopio_led", "variable": "encendida", "gesto": "tocar la base de la lámpara", "alternativo": "botón «Encender» de cada lámpara", "sonido": "clic" },
+    { "id": "rendija", "nodo": "espectroscopio_navaja", "variable": "abertura_mm", "gesto": "arrastrar la hoja de metal para acercarla o alejarla de la otra", "alternativo": "deslizador «Rendija» o teclas A / S", "sonido": "roce de metal", "vibra_ms": 8 },
+    { "id": "alinear", "nodo": "espectroscopio_tapa_rendija", "variable": "giro_tapa", "gesto": "girar la tapa negra", "alternativo": "perilla «Alinear la rendija» o flechas ← →", "sonido": "cartón que gira; clic suave al quedar alineada", "vibra_ms": 12 },
+    { "id": "mirar", "nodo": "espectroscopio_rejilla", "variable": "ojo_en_rejilla", "gesto": "tocar el aro coral: la cámara entra a la vista del ocular", "alternativo": "botón «Mirar por el espectroscopio» o tecla M", "sonido": "ninguno" },
+    { "id": "guardar_espectro", "nodo": "—", "variable": "guardado", "gesto": "en la vista del ocular, tocar «Guardar» para ponerlo junto a otro", "alternativo": "tecla G" }
+  ],
+
+  "movimientos": [
+    { "nodo": "espectroscopio_tubo", "tipo": "tomar y apuntar", "eje_three": "libre (posición y rotation.y)", "pivote": "centro del tubo", "rango": "en la mesa: position (0, 0.0232, 0.105), rotation 0. En la mano: ver constantes.pose_de_uso_three", "topes": "no baja de la mesa; no se acerca a menos de 5 cm de una lámpara", "nota": "arrastra a la tapa, la hoja y la rejilla (son sus hijas). Nunca se inclina hacia arriba más de 30°: así no se puede apuntar al Sol." },
+    { "nodo": "espectroscopio_tapa_rendija", "tipo": "girar", "eje_three": "x (local: el eje del tubo)", "pivote": "eje del tubo, en la boca de la tapa", "rango": "rotation.x = giro_tapa en radianes, de −π/2 a +π/2", "topes": "± 90°", "encajes": "clic en 0° (alineada)", "nota": "en el .glb va en 0: rendija vertical con el tubo acostado" },
+    { "nodo": "espectroscopio_navaja", "tipo": "deslizar", "eje_three": "z (local)", "pivote": "orilla de la hoja que forma la rendija", "rango": "position.z = −0.0003 − (abertura_mm − 0.2) ÷ 1000   (de −0.0002 con 0.1 mm a −0.0031 con 3 mm)", "topes": "0.1 mm (casi toca a la hoja fija) y 3 mm", "nota": "la rendija va dibujada de 0.6 mm cuando el dato es 0.2 mm (engordada para que se vea)" },
+    { "nodo": "espectroscopio_rejilla", "tipo": "ninguno", "nota": "no se mueve. Tocar la película = huella (se pinta una mancha gris encima). Tocar el aro coral = mirar. Tipo de material «rejilla»: el kit le puede poner brillo tornasol que cambie con la cámara." },
+    { "nodo": "espectroscopio_foco", "tipo": "encender", "nota": "el material foco_filamento (tipo «luz») brilla; el vidrio toma un resplandor cálido" },
+    { "nodo": "espectroscopio_ahorradora", "tipo": "encender", "nota": "el material ahorradora_tubos se vuelve emisivo, blanco frío; tarda 1 s en llegar a su brillo" },
+    { "nodo": "espectroscopio_led", "tipo": "encender", "nota": "el material led_difusor se vuelve emisivo" },
+    { "nodo": "espectroscopio_hoja", "tipo": "ninguno", "nota": "tipo de material «pantalla»; con luz de día se aclara. Puede girarse sobre su pie (rotation.y) hacia la ventana." }
+  ],
+
+  "guia": [
+    { "id": "tomar", "texto": "Toma el espectroscopio por el tubo, sin tocar la rejilla.", "apunta": "espectroscopio_tubo", "se_cumple": "en_mano y huella_en_rejilla == false" },
+    { "id": "foco", "texto": "Enciende el foco de filamento y apúntale la rendija.", "apunta": "espectroscopio_foco", "se_cumple": "encendida == foco y objetivo == foco" },
+    { "id": "mirar", "texto": "Mira por la rejilla, del lado del aro coral.", "apunta": "espectroscopio_rejilla", "se_cumple": "ojo_en_rejilla" },
+    { "id": "cerrar", "texto": "Cierra la rendija hasta que quede como un cabello.", "apunta": "espectroscopio_navaja", "se_cumple": "abertura_mm <= 0.3" },
+    { "id": "alinear", "texto": "Gira la tapa hasta que el espectro se vea derecho.", "apunta": "espectroscopio_tapa_rendija", "se_cumple": "alineada" },
+    { "id": "que_ves", "texto": "¿Cómo es el espectro del foco?", "apunta": "espectroscopio_foco", "se_cumple": "respuesta == continuo", "pide_respuesta": true, "opciones": ["continuo", "lineas_separadas", "solo_amarillo"] },
+    { "id": "ahorradora", "texto": "Ahora mira la lámpara ahorradora y compara.", "apunta": "espectroscopio_ahorradora", "se_cumple": "encendida == ahorradora y objetivo == ahorradora y ojo_en_rejilla" },
+    { "id": "comparar", "texto": "Pon los dos espectros juntos. ¿En qué se distinguen?", "apunta": "espectroscopio_ahorradora", "se_cumple": "foco_guardado y ahorradora_guardada y respuesta == ahorradora_con_lineas", "pide_respuesta": true, "opciones": ["ahorradora_con_lineas", "foco_con_lineas", "son_iguales"] },
+    { "id": "dia", "texto": "Para la luz del día, apunta a la hoja blanca. Nunca al Sol.", "apunta": "espectroscopio_hoja", "se_cumple": "objetivo == hoja" },
+    { "id": "guardar", "texto": "Apaga las lámparas y guarda el espectroscopio sin tocar la rejilla.", "apunta": "espectroscopio_rejilla", "se_cumple": "encendida == ninguna y en_mano == false" }
+  ],
+
+  "cuidado": {
+    "antes": [
+      { "texto": "Revisa que la rejilla esté limpia, sin tocarla.", "se_cumple": "huella_en_rejilla == false" },
+      { "texto": "Nunca apuntes al Sol ni a un láser.", "se_cumple": "aviso_leido" }
+    ],
+    "despues": [
+      { "texto": "Apaga las lámparas y espera a que se enfríen.", "se_cumple": "encendida == ninguna" },
+      { "texto": "Guarda el espectroscopio con la rejilla tapada, sin tocarla.", "se_cumple": "tubo_guardado" }
+    ],
+    "seguridad": [
+      "Nunca mires al Sol con el espectroscopio ni a simple vista. La luz del día se observa reflejada en una hoja blanca.",
+      "Tampoco apuntes a un láser.",
+      "El foco de filamento quema: no lo toques encendido.",
+      "Si se rompe una lámpara ahorradora, avisa a tu maestra o maestro: tiene mercurio."
+    ],
+    "fuentes": "NASA, «Eclipse Safety» (leído): «Do NOT look at the Sun through a camera lens, telescope, binoculars, or any other optical device»; «without a special-purpose solar filter secured over the front of the optics will instantly cause severe eye injury.» Universidad de Cambridge, guía del espectrógrafo con CD (leído): «WARNING - NEVER point your spectrograph towards the sun or look at the sun with the naked eye - viewing the sun or reflections of the sun can seriously damage your eyes!». El aviso del mercurio de la ahorradora no tiene fuente leída.",
+    "verificar": true
+  },
+
+  "errores": [
+    { "id": "apuntar_al_sol", "cuando": "se intenta apuntar el tubo hacia la ventana o el cielo (objetivo = sol)", "consecuencia": "La pieza lo impide: el tubo no sube, la vista se cubre y aparece el aviso «Nunca mires al Sol con un instrumento: daña los ojos al instante. Usa la hoja blanca».", "sonido": "aviso grave", "se_corrige": "Apuntar a la hoja blanca iluminada por la ventana.", "fuente": "NASA, «Eclipse Safety» (leído)", "cita": "Do NOT look at the Sun through a camera lens, telescope, binoculars, or any other optical device" },
+    { "id": "dedo_en_la_rejilla", "cuando": "se toca la película de la rejilla (no el aro)", "consecuencia": "Queda una huella: el espectro se ve empañado hasta limpiarla.", "se_corrige": "Limpiarla con un paño suave, sin tallar, y tomar el tubo por el cartón.", "verificar": true },
+    { "id": "rendija_abierta", "cuando": "ojo_en_rejilla y abertura_mm > 0.5", "consecuencia": "Las líneas se vuelven franjas anchas que se enciman: la ahorradora parece casi continua y no se distingue del foco.", "se_corrige": "Cerrar la rendija a 0.2 mm." },
+    { "id": "rendija_chueca", "cuando": "ojo_en_rejilla y no alineada", "consecuencia": "Las líneas salen inclinadas y corridas.", "se_corrige": "Girar la tapa hasta que queden derechas." },
+    { "id": "distinta_abertura", "cuando": "se comparan dos espectros guardados con distinta abertura_mm", "consecuencia": "Las líneas no coinciden en ancho ni en lugar aparente y la identificación falla.", "se_corrige": "Volver a tomar los dos espectros con la misma abertura." },
+    { "id": "dos_luces", "cuando": "hay otra lámpara encendida o entra luz de la ventana por la rendija", "consecuencia": "Se mezclan dos espectros: aparecen líneas que no son de la fuente.", "se_corrige": "Encender una sola lámpara y acercar la rendija a ella." },
+    { "id": "lampara_apagada", "cuando": "objetivo es una lámpara y no está encendida", "consecuencia": "El ocular se ve negro.", "se_corrige": "Encender la lámpara." }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "espectro_visto", "como_se_lee": "Mira si los colores van seguidos (continuo) o en rayas separadas (líneas). Luego fíjate en qué lugar de la escala cae cada raya." },
+    "vistas": { "dibujo": "franja del ocular con escala de 400 a 700 nm, dibujada con este catálogo", "real": "foto propia de cada espectro, tomada con un espectroscopio casero (pendiente; ninguno se dibuja de memoria)" },
+    "idea_de_astronomia": {
+      "texto": "Cada sustancia deja sus propias líneas. Comparando las líneas de la luz de una estrella con las de un catálogo, se sabe de qué está hecha sin tocarla.",
+      "citas": [
+        { "fuente": "OpenStax, Astronomy 2e, 5.3 (leído)", "cita": "No two types of atoms or molecules give the same patterns." },
+        { "fuente": "OpenStax, Astronomy 2e, 5.3 (leído)", "cita": "each particular gas can absorb or emit only certain wavelengths of the light peculiar to that gas." },
+        { "fuente": "OpenStax, Astronomy 2e, 5.3 (leído)", "cita": "Similarly, we can use the presence of absorption and emission lines to analyze the composition of other stars" },
+        { "fuente": "NASA Science, «Visible Light» (leído)", "cita": "These patterns of lines within spectra act like fingerprints for atoms and molecules." }
+      ]
+    },
+    "nota_muestras": "nm en aire. `i` = intensidad relativa de la tabla «Strong Lines» de NIST (no comparable entre elementos). `a600` y `a625` = ángulo en grados del primer orden con 600 y 625 líneas/mm (calculado con d × sen θ = λ).",
+    "muestras": [
+      { "id": "foco", "nombre": "Foco de filamento", "nodo": "espectroscopio_foco", "tipo": "continuo", "que_se_ve": "Todos los colores seguidos, del violeta al rojo, sin rayas.", "bandas": [{ "de_nm": 400, "a_nm": 700, "forma": "sube suave hacia el rojo", "verificar": true }], "lineas": [], "fuente": "J. X. Zhu, «A CD spectrometer» (leído)", "cita": "Incandescent light is typical black body radiation, with continuous spectrum.", "cita_2": "A continuous spectrum (formed when a solid or very dense gas gives off radiation) is an array of all wavelengths" },
+      { "id": "ahorradora", "nombre": "Lámpara ahorradora (fluorescente compacta)", "nodo": "espectroscopio_ahorradora", "tipo": "líneas y bandas", "que_se_ve": "Rayas separadas: violeta, azul, verde muy brillante, amarillo y una roja-naranja, sobre un fondo tenue.", "elemento": "mercurio (más el polvo fluorescente del tubo)",
+        "lineas": [
+          { "nm": 404.656, "i": 400, "de": "mercurio", "a600": 14.05, "a625": 14.65 }, { "nm": 435.833, "i": 1000, "de": "mercurio", "a600": 15.16, "a625": 15.81 },
+          { "nm": 546.074, "i": 500, "de": "mercurio", "a600": 19.13, "a625": 19.96 }, { "nm": 576.96, "i": 50, "de": "mercurio", "a600": 20.25, "a625": 21.14 }, { "nm": 579.066, "i": 60, "de": "mercurio", "a600": 20.33, "a625": 21.22 }
+        ],
+        "bandas": [
+          { "pico_nm": 487.7, "de": "terbio (polvo fluorescente verde)", "fuente_dice": "~485 a 490" }, { "pico_nm": 542.4, "de": "terbio (polvo fluorescente verde)", "fuente_dice": "~543 a 544" },
+          { "pico_nm": 587.6, "de": "probable europio", "fuente_dice": "~587" }, { "pico_nm": 593.4, "de": "probable europio", "fuente_dice": "~593" }, { "pico_nm": 599.7, "de": "probable europio", "fuente_dice": "~598" },
+          { "pico_nm": 611.6, "de": "europio (polvo fluorescente rojo)", "fuente_dice": "~611" }, { "pico_nm": 631.1, "de": "probable europio", "fuente_dice": "~630" }
+        ],
+        "fuente": "líneas: NIST, «Strong Lines of Mercury» (leído); bandas: Wikimedia Commons, «Fluorescent lighting spectrum peaks labelled» (leído; medición de un usuario, ≈ 0.7 nm corrida y sin calibrar en intensidad)", "cita": "Therefore we see bright mercury spectrum lines, most obviously green 546nm, on a continuous backgroud.", "verificar": true },
+      { "id": "led", "nombre": "Foco LED blanco", "nodo": "espectroscopio_led", "tipo": "continuo con pico", "que_se_ve": "Colores seguidos, con el azul muy brillante, un hueco entre azul y verde y una banda ancha del verde al rojo.", "lineas": [],
+        "bandas": [{ "pico_nm": 465, "de": "el LED azul", "a600": 16.2, "a625": 16.9 }, { "valle_nm": 500, "a600": 17.46, "a625": 18.21 }, { "de_nm": 500, "a_nm": 700, "de": "el fósforo amarillo" }],
+        "fuente": "Wikipedia, «Light-emitting diode» (leído)", "cita": "Spectrum of a white LED showing blue light directly emitted by the GaN-based LED (peak at about 465 nm)", "cita_2": "the more broadband Stokes-shifted light emitted by the Ce3+:YAG phosphor, which emits at roughly 500–700 nm", "verificar": true },
+      { "id": "hoja", "nombre": "Luz del día (reflejada en la hoja blanca)", "nodo": "espectroscopio_hoja", "tipo": "continuo con líneas oscuras", "que_se_ve": "Todos los colores seguidos. Con la rendija muy fina se alcanzan a ver rayitas oscuras.",
+        "lineas_oscuras": [{ "nm": 656, "de": "hidrógeno" }, { "nm": 589, "de": "sodio" }, { "nm": 527, "de": "hierro" }, { "nm": 518, "de": "magnesio" }, { "nm": 486, "de": "hidrógeno" }, { "nm": 431, "de": "hierro y calcio" }],
+        "fuente": "líneas rotuladas: Science in School, «A fresh look at light» (leído); historia: OpenStax, Astronomy 2e, 5.3 (leído); absorción: NASA Science, «Visible Light» (leído)", "cita": "found about 600 such dark lines (missing colors), which led scientists to rule out the boundary hypothesis.", "cita_2": "Certain elements in the Sun's atmosphere absorb certain colors of light.", "nota": "con un espectroscopio casero las líneas oscuras apenas se notan", "verificar": true },
+      { "id": "hidrogeno", "nombre": "Hidrógeno", "tipo": "líneas", "para": "reto", "que_se_ve": "Una raya roja, una azul verdosa y dos violetas.",
+        "lineas": [{ "nm": 656.285, "i": 180, "a600": 23.19, "a625": 24.22 }, { "nm": 486.136, "i": 60, "a600": 16.96, "a625": 17.69 }, { "nm": 434.046, "i": 30, "a600": 15.1, "a625": 15.74 }, { "nm": 410.174, "i": 15, "a600": 14.25, "a625": 14.85 }], "fuente": "NIST, «Strong Lines of Hydrogen» (leído)" },
+      { "id": "sodio", "nombre": "Sodio", "tipo": "líneas", "para": "reto", "que_se_ve": "Una sola raya amarilla muy brillante (son dos, tan juntas que se ven como una).",
+        "lineas": [{ "nm": 588.995, "i": 1000, "a600": 20.7, "a625": 21.6 }, { "nm": 589.592, "i": 500, "a600": 20.72, "a625": 21.62 }], "fuente": "NIST, «Strong Lines of Sodium» (leído)", "nota": "es la luz de las lámparas anaranjadas de la calle y de la sal en la flama" },
+      { "id": "neon", "nombre": "Neón", "tipo": "líneas", "para": "reto", "que_se_ve": "Muchas rayas juntas del amarillo al rojo.",
+        "lineas": [{ "nm": 540.056, "i": 200, "a600": 18.91, "a625": 19.73 }, { "nm": 585.249, "i": 200, "a600": 20.56, "a625": 21.46 }, { "nm": 588.19, "i": 100, "a600": 20.67, "a625": 21.57 }, { "nm": 603.0, "i": 100, "a600": 21.21, "a625": 22.14 }, { "nm": 607.434, "i": 100, "a600": 21.37, "a625": 22.31 }, { "nm": 614.306, "i": 100, "a600": 21.63, "a625": 22.58 }, { "nm": 616.359, "i": 100, "a600": 21.7, "a625": 22.66 }, { "nm": 621.728, "i": 100, "a600": 21.9, "a625": 22.87 }, { "nm": 626.65, "i": 100, "a600": 22.09, "a625": 23.06 }, { "nm": 633.443, "i": 100, "a600": 22.34, "a625": 23.32 }, { "nm": 638.299, "i": 100, "a600": 22.52, "a625": 23.51 }, { "nm": 640.225, "i": 200, "a600": 22.59, "a625": 23.59 }, { "nm": 650.653, "i": 150, "a600": 22.98, "a625": 24.0 }, { "nm": 659.895, "i": 100, "a600": 23.32, "a625": 24.36 }, { "nm": 667.828, "i": 50, "a600": 23.62, "a625": 24.67 }, { "nm": 692.947, "i": 1000, "a600": 24.57, "a625": 25.66 }, { "nm": 703.241, "i": 800, "a600": 24.96, "a625": 26.07 }],
+        "fuente": "NIST, «Strong Lines of Neon» (leído)", "nota": "las de 692.9 y 703.2 nm son fuertes en la tabla pero el ojo casi no las ve: están en la orilla del rojo" },
+      { "id": "helio", "nombre": "Helio", "tipo": "líneas", "para": "reto", "que_se_ve": "Una raya amarilla fuerte, una roja, una verde y varias azules y violetas.",
+        "lineas": [{ "nm": 388.865, "i": 300, "a600": 13.49, "a625": 14.07, "nota": "fuera de la escala: ultravioleta cercano" }, { "nm": 402.619, "i": 50, "a600": 13.98, "a625": 14.57 }, { "nm": 447.148, "i": 200, "a600": 15.56, "a625": 16.23 }, { "nm": 471.315, "i": 30, "a600": 16.43, "a625": 17.13 }, { "nm": 492.193, "i": 20, "a600": 17.18, "a625": 17.92 }, { "nm": 501.568, "i": 100, "a600": 17.51, "a625": 18.27 }, { "nm": 587.562, "i": 500, "a600": 20.64, "a625": 21.54 }, { "nm": 667.815, "i": 200, "a600": 23.62, "a625": 24.67 }, { "nm": 706.518, "i": 100, "a600": 25.08, "a625": 26.2, "nota": "fuera de la escala de 400 a 700 nm" }],
+        "fuente": "NIST, «Strong Lines of Helium» (leído)" },
+      { "id": "mercurio", "nombre": "Mercurio", "tipo": "líneas", "para": "reto", "que_se_ve": "Violeta, azul, verde brillante y dos amarillas pegadas.",
+        "lineas": [{ "nm": 404.656, "i": 400, "a600": 14.05, "a625": 14.65 }, { "nm": 435.833, "i": 1000, "a600": 15.16, "a625": 15.81 }, { "nm": 546.074, "i": 500, "a600": 19.13, "a625": 19.96 }, { "nm": 576.96, "i": 50, "a600": 20.25, "a625": 21.14 }, { "nm": 579.066, "i": 60, "a600": 20.33, "a625": 21.22 }],
+        "fuente": "NIST, «Strong Lines of Mercury» (leído)", "nota": "es el gas de la lámpara ahorradora: por eso sus líneas coinciden" }
+    ],
+    "lecturas_reales": [
+      { "caso": "Lámpara fluorescente vista con el espectroscopio de fábrica", "lectura": "raya violeta en 436 nm y raya verde en 546 nm", "fuente": "Eisco, manual del PH0595 (leído)" }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "El espectro del foco de filamento es:", "opciones": ["Continuo: todos los colores seguidos", "De líneas separadas", "Solo amarillo"], "correcta": 0, "porque": "Un sólido muy caliente da luz de todos los colores." },
+      { "nivel": "secundaria", "pregunta": "En la lámpara ahorradora se ven rayas separadas porque:", "opciones": ["Está descompuesta", "Su luz sale de un gas (mercurio) y cada gas da sus propias líneas", "La rendija está sucia"], "correcta": 1, "porque": "Un gas solo emite ciertos colores: esas son sus líneas." },
+      { "nivel": "secundaria", "pregunta": "¿Cómo saben los astrónomos de qué está hecha una estrella?", "opciones": ["Traen una muestra", "Comparan las líneas de su espectro con las de cada sustancia", "Por su tamaño"], "correcta": 1, "porque": "Cada sustancia deja sus propias líneas, como una huella digital." },
+      { "nivel": "secundaria", "pregunta": "¿Cómo se observa la luz del día con el espectroscopio?", "opciones": ["Apuntando al Sol un instante", "Reflejada en una hoja blanca", "Con lentes oscuros, hacia el Sol"], "correcta": 1, "porque": "Nunca se mira al Sol con un instrumento: daña los ojos al instante." },
+      { "nivel": "secundaria", "pregunta": "Con la rendija muy abierta, las líneas:", "opciones": ["Se ven más finas", "Se vuelven franjas anchas y se enciman", "Desaparecen"], "correcta": 1, "porque": "Cada línea es una imagen de la rendija: ancha la rendija, ancha la línea." },
+      { "nivel": "secundaria", "pregunta": "¿Qué parte del espectroscopio hace el trabajo del prisma?", "opciones": ["El tubo", "La rendija", "La rejilla"], "correcta": 2, "porque": "La rejilla separa la luz en colores." },
+      { "nivel": "prepa", "pregunta": "Una rejilla tiene 600 líneas por milímetro. La separación entre líneas es de:", "opciones": ["600 nm", "1667 nm", "6000 nm"], "correcta": 1, "porque": "d = 1 mm ÷ 600 = 0.001667 mm = 1667 nm." },
+      { "nivel": "prepa", "pregunta": "Con esa rejilla, ¿a qué ángulo sale la línea verde del mercurio (546 nm) en el primer orden?", "opciones": ["≈ 19°", "≈ 33°", "≈ 55°"], "correcta": 0, "porque": "sen θ = 546 ÷ 1667 = 0.328, y θ ≈ 19.1°." },
+      { "nivel": "examen", "pregunta": "La serie de líneas visibles del hidrógeno (656, 486, 434 y 410 nm) se llama:", "opciones": ["Serie de Balmer", "Serie de Lyman", "Serie de Fraunhofer"], "correcta": 0, "porque": "La serie de Balmer cae en el visible.", "verificar": true },
+      { "nivel": "examen", "pregunta": "En un espectro de emisión, cada línea corresponde a:", "opciones": ["Una longitud de onda que el átomo emite", "Una mancha de la rejilla", "Un color que falta"], "correcta": 0, "porque": "El átomo solo emite ciertas longitudes de onda; las que faltan son de un espectro de absorción." }
+    ],
+    "retos": [
+      { "id": "fuente_desconocida", "nivel": "secundaria", "texto": "Identifica la fuente de luz desconocida comparando su espectro con los del catálogo.", "arranque": { "objetivo": "nada", "abertura_mm": 2, "giro_tapa": 35, "desconocida": "al azar entre hidrógeno, sodio, neón, helio y mercurio" }, "condiciones": ["elegir la sustancia correcta", "abertura_mm <= 0.3", "alineada", "huella_en_rejilla == false"], "tiempo_s": 120 },
+      { "id": "tres_lamparas", "nivel": "secundaria", "texto": "Sin ver cuál está encendida, di si la luz es de foco, de ahorradora o de LED.", "condiciones": ["3 aciertos seguidos", "una sola lámpara encendida cada vez"], "tiempo_s": 150 },
+      { "id": "medir_linea", "nivel": "prepa", "texto": "Mide la longitud de onda de la línea verde de la ahorradora y di de qué elemento es.", "condiciones": ["lectura entre 536 y 556 nm", "responde «mercurio»"], "tiempo_s": 180 }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Comparar fuentes: espectro continuo o de líneas; la idea de cómo se sabe de qué están hechos los astros.",
+    "prepa": "Rejilla de difracción: d × sen θ = m × λ; líneas de emisión y de absorción; longitud de onda de cada línea.",
+    "examen": "Espectro electromagnético, espectros atómicos, longitud de onda y frecuencia."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "errores por tipo (intentos de apuntar al Sol incluidos)", "abertura con que se tomó cada espectro", "aciertos al identificar fuentes", "tiempo del reto"] },
+
+  "fuentes": {
+    "datos": "../modelos/espectroscopio/datos.json (rejilla y escala: manual del Eisco PH0595, leído; rendija: Science in School y CMU, leídos; líneas: NIST, leído; bandas de la ahorradora: Wikimedia Commons, leído; LED: Wikipedia, leído; astronomía: OpenStax Astronomy 2e, leído; seguridad: NASA, leído)",
+    "pendientes": [
+      "Pedido al kit: tipos de material «luz» (filamento), «rejilla» (película tornasol) y «pantalla» (hoja). Hoy npr.js los pinta opacos.",
+      "Pedido al kit: vista 2D del ocular que dibuje continuo, líneas y bandas desde resultado.muestras, con ensanchamiento por la abertura y dos espectros lado a lado.",
+      "Pedido al kit: bloqueo de «apuntar al Sol» (tope de inclinación del tubo y aviso).",
+      "Las medidas del tubo, de las lámparas, de las bases y de la hoja son estimadas: ninguna guía leída da medidas. Medir el espectroscopio que arme la escuela.",
+      "Decidir con la escuela la rejilla: réplica de 600 líneas/mm (modelo) o trozo de CD (625 líneas/mm; por transmisión hay que quitarle la capa metálica: sin fuente leída).",
+      "Las bandas del polvo fluorescente vienen de una medición de un usuario de Wikipedia; el pico del LED (≈ 465 nm) de un pie de figura. Confirmar con fotos propias.",
+      "La forma del continuo del foco, el efecto de la huella y el ensanchamiento por rendija chueca son ilustrativos.",
+      "Los tubos de gas del reto (hidrógeno, sodio, neón, helio) no tienen pieza 3D: la página dibuja la «fuente desconocida».",
+      "Fotos reales de cada espectro (ninguno se dibuja de memoria)."
+    ]
+  }
+}

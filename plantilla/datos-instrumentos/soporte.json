@@ -1,0 +1,123 @@
+{
+  "esquema": 1,
+  "id": "soporte",
+  "nombre": "Soporte universal con anillo",
+  "nombre_corto": "Soporte",
+  "que_mide": "No mide: sostiene. Mantiene firme y a la altura correcta lo que se monta (embudo, vaso sobre la flama, termómetro).",
+  "modelo": {
+    "glb": "../modelos/soporte/soporte.glb",
+    "portada": "../modelos/soporte/portada.webp",
+    "raiz": "soporte",
+    "prefijo": "soporte_",
+    "investigacion": "../modelos/soporte/datos.json",
+    "referencia": "base de 16 × 23 cm y varilla de 60 cm (ficha leída); anillo de 60 mm de interior (fragmento)",
+    "colocacion": "el eje del anillo es x = z = 0: ahí se alinean el embudo, el vaso, el mechero y el termómetro; la varilla queda atrás (z = −0.110 en three.js)"
+  },
+
+  "variables": [
+    { "id": "altura_anillo", "nombre": "Altura del anillo", "unidad": "m", "min": 0.06, "max": 0.56, "paso": 0.001, "inicial": 0.24 },
+    { "id": "anillo_apretado", "nombre": "Mariposa del anillo apretada", "tipo": "estado", "valores": [true, false], "inicial": true },
+    { "id": "tela", "nombre": "Tela de alambre", "tipo": "estado", "valores": ["puesta", "quitada"], "inicial": "puesta", "nota": "puesta para calentar; quitada para sostener el embudo" },
+    { "id": "altura_pinza", "nombre": "Altura de la pinza", "unidad": "m", "min": 0.10, "max": 0.58, "paso": 0.001, "inicial": 0.46 },
+    { "id": "pinza_apretada", "nombre": "Mariposa de la pinza apretada", "tipo": "estado", "valores": [true, false], "inicial": true },
+    { "id": "pinza_visible", "nombre": "Se usa la pinza", "tipo": "estado", "valores": [false, true], "inicial": false, "nota": "solo en las prácticas con termómetro" },
+    { "id": "carga", "nombre": "Qué sostiene el anillo", "tipo": "estado", "valores": ["nada", "embudo", "vaso", "capsula"], "inicial": "nada" },
+    { "id": "revisado", "nombre": "Ya se revisó que la varilla esté firme", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar soporte_varilla (se ve que no baila en la base) lo vuelve verdadero" },
+    { "id": "anillo_sostenido", "nombre": "Una mano sostiene el anillo", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "mantener un dedo sobre soporte_anillo (o el botón «Sostener») lo vuelve verdadero; soltarlo, falso" },
+    { "id": "altura_pedida", "nombre": "Altura a la que se pide el anillo", "unidad": "m", "min": 0.06, "max": 0.56, "paso": 0.001, "inicial": null, "lo_cambia": "la pone la práctica o el reto en curso: altura_para_el_embudo (0.242) para filtrar o una dentro de altura_para_calentar para calentar; sin práctica queda vacía y el paso no se cumple solo" },
+    { "id": "frio", "nombre": "El anillo y la tela ya están fríos", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "calentar con el mechero bajo el anillo lo vuelve falso; vuelve a verdadero 2 minutos después de apagar (el mismo plazo del error tocar_caliente)" }
+  ],
+  "derivadas": [
+    { "id": "anillo_sobre_la_base", "formula": "verdadero", "nota": "siempre: el anillo queda sobre la base, no hacia afuera; si la página permite girarlo, fuera de la base el montaje se voltea" },
+    { "id": "altura_para_el_embudo", "unidad": "m", "formula": "0.242", "nota": "con el matraz de 132 mm: la punta del tallo queda 10 mm dentro de la boca" },
+    { "id": "altura_para_calentar", "formula": "entre 0.17 y 0.19: la tela queda a la altura de la punta del cono azul del mechero (137 mm + 27 mm de cono)" }
+  ],
+
+  "partes": [
+    { "nodo": "soporte_base", "nombre": "Base", "para_que": "Placa pesada de hierro: evita que el montaje se voltee.", "como": "Lo que cuelgas debe quedar encima de la base, no hacia afuera.", "error": "Girar el anillo hacia afuera de la base: el peso lo voltea." },
+    { "nodo": "soporte_varilla", "nombre": "Varilla", "para_que": "Barra vertical donde se sujetan anillos y pinzas.", "como": "Revisa que esté bien atornillada a la base antes de montar.", "error": "Usarla floja: todo el montaje baila." },
+    { "nodo": "soporte_anillo", "nombre": "Anillo", "para_que": "Aro de hierro que sostiene el embudo o la tela con el vaso.", "como": "Afloja la mariposa, súbelo o bájalo y vuelve a apretar.", "error": "Poner un vaso de vidrio directo sobre el anillo, sin tela." },
+    { "nodo": "soporte_mariposa", "nombre": "Tornillo de mariposa", "para_que": "Aprieta la nuez contra la varilla para fijar la altura.", "como": "Sostén el anillo con una mano mientras aflojas con la otra.", "error": "Aflojar sin sostener: el anillo cae de golpe con todo lo que carga." },
+    { "nodo": "soporte_tela", "nombre": "Tela de alambre", "para_que": "Reparte el calor de la flama; su centro blanco es de cerámica.", "como": "Va sobre el anillo, y el vaso encima, al centro.", "error": "Tocarla después de calentar: quema aunque no se vea roja." },
+    { "nodo": "soporte_pinza", "nombre": "Pinza", "para_que": "Sujeta el termómetro derecho, sin que toque el vaso.", "como": "Aprieta lo justo, por arriba de la escala.", "error": "Apretar de más: el vidrio se estrella." }
+  ],
+
+  "controles": [
+    { "id": "aflojar_anillo", "nodo": "soporte_mariposa", "variable": "anillo_apretado", "gesto": "girar la mariposa (media vuelta)", "alternativo": "botón «Aflojar / Apretar»", "sonido": "rosca y clic al apretar", "vibra_ms": 10 },
+    { "id": "mover_anillo", "nodo": "soporte_anillo", "variable": "altura_anillo", "gesto": "arrastrar hacia arriba o abajo (solo si está flojo)", "alternativo": "deslizador «Altura del anillo»", "sonido": "metal que roza" },
+    { "id": "tela", "nodo": "soporte_tela", "variable": "tela", "gesto": "arrastrarla para ponerla o quitarla", "alternativo": "botón", "sonido": "metal sobre metal" },
+    { "id": "aflojar_pinza", "nodo": "soporte_pinza_mariposa", "variable": "pinza_apretada", "gesto": "girar la mariposa", "alternativo": "botón", "sonido": "rosca" },
+    { "id": "mover_pinza", "nodo": "soporte_pinza", "variable": "altura_pinza", "gesto": "arrastrar hacia arriba o abajo (solo si está floja)", "alternativo": "deslizador «Altura de la pinza»", "sonido": "metal que roza" }
+  ],
+
+  "movimientos": [
+    { "nodo": "soporte_anillo", "tipo": "deslizar", "eje_three": "y", "pivote": "eje de la varilla, a la altura del anillo", "rango": "position.y = altura_anillo (0.06 a 0.56)", "topes": "el cubo de la base abajo, la pinza o la punta de la varilla arriba", "nota": "solo se mueve con la mariposa floja; arrastra a la tela y a lo que cargue" },
+    { "nodo": "soporte_mariposa", "tipo": "girar", "eje_three": "x (local)", "rango": "0 (apretada) a −π (floja, media vuelta)", "topes": "apretada: tope seco" },
+    { "nodo": "soporte_tela", "tipo": "quitar y poner", "eje_three": "y", "rango": "asentada sobre el aro (y local 0.0037) o fuera, sobre la mesa", "topes": "asienta en el aro" },
+    { "nodo": "soporte_pinza", "tipo": "deslizar", "eje_three": "y", "rango": "position.y = altura_pinza (0.10 a 0.58), siempre arriba del anillo", "topes": "el anillo abajo, la punta de la varilla arriba" },
+    { "nodo": "soporte_pinza_mariposa", "tipo": "girar", "eje_three": "x (local)", "rango": "0 (apretada) a −π (floja)" },
+    { "nodo": "soporte_anillo (si se suelta)", "tipo": "caer", "eje_three": "y", "rango": "cae por la varilla hasta el tope de abajo en 0.3 s", "nota": "consecuencia del error «aflojar sin sostener»" }
+  ],
+
+  "guia": [
+    { "id": "revisar", "texto": "Revisa que la varilla esté firme en la base.", "apunta": "soporte_varilla", "se_cumple": "revisado" },
+    { "id": "aflojar", "texto": "Sostén el anillo y afloja la mariposa.", "apunta": "soporte_mariposa", "se_cumple": "anillo_apretado == false y anillo_sostenido" },
+    { "id": "altura", "texto": "Lleva el anillo a la altura que necesitas.", "apunta": "soporte_anillo", "se_cumple": "altura_anillo == altura_pedida (± 0.005)" },
+    { "id": "apretar", "texto": "Aprieta la mariposa.", "apunta": "soporte_mariposa", "se_cumple": "anillo_apretado == true" }
+  ],
+
+  "cuidado": {
+    "antes": [ { "texto": "Varilla firme y mariposas apretadas.", "se_cumple": "revisado" } ],
+    "despues": [
+      { "texto": "Deja enfriar el anillo y la tela antes de tocarlos.", "se_cumple": "frio" },
+      { "texto": "Baja el anillo y guarda el soporte seco (el hierro se oxida).", "se_cumple": "altura_anillo < 0.15" }
+    ],
+    "seguridad": [
+      "El hierro caliente no cambia de color: no toques el anillo ni la tela después de calentar.",
+      "Lo que montes debe quedar sobre la base.",
+      "No cargues el soporte de la varilla con algo montado."
+    ]
+  },
+
+  "errores": [
+    { "id": "aflojar_sin_sostener", "cuando": "se afloja la mariposa sin sostener el anillo", "consecuencia": "El anillo cae por la varilla con lo que carga: el embudo se rompe o el vaso se derrama.", "sonido": "golpe metálico y vidrio", "se_corrige": "Sostener el anillo con una mano antes de aflojar." },
+    { "id": "sin_apretar", "cuando": "se monta algo con la mariposa floja", "consecuencia": "El anillo resbala poco a poco y el montaje queda chueco.", "se_corrige": "Apretar la mariposa antes de cargar." },
+    { "id": "vaso_sin_tela", "cuando": "se pone el vaso sobre el anillo sin la tela y se calienta", "consecuencia": "La flama pega en un solo punto del vidrio: el fondo se tizna y se estrella.", "sonido": "crujido de vidrio", "se_corrige": "Poner la tela de alambre." },
+    { "id": "embudo_con_tela", "cuando": "se intenta asentar el embudo con la tela puesta", "consecuencia": "El embudo no entra: queda acostado sobre la tela.", "se_corrige": "Quitar la tela para filtrar." },
+    { "id": "muy_alto_o_muy_bajo", "cuando": "se calienta con la tela a más de 60 mm de la boca del mechero o dentro del cono azul", "consecuencia": "Muy alto: tarda el triple en calentar. Muy bajo: la flama se ahoga y tizna la tela.", "se_corrige": "Dejar la tela a la altura de la punta del cono azul." },
+    { "id": "tocar_caliente", "cuando": "se toca el anillo o la tela antes de 2 minutos de apagar", "consecuencia": "La mano se retira sola y aparece el aviso de quemadura.", "sonido": "siseo corto", "se_corrige": "Esperar o usar pinzas." }
+  ],
+
+  "resultado": {
+    "lectura": { "como_se_lee": "No hay lectura: el resultado es un montaje firme, derecho y a la altura correcta." },
+    "vistas": { "dibujo": "los dos montajes: filtración (anillo sin tela, embudo, matraz) y calentamiento (anillo con tela, vaso, mechero)", "real": "fotos propias de los montajes en la escuela (pendiente)" },
+    "lecturas_reales": [
+      { "dato": "Filtración: anillo a 24 cm de la mesa con el matraz de 250 mL." },
+      { "dato": "Calentamiento: tela a 17–19 cm de la mesa con el mechero de 13.7 cm." }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Qué haces antes de aflojar la mariposa del anillo?", "opciones": ["Nada, solo aflojo", "Sostengo el anillo con la otra mano", "Quito la varilla"], "correcta": 1, "porque": "Si no, el anillo cae con todo lo que carga." },
+      { "nivel": "secundaria", "pregunta": "¿Para qué sirve la tela de alambre?", "opciones": ["Para colar líquidos", "Para repartir el calor de la flama bajo el vaso", "Para tapar el vaso"], "correcta": 1, "porque": "Así la flama no pega en un solo punto del vidrio." },
+      { "nivel": "secundaria", "pregunta": "¿Hacia dónde debe quedar el anillo?", "opciones": ["Sobre la base", "Hacia afuera de la base", "Da igual"], "correcta": 0, "porque": "El peso debe caer sobre la base para que no se voltee." }
+    ],
+    "retos": [
+      { "id": "montar_filtracion", "nivel": "secundaria", "texto": "Arma el montaje para filtrar: el tallo del embudo debe tocar la pared del matraz.", "condiciones": ["tela quitada", "anillo apretado", "tallo dentro de la boca del matraz y tocando la pared", "nada se cae"], "tiempo_s": 120, "usa": ["embudo", "matraz"] }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Armar un montaje firme para filtrar y para calentar.",
+    "prepa": "Montajes con pinzas (bureta, refrigerante).",
+    "examen": "Identificar el material y su uso."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "errores por tipo", "tiempo de armado"] },
+
+  "fuentes": {
+    "datos": "../modelos/soporte/datos.json (base y varilla leídas; anillo en fragmento; tela y pinza estimadas)",
+    "pendientes": ["Medir el soporte, el anillo y la tela de la escuela.", "Ver si la escuela usa anillo o tripié para calentar.", "Fotos reales de los montajes."]
+  }
+}

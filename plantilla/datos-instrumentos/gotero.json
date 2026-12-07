@@ -1,0 +1,104 @@
+{
+  "esquema": 1,
+  "id": "gotero",
+  "nombre": "Frasco gotero de 30 mL",
+  "nombre_corto": "Gotero",
+  "que_mide": "No mide con exactitud: guarda una sustancia y la entrega gota a gota (una gota ≈ 0.05 mL).",
+  "modelo": {
+    "glb": "../modelos/gotero/gotero.glb",
+    "portada": "../modelos/gotero/portada.webp",
+    "raiz": "gotero",
+    "prefijo": "gotero_",
+    "investigacion": "../modelos/gotero/datos.json",
+    "referencia": "frasco ámbar de 30 mL DIN 18, 78.8 × 33 mm (ficha leída); gotero estimado. Sin marca"
+  },
+
+  "contenido": {
+    "sustancias": "sustancias.json",
+    "inicial": null,
+    "liquido": { "nodo": "gotero_liquido", "como": "interior completo: se recorta con un plano horizontal al nivel; el color sale de la sustancia (a través del vidrio ámbar se ve más oscuro)" },
+    "solidos": [],
+    "nivel_por_volumen": { "unidad": ["mL", "m (y en three.js)"], "tabla": [[0, 0.0025], [5, 0.01074], [10, 0.01831], [15, 0.02588], [20, 0.03345], [25, 0.04102], [30, 0.04859]], "al_cuello_mL": 35 },
+    "gota": { "nodo": "gotero_gota", "como": "crece en la punta de la pipeta al apretar el bulbo, cae y desaparece al tocar la tira o el líquido" }
+  },
+
+  "variables": [
+    { "id": "volumen", "nombre": "Líquido en el frasco", "unidad": "mL", "min": 0, "max": 30, "paso": 0.05, "inicial": 20 },
+    { "id": "sustancia", "nombre": "Qué contiene", "tipo": "estado", "valores": "id de sustancias.json", "inicial": null },
+    { "id": "rotulo", "nombre": "Etiqueta escrita", "tipo": "estado", "valores": [true, false], "inicial": true },
+    { "id": "tapa", "nombre": "Dónde está el gotero", "tipo": "estado", "valores": ["cerrado", "afuera", "sobre_la_mesa"], "inicial": "cerrado" },
+    { "id": "apriete", "nombre": "Qué tanto se aprieta el bulbo", "unidad": "0 a 1", "min": 0, "max": 1, "inicial": 0 },
+    { "id": "en_la_pipeta_mL", "nombre": "Líquido dentro de la pipeta", "unidad": "mL", "min": 0, "max": 1, "inicial": 0 },
+    { "id": "pipeta_sucia_de", "nombre": "Última sustancia que tocó la pipeta", "tipo": "estado", "valores": "id de sustancias.json o null", "inicial": null },
+    { "id": "etiqueta_leida", "nombre": "Se leyó la etiqueta", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar la etiqueta de gotero_frasco la vuelve verdadera" },
+    { "id": "gotas_en_la_tira", "nombre": "Gotas que cayeron sobre la tira", "min": 0, "max": 20, "paso": 1, "inicial": 0, "lo_cambia": "cada gotero_gota que cae sobre la tira suma 1; un chorro (apretar de golpe) suma de una vez todas las gotas que había en la pipeta" },
+    { "id": "punta_toco", "nombre": "La punta tocó la tira u otro líquido", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar la tira u otro líquido con la punta de la pipeta la vuelve verdadera (error «tocar_con_la_punta»); enjuagar el gotero, falsa" }
+  ],
+  "derivadas": [
+    { "id": "gotas_que_salen", "formula": "apretar despacio: 1 gota (0.05 mL) por cada 0.1 de apriete; apretar de golpe (más de 0.5 en menos de 0.2 s): chorro de todo lo que hay en la pipeta" },
+    { "id": "carga", "formula": "al soltar el bulbo con la punta dentro del líquido, en_la_pipeta_mL sube hasta 1 mL" },
+    { "id": "contaminado", "formula": "pipeta_sucia_de distinta de la sustancia del frasco al volver a cerrar" }
+  ],
+
+  "partes": [
+    { "nodo": "gotero_frasco", "nombre": "Frasco ámbar", "para_que": "El vidrio oscuro protege de la luz a la sustancia.", "como": "Lee la etiqueta antes de abrirlo y déjalo siempre de pie.", "error": "Usar un frasco sin etiqueta: no sabes qué contiene." },
+    { "nodo": "gotero_tapa", "nombre": "Gotero", "para_que": "Tapa con una pipeta de vidrio: saca el líquido y lo entrega por gotas.", "como": "Sácalo derecho; nunca lo voltees con líquido adentro.", "error": "Dejarlo sobre la mesa: se ensucia y contamina el frasco al regresar." },
+    { "nodo": "gotero_bulbo", "nombre": "Bulbo de hule", "para_que": "Al apretarlo sale aire o líquido; al soltarlo, succiona.", "como": "Aprieta, mete la punta al líquido, suelta despacio. Para gotear, aprieta suave.", "error": "Apretar de golpe: sale un chorro en lugar de una gota." },
+    { "nodo": "gotero_gota", "nombre": "Gota", "para_que": "Es la cantidad que entrega: unas 20 gotas hacen 1 mL.", "como": "Déjala caer sin tocar la tira ni el otro recipiente con la punta.", "error": "Tocar otra sustancia con la punta: la llevas de regreso al frasco." }
+  ],
+
+  "controles": [
+    { "id": "destapar", "nodo": "gotero_tapa", "variable": "tapa", "gesto": "girar la tapa y arrastrar hacia arriba", "alternativo": "botón «Sacar el gotero»", "sonido": "rosca de plástico" },
+    { "id": "apretar", "nodo": "gotero_bulbo", "variable": "apriete", "gesto": "mantener apretado el bulbo (la presión del dedo o el tiempo dan el apriete)", "alternativo": "botones «Cargar» y «Una gota»", "sonido": "gota al caer" },
+    { "id": "llevar", "nodo": "gotero_tapa", "variable": "tapa", "gesto": "arrastrar el gotero sobre la tira o el vaso", "alternativo": "elegir el destino de una lista", "sonido": "ninguno" }
+  ],
+
+  "movimientos": [
+    { "nodo": "gotero_tapa", "tipo": "girar y deslizar", "eje_three": "y", "pivote": "eje del frasco, en la base de la tapa", "rango": "un giro de 1.5 vueltas afloja; después sube libre (position.y de 0.065 a ≥ 0.16 para que la pipeta salga del frasco)", "topes": "abajo, la rosca del cuello", "nota": "arrastra al bulbo y a la gota (son sus hijos)" },
+    { "nodo": "gotero_bulbo", "tipo": "escalar", "eje_three": "x, z", "pivote": "base del bulbo", "rango": "scale.x = scale.z = 1 − 0.45 × apriete (se angosta al apretar); regresa solo al soltar" },
+    { "nodo": "gotero_gota", "tipo": "crecer y caer", "eje_three": "y", "pivote": "punta de la pipeta", "rango": "escala de 0.2 a 1 mientras se forma (0.4 s), luego cae", "nota": "oculta cuando no gotea" },
+    { "nodo": "gotero_liquido", "tipo": "recortar", "eje_three": "y (del mundo)", "rango": "plano de corte según nivel_por_volumen", "topes": "0.0025 (fondo) y 0.060 (cuello)" }
+  ],
+
+  "guia": [
+    { "id": "leer", "texto": "Lee la etiqueta del frasco.", "apunta": "gotero_frasco", "se_cumple": "etiqueta_leida" },
+    { "id": "cargar", "texto": "Aprieta el bulbo, y suéltalo despacio con la punta dentro del líquido.", "apunta": "gotero_bulbo", "se_cumple": "en_la_pipeta_mL > 0.2" },
+    { "id": "gota", "texto": "Lleva el gotero sobre la tira y deja caer una sola gota.", "apunta": "gotero_gota", "se_cumple": "gotas_en_la_tira == 1 y no punta_toco" },
+    { "id": "cerrar", "texto": "Regresa el gotero a su frasco y ciérralo.", "apunta": "gotero_tapa", "se_cumple": "tapa == cerrado y no contaminado" }
+  ],
+
+  "cuidado": {
+    "antes": [ { "texto": "Frasco con etiqueta y de pie.", "se_cumple": "rotulo == true" } ],
+    "despues": [ { "texto": "Cada gotero regresa a SU frasco, bien cerrado.", "se_cumple": "tapa == cerrado" } ],
+    "seguridad": [ "No voltees el gotero con líquido: se va al bulbo y lo daña.", "No intercambies goteros entre frascos.", "No pruebes ni huelas de cerca lo que hay en los frascos." ]
+  },
+
+  "errores": [
+    { "id": "chorro", "cuando": "se aprieta de golpe", "consecuencia": "Sale un chorro: la tira se empapa, se corre el color y se desperdicia sustancia.", "sonido": "chorrito", "se_corrige": "Apretar suave, hasta que se forme una gota." },
+    { "id": "tocar_con_la_punta", "cuando": "la punta toca la tira u otro líquido", "consecuencia": "La punta se pinta del otro color; al regresar, el frasco queda contaminado (cambia su pH).", "se_corrige": "Enjuagar el gotero y no tocar nada con la punta." },
+    { "id": "gotero_cambiado", "cuando": "se cierra un frasco con el gotero de otro", "consecuencia": "Las dos sustancias se mezclan: las lecturas siguientes de ese frasco salen corridas.", "se_corrige": "Cada gotero a su frasco." },
+    { "id": "voltear", "cuando": "el gotero se inclina más de 90° con líquido adentro", "consecuencia": "El líquido corre hacia el bulbo y luego escurre sin control.", "se_corrige": "Mantenerlo con la punta hacia abajo." },
+    { "id": "sin_etiqueta", "cuando": "se usa un frasco con rotulo == false", "consecuencia": "La tabla de resultados queda con «¿?» en lugar del nombre: la medida no sirve.", "se_corrige": "Rotular antes de usar." },
+    { "id": "dejar_abierto", "cuando": "tapa == sobre_la_mesa durante 30 s", "nota": "por más de 30 s", "consecuencia": "La pipeta deja un charquito en la mesa y se le pega polvo.", "se_corrige": "Regresarlo al frasco en cuanto se usa." }
+  ],
+
+  "resultado": {
+    "lectura": { "como_se_lee": "Se cuentan las gotas: 20 gotas ≈ 1 mL." },
+    "vistas": { "dibujo": "gota formándose en la punta", "real": "foto propia (pendiente)" },
+    "muestras": "sustancias.json",
+    "lecturas_reales": [ { "dato": "1 gota ≈ 0.05 mL; 20 gotas ≈ 1 mL (convención; cambia con el gotero y el líquido)", "fuente": "Wikipedia, «Drop (unit)»", "verificar": true } ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Por qué el frasco es de vidrio oscuro?", "opciones": ["Para que se vea bonito", "Para proteger la sustancia de la luz", "Para que pese más"], "correcta": 1, "porque": "Algunas sustancias se descomponen con la luz." },
+      { "nivel": "secundaria", "pregunta": "Usaste el gotero del vinagre. ¿A dónde regresa?", "opciones": ["A cualquier frasco", "Al frasco del vinagre", "Se queda en la mesa"], "correcta": 1, "porque": "Si lo cambias de frasco, mezclas las sustancias." },
+      { "nivel": "secundaria", "pregunta": "Más o menos, ¿cuántas gotas hacen 1 mL?", "opciones": ["2", "20", "200"], "correcta": 1, "porque": "Una gota es de unos 0.05 mL." }
+    ],
+    "retos": []
+  },
+
+  "niveles": { "secundaria": "Sacar una gota sin contaminar.", "prepa": "Agregar un indicador gota a gota en una neutralización.", "examen": "Identificar el material y su uso." },
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["errores por tipo", "gotas usadas"] },
+  "fuentes": { "datos": "../modelos/gotero/datos.json (frasco: ficha leída; gotero estimado)", "pendientes": ["Medir el frasco gotero que use la escuela.", "Contar cuántas gotas de ese gotero hacen 1 mL."] }
+}

@@ -1,0 +1,1034 @@
+{
+  "esquema": 1,
+  "id": "balanza",
+  "nombre": "Balanza granataria de triple brazo",
+  "nombre_corto": "Balanza",
+  "que_mide": "Masa, en gramos (g)",
+  "modelo": {
+    "glb": "../modelos/balanza/balanza.glb",
+    "portada": "../modelos/balanza/portada.webp",
+    "raiz": "balanza",
+    "prefijo": "balanza_",
+    "investigacion": "../modelos/balanza/datos.json",
+    "referencia": "OHAUS Triple Beam 750-S0 (sin marca en el modelo)"
+  },
+  "variables": [
+    {
+      "id": "jinete_500",
+      "nombre": "Pesa de 500 g",
+      "unidad": "g",
+      "min": 0,
+      "max": 500,
+      "paso": 100,
+      "inicial": 0,
+      "encaja": true
+    },
+    {
+      "id": "jinete_100",
+      "nombre": "Pesa de 100 g",
+      "unidad": "g",
+      "min": 0,
+      "max": 100,
+      "paso": 10,
+      "inicial": 0,
+      "encaja": true
+    },
+    {
+      "id": "jinete_10",
+      "nombre": "Pesa de 10 g",
+      "unidad": "g",
+      "min": 0,
+      "max": 10,
+      "paso": 0.05,
+      "inicial": 0,
+      "encaja": false,
+      "nota": "se desliza libre; se lee a 0.1 g y se puede estimar media raya (0.05 g)"
+    },
+    {
+      "id": "cero",
+      "nombre": "Perilla de ajuste a cero",
+      "unidad": "g",
+      "min": -1.5,
+      "max": 1.5,
+      "paso": 0.02,
+      "inicial": 0,
+      "nota": "desajuste que suma o resta al equilibrio; el arranque normal es 0 (ajustada). En retos puede arrancar desajustada"
+    },
+    {
+      "id": "carga",
+      "nombre": "Masa sobre el platillo",
+      "unidad": "g",
+      "min": 0,
+      "max": 1100,
+      "inicial": 0,
+      "nota": "la suma de lo que hay en el platillo: masa_muestra + (18.4 g del vidrio de reloj si recipiente). Por arriba de 610 g la balanza ya no equilibra"
+    },
+    {
+      "id": "cargada",
+      "nombre": "La llevan cargada",
+      "tipo": "estado",
+      "valores": [
+        "guardada",
+        "en_mesa",
+        "bien",
+        "mal"
+      ],
+      "inicial": "en_mesa",
+      "nota": "guardada: en su lugar, a un lado de la mesa de trabajo; bien: la llevan de la base con las dos manos (dura lo que tarda el traslado); mal: la tomaron del platillo o del brazo",
+      "lo_cambia": "tocar la base la levanta bien y la lleva (de guardada a en_mesa, o de regreso); tocar el platillo o el brazo mientras está guardada la levanta mal"
+    },
+    {
+      "id": "muestra",
+      "nombre": "Qué hay en el platillo",
+      "tipo": "estado",
+      "valores": [
+        "ninguna",
+        "moneda_10",
+        "moneda_5",
+        "moneda_2",
+        "moneda_1",
+        "moneda_50c",
+        "piedra",
+        "sal",
+        "crisol_caliente",
+        "botella_1l"
+      ],
+      "inicial": "ninguna",
+      "lo_cambia": "arrastrar una muestra al platillo (o tocarla en la lista); tocarla en el platillo la quita"
+    },
+    {
+      "id": "masa_muestra",
+      "nombre": "Masa real de la muestra",
+      "unidad": "g",
+      "min": 0,
+      "max": 1100,
+      "inicial": 0,
+      "lo_cambia": "la pone la muestra elegida (masa_g de resultado.muestras); 0 sin muestra"
+    },
+    {
+      "id": "recipiente",
+      "nombre": "El vidrio de reloj está en el platillo",
+      "tipo": "estado",
+      "valores": [
+        false,
+        true
+      ],
+      "inicial": false,
+      "lo_cambia": "arrastrar el vidrio de reloj al platillo (o tocarlo en la lista); tocarlo en el platillo vacío lo quita"
+    },
+    {
+      "id": "requiere_recipiente",
+      "nombre": "La muestra es polvo o líquido",
+      "tipo": "estado",
+      "valores": [
+        false,
+        true
+      ],
+      "inicial": false,
+      "lo_cambia": "lo pone la muestra elegida (requiere_recipiente)"
+    },
+    {
+      "id": "caliente",
+      "nombre": "La muestra está caliente",
+      "tipo": "estado",
+      "valores": [
+        false,
+        true
+      ],
+      "inicial": false,
+      "lo_cambia": "lo pone la muestra elegida (caliente)"
+    },
+    {
+      "id": "platillo_limpio",
+      "nombre": "El platillo está limpio y seco",
+      "tipo": "estado",
+      "valores": [
+        false,
+        true
+      ],
+      "inicial": true,
+      "lo_cambia": "tocar el platillo vacío pasa el paño: verdadero. Quitar una muestra o poner polvo sin recipiente: falso"
+    },
+    {
+      "id": "cero_al_cargar",
+      "nombre": "Desajuste del cero cuando se puso la muestra",
+      "unidad": "g",
+      "min": -1.5,
+      "max": 1.5,
+      "inicial": 0,
+      "lo_cambia": "al poner una muestra toma el valor de cero en ese momento; al vaciar el platillo vuelve a 0"
+    },
+    {
+      "id": "fiel_quieto",
+      "nombre": "El fiel lleva 1 s sin moverse",
+      "tipo": "estado",
+      "valores": [
+        false,
+        true
+      ],
+      "inicial": true,
+      "lo_cambia": "lo calcula la página con la oscilación del brazo"
+    },
+    {
+      "id": "agarrado",
+      "nombre": "Qué control tiene la mano",
+      "tipo": "estado",
+      "valores": [
+        "nada",
+        "mover_500",
+        "mover_100",
+        "mover_10",
+        "girar_cero",
+        "poner_muestra"
+      ],
+      "inicial": "nada",
+      "lo_cambia": "el control que se está arrastrando; nada al soltar"
+    },
+    {
+      "id": "respondio",
+      "nombre": "Ya escribió la masa",
+      "tipo": "estado",
+      "valores": [
+        false,
+        true
+      ],
+      "inicial": false,
+      "lo_cambia": "verdadero al mandar una respuesta; falso al mover una pesa, la perilla o la muestra"
+    },
+    {
+      "id": "errores_de_cuidado",
+      "nombre": "Errores de cuidado en este intento",
+      "min": 0,
+      "max": 99,
+      "paso": 1,
+      "inicial": 0,
+      "lo_cambia": "sube 1 con cada error que cuenta (los de «errores» sin cuenta_como_error: false); vuelve a 0 al empezar un reto"
+    }
+  ],
+  "derivadas": [
+    {
+      "id": "lectura",
+      "unidad": "g",
+      "formula": "jinete_500 + jinete_100 + jinete_10",
+      "resolucion": 0.1
+    },
+    {
+      "id": "desequilibrio",
+      "unidad": "g",
+      "formula": "carga + cero - lectura",
+      "nota": "> 0: pesa más lo del platillo, el fiel sube; < 0: te pasaste, el fiel cae"
+    },
+    {
+      "id": "angulo_fiel",
+      "unidad": "grados",
+      "formula": "limitar(desequilibrio × 0.65, -1.3, 1.3)",
+      "nota": "0.65°/g es sugerido: 0.1 g mueve la punta ≈ 0.3 mm y con 2 g ya toca el tope. Llega al reposo con 2 o 3 oscilaciones cortas (amortiguación magnética, ≈ 2 s)"
+    },
+    {
+      "id": "en_cero",
+      "formula": "abs(desequilibrio) <= 0.05"
+    },
+    {
+      "id": "cero_ajustado",
+      "formula": "abs(cero) <= 0.05",
+      "nota": "el fiel marca cero con el platillo vacío y las pesas en 0"
+    },
+    {
+      "id": "en_muesca",
+      "formula": "jinete_500 == piso(jinete_500, 100) y jinete_100 == piso(jinete_100, 10)",
+      "nota": "las pesas de 500 g y de 100 g están asentadas en una muesca"
+    }
+  ],
+  "partes": [
+    {
+      "nodo": "balanza_platillo",
+      "nombre": "Platillo",
+      "para_que": "Aquí se pone lo que vas a pesar.",
+      "como": "Coloca el objeto en el centro, con cuidado.",
+      "error": "Poner polvos o líquidos directo en el platillo: lo manchan y lo corroen."
+    },
+    {
+      "nodo": "balanza_soporte_platillo",
+      "nombre": "Soporte del platillo",
+      "para_que": "Carga el platillo y pasa su peso al brazo.",
+      "como": "No se toca: sube y baja solo con el brazo.",
+      "error": "Cargar la balanza del platillo: se desajusta el soporte."
+    },
+    {
+      "nodo": "balanza_brazo",
+      "nombre": "Brazos graduados",
+      "para_que": "Tres reglas con escala: 500 g, 100 g y 10 g.",
+      "como": "Lee en cada brazo dónde quedó su pesa y suma las tres.",
+      "error": "Leer solo un brazo y olvidar sumar los otros dos."
+    },
+    {
+      "nodo": "balanza_jinete_500g",
+      "nombre": "Pesa de 500 g",
+      "para_que": "Mide de 100 en 100 gramos, hasta 500.",
+      "como": "Es la primera que se mueve: avanza muesca por muesca hasta que el fiel caiga y regresa una.",
+      "error": "Dejarla entre dos muescas: la lectura sale mal."
+    },
+    {
+      "nodo": "balanza_jinete_100g",
+      "nombre": "Pesa de 100 g",
+      "para_que": "Mide de 10 en 10 gramos, hasta 100.",
+      "como": "Se mueve después de la de 500 g, igual: hasta que el fiel caiga y regresa una muesca.",
+      "error": "Moverla antes que la de 500 g: das más vueltas para encontrar la masa."
+    },
+    {
+      "nodo": "balanza_jinete_10g",
+      "nombre": "Pesa de 10 g",
+      "para_que": "Mide los gramos y las décimas: cada raya vale 0.1 g.",
+      "como": "Deslízala despacio hasta que el fiel quede justo en el cero.",
+      "error": "Empujarla de golpe: te pasas y el fiel no se detiene en el cero."
+    },
+    {
+      "nodo": "balanza_tornillo_cero",
+      "nombre": "Perilla de ajuste a cero",
+      "para_que": "Deja la balanza en cero antes de pesar.",
+      "como": "Con el platillo vacío y las pesas en 0, gírala hasta que el fiel marque cero.",
+      "error": "Pesar sin ajustar el cero: todas las medidas salen corridas."
+    },
+    {
+      "nodo": "balanza_fiel",
+      "nombre": "Fiel",
+      "para_que": "Es la aguja que avisa si ya hay equilibrio.",
+      "como": "Míralo de frente, a la altura de tus ojos.",
+      "error": "Leer cuando todavía se mueve o verlo de lado."
+    },
+    {
+      "nodo": "balanza_escala_cero",
+      "nombre": "Marca de cero",
+      "para_que": "Es la raya donde debe quedar el fiel.",
+      "como": "Si el fiel queda arriba, falta masa en las pesas; si queda abajo, sobra.",
+      "error": "Dar por buena la medida con el fiel cerca, pero no en la raya."
+    },
+    {
+      "nodo": "balanza_amortiguador",
+      "nombre": "Amortiguador magnético",
+      "para_que": "Dos imanes frenan el brazo para que deje de oscilar pronto.",
+      "como": "Trabaja solo; mantenlo limpio y sin polvo.",
+      "error": "Acercarle clips o limaduras de hierro: se pegan a los imanes y estorban."
+    },
+    {
+      "nodo": "balanza_base",
+      "nombre": "Base",
+      "para_que": "Sostiene todo y mantiene firme la balanza.",
+      "como": "Cárgala de la base con las dos manos y ponla en una mesa plana.",
+      "error": "Usarla en una mesa inclinada o que se mueve."
+    }
+  ],
+  "controles": [
+    {
+      "id": "mover_500",
+      "nodo": "balanza_jinete_500g",
+      "variable": "jinete_500",
+      "gesto": "deslizar",
+      "alternativo": "botones − / + (100 g)",
+      "sonido": "clic de muesca",
+      "vibra_ms": 10
+    },
+    {
+      "id": "mover_100",
+      "nodo": "balanza_jinete_100g",
+      "variable": "jinete_100",
+      "gesto": "deslizar",
+      "alternativo": "botones − / + (10 g)",
+      "sonido": "clic de muesca",
+      "vibra_ms": 10
+    },
+    {
+      "id": "mover_10",
+      "nodo": "balanza_jinete_10g",
+      "variable": "jinete_10",
+      "gesto": "deslizar",
+      "alternativo": "deslizador fino y botones − / + (0.1 g)",
+      "sonido": "roce suave"
+    },
+    {
+      "id": "girar_cero",
+      "nodo": "balanza_tornillo_cero",
+      "variable": "cero",
+      "gesto": "girar",
+      "alternativo": "perilla",
+      "sonido": "rosca fina"
+    },
+    {
+      "id": "poner_muestra",
+      "nodo": "balanza_platillo",
+      "variable": "carga",
+      "gesto": "arrastrar la muestra al platillo (y quitarla)",
+      "alternativo": "lista de muestras",
+      "sonido": "golpe suave sobre metal"
+    },
+    {
+      "id": "cargar",
+      "nodo": "balanza_base",
+      "variable": "cargada",
+      "gesto": "tocar las dos zonas de la base",
+      "alternativo": "botón «Cargar de la base»"
+    }
+  ],
+  "movimientos": [
+    {
+      "nodo": "balanza_brazo",
+      "tipo": "girar",
+      "eje_three": "z (local)",
+      "pivote": "filo de la cuchilla central (origen del nodo)",
+      "rango": "± 1.3° (rotation.z = +ángulo → el fiel sube)",
+      "topes": "los dos pernos del poste, arriba y abajo del fiel",
+      "lo_mueve": "angulo_fiel (derivada); nunca la mano",
+      "arrastra": "fiel, tres pesas y perilla de cero (son sus hijos)"
+    },
+    {
+      "nodo": "balanza_soporte_platillo",
+      "tipo": "deslizar",
+      "eje_three": "y",
+      "rango": "position.y = 0.118 − 0.075 × sen(ángulo) → ± 1.7 mm",
+      "topes": "los del brazo",
+      "lo_mueve": "angulo_fiel",
+      "nota": "sube y baja derecho, sin inclinarse (el platillo es su hijo); la varilla corre dentro de la guía de la base"
+    },
+    {
+      "nodo": "balanza_jinete_500g",
+      "tipo": "deslizar",
+      "eje_three": "x (local del brazo)",
+      "rango": "position.x = 0.035 + 0.180 × (g / 500)",
+      "topes": "0 y 500 g",
+      "encajes": "6 muescas, cada 36 mm (0, 100 … 500 g)",
+      "nota": "al soltar cae a la muesca más cercana; a medio camino se levanta 1.3 mm para salir de la muesca"
+    },
+    {
+      "nodo": "balanza_jinete_100g",
+      "tipo": "deslizar",
+      "eje_three": "x (local del brazo)",
+      "rango": "position.x = 0.035 + 0.180 × (g / 100)",
+      "topes": "0 y 100 g",
+      "encajes": "11 muescas, cada 18 mm (0, 10 … 100 g)"
+    },
+    {
+      "nodo": "balanza_jinete_10g",
+      "tipo": "deslizar",
+      "eje_three": "x (local del brazo)",
+      "rango": "position.x = 0.035 + 0.180 × (g / 10)",
+      "topes": "0 y 10 g",
+      "encajes": "ninguno (1.8 mm por 0.1 g)"
+    },
+    {
+      "nodo": "balanza_tornillo_cero",
+      "tipo": "girar y deslizar",
+      "eje_three": "x (local del brazo)",
+      "rango": "position.x = −0.118 ± 0.005; una vuelta = 1 mm = 0.3 g (sugerido)",
+      "topes": "el extremo del brazo y la tuerca de la punta de la rosca"
+    },
+    {
+      "nodo": "balanza_platillo",
+      "tipo": "quitar y poner",
+      "eje_three": "y",
+      "rango": "se levanta del soporte para limpiarlo (≥ 30 mm) y regresa",
+      "topes": "asienta en la cabeza del soporte",
+      "nota": "nivel de cuidado; no es necesario para pesar"
+    },
+    {
+      "nodo": "balanza (raíz)",
+      "tipo": "cargar",
+      "rango": "se levanta 60 mm y se ladea hasta 12° si la toman mal",
+      "nota": "paso de cuidado «cargarla de la base»"
+    }
+  ],
+  "guia": [
+    {
+      "id": "mesa",
+      "titulo": "En la mesa",
+      "texto": "Pon la balanza en una mesa plana y firme.",
+      "apunta": "balanza_base",
+      "se_cumple": "cargada == en_mesa"
+    },
+    {
+      "id": "ceros",
+      "titulo": "Pesas a cero",
+      "texto": "Lleva las tres pesas a cero y deja el platillo vacío.",
+      "apunta": "balanza_jinete_500g",
+      "se_cumple": "lectura == 0 y carga == 0"
+    },
+    {
+      "id": "ajustar",
+      "titulo": "Ajustar el cero",
+      "texto": "Gira la perilla hasta que el fiel marque cero.",
+      "apunta": "balanza_tornillo_cero",
+      "se_cumple": "lectura == 0 y carga == 0 y en_cero"
+    },
+    {
+      "id": "poner",
+      "titulo": "Poner el objeto",
+      "texto": "Pon el objeto en el centro del platillo. El fiel sube.",
+      "apunta": "balanza_platillo",
+      "se_cumple": "carga > 0"
+    },
+    {
+      "id": "p500",
+      "titulo": "Pesa de 500 g",
+      "texto": "Mueve la pesa de 500 g muesca por muesca. Cuando el fiel caiga, regrésala una.",
+      "apunta": "balanza_jinete_500g",
+      "se_cumple": "jinete_500 == piso(carga, 100)"
+    },
+    {
+      "id": "p100",
+      "titulo": "Pesa de 100 g",
+      "texto": "Haz lo mismo con la pesa de 100 g.",
+      "apunta": "balanza_jinete_100g",
+      "se_cumple": "jinete_100 == piso(carga − jinete_500, 10)"
+    },
+    {
+      "id": "p10",
+      "titulo": "Pesa de 10 g",
+      "texto": "Desliza despacio la pesa de 10 g hasta que el fiel quede en el cero.",
+      "apunta": "balanza_jinete_10g",
+      "se_cumple": "en_cero durante 1 s"
+    },
+    {
+      "id": "leer",
+      "titulo": "Leer la masa",
+      "texto": "Suma los tres brazos. Esa es la masa.",
+      "apunta": "balanza_brazo",
+      "se_cumple": "respondio y respuesta == lectura (± 0.1 g)",
+      "pide_respuesta": true
+    },
+    {
+      "id": "guardar",
+      "titulo": "Quitar y regresar",
+      "texto": "Quita el objeto y regresa las tres pesas a cero.",
+      "apunta": "balanza_jinete_10g",
+      "se_cumple": "carga == 0 y lectura == 0"
+    }
+  ],
+  "cuidado": {
+    "antes": [
+      {
+        "id": "cargar",
+        "titulo": "Cargarla de la base",
+        "texto": "Cárgala de la base con las dos manos.",
+        "apunta": "balanza_base",
+        "se_cumple": "cargada == bien o cargada == en_mesa"
+      },
+      {
+        "id": "limpio",
+        "titulo": "Platillo limpio",
+        "texto": "Revisa que el platillo esté limpio y seco: pásale el paño.",
+        "apunta": "balanza_platillo",
+        "se_cumple": "platillo_limpio"
+      },
+      {
+        "id": "cero",
+        "titulo": "Ajustar el cero",
+        "texto": "Ajusta el cero.",
+        "apunta": "balanza_tornillo_cero",
+        "se_cumple": "carga == 0 y lectura == 0 y en_cero"
+      }
+    ],
+    "despues": [
+      {
+        "id": "pesas",
+        "titulo": "Pesas a cero",
+        "texto": "Regresa las tres pesas a cero.",
+        "apunta": "balanza_jinete_10g",
+        "se_cumple": "lectura == 0"
+      },
+      {
+        "id": "limpiar",
+        "titulo": "Limpiar el platillo",
+        "texto": "Limpia el platillo con un paño seco.",
+        "apunta": "balanza_platillo",
+        "se_cumple": "carga == 0 y platillo_limpio"
+      },
+      {
+        "id": "guardarla",
+        "titulo": "Guardarla",
+        "texto": "Guárdala en un lugar seco, sin nada encima del platillo.",
+        "apunta": "balanza_base",
+        "se_cumple": "carga == 0 y cargada == guardada"
+      }
+    ],
+    "seguridad": [
+      "Los polvos y líquidos se pesan en un recipiente (vidrio de reloj, vaso o papel para pesar), nunca directo en el platillo.",
+      "No peses objetos calientes: deja que se enfríen.",
+      "No pongas más de 610 g.",
+      "No la aceites: las cuchillas trabajan en seco."
+    ],
+    "fuentes": "Limpieza y no lubricar: manual OHAUS (F2). Recipiente, objetos calientes y cargarla de la base: buenas prácticas de laboratorio escolar (no están en el manual)."
+  },
+  "errores": [
+    {
+      "id": "sin_cero",
+      "cuando": "carga > 0 y abs(cero_al_cargar) > 0.05",
+      "consecuencia": "La medida sale corrida: al quitar el objeto, el fiel no regresa a la raya y la tarjeta muestra cuántos gramos de más o de menos.",
+      "sonido": "nota grave corta",
+      "se_corrige": "Vaciar el platillo, pesas en cero y girar la perilla.",
+      "nota_cuando": "se pone carga con cero ≠ 0 (el fiel no marcaba cero con el platillo vacío)",
+      "etiqueta": "Pesar sin ajustar el cero"
+    },
+    {
+      "id": "entre_muescas",
+      "cuando": "agarrado == nada y no en_muesca",
+      "consecuencia": "La pesa queda chueca sobre el brazo, el fiel brinca y la lectura no coincide con ningún número.",
+      "sonido": "golpe metálico seco",
+      "se_corrige": "Asentarla en la muesca hasta oír el clic.",
+      "nota_cuando": "se suelta la pesa de 500 g o de 100 g fuera de una muesca (modo sin encaje automático de los retos)",
+      "etiqueta": "Pesa fuera de su muesca"
+    },
+    {
+      "id": "se_paso",
+      "cuando": "desequilibrio < -0.05",
+      "consecuencia": "El fiel cae hasta el tope de abajo y golpea.",
+      "sonido": "golpe suave contra el tope",
+      "se_corrige": "Regresar la última pesa que se movió.",
+      "cuenta_como_error": false,
+      "nota": "es parte normal del método; solo cuenta como error si se da la respuesta así"
+    },
+    {
+      "id": "sobrecarga",
+      "cuando": "carga > 610",
+      "consecuencia": "El platillo baja hasta el tope y, aunque las tres pesas estén al máximo, el fiel se queda arriba.",
+      "sonido": "golpe contra el tope",
+      "se_corrige": "Quitar el objeto: pesa más de lo que mide esta balanza.",
+      "etiqueta": "Más de 610 g en el platillo"
+    },
+    {
+      "id": "directo_al_platillo",
+      "cuando": "carga > 0 y requiere_recipiente y no recipiente",
+      "consecuencia": "El polvo se riega y deja una mancha en el platillo; hay que limpiarlo antes de seguir.",
+      "sonido": "arena fina",
+      "se_corrige": "Limpiar con el paño y pesar dentro de un vidrio de reloj (se pesa primero el vidrio vacío).",
+      "nota_cuando": "se pone una muestra en polvo o líquida sin recipiente",
+      "etiqueta": "Polvo directo en el platillo"
+    },
+    {
+      "id": "caliente",
+      "cuando": "carga > 0 y caliente",
+      "consecuencia": "El aire caliente mueve el brazo: el fiel tiembla y no se detiene; la lectura cambia sola.",
+      "sonido": "siseo",
+      "se_corrige": "Dejar enfriar el objeto y volver a pesar.",
+      "nota_cuando": "se pone un objeto marcado como caliente",
+      "etiqueta": "Pesar un objeto caliente"
+    },
+    {
+      "id": "leer_moviendose",
+      "cuando": "respondio y no fiel_quieto",
+      "consecuencia": "La respuesta no se acepta y el fiel se resalta mientras oscila.",
+      "se_corrige": "Esperar a que el fiel se detenga.",
+      "nota_cuando": "se da la respuesta antes de que el fiel lleve 1 s quieto",
+      "etiqueta": "Leer con el fiel moviéndose"
+    },
+    {
+      "id": "mal_cargada",
+      "cuando": "cargada == mal",
+      "consecuencia": "La balanza se ladea, las pesas se corren y el cero se desajusta (cero toma un valor al azar entre ± 1 g).",
+      "sonido": "pesas que se deslizan",
+      "se_corrige": "Ponerla en la mesa y volver a ajustar el cero.",
+      "nota_cuando": "la toman del platillo o del brazo",
+      "etiqueta": "Cargarla del platillo o del brazo"
+    }
+  ],
+  "resultado": {
+    "lectura": {
+      "variable": "lectura",
+      "unidad": "g",
+      "decimales": 1,
+      "como_se_lee": "500 g + 100 g + 10 g. Ejemplo del modelo: 200 + 40 + 6.3 = 246.3 g."
+    },
+    "vistas": {
+      "dibujo": "acercamiento a los tres brazos con la suma armada paso a paso",
+      "real": "foto propia de una balanza de la escuela con una lectura puesta (pendiente)"
+    },
+    "muestras": [
+      {
+        "id": "moneda_10",
+        "nombre": "Moneda de $10",
+        "masa_g": 10.329,
+        "diametro_mm": 28,
+        "fuente": "Banco de México, ficha de la moneda de 10 pesos (familia C)",
+        "url": "https://www.banxico.org.mx/billetes-y-monedas/moneda-10-pesos-familia-c-cir.html"
+      },
+      {
+        "id": "moneda_5",
+        "nombre": "Moneda de $5",
+        "masa_g": 7.07,
+        "diametro_mm": 25.5,
+        "fuente": "Banco de México, ficha de la moneda de 5 pesos (familia C)",
+        "url": "https://www.banxico.org.mx/billetes-y-monedas/moneda-5-pesos-familia-c-circ.html"
+      },
+      {
+        "id": "moneda_2",
+        "nombre": "Moneda de $2",
+        "masa_g": 5.19,
+        "diametro_mm": 23,
+        "fuente": "Banco de México, ficha de la moneda de 2 pesos (familia C)",
+        "url": "https://www.banxico.org.mx/billetes-y-monedas/moneda-2-pesos-familia-c-circ.html"
+      },
+      {
+        "id": "moneda_1",
+        "nombre": "Moneda de $1",
+        "masa_g": 3.95,
+        "diametro_mm": 21,
+        "fuente": "Banco de México, ficha de la moneda de 1 peso (familia C)",
+        "url": "https://www.banxico.org.mx/billetes-y-monedas/moneda-1-peso-familia-c-circu.html"
+      },
+      {
+        "id": "moneda_50c",
+        "nombre": "Moneda de 50 centavos",
+        "masa_g": 3.103,
+        "diametro_mm": 17,
+        "fuente": "Banco de México, ficha de la moneda de 50 centavos (familia D)",
+        "url": "https://www.banxico.org.mx/billetes-y-monedas/moneda-50-centavos-familia-d-.html"
+      },
+      {
+        "id": "probeta_vacia",
+        "nombre": "Probeta de 100 mL vacía",
+        "masa_g": null,
+        "fuente": "pesar la de la escuela",
+        "verificar": true
+      },
+      {
+        "id": "probeta_50",
+        "nombre": "La misma probeta con 50 mL de agua",
+        "masa_g": null,
+        "nota": "probeta vacía + 50 g (1 mL de agua ≈ 1 g): enlaza con la probeta y con densidad",
+        "verificar": true
+      },
+      {
+        "id": "piedra",
+        "nombre": "Piedra de río",
+        "masa_g": 86.4,
+        "fuente": "valor de ejemplo; sustituir por la masa de una piedra real pesada en la escuela",
+        "verificar": true
+      },
+      {
+        "id": "sal",
+        "nombre": "Sal de mesa (polvo)",
+        "masa_g": 25,
+        "requiere_recipiente": true,
+        "fuente": "valor de ejemplo",
+        "verificar": true
+      },
+      {
+        "id": "crisol_caliente",
+        "nombre": "Crisol recién calentado",
+        "masa_g": 32.5,
+        "caliente": true,
+        "fuente": "valor de ejemplo",
+        "verificar": true
+      },
+      {
+        "id": "botella_1l",
+        "nombre": "Botella de agua de 1 L, llena",
+        "masa_g": 1030,
+        "fuente": "valor de ejemplo: 1000 g de agua + ≈ 30 g del envase; pesar una real",
+        "verificar": true,
+        "nota": "pasa de 610 g: sirve para ver la sobrecarga"
+      }
+    ],
+    "lecturas_reales": [
+      {
+        "pesas": [
+          200,
+          40,
+          6.3
+        ],
+        "lectura_g": 246.3
+      },
+      {
+        "pesas": [
+          0,
+          10,
+          0.3
+        ],
+        "lectura_g": 10.3,
+        "nota": "moneda de $10: 10.329 g se lee 10.3 g"
+      },
+      {
+        "pesas": [
+          0,
+          0,
+          7.1
+        ],
+        "lectura_g": 7.1,
+        "nota": "moneda de $5: 7.07 g se lee 7.1 g (entre 7.0 y 7.1, más cerca de 7.1)"
+      },
+      {
+        "pesas": [
+          500,
+          100,
+          10
+        ],
+        "lectura_g": 610,
+        "nota": "el máximo sin pesas adicionales"
+      }
+    ],
+    "nota_monedas": "Masas oficiales leídas en las fichas de Banxico (7 dic 2026). Desde diciembre de 2025 las de $1, $2 y $5 cambian el centro a acero recubierto de bronce; la ficha da un solo peso. Una moneda usada puede pesar unas décimas menos.",
+    "recipiente": {
+      "id": "vidrio_reloj",
+      "nombre": "Vidrio de reloj",
+      "masa_g": 18.4,
+      "diametro_mm": 75,
+      "fuente": "valor de ejemplo (el de la pregunta de prepa); pesar el de la escuela",
+      "verificar": true
+    }
+  },
+  "prueba": {
+    "preguntas": [
+      {
+        "nivel": "secundaria",
+        "pregunta": "¿Cuál pesa se mueve primero?",
+        "opciones": [
+          "La de 10 g",
+          "La de 500 g",
+          "La de 100 g"
+        ],
+        "correcta": 1,
+        "porque": "Se empieza por la más grande y se termina con la más fina."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "Las pesas marcan 300 g, 70 g y 4.6 g. ¿Cuál es la masa?",
+        "opciones": [
+          "374.6 g",
+          "377.6 g",
+          "34.6 g"
+        ],
+        "correcta": 0,
+        "porque": "Se suman los tres brazos: 300 + 70 + 4.6."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "¿Cuánto vale cada raya del brazo delantero?",
+        "opciones": [
+          "1 g",
+          "10 g",
+          "0.1 g"
+        ],
+        "correcta": 2,
+        "porque": "Entre dos números hay 10 rayas: cada una es una décima de gramo."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "El platillo está vacío y el fiel no marca cero. ¿Qué haces?",
+        "opciones": [
+          "Giro la perilla de ajuste",
+          "Muevo la pesa de 10 g",
+          "Peso así y luego resto"
+        ],
+        "correcta": 0,
+        "porque": "La perilla es para dejar la balanza en cero antes de pesar."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "Moviste la pesa de 100 g y el fiel cayó. ¿Qué sigue?",
+        "opciones": [
+          "Regresarla una muesca",
+          "Avanzarla otra muesca",
+          "Quitar el objeto"
+        ],
+        "correcta": 0,
+        "porque": "Si el fiel cae, te pasaste: esa muesca ya es más que la masa."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "¿Cómo pesas una cucharada de sal?",
+        "opciones": [
+          "Directo en el platillo",
+          "En la mano",
+          "En un recipiente que pesaste antes"
+        ],
+        "correcta": 2,
+        "porque": "Se pesa el recipiente vacío, luego con la sal, y se resta."
+      },
+      {
+        "nivel": "prepa",
+        "pregunta": "Un vidrio de reloj pesa 18.4 g; con sal, 43.9 g. ¿Cuánta sal hay?",
+        "opciones": [
+          "62.3 g",
+          "25.5 g",
+          "43.9 g"
+        ],
+        "correcta": 1,
+        "porque": "Masa de la sal = 43.9 − 18.4 = 25.5 g (pesada por diferencia)."
+      },
+      {
+        "nivel": "examen",
+        "pregunta": "¿Qué mide la balanza granataria?",
+        "opciones": [
+          "La masa, en gramos",
+          "El peso, en newtons",
+          "El volumen, en mililitros"
+        ],
+        "correcta": 0,
+        "porque": "Compara masas con una palanca; por eso mediría lo mismo en la Luna."
+      },
+      {
+        "nivel": "examen",
+        "pregunta": "Una piedra tiene masa de 86.4 g y volumen de 32 mL. ¿Cuál es su densidad?",
+        "opciones": [
+          "0.37 g/mL",
+          "2.7 g/mL",
+          "54.4 g/mL"
+        ],
+        "correcta": 1,
+        "porque": "Densidad = masa ÷ volumen = 86.4 ÷ 32 = 2.7 g/mL."
+      }
+    ],
+    "retos": [
+      {
+        "id": "moneda",
+        "nivel": "secundaria",
+        "texto": "Pesa la moneda de $10 y escribe su masa.",
+        "condiciones": [
+          {
+            "texto": "Pesar la moneda de $10",
+            "se_cumple": "muestra == moneda_10"
+          },
+          {
+            "texto": "El fiel en cero al responder",
+            "se_cumple": "en_cero"
+          },
+          {
+            "texto": "La respuesta coincide con la masa (± 0.1 g)",
+            "se_cumple": "respuesta == masa_muestra (± 0.1 g)"
+          },
+          {
+            "texto": "Sin errores de cuidado",
+            "se_cumple": "errores_de_cuidado == 0"
+          }
+        ],
+        "tiempo_s": 120,
+        "titulo": "Reto: pesa la moneda",
+        "arranque": {
+          "cero": 0
+        }
+      },
+      {
+        "id": "desajustada",
+        "nivel": "secundaria",
+        "texto": "Alguien movió la balanza. Déjala lista y pesa la piedra.",
+        "arranque": {
+          "cero": 0.8,
+          "jinete_100": 30,
+          "jinete_10": 6.2
+        },
+        "condiciones": [
+          {
+            "texto": "Pesar la piedra",
+            "se_cumple": "muestra == piedra"
+          },
+          {
+            "texto": "Ajustar el cero antes de poner la piedra",
+            "se_cumple": "abs(cero_al_cargar) <= 0.05"
+          },
+          {
+            "texto": "El fiel en cero al responder",
+            "se_cumple": "en_cero"
+          },
+          {
+            "texto": "La respuesta coincide con la masa (± 0.1 g)",
+            "se_cumple": "respuesta == masa_muestra (± 0.1 g)"
+          }
+        ],
+        "tiempo_s": 150,
+        "titulo": "Reto: alguien movió la balanza"
+      },
+      {
+        "id": "sal",
+        "nivel": "prepa",
+        "texto": "Pesa 25.0 g de sal sin ensuciar el platillo.",
+        "condiciones": [
+          {
+            "texto": "Usar el vidrio de reloj",
+            "se_cumple": "muestra == sal y recipiente"
+          },
+          {
+            "texto": "Restar la masa del vidrio",
+            "se_cumple": "respuesta == carga − 18.4 (± 0.1 g)"
+          },
+          {
+            "texto": "El resultado queda entre 24.9 y 25.1 g",
+            "se_cumple": "respuesta entre 24.9 y 25.1"
+          }
+        ],
+        "tiempo_s": 180,
+        "titulo": "Reto: pesar sal",
+        "nota": "la página todavía no deja servir sal de a poco: la muestra «sal» trae 25 g fijos"
+      },
+      {
+        "id": "densidad",
+        "nivel": "examen",
+        "texto": "Con la balanza y la probeta, calcula la densidad de la piedra.",
+        "condiciones": [
+          {
+            "texto": "Masa dentro de ± 0.1 g",
+            "se_cumple": "respuesta == masa_muestra (± 0.1 g)"
+          },
+          {
+            "texto": "Volumen dentro de ± 1 mL",
+            "se_cumple": "respuesta_volumen == 32 (± 1 mL)",
+            "verificar": true
+          },
+          {
+            "texto": "Densidad dentro de ± 0.1 g/mL",
+            "se_cumple": "respuesta_densidad == 2.7 (± 0.1)",
+            "verificar": true
+          }
+        ],
+        "tiempo_s": 300,
+        "usa": [
+          "probeta"
+        ],
+        "titulo": "Reto: densidad de la piedra",
+        "nota": "necesita la probeta en la misma escena (práctica de varias piezas): pendiente"
+      }
+    ]
+  },
+  "niveles": {
+    "secundaria": "Partes, ajustar el cero, pesar un sólido y sumar los tres brazos.",
+    "prepa": "Pesar por diferencia (recipiente), estimar media raya (± 0.05 g), pesas adicionales hasta 2610 g.",
+    "examen": "Masa contra peso, densidad = masa ÷ volumen con la probeta, cifras significativas."
+  },
+  "evidencia": {
+    "sin_datos_personales": true,
+    "cuenta": [
+      "pasos de la guía completados",
+      "errores por tipo (id de «errores»)",
+      "tiempo de cada reto",
+      "diferencia entre la respuesta y la masa real, en g (la página la guarda en «respuestas» de la sesión)"
+    ]
+  },
+  "fuentes": {
+    "datos": "../modelos/balanza/datos.json (cada dato con su fuente: ficha y manual OHAUS, ficha Velab)",
+    "pendientes": [
+      "Confirmar ancho y alto midiendo una balanza de la escuela.",
+      "Pesar en la escuela la probeta vacía y una piedra real.",
+      "Foto real de una lectura."
+    ]
+  },
+  "arranque_guia": {
+    "cargada": "guardada",
+    "cero": 0.4,
+    "jinete_100": 20,
+    "jinete_10": 3.5,
+    "platillo_limpio": false,
+    "nota": "Guíame arranca siempre igual: la balanza guardada, como la dejó el grupo anterior (pesas movidas, cero corrido y platillo con polvo)"
+  },
+  "orden_guiame": [
+    "cargar",
+    "mesa",
+    "limpio",
+    "ceros",
+    "ajustar",
+    "poner",
+    "p500",
+    "p100",
+    "p10",
+    "leer",
+    "guardar",
+    "limpiar",
+    "guardarla"
+  ]
+}

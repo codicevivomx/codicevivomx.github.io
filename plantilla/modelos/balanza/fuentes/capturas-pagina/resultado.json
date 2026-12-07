@@ -1,0 +1,342 @@
+{
+  "fecha": "2026-12-07T17:12:23.896Z",
+  "ok": 62,
+  "fallas": 0,
+  "res": [
+    {
+      "prueba": "balanza.json de la página = datos-instrumentos/balanza.json",
+      "ok": true
+    },
+    {
+      "prueba": "balanza.glb de la página = modelos/balanza/balanza.glb",
+      "ok": true
+    },
+    {
+      "prueba": "arranca desde la portada",
+      "ok": true
+    },
+    {
+      "prueba": "el kit entiende todo el archivo de datos",
+      "ok": true,
+      "faltan": [],
+      "sinEntender": []
+    },
+    {
+      "prueba": "estado inicial: en la mesa, vacía y en cero",
+      "ok": true
+    },
+    {
+      "prueba": "3D: arrastrar la pesa de 100 g (cae en una muesca)",
+      "ok": true,
+      "antes": 0,
+      "despues": 30,
+      "bajo": "balanza_jinete_100g",
+      "camara_quieta": true
+    },
+    {
+      "prueba": "3D: arrastrar la pesa de 500 g (cae en una muesca)",
+      "ok": true,
+      "antes": 0,
+      "despues": 200,
+      "bajo": "balanza_jinete_500g",
+      "camara_quieta": true
+    },
+    {
+      "prueba": "3D: arrastrar la pesa de 10 g (libre)",
+      "ok": true,
+      "antes": 0,
+      "despues": 1.8,
+      "bajo": "balanza_jinete_10g",
+      "camara_quieta": true
+    },
+    {
+      "prueba": "3D: girar la perilla de cero",
+      "ok": true,
+      "antes": 0,
+      "despues": 0.33,
+      "bajo": "balanza_tornillo_cero",
+      "camara_quieta": true
+    },
+    {
+      "prueba": "3D: arrastrar la piedra al platillo",
+      "ok": true,
+      "muestra": "piedra",
+      "bajo": null
+    },
+    {
+      "prueba": "con la piedra el fiel sube al tope",
+      "ok": true,
+      "ang": 1.3
+    },
+    {
+      "prueba": "3D: un toque a la piedra la regresa a la mesa (y el platillo queda con polvo)",
+      "ok": true
+    },
+    {
+      "prueba": "3D: tocar el platillo vacío pasa el paño",
+      "ok": true,
+      "bajo": "balanza_platillo"
+    },
+    {
+      "prueba": "3D: un toque al vidrio de reloj lo pone en el platillo (18.4 g)",
+      "ok": true,
+      "bajo": "vidrio_reloj",
+      "v": {
+        "x": 34,
+        "y": 532
+      },
+      "recipiente": true,
+      "carga": 18.4,
+      "aviso": ""
+    },
+    {
+      "prueba": "arrastrar fuera de los controles gira la cámara",
+      "ok": true,
+      "lib": [
+        30,
+        330
+      ]
+    },
+    {
+      "prueba": "al poner la moneda el fiel se mueve (no está quieto)",
+      "ok": true
+    },
+    {
+      "prueba": "se detiene solo en menos de 4 s",
+      "ok": true,
+      "ms": 2588
+    },
+    {
+      "prueba": "moneda de $10 (10.329 g) con 10 + 0.3: fiel en cero",
+      "ok": true,
+      "ang": 0.018849999999999947,
+      "deseq": 0.028999999999999915
+    },
+    {
+      "prueba": "una muesca de más: el fiel cae al tope de abajo",
+      "ok": true,
+      "ang": -1.3
+    },
+    {
+      "prueba": "0.1 g de menos: el fiel queda un poco arriba, fuera de la raya",
+      "ok": true,
+      "ang": 0.08385000000000087
+    },
+    {
+      "prueba": "error «sin_cero»: poner la muestra con el cero corrido",
+      "ok": true,
+      "aviso": "Pusiste el objeto sin ajustar el cero: la medida saldrá corrida 0.5 g. Vacía el platillo, pesas en cero y gira la perilla."
+    },
+    {
+      "prueba": "error «directo_al_platillo»: la sal se riega y mancha",
+      "ok": true
+    },
+    {
+      "prueba": "sal en el vidrio de reloj: sin error y pesa 25 + 18.4 g",
+      "ok": true
+    },
+    {
+      "prueba": "error «caliente»: el fiel tiembla y no se detiene",
+      "ok": true
+    },
+    {
+      "prueba": "error «sobrecarga»: con las tres pesas al máximo el fiel sigue arriba",
+      "ok": true
+    },
+    {
+      "prueba": "error «leer_moviendose»: no acepta la respuesta con el fiel oscilando",
+      "ok": true
+    },
+    {
+      "prueba": "con el fiel quieto sí la acepta",
+      "ok": true,
+      "aviso": "¡Bien! La masa es 10.3 g."
+    },
+    {
+      "prueba": "error «entre_muescas»: sin encaje, la pesa se queda chueca en 34 g",
+      "ok": true
+    },
+    {
+      "prueba": "cerca de la muesca sí cae (31 → 30 g)",
+      "ok": true
+    },
+    {
+      "prueba": "3D: tocar la base (vacía y en ceros) la guarda",
+      "ok": true,
+      "bajo": null,
+      "cargada": "guardada"
+    },
+    {
+      "prueba": "error «mal_cargada»: del platillo se ladea, las pesas se corren y el cero se mueve",
+      "ok": true,
+      "cero": 0.8
+    },
+    {
+      "prueba": "3D: de la base regresa a la mesa",
+      "ok": true,
+      "bajo": null
+    },
+    {
+      "prueba": "Guíame arranca con la balanza guardada y desajustada",
+      "ok": true,
+      "activa": true,
+      "paso": 0,
+      "de": 13,
+      "id": "cargar",
+      "control": "cargar"
+    },
+    {
+      "prueba": "Guíame resalta el control del paso (perilla de cero)",
+      "ok": true,
+      "activa": true,
+      "paso": 4,
+      "de": 13,
+      "id": "ajustar",
+      "control": "girar_cero"
+    },
+    {
+      "prueba": "«en_cero durante 1 s» no se cumple antes de equilibrar",
+      "ok": true
+    },
+    {
+      "prueba": "Guíame completa con el archivo de datos (13 de 13)",
+      "ok": true,
+      "activa": true,
+      "paso": 13,
+      "de": 13,
+      "id": null,
+      "control": null
+    },
+    {
+      "prueba": "pasos contados en la evidencia",
+      "ok": true,
+      "pasos": 13
+    },
+    {
+      "prueba": "perilla del kit: mover_10",
+      "ok": true,
+      "antes": 7.1,
+      "despues": 9.3
+    },
+    {
+      "prueba": "perilla del kit: girar_cero",
+      "ok": true,
+      "antes": 0,
+      "despues": 0.33
+    },
+    {
+      "prueba": "botón + de la pesa de 100 g: una muesca",
+      "ok": true
+    },
+    {
+      "prueba": "teclado en la perilla de la pesa de 10 g",
+      "ok": true,
+      "antes": 9,
+      "despues": 9.3
+    },
+    {
+      "prueba": "arrastrar la pesa de 100 g en el dibujo",
+      "ok": true,
+      "j": 40
+    },
+    {
+      "prueba": "arrastrar en la lupa mueve fino la pesa de 10 g",
+      "ok": true,
+      "antes": 3,
+      "despues": 3.25
+    },
+    {
+      "prueba": "el lector de pantalla recibe la lectura",
+      "ok": true
+    },
+    {
+      "prueba": "lectura real del archivo de datos (246.3 g)",
+      "ok": true
+    },
+    {
+      "prueba": "lista de muestras: vacío, vidrio de reloj y 9 muestras, sin decir la masa",
+      "ok": true
+    },
+    {
+      "prueba": "elegir en la lista pone la muestra",
+      "ok": true
+    },
+    {
+      "prueba": "regresa a la vista normal",
+      "ok": true
+    },
+    {
+      "prueba": "ficha de la pesa de 10 g",
+      "ok": true
+    },
+    {
+      "prueba": "Conocer: tocar el platillo abre su ficha (no pasa el paño ni mueve nada)",
+      "ok": true,
+      "sel": "balanza_platillo"
+    },
+    {
+      "prueba": "recorrido llega a la última parte",
+      "ok": true
+    },
+    {
+      "prueba": "examen: todas bien",
+      "ok": true,
+      "ex": {
+        "bien": 6,
+        "de": 6
+      }
+    },
+    {
+      "prueba": "reto 1 (moneda) activo, sin encaje automático",
+      "ok": true
+    },
+    {
+      "prueba": "reto de la moneda logrado al responder 10.3 g",
+      "ok": true,
+      "retos1": [
+        {
+          "ok": true,
+          "ms": 3787,
+          "motivo": "logrado"
+        }
+      ]
+    },
+    {
+      "prueba": "al lograrlo, el siguiente reto es «desajustada»",
+      "ok": true
+    },
+    {
+      "prueba": "reto 2 empieza con el cero corrido y las pesas movidas",
+      "ok": true
+    },
+    {
+      "prueba": "reto «desajustada» sin ajustar el cero: no se logra y dice qué faltó",
+      "ok": true,
+      "texto": "Faltó: ajustar el cero antes de poner la piedra."
+    },
+    {
+      "prueba": "reto «desajustada» bien hecho: logrado",
+      "ok": true
+    },
+    {
+      "prueba": "resumen con los errores del archivo de datos y las respuestas",
+      "ok": true,
+      "txt": "Tiempo de la sesiónmenos de 1 minPasos de Guíame completados0Pesar sin ajustar el cero1Pesa fuera de su muesca0Más de 610 g en el platillo0Polvo directo en el platillo0Pesar un objeto caliente0Leer con el fiel moviéndose0Cargarla del platillo o del brazo0Preguntas contestadas bien6 de 6Último examen (6 preguntas)6 de 6Retos: intentos / logrados3 / 2Mejor tiempo del reto0:04Respuestas escritas / di"
+    },
+    {
+      "prueba": "compu: arrastrar la pesa de 10 g con el mouse",
+      "ok": true,
+      "j": 2.35
+    },
+    {
+      "prueba": "compu: la tarjeta de Guíame no tapa la balanza guardada",
+      "ok": true
+    },
+    {
+      "prueba": "sin errores en la consola",
+      "ok": true,
+      "consola": [],
+      "pagina": "[]"
+    }
+  ]
+}
