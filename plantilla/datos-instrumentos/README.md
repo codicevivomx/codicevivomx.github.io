@@ -39,6 +39,23 @@ Convenciones:
   colores del prisma, filamento), `pantalla` (cartulina que recibe la luz) y `rejilla` (película del espectroscopio).
   `npr.js` todavía no los conoce y los pinta opacos.
 
+## Condiciones que evalúa el kit
+
+Todo `se_cumple` de `guia.pasos`, `cuidado.antes` y `cuidado.despues` está en la gramática de
+`plantilla/interactivos/kit/condicion.js` (y, o, no, comparaciones, `entre a y b`, `(± t)`, `durante N s`) y solo
+usa ids declarados. Lo comprueba `node plantilla/datos-instrumentos/revisar-condiciones.mjs <carpeta del kit> [ids]`.
+
+| Clave nueva | Dónde | Qué es |
+|---|---|---|
+| `lo_cambia` | variable | qué control o acción de la página la mueve (las que no tienen control propio) |
+| `la_calcula: "pagina"` | derivada | no tiene fórmula en la gramática: la pone la página |
+| `id`, `titulo`, `opciones` | paso | `opciones`: valores que puede tomar `respuesta` en ese paso |
+| `orden_guiame` | `guia` | ids de pasos de cuidado y de guía en el orden real de uso |
+| `arranque_guia` | `guia` | estado con el que empieza Guíame |
+| `etiqueta` | error | nombre corto para el resumen de la sesión |
+| `{ texto, se_cumple }` | `retos[].condiciones` | condición de reto que el kit puede evaluar (las de solo texto las pone la página) |
+| `resultado.recipiente` | balanza | el vidrio de reloj y su masa |
+
 ## Líquidos y sólidos (`sustancias.json`)
 
 Los recipientes no cambian de modelo al cambiar de contenido. Cada uno trae un nodo `<id>_liquido` con su interior

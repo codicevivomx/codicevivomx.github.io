@@ -87,6 +87,11 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - Investigación con fuente en `plantilla/modelos/<id>/datos.json`; datos del estándar y movimientos en
   `plantilla/datos-instrumentos/<id>.json`; sustancias en `sustancias.json`; dos prácticas con contenidos SEP en
   `plantilla/datos-instrumentos/practicas/` (separar una mezcla —ya con cápsula, tripié y pinzas—, medir el pH).
+- **Quinto encargo (7 dic):** los 242 pasos de Guíame y de cuidado de las 21 piezas ya los evalúa el kit (revisor:
+  `plantilla/datos-instrumentos/revisar-condiciones.mjs`, 0 fallas); circuito con foco #1533 de 0.15 A y LED para la
+  conductividad; **balanza armada con el kit** en `plantilla/interactivos/balanza/` (suite 62 de 62, arranque 2.8 s
+  y 458 KB en cel lento simulado). La página necesita `kit/` y `microscopio-demo/` de la rama `demo/microscopio`:
+  corre al unir las ramas. Sin probar en teléfono real.
 - Pendiente: aprobación de Gato con las capturas, medir el material real de la escuela, copiar los colores de la
   carta de pH del envase (los del modelo no son de un fabricante) y armarlas con el kit cuando A lo extraiga.
 

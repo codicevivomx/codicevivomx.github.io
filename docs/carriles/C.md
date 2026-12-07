@@ -4,14 +4,16 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 - **Rama:** `instrumentos/piezas` (desde main)
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-C`
-- **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/` · puerto 8003
-- **Encargo actual:** cuarto encargo de noche terminado (7 dic): cápsula, tripié y pinzas para evaporar (con la
-  práctica de separación ajustada y la arena corregida), prisma, espectroscopio, multímetro con circuito sencillo,
-  prensa hidráulica de jeringas y dinamómetro
-- **Estado:** 21 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas. Un commit por
-  pieza, **sin push**. Falta la aprobación de Gato (capturas en cada `capturas/`) y confirmar lo marcado como
-  pendiente. Nada se ha probado cargado en la página
-- **Pedidos al núcleo:** ver «Lo que el kit tendrá que ofrecer». Ninguno bloquea
+- **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/`; y, por encargo, la página `plantilla/interactivos/balanza/` · puerto 8003
+- **Encargo actual:** quinto encargo terminado (7 dic), tres fases con un commit cada una: (1) los pasos de Guíame y
+  de cuidado de las 21 piezas en la gramática del kit, (2) circuito con foco de 0.15 A y LED para la conductividad,
+  (3) la balanza armada con el kit. Detalle en «Quinto encargo»
+- **Estado:** 21 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **1 página
+  armada con el kit (balanza)**. Todo **sin push**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
+- **Depende de:** la rama `demo/microscopio` (kit y cáscara del carril A). La página de la balanza importa
+  `../kit/` y `../microscopio-demo/`, que **no están en esta rama**: funciona cuando Gato una las dos ramas. No se
+  hizo el merge aquí (no le toca al carril C); se probó contra una copia de solo lectura de esa rama
+- **Pedidos al núcleo:** ver «Qué le faltó al kit» y «Lo que el kit tendrá que ofrecer». Ninguno bloquea
 
 ## Qué quedó listo
 
@@ -253,3 +255,64 @@ Ejes en three.js (Y arriba). El pivote es el origen del nodo.
 35. **Circuito como grafo:** saber si el lazo está cerrado y calcular voltaje y corriente en cada componente
     (ley de Ohm en serie) a partir de `circuito.json`; el multímetro lee de ahí según perilla y bornes.
 36. **Trazo de rayos en 2D** (Snell en las dos caras del prisma y reflexión total) para redibujar haz, abanico y mancha.
+## Quinto encargo (7 dic)
+
+### Fase 1 · pasos que el kit evalúa
+- El encargo decía 30 pasos; en texto libre había 104, en las 21 piezas. Ya están los 242 pasos (`guia.pasos`,
+  `cuidado.antes`, `cuidado.despues`) en la gramática de `kit/condicion.js`, con las variables y derivadas que usan
+  declaradas y con `lo_cambia` (qué control o acción las mueve).
+- **Revisor:** `node plantilla/datos-instrumentos/revisar-condiciones.mjs <carpeta del kit> [ids]` compila cada
+  condición con el kit y comprueba que solo use ids declarados. Hoy: 242 pasos, 0 fallas.
+- **Sigue en texto libre** (lo pone cada página): 112 de 153 `errores.cuando`, 89 de 123 condiciones de retos y 89 de
+  163 derivadas. También los pasos de `practicas/*.json`.
+- **Por confirmar:** algunas `opciones` de pasos con respuesta las redacté yo (distractores), marcadas `verificar`.
+
+### Fase 2 · circuito
+- **Foco #1533** (2.7 V, 0.15 A, rosca E10; ficha de McMaster-Carr, leída): ≈ 154 mA con el multímetro en serie, cabe
+  en A⎓ 200m (antes, el #14 de 0.30 A no cabía). Mismo bulbo: la malla no cambió.
+- **LED rojo de 5 mm** (Kingbright WP7113ID, ficha leída) con resistencia de 100 Ω en una base con dos postes: nodos
+  `circuito_led` y `circuito_led_luz`. La prueba de conductividad es pilas → electrodos → LED, sin foco.
+- **Calculado, no medido:** todas las lecturas de la tabla. **Riesgo:** con dos pilas, tras el LED sobra ≈ 1.1 V para
+  el líquido; si con agua salada no prende en el laboratorio, hay que pasar a tres pilas y recalcular la resistencia.
+- `multimetro.json`: la corriente vuelve a medirse por VΩmA en A⎓ 200m; la clavija `10a` ahora es `diez_a` (el kit no
+  admite ids que empiecen con número).
+
+### Fase 3 · la balanza con el kit (`plantilla/interactivos/balanza/`)
+- Misma cáscara que el estereoscópico (ids, diálogos, tema). El kit lee `balanza.json`: partes, 13 pasos de Guíame
+  (`orden_guiame` mezcla cuidado y guía), errores con su `cuando`, preguntas por nivel, dos retos y la evidencia.
+- **Lo propio de la página:** el fiel (resorte amortiguado, topes), las muestras en la mesa (se arrastran o se tocan),
+  el vidrio de reloj, el polvo y el paño, cargarla bien o mal, la lectura de cerca dibujada con lupa del brazo de 10 g
+  y la respuesta escrita.
+- **Suite:** `node plantilla/modelos/balanza/fuentes/captura-balanza.mjs` (env `SITIO` = carpeta con `kit/` y
+  `microscopio-demo/` mientras no estén en la rama). **62 pruebas, 0 fallas**, cel y compu, sin errores en consola.
+  Capturas en `plantilla/modelos/balanza/fuentes/capturas-pagina/` (44, webp a la mitad) con `resultado.json`.
+- **Arranque** (cel simulado: CPU 4× lenta, 4G lenta, gzip, mediana de 3): portada 2.4 s, Empezar → lista 0.5 s,
+  458 KB en 27 archivos, sin bloqueos largos. Medido con una copia de `medir-arranque.mjs` (ver punto 7 abajo).
+- **Datos:** la página usa copias de `balanza.json` y `balanza.glb`; tras cambiarlos,
+  `node plantilla/modelos/balanza/fuentes/copiar-a-la-pagina.mjs` (la suite falla si difieren).
+- **Sin probar:** en un teléfono real, con lector de pantalla real y el sonido (la suite corre en silencio).
+- **Por confirmar:** masa de la botella de 1 L (1030 g) y del vidrio de reloj (18.4 g), marcadas `verificar`.
+
+### Qué le faltó al kit
+1. **Respuesta escrita en Guíame:** un paso con `pide_respuesta` no tiene cómo pedir un número; la página puso su
+   propio diálogo y la variable `respuesta`.
+2. **Varios retos:** `crearPrueba` maneja uno; la página los turna (moneda → desajustada) por fuera.
+3. **`errores.cuando` y condiciones de retos:** `leerDatos` no los compila; la página llama a `condicion` para cada
+   uno. Convendría que devolviera `errores[i].f` y `retos[i].condiciones[j].f`.
+4. **Guíame con cuidado intercalado:** el kit da `pasos`, `cuidado.antes` y `cuidado.despues` por separado; para el
+   orden real hizo falta la clave `orden_guiame` y unirlos en la página.
+5. **Estado inicial de Guíame y de cada reto** (`arranque_guia`, `retos[].arranque`): lo aplica la página.
+6. **Evidencia:** no hay «guardar» suelto ni lugar para datos propios (diferencia de la respuesta con la masa real);
+   se usó `sesion.datos()` y `sesion.pasos(0)` para forzar el guardado.
+7. **`medir-arranque.mjs`** tiene la tabla de páginas escrita a mano (evento y gancho): falta
+   `balanza: { evento: "balanza-listo", gancho: "__balanza" }` o que se pasen por env.
+8. **Sonidos:** `sonido.js` trae los del microscopio; la balanza reutiliza trinquete, pinza, interruptor y vidrio.
+   Faltan los suyos (pesa que cae en la muesca, fiel contra el tope).
+9. **Gramática:** `35.1 == 35 (± 0.1)` da falso por redondeo de punto flotante; `no X durante N s` se lee como
+   `no (X durante N s)`; `null` se lee como palabra (usar un valor con nombre, p. ej. `nada`); los ids no pueden
+   empezar con número.
+10. **Opciones sin barajar:** el kit las muestra en el orden del archivo; hubo que repartir a mano la correcta.
+11. **Datos junto a la página:** el servidor de pruebas sirve `plantilla/interactivos/`, así que el JSON y el `.glb`
+    se copian a la carpeta de la página. Falta una ruta común o un paso de copia del kit.
+12. **Movimiento que resulta** (el fiel) y **objetos que se arrastran a un lugar** (muestras al platillo): los hizo la
+    página; servirán igual al dinamómetro, al termómetro y a los recipientes.
