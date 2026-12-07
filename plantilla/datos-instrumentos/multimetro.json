@@ -1,0 +1,222 @@
+{
+  "esquema": 1,
+  "id": "multimetro",
+  "nombre": "Multímetro digital escolar",
+  "nombre_corto": "Multímetro",
+  "que_mide": "Voltaje (V), corriente (A) y resistencia (Ω) de un circuito de pilas, y si un camino está completo (continuidad).",
+  "modelo": {
+    "glb": "../modelos/multimetro/multimetro.glb",
+    "portada": "../modelos/multimetro/portada.webp",
+    "raiz": "multimetro",
+    "prefijo": "multimetro_",
+    "investigacion": "../modelos/multimetro/datos.json",
+    "referencia": "Disposición del Steren MUL-005 (20 posiciones, bornes 10A / VΩmA / COM, fusible de 200 mA); tamaño del DT830 de otro fabricante (139 × 78 × 40 mm). Sin marca en el modelo.",
+    "colocacion": "acostado sobre la mesa, carátula hacia arriba (+y de three.js), pantalla del lado −z; centro del cuerpo en x = z = 0",
+    "se_usa_con": ["circuito"],
+    "materiales_nuevos": { "pantalla": "material «lcd» del nodo multimetro_pantalla: la página dibuja ahí los dígitos" }
+  },
+
+  "sep": {
+    "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6 (SEP, 2024)",
+    "url": "https://educacionbasica.sep.gob.mx/wp-content/uploads/2024/06/Programa_Sintetico_Fase_6.pdf",
+    "campo": "Saberes y Pensamiento Científico",
+    "tomado_de": "plantilla/biblioteca/curriculo.json (rama biblioteca/catalogo): textos oficiales sin cambios",
+    "contenidos": [
+      {
+        "id": "fis-8", "materia": "Física", "grado": 2, "pagina": 67, "relacion": "principal",
+        "contenido": "Interacciones de la electricidad y el magnetismo.",
+        "procesos": [
+          { "n": 1, "pagina": 67, "texto": "Experimenta e interpreta algunas manifestaciones y aplicaciones de la electricidad e identifica los cuidados que requiere su uso al revisar protocolos de seguridad.", "como": "Se arma un circuito de pilas, se mide su voltaje y su corriente, y se revisan los cuidados: solo pilas, nunca el contacto." }
+        ]
+      },
+      {
+        "id": "qui-8", "materia": "Química", "grado": 3, "pagina": 71, "relacion": "secundaria",
+        "contenido": "Los compuestos iónicos y moleculares: propiedades y estructura, así como su importancia en diferentes ámbitos.",
+        "procesos": [
+          { "n": 1, "pagina": 71, "texto": "Experimenta y diferencia los compuestos iónicos y moleculares, a partir de las propiedades identificadas en actividades experimentales; elabora conclusiones, inferencias y predicciones con base en la evidencia obtenida.", "como": "Con los electrodos del circuito se prueba qué disolución conduce (ver circuito.json)." }
+        ]
+      }
+    ],
+    "no_atiende": "Magnetismo, luz ni ondas electromagnéticas (procesos 2 a 4 de fis-8).",
+    "diseno": "docs/propuestas/multimetro.md (carril B, rama biblioteca/catalogo)"
+  },
+
+  "constantes": {
+    "paso_de_la_perilla_rad": 0.31416,
+    "cuentas_maximas": { "valor": 1999, "nota": "del manual del DT830 (otro fabricante)", "verificar": true },
+    "pitido_de_continuidad_ohm": { "valor": 100, "fuente": "manual del MUL-005 (leído)" },
+    "fusible_mA": { "valor": 200, "fuente": "manual del MUL-005 (leído): 200 mA / 250 V; el borne de 10 A no lleva fusible" },
+    "caida_a_fondo_de_escala_V": { "valor": 0.2, "fuente": "manual del MUL-005 (leído): «Medición de caída de tensión: 200 mV»" },
+    "resistencia_del_medidor_en_corriente_ohm": { "2000µ": 100, "20m": 10, "200m": 1, "10A": 0.02, "nota": "calculada: 0.2 V ÷ fondo de escala; la de 10 A es un valor de ejemplo", "verificar": true },
+    "resistencia_del_medidor_en_voltaje_ohm": { "valor": 1000000, "nota": "«Input impedance: 1MΩ», del manual del DT830 (otro fabricante)", "verificar": true },
+    "tabla_de_escalas": "../modelos/multimetro/datos.json → escalas.tabla (k, leyenda, función, escala, unidad, resolución y exactitud del manual)"
+  },
+
+  "variables": [
+    { "id": "perilla", "nombre": "Posición de la perilla", "unidad": "posición", "min": 0, "max": 19, "paso": 1, "inicial": 0, "encaja": true, "ciclica": true,
+      "valores": ["OFF", "V~ 750", "V~ 200", "A⎓ 2000µ", "A⎓ 20m", "A⎓ 200m", "A⎓ 10A", "hFE", "señal cuadrada", "diodo y continuidad", "Ω 200", "Ω 2000", "Ω 20k", "Ω 200k", "Ω 2000k", "V⎓ 200m", "V⎓ 2000m", "V⎓ 20", "V⎓ 200", "V⎓ 1000"] },
+    { "id": "clavija_roja", "nombre": "Dónde está la clavija roja", "tipo": "estado", "valores": ["vma", "10a", "com", "fuera"], "inicial": "vma" },
+    { "id": "clavija_negra", "nombre": "Dónde está la clavija negra", "tipo": "estado", "valores": ["com", "vma", "10a", "fuera"], "inicial": "com" },
+    { "id": "punta_roja", "nombre": "Qué toca la punta roja", "tipo": "estado", "valores": ["nada", "una terminal del circuito (su nombre en circuito.json → terminales)"], "inicial": "nada" },
+    { "id": "punta_negra", "nombre": "Qué toca la punta negra", "tipo": "estado", "valores": ["nada", "una terminal del circuito"], "inicial": "nada" },
+    { "id": "fusible", "nombre": "Fusible de 200 mA", "tipo": "estado", "valores": ["sano", "fundido"], "inicial": "sano" },
+    { "id": "pila_9v", "nombre": "Carga de la pila de 9 V del multímetro", "unidad": "%", "min": 0, "max": 100, "inicial": 100 },
+    { "id": "minutos_prendido", "nombre": "Tiempo con la perilla fuera de OFF", "unidad": "min", "min": 0, "max": 999, "inicial": 0 },
+    { "id": "segundos_en_10a", "nombre": "Tiempo seguido midiendo por el borne de 10 A", "unidad": "s", "min": 0, "max": 60, "inicial": 0 }
+  ],
+
+  "derivadas": [
+    { "id": "funcion", "formula": "tabla de escalas[perilla].funcion: apagado, V~, A⎓, hFE, señal, diodo y continuidad, Ω o V⎓" },
+    { "id": "resolucion", "formula": "tabla de escalas[perilla].resolucion (en la unidad de la escala)" },
+    { "id": "prendido", "formula": "perilla ≠ 0 y pila_9v > 0" },
+    { "id": "bien_conectado", "formula": "clavija_negra == com y clavija_roja == vma (o 10a solo si perilla == 6)" },
+    { "id": "v_entre_puntas", "unidad": "V", "formula": "potencial de la terminal que toca punta_roja − potencial de la que toca punta_negra, resuelto en el circuito (circuito.json → derivadas) con el multímetro como una resistencia de 1 MΩ entre las puntas", "nota": "con una punta al aire la lectura es 0" },
+    { "id": "i_por_el_medidor", "unidad": "A", "formula": "corriente que pasa de la punta roja a la negra al resolver el circuito con el multímetro como una resistencia chica entre las puntas (constantes.resistencia_del_medidor_en_corriente_ohm); 0 si fusible == fundido y clavija_roja == vma" },
+    { "id": "r_entre_puntas", "unidad": "Ω", "formula": "resistencia del camino entre las dos puntas con el circuito SIN pila (circuito.json → resistencias); infinita si el camino está abierto" },
+    { "id": "valor_medido", "formula": "según funcion: V⎓ → v_entre_puntas; A⎓ → i_por_el_medidor; Ω → r_entre_puntas; continuidad → r_entre_puntas; todo en la unidad de la escala (mV, V, µA, mA, A, Ω, kΩ)" },
+    { "id": "cuentas", "formula": "redondear(valor_medido ÷ resolucion)" },
+    { "id": "pantalla", "formula": "si no prendido: en blanco. Si |cuentas| > 1999: «1» a la izquierda y nada más (fuera de rango; con «−» delante si el valor es negativo). Si no: cuentas × resolucion, con los decimales de la escala y «−» si es negativo", "nota": "ejemplos con 2.84 V: en V⎓ 20 → «2.84»; en V⎓ 200 → «02.8»; en V⎓ 2000m → «1» (fuera de rango); con las puntas al revés → «−2.84»" },
+    { "id": "pita", "formula": "perilla == 9 y r_entre_puntas < 100 Ω y prendido" },
+    { "id": "corto_por_el_medidor", "formula": "clavija_roja en vma o 10a, funcion == A⎓ (o clavija_roja == 10a con cualquier función) y las puntas tocan los dos lados de la pila o del foco: el medidor es casi un cable", "nota": "que el borne de 10 A queda siempre unido al común por su derivación es lo usual en esta familia de multímetros; no viene en el manual", "verificar": true },
+    { "id": "fusible_se_funde", "formula": "clavija_roja == vma y funcion == A⎓ y |i_por_el_medidor| > 0.2 A → fusible = fundido (al instante si pasa de 1 A; a los 2 s si está entre 0.2 y 1 A)", "nota": "los tiempos son ilustrativos", "verificar": true },
+    { "id": "gasto_de_la_pila", "formula": "pila_9v = 100 − minutos_prendido × 0.5 (ilustrativo: 200 min de uso). Con menos de 15 % aparece el aviso de pila baja; con 0 % no prende", "nota": "el manual del DT830 da 20 mW de consumo; no hay dato de duración", "verificar": true },
+    { "id": "medir_ohms_con_pila", "formula": "si funcion == Ω o continuidad y |v_entre_puntas| > 0.05 V: la pantalla salta entre valores sin sentido (o «1» y «−»)", "nota": "comportamiento ilustrativo; el manual solo dice que se corte la energía antes", "verificar": true },
+    { "id": "v_alterna_con_pila", "formula": "en V~ con una pila (corriente directa) la lectura no sirve", "nota": "no encontrado qué número muestra", "verificar": true }
+  ],
+
+  "partes": [
+    { "nodo": "multimetro_pantalla", "nombre": "Pantalla", "para_que": "Muestra el número que se midió.", "como": "Espera a que se quede quieto y léelo con la unidad de la escala.", "error": "Olvidar el signo «−» o el prefijo (m, k)." },
+    { "nodo": "multimetro_perilla", "nombre": "Perilla selectora", "para_que": "Elige qué se mide (V, A, Ω) y hasta cuánto (la escala).", "como": "Gírala antes de tocar el circuito, con las puntas separadas.", "error": "Medir voltaje con la perilla en corriente (A)." },
+    { "nodo": "multimetro_borne_com", "nombre": "Borne COM (común)", "para_que": "Aquí va siempre la clavija negra.", "como": "Métela hasta el fondo.", "error": "Poner la roja aquí: la lectura sale con signo al revés." },
+    { "nodo": "multimetro_borne_vma", "nombre": "Borne VΩmA", "para_que": "Para la clavija roja: voltaje, resistencia y corriente chica (hasta 200 mA).", "como": "Es el borne de casi todas las mediciones. Tiene fusible.", "error": "Medir aquí la corriente de un corto: se funde el fusible." },
+    { "nodo": "multimetro_borne_10a", "nombre": "Borne 10A", "para_que": "Para la clavija roja cuando la corriente pasa de 200 mA.", "como": "Solo con la perilla en 10A y máximo 10 segundos.", "error": "Dejar aquí la roja y medir voltaje: haces un corto. No tiene fusible." },
+    { "nodo": "multimetro_clavija_negra", "nombre": "Clavija negra", "para_que": "Conecta la punta negra al multímetro.", "como": "Va en COM.", "error": "Jalarla del cable en vez de la clavija." },
+    { "nodo": "multimetro_clavija_roja", "nombre": "Clavija roja", "para_que": "Conecta la punta roja al multímetro.", "como": "Va en VΩmA; en 10A solo para corrientes grandes.", "error": "Olvidarla en 10A después de medir corriente." },
+    { "nodo": "multimetro_punta_roja", "nombre": "Punta roja", "para_que": "Toca el lado positivo de lo que se mide.", "como": "Agárrala del mango, con los dedos detrás de la guarda.", "error": "Tocar el metal con los dedos." },
+    { "nodo": "multimetro_punta_negra", "nombre": "Punta negra", "para_que": "Toca el lado negativo de lo que se mide.", "como": "Agárrala del mango, con los dedos detrás de la guarda.", "error": "Juntar las dos puntas sobre la pila con la perilla en A." },
+    { "nodo": "multimetro_cuerpo", "nombre": "Cuerpo y carátula", "para_que": "Trae impresas las escalas y guarda la pila de 9 V y el fusible.", "como": "Úsalo acostado en la mesa; apágalo al terminar (OFF).", "error": "Dejarlo prendido: se gasta su pila." }
+  ],
+
+  "controles": [
+    { "id": "girar_perilla", "nodo": "multimetro_perilla", "variable": "perilla", "gesto": "arrastrar en círculo alrededor de la perilla (encaja cada 18°)", "alternativo": "botones «◀ ▶» o flechas del teclado; rueda del mouse", "sonido": "clic seco en cada posición", "vibra_ms": 12 },
+    { "id": "mover_clavija_roja", "nodo": "multimetro_clavija_roja", "variable": "clavija_roja", "gesto": "jalarla hacia arriba y soltarla sobre otro borne", "alternativo": "botón «Roja en VΩmA / 10A»", "sonido": "clic de clavija", "vibra_ms": 15 },
+    { "id": "mover_clavija_negra", "nodo": "multimetro_clavija_negra", "variable": "clavija_negra", "gesto": "jalarla hacia arriba y soltarla sobre otro borne", "alternativo": "botón «Negra en COM»", "sonido": "clic de clavija", "vibra_ms": 15 },
+    { "id": "tocar_con_roja", "nodo": "multimetro_punta_roja", "variable": "punta_roja", "gesto": "arrastrar la punta hasta una terminal del circuito (se pega al acercarla)", "alternativo": "lista «La punta roja toca…» o tecla R y el número de la terminal", "sonido": "toque metálico suave", "vibra_ms": 8 },
+    { "id": "tocar_con_negra", "nodo": "multimetro_punta_negra", "variable": "punta_negra", "gesto": "arrastrar la punta hasta una terminal del circuito", "alternativo": "lista «La punta negra toca…» o tecla N y el número de la terminal", "sonido": "toque metálico suave", "vibra_ms": 8 },
+    { "id": "cambiar_fusible", "nodo": "multimetro_cuerpo", "variable": "fusible", "gesto": "tocar «Cambiar el fusible» (voltea el multímetro, sin puntas conectadas)", "alternativo": "el mismo botón", "sonido": "tapa y fusible nuevo" }
+  ],
+
+  "movimientos": [
+    { "nodo": "multimetro_perilla", "tipo": "girar", "eje_three": "y", "pivote": "eje de la perilla, en su asiento (0, 0.0304, 0.0021)", "rango": "rotation.y = −perilla × 0.31416 rad (sentido del reloj visto desde arriba; 0 = OFF, flecha hacia −z)", "topes": "ninguno: da la vuelta completa", "encajes": "20, cada 18° (inferido de la foto: 360° ÷ 20)", "verificar": true },
+    { "nodo": "multimetro_clavija_roja", "tipo": "quitar y poner", "eje_three": "y", "pivote": "eje de la clavija, en la boca del borne", "rango": "puesta: position = boca del borne; para salir sube al menos 6 mm (el perno mide 5.8 mm)", "topes": "la funda asienta 0.4 mm sobre el collar", "encajes": "bocas de los bornes (x, y, z): 10A (0.0284, 0.0362, 0.0326) · VΩmA (0.0284, 0.0362, 0.0473) · COM (0.0284, 0.0362, 0.0615)", "cable_sale_de": "punto local (0, 0.0284, 0)" },
+    { "nodo": "multimetro_clavija_negra", "tipo": "quitar y poner", "eje_three": "y", "pivote": "eje de la clavija, en la boca del borne", "rango": "igual que la roja", "encajes": "los mismos tres bornes", "cable_sale_de": "punto local (0, 0.0284, 0)" },
+    { "nodo": "multimetro_punta_roja", "tipo": "arrastrar y orientar", "pivote": "el extremo de la punta metálica", "rango": "libre sobre la mesa; al soltarla cerca de una terminal del circuito su extremo se pega a ese punto y el mango queda inclinado hacia el usuario", "inicial": "acostada a la derecha del multímetro: extremo en (0.058, 0.0075, −0.055), mango hacia +z, inclinada 1.7° (descansa en su guarda)", "cable_sale_de": "punto local (0, −0.0033, 0.1120)" },
+    { "nodo": "multimetro_punta_negra", "tipo": "arrastrar y orientar", "pivote": "el extremo de la punta metálica", "rango": "igual que la roja", "inicial": "extremo en (0.076, 0.0075, −0.055)", "cable_sale_de": "punto local (0, −0.0033, 0.1120)" },
+    { "nodo": "cables (no están en el .glb)", "tipo": "dibujar", "rango": "una curva suave por cable, de la cola de la clavija a la cola de su punta; rojo B3261E y negro 2B2D33, Ø 3.4 mm", "nota": "el largo real de los cables no está publicado: usar ≈ 0.7 m y dejar que cuelguen sobre la mesa", "verificar": true },
+    { "nodo": "multimetro_pantalla", "tipo": "dibujar", "eje_three": "normal +y", "pivote": "centro de la cara de arriba del LCD (0, 0.0342, −0.0487)", "rango": "rectángulo útil de 0.056 × 0.019 m (x × z): dígitos de 7 segmentos oscuros (1C1C21) sobre el fondo B9C4A9, alineados a la derecha; «1» de fuera de rango a la izquierda; signo «−» a la izquierda; aviso de pila baja arriba a la izquierda", "nota": "material de tipo «pantalla» (nuevo). En las capturas, la lectura «1.52» es un objeto de pose" }
+  ],
+
+  "guia": [
+    { "id": "partes", "texto": "Reconoce la pantalla, la perilla, los tres bornes y las dos puntas.", "apunta": "multimetro_perilla", "se_cumple": "recorrido de partes visto" },
+    { "id": "clavijas", "texto": "Revisa las clavijas: negra en COM y roja en VΩmA.", "apunta": "multimetro_borne_com", "se_cumple": "clavija_negra == com y clavija_roja == vma" },
+    { "id": "armar", "texto": "Arma el circuito con el interruptor abierto (ver el circuito).", "apunta": "circuito_navaja", "se_cumple": "circuito.completo y circuito.interruptor == abierto" },
+    { "id": "cerrar", "texto": "Cierra el interruptor: el foco prende.", "apunta": "circuito_navaja", "se_cumple": "circuito.foco_prendido" },
+    { "id": "perilla_v", "texto": "Con las puntas separadas, gira la perilla a 20 en la zona V⎓.", "apunta": "multimetro_perilla", "se_cumple": "perilla == 17" },
+    { "id": "medir_v", "texto": "Toca con las puntas los dos postes del foco: roja del lado del +. Anota el voltaje.", "apunta": "multimetro_punta_roja", "se_cumple": "puntas en foco_a y foco_b y respuesta dentro de ± 0.05 V de la pantalla", "pide_respuesta": true },
+    { "id": "al_reves", "texto": "Cambia las puntas de lado. ¿Qué le pasó al número?", "apunta": "multimetro_pantalla", "se_cumple": "elige: salió con signo «−»", "pide_respuesta": true },
+    { "id": "abrir", "texto": "Abre el interruptor y quita su caimán del poste: ahí va a entrar el multímetro.", "apunta": "circuito_navaja", "se_cumple": "circuito.interruptor == abierto y el circuito tiene un hueco" },
+    { "id": "preparar_a", "texto": "Para medir corriente: perilla en 10A y clavija roja en el borne 10A.", "apunta": "multimetro_borne_10a", "se_cumple": "perilla == 6 y clavija_roja == 10a" },
+    { "id": "medir_a", "texto": "Mete el multímetro en el hueco (en serie), cierra y lee rápido: máximo 10 segundos.", "apunta": "multimetro_punta_roja", "se_cumple": "multímetro en serie, respuesta dentro de ± 0.02 A y segundos_en_10a < 10", "pide_respuesta": true },
+    { "id": "regresar", "texto": "Regresa la clavija roja a VΩmA antes de cualquier otra medición.", "apunta": "multimetro_clavija_roja", "se_cumple": "clavija_roja == vma" },
+    { "id": "continuidad", "texto": "Sin pila: perilla en el símbolo de sonido y prueba un cable sano y uno roto.", "apunta": "multimetro_perilla", "se_cumple": "perilla == 9, un cable con pitido y uno sin pitido probados" },
+    { "id": "apagar", "texto": "Apaga (OFF), desconecta la pila del circuito y guarda las puntas sin doblarlas.", "apunta": "multimetro_perilla", "se_cumple": "perilla == 0 y puntas sin tocar nada" }
+  ],
+
+  "cuidado": {
+    "antes": [
+      { "texto": "Manos secas y mesa seca.", "se_cumple": "revisado" },
+      { "texto": "Cables y puntas sin partes peladas.", "se_cumple": "revisado" },
+      { "texto": "Clavija negra en COM y roja en VΩmA.", "se_cumple": "clavija_negra == com y clavija_roja == vma" },
+      { "texto": "Elige la escala antes de tocar; si no sabes cuánto es, empieza por la más alta.", "se_cumple": "perilla elegida con las puntas sin tocar nada" }
+    ],
+    "despues": [
+      { "texto": "Perilla en OFF.", "se_cumple": "perilla == 0" },
+      { "texto": "Saca una pila del portapilas.", "se_cumple": "circuito sin pila" },
+      { "texto": "Enrolla los cables flojos, sin doblar las puntas.", "se_cumple": "guardado" }
+    ],
+    "seguridad": [
+      "Solo pilas. Nunca metas las puntas ni nada en el contacto de la pared: ahí hay 127 V y pueden matar.",
+      "No toques el metal de las puntas mientras mides.",
+      "Gira la perilla con las puntas separadas del circuito.",
+      "Para medir resistencia o continuidad, primero quita la pila."
+    ],
+    "fuentes": "127 V~ y «no introduzcas objetos en los orificios de los contactos»: PROFECO, Revista del Consumidor, sept. 2023 (leído). Resistencia sin energía, escala más alta primero y medir corriente en serie: manual del MUL-005 (leído). Girar la perilla con las puntas desconectadas y dedos detrás de la guarda: manual del DT830 (leído, otro fabricante)."
+  },
+
+  "errores": [
+    { "id": "corriente_en_paralelo", "cuando": "perilla en A⎓ (posiciones 3 a 5), clavija_roja == vma y las puntas tocan los dos lados de la pila o del foco", "consecuencia": "Chispa chica, el foco se apaga un instante y la pantalla se queda en 0.0: se fundió el fusible. Ya no mide corriente hasta cambiarlo.", "sonido": "chasquido", "vibra_ms": 60, "se_corrige": "Cambiar el fusible y medir la corriente en serie: abrir el circuito y meter ahí el multímetro." },
+    { "id": "corto_por_10a", "cuando": "clavija_roja == 10a y las puntas tocan los dos lados de la pila (con cualquier posición de la perilla)", "consecuencia": "Corto circuito sin fusible que lo detenga: los cables y las pilas se calientan (se ponen rojizos) y las pilas se gastan en segundos.", "sonido": "zumbido que sube", "vibra_ms": 120, "se_corrige": "Separar las puntas de inmediato y regresar la clavija roja a VΩmA.", "verificar": true },
+    { "id": "mas_de_10_s_en_10a", "cuando": "segundos_en_10a > 10", "consecuencia": "El multímetro se calienta y aparece el aviso «10 s máx».", "se_corrige": "Separar las puntas y esperar." },
+    { "id": "fuera_de_rango", "cuando": "|cuentas| > 1999", "consecuencia": "La pantalla muestra solo un «1» a la izquierda.", "se_corrige": "Subir a la siguiente escala." },
+    { "id": "escala_muy_grande", "cuando": "|cuentas| < 20 con el valor distinto de cero", "consecuencia": "Se pierden cifras: 2.84 V se ve como «3» en la escala de 1000.", "se_corrige": "Bajar a una escala más cercana al valor." },
+    { "id": "puntas_al_reves", "cuando": "v_entre_puntas < 0 o i_por_el_medidor < 0", "consecuencia": "La lectura sale con signo «−».", "se_corrige": "Cambiar las puntas de lado: roja al +." },
+    { "id": "ohms_con_pila", "cuando": "perilla en Ω o continuidad y el circuito tiene pila y está cerrado", "consecuencia": "Los números saltan sin sentido.", "se_corrige": "Abrir el interruptor y quitar una pila; luego medir.", "verificar": true },
+    { "id": "voltaje_en_corriente", "cuando": "se quiere medir voltaje (puntas en paralelo) con la perilla en A⎓", "consecuencia": "Es el mismo corto de «corriente_en_paralelo»: se funde el fusible.", "se_corrige": "Perilla en V⎓ antes de tocar." },
+    { "id": "roja_en_com", "cuando": "clavija_roja == com o clavija_negra != com", "consecuencia": "La pantalla marca 0 o el signo sale al revés.", "se_corrige": "Negra en COM, roja en VΩmA." },
+    { "id": "girar_tocando", "cuando": "la perilla cambia mientras las dos puntas tocan el circuito", "consecuencia": "Al pasar por las posiciones de A⎓ hace corto: se funde el fusible.", "se_corrige": "Separar las puntas, girar y volver a tocar." },
+    { "id": "dedos_en_el_metal", "cuando": "se arrastra la punta agarrándola de la parte metálica", "consecuencia": "La punta se pone en rojo y no mide: «Agárrala del mango».", "se_corrige": "Tomarla detrás de la guarda." },
+    { "id": "dejarlo_prendido", "cuando": "la práctica termina con perilla ≠ 0", "consecuencia": "La pila de 9 V baja; en la siguiente práctica aparece el aviso de pila baja o no prende.", "se_corrige": "Girar a OFF al terminar." },
+    { "id": "contacto_de_la_pared", "cuando": "se arrastra una punta hacia el contacto dibujado en la pared", "consecuencia": "La punta no entra y sale el aviso de seguridad: 127 V, peligro de choque eléctrico.", "sonido": "alarma corta", "se_corrige": "Solo se mide el circuito de pilas." }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "pantalla", "unidad": "la de la escala elegida", "decimales": "los de la escala", "como_se_lee": "El número de la pantalla con la unidad de la escala: en «20» de V⎓ son volts; en «200m» de A⎓, miliamperes; en «20k» de Ω, miles de ohms." },
+    "vistas": { "dibujo": "carátula con la escala elegida resaltada y el camino de la corriente por dentro del multímetro (borne → fusible → COM)", "real": "fotos propias del multímetro de la escuela y de cada posición de la perilla (pendiente)" },
+    "muestras": "las mediciones del circuito están en circuito.json → resultado.lecturas_esperadas (todas por verificar en el laboratorio)",
+    "lecturas_reales": []
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿En qué borne va siempre la clavija negra?", "opciones": ["En 10A", "En COM", "En VΩmA"], "correcta": 1, "porque": "COM es el común: la referencia de todas las mediciones." },
+      { "nivel": "secundaria", "pregunta": "Para medir el voltaje del foco, las puntas se ponen:", "opciones": ["Una en cada poste del foco, sin abrir el circuito", "Abriendo el circuito y metiendo el multímetro", "Las dos en el mismo poste"], "correcta": 0, "porque": "El voltaje se mide entre dos puntos: en paralelo." },
+      { "nivel": "secundaria", "pregunta": "Para medir la corriente, el multímetro se conecta:", "opciones": ["En paralelo con el foco", "En serie: abriendo el circuito y metiéndolo en el camino", "Directo a las dos puntas de la pila"], "correcta": 1, "porque": "La corriente tiene que pasar por dentro del multímetro." },
+      { "nivel": "secundaria", "pregunta": "La pantalla muestra solo un «1» a la izquierda. ¿Qué significa?", "opciones": ["Que mide 1", "Que la medida no cabe en esa escala", "Que no tiene pila"], "correcta": 1, "porque": "Es el aviso de fuera de rango: hay que subir de escala." },
+      { "nivel": "secundaria", "pregunta": "El voltaje sale con signo «−». ¿Qué pasó?", "opciones": ["El foco está fundido", "Las puntas están al revés", "La pila es de otra marca"], "correcta": 1, "porque": "El multímetro indica la polaridad: roja al +, negra al −." },
+      { "nivel": "secundaria", "pregunta": "¿Dónde SÍ puedes medir con este multímetro en la escuela?", "opciones": ["En el contacto de la pared", "En un circuito de pilas", "En los cables del poste"], "correcta": 1, "porque": "En el contacto hay 127 V: es peligroso. Solo pilas." },
+      { "nivel": "prepa", "pregunta": "El foco tiene 2.8 V y pasan 0.35 A. ¿Cuánta resistencia tiene encendido?", "opciones": ["8 Ω", "0.98 Ω", "3.15 Ω"], "correcta": 0, "porque": "R = V ÷ I = 2.8 ÷ 0.35 = 8 Ω." },
+      { "nivel": "prepa", "pregunta": "¿Por qué se funde el fusible si pones el multímetro en A⎓ directo sobre la pila?", "opciones": ["Porque la pila es muy grande", "Porque en A⎓ el multímetro casi no tiene resistencia y pasa muchísima corriente", "Porque la perilla está floja"], "correcta": 1, "porque": "Con R muy chica, I = V ÷ R crece mucho: es un corto circuito." },
+      { "nivel": "examen", "pregunta": "La unidad de resistencia eléctrica es:", "opciones": ["El volt", "El ampere", "El ohm"], "correcta": 2, "porque": "1 Ω = 1 V ÷ 1 A." }
+    ],
+    "retos": [
+      { "id": "encuentra_la_falla", "nivel": "secundaria", "texto": "El foco no prende: encuentra la falla con el multímetro sin quemar el fusible.", "arranque": { "circuito.falla": "al azar: pila_gastada, cable_roto o foco_fundido", "circuito.armado": "en serie y cerrado", "perilla": 0 }, "condiciones": ["decir cuál es la falla", "fusible == sano", "sin corto por el borne de 10 A"], "tiempo_s": 240, "usa": ["circuito"] },
+      { "id": "voltaje_exacto", "nivel": "secundaria", "texto": "Mide el voltaje de las pilas con la mejor escala y sin signo «−».", "condiciones": ["perilla == 17", "puntas en pilas_mas (roja) y pilas_menos (negra)", "respuesta dentro de ± 0.02 V"], "tiempo_s": 90, "usa": ["circuito"] },
+      { "id": "ley_de_ohm", "nivel": "prepa", "texto": "Mide el voltaje y la corriente del foco y calcula su resistencia encendido.", "condiciones": ["corriente medida en serie por el borne de 10 A en menos de 10 s", "R = V ÷ I dentro de ± 1 Ω", "fusible == sano"], "tiempo_s": 300, "usa": ["circuito"] }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Armar, elegir escala y bornes, medir voltaje y corriente con cuidado, continuidad, y revisar la seguridad.",
+    "prepa": "Ley de Ohm con las dos mediciones, serie y paralelo, potencia (P = V · I), por qué el multímetro estorba poco al medir.",
+    "examen": "Unidades (V, A, Ω), I = V ÷ R, conexión del voltímetro en paralelo y del amperímetro en serie."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "mediciones correctas (voltaje, corriente, continuidad)", "fusibles fundidos", "errores por tipo", "veces fuera de rango", "veces que quedó prendido", "tiempo de cada reto"] },
+
+  "fuentes": {
+    "datos": "../modelos/multimetro/datos.json (manual y ficha del Steren MUL-005: leídos; posiciones de la perilla: foto oficial; medidas, cuentas y «1» de fuera de rango: manual del DT830 de ALL-SUN, otro fabricante, leído; 127 V~: PROFECO, leído)",
+    "sep": "Programa Sintético de la Fase 6, pp. 67 y 71 (vía plantilla/biblioteca/curriculo.json)",
+    "diseno": "docs/propuestas/multimetro.md (carril B, rama biblioteca/catalogo)",
+    "pendientes": [
+      "Pedido al kit: material de tipo «pantalla» (dígitos de 7 segmentos sobre multimetro_pantalla) y cables flexibles dibujados entre dos nodos (clavija → punta).",
+      "Fotografiar el multímetro de la escuela: posiciones de la perilla, bornes y escalas; si no es de esta familia, cambian la tabla y las leyendas.",
+      "Medir el multímetro real: el tamaño (139 × 78 × 40 mm) es de otro fabricante; el ángulo de 18° entre posiciones es inferido.",
+      "OJO: con dos pilas AA el foco #14 pide ≈ 0.35 A, más que los 200 mA del borne VΩmA. Por eso la guía mide la corriente por el borne de 10 A. Confirmarlo en el laboratorio o cambiar a un foco de menos corriente.",
+      "Qué muestra el aparato real al medir Ω con el circuito energizado y en V~ con una pila.",
+      "Largo real de los cables de las puntas.",
+      "Protocolo de seguridad eléctrica de la escuela, para citarlo tal cual.",
+      "No se modeló la tapa de la pila (queda contra la mesa); el cambio de fusible va por botón.",
+      "Fotos reales."
+    ]
+  }
+}
