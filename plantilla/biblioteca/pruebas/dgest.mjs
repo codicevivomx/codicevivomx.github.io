@@ -56,6 +56,16 @@ revisa(pro.piezas.every((p) => Array.isArray(p.reutiliza) && p.reutiliza.every((
   "cada propuesta marca qué piezas del catálogo aprovecha y cómo: de laboratorio (balanza, probeta o mechero), 4; actividades (cronómetro, microscopios y laminillas), 3");
 revisa(E.conPieza === 5 && E.conLab === 20 && E.conPropuestas === 28 && E.nuevos.map((n) => n.length).join() === "3,3,3,2,1,1,1,1,0,0,1,1,1,1,1,1,1,1", `hoy ${E.conPieza} de ${todos.length}; con las piezas de laboratorio, ${E.conLab}; con las actividades, ${E.conPropuestas} (suman ${E.nuevos.map((n) => n.length).join(", ")})`);
 
+// fichas docentes en borrador: toda propuesta la tiene, con la misma estructura que la ficha del microscopio
+{ const lleno = (t) => typeof t === "string" && t.trim().length > 8 && /[.?»]$/.test(t.trim());
+  const bien = (d) => !!d && d.borrador === true && lleno(d.duracion) && Array.isArray(d.usos) && d.usos.length === 3 && d.usos.map((u) => u.modo).join() === cat.piezas.find((p) => p.id === "microscopio").docente.usos.map((u) => u.modo).join() && d.usos.every((u) => lleno(u.texto))
+    && Array.isArray(d.actividad) && d.actividad.length === 5 && d.actividad.every((t) => lleno(t) && /^\(\d+ min\) /.test(t)) && d.actividad.reduce((s, t) => s + +t.match(/^\((\d+) min\)/)[1], 0) === 50 && d.duracion.startsWith("50 min")
+    && Array.isArray(d.logros) && d.logros.length === 4 && d.logros.every(lleno);
+  const mal = pro.piezas.filter((p) => !bien(p.docente)).map((p) => p.id);
+  revisa(mal.length === 0 && JSON.stringify(Object.keys(pro.piezas[0].docente).filter((k) => k !== "borrador")) === JSON.stringify(Object.keys(cat.piezas.find((p) => p.id === "microscopio").docente)),
+    `ficha docente en borrador para las ${pro.piezas.length} propuestas, con la estructura de la del microscopio (duración, 3 usos, 5 pasos que suman 50 min, 4 logros)` + (mal.length ? ": " + mal.join(", ") : ""));
+  revisa(pro.piezas.every((p) => existsSync(join(BIBLIO, "..", "..", "docs", "propuestas", p.id + ".md"))), "toda propuesta con ficha docente tiene su ficha de diseño"); }
+
 // ---------- 2. Solo existe por su dirección ----------
 console.log("sin enlaces");
 { const fuera = [];
@@ -65,7 +75,9 @@ console.log("sin enlaces");
   { const h = readFileSync(join(BIBLIO, "dgest", "index.html"), "utf8");
     revisa(h.includes(`<p class="pie-hecho">Hecho en México · <span data-marca>${cat.marca}</span>: libro, en náhuatl.</p>`) && h.includes(`<h1><span data-marca>${cat.marca}</span>: instrumentos de laboratorio`) && (h.match(/<span data-marca>([^<]*)<\/span>/g) || []).every((x) => x.includes(`>${cat.marca}<`)),
       "el pie y el título llevan el nombre escrito en el HTML (y es el del catálogo)"); }
-  revisa(/<meta name="robots" content="noindex, nofollow">/.test(readFileSync(join(BIBLIO, "dgest", "index.html"), "utf8")), "pide a los buscadores que no la listen (noindex)"); }
+  revisa(/<meta name="robots" content="noindex, nofollow">/.test(readFileSync(join(BIBLIO, "dgest", "index.html"), "utf8")), "pide a los buscadores que no la listen (noindex)");
+  { const publicos = ["index.html", "biblioteca.js", "mapa/index.html", "maestros/microscopio.html", "maestros/ficha.js", "catalogo.json"].filter((f) => existsSync(join(BIBLIO, f)) && /borrador/i.test(readFileSync(join(BIBLIO, f), "utf8")));
+    revisa(publicos.length === 0 && /<meta name="robots" content="noindex, nofollow">/.test(readFileSync(join(BIBLIO, "maestros", "borrador.html"), "utf8")), "los borradores de ficha docente tampoco se enlazan desde la Biblioteca pública (y llevan noindex)" + (publicos.length ? ": " + publicos.join(", ") : "")); } }
 
 // ---------- 3. La página dgest/ ----------
 const REPO = join(BIBLIO, "..", "..");
@@ -80,7 +92,7 @@ const srv = createServer((q, r) => {
   const f = join(REPO, ruta.replace(/\/$/, "/index.html"));
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream", "Cache-Control": "no-store" }); r.end(d); });
 }).listen(PUERTO);
-setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 180000);
+setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 400000);
 const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
   `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-b-"))}`, "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -235,6 +247,55 @@ await foto("dgest-impresion");
   revisa(escalas.includes(3.125) && !escalas.some((e) => e > 1.2 && e < 3.1), `la hoja sale a tamaño real, sin encoger (escala de página ${escalas.filter((e) => e > 1.2 && e < 3.2).join(', ')}; la normal es 3.125)`);
   revisa(paginas >= 2 && paginas <= 3 && !!caja && Math.round(+caja[1]) === 612 && Math.round(+caja[2]) === 792, `se imprime en 2 a 3 hojas carta (${paginas} páginas, ${caja ? Math.round(+caja[1]) + " × " + Math.round(+caja[2]) + " pt" : "sin medida"})`); }
 await cdp("Emulation.setEmulatedMedia", { media: "" });
+
+// ---------- 4. Fichas docentes en borrador (maestros/borrador.html) ----------
+{ const B = BIB + "maestros/borrador.html";
+  const SANO = `(() => { const malos = []; if (document.documentElement.scrollWidth > innerWidth) malos.push("desborde horizontal");
+    const toca = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+    for (const caja of [".ficha", ".ficha-titulo", ".borr-ficha", ".ficha-seccion", ".ficha-usos", ".ficha-pasos", ".ficha-logros", ".borr-sep", ".borr-lista", ".ficha-meta"]) for (const c of document.querySelectorAll(caja)) {
+      if (!c.checkVisibility()) continue; const h = [...c.children].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect());
+      for (let i = 0; i < h.length; i++) for (let j = i + 1; j < h.length; j++) if (toca(h[i], h[j])) malos.push(caja + " encimado"); }
+    return malos; })()`;
+  for (const [nombre, ancho, alto, dpr, movil] of [["cel", 412, 915, 2, true], ["pc", 1280, 800, 1, false]]) {
+    console.log("borradores · " + nombre);
+    await abrir(B, ancho, alto, dpr, movil);
+    revisa(await js(`(() => { const a = [...document.querySelectorAll('#f-lista a')]; return a.length === ${pro.piezas.length} && a.every((e, i) => e.getAttribute('href') === 'borrador.html?pieza=' + ${JSON.stringify(pro.piezas.map((p) => p.id))}[i] && e.getBoundingClientRect().height >= 44) && document.querySelector('#b-ficha').hidden && document.querySelector('h1').textContent === 'Fichas en borrador' && document.querySelector('#f-aviso').checkVisibility() && /^Borradores\./.test(document.querySelector('#f-aviso').textContent); })()`),
+      `la lista: las ${pro.piezas.length} propuestas, cada una con su enlace (toque de 44 px o más) y el aviso de borrador`);
+    { const m = await js(SANO); revisa(m.length === 0, "la lista: nada encimado ni fuera" + (m.length ? ": " + [...new Set(m)].join(" | ") : "")); }
+    await foto("maestros-borrador-lista-" + nombre);
+    const mal = [];
+    for (const p of pro.piezas) {
+      await abrir(B + "?pieza=" + p.id, ancho, alto, dpr, movil);
+      const cs = p.contenidos.map((x) => todos.find((c) => c.id === x.id));
+      const ok = await js(`(() => { const q = (s) => [...document.querySelectorAll(s)], d = ${JSON.stringify(p.docente)}, cs = ${JSON.stringify(cs.map((c) => c.contenido.replace(/\.$/, "")))};
+        return document.querySelector('h1').textContent === ${JSON.stringify(p.titulo)} && document.title.includes('(borrador)') && document.querySelector('.ficha-linea').textContent === 'Ficha para maestros · borrador'
+          && document.querySelector('#f-aviso').checkVisibility() && /^Borrador\./.test(document.querySelector('#f-aviso').textContent) && q('.borr-marca').filter((e) => e.checkVisibility()).length === 3
+          && q('#f-sep li').length === cs.length && cs.every((c, i) => q('#f-sep li')[i].textContent.includes('«' + c + '»'))
+          && JSON.stringify(q('.ficha-usos li').map((l) => ({ modo: l.querySelector('h3').textContent, texto: l.querySelector('p').textContent }))) === JSON.stringify(d.usos)
+          && JSON.stringify(q('#f-actividad li').map((l) => l.textContent)) === JSON.stringify(d.actividad) && JSON.stringify(q('#f-logros li').map((l) => l.textContent)) === JSON.stringify(d.logros)
+          && q('#f-meta dd')[2].textContent === d.duracion && !document.querySelector('.por-definir') && document.querySelector('#b-lista').hidden; })()`);
+      const m = await js(SANO);
+      if (!ok || m.length) mal.push(p.id + (m.length ? " (" + [...new Set(m)].join(", ") + ")" : ""));
+      if (p === pro.piezas[0]) await foto("maestros-borrador-" + nombre);
+    }
+    revisa(mal.length === 0, `cada ficha en borrador muestra su propuesta (contenidos oficiales, usos, pasos y logros de propuestas.json), marcada como borrador, sin nada encimado` + (mal.length ? ": " + mal.join("; ") : ""));
+  }
+  await abrir(B + "?pieza=no-existe", 412, 915, 2, true); await w(300);
+  revisa(await js("document.querySelector('h1').textContent === 'No se pudo cargar la ficha.' && document.querySelector('#b-ficha').hidden"), "una propuesta desconocida no rompe la página");
+  console.log("borradores · impresión");
+  await cdp("Emulation.setDeviceMetricsOverride", { width: 703, height: 980, deviceScaleFactor: 2, mobile: false });
+  await cdp("Emulation.setTouchEmulationEnabled", { enabled: false });
+  const largas = [];
+  for (const p of pro.piezas) {
+    await cdp("Page.navigate", { url: "about:blank" }); await cdp("Page.navigate", { url: B + "?pieza=" + p.id });
+    await espera("'lista' in document.documentElement.dataset && document.fonts.status === 'loaded'");
+    const pdf = Buffer.from((await cdp("Page.printToPDF", { preferCSSPageSize: true, printBackground: true })).result.data, "base64");
+    const n = (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length;
+    if (n !== 1) largas.push(`${p.id} (${n})`);
+    if (p === pro.piezas[0]) writeFileSync(join(SALIDA, "maestros-borrador-impresion.pdf"), pdf);
+  }
+  revisa(largas.length === 0, "cada ficha en borrador se imprime en una hoja carta" + (largas.length ? ": " + largas.join(", ") : "")); }
+
 revisa(consola.length === 0, "consola y red sin errores" + (consola.length ? ": " + [...new Set(consola)].slice(0, 8).join(" | ") : ""));
 console.log(fallas.length ? `\n${fallas.length} falla(s)` : "\nTodo bien", "· capturas en", SALIDA);
 ch.kill(); srv.close(); process.exit(fallas.length ? 1 : 0);

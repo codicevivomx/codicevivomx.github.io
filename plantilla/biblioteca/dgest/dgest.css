@@ -107,7 +107,7 @@
   html, body { background: #fff; }
   body { min-height: 0; font-size: 9.5pt; line-height: 1.38; }
   #d-piloto-datos { grid-template-columns: 1fr 1fr; gap: 0 6mm; }   /* el piloto en dos columnas */
-  .saltar, .dg-botones, .barra-dato { display: none !important; }
+  .saltar, .dg-botones, .barra-dato, .dg-borradores { display: none !important; }   /* los borradores de ficha docente solo se enlazan en pantalla: la hoja va justa en 3 páginas */
   .barra { position: static; padding: 0 0 2pt; border-top: 3pt solid var(--grana); border-bottom: 0; background: none; color: var(--tinta); }
   .barra-in, .dg.ancho, .pie.ancho { max-width: none; padding-left: 0; padding-right: 0; }
   .barra-in { height: auto; padding-top: 5pt; }
