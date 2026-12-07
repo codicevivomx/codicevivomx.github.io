@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Termómetro de laboratorio · demo · Códice Vivo</title>
+<meta name="description" content="Mide la temperatura del agua con un termómetro de laboratorio: bájalo sin tocar el vaso, lee con los ojos a la altura de la columna y anota la curva de calentamiento hasta que hierva.">
+<!-- carcasa común de los instrumentos (kit): estilos del microscopio y tema; luego lo propio del termómetro -->
+<link rel="stylesheet" href="../kit/demo.css">
+<link rel="stylesheet" href="../kit/tema.css">
+<link rel="stylesheet" href="termometro.css">
+<script src="../kit/tema.js"></script>
+<script type="importmap">
+{ "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }
+</script>
+<link rel="modulepreload" href="termometro.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/three.module.min.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/three.core.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/utils/SkeletonUtils.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/controls/OrbitControls.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="../kit/npr.js">
+<link rel="modulepreload" href="../kit/sonido.js">
+<link rel="modulepreload" href="../kit/datos.js">
+<link rel="modulepreload" href="../kit/condicion.js">
+<link rel="modulepreload" href="../kit/resaltado.js">
+<link rel="modulepreload" href="../kit/guiame.js">
+<link rel="modulepreload" href="../kit/prueba.js">
+<link rel="modulepreload" href="../kit/evidencia.js">
+<link rel="modulepreload" href="lectura.js">
+</head>
+<body class="termometro">
+<main id="app">
+
+  <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
+  <section id="portada" class="portada">
+    <img src="portada.webp" alt="Termómetro de laboratorio de vidrio con líquido rojo, escala de −10 a 110 °C y tapa azul" width="720" height="900">
+    <div class="portada-texto">
+      <p class="sobre">Códice Vivo · demo</p>
+      <h1>El termómetro de laboratorio</h1>
+      <p>Mide la temperatura del agua: baja el termómetro sin tocar el vaso, lee con los ojos a la altura de la columna y anota cada minuto hasta que hierva.</p>
+      <button id="empezar" class="boton principal" type="button">Empezar</button>
+      <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+    </div>
+  </section>
+
+  <section id="escena" class="escena" hidden>
+    <div id="lienzo" class="lienzo" aria-label="Montaje en 3D: soporte, vaso con agua, mechero y termómetro en la pinza. Arrastra el termómetro para subirlo o bajarlo; toca el vaso para servir agua y el mechero para encenderlo; toca ⓘ y luego una parte para saber qué es"></div>
+    <header class="barra">
+      <h1>El termómetro</h1>
+      <p id="estado" class="estado" aria-live="polite">En la pinza · 23.0 °C</p>
+      <div class="barra-fila">
+        <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+        <button id="b-laminilla" class="laminilla-btn" type="button" aria-haspopup="dialog">Vaso: 200 mL</button>
+      </div>
+    </header>
+    <nav id="vistas" class="vistas" aria-label="Acercar a">
+      <button type="button" data-vista="completa" aria-pressed="true">Vista completa</button>
+      <button type="button" data-vista="columna">Columna</button>
+      <button type="button" data-vista="bulbo">Bulbo</button>
+      <button type="button" data-vista="mechero">Mechero</button>
+    </nav>
+    <svg id="etiqueta-linea" class="etiqueta-linea" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg>
+    <p id="etiqueta" class="etiqueta" hidden aria-hidden="true"></p>
+    <p id="cargando" class="cargando">Cargando el montaje…</p>
+    <p id="pista" class="pista">Arrastra el termómetro para bajarlo al agua · toca el mechero para encenderlo · toca ⓘ para conocer las partes</p>
+    <div class="t-altura" role="group" aria-label="Altura del termómetro">
+      <button id="t-subir" type="button" aria-label="Subir el termómetro 5 mm">▲</button>
+      <span id="t-altura-txt">Fuera del agua</span>
+      <button id="t-bajar" type="button" aria-label="Bajar el termómetro 5 mm">▼</button>
+    </div>
+    <div class="zona-conocer">
+    <div id="conocer-banda" class="conocer-banda" hidden><span>Toca una parte para conocerla</span>
+      <button id="b-recorrido" type="button" class="secundario">Conocer las partes</button>
+      <button id="b-usar" type="button">Volver a Usar</button></div>
+    <article id="ficha" class="ficha" hidden aria-live="polite">
+      <nav id="recorrido" class="recorrido" hidden aria-label="Recorrido de las partes">
+        <button id="rec-ant" type="button" aria-label="Parte anterior">‹ Anterior</button>
+        <p id="rec-num" class="rec-num" aria-live="polite">1 de 6</p>
+        <button id="rec-sig" type="button" aria-label="Parte siguiente">Siguiente ›</button>
+      </nav>
+      <h2 id="ficha-titulo"></h2>
+      <dl class="ficha-lineas">
+        <div><dt>Para qué sirve</dt><dd id="ficha-sirve"></dd></div>
+        <div><dt>Cómo se usa</dt><dd id="ficha-uso"></dd></div>
+        <div><dt>Error común</dt><dd id="ficha-error"></dd></div>
+      </dl>
+      <button id="ficha-cerrar" class="cerrar" type="button" aria-label="Cerrar ficha">×</button>
+    </article>
+    </div>
+    <p id="aviso" class="aviso" hidden role="alert"><span id="aviso-texto"></span><button id="aviso-cerrar" class="aviso-x" type="button" aria-label="Cerrar el aviso">×</button></p>
+    <section id="pasos" class="pasos" hidden aria-live="polite" aria-label="Guía paso a paso">
+      <p id="paso-num" class="paso-num">Paso 1 de 12</p>
+      <p id="paso-texto" class="paso-texto"></p>
+      <p id="paso-nota" class="paso-nota" role="alert"></p>
+      <div id="paso-acciones" class="paso-acciones" hidden></div>
+      <button id="pasos-barra" class="pasos-barra" type="button" aria-expanded="false" aria-controls="pasos-lista" aria-label="Ver los pasos">
+        <span class="pasos-riel"><span id="pasos-relleno" class="pasos-relleno"></span></span><span id="pasos-barra-txt" class="pasos-barra-txt">1/12</span>
+      </button>
+      <ol id="pasos-lista" class="pasos-lista"></ol>
+      <button id="pasos-min" class="pasos-min" type="button" aria-label="Minimizar la guía">–</button>
+      <button id="pasos-cerrar" class="cerrar" type="button" aria-label="Cerrar la guía">×</button>
+      <button id="pasos-pastilla" class="pasos-pastilla" type="button" aria-label="Abrir la guía">Paso 1</button>
+    </section>
+    <nav class="acciones" aria-label="Acciones">
+      <button id="b-guia" class="boton" type="button" aria-pressed="false">Guíame</button>
+      <button id="b-responder" class="boton" type="button">Escribir la temperatura</button>
+      <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es"><span aria-hidden="true">ⓘ</span></button>
+      <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto"><span aria-hidden="true">✓</span></button>
+      <button id="b-ocular" class="boton principal" type="button">Leer de cerca</button>
+    </nav>
+  </section>
+
+  <!-- lectura de cerca: la escala junto a la punta de la columna, tus ojos y tu tabla; abajo los controles alternativos -->
+  <section id="ocular" class="ocular t-lectura" hidden aria-label="Lectura de cerca de la columna">
+    <div class="o-zona-campo">
+      <div class="campo t-campo">
+        <canvas id="campo" width="640" height="440" aria-label="La escala de cerca con la punta de la columna, la línea de tus ojos y tu tabla de lecturas; arrastra arriba o abajo para mover los ojos"></canvas>
+      </div>
+      <p id="ocular-info" class="solo-lector" aria-live="polite"></p>
+      <div class="o-fila" role="toolbar" aria-label="Opciones de la lectura">
+        <button id="o-anotar" class="o-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg><span id="o-anotar-txt">Anotar</span></button>
+        <button id="o-esperar" class="o-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg><span>Esperar 1 min</span></button>
+        <button id="o-mechero" class="o-btn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2.8 3.2 4.5 5.6 4.5 8.4a4.5 4.5 0 0 1-9 0C7.5 9 9.4 6.6 12 3z"/><path d="M9 21h6M12 16v5"/></svg><span id="o-mechero-txt">Mechero</span></button>
+        <button id="o-verfoto" class="o-btn" type="button" aria-haspopup="dialog" aria-label="Ver una lectura real"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="M8.5 6.5l1.5-2.5h4l1.5 2.5"/><circle cx="12" cy="13" r="3.6"/></svg><span>Lectura real</span></button>
+        <button id="o-avisar" class="o-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17v.5"/></svg><span>Está dañado</span></button>
+        <button id="o-responder" class="o-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5V20h1.5L17 8.5 15.5 7z"/><path d="M14 6l4 4"/></svg><span>Escribir</span></button>
+      </div>
+    </div>
+    <div class="o-zona-mandos t-mandos">
+      <p id="ocular-pista" class="guia-texto" aria-live="polite"><span id="o-pista-guia"></span><span id="o-pista-nota" class="pista-nota" role="alert" hidden></span></p>
+      <div class="b-pasos" role="group" aria-label="Controles de la lectura">
+        <div class="b-paso" data-control="mirar"><button type="button" data-ojos="-1" aria-label="Bajar los ojos 5 mm">−</button><span><b id="v-ojos">80 mm arriba</b><small>Tus ojos</small></span><button type="button" data-ojos="1" aria-label="Subir los ojos 5 mm">+</button></div>
+        <div class="b-paso" data-control="bajar"><button type="button" data-alto="-1" aria-label="Bajar el termómetro 5 mm">−</button><span><b id="v-inmersion">0 mm</b><small>Sumergido</small></span><button type="button" data-alto="1" aria-label="Subir el termómetro 5 mm">+</button></div>
+      </div>
+      <p id="o-aviso" class="aviso o-aviso" hidden role="alert"></p>
+      <div class="o-barra">
+        <button id="o-nivel" class="boton" type="button">Ojos a nivel</button>
+        <button id="o-volver" class="boton principal" type="button">Volver al montaje</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="cajon" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="cajon-titulo">
+    <div class="cajon-panel">
+      <h2 id="cajon-titulo">El vaso</h2>
+      <p class="cajon-nota">Elige qué poner en el vaso. También puedes tocarlo en el montaje: cada toque sirve 50 mL de la llave.</p>
+      <div id="cajon-lista" class="cajon-lista"></div>
+      <button id="cajon-cerrar" class="cerrar" type="button" aria-label="Cerrar">×</button>
+    </div>
+  </section>
+
+  <section id="foto-tarjeta" class="cajon foto-tarjeta" hidden role="dialog" aria-modal="true" aria-labelledby="foto-titulo">
+    <div class="cajon-panel foto-panel">
+      <h2 id="foto-titulo">Así se lee en la vida real</h2>
+      <p id="foto-pie" class="cajon-nota"></p>
+      <div class="foto-marco t-real"><canvas id="foto-lectura" width="640" height="360" aria-label="Lectura real de ejemplo"></canvas></div>
+      <p id="foto-nota" class="foto-nota"></p>
+      <button id="foto-otra" class="boton foto-otra" type="button">Otra lectura</button>
+      <p id="foto-credito" class="foto-credito">Falta la foto del termómetro de la escuela: por ahora es el dibujo con una lectura de ejemplo.</p>
+      <button id="foto-cerrar" class="cerrar" type="button" aria-label="Cerrar la lectura">×</button>
+    </div>
+  </section>
+
+  <!-- respuesta escrita (Guíame «leer», la tabla por minuto y los retos) -->
+  <section id="respuesta" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="respuesta-titulo">
+    <form id="respuesta-forma" class="cajon-panel b-respuesta" novalidate>
+      <h2 id="respuesta-titulo">¿Qué temperatura marca?</h2>
+      <p id="respuesta-sub" class="cajon-nota">Escríbela en grados Celsius, con una décima. El reloj se detiene mientras escribes.</p>
+      <label class="b-campo-num"><input id="respuesta-valor" type="text" inputmode="decimal" autocomplete="off" aria-label="Temperatura en grados Celsius" placeholder="0.0"><span>°C</span></label>
+      <p id="respuesta-nota" class="prueba-explica" role="alert" hidden></p>
+      <div class="prueba-botones">
+        <button id="respuesta-ok" class="boton principal" type="submit">Responder</button>
+      </div>
+      <button id="respuesta-cerrar" class="cerrar" type="button" aria-label="Cerrar">×</button>
+    </form>
+  </section>
+
+  <section id="prueba" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="prueba-titulo">
+    <div class="cajon-panel prueba-panel">
+      <h2 id="prueba-titulo">Ponte a prueba</h2>
+      <div id="prueba-cuerpo" class="prueba-cuerpo" aria-live="polite"></div>
+      <button id="prueba-cerrar" class="cerrar" type="button" aria-label="Cerrar Ponte a prueba">×</button>
+    </div>
+  </section>
+  <p id="reto-reloj" class="reto-reloj" hidden role="timer" aria-live="off">Reto · 2:00</p>
+
+  <section id="resumen" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="resumen-titulo">
+    <div class="cajon-panel">
+      <h2 id="resumen-titulo">Resumen de la sesión</h2>
+      <dl id="resumen-lista" class="resumen-lista"></dl>
+      <p class="cajon-nota">Se guarda solo en este dispositivo, sin nombre ni datos personales.</p>
+      <div class="prueba-botones">
+        <button id="resumen-nueva" class="boton" type="button">Nueva sesión (borrar)</button>
+        <button id="resumen-ok" class="boton principal" type="button">Cerrar</button>
+      </div>
+      <button id="resumen-cerrar" class="cerrar" type="button" aria-label="Cerrar el resumen">×</button>
+    </div>
+  </section>
+
+  <button id="b-sonido" class="sonido-btn" type="button" aria-label="Activar sonido" data-activo="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bocina" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="raya" d="M3.5 3.5l17 17" /></svg>
+  </button>
+
+</main>
+<script>
+  if (location.protocol === "file:") {
+    var t = document.querySelector(".portada-texto"), aviso = document.createElement("p");
+    aviso.className = "aviso-archivo";
+    aviso.setAttribute("role", "alert");
+    aviso.textContent = "Así abierta, el navegador no deja cargar el termómetro en 3D. Ábrelo con un servidor local (como la copia para USB del microscopio).";
+    t.appendChild(aviso);
+    document.getElementById("empezar").hidden = true;
+  }
+</script>
+<script type="module" src="termometro.js"></script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+{
+  "nota": "Borradores de ficha para maestros de piezas de catalogo.json que todavía no tienen ficha revisada. Misma estructura que «docente» en el catálogo (duracion, usos, actividad, logros). Son textos del carril B sin revisar por un docente. Los carga solo maestros/borrador.html (lista y ?pieza=<id>); la portada, el mapa y las demás páginas no los piden. Cuando un docente revise una ficha, se pasa a «docente» de su pieza en el catálogo, se crea maestros/<id>.html y se borra de aquí.",
+  "fichas": {
+    "microscopio-estereoscopico": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro maneja el estereoscópico y el grupo le dice qué luz prender y qué perilla girar." },
+        { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (10 pasos) a su ritmo, antes de usar el estereoscópico real." },
+        { "modo": "En parejas", "texto": "Uno maneja y otro dibuja lo que se ve en relieve; cambian con cada muestra." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿qué se alcanza a ver de una hormiga a simple vista y qué no?",
+        "(10 min) «Guíame»: partes del estereoscópico, las dos luces, y cómo ajustar los tubos y el anillo de dioptrías a tus ojos.",
+        "(15 min) Observar la hormiga y la semilla de chía a 20× y a 40×, y dibujar una de las dos.",
+        "(10 min) Cambiar de luz: la hoja con luz de abajo y la espina de nopal con luz de arriba; ¿qué cambia?",
+        "(10 min) Puesta en común: en qué se diferencia del microscopio óptico y para qué sirve cada uno."
+      ],
+      "logros": [
+        "Nombrar las partes del estereoscópico y para qué sirve cada una.",
+        "Ajustar los tubos hasta ver un solo círculo y enfocar a 20× y a 40×.",
+        "Elegir la luz de arriba o la de abajo según la muestra.",
+        "Explicar para qué sirve el estereoscópico y en qué se diferencia del microscopio óptico."
+      ] },
+    "balanza": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro maneja la balanza y el grupo le dice qué pesa mover y cuándo el fiel quedó en cero." },
+        { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (13 pasos) a su ritmo, antes de usar la balanza real." },
+        { "modo": "En parejas", "texto": "Uno pesa y otro anota la masa; luego cambian y comparan sus lecturas." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿pesan lo mismo una moneda de $10 y una de $5? ¿Cómo lo sabrías a la décima de gramo?",
+        "(10 min) «Guíame»: partes de la balanza, cómo se carga de la base, las tres pesas en cero y el cero ajustado con la perilla.",
+        "(15 min) Pesar las monedas y la piedra moviendo las pesas de la más grande a la más fina, y anotar cada masa sumando los tres brazos.",
+        "(10 min) Retos: pesar la moneda de $10, y dejar lista una balanza que alguien movió antes de pesar la piedra.",
+        "(10 min) Puesta en común: la masa como propiedad extensiva y qué cambia la lectura (el cero sin ajustar, un objeto caliente, leer con el fiel en movimiento)."
+      ],
+      "logros": [
+        "Nombrar las partes de la balanza granataria y para qué sirve cada una.",
+        "Ajustar el cero antes de pesar.",
+        "Pesar un sólido moviendo las pesas de la mayor a la menor y leer la masa a la décima de gramo.",
+        "Explicar por qué la masa es una propiedad extensiva."
+      ] },
+    "biologia-bio-1": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro arma las dos vías con lo que el grupo le dicta y lanza la carrera de señales." },
+        { "modo": "Cada alumno en su cel", "texto": "Miden su tiempo de reacción y arman las dos vías a su ritmo." },
+        { "modo": "En parejas", "texto": "Uno arma y otro predice qué señal llega primero; cambian en la segunda vía." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿por qué se quita la mano antes de sentir que algo quema?",
+        "(10 min) Medir el tiempo de reacción y armar la vía nerviosa.",
+        "(10 min) Armar la vía hormonal y comparar las dos señales.",
+        "(15 min) Ver qué cambia una sustancia adictiva en el paso de la señal y ordenar sus consecuencias.",
+        "(10 min) Compartir en el grupo la conclusión de dos renglones."
+      ],
+      "logros": [
+        "Explicar cómo participan el sistema nervioso y el endocrino en la coordinación del cuerpo.",
+        "Comparar la rapidez y la duración de las dos señales.",
+        "Reconocer el papel general de las hormonas.",
+        "Argumentar por qué conviene evitar las sustancias adictivas."
+      ] },
+    "biologia-bio-2": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro muestra la tabla de métodos y el grupo predice el orden antes de verlo. Es el uso sugerido para abrir el tema." },
+        { "modo": "Cada alumno en su cel", "texto": "Cada quien responde a su ritmo; nada se guarda ni se envía." },
+        { "modo": "En parejas", "texto": "Discuten las tarjetas de «creencia o evidencia» antes de ver la fuente." }
+      ],
+      "actividad": [
+        "(5 min) Acuerdos de respeto y pregunta inicial: ¿de quién es la responsabilidad de prevenir un embarazo?",
+        "(15 min) Comparar métodos: efectividad y si protegen de infecciones; encontrar la doble protección.",
+        "(10 min) «Creencia o evidencia»: decidir y revisar la fuente.",
+        "(10 min) Casos de responsabilidad compartida y línea del tiempo del proyecto de vida.",
+        "(10 min) Puesta en común y dónde pedir orientación: los servicios amigables."
+      ],
+      "logros": [
+        "Comparar la efectividad de los métodos anticonceptivos con datos oficiales.",
+        "Explicar la doble protección del condón.",
+        "Cuestionar una creencia con evidencia.",
+        "Reconocer que la prevención es responsabilidad compartida."
+      ] },
+    "biologia-bio-3": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro arma un día de comida con lo que propone el grupo y leen juntos las etiquetas." },
+        { "modo": "Cada alumno en su cel", "texto": "Cada quien arma su día y suma azúcar, sal y grasas saturadas." },
+        { "modo": "En parejas", "texto": "Uno lee las etiquetas y otro propone qué cambiar; después intercambian." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿cuánta azúcar cabe en un día normal de comida?",
+        "(15 min) Armar el día, leer las etiquetas y comparar el total con lo recomendado.",
+        "(10 min) Cambiar un producto y ver cuánto baja cada barra.",
+        "(10 min) Formular una hipótesis e interpretar la gráfica: ¿la gráfica prueba la causa?",
+        "(10 min) Plan de acción para la casa y la comunidad; puesta en común."
+      ],
+      "logros": [
+        "Leer una etiqueta y sus sellos de advertencia.",
+        "Identificar causas de obesidad y diabetes relacionadas con la dieta y el sedentarismo.",
+        "Interpretar una gráfica de correlación sin confundirla con una prueba de causa.",
+        "Proponer acciones para reducir factores de riesgo."
+      ] },
+    "biologia-bio-4": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro siembra las dos parcelas y el grupo predice cuál tendrá mejor suelo." },
+        { "modo": "Cada alumno en su cel", "texto": "Cada quien siembra, predice y avanza los ciclos." },
+        { "modo": "En parejas", "texto": "Uno siembra y otro explica qué aporta cada planta; cambian en los otros casos." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿por qué en la milpa se siembran juntos maíz, frijol y calabaza?",
+        "(15 min) Sembrar milpa y monocultivo, predecir y avanzar los ciclos.",
+        "(10 min) Unir cada planta con lo que aporta y recorrer los otros casos (herbolaria, pastoreo, pesca).",
+        "(10 min) Llenar la ficha de un saber de la familia o la comunidad (puede quedar de tarea).",
+        "(10 min) Intercambio en el grupo: qué se aprovecha y qué se cuida en cada saber."
+      ],
+      "logros": [
+        "Explicar qué aporta cada planta de la milpa a las demás.",
+        "Comparar la milpa con el monocultivo a lo largo de varios ciclos.",
+        "Reconocer el valor de los saberes de los pueblos originarios.",
+        "Registrar y comunicar un saber de su comunidad."
+      ] },
+    "biologia-bio-5": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro abre las tarjetas de organismos y el grupo propone los criterios para agruparlos." },
+        { "modo": "Cada alumno en su cel", "texto": "Cada quien observa, agrupa y arma su árbol." },
+        { "modo": "En parejas", "texto": "Cada pareja defiende su clasificación frente a otra pareja." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿en qué se parecen un hongo, un nopal y un perro?",
+        "(10 min) Observar los organismos y marcar la estructura de cada función.",
+        "(15 min) Agrupar por nutrición y reproducción y proponer un árbol de parentesco.",
+        "(10 min) Contrastar el árbol con la fuente de consulta y resolver los casos difíciles.",
+        "(10 min) Discusión: qué alcances y qué límites tiene cualquier clasificación."
+      ],
+      "logros": [
+        "Identificar en un organismo las estructuras de nutrición, relación y reproducción.",
+        "Clasificar organismos con un criterio y decir cuál usó.",
+        "Proponer una hipótesis de parentesco y contrastarla con una fuente.",
+        "Explicar que toda clasificación tiene alcances y limitaciones."
+      ] },
+    "biologia-bio-6": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro cambia el ambiente y el grupo predice cómo será el pico en la siguiente generación." },
+        { "modo": "Cada alumno en su cel", "texto": "Cada quien corre la simulación y compara con su predicción." },
+        { "modo": "En parejas", "texto": "Uno predice y otro avanza las generaciones; cambian de temporada." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿por qué hay tantas formas distintas de pico?",
+        "(15 min) Cambiar el ambiente, predecir y avanzar generaciones; leer la gráfica.",
+        "(10 min) Línea del tiempo de Darwin y Wallace: qué observaron, qué propusieron y qué se ha agregado.",
+        "(10 min) Abrir la bitácora de biodiversidad local (se sigue llenando fuera de clase).",
+        "(10 min) Puesta en común: razones para cuidar un organismo de la localidad."
+      ],
+      "logros": [
+        "Explicar cómo cambia una población cuando cambia su ambiente.",
+        "Nombrar las aportaciones de Darwin y Wallace.",
+        "Decir que el conocimiento científico sigue en construcción.",
+        "Registrar organismos de su localidad y argumentar por qué cuidarlos."
+      ] },
+    "biologia-bio-7": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro arma la red con lo que dicta el grupo y quita un eslabón después de la predicción." },
+        { "modo": "Cada alumno en su cel", "texto": "Cada quien arma la red, la pirámide y mueve el carbono." },
+        { "modo": "En parejas", "texto": "Uno predice y otro quita o aumenta el eslabón; cambian en el ciclo del carbono." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: si desaparece una especie, ¿a quién más le afecta?",
+        "(15 min) Armar la red y la pirámide; predecir y quitar un eslabón.",
+        "(10 min) Marcar dónde hay competencia y dónde interdependencia.",
+        "(10 min) Mover el carbono y cambiar prácticas de consumo.",
+        "(10 min) Puesta en común: qué prácticas alteran los ciclos y cómo se relaciona con el calentamiento global."
+      ],
+      "logros": [
+        "Representar la transferencia de materia y energía con una red y una pirámide tróficas.",
+        "Predecir qué pasa al perder o aumentar un eslabón.",
+        "Identificar relaciones de competencia e interdependencia.",
+        "Explicar cómo el consumo altera el ciclo del carbono."
+      ] },
+    "biologia-bio-9": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro suelta el brote y el grupo predice hasta dónde llegará con cada nivel de vacunación." },
+        { "modo": "Cada alumno en su cel", "texto": "Cada quien escribe su hipótesis, corre el brote y cambia la vacunación." },
+        { "modo": "En parejas", "texto": "Uno predice y otro corre la simulación; cambian en cada corrida." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿por qué una enfermedad puede llegar a toda la escuela en pocos días?",
+        "(10 min) Comparar bacteria y virus y escribir la hipótesis.",
+        "(15 min) Soltar el brote con distintos niveles de vacunación, prediciendo antes de cada corrida.",
+        "(10 min) Contrastar la hipótesis con lo observado y con las fuentes.",
+        "(10 min) Ordenar riesgos y beneficios de una vacuna y compartir la conclusión."
+      ],
+      "logros": [
+        "Describir las características generales de bacterias y virus.",
+        "Explicar por qué una enfermedad infecciosa se propaga rápido.",
+        "Explicar cómo la vacunación de muchos protege también a quien no está vacunado.",
+        "Valorar riesgos y beneficios de las vacunas con datos oficiales."
+      ] },
+    "termometro": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro coloca el termómetro y el grupo lee la escala en voz alta; sirve para corregir la lectura a la altura de los ojos." },
+        { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (10 pasos) a su ritmo." },
+        { "modo": "En parejas", "texto": "Uno lee el termómetro cada minuto y otro anota y grafica; cambian a la mitad." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: cuando el agua ya hierve, ¿sigue subiendo su temperatura?",
+        "(10 min) «Guíame»: partes del termómetro, cuánto vale cada raya y cómo se coloca.",
+        "(20 min) Calentar agua y anotar la temperatura cada minuto, también cuando hierva.",
+        "(10 min) Graficar los datos y marcar el tramo donde la temperatura deja de subir.",
+        "(5 min) Puesta en común: qué pasa con la temperatura durante el cambio de estado."
+      ],
+      "logros": [
+        "Leer el termómetro con la vista a la altura de la columna.",
+        "Colocar el bulbo dentro del líquido, sin tocar el vaso.",
+        "Registrar y graficar la temperatura contra el tiempo.",
+        "Explicar por qué la temperatura se mantiene mientras el agua hierve."
+      ] },
+    "prisma-espectroscopio": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro maneja la rendija y el prisma con el salón a oscuras, y el grupo predice el orden de los colores." },
+        { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (9 pasos) a su ritmo." },
+        { "modo": "En parejas", "texto": "Uno maneja el prisma o el espectroscopio y otro dibuja el espectro; cambian con cada fuente de luz." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿de qué color es la luz blanca?",
+        "(10 min) «Guíame»: fuente, rendija, prisma y pantalla.",
+        "(15 min) Descomponer la luz con el prisma y anotar qué color se desvía más.",
+        "(15 min) Mirar dos fuentes con el espectroscopio y dibujar sus espectros.",
+        "(5 min) Puesta en común: qué dice el espectro sobre la fuente y cómo se usa para estudiar el cielo."
+      ],
+      "logros": [
+        "Obtener un espectro nítido ajustando la rendija y el prisma.",
+        "Decir el orden de los colores y cuál se desvía más.",
+        "Distinguir un espectro continuo de uno de líneas.",
+        "Explicar que la luz que llega de un cuerpo celeste da información sobre él."
+      ] },
+    "modelo-de-particulas": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro cambia la temperatura o aprieta el émbolo y el grupo predice cómo quedarán las partículas." },
+        { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (9 pasos) a su ritmo." },
+        { "modo": "En parejas", "texto": "Uno predice y otro hace el cambio y lo comprueba; cambian en cada caso." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿qué cambia dentro de un hielo cuando se derrite?",
+        "(10 min) «Guíame»: sólido, líquido y gas con el mismo material.",
+        "(15 min) Calentar, enfriar, apretar y juntar dos cajas: predecir antes de cada cambio.",
+        "(15 min) Armar con partículas un elemento, un compuesto y una mezcla.",
+        "(5 min) Puesta en común: qué explica bien el modelo y qué deja fuera."
+      ],
+      "logros": [
+        "Representar los tres estados de agregación con partículas.",
+        "Explicar un cambio de estado por el movimiento de las partículas.",
+        "Distinguir elemento, compuesto y mezcla en una representación.",
+        "Decir que es un modelo y nombrar una de sus limitaciones."
+      ] },
+    "prensa-hidraulica": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro empuja el émbolo y el grupo predice cuánto subirá la carga." },
+        { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (12 pasos) a su ritmo, antes de armar la prensa real." },
+        { "modo": "En parejas", "texto": "Uno empuja y otro mide los recorridos con la regla; cambian al cambiar de jeringa." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿cómo levanta un coche un gato hidráulico con tan poca fuerza?",
+        "(10 min) «Guíame»: llenar, purgar y conectar las jeringas.",
+        "(15 min) Levantar la carga con dos pares de jeringas y medir los recorridos.",
+        "(15 min) Sumergir un objeto y comparar lo que marca fuera y dentro del agua.",
+        "(5 min) Puesta en común: en qué aparatos se usa cada principio."
+      ],
+      "logros": [
+        "Armar la prensa sin aire en la manguera.",
+        "Explicar que la presión se transmite igual y la fuerza cambia con el área.",
+        "Decir que lo que se gana en fuerza se pierde en recorrido.",
+        "Dar un ejemplo cotidiano de cada principio."
+      ] },
+    "multimetro": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro mide y el grupo le dice dónde poner la perilla y las puntas antes de tocar el circuito." },
+        { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (11 pasos) a su ritmo, antes de usar el multímetro real." },
+        { "modo": "En parejas", "texto": "Uno arma y mide y otro revisa perilla y bornes antes de cada medición; cambian a la mitad." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: el foco no prende, ¿cómo se encuentra la falla sin adivinar?",
+        "(10 min) «Guíame»: partes del multímetro y reglas de seguridad.",
+        "(20 min) Armar el circuito y medir voltaje y corriente.",
+        "(10 min) Probar qué disoluciones conducen y cuáles no.",
+        "(5 min) Puesta en común: qué cuidados pide la electricidad y qué dice la conductividad sobre un compuesto."
+      ],
+      "logros": [
+        "Elegir la posición de la perilla y los bornes antes de medir.",
+        "Medir voltaje en paralelo y corriente en serie.",
+        "Nombrar los cuidados para trabajar con electricidad.",
+        "Diferenciar un compuesto iónico de uno molecular por si su disolución conduce."
+      ] },
+    "telescopio": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro apunta y enfoca, y el grupo le dice qué mover. Es el uso principal: pocas escuelas tienen telescopio." },
+        { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (11 pasos) a su ritmo." },
+        { "modo": "En parejas", "texto": "Uno apunta y enfoca y otro dibuja lo que se ve; cambian al cambiar de ocular." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿por qué la Luna no se ve igual todas las noches?",
+        "(10 min) «Guíame»: partes del telescopio y por qué nunca se apunta al Sol.",
+        "(15 min) Encontrar y enfocar la Luna, seguirla y cambiar de ocular.",
+        "(15 min) Cambiar la fecha, dibujar tres fases y decir dónde están la Tierra, la Luna y el Sol en cada una.",
+        "(5 min) Puesta en común: cómo se explora el cielo con la luz que llega de él."
+      ],
+      "logros": [
+        "Apuntar con el buscador y enfocar, empezando por el menor aumento.",
+        "Explicar por qué el objeto se sale del campo.",
+        "Relacionar las fases de la Luna con su posición respecto de la Tierra y el Sol.",
+        "Decir que el telescopio recoge luz y que hay otros que detectan ondas que no se ven."
+      ] },
+    "fisica-fis-1": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro muestra la lámpara y el grupo propone explicaciones y qué prueba hacer primero." },
+        { "modo": "Cada alumno en su cel", "texto": "Cada quien resuelve el caso a su ritmo y luego uno distinto, al azar." },
+        { "modo": "En parejas", "texto": "Uno propone la explicación y otro decide la prueba; cambian en el segundo caso." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: la lámpara no prende, ¿qué harías primero y por qué?",
+        "(15 min) Resolver el primer caso: proponer explicaciones y probar una cosa a la vez.",
+        "(10 min) Ordenar los pasos que siguieron y compararlos con otro problema cotidiano.",
+        "(10 min) Línea del tiempo: aportaciones de mujeres y hombres a la Física, con su fuente.",
+        "(10 min) Puesta en común: cómo se nota hoy una de esas aportaciones."
+      ],
+      "logros": [
+        "Describir cómo se busca la solución de un problema cotidiano.",
+        "Probar una explicación cambiando una sola cosa a la vez.",
+        "Nombrar los rasgos del pensamiento científico.",
+        "Dar un ejemplo de una aportación a la Física y cómo influye hoy."
+      ] },
+    "separacion-de-mezclas": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro arma el equipo y el grupo decide qué método toca y en qué orden. Ideal antes de la práctica real." },
+        { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (12 pasos) a su ritmo, antes de entrar al laboratorio." },
+        { "modo": "En parejas", "texto": "Uno maneja el equipo y otro anota masas y observaciones; cambian a la mitad." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: si se revuelven arena y sal, ¿cómo se recupera cada una?",
+        "(10 min) «Guíame»: partes del equipo y qué propiedad aprovecha cada método.",
+        "(20 min) Separar arena y sal: disolver, filtrar y evaporar; pesar la sal recuperada.",
+        "(10 min) Comparar entre equipos cuánta sal recuperaron y dónde se perdió el resto.",
+        "(5 min) Puesta en común: mezcla homogénea o heterogénea y qué método sirve para cada una."
+      ],
+      "logros": [
+        "Distinguir una mezcla homogénea de una heterogénea.",
+        "Elegir el método de separación según la propiedad que aprovecha.",
+        "Filtrar y evaporar con cuidado, sin romper ni tirar material.",
+        "Explicar dónde se pierde material al separar."
+      ] },
+    "indicador-ph": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro prueba las sustancias y el grupo predice de qué lado de la escala caerá cada una." },
+        { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (12 pasos) a su ritmo." },
+        { "modo": "En parejas", "texto": "Uno toma la muestra y otro compara con la carta y anota; cambian en cada sustancia." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿qué tienen en común el limón y el vinagre?",
+        "(10 min) «Guíame»: tornasol, tira de indicador universal y carta de colores.",
+        "(15 min) Medir cinco sustancias del entorno y ordenarlas en la escala.",
+        "(15 min) Neutralizar un ácido con una base, gota a gota, y decir qué se formó.",
+        "(5 min) Puesta en común: para qué sirve neutralizar, incluidos los residuos de la práctica."
+      ],
+      "logros": [
+        "Distinguir un ácido de una base con un indicador.",
+        "Leer un valor aproximado en la escala con la tira y su carta.",
+        "Neutralizar sin pasarse del punto.",
+        "Decir qué productos da una neutralización sencilla."
+      ] },
+    "calorimetro": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro hace la medición completa y el grupo dicta los datos que hay que anotar. Útil si no se permite quemar alimentos en clase." },
+        { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (11 pasos) a su ritmo, antes de la práctica real." },
+        { "modo": "En parejas", "texto": "Uno maneja el montaje y otro anota masas y temperaturas; cambian con el segundo alimento." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿cómo se sabe cuánta energía tiene un alimento?",
+        "(10 min) «Guíame»: partes del montaje y qué dato da cada una.",
+        "(20 min) Medir la energía de dos alimentos sin omitir ningún dato.",
+        "(10 min) Comparar los resultados entre sí y con la etiqueta: ¿por dónde se fue el calor que falta?",
+        "(5 min) Puesta en común: qué alimento aporta más energía por gramo y qué tiene que ver con la actividad física."
+      ],
+      "logros": [
+        "Armar el montaje y tomar todos los datos necesarios.",
+        "Calcular la energía que recibió el agua.",
+        "Comparar el aporte energético de dos alimentos.",
+        "Explicar por qué la medición queda por debajo del valor de la etiqueta."
+      ] },
+    "tabla-periodica": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro colorea la tabla por una propiedad y el grupo predice hacia dónde aumenta." },
+        { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (9 pasos) a su ritmo." },
+        { "modo": "En parejas", "texto": "Uno arma el átomo y otro dice grupo, periodo y electrones de valencia; cambian en cada elemento." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿por qué la tabla tiene esa forma y no es una lista?",
+        "(10 min) «Guíame»: número atómico, grupo y periodo de un elemento.",
+        "(15 min) Armar los átomos de cinco elementos y poner sus puntos de Lewis.",
+        "(15 min) Colorear la tabla por electronegatividad y recorrer un periodo y un grupo.",
+        "(5 min) Puesta en común: qué tienen en común los elementos de un mismo grupo."
+      ],
+      "logros": [
+        "Ubicar un elemento por su grupo y su periodo.",
+        "Decir cuántos electrones de valencia tiene y dibujar sus puntos de Lewis.",
+        "Clasificarlo como metal, no metal o semimetal.",
+        "Describir cómo cambia una propiedad a lo largo de un periodo y de un grupo."
+      ] },
+    "quimica-qui-1": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro elige un ámbito y el grupo une saberes con necesidades y predice el orden de los hitos." },
+        { "modo": "Cada alumno en su cel", "texto": "Cada quien arma la línea del tiempo de un ámbito distinto." },
+        { "modo": "En parejas", "texto": "Uno ordena los hitos y otro dice qué resolvió y qué costó cada uno." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿cómo se curaba, se teñía o se conservaba la comida antes?",
+        "(15 min) Unir saberes con necesidades y armar la línea del tiempo de un ámbito.",
+        "(10 min) Para cada hito: qué resolvió y qué implicó para la naturaleza.",
+        "(10 min) Revisar el consumo de un día y elegir un cambio personal, familiar y comunitario.",
+        "(10 min) Puesta en común; la ficha de entrevista queda de tarea."
+      ],
+      "logros": [
+        "Reconocer aportes de distintos pueblos y culturas a necesidades humanas.",
+        "Ordenar en el tiempo los hitos de un ámbito.",
+        "Explicar qué resolvió un hito y qué implicó para la naturaleza.",
+        "Proponer un cambio de consumo responsable."
+      ] },
+    "quimica-qui-5": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro diluye y el grupo predice si el color todavía se verá." },
+        { "modo": "Cada alumno en su cel", "texto": "Cada quien diluye, predice y arma su tabla de datos." },
+        { "modo": "En parejas", "texto": "Uno diluye y otro lleva la cuenta de las partes por millón; cambian al armar la tabla." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: si ya no se ve, ¿ya no está?",
+        "(15 min) Diluir una gota de colorante hasta partes por millón, prediciendo antes de cada paso.",
+        "(10 min) Leer datos reales de aire, agua y suelo y ordenarlos en una tabla con su fuente.",
+        "(10 min) Elegir una situación de la comunidad y llenar el esquema de proyecto.",
+        "(10 min) Puesta en común: qué medida preventiva es factible."
+      ],
+      "logros": [
+        "Explicar qué significa una concentración en partes por millón.",
+        "Decir que un contaminante puede estar aunque no se vea.",
+        "Ordenar datos de contaminantes con su unidad y su fuente.",
+        "Proponer una medida preventiva para un problema de su comunidad."
+      ] }
+  }
+}

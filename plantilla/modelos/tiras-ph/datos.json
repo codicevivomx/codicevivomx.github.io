@@ -1,0 +1,47 @@
+{
+  "id": "tiras-ph",
+  "nombre": "Tiras de papel indicador universal de pH (1–14) con su carta de colores",
+  "consultado": "2026-12-07",
+  "modelo_de_referencia": {
+    "fabricante": "Macherey-Nagel",
+    "modelo": "Papel indicador universal pH 1–14 (REF 90204, rollo de 5 m × 7 mm), cortado en tiras, con su carta de colores",
+    "por_que": "Es el papel indicador escolar típico: un solo color por lectura. Las tiras de 4 zonas (pH-Fix 0–14, MQuant) dan 4 colores por valor y su carta es más difícil de leer en 1.° de secundaria.",
+    "nota_marca": "Sin marca ni logotipo en el modelo."
+  },
+  "niveles_de_evidencia": { "leido": "se abrió la ficha y la cita es textual", "fragmento": "solo visto en el resumen del buscador" },
+  "fuentes": {
+    "F1": { "nivel": "leido", "tipo": "fabricante", "titulo": "Macherey-Nagel, «Universal indicator paper pH 1–14, reel» (REF 90204)", "url": "https://www.mn-net.com/universal-indicator-paper-ph-1-14-reel-90204" },
+    "F2": { "nivel": "leido", "tipo": "fabricante", "titulo": "Macherey-Nagel, tiras pH-Fix 0–14 (REF 92110)", "url": "https://www.mn-net.com/ph-test-strips-ph-fix-0-14-fixed-indicator-92110" },
+    "T1": { "nivel": "leido", "tipo": "tercero", "titulo": "Wikipedia (EN), «Universal indicator» (cita a Walker, Acids and alkalis, Evans, 2007, p. 13)", "url": "https://en.wikipedia.org/wiki/Universal_indicator" },
+    "D1": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Sigma-Aldrich, tiras MQuant pH 0–14 (109535)", "url": "https://www.sigmaaldrich.com/US/en/product/mm/109535" }
+  },
+  "especificaciones": {
+    "papel": { "valor": "rollo de 5 m de largo y 7 mm de ancho", "fuente": "F1", "cita": "1 reel of 5 m length and 7 mm width" },
+    "escala_impresa_del_fabricante": { "valor": [1, 2, 3, 5, 6, 7, 8, 9, 10, 12, 14], "fuente": "F1", "cita": "pH - 1 • 2 • 3 • 5 • 6 • 7 • 8 • 9 • 10 • 12 • 14", "nota": "la carta real de este papel NO trae 4, 11 ni 13" },
+    "tiras_de_4_zonas": { "valor": "6 × 85 mm, graduación de 1 unidad de pH, se sumergen 1 s", "fuente": "F2", "cita": "Dip test strip for 1 s with all test fields in the sample solution. […] Shake off excess sample solution. […] Compare with color scale and read off the pH-value" },
+    "colores_por_valor": {
+      "valor": "NO PUBLICADOS: ningún fabricante da los colores por valor de pH (ni nombres ni códigos); remiten a la carta del envase",
+      "por_intervalos": { "fuente": "T1", "tabla": { "pH ≤ 3": "rojo", "pH 4–6": "naranja o amarillo", "pH 7": "verde", "pH 8–10": "azul", "pH ≥ 11": "índigo o violeta" } },
+      "virajes_de_los_indicadores": { "fuente": "T1", "tabla": { "azul de timol": "rojo → amarillo, 1.2–2.8; amarillo → azul, 8.0–9.6", "naranja de metilo": "rojo → amarillo, 3.2–4.4", "rojo de metilo": "rojo → amarillo, 4.8–6.0", "azul de bromotimol": "amarillo → azul, 6.0–7.6", "fenolftaleína": "incoloro → fucsia, 8.3–10.0" } }
+    }
+  },
+  "partes": [
+    { "id": "tiras_ph_tira", "es": "Tira de papel indicador" },
+    { "id": "tiras_ph_zona", "es": "Zona que se moja y cambia de color" },
+    { "id": "tiras_ph_carta", "es": "Carta de colores del 1 al 14" }
+  ],
+  "modelo_3d": {
+    "nota": "«dato» = leído en la ficha; «estimado» = elegido para el modelo.",
+    "ancho_de_la_tira_m": { "valor": 0.007, "tipo": "dato" },
+    "largo_de_la_tira_m": { "valor": 0.070, "tipo": "estimado", "nota": "se corta del rollo; 6–8 cm es lo cómodo" },
+    "zona_mojada_m": { "valor": 0.015, "tipo": "estimado" },
+    "carta_m": { "valor": [0.150, 0.045], "tipo": "estimado" },
+    "color_del_papel_seco": { "valor": "E6BE4A", "tipo": "estimado", "nota": "el papel universal seco es amarillo ocre" },
+    "colores_de_la_carta": {
+      "tipo": "INTERPOLACIÓN PROPIA dentro de los intervalos con fuente (T1): NO es la carta de un fabricante",
+      "verificar": true,
+      "nota": "antes de publicar, copiar los colores de la carta del envase que use la escuela (foto con luz de día) y, si esa carta no trae 4, 11 y 13, quitarlos",
+      "valor": { "1": "D7263D", "2": "E0452F", "3": "E8642C", "4": "F0892B", "5": "F2B233", "6": "E3D23A", "7": "6DB64A", "8": "2E9E7A", "9": "2F86B8", "10": "2B62B0", "11": "3B459E", "12": "4A3590", "13": "55297F", "14": "5B1F6E" }
+    }
+  }
+}

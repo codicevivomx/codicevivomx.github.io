@@ -1,0 +1,104 @@
+{
+  "id": "prisma",
+  "nombre": "Prisma equilátero de vidrio con caja de luz, rendija y pantalla",
+  "consultado": "2026-12-07",
+  "modelo_de_referencia": {
+    "fabricante": "Eisco",
+    "modelo": "Prisma equilátero de vidrio transparente PH0556B, 38 × 38 mm, ángulos de 60°",
+    "por_que": "Es la única ficha de prisma escolar con medidas que se pudo leer completa (distribuidor Rapid Electronics). Las fichas del fabricante y de otros distribuidores no abrieron.",
+    "diferencias_con_el_modelo": "La ficha no dice el tipo de vidrio ni el acabado de las bases: el modelo usa los índices del «vidrio crown» de la tabla de OpenStax y bases esmeriladas (las dos cosas son supuestos). La caja de luz, la rendija y la pantalla no tienen modelo de referencia: son genéricas, con medidas estimadas.",
+    "nota_marca": "Sin marca ni logotipo en el modelo."
+  },
+  "niveles_de_evidencia": { "leido": "se abrió la página y la cita es textual", "fragmento": "solo visto en el resumen del buscador", "calculado": "obtenido por el script con una fórmula y datos leídos" },
+  "fuentes": {
+    "A1": { "nivel": "leido", "tipo": "distribuidor", "titulo": "Rapid Electronics, «Eisco Prism Equilateral - 38 x 38mm» (MPN PH0556B)", "url": "https://rapidonline.com/eisco-prism-equilateral-38-x-38mm-52-2707" },
+    "A2": { "nivel": "fragmento", "tipo": "fabricante", "titulo": "Eisco Labs, «Glass Equilateral Prism - 60 Degree Angles - 50mm Sides - Premium» (PH0556C)", "url": "https://www.eiscolabs.com/products/ph0556c" },
+    "B1": { "nivel": "leido", "tipo": "texto universitario abierto", "titulo": "OpenStax, University Physics Volume 3, 1.5 «Dispersion» (tabla 1.2 y figura 1.21)", "url": "https://openstax.org/books/university-physics-volume-3/pages/1-5-dispersion" },
+    "B2": { "nivel": "leido", "tipo": "texto universitario abierto", "titulo": "OpenStax, College Physics 2e, 25.5 «Dispersion: The Rainbow and Prisms» (tabla 25.2, idéntica)", "url": "https://openstax.org/books/college-physics-2e/pages/25-5-dispersion-the-rainbow-and-prisms" },
+    "B3": { "nivel": "leido", "tipo": "fabricante de óptica", "titulo": "Präzisions Glas & Optik, «BK7» (tabla de índices del N-BK7 de SCHOTT)", "url": "https://www.pgo-online.com/intl/BK7.html" },
+    "B5": { "nivel": "leido", "tipo": "base de datos", "titulo": "refractiveindex.info, PMMA (Sultanova, Kasarova, Nikolov 2009)", "url": "https://refractiveindex.info/?shelf=organic&book=poly(methyl_methacrylate)&page=Sultanova" },
+    "B6": { "nivel": "leido", "tipo": "texto universitario abierto", "titulo": "OpenStax, College Physics 2e, 24.3 «The Electromagnetic Spectrum»", "url": "https://openstax.org/books/college-physics-2e/pages/24-3-the-electromagnetic-spectrum" },
+    "B7": { "nivel": "leido", "tipo": "texto universitario abierto", "titulo": "OpenStax, Astronomy 2e, 5.2 «The Electromagnetic Spectrum» (tabla 5.1)", "url": "https://openstax.org/books/astronomy-2e/pages/5-2-the-electromagnetic-spectrum" },
+    "B8": { "nivel": "leido", "tipo": "agencia", "titulo": "NASA Science, «Visible Light»", "url": "https://science.nasa.gov/ems/09_visiblelight/" },
+    "B10": { "nivel": "leido", "tipo": "enciclopedia", "titulo": "Wikipedia, Template:Spectral colors simple table", "url": "https://en.wikipedia.org/wiki/Template:Spectral_colors_simple_table" },
+    "B11": { "nivel": "leido", "tipo": "texto universitario abierto", "titulo": "OpenStax, Astronomy 2e, 5.3 «Spectroscopy in Astronomy»", "url": "https://openstax.org/books/astronomy-2e/pages/5-3-spectroscopy-in-astronomy" }
+  },
+  "especificaciones": {
+    "medidas": { "valor": "38 mm × 38 mm", "fuente": "A1", "cita": "Length and height 38mm", "nota": "La ficha no aclara cuál medida es el lado del triángulo y cuál el largo; se toma lado 38 mm y largo 38 mm (interpretación)." },
+    "angulos": { "valor": "60° × 60° × 60°", "fuente": "A1", "cita": "60° x 60° x 60°" },
+    "material": { "valor": "vidrio transparente, sin tipo declarado", "fuente": "A1", "cita": "This equilateral clear glass prism is ideal for use in the laboratory and classroom during physics", "nota": "Tipo de vidrio (crown, BK7, flint) e índice: no encontrado." },
+    "origen": { "valor": "India", "fuente": "A1", "cita": "Country of Origin: India" },
+    "aristas": { "valor": "ligeramente biseladas (en la variante de 50 mm)", "fuente": "A2", "cita": "non optically worked glass, slightly beveled edges", "nota": "fragmento de buscador, de otro tamaño de la misma serie" },
+    "bases_esmeriladas": { "valor": "no encontrado", "nota": "El modelo las lleva esmeriladas: estimado (es lo común en prismas escolares, sin fuente leída)." },
+    "caja_de_luz_rendija_y_pantalla": { "valor": "no encontrado", "nota": "Sin modelo de referencia: medidas estimadas." }
+  },
+  "optica": {
+    "indice_vidrio_crown": {
+      "fuente": "B1", "cita": "Table 1.2 Index of Refraction n in Selected Media at Various Wavelengths",
+      "tabla": [
+        { "color": "rojo", "nm": 660, "n": 1.512 }, { "color": "naranja", "nm": 610, "n": 1.514 }, { "color": "amarillo", "nm": 580, "n": 1.518 },
+        { "color": "verde", "nm": 550, "n": 1.519 }, { "color": "azul", "nm": 470, "n": 1.524 }, { "color": "violeta", "nm": 410, "n": 1.530 }
+      ],
+      "nota": "Renglón «Glass, crown». Los valores tienen 3 decimales: el amarillo y el verde quedan casi juntos."
+    },
+    "indice_n_bk7": { "fuente": "B3", "cita": "N-BK7 is a very pure universal optical borosilicate-crown glass made by SCHOTT.", "tabla_nm_n": [[404.7, 1.53024], [435.8, 1.52668], [486.1, 1.52238], [546.1, 1.51872], [587.6, 1.5168], [589.3, 1.51673], [632.8, 1.51509], [643.8, 1.51472], [656.3, 1.51432], [706.5, 1.51289]], "nota": "alternativa para nivel prepa; no se usa en el modelo" },
+    "indice_pmma": { "fuente": "B5", "cita": "n^2-1=\\frac{1.1819λ^2}{λ^2-0.011313}", "nota": "λ en µm, válida de 0.4368 a 1.052 µm; por si el prisma de la escuela es de acrílico. Calculado: 656.3 nm → 1.4879; 589.3 → 1.4905; 546.1 → 1.4928; 486.1 → 1.4971" },
+    "violeta_se_desvia_mas": { "fuente": "B1", "cita": "Thus, violet light is bent more than red light, as shown for a prism in Figure 1.22(b)." },
+    "n_crece_al_bajar_la_longitud_de_onda": { "fuente": "B1", "cita": "Note that for a given medium, n increases as wavelength decreases and is greatest for violet light." },
+    "dispersion": { "fuente": "B1", "cita": "Dispersion is defined as the spreading of white light into its full spectrum of wavelengths." },
+    "rango_visible": [
+      { "valor": "400–750 nm", "fuente": "B6", "cita": "We usually refer to visible light as having wavelengths of between 400 nm and 750 nm." },
+      { "valor": "380–700 nm", "fuente": "B8", "cita": "Typically, the human eye can detect wavelengths from 380 to 700 nanometers." }
+    ],
+    "intervalos_por_color_nm": { "fuente": "B10", "valor": { "violeta": [380, 450], "azul": [450, 485], "cian": [485, 500], "verde": [500, 565], "amarillo": [565, 590], "naranja": [590, 625], "rojo": [625, 750] }, "nota": "No se encontró una tabla así en OpenStax; esta es de Wikipedia." },
+    "ultravioleta": { "valor": "de 400 nm a ≈ 10 nm", "fuente": "B6", "cita": "The wavelengths of ultraviolet extend from 400 nm down to about 10 nm at its highest frequencies," },
+    "infrarrojo": { "valor": "empieza en ≈ 800 nm", "fuente": "B1", "cita": "Infrared starts at 800 nanometers." },
+    "infrarrojo_definicion": { "fuente": "B7", "cita": "Between visible light and radio waves are the wavelengths of infrared or heat radiation." }
+  },
+  "calculado_por_el_script": {
+    "nota": "Ley de Snell en las dos caras, prisma de 60°, pose de desviación mínima para el amarillo (580 nm, n = 1.518). Copiado de la salida DATO del script.",
+    "angulo_de_incidencia_grados": 49.376,
+    "desviacion_grados": { "rojo": 38.227, "naranja": 38.401, "amarillo": 38.752, "verde": 38.84, "azul": 39.283, "violeta": 39.818 },
+    "separacion_rojo_violeta_grados": 1.592,
+    "distancia_pantalla_m": 0.4,
+    "posicion_en_pantalla_mm_desde_el_amarillo": { "rojo": -3.7, "naranja": -2.47, "amarillo": 0.0, "verde": 0.62, "azul": 3.74, "violeta": 7.51 },
+    "separacion_rojo_violeta_en_pantalla_mm": 11.21,
+    "ancho_de_la_mancha_mm": 12.21,
+    "reflexion_total_si_la_incidencia_es_menor_de_grados": { "rojo": 28.83, "violeta": 30.19 },
+    "geometria_de_la_pose_blender_m": { "vertice_del_prisma_grados": -70.624, "vertices_xy": [[0.00728, -0.0207], [0.01428, 0.01665], [-0.02156, 0.00404]], "y_del_haz": -0.00833, "z_del_haz": [0.013, 0.025], "entrada_xy": [-0.00714, -0.00833], "salida_xy": [0.01078, -0.00202], "direccion_de_salida_xy": [0.77986, 0.62595], "pantalla_xy": [0.32273, 0.24836], "frente_de_la_caja_x": -0.11, "orilla_fija_de_la_rendija_y": -0.00783 },
+    "exageracion_del_dibujo": 1
+  },
+  "partes": [
+    { "id": "prisma_prisma", "es": "Prisma equilátero de vidrio, de pie sobre una base triangular" },
+    { "id": "prisma_fuente", "es": "Caja de luz con foco adentro y ventana al frente" },
+    { "id": "prisma_interruptor", "es": "Interruptor de la caja de luz" },
+    { "id": "prisma_rendija", "es": "Placa corrediza: su orilla y la orilla fija de la ventana forman la rendija" },
+    { "id": "prisma_pantalla", "es": "Cartulina blanca de pie, con su base" },
+    { "id": "prisma_haz", "es": "Haz blanco de la rendija al prisma (la página lo redibuja)" },
+    { "id": "prisma_espectro", "es": "Abanico de seis colores, dentro del prisma y del prisma a la pantalla (la página lo recalcula)" },
+    { "id": "prisma_mancha", "es": "Franja de colores sobre la pantalla (la página la redibuja)" }
+  ],
+  "modelo_3d": {
+    "nota": "«dato» = leído en la ficha o en la tabla citada; «estimado» = elegido para el modelo. Metros.",
+    "prisma_lado_m": { "valor": 0.038, "tipo": "dato", "nota": "A1; interpretación de «Length and height 38mm»" },
+    "prisma_largo_m": { "valor": 0.038, "tipo": "dato", "nota": "A1; el prisma va de pie: el largo es su altura" },
+    "prisma_angulo_grados": { "valor": 60, "tipo": "dato" },
+    "prisma_bisel_m": { "valor": 0.0006, "tipo": "estimado", "nota": "aristas «ligeramente biseladas» (A2, fragmento)" },
+    "bases_esmeriladas": { "valor": true, "tipo": "estimado" },
+    "indices": { "valor": { "rojo": [660, 1.512], "naranja": [610, 1.514], "amarillo": [580, 1.518], "verde": [550, 1.519], "azul": [470, 1.524], "violeta": [410, 1.530] }, "tipo": "dato", "nota": "B1, vidrio crown: [nm, n]" },
+    "color_de_pose": { "valor": "amarillo", "tipo": "estimado", "nota": "el prisma va en desviación mínima para este color" },
+    "colores_hex": { "valor": { "blanco": "FFF6D8", "rojo": "FF3B2A", "naranja": "FF8A1F", "amarillo": "FFE21F", "verde": "4FD63C", "azul": "2F7BFF", "violeta": "8B45F2" }, "tipo": "estimado", "nota": "colores de pantalla aproximados para cada longitud de onda" },
+    "caja_de_luz_m": { "valor": [0.1, 0.06, 0.05], "tipo": "estimado", "nota": "largo (en el eje del haz), ancho y alto" },
+    "ventana_m": { "valor": [0.0125, 0.014], "tipo": "estimado", "nota": "ancho y alto de la ventana del frente" },
+    "frente_de_la_caja_al_prisma_m": { "valor": 0.11, "tipo": "estimado", "nota": "del frente de la caja al centro del prisma" },
+    "rendija_abertura_m": { "valor": 0.001, "tipo": "estimado", "nota": "abertura de la pose" },
+    "rendija_abertura_max_m": { "valor": 0.012, "tipo": "estimado" },
+    "placa_m": { "valor": [0.04, 0.019, 0.0015], "tipo": "estimado", "nota": "ancho, alto y grosor de la placa corrediza" },
+    "haz_alto_m": { "valor": 0.012, "tipo": "estimado" },
+    "haz_z_m": { "valor": 0.019, "tipo": "estimado", "nota": "media altura del prisma" },
+    "pantalla_m": { "valor": [0.16, 0.11, 0.002], "tipo": "estimado", "nota": "cartulina: ancho, alto y grosor (engordado)" },
+    "distancia_pantalla_m": { "valor": 0.4, "tipo": "estimado", "nota": "de la cara de salida del prisma a la pantalla, sobre el rayo amarillo (pose)" },
+    "distancia_pantalla_rango_m": { "valor": [0.05, 0.4], "tipo": "estimado" },
+    "exageracion_del_dibujo": { "valor": 1, "tipo": "dato", "nota": "el abanico va con sus ángulos reales; para verlo, la pantalla está lejos" }
+  }
+}

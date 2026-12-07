@@ -87,6 +87,27 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   cuantizar), mobiliario-luz.webp 332 KB (> 300).
 - Siguiente: integración de la zona de herramientas (plan: sábado 5 dic con Max) → mesa de experimentos + diorama.
 
+## Estado al 7 dic (carril C: instrumentos y material de laboratorio)
+- **21 piezas sin aprobar todavía** (cuatro encargos en modo noche, rama `instrumentos/piezas`, sin push): balanza,
+  probeta, mechero, vaso de precipitados, matraz Erlenmeyer, embudo con papel filtro, soporte universal, agitador,
+  tiras de pH, frasco gotero, termómetro, calorímetro y, del cuarto encargo, cápsula de porcelana, tripié, pinzas
+  para crisol, prensa hidráulica de jeringas, dinamómetro, prisma, espectroscopio, multímetro y circuito sencillo. Tablero, decisiones y pendientes: `docs/carriles/C.md`.
+- Se construyen completas desde el repo (no hay `.blend` en el laboratorio):
+  `bash plantilla/modelos/balanza/fuentes/exportar.sh <id>` → `.glb`, portada y `capturas/`. Ninguna pieza atraviesa a otra.
+- Investigación con fuente en `plantilla/modelos/<id>/datos.json`; datos del estándar y movimientos en
+  `plantilla/datos-instrumentos/<id>.json`; sustancias en `sustancias.json`; dos prácticas con contenidos SEP en
+  `plantilla/datos-instrumentos/practicas/` (separar una mezcla —ya con cápsula, tripié y pinzas—, medir el pH).
+- **Quinto encargo (7 dic):** los 242 pasos de Guíame y de cuidado de las 21 piezas ya los evalúa el kit (revisor:
+  `plantilla/datos-instrumentos/revisar-condiciones.mjs`, 0 fallas); circuito con foco #1533 de 0.15 A y LED para la
+  conductividad; **balanza armada con el kit** en `plantilla/interactivos/balanza/` (suite 62 de 62, arranque 2.8 s
+  y 458 KB en cel lento simulado). Unida con main (ya trae el kit):
+  suite 62 de 62 sobre la rama unida. Sin probar en teléfono real.
+- **Sexto encargo (7 dic):** **termómetro armado con el kit** en `plantilla/interactivos/termometro/` (lectura del
+  menisco a la altura de los ojos, agua que se calienta hasta 93 °C, errores con consecuencia, Guíame de 12 pasos,
+  tres retos; suite 65 de 65, arranque 2.4 s y 560 KB en cel lento simulado). Sin probar en teléfono real.
+- Pendiente: aprobación de Gato con las capturas, medir el material real de la escuela, copiar los colores de la
+  carta de pH del envase (los del modelo no son de un fabricante) y armarlas con el kit cuando A lo extraiga.
+
 ## Cómo trabajar para ahorrar uso
 - **Una sesión nueva por fase o por zona**; este documento + `docs/fase2-arte.md` dan el contexto.
 - En Claude Code, `/clear` entre tareas distintas.

@@ -1,0 +1,126 @@
+{
+  "esquema": 1,
+  "id": "tripie",
+  "nombre": "Tripié con tela de alambre",
+  "nombre_corto": "Tripié",
+  "que_mide": "No mide: sostiene lo que se calienta a la altura de la flama del mechero.",
+  "modelo": {
+    "glb": "../modelos/tripie/tripie.glb",
+    "portada": "../modelos/tripie/portada.webp",
+    "raiz": "tripie",
+    "prefijo": "tripie_",
+    "investigacion": "../modelos/tripie/datos.json",
+    "referencia": "Eisco CH0645A (triángulo de 120 mm, 210 mm de alto) con tela Eisco CH0525A de 125 × 125 mm (sin marca en el modelo)",
+    "colocacion": "el centro del triángulo es x = z = 0 a ras de mesa: el mechero va abajo, en ese eje, y la cápsula arriba, sobre el centro cerámico (y = 0.2125)"
+  },
+
+  "sep": {
+    "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6 (SEP, 2024)",
+    "practica": "practicas/separar-mezcla.json (ahí están los contenidos y procesos oficiales)"
+  },
+
+  "variables": [
+    { "id": "tela", "nombre": "Tela de alambre", "tipo": "estado", "valores": ["puesta", "quitada"], "inicial": "puesta" },
+    { "id": "carga", "nombre": "Qué sostiene", "tipo": "estado", "valores": ["nada", "capsula", "vaso"], "inicial": "nada" },
+    { "id": "descentrado", "nombre": "Qué tan lejos del centro quedó la carga", "unidad": "mm", "min": 0, "max": 60, "inicial": 0 },
+    { "id": "mechero_abajo", "nombre": "Mechero colocado debajo", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "temperatura", "nombre": "Temperatura del triángulo y la tela", "unidad": "°C", "min": 20, "max": 400, "inicial": 20 },
+    { "id": "en_lugar_plano", "nombre": "El tripié está en un lugar plano y despejado", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "soltar el tripié (tripie_cuerpo) en la zona plana y despejada de la mesa lo vuelve verdadero; arrastrarlo fuera de ella, falso" },
+    { "id": "toco_caliente", "nombre": "Se tocó el triángulo o la tela todavía calientes", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar tripie_cuerpo o tripie_tela con temperatura > 50 (error «tocar_caliente») lo vuelve verdadero; reiniciar el paso «enfriar», falso" },
+    { "id": "patas_revisadas", "nombre": "Se revisó que las tres patas apoyan y que no cojea", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "abrir la ficha «Pies» (tripie_cuerpo) en el modo Conocer lo vuelve verdadero" },
+    { "id": "tela_revisada", "nombre": "Se revisó que la tela no está rota y tiene su centro", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "abrir las fichas «Tela de alambre» y «Centro cerámico» (tripie_tela) en el modo Conocer lo vuelve verdadero" },
+    { "id": "tela_guardada", "nombre": "La tela está guardada plana, sin doblar", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "soltar la tela (tripie_tela) plana en su lugar de guardado lo vuelve verdadero; volver a ponerla sobre el triángulo, falso" }
+  ],
+  "derivadas": [
+    { "id": "listo_para_calentar", "formula": "tela == puesta y carga != nada y descentrado <= 10 y mechero_abajo" },
+    { "id": "espacio_bajo_la_tela", "unidad": "mm", "formula": "204 (altura libre bajo el triángulo) − 137 (alto del mechero) = 67", "nota": "la flama azul del mechero del catálogo mide 62 mm: su punta queda justo bajo la tela" },
+    { "id": "inestable", "formula": "descentrado > 25 o (tela == quitada y carga != nada)" },
+    { "id": "caliente", "formula": "temperatura > 50", "nota": "el metal tarda varios minutos en enfriar" }
+  ],
+
+  "partes": [
+    { "nodo": "tripie_cuerpo", "nombre": "Triángulo y patas", "para_que": "Sostiene la tela a 21 cm de la mesa: cabe el mechero abajo.", "como": "Ponlo en un lugar plano, con las tres patas bien apoyadas.", "error": "Moverlo con algo encima: se cae la carga." },
+    { "nodo": "tripie_cuerpo", "id_ficha": "hueco", "nombre": "Hueco del triángulo", "para_que": "Por ahí sube la flama.", "como": "Centra el mechero debajo del hueco.", "error": "Poner la cápsula directo en el triángulo, sin tela: no asienta.", "punto": [0.0, 0.207, 0.0] },
+    { "nodo": "tripie_cuerpo", "id_ficha": "pies", "nombre": "Pies", "para_que": "Evitan que resbale.", "como": "Revisa que no falte ninguno: si falta, cojea.", "error": "Usarlo cojo: lo que hierve se derrama.", "punto": [0.058, 0.009, 0.034] },
+    { "nodo": "tripie_tela", "nombre": "Tela de alambre", "para_que": "Reparte el calor para que no llegue en un solo punto.", "como": "Va sobre el triángulo, con el centro blanco al centro.", "error": "Tocarla después de calentar: quema aunque no se vea roja." },
+    { "nodo": "tripie_tela", "id_ficha": "centro", "nombre": "Centro cerámico", "para_que": "Aguanta la flama directa y reparte el calor.", "como": "La cápsula va sobre el centro blanco.", "error": "Poner la cápsula en una orilla: se calienta disparejo y se puede caer.", "punto": [0.0, 0.2125, 0.0] }
+  ],
+
+  "controles": [
+    { "id": "poner_tela", "nodo": "tripie_tela", "variable": "tela", "gesto": "arrastrar la tela sobre el triángulo (o fuera de él)", "alternativo": "botón «Poner / quitar la tela»", "sonido": "alambre que asienta", "vibra_ms": 10 },
+    { "id": "cargar", "nodo": "tripie_tela", "variable": "carga, descentrado", "gesto": "soltar la cápsula sobre la tela; queda donde se suelta", "alternativo": "botón «Poner la cápsula al centro»", "sonido": "porcelana sobre alambre" },
+    { "id": "mechero", "nodo": "tripie_cuerpo", "variable": "mechero_abajo", "gesto": "deslizar el mechero por la mesa hasta debajo del hueco", "alternativo": "botón «Mechero al centro»", "sonido": "metal que se arrastra" }
+  ],
+
+  "movimientos": [
+    { "nodo": "tripie_tela", "tipo": "quitar y poner", "eje_three": "y", "pivote": "centro de su cara de abajo (y = 0.2103)", "rango": "puesta: en su origen; quitada: sobre la mesa, a un lado (y = 0)", "encajes": "se centra sola a menos de 15 mm del eje" },
+    { "nodo": "capsula (otra pieza)", "tipo": "colocar", "rango": "su base en y = 0.2125; x, z = donde se suelta (descentrado = distancia al eje)", "topes": "más de 25 mm del centro: inestable; más de 45 mm: se cae" },
+    { "nodo": "mechero (otra pieza)", "tipo": "deslizar", "eje_three": "x, z (sobre la mesa)", "rango": "entra entre dos patas (separadas ≈ 117 mm a ras de mesa; la base del mechero mide 90 mm) hasta el eje", "encajes": "se centra a menos de 10 mm del eje", "verificar": true }
+  ],
+
+  "guia": [
+    { "id": "plano", "texto": "Pon el tripié en un lugar plano y despejado.", "apunta": "tripie_cuerpo", "se_cumple": "en_lugar_plano" },
+    { "id": "tela", "texto": "Pon la tela de alambre, con el centro blanco al centro.", "apunta": "tripie_tela", "se_cumple": "tela == puesta" },
+    { "id": "cargar", "texto": "Pon la cápsula sobre el centro blanco.", "apunta": "tripie_tela", "se_cumple": "carga == capsula y descentrado <= 10" },
+    { "id": "mechero", "texto": "Mete el mechero apagado debajo, al centro. Luego enciéndelo.", "apunta": "tripie_cuerpo", "se_cumple": "mechero_abajo" },
+    { "id": "enfriar", "texto": "Al terminar, apaga y no toques nada hasta que enfríe.", "apunta": "tripie_tela", "se_cumple": "temperatura < 50 y no toco_caliente" }
+  ],
+
+  "cuidado": {
+    "antes": [
+      { "texto": "Revisa que las tres patas apoyen y que no cojee.", "se_cumple": "patas_revisadas" },
+      { "texto": "Revisa que la tela no esté rota ni le falte el centro.", "se_cumple": "tela_revisada" }
+    ],
+    "despues": [
+      { "texto": "Espera a que enfríen la tela y el triángulo.", "se_cumple": "temperatura < 50" },
+      { "texto": "Guarda la tela plana, sin doblarla.", "se_cumple": "tela_guardada" }
+    ],
+    "seguridad": [
+      "El tripié y la tela calientes se ven igual que fríos: no los toques.",
+      "Coloca el mechero apagado y enciéndelo ya en su lugar; nunca lo cargues encendido.",
+      "No muevas el tripié con la cápsula encima."
+    ]
+  },
+
+  "errores": [
+    { "id": "sin_tela", "cuando": "carga != nada y tela == quitada", "consecuencia": "La cápsula no asienta en el triángulo: se ladea y se tira el líquido.", "sonido": "porcelana que resbala", "se_corrige": "Poner primero la tela de alambre." },
+    { "id": "descentrada", "cuando": "descentrado > 25", "consecuencia": "La cápsula se calienta de un solo lado y se tambalea; a más de 45 mm, se cae.", "se_corrige": "Centrarla sobre el disco blanco." },
+    { "id": "tocar_caliente", "cuando": "se toca el triángulo o la tela con temperatura > 50 °C", "consecuencia": "La mano se retira sola y aparece el aviso de quemadura.", "sonido": "siseo corto", "vibra_ms": 40, "se_corrige": "Esperar a que enfríe." },
+    { "id": "mover_cargado", "cuando": "se arrastra el tripié con carga != nada", "consecuencia": "La cápsula resbala y se derrama.", "sonido": "salpicadura", "se_corrige": "Quitar primero la cápsula con las pinzas." },
+    { "id": "mechero_de_lado", "cuando": "mechero encendido a más de 15 mm del eje", "consecuencia": "La flama pega en el triángulo: se tizna y la cápsula casi no calienta.", "se_corrige": "Centrar el mechero bajo el hueco." }
+  ],
+
+  "resultado": {
+    "lectura": null,
+    "vistas": { "dibujo": "el montaje de evaporación: mechero, tripié, tela y cápsula, en el mismo eje", "real": "foto propia del montaje en el laboratorio de la escuela (pendiente)" },
+    "lecturas_reales": [
+      { "dato": "Mide 21 cm de alto y su triángulo, 12 cm de lado." },
+      { "dato": "La tela mide 12.5 × 12.5 cm: sobresale un poco del triángulo." },
+      { "dato": "El mechero del catálogo mide 13.7 cm: bajo la tela quedan unos 7 cm para la flama." }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Para qué sirve la tela de alambre?", "opciones": ["Para adornar", "Para repartir el calor de la flama", "Para colar líquidos"], "correcta": 1, "porque": "Sin ella el calor llega en un solo punto y el material se puede estrellar." },
+      { "nivel": "secundaria", "pregunta": "¿Dónde va el mechero?", "opciones": ["A un lado del tripié", "Debajo, al centro del triángulo", "Encima de la tela"], "correcta": 1, "porque": "La flama sube por el hueco y calienta el centro de la tela." },
+      { "nivel": "secundaria", "pregunta": "Apagaste hace un minuto. ¿Puedes tocar la tela?", "opciones": ["Sí, ya no hay flama", "No: sigue caliente aunque se vea igual", "Sí, si es rápido"], "correcta": 1, "porque": "El metal guarda el calor varios minutos y no cambia de color." }
+    ],
+    "retos": [
+      { "id": "montaje", "nivel": "secundaria", "texto": "Arma el montaje para evaporar: todo en el mismo eje y en orden.", "condiciones": ["tela puesta antes que la cápsula", "descentrado <= 10", "mechero a menos de 10 mm del eje", "sin tocar nada caliente"], "tiempo_s": 90, "usa": ["capsula", "mechero"] }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Armar un montaje de calentamiento estable y seguro.",
+    "prepa": "Por qué la tela reparte el calor (conducción) y qué es el choque térmico.",
+    "examen": "Reconocer el material de laboratorio y su uso."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "errores por tipo", "tiempo del reto"] },
+
+  "fuentes": {
+    "datos": "../modelos/tripie/datos.json (fichas Eisco CH0645A y CH0525A en Rapid, leídas)",
+    "pendientes": ["Diámetro de las patas, ancho de la barra del triángulo y cuánto se abren las patas: sin fuente (estimados). Medir un tripié real.", "Diámetro del centro cerámico de la tela de 125 mm: estimado por proporción.", "Si el tripié de la escuela es triangular o redondo.", "Comprobar con el mechero real que cabe entre las patas y a qué altura queda la flama.", "Fotos reales."]
+  }
+}

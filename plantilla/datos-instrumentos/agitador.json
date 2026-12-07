@@ -1,0 +1,82 @@
+{
+  "esquema": 1,
+  "id": "agitador",
+  "nombre": "Agitador de vidrio",
+  "nombre_corto": "Agitador",
+  "que_mide": "No mide: agita para disolver y guía el chorro al verter.",
+  "modelo": {
+    "glb": "../modelos/agitador/agitador.glb",
+    "portada": "../modelos/agitador/portada.webp",
+    "raiz": "agitador",
+    "prefijo": "agitador_",
+    "investigacion": "../modelos/agitador/datos.json",
+    "referencia": "Eisco CH0754, 200 × 6 mm (sin marca en el modelo)",
+    "colocacion": "la punta de abajo es el origen y la varilla sube por +y"
+  },
+
+  "variables": [
+    { "id": "donde", "nombre": "Dónde está", "tipo": "estado", "valores": ["mesa", "en_el_vaso", "de_guia", "en_la_mano"], "inicial": "mesa" },
+    { "id": "giro", "nombre": "Vueltas por segundo al agitar", "unidad": "1/s", "min": 0, "max": 4, "inicial": 0 },
+    { "id": "fuerza", "nombre": "Fuerza contra el vidrio o el papel", "unidad": "0 a 1", "min": 0, "max": 1, "inicial": 0 },
+    { "id": "vertiendo", "nombre": "Se está vertiendo del vaso al embudo", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "inclinar el vaso sobre el embudo la vuelve verdadera mientras cae el chorro; al enderezarlo, falsa" },
+    { "id": "puntas_revisadas", "nombre": "Se revisaron las dos puntas", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar las dos puntas de agitador_varilla (ficha «Punta redondeada») la vuelve verdadera" },
+    { "id": "lejos_de_la_orilla", "nombre": "Está lejos de la orilla de la mesa", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "soltarla junto a la orilla de la mesa la vuelve falsa (ahí rueda: movimiento «rodar»); dejarla al centro o apoyada dentro del vaso, verdadera" }
+  ],
+  "derivadas": [
+    { "id": "agitando", "formula": "donde == en_el_vaso y giro > 0.5" },
+    { "id": "disuelve", "formula": "la sal se disuelve 4 veces más rápido mientras agitando", "nota": "valor ilustrativo" },
+    { "id": "golpea", "formula": "giro > 3 o fuerza > 0.7" }
+  ],
+
+  "partes": [
+    { "nodo": "agitador_varilla", "nombre": "Varilla de vidrio", "para_que": "Agita sin reaccionar con las sustancias y se lava fácil.", "como": "Muévela en círculos, despacio, sin tocar el fondo ni las paredes.", "error": "Usar el termómetro para agitar: se rompe el bulbo." },
+    { "nodo": "agitador_varilla", "id_ficha": "punta", "nombre": "Punta redondeada", "para_que": "No raya el vidrio ni corta.", "como": "Al verter, apoya el pico del vaso en la varilla: el líquido baja pegado a ella.", "error": "Picar el papel filtro con la punta: se rompe.", "punto": [0.0, 0.002, 0.0] }
+  ],
+
+  "controles": [
+    { "id": "agitar", "nodo": "agitador_varilla", "variable": "giro", "gesto": "mover el dedo en círculos dentro del vaso", "alternativo": "botón «Agitar 5 s»", "sonido": "vidrio contra vidrio muy suave; tintineo si golpea" },
+    { "id": "guiar", "nodo": "agitador_varilla", "variable": "donde", "gesto": "arrastrarla sobre el embudo: queda inclinada, con la punta cerca del papel", "alternativo": "botón «Usar de guía»", "sonido": "ninguno" }
+  ],
+
+  "movimientos": [
+    { "nodo": "agitador (raíz)", "tipo": "girar en cono", "eje_three": "y", "pivote": "la punta de abajo queda cerca del centro del fondo; la de arriba describe un círculo", "rango": "inclinada 12°; el extremo de arriba gira a `giro` vueltas por segundo", "topes": "no toca la pared: la punta se queda a ≥ 5 mm del vidrio" },
+    { "nodo": "agitador (raíz)", "tipo": "apoyar", "rango": "de guía: inclinada 35°, apoyada en el pico del vaso, punta a 5–10 mm del papel del lado de tres capas", "nota": "el chorro baja pegado a la varilla" },
+    { "nodo": "agitador (raíz)", "tipo": "rodar", "rango": "sobre la mesa rueda si se deja suelta cerca de la orilla", "nota": "consecuencia del error «orilla»" }
+  ],
+
+  "guia": [
+    { "id": "agitar", "texto": "Agita en círculos hasta que ya no se vea la sal.", "apunta": "agitador_varilla", "se_cumple": "(agitando y no golpea) durante 5 s" },
+    { "id": "guiar", "texto": "Apoya el pico del vaso en la varilla y vierte.", "apunta": "agitador_varilla", "se_cumple": "donde == de_guia y vertiendo" }
+  ],
+
+  "cuidado": {
+    "antes": [ { "texto": "Revisa que las puntas no estén despostilladas.", "se_cumple": "puntas_revisadas" } ],
+    "despues": [ { "texto": "Enjuágala y déjala donde no ruede.", "se_cumple": "donde == mesa y lejos_de_la_orilla" } ],
+    "seguridad": [ "No la uses como palanca ni para machacar: el vidrio se quiebra y corta.", "No la dejes dentro de un vaso que se calienta fuerte sin vigilar." ]
+  },
+
+  "errores": [
+    { "id": "golpear", "cuando": "golpea", "consecuencia": "Tintinea contra el vaso; si se insiste, el vaso se estrella.", "sonido": "tintineo fuerte y crujido", "se_corrige": "Agitar despacio, sin tocar el vidrio." },
+    { "id": "picar_el_papel", "cuando": "fuerza > 0.5 sobre el papel filtro", "consecuencia": "El papel se rompe y la mezcla pasa sin filtrarse.", "sonido": "papel que se rasga", "se_corrige": "La varilla solo guía el chorro; no toca el papel." },
+    { "id": "verter_sin_guia", "cuando": "vertiendo y donde != de_guia", "nota": "se vierte al embudo de golpe, sin la varilla", "consecuencia": "El chorro salpica fuera del papel: se pierde mezcla.", "sonido": "salpicadura", "se_corrige": "Verter contra la varilla." },
+    { "id": "orilla", "cuando": "donde == mesa y no lejos_de_la_orilla", "nota": "se deja en la orilla de la mesa", "consecuencia": "Rueda, cae y se rompe.", "sonido": "vidrio roto", "se_corrige": "Dejarla apoyada dentro del vaso o lejos de la orilla." }
+  ],
+
+  "resultado": {
+    "lectura": { "como_se_lee": "La mezcla queda pareja: si la sal ya no se ve, se disolvió; si la arena sigue ahí, no se disuelve." },
+    "vistas": { "dibujo": "chorro que baja pegado a la varilla", "real": "foto propia (pendiente)" },
+    "lecturas_reales": []
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Por qué se vierte apoyando el vaso en la varilla?", "opciones": ["Para que se vea bonito", "Para que el líquido baje sin salpicar", "Para medir el volumen"], "correcta": 1, "porque": "El líquido se pega al vidrio y escurre por la varilla hasta donde tú la apuntes." },
+      { "nivel": "secundaria", "pregunta": "¿Con qué NO debes agitar?", "opciones": ["Con el agitador de vidrio", "Con el termómetro", "En círculos"], "correcta": 1, "porque": "El bulbo del termómetro es muy delgado y se rompe." }
+    ],
+    "retos": []
+  },
+
+  "niveles": { "secundaria": "Agitar y guiar el chorro.", "prepa": "Decantar con varilla; lavado de precipitados.", "examen": "Identificar el material y su uso." },
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["errores por tipo", "segundos agitando"] },
+  "fuentes": { "datos": "../modelos/agitador/datos.json (ficha Eisco CH0754, leída)", "pendientes": ["Medir la varilla de la escuela."] }
+}

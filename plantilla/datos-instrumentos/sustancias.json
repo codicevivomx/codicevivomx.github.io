@@ -1,0 +1,44 @@
+{
+  "esquema": 1,
+  "nota": "Lo que se puede poner dentro de los recipientes (vaso, matraz, embudo, probeta, gotero). El modelo del recipiente no cambia: la página toma de aquí el color, la opacidad, la turbidez y los sólidos, y los aplica al nodo `<id>_liquido` (recortado al nivel) y a los nodos de sólidos (`<id>_arena`, `<id>_sal`, `embudo_residuo`). Los colores son para dibujar: «verificar» marca valores sin fuente leída.",
+  "campos": {
+    "color": "hex del líquido (cv_hex del material de tipo «liquido»)",
+    "opacidad": "0 a 1 (agua ≈ 0.55 para que el nivel se vea en el cel)",
+    "turbidez": "0 = transparente; 1 = no se ve a través. Con «al_agitar» sube y con «al_reposar» baja en «reposo_s» segundos",
+    "ph": "valor típico; la tira lo redondea al entero",
+    "tipo_de_mezcla": "sustancia pura, mezcla homogénea (disolución) o mezcla heterogénea",
+    "solidos": "lo que no se disuelve (se asienta, se filtra)",
+    "disuelto": "lo que sí se disuelve (pasa el filtro; queda al evaporar)"
+  },
+
+  "sustancias": [
+    { "id": "agua", "nombre": "Agua", "color": "8CC4EC", "opacidad": 0.55, "turbidez": 0, "ph": 7.0, "ph_fuente": "LibreTexts, «Typical pH Values of Various Substances»: agua pura 7.0", "tipo_de_mezcla": "sustancia (el agua de la llave trae sales disueltas: es una disolución muy diluida)", "solidos": [], "disuelto": [], "al_evaporar": "no queda nada visible", "practicas": ["separar-mezcla", "medir-ph"] },
+
+    { "id": "agua_con_arena", "nombre": "Agua con arena", "color": "8CC4EC", "opacidad": 0.55, "turbidez": 0, "turbidez_al_agitar": 0.75, "color_turbio": "B9A377", "reposo_s": 20, "ph": 7.0, "tipo_de_mezcla": "heterogénea", "solidos": [ { "id": "arena", "nombre": "Arena", "color": "B5874A", "grano_mm": [0.06, 2], "grano_fuente": "escala de Wentworth (USGS, NPS; fragmento)", "se_disuelve": false, "densidad_g_mL": 2.6, "densidad_verificar": true } ], "disuelto": [], "al_filtrar": "la arena se queda en el papel; pasa agua transparente", "al_evaporar": "queda la arena mojada", "practicas": ["separar-mezcla"] },
+
+    { "id": "agua_con_sal", "nombre": "Agua con sal", "color": "8CC4EC", "opacidad": 0.55, "turbidez": 0, "ph": 7.0, "tipo_de_mezcla": "homogénea (disolución)", "solidos": [], "disuelto": [ { "id": "sal", "nombre": "Sal de mesa (cloruro de sodio)", "color": "F4F2EC", "solubilidad_g_por_100_g_de_agua": 36.0, "solubilidad_a_C": 25, "solubilidad_fuente": "PubChem (CRC Handbook, 94.ª ed.): «36.0 g/100 g of water at 25 °C»", "solubilidad_url": "https://pubchem.ncbi.nlm.nih.gov/compound/5234" } ], "al_filtrar": "pasa todo: la sal disuelta atraviesa el papel", "al_evaporar": "el agua se va y queda la sal en cristales blancos", "practicas": ["separar-mezcla"] },
+
+    { "id": "agua_con_arena_y_sal", "nombre": "Agua con arena y sal", "color": "8CC4EC", "opacidad": 0.55, "turbidez": 0, "turbidez_al_agitar": 0.75, "color_turbio": "B9A377", "reposo_s": 20, "ph": 7.0, "tipo_de_mezcla": "heterogénea (con una disolución adentro)", "solidos": [ { "id": "arena", "ver": "agua_con_arena" } ], "disuelto": [ { "id": "sal", "ver": "agua_con_sal" } ], "al_filtrar": "en el papel queda la arena; el filtrado es agua con sal, transparente", "al_evaporar": "(el filtrado) queda la sal", "practicas": ["separar-mezcla"] },
+
+    { "id": "filtrado_turbio", "nombre": "Filtrado turbio (se coló arena)", "color": "9DB7C6", "opacidad": 0.6, "turbidez": 0.4, "ph": 7.0, "tipo_de_mezcla": "heterogénea", "nota": "resultado de un error de filtración: hay que volver a filtrar", "practicas": ["separar-mezcla"] },
+
+    { "id": "vinagre", "nombre": "Vinagre blanco", "color": "EFE9C9", "opacidad": 0.45, "turbidez": 0, "ph": 2.9, "ph_fuente": "LibreTexts, «Typical pH Values of Various Substances»: vinagre 2.9", "ph_url": "https://chem.libretexts.org/Courses/Barstow_Community_College/Survey_of_Chemistry_and_Physics/02%3A_Structure_of_Matter/2.06%3A_Solutions/2.6.02%3A_Acids_and_Bases/2.6.2.01%3A_The_pH_Scale", "clasificacion": "ácido", "tipo_de_mezcla": "homogénea (ácido acético en agua)", "practicas": ["medir-ph"] },
+
+    { "id": "limon", "nombre": "Jugo de limón", "color": "E9E29A", "opacidad": 0.6, "turbidez": 0.25, "ph": 2.2, "ph_fuente": "LibreTexts: jugo de limón 2.2 (OpenStax Chemistry 2e: jugo de lima ≈ 2)", "clasificacion": "ácido", "tipo_de_mezcla": "heterogénea si lleva pulpa; colado se ve homogéneo", "practicas": ["medir-ph"] },
+
+    { "id": "agua_jabonosa", "nombre": "Agua con jabón de barra", "color": "DCE6EA", "opacidad": 0.6, "turbidez": 0.35, "ph": 10, "ph_fuente": "sin fuente leída: los fragmentos van de 9 a 12 según el jabón", "ph_verificar": true, "clasificacion": "básico", "tipo_de_mezcla": "homogénea a simple vista (en realidad, un coloide)", "nota": "medir con la tira el jabón real que use la escuela y poner aquí ese valor", "practicas": ["medir-ph"] },
+
+    { "id": "leche", "nombre": "Leche", "color": "F6F4EC", "opacidad": 0.95, "turbidez": 1, "ph": 6.9, "ph_fuente": "LibreTexts: leche 6.9", "clasificacion": "casi neutro (apenas ácido)", "tipo_de_mezcla": "coloide", "practicas": ["medir-ph (ampliación)"] },
+
+    { "id": "refresco", "nombre": "Refresco", "color": "5A3A22", "opacidad": 0.85, "turbidez": 0, "ph": 3.0, "ph_fuente": "LibreTexts: «soda» 3.0", "clasificacion": "ácido", "tipo_de_mezcla": "homogénea (con gas disuelto)", "practicas": ["medir-ph (ampliación)"] },
+
+    { "id": "bicarbonato", "nombre": "Agua con bicarbonato", "color": "DDE9F0", "opacidad": 0.55, "turbidez": 0.1, "ph": 8.5, "ph_fuente": "sin fuente leída (fragmentos: 8 a 9)", "ph_verificar": true, "clasificacion": "básico suave", "tipo_de_mezcla": "homogénea", "practicas": ["medir-ph (ampliación)"] },
+
+    { "id": "amoniaco", "nombre": "Limpiador con amoniaco", "color": "E6EEF2", "opacidad": 0.5, "turbidez": 0, "ph": 12.5, "ph_fuente": "LibreTexts: solución de amoniaco 12.5 (OpenStax: amoniaco doméstico, poco menos de 12)", "clasificacion": "básico fuerte", "solo_el_docente": true, "nota": "irritante: en la versión interactiva lo maneja «la maestra»; nunca se mezcla con cloro", "practicas": ["medir-ph (ampliación)"] }
+  ],
+
+  "fuentes": {
+    "ph": "https://chem.libretexts.org/Courses/Barstow_Community_College/Survey_of_Chemistry_and_Physics/02%3A_Structure_of_Matter/2.06%3A_Solutions/2.6.02%3A_Acids_and_Bases/2.6.2.01%3A_The_pH_Scale (leído; «Actual values may vary depending on conditions») y https://openstax.org/books/chemistry-2e/pages/14-2-ph-and-poh (leído)",
+    "pendientes": ["Medir con tira el pH del jabón y del bicarbonato reales y quitar «verificar».", "Densidad de la arena con fuente.", "Los colores de los líquidos son para dibujar: ajustarlos con fotos reales."]
+  }
+}

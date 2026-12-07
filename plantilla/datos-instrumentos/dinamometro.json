@@ -1,0 +1,217 @@
+{
+  "esquema": 1,
+  "id": "dinamometro",
+  "nombre": "Dinamómetro tubular de 5 N",
+  "nombre_corto": "Dinamómetro",
+  "que_mide": "Fuerza, en newtons (N): cuánto jala lo que cuelgas de su gancho. Su otra escala dice a cuántos gramos equivale ese peso.",
+  "modelo": {
+    "glb": "../modelos/dinamometro/dinamometro.glb",
+    "portada": "../modelos/dinamometro/portada.webp",
+    "raiz": "dinamometro",
+    "prefijo": "dinamometro_",
+    "investigacion": "../modelos/dinamometro/datos.json",
+    "referencia": "Eisco PH0033C, 5 N / 500 g, división de 0.1 N / 10 g (sin marca en el modelo). Largo y diámetro: de otra línea de Eisco, vistos solo en resumen (estimado)",
+    "colocacion": "está colgado, en el aire: se sostiene de la argolla con la mano o del soporte (pieza «soporte»). El eje del tubo es x = z = 0; sin carga, el punto más bajo del gancho queda en y = 0.100 y con 5 N baja hasta y = 0. El cilindro arranca de pie en la mesa, en x = 0.07. Para Arquímedes se usa el vaso de 250 mL que ya existe (pieza «vaso», ../modelos/vaso/vaso.glb) centrado bajo el gancho, en x = z = 0: no viene en este modelo.",
+    "jerarquia": "tubo → (argolla, cero, resorte, indicador); cilindro suelto"
+  },
+
+  "sep": {
+    "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6 (SEP, 2024)",
+    "url": "https://educacionbasica.sep.gob.mx/wp-content/uploads/2024/06/Programa_Sintetico_Fase_6.pdf",
+    "campo": "Saberes y Pensamiento Científico",
+    "materia": "Física",
+    "grado": 2,
+    "tomado_de": "plantilla/biblioteca/curriculo.json (rama biblioteca/catalogo): textos oficiales sin cambios",
+    "contenidos": [
+      {
+        "id": "fis-6", "pagina": 67, "relacion": "principal",
+        "contenido": "Principios de Pascal y de Arquímedes.",
+        "procesos": [
+          { "n": 1, "pagina": 67, "texto": "Experimenta e interpreta las interacciones de la fuerza y el movimiento relacionados con los principios de Pascal y de Arquímedes, para explicar actividades cotidianas.", "como": "Se pesa un objeto en el aire y dentro del agua: la diferencia es el empuje. Pascal se trabaja con la pieza «prensa-jeringas»." },
+          { "n": 2, "pagina": 67, "texto": "Identifica algunos dispositivos de uso cotidiano en los cuales se aplica el Principio de Pascal (sistemas de frenos hidráulicos, elevadores y gatos hidráulicos) y de Arquímedes (flotación de barcos, submarinos y globos aerostáticos, entre otros); colabora en equipo para proponer actividades experimentales y resolver problemas sencillos relativos a las propiedades de los fluidos.", "como": "Se explica por qué flotan barcos, submarinos y globos, y se resuelven problemas sencillos de empuje y densidad. Proponer actividades en equipo se hace en el salón." }
+        ]
+      }
+    ],
+    "diseno": "docs/propuestas/prensa-hidraulica.md (carril B, rama biblioteca/catalogo): ahí Arquímedes va dentro de la prensa; aquí es pieza aparte para que el dinamómetro sirva en otras prácticas"
+  },
+
+  "constantes": {
+    "g_m_s2": { "valor": 9.8, "fuente": "OpenStax, Física universitaria vol. 1, 3.5 (leído)" },
+    "densidad_del_agua_kg_m3": { "valor": 1000, "fuente": "OpenStax, 14.1 y tabla 14.2 (leído): 1 g/cm³" },
+    "m_por_newton": { "valor": 0.02, "verificar": true, "nota": "el indicador baja 20 mm por newton (escala de 100 mm): estimado, la ficha no da el largo de la escala" },
+    "densidades_g_cm3": { "aluminio": 2.70, "hierro": 7.86, "latón": 8.44, "cobre": 8.92, "plomo": 11.3, "vidrio": 2.60, "roble": 0.71, "pino": 0.373, "corcho": 0.24, "hielo": 0.917, "fuente": "OpenStax, tablas 14.1 y 14.2 (leído)", "sin_fuente": ["acero", "plastilina"] },
+    "vaso_250_mL": { "nivel_por_volumen": "ver vaso.json (25 mL suben el nivel 7.7 mm)", "agua_sugerida_mL": 200, "nota": "con 200 mL el agua llega a y = 0.0646: el cilindro de 50 mm cabe sumergido completo y el nivel sube a ≈ 0.0721 (224.5 mL)" }
+  },
+
+  "variables": [
+    { "id": "colgado", "nombre": "Qué cuelga del gancho", "tipo": "estado", "valores": ["nada", "aluminio", "hierro", "laton", "roble"], "inicial": "nada", "nota": "el .glb trae el cilindro de aluminio; los demás son el mismo nodo con otro color (ver resultado.muestras)" },
+    { "id": "jalon_N", "nombre": "Fuerza con que jalas el gancho con el dedo", "unidad": "N", "min": 0, "max": 6, "paso": 0.05, "inicial": 0 },
+    { "id": "altura_mm", "nombre": "Cuánto bajas el dinamómetro", "unidad": "mm", "min": 0, "max": 60, "paso": 1, "inicial": 0, "nota": "mueve la raíz del tubo hacia abajo (o sube el vaso): así se mete el objeto al agua" },
+    { "id": "agua_mL", "nombre": "Agua en el vaso", "unidad": "mL", "min": 0, "max": 250, "inicial": 200 },
+    { "id": "vaso_puesto", "nombre": "El vaso está bajo el gancho", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "cero_mm", "nombre": "Desajuste del cero", "unidad": "mm", "min": -3, "max": 3, "paso": 0.5, "inicial": 0, "nota": "en los retos puede arrancar desajustado; se corrige con la tuerca de arriba" },
+    { "id": "inclinado", "nombre": "El dinamómetro está inclinado", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "toca_el_vaso", "nombre": "El objeto toca el fondo o la pared del vaso", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "partes_vistas", "nombre": "Ya se recorrieron las partes y las dos escalas", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "terminar el recorrido de las fichas de partes (modo Conocer) lo vuelve verdadero" },
+    { "id": "indicador_quieto", "nombre": "El indicador ya no se mueve", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "colgar, descolgar, jalar o mover el dinamómetro (controles «colgar», «jalar» y «bajar») lo vuelve falso; vuelve a verdadero cuando el indicador deja de oscilar (≈ 1 s)" },
+    { "id": "peso_calculado", "nombre": "Se calculó que lo que se va a colgar pesa menos de 5 N", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "marcar ese cuidado en la lista de «Antes» lo vuelve verdadero" },
+    { "id": "seco", "nombre": "El gancho y los cilindros están secos", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "meter el cilindro al agua (fraccion_sumergida > 0) lo vuelve falso; pasar el paño por el gancho y el cilindro ya descolgado, verdadero" }
+  ],
+  "derivadas": [
+    { "id": "peso_N", "unidad": "N", "formula": "masa_g ÷ 1000 × 9.8", "nota": "peso real del objeto colgado (0 si no hay nada). Aluminio: 0.0663 × 9.8 = 0.649 N" },
+    { "id": "fraccion_sumergida", "formula": "limitar((nivel_y − base_del_objeto_y) ÷ alto_del_objeto, 0, 1); si el objeto flota, no pasa de densidad_objeto ÷ densidad_liquido", "nota": "nivel_y = nivel_por_volumen(agua_mL + volumen_cm3 × fraccion_sumergida) del vaso: se resuelve en dos o tres vueltas" },
+    { "id": "empuje_N", "unidad": "N", "formula": "densidad_del_agua × 9.8 × volumen_m3 × fraccion_sumergida", "nota": "E = ρ g V. Cilindro completo: 1000 × 9.8 × 0.00002454 = 0.241 N, sea del material que sea" },
+    { "id": "lectura_N", "unidad": "N", "formula": "limitar(peso_N − empuje_N + jalon_N, 0, 5.3) + cero_mm / 20", "nota": "peso aparente: lo que marca el indicador. Aluminio en el aire 0.65; dentro del agua 0.41" },
+    { "id": "lectura_g", "unidad": "g", "formula": "lectura_N / 9.8 × 1000", "nota": "la escala de gramos: 0.65 N ↔ 66 g" },
+    { "id": "empuje_medido_N", "unidad": "N", "formula": "lectura en el aire − lectura dentro del agua", "nota": "es lo que el alumno calcula: 0.65 − 0.41 = 0.24 N" },
+    { "id": "flota", "formula": "densidad_objeto < densidad_liquido", "nota": "si flota, la lectura llega a 0 antes de hundirse todo y el gancho queda flojo" },
+    { "id": "densidad_relativa", "formula": "lectura en el aire ÷ empuje_medido_N", "nivel": "prepa", "nota": "aluminio: 0.649 ÷ 0.241 = 2.70 (IPN: ρr = m1 ÷ (m1 − m2))" },
+    { "id": "sobrecarga", "formula": "peso_N − empuje_N + jalon_N > 5" },
+    { "id": "empuje_con_otro_material", "valores": ["no_cambia_mismo_volumen", "mas_empuje_al_mas_pesado", "menos_empuje_al_mas_pesado"], "formula": "no_cambia_mismo_volumen", "nota": "respuesta correcta del paso «otro» y sus opciones (una palabra cada una): no cambia, porque el volumen es el mismo" },
+    { "id": "por_que_flota_el_barco", "valores": ["desplaza_agua_y_empuje_iguala_peso", "el_acero_es_ligero", "el_mar_es_salado"], "formula": "desplaza_agua_y_empuje_iguala_peso", "nota": "respuesta correcta del paso «aparatos» y sus opciones (una palabra cada una): desplaza mucha agua, y el empuje iguala a su peso" }
+  ],
+
+  "partes": [
+    { "nodo": "dinamometro_argolla", "nombre": "Argolla", "para_que": "De aquí se sostiene o se cuelga el dinamómetro.", "como": "Déjalo colgar derecho, sin tocar el tubo.", "error": "Agarrarlo del tubo e inclinarlo: el indicador roza y marca de menos." },
+    { "nodo": "dinamometro_cero", "nombre": "Ajuste de cero", "para_que": "Sube o baja el resorte para que, sin carga, marque 0.", "como": "Gíralo antes de medir, con el dinamómetro colgado.", "error": "Medir sin ponerlo en cero: todas las lecturas salen corridas." },
+    { "nodo": "dinamometro_resorte", "nombre": "Resorte", "para_que": "Se estira más mientras más fuerza lo jala.", "como": "Se estira lo mismo por cada newton: por eso la escala es pareja.", "error": "Colgarle más de 5 N: se deforma y ya no regresa al cero." },
+    { "nodo": "dinamometro_indicador", "nombre": "Indicador", "para_que": "Su disco de color señala la lectura en la escala.", "como": "Léelo con los ojos a su altura, cuando deje de moverse.", "error": "Leer mientras se columpia o mirando desde arriba." },
+    { "nodo": "dinamometro_tubo", "nombre": "Tubo con doble escala", "para_que": "Izquierda: newtons (fuerza). Derecha: gramos (masa que pesa eso).", "como": "Cada rayita vale 0.1 N o 10 g.", "error": "Decir «pesa 66 newtons» por leer la escala de gramos." },
+    { "nodo": "dinamometro_cilindro", "nombre": "Cilindro de aluminio", "para_que": "Es el objeto: se pesa en el aire y dentro del agua.", "como": "Cuélgalo de su argolla y bájalo al agua sin que toque el vaso.", "error": "Dejar que toque el fondo: el vaso lo sostiene y la lectura baja de más." }
+  ],
+
+  "controles": [
+    { "id": "colgar", "nodo": "dinamometro_cilindro", "variable": "colgado", "gesto": "arrastrar el cilindro hasta el gancho (encaja por su argolla)", "alternativo": "botón «Colgar / Descolgar»", "sonido": "clic metálico y resorte", "vibra_ms": 20 },
+    { "id": "jalar", "nodo": "dinamometro_indicador", "variable": "jalon_N", "gesto": "arrastrar el gancho hacia abajo y soltar", "alternativo": "deslizador «Jalar» o flecha ↓", "sonido": "resorte que se estira", "vibra_ms": "proporcional a la fuerza (5–40)" },
+    { "id": "bajar", "nodo": "dinamometro_argolla", "variable": "altura_mm", "gesto": "arrastrar la argolla arriba y abajo", "alternativo": "deslizador «Altura» o teclas W / S", "sonido": "agua al entrar el objeto" },
+    { "id": "poner_cero", "nodo": "dinamometro_cero", "variable": "cero_mm", "gesto": "girar la tuerca de arriba", "alternativo": "botones «Cero +» y «Cero −»", "sonido": "rosca", "vibra_ms": 5 },
+    { "id": "vaso", "nodo": "dinamometro_tubo", "variable": "vaso_puesto, agua_mL", "gesto": "arrastrar el vaso con agua bajo el gancho", "alternativo": "botón «Poner el vaso con agua»", "sonido": "vidrio sobre la mesa" }
+  ],
+
+  "movimientos": [
+    { "nodo": "dinamometro_indicador", "tipo": "deslizar", "eje_three": "y", "pivote": "centro del disco indicador (la raya de 0 sin carga)", "rango": "position.y local = −0.02 × lectura_N: de 0 (0 N) a −0.100 (5 N)", "topes": "0.004 arriba (el resorte cerrado) y −0.108 (el disco llega a la tapa de abajo: sobrecarga)", "nota": "lleva el vástago y el gancho; al soltar una carga oscila y se detiene en ≈ 1 s (amortiguado)" },
+    { "nodo": "dinamometro_resorte", "tipo": "escalar", "eje_three": "y", "pivote": "extremo de arriba del resorte", "rango": "scale.y = (0.0456 + 0.02 × lectura_N − cero_mm ÷ 1000) ÷ 0.0456: de 1 (0 N) a 3.19 (5 N)", "nota": "mide 45.6 mm en reposo; al escalar, el alambre también se adelgaza un poco a la vista: aceptable" },
+    { "nodo": "dinamometro_cero", "tipo": "girar", "eje_three": "y", "pivote": "eje del tubo, sobre la tapa de arriba", "rango": "una vuelta = 1 mm de cero_mm (paso de rosca estimado); position.y local sube o baja con cero_mm", "topes": "± 3 mm", "verificar": true },
+    { "nodo": "dinamometro_argolla", "tipo": "fijo", "nota": "de aquí se arrastra todo el dinamómetro: lo que se mueve es la raíz «dinamometro_tubo» (position.y = 0.262 − altura_mm ÷ 1000)" },
+    { "nodo": "dinamometro_tubo", "tipo": "deslizar e inclinar", "eje_three": "y (deslizar), z (inclinar)", "pivote": "eje del tubo a la altura de la raya de 0", "rango": "position.y de 0.262 a 0.202; inclinado: rotation.z = 20° alrededor de la argolla", "nota": "inclinado, la lectura baja ≈ 6 % y el indicador se traba (ilustrativo)" },
+    { "nodo": "dinamometro_cilindro", "tipo": "arrastrar y colgar", "pivote": "centro de su base", "rango": "en la mesa: (0.07, 0, 0). Colgado: x = z = 0 y position.y = y del tubo − 0.2176 − 0.02 × lectura_N", "encajes": "al acercar su argolla a menos de 15 mm del gancho, se cuelga", "nota": "con el tubo en 0.262 y el cilindro en el aire (0.649 N) su base queda en y = 0.0314. Su argolla está girada 90° respecto al gancho para que crucen sin tocarse" },
+    { "pieza": "vaso", "nodo": null, "tipo": "colocar", "rango": "vaso de 250 mL con 200 mL en x = z = 0; el cilindro queda sumergido completo cuando su base está entre y = 0.006 y 0.021 (altura_mm entre 15 y 30, contando que la lectura baja a 0.41 N)", "nota": "el líquido del vaso se recorta al nivel que da nivel_por_volumen(agua_mL + volumen sumergido): el nivel SUBE al entrar el objeto" }
+  ],
+
+  "guia": [
+    { "id": "reconocer", "texto": "Reconoce las partes y las dos escalas: newtons y gramos.", "apunta": "dinamometro_tubo", "se_cumple": "partes_vistas" },
+    { "id": "cero", "texto": "Cuélgalo derecho y revisa que, sin carga, marque 0.", "apunta": "dinamometro_cero", "se_cumple": "cero_mm == 0 y inclinado == false" },
+    { "id": "colgar", "texto": "Cuelga el cilindro del gancho y espera a que se detenga.", "apunta": "dinamometro_cilindro", "se_cumple": "colgado != nada y indicador_quieto" },
+    { "id": "peso", "texto": "Lee su peso en newtons.", "apunta": "dinamometro_indicador", "se_cumple": "respuesta == lectura_N (± 0.05)", "pide_respuesta": true },
+    { "id": "sumergir", "texto": "Baja el cilindro al agua hasta cubrirlo, sin que toque el vaso.", "apunta": "dinamometro_argolla", "se_cumple": "fraccion_sumergida == 1 y toca_el_vaso == false", "usa": ["vaso"] },
+    { "id": "aparente", "texto": "Lee otra vez. ¿Marca más o menos que en el aire?", "apunta": "dinamometro_indicador", "se_cumple": "respuesta == lectura_N (± 0.05)", "pide_respuesta": true },
+    { "id": "empuje", "texto": "Resta las dos lecturas: ese es el empuje del agua.", "apunta": "dinamometro_tubo", "se_cumple": "respuesta == empuje_N (± 0.05)", "pide_respuesta": true },
+    { "id": "otro", "texto": "Repite con un cilindro igual de otro material. ¿Cambió el empuje?", "apunta": "dinamometro_cilindro", "se_cumple": "respuesta == no_cambia_mismo_volumen", "pide_respuesta": true, "opciones": ["no_cambia_mismo_volumen", "mas_empuje_al_mas_pesado", "menos_empuje_al_mas_pesado"] },
+    { "id": "flota", "texto": "Prueba con el de madera: ¿qué marca cuando flota?", "apunta": "dinamometro_indicador", "se_cumple": "colgado == roble y respuesta == 0", "pide_respuesta": true },
+    { "id": "aparatos", "texto": "Explica con el empuje por qué flota un barco de acero.", "apunta": "dinamometro_tubo", "se_cumple": "respuesta == desplaza_agua_y_empuje_iguala_peso", "pide_respuesta": true, "opciones": ["desplaza_agua_y_empuje_iguala_peso", "el_acero_es_ligero", "el_mar_es_salado"] },
+    { "id": "guardar", "texto": "Descuelga, seca el cilindro y guarda el dinamómetro sin carga.", "apunta": "dinamometro_cilindro", "se_cumple": "colgado == nada" }
+  ],
+
+  "cuidado": {
+    "antes": [
+      { "texto": "Revisa el cero con el dinamómetro colgado y sin carga.", "se_cumple": "cero_mm == 0" },
+      { "texto": "Calcula si lo que vas a colgar pesa menos de 5 N (unos 500 g).", "se_cumple": "peso_calculado" }
+    ],
+    "despues": [
+      { "texto": "Guárdalo sin nada colgado: el resorte se cansa.", "se_cumple": "colgado == nada" },
+      { "texto": "Seca el gancho y los cilindros.", "se_cumple": "seco" }
+    ],
+    "seguridad": [
+      "No jales el gancho hasta el tope ni lo sueltes de golpe.",
+      "No cuelgues más de 5 N: el resorte se deforma.",
+      "Si se tira agua, sécala enseguida."
+    ],
+    "fuentes": "Capacidad y ajuste de cero: ficha del Eisco PH0033C (leída). Los cuidados del resorte son práctica común de laboratorio: sin fuente leída (verificar)."
+  },
+
+  "errores": [
+    { "id": "sin_cero", "cuando": "cero_mm != 0 al responder una lectura", "consecuencia": "Sin carga el indicador no está en 0: todas las lecturas salen corridas lo mismo.", "se_corrige": "Girar la tuerca de arriba hasta que marque 0." },
+    { "id": "sobrecarga", "cuando": "sobrecarga", "consecuencia": "El indicador pega en el tope de abajo; al soltar, el resorte ya no regresa al 0.", "sonido": "golpe seco", "se_corrige": "Quitar la carga y ajustar el cero; usar un dinamómetro de más capacidad." },
+    { "id": "inclinado", "cuando": "inclinado == true al leer", "consecuencia": "El indicador roza el tubo, se traba y marca de menos.", "sonido": "roce", "se_corrige": "Dejarlo colgar derecho de la argolla." },
+    { "id": "toca_el_vaso", "cuando": "toca_el_vaso == true al leer", "consecuencia": "El resorte se encoge y la lectura cae casi a 0: el vaso está cargando el cilindro.", "sonido": "metal contra vidrio", "se_corrige": "Subir un poco el dinamómetro." },
+    { "id": "a_medias", "cuando": "0 < fraccion_sumergida < 1 al responder el empuje", "consecuencia": "El empuje sale menor que el esperado: solo empuja la parte que está dentro del agua.", "se_corrige": "Sumergir el cilindro completo." },
+    { "id": "leer_moviendose", "cuando": "se responde con el indicador oscilando", "consecuencia": "La respuesta no se acepta: la lectura sube y baja.", "se_corrige": "Esperar a que se detenga." },
+    { "id": "escala_equivocada", "cuando": "la respuesta en newtons coincide con lectura_g", "consecuencia": "Se resalta la escala de la derecha: leíste gramos, no newtons.", "se_corrige": "Leer la escala de la izquierda (N)." }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "lectura_N", "unidad": "N", "decimales": 2, "como_se_lee": "El disco de color señala la raya. Escala izquierda: newtons, cada rayita 0.1 N. Escala derecha: gramos, cada rayita 10 g. Entre dos rayas se estima la mitad." },
+    "doble_lectura": "La de newtons es la fuerza (el peso). La de gramos dice qué masa pesa eso en la Tierra: 100 g pesan 0.98 N, casi 1 N. Por eso las rayas de 500 g y de 5 N no coinciden exactamente en el modelo.",
+    "tabla": [
+      { "renglon": "Peso en el aire", "unidad": "N" },
+      { "renglon": "Peso dentro del agua (peso aparente)", "unidad": "N" },
+      { "renglon": "Empuje = aire − agua", "unidad": "N" },
+      { "renglon": "¿Flota o se hunde?", "unidad": "—" },
+      { "renglon": "Densidad relativa = peso en el aire ÷ empuje", "unidad": "—", "nivel": "prepa" }
+    ],
+    "vistas": { "dibujo": "el cilindro con dos flechas: peso hacia abajo y empuje hacia arriba; la lectura es la resta", "real": "foto propia del dinamómetro de la escuela con el objeto en el aire y en el agua (pendiente)" },
+    "muestras": [
+      { "id": "aluminio", "nombre": "Cilindro de aluminio", "volumen_cm3": 24.54, "densidad_g_cm3": 2.70, "masa_g": 66.3, "peso_N": 0.649, "empuje_N": 0.241, "peso_aparente_N": 0.409, "flota": false, "nota": "Ø 25 × 50 mm: medidas elegidas para que el empuje se lea (2.4 rayitas)", "verificar": true },
+      { "id": "hierro", "nombre": "Cilindro de hierro", "volumen_cm3": 24.54, "densidad_g_cm3": 7.86, "masa_g": 192.9, "peso_N": 1.890, "empuje_N": 0.241, "peso_aparente_N": 1.650, "flota": false, "verificar": true },
+      { "id": "laton", "nombre": "Cilindro de latón", "volumen_cm3": 24.54, "densidad_g_cm3": 8.44, "masa_g": 207.1, "peso_N": 2.030, "empuje_N": 0.241, "peso_aparente_N": 1.789, "flota": false, "verificar": true },
+      { "id": "roble", "nombre": "Cilindro de madera (roble)", "volumen_cm3": 24.54, "densidad_g_cm3": 0.71, "masa_g": 17.4, "peso_N": 0.171, "empuje_N": 0.171, "peso_aparente_N": 0, "flota": true, "fraccion_sumergida": 0.71, "verificar": true }
+    ],
+    "lecturas_reales": [
+      { "caso": "cilindro de aluminio de 24.54 cm³ en el aire", "lectura_N": 0.65, "lectura_g": 66, "nota": "calculado con ρ = 2.70 g/cm³ y g = 9.8 m/s²", "verificar": true },
+      { "caso": "el mismo cilindro sumergido en agua", "lectura_N": 0.41, "nota": "0.649 − 0.241", "verificar": true },
+      { "caso": "pesa de 100 g", "lectura_N": 0.98, "lectura_g": 100 }
+    ],
+    "donde_se_usa": [
+      { "aparato": "Barco", "como": "Su casco hueco desplaza mucha agua: el empuje iguala a su peso y flota, aunque sea de acero." },
+      { "aparato": "Submarino", "como": "Llena o vacía sus tanques de agua para pesar más o menos que el empuje: así se hunde o sube." },
+      { "aparato": "Globo aerostático", "como": "El aire también empuja: el globo sube porque pesa menos que el aire que desplaza." }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Qué mide el dinamómetro?", "opciones": ["Masa", "Fuerza", "Volumen"], "correcta": 1, "porque": "Mide con qué fuerza jalan su gancho, en newtons." },
+      { "nivel": "secundaria", "pregunta": "Un objeto colgado se mete al agua. La lectura:", "opciones": ["Sube", "Baja", "No cambia"], "correcta": 1, "porque": "El agua lo empuja hacia arriba: parece pesar menos." },
+      { "nivel": "secundaria", "pregunta": "En el aire marca 0.65 N y en el agua 0.41 N. El empuje es:", "opciones": ["1.06 N", "0.24 N", "0.41 N"], "correcta": 1, "porque": "Empuje = 0.65 − 0.41 = 0.24 N." },
+      { "nivel": "secundaria", "pregunta": "Dos cilindros del mismo tamaño, uno de aluminio y uno de hierro, hundidos en agua. ¿Cuál recibe más empuje?", "opciones": ["El de hierro", "El de aluminio", "Los dos igual"], "correcta": 2, "porque": "El empuje depende del agua que desplazan, y ocupan el mismo volumen." },
+      { "nivel": "secundaria", "pregunta": "¿Por qué flota un barco de acero?", "opciones": ["Porque el acero es ligero", "Porque su casco hueco desplaza mucha agua", "Porque el mar es salado"], "correcta": 1, "porque": "El empuje es el peso del agua desplazada, y llega a igualar el peso del barco." },
+      { "nivel": "secundaria", "pregunta": "Una pesa de 100 g cuelga del dinamómetro. Marca cerca de:", "opciones": ["1 N", "10 N", "100 N"], "correcta": 0, "porque": "Peso = 0.1 kg × 9.8 = 0.98 N." },
+      { "nivel": "prepa", "pregunta": "¿Cuánto empuja el agua a un objeto de 50 cm³ sumergido completo?", "opciones": ["0.049 N", "0.49 N", "4.9 N"], "correcta": 1, "porque": "E = ρ g V = 1000 × 9.8 × 0.00005 = 0.49 N." },
+      { "nivel": "examen", "pregunta": "Un cuerpo flota cuando su densidad es:", "opciones": ["Mayor que la del líquido", "Menor que la del líquido", "Igual a 1"], "correcta": 1, "porque": "Entonces el empuje alcanza a igualar su peso antes de hundirse todo." }
+    ],
+    "retos": [
+      { "id": "medir_empuje", "nivel": "secundaria", "texto": "Mide el empuje del agua sobre el cilindro.", "arranque": { "cero_mm": 1.5, "colgado": "nada", "agua_mL": 200 }, "condiciones": ["poner el cero antes de medir", "empuje dentro de ± 0.05 N", "sin tocar el vaso"], "tiempo_s": 180, "usa": ["vaso"] },
+      { "id": "flota_o_se_hunde", "nivel": "secundaria", "texto": "Antes de meterlo al agua, di si flota o se hunde. Luego compruébalo.", "arranque": { "colgado": "roble" }, "condiciones": ["predicción correcta", "lectura final leída (0 N si flota)"], "tiempo_s": 120, "usa": ["vaso"] },
+      { "id": "que_material", "nivel": "prepa", "texto": "Con dos lecturas, averigua de qué material es el cilindro.", "arranque": { "colgado": "hierro" }, "condiciones": ["densidad relativa dentro de ± 0.5", "identificar el material en la tabla"], "tiempo_s": 300, "usa": ["vaso"] }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Medir peso en newtons, ver que en el agua «pesa menos», medir el empuje, flota o se hunde, barcos, submarinos y globos.",
+    "prepa": "E = ρ g V, peso aparente, densidad relativa con dos pesadas.",
+    "examen": "Principio de Arquímedes, flotación y densidad, diferencia entre masa y peso."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "errores por tipo (sin cero, sobrecarga, inclinado, toca el vaso, a medias, escala equivocada)", "error de cada lectura", "error del empuje medido", "tiempo del reto"] },
+
+  "fuentes": {
+    "datos": "../modelos/dinamometro/datos.json (capacidad, división, doble escala, tubo de acrílico, argolla, gancho y ajuste de cero: ficha del Eisco PH0033C, leída; principio y peso aparente: OpenStax Física universitaria vol. 1, 14.4, leído; E = ρ g V y doble pesada: IPN CECyT 11 práctica 8, leída; densidades: OpenStax tablas 14.1 y 14.2, leídas)",
+    "sep": "Programa Sintético de la Fase 6, p. 67 (vía plantilla/biblioteca/curriculo.json)",
+    "diseno": "docs/propuestas/prensa-hidraulica.md (carril B): Arquímedes está descrito ahí, dentro de la prensa",
+    "decisiones_del_modelo": [
+      "Las rayas de gramos van donde de verdad cae ese peso (500 g = 4.9 N, a 98 mm), no empatadas con las de newtons.",
+      "El cilindro es de Ø 25 × 50 mm para que el empuje (0.24 N) se lea; los cilindros escolares con ficha son más chicos y su empuje no llega a una rayita.",
+      "El indicador coral es el único acento de color.",
+      "El vaso no se modela: se usa la pieza «vaso»."
+    ],
+    "pendientes": [
+      "Saber si la escuela tiene dinamómetro, de qué capacidad, y medirlo: largo y diámetro del tubo vienen de otra línea (resumen de buscador) y el largo de la escala (20 mm por newton) es estimado.",
+      "Cómo es por dentro el aparato real (dónde va la escala, cómo es el indicador y el ajuste de cero): la ficha no lo describe.",
+      "Si en el aparato real 500 g coincide con 5 N (escala comercial) o con 4.9 N.",
+      "Cilindros de hierro, latón y madera: son el mismo nodo con otro color; sus masas son calculadas con densidades de OpenStax. Pesar los objetos reales.",
+      "Pedido al kit: resorte que se escala y oscila al soltar; colgar una pieza de otra (argolla en gancho); usar el vaso de otra pieza y subir su nivel con el volumen sumergido.",
+      "Acero y plastilina no están en la tabla de densidades leída.",
+      "Fotos reales."
+    ]
+  }
+}

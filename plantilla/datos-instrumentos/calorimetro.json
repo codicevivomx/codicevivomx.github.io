@@ -1,0 +1,186 @@
+{
+  "esquema": 1,
+  "id": "calorimetro",
+  "nombre": "Calorímetro escolar de doble vaso",
+  "nombre_corto": "Calorímetro",
+  "que_mide": "No mide solo: es un recipiente aislado. Con el termómetro permite medir cuánto calor pasa de un cuerpo a otro.",
+  "modelo": {
+    "glb": "../modelos/calorimetro/calorimetro.glb",
+    "portada": "../modelos/calorimetro/portada.webp",
+    "raiz": "calorimetro",
+    "prefijo": "calorimetro_",
+    "investigacion": "../modelos/calorimetro/datos.json",
+    "referencia": "Eisco PH0454A, 150 mL, sin la resistencia eléctrica (sin marca en el modelo)",
+    "colocacion": "el eje es x = z = 0: por ahí entra el termómetro, a través del tapón"
+  },
+
+  "sep": {
+    "documento": "Programa Sintético de la Fase 6 (SEP, 2024)", "materia": "Física", "grado": 2,
+    "contenidos": [
+      { "id": "fis-4", "pagina": 66, "contenido": "Estados de agregación de la materia.", "procesos": [2], "como": "temperatura y equilibrio térmico: al mezclar agua caliente y fría la lectura se detiene en un valor intermedio" },
+      { "id": "fis-7", "pagina": 67, "contenido": "Saberes y prácticas para el aprovechamiento de energías y la sustentabilidad.", "procesos": [2], "como": "el calor como forma de energía que pasa del cuerpo caliente al frío" }
+    ],
+    "nota": "relación propuesta por el carril C (no hay ficha de diseño del carril B para el calorímetro); textos completos en plantilla/biblioteca/curriculo.json"
+  },
+
+  "contenido": {
+    "sustancias": "sustancias.json",
+    "liquido": { "nodo": "calorimetro_liquido", "como": "interior completo del vaso interior: se recorta con un plano horizontal al nivel" },
+    "nivel_por_volumen": { "unidad": ["mL", "m (y en three.js)"], "tabla": [[0, 0.0479], [20, 0.05476], [50, 0.06479], [75, 0.07316], [100, 0.08152], [125, 0.08988], [150, 0.09824]], "al_borde_mL": 187 }
+  },
+
+  "constantes": {
+    "c_agua_cal_g_C": 1.0, "c_agua_J_kg_C": 4186,
+    "c_aluminio_cal_g_C": 0.215, "c_aluminio_J_kg_C": 900,
+    "otros_cal_g_C": { "cobre": 0.0924, "hierro o acero": 0.108, "plomo": 0.0305, "vidrio": 0.2 },
+    "fuente": "OpenStax, University Physics vol. 2, tabla 1.3 (leído)",
+    "masa_del_vaso_interior_g": { "valor": 35, "verificar": true, "nota": "valor de ejemplo: no está publicado; se pesa en la balanza (primer paso de la práctica)" }
+  },
+
+  "variables": [
+    { "id": "agua_fria_g", "nombre": "Agua a temperatura ambiente", "unidad": "g", "min": 0, "max": 150, "inicial": 0 },
+    { "id": "t_fria", "nombre": "Temperatura del agua fría", "unidad": "°C", "min": 0, "max": 40, "inicial": 20 },
+    { "id": "agua_caliente_g", "nombre": "Agua caliente que se agrega", "unidad": "g", "min": 0, "max": 150, "inicial": 0 },
+    { "id": "t_caliente", "nombre": "Temperatura del agua caliente", "unidad": "°C", "min": 30, "max": 95, "inicial": 70 },
+    { "id": "pieza", "nombre": "Pieza de metal dentro del vaso", "tipo": "estado", "valores": ["ninguna", "aluminio", "cobre", "hierro"], "inicial": "ninguna" },
+    { "id": "masa_pieza_g", "nombre": "Masa de la pieza", "unidad": "g", "min": 0, "max": 200, "inicial": 0 },
+    { "id": "tapa", "nombre": "Tapa", "tipo": "estado", "valores": ["puesta", "quitada"], "inicial": "puesta" },
+    { "id": "agitador_y", "nombre": "Altura del aro del agitador", "unidad": "m", "min": 0.055, "max": 0.100, "inicial": 0.055 },
+    { "id": "segundos_destapado", "nombre": "Tiempo con la tapa quitada desde que entró el agua caliente", "unidad": "s", "min": 0, "max": 300, "inicial": 0 },
+    { "id": "agua_entre_vasos", "nombre": "Cayó agua en el espacio entre los vasos", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "lectura_estable", "nombre": "La lectura del termómetro lleva 3 s quieta", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "verter el agua caliente (control «verter») la vuelve falsa; vuelve a verdadera cuando la columna lleva 3 s sin moverse (sin agitar no se detiene: error «no_agitar»)" },
+    { "id": "seco", "nombre": "Los dos vasos están vacíos y secos", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "verter agua (control «verter») lo vuelve falso; vaciar y pasar la franela por calorimetro_vaso_interior y calorimetro_vaso_exterior, verdadero" },
+    { "id": "armado", "nombre": "Calorímetro armado: vaso interior en el anillo y tapa puesta con tapón y agitador", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "sacar el vaso interior (control «sacar_vaso») o quitar la tapa (control «destapar») lo vuelve falso; regresar el vaso al anillo y poner la tapa con su tapón y agitador, verdadero" },
+    { "id": "vasos_revisados", "nombre": "Se revisó que los vasos estén secos y limpios", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar calorimetro_vaso_interior y calorimetro_vaso_exterior para revisarlos la vuelve verdadera" },
+    { "id": "anillo_revisado", "nombre": "Se revisó que el anillo esté bien asentado", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar calorimetro_aislante para revisarlo la vuelve verdadera" }
+  ],
+  "derivadas": [
+    { "id": "t_equilibrio_ideal", "unidad": "°C", "formula": "(m_fria·c·t_fria + m_cal·c·t_caliente + m_vaso·c_al·t_fria + m_pieza·c_pieza·t_fria) ÷ (m_fria·c + m_cal·c + m_vaso·c_al + m_pieza·c_pieza)", "nota": "el vaso interior y la pieza arrancan a la temperatura del agua fría" },
+    { "id": "perdida", "unidad": "°C", "formula": "0.02 × segundos_destapado + (2 si agua_entre_vasos) + (0.5 si no se agitó)", "nota": "valores ilustrativos: el calor que se escapa baja la temperatura final" },
+    { "id": "t_final", "unidad": "°C", "formula": "t_equilibrio_ideal − perdida" },
+    { "id": "volumen_mL", "formula": "agua_fria_g + agua_caliente_g", "nota": "1 g de agua ≈ 1 mL" },
+    { "id": "mezclado", "formula": "el agitador subió y bajó al menos 3 veces después de agregar el agua caliente" },
+    { "id": "ejemplo", "formula": "20 g a 20 °C + 30 g a 70 °C + vaso de 35 g de aluminio → (20·20 + 30·70 + 35·0.215·20) ÷ (20 + 30 + 35·0.215) = 46.1 °C (sin el vaso serían 50 °C)" },
+    { "id": "masa_vaso_g", "unidad": "g", "formula": "35", "nota": "lo que marca la balanza al pesar el vaso interior seco: es constantes.masa_del_vaso_interior_g.valor (valor de ejemplo)", "verificar": true },
+    { "id": "por_que_no_mitad", "valores": ["mas_caliente_y_vaso", "el_calor_se_escapo", "el_termometro_falla"], "formula": "mas_caliente_y_vaso", "nota": "respuesta correcta del paso «pensar» con las cantidades de la guía (20 g fríos y 30 g calientes): había más agua caliente y el vaso también ganó calor; las otras dos opciones son distractores propuestos", "verificar": true }
+  ],
+
+  "partes": [
+    { "nodo": "calorimetro_vaso_exterior", "nombre": "Vaso exterior", "para_que": "Protege al vaso de adentro del aire del salón.", "como": "No se le pone agua: entre los dos vasos debe quedar aire.", "error": "Verter agua en el espacio entre los vasos: el calor se escapa por ahí." },
+    { "nodo": "calorimetro_aislante", "nombre": "Anillo aislante", "para_que": "Sostiene el vaso interior colgado, sin que toque al exterior.", "como": "Asiéntalo parejo en el borde del vaso exterior.", "error": "Dejarlo chueco: los vasos se tocan y pasa calor de uno a otro." },
+    { "nodo": "calorimetro_vaso_interior", "nombre": "Vaso interior", "para_que": "Aquí va el agua. También se calienta, por eso su masa entra en la cuenta.", "como": "Pésalo vacío y seco antes de empezar.", "error": "Olvidar que el vaso también gana calor: el resultado sale corrido." },
+    { "nodo": "calorimetro_tapa", "nombre": "Tapa", "para_que": "Cierra el calorímetro para que el calor no se vaya al aire.", "como": "Ponla en cuanto agregues el agua caliente.", "error": "Tardar en tapar: la mezcla se enfría y la temperatura final sale baja." },
+    { "nodo": "calorimetro_tapon", "nombre": "Tapón horadado", "para_que": "Sujeta el termómetro y tapa el orificio.", "como": "Pasa el termómetro con cuidado hasta que el bulbo quede dentro del agua.", "error": "Empujar el termómetro con fuerza: se rompe." },
+    { "nodo": "calorimetro_agitador", "nombre": "Agitador", "para_que": "Mezcla el agua para que toda quede a la misma temperatura.", "como": "Súbelo y bájalo despacio varias veces, sin sacar la tapa.", "error": "No agitar: el termómetro marca solo la parte donde está el bulbo." },
+    { "nodo": "calorimetro_pieza", "nombre": "Pieza de metal", "para_que": "Es la muestra: se averigua cuánto calor necesita para calentarse.", "como": "Pésala, y métela al vaso antes del agua (resbalándola, no de golpe).", "error": "Dejarla caer: abolla el vaso de aluminio." }
+  ],
+
+  "controles": [
+    { "id": "destapar", "nodo": "calorimetro_tapa", "variable": "tapa", "gesto": "arrastrar la tapa hacia arriba (sale con tapón y agitador)", "alternativo": "botón «Quitar / Poner la tapa»", "sonido": "plástico sobre metal" },
+    { "id": "verter", "nodo": "calorimetro_vaso_interior", "variable": "agua_fria_g, agua_caliente_g", "gesto": "inclinar la probeta o el vaso sobre el vaso interior", "alternativo": "botones «Verter el agua fría» y «Verter el agua caliente»", "sonido": "chorro sobre metal" },
+    { "id": "agitar", "nodo": "calorimetro_agitador", "variable": "agitador_y", "gesto": "arrastrar la perilla arriba y abajo", "alternativo": "botón «Agitar»", "sonido": "alambre que roza y agua que se mueve" },
+    { "id": "meter_pieza", "nodo": "calorimetro_pieza", "variable": "pieza", "gesto": "arrastrar la pieza al vaso interior inclinado", "alternativo": "botón «Meter la pieza»", "sonido": "metal contra metal, suave" },
+    { "id": "sacar_vaso", "nodo": "calorimetro_vaso_interior", "variable": "—", "gesto": "arrastrar el vaso interior hacia arriba para llevarlo a la balanza", "alternativo": "botón «Pesar el vaso»", "sonido": "metal" }
+  ],
+
+  "movimientos": [
+    { "nodo": "calorimetro_tapa", "tipo": "quitar y poner", "eje_three": "y", "pivote": "eje del calorímetro, cara de abajo de la tapa", "rango": "position.y de 0.1109 (puesta) a ≥ 0.19 (para que el aro del agitador salga del vaso) y a un lado", "topes": "asienta sobre el borde del vaso interior", "nota": "arrastra al tapón y al agitador (son sus hijos); con el termómetro puesto, sube con él" },
+    { "nodo": "calorimetro_agitador", "tipo": "deslizar", "eje_three": "y", "pivote": "centro del vástago, a la altura del aro", "rango": "aro de y = 0.055 (casi en el fondo) a 0.100 (bajo la tapa): 45 mm", "topes": "el fondo del vaso interior y la tapa", "nota": "el aro rodea al termómetro sin tocarlo" },
+    { "nodo": "calorimetro_vaso_interior", "tipo": "quitar y poner", "eje_three": "y", "rango": "sale por arriba (≥ 70 mm) para pesarlo; regresa colgado del anillo por su ceja", "topes": "la ceja descansa en el anillo", "nota": "arrastra al líquido" },
+    { "nodo": "calorimetro_liquido", "tipo": "recortar", "eje_three": "y (del mundo)", "rango": "plano de corte según nivel_por_volumen", "topes": "0.0479 (fondo) y 0.1105 (borde)" },
+    { "nodo": "calorimetro_tapon", "tipo": "quitar y poner", "eje_three": "y", "rango": "sale 12 mm hacia arriba del orificio central", "topes": "su pestaña descansa en la tapa" },
+    { "nodo": "calorimetro_pieza", "tipo": "arrastrar", "rango": "de la mesa (x = 0.085, z = 0.020) al fondo del vaso interior (y = 0.048)", "nota": "dentro del vaso sube el nivel del agua por su volumen (7 mL en el modelo)" }
+  ],
+
+  "guia": [
+    { "id": "pesar_vaso", "texto": "Saca el vaso interior, seco, y pésalo.", "apunta": "calorimetro_vaso_interior", "se_cumple": "respuesta == masa_vaso_g (± 0.1 g)", "pide_respuesta": true },
+    { "id": "agua_fria", "texto": "Vierte 20 mL de agua de la llave en el vaso interior, sin mojar entre los vasos.", "apunta": "calorimetro_vaso_interior", "se_cumple": "agua_fria_g entre 19 y 21 y agua_entre_vasos == false" },
+    { "id": "t1", "texto": "Tapa, espera un minuto y lee la temperatura inicial.", "apunta": "calorimetro_tapon", "se_cumple": "tapa == puesta y respuesta == t_fria (± 0.5 °C)", "pide_respuesta": true },
+    { "id": "caliente", "texto": "Mide 30 mL de agua caliente y anota su temperatura.", "apunta": "calorimetro_vaso_interior", "se_cumple": "respuesta == t_caliente (± 1 °C)", "pide_respuesta": true },
+    { "id": "mezclar", "texto": "Viértela y tapa lo más rápido que puedas.", "apunta": "calorimetro_tapa", "se_cumple": "agua_caliente_g entre 29 y 31 y segundos_destapado < 10" },
+    { "id": "agitar", "texto": "Agita despacio, subiendo y bajando el agitador.", "apunta": "calorimetro_agitador", "se_cumple": "mezclado" },
+    { "id": "tf", "texto": "Espera a que la lectura se detenga y anota la temperatura final.", "apunta": "calorimetro_tapon", "se_cumple": "lectura_estable y respuesta == t_final (± 0.5 °C)", "pide_respuesta": true },
+    { "id": "pensar", "texto": "¿Quedó a la mitad entre las dos temperaturas? ¿Por qué no?", "apunta": "calorimetro_liquido", "se_cumple": "respuesta == mas_caliente_y_vaso", "pide_respuesta": true, "opciones": ["mas_caliente_y_vaso", "el_calor_se_escapo", "el_termometro_falla"], "nota": "correcta: había más agua caliente y el vaso también ganó calor", "verificar": true },
+    { "id": "guardar", "texto": "Vacía, seca los dos vasos y guarda.", "apunta": "calorimetro_vaso_exterior", "se_cumple": "seco y armado" }
+  ],
+
+  "cuidado": {
+    "antes": [
+      { "texto": "Vasos secos y limpios, por dentro y por fuera.", "se_cumple": "vasos_revisados" },
+      { "texto": "Anillo bien asentado: el vaso interior no debe tocar al exterior.", "se_cumple": "anillo_revisado" }
+    ],
+    "despues": [
+      { "texto": "Seca todo: el aluminio se mancha si se guarda mojado.", "se_cumple": "seco" },
+      { "texto": "Guarda el agitador y el tapón con su tapa.", "se_cumple": "armado" }
+    ],
+    "seguridad": [
+      "El agua caliente quema: viértela con guante o franela, despacio y lejos de la cara.",
+      "No calientes el calorímetro en la flama: no es para eso.",
+      "Mete el termómetro por el tapón sin forzarlo."
+    ],
+    "fuentes": "Seco y limpio, equilibrio térmico, no mojar el espacio intermedio y tapar: Universidad de Sonora, práctica 9 (leído)."
+  },
+
+  "errores": [
+    { "id": "agua_entre_vasos", "cuando": "se vierte fuera del vaso interior", "consecuencia": "Se ve agua en el fondo del vaso exterior; la temperatura final sale unos 2 °C abajo.", "sonido": "chorro sobre metal hueco", "se_corrige": "Vaciar, secar los dos vasos y repetir." },
+    { "id": "tardar_en_tapar", "cuando": "segundos_destapado > 10", "consecuencia": "Sale vapor a la vista y la lectura baja poco a poco: la temperatura final no es la de equilibrio.", "se_corrige": "Tener la tapa en la mano y cerrar enseguida." },
+    { "id": "no_agitar", "cuando": "se lee sin haber agitado", "consecuencia": "La columna del termómetro sube y baja sin detenerse: el agua de arriba y la de abajo están a distinta temperatura.", "se_corrige": "Agitar despacio hasta que la lectura se detenga." },
+    { "id": "leer_antes", "cuando": "se responde antes de que la lectura lleve 3 s quieta", "consecuencia": "La respuesta no se acepta.", "se_corrige": "Esperar el equilibrio térmico." },
+    { "id": "olvidar_el_vaso", "cuando": "(nivel prepa) el cálculo no incluye el vaso interior", "consecuencia": "La cuenta da 50 °C y el termómetro marcó 46 °C: la diferencia es el calor que se llevó el vaso.", "se_corrige": "Agregar el término del vaso: masa × 0.215 × cambio de temperatura." },
+    { "id": "vasos_mojados", "cuando": "se empieza con el vaso interior mojado", "consecuencia": "La masa de agua es mayor que la medida: la temperatura final no coincide con la cuenta.", "se_corrige": "Secar antes de pesar." },
+    { "id": "pieza_de_golpe", "cuando": "se deja caer la pieza de metal", "consecuencia": "El fondo del vaso se abolla y salpica agua fuera.", "sonido": "golpe metálico", "se_corrige": "Inclinar el vaso y dejarla resbalar." },
+    { "id": "termometro_en_el_fondo", "cuando": "el bulbo toca el fondo o el aro del agitador lo golpea", "consecuencia": "Tintineo de vidrio contra metal; si se insiste, el bulbo se rompe.", "sonido": "tintineo", "se_corrige": "Subir el termómetro un par de centímetros." }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "t_final", "unidad": "°C", "decimales": 1, "como_se_lee": "En el termómetro, cuando la columna se detiene: esa es la temperatura de equilibrio." },
+    "tabla": [
+      { "renglon": "Masa del vaso interior", "unidad": "g" },
+      { "renglon": "Agua fría: masa y temperatura", "unidad": "g, °C" },
+      { "renglon": "Agua caliente: masa y temperatura", "unidad": "g, °C" },
+      { "renglon": "Temperatura final", "unidad": "°C" },
+      { "renglon": "Calor que perdió el agua caliente", "unidad": "cal", "nivel": "prepa" },
+      { "renglon": "Calor que ganaron el agua fría y el vaso", "unidad": "cal", "nivel": "prepa" }
+    ],
+    "vistas": { "dibujo": "corte del calorímetro: vaso interior colgado, cámara de aire, tapa, termómetro y agitador", "real": "foto propia del calorímetro de la escuela, armado y desarmado (pendiente)" },
+    "muestras": [
+      { "id": "aluminio", "nombre": "Pieza de aluminio", "c_cal_g_C": 0.215, "masa_g": 19, "verificar": true },
+      { "id": "cobre", "nombre": "Pieza de cobre", "c_cal_g_C": 0.0924, "masa_g": 63, "verificar": true },
+      { "id": "hierro", "nombre": "Pieza de hierro", "c_cal_g_C": 0.108, "masa_g": 56, "verificar": true }
+    ],
+    "lecturas_reales": [
+      { "caso": "20 g a 20 °C + 30 g a 70 °C, vaso de aluminio de 35 g", "t_final_C": 46.1, "nota": "calculado; la masa del vaso es de ejemplo", "verificar": true },
+      { "caso": "50 g a 20 °C + 50 g a 60 °C, sin contar el vaso", "t_final_C": 40.0, "nota": "masas iguales: queda a la mitad" }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Para qué tiene dos vasos el calorímetro?", "opciones": ["Para que quepa más agua", "Para que el aire de en medio aísle al vaso de adentro", "Para que pese más"], "correcta": 1, "porque": "El aire conduce mal el calor: así casi no se escapa." },
+      { "nivel": "secundaria", "pregunta": "Mezclas agua a 20 °C con la misma cantidad a 60 °C. La temperatura final es cercana a:", "opciones": ["80 °C", "40 °C", "60 °C"], "correcta": 1, "porque": "Con masas iguales, el equilibrio queda a la mitad." },
+      { "nivel": "secundaria", "pregunta": "El calor pasa siempre:", "opciones": ["Del cuerpo frío al caliente", "Del cuerpo caliente al frío", "Hacia arriba"], "correcta": 1, "porque": "Hasta que los dos llegan a la misma temperatura: equilibrio térmico." },
+      { "nivel": "secundaria", "pregunta": "¿Por qué se tapa rápido?", "opciones": ["Para que no entre polvo", "Para que el calor no se escape al aire", "Para que no se vea"], "correcta": 1, "porque": "Lo que se escapa no se mide: la temperatura final saldría baja." },
+      { "nivel": "prepa", "pregunta": "¿Cuánto calor ganan 20 g de agua al pasar de 20 a 46 °C?", "opciones": ["520 cal", "920 cal", "26 cal"], "correcta": 0, "porque": "Q = m · c · ΔT = 20 × 1 × 26 = 520 cal." },
+      { "nivel": "prepa", "pregunta": "¿Qué se calienta más fácil: 100 g de agua o 100 g de aluminio?", "opciones": ["El agua", "El aluminio", "Igual"], "correcta": 1, "porque": "El calor específico del aluminio (0.215 cal/g·°C) es menor que el del agua (1.0)." },
+      { "nivel": "examen", "pregunta": "La unidad de calor en el Sistema Internacional es:", "opciones": ["El grado Celsius", "El joule", "El watt"], "correcta": 1, "porque": "El calor es energía: se mide en joules (1 cal = 4.186 J)." }
+    ],
+    "retos": [
+      { "id": "predecir", "nivel": "secundaria", "texto": "Antes de mezclar, predice la temperatura final. Luego mézclalas y compara.", "arranque": { "agua_fria_g": 50, "t_fria": 20, "agua_caliente_g": 50, "t_caliente": 60 }, "condiciones": ["predicción dentro de ± 3 °C", "tapar en menos de 10 s", "agitar antes de leer"], "tiempo_s": 180, "usa": ["termometro"] },
+      { "id": "sin_perder_calor", "nivel": "secundaria", "texto": "Haz la mezcla perdiendo el menor calor posible.", "condiciones": ["t_final a menos de 1 °C del valor ideal", "sin agua entre los vasos"], "tiempo_s": 150, "usa": ["termometro", "probeta"] },
+      { "id": "que_metal", "nivel": "prepa", "texto": "Con la balanza, el termómetro y el calorímetro, averigua de qué metal es la pieza.", "condiciones": ["calor específico dentro de ± 0.03 cal/g·°C", "identificar el metal en la tabla"], "tiempo_s": 420, "usa": ["balanza", "termometro", "probeta"] }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Equilibrio térmico: mezclar agua caliente y fría y explicar la temperatura final.",
+    "prepa": "Q = m · c · ΔT, el calor que se lleva el vaso, calor específico de un metal.",
+    "examen": "Calor y temperatura, unidades (cal y J), conservación de la energía."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "errores por tipo", "segundos destapado", "diferencia entre la temperatura final medida y la ideal", "error de la predicción", "tiempo del reto"] },
+
+  "fuentes": {
+    "datos": "../modelos/calorimetro/datos.json (medidas: ficha Eisco leída; práctica: Universidad de Sonora, leída; calores específicos: OpenStax, leído)",
+    "pendientes": ["Ver qué calorímetro tiene la escuela (doble vaso de aluminio o vasos de unicel) y medirlo.", "Pesar el vaso interior real y las piezas de metal.", "No hay ficha de diseño del carril B para el calorímetro: validar con Gato el alcance (mezclas de agua en secundaria; metal en prepa).", "El método con el metal calentado en agua hirviendo no se encontró paso a paso en una fuente leída.", "Fotos reales."]
+  }
+}

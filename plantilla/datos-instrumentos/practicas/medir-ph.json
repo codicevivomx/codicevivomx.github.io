@@ -1,0 +1,165 @@
+{
+  "esquema": 1,
+  "tipo": "practica",
+  "id": "medir-ph",
+  "titulo": "Medir el pH de sustancias de casa",
+  "pregunta_guia": "Vinagre, limón, agua y jabón: ¿cuáles son ácidos y cuáles básicos? ¿Cómo lo sabes sin probarlos?",
+  "idea_central": "Un indicador cambia de color según qué tan ácida o básica es una sustancia. La escala de pH va del 1 al 14: menos de 7, ácido; 7, neutro; más de 7, básico.",
+
+  "sep": {
+    "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6 (SEP, 2024)",
+    "url": "https://educacionbasica.sep.gob.mx/wp-content/uploads/2024/06/Programa_Sintetico_Fase_6.pdf",
+    "campo": "Saberes y Pensamiento Científico",
+    "materia": "Química",
+    "grado": 3,
+    "tomado_de": "plantilla/biblioteca/curriculo.json (rama biblioteca/catalogo): textos oficiales sin cambios",
+    "contenidos": [
+      {
+        "id": "qui-11", "pagina": 72, "relacion": "principal",
+        "contenido": "Propiedades de ácidos y bases, reacciones de neutralización y modelo de Arrhenius.",
+        "procesos": [
+          { "n": 1, "pagina": 72, "texto": "Distingue las propiedades de ácidos y bases en su entorno a partir de indicadores e interpreta la escala de acidez y basicidad.", "como": "Se mide con tiras indicadoras el pH de cuatro sustancias de casa, se leen en la carta y se acomodan en la escala." },
+          { "n": 4, "pagina": 72, "texto": "Evalúa los beneficios y riesgos a la salud y al medio ambiente de ácidos y bases, en diversos ámbitos a través del pensamiento crítico.", "como": "Las fichas de seguridad y la ampliación con limpiadores (que maneja el docente) abren esa discusión." }
+        ]
+      },
+      {
+        "id": "qui-2", "pagina": 69, "relacion": "apoyo",
+        "contenido": "Las propiedades extensivas e intensivas, como una forma de identificar sustancias y materiales de uso común, así como el aprovechamiento en actividades humanas.",
+        "procesos": [
+          { "n": 2, "pagina": 69, "texto": "Reconoce la importancia del uso de instrumentos de medición para identificar y diferenciar propiedades de sustancias y materiales cotidianos.", "como": "El pH no depende de la cantidad: una gota o un vaso de vinagre marcan lo mismo (propiedad intensiva)." }
+        ]
+      }
+    ]
+  },
+
+  "instrumentos": [
+    { "id": "tiras-ph", "para": "medir: una tira nueva por sustancia, y la carta de colores" },
+    { "id": "gotero", "cuantos": 4, "para": "un frasco gotero rotulado por sustancia" },
+    { "id": "vaso", "para": "agua para enjuagar (opcional) y para preparar el agua jabonosa" },
+    { "id": "agitador", "para": "disolver el jabón; también sirve para llevar una gota a la tira" }
+  ],
+  "auxiliares": ["tabla de resultados", "bote para las tiras usadas", "servilleta o loseta blanca donde poner las tiras"],
+
+  "sustancias": {
+    "archivo": "../sustancias.json",
+    "usa": [
+      { "id": "limon", "ph": 2.2, "se_lee": 2, "clasificacion": "ácido", "fuente": "LibreTexts (leído)" },
+      { "id": "vinagre", "ph": 2.9, "se_lee": 3, "clasificacion": "ácido", "fuente": "LibreTexts (leído)" },
+      { "id": "agua", "ph": 7.0, "se_lee": 7, "clasificacion": "neutro", "fuente": "LibreTexts y OpenStax (leídos)" },
+      { "id": "agua_jabonosa", "ph": 10, "se_lee": 10, "clasificacion": "básico", "fuente": "sin fuente leída", "verificar": true }
+    ],
+    "ampliacion": ["leche", "refresco", "bicarbonato", "amoniaco (solo el docente)"],
+    "nota": "El agua de la llave real puede marcar 6 u 8 según el lugar: en la escuela conviene medirla antes y ajustar el dato."
+  },
+
+  "estado": [
+    { "id": "lecturas", "tipo": "tabla", "columnas": ["sustancia", "color", "pH leído", "ácido / neutro / básico"], "inicial": [] },
+    { "id": "tiras_usadas", "inicial": 0 },
+    { "id": "frascos_contaminados", "inicial": [] }
+  ],
+  "calculos": [
+    { "id": "aciertos", "formula": "lecturas con |pH leído − se_lee| <= 1", "meta": "4 de 4" },
+    { "id": "orden", "formula": "sustancias ordenadas de menor a mayor pH: limón, vinagre, agua, jabón" }
+  ],
+
+  "etapas": [
+    {
+      "id": "predecir", "titulo": "1 · Predecir",
+      "pasos": [
+        { "id": "prediccion", "texto": "Antes de medir: acomoda las cuatro sustancias donde creas que van (ácido, neutro o básico).", "instrumento": null, "se_cumple": "cuatro predicciones puestas", "pide_respuesta": true, "nota": "no se califica: se compara al final" }
+      ]
+    },
+    {
+      "id": "preparar", "titulo": "2 · Preparar",
+      "pasos": [
+        { "id": "rotulos", "texto": "Revisa que cada frasco tenga su etiqueta.", "instrumento": "gotero", "se_cumple": "los 4 frascos con rótulo" },
+        { "id": "jabon", "texto": "Disuelve un poco de jabón en agua y agita.", "instrumento": "agitador", "se_cumple": "agua jabonosa lista" },
+        { "id": "tabla", "texto": "Ten lista tu tabla y la carta de colores, con buena luz.", "instrumento": "tiras-ph", "se_cumple": "listo" }
+      ]
+    },
+    {
+      "id": "medir", "titulo": "3 · Medir (se repite con cada sustancia)",
+      "repite_por": "sustancias.usa",
+      "pasos": [
+        { "id": "tira_nueva", "texto": "Toma una tira nueva de la punta seca.", "instrumento": "tiras-ph", "se_cumple": "tira == seca y sin tocar la zona" },
+        { "id": "gota", "texto": "Con el gotero de ESA sustancia, deja caer una gota en la tira.", "instrumento": "gotero", "se_cumple": "1 gota, sin tocar la tira con la punta" },
+        { "id": "comparar", "texto": "Compara enseguida con la carta y elige el color más parecido.", "instrumento": "tiras-ph", "se_cumple": "posicion_en_la_carta elegida con lectura_valida" },
+        { "id": "anotar", "texto": "Anota el número y si es ácido, neutro o básico.", "instrumento": null, "se_cumple": "renglón de la tabla completo", "pide_respuesta": true },
+        { "id": "cerrar", "texto": "Regresa el gotero a su frasco y tira la tira usada.", "instrumento": "gotero", "se_cumple": "tapa == cerrado en su frasco y tira en el bote" }
+      ]
+    },
+    {
+      "id": "concluir", "titulo": "4 · Ordenar y concluir",
+      "pasos": [
+        { "id": "ordenar", "texto": "Acomoda las cuatro sustancias en la escala, de la más ácida a la más básica.", "instrumento": "tiras-ph", "se_cumple": "orden correcto" },
+        { "id": "comparar_prediccion", "texto": "Compara con lo que predijiste: ¿cuál te sorprendió?", "instrumento": null, "se_cumple": "respuesta abierta (no se califica)", "pide_respuesta": true },
+        { "id": "una_gota_o_un_vaso", "texto": "¿Cambiaría el pH del vinagre si usaras el doble de vinagre?", "instrumento": null, "se_cumple": "elige: no, el pH no depende de la cantidad", "pide_respuesta": true },
+        { "id": "limpiar", "texto": "Frascos cerrados, tiras al bote, manos lavadas.", "instrumento": null, "se_cumple": "todo guardado" }
+      ]
+    }
+  ],
+
+  "errores": [
+    { "id": "sumergir", "ver": "tiras-ph.sumergir_en_el_frasco", "consecuencia": "El frasco queda pintado y contaminado.", "afecta": "frascos_contaminados" },
+    { "id": "reusar_tira", "ver": "tiras-ph.reusar", "consecuencia": "Color mezclado que no está en la carta.", "afecta": "lecturas" },
+    { "id": "gotero_cambiado", "ver": "gotero.gotero_cambiado", "consecuencia": "Las lecturas siguientes de ese frasco salen corridas (el agua marca 5; el jabón, 8).", "afecta": "frascos_contaminados" },
+    { "id": "tocar_con_la_punta", "ver": "gotero.tocar_con_la_punta", "consecuencia": "La sustancia de la tira vuelve al frasco.", "afecta": "frascos_contaminados" },
+    { "id": "leer_tarde", "ver": "tiras-ph.leer_tarde", "consecuencia": "Lectura dudosa.", "afecta": "lecturas" },
+    { "id": "chorro", "ver": "gotero.chorro", "consecuencia": "La tira se empapa y el color se corre.", "afecta": "lecturas" },
+    { "id": "probar", "cuando": "se elige «probarla» u «olerla de cerca» para saber si es ácida", "consecuencia": "La práctica se detiene con el aviso: en el laboratorio nada se prueba; para eso están los indicadores.", "afecta": "seguridad" },
+    { "id": "mezclar_limpiadores", "cuando": "(ampliación) se intenta juntar cloro con amoniaco o con vinagre", "consecuencia": "La práctica se detiene: esas mezclas sueltan gases tóxicos. Nunca se mezclan limpiadores.", "afecta": "seguridad" }
+  ],
+
+  "resultado": {
+    "tabla": [
+      { "sustancia": "Jugo de limón", "esperado": 2, "clasificacion": "ácido" },
+      { "sustancia": "Vinagre", "esperado": 3, "clasificacion": "ácido" },
+      { "sustancia": "Agua", "esperado": 7, "clasificacion": "neutro" },
+      { "sustancia": "Agua con jabón", "esperado": 10, "clasificacion": "básico", "verificar": true }
+    ],
+    "lo_que_se_ve": ["Cada tira toma un color distinto; junto a la carta se lee su número.", "Las cuatro tiras acomodadas sobre la escala del 1 al 14: dos a la izquierda (ácidos), una al centro, una a la derecha (básico)."],
+    "vistas": { "dibujo": "la escala del 1 al 14 con las cuatro sustancias en su lugar", "real": "foto propia de las cuatro tiras junto a la carta del envase (pendiente)" },
+    "accesibilidad": "ninguna decisión depende solo del color: cada campo de la carta lleva su número y, al acercar la tira, la página dice el nombre del color y marca con un borde el campo más parecido si se pide ayuda"
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "El vinagre marca pH 3. Es:", "opciones": ["Ácido", "Neutro", "Básico"], "correcta": 0, "porque": "Menos de 7 es ácido." },
+      { "nivel": "secundaria", "pregunta": "¿Cuál de estas sustancias es básica?", "opciones": ["Jugo de limón", "Agua con jabón", "Vinagre"], "correcta": 1, "porque": "El jabón marca arriba de 7." },
+      { "nivel": "secundaria", "pregunta": "¿Cuál es más ácido: el limón (pH 2) o el vinagre (pH 3)?", "opciones": ["El limón", "El vinagre", "Son iguales"], "correcta": 0, "porque": "Entre más bajo el pH, más ácido." },
+      { "nivel": "secundaria", "pregunta": "¿Por qué no se prueban las sustancias para saber si son ácidas?", "opciones": ["Porque saben feo", "Porque pueden dañarte; para eso se usan indicadores", "Porque se acaban"], "correcta": 1, "porque": "Muchos ácidos y bases queman. El indicador lo dice sin riesgo." },
+      { "nivel": "secundaria", "pregunta": "¿Cuántas tiras necesitas para cuatro sustancias?", "opciones": ["Una", "Dos", "Cuatro"], "correcta": 2, "porque": "Cada tira se usa una sola vez." },
+      { "nivel": "secundaria", "pregunta": "Si mides una gota de vinagre y luego un vaso lleno, el pH:", "opciones": ["Sube", "Baja", "Es el mismo"], "correcta": 2, "porque": "El pH no depende de la cantidad de sustancia: es una propiedad intensiva." },
+      { "nivel": "prepa", "pregunta": "¿Cuántas veces más ácido es un pH 2 que un pH 4?", "opciones": ["2 veces", "20 veces", "100 veces"], "correcta": 2, "porque": "Cada unidad son 10 veces: 10 × 10 = 100." },
+      { "nivel": "prepa", "pregunta": "Al mezclar un ácido con una base se forman:", "opciones": ["Sal y agua", "Solo agua", "Otro ácido"], "correcta": 0, "porque": "Es una neutralización: ácido + base → sal + agua." },
+      { "nivel": "examen", "pregunta": "Según Arrhenius, una base es una sustancia que en agua libera:", "opciones": ["H⁺", "OH⁻", "CO₂"], "correcta": 1, "porque": "Las bases liberan iones hidróxido; los ácidos, iones hidrógeno." },
+      { "nivel": "examen", "pregunta": "Una disolución con pH 7 es:", "opciones": ["Ácida", "Neutra", "Básica"], "correcta": 1, "porque": "En el 7 hay la misma cantidad de H⁺ que de OH⁻." }
+    ],
+    "retos": [
+      { "id": "cuatro_de_cuatro", "nivel": "secundaria", "texto": "Mide las cuatro sustancias y ordénalas de la más ácida a la más básica.", "condiciones": ["4 lecturas dentro de ± 1", "una tira por sustancia", "ningún frasco contaminado", "orden correcto"], "tiempo_s": 240 },
+      { "id": "frasco_sin_nombre", "nivel": "secundaria", "texto": "Se cayeron las etiquetas de tres frascos. Di cuál es el vinagre, cuál el agua y cuál el jabón.", "arranque": { "rotulos": false }, "condiciones": ["tres identificaciones correctas", "sin probar ni oler", "máximo 3 tiras"], "tiempo_s": 150 },
+      { "id": "neutralizar", "nivel": "prepa", "texto": "Agrega bicarbonato gota a gota al vinagre hasta que la tira marque 7.", "condiciones": ["pH final entre 6 y 8", "medir con tira nueva cada vez", "máximo 6 tiras"], "tiempo_s": 240, "nota": "necesita que el kit calcule el pH de una mezcla (ver docs/carriles/C.md)" }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Medir con tira, leer la carta, clasificar y ordenar; por qué nada se prueba.",
+    "prepa": "Escala logarítmica, neutralización (ácido + base → sal + agua), otros indicadores (col morada, fenolftaleína).",
+    "examen": "Modelo de Arrhenius, productos de una neutralización, ácidos y bases de uso común."
+  },
+
+  "seguridad": [
+    "Nada se prueba ni se huele de cerca, aunque venga de la cocina.",
+    "Si algo salpica en la piel o los ojos: mucha agua y avisar.",
+    "Cloro, amoniaco y destapacaños solo los maneja la maestra o el maestro; nunca se mezclan entre sí ni con vinagre.",
+    "Lávate las manos al terminar."
+  ],
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "errores por tipo", "lecturas correctas de 4", "predicciones acertadas de 4 (antes de medir)", "tiras usadas", "tiempo del reto"] },
+
+  "fuentes": {
+    "sep": "Programa Sintético de la Fase 6, p. 72 (vía plantilla/biblioteca/curriculo.json)",
+    "datos": ["pH típicos: LibreTexts y OpenStax Chemistry 2e (leídos)", "uso de la tira: Macherey-Nagel (leído)", "colores por intervalos: Walker, vía Wikipedia (leído)"],
+    "pendientes": ["Colores reales de la carta del envase (hoy son una interpolación propia).", "pH medido del jabón y del agua de la llave de la escuela.", "Confirmar si la escuela usa papel de un color o tiras de cuatro zonas.", "Fotos reales de las cuatro tiras."]
+  }
+}

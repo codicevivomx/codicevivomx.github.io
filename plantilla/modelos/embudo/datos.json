@@ -1,0 +1,54 @@
+{
+  "id": "embudo",
+  "nombre": "Embudo de vidrio con papel filtro",
+  "consultado": "2026-12-07",
+  "modelo_de_referencia": {
+    "fabricante": "Corning (PYREX) y Whatman (papel)",
+    "modelo": "Embudo PYREX 6180-75 de tallo corto, 75 mm, 60°; papel filtro cualitativo en círculo de 125 mm (tipo Whatman grado 1)",
+    "nota": "El 6180 es estriado por dentro; el modelo va liso (las estrías no cambian su uso escolar). Sin marca ni logotipo."
+  },
+  "niveles_de_evidencia": { "leido": "se abrió la ficha y la cita es textual", "fragmento": "solo visto en el resumen del buscador: confirmar antes de publicar" },
+  "fuentes": {
+    "F1": { "nivel": "leido", "tipo": "fabricante", "titulo": "Corning, ficha PYREX 6180-75 «Short Stem Fluted Funnels»", "url": "https://ecatalog.corning.com/life-sciences/b2c/US/en/Glassware/Funnels/Funnels%2C-Filtering/PYREX%C2%AE-Short-Stem-Fluted-Funnels/p/6180-75" },
+    "F2": { "nivel": "leido", "tipo": "proveedor educativo", "titulo": "Flinn Scientific, embudo de 75 mm AP8839 «Funnel for 12.5 cm Filter Paper»", "url": "https://www.flinnsci.com/funnel-standard-stem-polypropylene-75-mm/ap8839" },
+    "F3": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Sigma-Aldrich, papel Whatman grado 1 (WHA1001110)", "url": "https://www.sigmaaldrich.com/US/en/product/aldrich/wha1001110" },
+    "F4": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Fisher, Whatman grado 1 en círculos de 90, 110 y 125 mm", "url": "https://www.fishersci.com/shop/products/whatman-qualitative-grade-plain-circles-grade-1-6/09805E" },
+    "T1": { "nivel": "leido", "tipo": "texto universitario abierto", "titulo": "LibreTexts, «Preparing your Filter Paper»", "url": "https://chem.libretexts.org/Ancillary_Materials/Demos_Techniques_and_Experiments/General_Lab_Techniques/Preparing_your_Filter_Paper" }
+  },
+  "especificaciones": {
+    "diametro_superior_mm": { "valor": 75, "fuente": "F1", "cita": "75 mm (approx.)" },
+    "angulo": { "valor": "60°", "fuente": "F1", "cita": "formed to a 60° angle" },
+    "largo_del_tallo_mm": { "valor": 75, "fuente": "F1", "cita": "75 mm (approx.)" },
+    "diametro_exterior_del_tallo_mm": { "valor": 8, "fuente": "F1", "cita": "8 mm (approx.)" },
+    "altura_total_mm": { "valor": 139, "fuente": "F1", "cita": "139 mm (approx.)", "nota": "con cono de 60°, boca de 75 mm y tallo de 75 mm la geometría da ≈ 133 mm; el modelo respeta boca, ángulo y tallo, y queda en 133 mm" },
+    "borde": { "valor": "reforzado (cordón)", "fuente": "F1", "cita": "strong beaded edge" },
+    "papel_para_este_embudo": { "valor": "círculo de 12.5 cm", "fuente": "F2", "cita": "Polypropylene Funnel for 12.5 cm Filter Paper", "nota": "un círculo de 125 mm doblado en cuatro forma justo un cono de 60° y queda ≈ 7 mm debajo del borde" },
+    "papel": { "grosor_um": 180, "retencion_um": 11, "gramaje_g_m2": 87, "diametros_mm": [90, 110, 125], "fuente": "F3, F4" }
+  },
+  "doblado_del_papel": {
+    "fuente": "T1",
+    "pasos": [
+      { "texto": "Doblar el círculo a la mitad y marcar el doblez.", "cita": "one first folds the round piece of filter paper in half and creases it." },
+      { "texto": "Doblar otra vez para tener un cuarto de círculo.", "cita": "Then it is folded again and creased to produce a quarter circle." },
+      { "texto": "Abrir el cono separando UNA capa de las otras tres.", "cita": "One outer layer of paper is separated from the other three (not two and two!)" },
+      { "texto": "Asentarlo en el embudo y mojarlo un poco con agua.", "cita": "wetted slightly with distilled water" }
+    ]
+  },
+  "partes": [
+    { "id": "embudo_cuerpo", "es": "Embudo: cono, borde y tallo" },
+    { "id": "embudo_papel", "es": "Papel filtro doblado en cono (un lado de una capa, el otro de tres)" },
+    { "id": "embudo_residuo", "es": "Residuo: lo sólido que el papel detiene (arena)" },
+    { "id": "embudo_liquido", "es": "Mezcla dentro del papel (interior completo; la página lo recorta al nivel)" },
+    { "id": "embudo_gota", "es": "Gota de filtrado en la punta del tallo" }
+  ],
+  "modelo_3d": {
+    "nota": "«dato» = leído en la ficha; «estimado» = elegido para el modelo.",
+    "diametro_superior_m": { "valor": 0.075, "tipo": "dato" },
+    "medio_angulo_grados": { "valor": 30, "tipo": "dato" },
+    "largo_del_tallo_m": { "valor": 0.075, "tipo": "dato" },
+    "diametro_del_tallo_m": { "valor": 0.008, "tipo": "dato" },
+    "grosor_de_pared_m": { "valor": 0.0018, "tipo": "estimado" },
+    "diametro_del_papel_m": { "valor": 0.125, "tipo": "dato" },
+    "origen": { "valor": "la punta del tallo está en y = 0; el embudo se asienta en el anillo donde su diámetro exterior iguala al interior del anillo", "tipo": "convención" }
+  }
+}

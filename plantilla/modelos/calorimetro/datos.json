@@ -1,0 +1,64 @@
+{
+  "id": "calorimetro",
+  "nombre": "Calorímetro escolar de doble vaso de aluminio",
+  "consultado": "2026-12-07",
+  "modelo_de_referencia": {
+    "fabricante": "Eisco",
+    "modelo": "Calorímetro de doble pared de 150 mL (PH0454A): vaso interior y exterior de aluminio, anillo aislante y tapa con orificios para termómetro y agitador",
+    "por_que": "Es la ficha con medidas que se pudo leer. El único indicio mexicano leído (Universidad de Sonora, práctica 9) pide «Calorímetro de doble vaso de aluminio». No hay evidencia directa de cuál usan las secundarias; el de vasos de unicel es la alternativa barata.",
+    "diferencias_con_el_modelo": "El PH0454A trae resistencia eléctrica (3–6 V) y forro de unicel; el modelo es la versión escolar sin resistencia y con cámara de aire entre los vasos. No existe todavía ficha del carril B (docs/propuestas/calorimetro.md no está en la rama).",
+    "nota_marca": "Sin marca ni logotipo en el modelo."
+  },
+  "niveles_de_evidencia": { "leido": "se abrió la ficha y la cita es textual", "fragmento": "solo visto en el resumen del buscador" },
+  "fuentes": {
+    "F1": { "nivel": "leido", "tipo": "distribuidor con ficha del fabricante", "titulo": "CP Lab Safety, Eisco PH0454A «Double Wall Calorimeter, 150ml Capacity»", "url": "https://www.cplabsafety.com/double-wall-calorimeter-150ml-capacity/eis-ph0454a" },
+    "F2": { "nivel": "leido", "tipo": "fabricante", "titulo": "Eisco PH0440A, vaso de calorímetro de aluminio", "url": "https://www.eiscolabs.com/products/ph0440a" },
+    "T1": { "nivel": "leido", "tipo": "universidad mexicana", "titulo": "Universidad de Sonora, Laboratorio de Física General, práctica 9 «Determinación del calor específico»", "url": "https://info.fisica.uson.mx/manuales/fis-gen/fisgen-lab09.pdf" },
+    "T2": { "nivel": "leido", "tipo": "texto universitario abierto", "titulo": "OpenStax, University Physics vol. 2, 1.4 «Heat Transfer, Specific Heat, and Calorimetry» (tabla 1.3)", "url": "https://openstax.org/books/university-physics-volume-2/pages/1-4-heat-transfer-specific-heat-and-calorimetry" },
+    "T3": { "nivel": "fragmento", "tipo": "universidad", "titulo": "UCM, guion de prácticas (equivalente en agua)", "url": "https://fisicas.ucm.es/data/cont/media/www/pag-36931/Guiones/prac13-1213.pdf" },
+    "D1": { "nivel": "fragmento", "tipo": "distribuidores", "titulo": "United Scientific CLRM01 (150 mL, tapa de plástico, tapón para termómetro, agitador aislado); Carolina 753518 (200 mL / 750 mL)", "url": "https://www.fishersci.com/shop/products/double-walled-calorimeter/S139513" }
+  },
+  "especificaciones": {
+    "capacidad_del_vaso_interior_mL": { "valor": 150, "fuente": "F1" },
+    "vaso_interior_mm": { "valor": "63.5 de alto × 63.5 de diámetro (2.5 × 2.5 in)", "fuente": "F1" },
+    "vaso_exterior_mm": { "valor": "101.6 de alto × 101.6 de diámetro (4 × 4 in)", "fuente": "F1" },
+    "aislante_y_tapa": { "valor": "anillo aislante de plástico y forro de unicel; tapa con agitador y corcho para el termómetro", "fuente": "F1" },
+    "vaso_suelto": { "valor": "aluminio, lados rectos, borde enrollado", "fuente": "F2", "cita": "3\" tall x 2.1\" diameter (76mm, x 53mm)" },
+    "masa_del_vaso_interior": { "valor": "no publicada", "nota": "se pesa en la balanza: es el primer paso de la práctica (T1)" },
+    "agitador": { "valor": "forma y material no publicados", "nota": "se modela un alambre con aro y perilla aislante: estimado" }
+  },
+  "calores_especificos": {
+    "fuente": "T2",
+    "tabla_J_por_kg_C": { "agua (15 °C)": 4186, "aluminio": 900, "cobre": 387, "hierro o acero": 452, "plomo": 128, "vidrio": 840 },
+    "tabla_cal_por_g_C": { "agua": 1.0, "aluminio": 0.215, "cobre": 0.0924, "hierro o acero": 0.108, "plomo": 0.0305, "vidrio": 0.2 },
+    "laton": "no encontrado con fuente"
+  },
+  "principio": { "fuente": "T2", "cita": "the heat gained by the colder object must equal the heat lost by the hotter object", "formula": "Q_frío + Q_caliente = 0, con Q = m · c · ΔT" },
+  "equivalente_en_agua": { "fuente": "T3", "cita": "masa de agua capaz de absorber igual cantidad de calor que el calorímetro para la misma elevación de temperatura", "formula_sin_cita": "K = m_vaso · c_aluminio ÷ c_agua" },
+  "practica_de_referencia": {
+    "fuente": "T1",
+    "material": "calorímetro de doble vaso de aluminio, termómetro, balanza de 0.1 g, vaso de 50 mL, probeta de 100 mL, pieza del material, parrilla eléctrica, guante",
+    "fase_1": ["Medir la masa del vaso interior.", "Verter 20 mL de agua a temperatura ambiente.", "Cerrar, esperar ≈ 1 min y leer T1.", "Verter 30 mL de agua a ≈ 70 °C y cerrar lo más rápido posible.", "Esperar a que la lectura se estabilice (≈ 1 min) y anotar Tf."],
+    "fase_2": "Con la pieza de metal dentro del vaso y 20 mL de agua ambiente: leer T1, agregar 30 mL a ≈ 70 °C, leer Tf; repetir 3 veces.",
+    "precauciones": ["«pueden ser determinantes las condiciones de seco y limpio»", "«es importante medir en condiciones de equilibrio térmico»", "«debe tener cuidado en no verter agua en el espacio intermedio del calorímetro y colocar la tapa del calorímetro para aislar el sistema ya que se introducen errores importantes en las lecturas»"],
+    "nota": "El método clásico (calentar el metal en agua hirviendo y pasarlo al calorímetro) no se encontró paso a paso en una fuente leída."
+  },
+  "partes": [
+    { "id": "calorimetro_vaso_exterior", "es": "Vaso exterior de aluminio" },
+    { "id": "calorimetro_aislante", "es": "Anillo aislante (sostiene el vaso interior sin que toque al exterior)" },
+    { "id": "calorimetro_vaso_interior", "es": "Vaso interior de aluminio (aquí va el agua)" },
+    { "id": "calorimetro_liquido", "es": "Agua (interior completo; la página lo recorta al nivel)" },
+    { "id": "calorimetro_tapa", "es": "Tapa con dos orificios" },
+    { "id": "calorimetro_tapon", "es": "Tapón horadado para el termómetro" },
+    { "id": "calorimetro_agitador", "es": "Agitador de alambre con aro y perilla" },
+    { "id": "calorimetro_pieza", "es": "Pieza de metal (muestra)" }
+  ],
+  "modelo_3d": {
+    "nota": "«dato» = leído en la ficha; «estimado» = elegido para el modelo.",
+    "vaso_exterior_m": { "valor": [0.1016, 0.1016], "tipo": "dato", "nota": "diámetro y alto" },
+    "vaso_interior_m": { "valor": [0.0635, 0.0635], "tipo": "dato" },
+    "grosor_de_lamina_m": { "valor": 0.0009, "tipo": "estimado" },
+    "tapa": { "valor": "disco de 112 mm con orificio central (tapón) y uno lateral (agitador)", "tipo": "estimado" },
+    "pieza_de_metal_m": { "valor": [0.019, 0.025], "tipo": "estimado", "nota": "cilindro de aluminio de ≈ 19 g; cambiar por la pieza real de la escuela" }
+  }
+}

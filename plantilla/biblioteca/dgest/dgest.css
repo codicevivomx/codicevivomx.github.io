@@ -1,0 +1,176 @@
+/* Presentación para la DGEST — mismo estilo que la Biblioteca (usa ../biblioteca.css: fuentes, colores, barra, pie y
+   punto de materia). Sobria: texto, tres tablas y listas; sin imágenes ni adornos. Se lee en cel o PC y se imprime en
+   hojas carta (ver @media print). Lo que falta por saber va entre corchetes, en gris, con contorno punteado. */
+.dg { --m: var(--tinta); padding-top: calc(var(--franja) + var(--barra) + env(safe-area-inset-top) + 28px); display: grid; gap: 40px; }
+.dg-cabeza { display: grid; gap: 12px; }
+.dg-linea { color: var(--tinta-3); font-size: 15px; font-weight: 500; }
+.dg h1 { font-family: var(--titulos); font-weight: var(--peso-t); font-size: 24px; line-height: 1.1; letter-spacing: var(--apretado); max-width: 22em; }
+.dg-autoria { color: var(--tinta-2); font-size: 15px; line-height: 1.5; }
+.dg-resumen { margin-top: 8px; font-size: 18px; line-height: 1.45; max-width: 38em; }
+
+.dg-seccion { min-width: 0; border-top: 2px solid var(--tinta); scroll-margin-top: calc(var(--franja) + var(--barra) + 12px); }
+.dg-seccion-cabeza { display: flex; align-items: baseline; gap: 14px; padding: 14px 0 10px; }
+.dg-num { font-family: var(--titulos); font-weight: var(--peso-t); font-size: 32px; line-height: .9; letter-spacing: var(--apretado); }
+.dg h2 { font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; }
+.dg-cuerpo { display: grid; gap: 12px; min-width: 0; font-size: 16px; line-height: 1.5; color: var(--tinta-2); }
+.dg-cuerpo > p, .dg-puntos { max-width: 44em; }
+.dg-idea { color: var(--tinta); font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; }
+.dg h3 { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--linea); color: var(--tinta); font-size: 16px; line-height: 1.3; font-weight: 700; }
+.dg-nota { color: var(--tinta-3); font-size: 13px; line-height: 1.5; }
+.dg-menor { color: var(--tinta-3); font-size: 14px; line-height: 1.45; }
+.dg b { color: var(--tinta); font-weight: 600; }
+.dg a { color: var(--tinta); text-underline-offset: 3px; }
+
+/* datos que faltan */
+.dg-datos { display: grid; border-top: 1px solid var(--linea); }
+.dg-datos > div { display: grid; gap: 2px 16px; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.dg-datos dt { color: var(--tinta); font-weight: 500; }
+.dg-datos dd { margin: 0; }
+.dg-cifra { color: var(--tinta); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dg-datos .dg-detalle { grid-column: 1 / -1; color: var(--tinta-2); font-size: 14px; line-height: 1.5; max-width: 46em; }
+.dg-llamada { color: var(--tinta-3); font-size: 13px; text-decoration: none; white-space: nowrap; }
+.dg-idea .dg-pendiente { font-size: inherit; font-weight: 500; }
+
+/* fuentes, al pie */
+.dg-fuentes { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--linea); color: var(--tinta-2); font-size: 13px; line-height: 1.5; }
+.dg .dg-fuentes h2 { font-size: 14px; font-weight: 700; letter-spacing: 0; }
+.dg-fuentes ol { display: grid; gap: 8px; counter-reset: fuente; max-width: 62em; }
+.dg-fuentes li { counter-increment: fuente; display: block; padding-left: 26px; position: relative; scroll-margin-top: calc(var(--franja) + var(--barra) + 12px); }
+.dg-fuentes li::before { content: "[" counter(fuente) "]"; position: absolute; left: 0; color: var(--tinta-3); }
+.dg-fuentes a { color: var(--tinta-2); overflow-wrap: anywhere; }
+.dg-fuente-url { display: none; }
+
+/* el QR solo sale en la hoja */
+.dg-qr { display: none; }
+.dg-pendiente { display: inline-block; padding: 1px 8px; border: 1px dashed var(--tinta-3); border-radius: 4px; color: var(--tinta-3); font-size: 14px; white-space: nowrap; }
+
+.dg-puntos { display: grid; gap: 8px; }
+.dg-puntos li { padding-left: 14px; border-left: 2px solid var(--linea); }
+
+/* piezas: listas, en camino y propuestas */
+.dg-pieza { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; color: var(--tinta); font-size: 16px; font-weight: 600; }
+.dg-pieza .punto, .dg-tabla .punto { display: inline-block; transform: translateY(-2px); margin-right: 2px; }
+.dg-pieza .dg-menor { font-weight: 400; }
+.dg-listos { display: grid; gap: 10px; }
+.dg-listos li { display: grid; gap: 2px; }
+.dg-listos a { display: inline-flex; align-items: center; min-height: 44px; }
+.dg-camino { display: grid; }
+.dg-camino li { display: grid; gap: 0 12px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+.dg-camino li:first-child { border-top: 1px solid var(--linea); }
+.dg-propuestas { display: grid; counter-reset: prop; }
+.dg-propuestas > li { counter-increment: prop; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 8px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+.dg-propuestas > li:first-child { border-top: 1px solid var(--linea); }
+.dg-propuestas > li::before { content: counter(prop); grid-row: span 5; color: var(--tinta-3); font-weight: 600; }
+.dg-propuestas > li > * { grid-column: 2; min-width: 0; }
+.dg-suma { color: var(--tinta); font-size: 14px; font-weight: 600; }
+.dg-contenidos { display: grid; gap: 3px; margin-top: 2px; font-size: 14px; line-height: 1.4; }
+.dg-contenidos li { padding-left: 12px; border-left: 2px solid var(--linea); }
+.dg-contenidos li[data-nuevo] { color: var(--tinta); font-weight: 600; border-left-color: var(--tinta); }
+.dg-contenidos .sep-pagina { font-weight: 400; white-space: normal; }
+
+/* tablas */
+.dg-tabla { width: 100%; max-width: 44em; border-collapse: collapse; font-size: 15px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.dg-tabla caption { padding-bottom: 6px; text-align: left; color: var(--tinta-3); font-size: 13px; }
+.dg-tabla th, .dg-tabla td { padding: 8px 6px 8px 0; border-bottom: 1px solid var(--linea); text-align: right; vertical-align: bottom; }
+.dg-tabla th:first-child { text-align: left; }
+.dg-tabla thead th { border-bottom-color: var(--tinta); color: var(--tinta-3); font-size: 13px; font-weight: 500; }
+.dg-tabla tbody th { color: var(--tinta); font-weight: 500; }
+.dg-tabla td { color: var(--tinta); font-weight: 600; }
+.dg-tabla .dg-total th, .dg-tabla .dg-total td { border-top: 1px solid var(--tinta); border-bottom: 0; font-weight: 700; }
+
+.dg-enlace a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.dg-url, .dg-direccion { display: none; }
+.dg-botones { display: grid; }
+.dg > .dg-botones { order: 1; } .dg > .dg-fuentes { order: 2; }   /* en pantalla: el botón antes de las fuentes */
+.dg-imprimir { min-height: 52px; padding: 0 30px; border: 0; border-radius: 999px; background: var(--tinta); color: #fff; font-size: 17px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+@media (hover: hover) { .dg-imprimir:hover { background: #2c2f36; } }
+.dg + .pie { margin-top: 56px; }
+
+@media (min-width: 760px) {
+  .dg { padding-top: calc(var(--franja) + var(--barra) + 56px); gap: 52px; max-width: 960px; }
+  .dg + .pie { max-width: 960px; margin-top: 72px; }
+  .dg h1 { font-size: 36px; }
+  .dg-resumen { font-size: 21px; margin-top: 12px; }
+  .dg h2 { font-size: 24px; }
+  .dg-idea { font-size: 22px; }
+  /* número y título a la izquierda, el cuerpo a la derecha */
+  .dg-seccion { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 0 28px; padding-top: 16px; }
+  .dg-seccion-cabeza { padding: 0; align-self: start; }
+  .dg-datos > div { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }
+  .dg-camino li { grid-template-columns: minmax(0, 15em) minmax(0, 1fr); align-items: baseline; }
+  .dg-botones { display: flex; }
+}
+
+/* impresión: hojas carta, sin barra fija ni botón; cada enlace con su dirección escrita */
+@media print {
+  @page { size: letter; margin: 6mm 14mm; }
+  html, body { background: #fff; }
+  body { min-height: 0; font-size: 9.5pt; line-height: 1.38; }
+  #d-piloto-datos { grid-template-columns: 1fr 1fr; gap: 0 6mm; }   /* el piloto en dos columnas */
+  .saltar, .dg-botones, .barra-dato, .dg-borradores { display: none !important; }   /* los borradores de ficha docente solo se enlazan en pantalla: la hoja va justa en 3 páginas */
+  .barra { position: static; padding: 0 0 2pt; border-top: 3pt solid var(--grana); border-bottom: 0; background: none; color: var(--tinta); }
+  .barra-in, .dg.ancho, .pie.ancho { max-width: none; padding-left: 0; padding-right: 0; }
+  .barra-in { height: auto; padding-top: 5pt; }
+  .marca { min-height: 0; font-size: 10pt; }
+  .dg { display: block; padding-top: 6pt; }
+  .dg-cabeza { gap: 2pt; margin-bottom: 6pt; }
+  .dg-autoria { font-size: 9pt; }
+  .dg-cifra { font-size: 11.5pt; }
+  .dg-datos .dg-detalle { font-size: 7.2pt; line-height: 1.25; max-width: none; }
+  .dg-llamada { font-size: 8pt; }
+  .dg-qr { display: grid; grid-template-columns: 24mm minmax(0, 1fr); gap: 5mm; align-items: center; margin: 1pt 0 0; padding: 4pt 0 0; border-top: .75pt solid #999; break-inside: avoid; }
+  .dg-qr img { width: 24mm; height: 24mm; }
+  .dg-qr figcaption { font-size: 9.5pt; }
+  .dg-qr-url { display: block; font-size: 8pt; color: #555; overflow-wrap: anywhere; }
+  .dg-fuentes { margin-top: 4pt; padding-top: 3pt; gap: 2pt; border-top: 1.5pt solid var(--tinta); font-size: 7.2pt; line-height: 1.25; color: #222; }
+  .dg .dg-fuentes h2 { font-size: 9pt; }
+  .dg-fuentes ol { gap: 3pt; max-width: none; }
+  .dg-fuentes li { padding-left: 16pt; }
+  .dg-fuente-url { display: block; color: #555; overflow-wrap: anywhere; }
+  .dg-linea { font-size: 9.5pt; }
+  .dg h1 { font-size: 16pt; max-width: none; }
+  .dg-resumen { font-size: 10pt; line-height: 1.35; margin-top: 3pt; max-width: none; }
+  .dg-seccion { display: block; padding-top: 3pt; margin-top: 4pt; border-top-width: 1.5pt; }   /* título arriba: el cuerpo usa todo el ancho de la hoja */
+  .dg-seccion-cabeza { padding: 0 0 3pt; gap: 6pt; break-after: avoid; }
+  .dg-num { font-size: 16pt; }
+  .dg h2 { font-size: 11.5pt; }
+  .dg-cuerpo { gap: 2pt; font-size: 8.2pt; line-height: 1.26; color: #222; }
+  .dg-cuerpo > p, .dg-puntos, .dg-tabla { max-width: none; }
+  .dg-idea { font-size: 10.5pt; }
+  .dg h3 { margin-top: 3pt; padding-top: 4pt; border-top: .75pt solid #999; font-size: 10pt; break-after: avoid; }
+  .dg-nota, .dg-menor { font-size: 7.2pt; line-height: 1.25; }
+  .dg-datos, .dg-datos > div, .dg-camino li, .dg-propuestas > li, .dg-tabla th, .dg-tabla td { border-color: #999; border-width: .75pt; }
+  .dg-datos > div { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; padding: 3pt 0; break-inside: avoid; }
+  .dg-pendiente { padding: 0 4pt; font-size: 8.5pt; border-width: .75pt; }
+  .dg-puntos { gap: 2.5pt; } .dg-puntos li { padding-left: 6pt; border-left-width: 1.5pt; }
+  .dg-pieza { font-size: 9pt; }
+  .dg-listos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3pt 4mm; align-items: start; } .dg-listos li { gap: 0; min-width: 0; break-inside: avoid; }   /* lo listo, de tres en tres: la hoja sigue en 3 páginas */
+  .dg-listos .dg-url { overflow-wrap: anywhere; } .dg-listos a, .dg-enlace a { min-height: 0; }
+  .dg a { text-decoration: none; }
+  .dg-camino { grid-template-columns: 1fr 1fr; gap: 0 5mm; }   /* dos columnas: ocupa la mitad de la hoja */
+  .dg-camino li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6pt; padding: 2.5pt 0; break-inside: avoid; }
+  .dg-camino li:nth-child(2) { border-top: .75pt solid #999; }
+  .dg-propuestas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 5mm; align-items: start; border-top: .75pt solid #999; }   /* de dos en dos (rejilla, no columnas de texto: con columnas Chrome encoge la hoja) */
+  .dg-propuestas > li { grid-template-columns: 14pt minmax(0, 1fr); gap: 0 4pt; padding: 1.5pt 0; break-inside: avoid; border-top: 0 !important; }
+  /* en la hoja, el estado de cada pieza con ficha va junto a su título (ahorra un renglón por pieza) */
+  .dg-suma { display: none; }
+  .dg-propuestas > li[data-plan="en-desarrollo"] .dg-pieza::after { content: " · en desarrollo"; font-weight: 400; color: #555; }
+  .dg-propuestas > li[data-plan="en-diseno"] .dg-pieza::after { content: " · en diseño"; font-weight: 400; color: #555; }
+  .dg-propuestas > li[data-plan="planeado"] .dg-pieza::after { content: " · planeada"; font-weight: 400; color: #555; }
+  /* en la hoja, cada actividad va en corto: título y contenido que atiende (su formato queda en la página y en su ficha) */
+  .dg-reusa, .dg-propuestas > li[data-tipo="actividad"] .dg-clase { display: none; }   /* qué piezas aprovecha cada una queda en pantalla y en su ficha */
+  .dg-contenidos { gap: .5pt; margin-top: .5pt; font-size: 7pt; line-height: 1.2; }
+  .dg-contenidos { display: block; }   /* en la hoja, los contenidos de cada propuesta van seguidos, separados por una raya */
+  .dg-contenidos li { display: inline; padding-left: 0; border-left: 0; }
+  .dg-contenidos li + li::before { content: " | "; color: #555; font-weight: 400; }
+  .dg-tabla { font-size: 8.2pt; break-inside: avoid; }
+  .dg-tabla caption, .dg-tabla thead th { font-size: 8.5pt; }
+  .dg-tabla caption { padding-bottom: 1pt; }
+  .dg-tabla th, .dg-tabla td { padding: 1.5pt 4pt 1.5pt 0; }
+  .dg-url { display: block; font-size: 8pt; color: #555; overflow-wrap: anywhere; }
+  .dg-direccion { display: block; margin-top: 3pt; font-size: 8pt; color: #555; overflow-wrap: anywhere; }
+  .dg + .pie { margin-top: 3pt; padding: 2pt 0 0; font-size: 7.2pt; line-height: 1.25; gap: 1pt; break-inside: avoid; }
+  .pie p { max-width: none; }
+  .pie a { text-decoration: none; color: inherit; }
+  .dg-linea, .dg-nota, .dg-menor, .dg-pendiente, .dg-tabla caption, .dg-tabla thead th, .sep-pagina { color: #555; }
+}

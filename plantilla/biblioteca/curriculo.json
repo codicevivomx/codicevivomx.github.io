@@ -1,0 +1,336 @@
+{
+  "nota": "Mapa curricular de la Biblioteca: TODOS los Contenidos y Procesos de desarrollo de aprendizaje (PDA) de Biología (1.°), Física (2.°) y Química (3.°) del campo formativo Saberes y Pensamiento Científico, copiados sin cambios del documento de «fuente» (pp. 63-72; el número impreso coincide con la página del PDF). Se extrajeron del PDF con pruebas/extrae-curriculo.py, cortando cada fila por las líneas de la tabla (qué PDA va con qué Contenido sale de esas líneas, no del orden del texto); solo se unieron las palabras partidas con guion al final de renglón. «pagina» del contenido es donde empieza; cada proceso lleva la suya (dos contenidos siguen en la página siguiente). «piezas» liga el contenido con piezas de catalogo.json: «tipo» es «principal» (el contenido que la pieza declara en su «sep» del catálogo) o «apoyo» (también lo atiende); «como» dice cómo, y «procesos» son los PDA de ese contenido (1 = el primero) que la pieza atiende de forma directa, o [] si la relación es con el contenido en general. El estado de cada contenido se calcula: «cubierto» si alguna de sus piezas está «listo» en el catálogo, «en camino» si tiene piezas pero ninguna lista, «sin pieza» si no tiene. Los textos oficiales no se editan; las relaciones («piezas») son criterio de la Biblioteca.",
+  "fuente": {"documento":"Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6","plan":"Plan de Estudios 2022 · Fase 6 (secundaria) · Campo formativo Saberes y Pensamiento Científico","autor":"Secretaría de Educación Pública, Dirección General de Desarrollo Curricular","edicion":"Primera edición, 2024","url":"https://educacionbasica.sep.gob.mx/wp-content/uploads/2024/06/Programa_Sintetico_Fase_6.pdf","consultado":"2026-12-06","paginas":"63-72"},
+  "campo": "Saberes y Pensamiento Científico",
+  "materias": [
+    { "nombre": "Biología", "grado": 1, "paginas": [63, 65],
+      "contenidos": [
+        { "id": "bio-1", "pagina": 63,
+          "contenido": "Funcionamiento del cuerpo humano coordinado por los sistemas nervioso y endocrino.",
+          "procesos": [
+            { "pagina": 63, "texto": "Explica la participación de los sistemas nervioso y endocrino en la coordinación de las funciones del cuerpo humano; reconoce el papel general de las hormonas y sus efectos en la maduración sexual y en la reproducción." },
+            { "pagina": 63, "texto": "Explica los efectos del consumo de sustancias adictivas en el sistema nervioso y en el funcionamiento integral del cuerpo humano; argumenta la importancia de evitar su consumo a partir del análisis de sus implicaciones en la salud, la sexualidad, la economía y la sociedad; comparte sus aprendizajes por distintos medios." }
+          ],
+          "piezas": [
+            { "id": "biologia-bio-1", "tipo": "principal", "procesos": [1, 2], "como": "Se armará el camino de una señal nerviosa y de una hormonal, y se verá qué cambia una sustancia adictiva." }
+          ] },
+        { "id": "bio-2", "pagina": 63,
+          "contenido": "Salud sexual y reproductiva: prevención de infecciones de transmisión sexual y del embarazo en adolescentes.",
+          "procesos": [
+            { "pagina": 63, "texto": "Compara las maneras en que la cultura influye en el concepto de sexualidad; reconoce que todas las culturas tienen maneras distintas de comprender el género, la sexualidad y la reproducción; y reflexiona acerca de que el inicio de la actividad sexual debe ser de manera consensuada." },
+            { "pagina": 63, "texto": "Cuestiona creencias, estereotipos y costumbres que impactan negativamente la salud sexual y reproductiva de niñas y mujeres; reconoce la importancia de la igualdad de género y la responsabilidad compartida del hombre y la mujer en la prevención del embarazo en la adolescencia como base para la toma de decisiones." },
+            { "pagina": 63, "texto": "Compara la efectividad de los métodos anticonceptivos como apoyo para planificar el embarazo desde la perspectiva del proyecto de vida, con acompañamiento de los servicios amigables; valora la efectividad del condón por su doble protección: para prevenir el embarazo en adolescentes y disminuir el riesgo de infecciones de transmisión sexual." }
+          ],
+          "piezas": [
+            { "id": "biologia-bio-2", "tipo": "principal", "procesos": [2, 3], "como": "Se compararán métodos anticonceptivos con datos oficiales y se contrastarán creencias con evidencia." }
+          ] },
+        { "id": "bio-3", "pagina": 63,
+          "contenido": "Prevención de enfermedades relacionadas con la alimentación y el consumo de alimentos ultraprocesados.",
+          "procesos": [
+            { "pagina": 63, "texto": "Identifica causas de la obesidad y la diabetes relacionadas con la dieta y el sedentarismo, a fin de formular su proyecto de vida saludable; incluye factores protectores y propone acciones para reducir factores de riesgo, incluyendo su entorno familiar y comunitario." },
+            { "pagina": 63, "texto": "Formula hipótesis acerca de las consecuencias de carencia o exceso de nutrimentos en la dieta; interpreta datos que muestran la correlación entre la incidencia de enfermedades como la caries e hipertensión y el consumo de exceso de sal, azúcar y grasas saturadas." }
+          ],
+          "piezas": [
+            { "id": "biologia-bio-3", "tipo": "principal", "procesos": [1, 2], "como": "Se sumarán azúcar, sal y grasas de un día de comida leyendo etiquetas, y se interpretará una gráfica de correlación." }
+          ] },
+        { "id": "bio-4", "pagina": 63,
+          "contenido": "La diversidad de saberes e intercambio de conocimientos acerca de los seres vivos y las relaciones con el medio ambiente.",
+          "procesos": [
+            { "pagina": 63, "texto": "Reconoce la importancia de los conocimientos, prácticas e innovaciones de los pueblos originarios acerca de los seres vivos; intercambia vivencias y experiencias asociadas al aprovechamiento y la protección como el uso de la herbolaria, la milpa o la conservación de los bosques." },
+            { "pagina": 64, "texto": "Explica por qué los saberes de los pueblos originarios han aportado al aprovechamiento de los recursos naturales en el ecosistema local; analiza sus contribuciones a la agricultura, el pastoreo y la pesca sustentables; comunica sus hallazgos usando diferentes lenguajes y representaciones." }
+          ],
+          "piezas": [
+            { "id": "biologia-bio-4", "tipo": "principal", "procesos": [2], "como": "Se comparará la milpa con el monocultivo a lo largo de varios ciclos y se registrará un saber de la comunidad." }
+          ] },
+        { "id": "bio-5", "pagina": 64,
+          "contenido": "Los procesos vitales de los seres vivos: nutrición, relación con el medio y reproducción.",
+          "procesos": [
+            { "pagina": 64, "texto": "Compara las características comunes de los seres vivos; identifica que todos tienen estructuras especializadas asociadas a la nutrición, la relación con el medio y la reproducción y los distingue como rasgos adaptativos que favorecen la sobrevivencia de las especies." },
+            { "pagina": 64, "texto": "Clasifica organismos de acuerdo con características comunes asociadas a la nutrición y reproducción; propone hipótesis en torno a posibles relaciones de parentesco entre ellos y las contrasta con fuentes de consulta; reconoce que todas las clasificaciones tienen alcances y limitaciones." }
+          ],
+          "piezas": [
+            { "id": "biologia-bio-5", "tipo": "principal", "procesos": [1, 2], "como": "Se observarán y agruparán organismos por cómo se nutren y se reproducen, y se propondrá su parentesco." }
+          ] },
+        { "id": "bio-6", "pagina": 64,
+          "contenido": "La biodiversidad como expresión del cambio de los seres vivos en el tiempo.",
+          "procesos": [
+            { "pagina": 64, "texto": "Analiza información acerca del estado de la biodiversidad local a partir de fuentes directas, orales, escritas, audiovisuales o Internet, expone razones sobre su importancia cultural, biológica, estética y ética; propone acciones para su cuidado." },
+            { "pagina": 64, "texto": "Indaga las principales aportaciones de Darwin y Wallace, las identifica como una de las explicaciones más fundamentadas acerca del origen de la biodiversidad y reflexiona acerca de cómo han cambiado; reconoce que los conocimientos científicos son un proceso en construcción permanente." }
+          ],
+          "piezas": [
+            { "id": "biologia-bio-6", "tipo": "principal", "procesos": [1, 2], "como": "Se verá cambiar una población generación tras generación y se llevará una bitácora de la biodiversidad local." }
+          ] },
+        { "id": "bio-7", "pagina": 64,
+          "contenido": "El calentamiento global como una consecuencia de la alteración de los ciclos biogeoquímicos en los ecosistemas.",
+          "procesos": [
+            { "pagina": 64, "texto": "Representa la transferencia de materia y energía entre los organismos de un ecosistema mediante redes y pirámides tróficas; elabora explicaciones, inferencias y predicciones consistentes con los modelos generados acerca de la pérdida o incremento de organismos en los eslabones." },
+            { "pagina": 64, "texto": "Identifica interacciones de competencia e interdependencia en el ecosistema local y explica cómo regulan el funcionamiento y mantenimiento en la dinámica general del ecosistema." },
+            { "pagina": 64, "texto": "Analiza las prácticas de consumo que han alterado los ciclos biogeoquímicos del carbono y el nitrógeno, sus efectos asociados al calentamiento global y sus impactos en el medio ambiente y la salud." }
+          ],
+          "piezas": [
+            { "id": "biologia-bio-7", "tipo": "principal", "procesos": [1, 2, 3], "como": "Se armarán una red y una pirámide tróficas, se quitará un eslabón y se seguirá el carbono." }
+          ] },
+        { "id": "bio-8", "pagina": 65,
+          "contenido": "Importancia del microscopio para el conocimiento de la unidad y la diversidad de los seres vivos.",
+          "procesos": [
+            { "pagina": 65, "texto": "Compara cómo han cambiado las primeras observaciones microscópicas respecto de las actuales; valora el avance en el conocimiento de las bacterias, las células y los virus." },
+            { "pagina": 65, "texto": "Describe las estructuras y funciones básicas de la célula a partir de modelos; explica la participación de la membrana y el citoplasma en las funciones de nutrición y relación, y del núcleo en la reproducción y la herencia." },
+            { "pagina": 65, "texto": "Formula preguntas y contrasta explicaciones acerca de la manipulación genética; comparte sus hallazgos respecto de sus beneficios y riesgos en los ámbitos de la salud y el medio ambiente; participa en debates en los que defiende su postura." }
+          ],
+          "piezas": [
+            { "id": "microscopio", "tipo": "principal", "procesos": [2], "como": "Se maneja un microscopio óptico como el real (luz, enfoque y revólver de 4× a 100×) y se observan 9 laminillas, de células de cebolla a bacterias del yogur." },
+            { "id": "microscopio-estereoscopico", "tipo": "principal", "procesos": [], "como": "Se maneja un estereoscópico escolar (dos luces, 20× y 40×) y se observan enteras y en relieve una hormiga, una hoja, semillas de chía y una espina de nopal." },
+            { "id": "aceite-inmersion", "tipo": "principal", "procesos": [], "como": "Enseñará a poner la gota de aceite para usar el objetivo de 100× y ver bacterias y células con nitidez." }
+          ] },
+        { "id": "bio-9", "pagina": 65,
+          "contenido": "Las vacunas: su relevancia en el control de algunas enfermedades infecciosas.",
+          "procesos": [
+            { "pagina": 65, "texto": "Describe las características generales de las bacterias y los virus; formula hipótesis en torno al por qué de la rápida propagación de las enfermedades infecciosas que causan, y las contrasta con evidencias reportadas en fuentes con sustento científico." },
+            { "pagina": 65, "texto": "Valora la importancia y la necesidad de proteger la salud con el uso de las vacunas para el control de algunas enfermedades infecciosas; evalúa sus riesgos y beneficios sociales y económicos; reconoce la interacción de los conocimientos científicos y tecnológicos, sus alcances y limitaciones." }
+          ],
+          "piezas": [
+            { "id": "biologia-bio-9", "tipo": "principal", "procesos": [1, 2], "como": "Se verá propagarse un brote y cómo cambia con la vacunación; se compararán bacterias y virus." }
+          ] }
+      ] },
+    { "nombre": "Física", "grado": 2, "paginas": [66, 68],
+      "contenidos": [
+        { "id": "fis-1", "pagina": 66,
+          "contenido": "El pensamiento científico, una forma de plantear y solucionar problemas y su incidencia en la transformación de la sociedad.",
+          "procesos": [
+            { "pagina": 66, "texto": "Describe problemas comunes de la vida cotidiana explicando cómo se procede para buscarles solución; conoce y caracteriza el pensamiento científico para plantearse y resolver problemas en la escuela y su cotidianeidad." },
+            { "pagina": 66, "texto": "Indaga en diferentes fuentes de consulta las aportaciones de mujeres y hombres en el desarrollo de la Física y su contribución al conocimiento científico y tecnológico a nivel nacional e internacional para valorar su influencia en la sociedad actual." }
+          ],
+          "piezas": [
+            { "id": "fisica-fis-1", "tipo": "principal", "procesos": [1], "como": "Se resolverá un problema cotidiano proponiendo explicaciones y probando una sola cosa a la vez." }
+          ] },
+        { "id": "fis-2", "pagina": 66,
+          "contenido": "Unidades y medidas utilizados en Física.",
+          "procesos": [
+            { "pagina": 66, "texto": "Identifica las unidades de medición que se ocupan en su entorno escolar, familiar y en su comunidad." },
+            { "pagina": 66, "texto": "Identifica cuáles son, cómo se definen y cuál es la simbología de las unidades básicas y derivadas del Sistema Internacional de Unidades." },
+            { "pagina": 66, "texto": "Conoce los instrumentos de medición y realiza conversiones con los múltiplos y submúltiplos al referirse a una magnitud." }
+          ],
+          "piezas": [
+            { "id": "cronometro", "tipo": "principal", "procesos": [3], "como": "Se arrancará, detendrá y leerá como un cronómetro de bolsillo: un instrumento de medición del tiempo." },
+            { "id": "altimetro", "tipo": "principal", "procesos": [3], "como": "Se leerá la altura en la carátula, como lo hace un paracaidista: un instrumento de medición de la altura." },
+            { "id": "balanza", "tipo": "apoyo", "procesos": [3], "como": "Otro instrumento de medición: se ajusta el cero y se pesa sumando sus tres brazos, como en el laboratorio." },
+            { "id": "probeta", "tipo": "apoyo", "procesos": [3], "como": "Otro instrumento de medición: se medirán volúmenes leyendo el menisco." }
+          ] },
+        { "id": "fis-3", "pagina": 66,
+          "contenido": "Estructura, propiedades y características de la materia.",
+          "procesos": [
+            { "pagina": 66, "texto": "Indaga sobre los saberes y prácticas del uso de materiales y sus propiedades y características para construcción, vestimenta y artefactos de uso común." },
+            { "pagina": 66, "texto": "Relaciona e interpreta las teorías sobre estructura de la materia, a partir de los modelos atómicos y de partículas y los fenómenos que les dieron origen." },
+            { "pagina": 66, "texto": "Explora algunos avances recientes en la comprensión de la constitución de la materia y reconoce el proceso histórico de construcción de nuevas teorías." }
+          ],
+          "piezas": [
+            { "id": "modelo-de-particulas", "tipo": "principal", "procesos": [2], "como": "Se verá la materia como partículas en movimiento: el modelo de partículas." }
+          ] },
+        { "id": "fis-4", "pagina": 66,
+          "contenido": "Estados de agregación de la materia.",
+          "procesos": [
+            { "pagina": 66, "texto": "Experimenta e interpreta los modelos atómicos y de partículas al proponer hipótesis que expliquen los tres estados de la materia, sus propiedades físicas como la temperatura de fusión, ebullición, densidad, entre otros." },
+            { "pagina": 66, "texto": "Interpreta la temperatura y el equilibrio térmico con base en el modelo de partículas." }
+          ],
+          "piezas": [
+            { "id": "termometro", "tipo": "principal", "procesos": [1, 2], "como": "Se seguirá la temperatura del agua mientras se calienta y hierve: temperatura de ebullición y cambio de estado." },
+            { "id": "modelo-de-particulas", "tipo": "apoyo", "procesos": [1, 2], "como": "Al calentar, enfriar y apretar se verán los tres estados y la temperatura en el modelo de partículas." }
+          ] },
+        { "id": "fis-5", "pagina": 66,
+          "contenido": "Interacciones en fenómenos relacionados con la fuerza y el movimiento.",
+          "procesos": [
+            { "pagina": 66, "texto": "Experimenta e interpreta las interacciones de la fuerza y el movimiento relacionados con las Leyes de Newton para explicar actividades cotidianas." },
+            { "pagina": 66, "texto": "Identifica los elementos y los diferentes tipos de movimiento relacionados con la velocidad y aceleración y realiza experimentos sencillos." },
+            { "pagina": 66, "texto": "Identifica y describe la presencia de fuerzas en interacciones cotidianas (fricción y fuerzas en equilibrio)." }
+          ],
+          "piezas": [
+            { "id": "caida-libre", "tipo": "principal", "procesos": [2], "como": "Será la lámina de un salto en paracaídas medido con instrumentos reales: un movimiento con velocidad y aceleración." },
+            { "id": "cronometro", "tipo": "apoyo", "procesos": [2], "como": "Medir tiempos (y el propio tiempo de reacción) servirá para los experimentos sencillos de movimiento." }
+          ] },
+        { "id": "fis-6", "pagina": 67,
+          "contenido": "Principios de Pascal y de Arquímedes.",
+          "procesos": [
+            { "pagina": 67, "texto": "Experimenta e interpreta las interacciones de la fuerza y el movimiento relacionados con los principios de Pascal y de Arquímedes, para explicar actividades cotidianas." },
+            { "pagina": 67, "texto": "Identifica algunos dispositivos de uso cotidiano en los cuales se aplica el Principio de Pascal (sistemas de frenos hidráulicos, elevadores y gatos hidráulicos) y de Arquímedes (flotación de barcos, submarinos y globos aerostáticos, entre otros); colabora en equipo para proponer actividades experimentales y resolver problemas sencillos relativos a las propiedades de los fluidos." }
+          ],
+          "piezas": [
+            { "id": "prensa-hidraulica", "tipo": "principal", "procesos": [1, 2], "como": "Se levantará una carga con dos jeringas y agua (Pascal) y se medirá el empuje al sumergir un objeto (Arquímedes)." }
+          ] },
+        { "id": "fis-7", "pagina": 67,
+          "contenido": "Saberes y prácticas para el aprovechamiento de energías y la sustentabilidad.",
+          "procesos": [
+            { "pagina": 67, "texto": "Analiza las características de la energía mecánica (cinética y potencial) y describe casos donde se conserva." },
+            { "pagina": 67, "texto": "Relaciona al calor como una forma de energía y describe los motores que funcionan con energía calorífica, los efectos del calor disipado y los gases expelidos y valora sus efectos en la atmósfera." },
+            { "pagina": 67, "texto": "Identifica saberes, prácticas y artefactos sobre el aprovechamiento de las diversas formas de energía renovables y no renovables, su empleo y origen en su comunidad (solar, eólica, hidráulica, geológica, mareomotriz y nuclear) y valora sus beneficios." },
+            { "pagina": 67, "texto": "Realiza experimentos en donde se aproveche la energía del Sol ya sea considerando las propiedades de la luz (energía solar) o las de la materia (convección)." }
+          ],
+          "piezas": [
+            { "id": "termometro", "tipo": "apoyo", "procesos": [2, 4], "como": "Se medirá cuánto sube la temperatura al calentar: el calor como forma de energía." },
+            { "id": "prisma-espectroscopio", "tipo": "apoyo", "procesos": [4], "como": "Se experimentará con las propiedades de la luz." },
+            { "id": "calorimetro", "tipo": "apoyo", "procesos": [2], "como": "Se medirá el calor que recibe el agua: el calor como forma de energía." }
+          ] },
+        { "id": "fis-8", "pagina": 67,
+          "contenido": "Interacciones de la electricidad y el magnetismo.",
+          "procesos": [
+            { "pagina": 67, "texto": "Experimenta e interpreta algunas manifestaciones y aplicaciones de la electricidad e identifica los cuidados que requiere su uso al revisar protocolos de seguridad." },
+            { "pagina": 67, "texto": "Relaciona e interpreta fenómenos comunes del magnetismo y experimenta con la interacción entre imanes." },
+            { "pagina": 67, "texto": "Experimenta e interpreta el comportamiento de la luz como resultado de la interacción entre electricidad y magnetismo." },
+            { "pagina": 67, "texto": "Explica el funcionamiento de aparatos tecnológicos de comunicación, a partir de las ondas electromagnéticas." }
+          ],
+          "piezas": [
+            { "id": "prisma-espectroscopio", "tipo": "principal", "procesos": [3], "como": "Se descompondrá la luz con un prisma y se comparará el espectro de distintas fuentes: el comportamiento de la luz." },
+            { "id": "multimetro", "tipo": "principal", "procesos": [1], "como": "Se armará un circuito con pila y foco y se medirán voltaje y corriente, con sus cuidados de seguridad." }
+          ] },
+        { "id": "fis-9", "pagina": 67,
+          "contenido": "Composición del Universo y el Sistema Solar.",
+          "procesos": [
+            { "pagina": 67, "texto": "Indaga algunos avances recientes en la comprensión sobre la evolución del Universo y su composición." },
+            { "pagina": 67, "texto": "Indaga cómo se lleva a cabo la exploración de los cuerpos celestes, por medio de la detección y procesamiento de las ondas electromagnéticas que emiten." },
+            { "pagina": 68, "texto": "Relaciona e interpreta las características y dinámica del Sistema Solar con la gravitación y el movimiento de los planetas, en particular el caso de la Tierra y la Luna." }
+          ],
+          "piezas": [
+            { "id": "prisma-espectroscopio", "tipo": "apoyo", "procesos": [2], "como": "El espectro mostrará cómo la luz que emite un cuerpo celeste da información sobre él." },
+            { "id": "telescopio", "tipo": "principal", "procesos": [2, 3], "como": "Se apuntará y enfocará a la Luna, se la seguirá en el cielo y se verán sus fases." }
+          ] },
+        { "id": "fis-10", "pagina": 68,
+          "contenido": "Fenómenos, procesos y factores asociados al cambio climático.",
+          "procesos": [
+            { "pagina": 68, "texto": "Formula hipótesis que relacionan la actividad humana con el aumento de temperatura en el planeta y la emisión de gases de efecto invernadero; diferencia entre calor, radiación y temperatura al explicar los procesos que lo originan." },
+            { "pagina": 68, "texto": "Diferencia entre calor, radiación y temperatura al explicar los procesos que originan el efecto invernadero." },
+            { "pagina": 68, "texto": "Explica cómo la emisión de ciertos gases contribuye al efecto invernadero." },
+            { "pagina": 68, "texto": "Indaga sobre fenómenos meteorológicos extremos como olas de calor, ciclones tropicales, sequías y lluvias torrenciales; representa y explica su distribución en el mundo." },
+            { "pagina": 68, "texto": "Propone medidas de mitigación y adaptación, encaminadas al cuidado del medio ambiente y el bienestar común, viables para su aplicación en su escuela y comunidad." }
+          ],
+          "piezas": [
+            { "id": "termometro", "tipo": "apoyo", "procesos": [1, 2], "como": "Leer la temperatura servirá para diferenciarla del calor." }
+          ] }
+      ] },
+    { "nombre": "Química", "grado": 3, "paginas": [69, 72],
+      "contenidos": [
+        { "id": "qui-1", "pagina": 69,
+          "contenido": "Los hitos que contribuyeron al avance del conocimiento científico y tecnológico en el ámbito nacional e internacional, así como su relación en la satisfacción de necesidades humanas y sus implicaciones en la naturaleza.",
+          "procesos": [
+            { "pagina": 69, "texto": "Reconoce los aportes de saberes de diferentes pueblos y culturas en la satisfacción de necesidades humanas en diversos ámbitos (medicina, construcción, artesanías, textiles y alimentos)." },
+            { "pagina": 69, "texto": "Indaga en fuentes de consulta orales y escritas las aportaciones de mujeres y hombres en el desarrollo del conocimiento científico y tecnológico, para valorar su influencia en la sociedad actual." },
+            { "pagina": 69, "texto": "Reflexiona acerca de los hábitos de consumo responsable a partir del análisis de las actividades relacionadas con el cuidado del medio ambiente a nivel personal, familiar y social, como base para la toma de decisiones orientadas a la sustentabilidad." }
+          ],
+          "piezas": [
+            { "id": "quimica-qui-1", "tipo": "principal", "procesos": [1, 3], "como": "Se unirán necesidades humanas con los saberes e hitos que las resolvieron y se revisará el consumo propio." }
+          ] },
+        { "id": "qui-2", "pagina": 69,
+          "contenido": "Las propiedades extensivas e intensivas, como una forma de identificar sustancias y materiales de uso común, así como el aprovechamiento en actividades humanas.",
+          "procesos": [
+            { "pagina": 69, "texto": "Formula hipótesis para diferenciar propiedades extensivas e intensivas mediante actividades experimentales y, con base en el análisis de resultados, elabora conclusiones." },
+            { "pagina": 69, "texto": "Reconoce la importancia del uso de instrumentos de medición para identificar y diferenciar propiedades de sustancias y materiales cotidianos." }
+          ],
+          "piezas": [
+            { "id": "balanza", "tipo": "principal", "procesos": [2], "como": "Se ajusta el cero, se mueven las tres pesas y se pesan monedas, una piedra y sal como en el laboratorio: la masa, una propiedad extensiva." },
+            { "id": "probeta", "tipo": "principal", "procesos": [2], "como": "Se medirán volúmenes leyendo el menisco a la altura de los ojos: el volumen, una propiedad extensiva." }
+          ] },
+        { "id": "qui-3", "pagina": 69,
+          "contenido": "Composición de las mezclas y su clasificación en homogéneas y heterogéneas, así como métodos de separación (evaporación, decantación, filtración, extracción, sublimación, cromatografía y cristalización) aplicados en diferentes contextos.",
+          "procesos": [
+            { "pagina": 69, "texto": "Describe los componentes de una mezcla (soluto–disolvente; fase dispersa y fase dispersante) mediante actividades experimentales y las clasifica en homogéneas y heterogéneas en materiales de uso cotidiano." },
+            { "pagina": 69, "texto": "Analiza la concentración de sustancias de una mezcla expresadas en porcentajes en masa y en volumen de distintos productos (higiene personal, alimentos y limpieza, entre otros) como base para la toma de decisiones orientadas al cuidado de la salud y al consumo responsable." },
+            { "pagina": 69, "texto": "Deduce métodos para separar mezclas (evaporación, decantación, filtración, extracción, sublimación, cromatografía y cristalización) mediante actividades experimentales con base en las propiedades físicas de las sustancias involucradas, así como su funcionalidad en actividades humanas." }
+          ],
+          "piezas": [
+            { "id": "separacion-de-mezclas", "tipo": "principal", "procesos": [1, 3], "como": "Se separará una mezcla de arena y sal disolviendo, filtrando y evaporando, con el material real del laboratorio." }
+          ] },
+        { "id": "qui-4", "pagina": 69,
+          "contenido": "Importancia de la concentración de sustancias en mezclas de productos de uso cotidiano.",
+          "procesos": [
+            { "pagina": 69, "texto": "Analiza la concentración de sustancias de una mezcla expresadas en porcentaje en masa y porcentaje en volumen en productos de higiene personal, alimentos y limpieza, entre otros, para la toma de decisiones orientadas al cuidado de la salud y al consumo responsable." },
+            { "pagina": 69, "texto": "Relaciona la concentración de una mezcla con la efectividad o composición de diversos productos de uso cotidiano." }
+          ],
+          "piezas": [
+            { "id": "separacion-de-mezclas", "tipo": "apoyo", "procesos": [1], "como": "Al pesar la sal y medir el agua se trabajará cuánto hay de cada sustancia en la mezcla." }
+          ] },
+        { "id": "qui-5", "pagina": 70,
+          "contenido": "Presencia de contaminantes y su concentración, relacionada con la degradación y contaminación ambiental en la comunidad.",
+          "procesos": [
+            { "pagina": 70, "texto": "Indaga situaciones problemáticas relacionadas con la degradación y contaminación en la comunidad, vinculadas con el uso de productos y procesos químicos." },
+            { "pagina": 70, "texto": "Sistematiza la información de diferentes fuentes de consulta, orales y escritas, acerca de la concentración de contaminantes (partes por millón <ppm>) en aire, agua y suelo." },
+            { "pagina": 70, "texto": "Diseña y lleva a cabo proyectos comunitarios con la intención de proponer medidas preventivas o alternativas de solución, factibles y sustentables para el cuidado de la salud y el medio ambiente." }
+          ],
+          "piezas": [
+            { "id": "quimica-qui-5", "tipo": "principal", "procesos": [2], "como": "Se diluirá hasta partes por millón y se ordenarán datos de contaminantes en aire, agua y suelo." }
+          ] },
+        { "id": "qui-6", "pagina": 70,
+          "contenido": "Mezclas, compuestos y elementos representados con el modelo corpuscular de la materia en sólidos, líquidos y gases, así como su caracterización mediante actividades experimentales.",
+          "procesos": [
+            { "pagina": 70, "texto": "Explica semejanzas y diferencias de mezclas, compuestos y elementos, a partir de actividades experimentales y los clasifica en materiales de uso cotidiano." },
+            { "pagina": 70, "texto": "Construye modelos corpusculares de mezclas, compuestos y elementos, a fin de comprender la estructura interna de los materiales en diferentes estados de agregación." }
+          ],
+          "piezas": [
+            { "id": "separacion-de-mezclas", "tipo": "apoyo", "procesos": [1], "como": "Las mezclas se distinguirán de sus componentes mediante una actividad experimental." },
+            { "id": "modelo-de-particulas", "tipo": "apoyo", "procesos": [2], "como": "Se armarán con partículas un elemento, un compuesto y una mezcla." }
+          ] },
+        { "id": "qui-7", "pagina": 70,
+          "contenido": "La Tabla periódica: criterios de clasificación de los elementos químicos y sus propiedades (electronegatividad, energía de ionización y radio atómico).",
+          "procesos": [
+            { "pagina": 70, "texto": "Reconoce la presencia y predominancia de algunos elementos químicos que conforman a los seres vivos, la Tierra y el Universo, así como su ubicación en la Tabla periódica: metales, no metales y semimetales." },
+            { "pagina": 70, "texto": "Interpreta la información de la Tabla periódica ordenada por el número atómico, así como por grupos y periodos e identifica las propiedades periódicas de elementos representativos que permita inferir su comportamiento químico." },
+            { "pagina": 70, "texto": "Construye modelos atómicos de Bohr –distribución de electrones en órbitas– con base en el número atómico de los primeros elementos químicos, con la intención de representar su conformación: protones, neutrones y electrones." },
+            { "pagina": 70, "texto": "Representa los electrones de valencia de átomos de diferentes elementos químicos por medio de diagramas de Lewis y los relaciona con el grupo al que pertenecen en la Tabla periódica." }
+          ],
+          "piezas": [
+            { "id": "tabla-periodica", "tipo": "principal", "procesos": [1, 2, 3, 4], "como": "Se ubicarán los elementos por grupo y periodo, se armarán sus átomos con el modelo de Bohr y se pondrán sus puntos de Lewis." }
+          ] },
+        { "id": "qui-8", "pagina": 71,
+          "contenido": "Los compuestos iónicos y moleculares: propiedades y estructura, así como su importancia en diferentes ámbitos.",
+          "procesos": [
+            { "pagina": 71, "texto": "Experimenta y diferencia los compuestos iónicos y moleculares, a partir de las propiedades identificadas en actividades experimentales; elabora conclusiones, inferencias y predicciones con base en la evidencia obtenida." },
+            { "pagina": 71, "texto": "Analiza la formación y estructura de compuestos iónicos y moleculares, a partir de las propiedades de la Tabla periódica." },
+            { "pagina": 71, "texto": "Valora el aprovechamiento de propiedades de compuestos iónicos y moleculares en el cuerpo humano y en diferentes ámbitos." }
+          ],
+          "piezas": [
+            { "id": "tabla-periodica", "tipo": "apoyo", "procesos": [2], "como": "Las propiedades de la tabla servirán para analizar cómo se forman los compuestos iónicos y moleculares." },
+            { "id": "multimetro", "tipo": "apoyo", "procesos": [1], "como": "Se probará qué disoluciones conducen la electricidad para diferenciar compuestos iónicos de moleculares." }
+          ] },
+        { "id": "qui-9", "pagina": 71,
+          "contenido": "Los alimentos como fuente de energía química: carbohidratos, proteínas y lípidos.",
+          "procesos": [
+            { "pagina": 71, "texto": "Reconoce los saberes de pueblos y culturas acerca de la diversidad de los alimentos y su importancia en el diseño de menús orientados a una dieta saludable acorde al contexto." },
+            { "pagina": 71, "texto": "Explica cómo obtiene la energía el cuerpo humano a partir de los nutrimentos e identifica los alimentos que los contienen." },
+            { "pagina": 71, "texto": "Valora la importancia de vitaminas, minerales y agua simple potable, para el adecuado funcionamiento del cuerpo humano e identifica los impactos de su deficiencia." },
+            { "pagina": 71, "texto": "Analiza el aporte energético de los alimentos y lo relaciona con las actividades físicas personales, a fin de tomar decisiones vinculadas a una dieta saludable." }
+          ],
+          "piezas": [
+            { "id": "calorimetro", "tipo": "principal", "procesos": [4], "como": "Se medirá cuánta energía cede un alimento al agua y se compararán dos alimentos." }
+          ] },
+        { "id": "qui-10", "pagina": 71,
+          "contenido": "Las reacciones químicas: manifestaciones, propiedades e interpretación de las ecuaciones químicas con base en la Ley de conservación de la materia, así como la absorción o desprendimiento de energía en forma de calor.",
+          "procesos": [
+            { "pagina": 71, "texto": "Reconoce distintas reacciones químicas en su entorno y en actividades experimentales, a partir de sus manifestaciones y el cambio de propiedades de reactivos a productos." },
+            { "pagina": 71, "texto": "Representa reacciones mediante modelos tridimensionales y ecuaciones químicas, con base en el lenguaje científico y la Ley de la conservación de la materia." },
+            { "pagina": 71, "texto": "Explica y representa intercambios de materia y energía –endotérmicas y exotérmicas– de reactivos a productos y su aprovechamiento en actividades humanas." },
+            { "pagina": 71, "texto": "Explica lo que cambia y lo que permanece en una reacción química y valora su importancia para producir nuevas sustancias y satisfacer necesidades humanas, así como solucionar problemas relacionados con la salud y el medio ambiente." }
+          ],
+          "piezas": [
+            { "id": "mechero", "tipo": "principal", "procesos": [1, 3], "como": "Se encenderá con seguridad y se regulará la flama con el paso del aire: la combustión, una reacción química que desprende calor." }
+          ] },
+        { "id": "qui-11", "pagina": 72,
+          "contenido": "Propiedades de ácidos y bases, reacciones de neutralización y modelo de Arrhenius.",
+          "procesos": [
+            { "pagina": 72, "texto": "Distingue las propiedades de ácidos y bases en su entorno a partir de indicadores e interpreta la escala de acidez y basicidad." },
+            { "pagina": 72, "texto": "Deduce los productos de reacciones de neutralización sencillas con base en el modelo de Arrhenius, mediante actividades experimentales." },
+            { "pagina": 72, "texto": "Diseña y lleva a cabo reacciones de neutralización a fin de obtener productos útiles en la vida cotidiana, así como para el tratamiento de residuos." },
+            { "pagina": 72, "texto": "Evalúa los beneficios y riesgos a la salud y al medio ambiente de ácidos y bases, en diversos ámbitos a través del pensamiento crítico." }
+          ],
+          "piezas": [
+            { "id": "indicador-ph", "tipo": "principal", "procesos": [1, 2, 3], "como": "Se distinguirán ácidos y bases con tornasol y tiras de indicador, se leerán en la escala y se neutralizará gota a gota." }
+          ] },
+        { "id": "qui-12", "pagina": 72,
+          "contenido": "Las reacciones de óxido-reducción (redox): identificación del número de oxidación y de agentes oxidantes y reductores.",
+          "procesos": [
+            { "pagina": 72, "texto": "Identifica reacciones de redox en su entorno y comprende su importancia en diferentes ámbitos." },
+            { "pagina": 72, "texto": "Analiza la transferencia de electrones entre reactivos y productos en reacciones de redox con base en el cambio del número de oxidación, a partir de actividades experimentales." },
+            { "pagina": 72, "texto": "Valora los beneficios y el costo ambiental de procesos y productos derivados de las reacciones redox, por medio de debates y argumentando su postura a favor de la sustentabilidad." }
+          ],
+          "piezas": [
+            { "id": "tabla-periodica", "tipo": "apoyo", "procesos": [2], "como": "Los electrones de valencia servirán para seguir la transferencia de electrones." }
+          ] }
+      ] }
+  ]
+}

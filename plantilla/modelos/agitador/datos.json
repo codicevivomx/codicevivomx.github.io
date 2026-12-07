@@ -1,0 +1,22 @@
+{
+  "id": "agitador",
+  "nombre": "Agitador de vidrio (varilla)",
+  "consultado": "2026-12-07",
+  "modelo_de_referencia": { "fabricante": "Eisco", "modelo": "CH0754, varilla agitadora de vidrio de borosilicato, 200 × 6 mm, puntas redondeadas", "nota_marca": "Sin marca ni logotipo en el modelo." },
+  "fuentes": {
+    "F1": { "nivel": "leido", "tipo": "distribuidor con ficha del fabricante", "titulo": "CP Lab Safety, Eisco CH0754 «Glass Stirring Rods, 7.9\", Rounded Ends, 6mm Diameter»", "url": "https://www.cplabsafety.com/glass-stirring-rods-7-9-rounded-ends-6mm-diameter-borosilicate-glass-pack-10/eis-ch0754" },
+    "D1": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Fisher, varillas de 200 × 5 mm «both ends fire-polished and rounded»", "url": "https://www.fishersci.com/shop/products/glass-stirring-rods-19/S01059" }
+  },
+  "especificaciones": {
+    "largo_mm": { "valor": 200, "fuente": "F1", "cita": "Each rod measures 7.9\" in total length, and is 0.25\" in diameter" },
+    "diametro_mm": { "valor": 6, "fuente": "F1", "nota": "el título dice 6 mm; 0.25 in son 6.35 mm" },
+    "puntas": { "valor": "redondeadas", "fuente": "F1", "cita": "with rounded ends", "nota": "«pulidas al fuego» solo aparece en otra ficha (D1, fragmento)" },
+    "material": { "valor": "vidrio de borosilicato 3.3", "fuente": "F1", "cita": "Borosilicate 3.3 glass" }
+  },
+  "partes": [ { "id": "agitador_varilla", "es": "Varilla maciza de vidrio con puntas redondeadas" } ],
+  "modelo_3d": {
+    "largo_m": { "valor": 0.200, "tipo": "dato" },
+    "diametro_m": { "valor": 0.006, "tipo": "dato" },
+    "origen": { "valor": "la punta de abajo es el origen; la varilla va a lo largo de +y (three.js)", "tipo": "convención" }
+  }
+}

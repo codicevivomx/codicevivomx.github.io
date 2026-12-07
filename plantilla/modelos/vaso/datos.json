@@ -1,0 +1,46 @@
+{
+  "id": "vaso",
+  "nombre": "Vaso de precipitados de 250 mL",
+  "consultado": "2026-12-07",
+  "modelo_de_referencia": {
+    "fabricante": "Corning (PYREX)",
+    "modelo": "PYREX 1000-250, vaso Griffin de forma baja con pico, 250 mL",
+    "nota_marca": "El modelo 3D no lleva marca ni logotipo (arte propio); solo los datos son del instrumento real."
+  },
+  "niveles_de_evidencia": { "leido": "se abrió la ficha y la cita es textual", "fragmento": "solo visto en el resumen del buscador: confirmar antes de publicar" },
+  "fuentes": {
+    "F1": { "nivel": "leido", "tipo": "fabricante", "titulo": "Corning, ficha PYREX 1000-250 «Griffin Beakers»", "url": "https://ecatalog.corning.com/life-sciences/b2c/US/en/Glassware/Beakers/Beakers%2C-Glass/PYREX%C2%AE-Griffin-Beakers/p/1000-250" },
+    "D1": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Thermo Fisher, vasos Griffin de forma baja (línea 1000)", "url": "https://www.thermofisher.com/order/catalog/product/1000-03M" }
+  },
+  "especificaciones": {
+    "capacidad_mL": { "valor": 250, "fuente": "F1" },
+    "diametro_exterior_mm": { "valor": 68, "fuente": "F1", "cita": "68 mm (approx.)" },
+    "altura_mm": { "valor": 90, "fuente": "F1", "cita": "90 mm (approx.)" },
+    "intervalo_graduado_mL": { "valor": [25, 200], "fuente": "F1", "cita": "25 mL - 200 mL" },
+    "division_mL": { "valor": 25, "fuente": "F1", "cita": "25 mL" },
+    "escala": { "valor": "doble, de contenido aproximado", "fuente": "F1", "cita": "double graduated metric scale to indicate approximate content" },
+    "pico": { "valor": "con pico", "fuente": "F1", "cita": "with spout" },
+    "zona_para_rotular": { "valor": "grande", "fuente": "F1", "cita": "extra large marking spot" },
+    "color_de_la_escala": { "valor": "blanca", "fuente": "D1", "cita": "white gradations and marking spot" },
+    "tolerancia": { "valor": "no encontrada en la ficha", "nota": "en los manuales escolares se maneja ≈ ± 5 %: el vaso NO es para medir con exactitud. Sin cita" },
+    "material": { "valor": "vidrio de borosilicato", "fuente": "fragmento de distribuidor", "nota": "la ficha de Corning no lo declara" }
+  },
+  "partes": [
+    { "id": "vaso_cuerpo", "es": "Cuerpo con pico, escala y zona para rotular" },
+    { "id": "vaso_liquido", "es": "Líquido (interior completo; la página lo recorta al nivel)" },
+    { "id": "vaso_arena", "es": "Sedimento de arena" },
+    { "id": "vaso_sal", "es": "Costra de sal que queda al evaporar" }
+  ],
+  "modelo_3d": {
+    "nota": "«dato» = leído en la ficha; «estimado» = elegido para el modelo, a confirmar midiendo un vaso real.",
+    "diametro_exterior_m": { "valor": 0.068, "tipo": "dato" },
+    "altura_m": { "valor": 0.090, "tipo": "dato" },
+    "grosor_de_pared_m": { "valor": 0.0018, "tipo": "estimado" },
+    "grosor_de_fondo_m": { "valor": 0.0026, "tipo": "estimado" },
+    "marcas_mL": { "valor": [25, 50, 75, 100, 125, 150, 175, 200], "tipo": "dato" },
+    "numeros_mL": { "valor": [50, 100, 150, 200], "tipo": "estimado", "nota": "la ficha no dice qué rayas llevan número" },
+    "escala_inversa": { "valor": "a la izquierda, 250 − volumen (200, 150, 100, 50 de abajo arriba)", "tipo": "estimado", "nota": "la ficha solo dice «doble escala»; confirmar con un vaso real cómo va numerada la segunda" },
+    "leyenda": { "valor": ["250 mL", "vol. aprox."], "tipo": "estimado", "nota": "ninguna fuente describe el texto impreso; se arma con la capacidad y con «approximate content»" },
+    "alturas_de_las_marcas": { "valor": "cada raya va a la altura donde el interior modelado contiene ese volumen (tabla NIVELES del script)", "tipo": "deducido" }
+  }
+}

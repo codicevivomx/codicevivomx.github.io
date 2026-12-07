@@ -6,6 +6,8 @@
 //   · Las demás listas, en «También listo». Lo que no está listo es el plan («Lo que viene»): índice numerado por materia,
 //     cada renglón con su estado (en desarrollo, en diseño o planeado) y su «mes» si lo tiene; no abre.
 //     Dentro de cada materia, en orden de estado: en desarrollo, en diseño, planeado.
+//     Si una materia tiene más de «CORTE» piezas, se ven las primeras (las más avanzadas) y un botón «Ver las N más»;
+//     al buscar o al elegir esa materia en el filtro se ven todas.
 //   · Búsqueda y filtros (materia; estado, grado y tipo ocultos con «filtrosVisibles») sobre el índice.
 // Las rutas del catálogo van desde la raíz del repo; esta página vive en plantilla/biblioteca/.
 import { montarEnfoque, perillaSVG } from "./enfoque.js";
@@ -21,9 +23,10 @@ const ICONOS = {
   herramienta: '<circle cx="10" cy="11.5" r="6"/><path d="M10 11.5V8M8 2.5h4M10 2.5v3"/>',
   "lámina": '<rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 13l4-4 3 3 2.5-2.5L17 14"/>',
   reto: '<path d="M5 17V3M5 4h9l-2 3 2 3H5"/>',
+  actividad: '<rect x="4" y="3" width="12" height="14" rx="2"/><path d="M7 7.5h6M7 10.5h6M7 13.5h3"/>',
   // piezas
   "microscopio-estereoscopico": '<path d="M6 3h3v5H6zM11 3h3v5h-3z"/><path d="M7.5 8v2.5h5V8M10 10.5V13M5 17h10M8 13h4v4H8z"/>',
-  "laminillas-nuevas": '<rect x="2.5" y="7" width="15" height="6" rx="1"/><circle cx="10" cy="10" r="1.8"/><path d="M5 7V5.5M15 7V5.5"/>',
+  "aceite-inmersion": '<path d="M10 2.5C7.5 6.5 5 9.2 5 12.3a5 5 0 0 0 10 0C15 9.2 12.5 6.5 10 2.5Z"/><path d="M7.8 13a2.3 2.3 0 0 0 2.2 2.2"/>',
   cronometro: '<circle cx="10" cy="11.5" r="6"/><path d="M10 11.5V8M8 2.5h4M10 2.5v3M15 6l1.3-1.3"/>',
   altimetro: '<circle cx="10" cy="10" r="7"/><path d="M10 10l3.5-3.5M10 4v1.5M16 10h-1.5M4 10h1.5"/>',
   "caida-libre": '<path d="M4 8a6 4.5 0 0 1 12 0z"/><path d="M4 8l6 6 6-6M10 8v6"/><circle cx="10" cy="16" r="1.5"/>',
@@ -34,7 +37,9 @@ const ICONOS = {
   derecha: '<path d="M4 10h12M11 5l5 5-5 5"/>',
   flecha: '<path d="M10 4v12M5 11l5 5 5-5"/>',
 };
-const TIPO = { instrumento: ["Instrumento", "Instrumentos"], herramienta: ["Herramienta", "Herramientas"], "lámina": ["Lámina", "Láminas"], reto: ["Reto", "Retos"] };
+const TIPO = { instrumento: ["Instrumento", "Instrumentos"], herramienta: ["Herramienta", "Herramientas"], "lámina": ["Lámina", "Láminas"], reto: ["Reto", "Retos"], actividad: ["Actividad", "Actividades"] };
+const CORTE = 4;   // piezas por materia que se ven antes de «Ver las N más»
+const abiertas = new Set();   // materias desplegadas con «Ver las N más»
 // Estados del plan: clave (para el punto), texto del renglón y del filtro, y cómo se cuenta (uno, varios)
 const PLAN = {
   "en desarrollo": { clave: "desarrollo", texto: "En desarrollo", cuenta: ["en desarrollo", "en desarrollo"] },
@@ -146,13 +151,15 @@ function pintar(destacada) {
     ${p.miniatura ? `<img src="${esc(RAIZ + p.miniatura)}" alt="" loading="lazy" decoding="async">` : ""}
     <h3>${esc(p.titulo)}</h3><p>${esc(p.descripcion)}</p></a></li>`).join("");
 
+  const todas = (materia) => estado.texto || estado.materia === materia || abiertas.has(materia);   // al buscar, al filtrar por esa materia o al pedirlo, se ven todas
   $("#mapa").innerHTML = datos.materias.map((m, i) => {
     const de = pronto.filter((p) => p.materia === m.nombre).sort((a, b) => orden(a) - orden(b));
     if (!de.length) return "";
     return `<section class="ruta-materia" data-m="${llano(m.nombre)}" aria-labelledby="r-${llano(m.nombre)}">
       <div class="ruta-cabeza"><span class="ruta-num" aria-hidden="true">${i + 1}</span><h3 id="r-${llano(m.nombre)}">${esc(m.nombre)}</h3>
         <span class="ruta-grado">${esc(gradoTexto(m.grado))}</span></div>
-      <ol class="ruta-lista">${de.map(piezaMapa).join("")}</ol></section>`;
+      <ol class="ruta-lista">${(todas(m.nombre) ? de : de.slice(0, CORTE)).map(piezaMapa).join("")}</ol>
+      ${de.length > CORTE && !(estado.texto || estado.materia === m.nombre) ? `<button type="button" class="ruta-mas" data-materia="${esc(m.nombre)}" aria-expanded="${abiertas.has(m.nombre)}">${abiertas.has(m.nombre) ? "Ver menos" : `Ver las ${de.length - CORTE} más de ${esc(m.nombre)}`}${svg(ICONOS.abajo)}</button>` : ""}</section>`;
   }).join("");
 
   const total = datos.piezas.filter((p) => p !== destacada).length;
@@ -183,6 +190,10 @@ try {
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".ficha-f");
     if (b) { estado[b.dataset.grupo] = b.dataset.valor; pintar(destacada); return; }
+    const mas = e.target.closest(".ruta-mas");
+    if (mas) { const m = mas.dataset.materia, abrir = !abiertas.has(m); abiertas[abrir ? "add" : "delete"](m); pintar(destacada);
+      const nuevo = [...document.querySelectorAll(".ruta-mas")].find((x) => x.dataset.materia === m); nuevo?.focus({ preventScroll: abrir });
+      if (!abrir) nuevo?.closest(".ruta-materia").scrollIntoView({ block: "nearest" }); return; }
     if (e.target.closest("#limpiar")) { Object.assign(estado, { materia: "", estado: "", grado: "", tipo: "", texto: "" }); $("#buscar").value = ""; pintar(destacada); }
   });
   $("#buscar").addEventListener("input", (e) => { estado.texto = llano(e.target.value.trim()); pintar(destacada); });
