@@ -1,4 +1,4 @@
-/* estereoscópico: lo que cambia respecto a la cáscara común (../microscopio-demo/demo.css y tema.css) */
+/* estereoscópico: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
 .ficha::before { content: "Parte del estereoscópico"; }
 
 /* por los oculares se ven dos círculos (uno por ojo): el campo es ancho, no redondo */

@@ -94,7 +94,7 @@
         "hormiga",
         "hoja",
         "chia",
-        "moneda"
+        "nopal"
       ],
       "inicial": "hormiga"
     },
@@ -216,7 +216,7 @@
       "nodo": "estereo_luz_arriba",
       "nombre": "Luz de arriba (incidente)",
       "para_que": "Ilumina la muestra desde arriba, como el sol.",
-      "como": "Úsala para todo lo que no deja pasar luz: insectos, semillas, monedas.",
+      "como": "Úsala para todo lo que no deja pasar luz: insectos, semillas, espinas.",
       "error": "Usar solo la de abajo con algo opaco: se ve una sombra negra."
     },
     {
@@ -475,7 +475,7 @@
     {
       "id": "silueta",
       "etiqueta": "Luz de abajo con una muestra opaca",
-      "cuando": "luz_abajo y no luz_arriba con hormiga, chía o moneda",
+      "cuando": "luz_abajo y no luz_arriba con hormiga, chía o nopal",
       "consecuencia": "La muestra se ve como una sombra negra sobre fondo claro: no se ven sus colores.",
       "se_corrige": "Prender la luz de arriba.",
       "cuenta_como_error": true
@@ -532,12 +532,14 @@
         "fuente": "Commons (Alexander Abair): «cada semilla mide cerca de 2 mm»"
       },
       {
-        "id": "moneda",
-        "nombre": "Moneda (de cerca)",
-        "diametro_mm": 21,
-        "alto_mm": 1.9,
+        "id": "nopal",
+        "nombre": "Espina de nopal (areola)",
+        "largo_espina_mm": 9,
+        "largo_gloquidios_mm": "1 a 3",
+        "alto_mm": 3.9,
         "opaca": true,
-        "fuente": "moneda de $1 de México: 21 mm (Banco de México); el dibujo no copia su diseño"
+        "fuente": "Commons (Rosser1954): gloquidios de Opuntia con ganchitos a 20×; espinas de Opuntia de 1 a 3 cm y gloquidios de pocos mm (verificar con la penca de la escuela)",
+        "verificar": true
       }
     ]
   },
@@ -567,14 +569,14 @@
       },
       {
         "nivel": "secundaria",
-        "pregunta": "¿Qué luz usas para ver una moneda?",
+        "pregunta": "¿Qué luz usas para ver la espina de un nopal?",
         "opciones": [
           "La de abajo",
           "La de arriba",
           "Ninguna"
         ],
         "correcta": 1,
-        "porque": "La moneda no deja pasar luz: con la de abajo solo verías su sombra."
+        "porque": "El trozo de penca es grueso y no deja pasar luz: con la de abajo solo verías su sombra."
       },
       {
         "nivel": "secundaria",

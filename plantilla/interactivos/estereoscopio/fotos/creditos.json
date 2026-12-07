@@ -34,15 +34,23 @@
       "aumento_pantalla": "40× (la barra mide 2 mm; el campo a 40×, 5 mm)",
       "cambios": "convertida a WebP de 1200 px de ancho; se dejó la barra de escala del autor"
     },
-    "moneda-20x": {
-      "titulo": "Moneda de un centavo de Estados Unidos, de cerca",
-      "autor": "Philipleephoto", "autor_corto": "Philipleephoto", "licencia": "CC BY 3.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/3.0",
-      "fuente": "https://commons.wikimedia.org/wiki/File:Penny_(57422582).jpeg",
-      "aumento_pantalla": "20× (la moneda mide 19 mm; se ve poco más de la mitad)",
-      "cambios": "convertida a WebP de 1200 px de ancho",
-      "nota_pantalla": "Es una moneda de Estados Unidos: el diseño de las monedas mexicanas es del Banco de México, que pide autorización para reproducirlo, y no encontramos fotos libres."
+    "nopal-20x": {
+      "titulo": "Gloquidios de nopal (Opuntia) vistos con estereoscópico",
+      "autor": "Rosser1954", "autor_corto": "Rosser1954", "licencia": "CC BY-SA 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Opuntia_cactus_glochids.jpg",
+      "aumento_pantalla": "20× (el autor lo indica; foto de lado, no desde arriba)",
+      "cambios": "convertida a WebP de 900 px de ancho",
+      "nota_pantalla": "La foto está tomada de lado: así se ven los gloquidios de pie sobre la areola."
+    },
+    "nopal-20x-espina": {
+      "titulo": "Espina y gloquidios de nopal (Opuntia) vistos con estereoscópico",
+      "autor": "Rosser1954", "autor_corto": "Rosser1954", "licencia": "CC BY-SA 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Opuntia_cactus_spine_and_glochids.jpg",
+      "aumento_pantalla": "20× (el autor lo indica; foto de lado, no desde arriba)",
+      "cambios": "convertida a WebP de 900 px de ancho"
     }
   },
-  "faltan": "Fotos propias en el estereoscópico de la escuela (a 20× y 40×) de las cuatro muestras; la de la hoja con la misma planta del dibujo; de una moneda mexicana, solo con autorización del Banco de México."
+  "faltan": "Fotos propias en el estereoscópico de la escuela (a 20× y 40×) de las cuatro muestras; la de la hoja con la misma planta del dibujo; la del nopal, desde arriba como en el dibujo."
 }

@@ -28,8 +28,8 @@ async function gesto(x0, y0, dx, dy, ms = 2000) {
   await toque("touchEnd", 0, 0);
 }
 const barrido = (campo, centro, amp) => ev(`new Promise((ok) => { const t0 = performance.now(); const f = (t) => { const e = t - t0; if (e > 2000) { __estereo.E.${campo} = ${centro}; __estereo.cambio(); ok(); return; } __estereo.E.${campo} = ${centro} + Math.sin(e / 2000 * Math.PI * 2) * ${amp}; __estereo.cambio(); requestAnimationFrame(f); }; requestAnimationFrame(f); })`);
-const Z = { hormiga: 1.35, hoja: 0.55, chia: 0.85, moneda: 1.9 };
-const LUZ = { hormiga: { luz_arriba: true, placa: "blanca" }, hoja: { luz_abajo: true, placa: "cristal" }, chia: { luz_arriba: true, placa: "negra" }, moneda: { luz_arriba: true, placa: "negra" } };
+const Z = { hormiga: 1.35, hoja: 0.55, chia: 0.85, nopal: 3.9 };
+const LUZ = { hormiga: { luz_arriba: true, placa: "blanca" }, hoja: { luz_abajo: true, placa: "cristal" }, chia: { luz_arriba: true, placa: "negra" }, nopal: { luz_arriba: true, placa: "blanca" } };
 const casos = [];
 for (const m of Object.keys(Z)) for (const a of [2, 4]) casos.push([m, a, LUZ[m]]);
 casos.push(["hoja", 4, { luz_arriba: true, luz_abajo: true, placa: "cristal" }]);

@@ -122,7 +122,7 @@ await foto("cel-luces-prendidas.png");
 await abrir(412, 915, true);
 await evalua("__estereo.abrirOcular()"); await w(600);
 // los cuadros por segundo se miden aparte con GPU real: medir-estereo.mjs (aquí Chrome va por software y no es medida)
-const enfocar = (m) => evalua(`(() => { const z = { hormiga: 1.35, hoja: 0.55, chia: 0.85, moneda: 1.9 }["${m}"]; __estereo.E.altura = 55.4 + z; __estereo.cambio(); return true; })()`);
+const enfocar = (m) => evalua(`(() => { const z = { hormiga: 1.35, hoja: 0.55, chia: 0.85, nopal: 3.9 }["${m}"]; __estereo.E.altura = 55.4 + z; __estereo.cambio(); return true; })()`);
 const escenas = [
   ["hormiga", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 2 }, "hormiga-20x-arriba"],
   ["hormiga", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 4 }, "hormiga-40x-arriba"],
@@ -131,7 +131,8 @@ const escenas = [
   ["hoja", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 4 }, "hoja-40x-arriba"],
   ["chia", { luz_arriba: true, luz_abajo: false, placa: "negra", aumento: 2 }, "chia-20x-negra"],
   ["chia", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 4 }, "chia-40x-blanca"],
-  ["moneda", { luz_arriba: true, luz_abajo: false, placa: "negra", aumento: 2 }, "moneda-20x"],
+  ["nopal", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 2 }, "nopal-20x"],
+  ["nopal", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 4 }, "nopal-40x"],
 ];
 for (const [m, o, nombre] of escenas) {
   await evalua(`__estereo.ponerMuestra("${m}")`);

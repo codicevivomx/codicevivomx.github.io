@@ -11,8 +11,8 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF } from "../microscopio-demo/npr.js";
-import { sonar, alternarSonido, sonidoActivo, vibrar, luzLED } from "../microscopio-demo/sonido.js";
+import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF } from "../kit/npr.js";
+import { sonar, alternarSonido, sonidoActivo, vibrar, luzLED } from "../kit/sonido.js";
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
 import { crearGuiame } from "../kit/guiame.js";
@@ -142,7 +142,7 @@ function prepararModelo(raiz) {
   muestra3d.position.set(0, 0.0028, 0);
   ponerMuestra3d();
 }
-const TAM3D = { hormiga: 10, hoja: 26, chia: 18, moneda: 22 };   // mm del dibujo sobre la placa
+const TAM3D = { hormiga: 10, hoja: 26, chia: 18, nopal: 20 };   // mm del dibujo sobre la placa
 function ponerMuestra3d() {
   if (!muestra3d) return;
   const c = document.createElement("canvas"); c.width = c.height = 256;

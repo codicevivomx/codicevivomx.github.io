@@ -108,13 +108,18 @@ def girar(ob, eje, grados, centro=(0, 0, 0)):
     return ob
 
 
+# Peso del .glb (meta < 120 KB): cilindros con el 55 % de los lados pedidos (mín. 16), biseles de cajas en 2 segmentos y
+# toros de 32 × 10. Los grabados no se tocan (gltfpack -si los deshacía).
+LADOS = 0.55
+
+
 def caja(nombre, medidas, centro, mat, bisel=0.18):
-    return aplicar(formas.caja_gordita(nombre, medidas, centro, M[mat], bisel))
+    return aplicar(formas.caja_gordita(nombre, medidas, centro, M[mat], bisel, segmentos=2))
 
 
 def cil(nombre, r, alto, base, mat, bisel=0.18, lados=40):
     """Cilindro vertical (eje Z) con la base en `base`."""
-    return aplicar(formas.cilindro_gordito(nombre, r, alto, base, M[mat], bisel, lados))
+    return aplicar(formas.cilindro_gordito(nombre, r, alto, base, M[mat], bisel, max(16, round(lados * LADOS))))
 
 
 def cil_eje(nombre, r, alto, centro, eje, mat, bisel=0.18, lados=40):
@@ -133,7 +138,7 @@ def cil_eje(nombre, r, alto, centro, eje, mat, bisel=0.18, lados=40):
 
 
 def toro(nombre, R, r, centro, mat):
-    return aplicar(formas.toro(nombre, R, r, centro, M[mat]))
+    return aplicar(formas.toro(nombre, R, r, centro, M[mat], n=32, m=10))
 
 
 def texto(nombre, cuerpo, tam, centro, mat, gira=None):
@@ -244,7 +249,7 @@ def perilla(lado):
     s = -1 if lado == "izq" else 1
     r, ancho = 15.0 * TOQUE, 11.0 * TOQUE
     x = s * (23 + ancho / 2 + 1.5)
-    estrias = formas.corona_estriada(f"perilla_{lado}", 28, r, r - 1.1, ancho, M["negro"])
+    estrias = formas.corona_estriada(f"perilla_{lado}", 20, r, r - 1.1, ancho, M["negro"])
     obs = [aplicar(o) for o in estrias]
     for o in obs:
         girar(o, "Y", 90 * s)
@@ -273,7 +278,7 @@ cabeza = parte("cabeza", [cuello, caja_prismas, nombre_], (ex, ey, Z_ANILLO), ca
 # selector de objetivos 2×/4×: tambor que gira 180° sobre el eje vertical (anillo antiderrapante de hule)
 Z_SEL = Z_ANILLO - 12
 tambor = cil("selector_tambor", 30.0, 16, (ex, ey, Z_SEL - 16), "crema", 0.2, 64)
-hule = [aplicar(o) for o in formas.corona_estriada("selector_hule", 48, 31.4, 30.4, 9, M["hule"])]
+hule = [aplicar(o) for o in formas.corona_estriada("selector_hule", 28, 31.4, 30.4, 9, M["hule"])]
 for o in hule:
     o.data.transform(Matrix.Translation(Vector((ex, ey, Z_SEL - 13.5))))
 lentes = [cil(f"selector_lente{i}", 6.5, 0.8, (ex + sx * 11, ey + 0, Z_SEL - 16.4), "lente", 0.3) for i, sx in enumerate((-1, 1))]
@@ -302,7 +307,7 @@ def tubo(lado):
     vidrio = cil_eje(f"ocular_lente_{lado}", 9.5, 0.6, b + DIR * 34.8, DIR, "lente", 0.3, 32)
     oc = parte(f"ocular_{lado}", [cuerpo_oc, copa, vidrio], b, t)
     if lado == "izq":
-        estr = [aplicar(o) for o in formas.corona_estriada("dioptria", 36, 14.6, 13.8, 7, M["negro"])]
+        estr = [aplicar(o) for o in formas.corona_estriada("dioptria", 24, 14.6, 13.8, 7, M["negro"])]
         q = Vector((0, 0, 1)).rotation_difference(DIR).to_matrix().to_4x4()
         for o in estr:
             o.data.transform(Matrix.Translation(b + DIR * 1.0) @ q)

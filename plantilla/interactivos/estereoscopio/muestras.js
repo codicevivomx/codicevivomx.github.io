@@ -179,40 +179,65 @@ function chia(ctx, modo) {
   }
 }
 
-// ---------------------------------------------------------------- moneda (21 mm, como la de $1): relieve, rayones y polvo
-const MONEDA = (() => {
-  const r = azar(41), rayones = [], polvo = [];
-  for (let i = 0; i < 90; i++) { const a = r() * TAU, k = Math.sqrt(r()) * 9.5, l = 0.4 + r() * 3; rayones.push([Math.cos(a) * k, Math.sin(a) * k, r() * TAU, l, 0.012 + r() * 0.03]); }
-  for (let i = 0; i < 60; i++) { const a = r() * TAU, k = Math.sqrt(r()) * 10; polvo.push([Math.cos(a) * k, Math.sin(a) * k, 0.03 + r() * 0.08]); }
-  return { rayones, polvo, R: 10.5 };
-})();
-function relieve(ctx, dibujar) {                    // luz de arriba a la izquierda: brillo arriba-izquierda, sombra abajo-derecha
-  ctx.save(); ctx.translate(0.07, 0.07); ctx.fillStyle = ctx.strokeStyle = "rgba(60,38,10,.75)"; dibujar(); ctx.restore();
-  ctx.save(); ctx.translate(-0.05, -0.05); ctx.fillStyle = ctx.strokeStyle = "rgba(255,240,200,.85)"; dibujar(); ctx.restore();
-  ctx.fillStyle = ctx.strokeStyle = "#b8904f"; dibujar();
-}
-function moneda(ctx, modo) {
-  const R = MONEDA.R;
-  if (modo === "trasluz") { ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fillStyle = "#000"; ctx.fill(); return; }
-  const g = ctx.createRadialGradient(-4, -5, 1, 0, 0, R);
-  g.addColorStop(0, "#d9b679"); g.addColorStop(0.7, "#a9813f"); g.addColorStop(1, "#7a5a26");
-  ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fillStyle = g; ctx.fill();
-  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.clip();
-  relieve(ctx, () => { ctx.lineWidth = 0.55; ctx.beginPath(); ctx.arc(0, 0, R - 0.45, 0, TAU); ctx.stroke(); });          // canto
-  relieve(ctx, () => { for (let k = 0; k < 72; k++) { const a = k / 72 * TAU; ctx.beginPath(); ctx.arc(Math.cos(a) * 8.9, Math.sin(a) * 8.9, 0.16, 0, TAU); ctx.fill(); } });   // gráfila de puntos
-  relieve(ctx, () => {                                                                                                   // el número y el signo
-    ctx.font = "bold 8.5px Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("1", 0.9, -0.2);
-    ctx.font = "bold 4.2px Georgia, serif"; ctx.fillText("$", -2.6, -1.6);
-    ctx.font = "bold 1.5px Georgia, serif"; ctx.fillText("2023", 0, 5.6);
-  });
-  ctx.lineCap = "round";
-  for (const [x, y, a, l, w] of MONEDA.rayones) {                                                                       // rayones del uso
-    ctx.strokeStyle = "rgba(255,245,215,.35)"; ctx.lineWidth = w;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
+// ---------------------------------------------------------------- espina de nopal (Opuntia): trozo de penca de 3 mm con su areola
+// La areola es un cojincito de fieltro café; de ella salen una espina larga (≈ 9 mm) y un manojo de gloquidios: espinitas de
+// 1 a 3 mm, muy finas, con ganchitos hacia atrás (a 40× se ven), que se sueltan y se quedan en la piel. Alrededor, la piel
+// verde con puntitos (estomas). Capa 0: la piel (3.0 mm); capa 1: areola, gloquidios y espina (3.9 mm).
+const NOPAL = (() => {
+  const r = azar(53), areolas = [[0, 0, 1.25], [-6.2, 5.4, 1.1], [6.6, -5.0, 1.15]], glo = [], puntos = [];
+  for (const [ax, ay, ar] of areolas) {
+    const n = ax === 0 ? 46 : 30;
+    for (let k = 0; k < n; k++) {
+      const a = r() * TAU, d = Math.sqrt(r()) * ar * 0.8, l = 0.9 + r() * 2.1;
+      glo.push({ x: ax + Math.cos(a) * d, y: ay + Math.sin(a) * d, a: a + (r() - 0.5) * 0.9, l, w: 0.035 + r() * 0.025, c: r() < 0.5 ? "#d8c27a" : "#c9a95c" });
+    }
   }
-  for (const [x, y, rr] of MONEDA.polvo) { ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.fillStyle = "rgba(70,55,35,.6)"; ctx.fill(); }
-  ctx.restore();
-  ctx.beginPath(); ctx.arc(0.25, 0.3, R, 0, TAU); ctx.strokeStyle = "rgba(0,0,0,.25)"; ctx.lineWidth = 0.3; ctx.stroke();   // sombra en la placa
+  for (let k = 0; k < 900; k++) puntos.push([(r() - 0.5) * 26, (r() - 0.5) * 22, 0.05 + r() * 0.05]);
+  return { areolas, glo, puntos, espina: { x: 0.2, y: -0.1, a: -0.62, l: 9.2, w: 0.28 } };
+})();
+function gloquidio(ctx, g, ganchos) {
+  const ex = g.x + Math.cos(g.a) * g.l, ey = g.y + Math.sin(g.a) * g.l;
+  ctx.strokeStyle = g.c; ctx.lineWidth = g.w;
+  ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.lineTo(ex, ey); ctx.stroke();
+  if (!ganchos) return;
+  ctx.lineWidth = g.w * 0.45;                                    // ganchitos hacia atrás (hacia la areola), a lo largo de la punta
+  for (let t = 0.45; t < 0.98; t += 0.09) {
+    const px = g.x + Math.cos(g.a) * g.l * t, py = g.y + Math.sin(g.a) * g.l * t, lado = (t * 100) % 2 < 1 ? 1 : -1;
+    const ga = g.a + Math.PI - lado * 0.5;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(ga) * 0.07, py + Math.sin(ga) * 0.07); ctx.stroke();
+  }
+}
+function nopal(ctx, modo, capa) {
+  const W = 13, H = 11;                                          // el trozo de penca (opaco: 3 mm de grueso)
+  if (modo === "trasluz") { if (capa === 0) { ctx.fillStyle = "#000"; ctx.fillRect(-W, -H, W * 2, H * 2); } else { ctx.strokeStyle = "#000"; for (const g of NOPAL.glo) gloquidio(ctx, { ...g, c: "#000" }, false); } return; }
+  ctx.lineCap = "round";
+  if (capa === 0) {
+    const g = ctx.createLinearGradient(-W, -H, W, H);
+    g.addColorStop(0, "#7fa14e"); g.addColorStop(1, "#5d8338");
+    ctx.fillStyle = g; ctx.fillRect(-W, -H, W * 2, H * 2);
+    ctx.fillStyle = "rgba(225,235,200,.55)";                    // estomas y ceras: puntitos claros
+    for (const [x, y, rr] of NOPAL.puntos) { ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.fill(); }
+    for (const [ax, ay, ar] of NOPAL.areolas) {                  // la piel se hunde un poco alrededor de cada areola
+      const h = ctx.createRadialGradient(ax, ay, ar * 0.8, ax, ay, ar * 2.2);
+      h.addColorStop(0, "rgba(40,60,20,.35)"); h.addColorStop(1, "rgba(40,60,20,0)");
+      ctx.fillStyle = h; ctx.beginPath(); ctx.arc(ax, ay, ar * 2.2, 0, TAU); ctx.fill();
+    }
+    return;
+  }
+  for (const [ax, ay, ar] of NOPAL.areolas) {                    // la areola: fieltro café con pelusa
+    ctx.beginPath(); ctx.arc(ax + 0.12, ay + 0.14, ar, 0, TAU); ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fill();
+    const f = ctx.createRadialGradient(ax - ar * 0.3, ay - ar * 0.3, 0.1, ax, ay, ar);
+    f.addColorStop(0, "#d9b98a"); f.addColorStop(1, "#9c7748");
+    ctx.beginPath(); ctx.arc(ax, ay, ar, 0, TAU); ctx.fillStyle = f; ctx.fill();
+  }
+  for (const g of NOPAL.glo) gloquidio(ctx, g, true);
+  const e = NOPAL.espina, ex = e.x + Math.cos(e.a) * e.l, ey = e.y + Math.sin(e.a) * e.l, nx = -Math.sin(e.a), ny = Math.cos(e.a);
+  ctx.beginPath(); ctx.moveTo(e.x + nx * e.w + 0.25, e.y + ny * e.w + 0.3); ctx.lineTo(ex + 0.25, ey + 0.3); ctx.lineTo(e.x - nx * e.w + 0.25, e.y - ny * e.w + 0.3);
+  ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.fill();                  // sombra de la espina
+  ctx.beginPath(); ctx.moveTo(e.x + nx * e.w, e.y + ny * e.w); ctx.lineTo(ex, ey); ctx.lineTo(e.x - nx * e.w, e.y - ny * e.w); ctx.closePath();
+  const ge = ctx.createLinearGradient(e.x + nx * e.w, e.y + ny * e.w, e.x - nx * e.w, e.y - ny * e.w);
+  ge.addColorStop(0, "#f4efe0"); ge.addColorStop(1, "#b9b19a");
+  ctx.fillStyle = ge; ctx.fill();
 }
 
 // ---------------------------------------------------------------- catálogo
@@ -228,14 +253,14 @@ export const MUESTRAS = {
   chia: { nombre: "Semillas de chía", corto: "Chía", opaca: true, alto: 0.9, limite: 6, capas: [0.85], pintar: chia,
     ve: ["Varias semillas ovaladas, jaspeadas de café, gris y blanco.", "Una semilla: el jaspeado y el puntito claro de un extremo (el hilo)."],
     luz: "arriba", placa: "blanca" },
-  moneda: { nombre: "Moneda (de cerca)", corto: "Moneda", opaca: true, alto: 1.9, limite: 8, capas: [1.9], pintar: moneda,
-    ve: ["El número en relieve, la gráfila de puntos y los rayones del uso.", "Los rayones y el polvo entre el relieve; a 40× solo cabe parte del número."],
-    luz: "arriba", placa: "negra" },
+  nopal: { nombre: "Espina de nopal (areola)", corto: "Nopal", opaca: true, alto: 3.9, limite: 7, capas: [3.0, 3.9], pintar: nopal,
+    ve: ["La areola: un cojincito café con un manojo de gloquidios (espinitas finas) y una espina larga; alrededor, la piel verde con puntitos.", "Los gloquidios uno por uno, con ganchitos hacia atrás (por eso se quedan en la piel); la piel de abajo queda borrosa."],
+    luz: "arriba", placa: "blanca" },
 };
 
 // dibuja la capa k de la muestra (ctx ya en mm, con el origen en el centro de la muestra)
 export function pintarCapa(ctx, id, modo, k) {
   const m = MUESTRAS[id];
-  if (id === "hormiga" || id === "hoja") m.pintar(ctx, modo, k);
+  if (id === "hormiga" || id === "hoja" || id === "nopal") m.pintar(ctx, modo, k);
   else m.pintar(ctx, modo);
 }

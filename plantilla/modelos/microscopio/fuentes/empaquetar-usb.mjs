@@ -20,7 +20,7 @@ if (existsSync(SALIDA)) {                  // solo se reemplaza un paquete anter
 }
 mkdirSync(SALIDA, { recursive: true });
 // la demo y el kit común van lado a lado, con los mismos nombres que en el repo: la página pide ../kit/ y el kit pide
-// ../microscopio-demo/npr.js; el servidor sirve la carpeta del paquete completa
+// ../microscopio-demo/fuentes/ (tema.css); el servidor sirve la carpeta del paquete completa
 cpSync(DEMO, join(SALIDA, "microscopio-demo"), { recursive: true });
 cpSync(join(DEMO, "..", "kit"), join(SALIDA, "kit"), { recursive: true });
 

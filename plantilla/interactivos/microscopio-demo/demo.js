@@ -11,7 +11,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto, ponerPlanos, versionPlanos, cargarDibujo } from "./celulas.js";
 import { CampoRapido } from "./campo.js";
 import * as TEX from "./texturas.js";
-import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "./npr.js";
+import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "../kit/npr.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPrueba } from "../kit/prueba.js";
 import { crearGuiame } from "../kit/guiame.js";
@@ -25,7 +25,7 @@ const MODELO = "microscopio-detalle.glb";
 // arranque ligero: el modelo empieza a bajar en cuanto carga la página (mientras se lee la portada), no al tocar «Empezar»
 const modeloPrevio = fetch(MODELO).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))));
 modeloPrevio.catch(() => {});
-import { alternarSonido, sonidoActivo, sonar, luzLED, vibrar } from "./sonido.js";
+import { alternarSonido, sonidoActivo, sonar, luzLED, vibrar } from "../kit/sonido.js";
 
 const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(Math.max(v, a), b);

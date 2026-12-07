@@ -127,7 +127,7 @@ tres (lo que de verdad se repitió). El microscopio ya corre sobre el kit (misma
 |---|---|---|
 | Modelo | `plantilla/modelos/<id>/fuentes/modelar.py` → `<id>.glb` | Blender por código; nodos `<prefijo>_<parte>` con el pivote en su eje; materiales simples con extras `cv_tipo`, `cv_hex`, `cv_gris` (los pinta `npr.js`) |
 | Datos | `plantilla/interactivos/<id>/<id>.json` | la forma de `plantilla/datos-instrumentos/` (carril C, su `README.md`): partes, controles, guía, cuidado, errores, resultado, prueba, niveles, evidencia, fuentes |
-| Página | `index.html` + `<id>.js` + `<id>.css` | la cáscara común (`../microscopio-demo/demo.css`, `tema.css`, `tema.js`) con los mismos ids; el JS conecta modelo, datos y kit, y hace lo propio del instrumento (física, vista por el ocular, sonidos) |
+| Página | `index.html` + `<id>.js` + `<id>.css` | la cáscara común (`../kit/demo.css`, `tema.css`, `tema.js`) con los mismos ids; el JS conecta modelo, datos y kit, y hace lo propio del instrumento (física, vista por el ocular, sonidos) |
 | Pruebas | `plantilla/modelos/<id>/fuentes/captura-<id>.mjs`, `medir-<id>.mjs` | toques reales, Guíame completa, prueba, reto, evidencia; cps con GPU real y CPU ×4 |
 
 ### Los módulos del kit
@@ -142,9 +142,15 @@ tres (lo que de verdad se repitió). El microscopio ya corre sobre el kit (misma
 | `evidencia.js` | `crearSesion(clave, idsDeErrores)` (localStorage, sin datos personales) → pasos, error(id), pregunta, examen, reto; `filasResumen` + `llenarResumen` | `resumen`, `resumen-lista` |
 | `perillas.js` | `crearPerilla(contenedor, { id, nombre, aria, continua }, { activo, mover(id, u), tocar? })`: arrastre vertical o en círculo, rueda, teclado (flechas, Enter); `girarPerilla(el, grados, valor, texto)` | un contenedor (p. ej. `consola`) |
 
-Siguen en `microscopio-demo/` y se importan de ahí (moverlos es borrar archivos: pedido pendiente a Gato):
-`npr.js` (materiales, contorno, realce), `sonido.js` (sonar, alternarSonido, vibrar, luzLED), `tema.css`, `tema.js` y
-`demo.css` (la cáscara: portada, barra, vistas, ficha, Guíame, prueba, resumen, ocular).
+También en `kit/` (desde el 7 dic, con OK de Gato):
+- `npr.js`: materiales, contorno y realce;
+- `sonido.js`: sonar, alternarSonido, vibrar y luzLED;
+- `tema.css`: fuente, paleta y estilos A/B. La fuente sigue en `microscopio-demo/fuentes/`;
+- `tema.js`;
+- `demo.css`: la cáscara (portada, barra, vistas, ficha, Guíame, prueba, resumen, ocular).
+
+`microscopio-demo/npr.js` quedó como reenvío de una línea para `plantilla/biblioteca/direcciones/giro.js`, del carril B.
+Se borra cuando B cambie su import.
 
 ### Pasos para uno nuevo
 
