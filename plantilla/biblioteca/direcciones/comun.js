@@ -13,7 +13,7 @@ export const ICONOS = {
   "Química": '<path d="M8 3h4M8.5 3v5L4 16a1 1 0 0 0 .9 1.5h10.2A1 1 0 0 0 16 16l-4.5-8V3"/><path d="M6.3 13h7.4"/>',
   microscopio: '<path d="M11 3l3 1.5-3.5 7-3-1.5z"/><path d="M9 11.5l-1 2M5 17h10M7 17c0-2 1-3.5 3-3.5 2.5 0 4-1.5 4-4"/>',
   "microscopio-estereoscopico": '<path d="M6 3h3v5H6zM11 3h3v5h-3z"/><path d="M7.5 8v2.5h5V8M10 10.5V13M5 17h10M8 13h4v4H8z"/>',
-  "laminillas-nuevas": '<rect x="2.5" y="7" width="15" height="6" rx="1"/><circle cx="10" cy="10" r="1.8"/><path d="M5 7V5.5M15 7V5.5"/>',
+  "aceite-inmersion": '<path d="M10 2.5C7.5 6.5 5 9.2 5 12.3a5 5 0 0 0 10 0C15 9.2 12.5 6.5 10 2.5Z"/><path d="M7.8 13a2.3 2.3 0 0 0 2.2 2.2"/>',
   cronometro: '<circle cx="10" cy="11.5" r="6"/><path d="M10 11.5V8M8 2.5h4M10 2.5v3M15 6l1.3-1.3"/>',
   altimetro: '<circle cx="10" cy="10" r="7"/><path d="M10 10l3.5-3.5M10 4v1.5M16 10h-1.5M4 10h1.5"/>',
   "caida-libre": '<path d="M4 8a6 4.5 0 0 1 12 0z"/><path d="M4 8l6 6 6-6M10 8v6"/><circle cx="10" cy="16" r="1.5"/>',

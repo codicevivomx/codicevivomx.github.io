@@ -78,9 +78,9 @@
             { "pagina": 65, "texto": "Formula preguntas y contrasta explicaciones acerca de la manipulación genética; comparte sus hallazgos respecto de sus beneficios y riesgos en los ámbitos de la salud y el medio ambiente; participa en debates en los que defiende su postura." }
           ],
           "piezas": [
-            { "id": "microscopio", "tipo": "principal", "procesos": [2], "como": "Se maneja un microscopio óptico como el real (luz, enfoque y revólver de 4× a 100×) y se observan por el ocular células de cebolla, mejilla, hoja y raíz, y diatomeas." },
+            { "id": "microscopio", "tipo": "principal", "procesos": [2], "como": "Se maneja un microscopio óptico como el real (luz, enfoque y revólver de 4× a 100×) y se observan 9 laminillas, de células de cebolla a bacterias del yogur." },
             { "id": "microscopio-estereoscopico", "tipo": "principal", "procesos": [], "como": "Se maneja un estereoscópico escolar (dos luces, 20× y 40×) y se observan enteras y en relieve una hormiga, una hoja, semillas de chía y una espina de nopal." },
-            { "id": "laminillas-nuevas", "tipo": "principal", "procesos": [], "como": "Sumará más muestras al microscopio, cada una con su dibujo, su vista realista y su foto real." }
+            { "id": "aceite-inmersion", "tipo": "principal", "procesos": [], "como": "Enseñará a poner la gota de aceite para usar el objetivo de 100× y ver bacterias y células con nitidez." }
           ] },
         { "id": "bio-9", "pagina": 65,
           "contenido": "Las vacunas: su relevancia en el control de algunas enfermedades infecciosas.",
@@ -113,7 +113,7 @@
           "piezas": [
             { "id": "cronometro", "tipo": "principal", "procesos": [3], "como": "Se arrancará, detendrá y leerá como un cronómetro de bolsillo: un instrumento de medición del tiempo." },
             { "id": "altimetro", "tipo": "principal", "procesos": [3], "como": "Se leerá la altura en la carátula, como lo hace un paracaidista: un instrumento de medición de la altura." },
-            { "id": "balanza", "tipo": "apoyo", "procesos": [3], "como": "Otro instrumento de medición: se calibrará, tarará y pesará como en el laboratorio." },
+            { "id": "balanza", "tipo": "apoyo", "procesos": [3], "como": "Otro instrumento de medición: se ajusta el cero y se pesa sumando sus tres brazos, como en el laboratorio." },
             { "id": "probeta", "tipo": "apoyo", "procesos": [3], "como": "Otro instrumento de medición: se medirán volúmenes leyendo el menisco." }
           ] },
         { "id": "fis-3", "pagina": 66,
@@ -224,7 +224,7 @@
             { "pagina": 69, "texto": "Reconoce la importancia del uso de instrumentos de medición para identificar y diferenciar propiedades de sustancias y materiales cotidianos." }
           ],
           "piezas": [
-            { "id": "balanza", "tipo": "principal", "procesos": [2], "como": "Se calibrará, tarará y pesarán sustancias como en el laboratorio: la masa, una propiedad extensiva." },
+            { "id": "balanza", "tipo": "principal", "procesos": [2], "como": "Se ajusta el cero, se mueven las tres pesas y se pesan monedas, una piedra y sal como en el laboratorio: la masa, una propiedad extensiva." },
             { "id": "probeta", "tipo": "principal", "procesos": [2], "como": "Se medirán volúmenes leyendo el menisco a la altura de los ojos: el volumen, una propiedad extensiva." }
           ] },
         { "id": "qui-3", "pagina": 69,

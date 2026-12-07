@@ -49,9 +49,8 @@ Nada del contenido queda fuera; conviene cerrar en clase discutiendo por qué to
 
 ## Piezas del catálogo que aprovecha
 
-- **El microscopio.** Con él se observa la estructura de los organismos pequeños.
+- **El microscopio.** Con él y sus laminillas se observa la estructura de los organismos pequeños.
 - **Microscopio estereoscópico.** Con él se observan enteros los insectos, hojas y semillas.
-- **Laminillas nuevas.** Aportan las muestras que se clasifican.
 
 ## Evidencia para el piloto
 

@@ -20,6 +20,25 @@
         "Elegir la luz de arriba o la de abajo según la muestra.",
         "Explicar para qué sirve el estereoscópico y en qué se diferencia del microscopio óptico."
       ] },
+    "balanza": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro maneja la balanza y el grupo le dice qué pesa mover y cuándo el fiel quedó en cero." },
+        { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (13 pasos) a su ritmo, antes de usar la balanza real." },
+        { "modo": "En parejas", "texto": "Uno pesa y otro anota la masa; luego cambian y comparan sus lecturas." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿pesan lo mismo una moneda de $10 y una de $5? ¿Cómo lo sabrías a la décima de gramo?",
+        "(10 min) «Guíame»: partes de la balanza, cómo se carga de la base, las tres pesas en cero y el cero ajustado con la perilla.",
+        "(15 min) Pesar las monedas y la piedra moviendo las pesas de la más grande a la más fina, y anotar cada masa sumando los tres brazos.",
+        "(10 min) Retos: pesar la moneda de $10, y dejar lista una balanza que alguien movió antes de pesar la piedra.",
+        "(10 min) Puesta en común: la masa como propiedad extensiva y qué cambia la lectura (el cero sin ajustar, un objeto caliente, leer con el fiel en movimiento)."
+      ],
+      "logros": [
+        "Nombrar las partes de la balanza granataria y para qué sirve cada una.",
+        "Ajustar el cero antes de pesar.",
+        "Pesar un sólido moviendo las pesas de la mayor a la menor y leer la masa a la décima de gramo.",
+        "Explicar por qué la masa es una propiedad extensiva."
+      ] },
     "biologia-bio-1": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyectado", "texto": "El maestro arma las dos vías con lo que el grupo le dicta y lanza la carrera de señales." },
