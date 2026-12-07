@@ -49,6 +49,9 @@ def iniciar():
     sc, suelo, _ = revision.escena_prueba()
     suelo.hide_render = True
     npr.preparar_eevee()
+    sol = bpy.data.lights.get("sol_tarde")
+    if sol:
+        sol.angle = math.radians(9)               # sombra de orilla suave (el sol del kit es de orilla dura)
     M.clear()
     PARTES.clear()
     CONTORNO.clear()
@@ -333,7 +336,9 @@ def armar(raiz_nombre):
 def mesa(hx="C59A6B", r=0.6):
     me = bpy.data.meshes.new("mesa")
     me.from_pydata([(-r, -r, 0), (r, -r, 0), (r, r, 0), (-r, r, 0)], [], [(0, 1, 2, 3)])
-    me.materials.append(npr.material_toon("mesa_toon", hx))
+    # mesa de revisión: sombra suave y del mismo tono de la madera (sin el giro a rojo saturado del toon por defecto)
+    me.materials.append(npr.material_toon("mesa_toon", hx, sombra=0.68, giro_sombra=0.0, sat_sombra=1.0, suave=0.12, temblor=0.02,
+                                          borde=0.0, papel=0.5))
     ob = bpy.data.objects.new("mesa", me)
     sc.collection.objects.link(ob)
     return ob

@@ -198,19 +198,24 @@ def jinete(clave, ancho, t_frente, t_atras, z_atras):
     z_arriba = z_puente + 0.0032
     pts = [(-yi - t_frente, z_frente), (-yi, z_frente), (-yi, z_puente), (yi, z_puente), (yi, z_atras), (yi + t_atras, z_atras),
            (yi + t_atras, z_arriba), (-yi - t_frente, z_arriba)]
-    ob = formas.prisma_gordito("jinete_" + clave, pts, -ancho / 2, ancho / 2, M["negro"], bisel=0)
+    ob = formas.prisma_gordito("jinete_" + clave, pts, -ancho / 2, ancho / 2, M["cromo"], bisel=0)
     ob.data.transform(Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))))     # (y, z, x) → (x, y, z)
     formas.biselar(ob, 0.0007, 2)
     obs = [ob]
     if BRAZOS[clave][5]:
         obs.append(prisma_xz("cuna_" + clave, [(-0.0007, z_puente + 0.0004), (0.0, H_B / 2 - 0.0011), (0.0007, z_puente + 0.0004)],
-                             -T_B / 2, T_B / 2, M["negro"]))
-    # flecha índice impresa en la mejilla delantera (apunta a la raya que se lee) y su línea
+                             -T_B / 2, T_B / 2, M["cromo"]))
+    # placa índice impresa en la mejilla delantera (blanca, con la flecha negra que apunta a la raya que se lee):
+    # lo impreso se lee desde cualquier ángulo aunque la pesa sea de metal pulido
     yq = -yi - t_frente - 0.00012
-    a = min(0.0026, ancho * 0.22)
-    obs.append(c.cuadros("flecha_" + clave, [((0, yq, z_frente + 0.0004), (a, yq, z_frente + 0.0034), (0, yq, z_frente + 0.0034), (-a, yq, z_frente + 0.0034)),
-                                             ((-0.00025, yq, z_frente + 0.0034), (0.00025, yq, z_frente + 0.0034),
-                                              (0.00025, yq, z_arriba - 0.0008), (-0.00025, yq, z_arriba - 0.0008))], M["grabado_blanco"]))
+    a = min(0.0024, ancho * 0.2)
+    mx = ancho / 2 - 0.0011
+    obs.append(c.cuadros("placa_" + clave, [((-mx, yq, z_frente + 0.0007), (mx, yq, z_frente + 0.0007), (mx, yq, z_arriba - 0.0010),
+                                             (-mx, yq, z_arriba - 0.0010))], M["grabado_blanco"]))
+    yq -= 0.00008
+    obs.append(c.cuadros("flecha_" + clave, [((0, yq, z_frente + 0.0010), (a, yq, z_frente + 0.0036), (0, yq, z_frente + 0.0036), (-a, yq, z_frente + 0.0036)),
+                                             ((-0.00025, yq, z_frente + 0.0036), (0.00025, yq, z_frente + 0.0036),
+                                              (0.00025, yq, z_arriba - 0.0016), (-0.00025, yq, z_arriba - 0.0016))], M["grabado_negro"]))
     for o in obs:
         o.matrix_world = marco_brazo(clave) @ Matrix.Translation((XS0, 0, 0))
     nombre = "balanza_jinete_" + clave
