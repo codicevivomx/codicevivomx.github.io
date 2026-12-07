@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { materialNPR, contorno, uSolVista } from "../../interactivos/microscopio-demo/npr.js";
+import { materialNPR, contorno, uSolVista } from "../../interactivos/kit/npr.js";
 
 const SOL = new THREE.Vector3(-0.5, 0.78, 0.55).normalize();   // la misma luz de la demo
 

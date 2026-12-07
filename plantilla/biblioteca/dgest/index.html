@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<!-- Presentación para la DGEST: el problema, la solución, la alineación con la SEP, el plan, lo que hay para maestros y
+     el piloto. Todos los números salen de ../curriculo.json y ../catalogo.json (los calcula dgest.js);
+     lo que aún no se sabe va marcado «[dato por confirmar]» o «[por definir]», sin cifras inventadas. Las cifras del
+     problema son oficiales y van escritas aquí con su fuente, año y enlace (nota «Fuentes», al pie); el nombre de la
+     marca también va escrito aquí (dgest.js lo iguala al del catálogo). El QR de la hoja impresa es qr-microscopio.svg
+     (lo genera pruebas/qr-dgest.mjs).
+     No está enlazada desde ninguna página pública: solo existe por su dirección. Imprimible en carta. -->
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex, nofollow">
+<title>Presentación para la DGEST</title>
+<meta name="description" content="Instrumentos de laboratorio de secundaria en el celular: el problema, la solución, su alineación con el programa de la SEP y el plan.">
+<link rel="icon" href="../icono-amoxtli.png" type="image/png">
+<link rel="preload" href="../../../assets/fuentes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../assets/fuentes/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../biblioteca.css">
+<link rel="stylesheet" href="dgest.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<header class="barra" data-tono="claro">
+  <div class="barra-in ancho">
+    <a class="marca" href="../"><span data-marca>Amoxtli</span></a>
+    <span class="barra-dato">Presentación</span>
+  </div>
+</header>
+
+<main id="contenido" class="dg ancho">
+  <header class="dg-cabeza">
+    <p class="dg-linea">Presentación para la DGEST</p>
+    <h1><span data-marca>Amoxtli</span>: instrumentos de laboratorio en el celular para secundarias públicas</h1>
+    <p class="dg-autoria">Proyecto desarrollado por un alumno de secundaria <span class="dg-pendiente">[nombre y escuela por definir]</span></p>
+    <p class="dg-resumen" id="d-resumen" role="status"></p>
+  </header>
+
+  <section class="dg-seccion" id="problema" aria-labelledby="t-problema">
+    <div class="dg-seccion-cabeza"><span class="dg-num" aria-hidden="true">1</span><h2 id="t-problema">El problema</h2></div>
+    <div class="dg-cuerpo">
+      <p class="dg-idea">Casi todas las secundarias técnicas tienen laboratorio. El reto es aprovecharlo.</p>
+      <p id="d-experimentar"></p>
+      <p>En las secundarias técnicas el laboratorio casi siempre existe. Lo que falta saber es si el equipo alcanza y cuánto tiempo de práctica tiene cada alumno; de eso no hay cifras oficiales para secundaria.</p>
+      <dl class="dg-datos" id="d-problema-datos">
+        <div>
+          <dt>Secundarias técnicas sin laboratorio de ciencias</dt>
+          <dd><b class="dg-cifra">8.8 %</b></dd>
+          <dd class="dg-detalle">Es la proporción más baja entre las secundarias públicas: generales, 15.9 %; telesecundarias, 30.7 %; todas las secundarias públicas, 24.0 %. Datos de 2013 (censo de escuelas CEMABE y Formato 911 del inicio del ciclo 2013-2014), publicados por el INEE en 2018. Es el dato nacional más reciente que se encontró. <a class="dg-llamada" href="#fuente-1" aria-label="Fuente 1">[1]</a></dd>
+        </div>
+        <div>
+          <dt>Laboratorios con equipo insuficiente</dt>
+          <dd><span class="dg-pendiente">[dato por confirmar]</span></dd>
+          <dd class="dg-detalle">No se encontró una cifra oficial para secundarias. El dato más cercano es de PISA 2015 y mide estudiantes de 15 años, no escuelas secundarias: <b>36 %</b> asiste a escuelas cuyo director declara que hay suficiente material de laboratorio para usarlo con regularidad en todas las clases (promedio de la OCDE: 66 %), y <b>50 %</b>, a escuelas cuyo director dice que el material para actividades prácticas de ciencias está en buen estado (OCDE: 78 %). <a class="dg-llamada" href="#fuente-2" aria-label="Fuente 2">[2]</a></dd>
+        </div>
+        <div>
+          <dt>Alumnos por instrumento y tiempo de práctica por alumno</dt>
+          <dd><span class="dg-pendiente">[dato por confirmar]</span></dd>
+          <dd class="dg-detalle">No se encontró una cifra nacional oficial.</dd>
+        </div>
+      </dl>
+      <p class="dg-nota">Cada cifra lleva su fuente, año y enlace en la nota «Fuentes», al pie. Donde no hay dato oficial, se dice; no se presentan estimaciones.</p>
+    </div>
+  </section>
+
+  <section class="dg-seccion" id="solucion" aria-labelledby="t-solucion">
+    <div class="dg-seccion-cabeza"><span class="dg-num" aria-hidden="true">2</span><h2 id="t-solucion">La solución</h2></div>
+    <div class="dg-cuerpo">
+      <p class="dg-idea">No sustituye al laboratorio: lo aprovecha mejor.</p>
+      <ul class="dg-puntos">
+        <li><b>Llega sabiendo usarlo.</b> Antes de la práctica, el alumno maneja el instrumento en su celular: los mismos pasos y los mismos errores, con sus consecuencias. Se espera menos equipo roto y menos tiempo perdido en la sesión; es lo que el piloto debe medir.</li>
+        <li><b>Practica en casa, sin límite.</b> Puede repetir cuantas veces quiera; no depende del horario del laboratorio ni de cuántos instrumentos haya.</li>
+        <li><b>Como los reales.</b> El alumno gira las perillas, enfoca y lee con el dedo, en el mismo orden que en el laboratorio.</li>
+        <li><b>En el celular.</b> Se abren en el navegador; no se instala nada.</li>
+        <li><b>Sin registro.</b> No piden cuenta, correo ni datos del alumno. No recaba datos personales de menores.</li>
+        <li><b>Sin internet.</b> El microscopio tiene una versión para USB que se copia a la computadora del aula y funciona sin conexión.</li>
+        <li><b>Con el programa a la vista.</b> Cada instrumento cita el contenido de la SEP que trabaja, con su página.</li>
+      </ul>
+      <p id="d-etapa"><b>Siguiente etapa: telesecundarias.</b> Ahí 30.7 % no tiene laboratorio; en esas escuelas la herramienta sí cubre la falta completa. <a class="dg-llamada" href="#fuente-1" aria-label="Fuente 1">[1]</a></p>
+      <div id="d-listos"></div>
+      <figure class="dg-qr">
+        <img src="qr-microscopio.svg" alt="Código QR que abre el microscopio" width="180" height="180" decoding="async">
+        <figcaption><b>Pruébelo en 30 segundos.</b> Apunte la cámara del celular a este código: abre el microscopio. <span class="dg-qr-url" id="d-qr-url"></span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="dg-seccion" id="sep" aria-labelledby="t-sep">
+    <div class="dg-seccion-cabeza"><span class="dg-num" aria-hidden="true">3</span><h2 id="t-sep">Alineación con la SEP</h2></div>
+    <div class="dg-cuerpo">
+      <p class="dg-idea" id="d-mapa-resumen"></p>
+      <p id="d-mapa-desglose"></p>
+      <table class="dg-tabla" id="d-materias">
+        <caption>Contenidos por materia</caption>
+        <thead><tr><th scope="col">Materia</th><th scope="col">Contenidos</th><th scope="col">Cubiertos o en camino</th><th scope="col">Sin pieza</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="dg-nota" id="d-definicion">«Cubierto»: ya hay una pieza lista que trabaja el contenido. «En camino»: hay piezas en desarrollo, en diseño o planeadas. «Sin pieza»: todavía no hay.</p>
+      <p class="dg-enlace"><a id="d-mapa" href="../mapa/">Ver el mapa curricular completo</a><span class="dg-url" data-url="../mapa/"></span></p>
+      <p class="dg-nota" id="d-fuente"></p>
+    </div>
+  </section>
+
+  <section class="dg-seccion" id="plan" aria-labelledby="t-plan">
+    <div class="dg-seccion-cabeza"><span class="dg-num" aria-hidden="true">4</span><h2 id="t-plan">Plan</h2></div>
+    <div class="dg-cuerpo">
+      <p class="dg-idea" id="d-plan-resumen"></p>
+      <table class="dg-tabla" id="d-etapas">
+        <caption>Cobertura de los contenidos, por etapa</caption>
+        <thead><tr><th scope="col">Etapa</th><th scope="col">Cubiertos</th><th scope="col">En camino</th><th scope="col">Sin pieza</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <h3 id="d-camino-titulo"></h3>
+      <ul class="dg-camino" id="d-camino"></ul>
+
+      <h3 id="d-propuestas-titulo"></h3>
+      <ol class="dg-propuestas" id="d-propuestas"></ol>
+      <p class="dg-nota" id="d-propuestas-nota"></p>
+    </div>
+  </section>
+
+  <section class="dg-seccion" id="maestros" aria-labelledby="t-maestros">
+    <div class="dg-seccion-cabeza"><span class="dg-num" aria-hidden="true">5</span><h2 id="t-maestros">Para maestros</h2></div>
+    <div class="dg-cuerpo">
+      <p class="dg-idea">Una ficha docente por instrumento, lista para imprimir.</p>
+      <p>Cada ficha cabe en una hoja carta: el aprendizaje de la SEP con su página, cómo usar el instrumento en clase, una actividad paso a paso y qué deben poder hacer los alumnos al final.</p>
+      <div id="d-fichas"></div>
+      <p class="dg-enlace dg-borradores"><a id="d-borradores" href="../maestros/borrador.html">En borrador: fichas docentes de las piezas en camino</a></p>
+    </div>
+  </section>
+
+  <section class="dg-seccion" id="propuesta" aria-labelledby="t-propuesta">
+    <div class="dg-seccion-cabeza"><span class="dg-num" aria-hidden="true">6</span><h2 id="t-propuesta">Qué proponemos</h2></div>
+    <div class="dg-cuerpo">
+      <p class="dg-idea">Autorizar un piloto sin costo en <span class="dg-pendiente">[n]</span> grupos durante <span class="dg-pendiente">[n]</span> semanas.</p>
+    </div>
+  </section>
+
+  <section class="dg-seccion" id="piloto" aria-labelledby="t-piloto">
+    <div class="dg-seccion-cabeza"><span class="dg-num" aria-hidden="true">7</span><h2 id="t-piloto">Piloto</h2></div>
+    <div class="dg-cuerpo">
+      <p class="dg-idea">Todavía no hay resultados que reportar.</p>
+      <dl class="dg-datos" id="d-piloto-datos">
+        <div><dt>Escuelas y grupos</dt><dd><span class="dg-pendiente">[por definir]</span></dd></div>
+        <div><dt>Periodo</dt><dd><span class="dg-pendiente">[por definir]</span></dd></div>
+        <div><dt>Qué se medirá</dt><dd><span class="dg-pendiente">[por definir]</span></dd></div>
+        <div><dt>Resultados</dt><dd><span class="dg-pendiente">[por definir]</span></dd></div>
+        <div><dt>Contacto</dt><dd><span class="dg-pendiente">[por definir]</span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="dg-botones">
+    <button type="button" class="dg-imprimir" id="d-imprimir">Imprimir esta página</button>
+  </div>
+  <aside class="dg-fuentes" id="fuentes" aria-labelledby="t-fuentes">
+    <h2 id="t-fuentes">Fuentes</h2>
+    <ol>
+      <li id="fuente-1">Instituto Nacional para la Evaluación de la Educación (INEE), <cite>La educación obligatoria en México. Informe 2018</cite>, 2018, tabla 3.1, p. 137: «Porcentaje de escuelas públicas con carencias de espacios educativos por nivel educativo y tipo de servicio». Datos de 2013: CEMABE (INEGI y SEP) y Estadísticas Continuas del Formato 911, inicio del ciclo 2013-2014. <a href="https://web.archive.org/web/20250801003908/https://www.inee.edu.mx/wp-content/uploads/2018/12/P1I243.pdf" rel="noopener">Informe (PDF, copia archivada)</a>; la dirección original del INEE ya no abre.<span class="dg-fuente-url">https://web.archive.org/web/20250801003908/https://www.inee.edu.mx/wp-content/uploads/2018/12/P1I243.pdf</span></li>
+      <li id="fuente-2">Organización para la Cooperación y el Desarrollo Económicos (OCDE), <cite>México. Nota país: Resultados de PISA 2015</cite>, 2016, p. 8 (cita la tabla II.2.5 del informe de resultados de PISA 2015). Datos de 2015, declarados por los directores de las escuelas de los estudiantes de 15 años evaluados. <a href="https://www.oecd.org/content/dam/oecd/en/about/programmes/edu/pisa/publications/national-reports/pisa-2015/country-snapshots/PISA-2015-Mexico-ESP.pdf" rel="noopener">Nota país (PDF)</a>.<span class="dg-fuente-url">https://www.oecd.org/content/dam/oecd/en/about/programmes/edu/pisa/publications/national-reports/pisa-2015/country-snapshots/PISA-2015-Mexico-ESP.pdf</span></li>
+    </ol>
+    <p class="dg-nota">Fuentes consultadas el 6 de diciembre de 2026. También se revisó, sin encontrar un dato sobre laboratorios en secundaria: Mejoredu, <cite>Indicadores nacionales de la mejora continua de la educación en México 2024</cite>.</p>
+  </aside>
+  <p class="dg-direccion" id="d-direccion"></p>
+  <noscript><p>Esta página necesita JavaScript para calcular sus datos.</p></noscript>
+</main>
+
+<footer class="pie ancho">
+  <p class="pie-hecho">Hecho en México · <span data-marca>Amoxtli</span>: libro, en náhuatl.</p>
+  <p id="fuente"></p>
+</footer>
+
+<script type="module" src="dgest.js"></script>
+</body>
+</html>

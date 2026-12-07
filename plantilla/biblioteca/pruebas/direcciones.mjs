@@ -3,12 +3,15 @@
 //     node plantilla/biblioteca/pruebas/direcciones.mjs [a-noche b-lamina c-plano]
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdirSync, mkdtempSync, readFile, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
+// lo esperado sale del catálogo: el plan crece y estas páginas lo muestran completo
+const PLAN = JSON.parse(readFileSync(join(AQUI, "..", "catalogo.json"), "utf8")).piezas.filter((p) => p.estado !== "listo");
+const QUIMICA = PLAN.filter((p) => p.materia === "Química").length;
 const REPO = join(AQUI, "..", "..", "..");
 const PUERTO = +(process.env.PUERTO || 8002);
 const SALIDA = join(AQUI, "..", "capturas", "direcciones");
@@ -93,7 +96,7 @@ for (const dir of CUALES) {
     const malos = await js(ENCIMADO);
     revisa(malos.length === 0, "nada encimado, cortado ni desbordado" + (malos.length ? ": " + malos.slice(0, 8).join(" | ") : ""));
     revisa(await js("[...document.images].every(i => i.naturalWidth > 0)"), "las imágenes cargan");
-    revisa(await js("document.querySelectorAll('details.pieza').length") === 8, "8 piezas en camino");
+    revisa(await js("document.querySelectorAll('details.pieza').length") === PLAN.length, PLAN.length + " piezas en camino (todas las del catálogo que no están listas)");
     revisa(await js("!!document.querySelector('.boton-abrir[href$=\"microscopio-demo/\"]')"), "«Abrir» va directo a la demo");
     revisa(await js("[...document.querySelectorAll('.pieza-nombre, .pieza-desc, .heroe-desc, .sep')].every(e => parseFloat(getComputedStyle(e).fontSize) >= 13)"), "texto legible (≥ 13 px)");
     await foto(`${dir}-${nombre}`);
@@ -103,8 +106,8 @@ for (const dir of CUALES) {
     const malos2 = await js(ENCIMADO);
     revisa(malos2.length === 0, "con una tarjeta desplegada: nada encimado" + (malos2.length ? ": " + malos2.slice(0, 6).join(" | ") : ""));
     await js(`document.querySelector('.ficha-f[data-valor="Química"]').click()`);
-    revisa(await js("document.querySelectorAll('.materia').length === 1 && document.querySelectorAll('details.pieza').length === 3"), "filtro de materia");
-    await js(`document.querySelector('.ficha-f[data-valor=""]').click(); { const b = document.querySelector('#buscar'); b.value = 'calor'; b.dispatchEvent(new Event('input')); }`);
+    revisa(await js("document.querySelectorAll('.materia').length === 1 && document.querySelectorAll('details.pieza').length") === QUIMICA && await js("document.querySelectorAll('.materia').length") === 1, "filtro de materia");
+    await js(`document.querySelector('.ficha-f[data-valor=""]').click(); { const b = document.querySelector('#buscar'); b.value = 'bunsen'; b.dispatchEvent(new Event('input')); }`);
     revisa(await js("[...document.querySelectorAll('details .pieza-nombre')].map(e => e.textContent).join()") === "Mechero de Bunsen", "búsqueda");
     revisa(consola.length === 0, "consola y red sin errores" + (consola.length ? ": " + [...new Set(consola)].slice(0, 6).join(" | ") : ""));
   }
