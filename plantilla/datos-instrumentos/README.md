@@ -1,12 +1,16 @@
 # Datos de los instrumentos (`<id>.json`)
 
 Un archivo por instrumento, todos con la **misma forma**, para que un solo kit los lea
-(`docs/estandar-instrumentos.md`, §1–§10). Hoy: `balanza.json`, `probeta.json`, `mechero.json` (carril C).
+(`docs/estandar-instrumentos.md`, §1–§10). Hoy, 12 piezas del carril C: balanza, probeta, mechero, vaso, matraz,
+embudo, soporte, agitador, tiras-ph, gotero, termometro y calorimetro. Además: `sustancias.json` (lo que va dentro
+de los recipientes) y `practicas/` (prácticas que usan varias piezas).
 La investigación con fuentes de cada uno está en `plantilla/modelos/<id>/datos.json`.
 
 | Clave | Qué trae | Estándar |
 |---|---|---|
 | `modelo` | rutas del `.glb` y la portada, nodo raíz, prefijo de los nodos, modelo real de referencia | §9 |
+| `contenido` | solo recipientes: nodo del líquido, nodos de sólidos, tabla `nivel_por_volumen` y la gota | §5 |
+| `sep` | solo donde aplica: contenidos y procesos del programa de la SEP con su página | — |
 | `variables` | el estado del instrumento: lo que la mano cambia (`min`, `max`, `paso`, `inicial`; `encaja` si tiene muescas) | §2, §8 |
 | `derivadas` | lo que se calcula del estado (lectura, ángulo del fiel, tipo de flama…), con su fórmula en texto | §2, §5 |
 | `partes` | `nodo` del `.glb`, `nombre`, `para_que`, `como`, `error` (la ficha en 3 líneas); en orden de recorrido | §1 |
@@ -31,3 +35,17 @@ Convenciones:
 - `"verificar": true` marca un valor de ejemplo o sin fuente abierta: no se publica sin confirmarlo.
 - Tipos de material nuevos en los `.glb` (extras `cv_tipo`): `liquido` (probeta) y `flama` (mechero). `npr.js`
   todavía no los conoce y los pinta opacos.
+
+## Líquidos y sólidos (`sustancias.json`)
+
+Los recipientes no cambian de modelo al cambiar de contenido. Cada uno trae un nodo `<id>_liquido` con su interior
+completo; la página lo recorta con un plano horizontal a la altura del nivel (tabla `nivel_por_volumen`) y toma el
+color, la opacidad, la turbidez y el pH de la sustancia elegida en `sustancias.json`. Los sólidos son nodos aparte que
+se muestran, se escalan o se ocultan: `vaso_arena`, `vaso_sal`, `embudo_residuo`.
+
+## Prácticas (`practicas/<id>.json`)
+
+Una práctica usa varias piezas. Su forma: `sep` (contenidos y procesos oficiales con página), `instrumentos`,
+`sustancias`, `cantidades`, `estado` (variables compartidas entre piezas), `calculos`, `etapas` (cada paso con su
+`instrumento` y su `se_cumple`), `errores` (propios o que remiten al de una pieza con `"ver": "<pieza>.<id>"`),
+`resultado` (tabla), `prueba`, `niveles`, `seguridad`, `evidencia` y `fuentes`. Hoy: `separar-mezcla` y `medir-ph`.
