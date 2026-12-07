@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<!-- Presentación para la DGEST: el problema, la solución, la alineación con la SEP, el plan, lo que hay para maestros y
+     el piloto. Todos los números salen de ../curriculo.json, ../catalogo.json y ../propuestas.json (los calcula dgest.js);
+     lo que aún no se sabe va marcado «[dato por confirmar]» o «[por definir]», sin cifras inventadas.
+     No está enlazada desde ninguna página pública: solo existe por su dirección. Imprimible en carta. -->
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex, nofollow">
+<title>Presentación para la DGEST</title>
+<meta name="description" content="Instrumentos de laboratorio de secundaria en el celular: el problema, la solución, su alineación con el programa de la SEP y el plan.">
+<link rel="icon" href="../icono-amoxtli.png" type="image/png">
+<link rel="preload" href="../../../assets/fuentes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../assets/fuentes/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../biblioteca.css">
+<link rel="stylesheet" href="dgest.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<header class="barra" data-tono="claro">
+  <div class="barra-in ancho">
+    <a class="marca" href="../"><span data-marca></span></a>
+    <span class="barra-dato">Presentación</span>
+  </div>
+</header>
+
+<main id="contenido" class="dg ancho">
+  <header class="dg-cabeza">
+    <p class="dg-linea">Presentación para la DGEST</p>
+    <h1>Instrumentos de laboratorio en el celular</h1>
+    <p class="dg-resumen" id="d-resumen" role="status"></p>
+  </header>
+
+  <section class="dg-seccion" id="problema" aria-labelledby="t-problema">
+    <div class="dg-seccion-cabeza"><span class="dg-num" aria-hidden="true">1</span><h2 id="t-problema">El problema</h2></div>
+    <div class="dg-cuerpo">
+      <p class="dg-idea">Laboratorios sin equipo o sin acceso.</p>
+      <p id="d-experimentar"></p>
+      <p>Cuando la escuela no tiene el equipo, o lo tiene pero los grupos no alcanzan a usarlo, esas prácticas no se hacen.</p>
+      <dl class="dg-datos" id="d-problema-datos">
+        <div><dt>Secundarias sin laboratorio de ciencias</dt><dd><span class="dg-pendiente">[dato por confirmar]</span></dd></div>
+        <div><dt>Laboratorios sin equipo suficiente o sin equipo que funcione</dt><dd><span class="dg-pendiente">[dato por confirmar]</span></dd></div>
+        <div><dt>Grupos que no alcanzan a usar el laboratorio</dt><dd><span class="dg-pendiente">[dato por confirmar]</span></dd></div>
+      </dl>
+      <p class="dg-nota">Estos datos se anotarán aquí con su fuente. No se presentan estimaciones.</p>
+    </div>
+  </section>
+
+  <section class="dg-seccion" id="solucion" aria-labelledby="t-solucion">
+    <div class="dg-seccion-cabeza"><span class="dg-num" aria-hidden="true">2</span><h2 id="t-solucion">La solución</h2></div>
+    <div class="dg-cuerpo">
+      <p class="dg-idea">Instrumentos que se usan como los reales.</p>
+      <ul class="dg-puntos">
+        <li><b>Como los reales.</b> El alumno gira las perillas, enfoca y lee con el dedo, en el mismo orden que en el laboratorio.</li>
+        <li><b>En el celular.</b> Se abren en el navegador; no se instala nada.</li>
+        <li><b>Sin registro.</b> No piden cuenta, correo ni datos del alumno.</li>
+        <li><b>Con el programa a la vista.</b> Cada instrumento cita el contenido de la SEP que trabaja, con su página.</li>
+      </ul>
+      <div id="d-listos"></div>
+    </div>
+  </section>
+
+  <section class="dg-seccion" id="sep" aria-labelledby="t-sep">
+    <div class="dg-seccion-cabeza"><span class="dg-num" aria-hidden="true">3</span><h2 id="t-sep">Alineación con la SEP</h2></div>
+    <div class="dg-cuerpo">
+      <p class="dg-idea" id="d-mapa-resumen"></p>
+      <p id="d-mapa-desglose"></p>
+      <table class="dg-tabla" id="d-materias">
+        <caption>Contenidos por materia</caption>
+        <thead><tr><th scope="col">Materia</th><th scope="col">Contenidos</th><th scope="col">Cubiertos o en camino</th><th scope="col">Sin pieza</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="dg-nota" id="d-definicion">«Cubierto»: ya hay una pieza lista que trabaja el contenido. «En camino»: hay piezas en desarrollo, en diseño o planeadas. «Sin pieza»: todavía no hay.</p>
+      <p class="dg-enlace"><a id="d-mapa" href="../mapa/">Ver el mapa curricular completo</a><span class="dg-url" data-url="../mapa/"></span></p>
+      <p class="dg-nota" id="d-fuente"></p>
+    </div>
+  </section>
+
+  <section class="dg-seccion" id="plan" aria-labelledby="t-plan">
+    <div class="dg-seccion-cabeza"><span class="dg-num" aria-hidden="true">4</span><h2 id="t-plan">Plan</h2></div>
+    <div class="dg-cuerpo">
+      <p class="dg-idea" id="d-plan-resumen"></p>
+      <table class="dg-tabla" id="d-etapas">
+        <caption>Cobertura de los contenidos, por etapa</caption>
+        <thead><tr><th scope="col">Etapa</th><th scope="col">Cubiertos</th><th scope="col">En camino</th><th scope="col">Sin pieza</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <h3 id="d-camino-titulo"></h3>
+      <ul class="dg-camino" id="d-camino"></ul>
+
+      <h3 id="d-propuestas-titulo"></h3>
+      <ol class="dg-propuestas" id="d-propuestas"></ol>
+      <p class="dg-nota" id="d-propuestas-nota"></p>
+    </div>
+  </section>
+
+  <section class="dg-seccion" id="maestros" aria-labelledby="t-maestros">
+    <div class="dg-seccion-cabeza"><span class="dg-num" aria-hidden="true">5</span><h2 id="t-maestros">Para maestros</h2></div>
+    <div class="dg-cuerpo">
+      <p class="dg-idea">Una ficha docente por instrumento, lista para imprimir.</p>
+      <p>Cada ficha cabe en una hoja carta: el aprendizaje de la SEP con su página, cómo usar el instrumento en clase, una actividad paso a paso y qué deben poder hacer los alumnos al final.</p>
+      <div id="d-fichas"></div>
+    </div>
+  </section>
+
+  <section class="dg-seccion" id="piloto" aria-labelledby="t-piloto">
+    <div class="dg-seccion-cabeza"><span class="dg-num" aria-hidden="true">6</span><h2 id="t-piloto">Piloto</h2></div>
+    <div class="dg-cuerpo">
+      <p class="dg-idea">Todavía no hay resultados que reportar.</p>
+      <dl class="dg-datos" id="d-piloto-datos">
+        <div><dt>Escuelas y grupos</dt><dd><span class="dg-pendiente">[por definir]</span></dd></div>
+        <div><dt>Periodo</dt><dd><span class="dg-pendiente">[por definir]</span></dd></div>
+        <div><dt>Qué se medirá</dt><dd><span class="dg-pendiente">[por definir]</span></dd></div>
+        <div><dt>Resultados</dt><dd><span class="dg-pendiente">[por definir]</span></dd></div>
+        <div><dt>Contacto</dt><dd><span class="dg-pendiente">[por definir]</span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="dg-botones">
+    <button type="button" class="dg-imprimir" id="d-imprimir">Imprimir esta página</button>
+  </div>
+  <p class="dg-direccion" id="d-direccion"></p>
+  <noscript><p>Esta página necesita JavaScript para calcular sus datos.</p></noscript>
+</main>
+
+<footer class="pie ancho">
+  <p class="pie-hecho">Hecho en México · <span data-marca></span>: libro, en náhuatl.</p>
+  <p id="fuente"></p>
+</footer>
+
+<script type="module" src="dgest.js"></script>
+</body>
+</html>

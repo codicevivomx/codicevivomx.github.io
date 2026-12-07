@@ -1,0 +1,202 @@
+// dgest.mjs — Prueba de la presentación para la DGEST: propuestas.json y la página dgest/ en PC (1280), cel (412) e
+// impresión (carta), en Chrome sin ventana (CDP, sin dependencias; Node ≥ 22). Carril B: puerto 8002.
+// Comprueba que todos los números salen de los datos (la abre también con un catálogo cambiado) y que ninguna página
+// pública la enlaza. Guarda las capturas (y el PDF) en plantilla/biblioteca/capturas/ o en la carpeta que se le pase.
+//     node plantilla/biblioteca/pruebas/dgest.mjs [carpeta de salida]
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { mkdirSync, mkdtempSync, readdirSync, readFile, readFileSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const AQUI = dirname(fileURLToPath(import.meta.url)), BIBLIO = join(AQUI, "..");
+const fallas = [];
+const revisa = (ok, texto) => { console.log((ok ? "  ok  " : "  FALLA  ") + texto); if (!ok) fallas.push(texto); };
+const lee = (f) => JSON.parse(readFileSync(join(BIBLIO, f), "utf8"));
+const cat = lee("catalogo.json"), cur = lee("curriculo.json"), pro = lee("propuestas.json");
+const todos = cur.materias.flatMap((m) => m.contenidos.map((c) => ({ ...c, materia: m.nombre, grado: m.grado })));
+const pl = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+
+// lo que la página debe decir, calculado aquí por separado para un catálogo dado
+function espera_(c) {
+  const pieza = (id) => c.piezas.find((p) => p.id === id);
+  const estadoDe = (x) => !x.piezas.length ? "sin pieza" : x.piezas.some((r) => pieza(r.id)?.estado === "listo") ? "cubierto" : "en camino";
+  const hoy = { cubierto: 0, "en camino": 0, "sin pieza": 0 }; todos.forEach((x) => hoy[estadoDe(x)]++);
+  const conPieza = hoy.cubierto + hoy["en camino"];
+  const ya = new Set(todos.filter((x) => x.piezas.length).map((x) => x.id));
+  const nuevos = pro.piezas.map((p) => { const n = p.contenidos.map((x) => x.id).filter((id) => !ya.has(id)); n.forEach((id) => ya.add(id)); return n; });
+  const enCamino = c.piezas.filter((p) => p.estado !== "listo"), listas = c.piezas.filter((p) => p.estado === "listo" && p.ruta);
+  return { hoy, conPieza, conPropuestas: ya.size, nuevos, enCamino, listas, sin: todos.filter((x) => !ya.has(x.id)),
+    pda: todos.reduce((s, x) => s + x.procesos.length, 0), pdaExp: todos.reduce((s, x) => s + x.procesos.filter((p) => /experiment/i.test(p.texto)).length, 0) };
+}
+const E = espera_(cat);
+
+// ---------- 1. Las propuestas (sin navegador) ----------
+console.log("propuestas");
+revisa(pro.piezas.length === 10 && new Set(pro.piezas.map((p) => p.id)).size === 10 && pro.piezas.every((p) => !cat.piezas.some((q) => q.id === p.id || q.titulo === p.titulo)), "10 propuestas, con id único, ninguna repetida del catálogo");
+revisa(pro.piezas.every((p) => p.contenidos.length >= 1 && new Set(p.contenidos.map((x) => x.id)).size === p.contenidos.length && p.contenidos.every((x) => { const c = todos.find((y) => y.id === x.id); return c && x.procesos.length >= 1 && x.procesos.every((n) => Number.isInteger(n) && n >= 1 && n <= c.procesos.length); })),
+  "cada propuesta atiende contenidos y procesos que existen en el currículo");
+revisa(pro.piezas.every((p) => ["sí", "no", "poco común"].includes(p.real) && typeof p.realNota === "string" && (p.realNota === "" || p.realNota.endsWith(".")) && p.titulo.length > 5), "cada propuesta dice si existe como instrumento real de laboratorio escolar");
+revisa(pro.piezas.every((p, i) => i === 0 || p.contenidos.length <= pro.piezas[i - 1].contenidos.length || E.nuevos[i].length >= 1), "en orden: de la que más contenidos atiende a la que menos (o suma uno nuevo)");
+revisa(E.conPieza === 5 && E.conPropuestas === 20 && E.nuevos.map((n) => n.length).join() === "3,3,2,2,2,0,1,1,1,0", `hoy ${E.conPieza} de ${todos.length}; con las propuestas, ${E.conPropuestas} (suman ${E.nuevos.map((n) => n.length).join(", ")})`);
+
+// ---------- 2. Solo existe por su dirección ----------
+console.log("sin enlaces");
+{ const fuera = [];
+  const anda = (d) => { for (const n of readdirSync(d)) { const f = join(d, n); if (statSync(f).isDirectory()) { if (!/^(dgest|pruebas|capturas|respaldo-|muestrario|direcciones)/.test(n)) anda(f); } else if (/\.(html|js|css|json)$/.test(n) && n !== "propuestas.json" && /dgest/i.test(readFileSync(f, "utf8"))) fuera.push(f.slice(BIBLIO.length + 1)); } };
+  anda(BIBLIO);
+  revisa(fuera.length === 0, "ninguna página de la Biblioteca (portada, mapa, fichas, catálogo) la enlaza ni la nombra" + (fuera.length ? ": " + fuera.join(", ") : ""));
+  revisa(/<meta name="robots" content="noindex, nofollow">/.test(readFileSync(join(BIBLIO, "dgest", "index.html"), "utf8")), "pide a los buscadores que no la listen (noindex)"); }
+
+// ---------- 3. La página dgest/ ----------
+const REPO = join(BIBLIO, "..", "..");
+const PUERTO = +(process.env.PUERTO || 8002);
+const SALIDA = process.argv[2] || join(BIBLIO, "capturas");
+mkdirSync(SALIDA, { recursive: true });
+const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png" };
+let catalogoCambiado = null;   // si no es null, el servidor lo entrega en lugar de catalogo.json
+const srv = createServer((q, r) => {
+  const ruta = decodeURIComponent(q.url.split("?")[0]);
+  if (catalogoCambiado && ruta.endsWith("/biblioteca/catalogo.json")) { r.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); r.end(JSON.stringify(catalogoCambiado)); return; }
+  const f = join(REPO, ruta.replace(/\/$/, "/index.html"));
+  readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream", "Cache-Control": "no-store" }); r.end(d); });
+}).listen(PUERTO);
+setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 180000);
+const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
+  `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-b-"))}`, "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
+const w = (ms) => new Promise((r) => setTimeout(r, ms));
+let ws;
+for (let i = 0; i < 40 && !ws; i++) {
+  try { const l = await (await fetch(`http://127.0.0.1:${PUERTO + 1336}/json`)).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {}
+  await w(250);
+}
+if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener("open", r));
+let id = 0; const pend = new Map(); const consola = [];
+ws.addEventListener("message", (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") consola.push("ERROR " + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
+  if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") consola.push("error: " + m.params.args.map((a) => a.value ?? a.description).join(" "));
+  if (m.method === "Network.loadingFailed" && !/ERR_ABORTED/.test(m.params.errorText)) consola.push("red: " + m.params.errorText);
+  if (m.method === "Network.responseReceived" && m.params.response.status >= 400) consola.push(m.params.response.status + " " + m.params.response.url);
+});
+const cdp = (method, params = {}) => new Promise((r) => { const n = ++id; pend.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
+const js = async (expr) => (await cdp("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true })).result.result.value;
+await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Network.enable");
+const BIB = `http://localhost:${PUERTO}/plantilla/biblioteca/`, URL_ = BIB + "dgest/";
+async function espera(cond) { for (let i = 0; i < 50; i++) { if (await js(cond)) return true; await w(150); } return false; }
+async function abrir(url, ancho, alto, dpr, movil) {
+  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
+  await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil });
+  await cdp("Page.navigate", { url: "about:blank" });
+  await cdp("Page.navigate", { url });
+  await espera("('lista' in document.documentElement.dataset || document.querySelector('.mapac-contenido')) && document.fonts.status === 'loaded'");
+  await w(300);
+}
+async function foto(nombre, completa = true) {
+  const m = await js("({ w: innerWidth, h: Math.max(document.documentElement.scrollHeight, innerHeight) })");
+  const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 88, captureBeyondViewport: completa, clip: completa ? { x: 0, y: 0, width: m.w, height: m.h, scale: 1 } : undefined });
+  writeFileSync(join(SALIDA, nombre + ".webp"), Buffer.from(r.result.data, "base64"));
+}
+const txt = (s) => js(`document.querySelector(${JSON.stringify(s)}).textContent`);
+const tabla = (s) => js(`JSON.stringify([...document.querySelectorAll(${JSON.stringify(s + " tbody tr")})].map(r => [...r.children].map(c => c.textContent.trim())))`);
+// nada encimado ni fuera: los hijos directos de cada caja no se montan ni se salen
+const ENCIMADO = `(() => {
+  const malos = [];
+  if (document.documentElement.scrollWidth > innerWidth) malos.push("desborde horizontal " + document.documentElement.scrollWidth + " > " + innerWidth);
+  const toca = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+  for (const caja of [".dg", ".dg-cabeza", ".dg-seccion", ".dg-seccion-cabeza", ".dg-cuerpo", ".dg-datos", ".dg-datos > div", ".dg-puntos", ".dg-listos", ".dg-listos li", ".dg-camino", ".dg-camino li", ".dg-propuestas", ".dg-propuestas > li", ".dg-contenidos", ".dg-tabla tr", ".barra-in", ".pie"])
+    for (const t of document.querySelectorAll(caja)) {
+      const c = t.getBoundingClientRect(), partes = [...t.children].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 0).map((e) => [e.className || e.id || e.tagName, e.getBoundingClientRect()]);
+      for (const [n, r] of partes) if (r.left < c.left - 0.5 || r.right > c.right + 0.5 || r.left < 0 || r.right > innerWidth + 0.5) malos.push(caja + ": " + n + " se sale");
+      for (let i = 0; i < partes.length; i++) for (let j = i + 1; j < partes.length; j++) if (toca(partes[i][1], partes[j][1])) malos.push(caja + ": " + partes[i][0] + " encima de " + partes[j][0]);
+    }
+  return malos;
+})()`;
+
+// los números de la página contra los calculados aquí, para un catálogo dado
+async function numeros(c, e, donde) {
+  const N = todos.length, np = pro.piezas.length;
+  revisa(await txt("#d-resumen") === `${c.marca} es una biblioteca de instrumentos de laboratorio de secundaria que se manejan en el celular como los reales, sin registro. Hoy tiene piezas listas o en camino para ${e.conPieza} de los ${N} contenidos de Biología, Física y Química del programa de la SEP; con las ${np} piezas propuestas serían ${e.conPropuestas} de ${N}.`,
+    `${donde}resumen de arriba: ${e.conPieza} de ${N} hoy, ${e.conPropuestas} de ${N} con las propuestas`);
+  revisa(await txt("#d-mapa-resumen") === `${e.conPieza} de ${N} contenidos cubiertos o en camino` && await txt("#d-mapa-desglose") === `${pl(e.hoy.cubierto, "cubierto", "cubiertos")}, ${e.hoy["en camino"]} en camino y ${e.hoy["sin pieza"]} sin pieza, de los ${N} contenidos de Saberes y Pensamiento Científico para secundaria (Biología de 1.°, Física de 2.° y Química de 3.°).`,
+    `${donde}alineación: «${e.conPieza} de ${N} contenidos cubiertos o en camino» (${e.hoy.cubierto} · ${e.hoy["en camino"]} · ${e.hoy["sin pieza"]})`);
+  revisa(await tabla("#d-materias") === JSON.stringify([...cur.materias.map((m) => { const con = m.contenidos.filter((x) => x.piezas.length).length; return [`${m.nombre} · ${m.grado}.°`, String(m.contenidos.length), String(con), String(m.contenidos.length - con)]; }), ["Total", String(N), String(e.conPieza), String(e.hoy["sin pieza"])]]),
+    `${donde}tabla por materia, con su total`);
+  revisa(await tabla("#d-etapas") === JSON.stringify([["Hoy", e.hoy.cubierto, e.hoy["en camino"], e.hoy["sin pieza"]], [`Con las ${pl(e.enCamino.length, "pieza en camino ya lista", "piezas en camino ya listas")}`, e.conPieza, 0, N - e.conPieza], [`Además, con las ${np} piezas propuestas`, e.conPieza, e.conPropuestas - e.conPieza, N - e.conPropuestas]].map((r) => r.map(String)))
+    && await txt("#d-plan-resumen") === `De ${e.conPieza} a ${e.conPropuestas} de ${N} contenidos.` && await js("[...document.querySelectorAll('#d-etapas tbody tr')].every(r => [...r.querySelectorAll('td')].reduce((s, c) => s + +c.textContent, 0) === " + N + ")"),
+    `${donde}plan por etapas: hoy → piezas en camino listas → propuestas (cada renglón suma ${N})`);
+  revisa(await txt("#d-camino-titulo") === `En camino: ${pl(e.enCamino.length, "pieza", "piezas")} del catálogo` && await js("JSON.stringify([...document.querySelectorAll('#d-camino li')].map(l => [l.querySelector('.dg-pieza').textContent.trim(), l.querySelector('.dg-menor').textContent.trim()]))")
+    === JSON.stringify(e.enCamino.map((p) => [p.titulo, `${p.materia} · ${p.grado}.° · ${({ "en desarrollo": "en desarrollo", "en diseño": "en diseño", planeado: "planeada" })[p.estado]}${p.mes ? " · " + p.mes : ""} · contenido de la p. ${p.sep.pagina}`])),
+    `${donde}las ${e.enCamino.length} piezas en camino del catálogo, con materia, estado y página de su contenido`);
+  revisa(await js("JSON.stringify([...document.querySelectorAll('#d-propuestas > li')].map(l => [l.querySelector('.dg-pieza').textContent, l.querySelector('.dg-suma').textContent, [...l.querySelectorAll('.dg-contenidos li')].map(c => [c.textContent, 'nuevo' in c.dataset])]))")
+    === JSON.stringify(pro.piezas.map((p, i) => [p.titulo, e.nuevos[i].length ? "Suma " + pl(e.nuevos[i].length, "contenido", "contenidos") : "No suma contenidos; atiende más procesos", p.contenidos.map((x) => { const k = todos.find((y) => y.id === x.id); return [`${k.contenido} (${k.materia}, p. ${k.pagina})`, e.nuevos[i].includes(x.id)]; })])),
+    `${donde}las ${np} propuestas en orden, cada una con sus contenidos (texto oficial y página) y cuántos suma`);
+  revisa((await txt("#d-propuestas-nota")).endsWith(`Seguirían sin pieza ${pl(e.sin.length, "contenido", "contenidos")} (${cur.materias.map((m) => `${e.sin.filter((x) => x.materia === m.nombre).length} de ${m.nombre}`).join(", ")}).`) && e.sin.length === N - e.conPropuestas, `${donde}dice cuántos contenidos seguirían sin pieza (${e.sin.length})`);
+}
+
+for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["cel", 412, 915, 2, true]]) {
+  console.log("dgest · " + nombre);
+  await abrir(URL_, ancho, alto, dpr, movil);
+  revisa(await js(`document.title === "Presentación para la DGEST · ${cat.marca}" && document.querySelector('h1').textContent === 'Instrumentos de laboratorio en el celular' && document.querySelector('.marca').textContent.trim() === "${cat.marca}" && document.querySelector('.dg-linea').textContent === 'Presentación para la DGEST'`), "página de la presentación, con la marca del catálogo");
+  revisa(await js("JSON.stringify([...document.querySelectorAll('.dg-seccion')].map(s => s.querySelector('.dg-num').textContent + ' ' + s.querySelector('h2').textContent))") === JSON.stringify(["1 El problema", "2 La solución", "3 Alineación con la SEP", "4 Plan", "5 Para maestros", "6 Piloto"]), "seis secciones numeradas: problema, solución, SEP, plan, maestros y piloto");
+  await numeros(cat, E, "");
+  // el problema: sin cifras inventadas
+  revisa(await txt("#d-experimentar") === `El programa de la SEP pide trabajo práctico: de los ${E.pda} procesos de desarrollo de aprendizaje de Biología, Física y Química en secundaria, ${E.pdaExp} piden de forma expresa experimentar o hacer actividades experimentales.` && E.pda === 89 && E.pdaExp > 0,
+    `el problema: el único número es del programa, contado en su texto (${E.pdaExp} de ${E.pda} procesos piden experimentar)`);
+  revisa(await js("(() => { const d = [...document.querySelectorAll('#d-problema-datos dd')]; return d.length === 3 && d.every(x => x.textContent === '[dato por confirmar]') && [...document.querySelectorAll('#problema .dg-cuerpo > :not(#d-experimentar)')].every(x => !/\\d/.test(x.textContent)); })()"), "el problema: los tres datos duros dicen «[dato por confirmar]»; ninguna cifra fuera de la del programa");
+  revisa(await js("(() => { const d = [...document.querySelectorAll('#d-piloto-datos > div')]; return d.map(x => x.querySelector('dt').textContent).join() === 'Escuelas y grupos,Periodo,Qué se medirá,Resultados,Contacto' && d.every(x => x.querySelector('dd').textContent === '[por definir]') && !/\\d/.test(document.querySelector('#piloto .dg-cuerpo').textContent); })()"), "piloto: espacio para escuelas, periodo, qué se medirá, resultados y contacto, todo «[por definir]»");
+  // la solución, el mapa y la ficha: enlaces que abren
+  revisa(await js(`(() => { const p = [...document.querySelectorAll('.dg-puntos b')].map(b => b.textContent).join('|'), a = [...document.querySelectorAll('#d-listos a')]; return p === 'Como los reales.|En el celular.|Sin registro.|Con el programa a la vista.' && a.length === ${E.listas.length} && a[0].textContent === 'Abrir el microscopio' && a[0].getAttribute('href') === '../../../${E.listas[0].ruta}' && document.querySelector('#d-listos').textContent.includes(${JSON.stringify(E.listas[0].datos.map((d) => `${d.valor} ${d.unidad}`).join(" · "))}) && document.querySelector('#d-listos').textContent.includes('(p. ${E.listas[0].sep.pagina})'); })()`)
+    && (await fetch(await js("document.querySelector('#d-listos a').href"))).ok, "la solución: como los reales, en el cel y sin registro; enlace al microscopio (abre), con sus datos del catálogo");
+  revisa(await js("document.querySelector('#d-mapa').getAttribute('href') === '../mapa/' && document.querySelector('#d-fuente').textContent.includes('Programa Sintético de la Fase 6') && document.querySelector('#d-fuente').textContent.includes('pp. 63–72')") && (await fetch(BIB + "mapa/")).ok, "alineación: enlace al mapa curricular y la fuente con sus páginas");
+  revisa(await js("(() => { const a = [...document.querySelectorAll('#d-fichas a')]; return a.length === 1 && a[0].textContent === 'Ficha docente: El microscopio' && a[0].getAttribute('href') === '../maestros/microscopio.html'; })()") && (await fetch(BIB + "maestros/microscopio.html")).ok, "para maestros: enlace a la ficha docente (abre)");
+  revisa(await js("[...document.querySelectorAll('.dg a, .dg button')].every(e => e.getBoundingClientRect().height >= 44)"), "enlaces y botón fáciles de tocar (44 px o más)");
+  const usadas = await js("[...new Set([...document.querySelectorAll('body, body *')].map(e => getComputedStyle(e).fontFamily.split(',')[0].replace(/\"/g, '').trim()))]");
+  revisa(usadas.every((u) => u === "Unbounded" || u === "Hanken Grotesk") && await js("['h1', '.dg-num', '.marca'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Unbounded')) && getComputedStyle(document.body).backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(document.querySelector('.barra')).borderTopColor === 'rgb(168, 50, 62)' && document.querySelector('.pie-hecho').textContent.startsWith('Hecho en México · ') && [...document.querySelectorAll('body *')].filter(e => { const c = getComputedStyle(e), g = 'rgb(168, 50, 62)'; return c.color === g || c.backgroundColor === g || c.borderTopColor === g; }).every(e => e.classList.contains('barra'))"),
+    "mismo estilo: Unbounded + Hanken Grotesk, blanco liso, franja grana (y solo ahí), mismo pie");
+  revisa(await js("document.images.length === 0 && !document.querySelector('svg, canvas, video') && [...document.querySelectorAll('.dg *')].every(e => { const c = getComputedStyle(e); return c.backgroundImage === 'none' && (c.boxShadow === 'none') && c.animationName === 'none'; })"), "sobria: sin imágenes, sombras, degradados ni animaciones");
+  { const m = await js(ENCIMADO); revisa(m.length === 0, "nada encimado, cortado ni desbordado" + (m.length ? ": " + [...new Set(m)].slice(0, 6).join(" | ") : "")); }
+  await foto("dgest-" + nombre);
+  await foto("dgest-" + nombre + "-arriba", false);
+  // mismo resumen que el mapa
+  const resumen = await txt("#d-mapa-resumen");
+  await abrir(BIB + "mapa/", ancho, alto, dpr, movil);
+  revisa(await txt("#m-resumen") === resumen, "el resumen es el mismo que muestra el mapa curricular");
+}
+
+// si cambia el catálogo, cambia la página: una pieza planeada pasa a «listo» y otra recibe mes
+console.log("dgest · con el catálogo cambiado");
+{ const otro = structuredClone(cat);
+  otro.piezas.find((p) => p.id === "cronometro").estado = "listo";
+  otro.piezas.find((p) => p.id === "balanza").mes = "mar 2027";
+  const e2 = espera_(otro);
+  catalogoCambiado = otro;
+  await abrir(URL_, 1280, 800, 1, false);
+  revisa(e2.hoy.cubierto > E.hoy.cubierto && e2.enCamino.length === E.enCamino.length - 1, `catálogo de prueba: el cronómetro pasa a «listo» (${e2.hoy.cubierto} cubiertos en lugar de ${E.hoy.cubierto})`);
+  await numeros(otro, e2, "cambiado · ");
+  revisa(await js("document.querySelector('#d-camino').textContent.includes('mar 2027')"), "cambiado · el mes de una pieza aparece en el plan");
+  catalogoCambiado = null; }
+
+// impresión: 2 a 3 hojas carta, sin barra fija ni botón, cada enlace con su dirección
+console.log("dgest · impresión");
+await cdp("Emulation.setDeviceMetricsOverride", { width: 816, height: 1056, deviceScaleFactor: 2, mobile: false });   // carta a 96 ppp
+await cdp("Emulation.setTouchEmulationEnabled", { enabled: false });
+await cdp("Page.navigate", { url: "about:blank" }); await cdp("Page.navigate", { url: URL_ });
+await espera("'lista' in document.documentElement.dataset && document.fonts.status === 'loaded'");
+await cdp("Emulation.setEmulatedMedia", { media: "print" });
+await w(500);
+revisa(await js("!document.querySelector('.dg-botones').checkVisibility() && !document.querySelector('.saltar').checkVisibility() && !document.querySelector('.barra-dato').checkVisibility() && getComputedStyle(document.querySelector('.barra')).position === 'static'"), "al imprimir: sin botón ni barra fija");
+revisa(await js("(() => { const u = [...document.querySelectorAll('.dg-url')]; return u.length === 3 && u.every(e => e.checkVisibility() && e.textContent.startsWith('http')) && u[0].textContent.endsWith('/plantilla/interactivos/microscopio-demo/') && u[1].textContent.endsWith('/plantilla/biblioteca/mapa/') && u[2].textContent.endsWith('/plantilla/biblioteca/maestros/microscopio.html') && document.querySelector('.dg-direccion').checkVisibility() && document.querySelector('.dg-direccion').textContent.endsWith('/plantilla/biblioteca/dgest/'); })()"), "la hoja lleva escritas las direcciones del microscopio, el mapa, la ficha y la presentación");
+revisa(await js("['#d-resumen', '#d-problema-datos', '#d-listos', '#d-materias', '#d-etapas', '#d-camino', '#d-propuestas', '#d-fichas', '#d-piloto-datos', '#fuente'].every(s => document.querySelector(s).checkVisibility()) && document.querySelectorAll('#d-propuestas > li').length === 10"), "todo el contenido sale en la hoja");
+{ const m = await js(ENCIMADO); revisa(m.length === 0, "impresión: nada encimado" + (m.length ? ": " + [...new Set(m)].slice(0, 6).join(" | ") : "")); }
+await foto("dgest-impresion");
+{ const pdf = Buffer.from((await cdp("Page.printToPDF", { preferCSSPageSize: true, printBackground: true })).result.data, "base64");
+  const t = pdf.toString("latin1"), paginas = (t.match(/\/Type\s*\/Page\b/g) || []).length, caja = t.match(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/);
+  writeFileSync(join(SALIDA, "dgest-impresion.pdf"), pdf);
+  revisa(paginas >= 2 && paginas <= 3 && !!caja && Math.round(+caja[1]) === 612 && Math.round(+caja[2]) === 792, `se imprime en 2 a 3 hojas carta (${paginas} páginas, ${caja ? Math.round(+caja[1]) + " × " + Math.round(+caja[2]) + " pt" : "sin medida"})`); }
+await cdp("Emulation.setEmulatedMedia", { media: "" });
+revisa(consola.length === 0, "consola y red sin errores" + (consola.length ? ": " + [...new Set(consola)].slice(0, 8).join(" | ") : ""));
+console.log(fallas.length ? `\n${fallas.length} falla(s)` : "\nTodo bien", "· capturas en", SALIDA);
+ch.kill(); srv.close(); process.exit(fallas.length ? 1 : 0);
