@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto, ponerPlanos, versionPlanos } from "./celulas.js";
+import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto, ponerPlanos, versionPlanos, cargarDibujo } from "./celulas.js";
 import { CampoRapido } from "./campo.js";
 import * as TEX from "./texturas.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "./npr.js";
@@ -600,7 +600,7 @@ let lamPedida = null;                    // la última pedida para la platina (e
 function cargarLaminilla(id, puesta = true) {
   if (!MUESTRAS[id]) return Promise.resolve(null);
   if (puesta) lamPedida = id;
-  return (LAMS[id] ||= import(`./laminillas/${id}.js`).then((mod) => {
+  return (LAMS[id] ||= Promise.all([import(`./laminillas/${id}.js`), cargarDibujo(id)]).then(([mod]) => {   // (fase 2: y su dibujo)
     LAM_DATOS[id] = mod.default;
     ponerPlanos(id, mod.default.planos || []);
     cambio();
@@ -623,6 +623,7 @@ function ponerMuestra(id) {
 }
 function abrirCajon(v = true) {
   $("cajon").hidden = !v;
+  if (v) { pedirCreditos().then(creditosFichas); cargarDibujo(); }   // créditos de las fotos reales para las fichas; el dibujo de la fase 2, por si eligen una
   if (v) $("cajon").querySelector("[aria-pressed=true]")?.focus();
 }
 function llenarCajon() {
@@ -651,6 +652,12 @@ function llenarCajon() {
       const cr = document.createElement("span");
       cr.className = "laminilla-credito";
       cr.textContent = `Foto: «${m.credito.titulo}», ${m.credito.autor} · ${m.credito.licencia}`;
+      b.appendChild(cr);
+    }
+    if (m.fichaFotos) {                       // fase 2: crédito completo de sus fotos reales (llega con fotos/creditos.json)
+      const cr = document.createElement("span");
+      cr.className = "laminilla-credito";
+      cr.dataset.creditos = id;
       b.appendChild(cr);
     }
     b.addEventListener("click", () => elegirMuestra(id));
@@ -1244,9 +1251,17 @@ function conectarFranjaOjo() {
 // foto, su crédito y la nota de la tinción; el botón sale solo donde hay foto (lo que falta: fotos/creditos.json).
 const FOTO = { lista: {}, abierta: false };
 // arranque ligero: los créditos (y con ellos el botón «Ver foto real») se piden al entrar al ocular o en un rato libre
-function pedirCreditos() { return TEX.pedirCreditos().then((j) => { if (FOTO.creditos !== j) { FOTO.lista = j.fotos || {}; FOTO.creditos = j; actualizarBotonFoto(); delete $("o-texturas").dataset.muestra; actualizarTexturas(); } return j; }); }
+function pedirCreditos() { return TEX.pedirCreditos().then((j) => { if (FOTO.creditos !== j) { FOTO.lista = j.fotos || {}; FOTO.creditos = j; actualizarBotonFoto(); delete $("o-texturas").dataset.muestra; actualizarTexturas(); creditosFichas(); } return j; }); }
+function creditosFichas() {                  // fichas del cajón (fase 2): «Fotos reales: «título», autor · licencia; …»
+  document.querySelectorAll("[data-creditos]").forEach((el) => {
+    const fs = Object.entries(FOTO.lista).filter(([k]) => k.startsWith(el.dataset.creditos + "-")).map(([, f]) => `«${f.titulo}», ${f.autor} · ${f.licencia}`);
+    el.textContent = fs.length ? `${fs.length > 1 ? "Fotos reales" : "Foto real"}: ${fs.join("; ")}` : "";
+  });
+}
 document.addEventListener("texturas-listas", () => cambio());
-function fotoActual() { return FOTO.lista[`${E.muestra}-${OBJ[objActual()].clave}`]; }
+// fotos de la laminilla en este aumento: «<id>-<aumento>» y otras del mismo aumento «<id>-<aumento>-<algo>» (charco: paramecio y alga)
+function fotosActuales() { const b = `${E.muestra}-${OBJ[objActual()].clave}`; return Object.keys(FOTO.lista).filter((k) => k === b || k.startsWith(b + "-")).map((k) => FOTO.lista[k]); }
+function fotoActual() { const l = fotosActuales(); return l[(FOTO.i || 0) % (l.length || 1)]; }
 function enlace(texto, url) {
   const a = document.createElement("a");
   a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = texto;
@@ -1255,6 +1270,7 @@ function enlace(texto, url) {
 function actualizarBotonFoto() {
   const f = fotoActual(), b = $("o-verfoto");
   if (b.hidden !== !f) b.hidden = !f;
+  if (MUESTRAS[E.muestra]?.fichaFotos) actualizarTexturas();       // su crédito corto cambia con el aumento
   if (f && FOTO.abierta && !$("foto-img").src.endsWith(f.archivo)) llenarFoto(f);   // cambió el aumento con la tarjeta abierta
   if (!f && FOTO.abierta) abrirFoto(false);
 }
@@ -1265,7 +1281,10 @@ function llenarFoto(f) {
   $("foto-pie").textContent = `${m.nombre} · ${f.aumento_pantalla || f.aumento_original} · ${f.tincion}`;
   $("foto-nota").hidden = !f.nota_pantalla;
   $("foto-nota").textContent = f.nota_pantalla || "";
-  $("foto-credito").replaceChildren(`Foto: ${f.autor} · `, enlace(f.licencia, f.licencia_url), " · ", enlace("Wikimedia Commons", f.enlace));
+  $("foto-credito").replaceChildren(`Foto: «${f.titulo}», ${f.autor} · `, enlace(f.licencia, f.licencia_url), " · ", enlace("Wikimedia Commons", f.enlace), f.cambios ? `. Cambios: ${f.cambios}.` : "");
+  const n = fotosActuales().length;                                 // más de una foto en este aumento: «Otra foto (1/2)»
+  $("foto-otra").hidden = n < 2;
+  $("foto-otra").textContent = `Otra foto (${((FOTO.i || 0) % (n || 1)) + 1}/${n})`;
   llenarCreditosTexturas($("foto-texturas"), true);
 }
 // texturas del modo Realista (recortes de fotos; cada una con la licencia de su foto): en la tarjeta, con qué se tomó de
@@ -1276,6 +1295,12 @@ function llenarCreditosTexturas(el, largo) {
     el.hidden = false;
     el.replaceChildren(largo ? "Foto real explorable: «" : "Foto: ", ...(largo ? [enlace(c.titulo, c.enlace), `», ${c.autor}, `] : [enlace(c.autorCorto || c.autor, c.enlace), " ("]),
       enlace(c.licencia, c.licencia_url), largo ? `. Cambios: ${c.cambios}.` : ")");
+    return;
+  }
+  if (!largo && MUESTRAS[E.muestra].fichaFotos) {   // fase 2: bajo el campo, el crédito corto de la foto real de este aumento
+    const fs = fotosActuales(), partes = fs.length ? ["Foto real: "] : [];
+    fs.forEach((f, i) => { if (i) partes.push(" · "); partes.push(enlace(f.autor_corto || f.autor, f.enlace), " (", enlace(f.licencia, f.licencia_url), ")"); });
+    el.replaceChildren(...partes);
     return;
   }
   const lista = TEX.creditosDe(FOTO.creditos || {}, E.muestra);
@@ -1291,13 +1316,14 @@ function llenarCreditosTexturas(el, largo) {
   el.replaceChildren(...partes);
 }
 function actualizarTexturas() {
-  const el = $("o-texturas");
-  if (el.dataset.muestra !== E.muestra) { llenarCreditosTexturas(el, false); el.dataset.muestra = E.muestra; }
-  el.classList.toggle("visible", (ESTILO.v > 0 || esFoto() || !!MUESTRAS[E.muestra]?.credito) && !el.hidden);   // la raíz: el dibujo sale de su foto
+  const el = $("o-texturas"), ficha = MUESTRAS[E.muestra]?.fichaFotos, clave = ficha ? `${E.muestra}|${OBJ[objActual()].clave}` : E.muestra;
+  if (el.dataset.muestra !== clave) { llenarCreditosTexturas(el, false); el.dataset.muestra = clave; }
+  el.classList.toggle("visible", (ESTILO.v > 0 || esFoto() || !!MUESTRAS[E.muestra]?.credito || (!!ficha && el.childNodes.length > 0)) && !el.hidden);   // la raíz: el dibujo sale de su foto
 }
 function abrirFoto(v = true) {
   const f = fotoActual();
   if (v && !f) return;
+  if (v && !FOTO.abierta) FOTO.i = 0;
   FOTO.abierta = v;
   if (v) llenarFoto(f);
   $("foto-tarjeta").hidden = !v;
@@ -1305,6 +1331,7 @@ function abrirFoto(v = true) {
 }
 $("o-verfoto").addEventListener("click", () => abrirFoto(true));
 $("foto-cerrar").addEventListener("click", () => abrirFoto(false));
+$("foto-otra").addEventListener("click", () => { FOTO.i = (FOTO.i || 0) + 1; llenarFoto(fotoActual()); });
 $("foto-tarjeta").addEventListener("click", (e) => { if (e.target === $("foto-tarjeta")) abrirFoto(false); });   // tocar fuera cierra
 addEventListener("keydown", (e) => { if (e.key === "Escape" && FOTO.abierta) abrirFoto(false); });
 

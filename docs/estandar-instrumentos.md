@@ -108,7 +108,11 @@ Una laminilla = **una entrada en `MUESTRAS`** (`celulas.js`: cómo se dibuja) **
    bajo una burbuja.
 4. **Guía** (1.° de secundaria; **máx. 2 renglones por tarjeta** en el cel): `guia: { que, buscar, truco, error,
    reto: { pregunta, opciones: [2–3], correcta, porque } }`. `porque` = una línea que explica la respuesta.
-5. **Pruebas**: agregar el id a `LAMS` y sus casos a `esperado` en el grupo `laminillas` de `captura-demo.mjs`
+5. **Muestras muy densas** (sangre, bacterias, epidermis de células chicas): las «células» son baldosas de 100 µm y su
+   contenido se genera al verlas (`generar` en `celulas2.js`); las reglas de Señalar recorren el contenido de las baldosas
+   cercanas. Foto suelta (sin escala para recorrerla): en `fotos/creditos.json` como `<id>-<aumento>` (o
+   `<id>-<aumento>-<algo>` si hay varias) y `fichaFotos: true` en `MUESTRAS` (crédito corto bajo el campo, completo en la ficha).
+6. **Pruebas**: agregar el id a `LAMS` y sus casos a `esperado` en el grupo `laminillas` de `captura-demo.mjs`
    (`SOLO=laminillas`, `PARTE=1|2|3`): planos distintos y paso suave, Señalar por aumento y plano, guía completa.
 
 ## Cómo se reutiliza (regla de tres)

@@ -494,6 +494,7 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 .foto-marco { margin: 4px 0 10px; display: flex; justify-content: center; }
 .foto-marco img { display: block; max-width: 100%; max-height: 56vh; border-radius: 12px; }   /* el marco toma la forma de la foto */
 .foto-nota { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--tinta); }
+.foto-otra { margin: 0 0 10px; min-height: 40px; font-size: 14px; }
 .foto-credito { margin: 0; font-size: 12px; line-height: 1.4; color: var(--tinta-2); }
 .foto-credito a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .foto-texturas { font-size: 11px; }

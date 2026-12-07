@@ -1,6 +1,6 @@
 // Mide los fps del ocular con la CPU limitada (cel simulado): mover el carro (arrastre real), enfocar (barrido del
 // micrométrico alrededor del foco) y quieto, en las 3 laminillas a 4×, 10× y 40×.
-// Uso: node medir-ocular.mjs [salida.json]   env: CPU (4), DPR (2.625), CASOS (p. ej. hoja-1,mejilla-2),
+// Uso: node medir-ocular.mjs [salida.json]   env: CPU (4), DPR (2.625), LAMS (cebolla,mejilla,hoja), CASOS (p. ej. hoja-1,mejilla-2),
 //      FOTO=1 (con «Foto real»: solo los casos con foto),
 //      Q ("&render3d=siempre" = 3D en cada cuadro, como antes), SW=1 (WebGL por software: GPU débil), DEMO (carpeta)
 // Nota: en headless los cuadros no se topan a 60; arriba de 60 fps indica holgura. Mirar también p95ms.
@@ -31,7 +31,7 @@ async function gesto(x0, y0, dx, dy, ms = 2000) {      // arrastre a ~60 eventos
 }
 const res = [];
 const SOLO = process.env.CASOS ? process.env.CASOS.split(",") : null;
-for (const m of ["cebolla", "mejilla", "hoja"]) for (const k of [0, 1, 2]) {
+for (const m of (process.env.LAMS || "cebolla,mejilla,hoja").split(",")) for (const k of [0, 1, 2]) {
   if (SOLO && !SOLO.includes(m + "-" + k)) continue;
   await cdp("Emulation.setCPUThrottlingRate", { rate: 1 });
   await cdp("Page.navigate", { url: `http://localhost:8769/index.html?captura=ocular&m=${m}&k=${k}${process.env.Q || ""}` }); await w(7000);

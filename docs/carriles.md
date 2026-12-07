@@ -9,8 +9,19 @@ y los usa desde su propia carpeta.
 
 | Carril | Rama | Carpeta | Archivos que posee | Encargo actual | Estado | Pedidos al núcleo |
 |---|---|---|---|---|---|---|
-| A | `demo/microscopio` | `C:\Users\Gato\Documents\biblioteca-infografias` | `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001 | Laminillas al máximo, fase 1: planos de enfoque, «Señalar» y guía por laminilla ✔ | Commit de la fase 1 sin push sobre `origin/demo/microscopio` (PR #25 abierto). Ver «Notas para retomar — A» | — |
+| A | `demo/microscopio` | `C:\Users\Gato\Documents\biblioteca-infografias` | `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001 | Laminillas fase 2: charco, sangre, yogur y nopal (dibujo, planos, Señalar, guía, Foto real CC) ✔ | Commit de la fase 2 sin push sobre `demo/microscopio` (PR #25 abierto). Ver «Notas para retomar — A (fase 2)» | — |
 | B | `biblioteca/catalogo` (desde main) | `C:\Users\Gato\Documents\biblioteca-B` | `plantilla/biblioteca/` (nueva) · puerto 8002 | Catálogo de la biblioteca (por definir) | Sin empezar | ✔ Fuente (Instrument Sans) y valores base (`--ui`, paleta crema, `--arriba`/`--abajo`, box-sizing) movidos de `demo.css` a `tema.css` (hecho por A, 7 dic): enlazar `../interactivos/microscopio-demo/tema.css` |
+
+## Notas para retomar — A (fase 2 de laminillas)
+
+- **Hecho:** 4 laminillas nuevas (charco, sangre, yogur, nopal). Su dibujo está en `microscopio-demo/celulas2.js`, que se
+  baja solo al elegir una de ellas o al abrir el cajón (`cargarDibujo` en `celulas.js`), para no tocar el arranque; los
+  datos del cajón (nombre, ficha, tinción) siguen en `celulas.js`. Sus reglas de «Señalar» están en `candidatos2()` de `celulas2.js`.
+- **Fotos reales:** varias por aumento (`<id>-<clave>-<algo>` en `fotos/creditos.json`, botón «Otra foto»); con
+  `fichaFotos` el crédito corto va bajo el campo y el completo en la ficha del cajón. No hay foto CC a 4× de ninguna.
+- **Yogur:** a 100× sigue borroso a propósito (sin aceite de inmersión); el aceite queda como encargo aparte.
+- **Pruebas:** `SOLO=laminillas` ya incluye las 4; `medir-ocular.mjs` acepta `LAMS`. Capturas en
+  `plantilla/modelos/microscopio/fuentes/capturas/laminillas-fase2/`.
 
 ## Notas para retomar — A (fase 1 de laminillas)
 
