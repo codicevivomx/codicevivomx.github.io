@@ -103,7 +103,7 @@
 
 /* impresión: hojas carta, sin barra fija ni botón; cada enlace con su dirección escrita */
 @media print {
-  @page { size: letter; margin: 10mm 14mm; }
+  @page { size: letter; margin: 8mm 14mm; }
   html, body { background: #fff; }
   body { min-height: 0; font-size: 9.5pt; line-height: 1.38; }
   #d-piloto-datos { grid-template-columns: 1fr 1fr; gap: 0 6mm; }   /* el piloto en dos columnas */
@@ -116,13 +116,13 @@
   .dg-cabeza { gap: 2pt; margin-bottom: 6pt; }
   .dg-autoria { font-size: 9pt; }
   .dg-cifra { font-size: 11.5pt; }
-  .dg-datos .dg-detalle { font-size: 7.5pt; line-height: 1.3; max-width: none; }
+  .dg-datos .dg-detalle { font-size: 7.2pt; line-height: 1.25; max-width: none; }
   .dg-llamada { font-size: 8pt; }
   .dg-qr { display: grid; grid-template-columns: 24mm minmax(0, 1fr); gap: 5mm; align-items: center; margin: 1pt 0 0; padding: 4pt 0 0; border-top: .75pt solid #999; break-inside: avoid; }
   .dg-qr img { width: 24mm; height: 24mm; }
   .dg-qr figcaption { font-size: 9.5pt; }
   .dg-qr-url { display: block; font-size: 8pt; color: #555; overflow-wrap: anywhere; }
-  .dg-fuentes { margin-top: 5pt; padding-top: 4pt; gap: 2pt; border-top: 1.5pt solid var(--tinta); font-size: 7.5pt; line-height: 1.3; color: #222; }
+  .dg-fuentes { margin-top: 4pt; padding-top: 3pt; gap: 2pt; border-top: 1.5pt solid var(--tinta); font-size: 7.2pt; line-height: 1.25; color: #222; }
   .dg .dg-fuentes h2 { font-size: 9pt; }
   .dg-fuentes ol { gap: 3pt; max-width: none; }
   .dg-fuentes li { padding-left: 16pt; }
@@ -130,15 +130,15 @@
   .dg-linea { font-size: 9.5pt; }
   .dg h1 { font-size: 16pt; max-width: none; }
   .dg-resumen { font-size: 10pt; line-height: 1.35; margin-top: 3pt; max-width: none; }
-  .dg-seccion { display: block; padding-top: 3pt; margin-top: 5pt; border-top-width: 1.5pt; }   /* título arriba: el cuerpo usa todo el ancho de la hoja */
+  .dg-seccion { display: block; padding-top: 3pt; margin-top: 4pt; border-top-width: 1.5pt; }   /* título arriba: el cuerpo usa todo el ancho de la hoja */
   .dg-seccion-cabeza { padding: 0 0 3pt; gap: 6pt; break-after: avoid; }
   .dg-num { font-size: 16pt; }
   .dg h2 { font-size: 11.5pt; }
-  .dg-cuerpo { gap: 2.5pt; font-size: 8.5pt; line-height: 1.32; color: #222; }
+  .dg-cuerpo { gap: 2pt; font-size: 8.2pt; line-height: 1.26; color: #222; }
   .dg-cuerpo > p, .dg-puntos, .dg-tabla { max-width: none; }
   .dg-idea { font-size: 10.5pt; }
-  .dg h3 { margin-top: 4pt; padding-top: 5pt; border-top: .75pt solid #999; font-size: 10pt; break-after: avoid; }
-  .dg-nota, .dg-menor { font-size: 7.5pt; line-height: 1.28; }
+  .dg h3 { margin-top: 3pt; padding-top: 4pt; border-top: .75pt solid #999; font-size: 10pt; break-after: avoid; }
+  .dg-nota, .dg-menor { font-size: 7.2pt; line-height: 1.25; }
   .dg-datos, .dg-datos > div, .dg-camino li, .dg-propuestas > li, .dg-tabla th, .dg-tabla td { border-color: #999; border-width: .75pt; }
   .dg-datos > div { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; padding: 3pt 0; break-inside: avoid; }
   .dg-pendiente { padding: 0 4pt; font-size: 8.5pt; border-width: .75pt; }
@@ -150,19 +150,21 @@
   .dg-camino li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6pt; padding: 2.5pt 0; break-inside: avoid; }
   .dg-camino li:nth-child(2) { border-top: .75pt solid #999; }
   .dg-propuestas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6mm; align-items: start; border-top: .75pt solid #999; }   /* de dos en dos (rejilla, no columnas de texto: con columnas Chrome encoge la hoja) */
-  .dg-propuestas > li { grid-template-columns: 14pt minmax(0, 1fr); gap: 0 4pt; padding: 3pt 0; break-inside: avoid; border-top: 0 !important; }
+  .dg-propuestas > li { grid-template-columns: 14pt minmax(0, 1fr); gap: 0 4pt; padding: 2pt 0; break-inside: avoid; border-top: 0 !important; }
   .dg-suma { font-size: 7.5pt; }
-  .dg-contenidos { gap: .5pt; margin-top: 1pt; font-size: 7.5pt; line-height: 1.25; }
+  /* en la hoja, cada actividad va en corto: título y contenido que atiende (su formato queda en la página y en su ficha) */
+  .dg-propuestas > li[data-tipo="actividad"] .dg-suma, .dg-propuestas > li[data-tipo="actividad"] .dg-reusa, .dg-propuestas > li[data-tipo="actividad"] .dg-clase { display: none; }
+  .dg-contenidos { gap: .5pt; margin-top: 1pt; font-size: 7.2pt; line-height: 1.22; }
   .dg-contenidos { display: block; }   /* en la hoja, los contenidos de cada propuesta van seguidos, separados por una raya */
   .dg-contenidos li { display: inline; padding-left: 0; border-left: 0; }
   .dg-contenidos li + li::before { content: " | "; color: #555; font-weight: 400; }
-  .dg-tabla { font-size: 8.5pt; break-inside: avoid; }
+  .dg-tabla { font-size: 8.2pt; break-inside: avoid; }
   .dg-tabla caption, .dg-tabla thead th { font-size: 8.5pt; }
   .dg-tabla caption { padding-bottom: 1pt; }
   .dg-tabla th, .dg-tabla td { padding: 1.5pt 4pt 1.5pt 0; }
   .dg-url { display: block; font-size: 8pt; color: #555; overflow-wrap: anywhere; }
-  .dg-direccion { display: block; margin-top: 4pt; font-size: 8.5pt; color: #555; overflow-wrap: anywhere; }
-  .dg + .pie { margin-top: 4pt; padding: 3pt 0 0; font-size: 7.5pt; line-height: 1.35; gap: 1pt; break-inside: avoid; }
+  .dg-direccion { display: block; margin-top: 3pt; font-size: 8pt; color: #555; overflow-wrap: anywhere; }
+  .dg + .pie { margin-top: 3pt; padding: 2pt 0 0; font-size: 7.2pt; line-height: 1.25; gap: 1pt; break-inside: avoid; }
   .pie p { max-width: none; }
   .pie a { text-decoration: none; color: inherit; }
   .dg-linea, .dg-nota, .dg-menor, .dg-pendiente, .dg-tabla caption, .dg-tabla thead th, .sep-pagina { color: #555; }

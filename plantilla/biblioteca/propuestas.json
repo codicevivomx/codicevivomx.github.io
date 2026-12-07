@@ -1,9 +1,10 @@
 {
-  "nota": "Piezas propuestas que todavía NO están en catalogo.json, en orden. Regla del orden (la comprueba pruebas/dgest.mjs): en cada lugar va la que más Contenidos sin pieza suma; si empatan, la que reutiliza más piezas del catálogo; si siguen empatadas, la que más contenidos atiende. Qué contenidos y procesos atiende cada una es propuesta del carril B leyendo el texto oficial de curriculo.json; la SEP no lo dice. «contenidos» usa los id de curriculo.json y «procesos» el número del proceso dentro de ese contenido. «real» dice si existe como instrumento de laboratorio escolar: «sí», «no» o «poco común»; «realNota» (opcional) lo precisa. «reutiliza» marca qué piezas del catálogo aprovecha (balanza, probeta o mechero, que ya se están modelando) y cómo. La página dgest/ calcula de aquí cuánto subiría la cobertura; cuando una propuesta entre al catálogo, se borra de este archivo. Las tres primeras tienen ficha de diseño en docs/propuestas/<id>.md.",
+  "nota": "Piezas propuestas que todavía NO están en catalogo.json. «tipo»: «instrumento» o «herramienta» (piezas de laboratorio) y «actividad» (simulación, reto o registro para contenidos que piden indagar y argumentar, no medir). Primero van las piezas de laboratorio, en orden; regla (la comprueba pruebas/dgest.mjs): en cada lugar va la que más Contenidos sin pieza suma; si empatan, la que reutiliza más piezas del catálogo; si siguen empatadas, la que más contenidos atiende. Después van las actividades, en el orden del programa. Qué contenidos y procesos atiende cada una es propuesta del carril B leyendo el texto oficial de curriculo.json; la SEP no lo dice. «contenidos» usa los id de curriculo.json y «procesos» el número del proceso dentro de ese contenido. En las piezas de laboratorio, «real» dice si existe como instrumento de laboratorio escolar («sí», «no» o «poco común») y «realNota» (opcional) lo precisa; en las actividades, «formato» dice qué clase de actividad es. «reutiliza» marca qué piezas del catálogo aprovecha y cómo. La página dgest/ calcula de aquí cuánto subiría la cobertura; cuando una propuesta entre al catálogo, se borra de este archivo. Fichas de diseño en docs/propuestas/: <id>.md.",
   "piezas": [
     {
       "id": "separacion-de-mezclas",
       "titulo": "Equipo de separación de mezclas",
+      "tipo": "instrumento",
       "real": "sí",
       "realNota": "Embudo, papel filtro y cristalizador: material básico de laboratorio.",
       "reutiliza": [
@@ -29,6 +30,7 @@
     {
       "id": "termometro",
       "titulo": "Termómetro de laboratorio",
+      "tipo": "instrumento",
       "real": "sí",
       "realNota": "Está en cualquier laboratorio de secundaria.",
       "reutiliza": [
@@ -46,6 +48,7 @@
     {
       "id": "tabla-periodica",
       "titulo": "Tabla periódica interactiva",
+      "tipo": "herramienta",
       "real": "no",
       "realNota": "Es la lámina mural que tiene todo laboratorio.",
       "reutiliza": [],
@@ -58,6 +61,7 @@
     {
       "id": "prisma-espectroscopio",
       "titulo": "Prisma y espectroscopio escolar",
+      "tipo": "instrumento",
       "real": "poco común",
       "realNota": "El prisma es común; el espectroscopio existe en versión escolar, pero pocas secundarias lo tienen.",
       "reutiliza": [],
@@ -70,6 +74,7 @@
     {
       "id": "calorimetro",
       "titulo": "Calorímetro sencillo",
+      "tipo": "instrumento",
       "real": "sí",
       "realNota": "Existe; en secundaria suele improvisarse con una lata y un termómetro.",
       "reutiliza": [
@@ -90,6 +95,7 @@
     {
       "id": "indicador-ph",
       "titulo": "Indicador y tiras de pH",
+      "tipo": "instrumento",
       "real": "sí",
       "realNota": "Papel tornasol e indicador universal.",
       "reutiliza": [
@@ -105,6 +111,7 @@
     {
       "id": "modelo-de-particulas",
       "titulo": "Modelo de partículas",
+      "tipo": "herramienta",
       "real": "no",
       "realNota": "Es un modelo; su equivalente real son los juegos de esferas para armar.",
       "reutiliza": [],
@@ -117,6 +124,7 @@
     {
       "id": "prensa-hidraulica",
       "titulo": "Prensa hidráulica de jeringas",
+      "tipo": "instrumento",
       "real": "sí",
       "realNota": "Como dispositivo didáctico: dos jeringas y una manguera.",
       "reutiliza": [],
@@ -127,6 +135,7 @@
     {
       "id": "multimetro",
       "titulo": "Multímetro con circuito sencillo",
+      "tipo": "instrumento",
       "real": "sí",
       "realNota": "Con pila y foco.",
       "reutiliza": [],
@@ -138,11 +147,119 @@
     {
       "id": "telescopio",
       "titulo": "Telescopio",
+      "tipo": "instrumento",
       "real": "poco común",
       "realNota": "",
       "reutiliza": [],
       "contenidos": [
         { "id": "fis-9", "procesos": [2, 3] }
+      ]
+    },
+    {
+      "id": "biologia-bio-1",
+      "titulo": "Señal y respuesta",
+      "tipo": "actividad",
+      "formato": "Simulación y reto",
+      "reutiliza": [
+        {
+          "id": "cronometro",
+          "como": "Mide el tiempo de reacción con el que abre la actividad."
+        }
+      ],
+      "contenidos": [
+        { "id": "bio-1", "procesos": [1, 2] }
+      ]
+    },
+    {
+      "id": "biologia-bio-2",
+      "titulo": "Decidir con información",
+      "tipo": "actividad",
+      "formato": "Comparador y reto tipo «Aplica lo aprendido»",
+      "reutiliza": [],
+      "contenidos": [
+        { "id": "bio-2", "procesos": [2, 3] }
+      ]
+    },
+    {
+      "id": "biologia-bio-3",
+      "titulo": "Lee la etiqueta",
+      "tipo": "actividad",
+      "formato": "Registro y análisis de datos",
+      "reutiliza": [],
+      "contenidos": [
+        { "id": "bio-3", "procesos": [1, 2] }
+      ]
+    },
+    {
+      "id": "biologia-bio-4",
+      "titulo": "La milpa",
+      "tipo": "actividad",
+      "formato": "Simulación y registro de saberes",
+      "reutiliza": [],
+      "contenidos": [
+        { "id": "bio-4", "procesos": [2] }
+      ]
+    },
+    {
+      "id": "biologia-bio-5",
+      "titulo": "Clasifica y discute",
+      "tipo": "actividad",
+      "formato": "Reto de clasificación con observación",
+      "reutiliza": [
+        {
+          "id": "microscopio",
+          "como": "Con él se observa la estructura de los organismos pequeños."
+        },
+        {
+          "id": "microscopio-estereoscopico",
+          "como": "Con él se observan enteros los insectos, hojas y semillas."
+        },
+        {
+          "id": "laminillas-nuevas",
+          "como": "Aportan las muestras que se clasifican."
+        }
+      ],
+      "contenidos": [
+        { "id": "bio-5", "procesos": [1, 2] }
+      ]
+    },
+    {
+      "id": "biologia-bio-6",
+      "titulo": "Picos y semillas",
+      "tipo": "actividad",
+      "formato": "Simulación y bitácora",
+      "reutiliza": [],
+      "contenidos": [
+        { "id": "bio-6", "procesos": [1, 2] }
+      ]
+    },
+    {
+      "id": "biologia-bio-7",
+      "titulo": "Red trófica y carbono",
+      "tipo": "actividad",
+      "formato": "Simulación",
+      "reutiliza": [],
+      "contenidos": [
+        { "id": "bio-7", "procesos": [1, 2, 3] }
+      ]
+    },
+    {
+      "id": "biologia-bio-9",
+      "titulo": "Brote en la escuela",
+      "tipo": "actividad",
+      "formato": "Simulación",
+      "reutiliza": [
+        {
+          "id": "microscopio",
+          "como": "Con él se intenta ver al agente: la bacteria se ve, el virus no."
+        },
+        {
+          "id": "laminillas-nuevas",
+          "como": "Aportan la muestra con bacterias."
+        }
+      ],
+      "contenidos": [
+        { "id": "bio-9", "procesos": [1, 2] }
       ]
     }
   ]

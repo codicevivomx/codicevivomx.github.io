@@ -29,12 +29,15 @@ try {
 
   // propuestas, en orden: cuáles contenidos suman que antes no tenían pieza
   const ya = new Set(todos.filter((c) => c.piezas.length).map((c) => c.id));
+  let conLab = conPieza;   // cuántos contenidos tendrían pieza al terminar las piezas de laboratorio (antes de las actividades)
   const propuestas = pro.piezas.map((p) => {
     const nuevos = p.contenidos.map((x) => x.id).filter((id) => !ya.has(id));
     nuevos.forEach((id) => ya.add(id));
+    if (p.tipo !== "actividad") conLab = ya.size;
     return { ...p, nuevos };
   });
-  const conPropuestas = ya.size, suben = conPropuestas - conPieza;
+  const conPropuestas = ya.size;
+  const deLab = propuestas.filter((p) => p.tipo !== "actividad"), actividades = propuestas.filter((p) => p.tipo === "actividad");
   const enCamino = cat.piezas.filter((p) => p.estado !== "listo");
   const listas = cat.piezas.filter((p) => p.estado === "listo" && p.ruta);
   const m = cat.marca || "", f = cur.fuente || {};
@@ -44,7 +47,7 @@ try {
   $(".marca").setAttribute("aria-label", `${m}, Biblioteca`);
   const materias = lista(cur.materias.map((x) => x.nombre));
   $("#d-resumen").textContent = `${m} es una biblioteca de instrumentos de laboratorio de secundaria que se manejan en el celular como los reales, sin registro. ` +
-    `Hoy tiene piezas listas o en camino para ${conPieza} de los ${N} contenidos de ${materias} del programa de la SEP; con las ${propuestas.length} piezas propuestas serían ${conPropuestas} de ${N}.`;
+    `Hoy tiene piezas listas o en camino para ${conPieza} de los ${N} contenidos de ${materias} del programa de la SEP; con las ${propuestas.length} propuestas (${pl(deLab.length, "pieza de laboratorio", "piezas de laboratorio")} y ${pl(actividades.length, "actividad", "actividades")}) serían ${conPropuestas} de ${N}.`;
 
   // 1. el problema: lo único con número es lo que pide el programa, contado en el texto oficial
   $("#d-experimentar").textContent = `El programa de la SEP pide trabajo práctico: de los ${pda} procesos de desarrollo de aprendizaje de ${materias} en secundaria, ${pdaExp} piden de forma expresa experimentar o hacer actividades experimentales.`;
@@ -71,7 +74,8 @@ try {
   $("#d-etapas tbody").innerHTML = [
     ["Hoy", hoy.cubierto, hoy["en camino"], hoy["sin pieza"]],
     [`Con las ${pl(enCamino.length, "pieza en camino ya lista", "piezas en camino ya listas")}`, conPieza, 0, N - conPieza],
-    [`Además, con las ${pl(propuestas.length, "pieza propuesta", "piezas propuestas")}`, conPieza, suben, N - conPropuestas],
+    [`Además, con las ${pl(deLab.length, "pieza de laboratorio propuesta", "piezas de laboratorio propuestas")}`, conPieza, conLab - conPieza, N - conLab],
+    [`Y con las ${pl(actividades.length, "actividad propuesta", "actividades propuestas")}`, conPieza, conPropuestas - conPieza, N - conPropuestas],
   ].map((r) => `<tr><th scope="row">${esc(r[0])}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("");
 
   $("#d-camino-titulo").textContent = `En camino: ${pl(enCamino.length, "pieza", "piezas")} del catálogo`;
@@ -81,15 +85,15 @@ try {
       <span class="dg-menor">${esc(p.materia)} · ${p.grado}.° · ${PIEZA[p.estado] || esc(p.estado)}${p.mes ? " · " + esc(p.mes) : ""}${c ? ` · contenido de la p. ${c.pagina}` : ""}</span></li>`;
   }).join("");
 
-  $("#d-propuestas-titulo").textContent = `Propuestas: ${pl(propuestas.length, "pieza nueva", "piezas nuevas")}, en orden`;
-  $("#d-propuestas").innerHTML = propuestas.map((p) => `<li>
+  $("#d-propuestas-titulo").textContent = `Propuestas: ${pl(deLab.length, "pieza de laboratorio", "piezas de laboratorio")} y ${pl(actividades.length, "actividad", "actividades")}, en orden`;
+  $("#d-propuestas").innerHTML = propuestas.map((p) => `<li data-tipo="${esc(p.tipo)}">
       <p class="dg-pieza">${esc(p.titulo)}</p>
-      <p class="dg-menor">${esc(REAL[p.real] || p.real)}.${p.realNota ? " " + esc(p.realNota) : ""}</p>
+      <p class="dg-menor dg-clase">${p.tipo === "actividad" ? `Actividad, no instrumento: ${esc(p.formato.toLowerCase())}.` : `${esc(REAL[p.real] || p.real)}.${p.realNota ? " " + esc(p.realNota) : ""}`}</p>
       ${p.reutiliza?.length ? `<p class="dg-menor dg-reusa">Aprovecha ${p.reutiliza.length === 1 ? "una pieza" : "piezas"} del catálogo: ${esc(lista(p.reutiliza.map((r) => pieza(r.id)?.titulo || r.id)))}.</p>` : ""}
       <p class="dg-suma">${p.nuevos.length ? "Suma " + pl(p.nuevos.length, "contenido", "contenidos") : "No suma contenidos; atiende más procesos"}</p>
       <ul class="dg-contenidos">${p.contenidos.map((x) => { const c = cont(x.id); return `<li${p.nuevos.includes(x.id) ? ' data-nuevo=""' : ""}>${esc(c.contenido)} <span class="sep-pagina">(${esc(c.materia)}, p. ${c.pagina})</span></li>`; }).join("")}</ul></li>`).join("");
   const sin = todos.filter((c) => !ya.has(c.id));
-  $("#d-propuestas-nota").textContent = `El orden pone primero la que más contenidos sin pieza suma y, si empatan, la que aprovecha más piezas del catálogo. Los contenidos en negritas son los que hoy no tienen pieza y esa propuesta sumaría. Qué contenidos atendería cada propuesta es una estimación propia a partir del texto del programa; la SEP no lo establece. ` +
+  $("#d-propuestas-nota").textContent = `Primero van las piezas de laboratorio: la que más contenidos sin pieza suma y, si empatan, la que aprovecha más piezas del catálogo. Después, las actividades, para los contenidos que piden indagar y argumentar más que medir. Los contenidos en negritas son los que hoy no tienen pieza y esa propuesta sumaría. Qué contenidos atendería cada propuesta es una estimación propia a partir del texto del programa; la SEP no lo establece. ` +
     `Seguirían sin pieza ${pl(sin.length, "contenido", "contenidos")} (${cur.materias.map((x) => `${sin.filter((c) => c.materia === x.nombre).length} de ${x.nombre}`).join(", ")}).`;
 
   // 5. para maestros: la ficha de cada pieza lista que la tiene
