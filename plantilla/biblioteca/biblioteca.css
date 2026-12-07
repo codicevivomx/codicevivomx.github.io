@@ -59,13 +59,17 @@ button, input { font-family: var(--ui); }
 .boton-texto { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; color: #fff; font-size: 16px; font-weight: 500; text-decoration: none; }
 .boton-texto svg { width: 16px; height: 16px; }
 @media (hover: hover) { .boton-abrir:hover { background: #e6e6e8; } .boton-texto:hover { text-decoration: underline; text-underline-offset: 4px; } }
-.hero-escena { position: relative; flex: 1 1 auto; width: 100%; min-height: 320px; max-height: 680px; margin-top: 8px; }
+.hero-escena { position: relative; flex: 1 1 auto; width: 100%; min-height: 320px; max-height: 680px; margin-top: 4px; }
 .hero-escena::before { content: ""; position: absolute; inset: -8% -20% -4%; pointer-events: none;
   background: radial-gradient(ellipse closest-side at 50% 46%, rgba(255, 255, 255, .22), rgba(255, 255, 255, .07) 58%, rgba(255, 255, 255, 0) 100%); }
 .hero-escena img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 26px 28px rgba(0, 0, 0, .5));
   animation: flota 5s ease-in-out infinite alternate; will-change: transform; }
 @keyframes flota { from { transform: translateY(0); } to { transform: translateY(-3px); } }
-.hero-nota { position: relative; margin-top: 10px; font-size: 13px; line-height: 1.4; color: rgba(255, 255, 255, .62); }
+/* el otro camino: la ficha para maestros (el botón principal es el del alumno) */
+.hero-maestro { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; color: rgba(255, 255, 255, .78); font-size: 15px; font-weight: 500;
+  text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: 4px; }
+.hero-maestro svg { width: 15px; height: 15px; }
+@media (hover: hover) { .hero-maestro:hover { color: #fff; text-decoration-color: #fff; } }
 
 /* «Lo que verás»: la foto por el ocular y tres datos de la demo */
 .veras { padding-top: 72px; scroll-margin-top: calc(var(--franja) + var(--barra)); }
@@ -158,8 +162,7 @@ button, input { font-family: var(--ui); }
   .hero-linea { font-size: 17px; }
   .hero-frase { font-size: 24px; margin-top: 12px; }
   .hero-botones { flex-direction: row; gap: 14px; margin-top: 20px; }
-  .hero-escena { min-height: 360px; margin-top: 6px; }
-  .hero-nota { font-size: 14px; margin-top: 8px; }
+  .hero-escena { min-height: 360px; margin-top: 0; }
   .veras { padding-top: 128px; }
   .veras-rejilla { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "figura titulo" "figura texto"; gap: 32px 72px; align-items: start; }
   .veras h2 { grid-area: titulo; align-self: end; }

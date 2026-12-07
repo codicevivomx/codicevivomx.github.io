@@ -1,5 +1,6 @@
 // Biblioteca: arma la página desde catalogo.json (única fuente).
-//   · La pieza «destacado» (lista) es el escenario: título, frase y botones; debajo, «Lo que verás» (su «vista» por el
+//   · La pieza «destacado» (lista) es el escenario: título, frase y botones (el principal es el camino del alumno;
+//     «Soy maestro» lleva a su ficha docente, maestros/<id>.html, si la pieza tiene «docente»); debajo, «Lo que verás» (su «vista» por el
 //     ocular, sus «datos» y la nota de la SEP).
 //   · Las demás listas, en «También listo». Lo «próximamente» es el índice numerado por materia; no abre.
 //   · Búsqueda y filtros (materia; grado y tipo ocultos con «filtrosVisibles») sobre el índice.
@@ -26,6 +27,7 @@ const ICONOS = {
   probeta: '<path d="M7.5 2.5h5M8.5 2.5v13a1.5 1.5 0 0 0 3 0v-13"/><path d="M8.5 9h3M6 17.5h8"/>',
   mechero: '<path d="M8 17h4M7.5 17l1-8h3l1 8"/><path d="M10 7c-1.5-1.2-1.5-2.8 0-4.5 1.5 1.7 1.5 3.3 0 4.5z"/>',
   abajo: '<path d="M6 8l4 4 4-4"/>',
+  derecha: '<path d="M4 10h12M11 5l5 5-5 5"/>',
   flecha: '<path d="M10 4v12M5 11l5 5 5-5"/>',
 };
 const TIPO = { instrumento: ["Instrumento", "Instrumentos"], herramienta: ["Herramienta", "Herramientas"], "lámina": ["Lámina", "Láminas"], reto: ["Reto", "Retos"] };
@@ -58,6 +60,7 @@ function pintarDestacado() {
       <a class="boton-abrir" href="${esc(RAIZ + p.ruta)}">Abrir ${esc(p.titulo.replace(/^El /, "el "))}</a>
       <a class="boton-texto" href="#veras">Cómo funciona${svg(ICONOS.flecha)}</a>
     </div>
+    ${p.docente ? `<a class="hero-maestro" href="maestros/${esc(p.id)}.html">Soy maestro${svg(ICONOS.derecha)}</a>` : ""}
     <div class="hero-escena"><img src="${esc(RAIZ + p.miniatura)}" alt="${esc(p.titulo)}" width="720" height="1008" decoding="async" fetchpriority="high"></div>`;
   // «Lo que verás»: la vista por el ocular, la descripción, los datos y la nota de la SEP
   $("#veras").hidden = false;

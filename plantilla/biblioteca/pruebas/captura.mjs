@@ -5,7 +5,7 @@
 //     node plantilla/biblioteca/pruebas/captura.mjs [carpeta de salida]
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,6 +23,13 @@ console.log("catálogo");
 const cat = JSON.parse(readFileSync(join(AQUI, "..", "catalogo.json"), "utf8"));
 const ids = cat.piezas.map((p) => p.id);
 const micro0 = cat.piezas.find((p) => p.id === "microscopio");
+{ // ficha docente: misma estructura en toda pieza que la tenga; cada una con su página en maestros/
+  const texto = (v) => typeof v === "string", conFicha = cat.piezas.filter((p) => p.docente);
+  const bien = (d) => texto(d.duracion) && Array.isArray(d.usos) && d.usos.every((u) => texto(u.modo) && texto(u.texto)) && Array.isArray(d.actividad) && d.actividad.every(texto) && Array.isArray(d.logros) && d.logros.every(texto);
+  revisa(!!micro0.docente && conFicha.every((p) => bien(p.docente)), "ficha docente con la misma estructura (duración, usos, actividad, logros)");
+  revisa(conFicha.every((p) => existsSync(join(AQUI, "..", "maestros", p.id + ".html")) && readFileSync(join(AQUI, "..", "maestros", p.id + ".html"), "utf8").includes(`data-pieza="${p.id}"`)), "cada pieza con ficha tiene su página en maestros/");
+  revisa(micro0.docente.usos.map((u) => u.modo).join(" / ") === "Proyectado / Cada alumno en su cel / En parejas", "usos en clase: proyectado / cada alumno en su cel / en parejas");
+}
 revisa(new Set(ids).size === ids.length, "ids únicos");
 revisa(cat.piezas.every((p) => ["listo", "próximamente"].includes(p.estado)), "solo estados «listo» y «próximamente» (sin «vitrina»)");
 revisa(cat.piezas.filter((p) => p.estado === "listo").map((p) => p.id).join() === "microscopio", "lo único «listo» es el microscopio (estándar)");
@@ -38,8 +45,8 @@ revisa(!/cantidad de movimiento/i.test(JSON.stringify(cat)), "sin «cantidad de 
 revisa(cat.piezas.find((p) => p.id === "mechero")?.sep.pagina === 71 && /^Las reacciones químicas: .*absorción o desprendimiento de energía en forma de calor.$/.test(cat.piezas.find((p) => p.id === "mechero").sep.contenido),
   "mechero: reacciones químicas con calor (p. 71)");
 revisa(typeof cat.marca === "string" && cat.marca.length > 0, "la marca está en el catálogo");
-{ // la marca sale de un solo lugar: no aparece escrita en la página, el JS ni el CSS
-  const marca = cat.marca, en = ["index.html", "biblioteca.js", "biblioteca.css"].filter((f) => readFileSync(join(AQUI, "..", f), "utf8").includes(marca));
+{ // la marca sale de un solo lugar: no aparece escrita en las páginas, el JS ni el CSS
+  const marca = cat.marca, en = ["index.html", "biblioteca.js", "biblioteca.css", "maestros/microscopio.html", "maestros/ficha.js", "maestros/ficha.css"].filter((f) => readFileSync(join(AQUI, "..", f), "utf8").includes(marca));
   revisa(en.length === 0, "la marca no está repetida en otros archivos" + (en.length ? ": " + en.join(", ") : ""));
 }
 revisa(JSON.stringify(cat.filtrosVisibles) === '["materia"]', "filtros visibles: solo Materia");
@@ -119,7 +126,7 @@ const ENCIMADO = `(() => {
   const malos = [];
   if (document.documentElement.scrollWidth > innerWidth) malos.push("desborde horizontal " + document.documentElement.scrollWidth + " > " + innerWidth);
   const toca = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-  const grupos = [[".hero-in", ".hero-linea, h2, .hero-frase, .hero-botones, .hero-escena, .hero-nota"], [".hero-botones", ".boton-abrir, .boton-texto"],
+  const grupos = [[".hero-in", ".hero-linea, h2, .hero-frase, .hero-botones, .hero-maestro, .hero-escena"], [".hero-botones", ".boton-abrir, .boton-texto"],
     [".veras-rejilla", "h2, .veras-figura, .veras-texto"], [".veras-figura", ".ocular, figcaption"], [".veras-texto", ".veras-desc, .datos"], [".datos", ".dato"],
     [".dato", ".dato-valor, .dato-unidad, .dato-texto"], [".veras", ".veras-rejilla, .nota-sep"],
     [".pieza summary", ".pieza-icono, .pieza-nombre, .pieza-sep, .pieza-desc"], [".pieza-mas", ".pieza-meta, .sep"], [".ruta-cabeza", ".ruta-num, h3, .ruta-grado"],
@@ -152,7 +159,9 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   // 1 · barra fija translúcida; «Biblioteca» es una línea chica
   revisa(await js("(() => { const b = document.querySelector('.barra'), c = getComputedStyle(b); return c.position === 'fixed' && b.getBoundingClientRect().height <= 56 && b.getBoundingClientRect().top === 0 && c.backdropFilter === 'none' && c.backgroundColor === 'rgb(15, 17, 20)' && b.dataset.tono === 'oscuro'; })()"), "barra fija y fina, sólida (sin vidrio), oscura sobre el escenario");
   revisa(await js("(() => { const c = getComputedStyle(document.querySelector('.barra')), a = parseFloat(c.borderTopWidth); return a >= 3 && a <= 4 && c.borderTopColor === 'rgb(168, 50, 62)' && c.borderTopStyle === 'solid'; })()"), "franja grana de 3–4 px en el borde superior");
-  revisa(await js(`(() => { const m = document.querySelector('.marca'); return m.textContent.trim() === "${cat.marca}" && !m.querySelector('img, svg') && !document.querySelector('.marca-glifo') && !document.querySelector('link[rel=icon]').getAttribute('href').includes('glifo'); })()`), "sin glifo: el nombre solo en la barra");
+  revisa(await js(`(() => { const m = document.querySelector('.marca'); return m.textContent.trim() === "${cat.marca}" && !m.querySelector('img, svg') && !document.querySelector('.marca-glifo'); })()`), "sin glifo: el nombre solo en la barra");
+  { const ic = await js("(() => { const l = document.querySelector('link[rel=icon]'); return { href: l.getAttribute('href'), url: l.href, tipo: l.type }; })()"), res = await fetch(ic.url), b = Buffer.from(await res.arrayBuffer());
+    revisa(ic.href === "icono-amoxtli.png" && ic.tipo === "image/png" && res.ok && b.subarray(1, 4).toString() === "PNG" && b.readUInt32BE(16) === b.readUInt32BE(20) && b.length < 12000 && existsSync(join(REPO, "assets", "logo", "codice-vivo-icono.svg")), "ícono de pestaña propio (PNG cuadrado y ligero); el de Códice Vivo sigue en su lugar"); }
   revisa(await js("(() => { const m = document.querySelector('.marca').getBoundingClientRect(), d = document.querySelector('.barra-dato'), r = d.getBoundingClientRect(); return m.left < innerWidth / 3 && r.right > innerWidth * 2 / 3 && d.textContent === 'Secundaria'; })()"), "marca a la izquierda y «Secundaria» a la derecha");
   revisa(await js("(() => { const h = document.querySelector('h1'); return h.textContent === 'Biblioteca' && parseFloat(getComputedStyle(h).fontSize) <= 17 && h.getBoundingClientRect().bottom <= document.querySelector('.hero h2').getBoundingClientRect().top; })()"), "«Biblioteca» es una línea chica sobre el título del escenario");
 
@@ -173,7 +182,8 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
     revisa(await js("(() => { const i = document.querySelector('.hero-escena').getBoundingClientRect(), b = document.querySelector('.hero-botones').getBoundingClientRect(); return i.top >= b.bottom - 1 && i.bottom <= innerHeight; })()"), "cel: título, botones y microscopio completos en la primera pantalla");
   } else revisa(await js("(() => { const h = document.querySelector('.hero').getBoundingClientRect(), i = document.querySelector('.hero-escena').getBoundingClientRect(); return h.bottom <= innerHeight + 1 && i.bottom <= innerHeight && i.top >= document.querySelector('.hero-botones').getBoundingClientRect().bottom; })()"), "pc (1280 × 800): el microscopio completo cabe en el escenario, sin bajar");
   revisa(await js("!document.querySelector('.hero-dato, .vidrio') && [...document.querySelectorAll('body *')].every(e => { const c = getComputedStyle(e); return (c.backdropFilter || 'none') === 'none'; })"), "sin vidrio ni tarjeta flotante");
-  revisa(await js(`(() => { const n = document.querySelector('.hero-nota'), e = document.querySelector('.hero-escena').getBoundingClientRect(), r = n.getBoundingClientRect(); return n.textContent === "${cat.marca}: libro, en náhuatl." && parseFloat(getComputedStyle(n).fontSize) <= 14 && r.top >= e.bottom - 1 && r.bottom <= document.querySelector('.hero').getBoundingClientRect().bottom && r.height < 24; })()`), "se queda, en chico: «Amoxtli: libro, en náhuatl.» (al pie del escenario)");
+  revisa(await js(`(() => { const a = document.querySelector('.hero-maestro'), r = a.getBoundingClientRect(), b = document.querySelector('.boton-abrir').getBoundingClientRect(), e = document.querySelector('.hero-escena').getBoundingClientRect(); return a.textContent.trim() === 'Soy maestro' && !!a.querySelector('svg') && a.getAttribute('href') === 'maestros/microscopio.html' && r.top >= b.bottom && r.bottom <= e.top + 1 && r.height >= 44 && parseFloat(getComputedStyle(a).fontSize) < parseFloat(getComputedStyle(document.querySelector('.boton-abrir')).fontSize) && !document.querySelector('.hero-nota') && !document.querySelector('.hero').textContent.includes('náhuatl'); })()`), "bajo el botón principal, el enlace secundario «Soy maestro» con flecha; la nota de náhuatl ya no está en el escenario");
+  revisa((await fetch(await js("document.querySelector('.hero-maestro').href"))).ok, "la ficha para maestros existe");
   await foto(nombre + "-hero", false);
   // la barra cambia de tono fuera del escenario
   await recorrer();
@@ -189,7 +199,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   revisa(usadas.every((u) => u === "Unbounded" || u === "Hanken Grotesk") && await js("document.fonts.check('40px Unbounded') && document.fonts.check('16px \"Hanken Grotesk\"') && [...document.fonts].every(f => ['Unbounded', 'Hanken Grotesk'].includes(f.family.replace(/\"/g, '')))"),
     "solo Unbounded y Hanken Grotesk, cargadas y locales" + (usadas.every((u) => u === "Unbounded" || u === "Hanken Grotesk") ? "" : " · se encontró: " + usadas.join(", ")));
   revisa(!usadas.some((u) => ["Fraunces", "Instrument", "Inter", "Playfair", "DM Sans", "DM Serif", "Space Grotesk", "Geist", "Bricolage"].some((x) => u.startsWith(x))), "ninguna fuente prohibida");
-  revisa(await js("['.hero h2', '#veras-t', '#mapa-t', '.dato-valor', '.ruta-num', '.marca'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Unbounded')) && ['.hero h2', '#veras-t', '#mapa-t', '.dato-valor', '.ruta-num'].every(s => { const c = getComputedStyle(document.querySelector(s)); return Math.abs(parseFloat(c.letterSpacing) / parseFloat(c.fontSize) + 0.06) < 0.002 && c.fontWeight === '600'; }) && ['h1', '.hero-frase', '.boton-abrir', '.boton-texto', '.veras-desc', '.dato-texto', '.pieza-nombre', '.ruta-cabeza h3', '.hero-nota', '.pie-hecho', 'figcaption', '.ficha-f', '#buscar', '#fuente'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Hanken Grotesk')) && parseFloat(getComputedStyle(document.querySelector('.marca')).fontSize) <= 14"),
+  revisa(await js("['.hero h2', '#veras-t', '#mapa-t', '.dato-valor', '.ruta-num', '.marca'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Unbounded')) && ['.hero h2', '#veras-t', '#mapa-t', '.dato-valor', '.ruta-num'].every(s => { const c = getComputedStyle(document.querySelector(s)); return Math.abs(parseFloat(c.letterSpacing) / parseFloat(c.fontSize) + 0.06) < 0.002 && c.fontWeight === '600'; }) && ['h1', '.hero-frase', '.boton-abrir', '.boton-texto', '.veras-desc', '.dato-texto', '.pieza-nombre', '.ruta-cabeza h3', '.hero-maestro', '.pie-hecho', 'figcaption', '.ficha-f', '#buscar', '#fuente'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Hanken Grotesk')) && parseFloat(getComputedStyle(document.querySelector('.marca')).fontSize) <= 14"),
     "títulos, cifras, números de materia y marca en Unbounded (interletra −0.06 em, peso 600); lo demás en Hanken Grotesk");
   revisa(await js(UNA_LINEA([".hero h2", "#veras-t", "#mapa-t", ".marca", "h1"])), "ningún título en Unbounded se corta ni se parte en dos renglones");
   revisa(await js("[...document.querySelectorAll('main *, header *')].filter(e => e.children.length === 0 && e.textContent.trim() && getComputedStyle(e).textTransform === 'uppercase').length") === 0, "sin etiquetas en mayúsculas");
@@ -219,7 +229,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   revisa(await js("![...document.querySelectorAll('.pieza')].some(p => p.closest('a') || p.querySelector('a, button'))"), "«próximamente» no abre (sin enlaces ni botones)");
   revisa(await js("[...document.querySelectorAll('.pieza')].every(p => !p.open && (t => t.startsWith('SEP · p. ') && Number(t.slice(9)) > 0)(p.querySelector('.pieza-sep').textContent.trim()) && p.querySelector('.pieza-desc').textContent.length > 10 && !p.querySelector('.pieza-mas .sep').checkVisibility())"),
     "cada renglón: descripción y «SEP · p. NN»; el texto oficial plegado");
-  revisa(await js("(() => { const h = document.querySelector('.pie-hecho'), f = document.querySelector('#fuente'); return h.textContent === 'Hecho en México' && h.getBoundingClientRect().bottom <= f.getBoundingClientRect().top && f.textContent.includes('Programa Sintético de la Fase 6') && !!f.querySelector('a[href*=\"sep.gob.mx\"]'); })()"), "en el pie, «Hecho en México» antes del crédito SEP");
+  revisa(await js("(() => { const h = document.querySelector('.pie-hecho'), f = document.querySelector('#fuente'); return h.textContent === 'Hecho en México · ' + document.querySelector('.marca').textContent.trim() + ': libro, en náhuatl.' && h.getBoundingClientRect().bottom <= f.getBoundingClientRect().top && f.textContent.includes('Programa Sintético de la Fase 6') && !!f.querySelector('a[href*=\"sep.gob.mx\"]'); })()"), "en el pie, «Hecho en México · Amoxtli: libro, en náhuatl.» antes del crédito SEP");
 
   await js("scrollTo(0, 0)"); await w(300);
   await foto(nombre);
@@ -257,6 +267,61 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   await js("document.querySelector('#limpiar').click()");
   revisa(await js("document.querySelectorAll('.pieza').length") === 8, "«Quitar filtros» regresa todo");
 }
+
+// ---------- 3. La ficha para maestros ----------
+const FICHA = URL_ + "maestros/microscopio.html";
+const ENCIMADO_F = `(() => {
+  const malos = [];
+  if (document.documentElement.scrollWidth > innerWidth) malos.push("desborde horizontal");
+  const toca = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+  for (const [caja, hijos] of [[".ficha", ".ficha-cabeza, .ficha-seccion, .ficha-botones"], [".ficha-cabeza", ".ficha-titulo, .ficha-imagen"], [".ficha-titulo", ".ficha-linea, h1, .ficha-meta"], [".ficha-meta", "div"],
+    [".ficha-usos", "li"], [".ficha-seccion", "h2, .ficha-sep, .ficha-fuente, .ficha-usos, .ficha-pasos, .ficha-logros"], [".ficha-botones", "a"], [".barra-in", ".marca, .barra-dato"], [".pie", ".pie-hecho, #fuente"]])
+    for (const t of document.querySelectorAll(caja)) {
+      const c = t.getBoundingClientRect(), partes = [...t.querySelectorAll(hijos)].filter((e) => e.checkVisibility()).map((e) => [e.className || e.tagName, e.getBoundingClientRect()]);
+      for (const [n, r] of partes) if (r.left < c.left - 0.5 || r.right > c.right + 0.5 || r.left < 0 || r.right > innerWidth + 0.5) malos.push(caja + ": " + n + " se sale");
+      for (let i = 0; i < partes.length; i++) for (let j = i + 1; j < partes.length; j++) if (toca(partes[i][1], partes[j][1])) malos.push(caja + ": " + partes[i][0] + " encima de " + partes[j][0]);
+    }
+  return malos;
+})()`;
+for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["cel", 412, 915, 2, true]]) {
+  console.log("maestros · " + nombre);
+  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
+  await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil });
+  await cdp("Page.navigate", { url: FICHA });
+  await espera("document.querySelectorAll('.ficha-usos li').length > 0 && document.fonts.status === 'loaded' && document.querySelector('#f-imagen').complete");
+  await w(300);
+  revisa(await js(`document.title === "El microscopio · Ficha para maestros · ${cat.marca}" && document.querySelector('h1').textContent === 'El microscopio' && document.querySelector('.ficha-linea').textContent === 'Ficha para maestros' && document.querySelector('.marca').textContent.trim() === "${cat.marca}"`), "ficha del microscopio, armada desde el catálogo");
+  revisa(await js(`document.querySelector('#f-sep').textContent === ${JSON.stringify("«" + micro0.sep.contenido.replace(/\.$/, "") + "» (p. " + micro0.sep.pagina + ")")} && document.querySelector('#f-fuente').textContent.includes('Programa Sintético de la Fase 6')`), "aprendizaje de la SEP: texto oficial, página y documento");
+  revisa(await js("[...document.querySelectorAll('#f-meta div')].map(d => d.querySelector('dt').textContent + ': ' + d.querySelector('dd').textContent).join(' | ') === 'Materia: Biología | Grado: 1.° de secundaria | Duración sugerida: [por definir]'"), "materia, grado y duración sugerida ([por definir])");
+  revisa(await js("[...document.querySelectorAll('.ficha-usos li')].map(l => l.querySelector('h3').textContent + ': ' + l.querySelector('p').textContent).join(' | ') === 'Proyectado: [por definir] | Cada alumno en su cel: [por definir] | En parejas: [por definir]'"), "cómo usarlo en clase: proyectado / cada alumno en su cel / en parejas ([por definir])");
+  revisa(await js("document.querySelector('#s-actividad').textContent.startsWith('Actividad sugerida') && document.querySelector('#f-actividad').textContent === '[por definir]' && document.querySelector('#s-logros').textContent === 'Qué deben poder hacer al final' && document.querySelector('#f-logros').textContent === '[por definir]'"), "actividad paso a paso y qué deben poder hacer al final ([por definir])");
+  revisa(await js("(() => { const a = document.querySelector('#f-abrir'), v = document.querySelector('.ficha-volver'); return a.textContent === 'Abrir el microscopio' && a.getAttribute('href') === '../../../plantilla/interactivos/microscopio-demo/' && v.textContent === 'Volver a la Biblioteca' && v.getAttribute('href') === '../' && a.getBoundingClientRect().height >= 44 && v.getBoundingClientRect().height >= 44; })()") && (await fetch(await js("document.querySelector('#f-abrir').href"))).ok && (await fetch(await js("document.querySelector('.ficha-volver').href"))).ok,
+    "botones «Abrir el microscopio» y «Volver a la Biblioteca» (las dos rutas existen)");
+  const usadasF = await js("[...new Set([...document.querySelectorAll('body, body *')].map(e => getComputedStyle(e).fontFamily.split(',')[0].replace(/\"/g, '').trim()))]");
+  revisa(usadasF.every((u) => u === "Unbounded" || u === "Hanken Grotesk") && await js("['h1', '.ficha h2', '.marca'].every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Unbounded')) && getComputedStyle(document.body).backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(document.querySelector('.barra')).borderTopColor === 'rgb(168, 50, 62)' && document.querySelector('.pie-hecho').textContent.startsWith('Hecho en México · ') && document.querySelector('link[rel=icon]').getAttribute('href') === '../icono-amoxtli.png'"), "mismo estilo: Unbounded + Hanken Grotesk, blanco liso, franja grana, pie e ícono");
+  revisa(await js(UNA_LINEA(["h1", ".marca"])), "el título cabe en un renglón");
+  const malosF = await js(ENCIMADO_F);
+  revisa(malosF.length === 0 && await js("[...document.images].every(i => i.naturalWidth > 0)"), "nada encimado ni desbordado; la imagen carga" + (malosF.length ? ": " + [...new Set(malosF)].slice(0, 5).join(" | ") : ""));
+  await foto("maestros-" + nombre);
+}
+// impresión: una hoja carta, sin barra fija ni botones, con la dirección de la pieza
+console.log("maestros · impresión");
+await cdp("Emulation.setDeviceMetricsOverride", { width: 816, height: 1056, deviceScaleFactor: 2, mobile: false });   // carta a 96 ppp
+await cdp("Emulation.setTouchEmulationEnabled", { enabled: false });
+await cdp("Emulation.setEmulatedMedia", { media: "print" });
+await cdp("Page.navigate", { url: FICHA });
+await espera("document.querySelectorAll('.ficha-usos li').length > 0 && document.fonts.status === 'loaded' && document.querySelector('#f-imagen').complete");
+await w(300);
+revisa(await js("!document.querySelector('.ficha-botones').checkVisibility() && !document.querySelector('.saltar').checkVisibility() && getComputedStyle(document.querySelector('.barra')).position === 'static' && [...document.querySelectorAll('body *')].every(e => getComputedStyle(e).boxShadow === 'none')"), "al imprimir: sin botones, sin barra fija, sin sombras");
+revisa(await js("(() => { const u = document.querySelector('.ficha-url'); return u.checkVisibility() && u.textContent.includes('/plantilla/interactivos/microscopio-demo/') && u.textContent.startsWith('El microscopio, en línea: http'); })()"), "la hoja lleva la dirección completa del microscopio");
+revisa(await js("['h1', '#f-sep', '#f-meta', '#f-usos', '#f-actividad', '#f-logros', '.pie-hecho', '#fuente'].every(s => document.querySelector(s).checkVisibility())"), "todo el contenido de la ficha sale en la hoja");
+{ const pdf = Buffer.from((await cdp("Page.printToPDF", { preferCSSPageSize: true, printBackground: false })).result.data, "base64").toString("latin1");
+  const paginas = (pdf.match(/\/Type\s*\/Page\b/g) || []).length, caja = pdf.match(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/);
+  revisa(paginas === 1 && !!caja && Math.round(+caja[1]) === 612 && Math.round(+caja[2]) === 792, `cabe en una hoja carta (${paginas} página, ${caja ? Math.round(+caja[1]) + " × " + Math.round(+caja[2]) + " pt" : "sin medida"})`); }
+{ const m = await js("({ w: innerWidth, h: Math.max(document.documentElement.scrollHeight, 400) })");
+  const f = await cdp("Page.captureScreenshot", { format: "webp", quality: 90, captureBeyondViewport: true, clip: { x: 0, y: 0, width: m.w, height: m.h, scale: 1 } });
+  writeFileSync(join(SALIDA, "maestros-impresion.webp"), Buffer.from(f.result.data, "base64")); }
+await cdp("Emulation.setEmulatedMedia", { media: "" });
 
 // prefers-reduced-motion: nada flota ni se oculta
 console.log("movimiento reducido (cel)");
