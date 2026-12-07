@@ -2,9 +2,16 @@
 // Lo convierte en lo que usan los demás módulos del kit: fichas y orden de Conocer, pasos de Guíame y de cuidado,
 // preguntas y retos por nivel, errores para la evidencia, estado inicial y derivadas.
 //
-// Las condiciones (`se_cumple`) y fórmulas van en texto (condicion.js). La que no se entiende se puede dar en código:
-// `hechos: { <id del paso>: (estado) => bool }`, `formulas: { <id de la derivada>: (estado) => valor }`. Lo que quede
-// sin entender se lista en `sinEntender` (las pruebas lo revisan).
+// Las condiciones (`se_cumple`, `cuando`) y fórmulas van en texto (condicion.js). La que no se entiende se puede dar en
+// código: `hechos: { <id del paso>: (estado) => bool }`, `cuando: { <id del error>: (estado) => bool }`,
+// `formulas: { <id de la derivada>: (estado) => valor }`. Lo que quede sin entender se lista en `sinEntender` (las
+// pruebas lo revisan).
+// Ya compilado: `pasos[i].hecho`, `errores[i].f` y `retos[i].condiciones[j].f` (las condiciones de solo texto quedan con
+// `f: null` y `manual: true`: las pone la página). Las funciones ven el estado con las derivadas calculadas encima.
+// `guiame`: los pasos de cuidado y de guía en el orden de `orden_guiame` (sin esa clave, los de la guía).
+// `arranqueGuia` y `retos[i].arranque`: el estado con que empiezan (los aplica `aplicar` de guiame.js y prueba.js).
+// Un paso con `pide_respuesta` (true u objeto) trae `pide: { variable, unidad, etiqueta, opciones, boton }`: guiame.js
+// pone el campo para escribir el número. La unidad sale de la tolerancia de `se_cumple` («(± 0.1 g)» → g).
 import { compilar } from "./condicion.js";
 
 export const NIVELES = ["secundaria", "prepa", "examen"];
@@ -21,8 +28,10 @@ function tituloDe(texto) {
   const t = texto.split(/[.:;]/)[0].trim().split(/\s+/);
   return t.length > 5 ? `${t.slice(0, 5).join(" ")}…` : t.join(" ");
 }
+// unidad de la tolerancia de una condición: «respuesta == lectura (± 0.1 g)» → "g"
+const unidadDe = (texto = "") => /±\s*[\d.]+\s*(°C|mL|mm|cm|mg|kg|g|L|N)(?![\wáéíóúñ])/.exec(texto)?.[1] || "";
 
-export function leerDatos(d, { hechos = {}, formulas = {}, nivel = "secundaria" } = {}) {
+export function leerDatos(d, { hechos = {}, formulas = {}, cuando = {}, nivel = "secundaria" } = {}) {
   const faltan = CLAVES.filter((k) => !(k in d));
   const sinEntender = [];
   const nv = NIVELES.indexOf(nivel);
@@ -32,7 +41,7 @@ export function leerDatos(d, { hechos = {}, formulas = {}, nivel = "secundaria" 
   const inicial = Object.fromEntries((d.variables || []).map((v) => [v.id, v.inicial]));
   const derivadas = (d.derivadas || []).map((x) => {
     const f = formulas[x.id] || compilar(x.formula);
-    if (!f) sinEntender.push(`derivada ${x.id}: ${x.formula}`);
+    if (!f && x.la_calcula !== "pagina") sinEntender.push(`derivada ${x.id}: ${x.formula}`);
     return [x.id, f];
   });
   function derivar(s) {
@@ -40,22 +49,50 @@ export function leerDatos(d, { hechos = {}, formulas = {}, nivel = "secundaria" 
     for (const [id, f] of derivadas) if (f) t[id] = f(t);
     return t;
   }
-  const cumple = (id, texto) => {
-    const f = hechos[id] || compilar(texto);
-    if (!f) { sinEntender.push(`paso ${id}: ${texto}`); return null; }
-    return hechos[id] ? f : (s) => !!f(derivar(s));
+  // texto → función del estado (con derivadas); `dado`: la que puso la página en código
+  const cumple = (id, texto, dado, que) => {
+    if (dado) return dado;
+    const c = compilar(texto);
+    if (!c) { sinEntender.push(`${que} ${id}: ${texto}`); return null; }
+    const g = (s) => !!c(derivar(s));
+    g.durante = c.durante;
+    return g;
   };
 
   const controlDe = Object.fromEntries((d.controles || []).map((c) => [c.nodo, c.id]));
   const pasoDe = (g, i, grupo) => {
     const id = g.id || `${grupo}${i + 1}`;
+    const hecho = cumple(id, g.se_cumple, hechos[id], "paso");
+    const pr = g.pide_respuesta, o = typeof pr === "object" && pr ? pr : {};
+    const pide = pr ? {
+      variable: o.variable || "respuesta", unidad: o.unidad ?? unidadDe(g.se_cumple), etiqueta: o.etiqueta || g.titulo || tituloDe(g.texto),
+      opciones: o.opciones || g.opciones || null, boton: o.boton || null,
+    } : null;
     return {
       id, titulo: g.titulo || tituloDe(g.texto), corto: g.corto, texto: g.texto, apunta: g.apunta || null,
       control: g.control || (g.apunta ? controlDe[g.apunta] || g.apunta : null),
-      hecho: cumple(id, g.se_cumple) || (() => false), manual: !hechos[id] && !compilar(g.se_cumple),
+      hecho: hecho || (() => false), manual: !hecho, cadaCuadro: !!hecho?.durante, pide,
     };
   };
-  const errores = (d.errores || []).map((e) => ({ ...e, cuenta: e.cuenta_como_error !== false }));
+  const errores = (d.errores || []).map((e) => ({ ...e, cuenta: e.cuenta_como_error !== false, f: cumple(e.id, e.cuando, cuando[e.id], "error") }));
+  const retos = (d.prueba?.retos || []).filter(delNivel).map((r) => ({
+    ...r, arranque: r.arranque || {},
+    condiciones: (r.condiciones || []).map((c, j) => {
+      const solo = typeof c === "string", texto = solo ? c : c.texto;
+      const f = !solo && c.se_cumple ? cumple(`${r.id}.${j + 1}`, c.se_cumple, null, "reto") : null;
+      return { ...(solo ? {} : c), texto, f, manual: !f };
+    }),
+  }));
+  const pasos = (d.guia || []).map((g, i) => pasoDe(g, i, "paso"));
+  const cuidado = {
+    antes: (d.cuidado?.antes || []).map((g, i) => pasoDe(g, i, "antes")),
+    despues: (d.cuidado?.despues || []).map((g, i) => pasoDe(g, i, "despues")),
+    seguridad: d.cuidado?.seguridad || [],
+  };
+  const todos = Object.fromEntries([...cuidado.antes, ...pasos, ...cuidado.despues].map((p) => [p.id, p]));
+  const orden = d.orden_guiame || null;
+  for (const id of orden || []) if (!todos[id]) faltan.push(`orden_guiame: ${id}`);
+  const { nota: _nota, ...arranqueGuia } = d.arranque_guia || {};
 
   return {
     datos: d, faltan, sinEntender,
@@ -66,17 +103,14 @@ export function leerDatos(d, { hechos = {}, formulas = {}, nivel = "secundaria" 
     // piezas en par (ocular izquierdo y derecho…): `otros_nodos` comparten la ficha del primero
     alias: Object.fromEntries((d.partes || []).flatMap((p) => (p.otros_nodos || []).map((n) => [n, p.nodo]))),
     controles: d.controles || [], controlDe,
-    pasos: (d.guia || []).map((g, i) => pasoDe(g, i, "paso")),
-    cuidado: {
-      antes: (d.cuidado?.antes || []).map((g, i) => pasoDe(g, i, "antes")),
-      despues: (d.cuidado?.despues || []).map((g, i) => pasoDe(g, i, "despues")),
-      seguridad: d.cuidado?.seguridad || [],
-    },
+    pasos, cuidado,
+    guiame: orden ? orden.filter((id) => todos[id]).map((id) => todos[id]) : pasos,
+    arranqueGuia,
     errores,
     resumenErrores: errores.filter((e) => e.cuenta).map((e) => [e.id, e.etiqueta || e.id]),
     // [[pregunta, opciones, correcta, porque], …] del nivel y los de abajo
     preguntas: (d.prueba?.preguntas || []).filter(delNivel).map((q) => [q.pregunta, q.opciones, q.correcta, q.porque]),
-    retos: (d.prueba?.retos || []).filter(delNivel),
+    retos,
     resultado: d.resultado || {},
     niveles: d.niveles || {},
   };

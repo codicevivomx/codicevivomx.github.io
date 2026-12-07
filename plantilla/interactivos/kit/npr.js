@@ -53,6 +53,28 @@ void main() { gl_FragColor = vec4(uColor, 1.0);
   #include <colorspace_fragment>
 }`;
 
+// llama y luz (kit v2): emisivas, aditivas, sin sombra; la llama ondula con uTiempo (la página lo avanza cada cuadro)
+const VS_LUZ = /* glsl */ `
+uniform float uTiempo, uOndula;
+varying vec3 vN; varying vec3 vV; varying float vY;
+void main() {
+  vec3 p = position;
+  float a = max(p.y, 0.0) * uOndula;                               // más arriba, más se mueve
+  p.x += sin(uTiempo * 9.0 + p.y * 160.0) * a * 0.06;
+  p.z += cos(uTiempo * 7.0 + p.y * 130.0) * a * 0.05;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vY = p.y;
+  gl_Position = projectionMatrix * mv;
+}`;
+const FS_LUZ = /* glsl */ `
+uniform vec3 uColor; uniform float uOpacidad;
+varying vec3 vN; varying vec3 vV; varying float vY;
+void main() {
+  float c = abs(dot(normalize(vN), normalize(vV)));                // el centro brilla más que el borde
+  gl_FragColor = vec4(uColor * (0.55 + 0.65 * c), uOpacidad * (0.35 + 0.65 * c));
+  #include <colorspace_fragment>
+}`;
+export const uTiempo = { value: 0 };
 export const uSolVista = { value: new THREE.Vector3() };     // dirección del sol en espacio de vista (cada cuadro)
 export const uAtenuar = { value: 0 };                         // 0: normal · 1: atenuado (compartido por todos los materiales)
 const cache = new Map();
@@ -70,7 +92,13 @@ export function materialNPR(m) {
   const tipo = x.cv_tipo || "toon", hex = x.cv_hex || "888888";
   if (cache.has(m.name)) return cache.get(m.name);
   let nuevo;
-  if (tipo === "plano" || tipo === "led") {
+  if (tipo === "flama" || tipo === "luz") {
+    nuevo = new THREE.ShaderMaterial({
+      vertexShader: VS_LUZ, fragmentShader: FS_LUZ, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      uniforms: { uColor: { value: new THREE.Color("#" + hex) }, uOpacidad: { value: x.cv_opacidad ?? (tipo === "flama" ? 0.8 : 0.9) },
+        uTiempo, uOndula: { value: tipo === "flama" ? 1 : 0 } },
+    });
+  } else if (tipo === "plano" || tipo === "led") {
     nuevo = new THREE.MeshBasicMaterial({ color: "#" + hex });
     if (tipo === "led") { materiales.led = nuevo; nuevo.color.copy(LED_OFF); }
   } else {
@@ -81,11 +109,13 @@ export function materialNPR(m) {
         uColor: { value: new THREE.Color("#" + hex) }, uSol: uSolVista,
         uSombra: { value: new THREE.Vector3(...(tipo === "coral" ? [0.78, 0.78, 0.78] : crema ? [0.7, 0.66, 0.74] : negro ? [0.62, 0.64, 0.82] : [0.5, 0.53, 0.72])) },
         uLuz: { value: negro ? 1.45 : crema ? 1.0 : 1.12 }, uMetal: { value: tipo === "metal" ? 1 : 0 }, uGris: { value: x.cv_gris || 0 },
-        uOpacidad: { value: tipo === "vidrio" ? 0.32 : 1 }, uAtenuar,
+        // liquido: translúcido mientras la página no lo pase a crearLiquido (liquido.js, que lo recorta al nivel)
+        uOpacidad: { value: tipo === "vidrio" ? 0.32 : tipo === "liquido" ? x.cv_opacidad ?? 0.55 : 1 }, uAtenuar,
       },
-      transparent: tipo === "vidrio", depthWrite: tipo !== "vidrio", side: THREE.DoubleSide,
+      transparent: tipo === "vidrio" || tipo === "liquido", depthWrite: tipo !== "vidrio" && tipo !== "liquido", side: THREE.DoubleSide,
     });
   }
+  if (tipo === "liquido") nuevo.userData.renderOrder = -1;
   nuevo.userData.tipo = tipo;
   nuevo.userData.hex = hex;
   cache.set(m.name, nuevo);

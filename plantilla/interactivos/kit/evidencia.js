@@ -19,6 +19,9 @@ export function crearSesion(clave, errores = []) {
     pregunta(bien) { d.preguntas.total++; if (bien) d.preguntas.bien++; guardar(); },
     examen(bien, de) { d.examenes.push({ bien, de }); guardar(); },
     reto(r) { d.retos.push(r); guardar(); },
+    // datos propios del instrumento (p. ej. «respuestas»: diferencia con la masa real): una lista por clave
+    anotar(lista, x) { (d[lista] ||= []).push(x); guardar(); },
+    guardar,
     reiniciar() { d = nueva(); guardar(); },
   };
 }
@@ -45,4 +48,25 @@ export function llenarResumen(dl, filas) {
     const div = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
     dt.textContent = t; dd.textContent = v; div.append(dt, dd); return div;
   }));
+}
+
+// Errores del archivo de datos (`L.errores`, con `f` ya compilada): cada uno se cuenta una vez por situación (cuando
+// empieza a cumplirse) y la evidencia lo guarda por `id`. alEntrar(e, s): aviso, sonido, consecuencia en la escena.
+// revisar(s) en cada cambio · reiniciar() al empezar Guíame o un reto · activos() ids que se cumplen ahora.
+export function vigilarErrores(errores, { sesion, alEntrar, alSalir } = {}) {
+  const lista = errores.filter((e) => e.f).map((e) => ({ e, activo: false }));
+  return {
+    revisar(s) {
+      const nuevos = [];
+      for (const x of lista) {
+        const pasa = !!x.e.f(s);
+        if (pasa && !x.activo) { if (x.e.cuenta) sesion?.error(x.e.id); nuevos.push(x.e); alEntrar?.(x.e, s); }
+        else if (!pasa && x.activo) alSalir?.(x.e, s);
+        x.activo = pasa;
+      }
+      return nuevos;
+    },
+    reiniciar() { for (const x of lista) x.activo = false; },
+    activos: () => lista.filter((x) => x.activo).map((x) => x.e.id),
+  };
 }
