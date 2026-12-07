@@ -1,0 +1,413 @@
+{
+  "fecha": "2026-12-07T18:21:43.138Z",
+  "ok": 65,
+  "fallas": 0,
+  "res": [
+    {
+      "prueba": "la página trae copias idénticas de termometro.json, la portada y los 4 .glb",
+      "ok": true,
+      "malas": []
+    },
+    {
+      "prueba": "arranca desde la portada",
+      "ok": true
+    },
+    {
+      "prueba": "el kit entiende todo el archivo de datos",
+      "ok": true,
+      "faltan": [],
+      "sinEntender": []
+    },
+    {
+      "prueba": "estado inicial: en la pinza, fuera del agua, vaso con 200 mL, 23 °C",
+      "ok": true
+    },
+    {
+      "prueba": "montaje: el vaso sobre la tela y la pinza en la varilla (sin traspasar)",
+      "ok": true,
+      "telaY": 0.216908389604,
+      "baseY": 0.0210164788959,
+      "pisoVaso": 0.219508389604,
+      "liquidoTope": 0.09000157594129998,
+      "agua": 61.970000000000006,
+      "pinza": [
+        0,
+        0.6065094837186,
+        -0.109999999
+      ]
+    },
+    {
+      "prueba": "3D: arrastrar el termómetro hacia abajo lo mete al agua (la cámara no gira)",
+      "ok": true,
+      "antes": 105,
+      "alto": 0,
+      "inm": 62,
+      "bajo": {
+        "control": "termo",
+        "nombre": "termometro_cuerpo",
+        "bulbo": false
+      }
+    },
+    {
+      "prueba": "3D: hasta abajo, el bulbo toca el fondo",
+      "ok": true,
+      "alto": 0
+    },
+    {
+      "prueba": "3D: tocar el termómetro dentro del agua lo saca a la mano",
+      "ok": true,
+      "sujeto": "mano"
+    },
+    {
+      "prueba": "3D: tocarlo en la mano lo regresa a la pinza, a la misma altura",
+      "ok": true
+    },
+    {
+      "prueba": "3D: dos toques al vaso sirven 100 mL",
+      "ok": true,
+      "v": 100,
+      "bajo": {
+        "control": "servir",
+        "nombre": "vaso_cuerpo",
+        "bulbo": false
+      }
+    },
+    {
+      "prueba": "3D: tocar el mechero lo enciende (flama azul)",
+      "ok": true,
+      "bajo": {
+        "control": "encender",
+        "nombre": "mechero_canon",
+        "bulbo": false
+      }
+    },
+    {
+      "prueba": "3D: otro toque lo apaga",
+      "ok": true
+    },
+    {
+      "prueba": "error «tocar_el_bulbo»: el dedo sostenido calienta el bulbo hacia 34 °C",
+      "ok": true,
+      "dedo": true,
+      "obj": 34,
+      "bajo": {
+        "control": "termo",
+        "nombre": "termometro_cuerpo",
+        "bulbo": true
+      }
+    },
+    {
+      "prueba": "al soltar, el dedo ya no está",
+      "ok": true
+    },
+    {
+      "prueba": "arrastrar fuera de los controles gira la cámara",
+      "ok": true,
+      "lib": [
+        30,
+        560
+      ]
+    },
+    {
+      "prueba": "en agua tibia la columna tarda: al segundo todavía no llega ni está estable",
+      "ok": true,
+      "l1": 27.1
+    },
+    {
+      "prueba": "se detiene sola en la temperatura del bulbo, un poco abajo de la del agua (inmersión parcial; el agua tibia se enfría)",
+      "ok": true,
+      "l2": 39.5,
+      "bul": 39.652644998640596,
+      "agua": 39.79036501241295,
+      "s": 18
+    },
+    {
+      "prueba": "con flama el agua sube (≈ 8 min de 20 °C a hervir)",
+      "ok": true,
+      "t3": 60.83998286899638,
+      "t10": 93
+    },
+    {
+      "prueba": "hirviendo la temperatura se queda igual aunque la flama siga",
+      "ok": true
+    },
+    {
+      "prueba": "la lectura hirviendo queda un poco abajo de 93 °C (inmersión de 52 mm, no 76)",
+      "ok": true,
+      "lh": 92.4
+    },
+    {
+      "prueba": "con hielo se queda en 0 °C mientras se funde; luego sube",
+      "ok": true,
+      "th": 0,
+      "despues": 20.38879519474439
+    },
+    {
+      "prueba": "error «paralaje»: con los ojos 80 mm arriba no acepta y los baja solos",
+      "ok": true,
+      "nota": "Leíste con los ojos arriba de la columna: la raya parece otra. Mira cómo cambia al bajar a nivel."
+    },
+    {
+      "prueba": "consecuencia: los ojos quedan a nivel",
+      "ok": true
+    },
+    {
+      "prueba": "error «leer_antes»: con la columna moviéndose no acepta",
+      "ok": true
+    },
+    {
+      "prueba": "con los ojos a nivel y la columna quieta sí acepta",
+      "ok": true,
+      "aviso": "¡Bien! Marca 39.9 °C."
+    },
+    {
+      "prueba": "error «sacarlo_para_leer»: en la mano no acepta",
+      "ok": true
+    },
+    {
+      "prueba": "error «medio_sumergido»: con el bulbo fuera no acepta",
+      "ok": true
+    },
+    {
+      "prueba": "error «toca_el_fondo»: al calentar con el bulbo en el fondo marca el vidrio (+6 °C)",
+      "ok": true
+    },
+    {
+      "prueba": "error «choque_termico»: caliente al agua con hielo, el bulbo se estrella",
+      "ok": true,
+      "err": {
+        "toca_el_fondo": 1,
+        "medio_sumergido": 1,
+        "paralaje": 1,
+        "leer_antes": 2,
+        "sacarlo_para_leer": 1,
+        "tocar_el_bulbo": 0,
+        "choque_termico": 1,
+        "orilla": 0,
+        "columna_cortada": 0
+      },
+      "l": 83.3,
+      "agua": 0,
+      "inm": 52
+    },
+    {
+      "prueba": "error «columna_cortada»: medir con la columna cortada no se acepta",
+      "ok": true
+    },
+    {
+      "prueba": "error «orilla»: acostado en la orilla rueda y cae",
+      "ok": true,
+      "aviso": "Acostado en la orilla rueda… y cae. Se rompió: no recojas el vidrio con la mano, avisa. Déjalo en su estuche."
+    },
+    {
+      "prueba": "guardarlo en su estuche lo deja guardado y fuera de la orilla",
+      "ok": true
+    },
+    {
+      "prueba": "Guíame arranca con el termómetro en su estuche y el vaso vacío",
+      "ok": true,
+      "activa": true,
+      "paso": 0,
+      "de": 12,
+      "id": "revisar",
+      "control": "conocer"
+    },
+    {
+      "prueba": "Guíame resalta el control del paso (mechero)",
+      "ok": true,
+      "activa": true,
+      "paso": 6,
+      "de": 12,
+      "id": "encender",
+      "control": "encender"
+    },
+    {
+      "prueba": "Guíame completa con el archivo de datos (12 de 12)",
+      "ok": true,
+      "activa": true,
+      "paso": 12,
+      "de": 12,
+      "id": null,
+      "control": null
+    },
+    {
+      "prueba": "pasos contados en la evidencia",
+      "ok": true,
+      "pasos": 12
+    },
+    {
+      "prueba": "la tabla tiene la curva: sube y se queda quieta al hervir",
+      "ok": true
+    },
+    {
+      "prueba": "arrastrar hacia abajo en el dibujo baja los ojos",
+      "ok": true,
+      "antes": 80,
+      "despues": 13
+    },
+    {
+      "prueba": "ojos: botón + y flecha ↑ suben 5 mm cada uno",
+      "ok": true,
+      "o1": 18,
+      "o2": 23
+    },
+    {
+      "prueba": "botón − de «Sumergido» baja el termómetro 5 mm",
+      "ok": true
+    },
+    {
+      "prueba": "botón «Encender» de la lectura enciende el mechero",
+      "ok": true
+    },
+    {
+      "prueba": "«Esperar 1 min» adelanta el reloj",
+      "ok": true
+    },
+    {
+      "prueba": "el lector de pantalla recibe la lectura y los ojos",
+      "ok": true,
+      "t": "La columna marca 23.8 grados. Tus ojos están a la altura de la punta. 0 lecturas en tu tabla; minuto 1."
+    },
+    {
+      "prueba": "lectura real del archivo de datos (hielo con agua, 0 °C)",
+      "ok": true
+    },
+    {
+      "prueba": "lista del vaso: vaciar, de la llave, tibia y con hielo, sin decir la temperatura",
+      "ok": true
+    },
+    {
+      "prueba": "elegir «hielo con agua» llena el vaso a 0 °C con hielo",
+      "ok": true
+    },
+    {
+      "prueba": "regresa a la vista normal",
+      "ok": true
+    },
+    {
+      "prueba": "ficha del bulbo",
+      "ok": true
+    },
+    {
+      "prueba": "Conocer: tocar el termómetro abre la ficha de la escala y cuenta como revisado (no lo mueve)",
+      "ok": true,
+      "sel": "termometro_cuerpo"
+    },
+    {
+      "prueba": "recorrido de las 6 fichas (escala, línea de inmersión y vástago comparten nodo)",
+      "ok": true
+    },
+    {
+      "prueba": "la ficha de la línea de inmersión acerca la cámara a su punto",
+      "ok": true
+    },
+    {
+      "prueba": "examen: todas bien (6 de secundaria)",
+      "ok": true,
+      "ex": {
+        "bien": 6,
+        "de": 6
+      }
+    },
+    {
+      "prueba": "reto 1 (leer_tres) activo: termómetro puesto a 17 °C y los ojos arriba",
+      "ok": true
+    },
+    {
+      "prueba": "reto «leer_tres»: tres lecturas a nivel (17, 46 y 83 °C), logrado",
+      "ok": true,
+      "r1": [
+        {
+          "ok": true,
+          "ms": 3496,
+          "motivo": "logrado"
+        }
+      ],
+      "bien": 3,
+      "err": {
+        "toca_el_fondo": 0,
+        "medio_sumergido": 0,
+        "paralaje": 0,
+        "leer_antes": 0,
+        "sacarlo_para_leer": 0,
+        "tocar_el_bulbo": 0,
+        "choque_termico": 0,
+        "orilla": 0,
+        "columna_cortada": 0
+      }
+    },
+    {
+      "prueba": "al lograrlo, el siguiente reto es «hervir»",
+      "ok": true
+    },
+    {
+      "prueba": "reto «hervir»: anota, lo lleva a hervir y escribe 92.x °C: logrado",
+      "ok": true,
+      "r2": [
+        {
+          "ok": true,
+          "ms": 3496,
+          "motivo": "logrado"
+        },
+        {
+          "ok": true,
+          "ms": 4396,
+          "motivo": "logrado"
+        }
+      ],
+      "err": {
+        "toca_el_fondo": 0,
+        "medio_sumergido": 0,
+        "paralaje": 0,
+        "leer_antes": 0,
+        "sacarlo_para_leer": 0,
+        "tocar_el_bulbo": 0,
+        "choque_termico": 0,
+        "orilla": 0,
+        "columna_cortada": 0
+      },
+      "texto": "¡Lo lograste en 0:05!El agua hirvió a 93 °C y la temperatura se quedó quieta aunque la flama seguía.Repetir retoCerrarResumen de la sesión"
+    },
+    {
+      "prueba": "al lograrlo, el siguiente reto es «columna»",
+      "ok": true
+    },
+    {
+      "prueba": "reto «columna»: arranca con la columna cortada (marca 4 °C de más)",
+      "ok": true,
+      "l": 27
+    },
+    {
+      "prueba": "reto «columna»: medir con él lo pierde y dice qué faltó",
+      "ok": true
+    },
+    {
+      "prueba": "reto «columna»: avisar sin medir lo logra",
+      "ok": true
+    },
+    {
+      "prueba": "resumen con los errores de esta página y las lecturas escritas",
+      "ok": true,
+      "txt": "Tiempo de la sesiónmenos de 1 minPasos de Guíame completados0El bulbo toca el vaso al calentar0Leer con el bulbo casi fuera0Leer de lado (paralaje)0Leer con la columna moviéndose0Sacarlo del agua para leer0Tocar el bulbo con los dedos0Meterlo caliente al agua fría0Dejarlo en la orilla de la mesa0Medir con la columna cortada1Preguntas contestadas bien6 de 6Último examen (6 preguntas)6 de 6Retos: intentos / logrados4 / 3Mejor tiempo del reto0:02Lecturas escritas / diferencia media con la columna7 "
+    },
+    {
+      "prueba": "compu: arrastrar el termómetro con el mouse lo baja",
+      "ok": true,
+      "alto": 43.3
+    },
+    {
+      "prueba": "botones ▲ ▼ del montaje mueven 5 mm",
+      "ok": true
+    },
+    {
+      "prueba": "compu: la tarjeta de Guíame no tapa el termómetro en su estuche",
+      "ok": true
+    },
+    {
+      "prueba": "sin errores en la consola",
+      "ok": true,
+      "consola": [],
+      "pagina": "[]"
+    }
+  ]
+}

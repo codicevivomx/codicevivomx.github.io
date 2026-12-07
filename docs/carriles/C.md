@@ -4,12 +4,11 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 - **Rama:** `instrumentos/piezas` (desde main)
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-C`
-- **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/`; y, por encargo, la página `plantilla/interactivos/balanza/` · puerto 8003
-- **Encargo actual:** quinto encargo terminado (7 dic), tres fases con un commit cada una: (1) los pasos de Guíame y
-  de cuidado de las 21 piezas en la gramática del kit, (2) circuito con foco de 0.15 A y LED para la conductividad,
-  (3) la balanza armada con el kit. Detalle en «Quinto encargo»
-- **Estado:** 21 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **1 página
-  armada con el kit (balanza)**. Todo **sin push**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
+- **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/`; y, por encargo, las páginas `plantilla/interactivos/balanza/` y `plantilla/interactivos/termometro/` · puerto 8003
+- **Encargo actual:** sexto encargo terminado (7 dic): el termómetro armado con el kit en
+  `plantilla/interactivos/termometro/`. Detalle en «Sexto encargo»
+- **Estado:** 21 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **2 páginas
+  armadas con el kit (balanza y termómetro)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
 - **Kit:** main ya trae el kit (PR #28), unido a esta rama el 7 dic. La balanza importa `../kit/` (npr, sonido, tema
   y estilos se mudaron ahí) y `../microscopio-demo/vendor/`; la suite pasa 62 de 62 sobre la rama unida
 - **Pedidos al núcleo:** ver «Qué le faltó al kit» y «Lo que el kit tendrá que ofrecer». Ninguno bloquea
@@ -315,3 +314,49 @@ Ejes en three.js (Y arriba). El pivote es el origen del nodo.
     se copian a la carpeta de la página. Falta una ruta común o un paso de copia del kit.
 12. **Movimiento que resulta** (el fiel) y **objetos que se arrastran a un lugar** (muestras al platillo): los hizo la
     página; servirán igual al dinamómetro, al termómetro y a los recipientes.
+
+## Sexto encargo (7 dic) · el termómetro con el kit (`plantilla/interactivos/termometro/`)
+**Tardó:** unos 50 min de trabajo (11:27 → 12:20), en una sola sesión, sin agentes.
+
+- **Misma cáscara que la balanza** (ids, diálogos, tema, `../kit/`, three desde `../microscopio-demo/vendor/`).
+  Usa los cuatro `.glb` ya hechos (termómetro, soporte, vaso, mechero) montados en la página sobre el eje del anillo.
+- **Lo propio de la página:** agua que se calienta (τ 5 min hacia la flama, tope en `ebullicion` = 93 °C de CDMX,
+  marcado `verificar`), se enfría sin flama (τ 25 min) y se queda en 0 °C con hielo; tiempo simulado 8 s = 1 min
+  solo con la flama encendida; columna que sigue al bulbo (media vida 3 s); «estable» = cambió < 0.2 °C en 3 s.
+  Gestos: arrastrar el termómetro o la pinza para subir/bajar (▲▼ en compu), tocar para sujetar (mesa → pinza →
+  mano → estuche), tocar el vaso para servir 50 mL, el mechero para encender. La lectura de cerca (`lectura.js`) se
+  dibuja en 2D: escala ±8 °C, menisco con corrimiento por paralaje (ojos arriba/abajo con ▲▼), columna cortada y la
+  tabla del alumno.
+- **Errores con consecuencia:** leer de lado (paralaje), sacarlo del agua para leer, tocar el bulbo con los dedos
+  (sube a 34 °C), leer con el bulbo casi fuera, leer con la columna moviéndose, bulbo que toca el vaso (+6 °C),
+  choque térmico, dejarlo en la orilla y medir con la columna cortada (+4 °C). Los de lectura bloquean la respuesta
+  y dicen por qué. `agitar`, `apretar_de_mas` y `pinza_floja` quedan `en_esta_pagina: false`.
+- **Guíame:** 12 pasos (`orden_guiame`: cuidado + guía + guardado). **Retos:** leer tres vasos (17, 46, 83 °C),
+  hervir (responder la temperatura de ebullición ± 1 °C) y la columna cortada (avisar en vez de medir).
+- **Suite:** `node plantilla/modelos/termometro/fuentes/captura-termometro.mjs plantilla/modelos/termometro/fuentes/capturas-pagina`
+  (env `SOLO=<grupo>` para correr un grupo). **65 pruebas, 0 fallas**, cel y compu, consola limpia. Capturas webp a
+  la mitad con `resultado.json`.
+- **Arranque** (cel simulado: CPU 4× lenta, 4G lenta, gzip, mediana de 3): portada 2.4 s, Empezar → lista 1.0 s,
+  560 KB en 29 archivos (378 KB antes de la portada), sin bloqueos largos.
+- **Datos:** la página usa copias del JSON, la portada y los cuatro `.glb`; tras cambiarlos,
+  `node plantilla/modelos/termometro/fuentes/copiar-a-la-pagina.mjs`.
+- **Decisiones:** la marca de inmersión de 76 mm no cabe en un vaso de 250 mL; se usan 200 mL (62 mm) y bajar pide
+  ≥ 40 mm; el pequeño error por inmersión parcial se calcula y está en `fisica`. La columna cortada solo se ve en la
+  lectura de cerca, no en 3D. El reto «columna» se bajó de prepa a secundaria.
+- **Sin probar:** teléfono real, lector de pantalla real y sonido.
+
+### Qué le faltó al kit (termómetro)
+1. **Montaje de varios `.glb`:** colocar soporte, anillo, vaso y mechero en su sitio lo hizo la página a mano.
+2. **Materiales de flama y líquido:** el NPR no trae flama (aditiva) ni líquido translúcido; tampoco recortar el
+   nivel del líquido según los mL.
+3. **Fichas por nodo:** Conocer usa el nombre del nodo; tres fichas del mismo cuerpo (escala, inmersión, vástago)
+   necesitaron `id_ficha` y `punto`, que el kit no entiende.
+4. **Tiempo acelerado:** no hay reloj del kit; la página lleva su propio «8 s = 1 min».
+5. **Respuesta escrita en Guíame y varios retos:** igual que en la balanza (puntos 1 y 2).
+6. **Errores con `durante`:** necesitan evaluarse en cada cuadro; los de lectura (`respondio`) solo deben evaluarse
+   al responder, si no cuentan de más. Convendría un `cuando_al_responder` o un tipo de error «de lectura».
+7. **`medir-arranque.mjs`:** sigue con la tabla escrita a mano; falta
+   `termometro: { evento: "termometro-listo", gancho: "__termometro" }`.
+8. **Sonidos:** faltan vidrio contra vidrio, agua que se sirve y que hierve.
+9. **Zonas de toque para piezas delgadas:** el vástago mide 6 mm; la página agregó cilindros invisibles más gruesos.
+10. **Datos junto a la página:** igual que la balanza (punto 11): copias del JSON y los `.glb`.

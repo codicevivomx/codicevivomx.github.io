@@ -1,0 +1,44 @@
+/* termómetro: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
+.ficha::before { content: "Parte del termómetro"; }
+
+/* lectura de cerca: la escala junto a la punta de la columna y la tabla (no es un campo redondo) */
+.t-campo { width: min(94vw, calc((58vh - 120px) * 1.45)); aspect-ratio: 16 / 11; border-radius: 18px; background: #f4f1e8; }
+.t-campo canvas { touch-action: none; cursor: ns-resize; }
+.t-lectura .o-zona-mandos { justify-content: center; gap: 8px; }
+.t-lectura .o-fila { flex-wrap: wrap; width: min(100%, 470px); }
+.t-lectura .o-btn { flex: 1 1 30%; }
+.o-fila .o-btn[aria-pressed="true"] { background: #eeece6; color: #17181c; }
+
+/* controles con − / + (ojos y altura del termómetro) */
+.b-pasos { flex: none; display: flex; justify-content: center; gap: 10px; padding: 0 8px; flex-wrap: wrap; }
+.b-paso { display: grid; grid-template-columns: 44px auto 44px; align-items: center; gap: 4px; padding: 3px; border-radius: 14px;
+  background: var(--papel); border: 1px solid var(--linea); color: var(--tinta); }
+.b-paso button { width: 44px; height: 44px; border: 0; border-radius: 11px; background: var(--anil-suave); color: var(--anil);
+  font: 700 22px var(--ui); cursor: pointer; }
+.b-paso button:active { transform: scale(.96); }
+.b-paso span { min-width: 104px; text-align: center; font: 700 15px var(--ui); font-variant-numeric: tabular-nums; }
+.b-paso small { display: block; font-size: 11px; font-weight: 600; color: var(--tinta-3); }
+.b-paso.guiada, .o-btn.guiada, .boton.guiada, .t-altura.guiada { box-shadow: 0 0 0 3px var(--coral); border-radius: 14px; }
+
+/* subir y bajar el termómetro en el montaje (control alternativo del arrastre) */
+.t-altura { position: absolute; right: 10px; top: 46%; display: grid; justify-items: center; gap: 4px; padding: 4px; border-radius: 14px;
+  background: var(--papel); border: 1px solid var(--linea); color: var(--tinta); z-index: 3; }
+.t-altura[hidden] { display: none; }
+.t-altura button { width: 44px; height: 40px; border: 0; border-radius: 10px; background: var(--anil-suave); color: var(--anil); font: 700 16px var(--ui); cursor: pointer; }
+.t-altura span { max-width: 64px; text-align: center; font: 700 11px/1.2 var(--ui); font-variant-numeric: tabular-nums; }
+.escena.enfoque .t-altura { display: none; }
+
+/* respuesta escrita */
+.b-respuesta { display: grid; gap: 10px; }
+.b-campo-num { display: flex; align-items: baseline; gap: 8px; font: 700 22px var(--ui); }
+.b-campo-num input { width: 100%; min-height: 54px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linea); background: var(--papel);
+  color: var(--tinta); font: 700 26px var(--ui); font-variant-numeric: tabular-nums; }
+.b-campo-num input:focus-visible { outline: 3px solid var(--anil); outline-offset: 1px; }
+.paso-acciones { flex-wrap: wrap; }
+
+/* «lectura real»: por ahora el dibujo con una lectura de ejemplo (falta la foto de la escuela) */
+.t-real canvas { display: block; width: 100%; height: auto; border-radius: 12px; }
+
+@media (orientation: landscape) and (min-width: 820px) {
+  .t-campo { width: min(calc((100vh - 110px) * 1.45), 54vw); }
+}
