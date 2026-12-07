@@ -63,7 +63,11 @@
             { "pagina": 65, "texto": "Describe las estructuras y funciones básicas de la célula a partir de modelos; explica la participación de la membrana y el citoplasma en las funciones de nutrición y relación, y del núcleo en la reproducción y la herencia." },
             { "pagina": 65, "texto": "Formula preguntas y contrasta explicaciones acerca de la manipulación genética; comparte sus hallazgos respecto de sus beneficios y riesgos en los ámbitos de la salud y el medio ambiente; participa en debates en los que defiende su postura." }
           ],
-          "piezas": [] },
+          "piezas": [
+            { "id": "microscopio", "tipo": "principal", "procesos": [2], "como": "Se maneja un microscopio óptico como el real (luz, enfoque y revólver de 4× a 100×) y se observan por el ocular células de cebolla, mejilla, hoja y raíz, y diatomeas." },
+            { "id": "microscopio-estereoscopico", "tipo": "principal", "procesos": [], "como": "Será la lupa binocular para ver insectos, hojas y semillas enteros, en relieve: la diversidad de los seres vivos a poco aumento." },
+            { "id": "laminillas-nuevas", "tipo": "principal", "procesos": [], "como": "Sumará más muestras al microscopio, cada una con su dibujo, su vista realista y su foto real." }
+          ] },
         { "id": "bio-9", "pagina": 65,
           "contenido": "Las vacunas: su relevancia en el control de algunas enfermedades infecciosas.",
           "procesos": [
@@ -88,7 +92,12 @@
             { "pagina": 66, "texto": "Identifica cuáles son, cómo se definen y cuál es la simbología de las unidades básicas y derivadas del Sistema Internacional de Unidades." },
             { "pagina": 66, "texto": "Conoce los instrumentos de medición y realiza conversiones con los múltiplos y submúltiplos al referirse a una magnitud." }
           ],
-          "piezas": [] },
+          "piezas": [
+            { "id": "cronometro", "tipo": "principal", "procesos": [3], "como": "Se arrancará, detendrá y leerá como un cronómetro de bolsillo: un instrumento de medición del tiempo." },
+            { "id": "altimetro", "tipo": "principal", "procesos": [3], "como": "Se leerá la altura en la carátula, como lo hace un paracaidista: un instrumento de medición de la altura." },
+            { "id": "balanza", "tipo": "apoyo", "procesos": [3], "como": "Otro instrumento de medición: se calibrará, tarará y pesará como en el laboratorio." },
+            { "id": "probeta", "tipo": "apoyo", "procesos": [3], "como": "Otro instrumento de medición: se medirán volúmenes leyendo el menisco." }
+          ] },
         { "id": "fis-3", "pagina": 66,
           "contenido": "Estructura, propiedades y características de la materia.",
           "procesos": [
@@ -111,7 +120,10 @@
             { "pagina": 66, "texto": "Identifica los elementos y los diferentes tipos de movimiento relacionados con la velocidad y aceleración y realiza experimentos sencillos." },
             { "pagina": 66, "texto": "Identifica y describe la presencia de fuerzas en interacciones cotidianas (fricción y fuerzas en equilibrio)." }
           ],
-          "piezas": [] },
+          "piezas": [
+            { "id": "caida-libre", "tipo": "principal", "procesos": [2], "como": "Será la lámina de un salto en paracaídas medido con instrumentos reales: un movimiento con velocidad y aceleración." },
+            { "id": "cronometro", "tipo": "apoyo", "procesos": [2], "como": "Medir tiempos (y el propio tiempo de reacción) servirá para los experimentos sencillos de movimiento." }
+          ] },
         { "id": "fis-6", "pagina": 67,
           "contenido": "Principios de Pascal y de Arquímedes.",
           "procesos": [
@@ -172,7 +184,10 @@
             { "pagina": 69, "texto": "Formula hipótesis para diferenciar propiedades extensivas e intensivas mediante actividades experimentales y, con base en el análisis de resultados, elabora conclusiones." },
             { "pagina": 69, "texto": "Reconoce la importancia del uso de instrumentos de medición para identificar y diferenciar propiedades de sustancias y materiales cotidianos." }
           ],
-          "piezas": [] },
+          "piezas": [
+            { "id": "balanza", "tipo": "principal", "procesos": [2], "como": "Se calibrará, tarará y pesarán sustancias como en el laboratorio: la masa, una propiedad extensiva." },
+            { "id": "probeta", "tipo": "principal", "procesos": [2], "como": "Se medirán volúmenes leyendo el menisco a la altura de los ojos: el volumen, una propiedad extensiva." }
+          ] },
         { "id": "qui-3", "pagina": 69,
           "contenido": "Composición de las mezclas y su clasificación en homogéneas y heterogéneas, así como métodos de separación (evaporación, decantación, filtración, extracción, sublimación, cromatografía y cristalización) aplicados en diferentes contextos.",
           "procesos": [
@@ -237,7 +252,9 @@
             { "pagina": 71, "texto": "Explica y representa intercambios de materia y energía –endotérmicas y exotérmicas– de reactivos a productos y su aprovechamiento en actividades humanas." },
             { "pagina": 71, "texto": "Explica lo que cambia y lo que permanece en una reacción química y valora su importancia para producir nuevas sustancias y satisfacer necesidades humanas, así como solucionar problemas relacionados con la salud y el medio ambiente." }
           ],
-          "piezas": [] },
+          "piezas": [
+            { "id": "mechero", "tipo": "principal", "procesos": [1,3], "como": "Se encenderá con seguridad y se regulará la flama con el paso del aire: la combustión, una reacción química que desprende calor." }
+          ] },
         { "id": "qui-11", "pagina": 72,
           "contenido": "Propiedades de ácidos y bases, reacciones de neutralización y modelo de Arrhenius.",
           "procesos": [

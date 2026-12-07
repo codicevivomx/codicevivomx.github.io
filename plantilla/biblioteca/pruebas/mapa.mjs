@@ -33,5 +33,21 @@ revisa(todos.find((c) => c.id === "bio-5").procesos[1].texto.startsWith("Clasifi
   && todos.find((c) => c.id === "bio-4").procesos[1].pagina === 64 && todos.find((c) => c.id === "qui-12").contenido === "Las reacciones de óxido-reducción (redox): identificación del número de oxidación y de agentes oxidantes y reductores.",
   "las filas siguen las líneas de la tabla del PDF (comprobado en las filas dudosas de las pp. 64, 67 y 68)");
 
-export { AQUI, cat, cur, todos, revisa, fallas };
+// ---------- 2. Relación con las piezas del catálogo ----------
+console.log("relaciones");
+const pieza = (id) => cat.piezas.find((p) => p.id === id);
+const estadoDe = (c) => !c.piezas.length ? "sin pieza" : c.piezas.some((r) => pieza(r.id)?.estado === "listo") ? "cubierto" : "en camino";
+const rels = todos.flatMap((c) => c.piezas.map((r) => ({ ...r, c })));
+revisa(todos.every((c) => Array.isArray(c.piezas)) && rels.every((r) => pieza(r.id)), "cada relación apunta a una pieza que existe en el catálogo");
+revisa(rels.every((r) => ["principal", "apoyo"].includes(r.tipo) && typeof r.como === "string" && r.como.length >= 30 && r.como.length <= 200 && r.como.endsWith(".")), "cada relación dice cómo, en una frase");
+revisa(rels.every((r) => Array.isArray(r.procesos) && r.procesos.every((n) => Number.isInteger(n) && n >= 1 && n <= r.c.procesos.length) && new Set(r.procesos).size === r.procesos.length), "los procesos que atiende cada pieza existen en ese contenido");
+revisa(cat.piezas.every((p) => { const pr = rels.filter((r) => r.id === p.id && r.tipo === "principal"); return pr.length === 1 && pr[0].c.contenido === p.sep.contenido && pr[0].c.pagina === p.sep.pagina; }),
+  "toda pieza del catálogo tiene una sola relación principal, y es con el Contenido que declara en su «sep»");
+revisa(rels.filter((r) => r.tipo === "apoyo").every((r) => r.c.contenido !== pieza(r.id).sep.contenido) && todos.every((c) => new Set(c.piezas.map((r) => r.id)).size === c.piezas.length), "los apoyos son con otros contenidos; ninguna pieza se repite en un contenido");
+revisa(rels.every((r) => (pieza(r.id).estado === "listo") === !/(ará|erá|irá|arán|erán|irán)/.test(r.como.split(":")[0])), "lo listo se cuenta en presente y lo que viene, en futuro");
+const cuenta = { cubierto: 0, "en camino": 0, "sin pieza": 0 }; todos.forEach((c) => cuenta[estadoDe(c)]++);
+revisa(todos.filter((c) => estadoDe(c) === "cubierto").map((c) => c.id).join() === "bio-8" && todos.filter((c) => estadoDe(c) === "en camino").map((c) => c.id).join() === "fis-2,fis-5,qui-2,qui-10",
+  `estado calculado: ${cuenta.cubierto} cubierto (bio-8), ${cuenta["en camino"]} en camino (fis-2, fis-5, qui-2, qui-10) y ${cuenta["sin pieza"]} sin pieza`);
+
+export { pieza, estadoDe, cuenta, AQUI, cat, cur, todos, revisa, fallas };
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1] && !process.env.MAPA_PAGINA) { console.log(fallas.length ? `\n${fallas.length} falla(s)` : "\nTodo bien"); process.exit(fallas.length ? 1 : 0); }
