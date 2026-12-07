@@ -4,7 +4,8 @@
 //     ocular, sus «datos» y la nota de la SEP).
 //   · Las demás listas, en «También listo». Lo que no está listo es el plan («Lo que viene»): índice numerado por materia,
 //     cada renglón con su estado (en desarrollo, en diseño o planeado) y su «mes» si lo tiene; no abre.
-//   · Búsqueda y filtros (materia y estado; grado y tipo ocultos con «filtrosVisibles») sobre el índice.
+//     Dentro de cada materia, en orden de estado: en desarrollo, en diseño, planeado.
+//   · Búsqueda y filtros (materia; estado, grado y tipo ocultos con «filtrosVisibles») sobre el índice.
 // Las rutas del catálogo van desde la raíz del repo; esta página vive en plantilla/biblioteca/.
 const RAIZ = "../../";
 const $ = (s) => document.querySelector(s);
@@ -39,6 +40,7 @@ const PLAN = {
   planeado: { clave: "planeado", texto: "Planeado", cuenta: ["planeada", "planeadas"] },
 };
 const plan = (p) => PLAN[p.estado] || PLAN.planeado;
+const orden = (p) => Object.values(PLAN).indexOf(plan(p));
 const gradoTexto = (g) => `${g}.° de secundaria`;
 const sepOk = (p) => p.sep?.estado === "verificado" && p.sep.contenido;
 
@@ -140,7 +142,7 @@ function pintar(destacada) {
     <h3>${esc(p.titulo)}</h3><p>${esc(p.descripcion)}</p></a></li>`).join("");
 
   $("#mapa").innerHTML = datos.materias.map((m, i) => {
-    const de = pronto.filter((p) => p.materia === m.nombre);
+    const de = pronto.filter((p) => p.materia === m.nombre).sort((a, b) => orden(a) - orden(b));
     if (!de.length) return "";
     return `<section class="ruta-materia" data-m="${llano(m.nombre)}" aria-labelledby="r-${llano(m.nombre)}">
       <div class="ruta-cabeza"><span class="ruta-num" aria-hidden="true">${i + 1}</span><h3 id="r-${llano(m.nombre)}">${esc(m.nombre)}</h3>
@@ -150,6 +152,7 @@ function pintar(destacada) {
 
   const total = datos.piezas.filter((p) => p !== destacada).length;
   $("#vacio").hidden = visibles.length > 0;
+  // «#cuenta» ya no se ve (el conteo está bajo el título); solo avisa al lector de pantalla al filtrar
   $("#cuenta").textContent = visibles.length === total ? `${pronto.length} piezas en camino` : `${visibles.length} de ${total} piezas`;
   document.querySelectorAll(".ficha-f").forEach((b) => b.setAttribute("aria-pressed", String(estado[b.dataset.grupo] === b.dataset.valor)));
 }
@@ -180,5 +183,5 @@ try {
   $("#buscar").addEventListener("input", (e) => { estado.texto = llano(e.target.value.trim()); pintar(destacada); });
   observar();
 } catch (err) {
-  $("#cuenta").textContent = "No se pudo cargar el catálogo.";
+  $("#plan-cuenta").textContent = "No se pudo cargar el catálogo.";
 }

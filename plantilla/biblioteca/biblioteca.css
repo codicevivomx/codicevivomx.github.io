@@ -117,7 +117,14 @@ button, input { font-family: var(--ui); }
 .ficha-f:not([data-m])::before { display: none; }
 .ficha-f[aria-pressed="true"] { background: var(--anil); border-color: var(--anil); color: var(--hoja); }
 @media (hover: hover) { .ficha-f:not([aria-pressed="true"]):hover { background: rgba(17, 19, 24, .05); } }
-.cuenta { padding: 18px 0 0; color: var(--tinta-3); font-size: 14px; }
+.cuenta { font-size: 14px; }   /* «N de 8 piezas»: solo para lector de pantalla (el conteo visible está bajo el título) */
+/* cel: las materias en una sola fila que se desliza de lado, de orilla a orilla */
+@media (max-width: 759px) {
+  [data-filtro="materia"] { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding: 0 var(--margen);
+    margin: 0 calc(-1 * var(--margen)); padding: 0 var(--margen); }
+  [data-filtro="materia"]::-webkit-scrollbar { display: none; }
+  [data-filtro="materia"] .ficha-f { flex: none; }
+}
 
 /* índice numerado: una columna por materia, con su número y su color */
 .mapa { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 20px; }
