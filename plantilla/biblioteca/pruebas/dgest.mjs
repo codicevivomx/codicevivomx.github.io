@@ -34,7 +34,7 @@ function espera_(c) {
     pda: todos.reduce((s, x) => s + x.procesos.length, 0), pdaExp: todos.reduce((s, x) => s + x.procesos.filter((p) => /experiment/i.test(p.texto)).length, 0) };
 }
 const E = espera_(cat);
-const FICHAS = ["separacion-de-mezclas", "termometro", "tabla-periodica", "calorimetro", "modelo-de-particulas", "prisma-espectroscopio"];   // piezas de laboratorio que ya tienen ficha de diseño
+const FICHAS = pro.piezas.filter((p) => p.tipo !== "actividad").map((p) => p.id);   // piezas de laboratorio con ficha de diseño: ya son todas
 
 // ---------- 1. Las propuestas (sin navegador) ----------
 console.log("propuestas");
