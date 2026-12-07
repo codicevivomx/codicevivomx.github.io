@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!-- Ficha para maestros de una pieza. Para otra pieza: copia este archivo como <id>.html y cambia data-pieza;
+     todo lo demás sale del campo «docente» de esa pieza en ../catalogo.json (lo arma ficha.js). -->
+<html lang="es-MX" data-pieza="microscopio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>Ficha para maestros</title>
+<meta name="description" content="Ficha para maestros: aprendizaje de la SEP, cómo usar el instrumento en clase y una actividad sugerida. Lista para imprimir.">
+<link rel="icon" href="../icono-amoxtli.png" type="image/png">
+<link rel="preload" href="../../../assets/fuentes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../assets/fuentes/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../biblioteca.css">
+<link rel="stylesheet" href="ficha.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<header class="barra" data-tono="claro">
+  <div class="barra-in ancho">
+    <a class="marca" href="../"><span data-marca></span></a>
+    <span class="barra-dato">Para maestros</span>
+  </div>
+</header>
+
+<main id="contenido" class="ficha ancho">
+  <header class="ficha-cabeza">
+    <div class="ficha-titulo">
+      <p class="ficha-linea">Ficha para maestros</p>
+      <h1 id="f-titulo"></h1>
+      <dl class="ficha-meta" id="f-meta"></dl>
+    </div>
+    <img class="ficha-imagen" id="f-imagen" alt="" width="720" height="1008" decoding="async">
+  </header>
+
+  <section class="ficha-seccion" aria-labelledby="s-sep">
+    <h2 id="s-sep">Aprendizaje de la SEP</h2>
+    <p class="ficha-sep" id="f-sep"></p>
+    <p class="ficha-fuente" id="f-fuente"></p>
+  </section>
+
+  <section class="ficha-seccion" aria-labelledby="s-usos">
+    <h2 id="s-usos">Cómo usarlo en clase</h2>
+    <ul class="ficha-usos" id="f-usos"></ul>
+  </section>
+
+  <section class="ficha-seccion" aria-labelledby="s-actividad">
+    <h2 id="s-actividad">Actividad sugerida, paso a paso</h2>
+    <ol class="ficha-pasos" id="f-actividad"></ol>
+  </section>
+
+  <section class="ficha-seccion" aria-labelledby="s-logros">
+    <h2 id="s-logros">Qué deben poder hacer al final</h2>
+    <ul class="ficha-logros" id="f-logros"></ul>
+  </section>
+
+  <div class="ficha-botones">
+    <a class="boton-abrir ficha-abrir" id="f-abrir" href="../"></a>
+    <a class="ficha-volver" href="../">Volver a la Biblioteca</a>
+  </div>
+  <p class="ficha-url" id="f-url"></p>
+  <noscript><p>La ficha necesita JavaScript para mostrar sus datos.</p></noscript>
+</main>
+
+<footer class="pie ancho">
+  <p class="pie-hecho">Hecho en México · <span data-marca></span>: libro, en náhuatl.</p>
+  <p id="fuente"></p>
+</footer>
+
+<script type="module" src="ficha.js"></script>
+</body>
+</html>

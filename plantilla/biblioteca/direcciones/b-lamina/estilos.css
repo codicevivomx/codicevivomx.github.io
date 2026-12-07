@@ -1,0 +1,79 @@
+/* Dirección B · «Lámina de códice»: papel con grano, tinta añil y lomo de grana con greca. La pieza destacada es una
+   lámina científica: Fig. 1 el microscopio, Fig. 2 lo que se ve por el ocular (foto real). «Lo que viene» es el
+   índice, con una pestaña de color por materia. Títulos en EB Garamond; rótulos de figura en IM Fell itálica. */
+@font-face { font-family: "EB Garamond"; src: url("../../../codice/fuentes/eb-garamond.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "IM Fell English"; font-style: italic; src: url("../../../codice/fuentes/im-fell-english-italica.woff2") format("woff2"); font-display: swap; }
+:root {
+  --fondo: #f3f0e8; --tinta: #24365E; --tinta-2: #46557a; --tinta-3: #6f7b99; --linea: rgba(36,54,94,.28); --campo: #fffdf8;
+  --accion: var(--grana); --accion-tinta: #fffdf8; --foco: #24365E;
+  --titulos: "EB Garamond", Georgia, serif; --rotulo: "IM Fell English", Georgia, serif;
+}
+body { background: url("../motivos/grano.svg") #f3f0e8; }
+
+/* lomo de grana con greca */
+.cabecera { background: var(--grana); color: #fffdf8; }
+.marca { font-family: var(--titulos); font-size: 22px; font-weight: 600; letter-spacing: .01em; }
+.marca-punto { width: 9px; height: 9px; background: #fffdf8; transform: rotate(45deg); }
+.cabecera-dato { color: rgba(255,253,248,.85); }
+.greca { height: 22px; background-color: var(--grana-osc); position: relative; }
+.greca::before { content: ""; position: absolute; inset: 3px 0; background: #f3d9b0; -webkit-mask: url("../motivos/greca.svg") repeat-x center / 26px 16px; mask: url("../motivos/greca.svg") repeat-x center / 26px 16px; }
+
+.antetitulo { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--grana); }
+.intro { padding: 26px 0 18px; display: grid; gap: 6px; }
+.intro h1 { font-family: var(--titulos); font-weight: 500; font-size: 60px; line-height: .95; letter-spacing: -.02em; }
+.intro-texto { color: var(--tinta-2); font-size: 17px; max-width: 30em; }
+
+/* la lámina: doble filete de tinta sobre el mismo papel (sin fondos distintos) */
+.heroe { padding: 18px 16px 20px; border: 1.5px solid var(--tinta); outline: 1px solid var(--tinta); outline-offset: 4px; margin: 5px; }
+.heroe-figura { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 14px; align-items: center; }
+.fig { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.fig-1 img { display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain; filter: drop-shadow(0 14px 14px rgba(36,54,94,.22)); }
+.fig figcaption { font-family: var(--rotulo); font-style: italic; font-size: 15px; line-height: 1.3; color: var(--tinta-2); }
+.fig figcaption b { font-style: italic; font-weight: 400; color: var(--grana); margin-right: 4px; }
+.credito { display: block; margin-top: 4px; font-family: var(--ui); font-style: normal; font-size: 11px; line-height: 1.35; color: var(--tinta-3); }
+.ocular { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; overflow: hidden; border: 7px solid var(--tinta); outline: 2px solid var(--grana); outline-offset: 3px; margin: 5px; width: calc(100% - 10px); background: #dfe6da; }
+.ocular img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.heroe-estado { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--grana); }
+.heroe h2 { font-weight: 500; font-size: 46px; letter-spacing: -.02em; }
+.boton-abrir { border-radius: 4px; }
+@media (hover: hover) { .boton-abrir:hover { background: var(--grana-osc); } }
+
+.bloque { padding-top: 44px; }
+.bloque-cabeza { display: grid; gap: 6px; margin-bottom: 16px; }
+.bloque h2 { font-family: var(--titulos); font-weight: 500; font-size: 40px; line-height: 1; letter-spacing: -.02em; }
+.bloque-texto { color: var(--tinta-2); font-size: 15px; max-width: 40em; }
+.buscar input { border-radius: 4px; border-color: var(--tinta); }
+.ficha-f { border-radius: 4px; border-color: var(--tinta); color: var(--tinta); }
+.ficha-f[aria-pressed="true"] { background: var(--tinta); color: #fffdf8; }
+.ficha-f[data-m]:not([data-m=""]):not([aria-pressed="true"]) svg { color: var(--m); }
+.cuenta { padding: 14px 0 12px; }
+
+/* índice: cada materia es un folio con su pestaña de color y su número */
+.mapa { gap: 18px; }
+.materia { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto auto 1fr; background: #fffdf8; border: 1.5px solid var(--tinta); }
+.materia-cabeza { display: contents; }
+.materia-icono { display: none; }
+.materia-num { display: grid; place-items: start center; grid-row: 1 / span 3; padding-top: 10px; background: var(--m); color: #fffdf8; font-family: var(--titulos); font-size: 30px; font-weight: 600; line-height: 1; border-right: 1.5px solid var(--tinta); }
+.materia-cabeza h3 { grid-column: 2; padding: 10px 12px 0; font-weight: 600; font-size: 26px; letter-spacing: -.01em; }
+.materia-grado { display: block; grid-column: 2; padding: 0 12px; font-family: var(--rotulo); font-style: italic; font-size: 15px; color: var(--tinta-2); }
+.materia-cuenta { display: none; }
+.piezas { grid-column: 2; gap: 0; margin-top: 8px; align-content: start; }
+.pieza-li { border-top: 1px solid var(--linea); }
+.pieza-icono { color: var(--m); }
+.pieza-nombre { font-family: var(--titulos); font-size: 20px; font-weight: 600; line-height: 1.15; }
+.pieza-mas { padding-left: 60px; }
+.pieza .sep { border-left-color: var(--m); }
+@media (hover: hover) { .pieza summary:hover { background: rgba(36,54,94,.04); } }
+.pie { border-top: 1.5px solid var(--tinta); }
+
+@media (min-width: 760px) {
+  .intro { padding: 44px 0 26px; }
+  .intro h1 { font-size: 104px; }
+  .heroe { padding: 32px 36px; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  .heroe-figura { gap: 24px; }
+  .heroe h2 { font-size: 68px; }
+  .heroe-desc { font-size: 19px; }
+  .fig figcaption { font-size: 17px; }
+  .bloque { padding-top: 64px; }
+  .bloque h2 { font-size: 60px; }
+}

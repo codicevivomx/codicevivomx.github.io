@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24365E">
+<title>Biblioteca</title>
+<meta name="description" content="Dirección de diseño C de la Biblioteca: Plano del laboratorio.">
+<link rel="icon" href="../../../../assets/logo/codice-vivo-icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="estilos.css">
+<link rel="preload" href="../../../../assets/fuentes/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<header class="cabecera">
+  <div class="ancho cabecera-fila">
+    <a class="marca" href="../../../../"><span class="marca-punto" aria-hidden="true"></span><span data-marca></span></a>
+    <span class="cabecera-dato">Plano 01 · Secundaria · SEP 2022</span>
+  </div>
+</header>
+
+<main class="ancho">
+  <section class="intro">
+    <p class="antetitulo">Laboratorio de instrumentos</p>
+    <h1>Biblioteca</h1>
+    <p class="intro-texto">Instrumentos que se usan como los de verdad. Ábrelos directo, sin registro.</p>
+  </section>
+
+  <section id="destacado" aria-label="Listo para usar"></section>
+</main>
+
+<main class="ancho">
+  <section class="bloque" aria-labelledby="mapa-t">
+    <div class="bloque-cabeza">
+      <p class="antetitulo">Plano del laboratorio</p>
+      <h2 id="mapa-t">Lo que viene</h2>
+      <p class="bloque-texto">Tres mesas, una por materia. Cada lugar punteado es una pieza en construcción: llega cuando cumple el estándar.</p>
+    </div>
+    <div class="herramientas">
+      <label class="buscar">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>
+        <span class="solo-lector">Buscar en la biblioteca</span>
+        <input id="buscar" type="search" placeholder="Buscar: balanza, calor, medidas…" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="fichas" id="filtro-materia" role="group" aria-label="Materia"></div>
+    </div>
+    <p class="cuenta" id="cuenta" role="status" aria-live="polite"></p>
+    <p class="leyenda" aria-hidden="true"><span class="leyenda-item"><i class="muestra muestra--lista"></i>Lista: se abre</span><span class="leyenda-item"><i class="muestra muestra--obra"></i>En construcción</span></p>
+    <div class="mapa" id="mapa"></div>
+    <div class="vacio" id="vacio" hidden><p>No hay piezas con esos filtros.</p><button type="button" class="boton-liso" id="limpiar">Quitar filtros</button></div>
+  </section>
+</main>
+<footer class="pie ancho"><p id="fuente"></p></footer>
+<script type="module">
+import { montar } from "../comun.js";
+await montar({
+  listoEnMapa: true,
+  figura: (p, RAIZ) => `<div class="ficha-tecnica"><img class="ft-modelo" src="${RAIZ + p.miniatura}" alt="Microscopio óptico compuesto" width="720" height="1008" decoding="async" fetchpriority="high">
+    <div class="ft-ocular"><span class="ocular"><img src="../motivos/celulas-cebolla.svg" alt="Dibujo de células de cebolla teñidas con lugol" width="400" height="400" decoding="async"></span>
+      <span class="ft-rotulo">Vista por el ocular<br>Células de cebolla</span></div>
+    <span class="sello">Lista</span></div>`,
+});
+</script>
+</body>
+</html>

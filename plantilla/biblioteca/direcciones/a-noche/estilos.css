@@ -1,0 +1,69 @@
+/* Dirección A · «Noche añil»: el añil es el cielo de toda la página y la grana es el sol detrás del microscopio,
+   que gira lento. Títulos en Fraunces; greca como costura entre secciones; un color por materia en «Lo que viene». */
+@font-face { font-family: "Fraunces"; src: url("../../../../assets/fuentes/fraunces-es.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+:root {
+  --fondo: #1a2846; --tinta: #f3f0e8; --tinta-2: #c2c9dc; --tinta-3: #8f9bbd; --linea: rgba(243,240,232,.18); --campo: rgba(255,255,255,.06);
+  --accion: var(--grana); --accion-tinta: #fffdf8; --foco: #f3f0e8;
+  --titulos: "Fraunces", Georgia, serif;
+  --biologia: #6cc5a1; --fisica: #7fb9e6; --quimica: #ecb65a;   /* los mismos pigmentos, aclarados para la noche */
+}
+/* un solo cielo: el añil se abre detrás del héroe y se funde con el fondo, sin corte */
+body { background: radial-gradient(120% 620px at 50% 300px, #2d4275 0%, #24365E 38%, #1a2846 100%) no-repeat #1a2846; }
+.marca { font-family: var(--titulos); font-size: 19px; letter-spacing: -.01em; }
+.marca-punto { width: 10px; height: 10px; border-radius: 50%; background: var(--grana); box-shadow: 0 0 0 3px rgba(168,50,62,.3); }
+
+.intro { padding: 20px 0 8px; display: grid; gap: 8px; }
+.intro h1 { font-family: var(--titulos); font-weight: 600; font-size: 46px; line-height: 1; letter-spacing: -.025em; }
+.intro-texto { color: var(--tinta-2); font-size: 17px; max-width: 30em; }
+
+/* héroe: microscopio girando delante del disco de grana */
+.heroe { padding: 8px 0 36px; }
+.giro { position: relative; width: min(100%, 520px); aspect-ratio: 1 / 1; margin: 0 auto; }
+.giro::before { content: ""; position: absolute; inset: 9%; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #c4434f 0%, var(--grana) 55%, #8a2632 100%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 30px 80px rgba(10,16,34,.55); }
+.giro::after { content: ""; position: absolute; inset: 2%; border-radius: 50%; border: 1px solid rgba(243,240,232,.22); }
+.giro img, .giro-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.giro img { object-fit: contain; padding: 4% 0; filter: drop-shadow(0 18px 22px rgba(10,16,34,.45)); transition: opacity .5s; }
+.giro-lienzo { opacity: 0; transition: opacity .5s; z-index: 1; }
+.giro[data-giro] img { opacity: 0; }
+.giro[data-giro] .giro-lienzo { opacity: 1; }
+.heroe-estado { display: inline-flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; color: var(--tinta); }
+.heroe-estado::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #6cc5a1; flex: none; }
+.heroe h2 { font-weight: 600; font-size: 44px; letter-spacing: -.03em; }
+.boton-abrir { border-radius: 999px; box-shadow: 0 10px 30px rgba(168,50,62,.45); }
+@media (hover: hover) { .boton-abrir:hover { background: #b93a47; } }
+
+/* greca: costura entre el héroe y lo que viene */
+.greca { height: 20px; background: #3a5187; -webkit-mask: url("../motivos/greca.svg") repeat-x center / 32px 20px; mask: url("../motivos/greca.svg") repeat-x center / 32px 20px; }
+
+.bloque { padding-top: 36px; }
+.bloque-cabeza { display: grid; gap: 6px; margin-bottom: 16px; }
+.bloque h2 { font-family: var(--titulos); font-weight: 600; font-size: 32px; line-height: 1.05; letter-spacing: -.02em; }
+.bloque-texto { color: var(--tinta-2); font-size: 15px; max-width: 40em; }
+.ficha-f[aria-pressed="true"] { background: var(--tinta); border-color: transparent; color: var(--anil-osc); }
+.ficha-f[data-m]:not([data-m=""]) svg { color: var(--m); }
+.ficha-f[aria-pressed="true"] svg { color: inherit !important; }
+.cuenta { padding: 14px 0 12px; }
+
+/* un color por materia: la cabecera es una franja del color; las piezas llevan su canto */
+.materia-cabeza { padding: 8px 12px 8px 8px; border-radius: 12px; background: var(--m); color: #14203a; }
+.materia-cabeza h3 { font-weight: 600; font-size: 22px; letter-spacing: -.01em; }
+.materia-icono { border-radius: 9px; background: rgba(20,32,58,.14); }
+.materia-cuenta { color: rgba(20,32,58,.75); }
+.pieza { border-radius: 12px; background: rgba(255,255,255,.055); border-left: 4px solid var(--m); }
+.pieza summary { border-radius: 12px; }
+@media (hover: hover) { .pieza summary:hover { background: rgba(255,255,255,.04); } }
+.pieza-icono { color: var(--m); border-radius: 10px; background: color-mix(in srgb, var(--m) 14%, transparent); }
+.pieza .sep { border-left-color: var(--m); }
+.pie { border-top: 1px solid var(--linea); }
+
+@media (min-width: 760px) {
+  body { background: radial-gradient(70% 720px at 30% 420px, #2d4275 0%, #24365E 40%, #1a2846 100%) no-repeat #1a2846; }
+  .intro { padding: 36px 0 0; }
+  .intro h1 { font-size: 76px; }
+  .heroe { padding: 0 0 56px; }
+  .heroe h2 { font-size: 64px; }
+  .heroe-desc { font-size: 19px; }
+  .bloque { padding-top: 56px; }
+  .bloque h2 { font-size: 44px; }
+}

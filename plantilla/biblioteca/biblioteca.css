@@ -1,0 +1,224 @@
+/* Biblioteca — fusión de la v3 y la versión producto:
+   · arriba, el escenario oscuro del microscopio (carbón con foco de luz, título en blanco, píldora blanca);
+   · luego «Lo que verás» (la foto por el ocular con su aro y tres datos de la demo) y la nota de la SEP;
+   · «Lo que viene» como lista numerada por materia (v3), con íconos de línea en el color de su materia.
+   Blanco liso y tinta casi negra; la grana, solo en la franja de arriba. Sin vidrio.
+   Títulos en Unbounded (apretados); todo lo demás en Hanken Grotesk (fuentes OFL locales en assets/fuentes/).
+   Primero celular (412 px). Respaldos: respaldo-v3-retocada/, respaldo-v3/, respaldo-producto/, respaldo-vidrio/ y respaldo-oscuro/. */
+@font-face { font-family: "Unbounded"; src: url("../../assets/fuentes/unbounded-latin.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("../../assets/fuentes/hanken-grotesk-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --papel: #ffffff; --hoja: #ffffff; --anil: #111318; --grana: #A8323E;   /* --papel: fondo · --anil: tinta de los controles */
+  --tinta: #111318; --tinta-2: #424348; --tinta-3: #6f7074; --linea: #d9d9da;
+  --carbon-1: #0F1114; --carbon-2: #1A1D22;   /* escenario */
+  /* un color por materia (pigmentos): jade, azul maya y ocre */
+  --biologia: #2f7d62; --fisica: #3d7ea6; --quimica: #b9791a;
+  --ui: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --titulos: "Unbounded", system-ui, sans-serif;
+  --peso-t: 600; --apretado: -.06em;   /* títulos: peso e interletra de la v3 */
+  --margen: 20px; --franja: 4px; --barra: 48px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--papel); scroll-behavior: smooth; }
+body { margin: 0; min-height: 100vh; background: var(--papel); color: var(--tinta); font: 400 16px/1.5 var(--ui);
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input { font-family: var(--ui); }
+:focus-visible { outline: 2px solid var(--anil); outline-offset: 3px; }
+.hero :focus-visible, .barra[data-tono="oscuro"] :focus-visible { outline-color: #fff; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.saltar { position: absolute; left: 8px; top: -60px; z-index: 20; padding: 10px 14px; border-radius: 8px; background: #fff; color: var(--tinta); }
+.saltar:focus { top: 12px; }
+.ancho { width: 100%; max-width: 1120px; margin: 0 auto; padding-left: max(var(--margen), env(safe-area-inset-left)); padding-right: max(var(--margen), env(safe-area-inset-right)); }
+.svg-i { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+[data-m="biologia"] { --m: var(--biologia); } [data-m="fisica"] { --m: var(--fisica); } [data-m="quimica"] { --m: var(--quimica); }
+
+/* barra fija con la franja grana arriba: oscura sobre el escenario, clara sobre la página (sólida, sin vidrio) */
+.barra { position: fixed; inset: 0 0 auto 0; z-index: 10; padding-top: env(safe-area-inset-top); border-top: var(--franja) solid var(--grana); color: #fff; background: var(--carbon-1);
+  border-bottom: 1px solid rgba(255, 255, 255, .08); transition: background .3s, color .3s, border-bottom-color .3s; }
+.barra[data-tono="claro"] { color: var(--tinta); background: var(--papel); border-bottom-color: rgba(17, 19, 24, .1); }
+.barra-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: var(--barra); }
+.marca { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-family: var(--titulos); font-size: 14px; font-weight: 600; letter-spacing: -.04em; text-decoration: none; }
+.barra-dato { font-size: 14px; opacity: .7; }
+
+/* escenario: fondo carbón, foco de luz detrás del microscopio */
+.hero { background: linear-gradient(180deg, var(--carbon-1), var(--carbon-2)); color: #fff; overflow: hidden; overflow: clip; }
+.hero-in { display: flex; flex-direction: column; align-items: center; text-align: center; min-height: 100vh; min-height: 100svh;
+  padding-top: calc(var(--franja) + var(--barra) + env(safe-area-inset-top) + 24px); padding-bottom: 16px; }
+.hero-cuerpo { display: contents; }
+.hero-linea { font: 500 15px/1.3 var(--ui); color: rgba(255, 255, 255, .64); }
+.hero h2 { margin-top: 10px; font-family: var(--titulos); font-weight: var(--peso-t); font-size: clamp(36px, min(10.4vw, 12vh), 104px); line-height: 1; letter-spacing: var(--apretado); white-space: nowrap; }
+.hero-frase { margin-top: 14px; font-size: 19px; line-height: 1.35; color: rgba(255, 255, 255, .8); }
+.hero-botones { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 20px; }
+.boton-abrir { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 30px; border-radius: 999px;
+  background: #fff; color: var(--tinta); font-size: 17px; font-weight: 600; text-decoration: none; touch-action: manipulation; transition: background .15s, transform .1s; }
+.boton-abrir:active { transform: scale(.98); }
+.boton-texto { display: none; align-items: center; gap: 6px;   /* «Cómo funciona»: solo en PC; en cel quedan dos acciones */ min-height: 44px; padding: 0 12px; color: #fff; font-size: 16px; font-weight: 500; text-decoration: none; }
+.boton-texto svg { width: 16px; height: 16px; }
+@media (hover: hover) { .boton-abrir:hover { background: #e6e6e8; } .boton-texto:hover { text-decoration: underline; text-underline-offset: 4px; } }
+.hero-escena { position: relative; flex: 1 1 auto; width: 100%; min-height: 320px; max-height: 680px; margin-top: 4px; }
+.hero-escena::before { content: ""; position: absolute; inset: -8% -20% -4%; pointer-events: none;
+  background: radial-gradient(ellipse closest-side at 50% 46%, rgba(255, 255, 255, .22), rgba(255, 255, 255, .07) 58%, rgba(255, 255, 255, 0) 100%); }
+.hero-escena img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 26px 28px rgba(0, 0, 0, .5));
+  animation: flota 5s ease-in-out infinite alternate; will-change: transform; }
+@keyframes flota { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+/* el otro camino: la ficha para maestros (el botón principal es el del alumno) */
+.hero-maestro { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; color: rgba(255, 255, 255, .78); font-size: 15px; font-weight: 500;
+  text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: 4px; }
+.hero-maestro svg { width: 15px; height: 15px; }
+@media (hover: hover) { .hero-maestro:hover { color: #fff; text-decoration-color: #fff; } }
+
+/* «Lo que verás»: la foto por el ocular y tres datos de la demo */
+.veras { padding-top: 72px; scroll-margin-top: calc(var(--franja) + var(--barra)); }
+.veras-rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.veras h2, .bloque h2 { font-family: var(--titulos); font-weight: var(--peso-t); font-size: 27px; line-height: 1; letter-spacing: var(--apretado); }
+.veras-figura { display: grid; gap: 26px; justify-items: center; min-width: 0; }
+.ocular { position: relative; display: block; width: calc(100% - 24px); max-width: 420px; aspect-ratio: 1 / 1; border-radius: 50%; overflow: hidden; background: #dfe6da;
+  box-shadow: 0 0 0 12px var(--tinta), 0 28px 48px rgba(17, 19, 24, .22); margin-top: 12px; }
+.ocular img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ocular::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 46px 6px rgba(0, 0, 0, .42); pointer-events: none; }
+/* enfoque: la foto se enfoca girando el micrométrico (enfoque.js). La perilla va pegada al aro del ocular, abajo a la
+   derecha, sin tapar la foto; «--sobra» es lo que asoma a la derecha y abajo, para que foto y perilla queden centradas. */
+.enfoque { --perilla: 84px; --sobra: 30px; position: relative; width: min(calc(100% - 64px), 400px); margin: 12px var(--sobra) var(--sobra) 0; }
+.enfoque .ocular { width: 100%; max-width: none; margin-top: 0; }
+.enfoque .ocular img { will-change: filter; }
+.perilla { position: absolute; width: var(--perilla); height: var(--perilla); border-radius: 50%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  left: calc(50% + (50% + var(--perilla) / 2 + 4px) * .7071 - var(--perilla) / 2); top: calc(50% + (50% + var(--perilla) / 2 + 4px) * .7071 - var(--perilla) / 2); }
+.perilla[data-agarrada] { cursor: grabbing; }
+.perilla:focus-visible { outline-offset: 4px; }
+.perilla-svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 8px 10px rgba(17, 19, 24, .3)); }
+.perilla-invita { transform-box: view-box; transform-origin: 50% 50%; }
+.veras-figura[data-visto]:not([data-tocada]) .perilla-invita { animation: invita 1.1s ease-in-out .3s 2; }
+@keyframes invita { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(16deg); } 65% { transform: rotate(-10deg); } }
+/* la pista y el logro ocupan el mismo lugar: al enfocar no se mueve nada */
+.enfoque-mensaje { display: grid; justify-items: center; align-items: center; max-width: 24em; text-align: center; }
+.enfoque-aviso, .enfoque-logro { grid-area: 1 / 1; transition: opacity .25s, transform .25s, visibility .25s; }
+.enfoque-aviso { color: var(--tinta-2); font-size: 15px; font-weight: 500; }
+.enfoque-logro { display: grid; justify-items: center; gap: 10px; color: var(--tinta); font-size: 15px; line-height: 1.4; visibility: hidden; opacity: 0; transform: translateY(6px); }
+.veras-figura[data-logrado] .enfoque-aviso { visibility: hidden; opacity: 0; }
+.veras-figura[data-logrado] .enfoque-logro { visibility: visible; opacity: 1; transform: none; }
+.boton-enfoque { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--tinta); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; touch-action: manipulation; }
+@media (hover: hover) { .boton-enfoque:hover { background: #2b2e36; } }
+/* fin enfoque */
+.veras-figura figcaption { max-width: 30em; text-align: center; color: var(--tinta-2); font-size: 14px; line-height: 1.45; }
+.credito { display: block; margin-top: 2px; color: var(--tinta-3); font-size: 12px; }
+.credito a { color: inherit; text-decoration: none; }
+@media (hover: hover) { .credito a:hover { text-decoration: underline; } }
+.veras-texto { display: grid; gap: 24px; min-width: 0; }
+.veras-desc { font-size: 19px; line-height: 1.45; max-width: 26em; }
+.datos { display: grid; grid-template-columns: minmax(0, 1fr); }
+.dato { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 2px 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--linea); }
+.dato-valor { grid-row: span 2; font-family: var(--titulos); font-weight: var(--peso-t); font-size: 40px; line-height: 1; letter-spacing: var(--apretado); }
+.dato-unidad { font-size: 17px; font-weight: 600; }
+.dato-texto { color: var(--tinta-2); font-size: 15px; line-height: 1.4; }
+.nota-sep { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--linea); color: var(--tinta-2); font-size: 14px; line-height: 1.5; }
+.nota-sep > span { display: block; max-width: 46em; }
+.sep-pagina { color: var(--tinta-3); white-space: nowrap; }
+
+/* secciones */
+.bloque { padding-top: 88px; }
+.bloque-cabeza { display: grid; gap: 10px; margin-bottom: 24px; }
+.bloque-texto { color: var(--tinta-2); font-size: 16px; max-width: 34em; }
+.plan-cuenta { color: var(--tinta-3); font-size: 14px; }   /* «1 en desarrollo · 1 en diseño · 6 planeadas» */
+
+/* búsqueda y filtros */
+.herramientas { display: grid; gap: 14px; }
+.buscar { position: relative; display: block; max-width: 440px; }
+.buscar svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; margin-top: -9px; fill: none; stroke: var(--tinta-3); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
+.buscar input { width: 100%; height: 48px; padding: 0 14px 0 42px; border-radius: 8px; border: 1px solid var(--linea); background: var(--hoja); color: var(--tinta); font-size: 16px; }
+.buscar input::placeholder { color: var(--tinta-3); }
+.filtros { display: grid; gap: 12px; }
+.filtro { display: grid; gap: 6px; min-width: 0; }
+.filtro-nombre { color: var(--tinta-3); font-size: 13px; }
+.fichas { display: flex; flex-wrap: wrap; gap: 8px; }
+.ficha-f { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--linea); background: transparent;
+  color: var(--tinta); font-size: 15px; font-weight: 500; cursor: pointer; touch-action: manipulation; transition: background .15s, color .15s; }
+.ficha-f::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--m); flex: none; }
+.ficha-f:not([data-m])::before { display: none; }
+.ficha-f[aria-pressed="true"] { background: var(--anil); border-color: var(--anil); color: var(--hoja); }
+@media (hover: hover) { .ficha-f:not([aria-pressed="true"]):hover { background: rgba(17, 19, 24, .05); } }
+.cuenta { font-size: 14px; }   /* «N de 8 piezas»: solo para lector de pantalla (el conteo visible está bajo el título) */
+/* cel: las materias en una sola fila que se desliza de lado, de orilla a orilla */
+@media (max-width: 759px) {
+  [data-filtro="materia"] { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding: 0 var(--margen);
+    margin: 0 calc(-1 * var(--margen)); padding: 0 var(--margen); }
+  [data-filtro="materia"]::-webkit-scrollbar { display: none; }
+  [data-filtro="materia"] .ficha-f { flex: none; }
+}
+
+/* índice numerado: una columna por materia, con su número y su color */
+.mapa { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 20px; }
+.ruta-materia { min-width: 0; border-top: 2px solid var(--m); }
+.ruta-cabeza { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0 14px; padding: 14px 0 12px; }
+.ruta-num { grid-row: span 2; font-family: var(--titulos); font-weight: var(--peso-t); font-size: 32px; line-height: .9; letter-spacing: var(--apretado); color: var(--m); }
+.ruta-cabeza h3 { font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; }
+.ruta-grado { color: var(--tinta-3); font-size: 14px; }
+.pieza-li { border-top: 1px solid var(--linea); }
+.pieza summary { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 2px 14px; align-items: start; padding: 14px 0; min-height: 44px; list-style: none; cursor: pointer; touch-action: manipulation; }
+.pieza summary::-webkit-details-marker { display: none; }
+.pieza-icono { grid-row: span 2; display: grid; place-items: center; width: 26px; height: 26px; margin-top: -2px; color: var(--m); }
+.pieza-icono svg { width: 22px; height: 22px; stroke-width: 1.7; }
+.pieza-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.pieza-nombre { font-size: 17px; line-height: 1.25; font-weight: 600; letter-spacing: -.005em; min-width: 0; overflow-wrap: anywhere; }
+.pieza-sep { display: inline-flex; align-items: center; gap: 2px; flex: none; color: var(--tinta-3); font-size: 13px; white-space: nowrap; }
+.pieza-sep svg { width: 14px; height: 14px; transition: transform .15s; }
+.pieza[open] .pieza-sep svg { transform: rotate(180deg); }
+.pieza-desc { color: var(--tinta-2); font-size: 15px; line-height: 1.4; }
+/* estado del plan: punto + texto (desarrollo = color de la materia lleno; diseño = contorno; planeado = gris) y el mes a la derecha */
+.pieza-plan { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; color: var(--tinta-2); font-size: 13px; }
+.pieza-plan-estado { display: inline-flex; align-items: center; gap: 7px; }
+.punto { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--m); }
+[data-plan="diseno"] .punto { background: transparent; box-shadow: inset 0 0 0 1.5px var(--m); }
+[data-plan="planeado"] { color: var(--tinta-3); }
+[data-plan="planeado"] .punto { background: var(--tinta-3); opacity: .55; }
+.pieza-mes { color: var(--tinta-3); white-space: nowrap; }
+.pieza-mas { display: grid; gap: 6px; padding: 0 0 16px 40px; }
+.pieza-meta { color: var(--tinta-3); font-size: 13px; }
+.sep { color: var(--tinta-2); font-size: 14px; line-height: 1.5; }
+@media (hover: hover) { .pieza summary:hover .pieza-nombre { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } }
+
+/* también listo (cuando haya más de una pieza que cumpla el estándar) */
+.listos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; margin-top: 20px; }
+.tarjeta { display: grid; gap: 10px; color: var(--tinta); text-decoration: none; }
+.tarjeta img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+.tarjeta h3 { font-size: 18px; line-height: 1.2; }
+.tarjeta p { color: var(--tinta-2); font-size: 15px; }
+
+/* sin resultados y pie */
+.vacio { margin: 24px 0; padding: 28px 16px; border: 1px solid var(--linea); border-radius: 8px; text-align: center; color: var(--tinta-2); display: grid; gap: 12px; justify-items: center; }
+.boton-liso { min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--anil); background: transparent; color: var(--tinta); font-size: 15px; font-weight: 600; cursor: pointer; }
+.pie { margin-top: 88px; padding-top: 20px; border-top: 1px solid var(--linea); padding-bottom: max(32px, env(safe-area-inset-bottom)); color: var(--tinta-3); font-size: 13px; line-height: 1.55; display: grid; gap: 6px; }
+.pie p { max-width: 62em; }
+.pie a { color: var(--tinta-2); }
+.pie-hecho { color: var(--tinta-2); font-weight: 600; }
+
+@media (min-width: 760px) {
+  :root { --margen: 40px; }
+  .hero-in { padding-top: calc(var(--franja) + var(--barra) + 22px); padding-bottom: 18px; }
+  .hero-linea { font-size: 17px; }
+  .hero-frase { font-size: 24px; margin-top: 12px; }
+  .hero-botones { flex-direction: row; gap: 14px; margin-top: 20px; }
+  .boton-texto { display: inline-flex; }
+  .hero-escena { min-height: 360px; margin-top: 0; }
+  .veras { padding-top: 128px; }
+  .veras-rejilla { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "figura titulo" "figura texto"; gap: 32px 72px; align-items: start; }
+  .veras h2 { grid-area: titulo; align-self: end; }
+  .veras h2, .bloque h2 { font-size: 40px; }
+  .veras-figura { grid-area: figura; align-self: center; }
+  .enfoque { --perilla: 104px; --sobra: 34px; width: min(calc(100% - 40px), 400px); }
+  .veras-texto { grid-area: texto; gap: 32px; }
+  .veras-desc { font-size: 21px; }
+  .datos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .dato { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 20px 0 0; align-content: start; }
+  .dato-valor { grid-row: auto; font-size: 52px; margin-bottom: 6px; }
+  .nota-sep { margin-top: 88px; }
+  .bloque { padding-top: 128px; }
+  .bloque-cabeza { margin-bottom: 32px; }
+  .herramientas { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); align-items: center; gap: 20px; }
+  .mapa { padding-top: 28px; }
+  .pie { margin-top: 128px; }
+}
+@media (min-width: 960px) { .mapa { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; } }

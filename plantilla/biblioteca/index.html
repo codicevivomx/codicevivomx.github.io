@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0f1114">
+<title>Biblioteca</title>
+<meta name="description" content="Instrumentos interactivos de Biología, Física y Química para secundaria, alineados al programa de la SEP. Ábrelos directo.">
+<link rel="icon" href="icono-amoxtli.png" type="image/png">
+<link rel="preload" href="../../assets/fuentes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fuentes/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../interactivos/microscopio-demo/portada.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="biblioteca.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<!-- barra fija con la franja grana arriba; el nombre de la marca sale de «marca» en catalogo.json (un solo lugar) -->
+<header class="barra" data-tono="oscuro">
+  <div class="barra-in ancho">
+    <a class="marca" href="../../"><span data-marca></span></a>
+    <span class="barra-dato">Secundaria</span>
+  </div>
+</header>
+
+<main id="contenido">
+  <!-- escenario: la pieza marcada «destacado» en catalogo.json (lo arma biblioteca.js) -->
+  <section class="hero" id="destacado" aria-labelledby="hero-t">
+    <div class="hero-in ancho">
+      <h1 class="hero-linea">Biblioteca</h1>
+      <div class="hero-cuerpo" id="hero-cuerpo"></div>
+    </div>
+  </section>
+
+  <section class="veras ancho" id="veras" aria-labelledby="veras-t" hidden>
+    <div class="veras-rejilla">
+      <h2 id="veras-t">Lo que verás</h2>
+      <figure class="veras-figura" id="veras-figura"></figure>
+      <div class="veras-texto">
+        <p class="veras-desc" id="veras-desc"></p>
+        <ul class="datos" id="veras-datos"></ul>
+      </div>
+    </div>
+    <p class="nota-sep" id="veras-sep"></p>
+  </section>
+
+  <section id="listos" class="bloque ancho" aria-labelledby="listos-t" hidden>
+    <h2 id="listos-t">También listo</h2>
+    <ul class="listos" id="listos-lista"></ul>
+  </section>
+
+  <section class="bloque ancho" aria-labelledby="mapa-t">
+    <div class="bloque-cabeza">
+      <h2 id="mapa-t">Lo que viene</h2>
+      <p class="plan-cuenta" id="plan-cuenta"></p>
+      <p class="bloque-texto">Cada pieza llega cuando cumple el estándar: se mueve con la mano, tiene guía y te pone a prueba.</p>
+    </div>
+
+    <div class="herramientas">
+      <label class="buscar">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>
+        <span class="solo-lector">Buscar en la biblioteca</span>
+        <input id="buscar" type="search" placeholder="Buscar: balanza, calor, medidas…" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="filtros" aria-label="Filtros">
+        <div class="filtro" role="group" aria-labelledby="f-materia" data-grupo-filtro="materia"><span class="solo-lector" id="f-materia">Materia</span><div class="fichas" data-filtro="materia"></div></div>
+        <div class="filtro" role="group" aria-labelledby="f-estado" data-grupo-filtro="estado"><span class="solo-lector" id="f-estado">Estado</span><div class="fichas" data-filtro="estado"></div></div>
+        <div class="filtro" role="group" aria-labelledby="f-grado" data-grupo-filtro="grado"><span class="filtro-nombre" id="f-grado">Grado</span><div class="fichas" data-filtro="grado"></div></div>
+        <div class="filtro" role="group" aria-labelledby="f-tipo" data-grupo-filtro="tipo"><span class="filtro-nombre" id="f-tipo">Tipo</span><div class="fichas" data-filtro="tipo"></div></div>
+      </div>
+    </div>
+
+    <p class="cuenta solo-lector" id="cuenta" role="status" aria-live="polite"></p>
+    <div class="mapa" id="mapa"></div>
+
+    <div class="vacio" id="vacio" hidden>
+      <p>No hay piezas con esos filtros.</p>
+      <button type="button" class="boton-liso" id="limpiar">Quitar filtros</button>
+    </div>
+  </section>
+  <noscript><p class="vacio ancho">La biblioteca necesita JavaScript para mostrar el catálogo.</p></noscript>
+</main>
+
+<footer class="pie ancho">
+  <p class="pie-hecho">Hecho en México · <span data-marca></span>: libro, en náhuatl.</p>
+  <p id="fuente">Contenidos: SEP, <cite>Programa Sintético de la Fase 6</cite> (Plan de Estudios 2022).</p>
+</footer>
+
+<script type="module" src="biblioteca.js"></script>
+</body>
+</html>

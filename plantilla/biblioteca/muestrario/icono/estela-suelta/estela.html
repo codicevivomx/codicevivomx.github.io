@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amoxtli · ícono con estela de plumas</title>
+<link rel="icon" href="estela-corta-32.png" type="image/png">
+<style>
+@font-face { font-family: "Unbounded"; src: url("../../../../../assets/fuentes/unbounded-latin.woff2") format("woff2"); font-weight: 200 900; }
+@font-face { font-family: "Hanken Grotesk"; src: url("../../../../../assets/fuentes/hanken-grotesk-latin.woff2") format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px; font: 16px/1.45 "Hanken Grotesk", system-ui, sans-serif; color: #111318; background: #fff; }
+h1 { font: 600 26px/1.1 "Unbounded", sans-serif; letter-spacing: -.05em; margin: 0 0 6px; }
+.nota { color: #5b6068; margin: 0 0 24px; max-width: 70ch; }
+.opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; }
+.opcion { border: 1px solid #dfe1e5; border-radius: 14px; padding: 18px; display: grid; gap: 14px; align-content: start; }
+.opcion h2 { font: 600 16px/1.3 "Hanken Grotesk", sans-serif; margin: 0; min-height: 2.6em; }
+.opcion h2 span { color: #A8323E; }
+.uso { font-size: 13px; color: #5b6068; margin: -10px 0 0; }
+.tira { display: flex; align-items: flex-end; height: 44px; padding: 8px 10px 0; border-radius: 8px 8px 0 0; }
+.pestana { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 8px 8px 0 0; font: 12px/1 system-ui, "Segoe UI", sans-serif; white-space: nowrap; flex: 1; min-width: 0; }
+.pestana img { width: 16px; height: 16px; flex: none; }
+.clara { background: #dee1e6; } .clara .pestana { background: #fff; color: #1f1f1f; }
+.oscura { background: #202124; } .oscura .pestana { background: #35363a; color: #e8eaed; }
+.tamanos { display: flex; align-items: flex-end; gap: 16px; }
+.tamanos figure { margin: 0; display: grid; gap: 6px; justify-items: start; font-size: 12px; color: #5b6068; }
+.tamanos img { display: block; }
+.lupa { width: 96px; height: 96px; image-rendering: pixelated; border: 1px solid #dfe1e5; }
+.grande { margin: 0; display: grid; gap: 6px; font-size: 12px; color: #5b6068; }
+.oscuro { background: #202124; padding: 10px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>A con estela de plumas sueltas (descartada)</h1>
+<p class="nota">Base: la A de plumas blanca sobre grana. A 16 px lleva solo 1 o 2 plumas cortas para que la A se siga leyendo; a 32 y 180 px, la estela completa. Cada variante en pestaña clara y oscura a 16 px (tamaño real), con lupa ×6, y en grande. Logo en SVG: <code>estela-corta.svg</code>, <code>estela-larga.svg</code>.</p>
+<div class="opciones" id="opciones"></div>
+<script type="module">
+import { ESTELAS } from "../formas.mjs";
+const uso = new URLSearchParams(location.search).get("uso") || "estela-corta";
+document.getElementById("opciones").innerHTML = ESTELAS.map((e) => `
+  <section class="opcion">
+    <h2>${e.nombre}</h2>
+    ${uso === "estela-" + e.id ? '<p class="uso">&nbsp;</p>' : '<p class="uso">&nbsp;</p>'}
+    <div><div class="tira clara"><div class="pestana"><img src="estela-${e.id}-16.png" alt="">Amoxtli · Biblioteca</div></div>
+    <div class="tira oscura"><div class="pestana"><img src="estela-${e.id}-16.png" alt="">Amoxtli · Biblioteca</div></div></div>
+    <div class="tamanos">
+      <figure><img class="lupa" src="estela-${e.id}-16.png" alt="">16 px, lupa ×6</figure>
+      <figure><span class="oscuro"><img src="estela-${e.id}-32.png" width="32" height="32" alt=""></span>32 px</figure>
+      <figure><img src="estela-${e.id}-180.png" width="180" height="180" alt="${e.nombre}">180 px</figure>
+    </div>
+    <figure class="grande"><img src="estela-${e.id}.svg" width="300" height="300" alt="">SVG (logo)</figure>
+  </section>`).join("");
+</script>
+</body>
+</html>

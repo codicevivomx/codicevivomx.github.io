@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+<defs><linearGradient id="gc"><stop offset="0" stop-color="#f3e6c4"/><stop offset="1" stop-color="#d2bd8c"/></linearGradient><linearGradient id="go"><stop offset="0" stop-color="#50535c"/><stop offset="1" stop-color="#232529"/></linearGradient><linearGradient id="gm"><stop offset="0" stop-color="#e6e9ec"/><stop offset="1" stop-color="#9da3ad"/></linearGradient><linearGradient id="gv"><stop offset="0" stop-color="#e9f5f7"/><stop offset="1" stop-color="#a9cad3"/></linearGradient><linearGradient id="ga"><stop offset="0" stop-color="#c8964c"/><stop offset=".5" stop-color="#b9791a"/><stop offset="1" stop-color="#905e14"/></linearGradient><filter id="s" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
+<g fill="#111318" fill-opacity=".16" filter="url(#s)"><ellipse cx="48" cy="77.65" rx="18.51" ry="10.69"/></g>
+<g stroke="#2b2723" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M31.34 71.45V75.38A16.66 9.62 0 0 0 64.66 75.38V71.45A16.66 9.62 0 0 0 31.34 71.45Z" fill="url(#gc)"/>
+<ellipse cx="48" cy="71.45" rx="16.66" ry="9.62" fill="#f7edd3"/>
+<path d="M39.3 14.02V71.45A8.7 5.02 0 0 0 56.7 71.45V14.02A8.7 5.02 0 0 0 39.3 14.02Z" fill="url(#gv)" fill-opacity=".45"/>
+<ellipse cx="48" cy="14.02" rx="8.7" ry="5.02" fill="#e6f3f6" fill-opacity=".45"/>
+<path d="M41.15 41.83V70.55A6.85 3.95 0 0 0 54.85 70.55V41.83A6.85 3.95 0 0 0 41.15 41.83Z" fill="url(#ga)" stroke-width="1"/>
+<ellipse cx="48" cy="41.83" rx="6.85" ry="3.95" fill="#c8964c" stroke-width="1"/>
+<path d="M49.21 67.98h5.14" fill="none" stroke-width="1"/>
+<path d="M49.21 61.93h3.32" fill="none" stroke-width="1"/>
+<path d="M49.21 55.89h5.14" fill="none" stroke-width="1"/>
+<path d="M49.21 49.84h3.32" fill="none" stroke-width="1"/>
+<path d="M49.21 43.8h5.14" fill="none" stroke-width="1"/>
+<path d="M49.21 37.75h3.32" fill="none" stroke-width="1"/>
+<path d="M49.21 31.71h5.14" fill="none" stroke-width="1"/>
+<path d="M49.21 25.66h3.32" fill="none" stroke-width="1"/>
+</g>
+</svg>

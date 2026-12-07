@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glifo de Amoxtli · 3 propuestas</title>
+<link rel="icon" href="../../glifo.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Unbounded"; src: url("../../../../assets/fuentes/unbounded-latin.woff2") format("woff2"); font-weight: 200 900; }
+@font-face { font-family: "Hanken Grotesk"; src: url("../../../../assets/fuentes/hanken-grotesk-latin.woff2") format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px 20px 48px; background: #fff; color: #111318; font: 400 15px/1.45 "Hanken Grotesk", system-ui, sans-serif; }
+main { max-width: 960px; margin: 0 auto; display: grid; gap: 28px; }
+h1 { margin: 0; font: 600 24px/1 "Unbounded", sans-serif; letter-spacing: -.06em; }
+.lista { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.caja { border: 1px solid #d9d9da; border-radius: 12px; padding: 20px; display: grid; gap: 16px; }
+.caja h2 { margin: 0; font-size: 17px; }
+.caja p { margin: 0; color: #424348; }
+.grande { display: block; width: 112px; height: 112px; }
+.fila { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.marca { display: inline-flex; align-items: center; gap: 8px; font: 600 14px/1 "Unbounded", sans-serif; letter-spacing: -.04em; }
+.pestana { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px 8px 0 0; background: #f1f1f2; font-size: 12px; }
+.pestana.oscura { background: #2a2c31; color: #fff; }
+.elegido { color: #A8323E; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Glifo de Amoxtli</h1>
+  <p>Tres propuestas: un amoxtli (libro plegado en biombo), contorno grueso y formas planas, una tinta y un toque grana. Cada una se ve grande, junto al nombre y como ícono de pestaña (16 px).</p>
+  <div class="lista" id="lista"></div>
+</main>
+<script>
+const P = [["glifo-1.svg", "1 · Biombo", "El libro abierto: cuatro hojas plegadas en zigzag, una en grana."],
+  ["glifo-2.svg", "2 · Cartucho", "Un bloque de glifo con el pliegue adentro; punto y barra, como los numerales.", true],
+  ["glifo-3.svg", "3 · De canto", "El códice cerrado visto de lado: dos tapas y la tira plegada."]];
+document.getElementById("lista").innerHTML = P.map(([f, t, d, e]) => `<section class="caja"><h2>${t}${e ? ' <span class="elegido">· en uso</span>' : ""}</h2>
+  <img class="grande" src="${f}" alt="">
+  <div class="fila"><span class="marca"><img src="${f}" width="22" height="22" alt="">Amoxtli</span></div>
+  <div class="fila"><span class="pestana"><img src="${f}" width="16" height="16" alt="">Biblioteca · Amoxtli</span><span class="pestana oscura"><img src="${f}" width="16" height="16" alt="">Biblioteca · Amoxtli</span></div>
+  <p>${d}</p></section>`).join("");
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+/* Direcciones de diseño de la Biblioteca: estructura común (lo que no cambia entre direcciones).
+   Cada dirección define sus variables y su carácter en su estilos.css. Primero celular (412 px). */
+@font-face { font-family: "Instrument Sans"; src: url("../../interactivos/microscopio-demo/fuentes/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+:root {
+  --anil: #24365E; --anil-osc: #1a2846; --grana: #A8323E; --grana-osc: #8a2632; --crema: #f3f0e8; --papel: #fffdf8;
+  /* color por materia (pigmentos): jade, azul maya y ocre */
+  --biologia: #2f7d62; --fisica: #3d7ea6; --quimica: #b9791a;
+  --ui: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --titulos: var(--ui);
+  --margen: 16px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--fondo); }
+body { margin: 0; min-height: 100vh; background: var(--fondo); color: var(--tinta); font: 400 16px/1.45 var(--ui); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+button, input { font-family: var(--ui); }
+:focus-visible { outline: 3px solid var(--foco, var(--grana)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ancho { width: 100%; max-width: 1180px; margin: 0 auto; padding-left: max(var(--margen), env(safe-area-inset-left)); padding-right: max(var(--margen), env(safe-area-inset-right)); }
+.svg-i { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+[data-m="biologia"] { --m: var(--biologia); } [data-m="fisica"] { --m: var(--fisica); } [data-m="quimica"] { --m: var(--quimica); }
+
+.cabecera-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
+.marca { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; color: inherit; font-weight: 700; text-decoration: none; }
+.cabecera-dato { font-size: 13px; font-weight: 600; text-align: right; color: var(--tinta-3); }
+
+/* héroe */
+.heroe { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.heroe-figura { position: relative; min-width: 0; }
+.heroe-texto { display: grid; gap: 12px; align-content: center; min-width: 0; }
+.heroe-estado { font-size: 13px; font-weight: 600; color: var(--tinta-2); }
+.heroe h2 { font-family: var(--titulos); line-height: 1.02; }
+.heroe-desc { color: var(--tinta-2); font-size: 17px; max-width: 30em; }
+.sep { display: grid; gap: 3px; padding: 2px 0 2px 12px; border-left: 2px solid var(--linea); color: var(--tinta-2); font-size: 14px; line-height: 1.4; }
+.sep-etiqueta { color: var(--tinta-3); font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.sep-pagina { color: var(--tinta-3); white-space: nowrap; }
+.boton-abrir { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 0 24px; width: 100%;
+  background: var(--accion); color: var(--accion-tinta); font-size: 17px; font-weight: 700; text-decoration: none; border-radius: 12px; touch-action: manipulation; transition: transform .1s, background .15s; }
+.boton-abrir:active { transform: scale(.98); }
+.boton-abrir svg { width: 18px; height: 18px; }
+
+/* búsqueda y filtro */
+.herramientas { display: grid; gap: 12px; }
+.buscar { position: relative; display: block; max-width: 520px; }
+.buscar svg { position: absolute; left: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px; fill: none; stroke: var(--tinta-3); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
+.buscar input { width: 100%; height: 48px; padding: 0 14px 0 44px; border-radius: 12px; border: 1px solid var(--linea); background: var(--campo); color: var(--tinta); font-size: 16px; }
+.buscar input::placeholder { color: var(--tinta-3); }
+.fichas { display: flex; flex-wrap: wrap; gap: 8px; }
+.ficha-f { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--linea); background: transparent; color: var(--tinta-2); font-size: 14px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.ficha-f svg { width: 16px; height: 16px; flex: none; }
+.cuenta { color: var(--tinta-3); font-size: 13px; font-weight: 600; }
+
+/* mapa: materias y piezas */
+.mapa { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.materia { min-width: 0; }
+.materia-cabeza { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.materia-cabeza h3 { font-family: var(--titulos); font-size: 20px; line-height: 1.15; }
+.materia-icono { display: grid; place-items: center; width: 36px; height: 36px; flex: none; }
+.materia-icono svg { width: 20px; height: 20px; }
+.materia-num, .materia-grado { display: none; }
+.materia-cuenta { margin-left: auto; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--tinta-3); }
+.piezas { display: grid; gap: 8px; margin-top: 12px; }
+.pieza { display: block; color: inherit; text-decoration: none; }
+.pieza summary, a.pieza { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 2px 12px; align-items: start; padding: 10px 12px; min-height: 44px; list-style: none; cursor: pointer; touch-action: manipulation; }
+.pieza summary::-webkit-details-marker { display: none; }
+.pieza-icono { grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; }
+.pieza-icono svg { width: 20px; height: 20px; }
+.pieza-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.pieza-nombre { font-size: 16px; line-height: 1.25; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.pieza-sep { display: inline-flex; align-items: center; gap: 2px; flex: none; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--tinta-3); }
+.pieza-sep svg { width: 14px; height: 14px; transition: transform .15s; }
+.pieza[open] .pieza-sep svg { transform: rotate(180deg); }
+.pieza-desc { color: var(--tinta-2); font-size: 14px; line-height: 1.35; }
+.pieza-mas { display: grid; gap: 8px; padding: 0 12px 12px 60px; }
+.pieza-meta { display: inline-flex; align-items: center; gap: 6px; color: var(--tinta-3); font-size: 12px; font-weight: 600; }
+.pieza-meta svg { width: 14px; height: 14px; flex: none; }
+.pieza .sep { font-size: 13px; }
+
+.vacio { margin-top: 20px; padding: 24px 16px; border: 1px dashed var(--linea); border-radius: 12px; text-align: center; color: var(--tinta-2); display: grid; gap: 12px; justify-items: center; }
+.boton-liso { min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--linea); background: transparent; color: var(--tinta); font-size: 15px; font-weight: 600; cursor: pointer; }
+.pie { margin-top: 48px; padding-top: 18px; padding-bottom: max(24px, env(safe-area-inset-bottom)); color: var(--tinta-3); font-size: 13px; line-height: 1.5; }
+.pie a { color: var(--tinta-2); }
+
+@media (min-width: 760px) {
+  :root { --margen: 28px; }
+  .heroe { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+  .boton-abrir { width: max-content; }
+}
+@media (min-width: 960px) { .mapa { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
