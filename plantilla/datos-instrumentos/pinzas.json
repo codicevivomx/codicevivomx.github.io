@@ -1,0 +1,121 @@
+{
+  "esquema": 1,
+  "id": "pinzas",
+  "nombre": "Pinzas para crisol",
+  "nombre_corto": "Pinzas",
+  "que_mide": "No miden: sirven para tomar la cápsula o el crisol calientes sin quemarse.",
+  "modelo": {
+    "glb": "../modelos/pinzas/pinzas.glb",
+    "portada": "../modelos/pinzas/portada.webp",
+    "raiz": "pinzas",
+    "prefijo": "pinzas_",
+    "investigacion": "../modelos/pinzas/datos.json",
+    "referencia": "Eisco CH0729B, 241 mm, con arco y puntas rectas estriadas (sin marca en el modelo)",
+    "colocacion": "acostadas en la mesa; el remache es el origen de los dos brazos y las puntas van hacia +x (a 85 mm del remache)"
+  },
+
+  "sep": {
+    "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6 (SEP, 2024)",
+    "practica": "practicas/separar-mezcla.json (ahí están los contenidos y procesos oficiales)"
+  },
+
+  "variables": [
+    { "id": "apertura", "nombre": "Qué tan abiertas están", "unidad": "grados", "min": 0, "max": 74, "paso": 0.5, "inicial": 0, "nota": "74° da 102 mm entre puntas (dato de la hermana de 8 in): verificar", "verificar": true },
+    { "id": "donde", "nombre": "Dónde están", "tipo": "estado", "valores": ["mesa", "en_la_mano"], "inicial": "mesa" },
+    { "id": "sujeta", "nombre": "Qué tienen tomado", "tipo": "estado", "valores": [null, "capsula"], "inicial": null },
+    { "id": "puntas_limpias", "nombre": "Puntas limpias", "tipo": "estado", "valores": [true, false], "inicial": true }
+  ],
+  "derivadas": [
+    { "id": "entre_puntas_mm", "formula": "0.6 + 2 × 85 × sen(apertura ÷ 2)", "nota": "≈ 1.5 mm por cada grado" },
+    { "id": "abrazan_el_borde", "formula": "las puntas están una por dentro y otra por fuera del borde de la cápsula y entre_puntas_mm entre 2.5 y 4", "nota": "la pared de la cápsula mide 2.5 mm (apertura ≈ 1.8°)" },
+    { "id": "agarre_firme", "formula": "abrazan_el_borde y las puntas bajan al menos 5 mm por el borde" }
+  ],
+
+  "partes": [
+    { "nodo": "pinzas_brazo_a", "nombre": "Brazo de arriba", "para_que": "Con el otro brazo hace palanca en el remache, como unas tijeras.", "como": "Mete el pulgar en un ojo y otro dedo en el otro.", "error": "Tomarlas cerca de las puntas: ahí se calientan." },
+    { "nodo": "pinzas_brazo_b", "nombre": "Brazo de abajo", "para_que": "Es el espejo del otro: juntos cierran las puntas.", "como": "Abre y cierra sin forzar.", "error": "Usarlas como martillo o palanca: se aflojan." },
+    { "nodo": "pinzas_brazo_a", "id_ficha": "puntas", "nombre": "Puntas estriadas", "para_que": "Muerden el borde de la cápsula sin resbalar.", "como": "Una punta por dentro y otra por fuera del borde.", "error": "Tomarla con una sola punta o de muy arriba: se resbala.", "punto": [0.076, 0.0014, 0.0] },
+    { "nodo": "pinzas_brazo_a", "id_ficha": "arco", "nombre": "Arco", "para_que": "Abraza crisoles y cosas redondas de 25 mm o más.", "como": "Rodea la pieza con el arco y cierra.", "error": "Usar el arco para una cápsula ancha: no cabe.", "punto": [0.041, 0.0014, 0.0] },
+    { "nodo": "pinzas_brazo_a", "id_ficha": "remache", "nombre": "Remache", "para_que": "Es el eje donde giran los dos brazos.", "como": "Revisa que no tenga juego.", "error": "Usarlas flojas: la cápsula se puede zafar.", "punto": [0.0, 0.006, 0.0] },
+    { "nodo": "pinzas_brazo_b", "id_ficha": "ojos", "nombre": "Ojos", "para_que": "Ahí entran los dedos, lejos del calor.", "como": "Toma siempre las pinzas por los ojos.", "error": "Agarrarlas por los brazos: se cierran mal y se calientan.", "punto": [-0.1385, 0.0014, -0.024] }
+  ],
+
+  "controles": [
+    { "id": "abrir", "nodo": "pinzas_brazo_a", "variable": "apertura", "gesto": "separar o juntar los ojos con dos dedos (o arrastrar un ojo)", "alternativo": "deslizador «Abrir / cerrar» y teclas A / C", "sonido": "roce de metal; clic suave al cerrar", "vibra_ms": 10 },
+    { "id": "tomar", "nodo": "pinzas (raíz)", "variable": "donde, sujeta", "gesto": "arrastrarlas hasta el borde de la cápsula: se ponen de pie, con las puntas hacia abajo", "alternativo": "botón «Tomar la cápsula»", "sonido": "metal contra porcelana" },
+    { "id": "dejar", "nodo": "pinzas (raíz)", "variable": "donde", "gesto": "soltarlas sobre la mesa", "alternativo": "botón «Dejar en la mesa»", "sonido": "metal sobre madera" }
+  ],
+
+  "movimientos": [
+    { "nodo": "pinzas_brazo_a", "tipo": "girar", "eje_three": "y", "pivote": "el remache (origen del nodo)", "rango": "rotation.y = −apertura ÷ 2 (en radianes)", "topes": "0° (puntas casi juntas: 0.6 mm) y −37°" },
+    { "nodo": "pinzas_brazo_b", "tipo": "girar", "eje_three": "y", "pivote": "el remache (origen del nodo)", "rango": "rotation.y = +apertura ÷ 2", "topes": "0° y +37°", "nota": "los dos brazos giran lo mismo en sentidos opuestos" },
+    { "nodo": "pinzas (raíz)", "tipo": "colocar", "rango": "de pie para tomar: +x del modelo (hacia las puntas) apunta hacia abajo, el plano de las pinzas pasa por el eje de la cápsula y las puntas bajan 5 mm por el borde", "nota": "matriz de la pose en ../modelos/pinzas/fuentes/pinzas.py (`de_pie`); captura «tomando-la-capsula»" },
+    { "nodo": "capsula (otra pieza)", "tipo": "seguir", "rango": "con agarre_firme, la cápsula sigue a las pinzas; si la apertura sube de 4° mientras está en el aire, se cae" }
+  ],
+
+  "guia": [
+    { "id": "tomar", "texto": "Toma las pinzas por los ojos, como unas tijeras.", "apunta": "pinzas_brazo_b", "se_cumple": "donde == en_la_mano" },
+    { "id": "abrir", "texto": "Ábrelas un poco y acércalas al borde de la cápsula.", "apunta": "pinzas_brazo_a", "se_cumple": "apertura entre 3 y 20" },
+    { "id": "morder", "texto": "Una punta por dentro y otra por fuera del borde. Cierra.", "apunta": "pinzas_brazo_a", "se_cumple": "agarre_firme" },
+    { "id": "llevar", "texto": "Levanta despacio y llévala a donde va a enfriar.", "apunta": "pinzas_brazo_a", "se_cumple": "cápsula colocada sin caerse" },
+    { "id": "dejar", "texto": "Deja las pinzas en la mesa, lejos de la orilla.", "apunta": "pinzas_brazo_b", "se_cumple": "donde == mesa" }
+  ],
+
+  "cuidado": {
+    "antes": [
+      { "texto": "Revisa que abran y cierren bien y que el remache no tenga juego.", "se_cumple": "abiertas y cerradas una vez" },
+      { "texto": "Limpia las puntas: lo que traigan cae en tu muestra.", "se_cumple": "limpiadas con el paño" }
+    ],
+    "despues": [
+      { "texto": "Déjalas enfriar: las puntas también se calientan.", "se_cumple": "30 s sin tocarlas por las puntas" },
+      { "texto": "Guárdalas secas y cerradas.", "se_cumple": "guardadas" }
+    ],
+    "seguridad": [
+      "Practica el agarre con la cápsula fría antes de hacerlo con la caliente.",
+      "Lleva la cápsula bajita y sobre la mesa, nunca por encima de alguien.",
+      "Las puntas quedan calientes un rato: no las toques ni las apoyes en plástico."
+    ]
+  },
+
+  "errores": [
+    { "id": "agarre_flojo", "cuando": "se levanta la cápsula sin agarre_firme (una sola punta, o de menos de 5 mm)", "consecuencia": "La cápsula resbala, cae y se rompe; la sal se pierde.", "sonido": "porcelana que se rompe", "vibra_ms": 60, "se_corrige": "Una punta por dentro y otra por fuera, bien metidas." },
+    { "id": "soltar_en_el_aire", "cuando": "apertura > 4 con sujeta == capsula y la cápsula sin apoyo", "consecuencia": "La cápsula cae.", "sonido": "golpe", "se_corrige": "No aflojar hasta que asiente." },
+    { "id": "tomar_de_las_puntas", "cuando": "se tocan las puntas en los 30 s siguientes a tomar algo caliente", "consecuencia": "La mano se retira sola y aparece el aviso de quemadura.", "se_corrige": "Tomarlas siempre por los ojos." },
+    { "id": "puntas_sucias", "cuando": "se toma la cápsula con puntas_limpias == false", "consecuencia": "Cae mugre a la sal: la masa final sale de más.", "se_corrige": "Limpiar las puntas con el paño antes de usarlas." },
+    { "id": "de_golpe", "cuando": "se mueve la cápsula tomada a más de 0.5 m/s", "consecuencia": "El líquido o la sal se derraman.", "sonido": "salpicadura", "se_corrige": "Mover despacio y bajito.", "verificar": true }
+  ],
+
+  "resultado": {
+    "lectura": null,
+    "vistas": { "dibujo": "el agarre correcto: una punta por dentro y otra por fuera del borde", "real": "foto propia tomando la cápsula de la escuela (pendiente)" },
+    "lecturas_reales": [
+      { "dato": "Miden 24 cm: la mano queda a unos 20 cm de la cápsula caliente." },
+      { "dato": "En el modelo, cada grado que se abren separa las puntas 1.5 mm." }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Cómo se toma la cápsula caliente?", "opciones": ["Del borde, con una punta por dentro y otra por fuera", "Por abajo, cargándola", "Del pico, con las dos puntas por fuera"], "correcta": 0, "porque": "Así las estrías muerden la pared y no resbala." },
+      { "nivel": "secundaria", "pregunta": "¿Por dónde se toman las pinzas?", "opciones": ["Cerca de las puntas, para tener fuerza", "Por los ojos, lejos del calor", "Por el remache"], "correcta": 1, "porque": "Las puntas se calientan con la cápsula." },
+      { "nivel": "secundaria", "pregunta": "¿Por qué son tan largas?", "opciones": ["Para alejar la mano del calor", "Para que pesen más", "Para alcanzar repisas altas"], "correcta": 0, "porque": "Entre la mano y la cápsula quedan unos 20 cm." },
+      { "nivel": "prepa", "pregunta": "Las pinzas son una palanca. ¿Dónde está el punto de apoyo?", "opciones": ["En los ojos", "En el remache", "En las puntas"], "correcta": 1, "porque": "Los brazos giran sobre el remache; la mano empuja de un lado y las puntas aprietan del otro." }
+    ],
+    "retos": [
+      { "id": "sin_tirar", "nivel": "secundaria", "texto": "Pasa la cápsula caliente del tripié a la mesa sin tirar un cristal.", "condiciones": ["agarre_firme antes de levantar", "sin error de_golpe", "sin soltar en el aire"], "tiempo_s": 60, "usa": ["capsula", "tripie"], "arranque": "cápsula a 150 °C con sal seca sobre el tripié apagado" }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Tomar y mover material caliente con seguridad.",
+    "prepa": "Las pinzas como palanca: brazo de fuerza largo, brazo de carga corto.",
+    "examen": "Reconocer el material de laboratorio y su uso."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "errores por tipo", "cápsulas rotas", "tiempo del reto"] },
+
+  "fuentes": {
+    "datos": "../modelos/pinzas/datos.json (ficha Eisco CH0729B en CP Lab Safety, leída)",
+    "pendientes": ["Apertura máxima: es de la hermana de 8 in (CH0729A); medir las reales.", "Ancho y grueso de la solera, radio de los ojos y distancia del remache a las puntas: estimados.", "Material exacto del CH0729B (la ficha solo dice «metal»).", "Cómo se toma una cápsula (del borde, una punta por dentro y otra por fuera): práctica usual, sin cita leída; confirmarlo con la maestra o el maestro.", "Fotos reales."]
+  }
+}

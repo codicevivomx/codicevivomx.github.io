@@ -1,0 +1,45 @@
+{
+  "id": "pinzas",
+  "nombre": "Pinzas para crisol",
+  "consultado": "2026-12-07",
+  "modelo_de_referencia": {
+    "fabricante": "Eisco",
+    "modelo": "CH0729B, pinzas para crisol con arco, puntas rectas estriadas, 9.5 in (241 mm)",
+    "nota_marca": "El modelo 3D no lleva marca ni logotipo."
+  },
+  "niveles_de_evidencia": { "leido": "se abrió la ficha y la cita es textual (extraída por la herramienta de lectura)", "fragmento": "solo visto en el resumen del buscador" },
+  "fuentes": {
+    "P1": { "nivel": "leido", "tipo": "distribuidor con ficha del fabricante", "titulo": "CP Lab Safety, «Crucible Tongs with Bow, Straight, Serrated Tips, Metal, 9.5\" long» (EIS-CH0729B)", "url": "https://www.cplabsafety.com/crucible-tongs-with-bow-straight-serrated-tips-metal-9-5-long/eis-ch0729b" },
+    "P2": { "nivel": "leido", "tipo": "fabricante", "titulo": "Eisco Labs, «Crucible Tongs, General Use, Nickel Plated Steel» (CH0729A, la hermana de 8 in)", "url": "https://www.eiscolabs.com/collections/all/products/ch0729a" },
+    "P3": { "nivel": "leido", "tipo": "distribuidor", "titulo": "Rapid, «Crucible Tongs Steel 200mm Bowed» (CH13005/9)", "url": "https://www.rapidonline.com/rapid-crucible-tongs-steel-200mm-bowed-pack-of-5-52-0158" },
+    "P4": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Avantor, pinzas para crisol de acero chapado, United Scientific", "url": "https://www.avantorsciences.com/us/en/product/24847421/crucible-tongs-plated-steel-united-scientific-supplies" }
+  },
+  "especificaciones": {
+    "largo_mm": { "valor": 241, "fuente": "P1", "cita": "Tongs measure 9.5\" in total length, and 3.25\" wide when closed.", "nota": "conversión propia de 9.5 in" },
+    "ancho_cerradas_mm": { "valor": 83, "fuente": "P1", "cita": "3.25\" wide when closed", "nota": "conversión propia" },
+    "puntas": { "valor": "rectas y estriadas, de unos 23 mm", "fuente": "P1", "cita": "«Straight, serrated tips.» / «Each tip is approximately 0.9\" long»" },
+    "arco": { "valor": "chico; abraza objetos de 25 mm de diámetro o más", "fuente": "P1", "cita": "bow can hold items with a minimum diameter of 1\"" },
+    "para_que": { "valor": "tomar crisoles, cápsulas y vasos o matraces chicos calientes", "fuente": "P1", "cita": "Useful for grasping hot crucibles, evaporating dishes or small flasks and beakers." },
+    "material": { "valor": "«metal» en la ficha del CH0729B; acero niquelado en la hermana CH0729A", "fuente": "P1, P2", "cita": "P1: «General purpose, metal crucible tongs with small bow.» P2: «8\" long nickel plated steel crucible tongs»" },
+    "apertura": { "valor": "la hermana de 8 in abre a 102 mm y sujeta hasta 51 mm", "fuente": "P2", "cita": "Opens to 4\", securely holds objects up to 2\" diameter", "nota": "dato de la CH0729A, no de la CH0729B" },
+    "remache": { "valor": "no figura en las fichas leídas", "fuente": "P4", "cita": "riveted joints and serrated tips", "nota": "solo fragmento, de otra marca" },
+    "masa_y_grosor": { "valor": "no encontrados" }
+  },
+  "partes": [
+    { "id": "pinzas_brazo_a", "es": "Brazo de arriba (con la cabeza del remache)" },
+    { "id": "pinzas_brazo_b", "es": "Brazo de abajo" }
+  ],
+  "modelo_3d": {
+    "nota": "«dato» = de la ficha; «estimado» = elegido para el modelo.",
+    "largo_m": { "valor": 0.241, "tipo": "dato" },
+    "ancho_cerradas_m": { "valor": 0.083, "tipo": "dato" },
+    "largo_de_punta_m": { "valor": 0.023, "tipo": "dato" },
+    "claro_del_arco_m": { "valor": 0.025, "tipo": "dato" },
+    "del_remache_a_la_punta_m": { "valor": 0.085, "tipo": "estimado" },
+    "solera_m": { "valor": [0.007, 0.0024], "tipo": "estimado", "nota": "ancho y grueso de la tira de acero de cada brazo" },
+    "radio_del_ojo_m": { "valor": 0.014, "tipo": "estimado", "nota": "ojo para el dedo, al centro de la tira" },
+    "apertura_maxima_grados": { "valor": 74, "tipo": "estimado", "nota": "da 102 mm entre puntas, la apertura de la hermana de 8 in (P2)" },
+    "apertura_de_la_pose_grados": { "valor": 18, "tipo": "convención" },
+    "origen": { "valor": "el remache es x = z = 0 (three.js); las puntas van hacia +x; acostadas en la mesa", "tipo": "convención" }
+  }
+}
