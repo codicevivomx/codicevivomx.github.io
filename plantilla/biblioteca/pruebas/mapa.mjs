@@ -44,7 +44,7 @@ revisa(rels.every((r) => Array.isArray(r.procesos) && r.procesos.every((n) => Nu
 revisa(cat.piezas.every((p) => { const pr = rels.filter((r) => r.id === p.id && r.tipo === "principal"); return pr.length === 1 && pr[0].c.contenido === p.sep.contenido && pr[0].c.pagina === p.sep.pagina; }),
   "toda pieza del catálogo tiene una sola relación principal, y es con el Contenido que declara en su «sep»");
 revisa(rels.filter((r) => r.tipo === "apoyo").every((r) => r.c.contenido !== pieza(r.id).sep.contenido) && todos.every((c) => new Set(c.piezas.map((r) => r.id)).size === c.piezas.length), "los apoyos son con otros contenidos; ninguna pieza se repite en un contenido");
-revisa(rels.every((r) => (pieza(r.id).estado === "listo") === !/(ará|erá|irá|arán|erán|irán)/.test(r.como.split(":")[0])), "lo listo se cuenta en presente y lo que viene, en futuro");
+revisa(rels.every((r) => (pieza(r.id).estado === "listo") === !/(ará|erá|irá|arán|erán|irán)(?![a-záéíóúñ])/.test(r.como)), "lo listo se cuenta en presente y lo que viene, en futuro");
 const cuenta = { cubierto: 0, "en camino": 0, "sin pieza": 0 }; todos.forEach((c) => cuenta[estadoDe(c)]++);
 revisa(todos.filter((c) => estadoDe(c) === "cubierto").map((c) => c.id).join() === "bio-8" && todos.filter((c) => estadoDe(c) === "en camino").map((c) => c.id).join() === "fis-2,fis-5,qui-2,qui-10",
   `estado calculado: ${cuenta.cubierto} cubierto (bio-8), ${cuenta["en camino"]} en camino (fis-2, fis-5, qui-2, qui-10) y ${cuenta["sin pieza"]} sin pieza`);
