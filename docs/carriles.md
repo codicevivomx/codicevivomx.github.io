@@ -9,8 +9,17 @@ y los usa desde su propia carpeta.
 
 | Carril | Rama | Carpeta | Archivos que posee | Encargo actual | Estado | Pedidos al núcleo |
 |---|---|---|---|---|---|---|
-| A | `demo/microscopio` | `C:\Users\Gato\Documents\biblioteca-infografias` | `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001 | Demo del microscopio: Guíame compacta en cel (§12) ✔ y núcleo `tema.css` (pedido de B) ✔ | Último commit `d7c9b91`; 2 commits sin push sobre `origin/demo/microscopio` (PR #25 abierto). Ver «Notas para retomar — A» | — |
+| A | `demo/microscopio` | `C:\Users\Gato\Documents\biblioteca-infografias` | `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001 | Laminillas al máximo, fase 1: planos de enfoque, «Señalar» y guía por laminilla ✔ | Commit de la fase 1 sin push sobre `origin/demo/microscopio` (PR #25 abierto). Ver «Notas para retomar — A» | — |
 | B | `biblioteca/catalogo` (desde main) | `C:\Users\Gato\Documents\biblioteca-B` | `plantilla/biblioteca/` (nueva) · puerto 8002 | Catálogo de la biblioteca (por definir) | Sin empezar | ✔ Fuente (Instrument Sans) y valores base (`--ui`, paleta crema, `--arriba`/`--abajo`, box-sizing) movidos de `demo.css` a `tema.css` (hecho por A, 7 dic): enlazar `../interactivos/microscopio-demo/tema.css` |
+
+## Notas para retomar — A (fase 1 de laminillas)
+
+- **Hecho:** planos de enfoque (2–3 por laminilla, Dibujo y Realista, 10× y 40×), botón «Señalar» en el ocular y guía
+  por laminilla en el cajón. Datos de cada laminilla en `microscopio-demo/laminillas/<id>.js` (módulo, import dinámico);
+  reglas de señales y colocación en `senalar.js`. Cómo agregar una: estándar, «Laminilla nueva».
+- **Pruebas:** `SOLO=laminillas` (con `PARTE=1|2|3`) en `captura-demo.mjs`. La de «inercia del macro al soltar» ya no
+  depende de la carga de la PC (suelta en el mismo turno del último movimiento).
+- **Siguiente (fase 2, por definir):** más laminillas con el mismo formato; señales con toque (ficha de la estructura).
 
 ## Notas para retomar — A (7 dic)
 

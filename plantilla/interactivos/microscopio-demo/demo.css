@@ -541,3 +541,51 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 .ojo-tira:focus-visible, .ojo-salir:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
 .ojo-tira.luz { background: linear-gradient(90deg, rgba(255, 214, 120, .35) calc(var(--luz, 0) * 100%), transparent 0), rgba(23, 24, 28, .9); cursor: pointer; }
 .ojo-tira.luz[data-prendida="false"] { color: #8f8b80; }
+
+/* ---- «Señalar» (ocular): etiquetas finas con su línea al lugar exacto; nunca reciben toques (el campo se sigue arrastrando) ---- */
+.senales { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.senales-lineas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.senales-lineas .halo { fill: none; stroke: rgba(255, 255, 255, .85); stroke-width: 3; stroke-linejoin: round; }
+.senales-lineas .linea { fill: none; stroke: #1c2333; stroke-width: 1.1; stroke-linejoin: round; }
+.senales-lineas .punto { fill: #1c2333; stroke: #fff; stroke-width: 1.4; }
+.senal { position: absolute; padding: 2px 7px; border-radius: 6px; background: rgba(255, 253, 248, .94); color: #1c2333;
+  border: 1px solid rgba(28, 35, 51, .28); font-size: 12px; font-weight: 650; line-height: 15px; white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .18); animation: senal-entra .18s ease-out; }
+.senales-plano { position: absolute; margin: 0; padding: 2px 9px; border-radius: 999px; background: rgba(28, 35, 51, .78); color: #fffdf8;
+  font-size: 11.5px; font-weight: 600; line-height: 16px; white-space: nowrap; }
+@keyframes senal-entra { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .senal { animation: none; } }
+html[data-tema="a"] .senal { border-radius: 4px; box-shadow: none; border-color: #d4d4d8; background: rgba(255, 255, 255, .96); color: #18181b; }
+html[data-tema="b"] .senal { background: rgba(31, 35, 43, .92); color: #f4f4f5; border-color: rgba(255, 255, 255, .22); }
+html[data-tema="b"] .senales-lineas .linea { stroke: #f4f4f5; }
+html[data-tema="b"] .senales-lineas .halo { stroke: rgba(20, 22, 27, .75); }
+html[data-tema="b"] .senales-lineas .punto { fill: #f4f4f5; stroke: #14161b; }
+
+/* ---- guía de la laminilla (cajón): tarjetas cortas · qué es, qué buscar, truco, error común y mini reto ---- */
+.laminilla-tarjeta { display: grid; }
+.laminilla-tarjeta .laminilla { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.laminilla-guia { border: 1px solid var(--linea); border-top: 0; border-radius: 0 0 14px 14px; background: var(--papel); }
+.laminilla-guia summary { min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 14px; cursor: pointer;
+  font-size: 14px; font-weight: 700; color: var(--anil); list-style: none; }
+.laminilla-guia summary::-webkit-details-marker { display: none; }
+.laminilla-guia summary::before { content: "▸"; transition: transform .15s; }
+.laminilla-guia[open] summary::before { transform: rotate(90deg); }
+.guia-tarjetas { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 0 10px 10px; }
+.guia-tarjeta { padding: 8px 10px; border-radius: 10px; background: var(--anil-suave); }
+.guia-tarjeta h3 { margin: 0 0 2px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--tinta-2); }
+.guia-tarjeta p { margin: 0; font-size: 13.5px; line-height: 1.35; color: var(--tinta); }
+.g-error h3 { color: var(--coral); }
+.reto-opciones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.reto-op { min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta);
+  font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.reto-op:disabled { cursor: default; opacity: .55; }
+.reto-op[data-res="bien"] { opacity: 1; border-color: #2e7d4f; box-shadow: inset 0 0 0 1.5px #2e7d4f; }
+.reto-op[data-res="bien"]::before { content: "✓ "; color: #2e7d4f; }
+.reto-op[data-res="mal"] { opacity: 1; border-color: var(--coral); }
+.reto-op[data-res="mal"]::before { content: "✗ "; color: var(--coral); }
+.guia-tarjeta .reto-porque { margin-top: 6px; font-weight: 600; }
+html[data-tema="b"] .reto-op[data-res="bien"] { border-color: #6fcf97; box-shadow: inset 0 0 0 1.5px #6fcf97; }
+html[data-tema="b"] .reto-op[data-res="bien"]::before { color: #6fcf97; }
+/* con «Foto real» la fila tiene 7 botones: más compacta para que ningún nombre se corte en cel */
+.o-fila:has(#o-verfoto:not([hidden])) { gap: 4px; }
+.o-fila:has(#o-verfoto:not([hidden])) .o-btn { padding-left: 1px; padding-right: 1px; font-size: 10.5px; letter-spacing: -.01em; }

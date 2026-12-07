@@ -20,7 +20,7 @@ const srv = createServer((q, r) => {
   const f = join(DEMO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
-setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1200000);
+setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 2700000);   // 45 min: la suite completa (con «laminillas») pasa de 20
 
 const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
   `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
@@ -159,7 +159,7 @@ await vista(412, 915, true, "index.html?captura=ocular", "cel-ocular-enfocado.pn
 res.push({ prueba: "cel: enfocado sin resaltar", guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.guia()")) === null });
 
 }
-if (process.env.SOLO !== "muestras") {
+if (process.env.SOLO !== "muestras" && process.env.SOLO !== "laminillas") {
 // inercia: un arrastre rápido sigue moviendo la platina después de soltar
 await abrir(412, 915, true, "index.html?captura=ocular-lejos");
 {
@@ -171,7 +171,9 @@ await abrir(412, 915, true, "index.html?captura=ocular-lejos");
   const r = JSON.parse(await evalua(`new Promise(async (listo) => {
     const el = document.querySelector(".lienzo-o canvas"), ev = (t, y) => el.dispatchEvent(new PointerEvent(t, { clientX: ${p.x}, clientY: y, pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true }));
     const espera = (ms) => new Promise((r) => setTimeout(r, ms));
-    ev("pointerdown", ${p.y}); for (let k = 1; k <= 5; k++) { await espera(16); ev("pointermove", ${p.y} - k * 14); } await espera(10); ev("pointerup", ${p.y} - 70);
+    // soltar en el mismo turno que el último movimiento (un «flick»): con la PC cargada, una espera aquí se estiraba más de
+    // 80 ms y la app (con razón) no da inercia si el dedo se detuvo antes de levantarse; eso hacía la prueba intermitente
+    ev("pointerdown", ${p.y}); for (let k = 1; k <= 5; k++) { await espera(16); ev("pointermove", ${p.y} - k * 14); } ev("pointerup", ${p.y} - 70);
     const a = __demo.E.platina; for (let i = 0; i < 40 && __demo.E.platina === a; i++) await espera(50);   // sin GPU el primer cuadro tras soltar puede tardar > 0.5 s
     await espera(150); listo(JSON.stringify({ a, b: __demo.E.platina }));
   })`));
@@ -875,6 +877,140 @@ if (!process.env.SOLO || process.env.SOLO === "prueba") {
   res.push({ prueba: "mano: poner la laminilla (pinza, deslizar, soltar)", guia0: g0, pista0, pinzaAbierta, pl, puesta, lam: await evalua("__demo.E.lam"), pinza: await evalua("__demo.E.pinza"), chip: await evalua("document.getElementById('b-laminilla').textContent"),
     ok: g0 === "pinza" && /pinza/.test(pista0) && puesta === true && (await evalua("__demo.E.pinza")) === 0 && /^Laminilla: /.test(await evalua("document.getElementById('b-laminilla').textContent")) });
   await foto("cel-mano-laminilla-puesta.png");
+}
+if (!process.env.SOLO || process.env.SOLO === "laminillas") {
+  // ---------------------------------------------------------------- laminillas: planos de enfoque, Señalar y guía (fase 1)
+  const LAMS = ["cebolla", "mejilla", "hoja", "raiz", "diatomeas"];
+  const cuadro = () => evalua("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))");
+  // campo reducido a 64×64 en gris (para comparar imágenes)
+  const leerCampo = () => evalua(`(() => { const c = document.getElementById("campo"), t = document.createElement("canvas"); t.width = t.height = 64;
+    const g = t.getContext("2d"); g.drawImage(c, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data, a = [];
+    for (let i = 0; i < d.length; i += 4) a.push(Math.round((d[i] + d[i + 1] + d[i + 2]) / 3)); return a; })()`);
+  const nitidez = () => evalua(`(() => { const c = document.getElementById("campo"), D = c.width, g = c.getContext("2d"), q = Math.round(D * 0.3), d = g.getImageData(q, q, D - 2 * q, D - 2 * q);
+    const w = d.width, h = d.height, v = (x, y) => d.data[(y * w + x) * 4 + 1]; let s = 0, n = 0;
+    for (let y = 1; y < h - 1; y += 2) for (let x = 1; x < w - 1; x += 2) { s += Math.abs(v(x + 1, y) - v(x - 1, y)) + Math.abs(v(x, y + 1) - v(x, y - 1)); n++; } return +(s / n).toFixed(2); })()`);
+  const dif = (a, b) => +(a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length).toFixed(2);
+  const enfocarZ = async (z) => { await evalua(`(() => { const f = __demo.estadoFoco(); __demo.E.micro = -(${z}) * f.tol - __demo.E.platina; __demo.cambio(); })()`); await cuadro(); await cuadro(); };
+  const tocarSel = async (sel) => { const r = JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })())`)); await toque(r.x, r.y); };
+  const senales = async () => JSON.parse(await evalua("JSON.stringify(__demo.senales())"));
+  // geometría de las etiquetas: dentro del círculo, sin encimarse entre sí y sin caer sobre la franja de enfoque (cel)
+  const geometria = () => evalua(`(() => { const c = document.getElementById("senales").getBoundingClientRect(), R = c.width / 2, cx = c.left + R, cy = c.top + R;
+    const rs = [...document.querySelectorAll("#senales .senal, #senales .senales-plano")].map((e) => e.getBoundingClientRect());
+    const dentro = rs.every((r) => [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].every(([x, y]) => Math.hypot(x - cx, y - cy) <= R + 0.5));
+    let choques = 0; for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i], b = rs[j]; if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) choques++; }
+    const fr = document.querySelector(".ojo-franja"), f = fr && fr.offsetParent ? fr.getBoundingClientRect() : null;
+    const sobreFranja = f ? rs.filter((r) => r.left < f.right && f.left < r.right && r.top < f.bottom && f.top < r.bottom).length : 0;
+    const fuera = rs.filter((r) => r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight).length;
+    return { n: rs.length, dentro, choques, sobreFranja, fuera }; })()`);
+
+  const PARTE = process.env.PARTE || "123";       // PARTE=1 (planos), 2 (Señalar), 3 (guía)
+  if (PARTE.includes("1")) {
+  // 1) planos de enfoque: cada plano se ve distinto (lo que enfoca cambia) y el paso de uno a otro es gradual (sin cortes)
+  for (const tema of ["", "#b"]) for (const m of (process.env.LAMS ? process.env.LAMS.split(",") : LAMS)) for (const k of [1, 2]) {
+    if (tema && k === 1) continue;
+    await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}${tema}`);
+    const d = JSON.parse(await evalua("JSON.stringify(__demo.laminilla())"));
+    if (!d) { res.push({ prueba: `planos ${m} ${[4, 10, 40][k]}×`, ok: false, motivo: "sin datos" }); continue; }
+    const imgs = {}, nit = {};
+    for (const p of d.planos) { await enfocarZ(p.z); imgs[p.id] = await leerCampo(); nit[p.id] = await nitidez(); }
+    const ids = d.planos.map((p) => p.id), difs = ids.filter((x) => x !== "medio").map((x) => dif(imgs.medio, imgs[x]));   // cada plano contra el del medio
+    // barrido medio → otro plano en 12 pasos: el salto más grande entre dos pasos, contra el cambio total
+    const otro = d.planos.find((p) => p.z !== 0), pasos = [];
+    const NP = +(process.env.NP || 12); for (let i = 0; i <= NP; i++) { await enfocarZ(otro.z * i / NP); pasos.push(await leerCampo()); }
+    const saltos = pasos.slice(1).map((a, i) => dif(a, pasos[i])), total = dif(pasos[0], pasos.at(-1));
+    const maxSalto = Math.max(...saltos);
+    res.push({ prueba: `planos ${m} ${[4, 10, 40][k]}× ${tema || "#a"}: cada plano distinto y paso suave`, planos: ids.join("/"), difs, nitidez: nit, total, maxSalto, saltos,
+      ok: d.planos.length >= 2 && difs.every((x) => x > 0.6) && maxSalto < total * 0.45 && (await evalua("(window.__errores || []).length")) === 0 });
+    if (m === "cebolla" && k === 2 && !tema) for (const p of d.planos) { await enfocarZ(p.z); await foto(`cel-plano-cebolla-40x-${p.id}.png`); }
+  }
+
+  }
+  if (PARTE.includes("2")) {
+  // 2) Señalar: por aumento y por plano; máx. 4, sin choques, dentro del círculo; cel y PC, estilos A y B
+  const esperado = {        // [aumento, plano] → al menos una de estas y ninguna de las prohibidas
+    cebolla: [[4, "medio", ["Capa de células"], ["Núcleo"]], [10, "medio", ["Pared celular", "Núcleo"], ["Capa de células", "Nucléolo"]], [40, "medio", ["Núcleo", "Nucléolo", "Citoplasma"], ["Capa de células"]],
+      [40, "arriba", ["Granos del citoplasma"], ["Núcleo"]], [40, "abajo", ["Otra capa de células"], ["Pared celular"]]],
+    mejilla: [[10, "medio", ["Núcleo", "Célula"], ["Membrana"]], [40, "medio", ["Membrana", "Núcleo"], []], [40, "arriba", ["Célula encimada", "Núcleo"], ["Membrana"]], [40, "abajo", ["Célula de abajo", "Núcleo"], ["Membrana"]]],
+    hoja: [[10, "medio", ["Estoma", "Célula de la epidermis"], ["Célula oclusiva"]], [40, "medio", ["Célula oclusiva", "Poro (ostiolo)"], ["Estoma"]], [40, "abajo", ["Cloroplastos del interior"], ["Estoma", "Célula oclusiva"]]],
+    raiz: [[4, "medio", ["Corte de raíz"], ["Xilema"]], [10, "medio", ["Epidermis", "Corteza", "Xilema"], ["Endodermis"]], [40, "medio", ["Xilema", "Epidermis", "Corteza", "Endodermis"], []], [40, "abajo", ["Células del otro lado"], ["Xilema"]]],
+    diatomeas: [[10, "medio", ["Diatomea"], ["Rafe"]], [40, "medio", ["Diatomea", "Rafe", "Estrías"], []], [40, "arriba", ["Diatomea"], ["Restos y arena"]]],
+  };
+  const casos = [];
+  for (const [m, filas] of Object.entries(esperado)) for (const f of filas) casos.push([m, ...f]);
+  let antes = null;
+  for (const [m, aum, plano, deben, noDeben] of casos) for (const tema of ["#a", "#b"]) {
+    if (tema === "#b" && !(m === "cebolla" || (m === "hoja" && aum === 40))) continue;     // B: muestra de casos
+    const k = [4, 10, 40].indexOf(aum), url = `index.html?captura=ocular&m=${m}&k=${k}&t=${tema.slice(1)}${tema}`;   // &t: cambiar solo el # no recarga la página
+    if (antes !== url) { await abrir(412, 915, true, url); antes = url; await tocarSel("#o-senalar"); await w(300); }
+    const d = JSON.parse(await evalua("JSON.stringify(__demo.laminilla())")), z = d.planos.find((p) => p.id === plano).z;
+    await enfocarZ(z); await w(150);
+    const s = await senales(), g = await geometria(), temaPag = await evalua("document.documentElement.dataset.tema || ''");
+    res.push({ prueba: `señalar ${m} ${aum}× ${plano} ${tema}`, textos: s.textos, plano: s.plano, geo: g, tema: temaPag,
+      ok: s.on && temaPag === tema.slice(1) && s.n >= 1 && s.n <= 4 && deben.some((t) => s.textos.includes(t)) && !noDeben.some((t) => s.textos.includes(t)) && g.dentro && g.choques === 0 && g.fuera === 0 });
+    if (m === "cebolla" && aum === 40 && plano === "medio") await foto(`cel-senalar-cebolla-40x${tema === "#b" ? "-b" : ""}.png`);
+    if (m === "hoja" && aum === 40 && plano === "medio" && tema === "#a") await foto("cel-senalar-hoja-40x.png");
+  }
+  // desenfocado: no hay señales (solo el aviso); apagar Señalar las quita
+  await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=2"); await tocarSel("#o-senalar"); await w(300);
+  await enfocarZ(1); await w(150);
+  const des = await senales();
+  await tocarSel("#o-senalar"); await w(300);
+  const apag = JSON.parse(await evalua("JSON.stringify({ oculto: document.getElementById('senales').hidden, pressed: document.getElementById('o-senalar').getAttribute('aria-pressed') })"));
+  res.push({ prueba: "señalar: entre dos planos no señala (pide enfocar) y otro toque lo apaga", des, apag, ok: des.n === 0 && /Enfoca/.test(des.plano || "") && apag.oculto && apag.pressed === "false" });
+  // Foto real (raíz y diatomeas): puntos marcados sobre la foto
+  for (const m of ["raiz", "diatomeas"]) {
+    await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=1`);
+    await tocarSel("#o-estilo"); await w(700); await tocarSel("#o-estilo"); await w(1200);   // Dibujo → Realista → Foto
+    const vista = await evalua("__demo.vistaEstilo()");
+    await tocarSel("#o-senalar"); await w(400); await enfocarZ(0); await w(200);
+    const s = await senales(), g = await geometria();
+    res.push({ prueba: `señalar ${m} 10× en la foto real`, vista, textos: s.textos, geo: g, ok: vista === "foto" && s.n >= 1 && g.choques === 0 && g.dentro });
+    if (m === "raiz") await foto("cel-senalar-raiz-foto-10x.png");
+  }
+  // «ojo en el ocular» (cel): las etiquetas no caen sobre la franja de enfoque ni fuera de la pantalla
+  for (const [m, k] of [["cebolla", 2], ["raiz", 1], ["hoja", 2]]) {
+    await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}`); await tocarSel("#o-senalar"); await w(300);
+    await evalua("__demo.ponerOjo(true)"); await w(700); await enfocarZ(0); await w(200);
+    const s = await senales(), g = await geometria();
+    res.push({ prueba: `señalar en «ojo en el ocular» ${m} ${[4, 10, 40][k]}×`, textos: s.textos, geo: g, ok: s.n >= 1 && g.sobreFranja === 0 && g.fuera === 0 && g.choques === 0 });
+    if (m === "cebolla") await foto("cel-senalar-ojo-cebolla-40x.png");
+  }
+  // PC
+  MOVIL = false;
+  for (const [m, k] of [["cebolla", 2], ["raiz", 2], ["diatomeas", 2]]) {
+    await abrir(1280, 720, false, `index.html?captura=ocular&m=${m}&k=${k}`); await tocarSel("#o-senalar"); await w(300); await enfocarZ(0); await w(200);
+    const s = await senales(), g = await geometria();
+    res.push({ prueba: `señalar PC ${m} 40×`, textos: s.textos, geo: g, ok: s.n >= 1 && s.n <= 4 && g.choques === 0 && g.dentro && g.fuera === 0 });
+    if (m === "cebolla") await foto("pc-senalar-cebolla-40x.png");
+  }
+  MOVIL = true;
+
+  }
+  if (PARTE.includes("3")) {
+  // 3) guía de cada laminilla en el cajón: 5 tarjetas, textos de máx. 2 renglones y mini reto con respuesta y por qué
+  for (const [ancho, alto, movil, tema] of [[412, 915, true, "#a"], [412, 915, true, "#b"], [1280, 720, false, "#a"]]) {
+    MOVIL = movil;
+    await abrir(ancho, alto, movil, `index.html?captura=enfocado&cajon=1&t=${tema.slice(1)}${tema}`);
+    for (const m of LAMS) {
+      await evalua(`(() => { const d = document.querySelector('[data-guia=${m}]'); d.scrollIntoView({ block: "start" }); })()`); await w(150);
+      await tocarSel(`[data-guia=${m}] summary`);
+      for (let i = 0; i < 20 && !(await evalua(`document.querySelectorAll('[data-guia=${m}] .guia-tarjeta').length`)); i++) await w(150);
+      const info = JSON.parse(await evalua(`JSON.stringify((() => { const d = document.querySelector('[data-guia=${m}]');
+        const ps = [...d.querySelectorAll('.guia-tarjeta > p:not([hidden])')].map((p) => { const lh = parseFloat(getComputedStyle(p).lineHeight); return Math.round(p.getBoundingClientRect().height / lh); });
+        return { tarjetas: [...d.querySelectorAll('.guia-tarjeta h3')].map((h) => h.textContent), renglones: ps, vacias: [...d.querySelectorAll('.guia-tarjeta > p:not([hidden])')].filter((p) => !p.textContent.trim()).length }; })())`));
+      // mini reto: tocar una opción equivocada → la correcta en verde, la elegida marcada y una línea de por qué
+      const mal = await evalua(`(() => { const ops = [...document.querySelectorAll('[data-guia=${m}] .reto-op')]; const i = ops.findIndex((b, j) => j !== __demo.laminilla('${m}').guia.reto.correcta); return i; })()`);
+      await evalua(`document.querySelectorAll('[data-guia=${m}] .reto-op')[${mal}].scrollIntoView({ block: "center" })`); await w(100);
+      await tocarSel(`[data-guia=${m}] .reto-op:nth-child(${mal + 1})`);
+      const reto = JSON.parse(await evalua(`JSON.stringify((() => { const d = document.querySelector('[data-guia=${m}]'), p = d.querySelector('.reto-porque');
+        return { res: [...d.querySelectorAll('.reto-op')].map((b) => b.dataset.res || ""), porque: p.hidden ? null : p.textContent, renglones: p.hidden ? 0 : Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)) }; })())`));
+      res.push({ prueba: `guía ${m} ${movil ? "cel" : "PC"} ${tema}`, ...info, reto,
+        ok: info.tarjetas.join("|") === "Qué es|Qué buscar|Truco|Error común|Mini reto" && info.vacias === 0 && info.renglones.every((n) => n <= 2) && reto.res.includes("bien") && reto.res.includes("mal") && !!reto.porque && reto.renglones <= 2 });
+      if (m === "cebolla") await foto(`${movil ? "cel" : "pc"}-guia-cebolla${tema === "#b" ? "-b" : ""}.png`);
+    }
+  }
+  MOVIL = true;
+  }
 }
 for (const r of res) console.log("PRUEBA", JSON.stringify(r));
 if (consola.length) console.log("consola:", [...new Set(consola)].join(" | "));

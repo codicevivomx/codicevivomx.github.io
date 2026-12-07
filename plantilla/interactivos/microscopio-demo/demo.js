@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto } from "./celulas.js";
+import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto, ponerPlanos, versionPlanos } from "./celulas.js";
 import { CampoRapido } from "./campo.js";
 import * as TEX from "./texturas.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "./npr.js";
@@ -593,8 +593,23 @@ function centrarMuestra() {                // al centro del tejido (en la mejill
   cambio();
 }
 
+// datos de cada laminilla (planos de enfoque, señales y guía): un módulo por laminilla, laminillas/<id>.js. Se importa
+// al ponerla, al elegirla en el cajón o al abrir su guía, y la puesta en un rato libre tras el arranque (no lo retrasa).
+const LAMS = {}, LAM_DATOS = {};
+let lamPedida = null;                    // la última pedida para la platina (el cambio animado no pasa por ponerMuestra)
+function cargarLaminilla(id, puesta = true) {
+  if (!MUESTRAS[id]) return Promise.resolve(null);
+  if (puesta) lamPedida = id;
+  return (LAMS[id] ||= import(`./laminillas/${id}.js`).then((mod) => {
+    LAM_DATOS[id] = mod.default;
+    ponerPlanos(id, mod.default.planos || []);
+    cambio();
+    return mod.default;
+  }).catch(() => { delete LAMS[id]; return null; }));
+}
 function ponerMuestra(id) {
   if (!MUESTRAS[id]) return;
+  cargarLaminilla(id);
   if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); }
   if (animandoRev()) terminarGiro();
   E.muestra = id;
@@ -614,7 +629,8 @@ function llenarCajon() {
   const lista = $("cajon-lista");
   lista.innerHTML = "";
   for (const [id, m] of Object.entries(MUESTRAS)) {
-    const b = document.createElement("button");
+    const tarjeta = document.createElement("div"), b = document.createElement("button");
+    tarjeta.className = "laminilla-tarjeta";
     b.type = "button";
     b.className = "laminilla";
     b.dataset.muestra = id;
@@ -638,8 +654,44 @@ function llenarCajon() {
       b.appendChild(cr);
     }
     b.addEventListener("click", () => elegirMuestra(id));
-    lista.appendChild(b);
+    // guía de la laminilla: tarjetas cortas (qué es · qué buscar · truco · error común · mini reto), de su módulo de datos
+    const guia = document.createElement("details");
+    guia.className = "laminilla-guia";
+    guia.dataset.guia = id;
+    guia.innerHTML = `<summary>Guía de la laminilla</summary><div class="guia-tarjetas" aria-live="polite"></div>`;
+    guia.addEventListener("toggle", () => { if (guia.open) cargarLaminilla(id, false).then((d) => llenarGuia(guia, d)); });
+    tarjeta.append(b, guia);
+    lista.appendChild(tarjeta);
   }
+}
+const GUIA_TARJETAS = [["que", "Qué es"], ["buscar", "Qué buscar"], ["truco", "Truco"], ["error", "Error común"]];
+function llenarGuia(det, d) {
+  const cont = det.querySelector(".guia-tarjetas");
+  if (cont.dataset.lista) return;
+  if (!d?.guia) { cont.textContent = "No se pudo cargar la guía."; return; }
+  cont.dataset.lista = "1";
+  cont.textContent = "";
+  for (const [k, titulo] of GUIA_TARJETAS) {
+    const t = document.createElement("section"), h = document.createElement("h3"), p = document.createElement("p");
+    t.className = `guia-tarjeta g-${k}`; h.textContent = titulo; p.textContent = d.guia[k];
+    t.append(h, p); cont.appendChild(t);
+  }
+  const r = d.guia.reto, t = document.createElement("section");
+  t.className = "guia-tarjeta g-reto";
+  t.innerHTML = `<h3>Mini reto</h3><p class="reto-pregunta"></p><div class="reto-opciones" role="group"></div><p class="reto-porque" hidden></p>`;
+  t.querySelector(".reto-pregunta").textContent = r.pregunta;
+  const ops = t.querySelector(".reto-opciones"), porque = t.querySelector(".reto-porque");
+  r.opciones.forEach((txt, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "reto-op"; b.textContent = txt;
+    b.addEventListener("click", () => {           // respuesta al tocar: la correcta en verde, la elegida si no era, y por qué
+      ops.querySelectorAll("button").forEach((x, j) => { x.disabled = true; x.dataset.res = j === r.correcta ? "bien" : j === i ? "mal" : ""; });
+      porque.textContent = (i === r.correcta ? "¡Bien! " : "Era otra: ") + r.porque;
+      porque.hidden = false;
+    });
+    ops.appendChild(b);
+  });
+  cont.appendChild(t);
 }
 const OCULARES = [{ lienzo: $("mini-campo"), velo: $("mini-velo") }, { lienzo: $("campo"), velo: $("velo") }];
 
@@ -777,6 +829,7 @@ function soltarPinza() {              // en su tope se queda abierta; antes del 
 }
 function elegirMuestra(id) {          // cajón: desde el ocular, animación; en la vista normal y en Guíame, con la mano
   abrirCajon(false);
+  cargarLaminilla(id, false);
   if (CAMBIO.id) { cambiarDesdeOcular(id); return; }
   if (id === E.muestra && E.laminilla) return;
   if (E.modo === "ocular" && !GUIA.activa) { cambiarDesdeOcular(id); return; }
@@ -1255,6 +1308,54 @@ $("foto-cerrar").addEventListener("click", () => abrirFoto(false));
 $("foto-tarjeta").addEventListener("click", (e) => { if (e.target === $("foto-tarjeta")) abrirFoto(false); });   // tocar fuera cierra
 addEventListener("keydown", (e) => { if (e.key === "Escape" && FOTO.abierta) abrirFoto(false); });
 
+// «Señalar» (ocular): etiquetas sobre las estructuras (senalar.js, se importa al primer toque)
+const SEN = { on: false, mod: null, clave: null };
+$("o-senalar").addEventListener("click", async () => {
+  SEN.on = !SEN.on;
+  $("o-senalar").setAttribute("aria-pressed", String(SEN.on));
+  if (SEN.on && !SEN.mod) SEN.mod = await import("./senalar.js");
+  cargarLaminilla(E.muestra);
+  SEN.clave = null;
+  cambio();
+});
+function obstaculosSenales(cont) {        // en px del contenedor: controles encima del campo y lo que queda fuera de la pantalla
+  const c = cont.getBoundingClientRect(), out = [];
+  for (const sel of [".ojo-franja", "#ojo-salir", "#o-aviso", "#pasos"]) {
+    const el = document.querySelector(sel);
+    if (!el || el.hidden || !el.offsetParent) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width && r.right > c.left && r.left < c.right && r.bottom > c.top && r.top < c.bottom) out.push({ x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height });
+  }
+  const W = innerWidth, H = innerHeight, D = c.width;
+  if (c.left < 0) out.push({ x: -1, y: -1, w: -c.left + 1, h: D + 2 });
+  if (c.right > W) out.push({ x: W - c.left, y: -1, w: c.right - W + 1, h: D + 2 });
+  if (c.top < 0) out.push({ x: -1, y: -1, w: D + 2, h: -c.top + 1 });
+  if (c.bottom > H) out.push({ x: -1, y: H - c.top, w: D + 2, h: c.bottom - H + 1 });
+  return out;
+}
+function actualizarSenales(s) {
+  const cont = $("senales"), ver = SEN.on && !!SEN.mod && E.modo === "ocular";
+  if (cont.hidden === ver) cont.hidden = !ver;
+  if (!ver) { SEN.clave = null; return; }
+  const D = cont.clientWidth, datos = LAM_DATOS[E.muestra], dx = E.carroX * 1e6, dy = E.carroY * 1e6;
+  const estilo = esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo";
+  let aviso = !E.laminilla ? "No hay laminilla" : !E.luz ? "Prende la luz para ver las señales" : !datos ? "Cargando…" : null;
+  let r = { plano: null, items: [] };
+  if (CAMBIO.id || animandoRev() || s.desalineado > 0) aviso = "";
+  else if (aviso === null) {
+    r = SEN.mod.senalesVisibles({ m: muestra(E.muestra), datos, aum: s.o.aum, fov: s.o.fov, dx, dy, D, estilo,
+      focoT: s.o.aceite ? undefined : s.foco / s.o.tol, dof: s.dof, capas: s.o.fov <= 1800 && estilo !== "foto" });
+    if (!r.plano) aviso = s.o.aum >= 40 ? "Enfoca con el micrométrico para ver las señales" : "Enfoca para ver las señales";
+    else if (!r.items.length) aviso = `En foco: ${r.plano.nombre.toLowerCase()} · aquí no hay nada que señalar en ${s.o.aum}×`;
+  }
+  const obst = obstaculosSenales(cont);
+  const clave = JSON.stringify([D, aviso, r.plano?.id, r.items.map((it) => [it.nombre, Math.round(it.x), Math.round(it.y)]), obst.map((o) => [Math.round(o.x), Math.round(o.y), Math.round(o.w)])]);
+  if (clave === SEN.clave) return;
+  SEN.clave = clave;
+  SEN.n = SEN.mod.dibujarSenales(cont, { items: aviso ? [] : r.items, plano: r.plano, aviso, obstaculos: obst });
+  cont.setAttribute("aria-label", "Señales: " + (aviso || [...cont.querySelectorAll(".senal")].map((e) => e.textContent).join(", ")));
+}
+
 let guiaActual = { control: null };
 function pintarOculares() {
   const s = estadoOptico();
@@ -1273,7 +1374,7 @@ function pintarOculares() {
     const nitidez = Math.max(0.1, Math.exp(-s.d / (s.o.tol * 14)));   // muy lejos del foco: luz pareja (se «lava»)
     const m = muestra(E.muestra), dx = E.carroX * 1e6, dy = E.carroY * 1e6;
     const clave = [oc.campo.D, E.muestra, objActual(), dx.toFixed(1), dy.toFixed(1), nitidez.toFixed(3), s.blur.toFixed(2),
-      s.b.toFixed(3), s.c.toFixed(3), ESTILO.v, TEX.version, versionFotos, esFoto(), E.polvo, s.foco.toExponential(3), s.dof.toFixed(3), E.laminilla, E.mancha].join("|");
+      s.b.toFixed(3), s.c.toFixed(3), ESTILO.v, TEX.version, versionFotos, versionPlanos, esFoto(), E.polvo, s.foco.toExponential(3), s.dof.toFixed(3), E.laminilla, E.mancha].join("|");
     if (animandoRev()) {                         // girando: se pinta al encajar (no se hornean los objetivos de paso)
       oc.clave = null; oc.campo.tMov = performance.now();   // y la precarga espera (hornear a media vuelta da tirones)
       vistas = oc.vistas ?? vistas; continue;
@@ -1285,6 +1386,8 @@ function pintarOculares() {
     } else if (!prendido) { oc.vistas = E.laminilla ? contarVisibles(m, s.o.fov, dx, dy) : 0; oc.clave = null; }
     vistas = oc.vistas;
   }
+  if (lamPedida && lamPedida !== E.muestra) cargarLaminilla(E.muestra);   // también tras el cambio animado (no en el arranque)
+  actualizarSenales(s);
   actualizarBotonFoto();
   revisarReto(s, vistas);
   evaluarPasos(s);
@@ -1742,7 +1845,7 @@ function iniciar() {
     cambio();
     document.dispatchEvent(new Event("microscopio-listo"));
     // ya se puede usar: lo demás, en ratos libres (créditos, texturas de la laminilla puesta, baldosas del otro estilo)
-    setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { TEX.permitirOcio(); pedirCreditos(); TEX.pedir(E.muestra); }), 1500);
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { TEX.permitirOcio(); pedirCreditos(); TEX.pedir(E.muestra); cargarLaminilla(E.muestra); }), 1500);
   }, sinModelo)).catch(sinModelo);
 
   let tAnt = performance.now();
@@ -1917,6 +2020,10 @@ if (captura) {
     modo: () => E.modo,
     irA, abrirOcular, cerrarOcular, ponerMuestra, abrirCajon, modoConocer, abrirPrueba, empezarReto, reto: () => ({ ...RETO }), abrirResumen, aviso, vectorMano,
     cambiando: () => !!CAMBIO.id,
+    cargarLaminilla, laminilla: (id = E.muestra) => LAM_DATOS[id] || null,
+    senales: () => ({ on: SEN.on, n: SEN.n ?? 0, textos: [...$("senales").querySelectorAll(".senal")].map((e) => e.textContent),
+      plano: $("senales").querySelector(".senales-plano")?.textContent || null }),
+    estadoFoco: () => { const s = estadoOptico(); return { focoT: s.foco / s.o.tol, tol: s.o.tol, dof: s.dof }; },
     irPaso(k) { GUIA.paso = k; GUIA.marcados = k; cambio(); },        // pruebas: ir a un paso de Guíame
     tarjeta: () => ({ ...TARJETA, mini: $("pasos").classList.contains("minimizada") }),
     cambioRapido: () => { quitarLaminilla(); ponerLaminilla(); },   // lo mismo que los dos toques de Controles alternativos
@@ -1936,6 +2043,7 @@ if (captura) {
   const q = new URLSearchParams(location.search);
   document.addEventListener("microscopio-listo", async () => {
     if (q.get("m")) ponerMuestra(q.get("m"));
+    if (q.get("planos") !== "no") await cargarLaminilla(E.muestra);   // con sus planos de enfoque (planos=no: como antes)
     await pedirCreditos(); await TEX.pedir(E.muestra);   // con las texturas ya cargadas (si no, las baldosas realistas se hornean dos veces)
     if (q.get("estilo") === "realista") ponerEstilo(1);
     if (q.get("cajon")) abrirCajon(true);

@@ -36,6 +36,11 @@ cel, PC, proyector y USB sin internet.
   verificada, del temario y aptas para escuela. Las que solo tienen fotos sueltas usan modo Realista generado
   (con texturas tomadas de esas fotos) y la foto aparte en «Así se ve en la vida real».
 
+- **Explorar como de verdad (muestras):** cada muestra tiene 2–3 **planos de enfoque**; el control fino pasa de uno a
+  otro con transición continua (lo enfocado nítido, lo demás borroso), nunca un corte. **«Señalar»** pone etiquetas finas
+  con su línea sobre las estructuras, solo las que se ven en ese aumento y en el plano enfocado (máx. 4, sin encimarse ni
+  tapar controles). Cada muestra lleva su **guía** en tarjetas cortas (ver «Laminilla nueva»).
+
 ## 6. Ponte a prueba
 - Preguntas rápidas de partes y uso.
 - **Reto práctico** con condiciones (ej. «enfoca la mejilla a 40× sin romper la laminilla en menos de 2 min»).
@@ -72,6 +77,39 @@ cel, PC, proyector y USB sin internet.
 - Toda acción que el texto describe con la mano («abre la pinza», «quita la laminilla») se hace con la mano en el
   3D; el botón equivalente vive solo en Controles alternativos.
 - Cada muestra del catálogo tiene sus tres vistas: Dibujo, Realista y (si existe) Foto real.
+
+## Laminilla nueva (microscopio; el mismo patrón sirve para cualquier catálogo de muestras)
+
+Una laminilla = **una entrada en `MUESTRAS`** (`celulas.js`: cómo se dibuja) **+ un módulo de datos**
+`laminillas/<id>.js` (planos, señales y guía). Si la laminilla es solo foto, el dibujo puede faltar; el módulo de datos no.
+
+1. **Imagen.** Dibujo y Realista generados (`crear`, `pintar`, `pintarR`) o foto real con licencia libre (§5, `foto`,
+   `credito`). Si es foto explorable, el Dibujo se calca de ella con las mismas coordenadas (así las señales sirven en las
+   tres vistas).
+2. **Planos de enfoque** (en el módulo): `planos: [{ id, z, nombre, ve }]`, 2 o 3, con `id` = `arriba` | `medio` | `abajo`.
+   `medio` es obligatorio y va en `z: 0` (es el plano de la laminilla, con el fondo). `z` = altura en «tolerancias de foco»
+   del objetivo (+ = más arriba en la muestra; ±2 da una vuelta corta del micrométrico a 40×). `ve` = qué se enfoca ahí
+   (sale en el cartel de Señalar). Qué se pinta en cada plano lo dice la entrada de `MUESTRAS`:
+   - `capaDe(c, estilo)` → 0 (medio), 1 (arriba) o 2 (abajo) para cada célula (sin él, todas en medio);
+   - `capas: { 1: fn, 2: fn }` para lo que no es célula (granos, otra capa de células, cloroplastos del interior…):
+     `fn(ctx, s, m, { fov, dx, dy, lim, estilo, pinta })`, con el ctx ya en µm y movido por el carro.
+   Los planos solo se separan a 10× y 40× (a 4× todo enfoca junto, como en el real; en la Foto hay un solo plano).
+3. **Señales**: `senales: [{ nombre, aumentos: [4, 10, 40], plano, donde }]`, en orden de prioridad (salen máx. 4).
+   Sin `plano` = vale en el plano que esté enfocado. `donde`:
+   - `{ puntos: [[x, y], …] }`: µm de la imagen desde su centro (x a la derecha, y hacia abajo, carro centrado), medidos
+     sobre la foto o el dibujo; sirven en todas las vistas;
+   - `{ regla: "nucleo" }`: la estructura más cercana al centro del campo, calculada del dibujo (reglas en
+     `senalar.js`: tejido, celula, nucleo, nucleolo, pared, membrana, citoplasma, granos, burbuja, bacteria, atras,
+     estoma, ostiolo, oclusiva, cloroplasto, mesofilo, diatomea, rafe, estrias, restos). Para una forma nueva se agrega
+     su regla ahí;
+   - `foto: [[x, y], …]`: puntos marcados a mano sobre la foto real, para la vista Foto cuando la regla solo sirve en el
+     dibujo.
+   Una señal sale solo si el aumento está en la lista, su plano está enfocado, el punto cae dentro del campo y no queda
+   bajo una burbuja.
+4. **Guía** (1.° de secundaria; **máx. 2 renglones por tarjeta** en el cel): `guia: { que, buscar, truco, error,
+   reto: { pregunta, opciones: [2–3], correcta, porque } }`. `porque` = una línea que explica la respuesta.
+5. **Pruebas**: agregar el id a `LAMS` y sus casos a `esperado` en el grupo `laminillas` de `captura-demo.mjs`
+   (`SOLO=laminillas`, `PARTE=1|2|3`): planos distintos y paso suave, Señalar por aumento y plano, guía completa.
 
 ## Cómo se reutiliza (regla de tres)
 - Lo común (resaltado, ficha, Guíame, prueba, sonido, controles alternativos) se volverá un **kit**; cada

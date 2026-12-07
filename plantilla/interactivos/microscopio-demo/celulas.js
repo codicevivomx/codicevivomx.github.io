@@ -106,6 +106,8 @@ const VARIANTES = 5;
 function frac(v) { return v - Math.floor(v); }
 // A1 (realista): cada célula tiene una altura z; el tejido no es plano (ondula suave) y cada célula se sale un poco.
 // Se reparten en 3 planos: 0 (el de la laminilla), 1 (arriba) y 2 (abajo). campo.js enfoca un plano y desenfoca los otros.
+// Qué va en cada plano lo decide cada laminilla (capaDe y capas en MUESTRAS); los planos que existen y su altura, su
+// módulo de datos (laminillas/<id>.js).
 export const PLANOS = 3;
 export function planoDe(c) {
   if (c.plano !== undefined) return c.plano;
@@ -649,23 +651,28 @@ export const MUESTRAS = {
   cebolla: {
     nombre: "Epidermis de cebolla", corto: "Cebolla", tincion: "Lugol (yodo)", fondo: ["#fbf3dc", "#efe2bf"], crear: crearCebolla, pintar: pintarCebolla,
     pintarR: pintarCebollaR, fondoR: "#fcf3da",
+    capaDe: (c, estilo) => (estilo === "realista" ? planoDe(c) : 0),   // Realista: el tejido ondula (A1); Dibujo: plano
+    capas: { 1: granosArriba, 2: capaAtrasNitida },
     ve: ["Una capa delgada, como papel, con líneas finas.", "Células rectangulares tipo ladrillo, en hileras.", "Pared celular gruesa y núcleo café con nucléolo."],
   },
   mejilla: {
     nombre: "Mucosa de la mejilla", corto: "Mejilla", tincion: "Azul de metileno", fondo: ["#f5f7fb", "#e3e9f2"], crear: crearMejilla, pintar: pintarMejilla,
     pintarR: pintarMejillaR, fondoR: "#f9f4ea",
+    capaDe: (c) => (c.plano ??= ((h) => (h < 0.2 ? 2 : h > 0.78 ? 1 : 0))(azarDe(c, 5))),   // por célula: encimadas (arriba) y de abajo en todo el tejido
     ve: ["Casi nada: puntitos azules sueltos. Sube a 10×.", "Células planas sueltas, como manchitas azules irregulares.",
       "Núcleo azul oscuro y membrana delgada: no tienen pared celular (compáralas con la cebolla)."],
   },
   hoja: {
     nombre: "Epidermis de hoja (envés)", corto: "Hoja", tincion: "Sin tinción", fondo: ["#f7f8ef", "#e6ead6"], crear: crearHoja, pintar: pintarHoja,
     pintarR: pintarHojaR, fondoR: "#f6f3e6",
+    capas: { 2: mesofilo },                  // debajo de la epidermis: el interior de la hoja con sus cloroplastos
     ve: ["Superficie verde pálido con una textura fina.", "Células onduladas tipo rompecabezas y estomas repartidos.",
       "Estoma: dos células oclusivas en forma de frijol, abiertas o cerradas."],
   },
   raiz: {
     nombre: "Corte de raíz de jitomate", corto: "Raíz", tincion: "Azul de toluidina", fondo: ["#ffffff", "#e9eeee"], fondoR: "#ffffff",
-    crear: crearRaiz, pintar: pintarRaiz, pintarR: pintarRaizR, sinComunes: true,   // Dibujo y Realista generados; Foto: la real
+    crear: crearRaiz, pintar: pintarRaiz, pintarR: pintarRaizR, sinComunes: true,
+    capas: { 2: raizOtroLado },              // el corte tiene grosor: abajo se adivinan las paredes del otro lado   // Dibujo y Realista generados; Foto: la real
     foto: { src: "fotos/raiz/raiz.webp", um: 0.35, w: 1184, h: 1141 },
     limite: { rx: 200, ry: 195 },             // µm: el centro del campo no sale de la foto
     ve: ["Un puntito azul redondo en medio del campo. Sube a 10×.", "El corte completo: anillos de células alrededor de un centro más oscuro.",
@@ -680,7 +687,8 @@ export const MUESTRAS = {
   },
   diatomeas: {
     nombre: "Diatomeas de río", corto: "Diatomeas", tincion: "Sin tinción (solo su «caja» de vidrio)", fondo: ["#fbfbf6", "#e8ebe4"], fondoR: "#eeeeec",
-    crear: crearDiatomeas, pintar: pintarDiatomeas, pintarR: pintarDiatomeasR, sinComunes: true,   // Dibujo y Realista generados; Foto: la real
+    crear: crearDiatomeas, pintar: pintarDiatomeas, pintarR: pintarDiatomeasR, sinComunes: true,
+    capaDe: (c) => planoDe(c),               // cada diatomea quedó a su altura en el medio de montaje   // Dibujo y Realista generados; Foto: la real
     foto: { niveles: [[2, 291], [1, 581], [0.5, 1162], [0.25, 2325]].map(([um, w]) => ({ src: `fotos/diatomeas/diat-${um}.webp`, um, w, h: w })) },
     limite: { rx: 260, ry: 260 },              // µm: el centro del campo no sale de la foto (581 µm de lado)
     ve: ["Casi nada: puntitos y rayitas sueltos sobre el vidrio. Sube a 10×.", "Formas de lanzadera, agujas, medias lunas y discos: cada una es un alga de una sola célula.",
@@ -735,6 +743,88 @@ function crearComunes(r, id, giro) {
     return { px, py, nx, ny, ux: -ny, uy: nx, L: 600 + r() * 800, w: 90 + r() * 160, wx, wy };
   });
   return { burbujas, basura, pliegues };
+}
+
+// ---------------------------------------------------------------- planos de enfoque (capas)
+// capa de una célula: 0 = en medio (con el fondo), 1 = arriba, 2 = abajo. Lo que no es célula y va en otro plano lo pinta
+// m.capas[k](ctx, s, m, o), con el ctx ya movido al carro (sin el giro de la muestra).
+export const CAPA = { medio: 0, arriba: 1, abajo: 2 };
+export function capaDe(m, c, estilo) { return m.capaDe ? m.capaDe(c, estilo) : 0; }
+// los planos que existen y su altura vienen del módulo de datos de la laminilla (demo.js los pone al cargarlo); al
+// llegar sube versionPlanos (campo.js rehace sus baldosas, que se hicieron con todo en un plano)
+export let versionPlanos = 0;
+export function ponerPlanos(id, planos) {
+  const M = MUESTRAS[id];
+  if (!M || M.planos) return;
+  M.planos = planos.map((p) => ({ ...p, capa: CAPA[p.id] }));
+  if (hechas[id]) hechas[id].planos = M.planos;
+  versionPlanos++;
+}
+const sinEx = new Map();                 // en los planos 1 y 2 no se repiten estomas ni bacterias (van en el plano 0)
+function sinExtras(m) { let e = sinEx.get(m.id); if (!e) sinEx.set(m.id, (e = { ...m, estomas: [], bacterias: [] })); return e; }
+// cebolla, arriba: los granos del citoplasma (en el plano 0 sin planos)
+function granosArriba(ctx, s, m, o) {
+  if (o.fov > 2000) return;
+  ctx.save();
+  ctx.rotate(m.giro);
+  caminoTejido(ctx, FASE[m.id]);
+  ctx.clip();
+  ctx.globalAlpha = (o.fov > 1000 ? 0.45 : 0.75) * (o.estilo === "realista" ? 0.7 : 1);
+  ctx.fillStyle = patronGrano(ctx, m.id);
+  const [cx, cy] = girado(-o.dx, -o.dy, -m.giro);
+  ctx.fillRect(cx - o.lim * 1.5, cy - o.lim * 1.5, o.lim * 3, o.lim * 3);
+  ctx.restore();
+}
+// cebolla, abajo: otra capa de células, corrida y un poco girada (sin planos: capaAtras, ya borrosa)
+export const ATRAS = { dx: 37, dy: -23, giro: 0.06 };
+function capaAtrasNitida(ctx, s, m, o) {
+  if (o.fov > 2000) return;
+  const ox = o.dx + ATRAS.dx, oy = o.dy + ATRAS.dy, vis = m.celulas.filter((q) => Math.abs(q.wx + ox) < o.lim && Math.abs(q.wy + oy) < o.lim);
+  ctx.save();
+  ctx.translate(ATRAS.dx, ATRAS.dy);
+  ctx.rotate(m.giro + ATRAS.giro);
+  ctx.globalAlpha = 0.42;
+  o.pinta(ctx, s, vis, sinExtras(m), o.lim, ox, oy);
+  ctx.restore();
+}
+// hoja, abajo: el interior de la hoja (mesófilo): células redondas con sus cloroplastos verdes, en una malla fija a la
+// muestra (µm del mundo); mesofiloEn(x, y) da su centro para las señales
+const MESO = 34;
+export function mesofiloEn(i, j) {
+  const h = (k) => frac(Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453);
+  return [(i + 0.2 + 0.6 * h(1)) * MESO, (j + 0.2 + 0.6 * h(2)) * MESO, h(3)];
+}
+function mesofilo(ctx, s, m, o) {
+  if (o.fov > 2000) return;
+  const real = o.estilo === "realista", fino = s > 0.5, x0 = Math.floor((-o.dx - o.lim) / MESO), x1 = Math.floor((-o.dx + o.lim) / MESO);
+  const y0 = Math.floor((-o.dy - o.lim) / MESO), y1 = Math.floor((-o.dy + o.lim) / MESO);
+  ctx.save();
+  ctx.fillStyle = real ? "rgba(74, 112, 52, .62)" : "hsla(110, 45%, 38%, .8)";
+  ctx.beginPath();
+  for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
+    const [x, y, h] = mesofiloEn(i, j), [fx, fy] = girado(x, y, -m.giro);
+    if (!dentro(fx, fy, 2.1)) continue;
+    if (!fino) { ctx.moveTo(x + 9, y); ctx.arc(x, y, 9, 0, Math.PI * 2); continue; }   // 10×: cada célula, una mancha verde
+    for (let k = 0; k < 8; k++) {                                                     // 40×: anillo de cloroplastos
+      const a = (k / 8) * Math.PI * 2 + h * 6, cx = x + Math.cos(a) * 11, cy = y + Math.sin(a) * 11;
+      ctx.moveTo(cx + 3, cy); ctx.ellipse(cx, cy, 3, 2, a, 0, Math.PI * 2);
+    }
+  }
+  if (!fino) ctx.globalAlpha = 0.45;
+  ctx.fill();
+  ctx.restore();
+}
+// raíz, abajo: las paredes de las células del otro lado del corte (corridas un poco), solo el contorno
+export const RAIZ_ATRAS = { dx: 7, dy: -6 };
+function raizOtroLado(ctx, s, m, o) {
+  const p = new Path2D();
+  for (const c of m.celulas) if (c.pts && Math.abs(c.wx + o.dx) < o.lim && Math.abs(c.wy + o.dy) < o.lim) celulaRaiz(p, c, 0.9);
+  ctx.save();
+  ctx.translate(RAIZ_ATRAS.dx, RAIZ_ATRAS.dy);
+  ctx.strokeStyle = o.estilo === "realista" ? "rgba(28, 36, 98, .35)" : "rgba(61, 79, 140, .4)";
+  ctx.lineWidth = Math.max(1.2, 1.4 / s);
+  ctx.stroke(p);
+  ctx.restore();
 }
 
 // arranque ligero: la foto de una laminilla no se baja al elegirla; demo.js la adelanta al llegar a «Realista» (el
@@ -909,17 +999,20 @@ export function contarVisibles(m, fov, dx = 0, dy = 0) {
 
 // estilo "realista": mismos objetos con colores de foto y sin contornos de dibujo (el acabado fotográfico — desenfoque
 // suave, grano, variaciones de enfoque e intensidad — lo pone campo.js al hornear cada baldosa)
-function dibujarPlano(ctx, D, m, fov, dx, dy, plano) {
-  const s = D / fov, lim = fov / 2 + 260;
+function dibujarPlano(ctx, D, m, fov, dx, dy, plano, estilo) {
+  const s = D / fov, lim = fov / 2 + 260, pinta = estilo === "realista" ? m.pintarR : m.pintar;
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, D, D);
   ctx.translate(D / 2, D / 2);
   ctx.scale(-s, -s);
   ctx.translate(dx, dy);
+  ctx.save();
   ctx.rotate(m.giro);
-  const vis = m.celulas.filter((c) => Math.abs(c.wx + dx) < lim && Math.abs(c.wy + dy) < lim && planoDe(c) === plano);
-  m.pintarR(ctx, s, vis, m, lim, dx, dy);
+  const vis = m.celulas.filter((c) => Math.abs(c.wx + dx) < lim && Math.abs(c.wy + dy) < lim && capaDe(m, c, estilo) === plano);
+  if (vis.length) pinta(ctx, s, vis, sinExtras(m), lim, dx, dy);
+  ctx.restore();
+  m.capas?.[plano]?.(ctx, s, m, { D, fov, dx, dy, lim, estilo, pinta });   // lo propio de ese plano (sin girar)
   ctx.restore();
   return vis.length;
 }
@@ -944,7 +1037,7 @@ export function dibujarFoto(ctx, D, m, fov, dx = 0, dy = 0) {
 // células, sobre transparente (campo.js las pone encima con su propio desenfoque)
 export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = false, estilo = "dibujo", plano = null } = {}) {
   if (m.soloFoto) return dibujarFoto(ctx, D, m, fov, dx, dy);
-  if (plano > 0) return dibujarPlano(ctx, D, m, fov, dx, dy, plano);
+  if (plano > 0) return dibujarPlano(ctx, D, m, fov, dx, dy, plano, estilo);
   const s = D / fov;                        // px por µm
   const real = estilo === "realista", pinta = real ? m.pintarR : m.pintar;
   ctx.save();
@@ -965,11 +1058,12 @@ export function dibujarCampo(ctx, D, m, fov, dx = 0, dy = 0, { fondoPlano = fals
   const lim = fov / 2 + 260, cerca = (o, extra = 0) => Math.abs(o.wx + dx) < lim + extra && Math.abs(o.wy + dy) < lim + extra;
   ctx.save();
   ctx.rotate(m.giro);
-  const vis = m.celulas.filter((c) => cerca(c) && (plano === null || planoDe(c) === plano));
+  const vis = m.celulas.filter((c) => cerca(c) && (plano === null || capaDe(m, c, estilo) === plano));
   pinta(ctx, s, vis, m, lim, dx, dy);
   const cerca10 = fov <= 2000;                             // 10× y 40× (con 4× no se distingue y sería caro)
-  if (cerca10 && !m.sinComunes) capaAtras(ctx, D, m, s, dx, dy, fov, pinta);       // se adivina otra capa abajo, fuera de foco
-  if (cerca10 && FASE[m.id] !== undefined) {                                   // citoplasma granulado (solo sobre el tejido)
+  // con planos (plano 0), la capa de abajo y los granos van en su propio plano si la laminilla los pone ahí
+  if (cerca10 && !m.sinComunes && !(plano === 0 && m.planos)) capaAtras(ctx, D, m, s, dx, dy, fov, pinta);   // otra capa abajo, fuera de foco
+  if (cerca10 && FASE[m.id] !== undefined && !(plano === 0 && m.capas?.[1] === granosArriba)) {   // citoplasma granulado (solo sobre el tejido)
     ctx.save();
     caminoTejido(ctx, FASE[m.id]);
     ctx.clip();
