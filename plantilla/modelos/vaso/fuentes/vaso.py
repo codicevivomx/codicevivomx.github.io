@@ -36,6 +36,12 @@ MARCAS = D["marcas_mL"]["valor"]                 # p. ej. 25, 50 … 200
 NUMEROS = D["numeros_mL"]["valor"]
 RI = R - PARED
 FRENTE = math.radians(-90)
+ALTO_ARENA = 0.0065                              # ≈ 20 g asentados
+Z_AR = FONDO + 0.0006 + ALTO_ARENA               # superficie de la arena
+R_AR = RI - 0.0006
+# el vidrio no vela la arena (en la captura se veía gris): baja su opacidad donde la cámara mira el sedimento
+bpy.data.materials.remove(M["vidrio"])            # mismo nombre de material en el .glb
+M["vidrio"] = v.sobre_sedimento("vidrio_claro", R_AR, FONDO, Z_AR, hx="D6EAF7", alfa=0.26, alfa_sed=0.05, tipo="vidrio")
 
 EXT = [(0.0, 0.0), (R - 0.0070, 0.0), (R - 0.0030, 0.0008), (R - 0.0008, 0.0030), (R, 0.0065), (R, ALTO - 0.0075),
        (R + 0.0006, ALTO - 0.0035), (R + 0.0020, ALTO - 0.0008), (R + 0.0024, ALTO)]
@@ -67,7 +73,7 @@ def hacer_contenido():
     liq = c.unir([v.molde_interior("liquido", INT, M["agua"])], "vaso_liquido")
     liq.visible_shadow = False
     c.parte(liq, "vaso_liquido", None, piv=(0, 0, FONDO))
-    ar = c.unir([v.monticulo("arena", INT, 0.0065, M["arena"], holgura=0.0006)], "vaso_arena")
+    ar = c.unir([v.monticulo("arena", INT, ALTO_ARENA, M["arena"], holgura=0.0006)], "vaso_arena")
     c.parte(ar, "vaso_arena", None, piv=(0, 0, FONDO))
     sal = c.unir([v.monticulo("sal", INT, 0.0016, M["sal"], semilla=11, holgura=0.0009)], "vaso_sal")
     c.parte(sal, "vaso_sal", None, piv=(0, 0, FONDO))
@@ -81,7 +87,9 @@ raiz, heroe, cuenta = c.armar("vaso")
 mesa = c.mesa()
 
 # pose de revisión: 150 mL de agua con arena asentada (el líquido completo y la sal no se renderizan)
-nivel = v.molde_interior("nivel_150", INT, M["agua"], z_hasta=v.altura_de(INT, 150))
+# el agua va de la arena hacia arriba y, como el vidrio, se aclara donde la cámara ve la arena: se ve ocre, no gris
+M["agua_arena"] = v.sobre_sedimento("agua_sobre_arena", R_AR, FONDO, Z_AR)
+nivel = v.molde_sobre("nivel_150", INT, M["agua_arena"], Z_AR, v.altura_de(INT, 150))
 for n in ("vaso_liquido", "vaso_sal"):
     P[n].hide_render = True
 vista = [P["vaso_cuerpo"]]

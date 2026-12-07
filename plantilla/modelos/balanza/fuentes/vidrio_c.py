@@ -187,6 +187,68 @@ def monticulo(nombre, interior, alto, mat, semilla=3, lados=40, holgura=0.0004):
     return ob
 
 
+# ---------------------------------------------------------------- agua y vidrio sobre un sedimento (capturas de revisión)
+def _hacia_sedimento(nt, r, z0, z1):
+    """Socket 0/1: 1 donde el rayo de la cámara que pasa por el punto pintado entra al cilindro del sedimento
+    (eje en x = y = 0, radio r, de z0 a z1). Cámara por encima (o casi de frente): Incoming.z > 0."""
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    sp, si = nt.nodes.new("ShaderNodeSeparateXYZ"), nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(geo.outputs["Position"], sp.inputs[0])
+    nt.links.new(geo.outputs["Incoming"], si.inputs[0])
+
+    def mate(op, a, b=None):
+        n = nt.nodes.new("ShaderNodeMath")
+        n.operation = op
+        for k, x in enumerate((a, b)):
+            if x is None:
+                continue
+            if isinstance(x, (int, float)):
+                n.inputs[k].default_value = x
+            else:
+                nt.links.new(x, n.inputs[k])
+        return n.outputs[0]
+
+    px, py, pz = (sp.outputs[e] for e in "XYZ")
+    ix, iy = si.outputs["X"], si.outputs["Y"]
+    iz = mate("MAXIMUM", si.outputs["Z"], 1e-4)
+    # el rayo es P − t·I (t > 0 se aleja de la cámara). Tramo dentro del cilindro infinito: t1..t2
+    a = mate("MAXIMUM", mate("ADD", mate("MULTIPLY", ix, ix), mate("MULTIPLY", iy, iy)), 1e-8)
+    b = mate("ADD", mate("MULTIPLY", px, ix), mate("MULTIPLY", py, iy))
+    cc = mate("SUBTRACT", mate("ADD", mate("MULTIPLY", px, px), mate("MULTIPLY", py, py)), r * r)
+    disc = mate("SUBTRACT", mate("MULTIPLY", b, b), mate("MULTIPLY", a, cc))
+    raiz = mate("SQRT", mate("MAXIMUM", disc, 0.0))
+    t1, t2 = mate("DIVIDE", mate("SUBTRACT", b, raiz), a), mate("DIVIDE", mate("ADD", b, raiz), a)
+    # tramo entre las dos alturas: ta..tb
+    ta, tb = mate("DIVIDE", mate("SUBTRACT", pz, z1), iz), mate("DIVIDE", mate("SUBTRACT", pz, z0), iz)
+    ini, fin = mate("MAXIMUM", t1, ta), mate("MINIMUM", t2, tb)
+    return mate("MULTIPLY", mate("MULTIPLY", mate("GREATER_THAN", disc, 0.0), mate("LESS_THAN", ini, fin)), mate("GREATER_THAN", fin, 1e-5)), mate
+
+
+def sobre_sedimento(nombre, r, z0, z1, hx="8CC4EC", alfa=0.60, alfa_sed=0.14, tipo="liquido"):
+    """Agua (o vidrio) que NO agrisa lo asentado: donde la cámara ve el sedimento a través de esta superficie, su
+    opacidad baja a `alfa_sed`. Sin esto, el azul del agua y el velo del vidrio sobre arena ocre dan gris (colores
+    casi complementarios). El agua va con `molde_sobre` (del sedimento hacia arriba, sin fondo).
+    Regla equivalente para la página: el sedimento se dibuja con su color, apenas teñido por el líquido."""
+    m, nt = c.npr._nuevo(nombre)
+    col = c.npr.rampa_pintada(nt, tuple(c.npr.lin(hx)), papel=0.0, borde=0.7)
+    dentro, mate = _hacia_sedimento(nt, r, z0, z1)
+    a = mate("ADD", alfa, mate("MULTIPLY", dentro, alfa_sed - alfa))
+    m["hex"] = hx
+    return c._extras(c.npr._salida(m, col, alfa=a), tipo, hx)
+
+
+def molde_sobre(nombre, interior, mat, z_desde, z_hasta, holgura=0.00025, lados=48):
+    """Líquido de `z_desde` (la superficie del sedimento) a `z_hasta`: pared y tapa, sin fondo."""
+    pts = [(radio_en(interior, z_desde) - holgura, z_desde)]
+    for r, z in interior[1:]:
+        if z_desde < z < z_hasta and r > holgura:
+            pts.append((r - holgura, z))
+    pts += [(max(radio_en(interior, z_hasta) - holgura, 0.0), z_hasta), (0.0, z_hasta)]
+    ob = c.torneado(nombre, pts, lados, mat, abajo=False, arriba=False)
+    ob.visible_shadow = False
+    return ob
+
+
 def marca(p):
     """Punto invisible para encuadrar un acercamiento."""
     me = bpy.data.meshes.new("marca")
@@ -202,6 +264,6 @@ def materiales_vidrio(M):
     M["vidrio"] = c.vidrio("vidrio_claro", "D6EAF7", alfa=0.26)
     M["agua"] = c.vidrio("agua", "8CC4EC", alfa=0.60)
     M["agua"]["cv_tipo"] = "liquido"
-    M["arena"] = c.toon("arena", "B5874A", papel=1.0, giro_sombra=0.03, sat_sombra=1.0, sombra=0.7)
+    M["arena"] = c.toon("arena", "B5874A", papel=1.0, giro_sombra=0.03, sat_sombra=1.0, sombra=0.82)
     M["sal"] = c.toon("sal", "F4F2EC", papel=0.4, giro_sombra=0.05, sat_sombra=1.0, sombra=0.82)
     return M
