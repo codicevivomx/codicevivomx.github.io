@@ -28,7 +28,7 @@
     { "id": "gas_suelto_s", "unidad": "s", "formula": "segundos con gas > 0 y encendido == false", "nota": "gas sin quemar acumulado; baja 1 s por cada 2 s con la llave cerrada" },
     { "id": "tipo_de_flama", "formula": "apagada si no encendido; «luminosa» si aire < 0.25; «azul» si 0.25 ≤ aire ≤ 0.85; si aire > 0.85: «calada» (retroceso) cuando gas < 0.4, «sopla» (se entrecorta) cuando gas ≥ 0.4" },
     { "id": "altura_flama", "formula": "0.35 + 0.65 × gas (factor de escala de la flama visible)" },
-    { "id": "temperatura_en_sonda", "unidad": "°C", "formula": "azul: sube de ≈ 300 dentro del cono interno a ≈ 1200–1500 justo arriba de su punta (≈ 32 mm × altura_flama) y baja hacia la punta de la flama; luminosa: bastante menor y deja hollín", "nota": "valores de referencia con fuente en datos.json; la curva entre ellos es ilustrativa" },
+    { "id": "temperatura_en_sonda", "unidad": "°C", "formula": "azul: sube de ≈ 300 dentro del cono interno a ≈ 1200–1500 justo arriba de su punta (≈ 27 mm × altura_flama) y baja hacia la punta de la flama; luminosa: bastante menor y deja hollín", "nota": "valores de referencia con fuente en datos.json; la curva entre ellos es ilustrativa" },
     { "id": "tubo_caliente", "formula": "verdadero desde 20 s de flama y hasta 120 s después de apagar; con flama calada, desde 3 s" }
   ],
 
@@ -61,9 +61,9 @@
     { "nodo": "mechero_collarin", "tipo": "girar", "eje_three": "y (vertical, local)", "pivote": "eje del tubo", "rango": "rotation.y de 0 (cerrado) a +π/2 (abierto: las ventanas quedan sobre los orificios del frente y de atrás)", "topes": "0° y 90° (el real gira libre; se limita a un cuarto de vuelta para que cerrado y abierto sean claros)", "nota": "en el .glb va cerrado" },
     { "nodo": "mechero_flama_azul", "tipo": "escalar y ondular", "eje_three": "y (alto) y x, z (ancho)", "pivote": "boca del tubo", "rango": "scale.y = altura_flama; visible solo con flama azul; temblor suave de ± 3 %", "nota": "con «sopla»: se despega 5–10 mm de la boca y parpadea" },
     { "nodo": "mechero_flama_cono", "tipo": "escalar", "eje_three": "y", "pivote": "boca del tubo", "rango": "scale.y = altura_flama × (0.6 + 0.4 × aire): con más aire el cono se acorta y se afila", "nota": "visible solo con flama azul" },
-    { "nodo": "mechero_flama_amarilla", "tipo": "escalar y ondular", "eje_three": "y", "pivote": "boca del tubo", "rango": "scale.y = altura_flama; visible con aire < 0.25; ondula lento (± 8 %) y se ladea", "nota": "entre 0.15 y 0.35 de aire se funde con la azul (punta amarilla sobre base azul)" },
-    { "nodo": "flama calada", "tipo": "aparece", "rango": "flama pequeña dentro del tubo, a la altura de las ventanas del collarín (y ≈ 0.045); el tubo se pone al rojo de abajo arriba", "nota": "no hay pieza: el kit la dibuja reutilizando mechero_flama_cono a escala 0.35 y cambiando el color del tubo" },
-    { "nodo": "mechero_manguera", "tipo": "deslizar", "eje_three": "x", "rango": "position.x de 0.019 (puesta) a 0.045 (floja, a medio entrar)", "topes": "el tope de la entrada de gas", "nota": "solo se mueve la punta en la versión simple; la manguera es rígida en el modelo" },
+    { "nodo": "mechero_flama_amarilla", "tipo": "escalar y ondular", "eje_three": "y", "pivote": "boca del tubo", "rango": "scale.y = altura_flama; visible con aire < 0.25; mide 150 mm a escala 1 (más alta que la azul, de 62 mm); ondula lento (± 8 %) y serpentea", "nota": "entre 0.15 y 0.35 de aire se funde con la azul (punta amarilla sobre base azul)" },
+    { "nodo": "flama calada", "tipo": "aparece", "rango": "flama pequeña dentro del tubo, a la altura de las ventanas del collarín (y ≈ 0.057); el tubo se pone al rojo de abajo arriba", "nota": "no hay pieza: el kit la dibuja reutilizando mechero_flama_cono a escala 0.35 y cambiando el color del tubo" },
+    { "nodo": "mechero_manguera", "tipo": "deslizar", "eje_three": "x", "rango": "position.x de 0.0205 (puesta) a 0.046 (floja, a medio entrar)", "topes": "el tope de la entrada de gas", "nota": "solo se mueve la punta en la versión simple; la manguera es rígida en el modelo" },
     { "nodo": "cerillo (kit)", "tipo": "arrastrar", "rango": "libre sobre la mesa; «en la boca» = a menos de 15 mm de (0, 0.142, 0)" }
   ],
 
@@ -125,7 +125,7 @@
     "lecturas_reales": [
       { "zona": "punta del cono interno (lo más caliente)", "temperatura_C": "1200 a 1500, según la fuente y el gas", "fuente": "Flinn (1500 °C) y ASU (≈ 1200 °C)" },
       { "zona": "dentro del cono interno", "temperatura_C": "300 a 350", "fuente": "Flinn" },
-      { "dato": "Consumo del modelo de referencia con gas LP: 0.55 pies cúbicos por hora (1,342 BTU)", "fuente": "Thomas Scientific (fragmento, por confirmar)" }
+      { "dato": "Consumo del modelo de referencia con gas LP: 0.55 pies cúbicos por hora (1,342 BTU)", "fuente": "Humboldt Mfg., ficha del H-5835" }
     ]
   },
 
@@ -164,7 +164,7 @@
   },
 
   "fuentes": {
-    "datos": "../modelos/mechero/datos.json (medidas de nivel «fragmento», por confirmar; flama, encendido y seguridad leídos en manuales UAEH, UABC, U. de Chile, Flinn, ASU)",
-    "pendientes": ["Abrir y confirmar las fichas de Thomas y Fisher (altura, tubo, oliva, materiales).", "Medir un mechero de la escuela: base, tubo interior, collarín y tipo de ventanas; anotar si es de gas LP o natural y si la llave de la mesa es de palanca.", "Decidir cerillo o encendedor largo según lo que use la escuela.", "Fotos reales de las dos flamas."]
+    "datos": "../modelos/mechero/datos.json (altura, tubo, entrada de gas y materiales leídos en la ficha de Humboldt; base y largo del tubo sin publicar; flama, encendido y seguridad leídos en manuales UAEH, UABC, U. de Chile, Flinn, ASU)",
+    "pendientes": ["Medir un mechero de la escuela: base, tubo interior, collarín y tipo de ventanas; anotar si es de gas LP o natural y si la llave de la mesa es de palanca.", "Decidir cerillo o encendedor largo según lo que use la escuela.", "Fotos reales de las dos flamas."]
   }
 }

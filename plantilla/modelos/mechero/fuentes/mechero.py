@@ -29,11 +29,12 @@ c.iniciar()
 M = c.M
 
 
-def flama(nombre, hx, alfa):
+def flama(nombre, hx, alfa, fuerza=1.0):
     """Flama: emisión plana translúcida. Tipo nuevo para el kit («flama»: aditiva y animada); hoy npr.js la pinta opaca."""
     m, nt = npr._nuevo(nombre)
     em = nt.nodes.new("ShaderNodeEmission")
     em.inputs["Color"].default_value = (*npr.lin(hx), 1)
+    em.inputs["Strength"].default_value = fuerza
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
     mz = nt.nodes.new("ShaderNodeMixShader")
     mz.inputs[0].default_value = alfa
@@ -49,21 +50,23 @@ def flama(nombre, hx, alfa):
     return c._extras(m, "flama", hx)
 
 
-M["manguera"] = c.toon("latex_ambar", "C98A3A", papel=0.0)
+M["manguera"] = c.toon("latex_ambar", "D2A662", papel=0.0, giro_sombra=0.04, sat_sombra=1.05, sombra=0.66)   # hule látex de laboratorio
 M["laton"] = c.toon("laton", "C9A227", papel=0.0)
-M["flama_azul"] = flama("flama_azul", "5FA8FF", 0.42)
-M["flama_cono"] = flama("flama_cono", "8FF0E0", 0.85)
-M["flama_amarilla"] = flama("flama_amarilla", "FFC83D", 0.8)
+M["flama_azul"] = flama("flama_azul", "4F8DFF", 0.34)
+M["flama_cono"] = flama("flama_cono", "B4FFF4", 0.95, fuerza=1.5)
+M["flama_cono_filo"] = flama("flama_cono_filo", "2E6BE6", 0.55)
+M["flama_amarilla"] = flama("flama_amarilla", "FFAE2B", 0.80, fuerza=1.25)
+M["flama_nucleo"] = flama("flama_nucleo", "FFF2A6", 0.95, fuerza=1.7)
 
 # ---------------------------------------------------------------- medidas
 ALTO = 0.137                  # dato (fragmento)
 R_TUBO, RI_TUBO = 0.0055, 0.0045          # Ø 11 mm (dato) y Ø interior 9 mm (estimado)
-R_BASE = 0.040                # estimado
-Z_CUBO = 0.034                # tapa del cubo de la base: ahí asientan el tubo y el collarín
-Z_OLIVA = 0.0245
+R_BASE = 0.045                # estimado (Ø 90 mm): base ancha y pedestal alto, como los mecheros escolares
+Z_CUBO = 0.046                # tapa del cubo de la base: ahí asientan el tubo y el collarín
+Z_OLIVA = 0.0300
 R_OLIVA = 0.00395             # Ø 7.9 mm (dato)
 COL = (Z_CUBO + 0.0004, Z_CUBO + 0.0204)          # collarín: 20 mm
-VENT = (0.0392, 0.0512)       # ventanas del collarín y orificios de aire del tubo (z)
+VENT = (Z_CUBO + 0.0052, Z_CUBO + 0.0172)       # ventanas del collarín y orificios de aire del tubo (z)
 MEDIO = math.radians(35)      # medio ancho angular de cada ventana
 LLAVE = Vector((0.200, 0.230, 0.0))               # llave del gas de la mesa
 Z_SALIDA = 0.055
@@ -90,24 +93,24 @@ def oliva_estriada(nombre, largo, mat, dientes=4, d0=0.0):
 
 # ---------------------------------------------------------------- base, entrada de gas y boquilla
 def hacer_base():
-    perfil = [(0.0, 0.0), (R_BASE - 0.0015, 0.0), (R_BASE, 0.0015), (R_BASE, 0.0038), (0.0375, 0.0066), (0.0250, 0.0102), (0.0135, 0.0136),
-              (0.0098, 0.0162), (0.0085, 0.0195), (0.0085, Z_CUBO - 0.0008), (0.0077, Z_CUBO), (0.0, Z_CUBO)]
+    perfil = [(0.0, 0.0), (R_BASE - 0.0015, 0.0), (R_BASE, 0.0015), (R_BASE, 0.0042), (R_BASE - 0.0030, 0.0072), (0.0280, 0.0118), (0.0165, 0.0160),
+              (0.0120, 0.0200), (0.0100, 0.0250), (0.0095, Z_CUBO - 0.0010), (0.0087, Z_CUBO), (0.0, Z_CUBO)]
     b = c.torneado("base", perfil, 64, M["metal"], abajo=False, arriba=False)
     # tres nervios bajos en el domo (silueta y agarre): la base no es un plato liso
     nervios = []
     for k in range(3):
         a = math.radians(90 + 120 * k)
         d = Vector((math.cos(a), math.sin(a), 0))
-        nervios.append(c.tubo(f"nervio_{k}", [d * 0.0105 + Vector((0, 0, 0.0150)), d * 0.022 + Vector((0, 0, 0.0108)), d * 0.036 + Vector((0, 0, 0.0066))],
-                              [0.0024, 0.0026, 0.0022], M["metal"], lados=10))
-    gas = c.grabado("txt_gas", "GAS LP", 0.0042, Matrix.Translation((0, -0.0305, 0.0090)) @ Matrix.Rotation(math.radians(16), 4, "X"), M["grabado_negro"])
+        nervios.append(c.tubo(f"nervio_{k}", [d * 0.0125 + Vector((0, 0, 0.0185)), d * 0.026 + Vector((0, 0, 0.0124)), d * 0.041 + Vector((0, 0, 0.0074))],
+                              [0.0026, 0.0028, 0.0023], M["metal"], lados=10))
+    gas = c.grabado("txt_gas", "GAS LP", 0.0044, Matrix.Translation((0, -0.0345, 0.0101)) @ Matrix.Rotation(math.radians(18), 4, "X"), M["grabado_negro"])
     base = c.unir([b] + nervios + [gas], "mechero_base")
     c.parte(base, "mechero_base", 0.0011)
 
     ol = oliva_estriada("oliva", 0.0375, M["acero"])
-    ol.matrix_world = c.hacia((1, 0, 0), (0.0086, 0, Z_OLIVA))
+    ol.matrix_world = c.hacia((1, 0, 0), (0.0100, 0, Z_OLIVA))
     ol = c.unir([ol], "mechero_entrada_gas")
-    c.parte(ol, "mechero_entrada_gas", 0.0006, piv=(0.0086, 0, Z_OLIVA))
+    c.parte(ol, "mechero_entrada_gas", 0.0006, piv=(0.0100, 0, Z_OLIVA))
 
     # boquilla (esprea): pieza de latón con su orificio, dentro del arranque del tubo
     esp = c.torneado("esprea", [(0.0, Z_CUBO + 0.0001), (0.0030, Z_CUBO + 0.0001), (0.0030, Z_CUBO + 0.0040), (0.0019, Z_CUBO + 0.0056),
@@ -181,7 +184,7 @@ def manga_ventanas(nombre, ri, ro, z0, z1, ventanas, mat, na=72):
 
 
 def hacer_collarin():
-    ri, ro = R_TUBO + 0.0004, R_TUBO + 0.0024
+    ri, ro = R_TUBO + 0.0004, R_TUBO + 0.0038
     # cerrado en el .glb: las ventanas quedan a los lados (±X), a 90° de los orificios del tubo (frente y atrás)
     manga = manga_ventanas("collarin", ri, ro, COL[0], COL[1], [(0.0, MEDIO, *VENT), (math.pi, MEDIO, *VENT)], M["acero"])
     # dos cordones moleteados (arriba y abajo) para agarrarlo
@@ -194,25 +197,40 @@ def hacer_collarin():
 
 
 # ---------------------------------------------------------------- flamas (origen en la boca del tubo)
+def gota(nombre, perfil, mat, lados=32):
+    """Sólido de revolución con el perfil suavizado (silueta de gota, sin quiebres)."""
+    pts = c.catmull([(r, h, 0) for r, h in perfil], 5)
+    return c.torneado(nombre, [(max(p.x, 0.0), p.y) for p in pts], lados, M[mat], abajo=False, arriba=False)
+
+
+def ondular(ob, alto, ladeo, ondas, fase=0.0):
+    """Lengua de fuego: se ladea y serpentea más hacia la punta (la base sigue centrada en la boca)."""
+    for v in ob.data.vertices:
+        t = max(0.0, v.co.z / alto)
+        v.co.x += ladeo * (0.55 * t * t + 0.75 * math.sin(t * ondas + fase) * t ** 1.3)
+        v.co.y += ladeo * 0.45 * math.sin(t * ondas * 0.8 + 1.3 + fase) * t ** 1.3
+
+
 def hacer_flamas():
     z = ALTO + 0.0002
-    defs = {
-        "mechero_flama_azul": ("flama_azul", [(0.0046, 0.0), (0.0062, 0.006), (0.0075, 0.018), (0.0072, 0.035), (0.0052, 0.055), (0.0025, 0.072), (0.0, 0.082)], 0.0),
-        "mechero_flama_cono": ("flama_cono", [(0.0040, 0.0004), (0.0038, 0.008), (0.0029, 0.018), (0.0014, 0.027), (0.0, 0.032)], 0.0),
-        "mechero_flama_amarilla": ("flama_amarilla", [(0.0046, 0.0), (0.0078, 0.008), (0.0105, 0.028), (0.0098, 0.055), (0.0066, 0.085), (0.0029, 0.108), (0.0, 0.122)], 0.0045),
-    }
-    for nombre, (mat, perfil, ladeo) in defs.items():
-        fino = []                                             # perfil suavizado (silueta de gota, sin quiebres)
-        pts = c.catmull([(r, h, 0) for r, h in perfil], 4)
-        fino = [(max(p.x, 0.0), p.y) for p in pts]
-        ob = c.torneado(nombre, fino, 32, M[mat], abajo=False, arriba=False)
-        alto = perfil[-1][1]
-        for v in ob.data.vertices:                            # la luminosa se ladea y ondula un poco (no es un cono perfecto)
-            t = v.co.z / alto
-            v.co.x += ladeo * t * t + ladeo * 0.35 * math.sin(t * 7.0) * t
-            v.co.y += ladeo * 0.3 * math.sin(t * 5.0 + 1.0) * t
-        ob.matrix_world = Matrix.Translation((0, 0, z))
-        f = c.unir([ob], nombre)
+    rb = RI_TUBO + 0.0001
+    # AZUL (con aire): corta y recta; cono externo tenue y cono interno brillante, bien marcado
+    azul = gota("fa", [(rb, 0.0), (rb + 0.0016, 0.005), (rb + 0.0026, 0.015), (rb + 0.0020, 0.030), (rb * 0.72, 0.045), (rb * 0.30, 0.056), (0.0, 0.062)], "flama_azul")
+    cono = gota("fc", [(rb - 0.0006, 0.0004), (rb - 0.0008, 0.006), (rb * 0.66, 0.014), (rb * 0.30, 0.022), (0.0, 0.027)], "flama_cono")
+    filo = gota("fcf", [(rb - 0.0002, 0.0002), (rb - 0.0004, 0.006), (rb * 0.75, 0.0148), (rb * 0.36, 0.0234), (0.0, 0.0290)], "flama_cono_filo")
+    # AMARILLA (sin aire): alta, ondulada y luminosa; núcleo claro dentro de la lengua naranja
+    ALT = 0.150
+    ama = gota("fy", [(rb, 0.0), (rb + 0.0030, 0.008), (rb + 0.0068, 0.030), (rb + 0.0072, 0.060), (rb + 0.0048, 0.095), (rb * 0.62, 0.125), (rb * 0.22, 0.142), (0.0, ALT)],
+               "flama_amarilla", lados=36)
+    nuc = gota("fyn", [(rb - 0.0010, 0.0006), (rb + 0.0008, 0.010), (rb + 0.0030, 0.032), (rb + 0.0030, 0.058), (rb * 0.72, 0.086), (rb * 0.26, 0.104), (0.0, 0.114)],
+               "flama_nucleo", lados=28)
+    for o in (ama, nuc):
+        ondular(o, ALT, 0.0085, 8.5)
+    grupos = {"mechero_flama_azul": [azul], "mechero_flama_cono": [cono, filo], "mechero_flama_amarilla": [ama, nuc]}
+    for nombre, obs in grupos.items():
+        for o in obs:
+            o.matrix_world = Matrix.Translation((0, 0, z))
+        f = c.unir(obs, nombre)
         f.visible_shadow = False
         c.parte(f, nombre, None, piv=(0, 0, z))
         c.colgar_de(f, c.PARTES["mechero_canon"])
@@ -221,7 +239,7 @@ def hacer_flamas():
 # ---------------------------------------------------------------- manguera hueca (entra en las dos olivas)
 def hacer_manguera():
     ro, ri = 0.0064, 0.0045
-    ctrl = [(0.019, 0.0, Z_OLIVA), (0.052, 0.0, Z_OLIVA), (0.088, 0.004, 0.0150), (0.120, 0.030, 0.0070), (0.150, 0.075, 0.0066),
+    ctrl = [(0.0205, 0.0, Z_OLIVA), (0.054, 0.0, Z_OLIVA), (0.090, 0.004, 0.0170), (0.120, 0.030, 0.0070), (0.150, 0.075, 0.0066),
             (0.180, 0.118, 0.0120), (0.195, 0.148, 0.0320), (LLAVE.x, 0.166, 0.0480), (LLAVE.x, 0.178, Z_SALIDA - 0.0005),
             (LLAVE.x, 0.186, Z_SALIDA), (LLAVE.x, 0.2105, Z_SALIDA)]
     pasos = 7
@@ -271,7 +289,7 @@ hacer_manguera()
 hacer_llave()
 
 P = c.PARTES
-c.choques(permitidos=[("mechero_flama_azul", "mechero_flama_amarilla"), ("mechero_flama_cono", "mechero_flama_amarilla"),
+c.choques(permitidos=[("mechero_flama_azul", "mechero_flama_amarilla"), ("mechero_flama_cono", "mechero_flama_amarilla"), ("mechero_flama_azul", "mechero_flama_cono"),
                       ("mechero_base", "mechero_esprea"), ("mechero_base", "mechero_entrada_gas")])
 raiz, heroe, cuenta = c.armar("mechero")
 mesa = c.mesa()
@@ -301,13 +319,13 @@ pose(90, 90, FLAMAS[:2])
 c.render(heroe, os.path.join(CAPTURAS, "isometrico.jpg"), 1300, c.revision.DIR_TALLER)
 c.render(heroe, os.path.join(CAPTURAS, "isometrico-400.jpg"), 400, c.revision.DIR_TALLER)
 c.render(cuerpo + [P["mechero_flama_azul"]], os.path.join(CAPTURAS, "frente.jpg"), 700, (0.0, -1.0, 0.10))
-c.render([P["mechero_collarin"], marca((0.05, 0, 0.012)), marca((-0.02, 0, 0.07))], os.path.join(CAPTURAS, "cerca-collarin-abierto.jpg"), 1100, (0.25, -1.0, 0.30))
+c.render([P["mechero_collarin"], marca((0.055, 0, 0.020)), marca((-0.022, 0, 0.085))], os.path.join(CAPTURAS, "cerca-collarin-abierto.jpg"), 1100, (0.25, -1.0, 0.30))
 c.render([P["mechero_flama_azul"], marca((0, 0, 0.125))], os.path.join(CAPTURAS, "cerca-flama-azul.jpg"), 500, (0.0, -1.0, 0.05))
 c.render([P["mechero_llave_gas"], P["mechero_llave_palanca"]], os.path.join(CAPTURAS, "cerca-llave-abierta.jpg"), 800, (0.8, -1.0, 0.7))
 # flama luminosa: collarín cerrado
 pose(0, 90, FLAMAS[2:])
 c.render(cuerpo + [P["mechero_flama_amarilla"]], os.path.join(CAPTURAS, "frente-flama-amarilla.jpg"), 700, (0.0, -1.0, 0.10))
-c.render([P["mechero_collarin"], marca((0.05, 0, 0.012)), marca((-0.02, 0, 0.07))], os.path.join(CAPTURAS, "cerca-collarin-cerrado.jpg"), 1100, (0.25, -1.0, 0.30))
+c.render([P["mechero_collarin"], marca((0.055, 0, 0.020)), marca((-0.022, 0, 0.085))], os.path.join(CAPTURAS, "cerca-collarin-cerrado.jpg"), 1100, (0.25, -1.0, 0.30))
 # apagado (estado del .glb): collarín cerrado, llave cerrada; para la silueta y la portada, sin flama
 pose(0, 0, ())
 c.render(heroe, os.path.join(CAPTURAS, "apagado.jpg"), 1100, (0.45, -1.0, 0.55))
