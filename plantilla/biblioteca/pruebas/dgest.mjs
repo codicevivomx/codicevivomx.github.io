@@ -25,15 +25,15 @@ const llano_ = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/[\
 const NOMBRE = { "en desarrollo": ["en desarrollo", "en desarrollo"], "en diseño": ["en diseño", "en diseño"], planeado: ["planeada", "planeadas"] };
 function espera_(c) {
   const pieza = (id) => c.piezas.find((p) => p.id === id);
-  const estadoDe = (x) => !x.piezas.length ? "sin pieza" : x.piezas.some((r) => pieza(r.id)?.estado === "listo") ? "cubierto" : "en camino";
+  const estadoDe = (x) => !x.piezas.length ? "sin pieza" : x.piezas.some((r) => r.tipo === "principal" && pieza(r.id)?.estado === "listo") ? "cubierto" : "en camino";
   const hoy = { cubierto: 0, "en camino": 0, "sin pieza": 0 }; todos.forEach((x) => hoy[estadoDe(x)]++);
   const conPieza = hoy.cubierto + hoy["en camino"], N = todos.length;
   const enCamino = c.piezas.filter((p) => p.estado !== "listo"), listas = c.piezas.filter((p) => p.estado === "listo" && p.ruta);
   const estados = Object.keys(NOMBRE), etapas = [["Hoy", hoy.cubierto, hoy["en camino"], hoy["sin pieza"]]];
   const cuenta = estados.map((e) => [enCamino.filter((p) => p.estado === e).length, e]).filter(([n]) => n);
-  cuenta.forEach(([n, e], i) => { const hasta = ["listo", ...estados.slice(0, estados.indexOf(e) + 1)], cub = todos.filter((x) => x.piezas.some((r) => hasta.includes(pieza(r.id)?.estado))).length;
+  cuenta.forEach(([n, e], i) => { const hasta = ["listo", ...estados.slice(0, estados.indexOf(e) + 1)], cub = todos.filter((x) => x.piezas.some((r) => r.tipo === "principal" && hasta.includes(pieza(r.id)?.estado))).length;
     etapas.push([`${i ? "Y con" : "Con"} ${n === 1 ? "la pieza" : `las ${n} piezas`} ${NOMBRE[e][n === 1 ? 0 : 1]} ya ${n === 1 ? "lista" : "listas"}`, cub, conPieza - cub, N - conPieza]); });
-  return { hoy, conPieza, enCamino, listas, etapas, desglose: enLista(cuenta.map(([n, e]) => `${n} ${NOMBRE[e][n === 1 ? 0 : 1]}`)),
+  return { hoy, conPieza, enCamino, listas, etapas, soloApoyo: todos.filter((x) => x.piezas.length && !x.piezas.some((r) => r.tipo === "principal")).map((x) => x.id), desglose: enLista(cuenta.map(([n, e]) => `${n} ${NOMBRE[e][n === 1 ? 0 : 1]}`)),
     conDiseno: enCamino.filter((p) => p.diseno), sinDiseno: enCamino.filter((p) => !p.diseno),
     pda: todos.reduce((s, x) => s + x.procesos.length, 0), pdaExp: todos.reduce((s, x) => s + x.procesos.filter((p) => /experiment/i.test(p.texto)).length, 0) };
 }
@@ -58,7 +58,7 @@ revisa(CON.every((p) => Array.isArray(p.diseno.reutiliza) && p.diseno.reutiliza.
     `estados según lo hecho: en desarrollo, lo que ya tiene modelo (${cuenta("en desarrollo")}); en diseño, lo que tiene ficha (${cuenta("en diseño")}; el calorímetro de lata, entre ellas); planeado, ${cuenta("planeado")}`);
   const om = cat.materias.map((m) => m.nombre), k = (p) => [(p.estado !== "listo") * 1, om.indexOf(p.materia), cat.estados.indexOf(p.estado)];
   revisa(cat.piezas.every((p, i) => !i || k(cat.piezas[i - 1]).join() <= k(p).join()), "el catálogo va en orden: lo listo, y luego por materia: en desarrollo, en diseño, planeado"); }
-revisa(E.hoy["sin pieza"] === 0 && E.conPieza === todos.length && todos.length === 31 && E.hoy.cubierto === 3, `los ${todos.length} contenidos tienen al menos una pieza en el catálogo (${E.hoy.cubierto} cubierto, ${E.hoy["en camino"]} en camino, ${E.hoy["sin pieza"]} sin pieza)`);
+revisa(E.hoy["sin pieza"] === 0 && E.conPieza === todos.length && todos.length === 31 && E.hoy.cubierto === 2 && E.soloApoyo.join() === "fis-7,fis-10,qui-4,qui-6,qui-8,qui-12" && todos.find((x) => x.id === "fis-2").piezas.some((r) => r.id === "balanza" && r.tipo === "apoyo"), `los ${todos.length} contenidos tienen al menos una pieza en el catálogo (${E.hoy.cubierto} cubiertos: solo cuenta una pieza principal lista; fis-2, con la balanza de apoyo, sigue en camino; ${E.hoy["en camino"]} en camino, ${E.hoy["sin pieza"]} sin pieza)`);
 
 // fichas docentes en borrador: toda pieza con ficha de diseño la tiene, con la misma estructura que la ficha del microscopio.
 // Viven en maestros/borradores.json, fuera del catálogo: solo las carga maestros/borrador.html
@@ -164,8 +164,8 @@ async function numeros(c, e, donde) {
     `${donde}alineación: «${e.conPieza} de ${N} contenidos cubiertos o en camino» (${e.hoy.cubierto} · ${e.hoy["en camino"]} · ${e.hoy["sin pieza"]})`);
   revisa(await tabla("#d-materias") === JSON.stringify([...cur.materias.map((m) => { const con = m.contenidos.filter((x) => x.piezas.length).length; return [`${m.nombre} · ${m.grado}.°`, String(m.contenidos.length), String(con), String(m.contenidos.length - con)]; }), ["Total", String(N), String(e.conPieza), String(e.hoy["sin pieza"])]]),
     `${donde}tabla por materia, con su total`);
-  revisa(await tabla("#d-etapas") === JSON.stringify(e.etapas.map((r) => r.map(String))) && e.etapas.at(-1)[1] === e.conPieza && e.etapas.every((r, i) => !i || r[1] >= e.etapas[i - 1][1])
-    && await txt("#d-plan-resumen") === `De ${e.hoy.cubierto} a ${e.conPieza} de ${N} contenidos cubiertos, conforme las piezas queden listas.` && await js("[...document.querySelectorAll('#d-etapas tbody tr')].every(r => [...r.querySelectorAll('td')].reduce((s, c) => s + +c.textContent, 0) === " + N + ")"),
+  revisa(await tabla("#d-etapas") === JSON.stringify(e.etapas.map((r) => r.map(String))) && e.etapas.at(-1)[1] === e.conPieza - e.soloApoyo.length && e.etapas.every((r, i) => !i || r[1] >= e.etapas[i - 1][1])
+    && await txt("#d-plan-resumen") === `De ${e.hoy.cubierto} a ${e.conPieza - e.soloApoyo.length} de ${N} contenidos cubiertos, conforme las piezas queden listas.` + (e.soloApoyo.length ? ` ${e.soloApoyo.length === 1 ? "Otro solo tiene piezas de apoyo: le falta" : `Otros ${e.soloApoyo.length} solo tienen piezas de apoyo: les falta`} una pieza principal.` : "") && await js("[...document.querySelectorAll('#d-etapas tbody tr')].every(r => [...r.querySelectorAll('td')].reduce((s, c) => s + +c.textContent, 0) === " + N + ")"),
     `${donde}plan por etapas, según el estado de las piezas: ${e.etapas.map((r) => r[1]).join(" → ")} contenidos cubiertos (cada renglón suma ${N})`);
   revisa(await txt("#d-camino-titulo") === `En camino: ${pl(e.enCamino.length, "pieza", "piezas")} del catálogo. Sin ficha de diseño todavía: ${e.sinDiseno.length}` && await js("JSON.stringify([...document.querySelectorAll('#d-camino li')].map(l => [l.querySelector('.dg-pieza').textContent.trim(), l.querySelector('.dg-menor').textContent.trim()]))")
     === JSON.stringify(e.sinDiseno.map((p) => [p.titulo, `${p.materia} · ${p.grado}.° · ${NOMBRE[p.estado][0]}${p.mes ? " · " + p.mes : ""} · contenido de la p. ${p.sep.pagina}`])),

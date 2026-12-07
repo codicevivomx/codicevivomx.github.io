@@ -1,7 +1,7 @@
 // Mapa curricular: arma la página desde ../curriculo.json (los Contenidos y procesos oficiales, con página, y sus
 // relaciones con las piezas) y ../catalogo.json (las piezas y su estado). Nada se escribe aquí a mano:
-//   · estado de cada contenido: «cubierto» si alguna de sus piezas está lista, «en camino» si tiene piezas pero
-//     ninguna lista, «sin pieza» si no tiene;
+//   · estado de cada contenido: «cubierto» si una de sus piezas principales está lista (las de apoyo se muestran,
+//     pero no cuentan), «en camino» si tiene piezas pero ninguna principal lista, «sin pieza» si no tiene;
 //   · resumen: «X de Y contenidos cubiertos o en camino», contado de esos estados;
 //   · cada contenido lleva su página, sus piezas (con la frase de cómo) y, plegados, sus procesos de desarrollo de
 //     aprendizaje; el proceso que una pieza atiende de forma directa lo dice.
@@ -11,8 +11,8 @@ const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const llano = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const ESTADO = {
-  cubierto: { texto: "Cubierto", uno: "cubierto", varios: "cubiertos", que: "ya hay una pieza lista que lo trabaja." },
-  "en camino": { texto: "En camino", uno: "en camino", varios: "en camino", que: "hay piezas en desarrollo, en diseño o planeadas." },
+  cubierto: { texto: "Cubierto", uno: "cubierto", varios: "cubiertos", que: "ya hay una pieza principal lista que lo trabaja." },
+  "en camino": { texto: "En camino", uno: "en camino", varios: "en camino", que: "tiene piezas, pero ninguna principal lista todavía." },
   "sin pieza": { texto: "Sin pieza", uno: "sin pieza", varios: "sin pieza", que: "todavía no hay pieza para este contenido." },
 };
 const PIEZA = { listo: "lista", "en desarrollo": "en desarrollo", "en diseño": "en diseño", planeado: "planeada" };
@@ -21,7 +21,7 @@ const clave = (e) => e.replace(" ", "-");
 try {
   const [cur, cat] = await Promise.all(["../curriculo.json", "../catalogo.json"].map(async (u) => (await fetch(u)).json()));
   const pieza = (id) => cat.piezas.find((p) => p.id === id);
-  const estadoDe = (c) => !c.piezas.length ? "sin pieza" : c.piezas.some((r) => pieza(r.id)?.estado === "listo") ? "cubierto" : "en camino";
+  const estadoDe = (c) => !c.piezas.length ? "sin pieza" : c.piezas.some((r) => r.tipo === "principal" && pieza(r.id)?.estado === "listo") ? "cubierto" : "en camino";
   const todos = cur.materias.flatMap((m) => m.contenidos);
   const cuenta = (lista) => Object.fromEntries(Object.keys(ESTADO).map((e) => [e, lista.filter((c) => estadoDe(c) === e).length]));
   const total = cuenta(todos), conPieza = total.cubierto + total["en camino"];
