@@ -1,3 +1,22 @@
+/* tema.css — núcleo de los instrumentos de Códice Vivo (lo usan el microscopio, la Biblioteca y los que sigan):
+   fuente, paleta base (crema, papel, tinta, añil y grana), variables comunes y los estilos A/B.
+   Cada instrumento enlaza este archivo y en su propio CSS deja solo lo suyo. */
+/* Instrument Sans (OFL, fuentes/OFL-instrument-sans.txt): fuente variable local, pesos 400-700, subconjunto latino */
+@font-face { font-family: "Instrument Sans"; src: url("fuentes/instrument-sans.woff2") format("woff2"); font-weight: 400 700;
+  font-style: normal; font-display: swap; }
+:root {
+  --crema: #f3f0e8; --papel: #fffdf8; --tinta: #1c2333; --tinta-2: #525a6b; --tinta-3: #858b97;
+  --anil: #24365e; --anil-osc: #1a2846; --anil-suave: #e3e8f2;
+  --linea: rgba(28, 35, 51, .12); --panel: rgba(255, 253, 248, .88);
+  --coral: #a8323e; --coral-osc: #8a2632; --coral-suave: #f3dfe1; /* grana: solo guía y avisos */
+  --sombra: 0 1px 2px rgba(35, 37, 43, .08), 0 8px 24px rgba(35, 37, 43, .10);
+  --ui: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --arriba: max(12px, env(safe-area-inset-top));
+  --abajo: max(12px, env(safe-area-inset-bottom));
+}
+* { box-sizing: border-box; }
+html, body { background: var(--crema); color: var(--tinta); font-family: var(--ui); }
+
 /* Dos estilos para comparar: A · laboratorio claro, B · instrumento oscuro.
    Se eligen con el selector «Estilo» (o #a / #b en la dirección). Sobrescriben la paleta base. */
 .tema-sel { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; background: rgba(127,127,127,.14); pointer-events: auto; }
