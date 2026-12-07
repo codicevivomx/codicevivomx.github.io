@@ -1,0 +1,293 @@
+{
+  "esquema": 1,
+  "id": "circuito",
+  "nombre": "Circuito sencillo de pilas, interruptor y foco",
+  "nombre_corto": "Circuito",
+  "que_mide": "No mide: es lo que se mide con el multímetro. Muestra por dónde pasa la corriente y, con los electrodos, qué disolución conduce.",
+  "modelo": {
+    "glb": "../modelos/circuito/circuito.glb",
+    "portada": "../modelos/circuito/portada.webp",
+    "raiz": "circuito",
+    "prefijo": "circuito_",
+    "investigacion": "../modelos/circuito/datos.json",
+    "referencia": "Pilas AA Energizer E91 · portapilas Keystone 2462 · foco #14 (2.47 V, 0.30 A, E10) · portafoco tipo Rapid 41-0070 · interruptor de navaja PASCO EM-8815 · caimanes Adafruit 1008. Sin marca en el modelo.",
+    "colocacion": "en fila sobre la mesa (x de three.js): pilas en x = −0.110, interruptor en x = 0, foco en x = 0.090, todos en z = −0.020; caimanes sueltos al frente (z = 0.040) y electrodos acostados atrás (z = −0.125)",
+    "se_usa_con": ["multimetro", "vaso"],
+    "materiales_nuevos": { "luz": "material «filamento» del nodo circuito_foco_luz: apagado es ocre (A8793A); la página lo vuelve emisivo y le pone un halo según la corriente" }
+  },
+
+  "sep": {
+    "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6 (SEP, 2024)",
+    "url": "https://educacionbasica.sep.gob.mx/wp-content/uploads/2024/06/Programa_Sintetico_Fase_6.pdf",
+    "campo": "Saberes y Pensamiento Científico",
+    "tomado_de": "plantilla/biblioteca/curriculo.json (rama biblioteca/catalogo): textos oficiales sin cambios",
+    "contenidos": [
+      {
+        "id": "fis-8", "materia": "Física", "grado": 2, "pagina": 67, "relacion": "principal",
+        "contenido": "Interacciones de la electricidad y el magnetismo.",
+        "procesos": [
+          { "n": 1, "pagina": 67, "texto": "Experimenta e interpreta algunas manifestaciones y aplicaciones de la electricidad e identifica los cuidados que requiere su uso al revisar protocolos de seguridad.", "como": "Se arma el circuito en serie, se abre y se cierra, y se ve por dónde pasa la corriente; se revisan los cuidados: solo pilas." }
+        ]
+      },
+      {
+        "id": "qui-8", "materia": "Química", "grado": 3, "pagina": 71, "relacion": "principal",
+        "contenido": "Los compuestos iónicos y moleculares: propiedades y estructura, así como su importancia en diferentes ámbitos.",
+        "procesos": [
+          { "n": 1, "pagina": 71, "texto": "Experimenta y diferencia los compuestos iónicos y moleculares, a partir de las propiedades identificadas en actividades experimentales; elabora conclusiones, inferencias y predicciones con base en la evidencia obtenida.", "como": "Se meten los electrodos al vaso con agua destilada, agua con azúcar y agua con sal: solo la sal (iónica) deja pasar corriente de verdad." }
+        ]
+      }
+    ],
+    "no_atiende": "Magnetismo, luz ni ondas electromagnéticas (procesos 2 a 4 de fis-8); formación y estructura de los compuestos (procesos 2 y 3 de qui-8).",
+    "diseno": "docs/propuestas/multimetro.md (carril B, rama biblioteca/catalogo)"
+  },
+
+  "constantes": {
+    "voltaje_por_pila_V": { "valor": 1.5, "fuente": "datasheet Energizer E91 (leído): «1.5 volts» nominal", "nota": "una pila nueva sin carga suele dar un poco más: medirla", "verificar": true },
+    "resistencia_interna_por_pila_ohm": { "valor": [0.15, 0.30], "usar": 0.225, "fuente": "datasheet Energizer E91 (leído): «150 to 300 milliohms (fresh)»" },
+    "foco_nominal": { "V": 2.47, "A": 0.30, "fuente": "Norman Lamps, foco #14 (leído)" },
+    "foco_en_caliente_ohm": { "valor": 8.2, "nota": "calculado: 2.47 V ÷ 0.30 A; se usa como resistencia fija del foco encendido", "verificar": true },
+    "foco_en_frio_ohm": { "valor": 1.0, "nota": "valor de ejemplo: no hay fuente para el #14. OpenStax da para un faro de tungsteno 0.350 Ω en frío y 4.8 Ω encendido (unas 14 veces)", "verificar": true },
+    "cable_ohm": { "valor": 0.02, "nota": "38 cm de cobre calibre 22: valor de ejemplo, casi cero", "verificar": true },
+    "conductividad_S_por_m": {
+      "agua_destilada": { "valor": [0.000005, 0.0001], "fuente": "Wikipedia «Conductivity (electrolytic)» (leído): «often between 0.05 and 1 μS/cm»" },
+      "agua_de_la_llave": { "valor": [0.02, 0.08], "fuente": "ídem: «Typical drinking water is in the range of 200–800 μS/cm.»" },
+      "agua_de_mar": { "valor": 5, "fuente": "ídem: «about 50 mS/cm»" },
+      "agua_con_sal_escolar": { "valor": 5, "nota": "se usa el valor del agua de mar (≈ 35 g de sal por litro); una cucharada en un vaso es más concentrada: no encontrado", "verificar": true },
+      "agua_con_azucar": { "valor": "la misma del agua con que se preparó", "nota": "el azúcar no aporta iones (LibreTexts, leído)" }
+    },
+    "electrodos": { "separacion_m": 0.030, "ancho_m": 0.008, "largo_que_cuelga_m": 0.065, "nota": "medidas del modelo (estimadas)" }
+  },
+
+  "terminales": {
+    "nota": "Puntos donde muerde un caimán o toca una punta. «punto» = local al nodo; «en_la_mesa» = respecto a la raíz en la pose inicial. Ejes de three.js, metros.",
+    "lista": [
+      { "id": "pilas_mas", "nombre": "Zapata + del portapilas", "nodo": "circuito_portapilas", "punto": [0.035, 0.0092, -0.0075], "en_la_mesa": [-0.075, 0.0092, -0.0275] },
+      { "id": "pilas_menos", "nombre": "Zapata − del portapilas", "nodo": "circuito_portapilas", "punto": [0.035, 0.0092, 0.0075], "en_la_mesa": [-0.075, 0.0092, -0.0125] },
+      { "id": "interruptor_a", "nombre": "Poste del lado de la bisagra", "nodo": "circuito_interruptor", "punto": [-0.012, 0.0095, 0.008], "en_la_mesa": [-0.012, 0.0095, -0.012] },
+      { "id": "interruptor_b", "nombre": "Poste del lado de la mordaza", "nodo": "circuito_interruptor", "punto": [0.009, 0.0095, 0.008], "en_la_mesa": [0.009, 0.0095, -0.012] },
+      { "id": "foco_a", "nombre": "Poste izquierdo del portafoco", "nodo": "circuito_portafoco", "punto": [-0.018, 0.0095, 0], "en_la_mesa": [0.072, 0.0095, -0.02] },
+      { "id": "foco_b", "nombre": "Poste derecho del portafoco", "nodo": "circuito_portafoco", "punto": [0.018, 0.0095, 0], "en_la_mesa": [0.108, 0.0095, -0.02] },
+      { "id": "electrodo_a", "nombre": "Orejeta del electrodo izquierdo", "nodo": "circuito_electrodos", "punto": [-0.015, 0.009, 0], "nota": "con el nodo colgado (rotation.x = 0)" },
+      { "id": "electrodo_b", "nombre": "Orejeta del electrodo derecho", "nodo": "circuito_electrodos", "punto": [0.015, 0.009, 0] }
+    ]
+  },
+
+  "grafo": {
+    "nota": "El circuito como red: cada componente une dos terminales. La página lo resuelve con lo que esté conectado en ese momento.",
+    "componentes": [
+      { "id": "pilas", "tipo": "fuente", "de": "pilas_menos", "a": "pilas_mas", "fem_V": "voltaje_por_pila_V × pilas puestas al derecho − voltaje_por_pila_V × pilas puestas al revés (0 si falta una)", "resistencia_ohm": "resistencia_interna_por_pila_ohm.usar × 2 = 0.45" },
+      { "id": "interruptor", "tipo": "interruptor", "de": "interruptor_a", "a": "interruptor_b", "resistencia_ohm": "0 si cerrado; infinita si abierto" },
+      { "id": "foco", "tipo": "resistencia", "de": "foco_a", "a": "foco_b", "resistencia_ohm": "8.2 con corriente; 1.0 al medirlo sin pila (frío); infinita si está fundido o desenroscado" },
+      { "id": "disolucion", "tipo": "resistencia", "de": "electrodo_a", "a": "electrodo_b", "resistencia_ohm": "r_disolucion; infinita con los electrodos fuera del líquido" },
+      { "id": "cable_rojo", "tipo": "cable", "extremos": ["circuito_caiman_1", "circuito_caiman_2"], "resistencia_ohm": "0.02; infinita si es el cable roto del reto" },
+      { "id": "cable_negro", "tipo": "cable", "extremos": ["circuito_caiman_3", "circuito_caiman_4"], "resistencia_ohm": "0.02" },
+      { "id": "cable_amarillo", "tipo": "cable", "extremos": ["circuito_caiman_5", "circuito_caiman_6"], "resistencia_ohm": "0.02" }
+    ],
+    "armado_en_serie": [
+      { "cable": "cable_rojo", "de": "pilas_mas", "a": "interruptor_a" },
+      { "cable": "cable_amarillo", "de": "interruptor_b", "a": "foco_a" },
+      { "cable": "cable_negro", "de": "foco_b", "a": "pilas_menos" }
+    ],
+    "armado_de_conductividad": [
+      { "cable": "cable_rojo", "de": "pilas_mas", "a": "electrodo_a" },
+      { "cable": "cable_amarillo", "de": "electrodo_b", "a": "foco_a" },
+      { "cable": "cable_negro", "de": "foco_b", "a": "pilas_menos" }
+    ],
+    "medir_corriente_sin_desarmar": "Con el interruptor abierto, las puntas del multímetro sobre interruptor_a e interruptor_b lo dejan en serie: ocupa el lugar de la navaja."
+  },
+
+  "variables": [
+    { "id": "navaja", "nombre": "Ángulo de la navaja", "unidad": "rad", "min": 0, "max": 1.5708, "paso": 0.01, "inicial": 1.0472, "encaja": [0] },
+    { "id": "pila_1", "nombre": "Pila 1", "tipo": "estado", "valores": ["puesta", "al_reves", "fuera"], "inicial": "puesta" },
+    { "id": "pila_2", "nombre": "Pila 2", "tipo": "estado", "valores": ["puesta", "al_reves", "fuera"], "inicial": "puesta" },
+    { "id": "foco_vueltas", "nombre": "Vueltas que se ha aflojado el foco", "unidad": "vueltas", "min": 0, "max": 4, "paso": 0.25, "inicial": 0 },
+    { "id": "caiman_1 … caiman_6", "nombre": "Dónde muerde cada caimán", "tipo": "estado", "valores": ["suelto", "una terminal (su id)"], "inicial": "suelto" },
+    { "id": "electrodos", "nombre": "Electrodos", "tipo": "estado", "valores": ["en_la_mesa", "en_el_vaso"], "inicial": "en_la_mesa" },
+    { "id": "disolucion", "nombre": "Qué hay en el vaso", "tipo": "estado", "valores": ["vacio", "agua_destilada", "agua_de_la_llave", "agua_con_azucar", "agua_con_sal"], "inicial": "vacio" },
+    { "id": "volumen_mL", "nombre": "Líquido en el vaso", "unidad": "mL", "min": 0, "max": 250, "inicial": 0 },
+    { "id": "falla", "nombre": "Falla escondida (reto)", "tipo": "estado", "valores": ["ninguna", "pila_gastada", "cable_roto", "foco_fundido"], "inicial": "ninguna" }
+  ],
+
+  "derivadas": [
+    { "id": "interruptor", "formula": "cerrado si navaja ≤ 0.26 rad (la cuchilla ya entró en la mordaza); abierto si no", "verificar": true },
+    { "id": "fem", "unidad": "V", "formula": "grafo.componentes.pilas.fem_V → 3.0 con las dos al derecho; 0 con una al revés o faltante" },
+    { "id": "completo", "formula": "hay un camino cerrado pila → cables → interruptor → foco → pila (cada caimán en su terminal)" },
+    { "id": "corriente", "unidad": "A", "formula": "si completo y interruptor == cerrado: fem ÷ (0.45 + 8.2 + suma de cables + resistencia de lo que esté en serie); si no, 0", "nota": "3.0 ÷ (0.45 + 8.2 + 0.06) = 0.344 A", "verificar": true },
+    { "id": "v_foco", "unidad": "V", "formula": "corriente × 8.2", "nota": "≈ 2.82 V: más que los 2.47 V nominales (brilla de más y dura menos)", "verificar": true },
+    { "id": "v_pilas", "unidad": "V", "formula": "fem − corriente × 0.45", "nota": "3.00 V con el interruptor abierto; ≈ 2.85 V con el foco prendido", "verificar": true },
+    { "id": "potencial_de_cada_terminal", "formula": "resolver la red del grafo (ley de Ohm en cada componente y la misma corriente en toda la serie); pilas_menos = 0 V" },
+    { "id": "brillo", "formula": "(corriente ÷ 0.30)², entre 0 y 1.3; por debajo de 0.15 A el filamento no se ve brillar", "nota": "ilustrativo", "verificar": true },
+    { "id": "foco_prendido", "formula": "brillo > 0.25 y foco_vueltas < 0.25 y falla ≠ foco_fundido" },
+    { "id": "profundidad_mojada", "unidad": "m", "formula": "altura del líquido en el vaso (vaso.json → nivel_por_volumen) − 0.025, entre 0 y 0.065", "nota": "los electrodos colgados terminan 25 mm arriba del fondo exterior del vaso" },
+    { "id": "r_disolucion", "unidad": "Ω", "formula": "0.030 ÷ (conductividad × 0.008 × profundidad_mojada)", "nota": "modelo de dos placas enfrentadas; no cuenta las burbujas ni la polarización de los electrodos. Con 150 mL (≈ 3 cm mojados): agua con sal ≈ 25 Ω, de la llave ≈ 1500 a 6000 Ω, destilada ≈ 1 a 25 MΩ", "verificar": true },
+    { "id": "corriente_con_disolucion", "unidad": "A", "formula": "fem ÷ (0.45 + r_disolucion + resistencia del foco)", "nota": "agua con sal: ≈ 0.09 a 0.11 A (el foco apenas se tibia o no se ve: usar el multímetro en A⎓ 200m); de la llave: ≈ 0.5 a 2 mA; destilada: microamperes", "verificar": true },
+    { "id": "conduce", "formula": "corriente_con_disolucion > 0.005 A → «conduce»; entre 0.0001 y 0.005 → «conduce muy poco»; menor → «no conduce»" },
+    { "id": "pila_gastada", "formula": "si falla == pila_gastada: fem = 2.2 V y resistencia interna = 6 Ω → corriente ≈ 0.15 A, v_pilas cae a ≈ 1.3 V al cerrar y el foco no brilla", "nota": "valores ilustrativos", "verificar": true }
+  ],
+
+  "partes": [
+    { "nodo": "circuito_portapilas", "nombre": "Portapilas", "para_que": "Sostiene dos pilas en serie: juntas dan 3 V.", "como": "Los caimanes muerden sus dos zapatas, marcadas + y −.", "error": "Unir las dos zapatas con un solo cable: corto circuito." },
+    { "nodo": "circuito_pila_1", "nombre": "Pila AA", "para_que": "Empuja la corriente: es la fuente del circuito (1.5 V).", "como": "El lado plano (−) va contra el resorte.", "error": "Ponerla al revés: las dos pilas se anulan y no hay voltaje." },
+    { "nodo": "circuito_pila_2", "nombre": "Pila AA", "para_que": "Con la otra pila suma 3 V.", "como": "Va volteada respecto a la primera, como marca el portapilas.", "error": "Mezclar una pila nueva con una gastada." },
+    { "nodo": "circuito_interruptor", "nombre": "Interruptor de navaja", "para_que": "Abre y cierra el camino de la corriente.", "como": "Los cables van a sus dos postes.", "error": "Conectar los dos cables al mismo poste: nunca abre." },
+    { "nodo": "circuito_navaja", "nombre": "Navaja", "para_que": "Al bajarla une los dos lados del interruptor.", "como": "Muévela por el mango aislante. Arriba mientras conectas.", "error": "Armar el circuito con la navaja abajo." },
+    { "nodo": "circuito_portafoco", "nombre": "Portafoco", "para_que": "Sostiene el foco y lo une a los cables.", "como": "Un cable en cada poste.", "error": "Dejar el foco flojo: no hace contacto." },
+    { "nodo": "circuito_foco", "nombre": "Foco", "para_que": "Avisa que pasa corriente: su filamento se calienta y brilla.", "como": "Enróscalo hasta que tope. Es de 2.5 V.", "error": "Conectarlo a más pilas de las que aguanta: se funde." },
+    { "nodo": "circuito_foco_luz", "nombre": "Filamento", "para_que": "Es el alambre finísimo que brilla.", "como": "Míralo: si está roto, el foco está fundido.", "error": "Creer que el foco sirve sin revisar el filamento." },
+    { "nodo": "circuito_caiman_1", "nombre": "Cables con caimanes", "para_que": "Unen las piezas del circuito.", "como": "Aprieta el caimán y muerde el metal de la terminal.", "error": "Morder el plástico, o dejar que dos caimanes se toquen." },
+    { "nodo": "circuito_electrodos", "nombre": "Electrodos", "para_que": "Meten el circuito dentro del líquido para ver si conduce.", "como": "Cuélgalos del borde del vaso, sin que se toquen entre sí.", "error": "No enjuagarlos entre una disolución y otra." }
+  ],
+
+  "controles": [
+    { "id": "navaja", "nodo": "circuito_navaja", "variable": "navaja", "gesto": "arrastrar el mango hacia abajo o hacia arriba", "alternativo": "botón «Cerrar / Abrir» o barra espaciadora", "sonido": "clic metálico al entrar en la mordaza", "vibra_ms": 20 },
+    { "id": "caimanes", "nodo": "circuito_caiman_1 … circuito_caiman_6", "variable": "caiman_n", "gesto": "arrastrar el caimán hasta una terminal (se pega al acercarlo)", "alternativo": "tocar el caimán y luego la terminal; botón «Armar en serie»", "sonido": "pinza", "vibra_ms": 10 },
+    { "id": "pilas", "nodo": "circuito_pila_1, circuito_pila_2", "variable": "pila_1, pila_2", "gesto": "jalar la pila hacia arriba; tocarla dos veces en el aire para voltearla", "alternativo": "botones «Quitar / Poner» y «Voltear»", "sonido": "resorte", "vibra_ms": 10 },
+    { "id": "foco", "nodo": "circuito_foco", "variable": "foco_vueltas", "gesto": "girar el bulbo con dos dedos o arrastrar en círculo", "alternativo": "botón «Aflojar / Apretar»", "sonido": "rosca" },
+    { "id": "electrodos", "nodo": "circuito_electrodos", "variable": "electrodos", "gesto": "arrastrarlos al borde del vaso", "alternativo": "botón «Electrodos al vaso / a la mesa»", "sonido": "plástico sobre vidrio" }
+  ],
+
+  "movimientos": [
+    { "nodo": "circuito_navaja", "tipo": "girar", "eje_three": "z", "pivote": "eje de la bisagra (−0.012, 0.012, −0.020 en la mesa)", "rango": "rotation.z = navaja: 0 (cerrada, cuchilla horizontal dentro de la mordaza) a 1.5708; el .glb sale en 1.0472 (60°, abierta)", "topes": "0 (asienta en la mordaza) y 1.5708", "encajes": "0, con un clic; hace contacto por debajo de 0.26 rad", "verificar": true },
+    { "nodo": "circuito_foco", "tipo": "girar y subir", "eje_three": "y", "pivote": "eje del foco, en la boca del casquillo", "rango": "rotation.y = foco_vueltas × 6.2832; position.y sube 0.00181 m por vuelta (paso de la rosca E10); a las 4 vueltas sale y se puede levantar", "topes": "0 vueltas = apretado; pierde contacto desde ¼ de vuelta" },
+    { "nodo": "circuito_foco_luz", "tipo": "encender", "rango": "color del filamento de A8793A (apagado) a FFF6C8 (encendido) según brillo; halo cálido (FFE08A) de radio ≈ 10 mm × brillo, centrado en el bulbo (0.090, 0.0248, −0.020 en la mesa)", "nota": "material de tipo «luz» (nuevo). En las capturas, el halo y el filamento vivo son objetos de pose" },
+    { "nodo": "circuito_pila_1", "tipo": "quitar y poner", "eje_three": "y", "pivote": "centro de la pila", "rango": "sale subiendo ≥ 16 mm; al revés = rotation.y + 3.1416", "topes": "descansa 0.4 mm sobre el piso del portapilas", "nota": "en el .glb el + de la pila 1 apunta a +x; la pila 2 ya trae su malla volteada (+ hacia −x)" },
+    { "nodo": "circuito_pila_2", "tipo": "quitar y poner", "eje_three": "y", "pivote": "centro de la pila", "rango": "igual que la pila 1" },
+    { "nodo": "circuito_caiman_1 … circuito_caiman_6", "tipo": "arrastrar y orientar", "pivote": "donde muerde la mordaza", "rango": "libre sobre la mesa (y = 0.0047 acostado); al morder: position = punto de la terminal, retirado 1.7 mm (poste) o 2.7 mm (zapata) para no atravesar el metal; rotation.y lo orienta (su +x local apunta a la terminal)", "inicial": "sueltos en fila al frente (z = 0.040), rotation.y = 1.5708", "cable_sale_de": "punto local (−0.0318, 0, 0)" },
+    { "nodo": "cables (no están en el .glb)", "tipo": "dibujar", "rango": "tres curvas de 0.381 m, Ø 3.2 mm, acostadas en la mesa: caimán 1 ↔ 2 (rojo B3261E), 3 ↔ 4 (negro 2B2D33), 5 ↔ 6 (amarillo E8B923). Con corriente, la página puede iluminar el tramo", "nota": "largo real: Adafruit 1008 (leído)" },
+    { "nodo": "circuito_electrodos", "tipo": "colocar", "eje_three": "x", "pivote": "centro de la cara de abajo del puente", "rango": "acostado en la mesa: rotation.x = −1.5708 y position = (0, 0.0062, −0.125). Colgado: rotation.x = 0 y position = centro del vaso en x y z, y = 0.0902 (el borde del vaso está a 0.090)", "topes": "los topes del puente abrazan el borde por fuera (Ø 68 mm)", "nota": "las láminas quedan a ± 15 mm del eje y bajan 65 mm; el pico del vaso debe quedar a un lado" }
+  ],
+
+  "guia": [
+    { "id": "partes", "texto": "Reconoce las pilas, el interruptor, el foco y los cables.", "apunta": "circuito_portapilas", "se_cumple": "recorrido de partes visto" },
+    { "id": "abrir", "texto": "Deja la navaja arriba: se arma con el circuito abierto.", "apunta": "circuito_navaja", "se_cumple": "interruptor == abierto" },
+    { "id": "rojo", "texto": "Cable rojo: de la zapata + de las pilas a un poste del interruptor.", "apunta": "circuito_caiman_1", "se_cumple": "cable_rojo une pilas_mas con interruptor_a" },
+    { "id": "amarillo", "texto": "Cable amarillo: del otro poste del interruptor a un poste del foco.", "apunta": "circuito_caiman_5", "se_cumple": "cable_amarillo une interruptor_b con foco_a" },
+    { "id": "negro", "texto": "Cable negro: del otro poste del foco a la zapata − de las pilas.", "apunta": "circuito_caiman_3", "se_cumple": "completo" },
+    { "id": "cerrar", "texto": "Baja la navaja: el foco prende.", "apunta": "circuito_navaja", "se_cumple": "foco_prendido" },
+    { "id": "camino", "texto": "Abre y cierra. ¿Por dónde pasa la corriente cuando el foco prende?", "apunta": "circuito_foco", "se_cumple": "elige: por todo el camino cerrado, de las pilas al foco y de regreso", "pide_respuesta": true },
+    { "id": "medir", "texto": "Mide el voltaje y la corriente con el multímetro (ver su guía).", "apunta": "circuito_portafoco", "se_cumple": "multimetro: pasos medir_v y medir_a cumplidos" },
+    { "id": "electrodos", "texto": "Abre, y cambia el interruptor por los electrodos colgados del vaso.", "apunta": "circuito_electrodos", "se_cumple": "armado de conductividad y electrodos == en_el_vaso" },
+    { "id": "probar", "texto": "Prueba agua destilada, agua con azúcar y agua con sal. Enjuaga entre una y otra.", "apunta": "circuito_electrodos", "se_cumple": "las tres disoluciones probadas, con la corriente anotada" },
+    { "id": "concluir", "texto": "¿Cuál de los dos, la sal o el azúcar, es un compuesto iónico?", "apunta": "circuito_electrodos", "se_cumple": "elige: la sal, porque su disolución conduce", "pide_respuesta": true },
+    { "id": "guardar", "texto": "Abre, saca una pila, seca los electrodos y guarda.", "apunta": "circuito_pila_1", "se_cumple": "interruptor == abierto y una pila fuera" }
+  ],
+
+  "cuidado": {
+    "antes": [
+      { "texto": "Manos y mesa secas.", "se_cumple": "revisado" },
+      { "texto": "Cables sin partes peladas y caimanes con su funda.", "se_cumple": "revisado" },
+      { "texto": "Navaja arriba mientras conectas.", "se_cumple": "interruptor == abierto" }
+    ],
+    "despues": [
+      { "texto": "Abre el interruptor y saca una pila.", "se_cumple": "una pila fuera" },
+      { "texto": "Enjuaga y seca los electrodos.", "se_cumple": "secos" },
+      { "texto": "Guarda los cables sin nudos.", "se_cumple": "guardado" }
+    ],
+    "seguridad": [
+      "Solo pilas. Nunca conectes este circuito al contacto de la pared: ahí hay 127 V.",
+      "No unas las dos zapatas de las pilas con un cable: se calientan.",
+      "No pruebes las disoluciones con la boca ni metas los dedos al vaso con el circuito cerrado.",
+      "Si una pila se calienta o escurre, avisa a tu maestra o maestro."
+    ],
+    "fuentes": "127 V~ y no introducir objetos en los contactos: PROFECO, Revista del Consumidor, sept. 2023 (leído). Lo demás son cuidados usuales de laboratorio escolar, sin cita: falta el protocolo de la escuela."
+  },
+
+  "errores": [
+    { "id": "corto_en_las_pilas", "cuando": "un mismo cable une pilas_mas con pilas_menos", "consecuencia": "El cable y las pilas se ponen rojizos (se calientan) y el foco no prende: toda la corriente se va por el atajo.", "sonido": "zumbido", "vibra_ms": 80, "se_corrige": "Quitar ese cable de inmediato." },
+    { "id": "circuito_abierto", "cuando": "se baja la navaja y no completo", "consecuencia": "El foco no prende; el tramo sin conectar parpadea en la vista del camino.", "se_corrige": "Revisar que cada caimán muerda su terminal." },
+    { "id": "pila_al_reves", "cuando": "pila_1 == al_reves o pila_2 == al_reves", "consecuencia": "El foco no prende y el multímetro marca 0 V en las pilas: se anulan.", "se_corrige": "Voltear la pila: el lado plano contra el resorte." },
+    { "id": "foco_flojo", "cuando": "foco_vueltas ≥ 0.25 con el circuito cerrado", "consecuencia": "El foco parpadea y se apaga.", "se_corrige": "Enroscarlo hasta el tope." },
+    { "id": "armar_cerrado", "cuando": "se conecta el último caimán con interruptor == cerrado", "consecuencia": "Chispa chica en el caimán y el foco prende de golpe: aviso «conecta con la navaja arriba».", "sonido": "chasquido", "se_corrige": "Abrir antes de conectar." },
+    { "id": "caimanes_juntos", "cuando": "dos caimanes de cables distintos muerden la misma terminal sin querer o se tocan", "consecuencia": "La corriente brinca un tramo: el foco prende aunque el interruptor esté abierto, o no prende nunca.", "se_corrige": "Separarlos." },
+    { "id": "electrodos_tocandose", "cuando": "un caimán une electrodo_a con electrodo_b", "consecuencia": "El foco prende con cualquier líquido: la prueba no sirve.", "se_corrige": "Un cable en cada orejeta." },
+    { "id": "no_enjuagar", "cuando": "se pasa de agua con sal a otra disolución sin enjuagar los electrodos", "consecuencia": "La siguiente disolución «conduce» un poco: quedó sal en las láminas.", "se_corrige": "Enjuagar con agua destilada y secar." },
+    { "id": "azucar_con_agua_de_la_llave", "cuando": "disolucion == agua_con_azucar preparada con agua de la llave", "consecuencia": "El multímetro marca uno o dos miliamperes: los pone el agua, no el azúcar.", "se_corrige": "Comparar contra el agua sola, o usar agua destilada.", "verificar": true }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "foco_prendido, corriente", "como_se_lee": "El foco prendido dice que el camino está completo. Cuánta corriente pasa lo dice el multímetro." },
+    "vistas": { "dibujo": "el camino de la corriente iluminado por tramos, de + a −, según esté abierto o cerrado; en el vaso, iones moviéndose (sal) o moléculas quietas (azúcar)", "real": "fotos propias del circuito de la escuela, abierto y cerrado, y de la prueba con las tres disoluciones (pendiente)" },
+    "lecturas_esperadas": {
+      "nota": "Calculadas con los valores nominales (3.0 V, 0.45 Ω de las pilas, foco de 8.2 Ω). La ficha de diseño exige medirlas en el laboratorio: ninguna se publica sin confirmar.",
+      "tabla": [
+        { "que": "Voltaje de las pilas, interruptor abierto", "puntas": ["pilas_mas", "pilas_menos"], "perilla": "V⎓ 20", "pantalla": "3.00", "unidad": "V", "verificar": true },
+        { "que": "Voltaje de las pilas, foco prendido", "puntas": ["pilas_mas", "pilas_menos"], "perilla": "V⎓ 20", "pantalla": "2.85", "unidad": "V", "verificar": true },
+        { "que": "Voltaje del foco prendido", "puntas": ["foco_a", "foco_b"], "perilla": "V⎓ 20", "pantalla": "2.82", "unidad": "V", "verificar": true },
+        { "que": "Voltaje del foco, interruptor abierto", "puntas": ["foco_a", "foco_b"], "perilla": "V⎓ 20", "pantalla": "0.00", "unidad": "V", "verificar": true },
+        { "que": "Voltaje entre los postes del interruptor abierto", "puntas": ["interruptor_a", "interruptor_b"], "perilla": "V⎓ 20", "pantalla": "3.00", "unidad": "V", "nota": "todo el voltaje queda en el hueco", "verificar": true },
+        { "que": "Mismo voltaje en una escala chica", "puntas": ["pilas_mas", "pilas_menos"], "perilla": "V⎓ 2000m", "pantalla": "1", "unidad": "fuera de rango", "verificar": true },
+        { "que": "Corriente del circuito (multímetro en el lugar de la navaja)", "puntas": ["interruptor_a", "interruptor_b"], "perilla": "A⎓ 10A, clavija roja en 10A", "pantalla": "0.34", "unidad": "A", "nota": "≈ 0.34 A: no cabe en la escala de 200 mA", "verificar": true },
+        { "que": "La misma corriente por el borne VΩmA", "puntas": ["interruptor_a", "interruptor_b"], "perilla": "A⎓ 200m", "pantalla": "1", "unidad": "fuera de rango; el fusible de 200 mA se funde en segundos", "verificar": true },
+        { "que": "Resistencia del foco apagado y sin pila", "puntas": ["foco_a", "foco_b"], "perilla": "Ω 200", "pantalla": "01.0", "unidad": "Ω", "nota": "mucho menos que los 8.2 Ω de encendido: el filamento frío resiste menos", "verificar": true },
+        { "que": "Continuidad de un cable sano", "puntas": ["sus dos caimanes"], "perilla": "diodo y continuidad", "pantalla": "pita", "verificar": true },
+        { "que": "Continuidad de un cable roto o de un foco fundido", "puntas": ["sus dos extremos"], "perilla": "diodo y continuidad", "pantalla": "1 (sin pitido)", "verificar": true },
+        { "que": "Corriente con los electrodos en agua con sal", "puntas": ["en serie"], "perilla": "A⎓ 200m", "pantalla": "≈ 100", "unidad": "mA", "verificar": true },
+        { "que": "Corriente con los electrodos en agua de la llave", "puntas": ["en serie"], "perilla": "A⎓ 20m", "pantalla": "≈ 0.5 a 2", "unidad": "mA", "verificar": true },
+        { "que": "Corriente con los electrodos en agua destilada (sola o con azúcar)", "puntas": ["en serie"], "perilla": "A⎓ 2000µ", "pantalla": "≈ 0 a 3", "unidad": "µA", "verificar": true }
+      ]
+    },
+    "muestras": [
+      { "id": "agua_destilada", "nombre": "Agua destilada", "conduce": "no (casi nada)", "tipo": "molecular", "cita": "Pure water is an extremely poor conductor of electricity because it is only very slightly ionized", "fuente": "OpenStax, Chemistry 2e, 11.2 (leído)" },
+      { "id": "agua_de_la_llave", "nombre": "Agua de la llave", "conduce": "muy poco", "tipo": "trae sales disueltas", "fuente": "Wikipedia «Conductivity (electrolytic)» (leído): 200–800 μS/cm" },
+      { "id": "agua_con_azucar", "nombre": "Agua con azúcar (sacarosa)", "conduce": "no", "tipo": "compuesto molecular: no forma iones", "cita": "A solution of sugar in water, by contrast, is incapable of conducting a current; sugar is therefore a non-electrolyte.", "fuente": "LibreTexts, Chem1, 8.10 (leído)" },
+      { "id": "agua_con_sal", "nombre": "Agua con sal (cloruro de sodio)", "conduce": "sí", "tipo": "compuesto iónico: se separa en iones", "cita": "Solid NaCl and pure water are both non-conductive, but a solution of salt in water is readily conductive.", "fuente": "LibreTexts, Chem1, 8.10 (leído)" }
+    ],
+    "fallas_del_reto": [
+      { "id": "pila_gastada", "como_se_ve": "El foco no prende o apenas se pone rojizo.", "como_se_encuentra": "El voltaje de las pilas baja mucho al cerrar el interruptor (de ≈ 2.2 V a ≈ 1.3 V).", "valores": "derivadas.pila_gastada", "verificar": true },
+      { "id": "cable_roto", "como_se_ve": "El foco no prende.", "como_se_encuentra": "Sin pila, la continuidad de ese cable no pita. Con el circuito cerrado, entre sus dos caimanes están los 3 V completos.", "cual": "uno de los tres cables, al azar" },
+      { "id": "foco_fundido", "como_se_ve": "El foco no prende y su filamento se ve partido.", "como_se_encuentra": "Sin pila, la continuidad entre los postes del foco no pita. Con el circuito cerrado hay 3 V en el foco y 0 A.", "nodo": "circuito_foco_luz: la página lo parte u oculta la mitad" }
+    ],
+    "lecturas_reales": []
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Qué hace falta para que el foco prenda?", "opciones": ["Un solo cable de la pila al foco", "Un camino cerrado: de la pila al foco y de regreso a la pila", "Que el interruptor esté abierto"], "correcta": 1, "porque": "La corriente solo circula si el camino está completo." },
+      { "nivel": "secundaria", "pregunta": "Subes la navaja del interruptor. ¿Qué pasa?", "opciones": ["El foco brilla más", "El camino se corta y el foco se apaga", "Las pilas se cargan"], "correcta": 1, "porque": "Circuito abierto: la corriente es cero." },
+      { "nivel": "secundaria", "pregunta": "¿Cuál disolución deja pasar la corriente?", "opciones": ["Agua con azúcar", "Agua con sal", "Agua destilada"], "correcta": 1, "porque": "La sal se separa en iones, que llevan la carga por el agua." },
+      { "nivel": "secundaria", "pregunta": "El agua con azúcar no conduce. Entonces el azúcar es un compuesto:", "opciones": ["Iónico", "Molecular", "Metálico"], "correcta": 1, "porque": "Sus moléculas se disuelven enteras: no forman iones." },
+      { "nivel": "secundaria", "pregunta": "¿Por qué este experimento se hace con pilas y no con el contacto?", "opciones": ["Porque las pilas son más baratas", "Porque el contacto tiene 127 V y puede dar un choque eléctrico grave", "Porque el foco es chico"], "correcta": 1, "porque": "Con 3 V de las pilas no hay peligro de choque." },
+      { "nivel": "prepa", "pregunta": "Dos pilas de 1.5 V en serie alimentan un foco de 8.2 Ω. Sin contar pérdidas, la corriente es:", "opciones": ["0.18 A", "0.37 A", "24.6 A"], "correcta": 1, "porque": "I = V ÷ R = 3 ÷ 8.2 = 0.37 A." },
+      { "nivel": "prepa", "pregunta": "Apagado, el foco mide 1 Ω; encendido, 8 Ω. ¿Por qué?", "opciones": ["El multímetro está mal", "El filamento caliente resiste más que frío", "La pila cambia su resistencia"], "correcta": 1, "porque": "En los metales la resistencia sube con la temperatura." },
+      { "nivel": "examen", "pregunta": "En un circuito en serie, la corriente es:", "opciones": ["Mayor cerca de la pila", "La misma en todos los puntos", "Cero después del foco"], "correcta": 1, "porque": "Solo hay un camino: lo que entra a cada pieza es lo que sale." }
+    ],
+    "retos": [
+      { "id": "armar_en_serie", "nivel": "secundaria", "texto": "Arma el circuito y prende el foco sin hacer corto.", "condiciones": ["foco_prendido", "sin corto_en_las_pilas", "armado con el interruptor abierto"], "tiempo_s": 120 },
+      { "id": "encuentra_la_falla", "nivel": "secundaria", "texto": "El foco no prende: encuentra la falla con el multímetro sin quemar el fusible.", "arranque": { "falla": "al azar: pila_gastada, cable_roto o foco_fundido", "armado": "en serie y cerrado" }, "condiciones": ["decir cuál es la falla", "multimetro.fusible == sano"], "tiempo_s": 240, "usa": ["multimetro"] },
+      { "id": "ionico_o_molecular", "nivel": "secundaria", "texto": "Te dan dos polvos blancos disueltos. Di cuál es iónico y cuál molecular.", "arranque": { "disolucion": "dos vasos sin etiqueta: agua con sal y agua con azúcar, en orden al azar" }, "condiciones": ["probar los dos enjuagando en medio", "clasificar bien los dos"], "tiempo_s": 180, "usa": ["multimetro", "vaso"] },
+      { "id": "potencia", "nivel": "prepa", "texto": "Con el voltaje y la corriente del foco, calcula su potencia.", "condiciones": ["P = V · I dentro de ± 0.1 W"], "tiempo_s": 300, "usa": ["multimetro"] }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Armar un circuito en serie, abrirlo y cerrarlo, ver por dónde pasa la corriente; probar qué disolución conduce y decir cuál compuesto es iónico.",
+    "prepa": "Ley de Ohm (I = V ÷ R), resistencia interna de la pila, potencia del foco, por qué el filamento frío resiste menos; electrolitos fuertes, débiles y no electrolitos.",
+    "examen": "Circuito en serie: misma corriente en todos los puntos; V = I · R; compuestos iónicos y moleculares por su conductividad en disolución."
+  },
+
+  "ley_de_ohm": {
+    "formula": "I = V ÷ R; V = I · R; R = V ÷ I",
+    "cita": "This relationship is also called Ohm's law.",
+    "fuente": "OpenStax, College Physics 2e, 20.2 (leído)",
+    "ohmico": "The many substances for which Ohm's law holds are called ohmic.",
+    "filamento_frio": { "cita": "As we shall see in Resistance and Resistivity, resistance usually increases with temperature, and so the bulb has a lower resistance when it is first switched on", "fuente": "OpenStax, College Physics 2e, 20.2 (leído)", "para_que": "Explica por qué medir los Ω del foco apagado da menos que V ÷ I con el foco encendido." }
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "circuitos armados bien a la primera", "cortos en las pilas", "errores por tipo", "disoluciones clasificadas bien", "falla encontrada (cuál y en cuánto tiempo)", "tiempo de cada reto"] },
+
+  "fuentes": {
+    "datos": "../modelos/circuito/datos.json (pila: datasheet Energizer E91; portapilas: catálogo Keystone; foco: Norman Lamps; rosca: Wikipedia; interruptor: PASCO; cables: Adafruit vía Core Electronics; conductividad: LibreTexts, OpenStax y Wikipedia; ley de Ohm: OpenStax; 127 V~: PROFECO. Todos leídos.)",
+    "sep": "Programa Sintético de la Fase 6, pp. 67 y 71 (vía plantilla/biblioteca/curriculo.json)",
+    "diseno": "docs/propuestas/multimetro.md (carril B, rama biblioteca/catalogo)",
+    "pendientes": [
+      "Pedido al kit: material de tipo «luz» (filamento emisivo con halo) y cables flexibles dibujados entre dos nodos (caimán ↔ caimán), con un grafo de terminales para resolver el circuito.",
+      "Medir en el laboratorio TODAS las lecturas esperadas: voltajes, corriente, resistencia del foco en frío y lo que marca cada disolución.",
+      "Probar si el foco #14 alcanza a brillar con agua con sal y dos pilas AA; si no, la prueba se lee solo con el multímetro (o se cambia el foco por un led).",
+      "Leer en las piezas reales el voltaje de las pilas y los datos del foco de la escuela; medir portafoco, interruptor y caimanes (su forma aquí es estimada).",
+      "No se encontró ficha con medidas del portafoco ni del interruptor de Eisco; las cotas del portapilas Keystone se leyeron del texto del plano: confirmar.",
+      "Los electrodos no tienen modelo real de referencia: decidir con la escuela qué usan (láminas, clavos, grafito de lápiz).",
+      "Protocolo de seguridad eléctrica de la escuela, para citarlo tal cual.",
+      "Fotos reales."
+    ]
+  }
+}
