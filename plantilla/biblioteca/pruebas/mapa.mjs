@@ -41,7 +41,7 @@ revisa(todos.find((c) => c.id === "bio-5").procesos[1].texto.startsWith("Clasifi
 // ---------- 2. Relación con las piezas del catálogo ----------
 console.log("relaciones");
 const pieza = (id) => cat.piezas.find((p) => p.id === id);
-const estadoDe = (c) => !c.piezas.length ? "sin pieza" : c.piezas.some((r) => pieza(r.id)?.estado === "listo") ? "cubierto" : "en camino";
+const estadoDe = (c) => !c.piezas.length ? "sin pieza" : c.piezas.some((r) => r.tipo === "principal" && pieza(r.id)?.estado === "listo") ? "cubierto" : "en camino";
 const rels = todos.flatMap((c) => c.piezas.map((r) => ({ ...r, c })));
 revisa(todos.every((c) => Array.isArray(c.piezas)) && rels.every((r) => pieza(r.id)), "cada relación apunta a una pieza que existe en el catálogo");
 revisa(rels.every((r) => ["principal", "apoyo"].includes(r.tipo) && typeof r.como === "string" && r.como.length >= 30 && r.como.length <= 200 && r.como.endsWith(".")), "cada relación dice cómo, en una frase");
@@ -51,8 +51,8 @@ revisa(cat.piezas.every((p) => { const pr = rels.filter((r) => r.id === p.id && 
 revisa(rels.filter((r) => r.tipo === "apoyo").every((r) => r.c.contenido !== pieza(r.id).sep.contenido) && todos.every((c) => new Set(c.piezas.map((r) => r.id)).size === c.piezas.length), "los apoyos son con otros contenidos; ninguna pieza se repite en un contenido");
 revisa(rels.every((r) => (pieza(r.id).estado === "listo") === !/(ará|erá|irá|arán|erán|irán)(?![a-záéíóúñ])/.test(r.como)), "lo listo se cuenta en presente y lo que viene, en futuro");
 const cuenta = { cubierto: 0, "en camino": 0, "sin pieza": 0 }; todos.forEach((c) => cuenta[estadoDe(c)]++);
-revisa(todos.filter((c) => estadoDe(c) === "cubierto").map((c) => c.id).join() === "bio-8,fis-2,qui-2" && cuenta["en camino"] === 28 && cuenta["sin pieza"] === 0,
-  `estado calculado: ${cuenta.cubierto} cubiertos (bio-8, fis-2 y qui-2), ${cuenta["en camino"]} en camino (todos los demás) y ${cuenta["sin pieza"]} sin pieza`);
+revisa(todos.filter((c) => estadoDe(c) === "cubierto").map((c) => c.id).join() === "bio-8,qui-2" && cuenta["en camino"] === 29 && cuenta["sin pieza"] === 0,
+  `estado calculado: ${cuenta.cubierto} cubiertos (bio-8 y qui-2: solo cuenta una pieza principal lista), ${cuenta["en camino"]} en camino (todos los demás, fis-2 aunque tenga la balanza de apoyo) y ${cuenta["sin pieza"]} sin pieza`);
 const pdaTotal = todos.reduce((s, c) => s + c.procesos.length, 0), pdaAtendidos = todos.reduce((s, c) => s + new Set(c.piezas.flatMap((r) => r.procesos)).size, 0);
 
 // ---------- 3. La página mapa/ ----------
@@ -126,7 +126,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   await abrir(URL_, ancho, alto, dpr, movil);
   revisa(await js(`document.title === "Mapa curricular · ${cat.marca}" && document.querySelector('h1').textContent === 'Mapa curricular' && document.querySelector('.marca').textContent.trim() === "${cat.marca}" && document.querySelector('#m-linea').textContent === 'Saberes y Pensamiento Científico · Secundaria'`), "página del mapa, armada desde el currículo y el catálogo");
   revisa(await js("document.querySelector('#m-resumen').textContent") === `${conPieza} de ${todos.length} contenidos cubiertos o en camino` && conPieza === 31 && todos.length === 31, `resumen arriba, calculado: «${conPieza} de ${todos.length} contenidos cubiertos o en camino»`);
-  revisa(await js("document.querySelector('#m-desglose').textContent") === `3 cubiertos · 28 en camino · 0 sin pieza. De los ${pdaTotal} procesos de desarrollo de aprendizaje, las piezas atienden de forma directa ${pdaAtendidos}.` && pdaTotal === 89 && pdaAtendidos > 6 && pdaAtendidos <= pdaTotal, `desglose: 3 cubiertos · 28 en camino · 0 sin pieza; ${pdaAtendidos} de ${pdaTotal} procesos atendidos de forma directa`);
+  revisa(await js("document.querySelector('#m-desglose').textContent") === `2 cubiertos · 29 en camino · 0 sin pieza. De los ${pdaTotal} procesos de desarrollo de aprendizaje, las piezas atienden de forma directa ${pdaAtendidos}.` && pdaTotal === 89 && pdaAtendidos > 6 && pdaAtendidos <= pdaTotal, `desglose: 2 cubiertos · 29 en camino · 0 sin pieza; ${pdaAtendidos} de ${pdaTotal} procesos atendidos de forma directa`);
   revisa(await js("[...document.querySelectorAll('.mapac-leyenda li')].map(l => l.querySelector('b').textContent).join() === 'Cubierto:,En camino:,Sin pieza:' && document.querySelector('#m-fuente').textContent.includes('Programa Sintético de la Fase 6') && document.querySelector('#m-fuente').textContent.includes('pp. 63–72')"), "leyenda de los tres estados y la fuente con sus páginas (63–72)");
   revisa(await js("JSON.stringify([...document.querySelectorAll('.mapac-materia')].map(s => [s.querySelector('h2').textContent, s.querySelector('.mapac-materia-dato').textContent, s.querySelector('.mapac-materia-cuenta').textContent, s.querySelectorAll('.mapac-contenido').length]))")
     === JSON.stringify(cur.materias.map((m) => [m.nombre, `${m.grado}.° de secundaria · pp. ${m.paginas.join("–")}`, `${m.contenidos.filter((c) => estadoDe(c) !== "sin pieza").length} de ${m.contenidos.length} cubiertos o en camino`, m.contenidos.length])),

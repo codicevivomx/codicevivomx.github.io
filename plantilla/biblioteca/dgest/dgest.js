@@ -1,8 +1,8 @@
 // Presentación para la DGEST: llena la página con números calculados de ../curriculo.json (Contenidos y procesos
 // oficiales y sus relaciones con las piezas) y ../catalogo.json (las piezas, su estado y, si la tienen, su ficha de
 // diseño en «diseno»). Ningún número se escribe a mano: si cambia el catálogo, cambia la página.
-//   · estado de cada contenido, igual que en el mapa: «cubierto» si alguna de sus piezas está lista, «en camino» si
-//     tiene piezas pero ninguna lista, «sin pieza» si no tiene;
+//   · estado de cada contenido, igual que en el mapa: «cubierto» si una de sus piezas principales está lista (las de
+//     apoyo no cuentan), «en camino» si tiene piezas pero ninguna principal lista, «sin pieza» si no tiene;
 //   · etapas: hoy → con las piezas en desarrollo ya listas → con las que están en diseño → con las planeadas;
 //   · plan: las piezas en camino sin ficha de diseño van en corto; las que tienen ficha, con si el instrumento existe
 //     en el laboratorio escolar (o qué clase de actividad es), qué piezas aprovecha y qué contenidos atiende.
@@ -19,7 +19,7 @@ const REAL = { "sí": "Instrumento real de laboratorio escolar", "no": "No es un
 try {
   const [cur, cat] = await Promise.all(["../curriculo.json", "../catalogo.json"].map(async (u) => (await fetch(u)).json()));
   const pieza = (id) => cat.piezas.find((p) => p.id === id);
-  const estadoDe = (c) => !c.piezas.length ? "sin pieza" : c.piezas.some((r) => pieza(r.id)?.estado === "listo") ? "cubierto" : "en camino";
+  const estadoDe = (c) => !c.piezas.length ? "sin pieza" : c.piezas.some((r) => r.tipo === "principal" && pieza(r.id)?.estado === "listo") ? "cubierto" : "en camino";
   const todos = cur.materias.flatMap((m) => m.contenidos.map((c) => ({ ...c, materia: m.nombre, grado: m.grado })));
   const cont = (id) => todos.find((c) => c.id === id);
   const N = todos.length;
@@ -30,7 +30,7 @@ try {
 
   // etapas por estado de las piezas: cuántos contenidos tendrían una pieza lista si todas las de ese estado (y los anteriores) lo estuvieran
   const ESTADOS = (cat.estados || Object.keys(PIEZA)).filter((e) => e !== "listo");
-  const cubiertosCon = (estados) => todos.filter((c) => c.piezas.some((r) => estados.includes(pieza(r.id)?.estado))).length;
+  const cubiertosCon = (estados) => todos.filter((c) => c.piezas.some((r) => r.tipo === "principal" && estados.includes(pieza(r.id)?.estado))).length;
   const conDiseno = cat.piezas.filter((p) => p.estado !== "listo" && p.diseno), sinDiseno = cat.piezas.filter((p) => p.estado !== "listo" && !p.diseno);
   const deLab = conDiseno.filter((p) => p.tipo !== "actividad"), actividades = conDiseno.filter((p) => p.tipo === "actividad");
   const enCamino = cat.piezas.filter((p) => p.estado !== "listo");
@@ -65,7 +65,10 @@ try {
   $("#fuente").innerHTML = `Contenidos tomados de: ${esc(f.autor)}, <cite>${esc(f.documento)}</cite>, ${esc(f.edicion.toLowerCase())}. <a href="${esc(f.url)}" rel="noopener">Documento oficial (PDF)</a>.`;
 
   // 4. plan: etapas por estado, piezas en camino sin ficha de diseño (en corto) y con ficha (con su detalle)
-  $("#d-plan-resumen").textContent = `De ${hoy.cubierto} a ${conPieza} de ${N} contenidos cubiertos, conforme las piezas queden listas.`;
+  // con todo el plan listo solo se cubren los contenidos que tienen pieza principal; los que solo tienen de apoyo se dicen aparte
+  const alFinal = cubiertosCon(["listo", ...ESTADOS]), soloApoyo = conPieza - alFinal;
+  $("#d-plan-resumen").textContent = `De ${hoy.cubierto} a ${alFinal} de ${N} contenidos cubiertos, conforme las piezas queden listas.`
+    + (soloApoyo ? ` ${soloApoyo === 1 ? "Otro solo tiene piezas de apoyo: le falta" : `Otros ${soloApoyo} solo tienen piezas de apoyo: les falta`} una pieza principal.` : "");
   $("#d-etapas tbody").innerHTML = [["Hoy", hoy.cubierto, hoy["en camino"], hoy["sin pieza"]],
     ...ESTADOS.map((e, i) => [enCamino.filter((p) => p.estado === e).length, e, cubiertosCon(["listo", ...ESTADOS.slice(0, i + 1)])]).filter(([n]) => n)
       .map(([n, e, cub], i) => [`${i ? "Y con" : "Con"} ${n === 1 ? "la pieza" : `las ${n} piezas`} ${n === 1 ? PIEZA[e] : PIEZA[e].replace(/a$/, "as")} ya ${n === 1 ? "lista" : "listas"}`, cub, conPieza - cub, N - conPieza]),
