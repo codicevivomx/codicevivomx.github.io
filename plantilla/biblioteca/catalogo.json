@@ -28,14 +28,25 @@
       ],
       "sep": { "contenido": "Importancia del microscopio para el conocimiento de la unidad y la diversidad de los seres vivos.", "pagina": 65, "estado": "verificado" },
       "docente": {
-        "duracion": "",
+        "duracion": "50 min (una sesión). Versión corta: 20 min (solo pasos 2 y 3).",
         "usos": [
-          { "modo": "Proyectado", "texto": "" },
-          { "modo": "Cada alumno en su cel", "texto": "" },
-          { "modo": "En parejas", "texto": "" }
+          { "modo": "Proyectado", "texto": "El maestro maneja el microscopio y el grupo le dice qué girar. Ideal si hay pocos celulares." },
+          { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (12 pasos) a su ritmo." },
+          { "modo": "En parejas", "texto": "Uno maneja y otro registra y dibuja; cambian a la mitad." }
         ],
-        "actividad": [],
-        "logros": []
+        "actividad": [
+          "(5 min) Pregunta inicial: ¿todos los seres vivos están hechos de lo mismo?",
+          "(10 min) «Guíame»: partes del microscopio y cómo cuidarlo.",
+          "(15 min) Cebolla y mejilla: enfocar de 4× a 40× y dibujar una célula de cada una.",
+          "(10 min) Comparar: ¿qué tienen en común?, ¿qué cambia? (forma, pared celular).",
+          "(10 min) Hoja o diatomeas y puesta en común: todos los seres vivos tienen células (unidad), pero no todas son iguales (diversidad)."
+        ],
+        "logros": [
+          "Nombrar las partes del microscopio y para qué sirve cada una.",
+          "Enfocar bien, pasando de menor a mayor aumento.",
+          "Dibujar y rotular células que observó.",
+          "Explicar que todos los seres vivos están formados por células y que estas son diferentes entre sí."
+        ]
       },
       "ruta": "plantilla/interactivos/microscopio-demo/", "miniatura": "plantilla/interactivos/microscopio-demo/portada.webp",
       "vista": { "imagen": "plantilla/interactivos/microscopio-demo/fotos/cebolla-10x.webp", "pie": "Células de epidermis de cebolla, como se ven por el ocular.", "credito": "Foto: Berkshire Community College Bioscience Image Library, CC0 1.0, vía Wikimedia Commons.", "enlace": "https://commons.wikimedia.org/wiki/File:Living_cells_of_onion_epidermis_(33605021164).jpg" } },

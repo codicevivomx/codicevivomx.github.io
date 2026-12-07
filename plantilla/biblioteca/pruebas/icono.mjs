@@ -1,4 +1,4 @@
-// icono.mjs — Dibuja el ícono de pestaña provisional de Amoxtli: una «A» en Unbounded, blanca, sobre un cuadro grana
+// icono.mjs — Ícono anterior (ya no está en uso; el actual sale de muestrario/icono/generar.mjs). Dibuja una «A» en Unbounded, blanca, sobre un cuadro grana
 // de esquinas suaves. Lo pinta Chrome sin ventana con la fuente local y lo guarda como PNG (192 px, fondo transparente).
 //     node plantilla/biblioteca/pruebas/icono.mjs
 import { spawn } from "node:child_process";
@@ -34,6 +34,6 @@ await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/__icono` });
 for (let i = 0; i < 40; i++) { const r = await cdp("Runtime.evaluate", { expression: "document.fonts.status === 'loaded' && document.fonts.check('800 100px Unbounded')", returnByValue: true }); if (r.result.result.value) break; await w(150); }
 await w(300);
 const f = await cdp("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: LADO, height: LADO, scale: 1 } });
-writeFileSync(join(AQUI, "..", "icono-amoxtli.png"), Buffer.from(f.result.data, "base64"));
-console.log("icono-amoxtli.png");
+writeFileSync(join(AQUI, "..", "muestrario", "icono", "anterior-a-grana.png"), Buffer.from(f.result.data, "base64"));
+console.log("muestrario/icono/anterior-a-grana.png");
 ch.kill(); srv.close(); process.exit(0);
