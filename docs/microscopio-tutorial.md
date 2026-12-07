@@ -231,6 +231,27 @@ Cada muestra con nivel secundaria / prepa / examen de admisión (más partes, c�
   el ocular. Con Guíame activo el botón te saca («Pon la laminilla: abre la pinza… Después regresas al ocular»), la guía
   va a la pinza y al ponerla regresa solo. Mientras se cambia a mano tras salir del ocular, la guía de la pinza manda
   sobre el paso de Guíame. En la vista normal, con otra muestra pendiente, la pista y el realce también van a la pinza.
+- Guíame en cel (7 dic, §12; solo < 600 px, en PC sin cambios): tarjeta compacta (texto máx. 2 renglones); la
+  cuadrícula de 12 pasos se cambia por una barra delgada «n/12» que al tocarla la despliega. «–» la minimiza a una
+  pastilla («Paso 3 · Sube la platina»); un toque la abre. Nunca tapa el control guiado: el encuadre ya la cuenta como
+  estorbo (arriba y abajo); si aun así la flecha o el control le caen encima dos revisiones seguidas, se va al borde de
+  abajo (`data-lado="abajo"`) y, si ahí también, se vuelve pastilla sola (`cuidarTarjeta`, cada 150 ms con el encuadre;
+  al cambiar de paso regresa arriba). Clase `.minimizada` (`.mini` ya era del mini ocular). Pruebas: `__demo.irPaso(k)`
+  recorre los 12 pasos a 412 px; en ninguno hizo falta moverla.
+- Laminillas al máximo, fase 1 (7 dic; estándar «Laminilla nueva»): cada laminilla tiene su módulo de datos
+  `laminillas/<id>.js` (planos, señales y guía), que se importa al ponerla, al elegirla o al abrir su guía (no en el arranque).
+  (1) **Planos de enfoque** en Dibujo y Realista, a 10× y 40×: cebolla (arriba granos · en medio pared y núcleo · abajo otra
+  capa), mejilla (células encimadas · células · de abajo, repartidas por célula), hoja (epidermis · abajo los cloroplastos del
+  interior, `mesofilo`), raíz (corte · paredes del otro lado) y diatomeas (cada una a su altura). Sustituye la división de
+  Realista por «olas» del tejido (A1), que se queda solo en la cebolla realista. `campo.js`: cada plano se compone completo
+  cuando está cerca del foco y a la mitad cuando está borroso; entre niveles de desenfoque las capas transparentes se mezclan
+  de verdad (`ponerMezcla`), si no la capa «brincaba» al cambiar de nivel. (2) **Señalar** (botón en la fila del ocular,
+  `senalar.js`, se importa al primer toque): cartel «En foco: …» y máx. 4 etiquetas con línea, dentro del círculo, sin
+  encimarse, sin caer bajo una burbuja ni sobre la franja Macro/Micro/Luz ni fuera de la pantalla («ojo en el ocular»). Fuera
+  de foco dice «Enfoca…». En raíz y diatomeas Foto, puntos marcados sobre la foto. (3) **Guía** en el cajón: cada laminilla
+  tiene «Guía de la laminilla» (desplegable) con Qué es · Qué buscar · Truco · Error común · Mini reto (tocar una opción
+  marca la correcta y da una línea de por qué). La tarjeta del cajón pasa de un solo botón a botón + guía.
+  Pruebas: grupo `laminillas` de `captura-demo.mjs` (`PARTE=1|2|3`).
 - Crédito de diatomeas: bajo el campo, corto («Foto: Kloster et al. (CC BY 4.0)», `autorCorto`); los nombres completos y
   el título, en la ficha de la laminilla en el cajón (`.laminilla-credito`, también en la raíz) y en creditos.json.
 - Fotos reales (estándar §5): fuera del campo. El botón «Ver foto real» (solo donde hay foto para la muestra y el
