@@ -25,7 +25,7 @@
       "datos": [
         { "valor": "12", "unidad": "pasos de guía", "texto": "La guía «Guíame» te lleva de prender la luz a dejarlo limpio y apagado." },
         { "valor": "4", "unidad": "objetivos", "texto": "En el revólver: 4×, 10×, 40× y 100×.", "corto": "4× a 100×", "enEscenario": true },
-        { "valor": "5", "unidad": "laminillas", "texto": "Cebolla, mejilla, hoja, raíz de jitomate y diatomeas de río." }
+        { "valor": "9", "unidad": "laminillas", "texto": "Cebolla, mejilla, hoja, raíz, diatomeas, agua de charco, sangre, yogur y nopal." }
       ],
       "sep": { "contenido": "Importancia del microscopio para el conocimiento de la unidad y la diversidad de los seres vivos.", "pagina": 65, "estado": "verificado" },
       "docente": {
@@ -52,13 +52,18 @@
       "ruta": "plantilla/interactivos/microscopio-demo/", "miniatura": "plantilla/interactivos/microscopio-demo/portada.webp",
       "vista": { "imagen": "plantilla/interactivos/microscopio-demo/fotos/cebolla-10x.webp", "pie": "Células de epidermis de cebolla, como se ven por el ocular.", "credito": "Foto: Berkshire Community College Bioscience Image Library, CC0 1.0, vía Wikimedia Commons.", "enlace": "https://commons.wikimedia.org/wiki/File:Living_cells_of_onion_epidermis_(33605021164).jpg",
         "enfoque": { "pista": "Gira la perilla para enfocar.", "logro": "¡Así se enfoca! En el microscopio hay 2 perillas más y 4 objetivos." } } },
+    { "id": "microscopio-estereoscopico", "titulo": "Microscopio estereoscópico", "materia": "Biología", "grado": 1, "tipo": "instrumento", "estado": "listo",
+      "descripcion": "La lupa binocular: una hormiga, una hoja, semillas y una espina de nopal enteras, en relieve.",
+      "datos": [
+        { "valor": "10", "unidad": "pasos de guía", "texto": "La guía «Guíame» te lleva de elegir la placa y la luz a dejarlo limpio y tapado." },
+        { "valor": "2", "unidad": "aumentos", "texto": "Con el selector: 20× y 40×." },
+        { "valor": "4", "unidad": "muestras", "texto": "Hormiga, hoja con pelos, semillas de chía y espina de nopal." }
+      ],
+      "sep": { "contenido": "Importancia del microscopio para el conocimiento de la unidad y la diversidad de los seres vivos.", "pagina": 65, "estado": "verificado" },
+      "ruta": "plantilla/interactivos/estereoscopio/", "miniatura": "plantilla/interactivos/estereoscopio/portada.webp" },
 
     { "id": "laminillas-nuevas", "titulo": "Laminillas nuevas", "materia": "Biología", "grado": 1, "tipo": "instrumento", "estado": "en desarrollo", "mes": "",
       "descripcion": "Más muestras para el microscopio, con su dibujo, su vista realista y su foto real.",
-      "sep": { "contenido": "Importancia del microscopio para el conocimiento de la unidad y la diversidad de los seres vivos.", "pagina": 65, "estado": "verificado" },
-      "ruta": "", "miniatura": "" },
-    { "id": "microscopio-estereoscopico", "titulo": "Microscopio estereoscópico", "materia": "Biología", "grado": 1, "tipo": "instrumento", "estado": "en desarrollo", "mes": "",
-      "descripcion": "La lupa binocular: insectos, hojas y semillas enteros, en relieve.",
       "sep": { "contenido": "Importancia del microscopio para el conocimiento de la unidad y la diversidad de los seres vivos.", "pagina": 65, "estado": "verificado" },
       "ruta": "", "miniatura": "" },
     { "id": "biologia-bio-1", "titulo": "Señal y respuesta", "materia": "Biología", "grado": 1, "tipo": "actividad", "estado": "en diseño", "mes": "",

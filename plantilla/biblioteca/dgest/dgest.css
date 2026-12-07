@@ -144,7 +144,8 @@
   .dg-pendiente { padding: 0 4pt; font-size: 8.5pt; border-width: .75pt; }
   .dg-puntos { gap: 2.5pt; } .dg-puntos li { padding-left: 6pt; border-left-width: 1.5pt; }
   .dg-pieza { font-size: 9pt; }
-  .dg-listos { gap: 3pt; } .dg-listos li { gap: 0; break-inside: avoid; } .dg-listos a, .dg-enlace a { min-height: 0; }
+  .dg-listos { grid-template-columns: 1fr 1fr; gap: 3pt 5mm; align-items: start; } .dg-listos li { gap: 0; min-width: 0; break-inside: avoid; }   /* lo listo, de dos en dos: la hoja sigue en 3 páginas */
+  .dg-listos .dg-url { overflow-wrap: anywhere; } .dg-listos a, .dg-enlace a { min-height: 0; }
   .dg a { text-decoration: none; }
   .dg-camino { grid-template-columns: 1fr 1fr; gap: 0 5mm; }   /* dos columnas: ocupa la mitad de la hoja */
   .dg-camino li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6pt; padding: 2.5pt 0; break-inside: avoid; }

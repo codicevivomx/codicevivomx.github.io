@@ -4,19 +4,19 @@
     "microscopio-estereoscopico": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyectado", "texto": "El maestro maneja el estereoscópico y el grupo le dice qué luz prender y qué perilla girar." },
-        { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» a su ritmo, antes de usar el estereoscópico real." },
+        { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (10 pasos) a su ritmo, antes de usar el estereoscópico real." },
         { "modo": "En parejas", "texto": "Uno maneja y otro dibuja lo que se ve en relieve; cambian con cada muestra." }
       ],
       "actividad": [
         "(5 min) Pregunta inicial: ¿qué se alcanza a ver de una hormiga a simple vista y qué no?",
-        "(10 min) «Guíame»: partes del estereoscópico, las dos luces y cómo ajustar los oculares a los ojos.",
+        "(10 min) «Guíame»: partes del estereoscópico, las dos luces, y cómo ajustar los tubos y el anillo de dioptrías a tus ojos.",
         "(15 min) Observar la hormiga y la semilla de chía a 20× y a 40×, y dibujar una de las dos.",
-        "(10 min) Cambiar de luz: la hoja con luz de abajo y la moneda con luz de arriba; ¿qué cambia?",
+        "(10 min) Cambiar de luz: la hoja con luz de abajo y la espina de nopal con luz de arriba; ¿qué cambia?",
         "(10 min) Puesta en común: en qué se diferencia del microscopio óptico y para qué sirve cada uno."
       ],
       "logros": [
         "Nombrar las partes del estereoscópico y para qué sirve cada una.",
-        "Ajustar la separación de los oculares y enfocar a 20× y a 40×.",
+        "Ajustar los tubos hasta ver un solo círculo y enfocar a 20× y a 40×.",
         "Elegir la luz de arriba o la de abajo según la muestra.",
         "Explicar para qué sirve el estereoscópico y en qué se diferencia del microscopio óptico."
       ] },

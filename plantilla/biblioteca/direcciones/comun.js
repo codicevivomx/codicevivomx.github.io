@@ -24,7 +24,7 @@ export const ICONOS = {
   reloj: '<circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 2"/>',
   abajo: '<path d="M6 8l4 4 4-4"/>',
 };
-const TIPO = { instrumento: "Instrumento", herramienta: "Herramienta", "lámina": "Lámina", reto: "Reto" };
+const TIPO = { instrumento: "Instrumento", herramienta: "Herramienta", "lámina": "Lámina", reto: "Reto", actividad: "Actividad" };
 const grado = (g) => `${g}.° de secundaria`;
 
 function bloqueSep(p) {

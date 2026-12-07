@@ -79,7 +79,7 @@
           ],
           "piezas": [
             { "id": "microscopio", "tipo": "principal", "procesos": [2], "como": "Se maneja un microscopio óptico como el real (luz, enfoque y revólver de 4× a 100×) y se observan por el ocular células de cebolla, mejilla, hoja y raíz, y diatomeas." },
-            { "id": "microscopio-estereoscopico", "tipo": "principal", "procesos": [], "como": "Será la lupa binocular para ver insectos, hojas y semillas enteros, en relieve: la diversidad de los seres vivos a poco aumento." },
+            { "id": "microscopio-estereoscopico", "tipo": "principal", "procesos": [], "como": "Se maneja un estereoscópico escolar (dos luces, 20× y 40×) y se observan enteras y en relieve una hormiga, una hoja, semillas de chía y una espina de nopal." },
             { "id": "laminillas-nuevas", "tipo": "principal", "procesos": [], "como": "Sumará más muestras al microscopio, cada una con su dibujo, su vista realista y su foto real." }
           ] },
         { "id": "bio-9", "pagina": 65,
