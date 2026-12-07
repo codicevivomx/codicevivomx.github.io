@@ -1,0 +1,58 @@
+{
+  "id": "termometro",
+  "nombre": "Termómetro de laboratorio de −10 a 110 °C",
+  "consultado": "2026-12-07",
+  "modelo_de_referencia": {
+    "fabricante": "Brannan",
+    "modelo": "LAB010, termómetro de vidrio de líquido rojo (sin mercurio), −10 a +110 °C, división 1 °C, 305 mm, inmersión parcial de 76 mm (n.º 44/403/0)",
+    "por_que": "Es la única ficha de fabricante que se pudo leer completa con este intervalo exacto. Coincide con la propuesta del carril B (docs/propuestas/termometro.md): termómetro de varilla de líquido rojo, no clínico ni digital.",
+    "nota_marca": "Sin marca ni logotipo en el modelo."
+  },
+  "niveles_de_evidencia": { "leido": "se abrió la ficha y la cita es textual", "fragmento": "solo visto en el resumen del buscador: confirmar antes de publicar" },
+  "fuentes": {
+    "F1": { "nivel": "leido", "tipo": "fabricante (ficha alojada por un distribuidor)", "titulo": "Brannan, «General purpose spirit filled laboratory thermometers» (LAB010)", "url": "https://www.wiltronics.com.au/wp-content/uploads/datasheets/brannan-spirit-thermometers-datasheet.pdf" },
+    "F2": { "nivel": "leido", "tipo": "fabricante", "titulo": "Brannan, página del producto", "url": "https://www.brannan.co.uk/product/general-purpose-spirit-filled-lab-thermometer/" },
+    "T1": { "nivel": "leido", "tipo": "proveedor educativo", "titulo": "Carolina, «Rejoining Separated Thermometer Columns»", "url": "https://knowledge.carolina.com/?p=99563" },
+    "T2": { "nivel": "fragmento", "tipo": "universidad mexicana", "titulo": "UNAM, Facultad de Ingeniería, manual de prácticas de Química (MADO-13)", "url": "https://dcb.ingenieria.unam.mx/wp-content/themes/tempera-child/CoordinacionesAcademicas/FQ/Q/LQ/MADO13MD%2026_2.pdf" },
+    "T3": { "nivel": "fragmento", "tipo": "varios", "titulo": "Ebullición del agua según la altitud (FES Cuautitlán en copia de Scribd: 585 mmHg → 92.32 °C; divulgameteo: ≈ 93 °C a 2 000 m)", "url": "https://www.divulgameteo.es/archivos/articulos/misarticulos/Punto-ebulllicion-altitud-134.pdf" }
+  },
+  "especificaciones": {
+    "intervalo_C": { "valor": [-10, 110], "fuente": "F1" },
+    "division_C": { "valor": 1, "fuente": "F1" },
+    "largo_mm": { "valor": 305, "fuente": "F1" },
+    "diametro_mm": { "valor": 6.5, "fuente": "F1, F2", "cita": "Product dimensions: Ø6.5mm x length" },
+    "inmersion": { "valor": "parcial, 76 mm", "fuente": "F1", "nota": "con inmersión total y 305 mm, el modelo de la ficha es de −20 a +110 °C" },
+    "exactitud_C": { "valor": 1, "fuente": "F1", "cita": "+/-1.0°C @ 35°C" },
+    "masa_g": { "valor": 24, "fuente": "F1", "cita": "305mm length tube: 24g" },
+    "liquido_y_fondo": { "valor": "líquido rojo sobre fondo de vidrio blanco", "fuente": "F1", "cita": "Normal fillings are coloured red on a white back glass but alternative colours are available" },
+    "sin_mercurio": { "fuente": "F1", "cita": "Safe, non mercury filling", "nota": "la ficha dice «spirit filling» y no nombra el compuesto" },
+    "remate": { "valor": "tapa que no rueda, con ojal para colgarlo", "fuente": "F1", "cita": "non-roll end cap which has a ring to allow the thermometer to be suspended" },
+    "escala": { "valor": "rayas y números negros sobre el fondo blanco, numerada cada 10 °C, con «°C» arriba", "fuente": "F1 (visto en la foto de la ficha)" },
+    "bulbo": { "valor": "tamaño no publicado" },
+    "tiempo_de_respuesta": { "valor": "no publicado" }
+  },
+  "uso_y_cuidado": [
+    { "texto": "Leer con la vista perpendicular a la escala, a su altura, para evitar el error de paralaje.", "fuente": "T2", "cita": "Hacer la lectura a la altura de la escala perpendicularmente para evitar errores de paralaje" },
+    { "texto": "No tocar el bulbo con los dedos al medir.", "fuente": "T2", "cita": "No tocar el bulbo con los dedos al realizar la medida" },
+    { "texto": "Columna cortada: golpecitos suaves con el termómetro vertical, o calentar el bulbo en aire caliente (nunca en la flama).", "fuente": "T1", "cita": "Hold the thermometer upright and gently tap it against the palm of your gloved hand above the column separation […] Do not insert the bulb into the flame" },
+    { "texto": "Guardarlo de pie o casi acostado con el extremo de arriba más alto, sin golpes ni vibración.", "fuente": "T1", "cita": "Avoid subjecting your thermometers to drops and vibration" },
+    { "texto": "El bulbo no debe tocar el fondo ni las paredes; no agitar con el termómetro; evitar cambios bruscos de temperatura.", "fuente": "práctica habitual, sin cita leída" }
+  ],
+  "ebullicion_por_altitud": { "valor": "≈ 92–93 °C en la Ciudad de México (2 240 m)", "fuente": "T3", "nota": "sin fuente primaria leída: tomar la temperatura de una tabla con fuente y comprobarla con una lectura real, como pide la propuesta de B" },
+  "partes": [
+    { "id": "termometro_cuerpo", "es": "Vástago de vidrio con fondo blanco y escala" },
+    { "id": "termometro_bulbo", "es": "Bulbo (depósito del líquido rojo)" },
+    { "id": "termometro_columna", "es": "Columna de líquido rojo (lo que se lee)" },
+    { "id": "termometro_tapa", "es": "Tapa con ojal, que no rueda" }
+  ],
+  "modelo_3d": {
+    "nota": "«dato» = leído en la ficha; «estimado» = elegido para el modelo, a confirmar midiendo un termómetro real.",
+    "largo_m": { "valor": 0.305, "tipo": "dato" },
+    "diametro_m": { "valor": 0.0065, "tipo": "dato" },
+    "linea_de_inmersion_m": { "valor": 0.076, "tipo": "dato" },
+    "altura_de_menos_10_m": { "valor": 0.085, "tipo": "estimado" },
+    "altura_de_110_m": { "valor": 0.275, "tipo": "estimado", "nota": "190 mm para 120 °C: 1.583 mm por grado" },
+    "bulbo_m": { "valor": [0.0056, 0.014], "tipo": "estimado", "nota": "diámetro y largo" },
+    "origen": { "valor": "la punta del bulbo es el origen; el termómetro sube por +y (three.js)", "tipo": "convención" }
+  }
+}
