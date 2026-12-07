@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Amoxtli · ícono con estela de plumas</title>
-<link rel="icon" href="estela-corta-32.png" type="image/png">
+<title>Amoxtli · ícono: A con barbas de pluma</title>
+<link rel="icon" href="barbas-32.png" type="image/png">
 <style>
 @font-face { font-family: "Unbounded"; src: url("../../../../assets/fuentes/unbounded-latin.woff2") format("woff2"); font-weight: 200 900; }
 @font-face { font-family: "Hanken Grotesk"; src: url("../../../../assets/fuentes/hanken-grotesk-latin.woff2") format("woff2"); font-weight: 100 900; }
@@ -14,7 +14,7 @@ h1 { font: 600 26px/1.1 "Unbounded", sans-serif; letter-spacing: -.05em; margin:
 .nota { color: #5b6068; margin: 0 0 24px; max-width: 70ch; }
 .opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; }
 .opcion { border: 1px solid #dfe1e5; border-radius: 14px; padding: 18px; display: grid; gap: 14px; align-content: start; }
-.opcion h2 { font: 600 16px/1.3 "Hanken Grotesk", sans-serif; margin: 0; min-height: 2.6em; }
+.opcion h2 { font: 600 16px/1.3 "Hanken Grotesk", sans-serif; margin: 0; }
 .opcion h2 span { color: #A8323E; }
 .uso { font-size: 13px; color: #5b6068; margin: -10px 0 0; }
 .tira { display: flex; align-items: flex-end; height: 44px; padding: 8px 10px 0; border-radius: 8px 8px 0 0; }
@@ -31,25 +31,28 @@ h1 { font: 600 26px/1.1 "Unbounded", sans-serif; letter-spacing: -.05em; margin:
 </style>
 </head>
 <body>
-<h1>A con estela de plumas: 2 variantes</h1>
-<p class="nota">Base: la A de plumas blanca sobre grana. A 16 px lleva solo 1 o 2 plumas cortas para que la A se siga leyendo; a 32 y 180 px, la estela completa. Cada variante en pestaña clara y oscura a 16 px (tamaño real), con lupa ×6, y en grande. Logo en SVG: <code>estela-corta.svg</code>, <code>estela-larga.svg</code>.</p>
+<h1>A con barbas de pluma</h1>
+<p class="nota">La A blanca sobre grana, en una sola pieza: la pata derecha, de la mitad hacia abajo, se abre en barbas que nacen de la misma pata. A 16 px lleva 2 barbas; a 32 y 180 px y en el SVG, 3. Pestaña clara y oscura a 16 px (tamaño real), con lupa ×6, y en grande. Logo en SVG: <code>barbas.svg</code>.</p>
 <div class="opciones" id="opciones"></div>
 <script type="module">
-import { ESTELAS } from "./formas.mjs";
-const uso = new URLSearchParams(location.search).get("uso") || "estela-corta";
-document.getElementById("opciones").innerHTML = ESTELAS.map((e) => `
+import { BARBAS } from "./formas.mjs";
+const uso = new URLSearchParams(location.search).get("uso") || "barbas";
+document.getElementById("opciones").innerHTML = `
   <section class="opcion">
-    <h2>${e.nombre}</h2>
-    ${uso === "estela-" + e.id ? '<p class="uso">En uso hoy en la Biblioteca.</p>' : '<p class="uso">&nbsp;</p>'}
-    <div><div class="tira clara"><div class="pestana"><img src="estela-${e.id}-16.png" alt="">Amoxtli · Biblioteca</div></div>
-    <div class="tira oscura"><div class="pestana"><img src="estela-${e.id}-16.png" alt="">Amoxtli · Biblioteca</div></div></div>
+    <h2>${BARBAS.nombre}</h2>
+    ${uso === "barbas" ? '<p class="uso">En uso hoy en la Biblioteca.</p>' : '<p class="uso">&nbsp;</p>'}
+    <div><div class="tira clara"><div class="pestana"><img src="barbas-16.png" alt="">Amoxtli · Biblioteca</div></div>
+    <div class="tira oscura"><div class="pestana"><img src="barbas-16.png" alt="">Amoxtli · Biblioteca</div></div></div>
     <div class="tamanos">
-      <figure><img class="lupa" src="estela-${e.id}-16.png" alt="">16 px, lupa ×6</figure>
-      <figure><span class="oscuro"><img src="estela-${e.id}-32.png" width="32" height="32" alt=""></span>32 px</figure>
-      <figure><img src="estela-${e.id}-180.png" width="180" height="180" alt="${e.nombre}">180 px</figure>
+      <figure><img class="lupa" src="barbas-16.png" alt="">16 px, lupa ×6</figure>
+      <figure><span class="oscuro"><img src="barbas-32.png" width="32" height="32" alt=""></span>32 px</figure>
+      <figure><img src="barbas-180.png" width="180" height="180" alt="">180 px</figure>
     </div>
-    <figure class="grande"><img src="estela-${e.id}.svg" width="300" height="300" alt="">SVG (logo)</figure>
-  </section>`).join("");
+  </section>
+  <section class="opcion">
+    <h2>SVG grande (logo)</h2>
+    <figure class="grande"><img src="barbas.svg" width="400" height="400" alt="${BARBAS.nombre}"></figure>
+  </section>`;
 </script>
 </body>
 </html>

@@ -1,20 +1,20 @@
-// generar.mjs — Pinta los íconos de formas.mjs (3 opciones y 2 estelas) como PNG de 16, 32 y 180 px con Chrome sin
-// ventana, guarda el SVG grande de cada estela, pone uno en uso (../../icono-amoxtli.png) y captura las hojas de
-// comparación (pestanas.webp y pestanas-estela.webp).
-//     node plantilla/biblioteca/muestrario/icono/generar.mjs [en uso: estela-corta (por omisión), estela-larga, opcion-1…3]
+// generar.mjs — Pinta los íconos de formas.mjs (3 opciones y la A con barbas) como PNG de 16, 32 y 180 px con Chrome
+// sin ventana, guarda el SVG grande de la A con barbas, pone uno en uso (../../icono-amoxtli.png) y captura las hojas
+// de comparación (pestanas.webp y pestanas-barbas.webp). La estela de plumas sueltas quedó guardada en estela-suelta/.
+//     node plantilla/biblioteca/muestrario/icono/generar.mjs [en uso: barbas (por omisión), opcion-1…3]
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { copyFileSync, mkdtempSync, readFile, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { OPCIONES, ESTELAS } from "./formas.mjs";
+import { OPCIONES, BARBAS } from "./formas.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), REPO = join(AQUI, "..", "..", "..", ".."), PUERTO = +(process.env.PUERTO || 8002);
-const EN_USO = process.argv[2] || "estela-corta", LADOS = [16, 32, 180];
-// cada pieza: su clave de archivo y el SVG que le toca a cada tamaño (las estelas llevan menos plumas a 16 px)
-const PIEZAS = [...OPCIONES.map((o) => ({ clave: `opcion-${o.id}`, svg: () => o.svg })), ...ESTELAS.map((e) => ({ clave: `estela-${e.id}`, svg: (lado) => (lado < 32 ? e.chico : e.completo) }))];
-for (const e of ESTELAS) writeFileSync(join(AQUI, `estela-${e.id}.svg`), e.completo.replace("<svg ", '<svg width="1024" height="1024" ') + "\n");
+const EN_USO = process.argv[2] || "barbas", LADOS = [16, 32, 180];
+// cada pieza: su clave de archivo y el SVG que le toca a cada tamaño (la A con barbas lleva menos barbas a 16 px)
+const PIEZAS = [...OPCIONES.map((o) => ({ clave: `opcion-${o.id}`, svg: () => o.svg })), { clave: "barbas", svg: (lado) => (lado < 32 ? BARBAS.chico : BARBAS.completo) }];
+writeFileSync(join(AQUI, "barbas.svg"), BARBAS.completo.replace("<svg ", '<svg width="1024" height="1024" ') + "\n");
 const TIPOS = { ".html": "text/html; charset=utf-8", ".png": "image/png", ".woff2": "font/woff2", ".css": "text/css", ".webp": "image/webp", ".mjs": "text/javascript", ".svg": "image/svg+xml" };
 const srv = createServer((q, r) => {
   const m = /^\/__icono\/(\d)\/(\d+)$/.exec(q.url);
@@ -42,7 +42,7 @@ for (const [n, o] of PIEZAS.entries()) for (const lado of LADOS) {
 copyFileSync(join(AQUI, `${EN_USO}-180.png`), join(AQUI, "..", "..", "icono-amoxtli.png"));
 await cdp("Emulation.setDefaultBackgroundColorOverride", { color: { r: 255, g: 255, b: 255, a: 255 } });
 await cdp("Emulation.setDeviceMetricsOverride", { width: 980, height: 700, deviceScaleFactor: 1, mobile: false });
-for (const [pagina, salida] of [["index.html", "pestanas.webp"], [`estela.html?uso=${EN_USO}`, "pestanas-estela.webp"]]) {
+for (const [pagina, salida] of [["index.html", "pestanas.webp"], [`barbas.html?uso=${EN_USO}`, "pestanas-barbas.webp"]]) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: 980, height: 400, deviceScaleFactor: 1, mobile: false });
   await ir(`/plantilla/biblioteca/muestrario/icono/${pagina}`);
   for (let i = 0; i < 40; i++) { const r = await cdp("Runtime.evaluate", { expression: "document.fonts.status === 'loaded' && document.images.length > 0 && [...document.images].every(i => i.complete && i.naturalWidth)", returnByValue: true }); if (r.result.result.value) break; await w(150); }
