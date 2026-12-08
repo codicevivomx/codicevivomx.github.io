@@ -15,8 +15,8 @@
     "F2": { "nivel": "leido", "tipo": "fabricante", "titulo": "Eisco PH0440A, vaso de calorímetro de aluminio", "url": "https://www.eiscolabs.com/products/ph0440a" },
     "T1": { "nivel": "leido", "tipo": "universidad mexicana", "titulo": "Universidad de Sonora, Laboratorio de Física General, práctica 9 «Determinación del calor específico»", "url": "https://info.fisica.uson.mx/manuales/fis-gen/fisgen-lab09.pdf" },
     "T2": { "nivel": "leido", "tipo": "texto universitario abierto", "titulo": "OpenStax, University Physics vol. 2, 1.4 «Heat Transfer, Specific Heat, and Calorimetry» (tabla 1.3)", "url": "https://openstax.org/books/university-physics-volume-2/pages/1-4-heat-transfer-specific-heat-and-calorimetry" },
-    "T3": { "nivel": "fragmento", "tipo": "universidad", "titulo": "UCM, guion de prácticas (equivalente en agua)", "url": "https://fisicas.ucm.es/data/cont/media/www/pag-36931/Guiones/prac13-1213.pdf" },
-    "D1": { "nivel": "fragmento", "tipo": "distribuidores", "titulo": "United Scientific CLRM01 (150 mL, tapa de plástico, tapón para termómetro, agitador aislado); Carolina 753518 (200 mL / 750 mL)", "url": "https://www.fishersci.com/shop/products/double-walled-calorimeter/S139513" }
+    "T3": { "nivel": "fragmento", "tipo": "universidad", "titulo": "UCM, guion de prácticas (equivalente en agua)", "url": "https://fisicas.ucm.es/data/cont/media/www/pag-36931/Guiones/prac13-1213.pdf", "revision": "8 dic 2026: abrió, PDF no legible como texto (título «Practica 14»): sin confirmar que trate el equivalente en agua" },
+    "D1": { "nivel": "fragmento", "tipo": "distribuidores", "titulo": "United Scientific CLRM01 (150 mL, tapa de plástico, tapón para termómetro, agitador aislado); Carolina 753518 (200 mL / 750 mL)", "url": "https://www.fishersci.com/shop/products/double-walled-calorimeter/S139513", "revision": "8 dic 2026: no se pudo leer (Fisher no responde a lecturas automáticas); sigue en fragmento" }
   },
   "especificaciones": {
     "capacidad_del_vaso_interior_mL": { "valor": 150, "fuente": "F1" },

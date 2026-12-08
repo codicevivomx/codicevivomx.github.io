@@ -10,7 +10,7 @@
   "niveles_de_evidencia": { "leido": "se abrió la ficha y la cita es textual", "fragmento": "solo visto en el resumen del buscador: confirmar antes de publicar" },
   "fuentes": {
     "F1": { "nivel": "leido", "tipo": "fabricante", "titulo": "Corning, ficha PYREX 1000-250 «Griffin Beakers»", "url": "https://ecatalog.corning.com/life-sciences/b2c/US/en/Glassware/Beakers/Beakers%2C-Glass/PYREX%C2%AE-Griffin-Beakers/p/1000-250" },
-    "D1": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Thermo Fisher, vasos Griffin de forma baja (línea 1000)", "url": "https://www.thermofisher.com/order/catalog/product/1000-03M" }
+    "D1": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Thermo Fisher, vasos Griffin de forma baja (línea 1000)", "url": "https://www.thermofisher.com/order/catalog/product/1000-03M", "revision": "8 dic 2026: abrió, pero la página no muestra capacidad ni medidas" }
   },
   "especificaciones": {
     "capacidad_mL": { "valor": 250, "fuente": "F1" },

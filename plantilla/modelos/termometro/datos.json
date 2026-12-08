@@ -13,8 +13,8 @@
     "F1": { "nivel": "leido", "tipo": "fabricante (ficha alojada por un distribuidor)", "titulo": "Brannan, «General purpose spirit filled laboratory thermometers» (LAB010)", "url": "https://www.wiltronics.com.au/wp-content/uploads/datasheets/brannan-spirit-thermometers-datasheet.pdf" },
     "F2": { "nivel": "leido", "tipo": "fabricante", "titulo": "Brannan, página del producto", "url": "https://www.brannan.co.uk/product/general-purpose-spirit-filled-lab-thermometer/" },
     "T1": { "nivel": "leido", "tipo": "proveedor educativo", "titulo": "Carolina, «Rejoining Separated Thermometer Columns»", "url": "https://knowledge.carolina.com/?p=99563" },
-    "T2": { "nivel": "fragmento", "tipo": "universidad mexicana", "titulo": "UNAM, Facultad de Ingeniería, manual de prácticas de Química (MADO-13)", "url": "https://dcb.ingenieria.unam.mx/wp-content/themes/tempera-child/CoordinacionesAcademicas/FQ/Q/LQ/MADO13MD%2026_2.pdf" },
-    "T3": { "nivel": "fragmento", "tipo": "varios", "titulo": "Ebullición del agua según la altitud (FES Cuautitlán en copia de Scribd: 585 mmHg → 92.32 °C; divulgameteo: ≈ 93 °C a 2 000 m)", "url": "https://www.divulgameteo.es/archivos/articulos/misarticulos/Punto-ebulllicion-altitud-134.pdf" }
+    "T2": { "nivel": "fragmento", "tipo": "universidad mexicana", "titulo": "UNAM, Facultad de Ingeniería, manual de prácticas de Química (MADO-13)", "url": "https://dcb.ingenieria.unam.mx/wp-content/themes/tempera-child/CoordinacionesAcademicas/FQ/Q/LQ/MADO13MD%2026_2.pdf", "revision": "8 dic 2026: la dirección ya no da el manual (abre la portada del sitio): buscar la nueva" },
+    "T3": { "nivel": "fragmento", "tipo": "varios", "titulo": "Ebullición del agua según la altitud (FES Cuautitlán en copia de Scribd: 585 mmHg → 92.32 °C; divulgameteo: ≈ 93 °C a 2 000 m)", "url": "https://www.divulgameteo.es/archivos/articulos/misarticulos/Punto-ebulllicion-altitud-134.pdf", "revision": "8 dic 2026: abrió, PDF no legible como texto: los ≈ 93 °C a 2000 m sin confirmar aquí" }
   },
   "especificaciones": {
     "intervalo_C": { "valor": [-10, 110], "fuente": "F1" },

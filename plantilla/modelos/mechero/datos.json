@@ -31,19 +31,22 @@
       "nivel": "fragmento",
       "tipo": "distribuidor",
       "titulo": "Thomas Scientific, «Standard Burner with Air Regulator Only» (Humboldt H-5825 / H-5835)",
-      "url": "https://www.thomassci.com/p/standard-burner-with-air-regulator-only"
+      "url": "https://www.thomassci.com/p/standard-burner-with-air-regulator-only",
+      "revision": "8 dic 2026: no se pudo leer (el sitio rechaza lecturas automáticas); sigue en fragmento"
     },
     "D2": {
       "nivel": "fragmento",
       "tipo": "distribuidor",
       "titulo": "Fisher Scientific, Humboldt Bunsen Burner (22-043141)",
-      "url": "https://www.fishersci.com/shop/products/humboldt-bunsen-burner-3/22043141"
+      "url": "https://www.fishersci.com/shop/products/humboldt-bunsen-burner-3/22043141",
+      "revision": "8 dic 2026: no se pudo leer (el sitio rechaza lecturas automáticas); sigue en fragmento"
     },
     "D3": {
       "nivel": "fragmento",
       "tipo": "distribuidor",
       "titulo": "Fisher Scientific, Eisco «Simple Bunsen Burner» CH0087A",
-      "url": "https://www.fishersci.com/shop/products/simple-bunsen-burner-2/S95940"
+      "url": "https://www.fishersci.com/shop/products/simple-bunsen-burner-2/S95940",
+      "revision": "8 dic 2026: no se pudo leer (el sitio rechaza lecturas automáticas); sigue en fragmento"
     },
     "F1": {
       "nivel": "leido",
