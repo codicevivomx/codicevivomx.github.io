@@ -165,6 +165,7 @@
             { "pagina": 67, "texto": "Realiza experimentos en donde se aproveche la energía del Sol ya sea considerando las propiedades de la luz (energía solar) o las de la materia (convección)." }
           ],
           "piezas": [
+            { "id": "fisica-fis-7", "tipo": "principal", "procesos": [4], "como": "Se colocarán latas con agua al sol, cambiando una cosa a la vez, para aprovechar la luz y la convección." },
             { "id": "termometro", "tipo": "apoyo", "procesos": [2, 4], "como": "Se medirá cuánto sube la temperatura al calentar: el calor como forma de energía." },
             { "id": "prisma-espectroscopio", "tipo": "apoyo", "procesos": [4], "como": "Se experimentará con las propiedades de la luz." },
             { "id": "calorimetro", "tipo": "apoyo", "procesos": [2], "como": "Se medirá el calor que recibe el agua: el calor como forma de energía." }
@@ -202,6 +203,7 @@
             { "pagina": 68, "texto": "Propone medidas de mitigación y adaptación, encaminadas al cuidado del medio ambiente y el bienestar común, viables para su aplicación en su escuela y comunidad." }
           ],
           "piezas": [
+            { "id": "fisica-fis-10", "tipo": "principal", "procesos": [1, 2, 3], "como": "Se separarán calor, radiación y temperatura, y se verá cómo los gases de efecto invernadero calientan el planeta." },
             { "id": "termometro", "tipo": "apoyo", "procesos": [1, 2], "como": "Leer la temperatura servirá para diferenciarla del calor." }
           ] }
       ] },
@@ -244,6 +246,7 @@
             { "pagina": 69, "texto": "Relaciona la concentración de una mezcla con la efectividad o composición de diversos productos de uso cotidiano." }
           ],
           "piezas": [
+            { "id": "quimica-qui-4", "tipo": "principal", "procesos": [1, 2], "como": "Se leerán porcentajes en masa y en volumen en etiquetas, se preparará una disolución y se elegirá el producto que sirve." },
             { "id": "separacion-de-mezclas", "tipo": "apoyo", "procesos": [1], "como": "Al pesar la sal y medir el agua se trabajará cuánto hay de cada sustancia en la mezcla." }
           ] },
         { "id": "qui-5", "pagina": 70,
@@ -263,8 +266,8 @@
             { "pagina": 70, "texto": "Construye modelos corpusculares de mezclas, compuestos y elementos, a fin de comprender la estructura interna de los materiales en diferentes estados de agregación." }
           ],
           "piezas": [
-            { "id": "separacion-de-mezclas", "tipo": "apoyo", "procesos": [1], "como": "Las mezclas se distinguirán de sus componentes mediante una actividad experimental." },
-            { "id": "modelo-de-particulas", "tipo": "apoyo", "procesos": [2], "como": "Se armarán con partículas un elemento, un compuesto y una mezcla." }
+            { "id": "modelo-de-particulas", "tipo": "principal", "procesos": [2], "como": "Se construirán con partículas un elemento, un compuesto y una mezcla, en sólido, líquido y gas." },
+            { "id": "separacion-de-mezclas", "tipo": "apoyo", "procesos": [1], "como": "Las mezclas se distinguirán de sus componentes mediante una actividad experimental." }
           ] },
         { "id": "qui-7", "pagina": 70,
           "contenido": "La Tabla periódica: criterios de clasificación de los elementos químicos y sus propiedades (electronegatividad, energía de ionización y radio atómico).",
@@ -285,6 +288,7 @@
             { "pagina": 71, "texto": "Valora el aprovechamiento de propiedades de compuestos iónicos y moleculares en el cuerpo humano y en diferentes ámbitos." }
           ],
           "piezas": [
+            { "id": "quimica-qui-8", "tipo": "principal", "procesos": [1], "como": "Se probará si conducen, se funden o se disuelven para diferenciar iónicos de moleculares y predecir un sólido desconocido." },
             { "id": "tabla-periodica", "tipo": "apoyo", "procesos": [2], "como": "Las propiedades de la tabla servirán para analizar cómo se forman los compuestos iónicos y moleculares." },
             { "id": "multimetro", "tipo": "apoyo", "procesos": [1], "como": "Se probará qué disoluciones conducen la electricidad para diferenciar compuestos iónicos de moleculares." }
           ] },
@@ -329,6 +333,7 @@
             { "pagina": 72, "texto": "Valora los beneficios y el costo ambiental de procesos y productos derivados de las reacciones redox, por medio de debates y argumentando su postura a favor de la sustentabilidad." }
           ],
           "piezas": [
+            { "id": "quimica-qui-12", "tipo": "principal", "procesos": [2], "como": "Se seguirá con los números de oxidación cómo pasan los electrones del clavo de hierro al cobre de la disolución." },
             { "id": "tabla-periodica", "tipo": "apoyo", "procesos": [2], "como": "Los electrones de valencia servirán para seguir la transferencia de electrones." }
           ] }
       ] }

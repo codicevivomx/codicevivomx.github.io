@@ -81,7 +81,8 @@ try {
   // «#pieza=<id>»: va al contenido principal de esa pieza y despliega sus procesos
   const ir = () => {
     const id = decodeURIComponent(location.hash.slice(1)), pz = id.startsWith("pieza=") ? id.slice(6) : "";
-    const c = pz ? todos.find((x) => x.piezas.some((r) => r.id === pz && r.tipo === "principal")) : todos.find((x) => x.id === id);
+    // una pieza puede ser principal de dos contenidos: se va al de su «sep»
+    const c = pz ? todos.find((x) => x.piezas.some((r) => r.id === pz && r.tipo === "principal") && x.contenido === pieza(pz)?.sep?.contenido) : todos.find((x) => x.id === id);
     if (!c) return;
     const el = document.getElementById(c.id);
     el.querySelector("details").open = true; el.dataset.senalado = "";

@@ -162,6 +162,21 @@
         { "id": "multimetro", "como": "Su reto de encontrar la falla es la versión con instrumento de este mismo problema." }
       ] },
       "ruta": "", "miniatura": "" },
+    { "id": "fisica-fis-7", "titulo": "Calentador solar", "materia": "Física", "grado": 2, "tipo": "actividad", "estado": "en diseño", "mes": "",
+      "descripcion": "Pon latas con agua al sol, cambia el color o la tapa y mide cuál se calienta más.",
+      "sep": { "contenido": "Saberes y prácticas para el aprovechamiento de energías y la sustentabilidad.", "pagina": 67, "estado": "verificado" },
+      "diseno": { "ficha": "docs/propuestas/fisica-fis-7.md", "formato": "Experimento guiado con registro de datos", "reutiliza": [
+        { "id": "termometro", "como": "Con él se lee la temperatura del agua de cada lata." },
+        { "id": "probeta", "como": "Con ella se pone la misma cantidad de agua en cada lata." }
+      ] },
+      "ruta": "", "miniatura": "" },
+    { "id": "fisica-fis-10", "titulo": "El planeta como invernadero", "materia": "Física", "grado": 2, "tipo": "actividad", "estado": "en diseño", "mes": "",
+      "descripcion": "Separa calor, radiación y temperatura, y sube los gases para ver cómo se calienta el planeta.",
+      "sep": { "contenido": "Fenómenos, procesos y factores asociados al cambio climático.", "pagina": 68, "estado": "verificado" },
+      "diseno": { "ficha": "docs/propuestas/fisica-fis-10.md", "formato": "Simulación con datos reales", "reutiliza": [
+        { "id": "termometro", "como": "Leer la temperatura sirve para separarla del calor en el primer paso." }
+      ] },
+      "ruta": "", "miniatura": "" },
     { "id": "cronometro", "titulo": "Cronómetro", "materia": "Física", "grado": 2, "tipo": "herramienta", "estado": "planeado", "mes": "",
       "descripcion": "Arranca, detén y lee el tiempo como en uno de bolsillo, con tu tiempo de reacción.",
       "sep": { "contenido": "Unidades y medidas utilizados en Física.", "pagina": 66, "estado": "verificado" },
@@ -217,11 +232,38 @@
       "sep": { "contenido": "Los hitos que contribuyeron al avance del conocimiento científico y tecnológico en el ámbito nacional e internacional, así como su relación en la satisfacción de necesidades humanas y sus implicaciones en la naturaleza.", "pagina": 69, "estado": "verificado" },
       "diseno": { "ficha": "docs/propuestas/quimica-qui-1.md", "formato": "Línea del tiempo y registro", "reutiliza": [] },
       "ruta": "", "miniatura": "" },
+    { "id": "quimica-qui-4", "titulo": "Lee la concentración", "materia": "Química", "grado": 3, "tipo": "actividad", "estado": "en diseño", "mes": "",
+      "descripcion": "Lee el porcentaje de las etiquetas, prepara una disolución y decide qué producto sirve.",
+      "sep": { "contenido": "Importancia de la concentración de sustancias en mezclas de productos de uso cotidiano.", "pagina": 69, "estado": "verificado" },
+      "diseno": { "ficha": "docs/propuestas/quimica-qui-4.md", "formato": "Registro y cálculo con preparación en el laboratorio", "reutiliza": [
+        { "id": "balanza", "como": "Con ella se pesan la sal y la mezcla." },
+        { "id": "probeta", "como": "Con ella se mide el volumen de agua y de lo que se prepara." },
+        { "id": "separacion-de-mezclas", "como": "Con él se evapora una parte y se comprueba cuánta sal tenía." }
+      ] },
+      "ruta": "", "miniatura": "" },
     { "id": "quimica-qui-5", "titulo": "Partes por millón", "materia": "Química", "grado": 3, "tipo": "actividad", "estado": "en diseño", "mes": "",
       "descripcion": "Diluye una gota hasta partes por millón y ordena datos reales de aire, agua y suelo.",
       "sep": { "contenido": "Presencia de contaminantes y su concentración, relacionada con la degradación y contaminación ambiental en la comunidad.", "pagina": 70, "estado": "verificado" },
       "diseno": { "ficha": "docs/propuestas/quimica-qui-5.md", "formato": "Simulación y registro de datos", "reutiliza": [
         { "id": "probeta", "como": "Se mide el volumen que pasa de un vaso al siguiente en cada dilución." }
+      ] },
+      "ruta": "", "miniatura": "" },
+    { "id": "quimica-qui-8", "titulo": "¿Iónico o molecular?", "materia": "Química", "grado": 3, "tipo": "actividad", "estado": "en diseño", "mes": "",
+      "descripcion": "Prueba sal, azúcar y un sólido desconocido: ¿conduce, se funde, se disuelve?",
+      "sep": { "contenido": "Los compuestos iónicos y moleculares: propiedades y estructura, así como su importancia en diferentes ámbitos.", "pagina": 71, "estado": "verificado" },
+      "diseno": { "ficha": "docs/propuestas/quimica-qui-8.md", "formato": "Experimento guiado con predicción", "reutiliza": [
+        { "id": "multimetro", "como": "Con sus electrodos se prueba qué disolución conduce." },
+        { "id": "mechero", "como": "Con él se calienta cada sólido para ver si se funde." },
+        { "id": "balanza", "como": "Con ella se pesa la misma cantidad de cada sólido." }
+      ] },
+      "ruta": "", "miniatura": "" },
+    { "id": "quimica-qui-12", "titulo": "El clavo y el cobre", "materia": "Química", "grado": 3, "tipo": "actividad", "estado": "en diseño", "mes": "",
+      "descripcion": "Mete un clavo en sulfato de cobre y sigue los electrones con los números de oxidación.",
+      "sep": { "contenido": "Las reacciones de óxido-reducción (redox): identificación del número de oxidación y de agentes oxidantes y reductores.", "pagina": 72, "estado": "verificado" },
+      "diseno": { "ficha": "docs/propuestas/quimica-qui-12.md", "formato": "Experimento guiado con registro y debate", "reutiliza": [
+        { "id": "balanza", "como": "Con ella se pesa el sulfato de cobre." },
+        { "id": "probeta", "como": "Con ella se mide el agua de la disolución." },
+        { "id": "tabla-periodica", "como": "Con los electrones de valencia se sigue la transferencia de electrones." }
       ] },
       "ruta": "", "miniatura": "" }
   ]

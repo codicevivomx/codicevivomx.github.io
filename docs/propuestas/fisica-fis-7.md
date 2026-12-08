@@ -1,8 +1,7 @@
 # Ficha de diseño · Calentador solar
 
-Actividad de Física para el contenido `fis-7`. **Propuesta pendiente de aprobación:** todavía no está en
-`plantilla/biblioteca/catalogo.json`; su id sería `fisica-fis-7`, de tipo «actividad», en diseño, como pieza
-principal de `fis-7`. Solo diseño, sin código. Autor: carril B, 7 dic 2026.
+Actividad de Física para el contenido `fis-7`. **Aprobada por Gato (7 dic 2026):** está en `plantilla/biblioteca/catalogo.json` como
+`fisica-fis-7`, de tipo «actividad», en diseño, y es la pieza principal de `fis-7`. Solo diseño, sin código. Autor: carril B, 7 dic 2026.
 
 **Formato:** Experimento guiado con registro de datos. Se hace en la pieza y, con el mismo material, en el patio.
 

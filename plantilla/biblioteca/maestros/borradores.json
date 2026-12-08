@@ -324,6 +324,44 @@
         "Nombrar los rasgos del pensamiento científico.",
         "Dar un ejemplo de una aportación a la Física y cómo influye hoy."
       ] },
+    "fisica-fis-7": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro cambia una cosa a la vez y el grupo predice qué lata se calentará más." },
+        { "modo": "Cada alumno en su cel", "texto": "Cada quien arma sus latas, registra la temperatura y explica su gráfica." },
+        { "modo": "En parejas", "texto": "Uno cambia la lata y otro lee el termómetro y anota; cambian en el segundo intento." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: dos latas iguales al sol, una negra y una blanca, ¿cuál se calienta más?",
+        "(15 min) Medir la misma agua con la probeta y registrar la temperatura de cada lata cada 5 minutos.",
+        "(10 min) Cambiar una sola cosa a la vez: tapa transparente, luego sombra contra sol.",
+        "(10 min) Explicar con la luz (absorber y reflejar) y con la materia (convección).",
+        "(10 min) Puesta en común: el calentador solar de azotea de la comunidad y para qué se usa."
+      ],
+      "logros": [
+        "Predecir y comprobar qué lata se calienta más al sol.",
+        "Cambiar una sola cosa a la vez en un experimento.",
+        "Explicar el calentamiento con las propiedades de la luz y con la convección.",
+        "Reconocer un aprovechamiento de la energía solar en su comunidad."
+      ] },
+    "fisica-fis-10": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro sube los gases y el grupo predice qué pasará con la temperatura del planeta." },
+        { "modo": "Cada alumno en su cel", "texto": "Cada quien separa las tres palabras, sigue la energía y contrasta con los datos reales." },
+        { "modo": "En parejas", "texto": "Uno mueve el control de los gases y otro explica qué pasa con la energía; cambian después." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿calor y temperatura son lo mismo?",
+        "(10 min) Acomodar casos en calor, radiación o temperatura.",
+        "(15 min) Seguir la energía del Sol y subir o bajar los gases de efecto invernadero en la simulación.",
+        "(10 min) Formular una hipótesis que relacione la actividad humana con la temperatura y contrastarla con mediciones reales.",
+        "(10 min) Puesta en común: una medida de mitigación viable para la escuela."
+      ],
+      "logros": [
+        "Diferenciar calor, radiación y temperatura con un ejemplo de cada uno.",
+        "Explicar cómo ciertos gases contribuyen al efecto invernadero.",
+        "Formular una hipótesis que relacione la actividad humana con el aumento de temperatura.",
+        "Proponer una medida de mitigación para su escuela."
+      ] },
     "separacion-de-mezclas": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyectado", "texto": "El maestro arma el equipo y el grupo decide qué método toca y en qué orden. Ideal antes de la práctica real." },
@@ -419,6 +457,25 @@
         "Explicar qué resolvió un hito y qué implicó para la naturaleza.",
         "Proponer un cambio de consumo responsable."
       ] },
+    "quimica-qui-4": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro muestra una etiqueta y el grupo dice qué quiere decir su porcentaje." },
+        { "modo": "Cada alumno en su cel", "texto": "Cada quien lee etiquetas, calcula y prepara su disolución a su ritmo." },
+        { "modo": "En parejas", "texto": "Uno pesa o mide y otro calcula el porcentaje; cambian al preparar la segunda disolución." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿qué quiere decir «70 % en volumen» en un gel antibacterial?",
+        "(10 min) Leer etiquetas de higiene, alimentos y limpieza y decir si el porcentaje es en masa o en volumen.",
+        "(15 min) Calcular y preparar una disolución con la balanza y la probeta a la concentración pedida.",
+        "(10 min) Comprobar evaporando una parte y pesando la sal que queda.",
+        "(10 min) Puesta en común: qué producto conviene según su etiqueta y por qué."
+      ],
+      "logros": [
+        "Explicar qué significa un porcentaje en masa y uno en volumen.",
+        "Calcular la concentración de una mezcla.",
+        "Preparar una disolución a una concentración dada.",
+        "Elegir entre dos productos por la concentración de su etiqueta."
+      ] },
     "quimica-qui-5": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyectado", "texto": "El maestro diluye y el grupo predice si el color todavía se verá." },
@@ -437,6 +494,44 @@
         "Decir que un contaminante puede estar aunque no se vea.",
         "Ordenar datos de contaminantes con su unidad y su fuente.",
         "Proponer una medida preventiva para un problema de su comunidad."
+      ] },
+    "quimica-qui-8": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro hace cada prueba y el grupo predice antes qué pasará con la sal y con el azúcar." },
+        { "modo": "Cada alumno en su cel", "texto": "Cada quien hace las pruebas, llena su tabla de evidencias y predice el desconocido." },
+        { "modo": "En parejas", "texto": "Uno hace la prueba y otro registra la evidencia; cambian con el sólido desconocido." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: sal y azúcar se ven iguales, ¿cómo saber cuál es cuál sin probarlas?",
+        "(15 min) Pesar la misma masa de cada sólido y probar si su disolución conduce la electricidad.",
+        "(10 min) Probar si se funden con la flama y si se disuelven en agua.",
+        "(10 min) Llenar la tabla de evidencias y clasificar cuál es iónico y cuál molecular.",
+        "(10 min) Predecir el sólido desconocido con una sola prueba y confirmar con otra."
+      ],
+      "logros": [
+        "Diferenciar compuestos iónicos y moleculares por sus propiedades.",
+        "Reconocer que una sola prueba no siempre basta para clasificar.",
+        "Hacer una predicción a partir de la evidencia y comprobarla.",
+        "Dar un ejemplo del uso de un compuesto iónico en el cuerpo humano."
+      ] },
+    "quimica-qui-12": { "duracion": "50 min (una sesión).",
+      "usos": [
+        { "modo": "Proyectado", "texto": "El maestro mete el clavo y el grupo predice qué le pasará al clavo y al color de la disolución." },
+        { "modo": "Cada alumno en su cel", "texto": "Cada quien registra lo que cambia y sigue los electrones con los números de oxidación." },
+        { "modo": "En parejas", "texto": "Uno observa y registra y otro asigna los números de oxidación; cambian en el caso de los tres clavos." }
+      ],
+      "actividad": [
+        "(5 min) Pregunta inicial: ¿qué le pasará a un clavo dentro de una disolución azul?",
+        "(10 min) Preparar la disolución con la balanza y la probeta, meter el clavo y registrar lo que cambia.",
+        "(15 min) Asignar números de oxidación, seguir los electrones y nombrar al agente oxidante y al reductor.",
+        "(10 min) Comparar clavos en agua, agua con sal y aceite, y anotar dos redox de su casa.",
+        "(10 min) Debate: beneficios y costo ambiental de obtener metales o usar pilas."
+      ],
+      "logros": [
+        "Reconocer una reacción redox por lo que se observa.",
+        "Asignar números de oxidación antes y después de la reacción.",
+        "Nombrar al agente oxidante y al reductor.",
+        "Argumentar una postura sobre el costo ambiental de un proceso redox."
       ] }
   }
 }

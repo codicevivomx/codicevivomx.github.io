@@ -1,8 +1,7 @@
 # Ficha de diseño · Lee la concentración
 
-Actividad de Química para el contenido `qui-4`. **Propuesta pendiente de aprobación:** todavía no está en
-`plantilla/biblioteca/catalogo.json`; su id sería `quimica-qui-4`, de tipo «actividad», en diseño, como pieza
-principal de `qui-4`. Solo diseño, sin código. Autor: carril B, 7 dic 2026.
+Actividad de Química para el contenido `qui-4`. **Aprobada por Gato (7 dic 2026):** está en `plantilla/biblioteca/catalogo.json` como
+`quimica-qui-4`, de tipo «actividad», en diseño, y es la pieza principal de `qui-4`. Solo diseño, sin código. Autor: carril B, 7 dic 2026.
 
 **Formato:** Registro y cálculo con preparación en el laboratorio.
 

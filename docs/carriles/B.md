@@ -266,7 +266,7 @@ Con esto hay ficha de diseño para los **31 de 31** contenidos. Las tres llevan 
 2. **Hoy:** 2 cubiertos (bio-8 y qui-2) y 29 en camino. fis-2 tiene la balanza lista, pero de apoyo: queda en camino.
 3. **Consecuencia que Gato debe ver:** 6 contenidos solo tienen piezas de apoyo y nunca quedarían cubiertos con el plan actual: **fis-7** (termómetro, prisma/espectroscopio y calorímetro), **fis-10** (termómetro), **qui-4** y **qui-6** (separación de mezclas; qui-6 también el modelo de partículas), **qui-8** (tabla periódica y multímetro) y **qui-12** (tabla periódica). Con todo el plan listo se llega a **25 de 31**, no a 31. La DGEST ya lo dice así: «De 2 a 25 de 31 contenidos cubiertos, conforme las piezas queden listas. Otros 6 solo tienen piezas de apoyo: les falta una pieza principal.» Falta decidir si a esos 6 se les diseña pieza principal o si alguna de apoyo pasa a principal (no lo cambié: es decisión de currículo).
 
-## Pieza principal para los 6 contenidos que no tienen (propuesta, 7 dic) — **espera aprobación de Gato**
+## Pieza principal para los 6 contenidos que no tienen (propuesta, 7 dic) — **aprobada y aplicada**
 
 Criterio (de Gato): si una pieza de apoyo ya atiende **de lleno al menos un proceso completo**, se propone como
 principal citando la frase del programa; si ninguna alcanza, se diseña una pieza principal nueva. Textos del programa
@@ -337,11 +337,21 @@ promoverlo hay dos caminos:
 Cada ficha trae su lista «Por verificar antes de construir»: los números de temperatura, concentración y reacción se
 **miden en el laboratorio de la escuela** o salen de una fuente citada; ninguno está supuesto.
 
-### Si Gato aprueba (lo que haría el carril B)
+### Aplicado (7 dic, aprobado por Gato)
 
-1. En `catalogo.json`: las 5 actividades nuevas, en diseño, con `diseno.ficha`, formato y `reutiliza`.
-2. En `curriculo.json`: cada una como principal de su contenido; el modelo de partículas, principal también de
-   `qui-6` (si se acepta la regla de varias principales).
-3. Borradores docentes de las 5, como los demás.
-4. Pruebas al día (conteos, y la regla de principal si cambia).
+Regla nueva de Gato: **una pieza puede ser principal de dos contenidos si atiende de lleno un proceso de cada uno.**
+
+1. `catalogo.json`: las 5 actividades nuevas, en diseño, con su ficha, formato y `reutiliza` (Física tras «El foco
+   no prende»; Química en orden de contenido). Ahora: 3 listas, 5 en desarrollo, 24 en diseño, 3 planeadas (35).
+2. `curriculo.json`: cada una, principal de su contenido con los procesos que cubre de lleno (fis-7: 4; fis-10: 1–3;
+   qui-4: 1–2; qui-8: 1; qui-12: 2). El modelo de partículas pasa a principal de `qui-6` (proceso 2) y sigue
+   principal de `fis-3`.
+3. `maestros/borradores.json`: borrador docente de las 5 (50 min, 3 usos, 5 pasos, 4 logros).
+4. Mapa: `#pieza=<id>` lleva al contenido de la «sep» de la pieza (el modelo es principal de dos). DGEST: la nota
+   dice que una pieza puede ser principal de dos; en la hoja impresa, las fichas siguen de dos en dos con el estado en
+   el renglón del título y un poco menos de interlineado: sigue en 3 páginas.
+5. Pruebas: el mapa exige que cada pieza sea principal de su «sep» y, a lo más, de otro contenido con al menos un
+   proceso; solo el modelo de partículas lo es (fis-3 + qui-6), y los 31 contenidos tienen pieza principal. La DGEST:
+   16 actividades, 24 en diseño, ningún contenido solo con apoyo (el plan completo llega a 31 de 31). El tope de peso
+   de `catalogo.json` sube de 26 000 a 30 000 bytes (pesa 29 899): las 5 fichas no caben en el anterior.
 

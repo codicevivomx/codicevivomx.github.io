@@ -1,8 +1,7 @@
 # Ficha de diseño · El planeta como invernadero
 
-Actividad de Física para el contenido `fis-10`. **Propuesta pendiente de aprobación:** todavía no está en
-`plantilla/biblioteca/catalogo.json`; su id sería `fisica-fis-10`, de tipo «actividad», en diseño, como pieza
-principal de `fis-10`. Solo diseño, sin código. Autor: carril B, 7 dic 2026.
+Actividad de Física para el contenido `fis-10`. **Aprobada por Gato (7 dic 2026):** está en `plantilla/biblioteca/catalogo.json` como
+`fisica-fis-10`, de tipo «actividad», en diseño, y es la pieza principal de `fis-10`. Solo diseño, sin código. Autor: carril B, 7 dic 2026.
 
 **Formato:** Simulación con datos reales. No es un instrumento: nadie mide el efecto invernadero del planeta en el
 laboratorio escolar.

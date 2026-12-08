@@ -90,7 +90,7 @@ try {
       ${d.reutiliza?.length ? `<p class="dg-menor dg-reusa">Aprovecha ${d.reutiliza.length === 1 ? "una pieza" : "piezas"} del catálogo: ${esc(lista(d.reutiliza.map((r) => pieza(r.id)?.titulo || r.id)))}.</p>` : ""}
       <p class="dg-suma">${esc((PIEZA[p.estado] || p.estado).replace(/^./, (x) => x.toUpperCase()))}${p.mes ? " · " + esc(p.mes) : ""}</p>
       <ul class="dg-contenidos">${cs.map((c) => `<li${c.principal ? ' data-nuevo=""' : ""}>${esc(c.contenido)} <span class="sep-pagina">(${esc(c.materia)}, p. ${c.pagina})</span></li>`).join("")}</ul></li>`; }).join("");
-  $("#d-propuestas-nota").textContent = `Van en el orden del catálogo: por materia y, dentro de cada una, primero lo más avanzado. En negritas, el contenido principal de cada pieza. Qué contenidos atiende cada pieza es una estimación propia a partir del texto del programa; la SEP no lo establece.` +
+  $("#d-propuestas-nota").textContent = `Van en el orden del catálogo: por materia y, dentro de cada una, primero lo más avanzado. En negritas, el contenido principal de cada pieza (una pieza puede ser principal de dos). Qué contenidos atiende cada pieza es una estimación propia a partir del texto del programa; la SEP no lo establece.` +
     (hoy["sin pieza"] ? ` Siguen sin pieza ${pl(hoy["sin pieza"], "contenido", "contenidos")}.` : ` Con ellas, los ${N} contenidos tienen al menos una pieza diseñada.`);
 
   // 5. para maestros: la ficha de cada pieza lista que la tiene

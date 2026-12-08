@@ -1,8 +1,7 @@
 # Ficha de diseño · ¿Iónico o molecular?
 
-Actividad de Química para el contenido `qui-8`. **Propuesta pendiente de aprobación:** todavía no está en
-`plantilla/biblioteca/catalogo.json`; su id sería `quimica-qui-8`, de tipo «actividad», en diseño, como pieza
-principal de `qui-8`. Solo diseño, sin código. Autor: carril B, 7 dic 2026.
+Actividad de Química para el contenido `qui-8`. **Aprobada por Gato (7 dic 2026):** está en `plantilla/biblioteca/catalogo.json` como
+`quimica-qui-8`, de tipo «actividad», en diseño, y es la pieza principal de `qui-8`. Solo diseño, sin código. Autor: carril B, 7 dic 2026.
 
 **Formato:** Experimento guiado con predicción.
 
