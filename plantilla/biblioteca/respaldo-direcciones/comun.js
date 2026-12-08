@@ -1,7 +1,7 @@
 // Direcciones de diseño de la Biblioteca: lógica común. Mismo contenido (../catalogo.json) para las tres;
 // cada dirección aporta su index.html, su estilos.css y la figura del microscopio destacado.
 //   montar({ figura(p, RAIZ) → html, listoEnMapa: bool, despues(datos) })
-const RAIZ = "../../../../";          // raíz del repo desde plantilla/biblioteca/direcciones/<x>/
+const RAIZ = "../../../../";          // raíz del repo desde plantilla/biblioteca/respaldo-direcciones/<x>/
 const $ = (s) => document.querySelector(s);
 export const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const llano = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");

@@ -381,4 +381,5 @@ Regla nueva de Gato: **una pieza puede ser principal de dos contenidos si atiend
      práctica real es la medida principal y `piloto.md` lo dice como límite.
    - Hoja de DGEST: «Ya están listos» en cuatro columnas al imprimir y 1 pt menos de relleno entre fichas del plan:
      sigue en 3 páginas. Tope de peso de `catalogo.json` de 30 000 a 31 000 bytes (pesa 30 210).
-   - `pruebas/direcciones.mjs` ya fallaba antes de este encargo (2 revisiones de las direcciones viejas); no lo toqué.
+   - `pruebas/direcciones.mjs` ya fallaba antes de este encargo (2 revisiones de las direcciones viejas).
+5. **Direcciones de diseño a respaldo (8 dic, pedido por Gato):** ya no se usan. `direcciones/` pasa a `respaldo-direcciones/` (nada fuera de ella la usaba) y se quitó `pruebas/direcciones.mjs`. En verde: captura, dgest, mapa, piloto y muestrario.
