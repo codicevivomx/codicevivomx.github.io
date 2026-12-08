@@ -1,0 +1,192 @@
+{
+  "esquema": 1,
+  "id": "calentador-solar",
+  "nombre": "Calentador solar: dos latas, negra y blanca",
+  "nombre_corto": "Calentador solar",
+  "que_mide": "Cuántos grados sube el agua de dos latas iguales al sol cuando se cambia una sola cosa: el color o la tapa.",
+  "modelo": {
+    "glb": "../modelos/calentador-solar/calentador-solar.glb",
+    "portada": "../modelos/calentador-solar/portada.webp",
+    "raiz": "calentador_solar",
+    "prefijo": "calentador_solar_",
+    "investigacion": "../modelos/calentador-solar/datos.json",
+    "referencia": "dos latas de conserva No. 300 (300 × 407: Ø 76.2 × 112.7 mm, ≈ 400 mL, sin marca), una de negro mate y otra de blanco mate, con plástico transparente, liga y agujero para el termómetro",
+    "colocacion": "el origen está en la mesa, a la mitad entre las dos latas: la negra en x = −0.05 y la blanca en x = +0.05 (three.js). La boca de cada lata está en y = 0.1127 y el agujero del plástico en y = 0.1139, al centro de cada lata: ahí entra el termómetro (termometro.json), uno por lata. Se llenan con la probeta",
+    "ficha_de_diseno": "docs/propuestas/fisica-fis-7.md"
+  },
+
+  "contenido": {
+    "sustancias": "sustancias.json",
+    "inicial": null,
+    "liquido": [
+      { "nodo": "calentador_solar_agua_negra", "como": "interior completo de la lata negra: se recorta con un plano horizontal al nivel y se tapa con un disco; el color sale de «agua»" },
+      { "nodo": "calentador_solar_agua_blanca", "como": "lo mismo en la lata blanca" }
+    ],
+    "nivel_por_volumen": { "unidad": ["mL", "m, desde el origen del nodo de la lata (la mesa)"], "tabla": [[0, 0.0034], [50, 0.01579], [100, 0.02787], [150, 0.03994], [200, 0.05202], [250, 0.0641], [300, 0.07618], [350, 0.08826], [400, 0.10034]], "al_borde_mL": 463, "nota": "las dos latas son iguales: la misma tabla sirve para las dos. Al borde caben 463 mL; la lata real se vende con ≈ 400 mL porque no se llena hasta arriba" }
+  },
+
+  "sep": {
+    "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6 (SEP, 2024)",
+    "contenidos": [
+      { "id": "fis-7", "materia": "Física, 2.°", "pagina": 67, "texto": "Saberes y prácticas para el aprovechamiento de energías y la sustentabilidad.", "procesos": [2, 3, 4] }
+    ],
+    "nota": "de docs/propuestas/fisica-fis-7.md: cubre el proceso 4 y en parte el 2 y el 3; los textos completos están en plantilla/biblioteca/curriculo.json (carril B)"
+  },
+
+  "constantes": [
+    { "id": "calor_especifico_agua", "valor": 4.18, "unidad": "J/(g·°C)", "fuente": "la misma de calorimetro-lata.json (OpenStax, no abierta en esta sesión)", "verificar": true, "nota": "solo para el nivel prepa" },
+    { "id": "densidad_agua", "valor": 1.0, "unidad": "g/mL" }
+  ],
+
+  "fisica": {
+    "nota": "Lo que la página simula. Los números son de ejemplo hasta medirlos en el patio de la escuela (la ficha lo pide: «no se suponen»): todos «verificar».",
+    "sol": "con sol, cada lata recibe la misma luz; a la sombra, una décima parte",
+    "absorbe": "la negra se queda con 0.90 de la luz y la blanca con 0.25 (ejemplo); lo demás rebota",
+    "temperatura": "cada lata tiende a temperatura_aire + subida_final, con τ = 12 min; subida_final = 25 °C × absorbe × sol × (con tapa 1.4) × (300 / agua_mL). Con 300 mL al sol, en 20 minutos la negra sube ≈ 18 °C y la blanca ≈ 5 °C (ejemplo)",
+    "tiempo": "en la página, 1 s de reloj real = 1 min de sol; el reloj se puede pausar",
+    "enfriar": "a la sombra baja hacia temperatura_aire con τ = 15 min",
+    "verificar": true
+  },
+
+  "variables": [
+    { "id": "agua_negra_mL", "nombre": "Agua en la lata negra", "unidad": "mL", "min": 0, "max": 400, "paso": 10, "inicial": 0, "lo_cambia": "vaciar la probeta en la lata" },
+    { "id": "agua_blanca_mL", "nombre": "Agua en la lata blanca", "unidad": "mL", "min": 0, "max": 400, "paso": 10, "inicial": 0, "lo_cambia": "vaciar la probeta en la lata" },
+    { "id": "temperatura_negra", "nombre": "Temperatura del agua de la lata negra", "unidad": "°C", "min": 0, "max": 80, "inicial": 22, "lo_cambia": "la calcula la página (ver «fisica»)" },
+    { "id": "temperatura_blanca", "nombre": "Temperatura del agua de la lata blanca", "unidad": "°C", "min": 0, "max": 80, "inicial": 22, "lo_cambia": "la calcula la página" },
+    { "id": "temperatura_aire", "nombre": "Temperatura del aire", "unidad": "°C", "min": 0, "max": 45, "inicial": 22, "verificar": true },
+    { "id": "inicial_negra", "nombre": "Temperatura que anotó al empezar (negra)", "unidad": "°C", "min": 0, "max": 80, "inicial": 0, "lo_cambia": "la respuesta del paso «inicial»" },
+    { "id": "inicial_blanca", "nombre": "Temperatura que anotó al empezar (blanca)", "unidad": "°C", "min": 0, "max": 80, "inicial": 0, "lo_cambia": "la respuesta del paso «inicial»" },
+    { "id": "final_negra", "nombre": "Temperatura que anotó a los 20 min (negra)", "unidad": "°C", "min": 0, "max": 80, "inicial": 0, "lo_cambia": "la respuesta del paso «final»" },
+    { "id": "final_blanca", "nombre": "Temperatura que anotó a los 20 min (blanca)", "unidad": "°C", "min": 0, "max": 80, "inicial": 0, "lo_cambia": "la respuesta del paso «final»" },
+    { "id": "tapa_negra", "nombre": "La lata negra tiene plástico", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "tapa_blanca", "nombre": "La lata blanca tiene plástico", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "al_sol", "nombre": "Las latas están al sol", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "termometro_negra", "nombre": "El bulbo del termómetro está en el agua de la lata negra", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "termometro_blanca", "nombre": "El bulbo del termómetro está en el agua de la lata blanca", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "minutos", "nombre": "Minutos al sol", "unidad": "min", "min": 0, "max": 60, "inicial": 0, "lo_cambia": "el reloj de la página" },
+    { "id": "lecturas", "nombre": "Lecturas anotadas en la tabla", "min": 0, "max": 30, "inicial": 0, "lo_cambia": "cada fila de la tabla" },
+    { "id": "prediccion", "nombre": "Cuál dijo que se calienta más", "tipo": "estado", "valores": ["ninguna", "negra", "blanca", "igual"], "inicial": "ninguna" },
+    { "id": "cambios", "nombre": "Cosas distintas entre las dos latas en este intento", "min": 0, "max": 3, "inicial": 1, "lo_cambia": "la página cuenta color, tapa y agua distintos" },
+    { "id": "revisado", "nombre": "Trapo o pinzas a la mano y nadie mira al Sol", "tipo": "estado", "valores": [false, true], "inicial": false }
+  ],
+  "derivadas": [
+    { "id": "subida_negra", "unidad": "°C", "formula": "final_negra - inicial_negra" },
+    { "id": "subida_blanca", "unidad": "°C", "formula": "final_blanca - inicial_blanca" },
+    { "id": "diferencia", "unidad": "°C", "formula": "temperatura_negra - temperatura_blanca" },
+    { "id": "misma_agua", "formula": "agua_negra_mL == agua_blanca_mL y agua_negra_mL > 0" },
+    { "id": "listas", "formula": "misma_agua y termometro_negra y termometro_blanca" },
+    { "id": "caliente", "formula": "max(temperatura_negra, temperatura_blanca) > 40", "nota": "la lata caliente se ve igual que la fría" },
+    { "id": "energia_negra_J", "unidad": "J", "formula": "agua_negra_mL * 4.18 * subida_negra", "nota": "nivel prepa" }
+  ],
+
+  "partes": [
+    { "nodo": "calentador_solar_lata_negra", "nombre": "Lata negra", "para_que": "Se queda con casi toda la luz que le llega: el agua se calienta más.", "como": "Pintada de negro mate por dentro y por fuera; dice «NEGRA».", "error": "Decir que «atrae el calor»: lo que hace es absorber la luz." },
+    { "nodo": "calentador_solar_lata_blanca", "nombre": "Lata blanca", "para_que": "Rebota la mayor parte de la luz: es la que se compara.", "como": "Igual que la negra, pintada de blanco mate; dice «BLANCA».", "error": "Usar una lata de otro tamaño: ya cambiaron dos cosas." },
+    { "nodo": "calentador_solar_agua_negra", "nombre": "Agua", "para_que": "Es lo que se calienta y lo que se mide.", "como": "La misma cantidad en las dos, medida con la probeta.", "error": "A ojo: una lata con más agua sube menos grados." },
+    { "nodo": "calentador_solar_tapa_negra", "nombre": "Plástico con liga", "para_que": "Deja pasar la luz y no deja salir el aire caliente.", "como": "Estíralo sobre la boca y sujétalo con la liga.", "error": "Ponerlo en una sola lata cuando se compara el color." },
+    { "nodo": "calentador_solar_tapa_negra", "id_ficha": "agujero", "nombre": "Agujero del plástico", "para_que": "Por ahí entra el termómetro sin quitar el plástico.", "como": "El bulbo va a la mitad del agua, sin tocar el fondo ni la pared.", "error": "Sacar el termómetro para leer: marca el aire.", "punto": [-0.05, 0.1139, 0.0] }
+  ],
+
+  "controles": [
+    { "id": "llenar_negra", "nodo": "calentador_solar_lata_negra", "variable": "agua_negra_mL", "gesto": "vaciar la probeta en la lata negra", "alternativo": "botón «Vaciar la probeta en la negra»", "sonido": "chorro corto" },
+    { "id": "llenar_blanca", "nodo": "calentador_solar_lata_blanca", "variable": "agua_blanca_mL", "gesto": "vaciar la probeta en la lata blanca", "alternativo": "botón «Vaciar la probeta en la blanca»", "sonido": "chorro corto" },
+    { "id": "tapar_negra", "nodo": "calentador_solar_tapa_negra", "variable": "tapa_negra", "gesto": "tocar la boca de la lata negra con el plástico", "alternativo": "botón «Plástico en la negra»", "sonido": "liga que se ajusta" },
+    { "id": "tapar_blanca", "nodo": "calentador_solar_tapa_blanca", "variable": "tapa_blanca", "gesto": "tocar la boca de la lata blanca con el plástico", "alternativo": "botón «Plástico en la blanca»", "sonido": "liga que se ajusta" },
+    { "id": "sol", "nodo": "calentador_solar_lata_negra", "variable": "al_sol", "gesto": "arrastrar las dos latas al sol o a la sombra", "alternativo": "botones «Al sol» y «A la sombra»" },
+    { "id": "termometro_negra", "nodo": "calentador_solar_tapa_negra", "variable": "termometro_negra", "gesto": "meter el termómetro por el agujero", "alternativo": "botón «Termómetro en la negra»", "sonido": "vidrio que roza" },
+    { "id": "termometro_blanca", "nodo": "calentador_solar_tapa_blanca", "variable": "termometro_blanca", "gesto": "meter el termómetro por el agujero", "alternativo": "botón «Termómetro en la blanca»", "sonido": "vidrio que roza" },
+    { "id": "anotar", "nodo": "calentador_solar_lata_negra", "variable": "lecturas", "gesto": "escribir las dos temperaturas en la tabla", "alternativo": "teclado: dos campos y Enter" }
+  ],
+
+  "movimientos": [
+    { "nodo": "calentador_solar_agua_negra", "tipo": "recortar", "eje_three": "y (del mundo)", "rango": "plano de corte en nivel_por_volumen(agua_negra_mL)", "topes": "0.0034 y 0.1003" },
+    { "nodo": "calentador_solar_agua_blanca", "tipo": "recortar", "eje_three": "y (del mundo)", "rango": "plano de corte en nivel_por_volumen(agua_blanca_mL)", "topes": "0.0034 y 0.1003" },
+    { "nodo": "calentador_solar_tapa_negra", "tipo": "mostrar u ocultar", "rango": "visible cuando tapa_negra" },
+    { "nodo": "calentador_solar_tapa_blanca", "tipo": "mostrar u ocultar", "rango": "visible cuando tapa_blanca" },
+    { "nodo": "calentador_solar_lata_negra", "tipo": "colocar", "rango": "las dos latas se mueven juntas entre el sol y la sombra; el sol, sus rayos (los que rebotan y los que se quedan) y la sombra los dibuja la página" }
+  ],
+
+  "guia": [
+    { "id": "revisar", "texto": "Trapo o pinzas a la mano. Nunca mires al Sol.", "apunta": "calentador_solar_lata_negra", "se_cumple": "revisado" },
+    { "id": "predecir", "texto": "Dos latas iguales con la misma agua, una negra y otra blanca. ¿Cuál se calienta más en 20 minutos de sol?", "apunta": "calentador_solar_lata_negra", "se_cumple": "prediccion != ninguna", "pide_respuesta": true, "opciones": ["negra", "blanca", "igual"] },
+    { "id": "agua_negra", "texto": "Mide 300 mL con la probeta y vacíalos en la lata negra.", "apunta": "calentador_solar_lata_negra", "se_cumple": "agua_negra_mL == 300" },
+    { "id": "agua_blanca", "texto": "Ahora 300 mL en la blanca.", "apunta": "calentador_solar_lata_blanca", "se_cumple": "agua_blanca_mL == 300" },
+    { "id": "termometros", "texto": "Mete un termómetro en cada lata, con el bulbo dentro del agua.", "apunta": "calentador_solar_agua_negra", "se_cumple": "termometro_negra y termometro_blanca" },
+    { "id": "inicial", "texto": "Antes de sacarlas al sol, ¿cuántos grados marca cada una?", "apunta": "calentador_solar_agua_negra", "se_cumple": "inicial_negra == temperatura_negra (± 1 °C) y inicial_blanca == temperatura_blanca (± 1 °C)", "pide_respuesta": true },
+    { "id": "al_sol", "texto": "Pon las dos al sol, juntas, sin que una le haga sombra a la otra.", "apunta": "calentador_solar_lata_blanca", "se_cumple": "al_sol" },
+    { "id": "registrar", "texto": "Anota las dos temperaturas cada 5 minutos.", "apunta": "calentador_solar_lata_negra", "se_cumple": "lecturas >= 5 y minutos >= 20" },
+    { "id": "final", "texto": "A los 20 minutos, ¿cuántos grados subió cada una?", "apunta": "calentador_solar_lata_negra", "se_cumple": "minutos >= 20 y final_negra == temperatura_negra (± 1 °C) y final_blanca == temperatura_blanca (± 1 °C)", "pide_respuesta": true },
+    { "id": "explicar_luz", "texto": "¿Por qué la negra subió más?", "apunta": "calentador_solar_lata_negra", "se_cumple": "respuesta == absorbe_mas_luz", "pide_respuesta": true, "opciones": ["absorbe_mas_luz", "atrae_el_calor", "tiene_mas_agua"] },
+    { "id": "una_cosa", "texto": "Ahora pon plástico solo en la negra y repite. ¿Qué cambiaste esta vez?", "apunta": "calentador_solar_tapa_negra", "se_cumple": "tapa_negra y no tapa_blanca y respuesta == la_tapa", "pide_respuesta": true, "opciones": ["la_tapa", "el_color", "las_dos"] },
+    { "id": "explicar_materia", "texto": "¿Por qué con plástico sube más?", "apunta": "calentador_solar_tapa_negra", "se_cumple": "respuesta == el_aire_caliente_no_se_va", "pide_respuesta": true, "opciones": ["el_aire_caliente_no_se_va", "el_plastico_calienta", "entra_menos_luz"] },
+    { "id": "comunidad", "texto": "Los calentadores de las azoteas usan la misma idea: el agua caliente sube sola al tinaco. ¿Hay uno en tu casa o tu colonia?", "apunta": "calentador_solar_lata_negra", "se_cumple": "respuesta != ninguna", "pide_respuesta": true, "opciones": ["si", "no", "no_se"] },
+    { "id": "recoger", "texto": "Mete las latas a la sombra y tómalas con el trapo.", "apunta": "calentador_solar_lata_negra", "se_cumple": "no al_sol" }
+  ],
+
+  "cuidado": {
+    "antes": [
+      { "texto": "Trapo o pinzas a la mano.", "se_cumple": "revisado" },
+      { "texto": "Nadie mira al Sol, ni de reojo.", "se_cumple": "revisado" }
+    ],
+    "despues": [
+      { "texto": "Toma las latas con el trapo: al sol se calientan.", "se_cumple": "no al_sol" },
+      { "texto": "Termómetros de vuelta a su estuche.", "se_cumple": "no termometro_negra y no termometro_blanca" }
+    ],
+    "seguridad": [
+      "No mirar al Sol.",
+      "La lata al sol quema y se ve igual que fría: trapo o pinzas.",
+      "El termómetro de vidrio se sujeta; no se usa para agitar.",
+      "El borde de la lata abierta corta: lija o cinta en el filo."
+    ]
+  },
+
+  "errores": [
+    { "id": "distinta_agua", "etiqueta": "Distinta agua en cada lata", "cuando": "al_sol y agua_negra_mL != agua_blanca_mL", "consecuencia": "La comparación no vale: cambiaron dos cosas a la vez. La lata con menos agua sube más.", "se_corrige": "Medir la misma cantidad con la probeta." },
+    { "id": "fuera_del_agua", "etiqueta": "Termómetro fuera del agua", "cuando": "se responde una temperatura con termometro_negra == false o termometro_blanca == false", "consecuencia": "La lectura es la del aire, no la del agua.", "se_corrige": "Meter el bulbo hasta la mitad del agua." },
+    { "id": "dos_cambios", "etiqueta": "Cambiar dos cosas a la vez", "cuando": "al_sol y cambios > 1", "consecuencia": "No se puede saber cuál de las dos causó la diferencia: la página marca el intento.", "se_corrige": "Dejar todo igual menos una cosa." },
+    { "id": "atrae_calor", "etiqueta": "«La negra atrae el calor»", "cuando": "en explicar_luz se responde atrae_el_calor", "consecuencia": "La página muestra la luz que llega, la que rebota y la que se queda: las dos reciben la misma.", "se_corrige": "Lo oscuro absorbe más luz; la luz absorbida calienta el agua." },
+    { "id": "una_sombra", "etiqueta": "Una lata a la sombra", "cuando": "al_sol y la página detecta que una lata tapa a la otra", "consecuencia": "La de la sombra casi no sube: otra vez cambiaron dos cosas.", "se_corrige": "Ponerlas lado a lado, de frente al Sol." },
+    { "id": "tocar_caliente", "etiqueta": "Tomar la lata sin trapo", "cuando": "se toca una lata con caliente", "consecuencia": "La mano la suelta y se tira el agua: hay que empezar de nuevo.", "sonido": "lata que cae", "vibra_ms": 60, "se_corrige": "Tomarla con el trapo." }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "diferencia", "unidad": "°C", "como_se_lee": "Se leen los dos termómetros y se restan: cuántos grados más subió una lata que la otra." },
+    "vistas": { "dibujo": "las dos latas con flechas: luz que llega, luz que rebota, luz que se queda; con plástico, el aire caliente que ya no sale", "grafica": "temperatura contra minutos, una línea por lata", "real": "fotos y mediciones propias en el patio de la escuela (pendiente)" },
+    "lecturas_reales": [
+      { "dato": "La lata negra termina más caliente que la blanca.", "fuente": "datos.json P1 (fragmento)", "verificar": true },
+      { "dato": "Un calentador solar de azotea llega a unos 65 °C en un día soleado.", "fuente": "datos.json S2 (fragmento)", "verificar": true },
+      { "dato": "Cuántos grados sube cada lata en 20 minutos: medirlo en el patio, no suponerlo.", "verificar": true }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Por qué la lata negra se calienta más?", "opciones": ["Atrae el calor", "Absorbe más luz y la luz absorbida calienta el agua", "Tiene más agua"], "correcta": 1, "porque": "Lo oscuro absorbe más luz y lo claro la refleja." },
+      { "nivel": "secundaria", "pregunta": "¿Por qué las dos latas llevan la misma cantidad de agua?", "opciones": ["Para que se vean iguales", "Para cambiar solo el color", "Porque no hay más agua"], "correcta": 1, "porque": "Si cambian dos cosas, no sabes cuál causó la diferencia." },
+      { "nivel": "secundaria", "pregunta": "Con plástico encima el agua sube más. ¿Por qué?", "opciones": ["El aire caliente ya no se va", "El plástico produce calor", "Entra más luz"], "correcta": 0, "porque": "Sin tapa el aire caliente sube y se va (convección); con tapa se queda." },
+      { "nivel": "secundaria", "pregunta": "En el calentador de azotea, ¿por qué el agua caliente llega sola al depósito?", "opciones": ["Por una bomba", "Porque el agua caliente pesa menos y sube", "Por la gravedad, que la jala hacia arriba"], "correcta": 1, "porque": "El agua caliente es menos densa y sube: es convección (termosifón)." },
+      { "nivel": "prepa", "pregunta": "300 mL de agua subieron 15 °C. ¿Cuánta energía recibieron?", "opciones": ["18 810 J", "4 500 J", "1 254 J"], "correcta": 0, "porque": "300 g × 4.18 J/(g·°C) × 15 °C = 18 810 J." }
+    ],
+    "retos": [
+      { "id": "mas_grados", "nivel": "secundaria", "texto": "Elige color, tapa y cantidad de agua para que tu calentador suba más grados en 20 minutos de sol, y explica por qué con la luz y con la convección.", "condiciones": ["un solo cambio por intento (sin error dos_cambios)", "sin error fuera_del_agua", "explicación con absorbe_mas_luz y el_aire_caliente_no_se_va"], "tiempo_s": 240, "arranque": "dos latas vacías a la sombra, probeta, dos termómetros y plástico en la mesa", "nota": "de la ficha; el umbral de grados se fija con mediciones reales, no aquí" }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Absorción y reflexión de la luz, convección, control de variables; el calentador solar de la comunidad.",
+    "prepa": "Q = m·c·ΔT, potencia recibida, termosifón por diferencia de densidad.",
+    "examen": "Formas de propagación del calor (conducción, convección, radiación); energía solar."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "predicciones acertadas", "errores por tipo", "tiempo del reto"] },
+
+  "fuentes": {
+    "datos": "../modelos/calentador-solar/datos.json (lata No. 300 de SFCR, USDA y Shopena; prácticas de NOAA, UWSP y UCF; termosifón de la guía del comprador y de la UNAM; todo en fragmento)",
+    "pendientes": [
+      "Abrir las fichas (todas quedaron en fragmento) y copiar las citas.",
+      "Medir en el patio cuántos grados sube cada lata en 20 minutos, con y sin plástico, y reemplazar los números de «fisica».",
+      "Termosifón con fuente de la CONUEE (la ficha la pide; no se encontró su guía al usuario).",
+      "Fotos reales del montaje."
+    ]
+  }
+}

@@ -4,10 +4,10 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 - **Rama:** `instrumentos/piezas` (desde main)
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-C`
-- **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/`; y, por encargo, las páginas `plantilla/interactivos/balanza/` y `plantilla/interactivos/termometro/` · puerto 8003
-- **Encargo actual:** sexto encargo terminado (7 dic): el termómetro armado con el kit en
-  `plantilla/interactivos/termometro/`. Detalle en «Sexto encargo»
-- **Estado:** 21 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **2 páginas
+- **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/`, `calorimetro-lata/`, `clavo-cobre/`, `calentador-solar/`; y, por encargo, las páginas `plantilla/interactivos/balanza/` y `plantilla/interactivos/termometro/` · puerto 8003
+- **Encargo actual:** octavo encargo terminado (7 dic): las tres piezas de las prácticas nuevas (calorímetro de
+  lata, clavo y cobre, calentador solar). Detalle en «Octavo encargo»
+- **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **2 páginas
   armadas con el kit (balanza y termómetro)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
 - **Kit:** main ya trae el kit (PR #28), unido a esta rama el 7 dic. La balanza importa `../kit/` (npr, sonido, tema
   y estilos se mudaron ahí) y `../microscopio-demo/vendor/`; la suite pasa 62 de 62 sobre la rama unida
@@ -40,6 +40,7 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
 | Circuito sencillo | pila E91, portapilas Keystone 2462, foco #14, interruptor PASCO EM-8815, caimanes Adafruit 1008 | fichas leídas; formas finas estimadas; electrodos de diseño propio | 58 KB | 10 |
 | Calorímetro de lata con alimento | lata de refresco de 355 mL (Crown 12 oz), corcho con aguja, cacahuate, nuez, pantalla de cartón | lata y prácticas (K-State, Flinn, RSC) en fragmento; corcho, aguja y pantalla estimados | 52 KB | 7 |
 | El clavo y el cobre | tubo PYREX 9800-18 (18 × 150 mm), clavo común 6d (ASTM F1667), gradilla propia, lija | tubo y clavo en fragmento; **color del sulfato calculado** (Beer-Lambert, `color-sulfato.mjs`) | 44 KB | 8 |
+| Calentador solar | dos latas de conserva No. 300 (300 × 407), negra y blanca mate, plástico con liga y agujero; usa el termómetro (otro .glb) | lata (SFCR, USDA) y prácticas (NOAA, UWSP, UCF) en fragmento; liga y costillas estimadas | 73 KB | 6 |
 - **Por pieza:** `plantilla/modelos/<id>/` trae `datos.json` (investigación, cada dato con fuente y nivel de evidencia),
   `fuentes/<id>.py`, `<id>.glb`, `portada.webp` y `capturas/`; `plantilla/datos-instrumentos/<id>.json` trae los datos
   del estándar (§1–§10) y los movimientos. En todas, ninguna pieza atraviesa a otra (prueba de choques en cada script).
@@ -370,3 +371,20 @@ Ejes en three.js (Y arriba). El pivote es el origen del nodo.
 - **Portadas:** las 24 de `comun_c.portada` ya tenían fondo transparente (como la balanza); la única con fondo
   opaco era la del estereoscópico. Se rehízo desde la página con `?captura=portada` guardando el canvas con alfa:
   `plantilla/modelos/estereoscopio/fuentes/portada-estereo.mjs`. No se tocaron `kit/` ni el código de las páginas.
+
+## Octavo encargo (7 dic) · piezas para las prácticas nuevas
+Fichas: `docs/propuestas/calorimetro.md`, `clavo-cobre` y `fisica-fis-7.md` (carril B). Un commit por pieza; revisor
+sin fallas en las tres (16, 15 y 18 pasos). No se tocaron `kit/` ni las páginas.
+- **Calorímetro de lata** (`calorimetro-lata`): lata de 355 mL con boca abierta y lengüeta levantada, corcho con aguja,
+  cacahuate y nuez, pantalla de cartón con puerta. La lata cuelga 3 cm sobre la muestra (pinza del soporte). Lata de
+  metal en toon mate: el reflejo se leía como agujero.
+- **El clavo y el cobre** (`clavo-cobre`): tubo PYREX 18 × 150 mm en gradilla, clavo 6d con capas de óxido y de cobre
+  (hijas del clavo, se muestran según el avance), polvo de cobre, lija. **Color del sulfato calculado** con
+  Beer-Lambert y CIE (`color-sulfato.mjs`): 0.5 M en el tubo = `00CEF2`; tabla por concentración y para vaso en
+  `sustancias.json`. Fórmulas CIE de memoria (fuente «sin_abrir»): comparar con una foto real.
+- **Calentador solar** (`calentador-solar`): dos latas No. 300 (negra y blanca mate, con «NEGRA» y «BLANCA» para no
+  depender del color), agua, plástico con liga y agujero de 4 mm de radio para el termómetro (la pieza `termometro`,
+  uno por lata). El plástico no lleva contorno (lo volvía opaco). La física de la página es de ejemplo: la ficha pide
+  medir en el patio.
+- **Pendientes:** abrir las fuentes (todas en fragmento), medir el material real, termosifón con fuente de la CONUEE,
+  foto real del sulfato de cobre.
