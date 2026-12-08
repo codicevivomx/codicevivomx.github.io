@@ -141,3 +141,32 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   limites();
   return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b }) });
 }
+
+// la inercia del dedo (OrbitControls con amortiguación) sigue empujando la cámara después de un viaje o de «Ver todo»:
+// se gasta de una vez sin amortiguar y se regresa la cámara adonde estaba
+export function quitarInercia(controles) {
+  const cam = controles.object, p = cam.position.clone(), t = controles.target.clone(), am = controles.enableDamping;
+  controles.enableDamping = false; controles.update();
+  cam.position.copy(p); controles.target.copy(t); controles.update(); cam.lookAt(t);
+  controles.enableDamping = am;
+}
+
+// encuadre que deja completas unas piezas (p. ej. todos los controles de la vista de cerca), mida lo que mida el lienzo:
+// mirando desde `dir`, la distancia mínima a la que las 8 esquinas de su caja caben en `margen` del lienzo (1 = orilla)
+const camPrueba = new THREE.PerspectiveCamera();
+export function encuadrar(camara, objetos, dir, margen = 0.9) {
+  const caja = new THREE.Box3();
+  for (const o of objetos) if (o) caja.expandByObject(o);
+  if (caja.isEmpty()) return null;
+  const t = caja.getCenter(new THREE.Vector3()), u = new THREE.Vector3(...dir).normalize(), esquinas = [];
+  for (let i = 0; i < 8; i++) esquinas.push(new THREE.Vector3(i & 1 ? caja.max.x : caja.min.x, i & 2 ? caja.max.y : caja.min.y, i & 4 ? caja.max.z : caja.min.z));
+  camPrueba.fov = camara.fov; camPrueba.aspect = camara.aspect; camPrueba.near = 0.005; camPrueba.far = 20; camPrueba.updateProjectionMatrix();
+  const v = new THREE.Vector3();
+  const cabe = (d) => {
+    camPrueba.position.copy(t).addScaledVector(u, d); camPrueba.lookAt(t); camPrueba.updateMatrixWorld();
+    return esquinas.every((e) => { v.copy(e).project(camPrueba); return v.z < 1 && Math.abs(v.x) <= margen && Math.abs(v.y) <= margen; });
+  };
+  let a = 0.02, b = 5;
+  for (let k = 0; k < 32; k++) { const m = (a + b) / 2; if (cabe(m)) b = m; else a = m; }
+  return { p: t.clone().addScaledVector(u, b), t, d: b };
+}

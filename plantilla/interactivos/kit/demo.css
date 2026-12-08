@@ -646,3 +646,6 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
 .sonido-btn[data-activo="true"]::after { content: "Con sonido"; }
 /* el botón de sonido con texto: a la orilla cuando no hay miniatura del ocular (no tapa el título) */
 @media (max-width: 899px) { #app:not(:has(.mini)) .sonido-btn, body:not(:has(.mini)) > .sonido-btn { right: 12px; } }
+/* kit v3: los botones de la fila del ocular nunca cortan su texto («Foto r…»): dos renglones y letra un poco menor */
+.o-fila .o-btn span { overflow: visible; text-overflow: clip; white-space: normal; word-break: keep-all; overflow-wrap: normal;
+  font-size: 10px; line-height: 1.05; letter-spacing: -.02em; text-align: center; }
