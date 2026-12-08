@@ -1,9 +1,61 @@
 {
-  "nota": "Fotos reales del estereoscópico (estándar §5): Wikimedia Commons, solo CC0 / CC BY / CC BY-SA, con crédito. Convertidas a WebP de 1200 px como máximo; sin otros cambios. aumento_pantalla: a qué aumento total del estereoscópico (oculares 10× y objetivo 2× o 4×) corresponde el campo que se ve, estimado por el tamaño real de lo fotografiado.",
+  "nota": "Fotos reales del estereoscópico (estándar §5): Wikimedia Commons, solo CC0 / CC BY / CC BY-SA, con crédito. Convertidas a WebP de 1200 px como máximo; sin otros cambios. aumento_pantalla: a qué aumento total del estereoscópico (oculares 10× y objetivo 2× o 4×) corresponde el campo que se ve, estimado por el tamaño real de lo fotografiado. Las claves «<muestra>-campo» son la vista principal por los oculares (foto explorable, kit v3): ancho_mm es el ancho real de lo fotografiado, con el que se pone a escala.",
   "fotos": {
+    "hormiga-campo": {
+      "titulo": "Hormiga roja cosechadora (Pogonomyrmex barbatus), obrera vista desde arriba",
+      "autor": "Jen Fogarty (AntWeb.org)",
+      "autor_corto": "Fogarty/AntWeb",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Pogonomyrmex_barbatus_casent0102894_dorsal_1.jpg",
+      "aumento_pantalla": "20× y 40× (a escala: la barra del autor mide 2 mm)",
+      "cambios": "convertida a WebP (1133 px de ancho, tamaño original); en el campo se le quita el fondo gris para verla sobre la placa",
+      "nota_pantalla": "Ejemplar de colección fotografiado con varias capas de enfoque juntas: en el estereoscópico solo una parte queda nítida a la vez.",
+      "ancho_mm": 7.76,
+      "escala": "barra de 2 mm del autor (292 px)"
+    },
+    "chia-campo": {
+      "titulo": "Semillas de chía (Salvia hispanica)",
+      "autor": "Alexander Abair",
+      "autor_corto": "Abair",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Salvia_hispanica_seeds_macro.png",
+      "aumento_pantalla": "20× y 40× (a escala: cada semilla mide ≈ 2 mm)",
+      "cambios": "convertida a WebP de 2400 px de ancho; fuera de la orilla se continúa en espejo",
+      "ancho_mm": 23,
+      "escala": "estimada: cada semilla mide ≈ 2 mm"
+    },
+    "hoja-campo": {
+      "titulo": "Envés de una hoja con pelos en estrella (Viburnum lantana) visto con estereoscópico",
+      "autor": "Stefan.lefnaer",
+      "autor_corto": "Stefan.lefnaer",
+      "licencia": "CC BY-SA 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Viburnum_lantana_sl16.jpg",
+      "ancho_mm": 4.93,
+      "escala": "barra de 2 mm del autor (1077 px)",
+      "aumento_pantalla": "40× (el cuadro mide 4.9 mm; el campo a 40×, 5 mm)",
+      "cambios": "recortada la barra de escala del autor y convertida a WebP de 1500 px de ancho (misma licencia CC BY-SA 4.0)",
+      "nota_pantalla": "Es un trocito de hoja de 4.9 mm de ancho: a 20× lo ves entero sobre la placa."
+    },
+    "nopal-campo": {
+      "titulo": "Areolas de un nopal (Opuntia scheeri) vistas desde arriba",
+      "autor": "Luca Fornasari",
+      "autor_corto": "Fornasari",
+      "licencia": "CC BY-SA 3.0",
+      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Opuntia_scheeri_04.JPG",
+      "ancho_mm": 60,
+      "escala": "estimada por la separación entre areolas (verificar con una penca)",
+      "aumento_pantalla": "20× y 40× (escala estimada: ≈ 6 cm de ancho)",
+      "cambios": "convertida a WebP de 2600 px de ancho; fuera de la orilla se continúa en espejo (misma licencia CC BY-SA 3.0)"
+    },
     "hormiga-20x": {
       "titulo": "Hormiga roja cosechadora (Pogonomyrmex barbatus), obrera vista desde arriba",
-      "autor": "Jen Fogarty (AntWeb.org)", "autor_corto": "Fogarty/AntWeb", "licencia": "CC BY 4.0",
+      "autor": "Jen Fogarty (AntWeb.org)",
+      "autor_corto": "Fogarty/AntWeb",
+      "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0",
       "fuente": "https://commons.wikimedia.org/wiki/File:Pogonomyrmex_barbatus_casent0102894_dorsal_1.jpg",
       "aumento_pantalla": "20× (la obrera mide ≈ 6–7 mm; el campo a 20×, 10 mm)",
@@ -12,7 +64,9 @@
     },
     "chia-20x": {
       "titulo": "Semillas de chía (Salvia hispanica)",
-      "autor": "Alexander Abair", "autor_corto": "Abair", "licencia": "CC BY 4.0",
+      "autor": "Alexander Abair",
+      "autor_corto": "Abair",
+      "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0",
       "fuente": "https://commons.wikimedia.org/wiki/File:Salvia_hispanica_seeds_macro.png",
       "aumento_pantalla": "20× (cada semilla mide ≈ 2 mm)",
@@ -20,7 +74,9 @@
     },
     "chia-20x-escala": {
       "titulo": "Semillas de chía sobre una regla de acero en centímetros",
-      "autor": "Alexander Abair", "autor_corto": "Abair", "licencia": "CC BY 4.0",
+      "autor": "Alexander Abair",
+      "autor_corto": "Abair",
+      "licencia": "CC BY 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by/4.0",
       "fuente": "https://commons.wikimedia.org/wiki/File:Salvia_hispanica_seeds_with_cm_scale.png",
       "aumento_pantalla": "menos de 20× (se ve la regla: las rayas son milímetros)",
@@ -28,7 +84,9 @@
     },
     "hoja-40x": {
       "titulo": "Envés de una hoja con pelos (Potentilla pusilla) visto con estereoscópico",
-      "autor": "Stefan.lefnaer", "autor_corto": "Stefan.lefnaer", "licencia": "CC BY-SA 4.0",
+      "autor": "Stefan.lefnaer",
+      "autor_corto": "Stefan.lefnaer",
+      "licencia": "CC BY-SA 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "fuente": "https://commons.wikimedia.org/wiki/File:Potentilla_pusilla_sl33.jpg",
       "aumento_pantalla": "40× (la barra mide 2 mm; el campo a 40×, 5 mm)",
@@ -36,21 +94,25 @@
     },
     "nopal-20x": {
       "titulo": "Gloquidios de nopal (Opuntia) vistos con estereoscópico",
-      "autor": "Rosser1954", "autor_corto": "Rosser1954", "licencia": "CC BY-SA 4.0",
+      "autor": "Rosser1954",
+      "autor_corto": "Rosser1954",
+      "licencia": "CC BY-SA 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "fuente": "https://commons.wikimedia.org/wiki/File:Opuntia_cactus_glochids.jpg",
       "aumento_pantalla": "20× (el autor lo indica; foto de lado, no desde arriba)",
       "cambios": "convertida a WebP de 900 px de ancho",
-      "nota_pantalla": "La foto está tomada de lado: así se ven los gloquidios de pie sobre la areola."
+      "nota_pantalla": "Otra vista, de lado: así se ven los gloquidios (las espinitas finas) de pie sobre la areola."
     },
     "nopal-20x-espina": {
       "titulo": "Espina y gloquidios de nopal (Opuntia) vistos con estereoscópico",
-      "autor": "Rosser1954", "autor_corto": "Rosser1954", "licencia": "CC BY-SA 4.0",
+      "autor": "Rosser1954",
+      "autor_corto": "Rosser1954",
+      "licencia": "CC BY-SA 4.0",
       "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0",
       "fuente": "https://commons.wikimedia.org/wiki/File:Opuntia_cactus_spine_and_glochids.jpg",
       "aumento_pantalla": "20× (el autor lo indica; foto de lado, no desde arriba)",
       "cambios": "convertida a WebP de 900 px de ancho"
     }
   },
-  "faltan": "Fotos propias en el estereoscópico de la escuela (a 20× y 40×) de las cuatro muestras; la de la hoja con la misma planta del dibujo; la del nopal, desde arriba como en el dibujo."
+  "faltan": "Fotos propias en el estereoscópico de la escuela (a 20× y 40×) de las cuatro muestras, con una regla a la vista para la escala."
 }

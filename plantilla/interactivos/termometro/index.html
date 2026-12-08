@@ -23,6 +23,9 @@
 <link rel="modulepreload" href="../microscopio-demo/vendor/addons/libs/meshopt_decoder.module.js">
 <link rel="modulepreload" href="../kit/npr.js">
 <link rel="modulepreload" href="../kit/sonido.js">
+<link rel="modulepreload" href="../kit/camara.js">
+<link rel="modulepreload" href="../kit/senal.js">
+<link rel="modulepreload" href="../kit/bienvenida.js">
 <link rel="modulepreload" href="../kit/datos.js">
 <link rel="modulepreload" href="../kit/condicion.js">
 <link rel="modulepreload" href="../kit/resaltado.js">
@@ -47,7 +50,7 @@
   </section>
 
   <section id="escena" class="escena" hidden>
-    <div id="lienzo" class="lienzo" aria-label="Montaje en 3D: soporte, vaso con agua, mechero y termómetro en la pinza. Arrastra el termómetro para subirlo o bajarlo; toca el vaso para servir agua y el mechero para encenderlo; toca ⓘ y luego una parte para saber qué es"></div>
+    <div id="lienzo" class="lienzo" aria-label="Montaje en 3D: soporte, vaso con agua, mechero y termómetro en la pinza. Arrastra el termómetro para subirlo o bajarlo; toca el vaso para servir agua y el mechero para encenderlo; toca «Conocer» y luego una parte para saber qué es"></div>
     <header class="barra">
       <h1>El termómetro</h1>
       <p id="estado" class="estado" aria-live="polite">En la pinza · 23.0 °C</p>
@@ -57,7 +60,7 @@
       </div>
     </header>
     <nav id="vistas" class="vistas" aria-label="Acercar a">
-      <button type="button" data-vista="completa" aria-pressed="true">Vista completa</button>
+      <button type="button" data-vista="completa" aria-pressed="true">Ver todo</button>
       <button type="button" data-vista="columna">Columna</button>
       <button type="button" data-vista="bulbo">Bulbo</button>
       <button type="button" data-vista="mechero">Mechero</button>
@@ -65,7 +68,7 @@
     <svg id="etiqueta-linea" class="etiqueta-linea" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg>
     <p id="etiqueta" class="etiqueta" hidden aria-hidden="true"></p>
     <p id="cargando" class="cargando">Cargando el montaje…</p>
-    <p id="pista" class="pista">Arrastra el termómetro para bajarlo al agua · toca el mechero para encenderlo · toca ⓘ para conocer las partes</p>
+    <p id="pista" class="pista">Arrastra el termómetro para bajarlo al agua · toca el mechero para encenderlo · toca «Conocer» para saber qué es cada parte</p>
     <div class="t-altura" role="group" aria-label="Altura del termómetro">
       <button id="t-subir" type="button" aria-label="Subir el termómetro 5 mm">▲</button>
       <span id="t-altura-txt">Fuera del agua</span>
@@ -107,8 +110,8 @@
     <nav class="acciones" aria-label="Acciones">
       <button id="b-guia" class="boton" type="button" aria-pressed="false">Guíame</button>
       <button id="b-responder" class="boton" type="button">Escribir la temperatura</button>
-      <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es"><span aria-hidden="true">ⓘ</span></button>
-      <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto"><span aria-hidden="true">✓</span></button>
+      <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es">Conocer</button>
+      <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto">Ponte a prueba</button>
       <button id="b-ocular" class="boton principal" type="button">Leer de cerca</button>
     </nav>
   </section>

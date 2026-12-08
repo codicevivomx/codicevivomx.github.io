@@ -1,0 +1,143 @@
+// Kit v3 · cámara que no se pierde (docs/estandar-instrumentos.md, «Cámara»). Sobre los OrbitControls de la página:
+//  · límites: no se aleja más de lo que hace falta para ver todo (ni se acerca más que `minDistance` de la página) y el
+//    punto que mira nunca sale de la caja del instrumento (por si la página deja desplazar);
+//  · doble toque (o doble clic) en un lugar libre → vista completa;
+//  · rescate: si al soltar la cámara quedó dentro de una pieza o pegada a ella, regresa sola a la vista completa.
+// «Ver todo» es el botón data-vista="completa" de la página (fijo en la fila de vistas: demo.css).
+//
+// crearCamara({ camara, controles, lienzo,
+//   mallas(): las mallas del instrumento (para saber si la cámara quedó dentro o pegada),
+//   lejos(): la distancia de la vista más lejana (m) · volver(): ir a la vista completa,
+//   activo(): la cámara es del alumno (vista normal, sin viaje) · libre(ev): bajo el dedo no hay nada que se use,
+//   marco: true → el instrumento se encuadra en la franja libre del lienzo (sin la barra, las vistas, la tarjeta de
+//     Guíame ni los botones encima; estándar §12), como ya hacía el microscopio · cambio(): pedir otro cuadro })
+// → { limites() (al cambiar de tamaño), revisar(t) (cada cuadro), sinMarco(), dentro(), pegada(), rescates }
+import * as THREE from "three";
+
+const DIRS = [new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0.35, 0).normalize(), new THREE.Vector3(-0.3, 0.4, 1).normalize()];
+
+const ARRIBA = ["#vistas", ".barra", "#pasos", "#b-sonido"], ABAJO = [".acciones", "#pista", ".zona-conocer", "#reto-reloj", "#pasos"];
+
+export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, activo = () => true, libre = () => true, margen = 1.25, pegado = 0.028,
+  marco = false, cambio = () => {} }) {
+  // ---- encuadre en la franja libre: la cámara mira como si el lienzo midiera solo esa franja (setViewOffset)
+  const M = { a: 0, b: 0, ta: 0, tb: 0, t: -1e9, puesto: false, aspecto: 0 };
+  function medirMarco() {
+    const r = lienzo.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    const sobre = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el || el.hidden || el.closest("[hidden]")) return null;
+      const q = el.getBoundingClientRect(), x0 = r.left + r.width * 0.3, x1 = r.right - r.width * 0.3;   // solo estorba lo que cae al centro
+      return q.width && q.height && q.right > x0 && q.left < x1 && q.bottom > r.top && q.top < r.bottom ? q : null;
+    };
+    let a = 0, b = r.height;
+    for (const sel of ARRIBA) { const q = sobre(sel); if (q && q.top - r.top < r.height * 0.5) a = Math.max(a, q.bottom - r.top + 6); }
+    for (const sel of ABAJO) { const q = sobre(sel); if (q && q.bottom - r.top > r.height * 0.5) b = Math.min(b, q.top - r.top - 6); }
+    return b - a < r.height * 0.3 ? { a: 0, b: r.height } : { a, b };
+  }
+  function proyectar() {
+    const W = lienzo.clientWidth, H = lienzo.clientHeight;
+    if (!W || !H) return;
+    if (M.a <= 0.5 && Math.abs(M.b - H) <= 0.5) { camara.clearViewOffset(); camara.aspect = W / H; M.puesto = false; }
+    else { const hf = Math.max(1, M.b - M.a); camara.aspect = W / hf; camara.setViewOffset(W, hf, 0, -M.a, W, H); M.puesto = true; }
+    M.aspecto = camara.aspect;
+    camara.updateProjectionMatrix();
+    cambio();
+  }
+  function seguirMarco(t) {
+    if (t - M.t > 160) { M.t = t; const m = medirMarco(); if (m) { if (!M.b) { M.a = m.a; M.b = m.b; } M.ta = m.a; M.tb = m.b; } }
+    const cerca = (x, y) => Math.abs(x - y) < 0.5;
+    const a = cerca(M.a, M.ta) ? M.ta : M.a + (M.ta - M.a) * 0.22, b = cerca(M.b, M.tb) ? M.tb : M.b + (M.tb - M.b) * 0.22;
+    if (a !== M.a || b !== M.b || Math.abs(camara.aspect - M.aspecto) > 1e-6) { M.a = a; M.b = b; proyectar(); }
+  }
+  function sinMarco() { M.a = 0; M.b = 0; M.t = -1e9; if (M.puesto) { camara.clearViewOffset(); M.puesto = false; } }
+
+  const rc = new THREE.Raycaster(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
+  const C = { rescates: 0, dobles: 0 };
+  let enGesto = false, tRev = 0, malas = 0, tCaja = -1e9;
+  const pos = new THREE.Vector3(1e9, 0, 0);
+
+  function limites() {
+    controles.maxDistance = Math.max(controles.minDistance * 2, lejos() * margen);
+  }
+  // cuántas caras de frente cruza el rayo de a hacia b
+  function cruces(a, b, lista) {
+    w.subVectors(b, a); const d = w.length();
+    rc.set(a, w.divideScalar(d)); rc.near = 0; rc.far = d;
+    return rc.intersectObjects(lista, false).length;
+  }
+  // dentro de una pieza cerrada: hacia afuera hay una cara más viendo hacia afuera que hacia la cámara (en 3 direcciones)
+  function dentro(lista = mallas(), p = camara.position) {
+    if (!lista.length) return false;
+    for (const d of DIRS) { v.copy(p).addScaledVector(d, 4); if (cruces(v, p, lista) <= cruces(p, v, lista)) return false; }
+    return true;
+  }
+  // pegada: lo primero que ve al frente está a menos de `pegado` metros
+  function pegada(lista = mallas()) {
+    if (!lista.length) return false;
+    camara.getWorldDirection(w);
+    rc.set(camara.position, w); rc.near = 0; rc.far = pegado;
+    return rc.intersectObjects(lista, false).length > 0;
+  }
+  // para las pruebas: una pose con la cámara dentro de una pieza cerrada (si la hay) y otra pegada a una pieza
+  function posesDePrueba() {
+    const lista = mallas(), b = new THREE.Box3(), c = new THREE.Vector3(), r2 = new THREE.Raycaster(), R = { dentro: null, pegada: null };
+    for (const m of lista) {                               // las mallas son de una cara: se entra por arriba y por abajo
+      b.setFromObject(m); if (b.isEmpty()) continue;
+      const grande = b.max.x - b.min.x > 0.03 && b.max.z - b.min.z > 0.03;
+      b.getCenter(c);
+      r2.set(c.clone().setY(b.max.y + 0.05), new THREE.Vector3(0, -1, 0)); const h1 = r2.intersectObject(m, false)[0];
+      r2.set(c.clone().setY(b.min.y - 0.05), new THREE.Vector3(0, 1, 0)); const h2 = r2.intersectObject(m, false)[0];
+      if (!h1) continue;
+      if (!R.pegada && grande) R.pegada = { p: [h1.point.x + 0.0005, h1.point.y + 0.012, h1.point.z], t: [h1.point.x, h1.point.y - 0.2, h1.point.z] };
+      if (!R.dentro && h2 && h1.point.y - h2.point.y > 0.004) {
+        const p = h1.point.clone().lerp(h2.point, 0.5);
+        if (dentro(lista, p)) R.dentro = { p: p.toArray(), t: [p.x + 0.1, p.y - 0.08, p.z + 0.08] };
+      }
+      if (R.dentro && R.pegada) break;
+    }
+    return R;
+  }
+  const libreEn = (x, y) => !!libre({ clientX: x, clientY: y });
+  const distancia = () => camara.position.distanceTo(controles.target);
+  function revisar(t) {
+    if (marco) seguirMarco(t);
+    if (controles.enablePan && t - tCaja > 2000) { tCaja = t; caja.makeEmpty(); for (const m of mallas()) caja.expandByObject(m); }
+    if (controles.enablePan && !caja.isEmpty()) controles.target.clamp(caja.min, caja.max);
+    if (enGesto || !activo() || t - tRev < 220) return;
+    tRev = t;
+    if (pos.distanceToSquared(camara.position) < 1e-10 && !malas) return;      // quieta y ya revisada
+    pos.copy(camara.position);
+    const lista = mallas();
+    if (dentro(lista) || pegada(lista)) { if (++malas >= 2) { malas = 0; C.rescates++; volver(); } } else malas = 0;
+  }
+  controles.addEventListener("start", () => { enGesto = true; });
+  controles.addEventListener("end", () => { enGesto = false; pos.set(1e9, 0, 0); });
+
+  // doble toque: dos toques cortos, cerca uno del otro, con un solo dedo y sin arrastrar
+  const dedos = new Set();
+  let abajo = null, ultimo = null;
+  lienzo.addEventListener("pointerdown", (ev) => {
+    dedos.add(ev.pointerId);
+    abajo = dedos.size === 1 ? { x: ev.clientX, y: ev.clientY, t: performance.now(), id: ev.pointerId } : null;
+    if (dedos.size > 1) ultimo = null;
+  });
+  const fuera = (ev) => { dedos.delete(ev.pointerId); if (abajo?.id === ev.pointerId) abajo = null; };
+  lienzo.addEventListener("pointercancel", fuera);
+  lienzo.addEventListener("pointerup", (ev) => {
+    const a = abajo; fuera(ev);
+    const t = performance.now();
+    if (!a || a.id !== ev.pointerId || t - a.t > 300 || Math.hypot(ev.clientX - a.x, ev.clientY - a.y) > 10) { ultimo = null; return; }
+    if (ultimo && t - ultimo.t < 380 && Math.hypot(ev.clientX - ultimo.x, ev.clientY - ultimo.y) < 36) {
+      ultimo = null;
+      // se decide al terminar el evento: la página suelta su propio gesto en este mismo pointerup
+      if (libre(ev)) setTimeout(() => { if (activo() !== false) { C.dobles++; volver(); } }, 0);
+      return;
+    }
+    ultimo = libre(ev) ? { x: ev.clientX, y: ev.clientY, t } : null;
+  });
+
+  limites();
+  return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b }) });
+}

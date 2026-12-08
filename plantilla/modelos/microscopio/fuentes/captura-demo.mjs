@@ -380,7 +380,7 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
     }
     const errores = await evalua("(window.__errores || []).length");
     res.push({ prueba: `${mt} ${[4, 10, 40][k]}×: Dibujo → Realista → Foto → Dibujo`, pasos: pasos.map((p) => p.t).join(" → "), difs, errores,
-      ok: pasos.map((p) => p.v).join() === "dibujo,realista,foto,dibujo" && pasos.map((p) => p.t).join() === "Dibujo,Realista,Foto,Dibujo" && difs.every((d) => d > (k && mt === "raiz" ? 3 : 1)) && errores === 0 });   // a 4× el corte es un puntito; diatomeas: vidrio casi gris
+      ok: pasos.map((p) => p.v).join() === "dibujo,realista,foto,dibujo" && pasos.map((p) => p.t).join() === "Dibujo,Realista,Foto,Dibujo" && difs.every((d) => d > (k && mt === "raiz" ? 3 : mt === "diatomeas" ? 0.5 : 1)) && errores === 0 });   // a 4× el corte es un puntito; diatomeas: vidrio casi gris (Dibujo → Realista da entre 0.9 y 1.2 según la corrida; sin cambio da 0)
   }
   // en realista, ir y volver con el carro tampoco redibuja (las baldosas realistas también van en caché)
   await estilo(1); await w(400);
@@ -784,7 +784,7 @@ if (!process.env.SOLO || process.env.SOLO === "recorrido") {
       tapa: (() => { const q = __demo.rectSeleccion(); if (!q || et.hidden) return null; const ix = Math.max(0, Math.min(b.right, q.x1) - Math.max(b.left, q.x0)), iy = Math.max(0, Math.min(b.bottom, q.y1) - Math.max(b.top, q.y0)); return +(ix * iy / (b.width * b.height)).toFixed(2); })(),
       lineaVisible: (() => { const sv = document.getElementById("etiqueta-linea"); return !sv.hasAttribute("hidden") && getComputedStyle(sv).display !== "none" && sv.getBoundingClientRect().width > 0; })(),
       linea: (() => { const l = document.querySelector("#etiqueta-linea line"); return Math.round(Math.hypot(l.x2.baseVal.value - l.x1.baseVal.value, l.y2.baseVal.value - l.y1.baseVal.value)); })(),
-      enfoque: getComputedStyle(document.querySelector(".barra")).display === "none" && getComputedStyle(document.getElementById("vistas")).display === "none",
+      enfoque: getComputedStyle(document.querySelector(".barra")).display === "none" && [...document.querySelectorAll("#vistas button")].filter((b) => b.getBoundingClientRect().width > 0).map((b) => b.dataset.vista).join() === "completa",   // kit v3: en modo enfoque solo queda «Ver todo»
       pieza: c && [Math.round(c.x), Math.round(c.y)], piezaVisible: !!c && c.x > 0 && c.x < innerWidth && c.y > 0 && (lado ? c.y < innerHeight : c.y < z.top) }; })())`));
   const parteOk = (r, i, nombre) => r.sel === nombre && r.num === `${i + 1} de 24` && r.etiqueta === r.titulo && r.etiquetaDentro && r.piezaVisible && r.lineaVisible && r.linea >= 16 && (r.tapa === null || r.tapa <= 0.25);
   const tapadas = [];

@@ -11,3 +11,10 @@
 @media (orientation: landscape) and (min-width: 820px) {
   .e-campo { width: min(calc((100vh - 110px) * 1.45), 54vw); }
 }
+
+/* kit v3: por los oculares, la imagen arriba y abajo el estereoscópico de cerca (3D que se mueve con el dedo) */
+.e-ocular .o-zona-mandos { justify-content: flex-start; gap: 0; }
+.e-ocular .o-3d { position: relative; flex: 1 1 auto; min-height: 0; }
+.e-credito { border: 0; background: none; color: inherit; font: inherit; font-size: 11px; text-decoration: underline; cursor: pointer; padding: 4px 8px; }
+.e-credito:empty, .e-credito:has(span:empty) { display: none; }
+.e-ocular .o-btn span { white-space: normal; overflow: visible; line-height: 1.1; font-size: 10.5px; }

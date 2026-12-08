@@ -247,14 +247,14 @@ export const MUESTRAS = {
   hormiga: { nombre: "Hormiga roja cosechadora", corto: "Hormiga", opaca: true, alto: 1.6, limite: 4.5, capas: [0.3, 1.35], pintar: hormiga,
     ve: ["Toda la hormiga: cabeza, tórax, cintura y gáster, con sus 6 patas y las antenas dobladas (acodadas).", "La cabeza o el gáster: ojos compuestos, mandíbulas, pelos dorados; las patas quedan fuera de foco."],
     luz: "arriba", placa: "blanca" },
-  hoja: { nombre: "Hoja con pelos (envés)", corto: "Hoja", opaca: false, alto: 0.6, limite: 8, capas: [0.12, 0.55], pintar: hoja,
-    ve: ["La orilla de la hoja, la red de nervaduras y muchos pelos.", "Los pelos uno por uno, de pie sobre la hoja; la nervadura de abajo queda borrosa."],
+  hoja: { nombre: "Hoja con pelos en estrella (envés)", corto: "Hoja", opaca: false, alto: 0.6, limite: 8, capas: [0.12, 0.55], pintar: hoja,
+    ve: ["Una nervadura de la hoja y, sobre ella, muchos pelitos claros.", "Los pelos uno por uno: tienen forma de estrella, con varias puntas que salen del mismo lugar."],
     luz: "abajo", placa: "cristal" },
   chia: { nombre: "Semillas de chía", corto: "Chía", opaca: true, alto: 0.9, limite: 6, capas: [0.85], pintar: chia,
     ve: ["Varias semillas ovaladas, jaspeadas de café, gris y blanco.", "Una semilla: el jaspeado y el puntito claro de un extremo (el hilo)."],
     luz: "arriba", placa: "blanca" },
-  nopal: { nombre: "Espina de nopal (areola)", corto: "Nopal", opaca: true, alto: 3.9, limite: 7, capas: [3.0, 3.9], pintar: nopal,
-    ve: ["La areola: un cojincito café con un manojo de gloquidios (espinitas finas) y una espina larga; alrededor, la piel verde con puntitos.", "Los gloquidios uno por uno, con ganchitos hacia atrás (por eso se quedan en la piel); la piel de abajo queda borrosa."],
+  nopal: { nombre: "Penca de nopal (areolas)", corto: "Nopal", opaca: true, alto: 3.9, limite: 7, capas: [3.0, 3.9], pintar: nopal,
+    ve: ["La piel verde de la penca con sus areolas: cojincitos cafés de donde salen las espinas amarillas.", "Una areola de cerca: el cojín café afelpado y las espinas finas que salen hacia todos lados."],
     luz: "arriba", placa: "blanca" },
 };
 
