@@ -78,7 +78,7 @@ let controles, CAM = null, SENAL = null, viaje = null, vistaNormal = "completa",
 const cambio = () => { sucio = true; };
 
 const VISTAS = {
-  completa: { t: [0.01, 0.07, 0.05], d: [0.3, 0.62, 1], tam: 0.275, cel: 0.335 },   // cel: en vertical se aleja para que quepan las muestras
+  completa: { t: [0.01, 0.07, 0.05], d: [0.3, 0.62, 1], tam: 0.275, cel: 0.27 },   // cel: en vertical se aleja para que quepan las muestras
   brazos: { t: [0.06, 0.115, 0.012], d: [0.06, 0.42, 1], tam: 0.118 },
   fiel: { t: [0.203, 0.108, 0.02], d: [0.25, 0.2, 1], tam: 0.05 },
   platillo: { t: [-0.14, 0.15, 0.01], d: [-0.2, 0.85, 1], tam: 0.105 },
