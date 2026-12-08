@@ -61,6 +61,15 @@
       ],
       "sep": { "contenido": "Importancia del microscopio para el conocimiento de la unidad y la diversidad de los seres vivos.", "pagina": 65, "estado": "verificado" },
       "ruta": "plantilla/interactivos/estereoscopio/", "miniatura": "plantilla/interactivos/estereoscopio/portada.webp" },
+    { "id": "termometro", "titulo": "Termómetro de laboratorio", "materia": "Física", "grado": 2, "tipo": "instrumento", "estado": "listo",
+      "descripcion": "Colócalo bien, lee la escala a la altura de los ojos y sigue la temperatura del agua hasta que hierva.",
+      "datos": [
+        { "valor": "10", "unidad": "pasos de guía", "texto": "La guía «Guíame» te lleva de revisarlo y ponerlo en la pinza a sacarlo del agua cuando ya hirvió." },
+        { "valor": "3", "unidad": "retos", "texto": "Lee tres termómetros, averigua a qué temperatura hierve el agua y descubre uno que marca raro." },
+        { "valor": "12", "unidad": "errores con consecuencia", "texto": "Tocar el fondo, leer con los ojos fuera de nivel, sacarlo para leer o agitar con él, entre otros." }
+      ],
+      "sep": { "contenido": "Estados de agregación de la materia.", "pagina": 66, "estado": "verificado" },
+      "ruta": "plantilla/interactivos/termometro/", "miniatura": "plantilla/interactivos/termometro/portada.webp" },
     { "id": "balanza", "titulo": "Balanza granataria", "materia": "Química", "grado": 3, "tipo": "instrumento", "estado": "listo",
       "descripcion": "Ajusta el cero, mueve las tres pesas y pesa monedas, una piedra y sal como en el laboratorio.",
       "datos": [
@@ -123,13 +132,6 @@
       ] },
       "ruta": "", "miniatura": "" },
 
-    { "id": "termometro", "titulo": "Termómetro de laboratorio", "materia": "Física", "grado": 2, "tipo": "instrumento", "estado": "en desarrollo", "mes": "",
-      "descripcion": "Colócalo bien, lee la escala a la altura de los ojos y sigue la temperatura del agua hasta que hierva.",
-      "sep": { "contenido": "Estados de agregación de la materia.", "pagina": 66, "estado": "verificado" },
-      "diseno": { "ficha": "docs/propuestas/termometro.md", "real": "sí", "realNota": "Está en cualquier laboratorio de secundaria.", "reutiliza": [
-        { "id": "mechero", "como": "Se calienta agua con el mechero hasta que hierve y se lee la temperatura." }
-      ] },
-      "ruta": "", "miniatura": "" },
     { "id": "prisma-espectroscopio", "titulo": "Prisma y espectroscopio escolar", "materia": "Física", "grado": 2, "tipo": "instrumento", "estado": "en diseño", "mes": "",
       "descripcion": "Descompón la luz en colores y compara el espectro de distintas fuentes.",
       "sep": { "contenido": "Interacciones de la electricidad y el magnetismo.", "pagina": 67, "estado": "verificado" },

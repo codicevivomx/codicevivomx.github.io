@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- Prueba corta del piloto (la misma antes y después): hoja del alumno y, en otra hoja, la clave para el maestro.
+     El instrumento se elige con ?i=<id> de piloto.json. -->
+<html lang="es-MX" data-pagina="prueba">
+<head>
+<title>Prueba del piloto</title>
+<meta name="description" content="Prueba corta del piloto, para antes y después de la práctica real, con su clave para el maestro. Lista para imprimir.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icono-amoxtli.png" type="image/png">
+<link rel="preload" href="../../../assets/fuentes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../assets/fuentes/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../biblioteca.css">
+<link rel="stylesheet" href="piloto.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<header class="barra" data-tono="claro">
+  <div class="barra-in ancho">
+    <a class="marca" href="../"><span data-marca>Amoxtli</span></a>
+    <span class="barra-dato">Piloto</span>
+  </div>
+</header>
+
+<main id="contenido" class="pl ancho">
+  <article class="pl-hoja" aria-labelledby="p-titulo">
+    <header class="pl-cabeza">
+      <p class="pl-linea">Prueba corta · <span data-marca>Amoxtli</span></p>
+      <h1 id="p-titulo" data-titulo></h1>
+      <p class="pl-sep" id="p-sep"></p>
+    </header>
+    <div class="pl-marcas">
+      <p><b>Grupo:</b> <span class="pl-caja" aria-hidden="true"></span>A <span class="pl-caja" aria-hidden="true"></span>B</p>
+      <p><b>Momento:</b> <span class="pl-caja" aria-hidden="true"></span>Antes <span class="pl-caja" aria-hidden="true"></span>Después</p>
+      <p><b>Fecha:</b> <span class="pl-linea-vacia"></span></p>
+    </div>
+    <p class="pl-aviso"><b>No escribas tu nombre.</b> Encierra la letra de una sola respuesta en cada pregunta. Tienes <span id="p-tiempo"></span>.</p>
+    <ol class="pl-preguntas" id="p-preguntas"></ol>
+  </article>
+
+  <article class="pl-hoja pl-clave" aria-labelledby="t-clave">
+    <header class="pl-cabeza">
+      <p class="pl-linea">Para el maestro · no se entrega a los alumnos</p>
+      <h2 id="t-clave">Clave: <span data-titulo></span></h2>
+    </header>
+    <table class="pl-tabla">
+      <thead><tr><th>#</th><th>Respuesta</th><th>Por qué</th><th>Programa de la SEP</th><th>De dónde sale</th></tr></thead>
+      <tbody id="p-clave"></tbody>
+    </table>
+    <p class="pl-nota">La misma prueba se aplica antes y después. Para el piloto solo cuenta cuántos acertaron cada pregunta en cada grupo (hoja de registro).</p>
+  </article>
+
+  <div class="pl-botones">
+    <button type="button" class="pl-imprimir" id="p-imprimir">Imprimir</button>
+    <a class="pl-volver" href="./">Volver al piloto</a>
+  </div>
+  <noscript><p>Esta página necesita JavaScript para armar la prueba.</p></noscript>
+</main>
+
+<footer class="pie ancho">
+  <p class="pie-hecho">Hecho en México · <span data-marca>Amoxtli</span>: libro, en náhuatl.</p>
+  <p id="fuente"></p>
+</footer>
+
+<script type="module" src="piloto.js"></script>
+</body>
+</html>

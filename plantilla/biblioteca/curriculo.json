@@ -133,7 +133,7 @@
             { "pagina": 66, "texto": "Interpreta la temperatura y el equilibrio térmico con base en el modelo de partículas." }
           ],
           "piezas": [
-            { "id": "termometro", "tipo": "principal", "procesos": [1, 2], "como": "Se seguirá la temperatura del agua mientras se calienta y hierve: temperatura de ebullición y cambio de estado." },
+            { "id": "termometro", "tipo": "principal", "procesos": [1, 2], "como": "Se sigue la temperatura del agua mientras se calienta y hierve (ebullición y cambio de estado) y se mezcla agua caliente con fría hasta el equilibrio térmico." },
             { "id": "modelo-de-particulas", "tipo": "apoyo", "procesos": [1, 2], "como": "Al calentar, enfriar y apretar se verán los tres estados y la temperatura en el modelo de partículas." }
           ] },
         { "id": "fis-5", "pagina": 66,
@@ -166,7 +166,7 @@
           ],
           "piezas": [
             { "id": "fisica-fis-7", "tipo": "principal", "procesos": [4], "como": "Se colocarán latas con agua al sol, cambiando una cosa a la vez, para aprovechar la luz y la convección." },
-            { "id": "termometro", "tipo": "apoyo", "procesos": [2, 4], "como": "Se medirá cuánto sube la temperatura al calentar: el calor como forma de energía." },
+            { "id": "termometro", "tipo": "apoyo", "procesos": [2, 4], "como": "Se mide cuánto sube la temperatura al calentar: el calor como forma de energía." },
             { "id": "prisma-espectroscopio", "tipo": "apoyo", "procesos": [4], "como": "Se experimentará con las propiedades de la luz." },
             { "id": "calorimetro", "tipo": "apoyo", "procesos": [2], "como": "Se medirá el calor que recibe el agua: el calor como forma de energía." }
           ] },
@@ -204,7 +204,7 @@
           ],
           "piezas": [
             { "id": "fisica-fis-10", "tipo": "principal", "procesos": [1, 2, 3], "como": "Se separarán calor, radiación y temperatura, y se verá cómo los gases de efecto invernadero calientan el planeta." },
-            { "id": "termometro", "tipo": "apoyo", "procesos": [1, 2], "como": "Leer la temperatura servirá para diferenciarla del calor." }
+            { "id": "termometro", "tipo": "apoyo", "procesos": [1, 2], "como": "Leer la temperatura sirve para diferenciarla del calor." }
           ] }
       ] },
     { "nombre": "Química", "grado": 3, "paginas": [69, 72],
