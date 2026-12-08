@@ -360,3 +360,11 @@ Ejes en three.js (Y arriba). El pivote es el origen del nodo.
 8. **Sonidos:** faltan vidrio contra vidrio, agua que se sirve y que hierve.
 9. **Zonas de toque para piezas delgadas:** el vástago mide 6 mm; la página agregó cilindros invisibles más gruesos.
 10. **Datos junto a la página:** igual que la balanza (punto 11): copias del JSON y los `.glb`.
+
+## Séptimo encargo (7 dic) · ácido neto y portadas
+- **`acido_neto_mol_L`** en `sustancias.json` para vinagre (0.83), limón (0.76), agua con bicarbonato (−0.23) y agua jabonosa
+  (−0.034): mol/L de H⁺ que cede (+) o acepta (−) al neutralizarse; cada uno con `acido_neto_calculo`, fuente y URL.
+  Vinagre, bicarbonato y jabón quedan `verificar` (acidez de la etiqueta, peso de la cucharadita, receta del jabón).
+- **Portadas:** las 24 de `comun_c.portada` ya tenían fondo transparente (como la balanza); la única con fondo
+  opaco era la del estereoscópico. Se rehízo desde la página con `?captura=portada` guardando el canvas con alfa:
+  `plantilla/modelos/estereoscopio/fuentes/portada-estereo.mjs`. No se tocaron `kit/` ni el código de las páginas.
