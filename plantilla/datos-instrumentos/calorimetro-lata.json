@@ -1,0 +1,196 @@
+{
+  "esquema": 1,
+  "id": "calorimetro-lata",
+  "nombre": "Calorímetro de lata con alimento",
+  "nombre_corto": "Calorímetro de lata",
+  "que_mide": "Cuánta energía suelta un alimento al quemarse: se mide cuántos grados sube el agua de la lata y se calcula la energía por gramo.",
+  "modelo": {
+    "glb": "../modelos/calorimetro-lata/calorimetro-lata.glb",
+    "portada": "../modelos/calorimetro-lata/portada.webp",
+    "raiz": "calorimetro_lata",
+    "prefijo": "calorimetro_lata_",
+    "investigacion": "../modelos/calorimetro-lata/datos.json",
+    "referencia": "lata de refresco de 355 mL (Ø 66 × 122.2 mm, sin marca), corcho con aguja, cacahuate de ≈ 0.5 g, trozo de nuez, pantalla de cartón",
+    "colocacion": "el origen es el centro de la base del corcho (eje x = z = 0 en three.js). La lata cuelga con el fondo en y = 0.092 (3 cm sobre el cacahuate); la sostiene la pinza del soporte universal (soporte.json), cuyo anillo se alinea en x = z = 0. La pantalla rodea el corcho con la puerta hacia el usuario (+z en three.js). Se usa con el termómetro (termometro.json), la balanza y la probeta",
+    "ficha_de_diseno": "docs/propuestas/calorimetro.md"
+  },
+
+  "contenido": {
+    "sustancias": "sustancias.json",
+    "inicial": null,
+    "liquido": { "nodo": "calorimetro_lata_liquido", "como": "interior completo de la lata: se recorta con un plano horizontal al nivel y se tapa con un disco; el color sale de «agua»" },
+    "solidos": [
+      { "nodo": "calorimetro_lata_cacahuate", "que": "la muestra que se quema", "como": "se oscurece y se encoge al arder: scale = (masa_muestra_g − masa_quemada_g) / masa_muestra_g, sin bajar de 0.35 (queda la ceniza)", "verificar": true },
+      { "nodo": "calorimetro_lata_nuez", "que": "la otra muestra", "como": "igual que el cacahuate cuando muestra == nuez; la página la clava en la aguja" }
+    ],
+    "nivel_por_volumen": { "unidad": ["mL", "m, desde el origen del nodo calorimetro_lata_lata"], "tabla": [[0, 0.0109], [25, 0.01841], [50, 0.0259], [75, 0.03339], [100, 0.04088], [150, 0.05585], [200, 0.07083], [250, 0.0858], [300, 0.10078], [350, 0.11722]], "al_borde_mL": 348, "nota": "el surco del fondo (≈ 8 mL) no se cuenta: la lata real es de 355 mL" }
+  },
+
+  "sep": {
+    "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6 (SEP, 2024)",
+    "contenidos": [
+      { "id": "qui-9", "materia": "Química, 3.°", "pagina": 71, "texto": "Los alimentos como fuente de energía química: carbohidratos, proteínas y lípidos.", "procesos": [4] },
+      { "id": "fis-7", "materia": "Física, 2.°", "pagina": 67, "texto": "Saberes y prácticas para el aprovechamiento de energías y la sustentabilidad.", "procesos": [2] }
+    ],
+    "nota": "de docs/propuestas/calorimetro.md; los textos completos están en plantilla/biblioteca/curriculo.json (carril B)"
+  },
+
+  "constantes": [
+    { "id": "calor_especifico_agua", "valor": 4.18, "unidad": "J/(g·°C)", "fuente": "4.184 J/(g·°C): OpenStax, Chemistry 2e, 5.1 «Energy Basics», tabla 5.1 (no abierta en esta sesión)", "url": "https://openstax.org/books/chemistry-2e/pages/5-1-energy-basics", "verificar": true },
+    { "id": "densidad_agua", "valor": 1.0, "unidad": "g/mL", "nota": "1 mL de agua = 1 g: así la probeta da la masa del agua" },
+    { "id": "etiqueta_cacahuate", "valor": 23.7, "unidad": "kJ/g", "fuente": "567 kcal por 100 g (USDA FoodData Central 172430, en fragmento; ver datos.json A2) × 4.184 kJ/kcal ÷ 100", "verificar": true, "nota": "usar la etiqueta del paquete real (la ficha lo pide)" },
+    { "id": "etiqueta_nuez", "valor": null, "unidad": "kJ/g", "nota": "sin fuente leída: tomarla de la etiqueta del paquete real", "verificar": true }
+  ],
+
+  "fisica": {
+    "nota": "Lo que la página simula. Los porcentajes son de ejemplo hasta medir el montaje en el laboratorio de la escuela (la ficha lo pide): todos «verificar».",
+    "arde": "la muestra arde mientras le quede masa; quema 0.012 g/s el cacahuate y 0.015 g/s la nuez (ejemplo); se apaga sola al quedar el 35 % de su masa (ceniza)",
+    "fraccion_al_agua": "0.30 con pantalla y a 3 cm; × 0.55 sin pantalla; × 0.85 por cada cm arriba de 3 cm; con 1 cm, 0.33 pero se llena de hollín el fondo",
+    "temperatura": "temperatura_agua sube (energía al agua) / (agua_mL × 4.18) con un retraso de 4 s; el agua de arriba va 1.5 °C adelante si no se agita",
+    "enfriar": "sin flama baja hacia la temperatura del aire con τ = 6 min",
+    "verificar": true
+  },
+
+  "variables": [
+    { "id": "agua_mL", "nombre": "Agua en la lata", "unidad": "mL", "min": 0, "max": 300, "paso": 10, "inicial": 0, "lo_cambia": "vaciar la probeta en la lata" },
+    { "id": "temperatura_agua", "nombre": "Temperatura del agua (al fondo)", "unidad": "°C", "min": 0, "max": 100, "inicial": 21, "lo_cambia": "la calcula la página (ver «fisica»)" },
+    { "id": "temperatura_inicial", "nombre": "Temperatura que anotó antes de encender", "unidad": "°C", "min": 0, "max": 100, "inicial": 0, "lo_cambia": "la respuesta del paso «inicial»" },
+    { "id": "temperatura_maxima", "nombre": "Temperatura más alta que anotó", "unidad": "°C", "min": 0, "max": 100, "inicial": 0, "lo_cambia": "la respuesta del paso «leer_maxima»" },
+    { "id": "muestra", "nombre": "Qué se quema", "tipo": "estado", "valores": ["cacahuate", "nuez"], "inicial": "cacahuate" },
+    { "id": "masa_muestra_g", "nombre": "Masa de la muestra antes de quemarla", "unidad": "g", "min": 0, "max": 3, "inicial": 0.55, "verificar": true, "nota": "cacahuate: 0.45 a 0.59 g (datos.json A1)" },
+    { "id": "masa_quemada_g", "nombre": "Masa que se quemó", "unidad": "g", "min": 0, "max": 3, "inicial": 0, "lo_cambia": "la página, mientras arde" },
+    { "id": "distancia_cm", "nombre": "Del alimento al fondo de la lata", "unidad": "cm", "min": 1, "max": 8, "paso": 0.5, "inicial": 3 },
+    { "id": "lata_colgada", "nombre": "La lata está en la pinza del soporte", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "termometro_dentro", "nombre": "El bulbo del termómetro está en el agua, sin tocar la lata", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "pantalla_puesta", "nombre": "La pantalla rodea la muestra", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "ardiendo", "nombre": "La muestra está encendida", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "encendidas", "nombre": "Veces que se encendió la muestra", "min": 0, "max": 9, "inicial": 0 },
+    { "id": "agitada", "nombre": "Se agitó el agua con la varilla desde la última lectura", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "agitar la vuelve verdadero; leer, falso" },
+    { "id": "pesada_antes", "nombre": "Pesó la muestra antes", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "pesada_despues", "nombre": "Pesó lo que quedó", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "revisado", "nombre": "Lentes, cabello recogido, charola y alergias revisadas", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "limpia", "nombre": "Restos en el bote de metal y hollín limpio", "tipo": "estado", "valores": [false, true], "inicial": false }
+  ],
+  "derivadas": [
+    { "id": "subida", "unidad": "°C", "formula": "temperatura_maxima - temperatura_inicial" },
+    { "id": "energia_J", "unidad": "J", "formula": "agua_mL * 4.18 * subida", "nota": "masa del agua (1 g por mL) × calor específico × lo que subió" },
+    { "id": "energia_kJ_por_g", "unidad": "kJ/g", "formula": "energia_J / max(masa_quemada_g, 0.01) / 1000" },
+    { "id": "ya_ardio", "formula": "masa_quemada_g > 0 y no ardiendo" },
+    { "id": "caliente", "formula": "temperatura_agua > 45", "nota": "la lata caliente se ve igual que la fría" },
+    { "id": "aprovechado", "unidad": "%", "formula": "energia_kJ_por_g / 23.7 * 100", "nota": "cuánto de lo que dice la etiqueta del cacahuate llegó al agua" }
+  ],
+
+  "partes": [
+    { "nodo": "calorimetro_lata_lata", "nombre": "Lata con agua", "para_que": "Guarda el calor que suelta el alimento: el agua es lo que se mide.", "como": "Se llena con el agua medida en la probeta y se cuelga del soporte.", "error": "No medir el agua: sin esa masa no hay cálculo." },
+    { "nodo": "calorimetro_lata_lata", "id_ficha": "lengueta", "nombre": "Lengüeta levantada", "para_que": "Por su anillo pasa una varilla, o la pinza toma la lata del cuerpo.", "como": "Levántala antes de llenar, sin doblarla de más.", "error": "Colgarla floja: se ladea y tira el agua.", "punto": [0.0, 0.220, -0.003] },
+    { "nodo": "calorimetro_lata_lata", "id_ficha": "boca", "nombre": "Boca de la lata", "para_que": "Por ahí entra el agua y el termómetro.", "como": "El bulbo va dentro del agua, sin tocar el fondo ni la pared.", "error": "Bulbo pegado al fondo: marca la lámina, no el agua.", "punto": [0.0, 0.210, 0.017] },
+    { "nodo": "calorimetro_lata_cacahuate", "nombre": "Muestra (cacahuate)", "para_que": "El alimento que se quema: su energía calienta el agua.", "como": "Pésalo, clávalo en la aguja, enciéndelo y ponlo bajo la lata.", "error": "No pesar lo que quedó: no sabes cuánto se quemó." },
+    { "nodo": "calorimetro_lata_aguja", "nombre": "Aguja", "para_que": "Sostiene la muestra mientras arde, sin tocar nada más.", "como": "Clava la muestra en la punta, sin atravesarla.", "error": "Tocarla al terminar: el metal sigue caliente." },
+    { "nodo": "calorimetro_lata_corcho", "nombre": "Corcho", "para_que": "Base del portamuestras: no conduce el calor a la mesa.", "como": "Va sobre la charola, justo debajo de la lata.", "error": "Dejarlo lejos de la lata: el calor se va al aire." },
+    { "nodo": "calorimetro_lata_pantalla", "nombre": "Pantalla de cartón", "para_que": "Corta las corrientes de aire.", "como": "Rodea la muestra y el fondo de la lata; la puerta, hacia ti.", "error": "No ponerla: la flama se ladea y la medición sale muy baja." },
+    { "nodo": "calorimetro_lata_nuez", "nombre": "Nuez", "para_que": "La otra muestra, para comparar un alimento con otro.", "como": "Mismo montaje, misma agua y misma distancia.", "error": "Cambiar el agua o la distancia: ya no se pueden comparar." }
+  ],
+
+  "controles": [
+    { "id": "llenar", "nodo": "calorimetro_lata_lata", "variable": "agua_mL", "gesto": "vaciar la probeta en la boca de la lata", "alternativo": "botón «Vaciar la probeta»", "sonido": "chorro corto" },
+    { "id": "colgar", "nodo": "calorimetro_lata_lata", "variable": "lata_colgada", "gesto": "arrastrar la lata a la pinza del soporte", "alternativo": "botón «Colgar la lata»", "sonido": "clic de la pinza", "vibra_ms": 15 },
+    { "id": "altura", "nodo": "calorimetro_lata_lata", "variable": "distancia_cm", "gesto": "subir o bajar la pinza por la varilla", "alternativo": "botones ▲ ▼ (medio centímetro)", "sonido": "trinquete" },
+    { "id": "encender", "nodo": "calorimetro_lata_cacahuate", "variable": "ardiendo", "gesto": "acercar el encendedor a la muestra", "alternativo": "botón «Encender»", "sonido": "chisporroteo" },
+    { "id": "pantalla", "nodo": "calorimetro_lata_pantalla", "variable": "pantalla_puesta", "gesto": "arrastrar la pantalla alrededor de la muestra", "alternativo": "botón «Poner la pantalla»", "sonido": "cartón que asienta" },
+    { "id": "agitar", "nodo": "calorimetro_lata_liquido", "variable": "agitada", "gesto": "mover la varilla en círculos dentro de la lata", "alternativo": "botón «Agitar»", "sonido": "agua que se mueve" },
+    { "id": "elegir", "nodo": "calorimetro_lata_nuez", "variable": "muestra", "gesto": "tocar la muestra que se va a quemar", "alternativo": "botones «Cacahuate» y «Nuez»" }
+  ],
+
+  "movimientos": [
+    { "nodo": "calorimetro_lata_lata", "tipo": "colocar y deslizar", "eje_three": "y", "rango": "en la mesa (y = 0) o colgada: y = 0.0595 + distancia_cm / 100 (0.0595 es lo alto del cacahuate)", "topes": "1 cm y 8 cm" },
+    { "nodo": "calorimetro_lata_liquido", "tipo": "recortar", "eje_three": "y (del mundo)", "rango": "plano de corte en nivel_por_volumen(agua_mL)", "topes": "0.0109 y 0.1172 sobre el fondo de la lata" },
+    { "nodo": "calorimetro_lata_pantalla", "tipo": "colocar", "rango": "alrededor del corcho (x = z = 0) o a un lado en la mesa" },
+    { "nodo": "calorimetro_lata_cacahuate", "tipo": "escalar y oscurecer", "pivote": "su centro (en la aguja)", "rango": "scale de 1 a 0.35 mientras arde; color hacia 2B2D33 (carbón)", "nota": "la flama, el humo y el hollín en el fondo de la lata los dibuja la página" }
+  ],
+
+  "guia": [
+    { "id": "revisar", "texto": "Lentes, cabello recogido, charola bajo el corcho. ¿Alguien es alérgico al cacahuate o a la nuez?", "apunta": "calorimetro_lata_corcho", "se_cumple": "revisado" },
+    { "id": "pesar", "texto": "Pesa la muestra en la balanza y anota su masa.", "apunta": "calorimetro_lata_cacahuate", "se_cumple": "pesada_antes" },
+    { "id": "agua", "texto": "Mide 100 mL de agua con la probeta y vacíala en la lata.", "apunta": "calorimetro_lata_lata", "se_cumple": "agua_mL == 100" },
+    { "id": "colgar", "texto": "Cuelga la lata del soporte, a unos 3 cm sobre la muestra.", "apunta": "calorimetro_lata_lata", "se_cumple": "lata_colgada y distancia_cm entre 2 y 4" },
+    { "id": "inicial", "texto": "Mete el termómetro sin tocar la lata. ¿Cuántos grados marca el agua?", "apunta": "calorimetro_lata_liquido", "se_cumple": "termometro_dentro y respuesta == temperatura_agua (± 1 °C)", "pide_respuesta": true },
+    { "id": "encender", "texto": "Enciende la muestra y ponla justo debajo de la lata.", "apunta": "calorimetro_lata_cacahuate", "se_cumple": "ardiendo" },
+    { "id": "pantalla", "texto": "Pon la pantalla alrededor.", "apunta": "calorimetro_lata_pantalla", "se_cumple": "pantalla_puesta" },
+    { "id": "leer_maxima", "texto": "Cuando se apague, agita y lee la temperatura más alta.", "apunta": "calorimetro_lata_liquido", "se_cumple": "ya_ardio y agitada y respuesta == temperatura_agua (± 1 °C)", "pide_respuesta": true },
+    { "id": "pesar_despues", "texto": "Pesa lo que quedó de la muestra.", "apunta": "calorimetro_lata_cacahuate", "se_cumple": "pesada_despues" },
+    { "id": "calcular", "texto": "Energía = mL de agua × 4.18 × grados que subió. ¿Cuántos kJ por gramo?", "apunta": "calorimetro_lata_lata", "se_cumple": "respuesta == energia_kJ_por_g (± 0.5)", "pide_respuesta": true },
+    { "id": "comparar", "texto": "La etiqueta dice 23.7 kJ/g. ¿Por qué te salió menos?", "apunta": "calorimetro_lata_pantalla", "se_cumple": "respuesta == se_fue_al_aire", "pide_respuesta": true, "opciones": ["se_fue_al_aire", "la_balanza_falla", "el_agua_no_calienta"] },
+    { "id": "limpiar", "texto": "Deja enfriar la lata, tira los restos al bote de metal y limpia el hollín.", "apunta": "calorimetro_lata_lata", "se_cumple": "temperatura_agua < 35 y limpia" }
+  ],
+
+  "cuidado": {
+    "antes": [
+      { "texto": "Lentes puestos, cabello recogido y mesa despejada.", "se_cumple": "revisado" },
+      { "texto": "Pregunta por alergias antes de sacar cacahuates o nueces.", "se_cumple": "revisado" }
+    ],
+    "despues": [
+      { "texto": "Deja enfriar la lata antes de tocarla.", "se_cumple": "temperatura_agua < 35" },
+      { "texto": "Restos al bote de metal; limpia el hollín de la lata.", "se_cumple": "limpia" }
+    ],
+    "seguridad": [
+      "La lata y la aguja calientes se ven igual que frías.",
+      "Charola debajo del corcho: el alimento encendido puede caer.",
+      "Nunca soples para apagar la muestra cerca de la cara: déjala consumirse.",
+      "Si alguien es alérgico, no se usan cacahuates ni nueces."
+    ]
+  },
+
+  "errores": [
+    { "id": "muestra_lejos", "etiqueta": "Muestra lejos de la lata", "cuando": "ardiendo y distancia_cm > 5", "consecuencia": "La temperatura sube poco: la energía medida queda muy abajo.", "se_corrige": "Bajar la lata a unos 3 cm." },
+    { "id": "sin_pantalla", "etiqueta": "Sin pantalla", "cuando": "ardiendo y no pantalla_puesta durante 3 s", "consecuencia": "La flama se ladea con el aire y el calor se pierde.", "se_corrige": "Poner la pantalla alrededor." },
+    { "id": "sin_agitar", "etiqueta": "Leer sin agitar", "cuando": "se responde una temperatura con agitada == false", "consecuencia": "La lectura cambia según dónde esté el bulbo: arriba marca más.", "se_corrige": "Agitar suave antes de cada lectura." },
+    { "id": "antes_del_maximo", "etiqueta": "Leer antes del máximo", "cuando": "se responde la temperatura más alta con ardiendo o mientras temperatura_agua sigue subiendo", "consecuencia": "La subida sale corta: energía de menos.", "se_corrige": "Esperar a que deje de subir." },
+    { "id": "sin_pesar_despues", "etiqueta": "No pesar lo que quedó", "cuando": "se responde el cálculo con pesada_despues == false", "consecuencia": "No se sabe cuánto se quemó: el resultado por gramo sale mal.", "se_corrige": "Pesar la ceniza y restar." },
+    { "id": "reencendida", "etiqueta": "Encenderla dos veces", "cuando": "encendidas > 1", "consecuencia": "El resultado ya no es de una sola quema: hay que anotarlo o empezar de nuevo.", "se_corrige": "Anotar cada encendido o repetir con otra muestra." },
+    { "id": "tocar_la_lata", "etiqueta": "Tocar la lata caliente", "cuando": "se toca la lata con caliente", "consecuencia": "La mano la suelta y se tira el agua: hay que empezar de nuevo.", "sonido": "lata que cae", "vibra_ms": 60, "se_corrige": "Esperar a que enfríe." },
+    { "id": "sin_agua_medida", "etiqueta": "Agua sin medir", "cuando": "se llena la lata sin la probeta", "consecuencia": "Sin la masa del agua no se puede calcular la energía.", "se_corrige": "Medir el agua con la probeta." }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "energia_kJ_por_g", "unidad": "kJ/g", "como_se_lee": "No se lee en la lata: se calcula con la subida de temperatura, el agua y la masa quemada." },
+    "vistas": { "dibujo": "el montaje con flechas: calor que llega al agua, el que se va al aire, a la lata y al hollín", "real": "fotos propias del montaje en el laboratorio de la escuela (pendiente)" },
+    "muestras": "cacahuate (≈ 0.5 g) y nuez; su energía de la etiqueta del paquete real",
+    "lecturas_reales": [
+      { "dato": "Un cacahuate «runner» pesa de 0.45 a 0.59 g.", "verificar": true },
+      { "dato": "La medición sale por debajo de la etiqueta: no todo el calor llega al agua." }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Qué dato necesitas para calcular la energía, además de los grados que subió?", "opciones": ["El color del alimento", "Cuánta agua había en la lata", "La hora"], "correcta": 1, "porque": "La energía depende de cuánta agua se calentó." },
+      { "nivel": "secundaria", "pregunta": "¿Para qué es la pantalla de cartón?", "opciones": ["Para que se vea bonito", "Para cortar el aire que se lleva el calor", "Para sostener la lata"], "correcta": 1, "porque": "Sin ella la flama se ladea y el calor se va al aire." },
+      { "nivel": "secundaria", "pregunta": "Te salió menos energía que la de la etiqueta. ¿Por qué?", "opciones": ["El alimento estaba mal", "Parte del calor se fue al aire, a la lata y al hollín", "El termómetro miente"], "correcta": 1, "porque": "La lata solo atrapa una parte del calor." },
+      { "nivel": "secundaria", "pregunta": "¿Por qué agitas antes de leer?", "opciones": ["Para que se enfríe", "Para que todo el agua tenga la misma temperatura", "Para que no hierva"], "correcta": 1, "porque": "El agua de arriba se calienta distinto que la de abajo." },
+      { "nivel": "prepa", "pregunta": "100 mL de agua subieron 12 °C. ¿Cuánta energía recibieron?", "opciones": ["5 016 J", "1 200 J", "418 J"], "correcta": 0, "porque": "100 g × 4.18 J/(g·°C) × 12 °C = 5 016 J." }
+    ],
+    "retos": [
+      { "id": "dos_alimentos", "nivel": "secundaria", "texto": "Mide la energía del cacahuate y de la nuez sin perder ningún dato, y di cuál aporta más por gramo.", "condiciones": ["sin error sin_pesar_despues", "sin error sin_agua_medida", "misma agua y misma distancia en las dos quemas", "respuesta correcta de cuál aporta más"], "tiempo_s": 300, "arranque": "lata vacía, soporte armado, cacahuate y nuez en la mesa", "nota": "la ficha pide «gana quien pierda menos calor»: el umbral se fija con mediciones reales, no aquí" }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Medir, comparar alimentos y relacionar su energía con la actividad física.",
+    "prepa": "Calor específico, calorías y joules, rendimiento del montaje.",
+    "examen": "Los alimentos como fuente de energía; Q = m·c·ΔT."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "datos omitidos (agua sin medir, sin pesar después)", "errores por tipo", "tiempo del reto"] },
+
+  "fuentes": {
+    "datos": "../modelos/calorimetro-lata/datos.json (lata Crown 12 oz, prácticas de K-State, Flinn, RSC y ASD, masa del cacahuate; todo en fragmento)",
+    "pendientes": [
+      "Abrir las fichas (todas quedaron en fragmento) y copiar las citas.",
+      "Calor específico del agua: abrir OpenStax y confirmar 4.184 J/(g·°C).",
+      "Energía de cada alimento: de su etiqueta real, fotografiada (el 23.7 kJ/g del cacahuate es de la base del USDA, en fragmento).",
+      "Cuánto calor se pierde en el montaje real (sección «fisica»): medirlo varias veces en el laboratorio de la escuela.",
+      "Que la escuela permita quemar alimentos en clase y con cuáles (alergias).",
+      "Fotos reales del montaje."
+    ]
+  }
+}

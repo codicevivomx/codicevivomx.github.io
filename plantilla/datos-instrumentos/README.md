@@ -3,7 +3,7 @@
 Un archivo por instrumento, todos con la **misma forma**, para que un solo kit los lea
 (`docs/estandar-instrumentos.md`, §1–§10). Hoy, 21 piezas del carril C: balanza, probeta, mechero, vaso, matraz,
 embudo, soporte, agitador, tiras-ph, gotero, termometro, calorimetro, capsula, tripie, pinzas, prensa-jeringas,
-dinamometro, prisma, espectroscopio, multimetro y circuito. Además: `sustancias.json` (lo que va dentro
+dinamometro, prisma, espectroscopio, multimetro y circuito; y, para las prácticas nuevas, calorimetro-lata, clavo-cobre y calentador-solar. Además: `sustancias.json` (lo que va dentro
 de los recipientes) y `practicas/` (prácticas que usan varias piezas).
 La investigación con fuentes de cada uno está en `plantilla/modelos/<id>/datos.json`.
 

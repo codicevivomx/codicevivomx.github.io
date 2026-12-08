@@ -1,0 +1,55 @@
+{
+  "id": "clavo-cobre",
+  "nombre": "El clavo y el cobre: tubo de ensayo con clavo en sulfato de cobre",
+  "consultado": "2026-12-07",
+  "modelo_de_referencia": {
+    "fabricante": "Corning (tubo) y clavo común; gradilla de diseño propio",
+    "modelo": "tubo de ensayo PYREX 9800-18 con borde (18 × 150 mm, 27 mL), clavo común 6d (2 in × 0.113 in), disolución de sulfato de cobre 0.5 mol/L",
+    "nota_marca": "Sin marca ni logotipo en el modelo (arte propio); solo las medidas son de las piezas reales.",
+    "ficha_de_diseno": "docs/propuestas/quimica-qui-12.md (carril B)"
+  },
+  "niveles_de_evidencia": { "leido": "se abrió la ficha y la cita es textual (extraída por la herramienta de lectura)", "fragmento": "solo visto en el resumen del buscador: confirmar antes de publicar", "calculado": "sale de un cálculo con datos marcados; se puede repetir con el script" },
+  "fuentes": {
+    "T1": { "nivel": "fragmento", "tipo": "fabricante", "titulo": "Corning, «PYREX® 27 mL Test Tubes, 18x150 mm» (9800-18, con borde) y 9820-18 (sin borde): 27 mL, Ø exterior 18 mm, 150 mm", "url": "https://ecatalog.corning.com/life-sciences/b2b/KR/en/Glassware/Tubes%2C-Glass/PYREX%C2%AE-Test-Tube-with-Beaded-Rim/p/9800-18" },
+    "T2": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Sigma-Aldrich, tubo PYREX sin borde de pared media, 18 × 150 mm: pared de 1.2 mm (otra línea de producto)", "url": "https://sigmaaldrich.com/MG/en/substance/pyrexglasstesttubeswithoutrimmediumwall1234598765" },
+    "N1": { "nivel": "fragmento", "tipo": "norma (vía guía de diseño)", "titulo": "ASTM F1667, tabla de clavos comunes: 6d = 2 in de largo, 0.113 in de diámetro (Residential Structural Design Guide, 2000)", "url": "https://uop.edu.jo/PDF%20File/uop%20uop%20%5BArchitecture_Ebook%5D_Residential_Structural_Design_Guide_2000_-_PDR-20490_Part186.pdf" },
+    "N2": { "nivel": "fragmento", "tipo": "artículo técnico", "titulo": "IIBEC, «Nails: let's get to the point» (ASTM F1667: cabeza del 6d común hasta 0.266 in)", "url": "https://iibec.org/nails-lets-get-point/" },
+    "R1": { "nivel": "fragmento", "tipo": "actividad escolar", "titulo": "SERC Carleton, «Copper extraction demonstration»: el clavo recién lijado se cubre de cobre en sulfato de cobre", "url": "https://serc.carleton.edu/sp/library/demonstrations/examples/tutorial.html" },
+    "R2": { "nivel": "fragmento", "tipo": "actividad escolar", "titulo": "SERC/MnSTEP, «Molar relationships: observing a single displacement reaction» (sulfato de cobre 0.5 M con un clavo de hierro, toda la noche)", "url": "https://serc.carleton.edu/sp/mnstep/activities/20115.html" },
+    "C1": { "nivel": "fragmento", "tipo": "práctica de laboratorio", "titulo": "LibreTexts (Los Medanos College), «Spectral analysis of Cu2+»: el Cu²⁺ absorbe en el rojo", "url": "https://chem.libretexts.org/Courses/Los_Medanos_College/General_College_Chemistry_Lab_Manual_(Semester_1)/01%3A_Part_1_Experiments/1.10%3A_2509_Spectral_Analysis_of_Cu2" },
+    "C2": { "nivel": "fragmento", "tipo": "reporte y foro", "titulo": "Valores medidos de ε del CuSO₄ en el visible: 0.94 L/(mol·cm) a 600 nm (reporte estudiantil, SLU) y 2.81 (foro)", "url": "https://www.slu.se/globalassets/ew/org/inst/molsci/education/organ-laborationer/sample_lab_report.pdf" },
+    "C3": { "nivel": "sin_abrir", "nota_nivel": "las fórmulas se escribieron de memoria: compararlas con el artículo", "tipo": "artículo", "titulo": "Wyman, Sloan y Shirley, «Simple Analytic Approximations to the CIE XYZ Color Matching Functions», JCGT 2(2), 2013 (fórmulas usadas en color-sulfato.mjs)", "url": "https://jcgt.org/published/0002/02/01/" }
+  },
+  "especificaciones": {
+    "tubo_diametro_exterior_mm": { "valor": 18, "fuente": "T1", "cita": "O.D. 18 mm (approx.)" },
+    "tubo_largo_mm": { "valor": 150, "fuente": "T1", "cita": "Height 150 mm" },
+    "tubo_capacidad_mL": { "valor": 27, "fuente": "T1", "cita": "Capacity 27 mL (approx.)" },
+    "tubo_pared_mm": { "valor": 1.2, "fuente": "T2", "cita": "wall thickness 1.2 mm", "nota": "de un tubo de pared media de otra línea; Corning no publica la del 9800-18" },
+    "clavo": { "valor": "clavo común 6d: 2 in (50.8 mm) de largo, 0.113 in (2.87 mm) de diámetro", "fuente": "N1", "cita": "6d common … 2 … 0.113" },
+    "clavo_cabeza_mm": { "valor": 6.76, "fuente": "N2", "cita": "2 x 0.113 – 0.266", "nota": "0.266 in = 6.76 mm; las fichas de tienda dan de 0.135 a 0.266 in" },
+    "lijar": { "valor": "el clavo se lija antes: la capa de óxido frena la reacción", "fuente": "R1", "cita": "freshly sanded nail" },
+    "concentracion_mol_L": { "valor": 0.5, "fuente": "R2", "cita": "0.5 M copper(II) sulfate", "nota": "2.5 g de CuSO₄·5H₂O (249.7 g/mol) en 20 mL hacen 0.5 mol/L: lo deduce la página" },
+    "tiempo": { "valor": "el cobre aparece en minutos; la disolución se aclara en horas", "fuente": "R1, R2", "nota": "la ficha pide hacerlo en el laboratorio de la escuela y fotografiarlo: no se supone", "verificar": true },
+    "color_de_la_disolucion": { "valor": "azul claro hacia cian; se aclara al bajar el Cu²⁺", "fuente": "C1, C2 y cálculo (color-sulfato.mjs)", "nivel": "calculado", "nota": "ver la tabla «color_por_concentracion» de sustancias.json; verificar contra una foto de la disolución real" }
+  },
+  "partes": [
+    { "id": "clavo_cobre_tubo", "es": "Tubo de ensayo de 18 × 150 mm con borde" },
+    { "id": "clavo_cobre_liquido", "es": "Disolución (interior completo; la página lo recorta al nivel y le pone el color)" },
+    { "id": "clavo_cobre_clavo", "es": "Clavo de hierro de 2 in, recién lijado" },
+    { "id": "clavo_cobre_oxido", "es": "Capa de óxido del clavo sin lijar (la página la quita al lijar)" },
+    { "id": "clavo_cobre_cobre", "es": "Capa de cobre que se forma sobre el clavo (la página la hace aparecer)" },
+    { "id": "clavo_cobre_polvo", "es": "Cobre que se desprende y se asienta en el fondo" },
+    { "id": "clavo_cobre_gradilla", "es": "Gradilla de 5 lugares (diseño propio)" },
+    { "id": "clavo_cobre_lija", "es": "Cuadro de lija para el clavo" }
+  ],
+  "modelo_3d": {
+    "nota": "«dato» = de la fuente; «estimado» = elegido para el modelo; «deducido» = calculado por el script.",
+    "tubo_m": { "valor": [0.018, 0.150, 0.0012], "tipo": "dato (fragmento; pared de otra línea)", "nota": "diámetro exterior, largo y pared" },
+    "clavo_m": { "valor": [0.0508, 0.00287, 0.00676], "tipo": "dato (fragmento)", "nota": "largo, diámetro y cabeza" },
+    "inclinacion_del_clavo_grados": { "valor": 8, "tipo": "deducido", "nota": "recargado: la punta en el fondo y la cabeza contra la pared" },
+    "capa_de_cobre_m": { "valor": 0.00015, "tipo": "estimado", "nota": "se engruesa para que se vea; la real es más fina" },
+    "gradilla_m": { "valor": [0.140, 0.040, 0.075], "tipo": "estimado", "nota": "5 lugares cada 25 mm, agujeros de 21 mm; sin marca" },
+    "lija_m": { "valor": [0.040, 0.040], "tipo": "estimado" },
+    "origen": { "valor": "eje del tubo; la base de la gradilla en z = 0; el fondo del tubo descansa en la base", "tipo": "convención" }
+  }
+}

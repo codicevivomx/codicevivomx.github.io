@@ -105,6 +105,8 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - **Sexto encargo (7 dic):** **termómetro armado con el kit** en `plantilla/interactivos/termometro/` (lectura del
   menisco a la altura de los ojos, agua que se calienta hasta 93 °C, errores con consecuencia, Guíame de 12 pasos,
   tres retos; suite 65 de 65, arranque 2.4 s y 560 KB en cel lento simulado). Sin probar en teléfono real.
+- **Octavo encargo (7 dic):** tres piezas más para las prácticas nuevas: calorímetro de lata con alimento, el clavo y
+  el cobre (color del sulfato calculado con Beer-Lambert) y el calentador solar de dos latas. Van 24 piezas.
 - Pendiente: aprobación de Gato con las capturas, medir el material real de la escuela, copiar los colores de la
   carta de pH del envase (los del modelo no son de un fabricante) y armarlas con el kit cuando A lo extraiga.
 
