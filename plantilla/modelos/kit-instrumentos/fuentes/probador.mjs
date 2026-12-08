@@ -1,0 +1,61 @@
+// probador rápido: servidor + Chrome sin ventana (CDP). uso: import { arrancar } from "./probador.mjs"
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { mkdirSync, mkdtempSync, readFile, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { extname, join } from "node:path";
+export async function arrancar({ raiz, puerto = 8011, salida, gpu = false }) {
+  mkdirSync(salida, { recursive: true });
+  const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4" };
+  const srv = createServer((q, r) => {
+    const f = join(raiz, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
+    readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
+  }).listen(puerto);
+  const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${puerto + 1336}`,
+    `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", ...(gpu ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]), "--autoplay-policy=no-user-gesture-required", "about:blank"], { stdio: "ignore" });
+  const w = (ms) => new Promise((r) => setTimeout(r, ms));
+  let ws;
+  for (let i = 0; i < 40 && !ws; i++) {
+    try { const l = await (await fetch(`http://127.0.0.1:${puerto + 1336}/json`)).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {}
+    await w(250);
+  }
+  if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener("open", r));
+  let id = 0; const pend = new Map(); const consola = [];
+  ws.addEventListener("message", (e) => {
+    const m = JSON.parse(e.data);
+    if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+    if (m.method === "Runtime.exceptionThrown") consola.push("ERROR " + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
+    if (m.method === "Runtime.consoleAPICalled" && m.params.type !== "log") consola.push(m.params.type + ": " + m.params.args.map((a) => a.value ?? a.description).join(" "));
+    if (m.method === "Network.loadingFailed" && !m.params.canceled) consola.push("RED " + m.params.errorText);
+    if (m.method === "Network.responseReceived" && m.params.response.status >= 400) consola.push("HTTP " + m.params.response.status + " " + m.params.response.url);
+  });
+  const cdp = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  const evalua = async (expr) => { const r = (await cdp("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true })).result; if (r.exceptionDetails) throw new Error(expr.slice(0, 80) + " → " + (r.exceptionDetails.exception?.description || r.exceptionDetails.text)); return r.result.value; };
+  await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Network.enable");
+  let MOVIL = true;
+  const A = { w, cdp, evalua, consola,
+    async foto(a) { const r = await cdp("Page.captureScreenshot", { format: "png" }); writeFileSync(join(salida, a), Buffer.from(r.result.data, "base64")); console.log("captura", join(salida, a)); },
+    async abrir(url, { ancho = 412, alto = 915, movil = true, listo = "true", dpr } = {}) {
+      MOVIL = movil;
+      await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr || (movil ? 2 : 1), mobile: movil });
+      await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
+      await cdp("Page.navigate", { url: `http://localhost:${puerto}/${url}` });
+      for (let i = 0; i < 80; i++) { if (await evalua(listo).catch(() => false)) break; await w(400); }
+      await w(1200);
+    },
+    async puntero(tipo, x, y) {
+      if (MOVIL) await cdp("Input.dispatchTouchEvent", { type: { abajo: "touchStart", mover: "touchMove", arriba: "touchEnd" }[tipo], touchPoints: tipo === "arriba" ? [] : [{ x, y }] });
+      else await cdp("Input.dispatchMouseEvent", { type: { abajo: "mousePressed", mover: "mouseMoved", arriba: "mouseReleased" }[tipo], x, y, button: "left", buttons: tipo === "arriba" ? 0 : 1, clickCount: 1 });
+    },
+    async toque(x, y, espera = 500) { await A.puntero("abajo", x, y); await w(50); await A.puntero("arriba", x, y); await w(espera); },
+    async arrastrar(x, y, dx, dy, pasos = 12, t = 30) { await A.puntero("abajo", x, y); for (let k = 1; k <= pasos; k++) { await A.puntero("mover", x + (dx * k) / pasos, y + (dy * k) / pasos); await w(t); } await A.puntero("arriba", x + dx, y + dy); await w(600); },
+    async pellizco(x, y, d0, d1, pasos = 10) {     // dos dedos: d0 → d1 px de separación
+      const pts = (d) => [{ x: x - d / 2, y, id: 0 }, { x: x + d / 2, y, id: 1 }];
+      await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(d0) });
+      for (let k = 1; k <= pasos; k++) { await cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pts(d0 + (d1 - d0) * k / pasos) }); await w(25); }
+      await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await w(600);
+    },
+    cerrar() { ch.kill(); srv.close(); },
+  };
+  return A;
+}

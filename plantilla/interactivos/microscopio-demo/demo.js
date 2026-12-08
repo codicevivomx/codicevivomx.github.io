@@ -7,6 +7,8 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { crearCamara } from "../kit/camara.js";
+import { bienvenida } from "../kit/bienvenida.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto, ponerPlanos, versionPlanos, cargarDibujo } from "./celulas.js";
 import { CampoRapido } from "./campo.js";
@@ -167,7 +169,7 @@ const VISTAS = {     // acercamientos: hacia dónde mira, desde qué dirección 
 };
 // encuadre fijo de los controles mientras se mira por el ocular: lateral derecho y cercano
 const LATERAL = { t: [0.043, 0.062, -0.008], d: [1, 0.25, 0.3], caja: [0.155, 0.165] };   // caja: ancho y alto que deben caber (m)
-let viaje = null, vistaNormal = "completa", orbitado = false, tInicio = 0;
+let viaje = null, vistaNormal = "completa", orbitado = false, tInicio = 0, CAM = null;
 
 function distPara(tam) {
   const vfov = THREE.MathUtils.degToRad(camara.fov);
@@ -650,29 +652,29 @@ function guia(celulasVistas = 1) {
 
 // «Guíame»: 6 pasos; cada uno se marca solo al cumplirse y la guía coral apunta a su control
 const PASOS = [
-  { titulo: "Prende la luz", texto: "Prende la luz con el interruptor (con la intensidad baja).", control: "interruptor", sentido: () => 0, hecho: () => E.luz },
-  { titulo: "Objetivo 4×", texto: "Gira el revólver hasta que encaje el objetivo 4× (el más corto).", control: "revolver", sentido: () => 1,
+  { titulo: "Prende la luz", texto: "Toca el interruptor rojo, en la base, a la derecha: se prende la luz. Déjala baja.", control: "interruptor", sentido: () => 0, hecho: () => E.luz },
+  { titulo: "Objetivo 4×", texto: "Gira con el dedo el revólver (el disco que carga los objetivos) hasta que el más corto, el 4×, quede sobre la laminilla y encaje.", control: "revolver", sentido: () => 1,
     hecho: (s) => objActual() === 0 && s.desalineado < 0.05 },
-  { titulo: "Sube la platina", texto: "Sube la platina con el tornillo grande mirando de lado, hasta que el objetivo quede cerca de la laminilla; luego mira por el ocular.",
+  { titulo: "Sube la platina", texto: "Gira el tornillo grande, abajo a un lado del brazo: la platina sube. Mira de lado y detente cuando el objetivo quede cerca de la laminilla. Luego toca el ocular (arriba del tubo) para mirar por él.",
     control: "macro", sentido: (s) => (s.foco < 0 ? 1 : -1), hecho: (s) => objActual() === 0 && s.d < OBJ[0].tol * 8 },
-  { titulo: "Enfoca", texto: "Mirando por el ocular, gira despacio el tornillo chico (micrométrico) hasta que las células se vean nítidas.",
+  { titulo: "Enfoca", texto: "Mirando por el ocular, gira despacio el tornillo chico (el micrométrico, al centro del grande) hasta que las células se vean nítidas.",
     control: "micro", sentido: (s) => (s.foco < 0 ? 1 : -1), hecho: (s) => GUIA.usado.micro && s.blur < 0.6 },
-  { titulo: "Diafragma", texto: "Mueve la palanca del diafragma hasta que se vean bien los bordes de las células.", control: "diafragma",
+  { titulo: "Diafragma", texto: "Mueve la palanquita del diafragma, debajo de la platina, hasta que se vean bien los bordes de las células.", control: "diafragma",
     sentido: () => (E.diafragma > 0.5 ? -1 : 1), hecho: (s) => GUIA.usado.diafragma && s.b > 0.45 && s.b < 1.45 && E.diafragma > 0.2 && E.diafragma < 0.8 },
-  { titulo: "Objetivo 10×", texto: "Cambia al objetivo 10× con el revólver; afina solo con el micrométrico.", control: "revolver", sentido: () => 1,
+  { titulo: "Objetivo 10×", texto: "Gira el revólver al objetivo que sigue, el 10×. Afina solo con el tornillo chico.", control: "revolver", sentido: () => 1,
     hecho: (s) => objActual() === 1 && s.desalineado < 0.05 },
   // cuidar el microscopio al terminar (§4)
-  { titulo: "Baja la platina", corto: "Bajar", texto: "Terminaste de observar: baja la platina con el macrométrico, hasta abajo.", control: "macro", sentido: () => -1,
+  { titulo: "Baja la platina", corto: "Bajar", texto: "Terminaste de observar: gira el tornillo grande (el macrométrico) hasta que la platina quede hasta abajo.", control: "macro", sentido: () => -1,
     hecho: () => E.platina <= -0.008 },
-  { titulo: "Regresa a 4×", corto: "4×", texto: "Gira el revólver hasta el 4× (el más corto): así el siguiente empieza bien y nada choca.", control: "revolver",
+  { titulo: "Regresa a 4×", corto: "4×", texto: "Gira el revólver hasta el objetivo más corto (4×): así el siguiente empieza bien y nada choca.", control: "revolver",
     sentido: () => 1, hecho: (s) => objActual() === 0 && s.desalineado < 0.05 },
-  { titulo: "Quita la laminilla", corto: "Quitar", texto: "Abre la pinza hasta su tope y saca la laminilla tomándola por una orilla.",
+  { titulo: "Quita la laminilla", corto: "Quitar", texto: "Abre la pinza (el brazo curvo que detiene la laminilla) hasta su tope y saca la laminilla tomándola por una orilla.",
     control: () => (E.pinza < 0.5 && E.laminilla ? "pinza" : "laminilla"), sentido: () => 1, hecho: () => !E.laminilla },
   { titulo: "Limpia el ocular", corto: "Limpiar", texto: "Limpia la lente del ocular con papel para lentes (nunca con el dedo ni con la ropa).", control: null,
     acciones: [["Papel para lentes", () => limpiarOcular()], ["Con el dedo", () => tocarLente()]], hecho: () => !E.polvo && !E.mancha },
-  { titulo: "Baja la luz", corto: "Luz baja", texto: "Baja la intensidad de la luz hasta el mínimo antes de apagar.", control: "intensidad", sentido: () => -1,
+  { titulo: "Baja la luz", corto: "Luz baja", texto: "Gira la perilla de la luz, junto al interruptor, hasta el mínimo antes de apagar.", control: "intensidad", sentido: () => -1,
     hecho: () => E.intensidad <= 0.12 },
-  { titulo: "Apaga", corto: "Apagar", texto: "Apaga el microscopio con el interruptor.", control: "interruptor", sentido: () => 0, hecho: () => !E.luz },
+  { titulo: "Apaga", corto: "Apagar", texto: "Apaga el microscopio: toca el interruptor rojo de la base.", control: "interruptor", sentido: () => 0, hecho: () => !E.luz },
 ];
 // cuidar: quitar la laminilla, limpiar la lente (papel para lentes) o el error de tocarla con el dedo
 function quitarLaminilla() {         // Controles alternativos: lo mismo que con la mano
@@ -1338,6 +1340,7 @@ function conectarToques() {
     }
     if (g.control === "interruptor") luz();
     else if (g.control === "revolver") siguienteObjetivo();
+    else if (!g.control && E.modo === "normal" && parteEn(ev) === "micro_ocular") abrirOcular();   // tocar el ocular: mirar por él
   };
   el.addEventListener("pointerup", soltar);
   el.addEventListener("lostpointercapture", (ev) => { if (gesto && ev.pointerId === gesto.id) setTimeout(() => { if (gesto && gesto.id === ev.pointerId) cerrarGesto(); }, 0); });
@@ -1578,6 +1581,10 @@ function iniciar() {
   controles = new OrbitControls(camara, renderer.domElement);
   Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0.12, maxDistance: 1.6, maxPolarAngle: 1.5, rotateSpeed: 0.8 });
   controles.addEventListener("start", () => { orbitado = true; });
+  // kit v3: la cámara no se pierde (límites, doble toque → vista completa, rescate si queda dentro o pegada a una pieza)
+  CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA("completa"),
+    lejos: () => Math.max(...Object.keys(VISTAS).map((n) => { const p = poseVista(n); return p.p.distanceTo(p.t); })),
+    activo: () => E.modo === "normal" && !viaje && !gesto && !E.ojo, libre: (ev) => !controlEn(ev) && !(E.conocer && parteEn(ev)) });
   irA("completa", true);
   conectarToques();
   conectarCampoGrande();
@@ -1591,6 +1598,7 @@ function iniciar() {
     $("cargando").hidden = true;
     cambio();
     document.dispatchEvent(new Event("microscopio-listo"));
+    bienvenida({ clave: "microscopio-bienvenida-v1", pieza: "un tornillo, el revólver o la laminilla" });
     // ya se puede usar: lo demás, en ratos libres (créditos, texturas de la laminilla puesta, baldosas del otro estilo)
     setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { TEX.permitirOcio(); pedirCreditos(); TEX.pedir(E.muestra); cargarLaminilla(E.muestra); }), 1500);
   }, sinModelo)).catch(sinModelo);
@@ -1619,7 +1627,7 @@ function iniciar() {
       controles.target.copy(meta);
       camara.lookAt(meta);
       if (k >= 1) { const f = viaje.alTerminar; viaje = null; f?.(); }
-    } else if (E.modo === "normal") controles.update();
+    } else if (E.modo === "normal") { controles.update(); CAM?.revisar(t); }
     if (inercia) {                                   // perillas: siguen girando al soltar y frenan suave
       arrastrarControl(inercia.control, inercia.vx * dt, inercia.vy * dt, false);
       const f = Math.exp(-dt / 90);
@@ -1761,6 +1769,8 @@ if (captura) {
     },
     controlEn: (x, y) => controlEn({ clientX: x, clientY: y }),
     camara: () => camara.position.toArray().map((v) => +v.toFixed(4)),
+    camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
+    objetivo: () => controles.target.toArray(), viajando: () => !!viaje, vista: () => vistaNormal,
     guia: () => guiaActual.control,
     paso: () => GUIA.paso,
     abrirGuia,

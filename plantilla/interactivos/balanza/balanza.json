@@ -440,56 +440,56 @@
     {
       "id": "mesa",
       "titulo": "En la mesa",
-      "texto": "Pon la balanza en una mesa plana y firme.",
+      "texto": "Déjala en una mesa plana y firme: al cargarla bien, llega sola.",
       "apunta": "balanza_base",
       "se_cumple": "cargada == en_mesa"
     },
     {
       "id": "ceros",
       "titulo": "Pesas a cero",
-      "texto": "Lleva las tres pesas a cero y deja el platillo vacío.",
+      "texto": "Desliza con el dedo las tres pesas de los brazos hasta el cero de cada uno. El platillo va vacío.",
       "apunta": "balanza_jinete_500g",
       "se_cumple": "lectura == 0 y carga == 0"
     },
     {
       "id": "ajustar",
       "titulo": "Ajustar el cero",
-      "texto": "Gira la perilla hasta que el fiel marque cero.",
+      "texto": "Gira con el dedo la perilla redonda que señala la flecha, hasta que el fiel (la aguja de la punta del brazo) quede en la raya del cero.",
       "apunta": "balanza_tornillo_cero",
       "se_cumple": "lectura == 0 y carga == 0 y en_cero"
     },
     {
       "id": "poner",
       "titulo": "Poner el objeto",
-      "texto": "Pon el objeto en el centro del platillo. El fiel sube.",
+      "texto": "Toca una de las muestras que están en la mesa: pasa al centro del platillo. El fiel sube.",
       "apunta": "balanza_platillo",
       "se_cumple": "carga > 0"
     },
     {
       "id": "p500",
       "titulo": "Pesa de 500 g",
-      "texto": "Mueve la pesa de 500 g muesca por muesca. Cuando el fiel caiga, regrésala una.",
+      "texto": "Desliza la pesa más grande (la del brazo que llega a 500 g) muesca por muesca. Cuando el fiel caiga, regrésala una.",
       "apunta": "balanza_jinete_500g",
       "se_cumple": "jinete_500 == piso(carga, 100)"
     },
     {
       "id": "p100",
       "titulo": "Pesa de 100 g",
-      "texto": "Haz lo mismo con la pesa de 100 g.",
+      "texto": "Haz lo mismo con la pesa mediana (la del brazo que llega a 100 g).",
       "apunta": "balanza_jinete_100g",
       "se_cumple": "jinete_100 == piso(carga − jinete_500, 10)"
     },
     {
       "id": "p10",
       "titulo": "Pesa de 10 g",
-      "texto": "Desliza despacio la pesa de 10 g hasta que el fiel quede en el cero.",
+      "texto": "Desliza despacio la pesa más chica (la del brazo que llega a 10 g) hasta que el fiel quede en la raya del cero.",
       "apunta": "balanza_jinete_10g",
       "se_cumple": "en_cero durante 1 s"
     },
     {
       "id": "leer",
       "titulo": "Leer la masa",
-      "texto": "Suma los tres brazos. Esa es la masa.",
+      "texto": "Toca los brazos para ver sus números de cerca. Suma lo que marca cada pesa: esa es la masa.",
       "apunta": "balanza_brazo",
       "se_cumple": "respondio y respuesta == lectura (± 0.1 g)",
       "pide_respuesta": true
@@ -497,7 +497,7 @@
     {
       "id": "guardar",
       "titulo": "Quitar y regresar",
-      "texto": "Quita el objeto y regresa las tres pesas a cero.",
+      "texto": "Toca la muestra del platillo para regresarla a la mesa y desliza las tres pesas de vuelta a su cero.",
       "apunta": "balanza_jinete_10g",
       "se_cumple": "carga == 0 y lectura == 0"
     }
@@ -507,14 +507,14 @@
       {
         "id": "cargar",
         "titulo": "Cargarla de la base",
-        "texto": "Cárgala de la base con las dos manos.",
+        "texto": "La balanza está guardada. Tócala de la base (la parte gruesa de abajo) para cargarla con las dos manos.",
         "apunta": "balanza_base",
         "se_cumple": "cargada == bien o cargada == en_mesa"
       },
       {
         "id": "limpio",
         "titulo": "Platillo limpio",
-        "texto": "Revisa que el platillo esté limpio y seco: pásale el paño.",
+        "texto": "Toca el platillo (el plato redondo de metal) para pasarle el paño: debe estar limpio y seco.",
         "apunta": "balanza_platillo",
         "se_cumple": "platillo_limpio"
       },
@@ -537,14 +537,14 @@
       {
         "id": "limpiar",
         "titulo": "Limpiar el platillo",
-        "texto": "Limpia el platillo con un paño seco.",
+        "texto": "Toca el platillo vacío para limpiarlo con el paño seco.",
         "apunta": "balanza_platillo",
         "se_cumple": "carga == 0 y platillo_limpio"
       },
       {
         "id": "guardarla",
         "titulo": "Guardarla",
-        "texto": "Guárdala en un lugar seco, sin nada encima del platillo.",
+        "texto": "Toca la base para cargarla y guardarla en un lugar seco, sin nada encima del platillo.",
         "apunta": "balanza_base",
         "se_cumple": "carga == 0 y cargada == guardada"
       }

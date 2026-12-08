@@ -23,6 +23,9 @@
 <link rel="modulepreload" href="../microscopio-demo/vendor/addons/libs/meshopt_decoder.module.js">
 <link rel="modulepreload" href="../kit/npr.js">
 <link rel="modulepreload" href="../kit/sonido.js">
+<link rel="modulepreload" href="../kit/camara.js">
+<link rel="modulepreload" href="../kit/senal.js">
+<link rel="modulepreload" href="../kit/bienvenida.js">
 <link rel="modulepreload" href="../kit/datos.js">
 <link rel="modulepreload" href="../kit/condicion.js">
 <link rel="modulepreload" href="../kit/resaltado.js">
@@ -48,7 +51,7 @@
   </section>
 
   <section id="escena" class="escena" hidden>
-    <div id="lienzo" class="lienzo" aria-label="Balanza en 3D: arrastra para girarla; arrastra una pesa, la perilla o una muestra para moverlas; toca ⓘ y luego una parte para saber qué es"></div>
+    <div id="lienzo" class="lienzo" aria-label="Balanza en 3D: arrastra para girarla; arrastra una pesa, la perilla o una muestra para moverlas; toca «Conocer» y luego una parte para saber qué es"></div>
     <header class="barra">
       <h1>La balanza</h1>
       <p id="estado" class="estado" aria-live="polite">Platillo vacío · fiel en cero</p>
@@ -58,7 +61,7 @@
       </div>
     </header>
     <nav id="vistas" class="vistas" aria-label="Acercar a">
-      <button type="button" data-vista="completa" aria-pressed="true">Vista completa</button>
+      <button type="button" data-vista="completa" aria-pressed="true">Ver todo</button>
       <button type="button" data-vista="brazos">Brazos</button>
       <button type="button" data-vista="fiel">Fiel</button>
       <button type="button" data-vista="platillo">Platillo</button>
@@ -67,7 +70,7 @@
     <svg id="etiqueta-linea" class="etiqueta-linea" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg>
     <p id="etiqueta" class="etiqueta" hidden aria-hidden="true"></p>
     <p id="cargando" class="cargando">Cargando la balanza…</p>
-    <p id="pista" class="pista">Arrastra una muestra al platillo y desliza las pesas · toca ⓘ para conocer las partes</p>
+    <p id="pista" class="pista">Arrastra una muestra al platillo y desliza las pesas · toca «Conocer» para saber qué es cada parte</p>
     <div class="zona-conocer">
     <div id="conocer-banda" class="conocer-banda" hidden><span>Toca una parte para conocerla</span>
       <button id="b-recorrido" type="button" class="secundario">Conocer las partes</button>
@@ -104,8 +107,8 @@
     <nav class="acciones" aria-label="Acciones">
       <button id="b-guia" class="boton" type="button" aria-pressed="false">Guíame</button>
       <button id="b-responder" class="boton" type="button">Escribir la masa</button>
-      <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es"><span aria-hidden="true">ⓘ</span></button>
-      <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto"><span aria-hidden="true">✓</span></button>
+      <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es">Conocer</button>
+      <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto">Ponte a prueba</button>
       <button id="b-ocular" class="boton principal" type="button">Leer los brazos</button>
     </nav>
   </section>

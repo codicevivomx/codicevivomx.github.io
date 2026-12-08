@@ -22,6 +22,25 @@ cel, PC, proyector y USB sin internet.
 
 ## 3. Guíame
 - Pasos numerados que se marcan solos al cumplirse; la guía (contorno + flecha) apunta al control del paso.
+- **Cada paso dice qué tocar y dónde, con palabras del objeto real**: «toca el interruptor rojo, en la base, a la
+  derecha», «gira el tornillo grande, abajo a un lado del brazo». Nunca nombres de botones de la interfaz («abre
+  Leer de cerca», «toca ⓘ») ni de controles en pantalla. Si el paso pide ver algo de cerca, se llega tocando la
+  pieza (el ocular, los brazos de la balanza, el termómetro), no un botón.
+- En el 3D, una **flecha y un contorno sobre la pieza** del paso (`kit/senal.js`); si la pieza queda fuera de la
+  pantalla, la flecha se pega a la orilla y apunta hacia ella.
+- El texto del paso **nunca se corta**: la tarjeta crece lo que haga falta y el instrumento se reencuadra en la
+  franja libre (`kit/camara.js`, `marco: true`).
+
+### La prueba del alumno nuevo (obligatoria antes de cerrar un instrumento)
+Se lee cada paso de Guíame como alguien que **nunca ha visto la interfaz** y solo tiene el instrumento enfrente:
+1. ¿El paso nombra una pieza del objeto (no un botón) y dice dónde está (arriba, en la base, a un lado de…)?
+2. ¿Dice qué hacer con el dedo (toca, gira, desliza, arrastra hacia abajo)?
+3. ¿Se puede cumplir tocando esa pieza en el 3D, sin abrir menús ni «Controles alternativos»?
+4. ¿La flecha y el contorno están sobre esa pieza y se ven en un celular de 412 × 915?
+5. ¿El texto se lee completo, sin puntos suspensivos?
+6. Si se pierde con la cámara (acercó de más, giró a lo loco), ¿regresa con «Ver todo» o con dos toques?
+Si alguna respuesta es «no», el paso se reescribe (o se hace tocable la pieza). Los pasos que piden escribir o
+elegir una respuesta llevan sus botones en la tarjeta del paso: esos sí se nombran.
 
 ## 4. Cuidar y seguridad (interactivo)
 - Pasos de antes y después: cargar, limpiar, guardar, apagar.
@@ -77,6 +96,20 @@ cel, PC, proyector y USB sin internet.
 - Toda acción que el texto describe con la mano («abre la pinza», «quita la laminilla») se hace con la mano en el
   3D; el botón equivalente vive solo en Controles alternativos.
 - Cada muestra del catálogo tiene sus tres vistas: Dibujo, Realista y (si existe) Foto real.
+- **Botones con texto**, nunca íconos sueltos: «Guíame», «Conocer», «Ponte a prueba», «Ver todo», «Sonido».
+- **Cámara que no se pierde** (`kit/camara.js`, en todos): tope para alejar (no más de 1.25 veces la vista más
+  lejana) y para acercar; «Ver todo» siempre visible (fijo al inicio de la fila de vistas); doble toque en un lugar
+  libre regresa a la vista completa; si la cámara queda dentro de una pieza o pegada a ella (menos de 2.8 cm al
+  frente), regresa sola. Prueba: `node plantilla/modelos/kit-instrumentos/fuentes/probar-camara.mjs` (gestos
+  bruscos, «Ver todo», doble toque y cámara metida en una pieza, en los cuatro instrumentos).
+- **Recorrido inicial** de 3 tarjetas la primera vez (`kit/bienvenida.js`: gíralo y acércate · se mueve con tu
+  mano · toca «Guíame»); se puede saltar y no vuelve a salir (`?bienvenida=1` lo fuerza, `?captura` lo omite).
+- El **selector de estilo A/B no es público**: la página abre en el estilo A; `?estilo=b` muestra el B y el selector.
+- En la vista «por los oculares» (estereoscópico), el campo va arriba y **abajo el instrumento de cerca**, con sus
+  perillas 3D que se giran con el dedo; las perillas 2D viven solo en «Controles alternativos» (cerrados).
+- Muestras con **foto real explorable** (licencia libre, con crédito): es la vista principal del campo; se arrastra
+  y se acerca, con el desenfoque y la luz simulados encima (`estereoscopio/foto-campo.js`). Si no hay foto buena
+  de una muestra, se cambia la muestra por otra que sí la tenga.
 
 ## Laminilla nueva (microscopio; el mismo patrón sirve para cualquier catálogo de muestras)
 
@@ -172,6 +205,23 @@ Se borra cuando B cambie su import.
 4. **Conocer**: `crearResaltado` + recorrido por `L.orden`; la ficha sale de `L.fichas`.
 5. **Pruebas y medidas**: copiar `captura-estereo.mjs` y `medir-estereo.mjs`; medir arranque con `medir-arranque.mjs`
    (`PAGINA=<carpeta>`; si el evento y el gancho no son `<carpeta>-listo` y `__<carpeta>`, `EVENTO=` y `GANCHO=`).
+
+### Kit v3 (7 dic): que un alumno nuevo lo use sin ayuda
+
+| Módulo | Qué da | Cómo se usa |
+|---|---|---|
+| `kit/camara.js` | límites, doble toque, rescate y encuadre en la franja libre | `CAM = crearCamara({ camara, controles, lienzo, mallas, lejos, volver, activo, libre, marco: true, cambio })`; `CAM.revisar(t)` en cada cuadro y `CAM.limites()` al cambiar de tamaño |
+| `kit/senal.js` | flecha sobre la pieza del paso | `SENAL = crearSenal({ contenedor, camara, lienzo })`; `SENAL.apuntar(mallas o null)` y `SENAL.colocar()` en cada cuadro |
+| `kit/bienvenida.js` | recorrido inicial de 3 tarjetas | `bienvenida({ clave: "<id>-bienvenida-v1", pieza: "el termómetro" })` al terminar de cargar |
+| `kit/sonido.js` + `kit/sonidos/` | sonidos reales CC0 (flama, hervor, agua, perilla, interruptor, clic, vidrio) con respaldo sintetizado | `sonar.*` como antes; `bucle("flama", encendida, volumen)` en cada cuadro para lo que suena de corrido; `sonar.servir()` |
+| `kit/tema.js` | estilo A público; B solo con `?estilo=b` | sin cambios en la página |
+
+- Los sonidos se bajan al prender el sonido (no al abrir la página): 7 archivos MP3, ~104 KB en total. Fuente,
+  autor y licencia de cada uno en `kit/sonidos/creditos.json` (todos CC0 1.0, de freesound.org).
+- Ganchos de prueba que usa `probar-camara.mjs`: `camaraKit()`, `ponerCam(p, t)` y, del kit,
+  `CAM.posesDePrueba()`, `CAM.libreEn(x, y)`, `CAM.distancia()`, `CAM.rescates`, `CAM.dobles`.
+- El archivo de datos de la página y el de `plantilla/datos-instrumentos/` siguen siendo copias idénticas: los
+  textos de Guíame se cambian en los dos.
 
 ### Kit v2 (7 dic): lo que pidió el carril C
 

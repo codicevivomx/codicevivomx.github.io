@@ -283,11 +283,12 @@ if (va("guia")) {
   const accion = (k) => evalua(`[...document.querySelectorAll('#paso-acciones button')][${k}].click()`);
   async function anotarBien() { await accion(0); await w(150); const v = (await lee()).toFixed(1); await evalua(`document.getElementById('respuesta-valor').value = '${v}'; document.getElementById('respuesta-ok').click()`); await w(250); }
   const acciones = [
-    ["revisar", "sujetar", async () => { await evalua("__termometro.modoConocer(true)"); await vista("estuche"); const p = await T('pantalla("termo")'); await toque(p.x, p.y); await foto("cel-guiame-revisar.png"); await evalua("__termometro.modoConocer(false)"); }],
+    // Kit v3: el paso dice qué tocar en el objeto; tocar el termómetro lo revisa (sin pasar por «Conocer»)
+    ["revisar", "sujetar", async () => { await vista("estuche"); const p = await T('pantalla("termo")'); await toque(p.x, p.y); await foto("cel-guiame-revisar.png"); anota("Guíame «revisar»: tocar el termómetro lo revisa y sigue en su estuche", (await E("revisado")) && (await S("sujeto")) === "mesa"); }],
     ["sujetar", "agua", async () => { const p = await T('pantalla("termo")'); await toque(p.x, p.y); await w(900); await vista("completa"); }],
     ["agua", "bajar", async () => { const p = await T('pantalla("vaso")'); for (let k = 0; k < 4; k++) await toque(p.x, p.y); }],
     ["bajar", "ojos", async () => { const p = await T('pantalla("termo")'); await arrastrar(p.x, p.y, 0, 110); if ((await S("inmersion_mm")) < 40) await evalua("__termometro.moverAlto(10, true)"); await foto("cel-guiame-bajar.png"); }],
-    ["ojos", "leer", async () => { await evalua("__termometro.abrirOcular()"); await w(500); await foto("cel-guiame-ojos.png"); await evalua("document.getElementById('o-nivel').click()"); }],
+    ["ojos", "leer", async () => { const p = await T('pantalla("termo")'); await toque(p.x, p.y); await w(500); anota("Guíame «ojos»: tocar el termómetro abre la lectura de cerca (y no lo saca del agua)", !(await evalua("document.getElementById('ocular').hidden")) && (await S("inmersion_mm")) >= 40); await foto("cel-guiame-ojos.png"); await evalua("document.getElementById('o-nivel').click()"); }],
     ["leer", "encender", async () => { await asentar(); await evalua("__termometro.cerrarOcular()"); await w(400); await accion(0); await w(200); await foto("cel-guiame-respuesta.png"); const v = (await lee()).toFixed(1); await evalua(`document.getElementById('respuesta-valor').value = '${v}'; document.getElementById('respuesta-ok').click()`); }],
     ["encender", "anotar", async () => { const p = await T('pantalla("mechero")'); await toque(p.x, p.y); }],
     ["anotar", "hervir", async () => { for (let k = 0; k < 5; k++) { await asentar(); await anotarBien(); await accion(1); } await evalua("__termometro.abrirOcular()"); await w(500); await foto("cel-guiame-tabla.png"); await evalua("__termometro.cerrarOcular()"); }],
@@ -301,6 +302,7 @@ if (va("guia")) {
     const antes = await paso();
     if (antes.id !== de) { todo = false; anota(`Guíame: debía estar en «${de}»`, false, antes); break; }
     if (de === "encender") anota("Guíame resalta el control del paso (mechero)", antes.control === "encender", antes);
+    await w(700);                                  // el encuadre se acomoda cuando cambia el alto de la tarjeta del paso
     await f();
     const ok = a ? await esperar(a, 8000) : (await paso()).paso === (await paso()).de;
     if (!ok) { todo = false; anota(`Guíame: paso «${de}»`, false, { paso: await paso(), e: await T("estado()") }); break; }

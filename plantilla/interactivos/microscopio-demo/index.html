@@ -25,6 +25,9 @@
 <link rel="modulepreload" href="texturas.js">
 <link rel="modulepreload" href="../kit/npr.js">
 <link rel="modulepreload" href="../kit/sonido.js">
+<link rel="modulepreload" href="../kit/camara.js">
+<link rel="modulepreload" href="../kit/senal.js">
+<link rel="modulepreload" href="../kit/bienvenida.js">
 <link rel="modulepreload" href="../kit/evidencia.js">
 <link rel="modulepreload" href="../kit/prueba.js">
 <link rel="modulepreload" href="../kit/guiame.js">
@@ -64,7 +67,7 @@
       <span class="mini-etiqueta">Ocular</span>
     </button>
     <nav id="vistas" class="vistas" aria-label="Acercar a">
-      <button type="button" data-vista="completa" aria-pressed="true">Vista completa</button>
+      <button type="button" data-vista="completa" aria-pressed="true">Ver todo</button>
       <button type="button" data-vista="tornillos">Tornillos</button>
       <button type="button" data-vista="revolver">Revólver</button>
       <button type="button" data-vista="platina">Platina</button>
@@ -73,7 +76,7 @@
     <svg id="etiqueta-linea" class="etiqueta-linea" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg>
     <p id="etiqueta" class="etiqueta" hidden aria-hidden="true"></p>
     <p id="cargando" class="cargando">Cargando el microscopio…</p>
-    <p id="pista" class="pista">Arrastra un tornillo o una perilla para moverlo · toca ⓘ para conocer las partes</p>
+    <p id="pista" class="pista">Arrastra un tornillo o una perilla para moverlo · toca «Conocer» para saber qué es cada parte</p>
     <div class="zona-conocer">
     <div id="conocer-banda" class="conocer-banda" hidden><span>Toca una parte para conocerla</span>
       <button id="b-recorrido" type="button" class="secundario">Conocer las partes</button>
@@ -117,8 +120,8 @@
     <nav class="acciones" aria-label="Acciones">
       <button id="b-guia" class="boton" type="button" aria-pressed="false">Guíame</button>
       <button id="b-luz" class="boton" type="button" aria-pressed="false">Prender luz</button>
-      <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es"><span aria-hidden="true">ⓘ</span></button>
-      <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto"><span aria-hidden="true">✓</span></button>
+      <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es">Conocer</button>
+      <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto">Ponte a prueba</button>
       <button id="b-ocular" class="boton principal" type="button">Mirar por el ocular</button>
     </nav>
   </section>

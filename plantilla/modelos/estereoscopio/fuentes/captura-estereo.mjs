@@ -169,6 +169,21 @@ async function perilla(c, dx, dy, campo) {
   await arrastrar(q.x, q.y, dx, dy);
   anota(`perilla del kit: ${c}`, antes !== (await E(campo)), { antes, despues: await E(campo) });
 }
+// Kit v3: en la vista de oculares el estereoscópico está abajo, de cerca, y sus perillas 3D se giran con el dedo
+anota("oculares: el estereoscópico 3D queda abajo del campo", await evalua("(() => { const c = document.querySelector('#lienzo-o canvas'), k = document.getElementById('campo'); return !!c && c.getBoundingClientRect().top >= k.getBoundingClientRect().bottom - 2 && c.getBoundingClientRect().height > 200; })()"));
+anota("oculares: las perillas 2D solo están en los controles alternativos (cerrados)", await evalua("(() => { const d = document.getElementById('alternativos'); return !d.open && d.contains(document.getElementById('consola')) && !document.getElementById('consola').checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }); })()"));
+anota("el campo es la foto real de la muestra", await evalua("__estereo.fotoLista()"));
+async function perilla3d(c, dx, dy, campo) {
+  const q = JSON.parse(await evalua(`JSON.stringify(__estereo.pantallaControl("${c}"))`));
+  const antes = await E(campo);
+  await arrastrar(q.x, q.y, dx, dy);
+  anota(`perilla 3D en los oculares: ${c}`, antes !== (await E(campo)), { antes, despues: await E(campo) });
+}
+await perilla3d("enfoque", 0, -50, "altura");
+await perilla3d("tubos", 30, 0, "ipd");
+await perilla3d("dioptrias", 30, 0, "dioptria");
+await foto("cel-ocular-3d.png");
+await evalua("document.getElementById('alternativos').open = true"); await w(400);
 await perilla("enfoque", 0, -70, "altura");
 await perilla("tubos", 0, -60, "ipd");
 await perilla("dioptrias", 0, -50, "dioptria");

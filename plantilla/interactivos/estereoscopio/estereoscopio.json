@@ -363,7 +363,7 @@
       "id": "placa",
       "titulo": "Placa blanca",
       "corto": "Placa",
-      "texto": "La hormiga no deja pasar luz: usa la placa blanca (o la negra) para que resalte.",
+      "texto": "La hormiga no deja pasar luz. Toca la placa (el disco de la base donde va la muestra) hasta dejar su cara blanca o la negra: así resalta.",
       "apunta": "estereo_platina",
       "se_cumple": "placa != cristal"
     },
@@ -371,7 +371,7 @@
       "id": "luz",
       "titulo": "Luz de arriba",
       "corto": "Luz",
-      "texto": "Prende la luz de arriba con su interruptor: ilumina la hormiga como el sol.",
+      "texto": "Toca el botón naranja «LUZ ARRIBA», al frente de la base: la luz de arriba ilumina la hormiga como el sol.",
       "apunta": "estereo_interruptor_arriba",
       "se_cumple": "luz_arriba"
     },
@@ -379,7 +379,7 @@
       "id": "aumento2",
       "titulo": "Empieza con 2×",
       "corto": "2×",
-      "texto": "Deja el selector en 2× (20 aumentos): ves más campo y es fácil encontrarla.",
+      "texto": "Gira el selector de aumentos (el cuerpo redondo de la cabeza) hasta 2×, que son 20 aumentos: ves más campo y es fácil encontrarla.",
       "apunta": "estereo_selector",
       "se_cumple": "aumento == 2"
     },
@@ -387,7 +387,7 @@
       "id": "tubos",
       "titulo": "Un solo círculo",
       "corto": "Tubos",
-      "texto": "Mira por los oculares: junta o separa los tubos hasta ver un solo círculo.",
+      "texto": "Toca los tubos de los oculares para mirar por ellos. Luego júntalos o sepáralos con el dedo hasta ver un solo círculo.",
       "apunta": "estereo_tubo_der",
       "se_cumple": "un_circulo"
     },
@@ -395,7 +395,7 @@
       "id": "enfoca",
       "titulo": "Enfoca",
       "corto": "Enfoca",
-      "texto": "Tapa tu ojo izquierdo y gira las perillas hasta que la hormiga se vea nítida.",
+      "texto": "Tapa tu ojo izquierdo y gira una de las perillas negras, a los lados de la columna, hasta que la hormiga se vea nítida.",
       "apunta": "estereo_perilla_der",
       "se_cumple": "enfocado_der"
     },
@@ -411,7 +411,7 @@
       "id": "aumento4",
       "titulo": "Sube a 4×",
       "corto": "4×",
-      "texto": "Gira el selector a 4× (40 aumentos) y afina con las perillas.",
+      "texto": "Gira el selector de aumentos a 4× (40 aumentos) y afina con las perillas negras.",
       "apunta": "estereo_selector",
       "se_cumple": "aumento == 4 y enfocado"
     },
@@ -419,7 +419,7 @@
       "id": "apaga",
       "titulo": "Apaga las luces",
       "corto": "Apagar",
-      "texto": "Terminaste: apaga las dos luces.",
+      "texto": "Terminaste: apaga las dos luces con sus botones, al frente de la base.",
       "apunta": "estereo_interruptor_arriba",
       "se_cumple": "no luz_arriba y no luz_abajo"
     },
@@ -427,7 +427,7 @@
       "id": "regresa",
       "titulo": "Regresa a 2×",
       "corto": "2×",
-      "texto": "Deja el selector en 2× para el siguiente grupo.",
+      "texto": "Gira el selector de aumentos de vuelta a 2× para el siguiente grupo.",
       "apunta": "estereo_selector",
       "se_cumple": "aumento == 2"
     },
@@ -501,7 +501,7 @@
     },
     "vistas": {
       "dibujo": "dibujo a escala de cada muestra, con luz de arriba y de abajo, sobre placa blanca, negra o de cristal",
-      "real": "fotos de Commons con licencia libre (fotos/creditos.json); faltan fotos propias de la escuela"
+      "real": "la foto real de cada muestra es la vista principal por los oculares (se recorre arrastrando, se acerca con el selector y lleva el desenfoque simulado); Commons, licencia libre (fotos/creditos.json); faltan fotos propias de la escuela"
     },
     "muestras": [
       {
@@ -516,10 +516,11 @@
       },
       {
         "id": "hoja",
-        "nombre": "Hoja con pelos (envés)",
+        "nombre": "Hoja con pelos en estrella (envés)",
+        "cientifico": "Viburnum lantana",
         "alto_mm": 0.5,
         "opaca": false,
-        "fuente": "foto con barra de 2 mm (Stefan.lefnaer, Commons)"
+        "fuente": "foto de estereoscópico con barra de 2 mm (Stefan.lefnaer, Commons): el cuadro mide 4.9 mm de ancho"
       },
       {
         "id": "chia",
@@ -533,12 +534,12 @@
       },
       {
         "id": "nopal",
-        "nombre": "Espina de nopal (areola)",
-        "largo_espina_mm": 9,
-        "largo_gloquidios_mm": "1 a 3",
+        "nombre": "Penca de nopal (areolas)",
+        "cientifico": "Opuntia scheeri",
+        "ancho_foto_mm": 60,
         "alto_mm": 3.9,
         "opaca": true,
-        "fuente": "Commons (Rosser1954): gloquidios de Opuntia con ganchitos a 20×; espinas de Opuntia de 1 a 3 cm y gloquidios de pocos mm (verificar con la penca de la escuela)",
+        "fuente": "Commons (Luca Fornasari): detalle de las areolas de Opuntia scheeri, vistas desde arriba; el ancho de la foto (≈ 6 cm) es estimado por la separación entre areolas (verificar con la penca de la escuela)",
         "verificar": true
       }
     ]
@@ -569,7 +570,7 @@
       },
       {
         "nivel": "secundaria",
-        "pregunta": "¿Qué luz usas para ver la espina de un nopal?",
+        "pregunta": "¿Qué luz usas para ver las espinas de un nopal?",
         "opciones": [
           "La de abajo",
           "La de arriba",

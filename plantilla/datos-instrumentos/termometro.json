@@ -104,16 +104,16 @@
   ],
 
   "guia": [
-    { "id": "revisar", "titulo": "Revisarlo", "texto": "Revisa el termómetro: toca ⓘ y luego el termómetro. Sin grietas y con la columna entera.", "apunta": "termometro_cuerpo", "control": "conocer", "se_cumple": "revisado y columna_cortada == false" },
-    { "id": "sujetar", "titulo": "A la pinza", "texto": "Tómalo del estuche y sujétalo en la pinza, por arriba de la escala.", "apunta": "termometro_tapa", "control": "sujetar", "se_cumple": "sujeto == pinza" },
-    { "id": "agua", "titulo": "Agua en el vaso", "texto": "Sirve 200 mL de agua en el vaso (cada toque al vaso, 50 mL).", "apunta": "vaso_cuerpo", "control": "servir", "se_cumple": "volumen_del_vaso >= 200" },
-    { "id": "bajar", "titulo": "Bajar el termómetro", "texto": "Baja el termómetro: el bulbo entero dentro del agua, sin tocar el vaso.", "apunta": "termometro_bulbo", "control": "bajar", "se_cumple": "inmersion_mm >= 40 y toca == nada" },
-    { "id": "ojos", "titulo": "Ojos a nivel", "texto": "Abre «Leer de cerca» y pon los ojos a la altura de la punta de la columna.", "apunta": "termometro_columna", "control": "mirar", "se_cumple": "ojos_a_nivel" },
+    { "id": "revisar", "titulo": "Revisarlo", "texto": "Toca el termómetro, que está en su estuche, para revisarlo de cerca: sin grietas y con la columna entera.", "apunta": "termometro_cuerpo", "control": "conocer", "se_cumple": "revisado y columna_cortada == false" },
+    { "id": "sujetar", "titulo": "A la pinza", "texto": "Toca otra vez el termómetro: pasa del estuche a la pinza del soporte, sujeto por arriba de la escala.", "apunta": "termometro_tapa", "control": "sujetar", "se_cumple": "sujeto == pinza" },
+    { "id": "agua", "titulo": "Agua en el vaso", "texto": "Toca el vaso para servirle agua: cada toque son 50 mL. Llega a 200 mL.", "apunta": "vaso_cuerpo", "control": "servir", "se_cumple": "volumen_del_vaso >= 200" },
+    { "id": "bajar", "titulo": "Bajar el termómetro", "texto": "Arrastra el termómetro hacia abajo con el dedo: el bulbo (su punta) entero dentro del agua, sin tocar el vaso.", "apunta": "termometro_bulbo", "control": "bajar", "se_cumple": "inmersion_mm >= 40 y toca == nada" },
+    { "id": "ojos", "titulo": "Ojos a nivel", "texto": "Toca el termómetro para ver su escala de cerca. Ahí, arrastra arriba o abajo hasta que tus ojos queden a la altura de la punta de la columna.", "apunta": "termometro_columna", "control": "mirar", "se_cumple": "ojos_a_nivel" },
     { "id": "leer", "titulo": "Leer", "texto": "Espera a que la columna se detenga y escribe la temperatura.", "apunta": "termometro_cuerpo", "control": "leer", "se_cumple": "respondio y estable y respuesta == lectura (± 0.5 °C)", "pide_respuesta": true },
-    { "id": "encender", "titulo": "Encender", "texto": "Enciende el mechero (tócalo).", "apunta": "mechero_llave_palanca", "control": "encender", "se_cumple": "tipo_de_flama == azul" },
+    { "id": "encender", "titulo": "Encender", "texto": "Toca el mechero, junto al vaso, para encenderlo: se abre la llave del gas y sale la flama azul.", "apunta": "mechero_llave_palanca", "control": "encender", "se_cumple": "tipo_de_flama == azul" },
     { "id": "anotar", "titulo": "Anotar cada minuto", "texto": "Anota la temperatura cada minuto: 5 lecturas en la tabla.", "apunta": "termometro_columna", "control": "anotar", "se_cumple": "lecturas_anotadas >= 5" },
     { "id": "hervir", "titulo": "Al hervir", "texto": "Sigue anotando cuando hierva (2 lecturas). Y luego: ¿la temperatura sigue subiendo?", "apunta": "termometro_columna", "control": "anotar", "se_cumple": "lecturas_en_ebullicion >= 2 y respuesta == se_queda_igual", "pide_respuesta": true, "opciones": ["sigue_subiendo", "se_queda_igual", "baja"], "textos_opciones": ["Sigue subiendo", "Se queda igual", "Baja"] },
-    { "id": "apagar", "titulo": "Apagar y subir", "texto": "Apaga el mechero y sube el termómetro fuera del agua.", "apunta": "mechero_llave_palanca", "control": "encender", "se_cumple": "llave == 0 y sujeto == pinza y inmersion_mm == 0" }
+    { "id": "apagar", "titulo": "Apagar y subir", "texto": "Toca el mechero para apagarlo y arrastra el termómetro hacia arriba, fuera del agua.", "apunta": "mechero_llave_palanca", "control": "encender", "se_cumple": "llave == 0 y sujeto == pinza y inmersion_mm == 0" }
   ],
 
   "cuidado": {
