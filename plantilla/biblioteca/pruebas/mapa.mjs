@@ -46,8 +46,14 @@ const rels = todos.flatMap((c) => c.piezas.map((r) => ({ ...r, c })));
 revisa(todos.every((c) => Array.isArray(c.piezas)) && rels.every((r) => pieza(r.id)), "cada relación apunta a una pieza que existe en el catálogo");
 revisa(rels.every((r) => ["principal", "apoyo"].includes(r.tipo) && typeof r.como === "string" && r.como.length >= 30 && r.como.length <= 200 && r.como.endsWith(".")), "cada relación dice cómo, en una frase");
 revisa(rels.every((r) => Array.isArray(r.procesos) && r.procesos.every((n) => Number.isInteger(n) && n >= 1 && n <= r.c.procesos.length) && new Set(r.procesos).size === r.procesos.length), "los procesos que atiende cada pieza existen en ese contenido");
-revisa(cat.piezas.every((p) => { const pr = rels.filter((r) => r.id === p.id && r.tipo === "principal"); return pr.length === 1 && pr[0].c.contenido === p.sep.contenido && pr[0].c.pagina === p.sep.pagina; }),
-  "toda pieza del catálogo tiene una sola relación principal, y es con el Contenido que declara en su «sep»");
+// Regla de Gato (7 dic 2026): una pieza puede ser principal de dos contenidos si atiende de lleno un proceso de cada uno.
+// Una de las dos es siempre el Contenido de su «sep»; la otra, de otro contenido y con al menos un proceso.
+revisa(cat.piezas.every((p) => { const pr = rels.filter((r) => r.id === p.id && r.tipo === "principal"), suya = pr.filter((r) => r.c.contenido === p.sep.contenido && r.c.pagina === p.sep.pagina);
+  return pr.length >= 1 && pr.length <= 2 && suya.length === 1 && pr.filter((r) => r !== suya[0]).every((r) => r.procesos.length >= 1) && new Set(pr.map((r) => r.c.id)).size === pr.length; }),
+  "toda pieza del catálogo es principal del Contenido que declara en su «sep» y, a lo más, de otro más (con un proceso que atiende de lleno)");
+{ const dobles = cat.piezas.filter((p) => rels.filter((r) => r.id === p.id && r.tipo === "principal").length === 2).map((p) => p.id + ":" + rels.filter((r) => r.id === p.id && r.tipo === "principal").map((r) => r.c.id).join("+"));
+  revisa(dobles.join() === "modelo-de-particulas:fis-3+qui-6" && todos.every((c) => c.piezas.some((r) => r.tipo === "principal")),
+    `los ${todos.length} contenidos tienen pieza principal; principal de dos contenidos, solo: ${dobles.join(", ") || "ninguna"}`); }
 revisa(rels.filter((r) => r.tipo === "apoyo").every((r) => r.c.contenido !== pieza(r.id).sep.contenido) && todos.every((c) => new Set(c.piezas.map((r) => r.id)).size === c.piezas.length), "los apoyos son con otros contenidos; ninguna pieza se repite en un contenido");
 revisa(rels.every((r) => (pieza(r.id).estado === "listo") === !/(ará|erá|irá|arán|erán|irán)(?![a-záéíóúñ])/.test(r.como)), "lo listo se cuenta en presente y lo que viene, en futuro");
 const cuenta = { cubierto: 0, "en camino": 0, "sin pieza": 0 }; todos.forEach((c) => cuenta[estadoDe(c)]++);

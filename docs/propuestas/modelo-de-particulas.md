@@ -95,7 +95,7 @@ Programa Sintético de la Fase 6 (SEP, 2024). Textos completos en `plantilla/bib
 |---|---|---|
 | Estructura, propiedades y características de la materia. (`fis-3`) | Física, 2.°, p. 66 | 2 (modelos atómicos y de partículas) |
 | Estados de agregación de la materia. (`fis-4`) | Física, 2.°, p. 66 | 1 (los tres estados y sus propiedades) y 2 (temperatura y equilibrio térmico) |
-| Mezclas, compuestos y elementos representados con el modelo corpuscular de la materia en sólidos, líquidos y gases, así como su caracterización mediante actividades experimentales. (`qui-6`) | Química, 3.°, p. 70 | 2 (construir modelos corpusculares) |
+| Mezclas, compuestos y elementos representados con el modelo corpuscular de la materia en sólidos, líquidos y gases, así como su caracterización mediante actividades experimentales. (`qui-6`) | Química, 3.°, p. 70 | 2 (construir modelos corpusculares). **Principal también de este contenido** (regla de Gato, 7 dic 2026: una pieza puede ser principal de dos contenidos si atiende de lleno un proceso de cada uno). |
 
 ## Por verificar antes de construir (9)
 

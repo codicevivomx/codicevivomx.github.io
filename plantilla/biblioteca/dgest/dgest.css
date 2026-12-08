@@ -134,7 +134,7 @@
   .dg-seccion-cabeza { padding: 0 0 3pt; gap: 6pt; break-after: avoid; }
   .dg-num { font-size: 16pt; }
   .dg h2 { font-size: 11.5pt; }
-  .dg-cuerpo { gap: 2pt; font-size: 8.2pt; line-height: 1.26; color: #222; }
+  .dg-cuerpo { gap: 2pt; font-size: 8.2pt; line-height: 1.22; color: #222; }
   .dg-cuerpo > p, .dg-puntos, .dg-tabla { max-width: none; }
   .dg-idea { font-size: 10.5pt; }
   .dg h3 { margin-top: 3pt; padding-top: 4pt; border-top: .75pt solid #999; font-size: 10pt; break-after: avoid; }
@@ -151,15 +151,16 @@
   .dg-camino li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6pt; padding: 2.5pt 0; break-inside: avoid; }
   .dg-camino li:nth-child(2) { border-top: .75pt solid #999; }
   .dg-propuestas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 5mm; align-items: start; border-top: .75pt solid #999; }   /* de dos en dos (rejilla, no columnas de texto: con columnas Chrome encoge la hoja) */
-  .dg-propuestas > li { grid-template-columns: 14pt minmax(0, 1fr); gap: 0 4pt; padding: 1.5pt 0; break-inside: avoid; border-top: 0 !important; }
+  .dg-propuestas > li { grid-template-columns: 14pt minmax(0, 1fr); gap: 0 4pt; padding: 1pt 0; break-inside: avoid; border-top: 0 !important; }
   /* en la hoja, el estado de cada pieza con ficha va junto a su título (ahorra un renglón por pieza) */
   .dg-suma { display: none; }
+  .dg-propuestas .dg-pieza { display: block; }   /* el estado sigue al título en el mismo renglón (en flex se bajaba solo) */
   .dg-propuestas > li[data-plan="en-desarrollo"] .dg-pieza::after { content: " · en desarrollo"; font-weight: 400; color: #555; }
   .dg-propuestas > li[data-plan="en-diseno"] .dg-pieza::after { content: " · en diseño"; font-weight: 400; color: #555; }
   .dg-propuestas > li[data-plan="planeado"] .dg-pieza::after { content: " · planeada"; font-weight: 400; color: #555; }
   /* en la hoja, cada actividad va en corto: título y contenido que atiende (su formato queda en la página y en su ficha) */
   .dg-reusa, .dg-propuestas > li[data-tipo="actividad"] .dg-clase { display: none; }   /* qué piezas aprovecha cada una queda en pantalla y en su ficha */
-  .dg-contenidos { gap: .5pt; margin-top: .5pt; font-size: 7pt; line-height: 1.2; }
+  .dg-contenidos { gap: .5pt; margin-top: .5pt; font-size: 7pt; line-height: 1.15; }
   .dg-contenidos { display: block; }   /* en la hoja, los contenidos de cada propuesta van seguidos, separados por una raya */
   .dg-contenidos li { display: inline; padding-left: 0; border-left: 0; }
   .dg-contenidos li + li::before { content: " | "; color: #555; font-weight: 400; }
