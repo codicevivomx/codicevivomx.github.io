@@ -743,7 +743,10 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   const pm2 = await puntoDe("macro"); await arrastrar(pm2.x, pm2.y, 0, -60, 6, 500);
   res.push({ prueba: "sonido: crujido al chocar con 40× (+ aviso en pantalla)", aviso: await evalua("document.getElementById('aviso').textContent"), ok: (await sonidos()).includes("crujido") && !(await evalua("document.getElementById('aviso').hidden")) });
   await foto("cel-choque-40x.png");
-  await tocarSel("#b-sonido"); await w(300);
+  await tocarSel("#b-sonido"); await w(300);                               // con sonido: abre el panelito (volumen y «Silenciar»)
+  res.push({ prueba: "sonido: tocar «Sonido» con sonido abre el volumen (no apaga)", ...(await btn()), ok: (await btn()).label === "Silenciar"
+    && await evalua('!document.getElementById("volumen").parentElement.hidden') });
+  await tocarSel("#volumen-silenciar"); await w(300);
   res.push({ prueba: "sonido: volver a silenciar", ...(await btn()), ok: (await btn()).label === "Activar sonido" });
   await vista(412, 915, true, "index.html?captura=ocular", "cel-sonido-ocular.png");
   res.push({ prueba: "sonido: botón visible en el ocular", ok: (await btn()).visible && JSON.parse(await evalua("JSON.stringify(document.getElementById('b-sonido').getBoundingClientRect().top >= 0)")) });

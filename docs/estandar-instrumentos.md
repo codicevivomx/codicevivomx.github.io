@@ -230,6 +230,18 @@ Se borra cuando B cambie su import.
 5. **Pruebas y medidas**: copiar `captura-estereo.mjs` y `medir-estereo.mjs`; medir arranque con `medir-arranque.mjs`
    (`PAGINA=<carpeta>`; si el evento y el gancho no son `<carpeta>-listo` y `__<carpeta>`, `EVENTO=` y `GANCHO=`).
 
+### Sonidos para audífonos (8 dic)
+
+- Una sola salida para todo: repisa −8 dB desde 2.5 kHz + paso bajo de 5 kHz + compresor-limitador + volumen.
+- Cada sonido real se iguala al bajarlo (RMS máximo en ventanas de 30 ms → ≈ −14 dBFS); los sintetizados ya no usan
+  ruido agudo (crujido y salpicadura en banda de 1–3.5 kHz).
+- Sin ráfagas: cada sonido tiene su intervalo mínimo (`listo(nombre, ms)`: trinquete 45 ms, interruptor 90, vidrio 200…)
+  y nunca suenan más de 8 a la vez.
+- Volumen: empieza en 60 % y se recuerda (`localStorage` «codice-volumen»). Al prender el sonido, o al tocar «Sonido»
+  con el sonido prendido, se abre un panelito debajo del botón (barra de volumen y «Silenciar»); se cierra al tocar fuera,
+  con Esc o a los 6 s. En cel angosto (< 480 px) el botón va solo con su ícono; en el microscopio, una fila más abajo.
+- Prueba: `probar-sonido.mjs` (`SITIO=…`): igualados (el más fuerte ≤ 2.5 × el más suave), nada pasa de RMS 0.35 a 100 %.
+
 ### Kit v3 (7 dic): que un alumno nuevo lo use sin ayuda
 
 | Módulo | Qué da | Cómo se usa |
