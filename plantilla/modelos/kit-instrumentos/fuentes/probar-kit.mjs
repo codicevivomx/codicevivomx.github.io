@@ -50,12 +50,20 @@ if (existsSync(join(C, "datos-instrumentos"))) {
   const cap = M.crearContenido(S); cap.agregar(fil.sacar(50)); const sal = cap.disuelto.sal;
   let t = 0; while (!cap.seco() && t < 3000) { cap.calentar(1, 300); t++; }
   caso("mezcla: evaporar deja la sal (costra)", Math.abs(cap.costra() - sal) < 1e-9, `${t} s a 300 W, ${sal.toFixed(2)} g`);
-  caso("mezcla: pH de vinagre 2.9 y agua 7", Math.abs(M.crearContenido(S, { sustancia: "vinagre", mL: 5 }).ph() - 2.9) < 1e-6 && Math.abs(M.phDeMezcla([[7, 3]]) - 7) < 1e-6);
-  const fr = M.crearContenido(S, { sustancia: "vinagre", mL: 30 }); fr.agregar("amoniaco", 1.2);
-  caso("mezcla: neutralizar (vinagre + amoniaco) acerca a 7", fr.ph() > 4 && fr.ph() < 10, fr.ph().toFixed(2));
-  const S2 = { ...S, vinagre: { ...S.vinagre, acido_neto_mol_L: 0.8 }, bicarbonato: { ...S.bicarbonato, acido_neto_mol_L: -0.6 } };
-  const fb = M.crearContenido(S2, { sustancia: "vinagre", mL: 30 }); fb.agregar("bicarbonato", 40);
-  caso("mezcla: con acido_neto_mol_L el bicarbonato también neutraliza", fb.ph() > 4 && fb.ph() < 10, fb.ph().toFixed(2));
+  // pH (sustancias.json trae acido_neto_mol_L): cada sustancia sola da el pH de su ficha, aunque sea débil
+  const solo = (id) => M.crearContenido(S, { sustancia: id, mL: 5 }).ph();
+  caso("mezcla: pH de cada sustancia sola = el de su ficha (vinagre 2.9, bicarbonato 8.5, agua 7…)",
+    Object.values(S).filter((x) => x.ph != null).every((x) => Math.abs(solo(x.id) - x.ph) < 0.005) && Math.abs(M.phDeMezcla([[7, 3]]) - 7) < 1e-6,
+    `vinagre ${solo("vinagre").toFixed(2)} · bicarbonato ${solo("bicarbonato").toFixed(2)}`);
+  // vinagre con bicarbonato: los equivalentes se neutralizan (5 mL × 0.83 = 4.15 mmol ↔ 18 mL × 0.23 = 4.14 mmol)
+  const vb = (mL) => { const c = M.crearContenido(S, { sustancia: "vinagre", mL: 5 }); if (mL) c.agregar("bicarbonato", mL); return c.ph(); };
+  const curva = [0, 5, 10, 17, 18, 19, 25, 60].map(vb);
+  caso("mezcla: vinagre + bicarbonato se neutraliza (sube sin brincos y cruza 7 al igualar equivalentes)",
+    curva.every((p, k) => !k || p > curva[k - 1]) && curva[3] < 7 && curva[5] > 7 && curva[0] < 3 && curva.at(-1) < 8.5 && curva.at(-1) > 7.5,
+    curva.map((p) => p.toFixed(2)).join(" → "));
+  const fr = M.crearContenido(S, { sustancia: "vinagre", mL: 30 }); fr.agregar("agua", 270);
+  caso("mezcla: diluir el vinagre no lo neutraliza (sigue ácido, sube poco)", fr.ph() > 2.9 && fr.ph() < 4, fr.ph().toFixed(2));
+  caso("mezcla: ácido y base fuertes en partes iguales dan 7", Math.abs(M.phDeMezcla([[2, 1], [12, 1]]) - 7) < 0.01, M.phDeMezcla([[2, 1], [12, 1]]).toFixed(2));
   const tt = M.crearContenido(S, { sustancia: "agua", mL: 50, temperatura: 80 }); tt.agregar("agua", 50);
   caso("mezcla: temperatura de equilibrio", Math.abs(tt.temperatura - 50) < 1e-9);
 

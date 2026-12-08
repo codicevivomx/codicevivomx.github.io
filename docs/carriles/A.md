@@ -11,7 +11,7 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Aviso al carril C:** A cambió los textos de Guíame en `balanza.json` y `termometro.json` (página y `datos-instrumentos/`, idénticos), agregó el kit v3 a `balanza.js` y `termometro.js` (cámara, flecha, bienvenida, sonidos; tocar los brazos o el termómetro abre la lectura de cerca) y subió el tope de tiempo por cuadro del termómetro de 50 a 100 ms. Las 21 piezas restantes deben pasar la «prueba del alumno nuevo»
 - **Pedidos al núcleo:** — (hecho 7 dic: `npr.js`, `sonido.js`, `tema.css`, `tema.js` y `demo.css` viven en `kit/`)
 - **Pedido al carril B:** cambiar en `plantilla/biblioteca/direcciones/giro.js` el import a `../../interactivos/kit/npr.js`; luego se borra el reenvío `microscopio-demo/npr.js` (la línea de `tema.css` de `respaldo-oscuro/index.html` ya la cambió A, con OK de Gato)
-- **Pedido al carril C (kit v2):** para que el bicarbonato neutralice el vinagre, `acido_neto_mol_L` en `sustancias.json` (+ ácido, − base, con fuente); la balanza puede pasar a `L.guiame`, `vigilarErrores`, `responder` de Guíame y `retos` + `revisar` (receta en el estándar, «Kit v2»)
+- **Pedido al carril C (kit v2):** ✔ `acido_neto_mol_L` ya está en `sustancias.json` y `mezcla.js` lo usa (8 dic); falta en amoniaco, leche y refresco (sin él cuentan como fuertes). La balanza puede pasar a `L.guiame`, `vigilarErrores`, `responder` de Guíame y `retos` + `revisar` (receta en el estándar, «Kit v2»)
 - **Pedido al carril C (antes):** 30 de 73 pasos están en texto libre y el kit no los evalúa (lista: `leerDatos(d).sinEntender`); volverlos variables o escribirlos con la gramática de `docs/estandar-instrumentos.md` («Condiciones que entiende el kit»)
 
 ## Notas para retomar — A (kit v2, 7 dic)
@@ -32,7 +32,7 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
   - El campo de respuesta de Guíame solo aparece si la página da `responder`. Así la balanza no muestra dos campos.
   - Nivel por geometría (volumen bajo el plano con tetraedros recortados), calibrado con la tabla de C.
   - La «tapa» son las caras de atrás pintadas como superficie: no hace falta stencil ni otra malla.
-  - pH «todo fuerte» salvo que la sustancia traiga `acido_neto_mol_L`.
+  - pH: con `acido_neto_mol_L` la sustancia es débil y se neutraliza por equivalentes (vinagre + bicarbonato cruza 7); sin él, fuerte.
   - Ebullición 100 °C por defecto (`ebullicion: 92` para CDMX).
 - **Pruebas:** `plantilla/modelos/kit-instrumentos/fuentes/probar-kit.mjs` (no en `modelos/kit/`: ahí está el kit de
   Blender de main): 68 ok.

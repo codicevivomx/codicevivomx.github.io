@@ -269,8 +269,10 @@ sesion.anotar("respuestas", { dif });         // datos propios en la evidencia
   secarse, `costra()` son los gramos de sal. Para CDMX: `ebullicion: 92`.
 - pH: `ph()` de la mezcla y `colorDePH(ph, carta)`; la tira con `materialMancha` + `mojar(mat, punto, hex)`. El color
   avanza desde la gota en 1.5 s. Contaminar un gotero = `frasco.agregar(otra, 0.05)`.
-- **Pendiente para C:** el modelo de pH trata todo como ácido o base fuerte. El vinagre con bicarbonato no se neutraliza
-  si la sustancia no trae `acido_neto_mol_L` (+ ácido, − base). Hay que agregarlo en `sustancias.json` con fuente.
+- **Modelo de pH (8 dic):** con `acido_neto_mol_L` (+ ácido, − base) la sustancia es débil: ácido y base se
+  neutralizan por equivalentes y lo que sobra da el pH con su propia constante (sale de su pH y su `acido_neto`, así
+  cada sustancia sola da el pH de su ficha). Sin `acido_neto_mol_L` se toma como fuerte. Los productos cuentan como
+  neutros (el CO₂ del bicarbonato se va). 5 mL de vinagre se neutralizan con unos 18 mL de bicarbonato.
 
 **Lo que el kit todavía no da:** escena con varios `.glb` y colocación por eje y punto de apoyo (12–14); tabla de
 resultados (15); cámara como control (7); efectos de consecuencia (9); cables (34); circuito (35); rayos (36); resultado
