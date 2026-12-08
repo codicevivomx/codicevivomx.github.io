@@ -1,5 +1,5 @@
 {
-  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026; charco, sangre y yogur, 7 dic; las cambiadas por la regla de muestras, 8 dic). Regla de muestras (docs/estandar-instrumentos.md): el original mide 2500 px o más de lado largo y deja 1500 px útiles o más por lado. Cambios hechos aquí: recorte (orillas, barras de escala, puntero o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro.",
+  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026; charco, sangre y yogur, 7 dic; las cambiadas por la regla de muestras, 8 dic). Regla de muestras (docs/estandar-instrumentos.md): el original mide 2500 px o más de lado largo y deja 1500 px útiles o más por lado. Cambios hechos aquí: recorte (orillas, barras de escala, puntero o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro. «Ver foto real» abre la foto en mosaico multirresolución (mosaicos/<clave>: vista ≤ 1024 px + cuadros de 512 px por nivel, hechos con plantilla/modelos/kit-instrumentos/fuentes/hacer-mosaico.mjs con el mismo recorte que el webp): se acerca hasta el detalle del original bajando solo lo que se ve. El webp de 1600 px queda de respaldo.",
   "fotos": {
     "cebolla-4x": {
       "archivo": "cebolla-4x.webp",
@@ -12,7 +12,9 @@
       "aumento_pantalla": "≈ 40×",
       "tincion": "colorante rosa (no lugol)",
       "cambios": "recorte cuadrado dentro del círculo del ocular (sin el borde negro), 1600 px, webp (sin datos GPS del original)",
-      "nota_pantalla": "Teñida con otro colorante (rosa). Con lugol, como en el dibujo, se ve amarillo-café."
+      "nota_pantalla": "Teñida con otro colorante (rosa). Con lugol, como en el dibujo, se ve amarillo-café.",
+      "mosaico": "mosaicos/cebolla-4x",
+      "mosaico_px": "2690×2690 (del original)"
     },
     "cebolla-10x": {
       "archivo": "cebolla-10x.webp",
@@ -23,7 +25,9 @@
       "enlace": "https://commons.wikimedia.org/wiki/File:Living_cells_of_onion_epidermis_(33605021164).jpg",
       "aumento_original": "120×",
       "tincion": "sin teñir (no es lugol)",
-      "cambios": "foto completa, 1600×902 px, webp"
+      "cambios": "foto completa, 1600×902 px, webp",
+      "mosaico": "mosaicos/cebolla-10x",
+      "mosaico_px": "3264×1840 (del original)"
     },
     "cebolla-40x": {
       "archivo": "cebolla-40x.webp",
@@ -37,7 +41,9 @@
       "aumento_original": "no indicado (≈ 400×, por el núcleo de unos 20 µm)",
       "tincion": "sin teñir (célula viva; el núcleo se ve café)",
       "cambios": "foto completa, reducida a 1600 px (de una copia de 1920 px), webp (sin metadatos)",
-      "nota_pantalla": "Célula viva sin teñir. Con lugol, como en el dibujo, todo se ve amarillo-café y el núcleo más oscuro."
+      "nota_pantalla": "Célula viva sin teñir. Con lugol, como en el dibujo, todo se ve amarillo-café y el núcleo más oscuro.",
+      "mosaico": "mosaicos/cebolla-40x",
+      "mosaico_px": "3264×1840 (del original)"
     },
     "mejilla-40x": {
       "archivo": "mejilla-40x.webp",
@@ -49,7 +55,9 @@
       "original_px": "3024×4032",
       "aumento_original": "no indicado (≈ 400×, por las células de unos 60 µm)",
       "tincion": "azul de metileno",
-      "cambios": "recorte de la parte baja sin el puntero del ocular ni el borde negro (de una copia de 1920 px de ancho), webp (sin metadatos)"
+      "cambios": "recorte de la parte baja sin el puntero del ocular ni el borde negro (de una copia de 1920 px de ancho), webp (sin metadatos)",
+      "mosaico": "mosaicos/mejilla-40x",
+      "mosaico_px": "2582×1354 (del original); mismo recorte que el webp, a la escala del original (2582×1354 desde x 220, y 2362)"
     },
     "hoja-10x": {
       "archivo": "hoja-10x.webp",
@@ -60,7 +68,9 @@
       "enlace": "https://commons.wikimedia.org/wiki/File:Phaseolus_coccineus_leaf_epidermis_and_stomata_100x.jpg",
       "aumento_original": "100×",
       "tincion": "sin teñir; impresión de la epidermis en gel (no la hoja misma)",
-      "cambios": "recorte sin el 22 % izquierdo (quita la barra de escala), 1600 px, webp"
+      "cambios": "recorte sin el 22 % izquierdo (quita la barra de escala), 1600 px, webp",
+      "mosaico": "mosaicos/hoja-10x",
+      "mosaico_px": "2022×1944 (del original)"
     },
     "hoja-40x": {
       "archivo": "hoja-40x.webp",
@@ -71,7 +81,9 @@
       "enlace": "https://commons.wikimedia.org/wiki/File:Phaseolus_coccineus_Leaf_epidermis_print_with_stomata_400x.jpg",
       "aumento_original": "400×",
       "tincion": "sin teñir; impresión de la epidermis en gel (no la hoja misma)",
-      "cambios": "recorte sin el 17 % derecho (quita la barra de escala), 1600 px, webp"
+      "cambios": "recorte sin el 17 % derecho (quita la barra de escala), 1600 px, webp",
+      "mosaico": "mosaicos/hoja-40x",
+      "mosaico_px": "2150×1944 (del original)"
     },
     "charco-10x": {
       "archivo": "charco-10x.webp",
@@ -83,7 +95,9 @@
       "original_px": "2869×3345",
       "aumento_original": "no indicado (≈ 100×: paramecios de ~0.2 mm)",
       "tincion": "sin teñir",
-      "cambios": "foto completa, reducida a 1600 px de alto (de una copia de 1920 px de ancho), webp (sin metadatos)"
+      "cambios": "foto completa, reducida a 1600 px de alto (de una copia de 1920 px de ancho), webp (sin metadatos)",
+      "mosaico": "mosaicos/charco-10x",
+      "mosaico_px": "1920×2239 (de una copia de 1920 px: Commons no dejó bajar el original)"
     },
     "charco-40x": {
       "archivo": "charco-40x.webp",
@@ -96,7 +110,9 @@
       "aumento_pantalla": "≈ 400×",
       "tincion": "en vivo, sin tinción",
       "cambios": "reducida a 1600 px, webp (sin metadatos)",
-      "nota_pantalla": "Se ven los cilios en la orilla y el surco oral."
+      "nota_pantalla": "Se ven los cilios en la orilla y el surco oral.",
+      "mosaico": "mosaicos/charco-40x",
+      "mosaico_px": "3264×2448 (del original)"
     },
     "charco-40x-alga": {
       "archivo": "charco-40x-alga.webp",
@@ -109,7 +125,9 @@
       "aumento_pantalla": "≈ 400×",
       "tincion": "en vivo, sin tinción; contraste diferencial (DIC), por eso el fondo gris",
       "cambios": "reducida a 1600 px, webp (sin metadatos)",
-      "nota_pantalla": "Espirogira: el cloroplasto en espiral de cada célula."
+      "nota_pantalla": "Espirogira: el cloroplasto en espiral de cada célula.",
+      "mosaico": "mosaicos/charco-40x-alga",
+      "mosaico_px": "4672×3104 (del original)"
     },
     "sangre-40x": {
       "archivo": "sangre-40x.webp",
@@ -122,7 +140,9 @@
       "original_px": "3264×1840",
       "aumento_original": "no indicado (≈ 400×, por los glóbulos rojos de 7.5 µm)",
       "tincion": "Wright o Giemsa (rosa y morado)",
-      "cambios": "foto completa, reducida a 1600 px (de una copia de 1920 px), webp (sin metadatos)"
+      "cambios": "foto completa del original; webp de 1600 px y mosaico (sin metadatos)",
+      "mosaico": "mosaicos/sangre-40x",
+      "mosaico_px": "3264×1840 (del original)"
     },
     "yogur-100x": {
       "archivo": "yogur-100x.webp",
@@ -136,7 +156,9 @@
       "aumento_pantalla": "≈ 1000× con aceite",
       "tincion": "sin teñir; contraste de fases (por eso se ven doradas sobre fondo oscuro)",
       "cambios": "recorte sin la barra de escala (12 % de abajo), reducida a 1600 px, webp",
-      "nota_pantalla": "Bacilos y cadenas de cocos. Con azul de metileno se verían azules."
+      "nota_pantalla": "Bacilos y cadenas de cocos. Con azul de metileno se verían azules.",
+      "mosaico": "mosaicos/yogur-100x",
+      "mosaico_px": "3749×2111 (del original)"
     },
     "maguey-40x": {
       "archivo": "maguey-40x.webp",
@@ -148,7 +170,9 @@
       "original_px": "2584×2578",
       "aumento_original": "no indicado (≈ 400×, por los estomas de unos 50 µm)",
       "tincion": "sin teñir (el morado es de la hoja)",
-      "cambios": "recorte cuadrado de 1588 px dentro del círculo del ocular (sin el borde negro), del original, webp (sin metadatos)"
+      "cambios": "recorte cuadrado de 1588 px dentro del círculo del ocular (sin el borde negro), del original, webp (sin metadatos)",
+      "mosaico": "mosaicos/maguey-40x",
+      "mosaico_px": "1588×1588 (del original)"
     }
   },
   "faltan": {

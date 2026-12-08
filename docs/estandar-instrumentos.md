@@ -66,6 +66,18 @@ elegir una respuesta llevan sus botones en la tarjeta del paso: esos sí se nomb
   foto de 1603 px, se cambió por la epidermis de maguey morado). Una foto secundaria de un aumento que no pasa se
   retira sin reemplazo (queda anotada en `retiradas` de `creditos.json`). Las texturas del modo Realista (recortes
   chicos que solo dan grano) no son la foto de la muestra y pueden venir de fotos retiradas, con su crédito.
+- **Zoom de verdad (8 dic):** la foto real va en **mosaico multirresolución**, como un mapa: primero una vista de
+  ≤ 1024 px y, al acercarse, solo los cuadros de 512 px que se ven, del nivel que hace falta, hasta el detalle del
+  original (1 px del original = 1 px de la pantalla). Se arma con
+  `node plantilla/modelos/kit-instrumentos/fuentes/hacer-mosaico.mjs <original> <carpeta> [--girar=g] [--recorte=w:h:x:y] [--alfa=negro]`
+  (necesita ffmpeg) y se ve con `kit/mosaico.js` (dibujar en un lienzo propio) o `kit/visor-mosaico.js` (visor con
+  arrastre, dos dedos, rueda, doble toque y − / +). Microscopio: «Ver foto real» (`fotos/mosaicos/<muestra>-<aumento>`,
+  campo `mosaico` en `creditos.json`). Estereoscópico: el campo por los oculares (`FOTOS[id].mosaico`) con la lupa
+  − Foto + abajo a la izquierda (también con dos dedos o la rueda): acerca la foto más allá del objetivo hasta su
+  detalle; vuelve a ×1 al cambiar de aumento o de muestra, y no sale si la foto ya da todo su detalle (nopal).
+  Medido en cel (390×844): abrir una foto del microscopio baja 20–60 KB; acercarla al máximo, 100–250 KB en total;
+  el estereoscópico, 90–350 KB por muestra con 20×, 40× y la lupa (antes se bajaba la foto entera de cada muestra). Un
+  px del nivel puede verse hasta 1.25 veces más grande antes de pedir el siguiente (`HOLGURA`): casi no se nota y baja la mitad.
 
 - **Explorar como de verdad (muestras):** cada muestra tiene 2–3 **planos de enfoque**; el control fino pasa de uno a
   otro con transición continua (lo enfocado nítido, lo demás borroso), nunca un corte. **«Señalar»** pone etiquetas finas

@@ -649,3 +649,10 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
 /* kit v3: los botones de la fila del ocular nunca cortan su texto («Foto r…»): dos renglones y letra un poco menor */
 .o-fila .o-btn span { overflow: visible; text-overflow: clip; white-space: normal; word-break: keep-all; overflow-wrap: normal;
   font-size: 10px; line-height: 1.05; letter-spacing: -.02em; text-align: center; }
+/* foto real en mosaico (kit/visor-mosaico.js): toma la forma de la foto; abajo, − / nivel / + */
+.foto-marco canvas { display: block; max-width: 100%; border-radius: 12px; background: #111; touch-action: none; cursor: grab; }
+.foto-zoom { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -4px 0 8px; }
+.foto-zoom[hidden] { display: none; }
+.foto-zoom button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid currentColor; background: transparent; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.foto-zoom button:disabled { opacity: .35; cursor: default; }
+.foto-zoom span { min-width: 76px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }

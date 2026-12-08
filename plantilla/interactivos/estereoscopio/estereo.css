@@ -4,6 +4,13 @@
 /* por los oculares se ven dos círculos (uno por ojo): el campo es ancho, no redondo */
 .e-campo { width: min(94vw, calc((58vh - 146px) * 1.45)); aspect-ratio: 16 / 11; border-radius: 22px; background: #050506; }
 .e-campo canvas { touch-action: none; }
+/* lupa de la foto real: abajo a la izquierda del campo, chica, sin tapar el círculo */
+.e-lupa { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px;
+  background: rgba(20, 20, 24, .78); color: #f2efe8; font-size: 12px; font-weight: 600; line-height: 1; }
+.e-lupa[hidden] { display: none; }
+.e-lupa button { width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+.e-lupa button:disabled { opacity: .35; cursor: default; }
+.e-lupa span { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
 .e-ocular .o-zona-mandos { justify-content: center; gap: 10px; }
 .e-consola { justify-content: center; gap: 18px; }
 .o-fila .o-btn[aria-pressed="true"] { background: #eeece6; color: #17181c; }

@@ -1069,13 +1069,26 @@ function actualizarBotonFoto() {
   const f = fotoActual(), b = $("o-verfoto");
   if (b.hidden !== !f) b.hidden = !f;
   if (MUESTRAS[E.muestra]?.fichaFotos) actualizarTexturas();       // su crédito corto cambia con el aumento
-  if (f && FOTO.abierta && !$("foto-img").src.endsWith(f.archivo)) llenarFoto(f);   // cambió el aumento con la tarjeta abierta
+  if (f && FOTO.abierta && FOTO.actual !== f) llenarFoto(f);   // cambió el aumento con la tarjeta abierta
   if (!f && FOTO.abierta) abrirFoto(false);
 }
+// la foto va en mosaico multirresolución (estándar §5, «Zoom de verdad»): se ve completa y se acerca hasta el detalle del
+// original bajando solo los cuadros que se ven (kit/visor-mosaico.js, se importa al abrir la primera foto)
+let pVisor = null;
+function visor() {
+  return (pVisor ||= import("../kit/visor-mosaico.js").then(({ visorMosaico }) =>
+    visorMosaico($("foto-lienzo"), { menos: $("foto-menos"), mas: $("foto-mas"), nivel: $("foto-nivel") })));
+}
 function llenarFoto(f) {
-  const m = MUESTRAS[E.muestra], img = $("foto-img");
-  img.src = "fotos/" + f.archivo;                                  // se descarga solo al abrir la tarjeta
-  img.alt = `Foto por microscopio de ${m.nombre.toLowerCase()} (${f.tincion})`;
+  const m = MUESTRAS[E.muestra], img = $("foto-img"), lienzo = $("foto-lienzo"), alt = `Foto por microscopio de ${m.nombre.toLowerCase()} (${f.tincion})`;
+  FOTO.actual = f;
+  img.hidden = !!f.mosaico; lienzo.hidden = $("foto-zoom").hidden = !f.mosaico;
+  if (f.mosaico) {
+    img.removeAttribute("src");
+    lienzo.setAttribute("aria-label", `${alt}. Arrastra para recorrerla; con dos dedos, doble toque o el botón + se acerca.`);
+    visor().then((v) => { if (FOTO.actual === f) v.abrir("fotos/" + f.mosaico); });
+  } else img.src = "fotos/" + f.archivo;                           // se descarga solo al abrir la tarjeta
+  img.alt = alt;
   $("foto-pie").textContent = `${m.nombre} · ${f.aumento_pantalla || f.aumento_original} · ${f.tincion}`;
   $("foto-nota").hidden = !f.nota_pantalla;
   $("foto-nota").textContent = f.nota_pantalla || "";

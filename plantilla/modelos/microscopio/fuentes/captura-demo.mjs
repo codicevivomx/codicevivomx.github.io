@@ -439,13 +439,21 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   const tarjeta = `JSON.stringify({ boton: !document.getElementById("o-verfoto").hidden, abierta: !document.getElementById("foto-tarjeta").hidden,
     titulo: document.getElementById("foto-titulo").textContent, enlaces: document.querySelectorAll("#foto-credito a").length,
     nota: document.getElementById("foto-nota").hidden ? "" : document.getElementById("foto-nota").textContent, img: document.getElementById("foto-img").getAttribute("src"),
-    cargada: document.getElementById("foto-img").naturalWidth > 0, foco: document.activeElement?.id })`;
+    mosaico: !document.getElementById("foto-lienzo").hidden, zoom: document.getElementById("foto-lienzo").dataset.zoom,
+    cargada: document.getElementById("foto-lienzo").dataset.listo === "1" || document.getElementById("foto-img").naturalWidth > 0, foco: document.activeElement?.id,
+    kb: Math.round(performance.getEntriesByType("resource").filter((e) => e.name.includes("/mosaicos/")).reduce((s, e) => s + (e.transferSize || e.encodedBodySize || 0), 0) / 1024) })`;
   await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=0"); await w(800);
   await tocarEl("#o-verfoto"); await w(1200);
   let t1 = JSON.parse(await evalua(tarjeta));
   res.push({ prueba: "foto real: cebolla 4× abre la tarjeta con crédito y nota", ...t1, ok: t1.boton && t1.abierta && t1.titulo === "Así se ve en la vida real" && t1.enlaces === 2 && t1.cargada
-    && t1.img === "fotos/cebolla-4x.webp" && t1.nota === "Teñida con otro colorante (rosa). Con lugol, como en el dibujo, se ve amarillo-café." && t1.foco === "foto-cerrar" });
+    && t1.mosaico && t1.img === null && t1.kb < 150 && t1.nota === "Teñida con otro colorante (rosa). Con lugol, como en el dibujo, se ve amarillo-café." && t1.foco === "foto-cerrar" });
   await foto("cel-foto-tarjeta-cebolla-4x.png");
+  // zoom de verdad: + hasta el máximo (1 px del original por px de pantalla) baja solo los cuadros que se ven
+  for (let i = 0; i < 6; i++) { await tocarEl("#foto-mas"); await w(200); }
+  await w(1200);
+  const tz = JSON.parse(await evalua(tarjeta)), masOff = await evalua('document.getElementById("foto-mas").disabled');
+  res.push({ prueba: "foto real: + acerca hasta el detalle del original bajando solo lo visible", zoom: tz.zoom, kb: tz.kb, masOff, ok: +tz.zoom > 3 && masOff && tz.kb < 400 });
+  await foto("cel-foto-tarjeta-cebolla-4x-zoom.png");
   await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await w(300);
   t1 = JSON.parse(await evalua(tarjeta));
   res.push({ prueba: "foto real: Esc cierra la tarjeta", ...t1, ok: !t1.abierta && t1.foco === "o-verfoto" });

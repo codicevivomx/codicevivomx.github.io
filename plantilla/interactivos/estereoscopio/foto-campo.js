@@ -7,13 +7,17 @@
 // repetir: más allá de la orilla la foto se continúa en espejo (semillas y penca siguen igual); sin repetir, lo
 // fotografiado es un trozo sobre la placa (la hoja: 4.9 × 3 mm).
 // la hormiga viene ya sin fondo (webp con transparencia): se ve sobre la placa que esté puesta.
+// mosaico: carpeta del mosaico multirresolución (kit/mosaico.js): se baja la vista (≤ 1024 px) y, al acercarse, solo los
+//          cuadros que se ven, hasta el detalle de la foto original.
 // cuerpo: elipse (mm desde el centro de la foto) de lo que está más alto; lo demás queda `baja` mm más abajo, así a 40×
 //         no todo enfoca a la vez.
+import { HOLGURA, mosaico } from "../kit/mosaico.js";
+
 export const FOTOS = {
-  hormiga: { src: "fotos/hormiga-campo.webp", mm: 9.9, cuerpo: { x: -0.33, y: 0.04, rx: 4.0, ry: 1.4 }, baja: 1.05 },
-  chia: { src: "fotos/chia-campo.webp", mm: 23, repetir: true },
-  hoja: { src: "fotos/hoja-campo.webp", mm: 4.93 },                    // un trocito de hoja de 4.9 × 3 mm sobre la placa
-  nopal: { src: "fotos/nopal-campo.webp", mm: 60, repetir: true, inicio: { sx: 7.3, sy: -0.5 } },   // empieza sobre una areola
+  hormiga: { mosaico: "fotos/mosaicos/hormiga", mm: 9.9, cuerpo: { x: -0.33, y: 0.04, rx: 4.0, ry: 1.4 }, baja: 1.05 },
+  chia: { mosaico: "fotos/mosaicos/chia", mm: 23, repetir: true },
+  hoja: { mosaico: "fotos/mosaicos/hoja", mm: 4.93 },                    // un trocito de hoja de 4.9 × 3 mm sobre la placa
+  nopal: { mosaico: "fotos/mosaicos/nopal", mm: 60, repetir: true, inicio: { sx: 7.3, sy: -0.5 } },   // empieza sobre una areola
 };
 const NIVELES = 9;
 const cache = new Map();          // id → { estado, base (lienzo con la foto o su mosaico en espejo), niveles[], pxmm, ancho, alto }
@@ -26,11 +30,9 @@ export function cargarFoto(id, alCargar) {
   let e = cache.get(id);
   if (e) return e.estado === "lista" ? e : null;
   e = { estado: "cargando", F }; cache.set(id, e);
-  const img = new Image();
-  img.decoding = "async";
-  img.onload = () => {
+  const alListo = (img) => {
     const w = img.naturalWidth, h = img.naturalHeight;
-    e.pxmm = w / F.mm; e.ancho = F.mm; e.alto = h / e.pxmm;
+    e.pxmm = w / F.mm; e.pxmmTodo = e.m.w / F.mm; e.ancho = F.mm; e.alto = h / e.pxmm;
     let base;
     if (F.repetir) {                                   // mosaico 2 × 2 en espejo: se repite sin costuras
       base = lienzo(2 * w, 2 * h);
@@ -43,8 +45,8 @@ export function cargarFoto(id, alCargar) {
     e.estado = "lista";
     alCargar?.();
   };
-  img.onerror = () => { e.estado = "falla"; };
-  img.src = F.src;
+  // la vista llega primero (se vuelve la imagen base); cada cuadro que llega después solo vuelve a pintar
+  e.m = mosaico(F.mosaico, () => { if (e.estado === "cargando") alListo(e.m.vista); else alCargar?.(); });
   return null;
 }
 function nivel(e, k) {
@@ -80,6 +82,20 @@ function capa(g, e, D, esc, sx, sy, blur) {
     g.fillRect(-x0 / z, -y0 / z, D / z, D / z);
     g.restore();
   } else g.drawImage(c, x0, y0, c.width * z, c.height * z);
+  // más detalle que la vista: los cuadros del mosaico que caen en el campo (en espejo en las copias, si se repite)
+  const zt = esc / e.pxmmTodo, nitidez = 1 / (1 + blur / 1.6);
+  if (zt * nitidez * 2 ** e.m.info.vista.n <= HOLGURA) return;
+  const wp = e.ancho * esc, hp = e.alto * esc, op = { z: zt, W: D, H: D, nitidez, sinVista: true };
+  if (!e.F.repetir) { e.m.dibujar(g, { ...op, ox: x0, oy: y0 }); return; }
+  for (let i = Math.floor(-x0 / wp); i <= Math.floor((D - x0) / wp); i++) for (let j = Math.floor(-y0 / hp); j <= Math.floor((D - y0) / hp); j++) {
+    const fx = i & 1 ? -1 : 1, fy = j & 1 ? -1 : 1;
+    e.m.dibujar(g, { ...op, ox: x0 + (fx < 0 ? i + 1 : i) * wp, oy: y0 + (fy < 0 ? j + 1 : j) * hp, fx, fy });
+  }
+}
+// cuánto puede acercarse la foto (lupa) a este campo: hasta que un px del original ocupe un px de la pantalla
+export function lupaMaxima(id, esc) {
+  const e = cache.get(id);
+  return e?.estado === "lista" ? Math.max(1, Math.min(12, e.pxmmTodo / esc)) : 1;
 }
 const tmp = lienzo(8, 8), tmp2 = lienzo(8, 8);
 // luz: "arriba" (lo que refleja), "silueta" (opaca a contraluz) o "trasluz" (delgada a contraluz) · fondo: color de la placa

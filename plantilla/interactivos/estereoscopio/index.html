@@ -120,6 +120,9 @@
     <div class="o-zona-campo">
       <div class="campo e-campo">
         <canvas id="campo" width="640" height="440" aria-label="Lo que se ve por los oculares; arrástralo para mover la muestra"></canvas>
+        <div id="o-lupa" class="e-lupa" role="group" aria-label="Acercar la foto real" hidden>
+          <button id="o-lupa-menos" type="button" aria-label="Alejar la foto">−</button><span id="o-lupa-txt">Foto</span><button id="o-lupa-mas" type="button" aria-label="Acercar la foto">+</button>
+        </div>
       </div>
       <p id="ocular-info" class="solo-lector" aria-live="polite">20 aumentos</p>
       <div class="o-fila" role="toolbar" aria-label="Opciones de los oculares">
