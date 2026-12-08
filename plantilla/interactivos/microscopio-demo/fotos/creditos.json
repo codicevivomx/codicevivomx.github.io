@@ -1,5 +1,5 @@
 {
-  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026; las de charco, sangre, yogur y nopal, 7 dic). Cambios hechos aquí: recorte (orillas, barras de escala o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro.",
+  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026; charco, sangre y yogur, 7 dic; las cambiadas por la regla de muestras, 8 dic). Regla de muestras (docs/estandar-instrumentos.md): el original mide 2500 px o más de lado largo y deja 1500 px útiles o más por lado. Cambios hechos aquí: recorte (orillas, barras de escala, puntero o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro.",
   "fotos": {
     "cebolla-4x": {
       "archivo": "cebolla-4x.webp",
@@ -27,26 +27,29 @@
     },
     "cebolla-40x": {
       "archivo": "cebolla-40x.webp",
-      "titulo": "Zwiebelkern 400 jod.JPG",
-      "autor": "Zituba (Wikipedia en alemán)",
-      "licencia": "CC BY-SA 3.0",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
-      "enlace": "https://commons.wikimedia.org/wiki/File:Zwiebelkern_400_jod.JPG",
-      "aumento_original": "400×",
-      "tincion": "yodo (lugol)",
-      "cambios": "recorte sin la orilla blanca, webp; original de solo 352×288 px (se mueve poco)",
-      "nota": "Doble licencia GFDL / CC BY-SA 3.0: se usa CC BY-SA 3.0."
+      "titulo": "Nucleus of living onion epidermis cell (34062338520).jpg",
+      "autor": "Berkshire Community College Bioscience Image Library",
+      "autor_corto": "Berkshire Community College",
+      "licencia": "CC0 1.0",
+      "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Nucleus_of_living_onion_epidermis_cell_(34062338520).jpg",
+      "original_px": "3264×1840",
+      "aumento_original": "no indicado (≈ 400×, por el núcleo de unos 20 µm)",
+      "tincion": "sin teñir (célula viva; el núcleo se ve café)",
+      "cambios": "foto completa, reducida a 1600 px (de una copia de 1920 px), webp (sin metadatos)",
+      "nota_pantalla": "Célula viva sin teñir. Con lugol, como en el dibujo, todo se ve amarillo-café y el núcleo más oscuro."
     },
     "mejilla-40x": {
       "archivo": "mejilla-40x.webp",
-      "titulo": "Human Cheek Cells (Methylene Blue Stain).jpg",
-      "autor": "Fritzmann2002",
-      "licencia": "CC BY-SA 4.0",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
-      "enlace": "https://commons.wikimedia.org/wiki/File:Human_Cheek_Cells_(Methylene_Blue_Stain).jpg",
-      "aumento_original": "400×",
+      "titulo": "Microscopic Image of Human Cheek Cells.jpg",
+      "autor": "Aholderfield",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Microscopic_Image_of_Human_Cheek_Cells.jpg",
+      "original_px": "3024×4032",
+      "aumento_original": "no indicado (≈ 400×, por las células de unos 60 µm)",
       "tincion": "azul de metileno",
-      "cambios": "foto completa, webp (sin datos GPS del original)"
+      "cambios": "recorte de la parte baja sin el puntero del ocular ni el borde negro (de una copia de 1920 px de ancho), webp (sin metadatos)"
     },
     "hoja-10x": {
       "archivo": "hoja-10x.webp",
@@ -72,16 +75,15 @@
     },
     "charco-10x": {
       "archivo": "charco-10x.webp",
-      "titulo": "Paramecium caudatum (Light Microscope).jpg",
-      "autor": "Fritzmann2002",
+      "titulo": "Grupo de Paramecium caudatum.jpg",
+      "autor": "HernanToro",
       "licencia": "CC BY-SA 4.0",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
-      "enlace": "https://commons.wikimedia.org/wiki/File:Paramecium_caudatum_(Light_Microscope).jpg",
-      "aumento_original": "no indicado (paramecios de ~0.2 mm: ≈ 100×)",
-      "aumento_pantalla": "≈ 100×",
-      "tincion": "en vivo, sin tinción",
-      "cambios": "foto completa, webp (sin metadatos)",
-      "nota_pantalla": "Dos paramecios nadando en una gota de agua."
+      "enlace": "https://commons.wikimedia.org/wiki/File:Grupo_de_Paramecium_caudatum.jpg",
+      "original_px": "2869×3345",
+      "aumento_original": "no indicado (≈ 100×: paramecios de ~0.2 mm)",
+      "tincion": "sin teñir",
+      "cambios": "foto completa, reducida a 1600 px de alto (de una copia de 1920 px de ancho), webp (sin metadatos)"
     },
     "charco-40x": {
       "archivo": "charco-40x.webp",
@@ -111,16 +113,16 @@
     },
     "sangre-40x": {
       "archivo": "sangre-40x.webp",
-      "titulo": "Normal Adult Blood Smear.JPG",
-      "autor": "Keith Chambers",
-      "licencia": "CC BY-SA 3.0",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
-      "enlace": "https://commons.wikimedia.org/wiki/File:Normal_Adult_Blood_Smear.JPG",
+      "titulo": "Connective Tissue Human Blood Leukocyte Survey (26921280007).jpg",
+      "autor": "Berkshire Community College Bioscience Image Library",
+      "autor_corto": "Berkshire Community College",
+      "licencia": "CC0 1.0",
+      "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Connective_Tissue_Human_Blood_Leukocyte_Survey_(26921280007).jpg",
+      "original_px": "3264×1840",
       "aumento_original": "no indicado (≈ 400×, por los glóbulos rojos de 7.5 µm)",
-      "aumento_pantalla": "≈ 400×",
-      "tincion": "Giemsa",
-      "cambios": "foto completa, webp (sin metadatos)",
-      "nota_pantalla": "Un monocito (arriba) y dos neutrófilos (abajo) entre los glóbulos rojos."
+      "tincion": "Wright o Giemsa (rosa y morado)",
+      "cambios": "foto completa, reducida a 1600 px (de una copia de 1920 px), webp (sin metadatos)"
     },
     "yogur-100x": {
       "archivo": "yogur-100x.webp",
@@ -136,32 +138,17 @@
       "cambios": "recorte sin la barra de escala (12 % de abajo), reducida a 1600 px, webp",
       "nota_pantalla": "Bacilos y cadenas de cocos. Con azul de metileno se verían azules."
     },
-    "yogur-100x-cocos": {
-      "archivo": "yogur-100x-cocos.webp",
-      "titulo": "Bactéries de yaourt.jpg",
-      "autor": "Savant-fou",
-      "licencia": "CC BY-SA 3.0",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
-      "enlace": "https://commons.wikimedia.org/wiki/File:Bactéries_de_yaourt.jpg",
-      "aumento_original": "no indicado (≈ 1000×)",
-      "aumento_pantalla": "≈ 1000× con aceite",
-      "tincion": "sin teñir",
-      "cambios": "foto completa, webp (sin metadatos)",
-      "nota_pantalla": "Cadenas de cocos (Streptococcus), como collares.",
-      "nota": "Doble licencia GFDL / CC BY-SA 3.0: se usa CC BY-SA 3.0."
-    },
-    "nopal-10x": {
-      "archivo": "nopal-10x.webp",
-      "titulo": "Opuntia epidermis with stomata - 5030.png",
-      "autor": "Amada44",
+    "maguey-40x": {
+      "archivo": "maguey-40x.webp",
+      "titulo": "Stomata of Tradescantia spathacea leaves.jpg",
+      "autor": "Trương Minh Khải",
       "licencia": "CC BY 4.0",
       "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
-      "enlace": "https://commons.wikimedia.org/wiki/File:Opuntia_epidermis_with_stomata_-_5030.png",
-      "aumento_original": "no indicado (≈ 100×: unos 2 mm de ancho, por los estomas)",
-      "aumento_pantalla": "≈ 100×",
-      "tincion": "sin teñir",
-      "cambios": "reducida a 1200 px, webp; la raya negra es el puntero del ocular (se dejó)",
-      "nota_pantalla": "Cada estoma con sus anillos de células alrededor. La raya negra es el puntero del ocular."
+      "enlace": "https://commons.wikimedia.org/wiki/File:Stomata_of_Tradescantia_spathacea_leaves.jpg",
+      "original_px": "2584×2578",
+      "aumento_original": "no indicado (≈ 400×, por los estomas de unos 50 µm)",
+      "tincion": "sin teñir (el morado es de la hoja)",
+      "cambios": "recorte cuadrado de 1588 px dentro del círculo del ocular (sin el borde negro), del original, webp (sin metadatos)"
     }
   },
   "faltan": {
@@ -169,7 +156,7 @@
     "mejilla-10x": "Igual que a 4×: ninguna a ~100× con licencia permitida. Tomarla en la escuela.",
     "hoja-4x": "Las de hoja con estomas son de 100× o 400× (las marcadas «40x» son de objetivo 40×, es decir 400×); la de Rhoeo 100× trae texto encima. Tomarla en la escuela.",
     "100x": "El 100× (aceite) muestra solo el dibujo.",
-    "fase2": "Charco: sin foto a 4×. Sangre, yogur y nopal: solo la foto de su aumento (no hay otras con licencia permitida). Tomar las que faltan en la escuela."
+    "fase2": "Charco: sin foto a 4×. Sangre, yogur y maguey: solo la foto de su aumento (no hay otras con licencia permitida y alta resolución). Tomar las que faltan en la escuela."
   },
   "texturas": {
     "cebolla-citoplasma": {
@@ -183,7 +170,7 @@
       "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
       "enlace": "https://commons.wikimedia.org/wiki/File:Zwiebelkern_400_jod.JPG",
       "um_por_px": 0.1237,
-      "cambios": "recorte de 60×60 px de «cebolla-40x.webp» (x 225, y 95), escalado a 160 px; solo el detalle fino en gris (se quitaron el color y la luz de fondo y se igualó el contraste) y orillas fundidas para repetirse como mosaico; en la página se gira, escala y mezcla con el color de cada célula dibujada"
+      "cambios": "recorte de 60×60 px de la foto anterior «cebolla-40x.webp» (ya retirada) (x 225, y 95), escalado a 160 px; solo el detalle fino en gris (se quitaron el color y la luz de fondo y se igualó el contraste) y orillas fundidas para repetirse como mosaico; en la página se gira, escala y mezcla con el color de cada célula dibujada"
     },
     "cebolla-pared": {
       "archivo": "texturas/cebolla-pared.webp",
@@ -196,7 +183,7 @@
       "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
       "enlace": "https://commons.wikimedia.org/wiki/File:Zwiebelkern_400_jod.JPG",
       "um_por_px": 0.165,
-      "cambios": "recorte de 80×80 px de «cebolla-40x.webp» (x 120, y 38), escalado a 160 px; solo el detalle fino en gris (se quitaron el color y la luz de fondo y se igualó el contraste) y orillas fundidas para repetirse como mosaico; en la página se gira, escala y mezcla con el color de cada célula dibujada"
+      "cambios": "recorte de 80×80 px de la foto anterior «cebolla-40x.webp» (ya retirada) (x 120, y 38), escalado a 160 px; solo el detalle fino en gris (se quitaron el color y la luz de fondo y se igualó el contraste) y orillas fundidas para repetirse como mosaico; en la página se gira, escala y mezcla con el color de cada célula dibujada"
     },
     "cebolla-nucleo": {
       "archivo": "texturas/cebolla-nucleo.webp",
@@ -209,7 +196,7 @@
       "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
       "enlace": "https://commons.wikimedia.org/wiki/File:Zwiebelkern_400_jod.JPG",
       "um_por_px": 0.2166,
-      "cambios": "recorte de 84×84 px de «cebolla-40x.webp» (x 136, y 96), escalado a 128 px, orilla difusa (transparencia) alrededor del núcleo, color un poco menos saturado y más café; en la página se gira y escala dentro de cada célula dibujada"
+      "cambios": "recorte de 84×84 px de la foto anterior «cebolla-40x.webp» (ya retirada) (x 136, y 96), escalado a 128 px, orilla difusa (transparencia) alrededor del núcleo, color un poco menos saturado y más café; en la página se gira y escala dentro de cada célula dibujada"
     },
     "cebolla-grano": {
       "archivo": "texturas/cebolla-grano.webp",
@@ -234,7 +221,7 @@
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
       "enlace": "https://commons.wikimedia.org/wiki/File:Human_Cheek_Cells_(Methylene_Blue_Stain).jpg",
       "um_por_px": 0.1375,
-      "cambios": "recorte de 100×100 px de «mejilla-40x.webp» (x 440, y 600), escalado a 160 px; solo el detalle fino en gris (se quitaron el color y la luz de fondo y se igualó el contraste) y orillas fundidas para repetirse como mosaico; en la página se gira, escala y mezcla con el color de cada célula dibujada"
+      "cambios": "recorte de 100×100 px de la foto anterior «mejilla-40x.webp» (ya retirada) (x 440, y 600), escalado a 160 px; solo el detalle fino en gris (se quitaron el color y la luz de fondo y se igualó el contraste) y orillas fundidas para repetirse como mosaico; en la página se gira, escala y mezcla con el color de cada célula dibujada"
     },
     "mejilla-nucleo": {
       "archivo": "texturas/mejilla-nucleo.webp",
@@ -246,7 +233,7 @@
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
       "enlace": "https://commons.wikimedia.org/wiki/File:Human_Cheek_Cells_(Methylene_Blue_Stain).jpg",
       "um_por_px": 0.1467,
-      "cambios": "recorte de 64×64 px de «mejilla-40x.webp» (x 352, y 531), escalado a 96 px, orilla difusa (transparencia) alrededor del núcleo; en la página se gira y escala dentro de cada célula dibujada"
+      "cambios": "recorte de 64×64 px de la foto anterior «mejilla-40x.webp» (ya retirada) (x 352, y 531), escalado a 96 px, orilla difusa (transparencia) alrededor del núcleo; en la página se gira y escala dentro de cada célula dibujada"
     },
     "hoja-citoplasma": {
       "archivo": "texturas/hoja-citoplasma.webp",
@@ -286,5 +273,13 @@
       "um_por_px": 0.25,
       "cambios": "recorte de 6400 × 6400 px (0.0908 µm/px en el original, 581 µm de lado); luz de fondo igualada por columnas y filas (se quitaron las franjas del escáner) y contraste ×2.4; niveles de 0.25, 0.5, 1 y 2 µm/px en webp"
     }
+  },
+  "retiradas": {
+    "cebolla-40x": "«Zwiebelkern 400 jod.JPG» (352×288 px): no pasa la regla de muestras; sus texturas (cebolla-citoplasma, cebolla-pared, cebolla-nucleo) se quedan, con su crédito.",
+    "mejilla-40x": "«Human Cheek Cells (Methylene Blue Stain).jpg» (1198×1239 px): no pasa; sus texturas se quedan, con su crédito.",
+    "sangre-40x": "«Normal Adult Blood Smear.JPG» (1280×960 px): no pasa.",
+    "charco-10x": "«Paramecium caudatum (Light Microscope).jpg» (1507×972 px): no pasa.",
+    "yogur-100x-cocos": "«Bactéries de yaourt.jpg» (1280×1024 px): no pasa y no hay otra de cocos con licencia libre y alta resolución.",
+    "nopal-10x": "«Opuntia epidermis with stomata - 5030.png» (1603 px): no pasa; la laminilla de nopal se cambió por la de maguey morado."
   }
 }

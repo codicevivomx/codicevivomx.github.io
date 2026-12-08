@@ -1,4 +1,4 @@
-// Laminillas de la fase 2 (7 dic): agua de charco, frotis de sangre, yogur y epidermis de nopal: cómo se dibujan. Sus datos
+// Laminillas de la fase 2 (7 dic): agua de charco, frotis de sangre, yogur, epidermis de nopal y (8 dic) de maguey morado: cómo se dibujan. Sus datos
 // del cajón (nombre, fichas) están en MUESTRAS (celulas.js); este módulo se baja solo al elegir una de ellas o al abrir el
 // cajón (cargarDibujo en celulas.js), no en el arranque. Todo en µm, con el
 // mismo trozo de muestra (elipse de 8 × 6 mm) y la imagen invertida (giro 0: la imagen es el mundo negado).
@@ -327,6 +327,117 @@ function hipodermis(ctx, s, m, o) {                 // abajo: células grandes d
   }
 }
 
+// ---------------------------------------------------------------- epidermis de maguey morado (sin tinción)
+// Tradescantia spathacea (maguey morado, nativo de México), envés de la hoja. Como en la foto de Commons: células
+// grandes (~75 µm) de pared recta y delgada, cada una con su vacuola teñida de morado por la antocianina (unas más
+// oscuras que otras), y estomas con dos células oclusivas verdes (con cloroplastos) rodeadas por 4 células anexas
+// (2 a los lados y 2 en las puntas: tetracítico), uno por cada cuadro de ~260 µm. Abajo, células del mesófilo con
+// cloroplastos y haces de rafidios (agujas de oxalato de calcio).
+const FASE_M = 0.9, PM = 75, GM = 260;
+const verticeM = (i, j) => [i * PM + (h3(i, j, 61) - 0.5) * PM * 0.5 + (j & 1) * PM * 0.5, j * PM * 0.87 + (h3(i, j, 62) - 0.5) * PM * 0.4];
+const R_ESTM = 50;                                   // radio del complejo del estoma (oclusivas + 4 anexas), µm
+const ESTOMA_FIJO_M = { x: 30, y: -20 };
+function crearMaguey() {
+  const celulas = crearBaldosas(FASE_M), porBaldosa = new Map(), estomas = [];
+  const poner = (e) => { estomas.push(e); const k = `${Math.floor(e.x / BALDOSA)},${Math.floor(e.y / BALDOSA)}`; (porBaldosa.get(k) || porBaldosa.set(k, []).get(k)).push(e); };
+  for (let i = Math.floor(-RX / GM) - 1; i <= RX / GM; i++) for (let j = Math.floor(-RY / GM) - 1; j <= RY / GM; j++) {
+    const x = (i + 0.25 + 0.5 * h3(i, j, 63)) * GM, y = (j + 0.25 + 0.5 * h3(i, j, 64)) * GM;
+    if (!dentro(x, y, FASE_M) || Math.hypot(x - ESTOMA_FIJO_M.x, y - ESTOMA_FIJO_M.y) < 200) continue;
+    poner({ x, y, ang: (h3(i, j, 65) - 0.5) * 0.7, abierto: 0.25 + 0.6 * h3(i, j, 66) });
+  }
+  poner({ ...ESTOMA_FIJO_M, ang: 0.15, abierto: 0.6 });
+  return { giro: 0, celulas, generar: generarMaguey, estomasM: estomas, porBaldosa };
+}
+function generarMaguey(m, t) {
+  const x0 = t.i * BALDOSA, y0 = t.j * BALDOSA, cerca = estomasCerca(m, t.i, t.j), celdas = [];
+  for (let i = Math.floor(x0 / PM) - 1; i <= Math.ceil((x0 + BALDOSA) / PM); i++) for (let j = Math.floor(y0 / (PM * 0.87)) - 1; j <= Math.ceil((y0 + BALDOSA) / (PM * 0.87)); j++) {
+    const [ax, ay] = verticeM(i, j), [bx, by] = verticeM(i + 1, j + 1), cx = (ax + bx) / 2, cy = (ay + by) / 2;
+    if (cx < x0 || cx >= x0 + BALDOSA || cy < y0 || cy >= y0 + BALDOSA) continue;
+    if (cerca.some((e) => Math.hypot(cx - e.x, cy - e.y) < R_ESTM + 18)) continue;   // ahí va el complejo del estoma
+    celdas.push([i, j, h3(i, j, 67)]);
+  }
+  const rafidios = [];                                // abajo: un haz de rafidios por cuadro de 120 µm, con probabilidad
+  for (let i = Math.floor(x0 / 120); i < Math.ceil((x0 + BALDOSA) / 120); i++) for (let j = Math.floor(y0 / 120); j < Math.ceil((y0 + BALDOSA) / 120); j++) {
+    const x = (i + 0.2 + 0.6 * h3(i, j, 71)) * 120, y = (j + 0.2 + 0.6 * h3(i, j, 72)) * 120;
+    if (x < x0 || x >= x0 + BALDOSA || y < y0 || y >= y0 + BALDOSA || h3(i, j, 73) > 0.45) continue;
+    rafidios.push({ x, y, L: 40 + 30 * h3(i, j, 74), a: h3(i, j, 75) * Math.PI, n: 9 + Math.floor(h3(i, j, 76) * 8) });
+  }
+  return { celdas, estomas: m.porBaldosa.get(`${t.i},${t.j}`) || [], rafidios };
+}
+function celdaM(ctx, i, j) {                          // cuadrilátero deformado (las paredes coinciden con las vecinas)
+  const v = [verticeM(i, j), verticeM(i + 1, j), verticeM(i + 1, j + 1), verticeM(i, j + 1)];
+  ctx.moveTo(v[0][0], v[0][1]); for (let k = 1; k < 4; k++) ctx.lineTo(v[k][0], v[k][1]); ctx.closePath();
+}
+const COL_M = {
+  dibujo: { base: "hsl(300, 30%, 88%)", tonos: ["hsl(305, 42%, 78%)", "hsl(318, 46%, 72%)", "hsl(290, 30%, 82%)", "hsl(330, 40%, 76%)"], pared: "rgba(120, 100, 70, .85)",
+    anexa: "hsl(60, 25%, 88%)", ocl: "hsl(95, 45%, 62%)", oclB: "rgba(60, 100, 40, .95)", clo: "hsl(105, 55%, 36%)", poro: "rgba(40, 45, 30, .9)", fondo4: "rgba(190, 120, 180, .35)" },
+  realista: { base: "hsl(300, 12%, 86%)", tonos: ["hsl(300, 18%, 80%)", "hsl(320, 22%, 76%)", "hsl(290, 12%, 83%)", "hsl(335, 20%, 78%)"], pared: "rgba(190, 180, 150, .9)",
+    anexa: "hsl(60, 12%, 87%)", ocl: "hsl(85, 30%, 70%)", oclB: "rgba(90, 100, 70, .7)", clo: "rgba(90, 140, 50, .85)", poro: "rgba(50, 50, 45, .85)", fondo4: "rgba(180, 140, 175, .3)" },
+};
+function pintarEstomaM(ctx, e, s, K, fino) {
+  ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.ang);
+  // 4 células anexas: 2 a los lados (largas) y 2 en las puntas, dentro de una elipse de 50 × 40 µm
+  const A = R_ESTM, B = R_ESTM * 0.8;
+  ctx.beginPath(); ctx.ellipse(0, 0, A, B, 0, 0, PI2); ctx.fillStyle = K.anexa; ctx.fill();
+  ctx.lineWidth = Math.max(0.8, 0.9 / s); ctx.strokeStyle = K.pared; ctx.stroke();
+  if (fino) {
+    ctx.beginPath();
+    for (const sx of [-1, 1]) { ctx.moveTo(sx * 24, -B * 0.98); ctx.quadraticCurveTo(sx * 30, 0, sx * 24, B * 0.98); }   // límites de las anexas de las puntas
+    ctx.moveTo(-24, -15); ctx.quadraticCurveTo(0, -24, 24, -15); ctx.moveTo(-24, 15); ctx.quadraticCurveTo(0, 24, 24, 15);   // de las de los lados
+    ctx.stroke();
+  }
+  const poro = 0.8 + 3 * e.abierto;                  // dos células oclusivas (frijoles verdes) y el ostiolo
+  for (const lado of [-1, 1]) {
+    ctx.beginPath(); ctx.ellipse(0, lado * (5 + poro / 2), 19, 6, 0, 0, PI2);
+    ctx.fillStyle = K.ocl; ctx.fill(); ctx.lineWidth = Math.max(0.8, 0.6 / s); ctx.strokeStyle = K.oclB; ctx.stroke();
+    if (s > 0.6) { ctx.fillStyle = K.clo; ctx.beginPath(); for (let c = 0; c < 9; c++) { const u = -15 + c * 3.7, v = lado * (5 + poro / 2) + ((c * 7) % 3 - 1) * 1.8; ctx.moveTo(u + 1.5, v); ctx.arc(u, v, 1.5, 0, PI2); } ctx.fill(); }
+  }
+  ctx.beginPath(); ctx.ellipse(0, 0, 13, Math.max(0.5, poro / 2), 0, 0, PI2); ctx.fillStyle = K.poro; ctx.fill();
+  ctx.restore();
+}
+function pintarMagueyCon(ctx, s, vis, m, estilo) {
+  const K = COL_M[estilo];
+  caminoMuestra(ctx, FASE_M); ctx.fillStyle = K.base; ctx.fill();
+  if (s < 0.3) {                                     // 4×: un mosaico morado; los estomas, puntitos verdes
+    ctx.save(); caminoMuestra(ctx, FASE_M); ctx.clip();
+    const p = K.tonos.map(() => new Path2D());
+    for (const t of vis) for (const [i, j, h] of de(m, t).celdas) celdaM(p[Math.floor(h * 4)], i, j);
+    p.forEach((q, k) => { ctx.fillStyle = K.tonos[k]; ctx.fill(q); });
+    ctx.fillStyle = K.ocl;
+    ctx.beginPath(); for (const e of m.estomasM) { ctx.moveTo(e.x + 20, e.y); ctx.ellipse(e.x, e.y, 20, 13, e.ang, 0, PI2); } ctx.fill();
+    ctx.restore();
+    return vis.length;
+  }
+  const p = K.tonos.map(() => new Path2D()), todas = new Path2D();
+  for (const t of vis) for (const [i, j, h] of de(m, t).celdas) { celdaM(p[Math.floor(h * 4)], i, j); celdaM(todas, i, j); }
+  p.forEach((q, k) => { ctx.fillStyle = K.tonos[k]; ctx.fill(q); });
+  ctx.lineJoin = "round"; ctx.lineWidth = Math.max(1, 2.2 / Math.max(1, s) + 0.6 / s); ctx.strokeStyle = K.pared; ctx.stroke(todas);
+  for (const t of vis) for (const e of t.c.estomas) pintarEstomaM(ctx, e, s, K, s > 0.6);
+  return vis.length;
+}
+function pintarMaguey(ctx, s, vis, extra) { return pintarMagueyCon(ctx, s, vis, extra, "dibujo"); }
+function pintarMagueyR(ctx, s, vis, extra) { return pintarMagueyCon(ctx, s, vis, extra, "realista"); }
+function mesofilo(ctx, s, m, o) {                    // abajo: células del mesófilo (con cloroplastos) y haces de rafidios
+  const real = o.estilo === "realista", ts = cercanas(m, o.dx, o.dy, o.lim);
+  ctx.lineWidth = Math.max(1, 1.1 / s); ctx.strokeStyle = real ? "rgba(90, 110, 70, .3)" : "rgba(80, 130, 60, .45)";
+  ctx.fillStyle = real ? "rgba(90, 140, 60, .35)" : "rgba(70, 150, 60, .5)";
+  const cl = new Path2D();
+  ctx.beginPath();
+  for (const t of ts) for (let i = Math.floor(t.i * BALDOSA / 45); i < (t.i + 1) * BALDOSA / 45; i++) for (let j = Math.floor(t.j * BALDOSA / 45); j < (t.j + 1) * BALDOSA / 45; j++) {
+    const x = (i + 0.5 + (h3(i, j, 81) - 0.5) * 0.4) * 45, y = (j + 0.5 + (h3(i, j, 82) - 0.5) * 0.4) * 45, R = 19 + 4 * h3(i, j, 83);
+    ctx.moveTo(x + R, y); ctx.ellipse(x, y, R, R * 0.85, h3(i, j, 84) * 3, 0, PI2);
+    if (s > 0.6) for (let c = 0; c < 7; c++) { const a = (c / 7) * PI2 + h3(i, j, 85), q = R * 0.78; cl.moveTo(x + Math.cos(a) * q + 2.2, y + Math.sin(a) * q); cl.arc(x + Math.cos(a) * q, y + Math.sin(a) * q, 2.2, 0, PI2); }
+  }
+  ctx.stroke(); ctx.fill(cl);
+  ctx.lineCap = "round";
+  for (const t of ts) for (const d of de(m, t).rafidios) {   // haz de agujas paralelas
+    ctx.beginPath();
+    const ux = Math.cos(d.a), uy = Math.sin(d.a);
+    for (let k = 0; k < d.n; k++) { const o2 = (k - d.n / 2) * 1.1, dl = (h3(k, d.n, 87) - 0.5) * 8; ctx.moveTo(d.x - ux * d.L / 2 - uy * o2 + ux * dl, d.y - uy * d.L / 2 + ux * o2 + uy * dl); ctx.lineTo(d.x + ux * d.L / 2 - uy * o2 + ux * dl, d.y + uy * d.L / 2 + ux * o2 + uy * dl); }
+    ctx.lineWidth = Math.max(0.5, 0.6 / s); ctx.strokeStyle = real ? "rgba(60, 60, 64, .75)" : "#7c7f90"; ctx.stroke();
+  }
+}
+
 // ---------------------------------------------------------------- agua de charco (en vivo, sin tinción)
 const FASE_C = 1.9;
 // cerca del centro (carro centrado): un paramecio en medio, otro más arriba, un hilo de espirogira y algas en el fondo
@@ -506,6 +617,13 @@ export function candidatos2(regla, m, k, cx, cy, radio) {
     case "celula-n": for (const t of ts()) for (const [i, j] of de(m, t).celdas) { const x = (i + 0.5) * PN, y = (j + 0.5) * PN; if (cerca(x, y)) out.push([-x, -y]); } break;
     case "pared-n": for (const t of ts()) for (const [i, j] of de(m, t).celdas) { const [x, y] = verticeN(i + 1, j); const [x2, y2] = verticeN(i + 1, j + 1); if (cerca(x, y)) out.push([-(x + x2) / 2, -(y + y2) / 2]); } break;
     case "drusa": for (const t of ts()) for (const d of de(m, t).drusas) if (cerca(d.x, d.y)) out.push([-d.x, -d.y]); break;
+    // maguey morado
+    case "estoma-m": for (const e of m.estomasM || []) if (cerca(e.x, e.y)) out.push([-e.x, -e.y]); break;
+    case "anexa-m": for (const e of m.estomasM || []) if (cerca(e.x, e.y)) { const a = e.ang, r = R_ESTM * 0.62; out.push([-(e.x - Math.sin(a) * r), -(e.y + Math.cos(a) * r)]); } break;
+    case "oclusiva-m": for (const e of m.estomasM || []) if (cerca(e.x, e.y)) { const v = 5 + (0.8 + 3 * e.abierto) / 2, a = e.ang; out.push([-(e.x + 8 * Math.cos(a) - v * Math.sin(a)), -(e.y + 8 * Math.sin(a) + v * Math.cos(a))]); } break;
+    case "vacuola-m": for (const t of ts()) for (const [i, j, h] of de(m, t).celdas) if (h > 0.25 && h < 0.5) { const [ax, ay] = verticeM(i, j), [bx, by] = verticeM(i + 1, j + 1), x = (ax + bx) / 2, y = (ay + by) / 2; if (cerca(x, y)) out.push([-x, -y]); } break;
+    case "pared-m": for (const t of ts()) for (const [i, j] of de(m, t).celdas) { const [x, y] = verticeM(i + 1, j), [x2, y2] = verticeM(i + 1, j + 1); if (cerca((x + x2) / 2, (y + y2) / 2)) out.push([-(x + x2) / 2, -(y + y2) / 2]); } break;
+    case "rafidio": for (const t of ts()) for (const d of de(m, t).rafidios) if (cerca(d.x, d.y)) out.push([-d.x, -d.y]); break;
   }
   return out;
 }
@@ -516,9 +634,10 @@ export const DIBUJO2 = {
   sangre: { crear: crearSangre, pintar: pintarSangre, pintarR: pintarSangreR, capas: { 1: coloranteArriba } },
   yogur: { crear: crearYogur, pintar: pintarYogur, pintarR: pintarYogurR, capas: { 1: grasaArriba } },
   nopal: { crear: crearNopal, pintar: pintarNopal, pintarR: pintarNopalR, capas: { 2: hipodermis } },
+  maguey: { crear: crearMaguey, pintar: pintarMaguey, pintarR: pintarMagueyR, capas: { 2: mesofilo } },
 };
 // burbujas y basura de la preparación (nopal: montaje en agua). Sangre y yogur van secos y sin cubreobjetos: sin burbujas.
 export function comunes2(id, c) {      // c: { burbujas, basura } (cuántas), de MUESTRAS
-  const r = azar(900 + id.length), fase = { nopal: FASE_N }[id] ?? 0;
+  const r = azar(900 + id.length), fase = { nopal: FASE_N, maguey: FASE_M }[id] ?? 0;
   return { burbujas: burbujas(r, fase, c.burbujas), basura: basura(r, fase, c.basura) };
 }

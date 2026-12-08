@@ -6,11 +6,11 @@
 // mm: ancho real de lo fotografiado (de la barra de escala del autor o del tamaño del objeto: ver creditos.json).
 // repetir: más allá de la orilla la foto se continúa en espejo (semillas y penca siguen igual); sin repetir, lo
 // fotografiado es un trozo sobre la placa (la hoja: 4.9 × 3 mm).
-// recorte: quita el fondo gris de la foto de colección (la hormiga) para que se vea sobre la placa que esté puesta.
+// la hormiga viene ya sin fondo (webp con transparencia): se ve sobre la placa que esté puesta.
 // cuerpo: elipse (mm desde el centro de la foto) de lo que está más alto; lo demás queda `baja` mm más abajo, así a 40×
 //         no todo enfoca a la vez.
 export const FOTOS = {
-  hormiga: { src: "fotos/hormiga-campo.webp", mm: 7.76, recorte: true, cuerpo: { x: -0.25, y: -0.75, rx: 3.9, ry: 1.25 }, baja: 1.05 },
+  hormiga: { src: "fotos/hormiga-campo.webp", mm: 9.9, cuerpo: { x: -0.33, y: 0.04, rx: 4.0, ry: 1.4 }, baja: 1.05 },
   chia: { src: "fotos/chia-campo.webp", mm: 23, repetir: true },
   hoja: { src: "fotos/hoja-campo.webp", mm: 4.93 },                    // un trocito de hoja de 4.9 × 3 mm sobre la placa
   nopal: { src: "fotos/nopal-campo.webp", mm: 60, repetir: true, inicio: { sx: 7.3, sy: -0.5 } },   // empieza sobre una areola
@@ -20,18 +20,6 @@ const cache = new Map();          // id → { estado, base (lienzo con la foto o
 
 function lienzo(w, h) { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
 
-// fondo gris de la foto de colección → transparente (por saturación: la hormiga es café rojizo; el fondo, la etiqueta
-// y la barra de escala son grises, blancos o negros)
-function recortar(c) {
-  const g = c.getContext("2d", { willReadFrequently: true }), im = g.getImageData(0, 0, c.width, c.height), d = im.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
-    const sat = mx ? (mx - mn) / mx : 0, calido = d[i] - d[i + 2];
-    const a = Math.min(1, Math.max(0, (sat - 0.14) / 0.14)) * Math.min(1, Math.max(0, (calido - 10) / 14));
-    d[i + 3] = Math.round(255 * a);
-  }
-  g.putImageData(im, 0, 0);
-}
 export function cargarFoto(id, alCargar) {
   const F = FOTOS[id];
   if (!F) return null;
@@ -50,7 +38,6 @@ export function cargarFoto(id, alCargar) {
       for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { g.setTransform(sx, 0, 0, sy, sx < 0 ? 2 * w : 0, sy < 0 ? 2 * h : 0); g.drawImage(img, 0, 0); }
     } else {
       base = lienzo(w, h); base.getContext("2d").drawImage(img, 0, 0);
-      if (F.recorte) recortar(base);
     }
     e.niveles = [base];
     e.estado = "lista";

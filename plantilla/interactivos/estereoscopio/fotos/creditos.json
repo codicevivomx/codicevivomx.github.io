@@ -1,18 +1,19 @@
 {
-  "nota": "Fotos reales del estereoscópico (estándar §5): Wikimedia Commons, solo CC0 / CC BY / CC BY-SA, con crédito. Convertidas a WebP de 1200 px como máximo; sin otros cambios. aumento_pantalla: a qué aumento total del estereoscópico (oculares 10× y objetivo 2× o 4×) corresponde el campo que se ve, estimado por el tamaño real de lo fotografiado. Las claves «<muestra>-campo» son la vista principal por los oculares (foto explorable, kit v3): ancho_mm es el ancho real de lo fotografiado, con el que se pone a escala.",
+  "nota": "Fotos reales del estereoscópico (estándar §5): Wikimedia Commons, solo CC0 / CC BY / CC BY-SA, con crédito. Convertidas a WebP de 1200 px como máximo; sin otros cambios. aumento_pantalla: a qué aumento total del estereoscópico (oculares 10× y objetivo 2× o 4×) corresponde el campo que se ve, estimado por el tamaño real de lo fotografiado. Las claves «<muestra>-campo» son la vista principal por los oculares (foto explorable, kit v3): ancho_mm es el ancho real de lo fotografiado, con el que se pone a escala. Regla de muestras (8 dic, docs/estandar-instrumentos.md): original de 2500 px o más de lado largo y 1500 px útiles o más por lado; las que no pasan se cambian o se retiran (ver «retiradas»).",
   "fotos": {
     "hormiga-campo": {
-      "titulo": "Hormiga roja cosechadora (Pogonomyrmex barbatus), obrera vista desde arriba",
-      "autor": "Jen Fogarty (AntWeb.org)",
-      "autor_corto": "Fogarty/AntWeb",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "fuente": "https://commons.wikimedia.org/wiki/File:Pogonomyrmex_barbatus_casent0102894_dorsal_1.jpg",
-      "aumento_pantalla": "20× y 40× (a escala: la barra del autor mide 2 mm)",
-      "cambios": "convertida a WebP (1133 px de ancho, tamaño original); en el campo se le quita el fondo gris para verla sobre la placa",
+      "titulo": "Hormiga obrera (especie sin identificar) vista desde arriba, foto apilada de muchas capas de enfoque",
+      "autor": "USGS Native Bee Inventory and Monitoring Laboratory",
+      "autor_corto": "USGS BIML",
+      "licencia": "Dominio público (USGS)",
+      "url_licencia": "https://creativecommons.org/publicdomain/mark/1.0/deed.es",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Ant,-back_2012-07-26-16.01.47-ZS-PMax_(7678829942).jpg",
+      "original_px": "4434×3413",
+      "aumento_pantalla": "20× y 40× (a escala estimada: la obrera mide ≈ 8 mm)",
+      "cambios": "de una copia de 1920 px: girada 22.7° para dejarla horizontal, recortada y el fondo negro vuelto transparente para verla sobre la placa; WebP de 1450 px",
       "nota_pantalla": "Ejemplar de colección fotografiado con varias capas de enfoque juntas: en el estereoscópico solo una parte queda nítida a la vez.",
-      "ancho_mm": 7.76,
-      "escala": "barra de 2 mm del autor (292 px)"
+      "ancho_mm": 9.9,
+      "escala": "estimada: el largo del cuerpo (1171 px) se toma como 8 mm; la foto no trae barra de escala"
     },
     "chia-campo": {
       "titulo": "Semillas de chía (Salvia hispanica)",
@@ -52,14 +53,15 @@
       "cambios": "convertida a WebP de 2600 px de ancho; fuera de la orilla se continúa en espejo (misma licencia CC BY-SA 3.0)"
     },
     "hormiga-20x": {
-      "titulo": "Hormiga roja cosechadora (Pogonomyrmex barbatus), obrera vista desde arriba",
-      "autor": "Jen Fogarty (AntWeb.org)",
-      "autor_corto": "Fogarty/AntWeb",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "fuente": "https://commons.wikimedia.org/wiki/File:Pogonomyrmex_barbatus_casent0102894_dorsal_1.jpg",
-      "aumento_pantalla": "20× (la obrera mide ≈ 6–7 mm; el campo a 20×, 10 mm)",
-      "cambios": "convertida a WebP de 1133 px de ancho",
+      "titulo": "Hormiga obrera (especie sin identificar) vista desde arriba, foto apilada de muchas capas de enfoque",
+      "autor": "USGS Native Bee Inventory and Monitoring Laboratory",
+      "autor_corto": "USGS BIML",
+      "licencia": "Dominio público (USGS)",
+      "url_licencia": "https://creativecommons.org/publicdomain/mark/1.0/deed.es",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Ant,-back_2012-07-26-16.01.47-ZS-PMax_(7678829942).jpg",
+      "original_px": "4434×3413",
+      "aumento_pantalla": "20× (la obrera mide ≈ 8 mm; el campo a 20×, 10 mm)",
+      "cambios": "de una copia de 1920 px: girada 22.7°, recortada y convertida a WebP de 1200 px (fondo negro original)",
       "nota_pantalla": "Ejemplar de colección fotografiado con varias capas de enfoque juntas: en el estereoscópico solo una parte queda nítida a la vez."
     },
     "chia-20x": {
@@ -71,16 +73,6 @@
       "fuente": "https://commons.wikimedia.org/wiki/File:Salvia_hispanica_seeds_macro.png",
       "aumento_pantalla": "20× (cada semilla mide ≈ 2 mm)",
       "cambios": "convertida a WebP de 1200 px de ancho"
-    },
-    "chia-20x-escala": {
-      "titulo": "Semillas de chía sobre una regla de acero en centímetros",
-      "autor": "Alexander Abair",
-      "autor_corto": "Abair",
-      "licencia": "CC BY 4.0",
-      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
-      "fuente": "https://commons.wikimedia.org/wiki/File:Salvia_hispanica_seeds_with_cm_scale.png",
-      "aumento_pantalla": "menos de 20× (se ve la regla: las rayas son milímetros)",
-      "cambios": "convertida a WebP de 1200 px de alto"
     },
     "hoja-40x": {
       "titulo": "Envés de una hoja con pelos (Potentilla pusilla) visto con estereoscópico",
@@ -114,5 +106,9 @@
       "cambios": "convertida a WebP de 900 px de ancho"
     }
   },
-  "faltan": "Fotos propias en el estereoscópico de la escuela (a 20× y 40×) de las cuatro muestras, con una regla a la vista para la escala."
+  "faltan": "Fotos propias en el estereoscópico de la escuela (a 20× y 40×) de las cuatro muestras, con una regla a la vista para la escala.",
+  "retiradas": {
+    "hormiga-campo y hormiga-20x": "«Hormiga roja cosechadora (Pogonomyrmex barbatus), obrera vista desde arriba» (https://commons.wikimedia.org/wiki/File:Pogonomyrmex_barbatus_casent0102894_dorsal_1.jpg, 1133×808 px; también el original de AntWeb): no pasa la regla de muestras; la hormiga roja cosechadora se cambió por una hormiga obrera del USGS (dominio público, 4434×3413).",
+    "chia-20x-escala": "«Semillas de chía sobre una regla de acero en centímetros» (1856×2475 px): no pasa (2475 < 2500); se retiró sin reemplazo."
+  }
 }

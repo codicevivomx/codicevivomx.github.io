@@ -881,7 +881,7 @@ if (!process.env.SOLO || process.env.SOLO === "prueba") {
 }
 if (!process.env.SOLO || process.env.SOLO === "laminillas") {
   // ---------------------------------------------------------------- laminillas: planos de enfoque, Señalar y guía (fase 1)
-  const LAMS = ["cebolla", "mejilla", "hoja", "raiz", "diatomeas", "charco", "sangre", "yogur", "nopal"];   // fase 2: las 4 últimas
+  const LAMS = ["cebolla", "mejilla", "hoja", "raiz", "diatomeas", "charco", "sangre", "yogur", "maguey"];   // fase 2: las 4 últimas
   const cuadro = () => evalua("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))");
   // campo reducido a 64×64 en gris (para comparar imágenes)
   const leerCampo = () => evalua(`(() => { const c = document.getElementById("campo"), t = document.createElement("canvas"); t.width = t.height = 64;
@@ -945,8 +945,9 @@ if (!process.env.SOLO || process.env.SOLO === "laminillas") {
       [40, "medio", ["Glóbulo blanco", "Núcleo (glóbulo blanco)", "Centro claro", "Glóbulo rojo"], ["Frotis de sangre"]], [40, "arriba", ["Colorante (no es célula)"], ["Glóbulo rojo"]]],
     yogur: [[4, "medio", ["Frotis de yogur"], ["Bacilos (Lactobacillus)"]], [10, "medio", ["Grumo de proteína"], ["Bacilos (Lactobacillus)", "Cocos (Streptococcus)"]],
       [40, "medio", ["Bacilos (Lactobacillus)", "Cocos (Streptococcus)"], ["Glóbulo de grasa"]], [40, "arriba", ["Glóbulo de grasa"], ["Bacilos (Lactobacillus)"]]],
-    nopal: [[4, "medio", ["Estoma"], ["Célula oclusiva"]], [10, "medio", ["Estoma", "Células anexas", "Célula de la epidermis"], ["Célula oclusiva", "Drusa (cristal)"]],
-      [40, "medio", ["Célula oclusiva", "Células anexas"], ["Estoma", "Drusa (cristal)"]], [40, "abajo", ["Drusa (cristal)"], ["Estoma", "Célula oclusiva"]]],
+    // 8 dic: el maguey morado entra en lugar del nopal (regla de muestras: foto real de alta resolución)
+    maguey: [[4, "medio", ["Estoma"], ["Célula oclusiva"]], [10, "medio", ["Estoma", "Célula anexa", "Vacuola morada"], ["Célula oclusiva", "Rafidios"]],
+      [40, "medio", ["Célula oclusiva", "Célula anexa"], ["Estoma", "Rafidios"]], [40, "abajo", ["Rafidios"], ["Estoma", "Célula oclusiva"]]],
   };
   const casos = [];
   for (const [m, filas] of Object.entries(esperado)) for (const f of filas) casos.push([m, ...f]);
@@ -962,7 +963,7 @@ if (!process.env.SOLO || process.env.SOLO === "laminillas") {
       ok: s.on && temaPag === tema.slice(1) && s.n >= 1 && s.n <= 4 && deben.some((t) => s.textos.includes(t)) && !noDeben.some((t) => s.textos.includes(t)) && g.dentro && g.choques === 0 && g.fuera === 0 });
     if (m === "cebolla" && aum === 40 && plano === "medio") await foto(`cel-senalar-cebolla-40x${tema === "#b" ? "-b" : ""}.png`);
     if (m === "hoja" && aum === 40 && plano === "medio" && tema === "#a") await foto("cel-senalar-hoja-40x.png");
-    if (["charco", "sangre", "yogur", "nopal"].includes(m) && tema === "#a" && (aum === 40 || (aum === 10 && plano === "medio"))) await foto(`cel-senalar-${m}-${aum}x-${plano}.png`);
+    if (["charco", "sangre", "yogur", "maguey"].includes(m) && tema === "#a" && (aum === 40 || (aum === 10 && plano === "medio"))) await foto(`cel-senalar-${m}-${aum}x-${plano}.png`);
   }
   // desenfocado: no hay señales (solo el aviso); apagar Señalar las quita
   await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=2"); await tocarSel("#o-senalar"); await w(300);
@@ -1021,7 +1022,7 @@ if (!process.env.SOLO || process.env.SOLO === "laminillas") {
       res.push({ prueba: `guía ${m} ${movil ? "cel" : "PC"} ${tema}`, ...info, reto,
         ok: info.tarjetas.join("|") === "Qué es|Qué buscar|Truco|Error común|Mini reto" && info.vacias === 0 && info.renglones.every((n) => n <= 2) && reto.res.includes("bien") && reto.res.includes("mal") && !!reto.porque && reto.renglones <= 2 });
       if (m === "cebolla") await foto(`${movil ? "cel" : "pc"}-guia-cebolla${tema === "#b" ? "-b" : ""}.png`);
-      if (["yogur", "nopal"].includes(m) && tema === "#a") await foto(`${movil ? "cel" : "pc"}-guia-${m}.png`);
+      if (["yogur", "maguey"].includes(m) && tema === "#a") await foto(`${movil ? "cel" : "pc"}-guia-${m}.png`);
     }
   }
   MOVIL = true;

@@ -54,6 +54,18 @@ elegir una respuesta llevan sus botones en la tarjeta del paso: esos sí se nomb
   se priorizan las que tienen imagen real **explorable** (escaneo completo o mosaico grande) con licencia libre
   verificada, del temario y aptas para escuela. Las que solo tienen fotos sueltas usan modo Realista generado
   (con texturas tomadas de esas fotos) y la foto aparte en «Así se ve en la vida real».
+- **Regla de muestras (8 dic, obligatoria):** ninguna muestra, laminilla o espécimen entra al catálogo si **antes** no
+  tiene una foto real que cumpla las cuatro:
+  1. **Licencia libre verificada** en la página del archivo: CC0, dominio público, CC BY o CC BY-SA (con crédito
+     completo en `fotos/creditos.json`: título, autor, licencia, enlace, tamaño del original y cambios hechos).
+  2. **Alta resolución:** el original mide **2500 px o más de lado largo** (se anota en `original_px`).
+  3. **Área útil:** quitando borde del ocular, puntero, barras de escala y texto, quedan **1500 px o más por lado**.
+  4. **Explorable:** se recorre y se acerca hasta el detalle máximo de la foto (mosaicos multirresolución, ver
+     «Zoom de verdad»), no es una miniatura fija.
+  Si una muestra del temario no tiene foto que pase, se cambia por otra que sí (8 dic: el nopal del microscopio, con
+  foto de 1603 px, se cambió por la epidermis de maguey morado). Una foto secundaria de un aumento que no pasa se
+  retira sin reemplazo (queda anotada en `retiradas` de `creditos.json`). Las texturas del modo Realista (recortes
+  chicos que solo dan grano) no son la foto de la muestra y pueden venir de fotos retiradas, con su crédito.
 
 - **Explorar como de verdad (muestras):** cada muestra tiene 2–3 **planos de enfoque**; el control fino pasa de uno a
   otro con transición continua (lo enfocado nítido, lo demás borroso), nunca un corte. **«Señalar»** pone etiquetas finas
