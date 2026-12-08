@@ -1,0 +1,59 @@
+{
+  "id": "calorimetro-lata",
+  "nombre": "Calorímetro de lata con alimento",
+  "consultado": "2026-12-07",
+  "modelo_de_referencia": {
+    "fabricante": "montaje escolar (no hay modelo comercial)",
+    "modelo": "lata de refresco de 355 mL (estándar de 12 oz, cuerpo «211», tapa «202») colgada sobre un cacahuate clavado en una aguja sobre un corcho, con una pantalla de cartón alrededor",
+    "nota_marca": "La lata va sin etiqueta ni marca (arte propio); solo las medidas son de la lata real.",
+    "ficha_de_diseno": "docs/propuestas/calorimetro.md (carril B; decisión de Gato del 7 dic 2026: va este montaje)"
+  },
+  "niveles_de_evidencia": { "leido": "se abrió la ficha y la cita es textual (extraída por la herramienta de lectura)", "fragmento": "solo visto en el resumen del buscador: confirmar antes de publicar" },
+  "fuentes": {
+    "L1": { "nivel": "fragmento", "tipo": "fabricante", "titulo": "Crown, «12oz / 355ml Standard» (lata de bebida)", "url": "https://crowncork.com/beverage-packaging/products/beverage-cans/12oz-355ml-standard" },
+    "L2": { "nivel": "fragmento", "tipo": "fabricante de equipo para latas", "titulo": "Sencon, «2-piece DWI can dimensions» («211» es nominal: el cuerpo mide cerca de 66 mm)", "url": "https://www.sencon.com/en/support/techtips/Canmaking_dimensions_DWI.php" },
+    "P1": { "nivel": "fragmento", "tipo": "práctica universitaria", "titulo": "Kansas State University, «Calorimeter Lab» (cacahuate en una aguja clavada en un corcho; 100 mL de agua en la lata)", "url": "https://www.k-state.edu/fns/assets/course_3/quackery_or_not/appendices/APPENDIX%2014%20-%20Calorimeter%20Lab.doc" },
+    "P2": { "nivel": "fragmento", "tipo": "proveedor escolar", "titulo": "Flinn Scientific, calorimetría de alimentos con lata de refresco (unos 50 mL de agua; la muestra centrada bajo la lata; se anota la temperatura máxima)", "url": "https://www.flinnsci.com/api/library/Download/f1b0e8cf06624228b2fb45539e215b94" },
+    "P3": { "nivel": "fragmento", "tipo": "práctica escolar (Reino Unido)", "titulo": "RSC Education, «Energy content in foods» (aguja de disección; el alimento encendido a unos 1 cm del tubo; revisar alergias, p. ej. al cacahuate)", "url": "https://edu.rsc.org/experiments/energy-content-in-foods/397.article" },
+    "P4": { "nivel": "fragmento", "tipo": "hoja de práctica escolar", "titulo": "Anchorage School District, «Peanut lab» (el cacahuate a unos 4–5 cm del fondo de la lata)", "url": "https://apps.asdk12.org/staff/roach_wade/HOMEWORK/256759_peanutlab.pdf" },
+    "A1": { "nivel": "fragmento", "tipo": "artículo científico", "titulo": "Agronomy 11(9):1869 (2021): las variedades «runner» más sembradas en EUA de 1940 a 2000 pesan de 0.45 a 0.59 g por grano", "url": "https://www.mdpi.com/2073-4395/11/9/1869" },
+    "A2": { "nivel": "fragmento", "tipo": "base de datos (vía sitios que la copian)", "titulo": "USDA FoodData Central 172430, «Peanuts, all types, raw»: 567 kcal por 100 g", "url": "https://getfoodfacts.com/food/peanuts-all-types-raw-172430" }
+  },
+  "especificaciones": {
+    "lata_diametro_mm": { "valor": 66, "fuente": "L1, L2", "cita": "Imperial Diameter 211, Metric Diameter 66mm", "nota": "«211» = 2 11/16 in es el nombre de la medida, no el diámetro real (L2)" },
+    "lata_altura_mm": { "valor": 122.22, "fuente": "L1", "cita": "Metric Height 122.22 mm (imperial 413)" },
+    "lata_capacidad_mL": { "valor": 355, "fuente": "L1", "cita": "12oz / 355ml" },
+    "montaje": { "valor": "el alimento se clava en una aguja metida en un corcho y se enciende debajo de la lata con agua", "fuente": "P1, P3", "cita": "P1: aguja clavada en un corcho; P3: «mounted needle»" },
+    "agua_en_la_lata_mL": { "valor": "50 a 100 (cada práctica usa una cantidad; lo que importa es medirla)", "fuente": "P1, P2", "cita": "P1: 100 mL; P2: «about 50 mL of tap water»" },
+    "distancia_muestra_lata": { "valor": "de 1 a 5 cm según la práctica; siempre la misma para comparar alimentos", "fuente": "P3, P4", "cita": "P3: «about 1 cm below»; P4: «4 – 5 cm from the bottom of the soda can»" },
+    "lectura": { "valor": "se anota la temperatura más alta del agua, cuando el alimento ya se apagó", "fuente": "P2", "cita": "record the maximum water temperature once the food stops burning" },
+    "limitacion": { "valor": "la energía medida sale de menos: no todo el calor llega al agua", "fuente": "P1", "cita": "all of the heat given off by burning the peanut is absorbed by the water (not really true)" },
+    "masa_de_un_cacahuate_g": { "valor": "0.45 a 0.59", "fuente": "A1", "cita": "each of the most widely grown runner market type cultivars … 0.45 to 0.59 g per kernel" },
+    "energia_del_cacahuate_kcal_por_100_g": { "valor": 567, "fuente": "A2", "nota": "otras versiones de la misma base dan 551 o 588 (factores de Atwater): usar la etiqueta del paquete real" },
+    "alergias": { "valor": "preguntar antes de usar cacahuate o nuez", "fuente": "P3", "cita": "check in advance for common allergy problems, eg peanuts" }
+  },
+  "partes": [
+    { "id": "calorimetro_lata_lata", "es": "Lata de refresco de 355 mL, sin etiqueta, abierta, con la lengüeta levantada para colgarla" },
+    { "id": "calorimetro_lata_liquido", "es": "Agua (interior completo; la página lo recorta al nivel)" },
+    { "id": "calorimetro_lata_corcho", "es": "Corcho que sirve de base al portamuestras" },
+    { "id": "calorimetro_lata_aguja", "es": "Aguja clavada en el corcho" },
+    { "id": "calorimetro_lata_cacahuate", "es": "Cacahuate pelado, clavado en la punta de la aguja" },
+    { "id": "calorimetro_lata_nuez", "es": "Trozo de nuez (la otra muestra), en la mesa" },
+    { "id": "calorimetro_lata_pantalla", "es": "Pantalla de cartón contra corrientes de aire, con una puerta abajo para meter la muestra" }
+  ],
+  "modelo_3d": {
+    "nota": "«dato» = de la fuente; «estimado» = elegido para el modelo; «deducido» = calculado por el script.",
+    "lata_m": { "valor": [0.066, 0.12222], "tipo": "dato (fragmento)", "nota": "diámetro del cuerpo y altura" },
+    "lata_tapa_diametro_m": { "valor": 0.0535, "tipo": "estimado", "nota": "tapa «202» (2 2/16 in, nominal); el cuello baja del cuerpo a la tapa" },
+    "lata_lamina_m": { "valor": 0.0004, "tipo": "estimado", "nota": "la real mide décimas de milímetro; se engruesa para que se vea en el cel" },
+    "lata_domo_m": { "valor": 0.010, "tipo": "estimado", "nota": "fondo abombado hacia adentro sobre un anillo de apoyo" },
+    "boca": { "valor": "sector de la tapa de 12 a 22 mm del centro y ± 26°, hacia el frente (−y)", "tipo": "estimado" },
+    "corcho_m": { "valor": [0.030, 0.025, 0.025], "tipo": "estimado", "nota": "diámetro abajo, diámetro arriba y alto: un tapón del número 9, parado sobre su lado ancho" },
+    "aguja_m": { "valor": [0.0009, 0.050], "tipo": "estimado", "nota": "diámetro y largo; 15 mm dentro del corcho" },
+    "cacahuate_m": { "valor": [0.015, 0.0084, 0.008], "tipo": "estimado", "nota": "elipsoide; su volumen (≈ 0.53 cm³) da unos 0.5 g, dentro del rango de A1" },
+    "nuez_m": { "valor": [0.022, 0.016, 0.010], "tipo": "estimado" },
+    "pantalla_m": { "valor": [0.110, 0.110, 0.002], "tipo": "estimado", "nota": "diámetro, alto y grosor del cartón; puerta de 60° y 55 mm de alto al frente" },
+    "distancia_cacahuate_lata_m": { "valor": 0.030, "tipo": "estimado", "nota": "entre los 1 cm de P3 y los 4–5 cm de P4" },
+    "origen": { "valor": "centro de la base del corcho en la mesa; la lata, colgada sobre él (su nodo tiene el origen en el centro de su fondo)", "tipo": "convención" }
+  }
+}

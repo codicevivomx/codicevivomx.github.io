@@ -38,6 +38,7 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
 | Espectroscopio escolar | tubo de cartón, rendija de 0.2 mm, rejilla de 600 líneas/mm | dos guías abiertas leídas (rendija); rejilla del Eisco PH0595 | 54 KB | 8 |
 | Multímetro digital | Steren MUL-005 (disposición) y DT830 (tamaño 139 × 78 × 40 mm) | manuales leídos; posición de perilla y bornes, de la foto | 42 KB | 10 |
 | Circuito sencillo | pila E91, portapilas Keystone 2462, foco #14, interruptor PASCO EM-8815, caimanes Adafruit 1008 | fichas leídas; formas finas estimadas; electrodos de diseño propio | 58 KB | 10 |
+| Calorímetro de lata con alimento | lata de refresco de 355 mL (Crown 12 oz), corcho con aguja, cacahuate, nuez, pantalla de cartón | lata y prácticas (K-State, Flinn, RSC) en fragmento; corcho, aguja y pantalla estimados | 52 KB | 7 |
 - **Por pieza:** `plantilla/modelos/<id>/` trae `datos.json` (investigación, cada dato con fuente y nivel de evidencia),
   `fuentes/<id>.py`, `<id>.glb`, `portada.webp` y `capturas/`; `plantilla/datos-instrumentos/<id>.json` trae los datos
   del estándar (§1–§10) y los movimientos. En todas, ninguna pieza atraviesa a otra (prueba de choques en cada script).
