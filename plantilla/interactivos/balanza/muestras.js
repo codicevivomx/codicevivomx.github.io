@@ -38,9 +38,19 @@ function piedra() {
   const g = new THREE.Group(); g.add(m);
   return g;
 }
-function sal() {                                    // un montón de sal
-  const g = new THREE.Group();
-  g.add(malla(torno([[0, 0.011], [0.006, 0.0095], [0.014, 0.005], [0.02, 0.0012], [0.022, 0]], 28), M.sal(), 0.0005));
+// vidrio de reloj de 75 mm: casquete de flecha 8 mm; alto de su cara a la distancia r del centro
+const VR = { R: 0.0375, f: 0.008 };
+VR.rc = (VR.R * VR.R + VR.f * VR.f) / (2 * VR.f);
+const altoVidrio = (r) => VR.rc - Math.sqrt(VR.rc * VR.rc - r * r);
+function sal() {                                    // un montón de sal: en plano y, dentro del vidrio, con la base curva
+  const g = new THREE.Group(), cima = [[0, 0.011], [0.006, 0.0095], [0.014, 0.005], [0.02, 0.0012], [0.022, 0]];
+  const plano = malla(torno(cima, 28), M.sal(), 0.0005);
+  const curva = cima.map(([r, y]) => [r, y + altoVidrio(r)]);
+  for (const r of [0.018, 0.013, 0.008, 0.004, 0]) curva.push([r, altoVidrio(r)]);   // la base sigue la cara del vidrio
+  const enVidrio = malla(torno(curva, 28), M.sal(), 0.0005);
+  enVidrio.visible = false;
+  g.add(plano, enVidrio);
+  g.userData.formas = { plano, enVidrio };
   return g;
 }
 function crisol() {                                 // crisol de porcelana recién calentado: el fondo todavía al rojo
@@ -60,14 +70,14 @@ function botella() {                                // botella de 1 L llena
   return g;
 }
 function vidrioDeReloj() {                          // vidrio de reloj de 75 mm: casquete delgado
-  const R = 0.0375, f = 0.008, rc = (R * R + f * f) / (2 * f), pts = [];
-  for (let k = 0; k <= 14; k++) { const r = R * k / 14; pts.push([r, rc - Math.sqrt(rc * rc - r * r)]); }
+  const { R, f } = VR, pts = [];
+  for (let k = 0; k <= 14; k++) { const r = R * k / 14; pts.push([r, altoVidrio(r)]); }
   const g = new THREE.Group(), m = new THREE.Mesh(torno(pts, 40), M.vidrio());
   m.renderOrder = 2;
-  const orilla = new THREE.Mesh(new THREE.TorusGeometry(R, 0.0007, 6, 48), M.plata());
+  const orilla = new THREE.Mesh(new THREE.TorusGeometry(R - 0.0007, 0.0007, 6, 48), M.plata());
   orilla.rotation.x = Math.PI / 2; orilla.position.y = f;
   g.add(m, orilla);
-  g.userData.fondo = 0.0012;                        // alto del centro del vidrio, donde descansa la muestra
+  g.userData.fondo = 0.0003;                        // holgura sobre la cara del vidrio, donde descansa la muestra
   return g;
 }
 
