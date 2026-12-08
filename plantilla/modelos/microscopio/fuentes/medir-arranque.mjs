@@ -5,7 +5,11 @@
 // su carpeta junto a microscopio-demo, su evento «<x>-listo» y su gancho de pruebas)
 import { gzipSync } from "node:zlib"; import { spawn } from "node:child_process"; import { createServer } from "node:http"; import { readFile, mkdtempSync } from "node:fs"; import { tmpdir } from "node:os"; import { join, extname, dirname } from "node:path"; import { fileURLToPath } from "node:url";
 const PAGINA = process.env.PAGINA || "microscopio-demo";
-const { evento, gancho } = { "microscopio-demo": { evento: "microscopio-listo", gancho: "__demo" }, estereoscopio: { evento: "estereo-listo", gancho: "__estereo" } }[PAGINA];
+// páginas conocidas; otra cualquiera con env EVENTO y GANCHO (por defecto «<pagina>-listo» y «__<pagina>»)
+const CONOCIDAS = { "microscopio-demo": { evento: "microscopio-listo", gancho: "__demo" }, estereoscopio: { evento: "estereo-listo", gancho: "__estereo" },
+  balanza: { evento: "balanza-listo", gancho: "__balanza" } };
+const { evento, gancho } = { evento: `${PAGINA}-listo`, gancho: `__${PAGINA}`, ...CONOCIDAS[PAGINA],
+  ...(process.env.EVENTO ? { evento: process.env.EVENTO } : {}), ...(process.env.GANCHO ? { gancho: process.env.GANCHO } : {}) };
 const DEMO = process.env.DEMO || join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos", PAGINA), N = +(process.argv[2] || 3);
 const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json", ".glb": "model/gltf-binary", ".woff2": "font/woff2" };
 const srv = createServer((q, r) => { const u = decodeURIComponent(q.url.split("?")[0]), f = join(DEMO, "..", u); readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } const gz = process.env.GZ && /.(html|js|css|json)$/.test(f); r.writeHead(200, { "Content-Type": T[extname(f)] || "application/octet-stream", ...(gz ? { "Content-Encoding": "gzip" } : {}) }); r.end(gz ? gzipSync(d) : d); }); }).listen(8779);

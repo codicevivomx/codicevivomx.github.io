@@ -91,6 +91,43 @@ export const sonar = {
     tono(t, { f: 3100, dur: 0.2, gan: 0.04 });
     tono(t + 0.05, { f: 4700, dur: 0.15, gan: 0.03 });
   },
+  // ---- balanza y recipientes (kit v2)
+  pesa() {                     // la pesa corrediza cae en su muesca: clic metálico corto y grave
+    if (!listo()) return; anotar("pesa");
+    const t = ctx.currentTime;
+    golpe(t, { f: 1500, q: 4, dur: 0.018, gan: 0.45 });
+    tono(t, { f: 620, dur: 0.05, gan: 0.14, forma: "triangle" });
+  },
+  tope(fuerza = 0.6) {         // el fiel (o un brazo) golpea su tope: golpe sordo
+    if (!listo()) return; anotar("tope");
+    const t = ctx.currentTime;
+    golpe(t, { f: 700, q: 1.2, dur: 0.04, gan: 0.25 + 0.35 * Math.min(1, fuerza), tipo: "lowpass" });
+    tono(t, { f: 140, dur: 0.07, gan: 0.2 * Math.min(1, fuerza) });
+  },
+  gota(alto = 0.5) {           // una gota que cae en líquido (alto: 0 grave/gorda, 1 aguda/chica)
+    if (!listo()) return; anotar("gota");
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), f = 900 + 900 * alto;
+    o.type = "sine";
+    o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 2.2, t + 0.05);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.connect(g).connect(maestro); o.start(t); o.stop(t + 0.09);
+  },
+  verter(fuerza = 0.5) {       // chorro que cae: un pedazo de ruido de agua (la página lo llama cada ~0.12 s mientras sale)
+    if (!listo()) return; anotar("verter");
+    const t = ctx.currentTime, k = Math.min(1, fuerza);
+    golpe(t, { f: 600 + 500 * k, q: 0.8, dur: 0.16, gan: 0.05 + 0.12 * k, tipo: "bandpass" });
+    if (Math.random() < 0.35) this.gota(0.2 + Math.random() * 0.5);
+  },
+  hervor() {                   // burbujas al evaporar (la página lo llama cada ~0.3 s mientras hierve)
+    if (!listo()) return; anotar("hervor");
+    const t = ctx.currentTime;
+    for (let k = 0; k < 3; k++) golpe(t + Math.random() * 0.25, { f: 300 + Math.random() * 500, q: 3, dur: 0.03, gan: 0.12, tipo: "bandpass" });
+  },
+  vertido() {                  // derrame en la mesa: salpicadura
+    if (!listo()) return; anotar("vertido");
+    const t = ctx.currentTime;
+    golpe(t, { f: 2200, q: 0.6, dur: 0.25, gan: 0.25, tipo: "highpass" });
+  },
 };
 
 // zumbido muy bajo del LED mientras está prendido (y el sonido activo)

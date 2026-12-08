@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Prueba del kit · líquidos</title>
+<script type="importmap">
+{ "imports": { "three": "/interactivos/microscopio-demo/vendor/three.module.min.js", "three/addons/": "/interactivos/microscopio-demo/vendor/addons/" } }
+</script>
+<style>html, body { margin: 0; background: #f4ecd8; } canvas { display: block; }</style>
+</head>
+<body>
+<script type="module">
+// Prueba de kit/liquido.js con los modelos del carril C (?c=<ruta a su plantilla/modelos/>, servida por probar-kit.mjs).
+// Deja en window.__r los resultados y en window.__listo true al terminar; probar-kit.mjs los revisa y toma capturas.
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { materialNPR, uSolVista } from "/interactivos/kit/npr.js";
+import { crearLiquido, verter, crearChorro, materialMancha, mojar, pasoMancha, crearGota, sedimentoAlFrente, solidoVisible } from "/interactivos/kit/liquido.js";
+import { crearContenido, indiceSustancias, alturaPorVolumen, colorDePH } from "/interactivos/kit/mezcla.js";
+import { crearResorte, crearArrastre } from "/interactivos/kit/movimiento.js";
+
+const C = new URLSearchParams(location.search).get("c") || "/c/modelos/";
+const r = (window.__r = { casos: [] });
+const caso = (nombre, ok, detalle = "") => r.casos.push({ nombre, ok: !!ok, detalle: String(detalle) });
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(900, 600); renderer.setPixelRatio(1);
+document.body.append(renderer.domElement);
+const escena = new THREE.Scene(); escena.background = new THREE.Color("#f4ecd8");
+const camara = new THREE.PerspectiveCamera(30, 1.5, 0.01, 5);
+camara.position.set(0.12, 0.22, 0.6); camara.lookAt(0.1, 0.06, 0);
+const sol = new THREE.Vector3(0.4, 0.8, 0.45).normalize();
+const pintar = () => { uSolVista.value.copy(sol).transformDirection(camara.matrixWorldInverse); renderer.render(escena, camara); };
+
+const cargar = (url) => fetch(url).then((x) => x.arrayBuffer()).then((buf) => new Promise((ok, mal) =>
+  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(buf, "", (g) => ok(g.scene), mal)));
+const json = (url) => fetch(url).then((x) => x.json());
+function npr(raiz) { raiz.traverse((o) => { if (o.isMesh) { o.material = materialNPR(o.material); if (o.material.userData.renderOrder) o.renderOrder = o.material.userData.renderOrder; } }); }
+const nodo = (raiz, n) => raiz.getObjectByName(n);
+
+try {
+  const [vasoG, matrazG, S0, dVaso, dMatraz, tiras] = await Promise.all([cargar(`${C}vaso/vaso.glb`), cargar(`${C}matraz/matraz.glb`),
+    json(`${C}../datos-instrumentos/sustancias.json`), json(`${C}../datos-instrumentos/vaso.json`), json(`${C}../datos-instrumentos/matraz.json`),
+    json(`${C}../datos-instrumentos/tiras-ph.json`)]);
+  const S = indiceSustancias(S0);
+  npr(vasoG); npr(matrazG);
+  escena.add(vasoG, matrazG);
+  matrazG.position.set(0.2, 0, 0);
+  escena.updateMatrixWorld(true);
+
+  // 1 · volumen de la geometría contra la tabla del carril C, y nivel de la geometría contra la tabla
+  const cV = crearContenido(S, { sustancia: "agua_con_arena", mL: 150, gramos: { arena: 20 } });
+  const vaso = crearLiquido(nodo(vasoG, "vaso_liquido"), { contenido: cV, tabla: dVaso.contenido.nivel_por_volumen.tabla });
+  const tV = dVaso.contenido.nivel_por_volumen;
+  caso("vaso: volumen del interior ≈ al_borde_mL", Math.abs(vaso.total - tV.al_borde_mL) / tV.al_borde_mL < 0.04, `${vaso.total.toFixed(1)} mL vs ${tV.al_borde_mL}`);
+  for (const ml of [50, 150, 250]) {
+    const h = vaso.alturaDe(ml), t = alturaPorVolumen(tV.tabla, ml);
+    caso(`vaso: nivel de ${ml} mL ≈ tabla`, Math.abs(h - t) < 0.0015, `${(h * 1000).toFixed(2)} mm vs ${(t * 1000).toFixed(2)} mm`);
+  }
+  const cM = crearContenido(S);
+  const matraz = crearLiquido(nodo(matrazG, "matraz_liquido"), { contenido: cM, tabla: dMatraz.contenido.nivel_por_volumen.tabla });
+  const tM = dMatraz.contenido.nivel_por_volumen;
+  caso("matraz: volumen del interior ≈ al_borde_mL", Math.abs(matraz.total - tM.al_borde_mL) / tM.al_borde_mL < 0.04, `${matraz.total.toFixed(1)} mL vs ${tM.al_borde_mL}`);
+  for (const ml of [50, 200]) {
+    const h = matraz.alturaDe(ml) - matrazG.position.y, t = alturaPorVolumen(tM.tabla, ml);
+    caso(`matraz: nivel de ${ml} mL ≈ tabla (no parejo)`, Math.abs(h - t) < 0.002, `${(h * 1000).toFixed(2)} mm vs ${(t * 1000).toFixed(2)} mm`);
+  }
+  const arena = nodo(vasoG, "vaso_arena");
+  if (arena) { sedimentoAlFrente(arena); solidoVisible(arena, cV.sedimento() / 20); }
+  vaso.actualizar(true); matraz.actualizar(true);
+  pintar(); r.capturas = ["recto-agitado"]; await new Promise((ok) => (window.__seguir = ok));
+
+  // 2 · reposo: se aclara y aparece la arena
+  for (let i = 0; i < 30; i++) cV.paso(1);
+  if (arena) solidoVisible(arena, cV.sedimento() / 20);
+  vaso.actualizar(); pintar();
+  caso("reposo: turbidez baja", cV.apariencia().turbidez < 0.05, cV.apariencia().turbidez.toFixed(3));
+  r.capturas.push("reposado"); await new Promise((ok) => (window.__seguir = ok));
+
+  // 3 · inclinar: el volumen se conserva y sale por el pico al matraz (puesto bajo el pico)
+  const chorro = crearChorro(escena);
+  const inicial = cV.volumen + cM.volumen; let derrame = 0, cayo = 0;
+  vasoG.position.set(0.06, 0.14, 0);
+  let ang = 0;
+  let puesto = false, fijo = null;
+  for (let k = 0; k < 400; k++) {
+    ang = Math.min(ang + 0.4, 80);              // hasta 80°: decantar con cuidado (la arena se queda)
+    vasoG.rotation.z = -(ang * Math.PI) / 180;
+    escena.updateMatrixWorld(true);
+    if (fijo) {                                  // como en la mano: gira sobre el pico, que no se mueve
+      vaso.actualizar(true);
+      vasoG.position.add(fijo.clone().sub(vaso.pico)); escena.updateMatrixWorld(true); vaso.actualizar(true);
+    }
+    if (!puesto) {                               // el alumno pone el matraz donde empieza a caer el chorro
+      const x0 = verter(vaso, [], 0);
+      if (x0.fin) { matrazG.position.set(x0.fin.x, 0, x0.fin.z); escena.updateMatrixWorld(true); matraz.actualizar(true); puesto = true; fijo = vaso.pico.clone(); }
+    }
+    const x = verter(vaso, [matraz], 1 / 30, { chorro });
+    derrame += x.derrame; if (x.destino) cayo += x.salio;
+    if (k === 150) { pintar(); r.capturas.push("vertiendo"); await new Promise((ok) => (window.__seguir = ok)); }
+  }
+  const fin = cV.volumen + cM.volumen + derrame;
+  caso("verter: se conserva el volumen", Math.abs(fin - inicial) < 1e-6, `${inicial.toFixed(2)} → ${fin.toFixed(2)} (derrame ${derrame.toFixed(1)})`);
+  caso("verter: el chorro cayó en el matraz", cayo > 100, `${cayo.toFixed(1)} mL`);
+  caso("verter: la arena asentada se queda casi toda", cV.sedimento() > 15, `${cV.sedimento().toFixed(1)} g en el vaso`);
+  caso("verter: lo que llegó es agua", cM.identificar() === "agua" || cM.identificar() === "agua_con_arena", cM.identificar());
+
+  // 4 · nivel con el vaso inclinado (30°): el volumen bajo el plano sigue siendo el del contenido
+  vasoG.rotation.z = -0.5; escena.updateMatrixWorld(true);
+  const c2 = crearContenido(S, { sustancia: "agua", mL: 120 }); const v2 = crearLiquido(nodo(vasoG, "vaso_liquido"), { contenido: c2 });
+  caso("inclinado 29°: cabe menos que derecho", v2.capacidad() < v2.total - 20, `${v2.capacidad().toFixed(0)} de ${v2.total.toFixed(0)} mL`);
+
+  // 5 · tira de pH: el color avanza desde la gota
+  const mat = materialMancha(tiras.carta_de_colores.papel_seco);
+  mojar(mat, new THREE.Vector3(), colorDePH(2.9, tiras.carta_de_colores), { dur: 1.5 });
+  let t = 0; while (pasoMancha(mat, 0.1)) t += 0.1;
+  caso("mancha: termina en 1.5 s con el color del vinagre (3)", Math.abs(t - 1.5) < 0.15 && mat.uniforms.uMojado.value.getHexString().toUpperCase() === tiras.carta_de_colores.colores["3"], `${t.toFixed(1)} s`);
+
+  // 6 · gota: crece, cae y llega
+  const g = new THREE.Mesh(new THREE.SphereGeometry(0.002), new THREE.MeshBasicMaterial()); g.position.y = 0.1; escena.add(g);
+  let llego = 0; const gota = crearGota(g, { hasta: 0.02, ritmo: () => 0.5, alLlegar: () => llego++ });
+  for (let i = 0; i < 120; i++) gota.paso(1 / 60);
+  caso("gota: cae y se repite", llego >= 1, `${llego} gotas en 2 s`);
+
+  // 7 · resorte (fiel): oscila, se frena solo y golpea el tope si se pasa
+  let topes = 0;
+  const fiel = crearResorte({ frecuencia: 0.8, amortiguamiento: 0.18, min: -1, max: 1, alTope: () => topes++ });
+  fiel.objetivo = 0.4; let cruces = 0, antes = 0;
+  for (let i = 0; i < 60 * 12; i++) { fiel.paso(1 / 60); const s = Math.sign(fiel.x - 0.4); if (s && antes && s !== antes) cruces++; if (s) antes = s; }
+  caso("resorte: oscila y se detiene en el objetivo", cruces >= 2 && fiel.quieto(), `${cruces} cruces, x = ${fiel.x.toFixed(3)}`);
+  fiel.objetivo = 3; for (let i = 0; i < 120; i++) fiel.paso(1 / 60);
+  caso("resorte: se queda en el tope y avisa", fiel.x === 1 && topes >= 1, `${topes} golpes`);
+
+  // 8 · arrastre: el matraz se toma con el dedo y se asienta en la zona
+  vasoG.visible = false; chorro.ocultar(); matrazG.position.set(0.05, 0, 0); escena.updateMatrixWorld(true);
+  const zona = { id: "bajo_embudo", punto: new THREE.Vector3(0.18, 0, 0.02), radio: 0.03 };
+  let soltado = null;
+  const A = crearArrastre({ camara, lienzo: renderer.domElement, objetos: [{ id: "matraz", nodo: matrazG }], zonas: [zona], alSoltar: (o, z) => (soltado = z?.id || "nada") });
+  const pantalla = (v) => { const q = v.clone().project(camara), b = renderer.domElement.getBoundingClientRect(); return [b.left + (q.x + 1) / 2 * b.width, b.top + (1 - q.y) / 2 * b.height]; };
+  const ev = (tipo, [x, y]) => renderer.domElement.dispatchEvent(new PointerEvent(tipo, { clientX: x, clientY: y, pointerId: 1, bubbles: true, isPrimary: true }));
+  const desde = pantalla(new THREE.Vector3(0.05, 0.05, 0)), hasta = pantalla(new THREE.Vector3(0.17, 0.05, 0.02));
+  ev("pointerdown", desde);
+  const tomo = A.arrastrando();
+  for (let i = 1; i <= 8; i++) ev("pointermove", [desde[0] + (hasta[0] - desde[0]) * i / 8, desde[1] + (hasta[1] - desde[1]) * i / 8]);
+  ev("pointerup", hasta);
+  caso("arrastre: toma, mueve y asienta en la zona", tomo && soltado === "bajo_embudo" && matrazG.position.distanceTo(zona.punto) < 1e-6, `${soltado} ${matrazG.position.toArray().map((x) => x.toFixed(3))}`);
+  pintar(); r.capturas.push("arrastre"); await new Promise((ok) => (window.__seguir = ok));
+} catch (e) { caso("sin errores", false, e.stack || e); }
+window.__listo = true;
+</script>
+</body>
+</html>

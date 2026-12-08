@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Prueba del kit · Guíame y prueba</title>
+</head>
+<body>
+<div id="pasos"><p id="paso-num"></p><p id="paso-texto"></p><div id="paso-acciones"></div><ol id="pasos-lista"></ol>
+  <span id="pasos-barra-txt"></span><span id="pasos-relleno"></span><span id="pasos-pastilla"></span></div>
+<div id="prueba" hidden><div id="prueba-cuerpo"></div><button id="prueba-cerrar">×</button></div>
+<p id="reto-reloj" hidden></p>
+<script type="module">
+// Prueba de guiame.js (respuesta escrita, orden_guiame, arranque), prueba.js (varios retos, revisar, barajar) y
+// evidencia.js (anotar, vigilarErrores) con un archivo de datos chico. probar-kit.mjs revisa window.__r.
+import { leerDatos } from "/interactivos/kit/datos.js";
+import { crearGuiame } from "/interactivos/kit/guiame.js";
+import { crearPrueba, retoDeDatos } from "/interactivos/kit/prueba.js";
+import { crearSesion, vigilarErrores } from "/interactivos/kit/evidencia.js";
+
+const r = (window.__r = { casos: [] });
+const caso = (nombre, ok, detalle = "") => r.casos.push({ nombre, ok: !!ok, detalle: String(detalle) });
+const $ = (id) => document.getElementById(id);
+try {
+  const D = {
+    id: "x", nombre: "Balanza de prueba", modelo: {}, partes: [], controles: [], resultado: {},
+    variables: [{ id: "carga", inicial: 0 }, { id: "lectura", inicial: 0 }, { id: "respuesta", inicial: 0 }, { id: "respondio", inicial: false }, { id: "cero", inicial: 0 }],
+    derivadas: [{ id: "en_cero", formula: "abs(carga − lectura) <= 0.05" }],
+    guia: [{ id: "poner", texto: "Pon el objeto.", se_cumple: "carga > 0" },
+      { id: "leer", texto: "Suma los brazos.", se_cumple: "respondio y respuesta == lectura (± 0.1 g)", pide_respuesta: true }],
+    cuidado: { antes: [{ id: "ajustar", texto: "Ajusta el cero.", se_cumple: "cero == 0" }], despues: [{ id: "quitar", texto: "Quita el objeto.", se_cumple: "carga == 0" }] },
+    orden_guiame: ["ajustar", "poner", "leer", "quitar"], arranque_guia: { cero: 0.4, nota: "desajustada" },
+    errores: [{ id: "sin_cero", cuando: "carga > 0 y abs(cero) > 0.05", etiqueta: "Sin cero" }, { id: "rara", cuando: "cosa rara y", etiqueta: "Mal escrita" }],
+    prueba: { preguntas: [{ pregunta: "¿2+2?", opciones: ["3", "4", "5", "6"], correcta: 1, porque: "Suma." }],
+      retos: [{ id: "a", titulo: "Reto A", texto: "Pesa 35.", tiempo_s: 60, arranque: { cero: 0 }, condiciones: [{ texto: "Respuesta de 35 g", se_cumple: "respuesta == 35 (± 0.1 g)" }] },
+        { id: "b", titulo: "Reto B", texto: "Pesa 12.", tiempo_s: 60, arranque: { cero: 0.8 }, condiciones: [{ texto: "Ajustar el cero", se_cumple: "cero == 0" }, "Sin tirar nada"] }] },
+  };
+  const L = leerDatos(D);
+  caso("datos: orden_guiame intercala cuidado y guía", L.guiame.map((p) => p.id).join() === "ajustar,poner,leer,quitar", L.guiame.map((p) => p.id));
+  caso("datos: arranque_guia sin nota", JSON.stringify(L.arranqueGuia) === '{"cero":0.4}', JSON.stringify(L.arranqueGuia));
+  caso("datos: errores compilados", typeof L.errores[0].f === "function" && L.errores[1].f === null, L.sinEntender.join(" | "));
+  caso("datos: retos compilados (y la de texto queda manual)", typeof L.retos[0].condiciones[0].f === "function" && L.retos[1].condiciones[1].manual, "");
+  caso("datos: pide_respuesta con unidad de la tolerancia", L.guiame[2].pide?.unidad === "g" && L.guiame[2].pide.variable === "respuesta", JSON.stringify(L.guiame[2].pide));
+
+  // Guíame con respuesta escrita
+  const E = { ...L.inicial };
+  const sesion = crearSesion("kit-prueba-v1", L.resumenErrores.map(([id]) => id)); sesion.reiniciar();
+  const G = crearGuiame({ pasos: L.guiame, sesion, listo: "Listo", arranque: L.arranqueGuia, aplicar: (a) => Object.assign(E, a),
+    responder: (v, x) => { E[v] = x; E.respondio = true; return Math.abs(x - E.lectura) <= 0.1 + 1e-9 ? true : "No coincide con los brazos."; } });
+  G.llenarLista(); G.reiniciar(true);
+  caso("guíame: aplica el arranque", E.cero === 0.4, E.cero);
+  E.cero = 0; G.evaluar(E); E.carga = 35.1; E.lectura = 35.1; G.evaluar(E);
+  const form = $("paso-acciones").querySelector("form.kit-respuesta");
+  caso("guíame: el paso «leer» muestra el campo", !!form && G.G.paso === 2, G.G.paso);
+  const inp = form.querySelector("input"), enviar = () => form.dispatchEvent(new Event("submit", { cancelable: true }));
+  inp.value = "abc"; enviar();
+  caso("guíame: texto sin número avisa", !form.querySelector(".kit-respuesta-nota").hidden, form.querySelector(".kit-respuesta-nota").textContent);
+  inp.value = "33,0"; enviar(); G.evaluar(E);
+  caso("guíame: respuesta mal no avanza y dice por qué", G.G.paso === 2 && /No coincide/.test(form.querySelector(".kit-respuesta-nota").textContent), E.respuesta);
+  inp.value = "35 g"; enviar(); G.evaluar(E);
+  caso("guíame: 35 con lectura 35.1 (± 0.1) avanza", G.G.paso === 3, `${E.respuesta} · paso ${G.G.paso}`);
+
+  // errores vigilados (una vez por situación)
+  const vistos = [];
+  const V = vigilarErrores(L.errores, { sesion, alEntrar: (e) => vistos.push(e.id) });
+  E.cero = 0.5; V.revisar(E); V.revisar(E); E.cero = 0; V.revisar(E); E.cero = 0.5; V.revisar(E);
+  caso("errores: se cuentan una vez por situación", vistos.length === 2 && sesion.datos().errores.sin_cero === 2, JSON.stringify(sesion.datos().errores));
+  sesion.anotar("respuestas", { dif: -0.1 });
+  caso("evidencia: anotar guarda datos propios", JSON.parse(localStorage.getItem("kit-prueba-v1")).respuestas?.length === 1, "");
+
+  // prueba con dos retos que se turnan
+  const empezados = [];
+  const P = crearPrueba({ preguntas: L.preguntas, sesion, perfecto: "¡Bien!", repaso: "Repasa.", barajar: true, aplicar: (a) => Object.assign(E, a),
+    retos: L.retos.map((x) => retoDeDatos(x, { empezar: (rt) => empezados.push(rt.id), bien: "Logrado." })) });
+  let orden = new Set();
+  for (let i = 0; i < 12; i++) { P.abrir(true); orden.add([...document.querySelectorAll(".prueba-op")].map((b) => b.dataset.k).join("")); }
+  caso("prueba: barajar cambia el orden y data-k sigue siendo el índice", orden.size > 1, [...orden].join(" "));
+  document.querySelector('.prueba-op[data-k="1"]').click();
+  caso("prueba: la correcta se marca por data-k", document.querySelector('.prueba-op[data-k="1"]').dataset.estado === "bien", "");
+  P.mostrarReto();
+  caso("prueba: «Reto 1 de 2» y «Otro reto»", /Reto 1 de 2/.test($("prueba-cuerpo").textContent) && /Otro reto/.test($("prueba-cuerpo").textContent), $("prueba-cuerpo").textContent.slice(0, 80));
+  [...$("prueba-cuerpo").querySelectorAll("button")].find((b) => b.textContent.startsWith("Empezar")).click();
+  caso("prueba: el reto aplica su arranque y empieza", E.cero === 0 && empezados[0] === "a" && P.reto.activo, `${E.cero} ${empezados}`);
+  E.respuesta = 34; caso("prueba: revisar sin final sigue", P.revisar(E) === null && P.reto.activo, "");
+  E.respuesta = 35.1; caso("prueba: revisar logra", P.revisar(E) === true, "");
+  const sig = [...$("prueba-cuerpo").querySelectorAll("button")].find((b) => b.textContent === "Siguiente reto");
+  caso("prueba: al lograr ofrece el siguiente reto", !!sig, $("prueba-cuerpo").textContent.slice(0, 80));
+  sig.click(); [...$("prueba-cuerpo").querySelectorAll("button")].find((b) => b.textContent.startsWith("Empezar")).click();
+  caso("prueba: el segundo reto pone su arranque", E.cero === 0.8 && empezados[1] === "b", E.cero);
+  caso("prueba: final con falta → «Faltó: ajustar el cero.»", P.revisar(E, { final: true }) === false && /Faltó: ajustar el cero/.test($("prueba-cuerpo").textContent), $("prueba-cuerpo").textContent.slice(0, 60));
+  caso("evidencia: el reto guarda su id", sesion.datos().retos.map((x) => x.reto).join() === "a,b", JSON.stringify(sesion.datos().retos));
+} catch (e) { caso("sin errores", false, e.stack || e); }
+window.__listo = true;
+</script>
+</body>
+</html>
