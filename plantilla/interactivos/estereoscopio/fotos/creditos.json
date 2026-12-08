@@ -10,12 +10,12 @@
       "fuente": "https://commons.wikimedia.org/wiki/File:Ant,-back_2012-07-26-16.01.47-ZS-PMax_(7678829942).jpg",
       "original_px": "4434×3413",
       "aumento_pantalla": "20× y 40× (a escala estimada: la obrera mide ≈ 8 mm)",
-      "cambios": "de una copia de 1920 px: girada 22.7° para dejarla horizontal, recortada y el fondo negro vuelto transparente para verla sobre la placa; WebP de 1450 px",
+      "cambios": "en el campo va solo en mosaico (mosaicos/hormiga; ver mosaico_px); ya no hay webp suelto",
       "nota_pantalla": "Ejemplar de colección fotografiado con varias capas de enfoque juntas: en el estereoscópico solo una parte queda nítida a la vez.",
       "ancho_mm": 9.9,
       "escala": "estimada: el largo del cuerpo (1171 px) se toma como 8 mm; la foto no trae barra de escala",
       "mosaico": "mosaicos/hormiga",
-      "mosaico_px": "1450×970, de una copia de 1920 px (Commons no dejó bajar el original de 4434 px): girada −22.7°, recortada 1450×970 desde x 640, y 570, fondo negro transparente"
+      "mosaico_px": "3348×2240, del original (4434×3413): girada −22.7°, recortada desde x 1478, y 1316, fondo negro transparente"
     },
     "chia-campo": {
       "titulo": "Semillas de chía (Salvia hispanica)",
@@ -25,7 +25,7 @@
       "url_licencia": "https://creativecommons.org/licenses/by/4.0",
       "fuente": "https://commons.wikimedia.org/wiki/File:Salvia_hispanica_seeds_macro.png",
       "aumento_pantalla": "20× y 40× (a escala: cada semilla mide ≈ 2 mm)",
-      "cambios": "convertida a WebP de 2400 px de ancho; fuera de la orilla se continúa en espejo",
+      "cambios": "en el campo va solo en mosaico (mosaicos/chia; ver mosaico_px); ya no hay webp suelto",
       "ancho_mm": 23,
       "escala": "estimada: cada semilla mide ≈ 2 mm",
       "mosaico": "mosaicos/chia",
@@ -41,7 +41,7 @@
       "ancho_mm": 4.93,
       "escala": "barra de 2 mm del autor (1077 px)",
       "aumento_pantalla": "40× (el cuadro mide 4.9 mm; el campo a 40×, 5 mm)",
-      "cambios": "recortada la barra de escala del autor y convertida a WebP de 1500 px de ancho (misma licencia CC BY-SA 4.0)",
+      "cambios": "en el campo va solo en mosaico (mosaicos/hoja; ver mosaico_px); ya no hay webp suelto",
       "nota_pantalla": "Es un trocito de hoja de 4.9 mm de ancho: a 20× lo ves entero sobre la placa.",
       "mosaico": "mosaicos/hoja",
       "mosaico_px": "2650×1614, del original sin la barra de escala (2650×1614)"
@@ -56,7 +56,7 @@
       "ancho_mm": 60,
       "escala": "estimada por la separación entre areolas (verificar con una penca)",
       "aumento_pantalla": "20× y 40× (escala estimada: ≈ 6 cm de ancho)",
-      "cambios": "convertida a WebP de 2600 px de ancho; fuera de la orilla se continúa en espejo (misma licencia CC BY-SA 3.0)",
+      "cambios": "en el campo va solo en mosaico (mosaicos/nopal; ver mosaico_px); ya no hay webp suelto",
       "mosaico": "mosaicos/nopal",
       "mosaico_px": "3264×2448, del original, completo"
     },

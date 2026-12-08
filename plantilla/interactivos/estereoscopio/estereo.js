@@ -653,7 +653,7 @@ async function abrirFoto(v = true) {
   const claves = Object.keys(FOTO.lista).filter((k) => k.startsWith(E.muestra + "-")).sort((a, b) => b.endsWith("-campo") - a.endsWith("-campo"));
   if (!claves.length) { $("foto-pie").textContent = "Todavía no hay foto real de esta muestra."; $("foto-img").removeAttribute("src"); return; }
   const k = claves[FOTO.i % claves.length], f = FOTO.lista[k];
-  $("foto-img").src = `fotos/${k}.webp`; $("foto-img").alt = f.titulo;
+  $("foto-img").src = f.mosaico ? `fotos/${f.mosaico}/vista.webp` : `fotos/${k}.webp`; $("foto-img").alt = f.titulo;   // la del campo: la vista de su mosaico
   $("foto-pie").textContent = `${f.titulo} · ${f.aumento_pantalla}`;
   $("foto-nota").hidden = !f.nota_pantalla; $("foto-nota").textContent = f.nota_pantalla || "";
   $("foto-otra").hidden = claves.length < 2; $("foto-otra").textContent = `Otra foto (${(FOTO.i % claves.length) + 1}/${claves.length})`;

@@ -5,14 +5,26 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `demo/microscopio`
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-infografias`
 - **Archivos que posee:** `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001
-- **Encargo actual:** Kit v3 ✔ «que un alumno nuevo lo use sin ayuda» (7 dic; PR de `demo/microscopio` a `main`). Antes: kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
+- **Encargo actual:** Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
 - **Estado:** kit v3 en `plantilla/interactivos/kit/`: cámara que no se pierde (`camara.js`), flecha sobre la pieza (`senal.js`), recorrido inicial (`bienvenida.js`), sonidos reales CC0 (`sonidos/`), estilo A público (B con `?estilo=b`), botones con texto. Pasos de Guíame de los 4 instrumentos reescritos con palabras del objeto. Estereoscópico: oculares con el 3D abajo y fotos reales explorables. Receta y «prueba del alumno nuevo» en el estándar
-- **Pruebas (7 dic):** microscopio, estereoscópico, balanza, termómetro, `probar-kit.mjs` y `probar-camara.mjs` (nuevo; un navegador por instrumento, puerto 8011)
+- **Pruebas (8 dic):** microscopio, estereoscópico, balanza, termómetro, `probar-kit.mjs`, `probar-camara.mjs`, `probar-cerca.mjs` y `probar-sonido.mjs` (un navegador por instrumento, puerto 8011)
 - **Aviso al carril C:** A cambió los textos de Guíame en `balanza.json` y `termometro.json` (página y `datos-instrumentos/`, idénticos), agregó el kit v3 a `balanza.js` y `termometro.js` (cámara, flecha, bienvenida, sonidos; tocar los brazos o el termómetro abre la lectura de cerca) y subió el tope de tiempo por cuadro del termómetro de 50 a 100 ms. Las 21 piezas restantes deben pasar la «prueba del alumno nuevo»
 - **Pedidos al núcleo:** — (hecho 7 dic: `npr.js`, `sonido.js`, `tema.css`, `tema.js` y `demo.css` viven en `kit/`)
 - **Pedido al carril B:** cambiar en `plantilla/biblioteca/direcciones/giro.js` el import a `../../interactivos/kit/npr.js`; luego se borra el reenvío `microscopio-demo/npr.js` (la línea de `tema.css` de `respaldo-oscuro/index.html` ya la cambió A, con OK de Gato)
 - **Pedido al carril C (kit v2):** ✔ `acido_neto_mol_L` ya está en `sustancias.json` y `mezcla.js` lo usa (8 dic); falta en amoniaco, leche y refresco (sin él cuentan como fuertes). La balanza puede pasar a `L.guiame`, `vigilarErrores`, `responder` de Guíame y `retos` + `revisar` (receta en el estándar, «Kit v2»)
 - **Pedido al carril C (antes):** 30 de 73 pasos están en texto libre y el kit no los evalúa (lista: `leerDatos(d).sinEntender`); volverlos variables o escribirlos con la gramática de `docs/estandar-instrumentos.md` («Condiciones que entiende el kit»)
+
+## Notas para retomar — A (correcciones del 8 dic)
+
+- **Regla de muestras** (estándar §5): fotos que no pasaron y su reemplazo en `retiradas` de cada `fotos/creditos.json`.
+  Microscopio: maguey morado (`laminillas/maguey.js`, dibujo en `celulas2.js`) en lugar del nopal; queda en
+  `celulas2.js` el dibujo del nopal sin usar (registrado en `DIBUJO2`; `cargarDibujo` salta las laminillas que no están en
+  `MUESTRAS`). Estereoscópico: hormiga del USGS (especie sin identificar; largo estimado 8 mm, sin barra de escala).
+- **Mosaicos**: `node plantilla/modelos/kit-instrumentos/fuentes/hacer-mosaico.mjs <original> <carpeta> [--girar] [--recorte] [--alfa=negro]`;
+  recortes usados anotados en `mosaico_px` de los créditos. Commons a veces bloquea los originales (429): reintentar
+  más tarde; las miniaturas estándar (960, 1280, 1920 px) sí bajan.
+- **Sonido**: `kit/sonido.js` crea solo el panel de volumen junto a `#b-sonido`; tocar «Sonido» con sonido abre el
+  panel (no apaga); «Silenciar» apaga.
 
 ## Notas para retomar — A (kit v2, 7 dic)
 

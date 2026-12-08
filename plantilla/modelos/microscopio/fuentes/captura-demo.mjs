@@ -443,7 +443,8 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
     cargada: document.getElementById("foto-lienzo").dataset.listo === "1" || document.getElementById("foto-img").naturalWidth > 0, foco: document.activeElement?.id,
     kb: Math.round(performance.getEntriesByType("resource").filter((e) => e.name.includes("/mosaicos/")).reduce((s, e) => s + (e.transferSize || e.encodedBodySize || 0), 0) / 1024) })`;
   await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=0"); await w(800);
-  await tocarEl("#o-verfoto"); await w(1200);
+  await tocarEl("#o-verfoto"); await w(600);
+  for (let i = 0; i < 20 && !(await evalua('document.getElementById("foto-lienzo").dataset.listo === "1"')); i++) await w(200);   // el mosaico llega por red
   let t1 = JSON.parse(await evalua(tarjeta));
   res.push({ prueba: "foto real: cebolla 4× abre la tarjeta con crédito y nota", ...t1, ok: t1.boton && t1.abierta && t1.titulo === "Así se ve en la vida real" && t1.enlaces === 2 && t1.cargada
     && t1.mosaico && t1.img === null && t1.kb < 150 && t1.nota === "Teñida con otro colorante (rosa). Con lugol, como en el dibujo, se ve amarillo-café." && t1.foco === "foto-cerrar" });
