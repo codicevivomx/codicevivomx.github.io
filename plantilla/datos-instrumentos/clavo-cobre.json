@@ -1,0 +1,174 @@
+{
+  "esquema": 1,
+  "id": "clavo-cobre",
+  "nombre": "El clavo y el cobre",
+  "nombre_corto": "Clavo y cobre",
+  "que_mide": "No mide: muestra una reacción redox. El hierro del clavo pasa a la disolución y el cobre sale de ella y lo cubre.",
+  "modelo": {
+    "glb": "../modelos/clavo-cobre/clavo-cobre.glb",
+    "portada": "../modelos/clavo-cobre/portada.webp",
+    "raiz": "clavo_cobre",
+    "prefijo": "clavo_cobre_",
+    "investigacion": "../modelos/clavo-cobre/datos.json",
+    "referencia": "tubo de ensayo de 18 × 150 mm con borde (PYREX 9800-18, 27 mL), clavo común de 2 in, gradilla de 5 lugares (diseño propio), lija (sin marca)",
+    "colocacion": "el eje del tubo es x = z = 0 en three.js; la base de la gradilla en y = 0 y el fondo del tubo en y = 0.0062. El clavo cuelga del tubo; óxido y cobre son capas hijas del clavo",
+    "ficha_de_diseno": "docs/propuestas/quimica-qui-12.md"
+  },
+
+  "contenido": {
+    "sustancias": "sustancias.json",
+    "inicial": null,
+    "liquido": { "nodo": "clavo_cobre_liquido", "como": "interior completo del tubo (hasta 3 mm bajo la boca): se recorta al nivel; el color sale de sulfato_de_cobre.color_por_concentracion.tubo según «concentracion»" },
+    "solidos": [
+      { "nodo": "clavo_cobre_oxido", "que": "capa de óxido del clavo sin lijar", "como": "visible mientras lijado sea falso" },
+      { "nodo": "clavo_cobre_cobre", "que": "capa de cobre sobre el clavo", "como": "opacidad = cobre_formado_g / 0.1 (topada en 1): a la décima de gramo ya se ve toda café rojiza; solo la parte bajo el nivel", "verificar": true },
+      { "nodo": "clavo_cobre_polvo", "que": "cobre que se desprende al fondo", "como": "aparece cuando cobre_formado_g > 0.2; scale = cobre_formado_g / 0.48", "verificar": true }
+    ],
+    "nivel_por_volumen": { "unidad": ["mL", "m, desde el origen del nodo clavo_cobre_tubo"], "tabla": [[0, 0.0012], [2, 0.01431], [5, 0.02998], [10, 0.05614], [15, 0.0823], [20, 0.10846], [25, 0.13462]], "al_borde_mL": 27.9 }
+  },
+
+  "sep": {
+    "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6 (SEP, 2024)",
+    "contenidos": [
+      { "id": "qui-12", "materia": "Química, 3.°", "pagina": 72, "texto": "Las reacciones de óxido-reducción (redox): identificación del número de oxidación y de agentes oxidantes y reductores.", "procesos": [1, 2, 3], "cubre": { "1": "en parte", "2": "sí", "3": "en parte" } }
+    ],
+    "nota": "de docs/propuestas/quimica-qui-12.md (propuesta pendiente de aprobación); textos completos en plantilla/biblioteca/curriculo.json"
+  },
+
+  "constantes": [
+    { "id": "masa_molar_sulfato", "valor": 249.7, "unidad": "g/mol", "nota": "CuSO₄·5H₂O, la sal azul que se pesa" },
+    { "id": "masa_molar_cobre", "valor": 63.55, "unidad": "g/mol" },
+    { "id": "cobre_maximo_g", "valor": 0.64, "unidad": "g", "nota": "todo el Cu²⁺ de 20 mL a 0.5 mol/L: 0.010 mol × 63.55 g/mol; el clavo (≈ 2.6 g de hierro) alcanza de sobra" }
+  ],
+
+  "fisica": {
+    "nota": "Lo que la página simula; el tiempo real se mide en el laboratorio de la escuela (la ficha lo pide).",
+    "reaccion": "Fe + Cu²⁺ → Fe²⁺ + Cu. Con el clavo lijado, concentracion baja como 0.5 · e^(−minutos / 90); sin lijar, 12 veces más lento",
+    "tiempo": "en la página, 1 s = 1 min; en el laboratorio el cobre se ve en minutos y el azul se aclara en horas",
+    "verificar": true
+  },
+
+  "variables": [
+    { "id": "revisado", "nombre": "Lentes y guantes puestos", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "sulfato_g", "nombre": "Sulfato de cobre pesado", "unidad": "g", "min": 0, "max": 10, "paso": 0.1, "inicial": 0, "lo_cambia": "la balanza (balanza.json)" },
+    { "id": "agua_mL", "nombre": "Agua medida con la probeta", "unidad": "mL", "min": 0, "max": 25, "paso": 1, "inicial": 0 },
+    { "id": "volumen", "nombre": "Disolución en el tubo", "unidad": "mL", "min": 0, "max": 25, "inicial": 0 },
+    { "id": "concentracion", "nombre": "Cobre disuelto (Cu²⁺)", "unidad": "mol/L", "min": 0, "max": 1, "inicial": 0, "lo_cambia": "al disolver: sulfato_g / 249.7 / (agua_mL / 1000); luego la reacción (ver «fisica»)" },
+    { "id": "lijado", "nombre": "El clavo está lijado", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "clavo_dentro", "nombre": "El clavo está en la disolución", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "minutos", "nombre": "Minutos desde que entró el clavo", "unidad": "min", "min": 0, "max": 600, "inicial": 0 },
+    { "id": "desechado", "nombre": "La disolución va al frasco de desechos de metales", "tipo": "estado", "valores": [false, true], "inicial": false }
+  ],
+  "derivadas": [
+    { "id": "cobre_formado_g", "unidad": "g", "formula": "max(0.5 - concentracion, 0) * volumen / 1000 * 63.55", "nota": "lo que salió de la disolución" },
+    { "id": "azul", "formula": "concentracion > 0.1", "nota": "por debajo de 0.1 mol/L el tubo ya se ve casi incoloro" },
+    { "id": "listo_para_meter", "formula": "volumen > 0 y lijado" }
+  ],
+
+  "partes": [
+    { "nodo": "clavo_cobre_tubo", "nombre": "Tubo de ensayo", "para_que": "Ahí ocurre la reacción con poca disolución.", "como": "Llénalo hasta la mitad y déjalo en la gradilla.", "error": "Sostenerlo con la mano todo el rato: se vuelca." },
+    { "nodo": "clavo_cobre_liquido", "nombre": "Sulfato de cobre", "para_que": "Disolución azul: el azul es el cobre disuelto (Cu²⁺).", "como": "Pesa la sal, mide el agua y disuélvela.", "error": "Tirarla al drenaje: es tóxica para los peces." },
+    { "nodo": "clavo_cobre_clavo", "nombre": "Clavo de hierro", "para_que": "El hierro cede electrones al cobre.", "como": "Líjalo y mételo con cuidado, sin dejarlo caer.", "error": "No lijarlo: el óxido frena la reacción." },
+    { "nodo": "clavo_cobre_cobre", "nombre": "Capa de cobre", "para_que": "Cobre que salió de la disolución: no es pintura.", "como": "Aparece café rojiza donde el clavo está bajo el líquido.", "error": "Decir que el clavo «se pintó»: el hierro se fue al agua." },
+    { "nodo": "clavo_cobre_polvo", "nombre": "Cobre en el fondo", "para_que": "Parte del cobre se desprende y se asienta.", "como": "Míralo al final: cuanto más se aclara el azul, más hay.", "error": "Confundirlo con suciedad del tubo." },
+    { "nodo": "clavo_cobre_gradilla", "nombre": "Gradilla", "para_que": "Mantiene el tubo parado mientras reacciona.", "como": "El tubo va en un agujero, hasta el fondo.", "error": "Dejar el tubo acostado en la mesa: se derrama." },
+    { "nodo": "clavo_cobre_lija", "nombre": "Lija", "para_que": "Quita el óxido del clavo para que el hierro quede expuesto.", "como": "Lija todo el clavo hasta que brille.", "error": "Lijar solo la punta: el resto casi no reacciona." }
+  ],
+
+  "controles": [
+    { "id": "lijar", "nodo": "clavo_cobre_lija", "variable": "lijado", "gesto": "frotar el clavo sobre la lija", "alternativo": "botón «Lijar»", "sonido": "lija" },
+    { "id": "servir", "nodo": "clavo_cobre_tubo", "variable": "volumen", "gesto": "verter la disolución desde el vaso", "alternativo": "botón «Servir 15 mL»", "sonido": "chorro corto" },
+    { "id": "meter", "nodo": "clavo_cobre_clavo", "variable": "clavo_dentro", "gesto": "arrastrar el clavo a la boca del tubo", "alternativo": "botón «Meter el clavo»", "sonido": "metal contra vidrio", "vibra_ms": 15 },
+    { "id": "tiempo", "nodo": "clavo_cobre_liquido", "variable": "minutos", "gesto": "mantener «Esperar» (1 s = 1 min)", "alternativo": "botones «+10 min» y «+1 h»" },
+    { "id": "desechar", "nodo": "clavo_cobre_tubo", "variable": "desechado", "gesto": "arrastrar el tubo al frasco de desechos", "alternativo": "botones «Frasco de desechos» y «Tarja»" }
+  ],
+
+  "movimientos": [
+    { "nodo": "clavo_cobre_clavo", "tipo": "colocar", "rango": "en la mesa, acostado; o dentro del tubo, recargado (su pose en el .glb: punta en el fondo, 8° de inclinación)", "nota": "al meterlo baja deslizándose por la pared" },
+    { "nodo": "clavo_cobre_liquido", "tipo": "recortar", "eje_three": "y (del mundo)", "rango": "plano de corte en nivel_por_volumen(volumen)", "topes": "0.0012 y 0.147 sobre el fondo del tubo" },
+    { "nodo": "clavo_cobre_cobre", "tipo": "aparecer", "rango": "opacidad de 0 a 1 con cobre_formado_g; recortado al nivel del líquido" },
+    { "nodo": "clavo_cobre_oxido", "tipo": "desaparecer", "rango": "opacidad de 1 a 0 mientras se lija" },
+    { "nodo": "clavo_cobre_tubo", "tipo": "sacar y meter", "eje_three": "y", "rango": "0 a 0.15 sobre la gradilla", "nota": "con el clavo y el líquido adentro" }
+  ],
+
+  "guia": [
+    { "id": "revisar", "texto": "Ponte lentes y guantes: el sulfato de cobre irrita la piel y los ojos.", "apunta": "clavo_cobre_tubo", "se_cumple": "revisado" },
+    { "id": "pesar", "texto": "Pesa 2.5 g de sulfato de cobre en la balanza.", "apunta": "clavo_cobre_liquido", "se_cumple": "sulfato_g entre 2.4 y 2.6" },
+    { "id": "agua", "texto": "Mide 20 mL de agua con la probeta y disuelve la sal.", "apunta": "clavo_cobre_liquido", "se_cumple": "agua_mL == 20" },
+    { "id": "servir", "texto": "Sirve unos 15 mL en el tubo, en la gradilla.", "apunta": "clavo_cobre_tubo", "se_cumple": "volumen entre 12 y 18" },
+    { "id": "lijar", "texto": "Lija todo el clavo hasta que brille.", "apunta": "clavo_cobre_lija", "se_cumple": "lijado" },
+    { "id": "predecir", "texto": "Antes de meterlo: ¿qué crees que le pasará al clavo?", "apunta": "clavo_cobre_clavo", "se_cumple": "respuesta == se_cubre o respuesta == nada o respuesta == se_disuelve", "pide_respuesta": true, "opciones": ["se_cubre", "nada", "se_disuelve"] },
+    { "id": "meter", "texto": "Mete el clavo despacio, sin dejarlo caer.", "apunta": "clavo_cobre_clavo", "se_cumple": "clavo_dentro" },
+    { "id": "observar", "texto": "Espera y observa el clavo y el color del líquido.", "apunta": "clavo_cobre_cobre", "se_cumple": "minutos >= 30" },
+    { "id": "hierro", "texto": "El hierro empezó en 0. ¿Qué número de oxidación tiene ya disuelto?", "apunta": "clavo_cobre_clavo", "se_cumple": "respuesta == 2", "pide_respuesta": true },
+    { "id": "cobre", "texto": "El cobre disuelto era +2. ¿Qué número tiene en la capa del clavo?", "apunta": "clavo_cobre_cobre", "se_cumple": "respuesta == 0", "pide_respuesta": true },
+    { "id": "agente", "texto": "¿Quién es el agente reductor (el que cede electrones)?", "apunta": "clavo_cobre_clavo", "se_cumple": "respuesta == hierro", "pide_respuesta": true, "opciones": ["hierro", "cobre"] },
+    { "id": "desechar", "texto": "Vacía la disolución al frasco de desechos de metales. Nunca a la tarja.", "apunta": "clavo_cobre_tubo", "se_cumple": "desechado" }
+  ],
+
+  "cuidado": {
+    "antes": [
+      { "texto": "Lentes y guantes puestos.", "se_cumple": "revisado" }
+    ],
+    "despues": [
+      { "texto": "La disolución va al frasco de desechos, no al drenaje.", "se_cumple": "desechado" },
+      { "texto": "Lava el tubo y lávate las manos.", "se_cumple": "desechado y no clavo_dentro" }
+    ],
+    "seguridad": [
+      "El sulfato de cobre irrita la piel y los ojos: lentes y guantes.",
+      "No se tira al drenaje: es tóxico para los seres del agua.",
+      "No te lleves las manos a la boca; lávatelas al terminar."
+    ]
+  },
+
+  "errores": [
+    { "id": "sin_lijar", "etiqueta": "Clavo sin lijar", "cuando": "clavo_dentro y no lijado", "consecuencia": "La capa de óxido frena la reacción: casi no cambia nada.", "se_corrige": "Sacarlo, lijarlo y volver a meterlo." },
+    { "id": "electrones_al_reves", "etiqueta": "Electrones al revés", "cuando": "en el tablero de electrones se pasan del cobre al hierro", "consecuencia": "Los números de oxidación no cuadran: la pieza marca la carga que sobra.", "se_corrige": "El hierro (0 → +2) cede; el cobre (+2 → 0) recibe." },
+    { "id": "se_pinto", "etiqueta": "«El clavo se pintó»", "cuando": "elige la explicación «el clavo se pintó de cobre»", "consecuencia": "La pieza muestra los átomos: el hierro pasa a la disolución y el cobre sale de ella.", "se_corrige": "Es una reacción, no una capa de pintura." },
+    { "id": "al_drenaje", "etiqueta": "Tirarlo al drenaje", "cuando": "se vacía el tubo en la tarja", "consecuencia": "La práctica se detiene y la pieza dice cómo se desecha.", "sonido": "alarma suave", "vibra_ms": 60, "se_corrige": "Frasco de desechos de metales." },
+    { "id": "sin_guantes", "etiqueta": "Sin lentes ni guantes", "cuando": "sulfato_g > 0 y no revisado", "consecuencia": "La pieza detiene la práctica hasta ponerse lentes y guantes.", "se_corrige": "Ponértelos antes de pesar." }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "cobre_formado_g", "unidad": "g", "como_se_lee": "No se lee: se ve. El clavo se cubre de cobre y el azul se aclara." },
+    "vistas": { "dibujo": "el clavo antes y después, con los átomos de hierro saliendo y los de cobre llegando", "real": "fotos propias en el laboratorio de la escuela (pendiente; la ficha lo pide)" },
+    "muestras": "tres clavos que pasaron días en agua, en agua con sal y en aceite: fotos reales (pendiente; no se suponen)",
+    "lecturas_reales": [
+      { "dato": "Fe + CuSO₄ → FeSO₄ + Cu: el hierro pasa de 0 a +2 y el cobre de +2 a 0." },
+      { "dato": "Con 20 mL a 0.5 mol/L, como máximo salen 0.64 g de cobre." }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿De dónde sale el cobre que cubre el clavo?", "opciones": ["Del clavo", "De la disolución azul", "Del aire"], "correcta": 1, "porque": "El cobre estaba disuelto (Cu²⁺) y se depositó al recibir electrones." },
+      { "nivel": "secundaria", "pregunta": "¿Por qué el azul se aclara?", "opciones": ["Porque se evapora", "Porque queda menos cobre disuelto", "Porque entra luz"], "correcta": 1, "porque": "El azul es del Cu²⁺; al salir del agua, el color baja." },
+      { "nivel": "secundaria", "pregunta": "¿Qué se oxida en esta reacción?", "opciones": ["El hierro", "El cobre", "El agua"], "correcta": 0, "porque": "El hierro pierde electrones: pasa de 0 a +2." },
+      { "nivel": "secundaria", "pregunta": "¿Por qué se lija el clavo?", "opciones": ["Para que brille bonito", "Para quitar el óxido que frena la reacción", "Para afilarlo"], "correcta": 1, "porque": "El hierro tiene que tocar la disolución." },
+      { "nivel": "prepa", "pregunta": "¿Cuál es el agente oxidante?", "opciones": ["Fe", "Cu²⁺", "SO₄²⁻"], "correcta": 1, "porque": "El Cu²⁺ recibe electrones: oxida al hierro y él se reduce." }
+    ],
+    "retos": [
+      { "id": "redox", "nivel": "secundaria", "texto": "Escribe los números de oxidación de la reacción, señala el agente oxidante y el reductor, y di qué clavo de los tres se oxidó más y por qué.", "condiciones": ["hierro: 0 → +2 y cobre: +2 → 0", "oxidante: Cu²⁺; reductor: Fe", "el clavo en agua con sal es el más oxidado (fotos reales, pendiente)"], "tiempo_s": 240, "arranque": "tubo con 15 mL de sulfato de cobre 0.5 mol/L y el clavo ya cubierto de cobre", "nota": "la parte de los tres clavos espera las fotos reales" }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Ver una reacción redox, seguir los electrones y nombrar al oxidante y al reductor.",
+    "prepa": "Semirreacciones, potenciales estándar y masa de cobre que se puede obtener.",
+    "examen": "Números de oxidación, agente oxidante y reductor, reacciones de sustitución simple."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "predicciones acertadas", "errores por tipo", "tiempo del reto"], "nota": "las respuestas escritas no se guardan ni se envían" },
+
+  "fuentes": {
+    "datos": "../modelos/clavo-cobre/datos.json (tubo Corning, clavo ASTM F1667, prácticas SERC; color calculado con color-sulfato.mjs)",
+    "pendientes": [
+      "Abrir las fichas (todas en fragmento) y copiar las citas.",
+      "Color de la disolución: comparar el calculado con una foto real (y con un espectro publicado del Cu²⁺).",
+      "Tiempo de la reacción y cómo se ve: hacerlo en el laboratorio de la escuela y fotografiarlo.",
+      "Riesgos y forma de desechar el sulfato de cobre: de su hoja de datos de seguridad, citada.",
+      "Los tres clavos (agua, agua con sal, aceite): dejarlos los días necesarios y fotografiarlos.",
+      "Tarjetas del debate con fuente (SEMARNAT, Servicio Geológico Mexicano)."
+    ]
+  }
+}
