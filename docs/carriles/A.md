@@ -5,11 +5,53 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `demo/microscopio`
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-infografias`
 - **Archivos que posee:** `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001
-- **Encargo actual:** Estereoscópico + kit ✔ (commits sin push). Antes: laminillas fase 2 ✔ (`97290b3`)
-- **Estado:** kit común en `plantilla/interactivos/kit/` (el microscopio ya corre sobre él) y estereoscópico completo en `plantilla/interactivos/estereoscopio/`. Sin push
+- **Encargo actual:** Kit v3 ✔ «que un alumno nuevo lo use sin ayuda» (7 dic; PR de `demo/microscopio` a `main`). Antes: kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
+- **Estado:** kit v3 en `plantilla/interactivos/kit/`: cámara que no se pierde (`camara.js`), flecha sobre la pieza (`senal.js`), recorrido inicial (`bienvenida.js`), sonidos reales CC0 (`sonidos/`), estilo A público (B con `?estilo=b`), botones con texto. Pasos de Guíame de los 4 instrumentos reescritos con palabras del objeto. Estereoscópico: oculares con el 3D abajo y fotos reales explorables. Receta y «prueba del alumno nuevo» en el estándar
+- **Pruebas (7 dic):** microscopio, estereoscópico, balanza, termómetro, `probar-kit.mjs` y `probar-camara.mjs` (nuevo; un navegador por instrumento, puerto 8011)
+- **Aviso al carril C:** A cambió los textos de Guíame en `balanza.json` y `termometro.json` (página y `datos-instrumentos/`, idénticos), agregó el kit v3 a `balanza.js` y `termometro.js` (cámara, flecha, bienvenida, sonidos; tocar los brazos o el termómetro abre la lectura de cerca) y subió el tope de tiempo por cuadro del termómetro de 50 a 100 ms. Las 21 piezas restantes deben pasar la «prueba del alumno nuevo»
 - **Pedidos al núcleo:** — (hecho 7 dic: `npr.js`, `sonido.js`, `tema.css`, `tema.js` y `demo.css` viven en `kit/`)
 - **Pedido al carril B:** cambiar en `plantilla/biblioteca/direcciones/giro.js` el import a `../../interactivos/kit/npr.js`; luego se borra el reenvío `microscopio-demo/npr.js` (la línea de `tema.css` de `respaldo-oscuro/index.html` ya la cambió A, con OK de Gato)
-- **Pedido al carril C:** 30 de 73 pasos están en texto libre y el kit no los evalúa (lista: `leerDatos(d).sinEntender`); volverlos variables o escribirlos con la gramática de `docs/estandar-instrumentos.md` («Condiciones que entiende el kit»)
+- **Pedido al carril C (kit v2):** para que el bicarbonato neutralice el vinagre, `acido_neto_mol_L` en `sustancias.json` (+ ácido, − base, con fuente); la balanza puede pasar a `L.guiame`, `vigilarErrores`, `responder` de Guíame y `retos` + `revisar` (receta en el estándar, «Kit v2»)
+- **Pedido al carril C (antes):** 30 de 73 pasos están en texto libre y el kit no los evalúa (lista: `leerDatos(d).sinEntender`); volverlos variables o escribirlos con la gramática de `docs/estandar-instrumentos.md` («Condiciones que entiende el kit»)
+
+## Notas para retomar — A (kit v2, 7 dic)
+
+- **Qué se hizo:** los pedidos de «Qué le faltó al kit» de C (1–12) y los de líquidos (16–29). Detalle y receta:
+  estándar, «Kit v2 (7 dic): lo que pidió el carril C».
+- **Módulos nuevos:**
+  - `respuesta.js`: campo de número con unidad;
+  - `mezcla.js`: contenido sin three (verter, filtrar, reposo, evaporar, pH);
+  - `liquido.js`: recorte al nivel, verter con chorro, gotas, tira y sólidos;
+  - `movimiento.js`: resorte con topes y arrastre a una zona.
+- **Módulos que cambiaron:** `condicion`, `datos`, `guiame`, `prueba`, `evidencia`, `npr` (`liquido`, `flama`,
+  `luz`) y `sonido` (`pesa`, `tope`, `gota`, `verter`, `hervor`, `vertido`). Todo lo nuevo es opcional: las
+  tres páginas siguen igual.
+- **Decisiones (modo noche):**
+  - `barajar` va apagado por defecto. Las suites del estereoscópico y de la balanza tocan la correcta por posición; la
+    balanza es de C y no la toco.
+  - El campo de respuesta de Guíame solo aparece si la página da `responder`. Así la balanza no muestra dos campos.
+  - Nivel por geometría (volumen bajo el plano con tetraedros recortados), calibrado con la tabla de C.
+  - La «tapa» son las caras de atrás pintadas como superficie: no hace falta stencil ni otra malla.
+  - pH «todo fuerte» salvo que la sustancia traiga `acido_neto_mol_L`.
+  - Ebullición 100 °C por defecto (`ebullicion: 92` para CDMX).
+- **Pruebas:** `plantilla/modelos/kit-instrumentos/fuentes/probar-kit.mjs` (no en `modelos/kit/`: ahí está el kit de
+  Blender de main): 68 ok.
+- **Medido (7 dic):**
+  - suite de la balanza con este kit (`SITIO=…/plantilla/interactivos`, puerto 8003): 62 ok, 0 fallas;
+  - suite del estereoscópico: 31 ok, 0 fallas;
+  - suite del microscopio: 292 ok, 0 fallas;
+  - `revisar-condiciones.mjs` de C: igual con los dos kits (242 pasos, 0 fallas).
+- **Pendiente:**
+  - escena con varios `.glb` y colocación (12–14);
+  - tabla de resultados;
+  - cámara como control;
+  - efectos;
+  - cables, circuito, rayos y resultado en 2D;
+  - datos junto a la página (#11);
+  - celular real.
+- **Arranque GZ=1 (mediana de 5):** microscopio 3.427 s (antes 3.463 s) y estereoscópico 3.075 s (antes 3.060 s).
+  `guiame.js` importa `respuesta.js` (3 KB): va en `modulepreload` en las dos páginas. La balanza (de C) debería
+  agregarlo también.
 
 ## Notas para retomar — A (estereoscópico + kit)
 

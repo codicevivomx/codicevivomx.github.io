@@ -1,6 +1,11 @@
 // Kit · «Ponte a prueba» (docs/estandar-instrumentos.md §6): preguntas rápidas con su explicación y un reto práctico
 // con reloj. Nació en el microscopio. El instrumento da las preguntas, el texto del reto y qué hacer al empezar; revisa
-// él mismo si el reto se cumplió (cada cuadro) y llama a terminarReto(ok, …).
+// él mismo si el reto se cumplió (cada cuadro) y llama a terminarReto(ok, …), o usa revisar(s) con las condiciones
+// compiladas del archivo de datos.
+// Varios retos: `retos: [reto, …]` (p. ej. `L.retos.map((r) => retoDeDatos(r, {…}))`); se turnan: al lograr uno se ofrece
+// el siguiente, y en la pantalla del reto «Otro reto» pasa al que sigue. `aplicar(arranque)` pone el estado inicial del
+// reto (`arranque` del archivo) antes de `empezar(reto)`. `barajar: true` revuelve las opciones cada vez que se muestra
+// una pregunta (`data-k` de cada botón sigue siendo el índice del archivo).
 //
 // HTML que espera (ids): el diálogo `prueba` con su `prueba-cuerpo`, y el reloj `reto-reloj` (clase «poco» al final).
 import { mmss } from "./evidencia.js";
@@ -13,11 +18,15 @@ export function botonP(texto, f, principal = false) {
 }
 
 // preguntas: [[pregunta, opciones, índice de la correcta, explicación], …] (o el formato del archivo de datos: aPreguntas)
-// reto: { titulo, texto, boton, limite (ms), aviso, empezar(), bien(ms) → texto, fueraDeTiempo }
+// reto: { titulo, texto, boton, limite (ms), aviso, empezar(reto), alEmpezar(reto), bien (texto o función(ms)), fueraDeTiempo,
+//   arranque?, condiciones?: [{ texto, f }] } · retos: varios de esos (en lugar de reto)
 // sesion: la de evidencia.js · abrirResumen(): abre el resumen de la sesión · perfecto: texto con todo bien
-export function crearPrueba({ preguntas, reto, sesion, abrirResumen, perfecto, repaso, vibrar = () => {} }) {
+export function crearPrueba({ preguntas, reto: uno, retos: varios, sesion, abrirResumen, perfecto, repaso, vibrar = () => {}, aplicar, barajar = false }) {
   const P = { i: 0, aciertos: 0 };
-  const R = { activo: false, t0: 0, reloj: 0 };
+  const R = { activo: false, t0: 0, reloj: 0, i: 0 };
+  const retos = varios?.length ? varios : uno ? [uno] : [];
+  const actual = () => retos[R.i];
+  const reto = new Proxy({}, { get: (_, k) => actual()?.[k] });       // el reto de ahora (los textos pueden cambiar)
 
   function abrir(v = true, vista = "preguntas") {
     $("prueba").hidden = !v;
@@ -32,13 +41,16 @@ export function crearPrueba({ preguntas, reto, sesion, abrirResumen, perfecto, r
     const lista = document.createElement("div"); lista.className = "prueba-ops"; lista.setAttribute("role", "group"); lista.setAttribute("aria-labelledby", "prueba-q");
     const explica = document.createElement("p"); explica.className = "prueba-explica"; explica.hidden = true;
     const botones = document.createElement("div"); botones.className = "prueba-botones";
-    ops.forEach((t, k) => {
+    const orden = ops.map((_, k) => k);
+    if (barajar) for (let j = orden.length - 1; j > 0; j--) { const r = Math.floor(Math.random() * (j + 1)); [orden[j], orden[r]] = [orden[r], orden[j]]; }
+    orden.forEach((k) => {
+      const t = ops[k];
       const b = document.createElement("button"); b.type = "button"; b.className = "prueba-op"; b.textContent = t; b.dataset.k = String(k);
       b.addEventListener("click", () => {
         const bien = k === ok;
         if (bien) P.aciertos++;
         sesion?.pregunta(bien);
-        lista.querySelectorAll("button").forEach((x, j) => { x.disabled = true; if (j === ok) x.dataset.estado = "bien"; });
+        lista.querySelectorAll("button").forEach((x) => { x.disabled = true; if (+x.dataset.k === ok) x.dataset.estado = "bien"; });
         if (!bien) b.dataset.estado = "mal";
         explica.textContent = (bien ? "¡Correcto! " : `No: es «${ops[ok]}». `) + exp;
         explica.hidden = false;
@@ -66,11 +78,19 @@ export function crearPrueba({ preguntas, reto, sesion, abrirResumen, perfecto, r
     const t = document.createElement("p"); t.className = "prueba-explica"; t.textContent = reto.texto;
     const b = document.createElement("div"); b.className = "prueba-botones";
     b.append(botonP(reto.boton, empezarReto, true));
-    $("prueba-cuerpo").replaceChildren(p, t, b);
+    const hijos = [p, t, b];
+    if (retos.length > 1) {
+      const n = document.createElement("p"); n.className = "prueba-num"; n.textContent = `Reto ${R.i + 1} de ${retos.length}`;
+      hijos.unshift(n);
+      b.append(botonP("Otro reto", () => { irReto(R.i + 1); mostrarReto(); }));
+    }
+    $("prueba-cuerpo").replaceChildren(...hijos);
   }
+  function irReto(i) { if (!R.activo && retos.length) R.i = ((i % retos.length) + retos.length) % retos.length; return actual(); }
   function empezarReto() {
     abrir(false);
-    reto.empezar();
+    if (aplicar && actual().arranque) aplicar({ ...actual().arranque });
+    actual().empezar?.(actual());
     Object.assign(R, { activo: true, t0: performance.now() });
     $("reto-reloj").hidden = false;
     clearInterval(R.reloj);
@@ -80,7 +100,16 @@ export function crearPrueba({ preguntas, reto, sesion, abrirResumen, perfecto, r
       $("reto-reloj").classList.toggle("poco", quedan < 20000);
       if (quedan <= 0) terminarReto(false, reto.fueraDeTiempo, "tiempo");
     }, 250);
-    reto.alEmpezar?.();
+    actual().alEmpezar?.(actual());
+  }
+  // condiciones del reto (las de leerDatos, con f): todas → logrado. final: si falta alguna, termina sin lograrlo
+  // («Faltó: …»). Devuelve true (logrado), false (faltó, terminado) o null (sigue).
+  function revisar(s, { final = false } = {}) {
+    if (!R.activo) return null;
+    const falta = (actual().condiciones || []).find((c) => c.f && !c.f(s));
+    if (!falta) { terminarReto(true); return true; }
+    if (final) { terminarReto(false, `Faltó: ${falta.texto.charAt(0).toLowerCase()}${falta.texto.slice(1)}.`, "condicion"); return false; }
+    return null;
   }
   // ok · motivo: texto si no se logró · clave: lo que guarda la evidencia («logrado», «tiempo», «rota»…)
   function terminarReto(ok, motivo = "", clave = ok ? "logrado" : "tiempo") {
@@ -89,17 +118,31 @@ export function crearPrueba({ preguntas, reto, sesion, abrirResumen, perfecto, r
     R.activo = false;
     clearInterval(R.reloj);
     $("reto-reloj").hidden = true;
-    sesion?.reto({ ok, ms: Math.round(ms), motivo: clave });
+    const r0 = actual();
+    sesion?.reto({ ok, ms: Math.round(ms), motivo: clave, ...(r0.id ? { reto: r0.id } : {}) });
     const r = document.createElement("p"); r.className = "prueba-resultado"; r.textContent = ok ? `¡Lo lograste en ${mmss(ms)}!` : "Esta vez no";
     const t = document.createElement("p"); t.className = "prueba-explica";
-    t.textContent = ok ? reto.bien : motivo;
+    t.textContent = ok ? (typeof r0.bien === "function" ? r0.bien(ms) : r0.bien) : motivo;
     const b = document.createElement("div"); b.className = "prueba-botones";
-    b.append(botonP("Repetir reto", empezarReto, true), botonP("Cerrar", () => abrir(false)));
+    if (ok && retos.length > 1) b.append(botonP("Siguiente reto", () => { irReto(R.i + 1); mostrarReto(); }, true), botonP("Repetir reto", empezarReto));
+    else b.append(botonP("Repetir reto", empezarReto, true));
+    b.append(botonP("Cerrar", () => abrir(false)));
     if (sesion && abrirResumen) b.append(botonP("Resumen de la sesión", () => { abrir(false); abrirResumen(true); }));
     $("prueba-cuerpo").replaceChildren(r, t, b);
     $("prueba").hidden = false;
     b.querySelector("button").focus();
     if (ok) vibrar(30);
   }
-  return { abrir, mostrarReto, empezarReto, terminarReto, reto: R, estado: P };
+  return { abrir, mostrarReto, empezarReto, terminarReto, revisar, irReto, actual, retos, reto: R, estado: P };
+}
+
+// un reto del archivo de datos (L.retos[i], con condiciones compiladas) en la forma de crearPrueba; extras: lo de la
+// página (empezar, alEmpezar, bien, fueraDeTiempo…). El texto lista lo que se debe cumplir.
+export function retoDeDatos(r, extras = {}) {
+  const lista = (r.condiciones || []).map((c) => c.texto.charAt(0).toLowerCase() + c.texto.slice(1)).join("; ");
+  return {
+    id: r.id, titulo: r.titulo || "Reto", texto: lista ? `${r.texto} Debes cumplir: ${lista}.` : r.texto,
+    boton: `Empezar reto (${r.tiempo_s} s)`, limite: r.tiempo_s * 1000, arranque: r.arranque || {}, condiciones: r.condiciones || [],
+    bien: "¡Reto logrado!", fueraDeTiempo: "Se acabó el tiempo.", datos: r, ...extras,
+  };
 }

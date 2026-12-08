@@ -87,6 +87,14 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   cuantizar), mobiliario-luz.webp 332 KB (> 300).
 - Siguiente: integración de la zona de herramientas (plan: sábado 5 dic con Max) → mesa de experimentos + diorama.
 
+## Estado al 7 dic (carril A: kit v3 de instrumentos)
+- Microscopio, estereoscópico, balanza y termómetro con el **kit v3** («que un alumno nuevo lo use sin ayuda»): cámara
+  con límites, «Ver todo», doble toque y regreso automático; Guíame con palabras del objeto real y flecha sobre la
+  pieza; botones con texto; recorrido inicial de 3 tarjetas; sonidos reales CC0; estilo A público.
+- Estereoscópico: en los oculares, el campo arriba y el instrumento 3D abajo (perillas con el dedo); muestras con foto
+  real explorable (hormiga, chía, hoja con pelos en estrella y penca de nopal).
+- Todo instrumento nuevo pasa la **prueba del alumno nuevo** (`docs/estandar-instrumentos.md`, §3).
+
 ## Estado al 7 dic (carril C: instrumentos y material de laboratorio)
 - **21 piezas sin aprobar todavía** (cuatro encargos en modo noche, rama `instrumentos/piezas`, sin push): balanza,
   probeta, mechero, vaso de precipitados, matraz Erlenmeyer, embudo con papel filtro, soporte universal, agitador,

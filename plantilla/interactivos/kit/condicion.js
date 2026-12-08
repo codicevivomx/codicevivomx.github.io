@@ -4,23 +4,30 @@
 // Se compilan una vez a una función del estado. Lo que no se entiende (texto libre: «platillo limpio», «papel en el
 // bote») devuelve null: el instrumento pone esa condición en código (`hechos` de leerDatos / su JS).
 //
-// Gramática: o → y → no → «… durante N s» → comparación (== != < > <= >=, con «(± t)» opcional; o «entre a y b»)
-// → suma (+ − -) → producto (* × /) → signo → átomo. Un número puede llevar unidad (g, mg, kg, mL, L, mm, cm, °C):
+// Gramática: o → y → «… durante N s» → no → comparación (== != < > <= >=, con «(± t)» opcional; o «entre a y b»)
+// → suma (+ − -) → producto (* × /) → signo → átomo. Un número puede llevar unidad (g, mg, kg, mL, L, mm, cm, °C, N):
 // se ignora (las variables ya están en esa unidad).
 // «durante N s» se cumple cuando lo de antes lleva N segundos seguidos cumpliéndose: la página debe evaluar esa
 // condición en cada cuadro mientras el paso esté activo (el reloj es performance.now() o `s.__t` si el estado lo trae).
+// La función compilada trae `.durante = true` cuando la usa. «no X durante N s» es «(no X) durante N s».
 // Átomo: número, (expresión), función(args) — abs, min, max, piso(x, m), limitar(x, a, b) — o un id. Un id que no es
 // variable del estado vale como su propio texto (así «cargada == en_mesa» compara con el valor «en_mesa»).
+// `null`/`nulo` valen null. Un id puede empezar con número si lo sigue una letra o «_» (`10_pesos`); «10 g» y «10g» son
+// números con unidad. Las comparaciones aguantan el redondeo del punto flotante (`35.1 == 35 (± 0.1)` es verdadero).
 
+export const TOL = 1e-9;
 const FUNCIONES = {
   abs: Math.abs, min: Math.min, max: Math.max,
-  piso: (x, m = 1) => Math.floor(x / m + 1e-9) * m,
+  piso: (x, m = 1) => Math.floor(x / m + TOL) * m,
   limitar: (x, a, b) => Math.min(b, Math.max(a, x)),
 };
 const PALABRAS = new Set(["y", "o", "no"]);
+const L = "A-Za-z_áéíóúñÁÉÍÓÚÑ", W = `\\w${L.slice(7)}`;
+// número (con unidad pegada o separada, o solo) · id (puede empezar con número) · operador
+const RE = new RegExp(`\\s*(?:(\\d+(?:\\.\\d+)?)(?:\\s*(?:°C|mL|mm|cm|mg|kg|g|L|N)(?![${W}])|(?![${W}.]))|([${L}\\d][${W}]*)|(==|!=|<=|>=|[<>+\\-−*×/(),±]))`, "y");
 
 function fichas(t) {
-  const r = [], re = /\s*(?:(\d+(?:\.\d+)?)(?:\s*(?:°C|mL|mm|cm|mg|kg|g|L)(?![\wáéíóúñ]))?|([A-Za-z_áéíóúñÁÉÍÓÚÑ][\wáéíóúñÁÉÍÓÚÑ]*)|(==|!=|<=|>=|[<>+\-−*×/(),±]))/y;
+  const r = [], re = RE;
   let m, i = 0;
   t = t.trim();
   while (i < t.length) {
@@ -41,18 +48,19 @@ export function compilar(texto) {
   if (typeof texto !== "string") return null;
   const f = fichas(texto);
   if (!f || !f.length) return null;
-  let k = 0;
+  let k = 0, hayDurante = false;
   const ver = () => f[k], es = (campo, v) => f[k] && f[k][campo] === v;
   function o() { let a = y(); while (es("p", "o")) { k++; const b = y(), x = a; a = (s) => x(s) || b(s); } return a; }
-  function y() { let a = no(); while (es("p", "y")) { k++; const b = no(), x = a; a = (s) => x(s) && b(s); } return a; }
-  function no() { if (es("p", "no")) { k++; const a = no(); return (s) => !a(s); } return durante(); }
+  function y() { let a = durante(); while (es("p", "y")) { k++; const b = durante(), x = a; a = (s) => x(s) && b(s); } return a; }
   function durante() {
-    const a = cmp();
+    const a = no();
     if (!es("id", "durante")) return a;
     k++;
-    const n = f[k++];
-    if (!n || n.n === undefined || !es("id", "s")) throw 0;
-    k++;
+    let n = f[k++];
+    const pegado = n?.id && /^(\d+(?:\.\d+)?)s$/.exec(n.id);         // «durante 1s»
+    if (pegado) n = { n: +pegado[1] };
+    else { if (!n || n.n === undefined || !es("id", "s")) throw 0; k++; }
+    hayDurante = true;
     let desde = null;
     return (s) => {
       const t = s.__t ?? globalThis.performance.now();
@@ -61,21 +69,23 @@ export function compilar(texto) {
       return t - desde >= n.n * 1000;
     };
   }
+  function no() { if (es("p", "no")) { k++; const a = no(); return (s) => !a(s); } return cmp(); }
   function cmp() {
     const a = suma(), t = ver();
     if (es("id", "entre")) {                       // «x entre a y b» (ambos incluidos)
       k++; const lo = suma();
       if (!es("p", "y")) throw 0;
       k++; const hi = suma();
-      return (s) => { const v = a(s); return v >= lo(s) && v <= hi(s); };
+      return (s) => { const v = a(s); return v >= lo(s) - TOL && v <= hi(s) + TOL; };
     }
     if (t && ["==", "!=", "<", ">", "<=", ">="].includes(t.op)) {
       k++; const b = suma(), op = t.op;
       const tol = tolerancia();
-      if (tol && (op === "==" || op === "!=")) return op === "==" ? (s) => Math.abs(a(s) - b(s)) <= tol(s) : (s) => Math.abs(a(s) - b(s)) > tol(s);
+      if (tol && (op === "==" || op === "!=")) return op === "==" ? (s) => Math.abs(a(s) - b(s)) <= tol(s) + TOL : (s) => Math.abs(a(s) - b(s)) > tol(s) + TOL;
       if (tol) throw 0;
-      const eq = (u, v) => (typeof u === "number" && typeof v === "number" ? Math.abs(u - v) < 1e-9 : u === v);
-      return { "==": (s) => eq(a(s), b(s)), "!=": (s) => !eq(a(s), b(s)), "<": (s) => a(s) < b(s), ">": (s) => a(s) > b(s), "<=": (s) => a(s) <= b(s), ">=": (s) => a(s) >= b(s) }[op];
+      const eq = (u, v) => (typeof u === "number" && typeof v === "number" ? Math.abs(u - v) < TOL : u === v);
+      return { "==": (s) => eq(a(s), b(s)), "!=": (s) => !eq(a(s), b(s)), "<": (s) => a(s) < b(s) - TOL, ">": (s) => a(s) > b(s) + TOL,
+        "<=": (s) => a(s) <= b(s) + TOL, ">=": (s) => a(s) >= b(s) - TOL }[op];
     }
     return a;
   }
@@ -113,12 +123,15 @@ export function compilar(texto) {
       const id = t.id;
       if (id === "verdadero" || id === "true") return () => true;
       if (id === "falso" || id === "false") return () => false;
+      if (id === "null" || id === "nulo") return () => null;
       return (s) => (id in s ? s[id] : id);
     }
     throw 0;
   }
   try {
     const r = o();
-    return k === f.length ? r : null;
+    if (k !== f.length) return null;
+    r.durante = hayDurante;
+    return r;
   } catch { return null; }
 }

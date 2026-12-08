@@ -1,0 +1,131 @@
+// probar-kit.mjs — Pruebas del kit (plantilla/interactivos/kit/) que no dependen de un instrumento (Node ≥ 22, sin dependencias).
+//   node plantilla/modelos/kit-instrumentos/fuentes/probar-kit.mjs [carpeta de capturas]
+//   env: PLANTILLA_C = la carpeta plantilla/ del carril C (modelos y datos-instrumentos; por defecto ../biblioteca-C/plantilla)
+//        PUERTO (8001, carril A)
+// 1. En node: gramática de condicion.js, mezcla.js y leerDatos con todos los archivos de datos del carril C.
+// 2. En Chrome sin ventana (CDP): dom.html (Guíame con respuesta escrita, varios retos, barajar, errores vigilados) y
+//    liquidos.html (recorte, nivel contra la tabla del carril C, verter con chorro, tira de pH y gotas, con capturas).
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFile, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, extname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const AQUI = dirname(fileURLToPath(import.meta.url)), PLANTILLA = join(AQUI, "..", "..", "..");
+const KIT = join(PLANTILLA, "interactivos", "kit");
+const C = process.env.PLANTILLA_C || join(PLANTILLA, "..", "..", "biblioteca-C", "plantilla");
+const PUERTO = +(process.env.PUERTO || 8001);
+const SALIDA = process.argv[2] || join(tmpdir(), "carril-A", "kit-capturas");
+mkdirSync(SALIDA, { recursive: true });
+const res = [];
+const caso = (nombre, ok, detalle = "") => { res.push({ nombre, ok: !!ok }); console.log(`${ok ? "ok   " : "FALLA"} ${nombre}${detalle !== "" ? ` · ${detalle}` : ""}`); };
+const imp = (f) => import(pathToFileURL(join(KIT, f)).href);
+
+// ---------------------------------------------------------------- 1 · node
+const { compilar } = await imp("condicion.js");
+for (const [t, s, esp] of [
+  ["35.1 == 35 (± 0.1)", {}, true], ["35.11 == 35 (± 0.1)", {}, false], ["0.1 + 0.2 <= 0.3", {}, true], ["10_pesos == 3", { "10_pesos": 3 }, true],
+  ["x == 10 g", { x: 10 }, true], ["x == 10g", { x: 10 }, true], ["agarrado == null", { agarrado: null }, true], ["agarrado == nada", { agarrado: "nada" }, true],
+  ["no luz o aumento == 40", { luz: true, aumento: 40 }, true], ["agua entre 45 y 50", { agua: 50 }, true],
+  ["jinete_100 == piso(carga − jinete_500, 10)", { jinete_100: 20, carga: 123, jinete_500: 100 }, true], ["respuesta == carga − 18.4 (± 0.1 g)", { respuesta: 25, carga: 43.4 }, true],
+]) { const f = compilar(t); caso(`condición «${t}»`, f && !!f(s) === esp); }
+{
+  const d = compilar("no x durante 1 s"), s = { x: false, __t: 0 };
+  const seq = [d(s), (s.__t = 1000, d(s)), (s.x = true, d(s)), (s.x = false, s.__t = 1500, d(s)), (s.__t = 2600, d(s))];
+  caso("«no x durante 1 s» es «(no x) durante 1 s»", seq.join() === "false,true,false,false,true" && d.durante && !compilar("x").durante, seq.join());
+  caso("«durante 1s» pegado", !!compilar("en_cero durante 1s"));
+}
+const M = await imp("mezcla.js");
+if (existsSync(join(C, "datos-instrumentos"))) {
+  const S = M.indiceSustancias(JSON.parse(readFileSync(join(C, "datos-instrumentos", "sustancias.json"), "utf8")));
+  const vaso = M.crearContenido(S, { sustancia: "agua_con_arena_y_sal", mL: 150, gramos: { arena: 20, sal: 10 } });
+  caso("mezcla: identifica agua con arena y sal", vaso.identificar() === "agua_con_arena_y_sal");
+  const t0 = vaso.apariencia().turbidez; for (let i = 0; i < 40; i++) vaso.paso(1);
+  caso("mezcla: turbia al agitar, se aclara en reposo_s", t0 > 0.7 && vaso.apariencia().turbidez < 0.01 && Math.abs(vaso.sedimento() - 20) < 0.3, `${t0.toFixed(2)} → ${vaso.apariencia().turbidez.toFixed(3)}`);
+  const emb = M.crearContenido(S); emb.agregar(vaso.sacar(140));
+  caso("mezcla: verter conserva volumen y sal", Math.abs(vaso.volumen + emb.volumen - 150) < 1e-9 && Math.abs((vaso.disuelto.sal || 0) + (emb.disuelto.sal || 0) - 10) < 1e-9);
+  const fil = M.crearContenido(S); vaso.agitar(); fil.agregar(vaso.sacar(10, { solidos: "ninguno" })); fil.agregar(emb.sacar(140, { solidos: "ninguno" }));
+  caso("mezcla: filtrado sano = agua con sal", fil.identificar() === "agua_con_sal", fil.identificar());
+  const cap = M.crearContenido(S); cap.agregar(fil.sacar(50)); const sal = cap.disuelto.sal;
+  let t = 0; while (!cap.seco() && t < 3000) { cap.calentar(1, 300); t++; }
+  caso("mezcla: evaporar deja la sal (costra)", Math.abs(cap.costra() - sal) < 1e-9, `${t} s a 300 W, ${sal.toFixed(2)} g`);
+  caso("mezcla: pH de vinagre 2.9 y agua 7", Math.abs(M.crearContenido(S, { sustancia: "vinagre", mL: 5 }).ph() - 2.9) < 1e-6 && Math.abs(M.phDeMezcla([[7, 3]]) - 7) < 1e-6);
+  const fr = M.crearContenido(S, { sustancia: "vinagre", mL: 30 }); fr.agregar("amoniaco", 1.2);
+  caso("mezcla: neutralizar (vinagre + amoniaco) acerca a 7", fr.ph() > 4 && fr.ph() < 10, fr.ph().toFixed(2));
+  const S2 = { ...S, vinagre: { ...S.vinagre, acido_neto_mol_L: 0.8 }, bicarbonato: { ...S.bicarbonato, acido_neto_mol_L: -0.6 } };
+  const fb = M.crearContenido(S2, { sustancia: "vinagre", mL: 30 }); fb.agregar("bicarbonato", 40);
+  caso("mezcla: con acido_neto_mol_L el bicarbonato también neutraliza", fb.ph() > 4 && fb.ph() < 10, fb.ph().toFixed(2));
+  const tt = M.crearContenido(S, { sustancia: "agua", mL: 50, temperatura: 80 }); tt.agregar("agua", 50);
+  caso("mezcla: temperatura de equilibrio", Math.abs(tt.temperatura - 50) < 1e-9);
+
+  // leerDatos con todos los archivos del carril C (y los del carril A)
+  const { leerDatos } = await imp("datos.js");
+  const archivos = readdirSync(join(C, "datos-instrumentos")).filter((f) => f.endsWith(".json") && f !== "sustancias.json").map((f) => join(C, "datos-instrumentos", f));
+  for (const f of [join(C, "interactivos", "balanza", "balanza.json"), join(PLANTILLA, "interactivos", "estereoscopio", "estereoscopio.json")]) if (existsSync(f)) archivos.push(f);
+  let sinEnt = 0, conErrores = 0, conRetos = 0;
+  for (const f of archivos) {
+    const L = leerDatos(JSON.parse(readFileSync(f, "utf8")), { nivel: "examen" });
+    sinEnt += L.sinEntender.length; conErrores += L.errores.filter((e) => e.f).length; conRetos += L.retos.flatMap((r) => r.condiciones).filter((c) => c.f).length;
+  }
+  caso("leerDatos: lee todos los archivos del carril C", true, `${archivos.length} archivos · ${conErrores} errores y ${conRetos} condiciones de reto compiladas · ${sinEnt} sin entender`);
+  const B = join(C, "interactivos", "balanza", "balanza.json");
+  if (existsSync(B)) {
+    const L = leerDatos(JSON.parse(readFileSync(B, "utf8")));
+    caso("balanza: orden_guiame con 13 pasos y «leer» pide gramos", L.guiame.length === 13 && L.guiame.find((p) => p.id === "leer")?.pide?.unidad === "g");
+    caso("balanza: todos los errores compilados", L.errores.every((e) => e.f), L.sinEntender.filter((x) => x.startsWith("error")).join(" | "));
+  }
+} else console.log(`(sin ${C}: se saltan mezcla y archivos del carril C)`);
+
+// ---------------------------------------------------------------- 2 · Chrome
+const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json" };
+const srv = createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split("?")[0]);
+  const f = u.startsWith("/c/") ? join(C, u.slice(3)) : join(PLANTILLA, u);
+  readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
+}).listen(PUERTO);
+const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
+  `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
+const w = (ms) => new Promise((r) => setTimeout(r, ms));
+setTimeout(() => { console.log("tiempo agotado"); ch.kill(); process.exit(1); }, 300000);
+let ws;
+for (let i = 0; i < 40 && !ws; i++) {
+  try { const l = await (await fetch(`http://127.0.0.1:${PUERTO + 1336}/json`)).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {}
+  await w(250);
+}
+if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener("open", r));
+let id = 0; const pend = new Map(), consola = [];
+ws.addEventListener("message", (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") consola.push("ERROR " + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
+  if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") consola.push("console.error " + m.params.args.map((a) => a.value ?? a.description).join(" "));
+});
+const cdp = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async (x) => (await cdp("Runtime.evaluate", { expression: x, awaitPromise: true, returnByValue: true })).result?.result?.value;
+await cdp("Runtime.enable"); await cdp("Page.enable");
+await cdp("Emulation.setDeviceMetricsOverride", { width: 900, height: 600, deviceScaleFactor: 1, mobile: false });
+
+for (const pagina of ["dom.html", `liquidos.html?c=/c/modelos/`]) {
+  if (pagina.startsWith("liquidos") && !existsSync(join(C, "modelos", "vaso", "vaso.glb"))) { console.log("(sin los modelos del carril C: se salta liquidos.html)"); continue; }
+  consola.length = 0;
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/modelos/kit-instrumentos/fuentes/${pagina}` });
+  let n = 0;
+  for (let i = 0; i < 600; i++) {
+    await w(100);
+    if (await ev("typeof window.__seguir === 'function'")) {         // la página pide una captura
+      const nombre = await ev("window.__r.capturas[window.__r.capturas.length - 1]");
+      const img = await cdp("Page.captureScreenshot", { format: "webp", quality: 82 });
+      writeFileSync(join(SALIDA, `liquidos-${++n}-${nombre}.webp`), Buffer.from(img.result.data, "base64"));
+      await ev("(() => { const f = window.__seguir; window.__seguir = null; f(); })()");
+    }
+    if (await ev("window.__listo === true")) break;
+  }
+  const r = await ev("window.__r");
+  for (const c of r?.casos || []) caso(`${pagina.split("?")[0]} · ${c.nombre}`, c.ok, c.detalle);
+  caso(`${pagina.split("?")[0]} · sin errores en la consola`, consola.length === 0, consola.join(" | ").slice(0, 300));
+}
+ws.close(); ch.kill(); srv.close();
+const mal = res.filter((x) => !x.ok).length;
+console.log(`\n${res.length - mal} ok, ${mal} fallas · capturas en ${SALIDA}`);
+process.exit(mal ? 1 : 0);

@@ -6,5 +6,352 @@ Solo el carril B edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-B`
 - **Archivos que posee:** `plantilla/biblioteca/` (nueva) · puerto 8002
 - **Encargo actual:** «Biblioteca»: fusión v3 + producto (escenario oscuro del microscopio, «Lo que verás», lista numerada) con dos caminos: «Abrir el microscopio» (alumno) y «Soy maestro» → ficha docente `maestros/<id>.html`, armada desde el campo `docente` de `catalogo.json` y lista para imprimir en carta. Ícono de pestaña `icono-amoxtli.png` («A» blanca en Unbounded sobre cuadro grana) como pata derecha; de `muestrario/icono/`). Marca «Amoxtli» desde `catalogo.json`
-- **Estado:** «Lo que verás» se usa: la foto de cebolla arranca desenfocada y se enfoca girando una perilla (el micrométrico, SVG con los colores del dibujo, pegada al aro del ocular) con dedo, mouse, rueda o teclado; el foco está a media carrera y si te pasas se desenfoca; clic = vibración, sin sonido. Al enfocar sale el «logro» con «Abrir el microscopio». Textos en `vista.enfoque` del catálogo; código en `enfoque.js` (≈ 9 KB con su CSS, sin three.js ni la demo). «Lo que viene» ya es plan: cada pieza de `catalogo.json` lleva `estado` («en desarrollo», «en diseño» o «planeado»; «listo» sigue para lo que abre) y `mes` opcional (vacío = no se muestra). Cada renglón muestra punto + estado (lleno en color de la materia / contorno / gris) y el mes a la derecha; dentro de cada materia, en orden de estado (desarrollo, diseño, planeado); bajo el título, el conteo calculado del catálogo. Solo se ve el filtro de materia (en cel, una fila que se desliza de lado); el de estado queda oculto en el código, como grado y tipo. Sin la línea «N piezas en camino» (queda solo para lector de pantalla). Para mover una pieza basta cambiar su `estado` o `mes` en el catálogo. Logo A-quetzal en pausa; retomar calcando dibujo de Gato. En uso la «A» simple (blanca en Unbounded sobre cuadro grana, `muestrario/icono/anterior-a-grana.png`). Todas las versiones de plumas siguen guardadas en `muestrario/icono/` (`ala/`, `barbas/`, `estela-suelta/`, `quetzal-v1/`, `quetzal-v2/` y la v3 en la raíz de esa carpeta). Ficha docente del microscopio completa. Prueba `pruebas/captura.mjs` en verde. Respaldos: `respaldo-v3-retocada/`, `respaldo-v3/`, `respaldo-producto/`, `respaldo-vidrio/`, `respaldo-oscuro/`; muestrarios en `muestrario/`; las 3 direcciones exploradas siguen en `direcciones/` (se pueden borrar)
+- **Estado:** **Propuesta para Gato** (7 dic, sección «Pieza principal para los 6 contenidos que no tienen», al final): 1 pieza de apoyo pasa a principal y 5 actividades nuevas con ficha; el catálogo no se ha tocado hasta que Gato la apruebe. Antes: regla de «cubierto» corregida (7 dic, sección «Cubierto = pieza principal lista», al final): hoy 2 cubiertos (bio-8 y qui-2), 29 en camino; con todo el plan listo, 25 de 31. Pruebas en verde, rama subida (push autorizado). Antes: balanza «listo» y «Laminillas nuevas» fuera del plan (7 dic, sección «La balanza, lista», al final): 3 piezas listas, 5 en desarrollo, 19 en diseño, 3 planeadas; pruebas en verde y rama subida (push autorizado por Gato para esta vez). Antes: estereoscópico «listo» (7 dic, sección «El estereoscópico, listo»): `origin/main` fusionado en la rama, 2 piezas listas, pruebas en verde y **rama subida** (`biblioteca/catalogo`, push autorizado por Gato solo para esta vez) para abrir el PR. Antes: ajustes del 7 dic hechos en la rama, sin push (sección «Ajustes al plan», abajo): borradores docentes fuera del catálogo (`maestros/borradores.json`), calorímetro de lata «en diseño», estereoscópico «en desarrollo» con su borrador docente. **Pendiente:** marcar el estereoscópico «listo» cuando `main` lo tenga (hoy solo está en `demo/microscopio`). Pruebas en verde. Antes: encargo «El plan completo en la Biblioteca» terminado en la rama, sin push (detalle y decisiones en la sección del mismo nombre, abajo): los 31 contenidos tienen pieza diseñada; las 21 propuestas pasaron a `catalogo.json` (30 piezas: 1 lista, 8 en desarrollo, 18 en diseño, 3 planeadas) y `propuestas.json` ya no existe; «Lo que viene» muestra 4 por materia y «Ver las N más»; mapa, `dgest/` y borradores leen todo del catálogo. Pruebas `dgest.mjs`, `mapa.mjs` y `captura.mjs` en verde. Antes: encargos «Reenfoque DGEST + piezas para Biología» y «Fichas restantes + fichas docentes en borrador» terminados en la rama, sin push (detalle y decisiones en las secciones del mismo nombre, abajo): `dgest/` reenfocada a secundarias técnicas; 18 propuestas en `propuestas.json` (10 piezas de laboratorio + 8 actividades de Biología), todas con ficha de diseño en `docs/propuestas/` y ficha docente en borrador (`maestros/borrador.html`); cobertura calculada 5 → 20 → 28 de 31. Pruebas `dgest.mjs`, `mapa.mjs` y `captura.mjs` en verde. Antes: encargo «Datos reales para la DGEST + fichas de las 3 primeras propuestas» terminado en la rama, sin push (detalle y decisiones en la sección del mismo nombre, abajo): `dgest/` con dos cifras oficiales con fuente y los ajustes de la revisión; `propuestas.json` reordenado con marca de reutilización; fichas de diseño en `docs/propuestas/`. Pruebas `dgest.mjs`, `mapa.mjs` y `captura.mjs` en verde. Antes: encargo «Página para la DGEST» terminado en la rama, sin push (detalle y decisiones en la sección «Página para la DGEST» de abajo): `dgest/`, solo por su URL, con todos los números calculados de los datos; prueba `pruebas/dgest.mjs` en verde. Antes: encargo «Mapa curricular» terminado en la rama, sin push (6 dic; detalle, decisiones y las 10 piezas propuestas en la sección «Mapa curricular» de abajo): `curriculo.json` con los 31 contenidos y 89 procesos de la SEP, cada uno con su página; página `mapa/` imprimible; hoy 5 de 31 contenidos cubiertos o en camino. Pruebas `pruebas/mapa.mjs` y `pruebas/captura.mjs` en verde. Lo anterior: al día con main (PR #27 fusionado, 6 dic). Encargo «Hero que se usa» terminado y ya en main (`51f3e6e`); el 6 dic se volvió a comprobar sobre main con `pruebas/captura.mjs` en verde: 8.7 KB extra, carga en cel 1.4–1.5 s, fluidez al girar con CPU ×4 en ≤ 17 ms el 95 % de los cuadros. Las dos medidas de tiempo (carga y fluidez) pueden fallar si la PC está ocupada: repetir antes de buscar un error. Pendiente: probar la perilla en un cel real de gama baja. «Lo que verás» se usa: la foto de cebolla arranca desenfocada y se enfoca girando una perilla (el micrométrico, SVG con los colores del dibujo, pegada al aro del ocular) con dedo, mouse, rueda o teclado; el foco está a media carrera y si te pasas se desenfoca; clic = vibración, sin sonido. Al enfocar sale el «logro» con «Abrir el microscopio». Textos en `vista.enfoque` del catálogo; código en `enfoque.js` (≈ 9 KB con su CSS, sin three.js ni la demo). «Lo que viene» ya es plan: cada pieza de `catalogo.json` lleva `estado` («en desarrollo», «en diseño» o «planeado»; «listo» sigue para lo que abre) y `mes` opcional (vacío = no se muestra). Cada renglón muestra punto + estado (lleno en color de la materia / contorno / gris) y el mes a la derecha; dentro de cada materia, en orden de estado (desarrollo, diseño, planeado); bajo el título, el conteo calculado del catálogo. Solo se ve el filtro de materia (en cel, una fila que se desliza de lado); el de estado queda oculto en el código, como grado y tipo. Sin la línea «N piezas en camino» (queda solo para lector de pantalla). Para mover una pieza basta cambiar su `estado` o `mes` en el catálogo. Logo A-quetzal en pausa; retomar calcando dibujo de Gato. En uso la «A» simple (blanca en Unbounded sobre cuadro grana, `muestrario/icono/anterior-a-grana.png`). Todas las versiones de plumas siguen guardadas en `muestrario/icono/` (`ala/`, `barbas/`, `estela-suelta/`, `quetzal-v1/`, `quetzal-v2/` y la v3 en la raíz de esa carpeta). Ficha docente del microscopio completa. Prueba `pruebas/captura.mjs` en verde. Respaldos: `respaldo-v3-retocada/`, `respaldo-v3/`, `respaldo-producto/`, `respaldo-vidrio/`, `respaldo-oscuro/`; muestrarios en `muestrario/`; las 3 direcciones exploradas siguen en `direcciones/` (se pueden borrar)
 - **Pedidos al núcleo:** La página usa Unbounded + Hanken Grotesk de `assets/fuentes/` y su paleta (tinta #111318, grana, jade, azul maya, ocre) en `biblioteca.css`, sin nada del núcleo. Pedidos: 1) si la marca adopta esta tipografía y paleta, un `base.css` del núcleo con ambas para que demo y Biblioteca no las repitan; 2) una `portada.webp` del microscopio más grande (≈1440 px de alto, fondo transparente): la actual mide 720 × 1008 y a 2× se ve un poco suave. Respuesta de A (7 dic): ✔ Fuente (Instrument Sans) y valores base (`--ui`, paleta crema, `--arriba`/`--abajo`, box-sizing) movidos de `demo.css` a `tema.css` (hecho por A, 7 dic): enlazar `../interactivos/microscopio-demo/tema.css`
+
+## Mapa curricular (encargo del 6 dic, hecho en modo noche)
+
+Fuente única: SEP, *Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6*, primera edición, 2024, pp. 63-72 (Saberes y Pensamiento Científico). Todas las páginas de abajo son de ese documento.
+
+### Qué quedó
+
+- `plantilla/biblioteca/curriculo.json`: 31 contenidos y 89 procesos de desarrollo de aprendizaje (PDA), copiados sin cambios y cada uno con su página. Biología 1.° (9 contenidos, 21 PDA, pp. 63-65), Física 2.° (10 y 31, pp. 66-68), Química 3.° (12 y 37, pp. 69-72). Cada contenido lleva sus `piezas` (id del catálogo, `principal` o `apoyo`, PDA que atiende y una frase de cómo).
+- `plantilla/biblioteca/mapa/`: página por grado y materia, con el estado de cada contenido y el resumen arriba. Hoy: **5 de 31 contenidos cubiertos o en camino** (1 cubierto, 4 en camino, 26 sin pieza); las piezas atienden de forma directa 6 de los 89 PDA. Se imprime en 7 hojas carta con los PDA desplegados. Enlaces: pie de la Biblioteca y ficha de maestros (lleva directo al contenido de esa pieza).
+- Pruebas: `pruebas/mapa.mjs` (datos, relaciones y página en PC, cel e impresión) y `pruebas/captura.mjs`, las dos en verde. Capturas `capturas/mapa-*.webp` y `capturas/mapa-impresion.pdf`.
+- Commits (sin push): `1343256` currículo, `84079bc` y `09844fe` relaciones, `9614d76` página, y el de cierre con esta sección.
+
+### Decisiones que tomé sin preguntar (para que Gato las revise)
+
+1. **Qué PDA va con qué contenido:** lo decidí por las líneas de la tabla del PDF, no por el orden del texto extraído (que los revuelve). Método en `pruebas/extrae-curriculo.py`. Comprobación aparte con `pdftotext`: las palabras coinciden.
+2. **Contenidos que siguen en la página siguiente** (bio-4 y fis-9): el contenido lleva la página donde empieza y cada PDA la suya.
+3. **Estados:** «cubierto» = al menos una pieza `principal` con estado «listo»; «en camino» = tiene piezas, pero ninguna principal lista; «sin pieza» = ninguna. Se calculan del catálogo: al cambiar el `estado` de una pieza, el mapa cambia solo.
+4. **Relaciones conservadoras:** `principal` solo donde el catálogo ya citaba ese contenido en su campo `sep`; `apoyo` solo donde el texto del PDA lo sostiene (por ejemplo, balanza y probeta en las mediciones de fis-2). No agregué relaciones «por tema parecido».
+5. **Qué PDA atiende cada pieza** es criterio del carril B leyendo el texto oficial; la SEP no lo dice. Es lo primero que conviene revisar.
+6. «Cubierto» significa que hay una pieza que trabaja el contenido, no que agote todos sus PDA (bio-8 está cubierto con 1 de sus PDA atendido de forma directa). La página lo dice en el desglose.
+
+### Las 10 piezas nuevas que más contenidos cubrirían
+
+Ordenadas por número de contenidos que atenderían (entre paréntesis, los PDA de cada contenido). La asignación es propuesta del carril B a partir del texto de los PDA; no viene de la SEP. «Nuevos» = contenidos que hoy están sin pieza y que ninguna pieza anterior de esta lista ya sumó.
+
+| # | Pieza | Contenidos que atiende | Nuevos | ¿Instrumento real de laboratorio escolar? |
+|---|---|---|---|---|
+| 1 | Termómetro de laboratorio | fis-4 Estados de agregación, p. 66 (PDA 1 y 2: temperatura de fusión y ebullición, equilibrio térmico) · fis-7 Aprovechamiento de energías, p. 67 (PDA 2 y 4: calor como energía, experimentos con energía del Sol) · fis-10 Cambio climático, p. 68 (PDA 1 y 2: diferenciar calor, radiación y temperatura) | 3 | Sí. Está en cualquier laboratorio de secundaria. |
+| 2 | Tabla periódica interactiva | qui-7 La Tabla periódica, p. 70 (PDA 1 a 4) · qui-8 Compuestos iónicos y moleculares, p. 71 (PDA 2) · qui-12 Redox, p. 72 (PDA 2: número de oxidación) | 3 | No es instrumento: es la lámina mural que tiene todo laboratorio. Material real, no aparato. |
+| 3 | Modelo de partículas (caja de partículas) | fis-3 Estructura de la materia, p. 66 (PDA 2) · fis-4 Estados de agregación, p. 66 (PDA 1 y 2) · qui-6 Mezclas, compuestos y elementos con el modelo corpuscular, p. 70 (PDA 2) | 2 | No. Es un modelo; su equivalente real son los juegos de esferas para armar. |
+| 4 | Prisma y espectroscopio escolar | fis-8 Electricidad y magnetismo, p. 67 (PDA 3: comportamiento de la luz) · fis-9 Universo y Sistema Solar, p. 67 (PDA 2: ondas electromagnéticas que emiten los cuerpos celestes) · fis-7, p. 67 (PDA 4: propiedades de la luz) | 2 | Sí el prisma. El espectroscopio existe en versión escolar, pero no es común en secundarias. |
+| 5 | Equipo de separación de mezclas (embudo, papel filtro, cristalizador) | qui-3 Mezclas y métodos de separación, p. 69 (PDA 1 y 3) · qui-6, p. 70 (PDA 1) · apoyo a qui-4 Concentración, p. 69 (junto con balanza y probeta, ya en el catálogo) | 2 | Sí. Material básico de laboratorio. |
+| 6 | Multímetro con circuito sencillo (pila y foco) | fis-8, p. 67 (PDA 1: manifestaciones de la electricidad y seguridad) · qui-8, p. 71 (PDA 1: distinguir iónicos de moleculares por si conducen) | 0 | Sí. |
+| 7 | Calorímetro sencillo | qui-9 Alimentos como fuente de energía química, p. 71 (PDA 4: aporte energético) · fis-7, p. 67 (PDA 2: calor como forma de energía) | 1 | Sí existe; en secundaria suele improvisarse (lata y termómetro). |
+| 8 | Indicador y tiras de pH | qui-11 Ácidos, bases y neutralización, p. 72 (PDA 1, 2 y 3) | 1 | Sí. Papel tornasol e indicador universal. |
+| 9 | Prensa hidráulica de jeringas | fis-6 Principios de Pascal y de Arquímedes, p. 67 (PDA 1 y 2) | 1 | Sí, como dispositivo didáctico (dos jeringas y manguera). |
+| 10 | Telescopio | fis-9, p. 67 (PDA 2 y 3: exploración de cuerpos celestes; Tierra y Luna) | 0 | Existe, pero pocas secundarias lo tienen. |
+
+- **Con las 10, el mapa pasaría de 5 a 20 de 31 contenidos** cubiertos o en camino (suma de la columna «Nuevos»: 15). Las piezas 6 y 10 no suman contenidos nuevos, pero sí PDA que las anteriores dejan fuera.
+- Se quedaron fuera por atender un solo contenido ya sumado: dinamómetro (fis-6, PDA 1, empuje de Arquímedes), imanes y brújula (fis-8, PDA 2).
+- **Atajos:** el núcleo ya tiene láminas interactivas de `prensa-hidraulica`, `principio-de-arquimedes`, `calor-y-temperatura`, `ley-de-ohm`, `refraccion` y `gravitacion-universal` en `plantilla/interactivos/` (hechas para examen de admisión, no como instrumentos). No las ligué al mapa porque no están en `catalogo.json`; decidir si entran es de Gato.
+- **Lo que ningún instrumento resuelve:** de los 11 contenidos que seguirían sin pieza, 8 son de Biología (bio-1 a bio-7 y bio-9, pp. 63-65) y piden indagar, comparar o argumentar más que medir; los otros son fis-1 (p. 66), qui-1 (p. 69) y qui-5 (p. 70). Las laminillas nuevas podrían apoyar bio-9 (PDA 1, bacterias) y bio-5, pero no lo anoté como relación hasta que Gato lo confirme.
+
+## Página para la DGEST (hecha en modo noche)
+
+### Qué quedó
+
+- `plantilla/biblioteca/dgest/` (index.html, dgest.js, dgest.css): presentación en seis secciones numeradas: el problema, la solución, alineación con la SEP, plan, para maestros y piloto. Mismo estilo de la Biblioteca; sin imágenes, sombras ni animaciones.
+- `plantilla/biblioteca/propuestas.json` (nuevo): las 10 piezas propuestas de la sección «Mapa curricular», ahora como datos (contenidos y procesos que atendería cada una y si existe como instrumento real). La página calcula de ahí cuánto subiría la cobertura. Cuando una propuesta entre al catálogo, se borra de ese archivo.
+- Todos los números se calculan de `curriculo.json`, `catalogo.json` y `propuestas.json`: hoy 5 de 31 contenidos; con las 8 piezas en camino ya listas, 5 cubiertos; con las 10 propuestas, 20 de 31. La prueba abre la página con un catálogo cambiado y comprueba que los números cambian.
+- Se imprime en 2 hojas carta; en la hoja cada enlace lleva su dirección escrita.
+- No está enlazada desde ninguna página (la prueba revisa que nada en `plantilla/biblioteca/` la nombre) y lleva `noindex`. Dirección: `…/plantilla/biblioteca/dgest/`.
+- Prueba `pruebas/dgest.mjs` en verde. Capturas `capturas/dgest-pc.webp`, `dgest-cel.webp`, `dgest-impresion.webp` y `dgest-impresion.pdf`.
+
+### Decisiones que tomé sin preguntar (para que Gato las revise)
+
+1. **Sin cifras del problema.** Los tres datos duros dicen «[dato por confirmar]»: secundarias sin laboratorio, laboratorios sin equipo suficiente o que funcione, grupos que no alcanzan a usarlo. Cuáles tres datos pedir fue elección mía; se cambian en `dgest/index.html`.
+2. **El único número del problema sale del programa:** 17 de los 89 procesos de aprendizaje contienen «experiment…» en su texto oficial (experimenta, experimentos, actividades experimentales). Es un conteo por palabra, hecho por la página, no una cifra de la SEP.
+3. **«DGEST» va tal cual, sin desatar las siglas,** para no escribir un nombre oficial sin verificar.
+4. **Afirmaciones de la solución** («no se instala nada», «no piden cuenta, correo ni datos del alumno»): describen cómo funciona hoy el sitio (páginas estáticas). Si la migración a Shopify agrega registro, hay que corregirlas.
+5. **Piloto:** agregué un renglón «Contacto» además de escuelas, periodo, qué se medirá y resultados; todo «[por definir]».
+6. **Etapas del plan:** un contenido con una pieza de apoyo lista cuenta como cubierto, igual que en el mapa. Las propuestas se cuentan como «en camino», no como cubiertas.
+7. **Notas de las propuestas:** acorté dos para no repetir («Tabla periódica», «Prisma») y dejé vacía la del telescopio; el resto es lo mismo que la tabla de arriba.
+8. **`noindex`:** no se pidió, pero va con «solo existe por su URL». El repo es público: quien lea el código puede encontrarla.
+
+## Datos reales para la DGEST + fichas de las 3 primeras propuestas (hecho en modo noche)
+
+### 1. Cifras oficiales (cada una leída en su documento original)
+
+| Dato pedido | Qué quedó en `dgest/` | Fuente, año y qué mide |
+|---|---|---|
+| Secundarias sin laboratorio | **24.0 %** de las secundarias públicas. Por tipo: generales 15.9 %, técnicas 8.8 %, telesecundarias 30.7 % | INEE, *La educación obligatoria en México. Informe 2018*, tabla 3.1, p. 137. Datos de **2013** (CEMABE de INEGI y SEP; Formato 911, inicio del ciclo 2013-2014). Mide escuelas públicas que carecen del espacio. Leída en la imagen de la tabla del PDF |
+| Laboratorios sin equipo suficiente | Sigue **[dato por confirmar]**. Al lado, el dato más cercano: 36 % de los estudiantes de 15 años va a escuelas cuyo director declara que hay suficiente material de laboratorio (OCDE: 66 %); 50 %, a escuelas con el material de prácticas en buen estado (OCDE: 78 %) | OCDE, *México. Nota país: Resultados de PISA 2015*, 2016, p. 8. Datos de **2015**. Mide estudiantes de 15 años (no secundarias) y es lo que declaran los directores. No es de las cuatro instituciones pedidas |
+| Alumnos o grupos sin acceso | Sigue **[dato por confirmar]** | No se encontró cifra nacional oficial |
+
+- Enlaces: el del INEE es una **copia archivada** (web.archive.org); `inee.edu.mx` y `historico.mejoredu.gob.mx` ya responden 404. El de la OCDE es el original.
+- También revisé, sin encontrar un dato de laboratorios en secundaria: Mejoredu, *Indicadores nacionales de la mejora continua de la educación en México 2024* (PDF completo, ninguna mención de «laboratorio»).
+- Encontré y **no usé** por ser de 2005: una ponencia del COMIE con datos del INEE («alrededor de 55 por ciento» de las secundarias con laboratorio de Física/Química/Biología).
+- Ojo para la DGEST: las técnicas son las que menos carecen de laboratorio (8.8 %). El argumento fuerte con ellas no es la falta del espacio, sino el equipo y el acceso, que son justo los dos datos que no existen.
+
+### 2. `propuestas.json` reordenado
+
+- Regla (la comprueba la prueba): en cada lugar va la que más contenidos sin pieza suma; en empate, la que reutiliza más piezas del catálogo; luego, la que más contenidos atiende.
+- Orden nuevo: separación de mezclas, termómetro, tabla periódica, prisma y espectroscopio, calorímetro, indicador de pH, modelo de partículas, prensa hidráulica, multímetro, telescopio. La cobertura final no cambia (de 5 a 20 de 31).
+- Campo nuevo `reutiliza` (qué pieza y cómo): separación de mezclas (balanza, probeta y mechero), termómetro (mechero), calorímetro (balanza y probeta), indicador de pH (probeta). Cómo se reutilizan es criterio mío.
+- La tabla de «Las 10 piezas nuevas» de la sección «Mapa curricular» conserva el orden viejo; el vigente es el del archivo.
+
+### 3. Fichas de diseño (solo diseño, sin código)
+
+`docs/propuestas/separacion-de-mezclas.md`, `termometro.md` y `tabla-periodica.md`, según `docs/estandar-instrumentos.md`: instrumento real, partes con su ficha de 3 líneas, qué se manipula, qué mide o muestra, errores con consecuencia, cuidado, «Guíame», reto práctico, niveles, evidencia y contenidos SEP con página.
+
+- Ninguna ficha trae cantidades ni medidas: cada una termina con «Por verificar antes de construir» (valores que hay que medir en el laboratorio o tomar de una fuente).
+- La **tabla periódica no es un instrumento**; la ficha lo dice y propone tipo «herramienta». Salió en el tercer lugar por la regla del orden; si se prefiere una tercera ficha de instrumento, la siguiente con aparato real es el calorímetro.
+
+### 4. Ajustes a `dgest/` (revisión de Claude)
+
+- Título «Amoxtli: instrumentos de laboratorio en el celular para secundarias públicas», con «Presentación para la DGEST» chico arriba y la línea de autoría («[nombre y escuela por definir]»).
+- Sección 6 «Qué proponemos» antes del piloto (ahora sección 7), con los dos «[n]».
+- QR en la hoja impresa: `dgest/qr-microscopio.svg`, generado en la PC con `pruebas/qr-dgest.mjs` y leído de vuelta para comprobarlo. Apunta a `https://codicevivomx.github.io/plantilla/interactivos/microscopio-demo/` (campo nuevo `sitio` en `catalogo.json` + ruta de la pieza). **Al migrar a Shopify hay que cambiar `sitio` y regenerar el QR**; la prueba avisa si no coinciden.
+- Versión USB: sí se menciona. La comprobé: corrí `empaquetar-usb.mjs`, levanté su servidor y abrí el microscopio en Chrome sin acceso a ninguna dirección externa; cargó con el modelo 3D y sin pedir nada fuera. Probado solo en Windows con Chrome.
+- «No recaba datos personales de menores»: el microscopio solo guarda en el navegador un contador local de pasos, errores y retos, sin nombre.
+- El pie y el título llevan «Amoxtli» escrito en el HTML; el JS lo iguala al del catálogo.
+
+### 5. Corrección a lo reportado antes
+
+La versión anterior de `dgest/` decía imprimirse en **2 hojas**, pero Chrome encogía la hoja (letra a dos tercios) porque las propuestas iban en columnas de texto. Ya va en rejilla, a tamaño real y en **3 hojas**; la prueba ahora revisa la escala del PDF. El mapa curricular no tenía el problema.
+
+### 6. Decisiones sin preguntar
+
+1. Usé una fuente de la OCDE aunque no estaba en la lista, solo como «dato más cercano» y diciendo qué mide; la casilla sigue marcada por confirmar.
+2. Las cifras del problema van escritas en el HTML (son citas, no cálculos); todo lo demás sigue calculado de los datos.
+3. La instalación de `qrcode` y `jsqr` se hizo en una carpeta temporal, fuera del repo; el repo sigue sin dependencias.
+
+## Reenfoque DGEST + piezas para Biología (hecho en modo noche)
+
+### 1. `dgest/` reenfocada a secundarias técnicas
+
+- **El problema:** «Casi todas las secundarias técnicas tienen laboratorio. El reto es aprovecharlo.» Dato del INEE para técnicas (8.8 % sin laboratorio; misma fuente y tabla de antes). PISA 2015 sigue como apoyo, dicho con sus límites, y su casilla sigue «por confirmar».
+- **La solución:** «No sustituye al laboratorio: lo aprovecha mejor.» El alumno llega sabiendo usar el instrumento y practica en casa sin límite.
+- **Línea final:** telesecundarias (30.7 % sin laboratorio) como siguiente etapa.
+- Sin cifras nuevas: todas son de la tabla 3.1 del INEE que ya estaba citada.
+
+### 2. Ocho actividades para Biología
+
+Una por cada contenido de Biología sin pieza, en `docs/propuestas/biologia-<id>.md` (solo diseño) y en `propuestas.json` con tipo «actividad»:
+
+| Id | Actividad | Formato | Procesos | Aprovecha del catálogo |
+|---|---|---|---|---|
+| `bio-1` | Señal y respuesta | Simulación y reto | 1, 2 | Cronómetro |
+| `bio-2` | Decidir con información | Comparador y reto | 2, 3 (el 1, en parte) | — |
+| `bio-3` | Lee la etiqueta | Registro y análisis de datos | 1, 2 | — |
+| `bio-4` | La milpa | Simulación y registro de saberes | 2 (el 1, en parte) | — |
+| `bio-5` | Clasifica y discute | Reto de clasificación | 1, 2 | Microscopio, estereoscópico, laminillas |
+| `bio-6` | Picos y semillas | Simulación y bitácora | 1, 2 | — |
+| `bio-7` | Red trófica y carbono | Simulación | 1, 2, 3 | — |
+| `bio-9` | Brote en la escuela | Simulación | 1, 2 | Microscopio, laminillas |
+
+**Cobertura (la calcula `dgest/` de los datos):** hoy 5 de 31 → 20 con las 10 piezas de laboratorio → **28 de 31** con las 8 actividades. Seguirían sin pieza `fis-1`, `qui-1` y `qui-5`.
+
+### 3. Fichas de diseño de calorímetro, modelo de partículas y prisma/espectroscopio
+
+En `docs/propuestas/`, con el mismo formato de las tres primeras.
+
+### 4. Decisiones sin preguntar
+
+1. **Tres tipos de propuesta:** «instrumento», «herramienta» (tabla periódica, modelo de partículas) y «actividad». Las actividades van después de las piezas de laboratorio, en el orden del programa; la regla de orden solo aplica a las de laboratorio.
+2. «Menos equipo roto, menos tiempo perdido» va escrito como **lo que se espera y el piloto debe medir**, no como hecho: no hay dato que lo respalde todavía.
+3. En `bio-2` y `bio-4` el proceso 1 se marca «en parte»: comparar culturas e intercambiar vivencias ocurre en el grupo, no en la pieza. En la suma de cobertura cuenta el contenido, no cada proceso.
+4. Qué piezas del catálogo aprovecha cada actividad es criterio mío.
+5. Cada ficha cierra con «Por verificar antes de construir»: ningún dato (efectividad de métodos, límites recomendados, valores energéticos…) va de memoria; todos piden fuente oficial.
+6. **La hoja de `dgest/` con 18 propuestas:** para seguir en 3 páginas a tamaño real, en la hoja las actividades van en corto (título y contenido; su formato queda en pantalla y en su ficha), la letra del cuerpo bajó de 8.5 a 8.2 pt y el margen de página de 10 a 8 mm. Si Gato prefiere letra más grande, la salida es aceptar 4 hojas.
+
+## Fichas restantes + fichas docentes en borrador (hecho en modo noche)
+
+### 1. Fichas de diseño de las 4 propuestas restantes
+
+`docs/propuestas/indicador-ph.md`, `prensa-hidraulica.md`, `multimetro.md` y `telescopio.md`. Ya tienen ficha las 10 piezas de laboratorio y las 8 actividades.
+
+### 2. Ficha docente en borrador para las 18 propuestas
+
+- **Dónde viven los textos:** campo `docente` de cada propuesta en `propuestas.json`, con la misma estructura que en `catalogo.json` (duración, 3 usos, actividad de 5 pasos, 4 logros) más `"borrador": true`. Cuando una propuesta pase al catálogo, su `docente` se copia tal cual (quitando `borrador` cuando un docente lo revise).
+- **Dónde se ven:** `maestros/borrador.html` (lista) y `maestros/borrador.html?pieza=<id>` (ficha). Usa `ficha.css` sin tocarlo; lo propio va en `borrador.css`. Cada ficha lleva el aviso «Borrador. Esta pieza es una propuesta: todavía no existe…» y la marca «borrador» en cada sección; se imprime en una hoja carta.
+- **Solo por su URL:** `noindex` y sin enlace desde la Biblioteca pública (portada, mapa, ficha del microscopio); `dgest/` la enlaza en «Para maestros», solo en pantalla.
+- **Prueba:** `pruebas/dgest.mjs` revisa la estructura de los 18 borradores, que cada página muestre lo de `propuestas.json` y los contenidos oficiales, cel y PC sin nada encimado, y una hoja por ficha.
+
+### 3. Decisiones sin preguntar
+
+1. **Una sola página con `?pieza=`** en lugar de 18 archivos HTML: las piezas no existen y no están en el catálogo; así no se confunden con fichas definitivas.
+2. **Duración «50 min (una sesión)» en todas:** es un supuesto mío (una sesión de clase), igual que la ficha del microscopio; los minutos de cada paso suman 50. Va marcado como borrador y lo debe ajustar un docente.
+3. Los usos repiten los tres modos del microscopio (proyectado, cada alumno en su cel, en parejas); pasos y logros salen de la ficha de diseño de cada propuesta y de los procesos oficiales que atiende. No hay cifras nuevas.
+4. En `bio-2` (salud sexual) el borrador sugiere abrir proyectado y con acuerdos de respeto; es criterio mío y es el texto que más necesita revisión docente.
+5. **Prensa hidráulica:** ya existe un interactivo de estudio en `plantilla/interactivos/prensa-hidraulica/`; la ficha lo dice y deja a Gato decidir qué se aprovecha. Dejé Arquímedes dentro de la misma pieza porque el contenido oficial junta los dos principios.
+6. **Telescopio:** la ficha dice que es poco común en secundarias y que la vista real depende de conseguir uno o de imágenes con licencia abierta; construirlo o no es decisión de Gato.
+7. El enlace a los borradores no sale en la hoja impresa de `dgest/`: con él la hoja pasaba a 4 páginas.
+
+## El plan completo en la Biblioteca (hecho en modo noche)
+
+### 1. Fichas de diseño para los 3 contenidos que faltaban
+
+| Contenido | Actividad | Formato | Procesos | Aprovecha |
+|---|---|---|---|---|
+| `fis-1` | El foco no prende (`fisica-fis-1`) | Reto de indagación y línea del tiempo | 1 (el 2, en parte) | Multímetro |
+| `qui-1` | De la necesidad al invento (`quimica-qui-1`) | Línea del tiempo y registro | 1, 3 (el 2, en parte) | — |
+| `qui-5` | Partes por millón (`quimica-qui-5`) | Simulación y registro de datos | 2 (el 1 y el 3, en parte) | Probeta |
+
+Con esto hay ficha de diseño para los **31 de 31** contenidos. Las tres llevan también su ficha docente en borrador.
+
+### 2. Las propuestas pasaron a `catalogo.json`
+
+- **30 piezas:** 1 lista, **8 en desarrollo**, **18 en diseño**, 3 planeadas. `propuestas.json` se borró (su nota ya lo preveía).
+- **En desarrollo (lo que el carril C ya modeló, según `docs/carriles/C.md` de `instrumentos/piezas`):** balanza, probeta y mechero (estaban «planeado»), termómetro, calorímetro, equipo de separación de mezclas (vaso, matraz, embudo, soporte y agitador) e indicador y tiras de pH (tiras y gotero). Laminillas nuevas ya estaba en desarrollo.
+- **En diseño:** todo lo que solo tiene ficha. Cronómetro, altímetro y caída libre siguen «planeado» (no tienen ficha ni modelo).
+- **Campos nuevos en el catálogo:** tipo «actividad»; `diseno` (ficha, si el instrumento existe en el laboratorio escolar o el formato de la actividad, y qué piezas aprovecha) y `docente` con `"borrador": true`.
+- **Relaciones en `curriculo.json`:** 33 nuevas (principal o de apoyo, con procesos y la frase de «cómo» en futuro). Los textos oficiales no se tocaron; los dos archivos conservan su formato a mano.
+- **Mapa:** «31 de 31 contenidos cubiertos o en camino» (1 cubierto, 30 en camino, 0 sin pieza).
+- **`dgest/`:** resumen y etapas por estado, calculados (1 → 12 → 30 → 31 contenidos cubiertos conforme las piezas queden listas); las 21 piezas con ficha siguen con su detalle. Sigue en 3 hojas a tamaño real.
+- **Borradores de ficha docente:** `maestros/borrador.html` ahora los lee del catálogo (21).
+
+### 3. La Biblioteca con más piezas
+
+«Lo que viene» pasó de 8 a 29 renglones. Cada materia muestra sus **4 primeras** (las más avanzadas) y un botón **«Ver las N más de …»**; al tocarlo se ven todas y pasa a «Ver menos». Al buscar o al filtrar por esa materia se ven todas. En cel la lista inicial queda en 12 renglones (capturas `cel.webp`, `cel-ver-mas.webp`, `pc-ver-mas.webp`).
+
+### 4. Decisiones sin preguntar
+
+1. **Los tres contenidos nuevos son actividades**, no instrumentos: piden indagar y argumentar. En las tres hay procesos que la pieza solo cubre en parte (indagar en fuentes, llevar a cabo el proyecto comunitario); la ficha lo dice.
+2. **Contenido principal de cada pieza** (el que muestra la Biblioteca): el primero de su propuesta, salvo prisma (`fis-8`, la luz), calorímetro (`qui-9`, los alimentos) y modelo de partículas (`fis-3`). Por eso el calorímetro quedó en Química y el termómetro en Física.
+3. **Calorímetro:** el carril C modeló uno de doble vaso de aluminio y mi ficha describe el de lata con alimento. Lo dejé «en desarrollo» porque el modelo existe; falta que Gato decida cuál montaje va.
+4. **Separación de mezclas y pH** quedaron «en desarrollo» porque su material ya está modelado, aunque nada se ha probado cargado en la página (lo dice C).
+5. **Descripciones de una línea** de las 21 piezas (lo que ve el alumno en la lista) y las frases de «cómo» del mapa son mías, sacadas de las fichas; conviene revisarlas. La de `bio-2` nombra los métodos anticonceptivos porque así lo dice el contenido oficial de 1.°.
+6. **Corte de 4 por materia** para «ver más»: es mi criterio (12 renglones en cel).
+7. **Mapa impreso:** pasó de 7 a 10 hojas porque ahora cada contenido lista sus piezas; subí el límite de la prueba a 10.
+8. **Hoja de `dgest/`:** para seguir en 3 páginas, en la hoja el estado va junto al título y no sale el renglón «Aprovecha piezas…» (sigue en pantalla).
+9. **Páginas de respaldo** (`respaldo-*/`): leen el catálogo vivo; solo les agregué el tipo «actividad» para que no fallen. Su diseño no cambió.
+10. **El catálogo pesa 52 KB** (antes 9): casi todo son los borradores de ficha docente. Si pesa en la portada, se pueden sacar a un archivo aparte.
+11. La revisión «la barra pasa a clara fuera del escenario» de `captura.mjs` falló una vez de cuatro corridas; es de tiempos, no de este cambio.
+
+## Ajustes al plan (7 dic, pedidos por Gato)
+
+1. **Borradores docentes fuera del catálogo.** Pasaron a `plantilla/biblioteca/maestros/borradores.json` (una ficha por id de pieza). Solo los carga `maestros/borrador.html`; la portada, el mapa y la presentación no los piden (lo revisa la prueba). `catalogo.json` bajó de 52 a 24 KB; en el catálogo solo queda el `docente` del microscopio, que es ficha revisada.
+2. **Calorímetro: va el de lata con alimento.** La ficha lo dice; el de doble vaso que modeló C queda para prepa. Lo pasé de «en desarrollo» a **«en diseño»**: de ese montaje faltan por modelar la lata, el portamuestras y la pantalla (decisión mía; si Gato lo prefiere «en desarrollo» por la balanza, la probeta, el termómetro y el soporte que ya existen, es cambiar una palabra).
+3. **Estereoscópico.** `main` (local y `origin/main`) todavía no lo tiene: está completo en la rama `demo/microscopio` del carril A (`plantilla/interactivos/estereoscopio/`). Dejé listo lo que no depende de eso:
+   - estado «en desarrollo» (antes «en diseño»), porque ya está construido;
+   - su ficha docente en borrador en `borradores.json`, escrita con lo que hay en esa rama (Velab VE-S1, 20× y 40×, luz de arriba y de abajo, muestras: hormiga, chía, hoja y moneda).
+   - **Falta, cuando llegue a `main`:** en `catalogo.json` poner `"estado": "listo"`, su `ruta` (`plantilla/interactivos/estereoscopio/`), `miniatura` y `datos`; pasar la frase de «cómo» de `curriculo.json` a presente (la prueba del mapa lo exige), y revisar el borrador contra la pieza real (cuántos pasos tiene «Guíame»).
+4. Conteo igual que antes: 1 lista, 8 en desarrollo, 18 en diseño, 3 planeadas (el calorímetro y el estereoscópico intercambiaron estado).
+
+## El estereoscópico, listo (7 dic, pedido por Gato)
+
+1. **Fusión.** `git merge origin/main` en `biblioteca/catalogo`, sin conflictos: trae `plantilla/interactivos/estereoscopio/` y `plantilla/interactivos/kit/`.
+2. **Catálogo.** El estereoscópico pasa a «listo» (va después del microscopio): ruta `plantilla/interactivos/estereoscopio/`, miniatura `portada.webp` de esa carpeta y datos tomados de `estereoscopio.json` (10 pasos de guía, 2 aumentos: 20× y 40×, 4 muestras: hormiga, hoja con pelos, semillas de chía y espina de nopal). Conteo: **2 listas, 7 en desarrollo, 18 en diseño, 3 planeadas**. En la Biblioteca aparece por primera vez la sección «También listo».
+3. **Mapa.** Su frase de «cómo» en `curriculo.json` pasó a presente y nombra la espina de nopal.
+4. **Borrador docente** (`maestros/borradores.json`) cotejado con la pieza real: «Guíame» de 10 pasos, espina de nopal en lugar de la moneda, tubos y dioptrías como los nombra la pieza. Sigue marcado como borrador (sin revisión de un docente).
+5. **Pedido del carril A.** `direcciones/giro.js` importa ahora de `interactivos/kit/npr.js`.
+6. **Decisiones sin preguntar.**
+   - El dato del microscopio decía «5 laminillas» y la demo que llegó de `main` ya trae 9 (se sumaron agua de charco, sangre, yogur y nopal): corregí el dato. La pieza «Laminillas nuevas» sigue «en desarrollo» en el catálogo; **si esas 4 ya son la entrega completa, toca a Gato decidir** si se retira del plan o se queda para más laminillas.
+   - La hoja de DGEST volvía a 4 páginas con dos piezas listas: en impresión, «Ya están listos» va en dos columnas (3 páginas).
+   - `direcciones/comun.js` no conocía el tipo «actividad» (mostraba «undefined»): se agregó. Su prueba tenía números fijos de cuando había 8 piezas; ahora los toma del catálogo.
+   - En la hoja de DGEST el enlace dice «Abrir Microscopio estereoscópico» (con mayúscula, porque el título no empieza con artículo); no lo toqué.
+
+## La balanza, lista (7 dic, pedido por Gato)
+
+1. **Fusión.** `git merge origin/main` (trae el PR #30 de `instrumentos/piezas`: `plantilla/interactivos/balanza/`).
+2. **«Laminillas nuevas» sale del plan:** sus 4 muestras ya están en el microscopio (9 laminillas). Se quitó del catálogo, del currículo (bio-8), de lo que aprovechan bio-5 y bio-9 (catálogo y sus fichas en `docs/propuestas/`: ahora citan las laminillas del microscopio; bio-9, la de bacterias del yogur) y de los íconos de la lista.
+3. **Nueva: «Aceite de inmersión (100×)»**, en diseño, Biología 1.°, mismo contenido SEP que el microscopio (p. 65), relación principal en bio-8 (la prueba del mapa exige que cada pieza tenga la suya con su contenido). Ícono: una gota. **Sin ficha de diseño ni borrador docente** (no se pidieron); va en la lista corta de la DGEST.
+4. **Balanza «listo»**: título «Balanza granataria» (como la llama la pieza), ruta `plantilla/interactivos/balanza/`, miniatura `portada.webp` de esa carpeta y datos de `balanza.json`: Guíame de 13 pasos, 3 pesas (500, 100 y 10 g; lectura a 0.1 g), 11 objetos para pesar. Descripción y frases del mapa (qui-2 principal, fis-2 apoyo) en presente y sin «tarar»: en secundaria la pieza ajusta el cero y pesa; pesar con recipiente es del nivel de prepa.
+5. **Borrador docente de la balanza:** no existía (solo se escribían para piezas con ficha de diseño), así que lo escribí con lo que trae la pieza: Guíame de 13 pasos, monedas y piedra, los dos retos de secundaria (moneda de $10 y balanza desajustada) y los errores que cambian la lectura.
+6. **Mapa:** 3 contenidos cubiertos (bio-8, qui-2 y fis-2: la página contaba «cubierto» con cualquier pieza lista, también de apoyo), 28 en camino. *Corregido después: ver «Cubierto = pieza principal lista».* La frase del microscopio se acortó (pasaba de 200 caracteres al nombrar las 9 laminillas).
+7. **Decisiones sin preguntar.**
+   - Hoja de DGEST: con 3 piezas listas se iba a 4 páginas. «Ya están listos» va en tres columnas al imprimir y el margen de arriba y abajo bajó de 8 a 6 mm (dentro del área que imprimen casi todas las impresoras). Si la lista de listos sigue creciendo, habrá que recortar algo de la hoja.
+   - Pruebas: el mes de prueba y el «catálogo cambiado» usan ahora la probeta (la balanza y las laminillas ya no están en el plan); el enlace de piezas listas en el mapa se compara con el catálogo en vez de una lista fija.
+   - La portada de la balanza viene con fondo claro y la del estereoscópico, oscuro: en «También listo» se nota. Es la imagen de la pieza (carril C); no la toqué.
+
+## Cubierto = pieza principal lista (7 dic, regla de Gato)
+
+1. **Regla:** un contenido cuenta como «cubierto» solo si tiene una pieza **principal** lista. Las de apoyo se muestran (con «· de apoyo»), pero no cuentan. Aplicada en `mapa/mapa.js` y `dgest/dgest.js` (estado de cada contenido y etapas del plan), en sus textos (leyenda del mapa y definición de la DGEST) y en `pruebas/mapa.mjs` y `pruebas/dgest.mjs`.
+2. **Hoy:** 2 cubiertos (bio-8 y qui-2) y 29 en camino. fis-2 tiene la balanza lista, pero de apoyo: queda en camino.
+3. **Consecuencia que Gato debe ver:** 6 contenidos solo tienen piezas de apoyo y nunca quedarían cubiertos con el plan actual: **fis-7** (termómetro, prisma/espectroscopio y calorímetro), **fis-10** (termómetro), **qui-4** y **qui-6** (separación de mezclas; qui-6 también el modelo de partículas), **qui-8** (tabla periódica y multímetro) y **qui-12** (tabla periódica). Con todo el plan listo se llega a **25 de 31**, no a 31. La DGEST ya lo dice así: «De 2 a 25 de 31 contenidos cubiertos, conforme las piezas queden listas. Otros 6 solo tienen piezas de apoyo: les falta una pieza principal.» Falta decidir si a esos 6 se les diseña pieza principal o si alguna de apoyo pasa a principal (no lo cambié: es decisión de currículo).
+
+## Pieza principal para los 6 contenidos que no tienen (propuesta, 7 dic) — **aprobada y aplicada**
+
+Criterio (de Gato): si una pieza de apoyo ya atiende **de lleno al menos un proceso completo**, se propone como
+principal citando la frase del programa; si ninguna alcanza, se diseña una pieza principal nueva. Textos del programa
+copiados de `plantilla/biblioteca/curriculo.json` (SEP, Programa Sintético de la Fase 6, 2024). **El catálogo y el
+currículo no se tocaron.**
+
+### Resumen
+
+| Contenido | Propuesta | Por qué |
+|---|---|---|
+| `fis-7` (p. 67) | Nueva: **Calentador solar** ([ficha](../propuestas/fisica-fis-7.md)) | Ninguna de apoyo alcanza |
+| `fis-10` (p. 68) | Nueva: **El planeta como invernadero** ([ficha](../propuestas/fisica-fis-10.md)) | Ninguna de apoyo alcanza |
+| `qui-4` (p. 69) | Nueva: **Lee la concentración** ([ficha](../propuestas/quimica-qui-4.md)) | Ninguna de apoyo alcanza |
+| `qui-6` (p. 70) | **Modelo de partículas pasa a principal** | Atiende de lleno el proceso 2 |
+| `qui-8` (p. 71) | Nueva: **¿Iónico o molecular?** ([ficha](../propuestas/quimica-qui-8.md)) | El multímetro se queda corto |
+| `qui-12` (p. 72) | Nueva: **El clavo y el cobre** ([ficha](../propuestas/quimica-qui-12.md)) | Ninguna de apoyo alcanza |
+
+Si se aprueba todo: los 31 contenidos tienen pieza principal, y con el plan completo se llega a **31 de 31
+cubiertos** (hoy el máximo es 25). El catálogo pasaría de 30 a 35 piezas (5 actividades nuevas, en diseño).
+
+### Pieza de apoyo que alcanza
+
+**`qui-6` · Modelo de partículas.** Proceso 2: «Construye modelos corpusculares de mezclas, compuestos y elementos, a
+fin de comprender la estructura interna de los materiales en diferentes estados de agregación.» Su ficha
+([modelo-de-particulas.md](../propuestas/modelo-de-particulas.md)) hace justo eso: con las mismas partículas arma los
+tres estados de agregación y, en el Guíame, un elemento, un compuesto y una mezcla (pasos 7 a 9). Atiende el proceso
+completo.
+
+**Choque con una regla del mapa que Gato tiene que decidir:** hoy cada pieza tiene **una sola** relación principal,
+con el contenido de su «sep» (la prueba del mapa lo exige), y el modelo de partículas ya es principal de `fis-3`. Para
+promoverlo hay dos caminos:
+- **(recomendado)** permitir que una pieza sea principal de más de un contenido cuando atiende de lleno un proceso de
+  cada uno; su «sep» sigue siendo el primero y la prueba se ajusta;
+- o diseñar también para `qui-6` una actividad principal propia (no la escribí: sería repetir el modelo).
+
+### Piezas de apoyo que no alcanzan (y qué les falta)
+
+| Contenido | Pieza de apoyo | Procesos que toca | Qué le falta para atender uno completo |
+|---|---|---|---|
+| `fis-7` | Termómetro | 2 y 4 | Mide temperatura, pero no hace un experimento con la energía del Sol (proceso 4) ni trata motores y gases (proceso 2) |
+| `fis-7` | Prisma y espectroscopio | 4 | Trabaja las propiedades de la luz, pero no la aprovecha para calentar o generar energía |
+| `fis-7` | Calorímetro | 2 | El calor como energía, sin motores, calor disipado ni gases |
+| `fis-10` | Termómetro | 1 y 2 | Lee temperaturas; no explica el efecto invernadero ni el papel de los gases |
+| `qui-4` | Separación de mezclas | 1 | Calcula el porcentaje en masa de su disolución, pero no lee productos de uso cotidiano, no usa porcentaje en volumen ni lleva a una decisión |
+| `qui-6` | Separación de mezclas | 1 | Una sola mezcla; no compara con compuestos ni elementos |
+| `qui-8` | Multímetro | 1 | Distingue iónico de molecular con **una** propiedad (conductividad) y sin predicción; el proceso pide «las propiedades» y «conclusiones, inferencias y predicciones» |
+| `qui-8` | Tabla periódica | 2 | Junta elementos y dice si el compuesto es iónico o molecular, pero no analiza su estructura a partir de las propiedades de la tabla de forma completa *(caso más cercano; lo dejo como apoyo)* |
+| `qui-12` | Tabla periódica | 2 | Da los electrones de valencia, pero no hay actividad experimental ni números de oxidación |
+
+### Las 5 actividades nuevas (detalle en cada ficha)
+
+- **`fis-7` · Calentador solar.** Latas con agua al sol, cambiando una cosa a la vez (color, tapa), termómetro cada
+  5 min; explica con la luz y con la convección; termina con el calentador solar de azotea. Cubre de lleno el proceso
+  4. Aprovecha termómetro y probeta.
+- **`fis-10` · El planeta como invernadero.** Separa calor, radiación y temperatura; sigue la energía del Sol; sube
+  los gases y ve la temperatura; contrasta con datos reales de CO₂ y temperatura (NOAA, NASA o IPCC, por citar);
+  propone una medida para la escuela. Cubre de lleno los procesos 1, 2 y 3. Aprovecha el termómetro.
+- **`qui-4` · Lee la concentración.** Etiquetas de productos de higiene, alimentos y limpieza en % en masa y en
+  volumen; prepara una disolución con balanza y probeta; decide entre dos productos. Cubre de lleno los procesos 1 y
+  2. Aprovecha balanza, probeta y separación de mezclas.
+- **`qui-8` · ¿Iónico o molecular?** Sal, azúcar y un sólido desconocido con tres pruebas (conductividad, fusión con
+  el mechero, solubilidad); predice el desconocido. Cubre de lleno el proceso 1. Aprovecha multímetro, mechero y
+  balanza.
+- **`qui-12` · El clavo y el cobre.** Clavo de hierro en sulfato de cobre; números de oxidación, electrones, agentes
+  oxidante y reductor; clavos oxidados en casa; tarjetas para debatir costos ambientales. Cubre de lleno el proceso 2.
+  Aprovecha balanza, probeta y tabla periódica.
+
+Cada ficha trae su lista «Por verificar antes de construir»: los números de temperatura, concentración y reacción se
+**miden en el laboratorio de la escuela** o salen de una fuente citada; ninguno está supuesto.
+
+### Aplicado (7 dic, aprobado por Gato)
+
+Regla nueva de Gato: **una pieza puede ser principal de dos contenidos si atiende de lleno un proceso de cada uno.**
+
+1. `catalogo.json`: las 5 actividades nuevas, en diseño, con su ficha, formato y `reutiliza` (Física tras «El foco
+   no prende»; Química en orden de contenido). Ahora: 3 listas, 5 en desarrollo, 24 en diseño, 3 planeadas (35).
+2. `curriculo.json`: cada una, principal de su contenido con los procesos que cubre de lleno (fis-7: 4; fis-10: 1–3;
+   qui-4: 1–2; qui-8: 1; qui-12: 2). El modelo de partículas pasa a principal de `qui-6` (proceso 2) y sigue
+   principal de `fis-3`.
+3. `maestros/borradores.json`: borrador docente de las 5 (50 min, 3 usos, 5 pasos, 4 logros).
+4. Mapa: `#pieza=<id>` lleva al contenido de la «sep» de la pieza (el modelo es principal de dos). DGEST: la nota
+   dice que una pieza puede ser principal de dos; en la hoja impresa, las fichas siguen de dos en dos con el estado en
+   el renglón del título y un poco menos de interlineado: sigue en 3 páginas.
+5. Pruebas: el mapa exige que cada pieza sea principal de su «sep» y, a lo más, de otro contenido con al menos un
+   proceso; solo el modelo de partículas lo es (fis-3 + qui-6), y los 31 contenidos tienen pieza principal. La DGEST:
+   16 actividades, 24 en diseño, ningún contenido solo con apoyo (el plan completo llega a 31 de 31). El tope de peso
+   de `catalogo.json` sube de 26 000 a 30 000 bytes (pesa 29 899): las 5 fichas no caben en el anterior.
+

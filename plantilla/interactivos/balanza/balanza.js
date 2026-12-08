@@ -9,6 +9,9 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { crearCamara } from "../kit/camara.js";
+import { crearSenal } from "../kit/senal.js";
+import { bienvenida } from "../kit/bienvenida.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
 import { sonar, alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
@@ -71,7 +74,7 @@ renderer.setClearColor(0x000000, 0);
 const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
 const SOL = new THREE.Vector3(-0.5, 0.78, 0.55).normalize();
-let controles, viaje = null, vistaNormal = "completa", orbitado = false, sucio = true;
+let controles, CAM = null, SENAL = null, viaje = null, vistaNormal = "completa", orbitado = false, sucio = true;
 const cambio = () => { sucio = true; };
 
 const VISTAS = {
@@ -716,6 +719,7 @@ function tocarControl(g) {
   if (!enMesa()) { if (!carga3d) cargar(g.control === "cargar"); return; }
   if (g.control === "cargar") cargar(true);
   else if (g.control === "poner_muestra") tocarPlatillo();
+  else if (g.control === "balanza_brazo") abrirOcular();   // tocar los brazos: se leen de cerca
 }
 
 // ---------------------------------------------------------------- controles alternativos (lectura de cerca)
@@ -799,6 +803,7 @@ function sincronizarUI(s) {
 let tAnt = 0;
 function cuadro(t) {
   const dt = Math.min(50, t - (tAnt || t)); tAnt = t;
+  if (CAM && E.modo === "normal") CAM.revisar(t);
   if (viaje) {
     const k = Math.min(1, (t - viaje.t0) / viaje.dur), e = suave(k);
     camara.position.lerpVectors(viaje.p0, viaje.p1, e);
@@ -827,6 +832,7 @@ function cuadro(t) {
   sincronizarUI(s);
   actualizarModelo(t);
   for (const [c, r] of Object.entries(realces)) { const ver = E.modo === "normal" && guiaActual?.control === c; for (const m of r.mallas) m.visible = ver; }
+  SENAL?.apuntar(E.modo === "normal" && guiaActual && realces[guiaActual.control] && !REC.activo ? realces[guiaActual.control].mallas : null);
   const pg = E.modo === "ocular" && guiaActual ? GUIA_LECTURA[guiaActual.control] : null;
   document.querySelectorAll("#ocular .guiada").forEach((el) => el.classList.remove("guiada"));
   if (pg) (pg.startsWith("perilla:") ? perillas[pg.slice(8)] : document.querySelector(pg))?.classList.add("guiada");
@@ -838,13 +844,14 @@ function cuadro(t) {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     renderer.render(escena, camara);
+    SENAL?.colocar();
     RES?.colocar();
     if (RES?.actual()) sucio = true;             // el contorno pulsa
   }
 }
 function pistaLectura(s) {
   if (!enMesa()) return "La balanza está guardada: vuelve y tócala de la base para ponerla en la mesa.";
-  if (s.carga === 0) return s.lectura === 0 && s.en_cero ? "Lista: platillo vacío, pesas en cero y fiel en la raya. Pon una muestra." : s.lectura > 0 ? "Sin nada en el platillo, regresa las pesas a cero." : "El fiel no marca cero: gira «Cero» hasta dejarlo en la raya.";
+  if (s.carga === 0) return s.lectura === 0 && s.en_cero ? "Lista: platillo vacío, pesas en cero y fiel en la raya. Pon una muestra." : s.lectura > 0 ? "Sin nada en el platillo, regresa las pesas a cero." : "El fiel no marca cero: gira la perilla del cero hasta dejarlo en la raya.";
   if (s.en_cero) return "Equilibrio: suma los tres brazos y escribe la masa.";
   return s.desequilibrio > 0 ? "El fiel está arriba: falta masa. Empieza por la pesa de 500 g." : "El fiel cayó: te pasaste. Regresa la última pesa que moviste.";
 }
@@ -857,11 +864,15 @@ function iniciar() {
   $("b-sonido").hidden = false; $("portada").hidden = true; $("escena").hidden = false;
   $("lienzo").appendChild(renderer.domElement);
   ajustar();
-  new ResizeObserver(() => { ajustar(); if (E.modo === "normal" && !orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); }).observe($("lienzo"));
+  new ResizeObserver(() => { ajustar(); CAM?.limites(); if (E.modo === "normal" && !orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); }).observe($("lienzo"));
   new ResizeObserver(cambio).observe(CAMPO_EL);
   controles = new OrbitControls(camara, renderer.domElement);
   Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0.12, maxDistance: 2.2, maxPolarAngle: 1.5, rotateSpeed: 0.8 });
   controles.addEventListener("start", () => { orbitado = true; });
+  SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo: renderer.domElement });
+  CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA(E.lugar ? "guardada" : "completa"),
+    lejos: () => Math.max(...Object.keys(VISTAS).map((n) => { const p = poseVista(n); return p.p.distanceTo(p.t); })),
+    marco: true, cambio, activo: () => E.modo === "normal" && !viaje && !gesto, libre: (ev) => !bajoElDedo(ev) && !(E.conocer && parteEn(ev)) });
   irA("completa", true);
   conectarToques(); conectarCampo(); crearConsola();
   const sinModelo = (e) => { $("cargando").textContent = "No se pudo cargar la balanza."; registrarError(e); };
@@ -877,6 +888,7 @@ function iniciar() {
       $("cargando").hidden = true;
       cambio();
       document.dispatchEvent(new Event("balanza-listo"));
+      bienvenida({ clave: "balanza-bienvenida-v1", pieza: "una pesa, la perilla del cero o una muestra" });
     }, sinModelo);
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
@@ -993,6 +1005,8 @@ window.__balanza = {
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
+  camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
+  objetivo: () => controles.target.toArray(), viajando: () => !!viaje, vista: () => vistaNormal,
   nodoEn: (x, y) => { const h = bajoElDedo({ clientX: x, clientY: y }); return h ? h.nodo || h.muestra : null; },
   pintarCampo, quieto: () => E.fiel_quieto && !carga3d && !viaje,
 };

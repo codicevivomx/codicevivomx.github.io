@@ -20,6 +20,7 @@ const ICONOS = {
   herramienta: '<circle cx="10" cy="11.5" r="6"/><path d="M10 11.5V8M8 2.5h4M10 2.5v3"/>',
   "lámina": '<rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 13l4-4 3 3 2.5-2.5L17 14"/>',
   reto: '<path d="M5 17V3M5 4h9l-2 3 2 3H5"/>',
+  actividad: '<rect x="4" y="3" width="12" height="14" rx="2"/><path d="M7 7.5h6M7 10.5h6M7 13.5h3"/>',
   // piezas (dibujo propio en el mapa)
   microscopio: '<path d="M11 3l3 1.5-3.5 7-3-1.5z"/><path d="M9 11.5l-1 2M5 17h10M7 17c0-2 1-3.5 3-3.5 2.5 0 4-1.5 4-4"/>',
   "microscopio-estereoscopico": '<path d="M6 3h3v5H6zM11 3h3v5h-3z"/><path d="M7.5 8v2.5h5V8M10 10.5V13M5 17h10M8 13h4v4H8z"/>',
@@ -35,7 +36,7 @@ const ICONOS = {
   reloj: '<circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 2"/>',
   abajo: '<path d="M6 8l4 4 4-4"/>',
 };
-const TIPO = { instrumento: ["Instrumento", "Instrumentos"], herramienta: ["Herramienta", "Herramientas"], "lámina": ["Lámina", "Láminas"], reto: ["Reto", "Retos"] };
+const TIPO = { instrumento: ["Instrumento", "Instrumentos"], herramienta: ["Herramienta", "Herramientas"], "lámina": ["Lámina", "Láminas"], reto: ["Reto", "Retos"], actividad: ["Actividad", "Actividades"] };   // «actividad»: tipo que el catálogo sumó después de este respaldo
 const gradoTexto = (g) => `${g}.° de secundaria`;
 
 const estado = { materia: "", grado: "", tipo: "", texto: "" };

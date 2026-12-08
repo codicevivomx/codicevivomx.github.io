@@ -11,9 +11,12 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { crearCamara } from "../kit/camara.js";
+import { crearSenal } from "../kit/senal.js";
+import { bienvenida } from "../kit/bienvenida.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
-import { sonar, alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { bucle, sonar, alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
 import { cargarDatos } from "../kit/datos.js";
 import { compilar } from "../kit/condicion.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
@@ -83,7 +86,7 @@ renderer.setClearColor(0x000000, 0);
 const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
 const SOL = new THREE.Vector3(-0.5, 0.78, 0.55).normalize();
-let controles, viaje = null, vistaNormal = "completa", orbitado = false, sucio = true;
+let controles, CAM = null, SENAL = null, viaje = null, vistaNormal = "completa", orbitado = false, sucio = true;
 const cambio = () => { sucio = true; };
 
 function distPara(tam) {
@@ -131,7 +134,7 @@ function controlDeNombre(n) {
   return null;
 }
 // contorno de la guía por control (lo que se resalta en el 3D)
-const REALCE = { sujetar: ["termometro"], bajar: ["termometro", "soporte_pinza"], guardar: ["termometro", "estuche"], servir: ["vaso_cuerpo"], encender: ["mechero_llave_gas", "mechero_base"] };
+const REALCE = { conocer: ["termometro"], mirar: ["termometro"], leer: ["termometro"], anotar: ["termometro"], sujetar: ["termometro"], bajar: ["termometro", "soporte_pinza"], guardar: ["termometro", "estuche"], servir: ["vaso_cuerpo"], encender: ["mechero_llave_gas", "mechero_base"] };
 let FICHAS = [], fichaActual = null;
 let raizT = null, liquido = null, liquidoTope = 0.09, pisoVaso = 0, telaY = 0, baseY = 0;
 const flamas = [], burbujas = [], hielos = [];
@@ -416,7 +419,7 @@ function servir(mL = 50, temp = AGUA_LLAVE) {
   if (E.volumen_del_vaso >= 250) { aviso("Ya tiene 250 mL: con más se derrama al hervir."); return; }
   const v = Math.min(250, E.volumen_del_vaso + mL), dentro = v - E.volumen_del_vaso;
   E.temperatura_del_agua = E.volumen_del_vaso > 0 ? (E.temperatura_del_agua * E.volumen_del_vaso + temp * dentro) / v : temp;
-  E.volumen_del_vaso = v; sonar.vidrio(); vibrar(8); tocoAlgo();
+  E.volumen_del_vaso = v; sonar.servir(); vibrar(8); tocoAlgo();
 }
 function llenar(tipo) {                            // la lista «Vaso»: vaciar, o 200 mL de la llave, tibia o con hielo
   if (calentando()) { aviso("Apaga el mechero antes de cambiar el agua."); return; }
@@ -716,7 +719,10 @@ function conectarToques() {
     if (g.movio || Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) return;
     if (g.conocer) { const p = parteEn(ev); if (p && E.conocer) ficha(p); return; }
     if (tenia && performance.now() - g.t0 > 450) return;   // dedo sostenido en el bulbo: no era un toque
-    if (g.control === "termo") sujetar();
+    const cg = GUIAME?.G.activa ? guiaActual?.control : null;       // en Guíame, tocar el termómetro hace lo que pide el paso
+    if (g.control === "termo" && cg === "conocer" && !E.revisado) ficha("termometro_cuerpo");
+    else if (g.control === "termo" && (cg === "mirar" || cg === "leer" || cg === "anotar") && E.sujeto === "pinza") abrirOcular();
+    else if (g.control === "termo") sujetar();
     else if (g.control === "servir") servir();
     else if (g.control === "encender") mechero();
   };
@@ -825,14 +831,16 @@ function sincronizarUI(s) {
 function pistaLectura(s) {
   if (E.sujeto === "mesa") return "El termómetro está en la mesa: vuelve al montaje y tócalo para ponerlo en la pinza.";
   if (E.sujeto === "mano") return "Lo tienes en la mano: fuera del agua la columna baja. Regrésalo a la pinza para leer.";
-  if (s.inmersion_mm < 14) return "El bulbo no está dentro del agua: bájalo con «Sumergido +/−» o arrastrándolo en el montaje.";
+  if (s.inmersion_mm < 14) return "El bulbo no está dentro del agua: vuelve al montaje y arrastra el termómetro hacia abajo.";
   if (!s.ojos_a_nivel) return "Pon los ojos a la altura de la punta de la columna: arrastra arriba o abajo en el dibujo.";
   if (!s.estable) return "La columna todavía se mueve: espera.";
   return "Ojos a nivel y columna quieta: lee el número de abajo y cuenta las rayas hasta la punta.";
 }
 let tAnt = 0;
 function cuadro(t) {
-  const dt = Math.min(50, t - (tAnt || t)); tAnt = t;
+  const dt = Math.min(100, t - (tAnt || t)); tAnt = t;   // tope de 100 ms: en un celular lento (menos de 20 cuadros/s) el experimento no corre más despacio
+  if (CAM && E.modo === "normal") CAM.revisar(t);
+  bucle("flama", E.tipo_de_flama === "azul", 2.4); bucle("hervor", hirviendo(), 0.45);   // sonidos reales (kit/sonidos)
   if (viaje) {
     const k = Math.min(1, (t - viaje.t0) / viaje.dur), e = suave(k);
     camara.position.lerpVectors(viaje.p0, viaje.p1, e);
@@ -855,6 +863,7 @@ function cuadro(t) {
   actualizarModelo(t);
   if (E.modo === "normal" && vistaNormal === "columna" && !orbitado && !viaje) ponerCamara(poseVista("columna"));
   for (const [c, r] of Object.entries(realces)) { const ver = E.modo === "normal" && guiaActual?.control === c; for (const m of r.mallas) m.visible = ver; }
+  SENAL?.apuntar(E.modo === "normal" && guiaActual && realces[guiaActual.control] && !REC.activo ? realces[guiaActual.control].mallas : null);
   document.querySelectorAll(".guiada").forEach((el) => el.classList.remove("guiada"));
   const sel = guiaActual && GUIA_HTML[E.modo === "ocular" ? "ocular" : "normal"][guiaActual.control];
   if (sel) document.querySelector(sel)?.classList.add("guiada");
@@ -866,6 +875,7 @@ function cuadro(t) {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     renderer.render(escena, camara);
+    SENAL?.colocar();
     RES?.colocar();
     if (RES?.actual()) sucio = true;             // el contorno pulsa
   }
@@ -879,11 +889,15 @@ function iniciar() {
   $("b-sonido").hidden = false; $("portada").hidden = true; $("escena").hidden = false;
   $("lienzo").appendChild(renderer.domElement);
   ajustar();
-  new ResizeObserver(() => { ajustar(); if (E.modo === "normal" && !orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); }).observe($("lienzo"));
+  new ResizeObserver(() => { ajustar(); CAM?.limites(); if (E.modo === "normal" && !orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); }).observe($("lienzo"));
   new ResizeObserver(cambio).observe(CAMPO_EL);
   controles = new OrbitControls(camara, renderer.domElement);
   Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0.08, maxDistance: 2.4, maxPolarAngle: 1.52, rotateSpeed: 0.8 });
   controles.addEventListener("start", () => { orbitado = true; });
+  SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo: renderer.domElement });
+  CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA("completa"),
+    lejos: () => Math.max(...["completa", "mechero", "estuche"].map((n) => { const p = poseVista(n); return p.p.distanceTo(p.t); })),
+    marco: true, cambio, activo: () => E.modo === "normal" && !viaje && !gesto, libre: (ev) => !bajoElDedo(ev) && !(E.conocer && parteEn(ev)) });
   irA("completa", true);
   conectarToques(); conectarCampo();
   const sinModelo = (e) => { $("cargando").textContent = "No se pudo cargar el montaje."; registrarError(e); };
@@ -901,6 +915,7 @@ function iniciar() {
       irA("completa", true);
       cambio();
       document.dispatchEvent(new Event("termometro-listo"));
+      bienvenida({ clave: "termometro-bienvenida-v1", pieza: "el termómetro" });
     });
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
@@ -987,6 +1002,9 @@ window.__termometro = {
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
+  irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
+  camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
+  objetivo: () => controles.target.toArray(), viajando: () => !!viaje, vista: () => vistaNormal,
   asentar() { E.real = E.temperatura_del_bulbo = tBulbo = objetivoBulbo(); historia = []; E.estable = true; cambio(); },
   pintarCampo, quieto: () => E.estable && !traslado && !rodar && !viaje && E.ojosMeta === null,
   medidas: () => ({ telaY, baseY, pisoVaso, liquidoTope, agua: aguaMm(), pinza: partes.soporte_pinza.getWorldPosition(new THREE.Vector3()).toArray() }),

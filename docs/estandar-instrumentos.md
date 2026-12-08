@@ -22,6 +22,25 @@ cel, PC, proyector y USB sin internet.
 
 ## 3. Guíame
 - Pasos numerados que se marcan solos al cumplirse; la guía (contorno + flecha) apunta al control del paso.
+- **Cada paso dice qué tocar y dónde, con palabras del objeto real**: «toca el interruptor rojo, en la base, a la
+  derecha», «gira el tornillo grande, abajo a un lado del brazo». Nunca nombres de botones de la interfaz («abre
+  Leer de cerca», «toca ⓘ») ni de controles en pantalla. Si el paso pide ver algo de cerca, se llega tocando la
+  pieza (el ocular, los brazos de la balanza, el termómetro), no un botón.
+- En el 3D, una **flecha y un contorno sobre la pieza** del paso (`kit/senal.js`); si la pieza queda fuera de la
+  pantalla, la flecha se pega a la orilla y apunta hacia ella.
+- El texto del paso **nunca se corta**: la tarjeta crece lo que haga falta y el instrumento se reencuadra en la
+  franja libre (`kit/camara.js`, `marco: true`).
+
+### La prueba del alumno nuevo (obligatoria antes de cerrar un instrumento)
+Se lee cada paso de Guíame como alguien que **nunca ha visto la interfaz** y solo tiene el instrumento enfrente:
+1. ¿El paso nombra una pieza del objeto (no un botón) y dice dónde está (arriba, en la base, a un lado de…)?
+2. ¿Dice qué hacer con el dedo (toca, gira, desliza, arrastra hacia abajo)?
+3. ¿Se puede cumplir tocando esa pieza en el 3D, sin abrir menús ni «Controles alternativos»?
+4. ¿La flecha y el contorno están sobre esa pieza y se ven en un celular de 412 × 915?
+5. ¿El texto se lee completo, sin puntos suspensivos?
+6. Si se pierde con la cámara (acercó de más, giró a lo loco), ¿regresa con «Ver todo» o con dos toques?
+Si alguna respuesta es «no», el paso se reescribe (o se hace tocable la pieza). Los pasos que piden escribir o
+elegir una respuesta llevan sus botones en la tarjeta del paso: esos sí se nombran.
 
 ## 4. Cuidar y seguridad (interactivo)
 - Pasos de antes y después: cargar, limpiar, guardar, apagar.
@@ -77,6 +96,20 @@ cel, PC, proyector y USB sin internet.
 - Toda acción que el texto describe con la mano («abre la pinza», «quita la laminilla») se hace con la mano en el
   3D; el botón equivalente vive solo en Controles alternativos.
 - Cada muestra del catálogo tiene sus tres vistas: Dibujo, Realista y (si existe) Foto real.
+- **Botones con texto**, nunca íconos sueltos: «Guíame», «Conocer», «Ponte a prueba», «Ver todo», «Sonido».
+- **Cámara que no se pierde** (`kit/camara.js`, en todos): tope para alejar (no más de 1.25 veces la vista más
+  lejana) y para acercar; «Ver todo» siempre visible (fijo al inicio de la fila de vistas); doble toque en un lugar
+  libre regresa a la vista completa; si la cámara queda dentro de una pieza o pegada a ella (menos de 2.8 cm al
+  frente), regresa sola. Prueba: `node plantilla/modelos/kit-instrumentos/fuentes/probar-camara.mjs` (gestos
+  bruscos, «Ver todo», doble toque y cámara metida en una pieza, en los cuatro instrumentos).
+- **Recorrido inicial** de 3 tarjetas la primera vez (`kit/bienvenida.js`: gíralo y acércate · se mueve con tu
+  mano · toca «Guíame»); se puede saltar y no vuelve a salir (`?bienvenida=1` lo fuerza, `?captura` lo omite).
+- El **selector de estilo A/B no es público**: la página abre en el estilo A; `?estilo=b` muestra el B y el selector.
+- En la vista «por los oculares» (estereoscópico), el campo va arriba y **abajo el instrumento de cerca**, con sus
+  perillas 3D que se giran con el dedo; las perillas 2D viven solo en «Controles alternativos» (cerrados).
+- Muestras con **foto real explorable** (licencia libre, con crédito): es la vista principal del campo; se arrastra
+  y se acerca, con el desenfoque y la luz simulados encima (`estereoscopio/foto-campo.js`). Si no hay foto buena
+  de una muestra, se cambia la muestra por otra que sí la tenga.
 
 ## Laminilla nueva (microscopio; el mismo patrón sirve para cualquier catálogo de muestras)
 
@@ -134,17 +167,21 @@ tres (lo que de verdad se repitió). El microscopio ya corre sobre el kit (misma
 
 | Módulo | Da | Ids que espera en la página |
 |---|---|---|
-| `datos.js` | `cargarDatos(url)` y `leerDatos(d, { hechos, formulas, nivel })` → fichas, orden, alias (`otros_nodos`), controles, pasos con `hecho(s)` ya compilado, cuidado, errores y `resumenErrores`, preguntas y retos del nivel, `derivar(s)` (las `derivadas` con fórmula), `faltan` (claves ausentes) y `sinEntender` (condiciones en texto libre) | — |
+| `datos.js` | `cargarDatos(url)` y `leerDatos(d, { hechos, cuando, formulas, nivel })` → fichas, orden, alias (`otros_nodos`), controles, pasos con `hecho(s)` ya compilado (y `cadaCuadro` si usa «durante», `pide` si pide respuesta), cuidado, **`guiame`** (cuidado y guía en el orden de `orden_guiame`), **`arranqueGuia`**, errores con **`f`** compilada y `resumenErrores`, preguntas y **retos con `condiciones[j].f`** (las de solo texto: `manual`), `derivar(s)`, `faltan` y `sinEntender` | — |
 | `condicion.js` | `compilar(texto)` → función del estado, o `null` si no se entiende | — |
 | `resaltado.js` | `crearResaltado({ partes, parteDe, parteEn, camara, lienzo, escena, zonaLibre, titulo, activo, cambio, grosor })` → seleccionar, quitar, colocar (etiqueta con línea), caja; `llenarFicha([nombre, para_que, como, error])` | `etiqueta`, `etiqueta-linea`, `ficha`, `ficha-titulo/sirve/uso/error` |
-| `guiame.js` | `crearGuiame({ pasos, sesion, listo, alListo, alCambiarPaso })` → `G` (activa, paso), `evaluar(s)` (marca sola los pasos en orden), `actual(s)` (control a resaltar), `llenarLista()`; un paso con `acciones: [[texto, f]]` muestra botones (p. ej. «limpiar con papel / con el dedo») | `pasos`, `paso-num`, `paso-texto`, `paso-acciones`, `pasos-lista`, `pasos-barra-txt`, `pasos-relleno`, `pasos-pastilla` |
-| `prueba.js` | `crearPrueba({ preguntas, reto, sesion, abrirResumen, perfecto, repaso, vibrar })` → abrir, empezarReto, terminarReto(ok), `reto.activo`; el reto lo revisa la página en cada cambio | `prueba`, `prueba-cuerpo`, `prueba-cerrar`, `reto-reloj` |
-| `evidencia.js` | `crearSesion(clave, idsDeErrores)` (localStorage, sin datos personales) → pasos, error(id), pregunta, examen, reto; `filasResumen` + `llenarResumen` | `resumen`, `resumen-lista` |
+| `guiame.js` | `crearGuiame({ pasos, sesion, listo, alListo, alCambiarPaso, responder, arranque, aplicar })` → `G` (activa, paso), `reiniciar(v)` (aplica el arranque), `evaluar(s)` (marca sola los pasos en orden), `actual(s)` (control a resaltar, `cadaCuadro`), `llenarLista()`; un paso con `acciones: [[texto, f]]` muestra botones; con `pide` y `responder(variable, valor, paso)` muestra el campo para escribir el número | `pasos`, `paso-num`, `paso-texto`, `paso-acciones`, `pasos-lista`, `pasos-barra-txt`, `pasos-relleno`, `pasos-pastilla` |
+| `prueba.js` | `crearPrueba({ preguntas, reto | retos, sesion, abrirResumen, perfecto, repaso, vibrar, aplicar, barajar })` → abrir, mostrarReto, empezarReto, terminarReto(ok), **`revisar(s, { final })`** (condiciones del reto), `irReto(i)`, `actual()`, `reto.activo`; **varios retos** se turnan («Otro reto», «Siguiente reto»); `retoDeDatos(L.retos[i], extras)` arma uno del archivo; `barajar: true` revuelve las opciones (`data-k` = índice del archivo) | `prueba`, `prueba-cuerpo`, `prueba-cerrar`, `reto-reloj` |
+| `evidencia.js` | `crearSesion(clave, idsDeErrores)` (localStorage, sin datos personales) → pasos, error(id), pregunta, examen, reto (guarda el `id` del reto), **`anotar(lista, x)`** (datos propios, p. ej. respuestas), **`guardar()`**; **`vigilarErrores(L.errores, { sesion, alEntrar, alSalir })`** → `revisar(s)` cuenta cada error una vez por situación, `reiniciar()`; `filasResumen` + `llenarResumen` | `resumen`, `resumen-lista` |
 | `perillas.js` | `crearPerilla(contenedor, { id, nombre, aria, continua }, { activo, mover(id, u), tocar? })`: arrastre vertical o en círculo, rueda, teclado (flechas, Enter); `girarPerilla(el, grados, valor, texto)` | un contenedor (p. ej. `consola`) |
+| `respuesta.js` | `campoRespuesta(pide, alResponder)` → formulario con número y unidad (o un botón por opción); `leerNumero("12,4 g")` → 12.4. Lo usa Guíame; la página lo puede poner en un reto | — (clases `kit-respuesta*` en `demo.css`) |
+| `movimiento.js` | `crearResorte({ frecuencia, amortiguamiento, min, max, alTope })` → `objetivo`, `paso(dt)`, `quieto()` (fiel, resorte, columna); `crearArrastre({ camara, lienzo, objetos, zonas, alSoltar, activo })` → `arrastrando()`, `poner(objeto, zona)` (para controles alternativos) | — |
+| `mezcla.js` | sin three (se prueba en node): `crearContenido(S, { sustancia, mL, gramos })` → agregar, sacar (verter, filtrar), agitar/paso (turbio → se asienta en `reposo_s`), calentar(dt, W)/evaporar (deja la costra), `ph()`, `identificar()`, `apariencia()`, `sedimento()`, `costra()`; `alturaPorVolumen` / `volumenPorAltura` (tabla `nivel_por_volumen`), `phDeMezcla`, `colorDePH(ph, carta)`, `seguir(valor, objetivo, tau, dt)` | — |
+| `liquido.js` | `crearLiquido(nodo, { contenido, tabla })` → recorte horizontal al nivel (calibrado con la tabla), tapa por las caras de atrás, `capacidad()`/`exceso()` al inclinar, pico, boca; `verter(origen, destinos, dt, { chorro, guia, piso })` (se conserva todo; derrame si no cae dentro; con `dt = 0` solo predice); `crearChorro(escena)`, `crearGota(nodo, { hasta, ritmo, alLlegar })`, `materialMancha` + `mojar` + `pasoMancha` (tira de pH), `solidoVisible`, `sedimentoAlFrente` | — |
 
 También en `kit/` (desde el 7 dic, con OK de Gato):
-- `npr.js`: materiales, contorno y realce;
-- `sonido.js`: sonar, alternarSonido, vibrar y luzLED;
+- `npr.js`: materiales, contorno y realce; desde el kit v2 también `liquido` (translúcido hasta que `crearLiquido` lo toma), `flama` y `luz` (emisivas, aditivas; la llama ondula con `uTiempo`, que avanza la página);
+- `sonido.js`: sonar, alternarSonido, vibrar y luzLED; kit v2: `sonar.pesa`, `tope(f)`, `gota(alto)`, `verter(f)`, `hervor`, `vertido`;
 - `tema.css`: fuente, paleta y estilos A/B. La fuente sigue en `microscopio-demo/fuentes/`;
 - `tema.js`;
 - `demo.css`: la cáscara (portada, barra, vistas, ficha, Guíame, prueba, resumen, ocular).
@@ -164,19 +201,99 @@ Se borra cuando B cambie su import.
    - zonas de toque para lo chico;
    - gestos en el 3D con la cámara quieta mientras el dedo está en un control;
    - un `estado()` con las variables y lo que calcula la página;
-   - cada cuadro: `GUIAME.evaluar(estado())`, revisión de errores (contados una vez por situación) y del reto.
+   - cada cuadro: `GUIAME.evaluar(estado())`, `ERRORES.revisar(estado())` (`vigilarErrores`) y `PRUEBA.revisar(estado())`.
 4. **Conocer**: `crearResaltado` + recorrido por `L.orden`; la ficha sale de `L.fichas`.
-5. **Pruebas y medidas**: copiar `captura-estereo.mjs` y `medir-estereo.mjs`; medir arranque con `medir-arranque.mjs`.
+5. **Pruebas y medidas**: copiar `captura-estereo.mjs` y `medir-estereo.mjs`; medir arranque con `medir-arranque.mjs`
+   (`PAGINA=<carpeta>`; si el evento y el gancho no son `<carpeta>-listo` y `__<carpeta>`, `EVENTO=` y `GANCHO=`).
+
+### Kit v3 (7 dic): que un alumno nuevo lo use sin ayuda
+
+| Módulo | Qué da | Cómo se usa |
+|---|---|---|
+| `kit/camara.js` | límites, doble toque, rescate y encuadre en la franja libre | `CAM = crearCamara({ camara, controles, lienzo, mallas, lejos, volver, activo, libre, marco: true, cambio })`; `CAM.revisar(t)` en cada cuadro y `CAM.limites()` al cambiar de tamaño |
+| `kit/senal.js` | flecha sobre la pieza del paso | `SENAL = crearSenal({ contenedor, camara, lienzo })`; `SENAL.apuntar(mallas o null)` y `SENAL.colocar()` en cada cuadro |
+| `kit/bienvenida.js` | recorrido inicial de 3 tarjetas | `bienvenida({ clave: "<id>-bienvenida-v1", pieza: "el termómetro" })` al terminar de cargar |
+| `kit/sonido.js` + `kit/sonidos/` | sonidos reales CC0 (flama, hervor, agua, perilla, interruptor, clic, vidrio) con respaldo sintetizado | `sonar.*` como antes; `bucle("flama", encendida, volumen)` en cada cuadro para lo que suena de corrido; `sonar.servir()` |
+| `kit/tema.js` | estilo A público; B solo con `?estilo=b` | sin cambios en la página |
+
+- Los sonidos se bajan al prender el sonido (no al abrir la página): 7 archivos MP3, ~104 KB en total. Fuente,
+  autor y licencia de cada uno en `kit/sonidos/creditos.json` (todos CC0 1.0, de freesound.org).
+- Ganchos de prueba que usa `probar-camara.mjs`: `camaraKit()`, `ponerCam(p, t)` y, del kit,
+  `CAM.posesDePrueba()`, `CAM.libreEn(x, y)`, `CAM.distancia()`, `CAM.rescates`, `CAM.dobles`.
+- El archivo de datos de la página y el de `plantilla/datos-instrumentos/` siguen siendo copias idénticas: los
+  textos de Guíame se cambian en los dos.
+
+### Kit v2 (7 dic): lo que pidió el carril C
+
+Lo que la balanza hacía por fuera ya lo da el kit (la balanza sigue pasando su suite sin cambios: todo es opcional):
+
+```js
+const L = await cargarDatos("balanza.json");
+const ERRORES = vigilarErrores(L.errores, { sesion, alEntrar: (e, s) => aviso(TEXTO_ERROR[e.id]?.(s) || e.consecuencia) });
+const GUIAME = crearGuiame({ pasos: L.guiame, sesion, listo, arranque: L.arranqueGuia, aplicar: (a) => Object.assign(E, a),
+  responder: (v, x) => { E[v] = x; E.respondio = true; return fielQuieto() || "El fiel todavía se mueve: espera."; } });
+const PRUEBA = crearPrueba({ preguntas: L.preguntas, sesion, barajar: true, aplicar: (a) => Object.assign(E, a),
+  retos: L.retos.filter((r) => !r.usa).map((r) => retoDeDatos(r, { empezar, bien: "…", fueraDeTiempo: "…" })) });
+// cada cambio: GUIAME.evaluar(s); ERRORES.revisar(s); al responder un reto: PRUEBA.revisar(s, { final: true })
+sesion.anotar("respuestas", { dif });         // datos propios en la evidencia
+```
+
+| Pedido de C (pulido del 2.º encargo y «Lo que el kit tendrá que ofrecer») | Dónde quedó |
+|---|---|
+| 1 · 5 respuesta escrita con tolerancia | `pide_respuesta` → `paso.pide` (unidad de la tolerancia) + `responder` de Guíame; `respuesta.js` |
+| 2 varios retos | `crearPrueba({ retos })`, `retoDeDatos`, `revisar`, `irReto` |
+| 3 · 4 condiciones de errores y retos; Guíame con cuidado intercalado | `leerDatos`: `errores[i].f`, `retos[i].condiciones[j].f`, `guiame` (`orden_guiame`) |
+| 5 · 10 arranque de Guíame y de cada reto | `arranqueGuia`, `retos[i].arranque` + `aplicar` |
+| 6 · 11 evidencia | `anotar`, `guardar`, `vigilarErrores`; el reto guarda su `id` |
+| 7 `medir-arranque` | `balanza` en la tabla; `EVENTO`/`GANCHO` para otros |
+| 8 sonidos | `pesa`, `tope`, `gota`, `verter`, `hervor`, `vertido` |
+| 9 gramática | redondeo, `(no X) durante`, `null`, ids con número, `durante 1s` |
+| 10 opciones sin barajar | `barajar: true` (apagado por defecto: las suites que tocan por posición siguen igual) |
+| 12 · 3 movimiento que resulta, arrastrar a una zona | `movimiento.js` |
+| 8 · 30 tipos `liquido`, `flama`, `luz` | `npr.js` (`pantalla` y `rejilla` siguen como toon) |
+| 16–25, 27–29 líquidos | `mezcla.js` + `liquido.js` (ver abajo) |
+
+**Líquidos** (separar mezclas y pH). El contenido es de `mezcla.js` y el dibujo de `liquido.js`:
+
+- `crearLiquido(nodo("vaso_liquido"), { contenido, tabla: d.contenido.nivel_por_volumen.tabla })`, creado con el
+  recipiente derecho. La malla de C es ≈ 2 % más chica que el recipiente real; con la tabla se calibra (nivel a ±0.15 mm
+  de la tabla en vaso y matraz).
+- Al inclinar, el plano sigue horizontal y conserva el volumen. `verter(origen, [destinos], dt, { chorro })` saca lo que
+  rebasa por el punto más bajo de la boca, hacia donde mira el recipiente. Si cae dentro de un destino, entra con todo:
+  líquido, lo suspendido, lo disuelto y el calor. Si no, es derrame. Con `guia: { arriba, abajo }` (agitador) baja por la
+  varilla.
+- La arena asentada no se va al decantar (solo sale lo suspendido). Para que no se tiña: `sedimentoAlFrente(nodo)`.
+  `solidoVisible(nodo, g / 20)` sigue la regla de escala de cada recipiente.
+- Filtrar: `destino.agregar(embudo.sacar(q, { solidos: roto ? "suspendido" : "ninguno" }))`. Pasa agua con lo disuelto
+  y `identificar()` da `agua_con_sal`. Evaporar: `capsula.calentar(dt, W)` sube a ebullición y evapora con 2257 J/g; al
+  secarse, `costra()` son los gramos de sal. Para CDMX: `ebullicion: 92`.
+- pH: `ph()` de la mezcla y `colorDePH(ph, carta)`; la tira con `materialMancha` + `mojar(mat, punto, hex)`. El color
+  avanza desde la gota en 1.5 s. Contaminar un gotero = `frasco.agregar(otra, 0.05)`.
+- **Pendiente para C:** el modelo de pH trata todo como ácido o base fuerte. El vinagre con bicarbonato no se neutraliza
+  si la sustancia no trae `acido_neto_mol_L` (+ ácido, − base). Hay que agregarlo en `sustancias.json` con fuente.
+
+**Lo que el kit todavía no da:** escena con varios `.glb` y colocación por eje y punto de apoyo (12–14); tabla de
+resultados (15); cámara como control (7); efectos de consecuencia (9); cables (34); circuito (35); rayos (36); resultado
+en 2D (32). Y el #11 (datos junto a la página): los servidores de prueba siguen sirviendo `plantilla/interactivos/`. Mientras
+tanto, `copiar-a-la-pagina.mjs` del carril C.
+
+Pruebas del kit: `node plantilla/modelos/kit-instrumentos/fuentes/probar-kit.mjs`. Corre la gramática, la mezcla y `leerDatos` con
+todos los archivos de C. En Chrome prueba Guíame con respuesta, los retos, la vigilancia de errores, el recorte y el
+vertido con los `.glb` de C, la tira, las gotas, el resorte y el arrastre. Pide `PLANTILLA_C` (por defecto
+`../biblioteca-C/plantilla`) y deja las capturas en `%TEMP%\carril-A\kit-capturas`.
 
 ### Condiciones que entiende el kit (para el carril C)
 
-- `y`, `o`, `no`, paréntesis, `== != < > <= >=`, `+ − * × /`, `abs min max piso limitar`, `verdadero/falso/true/false`.
+- `y`, `o`, `no`, paréntesis, `== != < > <= >=`, `+ − * × /`, `abs min max piso limitar`, `verdadero/falso/true/false`, `null/nulo`.
+- Ids que empiezan con número si los sigue letra o «_» (`10_pesos`); «10 g» y «10g» son números con unidad (g, mg, kg, mL, L, mm, cm, °C, N).
+- Las comparaciones aguantan el redondeo: `35.1 == 35 (± 0.1)` es verdadero (kit v2).
 - `x entre a y b`; `A == B (± t)`; números con unidad (`10 mm`, `± 0.5 mL`, `°C`).
-- `… durante N s`: la página debe evaluarla en cada cuadro mientras el paso esté activo.
+- `… durante N s` (o `Ns`): la página debe evaluarla en cada cuadro mientras el paso esté activo (el paso trae `cadaCuadro`). `no X durante N s` es «(no X) durante N s».
 - Un id que no es variable vale como texto (`placa != cristal`).
 - **No entiende** texto libre («platillo limpio», «papel en el bote», «dentro de ± 0.5 °C de t_final», «sin romper»,
   «mientras se vierte»). Dos salidas:
   - volverlo variable (`platillo_limpio`, `papel_en_bote`) y escribirlo con la gramática;
   - o dejarlo como paso que la página marca en `hechos`.
-- Hoy, de 73 pasos del carril C, 30 quedan en texto libre (lista con `leerDatos(d).sinEntender`).
+- Errores (`cuando`) y condiciones de retos se compilan igual (kit v2). Lo que no se entiende queda en `sinEntender` con su tipo (`paso`, `error`, `reto`, `derivada`); una derivada con `la_calcula: "pagina"` no cuenta, ni un error con `en_esta_pagina: false` (declarado, pero la página aún no lo simula: queda con `f: null`).
+- Revisión de todo el carril C: `node plantilla/datos-instrumentos/revisar-condiciones.mjs <kit>` (carril C) y `node plantilla/modelos/kit-instrumentos/fuentes/probar-kit.mjs` (kit).
 
