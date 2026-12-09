@@ -96,8 +96,8 @@ export function conFiltro() {
 }
 
 // Vista 3D (WebGL): ¿salió algo? Se llama justo después de renderer.render(), en el mismo cuadro (ahí todavía se puede
-// leer el lienzo). «Vacía» = todo del mismo color o transparente. Lee solo 49 puntos sueltos (leer el lienzo entero
-// da un tirón que se nota: rompía el doble toque) y revisa solo tres veces (a los 2, 6 y 20 s); avisa una sola vez,
+// leer el lienzo). «Vacía» = todo del mismo color o transparente. Lee 12 renglones y 12 columnas de 1 px (puntos
+// sueltos se saltan un instrumento chico o guardado; el lienzo entero es demasiado) y revisa solo tres veces (a los 2, 6 y 20 s); avisa una sola vez,
 // cuando dos revisiones seguidas salen vacías.
 //   const vista = vigilarVista3d({ nombre: "la vista 3D de la balanza", lienzo: () => renderer.domElement, debeVerse: () => modeloListo });
 //   … renderer.render(escena, camara); vista(t);
@@ -114,10 +114,11 @@ export function vigilarVista3d({ nombre, lienzo: cual, debeVerse = () => true, d
       if (!c || !c.width || c.getBoundingClientRect().width < 2) return v;
       const gl = c.getContext("webgl2") || c.getContext("webgl");
       if (!gl || gl.isContextLost()) return v;
-      const px = new Uint8Array(4), lo = [255, 255, 255, 255], hi = [0, 0, 0, 0], W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
-      for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) {
-        gl.readPixels(Math.floor(W * (i + 0.5) / 7), Math.floor(H * (j + 0.5) / 7), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-        for (let k = 0; k < 4; k++) { if (px[k] < lo[k]) lo[k] = px[k]; if (px[k] > hi[k]) hi[k] = px[k]; }
+      const lo = [255, 255, 255, 255], hi = [0, 0, 0, 0], W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, px = new Uint8Array(Math.max(W, H) * 4);
+      const ve = (n) => { for (let i = 0; i < n * 4; i++) { const k = i & 3; if (px[i] < lo[k]) lo[k] = px[i]; if (px[i] > hi[k]) hi[k] = px[i]; } };
+      for (let i = 0; i < 12; i++) {
+        gl.readPixels(0, Math.floor(H * (i + 0.5) / 12), W, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); ve(W);
+        gl.readPixels(Math.floor(W * (i + 0.5) / 12), 0, 1, H, gl.RGBA, gl.UNSIGNED_BYTE, px); ve(H);
       }
       const plano = hi.every((h, k) => h - lo[k] <= 4);
       n++; v.revisiones = n; v.ultima = { plano, alfa: hi[3] };
