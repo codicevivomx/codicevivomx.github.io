@@ -646,3 +646,24 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
 .sonido-btn[data-activo="true"]::after { content: "Con sonido"; }
 /* el botón de sonido con texto: a la orilla cuando no hay miniatura del ocular (no tapa el título) */
 @media (max-width: 899px) { #app:not(:has(.mini)) .sonido-btn, body:not(:has(.mini)) > .sonido-btn { right: 12px; } }
+/* kit v3: los botones de la fila del ocular nunca cortan su texto («Foto r…»): dos renglones y letra un poco menor */
+.o-fila .o-btn span { overflow: visible; text-overflow: clip; white-space: normal; word-break: keep-all; overflow-wrap: normal;
+  font-size: 10px; line-height: 1.05; letter-spacing: -.02em; text-align: center; }
+/* foto real en mosaico (kit/visor-mosaico.js): toma la forma de la foto; abajo, − / nivel / + */
+.foto-marco canvas { display: block; max-width: 100%; border-radius: 12px; background: #111; touch-action: none; cursor: grab; }
+.foto-zoom { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -4px 0 8px; }
+.foto-zoom[hidden] { display: none; }
+.foto-zoom button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid currentColor; background: transparent; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.foto-zoom button:disabled { opacity: .35; cursor: default; }
+.foto-zoom span { min-width: 76px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* volumen (kit/sonido.js): panelito debajo del botón de sonido; se abre al prender el sonido o al tocar «Sonido» y se
+   cierra al tocar fuera (no se queda tapando nada) */
+.volumen { position: fixed; z-index: 31; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-radius: 16px;
+  background: var(--panel, #fff); color: var(--tinta, #1b1b1f); font: 600 13px var(--ui, system-ui); box-shadow: 0 4px 18px rgba(0, 0, 0, .18); }
+.volumen[hidden] { display: none; }
+.volumen input { width: 110px; accent-color: currentColor; }
+.volumen button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+/* cel angosto: el botón de sonido solo con su ícono (con texto tapaba el título); su nombre va en aria-label */
+@media (max-width: 479px) { .sonido-btn { padding: 0; width: 44px; justify-content: center; } .sonido-btn::after { content: none; } .sonido-btn[data-activo="true"]::after { content: none; }
+  /* microscopio (con el mini ocular a la derecha): una fila más abajo, junto a «Laminilla», para no tocar el título */
+  #app:has(.mini):not(:has(#ocular:not([hidden]))) .sonido-btn { top: calc(var(--arriba) + 80px); } }

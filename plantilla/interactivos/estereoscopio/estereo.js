@@ -19,11 +19,11 @@ import { crearGuiame } from "../kit/guiame.js";
 import { crearPrueba } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPerilla, girarPerilla } from "../kit/perillas.js";
-import { crearCamara } from "../kit/camara.js";
+import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
 import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { MUESTRAS, pintarCapa } from "./muestras.js";
-import { FOTOS, cargarFoto, fotoLista, limiteFoto, pintarFoto } from "./foto-campo.js";
+import { FOTOS, cargarFoto, fotoLista, limiteFoto, lupaMaxima, pintarFoto } from "./foto-campo.js";
 
 const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -39,7 +39,7 @@ const PROF = { 2: 2.0, 4: 0.8 }; // profundidad de foco (mm) a 20× y 40×
 const CAMPO = (aum) => 20 / aum; // mm: número de campo del ocular (20 mm) ÷ objetivo
 
 const E = {
-  aumento: 2, altura: 72, ipd: 70, dioptria: 2.5, luz_arriba: false, luz_abajo: false, placa: "blanca", muestra: "hormiga",
+  aumento: 2, altura: 72, ipd: 70, dioptria: 2.5, luz_arriba: false, luz_abajo: false, placa: "blanca", muestra: "hormiga", lupa: 1,
   ojo: "ninguno", ojo_alumno: 60, sx: 0, sy: 0, mancha: false, limpio: false, funda: false,
   modo: "normal", conocer: false, selVis: 0, placaGiro: 0,
 };
@@ -72,12 +72,14 @@ const VISTAS = {
   platina: { t: [0, 0.05, 0.02], d: [0.25, 1.1, 1], tam: 0.08 },
   luces: { t: [0, 0.035, 0.08], d: [0.25, 0.45, 1], tam: 0.11 },
 };
-// por los oculares: abajo de la imagen, el estereoscópico de cerca (cabeza, perillas de enfoque, tubos y anillo), fijo
-const CERCA = { t: [0, 0.178, 0.012], d: [0.8, 0.42, 1], caja: [0.235, 0.14] };   // caja: ancho y alto que deben caber (m)
+// por los oculares: abajo de la imagen, el estereoscópico de cerca. El encuadre se calcula con las piezas que se usan
+// (perillas de enfoque, selector de aumentos, tubos y oculares, anillo de dioptrías e interruptores de luz de la base):
+// todas caben completas en el lienzo, mida lo que mida el celular. Se gira con el dedo; dos toques o «Ver todo» regresan.
+const CERCA = { d: [0.62, 0.5, 1], margen: 0.9 };   // d: desde dónde se mira (frente, a la derecha y arriba) · margen: fracción del lienzo
+const PIEZAS_CERCA = ["estereo_perilla_der", "estereo_perilla_izq", "estereo_selector", "estereo_tubo_der", "estereo_tubo_izq",
+  "estereo_ocular_der", "estereo_ocular_izq", "estereo_anillo_dioptrias", "estereo_interruptor_arriba", "estereo_interruptor_abajo"];
 function poseCerca() {
-  const t = new THREE.Vector3(...CERCA.t), tg = Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2);
-  const d = Math.max(CERCA.caja[1] / 2 / tg, CERCA.caja[0] / 2 / (tg * camara.aspect)) * 1.05;
-  return { p: t.clone().addScaledVector(new THREE.Vector3(...CERCA.d).normalize(), d), t };
+  return encuadrar(camara, PIEZAS_CERCA.map((n) => partes[n]), CERCA.d, CERCA.margen) || { p: new THREE.Vector3(0.35, 0.4, 0.6), t: new THREE.Vector3(0, 0.13, 0), d: 0.75 };
 }
 if (CAPTURA === "portada") Object.assign(VISTAS.completa, { tam: 0.205, t: [0, 0.125, 0.01] });   // la imagen de la portada, con todo el instrumento
 function distPara(tam) {
@@ -218,7 +220,7 @@ function moverDioptria(d) { E.dioptria = limitar(E.dioptria + d, -5, 5); cambio(
 let selAnim = null;
 function cambiarAumento(a = E.aumento === 2 ? 4 : 2) {
   if (a === E.aumento) return;
-  E.aumento = a;
+  E.aumento = a; E.lupa = 1;
   selAnim = { t0: performance.now(), de: E.selVis, a: a === 4 ? Math.PI : 0 };
   setTimeout(() => { sonar.revolver(); vibrar(10); }, 260);
   cambio();
@@ -236,7 +238,7 @@ function cambiarPlaca(p = PLACAS[(PLACAS.indexOf(E.placa) + 1) % 3]) {
 }
 function ponerMuestra(id) {
   if (!MUESTRAS[id]) return;
-  E.muestra = id; E.sx = FOTOS[id]?.inicio?.sx || 0; E.sy = FOTOS[id]?.inicio?.sy || 0; ponerMuestra3d(); revisarLuz(); sincronizarUI(); cambio();
+  E.muestra = id; E.lupa = 1; E.sx = FOTOS[id]?.inicio?.sx || 0; E.sy = FOTOS[id]?.inicio?.sy || 0; ponerMuestra3d(); revisarLuz(); sincronizarUI(); cambio();
 }
 // errores de luz (estándar §2: con consecuencia que se ve; se cuentan una vez por situación)
 let ultimaSituacion = "";
@@ -271,12 +273,18 @@ function pintarCampo() {
   if (CAMPO_EL.width !== W || CAMPO_EL.height !== H) { CAMPO_EL.width = W; CAMPO_EL.height = H; }
   const D = Math.round(Math.min(H * 0.92, W * 0.62));             // diámetro de cada círculo en px
   if (ladoOjo !== D) { ladoOjo = D; for (const c of [ojoIzq, ojoDer, capa]) { c.width = c.height = D; } }
-  const s = estado(), m = MUESTRAS[E.muestra], prof = PROF[E.aumento], esc = D / CAMPO(E.aumento);
+  const s = estado(), m = MUESTRAS[E.muestra], prof = PROF[E.aumento];
+  E.lupa = limitar(E.lupa, 1, lupaMaxima(E.muestra, D / CAMPO(E.aumento)));
+  const esc = D / CAMPO(E.aumento) * E.lupa;                       // lupa: la foto real se acerca más allá del objetivo
+  actualizarLupa();
   const lf = limites(); E.sx = limitar(E.sx, -lf.x, lf.x); E.sy = limitar(E.sy, -lf.y, lf.y);
   const borroso = (z, extra) => Math.max(0, (Math.abs(s.foco_mm - z) - prof / 2) / prof) * D * 0.012 + extra;
   const extraIzq = Math.abs(E.dioptria) * D * 0.006, igual = extraIzq < 0.6;
-  if (E.ojo !== "der" || igual) pintarOjo(ojoDer, m, esc, (z) => borroso(z, 0), s);
-  if (E.ojo !== "izq" && !igual) pintarOjo(ojoIzq, m, esc, (z) => borroso(z, extraIzq), s);
+  // se pinta siempre el lienzo de cada ojo que se ve; con la dioptría a su medida los dos ojos ven el mismo (ojoDer)
+  const veDer = E.ojo !== "der", veIzq = E.ojo !== "izq";
+  const pintar = (c, extra) => { try { pintarOjo(c, m, esc, (z) => borroso(z, extra), s); } catch (err) { errorCampo(err); } };
+  if (veDer || (veIzq && igual)) pintar(ojoDer, 0);
+  if (veIzq && !igual) pintar(ojoIzq, extraIzq);
   const izq = igual ? ojoDer : ojoIzq;
   // los dos círculos: encimados si los tubos están a tu medida; si no, se separan (cada ojo ve su círculo)
   cg.setTransform(1, 0, 0, 1, 0, 0);
@@ -284,13 +292,17 @@ function pintarCampo() {
   const dif = E.ipd - E.ojo_alumno, sep = s.un_circulo ? 0 : limitar(dif * D * 0.045, -D * 0.6, D * 0.6);
   const cx = W / 2, cy = H / 2;
   const ojos = E.ojo === "izq" ? [[ojoDer, 0]] : E.ojo === "der" ? [[izq, 0]] : [[izq, -sep / 2], [ojoDer, sep / 2]];
-  cg.globalCompositeOperation = "lighten";                        // cada círculo con su brillo; donde se enciman, el más claro
-  for (const [img, dx] of ojos) {
-    cg.save();
-    cg.beginPath(); cg.arc(cx + dx, cy, D / 2, 0, Math.PI * 2); cg.clip();
-    cg.drawImage(img, cx + dx - D / 2, cy - D / 2);
-    cg.restore();
-  }
+  // dos círculos: cada uno con su brillo y, donde se enciman, el más claro («lighten»). Con un ojo tapado basta
+  // «source-over» (en Chrome de Android, «lighten» con un solo círculo dejaba el campo negro)
+  cg.globalCompositeOperation = ojos.length > 1 ? "lighten" : "source-over";
+  try {
+    for (const [img, dx] of ojos) {
+      cg.save();
+      cg.beginPath(); cg.arc(cx + dx, cy, D / 2, 0, Math.PI * 2); cg.clip();
+      cg.drawImage(img, cx + dx - D / 2, cy - D / 2);
+      cg.restore();
+    }
+  } catch (err) { errorCampo(err); }
   cg.globalCompositeOperation = "source-over";
   for (const [, dx] of ojos) {                                      // viñeta del borde del campo
     const g = cg.createRadialGradient(cx + dx, cy, D * 0.42, cx + dx, cy, D * 0.5);
@@ -298,7 +310,17 @@ function pintarCampo() {
     cg.fillStyle = g; cg.beginPath(); cg.arc(cx + dx, cy, D / 2, 0, Math.PI * 2); cg.fill();
   }
   if (E.mancha) { cg.fillStyle = "rgba(225,215,190,.22)"; cg.beginPath(); cg.ellipse(cx - D * 0.12, cy + D * 0.08, D * 0.22, D * 0.16, 0.5, 0, Math.PI * 2); cg.fill(); }
-  $("ocular-info").textContent = `${E.aumento * 10} aumentos · campo de ${CAMPO(E.aumento)} mm · ${E.ojo === "ninguno" ? "los dos ojos" : `ojo ${E.ojo === "izq" ? "izquierdo" : "derecho"} tapado`}`;
+  $("ocular-info").textContent = `${E.aumento * 10} aumentos${E.lupa > 1.05 ? ` · foto acercada ${E.lupa.toFixed(1)} veces` : ""} · campo de ${CAMPO(E.aumento)} mm · ${E.ojo === "ninguno" ? "los dos ojos" : `ojo ${E.ojo === "izq" ? "izquierdo" : "derecho"} tapado`}`;
+}
+// si algo truena al pintar (p. ej. en un cel), se avisa en pantalla con el error: en el cel no se ve la consola.
+// Cada error distinto se avisa una vez (el campo se repinta en cada cuadro).
+const erroresCampo = new Set();
+function errorCampo(err) {
+  const t = `${err?.name || "Error"}: ${err?.message || err}`;
+  console.error("estereoscopio, campo:", err);
+  if (erroresCampo.has(t)) return;
+  erroresCampo.add(t);
+  aviso(`No se pudo pintar el campo (${t.slice(0, 120)}). Toma captura y mándala.`, 12000);
 }
 // lo que ve un ojo: luz de arriba (lo que refleja la superficie) + luz de abajo (lo que atraviesa la placa y la muestra)
 function pintarOjo(c, m, esc, borroso, s) {
@@ -366,8 +388,8 @@ function capaBorrosa(g, m, k, modo, esc, blur, brillo) {
 
 // ---------------------------------------------------------------- Guíame, Conocer, prueba y evidencia (kit)
 let GUIAME = null, RES = null, PRUEBA = null, sesion = null;
-const GUIA_OCULAR = { enfoque: "perilla:enfoque", tubos: "perilla:tubos", dioptrias: "perilla:dioptrias", interruptor_arriba: "o-luz-arriba",
-  interruptor_abajo: "o-luz-abajo", selector: "o-aumento", placa: "o-placa" };
+// en los oculares la flecha va sobre la pieza 3D; además se marca el botón equivalente de la fila (los que se ven)
+const GUIA_OCULAR = { interruptor_arriba: "o-luz-arriba", interruptor_abajo: "o-luz-abajo", selector: "o-aumento", placa: "o-placa" };
 let guiaActual = null, tListo = 0;
 function prepararKit() {
   sesion = crearSesion("estereoscopio-sesion-v1", L.resumenErrores.map(([id]) => id));
@@ -494,7 +516,7 @@ function conectarToques() {
   el.addEventListener("pointerdown", (ev) => {
     if ((E.modo !== "normal" && E.modo !== "ocular") || gesto) return;
     const n = nodoEn(ev);
-    if (E.modo === "ocular" && !n) return;                       // de cerca la cámara está fija: solo se mueven las piezas
+    if (E.modo === "ocular" && !n) return;                       // de cerca, fuera de una pieza: gira la cámara (OrbitControls)
     if (E.conocer || !n) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId }; return; }
     gesto = { nodo: n, control: CONTROL_DE_NODO[n], x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, id: ev.pointerId, movio: false };
     controles.enabled = false;
@@ -514,13 +536,13 @@ function conectarToques() {
   });
   const soltar = (ev) => {
     if (!gesto || ev.pointerId !== gesto.id) return;
-    const g = gesto; gesto = null; controles.enabled = E.modo === "normal";
+    const g = gesto; gesto = null; controles.enabled = E.modo === "normal" || E.modo === "ocular";
     if (Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) return;
     if (g.conocer) { const p = parteEn(ev); if (p && E.conocer) ficha(p); return; }
     tocarControl(g.control);
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { gesto = null; controles.enabled = E.modo === "normal"; } });
+  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { gesto = null; controles.enabled = E.modo === "normal" || E.modo === "ocular"; } });
 }
 function tocarControl(c) {
   if (c === "selector") cambiarAumento();
@@ -549,29 +571,68 @@ function sincronizarPerillas() {
   girarPerilla(perillas.tubos, -135 + 270 * (E.ipd - 55) / 20, `${E.ipd.toFixed(1)} mm`, `Oculares a ${E.ipd.toFixed(1)} mm entre sí`);
   girarPerilla(perillas.dioptrias, E.dioptria / 5 * 135, `${E.dioptria > 0 ? "+" : ""}${E.dioptria.toFixed(2)}`, `Anillo de dioptrías en ${E.dioptria.toFixed(2)}`);
 }
+// lupa de la foto real (estándar §5, «Zoom de verdad»): con dos dedos, la rueda o los botones − / + la foto se acerca
+// más allá del objetivo, hasta el detalle de la foto original (el mosaico baja solo los cuadros que se ven)
+function lupaMax() { const D = Math.min(CAMPO_EL.height * 0.92, CAMPO_EL.width * 0.62); return lupaMaxima(E.muestra, D / CAMPO(E.aumento)); }
+function ponerLupa(v) { const n = limitar(v, 1, lupaMax()); if (Math.abs(n - E.lupa) > 1e-3) { E.lupa = n; cambio(); } }
+function actualizarLupa() {
+  const el = $("o-lupa"); if (!el) return;
+  const max = lupaMax(), hay = max > 1.05;
+  if (el.hidden !== !hay) el.hidden = !hay;
+  if (!hay) return;
+  $("o-lupa-txt").textContent = E.lupa > 1.05 ? `Foto ×${E.lupa.toFixed(1)}` : "Foto";
+  $("o-lupa-menos").disabled = E.lupa <= 1.001; $("o-lupa-mas").disabled = E.lupa >= max - 1e-3;
+}
 function conectarCampo() {                      // arrastrar la imagen mueve la muestra en la misma dirección (imagen derecha)
-  let g = null;
-  CAMPO_EL.addEventListener("pointerdown", (ev) => { g = { id: ev.pointerId, x: ev.clientX, y: ev.clientY }; try { CAMPO_EL.setPointerCapture(ev.pointerId); } catch { /* prueba */ } });
+  const dedos = new Map();
+  let pellizco = null;
+  CAMPO_EL.addEventListener("pointerdown", (ev) => {
+    dedos.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    try { CAMPO_EL.setPointerCapture(ev.pointerId); } catch { /* prueba */ }
+    if (dedos.size === 2) { const [a, b] = [...dedos.values()]; pellizco = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, lupa: E.lupa }; }
+  });
   CAMPO_EL.addEventListener("pointermove", (ev) => {
-    if (!g || ev.pointerId !== g.id) return;
-    const r = CAMPO_EL.getBoundingClientRect(), D = Math.min(r.height * 0.92, r.width * 0.62), esc = D / CAMPO(E.aumento), lim = limites();
+    const g = dedos.get(ev.pointerId);
+    if (!g) return;
+    if (pellizco && dedos.size >= 2) {                               // dos dedos: acercar o alejar la foto
+      g.x = ev.clientX; g.y = ev.clientY;
+      const [a, b] = [...dedos.values()];
+      ponerLupa(pellizco.lupa * Math.hypot(a.x - b.x, a.y - b.y) / pellizco.d);
+      return;
+    }
+    const r = CAMPO_EL.getBoundingClientRect(), D = Math.min(r.height * 0.92, r.width * 0.62), esc = D / CAMPO(E.aumento) * E.lupa, lim = limites();
     E.sx = limitar(E.sx + (ev.clientX - g.x) / esc, -lim.x, lim.x); E.sy = limitar(E.sy + (ev.clientY - g.y) / esc, -lim.y, lim.y);
     g.x = ev.clientX; g.y = ev.clientY; cambio();
   });
-  const fin = (ev) => { if (g && ev.pointerId === g.id) g = null; };
+  const fin = (ev) => { dedos.delete(ev.pointerId); if (dedos.size < 2) pellizco = null; };
   CAMPO_EL.addEventListener("pointerup", fin); CAMPO_EL.addEventListener("pointercancel", fin);
+  CAMPO_EL.addEventListener("wheel", (ev) => { ev.preventDefault(); ponerLupa(E.lupa * Math.exp(-ev.deltaY * 0.0015)); }, { passive: false });
+  $("o-lupa-mas")?.addEventListener("click", () => ponerLupa(E.lupa * 1.6));
+  $("o-lupa-menos")?.addEventListener("click", () => ponerLupa(E.lupa / 1.6 < 1.15 ? 1 : E.lupa / 1.6));
 }
 
 // ---------------------------------------------------------------- vistas: normal ↔ oculares
+let NORMAL_LIM = null;
+function ponerCerca() {                            // encuadre de cerca y sus límites: girar alrededor, sin perderse
+  const p = poseCerca();
+  NORMAL_LIM ||= { minDistance: controles.minDistance, maxDistance: controles.maxDistance, maxPolarAngle: controles.maxPolarAngle };
+  const az = Math.atan2(p.p.x - p.t.x, p.p.z - p.t.z);
+  Object.assign(controles, { enabled: true, minDistance: p.d * 0.55, maxDistance: p.d * 1.15, minPolarAngle: 0.35, maxPolarAngle: 1.45,
+    minAzimuthAngle: az - 1.2, maxAzimuthAngle: az + 1.2 });
+  // sin la inercia que traía el dedo (si no, después de «Ver todo» sigue girando): se aplica sin amortiguar y se repone
+  const am = controles.enableDamping; controles.enableDamping = false;
+  ponerCamara(p); ponerCamara(p);
+  controles.enableDamping = am;
+}
 function abrirOcular() {
   if (E.modo === "ocular") return;
   E.modo = "ocular"; limpiarAvisos();
   if (E.conocer) modoConocer(false);
   RES?.quitar();
   $("escena").hidden = true; $("ocular").hidden = false;
-  controles.enabled = false; viaje = null; CAM.sinMarco();
+  viaje = null; CAM.sinMarco();
   $("lienzo-o").appendChild(renderer.domElement); $("lienzo-o").parentElement.appendChild(SENAL.el);
-  ajustar(); ponerCamara(poseCerca());
+  ajustar(); ponerCerca();
   cambio();
 }
 function cerrarOcular() {
@@ -580,7 +641,8 @@ function cerrarOcular() {
   $("ocular").hidden = true; $("escena").hidden = false;
   $("alternativos").open = false;
   $("lienzo").appendChild(renderer.domElement); $("escena").appendChild(SENAL.el);
-  controles.enabled = true;
+  controles.enabled = true; controles.minPolarAngle = 0; controles.maxAzimuthAngle = Infinity; controles.minAzimuthAngle = -Infinity;
+  Object.assign(controles, NORMAL_LIM); CAM.limites();
   irA(vistaNormal, true); cambio();
 }
 
@@ -608,7 +670,7 @@ async function abrirFoto(v = true) {
   const claves = Object.keys(FOTO.lista).filter((k) => k.startsWith(E.muestra + "-")).sort((a, b) => b.endsWith("-campo") - a.endsWith("-campo"));
   if (!claves.length) { $("foto-pie").textContent = "Todavía no hay foto real de esta muestra."; $("foto-img").removeAttribute("src"); return; }
   const k = claves[FOTO.i % claves.length], f = FOTO.lista[k];
-  $("foto-img").src = `fotos/${k}.webp`; $("foto-img").alt = f.titulo;
+  $("foto-img").src = f.mosaico ? `fotos/${f.mosaico}/vista.webp` : `fotos/${k}.webp`; $("foto-img").alt = f.titulo;   // la del campo: la vista de su mosaico
   $("foto-pie").textContent = `${f.titulo} · ${f.aumento_pantalla}`;
   $("foto-nota").hidden = !f.nota_pantalla; $("foto-nota").textContent = f.nota_pantalla || "";
   $("foto-otra").hidden = claves.length < 2; $("foto-otra").textContent = `Otra foto (${(FOTO.i % claves.length) + 1}/${claves.length})`;
@@ -646,15 +708,15 @@ function sincronizarUI() {
 let tAnt = 0;
 function cuadro(t) {
   const dt = Math.min(50, t - (tAnt || t)); tAnt = t;
-  if (CAM && E.modo === "normal") CAM.revisar(t);
+  if (CAM && (E.modo === "normal" || E.modo === "ocular")) CAM.revisar(t);
   if (viaje) {
     const k = Math.min(1, (t - viaje.t0) / viaje.dur), e = suave(k);
     camara.position.lerpVectors(viaje.p0, viaje.p1, e);
     const meta = new THREE.Vector3().lerpVectors(viaje.q0, viaje.q1, e);
     controles.target.copy(meta); camara.lookAt(meta);
-    if (k >= 1) viaje = null;
+    if (k >= 1) { viaje = null; quitarInercia(controles); }
     sucio = true;
-  } else if (E.modo === "normal" && controles?.update()) sucio = true;
+  } else if ((E.modo === "normal" || E.modo === "ocular") && controles?.update()) sucio = true;
   if (selAnim) {
     const k = Math.min(1, (t - selAnim.t0) / 420);
     E.selVis = selAnim.de + (selAnim.a - selAnim.de) * suave(k);
@@ -680,8 +742,8 @@ function cuadro(t) {
   sincronizarUI();
   actualizarModelo();
   for (const [c, r] of Object.entries(realces)) { const ver = guiaActual?.control === c; for (const m of r.mallas) m.visible = ver; }
-  const cs = guiaActual?.control, enCerca = cs === "enfoque" || cs === "tubos" || cs === "dioptrias";
-  SENAL?.apuntar(cs && realces[cs] && (E.modo === "normal" || enCerca) && !REC.activo ? realces[cs].mallas : null);
+  const cs = guiaActual?.control || (E.modo === "ocular" ? controlDePista(s) : null);   // sin Guíame, la flecha va a lo que pide la pista
+  SENAL?.apuntar(cs && realces[cs] && !REC.activo ? realces[cs].mallas : null);
   const pg = E.modo === "ocular" && guiaActual ? GUIA_OCULAR[guiaActual.control] : null;
   document.querySelectorAll("#ocular .guiada").forEach((el) => el.classList.remove("guiada"));
   if (pg) (pg.startsWith("perilla:") ? perillas[pg.slice(8)] : $(pg))?.classList.add("guiada");
@@ -698,11 +760,19 @@ function cuadro(t) {
     if (RES?.actual()) sucio = true;             // el contorno pulsa
   }
 }
+// la pieza de la que habla la pista de los oculares (para la flecha): nunca se pide algo que no se señale
+function controlDePista(s) {
+  if (!E.luz_arriba && !E.luz_abajo) return "interruptor_arriba";
+  if (!s.un_circulo && E.ojo === "ninguno") return "tubos";
+  if (!s.enfocado_der) return "enfoque";
+  if (!s.dioptria_bien && E.ojo !== "izq") return "dioptrias";
+  return null;
+}
 function pistaOcular(s) {
-  if (!E.luz_arriba && !E.luz_abajo) return "Todo oscuro: prende una luz (la de arriba para lo que no deja pasar luz).";
+  if (!E.luz_arriba && !E.luz_abajo) return "Todo oscuro: abajo, en el estereoscópico, toca el botón naranja «LUZ ARRIBA» al frente de la base (la luz de arriba es para lo que no deja pasar luz).";
   if (!s.un_circulo && E.ojo === "ninguno") return "Ves dos círculos: abajo, junta o separa los tubos de los oculares con el dedo hasta que se vuelvan uno.";
-  if (!s.enfocado_der) return "Se ve borroso: abajo, gira con el dedo la perilla negra del costado hasta que se vea nítido.";
-  if (!s.dioptria_bien && E.ojo !== "izq") return "Un ojo se ve borroso: tapa el derecho y gira el anillo del ocular izquierdo.";
+  if (!s.enfocado_der) return "Se ve borroso: abajo, gira con el dedo la perilla negra a un lado de la columna hasta que se vea nítido.";
+  if (!s.dioptria_bien && E.ojo !== "izq") return "Un ojo se ve borroso: tápate el ojo derecho (con el botón del ojo, en la fila de arriba) y, abajo, gira con el dedo el anillo del ocular izquierdo.";
   return `Enfocado a ${E.aumento * 10}×. Arrastra la imagen para recorrer la muestra.`;
 }
 function revisarReto(s) {
@@ -718,16 +788,16 @@ function iniciar() {
   $("b-sonido").hidden = false; $("portada").hidden = true; $("escena").hidden = false;
   $("lienzo").appendChild(renderer.domElement);
   ajustar();
-  const alMedir = () => { ajustar(); CAM?.limites(); if (E.modo === "ocular") ponerCamara(poseCerca()); else if (!orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); };
+  const alMedir = () => { ajustar(); if (E.modo === "ocular") { ponerCerca(); return; } CAM?.limites(); if (!orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); };
   new ResizeObserver(alMedir).observe($("lienzo")); new ResizeObserver(alMedir).observe($("lienzo-o"));
   new ResizeObserver(cambio).observe(CAMPO_EL);
   controles = new OrbitControls(camara, renderer.domElement);
   Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0.1, maxDistance: 1.4, maxPolarAngle: 1.5, rotateSpeed: 0.8 });
   controles.addEventListener("start", () => { orbitado = true; });
   SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo: renderer.domElement });
-  CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA("completa"),
+  CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => (E.modo === "ocular" ? ponerCerca() : irA("completa")),
     lejos: () => Math.max(...Object.keys(VISTAS).map((n) => { const p = poseVista(n); return p.p.distanceTo(p.t); })),
-    marco: true, cambio, activo: () => E.modo === "normal" && !viaje && !gesto, libre: (ev) => !nodoEn(ev) && !(E.conocer && parteEn(ev)) });
+    marco: true, cambio, activo: () => (E.modo === "normal" || E.modo === "ocular") && !viaje && !gesto, libre: (ev) => !nodoEn(ev) && !(E.conocer && parteEn(ev)) });
   irA("completa", true);
   conectarToques(); conectarCampo(); crearConsola();
   const sinModelo = (e) => { $("cargando").textContent = "No se pudo cargar el estereoscópico."; registrarError(e); };
@@ -754,6 +824,7 @@ addEventListener("error", (e) => registrarError(e.error || e.message));
 $("empezar").addEventListener("click", iniciar);
 document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
 $("b-ocular").addEventListener("click", abrirOcular);
+$("o-vertodo").addEventListener("click", () => { ponerCerca(); cambio(); });
 $("o-volver").addEventListener("click", cerrarOcular);
 $("b-luz").addEventListener("click", () => luz("arriba"));
 $("o-luz-arriba").addEventListener("click", () => luz("arriba"));

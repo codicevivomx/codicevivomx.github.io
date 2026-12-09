@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { crearCamara } from "../kit/camara.js";
+import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto, ponerPlanos, versionPlanos, cargarDibujo } from "./celulas.js";
@@ -184,7 +184,12 @@ function poseVista(nombre) {
   const v = VISTAS[nombre], t = new THREE.Vector3(...v.t);
   return { p: t.clone().addScaledVector(new THREE.Vector3(...v.d).normalize(), distPara(v.tam)), t };
 }
+// el microscopio de lado bajo el ocular: caben completos todos sus controles (del revólver al interruptor), mida lo que
+// mida el celular (kit v3: ningún mensaje pide tocar algo que no se ve)
+const PIEZAS_LATERAL = ["revolver", "macro", "micro", "diafragma", "intensidad", "interruptor", "pinza"];
 function poseLateral() {
+  const e = partes.micro_revolver && encuadrar(camara, PIEZAS_LATERAL.map((c) => partes[CONTROLES[c].nodo]), LATERAL.d, 0.92);
+  if (e) return e;
   const t = new THREE.Vector3(...LATERAL.t);
   return { p: t.clone().addScaledVector(new THREE.Vector3(...LATERAL.d).normalize(), distCaja(...LATERAL.caja)), t };
 }
@@ -629,23 +634,23 @@ function guia(celulasVistas = 1) {
   if (CAMBIO.id) return { control: null, texto: `Cambiando la laminilla: ${MUESTRAS[CAMBIO.id].nombre.toLowerCase()}…` };
   if (!E.laminilla && E.modo === "ocular") return { control: null, texto: "No hay laminilla en la platina." };   // con su botón «Poner laminilla»
   if (!E.laminilla) return E.pinza < 0.5
-    ? { control: "pinza", sentido: 1, texto: "No hay laminilla en la platina: abre la pinza del carro arrastrándola hasta su tope." }
+    ? { control: "pinza", sentido: 1, texto: "No hay laminilla en la platina: abre con el dedo la pinza (el brazo curvo sobre la platina) hasta su tope." }
     : { control: "laminilla", sentido: -1, texto: "Ahora desliza la laminilla por una orilla hasta el centro de la platina." };
   if (E.pendiente && E.pendiente !== E.muestra) return E.pinza < 0.5     // se eligió otra en el cajón: primero sacar esta
-    ? { control: "pinza", sentido: 1, texto: "Cambia la laminilla: abre la pinza arrastrándola hasta su tope." }
+    ? { control: "pinza", sentido: 1, texto: "Cambia la laminilla: abre con el dedo la pinza (el brazo curvo sobre la platina) hasta su tope." }
     : { control: "laminilla", sentido: 1, texto: "Ahora saca la laminilla tomándola por una orilla." };
-  if (!E.luz) return { control: "interruptor", sentido: 0, texto: "Está oscuro: toca el interruptor para prender la luz." };
-  if (s.desalineado > 0.3) return { control: null, texto: "El revólver no está en posición: gíralo hasta que encaje." };
-  if (s.b < 0.3) return { control: "intensidad", sentido: 1, texto: "Muy oscuro: sube la intensidad de la luz." };
-  if (s.b > 1.55) return { control: "diafragma", sentido: -1, texto: "Demasiada luz, todo blanco: cierra un poco el diafragma." };
+  if (!E.luz) return { control: "interruptor", sentido: 0, texto: "Está oscuro: abajo, toca el interruptor rojo de la base para prender la luz." };
+  if (s.desalineado > 0.3) return { control: null, texto: "El revólver no está en posición: gira con el dedo el disco de los objetivos hasta que encaje." };
+  if (s.b < 0.3) return { control: "intensidad", sentido: 1, texto: "Muy oscuro: gira la perilla de la luz, en la base junto al interruptor, para subirla." };
+  if (s.b > 1.55) return { control: "diafragma", sentido: -1, texto: "Demasiada luz, todo blanco: mueve la palanquita del diafragma, bajo la platina, para cerrarlo un poco." };
   if (s.o.aceite) return { control: null, texto: "El 100× necesita aceite de inmersión (nivel prepa)." };
   if (s.d > s.o.tol * 8 && objActual() < 2) {
-    return { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: s.foco < 0 ? "Borroso: gira el macrométrico para subir la platina." : "Borroso: gira el macrométrico para bajar la platina." };
+    return { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: s.foco < 0 ? "Borroso: gira el tornillo grande, a un lado del brazo, para subir la platina." : "Borroso: gira el tornillo grande, a un lado del brazo, para bajar la platina." };
   }
-  if (s.blur > 0.6) return { control: "micro", sentido: s.foco < 0 ? 1 : -1, texto: "Casi: afina despacio con el micrométrico." };
+  if (s.blur > 0.6) return { control: "micro", sentido: s.foco < 0 ? 1 : -1, texto: "Casi: afina despacio con el tornillo chico, al centro del grande." };
   if (E.mancha) return { control: null, texto: "Hay una mancha borrosa: es grasa del dedo en la lente. Límpiala con papel para lentes." };
   if (celulasVistas === 0) return { control: null, texto: "Solo se ve vidrio: arrastra la imagen para mover la laminilla." };
-  if (E.diafragma > 0.85) return { control: "diafragma", sentido: -1, texto: "Se ve lavado: cierra un poco el diafragma para ver los bordes." };
+  if (E.diafragma > 0.85) return { control: "diafragma", sentido: -1, texto: "Se ve lavado: mueve la palanquita del diafragma, bajo la platina, para cerrarlo un poco y ver los bordes." };
   const m = MUESTRAS[E.muestra];
   return { control: null, texto: `¡Enfocado! ${m.nombre}: ${m.ve[Math.min(objActual(), 2)]}` };
 }
@@ -1064,13 +1069,26 @@ function actualizarBotonFoto() {
   const f = fotoActual(), b = $("o-verfoto");
   if (b.hidden !== !f) b.hidden = !f;
   if (MUESTRAS[E.muestra]?.fichaFotos) actualizarTexturas();       // su crédito corto cambia con el aumento
-  if (f && FOTO.abierta && !$("foto-img").src.endsWith(f.archivo)) llenarFoto(f);   // cambió el aumento con la tarjeta abierta
+  if (f && FOTO.abierta && FOTO.actual !== f) llenarFoto(f);   // cambió el aumento con la tarjeta abierta
   if (!f && FOTO.abierta) abrirFoto(false);
 }
+// la foto va en mosaico multirresolución (estándar §5, «Zoom de verdad»): se ve completa y se acerca hasta el detalle del
+// original bajando solo los cuadros que se ven (kit/visor-mosaico.js, se importa al abrir la primera foto)
+let pVisor = null;
+function visor() {
+  return (pVisor ||= import("../kit/visor-mosaico.js").then(({ visorMosaico }) =>
+    visorMosaico($("foto-lienzo"), { menos: $("foto-menos"), mas: $("foto-mas"), nivel: $("foto-nivel") })));
+}
 function llenarFoto(f) {
-  const m = MUESTRAS[E.muestra], img = $("foto-img");
-  img.src = "fotos/" + f.archivo;                                  // se descarga solo al abrir la tarjeta
-  img.alt = `Foto por microscopio de ${m.nombre.toLowerCase()} (${f.tincion})`;
+  const m = MUESTRAS[E.muestra], img = $("foto-img"), lienzo = $("foto-lienzo"), alt = `Foto por microscopio de ${m.nombre.toLowerCase()} (${f.tincion})`;
+  FOTO.actual = f;
+  img.hidden = !!f.mosaico; lienzo.hidden = $("foto-zoom").hidden = !f.mosaico;
+  if (f.mosaico) {
+    img.removeAttribute("src");
+    lienzo.setAttribute("aria-label", `${alt}. Arrastra para recorrerla; con dos dedos, doble toque o el botón + se acerca.`);
+    visor().then((v) => { if (FOTO.actual === f) v.abrir("fotos/" + f.mosaico); });
+  } else img.src = "fotos/" + f.archivo;                           // se descarga solo al abrir la tarjeta
+  img.alt = alt;
   $("foto-pie").textContent = `${m.nombre} · ${f.aumento_pantalla || f.aumento_original} · ${f.tincion}`;
   $("foto-nota").hidden = !f.nota_pantalla;
   $("foto-nota").textContent = f.nota_pantalla || "";
@@ -1626,7 +1644,7 @@ function iniciar() {
       const meta = new THREE.Vector3().lerpVectors(viaje.q0, viaje.q1, e);
       controles.target.copy(meta);
       camara.lookAt(meta);
-      if (k >= 1) { const f = viaje.alTerminar; viaje = null; f?.(); }
+      if (k >= 1) { const f = viaje.alTerminar; viaje = null; if (controles) quitarInercia(controles); f?.(); }
     } else if (E.modo === "normal") { controles.update(); CAM?.revisar(t); }
     if (inercia) {                                   // perillas: siguen girando al soltar y frenan suave
       arrastrarControl(inercia.control, inercia.vx * dt, inercia.vy * dt, false);
@@ -1769,7 +1787,7 @@ if (captura) {
     },
     controlEn: (x, y) => controlEn({ clientX: x, clientY: y }),
     camara: () => camara.position.toArray().map((v) => +v.toFixed(4)),
-    camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
+    cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
     objetivo: () => controles.target.toArray(), viajando: () => !!viaje, vista: () => vistaNormal,
     guia: () => guiaActual.control,
     paso: () => GUIA.paso,

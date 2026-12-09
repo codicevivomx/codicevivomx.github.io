@@ -3,7 +3,21 @@
 // Kit v3: biblioteca de sonidos reales CC0 en kit/sonidos/ (fuente y licencia de cada uno: sonidos/creditos.json). Se
 // bajan al prender el sonido (≈ 100 KB en total); mientras llegan, o si alguno falta, suena el sintetizado de antes.
 // Ninguna información depende solo del sonido: cada sonido acompaña algo que también se ve (movimiento o aviso).
-let ctx = null, maestro = null, ruido = null, zumbido = null, activo = false, luzPrendida = false;
+// 8 dic (pensado para audífonos a volumen alto): todo pasa por una sola salida que baja los agudos (repisa −8 dB desde
+// 2.5 kHz y paso bajo de 5 kHz) y un compresor-limitador; cada sonido real se iguala por su volumen medido al bajarlo
+// (RMS máximo en ventanas de 30 ms); ningún sonido se repite en ráfaga (intervalo mínimo por sonido y ≤ 8 a la vez);
+// control de volumen junto al botón de sonido, empieza en 60 % y se recuerda.
+let ctx = null, maestro = null, salida = null, ruido = null, zumbido = null, activo = false, luzPrendida = false;
+const CLAVE_VOL = "codice-volumen";
+let volumen = (() => { try { const v = parseFloat(localStorage.getItem(CLAVE_VOL)); return v >= 0 && v <= 1 ? v : 0.6; } catch { return 0.6; } })();
+export const volumenActual = () => volumen;
+const curva = (v) => v * v * 1.1;                      // el oído oye el volumen en escala logarítmica: 60 % ≈ −9 dB
+export function ponerVolumen(v) {
+  volumen = Math.min(1, Math.max(0, v));
+  try { localStorage.setItem(CLAVE_VOL, String(volumen)); } catch { /* sin almacenamiento */ }
+  if (salida) salida.gain.setTargetAtTime(curva(volumen), ctx.currentTime, 0.03);
+  const r = document.getElementById("volumen"); if (r && +r.value !== Math.round(volumen * 100)) r.value = Math.round(volumen * 100);
+}
 
 export const sonidoActivo = () => activo;
 
@@ -14,14 +28,19 @@ export function alternarSonido() {
     ctx = new AC();
     maestro = ctx.createGain();
     maestro.gain.value = 0;
-    maestro.connect(ctx.destination);
+    const repisa = ctx.createBiquadFilter(), bajo = ctx.createBiquadFilter(), comp = ctx.createDynamicsCompressor();
+    repisa.type = "highshelf"; repisa.frequency.value = 2500; repisa.gain.value = -8;          // agudos más suaves
+    bajo.type = "lowpass"; bajo.frequency.value = 5000; bajo.Q.value = 0.6;                     // nada chillón arriba de 5 kHz
+    comp.threshold.value = -20; comp.knee.value = 10; comp.ratio.value = 8; comp.attack.value = 0.002; comp.release.value = 0.2;
+    salida = ctx.createGain(); salida.gain.value = curva(volumen);
+    maestro.connect(repisa).connect(bajo).connect(comp).connect(salida).connect(ctx.destination);
     const n = ctx.sampleRate, b = ctx.createBuffer(1, n, n), d = b.getChannelData(0);    // 1 s de ruido blanco
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     ruido = b;
   }
   activo = !activo;
   if (activo) { ctx.resume?.(); pedirMuestras(); }
-  maestro.gain.setTargetAtTime(activo ? 0.9 : 0, ctx.currentTime, 0.015);
+  maestro.gain.setTargetAtTime(activo ? 1 : 0, ctx.currentTime, 0.015);
   actualizarZumbido();
   for (const k of Object.keys(bucles)) actualizarBucle(k);
   return activo;
@@ -30,22 +49,32 @@ export function alternarSonido() {
 // ---- sonidos reales (muestras)
 const BASE = new URL("./sonidos/", import.meta.url);
 const ARCHIVOS = ["perilla", "interruptor", "clic", "vidrio", "agua", "flama", "hervor"];
-const muestras = {}, bucles = {};
+const muestras = {}, bucles = {}, iguala = {};
+const RMS_META = 0.2;                                   // ≈ −14 dBFS en lo más fuerte de cada sonido
+function medirIgualacion(buf) {                         // ganancia que lleva lo más fuerte (30 ms) de la muestra a RMS_META
+  const d = buf.getChannelData(0), v = Math.max(1, Math.round(buf.sampleRate * 0.03));
+  let max = 0;
+  for (let i = 0; i + v <= d.length; i += v >> 1) { let q = 0; for (let j = i; j < i + v; j++) q += d[j] * d[j]; max = Math.max(max, Math.sqrt(q / v)); }
+  return max > 1e-4 ? Math.min(4, RMS_META / max) : 1;
+}
 let pedidas = false;
 function pedirMuestras() {
   if (pedidas || !ctx) return;
   pedidas = true;
   for (const n of ARCHIVOS) fetch(new URL(n + ".mp3", BASE)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
     .then((b) => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)))
-    .then((buf) => { muestras[n] = buf; (window.__sonidosReales ||= []).push(n); for (const k of Object.keys(bucles)) actualizarBucle(k); })
+    .then((buf) => { muestras[n] = buf; iguala[n] = medirIgualacion(buf); (window.__sonidosReales ||= []).push(n); for (const k of Object.keys(bucles)) actualizarBucle(k); })
     .catch(() => { /* sin archivo: queda el sintetizado */ });
 }
 // toca una muestra una vez: gan (volumen), tono (velocidad), desde / dur (un trozo, con entrada y salida suaves)
 function muestra(n, { gan = 1, tono: v = 1, desde = 0, dur = 0, cuando = 0 } = {}) {
   const buf = muestras[n];
   if (!buf) return false;
+  if (voces >= MAX_VOCES) return true;                 // ya suenan muchas: esta se calla (no se amontonan)
+  gan *= iguala[n] || 1;
   const t = ctx.currentTime + cuando, f = ctx.createBufferSource(), g = ctx.createGain();
   f.buffer = buf; f.playbackRate.value = v;
+  voces++; f.onended = () => { voces--; };
   if (dur) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gan, t + 0.04); g.gain.setValueAtTime(gan, t + dur - 0.08); g.gain.linearRampToValueAtTime(0.0001, t + dur); }
   else g.gain.value = gan;
   f.connect(g).connect(maestro);
@@ -67,11 +96,11 @@ function actualizarBucle(nombre) {
   if (quiere && !b.nodo) {
     const f = ctx.createBufferSource(), g = ctx.createGain(), buf = muestras[nombre];
     f.buffer = buf; f.loop = true; f.loopStart = 0.15; f.loopEnd = Math.max(0.3, buf.duration - 0.15);
-    g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.setTargetAtTime(b.vol, ctx.currentTime, 0.12);
+    g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.setTargetAtTime(b.vol * 0.6 * (iguala[nombre] || 1), ctx.currentTime, 0.12);
     f.connect(g).connect(maestro); f.start(0, 0.15);
     b.nodo = { f, g };
     anotar("bucle:" + nombre);
-  } else if (quiere && b.nodo) b.nodo.g.gain.setTargetAtTime(b.vol, ctx.currentTime, 0.12);
+  } else if (quiere && b.nodo) b.nodo.g.gain.setTargetAtTime(b.vol * 0.6 * (iguala[nombre] || 1), ctx.currentTime, 0.12);
   else if (!quiere && b.nodo) {
     const { f, g } = b.nodo; b.nodo = null;
     g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08); f.stop(ctx.currentTime + 0.5);
@@ -80,6 +109,15 @@ function actualizarBucle(nombre) {
 export const bucleSonando = (nombre) => !!bucles[nombre]?.nodo;
 
 function anotar(nombre) { (window.__sonidos ||= []).push(nombre); }   // para las pruebas
+// sin ráfagas: cada sonido espera su intervalo mínimo (ms) antes de volver a sonar; y nunca más de MAX_VOCES a la vez
+const MAX_VOCES = 8, ultimo = {};
+let voces = 0;
+function puede(nombre, ms) {
+  const t = performance.now();
+  if (t - (ultimo[nombre] ?? -1e9) < ms) return false;
+  ultimo[nombre] = t;
+  return true;
+}
 
 // golpe de ruido filtrado: base de clics, trinquetes y vidrio
 function golpe(t, { f = 2000, q = 3, dur = 0.03, gan = 0.4, tipo = "bandpass" } = {}) {
@@ -89,6 +127,7 @@ function golpe(t, { f = 2000, q = 3, dur = 0.03, gan = 0.4, tipo = "bandpass" } 
   g.gain.setValueAtTime(gan, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(fil).connect(g).connect(maestro);
+  voces++; s.onended = () => { voces--; };
   s.start(t, Math.random() * 0.5, dur + 0.02);
 }
 // tono que se apaga: cuerpo del clic y timbre del vidrio
@@ -98,75 +137,75 @@ function tono(t, { f = 800, dur = 0.06, gan = 0.2, forma = "sine" } = {}) {
   g.gain.setValueAtTime(gan, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(maestro);
+  voces++; o.onended = () => { voces--; };
   o.start(t); o.stop(t + dur + 0.02);
 }
-const listo = () => activo && ctx && ctx.state !== "closed";
+const listo = (nombre, ms = 90) => activo && ctx && ctx.state !== "closed" && voces < MAX_VOCES && puede(nombre, ms);
 
 export const sonar = {
   revolver() {                 // clic del resorte al encajar el objetivo
-    if (!listo()) return; anotar("revolver");
-    if (muestra("clic", { gan: 0.9, tono: 0.8 })) return;
+    if (!listo("revolver", 150)) return; anotar("revolver");
+    if (muestra("clic", { gan: 0.8, tono: 0.8 })) return;
     const t = ctx.currentTime;
     golpe(t, { f: 2600, q: 5, dur: 0.025, gan: 0.55 });
     tono(t, { f: 950, dur: 0.045, gan: 0.18, forma: "triangle" });
     golpe(t + 0.035, { f: 3400, q: 6, dur: 0.015, gan: 0.2 });
   },
   trinquete(fuerza = 0.5) {    // un diente del tornillo (más fuerte si se gira rápido)
-    if (!listo()) return; anotar("trinquete");
-    if (muestra("perilla", { gan: 0.12 + 0.3 * Math.min(1, fuerza), tono: 0.92 + Math.random() * 0.16 })) return;
+    if (!listo("trinquete", 45)) return; anotar("trinquete");
+    if (muestra("perilla", { gan: 0.2 + 0.25 * Math.min(1, fuerza), tono: 0.92 + Math.random() * 0.16 })) return;
     const t = ctx.currentTime;
     golpe(t, { f: 3200 + Math.random() * 600, q: 7, dur: 0.012, gan: 0.06 + 0.14 * Math.min(1, fuerza) });
   },
   interruptor() {              // clic del interruptor de balancín
-    if (!listo()) return; anotar("interruptor");
-    if (muestra("interruptor", { gan: 1 })) return;
+    if (!listo("interruptor", 90)) return; anotar("interruptor");
+    if (muestra("interruptor", { gan: 0.8 })) return;
     const t = ctx.currentTime;
     golpe(t, { f: 1800, q: 2, dur: 0.02, gan: 0.5 });
     tono(t, { f: 180, dur: 0.05, gan: 0.25 });
     golpe(t + 0.012, { f: 4200, q: 4, dur: 0.012, gan: 0.2 });
   },
   pinza() {                    // la pinza de resorte regresa y golpea la mordaza: clic metálico
-    if (!listo()) return; anotar("pinza");
-    if (muestra("clic", { gan: 0.7, tono: 1.15 })) return;
+    if (!listo("pinza", 120)) return; anotar("pinza");
+    if (muestra("clic", { gan: 0.6, tono: 1.15 })) return;
     const t = ctx.currentTime;
     golpe(t, { f: 3000, q: 4, dur: 0.02, gan: 0.5 });
     tono(t, { f: 1250, dur: 0.07, gan: 0.12, forma: "triangle" });
     golpe(t + 0.02, { f: 5200, q: 5, dur: 0.01, gan: 0.15 });
   },
   vidrio() {                   // laminilla de vidrio que se apoya sobre la platina de metal
-    if (!listo()) return; anotar("vidrio");
-    if (muestra("vidrio", { gan: 0.8 })) return;
+    if (!listo("vidrio", 200)) return; anotar("vidrio");
+    if (muestra("vidrio", { gan: 0.6 })) return;
     const t = ctx.currentTime;
-    golpe(t, { f: 5200, q: 3, dur: 0.02, gan: 0.25, tipo: "highpass" });
-    for (const [f, g, d] of [[2390, 0.07, 0.35], [3710, 0.05, 0.25], [5230, 0.035, 0.18], [6890, 0.02, 0.12]]) tono(t + 0.003, { f, dur: d, gan: g });
-    golpe(t + 0.06, { f: 4600, q: 6, dur: 0.012, gan: 0.08 });       // un segundo toquecito al asentarse
+    golpe(t, { f: 3200, q: 3, dur: 0.02, gan: 0.15, tipo: "bandpass" });
+    for (const [f, g, d] of [[2390, 0.06, 0.35], [3710, 0.035, 0.25]]) tono(t + 0.003, { f, dur: d, gan: g });
+    golpe(t + 0.06, { f: 3000, q: 6, dur: 0.012, gan: 0.05 });       // un segundo toquecito al asentarse
   },
   crujido() {                  // el objetivo de 40× toca la laminilla: el vidrio cruje
-    if (!listo()) return; anotar("crujido");
+    if (!listo("crujido", 500)) return; anotar("crujido");
     const t = ctx.currentTime;
     for (let k = 0; k < 14; k++) {
       const dt = 0.02 * k + Math.random() * 0.025;
-      golpe(t + dt, { f: 2500 + Math.random() * 4000, q: 1.5, dur: 0.01 + Math.random() * 0.02, gan: 0.15 + Math.random() * 0.3, tipo: "highpass" });
+      golpe(t + dt, { f: 1600 + Math.random() * 1800, q: 1.5, dur: 0.01 + Math.random() * 0.02, gan: 0.1 + Math.random() * 0.15, tipo: "bandpass" });
     }
-    tono(t, { f: 3100, dur: 0.2, gan: 0.04 });
-    tono(t + 0.05, { f: 4700, dur: 0.15, gan: 0.03 });
+    tono(t, { f: 2400, dur: 0.18, gan: 0.03 });
   },
   // ---- balanza y recipientes (kit v2)
   pesa() {                     // la pesa corrediza cae en su muesca: clic metálico corto y grave
-    if (!listo()) return; anotar("pesa");
-    if (muestra("clic", { gan: 0.85, tono: 0.95 + Math.random() * 0.1 })) return;
+    if (!listo("pesa", 90)) return; anotar("pesa");
+    if (muestra("clic", { gan: 0.7, tono: 0.95 + Math.random() * 0.1 })) return;
     const t = ctx.currentTime;
     golpe(t, { f: 1500, q: 4, dur: 0.018, gan: 0.45 });
     tono(t, { f: 620, dur: 0.05, gan: 0.14, forma: "triangle" });
   },
   tope(fuerza = 0.6) {         // el fiel (o un brazo) golpea su tope: golpe sordo
-    if (!listo()) return; anotar("tope");
+    if (!listo("tope", 120)) return; anotar("tope");
     const t = ctx.currentTime;
     golpe(t, { f: 700, q: 1.2, dur: 0.04, gan: 0.25 + 0.35 * Math.min(1, fuerza), tipo: "lowpass" });
     tono(t, { f: 140, dur: 0.07, gan: 0.2 * Math.min(1, fuerza) });
   },
   gota(alto = 0.5) {           // una gota que cae en líquido (alto: 0 grave/gorda, 1 aguda/chica)
-    if (!listo()) return; anotar("gota");
+    if (!listo("gota", 70)) return; anotar("gota");
     const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), f = 900 + 900 * alto;
     o.type = "sine";
     o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 2.2, t + 0.05);
@@ -174,26 +213,26 @@ export const sonar = {
     o.connect(g).connect(maestro); o.start(t); o.stop(t + 0.09);
   },
   verter(fuerza = 0.5) {       // chorro que cae: un pedazo de ruido de agua (la página lo llama cada ~0.12 s mientras sale)
-    if (!listo()) return; anotar("verter");
-    if (muestra("agua", { gan: 0.25 + 0.5 * Math.min(1, fuerza), desde: 0.3 + Math.random() * 1.6, dur: 0.32 })) return;
+    if (!listo("verter", 100)) return; anotar("verter");
+    if (muestra("agua", { gan: 0.25 + 0.35 * Math.min(1, fuerza), desde: 0.3 + Math.random() * 1.6, dur: 0.32 })) return;
     const t = ctx.currentTime, k = Math.min(1, fuerza);
     golpe(t, { f: 600 + 500 * k, q: 0.8, dur: 0.16, gan: 0.05 + 0.12 * k, tipo: "bandpass" });
     if (Math.random() < 0.35) this.gota(0.2 + Math.random() * 0.5);
   },
   hervor() {                   // burbujas al evaporar (la página lo llama cada ~0.3 s mientras hierve)
-    if (!listo()) return; anotar("hervor");
+    if (!listo("hervor", 250)) return; anotar("hervor");
     const t = ctx.currentTime;
     for (let k = 0; k < 3; k++) golpe(t + Math.random() * 0.25, { f: 300 + Math.random() * 500, q: 3, dur: 0.03, gan: 0.12, tipo: "bandpass" });
   },
   servir() {                   // se sirve agua en un vaso: el chorro completo (≈ 1.4 s)
-    if (!listo()) return; anotar("servir");
-    if (muestra("agua", { gan: 0.9, desde: 0.25, dur: 1.4 })) return;
+    if (!listo("servir", 1200)) return; anotar("servir");
+    if (muestra("agua", { gan: 0.6, desde: 0.25, dur: 1.4 })) return;
     for (let k = 0; k < 6; k++) golpe(ctx.currentTime + k * 0.12, { f: 700 + Math.random() * 500, q: 0.8, dur: 0.16, gan: 0.12, tipo: "bandpass" });
   },
   vertido() {                  // derrame en la mesa: salpicadura
-    if (!listo()) return; anotar("vertido");
+    if (!listo("vertido", 400)) return; anotar("vertido");
     const t = ctx.currentTime;
-    golpe(t, { f: 2200, q: 0.6, dur: 0.25, gan: 0.25, tipo: "highpass" });
+    golpe(t, { f: 1200, q: 0.7, dur: 0.25, gan: 0.2, tipo: "bandpass" });
   },
 };
 
@@ -226,4 +265,64 @@ export const zumbando = () => !!zumbido;
 export function vibrar(ms = 10) {
   (window.__vibraciones ||= []).push(ms);
   try { navigator.vibrate?.(ms); } catch { /* sin vibración */ }
+}
+
+// ---- control de volumen: al prender el sonido (o al tocar «Sonido» con el sonido prendido) se abre un panelito debajo
+// del botón con la barra de volumen y «Silenciar»; se cierra al tocar fuera o a los 6 s sin usarlo (así no tapa nada).
+// Se crea solo si la página tiene #b-sonido; la página sigue prendiendo y apagando con su propio clic.
+let panelAbierto = false, cierre = 0;
+function abrirPanel(v) {
+  panelAbierto = v; clearTimeout(cierre);
+  if (v) cierre = setTimeout(() => abrirPanel(false), 6000);
+  mostrarVolumen();
+}
+function mostrarVolumen() {
+  const b = document.getElementById("b-sonido"), p = document.getElementById("volumen")?.parentElement;
+  if (!b || !p) return;
+  const ver = activo && panelAbierto && !b.hidden;
+  p.hidden = !ver;
+  if (!ver) return;
+  const c = b.getBoundingClientRect(), ancho = p.offsetWidth || 220;
+  p.style.top = `${Math.round(c.bottom + 6)}px`;
+  p.style.left = `${Math.round(Math.max(8, Math.min(innerWidth - ancho - 8, c.right - ancho)))}px`;
+}
+function crearVolumen() {
+  const b = document.getElementById("b-sonido");
+  if (!b || document.getElementById("volumen")) return;
+  const p = document.createElement("div"), et = document.createElement("label"), r = document.createElement("input"), callar = document.createElement("button");
+  p.className = "volumen"; p.hidden = true; p.setAttribute("role", "group"); p.setAttribute("aria-label", "Sonido");
+  et.textContent = "Volumen"; et.htmlFor = "volumen";
+  r.type = "range"; r.id = "volumen"; r.min = "0"; r.max = "100"; r.step = "5"; r.value = String(Math.round(volumen * 100));
+  r.setAttribute("aria-label", "Volumen del sonido");
+  r.addEventListener("input", () => { ponerVolumen(+r.value / 100); abrirPanel(true); });
+  r.addEventListener("change", () => { if (listo("prueba-volumen", 250)) muestra("clic", { gan: 0.7 }); });   // un clic para oír cómo quedó
+  callar.type = "button"; callar.id = "volumen-silenciar"; callar.textContent = "Silenciar";
+  callar.addEventListener("click", () => b.click());          // con el panel abierto, el clic del botón apaga (lo hace la página)
+  p.append(et, r, callar);
+  b.after(p);
+  // el clic del botón: apagado → la página lo prende y se abre el panel · prendido sin panel → solo abre el panel
+  // (no apaga) · prendido con panel → la página lo apaga y se cierra
+  b.addEventListener("click", (ev) => {
+    if (activo && !panelAbierto) { ev.stopImmediatePropagation(); ev.preventDefault(); abrirPanel(true); return; }
+    if (activo && panelAbierto) { abrirPanel(false); return; }
+    setTimeout(() => abrirPanel(activo), 0);
+  }, true);
+  addEventListener("pointerdown", (ev) => { if (panelAbierto && !p.contains(ev.target) && !b.contains(ev.target)) abrirPanel(false); }, true);
+  addEventListener("keydown", (ev) => { if (ev.key === "Escape" && panelAbierto) abrirPanel(false); });
+  new MutationObserver(mostrarVolumen).observe(b, { attributes: true, attributeFilter: ["hidden", "data-activo"] });
+  addEventListener("resize", mostrarVolumen);
+}
+if (typeof document !== "undefined") { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", crearVolumen); else crearVolumen(); }
+// para las pruebas: lo más fuerte (RMS en ventanas de 2048 muestras) que sale mientras dura `ms`, ya con filtro, compresor y volumen
+export function medirSalida(ms = 600) {
+  if (!ctx) return Promise.resolve(0);
+  const a = ctx.createAnalyser(); a.fftSize = 2048; salida.connect(a);
+  const d = new Float32Array(a.fftSize); let max = 0;
+  return new Promise((ok) => {
+    const t0 = performance.now(), paso = () => {
+      a.getFloatTimeDomainData(d); let q = 0; for (const x of d) q += x * x; max = Math.max(max, Math.sqrt(q / d.length));
+      if (performance.now() - t0 < ms) setTimeout(paso, 15); else { salida.disconnect(a); ok(max); }
+    };
+    paso();
+  });
 }

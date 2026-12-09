@@ -18,7 +18,7 @@ export function crearSenal({ contenedor, camara, lienzo }) {
   function colocar() {
     if (!objetos) { el.hidden = true; return; }
     caja.makeEmpty();
-    for (const o of objetos) caja.expandByObject(o.isMesh && o.parent?.isMesh ? o.parent : o);
+    for (const o of objetos) caja.expandByObject(o);   // el contorno mismo (su «madre» puede ser una pieza mayor: el interruptor cuelga de la base)
     if (caja.isEmpty()) { el.hidden = true; return; }
     const r = lienzo.getBoundingClientRect(), b = (el.parentElement || contenedor).getBoundingClientRect();
     if (!r.width || !r.height) { el.hidden = true; return; }

@@ -95,6 +95,16 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   real explorable (hormiga, chía, hoja con pelos en estrella y penca de nopal).
 - Todo instrumento nuevo pasa la **prueba del alumno nuevo** (`docs/estandar-instrumentos.md`, §3).
 
+## Estado al 8 dic (carril A: correcciones de la prueba en cel)
+- Oculares de cerca (estereoscópico y microscopio): el 3D de abajo encuadra todos los controles, gira con el dedo y
+  ningún mensaje pide tocar algo que no se ve (probado en 360, 390 y 412 de ancho).
+- **Regla de muestras** en el estándar: solo entra una muestra con foto real libre de 2500 px o más, 1500 px útiles y
+  explorable. Microscopio: el nopal cambió por la epidermis de **maguey morado**; fotos nuevas de cebolla 40×, mejilla,
+  sangre y charco 10×. Estereoscópico: hormiga obrera del USGS (dominio público) en lugar de la de AntWeb.
+- **Zoom de verdad**: fotos reales en mosaico multirresolución (`kit/mosaico.js`, `kit/visor-mosaico.js`,
+  `hacer-mosaico.mjs`); solo se baja lo que se ve (20–350 KB por muestra en cel).
+- **Sonidos para audífonos**: menos agudos, volumen parejo, sin ráfagas, volumen en 60 % con su panelito.
+
 ## Estado al 7 dic (carril C: instrumentos y material de laboratorio)
 - **21 piezas sin aprobar todavía** (cuatro encargos en modo noche, rama `instrumentos/piezas`, sin push): balanza,
   probeta, mechero, vaso de precipitados, matraz Erlenmeyer, embudo con papel filtro, soporte universal, agitador,

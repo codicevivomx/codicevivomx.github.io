@@ -197,7 +197,10 @@
     <div class="cajon-panel foto-panel">
       <h2 id="foto-titulo">Así se ve en la vida real</h2>
       <p id="foto-pie" class="cajon-nota"></p>
-      <div class="foto-marco"><img id="foto-img" alt="" decoding="async"></div>
+      <div class="foto-marco"><img id="foto-img" alt="" decoding="async"><canvas id="foto-lienzo" hidden role="img"></canvas></div>
+      <div id="foto-zoom" class="foto-zoom" role="group" aria-label="Acercar la foto" hidden>
+        <button id="foto-menos" type="button" aria-label="Alejar la foto">−</button><span id="foto-nivel" aria-live="polite">Completa</span><button id="foto-mas" type="button" aria-label="Acercar la foto">+</button>
+      </div>
       <p id="foto-nota" class="foto-nota" hidden></p>
       <button id="foto-otra" class="boton foto-otra" type="button" hidden>Otra foto</button>
       <p id="foto-credito" class="foto-credito"></p>

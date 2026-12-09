@@ -32,3 +32,11 @@
 @media (orientation: landscape) and (min-width: 820px) {
   .b-campo { width: min(calc((100vh - 110px) * 1.45), 54vw); }
 }
+/* en 360 px las dos pesas con muescas caben: botones y número se encogen */
+@media (max-width: 400px) {
+  .b-pasos { gap: 6px; padding: 0 6px; }
+  .b-paso { grid-template-columns: 38px minmax(0, auto) 38px; gap: 2px; flex: 1 1 0; min-width: 0; }
+  .b-paso button { width: 38px; height: 42px; }
+  .b-paso span { min-width: 0; font-size: 15px; }
+  .b-paso small { font-size: 10px; }
+}

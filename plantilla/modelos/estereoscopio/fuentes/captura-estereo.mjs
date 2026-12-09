@@ -154,6 +154,18 @@ const bSilueta = await brillo();
 anota("luz de abajo con la chía: silueta oscura", bSilueta < bArriba * 0.5, { arriba: Math.round(bArriba), silueta: Math.round(bSilueta) });
 anota("error «silueta» en la evidencia", (await evalua("__estereo.sesion().errores?.silueta ?? 0")) >= 1, { sesion: await evalua("JSON.stringify(__estereo.sesion())") });
 await evalua("__estereo.luz('abajo', false)"); await evalua("__estereo.luz('arriba', true)");
+// zoom de verdad: la hoja a 40× se acerca con + hasta el detalle de la foto original; solo se bajan los cuadros que se ven
+await evalua(`__estereo.ponerMuestra("hoja")`); await pon({ luz_arriba: true, luz_abajo: false, placa: "cristal", aumento: 4, selVis: Math.PI, ipd: 60, dioptria: 0, ojo: "ninguno" }); await enfocar("hoja"); await w(600);
+const kbMos = () => evalua(`Math.round(performance.getEntriesByType("resource").filter((e) => e.name.includes("/mosaicos/")).reduce((s, e) => s + (e.transferSize || e.encodedBodySize || 0), 0) / 1024)`);
+const nHoja = await nitidez(), kb0 = await kbMos(), lupaVis = await evalua('!document.getElementById("o-lupa").hidden');
+for (let i = 0; i < 6; i++) { await evalua('document.getElementById("o-lupa-mas").click()'); await w(150); }
+await w(1200);
+const lupa = await evalua("__estereo.E.lupa"), nLupa = await nitidez(), kb1 = await kbMos();
+await foto("cel-ocular-hoja-lupa.png");
+anota("lupa: + acerca la foto hasta su detalle y baja solo lo visible", lupaVis && lupa > 1.5 && kb1 - kb0 < 400 && nLupa > 0, { lupa: +lupa.toFixed(2), kbAntes: kb0, kbDespues: kb1, nitidez40: +nHoja.toFixed(2), nitidezLupa: +nLupa.toFixed(2) });
+await evalua("__estereo.cambiarAumento(2)"); await w(300);
+anota("lupa: al cambiar de aumento vuelve a ×1", (await evalua("__estereo.E.lupa")) === 1);
+await evalua(`__estereo.ponerMuestra("chia")`); await pon({ luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 2, selVis: 0 }); await enfocar("chia"); await w(300);
 await pon({ ipd: 72 }); await w(400); await foto("cel-ocular-dos-circulos.png");
 anota("tubos abiertos: dos círculos", !(await evalua("__estereo.estado().un_circulo")));
 await pon({ ipd: 60, dioptria: 4, ojo: "der" }); await w(400); await foto("cel-ocular-dioptria-mal.png");
@@ -161,6 +173,23 @@ const nDiopMal = await nitidez();
 await pon({ dioptria: 0 }); await w(400);
 anota("dioptría movida: el ojo izquierdo se ve borroso", nDiopMal < (await nitidez()) * 0.8);
 await pon({ ojo: "ninguno" });
+
+// bug del cel (8 dic): con un ojo tapado el campo quedaba negro. Hormiga, 20×, luz de arriba, placa blanca, enfocada, un
+// círculo: el centro del campo (cuadro de 0.6 del círculo, así el cuerpo oscuro de la hormiga no basta para «negro»)
+// debe verse con cada ojo tapado casi igual que con los dos; también con la dioptría movida (ahí se ve el lienzo izquierdo).
+const brilloCampo = () => evalua(`(() => { const c = document.getElementById("campo"), g = c.getContext("2d"); const L = Math.round(Math.min(c.height * 0.92, c.width * 0.62) * 0.6); const d = g.getImageData(Math.round(c.width/2 - L/2), Math.round(c.height/2 - L/2), L, L).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i+1] + d[i+2]; return s / (d.length / 4) / 3; })()`);
+await evalua(`__estereo.ponerMuestra("hormiga")`);
+await pon({ luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 2, selVis: 0, ipd: 60, dioptria: 0, ojo: "ninguno", lupa: 1, sx: 0, sy: 0 }); await enfocar("hormiga");
+for (let i = 0; i < 20 && !(await evalua("__estereo.fotoLista()")); i++) await w(300);
+await w(500);
+const bDos = await brilloCampo();
+for (const [ojo, dioptria] of [["izq", 0], ["der", 0], ["der", 4], ["izq", 4]]) {
+  await pon({ ojo, dioptria }); await w(400);
+  const b = await brilloCampo();
+  anota(`ojo tapado (${ojo}, dioptría ${dioptria}): el centro del campo no queda negro`, b > 60 && b > bDos * 0.6, { brillo: +b.toFixed(1), dosOjos: +bDos.toFixed(1), unCirculo: await evalua("__estereo.estado().un_circulo") });
+  if (ojo === "izq" && dioptria === 0) await foto("cel-ocular-hormiga-ojo-tapado.png");
+}
+await pon({ ojo: "ninguno", dioptria: 0 });
 
 // perillas del kit con toques reales
 async function perilla(c, dx, dy, campo) {

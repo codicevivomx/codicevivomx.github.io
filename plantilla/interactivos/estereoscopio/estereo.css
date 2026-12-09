@@ -4,6 +4,13 @@
 /* por los oculares se ven dos círculos (uno por ojo): el campo es ancho, no redondo */
 .e-campo { width: min(94vw, calc((58vh - 146px) * 1.45)); aspect-ratio: 16 / 11; border-radius: 22px; background: #050506; }
 .e-campo canvas { touch-action: none; }
+/* lupa de la foto real: abajo a la izquierda del campo, chica, sin tapar el círculo */
+.e-lupa { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px;
+  background: rgba(20, 20, 24, .78); color: #f2efe8; font-size: 12px; font-weight: 600; line-height: 1; }
+.e-lupa[hidden] { display: none; }
+.e-lupa button { width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+.e-lupa button:disabled { opacity: .35; cursor: default; }
+.e-lupa span { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
 .e-ocular .o-zona-mandos { justify-content: center; gap: 10px; }
 .e-consola { justify-content: center; gap: 18px; }
 .o-fila .o-btn[aria-pressed="true"] { background: #eeece6; color: #17181c; }
@@ -18,3 +25,12 @@
 .e-credito { border: 0; background: none; color: inherit; font: inherit; font-size: 11px; text-decoration: underline; cursor: pointer; padding: 4px 8px; }
 .e-credito:empty, .e-credito:has(span:empty) { display: none; }
 .e-ocular .o-btn span { white-space: normal; overflow: visible; line-height: 1.1; font-size: 10.5px; }
+
+/* «Ver todo» del 3D de cerca: siempre a la vista, arriba a la izquierda del lienzo */
+.o-vertodo { position: absolute; z-index: 3; top: 6px; left: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--linea, #d8d4c8);
+  background: var(--papel, #fff); color: var(--tinta, #17181c); font: 600 13px var(--ui); box-shadow: 0 1px 4px rgba(0, 0, 0, .15); }
+.e-ocular .o-3d .lienzo-o { position: absolute; inset: 0; touch-action: none; }
+/* la fila de botones de los oculares cabe en 360 px: siete botones iguales, texto en dos renglones si hace falta */
+.e-ocular .o-fila { gap: 4px; width: 100%; padding: 0 6px; box-sizing: border-box; }
+.e-ocular .o-fila > .o-btn, .e-ocular .o-fila > .alternativos { flex: 1 1 0; min-width: 0; padding-left: 1px; padding-right: 1px; }
+.e-ocular .o-fila .o-btn span { font-size: 9.5px; letter-spacing: -.02em; overflow-wrap: normal; word-break: keep-all; }

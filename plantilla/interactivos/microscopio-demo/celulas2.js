@@ -1,4 +1,4 @@
-// Laminillas de la fase 2 (7 dic): agua de charco, frotis de sangre, yogur y epidermis de nopal: cómo se dibujan. Sus datos
+// Laminillas de la fase 2 (7 dic): agua de charco, frotis de sangre, yogur y (8 dic) epidermis de maguey morado: cómo se dibujan. Sus datos
 // del cajón (nombre, fichas) están en MUESTRAS (celulas.js); este módulo se baja solo al elegir una de ellas o al abrir el
 // cajón (cargarDibujo en celulas.js), no en el arranque. Todo en µm, con el
 // mismo trozo de muestra (elipse de 8 × 6 mm) y la imagen invertida (giro 0: la imagen es el mundo negado).
@@ -11,10 +11,7 @@
 //   - yogur: frotis con azul de metileno. Bacilos (Lactobacillus bulgaricus, 0.6 × 2-7 µm) y cadenas de cocos
 //     (Streptococcus thermophilus, 0.8 µm), grumos de proteína (caseína); arriba, glóbulos de grasa. Las bacterias son
 //     de 1 µm: a 40× (s ≈ 2 px/µm) son puntitos y rayitas apenas visibles; a 10× no se distinguen.
-//   - nopal: epidermis de Opuntia, sin tinción. Células chicas (~22 µm) de pared ondulada y estomas (~25 por mm², como en la
-//     foto de Amada44) rodeados de 3 anillos de células anexas; abajo, la hipodermis con drusas (cristales de oxalato
-//     de calcio).
-// Sangre, yogur y nopal tienen cientos de miles de células: van en «baldosas» de 100 µm (una «célula» del cajón por
+// Sangre, yogur y maguey tienen cientos de miles de células: van en «baldosas» de 100 µm (una «célula» del cajón por
 // baldosa), cuyo contenido se genera la primera vez que se ven (semilla fija por baldosa: siempre el mismo dibujo).
 
 function azar(semilla) {          // mulberry32
@@ -57,7 +54,7 @@ function basura(r, fase, n) {
   });
 }
 
-// ---------------------------------------------------------------- baldosas (sangre, yogur, nopal)
+// ---------------------------------------------------------------- baldosas (sangre, yogur, maguey)
 export const BALDOSA = 100;       // µm
 function crearBaldosas(fase) {
   const celulas = [], T = BALDOSA;
@@ -214,116 +211,117 @@ function grasaArriba(ctx, s, m, o) {                // glóbulos de grasa: flota
   ctx.fillStyle = real ? "rgba(255, 255, 250, .6)" : "rgba(255, 246, 200, .95)"; ctx.fill(p);
   ctx.lineWidth = Math.max(1, 1.6 / s); ctx.strokeStyle = real ? "rgba(60, 64, 80, .75)" : "rgba(160, 120, 30, .95)"; ctx.stroke(p);
 }
-
-// ---------------------------------------------------------------- epidermis de nopal (sin tinción)
-const FASE_N = 2.6, PN = 22, GE = 200;           // célula de la epidermis ~22 µm; un estoma por cuadro de 200 µm (25 por mm²)
-const ANILLOS = [21, 33, 46];                     // radio exterior de cada anillo de células anexas (µm); a lo largo del estoma ×1.12
-const RING = 1.12, R_EST = ANILLOS[2] * RING + 4;
-const verticeN = (i, j) => [i * PN + (h3(i, j, 1) - 0.5) * PN * 0.55, j * PN + (h3(i, j, 2) - 0.5) * PN * 0.55];
-const ESTOMA_FIJO = { x: 22, y: -14 };
-function crearNopal() {
-  const celulas = crearBaldosas(FASE_N), porBaldosa = new Map(), estomas = [];
-  const poner = (e) => { estomas.push(e); const k = `${Math.floor(e.x / BALDOSA)},${Math.floor(e.y / BALDOSA)}`; (porBaldosa.get(k) || porBaldosa.set(k, []).get(k)).push(e); };
-  for (let i = Math.floor(-RX / GE) - 1; i <= RX / GE; i++) for (let j = Math.floor(-RY / GE) - 1; j <= RY / GE; j++) {
-    const x = (i + 0.22 + 0.56 * h3(i, j, 31)) * GE, y = (j + 0.22 + 0.56 * h3(i, j, 32)) * GE;
-    if (!dentro(x, y, FASE_N) || Math.hypot(x - ESTOMA_FIJO.x, y - ESTOMA_FIJO.y) < 170) continue;
-    poner({ x, y, ang: h3(i, j, 33) * Math.PI, abierto: 0.2 + 0.7 * h3(i, j, 34), cortes: [h3(i, j, 35), h3(i, j, 36), h3(i, j, 37)] });
-  }
-  poner({ ...ESTOMA_FIJO, ang: 0.5, abierto: 0.6, cortes: [0.1, 0.5, 0.8] });
-  return { giro: 0, celulas, generar: generarNopal, estomasN: estomas, porBaldosa };
-}
+// estomas de la baldosa y sus 8 vecinas (maguey)
 function estomasCerca(m, i, j) { const out = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) out.push(...(m.porBaldosa.get(`${i + a},${j + b}`) || [])); return out; }
-function generarNopal(m, t) {
+
+// ---------------------------------------------------------------- epidermis de maguey morado (sin tinción)
+// Tradescantia spathacea (maguey morado, nativo de México), envés de la hoja. Como en la foto de Commons: células
+// grandes (~75 µm) de pared recta y delgada, cada una con su vacuola teñida de morado por la antocianina (unas más
+// oscuras que otras), y estomas con dos células oclusivas verdes (con cloroplastos) rodeadas por 4 células anexas
+// (2 a los lados y 2 en las puntas: tetracítico), uno por cada cuadro de ~260 µm. Abajo, células del mesófilo con
+// cloroplastos y haces de rafidios (agujas de oxalato de calcio).
+const FASE_M = 0.9, PM = 75, GM = 260;
+const verticeM = (i, j) => [i * PM + (h3(i, j, 61) - 0.5) * PM * 0.5 + (j & 1) * PM * 0.5, j * PM * 0.87 + (h3(i, j, 62) - 0.5) * PM * 0.4];
+const R_ESTM = 50;                                   // radio del complejo del estoma (oclusivas + 4 anexas), µm
+const ESTOMA_FIJO_M = { x: 30, y: -20 };
+function crearMaguey() {
+  const celulas = crearBaldosas(FASE_M), porBaldosa = new Map(), estomas = [];
+  const poner = (e) => { estomas.push(e); const k = `${Math.floor(e.x / BALDOSA)},${Math.floor(e.y / BALDOSA)}`; (porBaldosa.get(k) || porBaldosa.set(k, []).get(k)).push(e); };
+  for (let i = Math.floor(-RX / GM) - 1; i <= RX / GM; i++) for (let j = Math.floor(-RY / GM) - 1; j <= RY / GM; j++) {
+    const x = (i + 0.25 + 0.5 * h3(i, j, 63)) * GM, y = (j + 0.25 + 0.5 * h3(i, j, 64)) * GM;
+    if (!dentro(x, y, FASE_M) || Math.hypot(x - ESTOMA_FIJO_M.x, y - ESTOMA_FIJO_M.y) < 200) continue;
+    poner({ x, y, ang: (h3(i, j, 65) - 0.5) * 0.7, abierto: 0.25 + 0.6 * h3(i, j, 66) });
+  }
+  poner({ ...ESTOMA_FIJO_M, ang: 0.15, abierto: 0.6 });
+  return { giro: 0, celulas, generar: generarMaguey, estomasM: estomas, porBaldosa };
+}
+function generarMaguey(m, t) {
   const x0 = t.i * BALDOSA, y0 = t.j * BALDOSA, cerca = estomasCerca(m, t.i, t.j), celdas = [];
-  for (let i = Math.floor(x0 / PN); i < Math.ceil((x0 + BALDOSA) / PN); i++) for (let j = Math.floor(y0 / PN); j < Math.ceil((y0 + BALDOSA) / PN); j++) {
-    const cx = (i + 0.5) * PN, cy = (j + 0.5) * PN;
+  for (let i = Math.floor(x0 / PM) - 1; i <= Math.ceil((x0 + BALDOSA) / PM); i++) for (let j = Math.floor(y0 / (PM * 0.87)) - 1; j <= Math.ceil((y0 + BALDOSA) / (PM * 0.87)); j++) {
+    const [ax, ay] = verticeM(i, j), [bx, by] = verticeM(i + 1, j + 1), cx = (ax + bx) / 2, cy = (ay + by) / 2;
     if (cx < x0 || cx >= x0 + BALDOSA || cy < y0 || cy >= y0 + BALDOSA) continue;
-    if (cerca.some((e) => Math.hypot(cx - e.x, cy - e.y) < R_EST + 6)) continue;      // ahí van los anillos del estoma
-    celdas.push([i, j, h3(i, j, 9)]);
+    if (cerca.some((e) => Math.hypot(cx - e.x, cy - e.y) < R_ESTM + 18)) continue;   // ahí va el complejo del estoma
+    celdas.push([i, j, h3(i, j, 67)]);
   }
-  const drusas = [];                                  // hipodermis (abajo): una drusa por cuadro de 70 µm, con probabilidad
-  for (let i = Math.floor(x0 / 70); i < Math.ceil((x0 + BALDOSA) / 70); i++) for (let j = Math.floor(y0 / 70); j < Math.ceil((y0 + BALDOSA) / 70); j++) {
-    const x = (i + 0.15 + 0.7 * h3(i, j, 41)) * 70, y = (j + 0.15 + 0.7 * h3(i, j, 42)) * 70;
-    if (x < x0 || x >= x0 + BALDOSA || y < y0 || y >= y0 + BALDOSA || h3(i, j, 43) > 0.6) continue;
-    drusas.push({ x, y, R: 6 + 7 * h3(i, j, 44), n: 9 + Math.floor(h3(i, j, 45) * 6), g: h3(i, j, 46) * PI2 });
+  const rafidios = [];                                // abajo: un haz de rafidios por cuadro de 120 µm, con probabilidad
+  for (let i = Math.floor(x0 / 120); i < Math.ceil((x0 + BALDOSA) / 120); i++) for (let j = Math.floor(y0 / 120); j < Math.ceil((y0 + BALDOSA) / 120); j++) {
+    const x = (i + 0.2 + 0.6 * h3(i, j, 71)) * 120, y = (j + 0.2 + 0.6 * h3(i, j, 72)) * 120;
+    if (x < x0 || x >= x0 + BALDOSA || y < y0 || y >= y0 + BALDOSA || h3(i, j, 73) > 0.45) continue;
+    rafidios.push({ x, y, L: 40 + 30 * h3(i, j, 74), a: h3(i, j, 75) * Math.PI, n: 9 + Math.floor(h3(i, j, 76) * 8) });
   }
-  return { celdas, estomas: m.porBaldosa.get(`${t.i},${t.j}`) || [], drusas };
+  return { celdas, estomas: m.porBaldosa.get(`${t.i},${t.j}`) || [], rafidios };
 }
-function paredN(ctx, a, b, ia, ib, ondulada) {      // pared ondulada idéntica desde las dos células (por sus vértices)
-  if (!ondulada) { ctx.lineTo(b[0], b[1]); return; }
-  const adelante = ia < ib, sem = h3(Math.min(ia, ib), Math.max(ia, ib), 5), n = 2 + Math.floor(sem * 2), amp = 1.2 + sem * 1.4;
-  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), sg = adelante ? 1 : -1, nx = (-dy / L) * sg, ny = (dx / L) * sg;
-  for (let k = 1; k <= 6; k++) { const t = k / 6, tc = adelante ? t : 1 - t, o = Math.sin(tc * Math.PI * n) * amp; ctx.lineTo(a[0] + dx * t + nx * o, a[1] + dy * t + ny * o); }
+function celdaM(ctx, i, j) {                          // cuadrilátero deformado (las paredes coinciden con las vecinas)
+  const v = [verticeM(i, j), verticeM(i + 1, j), verticeM(i + 1, j + 1), verticeM(i, j + 1)];
+  ctx.moveTo(v[0][0], v[0][1]); for (let k = 1; k < 4; k++) ctx.lineTo(v[k][0], v[k][1]); ctx.closePath();
 }
-function celdaN(ctx, i, j, ondulada) {
-  const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], id = ([a, b]) => a * 100003 + b, v = q.map(([a, b]) => verticeN(a, b));
-  ctx.moveTo(v[0][0], v[0][1]);
-  for (let k = 0; k < 4; k++) paredN(ctx, v[k], v[(k + 1) % 4], id(q[k]), id(q[(k + 1) % 4]), ondulada);
-  ctx.closePath();
-}
-const COL_N = {
-  dibujo: { base: "hsl(88, 34%, 85%)", base2: "hsl(92, 30%, 80%)", pared: "rgba(84, 108, 64, .9)", anexa: "hsl(84, 30%, 82%)", ocl: "hsl(100, 38%, 64%)", oclB: "rgba(60, 90, 45, .95)",
-    clo: "hsl(110, 45%, 38%)", poro: "rgba(40, 52, 30, .9)", fondo4: "rgba(150, 175, 120, .35)" },
-  realista: { base: "hsl(60, 6%, 84%)", base2: "hsl(60, 5%, 79%)", pared: "rgba(70, 72, 66, .6)", anexa: "hsl(60, 5%, 82%)", ocl: "hsl(80, 12%, 70%)", oclB: "rgba(60, 64, 56, .55)",
-    clo: "rgba(80, 105, 60, .75)", poro: "rgba(45, 48, 42, .85)", fondo4: "rgba(150, 150, 140, .3)" },
+const COL_M = {
+  dibujo: { base: "hsl(300, 30%, 88%)", tonos: ["hsl(305, 42%, 78%)", "hsl(318, 46%, 72%)", "hsl(290, 30%, 82%)", "hsl(330, 40%, 76%)"], pared: "rgba(120, 100, 70, .85)",
+    anexa: "hsl(60, 25%, 88%)", ocl: "hsl(95, 45%, 62%)", oclB: "rgba(60, 100, 40, .95)", clo: "hsl(105, 55%, 36%)", poro: "rgba(40, 45, 30, .9)", fondo4: "rgba(190, 120, 180, .35)" },
+  realista: { base: "hsl(300, 12%, 86%)", tonos: ["hsl(300, 18%, 80%)", "hsl(320, 22%, 76%)", "hsl(290, 12%, 83%)", "hsl(335, 20%, 78%)"], pared: "rgba(190, 180, 150, .9)",
+    anexa: "hsl(60, 12%, 87%)", ocl: "hsl(85, 30%, 70%)", oclB: "rgba(90, 100, 70, .7)", clo: "rgba(90, 140, 50, .85)", poro: "rgba(50, 50, 45, .85)", fondo4: "rgba(180, 140, 175, .3)" },
 };
-function pintarEstomaN(ctx, e, s, K, fino) {
+function pintarEstomaM(ctx, e, s, K, fino) {
   ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.ang);
-  for (let k = 2; k >= 0; k--) {                     // anillos de células anexas, de afuera hacia adentro
-    ctx.beginPath(); ctx.ellipse(0, 0, ANILLOS[k] * RING, ANILLOS[k], 0, 0, PI2);
-    ctx.fillStyle = k % 2 ? K.anexa : K.base; ctx.fill();
-    ctx.lineWidth = Math.max(0.8, (fino ? 0.7 : 1) / s); ctx.strokeStyle = K.pared; ctx.stroke();
-    if (fino) {                                       // divisiones entre las células de cada anillo
-      const n = 5 + 2 * k, r0 = k ? ANILLOS[k - 1] : 12, r1 = ANILLOS[k];
-      ctx.beginPath();
-      for (let c = 0; c < n; c++) { const a = (c + e.cortes[k]) / n * PI2; ctx.moveTo(Math.cos(a) * r0 * RING, Math.sin(a) * r0); ctx.lineTo(Math.cos(a) * r1 * RING, Math.sin(a) * r1); }
-      ctx.stroke();
-    }
+  // 4 células anexas: 2 a los lados (largas) y 2 en las puntas, dentro de una elipse de 50 × 40 µm
+  const A = R_ESTM, B = R_ESTM * 0.8;
+  ctx.beginPath(); ctx.ellipse(0, 0, A, B, 0, 0, PI2); ctx.fillStyle = K.anexa; ctx.fill();
+  ctx.lineWidth = Math.max(0.8, 0.9 / s); ctx.strokeStyle = K.pared; ctx.stroke();
+  if (fino) {
+    ctx.beginPath();
+    for (const sx of [-1, 1]) { ctx.moveTo(sx * 24, -B * 0.98); ctx.quadraticCurveTo(sx * 30, 0, sx * 24, B * 0.98); }   // límites de las anexas de las puntas
+    ctx.moveTo(-24, -15); ctx.quadraticCurveTo(0, -24, 24, -15); ctx.moveTo(-24, 15); ctx.quadraticCurveTo(0, 24, 24, 15);   // de las de los lados
+    ctx.stroke();
   }
-  const poro = 0.8 + 2.4 * e.abierto;               // dos células oclusivas (frijoles) y el ostiolo
+  const poro = 0.8 + 3 * e.abierto;                  // dos células oclusivas (frijoles verdes) y el ostiolo
   for (const lado of [-1, 1]) {
-    ctx.beginPath(); ctx.ellipse(0, lado * (4 + poro / 2), 15, 4.6, 0, 0, PI2);
+    ctx.beginPath(); ctx.ellipse(0, lado * (5 + poro / 2), 19, 6, 0, 0, PI2);
     ctx.fillStyle = K.ocl; ctx.fill(); ctx.lineWidth = Math.max(0.8, 0.6 / s); ctx.strokeStyle = K.oclB; ctx.stroke();
-    if (fino && s > 1) { ctx.fillStyle = K.clo; ctx.beginPath(); for (let c = 0; c < 6; c++) { const u = -10 + c * 4, v = lado * (4 + poro / 2) + ((c * 7) % 3 - 1) * 1.2; ctx.moveTo(u + 1.1, v); ctx.arc(u, v, 1.1, 0, PI2); } ctx.fill(); }
+    if (s > 0.6) { ctx.fillStyle = K.clo; ctx.beginPath(); for (let c = 0; c < 9; c++) { const u = -15 + c * 3.7, v = lado * (5 + poro / 2) + ((c * 7) % 3 - 1) * 1.8; ctx.moveTo(u + 1.5, v); ctx.arc(u, v, 1.5, 0, PI2); } ctx.fill(); }
   }
-  ctx.beginPath(); ctx.ellipse(0, 0, 10, Math.max(0.5, poro / 2), 0, 0, PI2); ctx.fillStyle = K.poro; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, 0, 13, Math.max(0.5, poro / 2), 0, 0, PI2); ctx.fillStyle = K.poro; ctx.fill();
   ctx.restore();
 }
-function pintarNopalCon(ctx, s, vis, m, estilo) {
-  const K = COL_N[estilo];
-  caminoMuestra(ctx, FASE_N); ctx.fillStyle = K.base; ctx.fill();
-  if (s < 0.3) {                                     // 4×: las células son de ~4 px; se ven los estomas como anillitos
-    ctx.beginPath();
-    if (vis.length) for (const e of m.estomasN) { ctx.moveTo(e.x + ANILLOS[2] * RING, e.y); ctx.ellipse(e.x, e.y, ANILLOS[2] * RING, ANILLOS[2], e.ang, 0, PI2); }
-    ctx.lineWidth = Math.max(1, 0.9 / s); ctx.strokeStyle = K.pared; ctx.stroke();
-    ctx.fillStyle = K.fondo4; ctx.fill();
+function pintarMagueyCon(ctx, s, vis, m, estilo) {
+  const K = COL_M[estilo];
+  caminoMuestra(ctx, FASE_M); ctx.fillStyle = K.base; ctx.fill();
+  if (s < 0.3) {                                     // 4×: un mosaico morado; los estomas, puntitos verdes
+    ctx.save(); caminoMuestra(ctx, FASE_M); ctx.clip();
+    const p = K.tonos.map(() => new Path2D());
+    for (const t of vis) for (const [i, j, h] of de(m, t).celdas) celdaM(p[Math.floor(h * 4)], i, j);
+    p.forEach((q, k) => { ctx.fillStyle = K.tonos[k]; ctx.fill(q); });
+    ctx.fillStyle = K.ocl;
+    ctx.beginPath(); for (const e of m.estomasM) { ctx.moveTo(e.x + 20, e.y); ctx.ellipse(e.x, e.y, 20, 13, e.ang, 0, PI2); } ctx.fill();
+    ctx.restore();
     return vis.length;
   }
-  const ondulada = s > 0.9, p = new Path2D(), p2 = new Path2D();
-  for (const t of vis) for (const [i, j, h] of de(m, t).celdas) celdaN(h < 0.5 ? p : p2, i, j, ondulada);
-  ctx.fillStyle = K.base2; ctx.fill(p2);
-  ctx.lineJoin = "round"; ctx.lineWidth = Math.max(0.9, 0.8 / s); ctx.strokeStyle = K.pared; ctx.stroke(p); ctx.stroke(p2);
-  for (const t of vis) for (const e of t.c.estomas) pintarEstomaN(ctx, e, s, K, s > 0.9);
+  const p = K.tonos.map(() => new Path2D()), todas = new Path2D();
+  for (const t of vis) for (const [i, j, h] of de(m, t).celdas) { celdaM(p[Math.floor(h * 4)], i, j); celdaM(todas, i, j); }
+  p.forEach((q, k) => { ctx.fillStyle = K.tonos[k]; ctx.fill(q); });
+  ctx.lineJoin = "round"; ctx.lineWidth = Math.max(1, 2.2 / Math.max(1, s) + 0.6 / s); ctx.strokeStyle = K.pared; ctx.stroke(todas);
+  for (const t of vis) for (const e of t.c.estomas) pintarEstomaM(ctx, e, s, K, s > 0.6);
   return vis.length;
 }
-function pintarNopal(ctx, s, vis, extra) { return pintarNopalCon(ctx, s, vis, extra, "dibujo"); }
-function pintarNopalR(ctx, s, vis, extra) { return pintarNopalCon(ctx, s, vis, extra, "realista"); }
-function hipodermis(ctx, s, m, o) {                 // abajo: células grandes de la hipodermis y sus drusas
+function pintarMaguey(ctx, s, vis, extra) { return pintarMagueyCon(ctx, s, vis, extra, "dibujo"); }
+function pintarMagueyR(ctx, s, vis, extra) { return pintarMagueyCon(ctx, s, vis, extra, "realista"); }
+function mesofilo(ctx, s, m, o) {                    // abajo: células del mesófilo (con cloroplastos) y haces de rafidios
   const real = o.estilo === "realista", ts = cercanas(m, o.dx, o.dy, o.lim);
-  ctx.lineWidth = Math.max(1, 1.2 / s); ctx.strokeStyle = real ? "rgba(80, 82, 74, .3)" : "rgba(90, 120, 70, .4)";
+  ctx.lineWidth = Math.max(1, 1.1 / s); ctx.strokeStyle = real ? "rgba(90, 110, 70, .3)" : "rgba(80, 130, 60, .45)";
+  ctx.fillStyle = real ? "rgba(90, 140, 60, .35)" : "rgba(70, 150, 60, .5)";
+  const cl = new Path2D();
   ctx.beginPath();
-  for (const t of ts) for (let i = Math.floor(t.i * BALDOSA / 40); i < (t.i + 1) * BALDOSA / 40; i++) for (let j = Math.floor(t.j * BALDOSA / 40); j < (t.j + 1) * BALDOSA / 40; j++) {
-    const x = (i + 0.5 + (h3(i, j, 51) - 0.5) * 0.4) * 40, y = (j + 0.5 + (h3(i, j, 52) - 0.5) * 0.4) * 40, R = 17 + 4 * h3(i, j, 53);
-    ctx.moveTo(x + R, y); ctx.ellipse(x, y, R, R * 0.9, h3(i, j, 54) * 3, 0, PI2);
+  for (const t of ts) for (let i = Math.floor(t.i * BALDOSA / 45); i < (t.i + 1) * BALDOSA / 45; i++) for (let j = Math.floor(t.j * BALDOSA / 45); j < (t.j + 1) * BALDOSA / 45; j++) {
+    const x = (i + 0.5 + (h3(i, j, 81) - 0.5) * 0.4) * 45, y = (j + 0.5 + (h3(i, j, 82) - 0.5) * 0.4) * 45, R = 19 + 4 * h3(i, j, 83);
+    ctx.moveTo(x + R, y); ctx.ellipse(x, y, R, R * 0.85, h3(i, j, 84) * 3, 0, PI2);
+    if (s > 0.6) for (let c = 0; c < 7; c++) { const a = (c / 7) * PI2 + h3(i, j, 85), q = R * 0.78; cl.moveTo(x + Math.cos(a) * q + 2.2, y + Math.sin(a) * q); cl.arc(x + Math.cos(a) * q, y + Math.sin(a) * q, 2.2, 0, PI2); }
   }
-  ctx.stroke();
-  for (const t of ts) for (const d of de(m, t).drusas) {   // drusa: cristal en estrella, con puntas y facetas claras
+  ctx.stroke(); ctx.fill(cl);
+  ctx.lineCap = "round";
+  for (const t of ts) for (const d of de(m, t).rafidios) {   // haz de agujas paralelas
     ctx.beginPath();
-    for (let k = 0; k <= d.n * 2; k++) { const a = d.g + (k / (d.n * 2)) * PI2, rr = k % 2 ? d.R * 0.55 : d.R; ctx.lineTo(d.x + Math.cos(a) * rr, d.y + Math.sin(a) * rr); }
-    ctx.closePath();
-    ctx.fillStyle = real ? "rgba(70, 70, 72, .75)" : "#9a9cab"; ctx.fill();
-    ctx.lineWidth = Math.max(0.6, 0.7 / s); ctx.strokeStyle = real ? "rgba(30, 30, 32, .8)" : "#4d4f60"; ctx.stroke();
-    if (s > 0.9) { ctx.beginPath(); ctx.arc(d.x - d.R * 0.15, d.y - d.R * 0.15, d.R * 0.3, 0, PI2); ctx.fillStyle = "rgba(255, 255, 255, .55)"; ctx.fill(); }
+    const ux = Math.cos(d.a), uy = Math.sin(d.a);
+    for (let k = 0; k < d.n; k++) { const o2 = (k - d.n / 2) * 1.1, dl = (h3(k, d.n, 87) - 0.5) * 8; ctx.moveTo(d.x - ux * d.L / 2 - uy * o2 + ux * dl, d.y - uy * d.L / 2 + ux * o2 + uy * dl); ctx.lineTo(d.x + ux * d.L / 2 - uy * o2 + ux * dl, d.y + uy * d.L / 2 + ux * o2 + uy * dl); }
+    ctx.lineWidth = Math.max(0.5, 0.6 / s); ctx.strokeStyle = real ? "rgba(60, 60, 64, .75)" : "#7c7f90"; ctx.stroke();
   }
 }
 
@@ -499,13 +497,13 @@ export function candidatos2(regla, m, k, cx, cy, radio) {
     case "cocos": for (const t of ts()) { const C = de(m, t).cocos; for (let q = 0; q < C.length; q += 2) if (cerca(C[q], C[q + 1])) out.push([-C[q], -C[q + 1]]); } break;
     case "caseina": for (const t of ts()) for (const g of de(m, t).grumos) if (g.R > 7 && cerca(g.x, g.y)) out.push([-g.x, -g.y]); break;
     case "grasa": for (const t of ts()) { const G = de(m, t).grasa; for (let q = 0; q < G.length; q += 3) if (G[q + 2] > 1.5 && cerca(G[q], G[q + 1])) out.push({ u: [-G[q], -G[q + 1]] }); } break;
-    // nopal
-    case "estoma-n": for (const e of m.estomasN || []) if (cerca(e.x, e.y)) out.push([-e.x, -e.y]); break;
-    case "anexas": for (const e of m.estomasN || []) if (cerca(e.x, e.y)) { const a = e.ang + 1.9, r = (ANILLOS[1] + ANILLOS[2]) / 2; out.push([-(e.x + Math.cos(a) * r), -(e.y + Math.sin(a) * r * 0.95)]); } break;
-    case "oclusiva-n": for (const e of m.estomasN || []) if (cerca(e.x, e.y)) { const v = 4 + (0.8 + 2.4 * e.abierto) / 2, a = e.ang; out.push([-(e.x + 6 * Math.cos(a) - v * Math.sin(a)), -(e.y + 6 * Math.sin(a) + v * Math.cos(a))]); } break;
-    case "celula-n": for (const t of ts()) for (const [i, j] of de(m, t).celdas) { const x = (i + 0.5) * PN, y = (j + 0.5) * PN; if (cerca(x, y)) out.push([-x, -y]); } break;
-    case "pared-n": for (const t of ts()) for (const [i, j] of de(m, t).celdas) { const [x, y] = verticeN(i + 1, j); const [x2, y2] = verticeN(i + 1, j + 1); if (cerca(x, y)) out.push([-(x + x2) / 2, -(y + y2) / 2]); } break;
-    case "drusa": for (const t of ts()) for (const d of de(m, t).drusas) if (cerca(d.x, d.y)) out.push([-d.x, -d.y]); break;
+    // maguey morado
+    case "estoma-m": for (const e of m.estomasM || []) if (cerca(e.x, e.y)) out.push([-e.x, -e.y]); break;
+    case "anexa-m": for (const e of m.estomasM || []) if (cerca(e.x, e.y)) { const a = e.ang, r = R_ESTM * 0.62; out.push([-(e.x - Math.sin(a) * r), -(e.y + Math.cos(a) * r)]); } break;
+    case "oclusiva-m": for (const e of m.estomasM || []) if (cerca(e.x, e.y)) { const v = 5 + (0.8 + 3 * e.abierto) / 2, a = e.ang; out.push([-(e.x + 8 * Math.cos(a) - v * Math.sin(a)), -(e.y + 8 * Math.sin(a) + v * Math.cos(a))]); } break;
+    case "vacuola-m": for (const t of ts()) for (const [i, j, h] of de(m, t).celdas) if (h > 0.25 && h < 0.5) { const [ax, ay] = verticeM(i, j), [bx, by] = verticeM(i + 1, j + 1), x = (ax + bx) / 2, y = (ay + by) / 2; if (cerca(x, y)) out.push([-x, -y]); } break;
+    case "pared-m": for (const t of ts()) for (const [i, j] of de(m, t).celdas) { const [x, y] = verticeM(i + 1, j), [x2, y2] = verticeM(i + 1, j + 1); if (cerca((x + x2) / 2, (y + y2) / 2)) out.push([-(x + x2) / 2, -(y + y2) / 2]); } break;
+    case "rafidio": for (const t of ts()) for (const d of de(m, t).rafidios) if (cerca(d.x, d.y)) out.push([-d.x, -d.y]); break;
   }
   return out;
 }
@@ -515,10 +513,10 @@ export const DIBUJO2 = {
   charco: { crear: crearCharco, pintar: pintarCharco, pintarR: pintarCharcoR },
   sangre: { crear: crearSangre, pintar: pintarSangre, pintarR: pintarSangreR, capas: { 1: coloranteArriba } },
   yogur: { crear: crearYogur, pintar: pintarYogur, pintarR: pintarYogurR, capas: { 1: grasaArriba } },
-  nopal: { crear: crearNopal, pintar: pintarNopal, pintarR: pintarNopalR, capas: { 2: hipodermis } },
+  maguey: { crear: crearMaguey, pintar: pintarMaguey, pintarR: pintarMagueyR, capas: { 2: mesofilo } },
 };
-// burbujas y basura de la preparación (nopal: montaje en agua). Sangre y yogur van secos y sin cubreobjetos: sin burbujas.
+// burbujas y basura de la preparación (maguey: montaje en agua). Sangre y yogur van secos y sin cubreobjetos: sin burbujas.
 export function comunes2(id, c) {      // c: { burbujas, basura } (cuántas), de MUESTRAS
-  const r = azar(900 + id.length), fase = { nopal: FASE_N }[id] ?? 0;
+  const r = azar(900 + id.length), fase = { maguey: FASE_M }[id] ?? 0;
   return { burbujas: burbujas(r, fase, c.burbujas), basura: basura(r, fase, c.basura) };
 }

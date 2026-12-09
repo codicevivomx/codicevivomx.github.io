@@ -54,6 +54,30 @@ elegir una respuesta llevan sus botones en la tarjeta del paso: esos sí se nomb
   se priorizan las que tienen imagen real **explorable** (escaneo completo o mosaico grande) con licencia libre
   verificada, del temario y aptas para escuela. Las que solo tienen fotos sueltas usan modo Realista generado
   (con texturas tomadas de esas fotos) y la foto aparte en «Así se ve en la vida real».
+- **Regla de muestras (8 dic, obligatoria):** ninguna muestra, laminilla o espécimen entra al catálogo si **antes** no
+  tiene una foto real que cumpla las cuatro:
+  1. **Licencia libre verificada** en la página del archivo: CC0, dominio público, CC BY o CC BY-SA (con crédito
+     completo en `fotos/creditos.json`: título, autor, licencia, enlace, tamaño del original y cambios hechos).
+  2. **Alta resolución:** el original mide **2500 px o más de lado largo** (se anota en `original_px`).
+  3. **Área útil:** quitando borde del ocular, puntero, barras de escala y texto, quedan **1500 px o más por lado**.
+  4. **Explorable:** se recorre y se acerca hasta el detalle máximo de la foto (mosaicos multirresolución, ver
+     «Zoom de verdad»), no es una miniatura fija.
+  Si una muestra del temario no tiene foto que pase, se cambia por otra que sí (8 dic: el nopal del microscopio, con
+  foto de 1603 px, se cambió por la epidermis de maguey morado). Una foto secundaria de un aumento que no pasa se
+  retira sin reemplazo (queda anotada en `retiradas` de `creditos.json`). Las texturas del modo Realista (recortes
+  chicos que solo dan grano) no son la foto de la muestra y pueden venir de fotos retiradas, con su crédito.
+- **Zoom de verdad (8 dic):** la foto real va en **mosaico multirresolución**, como un mapa: primero una vista de
+  ≤ 1024 px y, al acercarse, solo los cuadros de 512 px que se ven, del nivel que hace falta, hasta el detalle del
+  original (1 px del original = 1 px de la pantalla). Se arma con
+  `node plantilla/modelos/kit-instrumentos/fuentes/hacer-mosaico.mjs <original> <carpeta> [--girar=g] [--recorte=w:h:x:y] [--alfa=negro]`
+  (necesita ffmpeg) y se ve con `kit/mosaico.js` (dibujar en un lienzo propio) o `kit/visor-mosaico.js` (visor con
+  arrastre, dos dedos, rueda, doble toque y − / +). Microscopio: «Ver foto real» (`fotos/mosaicos/<muestra>-<aumento>`,
+  campo `mosaico` en `creditos.json`). Estereoscópico: el campo por los oculares (`FOTOS[id].mosaico`) con la lupa
+  − Foto + abajo a la izquierda (también con dos dedos o la rueda): acerca la foto más allá del objetivo hasta su
+  detalle; vuelve a ×1 al cambiar de aumento o de muestra, y no sale si la foto ya da todo su detalle (nopal).
+  Medido en cel (390×844): abrir una foto del microscopio baja 20–60 KB; acercarla al máximo, 100–250 KB en total;
+  el estereoscópico, 90–350 KB por muestra con 20×, 40× y la lupa (antes se bajaba la foto entera de cada muestra). Un
+  px del nivel puede verse hasta 1.25 veces más grande antes de pedir el siguiente (`HOLGURA`): casi no se nota y baja la mitad.
 
 - **Explorar como de verdad (muestras):** cada muestra tiene 2–3 **planos de enfoque**; el control fino pasa de uno a
   otro con transición continua (lo enfocado nítido, lo demás borroso), nunca un corte. **«Señalar»** pone etiquetas finas
@@ -206,6 +230,18 @@ Se borra cuando B cambie su import.
 5. **Pruebas y medidas**: copiar `captura-estereo.mjs` y `medir-estereo.mjs`; medir arranque con `medir-arranque.mjs`
    (`PAGINA=<carpeta>`; si el evento y el gancho no son `<carpeta>-listo` y `__<carpeta>`, `EVENTO=` y `GANCHO=`).
 
+### Sonidos para audífonos (8 dic)
+
+- Una sola salida para todo: repisa −8 dB desde 2.5 kHz + paso bajo de 5 kHz + compresor-limitador + volumen.
+- Cada sonido real se iguala al bajarlo (RMS máximo en ventanas de 30 ms → ≈ −14 dBFS); los sintetizados ya no usan
+  ruido agudo (crujido y salpicadura en banda de 1–3.5 kHz).
+- Sin ráfagas: cada sonido tiene su intervalo mínimo (`listo(nombre, ms)`: trinquete 45 ms, interruptor 90, vidrio 200…)
+  y nunca suenan más de 8 a la vez.
+- Volumen: empieza en 60 % y se recuerda (`localStorage` «codice-volumen»). Al prender el sonido, o al tocar «Sonido»
+  con el sonido prendido, se abre un panelito debajo del botón (barra de volumen y «Silenciar»); se cierra al tocar fuera,
+  con Esc o a los 6 s. En cel angosto (< 480 px) el botón va solo con su ícono; en el microscopio, una fila más abajo.
+- Prueba: `probar-sonido.mjs` (`SITIO=…`): igualados (el más fuerte ≤ 2.5 × el más suave), nada pasa de RMS 0.35 a 100 %.
+
 ### Kit v3 (7 dic): que un alumno nuevo lo use sin ayuda
 
 | Módulo | Qué da | Cómo se usa |
@@ -269,8 +305,10 @@ sesion.anotar("respuestas", { dif });         // datos propios en la evidencia
   secarse, `costra()` son los gramos de sal. Para CDMX: `ebullicion: 92`.
 - pH: `ph()` de la mezcla y `colorDePH(ph, carta)`; la tira con `materialMancha` + `mojar(mat, punto, hex)`. El color
   avanza desde la gota en 1.5 s. Contaminar un gotero = `frasco.agregar(otra, 0.05)`.
-- **Pendiente para C:** el modelo de pH trata todo como ácido o base fuerte. El vinagre con bicarbonato no se neutraliza
-  si la sustancia no trae `acido_neto_mol_L` (+ ácido, − base). Hay que agregarlo en `sustancias.json` con fuente.
+- **Modelo de pH (8 dic):** con `acido_neto_mol_L` (+ ácido, − base) la sustancia es débil: ácido y base se
+  neutralizan por equivalentes y lo que sobra da el pH con su propia constante (sale de su pH y su `acido_neto`, así
+  cada sustancia sola da el pH de su ficha). Sin `acido_neto_mol_L` se toma como fuerte. Los productos cuentan como
+  neutros (el CO₂ del bicarbonato se va). 5 mL de vinagre se neutralizan con unos 18 mL de bicarbonato.
 
 **Lo que el kit todavía no da:** escena con varios `.glb` y colocación por eje y punto de apoyo (12–14); tabla de
 resultados (15); cámara como control (7); efectos de consecuencia (9); cables (34); circuito (35); rayos (36); resultado

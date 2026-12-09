@@ -1,0 +1,153 @@
+{
+  "nota": "Material del piloto (docs/piloto.md): una prueba corta por instrumento listo, la misma antes y después de la práctica real, y lo que el maestro observa en esa práctica. Lo arman prueba.html y registro.html (piloto.js). «sep» es el id del Contenido en ../curriculo.json (de ahí salen el texto y la página) y «proceso», el número de su proceso de desarrollo de aprendizaje (null = el Contenido en general). «origen» dice de dónde sale el dato de cada pregunta: el archivo de datos o la página del instrumento (carriles A y C, con sus fuentes) o el texto del programa. Ninguna pregunta es copia de «Ponte a prueba», pero varias tratan el mismo tema con otras palabras o números: el grupo que usa Amoxtli ya lo practicó. Por eso el piloto no se queda con la prueba: también mide la práctica real. «correcta» cuenta desde 0. Nada de esto pide datos personales.",
+  "pruebas": [
+    {
+      "id": "microscopio", "pieza": "microscopio", "minutos": 15,
+      "preguntas": [
+        { "pregunta": "Vas a empezar a observar una laminilla. ¿Qué objetivo pones primero?", "opciones": ["El de 100×", "El de 4×", "El de 40×"], "correcta": 1, "porque": "Con el 4× el campo es grande y es fácil encontrar la muestra; luego se sube de aumento.", "sep": "bio-8", "proceso": null, "origen": "microscopio-demo/demo.js · ficha «Objetivo 4×»" },
+        { "pregunta": "El ocular aumenta 10× y usas el objetivo de 40×. ¿Cuántos aumentos ves en total?", "opciones": ["50×", "40×", "400×"], "correcta": 2, "porque": "Se multiplican: 10 × 40 = 400×.", "sep": "bio-8", "proceso": null, "origen": "microscopio-demo/demo.js · ficha «Objetivo 40×»" },
+        { "pregunta": "Con el objetivo de 40×, ¿qué puede pasar si enfocas con el tornillo macrométrico?", "opciones": ["El objetivo choca y rompe la laminilla", "Enfoca más rápido y sin riesgo", "Cambia el aumento"], "correcta": 0, "porque": "Con 40× el objetivo queda a menos de 1 mm de la laminilla: solo se enfoca con el micrométrico.", "sep": "bio-8", "proceso": null, "origen": "microscopio-demo/demo.js · fichas «Objetivo 40×» y «Tornillo macrométrico»" },
+        { "pregunta": "La imagen se ve muy blanca y no se distinguen los bordes de las células. ¿Qué ajustas?", "opciones": ["El revólver", "El diafragma", "La pinza"], "correcta": 1, "porque": "El diafragma regula cuánta luz pasa y el contraste; muy abierto, la imagen se lava.", "sep": "bio-8", "proceso": null, "origen": "microscopio-demo/demo.js · ficha «Diafragma»" },
+        { "pregunta": "En el ocular ves una célula en la orilla derecha del campo. Para traerla al centro, ¿hacia dónde mueves la laminilla?", "opciones": ["A la derecha", "A la izquierda", "Hacia arriba"], "correcta": 0, "porque": "El microscopio invierte la imagen: al mover la laminilla a la derecha, la imagen se mueve a la izquierda, hacia el centro.", "sep": "bio-8", "proceso": null, "origen": "microscopio-demo/demo.js · ficha «Perilla del carro (X)»" },
+        { "pregunta": "Comparas una célula de cebolla con una de tu mejilla. ¿Qué estructura tiene solo la de cebolla?", "opciones": ["Núcleo", "Membrana", "Pared celular"], "correcta": 2, "porque": "Las células de las plantas tienen pared celular; las de los animales, solo membrana.", "sep": "bio-8", "proceso": 2, "origen": "microscopio-demo/laminillas/cebolla.js · guía" },
+        { "pregunta": "Las células de tu mejilla casi no tienen color. ¿Para qué se tiñen con azul de metileno?", "opciones": ["Para ver mejor el núcleo", "Para que no se muevan", "Para que crezcan"], "correcta": 0, "porque": "El azul pinta más el núcleo y así resalta.", "sep": "bio-8", "proceso": 2, "origen": "microscopio-demo/laminillas/mejilla.js · guía" },
+        { "pregunta": "¿Qué parte de la célula participa en la reproducción y la herencia?", "opciones": ["La membrana", "El núcleo", "El citoplasma"], "correcta": 1, "porque": "Así lo dice el programa: el núcleo participa en la reproducción y la herencia.", "sep": "bio-8", "proceso": 2, "origen": "curriculo.json · bio-8, proceso 2 (texto del programa)" },
+        { "pregunta": "La membrana y el citoplasma participan en las funciones de:", "opciones": ["Reproducción y herencia", "Nutrición y relación", "Sostén y protección"], "correcta": 1, "porque": "Así lo dice el programa: membrana y citoplasma, en la nutrición y la relación.", "sep": "bio-8", "proceso": 2, "origen": "curriculo.json · bio-8, proceso 2 (texto del programa)" },
+        { "pregunta": "¿Cómo se carga el microscopio para llevarlo a la mesa?", "opciones": ["Del tubo, con una mano", "De la platina", "Una mano en el brazo y la otra bajo la base"], "correcta": 2, "porque": "Cargarlo de un solo lado lo ladea y se puede caer.", "sep": "bio-8", "proceso": null, "origen": "microscopio-demo/demo.js · ficha «Brazo»" }
+      ],
+      "practica": {
+        "tarea": "Enfocar una laminilla de la escuela a 40× (cebolla o mejilla) y dibujar lo que se ve.",
+        "termina": "cuando el maestro ve la muestra enfocada a 40× en el ocular del equipo",
+        "errores": [
+          { "texto": "El objetivo choca con la laminilla", "origen": "demo.js · evidencia «choque»" },
+          { "texto": "Enfoca con el macrométrico a 40×", "origen": "demo.js · ficha «Tornillo macrométrico»" },
+          { "texto": "Empieza con un objetivo que no es el de 4×", "origen": "demo.js · ficha «Objetivo 4×»" },
+          { "texto": "Toca la lente con el dedo", "origen": "demo.js · evidencia «mancha»" },
+          { "texto": "Toma la laminilla por el centro (huellas)", "origen": "demo.js · evidencia «huella»" },
+          { "texto": "Fuerza un tornillo en el tope", "origen": "demo.js · evidencia «tope»" }
+        ],
+        "equipo": ["Laminillas o cubreobjetos rotos", "Lentes rayadas o manchadas", "Otro daño (anotar cuál)"]
+      }
+    },
+    {
+      "id": "microscopio-estereoscopico", "pieza": "microscopio-estereoscopico", "minutos": 15,
+      "preguntas": [
+        { "pregunta": "Los oculares aumentan 10× y el selector está en 2×. ¿Cuántos aumentos ves?", "opciones": ["12×", "20×", "2×"], "correcta": 1, "porque": "Se multiplican: 10 × 2 = 20×.", "sep": "bio-8", "proceso": null, "origen": "estereoscopio.json · partes «Selector de aumento»" },
+        { "pregunta": "Vas a observar una hormiga entera. ¿Qué luz prendes?", "opciones": ["La de arriba", "Solo la de abajo", "Ninguna"], "correcta": 0, "porque": "La hormiga no deja pasar luz: con la de abajo solo se ve su sombra.", "sep": "bio-8", "proceso": null, "origen": "estereoscopio.json · partes «Luz de arriba» y error «silueta»" },
+        { "pregunta": "Prendes solo la luz de abajo con la placa blanca puesta. ¿Qué pasa?", "opciones": ["La muestra se ve en relieve", "El campo queda oscuro: la luz no pasa", "Sube el aumento"], "correcta": 1, "porque": "La luz de abajo solo atraviesa la placa de cristal.", "sep": "bio-8", "proceso": null, "origen": "estereoscopio.json · error «placa_opaca»" },
+        { "pregunta": "Para ver una hoja delgada con la luz de abajo, ¿qué placa usas?", "opciones": ["La negra", "La blanca", "La de cristal"], "correcta": 2, "porque": "La luz de abajo pasa a través de la placa de cristal y de la hoja.", "sep": "bio-8", "proceso": null, "origen": "estereoscopio.json · partes «Placa de la platina» y «Luz de abajo»" },
+        { "pregunta": "Miras por los oculares y ves dos círculos separados. ¿Qué ajustas?", "opciones": ["La distancia entre los tubos", "Las perillas de enfoque", "La luz"], "correcta": 0, "porque": "Los tubos se juntan o separan hasta ver un solo círculo.", "sep": "bio-8", "proceso": null, "origen": "estereoscopio.json · partes «Tubos binoculares»" },
+        { "pregunta": "¿Para qué sirve el anillo de dioptrías?", "opciones": ["Para cambiar el aumento", "Para corregir la diferencia de vista entre tus dos ojos", "Para prender la luz"], "correcta": 1, "porque": "Se enfoca con el ojo derecho y luego se gira el anillo mirando con el izquierdo.", "sep": "bio-8", "proceso": null, "origen": "estereoscopio.json · partes «Anillo de dioptrías»" },
+        { "pregunta": "¿Por qué con el estereoscópico la muestra se ve en relieve (3D)?", "opciones": ["Porque usa la luz de abajo", "Porque aumenta muchísimo", "Porque tiene un camino de luz para cada ojo"], "correcta": 2, "porque": "Cada ojo ve desde un ángulo distinto, como sin microscopio.", "sep": "bio-8", "proceso": null, "origen": "estereoscopio.json · partes «Cabeza binocular»" },
+        { "pregunta": "¿Qué conviene observar con el estereoscópico y no con el microscopio compuesto?", "opciones": ["Una semilla de chía entera", "Células de cebolla", "Bacterias del yogur"], "correcta": 0, "porque": "El estereoscópico es para objetos enteros y opacos con pocos aumentos; el compuesto, para muestras delgadas.", "sep": "bio-8", "proceso": null, "origen": "estereoscopio.json · prueba (nivel examen) y partes «Luz de arriba»" },
+        { "pregunta": "Se ensució un ocular. ¿Con qué se limpia?", "opciones": ["Con el dedo", "Con papel para lentes", "Con la playera"], "correcta": 1, "porque": "El dedo deja grasa y todo se ve borroso.", "sep": "bio-8", "proceso": null, "origen": "estereoscopio.json · error «mancha»" }
+      ],
+      "practica": {
+        "tarea": "Observar un insecto o una semilla entera a 40× con la luz correcta y un solo círculo, y dibujarlo.",
+        "termina": "cuando el maestro ve la muestra enfocada a 40× con un solo círculo",
+        "errores": [
+          { "texto": "Usa la luz de abajo con una muestra opaca", "origen": "estereoscopio.json · error «silueta»" },
+          { "texto": "Usa la luz de abajo con la placa blanca o negra", "origen": "estereoscopio.json · error «placa_opaca»" },
+          { "texto": "Toca o limpia la lente con el dedo", "origen": "estereoscopio.json · error «mancha»" },
+          { "texto": "Empieza con 4× en vez de 2×", "origen": "estereoscopio.json · partes «Selector de aumento»" },
+          { "texto": "Aprieta la muestra con las pinzas", "origen": "estereoscopio.json · partes «Pinzas»" },
+          { "texto": "Lo carga de la cabeza o de la columna", "origen": "estereoscopio.json · partes «Cabeza binocular» y «Columna»" }
+        ],
+        "equipo": ["Muestras rotas", "Lentes rayadas o manchadas", "Otro daño (anotar cuál)"]
+      }
+    },
+    {
+      "id": "termometro", "pieza": "termometro", "minutos": 15,
+      "preguntas": [
+        { "pregunta": "Entre el 20 y el 30 de la escala hay 10 rayas. ¿Cuánto vale cada raya?", "opciones": ["10 °C", "1 °C", "0.1 °C"], "correcta": 1, "porque": "Los números van de 10 en 10 y las rayas, de 1 en 1.", "sep": "fis-4", "proceso": null, "origen": "termometro.json · partes «Escala»" },
+        { "pregunta": "La punta de la columna llega 3 rayas arriba del 40. ¿Cuánto marca?", "opciones": ["43 °C", "70 °C", "40.3 °C"], "correcta": 0, "porque": "Número de abajo más las rayas hasta la punta: 40 + 3 = 43 °C.", "sep": "fis-4", "proceso": null, "origen": "termometro.json · resultado «cómo se lee»" },
+        { "pregunta": "¿Dónde debe quedar el bulbo para medir el agua de un vaso?", "opciones": ["Apoyado en el fondo del vaso", "Con solo la puntita en el agua", "Entero dentro del agua, sin tocar el vaso"], "correcta": 2, "porque": "Si toca el vidrio, mide el vaso; si casi no entra, mide el aire.", "sep": "fis-4", "proceso": null, "origen": "termometro.json · partes «Bulbo» y «Línea de inmersión»" },
+        { "pregunta": "¿A qué altura pones los ojos para leer la escala?", "opciones": ["A la altura de la punta de la columna", "Un poco arriba", "Un poco abajo"], "correcta": 0, "porque": "Leer de lado cambia la raya que parece marcar (error de paralaje).", "sep": "fis-4", "proceso": null, "origen": "termometro.json · partes «Escala» y error «paralaje»" },
+        { "pregunta": "¿Por qué no se saca el termómetro del agua para leerlo?", "opciones": ["Porque se rompe", "Porque la columna baja y la lectura ya no es la del agua", "Da igual sacarlo"], "correcta": 1, "porque": "Fuera del agua el bulbo empieza a medir el aire.", "sep": "fis-4", "proceso": 2, "origen": "termometro.json · error «sacarlo_para_leer»" },
+        { "pregunta": "Tomas el termómetro por el bulbo con los dedos. ¿Qué pasa?", "opciones": ["El calor del dedo sube la columna: ya no mide lo que debe", "La columna baja", "Nada"], "correcta": 0, "porque": "Se toma por arriba, nunca por el bulbo.", "sep": "fis-4", "proceso": 2, "origen": "termometro.json · error «tocar_el_bulbo»" },
+        { "pregunta": "El agua ya hierve y la flama sigue encendida. ¿Qué pasa con su temperatura?", "opciones": ["Sigue subiendo", "Se queda igual", "Baja"], "correcta": 1, "porque": "Mientras hierve, el calor se usa en pasar de líquido a gas.", "sep": "fis-4", "proceso": 1, "origen": "termometro.json · resultado «curva»" },
+        { "pregunta": "Juntas agua a 70 °C con la misma cantidad de agua a 30 °C. ¿A qué temperatura queda la mezcla?", "opciones": ["100 °C", "30 °C", "50 °C"], "correcta": 2, "porque": "Llegan al equilibrio térmico en un valor intermedio: con la misma cantidad, a la mitad.", "sep": "fis-4", "proceso": 2, "origen": "termometro.json · prueba (equilibrio térmico) y muestra «Mezcla de agua caliente y fría»" },
+        { "pregunta": "Necesitas revolver el agua del vaso. ¿Con qué NO lo haces?", "opciones": ["Con la varilla de vidrio", "Con el agitador", "Con el termómetro"], "correcta": 2, "porque": "El bulbo es de vidrio muy delgado y se rompe.", "sep": "fis-4", "proceso": null, "origen": "termometro.json · error «agitar»" }
+      ],
+      "practica": {
+        "tarea": "Calentar agua, anotar la temperatura cada minuto hasta que hierva y decir a qué temperatura hirvió.",
+        "termina": "cuando el equipo anota a qué temperatura hirvió el agua",
+        "errores": [
+          { "texto": "El bulbo toca el vaso al calentar", "origen": "termometro.json · error «toca_el_fondo»" },
+          { "texto": "Lee de lado (ojos fuera de nivel)", "origen": "termometro.json · error «paralaje»" },
+          { "texto": "Lee con la columna todavía moviéndose", "origen": "termometro.json · error «leer_antes»" },
+          { "texto": "Lo saca del agua para leer", "origen": "termometro.json · error «sacarlo_para_leer»" },
+          { "texto": "Toca el bulbo con los dedos", "origen": "termometro.json · error «tocar_el_bulbo»" },
+          { "texto": "Agita con el termómetro", "origen": "termometro.json · error «agitar»" },
+          { "texto": "Lo deja en la orilla de la mesa", "origen": "termometro.json · error «orilla»" }
+        ],
+        "equipo": ["Termómetros rotos o con la columna cortada", "Vasos rotos", "Otro daño (anotar cuál)"]
+      }
+    },
+    {
+      "id": "balanza", "pieza": "balanza", "minutos": 15,
+      "preguntas": [
+        { "pregunta": "El platillo está vacío, las pesas en 0 y el fiel no marca cero. ¿Qué haces?", "opciones": ["Peso así y luego resto", "Giro la perilla de ajuste a cero", "Muevo la pesa de 10 g"], "correcta": 1, "porque": "Si no se ajusta el cero, todas las medidas salen corridas.", "sep": "qui-2", "proceso": 2, "origen": "balanza.json · partes «Perilla de ajuste a cero» y error «sin_cero»" },
+        { "pregunta": "¿Qué pesa se mueve primero?", "opciones": ["La de 500 g", "La de 100 g", "La de 10 g"], "correcta": 0, "porque": "Se empieza por la más grande y se termina con la más fina.", "sep": "qui-2", "proceso": 2, "origen": "balanza.json · partes «Pesa de 500 g»" },
+        { "pregunta": "Moviste la pesa de 500 g una muesca más y el fiel cayó. ¿Qué sigue?", "opciones": ["Avanzarla otra muesca", "Quitar el objeto", "Regresarla una muesca"], "correcta": 2, "porque": "Si el fiel cae, te pasaste: esa muesca ya es más que la masa.", "sep": "qui-2", "proceso": 2, "origen": "balanza.json · partes «Pesa de 500 g»" },
+        { "pregunta": "¿Cuánto vale cada raya del brazo de la pesa de 10 g?", "opciones": ["0.1 g", "1 g", "10 g"], "correcta": 0, "porque": "Mide los gramos y las décimas: cada raya es una décima de gramo.", "sep": "fis-2", "proceso": 3, "origen": "balanza.json · partes «Pesa de 10 g»" },
+        { "pregunta": "Las pesas quedaron en 200 g, 40 g y 6.3 g. ¿Cuál es la masa?", "opciones": ["24.63 g", "246.3 g", "206.3 g"], "correcta": 1, "porque": "Se suman los tres brazos: 200 + 40 + 6.3 = 246.3 g.", "sep": "qui-2", "proceso": 2, "origen": "balanza.json · partes «Brazos graduados»" },
+        { "pregunta": "¿Cómo se mira el fiel para saber si ya hay equilibrio?", "opciones": ["De lado", "De frente, a la altura de los ojos", "Desde arriba"], "correcta": 1, "porque": "Visto de lado parece estar en otra raya.", "sep": "qui-2", "proceso": 2, "origen": "balanza.json · partes «Fiel»" },
+        { "pregunta": "¿Cómo pesas sal en polvo?", "opciones": ["En la mano", "Directo en el platillo", "En un recipiente, no directo en el platillo"], "correcta": 2, "porque": "El polvo se riega y mancha el platillo.", "sep": "qui-2", "proceso": 2, "origen": "balanza.json · partes «Platillo» y error «directo_al_platillo»" },
+        { "pregunta": "Vas a pesar un crisol recién sacado del fuego. ¿Qué haces?", "opciones": ["Lo dejo enfriar y luego lo peso", "Lo peso rápido, antes de que se enfríe", "Lo peso con agua"], "correcta": 0, "porque": "El aire caliente mueve el brazo: el fiel tiembla y la lectura cambia sola.", "sep": "qui-2", "proceso": 2, "origen": "balanza.json · error «caliente»" },
+        { "pregunta": "Pesaste un objeto de 374.6 g. ¿Cuánto es en kilogramos?", "opciones": ["3.746 kg", "0.3746 kg", "374 600 kg"], "correcta": 1, "porque": "1 kg = 1 000 g: 374.6 ÷ 1 000 = 0.3746 kg.", "sep": "fis-2", "proceso": 3, "origen": "curriculo.json · fis-2, proceso 3 (conversiones con múltiplos y submúltiplos)" },
+        { "pregunta": "La masa de un objeto es una propiedad:", "opciones": ["Extensiva: depende de cuánta materia hay", "Intensiva: es igual en cualquier cantidad", "Que no se puede medir"], "correcta": 0, "porque": "Más materia, más masa; por eso la masa sola no identifica una sustancia.", "sep": "qui-2", "proceso": null, "origen": "curriculo.json · qui-2 (propiedades extensivas e intensivas) y frase de la balanza en el mapa" }
+      ],
+      "practica": {
+        "tarea": "Ajustar el cero y pesar una piedra o una moneda; anotar la masa a la décima de gramo.",
+        "termina": "cuando el equipo anota una masa que coincide (± 0.1 g) con la que lee el maestro en la misma balanza",
+        "errores": [
+          { "texto": "Pesa sin ajustar el cero", "origen": "balanza.json · error «sin_cero»" },
+          { "texto": "Deja una pesa entre dos muescas", "origen": "balanza.json · error «entre_muescas»" },
+          { "texto": "Lee con el fiel todavía moviéndose", "origen": "balanza.json · error «leer_moviendose»" },
+          { "texto": "Pone polvo directo en el platillo", "origen": "balanza.json · error «directo_al_platillo»" },
+          { "texto": "Pesa algo caliente", "origen": "balanza.json · error «caliente»" },
+          { "texto": "La carga mal (del platillo o de un lado)", "origen": "balanza.json · error «mal_cargada»" }
+        ],
+        "equipo": ["Balanza desajustada al terminar", "Pesas o platillo dañados", "Otro daño (anotar cuál)"]
+      }
+    },
+    {
+      "id": "probeta", "pieza": "probeta", "minutos": 15,
+      "preguntas": [
+        { "pregunta": "La raya de 60 queda abajo del agua y el punto más bajo de la curva está 4 rayas chicas arriba. ¿Cuánto marca?", "opciones": ["64 mL", "56 mL", "100 mL"], "correcta": 0, "porque": "Se parte del número de abajo y se cuentan rayas hacia arriba: 60 + 4 = 64 mL.", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · resultado «como_se_lee» y partes «Escala»" },
+        { "pregunta": "Lees la probeta con los ojos más arriba del agua. La lectura sale:", "opciones": ["Igual", "De más", "De menos"], "correcta": 1, "porque": "Desde arriba la raya parece más alta: se lee de más (paralaje).", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · derivadas «lectura_aparente» y error «paralaje»" },
+        { "pregunta": "Quieres dejar 40 mL exactos. ¿Cómo terminas de llenar?", "opciones": ["Con el vaso, de un chorro", "Con el gotero, gota a gota", "Agitando la probeta"], "correcta": 1, "porque": "El vaso sirve para acercarse; el gotero, para llegar justo a la raya.", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · guía «gotas» y error «se_paso»" },
+        { "pregunta": "¿Dónde dejas la probeta mientras lees?", "opciones": ["En la mano, a la altura de los ojos", "De pie sobre la mesa, lejos de la orilla", "Acostada sobre la mesa"], "correcta": 1, "porque": "En la mano se inclina y no se sabe qué raya marca; en la orilla de la mesa se voltea.", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · partes «Cuerpo» y «Base», error «orilla_de_la_mesa»" },
+        { "pregunta": "Para saber el volumen de una canica con la probeta, ¿qué haces?", "opciones": ["La mido con una regla", "Anoto el nivel, meto la canica y resto los dos niveles", "La peso en la balanza"], "correcta": 1, "porque": "Lo que sube el agua es el volumen de lo que se metió (desplazamiento).", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · guía «piedra» y «leer2»" },
+        { "pregunta": "La piedra quedó con una parte fuera del agua. El volumen que mides es:", "opciones": ["Menor que el de la piedra", "Mayor que el de la piedra", "Igual al de la piedra"], "correcta": 0, "porque": "Solo sube el agua la parte que queda abajo; hay que poner más agua antes de meterla.", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · error «no_cubre»" },
+        { "pregunta": "Al meter la piedra se quedaron burbujas pegadas. ¿Qué pasa con la lectura?", "opciones": ["Marca de menos", "No cambia", "Marca de más hasta que se sueltan"], "correcta": 2, "porque": "Las burbujas también ocupan lugar bajo el agua.", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · error «burbujas»" },
+        { "pregunta": "Mediste 250 mL de agua. ¿Cuánto es en litros?", "opciones": ["2.5 L", "0.25 L", "25 L"], "correcta": 1, "porque": "1 L = 1 000 mL: 250 ÷ 1 000 = 0.25 L.", "sep": "fis-2", "proceso": 3, "origen": "curriculo.json · fis-2, proceso 3 (conversiones con múltiplos y submúltiplos)" },
+        { "pregunta": "Juntas dos piedras iguales. ¿Qué pasa con el volumen?", "opciones": ["Se duplica: es una propiedad extensiva", "Queda igual: es una propiedad intensiva", "Se reduce a la mitad"], "correcta": 0, "porque": "El volumen depende de cuánta materia hay; por eso solo no dice de qué está hecha la piedra.", "sep": "qui-2", "proceso": null, "origen": "curriculo.json · qui-2 (propiedades extensivas e intensivas) y frase de la probeta en el mapa" }
+      ],
+      "practica": {
+        "tarea": "Medir 50 mL de agua y el volumen de una piedra chica por desplazamiento; anotar los dos niveles y el volumen en mL.",
+        "termina": "cuando el equipo anota un volumen que coincide (± 1 mL) con el que lee el maestro en la misma probeta",
+        "errores": [
+          { "texto": "Lee de lado (ojos fuera de nivel)", "origen": "probeta.json · error «paralaje»" },
+          { "texto": "Lee en la orilla del menisco", "origen": "probeta.json · error «orilla_del_menisco»" },
+          { "texto": "Lee con la probeta inclinada", "origen": "probeta.json · error «inclinada»" },
+          { "texto": "Suelta la piedra de golpe", "origen": "probeta.json · error «solido_de_golpe»" },
+          { "texto": "El agua no cubre la piedra", "origen": "probeta.json · error «no_cubre»" },
+          { "texto": "La deja en la orilla de la mesa", "origen": "probeta.json · error «orilla_de_la_mesa»" }
+        ],
+        "equipo": ["Probetas rotas o estrelladas", "Protectores de plástico perdidos", "Otro daño (anotar cuál)"]
+      }
+    }
+  ],
+  "opinion": [
+    "Los alumnos que usaron Amoxtli llegaron a la práctica sabiendo usar el instrumento.",
+    "La práctica fue más ordenada que con otros grupos.",
+    "Usaría Amoxtli antes de otras prácticas.",
+    "Las preguntas de la prueba corresponden a lo que enseño de este contenido."
+  ],
+  "abiertas": [
+    "¿Qué le cambiaría a Amoxtli o a la prueba?",
+    "¿Hubo algún problema para usarlo (equipos, internet, tiempo)?"
+  ]
+}

@@ -48,16 +48,36 @@ export function mezclarColores(lista) {
 }
 
 // ---------------------------------------------------------------- pH
-// Cada parte aporta su ácido neto (mol/L): `neto` si la sustancia lo trae (`acido_neto_mol_L`: + ácido, − base; para los
-// débiles, que guardan mucho más de lo que dice su pH: vinagre ≈ +0.8, bicarbonato ≈ −0.1) o, si no, [H+] − [OH−] de su pH
-// como si fuera fuerte. Modelo sencillo (sin amortiguadores): sirve para «ácido + base se acerca a 7». Agua pura: 7.
+// Modelo sencillo de neutralización (sin amortiguadores; los productos se toman como neutros, p. ej. el CO₂ del
+// bicarbonato se va):
+//  · cada parte aporta sus equivalentes (mol/L × mL): `neto` si la sustancia trae `acido_neto_mol_L` (+ ácido, − base;
+//    los débiles guardan mucho más de lo que dice su pH: vinagre +0.83, bicarbonato −0.23) o, si no, [H⁺] − [OH⁻] de su pH
+//    como si fuera fuerte;
+//  · ácido y base se neutralizan uno a uno; lo que sobra, diluido en todo el volumen, da el pH;
+//  · lo que sobra se comporta como el débil (o fuerte) que lo puso: su constante sale de su propio pH y su `neto`
+//    (Ka = [H⁺]² / (C − [H⁺]); Kb igual con [OH⁻]), así cada sustancia sola da exactamente el pH de su ficha.
+// Vinagre con bicarbonato: al ir agregando bicarbonato el pH sube y llega a 7 cuando los equivalentes se igualan.
 // partes: [[ph, mL, neto?], …]
+const KW = 1e-14, FUERTE = 1e3;                      // constante de un ácido o base fuerte (se disocia todo)
+function constante(ph, neto) {                       // → { eq: equivalentes por mL (+ ácido, − base), k: Ka o Kb }
+  const h = 10 ** -ph, oh = 10 ** (ph - 14);
+  if (neto > 0 && ph < 7 && neto > h) return { eq: neto, k: (h * h) / (neto - h) };
+  if (neto < 0 && ph > 7 && -neto > oh) return { eq: neto, k: (oh * oh) / (-neto - oh) };
+  return { eq: h - oh, k: FUERTE };
+}
 export function phDeMezcla(partes) {
-  let v = 0, neto = 0;
-  for (const [ph, mL, n] of partes) { if (!(mL > 0) || ph == null) continue; neto += (n ?? 10 ** -ph - 10 ** (ph - 14)) * mL; v += mL; }
+  let v = 0, neto = 0, lnA = 0, wA = 0, lnB = 0, wB = 0;
+  for (const [ph, mL, n] of partes) {
+    if (!(mL > 0) || ph == null) continue;
+    const { eq, k } = constante(ph, n);
+    v += mL; neto += eq * mL;
+    if (eq > 0) { lnA += Math.log(k) * eq * mL; wA += eq * mL; } else if (eq < 0) { lnB += Math.log(k) * -eq * mL; wB += -eq * mL; }
+  }
   if (!v) return null;
-  const c = neto / v, h = (c + Math.sqrt(c * c + 4e-14)) / 2;
-  return -Math.log10(h);
+  const c = Math.abs(neto) / v, k = neto > 0 ? Math.exp(lnA / wA) : neto < 0 ? Math.exp(lnB / wB) : 1;
+  const x = c > 0 ? (-k + Math.sqrt(k * k + 4 * k * c)) / 2 : 0;   // [H⁺] (o [OH⁻]) del débil que sobra: x² / (c − x) = k
+  const y = (x + Math.sqrt(x * x + 4 * KW)) / 2;                    // más el agua
+  return neto >= 0 ? -Math.log10(y) : 14 + Math.log10(y);
 }
 // carta: `carta_de_colores` de tiras-ph.json ({ colores: { "1": hex, … } }) → hex del entero más cercano
 export function colorDePH(ph, carta) {
