@@ -59,13 +59,13 @@ export const esNegro = (m, tope = 14) => !!m && m.max <= tope;
 // nombre: qué campo es · lienzo: () → el lienzo visible · debeVerse: () → true si en este momento debe verse algo (hay luz…)
 // detalle: () → texto corto del estado, para la captura · alFallar: (veces) → qué hacer (prender modo seguro y repintar)
 export function vigilarNegro({ nombre, lienzo: cual, debeVerse, detalle, alFallar, espera = 450 }) {
-  let t = 0, fallas = 0;
+  let t = 0, fallas = 0, debiaAlPintar = true;
   const v = { fallas: 0, ultima: null };
   const revisar = () => {
     t = 0;
     let debe = false;
     try { debe = !!debeVerse(); } catch { return; }
-    if (!debe) return;
+    if (!debe || !debiaAlPintar) return;      // si al pintar no debía verse (luz apagada…), lo pintado es viejo: se espera al siguiente pintado
     const c = cual(), m = medir(c);
     v.ultima = m;
     if (!esNegro(m)) return;
@@ -75,8 +75,8 @@ export function vigilarNegro({ nombre, lienzo: cual, debeVerse, detalle, alFalla
     reportar(`${nombre} quedó en negro${fallas > 1 ? " también en modo seguro" : ""}${d ? ` (${d})` : ""}`, fallas > 1 ? "campo, 2.ª vez" : "campo");
     try { alFallar?.(fallas); } catch (err) { reportar(err, "modo seguro"); }
   };
-  const tras = () => { clearTimeout(t); t = setTimeout(revisar, espera); };
-  tras.ahora = revisar; tras.estado = v;
+  const tras = () => { clearTimeout(t); try { debiaAlPintar = !!debeVerse(); } catch { debiaAlPintar = false; } t = setTimeout(revisar, espera); };
+  tras.ahora = () => { debiaAlPintar = true; revisar(); }; tras.estado = v;
   tras.debe = () => { try { return !!debeVerse(); } catch { return false; } };   // (pruebas)
   return tras;
 }

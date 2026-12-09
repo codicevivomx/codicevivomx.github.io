@@ -1,3 +1,4 @@
+// SIN USO desde el 9 dic: la portada sale de Blender (ESTEREO_PORTADA en modelar.py, estándar §14). Se conserva por si hace falta una captura de la página.
 // portada del estereoscópico con fondo transparente: abre la página con ?captura=portada y guarda el canvas (alfa) como webp
 // (antes era una captura de pantalla con el fondo oscuro de la página; ahora el fondo es transparente, como las de comun_c.portada)
 // uso: node plantilla/modelos/estereoscopio/fuentes/portada-estereo.mjs [repo] [salida.png]

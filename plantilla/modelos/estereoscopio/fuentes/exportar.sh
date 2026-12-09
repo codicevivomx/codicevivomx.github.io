@@ -11,3 +11,6 @@ npx --yes gltfpack@1.3.0 -i estereoscopio.glb -o estereoscopio.glb -cc -kn -km -
 echo "estereoscopio.glb: $(wc -c < estereoscopio.glb) B"
 mkdir -p ../../interactivos/estereoscopio
 cp estereoscopio.glb ../../interactivos/estereoscopio/estereoscopio.glb
+# portada pintada (estándar §14): el mismo modelo con los materiales del kit de Blender, en 3/4 y con fondo transparente
+ESTEREO_PORTADA="$(cd ../../interactivos/estereoscopio && pwd)/portada.webp" "$BLENDER" -b --factory-startup -P fuentes/modelar.py
+echo "portada.webp: $(wc -c < ../../interactivos/estereoscopio/portada.webp) B"

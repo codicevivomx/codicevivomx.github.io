@@ -534,3 +534,40 @@ sin fallas en las tres (16, 15 y 18 pasos). No se tocaron `kit/` ni las páginas
    tome la tarjeta solo de un lado.
 6. **Texto literal en las condiciones (otra vez):** se usó `nada` como valor.
 7. **`medir-arranque.mjs`:** falta `dinamometro: { evento: "dinamometro-listo", gancho: "__dinamometro" }`.
+
+## Pendientes anotados por A · auditoría contra el estándar (9 dic)
+
+Los escribió el carril A (encargo de Gato: auditar los 5 instrumentos de `main` en 390 × 844 contra los 13 puntos y
+el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir la revisión:
+`node plantilla/modelos/kit-instrumentos/fuentes/auditar-estandar.mjs <carpeta>` (tabla y capturas) y
+`captura-acabado.mjs <carpeta>` (todos lado a lado).
+
+1. **Probeta · §13 blindaje (falta todo):** `index.html` sin `<script src="../kit/arranque.js"></script>` antes de
+   `tema.js`; `probeta.js` sin `instalarAvisos("probeta")`, sin `vigilarVista3d` tras `renderer.render` y sin los
+   ganchos `sonda3d` y `campoDebe` en `__probeta`; su suite sin el recorrido de Guíame en 390 × 844 @3 con
+   `crearRevisor`. Los 5 pasos están en `docs/carriles/A.md` («blindaje en celular»). El 9 dic C tenía `probeta.js`
+   e `index.html` modificados sin commit: si ya es esto, solo falta subirlo.
+2. **Termómetro · §12 palabra partida:** en 390 de ancho el botón «Escribir la temperatura» sale en tres renglones
+   con la palabra cortada («temperatur / a»). Acortar el texto (p. ej. «Escribir lectura» o «Escribir °C»); en 360 y
+   412 revisar igual. La auditoría lo detecta como «palabra partida».
+3. **Probeta y vaso · §8 contraste:** el vidrio casi no se distingue del fondo claro en la vista completa (el
+   cuerpo de la probeta se pierde; solo se ve el aro naranja). Subir un poco la opacidad o el contorno del vidrio, o
+   oscurecer la mesa detrás.
+4. **Balanza, termómetro y probeta · §14 contorno:** en la página va parejo en 0.7 mm (`contorno(o, 0.0007)`); el
+   estándar pide 1.1 mm en el cuerpo (base de la balanza, soporte y mechero del termómetro) y 0.8–1.0 mm en las
+   demás piezas; el vidrio se queda en 0.6–0.7. En las portadas de Blender ya va bien (`c.parte(..., 0.0014)`).
+5. **Balanza · §14 acabado del cuerpo:** sin cantos gastados (`crema_gastado` en el filo de arriba de la base), sin
+   tornillos a la vista y sin logo «amoxtli» al frente. La función `gastar` y `tornillo` están en
+   `plantilla/modelos/estereoscopio/fuentes/modelar.py` (en mm; en `comun_c.py` irían en metros). Lo mismo para el
+   soporte universal y la base del mechero. Dinamómetro y tiras de pH: revisar con la lista del §14 cuando tengan
+   página.
+6. **Balanza y termómetro · §14 encuadre:** con Guíame abierto en el paso 1 la balanza guardada ocupa menos de un
+   tercio de la franja libre, y el montaje del termómetro, la mitad. Meta: dos tercios del alto de la franja.
+7. **Vistas de cerca (balanza, termómetro, probeta):** entre los botones y el mensaje queda una franja blanca vacía
+   de unos 100 px en 390 × 844. No rompe nada; se ve como hueco.
+8. **Niveles (§7), hecho por A en el kit:** `leerDatos` toma el nivel de la dirección (`?nivel=prepa`,
+   `?nivel=examen`) si la página no lo pasa. Probado en balanza, termómetro y probeta (6/7/9, 6/7/8 y 7/9/11
+   preguntas). Falta decidir con Gato si lleva selector a la vista.
+9. **Balanza · §12 cámara:** `probar-camara.mjs` falla en «alejar tiene tope» (3.005 m contra 1.623 m de la vista
+   completa: 1.85 veces; el tope es 1.25). Viene de acercar la vista completa en cel (`cel` 0.335 → 0.27) sin tocar
+   `lejos`, que toma la vista más lejana («guardada»). El 8 dic pasaba. Las demás pruebas de cámara de la balanza pasan.

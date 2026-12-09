@@ -5,7 +5,7 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `demo/microscopio`
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-infografias`
 - **Archivos que posee:** `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001
-- **Encargo actual:** Blindaje en celular ✔ (8–9 dic, ver notas abajo). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
+- **Encargo actual:** Grano en vivo a prueba (`estereoscopio/?grano=1`) y nivel por enlace ✔ (9 dic, ver notas abajo). Antes: Acabado común y auditoría contra el estándar ✔ (9 dic, ver notas abajo). Antes: Blindaje en celular ✔ (8–9 dic). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
 - **Estado:** kit v3 en `plantilla/interactivos/kit/`: cámara que no se pierde (`camara.js`), flecha sobre la pieza (`senal.js`), recorrido inicial (`bienvenida.js`), sonidos reales CC0 (`sonidos/`), estilo A público (B con `?estilo=b`), botones con texto. Pasos de Guíame de los 4 instrumentos reescritos con palabras del objeto. Estereoscópico: oculares con el 3D abajo y fotos reales explorables. Receta y «prueba del alumno nuevo» en el estándar
 - **Pruebas (8 dic):** microscopio, estereoscópico, balanza, termómetro, `probar-kit.mjs`, `probar-camara.mjs`, `probar-cerca.mjs` y `probar-sonido.mjs` (un navegador por instrumento, puerto 8011)
 - **Aviso al carril C:** A cambió los textos de Guíame en `balanza.json` y `termometro.json` (página y `datos-instrumentos/`, idénticos), agregó el kit v3 a `balanza.js` y `termometro.js` (cámara, flecha, bienvenida, sonidos; tocar los brazos o el termómetro abre la lectura de cerca) y subió el tope de tiempo por cuadro del termómetro de 50 a 100 ms. Las 21 piezas restantes deben pasar la «prueba del alumno nuevo»
@@ -13,6 +13,75 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Pedido al carril B:** cambiar en `plantilla/biblioteca/direcciones/giro.js` el import a `../../interactivos/kit/npr.js`; luego se borra el reenvío `microscopio-demo/npr.js` (la línea de `tema.css` de `respaldo-oscuro/index.html` ya la cambió A, con OK de Gato)
 - **Pedido al carril C (kit v2):** ✔ `acido_neto_mol_L` ya está en `sustancias.json` y `mezcla.js` lo usa (8 dic); falta en amoniaco, leche y refresco (sin él cuentan como fuertes). La balanza puede pasar a `L.guiame`, `vigilarErrores`, `responder` de Guíame y `retos` + `revisar` (receta en el estándar, «Kit v2»)
 - **Pedido al carril C (antes):** 30 de 73 pasos están en texto libre y el kit no los evalúa (lista: `leerDatos(d).sinEntender`); volverlos variables o escribirlos con la gramática de `docs/estandar-instrumentos.md` («Condiciones que entiende el kit»)
+
+## Notas para retomar — A (grano en vivo a prueba y nivel por enlace, 9 dic)
+
+- **Grano en vivo, solo de prueba:** `estereoscopio/?grano=1`. `kit/npr.js` tiene `usarGrano()` y la variante `GRANO` del
+  sombreador (ruido por código en el espacio del objeto, en metros: manchas de dos tamaños, orilla de pincel en el
+  paso de tono y grano fino que se apaga de lejos; `PAPEL` da la fuerza por color). No toca el contorno (es otro
+  material) ni el metal. Sin el parámetro no hay `defines` ni uniformes nuevos: el sombreador es el de siempre.
+- **Medidas** (`modelos/estereoscopio/fuentes/medir-grano.mjs`, 390×844 DPR 3, lienzo 780×1688 porque la página topa
+  el DPR en 2; un Chrome nuevo por caso, 2 vueltas):
+  - GPU de la PC, CPU ×4, girando: 179 cps sin grano y 179 con grano (topa en el refresco de la pantalla); 5.9–6.3 ms
+    por cuadro dibujado y leído en los dos.
+  - GPU por software (peor caso): 49–51 ms por cuadro sin grano, 83–84 con grano (**+67 %**).
+  - Memoria de JS: 4.5 MB en los dos. El grano no carga texturas ni búferes: memoria de GPU igual.
+  - **Sin medir:** un cel real. La PC no distingue; el dato que decide es el del Motorola de Gato.
+- **Si se queda:** llamar `usarGrano()` en los demás instrumentos antes de crear materiales y repetir la medida. **Si
+  no:** quitar `usarGrano`, `PAPEL` y los bloques `#ifdef GRANO` de `npr.js` y las 2 líneas de `estereo.js`.
+- **Nivel:** sin selector a la vista (decisión de Gato). Enlaces por instrumento y nivel anotados en
+  `docs/carriles/B.md` (sección del 9 dic); `?nivel` comprobado en los 6 instrumentos del kit (18 casos, sin avisos).
+  El microscopio no lee `?nivel`.
+
+## Notas para retomar — A (acabado común y auditoría, 9 dic)
+
+Encargo: consistencia visual y auditoría contra el estándar. Antes se unió `origin/main` a la rama (trae la probeta).
+
+- **Estándar §14 «Acabado común»** (nuevo): materiales `cv_*` con su tabla, cantos gastados, grosor de contorno, nivel
+  de detalle, portada pintada de Blender, encuadre y cómo se revisa con captura.
+- **Hallazgo:** la «textura pintada» del microscopio (grano y manchas) solo existe en los renders de Blender. El 3D
+  en vivo usa `kit/npr.js`, 3 tonos sin textura, igual para todos. El estereoscópico se veía plano por tres cosas:
+  su portada era una captura de la página (sin grano), no tenía la pasada de detalle y salía chico y con contorno
+  delgado. **No se tocó `npr.js`** (cambiaría los 5 a la vez: decisión de Gato si quiere grano en vivo).
+- **Estereoscópico subido de nivel** (`modelos/estereoscopio/fuentes/modelar.py`, mismos nodos y pivotes):
+  cantos gastados en base, soporte, caja de prismas y portaprismas; 10 tornillos con ranura (tapa de pilas, base,
+  soporte, caja de prismas) y ranura en los pernos de las pinzas; «WF10X/20» en los oculares; 5 rayas de dioptrías;
+  aro cromado en la lámpara; logo «amoxtli» al frente. Sin cable (es de pilas). 26 896 triángulos; `.glb` 117 → 134 KB.
+  En la página: contorno 1.1 mm en el cuerpo y 0.8 en lo demás (antes 0.7 parejo) y vista completa más cerca
+  (`tam` 0.18 → 0.155).
+- **Portada del estereoscópico**: ahora es render de Blender con los materiales del kit (`ESTEREO_PORTADA=<ruta>` en
+  `modelar.py`; `exportar.sh` hace modelo y portada). `portada-estereo.mjs` (captura de la página) quedó sin uso:
+  no lo borré.
+- **Herramientas nuevas** en `modelos/kit-instrumentos/fuentes/`: `captura-acabado.mjs` (los 5 lado a lado, todo y
+  de cerca) y `auditar-estandar.mjs` (lo automatizable de los 13 puntos en 390 × 844 + capturas de inicio,
+  bienvenida, conocer, Guíame, de cerca y prueba).
+- **Niveles (§7):** ninguna página dejaba elegir nivel. Ahora `kit/datos.js` lo toma de la dirección
+  (`?nivel=prepa`, `?nivel=examen`) en las 4 páginas con archivo de datos. El microscopio no tiene archivo de datos:
+  sigue solo en secundaria. Falta decidir si lleva selector a la vista.
+- **Lo de C** quedó anotado en `docs/carriles/C.md` («Pendientes anotados por A»): blindaje de la probeta, palabra
+  partida en el termómetro, contraste del vidrio, contorno, acabado de la balanza, encuadre.
+
+Auditoría (✔ cumple · ★ arreglado hoy · ✗ pendiente; detalle arriba y en C.md):
+
+| Punto | Microscopio | Estereoscópico | Balanza | Termómetro | Probeta |
+|---|---|---|---|---|---|
+| 1 Conocer | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 2 Usar | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 3 Guíame | ✔ (anillo propio, no la flecha del kit) | ✔ | ✔ | ✔ | ✔ |
+| 4 Cuidar | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 5 Resultado | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 6 Ponte a prueba | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 7 Niveles | ✗ sin archivo de datos | ★ por dirección | ★ por dirección | ★ por dirección | ★ por dirección |
+| 8 Para todos | ✔ | ✔ | ✔ | ✔ | ✗ C: contraste del vidrio |
+| 9 Datos reales | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 10 Evidencia | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 11 Nada se traspasa | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 12 Interfaz | ✔ | ✔ | ✔ | ✗ C: palabra partida | ✔ |
+| 13 Blindaje | ✔ | ✔ | ✔ | ✔ | ✗ C: falta todo |
+| 14 Acabado | ✔ referencia | ★ | ✗ C: contorno, cantos, tornillos | ✗ C: contorno | ✗ C: contorno |
+
+Límites de la auditoría: los puntos 2, 4, 9 y 11 se revisaron con los datos y con capturas, no con un celular real;
+el 9 (fuentes) solo comprueba que existan, no las vuelve a leer.
 
 ## Notas para retomar — A (blindaje en celular, 8–9 dic)
 
