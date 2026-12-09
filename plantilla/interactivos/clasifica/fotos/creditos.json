@@ -1,0 +1,57 @@
+{
+  "nota": "Fotos reales nuevas de «Clasifica y discute» (estándar §5): Wikimedia Commons, solo CC0 / CC BY / CC BY-SA, con crédito; originales de 2500 px o más de lado largo. Mosaicos hechos con plantilla/modelos/kit-instrumentos/fuentes/hacer-mosaico.mjs. Las demás fotos de la actividad son las del microscopio y el estereoscópico (sus créditos están en sus carpetas). Pendiente: reemplazar levadura y moho por fotos propias tomadas con el microscopio de la escuela.",
+  "fotos": {
+    "levadura": {
+      "titulo": "Baking yeast cells under 40x microscope objective.jpg",
+      "autor": "~delta",
+      "licencia": "CC BY-SA 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Baking_yeast_cells_under_40x_microscope_objective.jpg",
+      "original_px": "3024×4032",
+      "descripcion_original": "This picture is a photo of baking yeast cells taken under a 40x objective on a microscope.",
+      "aumento": "≈ 400×",
+      "cambios": "recorte cuadrado dentro del círculo del ocular (1740 px), mosaico webp",
+      "mosaico": "mosaicos/levadura",
+      "verificado": "9 dic 2026 (API de Wikimedia Commons)"
+    },
+    "moho": {
+      "titulo": "Rhizopus (257 21).jpg",
+      "autor": "Doc. RNDr. Josef Reischig, CSc.",
+      "licencia": "CC BY-SA 3.0",
+      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Rhizopus_(257_21).jpg",
+      "original_px": "3751×2401",
+      "descripcion_original": "This image comes from the archive of Josef Reischig and is part of the 384 pictures kindly donated by the authorship heirs under CC BY SA 3.0 license as a part ",
+      "aumento": "≈ 100×",
+      "cambios": "sin la barra de escala (recorte de abajo), mosaico webp",
+      "mosaico": "mosaicos/moho",
+      "verificado": "9 dic 2026 (API de Wikimedia Commons)"
+    },
+    "diatomea": {
+      "titulo": "Okrzemki.jpg",
+      "autor": "MarekMiś",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0/deed.es",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Okrzemki.jpg",
+      "original_px": "4800×3204",
+      "descripcion_original": "The image presents Navicula diatoms. Magnification is 400X. Technique of the illumination: polarized light and oblique illumination.",
+      "aumento": "≈ 400×",
+      "cambios": "foto completa, mosaico webp",
+      "mosaico": "mosaicos/diatomea",
+      "verificado": "9 dic 2026 (API de Wikimedia Commons)"
+    },
+    "euglena": {
+      "titulo": "Euglena sp (947 12).jpg",
+      "autor": "Doc. RNDr. Josef Reischig, CSc.",
+      "licencia": "CC BY-SA 3.0",
+      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Euglena_sp_(947_12).jpg",
+      "original_px": "3750×2400",
+      "descripcion_original": "This image comes from the archive of Josef Reischig and is part of the 384 pictures kindly donated by the authorship heirs under CC BY SA 3.0 license as a part ",
+      "aumento": "≈ 200×",
+      "cambios": "sin la barra de escala (recorte de abajo), mosaico webp",
+      "mosaico": "mosaicos/euglena",
+      "verificado": "9 dic 2026 (API de Wikimedia Commons)"
+    }
+  }
+}

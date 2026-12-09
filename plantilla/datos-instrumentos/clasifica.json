@@ -1,0 +1,1237 @@
+{
+  "esquema": 1,
+  "id": "clasifica",
+  "nombre": "Clasifica y discute: los procesos vitales",
+  "nombre_corto": "Clasifica y discute",
+  "que_mide": "No mide: el alumno observa organismos reales, encuentra con qué se nutren, se relacionan y se reproducen, los agrupa, propone un árbol de parentesco y lo contrasta con uno de consulta.",
+  "practica": {
+    "pregunta_guia": "¿Qué tienen en común todos los seres vivos? ¿Quién es pariente de quién?",
+    "idea_central": "Todos los seres vivos se nutren, se relacionan con el medio y se reproducen, cada uno con sus estructuras. Se pueden agrupar por cómo se nutren y se reproducen, pero el parentesco no siempre coincide con el aspecto, y siempre hay casos que no caben: toda clasificación tiene alcances y límites."
+  },
+  "modelo": {
+    "glb": [],
+    "portada": "portada.webp",
+    "nota": "Actividad sin modelo 3D: tarjetas 2D pintadas (plantilla/modelos/clasifica/fuentes/pintar-tarjetas.mjs) y las fotos reales del microscopio y del estereoscópico en su visor de mosaicos."
+  },
+  "sep": {
+    "programa": "Programa Sintético de la Fase 6 (SEP, 2024)",
+    "grado": "Biología, 1.°",
+    "contenido": "bio-5 · Los procesos vitales de los seres vivos: nutrición, relación con el medio y reproducción",
+    "pagina": 64,
+    "procesos": [
+      "Compara las características comunes de los seres vivos; identifica que todos tienen estructuras especializadas asociadas a la nutrición, la relación con el medio y la reproducción y los distingue como rasgos adaptativos que favorecen la sobrevivencia de las especies.",
+      "Clasifica organismos de acuerdo con características comunes asociadas a la nutrición y reproducción; propone hipótesis en torno a posibles relaciones de parentesco entre ellos y las contrasta con fuentes de consulta; reconoce que todas las clasificaciones tienen alcances y limitaciones."
+    ]
+  },
+  "criterios": {
+    "nutre": [
+      [
+        "luz",
+        "Hace su alimento con luz"
+      ],
+      [
+        "come",
+        "Come (traga) a otros seres"
+      ],
+      [
+        "absorbe",
+        "Absorbe su alimento"
+      ],
+      [
+        "ambas",
+        "Hace su alimento y también come"
+      ]
+    ],
+    "reproduce": [
+      [
+        "cualquiera",
+        "Se reproduzca como sea"
+      ],
+      [
+        "semillas",
+        "Con semillas"
+      ],
+      [
+        "esporas",
+        "Con esporas"
+      ],
+      [
+        "divide",
+        "Se divide o se parte"
+      ],
+      [
+        "yemas",
+        "Le brotan yemas"
+      ],
+      [
+        "huevos",
+        "Con huevos o crías"
+      ]
+    ],
+    "nota": "«Hace su alimento y también come» aparece solo cuando llega el caso difícil (la euglena)."
+  },
+  "organismos": [
+    {
+      "id": "hormiga",
+      "nombre": "Hormiga",
+      "cientifico": "Familia Formicidae",
+      "instrumento": "estereoscopio",
+      "foto": {
+        "mosaico": "../estereoscopio/fotos/mosaicos/hormiga",
+        "aumento": "≈ 20× (estereoscópico)",
+        "credito": {
+          "titulo": "Hormiga obrera (especie sin identificar) vista desde arriba, foto apilada de muchas capas de enfoque",
+          "autor": "USGS Native Bee Inventory and Monitoring Laboratory",
+          "licencia": "Dominio público (USGS)",
+          "licencia_url": "https://creativecommons.org/publicdomain/mark/1.0/deed.es",
+          "enlace": "https://commons.wikimedia.org/wiki/File:Ant,-back_2012-07-26-16.01.47-ZS-PMax_(7678829942).jpg"
+        }
+      },
+      "nutricion": {
+        "tipo": "come",
+        "estructura": "Mandíbulas y tubo digestivo: muerde y traga su comida",
+        "opciones": [
+          "Mandíbulas y tubo digestivo: muerde y traga su comida",
+          "Hojas verdes con clorofila: hace su alimento con luz",
+          "Pared celular: absorbe el azúcar que la rodea"
+        ]
+      },
+      "relacion": {
+        "estructura": "Antenas y ojos: huele, toca y ve",
+        "opciones": [
+          "Antenas y ojos: huele, toca y ve",
+          "Hifas que crecen hacia el alimento",
+          "Estomas que abren y cierran"
+        ]
+      },
+      "reproduccion": {
+        "tipo": "huevos",
+        "estructura": "La reina pone huevos",
+        "opciones": [
+          "La reina pone huevos",
+          "Le brota una célula hija (gemación)",
+          "Se parte en pedazos (y a veces se une con otra)"
+        ]
+      },
+      "rama": "opistocontos",
+      "tarjeta": {
+        "encajar": true
+      }
+    },
+    {
+      "id": "humano",
+      "nombre": "Ser humano (células de la mejilla)",
+      "cientifico": "Homo sapiens",
+      "instrumento": "microscopio",
+      "foto": {
+        "mosaico": "../microscopio-demo/fotos/mosaicos/mejilla-40x",
+        "aumento": "≈ 400×",
+        "credito": {
+          "titulo": "Microscopic Image of Human Cheek Cells.jpg",
+          "autor": "Aholderfield",
+          "licencia": "CC BY 4.0",
+          "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+          "enlace": "https://commons.wikimedia.org/wiki/File:Microscopic_Image_of_Human_Cheek_Cells.jpg"
+        }
+      },
+      "nutricion": {
+        "tipo": "come",
+        "estructura": "Boca y tubo digestivo: come y digiere",
+        "opciones": [
+          "Boca y tubo digestivo: come y digiere",
+          "Cloroplastos dentro de su caparazón de vidrio",
+          "Cloroplastos dentro de su caparazón de vidrio"
+        ]
+      },
+      "relacion": {
+        "estructura": "Sistema nervioso y sentidos",
+        "opciones": [
+          "Sistema nervioso y sentidos",
+          "Flota en el agua; casi no se mueve",
+          "Antenas y ojos: huele, toca y ve"
+        ]
+      },
+      "reproduccion": {
+        "tipo": "huevos",
+        "estructura": "Un óvulo fecundado crece dentro de la madre (cría)",
+        "opciones": [
+          "Un óvulo fecundado crece dentro de la madre (cría)",
+          "Flores y tunas con semillas (también pencas)",
+          "Flores y semillas (también bulbos)"
+        ]
+      },
+      "rama": "opistocontos"
+    },
+    {
+      "id": "levadura",
+      "nombre": "Levadura de panadería",
+      "cientifico": "Saccharomyces cerevisiae",
+      "instrumento": "microscopio",
+      "foto": {
+        "mosaico": "fotos/mosaicos/levadura",
+        "aumento": "≈ 400×",
+        "credito": {
+          "titulo": "Baking yeast cells under 40x microscope objective.jpg",
+          "autor": "~delta",
+          "licencia": "CC BY-SA 4.0",
+          "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+          "enlace": "https://commons.wikimedia.org/wiki/File:Baking_yeast_cells_under_40x_microscope_objective.jpg",
+          "cambios": "recorte cuadrado dentro del círculo del ocular (1740 px), mosaico webp",
+          "verificado": "9 dic 2026 (API de Wikimedia Commons)"
+        }
+      },
+      "nutricion": {
+        "tipo": "absorbe",
+        "estructura": "Pared celular: absorbe el azúcar que la rodea",
+        "opciones": [
+          "Pared celular: absorbe el azúcar que la rodea",
+          "Hifas: hilos que se meten al pan y lo absorben",
+          "Hojas con clorofila y estomas para tomar aire"
+        ]
+      },
+      "relacion": {
+        "estructura": "Responde al azúcar y al calor, sin órganos de los sentidos",
+        "opciones": [
+          "Responde al azúcar y al calor, sin órganos de los sentidos",
+          "Sistema nervioso y sentidos",
+          "Flota en el agua; casi no se mueve"
+        ]
+      },
+      "reproduccion": {
+        "tipo": "yemas",
+        "estructura": "Le brota una célula hija (gemación)",
+        "opciones": [
+          "Le brota una célula hija (gemación)",
+          "La reina pone huevos",
+          "Se divide en dos"
+        ]
+      },
+      "parece": "luz",
+      "rama": "opistocontos"
+    },
+    {
+      "id": "moho",
+      "nombre": "Moho negro del pan",
+      "cientifico": "Rhizopus sp.",
+      "instrumento": "microscopio",
+      "foto": {
+        "mosaico": "fotos/mosaicos/moho",
+        "aumento": "≈ 100×",
+        "credito": {
+          "titulo": "Rhizopus (257 21).jpg",
+          "autor": "Doc. RNDr. Josef Reischig, CSc.",
+          "licencia": "CC BY-SA 3.0",
+          "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
+          "enlace": "https://commons.wikimedia.org/wiki/File:Rhizopus_(257_21).jpg",
+          "cambios": "sin la barra de escala (recorte de abajo), mosaico webp",
+          "verificado": "9 dic 2026 (API de Wikimedia Commons)"
+        }
+      },
+      "nutricion": {
+        "tipo": "absorbe",
+        "estructura": "Hifas: hilos que se meten al pan y lo absorben",
+        "opciones": [
+          "Hifas: hilos que se meten al pan y lo absorben",
+          "Cloroplasto verde en espiral",
+          "Mandíbulas y tubo digestivo: muerde y traga su comida"
+        ]
+      },
+      "relacion": {
+        "estructura": "Hifas que crecen hacia el alimento",
+        "opciones": [
+          "Hifas que crecen hacia el alimento",
+          "Espinas y ahuates que lo defienden",
+          "Raíces que buscan el agua"
+        ]
+      },
+      "reproduccion": {
+        "tipo": "esporas",
+        "estructura": "Esporas en las bolitas negras (esporangios)",
+        "opciones": [
+          "Esporas en las bolitas negras (esporangios)",
+          "Semillas (las de la foto)",
+          "Flores y tunas con semillas (también pencas)"
+        ]
+      },
+      "parece": "luz",
+      "rama": "opistocontos"
+    },
+    {
+      "id": "cebolla",
+      "nombre": "Cebolla",
+      "cientifico": "Allium cepa",
+      "instrumento": "microscopio",
+      "foto": {
+        "mosaico": "../microscopio-demo/fotos/mosaicos/cebolla-10x",
+        "aumento": "≈ 100×",
+        "credito": {
+          "titulo": "Living cells of onion epidermis (33605021164).jpg",
+          "autor": "Berkshire Community College Bioscience Image Library",
+          "licencia": "CC0 1.0",
+          "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "enlace": "https://commons.wikimedia.org/wiki/File:Living_cells_of_onion_epidermis_(33605021164).jpg"
+        }
+      },
+      "nutricion": {
+        "tipo": "luz",
+        "estructura": "Hojas verdes con clorofila: hace su alimento con luz",
+        "opciones": [
+          "Hojas verdes con clorofila: hace su alimento con luz",
+          "Boca y tubo digestivo: come y digiere",
+          "Cloroplasto verde en espiral"
+        ]
+      },
+      "relacion": {
+        "estructura": "Raíces que buscan el agua",
+        "opciones": [
+          "Raíces que buscan el agua",
+          "Antenas y ojos: huele, toca y ve",
+          "Responde al ácido y al calor, sin órganos de los sentidos"
+        ]
+      },
+      "reproduccion": {
+        "tipo": "semillas",
+        "estructura": "Flores y semillas (también bulbos)",
+        "opciones": [
+          "Flores y semillas (también bulbos)",
+          "Se divide en dos",
+          "Le brota una célula hija (gemación)"
+        ]
+      },
+      "rama": "plantas"
+    },
+    {
+      "id": "maguey",
+      "nombre": "Maguey morado",
+      "cientifico": "Tradescantia spathacea",
+      "instrumento": "microscopio",
+      "foto": {
+        "mosaico": "../microscopio-demo/fotos/mosaicos/maguey-40x",
+        "aumento": "≈ 400×",
+        "credito": {
+          "titulo": "Stomata of Tradescantia spathacea leaves.jpg",
+          "autor": "Trương Minh Khải",
+          "licencia": "CC BY 4.0",
+          "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+          "enlace": "https://commons.wikimedia.org/wiki/File:Stomata_of_Tradescantia_spathacea_leaves.jpg"
+        }
+      },
+      "nutricion": {
+        "tipo": "luz",
+        "estructura": "Hojas con clorofila y estomas para tomar aire",
+        "opciones": [
+          "Hojas con clorofila y estomas para tomar aire",
+          "Pencas verdes (tallos) con clorofila",
+          "Hifas: hilos que se meten al pan y lo absorben"
+        ]
+      },
+      "relacion": {
+        "estructura": "Estomas que abren y cierran",
+        "opciones": [
+          "Estomas que abren y cierran",
+          "Tallo que crece hacia la luz",
+          "Espinas y ahuates que lo defienden"
+        ]
+      },
+      "reproduccion": {
+        "tipo": "semillas",
+        "estructura": "Flores y semillas (también por pedazos de tallo)",
+        "opciones": [
+          "Flores y semillas (también por pedazos de tallo)",
+          "Flores y semillas (también bulbos)",
+          "Se divide en dos"
+        ]
+      },
+      "rama": "plantas"
+    },
+    {
+      "id": "chia",
+      "nombre": "Chía",
+      "cientifico": "Salvia hispanica",
+      "instrumento": "estereoscopio",
+      "foto": {
+        "mosaico": "../estereoscopio/fotos/mosaicos/chia",
+        "aumento": "≈ 20× (estereoscópico)",
+        "credito": {
+          "titulo": "Semillas de chía (Salvia hispanica)",
+          "autor": "Alexander Abair",
+          "licencia": "CC BY 4.0",
+          "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+          "enlace": "https://commons.wikimedia.org/wiki/File:Salvia_hispanica_seeds_macro.png"
+        }
+      },
+      "nutricion": {
+        "tipo": "luz",
+        "estructura": "Hojas con clorofila",
+        "opciones": [
+          "Hojas con clorofila",
+          "Mandíbulas y tubo digestivo: muerde y traga su comida",
+          "Absorbe el azúcar de la leche por su pared"
+        ]
+      },
+      "relacion": {
+        "estructura": "Tallo que crece hacia la luz",
+        "opciones": [
+          "Tallo que crece hacia la luz",
+          "Responde al ácido y al calor, sin órganos de los sentidos",
+          "Responde al azúcar y al calor, sin órganos de los sentidos"
+        ]
+      },
+      "reproduccion": {
+        "tipo": "semillas",
+        "estructura": "Semillas (las de la foto)",
+        "opciones": [
+          "Semillas (las de la foto)",
+          "Se divide en dos",
+          "Flores y semillas (también por pedazos de tallo)"
+        ]
+      },
+      "rama": "plantas"
+    },
+    {
+      "id": "nopal",
+      "nombre": "Nopal",
+      "cientifico": "Opuntia sp.",
+      "instrumento": "estereoscopio",
+      "foto": {
+        "mosaico": "../estereoscopio/fotos/mosaicos/nopal",
+        "aumento": "≈ 20× (estereoscópico)",
+        "credito": {
+          "titulo": "Areolas de un nopal (Opuntia scheeri) vistas desde arriba",
+          "autor": "Luca Fornasari",
+          "licencia": "CC BY-SA 3.0",
+          "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "enlace": "https://commons.wikimedia.org/wiki/File:Opuntia_scheeri_04.JPG"
+        }
+      },
+      "nutricion": {
+        "tipo": "luz",
+        "estructura": "Pencas verdes (tallos) con clorofila",
+        "opciones": [
+          "Pencas verdes (tallos) con clorofila",
+          "Hojas con clorofila y estomas para tomar aire",
+          "Hojas con clorofila"
+        ]
+      },
+      "relacion": {
+        "estructura": "Espinas y ahuates que lo defienden",
+        "opciones": [
+          "Espinas y ahuates que lo defienden",
+          "Raíces que buscan el agua",
+          "Cilios: pelitos con los que nada"
+        ]
+      },
+      "reproduccion": {
+        "tipo": "semillas",
+        "estructura": "Flores y tunas con semillas (también pencas)",
+        "opciones": [
+          "Flores y tunas con semillas (también pencas)",
+          "Esporas en las bolitas negras (esporangios)",
+          "Un óvulo fecundado crece dentro de la madre (cría)"
+        ]
+      },
+      "rama": "plantas"
+    },
+    {
+      "id": "spirogyra",
+      "nombre": "Alga verde del charco",
+      "cientifico": "Spirogyra sp.",
+      "instrumento": "microscopio",
+      "foto": {
+        "mosaico": "../microscopio-demo/fotos/mosaicos/charco-40x-alga",
+        "aumento": "≈ 400×",
+        "credito": {
+          "titulo": "The freshwater alga Spirogyra.jpg",
+          "autor": "Wiedehopf20",
+          "licencia": "CC BY-SA 4.0",
+          "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
+          "enlace": "https://commons.wikimedia.org/wiki/File:The_freshwater_alga_Spirogyra.jpg"
+        }
+      },
+      "nutricion": {
+        "tipo": "luz",
+        "estructura": "Cloroplasto verde en espiral",
+        "opciones": [
+          "Cloroplasto verde en espiral",
+          "Absorbe el azúcar de la leche por su pared",
+          "Pared celular: absorbe el azúcar que la rodea"
+        ]
+      },
+      "relacion": {
+        "estructura": "Flota en el agua; casi no se mueve",
+        "opciones": [
+          "Flota en el agua; casi no se mueve",
+          "Cilios: pelitos con los que nada",
+          "Estomas que abren y cierran"
+        ]
+      },
+      "reproduccion": {
+        "tipo": "divide",
+        "estructura": "Se parte en pedazos (y a veces se une con otra)",
+        "opciones": [
+          "Se parte en pedazos (y a veces se une con otra)",
+          "Se divide en dos",
+          "Se divide en dos"
+        ]
+      },
+      "rama": "plantas"
+    },
+    {
+      "id": "diatomea",
+      "nombre": "Diatomea",
+      "cientifico": "Navicula sp.",
+      "instrumento": "microscopio",
+      "foto": {
+        "mosaico": "fotos/mosaicos/diatomea",
+        "aumento": "≈ 400×",
+        "credito": {
+          "titulo": "Okrzemki.jpg",
+          "autor": "MarekMiś",
+          "licencia": "CC BY 4.0",
+          "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+          "enlace": "https://commons.wikimedia.org/wiki/File:Okrzemki.jpg",
+          "cambios": "foto completa, mosaico webp",
+          "verificado": "9 dic 2026 (API de Wikimedia Commons)"
+        }
+      },
+      "nutricion": {
+        "tipo": "luz",
+        "estructura": "Cloroplastos dentro de su caparazón de vidrio",
+        "opciones": [
+          "Cloroplastos dentro de su caparazón de vidrio",
+          "Hojas verdes con clorofila: hace su alimento con luz",
+          "Surco oral: traga bacterias y restos"
+        ]
+      },
+      "relacion": {
+        "estructura": "Se desliza por una ranura de su caparazón",
+        "opciones": [
+          "Se desliza por una ranura de su caparazón",
+          "Hifas que crecen hacia el alimento",
+          "Sistema nervioso y sentidos"
+        ]
+      },
+      "reproduccion": {
+        "tipo": "divide",
+        "estructura": "Se divide en dos",
+        "opciones": [
+          "Se divide en dos",
+          "Flores y semillas (también por pedazos de tallo)",
+          "Le brota una célula hija (gemación)"
+        ]
+      },
+      "rama": "sar"
+    },
+    {
+      "id": "paramecio",
+      "nombre": "Paramecio",
+      "cientifico": "Paramecium caudatum",
+      "instrumento": "microscopio",
+      "foto": {
+        "mosaico": "../microscopio-demo/fotos/mosaicos/charco-40x",
+        "aumento": "≈ 400×",
+        "credito": {
+          "titulo": "Paramécium caudátum.jpg",
+          "autor": "MTadey",
+          "licencia": "CC BY 4.0",
+          "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+          "enlace": "https://commons.wikimedia.org/wiki/File:Paramécium_caudátum.jpg"
+        }
+      },
+      "nutricion": {
+        "tipo": "come",
+        "estructura": "Surco oral: traga bacterias y restos",
+        "opciones": [
+          "Surco oral: traga bacterias y restos",
+          "Cloroplastos dentro de su caparazón de vidrio",
+          "Hojas con clorofila y estomas para tomar aire"
+        ]
+      },
+      "relacion": {
+        "estructura": "Cilios: pelitos con los que nada",
+        "opciones": [
+          "Cilios: pelitos con los que nada",
+          "Flota en el agua; casi no se mueve",
+          "Flota en el agua; casi no se mueve"
+        ]
+      },
+      "reproduccion": {
+        "tipo": "divide",
+        "estructura": "Se divide en dos",
+        "opciones": [
+          "Se divide en dos",
+          "Un óvulo fecundado crece dentro de la madre (cría)",
+          "La reina pone huevos"
+        ]
+      },
+      "rama": "sar",
+      "tarjeta": {
+        "recorte": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "lactobacilo",
+      "nombre": "Bacteria del yogur",
+      "cientifico": "Lactobacillus",
+      "instrumento": "microscopio",
+      "foto": {
+        "mosaico": "../microscopio-demo/fotos/mosaicos/yogur-100x",
+        "aumento": "≈ 1000×",
+        "credito": {
+          "titulo": "Eubacteria (263 09) Yoghurt bacteria.jpg",
+          "autor": "Josef Reischig",
+          "licencia": "CC BY-SA 3.0",
+          "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
+          "enlace": "https://commons.wikimedia.org/wiki/File:Eubacteria_(263_09)_Yoghurt_bacteria.jpg"
+        }
+      },
+      "nutricion": {
+        "tipo": "absorbe",
+        "estructura": "Absorbe el azúcar de la leche por su pared",
+        "opciones": [
+          "Absorbe el azúcar de la leche por su pared",
+          "Hifas: hilos que se meten al pan y lo absorben",
+          "Boca y tubo digestivo: come y digiere"
+        ]
+      },
+      "relacion": {
+        "estructura": "Responde al ácido y al calor, sin órganos de los sentidos",
+        "opciones": [
+          "Responde al ácido y al calor, sin órganos de los sentidos",
+          "Responde al azúcar y al calor, sin órganos de los sentidos",
+          "Raíces que buscan el agua"
+        ]
+      },
+      "reproduccion": {
+        "tipo": "divide",
+        "estructura": "Se divide en dos",
+        "opciones": [
+          "Se divide en dos",
+          "Semillas (las de la foto)",
+          "Flores y tunas con semillas (también pencas)"
+        ]
+      },
+      "parece": "come",
+      "rama": "bacterias"
+    }
+  ],
+  "casos_dificiles": [
+    {
+      "id": "euglena",
+      "nombre": "Euglena",
+      "cientifico": "Euglena sp.",
+      "instrumento": "microscopio",
+      "foto": {
+        "mosaico": "fotos/mosaicos/euglena",
+        "aumento": "≈ 200×",
+        "credito": {
+          "titulo": "Euglena sp (947 12).jpg",
+          "autor": "Doc. RNDr. Josef Reischig, CSc.",
+          "licencia": "CC BY-SA 3.0",
+          "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
+          "enlace": "https://commons.wikimedia.org/wiki/File:Euglena_sp_(947_12).jpg",
+          "cambios": "sin la barra de escala (recorte de abajo), mosaico webp",
+          "verificado": "9 dic 2026 (API de Wikimedia Commons)"
+        }
+      },
+      "nutricion": {
+        "tipo": "ambas",
+        "estructura": "Cloroplastos: con luz hace su alimento; en la oscuridad traga comida",
+        "opciones": [
+          "Cloroplastos: con luz hace su alimento; en la oscuridad traga comida",
+          "Mandíbulas y tubo digestivo: muerde y traga su comida",
+          "Hojas verdes con clorofila: hace su alimento con luz"
+        ]
+      },
+      "relacion": {
+        "estructura": "Flagelo para nadar y mancha ocular que siente la luz",
+        "opciones": [
+          "Flagelo para nadar y mancha ocular que siente la luz",
+          "Cilios: pelitos con los que nada",
+          "Responde al azúcar y al calor, sin órganos de los sentidos"
+        ]
+      },
+      "reproduccion": {
+        "tipo": "divide",
+        "estructura": "Se divide en dos",
+        "opciones": [
+          "Se divide en dos",
+          "Flores y semillas (también bulbos)",
+          "Esporas en las bolitas negras (esporangios)"
+        ]
+      },
+      "rama": "excavados",
+      "porque": "Con luz se nutre como planta y en la oscuridad come como animal: no cabe completa en «hace su alimento» ni en «come». Ninguna clasificación es perfecta: se decide un criterio y se dice su límite."
+    }
+  ],
+  "arbol_consulta": {
+    "nombre": "Seres vivos",
+    "hijos": [
+      {
+        "nombre": "Eucariontes (células con núcleo)",
+        "hijos": [
+          {
+            "nombre": "Animales y hongos (opistocontos)",
+            "hijos": [
+              {
+                "nombre": "Animales",
+                "hijos": [
+                  "hormiga",
+                  "humano"
+                ]
+              },
+              {
+                "nombre": "Hongos",
+                "hijos": [
+                  "levadura",
+                  "moho"
+                ]
+              }
+            ]
+          },
+          {
+            "nombre": "Plantas verdes",
+            "hijos": [
+              {
+                "nombre": "Plantas con flor",
+                "hijos": [
+                  {
+                    "nombre": "Monocotiledóneas",
+                    "hijos": [
+                      "cebolla",
+                      "maguey"
+                    ]
+                  },
+                  {
+                    "nombre": "Dicotiledóneas",
+                    "hijos": [
+                      "chia",
+                      "nopal"
+                    ]
+                  }
+                ]
+              },
+              "spirogyra"
+            ]
+          },
+          {
+            "nombre": "Diatomeas y ciliados (SAR)",
+            "hijos": [
+              "diatomea",
+              "paramecio"
+            ]
+          }
+        ]
+      },
+      "lactobacilo"
+    ],
+    "nota": "Las tres ramas de los eucariontes quedan juntas en un mismo nudo (no se sabe con seguridad cuál está más cerca de cuál). La euglena (caso difícil) está en otra rama de eucariontes, los excavados; no entra al árbol de los 12.",
+    "relacion": "Para cada organismo, su «pariente más cercano» es el grupo más chico del árbol que lo contiene. Es acierto si en el árbol del alumno ese grupo tiene exactamente los mismos organismos (la bacteria acierta si queda aparte de todos los demás)."
+  },
+  "variables": [
+    {
+      "id": "vista",
+      "tipo": "estado",
+      "valores": [
+        "tarjetas",
+        "grupos",
+        "arbol"
+      ],
+      "inicial": "tarjetas",
+      "lo_cambia": "las pestañas de arriba"
+    },
+    {
+      "id": "abierta",
+      "tipo": "estado",
+      "inicial": "ninguna",
+      "lo_cambia": "tocar una tarjeta abre su ficha"
+    },
+    {
+      "id": "observo_levadura",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "«Observar» en la ficha de la levadura"
+    },
+    {
+      "id": "n_observados",
+      "tipo": "numero",
+      "inicial": 0,
+      "lo_cambia": "«Observar» en una ficha (cada organismo cuenta una vez)"
+    },
+    {
+      "id": "marco_levadura",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "contestar bien las tres preguntas de la ficha"
+    },
+    {
+      "id": "marco_nopal",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "igual"
+    },
+    {
+      "id": "marco_hormiga",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "igual"
+    },
+    {
+      "id": "n_marcados",
+      "tipo": "numero",
+      "inicial": 0,
+      "lo_cambia": "fichas con las tres preguntas contestadas bien"
+    },
+    {
+      "id": "criterio_1",
+      "tipo": "estado",
+      "inicial": "ninguno",
+      "lo_cambia": "el criterio de nutrición del grupo 1"
+    },
+    {
+      "id": "n_en_grupo",
+      "tipo": "numero",
+      "inicial": 0,
+      "la_calcula": "pagina",
+      "lo_cambia": "poner una tarjeta en un grupo"
+    },
+    {
+      "id": "n_fuera",
+      "tipo": "numero",
+      "inicial": 0,
+      "la_calcula": "pagina",
+      "lo_cambia": "tarjetas puestas en un grupo cuyo criterio no cumplen (sin contar la euglena)"
+    },
+    {
+      "id": "n_aspecto",
+      "tipo": "numero",
+      "inicial": 0,
+      "la_calcula": "pagina",
+      "lo_cambia": "de esas, las que se parecen a lo que pide el grupo (moho y levadura con «hace su alimento»; bacteria con «come»)"
+    },
+    {
+      "id": "prediccion",
+      "tipo": "estado",
+      "inicial": null,
+      "lo_cambia": "el paso de predecir"
+    },
+    {
+      "id": "predijo",
+      "tipo": "bool",
+      "inicial": false
+    },
+    {
+      "id": "n_uniones",
+      "tipo": "numero",
+      "inicial": 0,
+      "la_calcula": "pagina"
+    },
+    {
+      "id": "union_animales",
+      "tipo": "bool",
+      "inicial": false,
+      "la_calcula": "pagina",
+      "lo_cambia": "hay una rama con solo la hormiga y el ser humano"
+    },
+    {
+      "id": "arbol_completo",
+      "tipo": "bool",
+      "inicial": false,
+      "la_calcula": "pagina",
+      "lo_cambia": "los 12 en un solo árbol"
+    },
+    {
+      "id": "comparado",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "«Comparar»"
+    },
+    {
+      "id": "aciertos",
+      "tipo": "numero",
+      "inicial": 0,
+      "la_calcula": "pagina",
+      "lo_cambia": "organismos cuyo pariente más cercano coincide con el árbol de consulta"
+    },
+    {
+      "id": "euglena_llego",
+      "tipo": "bool",
+      "inicial": false
+    },
+    {
+      "id": "euglena_lugar",
+      "tipo": "estado",
+      "inicial": "mesa",
+      "valores": [
+        "mesa",
+        "aparte",
+        "grupo"
+      ],
+      "lo_cambia": "llevar la euglena a un grupo o a «No cabe en ningún grupo»"
+    },
+    {
+      "id": "euglena_forzada",
+      "tipo": "bool",
+      "inicial": false,
+      "la_calcula": "pagina",
+      "lo_cambia": "la euglena está en un grupo cuyo criterio no cumple"
+    },
+    {
+      "id": "euglena_ok",
+      "tipo": "bool",
+      "inicial": false,
+      "la_calcula": "pagina",
+      "lo_cambia": "la euglena aparte, o en un grupo con «Hace su alimento y también come»"
+    },
+    {
+      "id": "respuesta_limites",
+      "tipo": "estado",
+      "inicial": null
+    }
+  ],
+  "derivadas": [],
+  "partes": [],
+  "controles": [],
+  "cuidado": {
+    "antes": [],
+    "despues": [],
+    "seguridad": []
+  },
+  "guia": [
+    {
+      "id": "observar",
+      "titulo": "Observar",
+      "texto": "En «Tarjetas», toca la tarjeta de la levadura (arriba a la izquierda) y luego «Observar con zoom»: acércate con dos dedos a sus células.",
+      "control": "observar",
+      "se_cumple": "observo_levadura"
+    },
+    {
+      "id": "marcar_levadura",
+      "titulo": "Lo que tiene",
+      "texto": "Abajo de la foto, en la ficha, contesta las tres preguntas: con qué se nutre, con qué se relaciona con el medio y con qué se reproduce.",
+      "control": "preguntas",
+      "se_cumple": "marco_levadura"
+    },
+    {
+      "id": "marcar_nopal",
+      "titulo": "El nopal",
+      "texto": "Cierra la ficha (×) y abre la tarjeta del nopal. Contesta sus tres preguntas.",
+      "control": "tarjeta_nopal",
+      "se_cumple": "marco_nopal"
+    },
+    {
+      "id": "marcar_hormiga",
+      "titulo": "La hormiga",
+      "texto": "Ahora la tarjeta de la hormiga: sus tres preguntas. Los tres son muy distintos, pero los tres se nutren, se relacionan y se reproducen.",
+      "control": "tarjeta_hormiga",
+      "se_cumple": "marco_hormiga"
+    },
+    {
+      "id": "criterio",
+      "titulo": "Un criterio",
+      "texto": "Toca la pestaña «Grupos» (arriba). En el grupo 1, elige en «Se nutre»: «Hace su alimento con luz».",
+      "control": "criterio_1",
+      "se_cumple": "vista == grupos y criterio_1 == luz"
+    },
+    {
+      "id": "agrupar",
+      "titulo": "Agrupar",
+      "texto": "Pon las 12 tarjetas en grupos: toca una tarjeta de la fila de arriba y luego «Poner aquí» en un grupo (o arrástrala). Elige el criterio de los grupos 2 y 3 para que todas lo cumplan.",
+      "control": "agrupar",
+      "se_cumple": "n_en_grupo == 12 y n_fuera == 0"
+    },
+    {
+      "id": "predecir",
+      "titulo": "Predecir",
+      "texto": "Antes del árbol: ¿los hongos (levadura y moho) son parientes más cercanos de las plantas o de los animales?",
+      "control": null,
+      "se_cumple": "predijo",
+      "pide_respuesta": {
+        "variable": "prediccion",
+        "etiqueta": "Los hongos son más parientes de…",
+        "opciones": [
+          "Las plantas",
+          "Los animales"
+        ]
+      }
+    },
+    {
+      "id": "unir",
+      "titulo": "Primera rama",
+      "texto": "Toca la pestaña «Árbol». Toca la hormiga, luego el ser humano y luego «Unir»: es tu primera rama.",
+      "control": "arbol_hormiga",
+      "se_cumple": "union_animales"
+    },
+    {
+      "id": "completar",
+      "titulo": "Tu árbol",
+      "texto": "Sigue uniendo de dos en dos (tarjetas o ramas) a los que creas más parientes, hasta que los 12 queden en un solo árbol. Si te equivocas, toca una rama y «Separar».",
+      "control": "unir",
+      "se_cumple": "arbol_completo"
+    },
+    {
+      "id": "comparar",
+      "titulo": "Contrastar",
+      "texto": "Toca «Comparar»: cada palomita es un organismo cuyo pariente más cercano coincide con el árbol de una fuente de consulta.",
+      "control": "comparar",
+      "se_cumple": "comparado"
+    },
+    {
+      "id": "caso",
+      "titulo": "Caso difícil",
+      "texto": "Llegó la euglena (abajo, en «Grupos»): tiene clorofila y hace su alimento con luz, pero en la oscuridad traga comida. Llévala a un grupo donde de verdad quepa… o a «No cabe en ningún grupo».",
+      "control": "euglena",
+      "se_cumple": "euglena_ok"
+    },
+    {
+      "id": "limites",
+      "titulo": "Los límites",
+      "texto": "¿Qué te enseña la euglena sobre las clasificaciones?",
+      "control": null,
+      "se_cumple": "respuesta_limites == 1",
+      "pide_respuesta": {
+        "variable": "respuesta_limites",
+        "etiqueta": "La euglena enseña que…",
+        "opciones": [
+          "Toda clasificación tiene alcances y límites",
+          "La euglena está mal estudiada",
+          "Hay que agrupar por el color"
+        ]
+      }
+    }
+  ],
+  "orden_guiame": [
+    "observar",
+    "marcar_levadura",
+    "marcar_nopal",
+    "marcar_hormiga",
+    "criterio",
+    "agrupar",
+    "predecir",
+    "unir",
+    "completar",
+    "comparar",
+    "caso",
+    "limites"
+  ],
+  "arranque_guia": {
+    "nota": "Guíame empieza de cero: tarjetas en la mesa, grupos sin criterio, árbol sin ramas"
+  },
+  "arranque_usar": {
+    "nota": "igual que Guíame"
+  },
+  "errores": [
+    {
+      "id": "por_aspecto",
+      "etiqueta": "Agrupar solo por el aspecto",
+      "cuando": "n_aspecto > 0",
+      "consecuencia": "La tarjeta queda marcada «no cumple el criterio» y se voltea: muestra la estructura que la distingue (el moho y la levadura no tienen clorofila: absorben su alimento).",
+      "se_corrige": "Moverla a un grupo cuyo criterio sí cumpla, o cambiar el criterio del grupo."
+    },
+    {
+      "id": "fuera_criterio",
+      "etiqueta": "Poner una tarjeta en un grupo que no cumple",
+      "cuando": "n_fuera > n_aspecto",
+      "consecuencia": "La tarjeta queda marcada «no cumple el criterio» con el motivo (cómo se nutre o cómo se reproduce de verdad).",
+      "se_corrige": "Moverla o ajustar el criterio del grupo."
+    },
+    {
+      "id": "forzar_caso",
+      "etiqueta": "Forzar un caso difícil en un grupo",
+      "cuando": "euglena_forzada",
+      "consecuencia": "La euglena queda marcada «no cumple el criterio» hasta que se ajusta el criterio o se deja aparte.",
+      "se_corrige": "Elegir «Hace su alimento y también come», o dejarla en «No cabe en ningún grupo» y decir por qué."
+    }
+  ],
+  "resultado": {
+    "tabla": "En «Árbol», al comparar: cuántos de los 12 tienen bien a su pariente más cercano, y por qué falló cada uno.",
+    "grafica": null
+  },
+  "prueba": {
+    "preguntas": [
+      {
+        "nivel": "secundaria",
+        "pregunta": "¿Qué tienen en común la levadura, el nopal y la hormiga?",
+        "opciones": [
+          "Se nutren, se relacionan con el medio y se reproducen",
+          "Hacen su alimento con luz",
+          "Se ven a simple vista"
+        ],
+        "correcta": 0,
+        "porque": "Son los tres procesos vitales: todos los seres vivos los hacen, cada uno con sus estructuras."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "El moho del pan no tiene clorofila. ¿Cómo se nutre?",
+        "opciones": [
+          "Absorbe el pan con sus hifas",
+          "Hace su alimento con luz",
+          "Traga el pan con una boca"
+        ],
+        "correcta": 0,
+        "porque": "Los hongos absorben su alimento: sus hifas sueltan jugos que lo deshacen y luego lo absorben."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "¿Con qué estructura se reproduce el moho del pan?",
+        "opciones": [
+          "Con esporas en las bolitas negras",
+          "Con semillas",
+          "Poniendo huevos"
+        ],
+        "correcta": 0,
+        "porque": "Las bolitas negras (esporangios) están llenas de esporas que vuelan y hacen moho nuevo."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "Según el árbol de consulta, los hongos son parientes más cercanos de:",
+        "opciones": [
+          "Los animales",
+          "Las plantas",
+          "Las bacterias"
+        ],
+        "correcta": 0,
+        "porque": "Aunque parezcan plantas (no se mueven), los hongos y los animales comparten un antepasado más reciente."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "¿Por qué el alga verde del charco queda junto a las plantas en el árbol?",
+        "opciones": [
+          "Comparten antepasado: las plantas vienen de algas verdes",
+          "Porque vive en el agua",
+          "Porque es pequeña"
+        ],
+        "correcta": 0,
+        "porque": "Las plantas terrestres evolucionaron de algas verdes; su cloroplasto y su clorofila son del mismo tipo."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "La diatomea hace su alimento con luz, como las plantas. En el árbol:",
+        "opciones": [
+          "Está en otra rama: no es pariente cercano de las plantas",
+          "Está junto al nopal",
+          "Está con las bacterias"
+        ],
+        "correcta": 0,
+        "porque": "Nutrirse igual no quiere decir ser pariente: la diatomea está en la rama SAR, con el paramecio."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "¿Qué tiene de distinto la bacteria del yogur de todos los demás?",
+        "opciones": [
+          "Sus células no tienen núcleo",
+          "Es más grande",
+          "Hace su alimento con luz"
+        ],
+        "correcta": 0,
+        "porque": "Es una procarionte: su material genético está suelto, sin núcleo. Por eso queda aparte en el árbol."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "La euglena hace su alimento con luz y también come. ¿Qué enseña?",
+        "opciones": [
+          "Que toda clasificación tiene límites",
+          "Que está mal estudiada",
+          "Que es una planta"
+        ],
+        "correcta": 0,
+        "porque": "Hay seres que no caben completos en un grupo: se elige un criterio y se dice hasta dónde sirve."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "Las espinas del nopal le sirven para relacionarse con el medio porque:",
+        "opciones": [
+          "Lo defienden de los animales y le dan sombra",
+          "Hacen su alimento",
+          "Son sus semillas"
+        ],
+        "correcta": 0,
+        "porque": "Son un rasgo adaptativo: ayudan a que sobreviva en lugares secos y con animales que se lo comerían."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "Agrupar a los seres vivos por el color o la forma:",
+        "opciones": [
+          "Puede juntar a seres que no son parientes",
+          "Siempre da su parentesco",
+          "Es lo que hacen los científicos"
+        ],
+        "correcta": 0,
+        "porque": "El aspecto engaña: el moho parece planta y es pariente de los animales. Por eso se buscan estructuras y se contrasta con fuentes."
+      },
+      {
+        "nivel": "prepa",
+        "pregunta": "¿Qué grupo forman los animales y los hongos en el árbol de consulta?",
+        "opciones": [
+          "Opistocontos",
+          "Arqueoplástidos",
+          "Procariontes"
+        ],
+        "correcta": 0,
+        "porque": "Opistocontos: sus células con flagelo (como los espermatozoides) lo llevan atrás."
+      }
+    ],
+    "retos": [
+      {
+        "id": "doce",
+        "nivel": "secundaria",
+        "titulo": "Reto: los doce y su árbol",
+        "texto": "Pon a los 12 organismos en grupos que cumplan su criterio, arma su árbol de parentesco y acierta al menos 8 parientes más cercanos del árbol de consulta.",
+        "arranque": {
+          "vista": "grupos",
+          "nota": "todo de vuelta en la mesa"
+        },
+        "condiciones": [
+          {
+            "texto": "Los 12 en grupos que cumplen su criterio",
+            "se_cumple": "n_en_grupo == 12 y n_fuera == 0"
+          },
+          {
+            "texto": "Los 12 en un solo árbol",
+            "se_cumple": "arbol_completo"
+          },
+          {
+            "texto": "Al menos 8 parientes más cercanos bien",
+            "se_cumple": "comparado y aciertos >= 8"
+          }
+        ],
+        "tiempo_s": 600
+      }
+    ]
+  },
+  "niveles": {
+    "secundaria": "Los tres procesos vitales y sus estructuras; agrupar por nutrición y reproducción; árbol de parentesco y sus límites.",
+    "prepa": "Dominios y supergrupos (opistocontos, plantas verdes, SAR); procariontes y eucariontes.",
+    "examen": "Características de los seres vivos, reinos y sus criterios."
+  },
+  "evidencia": {
+    "sin_datos_personales": true,
+    "cuenta": [
+      "pasos de Guíame completados",
+      "predicción (acertó o no)",
+      "errores por tipo",
+      "aciertos al comparar el árbol",
+      "tiempo del reto"
+    ]
+  },
+  "fuentes": {
+    "arbol": [
+      "Woese, C. R., Kandler, O. y Wheelis, M. L. (1990). Towards a natural system of organisms: proposal for the domains Archaea, Bacteria, and Eucarya. PNAS 87(12): 4576–4579. https://doi.org/10.1073/pnas.87.12.4576",
+      "Adl, S. M. et al. (2019). Revisions to the classification, nomenclature, and diversity of eukaryotes. Journal of Eukaryotic Microbiology 66(1): 4–119. https://doi.org/10.1111/jeu.12691",
+      "Angiosperm Phylogeny Group (2016). APG IV. Botanical Journal of the Linnean Society 181(1): 1–20. https://doi.org/10.1111/boj.12385",
+      "Wickett, N. J. et al. (2014). Phylotranscriptomic analysis of the origin and early diversification of land plants. PNAS 111(45): E4859–E4868. https://doi.org/10.1073/pnas.1323926111"
+    ],
+    "verificar": [
+      "Las cuatro referencias del árbol se citaron de memoria: abrir cada DOI y confirmar (verificar).",
+      "La estructura de cada organismo (nutrición, relación, reproducción) y el árbol simplificado: revisarlos con el maestro de Biología (verificar).",
+      "Casos difíciles: la euglena es el de la ficha; elegir otros con el maestro (verificar).",
+      "Moho del pan y levadura: Gato puede tomar fotos propias con el microscopio de la escuela (pan con moho, levadura de panadería en agua tibia con azúcar) para reemplazar las de Wikimedia más adelante (verificar).",
+      "Las fotos de Wikimedia son de otras especies o muestras parecidas a las de la escuela (la hormiga sin identificar, Rhizopus sp., Euglena sp.).",
+      "«Maguey morado» es Tradescantia spathacea, no un agave: confirmar el nombre que usan en la escuela (verificar)."
+    ]
+  }
+}
