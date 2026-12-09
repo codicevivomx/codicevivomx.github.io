@@ -11,8 +11,8 @@
   "fuentes": {
     "F1": { "nivel": "leido", "tipo": "fabricante", "titulo": "Corning, ficha PYREX 6180-75 «Short Stem Fluted Funnels»", "url": "https://ecatalog.corning.com/life-sciences/b2c/US/en/Glassware/Funnels/Funnels%2C-Filtering/PYREX%C2%AE-Short-Stem-Fluted-Funnels/p/6180-75" },
     "F2": { "nivel": "leido", "tipo": "proveedor educativo", "titulo": "Flinn Scientific, embudo de 75 mm AP8839 «Funnel for 12.5 cm Filter Paper»", "url": "https://www.flinnsci.com/funnel-standard-stem-polypropylene-75-mm/ap8839" },
-    "F3": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Sigma-Aldrich, papel Whatman grado 1 (WHA1001110)", "url": "https://www.sigmaaldrich.com/US/en/product/aldrich/wha1001110" },
-    "F4": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Fisher, Whatman grado 1 en círculos de 90, 110 y 125 mm", "url": "https://www.fishersci.com/shop/products/whatman-qualitative-grade-plain-circles-grade-1-6/09805E" },
+    "F3": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Sigma-Aldrich, papel Whatman grado 1 (WHA1001110)", "url": "https://www.sigmaaldrich.com/US/en/product/aldrich/wha1001110", "revision": "8 dic 2026: no se pudo leer (Sigma-Aldrich no respondió); sigue en fragmento" },
+    "F4": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Fisher, Whatman grado 1 en círculos de 90, 110 y 125 mm", "url": "https://www.fishersci.com/shop/products/whatman-qualitative-grade-plain-circles-grade-1-6/09805E", "revision": "8 dic 2026: no se pudo leer (Fisher no responde a lecturas automáticas); sigue en fragmento" },
     "T1": { "nivel": "leido", "tipo": "texto universitario abierto", "titulo": "LibreTexts, «Preparing your Filter Paper»", "url": "https://chem.libretexts.org/Ancillary_Materials/Demos_Techniques_and_Experiments/General_Lab_Techniques/Preparing_your_Filter_Paper" }
   },
   "especificaciones": {

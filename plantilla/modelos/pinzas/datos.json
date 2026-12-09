@@ -12,7 +12,7 @@
     "P1": { "nivel": "leido", "tipo": "distribuidor con ficha del fabricante", "titulo": "CP Lab Safety, «Crucible Tongs with Bow, Straight, Serrated Tips, Metal, 9.5\" long» (EIS-CH0729B)", "url": "https://www.cplabsafety.com/crucible-tongs-with-bow-straight-serrated-tips-metal-9-5-long/eis-ch0729b" },
     "P2": { "nivel": "leido", "tipo": "fabricante", "titulo": "Eisco Labs, «Crucible Tongs, General Use, Nickel Plated Steel» (CH0729A, la hermana de 8 in)", "url": "https://www.eiscolabs.com/collections/all/products/ch0729a" },
     "P3": { "nivel": "leido", "tipo": "distribuidor", "titulo": "Rapid, «Crucible Tongs Steel 200mm Bowed» (CH13005/9)", "url": "https://www.rapidonline.com/rapid-crucible-tongs-steel-200mm-bowed-pack-of-5-52-0158" },
-    "P4": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Avantor, pinzas para crisol de acero chapado, United Scientific", "url": "https://www.avantorsciences.com/us/en/product/24847421/crucible-tongs-plated-steel-united-scientific-supplies" }
+    "P4": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Avantor, pinzas para crisol de acero chapado, United Scientific", "url": "https://www.avantorsciences.com/us/en/product/24847421/crucible-tongs-plated-steel-united-scientific-supplies", "revision": "8 dic 2026: no se pudo leer (Avantor redirige a VWR, que respondió vacío); sigue en fragmento" }
   },
   "especificaciones": {
     "largo_mm": { "valor": 241, "fuente": "P1", "cita": "Tongs measure 9.5\" in total length, and 3.25\" wide when closed.", "nota": "conversión propia de 9.5 in" },

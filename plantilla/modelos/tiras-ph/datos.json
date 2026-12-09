@@ -13,7 +13,7 @@
     "F1": { "nivel": "leido", "tipo": "fabricante", "titulo": "Macherey-Nagel, «Universal indicator paper pH 1–14, reel» (REF 90204)", "url": "https://www.mn-net.com/universal-indicator-paper-ph-1-14-reel-90204" },
     "F2": { "nivel": "leido", "tipo": "fabricante", "titulo": "Macherey-Nagel, tiras pH-Fix 0–14 (REF 92110)", "url": "https://www.mn-net.com/ph-test-strips-ph-fix-0-14-fixed-indicator-92110" },
     "T1": { "nivel": "leido", "tipo": "tercero", "titulo": "Wikipedia (EN), «Universal indicator» (cita a Walker, Acids and alkalis, Evans, 2007, p. 13)", "url": "https://en.wikipedia.org/wiki/Universal_indicator" },
-    "D1": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Sigma-Aldrich, tiras MQuant pH 0–14 (109535)", "url": "https://www.sigmaaldrich.com/US/en/product/mm/109535" }
+    "D1": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Sigma-Aldrich, tiras MQuant pH 0–14 (109535)", "url": "https://www.sigmaaldrich.com/US/en/product/mm/109535", "revision": "8 dic 2026: no se pudo leer (Sigma-Aldrich no respondió); sigue en fragmento" }
   },
   "especificaciones": {
     "papel": { "valor": "rollo de 5 m de largo y 7 mm de ancho", "fuente": "F1", "cita": "1 reel of 5 m length and 7 mm width" },

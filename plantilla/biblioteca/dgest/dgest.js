@@ -6,7 +6,8 @@
 //   · etapas: hoy → con las piezas en desarrollo ya listas → con las que están en diseño → con las planeadas;
 //   · plan: las piezas en camino sin ficha de diseño van en corto; las que tienen ficha, con si el instrumento existe
 //     en el laboratorio escolar (o qué clase de actividad es), qué piezas aprovecha y qué contenidos atiende.
-// Lo que no se sabe (datos del problema, piloto) está escrito en el HTML como «[dato por confirmar]» o «[por definir]».
+//   · piloto: qué se medirá sale de ../piloto/piloto.json (una prueba por instrumento listo; docs/piloto.md).
+// Lo que no se sabe (datos del problema, escuela y fechas del piloto) está escrito en el HTML como «[dato por confirmar]» o «[por definir]».
 const RAIZ = "../../../";
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -17,7 +18,7 @@ const PIEZA = { listo: "lista", "en desarrollo": "en desarrollo", "en diseño": 
 const REAL = { "sí": "Instrumento real de laboratorio escolar", "no": "No es un instrumento", "poco común": "Instrumento real, pero poco común en secundarias" };
 
 try {
-  const [cur, cat] = await Promise.all(["../curriculo.json", "../catalogo.json"].map(async (u) => (await fetch(u)).json()));
+  const [cur, cat, pil] = await Promise.all(["../curriculo.json", "../catalogo.json", "../piloto/piloto.json"].map(async (u) => (await fetch(u)).json()));
   const pieza = (id) => cat.piezas.find((p) => p.id === id);
   const estadoDe = (c) => !c.piezas.length ? "sin pieza" : c.piezas.some((r) => r.tipo === "principal" && pieza(r.id)?.estado === "listo") ? "cubierto" : "en camino";
   const todos = cur.materias.flatMap((m) => m.contenidos.map((c) => ({ ...c, materia: m.nombre, grado: m.grado })));
@@ -97,6 +98,11 @@ try {
   const conFicha = listas.filter((p) => p.docente);
   $("#d-fichas").innerHTML = `<ul class="dg-listos">` + conFicha.map((p) =>
     `<li data-m="${llano(p.materia)}"><p class="dg-pieza"><span class="punto"></span><a href="../maestros/${esc(p.id)}.html">Ficha docente: ${esc(p.titulo)}</a></p><span class="dg-url" data-url="../maestros/${esc(p.id)}.html"></span></li>`).join("") + "</ul>";
+
+  // 7. piloto: una prueba por instrumento listo, alineada a su contenido de la SEP (piloto.json)
+  const nPreg = pil.pruebas.map((t) => t.preguntas.length), conPrueba = pil.pruebas.map((t) => pieza(t.pieza)).filter(Boolean);
+  $("#d-piloto-cuantos").textContent = pl(conPrueba.length, "instrumento listo", "instrumentos listos");
+  $("#d-piloto-mide").textContent = `Prueba corta de ${Math.min(...nPreg) === Math.max(...nPreg) ? nPreg[0] : Math.min(...nPreg) + " a " + Math.max(...nPreg)} preguntas sobre su contenido de la SEP, antes y después. En la práctica real: tiempo, errores y equipo dañado. Y la opinión del maestro.`;
 
   // en la hoja no se puede tocar un enlace: cada uno lleva su dirección completa
   document.querySelectorAll(".dg-url").forEach((e) => { e.textContent = new URL(e.dataset.url, location.href).href; });

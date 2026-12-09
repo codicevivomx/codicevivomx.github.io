@@ -44,9 +44,9 @@ const pajar = (p) => llanoP([p.titulo, p.materia, p.sep?.contenido, { instrument
 revisa(new Set(ids).size === ids.length, "ids únicos");
 revisa(cat.piezas.every((p) => ["listo", "en desarrollo", "en diseño", "planeado"].includes(p.estado)) && JSON.stringify(cat.estados) === '["listo","en desarrollo","en diseño","planeado"]', "solo estados «listo», «en desarrollo», «en diseño» y «planeado»");
 { const plan = cat.piezas.filter((p) => p.estado !== "listo"), de = (e) => plan.filter((p) => p.estado === e).map((p) => p.id).join();
-  revisa(de("en desarrollo").split(",").length === 5 && !de("en desarrollo").includes("laminillas-nuevas") && de("en diseño").split(",").length === 24 && de("en diseño").startsWith("aceite-inmersion,") && de("planeado") === "cronometro,altimetro,caida-libre", "el plan completo: 5 en desarrollo, 24 en diseño y 3 planeadas");
+  revisa(de("en desarrollo").split(",").length === 3 && !de("en desarrollo").includes("laminillas-nuevas") && de("en diseño").split(",").length === 24 && de("en diseño").startsWith("aceite-inmersion,") && de("planeado") === "cronometro,altimetro,caida-libre", "el plan completo: 3 en desarrollo, 24 en diseño y 3 planeadas");
   revisa(plan.every((p) => p.mes === ""), "toda pieza del plan tiene «mes», vacío por ahora"); }
-revisa(cat.piezas.filter((p) => p.estado === "listo").map((p) => p.id).join() === "microscopio,microscopio-estereoscopico,balanza" && cat.piezas.filter((p) => p.estado === "listo").every((p) => p.ruta && p.miniatura && existsSync(join(REPO, p.ruta, "index.html")) && existsSync(join(REPO, p.miniatura))), "lo «listo»: el microscopio, el estereoscópico y la balanza, con su página y su miniatura");
+revisa(cat.piezas.filter((p) => p.estado === "listo").map((p) => p.id).join() === "microscopio,microscopio-estereoscopico,termometro,balanza,probeta" && cat.piezas.filter((p) => p.estado === "listo").every((p) => p.ruta && p.miniatura && existsSync(join(REPO, p.ruta, "index.html")) && existsSync(join(REPO, p.miniatura))), "lo «listo»: el microscopio, el estereoscópico, el termómetro y la balanza, con su página y su miniatura");
 revisa(cat.piezas.every((p) => cat.materias.some((m) => m.nombre === p.materia && m.grado === p.grado)), "materia y grado coherentes");
 revisa(cat.piezas.every((p) => cat.tipos.includes(p.tipo)), "tipos válidos");
 revisa(cat.piezas.every((p) => p.descripcion && p.descripcion.length <= 140), "toda pieza tiene descripción corta");
@@ -95,7 +95,7 @@ const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
   ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png", ".glb": "model/gltf-binary" };
 let mesDePrueba = "";
 const srv = createServer((q, r) => {
-  if (mesDePrueba && q.url.split("?")[0].endsWith("/biblioteca/catalogo.json")) { const c = structuredClone(cat); c.piezas.find((p) => p.id === "probeta").mes = mesDePrueba; r.writeHead(200, { "Content-Type": "application/json" }); r.end(JSON.stringify(c)); return; }
+  if (mesDePrueba && q.url.split("?")[0].endsWith("/biblioteca/catalogo.json")) { const c = structuredClone(cat); c.piezas.find((p) => p.id === "mechero").mes = mesDePrueba; r.writeHead(200, { "Content-Type": "application/json" }); r.end(JSON.stringify(c)); return; }
   const f = join(REPO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
@@ -275,7 +275,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   revisa(await js("(() => { const col = { biologia: 'rgb(47, 125, 98)', fisica: 'rgb(61, 126, 166)', quimica: 'rgb(185, 121, 26)' }; return [...document.querySelectorAll('.pieza')].every(p => { const s = p.querySelector('.pieza-icono svg'), w = s.getBoundingClientRect().width, m = p.closest('.ruta-materia').dataset.m; return w >= 20 && w <= 22 && getComputedStyle(s).color === col[m] && getComputedStyle(s).fill === 'none'; }); })()"), "íconos de línea de 20–22 px en el color de su materia");
   revisa(await js("![...document.querySelectorAll('.pieza')].some(p => p.closest('a') || p.querySelector('a, button'))"), "lo que viene no abre (sin enlaces ni botones)");
   // el plan: conteo bajo el título, y en cada renglón punto + estado (sin mes mientras esté vacío)
-  revisa(await js("(() => { const c = document.querySelector('#plan-cuenta'), h = document.querySelector('#mapa-t').getBoundingClientRect(), r = c.getBoundingClientRect(); return c.textContent === '5 en desarrollo · 24 en diseño · 3 planeadas' && r.top >= h.bottom && r.bottom <= document.querySelector('.bloque-texto').getBoundingClientRect().top && parseFloat(getComputedStyle(c).fontSize) <= 14; })()"), "bajo el título, la línea chica «5 en desarrollo · 24 en diseño · 3 planeadas»");
+  revisa(await js("(() => { const c = document.querySelector('#plan-cuenta'), h = document.querySelector('#mapa-t').getBoundingClientRect(), r = c.getBoundingClientRect(); return c.textContent === '3 en desarrollo · 24 en diseño · 3 planeadas' && r.top >= h.bottom && r.bottom <= document.querySelector('.bloque-texto').getBoundingClientRect().top && parseFloat(getComputedStyle(c).fontSize) <= 14; })()"), "bajo el título, la línea chica «4 en desarrollo · 24 en diseño · 3 planeadas»");
   { const T = { "en desarrollo": "En desarrollo", "en diseño": "En diseño", planeado: "Planeado" }, O = Object.keys(T);
     const esperado = VISTAS.map((p) => p.titulo + ": " + T[p.estado]);
     revisa(await js("JSON.stringify([...document.querySelectorAll('.pieza')].map(p => p.querySelector('.pieza-nombre').textContent + ': ' + p.querySelector('.pieza-plan-estado').textContent))") === JSON.stringify(esperado), "cada renglón dice su estado, como en el catálogo");
@@ -381,7 +381,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   // con mes: sale a la derecha del estado (catálogo de prueba servido por esta prueba; el archivo no cambia)
   mesDePrueba = "ene 2027";
   await abrir(ancho, alto, dpr, movil);
-  revisa(await js("(() => { const m = document.querySelectorAll('.pieza-mes'); if (m.length !== 1) return false; const f = m[0].closest('.pieza-plan'), r = m[0].getBoundingClientRect(), e = f.querySelector('.pieza-plan-estado').getBoundingClientRect(), s = m[0].closest('summary'); return m[0].textContent === 'ene 2027' && s.querySelector('.pieza-nombre').textContent === 'Probeta' && e.right < r.left && Math.abs(r.right - s.getBoundingClientRect().right) < 1 && Math.abs((r.top + r.bottom) / 2 - (e.top + e.bottom) / 2) < 2; })()"), "con mes («ene 2027»): sale a la derecha del renglón, solo en esa pieza");
+  revisa(await js("(() => { const m = document.querySelectorAll('.pieza-mes'); if (m.length !== 1) return false; const f = m[0].closest('.pieza-plan'), r = m[0].getBoundingClientRect(), e = f.querySelector('.pieza-plan-estado').getBoundingClientRect(), s = m[0].closest('summary'); return m[0].textContent === 'ene 2027' && s.querySelector('.pieza-nombre').textContent === 'Mechero de Bunsen' && e.right < r.left && Math.abs(r.right - s.getBoundingClientRect().right) < 1 && Math.abs((r.top + r.bottom) / 2 - (e.top + e.bottom) / 2) < 2; })()"), "con mes («ene 2027»): sale a la derecha del renglón, solo en esa pieza");
   { const m = await js(ENCIMADO); revisa(m.length === 0, "con mes: nada encimado" + (m.length ? ": " + [...new Set(m)].slice(0, 4).join(" | ") : "")); }
   await irA("#mapa-t", 80); await foto(nombre + "-mes", false);
   mesDePrueba = "";

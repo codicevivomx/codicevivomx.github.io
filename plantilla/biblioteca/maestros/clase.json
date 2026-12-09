@@ -1,0 +1,189 @@
+{
+  "nota": "Fichas para maestros de los instrumentos listos, para una clase de 25 min (celular en parejas + proyector) antes de la práctica real. Mismo formato que borradores.json (fichas por id de catalogo.json con duracion, usos, actividad y logros) y además: laboratorio (qué hacer después en el laboratorio real), preguntas (para el grupo), evidencia (qué entrega el alumno) y revisar (lo que no es seguro). El contenido del programa y el aprendizaje esperado no se escriben aquí: salen de ../curriculo.json (texto oficial). Los textos son del carril B y ningún docente los ha revisado: todo va marcado «borrador, revisar con maestro». Cada dato sale del archivo de datos de su instrumento (plantilla/interactivos/<carpeta>/). Los carga solo maestros/clase.html (lista y ?pieza=<id>).",
+  "lema": "No sustituye al laboratorio, lo aprovecha mejor.",
+  "fichas": {
+    "microscopio": { "duracion": "25 min, antes de la práctica en el laboratorio.",
+      "usos": [
+        { "modo": "Proyector", "texto": "El maestro abre el microscopio en el proyector y hace con el grupo los primeros pasos de «Guíame»: prender la luz, poner el 4× y enfocar." },
+        { "modo": "Celular en parejas", "texto": "Uno maneja y el otro lee el paso y dibuja; cambian a la mitad. Basta un celular por pareja." }
+      ],
+      "actividad": [
+        "(3 min) Pregunta inicial: ¿todos los seres vivos están hechos de lo mismo?",
+        "(7 min) En el proyector, «Guíame» hasta enfocar con 4×: las partes, la luz y por qué se empieza con el objetivo más chico.",
+        "(10 min) En parejas: la cebolla y la mejilla de 4× a 40×; con 40×, solo el tornillo micrométrico. Dibujan una célula de cada una.",
+        "(3 min) Reto: enfocar la mejilla a 40× sin romper la laminilla, en menos de 2 minutos.",
+        "(2 min) Cierre: cada pareja abre «Resumen de la sesión» y dice qué error tuvo más veces."
+      ],
+      "laboratorio": [
+        "Repetir con una laminilla real de cebolla o de mejilla: ya saben el orden (luz, 4×, 10×, 40×) y la sesión no se va en explicar las partes.",
+        "Vigilar lo que más rompe equipo: que el objetivo choque con la laminilla y enfocar con el macrométrico a 40×.",
+        "Comparar la célula de la pantalla con la del microscopio real: color, tamaño y lo que no se alcanza a ver."
+      ],
+      "preguntas": [
+        "¿Qué tienen igual la célula de cebolla y la de la mejilla? ¿Qué tienen distinto?",
+        "¿Por qué con 40× se usa solo el tornillo micrométrico?",
+        "Si mueves la laminilla a la derecha, ¿hacia dónde se mueve la imagen?",
+        "¿Qué deja ver el microscopio que no se ve a simple vista?"
+      ],
+      "evidencia": [
+        "Dibujo de una célula de cebolla y una de mejilla a 40×, con núcleo, citoplasma y membrana señalados.",
+        "La pantalla «Resumen de la sesión» de la pareja (pasos, errores y reto): el maestro la ve en el celular; no lleva nombre."
+      ],
+      "logros": [
+        "Nombrar las partes del microscopio y para qué sirve cada una.",
+        "Enfocar de 4× a 40× sin que el objetivo toque la laminilla.",
+        "Señalar núcleo, citoplasma y membrana en una célula vegetal y en una animal.",
+        "Explicar por qué el microscopio ayudó a ver que todos los seres vivos están hechos de células."
+      ],
+      "revisar": [
+        "Si 10 min alcanzan para llevar dos laminillas de 4× a 40× en parejas.",
+        "En la cebolla, la pared celular tapa la membrana: confirmar qué se pide señalar en cada célula."
+      ] },
+    "microscopio-estereoscopico": { "duracion": "25 min, antes de la práctica en el laboratorio.",
+      "usos": [
+        { "modo": "Proyector", "texto": "El maestro abre el estereoscópico en el proyector y hace con el grupo los primeros pasos de «Guíame»: la placa, la luz y juntar los tubos hasta ver un solo círculo." },
+        { "modo": "Celular en parejas", "texto": "Uno maneja y el otro dibuja lo que se ve en relieve; cambian con cada muestra." }
+      ],
+      "actividad": [
+        "(3 min) Pregunta inicial: ¿qué se alcanza a ver de una hormiga a simple vista y qué no?",
+        "(7 min) En el proyector, «Guíame»: placa blanca, luz de arriba, el selector en 2× (20× en total), un solo círculo y enfocar.",
+        "(8 min) En parejas: la hormiga y la semilla de chía a 20× y a 40×; uno maneja y el otro dibuja.",
+        "(4 min) Reto: enfocar la chía a 40× con la luz correcta y un solo círculo, en menos de 90 segundos.",
+        "(3 min) Cierre: ¿cuándo se usa la luz de abajo y cuándo la de arriba? Lo prueban con la hoja y con la penca de nopal."
+      ],
+      "laboratorio": [
+        "Observar insectos, semillas u hojas reales: ya saben elegir la luz y juntar los tubos, y la práctica se va en observar.",
+        "Vigilar: luz de abajo con muestras opacas, tocar la lente con el dedo y cargarlo de la cabeza o de la columna.",
+        "Compararlo con el microscopio óptico: aquí la muestra va entera y en relieve, sin laminilla."
+      ],
+      "preguntas": [
+        "¿Qué ves de la hormiga a 40× que no veías a simple vista?",
+        "¿Por qué una muestra opaca se ve como sombra con la luz de abajo?",
+        "¿Cuándo usarías el estereoscópico y cuándo el microscopio óptico?"
+      ],
+      "evidencia": [
+        "Dibujo de la hormiga o de la semilla de chía a 40×, con el aumento y la luz que usaron.",
+        "La pantalla «Resumen de la sesión» de la pareja (pasos, errores y reto), sin nombre."
+      ],
+      "logros": [
+        "Nombrar las partes del estereoscópico y para qué sirven sus dos luces.",
+        "Juntar los tubos hasta ver un solo círculo y enfocar a 20× y a 40×.",
+        "Elegir la luz de arriba o la de abajo según la muestra.",
+        "Explicar en qué se diferencia del microscopio óptico."
+      ],
+      "revisar": [
+        "Ningún aprendizaje esperado del programa nombra el estereoscópico: lo ligamos al contenido del microscopio (p. 65). Confirmar que ahí le sirve al maestro.",
+        "Si conviene darlo en la misma clase que el microscopio óptico o en otra."
+      ] },
+    "termometro": { "duracion": "25 min, antes de la práctica en el laboratorio.",
+      "usos": [
+        { "modo": "Proyector", "texto": "El maestro abre el termómetro en el proyector, lo pone en la pinza con el grupo y lee la escala con los ojos a nivel." },
+        { "modo": "Celular en parejas", "texto": "Uno maneja el termómetro y el otro anota la temperatura cada minuto; cambian en el reto." }
+      ],
+      "actividad": [
+        "(3 min) Pregunta inicial: ¿a qué temperatura hierve el agua aquí, en la escuela?",
+        "(7 min) En el proyector, «Guíame» hasta la primera lectura: revisarlo, ponerlo en la pinza sin que el bulbo toque el vaso y leer con los ojos a nivel.",
+        "(10 min) En parejas: calentar el agua, anotar la temperatura cada minuto hasta que hierva y apagar.",
+        "(3 min) Reto: un termómetro marca raro; encontrar por qué antes de usarlo.",
+        "(2 min) Cierre: mientras el agua hervía, ¿la temperatura siguió subiendo?"
+      ],
+      "laboratorio": [
+        "Hacer la tabla de calentamiento con agua de verdad: ya saben poner el bulbo sin tocar el vaso, leer a nivel y anotar cada minuto.",
+        "Vigilar: el bulbo en el fondo del vaso, sacarlo del agua para leer, agitar con el termómetro y dejarlo en la orilla de la mesa.",
+        "Comparar a qué temperatura hirvió el agua real con la del celular y con 100 °C: ¿por qué no es 100?"
+      ],
+      "preguntas": [
+        "Mientras el agua hervía, ¿subía la temperatura? ¿En qué se usaba el calor?",
+        "¿Por qué no se saca el termómetro del agua para leerlo?",
+        "Si mezclas agua caliente con agua fría, ¿qué temperatura esperas al final?",
+        "¿Es lo mismo temperatura que calor?"
+      ],
+      "evidencia": [
+        "Tabla de tiempo (min) y temperatura (°C) hasta que hirvió, y su gráfica en el cuaderno.",
+        "La pantalla «Resumen de la sesión» de la pareja (pasos, errores y reto), sin nombre."
+      ],
+      "logros": [
+        "Colocar el termómetro sin que el bulbo toque el vaso y leerlo con los ojos a nivel.",
+        "Anotar la temperatura cada minuto y reconocer en la tabla cuándo hirvió el agua.",
+        "Explicar con el modelo de partículas por qué la temperatura no sube mientras el agua hierve.",
+        "Distinguir temperatura y calor."
+      ],
+      "revisar": [
+        "En el celular el agua hierve a 93 °C (Ciudad de México, valor sin fuente primaria): el maestro debe dar el de su localidad.",
+        "En el celular el agua tarda unos 8 min en hervir; con el mechero y el vaso de la escuela puede tardar más."
+      ] },
+    "balanza": { "duracion": "25 min, antes de la práctica en el laboratorio.",
+      "usos": [
+        { "modo": "Proyector", "texto": "El maestro abre la balanza en el proyector y el grupo le dice qué pesa mover y cuándo el fiel quedó en cero." },
+        { "modo": "Celular en parejas", "texto": "Uno pesa y el otro anota la masa; cambian y comparan sus lecturas." }
+      ],
+      "actividad": [
+        "(3 min) Pregunta inicial: ¿pesan lo mismo una moneda de $10 y una de $5? ¿Cómo lo sabrías a la décima de gramo?",
+        "(7 min) En el proyector, «Guíame»: cargarla de la base, las tres pesas en cero y el cero ajustado con la perilla.",
+        "(8 min) En parejas: pesar dos monedas y la piedra moviendo las pesas de la más grande a la más fina; anotar cada masa.",
+        "(4 min) Reto: alguien movió la balanza; dejarla lista y pesar la piedra.",
+        "(3 min) Cierre: ¿la masa sirve para saber de qué está hecho un objeto?"
+      ],
+      "laboratorio": [
+        "Pesar objetos reales (monedas, una piedra, sal en un recipiente): ya saben ajustar el cero y el orden de las pesas.",
+        "Vigilar: pesar sin ajustar el cero, dejar una pesa entre dos muescas, leer con el fiel moviéndose y poner polvo directo en el platillo.",
+        "Juntarla con la probeta para sacar la densidad de la piedra: una propiedad intensiva."
+      ],
+      "preguntas": [
+        "¿Por qué se ajusta el cero antes de pesar?",
+        "Si partes la piedra en dos, ¿qué pasa con su masa? ¿Y con el material del que está hecha?",
+        "¿Por qué no se pesa un crisol recién calentado?"
+      ],
+      "evidencia": [
+        "Tabla con la masa de cada objeto a la décima de gramo y lo que marcaba cada brazo.",
+        "La pantalla «Resumen de la sesión» de la pareja (pasos, errores y reto), sin nombre."
+      ],
+      "logros": [
+        "Nombrar las partes de la balanza granataria y para qué sirve cada una.",
+        "Ajustar el cero antes de pesar.",
+        "Pesar un sólido moviendo las pesas de la mayor a la menor y leer la masa a la décima de gramo.",
+        "Explicar por qué la masa es una propiedad extensiva."
+      ],
+      "revisar": [
+        "Si el maestro prefiere pesar sal en un recipiente en lugar de la segunda moneda.",
+        "Si la densidad (balanza y probeta juntas) cabe en este grado o se deja para otra clase."
+      ] },
+    "probeta": { "duracion": "25 min, antes de la práctica en el laboratorio.",
+      "usos": [
+        { "modo": "Proyector", "texto": "El maestro abre la probeta en el proyector y lee con el grupo el menisco en la vista de cerca, con los ojos a nivel." },
+        { "modo": "Celular en parejas", "texto": "Uno vierte y lee; el otro revisa que los ojos estén a nivel y anota. Cambian en el reto." }
+      ],
+      "actividad": [
+        "(3 min) Pregunta inicial: ¿cómo medirías el volumen de una piedra, si no tiene forma de caja?",
+        "(7 min) En el proyector, «Guíame» hasta la primera lectura: verter con el vaso, completar gota a gota y leer el menisco con los ojos a nivel.",
+        "(8 min) En parejas: el volumen de la piedra por desplazamiento (agua, nivel, la piedra resbalando con la probeta inclinada, nivel nuevo).",
+        "(4 min) Reto: 37 mL exactos, sin derramar y con los ojos a nivel.",
+        "(3 min) Cierre: ¿por qué se lee en la parte más baja de la curva?"
+      ],
+      "laboratorio": [
+        "Medir volúmenes de agua y de una piedra chica real: ya saben leer el menisco y meter el sólido sin romper la probeta.",
+        "Vigilar: leer de lado o en la orilla del menisco, soltar el sólido de golpe y dejar la probeta en la orilla de la mesa.",
+        "Juntarla con la balanza: masa entre volumen da la densidad de la piedra."
+      ],
+      "preguntas": [
+        "¿Por qué el volumen de la piedra es lo que subió el agua?",
+        "Si tus ojos están arriba del agua, ¿la lectura sale de más o de menos?",
+        "Si el agua no cubre toda la piedra, ¿la medida sale de más o de menos?",
+        "¿El volumen sirve para saber de qué está hecha la piedra?"
+      ],
+      "evidencia": [
+        "Las dos lecturas (antes y después de meter la piedra) y el volumen de la piedra, en mL.",
+        "La pantalla «Resumen de la sesión» de la pareja (pasos, errores y reto), sin nombre."
+      ],
+      "logros": [
+        "Leer el volumen en la parte más baja del menisco con los ojos a nivel.",
+        "Llegar a un volumen exacto con el gotero.",
+        "Medir el volumen de un sólido por desplazamiento.",
+        "Explicar por qué el volumen es una propiedad extensiva."
+      ],
+      "revisar": [
+        "La piedra del celular mide 9 mL (valor de ejemplo): la del laboratorio dará otro.",
+        "El celular cuenta 20 gotas por mL; el gotero de la escuela puede dar otra cantidad."
+      ] }
+  }
+}

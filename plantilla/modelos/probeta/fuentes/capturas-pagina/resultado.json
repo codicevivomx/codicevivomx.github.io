@@ -1,0 +1,567 @@
+{
+  "fecha": "2026-12-08T23:20:20.478Z",
+  "ok": 97,
+  "fallas": 0,
+  "res": [
+    {
+      "prueba": "la página trae copias idénticas de probeta.json, la portada y los 2 .glb",
+      "ok": true,
+      "malas": []
+    },
+    {
+      "prueba": "arranca desde la portada",
+      "ok": true
+    },
+    {
+      "prueba": "el kit entiende todo el archivo de datos",
+      "ok": true,
+      "faltan": [],
+      "sinEntender": []
+    },
+    {
+      "prueba": "estado inicial: vacía, de pie, con protector; vaso con 200 mL",
+      "ok": true
+    },
+    {
+      "prueba": "medidas",
+      "ok": true,
+      "bocaY": 0.2538000042654,
+      "vasoR": 0.040649149032285004,
+      "vasoH": 0.09000000116168999,
+      "nivelY": -1000000,
+      "capacidad": 111.88355439484275,
+      "total": 286.14879468643653,
+      "calibracion": 1.0430050418424486
+    },
+    {
+      "prueba": "dedo 3.2 s en el vaso: sube, se inclina y vierte (el primer segundo despacio)",
+      "ok": true,
+      "agua": 14.020600000000004
+    },
+    {
+      "prueba": "con el dedo en el vaso la cámara no gira",
+      "ok": true
+    },
+    {
+      "prueba": "un toque al gotero: va a la boca y cae UNA gota (0.05 mL)",
+      "ok": true,
+      "agua": 40.05
+    },
+    {
+      "prueba": "dedo 2.5 s en el gotero: gotas cada vez más seguidas (≥ 5)",
+      "ok": true,
+      "mas": 0.4
+    },
+    {
+      "prueba": "arrastrar el gotero hacia abajo lo mete en el agua y saca (≈ 0.5 mL/s)",
+      "ok": true,
+      "menos": 1.1
+    },
+    {
+      "prueba": "arrastrar la boca de la probeta a la izquierda la inclina",
+      "ok": true,
+      "inclinacion": 35.4
+    },
+    {
+      "prueba": "arrastrar la piedra a la boca con la probeta inclinada: resbala (sin golpe)",
+      "ok": true,
+      "solido": 9
+    },
+    {
+      "prueba": "tocar la probeta inclinada la pone de pie",
+      "ok": true
+    },
+    {
+      "prueba": "con la piedra dentro el nivel sube 9 mL",
+      "ok": true,
+      "nivel": 59
+    },
+    {
+      "prueba": "tocar la probeta de pie abre la escala de cerca",
+      "ok": true
+    },
+    {
+      "prueba": "boca abajo sobre la tina: sale el agua y la piedra (sin derramar en la mesa)",
+      "ok": true,
+      "agua": 0,
+      "incl": 97.7,
+      "derramado": false
+    },
+    {
+      "prueba": "tocar la probeta boca abajo la pone de pie",
+      "ok": true
+    },
+    {
+      "prueba": "la piedra con la probeta de pie: cae de golpe, salpica y la estrella",
+      "ok": true,
+      "agua": 26.573280000000015
+    },
+    {
+      "prueba": "aviso del golpe con su consecuencia",
+      "ok": true
+    },
+    {
+      "prueba": "estrellada, el agua se sale poco a poco",
+      "ok": true
+    },
+    {
+      "prueba": "Material: 3 sólidos, llenar el vaso y otra probeta",
+      "ok": true
+    },
+    {
+      "prueba": "«Otra probeta»: entera, vacía y de pie",
+      "ok": true
+    },
+    {
+      "prueba": "verter de más: pasa de 112 mL, se derrama por el pico a la mesa y cuenta",
+      "ok": true,
+      "nivel": 112
+    },
+    {
+      "prueba": "pasarse de la raya pedida cuenta y lleva al gotero",
+      "ok": true
+    },
+    {
+      "prueba": "en la escala de cerca el gotero se ve y se puede tocar",
+      "ok": true
+    },
+    {
+      "prueba": "arrastrar el gotero del dibujo hacia abajo saca agua (regresar a 37)",
+      "ok": true,
+      "agua": 36.81940000000005
+    },
+    {
+      "prueba": "escribir con los ojos arriba: rechaza, cuenta paralaje y los ojos bajan solos a nivel",
+      "ok": true,
+      "aceptada": false,
+      "nota": "Leíste con los ojos arriba del agua: la raya parece otra. Mira cómo cambia al bajar a nivel y vuelve a leer."
+    },
+    {
+      "prueba": "… los ojos quedaron a nivel",
+      "ok": true,
+      "ojos": 0
+    },
+    {
+      "prueba": "leer en la orilla de la curva (+1 mL): cuenta y dibuja las dos líneas",
+      "ok": true,
+      "aceptada": false,
+      "nota": "Leíste en la orilla de la curva, donde el agua se sube por el vidrio. Se lee en lo más bajo: mira las dos líneas.",
+      "nivel": 50,
+      "ojos": 0,
+      "objetivo": 0,
+      "pregunta": "nivel"
+    },
+    {
+      "prueba": "leer con la probeta inclinada: cuenta y pide ponerla de pie",
+      "ok": true,
+      "aceptada": false,
+      "nota": "La probeta está inclinada: el agua toca dos rayas distintas. Tócala para ponerla de pie y vuelve a leer."
+    },
+    {
+      "prueba": "leer bien (ojos a nivel, lo más bajo, de pie): aceptada",
+      "ok": true,
+      "aceptada": true,
+      "nota": ""
+    },
+    {
+      "prueba": "piedra con poca agua: asoma, cuenta «no cubre»",
+      "ok": true,
+      "sumergido": 2.623605711547674
+    },
+    {
+      "prueba": "412: paso 1 «revisar» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "412: paso 2 «verter» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "412: paso 3 «de_cerca» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "412: paso 4 «ojos» — de cerca, texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "412: paso 5 «gotas» — de cerca, texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "412: paso 6 «leer» — de cerca, texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "412: el campo para escribir sale en la escala de cerca",
+      "ok": true
+    },
+    {
+      "prueba": "412: paso 7 «inclinar» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "412: paso 8 «piedra» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "412: paso 9 «de_pie» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "412: paso 10 «leer2» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "412: paso 11 «vaciar» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "412: paso 13 «guardar» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "412: Guíame completa con toques reales (13 pasos, sin derramar)",
+      "ok": true,
+      "g": {
+        "activa": true,
+        "paso": 13,
+        "de": 13,
+        "id": null,
+        "control": null
+      },
+      "derramado": false,
+      "err": {
+        "paralaje": 0,
+        "orilla_del_menisco": 0,
+        "inclinada": 0,
+        "contestar_pasado": 0,
+        "se_paso": 0,
+        "derrame": 0,
+        "solido_de_golpe": 0,
+        "no_cubre": 0
+      }
+    },
+    {
+      "prueba": "Guíame cuenta los 13 pasos en la evidencia",
+      "ok": true
+    },
+    {
+      "prueba": "360: paso 1 «revisar» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "360: paso 2 «verter» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "360: paso 3 «de_cerca» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "360: paso 4 «ojos» — de cerca, texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "360: paso 5 «gotas» — de cerca, texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "360: paso 6 «leer» — de cerca, texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "360: el campo para escribir sale en la escala de cerca",
+      "ok": true
+    },
+    {
+      "prueba": "360: paso 7 «inclinar» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "360: paso 8 «piedra» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "360: paso 9 «de_pie» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "360: paso 10 «leer2» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "360: paso 11 «vaciar» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "360: paso 12 «escurrir» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "360: paso 13 «guardar» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "360: Guíame completa con toques reales (13 pasos, sin derramar)",
+      "ok": true,
+      "g": {
+        "activa": true,
+        "paso": 13,
+        "de": 13,
+        "id": null,
+        "control": null
+      },
+      "derramado": false,
+      "err": {
+        "paralaje": 0,
+        "orilla_del_menisco": 0,
+        "inclinada": 0,
+        "contestar_pasado": 0,
+        "se_paso": 0,
+        "derrame": 0,
+        "solido_de_golpe": 0,
+        "no_cubre": 0
+      }
+    },
+    {
+      "prueba": "390: paso 1 «revisar» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "390: paso 2 «verter» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "390: paso 3 «de_cerca» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "390: paso 4 «ojos» — de cerca, texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "390: paso 5 «gotas» — de cerca, texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "390: paso 6 «leer» — de cerca, texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "390: el campo para escribir sale en la escala de cerca",
+      "ok": true
+    },
+    {
+      "prueba": "390: paso 7 «inclinar» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "390: paso 8 «piedra» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "390: paso 9 «de_pie» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "390: paso 10 «leer2» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "390: paso 11 «vaciar» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "390: paso 13 «guardar» — flecha visible y texto completo",
+      "ok": true
+    },
+    {
+      "prueba": "390: Guíame completa con toques reales (13 pasos, sin derramar)",
+      "ok": true,
+      "g": {
+        "activa": true,
+        "paso": 13,
+        "de": 13,
+        "id": null,
+        "control": null
+      },
+      "derramado": false,
+      "err": {
+        "paralaje": 0,
+        "orilla_del_menisco": 0,
+        "inclinada": 0,
+        "contestar_pasado": 0,
+        "se_paso": 0,
+        "derrame": 0,
+        "solido_de_golpe": 0,
+        "no_cubre": 0
+      }
+    },
+    {
+      "prueba": "paralaje: con los ojos arriba parece más; abajo, menos (como en la de verdad)",
+      "ok": true,
+      "arriba": 70.7,
+      "abajo": 65.3
+    },
+    {
+      "prueba": "«Ojos a nivel»: se lee lo real",
+      "ok": true,
+      "t": "Lo más bajo de la curva parece tocar 68.0 mililitros. Tus ojos están a la altura del agua."
+    },
+    {
+      "prueba": "ojos: botón + y flecha ↑ suben 5 mm cada uno",
+      "ok": true
+    },
+    {
+      "prueba": "botón + del gotero: una gota",
+      "ok": true,
+      "agua": 68.05
+    },
+    {
+      "prueba": "botón − del gotero: saca una gota",
+      "ok": true
+    },
+    {
+      "prueba": "«+ 10 mL» vierte del vaso",
+      "ok": true
+    },
+    {
+      "prueba": "lectura real del archivo de datos (68 mL: 60 y 8 rayas)",
+      "ok": true
+    },
+    {
+      "prueba": "lectura real con sólido (piedra: 50 → 59)",
+      "ok": true
+    },
+    {
+      "prueba": "Conocer: tocar la probeta abre su ficha (no la mueve)",
+      "ok": true,
+      "sel": "probeta_cuerpo"
+    },
+    {
+      "prueba": "recorrido de las 7 fichas",
+      "ok": true
+    },
+    {
+      "prueba": "examen: todas bien (7 de secundaria)",
+      "ok": true,
+      "ex": {
+        "bien": 7,
+        "de": 7
+      }
+    },
+    {
+      "prueba": "reto 1 (justo_37) activo: probeta vacía, 37 pedidos, ojos arriba",
+      "ok": true
+    },
+    {
+      "prueba": "reto «justo_37»: escribir con los ojos arriba lo pierde y dice que faltó",
+      "ok": true,
+      "r": {
+        "aceptada": true,
+        "nota": ""
+      },
+      "r1d": [
+        {
+          "ok": false,
+          "ms": 22529,
+          "motivo": "condicion",
+          "reto": "justo_37"
+        }
+      ]
+    },
+    {
+      "prueba": "reto «justo_37»: vaso, gotero, ojos a nivel y escribir: logrado",
+      "ok": true,
+      "r2": [
+        {
+          "ok": false,
+          "ms": 22529,
+          "motivo": "condicion",
+          "reto": "justo_37"
+        },
+        {
+          "ok": true,
+          "ms": 24135,
+          "motivo": "logrado",
+          "reto": "justo_37"
+        }
+      ],
+      "nivel": 36.94299999999977,
+      "err": {
+        "paralaje": 1,
+        "orilla_del_menisco": 0,
+        "inclinada": 0,
+        "contestar_pasado": 0,
+        "se_paso": 0,
+        "derrame": 0,
+        "solido_de_golpe": 0,
+        "no_cubre": 0
+      }
+    },
+    {
+      "prueba": "al lograrlo, «Siguiente reto» lleva a «piedra»",
+      "ok": true
+    },
+    {
+      "prueba": "reto «piedra»: arranca vacía, con la piedra en la mesa y pregunta el volumen",
+      "ok": true
+    },
+    {
+      "prueba": "reto «piedra»: inclinada, resbala, de pie y escribe 9 mL: logrado",
+      "ok": true,
+      "r3": [
+        {
+          "ok": false,
+          "ms": 22529,
+          "motivo": "condicion",
+          "reto": "justo_37"
+        },
+        {
+          "ok": true,
+          "ms": 24135,
+          "motivo": "logrado",
+          "reto": "justo_37"
+        },
+        {
+          "ok": true,
+          "ms": 19362,
+          "motivo": "logrado",
+          "reto": "piedra"
+        }
+      ],
+      "err": {
+        "paralaje": 1,
+        "orilla_del_menisco": 0,
+        "inclinada": 0,
+        "contestar_pasado": 0,
+        "se_paso": 0,
+        "derrame": 0,
+        "solido_de_golpe": 0,
+        "no_cubre": 0
+      },
+      "txt": "¡Lo lograste en 0:20!Lo que subió el agua es el volumen de la piedra. Resbaló por la pared y la probeta quedó entera (19 s).Siguiente retoRepetir retoCerrarResumen de la sesión"
+    },
+    {
+      "prueba": "resumen con los errores de esta página y las lecturas escritas",
+      "ok": true,
+      "txt": "Tiempo de la sesión1 minPasos de Guíame completados0Leer de lado (paralaje)1Leer arriba del menisco (en la orilla)0Leer con la probeta inclinada0Pasarse de la raya y no regresar0Pasarse de la raya al verter0Derramar por el pico0Soltar el sólido de golpe0El agua no cubre el sólido0Preguntas contestadas bien7 de 7Último examen (7 preguntas)7 de 7Retos: intentos / logrados3 / 2Mejor tiempo del reto0:20Lecturas escritas / diferencia media3 / 0.0 mL"
+    },
+    {
+      "prueba": "compu: arrastrar la boca con el mouse inclina la probeta",
+      "ok": true,
+      "i": 25.5
+    },
+    {
+      "prueba": "compu: la tarjeta de Guíame no tapa la probeta",
+      "ok": true
+    },
+    {
+      "prueba": "sin errores en la consola",
+      "ok": true,
+      "consola": [],
+      "pagina": "[]"
+    }
+  ]
+}

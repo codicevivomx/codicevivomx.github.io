@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- Piloto: índice de las pruebas antes/después y de las hojas de registro (docs/piloto.md). Todo sale de piloto.json. -->
+<html lang="es-MX" data-pagina="indice">
+<head>
+<title>Piloto</title>
+<meta name="description" content="Material del piloto en secundarias técnicas: prueba corta antes y después por instrumento y hoja de registro del maestro, listas para imprimir.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icono-amoxtli.png" type="image/png">
+<link rel="preload" href="../../../assets/fuentes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../assets/fuentes/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../biblioteca.css">
+<link rel="stylesheet" href="piloto.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<header class="barra" data-tono="claro">
+  <div class="barra-in ancho">
+    <a class="marca" href="../"><span data-marca>Amoxtli</span></a>
+    <span class="barra-dato">Piloto</span>
+  </div>
+</header>
+
+<main id="contenido" class="pl ancho">
+  <header class="pl-cabeza">
+    <p class="pl-linea">Material para imprimir</p>
+    <h1>Piloto</h1>
+    <p class="pl-idea">Un grupo usa <span data-marca>Amoxtli</span> antes de la práctica real y otro no. Los dos hacen la misma prueba corta antes y después, y el maestro registra cómo les fue en el laboratorio.</p>
+  </header>
+
+  <section class="pl-seccion" aria-labelledby="s-como">
+    <h2 id="s-como">Cómo se aplica</h2>
+    <ol class="pl-pasos">
+      <li>Los dos grupos contestan la prueba «antes» (15 min). Sin nombre: solo marcan grupo y momento.</li>
+      <li>El grupo A usa el instrumento en <span data-marca>Amoxtli</span> una sesión (la ficha para maestros trae una actividad de 50 min). El grupo B tiene su clase de siempre.</li>
+      <li>Los dos grupos hacen la práctica real. El maestro anota, por equipo, el tiempo, los errores y el equipo dañado.</li>
+      <li>Los dos grupos contestan la misma prueba «después». El maestro cuenta los aciertos por pregunta y llena su opinión.</li>
+      <li>Al terminar, el grupo B también usa <span data-marca>Amoxtli</span>.</li>
+    </ol>
+    <p class="pl-nota">A <span data-marca>Amoxtli</span> solo llegan los conteos por grupo. Las hojas de los alumnos se quedan en la escuela.</p>
+  </section>
+
+  <section class="pl-seccion" aria-labelledby="s-lista">
+    <h2 id="s-lista"><span id="p-total"></span> instrumentos listos</h2>
+    <ul class="pl-lista" id="p-lista"></ul>
+  </section>
+  <noscript><p>Esta página necesita JavaScript para armar su contenido.</p></noscript>
+</main>
+
+<footer class="pie ancho">
+  <p class="pie-hecho">Hecho en México · <span data-marca>Amoxtli</span>: libro, en náhuatl.</p>
+  <p id="fuente"></p>
+</footer>
+
+<script type="module" src="piloto.js"></script>
+</body>
+</html>

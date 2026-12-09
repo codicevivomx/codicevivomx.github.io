@@ -4,7 +4,7 @@
 //     (por defecto %TEMP%\carril-C\balanza-capturas; al repo van en webp a la mitad: fuentes/capturas-pagina/)
 // env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ y microscopio-demo/ (por defecto plantilla/interactivos/).
 //      La página /balanza/ siempre se sirve desde el repo; lo demás, desde SITIO.
-//      SOLO=grupo[,grupo]: arranque | toques | fisica | errores | guia | lectura | conocer | prueba | extras
+//      SOLO=grupo[,grupo]: arranque | toques | fisica | errores | guia | lectura | conocer | prueba | visibles | extras
 // Revisa: arranque sin errores, toques reales en el 3D (pesas, perilla, muestras, platillo; la cámara no gira con el dedo
 // en un control), el fiel (equilibrio, oscilación, topes), cada error con su consecuencia y su conteo, Guíame completa con
 // el archivo de datos, la lectura de cerca con los controles alternativos del kit, Conocer, Ponte a prueba, retos y evidencia.
@@ -408,6 +408,46 @@ if (va("prueba")) {
   await foto("cel-resumen.png");
   const txt = await evalua("document.getElementById('resumen-lista').textContent");
   anota("resumen con los errores del archivo de datos y las respuestas", /Pesar sin ajustar el cero/.test(txt) && /Respuestas escritas/.test(txt) && /3 \/ 2/.test(txt), { txt: txt.slice(0, 400) });
+}
+
+// ---------------------------------------------------------------- cada muestra se ve en el platillo (cel 360/390/412)
+// Apoyada en la cara del platillo (o del vidrio de reloj), sin flotar ni atravesarlo; a su escala real; con la cámara
+// viéndola de verdad (rayos a sus vértices sin nada delante ni botones encima); y sigue al platillo cuando sube o baja.
+if (va("visibles")) {
+  const DIAMETRO = { moneda_10: 28, moneda_5: 25.5, moneda_2: 23, moneda_1: 21, moneda_50c: 17, vidrio_reloj: 75 };
+  const bien = (r, { regada = false } = {}) => r && (regada || (r.apoyo_mm > -0.3 && r.apoyo_mm < 0.5)) && r.radio_mm <= 76
+    && (regada || r.escala.every((s) => Math.abs(s - 1) < 1e-3)) && r.vistos >= 0.5 && r.vista_px2 >= 30;   // la mitad de su silueta, sin nada delante; 50 centavos ≈ 10 × 4 px
+  const ancho = (r, id) => !DIAMETRO[id] || Math.abs(r.tam_mm[0] - DIAMETRO[id]) < 1;
+  for (const [an, al] of [[360, 800], [390, 844], [412, 915]]) {
+    await abrir(an, al, true); await vista("completa");
+    for (const id of await B("muestras()")) {
+      const casos = id === "sal" ? [["en el vidrio de reloj", true], ["regada", false]] : [["", id === "vidrio_reloj"]];
+      for (const [nota, conVidrio] of casos) {
+        await evalua("(__balanza.quitarMuestra(), __balanza.ponerRecipiente(false), true)");
+        await pon({ platillo_limpio: true, mancha_fuerte: false, cero: 0 }); await pesas(0, 0, 0);
+        if (conVidrio) await evalua("__balanza.ponerRecipiente(true)");
+        if (id !== "vidrio_reloj") await evalua(`__balanza.ponerMuestra("${id}")`);
+        await quieto(5000);
+        const r = await B(`revisarMuestra("${id}")`), vr = conVidrio && id !== "vidrio_reloj" ? await B('revisarMuestra("vidrio_reloj")') : null;
+        // pesas de más: el fiel cae al otro tope y el platillo sube; la muestra va con él
+        await pesas(500, 100, 10); await quieto(5000);
+        const r2 = await B(`revisarMuestra("${id}")`);
+        const tope = (await S("carga")) > 610;   // la botella deja el platillo en el tope: no sube
+        const sigue = (tope || Math.abs(r2.centro_y - r.centro_y) > 0.001) && Math.abs((r2.y - r.y) - (r2.centro_y - r.centro_y)) < 1e-4 && bien(r2, { regada: nota === "regada" });
+        const ok = bien(r, { regada: nota === "regada" }) && ancho(r, id) && sigue && (!vr || bien(vr));
+        anota(`${an}px: ${id}${nota ? ` (${nota})` : ""} se ve en el platillo, apoyada y sigue al platillo`, ok, { r, ...(vr ? { vidrio: vr } : {}), sube_mm: +((r2.centro_y - r.centro_y) * 1000).toFixed(2), apoyo2: r2.apoyo_mm });
+        if (an === 360 && !ok) await foto(`cel360-falla-${id}.png`);
+      }
+    }
+    await evalua("(__balanza.quitarMuestra(), __balanza.ponerRecipiente(false), true)");
+    if (an !== 412) continue;
+    await evalua('(__balanza.ponerRecipiente(true), __balanza.ponerMuestra("sal"), true)'); await quieto();
+    await foto("cel-sal-en-vidrio-de-reloj.png");
+    for (const id of ["moneda_50c", "botella_1l"]) {
+      await evalua(`(__balanza.quitarMuestra(), __balanza.ponerRecipiente(false), __balanza.ponerMuestra("${id}"), true)`); await quieto();
+      await foto(`cel-${id}-en-el-platillo.png`);
+    }
+  }
 }
 
 // ---------------------------------------------------------------- compu: mouse y rueda

@@ -5,10 +5,10 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `instrumentos/piezas` (desde main)
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-C`
 - **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/`, `calorimetro-lata/`, `clavo-cobre/`, `calentador-solar/`; y, por encargo, las páginas `plantilla/interactivos/balanza/` y `plantilla/interactivos/termometro/` · puerto 8003
-- **Encargo actual:** octavo encargo terminado (7 dic): las tres piezas de las prácticas nuevas (calorímetro de
-  lata, clavo y cobre, calentador solar). Detalle en «Octavo encargo»
-- **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **2 páginas
-  armadas con el kit (balanza y termómetro)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
+- **Encargo actual:** noveno encargo terminado (8 dic): bug de la balanza, la probeta con el kit y las fuentes en
+  fragmento revisadas. Detalle en «Noveno encargo»
+- **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **3 páginas
+  armadas con el kit (balanza, termómetro y probeta)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
 - **Kit:** main ya trae el kit (PR #28), unido a esta rama el 7 dic. La balanza importa `../kit/` (npr, sonido, tema
   y estilos se mudaron ahí) y `../microscopio-demo/vendor/`; la suite pasa 62 de 62 sobre la rama unida
 - **Pedidos al núcleo:** ver «Qué le faltó al kit» y «Lo que el kit tendrá que ofrecer». Ninguno bloquea
@@ -388,3 +388,63 @@ sin fallas en las tres (16, 15 y 18 pasos). No se tocaron `kit/` ni las páginas
   medir en el patio.
 - **Pendientes:** abrir las fuentes (todas en fragmento), medir el material real, termosifón con fuente de la CONUEE,
   foto real del sulfato de cobre.
+
+## Noveno encargo (8 dic) · bug de la balanza, la probeta con el kit y las fuentes en fragmento
+- **Balanza (commit aparte, `e65e698`):** cada muestra se apoya en el platillo a su escala real (sin flotar ni
+  atravesarlo) y se mueve con él; la sal va dentro del vidrio de reloj (se ven los dos). Prueba nueva `visibles` en
+  `captura-balanza.mjs`: cada muestra visible en el platillo en 360, 390 y 412.
+- **Probeta con el kit** (`plantilla/interactivos/probeta/`): probeta PYREX de 100 mL, vaso de 250 mL con agua,
+  gotero de plástico, piedra / canicas / tornillo y una tina para vaciar. Se usa con la mano: dedo en el vaso → sube,
+  se inclina y vierte (el primer segundo despacio, luego chorro); toque al gotero → una gota de 0.05 mL (sostenido,
+  cada vez más seguidas); arrastrarlo hacia abajo → lo mete y saca agua; arrastrar la boca de la probeta → se
+  inclina sobre la arista de su base (boca abajo sobre la tina se vacía y sale el sólido); arrastrar el sólido a la
+  boca → resbala si está inclinada, cae de golpe si está de pie. Tocar la probeta de pie abre la escala de cerca
+  (`lectura.js`, 2D): menisco, paralaje calculada (la escala está 12.9 mm delante del centro del menisco), ojos que
+  se arrastran, gotero tocable, lectura real del archivo.
+- **Errores con consecuencia:** leer de lado (los ojos bajan solos a nivel y se ve cómo cambia), leer en la orilla
+  del menisco (dos líneas: «Leíste aquí» y «Aquí se lee»), leer inclinada, pasarse de la raya (flecha al gotero y
+  cómo sacar el agua), contestar pasado, derramar por el pico (pasa de 112 mL; charco), sólido de golpe (salpica y
+  estrella el fondo: el agua se sale), el agua no cubre el sólido.
+- **Guíame:** 13 pasos (revisar, verter, de cerca, ojos, gotas, leer, inclinar, piedra, de pie, leer el volumen,
+  vaciar, escurrir, guardar), con el campo para escribir dentro de la escala de cerca. **Retos:** 37 mL exactos y el
+  volumen de la piedra por desplazamiento (se agregó «ojos a la altura del agua al leer»).
+- **Prueba del alumno nuevo:** cada paso nombra la pieza y dónde está; la suite recorre Guíame con toques reales en
+  360, 390 y 412 y revisa en cada paso que la flecha se vea sin que la tape la tarjeta y que el texto no se corte.
+- **Suite:** `node plantilla/modelos/probeta/fuentes/captura-probeta.mjs plantilla/modelos/probeta/fuentes/capturas-pagina`
+  (`SOLO=arranque|toques|errores|guia|anchos|lectura|conocer|prueba|extras`). **97 pruebas, 0 fallas**
+  (cel 360, 390 y 412 y compu; consola limpia). Corrida final de las tres: balanza 95/95, termómetro 67/67, probeta 97/97.
+- **Balanza tras unir el kit v3:** con el «marco» de la cámara del kit la vista completa en cel quedaba lejos y la
+  moneda de 50 centavos no se veía en 360/390; se acercó (`cel` 0.335 → 0.27).
+- **Arreglos que salieron al probar:** clic fantasma (al tocar la probeta se abría la escala y el clic caía en
+  «Lectura real»; ahora se ignoran los clics del primer instante); el agua al vaciar caía en la orilla de la tina;
+  los ojos no bajaban con el diálogo abierto.
+- **Datos:** copias en la página con `node plantilla/modelos/probeta/fuentes/copiar-a-la-pagina.mjs`.
+- **Sin probar:** teléfono real, lector de pantalla real, sonido; arranque en cel lento no medido.
+
+### Fuentes en fragmento (revisadas el 8 dic)
+57 citas en `plantilla/modelos/*/datos.json`; cada una lleva ahora `revision` con lo encontrado.
+- **Confirmadas (pasan a `leido`):** SFCR (398 mL = 300 × 407, versión 2019), Shopena (300 × 407 = 76.2 × 112.7 mm),
+  NOAA (latas blanca y negra mate), Crown (355 mL, Ø 66 mm, alto 122.22 mm), Sencon (211 = 2 11/16 in ≅ 68 mm,
+  nominal), K-State (100 mL en la lata chica; dice «nueces sin cáscara»), MDPI (0.45–0.59 g por grano), USDA 172430
+  (567 kcal/100 g, en espejo), McMaster #14 (2.47 V, 0.7 W, E10), Adafruit 1008 (12 caimanes, 381 mm), Corning
+  9800-18 (27 mL, Ø 18 mm), IIBEC (6d = 2 × 0.113 in, cabeza 0.266 in), SERC (el clavo lijado se cubre de cobre),
+  BD 303172 (es la jeringa de 1 mL: solo sirve de ejemplo de graduación), USP <1101> (gota de 45–55 mg ≈ 0.05 mL).
+- **Corregidas:** SERC/MnSTEP usa **cloruro** de cobre II sin concentración, no sulfato 0.5 M → el 0.5 mol/L del
+  sulfato queda como valor de diseño (`concentracion_verificar` en `sustancias.json`); LibreTexts no dice que el
+  Cu²⁺ absorba en el rojo, solo mide a 620 nm; los 66 mm de la lata son de Crown, no de Sencon.
+- **No legibles (PDF comprimido; abrir a mano):** USDA tabla 2, UCF, guía de calentadores (iter.es), UCM, Flinn,
+  Anchorage, guía estructural (ASTM F1667), divulgameteo.
+- **No abrieron:** Fisher (11 páginas: no responde a lecturas automáticas), Sigma-Aldrich, Zoro, Eisco, Ward's,
+  Thomas, Avantor/VWR, Chewy, Questacon, DOAJ, RSC (2), SLU (404), UWSP (el PDF ya no está), Ecotec UNAM
+  (certificado), manual MADO-13 de la UNAM (la dirección ya da la portada). Siguen en `fragmento`.
+
+### Qué le faltó al kit (probeta)
+1. **Texto literal en las condiciones:** `pregunta == nivel` compara con la *variable* `nivel`; no hay comillas para
+   decir «el texto nivel». Se rodeó con `no pregunta == volumen`.
+2. **Campo para escribir fuera de la tarjeta:** en la escala de cerca la tarjeta de Guíame no se ve; la página puso
+   el `campoRespuesta` del paso bajo la pista (`#o-campo`). Convendría que Guíame lo ofrezca.
+3. **Clic fantasma** al cambiar de vista con un toque (cel): cualquier página con «tocar para abrir» lo tendrá.
+4. **Montaje de varios `.glb` y piezas propias** (gotero, sólidos, tina): igual que en el termómetro, a mano.
+5. **Arrastrar un objeto a un destino** (el sólido a la boca) y **sostener para verter**: la página los hizo a mano
+   (`crearArrastre` de `movimiento.js` no da «soltar sobre» con radio en pantalla).
+6. **`medir-arranque.mjs`:** falta `probeta: { evento: "probeta-listo", gancho: "__probeta" }`.

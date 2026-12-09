@@ -9,9 +9,9 @@
   "niveles_de_evidencia": { "leido": "se abrió la ficha y la cita es textual", "fragmento": "solo visto en el resumen del buscador: confirmar antes de publicar" },
   "fuentes": {
     "F1": { "nivel": "leido", "tipo": "distribuidor", "titulo": "Genesee Scientific 75-220, «Retort Stand, Rectangular Base, Large 6x9in w/ 24in Rod»", "url": "https://www.geneseesci.com/product/75-220-retort-stand-rectangular-base-w-24in-rod-0-4in-dia-1-stand-unit/" },
-    "D1": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Fisherbrand, anillos de hierro fundido (14-050BQ)", "url": "https://www.fishersci.com/shop/products/fisherbrand-cast-iron-rings-5/p-62607" },
-    "D2": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Fisher, anillo de soporte de 3 in (01257561)", "url": "https://www.fishersci.com/shop/products/support-ring-3-in-od/01257561" },
-    "D3": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "United Scientific SRCI03, anillo de hierro fundido de 3 in", "url": "https://zoro.com/zoro-select-ring-support-3-in-srci03/i/G4726836" }
+    "D1": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Fisherbrand, anillos de hierro fundido (14-050BQ)", "url": "https://www.fishersci.com/shop/products/fisherbrand-cast-iron-rings-5/p-62607", "revision": "8 dic 2026: no se pudo leer (Fisher no responde a lecturas automáticas); sigue en fragmento" },
+    "D2": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "Fisher, anillo de soporte de 3 in (01257561)", "url": "https://www.fishersci.com/shop/products/support-ring-3-in-od/01257561", "revision": "8 dic 2026: no se pudo leer (Fisher no responde a lecturas automáticas); sigue en fragmento" },
+    "D3": { "nivel": "fragmento", "tipo": "distribuidor", "titulo": "United Scientific SRCI03, anillo de hierro fundido de 3 in", "url": "https://zoro.com/zoro-select-ring-support-3-in-srci03/i/G4726836", "revision": "8 dic 2026: no se pudo leer (Zoro rechaza lecturas automáticas (403)); sigue en fragmento" }
   },
   "especificaciones": {
     "base_cm": { "valor": [16, 23], "fuente": "F1", "cita": "Base Size (cm) | 16 x 23" },

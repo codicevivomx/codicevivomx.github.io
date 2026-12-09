@@ -1,0 +1,118 @@
+/* Piloto — mismo estilo que la ficha para maestros (usa ../biblioteca.css: fuentes, colores, barra y pie).
+   Se lee en PC o cel y se imprime en carta, en blanco y negro: la prueba en una hoja para el alumno y la clave en otra. */
+.pl { padding-top: calc(var(--franja) + var(--barra) + env(safe-area-inset-top) + 28px); display: grid; gap: 32px; }
+.pl-hoja { display: grid; gap: 20px; }
+.pl-cabeza { display: grid; gap: 10px; }
+.pl-linea { color: var(--tinta-3); font-size: 15px; font-weight: 500; }
+.pl h1 { font-family: var(--titulos); font-weight: var(--peso-t); font-size: 29px; line-height: 1.05; letter-spacing: var(--apretado); }
+.pl h2 { font-family: var(--titulos); font-weight: var(--peso-t); font-size: 19px; line-height: 1.15; letter-spacing: var(--apretado); }
+.pl h3 { font-size: 17px; line-height: 1.25; font-weight: 700; }
+.pl-idea { font-size: 19px; line-height: 1.45; max-width: 34em; }
+.pl-sep { font-size: 15px; line-height: 1.45; color: var(--tinta-2); max-width: 52em; }
+.pl-pagina { white-space: nowrap; }
+.pl-nota, .pl-origen { color: var(--tinta-3); font-size: 13px; line-height: 1.45; }
+.pl-error { padding: 12px; border: 2px solid var(--grana); }
+.pl-seccion { display: grid; gap: 12px; padding-top: 18px; border-top: 2px solid var(--tinta); }
+.pl-seccion p { font-size: 16px; line-height: 1.45; max-width: 46em; }
+
+.pl-pasos { display: grid; gap: 8px; counter-reset: paso; font-size: 16px; line-height: 1.45; max-width: 46em; }
+.pl-pasos li { counter-increment: paso; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; }
+.pl-pasos li::before { content: counter(paso) "."; font-weight: 700; }
+
+.pl-lista { display: grid; gap: 0; }
+.pl-item { display: grid; gap: 6px; padding: 16px 0; border-top: 1px solid var(--linea); }
+.pl-item:first-child { border-top: 0; padding-top: 0; }
+.pl-item h3 { display: flex; align-items: center; gap: 10px; }
+.pl-item h3::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--m, var(--tinta)); flex: none; }
+.pl-cuenta { color: var(--tinta-3); font-size: 14px; }
+.pl-enlaces { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.pl-enlaces a, .pl-volver { display: inline-flex; align-items: center; min-height: 44px; color: var(--tinta); font-size: 16px; font-weight: 600; text-underline-offset: 4px; }
+
+.pl-marcas { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 16px; }
+.pl-caja { display: inline-block; width: 14px; height: 14px; margin: 0 5px -2px 8px; border: 1.5px solid var(--tinta); }
+.pl-marcas p > .pl-caja:first-of-type, .pl-tabla .pl-caja, .pl-danos .pl-caja { margin-left: 0; }
+.pl-linea-vacia { display: inline-block; width: 8em; border-bottom: 1px solid var(--tinta); }
+.pl-aviso { font-size: 16px; line-height: 1.45; padding: 10px 12px; border-left: 4px solid var(--grana); background: #f6f6f6; }
+
+.pl-preguntas { display: grid; gap: 16px; counter-reset: pregunta; }
+.pl-pregunta { counter-increment: pregunta; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 8px; break-inside: avoid; }
+.pl-pregunta::before { content: counter(pregunta) "."; font-weight: 700; font-size: 17px; line-height: 1.4; }
+.pl-pregunta > p { font-size: 17px; line-height: 1.4; font-weight: 600; }
+.pl-opciones { grid-column: 2; display: grid; gap: 4px; font-size: 16px; line-height: 1.4; }
+.pl-letra { display: inline-block; width: 1.6em; font-weight: 700; }
+
+.pl-tabla { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.35; }
+.pl-tabla th, .pl-tabla td { padding: 6px 6px; border: 1px solid var(--linea); text-align: left; vertical-align: top; }
+.pl-tabla th { font-weight: 700; background: #f6f6f6; }
+.pl-clave .pl-tabla td:first-child, .pl-conteo td:first-child { width: 2em; }
+.pl-conteo td:nth-child(n + 3), .pl-conteo th:nth-child(n + 3) { width: 5.5em; }
+.pl-practica td, .pl-evidencia td { height: 30px; }
+.pl-opinion td:nth-child(n + 2), .pl-opinion th:nth-child(n + 2) { width: 3em; text-align: center; }
+.pl-total td { font-weight: 700; }
+.pl-errores { display: grid; gap: 2px 16px; font-size: 15px; line-height: 1.4; }
+.pl-danos { display: grid; gap: 6px; font-size: 15px; }
+.pl-abiertas { display: grid; gap: 14px; }
+.pl-abiertas p { font-size: 15px; font-weight: 600; }
+.pl-renglones { height: 64px; background: repeating-linear-gradient(transparent 0 31px, var(--tinta-3) 31px 32px); }
+
+.pl-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.pl-imprimir { min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: var(--tinta); color: #fff; font: 600 16px var(--ui); cursor: pointer; }
+.pl + .pie { margin-top: 56px; }
+@media (hover: hover) { .pl-imprimir:hover { background: #2c2f36; } }
+
+/* tablas anchas en el cel: se recorren de lado sin desbordar la página */
+@media (max-width: 759px) {
+  .pl-clave .pl-tabla, .pl-practica { display: block; overflow-x: auto; }
+}
+@media (min-width: 760px) {
+  .pl { padding-top: calc(var(--franja) + var(--barra) + 56px); gap: 44px; max-width: 960px; }
+  .pl + .pie { max-width: 960px; margin-top: 72px; }
+  .pl h1 { font-size: 48px; }
+  .pl h2 { font-size: 22px; }
+  .pl-errores { grid-template-columns: 1fr 1fr; }
+}
+
+/* impresión: carta, blanco y negro; la hoja del alumno y la clave en hojas separadas */
+@media print {
+  @page { size: letter; margin: 12mm 14mm; }
+  html, body { background: #fff; }
+  body { min-height: 0; font-size: 10pt; line-height: 1.35; }
+  .saltar, .pl-botones, .barra-dato, .pl-enlaces { display: none !important; }
+  .barra { position: static; padding: 0 0 2pt; border-top: 3pt solid var(--grana); border-bottom: 0; background: none; color: var(--tinta); }
+  .barra-in, .pl.ancho, .pie.ancho { max-width: none; padding-left: 0; padding-right: 0; }
+  .barra-in { height: auto; padding-top: 4pt; }
+  .marca { min-height: 0; font-size: 10pt; }
+  .pl { padding-top: 4pt; gap: 10pt; }
+  .pl-hoja { gap: 8pt; }
+  .pl-hoja + .pl-hoja { break-before: page; }
+  .pl-cabeza { gap: 3pt; }
+  .pl-linea { font-size: 9pt; }
+  .pl h1 { font-size: 18pt; }
+  .pl h2 { font-size: 11.5pt; }
+  .pl-idea { font-size: 11pt; }
+  .pl-sep { font-size: 9pt; line-height: 1.3; max-width: none; }
+  .pl-seccion { gap: 4pt; padding-top: 5pt; border-top: 1.25pt solid var(--tinta); }
+  .pl-seccion p, .pl-pasos { font-size: 9.5pt; line-height: 1.35; max-width: none; }
+  .pl-marcas { font-size: 10.5pt; gap: 4pt 18pt; }
+  .pl-caja { width: 9pt; height: 9pt; border-width: .9pt; }
+  .pl-aviso { font-size: 10pt; padding: 4pt 7pt; background: none; border-left-width: 2.5pt; }
+  .pl-preguntas { gap: 7pt; }
+  .pl-pregunta { grid-template-columns: 16pt minmax(0, 1fr); gap: 1pt 4pt; }
+  .pl-pregunta::before, .pl-pregunta > p { font-size: 10.5pt; line-height: 1.3; }
+  .pl-opciones { font-size: 10pt; line-height: 1.3; gap: 0; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: 16pt; }
+  .pl-tabla { font-size: 8.5pt; line-height: 1.25; }
+  .pl-tabla th, .pl-tabla td { padding: 2.5pt 4pt; border-color: #888; }
+  .pl-tabla th { background: none; }
+  .pl-clave .pl-tabla, .pl-practica { display: table; overflow: visible; }
+  .pl-practica td, .pl-evidencia td { height: 16pt; }
+  .pl-errores { grid-template-columns: 1fr 1fr; font-size: 8.5pt; line-height: 1.25; gap: 0 12pt; }
+  .pl-danos { font-size: 9pt; gap: 1pt; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: 16pt; }
+  .pl-abiertas { gap: 4pt; }
+  .pl-abiertas p { font-size: 9pt; }
+  .pl-renglones { height: 36pt; background: repeating-linear-gradient(transparent 0 17pt, #888 17pt 18pt); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pl-nota, .pl-origen { font-size: 7.5pt; color: #555; }
+  .pl-seccion, .pl-item, tr { break-inside: avoid; }
+  .pl + .pie { margin-top: 8pt; padding: 4pt 0 0; font-size: 7.5pt; line-height: 1.3; gap: 1pt; break-inside: avoid; }
+  .pie p { max-width: none; }
+  .pie a { text-decoration: none; color: inherit; }
+}
