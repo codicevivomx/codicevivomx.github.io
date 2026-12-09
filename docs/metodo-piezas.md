@@ -153,6 +153,12 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   cero, colgar objetos y leer newtons, pasarlos a la balanza de triple brazo y comparar: cada kilogramo pesa 9.8 N;
   errores con consecuencia, Guíame de 12 pasos, dos retos, tabla con N/kg). Detalle, lo que le faltó al kit y lo que
   hay que verificar en la escuela en `docs/carriles/C.md`. Sin probar en teléfono real.
+- **Duodécimo encargo (9 dic):** probeta, pH y dinamómetro con el **blindaje** del kit (lo pendiente de la probeta
+  en el estado del carril A queda hecho; suites 98/98, 105/105 y 82/82). **«Clasifica y discute» (bio-5)** armado con el
+  kit en `plantilla/interactivos/clasifica/`: 12 organismos con foto real en el visor y tarjetas pintadas, grupos con
+  criterio, árbol de parentesco contra uno de consulta y la euglena como caso difícil; Guíame de 12 pasos, un reto;
+  suite 87 de 87 (Guíame completa en 390 × 844 @3, 360 y 412). Lo que hay que verificar, en `docs/carriles/C.md`.
+  Sin probar en teléfono real.
 - Pendiente: aprobación de Gato con las capturas, medir el material real de la escuela, copiar los colores de la
   carta de pH del envase (los del modelo no son de un fabricante) y armarlas con el kit cuando A lo extraiga.
 

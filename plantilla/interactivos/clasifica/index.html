@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clasifica y discute · demo · Códice Vivo</title>
+<meta name="description" content="Observa organismos reales con el microscopio y el estereoscópico, descubre con qué se nutren, se relacionan y se reproducen, agrúpalos y arma su árbol de parentesco.">
+<!-- carcasa común (kit): estilos y tema; luego lo propio de la actividad -->
+<link rel="stylesheet" href="../kit/demo.css">
+<link rel="stylesheet" href="../kit/tema.css">
+<link rel="stylesheet" href="clasifica.css">
+<script src="../kit/arranque.js"></script>
+<script src="../kit/tema.js"></script>
+<link rel="modulepreload" href="clasifica.js">
+<link rel="modulepreload" href="../kit/sonido.js">
+<link rel="modulepreload" href="../kit/bienvenida.js">
+<link rel="modulepreload" href="../kit/datos.js">
+<link rel="modulepreload" href="../kit/condicion.js">
+<link rel="modulepreload" href="../kit/guiame.js">
+<link rel="modulepreload" href="../kit/prueba.js">
+<link rel="modulepreload" href="../kit/evidencia.js">
+<link rel="modulepreload" href="../kit/respuesta.js">
+<link rel="modulepreload" href="../kit/visor-mosaico.js">
+<link rel="modulepreload" href="../kit/mosaico.js">
+</head>
+<body class="clasifica">
+<main id="app">
+
+  <!-- Portada fija: la actividad carga al tocar «Empezar» -->
+  <section id="portada" class="portada">
+    <img src="portada.webp" alt="Tarjetas pintadas de una hormiga, levadura, moho, nopal, alga verde y diatomeas, vistas con el microscopio y el estereoscópico" width="720" height="900">
+    <div class="portada-texto">
+      <p class="sobre">Códice Vivo · demo · Biología 1.°</p>
+      <h1>Clasifica y discute</h1>
+      <p>Observa doce seres vivos de cerca: ¿con qué se nutren, se relacionan y se reproducen? Agrúpalos y arma su árbol: ¿quién es pariente de quién?</p>
+      <button id="empezar" class="boton principal" type="button">Empezar</button>
+      <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+    </div>
+  </section>
+
+  <section id="escena" class="escena" hidden>
+    <header class="barra">
+      <h1>Clasifica y discute</h1>
+      <p id="estado" class="estado" aria-live="polite">0 de 12 observados</p>
+      <div class="barra-fila">
+        <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+      </div>
+    </header>
+    <nav id="vistas" class="vistas" aria-label="Partes de la actividad">
+      <button type="button" data-vista="tarjetas" aria-pressed="true">Tarjetas</button>
+      <button type="button" data-vista="grupos">Grupos</button>
+      <button type="button" data-vista="arbol">Árbol</button>
+    </nav>
+
+    <div id="mesa" class="mesa">
+      <!-- 1 · tarjetas: observar y encontrar lo común -->
+      <section id="v-tarjetas" class="vista-mesa" aria-label="Tarjetas de los organismos">
+        <p class="mesa-nota">Toca una tarjeta para observarla y contestar con qué se nutre, se relaciona y se reproduce.</p>
+        <div id="rejilla" class="rejilla"></div>
+      </section>
+      <article id="ficha-org" class="ficha-org" hidden aria-labelledby="fo-nombre">
+        <header class="fo-cabeza">
+          <h2 id="fo-nombre"></h2>
+          <p id="fo-cientifico" class="fo-cientifico"></p>
+          <button id="fo-cerrar" class="cerrar" type="button" aria-label="Cerrar la ficha">×</button>
+        </header>
+        <div class="fo-foto">
+          <img id="fo-tarjeta" class="fo-tarjeta" alt="" width="360" height="360">
+          <div id="fo-visor" class="foto-marco fo-visor" hidden><canvas id="fo-lienzo" role="img"></canvas></div>
+          <div id="fo-zoom" class="foto-zoom" role="group" aria-label="Acercar la foto" hidden>
+            <button id="fo-menos" type="button" aria-label="Alejar la foto">−</button><span id="fo-nivel" aria-live="polite">Completa</span><button id="fo-mas" type="button" aria-label="Acercar la foto">+</button>
+          </div>
+          <button id="fo-observar" class="boton principal" type="button">Observar con zoom</button>
+          <p id="fo-credito" class="foto-credito"></p>
+        </div>
+        <div id="fo-preguntas" class="fo-preguntas"></div>
+      </article>
+
+      <!-- 2 · grupos: clasificar por nutrición y reproducción -->
+      <section id="v-grupos" class="vista-mesa" hidden aria-label="Grupos">
+        <p class="mesa-nota">Toca una tarjeta de la fila y luego «Poner aquí» en un grupo (o arrástrala). Cada grupo tiene su criterio.</p>
+        <div id="sueltas" class="sueltas" aria-label="Tarjetas sin grupo"></div>
+        <div id="charolas" class="charolas"></div>
+        <button id="b-otro-grupo" class="boton" type="button">+ Otro grupo</button>
+        <section id="aparte" class="charola aparte" hidden aria-label="No cabe en ningún grupo">
+          <h3>No cabe en ningún grupo</h3>
+          <p class="charola-nota">Para los casos que ningún criterio describe completo.</p>
+          <div class="charola-cuerpo" data-charola="aparte"></div>
+          <button class="boton poner" type="button" data-poner="aparte" hidden>Poner aquí</button>
+        </section>
+      </section>
+
+      <!-- 3 · árbol: parentesco y contraste con la fuente de consulta -->
+      <section id="v-arbol" class="vista-mesa" hidden aria-label="Árbol de parentesco">
+        <p id="arbol-nota" class="mesa-nota">Toca dos (tarjetas o ramas) y luego «Unir»: júntalos si crees que son parientes cercanos.</p>
+        <div class="arbol-botones">
+          <button id="b-unir" class="boton principal" type="button" disabled>Unir</button>
+          <button id="b-separar" class="boton" type="button" disabled>Separar</button>
+        </div>
+        <nav id="arbol-pestanas" class="arbol-pestanas" hidden aria-label="Qué árbol ver">
+          <button type="button" data-arbol="tuyo" aria-pressed="true">Tu árbol</button>
+          <button type="button" data-arbol="consulta" aria-pressed="false">Árbol de consulta</button>
+        </nav>
+        <div id="bosque" class="bosque"></div>
+        <div id="comparacion" class="comparacion" hidden aria-live="polite"></div>
+        <p id="arbol-fuente" class="foto-credito" hidden></p>
+      </section>
+    </div>
+
+    <p id="aviso" class="aviso" hidden role="alert"><span id="aviso-texto"></span><button id="aviso-cerrar" class="aviso-x" type="button" aria-label="Cerrar el aviso">×</button></p>
+    <section id="pasos" class="pasos" hidden aria-live="polite" aria-label="Guía paso a paso">
+      <p id="paso-num" class="paso-num">Paso 1 de 12</p>
+      <p id="paso-texto" class="paso-texto"></p>
+      <p id="paso-nota" class="paso-nota" role="alert"></p>
+      <div id="paso-acciones" class="paso-acciones" hidden></div>
+      <button id="pasos-barra" class="pasos-barra" type="button" aria-expanded="false" aria-controls="pasos-lista" aria-label="Ver los pasos">
+        <span class="pasos-riel"><span id="pasos-relleno" class="pasos-relleno"></span></span><span id="pasos-barra-txt" class="pasos-barra-txt">1/12</span>
+      </button>
+      <ol id="pasos-lista" class="pasos-lista"></ol>
+      <button id="pasos-min" class="pasos-min" type="button" aria-label="Minimizar la guía">–</button>
+      <button id="pasos-cerrar" class="cerrar" type="button" aria-label="Cerrar la guía">×</button>
+      <button id="pasos-pastilla" class="pasos-pastilla" type="button" aria-label="Abrir la guía">Paso 1</button>
+    </section>
+    <nav class="acciones" aria-label="Acciones">
+      <button id="b-guia" class="boton" type="button" aria-pressed="false">Guíame</button>
+      <button id="b-resumen" class="boton" type="button" aria-haspopup="dialog">Resumen</button>
+      <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto">Ponte a prueba</button>
+      <button id="b-principal" class="boton principal" type="button">Ir a Grupos</button>
+    </nav>
+  </section>
+
+  <section id="prueba" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="prueba-titulo">
+    <div class="cajon-panel prueba-panel">
+      <h2 id="prueba-titulo">Ponte a prueba</h2>
+      <div id="prueba-cuerpo" class="prueba-cuerpo" aria-live="polite"></div>
+      <button id="prueba-cerrar" class="cerrar" type="button" aria-label="Cerrar Ponte a prueba">×</button>
+    </div>
+  </section>
+  <p id="reto-reloj" class="reto-reloj" hidden role="timer" aria-live="off">Reto · 10:00</p>
+
+  <section id="resumen" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="resumen-titulo">
+    <div class="cajon-panel">
+      <h2 id="resumen-titulo">Resumen de la sesión</h2>
+      <dl id="resumen-lista" class="resumen-lista"></dl>
+      <p class="cajon-nota">Se guarda solo en este dispositivo, sin nombre ni datos personales.</p>
+      <div class="prueba-botones">
+        <button id="resumen-nueva" class="boton" type="button">Nueva sesión (borrar)</button>
+        <button id="resumen-ok" class="boton principal" type="button">Cerrar</button>
+      </div>
+      <button id="resumen-cerrar" class="cerrar" type="button" aria-label="Cerrar el resumen">×</button>
+    </div>
+  </section>
+
+  <button id="b-sonido" class="sonido-btn" type="button" aria-label="Activar sonido" data-activo="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bocina" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="raya" d="M3.5 3.5l17 17" /></svg>
+  </button>
+
+</main>
+<script>
+  if (location.protocol === "file:") {
+    var t = document.querySelector(".portada-texto"), aviso = document.createElement("p");
+    aviso.className = "aviso-archivo";
+    aviso.setAttribute("role", "alert");
+    aviso.textContent = "Así abierta, el navegador no deja cargar las fotos. Ábrelo con un servidor local (como la copia para USB del microscopio).";
+    t.appendChild(aviso);
+    document.getElementById("empezar").hidden = true;
+  }
+</script>
+<script type="module" src="clasifica.js"></script>
+</body>
+</html>

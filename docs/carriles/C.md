@@ -4,11 +4,11 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 - **Rama:** `instrumentos/piezas` (desde main)
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-C`
-- **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/`, `calorimetro-lata/`, `clavo-cobre/`, `calentador-solar/`; y, por encargo, las páginas `plantilla/interactivos/balanza/` y `plantilla/interactivos/termometro/` · puerto 8003
-- **Encargo actual:** undécimo encargo terminado (9 dic): peso y masa con el kit (dinamómetro y balanza). Detalle en
-  «Undécimo encargo»
-- **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **5 páginas
-  armadas con el kit (balanza, termómetro, probeta, pH y peso y masa)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
+- **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/`, `calorimetro-lata/`, `clavo-cobre/`, `calentador-solar/`, `clasifica/`; y, por encargo, las páginas `plantilla/interactivos/balanza/` y `plantilla/interactivos/termometro/` · puerto 8003
+- **Encargo actual:** duodécimo encargo terminado (9 dic): blindaje de probeta, pH y dinamómetro y «Clasifica y
+  discute» (bio-5) con el kit. Detalle en «Duodécimo encargo»
+- **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **6 páginas
+  armadas con el kit (balanza, termómetro, probeta, pH, peso y masa y Clasifica y discute)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
 - **Kit:** main ya trae el kit (PR #28), unido a esta rama el 7 dic. La balanza importa `../kit/` (npr, sonido, tema
   y estilos se mudaron ahí) y `../microscopio-demo/vendor/`; la suite pasa 62 de 62 sobre la rama unida
 - **Pedidos al núcleo:** ver «Qué le faltó al kit» y «Lo que el kit tendrá que ofrecer». Ninguno bloquea
@@ -571,3 +571,67 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
 9. **Balanza · §12 cámara:** `probar-camara.mjs` falla en «alejar tiene tope» (3.005 m contra 1.623 m de la vista
    completa: 1.85 veces; el tope es 1.25). Viene de acercar la vista completa en cel (`cel` 0.335 → 0.27) sin tocar
    `lejos`, que toma la vista más lejana («guardada»). El 8 dic pasaba. Las demás pruebas de cámara de la balanza pasan.
+
+## Duodécimo encargo (9 dic) · blindaje de probeta, pH y dinamómetro; «Clasifica y discute» (bio-5) con el kit
+
+### Blindaje (pedido de 5 pasos de `docs/carriles/A.md`)
+- `kit/arranque.js`, `kit/aviso-error.js` y `kit/lienzo-seguro.js` no estaban en main: se unió `origin/demo/microscopio`
+  (rama del carril A) a `instrumentos/piezas` (commit 7af6007), además de `origin/main`.
+- Probeta, pH y dinamómetro: `arranque.js` antes de `tema.js`; `instalarAvisos` y `reportar` en lugar del registro
+  propio de errores; vigía de campo negro (el ocular de la probeta y del pH, la lupa del dinamómetro) y de vista 3D
+  vacía; ganchos `sonda3d` y `campoDebe`. Cada suite recorre Guíame en 390 × 844 @3 con `crearRevisor`
+  (`plantilla/modelos/kit-instrumentos/fuentes/blindaje.mjs`): **probeta 98/98, pH 105/105, dinamómetro 82/82**, sin fallas
+  del blindaje (commit fba7501).
+
+### «Clasifica y discute» (`plantilla/interactivos/clasifica/`)
+- **Primer mini-encargo de `docs/siguientes-piezas.md`** (bio-5, Biología 1.°). Actividad 2D con el kit, sin modelo
+  3D: las fotos reales del microscopio y del estereoscópico, en el visor de mosaicos dentro de la página (decisión de
+  Gato: «Visor dentro»), y **tarjetas 2D pintadas** (decisión de Gato) con el mismo acabado del microscopio:
+  `plantilla/modelos/clasifica/fuentes/pintar-tarjetas.mjs` (Kuwahara, línea de tinta, grano de papel y borde de
+  acuarela, a partir de la foto real) → `tarjetas/<id>.webp`, 360 px, 13 tarjetas, ≈ 200 KB.
+- **Doce organismos:** hormiga, ser humano (mejilla), levadura, moho del pan, cebolla, maguey morado, chía, nopal, alga
+  verde del charco, diatomea, paramecio y bacteria del yogur; más la **euglena** como caso difícil. Cuatro fotos nuevas
+  de Wikimedia (decisión de Gato: hongos y un protista con licencia y ≥ 2500 px): levadura (~delta, CC BY-SA 4.0),
+  *Rhizopus* y *Euglena* (J. Reischig, CC BY-SA 3.0) y diatomeas *Navicula* (MarekMiś, CC BY 4.0). Créditos en
+  `clasifica/fotos/creditos.json`; mosaicos con `hacer-mosaico.mjs`.
+- **Tres vistas:** *Tarjetas* (observar con zoom y contestar con qué se nutre, se relaciona y se reproduce: 3 opciones
+  revueltas, la buena es la primera del archivo); *Grupos* (charolas con criterio de nutrición y de reproducción;
+  tocar y «Poner aquí» o arrastrar; hasta 6 grupos; «No cabe en ningún grupo» aparece con la euglena); *Árbol*
+  (unir de dos en dos, separar, comparar con el árbol de consulta: ✓/✗ por **pariente más cercano**, el grupo más
+  chico que contiene a cada organismo; ver el árbol de consulta con sus grupos y la fuente).
+- **Errores con consecuencia y conteo:** agrupar por el aspecto (la tarjeta se voltea y muestra la estructura que la
+  distingue), poner una tarjeta en un grupo cuyo criterio no cumple (motivo en la tarjeta) y forzar el caso difícil.
+- **Guíame:** 12 pasos (observar la levadura, contestar levadura, nopal y hormiga, primer criterio, agrupar los 12,
+  predecir si los hongos son parientes de plantas o animales, unir hormiga y humano, completar el árbol, comparar,
+  acomodar la euglena, y «toda clasificación tiene alcances y límites»). **Reto** «los doce y su árbol» (600 s);
+  **11 preguntas** (10 de secundaria). Evidencia: fichas, predicción y árbol en el resumen.
+- **Flecha 2D:** la página reusa la clase `kit-senal` sobre la mesa (la del kit es solo 3D); la mesa se desplaza sola
+  hacia lo señalado cuando cambia el paso o algo lo movió, y no jala la lista si el alumno la desplazó.
+- **Suite:** `node plantilla/modelos/clasifica/fuentes/captura-clasifica.mjs plantilla/modelos/clasifica/fuentes/capturas-pagina`
+  (`SOLO=arranque|fichas|grupos|errores|arbol|guia|anchos|prueba|extras`). **87 de 87** y consola limpia: Guíame
+  completa con toques reales en **390 × 844 DPR 3**, 360 y 412 (flecha y contorno visibles, texto completo, árbol 12 de
+  12, sin errores) y blindaje en 390 (la foto real no queda en negro; 14 revisiones del visor, 0 fallas); las 13 fotos
+  cargan; compu con mouse. Los `<select>` de criterio se tocan y se eligen por script (Chrome sin ventana no abre
+  la lista nativa).
+- **Arreglos que salieron al probar:** el aviso arriba tapaba las pestañas que señala la flecha (en cel va abajo y
+  encoge la mesa); al terminar de cargar, la foto empujaba las preguntas fuera de la vista (la flecha se reacomoda);
+  el paso «completar» jalaba la lista a la primera rama (ahora señala una que se ve); «Comparar con el de consulta» no
+  cabía en el botón («Comparar»); en compu la foto quedaba con una franja negra (la fila se estiraba).
+- **Datos:** `plantilla/datos-instrumentos/clasifica.json`; copias en la página con
+  `node plantilla/modelos/clasifica/fuentes/copiar-a-la-pagina.mjs` (datos y portada).
+- **Verificar:** las 4 referencias del árbol (Woese 1990, Adl 2019, APG IV 2016, Wickett 2014) se citaron de memoria:
+  abrir cada DOI; estructuras y árbol simplificado con el maestro de Biología; otros casos difíciles además de la
+  euglena; **Gato puede tomar fotos propias de moho del pan y levadura con el microscopio de la escuela** para
+  reemplazar las de Wikimedia; las fotos son de especies parecidas (hormiga sin identificar, *Rhizopus* sp.,
+  *Euglena* sp.); «maguey morado» es *Tradescantia spathacea*, no un agave: confirmar el nombre en la escuela.
+
+### Qué le faltó al kit (clasifica)
+1. **Flecha y contorno en 2D:** `crearSenal` es solo 3D; la página posiciona `.kit-senal` sobre elementos del DOM y
+   decide cuándo desplazar la mesa.
+2. **Blancos de Guíame en el DOM:** `control` apunta a nodos 3D; aquí cada control es una función que elige el
+   elemento según la vista (pestaña, tarjeta, pregunta, charola, rama, botón).
+3. **Arrastrar y soltar en 2D** (tarjeta → charola, tocar y «Poner aquí»): hecho a mano (como en pH y dinamómetro, en 3D).
+4. **El visor de mosaicos dentro de una ficha:** funciona, pero su `width` usa `56vh` y en una cuadrícula de dos
+   columnas el lienzo se estira; hubo que fijar la fila (`align-content: start`).
+5. **`medir-arranque.mjs`:** falta `clasifica: { evento: "clasifica-listo", gancho: "__clasifica" }`.
+6. **Sin vista 3D:** `crearRevisor` cuenta `vistas` 0; la suite pide solo `campos ≥ 1` y 0 fallas.

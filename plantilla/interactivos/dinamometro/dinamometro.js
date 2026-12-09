@@ -25,6 +25,9 @@ import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
 import { campoRespuesta } from "../kit/respuesta.js";
 import { crearResorte } from "../kit/movimiento.js";
+import { instalarAvisos, reportar } from "../kit/aviso-error.js";
+import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+instalarAvisos("dinamometro");
 
 const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -609,6 +612,11 @@ function zonaLibre() {
 
 // ---------------------------------------------------------------- la lupa del brazo de 10 g (en la vista de la balanza)
 const LUPA_EL = document.createElement("canvas");
+// vigías (kit/lienzo-seguro.js): la lupa de la balanza es un dibujo sobre fondo claro y la vista 3D siempre tiene la mesa; si alguna
+// queda en negro o vacía, se avisa en pantalla (una vez)
+const vigia = vigilarNegro({ nombre: "la lupa de la balanza", lienzo: () => LUPA_EL,
+  debeVerse: () => !LUPA_EL.hidden && LUPA_EL.getBoundingClientRect().width > 0, detalle: () => `lado ${LUPA_EL.width}×${LUPA_EL.height}` });
+const vista3d = vigilarVista3d({ nombre: "la vista 3D de el dinamómetro", lienzo: () => renderer.domElement, debeVerse: () => $("cargando").hidden });
 LUPA_EL.id = "lupa"; LUPA_EL.className = "lupa"; LUPA_EL.hidden = true; LUPA_EL.tabIndex = 0;
 LUPA_EL.setAttribute("aria-label", "Lupa del brazo de adelante de la balanza: cada raya es 0.1 g. Arrastra de lado para mover la pesita fina; con las flechas ← → se mueve 0.1 g");
 const tinta = "#1c2333", metal = "#d9d7d0", coral = "#d9694f";
@@ -884,10 +892,11 @@ function cuadro(t) {
   uAtenuar.value = RES?.actual() && E.modo === "normal" ? 1 : 0;
   const lupa = vistaNormal === "balanza" && !REC.activo && E.modo === "normal";
   if (LUPA_EL.hidden === lupa) { LUPA_EL.hidden = !lupa; $("escena").classList.toggle("con-lupa", lupa); }
-  if (lupa) pintarLupa();
+  if (lupa) { try { pintarLupa(); } catch (err) { reportar(err, "pintar la lupa"); } vigia(); }
   camara.updateMatrixWorld();
   uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
   renderer.render(escena, camara);
+  vista3d(t);
   SENAL?.colocar();
   RES?.colocar();
   colocarRotulos(t);
@@ -939,8 +948,7 @@ function iniciar() {
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
 }
-function registrarError(err) { (window.__errores ||= []).push(String(err?.message || err)); console.error(err); }
-addEventListener("error", (e) => registrarError(e.error || e.message));
+function registrarError(err) { reportar(err, "dinamometro"); }      // aviso en pantalla, una vez por error (kit/aviso-error.js)
 
 // botones
 $("empezar").addEventListener("click", iniciar);
@@ -977,6 +985,8 @@ new MutationObserver(() => mostrarCampoReto()).observe($("reto-reloj"), { attrib
 
 // solo para capturas y pruebas automáticas
 window.__dinamometro = {
+  sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
+  campoDebe: () => vigia.debe(),
   E, OB, DISCO, FIEL, estado, empezarDe, ponerEn, aMesa, todoAMesa, moverCero, jalar, soltarJalon, moverPesa, responder,
   abrirGuia, abrirTabla, abrirCajon, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: L?.guiame.length, id: L?.guiame[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),

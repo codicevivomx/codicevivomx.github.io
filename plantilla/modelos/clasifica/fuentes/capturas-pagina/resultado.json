@@ -1,0 +1,469 @@
+[
+ {
+  "prueba": "la página trae copias idénticas de los datos y la portada",
+  "ok": true,
+  "malas": []
+ },
+ {
+  "prueba": "arranca desde la portada",
+  "ok": true
+ },
+ {
+  "prueba": "el kit entiende todo el archivo de datos (12 pasos, 1 reto, 3 errores)",
+  "ok": true,
+  "faltan": [],
+  "sinEntender": []
+ },
+ {
+  "prueba": "bienvenida de 3 tarjetas",
+  "ok": true
+ },
+ {
+  "prueba": "las 12 tarjetas pintadas cargan (360 px) en 3 columnas",
+  "ok": true
+ },
+ {
+  "prueba": "la tarjeta de la euglena existe (llega con el caso difícil)",
+  "ok": true
+ },
+ {
+  "prueba": "las pestañas cambian de vista y el botón principal también",
+  "ok": true
+ },
+ {
+  "prueba": "nada se sale de lado a 390",
+  "ok": true
+ },
+ {
+  "prueba": "tocar una tarjeta abre su ficha con la tarjeta pintada",
+  "ok": true
+ },
+ {
+  "prueba": "«Observar con zoom» abre la foto real en el visor de mosaicos (dentro de la página)",
+  "ok": true,
+  "v": {
+   "listo": true,
+   "zoom": 1,
+   "max": 5.516176470588235,
+   "dir": "fotos/mosaicos/moho",
+   "w": 3751,
+   "h": 2150
+  },
+  "marco": {
+   "w": 340,
+   "h": 195
+  }
+ },
+ {
+  "prueba": "la foto real no queda en negro",
+  "ok": true,
+  "revisiones": 1,
+  "campos": 1,
+  "vistas": 0,
+  "fallas": []
+ },
+ {
+  "prueba": "con + se acerca (zoom > 1)",
+  "ok": true,
+  "zoom": 4
+ },
+ {
+  "prueba": "una opción equivocada avisa y no se cuenta como hecha; la correcta queda marcada",
+  "ok": true,
+  "fichas": 6
+ },
+ {
+  "prueba": "la tarjeta contestada muestra con qué se nutre y se reproduce",
+  "ok": true
+ },
+ {
+  "prueba": "las 13 fotos reales cargan y ninguna queda en negro",
+  "ok": true,
+  "malas": [],
+  "revisiones": 14,
+  "campos": 14,
+  "vistas": 0,
+  "fallas": []
+ },
+ {
+  "prueba": "360: la ficha con la foto cabe a lo ancho",
+  "ok": true
+ },
+ {
+  "prueba": "con toques: 3 criterios y los 12 en su grupo, todos cumplen",
+  "ok": true,
+  "s": [
+   12,
+   0
+  ]
+ },
+ {
+  "prueba": "arrastrar una tarjeta de la fila a un grupo la pone ahí",
+  "ok": true,
+  "lugar": 1
+ },
+ {
+  "prueba": "deslizar de lado la fila no mueve tarjetas",
+  "ok": true
+ },
+ {
+  "prueba": "«+ Otro grupo» agrega un cuarto grupo",
+  "ok": true
+ },
+ {
+  "prueba": "por el aspecto: la levadura (parece una planta) en «hace su alimento con luz»: aviso, tarjeta volteada y se cuenta",
+  "ok": true,
+  "a": "La tarjeta queda marcada «no cumple el criterio» y se voltea: muestra la estructura que la distingue (el moho y la levadura no tienen clorofila: absorben su alimento)."
+ },
+ {
+  "prueba": "fuera del criterio: la hormiga en el grupo de la luz: aviso con el motivo y se cuenta",
+  "ok": true,
+  "a": "La tarjeta queda marcada «no cumple el criterio» con el motivo (cómo se nutre o cómo se reproduce de verdad)."
+ },
+ {
+  "prueba": "forzar el caso difícil: la euglena en «hace su alimento con luz»: aviso y se cuenta",
+  "ok": true,
+  "a": "La euglena queda marcada «no cumple el criterio» hasta que se ajusta el criterio o se deja aparte."
+ },
+ {
+  "prueba": "en «No cabe en ningún grupo» la euglena queda bien",
+  "ok": true
+ },
+ {
+  "prueba": "o en un grupo con «hace su alimento y también come»",
+  "ok": true
+ },
+ {
+  "prueba": "cada error contó una vez",
+  "ok": true,
+  "por_aspecto": 1,
+  "fuera_criterio": 1,
+  "forzar_caso": 1
+ },
+ {
+  "prueba": "unir dos tarjetas hace una rama",
+  "ok": true
+ },
+ {
+  "prueba": "«Separar» deshace la rama",
+  "ok": true
+ },
+ {
+  "prueba": "árbol completo: «Comparar» se habilita",
+  "ok": true
+ },
+ {
+  "prueba": "comparar marca ✓/✗ por pariente más cercano y explica los errores",
+  "ok": true,
+  "n": 7
+ },
+ {
+  "prueba": "se puede ver el árbol de consulta con sus grupos y la fuente",
+  "ok": true
+ },
+ {
+  "prueba": "el árbol igual al de consulta: 12 de 12",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 1 «observar» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 2 «marcar_levadura» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 3 «marcar_nopal» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 4 «marcar_hormiga» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 5 «criterio» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 6 «agrupar» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 7 «predecir» — sin pieza que señalar, texto completo, opciones a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 8 «unir» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 9 «completar» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 10 «comparar» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 11 «caso» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: llega la euglena con aviso",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 12 «limites» — sin pieza que señalar, texto completo, opciones a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "390: una respuesta equivocada en «límites» da una pista y no avanza",
+  "ok": true,
+  "nota": "No exactamente: la euglena no está mal estudiada ni es cosa del color; es que ningún criterio la describe completa."
+ },
+ {
+  "prueba": "390: Guíame completa con toques reales (12 pasos, árbol 12 de 12, sin errores)",
+  "ok": true,
+  "g": {
+   "activa": true,
+   "paso": 12,
+   "de": 12,
+   "id": null,
+   "control": null
+  },
+  "err": {
+   "por_aspecto": 0,
+   "fuera_criterio": 0,
+   "forzar_caso": 0
+  },
+  "aciertos": 12
+ },
+ {
+  "prueba": "blindaje 390 × 844 @3: en todo el Guíame la foto real no queda en negro y no sale ningún aviso de error",
+  "ok": true,
+  "revisiones": 12,
+  "campos": 2,
+  "vistas": 0,
+  "fallas": []
+ },
+ {
+  "prueba": "Guíame cuenta los 12 pasos y anota la predicción y el árbol en la evidencia",
+  "ok": true,
+  "pasos": 12,
+  "pred": [
+   {
+    "dijo": "animales",
+    "acerto": true
+   }
+  ],
+  "arbol": [
+   {
+    "aciertos": 12,
+    "prediccion": "animales"
+   }
+  ]
+ },
+ {
+  "prueba": "360: paso 1 «observar» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 2 «marcar_levadura» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 3 «marcar_nopal» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 4 «marcar_hormiga» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 5 «criterio» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 6 «agrupar» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 7 «predecir» — sin pieza que señalar, texto completo, opciones a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 8 «unir» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 9 «completar» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 10 «comparar» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 11 «caso» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: llega la euglena con aviso",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 12 «limites» — sin pieza que señalar, texto completo, opciones a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "360: una respuesta equivocada en «límites» da una pista y no avanza",
+  "ok": true,
+  "nota": "No exactamente: la euglena no está mal estudiada ni es cosa del color; es que ningún criterio la describe completa."
+ },
+ {
+  "prueba": "360: Guíame completa con toques reales (12 pasos, árbol 12 de 12, sin errores)",
+  "ok": true,
+  "g": {
+   "activa": true,
+   "paso": 12,
+   "de": 12,
+   "id": null,
+   "control": null
+  },
+  "err": {
+   "por_aspecto": 0,
+   "fuera_criterio": 0,
+   "forzar_caso": 0
+  },
+  "aciertos": 12
+ },
+ {
+  "prueba": "412: paso 1 «observar» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 2 «marcar_levadura» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 3 «marcar_nopal» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 4 «marcar_hormiga» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 5 «criterio» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 6 «agrupar» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 7 «predecir» — sin pieza que señalar, texto completo, opciones a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 8 «unir» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 9 «completar» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 10 «comparar» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 11 «caso» — flecha y contorno visibles, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: llega la euglena con aviso",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 12 «limites» — sin pieza que señalar, texto completo, opciones a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "412: una respuesta equivocada en «límites» da una pista y no avanza",
+  "ok": true,
+  "nota": "No exactamente: la euglena no está mal estudiada ni es cosa del color; es que ningún criterio la describe completa."
+ },
+ {
+  "prueba": "412: Guíame completa con toques reales (12 pasos, árbol 12 de 12, sin errores)",
+  "ok": true,
+  "g": {
+   "activa": true,
+   "paso": 12,
+   "de": 12,
+   "id": null,
+   "control": null
+  },
+  "err": {
+   "por_aspecto": 0,
+   "fuera_criterio": 0,
+   "forzar_caso": 0
+  },
+  "aciertos": 12
+ },
+ {
+  "prueba": "examen: todas bien (10 de secundaria)",
+  "ok": true,
+  "ex": {
+   "bien": 10,
+   "de": 10
+  }
+ },
+ {
+  "prueba": "el reto arranca en «Grupos» con todo en la mesa y el reloj",
+  "ok": true
+ },
+ {
+  "prueba": "reto «los doce y su árbol»: agrupar, armar y comparar: logrado",
+  "ok": true,
+  "r": [
+   {
+    "ok": true,
+    "ms": 57694,
+    "motivo": "logrado",
+    "reto": "doce"
+   }
+  ]
+ },
+ {
+  "prueba": "resumen de la sesión con fichas, predicción y árbol",
+  "ok": true,
+  "txt": "Tiempo de la sesión1 minPasos de Guíame completados0Agrupar solo por el aspecto0Poner una tarjeta en un grupo que no cumple0Forzar un caso difícil en un grupo0Preguntas contestadas bien10 de 10Último examen (10 preguntas)10 de 10Retos: intentos / logrados1 / 1Mejor tiempo del reto0:58Organismos observados con zoom0Preguntas de las fichas: bien / intentos—Predicción de los hongos—Árbol: parientes bien (último)12 de 12"
+ },
+ {
+  "prueba": "compu: el marco de la foto toma su forma (sin franjas negras)",
+  "ok": true,
+  "w": 440,
+  "h": 294,
+  "foto": 1.498,
+  "marco": 1.497
+ },
+ {
+  "prueba": "compu: con el mouse se arrastra una tarjeta a un grupo",
+  "ok": true
+ },
+ {
+  "prueba": "compu: la tarjeta de Guíame no tapa la mesa",
+  "ok": true
+ },
+ {
+  "prueba": "el botón de sonido lo prende",
+  "ok": true
+ },
+ {
+  "prueba": "consola limpia",
+  "ok": true,
+  "n": 0
+ }
+]

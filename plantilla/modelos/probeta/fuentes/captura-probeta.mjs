@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
+import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const PAGINA = join(AQUI, "..", "..", "..", "interactivos", "probeta");
@@ -256,7 +257,11 @@ if (va("errores")) {
 
 // ---------------------------------------------------------------- Guíame completa, con la mano (prueba del alumno nuevo)
 // En cada paso: la flecha del kit (o el gotero del dibujo) se ve y no la tapa la tarjeta; el texto del paso no se corta.
-async function revisarPaso(n, ancho) {
+// blindaje (kit-instrumentos/fuentes/blindaje.mjs): en la pasada de 390 × 844 @3, cada paso revisa que la vista 3D no
+// quedó vacía, que #campo no quedó en negro y que no salió ningún aviso de error en pantalla
+let REV = null;
+async function revisarPaso(...a) { const r = await revisarPaso0(...a); if (REV) await REV.revisar(`paso ${a[0]}`); return r; }
+async function revisarPaso0(n, ancho) {
   const g = await T("guia()");
   const v = JSON.parse(await evalua(`JSON.stringify((() => {
     const t = document.getElementById("paso-texto"), card = document.getElementById("pasos").getBoundingClientRect();
@@ -275,6 +280,11 @@ async function revisarPaso(n, ancho) {
 }
 async function hastaQue(cond, ms = 15000) { for (let t = 0; t < ms; t += 100) { if (await cond()) return true; await w(100); } return false; }
 async function guiaCompleta(ancho, alto) {
+  REV = ancho === 390 ? crearRevisor({ cdp, evalua, gancho: "__probeta", campos: ["#campo"] }) : null;
+  await guiaCompleta0(ancho, alto);
+  if (REV) { const r = REV.resumen(); anota("blindaje 390 × 844 @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error", r.fallas.length === 0 && r.vistas >= 10 && r.campos >= 1, r); REV = null; }
+}
+async function guiaCompleta0(ancho, alto) {
   await abrir(ancho, alto, true);
   await evalua("document.getElementById('b-guia').click()"); await w(1400);
   const paso = async () => (await T("guia()")).id;
