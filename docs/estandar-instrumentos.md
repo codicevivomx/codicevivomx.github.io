@@ -91,7 +91,8 @@ elegir una respuesta llevan sus botones en la tarjeta del paso: esos sí se nomb
 ## 7. Niveles
 - Secundaria / prepa / examen: mismo instrumento, más profundidad (ej. medir, aceite de inmersión).
 - El nivel llega por la dirección: `?nivel=prepa` o `?nivel=examen` (`kit/datos.js`, `nivelDeLaPagina`); sin nada,
-  secundaria. Cada nivel incluye las preguntas y los retos de los de abajo. Selector a la vista: por decidir.
+  secundaria. Cada nivel incluye las preguntas y los retos de los de abajo. **Sin selector a la vista** (decisión de Gato, 9 dic): el nivel
+  lo pone el enlace de la ficha docente. Lista de enlaces por instrumento en `docs/carriles/B.md`.
 
 ## 8. Para todos
 - Controles alternativos que funcionen con dedo, mouse (arrastre y rueda) y teclado.
@@ -174,6 +175,10 @@ Todos los modelos se ven hechos por la misma mano. La referencia es el **microsc
 - El **3D en vivo** de la página usa `kit/npr.js`: 3 tonos sin textura, igual para todos. Ahí el acabado lo dan la
   geometría chica, los cantos gastados, los grabados y el contorno. No se le pone textura a un solo instrumento: si
   se quiere grano en vivo, se cambia `npr.js` para todos (decisión de Gato).
+- **Grano en vivo, a prueba** (9 dic): solo en el estereoscópico y solo con `?grano=1` (`usarGrano()` de `npr.js`,
+  variante `GRANO` del sombreador: manchas suaves y orilla de pincel en lo mate, ruido por código, sin texturas; no
+  toca el contorno ni el metal). Sin el parámetro el sombreador es el de siempre. Se queda o se quita según lo que
+  Gato vea en su cel.
 
 **Lo que debe tener todo modelo:**
 1. **Materiales `cv_*`**: cada material del `.glb` lleva extras `cv_tipo`, `cv_hex` y `cv_gris`, y sale de la paleta

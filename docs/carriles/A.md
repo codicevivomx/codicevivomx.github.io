@@ -5,7 +5,7 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `demo/microscopio`
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-infografias`
 - **Archivos que posee:** `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001
-- **Encargo actual:** Acabado común y auditoría contra el estándar ✔ (9 dic, ver notas abajo). Antes: Blindaje en celular ✔ (8–9 dic). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
+- **Encargo actual:** Grano en vivo a prueba (`estereoscopio/?grano=1`) y nivel por enlace ✔ (9 dic, ver notas abajo). Antes: Acabado común y auditoría contra el estándar ✔ (9 dic, ver notas abajo). Antes: Blindaje en celular ✔ (8–9 dic). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
 - **Estado:** kit v3 en `plantilla/interactivos/kit/`: cámara que no se pierde (`camara.js`), flecha sobre la pieza (`senal.js`), recorrido inicial (`bienvenida.js`), sonidos reales CC0 (`sonidos/`), estilo A público (B con `?estilo=b`), botones con texto. Pasos de Guíame de los 4 instrumentos reescritos con palabras del objeto. Estereoscópico: oculares con el 3D abajo y fotos reales explorables. Receta y «prueba del alumno nuevo» en el estándar
 - **Pruebas (8 dic):** microscopio, estereoscópico, balanza, termómetro, `probar-kit.mjs`, `probar-camara.mjs`, `probar-cerca.mjs` y `probar-sonido.mjs` (un navegador por instrumento, puerto 8011)
 - **Aviso al carril C:** A cambió los textos de Guíame en `balanza.json` y `termometro.json` (página y `datos-instrumentos/`, idénticos), agregó el kit v3 a `balanza.js` y `termometro.js` (cámara, flecha, bienvenida, sonidos; tocar los brazos o el termómetro abre la lectura de cerca) y subió el tope de tiempo por cuadro del termómetro de 50 a 100 ms. Las 21 piezas restantes deben pasar la «prueba del alumno nuevo»
@@ -13,6 +13,25 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Pedido al carril B:** cambiar en `plantilla/biblioteca/direcciones/giro.js` el import a `../../interactivos/kit/npr.js`; luego se borra el reenvío `microscopio-demo/npr.js` (la línea de `tema.css` de `respaldo-oscuro/index.html` ya la cambió A, con OK de Gato)
 - **Pedido al carril C (kit v2):** ✔ `acido_neto_mol_L` ya está en `sustancias.json` y `mezcla.js` lo usa (8 dic); falta en amoniaco, leche y refresco (sin él cuentan como fuertes). La balanza puede pasar a `L.guiame`, `vigilarErrores`, `responder` de Guíame y `retos` + `revisar` (receta en el estándar, «Kit v2»)
 - **Pedido al carril C (antes):** 30 de 73 pasos están en texto libre y el kit no los evalúa (lista: `leerDatos(d).sinEntender`); volverlos variables o escribirlos con la gramática de `docs/estandar-instrumentos.md` («Condiciones que entiende el kit»)
+
+## Notas para retomar — A (grano en vivo a prueba y nivel por enlace, 9 dic)
+
+- **Grano en vivo, solo de prueba:** `estereoscopio/?grano=1`. `kit/npr.js` tiene `usarGrano()` y la variante `GRANO` del
+  sombreador (ruido por código en el espacio del objeto, en metros: manchas de dos tamaños, orilla de pincel en el
+  paso de tono y grano fino que se apaga de lejos; `PAPEL` da la fuerza por color). No toca el contorno (es otro
+  material) ni el metal. Sin el parámetro no hay `defines` ni uniformes nuevos: el sombreador es el de siempre.
+- **Medidas** (`modelos/estereoscopio/fuentes/medir-grano.mjs`, 390×844 DPR 3, lienzo 780×1688 porque la página topa
+  el DPR en 2; un Chrome nuevo por caso, 2 vueltas):
+  - GPU de la PC, CPU ×4, girando: 179 cps sin grano y 179 con grano (topa en el refresco de la pantalla); 5.9–6.3 ms
+    por cuadro dibujado y leído en los dos.
+  - GPU por software (peor caso): 49–51 ms por cuadro sin grano, 83–84 con grano (**+67 %**).
+  - Memoria de JS: 4.5 MB en los dos. El grano no carga texturas ni búferes: memoria de GPU igual.
+  - **Sin medir:** un cel real. La PC no distingue; el dato que decide es el del Motorola de Gato.
+- **Si se queda:** llamar `usarGrano()` en los demás instrumentos antes de crear materiales y repetir la medida. **Si
+  no:** quitar `usarGrano`, `PAPEL` y los bloques `#ifdef GRANO` de `npr.js` y las 2 líneas de `estereo.js`.
+- **Nivel:** sin selector a la vista (decisión de Gato). Enlaces por instrumento y nivel anotados en
+  `docs/carriles/B.md` (sección del 9 dic); `?nivel` comprobado en los 6 instrumentos del kit (18 casos, sin avisos).
+  El microscopio no lee `?nivel`.
 
 ## Notas para retomar — A (acabado común y auditoría, 9 dic)
 

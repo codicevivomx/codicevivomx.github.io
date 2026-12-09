@@ -11,7 +11,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF } from "../kit/npr.js";
+import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, usarGrano } from "../kit/npr.js";
 import { sonar, alternarSonido, sonidoActivo, vibrar, luzLED } from "../kit/sonido.js";
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
@@ -32,6 +32,8 @@ const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 const suave = (k) => k * k * (3 - 2 * k);
 const CAPTURA = new URLSearchParams(location.search).get("captura");
+// prueba (decisión de Gato, 9 dic): grano pintado en el 3D en vivo, solo aquí y solo con ?grano=1; sin el parámetro todo queda igual
+if (new URLSearchParams(location.search).get("grano") === "1") usarGrano();
 const modeloPrevio = fetch("estereoscopio.glb").then((r) => { if (!r.ok) throw new Error("modelo"); return r.arrayBuffer(); });
 const datosPrevios = cargarDatos("estereoscopio.json");
 

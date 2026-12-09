@@ -419,3 +419,29 @@ Regla nueva de Gato: **una pieza puede ser principal de dos contenidos si atiend
 - **Estereoscópico:** honestamente es una pieza de apoyo. Hoy es principal en bio-8 sin ningún proceso. Propuesta (no aplicada, la decide Gato): que pase a apoyo en bio-8 y se agregue como apoyo en bio-5, proceso 1. La alternativa es compararlo con *Micrographia* para bio-8, proceso 1.
 - **Sin cambios en datos:** no se tocaron el catálogo ni el currículo.
 
+
+## Enlaces por nivel para las fichas docentes (9 dic, anotado por A por encargo de Gato)
+
+Decisión de Gato: **el selector de nivel no va a la vista**. El nivel se pone por enlace (`?nivel=...`), así que la
+ficha docente es la que lleva al grupo al nivel correcto. Pendiente para B: poner estos enlaces en cada ficha.
+
+- Sin parámetro (o con `?nivel=secundaria`) abre en secundaria. Cada nivel incluye las preguntas y los retos de los
+  de abajo. Un valor desconocido cae en secundaria.
+- Lo que cambia hoy es «Ponte a prueba» (número de preguntas, abajo) y los retos de ese nivel; el instrumento y el
+  «Guíame» son los mismos.
+- Comprobado el 9 dic en `demo/microscopio` a 390×844, sin avisos de error en ninguno de los 18 casos.
+
+Base: `https://codicevivomx.github.io/plantilla/interactivos/`
+
+| Instrumento | Secundaria | Prepa | Examen | Preguntas (sec / prepa / examen) |
+|---|---|---|---|---|
+| Estereoscópico | `estereoscopio/` | `estereoscopio/?nivel=prepa` | `estereoscopio/?nivel=examen` | 5 / 6 / 7 |
+| Balanza granataria | `balanza/` | `balanza/?nivel=prepa` | `balanza/?nivel=examen` | 6 / 7 / 9 |
+| Termómetro | `termometro/` | `termometro/?nivel=prepa` | `termometro/?nivel=examen` | 6 / 7 / 8 |
+| Probeta | `probeta/` | `probeta/?nivel=prepa` | `probeta/?nivel=examen` | 7 / 9 / 11 |
+| Tiras de pH | `ph/` | `ph/?nivel=prepa` | `ph/?nivel=examen` | 8 / 10 / 12 |
+| Dinamómetro | `dinamometro/` | `dinamometro/?nivel=prepa` | `dinamometro/?nivel=examen` | 8 / 9 / 10 |
+| Microscopio | `microscopio-demo/` | no tiene | no tiene | un solo nivel |
+
+- El **microscopio** no lee `?nivel` (no usa `kit/datos.js`): un solo enlace. Si se le pone el parámetro, no pasa nada.
+- Si la ficha ya lleva otro parámetro, se suman con `&` (ej. `?nivel=prepa&otro=1`).
