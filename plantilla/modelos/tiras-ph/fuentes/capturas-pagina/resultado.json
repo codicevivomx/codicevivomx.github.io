@@ -1,0 +1,584 @@
+[
+ {
+  "prueba": "la página trae copias idénticas de los datos, la portada y los 2 .glb",
+  "ok": true,
+  "malas": []
+ },
+ {
+  "prueba": "arranca desde la portada",
+  "ok": true
+ },
+ {
+  "prueba": "el kit entiende todo el archivo de datos",
+  "ok": true,
+  "faltan": [],
+  "sinEntender": []
+ },
+ {
+  "prueba": "pH de los frascos",
+  "ok": true,
+  "v": 2.9000000000000004,
+  "l": 2.2,
+  "a": 7,
+  "j": 9.999999999999996,
+  "b": 8.339794548028767
+ },
+ {
+  "prueba": "medidas",
+  "ok": true,
+  "TIRA_LARGO": 0.06999633739835,
+  "ZONA_LARGO": 0.014997253192740007,
+  "vaso": 14.801139094061286,
+  "frasco": 35.34058485929505
+ },
+ {
+  "prueba": "abre sin la bienvenida encima (captura)",
+  "ok": true
+ },
+ {
+  "prueba": "tocar el envase saca una tira seca al azulejo",
+  "ok": true
+ },
+ {
+  "prueba": "tocar el frasco saca su gotero sobre la tira",
+  "ok": true
+ },
+ {
+  "prueba": "tocar el gotero deja caer UNA gota en la zona",
+  "ok": true,
+  "gotas": 1
+ },
+ {
+  "prueba": "tocar el frasco otra vez regresa el gotero, limpio",
+  "ok": true
+ },
+ {
+  "prueba": "tocar la tira abre la carta de cerca",
+  "ok": true
+ },
+ {
+  "prueba": "arrastrar la tira la deja junto al 3 de la carta",
+  "ok": true
+ },
+ {
+  "prueba": "«Ácido» anota el vinagre con pH 3 en la tabla",
+  "ok": true
+ },
+ {
+  "prueba": "arrastrar la tira al bote la tira",
+  "ok": true
+ },
+ {
+  "prueba": "con el envase abierto se saca otra tira",
+  "ok": true
+ },
+ {
+  "prueba": "tocar la tapa roja cierra el envase",
+  "ok": true,
+  "pt": {
+   "x": 363,
+   "y": 471
+  }
+ },
+ {
+  "prueba": "sin tira, el gotero sale sobre el vaso chico",
+  "ok": true
+ },
+ {
+  "prueba": "10 toques: 10 gotas de vinagre en el vaso",
+  "ok": true,
+  "n": 10
+ },
+ {
+  "prueba": "sostener el gotero de bicarbonato: gotas seguidas y burbujas",
+  "ok": true,
+  "nb": 7,
+  "burbujas": 0.00001724047571912821
+ },
+ {
+  "prueba": "la pipeta toma del vaso y pone una gota en la tira",
+  "ok": true,
+  "tira_de": "mezcla"
+ },
+ {
+  "prueba": "a 360: el limón se mide con toques y queda en la tabla",
+  "ok": true
+ },
+ {
+  "prueba": "chorro: 5 gotas empapan la tira, escurre y se cuenta",
+  "ok": true,
+  "aviso": "¡Chorro! La tira se empapó y el color se corrió por el papel: ya no se puede leer. Un solo toque al gotero es una gota."
+ },
+ {
+  "prueba": "sumergir: meter la tira al limón lo contamina y se cuenta (solo sumergir)",
+  "ok": true,
+  "aviso": "¡Metiste la tira al frasco! El tinte se soltó y el líquido quedó pintado: ese frasco ya no sirve. Pide frascos nuevos en «Material»."
+ },
+ {
+  "prueba": "dedos: agarrar la tira por la zona deja mancha y se cuenta",
+  "ok": true,
+  "aviso": "Tocaste con el dedo la punta que se moja: quedó una mancha naranja. Esa tira ya no sirve; tómala de la punta seca."
+ },
+ {
+  "prueba": "con la tira mojada de vinagre, el gotero de agua sale sobre el vaso (no sobre la tira)",
+  "ok": true
+ },
+ {
+  "prueba": "reusar: otra gota en la tira usada mezcla colores y se cuenta",
+  "ok": true,
+  "aviso": "Esa tira ya tenía otra sustancia: los dos colores se mezclaron y no coinciden con ningún campo. Tírala al bote y usa una nueva."
+ },
+ {
+  "prueba": "tocar con la punta: arrastrar el gotero hacia abajo toca la tira y se cuenta",
+  "ok": true
+ },
+ {
+  "prueba": "…y al regresarlo, el frasco de bicarbonato queda contaminado",
+  "ok": true
+ },
+ {
+  "prueba": "gotero cambiado: el gotero del limón en el frasco de agua se cuenta y contamina el agua",
+  "ok": true,
+  "aviso": "Ese gotero no es de ese frasco: las dos sustancias se mezclaron y ese frasco ya marca otro pH. Cada gotero a su frasco."
+ },
+ {
+  "prueba": "color equivocado: junto al 10 no se anota; la tira queda junto al 10 y junto al 3",
+  "ok": true,
+  "fantasma": 3
+ },
+ {
+  "prueba": "clasificar mal: el 3 como básico no se anota y la escala se ilumina",
+  "ok": true
+ },
+ {
+  "prueba": "…corregido: el 3 como ácido sí se anota",
+  "ok": true
+ },
+ {
+  "prueba": "leer tarde: después de 30 s no se anota y se cuenta",
+  "ok": true,
+  "aviso": "Pasaron más de 30 segundos: el color se deslavó y se corrió. Esa lectura no vale: usa una tira nueva y compara enseguida."
+ },
+ {
+  "prueba": "cada error contó una vez",
+  "ok": true,
+  "sumergir": 1,
+  "reusar": 1,
+  "chorro": 1,
+  "dedos": 1,
+  "tocar_con_la_punta": 1,
+  "gotero_cambiado": 1,
+  "leer_tarde": 1,
+  "color_equivocado": 1,
+  "clasificar_mal": 1
+ },
+ {
+  "prueba": "412: paso 1 «tira_nueva» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 2 «sacar_gotero» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 3 «una_gota» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 4 «regresar» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 5 «comparar» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 6 «anotar» — de cerca, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 7 «tirar» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 8 «jabon» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 9 «jabon_anotar» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 10 «tirar2» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 11 «vinagre_al_vaso» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 12 «bicarbonato_al_vaso» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 13 «medir_vaso» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 14 «leer_vaso» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 15 «hasta_7» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: neutralizar: la tira del vaso llega a 7",
+  "ok": true,
+  "lecturas": [
+   6,
+   6,
+   6,
+   7
+  ],
+  "bic": 48
+ },
+ {
+  "prueba": "412: paso 16 «limpiar» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: Guíame completa con toques reales (16 pasos, sin errores)",
+  "ok": false,
+  "g": {
+   "activa": true,
+   "paso": 16,
+   "de": 16,
+   "id": null,
+   "control": null
+  },
+  "err": {
+   "sumergir": 0,
+   "reusar": 0,
+   "chorro": 0,
+   "dedos": 0,
+   "tocar_con_la_punta": 0,
+   "gotero_cambiado": 0,
+   "leer_tarde": 0,
+   "color_equivocado": 0,
+   "clasificar_mal": 0
+  }
+ },
+ {
+  "prueba": "Guíame cuenta los 16 pasos en la evidencia",
+  "ok": true,
+  "pasos": 16
+ },
+ {
+  "prueba": "360: paso 1 «tira_nueva» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 2 «sacar_gotero» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 3 «una_gota» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 4 «regresar» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 5 «comparar» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 6 «anotar» — de cerca, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 7 «tirar» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 8 «jabon» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 9 «jabon_anotar» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 10 «tirar2» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 11 «vinagre_al_vaso» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 12 «bicarbonato_al_vaso» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 13 «medir_vaso» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 14 «leer_vaso» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 15 «hasta_7» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: neutralizar: la tira del vaso llega a 7",
+  "ok": true,
+  "lecturas": [
+   6,
+   6,
+   6,
+   7
+  ],
+  "bic": 48
+ },
+ {
+  "prueba": "360: paso 16 «limpiar» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: Guíame completa con toques reales (16 pasos, sin errores)",
+  "ok": false,
+  "g": {
+   "activa": true,
+   "paso": 16,
+   "de": 16,
+   "id": null,
+   "control": null
+  },
+  "err": {
+   "sumergir": 0,
+   "reusar": 0,
+   "chorro": 0,
+   "dedos": 0,
+   "tocar_con_la_punta": 0,
+   "gotero_cambiado": 0,
+   "leer_tarde": 0,
+   "color_equivocado": 0,
+   "clasificar_mal": 0
+  }
+ },
+ {
+  "prueba": "390: paso 1 «tira_nueva» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 2 «sacar_gotero» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 3 «una_gota» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 4 «regresar» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 5 «comparar» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 6 «anotar» — de cerca, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 7 «tirar» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 8 «jabon» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 9 «jabon_anotar» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 10 «tirar2» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 11 «vinagre_al_vaso» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 12 «bicarbonato_al_vaso» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 13 «medir_vaso» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 14 «leer_vaso» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 15 «hasta_7» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: neutralizar: la tira del vaso llega a 7",
+  "ok": true,
+  "lecturas": [
+   6,
+   6,
+   6,
+   7
+  ],
+  "bic": 48
+ },
+ {
+  "prueba": "390: paso 16 «limpiar» — flecha visible y texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: Guíame completa con toques reales (16 pasos, sin errores)",
+  "ok": false,
+  "g": {
+   "activa": true,
+   "paso": 16,
+   "de": 16,
+   "id": null,
+   "control": null
+  },
+  "err": {
+   "sumergir": 0,
+   "reusar": 0,
+   "chorro": 0,
+   "dedos": 0,
+   "tocar_con_la_punta": 0,
+   "gotero_cambiado": 0,
+   "leer_tarde": 0,
+   "color_equivocado": 0,
+   "clasificar_mal": 0
+  }
+ },
+ {
+  "prueba": "teclado: → mueve la tira campo por campo (7 veces: junto al 7)",
+  "ok": true
+ },
+ {
+  "prueba": "el agua junto al 7, «Neutro»: se anota",
+  "ok": true
+ },
+ {
+  "prueba": "Material: «Tirar», «Tira nueva» y «Una gota de bicarbonato» (el gotero sale, gotea y regresa)",
+  "ok": true
+ },
+ {
+  "prueba": "la tabla trae agua 7 neutro y bicarbonato 8 básico; la escala los pone en su número",
+  "ok": true,
+  "filas": "Vinagre—— | Limón—— | Agua7neutro | Agua con jabón—— | Bicarbonato8básico | Vaso chico (mezcla)——"
+ },
+ {
+  "prueba": "Conocer: tocar un frasco abre su ficha (no saca el gotero)",
+  "ok": true,
+  "sel": "gotero_frasco"
+ },
+ {
+  "prueba": "recorrido de las 8 fichas",
+  "ok": true
+ },
+ {
+  "prueba": "examen: todas bien (8 de secundaria)",
+  "ok": true,
+  "ex": {
+   "bien": 8,
+   "de": 8
+  }
+ },
+ {
+  "prueba": "reto 1 (cinco) activo: frascos nuevos, sin tira",
+  "ok": true
+ },
+ {
+  "prueba": "reto «cinco»: las cinco con toques, una tira cada una, ordenadas: logrado",
+  "ok": true,
+  "r1": [
+   {
+    "ok": true,
+    "ms": 67859,
+    "motivo": "logrado",
+    "reto": "cinco"
+   }
+  ],
+  "med": 5,
+  "err": {
+   "sumergir": 0,
+   "reusar": 0,
+   "chorro": 0,
+   "dedos": 0,
+   "tocar_con_la_punta": 0,
+   "gotero_cambiado": 0,
+   "leer_tarde": 0,
+   "color_equivocado": 0,
+   "clasificar_mal": 0
+  }
+ },
+ {
+  "prueba": "al lograrlo, «Siguiente reto» lleva a «neutralizar»",
+  "ok": true
+ },
+ {
+  "prueba": "reto «neutralizar»: arranca con 10 gotas de vinagre en el vaso",
+  "ok": true
+ },
+ {
+  "prueba": "reto «neutralizar»: bicarbonato con el gotero, medir con la pipeta hasta 7: logrado",
+  "ok": true,
+  "lect": [
+   [
+    35,
+    6
+   ],
+   [
+    39,
+    6
+   ],
+   [
+    43,
+    7
+   ]
+  ],
+  "r2": {
+   "ok": true,
+   "ms": 79406,
+   "motivo": "logrado",
+   "reto": "neutralizar"
+  },
+  "tiras": 3
+ },
+ {
+  "prueba": "resumen de la sesión con retos y lecturas",
+  "ok": true,
+  "txt": "Tiempo de la sesión3 minPasos de Guíame completados0Meter la tira al frasco0Usar la misma tira dos veces0Chorro sobre la tira0Tocar la punta con el dedo0Tocar con la punta del gotero0Gotero en el frasco equivocado0Comparar tarde0Elegir otro color0Ácido, neutro o básico al revés0Preguntas contestadas bien8 de 8Último examen (8 preguntas)8 de 8Retos: intentos / logrados2 / 2Mejor tiempo del reto1:08Lecturas anotadas / bien al primer intento8 / 8"
+ },
+ {
+  "prueba": "compu: con el mouse se mide el limón (tira, gotero, carta y anotar)",
+  "ok": true
+ },
+ {
+  "prueba": "compu: la tarjeta de Guíame no tapa el envase",
+  "ok": true
+ },
+ {
+  "prueba": "consola limpia",
+  "ok": true,
+  "n": 0
+ }
+]

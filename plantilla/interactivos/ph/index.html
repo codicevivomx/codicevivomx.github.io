@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Medir el pH · demo · Códice Vivo</title>
+<meta name="description" content="Mide el pH de vinagre, limón, agua, agua con jabón y agua con bicarbonato con tiras indicadoras y gotero, y neutraliza el vinagre con bicarbonato hasta que la tira marque 7.">
+<!-- carcasa común de los instrumentos (kit): estilos del microscopio y tema; luego lo propio de la práctica -->
+<link rel="stylesheet" href="../kit/demo.css">
+<link rel="stylesheet" href="../kit/tema.css">
+<link rel="stylesheet" href="ph.css">
+<script src="../kit/tema.js"></script>
+<script type="importmap">
+{ "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }
+</script>
+<link rel="modulepreload" href="ph.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/three.module.min.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/three.core.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/utils/SkeletonUtils.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/controls/OrbitControls.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="../kit/npr.js">
+<link rel="modulepreload" href="../kit/sonido.js">
+<link rel="modulepreload" href="../kit/camara.js">
+<link rel="modulepreload" href="../kit/senal.js">
+<link rel="modulepreload" href="../kit/bienvenida.js">
+<link rel="modulepreload" href="../kit/datos.js">
+<link rel="modulepreload" href="../kit/condicion.js">
+<link rel="modulepreload" href="../kit/resaltado.js">
+<link rel="modulepreload" href="../kit/guiame.js">
+<link rel="modulepreload" href="../kit/prueba.js">
+<link rel="modulepreload" href="../kit/evidencia.js">
+<link rel="modulepreload" href="../kit/respuesta.js">
+<link rel="modulepreload" href="../kit/liquido.js">
+<link rel="modulepreload" href="../kit/mezcla.js">
+<link rel="modulepreload" href="quimica.js">
+<link rel="modulepreload" href="carta.js">
+</head>
+<body class="ph">
+<main id="app">
+
+  <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
+  <section id="portada" class="portada">
+    <img src="portada.webp" alt="Tira de papel indicador junto a la carta de colores del pH, del 1 al 14" width="720" height="900">
+    <div class="portada-texto">
+      <p class="sobre">Códice Vivo · demo</p>
+      <h1>Medir el pH</h1>
+      <p>Vinagre, limón, agua, jabón y bicarbonato: ¿cuáles son ácidos y cuáles básicos? Mídelos con tiras y gotero, sin probarlos, y neutraliza el vinagre hasta que la tira marque 7.</p>
+      <button id="empezar" class="boton principal" type="button">Empezar</button>
+      <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+    </div>
+  </section>
+
+  <section id="escena" class="escena" hidden>
+    <div id="lienzo" class="lienzo" aria-label="Mesa en 3D: atrás, cinco frascos gotero (vinagre, limón, agua, agua con jabón y bicarbonato); al frente, el azulejo blanco donde va la tira, el envase de tiras a la derecha, la carta de colores, el vaso chico con su gotero de plástico y el bote a la izquierda. Toca el envase para sacar una tira; toca un frasco para sacar su gotero; toca el gotero para dejar caer una gota; toca la tira para compararla con la carta; arrastra la tira al bote"></div>
+    <div id="rotulos" class="rotulos" aria-hidden="true"></div>
+    <header class="barra">
+      <h1>El pH</h1>
+      <p id="estado" class="estado" aria-live="polite">Sin tira</p>
+      <div class="barra-fila">
+        <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+        <button id="b-laminilla" class="laminilla-btn" type="button" aria-haspopup="dialog">Material</button>
+      </div>
+    </header>
+    <nav id="vistas" class="vistas" aria-label="Acercar a">
+      <button type="button" data-vista="completa" aria-pressed="true">Ver todo</button>
+      <button type="button" data-vista="frascos">Frascos</button>
+      <button type="button" data-vista="tira">Tira</button>
+    </nav>
+    <svg id="etiqueta-linea" class="etiqueta-linea" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg>
+    <p id="etiqueta" class="etiqueta" hidden aria-hidden="true"></p>
+    <p id="cargando" class="cargando">Cargando la mesa…</p>
+    <p id="pista" class="pista">Toca el envase para sacar una tira · toca un frasco para sacar su gotero · toca «Conocer» para saber qué es cada cosa</p>
+    <div class="zona-conocer">
+    <div id="conocer-banda" class="conocer-banda" hidden><span>Toca una pieza para conocerla</span>
+      <button id="b-recorrido" type="button" class="secundario">Conocer las piezas</button>
+      <button id="b-usar" type="button">Volver a Usar</button></div>
+    <article id="ficha" class="ficha" hidden aria-live="polite">
+      <nav id="recorrido" class="recorrido" hidden aria-label="Recorrido de las piezas">
+        <button id="rec-ant" type="button" aria-label="Pieza anterior">‹ Anterior</button>
+        <p id="rec-num" class="rec-num" aria-live="polite">1 de 8</p>
+        <button id="rec-sig" type="button" aria-label="Pieza siguiente">Siguiente ›</button>
+      </nav>
+      <h2 id="ficha-titulo"></h2>
+      <dl class="ficha-lineas">
+        <div><dt>Para qué sirve</dt><dd id="ficha-sirve"></dd></div>
+        <div><dt>Cómo se usa</dt><dd id="ficha-uso"></dd></div>
+        <div><dt>Error común</dt><dd id="ficha-error"></dd></div>
+      </dl>
+      <button id="ficha-cerrar" class="cerrar" type="button" aria-label="Cerrar ficha">×</button>
+    </article>
+    </div>
+    <p id="aviso" class="aviso" hidden role="alert"><span id="aviso-texto"></span><button id="aviso-cerrar" class="aviso-x" type="button" aria-label="Cerrar el aviso">×</button></p>
+    <section id="pasos" class="pasos" hidden aria-live="polite" aria-label="Guía paso a paso">
+      <p id="paso-num" class="paso-num">Paso 1 de 16</p>
+      <p id="paso-texto" class="paso-texto"></p>
+      <p id="paso-nota" class="paso-nota" role="alert"></p>
+      <div id="paso-acciones" class="paso-acciones" hidden></div>
+      <button id="pasos-barra" class="pasos-barra" type="button" aria-expanded="false" aria-controls="pasos-lista" aria-label="Ver los pasos">
+        <span class="pasos-riel"><span id="pasos-relleno" class="pasos-relleno"></span></span><span id="pasos-barra-txt" class="pasos-barra-txt">1/16</span>
+      </button>
+      <ol id="pasos-lista" class="pasos-lista"></ol>
+      <button id="pasos-min" class="pasos-min" type="button" aria-label="Minimizar la guía">–</button>
+      <button id="pasos-cerrar" class="cerrar" type="button" aria-label="Cerrar la guía">×</button>
+      <button id="pasos-pastilla" class="pasos-pastilla" type="button" aria-label="Abrir la guía">Paso 1</button>
+    </section>
+    <nav class="acciones" aria-label="Acciones">
+      <button id="b-guia" class="boton" type="button" aria-pressed="false">Guíame</button>
+      <button id="b-tabla" class="boton" type="button" aria-haspopup="dialog">Tabla</button>
+      <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una pieza muestra qué es">Conocer</button>
+      <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y retos">Ponte a prueba</button>
+      <button id="b-ocular" class="boton principal" type="button">Ver la carta</button>
+    </nav>
+  </section>
+
+  <!-- la carta de cerca: la tira junto a la carta de colores; abajo, ácido / neutro / básico -->
+  <section id="ocular" class="ocular t-carta" hidden aria-label="La tira junto a la carta de colores">
+    <div class="o-zona-campo">
+      <div class="campo t-campo">
+        <canvas id="campo" width="640" height="440" tabindex="0" aria-label="Carta de colores del pH en dos filas, del 1 al 7 y del 8 al 14, cada campo con su número; abajo, tu tira. Arrástrala junto al color que más se le parece, o toca un campo; con las flechas ← → se mueve un campo"></canvas>
+      </div>
+      <p id="ocular-info" class="solo-lector" aria-live="polite"></p>
+      <div class="o-fila" role="group" aria-label="Anotar: ¿es ácido, neutro o básico?">
+        <button class="o-btn o-anotar" type="button" data-clas="acido"><span>Ácido</span></button>
+        <button class="o-btn o-anotar" type="button" data-clas="neutro"><span>Neutro</span></button>
+        <button class="o-btn o-anotar" type="button" data-clas="basico"><span>Básico</span></button>
+      </div>
+    </div>
+    <div class="o-zona-mandos t-mandos">
+      <p id="ocular-pista" class="guia-texto" aria-live="polite"><span id="o-pista-guia"></span><span id="o-pista-nota" class="pista-nota" role="alert" hidden></span></p>
+      <p id="o-aviso" class="aviso o-aviso" hidden role="alert"></p>
+      <div class="o-barra">
+        <button id="o-volver" class="boton principal" type="button">Volver a la mesa</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="cajon" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="cajon-titulo">
+    <div class="cajon-panel">
+      <h2 id="cajon-titulo">Material</h2>
+      <p class="cajon-nota">Controles alternativos (lo mismo que se hace con la mano en la mesa), frascos nuevos y lavar el vaso chico.</p>
+      <div id="cajon-lista" class="cajon-lista"></div>
+      <button id="cajon-cerrar" class="cerrar" type="button" aria-label="Cerrar">×</button>
+    </div>
+  </section>
+
+  <section id="tabla" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="tabla-titulo">
+    <div class="cajon-panel tabla-panel">
+      <h2 id="tabla-titulo">Tu tabla</h2>
+      <table class="tabla-ph">
+        <thead><tr><th scope="col">Sustancia</th><th scope="col">pH</th><th scope="col">Es</th></tr></thead>
+        <tbody id="tabla-filas"></tbody>
+      </table>
+      <p class="cajon-nota">En la escala, cada una en su lugar:</p>
+      <div id="tabla-escala" class="tabla-escala" role="img" aria-label="Escala de pH del 1 al 14 con las sustancias medidas en su número"></div>
+      <h3 class="tabla-sub">Ordénalas</h3>
+      <p id="tabla-orden-nota" class="cajon-nota" aria-live="polite"></p>
+      <div id="tabla-orden" class="tabla-orden" role="group" aria-label="Toca las sustancias de la más ácida a la más básica"></div>
+      <div class="prueba-botones"><button id="tabla-borrar" class="boton" type="button">Borrar el orden</button></div>
+      <p class="foto-credito">Falta la foto real de las tiras junto a la carta del envase de la escuela.</p>
+      <button id="tabla-cerrar" class="cerrar" type="button" aria-label="Cerrar la tabla">×</button>
+    </div>
+  </section>
+
+  <section id="prueba" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="prueba-titulo">
+    <div class="cajon-panel prueba-panel">
+      <h2 id="prueba-titulo">Ponte a prueba</h2>
+      <div id="prueba-cuerpo" class="prueba-cuerpo" aria-live="polite"></div>
+      <button id="prueba-cerrar" class="cerrar" type="button" aria-label="Cerrar Ponte a prueba">×</button>
+    </div>
+  </section>
+  <p id="reto-reloj" class="reto-reloj" hidden role="timer" aria-live="off">Reto · 4:00</p>
+
+  <section id="resumen" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="resumen-titulo">
+    <div class="cajon-panel">
+      <h2 id="resumen-titulo">Resumen de la sesión</h2>
+      <dl id="resumen-lista" class="resumen-lista"></dl>
+      <p class="cajon-nota">Se guarda solo en este dispositivo, sin nombre ni datos personales.</p>
+      <div class="prueba-botones">
+        <button id="resumen-nueva" class="boton" type="button">Nueva sesión (borrar)</button>
+        <button id="resumen-ok" class="boton principal" type="button">Cerrar</button>
+      </div>
+      <button id="resumen-cerrar" class="cerrar" type="button" aria-label="Cerrar el resumen">×</button>
+    </div>
+  </section>
+
+  <button id="b-sonido" class="sonido-btn" type="button" aria-label="Activar sonido" data-activo="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bocina" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="raya" d="M3.5 3.5l17 17" /></svg>
+  </button>
+
+</main>
+<script>
+  if (location.protocol === "file:") {
+    var t = document.querySelector(".portada-texto"), aviso = document.createElement("p");
+    aviso.className = "aviso-archivo";
+    aviso.setAttribute("role", "alert");
+    aviso.textContent = "Así abierta, el navegador no deja cargar la mesa en 3D. Ábrelo con un servidor local (como la copia para USB del microscopio).";
+    t.appendChild(aviso);
+    document.getElementById("empezar").hidden = true;
+  }
+</script>
+<script type="module" src="ph.js"></script>
+</body>
+</html>

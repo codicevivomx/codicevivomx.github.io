@@ -448,3 +448,48 @@ sin fallas en las tres (16, 15 y 18 pasos). No se tocaron `kit/` ni las páginas
 5. **Arrastrar un objeto a un destino** (el sólido a la boca) y **sostener para verter**: la página los hizo a mano
    (`crearArrastre` de `movimiento.js` no da «soltar sobre» con radio en pantalla).
 6. **`medir-arranque.mjs`:** falta `probeta: { evento: "probeta-listo", gancho: "__probeta" }`.
+
+## Décimo encargo (8 dic) · medir el pH de sustancias de casa con el kit (`plantilla/interactivos/ph/`)
+- **Mesa:** cinco frascos gotero (copias de `gotero.glb`, con etiqueta escrita y rótulo): vinagre, jugo de limón,
+  agua, agua con jabón y agua con bicarbonato; envase de tiras (tapa roja que se quita y se pone), tira de
+  `tiras-ph.glb` sobre un azulejo blanco, carta de colores, vaso chico con su gotero de plástico y bote.
+- **Se usa con la mano:** tocar el envase saca una tira; tocar un frasco saca su gotero (sobre la tira seca o, si no
+  hay, sobre el vaso chico) y tocarlo otra vez lo regresa; un toque al gotero = una gota (sostenido, gotas seguidas);
+  arrastrarlo lo lleva a la tira, al vaso o a otro frasco; tocar la tira abre la **carta de cerca** (`carta.js`, 2D):
+  la tira se arrastra junto al color (o se toca un campo, o ← →) y se anota «Ácido / Neutro / Básico»; arrastrar la
+  tira al bote la tira; la tapa roja cierra el envase. El gotero de plástico toma del vaso y deja una gota en la tira.
+- **Química (`quimica.js`):** el pH sale de un balance de cargas: vinagre y limón como ácidos débiles con Ka efectiva
+  calibrada a la tabla (2.9 y 2.2), jabón calibrado a 10, bicarbonato con el sistema del carbonato (pKa 6.35 y
+  10.33 → 8.3). Con ácido se hace CO₂: arriba de 0.033 mol/L sale en burbujas (se ven en el vaso). 10 gotas de
+  vinagre marcan 7 hacia las 40 gotas de bicarbonato; no se puede pasar de 8.3 (el bicarbonato solo es 8.3).
+  `sustancias.json`: el bicarbonato pasa de 8.5 a 8.3 (calculado; sigue `ph_verificar`).
+- **Errores con consecuencia y conteo:** meter la tira al frasco (se pinta y el rótulo dice «contaminado»), reusar la
+  tira (colores mezclados), chorro (se empapa y escurre), dedos en la zona (mancha naranja), tocar con la punta del
+  gotero (el frasco se contamina al regresarlo), gotero en otro frasco, comparar después de 30 s (no se anota),
+  elegir otro color («Elegiste» y «Aquí va», lado a lado) y ácido/básico al revés (la escala se ilumina). «Probar»
+  queda fuera de esta página.
+- **Guíame:** 16 pasos (tira nueva, gotero, una gota, regresarlo, comparar, anotar, al bote, el jabón, anotar, al
+  bote, 10 gotas de vinagre al vaso, 20 de bicarbonato, medir la mezcla con el gotero de plástico, leerla, hasta 7 y
+  terminar limpio). **Retos:** las cinco en orden (una tira cada una, ordenadas en la tabla) y neutralizar el
+  vinagre hasta 7 (máximo 6 tiras). **Tabla** con escala 1–14 y ordenar; 12 preguntas (8 de secundaria).
+- **Suite:** `node plantilla/modelos/tiras-ph/fuentes/captura-ph.mjs plantilla/modelos/tiras-ph/fuentes/capturas-pagina`
+  (`SOLO=arranque|toques|errores|guia|anchos|carta|conocer|prueba|extras`). **104 pruebas: 101 bien en la corrida única**; las 3 que fallaron eran «Guíame completa» en 360, 390 y 412, y fallaron por la condición de la prueba (pedía la lista de errores vacía y trae los 9 contadores en 0). Los datos de esa corrida muestran el paso 16 de 16 y 0 errores en los tres anchos. La condición ya está corregida, pero no se volvió a correr. Consola limpia; la neutralización llegó a 7 con 48 gotas en Guíame (6, 6, 6, 7) y con 43 en el reto.
+- **Arreglos que salieron al probar:** las piezas internas del gotero se llaman `gotero_frasco`, `gotero_bulbo`… y
+  se confundían con los goteros de la mesa (los toques ahora solo reconocen nombres de la mesa); el gesto guardaba el
+  id del dedo encima del id del frasco; esperar a que acabaran las burbujas hacía leer la tira pasados 30 s; el bote
+  tapaba el vaso chico; los rótulos de los frascos se encimaban; el reloj de la tira tapaba los números de la carta.
+- **Datos:** copias en la página con `node plantilla/modelos/tiras-ph/fuentes/copiar-a-la-pagina.mjs`.
+- **Sin probar:** teléfono real, lector de pantalla real, sonido; arranque en cel lento no medido. Los colores de la
+  carta siguen sin ser los de un envase real.
+
+### Qué le faltó al kit (pH)
+1. **`phDeMezcla` falla con ácidos débiles:** el vinagre solo da pH 0.08 (lo trata como fuerte). La página usa su
+   propio `quimica.js` (balance de cargas, Ka efectiva, carbonato y CO₂); convendría que el kit lo absorba.
+2. **Texto literal en las condiciones (otra vez):** `gotero_sobre == tira` compara con la variable `tira`; se usaron
+   los valores `la_tira` y `el_vaso`.
+3. **Varias copias de la misma pieza en Conocer:** cinco frascos del mismo `.glb` comparten nombres de nodo; la
+   página mapea cada copia a la ficha a mano.
+4. **Botones de respuesta fuera de la tarjeta de Guíame** (Ácido / Neutro / Básico bajo la carta de cerca): la
+   página los marca como guiados; igual que el campo para escribir de la probeta.
+5. **Arrastrar a un destino** (tira al bote o a un frasco, gotero a la tira, al vaso o a otro frasco): hecho a mano.
+6. **`medir-arranque.mjs`:** falta `ph: { evento: "ph-listo", gancho: "__ph" }`.
