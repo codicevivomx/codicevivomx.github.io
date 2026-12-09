@@ -1,3 +1,5 @@
+import { reportar } from "../kit/aviso-error.js";
+import { lienzo } from "../kit/lienzo-seguro.js";
 // Texturas reales del modo «Realista»: parches recortados de las fotos (fotos/texturas/, hechos con
 // plantilla/modelos/microscopio/fuentes/recortar-texturas.mjs). El acomodo de las células sigue siendo generado; las
 // texturas solo dan el grano, las vetas y los núcleos de verdad. Créditos y licencias: fotos/creditos.json («texturas»;
@@ -10,13 +12,13 @@ export let version = 0;                              // cambia al terminar de ca
 // cuando hacen falta (modo Realista de esa laminilla) o en un rato libre; al llegar las de una laminilla sube `version` y
 // se avisa con el evento «texturas-listas» (demo.js vuelve a pintar; campo.js rehace sus baldosas realistas).
 let pCreditos = null;
-export function pedirCreditos() { return (pCreditos ||= fetch("fotos/creditos.json").then((r) => r.json()).catch(() => ({}))); }
+export function pedirCreditos() { return (pCreditos ||= fetch("fotos/creditos.json").then((r) => r.json()).catch((err) => { reportar(err, "créditos de las fotos"); return {}; })); }
 const pedidas = {}, hechas = new Set();
 export function pedir(muestra) {
   return (pedidas[muestra] ||= pedirCreditos().then((j) => Promise.all(Object.entries(j.texturas || {}).filter(([id]) => id.startsWith(muestra + "-")).map(([id, t]) => new Promise((ok) => {
     const im = new Image();
     im.onload = () => { T[id] = { ...t, im: id.endsWith("nucleo") ? im : claroOscuro(im), um: t.um_por_px || 1 }; ok(1); };
-    im.onerror = () => ok(0);
+    im.onerror = () => { reportar(`no cargó la textura ${t.archivo}`, "carga"); ok(0); };
     im.src = "fotos/" + t.archivo;
   })))).then((r) => { hechas.add(muestra); if (r.some(Boolean)) { version++; document.dispatchEvent(new Event("texturas-listas")); } }));
 }
@@ -38,8 +40,7 @@ function claroOscuro(im) {
     else { p[i] = p[i + 1] = p[i + 2] = 255; p[i + 3] = Math.min(255, v * 255 * 0.32); }
   }
   g.putImageData(d, 0, 0);
-  const r = document.createElement("canvas");          // copia en un lienzo normal (el de lectura vive en la CPU)
-  r.width = c.width; r.height = c.height;
+  const r = lienzo(c.width, c.height);                 // copia en un lienzo normal (el de lectura vive en la CPU)
   r.getContext("2d").drawImage(c, 0, 0);
   return r;
 }

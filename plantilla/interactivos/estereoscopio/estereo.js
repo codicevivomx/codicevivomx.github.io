@@ -24,6 +24,9 @@ import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { MUESTRAS, pintarCapa } from "./muestras.js";
 import { FOTOS, cargarFoto, fotoLista, limiteFoto, lupaMaxima, pintarFoto } from "./foto-campo.js";
+import { instalarAvisos, reportar } from "../kit/aviso-error.js";
+import { contexto2d, lienzoBlando, prenderSeguro, seguro, soltar, vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+instalarAvisos("estereoscopio");
 
 const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -262,9 +265,12 @@ function ponerFunda() {
 }
 
 // ---------------------------------------------------------------- la vista por los oculares (canvas 2D)
-const CAMPO_EL = $("campo"), cg = CAMPO_EL.getContext("2d");
-const ojoIzq = document.createElement("canvas"), ojoDer = document.createElement("canvas");
-const capa = document.createElement("canvas");
+// Todo el campo se pinta en lienzos «blandos» (en el procesador; kit/lienzo-seguro.js): las mezclas («lighten»,
+// «multiply», «screen»…) salen igual en todos los cel. El 8 dic, pintado con la tarjeta de video, el campo con un ojo
+// tapado salió negro en un Android.
+const CAMPO_EL = $("campo"), cg = contexto2d(CAMPO_EL, true);
+const ojoIzq = lienzoBlando(8), ojoDer = lienzoBlando(8);
+const capa = lienzoBlando(8);
 let ladoOjo = 0;
 const FONDO = { blanca: "#efece3", negra: "#141418", cristal: "#5d6366" };
 function pintarCampo() {
@@ -282,7 +288,7 @@ function pintarCampo() {
   const extraIzq = Math.abs(E.dioptria) * D * 0.006, igual = extraIzq < 0.6;
   // se pinta siempre el lienzo de cada ojo que se ve; con la dioptría a su medida los dos ojos ven el mismo (ojoDer)
   const veDer = E.ojo !== "der", veIzq = E.ojo !== "izq";
-  const pintar = (c, extra) => { try { pintarOjo(c, m, esc, (z) => borroso(z, extra), s); } catch (err) { errorCampo(err); } };
+  const pintar = (c, extra) => { try { pintarOjo(c, m, esc, (z) => borroso(z, extra), s); } catch (err) { reportar(err, "pintar el campo"); } };
   if (veDer || (veIzq && igual)) pintar(ojoDer, 0);
   if (veIzq && !igual) pintar(ojoIzq, extraIzq);
   const izq = igual ? ojoDer : ojoIzq;
@@ -292,8 +298,8 @@ function pintarCampo() {
   const dif = E.ipd - E.ojo_alumno, sep = s.un_circulo ? 0 : limitar(dif * D * 0.045, -D * 0.6, D * 0.6);
   const cx = W / 2, cy = H / 2;
   const ojos = E.ojo === "izq" ? [[ojoDer, 0]] : E.ojo === "der" ? [[izq, 0]] : [[izq, -sep / 2], [ojoDer, sep / 2]];
-  // dos círculos: cada uno con su brillo y, donde se enciman, el más claro («lighten»). Con un ojo tapado basta
-  // «source-over» (en Chrome de Android, «lighten» con un solo círculo dejaba el campo negro)
+  // dos círculos: cada uno con su brillo y, donde se enciman, el más claro («lighten», en lienzo blando). Con un ojo
+  // tapado basta «source-over»
   cg.globalCompositeOperation = ojos.length > 1 ? "lighten" : "source-over";
   try {
     for (const [img, dx] of ojos) {
@@ -302,7 +308,7 @@ function pintarCampo() {
       cg.drawImage(img, cx + dx - D / 2, cy - D / 2);
       cg.restore();
     }
-  } catch (err) { errorCampo(err); }
+  } catch (err) { reportar(err, "armar el campo"); }
   cg.globalCompositeOperation = "source-over";
   for (const [, dx] of ojos) {                                      // viñeta del borde del campo
     const g = cg.createRadialGradient(cx + dx, cy, D * 0.42, cx + dx, cy, D * 0.5);
@@ -310,18 +316,21 @@ function pintarCampo() {
     cg.fillStyle = g; cg.beginPath(); cg.arc(cx + dx, cy, D / 2, 0, Math.PI * 2); cg.fill();
   }
   if (E.mancha) { cg.fillStyle = "rgba(225,215,190,.22)"; cg.beginPath(); cg.ellipse(cx - D * 0.12, cy + D * 0.08, D * 0.22, D * 0.16, 0.5, 0, Math.PI * 2); cg.fill(); }
+  vigia();
   $("ocular-info").textContent = `${E.aumento * 10} aumentos${E.lupa > 1.05 ? ` · foto acercada ${E.lupa.toFixed(1)} veces` : ""} · campo de ${CAMPO(E.aumento)} mm · ${E.ojo === "ninguno" ? "los dos ojos" : `ojo ${E.ojo === "izq" ? "izquierdo" : "derecho"} tapado`}`;
 }
-// si algo truena al pintar (p. ej. en un cel), se avisa en pantalla con el error: en el cel no se ve la consola.
-// Cada error distinto se avisa una vez (el campo se repinta en cada cuadro).
-const erroresCampo = new Set();
-function errorCampo(err) {
-  const t = `${err?.name || "Error"}: ${err?.message || err}`;
-  console.error("estereoscopio, campo:", err);
-  if (erroresCampo.has(t)) return;
-  erroresCampo.add(t);
-  aviso(`No se pudo pintar el campo (${t.slice(0, 120)}). Toma captura y mándala.`, 12000);
-}
+// vigía (kit/lienzo-seguro.js): si hay luz sobre algo que debe verse y el campo quedó negro, avisa en pantalla (una vez)
+// y vuelve a pintar. Solo revisa cuando el fondo es claro: placa blanca o de cristal con la luz de arriba, o una muestra
+// delgada a trasluz (la silueta de una opaca y la placa negra sí pueden llenar de negro el centro).
+const vista3d = vigilarVista3d({ nombre: "la vista 3D del estereoscópico", lienzo: () => renderer.domElement, debeVerse: () => $("cargando").hidden });
+const vigia = vigilarNegro({
+  nombre: "el campo del estereoscópico",
+  lienzo: () => CAMPO_EL,
+  debeVerse: () => E.modo === "ocular" && !CAMPO_EL.hidden && CAMPO_EL.getBoundingClientRect().width > 0 &&
+    (E.luz_arriba ? E.placa !== "negra" : E.luz_abajo && E.placa === "cristal" && !MUESTRAS[E.muestra].opaca),
+  detalle: () => `${E.muestra} ${E.aumento * 10}×, ojo ${E.ojo}, luz ${E.luz_arriba ? "arriba" : ""}${E.luz_abajo ? "abajo" : ""}, placa ${E.placa}, foto ${fotoLista(E.muestra) ? "sí" : "no"}${seguro.activo ? ", seguro" : ""}`,
+  alFallar: () => { prenderSeguro(); CACHE.clear(); ladoOjo = 0; setTimeout(cambio, 60); },
+});
 // lo que ve un ojo: luz de arriba (lo que refleja la superficie) + luz de abajo (lo que atraviesa la placa y la muestra)
 function pintarOjo(c, m, esc, borroso, s) {
   const g = c.getContext("2d"), D = c.width;
@@ -364,14 +373,16 @@ function capaGuardada(id, modo, k, esc, f) {
   const m = MUESTRAS[id], ext = 2 * m.limite + CAMPO(1) * 1.1;          // mm que puede llegar a verse
   let e = esc * f;
   if (ext * e > 2048) e = 2048 / ext;
-  c = document.createElement("canvas");
-  c.width = c.height = Math.max(8, Math.ceil(ext * e));
+  c = lienzoBlando(Math.max(8, Math.ceil(ext * e)));
   c.e = e;
   const h = c.getContext("2d");
   h.setTransform(e, 0, 0, e, c.width / 2, c.height / 2);
   pintarCapa(h, id, modo, k);
   CACHE.set(clave, c);
-  while (CACHE.size > 28) CACHE.delete(CACHE.keys().next().value);
+  // tope de memoria: 28 capas y 24 millones de px en total (≈ 96 MB; iOS deja poca memoria para lienzos y, pasada,
+  // los nuevos salen en blanco); lo que sale de la caché devuelve su memoria en el momento
+  const px = () => { let n = 0; for (const v of CACHE.values()) n += v.width * v.height; return n; };
+  while (CACHE.size > 1 && (CACHE.size > 28 || px() > 24e6)) { const k = CACHE.keys().next().value; soltar(CACHE.get(k)); CACHE.delete(k); }
   return c;
 }
 function capaBorrosa(g, m, k, modo, esc, blur, brillo) {
@@ -666,7 +677,7 @@ const FOTO = { lista: null, i: 0 };
 async function abrirFoto(v = true) {
   $("foto-tarjeta").hidden = !v;
   if (!v) return;
-  FOTO.lista ||= await fetch("fotos/creditos.json").then((r) => r.json()).then((j) => j.fotos).catch(() => ({}));
+  FOTO.lista ||= await fetch("fotos/creditos.json").then((r) => r.json()).then((j) => j.fotos).catch((err) => { reportar(err, "créditos de las fotos"); return {}; });
   const claves = Object.keys(FOTO.lista).filter((k) => k.startsWith(E.muestra + "-")).sort((a, b) => b.endsWith("-campo") - a.endsWith("-campo"));
   if (!claves.length) { $("foto-pie").textContent = "Todavía no hay foto real de esta muestra."; $("foto-img").removeAttribute("src"); return; }
   const k = claves[FOTO.i % claves.length], f = FOTO.lista[k];
@@ -754,6 +765,7 @@ function cuadro(t) {
   camara.updateMatrixWorld();
   uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
   renderer.render(escena, camara);
+  vista3d(t);
   SENAL?.colocar();
   if (E.modo === "normal") {
     RES?.colocar();
@@ -812,13 +824,12 @@ function iniciar() {
       cambio();
       document.dispatchEvent(new Event("estereo-listo"));
       bienvenida({ clave: "estereoscopio-bienvenida-v1", pieza: "una perilla, el selector o los tubos de los oculares" });
-      setTimeout(() => fetch("fotos/creditos.json").then((r) => r.json()).then((j) => { FOTO.lista = j.fotos; cambio(); }).catch(() => {}), 1200);
+      setTimeout(() => fetch("fotos/creditos.json").then((r) => r.json()).then((j) => { FOTO.lista = j.fotos; cambio(); }).catch((err) => reportar(err, "créditos de las fotos")), 1200);
     }, sinModelo);
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
 }
-function registrarError(err) { (window.__errores ||= []).push(String(err?.message || err)); console.error(err); }
-addEventListener("error", (e) => registrarError(e.error || e.message));
+function registrarError(err) { reportar(err, "estereoscopio"); }      // aviso en pantalla, una vez por error (kit/aviso-error.js)
 
 // botones
 $("empezar").addEventListener("click", iniciar);
@@ -861,6 +872,9 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!$("cajon").h
 
 // solo para capturas y pruebas automáticas
 window.__estereo = {
+  // blindaje (pruebas): sonda de la vista 3D recién dibujada y si el campo debe verse en este momento
+  sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
+  campoDebe: () => vigia.debe(),
   E, estado, abrirOcular, cerrarOcular, ponerMuestra, cambiarAumento, luz, cambiarPlaca, moverAltura, moverIpd, moverDioptria,
   abrirGuia, abrirCajon, abrirFoto, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, control: guiaActual?.control || null }),

@@ -135,6 +135,33 @@ elegir una respuesta llevan sus botones en la tarjeta del paso: esos sí se nomb
   y se acerca, con el desenfoque y la luz simulados encima (`estereoscopio/foto-campo.js`). Si no hay foto buena
   de una muestra, se cambia la muestra por otra que sí la tenga.
 
+## 13. Blindaje en celular (8 dic)
+Lo que falla solo en un celular no se ve en la PC ni en la consola. Todo instrumento lleva:
+- **Aviso de error en pantalla** (`kit/aviso-error.js`): «Algo falló en este dispositivo. Toma captura de pantalla y
+  mándala», con el error, el instrumento y el equipo; cada error distinto una sola vez; se cierra con ✕. Lo disparan
+  los errores sin atrapar, las promesas sin `catch`, los archivos que no cargan (modelo, fotos, mosaicos, texturas,
+  datos) y lo que la página reporte con `reportar(err, "dónde")` o envuelva con `proteger(fn)`. Nada de
+  `.catch(() => {})` callado, salvo donde hay un respaldo que sí funciona (sonidos sintetizados).
+- **Arranque** (`kit/arranque.js`, script normal y primero en la página): avisa aunque los módulos no carguen o el
+  navegador sea viejo, y rellena lo que falta en celulares de hace unos años (`roundRect`, `Array.at`).
+- **Lienzos 2D seguros** (`kit/lienzo-seguro.js`). Formas seguras:
+  - las mezclas que leen lo ya pintado (`lighten`, `multiply`, `screen`, `difference`, `soft-light`…) solo en
+    lienzos «blandos» (`lienzoBlando`: se pintan en el procesador, igual en todos los cel) o con modo seguro de
+    respaldo; al lienzo visible, de preferencia, solo `source-over`;
+  - `createPattern` nunca con transformación ni sin revisar que no sea `null` (si falla se pinta con el color
+    anterior: negro); para repetir una foto, `drawImage` en ciclo;
+  - `ctx.filter` solo si `conFiltro()` dice que sirve de verdad (Safari anterior a 18 no lo tiene), con respaldo;
+  - ningún lienzo de más de 4096 px de lado (`LADO_MAX`); cachés de lienzos con tope de memoria (≈ 100 MB) y
+    `soltar(lienzo)` al sacar uno (en iOS la memoria de lienzos es poca y, pasada, los nuevos salen en blanco).
+- **Vigías**: `vigilarNegro` después de pintar el campo (si debía verse y quedó negro: aviso una vez y **modo
+  seguro**, que queda guardado en el equipo; `?seguro=1` lo fuerza y `?seguro=0` lo apaga) y `vigilarVista3d`
+  después de `renderer.render` (vista vacía: aviso).
+- **Prueba**: el flujo de Guíame de principio a fin en 390 × 844 con devicePixelRatio 3, revisando en cada paso
+  (`kit-instrumentos/fuentes/blindaje.mjs`) que la vista 3D no quede vacía, que el campo no quede en negro (captura
+  de pantalla) y que no salga ningún aviso. Y `probar-blindaje.mjs` (avisos, arranque, rellenos, vigía y modo seguro).
+- Lo que **no** cubre una prueba en PC: la tarjeta de video y el navegador de cada cel. Por eso el aviso: si sale, la
+  captura dice qué falló y en qué equipo.
+
 ## Laminilla nueva (microscopio; el mismo patrón sirve para cualquier catálogo de muestras)
 
 Una laminilla = **una entrada en `MUESTRAS`** (`celulas.js`: cómo se dibuja) **+ un módulo de datos**
@@ -210,6 +237,12 @@ También en `kit/` (desde el 7 dic, con OK de Gato):
 - `tema.js`;
 - `demo.css`: la cáscara (portada, barra, vistas, ficha, Guíame, prueba, resumen, ocular).
 
+Blindaje en celular (8 dic, §13):
+- `arranque.js` (script normal, antes de `tema.js`): aviso de error desde el arranque y rellenos (`roundRect`, `Array.at`);
+- `aviso-error.js`: `instalarAvisos(nombre)`, `reportar(err, donde)`, `proteger(fn, donde)`, `alFallarCarga(que)`; para las pruebas, `window.__avisosError`;
+- `lienzo-seguro.js`: `lienzoBlando`, `lienzo` y `contexto2d` (según el modo seguro), `seguro`, `prenderSeguro`, `soltar`, `LADO_MAX`, `conFiltro()`, `medir`, `vigilarNegro`, `vigilarVista3d`;
+- `mosaico.js` avisa si no carga la foto o un cuadro.
+
 `microscopio-demo/npr.js` quedó como reenvío de una línea para `plantilla/biblioteca/direcciones/giro.js`, del carril B.
 Se borra cuando B cambie su import.
 
@@ -225,9 +258,13 @@ Se borra cuando B cambie su import.
    - zonas de toque para lo chico;
    - gestos en el 3D con la cámara quieta mientras el dedo está en un control;
    - un `estado()` con las variables y lo que calcula la página;
-   - cada cuadro: `GUIAME.evaluar(estado())`, `ERRORES.revisar(estado())` (`vigilarErrores`) y `PRUEBA.revisar(estado())`.
+   - cada cuadro: `GUIAME.evaluar(estado())`, `ERRORES.revisar(estado())` (`vigilarErrores`) y `PRUEBA.revisar(estado())`;
+   - blindaje (§13): `<script src="../kit/arranque.js"></script>` antes de `tema.js`; `instalarAvisos("<nombre>")` al
+     inicio del JS; `registrarError` → `reportar`; `vigilarNegro` tras pintar el campo y `vigilarVista3d` tras
+     `renderer.render`; ganchos de prueba `sonda3d` y `campoDebe`.
 4. **Conocer**: `crearResaltado` + recorrido por `L.orden`; la ficha sale de `L.fichas`.
-5. **Pruebas y medidas**: copiar `captura-estereo.mjs` y `medir-estereo.mjs`; medir arranque con `medir-arranque.mjs`
+5. **Pruebas y medidas**: copiar `captura-estereo.mjs` (trae el recorrido de Guíame en 390 × 844 @3 con
+   `crearRevisor`) y `medir-estereo.mjs`; medir arranque con `medir-arranque.mjs`
    (`PAGINA=<carpeta>`; si el evento y el gancho no son `<carpeta>-listo` y `__<carpeta>`, `EVENTO=` y `GANCHO=`).
 
 ### Sonidos para audífonos (8 dic)

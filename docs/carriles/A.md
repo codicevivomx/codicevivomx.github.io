@@ -5,7 +5,7 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `demo/microscopio`
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-infografias`
 - **Archivos que posee:** `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001
-- **Encargo actual:** Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
+- **Encargo actual:** Blindaje en celular ✔ (8–9 dic, ver notas abajo). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
 - **Estado:** kit v3 en `plantilla/interactivos/kit/`: cámara que no se pierde (`camara.js`), flecha sobre la pieza (`senal.js`), recorrido inicial (`bienvenida.js`), sonidos reales CC0 (`sonidos/`), estilo A público (B con `?estilo=b`), botones con texto. Pasos de Guíame de los 4 instrumentos reescritos con palabras del objeto. Estereoscópico: oculares con el 3D abajo y fotos reales explorables. Receta y «prueba del alumno nuevo» en el estándar
 - **Pruebas (8 dic):** microscopio, estereoscópico, balanza, termómetro, `probar-kit.mjs`, `probar-camara.mjs`, `probar-cerca.mjs` y `probar-sonido.mjs` (un navegador por instrumento, puerto 8011)
 - **Aviso al carril C:** A cambió los textos de Guíame en `balanza.json` y `termometro.json` (página y `datos-instrumentos/`, idénticos), agregó el kit v3 a `balanza.js` y `termometro.js` (cámara, flecha, bienvenida, sonidos; tocar los brazos o el termómetro abre la lectura de cerca) y subió el tope de tiempo por cuadro del termómetro de 50 a 100 ms. Las 21 piezas restantes deben pasar la «prueba del alumno nuevo»
@@ -14,12 +14,63 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Pedido al carril C (kit v2):** ✔ `acido_neto_mol_L` ya está en `sustancias.json` y `mezcla.js` lo usa (8 dic); falta en amoniaco, leche y refresco (sin él cuentan como fuertes). La balanza puede pasar a `L.guiame`, `vigilarErrores`, `responder` de Guíame y `retos` + `revisar` (receta en el estándar, «Kit v2»)
 - **Pedido al carril C (antes):** 30 de 73 pasos están en texto libre y el kit no los evalúa (lista: `leerDatos(d).sinEntender`); volverlos variables o escribirlos con la gramática de `docs/estandar-instrumentos.md` («Condiciones que entiende el kit»)
 
+## Notas para retomar — A (blindaje en celular, 8–9 dic)
+
+Encargo en modo noche: blindar los instrumentos contra fallas que solo pasan en celular (como el campo negro con un
+ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje en celular»**.
+
+- **Hecho en los 4 instrumentos de esta rama** (microscopio, estereoscópico, balanza, termómetro):
+  - `kit/arranque.js` (primero en cada `index.html`): aviso aunque los módulos no carguen; rellenos de `roundRect`
+    y `Array.at`.
+  - `kit/aviso-error.js`: aviso en pantalla («Toma captura de pantalla y mándala», cada error una vez) para errores
+    al pintar, promesas sin `catch` y fallas de carga (modelo, fotos, mosaicos, texturas, créditos, laminillas).
+    `registrarError` de cada página ahora es `reportar`. `kit/mosaico.js` ya no se calla si no carga.
+  - `kit/lienzo-seguro.js`: lienzos blandos, modo seguro, vigía de campo negro y vigía de vista 3D vacía.
+- **La probeta NO está en esta rama** (vive en `instrumentos/piezas`, carril C, igual que el pH). No la toqué. La
+  revisé en solo lectura: mismo esqueleto que balanza y termómetro, su lectura usa `roundRect` y no tiene mezclas,
+  filtros ni patrones. **Pedido al carril C** (al traer `main` con este kit), en probeta y pH, 5 cambios:
+  1. `<script src="../kit/arranque.js"></script>` antes de `tema.js` en su `index.html`;
+  2. `import { instalarAvisos, reportar } from "../kit/aviso-error.js"` e `instalarAvisos("probeta")`;
+  3. `registrarError(err)` → `reportar(err, "probeta")` y quitar su `addEventListener("error", …)`;
+  4. `vigilarNegro` tras `pintarCampo()` y `vigilarVista3d` tras `renderer.render` (copiar de `balanza.js`);
+  5. ganchos `sonda3d` y `campoDebe` en `__probeta`, y en su suite el recorrido de Guíame con `crearRevisor`
+     (copiar de `captura-balanza.mjs`: `for (const B390 of [true, false])`).
+- **Qué se cambió por formas seguras:**
+  - Estereoscópico: TODO el campo va en lienzos blandos (visible, ojos, capas, caché y niveles de la foto): las
+    mezclas (`lighten`, `multiply`, `screen`, `lighter`, `destination-*`) se hacen en el procesador. La foto que se
+    repite (chía, nopal) ya no usa `createPattern` con transformación: `drawImage` en ciclo. La caché del dibujo
+    tenía tope de 28 lienzos de hasta 2048 px (hasta ≈ 450 MB): ahora además 24 MP en total y suelta la memoria.
+  - Microscopio: sus lienzos salen del kit. Normal: con tarjeta de video, como antes (Gato ya lo probó en su cel y no
+    hay con qué medir en un cel real cuánto más lento sería en el procesador). Si el vigía ve el campo negro: aviso,
+    **modo seguro** (todo en lienzos blandos; al visible solo llega una copia) y queda guardado para la siguiente
+    carga. `ctx.filter` se prueba de verdad (`conFiltro()`); el patrón de grano ya no puede pintar con el color
+    anterior si `createPattern` da `null`; al cambiar de tamaño suelta la memoria de sus lienzos.
+  - Balanza y termómetro: solo dibujan con `source-over` (sin riesgo de mezclas); su riesgo era `roundRect`
+    (Chrome 99, Safari 16) y `Array.at`: cubiertos con los rellenos.
+  - Ningún lienzo pasa de 4096 px (el mayor: 2048 px, la foto en espejo del estereoscópico).
+- **Sin cambiar (anotado):** en el microscopio siguen `createPattern` para rellenar células con textura (no hay forma
+  equivalente sin recortar célula por célula) y las mezclas sobre el lienzo visible en modo normal; los cubre el
+  vigía con el modo seguro. `:has()` en `kit/demo.css` y `estereo.css` (Chrome 105, Safari 15.4) y el `importmap`
+  (Safari 16.4): en un navegador más viejo la página no arranca, pero ahora sale el aviso de `arranque.js`.
+- **Pruebas nuevas:**
+  - `SITIO=<plantilla/interactivos> node plantilla/modelos/kit-instrumentos/fuentes/probar-blindaje.mjs` (25 casos:
+    arranque de los 4 en 390 × 844 @3, avisos, módulo que no carga, navegador sin `roundRect`, campo negro simulado →
+    aviso → modo seguro → el campo vuelve).
+  - En cada suite, Guíame de principio a fin en 390 × 844 @3 con `crearRevisor` (`blindaje.mjs`): microscopio
+    `SOLO=blindaje` (12 pasos y las 9 laminillas en Dibujo y Realista), estereoscópico (por los oculares y con cada
+    ojo tapado), balanza y termómetro (`SOLO=guia`; primero la pasada de 390 y luego la de 412 de siempre).
+  - Si el 8003 está ocupado (carril C), las suites de balanza y termómetro corren con `PUERTO=8031`.
+- **No se pudo verificar:** nada de esto se probó en un celular real. La causa exacta del negro con un ojo tapado
+  sigue sin confirmarse (no se reproduce en PC ni con DPR 3); el arreglo es quitarle el trabajo a la tarjeta de video.
+  Safari de iOS tampoco se probó (no hay cómo desde esta PC).
+- **Si Gato manda una captura del aviso:** el texto dice dónde falló (`campo`, `carga`, `3D`, `promesa`, `página`,
+  `arranque`) y el equipo. «quedó en negro… también en modo seguro» = el problema no son las mezclas.
+
 ## Notas para retomar — A (correcciones del 8 dic)
 
 - **Regla de muestras** (estándar §5): fotos que no pasaron y su reemplazo en `retiradas` de cada `fotos/creditos.json`.
-  Microscopio: maguey morado (`laminillas/maguey.js`, dibujo en `celulas2.js`) en lugar del nopal; queda en
-  `celulas2.js` el dibujo del nopal sin usar (registrado en `DIBUJO2`; `cargarDibujo` salta las laminillas que no están en
-  `MUESTRAS`). Estereoscópico: hormiga del USGS (especie sin identificar; largo estimado 8 mm, sin barra de escala).
+  Microscopio: maguey morado (`laminillas/maguey.js`, dibujo en `celulas2.js`) en lugar del nopal (su dibujo ya se
+  borró de `celulas2.js`, 8 dic). Estereoscópico: hormiga del USGS (especie sin identificar; largo estimado 8 mm, sin barra de escala).
 - **Mosaicos**: `node plantilla/modelos/kit-instrumentos/fuentes/hacer-mosaico.mjs <original> <carpeta> [--girar] [--recorte] [--alfa=negro]`;
   recortes usados anotados en `mosaico_px` de los créditos. Commons a veces bloquea los originales (429): reintentar
   más tarde; las miniaturas estándar (960, 1280, 1920 px) sí bajan.

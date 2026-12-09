@@ -16,6 +16,7 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
+import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const PAGINA = join(AQUI, "..", "..", "..", "interactivos", "termometro");
@@ -65,9 +66,9 @@ async function foto(archivo) {                     // webp a la mitad (como las 
   writeFileSync(join(SALIDA, archivo.replace(/\.png$/, ".webp")), Buffer.from(r.result.data, "base64"));
   console.log("captura", archivo.replace(/\.png$/, ".webp"));
 }
-async function abrir(ancho, alto, movil, consulta = "?captura=1") {
+async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 2.625 : 1) {
   MOVIL = movil; VP = { w: ancho, h: alto };
-  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: movil ? 2.625 : 1, mobile: movil });
+  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/termometro/index.html${consulta}` });
   for (let i = 0; i < 80; i++) { if (await evalua("!!window.__termometro && (__termometro.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
@@ -273,8 +274,14 @@ if (va("errores")) {
 }
 
 // ---------------------------------------------------------------- Guíame con el archivo de datos
-if (va("guia")) {
-  await cel();
+// Blindaje (8 dic): Guíame se recorre dos veces. Primero en un cel de 390 × 844 con devicePixelRatio 3, y tras cada paso
+// se revisa (kit-instrumentos/fuentes/blindaje.mjs) que la vista 3D no quedó vacía, que la lectura de cerca no quedó en
+// negro (captura de pantalla) y que no salió ningún aviso de error; luego, como siempre, en 412 × 915.
+const anotaG = anota, fotoG = foto;
+if (va("guia")) for (const B390 of [true, false]) {
+  const R = B390 ? crearRevisor({ cdp, evalua, gancho: "__termometro" }) : null;
+  const anota = B390 ? (t, ok, x) => anotaG(`${t} [390 × 844 @3]`, ok, x) : anotaG, foto = B390 ? (a) => fotoG(a.replace(/^cel-/, "cel390-")) : fotoG;
+  if (B390) await abrir(390, 844, true, undefined, 3); else await cel();
   await evalua("__termometro.abrirGuia(true)"); await w(1200);
   const paso = () => T("guia()");
   anota("Guíame arranca con el termómetro en su estuche y el vaso vacío", (await E("sujeto")) === "mesa" && (await E("volumen_del_vaso")) === 0 && (await paso()).id === "revisar", await paso());
@@ -287,7 +294,7 @@ if (va("guia")) {
     ["revisar", "sujetar", async () => { await vista("estuche"); const p = await T('pantalla("termo")'); await toque(p.x, p.y); await foto("cel-guiame-revisar.png"); anota("Guíame «revisar»: tocar el termómetro lo revisa y sigue en su estuche", (await E("revisado")) && (await S("sujeto")) === "mesa"); }],
     ["sujetar", "agua", async () => { const p = await T('pantalla("termo")'); await toque(p.x, p.y); await w(900); await vista("completa"); }],
     ["agua", "bajar", async () => { const p = await T('pantalla("vaso")'); for (let k = 0; k < 4; k++) await toque(p.x, p.y); }],
-    ["bajar", "ojos", async () => { const p = await T('pantalla("termo")'); await arrastrar(p.x, p.y, 0, 110); if ((await S("inmersion_mm")) < 40) await evalua("__termometro.moverAlto(10, true)"); await foto("cel-guiame-bajar.png"); }],
+    ["bajar", "ojos", async () => { const p = await T('pantalla("termo")'); await arrastrar(p.x, p.y, 0, 110); if ((await S("inmersion_mm")) < 40 || (await S("toca")) !== "nada") await evalua("__termometro.moverAlto(10, true)"); /* en 390 px el mismo arrastre llega al fondo */ await foto("cel-guiame-bajar.png"); }],
     ["ojos", "leer", async () => { const p = await T('pantalla("termo")'); await toque(p.x, p.y); await w(500); anota("Guíame «ojos»: tocar el termómetro abre la lectura de cerca (y no lo saca del agua)", !(await evalua("document.getElementById('ocular').hidden")) && (await S("inmersion_mm")) >= 40); await foto("cel-guiame-ojos.png"); await evalua("document.getElementById('o-nivel').click()"); }],
     ["leer", "encender", async () => { await asentar(); await evalua("__termometro.cerrarOcular()"); await w(400); await accion(0); await w(200); await foto("cel-guiame-respuesta.png"); const v = (await lee()).toFixed(1); await evalua(`document.getElementById('respuesta-valor').value = '${v}'; document.getElementById('respuesta-ok').click()`); }],
     ["encender", "anotar", async () => { const p = await T('pantalla("mechero")'); await toque(p.x, p.y); }],
@@ -305,12 +312,15 @@ if (va("guia")) {
     await w(700);                                  // el encuadre se acomoda cuando cambia el alto de la tarjeta del paso
     await f();
     const ok = a ? await esperar(a, 8000) : (await paso()).paso === (await paso()).de;
+    if (R) await R.revisar(`paso «${de}»`);
+    if (R && de === "anotar") { await evalua("__termometro.abrirOcular()"); await w(900); await R.revisar("paso «anotar», lectura de cerca con la tabla"); await evalua("__termometro.cerrarOcular()"); await w(500); }
     if (!ok) { todo = false; anota(`Guíame: paso «${de}»`, false, { paso: await paso(), e: await T("estado()") }); break; }
   }
   anota("Guíame completa con el archivo de datos (12 de 12)", todo && (await paso()).paso === 12, await paso());
   anota("pasos contados en la evidencia", (await T("sesion()")).pasos === 12, { pasos: (await T("sesion()")).pasos });
   anota("la tabla tiene la curva: sube y se queda quieta al hervir", (await E("lecturas_anotadas")) >= 7 && (await E("lecturas_en_ebullicion")) >= 2);
   await foto("cel-guiame-listo.png");
+  if (R) { const r = R.resumen(); anotaG("blindaje 390 × 844 @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error", r.fallas.length === 0 && r.vistas >= 11 && r.campos >= 1, r); await evalua("localStorage.clear()"); }
 }
 
 // ---------------------------------------------------------------- lectura de cerca y controles alternativos

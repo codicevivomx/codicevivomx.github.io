@@ -11,6 +11,7 @@
 //       llama ya pintó la vista a su manera)
 //   kbMosaicos() → KB bajados de mosaicos en esta página (para las pruebas)
 // un px del nivel puede verse hasta 1.25 veces más grande antes de pedir el nivel siguiente (casi no se nota y baja la mitad)
+import { reportar } from "./aviso-error.js";
 export const HOLGURA = 1.25;
 const MAX_CUADROS = 160;                      // cuadros en memoria (≈ 160 × 1 MB decodificado); se sueltan los más viejos
 const cuadros = new Map();                    // ruta → { img, listo, uso }
@@ -22,11 +23,12 @@ function cuadro(ruta, alListo) {
     c = { img: new Image(), listo: false, uso: 0 };
     c.img.decoding = "async";
     c.img.onload = () => { c.listo = true; alListo?.(); };
+    c.img.onerror = () => { c.falla = true; reportar(`no cargó un cuadro de la foto (${ruta.split("/").slice(-3, -2)[0] || "mosaico"})`, "carga"); };
     c.img.src = ruta;
     cuadros.set(ruta, c);
     if (cuadros.size > MAX_CUADROS) {           // suelta los que llevan más tiempo sin dibujarse
       const viejos = [...cuadros.entries()].sort((a, b) => a[1].uso - b[1].uso).slice(0, cuadros.size - MAX_CUADROS);
-      for (const [k, v] of viejos) { if (v.uso < reloj) { v.img.src = ""; cuadros.delete(k); } }
+      for (const [k, v] of viejos) { if (v.uso < reloj) { v.img.onerror = null; v.img.src = ""; cuadros.delete(k); } }
     }
   }
   c.uso = reloj;
@@ -34,14 +36,15 @@ function cuadro(ruta, alListo) {
 }
 
 export function mosaico(dir, alCambio) {
-  const m = { dir, listo: false, info: null, vista: null, w: 0, h: 0 };
-  fetch(`${dir}/info.json`).then((r) => r.json()).then((info) => {
+  const m = { dir, listo: false, info: null, vista: null, w: 0, h: 0 }, nombre = dir.split("/").pop();
+  fetch(`${dir}/info.json`).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((info) => {
     m.info = info; m.w = info.w; m.h = info.h;
     const v = new Image();
     v.decoding = "async";
     v.onload = () => { m.vista = v; m.listo = true; alCambio?.(); };
+    v.onerror = () => { m.falla = true; reportar(`no cargó la foto (${nombre})`, "carga"); };
     v.src = `${dir}/vista.webp`;
-  }).catch(() => { m.falla = true; });
+  }).catch((err) => { m.falla = true; reportar(`no cargó la foto (${nombre}): ${err?.message || err}`, "carga"); });
   // nivel que hace falta: el más chico cuyos px no se ven agrandados (un px del nivel ocupa ≤ 1 px de pantalla);
   // si ni el nivel 0 alcanza, el 0 (es todo el detalle que tiene la foto)
   m.nivel = (z) => {
