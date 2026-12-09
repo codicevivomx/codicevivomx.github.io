@@ -124,6 +124,10 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   con jabón y bicarbonato con tiras y gotero; carta de colores de cerca; neutralizar el vinagre con bicarbonato hasta
   que la tira marque 7, con burbujas de CO₂; errores con consecuencia, Guíame de 16 pasos, dos retos; suite de 104 pruebas en 360, 390 y 412 y compu: 101 bien; las 3 restantes fallaron por la condición de la prueba, no por la página (Guíame terminó los 16 pasos sin errores en los tres anchos)).
   Detalle y lo que le faltó al kit en `docs/carriles/C.md`. Sin probar en teléfono real.
+- **Undécimo encargo (9 dic):** **peso y masa armado con el kit** en `plantilla/interactivos/dinamometro/` (poner el
+  cero, colgar objetos y leer newtons, pasarlos a la balanza de triple brazo y comparar: cada kilogramo pesa 9.8 N;
+  errores con consecuencia, Guíame de 12 pasos, dos retos, tabla con N/kg). Detalle, lo que le faltó al kit y lo que
+  hay que verificar en la escuela en `docs/carriles/C.md`. Sin probar en teléfono real.
 - Pendiente: aprobación de Gato con las capturas, medir el material real de la escuela, copiar los colores de la
   carta de pH del envase (los del modelo no son de un fabricante) y armarlas con el kit cuando A lo extraiga.
 

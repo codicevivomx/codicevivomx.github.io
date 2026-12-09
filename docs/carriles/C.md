@@ -5,10 +5,10 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `instrumentos/piezas` (desde main)
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-C`
 - **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/`, `calorimetro-lata/`, `clavo-cobre/`, `calentador-solar/`; y, por encargo, las páginas `plantilla/interactivos/balanza/` y `plantilla/interactivos/termometro/` · puerto 8003
-- **Encargo actual:** noveno encargo terminado (8 dic): bug de la balanza, la probeta con el kit y las fuentes en
-  fragmento revisadas. Detalle en «Noveno encargo»
-- **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **3 páginas
-  armadas con el kit (balanza, termómetro y probeta)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
+- **Encargo actual:** undécimo encargo terminado (9 dic): peso y masa con el kit (dinamómetro y balanza). Detalle en
+  «Undécimo encargo»
+- **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **5 páginas
+  armadas con el kit (balanza, termómetro, probeta, pH y peso y masa)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
 - **Kit:** main ya trae el kit (PR #28), unido a esta rama el 7 dic. La balanza importa `../kit/` (npr, sonido, tema
   y estilos se mudaron ahí) y `../microscopio-demo/vendor/`; la suite pasa 62 de 62 sobre la rama unida
 - **Pedidos al núcleo:** ver «Qué le faltó al kit» y «Lo que el kit tendrá que ofrecer». Ninguno bloquea
@@ -493,3 +493,44 @@ sin fallas en las tres (16, 15 y 18 pasos). No se tocaron `kit/` ni las páginas
    página los marca como guiados; igual que el campo para escribir de la probeta.
 5. **Arrastrar a un destino** (tira al bote o a un frasco, gotero a la tira, al vaso o a otro frasco): hecho a mano.
 6. **`medir-arranque.mjs`:** falta `ph: { evento: "ph-listo", gancho: "__ph" }`.
+
+## Undécimo encargo (9 dic) · peso y masa con el kit: dinamómetro y balanza (`plantilla/interactivos/dinamometro/`)
+- **Datos propios:** `plantilla/datos-instrumentos/peso-y-masa.json` (el `dinamometro.json` de la ficha sigue igual
+  para Arquímedes). Mesa: dinamómetro de 5 N colgado de la pinza del soporte, balanza de triple brazo girada 90° (el
+  platillo al frente; las escalas se leen de lado) y cuatro objetos: cilindros de aluminio, hierro y latón (copias
+  del cilindro del `.glb`, recoloreadas) y una pesa de 100 g dibujada por la página. El anillo del soporte va oculto.
+- **Se usa con la mano:** arrastrar de lado sobre la tuerca pone el cero (45 px por mm); arrastrar un objeto lo lleva
+  al gancho, al platillo o a la mesa; tocarlo colgado o en el platillo lo regresa; jalar el gancho hacia abajo (más de
+  5 N deforma el resorte: el cero se corre 1 mm); las pesitas de 500 g y 100 g se arrastran por su brazo y caen en la
+  muesca; la de 10 g se ajusta en una **lupa 2D** (a 0.1 g) que aparece en la vista de la balanza.
+- **Errores con consecuencia y conteo:** sin cero, escala equivocada (los gramos de la derecha), leer con el disco
+  moviéndose, masa sin equilibrio, pesita entre muescas, leer con el fiel moviéndose y sobrecarga.
+- **Guíame:** 12 pasos (cero, colgar el aluminio, verlo de cerca, leer el peso, al platillo, equilibrar, leer la
+  masa, N/kg, colgar el latón, su peso, su masa, guardar todo en cero). **Retos:** pesar el hierro (el cero empieza
+  corrido) y la masa sin balanza (peso ÷ 9.8). **Tabla** de peso, masa y N/kg con gráfica; 10 preguntas (8 de secundaria).
+- **Suite:** `node plantilla/modelos/dinamometro/fuentes/captura-dinamometro.mjs plantilla/modelos/dinamometro/fuentes/capturas-pagina`
+  (`SOLO=arranque|toques|errores|tarjetas|guia|anchos|conocer|prueba|extras`). **81 de 81** en la corrida final
+  (Guíame completa con toques reales y respuestas escritas en 390×844 DPR 3, 360 y 412; consola limpia). Hubo dos
+  corridas completas antes (76 y 78 de 81): los fallos eran tiempos de la prueba con la máquina cargada por otra
+  suite; la prueba ahora espera a la cámara, al marco, al fiel quieto y reintenta el campo.
+- **Arreglos que salieron al probar:** la balanza se cortaba en el cel (se giró); la pista tapaba la escala de cerca;
+  arrastrar un objeto colgado contaba como jalón (sobrecarga falsa); a 360 px la tarjeta con campo pasaba de la mitad
+  del lienzo y el marco del kit dejaba de encuadrar (campo y «Listo» en una fila, letra de 14 px y textos más cortos;
+  prueba nueva `tarjetas`); en Conocer, soltar el dedo tronaba antes de abrir la ficha; el campo del reto tapaba la
+  tuerca (ahora es la primera fila de la barra de acciones, que el marco sí respeta, y el reloj sube lo que mide).
+- **Datos:** copias en la página con `node plantilla/modelos/dinamometro/fuentes/copiar-a-la-pagina.mjs`.
+- **Verificar en la escuela:** masas de los cilindros (66.3, 192.9 y 207.1 g son de catálogo), escala de 20 mm por
+  newton y alcance de 5 N (500 g en la escala de la derecha), cuánto se corre el cero tras una sobrecarga, y el
+  contenido de la SEP (secundaria) para peso y masa.
+
+### Qué le faltó al kit (dinamómetro)
+1. **Varios `.glb` en una mesa** (dinamómetro, balanza y soporte): la página los carga y acomoda a mano.
+2. **Arrastrar a un destino** (objeto al gancho, al platillo o a la mesa): hecho a mano otra vez (también en pH).
+3. **Lectura de cerca en 2D** (la lupa de la pesita de 10 g): sin pieza del kit.
+4. **Campo para escribir en los retos:** `retoDeDatos` no lo trae; la página lo pone en la barra de acciones y
+   mueve el reloj (`--reto-alto`). Convendría que el kit lo traiga y que el marco lo tome en cuenta.
+5. **El marco se apaga si la tarjeta cruza la mitad:** `medirMarco` cuenta `#pasos` arriba y abajo a la vez y, si la
+   franja queda en menos del 30 %, encuadra con el lienzo entero (a 360 px tapó el disco). Conviene que el kit
+   tome la tarjeta solo de un lado.
+6. **Texto literal en las condiciones (otra vez):** se usó `nada` como valor.
+7. **`medir-arranque.mjs`:** falta `dinamometro: { evento: "dinamometro-listo", gancho: "__dinamometro" }`.
