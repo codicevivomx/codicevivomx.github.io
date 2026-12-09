@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!-- Fichas para maestros de los instrumentos listos: una clase de 25 min (celular en parejas + proyector) antes de la
+     práctica real. clase.html las lista; clase.html?pieza=<id> muestra la de una, en una hoja carta al imprimir.
+     Los textos salen de clase.json (borrador del carril B, sin revisar por un docente); el contenido del programa y el
+     aprendizaje esperado, de ../curriculo.json (texto oficial). Lo arma clase.js. No se enlaza desde la Biblioteca pública. -->
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex, nofollow">
+<title>Ficha para maestros · clase de 25 min</title>
+<meta name="description" content="Ficha para maestros de un instrumento listo: contenido del programa, aprendizaje esperado, cómo usarlo en una clase de 25 minutos y qué hacer después en el laboratorio real.">
+<link rel="icon" href="../icono-amoxtli.png" type="image/png">
+<link rel="preload" href="../../../assets/fuentes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../assets/fuentes/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../biblioteca.css">
+<link rel="stylesheet" href="ficha.css">
+<link rel="stylesheet" href="borrador.css">
+<link rel="stylesheet" href="clase.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<header class="barra" data-tono="claro">
+  <div class="barra-in ancho">
+    <a class="marca" href="../"><span data-marca></span></a>
+    <span class="barra-dato">Para maestros · borrador</span>
+  </div>
+</header>
+
+<main id="contenido" class="ficha clase ancho">
+  <header class="ficha-cabeza">
+    <div class="ficha-titulo">
+      <p class="ficha-linea">Ficha para maestros · clase de 25 min</p>
+      <h1 id="f-titulo"></h1>
+      <p class="borr-aviso" id="f-aviso"><b>Borrador, revisar con maestro.</b> Ningún docente ha revisado estos textos. Lo que tiene la marca «borrador» es propuesta nuestra; el contenido y el aprendizaje esperado son texto oficial de la SEP.</p>
+      <dl class="ficha-meta" id="f-meta"></dl>
+    </div>
+    <img class="ficha-imagen" id="f-imagen" alt="" width="720" height="1008" decoding="async" hidden>
+  </header>
+
+  <!-- la lista (sin ?pieza) -->
+  <section class="ficha-seccion" id="c-lista" aria-labelledby="s-lista" hidden>
+    <h2 id="s-lista">Instrumentos listos</h2>
+    <ul class="borr-lista" id="f-lista"></ul>
+  </section>
+
+  <!-- la ficha de un instrumento (con ?pieza=<id>) -->
+  <div class="borr-ficha clase-ficha" id="c-ficha" hidden>
+    <section class="ficha-seccion clase-ancha" aria-labelledby="s-sep">
+      <h2 id="s-sep">Contenido del programa</h2>
+      <ul class="borr-sep" id="f-sep"></ul>
+    </section>
+
+    <section class="ficha-seccion clase-ancha" aria-labelledby="s-pda">
+      <h2 id="s-pda">Aprendizaje esperado</h2>
+      <ul class="clase-pda" id="f-pda"></ul>
+      <p class="ficha-fuente" id="f-fuente"></p>
+    </section>
+
+    <section class="ficha-seccion clase-ancha" aria-labelledby="s-usos">
+      <h2 id="s-usos">Cómo usarlo en clase <span class="borr-marca">borrador, revisar con maestro</span></h2>
+      <ul class="ficha-usos clase-usos" id="f-usos"></ul>
+      <ol class="ficha-pasos" id="f-actividad"></ol>
+    </section>
+
+    <section class="ficha-seccion clase-ancha" aria-labelledby="s-lab">
+      <h2 id="s-lab">Después, en el laboratorio real <span class="borr-marca">borrador, revisar con maestro</span></h2>
+      <p class="clase-lema" id="f-lema"></p>
+      <ul class="ficha-logros" id="f-lab"></ul>
+    </section>
+
+    <section class="ficha-seccion" aria-labelledby="s-preguntas">
+      <h2 id="s-preguntas">Preguntas para el grupo <span class="borr-marca">borrador</span></h2>
+      <ul class="ficha-logros" id="f-preguntas"></ul>
+    </section>
+
+    <section class="ficha-seccion" aria-labelledby="s-evidencia">
+      <h2 id="s-evidencia">Qué entrega el alumno <span class="borr-marca">borrador</span></h2>
+      <ul class="ficha-logros" id="f-evidencia"></ul>
+    </section>
+
+    <section class="ficha-seccion" aria-labelledby="s-logros">
+      <h2 id="s-logros">Qué deben poder hacer al final <span class="borr-marca">borrador</span></h2>
+      <ul class="ficha-logros" id="f-logros"></ul>
+    </section>
+
+    <section class="ficha-seccion clase-revisar" aria-labelledby="s-revisar">
+      <h2 id="s-revisar">Revisar con maestro</h2>
+      <ul class="ficha-logros" id="f-revisar"></ul>
+    </section>
+
+    <div class="ficha-botones clase-ancha">
+      <a class="boton-abrir ficha-abrir" id="f-abrir" href="../">Abrir el instrumento</a>
+      <a class="ficha-volver" href="clase.html">Ver todas las fichas de clase</a>
+    </div>
+    <p class="ficha-url clase-ancha" id="f-url"></p>
+  </div>
+  <noscript><p>La ficha necesita JavaScript para mostrar sus datos.</p></noscript>
+</main>
+
+<footer class="pie ancho">
+  <p class="pie-hecho">Hecho en México · <span data-marca></span>: libro, en náhuatl.</p>
+  <p id="fuente"></p>
+</footer>
+
+<script type="module" src="clase.js"></script>
+</body>
+</html>

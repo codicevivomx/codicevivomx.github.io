@@ -33,7 +33,7 @@ revisa(pl.pruebas.every((t) => [0, 1, 2].every((k) => t.preguntas.some((q) => q.
 // ninguna pregunta es copia de «Ponte a prueba» del instrumento (el grupo A ya la vio)
 { const llano = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, "").trim();
   const ponte = [];
-  for (const id of ["estereoscopio", "balanza", "termometro"]) ponte.push(...JSON.parse(readFileSync(join(REPO, "plantilla/interactivos", id, id + ".json"), "utf8")).prueba.preguntas.map((q) => q.pregunta));
+  for (const id of ["estereoscopio", "balanza", "termometro", "probeta"]) ponte.push(...JSON.parse(readFileSync(join(REPO, "plantilla/interactivos", id, id + ".json"), "utf8")).prueba.preguntas.map((q) => q.pregunta));
   const demo = readFileSync(join(REPO, "plantilla/interactivos/microscopio-demo/demo.js"), "utf8");
   ponte.push(...[...demo.slice(demo.indexOf("const PREGUNTAS")).matchAll(/\["(¿[^"]+)"/g)].map((m) => m[1]));
   const copias = pl.pruebas.flatMap((t) => t.preguntas.map((q) => q.pregunta)).filter((p) => ponte.some((x) => llano(x) === llano(p)));

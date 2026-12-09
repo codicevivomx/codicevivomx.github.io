@@ -15,7 +15,7 @@ Es lo que la presentación a la DGEST dice que «el piloto debe medir» (secció
 
 ## Qué se prueba
 
-Los 4 instrumentos listos del catálogo, cada uno con el contenido del programa que el mapa curricular ya le liga
+Los 5 instrumentos listos del catálogo, cada uno con el contenido del programa que el mapa curricular ya le liga
 (SEP, *Programa Sintético de la Fase 6*, 2024):
 
 | Instrumento | Grado | Contenido (página) | Procesos que mide la prueba |
@@ -24,9 +24,10 @@ Los 4 instrumentos listos del catálogo, cada uno con el contenido del programa 
 | Microscopio estereoscópico | Biología 1.° | bio-8 (p. 65) | el contenido en general |
 | Termómetro | Física 2.° | fis-4, «Estados de agregación de la materia» (p. 66) | 1 y 2 |
 | Balanza granataria | Química 3.° | qui-2, propiedades extensivas e intensivas (p. 69); fis-2, unidades y medidas (p. 66) | qui-2: 2 · fis-2: 3 |
+| Probeta | Química 3.° | qui-2 (p. 69); fis-2 (p. 66) | qui-2: 2 · fis-2: 3 |
 
-Cada instrumento es de un grado distinto, así que el piloto puede ser de uno solo (lo más sencillo: microscopio en
-1.°) o de los cuatro, con un par de grupos por grado. **[por definir]**
+Los instrumentos son de tres grados distintos, así que el piloto puede ser de uno solo (lo más sencillo: microscopio en
+1.°) o de todos, con un par de grupos por grado. **[por definir]**
 
 ## Grupos
 
@@ -48,11 +49,11 @@ Por instrumento, cuatro momentos en dos semanas como máximo:
 | Momento | Grupo A | Grupo B | Tiempo |
 |---|---|---|---|
 | 1. Prueba «antes» | sí | sí | 15 min |
-| 2. Preparación | Amoxtli (ficha docente) | clase de siempre | 50 min |
+| 2. Preparación | Amoxtli (ficha docente; la de clase de 25 min está en `plantilla/biblioteca/maestros/clase.html`) | clase de siempre | 25 a 50 min |
 | 3. Práctica real en el laboratorio | sí | sí | lo que dure la práctica |
 | 4. Prueba «después» | sí | sí | 15 min |
 
-Con los dos microscopios en la misma práctica de 1.°, el piloto completo (4 instrumentos) cabe en unas **2 a 3
+Con los dos microscopios en la misma práctica de 1.° (y la balanza con la probeta en la de 3.°), el piloto completo (5 instrumentos) cabe en unas **2 a 3
 semanas** si los grados avanzan en paralelo. Fechas: **[por definir]**.
 
 ## Qué se mide
@@ -95,7 +96,7 @@ dañado son la medida principal.
 
 - Escuela, grados y grupos; qué grupo es A.
 - Fechas y quién aplica (el maestro de la materia u otra persona).
-- Si se hace con los 4 instrumentos o solo con el microscopio.
+- Si se hace con los 5 instrumentos o solo con el microscopio.
 - Cómo usan Amoxtli en la sesión: celular de cada alumno, computadoras de la escuela o proyector (y si hay
   internet o se lleva la versión USB).
 - Contacto para la DGEST y a quién se entregan los resultados.

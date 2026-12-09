@@ -25,7 +25,7 @@
       "datos": [
         { "valor": "12", "unidad": "pasos de guía", "texto": "La guía «Guíame» te lleva de prender la luz a dejarlo limpio y apagado." },
         { "valor": "4", "unidad": "objetivos", "texto": "En el revólver: 4×, 10×, 40× y 100×.", "corto": "4× a 100×", "enEscenario": true },
-        { "valor": "9", "unidad": "laminillas", "texto": "Cebolla, mejilla, hoja, raíz, diatomeas, agua de charco, sangre, yogur y nopal." }
+        { "valor": "9", "unidad": "laminillas", "texto": "Cebolla, mejilla, hoja, raíz, diatomeas, agua de charco, sangre, yogur y maguey morado." }
       ],
       "sep": { "contenido": "Importancia del microscopio para el conocimiento de la unidad y la diversidad de los seres vivos.", "pagina": 65, "estado": "verificado" },
       "docente": {
@@ -80,6 +80,15 @@
       "sep": { "contenido": "Las propiedades extensivas e intensivas, como una forma de identificar sustancias y materiales de uso común, así como el aprovechamiento en actividades humanas.", "pagina": 69, "estado": "verificado" },
       "ruta": "plantilla/interactivos/balanza/", "miniatura": "plantilla/interactivos/balanza/portada.webp" },
 
+    { "id": "probeta", "titulo": "Probeta", "materia": "Química", "grado": 3, "tipo": "instrumento", "estado": "listo",
+      "descripcion": "Llénala con el vaso y el gotero, lee el menisco a la altura de los ojos y mide el volumen de una piedra.",
+      "datos": [
+        { "valor": "13", "unidad": "pasos de guía", "texto": "La guía «Guíame» te lleva de revisarla a dejarla de pie y protegida." },
+        { "valor": "3", "unidad": "retos", "texto": "Mide 37 mL exactos, el volumen de una piedra y el de una canica." },
+        { "valor": "11", "unidad": "errores con consecuencia", "texto": "Leer de lado o en la orilla del menisco, soltar el sólido de golpe o dejarla en la orilla de la mesa, entre otros." }
+      ],
+      "sep": { "contenido": "Las propiedades extensivas e intensivas, como una forma de identificar sustancias y materiales de uso común, así como el aprovechamiento en actividades humanas.", "pagina": 69, "estado": "verificado" },
+      "ruta": "plantilla/interactivos/probeta/", "miniatura": "plantilla/interactivos/probeta/portada.webp" },
     { "id": "aceite-inmersion", "titulo": "Aceite de inmersión (100×)", "materia": "Biología", "grado": 1, "tipo": "instrumento", "estado": "en diseño", "mes": "",
       "descripcion": "Una gota de aceite entre la laminilla y el objetivo de 100× para ver bacterias y células con nitidez.",
       "sep": { "contenido": "Importancia del microscopio para el conocimiento de la unidad y la diversidad de los seres vivos.", "pagina": 65, "estado": "verificado" },
@@ -192,10 +201,6 @@
       "sep": { "contenido": "Interacciones en fenómenos relacionados con la fuerza y el movimiento.", "pagina": 66, "estado": "verificado" },
       "ruta": "", "miniatura": "" },
 
-    { "id": "probeta", "titulo": "Probeta", "materia": "Química", "grado": 3, "tipo": "instrumento", "estado": "en desarrollo", "mes": "",
-      "descripcion": "Mide volúmenes leyendo el menisco a la altura de los ojos.",
-      "sep": { "contenido": "Las propiedades extensivas e intensivas, como una forma de identificar sustancias y materiales de uso común, así como el aprovechamiento en actividades humanas.", "pagina": 69, "estado": "verificado" },
-      "ruta": "", "miniatura": "" },
     { "id": "mechero", "titulo": "Mechero de Bunsen", "materia": "Química", "grado": 3, "tipo": "instrumento", "estado": "en desarrollo", "mes": "",
       "descripcion": "Enciéndelo con seguridad y regula la flama con el paso del aire.",
       "sep": { "contenido": "Las reacciones químicas: manifestaciones, propiedades e interpretación de las ecuaciones químicas con base en la Ley de conservación de la materia, así como la absorción o desprendimiento de energía en forma de calor.", "pagina": 71, "estado": "verificado" },
