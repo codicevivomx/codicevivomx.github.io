@@ -1,0 +1,40 @@
+/* pH: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
+.ficha::before { content: "Pieza de la práctica"; }
+
+/* nombres de las piezas sobre la mesa (los frascos son iguales: el nombre se lee sin acercarse) */
+.rotulos { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.rotulo.bajo { margin-top: 17px; }
+.rotulo.contaminado { background: var(--coral); color: #fff; }
+.rotulo { position: absolute; transform: translate(-50%, 2px); padding: 1px 5px; border-radius: 6px; white-space: nowrap;
+  background: rgba(255, 255, 255, .82); color: var(--tinta); font: 700 11px/1.25 var(--ui); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+
+/* la carta de cerca: la carta en dos filas y la tira abajo */
+.t-campo { width: min(94vw, calc(100vh - 330px), 560px); aspect-ratio: 1 / 1; border-radius: 18px; background: #e9e6dc; }
+.t-campo canvas { touch-action: none; cursor: grab; }
+.t-campo canvas:focus-visible { outline: 3px solid var(--anil); outline-offset: 2px; }
+.t-carta .o-zona-campo { flex: 1 1 auto; }
+.t-carta .o-zona-mandos { flex: 0 0 auto; justify-content: flex-start; gap: 8px; padding-top: 2px; }
+.t-carta .o-barra { grid-template-columns: 1fr; }
+.t-carta .o-fila { width: min(100%, 470px); }
+.t-carta .o-anotar { flex: 1 1 30%; min-height: 48px; font: 800 16px var(--ui); }
+.o-btn.guiada, .boton.guiada { box-shadow: 0 0 0 3px var(--coral); border-radius: 14px; }
+
+/* tabla de resultados, escala y orden */
+.tabla-panel { display: grid; gap: 8px; max-height: min(86vh, 760px); overflow: auto; }
+.tabla-ph { width: 100%; border-collapse: collapse; font: 600 14px var(--ui); color: var(--tinta); }
+.tabla-ph th, .tabla-ph td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--linea); }
+.tabla-ph td:nth-child(2) { font-variant-numeric: tabular-nums; font-weight: 800; }
+.tabla-ph tr.contaminada td:first-child::after { content: " (frasco contaminado)"; color: var(--coral); font-weight: 700; }
+.tabla-escala { display: grid; grid-template-columns: repeat(14, 1fr); gap: 2px; }
+.esc-campo { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; }
+.esc-campo b { width: 100%; text-align: center; padding: 6px 0; border-radius: 4px; background: var(--c); color: #fff; font: 800 12px var(--ui);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+.esc-campo small { font: 700 9px/1.1 var(--ui); color: var(--tinta); writing-mode: vertical-rl; transform: rotate(180deg); }
+.tabla-sub { margin: 6px 0 0; font: 800 15px var(--ui); color: var(--tinta); }
+.tabla-orden { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabla-orden .boton { flex: 1 1 40%; min-height: 44px; }
+.tabla-orden .boton[aria-pressed="true"] { background: var(--anil-suave); color: var(--anil); }
+
+@media (orientation: landscape) and (min-width: 820px) {
+  .t-campo { width: min(calc(100vh - 150px), 54vw, 600px); }
+}

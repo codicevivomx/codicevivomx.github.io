@@ -1,0 +1,221 @@
+{
+  "esquema": 1,
+  "id": "peso-y-masa",
+  "nombre": "Peso y masa: dinamómetro y balanza",
+  "nombre_corto": "Peso y masa",
+  "que_mide": "El peso (una fuerza, en newtons) con el dinamómetro y la masa (en gramos) con la balanza, de los mismos objetos, para ver que cada 100 g pesan casi 1 N.",
+  "practica": {
+    "pregunta_guia": "¿Pesar y medir la masa es lo mismo? Si un objeto tiene el doble de masa, ¿pesa el doble?",
+    "idea_central": "La masa es cuánta materia tiene un objeto y se mide en gramos con la balanza. El peso es la fuerza con que la Tierra lo jala y se mide en newtons con el dinamómetro: peso = masa (kg) × 9.8. Por eso cada 100 g pesan casi 1 N."
+  },
+  "modelo": {
+    "glb": ["../modelos/dinamometro/dinamometro.glb", "../modelos/balanza/balanza.glb", "../modelos/soporte/soporte.glb"],
+    "portada": "../modelos/dinamometro/portada.webp",
+    "raiz": "dinamometro",
+    "prefijo": "dinamometro_",
+    "investigacion": ["../modelos/dinamometro/datos.json", "../modelos/balanza/datos.json", "../modelos/soporte/datos.json"],
+    "referencia": "dinamómetro tubular de 5 N / 500 g (Eisco PH0033C), balanza granataria de triple brazo (OHAUS 750-S0) y soporte universal, sin marca en los modelos",
+    "montaje": "La página (plantilla/interactivos/dinamometro/) pone el soporte a la izquierda con el dinamómetro colgado de un gancho de alambre en la pinza (sin el anillo ni la tela), la balanza a la derecha y cuatro objetos al frente, en la mesa: los cilindros de aluminio, hierro y latón (el cilindro del .glb, con otro color) y una pesa de 100 g con argolla (la dibuja la página)."
+  },
+
+  "sep": {
+    "documento": "Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6 (SEP, 2024)",
+    "url": "https://educacionbasica.sep.gob.mx/wp-content/uploads/2024/06/Programa_Sintetico_Fase_6.pdf",
+    "campo": "Saberes y Pensamiento Científico",
+    "materia": "Física",
+    "grado": 2,
+    "tomado_de": "plantilla/biblioteca/curriculo.json (rama biblioteca/catalogo)",
+    "contenidos": [
+      { "id": "fis-6", "pagina": 67, "relacion": "apoyo", "contenido": "Principios de Pascal y de Arquímedes.", "como": "Esta práctica enseña a leer el dinamómetro y a distinguir peso de masa: es el primer paso para pesar un objeto en el aire y en el agua (el empuje, en dinamometro.json)." }
+    ],
+    "verificar": "La relación peso = masa × g y la diferencia entre masa y peso se buscaron en el contenido de fuerzas de la Fase 6, pero no se citan textuales aquí: revisar en curriculo.json qué contenido de Física de 2.º las nombra."
+  },
+
+  "constantes": {
+    "g_m_s2": { "valor": 9.8, "fuente": "OpenStax, Física universitaria vol. 1, 3.5 (leído)" },
+    "dinamometro": { "capacidad_N": 5, "division_N": 0.1, "division_g": 10, "m_por_newton": 0.02, "verificar": "el largo de la escala (20 mm por newton) es estimado: ver dinamometro.json" },
+    "balanza": { "brazos_g": [500, 100, 10], "division_g": 0.1, "grados_por_g": 0.65, "nota": "la de esta página empieza ajustada a cero (el ajuste se practica en la página de la balanza)" },
+    "objetos": [
+      { "id": "aluminio", "nombre": "Cilindro de aluminio", "masa_g": 66.3, "peso_N": 0.650, "color": "C9CBD0", "nota": "Ø 25 × 50 mm, 2.70 g/cm³ (OpenStax)", "verificar": true },
+      { "id": "hierro", "nombre": "Cilindro de hierro", "masa_g": 192.9, "peso_N": 1.890, "color": "5E636D", "nota": "mismo tamaño, 7.86 g/cm³", "verificar": true },
+      { "id": "laton", "nombre": "Cilindro de latón", "masa_g": 207.1, "peso_N": 2.030, "color": "C9A24A", "nota": "mismo tamaño, 8.44 g/cm³", "verificar": true },
+      { "id": "pesa_100", "nombre": "Pesa de 100 g", "masa_g": 100.0, "peso_N": 0.980, "color": "B08A3E", "nota": "pesa de gancho de 100 g (forma dibujada por la página)", "verificar": true }
+    ]
+  },
+
+  "variables": [
+    { "id": "colgado", "nombre": "Qué cuelga del gancho del dinamómetro", "tipo": "estado", "valores": ["nada", "aluminio", "hierro", "laton", "pesa_100"], "inicial": "nada", "lo_cambia": "arrastrar un objeto hasta el gancho lo cuelga; arrastrarlo a otro lado o tocarlo lo descuelga" },
+    { "id": "en_platillo", "nombre": "Qué hay en el platillo de la balanza", "tipo": "estado", "valores": ["nada", "aluminio", "hierro", "laton", "pesa_100"], "inicial": "nada", "lo_cambia": "arrastrar un objeto hasta el platillo; tocarlo lo regresa a la mesa" },
+    { "id": "masa_colgado_g", "nombre": "Masa de lo que cuelga", "unidad": "g", "inicial": 0, "lo_cambia": "la página, de constantes.objetos" },
+    { "id": "masa_platillo_g", "nombre": "Masa de lo que hay en el platillo", "unidad": "g", "inicial": 0, "lo_cambia": "la página, de constantes.objetos" },
+    { "id": "cero_mm", "nombre": "Desajuste del cero del dinamómetro", "unidad": "mm", "min": -4, "max": 4, "paso": 0.1, "inicial": 0, "lo_cambia": "arrastrar de lado la tuerca negra de arriba (la gira); una sobrecarga lo corre 1 mm hacia abajo" },
+    { "id": "jalon_N", "nombre": "Fuerza con que el dedo jala el gancho", "unidad": "N", "min": 0, "max": 6, "inicial": 0, "lo_cambia": "arrastrar hacia abajo el gancho (o lo que cuelga) y soltar" },
+    { "id": "indicador_quieto", "nombre": "El disco del dinamómetro ya no se mueve", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "la página: colgar, descolgar o jalar lo pone a oscilar (≈ 1.5 s)" },
+    { "id": "jinete_500", "nombre": "Pesa corrediza de 500 g", "unidad": "g", "min": 0, "max": 500, "paso": 100, "inicial": 0, "lo_cambia": "arrastrarla a lo largo de su brazo (encaja en muescas)" },
+    { "id": "jinete_100", "nombre": "Pesa corrediza de 100 g", "unidad": "g", "min": 0, "max": 100, "paso": 10, "inicial": 0, "lo_cambia": "arrastrarla a lo largo de su brazo (encaja en muescas)" },
+    { "id": "jinete_10", "nombre": "Pesa corrediza de 10 g", "unidad": "g", "min": 0, "max": 10, "paso": 0.1, "inicial": 0, "lo_cambia": "arrastrarla a lo largo del brazo de adelante (se desliza libre; la página la deja en décimas)" },
+    { "id": "fiel_quieto", "nombre": "La aguja de la balanza ya no se mueve", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "la página: cambiar la carga o mover una pesa la pone a oscilar (≈ 2 s)" },
+    { "id": "vista", "nombre": "Qué se ve de cerca", "tipo": "estado", "valores": ["completa", "dinamometro", "balanza"], "inicial": "completa", "lo_cambia": "tocar el tubo del dinamómetro o los brazos de la balanza acerca la cámara; «Ver todo» la aleja" },
+    { "id": "respuesta_peso", "nombre": "Peso que escribió el alumno", "unidad": "N", "inicial": null, "lo_cambia": "escribirlo en Guíame o en un reto; se borra al colgar otra cosa" },
+    { "id": "respuesta_masa", "nombre": "Masa que escribió el alumno", "unidad": "g", "inicial": null, "lo_cambia": "escribirla en Guíame o en un reto; se borra al cambiar lo del platillo" },
+    { "id": "respuesta_razon", "nombre": "Newtons por kilogramo que calculó el alumno", "unidad": "N/kg", "inicial": null, "lo_cambia": "escribirlo en Guíame" },
+    { "id": "respondio_peso", "nombre": "Acaba de escribir un peso", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "la página, solo mientras revisa la respuesta (errores al responder)" },
+    { "id": "respondio_masa", "nombre": "Acaba de escribir una masa", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "la página, solo mientras revisa la respuesta (errores al responder)" },
+    { "id": "deformado", "nombre": "El resorte se estiró de más", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "la página: una sobrecarga lo vuelve verdadero; ajustar el cero de nuevo lo regresa a falso" },
+    { "id": "objetos_medidos", "nombre": "Objetos con peso y masa anotados", "min": 0, "max": 4, "inicial": 0, "lo_cambia": "la página, al aceptar un peso y una masa del mismo objeto (tabla)" }
+  ],
+  "derivadas": [
+    { "id": "peso_N", "unidad": "N", "formula": "masa_colgado_g / 1000 × 9.8", "nota": "peso real de lo que cuelga" },
+    { "id": "lectura_N", "unidad": "N", "formula": "limitar(peso_N + jalon_N, 0, 5.3) + cero_mm / 20", "nota": "lo que señala el disco: 1 mm de desajuste son 0.05 N (media rayita)" },
+    { "id": "lectura_g", "unidad": "g", "formula": "lectura_N / 9.8 × 1000", "nota": "la escala de la derecha del tubo" },
+    { "id": "sobrecarga", "formula": "peso_N + jalon_N > 5" },
+    { "id": "cero_ok", "formula": "abs(cero_mm) < 0.25", "nota": "menos de un cuarto de rayita (0.0125 N)" },
+    { "id": "lectura_balanza", "unidad": "g", "formula": "jinete_500 + jinete_100 + jinete_10" },
+    { "id": "desequilibrio", "unidad": "g", "formula": "masa_platillo_g - lectura_balanza", "nota": "> 0: la aguja sube; < 0: baja" },
+    { "id": "en_equilibrio", "formula": "abs(desequilibrio) < 0.06" },
+    { "id": "en_muesca", "formula": "jinete_500 == piso(jinete_500, 100) y jinete_100 == piso(jinete_100, 10)" },
+    { "id": "todo_guardado", "formula": "colgado == nada y en_platillo == nada y lectura_balanza == 0" }
+  ],
+
+  "partes": [
+    { "nodo": "dinamometro_tubo", "nombre": "Dinamómetro: tubo con dos escalas", "para_que": "Izquierda: newtons (el peso, una fuerza). Derecha: gramos.", "como": "Cada rayita vale 0.1 N o 10 g. Léelo de frente, a la altura de tus ojos.", "error": "Leer la escala de gramos y escribirla como newtons." },
+    { "nodo": "dinamometro_cero", "nombre": "Tuerca de ajuste de cero", "para_que": "Sube o baja el resorte para que, sin nada, marque 0.", "como": "Gírala antes de colgar, con el gancho vacío.", "error": "Medir sin ponerlo en cero: todas las lecturas salen corridas." },
+    { "nodo": "dinamometro_resorte", "nombre": "Resorte", "para_que": "Se estira más mientras más jalan su gancho.", "como": "Por cada newton se estira lo mismo: por eso las rayas van parejas.", "error": "Colgarle más de 5 N: se estira de más y ya no regresa al 0." },
+    { "nodo": "dinamometro_indicador", "nombre": "Disco indicador y gancho", "para_que": "El disco rojo señala la lectura; del gancho se cuelga el objeto.", "como": "Espera a que el disco deje de moverse para leer.", "error": "Leer mientras sube y baja." },
+    { "nodo": "dinamometro_cilindro", "nombre": "Cilindros y pesa", "para_que": "Los objetos que se pesan: aluminio, hierro, latón y una pesa de 100 g.", "como": "Se cuelgan del gancho por su argolla y se ponen en el centro del platillo.", "error": "Creer que los del mismo tamaño pesan igual: el de hierro pesa casi el triple." },
+    { "nodo": "balanza_platillo", "nombre": "Platillo de la balanza", "para_que": "Aquí se pone lo que vas a pesar.", "como": "Coloca el objeto en el centro, con cuidado.", "error": "Dejarlo caer: el brazo golpea y se desajusta." },
+    { "nodo": "balanza_brazo", "nombre": "Brazos graduados", "para_que": "Tres reglas: atrás de 10 en 10 g, en medio de 100 en 100 g y adelante de 0.1 en 0.1 g.", "como": "Lee dónde quedó la pesa de cada brazo y suma las tres.", "error": "Leer solo un brazo y olvidar sumar los otros." },
+    { "nodo": "balanza_jinete_100g", "nombre": "Pesas corredizas", "para_que": "Equilibran lo del platillo; su posición dice la masa.", "como": "Primero la grande, luego la de 10 en 10 y al final la fina, hasta que la aguja quede en la marca.", "error": "Dejar una pesa entre dos muescas: la lectura sale mal." },
+    { "nodo": "balanza_fiel", "nombre": "Aguja (fiel)", "para_que": "Avisa si ya hay equilibrio.", "como": "Debe quedar quieta en la marca de la derecha.", "error": "Leer cuando todavía se mueve o cuando está cerca, pero no en la marca." },
+    { "nodo": "soporte_pinza", "nombre": "Soporte y pinza", "para_que": "Sostienen el dinamómetro derecho y quieto.", "como": "El dinamómetro cuelga libre, sin tocar la varilla.", "error": "Sostenerlo con la mano: tiembla y se inclina." }
+  ],
+
+  "controles": [
+    { "id": "cero", "nodo": "dinamometro_cero", "variable": "cero_mm", "gesto": "arrastrar de lado sobre la tuerca negra de arriba (la gira)", "alternativo": "«Material»: Cero + y Cero −", "sonido": "trinquete" },
+    { "id": "jalar", "nodo": "dinamometro_indicador", "variable": "jalon_N", "gesto": "arrastrar hacia abajo el gancho o lo que cuelga y soltar", "sonido": "tope si se pasa de 5 N" },
+    { "id": "ver_dinamometro", "nodo": "dinamometro_tubo", "variable": "vista", "gesto": "tocar el tubo transparente" },
+    { "id": "objeto", "nodo": "dinamometro_cilindro", "variable": "colgado, en_platillo", "gesto": "arrastrar el objeto al gancho, al platillo o a la mesa; tocarlo (colgado o en el platillo) lo regresa a la mesa", "alternativo": "«Material»: colgar, al platillo, a la mesa", "sonido": "clic metálico" },
+    { "id": "jinetes", "nodo": "balanza_jinete_100g", "variable": "jinete_500, jinete_100, jinete_10", "gesto": "arrastrar cada pesa corrediza a lo largo de su brazo", "alternativo": "«Material»: ± una muesca o ± 0.1 g", "sonido": "clic de muesca" },
+    { "id": "ver_balanza", "nodo": "balanza_brazo", "variable": "vista", "gesto": "tocar los brazos o la aguja de la balanza" }
+  ],
+
+  "movimientos": [
+    { "nodo": "dinamometro_indicador", "tipo": "deslizar", "eje_three": "y", "rango": "position.y local = −0.02 × lectura_N (oscilador amortiguado, ≈ 1.5 s)", "topes": "0.004 arriba y −0.108 abajo" },
+    { "nodo": "dinamometro_resorte", "tipo": "escalar", "eje_three": "y", "rango": "scale.y = (0.0456 + 0.02 × lectura_N) ÷ 0.0456" },
+    { "nodo": "dinamometro_cero", "tipo": "girar", "eje_three": "y", "rango": "una vuelta = 1 mm de cero_mm" },
+    { "nodo": "balanza_brazo", "tipo": "girar", "eje_three": "z (local)", "rango": "limitar(desequilibrio × 0.65, −1.3, 1.3) grados (de balanza.json)" },
+    { "nodo": "balanza_jinete_*", "tipo": "deslizar", "eje_three": "x (local del brazo)", "rango": "position.x = 0.035 + 0.180 × (g ÷ máximo) (de balanza.json)" }
+  ],
+
+  "guia": [
+    { "id": "colgar", "titulo": "Colgar el cilindro", "texto": "Arrastra el cilindro gris claro (aluminio), en la mesa al frente, hasta el gancho de abajo del dinamómetro y suéltalo ahí: queda colgado.", "control": "obj_aluminio", "se_cumple": "colgado == aluminio" },
+    { "id": "ver_cerca", "titulo": "Verlo de cerca", "texto": "Toca el tubo transparente del dinamómetro para verlo de cerca. Espera a que el disco rojo deje de subir y bajar.", "control": "ver_dinamometro", "se_cumple": "colgado == aluminio y vista == dinamometro y indicador_quieto" },
+    { "id": "leer_peso", "titulo": "Leer el peso", "texto": "Lee la escala de la izquierda, la de newtons (N): cada rayita vale 0.1 N. Escribe cuánto pesa el cilindro.", "control": "ver_dinamometro", "se_cumple": "colgado == aluminio y respuesta_peso == lectura_N (± 0.05 N)", "pide_respuesta": { "variable": "respuesta_peso", "etiqueta": "Peso del aluminio", "boton": "Listo" } },
+    { "id": "al_platillo", "titulo": "Al platillo", "texto": "Arrastra el cilindro del gancho hasta el platillo, el plato redondo de la balanza, a la derecha.", "control": "obj_aluminio", "se_cumple": "en_platillo == aluminio" },
+    { "id": "equilibrar", "titulo": "Equilibrar", "texto": "La aguja de la punta derecha de la balanza subió. Desliza con el dedo las pesitas de los brazos (la flecha te dice cuál) hasta que la aguja quede quieta en la marca.", "control": "jinetes", "se_cumple": "en_platillo == aluminio y en_equilibrio y en_muesca y fiel_quieto" },
+    { "id": "leer_masa", "titulo": "Leer la masa", "texto": "Toca los brazos de la balanza para verlos de cerca. Suma lo que marcan las tres pesitas y escribe la masa en gramos.", "control": "ver_balanza", "se_cumple": "en_platillo == aluminio y en_equilibrio y respuesta_masa == lectura_balanza (± 0.2 g)", "pide_respuesta": { "variable": "respuesta_masa", "etiqueta": "Masa del aluminio", "boton": "Listo" } },
+    { "id": "razon", "titulo": "Comparar", "texto": "Divide el peso entre la masa en kilogramos (66.3 g = 0.0663 kg). ¿Cuántos newtons pesa cada kilogramo?", "control": null, "se_cumple": "respuesta_razon entre 9.3 y 10.3", "pide_respuesta": { "variable": "respuesta_razon", "unidad": "N/kg", "etiqueta": "Cada kilogramo pesa", "boton": "Listo" } },
+    { "id": "colgar_laton", "titulo": "Otro objeto", "texto": "Regresa el aluminio a la mesa tocándolo. Luego arrastra el cilindro dorado (latón) hasta el gancho del dinamómetro.", "control": "obj_laton", "se_cumple": "colgado == laton y en_platillo == nada" },
+    { "id": "peso_laton", "titulo": "Peso del latón", "texto": "Toca el tubo para verlo de cerca y, con el disco quieto, escribe el peso del latón en newtons.", "control": "ver_dinamometro", "se_cumple": "colgado == laton y respuesta_peso == lectura_N (± 0.05 N)", "pide_respuesta": { "variable": "respuesta_peso", "etiqueta": "Peso del latón", "boton": "Listo" } },
+    { "id": "masa_laton", "titulo": "Masa del latón", "texto": "Pásalo al platillo, desliza las pesitas hasta que la aguja quede en la marca y escribe su masa en gramos.", "control": "obj_laton", "se_cumple": "en_platillo == laton y en_equilibrio y respuesta_masa == lectura_balanza (± 0.2 g)", "pide_respuesta": { "variable": "respuesta_masa", "etiqueta": "Masa del latón", "boton": "Listo" } }
+  ],
+  "cuidado": {
+    "antes": [
+      { "id": "cero", "titulo": "Poner en cero", "texto": "El disco rojo no está en la raya del 0. Toca el tubo para verlo de cerca y arrastra el dedo de lado sobre la tuerca negra de arriba hasta que el disco quede en el 0.", "control": "cero", "se_cumple": "colgado == nada y cero_ok" }
+    ],
+    "despues": [
+      { "id": "guardar", "titulo": "Dejar todo en cero", "texto": "Toca el cilindro para regresarlo a la mesa y arrastra las tres pesitas de la balanza hasta el 0, a la izquierda de cada brazo.", "control": "guardar", "se_cumple": "todo_guardado" }
+    ],
+    "seguridad": [
+      "No cuelgues más de 5 N (unos 500 g) ni jales el gancho hasta el tope: el resorte se estira de más y ya no regresa al 0.",
+      "Pon los objetos en el platillo con cuidado, sin dejarlos caer.",
+      "Al terminar, guarda el dinamómetro sin nada colgado y las pesas de la balanza en 0."
+    ],
+    "fuentes": "Capacidad y ajuste de cero: ficha del Eisco PH0033C (leída, ver dinamometro.json). Pesas en 0 y cuidados de la balanza: balanza.json. Que el resorte se canse con carga es práctica común de laboratorio: sin fuente leída (verificar)."
+  },
+  "orden_guiame": ["cero", "colgar", "ver_cerca", "leer_peso", "al_platillo", "equilibrar", "leer_masa", "razon", "colgar_laton", "peso_laton", "masa_laton", "guardar"],
+  "arranque_guia": { "colgado": "nada", "en_platillo": "nada", "cero_mm": 1.6, "jinete_500": 0, "jinete_100": 0, "jinete_10": 0, "nota": "Guíame arranca con el dinamómetro corrido 1.6 mm (marca 0.08 N sin nada: se ve abajo del 0), los objetos en la mesa y la balanza en 0" },
+  "arranque_usar": { "cero_mm": 0, "nota": "fuera de Guíame: todo en cero y los objetos en la mesa" },
+
+  "errores": [
+    { "id": "sin_cero", "etiqueta": "Medir sin poner el cero", "al_responder": true, "cuando": "respondio_peso y no cero_ok", "consecuencia": "La respuesta no se acepta: sin nada colgado, el disco no estaba en 0 y todas las lecturas salen corridas. La flecha señala la tuerca.", "se_corrige": "Descolgar, girar la tuerca de arriba hasta el 0 y volver a colgar." },
+    { "id": "escala_equivocada", "etiqueta": "Leer la escala de gramos como newtons", "al_responder": true, "cuando": "respondio_peso y lectura_g > 20 y abs(respuesta_peso - lectura_g) < 6", "consecuencia": "La respuesta no se acepta: es el número de la escala de la derecha, la de gramos. La escala de newtons se ilumina.", "se_corrige": "Leer la escala de la izquierda (N)." },
+    { "id": "leer_moviendose", "etiqueta": "Leer con el disco moviéndose", "al_responder": true, "cuando": "respondio_peso y no indicador_quieto", "consecuencia": "La respuesta no se acepta: el disco todavía sube y baja.", "se_corrige": "Esperar a que se detenga." },
+    { "id": "sin_equilibrio", "etiqueta": "Leer la balanza sin equilibrio", "al_responder": true, "cuando": "respondio_masa y no en_equilibrio", "consecuencia": "La respuesta no se acepta: la aguja no está en la marca, así que las pesitas todavía no dicen la masa.", "se_corrige": "Mover las pesitas hasta que la aguja quede en la marca." },
+    { "id": "entre_muescas", "etiqueta": "Pesa entre dos muescas", "al_responder": true, "cuando": "respondio_masa y no en_muesca", "consecuencia": "La respuesta no se acepta: una pesa grande quedó entre dos muescas.", "se_corrige": "Asentarla en una muesca." },
+    { "id": "fiel_moviendose", "etiqueta": "Leer con la aguja moviéndose", "al_responder": true, "cuando": "respondio_masa y no fiel_quieto", "consecuencia": "La respuesta no se acepta: la aguja todavía se mueve.", "se_corrige": "Esperar a que se detenga en la marca." },
+    { "id": "sobrecarga", "etiqueta": "Jalar el resorte más de 5 N", "cuando": "sobrecarga", "consecuencia": "El disco pega en el tope de abajo. Al soltar, el resorte quedó estirado: sin nada, ya no regresa al 0 (marca 0.05 N de más).", "sonido": "golpe seco", "se_corrige": "Volver a poner el cero con la tuerca; no jalar hasta el tope." },
+    { "id": "inclinado", "etiqueta": "Sostenerlo inclinado", "en_esta_pagina": false, "cuando": "inclinado", "consecuencia": "El disco roza el tubo y marca de menos.", "se_corrige": "Dejarlo colgar derecho del soporte." }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "lectura_N", "unidad": "N", "decimales": 2, "como_se_lee": "El disco rojo señala la raya. Escala izquierda: newtons, cada rayita 0.1 N; se estima la mitad (0.05 N). La balanza: suma de las tres pesitas, a 0.1 g." },
+    "tabla": [
+      { "renglon": "Objeto", "unidad": "—" },
+      { "renglon": "Peso (dinamómetro)", "unidad": "N" },
+      { "renglon": "Masa (balanza)", "unidad": "g" },
+      { "renglon": "Peso ÷ masa", "unidad": "N/kg" }
+    ],
+    "lecturas_reales": [
+      { "caso": "cilindro de aluminio", "lectura_N": 0.65, "masa_g": 66.3, "verificar": true },
+      { "caso": "cilindro de hierro", "lectura_N": 1.89, "masa_g": 192.9, "verificar": true },
+      { "caso": "cilindro de latón", "lectura_N": 2.03, "masa_g": 207.1, "verificar": true },
+      { "caso": "pesa de 100 g", "lectura_N": 0.98, "masa_g": 100.0 }
+    ],
+    "vistas": { "real": "foto propia del dinamómetro y la balanza de la escuela con el mismo objeto (pendiente)" }
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Qué mide el dinamómetro?", "opciones": ["La masa, en gramos", "El peso, una fuerza, en newtons", "El volumen"], "correcta": 1, "porque": "Su resorte se estira con la fuerza que jala el gancho: el peso." },
+      { "nivel": "secundaria", "pregunta": "¿Qué mide la balanza de brazos?", "opciones": ["La masa, en gramos", "El peso, en newtons", "La temperatura"], "correcta": 0, "porque": "Compara lo del platillo con sus pesas: da la masa." },
+      { "nivel": "secundaria", "pregunta": "Una pesa de 100 g cuelga del dinamómetro. Marca cerca de:", "opciones": ["1 N", "10 N", "100 N"], "correcta": 0, "porque": "Peso = 0.1 kg × 9.8 = 0.98 N." },
+      { "nivel": "secundaria", "pregunta": "Un objeto pesa 2 N. Su masa es cerca de:", "opciones": ["20 g", "200 g", "2 kg"], "correcta": 1, "porque": "2 ÷ 9.8 = 0.204 kg, unos 204 g." },
+      { "nivel": "secundaria", "pregunta": "Si cuelgas el doble de masa, el resorte se estira:", "opciones": ["El doble", "Igual", "La mitad"], "correcta": 0, "porque": "El doble de masa pesa el doble, y el resorte se estira en proporción a la fuerza." },
+      { "nivel": "secundaria", "pregunta": "En la Luna, el dinamómetro con el mismo cilindro marcaría:", "opciones": ["Lo mismo", "Menos", "Más"], "correcta": 1, "porque": "La Luna jala menos que la Tierra: el peso baja, aunque la masa sea la misma." },
+      { "nivel": "secundaria", "pregunta": "En la Luna, la balanza de brazos con el mismo cilindro marcaría:", "opciones": ["Lo mismo", "Menos", "Más"], "correcta": 0, "porque": "Compara masas: la Luna jala igual de menos al cilindro que a las pesas, y siguen en equilibrio." },
+      { "nivel": "secundaria", "pregunta": "Antes de colgar algo del dinamómetro hay que:", "opciones": ["Jalarlo hasta el tope", "Revisar que sin nada marque 0", "Mojar el gancho"], "correcta": 1, "porque": "Si no está en 0, todas las lecturas salen corridas lo mismo." },
+      { "nivel": "prepa", "pregunta": "¿Cuánto pesa una mochila de 5 kg?", "opciones": ["5 N", "49 N", "0.5 N"], "correcta": 1, "porque": "P = m g = 5 × 9.8 = 49 N." },
+      { "nivel": "examen", "pregunta": "La unidad de fuerza en el Sistema Internacional es:", "opciones": ["El kilogramo", "El newton", "El joule"], "correcta": 1, "porque": "1 N = 1 kg·m/s²; el kilogramo es de masa y el joule de energía." }
+    ],
+    "retos": [
+      { "id": "peso_hierro", "nivel": "secundaria", "titulo": "Reto: el peso del hierro", "texto": "Mide el peso del cilindro gris oscuro (hierro) en newtons. Ojo: alguien dejó el dinamómetro corrido.", "arranque": { "colgado": "nada", "en_platillo": "nada", "cero_mm": -2.4, "jinete_500": 0, "jinete_100": 0, "jinete_10": 0 },
+        "condiciones": [
+          { "texto": "Poner el cero antes de medir", "se_cumple": "cero_ok" },
+          { "texto": "El hierro colgado del gancho", "se_cumple": "colgado == hierro" },
+          { "texto": "Escribir su peso (± 0.05 N)", "se_cumple": "respuesta_peso == peso_N (± 0.05 N)" }
+        ], "tiempo_s": 120, "pide": { "variable": "respuesta_peso", "etiqueta": "Peso del hierro", "unidad": "N" } },
+      { "id": "masa_sin_balanza", "nivel": "secundaria", "titulo": "Reto: la masa sin balanza", "texto": "Sin usar la balanza: cuelga la pesa dorada con argolla, lee su peso y calcula su masa en gramos (peso ÷ 9.8 × 1000).", "arranque": { "colgado": "nada", "en_platillo": "nada", "cero_mm": 0, "jinete_500": 0, "jinete_100": 0, "jinete_10": 0 },
+        "condiciones": [
+          { "texto": "La pesa colgada del dinamómetro", "se_cumple": "colgado == pesa_100" },
+          { "texto": "Sin poner nada en la balanza", "se_cumple": "en_platillo == nada" },
+          { "texto": "Escribir su masa (± 10 g)", "se_cumple": "respuesta_masa == masa_colgado_g (± 10 g)" }
+        ], "tiempo_s": 150, "pide": { "variable": "respuesta_masa", "etiqueta": "Masa de la pesa", "unidad": "g" } }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Leer el dinamómetro en newtons, pesar en la balanza, ver que cada 100 g pesan casi 1 N, masa contra peso (la Luna).",
+    "prepa": "P = m g con g = 9.8 m/s², ley de Hooke (el resorte se estira en proporción a la fuerza).",
+    "examen": "Diferencia entre masa y peso, unidades del SI (kg y N)."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos de la guía completados", "errores por tipo (id de «errores»)", "diferencia de cada peso y cada masa escritos contra los reales", "newtons por kilogramo calculados", "tiempo de cada reto"] },
+
+  "fuentes": {
+    "datos": "../modelos/dinamometro/datos.json (capacidad 5 N, división 0.1 N / 10 g, ajuste de cero: ficha del Eisco PH0033C, leída; g = 9.8 m/s²: OpenStax 3.5, leído; densidades: OpenStax tablas 14.1 y 14.2, leídas) y ../modelos/balanza/datos.json (brazos de 500, 100 y 10 g a 0.1 g: OHAUS 750-S0)",
+    "decisiones": [
+      "Esta práctica tiene su propio archivo (peso-y-masa.json): dinamometro.json sigue siendo la pieza con la práctica de Arquímedes (empuje), que todavía no tiene página.",
+      "La balanza de esta página empieza ajustada a cero y no se carga ni se limpia: eso se practica en la página de la balanza.",
+      "La pesa de 100 g la dibuja la página (no hay modelo): cilindro de latón con argolla.",
+      "El dinamómetro cuelga de la pinza del soporte con un gancho de alambre que dibuja la página; el anillo y la tela del soporte se ocultan (no se usan)."
+    ],
+    "verificar": [
+      "Las masas de los cilindros salen de su tamaño estimado (Ø 25 × 50 mm) y la densidad de OpenStax: pesar los cilindros reales de la escuela.",
+      "El largo de la escala del dinamómetro (20 mm por newton) es estimado.",
+      "Si en el dinamómetro real la raya de 500 g coincide con la de 5 N (escala comercial) o con 4.9 N.",
+      "Cuánto se corre el cero de un resorte después de una sobrecarga (la página usa 1 mm: ilustrativo).",
+      "Qué contenido de Física de 2.º (Fase 6) nombra masa y peso con esas palabras."
+    ]
+  }
+}

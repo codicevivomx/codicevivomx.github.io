@@ -5,10 +5,10 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `instrumentos/piezas` (desde main)
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-C`
 - **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/`, `calorimetro-lata/`, `clavo-cobre/`, `calentador-solar/`; y, por encargo, las páginas `plantilla/interactivos/balanza/` y `plantilla/interactivos/termometro/` · puerto 8003
-- **Encargo actual:** noveno encargo terminado (8 dic): bug de la balanza, la probeta con el kit y las fuentes en
-  fragmento revisadas. Detalle en «Noveno encargo»
-- **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **3 páginas
-  armadas con el kit (balanza, termómetro y probeta)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
+- **Encargo actual:** undécimo encargo terminado (9 dic): peso y masa con el kit (dinamómetro y balanza). Detalle en
+  «Undécimo encargo»
+- **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **5 páginas
+  armadas con el kit (balanza, termómetro, probeta, pH y peso y masa)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
 - **Kit:** main ya trae el kit (PR #28), unido a esta rama el 7 dic. La balanza importa `../kit/` (npr, sonido, tema
   y estilos se mudaron ahí) y `../microscopio-demo/vendor/`; la suite pasa 62 de 62 sobre la rama unida
 - **Pedidos al núcleo:** ver «Qué le faltó al kit» y «Lo que el kit tendrá que ofrecer». Ninguno bloquea
@@ -448,6 +448,92 @@ sin fallas en las tres (16, 15 y 18 pasos). No se tocaron `kit/` ni las páginas
 5. **Arrastrar un objeto a un destino** (el sólido a la boca) y **sostener para verter**: la página los hizo a mano
    (`crearArrastre` de `movimiento.js` no da «soltar sobre» con radio en pantalla).
 6. **`medir-arranque.mjs`:** falta `probeta: { evento: "probeta-listo", gancho: "__probeta" }`.
+
+## Décimo encargo (8 dic) · medir el pH de sustancias de casa con el kit (`plantilla/interactivos/ph/`)
+- **Mesa:** cinco frascos gotero (copias de `gotero.glb`, con etiqueta escrita y rótulo): vinagre, jugo de limón,
+  agua, agua con jabón y agua con bicarbonato; envase de tiras (tapa roja que se quita y se pone), tira de
+  `tiras-ph.glb` sobre un azulejo blanco, carta de colores, vaso chico con su gotero de plástico y bote.
+- **Se usa con la mano:** tocar el envase saca una tira; tocar un frasco saca su gotero (sobre la tira seca o, si no
+  hay, sobre el vaso chico) y tocarlo otra vez lo regresa; un toque al gotero = una gota (sostenido, gotas seguidas);
+  arrastrarlo lo lleva a la tira, al vaso o a otro frasco; tocar la tira abre la **carta de cerca** (`carta.js`, 2D):
+  la tira se arrastra junto al color (o se toca un campo, o ← →) y se anota «Ácido / Neutro / Básico»; arrastrar la
+  tira al bote la tira; la tapa roja cierra el envase. El gotero de plástico toma del vaso y deja una gota en la tira.
+- **Química (`quimica.js`):** el pH sale de un balance de cargas: vinagre y limón como ácidos débiles con Ka efectiva
+  calibrada a la tabla (2.9 y 2.2), jabón calibrado a 10, bicarbonato con el sistema del carbonato (pKa 6.35 y
+  10.33 → 8.3). Con ácido se hace CO₂: arriba de 0.033 mol/L sale en burbujas (se ven en el vaso). 10 gotas de
+  vinagre marcan 7 hacia las 40 gotas de bicarbonato; no se puede pasar de 8.3 (el bicarbonato solo es 8.3).
+  `sustancias.json`: el bicarbonato pasa de 8.5 a 8.3 (calculado; sigue `ph_verificar`).
+- **Errores con consecuencia y conteo:** meter la tira al frasco (se pinta y el rótulo dice «contaminado»), reusar la
+  tira (colores mezclados), chorro (se empapa y escurre), dedos en la zona (mancha naranja), tocar con la punta del
+  gotero (el frasco se contamina al regresarlo), gotero en otro frasco, comparar después de 30 s (no se anota),
+  elegir otro color («Elegiste» y «Aquí va», lado a lado) y ácido/básico al revés (la escala se ilumina). «Probar»
+  queda fuera de esta página.
+- **Guíame:** 16 pasos (tira nueva, gotero, una gota, regresarlo, comparar, anotar, al bote, el jabón, anotar, al
+  bote, 10 gotas de vinagre al vaso, 20 de bicarbonato, medir la mezcla con el gotero de plástico, leerla, hasta 7 y
+  terminar limpio). **Retos:** las cinco en orden (una tira cada una, ordenadas en la tabla) y neutralizar el
+  vinagre hasta 7 (máximo 6 tiras). **Tabla** con escala 1–14 y ordenar; 12 preguntas (8 de secundaria).
+- **Suite:** `node plantilla/modelos/tiras-ph/fuentes/captura-ph.mjs plantilla/modelos/tiras-ph/fuentes/capturas-pagina`
+  (`SOLO=arranque|toques|errores|guia|anchos|carta|conocer|prueba|extras`). **104 pruebas: 101 bien en la corrida única**; las 3 que fallaron eran «Guíame completa» en 360, 390 y 412, y fallaron por la condición de la prueba (pedía la lista de errores vacía y trae los 9 contadores en 0). Los datos de esa corrida muestran el paso 16 de 16 y 0 errores en los tres anchos. La condición ya está corregida, pero no se volvió a correr. Consola limpia; la neutralización llegó a 7 con 48 gotas en Guíame (6, 6, 6, 7) y con 43 en el reto.
+- **Arreglos que salieron al probar:** las piezas internas del gotero se llaman `gotero_frasco`, `gotero_bulbo`… y
+  se confundían con los goteros de la mesa (los toques ahora solo reconocen nombres de la mesa); el gesto guardaba el
+  id del dedo encima del id del frasco; esperar a que acabaran las burbujas hacía leer la tira pasados 30 s; el bote
+  tapaba el vaso chico; los rótulos de los frascos se encimaban; el reloj de la tira tapaba los números de la carta.
+- **Datos:** copias en la página con `node plantilla/modelos/tiras-ph/fuentes/copiar-a-la-pagina.mjs`.
+- **Sin probar:** teléfono real, lector de pantalla real, sonido; arranque en cel lento no medido. Los colores de la
+  carta siguen sin ser los de un envase real.
+
+### Qué le faltó al kit (pH)
+1. **`phDeMezcla` falla con ácidos débiles:** el vinagre solo da pH 0.08 (lo trata como fuerte). La página usa su
+   propio `quimica.js` (balance de cargas, Ka efectiva, carbonato y CO₂); convendría que el kit lo absorba.
+2. **Texto literal en las condiciones (otra vez):** `gotero_sobre == tira` compara con la variable `tira`; se usaron
+   los valores `la_tira` y `el_vaso`.
+3. **Varias copias de la misma pieza en Conocer:** cinco frascos del mismo `.glb` comparten nombres de nodo; la
+   página mapea cada copia a la ficha a mano.
+4. **Botones de respuesta fuera de la tarjeta de Guíame** (Ácido / Neutro / Básico bajo la carta de cerca): la
+   página los marca como guiados; igual que el campo para escribir de la probeta.
+5. **Arrastrar a un destino** (tira al bote o a un frasco, gotero a la tira, al vaso o a otro frasco): hecho a mano.
+6. **`medir-arranque.mjs`:** falta `ph: { evento: "ph-listo", gancho: "__ph" }`.
+
+## Undécimo encargo (9 dic) · peso y masa con el kit: dinamómetro y balanza (`plantilla/interactivos/dinamometro/`)
+- **Datos propios:** `plantilla/datos-instrumentos/peso-y-masa.json` (el `dinamometro.json` de la ficha sigue igual
+  para Arquímedes). Mesa: dinamómetro de 5 N colgado de la pinza del soporte, balanza de triple brazo girada 90° (el
+  platillo al frente; las escalas se leen de lado) y cuatro objetos: cilindros de aluminio, hierro y latón (copias
+  del cilindro del `.glb`, recoloreadas) y una pesa de 100 g dibujada por la página. El anillo del soporte va oculto.
+- **Se usa con la mano:** arrastrar de lado sobre la tuerca pone el cero (45 px por mm); arrastrar un objeto lo lleva
+  al gancho, al platillo o a la mesa; tocarlo colgado o en el platillo lo regresa; jalar el gancho hacia abajo (más de
+  5 N deforma el resorte: el cero se corre 1 mm); las pesitas de 500 g y 100 g se arrastran por su brazo y caen en la
+  muesca; la de 10 g se ajusta en una **lupa 2D** (a 0.1 g) que aparece en la vista de la balanza.
+- **Errores con consecuencia y conteo:** sin cero, escala equivocada (los gramos de la derecha), leer con el disco
+  moviéndose, masa sin equilibrio, pesita entre muescas, leer con el fiel moviéndose y sobrecarga.
+- **Guíame:** 12 pasos (cero, colgar el aluminio, verlo de cerca, leer el peso, al platillo, equilibrar, leer la
+  masa, N/kg, colgar el latón, su peso, su masa, guardar todo en cero). **Retos:** pesar el hierro (el cero empieza
+  corrido) y la masa sin balanza (peso ÷ 9.8). **Tabla** de peso, masa y N/kg con gráfica; 10 preguntas (8 de secundaria).
+- **Suite:** `node plantilla/modelos/dinamometro/fuentes/captura-dinamometro.mjs plantilla/modelos/dinamometro/fuentes/capturas-pagina`
+  (`SOLO=arranque|toques|errores|tarjetas|guia|anchos|conocer|prueba|extras`). **81 de 81** en la corrida final
+  (Guíame completa con toques reales y respuestas escritas en 390×844 DPR 3, 360 y 412; consola limpia). Hubo dos
+  corridas completas antes (76 y 78 de 81): los fallos eran tiempos de la prueba con la máquina cargada por otra
+  suite; la prueba ahora espera a la cámara, al marco, al fiel quieto y reintenta el campo.
+- **Arreglos que salieron al probar:** la balanza se cortaba en el cel (se giró); la pista tapaba la escala de cerca;
+  arrastrar un objeto colgado contaba como jalón (sobrecarga falsa); a 360 px la tarjeta con campo pasaba de la mitad
+  del lienzo y el marco del kit dejaba de encuadrar (campo y «Listo» en una fila, letra de 14 px y textos más cortos;
+  prueba nueva `tarjetas`); en Conocer, soltar el dedo tronaba antes de abrir la ficha; el campo del reto tapaba la
+  tuerca (ahora es la primera fila de la barra de acciones, que el marco sí respeta, y el reloj sube lo que mide).
+- **Datos:** copias en la página con `node plantilla/modelos/dinamometro/fuentes/copiar-a-la-pagina.mjs`.
+- **Verificar en la escuela:** masas de los cilindros (66.3, 192.9 y 207.1 g son de catálogo), escala de 20 mm por
+  newton y alcance de 5 N (500 g en la escala de la derecha), cuánto se corre el cero tras una sobrecarga, y el
+  contenido de la SEP (secundaria) para peso y masa.
+
+### Qué le faltó al kit (dinamómetro)
+1. **Varios `.glb` en una mesa** (dinamómetro, balanza y soporte): la página los carga y acomoda a mano.
+2. **Arrastrar a un destino** (objeto al gancho, al platillo o a la mesa): hecho a mano otra vez (también en pH).
+3. **Lectura de cerca en 2D** (la lupa de la pesita de 10 g): sin pieza del kit.
+4. **Campo para escribir en los retos:** `retoDeDatos` no lo trae; la página lo pone en la barra de acciones y
+   mueve el reloj (`--reto-alto`). Convendría que el kit lo traiga y que el marco lo tome en cuenta.
+5. **El marco se apaga si la tarjeta cruza la mitad:** `medirMarco` cuenta `#pasos` arriba y abajo a la vez y, si la
+   franja queda en menos del 30 %, encuadra con el lienzo entero (a 360 px tapó el disco). Conviene que el kit
+   tome la tarjeta solo de un lado.
+6. **Texto literal en las condiciones (otra vez):** se usó `nada` como valor.
+7. **`medir-arranque.mjs`:** falta `dinamometro: { evento: "dinamometro-listo", gancho: "__dinamometro" }`.
 
 ## Pendientes anotados por A · auditoría contra el estándar (9 dic)
 
