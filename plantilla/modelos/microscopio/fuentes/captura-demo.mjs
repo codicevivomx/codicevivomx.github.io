@@ -439,13 +439,22 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   const tarjeta = `JSON.stringify({ boton: !document.getElementById("o-verfoto").hidden, abierta: !document.getElementById("foto-tarjeta").hidden,
     titulo: document.getElementById("foto-titulo").textContent, enlaces: document.querySelectorAll("#foto-credito a").length,
     nota: document.getElementById("foto-nota").hidden ? "" : document.getElementById("foto-nota").textContent, img: document.getElementById("foto-img").getAttribute("src"),
-    cargada: document.getElementById("foto-img").naturalWidth > 0, foco: document.activeElement?.id })`;
+    mosaico: !document.getElementById("foto-lienzo").hidden, zoom: document.getElementById("foto-lienzo").dataset.zoom,
+    cargada: document.getElementById("foto-lienzo").dataset.listo === "1" || document.getElementById("foto-img").naturalWidth > 0, foco: document.activeElement?.id,
+    kb: Math.round(performance.getEntriesByType("resource").filter((e) => e.name.includes("/mosaicos/")).reduce((s, e) => s + (e.transferSize || e.encodedBodySize || 0), 0) / 1024) })`;
   await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=0"); await w(800);
-  await tocarEl("#o-verfoto"); await w(1200);
+  await tocarEl("#o-verfoto"); await w(600);
+  for (let i = 0; i < 20 && !(await evalua('document.getElementById("foto-lienzo").dataset.listo === "1"')); i++) await w(200);   // el mosaico llega por red
   let t1 = JSON.parse(await evalua(tarjeta));
   res.push({ prueba: "foto real: cebolla 4× abre la tarjeta con crédito y nota", ...t1, ok: t1.boton && t1.abierta && t1.titulo === "Así se ve en la vida real" && t1.enlaces === 2 && t1.cargada
-    && t1.img === "fotos/cebolla-4x.webp" && t1.nota === "Teñida con otro colorante (rosa). Con lugol, como en el dibujo, se ve amarillo-café." && t1.foco === "foto-cerrar" });
+    && t1.mosaico && t1.img === null && t1.kb < 150 && t1.nota === "Teñida con otro colorante (rosa). Con lugol, como en el dibujo, se ve amarillo-café." && t1.foco === "foto-cerrar" });
   await foto("cel-foto-tarjeta-cebolla-4x.png");
+  // zoom de verdad: + hasta el máximo (1 px del original por px de pantalla) baja solo los cuadros que se ven
+  for (let i = 0; i < 6; i++) { await tocarEl("#foto-mas"); await w(200); }
+  await w(1200);
+  const tz = JSON.parse(await evalua(tarjeta)), masOff = await evalua('document.getElementById("foto-mas").disabled');
+  res.push({ prueba: "foto real: + acerca hasta el detalle del original bajando solo lo visible", zoom: tz.zoom, kb: tz.kb, masOff, ok: +tz.zoom > 3 && masOff && tz.kb < 400 });
+  await foto("cel-foto-tarjeta-cebolla-4x-zoom.png");
   await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await w(300);
   t1 = JSON.parse(await evalua(tarjeta));
   res.push({ prueba: "foto real: Esc cierra la tarjeta", ...t1, ok: !t1.abierta && t1.foco === "o-verfoto" });
@@ -735,7 +744,10 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   const pm2 = await puntoDe("macro"); await arrastrar(pm2.x, pm2.y, 0, -60, 6, 500);
   res.push({ prueba: "sonido: crujido al chocar con 40× (+ aviso en pantalla)", aviso: await evalua("document.getElementById('aviso').textContent"), ok: (await sonidos()).includes("crujido") && !(await evalua("document.getElementById('aviso').hidden")) });
   await foto("cel-choque-40x.png");
-  await tocarSel("#b-sonido"); await w(300);
+  await tocarSel("#b-sonido"); await w(300);                               // con sonido: abre el panelito (volumen y «Silenciar»)
+  res.push({ prueba: "sonido: tocar «Sonido» con sonido abre el volumen (no apaga)", ...(await btn()), ok: (await btn()).label === "Silenciar"
+    && await evalua('!document.getElementById("volumen").parentElement.hidden') });
+  await tocarSel("#volumen-silenciar"); await w(300);
   res.push({ prueba: "sonido: volver a silenciar", ...(await btn()), ok: (await btn()).label === "Activar sonido" });
   await vista(412, 915, true, "index.html?captura=ocular", "cel-sonido-ocular.png");
   res.push({ prueba: "sonido: botón visible en el ocular", ok: (await btn()).visible && JSON.parse(await evalua("JSON.stringify(document.getElementById('b-sonido').getBoundingClientRect().top >= 0)")) });
@@ -881,7 +893,7 @@ if (!process.env.SOLO || process.env.SOLO === "prueba") {
 }
 if (!process.env.SOLO || process.env.SOLO === "laminillas") {
   // ---------------------------------------------------------------- laminillas: planos de enfoque, Señalar y guía (fase 1)
-  const LAMS = ["cebolla", "mejilla", "hoja", "raiz", "diatomeas", "charco", "sangre", "yogur", "nopal"];   // fase 2: las 4 últimas
+  const LAMS = ["cebolla", "mejilla", "hoja", "raiz", "diatomeas", "charco", "sangre", "yogur", "maguey"];   // fase 2: las 4 últimas
   const cuadro = () => evalua("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))");
   // campo reducido a 64×64 en gris (para comparar imágenes)
   const leerCampo = () => evalua(`(() => { const c = document.getElementById("campo"), t = document.createElement("canvas"); t.width = t.height = 64;
@@ -945,8 +957,9 @@ if (!process.env.SOLO || process.env.SOLO === "laminillas") {
       [40, "medio", ["Glóbulo blanco", "Núcleo (glóbulo blanco)", "Centro claro", "Glóbulo rojo"], ["Frotis de sangre"]], [40, "arriba", ["Colorante (no es célula)"], ["Glóbulo rojo"]]],
     yogur: [[4, "medio", ["Frotis de yogur"], ["Bacilos (Lactobacillus)"]], [10, "medio", ["Grumo de proteína"], ["Bacilos (Lactobacillus)", "Cocos (Streptococcus)"]],
       [40, "medio", ["Bacilos (Lactobacillus)", "Cocos (Streptococcus)"], ["Glóbulo de grasa"]], [40, "arriba", ["Glóbulo de grasa"], ["Bacilos (Lactobacillus)"]]],
-    nopal: [[4, "medio", ["Estoma"], ["Célula oclusiva"]], [10, "medio", ["Estoma", "Células anexas", "Célula de la epidermis"], ["Célula oclusiva", "Drusa (cristal)"]],
-      [40, "medio", ["Célula oclusiva", "Células anexas"], ["Estoma", "Drusa (cristal)"]], [40, "abajo", ["Drusa (cristal)"], ["Estoma", "Célula oclusiva"]]],
+    // 8 dic: el maguey morado entra en lugar del nopal (regla de muestras: foto real de alta resolución)
+    maguey: [[4, "medio", ["Estoma"], ["Célula oclusiva"]], [10, "medio", ["Estoma", "Célula anexa", "Vacuola morada"], ["Célula oclusiva", "Rafidios"]],
+      [40, "medio", ["Célula oclusiva", "Célula anexa"], ["Estoma", "Rafidios"]], [40, "abajo", ["Rafidios"], ["Estoma", "Célula oclusiva"]]],
   };
   const casos = [];
   for (const [m, filas] of Object.entries(esperado)) for (const f of filas) casos.push([m, ...f]);
@@ -962,7 +975,7 @@ if (!process.env.SOLO || process.env.SOLO === "laminillas") {
       ok: s.on && temaPag === tema.slice(1) && s.n >= 1 && s.n <= 4 && deben.some((t) => s.textos.includes(t)) && !noDeben.some((t) => s.textos.includes(t)) && g.dentro && g.choques === 0 && g.fuera === 0 });
     if (m === "cebolla" && aum === 40 && plano === "medio") await foto(`cel-senalar-cebolla-40x${tema === "#b" ? "-b" : ""}.png`);
     if (m === "hoja" && aum === 40 && plano === "medio" && tema === "#a") await foto("cel-senalar-hoja-40x.png");
-    if (["charco", "sangre", "yogur", "nopal"].includes(m) && tema === "#a" && (aum === 40 || (aum === 10 && plano === "medio"))) await foto(`cel-senalar-${m}-${aum}x-${plano}.png`);
+    if (["charco", "sangre", "yogur", "maguey"].includes(m) && tema === "#a" && (aum === 40 || (aum === 10 && plano === "medio"))) await foto(`cel-senalar-${m}-${aum}x-${plano}.png`);
   }
   // desenfocado: no hay señales (solo el aviso); apagar Señalar las quita
   await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=2"); await tocarSel("#o-senalar"); await w(300);
@@ -1021,7 +1034,7 @@ if (!process.env.SOLO || process.env.SOLO === "laminillas") {
       res.push({ prueba: `guía ${m} ${movil ? "cel" : "PC"} ${tema}`, ...info, reto,
         ok: info.tarjetas.join("|") === "Qué es|Qué buscar|Truco|Error común|Mini reto" && info.vacias === 0 && info.renglones.every((n) => n <= 2) && reto.res.includes("bien") && reto.res.includes("mal") && !!reto.porque && reto.renglones <= 2 });
       if (m === "cebolla") await foto(`${movil ? "cel" : "pc"}-guia-cebolla${tema === "#b" ? "-b" : ""}.png`);
-      if (["yogur", "nopal"].includes(m) && tema === "#a") await foto(`${movil ? "cel" : "pc"}-guia-${m}.png`);
+      if (["yogur", "maguey"].includes(m) && tema === "#a") await foto(`${movil ? "cel" : "pc"}-guia-${m}.png`);
     }
   }
   MOVIL = true;

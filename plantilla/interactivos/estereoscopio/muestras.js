@@ -11,7 +11,7 @@ function azar(semilla) {                      // mulberry32: siempre el mismo di
 }
 const TAU = Math.PI * 2;
 
-// ---------------------------------------------------------------- hormiga roja cosechadora (Pogonomyrmex barbatus), obrera ≈ 6.5 mm
+// ---------------------------------------------------------------- hormiga obrera (especie sin identificar, foto del USGS): cabeza y tórax naranjas, gáster gris oscuro, ≈ 8 mm
 const HORMIGA = (() => {
   const r = azar(11);
   // patas: [x, y del origen en el tórax, ángulos de fémur, tibia y tarso, largos (mm)] (lado derecho; el izquierdo, espejo)
@@ -44,13 +44,13 @@ function hormiga(ctx, modo, capa) {
   ctx.lineCap = ctx.lineJoin = "round";
   const silueta = modo === "trasluz";
   if (capa === 0) {                                           // patas y antenas: a ras de la placa
-    ctx.strokeStyle = ctx.fillStyle = silueta ? "#000" : "#8c3518";
+    ctx.strokeStyle = ctx.fillStyle = silueta ? "#000" : "#4a3128";
     for (const s of [1, -1]) {
       for (const p of HORMIGA.patas) pataH(ctx, p, s, 0.13);
       antenaH(ctx, s);
     }
     if (!silueta) {                                           // brillo en las patas (la luz de arriba)
-      ctx.strokeStyle = "rgba(255,190,150,.35)";
+      ctx.strokeStyle = "rgba(230,200,190,.35)";
       for (const s of [1, -1]) for (const p of HORMIGA.patas) pataH(ctx, p, s, 0.035);
     }
     return;
@@ -62,18 +62,18 @@ function hormiga(ctx, modo, capa) {
     const g = ctx.createRadialGradient(cx - rr * 0.35, cy - rr * 0.4, rr * 0.1, cx, cy, rr * 1.15);
     g.addColorStop(0, c1); g.addColorStop(1, c2); ctx.fillStyle = g; ctx.fill();
   };
-  parte(() => ctx.ellipse(0, 2.15, 0.92, 1.18, 0, 0, TAU), "#a8492a", "#5a1f0d", 0, 2.15, 1.1);            // gáster
-  parte(() => ctx.ellipse(0, 0.95, 0.3, 0.26, 0, 0, TAU), "#b5522c", "#6a2410", 0, 0.95, 0.3);           // pospecíolo
-  parte(() => ctx.ellipse(0, 0.55, 0.22, 0.24, 0, 0, TAU), "#b5522c", "#6a2410", 0, 0.55, 0.25);         // pecíolo
+  parte(() => ctx.ellipse(0, 2.15, 0.92, 1.18, 0, 0, TAU), "#6c6870", "#1f1c22", 0, 2.15, 1.1);            // gáster
+  parte(() => ctx.ellipse(0, 0.95, 0.3, 0.26, 0, 0, TAU), "#c0722a", "#6a3510", 0, 0.95, 0.3);           // pospecíolo
+  parte(() => ctx.ellipse(0, 0.55, 0.22, 0.24, 0, 0, TAU), "#c0722a", "#6a3510", 0, 0.55, 0.25);         // pecíolo
   parte(() => {                                                                                       // tórax
     ctx.moveTo(0, -1.55); ctx.bezierCurveTo(0.5, -1.5, 0.48, -0.75, 0.33, -0.45); ctx.bezierCurveTo(0.26, -0.1, 0.32, 0.2, 0.18, 0.38);
     ctx.lineTo(-0.18, 0.38); ctx.bezierCurveTo(-0.32, 0.2, -0.26, -0.1, -0.33, -0.45); ctx.bezierCurveTo(-0.48, -0.75, -0.5, -1.5, 0, -1.55);
-  }, "#c45a30", "#76290f", 0, -0.6, 0.9);
+  }, "#f7c04a", "#c27a18", 0, -0.6, 0.9);
   parte(() => {                                                                                       // cabeza (cuadrada) con mandíbulas
     ctx.moveTo(-0.62, -1.75); ctx.quadraticCurveTo(-0.72, -2.4, -0.55, -2.85); ctx.lineTo(0.55, -2.85);
     ctx.quadraticCurveTo(0.72, -2.4, 0.62, -1.75); ctx.quadraticCurveTo(0, -1.55, -0.62, -1.75);
-  }, "#c45a30", "#6e260e", 0, -2.3, 0.75);
-  ctx.strokeStyle = ctx.fillStyle = silueta ? "#000" : "#5a1f0d";
+  }, "#f59a3a", "#b0501a", 0, -2.3, 0.75);
+  ctx.strokeStyle = ctx.fillStyle = silueta ? "#000" : "#5a2a12";
   for (const s of [1, -1]) {                                                                          // mandíbulas
     ctx.beginPath(); ctx.moveTo(0.42 * s, -2.82); ctx.quadraticCurveTo(0.45 * s, -3.15, 0.08 * s, -3.18); ctx.lineWidth = 0.12; ctx.stroke();
   }
@@ -89,7 +89,7 @@ function hormiga(ctx, modo, capa) {
   ctx.strokeStyle = "rgba(60,20,8,.55)"; ctx.lineWidth = 0.02;                                         // rugosidad de la cabeza y el tórax
   for (let k = -5; k <= 5; k++) { ctx.beginPath(); ctx.moveTo(k * 0.1, -2.75); ctx.quadraticCurveTo(k * 0.12, -2.25, k * 0.09, -1.8); ctx.stroke(); }
   for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(k * 0.09, -1.45); ctx.lineTo(k * 0.07, -0.5); ctx.stroke(); }
-  ctx.strokeStyle = "rgba(255,225,190,.55)"; ctx.lineWidth = 0.022;                                    // pelos dorados
+  ctx.strokeStyle = "rgba(255,225,190,.55)"; ctx.lineWidth = 0.022;                                    // pelos claros
   for (const [x, y, a] of HORMIGA.pelos) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * 0.18, y + Math.sin(a) * 0.18); ctx.stroke(); }
   ctx.fillStyle = "rgba(255,240,220,.5)";                                                              // brillo de la luz de arriba
   ctx.beginPath(); ctx.ellipse(-0.3, 1.75, 0.22, 0.4, -0.3, 0, TAU); ctx.fill();
@@ -244,8 +244,8 @@ function nopal(ctx, modo, capa) {
 // capas: altura (mm sobre la placa) de lo que enfoca cada capa · alto: lo más alto (el objetivo choca si baja más)
 // limite: hasta dónde se puede correr la muestra con la mano (mm) · opaca: con la luz de abajo se ve negra
 export const MUESTRAS = {
-  hormiga: { nombre: "Hormiga roja cosechadora", corto: "Hormiga", opaca: true, alto: 1.6, limite: 4.5, capas: [0.3, 1.35], pintar: hormiga,
-    ve: ["Toda la hormiga: cabeza, tórax, cintura y gáster, con sus 6 patas y las antenas dobladas (acodadas).", "La cabeza o el gáster: ojos compuestos, mandíbulas, pelos dorados; las patas quedan fuera de foco."],
+  hormiga: { nombre: "Hormiga obrera", corto: "Hormiga", opaca: true, alto: 1.6, limite: 4.5, capas: [0.3, 1.35], pintar: hormiga,
+    ve: ["Toda la hormiga: cabeza, tórax, cintura y gáster, con sus 6 patas y las antenas dobladas (acodadas).", "La cabeza o el gáster: ojos compuestos, mandíbulas, pelos finos; las patas quedan fuera de foco."],
     luz: "arriba", placa: "blanca" },
   hoja: { nombre: "Hoja con pelos en estrella (envés)", corto: "Hoja", opaca: false, alto: 0.6, limite: 8, capas: [0.12, 0.55], pintar: hoja,
     ve: ["Una nervadura de la hoja y, sobre ella, muchos pelitos claros.", "Los pelos uno por uno: tienen forma de estrella, con varias puntas que salen del mismo lugar."],

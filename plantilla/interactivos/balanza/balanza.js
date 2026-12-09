@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { crearCamara } from "../kit/camara.js";
+import { crearCamara, quitarInercia } from "../kit/camara.js";
 import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -806,7 +806,7 @@ function cuadro(t) {
     camara.position.lerpVectors(viaje.p0, viaje.p1, e);
     const meta = new THREE.Vector3().lerpVectors(viaje.q0, viaje.q1, e);
     controles.target.copy(meta); camara.lookAt(meta);
-    if (k >= 1) viaje = null;
+    if (k >= 1) { viaje = null; quitarInercia(controles); }
     sucio = true;
   } else if (E.modo === "normal" && controles?.update()) sucio = true;
   if (carga3d) {

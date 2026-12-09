@@ -506,12 +506,12 @@
     "muestras": [
       {
         "id": "hormiga",
-        "nombre": "Hormiga roja cosechadora (obrera)",
-        "cientifico": "Pogonomyrmex barbatus",
-        "largo_mm": 6.5,
+        "nombre": "Hormiga obrera",
+        "cientifico": "Formicidae (especie sin identificar; parecida a una hormiga carpintera, Camponotus)",
+        "largo_mm": 8,
         "alto_mm": 1.6,
         "opaca": true,
-        "fuente": "AntWeb (casent0102894); obreras de 5 a 7 mm (verificar con la ficha de la especie)",
+        "fuente": "foto apilada del USGS Native Bee Inventory and Monitoring Laboratory (Wyoming, dominio público); sin barra de escala: largo estimado de 8 mm. Cambiada el 8 dic por la regla de muestras (la de AntWeb medía 1133 px)",
         "verificar": true
       },
       {

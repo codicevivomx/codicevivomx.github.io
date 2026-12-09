@@ -6,43 +6,33 @@
 // mm: ancho real de lo fotografiado (de la barra de escala del autor o del tamaño del objeto: ver creditos.json).
 // repetir: más allá de la orilla la foto se continúa en espejo (semillas y penca siguen igual); sin repetir, lo
 // fotografiado es un trozo sobre la placa (la hoja: 4.9 × 3 mm).
-// recorte: quita el fondo gris de la foto de colección (la hormiga) para que se vea sobre la placa que esté puesta.
+// la hormiga viene ya sin fondo (webp con transparencia): se ve sobre la placa que esté puesta.
+// mosaico: carpeta del mosaico multirresolución (kit/mosaico.js): se baja la vista (≤ 1024 px) y, al acercarse, solo los
+//          cuadros que se ven, hasta el detalle de la foto original.
 // cuerpo: elipse (mm desde el centro de la foto) de lo que está más alto; lo demás queda `baja` mm más abajo, así a 40×
 //         no todo enfoca a la vez.
+import { HOLGURA, mosaico } from "../kit/mosaico.js";
+
 export const FOTOS = {
-  hormiga: { src: "fotos/hormiga-campo.webp", mm: 7.76, recorte: true, cuerpo: { x: -0.25, y: -0.75, rx: 3.9, ry: 1.25 }, baja: 1.05 },
-  chia: { src: "fotos/chia-campo.webp", mm: 23, repetir: true },
-  hoja: { src: "fotos/hoja-campo.webp", mm: 4.93 },                    // un trocito de hoja de 4.9 × 3 mm sobre la placa
-  nopal: { src: "fotos/nopal-campo.webp", mm: 60, repetir: true, inicio: { sx: 7.3, sy: -0.5 } },   // empieza sobre una areola
+  hormiga: { mosaico: "fotos/mosaicos/hormiga", mm: 9.9, cuerpo: { x: -0.33, y: 0.04, rx: 4.0, ry: 1.4 }, baja: 1.05 },
+  chia: { mosaico: "fotos/mosaicos/chia", mm: 23, repetir: true },
+  hoja: { mosaico: "fotos/mosaicos/hoja", mm: 4.93 },                    // un trocito de hoja de 4.9 × 3 mm sobre la placa
+  nopal: { mosaico: "fotos/mosaicos/nopal", mm: 60, repetir: true, inicio: { sx: 7.3, sy: -0.5 } },   // empieza sobre una areola
 };
 const NIVELES = 9;
 const cache = new Map();          // id → { estado, base (lienzo con la foto o su mosaico en espejo), niveles[], pxmm, ancho, alto }
 
 function lienzo(w, h) { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
 
-// fondo gris de la foto de colección → transparente (por saturación: la hormiga es café rojizo; el fondo, la etiqueta
-// y la barra de escala son grises, blancos o negros)
-function recortar(c) {
-  const g = c.getContext("2d", { willReadFrequently: true }), im = g.getImageData(0, 0, c.width, c.height), d = im.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
-    const sat = mx ? (mx - mn) / mx : 0, calido = d[i] - d[i + 2];
-    const a = Math.min(1, Math.max(0, (sat - 0.14) / 0.14)) * Math.min(1, Math.max(0, (calido - 10) / 14));
-    d[i + 3] = Math.round(255 * a);
-  }
-  g.putImageData(im, 0, 0);
-}
 export function cargarFoto(id, alCargar) {
   const F = FOTOS[id];
   if (!F) return null;
   let e = cache.get(id);
   if (e) return e.estado === "lista" ? e : null;
   e = { estado: "cargando", F }; cache.set(id, e);
-  const img = new Image();
-  img.decoding = "async";
-  img.onload = () => {
+  const alListo = (img) => {
     const w = img.naturalWidth, h = img.naturalHeight;
-    e.pxmm = w / F.mm; e.ancho = F.mm; e.alto = h / e.pxmm;
+    e.pxmm = w / F.mm; e.pxmmTodo = e.m.w / F.mm; e.ancho = F.mm; e.alto = h / e.pxmm;
     let base;
     if (F.repetir) {                                   // mosaico 2 × 2 en espejo: se repite sin costuras
       base = lienzo(2 * w, 2 * h);
@@ -50,14 +40,13 @@ export function cargarFoto(id, alCargar) {
       for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { g.setTransform(sx, 0, 0, sy, sx < 0 ? 2 * w : 0, sy < 0 ? 2 * h : 0); g.drawImage(img, 0, 0); }
     } else {
       base = lienzo(w, h); base.getContext("2d").drawImage(img, 0, 0);
-      if (F.recorte) recortar(base);
     }
     e.niveles = [base];
     e.estado = "lista";
     alCargar?.();
   };
-  img.onerror = () => { e.estado = "falla"; };
-  img.src = F.src;
+  // la vista llega primero (se vuelve la imagen base); cada cuadro que llega después solo vuelve a pintar
+  e.m = mosaico(F.mosaico, () => { if (e.estado === "cargando") alListo(e.m.vista); else alCargar?.(); });
   return null;
 }
 function nivel(e, k) {
@@ -93,6 +82,20 @@ function capa(g, e, D, esc, sx, sy, blur) {
     g.fillRect(-x0 / z, -y0 / z, D / z, D / z);
     g.restore();
   } else g.drawImage(c, x0, y0, c.width * z, c.height * z);
+  // más detalle que la vista: los cuadros del mosaico que caen en el campo (en espejo en las copias, si se repite)
+  const zt = esc / e.pxmmTodo, nitidez = 1 / (1 + blur / 1.6);
+  if (zt * nitidez * 2 ** e.m.info.vista.n <= HOLGURA) return;
+  const wp = e.ancho * esc, hp = e.alto * esc, op = { z: zt, W: D, H: D, nitidez, sinVista: true };
+  if (!e.F.repetir) { e.m.dibujar(g, { ...op, ox: x0, oy: y0 }); return; }
+  for (let i = Math.floor(-x0 / wp); i <= Math.floor((D - x0) / wp); i++) for (let j = Math.floor(-y0 / hp); j <= Math.floor((D - y0) / hp); j++) {
+    const fx = i & 1 ? -1 : 1, fy = j & 1 ? -1 : 1;
+    e.m.dibujar(g, { ...op, ox: x0 + (fx < 0 ? i + 1 : i) * wp, oy: y0 + (fy < 0 ? j + 1 : j) * hp, fx, fy });
+  }
+}
+// cuánto puede acercarse la foto (lupa) a este campo: hasta que un px del original ocupe un px de la pantalla
+export function lupaMaxima(id, esc) {
+  const e = cache.get(id);
+  return e?.estado === "lista" ? Math.max(1, Math.min(12, e.pxmmTodo / esc)) : 1;
 }
 const tmp = lienzo(8, 8), tmp2 = lienzo(8, 8);
 // luz: "arriba" (lo que refleja), "silueta" (opaca a contraluz) o "trasluz" (delgada a contraluz) · fondo: color de la placa

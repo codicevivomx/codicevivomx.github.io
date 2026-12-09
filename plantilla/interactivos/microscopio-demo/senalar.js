@@ -83,7 +83,7 @@ function candidatos(regla, m, k, estilo, cx, cy, radio) {
       }
       break;
     case "restos": for (const c of m.celulas || []) if (c.tipo === "resto" && c.R > 3) out.push([-c.x, -c.y]); break;
-    default: return candidatos2(regla, m, k, cx, cy, radio);   // laminillas de la fase 2 (charco, sangre, yogur, nopal)
+    default: return candidatos2(regla, m, k, cx, cy, radio);   // laminillas de la fase 2 (charco, sangre, yogur, maguey)
   }
   return out;
 }

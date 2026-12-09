@@ -23,6 +23,7 @@ for (const [pag, g] of INS) {
       for (const fy of [0.45, 0.6, 0.35, 0.7]) for (const fx of [0.04, 0.96, 0.15, 0.85]) { const x = q.left + q.width * fx, y = q.top + q.height * fy; if (document.elementFromPoint(x, y)?.tagName === 'CANVAS' && C.libreEn(x, y)) return JSON.stringify([x, y]); }
       return 'null'; })()`));
     const cerca = (a, b) => Math.abs(a - b) < b * 0.03;
+    const quieta = async () => { const c0 = await ev(`JSON.stringify(${g}.cam ? ${g}.cam() : null)`); await A.w(1200); return c0 === await ev(`JSON.stringify(${g}.cam ? ${g}.cam() : null)`); };
     let e = await est(); const d0 = e.d;
     ok(e.vt === "Ver todo" && e.vis, `«Ver todo» visible al abrir`);
     const cx = 206, cy = 520;
@@ -38,7 +39,7 @@ for (const [pag, g] of INS) {
     ok(e.vis, "«Ver todo» sigue visible estando perdido");
     await A.toque(e.bx, e.by, 1500);
     e = await est();
-    ok(cerca(e.d, d0), `«Ver todo» regresa a la vista completa (${e.d.toFixed(3)} m de ${d0.toFixed(3)})`);
+    ok(cerca(e.d, d0) && await quieta(), `«Ver todo» regresa a la vista completa y se queda quieta, sin inercia (${e.d.toFixed(3)} m de ${d0.toFixed(3)})`);
     await A.foto(`perder-${pag}-2-vertodo.png`);
     // 3. alejar hasta el tope: no se va más lejos de lo que hace falta para verlo todo
     let p = await libre();

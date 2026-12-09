@@ -735,15 +735,17 @@ export const MUESTRAS = {
       ["Coco (Streptococcus)", "Bolita de menos de 1 µm, en cadenas como collar."]],
     fichaFotos: true,
   },
-  nopal: {
-    nombre: "Epidermis de nopal", corto: "Nopal", tincion: "Sin tinción", fondo: ["#f6f8ee", "#e4e9d6"], fondoR: "#efefea",
-    dibujo2: true, sinComunes: true, comunes: { burbujas: 10, basura: 160 },
-    ve: ["Una capa verde pálido con anillitos repartidos (los estomas).", "Células chiquitas y estomas rodeados de anillos, como dianas.",
-      "Las dos células oclusivas del estoma y los anillos de células anexas."],
+  // 8 dic: el nopal sale del cajón (no hay foto real de alta resolución con licencia libre); entra el maguey morado
+  maguey: {
+    nombre: "Epidermis de maguey morado", corto: "Maguey morado", tincion: "Sin tinción", fondo: ["#f7f0f6", "#ead9e8"], fondoR: "#f0ecef",
+    dibujo2: true, sinComunes: true, comunes: { burbujas: 10, basura: 140 },
+    ve: ["Un mosaico morado con puntitos verdes repartidos (los estomas).", "Células grandes, unas más moradas que otras, y estomas verdes entre ellas.",
+      "Las dos células oclusivas verdes del estoma, con sus cloroplastos, y las 4 células anexas que lo rodean."],
     tejidosEtiqueta: "Partes que se ven",
-    tejidos: [["Estoma", "Poro entre dos células oclusivas: por ahí entra el aire y sale el agua."],
-      ["Células anexas", "Anillos de células alrededor de cada estoma, como una diana."],
-      ["Drusa", "Cristal en estrella (oxalato de calcio) en la capa de abajo."]],
+    tejidos: [["Estoma", "Poro entre dos células oclusivas verdes: por ahí entra el aire y sale el vapor de agua."],
+      ["Células anexas", "Cuatro células que rodean al estoma: dos a los lados y dos en las puntas."],
+      ["Vacuola morada", "Cada célula guarda en su vacuola un pigmento morado (antocianina)."],
+      ["Rafidios", "Haces de agujas de cristal (oxalato de calcio) en la capa de abajo."]],
     fichaFotos: true,
   },
 };
@@ -882,7 +884,7 @@ let pDibujo2 = null, comunes2 = null;
 export function cargarDibujo(id) {
   if (id && !MUESTRAS[id]?.dibujo2) return Promise.resolve();
   return (pDibujo2 ||= import("./celulas2.js").then((mod) => {
-    for (const [k, d] of Object.entries(mod.DIBUJO2)) { Object.assign(MUESTRAS[k], d); delete hechas[k]; }
+    for (const [k, d] of Object.entries(mod.DIBUJO2)) if (MUESTRAS[k]) { Object.assign(MUESTRAS[k], d); delete hechas[k]; }
     comunes2 = mod.comunes2;
     versionPlanos++;
     document.dispatchEvent(new Event("foto-lista"));
