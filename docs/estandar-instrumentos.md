@@ -89,7 +89,9 @@ elegir una respuesta llevan sus botones en la tarjeta del paso: esos sí se nomb
 - **Reto práctico** con condiciones (ej. «enfoca la mejilla a 40× sin romper la laminilla en menos de 2 min»).
 
 ## 7. Niveles
-- Secundaria / prepa / examen de admisión: mismo instrumento, más profundidad (ej. medir, aceite de inmersión).
+- Secundaria / prepa / examen: mismo instrumento, más profundidad (ej. medir, aceite de inmersión).
+- El nivel llega por la dirección: `?nivel=prepa` o `?nivel=examen` (`kit/datos.js`, `nivelDeLaPagina`); sin nada,
+  secundaria. Cada nivel incluye las preguntas y los retos de los de abajo. Selector a la vista: por decidir.
 
 ## 8. Para todos
 - Controles alternativos que funcionen con dedo, mouse (arrastre y rueda) y teclado.
@@ -161,6 +163,70 @@ Lo que falla solo en un celular no se ve en la PC ni en la consola. Todo instrum
   de pantalla) y que no salga ningún aviso. Y `probar-blindaje.mjs` (avisos, arranque, rellenos, vigía y modo seguro).
 - Lo que **no** cubre una prueba en PC: la tarjeta de video y el navegador de cada cel. Por eso el aviso: si sale, la
   captura dice qué falló y en qué equipo.
+
+## 14. Acabado común (9 dic)
+Todos los modelos se ven hechos por la misma mano. La referencia es el **microscopio con la pasada de detalle del
+5 dic** (`microscopio-detalle.glb`). Un modelo «liso y plano» (cajas y cilindros limpios, sin nada chico) no pasa.
+
+**Dónde vive cada cosa** (para no buscar la textura donde no está):
+- La **textura pintada** (grano de papel, manchas suaves y orilla de pincel en la sombra) está en los **renders de
+  Blender**: portada y capturas de revisión, con los materiales de `plantilla/modelos/kit/npr.py`.
+- El **3D en vivo** de la página usa `kit/npr.js`: 3 tonos sin textura, igual para todos. Ahí el acabado lo dan la
+  geometría chica, los cantos gastados, los grabados y el contorno. No se le pone textura a un solo instrumento: si
+  se quiere grano en vivo, se cambia `npr.js` para todos (decisión de Gato).
+
+**Lo que debe tener todo modelo:**
+1. **Materiales `cv_*`**: cada material del `.glb` lleva extras `cv_tipo`, `cv_hex` y `cv_gris`, y sale de la paleta
+   de la familia. Sin texturas de imagen ni UV en el `.glb` (`export_texcoords=False`).
+
+   | Material | `cv_hex` | `cv_tipo` | En Blender (portada) |
+   |---|---|---|---|
+   | `crema_toon` (cuerpo) | FFF4D6 | toon | `papel=0.35, giro_sombra=0.08, sat_sombra=1.1` |
+   | `crema_gastado` (cantos) | FFFAEE | toon | `papel=0.25`, lo demás igual |
+   | `negro_mate` | 2B2D33 | toon | `papel=0.6, sombra=0.62, luz=1.45, borde=0.35` |
+   | `negro_gastado` (crestas de perillas) | 4A4D55 | toon | `papel=0.5`, lo demás igual |
+   | `hule_toon` (copas, patas, cable) | 1F2024 | toon | `papel=0.5, sombra=0.62, luz=1.35, borde=0.3` |
+   | `coral_interruptor` (un solo acento) | D9694F | coral | `papel=0, giro_sombra=0, sombra=0.78` |
+   | `metal_pintado` · `cromo_*` · `metal_carro` | ADAEB3 · C3C4C8 · 95969C | metal (`cv_gris` 0.42 · 0.55 · 0.30) | `material_metal_pintado` |
+   | `grabado_negro` · `grabado_blanco` · `grabado_crema` | 1C1C21 · F1F0EA · CDBE98 | plano | emisión plana (nítidos) |
+   | `lente` · `led` · vidrio · líquido | 16263D · FFE9B0 · … | plano · led · vidrio · liquido | — |
+
+   Un color nuevo se agrega a esta tabla; no se inventa un crema o un negro parecido.
+2. **Textura del cuerpo**: lo mate (crema, negro, hule) lleva `papel` > 0 en Blender; metal, coral y grabados, 0.
+   Los cuerpos pintados llevan **cantos gastados**: las caras del bisel que miran hacia arriba pasan a
+   `crema_gastado` (función `gastar` de `estereoscopio/fuentes/modelar.py`); las crestas de lo que se agarra, a
+   `negro_gastado`.
+3. **Contorno** (casco invertido, del color oscuro de la pieza, solo en `toon`, `metal` y `coral`):
+   **1.1 mm** en el cuerpo (base, brazo o columna, cabeza), **0.8–1.0 mm** en las demás piezas, **0.6–0.7 mm** en
+   vidrio delgado y piezas de menos de 2 cm. El realce de la guía va en 1.6–1.8 mm. Mismos números en la página
+   (`contorno(o, GROSOR[o.name] || 0.0008)`) y en la portada (`npr.agregar_contorno`).
+4. **Nivel de detalle**, lo que tiene el objeto real y se ve a un palmo:
+   - tornillos de cabeza abombada con ranura donde hay tapas y uniones (mínimo 4 a la vista);
+   - hule donde el real lo trae: patas, copas de ocular, anillos antiderrapantes, cable **si el real se enchufa**
+     (el estereoscópico es de pilas: no lleva);
+   - grabados reales y nítidos, hechos malla: aumentos, escalas, «WF10X/20», marcas de + y −;
+   - logo «amoxtli» grabado al frente de la base, en `grabado_crema`;
+   - biseles en todo (ningún filo de 90°) y solo lo que se toca al ~120 %;
+   - nada de esto cambia nombres de nodos ni pivotes, ni rompe §11 (nada se traspasa).
+   Presupuesto: instrumento grande ≤ 30 000 triángulos y ≤ 170 KB el `.glb` comprimido; material de vidrio ≤ 60 KB.
+5. **Portada** = render de Blender en 3/4 (`revision.DIR_TALLER`), fondo transparente, 720 px de ancho, webp, con
+   los materiales pintados y los contornos. Nunca una captura de la página (sale plana, sin grano).
+6. **Encuadre**: en la vista completa el instrumento ocupa al menos dos tercios del alto de la franja libre del
+   celular (390 × 844).
+
+**Cómo se revisa con captura** (antes de cerrar un modelo o de cambiarlo):
+1. `node plantilla/modelos/kit-instrumentos/fuentes/captura-acabado.mjs <carpeta>`: abre todos los instrumentos en
+   390 × 844 y deja `acabado-todo.png` y `acabado-cerca.png`, uno junto al otro.
+2. Se pone la portada nueva junto a la del microscopio.
+3. Se responde, mirando las tres: ¿el contorno se ve del mismo grosor que el del microscopio? ¿el cuerpo tiene
+   cantos más claros? ¿de cerca hay al menos tornillos, hule y un grabado? ¿la portada tiene grano y manchas? ¿el
+   instrumento llena el cuadro como los demás? Si alguna es «no», no pasa.
+
+Estado al 9 dic: microscopio (referencia) y estereoscópico cumplen. Las piezas del carril C (balanza, termómetro,
+probeta, dinamómetro, tiras de pH) cumplen 1 y 5 (materiales `cv_*` y portada pintada de Blender). Les falta: en la
+página, el contorno va parejo en 0.7 mm (punto 3); la balanza no tiene cantos gastados, tornillos a la vista ni logo
+(2 y 4); y el soporte y el mechero del termómetro, cantos gastados. El vidrio (termómetro, probeta, vaso) no lleva
+desgaste. Pendiente concreto en `docs/carriles/C.md`.
 
 ## Laminilla nueva (microscopio; el mismo patrón sirve para cualquier catálogo de muestras)
 

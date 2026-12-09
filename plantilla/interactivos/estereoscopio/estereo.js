@@ -69,7 +69,7 @@ let controles, CAM = null, SENAL = null, viaje = null, vistaNormal = "completa",
 const cambio = () => { sucio = true; };
 
 const VISTAS = {
-  completa: { t: [0, 0.125, 0.005], d: [0.85, 0.55, 1], tam: 0.18 },
+  completa: { t: [0, 0.125, 0.005], d: [0.85, 0.55, 1], tam: 0.155 },   // §14: el instrumento llena la franja libre (antes 0.18: se veía chico junto al microscopio)
   enfoque: { t: [0.03, 0.16, -0.035], d: [1, 0.35, 0.45], tam: 0.08 },
   oculares: { t: [0, 0.2, 0.07], d: [0.35, 0.55, 1], tam: 0.08 },
   platina: { t: [0, 0.05, 0.02], d: [0.25, 1.1, 1], tam: 0.08 },
@@ -126,6 +126,7 @@ function parteDe(o) {
 function nodoDe(o) { while (o) { if (CONTROL_DE_NODO[o.name]) return o.name; o = o.parent; } return null; }
 
 let muestra3d = null;
+const GROSOR = { estereo_base: 0.0011, estereo_columna: 0.0011, estereo_soporte: 0.0011, estereo_cabezal: 0.001, estereo_cabeza: 0.0011, estereo_tubo_izq: 0.0009, estereo_tubo_der: 0.0009 };
 function prepararModelo(raiz) {
   raiz.traverse((o) => { if (o.name.startsWith("estereo_")) partes[o.name] = o; });
   for (const c of new Set(Object.values(CONTROL_DE_NODO))) realces[c] = { material: materialRealce(), mallas: [] };
@@ -140,7 +141,7 @@ function prepararModelo(raiz) {
     tocables.push(o);
     const tipo = o.material.userData.tipo;
     if (nombre && (tipo === "toon" || tipo === "metal" || tipo === "coral")) {
-      contorno(o, 0.0007);
+      contorno(o, GROSOR[o.name] || 0.0008);       // estándar §14: el mismo grosor que el microscopio (cuerpo 1.1 mm, piezas 0.8 mm)
       const c = nodo && CONTROL_DE_NODO[nodo];
       if (c) { const r = contorno(o, 0.0016, realces[c].material); r.visible = false; r.renderOrder = 2; realces[c].mallas.push(r); }
     }

@@ -31,7 +31,14 @@ function tituloDe(texto) {
 // unidad de la tolerancia de una condición: «respuesta == lectura (± 0.1 g)» → "g"
 const unidadDe = (texto = "") => /±\s*[\d.]+\s*(°C|mL|mm|cm|mg|kg|g|L|N)(?![\wáéíóúñ])/.exec(texto)?.[1] || "";
 
-export function leerDatos(d, { hechos = {}, formulas = {}, cuando = {}, nivel = "secundaria" } = {}) {
+// Nivel (estándar §7): el que pase la página o, si no pasa ninguno, el de la dirección (`?nivel=prepa` o `?nivel=examen`):
+// el mismo instrumento con las preguntas y los retos de ese nivel y de los de abajo. Sin nada, secundaria.
+export function nivelDeLaPagina() {
+  const n = typeof location !== "undefined" ? new URLSearchParams(location.search).get("nivel") : null;
+  return NIVELES.includes(n) ? n : "secundaria";
+}
+
+export function leerDatos(d, { hechos = {}, formulas = {}, cuando = {}, nivel = nivelDeLaPagina() } = {}) {
   const faltan = CLAVES.filter((k) => !(k in d));
   const sinEntender = [];
   const nv = NIVELES.indexOf(nivel);
