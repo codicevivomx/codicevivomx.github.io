@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
+import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const PAGINA = join(AQUI, "..", "..", "..", "interactivos", "dinamometro");
@@ -252,7 +253,11 @@ if (va("errores")) {
 
 // ---------------------------------------------------------------- Guíame completa, con la mano (prueba del alumno nuevo)
 async function hastaQue(cond, ms = 15000) { for (let t = 0; t < ms; t += 100) { if (await cond()) return true; await w(100); } return false; }
-async function revisarPaso(n, ancho, idp) {
+// blindaje (kit-instrumentos/fuentes/blindaje.mjs): en la pasada de 390 × 844 @3, cada paso revisa que la vista 3D no
+// quedó vacía, que .lupa no quedó en negro y que no salió ningún aviso de error en pantalla
+let REV = null;
+async function revisarPaso(...a) { const r = await revisarPaso0(...a); if (REV) await REV.revisar(`paso ${a[0]}`); return r; }
+async function revisarPaso0(n, ancho, idp) {
   await hastaQue(async () => (await T("guia()")).id === idp, 8000);
   await w(900);
   // con la máquina lenta el marco del kit tarda en acomodarse: se mide cuando la flecha y la tarjeta ya no se mueven
@@ -276,6 +281,11 @@ async function revisarPaso(n, ancho, idp) {
   await foto(`cel${ancho}-guia-${String(n).padStart(2, "0")}-${idp}.png`);
 }
 async function guiaCompleta(ancho, alto) {
+  REV = ancho === 390 ? crearRevisor({ cdp, evalua, gancho: "__dinamometro", campos: [".lupa"] }) : null;
+  await guiaCompleta0(ancho, alto);
+  if (REV) { const r = REV.resumen(); anota("blindaje 390 × 844 @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error", r.fallas.length === 0 && r.vistas >= 10 && r.campos >= 1, r); REV = null; }
+}
+async function guiaCompleta0(ancho, alto) {
   await abrir(ancho, alto, true);
   const listas0 = await T("guiasListas()");
   await evalua("document.getElementById('b-guia').click()"); await w(1400);

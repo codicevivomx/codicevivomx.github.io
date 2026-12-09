@@ -27,6 +27,9 @@ import { crearLiquido, materialMancha, mojar, pasoMancha, secarMancha } from "..
 import { indiceSustancias, colorDePH, mezclarColores } from "../kit/mezcla.js";
 import { crearQuimica, phDeTira } from "./quimica.js";
 import { dibujarCarta, geometria, campoMasCercano, mezclarHex, NOMBRE_COLOR } from "./carta.js";
+import { instalarAvisos, reportar } from "../kit/aviso-error.js";
+import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+instalarAvisos("ph");
 
 const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -1024,6 +1027,11 @@ const textoVaso = () => (VC.m.volumen < 0.01 ? "El vaso chico está vacío." : `
 
 // ---------------------------------------------------------------- la carta de cerca (2D)
 const CAMPO_EL = $("campo"), cg = CAMPO_EL.getContext("2d");
+// vigías (kit/lienzo-seguro.js): la carta de colores de cerca es un dibujo sobre fondo claro y la vista 3D siempre tiene la mesa; si alguna
+// queda en negro o vacía, se avisa en pantalla (una vez)
+const vigia = vigilarNegro({ nombre: "la carta de colores de cerca", lienzo: () => CAMPO_EL,
+  debeVerse: () => E.modo === "ocular" && CAMPO_EL.getBoundingClientRect().width > 0, detalle: () => `lado ${CAMPO_EL.width}×${CAMPO_EL.height}` });
+const vista3d = vigilarVista3d({ nombre: "la vista 3D de el pH", lienzo: () => renderer.domElement, debeVerse: () => $("cargando").hidden });
 let geoCarta = null, arrastreCarta = null, tAbrio = 0;
 function datosCarta(t) {
   const hex = TIRA.hex2 ? TIRA.hex : TIRA.hex;
@@ -1247,11 +1255,12 @@ function cuadro(t) {
   $("o-pista-guia").textContent = guiaActual ? guiaActual.texto : pistaCerca(s);
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() && E.modo === "normal" ? 1 : 0;
-  if (E.modo === "ocular") { pintarCarta(t); if (guiaActual || TIRA.muestra) sucio = true; }
+  if (E.modo === "ocular") { try { pintarCarta(t); } catch (err) { reportar(err, "pintar la carta"); } vigia(); if (guiaActual || TIRA.muestra) sucio = true; }
   else {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     renderer.render(escena, camara);
+    vista3d(t);
     SENAL?.colocar();
     RES?.colocar();
     colocarRotulos();
@@ -1304,8 +1313,7 @@ function iniciar() {
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
 }
-function registrarError(err) { (window.__errores ||= []).push(String(err?.message || err)); console.error(err); }
-addEventListener("error", (e) => registrarError(e.error || e.message));
+function registrarError(err) { reportar(err, "ph"); }      // aviso en pantalla, una vez por error (kit/aviso-error.js)
 
 // botones
 $("empezar").addEventListener("click", iniciar);
@@ -1346,6 +1354,8 @@ addEventListener("keydown", (e) => {
 
 // solo para capturas y pruebas automáticas
 window.__ph = {
+  sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
+  campoDebe: () => vigia.debe(),
   E, G, T, P, TIRA, FR, VC, estado, empezarDe, abrirCerca, cerrarCerca, anotar, nuevaTira, tirarTira, sacarGotero, regresarGotero, medirVaso, unaGotaDe, ponerEnCarta,
   abrirGuia, abrirTabla, abrirCajon, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso, ordenar,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: L?.guiame.length, id: L?.guiame[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),
