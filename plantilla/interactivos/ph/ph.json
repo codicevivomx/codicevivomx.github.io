@@ -1,0 +1,200 @@
+{
+  "esquema": 1,
+  "id": "ph",
+  "nombre": "Medir el pH de sustancias de casa",
+  "nombre_corto": "pH",
+  "que_mide": "El pH de cinco sustancias de casa con tiras indicadoras y la neutralización del vinagre con bicarbonato.",
+  "practica": "practicas/medir-ph.json",
+  "modelo": {
+    "glb": ["../modelos/tiras-ph/tiras-ph.glb", "../modelos/gotero/gotero.glb"],
+    "portada": "../modelos/tiras-ph/portada.webp",
+    "raiz": "tiras_ph",
+    "prefijo": "tiras_ph_",
+    "investigacion": ["../modelos/tiras-ph/datos.json", "../modelos/gotero/datos.json"],
+    "referencia": "papel indicador universal pH 1–14 (Macherey-Nagel) y frascos gotero ámbar de 30 mL DIN 18, sin marca",
+    "montaje": "La página (plantilla/interactivos/ph/) pone cinco frascos gotero (gotero.glb) atrás, rotulados vinagre, limón, agua, agua con jabón y agua con bicarbonato; al frente un azulejo blanco donde va la tira, el envase de tiras, la carta de colores (tiras-ph.glb), un vaso chico con su gotero de plástico para neutralizar y el bote. Envase, azulejo, vaso chico, gotero de plástico y bote los dibuja la página"
+  },
+
+  "constantes": [
+    { "id": "gota_mL", "valor": 0.05, "fuente": "USP 32 <1101>, leída (8 dic 2026): cada gota de agua pesa de 45 a 55 mg (≈ 0.05 mL)", "url": "https://www.drugfuture.com/Pharmacopoeia/usp32/pub/data/v32270/usp32nf27s0_c1101.html" },
+    { "id": "lectura_max_s", "valor": 30, "nota": "después el color se corre o se seca: la lectura ya no vale (ilustrativo; seguir el instructivo del envase)", "verificar": true },
+    { "id": "co2_disuelto_mol_L", "valor": 0.033, "nota": "CO₂ que el agua guarda sin hacer burbujas (ley de Henry, 1 atm y 25 °C); lo de más sale como burbujas", "fuente": "constante de Henry del CO₂ ≈ 3.3 × 10⁻² mol/(L·atm), de memoria (sin abrir)", "verificar": true },
+    { "id": "pka_carbonico", "valor": [6.35, 10.33], "nota": "con ellos el agua con bicarbonato sola da (6.35 + 10.33) / 2 = 8.3", "fuente": "valores de tabla del ácido carbónico (OpenStax Chemistry 2e, apéndice H: Ka1 4.3 × 10⁻⁷, Ka2 4.7 × 10⁻¹¹), de memoria (sin abrir)", "verificar": true },
+    { "id": "modelo_ph", "valor": "ácidos débiles calibrados", "nota": "vinagre, limón y jabón se tratan como ácidos débiles (o su sal) con una Ka efectiva calibrada para que cada uno, solo, dé el pH de sustancias.json con su acido_neto_mol_L. El ácido acético real (pKa 4.76) con 5 % de acidez daría pH 2.4: la curva de neutralización de la página sube un poco antes que la real. Cálculo en plantilla/interactivos/ph/quimica.js", "verificar": true },
+    { "id": "gotas_vinagre_para_neutralizar", "valor": 10, "nota": "10 gotas de vinagre (0.5 mL) en el vaso chico: con el modelo, la tira marca 7 después de unas 37 gotas de agua con bicarbonato (1.85 mL)" }
+  ],
+
+  "variables": [
+    { "id": "tira", "nombre": "La tira del azulejo", "tipo": "estado", "valores": ["ninguna", "seca", "mojada", "anotada"], "inicial": "ninguna", "lo_cambia": "tocar el envase saca una tira nueva (seca); una gota la moja; anotar en la carta de cerca la deja anotada; arrastrarla al bote la quita" },
+    { "id": "tira_de", "nombre": "Qué sustancia tiene la tira", "tipo": "estado", "valores": ["nada", "vinagre", "limon", "agua", "agua_jabonosa", "bicarbonato", "mezcla"], "inicial": "nada", "lo_cambia": "la gota que cae (de un frasco o del vaso chico, que es «mezcla»)" },
+    { "id": "gotas_en_la_tira", "nombre": "Gotas que cayeron en la tira", "min": 0, "max": 30, "paso": 1, "inicial": 0 },
+    { "id": "tiempo_mojada_s", "nombre": "Segundos desde que se mojó la tira", "unidad": "s", "min": 0, "max": 600, "inicial": 0 },
+    { "id": "ph_de_la_tira", "nombre": "Campo de la carta que corresponde al color de la tira", "unidad": "pH", "min": 0, "max": 14, "inicial": 0, "lo_cambia": "la calcula la página: el pH de lo que cayó, redondeado al entero; 0 si la tira se mezcló, se empapó o se manchó (no coincide con ningún campo)" },
+    { "id": "posicion_en_la_carta", "nombre": "Campo de la carta junto al que se puso la tira", "unidad": "pH", "min": 0, "max": 14, "paso": 1, "inicial": 0, "lo_cambia": "arrastrar la tira a lo largo de la carta de cerca (o tocar un campo, o las flechas ← →)" },
+    { "id": "respuesta", "nombre": "Lo que dijo el alumno", "tipo": "estado", "valores": ["nada", "acido", "neutro", "basico"], "inicial": "nada", "lo_cambia": "los botones «Ácido», «Neutro» y «Básico» de la carta de cerca" },
+    { "id": "respondio", "nombre": "Acaba de anotar", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "de_cerca", "nombre": "Ve la tira junto a la carta", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar la tira mojada (o la carta) abre la carta de cerca" },
+    { "id": "envase_cerrado", "nombre": "El envase de las tiras está cerrado", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "sacar una tira lo abre; tocar su tapa con la tira ya fuera lo cierra" },
+    { "id": "gotero_fuera", "nombre": "Qué gotero está fuera de su frasco", "tipo": "estado", "valores": ["nada", "vinagre", "limon", "agua", "agua_jabonosa", "bicarbonato"], "inicial": "nada", "lo_cambia": "tocar un frasco saca su gotero; tocarlo otra vez lo regresa" },
+    { "id": "gotero_sobre", "nombre": "Sobre qué está el gotero", "tipo": "estado", "valores": ["nada", "la_tira", "el_vaso"], "inicial": "nada", "lo_cambia": "al sacarlo va sobre la tira si hay una seca en el azulejo; si no, sobre el vaso chico. Arrastrarlo lo lleva a donde se suelte" },
+    { "id": "vaso_vinagre_gotas", "nombre": "Gotas de vinagre en el vaso chico", "min": 0, "max": 400, "paso": 1, "inicial": 0 },
+    { "id": "vaso_bicarbonato_gotas", "nombre": "Gotas de bicarbonato en el vaso chico", "min": 0, "max": 400, "paso": 1, "inicial": 0 },
+    { "id": "tiras_vaso", "nombre": "Tiras que se usaron para medir el vaso chico", "min": 0, "max": 50, "paso": 1, "inicial": 0 },
+    { "id": "lectura_vaso", "nombre": "Última lectura bien anotada del vaso chico", "unidad": "pH", "min": 0, "max": 14, "inicial": 0 },
+    { "id": "medido_vinagre", "nombre": "El vinagre ya se midió y anotó bien", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "medido_limon", "nombre": "El limón ya se midió y anotó bien", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "medido_agua", "nombre": "El agua ya se midió y anotó bien", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "medido_agua_jabonosa", "nombre": "El agua con jabón ya se midió y anotó bien", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "medido_bicarbonato", "nombre": "El bicarbonato ya se midió y anotó bien", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "sustancias_medidas", "nombre": "Cuántas de las cinco se midieron y anotaron bien", "min": 0, "max": 5, "paso": 1, "inicial": 0 },
+    { "id": "orden_correcto", "nombre": "Las cinco quedaron ordenadas en la tabla, de la más ácida a la más básica", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar las sustancias en orden en «Tabla»" },
+    { "id": "frascos_contaminados", "nombre": "Frascos con otra sustancia adentro", "min": 0, "max": 5, "paso": 1, "inicial": 0 },
+    { "id": "tiras_reusadas", "nombre": "Veces que se mojó una tira ya usada", "min": 0, "max": 50, "paso": 1, "inicial": 0 },
+    { "id": "sumergio", "nombre": "La tira se metió a un frasco", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "arrastrar la tira hasta un frasco; una tira nueva lo regresa a falso" },
+    { "id": "tira_reusada", "nombre": "La tira tiene dos sustancias", "tipo": "estado", "valores": [false, true], "inicial": false },
+    { "id": "zona_tocada", "nombre": "Se tocó con el dedo la punta que se moja", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "arrastrar la tira tomándola de la punta de color" },
+    { "id": "punta_toco", "nombre": "La punta del gotero tocó la tira o el vaso chico", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "arrastrar hacia abajo el gotero que está sobre la tira o sobre el vaso" },
+    { "id": "gotero_cambiado", "nombre": "Un gotero se metió en otro frasco", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "arrastrar un gotero hasta un frasco que no es el suyo" }
+  ],
+  "derivadas": [
+    { "id": "lectura_valida", "formula": "tiempo_mojada_s <= 30", "nota": "después de 30 s el color se corre o se seca" },
+    { "id": "clasificacion_correcta", "formula": "(ph_de_la_tira entre 1 y 6 y respuesta == acido) o (ph_de_la_tira == 7 y respuesta == neutro) o (ph_de_la_tira entre 8 y 14 y respuesta == basico)" },
+    { "id": "color_lejos", "formula": "ph_de_la_tira > 0 y abs(posicion_en_la_carta - ph_de_la_tira) >= 2", "nota": "la tira quedó junto a un color que no es el suyo (a 2 campos o más)" }
+  ],
+
+  "partes": [
+    { "nodo": "tiras_ph_tira", "nombre": "Tira de papel indicador", "para_que": "Papel con una mezcla de indicadores: cambia de color según el pH.", "como": "Una tira nueva para cada sustancia; tómala de la punta seca.", "error": "Usar la misma tira dos veces: los colores se mezclan." },
+    { "nodo": "tiras_ph_zona", "nombre": "Punta que se moja", "para_que": "Aquí aparece el color que vas a comparar.", "como": "Pon una sola gota con el gotero y compárala enseguida.", "error": "Tocarla con el dedo: el sudor la mancha de naranja." },
+    { "nodo": "tiras_ph_carta", "nombre": "Carta de colores", "para_que": "Dice qué número de pH corresponde a cada color.", "como": "Pon la tira junto al color más parecido y lee su número.", "error": "Comparar tarde: el color ya se corrió." },
+    { "nodo": "gotero_frasco", "nombre": "Frasco gotero", "para_que": "Guarda una sustancia; el vidrio ámbar la protege de la luz.", "como": "Lee su etiqueta antes de abrirlo; cada uno tiene su gotero.", "error": "Meter la tira al frasco: contaminas toda la sustancia." },
+    { "nodo": "gotero_tapa", "nombre": "Gotero", "para_que": "Saca el líquido y lo entrega gota a gota (20 gotas ≈ 1 mL).", "como": "Aprieta la perilla suave para que caiga una sola gota.", "error": "Regresarlo a otro frasco: mezclas las sustancias." },
+    { "nodo": "envase", "nombre": "Envase de las tiras", "para_que": "Guarda las tiras secas y lejos de la luz.", "como": "Saca una tira y vuelve a cerrarlo.", "error": "Dejarlo abierto: la humedad del aire echa a perder las tiras." },
+    { "nodo": "vaso_chico", "nombre": "Vaso chico", "para_que": "Ahí se juntan el vinagre y el bicarbonato para neutralizarlo.", "como": "Agrega gota a gota y mide con una tira nueva cada vez.", "error": "Meter ahí la punta de un gotero de frasco: se lleva la mezcla al frasco." },
+    { "nodo": "bote", "nombre": "Bote para las tiras", "para_que": "Ahí van las tiras usadas.", "como": "Tira cada tira al terminar de anotarla.", "error": "Dejar tiras usadas en la mesa: se confunden con las nuevas." }
+  ],
+
+  "controles": [
+    { "id": "tomar", "nodo": "envase", "variable": "tira", "gesto": "tocar el envase de tiras: sale una tira nueva y queda en el azulejo (si ya está fuera, tocarlo lo cierra)", "alternativo": "«Tira nueva» en Material", "sonido": "papel" },
+    { "id": "gotero", "nodo": "gotero_frasco", "variable": "gotero_fuera", "gesto": "tocar un frasco: su gotero sale y queda sobre la tira (o sobre el vaso chico si no hay tira); tocarlo otra vez lo regresa. Arrastrar el gotero lo lleva a la tira, al vaso o a un frasco", "alternativo": "«Una gota de…» en Material", "sonido": "vidrio" },
+    { "id": "gota", "nodo": "gotero_tapa", "variable": "gotas_en_la_tira", "gesto": "tocar el gotero: una gota (0.05 mL); mantenerlo: gotas cada vez más seguidas; arrastrarlo hacia abajo: la punta toca lo que hay debajo (error)", "alternativo": "«Una gota de…» en Material", "sonido": "gota" },
+    { "id": "comparar", "nodo": "tiras_ph_tira", "variable": "posicion_en_la_carta", "gesto": "tocar la tira mojada: se ve junto a la carta; arrastrarla hasta el color más parecido y tocar «Ácido», «Neutro» o «Básico»", "alternativo": "tocar un campo de la carta o las flechas ← → y Enter", "sonido": "papel" },
+    { "id": "tirar", "nodo": "tiras_ph_tira", "variable": "tira", "gesto": "arrastrar la tira hasta el bote", "alternativo": "«Tirar la tira» en Material", "sonido": "papel" },
+    { "id": "pipeta", "nodo": "pipeta", "variable": "tira_de", "gesto": "tocar el gotero de plástico junto al vaso chico: carga una gota del vaso y la deja caer en la tira", "alternativo": "«Una gota del vaso chico» en Material", "sonido": "gota" }
+  ],
+
+  "movimientos": [
+    { "nodo": "tiras_ph_tira", "tipo": "deslizar y arrastrar", "rango": "sale del envase al azulejo (0.6 s); se arrastra sobre la mesa hasta el bote o un frasco; si no, regresa al azulejo" },
+    { "nodo": "tiras_ph_zona", "tipo": "cambiar de color", "rango": "materialMancha del kit: el color avanza desde la gota en 1.5 s; con chorro, más grande y corrido; después de 30 s se deslava" },
+    { "nodo": "gotero_tapa", "tipo": "subir y llevar", "rango": "sube 0.11 m sobre su frasco y viaja (0.45 s) hasta 2 cm sobre la punta de la tira o la boca del vaso chico; el bulbo se angosta al soltar cada gota" },
+    { "nodo": "gotero_gota", "tipo": "crecer y caer", "rango": "crece en la punta (0.12 s) y cae hasta la tira o el líquido del vaso" },
+    { "nodo": "vaso_chico", "tipo": "llenarse", "rango": "el líquido se recorta al volumen; con burbujas mientras sale CO₂" }
+  ],
+
+  "guia": [
+    { "id": "tira_nueva", "titulo": "Tira nueva", "texto": "Toca el envase de tiras, el tubo blanco al frente a la derecha: sale una tira nueva y queda sobre el azulejo.", "control": "envase", "se_cumple": "tira == seca" },
+    { "id": "sacar_gotero", "titulo": "Gotero del vinagre", "texto": "Toca el frasco del vinagre, el primero de la izquierda, atrás: su gotero sale y queda sobre la tira.", "control": "frasco_vinagre", "se_cumple": "gotero_fuera == vinagre y gotero_sobre == la_tira" },
+    { "id": "una_gota", "titulo": "Una gota", "texto": "Toca una vez la perilla negra del gotero: cae una sola gota en la punta de la tira.", "control": "gotero", "se_cumple": "tira_de == vinagre y gotas_en_la_tira entre 1 y 3" },
+    { "id": "regresar", "titulo": "Regresar el gotero", "texto": "Toca otra vez el frasco del vinagre: su gotero regresa y lo cierra.", "control": "frasco_vinagre", "se_cumple": "gotero_fuera == nada" },
+    { "id": "comparar", "titulo": "Comparar", "texto": "Toca la tira del azulejo y arrástrala junto al color de la carta que más se le parece.", "control": "tira", "se_cumple": "de_cerca y posicion_en_la_carta == ph_de_la_tira y lectura_valida" },
+    { "id": "anotar", "titulo": "Anotar", "texto": "¿El vinagre es ácido, neutro o básico? Toca tu respuesta abajo de la carta: así queda en tu tabla.", "control": "anotar", "se_cumple": "medido_vinagre" },
+    { "id": "tirar", "titulo": "Tirar la tira", "texto": "Arrastra la tira usada hasta el bote, al frente a la izquierda: cada sustancia lleva una tira nueva.", "control": "tira", "se_cumple": "tira == ninguna" },
+    { "id": "jabon", "titulo": "Agua con jabón", "texto": "Ahora el agua con jabón, el cuarto frasco: tira nueva, una gota con su gotero y regrésalo a su frasco.", "control": "jabon", "se_cumple": "tira_de == agua_jabonosa y gotas_en_la_tira entre 1 y 3 y gotero_fuera == nada" },
+    { "id": "jabon_anotar", "titulo": "Comparar y anotar", "texto": "Toca la tira, ponla junto a su color y di si el agua con jabón es ácida, neutra o básica.", "control": "tira", "se_cumple": "medido_agua_jabonosa" },
+    { "id": "tirar2", "titulo": "Al bote", "texto": "Arrastra esta tira también al bote.", "control": "tira", "se_cumple": "tira == ninguna" },
+    { "id": "vinagre_al_vaso", "titulo": "Vinagre al vaso", "texto": "Neutralizar: toca el frasco del vinagre y mantén el dedo en su gotero hasta que caigan 10 gotas en el vaso chico, a la izquierda.", "control": "vinagre_al_vaso", "se_cumple": "vaso_vinagre_gotas >= 10" },
+    { "id": "bicarbonato_al_vaso", "titulo": "Bicarbonato al vaso", "texto": "Regresa el gotero del vinagre a su frasco. Luego el bicarbonato, el último frasco: 20 gotas en el mismo vaso. Mira las burbujas.", "control": "bicarbonato_al_vaso", "se_cumple": "vaso_bicarbonato_gotas >= 20" },
+    { "id": "medir_vaso", "titulo": "Medir la mezcla", "texto": "Mide la mezcla: saca una tira nueva y toca el gotero de plástico, junto al vaso chico: deja una gota en la tira.", "control": "medir_vaso", "se_cumple": "tira_de == mezcla y gotero_fuera == nada" },
+    { "id": "leer_vaso", "titulo": "Leer la mezcla", "texto": "Toca la tira, ponla junto a su color y anótala. ¿Ya marca 7?", "control": "tira", "se_cumple": "lectura_vaso > 0" },
+    { "id": "hasta_7", "titulo": "Hasta que marque 7", "texto": "Si aún no marca 7: tira la tira al bote, agrega más gotas de bicarbonato al vaso y mide con otra tira nueva.", "control": "hasta_7", "se_cumple": "lectura_vaso == 7" }
+  ],
+
+  "cuidado": {
+    "antes": [],
+    "despues": [
+      { "id": "limpiar", "titulo": "Dejar limpio", "texto": "Termina limpio: la tira al bote, los goteros en su frasco y toca la tapa roja, junto al envase de tiras, para cerrarlo.", "control": "limpiar", "se_cumple": "tira == ninguna y gotero_fuera == nada y envase_cerrado" }
+    ],
+    "seguridad": [
+      "Nada se prueba ni se huele de cerca, aunque venga de la cocina: para eso están los indicadores.",
+      "Si algo salpica en la piel o los ojos: mucha agua y avisar.",
+      "Cloro, amoniaco y destapacaños solo los maneja la maestra o el maestro; nunca se mezclan entre sí ni con vinagre.",
+      "Lávate las manos al terminar."
+    ]
+  },
+
+  "orden_guiame": ["tira_nueva", "sacar_gotero", "una_gota", "regresar", "comparar", "anotar", "tirar", "jabon", "jabon_anotar", "tirar2", "vinagre_al_vaso", "bicarbonato_al_vaso", "medir_vaso", "leer_vaso", "hasta_7", "limpiar"],
+  "arranque_guia": { "tira": "ninguna", "envase_cerrado": true, "gotero_fuera": "nada", "vaso_vinagre_gotas": 0, "vaso_bicarbonato_gotas": 0, "frascos_nuevos": true, "nota": "Guíame arranca con los frascos nuevos, el envase cerrado, sin tira en el azulejo y el vaso chico vacío" },
+  "arranque_usar": { "frascos_nuevos": true, "nota": "fuera de Guíame: lo mismo" },
+
+  "errores": [
+    { "id": "sumergir", "etiqueta": "Meter la tira al frasco", "cuando": "sumergio", "consecuencia": "El tinte de la tira se suelta en el frasco: el líquido se pinta y queda contaminado.", "se_corrige": "Sacar una gota con el gotero y ponerla sobre la tira. Pide frascos nuevos en «Material»." },
+    { "id": "reusar", "etiqueta": "Usar la misma tira dos veces", "cuando": "tira_reusada", "consecuencia": "Los dos colores se mezclan y el resultado no coincide con ningún campo de la carta.", "se_corrige": "Una tira nueva para cada sustancia." },
+    { "id": "chorro", "etiqueta": "Chorro sobre la tira", "cuando": "gotas_en_la_tira > 3 y no tira_reusada", "consecuencia": "La tira se empapa: el color se corre hasta el papel seco y no se puede leer.", "se_corrige": "Un toque al gotero: una sola gota." },
+    { "id": "dedos", "etiqueta": "Tocar la punta con el dedo", "cuando": "zona_tocada", "consecuencia": "Aparece una mancha naranja donde tocó el dedo (la piel es un poco ácida): esa tira ya no sirve.", "se_corrige": "Tomar la tira de la punta seca, la que no tiene color." },
+    { "id": "tocar_con_la_punta", "etiqueta": "Tocar con la punta del gotero", "cuando": "punta_toco", "consecuencia": "La punta se lleva lo que tocó: al regresar el gotero, el frasco queda contaminado.", "se_corrige": "Dejar caer la gota desde arriba, sin tocar nada con la punta." },
+    { "id": "gotero_cambiado", "etiqueta": "Gotero en el frasco equivocado", "cuando": "gotero_cambiado", "consecuencia": "Las dos sustancias se mezclan: las lecturas siguientes de ese frasco salen corridas (el agua con vinagre marca 4).", "se_corrige": "Cada gotero a su frasco. Pide frascos nuevos en «Material»." },
+    { "id": "leer_tarde", "etiqueta": "Comparar tarde", "al_responder": true, "cuando": "respondio y no lectura_valida", "consecuencia": "El color se deslavó y se corrió: la lectura no se anota.", "se_corrige": "Comparar enseguida, antes de 30 s." },
+    { "id": "color_equivocado", "etiqueta": "Elegir otro color", "al_responder": true, "cuando": "respondio y color_lejos", "consecuencia": "La tira queda junto al campo que elegiste y junto al que sí le toca, lado a lado, para ver la diferencia.", "se_corrige": "Buscar el color más parecido y leer su número." },
+    { "id": "clasificar_mal", "etiqueta": "Ácido, neutro o básico al revés", "al_responder": true, "cuando": "respondio y no color_lejos y lectura_valida y ph_de_la_tira > 0 y no clasificacion_correcta", "consecuencia": "No se anota: la escala se ilumina con su número para ver de qué lado del 7 queda.", "se_corrige": "Menos de 7, ácido; 7, neutro; más de 7, básico." },
+    { "id": "probar", "etiqueta": "Probar u oler", "en_esta_pagina": false, "cuando": "se elige «probarla» u «olerla de cerca»", "consecuencia": "La práctica se detiene con el aviso: en el laboratorio nada se prueba.", "nota": "de la práctica; en esta página no hay forma de probar ni oler" }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "posicion_en_la_carta", "unidad": "pH", "decimales": 0, "como_se_lee": "El número del campo cuyo color se parece más. Menos de 7: ácido. 7: neutro. Más de 7: básico." },
+    "tabla": [
+      { "sustancia": "limon", "nombre": "Jugo de limón", "esperado": 2, "clasificacion": "acido" },
+      { "sustancia": "vinagre", "nombre": "Vinagre", "esperado": 3, "clasificacion": "acido" },
+      { "sustancia": "agua", "nombre": "Agua", "esperado": 7, "clasificacion": "neutro" },
+      { "sustancia": "bicarbonato", "nombre": "Agua con bicarbonato", "esperado": 8, "clasificacion": "basico", "verificar": true },
+      { "sustancia": "agua_jabonosa", "nombre": "Agua con jabón", "esperado": 10, "clasificacion": "basico", "verificar": true }
+    ],
+    "vistas": { "dibujo": "la escala del 1 al 14 con las sustancias medidas en su lugar (en «Tabla»)", "real": "foto propia de las tiras usadas junto a la carta del envase de la escuela (pendiente)" },
+    "muestras": "sustancias.json",
+    "accesibilidad": "ningún paso depende solo del color: cada campo de la carta lleva su número y su nombre de color, y la carta de cerca dice junto a qué número está la tira"
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "El vinagre marca pH 3. Es:", "opciones": ["Ácido", "Neutro", "Básico"], "correcta": 0, "porque": "Menos de 7 es ácido." },
+      { "nivel": "secundaria", "pregunta": "¿Cuál de estas sustancias es básica?", "opciones": ["Jugo de limón", "Agua con jabón", "Vinagre"], "correcta": 1, "porque": "El jabón marca arriba de 7." },
+      { "nivel": "secundaria", "pregunta": "¿Cuál es más ácido: el limón (pH 2) o el vinagre (pH 3)?", "opciones": ["El limón", "El vinagre", "Son iguales"], "correcta": 0, "porque": "Entre más bajo el pH, más ácido." },
+      { "nivel": "secundaria", "pregunta": "¿Por qué no se prueban las sustancias para saber si son ácidas?", "opciones": ["Porque saben feo", "Porque pueden dañarte; para eso se usan indicadores", "Porque se acaban"], "correcta": 1, "porque": "Muchos ácidos y bases queman. El indicador lo dice sin riesgo." },
+      { "nivel": "secundaria", "pregunta": "¿Cuántas tiras necesitas para cinco sustancias?", "opciones": ["Una", "Dos", "Cinco"], "correcta": 2, "porque": "Cada tira se usa una sola vez." },
+      { "nivel": "secundaria", "pregunta": "Si mides una gota de vinagre y luego un vaso lleno, el pH:", "opciones": ["Sube", "Baja", "Es el mismo"], "correcta": 2, "porque": "El pH no depende de la cantidad de sustancia: es una propiedad intensiva." },
+      { "nivel": "secundaria", "pregunta": "Al echarle bicarbonato al vinagre, la tira pasa de 3 a 7. Quiere decir que:", "opciones": ["Se neutralizó: ya no es ácido", "Se volvió más ácido", "No pasó nada"], "correcta": 0, "porque": "El bicarbonato (una base) se llevó la acidez del vinagre: eso es neutralizar." },
+      { "nivel": "secundaria", "pregunta": "¿Qué son las burbujas que salen al juntar vinagre y bicarbonato?", "opciones": ["Dióxido de carbono que se forma", "Aire que traía el gotero", "Vapor de agua"], "correcta": 0, "porque": "El bicarbonato con un ácido forma CO₂, un gas, que sale en burbujas." },
+      { "nivel": "prepa", "pregunta": "¿Cuántas veces más ácido es un pH 2 que un pH 4?", "opciones": ["2 veces", "20 veces", "100 veces"], "correcta": 2, "porque": "Cada unidad son 10 veces: 10 × 10 = 100." },
+      { "nivel": "prepa", "pregunta": "Al mezclar un ácido con una base se forman:", "opciones": ["Sal y agua", "Solo agua", "Otro ácido"], "correcta": 0, "porque": "Es una neutralización: ácido + base → sal + agua (con bicarbonato, también CO₂)." },
+      { "nivel": "examen", "pregunta": "Según Arrhenius, una base es una sustancia que en agua libera:", "opciones": ["H⁺", "OH⁻", "CO₂"], "correcta": 1, "porque": "Las bases liberan iones hidróxido; los ácidos, iones hidrógeno." },
+      { "nivel": "examen", "pregunta": "Una disolución con pH 7 es:", "opciones": ["Ácida", "Neutra", "Básica"], "correcta": 1, "porque": "En el 7 hay la misma cantidad de H⁺ que de OH⁻." }
+    ],
+    "retos": [
+      { "id": "cinco", "nivel": "secundaria", "titulo": "Reto: las cinco en orden", "texto": "Mide las cinco sustancias, una tira para cada una, y ordénalas en tu tabla de la más ácida a la más básica.", "arranque": { "frascos_nuevos": true }, "condiciones": [
+        { "texto": "Las cinco medidas y anotadas", "se_cumple": "sustancias_medidas >= 5" },
+        { "texto": "Una tira nueva para cada sustancia", "se_cumple": "tiras_reusadas == 0" },
+        { "texto": "Ningún frasco contaminado", "se_cumple": "frascos_contaminados == 0" },
+        { "texto": "Ordenadas de la más ácida a la más básica", "se_cumple": "orden_correcto" }
+      ], "tiempo_s": 300 },
+      { "id": "neutralizar", "nivel": "secundaria", "titulo": "Reto: neutralizar el vinagre", "texto": "En el vaso chico hay 10 gotas de vinagre. Agrega bicarbonato gota a gota hasta que la tira marque 7.", "arranque": { "frascos_nuevos": true, "vaso_vinagre_gotas": 10 }, "condiciones": [
+        { "texto": "La tira de la mezcla marca 7 (neutro)", "se_cumple": "lectura_vaso == 7" },
+        { "texto": "Una tira nueva cada vez", "se_cumple": "tiras_reusadas == 0" },
+        { "texto": "Máximo 6 tiras", "se_cumple": "tiras_vaso <= 6" },
+        { "texto": "Ningún frasco contaminado", "se_cumple": "frascos_contaminados == 0" }
+      ], "tiempo_s": 240 },
+      { "id": "frasco_sin_nombre", "nivel": "prepa", "texto": "Se cayeron las etiquetas de tres frascos. Di cuál es el vinagre, cuál el agua y cuál el jabón.", "condiciones": ["tres identificaciones correctas", "sin probar ni oler", "máximo 3 tiras"], "tiempo_s": 150, "nota": "de la práctica; falta en esta página (las etiquetas no se pueden quitar)" }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Medir con tira, leer la carta, clasificar y ordenar; neutralizar el vinagre con bicarbonato; por qué nada se prueba.",
+    "prepa": "Escala logarítmica, neutralización (ácido + base → sal + agua + CO₂), otros indicadores (col morada, fenolftaleína).",
+    "examen": "Modelo de Arrhenius, productos de una neutralización, ácidos y bases de uso común."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "errores por tipo", "lecturas anotadas y su diferencia con el pH real", "tiras usadas", "tiempo y resultado de los retos"] },
+
+  "fuentes": {
+    "sep": "Programa Sintético de la Fase 6, p. 72, qui-11 (vía practicas/medir-ph.json)",
+    "datos": ["pH de cada sustancia y su ácido neto: sustancias.json (LibreTexts y OpenStax leídos; jabón y bicarbonato por verificar)", "carta de colores: tiras-ph.json (interpolación propia, por verificar)", "gota: USP <1101> (leída)", "modelo de pH de las mezclas: plantilla/interactivos/ph/quimica.js"],
+    "pendientes": ["Colores reales de la carta del envase de la escuela.", "pH medido del jabón, del bicarbonato y del agua de la llave de la escuela.", "Cuántas gotas de bicarbonato neutralizan 10 gotas del vinagre de la escuela (medirlo y ajustar la Ka efectiva).", "Fotos reales de las tiras."]
+  }
+}

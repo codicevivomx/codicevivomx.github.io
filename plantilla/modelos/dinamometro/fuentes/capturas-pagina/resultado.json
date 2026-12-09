@@ -1,0 +1,487 @@
+[
+ {
+  "prueba": "la página trae copias idénticas de los datos, la portada y los 3 .glb",
+  "ok": true,
+  "malas": []
+ },
+ {
+  "prueba": "arranca desde la portada",
+  "ok": true
+ },
+ {
+  "prueba": "el kit entiende todo el archivo de datos",
+  "ok": true,
+  "faltan": [],
+  "sinEntender": []
+ },
+ {
+  "prueba": "arrastrar el aluminio al gancho lo cuelga",
+  "ok": true,
+  "colgado": "aluminio"
+ },
+ {
+  "prueba": "el disco oscila y se queda quieto en 0.65 N",
+  "ok": true,
+  "osc": 0.6460576877761885,
+  "x": 0.6481324738704429,
+  "lectura": 0.64974
+ },
+ {
+  "prueba": "tocar el tubo acerca la cámara al disco",
+  "ok": true
+ },
+ {
+  "prueba": "jalar el gancho hacia abajo estira el resorte; al soltar regresa",
+  "ok": true,
+  "j": 1.714051331388659
+ },
+ {
+  "prueba": "arrastrar el aluminio hacia abajo lo descuelga y lo regresa a la mesa (no jala el resorte)",
+  "ok": true
+ },
+ {
+  "prueba": "arrastrar de lado la tuerca la gira: el cero se corre",
+  "ok": true,
+  "c0": 0,
+  "c1": -1
+ },
+ {
+  "prueba": "y de regreso queda en 0",
+  "ok": true,
+  "c": 0
+ },
+ {
+  "prueba": "arrastrar el aluminio al platillo lo pone en la balanza; la aguja sube",
+  "ok": true,
+  "fiel": 1.2951586584858783
+ },
+ {
+  "prueba": "tocar los brazos acerca la cámara a la balanza y aparece la lupa",
+  "ok": true
+ },
+ {
+  "prueba": "con el dedo: la de 100 g a 60 y la fina a 6.3 con la lupa: la aguja queda en la marca",
+  "ok": true,
+  "pesas": {
+   "j500": 0,
+   "j100": 60,
+   "j10": 6.3
+  },
+  "deseq": 0
+ },
+ {
+  "prueba": "tocar el cilindro en el platillo lo regresa a la mesa",
+  "ok": true
+ },
+ {
+  "prueba": "toques con vibración",
+  "ok": true
+ },
+ {
+  "prueba": "sobrecarga: tope, aviso, se cuenta y el resorte ya no regresa al 0 (cero corrido 1 mm)",
+  "ok": true,
+  "a": "visible 5091 ¡Tope! Jalaste más de 5 N: el ",
+  "j": 6,
+  "ses": 1,
+  "cero": 1
+ },
+ {
+  "prueba": "sin cero: la respuesta no se acepta, se cuenta y la flecha va a la tuerca (pasando por el cilindro)",
+  "ok": true,
+  "r": "Antes de colgar, el disco no estaba en el 0: tu lectura sale corrida. Regresa el objeto a la mesa y gira la tuerca negra de arriba hasta el 0.",
+  "c": "obj_aluminio"
+ },
+ {
+  "prueba": "escala equivocada: no se acepta, se cuenta y se ilumina la escala de newtons",
+  "ok": true,
+  "r": "Ese número es de la escala de la derecha, la de gramos (66 g). El peso se lee a la izquierda, en newtons."
+ },
+ {
+  "prueba": "leer con el disco moviéndose: no se acepta y se cuenta",
+  "ok": true,
+  "r": "El disco todavía sube y baja: espera a que se quede quieto para leer."
+ },
+ {
+  "prueba": "leer la balanza sin equilibrio: no se acepta, se cuenta y la flecha va a la pesa que falta",
+  "ok": true,
+  "r": "La aguja no está en la marca: está arriba, falta mover pesitas a la derecha.",
+  "c": "jinete_100"
+ },
+ {
+  "prueba": "pesa entre dos muescas: no se acepta y se cuenta",
+  "ok": true,
+  "r": "Una pesa grande quedó entre dos muescas: deslízala hasta que encaje en una."
+ },
+ {
+  "prueba": "leer con la aguja moviéndose: no se acepta y se cuenta",
+  "ok": true,
+  "r": "La aguja todavía se mueve: espera a que se quede quieta en la marca."
+ },
+ {
+  "prueba": "ya quieta y en la marca: se acepta",
+  "ok": true,
+  "r": ""
+ },
+ {
+  "prueba": "cada error contó una vez",
+  "ok": true,
+  "sin_cero": 1,
+  "escala_equivocada": 1,
+  "leer_moviendose": 1,
+  "sin_equilibrio": 1,
+  "entre_muescas": 1,
+  "fiel_moviendose": 1,
+  "sobrecarga": 1
+ },
+ {
+  "prueba": "360: la tarjeta de Guíame no pasa de la mitad del lienzo en ningún paso",
+  "ok": true,
+  "malas": []
+ },
+ {
+  "prueba": "390: la tarjeta de Guíame no pasa de la mitad del lienzo en ningún paso",
+  "ok": true,
+  "malas": []
+ },
+ {
+  "prueba": "412: la tarjeta de Guíame no pasa de la mitad del lienzo en ningún paso",
+  "ok": true,
+  "malas": []
+ },
+ {
+  "prueba": "390: paso 1 «cero» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 2 «colgar» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 3 «ver_cerca» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 4 «leer_peso» — flecha visible, texto completo, campo a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 5 «al_platillo» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 6 «equilibrar» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 7 «leer_masa» — flecha visible, texto completo, campo a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 8 «razon» — sin pieza que señalar, texto completo, campo a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 9 «colgar_laton» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 10 «peso_laton» — flecha visible, texto completo, campo a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 11 «masa_laton» — flecha visible, texto completo, campo a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "390: paso 12 «guardar» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "390: Guíame completa con toques reales y respuestas escritas (12 pasos, sin errores)",
+  "ok": true,
+  "g": {
+   "activa": false,
+   "paso": 0,
+   "de": 12,
+   "id": "cero",
+   "control": null
+  },
+  "err": {
+   "sin_cero": 0,
+   "escala_equivocada": 0,
+   "leer_moviendose": 0,
+   "sin_equilibrio": 0,
+   "entre_muescas": 0,
+   "fiel_moviendose": 0,
+   "sobrecarga": 0
+  },
+  "tabla": {
+   "aluminio": {
+    "peso": 0.65,
+    "masa": 66.3
+   },
+   "laton": {
+    "peso": 2.05,
+    "masa": 207.1
+   }
+  },
+  "ultimo": ""
+ },
+ {
+  "prueba": "Guíame cuenta los 12 pasos en la evidencia",
+  "ok": true,
+  "pasos": 12
+ },
+ {
+  "prueba": "la tabla anota peso, masa y 9.8 N/kg del aluminio y del latón",
+  "ok": true,
+  "filas": "Aluminio0.65 N66.3 g9.8 N/kg | Hierro——— | Latón2.05 N207.1 g9.9 N/kg | Pesa de 100 g———"
+ },
+ {
+  "prueba": "360: paso 1 «cero» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 2 «colgar» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 3 «ver_cerca» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 4 «leer_peso» — flecha visible, texto completo, campo a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 5 «al_platillo» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 6 «equilibrar» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 7 «leer_masa» — flecha visible, texto completo, campo a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 8 «razon» — sin pieza que señalar, texto completo, campo a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 9 «colgar_laton» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 10 «peso_laton» — flecha visible, texto completo, campo a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 11 «masa_laton» — flecha visible, texto completo, campo a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "360: paso 12 «guardar» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "360: Guíame completa con toques reales y respuestas escritas (12 pasos, sin errores)",
+  "ok": true,
+  "g": {
+   "activa": false,
+   "paso": 0,
+   "de": 12,
+   "id": "cero",
+   "control": null
+  },
+  "err": {
+   "sin_cero": 0,
+   "escala_equivocada": 0,
+   "leer_moviendose": 0,
+   "sin_equilibrio": 0,
+   "entre_muescas": 0,
+   "fiel_moviendose": 0,
+   "sobrecarga": 0
+  },
+  "tabla": {
+   "aluminio": {
+    "peso": 0.65,
+    "masa": 66.3
+   },
+   "laton": {
+    "peso": 2.05,
+    "masa": 207.1
+   }
+  },
+  "ultimo": ""
+ },
+ {
+  "prueba": "412: paso 1 «cero» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 2 «colgar» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 3 «ver_cerca» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 4 «leer_peso» — flecha visible, texto completo, campo a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 5 «al_platillo» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 6 «equilibrar» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 7 «leer_masa» — flecha visible, texto completo, campo a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 8 «razon» — sin pieza que señalar, texto completo, campo a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 9 «colgar_laton» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 10 «peso_laton» — flecha visible, texto completo, campo a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 11 «masa_laton» — flecha visible, texto completo, campo a la vista",
+  "ok": true
+ },
+ {
+  "prueba": "412: paso 12 «guardar» — flecha visible, texto completo",
+  "ok": true
+ },
+ {
+  "prueba": "412: Guíame completa con toques reales y respuestas escritas (12 pasos, sin errores)",
+  "ok": true,
+  "g": {
+   "activa": false,
+   "paso": 0,
+   "de": 12,
+   "id": "cero",
+   "control": null
+  },
+  "err": {
+   "sin_cero": 0,
+   "escala_equivocada": 0,
+   "leer_moviendose": 0,
+   "sin_equilibrio": 0,
+   "entre_muescas": 0,
+   "fiel_moviendose": 0,
+   "sobrecarga": 0
+  },
+  "tabla": {
+   "aluminio": {
+    "peso": 0.65,
+    "masa": 66.3
+   },
+   "laton": {
+    "peso": 2.05,
+    "masa": 207.1
+   }
+  },
+  "ultimo": ""
+ },
+ {
+  "prueba": "Conocer: tocar el cilindro de hierro abre la ficha de los cilindros (no lo mueve)",
+  "ok": true,
+  "sel": "dinamometro_cilindro"
+ },
+ {
+  "prueba": "recorrido de las 10 fichas",
+  "ok": true
+ },
+ {
+  "prueba": "examen: todas bien (8 de secundaria)",
+  "ok": true,
+  "ex": {
+   "bien": 8,
+   "de": 8
+  }
+ },
+ {
+  "prueba": "reto 1 (peso del hierro): arranca con el dinamómetro corrido y el campo para escribir",
+  "ok": true
+ },
+ {
+  "prueba": "reto «peso del hierro»: cero con la tuerca, colgar y escribir: logrado",
+  "ok": true,
+  "r1": [
+   {
+    "ok": true,
+    "ms": 14315,
+    "motivo": "logrado",
+    "reto": "peso_hierro"
+   }
+  ],
+  "peso": 1.9,
+  "err": {
+   "sin_cero": 0,
+   "escala_equivocada": 0,
+   "leer_moviendose": 0,
+   "sin_equilibrio": 0,
+   "entre_muescas": 0,
+   "fiel_moviendose": 0,
+   "sobrecarga": 0
+  }
+ },
+ {
+  "prueba": "al lograrlo, «Siguiente reto» lleva a «la masa sin balanza»",
+  "ok": true
+ },
+ {
+  "prueba": "reto «la masa sin balanza»: colgar la pesa, leer y calcular: logrado",
+  "ok": true,
+  "peso": 1,
+  "r2": {
+   "ok": true,
+   "ms": 11038,
+   "motivo": "logrado",
+   "reto": "masa_sin_balanza"
+  }
+ },
+ {
+  "prueba": "resumen de la sesión con retos, pesos y masas",
+  "ok": true,
+  "txt": "Tiempo de la sesión1 minPasos de Guíame completados0Medir sin poner el cero0Leer la escala de gramos como newtons0Leer con el disco moviéndose0Leer la balanza sin equilibrio0Pesa entre dos muescas0Leer con la aguja moviéndose0Jalar el resorte más de 5 N0Preguntas contestadas bien8 de 8Último examen (8 preguntas)8 de 8Retos: intentos / logrados2 / 2Mejor tiempo del reto0:12Pesos escritos / bien1 / 1Masas escritas / bien1 / 0"
+ },
+ {
+  "prueba": "compu: con el mouse se cuelga el hierro",
+  "ok": true
+ },
+ {
+  "prueba": "compu: la tarjeta de Guíame no tapa el dinamómetro",
+  "ok": true
+ },
+ {
+  "prueba": "Material: colgar la pesa y mover la pesa de 100 g una muesca",
+  "ok": true
+ },
+ {
+  "prueba": "fuera de Guíame, la tabla deja anotar el peso de lo que cuelga",
+  "ok": true,
+  "r": ""
+ },
+ {
+  "prueba": "el botón de sonido lo prende",
+  "ok": true
+ },
+ {
+  "prueba": "consola limpia",
+  "ok": true,
+  "n": 0
+ }
+]

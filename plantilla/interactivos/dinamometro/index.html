@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peso y masa · demo · Códice Vivo</title>
+<meta name="description" content="Cuelga objetos del dinamómetro, lee su peso en newtons y compáralo con su masa en la balanza: cada 100 g pesan casi 1 N.">
+<!-- carcasa común de los instrumentos (kit): estilos del microscopio y tema; luego lo propio de la práctica -->
+<link rel="stylesheet" href="../kit/demo.css">
+<link rel="stylesheet" href="../kit/tema.css">
+<link rel="stylesheet" href="dinamometro.css">
+<script src="../kit/tema.js"></script>
+<script type="importmap">
+{ "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }
+</script>
+<link rel="modulepreload" href="dinamometro.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/three.module.min.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/three.core.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/utils/SkeletonUtils.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/controls/OrbitControls.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="../kit/npr.js">
+<link rel="modulepreload" href="../kit/sonido.js">
+<link rel="modulepreload" href="../kit/camara.js">
+<link rel="modulepreload" href="../kit/senal.js">
+<link rel="modulepreload" href="../kit/bienvenida.js">
+<link rel="modulepreload" href="../kit/datos.js">
+<link rel="modulepreload" href="../kit/condicion.js">
+<link rel="modulepreload" href="../kit/resaltado.js">
+<link rel="modulepreload" href="../kit/guiame.js">
+<link rel="modulepreload" href="../kit/prueba.js">
+<link rel="modulepreload" href="../kit/evidencia.js">
+<link rel="modulepreload" href="../kit/respuesta.js">
+<link rel="modulepreload" href="../kit/movimiento.js">
+</head>
+<body class="dinamometro">
+<main id="app">
+
+  <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
+  <section id="portada" class="portada">
+    <img src="portada.webp" alt="Dinamómetro de tubo transparente con su resorte, su disco rojo y su gancho, y un cilindro de metal" width="720" height="900">
+    <div class="portada-texto">
+      <p class="sobre">Códice Vivo · demo</p>
+      <h1>Peso y masa</h1>
+      <p>Cuelga objetos del dinamómetro y lee su peso en newtons. Luego pésalos en la balanza: ¿pesar y medir la masa es lo mismo?</p>
+      <button id="empezar" class="boton principal" type="button">Empezar</button>
+      <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+    </div>
+  </section>
+
+  <section id="escena" class="escena" hidden>
+    <div id="lienzo" class="lienzo" aria-label="Mesa en 3D: a la izquierda, el soporte con el dinamómetro colgado de su pinza; a la derecha, la balanza de tres brazos; al frente, en la mesa, los cilindros de aluminio, hierro y latón y una pesa de 100 gramos. Arrastra un objeto al gancho del dinamómetro o al platillo de la balanza; toca el tubo o los brazos para verlos de cerca; arrastra las pesitas de la balanza a lo largo de sus brazos"></div>
+    <div id="rotulos" class="rotulos" aria-hidden="true"></div>
+    <header class="barra">
+      <h1>Peso y masa</h1>
+      <p id="estado" class="estado" aria-live="polite">Gancho vacío · platillo vacío</p>
+      <div class="barra-fila">
+        <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+        <button id="b-laminilla" class="laminilla-btn" type="button" aria-haspopup="dialog">Material</button>
+      </div>
+    </header>
+    <nav id="vistas" class="vistas" aria-label="Acercar a">
+      <button type="button" data-vista="completa" aria-pressed="true">Ver todo</button>
+      <button type="button" data-vista="dinamometro">Dinamómetro</button>
+      <button type="button" data-vista="balanza">Balanza</button>
+    </nav>
+    <svg id="etiqueta-linea" class="etiqueta-linea" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg>
+    <p id="etiqueta" class="etiqueta" hidden aria-hidden="true"></p>
+    <p id="cargando" class="cargando">Cargando la mesa…</p>
+    <p id="pista" class="pista">Arrastra un cilindro al gancho del dinamómetro · toca el tubo para verlo de cerca · toca «Conocer» para saber qué es cada cosa</p>
+    <div class="zona-conocer">
+    <div id="conocer-banda" class="conocer-banda" hidden><span>Toca una pieza para conocerla</span>
+      <button id="b-recorrido" type="button" class="secundario">Conocer las piezas</button>
+      <button id="b-usar" type="button">Volver a Usar</button></div>
+    <article id="ficha" class="ficha" hidden aria-live="polite">
+      <nav id="recorrido" class="recorrido" hidden aria-label="Recorrido de las piezas">
+        <button id="rec-ant" type="button" aria-label="Pieza anterior">‹ Anterior</button>
+        <p id="rec-num" class="rec-num" aria-live="polite">1 de 10</p>
+        <button id="rec-sig" type="button" aria-label="Pieza siguiente">Siguiente ›</button>
+      </nav>
+      <h2 id="ficha-titulo"></h2>
+      <dl class="ficha-lineas">
+        <div><dt>Para qué sirve</dt><dd id="ficha-sirve"></dd></div>
+        <div><dt>Cómo se usa</dt><dd id="ficha-uso"></dd></div>
+        <div><dt>Error común</dt><dd id="ficha-error"></dd></div>
+      </dl>
+      <button id="ficha-cerrar" class="cerrar" type="button" aria-label="Cerrar ficha">×</button>
+    </article>
+    </div>
+    <p id="aviso" class="aviso" hidden role="alert"><span id="aviso-texto"></span><button id="aviso-cerrar" class="aviso-x" type="button" aria-label="Cerrar el aviso">×</button></p>
+    <section id="pasos" class="pasos" hidden aria-live="polite" aria-label="Guía paso a paso">
+      <p id="paso-num" class="paso-num">Paso 1 de 12</p>
+      <p id="paso-texto" class="paso-texto"></p>
+      <p id="paso-nota" class="paso-nota" role="alert"></p>
+      <div id="paso-acciones" class="paso-acciones" hidden></div>
+      <button id="pasos-barra" class="pasos-barra" type="button" aria-expanded="false" aria-controls="pasos-lista" aria-label="Ver los pasos">
+        <span class="pasos-riel"><span id="pasos-relleno" class="pasos-relleno"></span></span><span id="pasos-barra-txt" class="pasos-barra-txt">1/12</span>
+      </button>
+      <ol id="pasos-lista" class="pasos-lista"></ol>
+      <button id="pasos-min" class="pasos-min" type="button" aria-label="Minimizar la guía">–</button>
+      <button id="pasos-cerrar" class="cerrar" type="button" aria-label="Cerrar la guía">×</button>
+      <button id="pasos-pastilla" class="pasos-pastilla" type="button" aria-label="Abrir la guía">Paso 1</button>
+    </section>
+    <nav class="acciones" aria-label="Acciones">
+      <!-- en un reto: el campo para escribir la respuesta, como primera fila de la barra (el marco del kit la respeta) -->
+      <section id="reto-campo" class="reto-campo" hidden aria-label="Respuesta del reto">
+        <p id="reto-texto" class="paso-texto"></p>
+        <div id="reto-respuesta" class="paso-acciones"></div>
+      </section>
+      <button id="b-guia" class="boton" type="button" aria-pressed="false">Guíame</button>
+      <button id="b-tabla" class="boton" type="button" aria-haspopup="dialog">Tabla</button>
+      <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una pieza muestra qué es">Conocer</button>
+      <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y retos">Ponte a prueba</button>
+      <button id="b-ocular" class="boton principal" type="button">Leer de cerca</button>
+    </nav>
+  </section>
+
+  <section id="cajon" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="cajon-titulo">
+    <div class="cajon-panel">
+      <h2 id="cajon-titulo">Material</h2>
+      <p class="cajon-nota">Controles alternativos: lo mismo que se hace con la mano en la mesa.</p>
+      <div id="cajon-lista" class="cajon-lista"></div>
+      <button id="cajon-cerrar" class="cerrar" type="button" aria-label="Cerrar">×</button>
+    </div>
+  </section>
+
+  <section id="tabla" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="tabla-titulo">
+    <div class="cajon-panel tabla-panel">
+      <h2 id="tabla-titulo">Tu tabla</h2>
+      <table class="tabla-pm">
+        <thead><tr><th scope="col">Objeto</th><th scope="col">Peso</th><th scope="col">Masa</th><th scope="col">Peso ÷ masa</th></tr></thead>
+        <tbody id="tabla-filas"></tbody>
+      </table>
+      <p id="tabla-nota" class="cajon-nota" aria-live="polite"></p>
+      <div id="tabla-grafica" class="tabla-grafica" role="img" aria-label="Gráfica de peso contra masa de los objetos medidos"></div>
+      <p class="foto-credito">Falta la foto real del dinamómetro y la balanza de la escuela con el mismo objeto.</p>
+      <button id="tabla-cerrar" class="cerrar" type="button" aria-label="Cerrar la tabla">×</button>
+    </div>
+  </section>
+
+  <section id="prueba" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="prueba-titulo">
+    <div class="cajon-panel prueba-panel">
+      <h2 id="prueba-titulo">Ponte a prueba</h2>
+      <div id="prueba-cuerpo" class="prueba-cuerpo" aria-live="polite"></div>
+      <button id="prueba-cerrar" class="cerrar" type="button" aria-label="Cerrar Ponte a prueba">×</button>
+    </div>
+  </section>
+  <p id="reto-reloj" class="reto-reloj" hidden role="timer" aria-live="off">Reto · 2:00</p>
+
+  <section id="resumen" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="resumen-titulo">
+    <div class="cajon-panel">
+      <h2 id="resumen-titulo">Resumen de la sesión</h2>
+      <dl id="resumen-lista" class="resumen-lista"></dl>
+      <p class="cajon-nota">Se guarda solo en este dispositivo, sin nombre ni datos personales.</p>
+      <div class="prueba-botones">
+        <button id="resumen-nueva" class="boton" type="button">Nueva sesión (borrar)</button>
+        <button id="resumen-ok" class="boton principal" type="button">Cerrar</button>
+      </div>
+      <button id="resumen-cerrar" class="cerrar" type="button" aria-label="Cerrar el resumen">×</button>
+    </div>
+  </section>
+
+  <button id="b-sonido" class="sonido-btn" type="button" aria-label="Activar sonido" data-activo="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bocina" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="raya" d="M3.5 3.5l17 17" /></svg>
+  </button>
+
+</main>
+<script>
+  if (location.protocol === "file:") {
+    var t = document.querySelector(".portada-texto"), aviso = document.createElement("p");
+    aviso.className = "aviso-archivo";
+    aviso.setAttribute("role", "alert");
+    aviso.textContent = "Así abierta, el navegador no deja cargar la mesa en 3D. Ábrelo con un servidor local (como la copia para USB del microscopio).";
+    t.appendChild(aviso);
+    document.getElementById("empezar").hidden = true;
+  }
+</script>
+<script type="module" src="dinamometro.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+{
+  "esquema": 1,
+  "id": "tiras-ph",
+  "nombre": "Tiras de papel indicador de pH",
+  "nombre_corto": "Tiras de pH",
+  "que_mide": "El pH: qué tan ácida o básica es una sustancia, en una escala del 1 al 14.",
+  "modelo": {
+    "glb": "../modelos/tiras-ph/tiras-ph.glb",
+    "portada": "../modelos/tiras-ph/portada.webp",
+    "raiz": "tiras_ph",
+    "prefijo": "tiras_ph_",
+    "investigacion": "../modelos/tiras-ph/datos.json",
+    "referencia": "papel indicador universal pH 1–14 de 7 mm de ancho (Macherey-Nagel REF 90204), sin marca en el modelo",
+    "colores": "cada campo de la carta es un material `ph_<n>` con su color en extras (cv_hex); la zona de la tira usa el material `ph_zona`"
+  },
+
+  "carta_de_colores": {
+    "verificar": true,
+    "advertencia": "Ningún fabricante publica los colores por valor de pH. Estos 14 son una interpolación propia dentro de los intervalos con fuente (rojo ≤ 3, naranja-amarillo 4–6, verde 7, azul 8–10, violeta ≥ 11). Antes de publicar hay que copiarlos de la carta del envase que use la escuela.",
+    "papel_seco": "E6BE4A",
+    "colores": { "1": "D7263D", "2": "E0452F", "3": "E8642C", "4": "F0892B", "5": "F2B233", "6": "E3D23A", "7": "6DB64A", "8": "2E9E7A", "9": "2F86B8", "10": "2B62B0", "11": "3B459E", "12": "4A3590", "13": "55297F", "14": "5B1F6E" },
+    "zonas": [ { "de": 1, "a": 6, "nombre": "ácido" }, { "de": 7, "a": 7, "nombre": "neutro" }, { "de": 8, "a": 14, "nombre": "básico" } ]
+  },
+
+  "variables": [
+    { "id": "tira", "nombre": "Estado de la tira", "tipo": "estado", "valores": ["seca", "mojada", "leida", "usada"], "inicial": "seca" },
+    { "id": "ph_de_la_muestra", "nombre": "pH de la sustancia tocada", "unidad": "pH", "min": 1, "max": 14, "inicial": null, "nota": "viene de sustancias.json" },
+    { "id": "tiempo_mojada_s", "nombre": "Segundos desde que se mojó", "unidad": "s", "min": 0, "max": 120, "inicial": 0 },
+    { "id": "como_se_mojo", "nombre": "Cómo se mojó", "tipo": "estado", "valores": ["con_una_gota", "sumergida_en_el_frasco", "con_el_dedo"], "inicial": null },
+    { "id": "posicion_en_la_carta", "nombre": "Campo de la carta junto al que se puso la tira", "unidad": "pH", "min": 1, "max": 14, "paso": 1, "inicial": null },
+    { "id": "tira_tomada", "nombre": "Hay una tira nueva en la mano", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "el control tomar (arrastrar tiras_ph_tira o el botón «Tira nueva») lo vuelve verdadero; tirarla al bote, falso" },
+    { "id": "zona_tocada", "nombre": "Se tocó la zona que se moja", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tomar o tocar la tira por tiras_ph_zona lo vuelve verdadero (error dedos); una tira nueva lo regresa a falso" },
+    { "id": "tira_en_el_bote", "nombre": "La tira usada está en el bote", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "soltar la tira sobre el bote de basura lo vuelve verdadero; tomar una tira nueva, falso" },
+    { "id": "listo", "nombre": "Manos secas y carta a la mano, con buena luz", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "marcar la casilla de preparación antes de empezar lo vuelve verdadero" },
+    { "id": "envase_cerrado", "nombre": "El envase de las tiras está cerrado", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "tomar una tira nueva (control tomar) lo abre: falso; tocar la tapa del envase lo cierra: verdadero" }
+  ],
+  "derivadas": [
+    { "id": "color_de_la_zona", "formula": "seca: papel_seco. Mojada: mezcla de papel_seco al color de redondear(ph_de_la_muestra) en 1.5 s", "nota": "entre dos enteros se queda con el más cercano: el papel no distingue décimas" },
+    { "id": "ph_redondeado", "unidad": "pH", "formula": "piso(ph_de_la_muestra + 0.5, 1)", "nota": "redondear(ph_de_la_muestra): el entero más cercano, que es el campo de la carta que le toca" },
+    { "id": "lectura_valida", "formula": "tiempo_mojada_s entre 2 y 30", "nota": "después el color se corre o se seca y ya no es confiable (30 s es ilustrativo; seguir el instructivo del envase)" },
+    { "id": "lectura", "unidad": "pH", "formula": "posicion_en_la_carta", "nota": "resolución: 1 unidad de pH" },
+    { "id": "clasificacion", "valores": ["acido", "neutro", "basico"], "formula": "lectura < 7: ácido; = 7: neutro; > 7: básico" }
+  ],
+
+  "partes": [
+    { "nodo": "tiras_ph_tira", "nombre": "Tira de papel indicador", "para_que": "Papel con una mezcla de indicadores: cambia de color según el pH.", "como": "Tómala de la punta seca, con los dedos secos o con pinzas.", "error": "Tocar la punta que vas a mojar: el sudor cambia el color." },
+    { "nodo": "tiras_ph_zona", "nombre": "Zona que se moja", "para_que": "Aquí aparece el color que vas a comparar.", "como": "Pon una gota con el gotero o el agitador y espera un par de segundos.", "error": "Meter la tira al frasco: contaminas toda la sustancia." },
+    { "nodo": "tiras_ph_carta", "nombre": "Carta de colores", "para_que": "Dice qué número de pH corresponde a cada color.", "como": "Acerca la tira mojada y busca el color más parecido, con buena luz.", "error": "Comparar minutos después: el color ya cambió." }
+  ],
+
+  "controles": [
+    { "id": "tomar", "nodo": "tiras_ph_tira", "variable": "tira", "gesto": "arrastrar la tira (se toma de la punta seca)", "alternativo": "botón «Tira nueva»", "sonido": "papel" },
+    { "id": "mojar", "nodo": "tiras_ph_zona", "variable": "ph_de_la_muestra", "gesto": "soltar una gota del gotero sobre la zona", "alternativo": "botón «Poner una gota»", "sonido": "gota" },
+    { "id": "comparar", "nodo": "tiras_ph_carta", "variable": "posicion_en_la_carta", "gesto": "deslizar la tira a lo largo de la carta hasta el color más parecido", "alternativo": "flechas ← → y Enter", "sonido": "ninguno", "nota": "nada depende solo del color: cada campo lleva su número y al acercar la tira se muestra el nombre del color" }
+  ],
+
+  "movimientos": [
+    { "nodo": "tiras_ph_tira", "tipo": "arrastrar", "eje_three": "x, z (sobre la mesa)", "pivote": "la punta que se moja (origen del nodo)", "rango": "libre sobre la mesa; junto a la carta se alinea bajo el campo más cercano (encaje cada 9.9 mm)", "topes": "la mesa" },
+    { "nodo": "tiras_ph_zona", "tipo": "cambiar de color", "rango": "material ph_zona: de papel_seco al color de la carta en 1.5 s; el color avanza desde donde cae la gota", "nota": "es el único cambio; la forma no cambia" },
+    { "nodo": "tiras_ph_carta", "tipo": "fija", "rango": "no se mueve; al comparar, el campo elegido se resalta con un marco (no con color)" }
+  ],
+
+  "guia": [
+    { "id": "tomar", "texto": "Toma una tira nueva de la punta seca.", "apunta": "tiras_ph_tira", "se_cumple": "tira_tomada y no zona_tocada" },
+    { "id": "gota", "texto": "Pon una gota de la sustancia en la punta de la tira.", "apunta": "tiras_ph_zona", "se_cumple": "como_se_mojo == con_una_gota" },
+    { "id": "comparar", "texto": "Compárala enseguida con la carta: ¿a qué color se parece más?", "apunta": "tiras_ph_carta", "se_cumple": "posicion_en_la_carta == ph_redondeado y lectura_valida" },
+    { "id": "anotar", "texto": "Anota el número y di si es ácido, neutro o básico.", "apunta": "tiras_ph_carta", "se_cumple": "(lectura entre 1 y 6 y respuesta == acido) o (lectura == 7 y respuesta == neutro) o (lectura entre 8 y 14 y respuesta == basico)", "pide_respuesta": true, "opciones": ["acido", "neutro", "basico"] },
+    { "id": "tirar", "texto": "Tira la tira usada al bote: cada sustancia lleva una tira nueva.", "apunta": "tiras_ph_tira", "se_cumple": "tira == usada y tira_en_el_bote" }
+  ],
+
+  "cuidado": {
+    "antes": [ { "texto": "Manos secas y carta a la mano, con buena luz.", "se_cumple": "listo" } ],
+    "despues": [ { "texto": "Guarda las tiras sin usar en su envase cerrado y seco.", "se_cumple": "envase_cerrado" } ],
+    "seguridad": [ "No pruebes ni huelas de cerca las sustancias, aunque sean de casa.", "Los limpiadores (cloro, amoniaco, sosa) queman: solo los maneja tu maestra o maestro, y nunca se mezclan entre sí." ]
+  },
+
+  "errores": [
+    { "id": "sumergir_en_el_frasco", "cuando": "como_se_mojo == sumergida_en_el_frasco", "consecuencia": "El tinte de la tira se suelta en el frasco: el líquido se pinta y queda contaminado.", "se_corrige": "Sacar una gota con el gotero y ponerla sobre la tira." },
+    { "id": "reusar", "cuando": "se moja una tira que ya se usó", "consecuencia": "Los dos colores se mezclan y el resultado no coincide con ningún campo de la carta.", "se_corrige": "Una tira nueva para cada sustancia." },
+    { "id": "leer_tarde", "cuando": "se compara con tiempo_mojada_s > 30", "consecuencia": "El color se ve deslavado y corrido: la lectura se marca como dudosa.", "se_corrige": "Comparar enseguida." },
+    { "id": "dedos", "cuando": "como_se_mojo == con_el_dedo o zona_tocada", "nota": "se mojó con el dedo o se toca la zona", "consecuencia": "Aparece una mancha naranja donde tocó el dedo (la piel es un poco ácida).", "se_corrige": "Tomar la tira de la punta seca." },
+    { "id": "color_equivocado", "cuando": "posicion_en_la_carta difiere en 2 o más del pH de la muestra", "consecuencia": "La tira se pone junto al campo elegido y junto al correcto, lado a lado, para ver la diferencia.", "se_corrige": "Comparar con buena luz y fijarse en el número." },
+    { "id": "gotero_sin_enjuagar", "cuando": "se usa el mismo gotero para dos sustancias sin enjuagar", "consecuencia": "La segunda lectura sale corrida hacia la primera (por ejemplo, el agua marca 5 en lugar de 7).", "se_corrige": "Enjuagar el gotero con agua entre una sustancia y otra." }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "lectura", "unidad": "pH", "decimales": 0, "como_se_lee": "El número del campo cuyo color se parece más. Menos de 7: ácido. 7: neutro. Más de 7: básico." },
+    "vistas": { "dibujo": "la escala del 1 al 14 con las sustancias de casa acomodadas en su lugar", "real": "foto propia de tiras usadas junto a la carta del envase de la escuela (pendiente)" },
+    "muestras": "sustancias.json",
+    "lecturas_reales": [
+      { "sustancia": "jugo de limón", "ph": 2.2, "se_lee": 2, "fuente": "LibreTexts, «Typical pH Values of Various Substances»" },
+      { "sustancia": "vinagre", "ph": 2.9, "se_lee": 3, "fuente": "LibreTexts" },
+      { "sustancia": "agua pura", "ph": 7.0, "se_lee": 7, "fuente": "LibreTexts y OpenStax Chemistry 2e" }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "Una sustancia marca pH 3. Es:", "opciones": ["Ácida", "Neutra", "Básica"], "correcta": 0, "porque": "Todo lo que está debajo de 7 es ácido." },
+      { "nivel": "secundaria", "pregunta": "¿Qué pH tiene el agua pura?", "opciones": ["1", "7", "14"], "correcta": 1, "porque": "El 7 es el punto neutro: ni ácido ni básico." },
+      { "nivel": "secundaria", "pregunta": "¿Cómo se moja la tira?", "opciones": ["Metiéndola al frasco", "Con una gota sacada con gotero", "Con el dedo mojado"], "correcta": 1, "porque": "Así no contaminas la sustancia ni la tira." },
+      { "nivel": "secundaria", "pregunta": "¿Cuál es más ácido?", "opciones": ["El de pH 2", "El de pH 5", "El de pH 9"], "correcta": 0, "porque": "Entre más bajo el número, más ácido." },
+      { "nivel": "prepa", "pregunta": "Entre pH 3 y pH 5, ¿cuántas veces cambia la acidez?", "opciones": ["2 veces", "20 veces", "100 veces"], "correcta": 2, "porque": "Cada unidad de pH es 10 veces: dos unidades son 10 × 10." },
+      { "nivel": "examen", "pregunta": "Según Arrhenius, un ácido en agua libera:", "opciones": ["Iones H⁺", "Iones OH⁻", "Electrones"], "correcta": 0, "porque": "Los ácidos liberan H⁺ y las bases liberan OH⁻." }
+    ],
+    "retos": [
+      { "id": "ordenar", "nivel": "secundaria", "texto": "Mide el pH de cuatro sustancias y ordénalas de la más ácida a la más básica.", "condiciones": ["una tira nueva por sustancia", "sin meter tiras a los frascos", "las cuatro lecturas dentro de ± 1", "orden correcto"], "tiempo_s": 240, "usa": ["gotero"] }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Usar la tira, leer la carta y clasificar en ácido, neutro o básico.",
+    "prepa": "La escala es logarítmica; indicadores y su intervalo de vire; neutralización.",
+    "examen": "Modelo de Arrhenius, ácidos y bases comunes, productos de una neutralización."
+  },
+
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos completados", "errores por tipo", "diferencia entre la lectura y el pH real", "tiempo del reto"] },
+
+  "fuentes": {
+    "datos": "../modelos/tiras-ph/datos.json (fichas Macherey-Nagel leídas; colores por intervalos según Walker, vía Wikipedia)",
+    "pendientes": ["Copiar los colores de la carta del envase real y quitar «verificar».", "Confirmar qué papel o tiras usa la escuela (un color o cuatro zonas; si su carta trae 4, 11 y 13).", "Tiempo de lectura según el instructivo del envase.", "Fotos reales."]
+  }
+}

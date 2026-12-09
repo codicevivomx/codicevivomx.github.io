@@ -1,0 +1,448 @@
+// captura-ph.mjs — Prueba la página del pH en Chrome sin ventana (CDP, sin dependencias; Node ≥ 22), como
+// captura-probeta.mjs: celular vertical (360 × 800, 390 × 844, 412 × 915; DPR 2.625, táctil) y compu (1280 × 720).
+//     node plantilla/modelos/tiras-ph/fuentes/captura-ph.mjs [carpeta de salida]
+//     (por defecto %TEMP%\carril-C\ph-capturas; al repo van en webp a la mitad: fuentes/capturas-pagina/)
+// env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ (por defecto plantilla/interactivos/).
+//      SOLO=grupo[,grupo]: arranque | toques | errores | guia | carta | conocer | prueba | anchos | extras
+// Revisa: arranque sin errores, toques reales en el 3D (sacar tira, gotero, gota, comparar arrastrando la tira, tirar,
+// el gotero de plástico del vaso), cada error con su consecuencia y su conteo, Guíame completa con el archivo de datos y
+// su texto (prueba del alumno nuevo: flecha y contorno visibles, nada cortado), la carta de cerca, Conocer, Ponte a
+// prueba, los dos retos y la evidencia.
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { COPIAS } from "./copiar-a-la-pagina.mjs";
+
+const AQUI = dirname(fileURLToPath(import.meta.url));
+const PAGINA = join(AQUI, "..", "..", "..", "interactivos", "ph");
+const SITIO = process.env.SITIO || join(PAGINA, "..");
+const PUERTO = +(process.env.PUERTO || 8003);
+const SALIDA = process.argv[2] || join(tmpdir(), "carril-C", "ph-capturas");
+const SOLO = (process.env.SOLO || "").split(",").filter(Boolean);
+const va = (g) => !SOLO.length || SOLO.includes(g);
+mkdirSync(SALIDA, { recursive: true });
+const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
+const srv = createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
+  const f = u.startsWith("/ph/") ? join(PAGINA, u.slice(4)) : join(SITIO, u);
+  readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
+}).listen(PUERTO);
+setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1500000);
+
+const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
+  `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
+const w = (ms) => new Promise((r) => setTimeout(r, ms));
+let ws;
+for (let i = 0; i < 40 && !ws; i++) {
+  try { const l = await (await fetch(`http://127.0.0.1:${PUERTO + 1336}/json`)).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {}
+  await w(250);
+}
+if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener("open", r));
+let id = 0; const pend = new Map(); const consola = [];
+ws.addEventListener("message", (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") consola.push("ERROR " + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
+  if (m.method === "Runtime.consoleAPICalled" && m.params.type !== "log") consola.push(m.params.type + ": " + m.params.args.map((a) => a.value ?? a.description).join(" "));
+  if (m.method === "Network.loadingFailed" && !m.params.canceled) consola.push("RED " + m.params.errorText);
+});
+const cdp = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const evalua = async (expr) => {
+  const r = (await cdp("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true })).result;
+  if (r.exceptionDetails) throw new Error(expr.slice(0, 80) + " → " + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
+  return r.result.value;
+};
+await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Network.enable");
+await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "try { localStorage.clear(); } catch {}" });   // cada carga, sesión nueva
+
+let MOVIL = true, VP = { w: 412, h: 915 };
+async function foto(archivo) {                     // webp a la mitad (como las capturas de la balanza)
+  const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: 0.5 } });
+  writeFileSync(join(SALIDA, archivo.replace(/\.png$/, ".webp")), Buffer.from(r.result.data, "base64"));
+  console.log("captura", archivo.replace(/\.png$/, ".webp"));
+}
+async function abrir(ancho, alto, movil, consulta = "?captura=1") {
+  MOVIL = movil; VP = { w: ancho, h: alto };
+  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: movil ? 2.625 : 1, mobile: movil });
+  await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/ph/index.html${consulta}` });
+  for (let i = 0; i < 80; i++) { if (await evalua("!!window.__ph && (__ph.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
+  await w(1500);
+}
+const cel = () => abrir(412, 915, true);
+async function puntero(tipo, x, y) {
+  if (MOVIL) await cdp("Input.dispatchTouchEvent", { type: { abajo: "touchStart", mover: "touchMove", arriba: "touchEnd" }[tipo], touchPoints: tipo === "arriba" ? [] : [{ x, y }] });
+  else await cdp("Input.dispatchMouseEvent", { type: { abajo: "mousePressed", mover: "mouseMoved", arriba: "mouseReleased" }[tipo], x, y, button: "left", buttons: tipo === "arriba" ? 0 : 1, clickCount: 1 });
+}
+async function toque(x, y) { await puntero("abajo", x, y); await w(60); await puntero("arriba", x, y); await w(500); }
+async function sostener(x, y, ms) { await puntero("abajo", x, y); await w(ms); await puntero("arriba", x, y); await w(300); }
+async function arrastrar(x, y, dx, dy, pasos = 12) {
+  await puntero("abajo", x, y);
+  for (let k = 1; k <= pasos; k++) { await puntero("mover", x + (dx * k) / pasos, y + (dy * k) / pasos); await w(30); }
+  await puntero("arriba", x + dx, y + dy); await w(700);
+}
+const T = (expr) => evalua(`JSON.stringify(__ph.${expr})`).then((t) => (t === undefined ? undefined : JSON.parse(t)));
+const E = (campo) => T(`E.${campo}`);
+const errores = async (e) => (await T("sesion()")).errores[e] || 0;
+const res = [];
+const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok, ...extra }); console.log(ok ? "ok " : "FALLA", prueba, Object.keys(extra).length ? JSON.stringify(extra) : ""); };
+const vista = async (n) => { await evalua(`__ph.irA("${n}", true)`); await w(900); };
+async function quieto(ms = 20000) { await w(350); for (let t = 0; t < ms; t += 200) { if (await T("quieto()")) return true; await w(200); } return false; }
+const aviso = () => evalua("(() => { const a = document.getElementById('aviso'), o = document.getElementById('o-aviso'); return !a.hidden ? document.getElementById('aviso-texto').textContent : !o.hidden ? o.textContent : ''; })()");
+
+{
+  const igual = (a, b) => { try { return readFileSync(a).equals(readFileSync(b)); } catch { return false; } };
+  const malas = COPIAS.filter(([de, a]) => !igual(de, join(PAGINA, a))).map(([, a]) => a);
+  anota("la página trae copias idénticas de los datos, la portada y los 2 .glb", malas.length === 0, { malas });
+}
+
+if (va("arranque")) {
+  await abrir(412, 915, true, "");
+  await foto("cel-portada.png");
+  await evalua("document.getElementById('empezar').click()");
+  for (let i = 0; i < 60 && !(await evalua("__ph.listo()")); i++) await w(400);
+  await w(2000);
+  anota("arranca desde la portada", await evalua("__ph.listo() && document.getElementById('cargando').hidden"));
+  anota("el kit entiende todo el archivo de datos", (await T("L.faltan")).length === 0 && (await T("L.sinEntender")).length === 0, { faltan: await T("L.faltan"), sinEntender: await T("L.sinEntender") });
+  anota("pH de los frascos", true, { v: await T("ph('vinagre')"), l: await T("ph('limon')"), a: await T("ph('agua')"), j: await T("ph('agua_jabonosa')"), b: await T("ph('bicarbonato')") });
+  anota("medidas", true, await T("medidas()"));
+  await foto("cel-inicio.png");
+  for (const v of ["frascos", "tira"]) { await vista(v); await foto(`cel-vista-${v}.png`); }
+  await abrir(1280, 720, false);
+  await foto("pc-inicio.png");
+}
+// ---------------------------------------------------------------- toques reales en el 3D (cel)
+const P = (que) => T(`pantalla(${JSON.stringify(que)})`);
+async function tocarEn(que, nombre) { const p = await P(que); if (!p) { anota(`${nombre || que}: se encuentra en pantalla`, false); return false; } await toque(p.x, p.y); await quieto(); return true; }
+async function arrastrarDe(que, a, pasos = 14) { const p = await P(que), q = typeof a === "string" ? await P(a) : a; if (!p || !q) return false; await arrastrar(p.x, p.y, q.x - p.x, q.y - p.y, pasos); await quieto(); return true; }
+const limpio = (o = {}) => evalua(`(__ph.abrirGuia(false), __ph.abrirCerca && __ph.cerrarCerca(), __ph.empezarDe(${JSON.stringify(o)}), true)`).then(quieto);
+const cerca = () => evalua("!document.getElementById('ocular').hidden");
+async function cartaA(n) {                          // en la carta de cerca: arrastra la tira junto al campo n
+  const a = await T("pantallaCarta('tira')"), b = await T(`pantallaCarta(${n})`);
+  await arrastrar(a.x, a.y, b.x - a.x, b.y - a.y, 10); await w(300);
+}
+async function anotarCon(clas) { await w(500); await evalua(`document.querySelector('.o-anotar[data-clas=${clas}]').click()`); await w(400); }
+// mide una sustancia completa con toques reales: tira, gotero, gota, regresar, comparar, anotar, volver, tirar
+async function medir(id, campo, clas, { foto: f } = {}) {
+  if ((await E("tira")) !== "ninguna") await arrastrarDe("tira", "bote");
+  await tocarEn("envase");
+  await tocarEn(`frasco:${id}`);
+  await tocarEn("gotero");
+  await tocarEn(`frasco:${id}`);
+  await tocarEn("tira");
+  if (f) await foto(`${f}-carta.png`);
+  await cartaA(campo);
+  await anotarCon(clas);
+  await evalua("document.getElementById('o-volver').click()"); await w(900);
+}
+if (va("toques")) {
+  await cel();
+  anota("abre sin la bienvenida encima (captura)", await evalua("!document.querySelector('.kit-bienvenida:not([hidden])')"));
+  await tocarEn("envase");
+  anota("tocar el envase saca una tira seca al azulejo", (await E("tira")) === "seca" && (await E("envase_cerrado")) === false);
+  await foto("cel-tira-nueva.png");
+  await tocarEn("frasco:vinagre");
+  anota("tocar el frasco saca su gotero sobre la tira", (await E("gotero_fuera")) === "vinagre" && (await E("gotero_sobre")) === "la_tira");
+  await foto("cel-gotero-fuera.png");
+  await tocarEn("gotero");
+  anota("tocar el gotero deja caer UNA gota en la zona", (await E("gotas_en_la_tira")) === 1 && (await E("tira")) === "mojada" && (await E("tira_de")) === "vinagre", { gotas: await E("gotas_en_la_tira") });
+  await foto("cel-gota.png");
+  await tocarEn("frasco:vinagre");
+  anota("tocar el frasco otra vez regresa el gotero, limpio", (await E("gotero_fuera")) === "nada" && !(await T("FR.vinagre.contaminado")));
+  await tocarEn("tira");
+  anota("tocar la tira abre la carta de cerca", await cerca());
+  await foto("cel-carta.png");
+  const a = await T("pantallaCarta('tira')"), b = await T("pantallaCarta(3)");
+  await puntero("abajo", a.x, a.y); for (let k = 1; k <= 8; k++) { await puntero("mover", a.x + (b.x - a.x) * k / 8, a.y + (b.y - a.y) * k / 8); await w(40); }
+  await foto("cel-carta-arrastrando.png");
+  await puntero("arriba", b.x, b.y); await w(400);
+  anota("arrastrar la tira la deja junto al 3 de la carta", (await E("posicion_en_la_carta")) === 3);
+  await foto("cel-carta-junto.png");
+  await anotarCon("acido");
+  anota("«Ácido» anota el vinagre con pH 3 en la tabla", (await E("medido_vinagre")) === true && (await T("E.tabla.vinagre.ph")) === 3 && (await E("tira")) === "anotada");
+  await evalua("document.getElementById('o-volver').click()"); await w(900);
+  await arrastrarDe("tira", "bote");
+  anota("arrastrar la tira al bote la tira", (await E("tira")) === "ninguna");
+  await tocarEn("envase");
+  anota("con el envase abierto se saca otra tira", (await E("tira")) === "seca");
+  // la tapa: un toque en ella cierra el envase
+  const pt = await P("tapa");
+  if (pt) { await toque(pt.x, pt.y); await quieto(); }
+  anota("tocar la tapa roja cierra el envase", (await E("envase_cerrado")) === true, { pt });
+  // el vaso chico: gotas de vinagre y de bicarbonato con el gotero sobre el vaso; burbujas; la pipeta mide
+  await arrastrarDe("tira", "bote");
+  await tocarEn("frasco:vinagre");
+  anota("sin tira, el gotero sale sobre el vaso chico", (await E("gotero_sobre")) === "el_vaso");
+  for (let k = 0; k < 10; k++) { const p = await P("gotero"); await toque(p.x, p.y); await w(150); }
+  await quieto();
+  anota("10 toques: 10 gotas de vinagre en el vaso", (await E("vaso_vinagre_gotas")) === 10, { n: await E("vaso_vinagre_gotas") });
+  await tocarEn("frasco:vinagre");
+  await tocarEn("frasco:bicarbonato");
+  const g = await P("gotero"); await sostener(g.x, g.y, 3500); await w(200);
+  const nb = await E("vaso_bicarbonato_gotas");
+  anota("sostener el gotero de bicarbonato: gotas seguidas y burbujas", nb >= 4 && (await T("VC.m.burbujas")) > 0, { nb, burbujas: await T("VC.m.burbujas") });
+  await foto("cel-burbujas.png");
+  await tocarEn("frasco:bicarbonato");
+  await tocarEn("envase");
+  await tocarEn("pipeta");
+  await quieto(30000);
+  anota("la pipeta toma del vaso y pone una gota en la tira", (await E("tira")) === "mojada" && (await E("tira_de")) === "mezcla" && (await E("tiras_vaso")) === 1, { tira_de: await E("tira_de") });
+  await foto("cel-tira-del-vaso.png");
+  await abrir(360, 800, true);
+  await medir("limon", 2, "acido", { foto: "cel360-limon" });
+  anota("a 360: el limón se mide con toques y queda en la tabla", (await E("medido_limon")) === true);
+}
+// ---------------------------------------------------------------- cada error con su consecuencia y su conteo (cel)
+async function tiraCon(id, gotas = 1) {              // tira nueva con gotas de id (toques reales); deja el gotero en su frasco
+  if ((await E("tira")) !== "ninguna") await arrastrarDe("tira", "bote");
+  await tocarEn("envase"); await tocarEn(`frasco:${id}`);
+  for (let k = 0; k < gotas; k++) { const p = await P("gotero"); await toque(p.x, p.y); await w(250); }
+  await quieto(); await tocarEn(`frasco:${id}`);
+}
+if (va("errores")) {
+  await cel();
+  await tiraCon("agua", 5);
+  anota("chorro: 5 gotas empapan la tira, escurre y se cuenta", (await errores("chorro")) === 1 && (await T("TIRA.gotas")) === 5 && (await aviso()).length > 0, { aviso: await aviso() });
+  await foto("cel-error-chorro.png");
+  await tiraCon("vinagre");
+  await arrastrarDe("tira", "boca:limon");
+  anota("sumergir: meter la tira al limón lo contamina y se cuenta (solo sumergir)", (await errores("sumergir")) === 1 && (await errores("reusar")) === 0 && (await T("FR.limon.contaminado")) === true, { aviso: await aviso() });
+  await foto("cel-error-sumergir.png");
+  await tiraCon("agua");
+  await arrastrarDe("zona", { x: 200, y: 600 });
+  anota("dedos: agarrar la tira por la zona deja mancha y se cuenta", (await errores("dedos")) === 1 && (await E("zona_tocada")) === true && /dedo|piel/i.test(await aviso()), { aviso: await aviso() });
+  await tiraCon("vinagre");
+  await tocarEn("frasco:agua");
+  anota("con la tira mojada de vinagre, el gotero de agua sale sobre el vaso (no sobre la tira)", (await E("gotero_sobre")) === "el_vaso");
+  await arrastrarDe("gotero", "punto_tira");
+  const pg = await P("gotero"); await toque(pg.x, pg.y); await quieto();
+  anota("reusar: otra gota en la tira usada mezcla colores y se cuenta", (await errores("reusar")) === 1 && (await E("tira_reusada")) === true, { aviso: await aviso() });
+  await foto("cel-error-reusar.png");
+  await tocarEn("frasco:agua");
+  await evalua("__ph.empezarDe({ frascos_nuevos: true })"); await quieto();
+  await tocarEn("envase"); await tocarEn("frasco:bicarbonato");
+  const pb = await P("gotero"); await arrastrar(pb.x, pb.y, 0, 60, 8); await quieto();
+  anota("tocar con la punta: arrastrar el gotero hacia abajo toca la tira y se cuenta", (await errores("tocar_con_la_punta")) === 1 && (await E("punta_toco")) === true);
+  await tocarEn("frasco:bicarbonato");
+  anota("…y al regresarlo, el frasco de bicarbonato queda contaminado", (await T("FR.bicarbonato.contaminado")) === true);
+  await evalua("__ph.empezarDe({ frascos_nuevos: true })"); await quieto();
+  await tocarEn("frasco:limon");
+  await arrastrarDe("gotero", "boca:agua");
+  anota("gotero cambiado: el gotero del limón en el frasco de agua se cuenta y contamina el agua", (await errores("gotero_cambiado")) === 1 && (await T("FR.agua.contaminado")) === true, { aviso: await aviso() });
+  await foto("cel-error-gotero-cambiado.png");
+  await evalua("__ph.empezarDe({ frascos_nuevos: true })"); await quieto();
+  // al anotar
+  await tiraCon("vinagre");
+  await tocarEn("tira"); await cartaA(10); await anotarCon("acido");
+  anota("color equivocado: junto al 10 no se anota; la tira queda junto al 10 y junto al 3", (await errores("color_equivocado")) === 1 && (await E("medido_vinagre")) === false && (await E("fantasma")) === 3, { fantasma: await E("fantasma") });
+  await foto("cel-error-color.png");
+  await cartaA(3); await anotarCon("basico");
+  anota("clasificar mal: el 3 como básico no se anota y la escala se ilumina", (await errores("clasificar_mal")) === 1 && (await E("medido_vinagre")) === false && !!(await E("escala")));
+  await foto("cel-error-clasificar.png");
+  await anotarCon("acido");
+  anota("…corregido: el 3 como ácido sí se anota", (await E("medido_vinagre")) === true);
+  await evalua("document.getElementById('o-volver').click()"); await w(800);
+  await tiraCon("limon");
+  await evalua("__ph.TIRA.tMojada -= 35000"); await w(1200);
+  await tocarEn("tira");
+  await foto("cel-error-tarde-carta.png");
+  await cartaA(2); await anotarCon("acido");
+  anota("leer tarde: después de 30 s no se anota y se cuenta", (await errores("leer_tarde")) === 1 && (await E("medido_limon")) === false, { aviso: await aviso() });
+  await evalua("document.getElementById('o-volver').click()"); await w(800);
+  const n = (await T("sesion()")).errores;
+  anota("cada error contó una vez", Object.values(n).every((x) => x === 1) && Object.keys(n).length === 9, n);
+}
+// ---------------------------------------------------------------- Guíame completa, con la mano (prueba del alumno nuevo)
+// En cada paso: la flecha del kit se ve y no la tapa la tarjeta; el texto del paso no se corta. En la carta de cerca: el
+// texto del paso está en la pista y no se corta.
+async function hastaQue(cond, ms = 15000) { for (let t = 0; t < ms; t += 100) { if (await cond()) return true; await w(100); } return false; }
+async function revisarPaso(n, ancho, id) {
+  await hastaQue(async () => (await T("guia()")).id === id, 6000);
+  await w(700);
+  const g = await T("guia()");
+  const v = JSON.parse(await evalua(`JSON.stringify((() => {
+    const t = document.getElementById("paso-texto"), card = document.getElementById("pasos").getBoundingClientRect();
+    const f = document.querySelector(".kit-senal"), fr = f && !f.hidden ? f.getBoundingClientRect() : null;
+    const cerca = __ph.E.modo === "ocular";
+    const tapa = fr && fr.left < card.right && fr.right > card.left && fr.top < card.bottom && fr.bottom > card.top;
+    const pista = document.getElementById("o-pista-guia");
+    const guiada = document.querySelector(".o-anotar.guiada, .o-btn.guiada");
+    return { id: ${JSON.stringify(g.id)}, cerca, flecha: !!fr, tapa: !!tapa, dentro: fr ? fr.left >= 0 && fr.right <= innerWidth && fr.top >= 0 && fr.bottom <= innerHeight : null,
+      cortado: cerca ? pista.scrollHeight > pista.clientHeight + 2 || pista.scrollWidth > pista.clientWidth + 2 : t.scrollHeight > t.clientHeight + 2,
+      texto: cerca ? pista.textContent : t.textContent, guiada: !!guiada };
+  })())`));
+  const ok = g.id === id && (v.cerca ? !v.cortado && v.texto.startsWith(`Paso ${g.paso + 1} de`) : v.flecha && !v.tapa && v.dentro && !v.cortado);
+  anota(`${ancho}: paso ${n} «${id}» — ${v.cerca ? "de cerca, texto completo" : "flecha visible y texto completo"}`, ok, ok ? {} : { ...v, g });
+  await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-${String(n).padStart(2, "0")}-${id}.png`);
+}
+const clasDe = (n) => (n < 7 ? "acido" : n === 7 ? "neutro" : "basico");
+async function aLaMesa() { await hastaQue(async () => (await E("modo")) === "normal", 4000); if ((await E("modo")) !== "normal") await evalua("document.getElementById('o-volver').click()"); await w(700); await quieto(); }
+async function gotasHasta(campo, meta, ms = 40000) {  // dedo sostenido en el gotero hasta que el vaso tenga meta gotas
+  const p = await P("gotero"); await puntero("abajo", p.x, p.y);
+  await hastaQue(async () => (await E(campo)) >= meta, ms);
+  await puntero("arriba", p.x, p.y); await quieto();
+}
+async function compararYAnotar() { await cartaA(await E("ph_de_la_tira")); await anotarCon(clasDe(await E("ph_de_la_tira"))); }
+async function guiaCompleta(ancho, alto) {
+  await abrir(ancho, alto, true);
+  await evalua("document.getElementById('b-guia').click()"); await w(1400);
+  await revisarPaso(1, ancho, "tira_nueva"); await tocarEn("envase");
+  await revisarPaso(2, ancho, "sacar_gotero"); await tocarEn("frasco:vinagre");
+  await revisarPaso(3, ancho, "una_gota"); await tocarEn("gotero");
+  await revisarPaso(4, ancho, "regresar"); await tocarEn("frasco:vinagre");
+  await revisarPaso(5, ancho, "comparar"); await tocarEn("tira"); await cartaA(await E("ph_de_la_tira"));
+  await revisarPaso(6, ancho, "anotar"); await anotarCon("acido");
+  await aLaMesa();
+  await revisarPaso(7, ancho, "tirar"); await arrastrarDe("tira", "bote");
+  await revisarPaso(8, ancho, "jabon");
+  await tocarEn("envase"); await tocarEn("frasco:agua_jabonosa"); await tocarEn("gotero"); await tocarEn("frasco:agua_jabonosa");
+  await revisarPaso(9, ancho, "jabon_anotar"); await tocarEn("tira"); await compararYAnotar();
+  await aLaMesa();
+  await revisarPaso(10, ancho, "tirar2"); await arrastrarDe("tira", "bote");
+  await revisarPaso(11, ancho, "vinagre_al_vaso"); await tocarEn("frasco:vinagre"); await gotasHasta("vaso_vinagre_gotas", 10);
+  await revisarPaso(12, ancho, "bicarbonato_al_vaso"); await tocarEn("frasco:vinagre"); await tocarEn("frasco:bicarbonato");
+  await gotasHasta("vaso_bicarbonato_gotas", 20); await tocarEn("frasco:bicarbonato");
+  await quieto(40000);
+  await revisarPaso(13, ancho, "medir_vaso"); await tocarEn("envase"); await tocarEn("pipeta"); await quieto(30000);
+  await revisarPaso(14, ancho, "leer_vaso"); await tocarEn("tira"); await compararYAnotar();
+  const lecturas = [await E("lectura_vaso")];
+  await aLaMesa();
+  if ((await E("lectura_vaso")) !== 7) await revisarPaso(15, ancho, "hasta_7");
+  for (let k = 0; k < 6 && (await E("lectura_vaso")) !== 7; k++) {
+    await arrastrarDe("tira", "bote");
+    await tocarEn("frasco:bicarbonato"); await gotasHasta("vaso_bicarbonato_gotas", (await E("vaso_bicarbonato_gotas")) + 8); await tocarEn("frasco:bicarbonato");
+    await quieto(40000);
+    await tocarEn("envase"); await tocarEn("pipeta"); await quieto(30000);
+    await tocarEn("tira"); await compararYAnotar(); lecturas.push(await E("lectura_vaso"));
+    await aLaMesa();
+  }
+  anota(`${ancho}: neutralizar: la tira del vaso llega a 7`, (await E("lectura_vaso")) === 7, { lecturas, bic: await E("vaso_bicarbonato_gotas") });
+  await revisarPaso(16, ancho, "limpiar");
+  await arrastrarDe("tira", "bote");
+  { const p = await P("tapa"); await toque(p.x, p.y); await quieto(); }
+  await w(800);
+  const g = await T("guia()");
+  anota(`${ancho}: Guíame completa con toques reales (16 pasos, sin errores)`, g.paso === g.de && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores });
+  await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-lista.png`);
+}
+if (va("guia")) {
+  await guiaCompleta(412, 915);
+  anota("Guíame cuenta los 16 pasos en la evidencia", (await T("sesion()")).pasos >= 16, { pasos: (await T("sesion()")).pasos });
+}
+if (va("anchos")) for (const [a, h] of [[360, 800], [390, 844]]) await guiaCompleta(a, h);
+// ---------------------------------------------------------------- la carta de cerca: teclado, la tabla y Material
+if (va("carta")) {
+  await cel();
+  await evalua("__ph.nuevaTira(); __ph.unaGotaDe('agua')"); await w(2500); await quieto();
+  await evalua("__ph.abrirCerca()"); await w(700);
+  await evalua("document.getElementById('campo').focus()");
+  for (let k = 0; k < 7; k++) { await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 }); await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 }); await w(80); }
+  anota("teclado: → mueve la tira campo por campo (7 veces: junto al 7)", (await E("posicion_en_la_carta")) === 7 && /junto al 7/.test(await evalua("document.getElementById('ocular-info').textContent")));
+  await anotarCon("neutro");
+  anota("el agua junto al 7, «Neutro»: se anota", (await E("medido_agua")) === true);
+  await evalua("document.getElementById('o-volver').click()"); await w(700);
+  // Material: los controles alternativos hacen lo mismo que la mano
+  await evalua("__ph.abrirCajon(true)"); await w(300);
+  await foto("cel-material.png");
+  await evalua("document.querySelector('#cajon-lista [data-accion=tirar]').click()"); await w(1200);
+  await evalua("__ph.abrirCajon(true)"); await evalua("document.querySelector('#cajon-lista [data-accion=tira]').click()"); await w(1500);
+  await evalua("__ph.abrirCajon(true)"); await evalua("document.querySelector('#cajon-lista [data-accion=gota-bicarbonato]').click()"); await w(3500); await quieto();
+  anota("Material: «Tirar», «Tira nueva» y «Una gota de bicarbonato» (el gotero sale, gotea y regresa)", (await E("tira_de")) === "bicarbonato" && (await E("gotas_en_la_tira")) === 1 && (await E("gotero_fuera")) === "nada");
+  await evalua("__ph.abrirCerca()"); await w(600); await cartaA(8); await anotarCon("basico"); await evalua("document.getElementById('o-volver').click()"); await w(600);
+  await evalua("__ph.abrirTabla(true)"); await w(400);
+  const filas = await evalua("[...document.querySelectorAll('#tabla-filas tr')].map((t) => t.textContent).join(' | ')");
+  anota("la tabla trae agua 7 neutro y bicarbonato 8 básico; la escala los pone en su número", /Agua7neutro/.test(filas) && /Bicarbonato8básico/.test(filas) && /Bicarbonato/.test(await evalua("document.querySelector('#tabla-escala .esc-campo:nth-child(8)').textContent")), { filas });
+  await foto("cel-tabla.png");
+  await evalua("__ph.abrirTabla(false)");
+}
+
+// ---------------------------------------------------------------- Conocer: fichas y recorrido
+if (va("conocer")) {
+  await cel();
+  await evalua("__ph.modoConocer(true)"); await vista("completa");
+  const p = await P("frasco:agua") || await T("pantalla('boca:agua')");
+  await toque(p.x, p.y); await w(900);
+  anota("Conocer: tocar un frasco abre su ficha (no saca el gotero)", !!(await T("seleccion()")) && (await E("gotero_fuera")) === "nada", { sel: await T("seleccion()") });
+  await foto("cel-ficha.png");
+  await evalua("__ph.abrirRecorrido()"); await w(1300);
+  await foto("cel-recorrido-1.png");
+  const n = await T("fichas()");
+  for (let k = 1; k < n; k++) { await evalua(`__ph.irParte(${k})`); await w(1200); if (k === 3 || k === n - 1) await foto(`cel-recorrido-${k + 1}.png`); }
+  anota(`recorrido de las ${n} fichas`, n === 8 && (await evalua("document.getElementById('rec-num').textContent")) === `${n} de ${n}`);
+  await abrir(1280, 720, false);
+  await evalua("__ph.modoConocer(true)"); await evalua("__ph.ficha('tiras_ph_carta')"); await w(900);
+  await foto("pc-ficha.png");
+}
+
+// ---------------------------------------------------------------- Ponte a prueba, los dos retos y la evidencia
+if (va("prueba")) {
+  await cel();
+  await evalua("__ph.prueba().abrir(true)"); await w(400);
+  await foto("cel-prueba.png");
+  const preguntas = await T("L.preguntas.length");
+  for (let k = 0; k < preguntas; k++) {
+    await evalua(`(() => { const q = __ph.L.preguntas.find((p) => p[0] === document.getElementById("prueba-q").textContent) || __ph.L.preguntas.find((p) => document.getElementById("prueba-cuerpo").textContent.includes(p[0]));
+      [...document.querySelectorAll("#prueba-cuerpo .prueba-op")].find((b) => +b.dataset.k === q[2]).click(); })()`); await w(250);
+    await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Siguiente|Ver resultado/.test(b.textContent))?.click()"); await w(250);
+  }
+  const ex = (await T("sesion()")).examenes.at(-1);
+  anota(`examen: todas bien (${preguntas} de secundaria)`, ex && ex.bien === preguntas && ex.de === preguntas, { ex });
+  await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Reto práctico/.test(b.textContent))?.click()"); await w(300);
+  await foto("cel-reto-texto.png");
+  const empezar = async () => { await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Empezar reto|Repetir reto/.test(b.textContent))?.click()"); await w(900); };
+  await empezar();
+  anota("reto 1 (cinco) activo: frascos nuevos, sin tira", (await evalua("__ph.prueba().reto.activo")) && (await T("reto()")) === "cinco" && (await E("tira")) === "ninguna");
+  for (const [id, n, c] of [["vinagre", 3, "acido"], ["limon", 2, "acido"], ["agua", 7, "neutro"], ["agua_jabonosa", 10, "basico"], ["bicarbonato", 8, "basico"]]) await medir(id, n, c);
+  await arrastrarDe("tira", "bote");
+  await evalua("document.getElementById('b-tabla').click()"); await w(400);
+  for (const id of ["limon", "vinagre", "agua", "bicarbonato", "agua_jabonosa"]) { await evalua(`document.querySelector('#tabla-orden [data-sustancia=${id}]').click()`); await w(200); }
+  await w(600);
+  const r1 = (await T("sesion()")).retos;
+  anota("reto «cinco»: las cinco con toques, una tira cada una, ordenadas: logrado", r1.length === 1 && r1[0].ok === true, { r1, med: await E("sustancias_medidas"), err: (await T("sesion()")).errores });
+  await foto("cel-reto-cinco-logrado.png");
+  await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Siguiente reto/.test(b.textContent))?.click()"); await w(300);
+  anota("al lograrlo, «Siguiente reto» lleva a «neutralizar»", (await T("reto()")) === "neutralizar");
+  await empezar();
+  anota("reto «neutralizar»: arranca con 10 gotas de vinagre en el vaso", (await E("vaso_vinagre_gotas")) === 10 && (await E("vaso_bicarbonato_gotas")) === 0);
+  await tocarEn("frasco:bicarbonato"); await gotasHasta("vaso_bicarbonato_gotas", 34); await tocarEn("frasco:bicarbonato"); await quieto(40000);
+  const lect = [];
+  for (let k = 0; k < 5 && (await E("lectura_vaso")) !== 7; k++) {
+    if ((await E("tira")) !== "ninguna") await arrastrarDe("tira", "bote");
+    if (k > 0) { await tocarEn("frasco:bicarbonato"); await gotasHasta("vaso_bicarbonato_gotas", (await E("vaso_bicarbonato_gotas")) + 3); await tocarEn("frasco:bicarbonato"); await quieto(40000); }
+    await tocarEn("envase"); await tocarEn("pipeta"); await quieto(30000);
+    await tocarEn("tira"); await compararYAnotar(); lect.push([await E("vaso_bicarbonato_gotas"), await E("lectura_vaso")]);
+    await aLaMesa();
+  }
+  await w(600);
+  const r2 = (await T("sesion()")).retos;
+  anota("reto «neutralizar»: bicarbonato con el gotero, medir con la pipeta hasta 7: logrado", r2.length === 2 && r2[1].ok === true, { lect, r2: r2[1], tiras: await E("tiras_vaso") });
+  await foto("cel-reto-neutralizar.png");
+  await evalua("__ph.prueba().abrir(false)"); await evalua("__ph.abrirResumen(true)"); await w(400);
+  await foto("cel-resumen.png");
+  const txt = await evalua("document.getElementById('resumen-lista').textContent");
+  anota("resumen de la sesión con retos y lecturas", /2 \/ 2/.test(txt), { txt: txt.slice(0, 600) });
+}
+
+// ---------------------------------------------------------------- compu: mouse
+if (va("extras")) {
+  await abrir(1280, 720, false);
+  await medir("limon", 2, "acido");
+  anota("compu: con el mouse se mide el limón (tira, gotero, carta y anotar)", (await E("medido_limon")) === true);
+  await evalua("__ph.abrirGuia(true)"); await w(1400);
+  await foto("pc-guiame.png");
+  anota("compu: la tarjeta de Guíame no tapa el envase", await evalua("(() => { const t = document.getElementById('pasos').getBoundingClientRect(), b = __ph.pantalla('envase'); return !b || !(b.x > t.left && b.x < t.right && b.y > t.top && b.y < t.bottom); })()"));
+  await evalua("__ph.abrirGuia(false); __ph.nuevaTira()"); await w(1500); await quieto();
+  await evalua("__ph.unaGotaDe('vinagre')"); await w(3000); await quieto();
+  await evalua("__ph.abrirCerca()"); await w(700);
+  await foto("pc-carta.png");
+}
+
+
+console.log("\n" + res.filter((r) => r.ok).length + " de " + res.length + " pruebas bien");
+if (consola.length) console.log("consola:\n" + [...new Set(consola)].join("\n"));
+anota("consola limpia", consola.length === 0, { n: consola.length });
+writeFileSync(join(SALIDA, "resultado.json"), JSON.stringify(res, null, 1));
+ws.close(); ch.kill(); srv.close(); process.exit(res.every((r) => r.ok) ? 0 : 1);
