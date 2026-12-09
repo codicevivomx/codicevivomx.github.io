@@ -12,6 +12,7 @@ import { mkdirSync, mkdtempSync, readFile, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos");
 const PUERTO = +(process.env.PUERTO || 8001);
@@ -51,9 +52,9 @@ async function foto(archivo) {
   console.log("captura", archivo);
 }
 let MOVIL = true;
-async function abrir(ancho, alto, movil, consulta = "?captura=1") {
+async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 2.625 : 1) {
   MOVIL = movil;
-  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: movil ? 2.625 : 1, mobile: movil });
+  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/estereoscopio/index.html${consulta}` });
   for (let i = 0; i < 80; i++) { if (await evalua("!!window.__estereo && (__estereo.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
@@ -227,8 +228,17 @@ await evalua("__estereo.cerrarOcular()"); await w(600);
 anota("regresa a la vista normal", (await E("modo")) === '"normal"');
 
 // ---------------------------------------------------------------- Guíame con el archivo de datos
-await abrir(412, 915, true);
+// Blindaje (8 dic): Guíame se recorre dos veces. Primero en un cel de 390 × 844 con devicePixelRatio 3 y mirando por
+// los oculares (como lo usa el alumno): tras cada paso se revisa (kit-instrumentos/fuentes/blindaje.mjs) que la vista 3D
+// no quedó vacía, que el campo no quedó en negro (captura de pantalla; solo cuando hay luz) y que no salió ningún aviso
+// de error. Además, con cada ojo tapado. Luego, como siempre, en 412 × 915.
+const anotaG = anota, fotoG = foto;
+for (const B390 of [true, false]) {
+const R = B390 ? crearRevisor({ cdp, evalua, gancho: "__estereo" }) : null;
+const anota = B390 ? (t, ok, x) => anotaG(`${t} [390 × 844 @3]`, ok, x) : anotaG, foto = B390 ? (a) => fotoG(a.replace(/^cel-/, "cel390-")) : fotoG;
+if (B390) await abrir(390, 844, true, undefined, 3); else await abrir(412, 915, true);
 await evalua("__estereo.abrirGuia(true)"); await w(500);
+if (R) { await evalua("__estereo.abrirOcular()"); for (let i = 0; i < 20 && !(await evalua("__estereo.fotoLista()")); i++) await w(300); await w(900); await R.revisar("al abrir los oculares"); }
 await foto("cel-guiame-1.png");
 const paso = async () => JSON.parse(await evalua("JSON.stringify(__estereo.guia())"));
 const acciones = [
@@ -248,6 +258,10 @@ for (const [i, [n, f]] of acciones.entries()) {
   let p = await paso();
   for (let t = 0; t < 30 && p.paso < i + 1; t++) { await w(100); p = await paso(); }   // con la PC cargada el cuadro tarda
   if (p.paso < i + 1) { pasoOk = false; anota(`Guíame: paso «${n}»`, false, p); }
+  if (R) {
+    await w(500); await R.revisar(`paso «${n}»`);
+    if (n === "enfoca" || n === "aumento4") for (const ojo of ["izq", "der", "ninguno"]) { await pon({ ojo }); await w(600); await R.revisar(`paso «${n}», ojo ${ojo}`); if (ojo === "izq") await foto(`cel-guiame-${n}-ojo-tapado.png`); }
+  }
   if (i === 3) await foto("cel-guiame-4.png");
 }
 anota("Guíame avanza solo con el estado (9 pasos)", pasoOk, await paso());
@@ -259,6 +273,8 @@ await evalua("document.querySelector('#paso-acciones button:nth-child(1)').click
 await evalua("document.querySelector('#paso-acciones button:nth-child(3)').click()"); await w(500);
 anota("Guíame completa (10 de 10)", (await paso()).paso === 10);
 await foto("cel-guiame-listo.png");
+if (R) { const r = R.resumen(); anotaG("blindaje 390 × 844 @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error", r.fallas.length === 0 && r.vistas >= 9 && r.campos >= 8, r); await evalua("localStorage.clear()"); }
+}
 
 // ---------------------------------------------------------------- Conocer: ficha y recorrido
 await abrir(412, 915, true);

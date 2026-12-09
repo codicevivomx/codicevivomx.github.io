@@ -12,6 +12,7 @@
 // cuerpo: elipse (mm desde el centro de la foto) de lo que está más alto; lo demás queda `baja` mm más abajo, así a 40×
 //         no todo enfoca a la vez.
 import { HOLGURA, mosaico } from "../kit/mosaico.js";
+import { lienzoBlando } from "../kit/lienzo-seguro.js";
 
 export const FOTOS = {
   hormiga: { mosaico: "fotos/mosaicos/hormiga", mm: 9.9, cuerpo: { x: -0.33, y: 0.04, rx: 4.0, ry: 1.4 }, baja: 1.05 },
@@ -22,7 +23,8 @@ export const FOTOS = {
 const NIVELES = 9;
 const cache = new Map();          // id → { estado, base (lienzo con la foto o su mosaico en espejo), niveles[], pxmm, ancho, alto }
 
-function lienzo(w, h) { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+// todos los lienzos del campo son «blandos» (kit/lienzo-seguro.js): se pintan en el procesador, igual en todos los cel
+const lienzo = lienzoBlando;
 
 export function cargarFoto(id, alCargar) {
   const F = FOTOS[id];
@@ -76,11 +78,10 @@ function capa(g, e, D, esc, sx, sy, blur) {
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "low";
   const x0 = D / 2 + sx * esc - (e.ancho / 2) * esc, y0 = D / 2 + sy * esc - (e.alto / 2) * esc;   // esquina de la foto en el campo
   if (e.F.repetir) {
-    g.save();
-    g.setTransform(z, 0, 0, z, x0, y0);
-    g.fillStyle = g.createPattern(c, "repeat");
-    g.fillRect(-x0 / z, -y0 / z, D / z, D / z);
-    g.restore();
+    // la foto en espejo se repite con drawImage (sin createPattern: un patrón con transformación no sale igual en todos
+    // los cel, y si falla se pinta con el color anterior: negro). +0.5 px: sin rayas entre repeticiones
+    const pw = c.width * z, ph = c.height * z;
+    for (let i = Math.floor(-x0 / pw); x0 + i * pw < D; i++) for (let j = Math.floor(-y0 / ph); y0 + j * ph < D; j++) g.drawImage(c, x0 + i * pw, y0 + j * ph, pw + 0.5, ph + 0.5);
   } else g.drawImage(c, x0, y0, c.width * z, c.height * z);
   // más detalle que la vista: los cuadros del mosaico que caen en el campo (en espejo en las copias, si se repite)
   const zt = esc / e.pxmmTodo, nitidez = 1 / (1 + blur / 1.6);

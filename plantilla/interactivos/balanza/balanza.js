@@ -23,6 +23,9 @@ import { crearPrueba } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 import { FORMAS, texturaMancha } from "./muestras.js";
+import { instalarAvisos, reportar } from "../kit/aviso-error.js";
+import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+instalarAvisos("balanza");
 
 const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -452,6 +455,11 @@ function dibujarBrazos(g, W, H, v, { suma = false, lupa = true } = {}) {
   return geo;
 }
 let geoCampo = null;
+// vigías (kit/lienzo-seguro.js): la lectura de cerca es un dibujo sobre fondo claro y la vista 3D siempre tiene el
+// instrumento; si alguna queda en negro o vacía, se avisa en pantalla (una vez)
+const vigia = vigilarNegro({ nombre: "la lectura de cerca de la balanza", lienzo: () => CAMPO_EL,
+  debeVerse: () => E.modo === "ocular" && CAMPO_EL.getBoundingClientRect().width > 0, detalle: () => `lado ${CAMPO_EL.width}×${CAMPO_EL.height}` });
+const vista3d = vigilarVista3d({ nombre: "la vista 3D de la balanza", lienzo: () => renderer.domElement, debeVerse: () => $("cargando").hidden });
 function pintarCampo() {
   const r = CAMPO_EL.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
   const W = Math.round((r.width || 640) * dpr), H = Math.round((r.height || 440) * dpr);
@@ -836,11 +844,12 @@ function cuadro(t) {
   $("o-pista-guia").textContent = guiaActual ? guiaActual.texto : pistaLectura(s);
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0011 + 0.0006 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() && E.modo === "normal" ? 1 : 0;
-  if (E.modo === "ocular") pintarCampo();
+  if (E.modo === "ocular") { try { pintarCampo(); } catch (err) { reportar(err, "pintar la lectura"); } vigia(); }
   else {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     renderer.render(escena, camara);
+    vista3d(t);
     SENAL?.colocar();
     RES?.colocar();
     if (RES?.actual()) sucio = true;             // el contorno pulsa
@@ -890,8 +899,7 @@ function iniciar() {
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
 }
-function registrarError(err) { (window.__errores ||= []).push(String(err?.message || err)); console.error(err); }
-addEventListener("error", (e) => registrarError(e.error || e.message));
+function registrarError(err) { reportar(err, "balanza"); }      // aviso en pantalla, una vez por error (kit/aviso-error.js)
 
 // botones
 $("empezar").addEventListener("click", iniciar);
@@ -935,6 +943,9 @@ addEventListener("keydown", (e) => {
 
 // solo para capturas y pruebas automáticas
 window.__balanza = {
+  // blindaje (pruebas): sonda de la vista 3D recién dibujada y si el campo debe verse en este momento
+  sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
+  campoDebe: () => vigia.debe(),
   E, estado, abrirOcular, cerrarOcular, ponerMuestra, quitarMuestra, ponerRecipiente, moverPesa, moverCero, cargar, limpiarPlatillo, responder,
   abrirGuia, abrirCajon, abrirFoto, abrirRespuesta, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: pasosGuia.length, id: pasosGuia[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),

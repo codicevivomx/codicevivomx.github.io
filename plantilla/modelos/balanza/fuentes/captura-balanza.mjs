@@ -14,6 +14,7 @@ import { mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const PAGINA = join(AQUI, "..", "..", "..", "interactivos", "balanza");
@@ -63,9 +64,9 @@ async function foto(archivo) {
   console.log("captura", archivo);
 }
 let MOVIL = true;
-async function abrir(ancho, alto, movil, consulta = "?captura=1") {
+async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 2.625 : 1) {
   MOVIL = movil;
-  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: movil ? 2.625 : 1, mobile: movil });
+  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/balanza/index.html${consulta}` });
   for (let i = 0; i < 80; i++) { if (await evalua("!!window.__balanza && (__balanza.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
@@ -242,8 +243,14 @@ if (va("errores")) {
 }
 
 // ---------------------------------------------------------------- Guíame con el archivo de datos
-if (va("guia")) {
-  await cel();
+// Blindaje (8 dic): Guíame se recorre dos veces. Primero en un cel de 390 × 844 con devicePixelRatio 3, y tras cada paso
+// se revisa (kit-instrumentos/fuentes/blindaje.mjs) que la vista 3D no quedó vacía, que la lectura de cerca no quedó en
+// negro (captura de pantalla) y que no salió ningún aviso de error; luego, como siempre, en 412 × 915.
+const anotaG = anota, fotoG = foto;
+if (va("guia")) for (const B390 of [true, false]) {
+  const R = B390 ? crearRevisor({ cdp, evalua, gancho: "__balanza" }) : null;
+  const anota = B390 ? (t, ok, x) => anotaG(`${t} [390 × 844 @3]`, ok, x) : anotaG, foto = B390 ? (a) => fotoG(a.replace(/^cel-/, "cel390-")) : fotoG;
+  if (B390) await abrir(390, 844, true, undefined, 3); else await cel();
   await evalua("__balanza.abrirGuia(true)"); await w(1200);
   const paso = () => B("guia()");
   anota("Guíame arranca con la balanza guardada y desajustada", (await E("cargada")) === "guardada" && (await E("cero")) === 0.4 && (await S("lectura")) === 23.5 && (await paso()).id === "cargar", await paso());
@@ -269,13 +276,17 @@ if (va("guia")) {
     if (antes.id !== de) { todo = false; anota(`Guíame: debía estar en «${de}»`, false, antes); break; }
     if (de === "ajustar") anota("Guíame resalta el control del paso (perilla de cero)", antes.control === "girar_cero", antes);
     if (de === "p10") { await w(600); anota("«en_cero durante 1 s» no se cumple antes de equilibrar", (await paso()).id === "p10"); await foto("cel-guiame-p10.png"); }
+    if (R && de === "leer") { await evalua("__balanza.abrirOcular()"); await w(900); await R.revisar("paso «leer», lectura de cerca"); await foto("cel-guiame-lectura.png"); await evalua("__balanza.cerrarOcular()"); await w(500); }
     await f();
-    const ok = a ? await esperar(a, 7000) : (await paso()).paso === (await paso()).de;
+    let ok = a ? await esperar(a, 7000) : (await paso()).paso === (await paso()).de;
+    for (let t = 0; !a && !ok && t < 40; t++) { await w(100); const p = await paso(); ok = p.paso === p.de; }   // el último paso: con la PC cargada la animación tarda
+    if (R) await R.revisar(`paso «${de}»`);
     if (!ok) { todo = false; anota(`Guíame: paso «${de}»`, false, await paso()); break; }
   }
   anota("Guíame completa con el archivo de datos (13 de 13)", todo && (await paso()).paso === 13, await paso());
   anota("pasos contados en la evidencia", (await B("sesion()")).pasos === 13, { pasos: (await B("sesion()")).pasos });
   await foto("cel-guiame-listo.png");
+  if (R) { const r = R.resumen(); anotaG("blindaje 390 × 844 @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error", r.fallas.length === 0 && r.vistas >= 12 && r.campos >= 1, r); await evalua("localStorage.clear()"); }
 }
 
 // ---------------------------------------------------------------- lectura de cerca y controles alternativos (kit)
