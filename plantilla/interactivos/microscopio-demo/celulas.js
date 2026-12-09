@@ -13,6 +13,8 @@
 // cristales, más en las orillas) y pliegues donde el tejido se dobló sobre sí mismo cerca de la orilla.
 
 import { patron, textura } from "./texturas.js";
+import { reportar, alFallarCarga } from "../kit/aviso-error.js";
+import { lienzo } from "../kit/lienzo-seguro.js";
 
 function azar(semilla) {          // mulberry32: mismo dibujo siempre
   let a = semilla >>> 0;
@@ -636,6 +638,7 @@ function cargarFoto(f) {
   f.img = new Image();
   f.img.decoding = "async";
   f.img.onload = () => { versionFotos++; document.dispatchEvent(new Event("foto-lista")); };   // demo.js vuelve a pintar
+  f.img.onerror = alFallarCarga(`la foto ${String(f.src).split("/").pop()}`);
   f.img.src = f.src;
 }
 // foto por niveles (diatomeas): el más burdo que todavía da ~1 px de foto por px de pantalla; se descarga al pedirlo y,
@@ -888,7 +891,7 @@ export function cargarDibujo(id) {
     comunes2 = mod.comunes2;
     versionPlanos++;
     document.dispatchEvent(new Event("foto-lista"));
-  }).catch(() => { pDibujo2 = null; }));
+  }).catch((err) => { pDibujo2 = null; reportar(err, "dibujo de la laminilla"); }));
 }
 export function muestra(id) {             // se genera una sola vez (misma semilla: siempre el mismo dibujo)
   if (!hechas[id]) {
@@ -904,8 +907,7 @@ export function muestra(id) {             // se genera una sola vez (misma semil
 const granos = {};
 function patronGrano(ctx, id) {
   if (!granos[id]) {
-    const c = document.createElement("canvas"), r = azar(5);
-    c.width = c.height = 96;
+    const c = lienzo(96), r = azar(5);
     const g = c.getContext("2d");
     for (let k = 0; k < 170; k++) {
       g.beginPath();
@@ -916,6 +918,7 @@ function patronGrano(ctx, id) {
     granos[id] = c;
   }
   const p = ctx.createPattern(granos[id], "repeat");
+  if (!p) return "rgba(0,0,0,0)";                    // sin patrón no se pinta grano (nunca con el color anterior)
   p.setTransform?.(new DOMMatrix().scale(0.5));
   return p;
 }
@@ -976,7 +979,7 @@ function pintarBasura(ctx, s, b) {
 let lienzoAtras = null;
 function capaAtras(ctx, D, m, s, dx, dy, fov, pinta = m.pintar) {
   const f = 6, d = Math.max(16, Math.round(D / f));
-  if (!lienzoAtras) lienzoAtras = document.createElement("canvas");
+  if (!lienzoAtras) lienzoAtras = lienzo(16);
   if (lienzoAtras.width !== d) { lienzoAtras.width = d; lienzoAtras.height = d; }
   const c = lienzoAtras.getContext("2d");
   c.setTransform(1, 0, 0, 1, 0, 0);

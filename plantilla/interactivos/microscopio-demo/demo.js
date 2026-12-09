@@ -12,6 +12,9 @@ import { bienvenida } from "../kit/bienvenida.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto, ponerPlanos, versionPlanos, cargarDibujo } from "./celulas.js";
 import { CampoRapido } from "./campo.js";
+import { instalarAvisos, reportar } from "../kit/aviso-error.js";
+import { prenderSeguro, seguro, vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+instalarAvisos("microscopio");
 import * as TEX from "./texturas.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "../kit/npr.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
@@ -519,7 +522,7 @@ function cargarLaminilla(id, puesta = true) {
     ponerPlanos(id, mod.default.planos || []);
     cambio();
     return mod.default;
-  }).catch(() => { delete LAMS[id]; return null; }));
+  }).catch((err) => { delete LAMS[id]; reportar(err, "datos de la laminilla"); return null; }));
 }
 function ponerMuestra(id) {
   if (!MUESTRAS[id]) return;
@@ -1221,6 +1224,15 @@ function pintarOculares() {
       oc.vistas = oc.campo.pintar({ m: E.laminilla ? m : VACIA, fov: s.o.fov, dx, dy, sigma: s.blur, lavado: 1 - nitidez, b: s.b, c: s.c, real: ESTILO.v,
         foto: esFoto() || !E.laminilla, mancha: E.mancha, polvo: E.polvo, foco: s.o.aceite ? undefined : s.foco / s.o.tol, dof: s.dof });
       oc.clave = clave;
+      // vigía: con luz suficiente el campo no puede quedar negro; si pasa, avisa (una vez) y cambia a modo seguro
+      oc.vigia ||= vigilarNegro({
+        nombre: i === 0 ? "el ocular chico del microscopio" : "el campo del microscopio",
+        lienzo: () => oc.lienzo,
+        debeVerse: () => { const q = estadoOptico(); return E.luz && q.desalineado < 0.05 && !animandoRev() && q.b >= 0.5 && oc.clave !== null && oc.lienzo.getBoundingClientRect().width > 0 && (i === 0 || E.modo !== "normal"); },
+        detalle: () => `${E.laminilla ? E.muestra : "sin laminilla"} ${objActual()}, ${esFoto() ? "foto" : `estilo ${ESTILO.v}`}, lado ${oc.campo.D}${seguro.activo ? ", seguro" : ""}`,
+        alFallar: () => { prenderSeguro(); for (const o of OCULARES) { o.campo?.asegurar(); o.clave = null; } setTimeout(cambio, 60); },
+      });
+      oc.vigia();
     } else if (!prendido) { oc.vistas = E.laminilla ? contarVisibles(m, s.o.fov, dx, dy) : 0; oc.clave = null; }
     vistas = oc.vistas;
   }
@@ -1608,7 +1620,7 @@ function iniciar() {
   conectarCampoGrande();
   conectarFranjaOjo();
 
-  const sinModelo = () => ($("cargando").textContent = "No se pudo cargar el microscopio.");
+  const sinModelo = (err) => { $("cargando").textContent = "No se pudo cargar el microscopio."; reportar(err || "no cargó el modelo", "modelo 3D"); };
   modeloPrevio.then((datos) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(datos, "", (g) => {
     escena.add(g.scene);
     prepararModelo(g.scene);
@@ -1696,14 +1708,15 @@ function iniciar() {
       sucio3d = false;
       uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
       renderer.render(escena, camara);
+      vista3d(t);
     }
   }
 }
 let contextoPerdido = false;
-const vistosErrores = new Set();
+const vista3d = vigilarVista3d({ nombre: "la vista 3D del microscopio", lienzo: () => renderer.domElement, debeVerse: () => $("cargando").hidden && !contextoPerdido });
 function registrarError(err) {       // a la consola una vez por mensaje, y a window.__errores (pruebas)
-  (window.__errores ||= []).push(String(err && err.message || err));
-  if (!vistosErrores.has(String(err))) { vistosErrores.add(String(err)); console.error("[microscopio]", err); }
+  if (String(err && err.message || err) === "contexto WebGL perdido") { (window.__errores ||= []).push("contexto WebGL perdido"); return; }   // se recupera solo; si no, avisa el kit
+  reportar(err, "microscopio");                        // aviso en pantalla, una vez por error (kit/aviso-error.js)
 }
 
 $("empezar").addEventListener("click", iniciar);
@@ -1771,6 +1784,10 @@ const captura = new URLSearchParams(location.search).get("captura");
 if (captura) {
   window.__registro = [];
   window.__demo = {
+    // blindaje (pruebas): sonda de la vista 3D recién dibujada y si el campo debe verse en este momento
+    sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
+    campoDebe: (i = 1) => !!OCULARES[i].vigia?.debe(),
+    muestras: () => MUESTRAS,
     E, cambio,
     ponerEstilo, estilo: () => ESTILO.v, vistaEstilo: () => (esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo"), abrirFoto, ponerOjo, ojo: () => !!E.ojo,
     baldosas: () => OCULARES.map((oc) => (oc.campo?.dibujadas ?? 0) - (oc.campo?.precargadas ?? 0)),   // dibujadas al momento, sin la precarga (mini, grande)

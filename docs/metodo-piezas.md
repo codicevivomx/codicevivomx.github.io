@@ -105,6 +105,13 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   `hacer-mosaico.mjs`); solo se baja lo que se ve (20–350 KB por muestra en cel).
 - **Sonidos para audífonos**: menos agudos, volumen parejo, sin ráfagas, volumen en 60 % con su panelito.
 
+## Estado al 9 dic (carril A: blindaje en celular)
+- Los 4 instrumentos de `demo/microscopio` (microscopio, estereoscópico, balanza, termómetro) llevan el **blindaje
+  en celular** (estándar §13): aviso de error en pantalla desde el arranque, lienzos seguros, vigías de campo negro
+  y de vista 3D vacía, y Guíame probado de principio a fin en 390 × 844 @3. La **probeta** (rama del carril C) queda
+  pendiente: los 5 cambios están en `docs/carriles/A.md`.
+- Sin verificar en un celular real: el aviso está para eso (la captura dice qué falló y en qué equipo).
+
 ## Estado al 7 dic (carril C: instrumentos y material de laboratorio)
 - **21 piezas sin aprobar todavía** (cuatro encargos en modo noche, rama `instrumentos/piezas`, sin push): balanza,
   probeta, mechero, vaso de precipitados, matraz Erlenmeyer, embudo con papel filtro, soporte universal, agitador,

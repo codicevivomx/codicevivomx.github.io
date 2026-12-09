@@ -9,6 +9,7 @@ import { mkdirSync, mkdtempSync, readFile, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 
 const DEMO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos", "microscopio-demo");
 // carril A (docs/metodo-paralelo.md): puerto 8001 y su propia carpeta temporal; PUERTO cambia el servidor (y el de Chrome)
@@ -21,7 +22,7 @@ const srv = createServer((q, r) => {
   const f = join(DEMO, "..", u);     // se sirve plantilla/interactivos/: la página en /microscopio-demo/ y el kit común en /kit/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
-setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 2700000);   // 45 min: la suite completa (con «laminillas») pasa de 20
+setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 4500000);   // 75 min (con el grupo «blindaje»; antes 45): la suite completa (con «laminillas») pasa de 20
 
 const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
   `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
@@ -49,8 +50,8 @@ async function foto(archivo) {
   writeFileSync(join(SALIDA, archivo), Buffer.from(r.result.data, "base64"));
   console.log("captura", archivo);
 }
-async function abrir(ancho, alto, movil, consulta) {
-  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: movil ? 2.625 : 1, mobile: movil });
+async function abrir(ancho, alto, movil, consulta, dpr = movil ? 2.625 : 1) {
+  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/microscopio-demo/${consulta}` });
   for (let i = 0; i < 60; i++) {
@@ -160,7 +161,7 @@ await vista(412, 915, true, "index.html?captura=ocular", "cel-ocular-enfocado.pn
 res.push({ prueba: "cel: enfocado sin resaltar", guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.guia()")) === null });
 
 }
-if (process.env.SOLO !== "muestras" && process.env.SOLO !== "laminillas") {
+if (process.env.SOLO !== "muestras" && process.env.SOLO !== "laminillas" && process.env.SOLO !== "blindaje") {
 // inercia: un arrastre rápido sigue moviendo la platina después de soltar
 await abrir(412, 915, true, "index.html?captura=ocular-lejos");
 {
@@ -1039,6 +1040,59 @@ if (!process.env.SOLO || process.env.SOLO === "laminillas") {
   }
   MOVIL = true;
   }
+}
+// ---------------------------------------------------------------- blindaje en cel (8 dic; estándar, «Blindaje en celular»)
+// Guíame de principio a fin en un cel de 390 × 844 con devicePixelRatio 3: en cada uno de los 12 pasos (con el estado
+// de ese paso) y, donde el alumno mira por el ocular, también ahí, se revisa (kit-instrumentos/fuentes/blindaje.mjs) que
+// la vista 3D no quedó vacía, que el ocular chico y el campo no quedaron en negro (captura de pantalla; solo cuando hay
+// luz suficiente) y que no salió ningún aviso de error. Luego Dibujo, Realista y Foto, y las 9 laminillas a 10×.
+if (!process.env.SOLO || process.env.SOLO === "blindaje") {
+  MOVIL = true;
+  await abrir(390, 844, true, "index.html?captura=inicio", 3);
+  const R = crearRevisor({ cdp, evalua, gancho: "__demo", campos: ["#mini-campo", "#campo"] });
+  await evalua("__demo.abrirGuia(true)"); await w(800);
+  const prep = [
+    "E.luz = false",
+    "E.luz = true; E.rev = E.revVis = 1",
+    "E.luz = true; E.rev = E.revVis = 0; E.platina = -0.01",
+    "E.luz = true; E.platina = 0",
+    "E.luz = true; E.platina = 0",
+    "E.luz = true; E.rev = E.revVis = 0",
+    "E.luz = true; E.rev = E.revVis = 1; E.platina = 0",
+    "E.luz = true; E.rev = E.revVis = 1; E.platina = -0.01",
+    "E.luz = true; E.rev = E.revVis = 0; E.laminilla = true; E.lam = 0; E.pinza = 0",
+    "E.luz = true; E.laminilla = false; E.lam = 1; E.polvo = true",
+    "E.luz = true; E.polvo = false; E.mancha = false; E.intensidad = 0.5",
+    "E.luz = true; E.intensidad = 0.05",
+  ];
+  const enPaso = [];
+  for (let k = 0; k < 12; k++) {
+    await evalua(`(() => { const E = __demo.E; ${prep[k]}; __demo.irPaso(${k}); })()`); await w(1300);
+    enPaso.push(await evalua("__demo.paso()"));
+    await R.revisar(`paso ${k + 1}`);
+    if (k >= 2 && k <= 6) {                        // de «Sube la platina» a «Baja la platina» el alumno mira por el ocular
+      await evalua("(() => { const E = __demo.E; E.intensidad = 0.5; E.diafragma = 0.5; __demo.abrirOcular(true); })()"); await w(1500);
+      await R.revisar(`paso ${k + 1}, por el ocular`);
+      if (k === 3) await foto("cel390-guia-ocular.png");
+      await evalua("__demo.cerrarOcular()"); await w(900);
+    }
+  }
+  const r1 = R.resumen();
+  res.push({ prueba: "blindaje 390 × 844 @3: en los 12 pasos de Guíame nada queda en negro ni vacío y no sale ningún aviso de error", ...r1, pasos: enPaso.join(),
+    ok: r1.fallas.length === 0 && r1.vistas >= 12 && r1.campos >= 10 && enPaso.join() === "0,1,2,3,4,5,6,7,8,9,10,11" });
+  // por el ocular: los tres estilos y todas las laminillas (cada una pinta distinto: texturas, patrones, planos, fotos)
+  await abrir(390, 844, true, "index.html?captura=ocular", 3);
+  const R2 = crearRevisor({ cdp, evalua, gancho: "__demo", campos: ["#mini-campo", "#campo"] });
+  const lams = JSON.parse(await evalua("JSON.stringify(Object.keys(__demo.muestras?.() || {}))"));
+  for (const id of lams) {
+    await evalua(`(() => { const E = __demo.E; __demo.ponerMuestra(${JSON.stringify(id)}); E.luz = true; E.intensidad = 0.5; E.diafragma = 0.5; E.rev = E.revVis = 1; E.platina = 0; __demo.abrirOcular(true); })()`); await w(1600);
+    for (const v of [0, 1]) { await evalua(`__demo.ponerEstilo(${v})`); await w(1300); await R2.revisar(`${id} 10× ${v ? "realista" : "dibujo"}`, { campo: true }); }
+    await evalua("__demo.ponerEstilo(0)");
+  }
+  const r2 = R2.resumen();
+  res.push({ prueba: `blindaje 390 × 844 @3: las ${lams.length} laminillas a 10× en Dibujo y Realista, ninguna en negro ni vacía, sin avisos`, ...r2,
+    ok: lams.length >= 9 && r2.fallas.length === 0 && r2.campos >= lams.length * 2 });
+  await foto("cel390-laminillas-fin.png");
 }
 for (const r of res) console.log("PRUEBA", JSON.stringify(r));
 if (consola.length) console.log("consola:", [...new Set(consola)].join(" | "));

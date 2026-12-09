@@ -24,6 +24,9 @@ import { crearGuiame } from "../kit/guiame.js";
 import { crearPrueba } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { dibujarLectura } from "./lectura.js";
+import { instalarAvisos, reportar } from "../kit/aviso-error.js";
+import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+instalarAvisos("termómetro");
 
 const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -71,7 +74,7 @@ const lectura = () => +(E.real + (E.columna_cortada ? CORTADA_C : 0)).toFixed(2)
 const NIVEL = [[0, 0.0026], [25, 0.01084], [50, 0.01852], [75, 0.02619], [100, 0.03387], [125, 0.04154], [150, 0.04922], [175, 0.05689], [200, 0.06457], [225, 0.07224], [250, 0.07992], [275, 0.08747]];
 function nivelY(mL) {
   for (let i = 1; i < NIVEL.length; i++) if (mL <= NIVEL[i][0]) { const [a, ya] = NIVEL[i - 1], [b, yb] = NIVEL[i]; return ya + (yb - ya) * (mL - a) / (b - a); }
-  return NIVEL.at(-1)[1];
+  return NIVEL[NIVEL.length - 1][1];
 }
 const aguaMm = () => (E.volumen_del_vaso > 0 ? (nivelY(E.volumen_del_vaso) - NIVEL[0][1]) / MM : 0);
 const inmersion = () => (E.sujeto === "pinza" ? +Math.max(0, aguaMm() - E.alto).toFixed(1) : 0);
@@ -736,6 +739,11 @@ let geoCampo = null;
 function datosLectura(s) {
   return { lectura: s.lectura, ojos: E.ojos, cortada: E.columna_cortada, estrellado: E.estrellado, anotaciones: E.anotaciones, minuto: E.minuto, calentando: s.calentando };
 }
+// vigías (kit/lienzo-seguro.js): la lectura de cerca es un dibujo sobre fondo claro y la vista 3D siempre tiene el
+// instrumento; si alguna queda en negro o vacía, se avisa en pantalla (una vez)
+const vigia = vigilarNegro({ nombre: "la lectura de cerca del termómetro", lienzo: () => CAMPO_EL,
+  debeVerse: () => E.modo === "ocular" && CAMPO_EL.getBoundingClientRect().width > 0, detalle: () => `lado ${CAMPO_EL.width}×${CAMPO_EL.height}` });
+const vista3d = vigilarVista3d({ nombre: "la vista 3D del termómetro", lienzo: () => renderer.domElement, debeVerse: () => $("cargando").hidden });
 function pintarCampo() {
   const r = CAMPO_EL.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
   const W = Math.round((r.width || 640) * dpr), H = Math.round((r.height || 440) * dpr);
@@ -870,11 +878,12 @@ function cuadro(t) {
   $("o-pista-guia").textContent = guiaActual ? guiaActual.texto : pistaLectura(s);
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() && E.modo === "normal" ? 1 : 0;
-  if (E.modo === "ocular") pintarCampo();
+  if (E.modo === "ocular") { try { pintarCampo(); } catch (err) { reportar(err, "pintar la lectura"); } vigia(); }
   else {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     renderer.render(escena, camara);
+    vista3d(t);
     SENAL?.colocar();
     RES?.colocar();
     if (RES?.actual()) sucio = true;             // el contorno pulsa
@@ -920,8 +929,7 @@ function iniciar() {
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
 }
-function registrarError(err) { (window.__errores ||= []).push(String(err?.message || err)); console.error(err); }
-addEventListener("error", (e) => registrarError(e.error || e.message));
+function registrarError(err) { reportar(err, "termómetro"); }      // aviso en pantalla, una vez por error (kit/aviso-error.js)
 
 // botones
 $("empezar").addEventListener("click", iniciar);
@@ -975,6 +983,9 @@ addEventListener("keydown", (e) => {
 
 // solo para capturas y pruebas automáticas
 window.__termometro = {
+  // blindaje (pruebas): sonda de la vista 3D recién dibujada y si el campo debe verse en este momento
+  sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
+  campoDebe: () => vigia.debe(),
   E, estado, abrirOcular, cerrarOcular, sujetar, guardarEnEstuche, dejarEnOrilla, servir, llenar, mechero, moverAlto, moverOjos, esperarMinuto,
   responder, avisar, elegir, abrirGuia, abrirCajon, abrirFoto, abrirRespuesta, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: pasosGuia.length, id: pasosGuia[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),

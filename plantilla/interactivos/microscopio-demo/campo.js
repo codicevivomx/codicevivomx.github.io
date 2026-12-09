@@ -25,9 +25,14 @@ const ocioso = window.requestIdleCallback ? (f) => requestIdleCallback(f, { time
 const NIVELES = 7;                // 0 nítido; n: 1/2ⁿ de resolución
 const SIGMAS = [0, 1.9, 3.8, 7.6, 15.2, 30.4, 60.8];   // desenfoque equivalente (px) de cada nivel al ampliarlo (medido a ojo contra el filtro CSS)
 const SIGMAS_P = [...SIGMAS.slice(1), 121.6];            // pirámide que empieza a media resolución (planos 1 y 2)
-const conFiltro = (() => { try { return "filter" in document.createElement("canvas").getContext("2d"); } catch { return false; } })();
+import { lienzo as lienzoKit, contexto2d, conFiltro as probarFiltro, soltar } from "../kit/lienzo-seguro.js";
+// ¿sirve ctx.filter? Se prueba de verdad (Safari anterior a 18 no lo tiene); sin él: reducir y ampliar
+const conFiltro = probarFiltro();
 
-function lienzo(w, h = w) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+// Blindaje en cel (estándar, «Blindaje en celular»): los lienzos salen del kit. Normalmente se pintan con la tarjeta de
+// video (rápido); en «modo seguro» (kit/lienzo-seguro.js: lo prende el vigía si el campo sale negro, o ?seguro=1) se
+// pintan en el procesador, donde las mezclas («multiply», «difference», «soft-light»…) salen igual en todos los cel.
+function lienzo(w, h = w) { return lienzoKit(w, h); }
 
 // desenfoque de un lienzo entero (con filtro; sin él, reducir y ampliar)
 function desenfocar(dst, src, sigma) {
@@ -153,7 +158,9 @@ function brilloContraste(g, D, b, c) {
 export class CampoRapido {
   constructor(visible) {
     this.c = visible;
-    this.g = visible.getContext("2d");
+    this.gv = contexto2d(visible);                      // (en modo seguro desde el arranque ya es blando)
+    this.g = this.gv;
+    this.sal = null;                                    // modo seguro a media sesión: se pinta aquí y se copia al visible
     this.D = 0;
     this.baldosas = new Map();
     this.F = null; this.claveF = null;                  // campo compuesto con margen (para desenfocar sin orillas)
@@ -172,6 +179,11 @@ export class CampoRapido {
   tamano(D) {
     if (D === this.D) return;
     this.D = D; this.c.width = this.c.height = D;
+    // lo anterior devuelve su memoria ya (en iOS la memoria de lienzos es poca y no se libera sola)
+    for (const c of [...this.baldosas.values(), ...this.planos.values(), ...this.vinetas.values(), ...this.tmp, this.F, ...this.nivelesF, ...this.Fp, ...this.FpM,
+      ...this.nivelesP.flat(), ...(this.bordes || []), this.polvoC, this._mancha, this.sal]) soltar(c);
+    this._mancha = null;
+    if (this.blando) { this.sal = lienzo(D); this.g = contexto2d(this.sal); }
     this.max = D > 760 ? 14 : MAX_BALDOSAS;             // campo grande («ojo en el ocular»): menos baldosas, misma memoria
     this.P = Math.ceil(D / 10);                         // margen alrededor del campo
     this.baldosas.clear(); this.vinetas.clear(); this.tmp = []; this.planos.clear();
@@ -181,6 +193,9 @@ export class CampoRapido {
     this.capaHecha = [null, {}, {}];
     this.bordes = null; this.polvoC = null;
   }
+  // modo seguro a media sesión: el lienzo visible ya tiene su contexto (no se puede cambiar), así que todo se arma en
+  // lienzos blandos y al visible solo llega una copia (drawImage simple). Al recargar, el visible también es blando.
+  asegurar() { if (this.blando) return; this.blando = true; const D = this.D; this.D = 0; if (D) this.tamano(D); this.claveF = null; }
   lienzoTmp(n, w) { let c = this.tmp[n]; if (!c || c.width !== w) c = this.tmp[n] = lienzo(w); return c; }
   baldosa(m, fov, i, j, estilo = "dibujo") {
     const k = `${m.id}|${fov}|${i}|${j}|${estilo}`;
@@ -486,6 +501,7 @@ export class CampoRapido {
     if (o.polvo && real > 0) { g.globalAlpha = real; g.drawImage(this.polvo(), 0, 0); g.globalAlpha = 1; }   // A3: no se mueve con el carro
     if (o.mancha) g.drawImage(this.manchaDedo(), 0, 0);   // huella del dedo en la lente: no se mueve con el carro
     brilloContraste(g, D, o.b, o.c);
+    if (this.sal) { const v = this.gv; v.setTransform(1, 0, 0, 1, 0, 0); v.globalCompositeOperation = "source-over"; v.globalAlpha = 1; v.drawImage(this.sal, 0, 0); }
     return contarVisibles(o.m, o.fov, o.dx, o.dy);
   }
 }
