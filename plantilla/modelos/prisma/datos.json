@@ -12,7 +12,7 @@
   "niveles_de_evidencia": { "leido": "se abrió la página y la cita es textual", "fragmento": "solo visto en el resumen del buscador", "calculado": "obtenido por el script con una fórmula y datos leídos" },
   "fuentes": {
     "A1": { "nivel": "leido", "tipo": "distribuidor", "titulo": "Rapid Electronics, «Eisco Prism Equilateral - 38 x 38mm» (MPN PH0556B)", "url": "https://rapidonline.com/eisco-prism-equilateral-38-x-38mm-52-2707" },
-    "A2": { "nivel": "fragmento", "tipo": "fabricante", "titulo": "Eisco Labs, «Glass Equilateral Prism - 60 Degree Angles - 50mm Sides - Premium» (PH0556C)", "url": "https://www.eiscolabs.com/products/ph0556c" },
+    "A2": { "nivel": "fragmento", "tipo": "fabricante", "titulo": "Eisco Labs, «Glass Equilateral Prism - 60 Degree Angles - 50mm Sides - Premium» (PH0556C)", "url": "https://www.eiscolabs.com/products/ph0556c", "revision": "8 dic 2026: no se pudo leer (Eisco limita las lecturas automáticas (429)); sigue en fragmento" },
     "B1": { "nivel": "leido", "tipo": "texto universitario abierto", "titulo": "OpenStax, University Physics Volume 3, 1.5 «Dispersion» (tabla 1.2 y figura 1.21)", "url": "https://openstax.org/books/university-physics-volume-3/pages/1-5-dispersion" },
     "B2": { "nivel": "leido", "tipo": "texto universitario abierto", "titulo": "OpenStax, College Physics 2e, 25.5 «Dispersion: The Rainbow and Prisms» (tabla 25.2, idéntica)", "url": "https://openstax.org/books/college-physics-2e/pages/25-5-dispersion-the-rainbow-and-prisms" },
     "B3": { "nivel": "leido", "tipo": "fabricante de óptica", "titulo": "Präzisions Glas & Optik, «BK7» (tabla de índices del N-BK7 de SCHOTT)", "url": "https://www.pgo-online.com/intl/BK7.html" },

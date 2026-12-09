@@ -78,7 +78,7 @@ let controles, CAM = null, SENAL = null, viaje = null, vistaNormal = "completa",
 const cambio = () => { sucio = true; };
 
 const VISTAS = {
-  completa: { t: [0.01, 0.07, 0.05], d: [0.3, 0.62, 1], tam: 0.275, cel: 0.335 },   // cel: en vertical se aleja para que quepan las muestras
+  completa: { t: [0.01, 0.07, 0.05], d: [0.3, 0.62, 1], tam: 0.275, cel: 0.27 },   // cel: en vertical se aleja para que quepan las muestras
   brazos: { t: [0.06, 0.115, 0.012], d: [0.06, 0.42, 1], tam: 0.118 },
   fiel: { t: [0.203, 0.108, 0.02], d: [0.25, 0.2, 1], tam: 0.05 },
   platillo: { t: [-0.14, 0.15, 0.01], d: [-0.2, 0.85, 1], tam: 0.105 },
@@ -161,6 +161,7 @@ function prepararModelo(escenaGltf) {
     if (id !== "vidrio_reloj" && !MUESTRAS[id]) continue;
     const g = f.hacer();
     g.userData.muestra = id;
+    g.userData.bajo = new THREE.Box3().setFromObject(g).min.y;   // se apoya por su punto más bajo (la piedra es irregular)
     const z = new THREE.Mesh(new THREE.SphereGeometry(id === "botella_1l" ? 0.05 : 0.02, 10, 8), invisible);
     z.position.y = id === "botella_1l" ? 0.12 : 0.008;
     g.add(z);
@@ -191,18 +192,20 @@ function actualizarModelo(t) {
   partes.balanza_tornillo_cero.rotation.x = (E.cero / G_POR_VUELTA) * Math.PI * 2;
   // lo que hay en el platillo
   raiz.updateMatrixWorld(true);
-  const c = centroPlatillo(), piso = c.y - 0.0024;
+  const c = centroPlatillo(), piso = c.y;          // el pivote del platillo es el centro de su cara de arriba
   mancha.visible = !E.platillo_limpio;
   if (mancha.visible) {
     if (mancha.userData.fuerte !== E.mancha_fuerte) { mancha.material.map.dispose(); mancha.material.map = texturaMancha(E.mancha_fuerte); mancha.userData.fuerte = E.mancha_fuerte; }
-    mancha.position.set(c.x, piso + 0.0004, c.z);
+    mancha.position.set(c.x, piso + 0.0002, c.z);
   }
   for (const [id, g] of Object.entries(objetos)) {
     if (arrastre?.id === id) continue;
     const enPlatillo = id === "vidrio_reloj" ? E.recipiente : E.muestra === id;
     const regada = id === "sal" && enPlatillo && !E.recipiente;
-    if (enPlatillo) g.position.set(c.x, piso + (id !== "vidrio_reloj" && E.recipiente ? objetos.vidrio_reloj.userData.fondo : 0), c.z);
-    else { const casa = camara.aspect < 1 && FORMAS[id].casaCel || FORMAS[id].casa; g.position.set(casa[0], 0, casa[1]); }
+    const enVidrio = enPlatillo && id !== "vidrio_reloj" && E.recipiente;
+    if (g.userData.formas) { g.userData.formas.enVidrio.visible = enVidrio; g.userData.formas.plano.visible = !enVidrio; }
+    if (enPlatillo) g.position.set(c.x, piso - g.userData.bajo + (enVidrio ? objetos.vidrio_reloj.userData.fondo : 0), c.z);
+    else { const casa = camara.aspect < 1 && FORMAS[id].casaCel || FORMAS[id].casa; g.position.set(casa[0], -g.userData.bajo, casa[1]); }
     g.scale.set(regada ? 1.9 : 1, regada ? 0.35 : 1, regada ? 1.9 : 1);
   }
   if (panoAnim) {
@@ -962,6 +965,43 @@ window.__balanza = {
   },
   pantallaMuestra(id) { camara.updateMatrixWorld(); return objetos[id] ? this.puntoQue(aPantalla(objetos[id].position.clone().setY(objetos[id].position.y + (id === "botella_1l" ? 0.1 : 0.004))), (h) => h.muestra === id) : null; },
   pantallaPlatillo() { camara.updateMatrixWorld(); return aPantalla(centroPlatillo()); },
+  // ¿se ve la muestra en el platillo? apoyo (mm sobre la cara del platillo o del vidrio), radio, tamaño y escala; y en
+  // pantalla, con rayos por una rejilla de 2 px sobre su caja: `silueta` (px² que ocuparía sola) y `vista` (px² donde
+  // es lo primero que encuentra el rayo y no hay botones encima). El vidrio de otro objeto no tapa.
+  muestras: () => Object.keys(objetos),
+  revisarMuestra(id) {
+    const g = objetos[id]; if (!g) return null;
+    camara.updateMatrixWorld(); escena.updateMatrixWorld(true);
+    const ve = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+    const solida = (o) => o.isMesh && !(o.parent?.isMesh && o.geometry === o.parent.geometry) && o.material.visible !== false && ve(o);   // sin contornos ni zonas
+    const mallas = []; g.traverse((o) => { if (solida(o)) mallas.push(o); });
+    const caja = new THREE.Box3(); for (const m of mallas) caja.expandByObject(m);
+    const c = centroPlatillo(), enVidrio = id !== "vidrio_reloj" && E.recipiente;
+    const cara = enVidrio ? objetos.vidrio_reloj.position.y : c.y;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let k = 0; k < 8; k++) {
+      const p = aPantalla(new THREE.Vector3(k & 1 ? caja.max.x : caja.min.x, k & 2 ? caja.max.y : caja.min.y, k & 4 ? caja.max.z : caja.min.z));
+      x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
+    }
+    const lienzo = renderer.domElement.getBoundingClientRect(), P = 2;
+    let silueta = 0, vista = 0, botones = 0;
+    for (let y = Math.max(lienzo.top, y0); y <= Math.min(lienzo.bottom - 1, y1); y += P) for (let x = Math.max(lienzo.left, x0); x <= Math.min(lienzo.right - 1, x1); x += P) {
+      rayo({ clientX: x, clientY: y });
+      if (!rc.intersectObjects(mallas, false).length) continue;
+      silueta++;
+      if (document.elementFromPoint(x, y) !== renderer.domElement) { botones++; continue; }
+      const h = rc.intersectObject(escena, true).find((h) => solida(h.object) && (muestraDe(h.object) === id || h.object.material.userData.tipo !== "vidrio"));
+      if (h && muestraDe(h.object) === id) vista++;
+    }
+    const s = g.getWorldScale(new THREE.Vector3());
+    return {
+      apoyo_mm: +((caja.min.y - cara) * 1000).toFixed(2), centro_y: +c.y.toFixed(5), y: +g.position.y.toFixed(5),
+      radio_mm: +(Math.max(c.x - caja.min.x, caja.max.x - c.x, c.z - caja.min.z, caja.max.z - c.z) * 1000).toFixed(1),
+      tam_mm: [caja.max.x - caja.min.x, caja.max.y - caja.min.y, caja.max.z - caja.min.z].map((t) => +(t * 1000).toFixed(1)),
+      escala: s.toArray().map((t) => +t.toFixed(3)),
+      silueta_px2: silueta * P * P, vista_px2: vista * P * P, bajo_botones_px2: botones * P * P, vistos: +(vista / Math.max(1, silueta)).toFixed(2),
+    };
+  },
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),

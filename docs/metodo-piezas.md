@@ -125,6 +125,11 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   tres retos; suite 65 de 65, arranque 2.4 s y 560 KB en cel lento simulado). Sin probar en teléfono real.
 - **Octavo encargo (7 dic):** tres piezas más para las prácticas nuevas: calorímetro de lata con alimento, el clavo y
   el cobre (color del sulfato calculado con Beer-Lambert) y el calentador solar de dos latas. Van 24 piezas.
+- **Noveno encargo (8 dic):** la balanza muestra cada muestra apoyada en el platillo (prueba nueva en 360/390/412);
+  **probeta armada con el kit** en `plantilla/interactivos/probeta/` (verter con el vaso, gotero, menisco a la altura
+  de los ojos, volumen de una piedra por desplazamiento, errores con consecuencia, Guíame de 13 pasos, dos retos;
+  suite 97 de 97 en 360, 390 y 412). 57 fuentes en fragmento abiertas: 16 pasan a leídas (2 decían otra cosa y se corrigieron), más la gota de USP; el resto no abrió o no se pudo leer
+  (detalle en `docs/carriles/C.md`). Sin probar en teléfono real.
 - Pendiente: aprobación de Gato con las capturas, medir el material real de la escuela, copiar los colores de la
   carta de pH del envase (los del modelo no son de un fabricante) y armarlas con el kit cuando A lo extraiga.
 

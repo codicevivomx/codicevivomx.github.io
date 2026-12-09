@@ -1,0 +1,200 @@
+{
+  "esquema": 1,
+  "id": "probeta",
+  "nombre": "Probeta graduada de 100 mL",
+  "nombre_corto": "Probeta",
+  "que_mide": "Volumen de líquidos, en mililitros (mL)",
+  "modelo": {
+    "glb": "../modelos/probeta/probeta.glb",
+    "portada": "../modelos/probeta/portada.webp",
+    "raiz": "probeta",
+    "prefijo": "probeta_",
+    "investigacion": "../modelos/probeta/datos.json",
+    "referencia": "PYREX 3022-100 (sin marca en el modelo)",
+    "montaje": "La página (plantilla/interactivos/probeta/) pone junto a la probeta el vaso de precipitados de 250 mL (vaso.glb) con agua, un gotero de plástico, el sólido que se mide y una tina para vaciar; el gotero, el sólido y la tina los dibuja la página"
+  },
+
+  "constantes": [
+    { "id": "radio_interior_mm", "valor": 12.9, "nota": "deducido de 1.913 mm por mL (área 522.7 mm²); la escala va en la pared de enfrente" },
+    { "id": "derrame_mL", "valor": 112, "nota": "por arriba de 100 ya no hay escala; con 112 mL el agua llega al pico y se sale" },
+    { "id": "gota_mL", "valor": 0.05, "fuente": "USP 32 <1101> «Medicine Dropper», leída (8 dic 2026): sostenido vertical, cada gota de agua pesa de 45 a 55 mg (≈ 0.05 mL); punta de ≈ 3 mm. La de la escuela puede variar: se mide contando gotas hasta 1 mL", "url": "https://www.drugfuture.com/Pharmacopoeia/usp32/pub/data/v32270/usp32nf27s0_c1101.html" },
+    { "id": "distancia_de_lectura_mm", "valor": 150, "nota": "ojos a 15 cm de la probeta en la lectura de cerca; con ella se calcula la paralaje" },
+    { "id": "subida_del_menisco_mm", "valor": 2.5, "nota": "lo que el agua se sube por el vidrio en la orilla (≈ 1.3 mL): estimado con la longitud capilar del agua (2.7 mm) y un vidrio de laboratorio no perfectamente limpio", "verificar": true }
+  ],
+
+  "variables": [
+    { "id": "agua", "nombre": "Agua en la probeta", "unidad": "mL", "min": 0, "max": 112, "paso": 0.05, "inicial": 0, "lo_cambia": "verter desde el vaso (mantener el dedo), el gotero (tocar: una gota; arrastrar hacia abajo: saca) y vaciar por el pico" },
+    { "id": "solido", "nombre": "Volumen del sólido dentro de la probeta", "unidad": "mL", "min": 0, "max": 12, "inicial": 0, "lo_cambia": "arrastrar el sólido hasta la boca (entra) y vaciar la probeta boca abajo (sale)" },
+    { "id": "sumergido", "nombre": "Parte del sólido que queda bajo el agua", "unidad": "mL", "inicial": 0, "lo_cambia": "la calcula la página: si el agua no lo cubre, solo cuenta lo que queda abajo del nivel" },
+    { "id": "solido_elegido", "nombre": "Qué sólido se mide", "tipo": "estado", "valores": ["piedra", "canicas", "tornillo"], "inicial": "piedra", "lo_cambia": "la lista «Sólido» de la barra" },
+    { "id": "ojos", "nombre": "Altura de los ojos respecto al menisco", "unidad": "mm", "min": -120, "max": 120, "paso": 1, "inicial": 90, "lo_cambia": "arrastrar arriba o abajo sobre el dibujo de la lectura de cerca; 0 = a la altura de lo más bajo de la curva. Arranca arriba, como quien mira de pie" },
+    { "id": "inclinacion", "nombre": "Inclinación de la probeta", "unidad": "grados", "min": 0, "max": 110, "inicial": 0, "lo_cambia": "arrastrar la boca de la probeta hacia la izquierda (hacia el pico); un toque la pone de pie" },
+    { "id": "protector", "nombre": "Protector puesto", "tipo": "estado", "valores": ["puesto", "quitado"], "inicial": "puesto", "lo_cambia": "tocar el anillo de plástico: sube y sale de la boca, o regresa" },
+    { "id": "rota", "nombre": "La probeta está estrellada", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "el error solido_de_golpe con la piedra o el tornillo la vuelve verdadero; «Otra probeta» de la lista la regresa a falso" },
+    { "id": "revisada", "nombre": "Ya se revisó que no esté estrellada ni despostillada", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar la probeta en Guíame (paso «Revisarla») o en Conocer" },
+    { "id": "de_cerca", "nombre": "Viendo la escala de cerca", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar la probeta de pie abre la lectura de cerca; «Volver» la cierra" },
+    { "id": "vertiendo", "nombre": "El vaso está vertiendo", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "mantener el dedo sobre el vaso" },
+    { "id": "objetivo", "nombre": "Volumen pedido", "unidad": "mL", "inicial": 0, "lo_cambia": "lo pone Guíame (50 mL) o el reto (37 mL); 0 = sin volumen pedido" },
+    { "id": "derramado", "nombre": "Se derramó agua en la mesa", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "la página: el agua pasó de 112 mL y salió por el pico" },
+    { "id": "de_golpe", "nombre": "El sólido se soltó con la probeta derecha", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "la página: soltar el sólido en la boca con la probeta inclinada menos de 20°" },
+    { "id": "respuesta", "nombre": "Lo que escribió el alumno", "unidad": "mL", "inicial": "nada", "lo_cambia": "escribir la lectura (Guíame, la lectura de cerca o un reto)" },
+    { "id": "respondio", "nombre": "Acaba de escribir una lectura", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "la página, solo mientras revisa la respuesta" },
+    { "id": "pregunta", "nombre": "Qué se pide escribir", "tipo": "estado", "valores": ["nivel", "volumen"], "inicial": "nivel", "lo_cambia": "la página: «volumen» en el paso «Volumen de la piedra» y en el reto de la piedra" }
+  ],
+  "derivadas": [
+    { "id": "nivel", "unidad": "mL", "formula": "agua + sumergido", "nota": "lo que marca el punto más bajo del menisco" },
+    { "id": "altura_del_menisco", "unidad": "m", "formula": "0.012 + 0.001913 × nivel", "nota": "1.913 mm por mL (deducido del diámetro interior estimado)" },
+    { "id": "lectura_aparente", "unidad": "mL", "formula": "nivel + ojos × 12.9 / (150 × 1.913)", "nota": "paralaje: la escala va en la pared de enfrente, a 12.9 mm del centro del menisco; con los ojos a 150 mm, cada 10 mm de altura corren la lectura 0.45 mL. Arriba se lee de más; abajo, de menos" },
+    { "id": "ojos_a_nivel", "formula": "abs(ojos) <= 5" },
+    { "id": "de_pie", "formula": "inclinacion < 2" },
+    { "id": "volumen_del_solido", "unidad": "mL", "formula": "nivel − agua", "nota": "nivel con el sólido − nivel sin él: lo que subió el agua (el agua es la misma antes y después)" },
+    { "id": "cubierta", "formula": "solido > 0 y sumergido >= solido − 0.05", "nota": "el sólido queda entero bajo el agua" },
+    { "id": "vacia", "formula": "agua < 0.1 y solido == 0" }
+  ],
+
+  "partes": [
+    { "nodo": "probeta_cuerpo", "nombre": "Cuerpo", "para_que": "Tubo de vidrio largo y angosto: así cada mililitro se nota.", "como": "Sostenla del cuerpo al llenarla y déjala en la mesa para leer.", "error": "Leerla en la mano: el nivel se inclina y no se sabe qué raya marca." },
+    { "nodo": "probeta_escala", "nombre": "Escala", "para_que": "Rayas blancas: cada raya chica vale 1 mL; va de 10 a 100.", "como": "Busca el número de abajo y cuenta rayas hacia arriba.", "error": "Creer que cada raya vale 10 mL o contar desde el número de arriba." },
+    { "nodo": "probeta_menisco", "nombre": "Menisco", "para_que": "Es la curva que hace el agua al subirse por el vidrio.", "como": "Lee la raya que toca la parte más baja de la curva.", "error": "Leer en las orillas de la curva: marca de más." },
+    { "nodo": "probeta_liquido", "nombre": "Líquido", "para_que": "Lo que se mide: su volumen es el espacio que ocupa.", "como": "Vierte despacio y termina gota a gota con un gotero.", "error": "Llenar de golpe y pasarse de la raya." },
+    { "nodo": "probeta_protector", "nombre": "Protector", "para_que": "Anillo de plástico: si la probeta se cae, pega él y no el vidrio.", "como": "Déjalo arriba, cerca de la boca. Sus caras planas evitan que ruede.", "error": "Quitarlo: la probeta rueda hasta la orilla de la mesa." },
+    { "nodo": "probeta_base", "nombre": "Base", "para_que": "Mantiene de pie la probeta.", "como": "Apóyala completa en una mesa plana.", "error": "Dejarla en la orilla o sobre un cuaderno: se voltea fácil porque es alta." },
+    { "nodo": "probeta_cuerpo", "id_ficha": "pico", "nombre": "Pico", "para_que": "Deja salir el líquido en un chorro delgado, sin escurrir.", "como": "Vacía siempre por el pico, despacio.", "error": "Vaciar por otro lado: el líquido escurre por fuera del vidrio.", "punto": [-0.022, 0.252, 0.0], "nota": "no es un nodo aparte: la ficha señala el punto (coordenadas three, m) sobre probeta_cuerpo" }
+  ],
+
+  "controles": [
+    { "id": "verter", "nodo": "vaso_cuerpo", "variable": "agua", "gesto": "mantener el dedo sobre el vaso: se inclina sobre la boca de la probeta y vierte; el primer segundo, suave (2 mL/s); después, chorro (8 mL/s). Al soltar, regresa", "alternativo": "botones «+ 10 mL» y «+ 1 mL» en Controles alternativos", "sonido": "chorro de agua" },
+    { "id": "gotero", "nodo": "gotero", "variable": "agua", "gesto": "tocar el gotero: va a la boca y deja caer una gota (0.05 mL); mantenerlo: gotas seguidas, cada vez más rápido (hasta 10 por segundo). Arrastrarlo hacia abajo: entra a la probeta y saca agua (0.5 mL/s) mientras el dedo siga abajo. En la lectura de cerca se toca el gotero dibujado arriba del agua", "alternativo": "botones «+ 1 gota» y «− 1 gota»", "sonido": "gota" },
+    { "id": "mirar", "nodo": "probeta_menisco", "variable": "ojos", "gesto": "en la lectura de cerca, arrastrar arriba o abajo sobre el dibujo: suben o bajan los ojos", "alternativo": "botones − / + «Tus ojos» y flechas ↑ ↓", "sonido": "ninguno" },
+    { "id": "inclinar", "nodo": "probeta_cuerpo", "variable": "inclinacion", "gesto": "arrastrar la boca de la probeta hacia la izquierda (el lado del pico); se queda como la dejes. Un toque la pone de pie", "alternativo": "botones «Inclinar» y «De pie»", "sonido": "vidrio" },
+    { "id": "meter_solido", "nodo": "solido", "variable": "solido", "gesto": "arrastrar el sólido hasta la boca de la probeta y soltarlo: con la probeta inclinada resbala por la pared; derecha, cae de golpe", "alternativo": "botón «Meter el sólido»", "sonido": "roce sobre vidrio y «glup»" },
+    { "id": "protector", "nodo": "probeta_protector", "variable": "protector", "gesto": "tocar el anillo de plástico: sale por la boca o regresa", "alternativo": "ninguno", "sonido": "plástico contra vidrio" },
+    { "id": "leer", "nodo": "probeta_escala", "variable": "respuesta", "gesto": "tocar la probeta de pie abre la lectura de cerca; ahí se escribe lo que marca", "alternativo": "botón «Escribir lo que marca»", "sonido": "ninguno" }
+  ],
+
+  "movimientos": [
+    { "nodo": "probeta_liquido", "tipo": "recortar", "eje_three": "y", "pivote": "fondo interior (origen del nodo)", "rango": "el interior se escala a 1.12 en y (cabe hasta 112 mL) y el kit (liquido.js) lo recorta con un plano horizontal a la altura del nivel; al inclinar, el plano sigue horizontal y conserva el volumen", "topes": "0 y 112 mL (derrame)" },
+    { "nodo": "probeta_menisco", "tipo": "deslizar", "eje_three": "y", "rango": "position.y = 0.012 + 0.001913 × nivel", "topes": "0.012 (fondo) y 0.226", "nota": "su origen es el punto más bajo de la curva: lo que se lee. Oculto si nivel = 0 o si la probeta está inclinada" },
+    { "nodo": "probeta (raíz)", "tipo": "girar", "eje_three": "z", "pivote": "arista de la base del lado del pico (x = −0.031)", "rango": "0° a 110° hacia el pico (rotation.z positiva); de 60° a 100° la mano la levanta 15 cm para vaciarla sobre la tina", "topes": "0° (de pie) y 110°" },
+    { "nodo": "probeta_protector", "tipo": "deslizar", "eje_three": "y (local del cuerpo)", "rango": "position.y de 0.2228 (puesto) a 0.262 (fuera de la boca)", "topes": "abajo no pasa de la leyenda (0.215); arriba sale libre" },
+    { "nodo": "vaso (raíz)", "tipo": "trasladar y girar", "rango": "al mantener el dedo, sube y se acerca a la boca de la probeta y se inclina 62° hacia ella; al soltar regresa a la mesa", "nota": "el chorro lo dibuja el kit (crearChorro) del pico del vaso a la superficie del agua" }
+  ],
+
+  "guia": [
+    { "id": "verter", "titulo": "Verter con el vaso", "texto": "Mantén el dedo sobre el vaso con agua, a la derecha de la probeta: se inclina y vierte. Suelta cuando el agua esté entre 45 y 50 mL (mira los números del vidrio).", "apunta": "vaso_cuerpo", "control": "verter", "se_cumple": "agua entre 45 y 50 y no vertiendo" },
+    { "id": "de_cerca", "titulo": "Ver de cerca", "texto": "Toca la probeta, el tubo alto de vidrio: se abre la escala de cerca, con el agua.", "apunta": "probeta_escala", "control": "leer", "se_cumple": "de_cerca" },
+    { "id": "ojos", "titulo": "Ojos a nivel", "texto": "Tus ojos están arriba: arrastra hacia abajo sobre el dibujo hasta que la línea de tus ojos toque lo más bajo de la curva del agua.", "apunta": "probeta_menisco", "control": "mirar", "se_cumple": "ojos_a_nivel" },
+    { "id": "gotas", "titulo": "Gota a gota", "texto": "Toca el gotero, arriba del agua en el dibujo: cada toque deja caer una gota. Para cuando lo más bajo de la curva toque la raya de 50.", "apunta": "probeta_menisco", "control": "gotero", "se_cumple": "nivel entre 49.8 y 50.2 y ojos_a_nivel" },
+    { "id": "leer", "titulo": "Leer y escribir", "texto": "Lee el volumen en la raya que toca lo más bajo de la curva y escríbelo aquí.", "apunta": "probeta_escala", "control": "leer", "se_cumple": "respuesta == nivel (± 0.5 mL)", "pide_respuesta": { "etiqueta": "Volumen del agua", "boton": "Listo" } },
+    { "id": "inclinar", "titulo": "Inclinar la probeta", "texto": "Arrastra la boca de la probeta (arriba del tubo) hacia la izquierda: se inclina. Déjala como a 45°.", "apunta": "probeta_cuerpo", "control": "inclinar", "se_cumple": "inclinacion entre 20 y 70" },
+    { "id": "piedra", "titulo": "Meter la piedra", "texto": "Arrastra la piedra, en la mesa al frente, hasta la boca de la probeta y suéltala: resbala despacio por la pared.", "apunta": "solido", "control": "meter_solido", "se_cumple": "solido > 0 y no rota" },
+    { "id": "de_pie", "titulo": "De pie otra vez", "texto": "Toca la probeta para ponerla de pie sobre la mesa.", "apunta": "probeta_base", "control": "inclinar", "se_cumple": "de_pie y solido > 0" },
+    { "id": "leer2", "titulo": "Volumen de la piedra", "texto": "Toca la probeta para verla de cerca y lee el nuevo nivel con los ojos a la altura del agua. Réstale 50 y escribe el resultado: es el volumen de la piedra.", "apunta": "probeta_menisco", "control": "leer", "se_cumple": "solido > 0 y respuesta == volumen_del_solido (± 1 mL)", "pide_respuesta": { "etiqueta": "Volumen de la piedra", "boton": "Listo" } },
+    { "id": "vaciar", "titulo": "Vaciar", "texto": "Arrastra la boca de la probeta hacia la izquierda hasta ponerla boca abajo sobre la tina gris: sale el agua por el pico y la piedra cae a la tina.", "apunta": "probeta_cuerpo", "control": "inclinar", "se_cumple": "vacia" }
+  ],
+
+  "cuidado": {
+    "antes": [
+      { "id": "revisar", "titulo": "Revisarla", "texto": "Toca la probeta, el tubo alto de vidrio al centro, para revisarla de cerca: que no esté estrellada ni despostillada.", "apunta": "probeta_cuerpo", "control": "revisar", "se_cumple": "revisada y no rota" },
+      { "id": "protector", "titulo": "Protector arriba", "texto": "El anillo de plástico va arriba, cerca de la boca: si lo quitaste, tócalo para regresarlo.", "apunta": "probeta_protector", "control": "protector", "se_cumple": "protector == puesto" }
+    ],
+    "despues": [
+      { "id": "escurrir", "titulo": "Escurrir", "texto": "Déjala boca abajo sobre la tina unos segundos para que escurra.", "apunta": "probeta_cuerpo", "control": "inclinar", "se_cumple": "inclinacion > 90 durante 2 s" },
+      { "id": "guardar", "titulo": "De pie y protegida", "texto": "Toca la probeta para dejarla de pie, vacía y con el anillo de plástico arriba.", "apunta": "probeta_base", "control": "inclinar", "se_cumple": "de_pie y vacia y protector == puesto" }
+    ],
+    "seguridad": [
+      "No la calientes ni le eches líquidos muy calientes: el vidrio se puede romper.",
+      "No prepares mezclas en ella; es solo para medir.",
+      "Mete los sólidos resbalándolos por la pared, nunca dejándolos caer.",
+      "Si se rompe, no recojas el vidrio con la mano: avisa a tu maestra o maestro."
+    ],
+    "fuentes": "Protector y estabilidad: ficha Corning e ISO 4788. Cambios bruscos de temperatura: FQ-UNAM. Lo demás es práctica habitual de laboratorio escolar (sin cita): ver ../modelos/probeta/datos.json."
+  },
+
+  "errores": [
+    { "id": "paralaje", "etiqueta": "Leer de lado (paralaje)", "al_responder": true, "cuando": "respondio y no ojos_a_nivel", "consecuencia": "La respuesta no se acepta y los ojos bajan solos a la altura del menisco: se ve cómo la raya «cambia».", "sonido": "nota grave corta", "se_corrige": "Bajar o subir los ojos hasta la altura del menisco antes de leer." },
+    { "id": "orilla_del_menisco", "etiqueta": "Leer arriba del menisco (en la orilla)", "al_responder": true, "cuando": "respondio y no pregunta == volumen y ojos_a_nivel y respuesta >= nivel + 0.5 y respuesta <= nivel + 1.6", "consecuencia": "La respuesta no se acepta. El dibujo marca dos líneas: la orilla de la curva (lo que se leyó) y su punto más bajo (lo correcto).", "se_corrige": "Leer en la parte más baja de la curva." },
+    { "id": "inclinada", "etiqueta": "Leer con la probeta inclinada", "al_responder": true, "cuando": "respondio y no de_pie", "consecuencia": "La superficie del agua se ve chueca respecto a las rayas: toca dos rayas distintas. La respuesta no se acepta.", "se_corrige": "Ponerla de pie en la mesa plana antes de leer." },
+    { "id": "contestar_pasado", "etiqueta": "Pasarse de la raya y no regresar", "al_responder": true, "cuando": "respondio y objetivo > 0 y nivel > objetivo + 0.5", "consecuencia": "La respuesta no se acepta: el agua quedó arriba de la raya pedida. La flecha señala el gotero para sacar el agua de más.", "se_corrige": "Sacar el exceso con el gotero (arrastrarlo hacia abajo, dentro de la probeta), gota por gota, hasta la raya." },
+    { "id": "se_paso", "etiqueta": "Pasarse de la raya al verter", "cuando": "objetivo > 0 y nivel > objetivo + 0.5", "consecuencia": "El nivel queda arriba de la raya; hay que sacar agua con el gotero.", "sonido": "ninguno", "se_corrige": "Verter despacio al acercarse y terminar con el gotero." },
+    { "id": "derrame", "etiqueta": "Derramar por el pico", "cuando": "derramado", "consecuencia": "El agua pasa de 112 mL, sale por el pico y moja la mesa; arriba de 100 ya no hay escala para leer.", "sonido": "chorro y salpicadura", "se_corrige": "Vaciar y empezar con menos agua: piensa cuánto va a subir con el sólido." },
+    { "id": "solido_de_golpe", "etiqueta": "Soltar el sólido de golpe", "cuando": "de_golpe", "consecuencia": "El sólido cae derecho y salpica (se pierden 2 mL de agua). Si es la piedra o el tornillo, estrella el fondo: aparece una grieta y el agua se sale poco a poco.", "sonido": "golpe en vidrio y crujido", "se_corrige": "Inclinar la probeta y dejar que el sólido resbale por la pared." },
+    { "id": "no_cubre", "etiqueta": "El agua no cubre el sólido", "cuando": "solido > 0 y no cubierta y de_pie", "consecuencia": "Una parte del sólido asoma sobre el agua: lo que subió el nivel es menos que su volumen.", "se_corrige": "Sacar el sólido y empezar con más agua." },
+    { "id": "burbujas", "etiqueta": "Leer con burbujas pegadas", "cuando": "se lee antes de 2 s de haber metido el sólido", "en_esta_pagina": false, "consecuencia": "Se ven burbujas pegadas al sólido y el nivel marca 1 mL de más hasta que se sueltan.", "sonido": "burbujeo", "se_corrige": "Dar unos golpecitos a la probeta y esperar a que suban las burbujas.", "nota": "pendiente: la página todavía no dibuja burbujas" },
+    { "id": "orilla_de_la_mesa", "etiqueta": "Dejarla en la orilla de la mesa", "cuando": "se deja la probeta en la orilla y se le da un toque", "en_esta_pagina": false, "consecuencia": "Se voltea. Con protector pega el plástico y queda quieta; sin protector rueda, cae y se rompe.", "sonido": "golpe de plástico o vidrio roto", "se_corrige": "Protector puesto y probeta lejos de la orilla.", "nota": "pendiente: la probeta no se mueve por la mesa todavía" },
+    { "id": "caliente", "etiqueta": "Calentarla", "cuando": "se vierte un líquido marcado como caliente o se acerca a la flama (reto con el mechero)", "en_esta_pagina": false, "consecuencia": "Aparece una grieta que sube por el vidrio y el líquido se sale.", "sonido": "crujido de vidrio", "se_corrige": "La probeta no se calienta: para calentar se usa un vaso de precipitados o un tubo de ensayo.", "nota": "pendiente: no hay mechero en esta página" }
+  ],
+
+  "resultado": {
+    "lectura": { "variable": "nivel", "unidad": "mL", "decimales": 0, "como_se_lee": "Número de abajo + rayas hasta el punto más bajo del menisco. Ejemplo: 60 + 8 rayas = 68 mL. En prepa se estima media raya (68.5 mL)." },
+    "vistas": { "dibujo": "acercamiento al menisco con la escala, la línea de tus ojos y el gotero", "real": "foto propia de una probeta de la escuela con agua pintada, tomada a la altura del menisco y otra desde arriba (pendiente)" },
+    "muestras": [
+      { "id": "piedra", "nombre": "Piedra de río chica (2 × 2 × 4 cm)", "volumen_mL": 9, "masa_g": 24.3, "alto_en_la_probeta_mm": 36, "fuente": "valor de ejemplo: elipsoide de 2.2 × 2 × 4 cm (9.2 cm³) que cabe por la boca de 26 mm; masa con densidad 2.7 g/mL. La piedra de la balanza (32 mL, 86.4 g) no cabe en una probeta de 100 mL", "verificar": true },
+      { "id": "canicas", "nombre": "5 canicas (16 mm)", "volumen_mL": 10.7, "alto_en_la_probeta_mm": 66, "fuente": "calculado: 5 × 2.14 cm³ (esfera de 16 mm); en el tubo de 25.8 mm quedan en zigzag, 12.6 mm más arriba cada una (16 + 4 × 12.6 = 66 mm)", "nota": "una sola casi no se nota (2 rayas); con 5 se mide mejor y se divide. Necesitan al menos 24 mL de agua para quedar cubiertas", "verificar": true },
+      { "id": "tornillo", "nombre": "Tornillo de acero", "volumen_mL": 4, "masa_g": 31.4, "alto_en_la_probeta_mm": 55, "fuente": "valor de ejemplo (densidad del acero ≈ 7.85 g/mL)", "verificar": true },
+      { "id": "canica", "nombre": "Canica (16 mm)", "volumen_mL": 2.1, "fuente": "calculado: esfera de 16 mm de diámetro = 2.14 cm³", "nota": "solo para el reto de prepa (dividir entre 5)", "verificar": true },
+      { "id": "corcho", "nombre": "Corcho", "volumen_mL": 6, "flota": true, "fuente": "valor de ejemplo", "nota": "flota: no sirve el método tal cual (nivel prepa: hundirlo con un alambre); no está en la página", "verificar": true }
+    ],
+    "lecturas_reales": [
+      { "nivel_mL": 68, "nota": "60 y 8 rayas" },
+      { "nivel_mL": 50, "con_solido_mL": 59, "volumen_del_solido_mL": 9, "nota": "la piedra chica" },
+      { "nivel_mL": 40, "con_solido_mL": 50.7, "volumen_del_solido_mL": 10.7, "nota": "5 canicas: se lee 51, entre 5 da 2.2 mL por canica" },
+      { "dato": "1 mL sube el nivel 1.9 mm (deducido); entre dos números (10 mL) hay 19 mm", "verificar": true }
+    ]
+  },
+
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Dónde se lee el volumen del agua?", "opciones": ["En la orilla, donde el agua toca el vidrio", "En la parte más baja de la curva", "A la mitad de la curva"], "correcta": 1, "porque": "El agua se sube por el vidrio; el nivel verdadero es el punto más bajo del menisco." },
+      { "nivel": "secundaria", "pregunta": "¿Cuánto vale cada raya chica de esta probeta?", "opciones": ["1 mL", "10 mL", "0.1 mL"], "correcta": 0, "porque": "Entre 60 y 70 hay 10 rayas: cada una vale 1 mL." },
+      { "nivel": "secundaria", "pregunta": "¿Cómo deben estar tus ojos al leer?", "opciones": ["Arriba de la probeta", "A la altura del menisco", "Abajo, mirando hacia arriba"], "correcta": 1, "porque": "Desde arriba o desde abajo la raya parece otra: eso es el error de paralaje." },
+      { "nivel": "secundaria", "pregunta": "El agua marcaba 50 mL. Metes una piedra y marca 59 mL. ¿Qué volumen tiene la piedra?", "opciones": ["59 mL", "9 mL", "109 mL"], "correcta": 1, "porque": "La piedra desplaza su propio volumen: 59 − 50 = 9 mL." },
+      { "nivel": "secundaria", "pregunta": "¿Cómo metes una piedra a la probeta?", "opciones": ["La dejo caer derecho", "Inclino la probeta y la dejo resbalar", "La aviento con fuerza para que se hunda"], "correcta": 1, "porque": "Si cae de golpe puede romper el fondo y salpica agua." },
+      { "nivel": "secundaria", "pregunta": "Te pasaste: querías 37 mL y marca 38. ¿Qué haces?", "opciones": ["Lo dejo así, es casi igual", "Saco el agua de más con el gotero, gota por gota", "Inclino la probeta para que se salga un poco"], "correcta": 1, "porque": "Al inclinarla sale de golpe mucha agua; con el gotero quitas justo lo que sobra." },
+      { "nivel": "secundaria", "pregunta": "¿Para qué sirve el anillo de plástico?", "opciones": ["Para marcar el nivel", "Para proteger el vidrio si se cae", "Para tapar la probeta"], "correcta": 1, "porque": "Si la probeta se voltea, pega el plástico y no la boca de vidrio." },
+      { "nivel": "prepa", "pregunta": "Esta probeta dice ± 1 mL. Mides 8 mL. ¿Qué tan buena es la medida?", "opciones": ["Muy buena: el error es de 1 %", "Mala: el error puede ser de 12 %", "Perfecta: no hay error"], "correcta": 1, "porque": "1 mL de 8 mL es 12.5 %. Para volúmenes chicos se usa una probeta de 10 mL o una pipeta." },
+      { "nivel": "prepa", "pregunta": "La probeta dice TC 20 °C. ¿Qué significa?", "opciones": ["Que aguanta 20 °C como máximo", "Que contiene el volumen marcado a 20 °C", "Que entrega 20 gotas por mL"], "correcta": 1, "porque": "TC = «para contener»: está ajustada para contener ese volumen a 20 °C." },
+      { "nivel": "examen", "pregunta": "Un objeto de 86.4 g sube el nivel de 50 a 82 mL. ¿Cuál es su densidad?", "opciones": ["2.7 g/mL", "1.05 g/mL", "0.37 g/mL"], "correcta": 0, "porque": "Volumen = 32 mL; densidad = 86.4 ÷ 32 = 2.7 g/mL." },
+      { "nivel": "examen", "pregunta": "1 mL equivale a:", "opciones": ["1 cm³", "1 dm³", "1 m³"], "correcta": 0, "porque": "1 L = 1 dm³ = 1000 cm³, así que 1 mL = 1 cm³." }
+    ],
+    "retos": [
+      { "id": "justo_37", "nivel": "secundaria", "titulo": "Reto: 37 mL exactos", "texto": "La probeta está vacía. Mide exactamente 37 mL de agua y escribe lo que marca.", "arranque": { "agua": 0, "solido": 0, "objetivo": 37, "ojos": 90, "inclinacion": 0, "pregunta": "nivel" }, "condiciones": [
+        { "texto": "Que lo más bajo de la curva toque la raya de 37 (± 0.3 mL)", "se_cumple": "nivel entre 36.7 y 37.3" },
+        { "texto": "Ojos a la altura del agua al escribir", "se_cumple": "ojos_a_nivel" },
+        { "texto": "Probeta de pie", "se_cumple": "de_pie" },
+        { "texto": "Sin derramar", "se_cumple": "no derramado" },
+        { "texto": "Escribir lo que marca (± 0.5 mL)", "se_cumple": "respuesta == nivel (± 0.5 mL)" }
+      ], "tiempo_s": 120 },
+      { "id": "piedra", "nivel": "secundaria", "titulo": "Reto: el volumen de la piedra", "texto": "Mide el volumen de la piedra por desplazamiento: agua, nivel, piedra, nivel nuevo. Escribe cuántos mL subió el agua.", "arranque": { "agua": 0, "solido": 0, "objetivo": 0, "ojos": 90, "inclinacion": 0, "solido_elegido": "piedra", "pregunta": "volumen" }, "condiciones": [
+        { "texto": "Meter la piedra con la probeta inclinada (que resbale)", "se_cumple": "no de_golpe" },
+        { "texto": "Sin romper la probeta", "se_cumple": "no rota" },
+        { "texto": "La piedra cubierta por el agua", "se_cumple": "cubierta" },
+        { "texto": "Ojos a la altura del agua al leer", "se_cumple": "ojos_a_nivel" },
+        { "texto": "Sin derramar", "se_cumple": "no derramado" },
+        { "texto": "Escribir el volumen de la piedra (± 1 mL)", "se_cumple": "respuesta == volumen_del_solido (± 1 mL)" }
+      ], "tiempo_s": 180 },
+      { "id": "canica", "nivel": "prepa", "texto": "Encuentra el volumen de UNA canica lo mejor que puedas.", "condiciones": ["usar varias canicas y dividir", "respuesta entre 2.0 y 2.3 mL"], "tiempo_s": 240 },
+      { "id": "densidad", "nivel": "examen", "texto": "Con la balanza y la probeta, calcula la densidad de la piedra.", "condiciones": ["masa dentro de ± 0.1 g", "volumen dentro de ± 1 mL", "densidad dentro de ± 0.1 g/mL"], "tiempo_s": 300, "usa": ["balanza"] }
+    ]
+  },
+
+  "niveles": {
+    "secundaria": "Partes, leer el menisco con los ojos a nivel, medir un volumen y el volumen de un sólido por desplazamiento.",
+    "prepa": "Tolerancia (± 1 mL) y error relativo, estimar media raya, TC contra TD, sólidos que flotan.",
+    "examen": "mL = cm³, densidad = masa ÷ volumen, cifras significativas y conversión de unidades."
+  },
+
+  "evidencia": {
+    "sin_datos_personales": true,
+    "cuenta": ["pasos de la guía completados", "errores por tipo (id de «errores»)", "tiempo de cada reto", "diferencia entre la respuesta y el nivel real, en mL", "altura de los ojos al responder, en mm"]
+  },
+
+  "arranque_guia": { "agua": 0, "solido": 0, "objetivo": 50, "ojos": 90, "inclinacion": 0, "solido_elegido": "piedra", "protector": "puesto", "pregunta": "nivel", "nota": "Guíame arranca con la probeta vacía y de pie, el vaso con 200 mL, los ojos arriba y la piedra en la mesa; pide 50 mL" },
+  "arranque_usar": { "agua": 0, "objetivo": 0, "nota": "fuera de Guíame: la probeta vacía, el vaso con 200 mL y sin volumen pedido" },
+  "orden_guiame": ["revisar", "verter", "de_cerca", "ojos", "gotas", "leer", "inclinar", "piedra", "de_pie", "leer2", "vaciar", "escurrir", "guardar"],
+
+  "fuentes": {
+    "datos": "../modelos/probeta/datos.json (ficha Corning 3022-100, ISO 4788:2005, manuales UAEH, UNAM y Unison)",
+    "pendientes": ["Medir en una probeta real: marca más baja, mm entre 10 y 100 mL, medida de la base y posición del protector.", "Confirmar qué trae impreso (la leyenda del modelo se armó con los datos de la ficha).", "Medir en la escuela el volumen de una piedra chica y de las canicas.", "Medir cuántas gotas da el gotero de la escuela por mL (se usan 20).", "Fotos reales del menisco, de frente y desde arriba."]
+  }
+}
