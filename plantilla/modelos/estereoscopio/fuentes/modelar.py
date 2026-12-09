@@ -15,6 +15,16 @@ Cada parte es un objeto «estereo_*» con su pivote en el eje de su movimiento. 
 columna atrás (+Y); eje óptico (centro de la platina) en x = 0, y = −20 mm.
 
     blender -b --factory-startup -P modelar.py        →  ../estereoscopio.glb (sin comprimir; exportar.sh lo comprime)
+
+Pasada de detalle (9 dic, estándar §14 «Acabado común», la misma del microscopio del 5 dic): cantos gastados (crema más
+claro en el filo de arriba de la base, la caja de prismas, el soporte y los portaprismas), tornillos de cabeza abombada
+con ranura (tapa de pilas, base, soporte, caja de prismas, pinzas), grabados finos («WF10X/20» en los oculares, rayas
+de dioptrías), aro de la lámpara y logo «amoxtli» al frente de la base. Sin cable: este
+modelo es de pilas. Nombres de nodos y pivotes sin cambio.
+
+Portada pintada (la misma receta que el microscopio y las piezas del carril C): con ESTEREO_PORTADA=<ruta .webp> el
+modelo se arma con los materiales pintados del kit de Blender (npr.py: 3 tonos con orilla de pincel y grano de papel),
+se le ponen los contornos y se renderiza en 3/4 con fondo transparente; en ese modo no exporta el .glb.
 """
 import math
 import os
@@ -29,6 +39,8 @@ REPO = os.path.abspath(os.path.join(AQUI, "..", "..", "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "plantilla", "modelos", "kit"))
 import formas  # noqa: E402
 
+PORTADA = os.environ.get("ESTEREO_PORTADA")
+
 SALIDA = os.environ.get("ESTEREO_GLB") or os.path.join(AQUI, "..", "estereoscopio.glb")
 MM = 0.001
 TOQUE = 1.2
@@ -36,6 +48,14 @@ TOQUE = 1.2
 # ---------------------------------------------------------------- escena vacía
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
+if PORTADA:                          # escena del kit: sol de tarde, cielo frío y Eevee con los materiales pintados
+    import npr  # noqa: E402
+    import revision  # noqa: E402
+    sc, _suelo, _ = revision.escena_prueba()
+    _suelo.hide_render = True
+    npr.preparar_eevee()
+    if bpy.data.lights.get("sol_tarde"):
+        bpy.data.lights["sol_tarde"].angle = math.radians(9)
 
 
 # ---------------------------------------------------------------- materiales simples con extras para npr.js
@@ -44,7 +64,21 @@ def lineal(hx):
     return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
 
 
-def material(nombre, hx, tipo="toon", gris=0.0):
+def material(nombre, hx, tipo="toon", gris=0.0, **pintado):
+    """Material simple con extras para npr.js; `pintado`: ajustes del toon del kit, solo para la portada."""
+    if PORTADA:
+        if tipo == "metal":
+            m = npr.material_metal_pintado(nombre, gris=gris)
+        elif tipo in ("plano", "led"):
+            m, nt = npr._nuevo(nombre)
+            em = nt.nodes.new("ShaderNodeEmission")
+            em.inputs["Color"].default_value = (*npr.lin(hx), 1)
+            nt.links.new(em.outputs[0], next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL").inputs["Surface"])
+            m["hex"] = hx
+        else:
+            m = npr.material_toon(nombre, hx, **pintado)
+        m["cv_tipo"], m["cv_hex"], m["cv_gris"] = tipo, hx, gris
+        return m
     m = bpy.data.materials.new(nombre)
     m.use_nodes = True
     nt = m.node_tree
@@ -61,13 +95,17 @@ def material(nombre, hx, tipo="toon", gris=0.0):
 
 
 M = {
-    "crema": material("crema_toon", "FFF4D6"),
-    "negro": material("negro_mate", "2B2D33"),
-    "hule": material("hule_toon", "1F2024"),
-    "coral": material("coral_interruptor", "D9694F", "coral"),
+    "crema": material("crema_toon", "FFF4D6", papel=0.35, giro_sombra=0.08, sat_sombra=1.1),
+    "negro": material("negro_mate", "2B2D33", papel=0.6, sombra=0.62, luz=1.45, borde=0.35),
+    "hule": material("hule_toon", "1F2024", papel=0.5, sombra=0.62, luz=1.35, borde=0.3),
+    "coral": material("coral_interruptor", "D9694F", "coral", papel=0.0, giro_sombra=0.0, sat_sombra=1.0, sombra=0.78),
     "metal": material("metal_pintado", "ADAEB3", "metal", 0.42),
     "cromo": material("cromo_objetivos", "C3C4C8", "metal", 0.55),
-    "placa": material("placa_blanca", "F4F1E8"),          # la página la cambia: blanca, negra o cristal opaco
+    "acero": material("metal_carro", "95969C", "metal", 0.30),              # tornillos
+    "placa": material("placa_blanca", "F4F1E8", papel=0.2, giro_sombra=0.06, sat_sombra=1.05),   # la página la cambia: blanca, negra o cristal opaco
+    # desgaste leve en cantos (como el microscopio): la pintura se aclara donde más se agarra
+    "crema_gastado": material("crema_gastado", "FFFAEE", papel=0.25, giro_sombra=0.08, sat_sombra=1.1),
+    "grabado_crema": material("grabado_crema", "CDBE98", "plano"),          # logo en hueco: crema más oscuro
     "grabado": material("grabado_negro", "1C1C21", "plano"),
     "grabado_b": material("grabado_blanco", "F1F0EA", "plano"),
     "lente": material("lente", "16263D", "plano"),
@@ -108,7 +146,7 @@ def girar(ob, eje, grados, centro=(0, 0, 0)):
     return ob
 
 
-# Peso del .glb (meta < 120 KB): cilindros con el 55 % de los lados pedidos (mín. 16), biseles de cajas en 2 segmentos y
+# Peso del .glb (meta < 170 KB, estándar §14; con la pasada de detalle del 9 dic: 134 KB): cilindros con el 55 % de los lados pedidos (mín. 16), biseles de cajas en 2 segmentos y
 # toros de 32 × 10. Los grabados no se tocan (gltfpack -si los deshacía).
 LADOS = 0.55
 
@@ -165,6 +203,64 @@ def texto(nombre, cuerpo, tam, centro, mat, gira=None):
     return nuevo
 
 
+def texto_cilindro(nombre, cuerpo, tam, r, centro, eje, hacia, mat, sep=0.12):
+    """Grabado envuelto en un cilindro de radio r cuyo eje pasa por `centro`; queda centrado donde la normal es `hacia`
+    y se lee con el «arriba» de las letras hacia `eje`."""
+    cu = bpy.data.curves.new(nombre, "FONT")
+    cu.body, cu.size, cu.resolution_u = cuerpo, tam, 2
+    cu.align_x, cu.align_y = "CENTER", "CENTER"
+    ob = bpy.data.objects.new(nombre, cu)
+    sc.collection.objects.link(ob)
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg), depsgraph=dg)
+    bpy.data.objects.remove(ob, do_unlink=True)
+    e = Vector(eje).normalized()
+    n = Vector(hacia)
+    n = (n - e * n.dot(e)).normalized()
+    t = e.cross(n)
+    c = Vector(centro)
+    for v in me.vertices:
+        a = v.co.x / r
+        v.co = c + e * v.co.y + (n * math.cos(a) + t * math.sin(a)) * (r + sep)
+    me.materials.clear()
+    me.materials.append(M[mat])
+    nuevo = bpy.data.objects.new(nombre + "_m", me)
+    sc.collection.objects.link(nuevo)
+    return nuevo
+
+
+def tornillo(nombre, centro, eje, giro=0.0, r=2.2):
+    """Cabeza abombada con ranura nítida (la del microscopio), apoyada en la cara cuyo normal es `eje` (mm)."""
+    cab = aplicar(formas.perfil_torneado(nombre, [(r, 0.0), (r, 0.5), (0.77 * r, 1.0), (0.36 * r, 1.3), (0.0, 1.35)], 12,
+                                         material=M["acero"], tapa_abajo=False, tapa_arriba=False))
+    ran = aplicar(formas.caja_gordita(nombre + "_ranura", (1.64 * r, 0.5, 0.3), (0, 0, 1.18), M["grabado"], 0, segmentos=1))
+    T = (Matrix.Translation(Vector(centro)) @ Vector((0, 0, 1)).rotation_difference(Vector(eje).normalized()).to_matrix().to_4x4()
+         @ Matrix.Rotation(math.radians(giro), 4, "Z"))
+    for o in (cab, ran):
+        o.data.transform(T)
+    return [cab, ran]
+
+
+def gastar(ob, mat, cual, regla):
+    """Desgaste leve: las caras de material `cual` que cumplen regla(centro, normal) (coordenadas de la malla, mm) pasan a `mat`."""
+    me = ob.data
+    if M[mat].name not in [m.name for m in me.materials if m]:
+        me.materials.append(M[mat])
+    i_mat = [m.name if m else "" for m in me.materials].index(M[mat].name)
+    n = 0
+    for p in me.polygons:
+        m = me.materials[p.material_index]
+        if m and m.name == M[cual].name and regla(p.center, p.normal):
+            p.material_index = i_mat
+            n += 1
+    return n
+
+
+def filo(c, n):                      # caras del bisel que miran hacia arriba (ni la tapa plana ni los costados)
+    return 0.15 < n.z < 0.97
+
+
 PIV = {}                            # pivote de cada parte en el mundo (mm)
 
 
@@ -201,7 +297,11 @@ patas = [cil(f"pata{i}", 9, 6, (sx * (bx / 2 - 16), sy * (by / 2 - 16), 0), "hul
          enumerate([(-1, -1), (1, -1), (-1, 1), (1, 1)])]
 asiento = cil("asiento_placa", 33.5, 1.2, (EJE[0], EJE[1], bz - 0.6), "negro", 0.3, 64)        # aro donde asienta la placa
 caja_luz = caja("caja_pilas", (60, 4, 18), (0, by / 2 + 1.0, 16), "crema", 0.2)                 # tapa de pilas atrás
-base = parte("base", [cuerpo, asiento, caja_luz] + patas, (0, 0, 0))
+logo = texto("logo", "amoxtli", 7.0, (0, -by / 2 - 0.3, 12), "grabado_crema")           # al frente, entre los interruptores
+tornillos_base = (tornillo("tornillo_pilas_i", (-24, by / 2 + 3.0, 16), (0, 1, 0), 20) + tornillo("tornillo_pilas_d", (24, by / 2 + 3.0, 16), (0, 1, 0), -35)
+                  + tornillo("tornillo_base_i", (-32, 72, bz), (0, 0, 1), 60) + tornillo("tornillo_base_d", (32, 72, bz), (0, 0, 1), 15))
+base = parte("base", [cuerpo, asiento, caja_luz, logo] + tornillos_base + patas, (0, 0, 0))
+gastar(base, "crema_gastado", "crema", lambda c, n: c.z > 34 and filo(c, n))             # el filo de arriba de la base
 
 placa = parte("platina", [cil("placa", 30.0, 2.6, (EJE[0], EJE[1], bz), "placa", 0.25, 72)], (EJE[0], EJE[1], bz))
 luz_abajo = parte("luz_abajo", [cil("led_abajo", 9.0, 0.6, (EJE[0], EJE[1], bz - 0.4), "led", 0.2, 40)], (EJE[0], EJE[1], bz))
@@ -210,12 +310,14 @@ luz_abajo = parte("luz_abajo", [cil("led_abajo", 9.0, 0.6, (EJE[0], EJE[1], bz -
 def pinza(lado):
     s = -1 if lado == "izq" else 1
     px, py = s * 42.0, 4.0                                     # tornillo de la pinza (pivote)
-    tornillo = cil(f"pinza_tornillo_{lado}", 4.2, 4.0, (px, py, bz), "metal", 0.35)
+    perno = cil(f"pinza_tornillo_{lado}", 4.2, 4.0, (px, py, bz), "metal", 0.35)
     hoja = caja(f"pinza_hoja_{lado}", (36, 6.5, 1.0), (0, 0, 0), "metal", 0.3)
     ang = math.degrees(math.atan2(EJE[1] - 2 - py, s * 20.0 - px))
     hoja.data.transform(Matrix.Rotation(math.radians(ang), 4, "Z"))
     hoja.data.transform(Matrix.Translation(Vector((px + 18 * math.cos(math.radians(ang)), py + 18 * math.sin(math.radians(ang)), bz + 3.4))))
-    return parte(f"pinza_{lado}", [tornillo, hoja], (px, py, bz))
+    ranura = caja(f"pinza_ranura_{lado}", (6.4, 0.9, 0.4), (0, 0, 0), "grabado", 0)
+    ranura.data.transform(Matrix.Translation(Vector((px, py, bz + 3.95))) @ Matrix.Rotation(math.radians(35 * s), 4, "Z"))
+    return parte(f"pinza_{lado}", [perno, hoja, ranura], (px, py, bz))
 
 
 pinzas = [pinza("izq"), pinza("der")]
@@ -240,7 +342,9 @@ Z_SOP = 168.0
 sop_caja = caja("soporte_caja", (46, 52, 62), (0, COL[1] - 10, Z_SOP), "crema", 0.2)
 sop_guia = caja("soporte_guia", (26, 8, 70), (0, COL[1] - 38, Z_SOP - 4), "negro", 0.25)          # guía de la cremallera
 sop_tornillo = cil_eje("soporte_tornillo", 5.5, 9, (24, COL[1], Z_SOP + 18), "X", "negro", 0.3)    # el que aprieta en la columna
-soporte = parte("soporte", [sop_caja, sop_guia, sop_tornillo], (0, COL[1] - 10, Z_SOP), columna)
+sop_tornillos = tornillo("soporte_t_i", (-10, COL[1] - 22, Z_SOP + 31), (0, 0, 1), 40) + tornillo("soporte_t_d", (10, COL[1] - 22, Z_SOP + 31), (0, 0, 1), -20)
+soporte = parte("soporte", [sop_caja, sop_guia, sop_tornillo] + sop_tornillos, (0, COL[1] - 10, Z_SOP), columna)
+gastar(soporte, "crema_gastado", "crema", lambda c, n: c.z > 21 and filo(c, n))
 
 Y_PIN, Z_PIN = COL[1] - 30, Z_SOP - 6               # eje del piñón (cruza de lado a lado)
 
@@ -273,7 +377,10 @@ cabezal = parte("cabezal", [brazo, cremallera, anillo, apriete], (ex, ey, Z_ANIL
 cuello = cil("cabeza_cuello", 31.5, 30, (ex, ey, Z_ANILLO - 12), "crema", 0.15, 64)
 caja_prismas = caja("cabeza_prismas", (70, 54, 34), (ex, ey + 4, Z_ANILLO + 33), "crema", 0.22)
 nombre_ = texto("cabeza_texto", "20X · 40X", 5.5, (ex, ey + 4 - 27.3, Z_ANILLO + 30), "grabado")
-cabeza = parte("cabeza", [cuello, caja_prismas, nombre_], (ex, ey, Z_ANILLO), cabezal)
+cab_tornillos = (tornillo("cabeza_t_i", (-24, ey + 19, Z_ANILLO + 50), (0, 0, 1), 25) + tornillo("cabeza_t_d", (24, ey + 19, Z_ANILLO + 50), (0, 0, 1), 70)
+                 + tornillo("cabeza_t_ai", (-25, ey + 31, Z_ANILLO + 33), (0, 1, 0), 10) + tornillo("cabeza_t_ad", (25, ey + 31, Z_ANILLO + 33), (0, 1, 0), 55))
+cabeza = parte("cabeza", [cuello, caja_prismas, nombre_] + cab_tornillos, (ex, ey, Z_ANILLO), cabezal)
+gastar(cabeza, "crema_gastado", "crema", lambda c, n: c.z > 41 and filo(c, n))             # filo de la caja de prismas
 
 # selector de objetivos 2×/4×: tambor que gira 180° sobre el eje vertical (anillo antiderrapante de hule)
 Z_SEL = Z_ANILLO - 12
@@ -299,13 +406,24 @@ def tubo(lado):
     a = Vector((x0, ey - 20, Z_ANILLO + 46))
     portaprisma = caja(f"tubo_porta_{lado}", (30, 40, 24), (s * 20.0, ey - 6, Z_ANILLO + 58), "crema", 0.25)
     cana = cil_eje(f"tubo_cana_{lado}", 12.5, 58, a + DIR * 29, DIR, "crema", 0.12, 40)
-    t = parte(f"tubo_{lado}", [portaprisma, cana], piv, cabeza)
-    # ocular WF 10×/20 mm (negro) con su copa de hule; el izquierdo lleva el anillo de dioptrías
     b = a + DIR * 58
+    ARRIBA = Vector((0, math.sin(INCL), math.cos(INCL)))          # normal del lado de arriba del tubo
+    rayas = []
+    if lado == "izq":                                             # escala de dioptrías junto al anillo: 5 rayas, la del centro más larga
+        for k in (-2, -1, 0, 1, 2):
+            n_k = Matrix.Rotation(math.radians(13 * k), 3, DIR) @ ARRIBA
+            largo = 4.2 if k == 0 else 2.6
+            ry = caja(f"dioptria_raya{k}", (0.55, largo, 0.3), (0, 0, 0), "grabado", 0)
+            ry.data.transform(Matrix.Translation(b - DIR * (1.2 + largo / 2) + n_k * 12.55) @ Matrix((DIR.cross(n_k), DIR, n_k)).transposed().to_4x4())
+            rayas.append(ry)
+    t = parte(f"tubo_{lado}", [portaprisma, cana] + rayas, piv, cabeza)
+    gastar(t, "crema_gastado", "crema", lambda c, n: c.z > 14 and c.y > -33 and filo(c, n))   # filo del portaprismas
+    # ocular WF 10×/20 mm (negro) con su copa de hule; el izquierdo lleva el anillo de dioptrías
     cuerpo_oc = cil_eje(f"ocular_cuerpo_{lado}", 13.0, 26, b + DIR * 13, DIR, "negro", 0.15, 40)
     copa = cil_eje(f"ocular_copa_{lado}", 14.2, 9, b + DIR * 30, DIR, "hule", 0.35, 40)
     vidrio = cil_eje(f"ocular_lente_{lado}", 9.5, 0.6, b + DIR * 34.8, DIR, "lente", 0.3, 32)
-    oc = parte(f"ocular_{lado}", [cuerpo_oc, copa, vidrio], b, t)
+    marca_oc = texto_cilindro(f"ocular_texto_{lado}", "WF10X/20", 3.4, 13.0, b + DIR * 15, DIR, ARRIBA, "grabado_b")
+    oc = parte(f"ocular_{lado}", [cuerpo_oc, copa, vidrio, marca_oc], b, t)
     if lado == "izq":
         estr = [aplicar(o) for o in formas.corona_estriada("dioptria", 24, 14.6, 13.8, 7, M["negro"])]
         q = Vector((0, 0, 1)).rotation_difference(DIR).to_matrix().to_4x4()
@@ -324,7 +442,9 @@ hacia = (Vector((ex, ey, Z_PLACA)) - lamp_p).normalized()
 lamp_brazo = caja("lampara_brazo", (14, 18, 10), (ex, ey - 38, Z_ANILLO - 8), "crema", 0.3)
 lamp_cuerpo = cil_eje("lampara_cuerpo", 9.0, 16, lamp_p, hacia, "crema", 0.25)
 lamp_led = cil_eje("lampara_led", 6.5, 0.6, lamp_p + hacia * 8.1, hacia, "led", 0.3)
-luz_arriba = parte("luz_arriba", [lamp_brazo, lamp_cuerpo, lamp_led], lamp_p, cabezal)
+lamp_aro = toro("lampara_aro", 7.3, 0.9, (0, 0, 0), "cromo")
+lamp_aro.data.transform(Matrix.Translation(lamp_p + hacia * 8.0) @ Vector((0, 0, 1)).rotation_difference(hacia).to_matrix().to_4x4())
+luz_arriba = parte("luz_arriba", [lamp_brazo, lamp_cuerpo, lamp_led, lamp_aro], lamp_p, cabezal)
 
 # ---------------------------------------------------------------- raíz, escala a metros y exportación
 raiz = bpy.data.objects.new("estereoscopio", None)
@@ -338,10 +458,25 @@ bpy.context.view_layer.update()
 
 partes = sorted(o.name for o in bpy.data.objects if o.type == "MESH")
 tri = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.objects if o.type == "MESH")
+print("PARTES", len(partes), partes)
+print("TRIANGULOS", tri)
+if PORTADA:                          # render pintado en 3/4 con fondo transparente (regla «3D solo al tocar»)
+    mallas = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("estereo_")]
+    GRUESO = {"estereo_base", "estereo_columna", "estereo_soporte", "estereo_cabezal", "estereo_cabeza"}
+    for o in mallas:
+        if any(m and m.get("cv_tipo") in ("toon", "metal", "coral") for m in o.data.materials):
+            npr.agregar_contorno(o, 0.0011 if o.name in GRUESO else 0.0008)
+    sc.render.film_transparent = True
+    revision.camara_juego(mallas, int(os.environ.get("ESTEREO_PORTADA_ANCHO", "720")), direccion=revision.DIR_TALLER)
+    sc.render.image_settings.file_format = "WEBP"
+    sc.render.image_settings.color_mode = "RGBA"
+    sc.render.image_settings.quality = 82
+    sc.render.filepath = os.path.abspath(PORTADA)
+    bpy.ops.render.render(write_still=True)
+    print("PORTADA", os.path.abspath(PORTADA), sc.render.resolution_x, sc.render.resolution_y)
+    sys.exit(0)
 os.makedirs(os.path.dirname(os.path.abspath(SALIDA)), exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=os.path.abspath(SALIDA), export_format="GLB", export_yup=True, export_apply=True,
                           export_extras=True, export_cameras=False, export_lights=False, export_texcoords=False,
                           export_normals=True, export_materials="EXPORT")
-print("PARTES", len(partes), partes)
-print("TRIANGULOS", tri)
 print("LISTO", os.path.abspath(SALIDA))

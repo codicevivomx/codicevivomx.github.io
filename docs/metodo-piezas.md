@@ -112,6 +112,14 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   pendiente: los 5 cambios están en `docs/carriles/A.md`.
 - Sin verificar en un celular real: el aviso está para eso (la captura dice qué falló y en qué equipo).
 
+## Estado al 9 dic (carril A: acabado común y auditoría)
+- **Estándar §14 «Acabado común»**: lo que debe tener todo modelo (materiales `cv_*`, cantos gastados, contorno, detalle,
+  portada pintada de Blender) y cómo se revisa con `captura-acabado.mjs`. Referencia: el microscopio con detalle.
+- **Estereoscópico** subido a ese nivel (tornillos, cantos gastados, grabados, logo) y con portada nueva de Blender.
+- **Auditoría** de los 5 instrumentos de `main` contra el estándar (`auditar-estandar.mjs`, tabla en
+  `docs/carriles/A.md`). Pendiente del carril C: blindaje de la probeta, una palabra partida en el termómetro,
+  contraste del vidrio y acabado de la balanza (`docs/carriles/C.md`). Niveles: por dirección (`?nivel=`).
+
 ## Estado al 7 dic (carril C: instrumentos y material de laboratorio)
 - **21 piezas sin aprobar todavía** (cuatro encargos en modo noche, rama `instrumentos/piezas`, sin push): balanza,
   probeta, mechero, vaso de precipitados, matraz Erlenmeyer, embudo con papel filtro, soporte universal, agitador,
