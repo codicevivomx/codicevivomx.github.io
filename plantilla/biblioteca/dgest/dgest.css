@@ -134,7 +134,7 @@
   .dg-seccion-cabeza { padding: 0 0 3pt; gap: 6pt; break-after: avoid; }
   .dg-num { font-size: 16pt; }
   .dg h2 { font-size: 11.5pt; }
-  .dg-cuerpo { gap: 2pt; font-size: 8.2pt; line-height: 1.22; color: #222; }
+  .dg-cuerpo { gap: 2pt; font-size: 8.2pt; line-height: 1.18; color: #222; }
   .dg-cuerpo > p, .dg-puntos, .dg-tabla { max-width: none; }
   .dg-idea { font-size: 10.5pt; }
   .dg h3 { margin-top: 3pt; padding-top: 4pt; border-top: .75pt solid #999; font-size: 10pt; break-after: avoid; }
@@ -144,8 +144,8 @@
   .dg-pendiente { padding: 0 4pt; font-size: 8.5pt; border-width: .75pt; }
   .dg-puntos { gap: 2.5pt; } .dg-puntos li { padding-left: 6pt; border-left-width: 1.5pt; }
   .dg-pieza { font-size: 9pt; }
-  .dg-listos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3pt 4mm; align-items: start; } #d-listos .dg-listos { grid-template-columns: repeat(4, minmax(0, 1fr)); } .dg-listos li { gap: 0; min-width: 0; break-inside: avoid; }   /* lo listo, de cuatro en cuatro: la hoja sigue en 3 páginas */
-  .dg-listos .dg-url { overflow-wrap: anywhere; } .dg-listos a, .dg-enlace a { min-height: 0; }
+  .dg-listos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3pt 4mm; align-items: start; } #d-listos .dg-listos { grid-template-columns: repeat(5, minmax(0, 1fr)); } .dg-listos li { gap: 0; min-width: 0; break-inside: avoid; }   /* lo listo, los cinco en un renglón: la hoja sigue en 3 páginas */
+  .dg-listos .dg-url { overflow-wrap: anywhere; font-size: 6.8pt; } .dg-listos a, .dg-enlace a { min-height: 0; }
   .dg a { text-decoration: none; }
   .dg-camino { grid-template-columns: 1fr 1fr; gap: 0 5mm; }   /* dos columnas: ocupa la mitad de la hoja */
   .dg-camino li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6pt; padding: 2.5pt 0; break-inside: avoid; }

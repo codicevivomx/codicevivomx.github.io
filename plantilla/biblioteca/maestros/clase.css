@@ -1,0 +1,41 @@
+/* Ficha de clase de 25 min (instrumentos listos). Se apoya en ficha.css y borrador.css; aquí va lo propio:
+   aprendizaje esperado, el lema del laboratorio, el recuadro «Revisar con maestro» y el acomodo en una hoja carta. */
+.clase-pda { display: grid; gap: 10px; max-width: 46em; font-size: 16px; line-height: 1.45; }
+.clase-pda .borr-marca { margin-left: 0; }
+.clase-sin-pda { color: var(--tinta-2); }
+.clase-usos { margin-bottom: 6px; }
+.clase-lema { font-weight: 700; font-size: 17px; line-height: 1.35; }
+.clase-ficha .ficha-seccion { align-content: start; }
+.clase-revisar { padding: 14px 14px 16px; border: 1px dashed var(--tinta-3); border-top: 1px dashed var(--tinta-3); border-radius: 4px; }
+.clase-revisar .ficha-logros { font-size: 15px; color: var(--tinta-2); }
+.clase .ficha-imagen[hidden] { display: none; }
+@media (min-width: 760px) {
+  .clase-ficha { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; }
+  .clase-ancha { grid-column: 1 / -1; }
+  .clase-usos { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  .clase-usos li, .clase-usos li:first-child { border-top: 0; padding-top: 0; }
+}
+@media print {
+  @page { size: letter; margin: 8mm 13mm; }
+  .clase.ficha { gap: 6pt; padding-top: 3pt; }
+  .clase .ficha h1, .clase h1 { font-size: 18pt; }
+  .clase .ficha-imagen { width: 15mm; }
+  .clase .borr-aviso { font-size: 8pt; }
+  .clase-ficha { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6pt 14pt; }
+  .clase-ancha { grid-column: 1 / -1; }
+  .clase .ficha-seccion { gap: 2.5pt; padding-top: 4pt; }
+  .clase .ficha h2 { font-size: 10.5pt; }
+  .clase .borr-sep .borr-contenido { font-size: 9.5pt; }
+  .clase .borr-sep .borr-donde { font-size: 7.5pt; }
+  .clase-pda { gap: 2pt; font-size: 9pt; line-height: 1.3; max-width: none; }
+  .clase .ficha-fuente { font-size: 7pt; }
+  .clase-usos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12pt; margin-bottom: 2pt; }
+  .clase .ficha-usos h3 { font-size: 9.5pt; } .clase .ficha-usos p { font-size: 8.5pt; line-height: 1.3; }
+  .clase .ficha-pasos, .clase .ficha-logros { font-size: 8.6pt; line-height: 1.26; gap: 1.5pt; }
+  .clase-lema { font-size: 9.5pt; }
+  .clase-revisar { padding: 4pt 6pt 5pt; border-width: .75pt; border-top: .75pt dashed #555; }
+  .clase-revisar .ficha-logros { font-size: 8.3pt; color: #333; }
+  .clase .ficha-url { font-size: 7.5pt; }
+  .clase + .pie { margin-top: 4pt; padding-top: 3pt; font-size: 6.5pt; }
+  .clase + .pie #fuente { display: none; }   /* la cita oficial ya va en «Aprendizaje esperado»: así cabe en una hoja */
+}

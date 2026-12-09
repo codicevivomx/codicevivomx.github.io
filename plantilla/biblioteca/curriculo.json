@@ -114,7 +114,7 @@
             { "id": "cronometro", "tipo": "principal", "procesos": [3], "como": "Se arrancará, detendrá y leerá como un cronómetro de bolsillo: un instrumento de medición del tiempo." },
             { "id": "altimetro", "tipo": "principal", "procesos": [3], "como": "Se leerá la altura en la carátula, como lo hace un paracaidista: un instrumento de medición de la altura." },
             { "id": "balanza", "tipo": "apoyo", "procesos": [3], "como": "Otro instrumento de medición: se ajusta el cero y se pesa sumando sus tres brazos, como en el laboratorio." },
-            { "id": "probeta", "tipo": "apoyo", "procesos": [3], "como": "Otro instrumento de medición: se medirán volúmenes leyendo el menisco." }
+            { "id": "probeta", "tipo": "apoyo", "procesos": [3], "como": "Otro instrumento de medición: se miden volúmenes leyendo el menisco." }
           ] },
         { "id": "fis-3", "pagina": 66,
           "contenido": "Estructura, propiedades y características de la materia.",
@@ -227,7 +227,7 @@
           ],
           "piezas": [
             { "id": "balanza", "tipo": "principal", "procesos": [2], "como": "Se ajusta el cero, se mueven las tres pesas y se pesan monedas, una piedra y sal como en el laboratorio: la masa, una propiedad extensiva." },
-            { "id": "probeta", "tipo": "principal", "procesos": [2], "como": "Se medirán volúmenes leyendo el menisco a la altura de los ojos: el volumen, una propiedad extensiva." }
+            { "id": "probeta", "tipo": "principal", "procesos": [2], "como": "Se leen volúmenes en el menisco a la altura de los ojos y se mide el de una piedra por desplazamiento: el volumen, una propiedad extensiva." }
           ] },
         { "id": "qui-3", "pagina": 69,
           "contenido": "Composición de las mezclas y su clasificación en homogéneas y heterogéneas, así como métodos de separación (evaporación, decantación, filtración, extracción, sublimación, cromatografía y cristalización) aplicados en diferentes contextos.",

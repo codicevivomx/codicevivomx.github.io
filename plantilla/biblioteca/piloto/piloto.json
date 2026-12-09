@@ -111,6 +111,33 @@
         ],
         "equipo": ["Balanza desajustada al terminar", "Pesas o platillo dañados", "Otro daño (anotar cuál)"]
       }
+    },
+    {
+      "id": "probeta", "pieza": "probeta", "minutos": 15,
+      "preguntas": [
+        { "pregunta": "La raya de 60 queda abajo del agua y el punto más bajo de la curva está 4 rayas chicas arriba. ¿Cuánto marca?", "opciones": ["64 mL", "56 mL", "100 mL"], "correcta": 0, "porque": "Se parte del número de abajo y se cuentan rayas hacia arriba: 60 + 4 = 64 mL.", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · resultado «como_se_lee» y partes «Escala»" },
+        { "pregunta": "Lees la probeta con los ojos más arriba del agua. La lectura sale:", "opciones": ["Igual", "De más", "De menos"], "correcta": 1, "porque": "Desde arriba la raya parece más alta: se lee de más (paralaje).", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · derivadas «lectura_aparente» y error «paralaje»" },
+        { "pregunta": "Quieres dejar 40 mL exactos. ¿Cómo terminas de llenar?", "opciones": ["Con el vaso, de un chorro", "Con el gotero, gota a gota", "Agitando la probeta"], "correcta": 1, "porque": "El vaso sirve para acercarse; el gotero, para llegar justo a la raya.", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · guía «gotas» y error «se_paso»" },
+        { "pregunta": "¿Dónde dejas la probeta mientras lees?", "opciones": ["En la mano, a la altura de los ojos", "De pie sobre la mesa, lejos de la orilla", "Acostada sobre la mesa"], "correcta": 1, "porque": "En la mano se inclina y no se sabe qué raya marca; en la orilla de la mesa se voltea.", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · partes «Cuerpo» y «Base», error «orilla_de_la_mesa»" },
+        { "pregunta": "Para saber el volumen de una canica con la probeta, ¿qué haces?", "opciones": ["La mido con una regla", "Anoto el nivel, meto la canica y resto los dos niveles", "La peso en la balanza"], "correcta": 1, "porque": "Lo que sube el agua es el volumen de lo que se metió (desplazamiento).", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · guía «piedra» y «leer2»" },
+        { "pregunta": "La piedra quedó con una parte fuera del agua. El volumen que mides es:", "opciones": ["Menor que el de la piedra", "Mayor que el de la piedra", "Igual al de la piedra"], "correcta": 0, "porque": "Solo sube el agua la parte que queda abajo; hay que poner más agua antes de meterla.", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · error «no_cubre»" },
+        { "pregunta": "Al meter la piedra se quedaron burbujas pegadas. ¿Qué pasa con la lectura?", "opciones": ["Marca de menos", "No cambia", "Marca de más hasta que se sueltan"], "correcta": 2, "porque": "Las burbujas también ocupan lugar bajo el agua.", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · error «burbujas»" },
+        { "pregunta": "Mediste 250 mL de agua. ¿Cuánto es en litros?", "opciones": ["2.5 L", "0.25 L", "25 L"], "correcta": 1, "porque": "1 L = 1 000 mL: 250 ÷ 1 000 = 0.25 L.", "sep": "fis-2", "proceso": 3, "origen": "curriculo.json · fis-2, proceso 3 (conversiones con múltiplos y submúltiplos)" },
+        { "pregunta": "Juntas dos piedras iguales. ¿Qué pasa con el volumen?", "opciones": ["Se duplica: es una propiedad extensiva", "Queda igual: es una propiedad intensiva", "Se reduce a la mitad"], "correcta": 0, "porque": "El volumen depende de cuánta materia hay; por eso solo no dice de qué está hecha la piedra.", "sep": "qui-2", "proceso": null, "origen": "curriculo.json · qui-2 (propiedades extensivas e intensivas) y frase de la probeta en el mapa" }
+      ],
+      "practica": {
+        "tarea": "Medir 50 mL de agua y el volumen de una piedra chica por desplazamiento; anotar los dos niveles y el volumen en mL.",
+        "termina": "cuando el equipo anota un volumen que coincide (± 1 mL) con el que lee el maestro en la misma probeta",
+        "errores": [
+          { "texto": "Lee de lado (ojos fuera de nivel)", "origen": "probeta.json · error «paralaje»" },
+          { "texto": "Lee en la orilla del menisco", "origen": "probeta.json · error «orilla_del_menisco»" },
+          { "texto": "Lee con la probeta inclinada", "origen": "probeta.json · error «inclinada»" },
+          { "texto": "Suelta la piedra de golpe", "origen": "probeta.json · error «solido_de_golpe»" },
+          { "texto": "El agua no cubre la piedra", "origen": "probeta.json · error «no_cubre»" },
+          { "texto": "La deja en la orilla de la mesa", "origen": "probeta.json · error «orilla_de_la_mesa»" }
+        ],
+        "equipo": ["Probetas rotas o estrelladas", "Protectores de plástico perdidos", "Otro daño (anotar cuál)"]
+      }
     }
   ],
   "opinion": [
