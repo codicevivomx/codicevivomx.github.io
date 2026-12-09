@@ -280,8 +280,11 @@ function pintarCampo() {
   const lf = limites(); E.sx = limitar(E.sx, -lf.x, lf.x); E.sy = limitar(E.sy, -lf.y, lf.y);
   const borroso = (z, extra) => Math.max(0, (Math.abs(s.foco_mm - z) - prof / 2) / prof) * D * 0.012 + extra;
   const extraIzq = Math.abs(E.dioptria) * D * 0.006, igual = extraIzq < 0.6;
-  if (E.ojo !== "der" || igual) pintarOjo(ojoDer, m, esc, (z) => borroso(z, 0), s);
-  if (E.ojo !== "izq" && !igual) pintarOjo(ojoIzq, m, esc, (z) => borroso(z, extraIzq), s);
+  // se pinta siempre el lienzo de cada ojo que se ve; con la dioptría a su medida los dos ojos ven el mismo (ojoDer)
+  const veDer = E.ojo !== "der", veIzq = E.ojo !== "izq";
+  const pintar = (c, extra) => { try { pintarOjo(c, m, esc, (z) => borroso(z, extra), s); } catch (err) { errorCampo(err); } };
+  if (veDer || (veIzq && igual)) pintar(ojoDer, 0);
+  if (veIzq && !igual) pintar(ojoIzq, extraIzq);
   const izq = igual ? ojoDer : ojoIzq;
   // los dos círculos: encimados si los tubos están a tu medida; si no, se separan (cada ojo ve su círculo)
   cg.setTransform(1, 0, 0, 1, 0, 0);
@@ -289,13 +292,17 @@ function pintarCampo() {
   const dif = E.ipd - E.ojo_alumno, sep = s.un_circulo ? 0 : limitar(dif * D * 0.045, -D * 0.6, D * 0.6);
   const cx = W / 2, cy = H / 2;
   const ojos = E.ojo === "izq" ? [[ojoDer, 0]] : E.ojo === "der" ? [[izq, 0]] : [[izq, -sep / 2], [ojoDer, sep / 2]];
-  cg.globalCompositeOperation = "lighten";                        // cada círculo con su brillo; donde se enciman, el más claro
-  for (const [img, dx] of ojos) {
-    cg.save();
-    cg.beginPath(); cg.arc(cx + dx, cy, D / 2, 0, Math.PI * 2); cg.clip();
-    cg.drawImage(img, cx + dx - D / 2, cy - D / 2);
-    cg.restore();
-  }
+  // dos círculos: cada uno con su brillo y, donde se enciman, el más claro («lighten»). Con un ojo tapado basta
+  // «source-over» (en Chrome de Android, «lighten» con un solo círculo dejaba el campo negro)
+  cg.globalCompositeOperation = ojos.length > 1 ? "lighten" : "source-over";
+  try {
+    for (const [img, dx] of ojos) {
+      cg.save();
+      cg.beginPath(); cg.arc(cx + dx, cy, D / 2, 0, Math.PI * 2); cg.clip();
+      cg.drawImage(img, cx + dx - D / 2, cy - D / 2);
+      cg.restore();
+    }
+  } catch (err) { errorCampo(err); }
   cg.globalCompositeOperation = "source-over";
   for (const [, dx] of ojos) {                                      // viñeta del borde del campo
     const g = cg.createRadialGradient(cx + dx, cy, D * 0.42, cx + dx, cy, D * 0.5);
@@ -304,6 +311,16 @@ function pintarCampo() {
   }
   if (E.mancha) { cg.fillStyle = "rgba(225,215,190,.22)"; cg.beginPath(); cg.ellipse(cx - D * 0.12, cy + D * 0.08, D * 0.22, D * 0.16, 0.5, 0, Math.PI * 2); cg.fill(); }
   $("ocular-info").textContent = `${E.aumento * 10} aumentos${E.lupa > 1.05 ? ` · foto acercada ${E.lupa.toFixed(1)} veces` : ""} · campo de ${CAMPO(E.aumento)} mm · ${E.ojo === "ninguno" ? "los dos ojos" : `ojo ${E.ojo === "izq" ? "izquierdo" : "derecho"} tapado`}`;
+}
+// si algo truena al pintar (p. ej. en un cel), se avisa en pantalla con el error: en el cel no se ve la consola.
+// Cada error distinto se avisa una vez (el campo se repinta en cada cuadro).
+const erroresCampo = new Set();
+function errorCampo(err) {
+  const t = `${err?.name || "Error"}: ${err?.message || err}`;
+  console.error("estereoscopio, campo:", err);
+  if (erroresCampo.has(t)) return;
+  erroresCampo.add(t);
+  aviso(`No se pudo pintar el campo (${t.slice(0, 120)}). Toma captura y mándala.`, 12000);
 }
 // lo que ve un ojo: luz de arriba (lo que refleja la superficie) + luz de abajo (lo que atraviesa la placa y la muestra)
 function pintarOjo(c, m, esc, borroso, s) {
