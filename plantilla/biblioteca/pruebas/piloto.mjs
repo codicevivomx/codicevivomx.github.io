@@ -123,7 +123,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   revisa(await js("[...document.querySelectorAll('.pl-sep')].every(s => /\\(p\\. \\d+\\)/.test(s.textContent))"), "cada uno con su contenido de la SEP y la página");
   { const m = await js(ENCIMADO); revisa(m.length === 0, "índice: nada encimado ni desbordado" + (m.length ? ": " + [...new Set(m)].slice(0, 5).join(" | ") : "")); }
   await foto(`piloto-${nombre}`);
-  revisa(await js("JSON.stringify([...document.querySelectorAll('#s-semana ~ .pl-enlaces a')].map(a => a.getAttribute('href')))") === JSON.stringify(["semana.html", "prueba.html?i=microscopio", "registro.html?i=microscopio", "director.html"]), "índice: la primera semana enlaza guía, prueba, registro y hoja de la dirección");
+  revisa(await js("JSON.stringify([...document.querySelectorAll('#s-semana ~ .pl-enlaces a')].map(a => a.getAttribute('href')))") === JSON.stringify(["semana.html", "prueba.html?i=microscopio", "registro.html?i=microscopio", "director.html", "usb.html"]), "índice: la primera semana enlaza guía, prueba, registro, hoja de la dirección y USB");
 
   // primera semana con el microscopio: guía del maestro y hoja de la dirección (borrador; datos de piloto.json y del catálogo)
   const micro = pl.pruebas.find((t) => t.id === "microscopio"), pMicro = cat.piezas.find((p) => p.id === "microscopio");
@@ -142,6 +142,12 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
     { const m = await js(ENCIMADO); revisa(m.length === 0, `${pag}: nada encimado ni desbordado` + (m.length ? ": " + [...new Set(m)].slice(0, 5).join(" | ") : "")); }
     await foto(`piloto-${pag}-${nombre}`);
   }
+
+  // plan B: la USB (comprobada por pruebas/usb.mjs)
+  await abrir(URL_ + "usb.html", ancho, alto, dpr, movil);
+  revisa(await js("document.querySelectorAll('.pl-pasos li').length === 8 && document.querySelector('main').textContent.includes('Abrir microscopio (Windows).bat') && document.querySelector('#s-probado').closest('section').textContent.includes('usb.mjs') && !!document.querySelector('.pl-linea .pl-borrador')"), "usb: 8 pasos para prepararla y usarla, qué hacer si no abre y qué está comprobado");
+  { const m = await js(ENCIMADO); revisa(m.length === 0, "usb: nada encimado ni desbordado" + (m.length ? ": " + [...new Set(m)].slice(0, 5).join(" | ") : "")); }
+  await foto(`piloto-usb-${nombre}`);
 
   // pendientes de Gato en la escuela: por urgencia, con las seis mediciones del encargo y la tabla de fotos
   await abrir(URL_ + "escuela.html", ancho, alto, dpr, movil);
@@ -198,6 +204,7 @@ for (const t of pl.pruebas) {
 }
 { const a = await pdf(URL_ + "semana.html", "piloto-semana-impresion"); revisa(a.carta && a.paginas <= 2, `semana: la guía se imprime en carta, en ${a.paginas} hoja(s) (máximo 2)`); }
 { const a = await pdf(URL_ + "director.html", "piloto-director-impresion"); revisa(a.carta && a.paginas === 1, `director: se imprime en una sola hoja carta (${a.paginas})`); }
+{ const a = await pdf(URL_ + "usb.html", "piloto-usb-impresion"); revisa(a.carta && a.paginas <= 2, `usb: la guía se imprime en carta, en ${a.paginas} hoja(s) (máximo 2)`); }
 { const a = await pdf(URL_ + "escuela.html", "piloto-escuela-impresion"); revisa(a.carta && a.paginas <= 4, `escuela: la lista se imprime en carta, en ${a.paginas} hoja(s) (máximo 4)`); }
 revisa(consola.length === 0, "consola y red sin errores" + (consola.length ? ": " + [...new Set(consola)].slice(0, 8).join(" | ") : ""));
 revisa(!existsSync(join(BIBLIO, "piloto", "datos")) && !readFileSync(join(BIBLIO, "index.html"), "utf8").includes("piloto/") && !readFileSync(join(BIBLIO, "piloto", "index.html"), "utf8").includes("escuela.html"), "la Biblioteca pública no enlaza el piloto, y el piloto no enlaza los pendientes de Gato");

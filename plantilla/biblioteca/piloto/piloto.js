@@ -1,6 +1,6 @@
 // Piloto: arma las tres páginas desde piloto.json, ../catalogo.json y ../curriculo.json (ningún texto del programa ni de
 // la pieza se escribe aquí). La página se elige con data-pagina en <html>: «indice», «prueba», «registro», «semana»,
-// «director» o «escuela» (las tres últimas traen su texto en el HTML y aquí solo se completan datos); el
+// «director», «escuela» o «usb» (las tres últimas traen su texto en el HTML y aquí solo se completan datos); el
 // instrumento, con ?i=<id> (id de piloto.json). Nada de esto pide ni guarda datos personales.
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -39,8 +39,8 @@ try {
     document.querySelectorAll("[data-dato=tarea]").forEach((e) => { e.textContent = t.practica.tarea; });
     const url = $("#p-url"); if (url) url.innerHTML = `<a href="../../../${esc(p.ruta)}">${esc(cat.sitio + p.ruta)}</a>`;
     document.title = `${pagina === "semana" ? "Primera semana con el microscopio" : "El piloto, para la dirección"}${marca ? " · " + marca : ""}`;
-  } else if (pagina === "escuela") {
-    document.title = `Pendientes en la escuela${marca ? " · " + marca : ""}`;
+  } else if (pagina === "escuela" || pagina === "usb") {
+    document.title = `${pagina === "usb" ? "El microscopio en una USB" : "Pendientes en la escuela"}${marca ? " · " + marca : ""}`;
   } else {
     const id = new URLSearchParams(location.search).get("i") || pl.pruebas[0].id;
     const t = pl.pruebas.find((x) => x.id === id);

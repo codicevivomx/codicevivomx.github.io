@@ -4,8 +4,8 @@
 //     ocular, sus «datos» y la nota de la SEP). Si la vista trae «enfoque», la foto empieza desenfocada y se enfoca
 //     girando el micrométrico (enfoque.js); al enfocar aparece su «logro» con el botón para abrir la pieza.
 //   · Las demás listas, en «También listo». Lo que no está listo es el plan («Lo que viene»): índice numerado por materia,
-//     cada renglón con su estado (en desarrollo, en diseño o planeado) y su «mes» si lo tiene; no abre.
-//     Dentro de cada materia, en orden de estado: en desarrollo, en diseño, planeado.
+//     cada renglón con su estado (en desarrollo, que se lee «En pruebas»; en diseño o planeado) y su «mes» estimado si lo tiene; no abre.
+//     Dentro de cada materia, en orden de estado: en desarrollo, en diseño, planeado; en cada estado, primero lo que tiene mes.
 //     Si una materia tiene más de «CORTE» piezas, se ven las primeras (las más avanzadas) y un botón «Ver las N más»;
 //     al buscar o al elegir esa materia en el filtro se ven todas.
 //   · Búsqueda y filtros (materia; estado, grado y tipo ocultos con «filtrosVisibles») sobre el índice.
@@ -42,12 +42,15 @@ const CORTE = 4;   // piezas por materia que se ven antes de «Ver las N más»
 const abiertas = new Set();   // materias desplegadas con «Ver las N más»
 // Estados del plan: clave (para el punto), texto del renglón y del filtro, y cómo se cuenta (uno, varios)
 const PLAN = {
-  "en desarrollo": { clave: "desarrollo", texto: "En desarrollo", cuenta: ["en desarrollo", "en desarrollo"] },
+  "en desarrollo": { clave: "desarrollo", texto: "En pruebas", cuenta: ["en pruebas", "en pruebas"] },   // modelo y datos hechos: se arma y se prueba con el kit
   "en diseño": { clave: "diseno", texto: "En diseño", cuenta: ["en diseño", "en diseño"] },
   planeado: { clave: "planeado", texto: "Planeado", cuenta: ["planeada", "planeadas"] },
 };
 const plan = (p) => PLAN[p.estado] || PLAN.planeado;
-const orden = (p) => Object.values(PLAN).indexOf(plan(p));
+// dentro de cada estado, primero lo que tiene mes estimado (el más cercano antes) y luego lo demás, en el orden del catálogo
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const cuando = (p) => { const [m, a] = (p.mes || "").split(" "); return MESES.includes(m) && +a ? +a * 12 + MESES.indexOf(m) : Infinity; };
+const orden = (a, b) => Object.values(PLAN).indexOf(plan(a)) - Object.values(PLAN).indexOf(plan(b)) || (cuando(a) === cuando(b) ? 0 : cuando(a) < cuando(b) ? -1 : 1);
 const gradoTexto = (g) => `${g}.° de secundaria`;
 const sepOk = (p) => p.sep?.estado === "verificado" && p.sep.contenido;
 
@@ -153,7 +156,7 @@ function pintar(destacada) {
 
   const todas = (materia) => estado.texto || estado.materia === materia || abiertas.has(materia);   // al buscar, al filtrar por esa materia o al pedirlo, se ven todas
   $("#mapa").innerHTML = datos.materias.map((m, i) => {
-    const de = pronto.filter((p) => p.materia === m.nombre).sort((a, b) => orden(a) - orden(b));
+    const de = pronto.filter((p) => p.materia === m.nombre).sort(orden);
     if (!de.length) return "";
     return `<section class="ruta-materia" data-m="${llano(m.nombre)}" aria-labelledby="r-${llano(m.nombre)}">
       <div class="ruta-cabeza"><span class="ruta-num" aria-hidden="true">${i + 1}</span><h3 id="r-${llano(m.nombre)}">${esc(m.nombre)}</h3>

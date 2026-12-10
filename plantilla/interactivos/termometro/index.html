@@ -51,7 +51,7 @@
   </section>
 
   <section id="escena" class="escena" hidden>
-    <div id="lienzo" class="lienzo" aria-label="Montaje en 3D: soporte, vaso con agua, mechero y termómetro en la pinza. Arrastra el termómetro para subirlo o bajarlo; toca el vaso para servir agua y el mechero para encenderlo; toca «Conocer» y luego una parte para saber qué es"></div>
+    <div id="lienzo" class="lienzo" aria-label="Montaje en 3D: soporte, vaso con agua, mechero y termómetro en la pinza. Arrastra el termómetro para subirlo o bajarlo; toca el vaso para servir agua; toca la caja de cerillos para raspar uno y llévalo a la boca del mechero; gira la llave del gas y el anillo de aire; toca «Conocer» y luego una parte para saber qué es. Los mismos pasos tienen botones en «Controles alternativos»"></div>
     <header class="barra">
       <h1>El termómetro</h1>
       <p id="estado" class="estado" aria-live="polite">En la pinza · 23.0 °C</p>
@@ -69,12 +69,22 @@
     <svg id="etiqueta-linea" class="etiqueta-linea" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg>
     <p id="etiqueta" class="etiqueta" hidden aria-hidden="true"></p>
     <p id="cargando" class="cargando">Cargando el montaje…</p>
-    <p id="pista" class="pista">Arrastra el termómetro para bajarlo al agua · toca el mechero para encenderlo · toca «Conocer» para saber qué es cada parte</p>
-    <div class="t-altura" role="group" aria-label="Altura del termómetro">
-      <button id="t-subir" type="button" aria-label="Subir el termómetro 5 mm">▲</button>
-      <span id="t-altura-txt">Fuera del agua</span>
-      <button id="t-bajar" type="button" aria-label="Bajar el termómetro 5 mm">▼</button>
-    </div>
+    <p id="pista" class="pista">Arrastra el termómetro para bajarlo al agua · raspa un cerillo en la caja y llévalo a la boca del mechero · gira la llave del gas</p>
+    <details id="alternativos" class="alternativos t-alternativos">
+      <summary>Controles alternativos</summary>
+      <div class="mandos">
+        <div class="t-altura" role="group" aria-label="Altura del termómetro">
+          <button id="t-subir" type="button" aria-label="Subir el termómetro 5 mm">▲</button>
+          <span id="t-altura-txt">Fuera del agua</span>
+          <button id="t-bajar" type="button" aria-label="Bajar el termómetro 5 mm">▼</button>
+        </div>
+        <button id="a-cerillo" class="boton" type="button">Raspar un cerillo</button>
+        <button id="a-acercar" class="boton" type="button">Llevarlo a la boca</button>
+        <button id="a-gas" class="boton" type="button">Gas: abrir</button>
+        <button id="a-aire" class="boton" type="button">Aire: abrir</button>
+        <button id="a-servir" class="boton" type="button">Servir 50 mL</button>
+      </div>
+    </details>
     <div class="zona-conocer">
     <div id="conocer-banda" class="conocer-banda" hidden><span>Toca una parte para conocerla</span>
       <button id="b-recorrido" type="button" class="secundario">Conocer las partes</button>
@@ -110,7 +120,7 @@
     </section>
     <nav class="acciones" aria-label="Acciones">
       <button id="b-guia" class="boton" type="button" aria-pressed="false">Guíame</button>
-      <button id="b-responder" class="boton" type="button">Escribir la temperatura</button>
+      <button id="b-responder" class="boton" type="button">Escribir lectura</button>
       <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es">Conocer</button>
       <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto">Ponte a prueba</button>
       <button id="b-ocular" class="boton principal" type="button">Leer de cerca</button>
@@ -127,7 +137,6 @@
       <div class="o-fila" role="toolbar" aria-label="Opciones de la lectura">
         <button id="o-anotar" class="o-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg><span id="o-anotar-txt">Anotar</span></button>
         <button id="o-esperar" class="o-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg><span>Esperar 1 min</span></button>
-        <button id="o-mechero" class="o-btn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2.8 3.2 4.5 5.6 4.5 8.4a4.5 4.5 0 0 1-9 0C7.5 9 9.4 6.6 12 3z"/><path d="M9 21h6M12 16v5"/></svg><span id="o-mechero-txt">Mechero</span></button>
         <button id="o-verfoto" class="o-btn" type="button" aria-haspopup="dialog" aria-label="Ver una lectura real"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="M8.5 6.5l1.5-2.5h4l1.5 2.5"/><circle cx="12" cy="13" r="3.6"/></svg><span>Lectura real</span></button>
         <button id="o-avisar" class="o-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4.5M12 17v.5"/></svg><span>Está dañado</span></button>
         <button id="o-responder" class="o-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5V20h1.5L17 8.5 15.5 7z"/><path d="M14 6l4 4"/></svg><span>Escribir</span></button>
@@ -135,13 +144,19 @@
     </div>
     <div class="o-zona-mandos t-mandos">
       <p id="ocular-pista" class="guia-texto" aria-live="polite"><span id="o-pista-guia"></span><span id="o-pista-nota" class="pista-nota" role="alert" hidden></span></p>
+      <details id="o-alternativos" class="alternativos">
+        <summary>Controles alternativos</summary>
+        <div class="mandos">
+      <p class="ocular-nota">Con la mano: arrastra arriba o abajo en el dibujo para mover los ojos; el termómetro se sube o baja en el montaje.</p>
       <div class="b-pasos" role="group" aria-label="Controles de la lectura">
         <div class="b-paso" data-control="mirar"><button type="button" data-ojos="-1" aria-label="Bajar los ojos 5 mm">−</button><span><b id="v-ojos">80 mm arriba</b><small>Tus ojos</small></span><button type="button" data-ojos="1" aria-label="Subir los ojos 5 mm">+</button></div>
         <div class="b-paso" data-control="bajar"><button type="button" data-alto="-1" aria-label="Bajar el termómetro 5 mm">−</button><span><b id="v-inmersion">0 mm</b><small>Sumergido</small></span><button type="button" data-alto="1" aria-label="Subir el termómetro 5 mm">+</button></div>
       </div>
+      <button id="o-nivel" class="boton" type="button">Ojos a nivel</button>
+        </div>
+      </details>
       <p id="o-aviso" class="aviso o-aviso" hidden role="alert"></p>
       <div class="o-barra">
-        <button id="o-nivel" class="boton" type="button">Ojos a nivel</button>
         <button id="o-volver" class="boton principal" type="button">Volver al montaje</button>
       </div>
     </div>

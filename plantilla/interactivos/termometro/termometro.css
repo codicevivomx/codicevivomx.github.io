@@ -20,13 +20,19 @@
 .b-paso small { display: block; font-size: 11px; font-weight: 600; color: var(--tinta-3); }
 .b-paso.guiada, .o-btn.guiada, .boton.guiada, .t-altura.guiada { box-shadow: 0 0 0 3px var(--coral); border-radius: 14px; }
 
-/* subir y bajar el termómetro en el montaje (control alternativo del arrastre) */
-.t-altura { position: absolute; right: 10px; top: 46%; display: grid; justify-items: center; gap: 4px; padding: 4px; border-radius: 14px;
-  background: var(--papel); border: 1px solid var(--linea); color: var(--tinta); z-index: 3; }
+/* controles alternativos del montaje (accesibilidad): sin botones en el 3D; los mismos pasos que con las manos */
+.t-alternativos { position: absolute; right: 10px; top: calc(var(--arriba) + 178px); z-index: 4; color: var(--tinta); }
+.t-alternativos summary { background: var(--papel); border-color: var(--linea); color: var(--tinta-2); box-shadow: var(--sombra); }
+.t-alternativos[open] .mandos { position: absolute; top: calc(100% + 6px); right: 0; left: auto; bottom: auto; transform: none;
+  width: min(78vw, 300px); background: var(--papel); border-color: var(--linea); box-shadow: var(--sombra); }
+.t-alternativos .boton { width: 100%; }
+.escena.enfoque .t-alternativos { display: none; }
+/* subir y bajar el termómetro (control alternativo del arrastre) */
+.t-altura { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px; border-radius: 14px;
+  background: var(--papel); border: 1px solid var(--linea); color: var(--tinta); }
 .t-altura[hidden] { display: none; }
 .t-altura button { width: 44px; height: 40px; border: 0; border-radius: 10px; background: var(--anil-suave); color: var(--anil); font: 700 16px var(--ui); cursor: pointer; }
-.t-altura span { max-width: 64px; text-align: center; font: 700 11px/1.2 var(--ui); font-variant-numeric: tabular-nums; }
-.escena.enfoque .t-altura { display: none; }
+.t-altura span { max-width: 120px; text-align: center; font: 700 11px/1.2 var(--ui); font-variant-numeric: tabular-nums; }
 
 /* respuesta escrita */
 .b-respuesta { display: grid; gap: 10px; }
@@ -42,3 +48,14 @@
 @media (orientation: landscape) and (min-width: 820px) {
   .t-campo { width: min(calc((100vh - 110px) * 1.45), 54vw); }
 }
+
+/* 9 dic: en la lectura de cerca, − / + y «Ojos a nivel» plegados en «Controles alternativos» (se abren hacia arriba) */
+.t-lectura .o-barra { grid-template-columns: 1fr; }
+.t-lectura .alternativos { flex: none; align-self: center; }
+.t-lectura .alternativos[open] .mandos { top: auto; bottom: calc(100% + 8px); max-height: 56vh; }
+.t-lectura .mandos .ocular-nota { margin: 0; font-size: 13px; line-height: 1.35; color: #c9c4b6; }
+.t-campo.guiada { box-shadow: 0 0 0 3px var(--coral); }
+/* 10 dic: con Guíame abierto la tarjeta del paso ocupa ese lugar: «Controles alternativos» baja junto a los botones y abre hacia arriba */
+.escena:has(#pasos:not([hidden])) .t-alternativos { top: auto; bottom: calc(var(--abajo) + 86px); }
+.escena:has(#pasos:not([hidden])) .t-alternativos[open] .mandos { top: auto; bottom: calc(100% + 6px); max-height: 52vh; overflow: auto; }
+.escena:has(#pasos:not([hidden])):has(#ficha:not([hidden])) .t-alternativos { display: none; }   /* no encima de la ficha (se cierra con su ×) */

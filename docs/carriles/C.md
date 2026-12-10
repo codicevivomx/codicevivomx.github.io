@@ -5,10 +5,10 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `instrumentos/piezas` (desde main)
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-C`
 - **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/`, `calorimetro-lata/`, `clavo-cobre/`, `calentador-solar/`, `clasifica/`; y, por encargo, las páginas `plantilla/interactivos/balanza/` y `plantilla/interactivos/termometro/` · puerto 8003
-- **Encargo actual:** duodécimo encargo terminado (9 dic): blindaje de probeta, pH y dinamómetro y «Clasifica y
-  discute» (bio-5) con el kit. Detalle en «Duodécimo encargo»
-- **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **6 páginas
-  armadas con el kit (balanza, termómetro, probeta, pH, peso y masa y Clasifica y discute)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
+- **Encargo actual:** decimotercer encargo (9–10 dic, cola de la noche): como en la vida real (termómetro, balanza,
+  probeta), las vacunas (bio-9) y el mechero (qui-10). Detalle en «Decimotercer encargo»
+- **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **8 páginas
+  armadas con el kit (balanza, termómetro, probeta, pH, peso y masa, Clasifica y discute, Las vacunas y el mechero)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
 - **Kit:** main ya trae el kit (PR #28), unido a esta rama el 7 dic. La balanza importa `../kit/` (npr, sonido, tema
   y estilos se mudaron ahí) y `../microscopio-demo/vendor/`; la suite pasa 62 de 62 sobre la rama unida
 - **Pedidos al núcleo:** ver «Qué le faltó al kit» y «Lo que el kit tendrá que ofrecer». Ninguno bloquea
@@ -542,25 +542,25 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
 `node plantilla/modelos/kit-instrumentos/fuentes/auditar-estandar.mjs <carpeta>` (tabla y capturas) y
 `captura-acabado.mjs <carpeta>` (todos lado a lado).
 
-1. **Probeta · §13 blindaje (falta todo):** `index.html` sin `<script src="../kit/arranque.js"></script>` antes de
+1. ✅ **Hecho por C (commit fba7501, 9 dic):** blindaje de la probeta con el Guíame en 390 × 844 @3 y `crearRevisor` (98/98). ~~**Probeta · §13 blindaje (falta todo):** `index.html` sin `<script src="../kit/arranque.js"></script>` antes de
    `tema.js`; `probeta.js` sin `instalarAvisos("probeta")`, sin `vigilarVista3d` tras `renderer.render` y sin los
    ganchos `sonda3d` y `campoDebe` en `__probeta`; su suite sin el recorrido de Guíame en 390 × 844 @3 con
    `crearRevisor`. Los 5 pasos están en `docs/carriles/A.md` («blindaje en celular»). El 9 dic C tenía `probeta.js`
-   e `index.html` modificados sin commit: si ya es esto, solo falta subirlo.
-2. **Termómetro · §12 palabra partida:** en 390 de ancho el botón «Escribir la temperatura» sale en tres renglones
+   e `index.html` modificados sin commit: si ya es esto, solo falta subirlo.~~
+2. ✅ **Hecho por C (10 dic, decimotercer encargo).** ~~**Termómetro · §12 palabra partida:** en 390 de ancho el botón «Escribir la temperatura» sale en tres renglones
    con la palabra cortada («temperatur / a»). Acortar el texto (p. ej. «Escribir lectura» o «Escribir °C»); en 360 y
-   412 revisar igual. La auditoría lo detecta como «palabra partida».
-3. **Probeta y vaso · §8 contraste:** el vidrio casi no se distingue del fondo claro en la vista completa (el
+   412 revisar igual. La auditoría lo detecta como «palabra partida».~~
+3. ✅ **Probeta hecha por C (10 dic, opacidad del vidrio 0.42); el vaso queda pendiente** (y su borde lechoso de `docs/fidelidad.md`). ~~**Probeta y vaso · §8 contraste:** el vidrio casi no se distingue del fondo claro en la vista completa (el
    cuerpo de la probeta se pierde; solo se ve el aro naranja). Subir un poco la opacidad o el contorno del vidrio, o
-   oscurecer la mesa detrás.
-4. **Balanza, termómetro y probeta · §14 contorno:** en la página va parejo en 0.7 mm (`contorno(o, 0.0007)`); el
+   oscurecer la mesa detrás.~~
+4. ✅ **Hecho por C (10 dic, decimotercer encargo).** ~~**Balanza, termómetro y probeta · §14 contorno:** en la página va parejo en 0.7 mm (`contorno(o, 0.0007)`); el
    estándar pide 1.1 mm en el cuerpo (base de la balanza, soporte y mechero del termómetro) y 0.8–1.0 mm en las
-   demás piezas; el vidrio se queda en 0.6–0.7. En las portadas de Blender ya va bien (`c.parte(..., 0.0014)`).
-5. **Balanza · §14 acabado del cuerpo:** sin cantos gastados (`crema_gastado` en el filo de arriba de la base), sin
+   demás piezas; el vidrio se queda en 0.6–0.7. En las portadas de Blender ya va bien (`c.parte(..., 0.0014)`).~~
+5. ✅ **Hecho por C (10 dic, decimotercer encargo).** ~~**Balanza · §14 acabado del cuerpo:** sin cantos gastados (`crema_gastado` en el filo de arriba de la base), sin
    tornillos a la vista y sin logo «amoxtli» al frente. La función `gastar` y `tornillo` están en
    `plantilla/modelos/estereoscopio/fuentes/modelar.py` (en mm; en `comun_c.py` irían en metros). Lo mismo para el
    soporte universal y la base del mechero. Dinamómetro y tiras de pH: revisar con la lista del §14 cuando tengan
-   página.
+   página.~~
 6. **Balanza y termómetro · §14 encuadre:** con Guíame abierto en el paso 1 la balanza guardada ocupa menos de un
    tercio de la franja libre, y el montaje del termómetro, la mitad. Meta: dos tercios del alto de la franja.
 7. **Vistas de cerca (balanza, termómetro, probeta):** entre los botones y el mensaje queda una franja blanca vacía
@@ -568,9 +568,9 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
 8. **Niveles (§7), hecho por A en el kit:** `leerDatos` toma el nivel de la dirección (`?nivel=prepa`,
    `?nivel=examen`) si la página no lo pasa. Probado en balanza, termómetro y probeta (6/7/9, 6/7/8 y 7/9/11
    preguntas). Falta decidir con Gato si lleva selector a la vista.
-9. **Balanza · §12 cámara:** `probar-camara.mjs` falla en «alejar tiene tope» (3.005 m contra 1.623 m de la vista
+9. ✅ **Hecho por C (10 dic, decimotercer encargo).** ~~**Balanza · §12 cámara:** `probar-camara.mjs` falla en «alejar tiene tope» (3.005 m contra 1.623 m de la vista
    completa: 1.85 veces; el tope es 1.25). Viene de acercar la vista completa en cel (`cel` 0.335 → 0.27) sin tocar
-   `lejos`, que toma la vista más lejana («guardada»). El 8 dic pasaba. Las demás pruebas de cámara de la balanza pasan.
+   `lejos`, que toma la vista más lejana («guardada»). El 8 dic pasaba. Las demás pruebas de cámara de la balanza pasan.~~
 
 ## Duodécimo encargo (9 dic) · blindaje de probeta, pH y dinamómetro; «Clasifica y discute» (bio-5) con el kit
 
@@ -619,8 +619,8 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
   cabía en el botón («Comparar»); en compu la foto quedaba con una franja negra (la fila se estiraba).
 - **Datos:** `plantilla/datos-instrumentos/clasifica.json`; copias en la página con
   `node plantilla/modelos/clasifica/fuentes/copiar-a-la-pagina.mjs` (datos y portada).
-- **Verificar:** las 4 referencias del árbol (Woese 1990, Adl 2019, APG IV 2016, Wickett 2014) se citaron de memoria:
-  abrir cada DOI; estructuras y árbol simplificado con el maestro de Biología; otros casos difíciles además de la
+- **Verificar:** ~~las 4 referencias del árbol~~ (Woese 1990, Adl 2019, APG IV 2016, Wickett 2014: verificadas por Gato
+  el 9 dic; APG IV con su título completo en el archivo de datos); estructuras y árbol simplificado con el maestro de Biología; otros casos difíciles además de la
   euglena; **Gato puede tomar fotos propias de moho del pan y levadura con el microscopio de la escuela** para
   reemplazar las de Wikimedia; las fotos son de especies parecidas (hormiga sin identificar, *Rhizopus* sp.,
   *Euglena* sp.); «maguey morado» es *Tradescantia spathacea*, no un agave: confirmar el nombre en la escuela.
@@ -635,3 +635,101 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
    columnas el lienzo se estira; hubo que fijar la fila (`align-content: start`).
 5. **`medir-arranque.mjs`:** falta `clasifica: { evento: "clasifica-listo", gancho: "__clasifica" }`.
 6. **Sin vista 3D:** `crearRevisor` cuenta `vistas` 0; la suite pide solo `campos ≥ 1` y 0 fallas.
+
+## Decimotercer encargo (9–10 dic, cola de la noche) · como en la vida real: termómetro, balanza y probeta; las vacunas (bio-9) y el mechero (qui-10)
+
+### 1 · Clasifica y pendientes (da8c02f)
+- APG IV con su título completo; las 4 referencias sin «verificar» (verificadas por Gato). Pendiente 1 de A marcado como hecho.
+
+### 2 · Carta de pH (e25fbe2)
+- Rótulo visible sobre el campo: «Carta ilustrativa: usa la de tu envase» (los colores son inventados); también en la
+  descripción del lienzo. Cuando llegue la foto de la carta de la escuela se reemplaza. Suite **107/108**: la falla es
+  «dedos» (tirón con el dedo en la zona sin aviso, intermitente); repetida sola dos veces: 14/14 y 14/14 (el aviso ya se había cerrado cuando la prueba lo leyó).
+
+### 3 · Pedidos de A por impacto (§15 «como en la vida real»)
+- **Mechero compartido** `plantilla/interactivos/mechero/quemador.js` (lo usan el termómetro y la página del mechero):
+  llave de gas con palanca que gira con el dedo, cerillo que se raspa en la caja y se arrastra a la boca, collarín que
+  pasa la flama de amarilla y temblorosa a azul con cono, apagado con la llave. Errores con consecuencia: gas antes del
+  cerillo (llamarada), gas suelto (huele a gas y no deja encender), cerillo consumido, flama calada, flama que sopla,
+  tocar el tubo caliente. Sonidos CC0 suaves (`mechero/sonidos/`, créditos en `sonidos/creditos.json`).
+- **Agua del termómetro:** burbujitas desde 80 °C, ebullición, vapor sobre el vaso, el nivel baja al hervir
+  (`EVAPORA` 8 mL/min, ilustrativo, «verificar»; aviso con poca agua) y menisco visible.
+- **Soporte, vaso y mechero con el detalle del §14:** soporte con brida de cuatro tornillos, logo y cantos gastados;
+  mechero con logo bajo «GAS LP», llave de mesa con brida atornillada y caja de cerillos con lija y cantos gastados
+  (colores nuevos: cartón F2E3B3, madera E3C48E, cabeza del cerillo B5523B); el vaso ya tenía graduaciones, zona para
+  escribir y leyenda. Pendientes de `docs/fidelidad.md`: el tubo del mechero se ve corto y delgado para la base, y el
+  borde del vaso sale lechoso.
+- **Balanza:** base color arena (antes crema; tono «verificar») y platillo de acero inoxidable claro (material `inox`),
+  cantos gastados, seis tornillos y logo; la forma de marco abierto y angosto de la OHAUS real queda pendiente (es
+  remodelar la base); en la lectura de cerca los −/+, «Pesas a cero» y la consola pasan a «Controles alternativos» (las pesas se
+  corren con el dedo en el dibujo); tope de cámara al alejar: `probar-camara.mjs` pasa (2.029 m contra 1.623 m de la vista completa; el tope sigue a la vista a la que regresa «Ver todo»).
+- **Botones solo en alternativos:** termómetro (cerillo, llevarlo a la boca, gas, aire, servir, ▲ ▼; en la lectura de
+  cerca «Ojos a nivel» y −/+), balanza y probeta. «Ojos a nivel» se hace arrastrando en el dibujo. Con Guíame abierto,
+  «Controles alternativos» baja junto a los botones de abajo y abre hacia arriba (la tarjeta del paso lo tapaba).
+- **Contorno §14** por pieza (cuerpo 1.1 mm, piezas 0.8, chicas 0.6) en balanza, termómetro y probeta (`grosorDe`).
+- **Vidrio de la probeta** más visible (opacidad 0.42). **«temperatur/a»:** el botón dice «Escribir lectura».
+- **Portadas:** todas limpias con `limpiar-portada.mjs` (0 píxeles de raya en balanza, probeta, dinamómetro, pH,
+  termómetro, mechero y clasifica).
+- **Rendimiento (GPU por software, CPU ×4, termómetro, dos corridas):** antes 12.8 / 10.5 cuadros/s girando, 25.4 /
+  19.3 hirviendo, 59.1 / 62.5 ms por cuadro, 4.9 MB; después 11.3 / 11.0, 21.5 / 25.2, 63.7 / 61.2 ms, 5.7 MB. Dentro
+  del ruido; ≈ +5 % ms por cuadro y +0.8 MB. No llega a 60 cuadros con GPU por software (tampoco antes).
+- **Arranque (CPU ×4, 4G lenta, gzip, 2 vueltas, mediana):** balanza 2.97 → 3.04 s (+10 KB); termómetro 3.61 → 3.84 s
+  (+0.23 s: el mechero con cerillos y collarín, 104 KB; los sonidos no se bajan al arrancar). Ambos debajo del límite de
+  +0.3 s del §15.5.
+- **Suites (Guíame en 360, 390 y 412 con DPR 3 y el revisor en los tres):** termómetro **93/93**, balanza **109/109**,
+  probeta **100/100** (su «390 @3» abría con DPR 2.625: corregido), dinamómetro **82/82** (usa el balanza.glb nuevo); `probar-camara.mjs` balanza y termómetro: todo bien.
+- **Arreglos que salieron al probar:** en la vista «Mechero» del termómetro la llave del gas quedaba fuera de la
+  pantalla (ahora entran el mechero, la manguera y la llave); `mechero(true/false)` de Controles alternativos prende y
+  apaga en el acto (antes la página leía el estado viejo hasta el siguiente cuadro y el agua no se calentaba); con
+  Guíame abierto «Controles alternativos» tapaba la tarjeta del paso y, con una ficha abierta, la ficha. Al hervir
+  6 minutos el agua baja ≈ 48 mL y el bulbo queda medio sumergido: es lo real; la suite espera solo hasta que hierva.
+
+### 4 · Las vacunas (bio-9) (`plantilla/interactivos/vacunas/`)
+- Actividad 2D con el kit en tres pestañas: **agentes** (bacteria y virus; la foto real del yogur en el visor de
+  mosaicos y el virus que no se ve con el microscopio escolar), **brote** (patio de 150 personas con 6 bebés; barra de
+  vacunados con el dedo, predicción antes de soltar, tabla de corridas, «¿por qué?») y **balanza de decisión** (8
+  tarjetas de beneficio y riesgo con fuente; la conclusión no se guarda).
+- Modelo `brote.js` determinista (semilla): 0 % → casi todos, 30 % → 72 %, 70 % → 35 %, 80 % → 21 %, 90 % → 4 % (se
+  detiene). En pantalla: «Modelo simplificado: no es una predicción real»; el umbral ≈ 90 % es del modelo, no real.
+- Errores: buscar el virus en el microscopio (no se cuenta), antibiótico contra un virus, bajar la vacunación después
+  de una corrida mejor con bebés enfermos, tarjeta del lado equivocado. Guíame de 11 pasos, 10 preguntas, reto
+  «menos corridas». Fuentes SSA/OMS marcadas «verificar».
+- Portada: el patio a media epidemia (30 % vacunados), hecha desde la página (`SOLO=portada` de la suite).
+- Suite `captura-vacunas.mjs`: **69/69**, Guíame de 11 pasos con toques reales en 360, 390 y 412 @3 y el revisor (la
+  foto y el patio nunca en negro; 0 fallas), compu con mouse, consola limpia.
+- **Arreglos que salieron al probar:** el error del virus sí se contaba (el campo es `cuenta_como_error`, no `cuenta`);
+  con Guíame, abrir la ficha de un agente desplazaba la mesa y la flecha lo tomaba como desplazamiento del alumno (la
+  tarjeta quedaba bajo el recuadro del paso y el botón del microscopio fuera de la pantalla).
+- Estado para `docs/siguientes-piezas.md` (no es archivo de C): bio-9 **hecho (10 dic)**.
+
+### 5 · El mechero de Bunsen (qui-10) como pieza propia (`plantilla/interactivos/mechero/`)
+- Reutiliza `quemador.js` del termómetro y añade lo propio de la práctica: tarjeta **«Prepárate»** (cabello, bata,
+  lentes, mesa; raspar sin prepararse chamusca y no prende), **manguera** que se revisa tocándola (en el reto puede
+  venir agrietada y se cambia con la llave cerrada), **alambre de nicromo con pinzas** que se arrastra sobre la flama
+  (dentro del cono casi no calienta; justo arriba de la punta del cono se pone al rojo; en la flama amarilla se tizna),
+  «nunca solo» (60 s sin tocar nada encendido, o salir de la página) y el enfriado (en Guíame el tiempo corre ×12).
+- `mechero.json` modernizado a la gramática del kit: 9 pasos de Guíame, 10 errores con consecuencia (2 declarados sin
+  simular: manguera mala al abrir y terminar con la llave abierta), 11 preguntas, 4 retos (encender, algo anda mal,
+  punto caliente, apagar bien); `se_calo` queda en retos pendientes.
+- Curva de temperatura del alambre ilustrativa (las zonas salen de datos.json: punta del cono ≈ 27 mm a gas lleno,
+  1200–1500 °C según la fuente). El alambre empieza a 170 mm, fuera de la flama amarilla (si no, la Guíame lo tiznaba).
+- Suite `captura-mechero.mjs`: **65/65**, Guíame 9 de 9 con toques reales en 360, 390 y 412 @3 y el revisor (8 vistas
+  por ancho, 0 fallas), 4 retos logrados, compu con mouse, consola limpia. Arranque (CPU ×4, 4G lenta, gzip):
+  3.23 s, 513 KB.
+- Con Guíame abierto, «Prepárate» y «Controles alternativos» bajan junto a los botones y abren hacia arriba.
+- Estado para `docs/siguientes-piezas.md` (no es archivo de C): qui-10 **hecho (10 dic)**.
+
+### Decisiones tomadas sin preguntar
+- Encendido con **cerillo** (no chispa): es lo que hay en las escuelas; la chispa queda para otra versión.
+- Sonidos en un módulo propio (`mechero/sonidos.js`); pedido a A abajo.
+- Sin patas de hule en la balanza (la foto de referencia no las muestra).
+- `VIDA_CERILLO` 18 s, `CALOR` y `EVAPORA` ilustrativos, «verificar».
+- `limpiar-portada.mjs` se usó desde la rama de A antes de que llegara a main; la portada de modelos del soporte quedó
+  con 30 px de raya (no la usa ninguna página).
+- Vacunas: la balanza de decisión se usa con tocar y tocar (tarjeta → platillo), no con arrastre; buscar el virus en el
+  microscopio no cuenta como error (es parte de la indagación).
+
+### Pedidos (a A)
+1. Mover `mechero/sonidos.js` y sus archivos al kit (`kit/sonidos/`) si otra pieza los va a usar.
+2. `probar-camara.mjs` no conoce la probeta: agregarla (y el mechero cuando esté su página).
+3. `crearRevisor` con `campos: []` cuenta solo vistas; el mechero lo usa así (no tiene campo 2D).

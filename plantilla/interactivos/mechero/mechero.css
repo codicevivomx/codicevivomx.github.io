@@ -1,0 +1,47 @@
+/* mechero de Bunsen: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
+.ficha::before { content: "Parte del mechero"; }
+.barra { right: 64px; }
+
+/* «Prepárate» (izquierda) y «Controles alternativos» (derecha), debajo de las vistas */
+.preparar, .m-alternativos { position: absolute; top: calc(var(--arriba) + 178px); z-index: 4; color: var(--tinta); }
+.preparar { left: 10px; max-width: calc(50vw - 16px); }
+.m-alternativos { right: 10px; }
+.preparar summary, .m-alternativos summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 36px;
+  padding: 6px 14px; border-radius: 999px; font: 600 13px var(--ui); background: var(--papel); border: 1px solid var(--linea);
+  color: var(--tinta-2); box-shadow: var(--sombra); }
+.preparar summary::-webkit-details-marker { display: none; }
+.preparar summary b { font-variant-numeric: tabular-nums; color: var(--coral); }
+.preparar.completo summary b { color: var(--anil); }
+.preparar.completo summary b::after { content: " ✓"; }
+.preparar.guiada summary { box-shadow: 0 0 0 3px var(--coral); }
+.preparar-lista { display: grid; gap: 6px; margin-top: 6px; width: min(64vw, 240px); padding: 8px; border-radius: 16px;
+  background: var(--papel); border: 1px solid var(--linea); box-shadow: var(--sombra); }
+.preparar-lista button { min-height: 44px; padding: 6px 12px 6px 36px; border-radius: 12px; border: 1px solid var(--linea); text-align: left;
+  position: relative; background: transparent; color: var(--tinta); font: 600 14px var(--ui); cursor: pointer; }
+.preparar-lista button::before { content: ""; position: absolute; left: 10px; top: 50%; width: 16px; height: 16px; margin-top: -9px;
+  border-radius: 5px; border: 2px solid var(--tinta-3); }
+.preparar-lista button[aria-pressed="true"] { background: var(--anil-suave); border-color: transparent; color: var(--anil); }
+.preparar-lista button[aria-pressed="true"]::before { border-color: var(--anil); background: var(--anil); box-shadow: inset 0 0 0 2px var(--papel); }
+
+.m-alternativos[open] .mandos { position: absolute; top: calc(100% + 6px); right: 0; left: auto; bottom: auto; transform: none;
+  width: min(78vw, 300px); background: var(--papel); border-color: var(--linea); box-shadow: var(--sombra); }
+.m-alternativos .boton { width: 100%; }
+.m-alternativos .boton:disabled { opacity: .45; }
+.escena.enfoque .m-alternativos, .escena.enfoque .preparar { display: none; }
+/* subir y bajar el alambre (control alternativo del arrastre) */
+.m-altura { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px; border-radius: 14px;
+  background: var(--papel); border: 1px solid var(--linea); color: var(--tinta); }
+.m-altura button { width: 44px; height: 40px; border: 0; border-radius: 10px; background: var(--anil-suave); color: var(--anil); font: 700 16px var(--ui); cursor: pointer; }
+.m-altura span { text-align: center; font: 700 12px/1.2 var(--ui); font-variant-numeric: tabular-nums; }
+
+/* sin prepararse: el borde se chamusca un momento */
+.escena.chamusca::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  box-shadow: inset 0 0 60px 18px rgba(196, 96, 30, .55); animation: chamusca .9s ease-out forwards; }
+@keyframes chamusca { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .escena.chamusca::after { animation-duration: .01s; } }
+
+/* con Guíame abierto la tarjeta del paso ocupa ese lugar: la fila baja junto a los botones y sus paneles abren hacia arriba */
+.escena:has(#pasos:not([hidden])) :is(.preparar, .m-alternativos) { top: auto; bottom: calc(var(--abajo) + 86px); }
+.escena:has(#pasos:not([hidden])) .preparar-lista { position: absolute; left: 0; bottom: calc(100% + 6px); margin: 0; }
+.escena:has(#pasos:not([hidden])) .m-alternativos[open] .mandos { top: auto; bottom: calc(100% + 6px); max-height: 52vh; overflow: auto; }
+.escena:has(#pasos:not([hidden])):has(#ficha:not([hidden])) :is(.preparar, .m-alternativos) { display: none; }   /* no encima de la ficha */

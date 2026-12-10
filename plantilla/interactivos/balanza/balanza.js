@@ -25,6 +25,13 @@ import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 import { FORMAS, texturaMancha } from "./muestras.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+// estándar §14: contorno por pieza (cuerpo 1.1 mm, piezas 0.8 mm, las de menos de 2 cm 0.6 mm)
+const _caja = new THREE.Box3(), _tam = new THREE.Vector3();
+function grosorDe(o, propios) {
+  for (let p = o; p; p = p.parent) if (p.name && propios[p.name]) return propios[p.name];
+  _caja.setFromObject(o); _caja.getSize(_tam);
+  return Math.max(_tam.x, _tam.y, _tam.z) < 0.02 ? 0.0006 : 0.0008;
+}
 instalarAvisos("balanza");
 
 const $ = (id) => document.getElementById(id);
@@ -100,7 +107,7 @@ function poseVista(n) {
 function ponerCamara(pose) { camara.position.copy(pose.p); if (controles) { controles.target.copy(pose.t); controles.update(); } camara.lookAt(pose.t); }
 function viajar(pose, dur) { if (!dur) { ponerCamara(pose); viaje = null; return; } viaje = { t0: performance.now(), dur, p0: camara.position.clone(), p1: pose.p, q0: controles.target.clone(), q1: pose.t }; }
 function irA(n, inmediato = false) {
-  ajustar(); orbitado = false; vistaNormal = n;
+  ajustar(); orbitado = false; vistaNormal = n; CAM?.limites();   // el tope de alejar sigue a la balanza (en la mesa o guardada)
   document.querySelectorAll("#vistas button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === n)));
   viajar(poseVista(n), inmediato ? 0 : 850);
 }
@@ -140,7 +147,7 @@ function prepararModelo(escenaGltf) {
     tocables.push(o);
     const tipo = o.material.userData.tipo;
     if (nombre && (tipo === "toon" || tipo === "metal" || tipo === "coral")) {
-      contorno(o, 0.0007);
+      contorno(o, grosorDe(o, { balanza_base: 0.0011, balanza_platillo: 0.001 }));
       const c = nodo && CONTROL_DE_NODO[nodo];
       if (c) { const r = contorno(o, 0.0017, realces[c].material); r.visible = false; r.renderOrder = 2; realces[c].mallas.push(r); }
     }
@@ -501,8 +508,9 @@ function conectarCampo() {                      // arrastrar una pesa en el dibu
 
 // ---------------------------------------------------------------- Guíame, Conocer, prueba y evidencia (kit)
 let GUIAME = null, RES = null, PRUEBA = null, sesion = null, RETOS = [], RETO = null, retoObj = null;
-const GUIA_LECTURA = { mover_500: ".b-paso[data-control=mover_500]", mover_100: ".b-paso[data-control=mover_100]", mover_10: "perilla:mover_10",
-  girar_cero: "perilla:girar_cero", poner_muestra: "#o-laminilla", balanza_brazo: "#o-responder" };
+// 9 dic: con la mano se arrastra en el dibujo (las perillas y − / + van en «Controles alternativos»); el cero se gira en la balanza
+const GUIA_LECTURA = { mover_500: ".b-campo", mover_100: ".b-campo", mover_10: ".b-campo",
+  girar_cero: "#o-volver", poner_muestra: "#o-laminilla", balanza_brazo: "#o-responder" };
 let guiaActual = null, tListo = 0, pasosGuia = [];
 function prepararKit() {
   sesion = crearSesion("balanza-sesion-v1", L.resumenErrores.map(([id]) => id));
@@ -880,7 +888,7 @@ function iniciar() {
   controles.addEventListener("start", () => { orbitado = true; });
   SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo: renderer.domElement });
   CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA(E.lugar ? "guardada" : "completa"),
-    lejos: () => Math.max(...Object.keys(VISTAS).map((n) => { const p = poseVista(n); return p.p.distanceTo(p.t); })),
+    lejos: () => { const p = poseVista(E.lugar || vistaNormal === "guardada" ? "guardada" : "completa"); return p.p.distanceTo(p.t); },   // el tope: la vista a la que regresa «Ver todo» (no la más lejana de todas)
     marco: true, cambio, activo: () => E.modo === "normal" && !viaje && !gesto, libre: (ev) => !bajoElDedo(ev) && !(E.conocer && parteEn(ev)) });
   irA("completa", true);
   conectarToques(); conectarCampo(); crearConsola();

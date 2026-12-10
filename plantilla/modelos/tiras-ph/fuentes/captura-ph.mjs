@@ -65,9 +65,9 @@ async function foto(archivo) {                     // webp a la mitad (como las 
   writeFileSync(join(SALIDA, archivo.replace(/\.png$/, ".webp")), Buffer.from(r.result.data, "base64"));
   console.log("captura", archivo.replace(/\.png$/, ".webp"));
 }
-async function abrir(ancho, alto, movil, consulta = "?captura=1") {
+async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 2.625 : 1) {
   MOVIL = movil; VP = { w: ancho, h: alto };
-  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: movil ? 2.625 : 1, mobile: movil });
+  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/ph/index.html${consulta}` });
   for (let i = 0; i < 80; i++) { if (await evalua("!!window.__ph && (__ph.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
@@ -155,6 +155,7 @@ if (va("toques")) {
   anota("tocar el frasco otra vez regresa el gotero, limpio", (await E("gotero_fuera")) === "nada" && !(await T("FR.vinagre.contaminado")));
   await tocarEn("tira");
   anota("tocar la tira abre la carta de cerca", await cerca());
+  anota("la carta dice en pantalla que es ilustrativa", await evalua("(() => { const p = document.querySelector('.carta-ilustrativa'), r = p?.getBoundingClientRect(); return !!r && r.height > 0 && r.top >= 0 && /usa la de tu envase/.test(p.textContent); })()"));
   await foto("cel-carta.png");
   const a = await T("pantallaCarta('tira')"), b = await T("pantallaCarta(3)");
   await puntero("abajo", a.x, a.y); for (let k = 1; k <= 8; k++) { await puntero("mover", a.x + (b.x - a.x) * k / 8, a.y + (b.y - a.y) * k / 8); await w(40); }
@@ -292,12 +293,13 @@ async function gotasHasta(campo, meta, ms = 40000) {  // dedo sostenido en el go
 }
 async function compararYAnotar() { await cartaA(await E("ph_de_la_tira")); await anotarCon(clasDe(await E("ph_de_la_tira"))); }
 async function guiaCompleta(ancho, alto) {
-  REV = ancho === 390 ? crearRevisor({ cdp, evalua, gancho: "__ph", campos: ["#campo"] }) : null;
+  // 9 dic: los tres anchos con DPR 3 y el revisor en los tres (lecciones: Guíame completo a 360/390/412 @3)
+  REV = crearRevisor({ cdp, evalua, gancho: "__ph", campos: ["#campo"] });
   await guiaCompleta0(ancho, alto);
-  if (REV) { const r = REV.resumen(); anota("blindaje 390 × 844 @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error", r.fallas.length === 0 && r.vistas >= 10 && r.campos >= 1, r); REV = null; }
+  if (REV) { const r = REV.resumen(); anota(`blindaje ${ancho} × ${alto} @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 10 && r.campos >= 1, r); REV = null; }
 }
 async function guiaCompleta0(ancho, alto) {
-  await abrir(ancho, alto, true);
+  await abrir(ancho, alto, true, undefined, 3);
   await evalua("document.getElementById('b-guia').click()"); await w(1400);
   await revisarPaso(1, ancho, "tira_nueva"); await tocarEn("envase");
   await revisarPaso(2, ancho, "sacar_gotero"); await tocarEn("frasco:vinagre");
