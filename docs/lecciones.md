@@ -26,16 +26,21 @@ Si una regla estorba, no se salta: se anota la duda en el archivo de carril y Ga
 7. **Cada pieza parte de una pregunta de ciencia y dice qué proceso SEP atiende.** Primero la pregunta que el alumno
    va a contestar con ella y el proceso de desarrollo de aprendizaje que cubre (contenido y página del programa);
    después el modelo. Una pieza sin pregunta es un adorno.
+8. **Como en la vida real** (estándar §15). Cada pieza y cada accesorio parte de un modelo real concreto (marca y
+   modelo) con foto de referencia libre; todo lleva el mismo detalle, aunque sea accesorio; cada control funciona
+   como el real (el mechero se abre con su llave, se enciende y se regula de amarillo a azul con el aire; el agua
+   burbujea, hierve, echa vapor y forma menisco); no hay botones que en la vida real no existen (el botón solo en
+   «Controles alternativos»); y el detalle va en normales y texturas pequeñas, medido en el peor caso.
 
 ## Con los datos
 
-8. **Dato sin fuente = «verificar».** Medidas, temperaturas, colores, tiempos: si no se leyó en una fuente, se marca
+9. **Dato sin fuente = «verificar».** Medidas, temperaturas, colores, tiempos: si no se leyó en una fuente, se marca
    «verificar» en el archivo de datos y en la ficha, y sale en el reporte. No se rellena con un número creíble.
-9. **Ninguna referencia sin abrir su DOI.** Antes de citar un artículo se abre el enlace y se confirma que existe, que
+10. **Ninguna referencia sin abrir su DOI.** Antes de citar un artículo se abre el enlace y se confirma que existe, que
    es ese y que dice lo que se le atribuye. Una cita que no se pudo abrir no se pone.
 
 ## Entre carriles
 
-10. **Cada carril escribe solo en su archivo** (`docs/carriles/<letra>.md`). Lo que se le pide a otro carril va en una
+11. **Cada carril escribe solo en su archivo** (`docs/carriles/<letra>.md`). Lo que se le pide a otro carril va en una
     sección **«Pedidos»** del archivo propio, con el carril al que va y qué se necesita; el otro carril lo lee ahí.
     Nadie edita el archivo de otro, salvo encargo expreso de Gato.

@@ -233,6 +233,35 @@ página, el contorno va parejo en 0.7 mm (punto 3); la balanza no tiene cantos g
 (2 y 4); y el soporte y el mechero del termómetro, cantos gastados. El vidrio (termómetro, probeta, vaso) no lleva
 desgaste. Pendiente concreto en `docs/carriles/C.md`.
 
+## 15. Como en la vida real (regla de Gato, 9 dic)
+
+El alumno debe poder ir al laboratorio de su escuela y reconocer el instrumento y saber usarlo. Por eso:
+
+1. **Un modelo real concreto, con foto.** Cada pieza (y cada accesorio) parte de un producto de laboratorio escolar
+   con marca y modelo, su ficha del fabricante y 2 o 3 fotos de referencia de licencia libre (con crédito). Si no hay
+   foto libre de ese modelo exacto, se usa una del mismo diseño y se dice. Proporciones, partes, escalas, materiales
+   y datos salen de ahí; lo que no se pudo leer se marca «verificar» (lección 9).
+2. **Todo con el mismo detalle, aunque sea accesorio.** El mechero, el soporte, el vaso, los cilindros, el gotero o
+   las tiras llevan el mismo cuidado que el instrumento principal: cantos gastados, tornillos, grabados, materiales
+   `cv_*` y contorno del §14. Un accesorio pobre hace que todo se vea de juguete.
+3. **Cada control funciona como el real**, con su gesto y su consecuencia:
+   - el mechero se abre con su llave de gas, se enciende con el cerillo y se regula con el anillo del aire: llama
+     amarilla y temblorosa con el aire cerrado, azul con cono interior con el aire abierto;
+   - el agua se calienta poco a poco: primero burbujitas en el fondo, luego hierve, echa vapor y baja de nivel;
+     en un tubo o probeta forma menisco;
+   - la perilla gira, el fiel oscila y se asienta, el resorte se estira lo que dicta su constante, la tira cambia de
+     color al mojarse.
+4. **Sin botones que en la vida real no existen.** Nada de «Encender», «Calentar», «Pesar» o «Medir» en la pantalla
+   principal: se hace con el control del instrumento. El botón equivalente vive **solo** en «Controles alternativos»
+   (§8, para quien no puede hacer el gesto). Los botones de la página (Guíame, Conocer, Ponte a prueba, Ver todo) sí
+   van: son de la lección, no del instrumento.
+5. **Detalle ligero, medido en el peor caso.** El detalle fino va en normales y texturas pequeñas (atlas de 256–512
+   px, KTX2), no en millones de triángulos. Se mide con GPU por software y CPU ×4 (lección 4) antes y después: si el
+   detalle baja de 60 cuadros o sube el arranque más de 0.3 s, se aligera.
+
+**Cómo se revisa:** una hoja lado a lado (render contra foto) por pieza y la calificación de 1 a 5 en diseño, detalle
+y fidelidad de `docs/fidelidad.md`. No pasa con fidelidad menor a 4.
+
 ## Laminilla nueva (microscopio; el mismo patrón sirve para cualquier catálogo de muestras)
 
 Una laminilla = **una entrada en `MUESTRAS`** (`celulas.js`: cómo se dibuja) **+ un módulo de datos**

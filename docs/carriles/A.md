@@ -5,7 +5,7 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `demo/microscopio`
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-infografias`
 - **Archivos que posee:** `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001
-- **Encargo actual:** Lecciones del taller y kit v4 (pedidos de C) ✔ (9 dic, ver notas abajo). Antes: Grano en vivo a prueba (`estereoscopio/?grano=1`) y nivel por enlace ✔ (9 dic, ver notas abajo). Antes: Acabado común y auditoría contra el estándar ✔ (9 dic, ver notas abajo). Antes: Blindaje en celular ✔ (8–9 dic). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
+- **Encargo actual:** Fidelidad «Como en la vida real» ✔ (9 dic, `docs/fidelidad.md`, ver notas abajo). Antes: Lecciones del taller y kit v4 (pedidos de C) ✔ (9 dic). Antes: Grano en vivo a prueba (`estereoscopio/?grano=1`) y nivel por enlace ✔ (9 dic, ver notas abajo). Antes: Acabado común y auditoría contra el estándar ✔ (9 dic, ver notas abajo). Antes: Blindaje en celular ✔ (8–9 dic). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
 - **Estado:** kit v3 en `plantilla/interactivos/kit/`: cámara que no se pierde (`camara.js`), flecha sobre la pieza (`senal.js`), recorrido inicial (`bienvenida.js`), sonidos reales CC0 (`sonidos/`), estilo A público (B con `?estilo=b`), botones con texto. Pasos de Guíame de los 4 instrumentos reescritos con palabras del objeto. Estereoscópico: oculares con el 3D abajo y fotos reales explorables. Receta y «prueba del alumno nuevo» en el estándar
 - **Pruebas (8 dic):** microscopio, estereoscópico, balanza, termómetro, `probar-kit.mjs`, `probar-camara.mjs`, `probar-cerca.mjs` y `probar-sonido.mjs` (un navegador por instrumento, puerto 8011)
 - **Aviso al carril C:** A cambió los textos de Guíame en `balanza.json` y `termometro.json` (página y `datos-instrumentos/`, idénticos), agregó el kit v3 a `balanza.js` y `termometro.js` (cámara, flecha, bienvenida, sonidos; tocar los brazos o el termómetro abre la lectura de cerca) y subió el tope de tiempo por cuadro del termómetro de 50 a 100 ms. Las 21 piezas restantes deben pasar la «prueba del alumno nuevo»
@@ -16,7 +16,28 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 ## Pedidos
 
-Lo que A le pide a otros carriles (regla 10 de `docs/lecciones.md`: cada quien escribe solo en su archivo).
+Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien escribe solo en su archivo).
+
+- **A C · fidelidad «Como en la vida real» (9 dic, `docs/fidelidad.md`, estándar §15), por impacto:**
+  1. **Carta de pH:** copiar los colores de una carta real (propuesta: Macherey-Nagel pH-Fix 0–14; verificar) y
+     poner la marca en la carta. Mientras tanto, rotular en la carta, visible: «Carta ilustrativa: usa la de tu envase»
+     (hoy solo lo dice `tiras-ph.json`).
+  2. **Mechero (termómetro):** encender con cerillo o chispa al abrir la llave y regular el anillo de aire de amarilla
+     a azul; la flama amarilla ya existe en el modelo. Agua: vapor al hervir, nivel que baja y menisco visible (las
+     burbujas ya están).
+  3. **Balanza:** base de marco abierto y angosta, y platillo de acero claro (OHAUS 750-S0); cantos, tornillos y placa.
+     «Pesas a cero» y −/+ de la lectura de cerca, a «Controles alternativos».
+  4. **Portadas con rayas** (balanza 41 014 px, probeta 8 350, dinamómetro 3 650, pH 1 509): correr
+     `node plantilla/modelos/kit/limpiar-portada.mjs <portada.webp>` y agregarlo a su exportación (como en
+     `modelos/estereoscopio/fuentes/exportar.sh`).
+  5. **«Ojos a nivel»** (termómetro y probeta), a «Controles alternativos»; lo real es bajar la vista.
+  6. **Menores:**
+     - más contraste en la graduación de la probeta;
+     - vaso sin el blanco lechoso arriba;
+     - tubo del mechero más largo y grueso;
+     - medidas del dinamómetro con la ficha de Eisco;
+     - foto propia de los cilindros;
+     - que el pintado de Clasifica conserve las formas redondas.
 
 - **A C · usar las piezas nuevas del kit (9 dic):** lo que pidió en «Qué le faltó al kit» ya está (lista y ejemplo en
   `docs/estandar-instrumentos.md`, «Kit v4»). Las páginas siguen funcionando sin cambios; cuando toque cada una:
@@ -31,9 +52,38 @@ Lo que A le pide a otros carriles (regla 10 de `docs/lecciones.md`: cada quien e
 - **A C · sigue pendiente** lo anotado el 9 dic en `docs/carriles/C.md` («Pendientes anotados por A»), incluida la
   falla «alejar tiene tope» de la balanza en `probar-camara.mjs`.
 
+## Notas para retomar — A (fidelidad «Como en la vida real», 9 dic)
+
+- **Entregado:** `docs/fidelidad.md` con hojas lado a lado en `docs/fidelidad/`. Las fotos son de Commons y los créditos
+  van en cada hoja.
+- **Regla:** estándar §15 y lección 8. La vieja 8 pasó a ser la 9, y así hasta la 11; «regla 11» se actualizó aquí.
+- **Luz a «Controles alternativos»:** microscopio y estereoscopio. `#b-luz` sigue con el mismo id dentro de
+  `<details class="alt-mesa">`, así que el JS y `captura-*.mjs` no cambian.
+- **Herramientas:**
+  - `plantilla/modelos/kit/limpiar-portada.mjs` (`--revisar` para contar rayas);
+  - `plantilla/modelos/kit-instrumentos/fuentes/hoja-fidelidad.mjs`.
+- **Decisiones tomadas solo (Gato puede cambiarlas):**
+  - modelo del microscopio: Velab VE-M6, con VE-M5 como alternativa escolar, sin leer su tabla (es imagen);
+  - carta de pH: propuesta Macherey-Nagel pH-Fix;
+  - no se rehízo la base del microscopio sin medidas reales.
+- **Pendiente A:**
+  - base y brazo del microscopio con las medidas del modelo (Blender);
+  - columna del estereoscopio cromada.
+- **Pruebas (9 dic):**
+  - **Microscopio:** `captura-demo.mjs` dio 293 ok y 3 fallas:
+    - diatomeas Dibujo → Realista, ya conocida;
+    - «inercia del macro al soltar», que depende del tiempo y ya estaba marcada como intermitente;
+    - «Conocer: tocar el tubo», donde el toque cayó en el ocular.
+    Ninguna toca la barra de abajo.
+  - **Estereoscopio:** `captura-estereo.mjs` dio 47 ok y 1 falla: «dioptría movida: el ojo izquierdo se ve borroso».
+    Es la nitidez del ocular, medida tras 400 ms, y no tiene relación con el cambio. Revisarla en el siguiente encargo.
+  - El desplegable «Controles alternativos» se revisó en una captura de 412 × 915.
+- **Para regenerar las hojas:** las fotos se bajaron a la carpeta temporal de la sesión, que se puede borrar. Si ya no están, hay que
+  volver a bajarlas de Commons, buscando por la descripción y el autor de cada crédito en `docs/fidelidad.md`.
+
 ## Notas para retomar — A (lecciones y kit v4, 9 dic)
 
-- **`docs/lecciones.md`** (nuevo, enlazado desde `CLAUDE.md`): 10 reglas del taller.
+- **`docs/lecciones.md`** (nuevo, enlazado desde `CLAUDE.md`): las reglas del taller.
 - **Kit v4** (pedidos de C): `kit/mesa.js`, `crearArrastreA` en `kit/movimiento.js`, `kit/lupa.js`, `kit/arrastre2d.js`,
   `apuntar2D` en `kit/senal.js`, `campo` en `kit/prueba.js` (y `pide` en `retoDeDatos`), encuadre de `kit/camara.js`
   y estilos `.kit-reto-campo` y `.kit-lupa` en `kit/demo.css`. Ejemplo en el estándar, «Kit v4».
