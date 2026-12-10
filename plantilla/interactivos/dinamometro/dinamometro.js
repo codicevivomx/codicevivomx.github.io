@@ -27,6 +27,7 @@ import { campoRespuesta } from "../kit/respuesta.js";
 import { crearResorte } from "../kit/movimiento.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 instalarAvisos("dinamometro");
 
 const $ = (id) => document.getElementById(id);
@@ -71,8 +72,15 @@ const FIEL = crearResorte({ frecuencia: 0.85, amortiguamiento: 0.24, min: -TOPE,
 let tQuietoD = 0, tQuietoF = 0;
 
 // ---------------------------------------------------------------- escena
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo 3D y de la lectura de cerca,
+// el suavizado, las texturas y el contorno de las piezas chicas; controles, física, sonidos, Guíame y errores son iguales en las tres
+const CAL = crearCalidad({ alCambiar: (p, Q) => {
+  renderer.setPixelRatio(Q.dpr());
+  if (p.contornoMin > 0 && escena.children.length) contornosChicos(escena, p.contornoMin);
+  ajustar(); cambio();
+} });
+const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
+renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
 const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
@@ -622,7 +630,7 @@ LUPA_EL.setAttribute("aria-label", "Lupa del brazo de adelante de la balanza: ca
 const tinta = "#1c2333", metal = "#d9d7d0", coral = "#d9694f";
 let geoLupa = null;
 function pintarLupa() {
-  const r = LUPA_EL.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
+  const r = LUPA_EL.getBoundingClientRect(), dpr = CAL.dprCampo();
   const W = Math.round((r.width || 360) * dpr), H = Math.round((r.height || 74) * dpr);
   if (LUPA_EL.width !== W || LUPA_EL.height !== H) { LUPA_EL.width = W; LUPA_EL.height = H; }
   const g = LUPA_EL.getContext("2d"), u = H / 74;
@@ -896,6 +904,7 @@ function cuadro(t) {
   camara.updateMatrixWorld();
   uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
   renderer.render(escena, camara);
+  CAL.cuadro(t);
   vista3d(t);
   SENAL?.colocar();
   RES?.colocar();
@@ -938,6 +947,8 @@ function iniciar() {
       $("cargando").hidden = true;
       irA("completa", true);
       cambio();
+      limitarTexturas(escena, CAL.p.texturas);
+      if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
       document.dispatchEvent(new Event("dinamometro-listo"));
       bienvenida({ clave: "dinamometro-bienvenida-v1", tarjetas: [
         { dibujo: "girar", titulo: "Gíralo y acércate", texto: "Arrastra con un dedo para darle la vuelta a la mesa. Con dos dedos la acercas o la alejas. Si te pierdes, toca dos veces o «Ver todo»." },
