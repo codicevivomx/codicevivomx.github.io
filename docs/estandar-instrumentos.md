@@ -30,6 +30,16 @@ cel, PC, proyector y USB sin internet.
   pantalla, la flecha se pega a la orilla y apunta hacia ella.
 - El texto del paso **nunca se corta**: la tarjeta crece lo que haga falta y el instrumento se reencuadra en la
   franja libre (`kit/camara.js`, `marco: true`).
+- **Un paso, una acción** (10 dic: Gato no entendió «gira el selector a 4× y afina con las perillas negras»). Cambiar el
+  aumento y enfocar son dos pasos, cada uno con su pieza señalada.
+- **Nunca pedir lo ya hecho.** Los pasos se marcan solos en orden: si el selector ya está en 4×, ese paso se salta y
+  aparece el de enfocar. Dentro de un paso, lo que cambia con el estado va en `textos` del JSON:
+  `"textos": [{ "si": "ojo == izq", "texto": "Gira una de las perillas negras…" }]` (el primero que se cumple
+  reemplaza a `texto`; en la página, `texto` puede ser una función del estado).
+- **La cámara va a la pieza del paso**: al cambiar de paso, el 3D (también el de cerca bajo los oculares) encuadra lo que
+  hay que tocar, con algo alrededor para ubicarlo; la prueba revisa en cada paso que la pieza esté dentro del lienzo, sin
+  nada encima, y la flecha sobre ella (en 360, 390 y 412 px con DPR 3).
+- **Un número que el alumno no conoce se explica en una línea**: «Son 40 aumentos: selector 4× por ocular 10×».
 
 ### La prueba del alumno nuevo (obligatoria antes de cerrar un instrumento)
 Se lee cada paso de Guíame como alguien que **nunca ha visto la interfaz** y solo tiene el instrumento enfrente:

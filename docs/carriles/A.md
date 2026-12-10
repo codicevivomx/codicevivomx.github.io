@@ -5,7 +5,7 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `demo/microscopio`
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-infografias`
 - **Archivos que posee:** `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001
-- **Encargo actual:** Cola de la noche ✔ (9 dic): dioptría del estereoscópico, calidad automática (`kit/calidad.js`), presupuesto (§16), `medir-arranque.mjs` y `docs/rendimiento.md`, columna cromada, VE-M5, `sostener`/`reloj`/`fantasma`. Antes: Fidelidad «Como en la vida real» ✔ (9 dic, `docs/fidelidad.md`, ver notas abajo). Antes: Lecciones del taller y kit v4 (pedidos de C) ✔ (9 dic). Antes: Grano en vivo a prueba (`estereoscopio/?grano=1`) y nivel por enlace ✔ (9 dic, ver notas abajo). Antes: Acabado común y auditoría contra el estándar ✔ (9 dic, ver notas abajo). Antes: Blindaje en celular ✔ (8–9 dic). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
+- **Encargo actual:** Paso de 4× del estereoscópico ✔ (10 dic): un paso por acción, nada ya hecho, cámara a la pieza, aumento solo girando en 3D; misma revisión en el microscopio. Antes: Cola de la noche ✔ (9 dic): dioptría del estereoscópico, calidad automática (`kit/calidad.js`), presupuesto (§16), `medir-arranque.mjs` y `docs/rendimiento.md`, columna cromada, VE-M5, `sostener`/`reloj`/`fantasma`. Antes: Fidelidad «Como en la vida real» ✔ (9 dic, `docs/fidelidad.md`, ver notas abajo). Antes: Lecciones del taller y kit v4 (pedidos de C) ✔ (9 dic). Antes: Grano en vivo a prueba (`estereoscopio/?grano=1`) y nivel por enlace ✔ (9 dic, ver notas abajo). Antes: Acabado común y auditoría contra el estándar ✔ (9 dic, ver notas abajo). Antes: Blindaje en celular ✔ (8–9 dic). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
 - **Estado:** kit v3 en `plantilla/interactivos/kit/`: cámara que no se pierde (`camara.js`), flecha sobre la pieza (`senal.js`), recorrido inicial (`bienvenida.js`), sonidos reales CC0 (`sonidos/`), estilo A público (B con `?estilo=b`), botones con texto. Pasos de Guíame de los 4 instrumentos reescritos con palabras del objeto. Estereoscópico: oculares con el 3D abajo y fotos reales explorables. Receta y «prueba del alumno nuevo» en el estándar
 - **Pruebas (8 dic):** microscopio, estereoscópico, balanza, termómetro, `probar-kit.mjs`, `probar-camara.mjs`, `probar-cerca.mjs` y `probar-sonido.mjs` (un navegador por instrumento, puerto 8011)
 - **Aviso al carril C:** A cambió los textos de Guíame en `balanza.json` y `termometro.json` (página y `datos-instrumentos/`, idénticos), agregó el kit v3 a `balanza.js` y `termometro.js` (cámara, flecha, bienvenida, sonidos; tocar los brazos o el termómetro abre la lectura de cerca) y subió el tope de tiempo por cuadro del termómetro de 50 a 100 ms. Las 21 piezas restantes deben pasar la «prueba del alumno nuevo»
@@ -17,6 +17,14 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 ## Pedidos
 
 Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien escribe solo en su archivo).
+
+- **A C · Guíame «un paso, una acción» (10 dic, estándar §3 y lección 1):** revisar sus pasos con la misma lupa que el
+  estereoscópico: ningún paso con dos acciones («gira… y afina…»), ninguno que pida lo ya hecho (usar `textos` con `si` en
+  el JSON) y la cámara a la pieza del paso. **Cambios del kit que ya les llegan:** la flecha (`senal.js`) se coloca con la
+  caja propia de cada malla y su punta queda a ≤ 24 px del centro de la pieza (antes podía flotar sobre otra pieza);
+  `a.texto` de `GUIAME.actual()` ya trae el texto resuelto (`a.paso.texto` sigue igual mientras no usen `textos`); en
+  `demo.css`, un botón solo en `.o-barra` ocupa todo el ancho (pH). Si alguna prueba suya medía la flecha, puede moverse.
+
 
 - **A C · rendimiento (9 dic, estándar §16, tabla en `docs/rendimiento.md`), por impacto:**
   1. **Calidad automática en sus 6 piezas:** `crearCalidad` de `kit/calidad.js` antes del renderer (receta en §16, ejemplo
@@ -66,6 +74,22 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
   de la mitad del lienzo porque el encuadre se apagaba. Ya no se apaga (cuenta de un lado); la regla puede relajarse.
 - **A C · sigue pendiente** lo anotado el 9 dic en `docs/carriles/C.md` («Pendientes anotados por A»), incluida la
   falla «alejar tiene tope» de la balanza en `probar-camara.mjs`.
+
+## Notas para retomar — A (paso de 4× del estereoscópico, 10 dic)
+
+- **Estereoscópico:** «Sube a 4×» se dividió en «Sube a 4×» (selector; «Son 40 aumentos: selector 4× por ocular 10×») y
+  «Enfoca a 4×» (perillas negras). Si ya está en 4×, el primero se salta solo. Textos que cambian con el estado en el JSON
+  (`textos`): tubos (ya mirando), enfoca (ojo ya tapado), dioptría, apagar (cuál luz). La cámara encuadra la pieza de
+  cada paso (`CERCA_PASO` en los oculares, `VISTA_PASO` en la vista normal) y la flecha va a la perilla de frente.
+  «4×» de la fila y «Cambiar a 2×» de la barra pasaron a «Controles alternativos».
+- **Microscopio:** «Objetivo 10×» se dividió en girar el revólver y «Enfoca a 10×» (13 pasos); «Enfoca» ya no pide tocar
+  el ocular si ya se mira; en el ocular la guía señala el revólver 3D (antes, el botón «Girar revólver»); «4×» de la fila
+  y «Girar revólver» de la barra quitados (queda el de «Controles alternativos»).
+- **Pruebas:** Guíame completo a 360/390/412 @3 en las dos piezas; en cada paso la pieza dentro del lienzo, sin nada encima
+  y la flecha sobre ella (`__estereo.aLaVista()`); en el estereoscópico, luz, selector, perillas y apagar con el dedo.
+- **Pendiente:** con `CALIDAD=alta` forzada (GPU por software), tres pruebas «Dibujo → Realista → Foto» del grupo
+  `muestras` del microscopio fallan (raíz 10×, diatomeas 4× y 10×: el primer cambio no se ve a tiempo). En calidad
+  automática pasan. Revisar si es solo tiempo de espera.
 
 ## Notas para retomar — A (cola de la noche, 9 dic)
 

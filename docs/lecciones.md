@@ -7,7 +7,9 @@ Si una regla estorba, no se salta: se anota la duda en el archivo de carril y Ga
 
 1. **El Guíame se prueba completo y con toques.** Todos los pasos, de principio a fin, con toques reales (no llamando
    funciones), a **360, 390 y 412 px de ancho con DPR 3**. En cada paso: la flecha se ve, la tarjeta no la tapa y el
-   texto no se corta.
+   texto no se corta. Y se lee como alumno nuevo: **un paso pide una sola acción**, nunca algo ya hecho
+   (si ya está en 4×, no pide girar el selector), y la cámara muestra la pieza que hay que tocar (estándar §3; 10 dic,
+   Gato no entendió «gira el selector a 4× y afina con las perillas negras»).
 2. **Las pruebas esperan a que todo esté quieto, no un tiempo fijo.** Se espera la condición (la pieza cargó, la
    cámara dejó de moverse, el resorte se detuvo), con un tope de tiempo que hace fallar la prueba. Un `esperar(800)`
    pasa en una PC libre y falla en una ocupada.
