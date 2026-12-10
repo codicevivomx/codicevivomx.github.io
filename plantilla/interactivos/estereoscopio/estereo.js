@@ -274,7 +274,7 @@ function ponerFunda() {
 const CAMPO_EL = $("campo"), cg = contexto2d(CAMPO_EL, true);
 const ojoIzq = lienzoBlando(8), ojoDer = lienzoBlando(8);
 const capa = lienzoBlando(8);
-let ladoOjo = 0;
+let ladoOjo = 0, pintadas = 0;                                     // pintadas: campos completos (las pruebas esperan uno nuevo)
 const FONDO = { blanca: "#efece3", negra: "#141418", cristal: "#5d6366" };
 function pintarCampo() {
   const r = CAMPO_EL.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
@@ -318,6 +318,7 @@ function pintarCampo() {
     g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.55)");
     cg.fillStyle = g; cg.beginPath(); cg.arc(cx + dx, cy, D / 2, 0, Math.PI * 2); cg.fill();
   }
+  pintadas++;
   if (E.mancha) { cg.fillStyle = "rgba(225,215,190,.22)"; cg.beginPath(); cg.ellipse(cx - D * 0.12, cy + D * 0.08, D * 0.22, D * 0.16, 0.5, 0, Math.PI * 2); cg.fill(); }
   vigia();
   $("ocular-info").textContent = `${E.aumento * 10} aumentos${E.lupa > 1.05 ? ` · foto acercada ${E.lupa.toFixed(1)} veces` : ""} · campo de ${CAMPO(E.aumento)} mm · ${E.ojo === "ninguno" ? "los dos ojos" : `ojo ${E.ojo === "izq" ? "izquierdo" : "derecho"} tapado`}`;
@@ -878,6 +879,7 @@ window.__estereo = {
   // blindaje (pruebas): sonda de la vista 3D recién dibujada y si el campo debe verse en este momento
   sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
   campoDebe: () => vigia.debe(),
+  pintadas: () => pintadas,
   E, estado, abrirOcular, cerrarOcular, ponerMuestra, cambiarAumento, luz, cambiarPlaca, moverAltura, moverIpd, moverDioptria,
   abrirGuia, abrirCajon, abrirFoto, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, control: guiaActual?.control || null }),
