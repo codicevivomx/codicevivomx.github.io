@@ -16,7 +16,8 @@ import * as THREE from "three";
 
 const DIRS = [new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0.35, 0).normalize(), new THREE.Vector3(-0.3, 0.4, 1).normalize()];
 
-const ARRIBA = ["#vistas", ".barra", "#pasos", "#b-sonido"], ABAJO = [".acciones", "#pista", ".zona-conocer", "#reto-reloj", "#pasos"];
+const ARRIBA = ["#vistas", ".barra", "#pasos", "#b-sonido"], ABAJO = [".acciones", "#pista", ".zona-conocer", "#reto-reloj", "#kit-reto-campo", "#pasos"];
+const TARJETA = ["#pasos"];                         // lo que puede estar arriba o abajo: cuenta de UN solo lado (donde cae su centro)
 
 export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, activo = () => true, libre = () => true, margen = 1.25, pegado = 0.028,
   marco = false, cambio = () => {} }) {
@@ -31,10 +32,25 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
       const q = el.getBoundingClientRect(), x0 = r.left + r.width * 0.3, x1 = r.right - r.width * 0.3;   // solo estorba lo que cae al centro
       return q.width && q.height && q.right > x0 && q.left < x1 && q.bottom > r.top && q.top < r.bottom ? q : null;
     };
-    let a = 0, b = r.height;
-    for (const sel of ARRIBA) { const q = sobre(sel); if (q && q.top - r.top < r.height * 0.5) a = Math.max(a, q.bottom - r.top + 6); }
-    for (const sel of ABAJO) { const q = sobre(sel); if (q && q.bottom - r.top > r.height * 0.5) b = Math.min(b, q.top - r.top - 6); }
-    return b - a < r.height * 0.3 ? { a: 0, b: r.height } : { a, b };
+    // la tarjeta de Guíame crece con el texto y puede cruzar la mitad del lienzo: antes contaba arriba Y abajo, la franja
+    // salía negativa y el encuadre se apagaba (a 360 px tapó el disco del dinamómetro). Ahora cuenta del lado de su centro;
+    // si aun así la franja queda en menos del 30 %, se encuadra sin contar la tarjeta (las barras siguen contando).
+    const mitad = r.top + r.height * 0.5, centro = (q) => (q.top + q.bottom) / 2;
+    const franja = (conTarjeta) => {
+      let a = 0, b = r.height;
+      for (const sel of ARRIBA) {
+        const t = TARJETA.includes(sel); if (t && !conTarjeta) continue;
+        const q = sobre(sel); if (q && (t ? centro(q) < mitad : q.top - r.top < r.height * 0.5)) a = Math.max(a, q.bottom - r.top + 6);
+      }
+      for (const sel of ABAJO) {
+        const t = TARJETA.includes(sel); if (t && !conTarjeta) continue;
+        const q = sobre(sel); if (q && (t ? centro(q) >= mitad : q.bottom - r.top > r.height * 0.5)) b = Math.min(b, q.top - r.top - 6);
+      }
+      return { a, b };
+    };
+    let f = franja(true);
+    if (f.b - f.a < r.height * 0.3) f = franja(false);
+    return f.b - f.a < r.height * 0.3 ? { a: 0, b: r.height } : f;
   }
   function proyectar() {
     const W = lienzo.clientWidth, H = lienzo.clientHeight;
@@ -139,7 +155,7 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   });
 
   limites();
-  return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b }) });
+  return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b }), medirMarco });
 }
 
 // la inercia del dedo (OrbitControls con amortiguación) sigue empujando la cámara después de un viaje o de «Ver todo»:

@@ -88,6 +88,29 @@ try {
   caso("prueba: el segundo reto pone su arranque", E.cero === 0.8 && empezados[1] === "b", E.cero);
   caso("prueba: final con falta → «Faltó: ajustar el cero.»", P.revisar(E, { final: true }) === false && /Faltó: ajustar el cero/.test($("prueba-cuerpo").textContent), $("prueba-cuerpo").textContent.slice(0, 60));
   caso("evidencia: el reto guarda su id", sesion.datos().retos.map((x) => x.reto).join() === "a,b", JSON.stringify(sesion.datos().retos));
+
+  // reto con respuesta escrita: el kit pone el campo (pedido del carril C)
+  const acc = document.createElement("div"); acc.className = "acciones"; document.body.append(acc);
+  const L2 = leerDatos({ ...D, prueba: { preguntas: D.prueba.preguntas, retos: [{ id: "c", titulo: "Reto C", texto: "Cuelga el hierro y escribe su peso.", tiempo_s: 60,
+    pide: { variable: "respuesta_peso", etiqueta: "Peso del hierro", unidad: "N" }, condiciones: [{ texto: "Peso de 2.3 N", se_cumple: "respuesta == 2.3 (± 0.1 N)" }] }, D.prueba.retos[0]] } });
+  const dichas = [];
+  P.terminarReto(false, "fin");
+  const P2 = crearPrueba({ preguntas: L2.preguntas, sesion, perfecto: "", repaso: "", retos: L2.retos.map((x) => retoDeDatos(x)),
+    campo: { alResponder: (variable, v, rt) => { dichas.push(`${variable}=${v} (${rt.id})`); if (Math.abs(v - 2.3) > 0.1 + 1e-9) return "No es lo que marca el dinamómetro."; E.respuesta = v; return true; } } });
+  caso("reto con campo: retoDeDatos pasa «pide»", P2.retos[0].pide?.variable === "respuesta_peso" && P2.retos[1].pide === null, JSON.stringify(P2.retos[0].pide));
+  P2.empezarReto();
+  const tj = $("kit-reto-campo"), alto = () => document.documentElement.style.getPropertyValue("--reto-alto");
+  caso("reto con campo: al empezar aparece la tarjeta en .acciones con el texto del reto y su unidad", !!tj && tj.parentElement === acc && /Cuelga el hierro/.test(tj.textContent) && /N/.test(tj.querySelector(".kit-respuesta-unidad").textContent) && P2.campo() === tj);
+  caso("reto con campo: su alto queda en --reto-alto (sube el reloj)", parseFloat(alto()) === tj.offsetHeight + 10 && tj.offsetHeight > 0, alto());
+  const f2 = tj.querySelector("form"), enviar2 = (t) => { f2.querySelector("input").value = t; f2.dispatchEvent(new Event("submit", { cancelable: true })); };
+  enviar2("9");
+  caso("reto con campo: una respuesta mal dice por qué y el reto sigue", /No es lo que marca/.test(f2.querySelector(".kit-respuesta-nota").textContent) && P2.reto.activo, dichas.join());
+  enviar2("2,3 N");
+  caso("reto con campo: la página recibe la variable, el valor y el reto", dichas.join() === "respuesta_peso=9 (c),respuesta_peso=2.3 (c)", dichas.join());
+  caso("reto con campo: al lograrlo se quita la tarjeta y --reto-alto", P2.revisar(E) === true && !$("kit-reto-campo") && alto() === "" && P2.campo() === null, alto());
+  P2.irReto(1); P2.empezarReto();
+  caso("reto con campo: un reto sin «pide» no pone tarjeta", !$("kit-reto-campo") && P2.reto.activo);
+  P2.terminarReto(false, "fin");
 } catch (e) { caso("sin errores", false, e.stack || e); }
 window.__listo = true;
 </script>

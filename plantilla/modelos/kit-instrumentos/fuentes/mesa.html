@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Prueba del kit · mesa, arrastre a un destino, lupa y 2D</title>
+<script type="importmap">
+{ "imports": { "three": "/interactivos/microscopio-demo/vendor/three.module.min.js", "three/addons/": "/interactivos/microscopio-demo/vendor/addons/" } }
+</script>
+<link rel="stylesheet" href="/interactivos/kit/demo.css">
+<link rel="stylesheet" href="/interactivos/kit/tema.css">
+<style>
+  html, body { margin: 0; background: #f4ecd8; }
+  #escena { position: relative; width: 900px; height: 600px; }
+  #escena canvas.tres { display: block; }
+  #escena .kit-lupa { left: 20px; right: auto; width: 360px; bottom: 20px; }
+  #carta { position: absolute; left: 520px; top: 380px; width: 300px; height: 200px; background: #fffaee; border: 1px solid #1c2333; border-radius: 12px; }
+  /* el marco: un «cel» de 360 × 640 con la tarjeta de Guíame y la barra de acciones encima del lienzo */
+  #cel { position: absolute; left: 920px; top: 0; width: 360px; height: 640px; overflow: hidden; background: #e9dfc6; }
+  #cel canvas { position: absolute; inset: 0; width: 360px; height: 640px; }
+  #cel #pasos { position: absolute; left: 12px; right: 12px; top: 100px; height: 240px; background: #fff; }
+  #cel .acciones { position: absolute; left: 0; right: 0; top: 580px; height: 60px; bottom: auto; background: #fff; }
+</style>
+</head>
+<body>
+<div id="escena"><canvas id="carta" width="300" height="200"></canvas></div>
+<div id="cel"><canvas id="cel-lienzo" width="360" height="640"></canvas><div id="pasos"></div><div class="acciones"></div></div>
+<script type="module">
+// Prueba de lo que el carril C pidió al kit (docs/carriles/C.md, «Qué le faltó al kit»): mesa.js (varios modelos y copias),
+// crearArrastreA (arrastrar a un destino), lupa.js (lectura de cerca en 2D), arrastre2d.js, senal.js en 2D y el encuadre
+// de camara.js con la tarjeta de Guíame cruzando la mitad. Usa los .glb del dinamómetro. probar-kit.mjs lee window.__r.
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { materialNPR, uSolVista } from "/interactivos/kit/npr.js";
+import { precargar, cargarMesa } from "/interactivos/kit/mesa.js";
+import { crearArrastreA } from "/interactivos/kit/movimiento.js";
+import { crearLupa } from "/interactivos/kit/lupa.js";
+import { crearArrastre2D } from "/interactivos/kit/arrastre2d.js";
+import { crearSenal } from "/interactivos/kit/senal.js";
+import { crearCamara } from "/interactivos/kit/camara.js";
+
+const r = (window.__r = { casos: [], capturas: [] });
+const caso = (nombre, ok, detalle = "") => r.casos.push({ nombre, ok: !!ok, detalle: String(detalle) });
+const $ = (id) => document.getElementById(id);
+const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const cuadro = () => new Promise((ok) => requestAnimationFrame(() => ok()));
+const captura = (nombre) => new Promise((ok) => { r.capturas.push(nombre); window.__seguir = ok; });
+const cerca = (a, b, tol) => Math.abs(a - b) <= tol;
+let pid = 10;
+const dedo = (el, tipo, x, y, id) => el.dispatchEvent(new PointerEvent(tipo, { clientX: x, clientY: y, pointerId: id, pointerType: "touch", isPrimary: true, bubbles: true, cancelable: true }));
+async function arrastrar(el, a, b, pasos = 8) {
+  const id = ++pid; dedo(el, "pointerdown", a.x, a.y, id);
+  for (let k = 1; k <= pasos; k++) { dedo(el, "pointermove", a.x + (b.x - a.x) * k / pasos, a.y + (b.y - a.y) * k / pasos, id); await cuadro(); }
+  dedo(el, "pointerup", b.x, b.y, id);
+}
+const tocar = (el, p) => { const id = ++pid; dedo(el, "pointerdown", p.x, p.y, id); dedo(el, "pointerup", p.x, p.y, id); };
+
+try {
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(900, 600); renderer.setPixelRatio(1); renderer.domElement.className = "tres";
+  $("escena").prepend(renderer.domElement);
+  const lienzo = renderer.domElement;
+  const escena = new THREE.Scene(); escena.background = new THREE.Color("#f4ecd8");
+  const camara = new THREE.PerspectiveCamera(30, 1.5, 0.01, 5);
+  camara.position.set(0.05, 0.3, 1.05); camara.lookAt(0.02, 0.2, 0); camara.updateMatrixWorld(true);
+  const sol = new THREE.Vector3(0.4, 0.8, 0.45).normalize();
+  const pintar = () => { uSolVista.value.copy(sol).transformDirection(camara.matrixWorldInverse); renderer.render(escena, camara); };
+
+  // ------------------------------------------------------------ 1 · varios modelos en una mesa
+  const D = "/interactivos/dinamometro/";
+  const previos = precargar([`${D}soporte.glb`, `${D}dinamometro.glb`]);
+  const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const M = await cargarMesa({ cargador, escena, modelos: [
+    { id: "soporte", datos: previos[0], en: [-0.1, 0, 0], ocultar: ["soporte_anillo"] },
+    { id: "dinamometro", datos: previos[1], en: [-0.1, 0, 0], copias: [{ id: "dinamometro_2", en: [0.22, 0, 0.05], giro: 0.4, color: { C9CBD0: "C9A24A" } }] },
+    { id: "balanza", url: `${D}balanza.glb`, en: [0.05, 0, -0.03], giro: Math.PI / 2 },
+  ] });
+  caso("mesa: carga 3 modelos y 1 copia, cada uno en su lugar", Object.keys(M.piezas).join() === "soporte,dinamometro,dinamometro_2,balanza"
+    && cerca(M.pieza("dinamometro_2").raiz.position.x, 0.22, 1e-9) && cerca(M.pieza("balanza").raiz.rotation.y, Math.PI / 2, 1e-9), Object.keys(M.piezas));
+  const tubo = M.nodo("dinamometro", "dinamometro_tubo"), tubo2 = M.nodo("dinamometro_2", "dinamometro_tubo");
+  caso("mesa: la copia tiene sus propios nodos con el mismo nombre", tubo && tubo2 && tubo !== tubo2 && M.pieza("dinamometro_2").modelo === "dinamometro");
+  caso("mesa: «ocultar» quita la pieza de las mallas que se usan", !M.nodo("soporte", "soporte_anillo").visible
+    && !M.mallas().some((o) => { for (let n = o; n; n = n.parent) if (n.name === "soporte_anillo") return true; return false; }) && M.mallas(["soporte"]).length > 0);
+  const todas = Object.values(M.piezas).flatMap((p) => p.mallas);
+  caso("mesa: todo con el material del kit y con contorno", todas.every((o) => o.material.userData.tipo && o.material.userData.hex)
+    && todas.some((o) => o.children.some((h) => h.isMesh && h.material.side === THREE.BackSide)), `${todas.length} mallas`);
+  const hexes = (id) => new Set(M.pieza(id).mallas.map((o) => o.material.userData.hex));
+  caso("mesa: «color» cambia el material solo en esa copia", hexes("dinamometro").has("C9CBD0") && !hexes("dinamometro").has("C9A24A") && hexes("dinamometro_2").has("C9A24A") && !hexes("dinamometro_2").has("C9CBD0"),
+    [...hexes("dinamometro_2")].join(" "));
+  const sinCambio = M.pieza("dinamometro").mallas.find((o) => o.material.userData.hex !== "C9CBD0"), gemela = M.pieza("dinamometro_2").mallas.find((o) => o.name === sinCambio.name);
+  caso("mesa: lo que no cambia de color comparte material y geometría con el original", gemela.material === sinCambio.material && gemela.geometry === sinCambio.geometry);
+  const dq = M.de(M.pieza("dinamometro_2").mallas[0]);
+  caso("mesa: «de» dice de qué pieza y nodo es lo tocado", dq?.pieza === "dinamometro_2" && !!dq.nodo && M.de(new THREE.Object3D()) === null, JSON.stringify(dq));
+  const caja = M.caja(), tam = caja.getSize(new THREE.Vector3());
+  caso("mesa: caja de toda la mesa y de una pieza", tam.x > 0.3 && tam.y > 0.3 && M.caja(["balanza"]).getSize(new THREE.Vector3()).y < tam.y, tam.toArray().map((v) => v.toFixed(2)));
+  let repetida = "";
+  try { await cargarMesa({ cargador, modelos: [{ id: "a", url: `${D}soporte.glb`, copias: [{ id: "a" }] }] }); } catch (e) { repetida = e.message; }
+  caso("mesa: dos piezas con el mismo id avisan", /dos piezas/.test(repetida), repetida);
+
+  // ------------------------------------------------------------ 2 · arrastrar un objeto a un destino
+  const cil = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 24), materialNPR({ name: "cil", userData: { cv_tipo: "metal", cv_hex: "C9CBD0", cv_gris: 0.5 } }));
+  cil.geometry.translate(0, 0.015, 0); cil.position.set(-0.02, 0, 0.14); escena.add(cil); escena.updateMatrixWorld(true);
+  const GANCHO = new THREE.Vector3(-0.1, 0.16, 0), PLATO = new THREE.Vector3(0.05, 0.12, 0.11);
+  const sucesos = [];
+  let rechazar = null;
+  const A = crearArrastreA({ camara, lienzo, objetos: [{ id: "cilindro", nodo: cil }],
+    destinos: () => [{ id: "gancho", punto: GANCHO, radio: 0.02 }, { id: "platillo", punto: PLATO, radio: 0.05, acepta: (o) => o.id !== "prohibido" }],
+    alTomar: (o) => sucesos.push(`tomar ${o.id}`), alTocar: (o) => sucesos.push(`tocar ${o.id}`),
+    alSoltar: (o, d) => { sucesos.push(`soltar ${o.id} ${d?.id || "nada"}`); return rechazar; } });
+  const enPantalla = (w) => A.pantalla(w), arribaDe = (n) => { const b = new THREE.Box3().setFromObject(n); return b.getCenter(new THREE.Vector3()).setY(b.max.y); };
+  const pCil = () => enPantalla(new THREE.Box3().setFromObject(cil).getCenter(new THREE.Vector3()));
+  pintar();
+  tocar(lienzo, pCil());
+  caso("destino: un toque sin arrastrar llama a alTocar y no mueve nada", sucesos.join() === "tocar cilindro" && cil.position.x === -0.02, sucesos.join());
+  sucesos.length = 0;
+  const g = enPantalla(GANCHO);
+  await arrastrar(lienzo, pCil(), { x: g.x + 30, y: g.y + 20 });
+  caso("destino: soltar a 36 px del gancho (más que su radio en metros) lo cuelga: cuenta la pantalla", sucesos.join() === "tomar cilindro,soltar cilindro gancho"
+    && arribaDe(cil).distanceTo(GANCHO) < 1e-4 && !A.arrastrando(), `${sucesos.join()} · ${arribaDe(cil).distanceTo(GANCHO).toExponential(1)} m`);
+  pintar(); await captura("mesa-colgado");
+  sucesos.length = 0;
+  const pl = enPantalla(PLATO), de0 = cil.position.clone();
+  rechazar = "Primero quita lo que ya hay en el platillo.";
+  await arrastrar(lienzo, pCil(), pl);
+  caso("destino: si alSoltar devuelve un texto, el objeto regresa a donde estaba", sucesos.join() === "tomar cilindro,soltar cilindro platillo" && cil.position.distanceTo(de0) < 1e-9, sucesos.join());
+  rechazar = null; sucesos.length = 0;
+  await arrastrar(lienzo, pCil(), { x: 760, y: 80 });
+  caso("destino: soltar lejos de todo avisa «nada» y lo deja donde cayó (nunca bajo la mesa)", sucesos.join() === "tomar cilindro,soltar cilindro nada" && cil.position.distanceTo(de0) > 0.05 && cil.position.y >= 0, cil.position.toArray().map((v) => v.toFixed(3)));
+  caso("destino: poner() para controles alternativos", A.poner("cilindro", "platillo") !== false && arribaDe(cil).distanceTo(PLATO) < 1e-4 && A.poner("cilindro", "no_existe") === false);
+  caso("destino: destinoEn da el destino bajo un punto de la pantalla", A.destinoEn(g.x + 10, g.y)?.id === "gancho" && A.destinoEn(g.x + 200, g.y - 150) === null);
+
+  // ------------------------------------------------------------ 3 · lectura de cerca en 2D
+  const E = { fina: 3.4 }; const mov = [];
+  const lupa = crearLupa({ contenedor: $("escena"), titulo: "Lupa del brazo de adelante: cada raya es 0.1 g", min: 0, max: 10, ventana: 1.2, menor: 0.1, media: 0.5, mayor: 1, unidad: "g",
+    valor: () => E.fina, alMover: (v, soltando) => { E.fina = v; mov.push(soltando); } });
+  caso("lupa: nace oculta y con su papel de control", lupa.el.hidden && lupa.el.getAttribute("role") === "slider" && lupa.el.tabIndex === 0);
+  lupa.mostrar(true); await cuadro();
+  const rl = lupa.el.getBoundingClientRect(), geo = lupa.geo();
+  caso("lupa: el lienzo mide lo que su caja (sin pasar de DPR 2)", lupa.el.width === Math.round(rl.width * Math.min(devicePixelRatio, 2)) && rl.width === 360 && rl.height === 74, `${lupa.el.width}×${lupa.el.height}`);
+  const px = (x, y) => lupa.el.getContext("2d").getImageData(Math.round(x), Math.round(y), 1, 1).data;
+  const m0 = lupa.xDe(E.fina);
+  caso("lupa: la marca cae sobre su valor y la regla está pintada", cerca(m0.x, rl.left + rl.width / 2, 1) && px(rl.width / 2, 74 * 0.62 - 20)[0] > 180 && px(30, 74 * 0.62)[3] === 255, `${m0.x.toFixed(1)}`);
+  await arrastrar(lupa.el, { x: rl.left + 180, y: rl.top + 40 }, { x: rl.left + 180 - geo.ppu * 0.3, y: rl.top + 40 });
+  caso("lupa: arrastrar la escala 0.3 a la izquierda sube 0.3 g y al soltar redondea a la raya", cerca(E.fina, 3.7, 1e-9) && mov.at(-1) === true && mov.includes(false), E.fina);
+  lupa.el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+  lupa.el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true })); lupa.el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true }));
+  caso("lupa: las flechas mueven una raya", cerca(E.fina, 3.6, 1e-9) && lupa.el.getAttribute("aria-valuetext") === "3.6 g", `${E.fina} · ${lupa.el.getAttribute("aria-valuetext")}`);
+  E.fina = 9.9; lupa.pintar();
+  caso("lupa: en la orilla de la escala la ventana se detiene y la marca se corre", lupa.xDe(9.9).x > rl.left + rl.width * 0.8 && cerca(lupa.geo().izq, 8.8, 1e-9), lupa.geo().izq);
+  E.fina = 3.6; lupa.pintar();
+
+  // ------------------------------------------------------------ 4 · arrastre en 2D
+  const carta = $("carta"), gc = carta.getContext("2d");
+  const POS = { tira: { x: 40, y: 150 }, gota: { x: 250, y: 150 } }, CASILLAS = [{ id: "ph_4", x: 80, y: 50, radio: 24 }, { id: "ph_7", x: 150, y: 50, radio: 24 }, { id: "ph_10", x: 220, y: 50, radio: 24, acepta: (o) => o.id !== "gota" }];
+  let sobre2 = null;
+  const pintarCarta = () => {
+    gc.clearRect(0, 0, 300, 200);
+    for (const c of CASILLAS) { gc.beginPath(); gc.arc(c.x, c.y, c.radio, 0, 7); gc.fillStyle = c.id === sobre2 ? "#d9694f" : "#e6be4a"; gc.fill(); }
+    gc.fillStyle = "#1c2333"; gc.fillRect(POS.tira.x - 6, POS.tira.y - 20, 12, 40);
+    gc.beginPath(); gc.arc(POS.gota.x, POS.gota.y, 5, 0, 7); gc.fillStyle = "#3a6ea5"; gc.fill();
+  };
+  const s2 = []; let rechazo2 = null;
+  const A2 = crearArrastre2D({ lienzo: carta, objetos: () => [{ id: "tira", ...POS.tira, ancho: 12, alto: 40 }, { id: "gota", ...POS.gota, radio: 5 }], destinos: () => CASILLAS,
+    alMover: (o, p, d) => { POS[o.id] = p; sobre2 = d?.id || null; pintarCarta(); }, alTocar: (o) => s2.push(`tocar ${o.id}`),
+    alSoltar: (o, d) => { s2.push(`soltar ${o.id} ${d?.id || "nada"}`); if (d && rechazo2 === null) POS[o.id] = { x: d.x, y: d.y }; pintarCarta(); return rechazo2; } });
+  pintarCarta();
+  const rc = carta.getBoundingClientRect(), enCarta = (x, y) => ({ x: rc.left + x, y: rc.top + y });
+  tocar(carta, enCarta(250 + 16, 150 + 10));
+  caso("2D: una figura chica (radio 5) se toca con un dedo (22 px)", s2.join() === "tocar gota" && A2.objetoEn(250 + 30, 150) === null, s2.join());
+  s2.length = 0;
+  await arrastrar(carta, enCarta(42, 160), enCarta(152, 60));
+  caso("2D: arrastrar la tira a una casilla la suelta ahí", s2.join() === "soltar tira ph_7" && POS.tira.x === 150 && POS.tira.y === 50, `${s2.join()} · ${JSON.stringify(POS.tira)}`);
+  s2.length = 0; rechazo2 = "Esa casilla no es.";
+  await arrastrar(carta, enCarta(150, 50), enCarta(80, 50));
+  caso("2D: si alSoltar devuelve un texto, regresa a donde estaba", s2.join() === "soltar tira ph_4" && POS.tira.x === 150 && POS.tira.y === 50, JSON.stringify(POS.tira));
+  rechazo2 = null; s2.length = 0;
+  await arrastrar(carta, enCarta(250, 150), enCarta(220, 52));
+  caso("2D: un destino que no acepta el objeto no cuenta", s2.join() === "soltar gota nada", s2.join());
+  caso("2D: poner() para controles alternativos", A2.poner("gota", "ph_4") !== false && POS.gota.x === 80 && A2.poner("gota", "ph_10") === false, JSON.stringify(POS.gota));
+
+  // ------------------------------------------------------------ 5 · la flecha de Guíame en 2D y el arrastre que enseña
+  const S = crearSenal({ contenedor: $("escena"), camara, lienzo });
+  const flecha = () => { const q = S.el.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.bottom }; };   // la punta
+  S.apuntar2D(lupa.el); await cuadro();
+  caso("flecha 2D: apunta al centro de arriba de un elemento", !S.el.hidden && S.en2D() && cerca(flecha().x, rl.left + rl.width / 2, 2) && cerca(flecha().y, rl.top - 6, 12), JSON.stringify(flecha()));
+  S.apuntar2D(() => lupa.xDe(E.fina)); await cuadro();
+  caso("flecha 2D: apunta a un punto que da la página (la marca de la lupa)", cerca(flecha().x, lupa.xDe(E.fina).x, 2), `${flecha().x} · ${lupa.xDe(E.fina).x}`);
+  const desde = () => enCarta(POS.tira.x, POS.tira.y - 20), hasta = () => enCarta(220, 26);
+  S.apuntar2D(desde, { hacia: hasta, ciclo: 900 });
+  const xs = []; for (const t0 = performance.now(); performance.now() - t0 < 1900;) { await cuadro(); xs.push(flecha().x); }
+  caso("flecha 2D: con «hacia» viaja del objeto al destino (enseña el arrastre)", Math.min(...xs) < desde().x + 4 && Math.max(...xs) > hasta().x - 4 && S.el.dataset.viaja === "1", `${Math.min(...xs).toFixed(0)} → ${Math.max(...xs).toFixed(0)}`);
+  await captura("mesa-flecha-2d");
+  S.apuntar2D(null); await cuadro();
+  caso("flecha 2D: apuntar2D(null) la quita", S.el.hidden && !S.en2D());
+  S.apuntar([cil]); pintar(); S.colocar();
+  const pc = enPantalla(arribaDe(cil));
+  caso("flecha: en 3D sigue igual (apuntar + colocar)", !S.el.hidden && cerca(flecha().x, pc.x, 14) && flecha().y < pc.y + 4, `${JSON.stringify(flecha())} · ${JSON.stringify(pc)}`);
+  S.apuntar(null);
+
+  // ------------------------------------------------------------ 6 · el encuadre con la tarjeta de Guíame cruzando la mitad
+  const cl = $("cel-lienzo"), cam2 = new THREE.PerspectiveCamera(30, 360 / 640, 0.01, 5); cam2.position.set(0, 0.2, 1);
+  const ctl = new OrbitControls(cam2, cl); ctl.minDistance = 0.1;
+  const CAM = crearCamara({ camara: cam2, controles: ctl, lienzo: cl, mallas: () => [], lejos: () => 1, volver: () => {}, marco: true });
+  const tarjeta = (top, alto) => { $("pasos").style.top = `${top}px`; $("pasos").style.height = `${alto}px`; return CAM.medirMarco(); };
+  let m = tarjeta(100, 240);                          // de 100 a 340: cruza la mitad (320), su centro queda arriba
+  caso("marco: la tarjeta que cruza la mitad cuenta solo arriba (antes apagaba el encuadre)", m.a === 346 && m.b === 574, JSON.stringify(m));
+  m = tarjeta(300, 250);                              // de 300 a 550: cruza la mitad, su centro queda abajo
+  caso("marco: con el centro abajo, cuenta solo abajo", m.a === 0 && m.b === 294, JSON.stringify(m));
+  m = tarjeta(100, 400);                              // enorme: deja menos del 30 %
+  caso("marco: si la franja queda en menos del 30 %, encuadra sin la tarjeta pero con las barras", m.a === 0 && m.b === 574, JSON.stringify(m));
+  $("pasos").hidden = true; m = CAM.medirMarco();
+  caso("marco: sin tarjeta, solo la barra de acciones", m.a === 0 && m.b === 574, JSON.stringify(m));
+  const campo = document.createElement("section"); campo.id = "kit-reto-campo"; campo.style.cssText = "position:absolute;left:0;right:0;top:500px;height:80px"; $("cel").append(campo);
+  m = CAM.medirMarco();
+  caso("marco: el campo para escribir de un reto también se descuenta", m.b === 494, JSON.stringify(m));
+  campo.remove();
+  pintar(); await captura("mesa-final");
+} catch (e) { caso("sin errores", false, e.stack || e); }
+window.__listo = true;
+</script>
+</body>
+</html>
