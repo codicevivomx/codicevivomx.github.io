@@ -1,11 +1,51 @@
-# Siguientes piezas: plan para subir la cobertura de 3 de 31
+# Siguientes piezas: plan para subir la cobertura (3 de 31 el 8 dic, 6 de 31 el 9 dic)
 
 Carril B, 8 dic 2026. Fuentes: `plantilla/biblioteca/curriculo.json` (mapa curricular), `plantilla/biblioteca/catalogo.json`,
 `docs/carriles/C.md`, `plantilla/modelos/*/datos.json`, `plantilla/datos-instrumentos/*.json` y las fichas de
 `docs/propuestas/`.
 
-**Regla de Gato:** un contenido está *cubierto* cuando una pieza **principal** suya está lista. Hoy hay 3 cubiertos
-(bio-8, fis-4, qui-2) y 28 en camino.
+**Regla de Gato:** un contenido está *cubierto* cuando una pieza **principal** suya está lista. El 8 dic había 3
+cubiertos (bio-8, fis-4, qui-2); **el 9 dic hay 6** (ver la sección 0, que es la vigente). Las secciones 1 a 3 son el
+plan del 8 dic y se dejan como estaban, salvo las marcas «hecho».
+
+## 0. Actualización del 9 dic: lo que ya se hizo y las siguientes 10
+
+### Lo que ya se hizo (8 y 9 dic)
+
+| Contenido | Pieza | Qué pasó | Queda pendiente |
+|---|---|---|---|
+| **bio-5** | Clasifica y discute (`plantilla/interactivos/clasifica/`) | Hecha por C (duodécimo encargo): 12 organismos con foto real y tarjetas pintadas, grupos, árbol de parentesco y la euglena como caso difícil; suite 87/87. Ya en main, «listo» en el catálogo y con ficha de clase de 25 min | Abrir los DOI del árbol de consulta; revisar el árbol con el maestro; fotos propias de moho y levadura |
+| **fis-2** | Dinamómetro: peso y masa | Hecho por C (undécimo encargo). B lo puso como **principal** de fis-2 (procesos 2 y 3) y de apoyo en fis-6, con ficha de clase | **Decide Gato:** si queda solo de apoyo, fis-2 vuelve a «en camino» (5 de 31). Verificar las masas de los cilindros y la escala en la escuela |
+| **qui-11** | Indicador y tiras de pH | Hecho por C (décimo encargo); cubre los procesos 1 y 2 (el 3, diseñar neutralizaciones, no). Ficha de clase | **Los colores de la carta siguen inventados**: foto de la carta del envase de la escuela (en la lista de pendientes) |
+| — | Probeta, pH y dinamómetro | Blindaje del kit (C) y kit v4 (A): mesa de varios modelos, arrastre a un destino, lupa 2D | Que C adopte las piezas del kit v4 (pedido de A) |
+| — | Piloto | Guía de la primera semana con el microscopio, hoja para la dirección y marca de borrador en prueba y registro (`plantilla/biblioteca/piloto/`) | Respuestas de la dirección y del maestro |
+| — | Pendientes en la escuela | Lista imprimible `plantilla/biblioteca/piloto/escuela.html`: preguntas, mediciones (pH, vinagre, bicarbonato, jabón, mechero, sulfato de cobre, latas al sol) y fotos por instrumento | Que Gato la haga antes de vacaciones |
+
+**Cobertura: 6 de 31** (bio-5, bio-8, fis-2, fis-4, qui-2, qui-11); 25 en camino. Del orden del 8 dic se hicieron la
+n.º 1 (bio-5) y la n.º 11 (qui-11); fis-2 se cubrió con el dinamómetro, que no estaba en el orden. El estereoscópico
+sigue como principal de bio-8 (la propuesta de la sección 4 no se aplicó: decide Gato).
+
+### Las siguientes 10
+
+Mismo criterio que la sección 2: cada pieza cubre un contenido nuevo, primero lo que ya tiene modelo. Los
+mini-encargos de las n.º 1 a 4 ya están escritos en la sección 3 y siguen valiendo.
+
+| # | Pieza | Contenido nuevo | Estado de la pieza | ¿Espera algo de la escuela? | Cobertura al terminar |
+|---|---|---|---|---|---|
+| 1 | Las vacunas (`biologia-bio-9`) | bio-9 | modelo listo (reutiliza el microscopio) | No | 7 / 31 |
+| 2 | Mechero de Bunsen | qui-10 | en desarrollo, datos completos | No bloquea: tipo de gas y foto de la flama (en la lista) | 8 / 31 |
+| 3 | Separación de mezclas | qui-3 | en desarrollo; todo su material modelado | No; usa el mechero (n.º 2) | 9 / 31 |
+| 4 | Prensa hidráulica | fis-6 | modelo listo, Guíame de 12 pasos | No bloquea: jeringas que se consigan | 10 / 31 |
+| 5 | El clavo y el cobre (`quimica-qui-12`) | qui-12 | modelo listo | Foto del color del sulfato (en la lista); el color calculado sirve mientras | 11 / 31 |
+| 6 | Calorímetro de lata | qui-9 | modelo listo; reutiliza balanza, probeta y termómetro | No bloquea: masas por verificar | 12 / 31 |
+| 7 | Prisma y espectroscopio | fis-8 | modelo listo | No | 13 / 31 |
+| 8 | Concentración en productos (`quimica-qui-4`) | qui-4 | modelo listo; reutiliza la separación | No; va después de la n.º 3 | 14 / 31 |
+| 9 | Partes por millón (`quimica-qui-5`) | qui-5 | modelo listo | No; faltan datos ambientales con fuente | 15 / 31 |
+| 10 | Calentador solar (`fisica-fis-7`) | fis-7 | modelo listo | **Sí:** las latas al sol (en la lista). Si no se midió, va el modelo de partículas (fis-3 y qui-6, 2D), que sube a 17 | 16 / 31 |
+
+Con las 10: **16 de 31** sin contar el modelo de partículas. Después siguen, como en la sección 2: lámpara que no
+prende (fis-1) e iónico o molecular (qui-8), que esperan el dato eléctrico; el modelo de partículas; las actividades
+2D de Biología; y lo que falta modelar (telescopio, caída libre, cronómetro y altímetro).
 
 ## Cómo leer el estado
 
@@ -19,7 +59,7 @@ Decisión (modo noche): las actividades que *reutilizan* instrumentos ya listos 
 microscopios) cuentan como **modelo listo**, porque su parte 3D ya existe. Lo demás que les falta (imágenes, fuentes)
 se anota en «Por verificar».
 
-## 1. Los 28 contenidos sin cubrir
+## 1. Los 28 contenidos sin cubrir (8 dic)
 
 | Contenido | Grado | Pieza principal del plan | Estado de la pieza | Qué la detiene (si algo) |
 |---|---|---|---|---|
@@ -27,12 +67,12 @@ se anota en «Por verificar».
 | bio-2 · Salud sexual y reproductiva (p. 63) | Bio 1.° | Actividad «biologia-bio-2» | falta modelo (2D) | Datos oficiales de efectividad, con fuente |
 | bio-3 · Enfermedades por alimentación (p. 63) | Bio 1.° | Actividad «biologia-bio-3» | falta modelo (2D) | Etiquetas reales y valores de referencia |
 | bio-4 · Saberes de los pueblos (p. 63) | Bio 1.° | Actividad «biologia-bio-4» (milpa) | falta modelo (2D) | — |
-| bio-5 · Procesos vitales (p. 64) | Bio 1.° | Actividad «biologia-bio-5» (Clasifica y discute) | **modelo listo** | Reutiliza el microscopio y el estereoscópico, ya listos; faltan imágenes con licencia y el árbol de consulta |
+| bio-5 · Procesos vitales (p. 64) | Bio 1.° | Actividad «biologia-bio-5» (Clasifica y discute) | **hecho (9 dic)** | Reutiliza el microscopio y el estereoscópico, ya listos; faltan imágenes con licencia y el árbol de consulta |
 | bio-6 · Biodiversidad y evolución (p. 64) | Bio 1.° | Actividad «biologia-bio-6» | falta modelo (2D) | — |
 | bio-7 · Calentamiento global y ecosistemas (p. 64) | Bio 1.° | Actividad «biologia-bio-7» | falta modelo (2D) | — |
 | bio-9 · Las vacunas (p. 65) | Bio 1.° | Actividad «biologia-bio-9» | **modelo listo** | Reutiliza el microscopio (laminilla de yogur con bacterias); el resto es simulación |
 | fis-1 · Pensamiento científico (p. 66) | Fís 2.° | Actividad «fisica-fis-1» (lámpara que no prende) | falta dato de la escuela | Modelos `circuito` y `multimetro` listos, pero las lecturas son calculadas y falta el protocolo de seguridad de la escuela |
-| fis-2 · Unidades y medidas (p. 66) | Fís 2.° | Cronómetro y altímetro (planeados) | falta modelo | La balanza y la probeta solo lo apoyan |
+| fis-2 · Unidades y medidas (p. 66) | Fís 2.° | Cronómetro y altímetro (planeados) | **cubierto por el dinamómetro (9 dic)** | La balanza y la probeta solo lo apoyan |
 | fis-3 · Estructura de la materia (p. 66) | Fís 2.° | Modelo de partículas | falta modelo (2D) | Una sola pieza cubre fis-3 y qui-6 |
 | fis-5 · Fuerza y movimiento (p. 66) | Fís 2.° | Caída libre (lámina, planeada) | falta modelo | Hay `avioneta.glb` y `paracaidas.glb` en `plantilla/modelos/caida-libre/`, sin datos del estándar; faltan altímetro y cronómetro |
 | fis-6 · Pascal y Arquímedes (p. 67) | Fís 2.° | Prensa hidráulica | **modelo listo** | `prensa-jeringas` con datos y Guíame de 12 pasos; jeringas y fricción por verificar |
@@ -49,14 +89,14 @@ se anota en «Por verificar».
 | qui-8 · Iónicos y moleculares (p. 71) | Quí 3.° | Actividad «quimica-qui-8» | falta dato de la escuela | Multímetro, mechero y balanza modelados; C avisa que el foco probablemente no brilla con agua con sal: probarlo |
 | qui-9 · Alimentos y energía (p. 71) | Quí 3.° | Calorímetro sencillo (de lata) | **modelo listo** | `calorimetro-lata` listo; masas del vaso y de las muestras por verificar |
 | qui-10 · Reacciones químicas (p. 71) | Quí 3.° | Mechero de Bunsen | **modelo listo** | Modelo y datos (Guíame de 9 pasos, 11 errores). Preguntar a la escuela: gas LP o natural, cerillo o encendedor (no bloquea: el modelo es de gas LP) |
-| qui-11 · Ácidos y bases (p. 72) | Quí 3.° | Indicador y tiras de pH | falta dato de la escuela | Modelo `tiras-ph` listo, pero **los colores de la carta no son reales**: hay que copiar la carta del envase que use la escuela |
+| qui-11 · Ácidos y bases (p. 72) | Quí 3.° | Indicador y tiras de pH | **hecho (9 dic), carta por copiar** | Modelo `tiras-ph` listo, pero **los colores de la carta no son reales**: hay que copiar la carta del envase que use la escuela |
 | qui-12 · Óxido-reducción (p. 72) | Quí 3.° | Actividad «quimica-qui-12» (clavo y cobre) | **modelo listo** | `clavo-cobre` listo; el color del sulfato es calculado: compararlo con una foto real |
 
 **Resumen:** de los 28, **10 tienen modelo listo** (bio-5, bio-9, fis-6, fis-8 por el prisma, qui-3, qui-4, qui-5,
 qui-9, qui-10 y qui-12), **4 esperan un dato de la escuela** (fis-1, fis-7, qui-8, qui-11) y **14 no tienen modelo**
 (fis-2, fis-5 y fis-9, y 11 actividades o herramientas 2D, 6 de ellas de Biología).
 
-## 2. Orden recomendado
+## 2. Orden recomendado (8 dic; el vigente es el de la sección 0)
 
 Criterio: primero lo que tiene **modelo listo** y cubre un **contenido nuevo** (ninguna pieza de este orden sube un
 contenido que ya esté cubierto). Para el **primer año del piloto**, **Biología primero**: el piloto empieza en 1.° con
@@ -64,7 +104,7 @@ los dos microscopios, y bio-5 y bio-9 reutilizan justo esos instrumentos.
 
 | # | Pieza | Contenido nuevo | Estado | Por qué en este lugar | Cobertura al terminar |
 |---|---|---|---|---|---|
-| 1 | Clasifica y discute (`biologia-bio-5`) | bio-5 | modelo listo | Biología 1.°; da uso nuevo al microscopio y al estereoscópico | 4 / 31 |
+| 1 | Clasifica y discute (`biologia-bio-5`) — **hecho** | bio-5 | modelo listo | Biología 1.°; da uso nuevo al microscopio y al estereoscópico | 4 / 31 |
 | 2 | Las vacunas (`biologia-bio-9`) | bio-9 | modelo listo | Biología 1.°; la bacteria del yogur ya está en el microscopio | 5 / 31 |
 | 3 | Mechero de Bunsen | qui-10 | modelo listo | Ya «en desarrollo» y con datos completos; la separación lo necesita para evaporar | 6 / 31 |
 | 4 | Separación de mezclas | qui-3 | modelo listo | Todo su material está modelado; reutiliza la balanza, la probeta y el mechero | 7 / 31 |
@@ -74,7 +114,7 @@ los dos microscopios, y bio-5 y bio-9 reutilizan justo esos instrumentos.
 | 8 | Prisma y espectroscopio | fis-8 | modelo listo | Cubre fis-8 sin esperar el dato eléctrico | 11 / 31 |
 | 9 | Concentración en productos (`quimica-qui-4`) | qui-4 | modelo listo | Después de la separación (la reutiliza) | 12 / 31 |
 | 10 | Partes por millón (`quimica-qui-5`) | qui-5 | modelo listo | Reutiliza la probeta; falta conseguir los datos ambientales | 13 / 31 |
-| 11 | Indicador y tiras de pH | qui-11 | dato de la escuela | En cuanto llegue la carta del envase | 14 / 31 |
+| 11 | Indicador y tiras de pH — **hecho** | qui-11 | dato de la escuela | En cuanto llegue la carta del envase | 14 / 31 |
 | 12 | Calentador solar (`fisica-fis-7`) | fis-7 | dato de la escuela | En cuanto se mida en el patio | 15 / 31 |
 | 13 | Lámpara que no prende (`fisica-fis-1`) | fis-1 | dato de la escuela | Con el protocolo de seguridad y una lectura real | 16 / 31 |
 | 14 | ¿Iónico o molecular? (`quimica-qui-8`) | qui-8 | dato de la escuela | Después de probar si el foco brilla con agua con sal | 17 / 31 |
@@ -94,7 +134,7 @@ orden pasa a Química y Física, que es donde C ya dejó el material modelado.
 Listos para copiar y pegar. Los textos de los procesos son del programa (SEP, *Programa Sintético de la Fase 6*,
 2024), copiados de `curriculo.json` sin cambios.
 
-### 1 · Clasifica y discute (bio-5)
+### 1 · Clasifica y discute (bio-5) — hecho por C el 9 dic
 
 ```text
 ⚪ Normal — arma con el kit la actividad «Clasifica y discute» (biologia-bio-5) en plantilla/interactivos/clasifica/.
@@ -259,7 +299,7 @@ Dónde sí sirve, y cómo:
 | **bio-8, proceso 1** (comparar las primeras observaciones microscópicas con las actuales) | Entre las primeras observaciones hay insectos enteros vistos con poco aumento (la pulga y el piojo de Hooke, *Micrographia*, 1665), como lo que muestra el estereoscópico. Una comparación «dibujo de 1665 contra la vista de hoy» lo ligaría a este proceso. **Por verificar:** qué láminas de *Micrographia* sirven (dominio público) y citarlas. | Podría seguir como principal de bio-8 con proceso 1, pero no sube la cobertura. |
 
 **Propuesta (no aplicada; decide Gato):** en `curriculo.json`, que el estereoscópico pase a **apoyo** en bio-8 y se
-agregue como **apoyo** en bio-5 (proceso 1). La cobertura no cambia (sigue en 3 de 31), pero el mapa diría la
+agregue como **apoyo** en bio-5 (proceso 1). La cobertura no cambia (hoy, 6 de 31), pero el mapa diría la
 verdad: hoy cuenta como principal sin atender ningún proceso. Si Gato prefiere que siga como principal en bio-8, el
 camino es la comparación con *Micrographia* (proceso 1).
 
@@ -271,3 +311,5 @@ camino es la comparación con *Micrographia* (proceso 1).
 - **Mechero:** queda en «modelo listo», aunque falte preguntar el tipo de gas, porque el modelo ya es de gas LP y la duda no cambia lo que se enseña.
 - **Biología primero:** se cumple con bio-5 y bio-9. Después el orden pasa a Química y Física, porque las otras seis de Biología no tienen modelo.
 - **Archivos:** no cambié `curriculo.json` ni `catalogo.json`. Este documento es solo el plan.
+- **9 dic, siguientes 10:** el pH ya no cuenta como «falta dato de la escuela» porque se armó con la carta inventada;
+  la n.º 10 depende de que se midan las latas antes de vacaciones y, si no, la reemplaza el modelo de partículas.
