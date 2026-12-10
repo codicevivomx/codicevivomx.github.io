@@ -538,3 +538,17 @@ Decisiones (revisar con Gato):
   «nunca en index.html»; el índice del piloto la enlaza.
 - **Sin fuente:** el aviso de SmartScreen («Más información», «Ejecutar de todas formas») va como condicional; no lo vi
   aparecer en esta PC. Pedidos a A en «Pedidos» (arriba).
+
+### 2 · «Lo que viene» como plan
+- Estados en la página: **En pruebas** (el valor `en desarrollo` del catálogo: modelo y datos hechos, se arma y se prueba
+  con el kit; mechero y separación), **En diseño** y **Planeado**; lo listo sale arriba como siempre. Los valores del
+  catálogo no cambiaron (los usan DGEST, mapa y pruebas); solo el texto de la Biblioteca.
+- **Mes estimado** en las 9 siguientes de `docs/siguientes-piezas.md` (sección 0) que no esperan nada de la escuela:
+  ene 2027 vacunas, mechero y separación; feb prensa, clavo y cobre y calorímetro; mar prisma, qui-4 y qui-5.
+  **Sin mes** el calentador solar (espera las latas) y todo lo que va después de las 10 (depende de que Gato apruebe).
+  Bajo el título: «El mes es nuestra estimación; lo que espera un dato de la escuela va sin mes».
+- Dentro de cada materia, en cada estado, primero lo que tiene mes (el más cercano antes): las vacunas suben al primer
+  renglón de Biología y ya no quedan escondidas en «Ver las N más».
+- **Decisión sin Gato:** el ritmo (3 piezas por mes, contando vacaciones y la aprobación de Gato) es estimación mía.
+- Tope de peso del catálogo: 33 000 → 34 000 bytes (33 070). `escuela.html` ya no nombra a la DGEST (la prueba de la
+  DGEST exige que ninguna página la nombre). En verde: captura, dgest, mapa, clase, piloto, muestrario.

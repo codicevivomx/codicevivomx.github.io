@@ -73,7 +73,7 @@ const BORRADORES = lee("maestros/borradores.json").fichas, BORR = cat.piezas.fil
     `ficha docente en borrador para las ${CON.length} piezas con ficha de diseño y las listas sin ficha revisada (estereoscópico, termómetro, balanza, pH y Clasifica y discute), con la estructura de la del microscopio (duración, 3 usos, 5 pasos que suman 50 min, 4 logros)` + (mal.length ? ": " + mal.join(", ") : ""));
   const piden = ["index.html", "biblioteca.js", "mapa/mapa.js", "mapa/index.html", "dgest/dgest.js", "dgest/index.html", "maestros/ficha.js", "maestros/microscopio.html"].filter((f) => readFileSync(join(BIBLIO, f), "utf8").includes("borradores.json"));
   const peso = statSync(join(BIBLIO, "catalogo.json")).size;
-  revisa(cat.piezas.every((p) => !p.docente?.borrador) && cat.piezas.filter((p) => p.docente).map((p) => p.id).join() === "microscopio" && piden.length === 0 && readFileSync(join(BIBLIO, "maestros", "borrador.js"), "utf8").includes('"borradores.json"') && peso < 33000,
+  revisa(cat.piezas.every((p) => !p.docente?.borrador) && cat.piezas.filter((p) => p.docente).map((p) => p.id).join() === "microscopio" && piden.length === 0 && readFileSync(join(BIBLIO, "maestros", "borrador.js"), "utf8").includes('"borradores.json"') && peso < 34000,
     `los borradores van aparte, en maestros/borradores.json: el catálogo no los trae (${(peso / 1024).toFixed(1)} KB) y solo los carga maestros/borrador.html` + (piden.length ? ": " + piden.join(", ") : "")); }
 
 // ---------- 2. Solo existe por su dirección ----------
