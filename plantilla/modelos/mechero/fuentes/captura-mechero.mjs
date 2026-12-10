@@ -1,0 +1,353 @@
+// captura-mechero.mjs — Prueba la página del mechero de Bunsen en Chrome sin ventana (CDP, sin dependencias; Node ≥ 22), como
+// captura-termometro.mjs: celular vertical (412 × 915, táctil) y compu (1280 × 720); Guíame a 360/390/412 con DPR 3.
+//     node plantilla/modelos/mechero/fuentes/captura-mechero.mjs [carpeta de salida]
+//     (por defecto %TEMP%\carril-C\mechero-capturas)
+// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | sonda | errores | guia | conocer | prueba | extras
+// Revisa: copias idénticas, arranque sin errores, toques reales en el 3D (prepararse, manguera, cerillo y arrastre a la
+// boca, palanca, collarín, alambre), el alambre en la flama (cono, punto caliente, hollín), cada error con su consecuencia y
+// su conteo, Guíame completa con el archivo de datos y el revisor de blindaje, Conocer, Ponte a prueba con los 4 retos y
+// la evidencia.
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { COPIAS } from "./copiar-a-la-pagina.mjs";
+import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
+
+const AQUI = dirname(fileURLToPath(import.meta.url));
+const SITIO = join(AQUI, "..", "..", "..", "interactivos");
+const PUERTO = +(process.env.PUERTO || 8003);
+const SALIDA = process.argv[2] || join(tmpdir(), "carril-C", "mechero-capturas");
+const SOLO = (process.env.SOLO || "").split(",").filter(Boolean);
+const va = (g) => !SOLO.length || SOLO.includes(g);
+mkdirSync(SALIDA, { recursive: true });
+const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".mp3": "audio/mpeg" };
+const srv = createServer((q, r) => {
+  const f = join(SITIO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
+  readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
+}).listen(PUERTO);
+setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1500000);
+
+const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
+  `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
+const w = (ms) => new Promise((r) => setTimeout(r, ms));
+let ws;
+for (let i = 0; i < 40 && !ws; i++) {
+  try { const l = await (await fetch(`http://127.0.0.1:${PUERTO + 1336}/json`)).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {}
+  await w(250);
+}
+if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener("open", r));
+let id = 0; const pend = new Map(); const consola = [];
+ws.addEventListener("message", (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") consola.push("ERROR " + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
+  if (m.method === "Runtime.consoleAPICalled" && m.params.type !== "log") consola.push(m.params.type + ": " + m.params.args.map((a) => a.value ?? a.description).join(" "));
+  if (m.method === "Network.loadingFailed" && !m.params.canceled) consola.push("RED " + m.params.errorText);
+});
+const cdp = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const evalua = async (expr) => {
+  const r = (await cdp("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true })).result;
+  if (r.exceptionDetails) throw new Error(expr.slice(0, 80) + " → " + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
+  return r.result.value;
+};
+await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Network.enable");
+await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "try { localStorage.clear(); } catch {}" });
+
+let MOVIL = true, VP = { w: 412, h: 915 };
+async function foto(archivo) {
+  const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: 0.5 } });
+  writeFileSync(join(SALIDA, archivo.replace(/\.png$/, ".webp")), Buffer.from(r.result.data, "base64"));
+  console.log("captura", archivo.replace(/\.png$/, ".webp"));
+}
+async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 2.625 : 1) {
+  MOVIL = movil; VP = { w: ancho, h: alto };
+  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
+  await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/mechero/index.html${consulta}` });
+  for (let i = 0; i < 80; i++) { if (await evalua("!!window.__mechero && (__mechero.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
+  await w(1500);
+}
+const cel = () => abrir(412, 915, true);
+async function puntero(tipo, x, y) {
+  if (MOVIL) await cdp("Input.dispatchTouchEvent", { type: { abajo: "touchStart", mover: "touchMove", arriba: "touchEnd" }[tipo], touchPoints: tipo === "arriba" ? [] : [{ x, y }] });
+  else await cdp("Input.dispatchMouseEvent", { type: { abajo: "mousePressed", mover: "mouseMoved", arriba: "mouseReleased" }[tipo], x, y, button: "left", buttons: tipo === "arriba" ? 0 : 1, clickCount: 1 });
+}
+async function toque(x, y) { await puntero("abajo", x, y); await w(60); await puntero("arriba", x, y); await w(500); }
+async function arrastrar(x, y, dx, dy, pasos = 12) {
+  await puntero("abajo", x, y);
+  for (let k = 1; k <= pasos; k++) { await puntero("mover", x + (dx * k) / pasos, y + (dy * k) / pasos); await w(30); }
+  await puntero("arriba", x + dx, y + dy); await w(700);
+}
+const M = (expr) => evalua(`JSON.stringify(__mechero.${expr})`).then((t) => (t === undefined ? undefined : JSON.parse(t)));
+const E = (campo) => M(`E.${campo}`);
+const errores = async (e) => (await M("sesion()")).errores[e] || 0;
+async function hastaQue(f, ms = 8000) { for (let t = 0; t < ms; t += 100) { if (await f()) return true; await w(100); } return false; }
+const res = [];
+const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok, ...extra }); console.log(ok ? "ok " : "FALLA", prueba, Object.keys(extra).length ? JSON.stringify(extra) : ""); };
+const vista = async (n) => { await evalua(`__mechero.irA("${n}", true)`); await w(900); };
+const aviso = () => evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent");
+const reinicia = async (o = {}) => { await evalua(`(__mechero.empezarDe(${JSON.stringify(o)}), __mechero.cambio(), true)`); await w(300); };
+const LISTO = { listo_cabello: true, listo_bata: true, listo_lentes: true, listo_mesa: true, manguera_revisada: true };
+const P = (que) => M(`pantalla("${que}")`);
+// prepararse con la tarjeta (como el alumno)
+async function prepararse() {
+  await evalua("document.getElementById('preparar').open = true"); await w(250);
+  for (const b of ["listo_cabello", "listo_bata", "listo_lentes", "listo_mesa"]) {
+    if (await E(b)) continue;                       // ya marcada: no se desmarca
+    const r = JSON.parse(await evalua(`JSON.stringify(document.querySelector('[data-listo="${b}"]').getBoundingClientRect())`));
+    await toque(r.x + r.width / 2, r.y + r.height / 2);
+  }
+  await w(700);
+}
+// encender con la mano: raspar, arrastrar el cerillo a la boca, abrir la palanca
+async function encender() {
+  const c = await P("caja"); await toque(c.x, c.y); await w(800);
+  const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16);
+  const l = await P("palanca"); await toque(l.x, l.y);
+  return hastaQue(() => E("encendido"), 4000);
+}
+// el alambre a cierta altura (mm sobre la boca), arrastrando las pinzas arriba o abajo
+async function alambreA(mm) {
+  for (let i = 0; i < 4; i++) {
+    const d = mm - (await E("sonda_mm")); if (Math.abs(d) <= 3) return true;
+    const s = await P("sonda"), k = await M("pxPorMm()");
+    await arrastrar(s.x, s.y, 0, -Math.max(-260, Math.min(260, d * k)), 14);
+  }
+  return Math.abs(mm - (await E("sonda_mm"))) <= 3;
+}
+
+// ---------------------------------------------------------------- copias
+{
+  const igual = (a, b) => { try { return readFileSync(a).equals(readFileSync(b)); } catch { return false; } };
+  const malas = COPIAS.filter(([de, , a]) => !igual(de, a)).map(([, a]) => a);
+  anota("la página trae copias idénticas de mechero.json, mechero.glb y la portada", malas.length === 0, { malas });
+}
+
+// ---------------------------------------------------------------- portada y arranque
+if (va("arranque")) {
+  await abrir(412, 915, true, "");
+  await foto("cel-portada.png");
+  await evalua("document.getElementById('empezar').click()");
+  await hastaQue(() => evalua("__mechero.listo()"), 30000); await w(2000);
+  anota("arranca desde la portada", await evalua("__mechero.listo() && document.getElementById('cargando').hidden"));
+  anota("el kit entiende todo el archivo de datos", (await M("L.faltan")).length === 0 && (await M("L.sinEntender")).length === 0, { faltan: await M("L.faltan"), sinEntender: await M("L.sinEntender") });
+  anota("estado inicial: apagado, llave y collarín cerrados, cerillo en su caja, sin prepararse", (await E("tipo_de_flama")) === "apagada" && (await E("llave")) === 0 && (await E("collarin")) === 0 && (await E("cerillo")) === "guardado" && !(await M("estado().persona_lista")));
+  anota("la vista 3D no está vacía", !(await M("sonda3d()"))?.plano);
+  anota("sin botones sueltos: los controles del mechero están solo en «Controles alternativos»", await evalua("!document.getElementById('alternativos').open && ['a-cerillo','a-gas','a-aire','a-manguera'].every((i) => document.getElementById(i).closest('details#alternativos'))"));
+  await foto("cel-inicio.png");
+}
+
+// ---------------------------------------------------------------- toques reales en el 3D
+if (va("toques")) {
+  await cel();
+  await prepararse();
+  anota("Prepárate: cuatro toques en la tarjeta (cabello, bata, lentes, mesa) → 4 de 4", (await M("estado().persona_lista")) && (await E("listo_mesa")) && /4 de 4/.test(await evalua("document.getElementById('preparar-n').textContent")));
+  const m = await P("manguera"); await toque(m.x, m.y);
+  anota("tocar la manguera la revisa", await E("manguera_revisada"), { bajo: await M(`bajo(${m.x}, ${m.y})`) });
+  await w(1800); await vista("completa");
+  const c = await P("caja"); await toque(c.x, c.y);
+  anota("tocar la caja raspa un cerillo (encendido en la mano)", (await E("cerillo")) === "encendido_lejos");
+  await w(700);
+  const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16);
+  anota("arrastrar el cerillo a la boca del tubo lo deja ahí", (await E("cerillo")) === "encendido_en_la_boca");
+  const l = await P("palanca"); await toque(l.x, l.y);
+  anota("tocar la palanca abre el gas y prende: flama amarilla (collarín cerrado)", await hastaQue(async () => (await E("tipo_de_flama")) === "luminosa", 4000), { t: await E("tipo_de_flama") });
+  anota("encendido con el cerillo primero: casi sin gas suelto y sin llamarada", (await errores("gas_antes")) === 0);
+  await foto("cel-amarilla.png");
+  const a = await P("collarin"), cam0 = await M("cam()"); await arrastrar(a.x, a.y, 100, 0);
+  anota("arrastrar el collarín de lado abre el aire: flama azul", await hastaQue(async () => (await E("tipo_de_flama")) === "azul", 3000), { collarin: await E("collarin") });
+  anota("con el dedo en un control la cámara no gira", JSON.stringify(await M("cam()")) === JSON.stringify(cam0));
+  await vista("flama"); await foto("cel-azul.png"); await vista("completa");
+  const l2 = await P("palanca"); await toque(l2.x, l2.y);
+  anota("tocar la palanca otra vez cierra el gas: se apaga", await hastaQue(async () => (await E("tipo_de_flama")) === "apagada", 3000));
+}
+
+// ---------------------------------------------------------------- el alambre en la flama
+if (va("sonda")) {
+  await cel(); await reinicia({ ...LISTO, llave: 90, collarin: 50, encendido: true });
+  await w(800);
+  anota("el alambre empieza arriba, fuera de la flama", (await E("sonda_mm")) >= 160 && (await E("sonda_c")) < 60);
+  anota("arrastrar las pinzas baja el alambre a la punta del cono", await alambreA(30), { mm: await E("sonda_mm") });
+  const rojo = await hastaQue(() => E("alambre_rojo"), 8000);
+  anota("en el punto más caliente se pone al rojo (> 900 °C)", rojo && (await E("en_punto_caliente")), { c: await E("sonda_c") });
+  await vista("flama"); await foto("cel-alambre-rojo.png"); await vista("completa");
+  await alambreA(6);
+  anota("dentro del cono azul: casi no se calienta y se cuenta", await hastaQue(async () => (await errores("dentro_del_cono")) === 1, 5000) && /cono/.test(await aviso()), { c: await E("sonda_c"), aviso: await aviso() });
+  await alambreA(170);
+  // flama amarilla: el alambre se tizna
+  await reinicia({ ...LISTO, llave: 90, collarin: 0, encendido: true }); await w(400);
+  await alambreA(60);
+  anota("con la flama amarilla se tizna de hollín y se cuenta", await hastaQue(async () => (await errores("calentar_con_amarilla")) === 1, 5000) && (await E("hollin")), { aviso: await aviso() });
+  await foto("cel-hollin.png");
+  await evalua("document.getElementById('alternativos').open = true"); await w(200);
+  const h0 = await E("sonda_mm"); await evalua("document.getElementById('a-subir').click()"); await w(150);
+  anota("▲ de «Controles alternativos» sube el alambre 5 mm", (await E("sonda_mm")) === h0 + 5);
+}
+
+// ---------------------------------------------------------------- errores con consecuencia
+if (va("errores")) {
+  await cel(); await reinicia({});
+  const c = await P("caja"); await toque(c.x, c.y);
+  anota("raspar sin prepararse: se chamusca, no prende el cerillo y se cuenta", (await errores("sin_proteccion")) === 1 && (await E("cerillo")) === "guardado" && /Prepárate/.test(await aviso()), { aviso: await aviso() });
+  await reinicia(LISTO);
+  await evalua("__mechero.mq().gas(90)");
+  await hastaQue(async () => (await E("gas_suelto_s")) > 3.4, 8000);
+  anota("gas abierto sin flama: se oye y se avisa", /gas/.test(await aviso()));
+  await evalua("__mechero.rasparCerillo()"); await w(300); await evalua("__mechero.mq().acercarCerillo()");
+  anota("cerillo después del gas: llamarada y se cuenta", await hastaQue(async () => (await errores("gas_antes")) === 1, 3000));
+  await foto("cel-llamarada.png");
+  await reinicia(LISTO);
+  await evalua("__mechero.rasparCerillo()");
+  anota("cerillo que se consume en los dedos: se cuenta", await hastaQue(async () => (await errores("cerillo_consumido")) === 1, 25000));
+  await reinicia({ ...LISTO, llave: 20, collarin: 0, encendido: true }); await w(300);
+  await evalua("__mechero.mq().aire(90)");
+  anota("mucho aire con poco gas: la flama se cala y se cuenta", await hastaQue(async () => (await errores("calada")) === 1, 3000));
+  await reinicia({ ...LISTO, llave: 90, collarin: 0, encendido: true }); await w(300);
+  await evalua("__mechero.mq().aire(90)");
+  anota("mucho aire con mucho gas: sopla, se apaga y se cuenta", await hastaQue(async () => (await errores("sopla")) === 1, 6000));
+  await reinicia({ ...LISTO, llave: 90, collarin: 50, encendido: true, tubo_caliente: true }); await w(300);
+  const a = await P("collarin"); await toque(a.x, a.y);
+  anota("tocar el collarín caliente: quema y se cuenta", (await errores("tocar_caliente")) === 1 && /Quema/.test(await aviso()));
+  await reinicia({ ...LISTO, llave: 90, collarin: 50, encendido: true }); await w(300);
+  await cdp("Emulation.setFocusEmulationEnabled", { enabled: false });
+  await evalua("Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; true");
+  anota("salir de la página con el mechero encendido: «nunca solo» y se cuenta", await hastaQue(async () => (await errores("solo")) === 1, 2000) && /solo/.test(await aviso()));
+  // manguera agrietada (reto «algo anda mal»)
+  await reinicia({ ...LISTO, manguera_revisada: false, manguera_agrietada: true }); await vista("completa");
+  const m = await P("manguera"); await toque(m.x, m.y);
+  anota("revisar la manguera agrietada: se ve la grieta y se avisa", (await E("manguera_revisada")) && (await E("manguera_agrietada")) && /agrietada/.test(await aviso()));
+  await w(1800); await vista("completa");
+  const m2 = await P("manguera"); await toque(m2.x, m2.y);
+  anota("tocarla otra vez la cambia por una buena", !(await E("manguera_agrietada")));
+}
+
+// ---------------------------------------------------------------- Guíame a 360/390/412 con DPR 3 y el revisor
+if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
+  const R = crearRevisor({ cdp, evalua, gancho: "__mechero", campos: [] });
+  const anotaG = (t, ok, x) => anota(`${t} [${AN} × ${AL} @3]`, ok, x), fotoG = AN === 412 ? foto : (a) => foto(a.replace(/^cel-/, `cel${AN}-`));
+  await abrir(AN, AL, true, undefined, 3);
+  await evalua("__mechero.abrirGuia(true)"); await w(1200);
+  const paso = () => M("guia()");
+  anotaG("Guíame arranca apagado y sin prepararse", (await paso()).id === "listo" && !(await E("listo_bata")), await paso());
+  await fotoG("cel-guiame-1.png");
+  const esperar = async (idSig, ms = 8000) => { let p = await paso(); for (let t = 0; t < ms && p.id !== idSig; t += 100) { await w(100); p = await paso(); } return p.id === idSig; };
+  const acciones = [
+    ["listo", "manguera", async () => { anotaG("Guíame abre y resalta «Prepárate»", await evalua("document.getElementById('preparar').open && document.getElementById('preparar').classList.contains('guiada')")); await prepararse(); }],
+    // «aire» (collarín cerrado antes de encender) ya se cumple: se marca solo y sigue «cerillo»
+    ["manguera", "cerillo", async () => { const m = await P("manguera"); await toque(m.x, m.y); await w(1800); await vista("completa"); await fotoG("cel-guiame-manguera.png"); }],
+    ["cerillo", "gas", async () => { const c = await P("caja"); await toque(c.x, c.y); await w(800); const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16); await fotoG("cel-guiame-cerillo.png"); }],
+    ["gas", "azul", async () => { const l = await P("palanca"); await toque(l.x, l.y); await w(900); await fotoG("cel-guiame-gas.png"); }],
+    ["azul", "caliente", async () => { const a = await P("collarin"); await arrastrar(a.x, a.y, 100, 0); await w(400); await fotoG("cel-guiame-azul.png"); }],
+    ["caliente", "apagar", async () => { await alambreA(30); await hastaQue(() => E("alambre_rojo"), 6000); await fotoG("cel-guiame-caliente.png"); }],
+    ["apagar", "enfriar", async () => { await alambreA(170); const l = await P("palanca"); await toque(l.x, l.y); await w(900); }],
+    ["enfriar", null, async () => { await hastaQue(async () => !(await E("tubo_caliente")), 20000); const a = await P("collarin"); await arrastrar(a.x, a.y, -200, 0); await w(600); }],
+  ];
+  let todo = true;
+  for (const [de, a, f] of acciones) {
+    const antes = await paso();
+    if (antes.id !== de) { todo = false; anotaG(`Guíame: debía estar en «${de}»`, false, antes); break; }
+    if (de === "gas") anotaG("Guíame resalta el control del paso (la llave del gas)", antes.control === "gas", antes);
+    await w(700);
+    await f();
+    const ok = a ? await esperar(a, 9000) : await hastaQue(async () => (await paso()).paso === (await paso()).de, 9000);
+    await R.revisar(`paso «${de}»`);
+    if (!ok) { todo = false; anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), e: await M("estado()") }); break; }
+  }
+  const n = await M("L.guiame.length");
+  anotaG(`Guíame completa con el archivo de datos (${n} de ${n})`, todo && (await paso()).paso === n, await paso());
+  anotaG("pasos contados en la evidencia, sin errores", (await M("sesion()")).pasos === n && Object.values((await M("sesion()")).errores).every((v) => !v), { s: await M("sesion()") });
+  await fotoG("cel-guiame-listo.png");
+  const r = R.resumen();
+  anota(`blindaje ${AN} × ${AL} @3: en todo el Guíame la vista 3D no queda vacía y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 8, r);
+}
+
+// ---------------------------------------------------------------- Conocer
+if (va("conocer")) {
+  await cel();
+  await evalua("document.getElementById('b-conocer').click()"); await w(400);
+  await evalua("document.getElementById('b-recorrido').click()"); await w(1400);
+  anota("recorrido de Conocer: ficha de la primera parte", !(await evalua("document.getElementById('ficha').hidden")) && (await M("seleccion()")) !== null, { sel: await M("seleccion()") });
+  await foto("cel-conocer.png");
+  const nf = await M("fichas()");
+  for (let k = 1; k < nf; k++) { await evalua("document.getElementById('rec-sig').click()"); await w(250); }
+  anota(`el recorrido llega a la última parte (${nf})`, (await evalua("document.getElementById('rec-num').textContent")) === `${nf} de ${nf}`);
+  await evalua("document.getElementById('ficha-cerrar').click()"); await w(400);
+}
+
+// ---------------------------------------------------------------- Ponte a prueba y retos
+if (va("prueba")) {
+  await cel();
+  await evalua("document.getElementById('b-prueba').click()"); await w(400);
+  const preguntas = await M("L.preguntas.length");
+  for (let k = 0; k < preguntas; k++) {
+    await evalua(`(() => { const q = __mechero.L.preguntas.find((p) => document.getElementById("prueba-cuerpo").textContent.includes(p[0]));
+      [...document.querySelectorAll("#prueba-cuerpo .prueba-op")].find((b) => +b.dataset.k === q[2]).click(); })()`); await w(250);
+    await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Siguiente|Ver resultado/.test(b.textContent))?.click()"); await w(250);
+  }
+  const ex = (await M("sesion()")).examenes.at(-1);
+  anota(`examen: todas bien (${preguntas} de secundaria)`, ex && ex.bien === preguntas && ex.de === preguntas, { ex });
+  await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Reto práctico/.test(b.textContent))?.click()"); await w(300);
+  await foto("cel-reto-texto.png");
+  const empezar = async () => { await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Empezar reto|Repetir reto/.test(b.textContent))?.click()"); await w(900); };
+  const logrados = async () => (await M("sesion()")).retos.filter((r) => r.ok).length;
+  const siguiente = async () => { await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Siguiente reto/.test(b.textContent))?.click()"); await w(400); };
+  // 1 · encender
+  await empezar();
+  anota("reto «encender» activo: todo apagado", (await M("reto()")) === "encender" && (await E("tipo_de_flama")) === "apagada");
+  await prepararse(); await encender();
+  const a = await P("collarin"); await arrastrar(a.x, a.y, 100, 0);
+  anota("reto «encender»: prepararse, encender y 5 s de flama azul → logrado", await hastaQue(async () => (await logrados()) === 1, 10000), { r: (await M("sesion()")).retos });
+  await foto("cel-reto-logrado.png");
+  // 2 · algo anda mal
+  await siguiente();
+  anota("el siguiente reto es «algo_anda_mal»", (await M("reto()")) === "algo_anda_mal");
+  await empezar();
+  anota("reto «algo anda mal»: manguera agrietada, collarín abierto y sin cabello ni mesa", (await E("manguera_agrietada")) && (await E("collarin")) === 90 && !(await E("listo_cabello")));
+  await vista("completa");
+  const m = await P("manguera"); await toque(m.x, m.y); await w(1800); await vista("completa");
+  const m2 = await P("manguera"); await toque(m2.x, m2.y);
+  const c = await P("collarin"); await arrastrar(c.x, c.y, -200, 0);
+  await prepararse();
+  anota("reto «algo anda mal»: cambiar la manguera, cerrar el collarín y prepararse → logrado", await hastaQue(async () => (await logrados()) === 2, 6000), { e: await M("estado()") });
+  // 3 · punto caliente
+  await siguiente(); await empezar();
+  anota("reto «punto caliente» activo: flama azul encendida", (await M("reto()")) === "punto_caliente" && (await E("tipo_de_flama")) === "azul");
+  await alambreA(30);
+  anota("reto «punto caliente»: el alambre al rojo en la punta del cono → logrado", await hastaQue(async () => (await logrados()) === 3, 10000));
+  // 4 · apagar bien
+  await siguiente(); await empezar();
+  await alambreA(170);
+  const l = await P("palanca"); await toque(l.x, l.y); await w(900);
+  const c2 = await P("collarin");
+  if (!(await E("tubo_caliente"))) await arrastrar(c2.x, c2.y, -200, 0);
+  anota("reto «apagar bien»: cerrar la llave y luego el collarín → logrado", await hastaQue(async () => (await logrados()) === 4, 6000), { e: await M("estado()") });
+  await evalua("__mechero.prueba().abrir(false)"); await evalua("__mechero.abrirResumen(true)"); await w(400);
+  await foto("cel-resumen.png");
+  const txt = await evalua("document.getElementById('resumen-lista').textContent");
+  anota("resumen con los errores de esta página y los encendidos", /Encendidos/.test(txt) && /cerillo primero/.test(txt), { txt: txt.slice(0, 500) });
+}
+
+// ---------------------------------------------------------------- compu: mouse
+if (va("extras")) {
+  await abrir(1280, 720, false);
+  await vista("completa");
+  await reinicia(LISTO);
+  const c = await P("caja"); await toque(c.x, c.y);
+  anota("compu: con el mouse se raspa el cerillo", (await E("cerillo")) === "encendido_lejos");
+  await evalua("document.getElementById('alternativos').open = true"); await w(200);
+  await evalua("document.getElementById('a-acercar').click(); document.getElementById('a-gas').click()");
+  anota("compu: «Llevarlo a la boca» y «Gas: abrir» de Controles alternativos prenden el mechero", await hastaQue(() => E("encendido"), 3000));
+  await evalua("document.getElementById('a-aire').click()");
+  anota("compu: «Aire: abrir» da flama azul", await hastaQue(async () => (await E("tipo_de_flama")) === "azul", 3000));
+  await evalua("__mechero.abrirGuia(true)"); await w(1400);
+  await foto("pc-guiame.png");
+}
+
+anota("sin errores en la consola", !consola.length && !(await evalua("(window.__errores || []).length")), { consola: consola.slice(0, 8), pagina: await evalua("JSON.stringify(window.__errores || [])") });
+const malos = res.filter((r) => !r.ok);
+writeFileSync(join(SALIDA, "resultado.json"), JSON.stringify({ fecha: new Date().toISOString(), ok: res.length - malos.length, fallas: malos.length, res }, null, 2));
+console.log(`\n${res.length - malos.length} ok, ${malos.length} fallas`);
+ch.kill(); srv.close(); process.exit(malos.length ? 1 : 0);

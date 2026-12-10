@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Las vacunas · demo · Códice Vivo</title>
+<meta name="description" content="Compara una bacteria con un virus, intenta verlos al microscopio, suelta un brote en el patio de la escuela, cambia cuántos están vacunados y pesa riesgos y beneficios de la vacuna con datos oficiales.">
+<!-- carcasa común (kit): estilos y tema; luego lo propio de la actividad -->
+<link rel="stylesheet" href="../kit/demo.css">
+<link rel="stylesheet" href="../kit/tema.css">
+<link rel="stylesheet" href="vacunas.css">
+<script src="../kit/arranque.js"></script>
+<script src="../kit/tema.js"></script>
+<link rel="modulepreload" href="vacunas.js">
+<link rel="modulepreload" href="brote.js">
+<link rel="modulepreload" href="../kit/sonido.js">
+<link rel="modulepreload" href="../kit/bienvenida.js">
+<link rel="modulepreload" href="../kit/datos.js">
+<link rel="modulepreload" href="../kit/condicion.js">
+<link rel="modulepreload" href="../kit/guiame.js">
+<link rel="modulepreload" href="../kit/prueba.js">
+<link rel="modulepreload" href="../kit/evidencia.js">
+<link rel="modulepreload" href="../kit/respuesta.js">
+<link rel="modulepreload" href="../kit/visor-mosaico.js">
+<link rel="modulepreload" href="../kit/mosaico.js">
+</head>
+<body class="vacunas">
+<main id="app">
+
+  <!-- Portada fija: la actividad carga al tocar «Empezar» -->
+  <section id="portada" class="portada">
+    <img src="portada.webp" alt="El patio de la escuela visto desde arriba: puntos de personas, algunas enfermas en coral, otras vacunadas con un escudo, y un bebé en brazos" width="720" height="900">
+    <div class="portada-texto">
+      <p class="sobre">Códice Vivo · demo · Biología 1.°</p>
+      <h1>Las vacunas</h1>
+      <p>¿Bacteria o virus? ¿Por qué un brote se propaga tan rápido? Suelta uno en el patio, cambia cuántos están vacunados y descubre cómo se protege a quien no puede vacunarse.</p>
+      <button id="empezar" class="boton principal" type="button">Empezar</button>
+      <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+    </div>
+  </section>
+
+  <section id="escena" class="escena" hidden>
+    <header class="barra">
+      <h1>Las vacunas</h1>
+      <p id="estado" class="estado" aria-live="polite">Agentes</p>
+      <div class="barra-fila">
+        <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+      </div>
+    </header>
+    <nav id="vistas" class="vistas" aria-label="Partes de la actividad">
+      <button type="button" data-vista="agentes" aria-pressed="true">Agentes</button>
+      <button type="button" data-vista="brote">Brote</button>
+      <button type="button" data-vista="balanza">Balanza</button>
+    </nav>
+
+    <div id="mesa" class="mesa">
+      <!-- 1 · agentes: bacteria y virus, y el microscopio -->
+      <section id="v-agentes" class="vista-mesa" aria-label="Bacteria y virus">
+        <p class="mesa-nota">Toca cada tarjeta para compararlas; luego intenta verlas con el microscopio.</p>
+        <div class="agentes">
+          <button id="f-bacteria" class="agente" type="button" data-agente="bacteria" aria-expanded="false">
+            <svg viewBox="0 0 120 70" aria-hidden="true"><rect class="ag-pared" x="8" y="14" width="104" height="42" rx="21"/><rect class="ag-memb" x="13" y="19" width="94" height="32" rx="16"/>
+              <path class="ag-adn" d="M40 35c6-10 12 10 18 0s12 10 18 0 10 8 14 0"/><g class="ag-ribo"><circle cx="28" cy="28" r="2.2"/><circle cx="33" cy="44" r="2.2"/><circle cx="92" cy="27" r="2.2"/><circle cx="96" cy="43" r="2.2"/><circle cx="62" cy="46" r="2.2"/></g></svg>
+            <b>Bacteria</b><span class="agente-mas">Tocar para ver</span>
+          </button>
+          <button id="f-virus" class="agente" type="button" data-agente="virus" aria-expanded="false">
+            <svg viewBox="0 0 120 70" aria-hidden="true"><circle class="ag-env" cx="60" cy="35" r="24"/><circle class="ag-caps" cx="60" cy="35" r="17"/><path class="ag-adn" d="M50 35c3-6 6 6 10 0s6 6 10 0"/>
+              <g class="ag-espinas"><path d="M60 11v-6M60 59v6M36 35h-6M84 35h6M43 18l-4-4M77 18l4-4M43 52l-4 4M77 52l4 4"/></g></svg>
+            <b>Virus</b><span class="agente-mas">Tocar para ver</span>
+          </button>
+        </div>
+        <div id="ficha-agente" class="ficha-agente" hidden aria-live="polite"></div>
+        <section class="micro" aria-label="Microscopio">
+          <h3>Al microscopio</h3>
+          <div class="micro-botones">
+            <button id="b-ver-bacteria" class="boton" type="button">Mirar la laminilla de yogur</button>
+            <button id="b-ver-virus" class="boton" type="button">Buscar el virus del sarampión</button>
+          </div>
+          <div id="micro-visor" class="foto-marco micro-visor" hidden><canvas id="micro-lienzo" role="img" aria-label="Foto real por el microscopio"></canvas></div>
+          <div id="micro-zoom" class="foto-zoom" role="group" aria-label="Acercar la foto" hidden>
+            <button id="micro-menos" type="button" aria-label="Alejar la foto">−</button><span id="micro-nivel" aria-live="polite">Completa</span><button id="micro-mas" type="button" aria-label="Acercar la foto">+</button>
+          </div>
+          <canvas id="micro-vacio" class="micro-vacio" width="600" height="600" hidden role="img" aria-label="Campo del microscopio con células de la boca y ningún virus a la vista"></canvas>
+          <p id="micro-pie" class="foto-credito"></p>
+        </section>
+      </section>
+
+      <!-- 2 · brote: el patio, la vacunación y la predicción -->
+      <section id="v-brote" class="vista-mesa" hidden aria-label="Brote en el patio">
+        <p class="modelo-aviso">Modelo simplificado: no es una predicción real.</p>
+        <div class="patio-marco">
+          <canvas id="patio" class="patio" width="720" height="520" role="img" aria-label="El patio visto desde arriba con 150 personas"></canvas>
+          <p id="patio-cuenta" class="patio-cuenta" aria-live="polite"></p>
+        </div>
+        <ul class="leyenda" aria-label="Qué es cada figura">
+          <li><i class="ley ley-s"></i>Puede contagiarse</li>
+          <li><i class="ley ley-e"></i>Enfermo</li>
+          <li><i class="ley ley-r"></i>Ya se curó</li>
+          <li><i class="ley ley-v"></i>Vacunado</li>
+          <li><i class="ley ley-b"></i>Bebé (no puede vacunarse)</li>
+        </ul>
+        <label class="vac-control" for="vac">
+          <span>Vacunados: <b id="vac-txt">0 %</b></span>
+          <input id="vac" type="range" min="0" max="100" step="10" value="0">
+        </label>
+        <fieldset id="predecir" class="predecir">
+          <legend>Antes de soltarlo, ¿cuántos del patio se enfermarán?</legend>
+          <div class="predecir-ops">
+            <button type="button" class="boton" data-pred="pocos" aria-pressed="false">Pocos</button>
+            <button type="button" class="boton" data-pred="mitad" aria-pressed="false">Como la mitad</button>
+            <button type="button" class="boton" data-pred="casi_todos" aria-pressed="false">Casi todos</button>
+          </div>
+        </fieldset>
+        <div class="brote-botones">
+          <button id="b-soltar" class="boton principal" type="button" disabled>Soltar el brote</button>
+          <button id="b-antibiotico" class="boton" type="button">Dar antibiótico a los enfermos</button>
+        </div>
+        <div id="por-que" class="por-que" hidden></div>
+        <table id="corridas" class="corridas">
+          <caption>Tus corridas</caption>
+          <thead><tr><th scope="col">#</th><th scope="col">Vacunados</th><th scope="col">Se enfermó</th><th scope="col">Bebés</th><th scope="col">Predijiste</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- 3 · balanza de decisión -->
+      <section id="v-balanza" class="vista-mesa" hidden aria-label="Balanza de riesgos y beneficios">
+        <p class="mesa-nota">La vacuna triple viral (SRP). Toca una tarjeta y luego el platillo que le toca.</p>
+        <div class="balanza-dibujo">
+          <svg id="balanza-svg" viewBox="0 0 320 120" aria-hidden="true">
+            <path class="bz-poste" d="M160 112V28M128 114h64"/><g id="bz-brazo"><path class="bz-brazo" d="M60 28h200"/><path class="bz-hilo" d="M60 28l-28 46M60 28l28 46M260 28l-28 46M260 28l28 46"/>
+              <path class="bz-plato" d="M24 74h72M224 74h72"/></g><circle class="bz-eje" cx="160" cy="28" r="5"/></svg>
+          <div class="platillos">
+            <button id="p-beneficio" class="platillo" type="button" data-lado="beneficio"><b>Beneficios</b><span class="platillo-n">0</span></button>
+            <button id="p-riesgo" class="platillo" type="button" data-lado="riesgo"><b>Riesgos</b><span class="platillo-n">0</span></button>
+          </div>
+        </div>
+        <div id="tarjetas" class="tarjetas" aria-label="Tarjetas por poner"></div>
+        <div id="puestas" class="puestas"></div>
+        <label class="conclusion" for="conclusion">
+          <span>Tu conclusión (no se guarda ni se envía)</span>
+          <textarea id="conclusion" rows="3" maxlength="600" placeholder="Con lo que viste y las fuentes: ¿vale la pena vacunarse? ¿por qué?"></textarea>
+        </label>
+        <button id="b-concluir" class="boton principal" type="button" disabled>Anotar mi conclusión</button>
+        <p id="fuentes" class="foto-credito"></p>
+      </section>
+    </div>
+
+    <p id="aviso" class="aviso" hidden role="alert"><span id="aviso-texto"></span><button id="aviso-cerrar" class="aviso-x" type="button" aria-label="Cerrar el aviso">×</button></p>
+    <section id="pasos" class="pasos" hidden aria-live="polite" aria-label="Guía paso a paso">
+      <p id="paso-num" class="paso-num">Paso 1 de 11</p>
+      <p id="paso-texto" class="paso-texto"></p>
+      <p id="paso-nota" class="paso-nota" role="alert"></p>
+      <div id="paso-acciones" class="paso-acciones" hidden></div>
+      <button id="pasos-barra" class="pasos-barra" type="button" aria-expanded="false" aria-controls="pasos-lista" aria-label="Ver los pasos">
+        <span class="pasos-riel"><span id="pasos-relleno" class="pasos-relleno"></span></span><span id="pasos-barra-txt" class="pasos-barra-txt">1/11</span>
+      </button>
+      <ol id="pasos-lista" class="pasos-lista"></ol>
+      <button id="pasos-min" class="pasos-min" type="button" aria-label="Minimizar la guía">–</button>
+      <button id="pasos-cerrar" class="cerrar" type="button" aria-label="Cerrar la guía">×</button>
+      <button id="pasos-pastilla" class="pasos-pastilla" type="button" aria-label="Abrir la guía">Paso 1</button>
+    </section>
+    <nav class="acciones" aria-label="Acciones">
+      <button id="b-guia" class="boton" type="button" aria-pressed="false">Guíame</button>
+      <button id="b-resumen" class="boton" type="button" aria-haspopup="dialog">Resumen</button>
+      <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto">Ponte a prueba</button>
+      <button id="b-principal" class="boton principal" type="button">Ir al Brote</button>
+    </nav>
+  </section>
+
+  <section id="prueba" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="prueba-titulo">
+    <div class="cajon-panel prueba-panel">
+      <h2 id="prueba-titulo">Ponte a prueba</h2>
+      <div id="prueba-cuerpo" class="prueba-cuerpo" aria-live="polite"></div>
+      <button id="prueba-cerrar" class="cerrar" type="button" aria-label="Cerrar Ponte a prueba">×</button>
+    </div>
+  </section>
+  <p id="reto-reloj" class="reto-reloj" hidden role="timer" aria-live="off">Reto · 7:00</p>
+
+  <section id="resumen" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="resumen-titulo">
+    <div class="cajon-panel">
+      <h2 id="resumen-titulo">Resumen de la sesión</h2>
+      <dl id="resumen-lista" class="resumen-lista"></dl>
+      <p class="cajon-nota">Se guarda solo en este dispositivo, sin nombre ni datos personales. La hipótesis y la conclusión no se guardan.</p>
+      <div class="prueba-botones">
+        <button id="resumen-nueva" class="boton" type="button">Nueva sesión (borrar)</button>
+        <button id="resumen-ok" class="boton principal" type="button">Cerrar</button>
+      </div>
+      <button id="resumen-cerrar" class="cerrar" type="button" aria-label="Cerrar el resumen">×</button>
+    </div>
+  </section>
+
+  <button id="b-sonido" class="sonido-btn" type="button" aria-label="Activar sonido" data-activo="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bocina" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="raya" d="M3.5 3.5l17 17" /></svg>
+  </button>
+
+</main>
+<script>
+  if (location.protocol === "file:") {
+    var t = document.querySelector(".portada-texto"), aviso = document.createElement("p");
+    aviso.className = "aviso-archivo";
+    aviso.setAttribute("role", "alert");
+    aviso.textContent = "Así abierta, el navegador no deja cargar las fotos. Ábrelo con un servidor local (como la copia para USB del microscopio).";
+    t.appendChild(aviso);
+    document.getElementById("empezar").hidden = true;
+  }
+</script>
+<script type="module" src="vacunas.js"></script>
+</body>
+</html>

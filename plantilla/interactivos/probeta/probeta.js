@@ -28,6 +28,13 @@ import { campoRespuesta, leerNumero } from "../kit/respuesta.js";
 import { dibujarLectura, corrimiento, MM_POR_ML } from "./lectura.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+// estándar §14: contorno por pieza (cuerpo 1.1 mm, piezas 0.8 mm, las de menos de 2 cm 0.6 mm)
+const _caja = new THREE.Box3(), _tam = new THREE.Vector3();
+function grosorDe(o, propios) {
+  for (let p = o; p; p = p.parent) if (p.name && propios[p.name]) return propios[p.name];
+  _caja.setFromObject(o); _caja.getSize(_tam);
+  return Math.max(_tam.x, _tam.y, _tam.z) < 0.02 ? 0.0006 : 0.0008;
+}
 instalarAvisos("probeta");
 
 const $ = (id) => document.getElementById(id);
@@ -226,8 +233,10 @@ function prepararModelos(gs) {
       if (nombre === "probeta_menisco") { o.material.transparent = true; o.material.depthWrite = false; o.material.uniforms.uOpacidad.value = 0.7; o.renderOrder = 1; o.raycast = () => {}; }
       continue;
     }
+    // auditoría de A: el vidrio casi no se veía en el celular; un poco más de cuerpo (sin contorno: se vería a través)
+    if (tipo === "vidrio" && o.material.uniforms?.uOpacidad) o.material.uniforms.uOpacidad.value = 0.42;
     tocables.push(o);
-    if (gs.includes(o.parent) || /^(probeta|vaso)/.test(nombre || "")) { if (tipo === "toon" || tipo === "metal" || tipo === "coral") contorno(o, 0.0007); }
+    if (gs.includes(o.parent) || /^(probeta|vaso)/.test(nombre || "")) { if (tipo === "toon" || tipo === "metal" || tipo === "coral") contorno(o, grosorDe(o, {})); }
     for (const [c, ns] of Object.entries(REALCE)) {
       if (tipo === "vidrio" || !ns.some((n) => { let p = o; while (p) { if (p.name === n || p.userData?.nombre === n || (n === "solido" && p.userData?.nombre === "solido")) return true; p = p.parent; } return false; })) continue;
       if (c === "meter_solido" || c === "gotero" || c === "verter") { /* se agregan abajo para que sigan a su objeto */ }

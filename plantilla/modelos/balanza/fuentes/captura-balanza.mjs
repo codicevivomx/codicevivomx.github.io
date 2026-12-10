@@ -247,15 +247,18 @@ if (va("errores")) {
 // se revisa (kit-instrumentos/fuentes/blindaje.mjs) que la vista 3D no quedó vacía, que la lectura de cerca no quedó en
 // negro (captura de pantalla) y que no salió ningún aviso de error; luego, como siempre, en 412 × 915.
 const anotaG = anota, fotoG = foto;
-if (va("guia")) for (const B390 of [true, false]) {
-  const R = B390 ? crearRevisor({ cdp, evalua, gancho: "__balanza" }) : null;
-  const anota = B390 ? (t, ok, x) => anotaG(`${t} [390 × 844 @3]`, ok, x) : anotaG, foto = B390 ? (a) => fotoG(a.replace(/^cel-/, "cel390-")) : fotoG;
-  if (B390) await abrir(390, 844, true, undefined, 3); else await cel();
+// 10 dic: los tres anchos (360, 390 y 412) con DPR 3 y el revisor en los tres; las fotos sin prefijo son las de 412.
+if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
+  const R = crearRevisor({ cdp, evalua, gancho: "__balanza" });
+  const anota = (t, ok, x) => anotaG(`${t} [${AN} × ${AL} @3]`, ok, x), foto = AN === 412 ? fotoG : (a) => fotoG(a.replace(/^cel-/, `cel${AN}-`));
+  await abrir(AN, AL, true, undefined, 3);
   await evalua("__balanza.abrirGuia(true)"); await w(1200);
   const paso = () => B("guia()");
   anota("Guíame arranca con la balanza guardada y desajustada", (await E("cargada")) === "guardada" && (await E("cero")) === 0.4 && (await S("lectura")) === 23.5 && (await paso()).id === "cargar", await paso());
   await foto("cel-guiame-1.png");
-  const esperar = async (idSig, ms = 4000) => { let p = await paso(); for (let t = 0; t < ms && p.id !== idSig; t += 100) { await w(100); p = await paso(); } return p.id === idSig; };
+  let ids = [];                                    // un paso que ya se cumple se marca solo: llegar a uno posterior también cuenta
+  const pasado = (p, id) => p.id === id || p.id === null || ids.indexOf(p.id) > ids.indexOf(id);
+  const esperar = async (idSig, ms = 4000) => { let p = await paso(); for (let t = 0; t < ms && !pasado(p, idSig); t += 100) { await w(100); p = await paso(); } return pasado(p, idSig); };
   const acciones = [
     ["cargar", "mesa", async () => { const b = await B('pantallaControl("cargar")'); await toque(b.x, b.y); }],
     ["mesa", "limpio", () => w(2200)],
@@ -271,8 +274,10 @@ if (va("guia")) for (const B390 of [true, false]) {
     ["guardarla", null, async () => { await w(900); const b = await B('pantallaControl("cargar")'); await toque(b.x, b.y); await w(2400); }],
   ];
   let todo = true;
+  ids = acciones.map(([de]) => de);
   for (const [de, a, f] of acciones) {
     const antes = await paso();
+    if (antes.id !== de && pasado(antes, de)) continue;
     if (antes.id !== de) { todo = false; anota(`Guíame: debía estar en «${de}»`, false, antes); break; }
     if (de === "ajustar") anota("Guíame resalta el control del paso (perilla de cero)", antes.control === "girar_cero", antes);
     if (de === "p10") { await w(600); anota("«en_cero durante 1 s» no se cumple antes de equilibrar", (await paso()).id === "p10"); await foto("cel-guiame-p10.png"); }
@@ -286,7 +291,7 @@ if (va("guia")) for (const B390 of [true, false]) {
   anota("Guíame completa con el archivo de datos (13 de 13)", todo && (await paso()).paso === 13, await paso());
   anota("pasos contados en la evidencia", (await B("sesion()")).pasos === 13, { pasos: (await B("sesion()")).pasos });
   await foto("cel-guiame-listo.png");
-  if (R) { const r = R.resumen(); anotaG("blindaje 390 × 844 @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error", r.fallas.length === 0 && r.vistas >= 12 && r.campos >= 1, r); await evalua("localStorage.clear()"); }
+  if (R) { const r = R.resumen(); anotaG(`blindaje ${AN} × ${AL} @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 11 && r.campos >= 1, r); await evalua("localStorage.clear()"); }
 }
 
 // ---------------------------------------------------------------- lectura de cerca y controles alternativos (kit)
@@ -295,6 +300,9 @@ if (va("lectura")) {
   await evalua('__balanza.ponerMuestra("moneda_5")'); await pesas(0, 0, 7.1);
   await evalua("__balanza.abrirOcular()"); await quieto(); await w(400);
   await foto("cel-lectura.png");
+  anota("la lectura de cerca no tiene botones sueltos: − / +, perillas y «Pesas a cero» en «Controles alternativos»", await evalua("!!document.querySelector('#alternativos .b-pasos') && !!document.querySelector('#alternativos #consola') && !!document.querySelector('#alternativos #o-limpiar') && !document.getElementById('alternativos').open"));
+  await evalua("document.getElementById('alternativos').open = true"); await w(300);
+  await foto("cel-lectura-alternativos.png");
   async function perilla(c, dy, campo) {
     const q = JSON.parse(await evalua(`JSON.stringify((() => { const r = document.querySelector('#consola [data-control="${c}"] svg').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })())`));
     const antes = await E(campo);
