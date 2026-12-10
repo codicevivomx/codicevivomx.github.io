@@ -16,6 +16,8 @@ import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos");
 const PUERTO = +(process.env.PUERTO || 8001);
+// CALIDAD=ligera|media|alta agrega ?calidad= a cada página (kit/calidad.js): el Guíame y los controles deben pasar igual en las tres
+const conCalidad = (c = "") => (process.env.CALIDAD ? `${c}${c.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-A", "estereo-capturas");
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
@@ -56,7 +58,7 @@ async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 
   MOVIL = movil;
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
-  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/estereoscopio/index.html${consulta}` });
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/estereoscopio/index.html${conCalidad(consulta)}` });
   for (let i = 0; i < 80; i++) { if (await evalua("!!window.__estereo && (__estereo.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
   await evalua("localStorage.clear()");
   await w(1500);

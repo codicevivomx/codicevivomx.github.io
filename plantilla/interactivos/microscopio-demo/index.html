@@ -13,6 +13,10 @@
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
 </script>
 <!-- arranque ligero: los módulos bajan a la vez (sin esperar a que cada uno descubra al siguiente) -->
+<link rel="modulepreload" href="../kit/lienzo-seguro.js">
+<link rel="modulepreload" href="../kit/aviso-error.js">
+<link rel="modulepreload" href="../kit/calidad.js">
+<link rel="modulepreload" href="../kit/mosaico.js">
 <link rel="modulepreload" href="demo.js">
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="modulepreload" href="vendor/three.core.js">

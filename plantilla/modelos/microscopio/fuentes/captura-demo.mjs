@@ -14,6 +14,8 @@ import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 const DEMO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos", "microscopio-demo");
 // carril A (docs/metodo-paralelo.md): puerto 8001 y su propia carpeta temporal; PUERTO cambia el servidor (y el de Chrome)
 const PUERTO = +(process.env.PUERTO || 8001);
+// CALIDAD=ligera|media|alta agrega ?calidad= a cada página (kit/calidad.js): el Guíame y los controles deben pasar igual en las tres
+const conCalidad = (c = "") => (process.env.CALIDAD ? `${c || "index.html"}${(c || "").includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-A", "microscopio-demo-capturas");
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json" };
@@ -53,7 +55,7 @@ async function foto(archivo) {
 async function abrir(ancho, alto, movil, consulta, dpr = movil ? 2.625 : 1) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
-  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/microscopio-demo/${consulta}` });
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/microscopio-demo/${conCalidad(consulta)}` });
   for (let i = 0; i < 60; i++) {
     if (await evalua("!!document.getElementById('cargando') && (document.getElementById('cargando').hidden || !document.getElementById('portada').hidden)")) break;
     await w(500);

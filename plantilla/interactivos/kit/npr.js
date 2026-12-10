@@ -172,6 +172,7 @@ export function contorno(malla, grosor, material = null) {
     uniforms: { uGrosor: { value: grosor }, uColor: { value: oscuro(malla.material.userData.hex) } },
   }));
   hull.raycast = () => {};
+  if (!material) hull.userData.cvContorno = true;      // kit/calidad.js: en calidad ligera las piezas chicas van sin contorno (los realces no)
   malla.add(hull);
   return hull;
 }

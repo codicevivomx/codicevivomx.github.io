@@ -262,6 +262,62 @@ El alumno debe poder ir al laboratorio de su escuela y reconocer el instrumento 
 **Cómo se revisa:** una hoja lado a lado (render contra foto) por pieza y la calificación de 1 a 5 en diseño, detalle
 y fidelidad de `docs/fidelidad.md`. No pasa con fidelidad menor a 4.
 
+## 16. Rendimiento: calidad automática y presupuesto (regla de Gato, 9 dic)
+
+**En un cel débil se baja lo que se VE, nunca lo que se HACE.**
+
+**Calidad automática** (`kit/calidad.js`). El alumno no tiene selector. La calidad se ajusta sola:
+
+- **Al arrancar:** mira la tarjeta de video (por software o de gama baja: ligera), la memoria (2 GB o menos: ligera;
+  4 GB o menos: media), los núcleos y el ahorro de datos.
+- **En los primeros cuadros reales y durante la sesión:** si la mediana de 45 cuadros seguidos pasa de 1/24 s, baja un
+  nivel; si pasa de 1/12 s, baja directo a ligera. Lo hace sin recargar y nunca vuelve a subir sola.
+- **Para forzarla:** `?calidad=ligera|media|alta` en el enlace (pruebas y soporte). Forzada, ya no se mueve.
+
+| Se baja (lo que se ve) | ligera | media | alta |
+|---|---|---|---|
+| Resolución del lienzo 3D (px por px de CSS) | 1 | 1.5 | 2 |
+| Resolución de oculares y lecturas 2D | 1 | 1.5 | 2 |
+| Suavizado de bordes (antialias) | no | sí | sí |
+| Contorno de piezas chicas (menos de 6 mm) | no | sí | sí |
+| Grano pintado y sombras | no | grano | sí |
+| Detalle lejano (piezas `cv_detalle`) | hasta 0.6 m | hasta 1.5 m | siempre |
+| Texturas (lado máximo) | 512 px | 1024 px | 2048 px |
+| Mosaico de fotos: holgura de nivel / cuadros en memoria | 2 / 24 | 1.5 / 80 | 1.25 / 160 |
+
+**Nunca se quita:** perillas y controles, física, sonidos, Guíame, errores con consecuencia y el zoom de las fotos
+reales. Cerca del tamaño real de la foto, la holgura vuelve a 1.25 en todas las calidades.
+
+Cómo se conecta una pieza:
+
+- `const Q = crearCalidad({ alCambiar })` antes de crear el renderer (el antialias se decide al crearlo);
+- `new THREE.WebGLRenderer({ antialias: Q.p.antialias, … })` y `renderer.setPixelRatio(Q.dpr())`;
+- `contornosChicos(escena, Q.p.contornoMin)` después de poner los contornos;
+- `Q.dprCampo()` en los lienzos 2D;
+- `limitarTexturas(modelo, Q.p.texturas)` al cargar;
+- `Q.cuadro(t)` cada vez que de verdad se dibuja.
+
+**Presupuesto** (punto de partida; `medir-arranque.mjs` falla si una pieza se sale):
+
+| Medida | Tope | Cómo se mide |
+|---|---|---|
+| Arranque (pieza usable) | < 5 s | 3G simulada (1.6 Mb/s, 562 ms de latencia), CPU ×6, GPU por software, caché vacía |
+| Cuadros al girar | ≥ 30 por segundo | calidad ligera, GPU por software, CPU ×6, 390 × 844 @3 |
+| GLB por instrumento | < 300 KB | suma de los GLB que carga la página (Meshopt) |
+| Texturas | ≤ 1024 px de lado | imágenes dentro de los GLB y texturas de la escena |
+| Triángulos por cuadro | ≤ 120 000 | `renderer.info.render.triangles`, contornos incluidos (el contorno dibuja la malla otra vez) |
+| Llamadas de dibujo por cuadro | ≤ 200 | `renderer.info.render.calls`, contornos incluidos |
+| Triángulos por GLB | ≤ 40 000 | antes de los contornos |
+
+**El detalle va en normales y texturas pequeñas, no en geometría.** Un tornillo o un grabado es una textura de
+normales de 256–512 px; un canto gastado es el bisel del §14, no más segmentos. Una pieza que necesita más triángulos
+para verse bien se revisa primero: casi siempre sobran en lo que no se ve.
+
+**Medirlo:**
+
+- `node plantilla/modelos/kit-instrumentos/fuentes/medir-arranque.mjs` (tabla en `docs/rendimiento.md`);
+- el Guíame en cada calidad con `CALIDAD=ligera|media|alta` en la suite de cada pieza.
+
 ## Laminilla nueva (microscopio; el mismo patrón sirve para cualquier catálogo de muestras)
 
 Una laminilla = **una entrada en `MUESTRAS`** (`celulas.js`: cómo se dibuja) **+ un módulo de datos**
