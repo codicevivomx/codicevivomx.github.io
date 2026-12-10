@@ -39,9 +39,10 @@ FRENTE = math.radians(-90)
 ALTO_ARENA = 0.0065                              # ≈ 20 g asentados
 Z_AR = FONDO + 0.0006 + ALTO_ARENA               # superficie de la arena
 R_AR = RI - 0.0006
-# el vidrio no vela la arena (en la captura se veía gris): baja su opacidad donde la cámara mira el sedimento
+# el vidrio no vela la arena (en la captura se veía gris): baja su opacidad donde la cámara mira el sedimento;
+# arriba del agua, 0.12 (antes 0.26: el borde salía blanco lechoso, docs/fidelidad.md)
 bpy.data.materials.remove(M["vidrio"])            # mismo nombre de material en el .glb
-M["vidrio"] = v.sobre_sedimento("vidrio_claro", R_AR, FONDO, Z_AR, hx="D6EAF7", alfa=0.26, alfa_sed=0.05, tipo="vidrio")
+M["vidrio"] = v.sobre_sedimento("vidrio_claro", R_AR, FONDO, Z_AR, hx="D6EAF7", alfa=0.12, alfa_sed=0.04, tipo="vidrio")
 
 EXT = [(0.0, 0.0), (R - 0.0070, 0.0), (R - 0.0030, 0.0008), (R - 0.0008, 0.0030), (R, 0.0065), (R, ALTO - 0.0075),
        (R + 0.0006, ALTO - 0.0035), (R + 0.0020, ALTO - 0.0008), (R + 0.0024, ALTO)]

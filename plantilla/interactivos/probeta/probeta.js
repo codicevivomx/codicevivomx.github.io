@@ -1033,6 +1033,7 @@ function iniciar() {
       $("cargando").hidden = true;
       irA("completa", true);
       cambio();
+      aclararVaso();
       limitarTexturas(escena, CAL.p.texturas);
       if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
       document.dispatchEvent(new Event("probeta-listo"));
@@ -1044,6 +1045,20 @@ function iniciar() {
     });
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
+}
+// el vaso de precipitados, transparente hasta el borde (docs/fidelidad.md: arriba del agua se veía blanco lechoso). El
+// kit da 0.32 a todo vidrio (la probeta, 0.42) y el material es uno por nombre: con las dos paredes encimadas daba ~0.5
+// de blanco. El vaso lleva su propio material, más claro, que sigue compartiendo la luz y el atenuado del kit.
+const OPACIDAD_VASO = 0.14;
+function aclararVaso() {
+  escena.traverse((o) => {
+    if (!o.isMesh || o.material?.userData?.tipo !== "vidrio" || o.userData.cvVasoClaro || !o.material.uniforms?.uOpacidad) return;
+    let p = o; while (p && !/^vaso/.test(p.name || "")) p = p.parent;
+    if (!p) return;
+    const m = o.material.clone();
+    m.uniforms = { ...o.material.uniforms, uOpacidad: { value: OPACIDAD_VASO } }; m.userData = { ...o.material.userData };
+    o.material = m; o.userData.cvVasoClaro = true;
+  });
 }
 function registrarError(err) { reportar(err, "probeta"); }      // aviso en pantalla, una vez por error (kit/aviso-error.js)
 

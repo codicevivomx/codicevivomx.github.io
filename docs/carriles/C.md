@@ -5,8 +5,8 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `instrumentos/piezas` (desde main)
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-C`
 - **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/`, `calorimetro-lata/`, `clavo-cobre/`, `calentador-solar/`, `clasifica/`; y, por encargo, las páginas `plantilla/interactivos/balanza/` y `plantilla/interactivos/termometro/` · puerto 8003
-- **Encargo actual:** decimotercer encargo (9–10 dic, cola de la noche): como en la vida real (termómetro, balanza,
-  probeta), las vacunas (bio-9) y el mechero (qui-10). Detalle en «Decimotercer encargo»
+- **Encargo actual:** decimocuarto encargo (10 dic): calidad automática en las 6 piezas 3D, base de la balanza, tubo del
+  mechero y vaso. Detalle en «Decimocuarto encargo»
 - **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **8 páginas
   armadas con el kit (balanza, termómetro, probeta, pH, peso y masa, Clasifica y discute, Las vacunas y el mechero)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
 - **Kit:** main ya trae el kit (PR #28), unido a esta rama el 7 dic. La balanza importa `../kit/` (npr, sonido, tema
@@ -733,3 +733,70 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
 1. Mover `mechero/sonidos.js` y sus archivos al kit (`kit/sonidos/`) si otra pieza los va a usar.
 2. `probar-camara.mjs` no conoce la probeta: agregarla (y el mechero cuando esté su página).
 3. `crearRevisor` con `campos: []` cuenta solo vistas; el mechero lo usa así (no tiene campo 2D).
+
+## Decimocuarto encargo (10 dic) · calidad automática, base de la balanza, tubo del mechero y vaso
+
+### 1 · Calidad automática y precargas (estándar §16)
+- `crearCalidad` de `kit/calidad.js` en las 6 piezas con 3D: balanza, termómetro, probeta, dinamómetro, pH y mechero
+  (vacunas no tiene 3D). Antes del renderer (antialias por nivel), `Q.dpr()` en el lienzo 3D, `Q.dprCampo()` en la
+  lectura de cerca o la lupa, `limitarTexturas` y `contornosChicos` al quedar lista, y `Q.cuadro(t)` en cada dibujo
+  real. `alCambiar` cambia la resolución y quita los contornos chicos sin recargar.
+- Precargas: `revisar-precargas.mjs --escribir` (balanza, termómetro, probeta, pH, dinamómetro y Clasifica). El
+  mechero no está en ese script: sus 5 precargas que faltaban se agregaron a mano.
+- Suites: `CALIDAD=ligera|media|alta` en las 6 (`conCalidad`, como en la del estereoscópico). **El Guíame completo
+  pasa en las tres:** balanza 109/109, termómetro 93/93, probeta 100/100, dinamómetro 82/82, pH 108/108, mechero
+  65/65 (18 corridas, 390 × 844 @3 más 360 y 412).
+- La prueba «dedo 2.5 s en el gotero» de la probeta fallaba también sin estos cambios: sostenía el gotero mientras
+  regresaba a su lugar. Ahora espera a que llegue y lo vuelve a buscar (lección 2).
+- **Medida** (`medir-arranque.mjs` con el mechero agregado en una copia local, CPU ×6, GPU por software, 3G, 390 × 844
+  @3; antes → después):
+
+| Pieza | Cuadros/s al girar, ligera | media | alta | Llamadas, ligera | Arranque, ligera |
+|---|---|---|---|---|---|
+| balanza | 19 → 47 | 22 → 28 | 22 → 22 | 71 → 70 | 6.1 → 6.1 s |
+| termómetro | 20 → 48 | 19 → 23 | 20 → 20 | 89 → 87 | 7.3 → 7.2 s |
+| probeta | 19 → 56 | 20 → 27 | 20 → 20 | 27 → 27 | 6.2 → 6.4 s |
+| pH | 12 → 33 | 12 → 15 | 12 → 12 | 99 → 96 | 6.4 → 6.6 s |
+| dinamómetro | 16 → 41 | 15 → 19 | 15 → 16 | 101 → 96 | 6.4 → 6.6 s |
+| mechero | 21 → 55 | 20 → 29 | 22 → 23 | 45 → 43 | 6.2 → 6.3 s |
+
+  Con GPU por software la calidad detectada es ligera, así que ahora las 6 pasan el tope de 30 cps. **El arranque sigue
+  arriba de 5 s**: las precargas no lo movieron (dentro del ruido, ±0.2 s). Lo que falta es lo que dice
+  `docs/rendimiento.md`: mostrar portada y controles mientras baja el 3D y bajar el GLB en paralelo con el JS. No venía
+  en este encargo. Sin medir en un cel real (lección 4).
+- **Llamadas de dibujo del pH y el dinamómetro (~100):** se midió de dónde salen (sonda en la escena). Son unas 60
+  mallas y unos 40 contornos. Juntarlas desde la página no ayuda: casi cada parte tiene su propio material (y color de
+  contorno), y las piezas que comparten material se mueven por separado (frascos, objetos, pesas). Juntando todo lo que
+  comparte material y nodo se ahorran 2 de 69 (pH) y 0 de 59 (dinamómetro). Para bajar de verdad hace falta que el
+  sombreador del kit acepte color por vértice: pedido abajo.
+
+### 2 · Base de la balanza como la real
+- `balanza.py`: marco abierto y angosto en lugar del bloque. Dos rieles de 11 × 20 mm con un hueco de 48 mm (se ve
+  la mesa), travesaños bajo la torre y bajo el poste del fiel, y el plato redondo bajo el platillo (Ø 96 mm, antes
+  124). Ancho 70 mm (antes 80, macizo). Torre y poste bajan hasta los rieles; tornillos, leyenda y logo en los rieles.
+  Con 26 mm de alto y 26 de hueco, desde la cámara de la página el riel de atrás tapaba el hueco y seguía viéndose
+  maciza: por eso quedaron más bajos. Proporciones a ojo contra las fotos de `docs/fidelidad.md` (verificar con una
+  balanza real).
+- `.glb` 62 → 65 KB, sin choques; portada limpia (2 px de raya). Copiado a balanza y dinamómetro.
+
+### 3 · Tubo del mechero y vaso (`docs/fidelidad.md`)
+- **Tubo:** el alto total de 137 mm es dato y no se movió (así el termómetro no cambia: anillo, vaso y bulbo quedan
+  igual). El cubo de la base baja de 46 a 34 mm y el tubo pasa de 91 a 103 mm. Diámetro de 11 a 12.5 mm, estimado
+  (verificar): el dato de 11 mm es de nivel fragmento y contra las fotos se veía delgado. Collarín, ventanas, esprea y
+  flamas siguen al tubo. Copiado al termómetro y al mechero; portada limpia.
+- **Vaso:** el blanco lechoso de arriba salía de encimar dos paredes de vidrio con la opacidad del kit (0.32; en la
+  probeta, 0.42, que el vaso heredaba porque el material es uno por nombre). En termómetro y probeta, el vaso lleva su
+  propio material (opacidad 0.14) que sigue compartiendo la luz y el atenuado del kit. En Blender, `vaso.py` baja su
+  vidrio de 0.26 a 0.12. El `.glb` no cambió; queda una mancha pintada en el render de Blender, que no usa la página.
+
+### Decisiones tomadas sin preguntar
+- La tabla de rendimiento va aquí y no en `docs/rendimiento.md` (es de A; regla 11).
+- Tubo del mechero: más largo bajando la base, no subiendo el alto (dato), y diámetro estimado.
+- `medir-arranque.mjs` es de A: se midió con una copia que agrega el mechero, borrada al terminar.
+
+### Pedidos (a A)
+1. **Color por vértice en `kit/npr.js`** (material toon y contorno) y una función `juntar(raiz)` que una las mallas de
+   cada cuerpo rígido. Es lo único que baja las ~100 llamadas del pH y el dinamómetro (meta < 60).
+2. Agregar el mechero a `medir-arranque.mjs` (`mechero-listo`) y a `revisar-precargas.mjs`.
+3. Arranque arriba de 5 s en todas: si la portada mientras baja el 3D se va a resolver en el kit (`arranque.js`), C lo
+   adopta; si no, C lo hace pieza por pieza en otro encargo.
