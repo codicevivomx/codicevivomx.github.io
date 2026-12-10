@@ -1,0 +1,512 @@
+// «Las vacunas» (Biología 1.°, bio-9): bacteria y virus (tamaño, estructura, reproducción) y el intento de verlos con el
+// microscopio (la foto real de la laminilla de yogur; el virus no aparece); la hipótesis; un brote en el patio de la
+// escuela (modelo simplificado, brote.js) con la vacunación que se cambia y se predice antes de cada corrida; el
+// contraste; y la balanza de riesgos y beneficios de la vacuna SRP con datos oficiales y su fuente.
+// Actividad 2D con el kit (Guíame, Ponte a prueba, evidencia, sonidos, blindaje), como «Clasifica y discute».
+// Datos: vacunas.json (copia de plantilla/datos-instrumentos/vacunas.json).
+import { bienvenida } from "../kit/bienvenida.js";
+import { sonar, alternarSonido, vibrar } from "../kit/sonido.js";
+import { cargarDatos } from "../kit/datos.js";
+import { crearGuiame } from "../kit/guiame.js";
+import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
+import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
+import { campoRespuesta } from "../kit/respuesta.js";
+import { visorMosaico } from "../kit/visor-mosaico.js";
+import { instalarAvisos, reportar } from "../kit/aviso-error.js";
+import { vigilarNegro, contexto2d } from "../kit/lienzo-seguro.js";
+import { crearBrote, avanzar, cuenta, MODELO } from "./brote.js";
+instalarAvisos("vacunas");
+
+const $ = (id) => document.getElementById(id);
+const CAPTURA = new URLSearchParams(location.search).get("captura");
+const datosPrevios = cargarDatos("vacunas.json");
+const AVISO_MS = 5200, SEMILLA = 1, PASOS_CUADRO = 4, DETENIDO_PCT = 10, PULSO_MS = 1500;
+const PRED = { pocos: "Pocos", mitad: "Como la mitad", casi_todos: "Casi todos" };
+const predDe = (pct) => (pct <= 20 ? "pocos" : pct <= 65 ? "mitad" : "casi_todos");
+
+let L = null, AG = {}, TARJ = [], sesion = null, GUIAME = null, PRUEBA = null, ERRORES = null, VISOR = null;
+let GUIAS_LISTAS = 0, tListo = 0, tAviso = 0, guiaActual = null, ultimoBlanco = null, posBlanco = { scroll: 0, top: 0 };
+const E = {};
+let brote = null, corridas = [], puestas = {}, selTarjeta = null, hipotesis = null, agenteAbierto = null, micro = null, rafBrote = 0, tGota = 0;
+const pulsos = {};
+
+// ---------------------------------------------------------------- estado
+function empezarDe(a) {
+  cancelAnimationFrame(rafBrote); rafBrote = 0;
+  Object.assign(E, Object.fromEntries(L.datos.variables.map((v) => [v.id, v.inicial])));
+  if (a?.vista) E.vista = a.vista;
+  corridas = []; puestas = {}; selTarjeta = null; hipotesis = null; agenteAbierto = null; micro = null;
+  $("conclusion").value = ""; $("vac").value = "0";
+  nuevoBrote();
+  ERRORES?.reiniciar();
+  pintarAgentes(); pintarMicro(); pintarCorridas(); pintarBalanza();
+  irA(E.vista);
+}
+const estado = () => ({ ...E });
+// una variable que vale true un momento (el error entra una vez) y regresa sola
+function pulso(v) { E[v] = true; clearTimeout(pulsos[v]); pulsos[v] = setTimeout(() => { E[v] = false; cambio(); }, PULSO_MS); cambio(); }
+
+// ---------------------------------------------------------------- avisos y consecuencias
+function aviso(t, ms = AVISO_MS) { $("aviso-texto").textContent = t; $("aviso").hidden = false; clearTimeout(tAviso); tAviso = setTimeout(limpiarAvisos, ms); cambio(); }
+function limpiarAvisos() { $("aviso").hidden = true; cambio(); }
+function alEntrarError(e) { aviso(e.consecuencia, 7000); sonar.tope(0.4); vibrar(30); pintarPatio(); }
+
+// ---------------------------------------------------------------- 1 · agentes y microscopio
+function pintarAgentes() {
+  for (const id of ["bacteria", "virus"]) {
+    const b = $(`f-${id}`), visto = E[`vio_${id}_ficha`];
+    b.setAttribute("aria-expanded", String(agenteAbierto === id));
+    b.querySelector(".agente-mas").textContent = agenteAbierto === id ? "Abierta abajo" : visto ? "Ya la viste" : "Tocar para ver";
+    b.classList.toggle("vista", !!visto);
+  }
+  const f = $("ficha-agente"), a = AG[agenteAbierto];
+  f.hidden = !a; f.replaceChildren();
+  if (!a) return;
+  const h = document.createElement("h3"); h.textContent = `${a.nombre} · ${a.ejemplo}`; f.append(h);
+  const dl = document.createElement("dl");
+  for (const [k, t] of [["tamano", "Tamaño"], ["estructura", "Cómo es"], ["reproduccion", "Cómo se reproduce"], ["se_trata", "Cómo se combate"]]) {
+    const dt = document.createElement("dt"); dt.textContent = t; const dd = document.createElement("dd"); dd.textContent = a[k]; dl.append(dt, dd);
+  }
+  f.append(dl);
+  if (a.verificar) { const v = document.createElement("p"); v.className = "foto-credito"; v.textContent = "Datos generales de un libro de texto de Biología (por verificar con la fuente)."; f.append(v); }
+}
+function abrirAgente(id) {
+  agenteAbierto = agenteAbierto === id ? null : id;
+  if (agenteAbierto) { E[`vio_${id}_ficha`] = true; sesion.anotar("agentes", { id }); }
+  sonar.vidrio(); vibrar(8); pintarAgentes(); cambio();
+  if (agenteAbierto && !guiaActual) requestAnimationFrame(() => { const f = $("ficha-agente"), m = $("mesa"); m.scrollTop += f.getBoundingClientRect().top - m.getBoundingClientRect().top - 120; });
+}
+function pintarMicro() {
+  $("micro-visor").hidden = micro !== "bacteria"; $("micro-zoom").hidden = micro !== "bacteria";
+  $("micro-vacio").hidden = micro !== "virus";
+  $("b-ver-bacteria").setAttribute("aria-pressed", String(micro === "bacteria"));
+  $("b-ver-virus").setAttribute("aria-pressed", String(micro === "virus"));
+  const p = $("micro-pie"); p.replaceChildren();
+  if (micro === "bacteria") {
+    const m = L.datos.microscopio.bacteria, c = m.credito;
+    p.append(`Bacterias del yogur, ${m.aumento}. Foto real: «${c.titulo}», ${c.autor} · `, Object.assign(document.createElement("a"), { href: c.licencia_url, textContent: c.licencia, target: "_blank", rel: "noopener" }), " · ", Object.assign(document.createElement("a"), { href: c.enlace, textContent: "Wikimedia", target: "_blank", rel: "noopener" }));
+  } else if (micro === "virus") p.textContent = `${L.datos.microscopio.virus.texto} ${L.datos.microscopio.virus.limite}`;
+}
+function verBacteria() {
+  micro = "bacteria"; pintarMicro();
+  VISOR ||= visorMosaico($("micro-lienzo"), { menos: $("micro-menos"), mas: $("micro-mas"), nivel: $("micro-nivel"), alCambiar: () => { vigiaFoto(); cambio(); } });
+  VISOR.abrir(L.datos.microscopio.bacteria.mosaico);
+  $("micro-lienzo").setAttribute("aria-label", "Foto real de bacterias del yogur a unos 1000 aumentos: bastoncitos oscuros; acerca con dos dedos o con + y −");
+  E.vio_bacteria = true; sesion.anotar("microscopio", { que: "bacteria" });
+  sonar.revolver(); vibrar(10); cambio();
+}
+function buscarVirus() {
+  micro = "virus"; VISOR?.cerrar?.(); pintarMicro(); dibujarVacio();
+  E.intento_virus = true; sesion.anotar("microscopio", { que: "virus" });
+  sonar.revolver(); pulso("busco_virus");
+}
+// el campo del microscopio con la saliva: unas células de la boca (planas, con su núcleo) y ningún virus
+function dibujarVacio() {
+  const c = $("micro-vacio"), g = contexto2d(c), W = c.width, H = c.height, R = W * 0.47;
+  g.clearRect(0, 0, W, H);
+  g.save(); g.beginPath(); g.arc(W / 2, H / 2, R, 0, Math.PI * 2); g.clip();
+  const fondo = g.createRadialGradient(W / 2, H / 2, R * 0.1, W / 2, H / 2, R); fondo.addColorStop(0, "#f4efe2"); fondo.addColorStop(1, "#d9cfb8");
+  g.fillStyle = fondo; g.fillRect(0, 0, W, H);
+  const celulas = [[0.32, 0.36, 0.2, 0.3], [0.66, 0.6, 0.18, -0.4], [0.5, 0.82, 0.14, 0.9]];
+  for (const [x, y, r, giro] of celulas) {
+    g.save(); g.translate(x * W, y * H); g.rotate(giro);
+    g.beginPath(); for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2, rr = r * W * (0.85 + 0.15 * Math.sin(k * 2.3 + giro)); g.lineTo(Math.cos(a) * rr * 1.2, Math.sin(a) * rr); } g.closePath();
+    g.fillStyle = "rgba(210, 170, 160, .35)"; g.strokeStyle = "rgba(120, 80, 70, .55)"; g.lineWidth = 3; g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(r * W * 0.15, 0, r * W * 0.17, r * W * 0.13, 0, 0, Math.PI * 2); g.fillStyle = "rgba(110, 70, 90, .55)"; g.fill();
+    g.restore();
+  }
+  g.restore();
+  g.lineWidth = 6; g.strokeStyle = "#2a2a2a"; g.beginPath(); g.arc(W / 2, H / 2, R, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = "#1c2333"; g.font = `700 ${Math.round(W * 0.04)}px system-ui, sans-serif`; g.textAlign = "center";
+  g.fillText("¿Virus? No se ve ninguno", W / 2, H * 0.12);
+}
+
+// ---------------------------------------------------------------- 2 · el brote
+function nuevoBrote() { brote = crearBrote({ vacunados_pct: E.vacunados_pct, semilla: SEMILLA }); pintarPatio(); }
+function ponerVacunados(v) {
+  if (E.corriendo) return;
+  v = Math.max(0, Math.min(100, Math.round(v / 10) * 10));
+  if (v === E.vacunados_pct) return;
+  E.vacunados_pct = v; $("vac").value = String(v);
+  sonar.interruptor(); nuevoBrote(); cambio();
+}
+function predecir(p) {
+  if (E.corriendo) return;
+  E.prediccion = p; sonar.interruptor(); vibrar(8); cambio();
+}
+function soltar() {
+  if (E.corriendo) return;
+  if (E.prediccion === "ninguna") { aviso("Primero predice: ¿pocos, como la mitad o casi todos?", 3500); return; }
+  nuevoBrote(); E.corriendo = true; tGota = 0;
+  sonar.vidrio(); vibrar(12);
+  let antes = cuenta(brote).enfermaron;
+  const cuadro = () => {
+    avanzar(brote, PASOS_CUADRO);
+    const c = cuenta(brote);
+    if (c.enfermaron > antes && performance.now() - tGota > 140) { sonar.gota(0.75); tGota = performance.now(); }
+    antes = c.enfermaron;
+    pintarPatio();
+    if (brote.termino) { rafBrote = 0; terminar(); return; }
+    rafBrote = requestAnimationFrame(cuadro);
+  };
+  rafBrote = requestAnimationFrame(cuadro);
+  cambio();
+}
+function terminar() {
+  const c = cuenta(brote), pred = E.prediccion, real = predDe(c.pct), acerto = pred === real;
+  corridas.push({ n: corridas.length + 1, vac: E.vacunados_pct, pct: c.pct, bebes: c.bebes_enfermos, pred, acerto });
+  Object.assign(E, { corriendo: false, corridas: corridas.length, ultimo_pct: c.pct, ultimo_bebes: c.bebes_enfermos, ultima_vac: E.vacunados_pct,
+    max_vac_corrida: Math.max(E.max_vac_corrida, E.vacunados_pct), detuvo: E.detuvo || c.pct <= DETENIDO_PCT,
+    aciertos_prediccion: E.aciertos_prediccion + (acerto ? 1 : 0), prediccion: "ninguna" });
+  sesion.anotar("corridas", { vac: E.vacunados_pct, pct: c.pct, bebes: c.bebes_enfermos, acerto });
+  sonar.pesa(); vibrar(10);
+  pintarCorridas(); pintarPatio();
+  const que = c.pct <= DETENIDO_PCT ? "El brote se apagó solo" : `Se enfermó ${c.pct} % del patio`;
+  aviso(`${que}${c.bebes_enfermos ? `, ${c.bebes_enfermos} de ${MODELO.bebes} bebés` : ", ningún bebé"}. Predijiste «${PRED[pred]}»: ${acerto ? "¡acertaste!" : "no fue así"}.`, 4500);
+  cambio();
+}
+function darAntibiotico() {
+  sesion.anotar("antibiotico", { corriendo: E.corriendo });
+  sonar.servir?.(); pulso("antibiotico");                  // el brote sigue igual: no se toca el modelo
+}
+// el patio visto desde arriba: forma y color distintos para cada estado (no depende solo del color)
+function tamPatio() {
+  const c = $("patio"), r = c.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2.5);
+  const w = Math.max(200, Math.round(r.width * dpr)), h = Math.round(w * MODELO.alto / MODELO.ancho);
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+}
+function pintarPatio() {
+  const c = $("patio"); if (!brote || c.getBoundingClientRect().width === 0) return;
+  tamPatio();
+  const g = contexto2d(c), W = c.width, H = c.height, k = W / MODELO.ancho, u = W / 360;
+  g.fillStyle = "#efe6d0"; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "rgba(255, 255, 255, .85)"; g.lineWidth = 2.5 * u;           // la cancha del patio
+  g.strokeRect(W * 0.08, H * 0.12, W * 0.84, H * 0.76); g.beginPath(); g.moveTo(W / 2, H * 0.12); g.lineTo(W / 2, H * 0.88); g.stroke();
+  g.beginPath(); g.arc(W / 2, H / 2, H * 0.14, 0, Math.PI * 2); g.stroke();
+  const tinta = "#1c2333", coral = "#d9573b", anil = "#2b4a8a", gris = "#9a968c", r0 = 4.2 * u;
+  for (const p of brote.gente) {
+    const x = p.x * k, y = p.y * k;
+    const enf = p.estado === "e", rec = p.estado === "r", prot = p.estado === "v";
+    if (p.bebe) {                                                // bebé: cuadrito
+      const s = r0 * 1.5;
+      g.fillStyle = enf ? coral : rec ? gris : "#fffdf8"; g.strokeStyle = tinta; g.lineWidth = 1.4 * u;
+      g.fillRect(x - s / 2, y - s / 2, s, s); g.strokeRect(x - s / 2, y - s / 2, s, s);
+      if ((enf || rec) && !E.corriendo && E.corridas) { g.strokeStyle = coral; g.lineWidth = 2 * u; g.beginPath(); g.arc(x, y, s * 1.4, 0, Math.PI * 2); g.stroke(); }
+      continue;
+    }
+    if (enf) {                                                   // enfermo: círculo lleno con halo
+      g.fillStyle = "rgba(217, 87, 59, .22)"; g.beginPath(); g.arc(x, y, r0 * 2.1, 0, Math.PI * 2); g.fill();
+      g.fillStyle = coral; g.beginPath(); g.arc(x, y, r0, 0, Math.PI * 2); g.fill();
+    } else if (rec) {                                            // ya se curó: punto gris chico
+      g.fillStyle = gris; g.beginPath(); g.arc(x, y, r0 * 0.7, 0, Math.PI * 2); g.fill();
+    } else if (prot || (p.vacunado && p.estado === "s")) {       // vacunado: escudo (triángulo redondeado) añil
+      g.fillStyle = anil; g.beginPath(); g.moveTo(x - r0, y - r0 * 0.8); g.lineTo(x + r0, y - r0 * 0.8); g.lineTo(x, y + r0 * 1.1); g.closePath(); g.fill();
+    } else {                                                     // puede contagiarse: círculo hueco
+      g.strokeStyle = tinta; g.lineWidth = 1.5 * u; g.beginPath(); g.arc(x, y, r0, 0, Math.PI * 2); g.stroke();
+    }
+  }
+  const q = cuenta(brote);
+  $("patio-cuenta").textContent = E.corriendo ? `Enfermos ahora: ${q.enfermos_ahora} · se han enfermado ${q.enfermaron} de ${MODELO.personas}`
+    : E.corridas ? `Último brote: se enfermó ${E.ultimo_pct} % (${E.ultimo_bebes} de ${MODELO.bebes} bebés)` : `Vacunados: ${q.vacunados} de ${MODELO.personas} · un niño llega enfermo`;
+  $("patio").setAttribute("aria-label", `El patio visto desde arriba con ${MODELO.personas} personas: ${q.vacunados} vacunadas, ${q.enfermos_ahora} enfermas ahora, ${q.enfermaron} se han enfermado`);
+  vigiaPatio();
+}
+function pintarCorridas() {
+  const tb = $("corridas").querySelector("tbody"); tb.replaceChildren();
+  for (const r of corridas) {
+    const tr = document.createElement("tr");
+    for (const t of [r.n, `${r.vac} %`, `${r.pct} %`, `${r.bebes} de ${MODELO.bebes}`, `${PRED[r.pred]} ${r.acerto ? "✓" : "✗"}`]) { const td = document.createElement("td"); td.textContent = t; tr.append(td); }
+    tb.append(tr);
+  }
+  $("corridas").hidden = !corridas.length;
+}
+// la pregunta del contraste fuera de Guíame (en el reto y al usar libre), cuando ya se detuvo un brote
+function pintarPorQue() {
+  const caja = $("por-que"), ver = E.detuvo && !E.contraste_ok && !GUIAME?.G.activa;
+  caja.hidden = !ver;
+  if (ver && !caja.firstChild) {
+    const p = L.guiame.find((x) => x.id === "contrastar").pide;
+    caja.append(Object.assign(document.createElement("p"), { className: "por-que-txt", textContent: "Con casi todos vacunados, los bebés no se enfermaron. ¿Por qué?" }), campoRespuesta(p, (v) => responder("contraste", v)));
+  }
+  if (!ver) caja.replaceChildren();
+}
+
+// ---------------------------------------------------------------- 3 · balanza de riesgos y beneficios
+function pintarBalanza() {
+  const t = $("tarjetas"); t.replaceChildren();
+  for (const x of TARJ.filter((x) => !puestas[x.id])) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "tarjeta"; b.dataset.id = x.id; b.setAttribute("aria-pressed", String(selTarjeta === x.id));
+    b.append(Object.assign(document.createElement("span"), { className: "tarjeta-txt", textContent: x.texto }), Object.assign(document.createElement("small"), { textContent: `Fuente: ${x.fuente}${x.verificar ? " (verificar)" : ""}` }));
+    b.addEventListener("click", () => { selTarjeta = selTarjeta === x.id ? null : x.id; sonar.interruptor(); pintarBalanza(); cambio(); });
+    t.append(b);
+  }
+  if (!t.children.length) t.append(Object.assign(document.createElement("p"), { className: "mesa-nota", textContent: "Todas las tarjetas están en la balanza." }));
+  const n = { beneficio: 0, riesgo: 0 }; for (const l of Object.values(puestas)) n[l]++;
+  for (const lado of ["beneficio", "riesgo"]) {
+    const p = $(`p-${lado}`); p.querySelector(".platillo-n").textContent = String(n[lado]);
+    p.classList.toggle("destino", !!selTarjeta); p.setAttribute("aria-label", `Platillo de ${lado === "beneficio" ? "beneficios" : "riesgos"}: ${n[lado]} tarjetas${selTarjeta ? ". Toca para poner aquí la tarjeta elegida" : ""}`);
+  }
+  // se inclina hacia el lado con más tarjetas (como una balanza de verdad: baja el más cargado)
+  const ang = Math.max(-12, Math.min(12, (n.riesgo - n.beneficio) * 2.5));
+  $("bz-brazo").setAttribute("transform", `rotate(${ang} 160 28)`);
+  const pu = $("puestas"); pu.replaceChildren();
+  for (const lado of ["beneficio", "riesgo"]) {
+    const ids = TARJ.filter((x) => puestas[x.id] === lado); if (!ids.length) continue;
+    const col = document.createElement("div"); col.className = `puestas-col ${lado}`;
+    col.append(Object.assign(document.createElement("h4"), { textContent: lado === "beneficio" ? "Beneficios" : "Riesgos" }));
+    const ul = document.createElement("ul"); for (const x of ids) ul.append(Object.assign(document.createElement("li"), { textContent: x.texto })); col.append(ul);
+    pu.append(col);
+  }
+  $("b-concluir").disabled = $("conclusion").value.trim().length < 20 || E.concluyo;
+}
+function ponerEn(lado) {
+  if (!selTarjeta) { aviso("Primero toca una tarjeta.", 2500); return; }
+  const x = TARJ.find((q) => q.id === selTarjeta);
+  sesion.anotar("balanza", { id: x.id, ok: x.lado === lado });
+  if (x.lado === lado) { puestas[x.id] = lado; E.tarjetas_bien = Object.keys(puestas).length; selTarjeta = null; sonar.pesa(); vibrar(10); }
+  else { const id = selTarjeta; selTarjeta = null; pulso("tarjeta_mal"); requestAnimationFrame(() => document.querySelector(`.tarjeta[data-id="${id}"]`)?.classList.add("sacude")); }
+  pintarBalanza(); cambio();
+}
+function concluir() {
+  const n = $("conclusion").value.trim().length; if (n < 20) return;
+  E.concluyo = true; sesion.anotar("conclusion", { caracteres: n });      // el texto no se guarda
+  sonar.pesa(); aviso("Anotada. Tu texto no se guarda ni se envía: compártelo en clase.", 4000); pintarBalanza(); cambio();
+}
+
+// ---------------------------------------------------------------- vistas, pintado general y la flecha de Guíame
+function irA(v) {
+  E.vista = v; selTarjeta = null;
+  document.querySelectorAll("#vistas button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === v)));
+  for (const x of ["agentes", "brote", "balanza"]) $(`v-${x}`).hidden = x !== v;
+  $("mesa").scrollTop = 0;
+  if (v === "brote") requestAnimationFrame(pintarPatio);
+  pintarBalanza(); cambio();
+}
+function textoEstado() {
+  if (!L) return "";
+  if (E.vista === "agentes") return `Bacteria ${E.vio_bacteria_ficha ? "✓" : "·"} · Virus ${E.vio_virus_ficha ? "✓" : "·"} · Microscopio ${E.vio_bacteria ? "✓" : "·"}`;
+  if (E.vista === "brote") return E.corriendo ? "El brote avanza…" : `Vacunados ${E.vacunados_pct} % · ${E.corridas} ${E.corridas === 1 ? "corrida" : "corridas"}`;
+  return `${E.tarjetas_bien} de ${TARJ.length} tarjetas en la balanza`;
+}
+function principal() {
+  const b = $("b-principal");
+  b.textContent = E.vista === "agentes" ? "Ir al Brote" : E.vista === "brote" ? "Ir a la Balanza" : "Ver el resumen";
+}
+function blanco(control) {
+  const pest = (v) => document.querySelector(`#vistas button[data-vista="${v}"]`);
+  const enBrote = () => (E.vista !== "brote" ? pest("brote") : null);
+  const prediceOSuelta = () => (E.corriendo ? null : E.prediccion === "ninguna" ? document.querySelector("#predecir .boton") : $("b-soltar"));
+  switch (control) {
+    case "ficha_bacteria": return E.vista !== "agentes" ? pest("agentes") : $("f-bacteria");
+    case "ficha_virus": return E.vista !== "agentes" ? pest("agentes") : $("f-virus");
+    case "ver_bacteria": return E.vista !== "agentes" ? pest("agentes") : $("b-ver-bacteria");
+    case "ver_virus": return E.vista !== "agentes" ? pest("agentes") : $("b-ver-virus");
+    case "soltar": return enBrote() || prediceOSuelta();
+    case "vacunar": {
+      if (enBrote()) return enBrote();
+      const meta = guiaActual?.id === "vacunar" ? 50 : E.max_vac_corrida + 10;
+      return E.vacunados_pct < meta ? $("vac") : prediceOSuelta();
+    }
+    case "balanza": {
+      if (E.vista !== "balanza") return pest("balanza");
+      if (selTarjeta) return $(`p-${TARJ.find((x) => x.id === selTarjeta).lado}`);
+      return document.querySelector(".tarjeta");
+    }
+    case "concluir": return E.vista !== "balanza" ? pest("balanza") : $("conclusion").value.trim().length < 20 ? $("conclusion") : $("b-concluir");
+    default: return null;
+  }
+}
+const SENAL = document.createElement("div");
+SENAL.className = "kit-senal"; SENAL.hidden = true; SENAL.setAttribute("aria-hidden", "true");
+SENAL.innerHTML = '<svg viewBox="0 0 40 48"><path d="M20 4v30M8 24l12 14 12-14"/></svg>';
+function colocarSenal() {
+  const el = guiaActual && !$("pasos").classList.contains("minimizada") ? blanco(guiaActual.control) : null;
+  document.querySelectorAll(".guiado").forEach((x) => { if (x !== el) x.classList.remove("guiado"); });
+  if (!el || !el.getClientRects().length) { SENAL.hidden = true; ultimoBlanco = null; return; }
+  el.classList.add("guiado");
+  const mesa = $("mesa"), rm = mesa.getBoundingClientRect();
+  const r0 = el.getBoundingClientRect(), movio = el === ultimoBlanco && mesa.scrollTop === posBlanco.scroll && Math.abs(r0.top - posBlanco.top) > 2;
+  if (mesa.contains(el) && (el !== ultimoBlanco || movio) && (r0.top < rm.top + 52 || r0.bottom > rm.bottom - 4)) mesa.scrollTop += r0.top - rm.top - 70;
+  ultimoBlanco = el;
+  posBlanco = { scroll: mesa.scrollTop, top: el.getBoundingClientRect().top };
+  const r = el.getBoundingClientRect(), re = $("escena").getBoundingClientRect();
+  SENAL.hidden = mesa.contains(el) && !(r.bottom > rm.top + 20 && r.top < rm.bottom);
+  SENAL.style.left = `${r.left + r.width / 2 - re.left}px`; SENAL.style.top = `${r.top - re.top + 2}px`;
+}
+function acomodarMesa() {
+  const re = $("escena").getBoundingClientRect(), v = $("vistas").getBoundingClientRect(), p = $("pasos"), ac = document.querySelector(".acciones").getBoundingClientRect();
+  if (matchMedia("(min-aspect-ratio: 1/1)").matches) {
+    const b = document.querySelector(".barra").getBoundingClientRect();
+    $("mesa").style.top = `${b.bottom - re.top + 52}px`; $("mesa").style.bottom = "16px"; $("aviso").style.bottom = ""; return;
+  }
+  const av = $("aviso"); av.style.bottom = `${re.bottom - ac.top + 8}px`;
+  let top = v.bottom - re.top + 8;
+  if (!p.hidden && !p.classList.contains("minimizada")) top = Math.max(top, p.getBoundingClientRect().bottom - re.top + 56);
+  $("mesa").style.top = `${top}px`; $("mesa").style.bottom = `${(av.hidden ? re.bottom - ac.top : re.bottom - av.getBoundingClientRect().top) + 6}px`;
+}
+
+// ---------------------------------------------------------------- Guíame, errores, reto y cada cambio
+let pedido = 0;
+function cambio() { pedido ||= requestAnimationFrame(evaluar); }
+function evaluar() {
+  pedido = 0;
+  if (!L) return;
+  const s = estado();
+  ERRORES.revisar(s);
+  GUIAME.evaluar(s);
+  const a = GUIAME.G.activa ? GUIAME.actual(s) : null;
+  guiaActual = a ? { control: typeof a.control === "function" ? a.control(s) : a.control, id: a.paso.id } : null;
+  if (PRUEBA?.reto.activo) PRUEBA.revisar(s);
+  $("estado").textContent = textoEstado();
+  $("vac").disabled = E.corriendo; $("vac-txt").textContent = `${E.vacunados_pct} %`;
+  $("vac").setAttribute("aria-valuetext", `${E.vacunados_pct} por ciento vacunados`);
+  document.querySelectorAll("#predecir .boton").forEach((b) => { b.setAttribute("aria-pressed", String(E.prediccion === b.dataset.pred)); b.disabled = E.corriendo; });
+  $("b-soltar").disabled = E.corriendo || E.prediccion === "ninguna";
+  $("b-soltar").textContent = E.corriendo ? "El brote avanza…" : "Soltar el brote";
+  pintarPorQue();
+  principal();
+  acomodarMesa();
+  colocarSenal();
+}
+function responder(variable, v) {
+  if (variable === "hipotesis") {
+    hipotesis = String(v); E.hipotesis_lista = true;
+    sesion.anotar("hipotesis", { eligio: L.datos.hipotesis.indexOf(hipotesis) });      // cuál, sin texto libre
+    aviso("Anotada. La vas a contrastar con lo que pase en el brote.", 3500);
+    cambio(); return true;
+  }
+  if (variable === "contraste") {
+    const ops = L.guiame.find((p) => p.id === "contrastar").pide.opciones;
+    sesion.anotar("contraste", { ok: v === ops[0] });
+    if (v !== ops[0]) { sonar.tope(0.3); return v === ops[2] ? "No: el antibiótico no le hace nada a un virus. Fíjate en quién rodeaba a los bebés." : "No: los bebés son los más frágiles. Fíjate en quién los rodeaba."; }
+    E.contraste_ok = true; sonar.pesa();
+    aviso(`${hipotesis ? `Tu hipótesis: «${hipotesis}». ` : ""}Lo que viste: sin vacunas, cada enfermo contagiaba a varios y casi todos se enfermaron; con casi todos vacunados, el virus no encontró a quién pasar. La OMS dice lo mismo del sarampión: hace falta que se vacunen unos 95 de cada 100.`, 9000);
+    cambio(); return true;
+  }
+  return true;
+}
+function abrirGuia(v = true) {
+  clearTimeout(tListo); tListo = 0;
+  limpiarAvisos();
+  if (v) empezarDe(L.arranqueGuia);
+  GUIAME.reiniciar(v);
+  $("pasos").hidden = !v;
+  $("b-guia").setAttribute("aria-pressed", String(v));
+  if (v) irA("agentes");
+  cambio();
+}
+function abrirResumen(v = true) {
+  $("resumen").hidden = !v;
+  if (!v) return;
+  const d = sesion.datos();
+  const filas = filasResumen(d, L.resumenErrores.filter(([id]) => L.errores.some((e) => e.id === id && e.f)), L.preguntas.length);
+  const co = d.corridas || [], ba = d.balanza || [];
+  filas.push(["Brotes soltados", String(co.length)]);
+  filas.push(["Predicciones acertadas", co.length ? `${co.filter((x) => x.acerto).length} de ${co.length}` : "—"]);
+  const det = co.findIndex((x) => x.pct <= DETENIDO_PCT);
+  filas.push(["Corridas hasta detener el brote", det >= 0 ? `${det + 1} (con ${co[det].vac} % vacunados)` : "—"]);
+  filas.push(["Tarjetas de la balanza: bien / intentos", ba.length ? `${ba.filter((x) => x.ok).length} / ${ba.length}` : "—"]);
+  llenarResumen($("resumen-lista"), filas);
+  $("resumen-ok").focus();
+}
+// blindaje: la foto del microscopio y el patio no pueden quedar en negro
+const vigiaFoto = vigilarNegro({ nombre: "la foto del microscopio", lienzo: () => $("micro-lienzo"),
+  debeVerse: () => !$("v-agentes").hidden && micro === "bacteria" && $("micro-lienzo").dataset.listo === "1" && $("micro-lienzo").getBoundingClientRect().width > 0,
+  detalle: () => `lado ${$("micro-lienzo").width}×${$("micro-lienzo").height}` });
+const vigiaPatio = vigilarNegro({ nombre: "el patio del brote", lienzo: () => $("patio"),
+  debeVerse: () => !$("v-brote").hidden && $("patio").getBoundingClientRect().width > 0,
+  detalle: () => `lado ${$("patio").width}×${$("patio").height}`, alFallar: () => pintarPatio() });
+
+function prepararKit() {
+  const contados = L.errores.filter((e) => e.f && e.cuenta).map((e) => e.id);
+  sesion = crearSesion("vacunas-sesion-v1", contados);
+  ERRORES = vigilarErrores(L.errores, { sesion, alEntrar: alEntrarError });
+  GUIAME = crearGuiame({
+    pasos: L.guiame, sesion, arranque: L.arranqueGuia, aplicar: () => {},
+    responder: (variable, v) => responder(variable, v),
+    listo: "Comparaste bacteria y virus, propusiste una hipótesis, la pusiste a prueba con el brote y pesaste riesgos y beneficios con datos oficiales.",
+    alListo: () => { if (!tListo) { GUIAS_LISTAS++; tListo = setTimeout(() => { tListo = 0; if (GUIAME.G.paso >= L.guiame.length) abrirGuia(false); }, AVISO_MS); } },
+    alCambiarPaso: (k) => { const id = L.guiame[k]?.id; if (id === "hipotesis" || id === "contrastar") SENAL.hidden = true; },
+  });
+  GUIAME.llenarLista();
+  const retos = L.retos.map((r) => retoDeDatos(r, {
+    empezar: () => { if (GUIAME.G.activa) abrirGuia(false); },
+    alEmpezar: (x) => { aviso(`¡Reto! ${x.datos.texto}`); empezarDe(x.datos.arranque); irA("brote"); },
+    bien: (ms) => `Lo encontraste en ${E.corridas} corridas (${Math.round(ms / 1000)} s): con ${E.ultima_vac} % vacunados el brote se apagó.`,
+    fueraDeTiempo: "Se acabó el tiempo. Sube la vacunación de a mucho y luego afina: así necesitas menos corridas.",
+  }));
+  PRUEBA = crearPrueba({
+    preguntas: L.preguntas, retos, sesion, abrirResumen, vibrar, barajar: true, aplicar: (a) => empezarDe(a),
+    perfecto: "¡Perfecto! Ahora demuéstralo en el reto.", repaso: "Repasa las tarjetas de «Agentes» o vuelve a soltar el brote.",
+  });
+}
+
+// ---------------------------------------------------------------- arranque
+let iniciado = false;
+function iniciar() {
+  if (iniciado) return;
+  iniciado = true;
+  $("b-sonido").hidden = false; $("portada").hidden = true; $("escena").hidden = false;
+  $("escena").append(SENAL);
+  datosPrevios.then((datos) => {
+    L = datos; window.__vacunas.L = L;
+    AG = Object.fromEntries(L.datos.agentes.map((a) => [a.id, a])); TARJ = L.datos.tarjetas_balanza;
+    $("fuentes").textContent = `Fuentes: ${L.datos.fuentes.agentes.join(" · ")}.`;
+    prepararKit();
+    empezarDe(null);
+    new ResizeObserver(() => { pintarPatio(); cambio(); }).observe($("escena"));
+    const ro = new ResizeObserver(() => cambio());
+    for (const x of ["pasos", "aviso", "v-agentes", "v-brote", "v-balanza"]) ro.observe($(x));
+    $("mesa").addEventListener("scroll", () => colocarSenal(), { passive: true });
+    document.dispatchEvent(new Event("vacunas-listo"));
+    bienvenida({ clave: "vacunas-bienvenida-v1", tarjetas: [
+      { dibujo: "mover", titulo: "Compara y mira", texto: "En «Agentes», toca la bacteria y el virus, y trata de verlos con el microscopio." },
+      { dibujo: "girar", titulo: "Suelta el brote", texto: "En «Brote», cambia cuántos están vacunados, predice y suéltalo. Es un modelo simplificado, no una predicción real." },
+      { dibujo: "guia", titulo: "¿Primera vez? Toca «Guíame»", texto: "Te dice qué tocar, paso a paso, y una flecha te lo señala." },
+    ] });
+  }).catch((e) => { reportar(e, "datos"); });
+}
+
+// botones
+$("empezar").addEventListener("click", iniciar);
+document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => { sonar.interruptor?.(); irA(b.dataset.vista); }));
+$("f-bacteria").addEventListener("click", () => abrirAgente("bacteria"));
+$("f-virus").addEventListener("click", () => abrirAgente("virus"));
+$("b-ver-bacteria").addEventListener("click", verBacteria);
+$("b-ver-virus").addEventListener("click", buscarVirus);
+$("vac").addEventListener("input", () => ponerVacunados(+$("vac").value));
+document.querySelectorAll("#predecir .boton").forEach((b) => b.addEventListener("click", () => predecir(b.dataset.pred)));
+$("b-soltar").addEventListener("click", soltar);
+$("b-antibiotico").addEventListener("click", darAntibiotico);
+$("p-beneficio").addEventListener("click", () => ponerEn("beneficio"));
+$("p-riesgo").addEventListener("click", () => ponerEn("riesgo"));
+$("conclusion").addEventListener("input", () => { $("b-concluir").disabled = $("conclusion").value.trim().length < 20 || E.concluyo; cambio(); });
+$("b-concluir").addEventListener("click", concluir);
+$("b-principal").addEventListener("click", () => { if (E.vista === "agentes") irA("brote"); else if (E.vista === "brote") irA("balanza"); else abrirResumen(true); });
+$("b-guia").addEventListener("click", () => abrirGuia(!GUIAME?.G.activa));
+$("pasos-cerrar").addEventListener("click", () => abrirGuia(false));
+$("pasos-barra").addEventListener("click", () => { const v = !$("pasos").classList.contains("desplegada"); $("pasos").classList.toggle("desplegada", v); $("pasos-barra").setAttribute("aria-expanded", String(v)); cambio(); });
+$("pasos-min").addEventListener("click", () => { $("pasos").classList.add("minimizada"); cambio(); });
+$("pasos-pastilla").addEventListener("click", () => { $("pasos").classList.remove("minimizada"); cambio(); });
+$("b-prueba").addEventListener("click", () => PRUEBA?.abrir(true));
+$("prueba-cerrar").addEventListener("click", () => PRUEBA?.abrir(false));
+$("b-resumen").addEventListener("click", () => abrirResumen(true));
+$("resumen-ok").addEventListener("click", () => abrirResumen(false));
+$("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
+$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
+$("aviso-cerrar").addEventListener("click", limpiarAvisos);
+$("b-sonido").addEventListener("click", () => { const on = alternarSonido(); $("b-sonido").dataset.activo = String(on); $("b-sonido").setAttribute("aria-label", on ? "Silenciar" : "Activar sonido"); });
+if (CAPTURA) document.documentElement.classList.add("captura");
+
+// solo para capturas y pruebas automáticas
+window.__vacunas = {
+  E, estado, empezarDe, irA, abrirGuia, abrirResumen, responder, aviso, ponerVacunados, predecir, soltar,
+  corridas: () => corridas.map((x) => ({ ...x })), puestas: () => ({ ...puestas }), corriendo: () => E.corriendo,
+  guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: L?.guiame.length, id: L?.guiame[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),
+  blanco: () => { const el = guiaActual ? blanco(guiaActual.control) : null; if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, id: el.id || el.dataset.id || el.dataset.pred || el.className }; },
+  ladoDe: (id) => TARJ.find((x) => x.id === id)?.lado,
+  prueba: () => PRUEBA, reto: () => PRUEBA?.actual()?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), guiasListas: () => GUIAS_LISTAS,
+  visor: () => VISOR?.estado?.() || null, listo: () => !!L,
+  campoDebe: (i) => (i === 1 ? vigiaPatio.debe() : vigiaFoto.debe()),
+  sonda3d: () => null,
+};

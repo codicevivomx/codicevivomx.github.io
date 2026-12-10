@@ -636,7 +636,7 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
 5. **`medir-arranque.mjs`:** falta `clasifica: { evento: "clasifica-listo", gancho: "__clasifica" }`.
 6. **Sin vista 3D:** `crearRevisor` cuenta `vistas` 0; la suite pide solo `campos ≥ 1` y 0 fallas.
 
-## Decimotercer encargo (9–10 dic, cola de la noche) · como en la vida real: termómetro, balanza y probeta
+## Decimotercer encargo (9–10 dic, cola de la noche) · como en la vida real: termómetro, balanza y probeta; las vacunas (bio-9)
 
 ### 1 · Clasifica y pendientes (da8c02f)
 - APG IV con su título completo; las 4 referencias sin «verificar» (verificadas por Gato). Pendiente 1 de A marcado como hecho.
@@ -684,6 +684,24 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
   Guíame abierto «Controles alternativos» tapaba la tarjeta del paso y, con una ficha abierta, la ficha. Al hervir
   6 minutos el agua baja ≈ 48 mL y el bulbo queda medio sumergido: es lo real; la suite espera solo hasta que hierva.
 
+### 4 · Las vacunas (bio-9) (`plantilla/interactivos/vacunas/`)
+- Actividad 2D con el kit en tres pestañas: **agentes** (bacteria y virus; la foto real del yogur en el visor de
+  mosaicos y el virus que no se ve con el microscopio escolar), **brote** (patio de 150 personas con 6 bebés; barra de
+  vacunados con el dedo, predicción antes de soltar, tabla de corridas, «¿por qué?») y **balanza de decisión** (8
+  tarjetas de beneficio y riesgo con fuente; la conclusión no se guarda).
+- Modelo `brote.js` determinista (semilla): 0 % → casi todos, 30 % → 72 %, 70 % → 35 %, 80 % → 21 %, 90 % → 4 % (se
+  detiene). En pantalla: «Modelo simplificado: no es una predicción real»; el umbral ≈ 90 % es del modelo, no real.
+- Errores: buscar el virus en el microscopio (no se cuenta), antibiótico contra un virus, bajar la vacunación después
+  de una corrida mejor con bebés enfermos, tarjeta del lado equivocado. Guíame de 11 pasos, 10 preguntas, reto
+  «menos corridas». Fuentes SSA/OMS marcadas «verificar».
+- Portada: el patio a media epidemia (30 % vacunados), hecha desde la página (`SOLO=portada` de la suite).
+- Suite `captura-vacunas.mjs`: **69/69**, Guíame de 11 pasos con toques reales en 360, 390 y 412 @3 y el revisor (la
+  foto y el patio nunca en negro; 0 fallas), compu con mouse, consola limpia.
+- **Arreglos que salieron al probar:** el error del virus sí se contaba (el campo es `cuenta_como_error`, no `cuenta`);
+  con Guíame, abrir la ficha de un agente desplazaba la mesa y la flecha lo tomaba como desplazamiento del alumno (la
+  tarjeta quedaba bajo el recuadro del paso y el botón del microscopio fuera de la pantalla).
+- Estado para `docs/siguientes-piezas.md` (no es archivo de C): bio-9 **hecho (10 dic)**.
+
 ### Decisiones tomadas sin preguntar
 - Encendido con **cerillo** (no chispa): es lo que hay en las escuelas; la chispa queda para otra versión.
 - Sonidos en un módulo propio (`mechero/sonidos.js`); pedido a A abajo.
@@ -691,6 +709,8 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
 - `VIDA_CERILLO` 18 s, `CALOR` y `EVAPORA` ilustrativos, «verificar».
 - `limpiar-portada.mjs` se usó desde la rama de A antes de que llegara a main; la portada de modelos del soporte quedó
   con 30 px de raya (no la usa ninguna página).
+- Vacunas: la balanza de decisión se usa con tocar y tocar (tarjeta → platillo), no con arrastre; buscar el virus en el
+  microscopio no cuenta como error (es parte de la indagación).
 
 ### Pedidos (a A)
 1. Mover `mechero/sonidos.js` y sus archivos al kit (`kit/sonidos/`) si otra pieza los va a usar.
