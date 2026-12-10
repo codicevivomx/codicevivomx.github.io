@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!-- Piloto: cómo preparar y usar la USB del microscopio (plan B si falla el internet). Comprobado con
+     plantilla/biblioteca/pruebas/usb.mjs. Borrador del carril B. -->
+<html lang="es-MX" data-pagina="usb">
+<head>
+<title>El microscopio en una USB</title>
+<meta name="description" content="Plan B del piloto: cómo preparar la USB del microscopio para usarlo sin internet en la computadora del proyector, paso a paso.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icono-amoxtli.png" type="image/png">
+<link rel="preload" href="../../../assets/fuentes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../assets/fuentes/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../biblioteca.css">
+<link rel="stylesheet" href="piloto.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<header class="barra" data-tono="claro">
+  <div class="barra-in ancho">
+    <a class="marca" href="../"><span data-marca>Amoxtli</span></a>
+    <span class="barra-dato">Piloto · borrador</span>
+  </div>
+</header>
+
+<main id="contenido" class="pl ancho">
+  <article class="pl-hoja" aria-labelledby="p-titulo">
+    <header class="pl-cabeza">
+      <p class="pl-linea">Plan B del piloto · <span class="pl-borrador">borrador, revisar con maestro</span></p>
+      <h1 id="p-titulo">El microscopio en una USB, sin internet</h1>
+      <p class="pl-idea">Funciona en una computadora con Windows 10 u 11: la USB trae su propio servidor, que usa PowerShell (ya viene en Windows). No hay que instalar nada ni ser administrador.</p>
+      <p class="pl-aviso"><b>No se abre con doble clic en «index.html».</b> El navegador bloquea así el microscopio 3D y la página pide abrir «Abrir microscopio (Windows).bat». Siempre se abre con ese archivo.</p>
+    </header>
+
+    <section class="pl-seccion" aria-labelledby="s-preparar">
+      <h2 id="s-preparar">1. Preparar la USB (una vez, en la computadora de Códice Vivo)</h2>
+      <ol class="pl-pasos">
+        <li>En la carpeta del proyecto, con Node instalado: <code class="pl-codigo">node plantilla/modelos/microscopio/fuentes/empaquetar-usb.mjs</code>. Crea la carpeta <code class="pl-codigo">Documentos\microscopio-usb</code> (unos 12 MB) y dice «EXTERNOS ninguno».</li>
+        <li>Copiar la carpeta <b>completa</b> «microscopio-usb» a la USB. No basta «microscopio-demo»: también van «kit», el servidor y el .bat.</li>
+        <li>Probarla: apagar el wifi, conectar la USB y hacer doble clic en «Abrir microscopio (Windows).bat». Se abre una ventana negra y el navegador con el microscopio; tocar «Empezar» y girar un tornillo.</li>
+        <li>Rehacer la USB cada vez que cambie el microscopio (el paquete se arma de lo que haya en el proyecto).</li>
+      </ol>
+    </section>
+
+    <section class="pl-seccion" aria-labelledby="s-escuela">
+      <h2 id="s-escuela">2. En la escuela, antes del lunes</h2>
+      <ol class="pl-pasos">
+        <li>Conectar la USB a la computadora del proyector. Conviene copiar la carpeta «microscopio-usb» al escritorio: carga más rápido que desde la USB.</li>
+        <li>Doble clic en «Abrir microscopio (Windows).bat». Si Windows muestra un aviso de seguridad, elegir «Más información» y «Ejecutar de todas formas».</li>
+        <li>Se abre el navegador en <code class="pl-codigo">http://localhost:8765/microscopio-demo/index.html</code>. Si no se abre solo, escribir esa dirección en Chrome o Edge (puede terminar en 8766 u otro número: es el que diga la ventana negra).</li>
+        <li><b>No cerrar la ventana negra</b> mientras se usa el microscopio. Al terminar la clase, cerrarla.</li>
+      </ol>
+    </section>
+
+    <section class="pl-seccion" aria-labelledby="s-falla">
+      <h2 id="s-falla">3. Si no abre</h2>
+      <ul class="pl-tareas pl-puntos">
+        <li><b>La ventana negra aparece y se cierra:</b> la computadora no deja usar PowerShell (equipos con candado). Pedir al encargado de cómputo que lo permita, o usar otra computadora.</li>
+        <li><b>La ventana dice que los puertos están ocupados:</b> cerrar otras ventanas negras del microscopio y volver a abrir el .bat.</li>
+        <li><b>Si nada funciona:</b> ese día no cuenta y se recorre la semana un día, para los dos grupos (guía de la semana).</li>
+      </ul>
+    </section>
+
+    <section class="pl-seccion pl-revisar" aria-labelledby="s-probado">
+      <h2 id="s-probado">Qué está comprobado y qué no</h2>
+      <ul class="pl-tareas pl-puntos">
+        <li><b>Comprobado (9 dic):</b> en Windows 11 con Chrome, sin internet y sin permisos de administrador, el paquete carga el microscopio 3D con sus 33 archivos, sin pedir nada fuera y sin errores. Con doble clic en «index.html» no carga y lo dice. Prueba repetible: <code class="pl-codigo">node plantilla/biblioteca/pruebas/usb.mjs</code>.</li>
+        <li><b>Sin probar:</b> en una computadora de la escuela (candados de la dirección o del antivirus), con Edge, en Windows 10, en Mac o Linux, y desde una USB lenta.</li>
+        <li>Solo trae el microscopio. El estereoscópico y las demás piezas todavía no tienen versión USB.</li>
+      </ul>
+    </section>
+  </article>
+
+  <div class="pl-botones">
+    <button type="button" class="pl-imprimir" id="p-imprimir">Imprimir</button>
+    <a class="pl-volver" href="semana.html">Volver a la guía de la semana</a>
+  </div>
+</main>
+
+<footer class="pie ancho">
+  <p class="pie-hecho">Hecho en México · <span data-marca>Amoxtli</span>: libro, en náhuatl.</p>
+  <p id="fuente"></p>
+</footer>
+
+<script type="module" src="piloto.js"></script>
+</body>
+</html>
