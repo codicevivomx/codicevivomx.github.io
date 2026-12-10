@@ -19,8 +19,10 @@ const listos = cat.piezas.filter((p) => p.estado === "listo" && p.ruta);
 
 // ---------- 1. Los datos ----------
 console.log("datos");
-revisa(pl.pruebas.map((t) => t.pieza).join() === listos.map((p) => p.id).join() && pl.pruebas.every((t) => t.id === t.pieza),
-  `una prueba por instrumento listo del catálogo, en su orden (${listos.map((p) => p.id).join(", ")})`);
+// el piloto mide los 5 instrumentos con que se diseñó (docs/piloto.md); sumar las piezas listas después es decisión de Gato
+const DEL_PILOTO = ["microscopio", "microscopio-estereoscopico", "termometro", "balanza", "probeta"];
+revisa(pl.pruebas.map((t) => t.pieza).join() === listos.filter((p) => DEL_PILOTO.includes(p.id)).map((p) => p.id).join() && DEL_PILOTO.every((id) => listos.some((p) => p.id === id)) && pl.pruebas.every((t) => t.id === t.pieza),
+  `una prueba por instrumento del piloto, todos listos en el catálogo y en su orden (${pl.pruebas.map((t) => t.pieza).join(", ")}); las piezas listas después no entran solas`);
 revisa(pl.pruebas.every((t) => t.preguntas.length >= 8 && t.preguntas.length <= 10 && Number.isInteger(t.minutos) && t.minutos > 0), "cada prueba tiene de 8 a 10 preguntas y su tiempo");
 revisa(pl.pruebas.every((t) => t.preguntas.every((q) => q.pregunta.trim() && q.opciones.length === 3 && new Set(q.opciones).size === 3 && Number.isInteger(q.correcta) && q.correcta >= 0 && q.correcta < 3 && q.porque.endsWith(".") && q.origen.trim())),
   "cada pregunta: 3 opciones distintas, la correcta, por qué y de dónde sale");

@@ -30,7 +30,7 @@ try {
 
   if (!id) {   // índice
     document.title = `Fichas para maestros · clase de 25 min${m ? " · " + m : ""}`;
-    $("#f-titulo").textContent = "Una clase de 25 minutos con cada instrumento";
+    $("#f-titulo").textContent = "Una clase de 25 minutos con cada pieza lista";
     $("#f-meta").hidden = true;
     $("#f-lista").innerHTML = listos.map((p) => `<li><a href="clase.html?pieza=${encodeURIComponent(p.id)}">${esc(p.titulo)} <span>${esc(p.materia)} · ${p.grado}.° de secundaria</span></a></li>`).join("");
     $("#c-lista").hidden = false;
@@ -65,8 +65,16 @@ try {
     const abrir = $("#f-abrir"), nombre = p.titulo.replace(/^El /, "el ").replace(/^La /, "la ");
     if (p.ruta) {
       abrir.href = RAIZ + p.ruta; abrir.textContent = `Abrir ${nombre}`;
-      $("#f-url").textContent = `${p.titulo}, en línea: ${abrir.href}`;   // dirección completa, para la hoja impresa
-    } else { abrir.hidden = true; $("#f-url").hidden = true; }
+      // un enlace por nivel (clase.json «niveles»): el nivel se elige por enlace, no en la vista
+      const niv = Object.entries(d.niveles || {}), NIVEL = { secundaria: "Secundaria", prepa: "Prepa", examen: "Examen" };
+      const enlace = (n) => abrir.href + (n === "secundaria" ? "" : "?nivel=" + n);
+      $("#f-niveles").innerHTML = niv.length
+        ? niv.map(([n, q]) => `<li><a href="${esc(enlace(n))}"><b>${esc(NIVEL[n] || n)}</b> <span>${q} preguntas</span></a></li>`).join("")
+        : `<li><a href="${esc(abrir.href)}"><b>Un solo nivel</b> <span>sin parámetro</span></a></li>`;
+      // dirección completa, para la hoja impresa
+      $("#f-url").textContent = niv.length ? `En línea, por nivel · ${niv.map(([n]) => `${NIVEL[n] || n}: ${enlace(n)}`).join(" · ")}`
+        : `${p.titulo}, en línea (un solo nivel): ${abrir.href}`;
+    } else { abrir.hidden = true; $("#f-url").hidden = true; $("#c-niveles").hidden = true; }
     $("#c-ficha").hidden = false;
   }
   document.documentElement.dataset.lista = "";   // señal para las pruebas: la página ya está armada
