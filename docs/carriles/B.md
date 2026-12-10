@@ -552,3 +552,18 @@ Decisiones (revisar con Gato):
 - **Decisión sin Gato:** el ritmo (3 piezas por mes, contando vacaciones y la aprobación de Gato) es estimación mía.
 - Tope de peso del catálogo: 33 000 → 34 000 bytes (33 070). `escuela.html` ya no nombra a la DGEST (la prueba de la
   DGEST exige que ninguna página la nombre). En verde: captura, dgest, mapa, clase, piloto, muestrario.
+
+### 3 · Fichas «lista al fusionar»: vacunas (bio-9) y mechero (qui-10)
+- En `maestros/clase.json`, bloque nuevo **`alFusionar`** (mismo formato que las 8 fichas): 25 min, proyector y
+  celular en parejas, laboratorio, preguntas, evidencia, logros y revisar. Salen de los mini-encargos 2 y 3 de
+  `docs/siguientes-piezas.md` y de `plantilla/datos-instrumentos/mechero.json` (9 pasos, 11 errores, 3 niveles).
+- **Salen solas:** `clase.js` junta `fichas` y `alFusionar`; en cuanto el catálogo marque la pieza «listo» con su
+  `ruta`, su ficha aparece en la lista con su enlace y sus enlaces por nivel. Mientras tanto se revisan con
+  `clase.html?pieza=<id>&previa`: marca «Lista al fusionar» (grana) + «Borrador, revisar con maestro», sin enlaces a la
+  pieza. Sin `previa` no abren.
+- **Al fusionar hay que:** marcar la pieza «listo» con `ruta` y `miniatura` en el catálogo; contar los `niveles` de las
+  vacunas en su archivo de datos (hoy `{}`, no existe) y confirmar los del mechero (7/9/11, de C); ajustar los pasos si
+  C cambió el Guíame. Lo puede hacer B en cuanto C entregue.
+- `clase.mjs` revisa formato, niveles del mechero contra `mechero.json`, la previa en PC y cel, que sin `previa` no
+  abran, que cada una quepa en una hoja y, con un catálogo de prueba (mechero «listo»), que la ficha salga sola.
+- **Decisión sin Gato:** «Ponte a prueba» como paso 4 del mechero porque `mechero.json` no trae reto.

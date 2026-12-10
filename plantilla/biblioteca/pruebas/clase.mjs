@@ -30,6 +30,13 @@ revisa(Object.keys(cla.fichas).join() === listos.map((p) => p.id).join() && list
     && d.evidencia?.length === 2 && d.evidencia.every(lleno) && d.evidencia.some((t) => t.includes("Resumen de la sesión"))
     && d.logros?.length === 4 && d.logros.every(lleno) && d.revisar?.length >= 1 && d.revisar.every(lleno);
   const mal = Object.entries(cla.fichas).filter(([, d]) => !bien(d)).map(([k]) => k);
+  // «lista al fusionar»: las 2 siguientes del plan (docs/siguientes-piezas.md, sección 0), mismo formato, piezas aún no listas
+  const fus = Object.entries(cla.alFusionar || {});
+  revisa(fus.map(([k]) => k).join() === "biologia-bio-9,mechero" && fus.every(([k, d]) => bien(d) && cat.piezas.some((p) => p.id === k && p.estado !== "listo") && contenidosDe(k).some((c) => c.r.tipo === "principal")),
+    "fichas «lista al fusionar» de las vacunas y el mechero: mismo formato, piezas que aún no están listas y con contenido principal en el mapa");
+  { const m = JSON.parse(readFileSync(join(REPO, "plantilla/datos-instrumentos/mechero.json"), "utf8")), O = ["secundaria", "prepa", "examen"];
+    revisa(JSON.stringify(cla.alFusionar.mechero.niveles) === JSON.stringify(Object.fromEntries(O.map((v, i) => [v, m.prueba.preguntas.filter((q) => O.indexOf(q.nivel) <= i).length]))) && JSON.stringify(cla.alFusionar["biologia-bio-9"].niveles) === "{}",
+      "sus niveles: el mechero, contados de mechero.json de C; las vacunas, sin archivo todavía (se cuentan al fusionar)"); }
   revisa(mal.length === 0, "mismo formato que borradores.json (duración, usos, actividad, logros) y además laboratorio, preguntas, evidencia y revisar: 2 usos (proyector y celular en parejas), 5 pasos que suman 25 min, 3 cosas para el laboratorio, 3-4 preguntas, 2 evidencias (una, el resumen anónimo del kit), 4 logros y lo que hay que revisar" + (mal.length ? ": " + mal.join(", ") : "")); }
 revisa(cla.lema === "No sustituye al laboratorio, lo aprovecha mejor.", "el lema del laboratorio real");
 // enlaces por nivel (docs/carriles/B.md, anotado por A): «niveles» = preguntas de «Ponte a prueba» por nivel, como en el archivo de datos
@@ -51,7 +58,9 @@ const PUERTO = +(process.env.PUERTO || 8002);
 const SALIDA = process.argv[2] || join(BIBLIO, "capturas");
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png" };
+let catPrueba = null;   // catálogo servido en lugar del archivo (para ver qué pasa al fusionar); el archivo no cambia
 const srv = createServer((q, r) => {
+  if (catPrueba && q.url.split("?")[0].endsWith("/biblioteca/catalogo.json")) { r.writeHead(200, { "Content-Type": "application/json" }); r.end(JSON.stringify(catPrueba)); return; }
   const f = join(REPO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
@@ -133,7 +142,28 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
     { const m = await js(ENCIMADO); revisa(m.length === 0, `${p.id}: nada encimado ni desbordado` + (m.length ? ": " + [...new Set(m)].slice(0, 5).join(" | ") : "")); }
     if (p === listos[0] || p.id === "probeta") await foto(`clase-${p.id}-${nombre}`);
   }
+  for (const [k, d] of Object.entries(cla.alFusionar)) {
+    const p = cat.piezas.find((x) => x.id === k), prin = contenidosDe(k).filter((c) => c.r.tipo === "principal");
+    await abrir(URL_ + "?pieza=" + k + "&previa", ancho, alto, dpr, movil);
+    const v = await js(`({ titulo: document.querySelector('#f-titulo').textContent, aviso: document.querySelector('#f-aviso').textContent, sep: [...document.querySelectorAll('#f-sep .borr-contenido')].map(e => e.textContent.trim()), pasos: [...document.querySelectorAll('#f-actividad li')].map(e => e.textContent.trim()), abrir: document.querySelector('#f-abrir').checkVisibility(), niveles: document.querySelector('#c-niveles').checkVisibility(), url: document.querySelector('#f-url').checkVisibility() })`);
+    revisa(v.titulo === p.titulo && v.aviso.startsWith("Lista al fusionar.") && v.aviso.includes("Borrador, revisar con maestro.") && JSON.stringify(v.sep) === JSON.stringify(prin.map((c) => `«${c.contenido.replace(/\.$/, "")}» (p. ${c.pagina})`)) && JSON.stringify(v.pasos) === JSON.stringify(d.actividad) && !v.abrir && !v.niveles && !v.url,
+      `${k} (previa): marca «lista al fusionar» y «borrador», contenido oficial y actividad, sin enlaces a la pieza todavía`);
+    { const m = await js(ENCIMADO); revisa(m.length === 0, `${k} (previa): nada encimado ni desbordado` + (m.length ? ": " + [...new Set(m)].slice(0, 5).join(" | ") : "")); }
+    await foto(`clase-${k}-previa-${nombre}`);
+    await abrir(URL_ + "?pieza=" + k, ancho, alto, dpr, movil);
+    revisa(await js("document.querySelector('#c-ficha').hidden && document.querySelector('#f-titulo').textContent === 'No se pudo cargar la ficha.'"), `${k}: sin «previa» no se abre (la pieza no está lista)`);
+  }
 }
+
+// al fusionar: si el catálogo marca el mechero «listo» con su ruta, su ficha sale sola en la lista y con su enlace
+console.log("clase · al fusionar");
+catPrueba = structuredClone(cat);
+Object.assign(catPrueba.piezas.find((p) => p.id === "mechero"), { estado: "listo", ruta: "plantilla/interactivos/mechero/", miniatura: "" });
+await abrir(URL_, 1280, 800, 1, false);
+revisa(await js("[...document.querySelectorAll('#f-lista a')].some(a => a.getAttribute('href') === 'clase.html?pieza=mechero')"), "al fusionar: el mechero aparece en la lista de fichas");
+await abrir(URL_ + "?pieza=mechero", 1280, 800, 1, false);
+revisa(await js("!document.querySelector('.clase-fusionar') && document.querySelector('#f-abrir').getAttribute('href') === '../../../plantilla/interactivos/mechero/' && document.querySelectorAll('#f-niveles a').length === 3"), "al fusionar: su ficha ya no dice «lista al fusionar» y abre la pieza, con sus 3 enlaces por nivel");
+catPrueba = null;
 
 // impresión: cada ficha en una sola hoja carta
 console.log("clase · impresión");
@@ -145,6 +175,14 @@ for (const p of listos) {
   const txt = b.toString("latin1"), caja = txt.match(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/), paginas = (txt.match(/\/Type\s*\/Page\b/g) || []).length;
   revisa(!!caja && Math.round(+caja[1]) === 612 && Math.round(+caja[2]) === 792 && paginas === 1, `${p.id}: se imprime en una hoja carta (${paginas})`);
   revisa(await js("!document.querySelector('.ficha-botones').checkVisibility() && document.querySelector('#f-url').checkVisibility() && getComputedStyle(document.querySelector('.barra')).position === 'static'"), `${p.id}: al imprimir, sin botones y con la dirección del instrumento escrita`);
+}
+for (const k of Object.keys(cla.alFusionar)) {
+  await abrir(URL_ + "?pieza=" + k + "&previa", 816, 1056, 2, false);
+  await cdp("Emulation.setEmulatedMedia", { media: "print" }); await w(300);
+  const b = Buffer.from((await cdp("Page.printToPDF", { preferCSSPageSize: true, printBackground: true })).result.data, "base64");
+  writeFileSync(join(SALIDA, `clase-${k}-previa-impresion.pdf`), b);
+  const paginas = (b.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length;
+  revisa(paginas === 1, `${k} (previa): se imprime en una hoja carta (${paginas})`);
 }
 revisa(consola.length === 0, "consola y red sin errores" + (consola.length ? ": " + [...new Set(consola)].slice(0, 8).join(" | ") : ""));
 console.log(fallas.length ? `\n${fallas.length} falla(s)` : "\nTodo bien", "· capturas en", SALIDA);

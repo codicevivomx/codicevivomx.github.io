@@ -45,3 +45,6 @@
   .clase + .pie { margin-top: 4pt; padding-top: 3pt; font-size: 6.5pt; }
   .clase + .pie #fuente { display: none; }   /* la cita oficial ya va en «Aprendizaje esperado»: así cabe en una hoja */
 }
+
+/* ficha «lista al fusionar» (?previa): la pieza aún no está publicada */
+.clase-fusionar { display: inline-block; margin-right: 4px; padding: 0 6px; border: 1.5px solid var(--grana); border-radius: 4px; color: var(--grana) !important; }
