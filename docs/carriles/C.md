@@ -7,8 +7,8 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/`, `calorimetro-lata/`, `clavo-cobre/`, `calentador-solar/`, `clasifica/`; y, por encargo, las páginas `plantilla/interactivos/balanza/` y `plantilla/interactivos/termometro/` · puerto 8003
 - **Encargo actual:** decimotercer encargo (9–10 dic, cola de la noche): como en la vida real (termómetro, balanza,
   probeta), las vacunas (bio-9) y el mechero (qui-10). Detalle en «Decimotercer encargo»
-- **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **6 páginas
-  armadas con el kit (balanza, termómetro, probeta, pH, peso y masa y Clasifica y discute)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
+- **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **8 páginas
+  armadas con el kit (balanza, termómetro, probeta, pH, peso y masa, Clasifica y discute, Las vacunas y el mechero)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
 - **Kit:** main ya trae el kit (PR #28), unido a esta rama el 7 dic. La balanza importa `../kit/` (npr, sonido, tema
   y estilos se mudaron ahí) y `../microscopio-demo/vendor/`; la suite pasa 62 de 62 sobre la rama unida
 - **Pedidos al núcleo:** ver «Qué le faltó al kit» y «Lo que el kit tendrá que ofrecer». Ninguno bloquea
@@ -636,7 +636,7 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
 5. **`medir-arranque.mjs`:** falta `clasifica: { evento: "clasifica-listo", gancho: "__clasifica" }`.
 6. **Sin vista 3D:** `crearRevisor` cuenta `vistas` 0; la suite pide solo `campos ≥ 1` y 0 fallas.
 
-## Decimotercer encargo (9–10 dic, cola de la noche) · como en la vida real: termómetro, balanza y probeta; las vacunas (bio-9)
+## Decimotercer encargo (9–10 dic, cola de la noche) · como en la vida real: termómetro, balanza y probeta; las vacunas (bio-9) y el mechero (qui-10)
 
 ### 1 · Clasifica y pendientes (da8c02f)
 - APG IV con su título completo; las 4 referencias sin «verificar» (verificadas por Gato). Pendiente 1 de A marcado como hecho.
@@ -701,6 +701,23 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
   con Guíame, abrir la ficha de un agente desplazaba la mesa y la flecha lo tomaba como desplazamiento del alumno (la
   tarjeta quedaba bajo el recuadro del paso y el botón del microscopio fuera de la pantalla).
 - Estado para `docs/siguientes-piezas.md` (no es archivo de C): bio-9 **hecho (10 dic)**.
+
+### 5 · El mechero de Bunsen (qui-10) como pieza propia (`plantilla/interactivos/mechero/`)
+- Reutiliza `quemador.js` del termómetro y añade lo propio de la práctica: tarjeta **«Prepárate»** (cabello, bata,
+  lentes, mesa; raspar sin prepararse chamusca y no prende), **manguera** que se revisa tocándola (en el reto puede
+  venir agrietada y se cambia con la llave cerrada), **alambre de nicromo con pinzas** que se arrastra sobre la flama
+  (dentro del cono casi no calienta; justo arriba de la punta del cono se pone al rojo; en la flama amarilla se tizna),
+  «nunca solo» (60 s sin tocar nada encendido, o salir de la página) y el enfriado (en Guíame el tiempo corre ×12).
+- `mechero.json` modernizado a la gramática del kit: 9 pasos de Guíame, 10 errores con consecuencia (2 declarados sin
+  simular: manguera mala al abrir y terminar con la llave abierta), 11 preguntas, 4 retos (encender, algo anda mal,
+  punto caliente, apagar bien); `se_calo` queda en retos pendientes.
+- Curva de temperatura del alambre ilustrativa (las zonas salen de datos.json: punta del cono ≈ 27 mm a gas lleno,
+  1200–1500 °C según la fuente). El alambre empieza a 170 mm, fuera de la flama amarilla (si no, la Guíame lo tiznaba).
+- Suite `captura-mechero.mjs`: **65/65**, Guíame 9 de 9 con toques reales en 360, 390 y 412 @3 y el revisor (8 vistas
+  por ancho, 0 fallas), 4 retos logrados, compu con mouse, consola limpia. Arranque (CPU ×4, 4G lenta, gzip):
+  3.23 s, 513 KB.
+- Con Guíame abierto, «Prepárate» y «Controles alternativos» bajan junto a los botones y abren hacia arriba.
+- Estado para `docs/siguientes-piezas.md` (no es archivo de C): qui-10 **hecho (10 dic)**.
 
 ### Decisiones tomadas sin preguntar
 - Encendido con **cerillo** (no chispa): es lo que hay en las escuelas; la chispa queda para otra versión.

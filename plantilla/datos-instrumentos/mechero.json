@@ -12,89 +12,502 @@
     "investigacion": "../modelos/mechero/datos.json",
     "referencia": "Humboldt H-5835, gas LP, solo regulador de aire (sin marca en el modelo)"
   },
-
   "variables": [
-    { "id": "llave", "nombre": "Llave del gas", "unidad": "grados", "min": 0, "max": 90, "paso": 1, "inicial": 0, "nota": "0 = cerrada (palanca cruzada); 90 = abierta (palanca en línea con la salida). gas = llave / 90" },
-    { "id": "collarin", "nombre": "Collarín (aire)", "unidad": "grados", "min": 0, "max": 90, "paso": 1, "inicial": 0, "nota": "0 = cerrado; 90 = ventanas sobre los orificios. aire = collarin / 90" },
-    { "id": "cerillo", "nombre": "Cerillo o encendedor", "tipo": "estado", "valores": ["guardado", "encendido_lejos", "encendido_en_la_boca"], "inicial": "guardado", "nota": "el cerillo dura 8 s encendido" },
-    { "id": "encendido", "nombre": "Hay flama", "tipo": "estado", "valores": [false, true], "inicial": false },
-    { "id": "manguera", "nombre": "Estado de la manguera", "tipo": "estado", "valores": ["bien", "agrietada", "floja"], "inicial": "bien", "nota": "en los retos puede arrancar agrietada o floja" },
-    { "id": "listo", "nombre": "Persona y mesa listas", "tipo": "lista", "valores": ["cabello recogido", "bata", "lentes", "mesa despejada"], "inicial": [] },
-    { "id": "sonda", "nombre": "Altura de lo que se calienta sobre la boca del tubo", "unidad": "mm", "min": 0, "max": 130, "inicial": null, "nota": "para el reto del punto más caliente" },
-    { "id": "manguera_revisada", "nombre": "Se revisó la manguera de punta a punta", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar mechero_manguera (control «revisar_manguera»: la cámara la recorre de punta a punta) la vuelve verdadera" },
-    { "id": "toco_caliente", "nombre": "Se tocó el tubo o el collarín calientes", "tipo": "estado", "valores": [false, true], "inicial": false, "lo_cambia": "tocar mechero_canon o mechero_collarin con tubo_caliente lo vuelve verdadero (error «tocar_caliente»); vuelve a falso al repetir el paso «enfriar»" }
+    {
+      "id": "llave",
+      "nombre": "Llave del gas",
+      "unidad": "grados",
+      "min": 0,
+      "max": 90,
+      "paso": 1,
+      "inicial": 0,
+      "nota": "0 = cerrada (palanca cruzada); 90 = abierta (palanca en línea con la salida). gas = llave / 90"
+    },
+    {
+      "id": "collarin",
+      "nombre": "Collarín (aire)",
+      "unidad": "grados",
+      "min": 0,
+      "max": 90,
+      "paso": 1,
+      "inicial": 0,
+      "nota": "0 = cerrado; 90 = ventanas sobre los orificios. aire = collarin / 90"
+    },
+    {
+      "id": "cerillo",
+      "nombre": "Cerillo o encendedor",
+      "tipo": "estado",
+      "valores": [
+        "guardado",
+        "encendido_lejos",
+        "encendido_en_la_boca"
+      ],
+      "inicial": "guardado",
+      "nota": "el cerillo dura 8 s encendido"
+    },
+    {
+      "id": "encendido",
+      "nombre": "Hay flama",
+      "tipo": "bool",
+      "inicial": false
+    },
+    {
+      "id": "manguera_revisada",
+      "nombre": "Se revisó la manguera de punta a punta",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "tocar mechero_manguera (control «revisar_manguera»: la cámara la recorre de punta a punta) la vuelve verdadera"
+    },
+    {
+      "id": "toco_caliente",
+      "nombre": "Se tocó el tubo o el collarín calientes",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "tocar mechero_canon o mechero_collarin con tubo_caliente lo vuelve verdadero (error «tocar_caliente»); vuelve a falso al repetir el paso «enfriar»"
+    },
+    {
+      "id": "cerillo_consumido",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "el cerillo se acaba sin encender el mechero (momentáneo: el error)"
+    },
+    {
+      "id": "llamarada",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "llegar con el cerillo a la boca con más de 3 s de gas suelto (momentáneo)"
+    },
+    {
+      "id": "huele_a_gas",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "más de 10 s de gas sin quemar; se quita al ventilar (menos de 4 s)"
+    },
+    {
+      "id": "flama_calada",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "la flama se mete al tubo (momentáneo)"
+    },
+    {
+      "id": "flama_sopla",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "la flama se despega y se apaga con el gas abierto (momentáneo)"
+    },
+    {
+      "id": "quemadura",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "tocar el tubo o el collarín calientes (momentáneo)"
+    },
+    {
+      "id": "listo_cabello",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "tarjeta «Prepárate»: cabello recogido"
+    },
+    {
+      "id": "listo_bata",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "tarjeta «Prepárate»: bata"
+    },
+    {
+      "id": "listo_lentes",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "tarjeta «Prepárate»: lentes"
+    },
+    {
+      "id": "listo_mesa",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "tarjeta «Prepárate»: mesa despejada"
+    },
+    {
+      "id": "manguera_agrietada",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "el reto «algo anda mal» la pone; tocarla ya revisada la cambia por una buena"
+    },
+    {
+      "id": "sonda_mm",
+      "tipo": "numero",
+      "inicial": 170,
+      "lo_cambia": "arrastrar el alambre (con sus pinzas) arriba o abajo sobre la boca del tubo"
+    },
+    {
+      "id": "sonda_c",
+      "tipo": "numero",
+      "inicial": 23,
+      "lo_cambia": "la temperatura del alambre (sube y baja poco a poco según la zona de la flama)"
+    },
+    {
+      "id": "en_punto_caliente",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "el alambre justo arriba de la punta del cono interno (hasta 10 mm), con flama azul"
+    },
+    {
+      "id": "alambre_rojo",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "el alambre pasa de 900 °C (se pone al rojo)"
+    },
+    {
+      "id": "en_el_cono",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "el alambre 2 s dentro del cono interno con flama azul (momentáneo: el error)"
+    },
+    {
+      "id": "hollin",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "el alambre 2 s en la flama amarilla: se tizna (se queda hasta limpiarlo)"
+    },
+    {
+      "id": "sin_proteccion",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "raspar el cerillo sin la preparación completa (momentáneo)"
+    },
+    {
+      "id": "solo",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "20 s con flama sin tocar nada (momentáneo)"
+    },
+    {
+      "id": "tubo_caliente",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "desde 20 s de flama (3 s si se cala) y hasta 120 s después de apagar (el tiempo corre rápido al esperar)"
+    },
+    {
+      "id": "gas_suelto_s",
+      "tipo": "numero",
+      "inicial": 0,
+      "lo_cambia": "segundos de gas sin quemar (baja 1 s cada 2 s con la llave cerrada)"
+    },
+    {
+      "id": "tipo_de_flama",
+      "tipo": "estado",
+      "valores": [
+        "apagada",
+        "luminosa",
+        "azul",
+        "calada",
+        "sopla"
+      ],
+      "inicial": "apagada",
+      "lo_cambia": "gas y aire (quemador.js): luminosa si aire < 0.25; azul hasta 0.85; arriba, calada con poco gas o sopla con mucho"
+    },
+    {
+      "id": "persona_lista",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "cabello, bata y lentes en la tarjeta «Prepárate»"
+    },
+    {
+      "id": "mesa_lista",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "mesa despejada en la tarjeta «Prepárate»"
+    }
   ],
   "derivadas": [
-    { "id": "gas", "formula": "llave / 90" },
-    { "id": "aire", "formula": "collarin / 90" },
-    { "id": "gas_suelto_s", "unidad": "s", "formula": "segundos con gas > 0 y encendido == false", "nota": "gas sin quemar acumulado; baja 1 s por cada 2 s con la llave cerrada" },
-    { "id": "tipo_de_flama", "valores": ["apagada", "luminosa", "azul", "calada", "sopla"], "formula": "apagada si no encendido; «luminosa» si aire < 0.25; «azul» si 0.25 ≤ aire ≤ 0.85; si aire > 0.85: «calada» (retroceso) cuando gas < 0.4, «sopla» (se entrecorta) cuando gas ≥ 0.4" },
-    { "id": "altura_flama", "formula": "0.35 + 0.65 × gas", "nota": "factor de escala de la flama visible" },
-    { "id": "punta_del_cono", "unidad": "mm", "formula": "27 × altura_flama", "nota": "altura de la punta del cono interno sobre la boca del tubo: ≈ 27 mm × altura_flama (el mismo dato de temperatura_en_sonda); el dibujo además acorta el cono con el aire (movimientos: mechero_flama_cono)", "verificar": true },
-    { "id": "temperatura_en_sonda", "unidad": "°C", "formula": "azul: sube de ≈ 300 dentro del cono interno a ≈ 1200–1500 justo arriba de su punta (≈ 27 mm × altura_flama) y baja hacia la punta de la flama; luminosa: bastante menor y deja hollín", "nota": "valores de referencia con fuente en datos.json; la curva entre ellos es ilustrativa" },
-    { "id": "tubo_caliente", "formula": "verdadero desde 20 s de flama y hasta 120 s después de apagar; con flama calada, desde 3 s" },
-    { "id": "persona_lista", "formula": "listo incluye «cabello recogido», «bata» y «lentes»" },
-    { "id": "mesa_lista", "formula": "listo incluye «mesa despejada»" }
+    {
+      "id": "gas",
+      "formula": "llave / 90"
+    },
+    {
+      "id": "aire",
+      "formula": "collarin / 90"
+    },
+    {
+      "id": "altura_flama",
+      "formula": "0.35 + 0.65 * gas",
+      "nota": "factor de escala de la flama visible"
+    },
+    {
+      "id": "punta_del_cono",
+      "unidad": "mm",
+      "formula": "27 * altura_flama",
+      "nota": "altura de la punta del cono interno sobre la boca del tubo: ≈ 27 mm × altura_flama (el mismo dato de temperatura_en_sonda); el dibujo además acorta el cono con el aire (movimientos: mechero_flama_cono)",
+      "verificar": true
+    }
   ],
-
   "partes": [
-    { "nodo": "mechero_base", "nombre": "Base", "para_que": "Pesada y ancha: mantiene firme el mechero.", "como": "Ponla en una mesa plana y despejada, lejos de la orilla.", "error": "Mover el mechero encendido o recién apagado." },
-    { "nodo": "mechero_entrada_gas", "nombre": "Entrada de gas", "para_que": "Tubito estriado por donde llega el gas.", "como": "La manguera entra completa, hasta el tope, y no debe girar suelta.", "error": "Dejar la manguera a medias: se zafa y el gas se escapa." },
-    { "nodo": "mechero_esprea", "nombre": "Boquilla", "para_que": "Su orificio diminuto suelta el gas en un chorro fino dentro del tubo.", "como": "No se toca: cada gas (LP o natural) lleva su boquilla.", "error": "Picarla o agrandarla con un alambre: la flama ya no se puede regular." },
-    { "nodo": "mechero_collarin", "nombre": "Collarín", "para_que": "Abre o cierra las ventanas por donde entra el aire.", "como": "Ciérralo para encender; ábrelo poco a poco hasta que la flama sea azul.", "error": "Encender con el collarín abierto: la flama se mete al tubo." },
-    { "nodo": "mechero_canon", "nombre": "Tubo", "para_que": "Aquí se mezclan el gas y el aire antes de quemarse en la boca.", "como": "Mantenlo derecho. La flama debe quedar arriba, en la boca.", "error": "Tocarlo después de usarlo: tarda varios minutos en enfriarse." },
-    { "nodo": "mechero_manguera", "nombre": "Manguera", "para_que": "Lleva el gas de la llave al mechero.", "como": "Revísala antes de encender: sin grietas, sin dobleces y bien metida.", "error": "Usar una manguera agrietada: fuga de gas." },
-    { "nodo": "mechero_llave_gas", "nombre": "Llave del gas", "para_que": "Abre y cierra el gas de la mesa.", "como": "Ábrela despacio, con el cerillo ya encendido en la boca del tubo.", "error": "Abrirla antes de encender el cerillo: el gas se junta y hace una llamarada." },
-    { "nodo": "mechero_llave_palanca", "nombre": "Palanca de la llave", "para_que": "Dice de un vistazo si hay gas.", "como": "Cruzada: cerrada. En línea con la salida: abierta.", "error": "Irte dejando la palanca en línea: la llave quedó abierta." },
-    { "nodo": "mechero_flama_amarilla", "nombre": "Flama luminosa", "para_que": "Amarilla y grande: se ve bien, por eso se llama flama de seguridad.", "como": "Aparece con el collarín cerrado. No se usa para calentar.", "error": "Calentar con ella: calienta menos y tizna todo de hollín." },
-    { "nodo": "mechero_flama_azul", "nombre": "Flama azul", "para_que": "Con suficiente aire el gas se quema completo: flama azul, caliente y limpia.", "como": "Abre el collarín hasta que desaparezca el amarillo y se oiga un zumbido suave.", "error": "Abrir de más: la flama se entrecorta o se cala." },
-    { "nodo": "mechero_flama_cono", "nombre": "Cono interno", "para_que": "Adentro hay gas sin quemar: es la zona fría. Justo arriba de su punta está lo más caliente.", "como": "Pon lo que calientas un poco arriba de la punta del cono.", "error": "Meter el objeto dentro del cono: ahí casi no calienta." }
+    {
+      "nodo": "mechero_base",
+      "nombre": "Base",
+      "para_que": "Pesada y ancha: mantiene firme el mechero.",
+      "como": "Ponla en una mesa plana y despejada, lejos de la orilla.",
+      "error": "Mover el mechero encendido o recién apagado."
+    },
+    {
+      "nodo": "mechero_entrada_gas",
+      "nombre": "Entrada de gas",
+      "para_que": "Tubito estriado por donde llega el gas.",
+      "como": "La manguera entra completa, hasta el tope, y no debe girar suelta.",
+      "error": "Dejar la manguera a medias: se zafa y el gas se escapa."
+    },
+    {
+      "nodo": "mechero_esprea",
+      "nombre": "Boquilla",
+      "para_que": "Su orificio diminuto suelta el gas en un chorro fino dentro del tubo.",
+      "como": "No se toca: cada gas (LP o natural) lleva su boquilla.",
+      "error": "Picarla o agrandarla con un alambre: la flama ya no se puede regular."
+    },
+    {
+      "nodo": "mechero_collarin",
+      "nombre": "Collarín",
+      "para_que": "Abre o cierra las ventanas por donde entra el aire.",
+      "como": "Ciérralo para encender; ábrelo poco a poco hasta que la flama sea azul.",
+      "error": "Encender con el collarín abierto: la flama se mete al tubo."
+    },
+    {
+      "nodo": "mechero_canon",
+      "nombre": "Tubo",
+      "para_que": "Aquí se mezclan el gas y el aire antes de quemarse en la boca.",
+      "como": "Mantenlo derecho. La flama debe quedar arriba, en la boca.",
+      "error": "Tocarlo después de usarlo: tarda varios minutos en enfriarse."
+    },
+    {
+      "nodo": "mechero_manguera",
+      "nombre": "Manguera",
+      "para_que": "Lleva el gas de la llave al mechero.",
+      "como": "Revísala antes de encender: sin grietas, sin dobleces y bien metida.",
+      "error": "Usar una manguera agrietada: fuga de gas."
+    },
+    {
+      "nodo": "mechero_llave_gas",
+      "nombre": "Llave del gas",
+      "para_que": "Abre y cierra el gas de la mesa.",
+      "como": "Ábrela despacio, con el cerillo ya encendido en la boca del tubo.",
+      "error": "Abrirla antes de encender el cerillo: el gas se junta y hace una llamarada."
+    },
+    {
+      "nodo": "mechero_llave_palanca",
+      "nombre": "Palanca de la llave",
+      "para_que": "Dice de un vistazo si hay gas.",
+      "como": "Cruzada: cerrada. En línea con la salida: abierta.",
+      "error": "Irte dejando la palanca en línea: la llave quedó abierta."
+    },
+    {
+      "nodo": "mechero_flama_amarilla",
+      "nombre": "Flama luminosa",
+      "para_que": "Amarilla y grande: se ve bien, por eso se llama flama de seguridad.",
+      "como": "Aparece con el collarín cerrado. No se usa para calentar.",
+      "error": "Calentar con ella: calienta menos y tizna todo de hollín."
+    },
+    {
+      "nodo": "mechero_flama_azul",
+      "nombre": "Flama azul",
+      "para_que": "Con suficiente aire el gas se quema completo: flama azul, caliente y limpia.",
+      "como": "Abre el collarín hasta que desaparezca el amarillo y se oiga un zumbido suave.",
+      "error": "Abrir de más: la flama se entrecorta o se cala."
+    },
+    {
+      "nodo": "mechero_flama_cono",
+      "nombre": "Cono interno",
+      "para_que": "Adentro hay gas sin quemar: es la zona fría. Justo arriba de su punta está lo más caliente.",
+      "como": "Pon lo que calientas un poco arriba de la punta del cono.",
+      "error": "Meter el objeto dentro del cono: ahí casi no calienta."
+    }
   ],
-
   "controles": [
-    { "id": "girar_llave", "nodo": "mechero_llave_palanca", "variable": "llave", "gesto": "girar (arrastre en arco)", "alternativo": "perilla «Gas» y botones cerrar / abrir", "sonido": "siseo de gas que crece con la apertura", "vibra_ms": 10 },
-    { "id": "girar_collarin", "nodo": "mechero_collarin", "variable": "collarin", "gesto": "girar (arrastre de lado)", "alternativo": "perilla «Aire»", "sonido": "roce metálico; la flama cambia de sonido" },
-    { "id": "cerillo", "nodo": "cerillo (objeto del kit)", "variable": "cerillo", "gesto": "tocar la caja para encenderlo y arrastrarlo a la boca del tubo", "alternativo": "botones «Encender cerillo» y «Acercar»", "sonido": "raspón y fósforo" },
-    { "id": "revisar_manguera", "nodo": "mechero_manguera", "variable": "manguera", "gesto": "tocar la manguera: la cámara la recorre de punta a punta", "alternativo": "botón «Revisar manguera»", "sonido": "ninguno" },
-    { "id": "conectar_manguera", "nodo": "mechero_manguera", "variable": "manguera", "gesto": "empujar la punta floja hasta el tope de la entrada de gas", "alternativo": "botón «Apretar»", "sonido": "hule que entra" },
-    { "id": "prepararse", "nodo": "tarjeta del kit", "variable": "listo", "gesto": "tocar cada elemento de la lista", "alternativo": "teclado", "sonido": "ninguno" },
-    { "id": "calentar", "nodo": "sonda (objeto del kit: alambre o tubo de ensayo con pinzas)", "variable": "sonda", "gesto": "arrastrar hacia arriba o abajo sobre la flama", "alternativo": "deslizador «Altura»", "sonido": "ninguno" }
+    {
+      "id": "girar_llave",
+      "nodo": "mechero_llave_palanca",
+      "variable": "llave",
+      "gesto": "girar (arrastre en arco)",
+      "alternativo": "perilla «Gas» y botones cerrar / abrir",
+      "sonido": "siseo de gas que crece con la apertura",
+      "vibra_ms": 10
+    },
+    {
+      "id": "girar_collarin",
+      "nodo": "mechero_collarin",
+      "variable": "collarin",
+      "gesto": "girar (arrastre de lado)",
+      "alternativo": "perilla «Aire»",
+      "sonido": "roce metálico; la flama cambia de sonido"
+    },
+    {
+      "id": "cerillo",
+      "nodo": "cerillo (objeto del kit)",
+      "variable": "cerillo",
+      "gesto": "tocar la caja para encenderlo y arrastrarlo a la boca del tubo",
+      "alternativo": "botones «Encender cerillo» y «Acercar»",
+      "sonido": "raspón y fósforo"
+    },
+    {
+      "id": "revisar_manguera",
+      "nodo": "mechero_manguera",
+      "variable": "manguera",
+      "gesto": "tocar la manguera: la cámara la recorre de punta a punta",
+      "alternativo": "botón «Revisar manguera»",
+      "sonido": "ninguno"
+    },
+    {
+      "id": "conectar_manguera",
+      "nodo": "mechero_manguera",
+      "variable": "manguera",
+      "gesto": "empujar la punta floja hasta el tope de la entrada de gas",
+      "alternativo": "botón «Apretar»",
+      "sonido": "hule que entra"
+    },
+    {
+      "id": "prepararse",
+      "nodo": "tarjeta del kit",
+      "variable": "listo",
+      "gesto": "tocar cada elemento de la lista",
+      "alternativo": "teclado",
+      "sonido": "ninguno"
+    },
+    {
+      "id": "calentar",
+      "nodo": "sonda (objeto del kit: alambre o tubo de ensayo con pinzas)",
+      "variable": "sonda",
+      "gesto": "arrastrar hacia arriba o abajo sobre la flama",
+      "alternativo": "deslizador «Altura»",
+      "sonido": "ninguno"
+    }
   ],
-
   "movimientos": [
-    { "nodo": "mechero_llave_palanca", "tipo": "girar", "eje_three": "y (vertical, local)", "pivote": "eje de la llave (origen del nodo)", "rango": "rotation.y de 0 (cerrada) a +π/2 (abierta)", "topes": "0° y 90°, con tope seco en los dos extremos", "nota": "en el .glb va cerrada" },
-    { "nodo": "mechero_collarin", "tipo": "girar", "eje_three": "y (vertical, local)", "pivote": "eje del tubo", "rango": "rotation.y de 0 (cerrado) a +π/2 (abierto: las ventanas quedan sobre los orificios del frente y de atrás)", "topes": "0° y 90° (el real gira libre; se limita a un cuarto de vuelta para que cerrado y abierto sean claros)", "nota": "en el .glb va cerrado" },
-    { "nodo": "mechero_flama_azul", "tipo": "escalar y ondular", "eje_three": "y (alto) y x, z (ancho)", "pivote": "boca del tubo", "rango": "scale.y = altura_flama; visible solo con flama azul; temblor suave de ± 3 %", "nota": "con «sopla»: se despega 5–10 mm de la boca y parpadea" },
-    { "nodo": "mechero_flama_cono", "tipo": "escalar", "eje_three": "y", "pivote": "boca del tubo", "rango": "scale.y = altura_flama × (0.6 + 0.4 × aire): con más aire el cono se acorta y se afila", "nota": "visible solo con flama azul" },
-    { "nodo": "mechero_flama_amarilla", "tipo": "escalar y ondular", "eje_three": "y", "pivote": "boca del tubo", "rango": "scale.y = altura_flama; visible con aire < 0.25; mide 150 mm a escala 1 (más alta que la azul, de 62 mm); ondula lento (± 8 %) y serpentea", "nota": "entre 0.15 y 0.35 de aire se funde con la azul (punta amarilla sobre base azul)" },
-    { "nodo": "flama calada", "tipo": "aparece", "rango": "flama pequeña dentro del tubo, a la altura de las ventanas del collarín (y ≈ 0.057); el tubo se pone al rojo de abajo arriba", "nota": "no hay pieza: el kit la dibuja reutilizando mechero_flama_cono a escala 0.35 y cambiando el color del tubo" },
-    { "nodo": "mechero_manguera", "tipo": "deslizar", "eje_three": "x", "rango": "position.x de 0.0205 (puesta) a 0.046 (floja, a medio entrar)", "topes": "el tope de la entrada de gas", "nota": "solo se mueve la punta en la versión simple; la manguera es rígida en el modelo" },
-    { "nodo": "cerillo (kit)", "tipo": "arrastrar", "rango": "libre sobre la mesa; «en la boca» = a menos de 15 mm de (0, 0.142, 0)" }
+    {
+      "nodo": "mechero_llave_palanca",
+      "tipo": "girar",
+      "eje_three": "y (vertical, local)",
+      "pivote": "eje de la llave (origen del nodo)",
+      "rango": "rotation.y de 0 (cerrada) a +π/2 (abierta)",
+      "topes": "0° y 90°, con tope seco en los dos extremos",
+      "nota": "en el .glb va cerrada"
+    },
+    {
+      "nodo": "mechero_collarin",
+      "tipo": "girar",
+      "eje_three": "y (vertical, local)",
+      "pivote": "eje del tubo",
+      "rango": "rotation.y de 0 (cerrado) a +π/2 (abierto: las ventanas quedan sobre los orificios del frente y de atrás)",
+      "topes": "0° y 90° (el real gira libre; se limita a un cuarto de vuelta para que cerrado y abierto sean claros)",
+      "nota": "en el .glb va cerrado"
+    },
+    {
+      "nodo": "mechero_flama_azul",
+      "tipo": "escalar y ondular",
+      "eje_three": "y (alto) y x, z (ancho)",
+      "pivote": "boca del tubo",
+      "rango": "scale.y = altura_flama; visible solo con flama azul; temblor suave de ± 3 %",
+      "nota": "con «sopla»: se despega 5–10 mm de la boca y parpadea"
+    },
+    {
+      "nodo": "mechero_flama_cono",
+      "tipo": "escalar",
+      "eje_three": "y",
+      "pivote": "boca del tubo",
+      "rango": "scale.y = altura_flama × (0.6 + 0.4 × aire): con más aire el cono se acorta y se afila",
+      "nota": "visible solo con flama azul"
+    },
+    {
+      "nodo": "mechero_flama_amarilla",
+      "tipo": "escalar y ondular",
+      "eje_three": "y",
+      "pivote": "boca del tubo",
+      "rango": "scale.y = altura_flama; visible con aire < 0.25; mide 150 mm a escala 1 (más alta que la azul, de 62 mm); ondula lento (± 8 %) y serpentea",
+      "nota": "entre 0.15 y 0.35 de aire se funde con la azul (punta amarilla sobre base azul)"
+    },
+    {
+      "nodo": "flama calada",
+      "tipo": "aparece",
+      "rango": "flama pequeña dentro del tubo, a la altura de las ventanas del collarín (y ≈ 0.057); el tubo se pone al rojo de abajo arriba",
+      "nota": "no hay pieza: el kit la dibuja reutilizando mechero_flama_cono a escala 0.35 y cambiando el color del tubo"
+    },
+    {
+      "nodo": "mechero_manguera",
+      "tipo": "deslizar",
+      "eje_three": "x",
+      "rango": "position.x de 0.0205 (puesta) a 0.046 (floja, a medio entrar)",
+      "topes": "el tope de la entrada de gas",
+      "nota": "solo se mueve la punta en la versión simple; la manguera es rígida en el modelo"
+    },
+    {
+      "nodo": "cerillo (kit)",
+      "tipo": "arrastrar",
+      "rango": "libre sobre la mesa; «en la boca» = a menos de 15 mm de (0, 0.142, 0)"
+    }
   ],
-
   "guia": [
-    { "id": "listo", "texto": "Prepárate: cabello recogido, bata, lentes y mesa despejada.", "apunta": "tarjeta", "se_cumple": "persona_lista y mesa_lista" },
-    { "id": "manguera", "texto": "Revisa la manguera: sin grietas y bien metida en las dos puntas.", "apunta": "mechero_manguera", "se_cumple": "manguera_revisada y manguera == bien" },
-    { "id": "aire", "texto": "Cierra el collarín.", "apunta": "mechero_collarin", "se_cumple": "collarin <= 5" },
-    { "id": "cerillo", "texto": "Enciende el cerillo y acércalo a la boca del tubo.", "apunta": "cerillo", "se_cumple": "cerillo == encendido_en_la_boca" },
-    { "id": "gas", "texto": "Abre despacio la llave del gas. Sale una flama amarilla.", "apunta": "mechero_llave_palanca", "se_cumple": "encendido y llave >= 30" },
-    { "id": "azul", "texto": "Abre el collarín poco a poco hasta que la flama sea azul.", "apunta": "mechero_collarin", "se_cumple": "tipo_de_flama == azul durante 2 s" },
-    { "id": "caliente", "texto": "Busca el punto más caliente: justo arriba del cono interno.", "apunta": "mechero_flama_cono", "se_cumple": "sonda entre punta_del_cono y punta_del_cono + 10 mm durante 2 s" },
-    { "id": "apagar", "texto": "Apaga cerrando la llave del gas.", "apunta": "mechero_llave_palanca", "se_cumple": "llave == 0" },
-    { "id": "enfriar", "texto": "No lo toques: espera a que se enfríe.", "apunta": "mechero_canon", "se_cumple": "tubo_caliente == falso y no toco_caliente", "nota": "el tiempo corre rápido" }
+    {
+      "id": "listo",
+      "titulo": "Prepárate",
+      "texto": "En la tarjeta «Prepárate», marca lo que ya hiciste: cabello recogido, bata, lentes y mesa despejada.",
+      "control": "preparar",
+      "se_cumple": "persona_lista y mesa_lista"
+    },
+    {
+      "id": "manguera",
+      "titulo": "La manguera",
+      "texto": "Toca la manguera para revisarla de punta a punta: sin grietas y bien metida.",
+      "control": "manguera",
+      "se_cumple": "manguera_revisada y no manguera_agrietada"
+    },
+    {
+      "id": "aire",
+      "titulo": "Collarín cerrado",
+      "texto": "El collarín (el anillo del tubo) debe estar cerrado para encender. Si está abierto, arrástralo de lado para cerrarlo.",
+      "control": "aire",
+      "se_cumple": "collarin <= 5"
+    },
+    {
+      "id": "cerillo",
+      "titulo": "El cerillo",
+      "texto": "Toca la caja para raspar un cerillo y arrástralo encendido hasta la boca del tubo.",
+      "control": "cerillo",
+      "se_cumple": "cerillo == encendido_en_la_boca o encendido"
+    },
+    {
+      "id": "gas",
+      "titulo": "Abre el gas",
+      "texto": "Con el cerillo en la boca, abre la llave: gira la palanca roja hasta que quede en línea con la salida. Sale una flama amarilla.",
+      "control": "gas",
+      "se_cumple": "encendido y llave >= 30"
+    },
+    {
+      "id": "azul",
+      "titulo": "Flama azul",
+      "texto": "Abre el collarín poco a poco (arrástralo de lado) hasta que la flama sea azul y se oiga un zumbido suave.",
+      "control": "aire",
+      "se_cumple": "tipo_de_flama == azul durante 2 s"
+    },
+    {
+      "id": "caliente",
+      "titulo": "El punto más caliente",
+      "texto": "Arrastra el alambre hacia abajo hasta justo arriba de la punta del cono azul de adentro: ahí se pone al rojo.",
+      "control": "sonda",
+      "se_cumple": "en_punto_caliente durante 2 s"
+    },
+    {
+      "id": "apagar",
+      "titulo": "Apaga",
+      "texto": "Apaga cerrando la llave del gas: palanca cruzada.",
+      "control": "gas",
+      "se_cumple": "llave == 0"
+    },
+    {
+      "id": "enfriar",
+      "titulo": "Espera",
+      "texto": "No toques el tubo: espera a que se enfríe (aquí el tiempo corre rápido). Luego cierra el collarín para la próxima vez.",
+      "control": null,
+      "se_cumple": "no tubo_caliente y collarin <= 5"
+    }
   ],
-
   "cuidado": {
-    "antes": [
-      { "texto": "Recógete el cabello y ponte bata y lentes.", "se_cumple": "persona_lista" },
-      { "texto": "Despeja la mesa: nada de papel, alcohol ni mochilas cerca.", "se_cumple": "mesa_lista" },
-      { "texto": "Revisa la manguera y sus dos conexiones.", "se_cumple": "manguera_revisada" }
-    ],
-    "despues": [
-      { "texto": "Cierra la llave del gas (palanca cruzada).", "se_cumple": "llave == 0" },
-      { "texto": "Cierra el collarín para la próxima vez.", "se_cumple": "collarin <= 5" },
-      { "texto": "Espera a que se enfríe antes de guardarlo.", "se_cumple": "tubo_caliente == falso" }
-    ],
+    "antes": [],
+    "despues": [],
     "seguridad": [
       "Nunca dejes el mechero encendido sin alguien que lo cuide.",
       "Si huele a gas: no enciendas cerillos ni luces, cierra la llave, abre puertas y ventanas y avisa.",
@@ -102,74 +515,426 @@
       "No te inclines sobre el mechero ni pases el brazo por encima.",
       "Lo maneja una sola persona."
     ],
-    "fuentes": "Vestimenta y fuga de gas: manuales UAEH y UABC. Manguera, enfriado y no dejarlo solo: Flinn y ASU. Detalle en ../modelos/mechero/datos.json."
+    "fuentes": "Vestimenta y fuga de gas: manuales UAEH y UABC. Manguera, enfriado y no dejarlo solo: Flinn y ASU. Detalle en ../modelos/mechero/datos.json.",
+    "nota": "Los cuidados de antes (preparación y manguera) y de después (llave, collarín, enfriar) ya son pasos de la guía."
   },
-
   "errores": [
-    { "id": "gas_antes", "cuando": "gas_suelto_s > 3 y entonces llega el cerillo encendido", "consecuencia": "Llamarada: una bola de fuego breve alrededor de la boca, más grande cuanto más gas se juntó; la pantalla destella y la guía se regresa al paso del cerillo.", "sonido": "«fuup» grave", "se_corrige": "Cerrar la llave, esperar a que el gas se disperse y encender primero el cerillo." },
-    { "id": "fuga", "cuando": "gas > 0, encendido == false y gas_suelto_s > 10 (o manguera agrietada o floja con gas > 0)", "consecuencia": "Aparece el aviso «Huele a gas» con una nube tenue que crece desde la boca o desde la grieta; el cerillo se bloquea.", "sonido": "siseo continuo", "se_corrige": "Cerrar la llave y ventilar (tocar la ventana); si era la manguera, cambiarla o apretarla." },
-    { "id": "manguera_mala", "cuando": "se abre la llave sin haber revisado una manguera agrietada o floja", "consecuencia": "El gas sale por la grieta o por la punta; si hay flama cerca, la manguera se enciende.", "sonido": "siseo y llamarada", "se_corrige": "Cerrar la llave. Revisar siempre la manguera antes de encender." },
-    { "id": "calada", "cuando": "tipo_de_flama == calada", "nota": "aire > 0.85 con poco gas, o encender con el collarín abierto", "consecuencia": "La flama desaparece de la boca y se mete al tubo: arde abajo, junto a la boquilla, con un ruido ronco; el tubo se pone al rojo.", "sonido": "ronquido y tronido", "se_corrige": "Cerrar la llave, esperar a que enfríe, cerrar el collarín y volver a encender." },
-    { "id": "sopla", "cuando": "tipo_de_flama == sopla", "nota": "aire > 0.85 con mucho gas", "consecuencia": "La flama se despega de la boca, se entrecorta y puede apagarse sola; si se apaga, el gas sigue saliendo.", "sonido": "soplido fuerte", "se_corrige": "Cerrar un poco el collarín." },
-    { "id": "calentar_con_amarilla", "cuando": "sonda en la flama con tipo_de_flama == luminosa", "consecuencia": "Lo que se calienta se cubre de hollín negro y casi no sube de temperatura.", "sonido": "ninguno", "se_corrige": "Abrir el collarín hasta flama azul." },
-    { "id": "dentro_del_cono", "cuando": "sonda dentro del cono interno", "consecuencia": "El termómetro del reto se queda bajo (≈ 300 °C) aunque esté «en medio de la flama».", "se_corrige": "Subir el objeto justo arriba de la punta del cono." },
-    { "id": "tocar_caliente", "cuando": "se toca el tubo o el collarín con tubo_caliente", "consecuencia": "La mano se retira sola, el tubo destella en rojo y aparece el aviso de quemadura; para mover el collarín caliente se piden las pinzas.", "sonido": "siseo corto", "se_corrige": "Esperar a que se enfríe; nunca tomarlo del tubo." },
-    { "id": "sin_proteccion", "cuando": "se enciende el cerillo sin tener completa la lista «listo»", "consecuencia": "Según lo que falte: un mechón se acerca a la flama y se chamusca (cabello), o un papel de la mesa se enciende (mesa).", "sonido": "chisporroteo", "se_corrige": "Apagar, completar la preparación y volver a empezar." },
-    { "id": "solo", "cuando": "encendido y 20 s sin tocar nada (fuera de un paso que pida esperar)", "consecuencia": "Aviso: «Un mechero encendido nunca se deja solo»; la cámara se aleja como si te fueras.", "se_corrige": "Apagarlo si no se está usando." },
-    { "id": "irse_con_gas", "cuando": "se termina la práctica con llave > 0", "consecuencia": "La palanca queda resaltada en línea con la salida y el aviso de olor a gas aparece al cerrar.", "se_corrige": "Dejar la palanca cruzada." }
+    {
+      "id": "gas_antes",
+      "cuando": "llamarada",
+      "consecuencia": "Llamarada: una bola de fuego breve alrededor de la boca, más grande cuanto más gas se juntó; la pantalla destella.",
+      "sonido": "«fuup» grave",
+      "se_corrige": "Cerrar la llave, esperar a que el gas se disperse y encender primero el cerillo.",
+      "etiqueta": "Abrir el gas antes del cerillo"
+    },
+    {
+      "id": "fuga",
+      "cuando": "huele_a_gas",
+      "consecuencia": "Aviso «Huele a gas» con una nube tenue que crece desde la boca; el cerillo se bloquea hasta ventilar.",
+      "sonido": "siseo continuo",
+      "se_corrige": "Cerrar la llave y ventilar (tocar la ventana); si era la manguera, cambiarla o apretarla.",
+      "etiqueta": "Dejar salir gas sin flama"
+    },
+    {
+      "id": "cerillo_consumido",
+      "etiqueta": "Dejar que se acabe el cerillo",
+      "cuando": "cerillo_consumido",
+      "consecuencia": "El cerillo se apagó solo antes de encender el mechero: hay que raspar otro.",
+      "se_corrige": "Llevarlo a la boca y abrir el gas en cuanto esté ahí."
+    },
+    {
+      "id": "calada",
+      "cuando": "flama_calada",
+      "nota": "aire > 0.85 con poco gas, o encender con el collarín abierto",
+      "consecuencia": "La flama desaparece de la boca y se mete al tubo: arde abajo, junto a la boquilla, con un ruido ronco; el tubo se pone al rojo.",
+      "sonido": "ronquido y tronido",
+      "se_corrige": "Cerrar la llave, esperar a que enfríe, cerrar el collarín y volver a encender.",
+      "etiqueta": "Flama calada (demasiado aire con poco gas)"
+    },
+    {
+      "id": "sopla",
+      "cuando": "flama_sopla",
+      "nota": "aire > 0.85 con mucho gas",
+      "consecuencia": "La flama se despega de la boca, se entrecorta y puede apagarse sola; si se apaga, el gas sigue saliendo.",
+      "sonido": "soplido fuerte",
+      "se_corrige": "Cerrar un poco el collarín.",
+      "etiqueta": "Flama que sopla y se apaga (aire de más)"
+    },
+    {
+      "id": "calentar_con_amarilla",
+      "cuando": "hollin",
+      "consecuencia": "El alambre se cubre de hollín negro y casi no sube de temperatura.",
+      "sonido": "ninguno",
+      "se_corrige": "Abrir el collarín hasta flama azul.",
+      "etiqueta": "Calentar con la flama amarilla"
+    },
+    {
+      "id": "dentro_del_cono",
+      "cuando": "en_el_cono",
+      "consecuencia": "El alambre se queda tibio (≈ 300 °C) aunque esté «en medio de la flama»: adentro hay gas sin quemar.",
+      "se_corrige": "Subir el objeto justo arriba de la punta del cono.",
+      "etiqueta": "Calentar dentro del cono interno"
+    },
+    {
+      "id": "tocar_caliente",
+      "cuando": "quemadura",
+      "consecuencia": "La mano se retira sola, el tubo destella en rojo y aparece el aviso de quemadura; para mover el collarín caliente se piden las pinzas.",
+      "sonido": "siseo corto",
+      "se_corrige": "Esperar a que se enfríe; nunca tomarlo del tubo.",
+      "etiqueta": "Tocar el tubo o el collarín calientes"
+    },
+    {
+      "id": "sin_proteccion",
+      "cuando": "sin_proteccion",
+      "consecuencia": "Aviso: un mechón suelto o un papel en la mesa se chamuscan con la flama; el cerillo se apaga.",
+      "sonido": "chisporroteo",
+      "se_corrige": "Apagar, completar la preparación y volver a empezar.",
+      "etiqueta": "Encender sin prepararse"
+    },
+    {
+      "id": "solo",
+      "cuando": "solo",
+      "consecuencia": "Aviso: «Un mechero encendido nunca se deja solo»; la cámara se aleja como si te fueras.",
+      "se_corrige": "Apagarlo si no se está usando.",
+      "etiqueta": "Dejar el mechero encendido sin usar"
+    },
+    {
+      "id": "manguera_mala",
+      "cuando": "se abre la llave sin haber revisado una manguera agrietada o floja",
+      "consecuencia": "El gas sale por la grieta o por la punta; si hay flama cerca, la manguera se enciende.",
+      "sonido": "siseo y llamarada",
+      "se_corrige": "Cerrar la llave. Revisar siempre la manguera antes de encender.",
+      "en_esta_pagina": false,
+      "nota": "pendiente: la manguera agrietada solo está en el reto «algo anda mal» y se detecta antes de abrir el gas"
+    },
+    {
+      "id": "irse_con_gas",
+      "cuando": "se termina la práctica con llave > 0",
+      "consecuencia": "La palanca queda resaltada en línea con la salida y el aviso de olor a gas aparece al cerrar.",
+      "se_corrige": "Dejar la palanca cruzada.",
+      "en_esta_pagina": false,
+      "nota": "pendiente: en esta página el último paso ya pide la llave cerrada"
+    }
   ],
-
   "resultado": {
-    "lectura": { "variable": "tipo_de_flama", "como_se_lee": "Por el color y la forma: amarilla y ondulante (poco aire), azul con cono interno definido (aire correcto), ruidosa y despegada (aire de más)." },
-    "vistas": { "dibujo": "corte de la flama con sus zonas: gas sin quemar, cono interno, cono externo y punto más caliente", "real": "foto propia de la flama luminosa y de la azul en el laboratorio de la escuela, con fondo oscuro (pendiente)" },
+    "lectura": {
+      "variable": "tipo_de_flama",
+      "como_se_lee": "Por el color y la forma: amarilla y ondulante (poco aire), azul con cono interno definido (aire correcto), ruidosa y despegada (aire de más)."
+    },
+    "vistas": {
+      "dibujo": "corte de la flama con sus zonas: gas sin quemar, cono interno, cono externo y punto más caliente",
+      "real": "foto propia de la flama luminosa y de la azul en el laboratorio de la escuela, con fondo oscuro (pendiente)"
+    },
     "muestras": [
-      { "id": "alambre", "nombre": "Alambre de nicromo", "que_muestra": "se pone al rojo donde la flama está más caliente: sirve para «ver» las zonas", "verificar": false },
-      { "id": "capsula", "nombre": "Cápsula de porcelana", "que_muestra": "con flama amarilla se tizna de hollín; con azul queda limpia", "verificar": false },
-      { "id": "tubo_ensayo", "nombre": "Tubo de ensayo con agua (con pinzas, inclinado y sin apuntar a nadie)", "que_muestra": "nivel prepa: calentar moviendo el tubo, por arriba del cono", "verificar": false }
+      {
+        "id": "alambre",
+        "nombre": "Alambre de nicromo",
+        "que_muestra": "se pone al rojo donde la flama está más caliente: sirve para «ver» las zonas",
+        "verificar": false
+      },
+      {
+        "id": "capsula",
+        "nombre": "Cápsula de porcelana",
+        "que_muestra": "con flama amarilla se tizna de hollín; con azul queda limpia",
+        "verificar": false
+      },
+      {
+        "id": "tubo_ensayo",
+        "nombre": "Tubo de ensayo con agua (con pinzas, inclinado y sin apuntar a nadie)",
+        "que_muestra": "nivel prepa: calentar moviendo el tubo, por arriba del cono",
+        "verificar": false
+      }
     ],
     "lecturas_reales": [
-      { "zona": "punta del cono interno (lo más caliente)", "temperatura_C": "1200 a 1500, según la fuente y el gas", "fuente": "Flinn (1500 °C) y ASU (≈ 1200 °C)" },
-      { "zona": "dentro del cono interno", "temperatura_C": "300 a 350", "fuente": "Flinn" },
-      { "dato": "Consumo del modelo de referencia con gas LP: 0.55 pies cúbicos por hora (1,342 BTU)", "fuente": "Humboldt Mfg., ficha del H-5835" }
+      {
+        "zona": "punta del cono interno (lo más caliente)",
+        "temperatura_C": "1200 a 1500, según la fuente y el gas",
+        "fuente": "Flinn (1500 °C) y ASU (≈ 1200 °C)"
+      },
+      {
+        "zona": "dentro del cono interno",
+        "temperatura_C": "300 a 350",
+        "fuente": "Flinn"
+      },
+      {
+        "dato": "Consumo del modelo de referencia con gas LP: 0.55 pies cúbicos por hora (1,342 BTU)",
+        "fuente": "Humboldt Mfg., ficha del H-5835"
+      }
     ]
   },
-
   "prueba": {
     "preguntas": [
-      { "nivel": "secundaria", "pregunta": "¿Qué va primero al encender?", "opciones": ["Abrir el gas y luego prender el cerillo", "Prender el cerillo y luego abrir el gas", "Abrir el collarín"], "correcta": 1, "porque": "Si el gas sale antes, se junta y hace una llamarada al encender." },
-      { "nivel": "secundaria", "pregunta": "¿Cómo debe estar el collarín al encender?", "opciones": ["Cerrado", "Abierto por completo", "Da igual"], "correcta": 0, "porque": "Con mucho aire la flama se puede meter al tubo." },
-      { "nivel": "secundaria", "pregunta": "¿Cuál flama calienta más?", "opciones": ["La amarilla", "La azul", "Las dos igual"], "correcta": 1, "porque": "Con suficiente aire el gas se quema completo y da más calor." },
-      { "nivel": "secundaria", "pregunta": "¿Con qué se apaga el mechero?", "opciones": ["Soplándole", "Cerrando la llave del gas", "Cerrando el collarín"], "correcta": 1, "porque": "Si solo apagas la flama, el gas sigue saliendo." },
-      { "nivel": "secundaria", "pregunta": "Huele a gas en el laboratorio. ¿Qué NO debes hacer?", "opciones": ["Abrir las ventanas", "Encender un cerillo para ver de dónde sale", "Avisar a tu maestra o maestro"], "correcta": 1, "porque": "Cualquier flama o chispa puede encender el gas acumulado." },
-      { "nivel": "secundaria", "pregunta": "¿Dónde está el punto más caliente de la flama azul?", "opciones": ["Dentro del cono interno", "Justo arriba de la punta del cono interno", "En la punta de arriba de la flama"], "correcta": 1, "porque": "Dentro del cono hay gas sin quemar; arriba de su punta la combustión es completa." },
-      { "nivel": "secundaria", "pregunta": "La palanca de la llave está cruzada respecto a la salida. La llave está:", "opciones": ["Abierta", "Cerrada", "A la mitad"], "correcta": 1, "porque": "En línea = abierta; cruzada = cerrada." },
-      { "nivel": "prepa", "pregunta": "¿Por qué la flama amarilla deja hollín?", "opciones": ["Porque el gas está sucio", "Porque falta oxígeno y la combustión es incompleta", "Porque está más caliente"], "correcta": 1, "porque": "Sin suficiente oxígeno queda carbono sin quemar: brilla amarillo y se deposita como hollín." },
-      { "nivel": "prepa", "pregunta": "La flama se metió al tubo y arde junto a la boquilla. ¿Qué haces?", "opciones": ["Abro más el collarín", "Cierro la llave, espero a que enfríe y enciendo con el collarín cerrado", "Le soplo"], "correcta": 1, "porque": "Es un retroceso de flama: hay demasiado aire para el gas que sale." },
-      { "nivel": "examen", "pregunta": "En la combustión completa del gas se producen:", "opciones": ["CO₂ y H₂O", "CO y C (hollín)", "O₂ y H₂"], "correcta": 0, "porque": "Con oxígeno suficiente, un hidrocarburo da dióxido de carbono y agua." },
-      { "nivel": "examen", "pregunta": "La zona del cono interno de la flama es:", "opciones": ["Oxidante", "Reductora", "Neutra y fría como el aire"], "correcta": 1, "porque": "Ahí falta oxígeno (zona reductora); el cono externo, con exceso de aire, es oxidante." }
+      {
+        "nivel": "secundaria",
+        "pregunta": "¿Qué va primero al encender?",
+        "opciones": [
+          "Abrir el gas y luego prender el cerillo",
+          "Prender el cerillo y luego abrir el gas",
+          "Abrir el collarín"
+        ],
+        "correcta": 1,
+        "porque": "Si el gas sale antes, se junta y hace una llamarada al encender."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "¿Cómo debe estar el collarín al encender?",
+        "opciones": [
+          "Cerrado",
+          "Abierto por completo",
+          "Da igual"
+        ],
+        "correcta": 0,
+        "porque": "Con mucho aire la flama se puede meter al tubo."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "¿Cuál flama calienta más?",
+        "opciones": [
+          "La amarilla",
+          "La azul",
+          "Las dos igual"
+        ],
+        "correcta": 1,
+        "porque": "Con suficiente aire el gas se quema completo y da más calor."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "¿Con qué se apaga el mechero?",
+        "opciones": [
+          "Soplándole",
+          "Cerrando la llave del gas",
+          "Cerrando el collarín"
+        ],
+        "correcta": 1,
+        "porque": "Si solo apagas la flama, el gas sigue saliendo."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "Huele a gas en el laboratorio. ¿Qué NO debes hacer?",
+        "opciones": [
+          "Abrir las ventanas",
+          "Encender un cerillo para ver de dónde sale",
+          "Avisar a tu maestra o maestro"
+        ],
+        "correcta": 1,
+        "porque": "Cualquier flama o chispa puede encender el gas acumulado."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "¿Dónde está el punto más caliente de la flama azul?",
+        "opciones": [
+          "Dentro del cono interno",
+          "Justo arriba de la punta del cono interno",
+          "En la punta de arriba de la flama"
+        ],
+        "correcta": 1,
+        "porque": "Dentro del cono hay gas sin quemar; arriba de su punta la combustión es completa."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "La palanca de la llave está cruzada respecto a la salida. La llave está:",
+        "opciones": [
+          "Abierta",
+          "Cerrada",
+          "A la mitad"
+        ],
+        "correcta": 1,
+        "porque": "En línea = abierta; cruzada = cerrada."
+      },
+      {
+        "nivel": "prepa",
+        "pregunta": "¿Por qué la flama amarilla deja hollín?",
+        "opciones": [
+          "Porque el gas está sucio",
+          "Porque falta oxígeno y la combustión es incompleta",
+          "Porque está más caliente"
+        ],
+        "correcta": 1,
+        "porque": "Sin suficiente oxígeno queda carbono sin quemar: brilla amarillo y se deposita como hollín."
+      },
+      {
+        "nivel": "prepa",
+        "pregunta": "La flama se metió al tubo y arde junto a la boquilla. ¿Qué haces?",
+        "opciones": [
+          "Abro más el collarín",
+          "Cierro la llave, espero a que enfríe y enciendo con el collarín cerrado",
+          "Le soplo"
+        ],
+        "correcta": 1,
+        "porque": "Es un retroceso de flama: hay demasiado aire para el gas que sale."
+      },
+      {
+        "nivel": "examen",
+        "pregunta": "En la combustión completa del gas se producen:",
+        "opciones": [
+          "CO₂ y H₂O",
+          "CO y C (hollín)",
+          "O₂ y H₂"
+        ],
+        "correcta": 0,
+        "porque": "Con oxígeno suficiente, un hidrocarburo da dióxido de carbono y agua."
+      },
+      {
+        "nivel": "examen",
+        "pregunta": "La zona del cono interno de la flama es:",
+        "opciones": [
+          "Oxidante",
+          "Reductora",
+          "Neutra y fría como el aire"
+        ],
+        "correcta": 1,
+        "porque": "Ahí falta oxígeno (zona reductora); el cono externo, con exceso de aire, es oxidante."
+      }
     ],
     "retos": [
-      { "id": "encender", "nivel": "secundaria", "texto": "Enciende el mechero y deja una flama azul estable.", "condiciones": ["sin llamarada", "flama azul durante 5 s", "preparación completa"], "tiempo_s": 90 },
-      { "id": "algo_anda_mal", "nivel": "secundaria", "texto": "Antes de encender, encuentra lo que está mal.", "arranque": { "manguera": "agrietada", "collarin": 90, "listo": ["bata", "lentes"] }, "condiciones": ["encontrar las 3 fallas: manguera agrietada, collarín abierto y preparación incompleta", "no abrir el gas antes de corregir"], "tiempo_s": 120 },
-      { "id": "punto_caliente", "nivel": "secundaria", "texto": "Pon el alambre al rojo en el menor tiempo.", "condiciones": ["flama azul", "alambre justo arriba del cono interno", "sin tocar el tubo"], "tiempo_s": 60 },
-      { "id": "apagar_bien", "nivel": "secundaria", "texto": "Termina la práctica y deja todo seguro.", "arranque": { "llave": 60, "collarin": 55, "encendido": true }, "condiciones": ["llave cerrada", "collarín cerrado", "no tocar el tubo caliente"], "tiempo_s": 60 },
-      { "id": "se_calo", "nivel": "prepa", "texto": "La flama se metió al tubo. Resuélvelo sin quemarte.", "arranque": { "llave": 25, "collarin": 90, "encendido": true }, "condiciones": ["cerrar la llave primero", "esperar a que enfríe", "volver a encender con el collarín cerrado"], "tiempo_s": 150 }
+      {
+        "id": "encender",
+        "nivel": "secundaria",
+        "titulo": "Reto: enciende bien",
+        "texto": "Enciende el mechero y deja una flama azul estable.",
+        "arranque": {
+          "nota": "todo apagado"
+        },
+        "condiciones": [
+          {
+            "texto": "Preparación completa",
+            "se_cumple": "persona_lista y mesa_lista"
+          },
+          {
+            "texto": "Flama azul durante 5 s",
+            "se_cumple": "tipo_de_flama == azul durante 5 s"
+          }
+        ],
+        "tiempo_s": 90
+      },
+      {
+        "id": "algo_anda_mal",
+        "nivel": "secundaria",
+        "titulo": "Reto: algo anda mal",
+        "texto": "Antes de encender, encuentra y corrige lo que está mal.",
+        "arranque": {
+          "manguera_agrietada": true,
+          "collarin": 90,
+          "listo_bata": true,
+          "listo_lentes": true
+        },
+        "condiciones": [
+          {
+            "texto": "Manguera revisada y cambiada",
+            "se_cumple": "manguera_revisada y no manguera_agrietada"
+          },
+          {
+            "texto": "Collarín cerrado",
+            "se_cumple": "collarin <= 5"
+          },
+          {
+            "texto": "Preparación completa",
+            "se_cumple": "persona_lista y mesa_lista"
+          }
+        ],
+        "tiempo_s": 120
+      },
+      {
+        "id": "punto_caliente",
+        "nivel": "secundaria",
+        "titulo": "Reto: el punto más caliente",
+        "texto": "Pon el alambre al rojo, sin tocar el tubo.",
+        "arranque": {
+          "llave": 70,
+          "collarin": 50,
+          "encendido": true,
+          "listo_cabello": true,
+          "listo_bata": true,
+          "listo_lentes": true,
+          "listo_mesa": true,
+          "manguera_revisada": true
+        },
+        "condiciones": [
+          {
+            "texto": "Flama azul",
+            "se_cumple": "tipo_de_flama == azul"
+          },
+          {
+            "texto": "Alambre al rojo, justo arriba del cono",
+            "se_cumple": "alambre_rojo y en_punto_caliente"
+          }
+        ],
+        "tiempo_s": 60
+      },
+      {
+        "id": "apagar_bien",
+        "nivel": "secundaria",
+        "titulo": "Reto: apaga bien",
+        "texto": "Termina la práctica y deja todo seguro.",
+        "arranque": {
+          "llave": 60,
+          "collarin": 55,
+          "encendido": true,
+          "listo_cabello": true,
+          "listo_bata": true,
+          "listo_lentes": true,
+          "listo_mesa": true,
+          "manguera_revisada": true
+        },
+        "condiciones": [
+          {
+            "texto": "Llave cerrada",
+            "se_cumple": "llave == 0"
+          },
+          {
+            "texto": "Collarín cerrado",
+            "se_cumple": "llave == 0 y collarin <= 5"
+          }
+        ],
+        "tiempo_s": 60
+      }
+    ],
+    "retos_pendientes": [
+      {
+        "id": "se_calo",
+        "nota": "prepa: arrancar con la flama calada; falta que quemador.js arranque calado (hoy solo se cala al cambiar el aire)"
+      }
     ]
   },
-
   "niveles": {
     "secundaria": "Partes, encendido y apagado seguros, flama amarilla contra azul y punto más caliente.",
     "prepa": "Combustión completa e incompleta, zonas oxidante y reductora, retroceso de flama, calentar un tubo de ensayo.",
     "examen": "Reacciones de combustión (reactivos y productos), energía y tipos de gas (LP y natural)."
   },
-
   "evidencia": {
     "sin_datos_personales": true,
-    "cuenta": ["pasos de la guía completados", "errores por tipo (id de «errores»)", "tiempo de cada reto", "segundos de gas sin quemar", "orden en que se hicieron cerillo y gas"]
+    "cuenta": [
+      "pasos de la guía completados",
+      "errores por tipo (id de «errores»)",
+      "tiempo de cada reto",
+      "segundos de gas sin quemar",
+      "orden en que se hicieron cerillo y gas"
+    ]
   },
-
   "fuentes": {
     "datos": "../modelos/mechero/datos.json (altura, tubo, entrada de gas y materiales leídos en la ficha de Humboldt; base y largo del tubo sin publicar; flama, encendido y seguridad leídos en manuales UAEH, UABC, U. de Chile, Flinn, ASU)",
-    "pendientes": ["Medir un mechero de la escuela: base, tubo interior, collarín y tipo de ventanas; anotar si es de gas LP o natural y si la llave de la mesa es de palanca.", "Decidir cerillo o encendedor largo según lo que use la escuela.", "Fotos reales de las dos flamas."]
+    "pendientes": [
+      "Medir un mechero de la escuela: base, tubo interior, collarín y tipo de ventanas; anotar si es de gas LP o natural y si la llave de la mesa es de palanca.",
+      "Decidir cerillo o encendedor largo según lo que use la escuela.",
+      "Fotos reales de las dos flamas."
+    ]
+  },
+  "nota_derivadas": "tipo_de_flama, gas_suelto_s, tubo_caliente y la temperatura del alambre los calcula quemador.js / mechero.js cada cuadro y los pone como variables; las reglas siguen siendo las de antes (ver lo_cambia).",
+  "orden_guiame": [
+    "listo",
+    "manguera",
+    "aire",
+    "cerillo",
+    "gas",
+    "azul",
+    "caliente",
+    "apagar",
+    "enfriar"
+  ],
+  "arranque_guia": {
+    "nota": "Guíame empieza con todo apagado, el collarín cerrado, la manguera sin revisar y la preparación sin marcar"
+  },
+  "arranque_usar": {
+    "nota": "igual que Guíame"
   }
 }
