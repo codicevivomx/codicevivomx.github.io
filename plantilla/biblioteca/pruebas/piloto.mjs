@@ -123,6 +123,25 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   revisa(await js("[...document.querySelectorAll('.pl-sep')].every(s => /\\(p\\. \\d+\\)/.test(s.textContent))"), "cada uno con su contenido de la SEP y la página");
   { const m = await js(ENCIMADO); revisa(m.length === 0, "índice: nada encimado ni desbordado" + (m.length ? ": " + [...new Set(m)].slice(0, 5).join(" | ") : "")); }
   await foto(`piloto-${nombre}`);
+  revisa(await js("JSON.stringify([...document.querySelectorAll('#s-semana ~ .pl-enlaces a')].map(a => a.getAttribute('href')))") === JSON.stringify(["semana.html", "prueba.html?i=microscopio", "registro.html?i=microscopio", "director.html"]), "índice: la primera semana enlaza guía, prueba, registro y hoja de la dirección");
+
+  // primera semana con el microscopio: guía del maestro y hoja de la dirección (borrador; datos de piloto.json y del catálogo)
+  const micro = pl.pruebas.find((t) => t.id === "microscopio"), pMicro = cat.piezas.find((p) => p.id === "microscopio");
+  for (const pag of ["semana", "director"]) {
+    await abrir(URL_ + pag + ".html", ancho, alto, dpr, movil);
+    await espera("document.querySelector('#p-sep').textContent.length > 0");
+    revisa(await js(`document.querySelector('#p-sep').textContent === ${JSON.stringify(sepDe(micro).map((c) => `${c.materia} ${c.grado}.°: «${c.contenido.replace(/.$/, "")}» (p. ${c.pagina})`).join(""))} && document.querySelector('.pl-linea .pl-borrador')?.textContent === 'borrador, revisar con maestro' && !document.querySelector('[data-marca]:empty')`), `${pag}: contenido de la SEP del microscopio y marca «borrador, revisar con maestro»`);
+    if (pag === "semana") {
+      revisa(await js(`document.querySelectorAll('.pl-dias tbody tr').length === 5 && [...document.querySelectorAll('[data-dato=tarea]')].every(e => e.textContent === ${JSON.stringify(micro.practica.tarea)}) && document.querySelector('[data-dato=minutos]').textContent === '${micro.minutos}' && document.querySelector('#p-url a').textContent === ${JSON.stringify(cat.sitio + pMicro.ruta)} && /Si falla el internet/.test(document.querySelector('#s-planb').textContent) && document.querySelectorAll('.pl-dias td:last-child').length === 5`),
+        "semana: 5 días con plan B cada uno, la tarea y el tiempo de piloto.json y la dirección del microscopio");
+      const enl = await js("[...document.querySelectorAll('main a[href]')].map(a => a.getAttribute('href')).filter(h => !h.startsWith('http'))");
+      const rotos = []; for (const h of enl) { const r = await fetch(new URL(h, URL_ + "semana.html")); if (!r.ok) rotos.push(h); }
+      revisa(rotos.length === 0 && enl.length >= 6, `semana: sus ${enl.length} enlaces abren` + (rotos.length ? ": " + rotos.join(" | ") : ""));
+    } else revisa(await js("document.querySelectorAll('.pl-llenar .pl-linea-vacia').length >= 5 && /No se califica/.test(document.querySelector('#s-datos').closest('section').textContent)"), "director: qué se pide, cómo se protegen los datos y espacios para llenar");
+    revisa(!(await js("/nombre del alumno|nombre:/i.test(document.querySelector('main').textContent)")), `${pag}: no pide nombres de alumnos`);
+    { const m = await js(ENCIMADO); revisa(m.length === 0, `${pag}: nada encimado ni desbordado` + (m.length ? ": " + [...new Set(m)].slice(0, 5).join(" | ") : "")); }
+    await foto(`piloto-${pag}-${nombre}`);
+  }
 
   for (const t of pl.pruebas) {
     await abrir(URL_ + "prueba.html?i=" + t.id, ancho, alto, dpr, movil);
@@ -152,7 +171,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
 console.log("piloto · impresión");
 async function pdf(url, nombre) {
   await abrir(url, 816, 1056, 2, false);
-  await espera("document.querySelectorAll('.pl-pregunta, #p-conteo tr').length > 0");
+  await espera("document.querySelectorAll('.pl-pregunta, #p-conteo tr').length > 0 || document.querySelector('#p-sep')?.textContent.length > 0");
   await cdp("Emulation.setEmulatedMedia", { media: "print" }); await w(300);
   const b = Buffer.from((await cdp("Page.printToPDF", { preferCSSPageSize: true, printBackground: true })).result.data, "base64");
   if (nombre) writeFileSync(join(SALIDA, nombre + ".pdf"), b);
@@ -166,6 +185,8 @@ for (const t of pl.pruebas) {
   const r = await pdf(URL_ + "registro.html?i=" + t.id, t === pl.pruebas[0] ? "piloto-registro-impresion" : "");
   revisa(r.carta && r.paginas <= 2, `${t.id}: el registro se imprime en carta, en ${r.paginas} hoja(s)`);
 }
+{ const a = await pdf(URL_ + "semana.html", "piloto-semana-impresion"); revisa(a.carta && a.paginas <= 2, `semana: la guía se imprime en carta, en ${a.paginas} hoja(s) (máximo 2)`); }
+{ const a = await pdf(URL_ + "director.html", "piloto-director-impresion"); revisa(a.carta && a.paginas === 1, `director: se imprime en una sola hoja carta (${a.paginas})`); }
 revisa(consola.length === 0, "consola y red sin errores" + (consola.length ? ": " + [...new Set(consola)].slice(0, 8).join(" | ") : ""));
 revisa(!existsSync(join(BIBLIO, "piloto", "datos")) && !readFileSync(join(BIBLIO, "index.html"), "utf8").includes("piloto/"), "la Biblioteca pública no enlaza el piloto");
 console.log(fallas.length ? `\n${fallas.length} falla(s)` : "\nTodo bien", "· capturas en", SALIDA);

@@ -465,3 +465,27 @@ Decisiones (revisar con Gato):
 - **Ficha de clase:** el índice dice «Piezas listas» (Clasifica y discute es una actividad, no un instrumento). Se recortaron dos renglones de la ficha del termómetro para que cupiera con las direcciones por nivel.
 - **El estereoscópico sigue como principal de bio-8,** sin cambios: lo decide Gato.
 - **Pruebas actualizadas:** `clase.mjs` (8 fichas, enlaces por nivel), `dgest.mjs`, `captura.mjs`, `mapa.mjs` y `piloto.mjs`. El tope de peso del catálogo sube de 31 000 a 33 000 bytes.
+
+## Cola de la noche del 9 dic: paquete del piloto, pendientes en la escuela y siguientes piezas
+
+### 1 · Paquete del piloto (primera semana con el microscopio)
+- **`piloto/semana.html`:** guía del maestro, lunes a viernes de 25 min: prueba «antes»; dos sesiones con Amoxtli
+  (proyector + celular en parejas; la de la ficha de clase partida en dos días); práctica real; prueba «después».
+  Columna del grupo B y columna «si falla el internet» en cada día; lista «antes del lunes»; plan B (USB de
+  `empaquetar-usb.mjs` en la computadora del proyector) y regla: si no hay ni USB, el día no cuenta y se recorre la
+  semana para los dos grupos. Tiempo de la prueba, tarea de la práctica y dirección del microscopio salen de
+  `piloto.json` y del catálogo. En cel la tabla de días se vuelve tarjetas; impresa, 2 hojas.
+- **`piloto/director.html`:** una hoja para la dirección: qué es, qué se quiere saber, la semana, qué se pide a la
+  escuela, cómo se protegen los datos y renglones para llenar (escuela, maestro, grupos, semana, contacto, visto bueno).
+  1 hoja carta.
+- La prueba antes/después y la hoja de registro sin nombres ya existían (`prueba.html?i=microscopio`,
+  `registro.html?i=microscopio`): ahora llevan la marca «borrador, revisar con maestro». El índice tiene la sección
+  «Primera semana» con los 4 enlaces y dice «dos sesiones de 25 min» en vez de «una de 50».
+- **Decisiones sin Gato:** el martes y el miércoles son las dos sesiones (la ficha de 25 min no cabe junto con el
+  reto y el resumen); el resumen de Amoxtli se copia el miércoles; si la práctica no se termina en 25 min no se alarga
+  (se anota qué equipos no terminaron); la hoja de la dirección no pone costo ni correo: «Contacto» es un renglón.
+  La dirección dice que la escuela recibe el reporte: confirmarlo.
+- Arreglo de paso: las listas numeradas del piloto (`.pl-pasos`) partían el texto en columnas cuando un renglón
+  tenía negritas o la marca; ahora el número va aparte (también en el índice).
+- **Prueba:** `piloto.mjs` revisa también las dos páginas (datos, marca de borrador, 5 días con plan B, enlaces que
+  abren, nada encimado en PC y cel, semana ≤ 2 hojas y dirección en 1). En verde.
