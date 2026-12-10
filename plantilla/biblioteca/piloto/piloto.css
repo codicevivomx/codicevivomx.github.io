@@ -74,6 +74,7 @@
 .pl-llenar p { line-height: 2.2; }
 .pl-urgencia { display: inline-block; min-width: 1.6em; margin-right: 6px; padding: 0 6px; border-radius: 4px; background: var(--tinta); color: #fff; font-size: 14px; text-align: center; }
 .pl-sub { font-size: 16px; font-weight: 700; margin-top: 6px; }
+.pl-fotos td:first-child { width: 22px; }
 .pl-como { display: block; color: var(--tinta-2); font-size: 15px; }
 
 /* tablas anchas en el cel: se recorren de lado sin desbordar la página */

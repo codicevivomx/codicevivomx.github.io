@@ -489,3 +489,16 @@ Decisiones (revisar con Gato):
   tenía negritas o la marca; ahora el número va aparte (también en el índice).
 - **Prueba:** `piloto.mjs` revisa también las dos páginas (datos, marca de borrador, 5 días con plan B, enlaces que
   abren, nada encimado en PC y cel, semana ≤ 2 hojas y dirección en 1). En verde.
+
+### 2 · Pendientes de Gato en la escuela (`piloto/escuela.html`)
+- Imprimible (3 hojas carta), con casillas, en orden de urgencia: **1** preguntas para la dirección (detienen el
+  piloto de enero), **2** preguntas para el maestro de Biología, **3** mediciones con cómo hacer cada una (carta de
+  pH, vinagre, bicarbonato, jabón, mechero —con la ebullición del agua en la escuela—, sulfato de cobre y latas al
+  sol), **4** fotos: reglas comunes (fondo liso, luz de día, regla al lado, 5 ángulos) y una tabla de 17 renglones
+  con lo propio de cada instrumento (incluye las fotos de moho y levadura por el ocular que pidió C).
+- Sale de lo que C dejó como «verificar», «medir en la escuela» y «preguntar en la escuela» (`docs/carriles/C.md`).
+- **Decisiones sin Gato:** el encargo ponía las fotos primero; las dejé al final porque las preguntas detienen el
+  piloto y las mediciones detienen piezas (el pH ya está «listo» con colores de carta inventados). Ninguna medición
+  pide fuego o sulfato en manos de Gato: lo maneja el maestro. Las latas, 40 min con lecturas cada 5 (duración
+  propuesta, sin fuente: revisar con la ficha de `fisica-fis-7`). La página no se enlaza desde ningún lado (es de
+  Gato); `piloto.mjs` la revisa y comprueba que el índice no la enlace.

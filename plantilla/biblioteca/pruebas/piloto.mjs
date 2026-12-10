@@ -143,6 +143,17 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
     await foto(`piloto-${pag}-${nombre}`);
   }
 
+  // pendientes de Gato en la escuela: por urgencia, con las seis mediciones del encargo y la tabla de fotos
+  await abrir(URL_ + "escuela.html", ancho, alto, dpr, movil);
+  await espera("document.querySelectorAll('.pl-fotos tbody tr').length > 0");
+  revisa(await js(`(() => { const h = [...document.querySelectorAll('.pl-seccion h2')], sub = [...document.querySelectorAll('#s-medir ~ .pl-sub')].map(e => e.textContent).join('|');
+    return h.map(e => e.querySelector('.pl-urgencia')?.textContent).join() === '1,2,3,4' && /dirección/.test(h[0].textContent) && /maestro/.test(h[1].textContent) && /Mediciones/.test(h[2].textContent) && /Fotos/.test(h[3].textContent)
+      && ['Mechero', 'Vinagre', 'Bicarbonato', 'Jabón', 'Sulfato de cobre', 'Latas al sol'].every(t => sub.includes(t))
+      && document.querySelectorAll('.pl-fotos tbody tr').length >= 15 && document.querySelector('.pl-linea .pl-borrador'); })()`),
+    "escuela: dirección, maestro, mediciones (mechero, vinagre, bicarbonato, jabón, sulfato de cobre y latas) y fotos, en ese orden de urgencia");
+  { const m = await js(ENCIMADO); revisa(m.length === 0, "escuela: nada encimado ni desbordado" + (m.length ? ": " + [...new Set(m)].slice(0, 5).join(" | ") : "")); }
+  await foto(`piloto-escuela-${nombre}`);
+
   for (const t of pl.pruebas) {
     await abrir(URL_ + "prueba.html?i=" + t.id, ancho, alto, dpr, movil);
     await espera("document.querySelectorAll('.pl-pregunta').length > 0");
@@ -171,7 +182,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
 console.log("piloto · impresión");
 async function pdf(url, nombre) {
   await abrir(url, 816, 1056, 2, false);
-  await espera("document.querySelectorAll('.pl-pregunta, #p-conteo tr').length > 0 || document.querySelector('#p-sep')?.textContent.length > 0");
+  await espera("document.querySelectorAll('.pl-pregunta, #p-conteo tr, .pl-fotos tr').length > 0 || document.querySelector('#p-sep')?.textContent.length > 0");
   await cdp("Emulation.setEmulatedMedia", { media: "print" }); await w(300);
   const b = Buffer.from((await cdp("Page.printToPDF", { preferCSSPageSize: true, printBackground: true })).result.data, "base64");
   if (nombre) writeFileSync(join(SALIDA, nombre + ".pdf"), b);
@@ -187,7 +198,8 @@ for (const t of pl.pruebas) {
 }
 { const a = await pdf(URL_ + "semana.html", "piloto-semana-impresion"); revisa(a.carta && a.paginas <= 2, `semana: la guía se imprime en carta, en ${a.paginas} hoja(s) (máximo 2)`); }
 { const a = await pdf(URL_ + "director.html", "piloto-director-impresion"); revisa(a.carta && a.paginas === 1, `director: se imprime en una sola hoja carta (${a.paginas})`); }
+{ const a = await pdf(URL_ + "escuela.html", "piloto-escuela-impresion"); revisa(a.carta && a.paginas <= 4, `escuela: la lista se imprime en carta, en ${a.paginas} hoja(s) (máximo 4)`); }
 revisa(consola.length === 0, "consola y red sin errores" + (consola.length ? ": " + [...new Set(consola)].slice(0, 8).join(" | ") : ""));
-revisa(!existsSync(join(BIBLIO, "piloto", "datos")) && !readFileSync(join(BIBLIO, "index.html"), "utf8").includes("piloto/"), "la Biblioteca pública no enlaza el piloto");
+revisa(!existsSync(join(BIBLIO, "piloto", "datos")) && !readFileSync(join(BIBLIO, "index.html"), "utf8").includes("piloto/") && !readFileSync(join(BIBLIO, "piloto", "index.html"), "utf8").includes("escuela.html"), "la Biblioteca pública no enlaza el piloto, y el piloto no enlaza los pendientes de Gato");
 console.log(fallas.length ? `\n${fallas.length} falla(s)` : "\nTodo bien", "· capturas en", SALIDA);
 ch.kill(); srv.close(); process.exit(fallas.length ? 1 : 0);
