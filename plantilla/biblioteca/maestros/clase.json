@@ -1,8 +1,9 @@
 {
-  "nota": "Fichas para maestros de los instrumentos listos, para una clase de 25 min (celular en parejas + proyector) antes de la práctica real. Mismo formato que borradores.json (fichas por id de catalogo.json con duracion, usos, actividad y logros) y además: laboratorio (qué hacer después en el laboratorio real), preguntas (para el grupo), evidencia (qué entrega el alumno) y revisar (lo que no es seguro). El contenido del programa y el aprendizaje esperado no se escriben aquí: salen de ../curriculo.json (texto oficial). Los textos son del carril B y ningún docente los ha revisado: todo va marcado «borrador, revisar con maestro». Cada dato sale del archivo de datos de su instrumento (plantilla/interactivos/<carpeta>/). Los carga solo maestros/clase.html (lista y ?pieza=<id>).",
+  "nota": "Fichas para maestros de los instrumentos listos, para una clase de 25 min (celular en parejas + proyector) antes de la práctica real. Mismo formato que borradores.json (fichas por id de catalogo.json con duracion, usos, actividad y logros) y además: laboratorio (qué hacer después en el laboratorio real), preguntas (para el grupo), evidencia (qué entrega el alumno) y revisar (lo que no es seguro). El contenido del programa y el aprendizaje esperado no se escriben aquí: salen de ../curriculo.json (texto oficial). Los textos son del carril B y ningún docente los ha revisado: todo va marcado «borrador, revisar con maestro». Cada dato sale del archivo de datos de su instrumento (plantilla/interactivos/<carpeta>/). Los carga solo maestros/clase.html (lista y ?pieza=<id>). «niveles»: cuántas preguntas trae «Ponte a prueba» en cada nivel; con eso la ficha arma un enlace por nivel (sin parámetro = secundaria, ?nivel=prepa, ?nivel=examen), porque el nivel se elige por enlace y no en la vista (decisión de Gato, anotada por A en docs/carriles/B.md). {} = un solo enlace (el microscopio no lee ?nivel).",
   "lema": "No sustituye al laboratorio, lo aprovecha mejor.",
   "fichas": {
     "microscopio": { "duracion": "25 min, antes de la práctica en el laboratorio.",
+      "niveles": {},
       "usos": [
         { "modo": "Proyector", "texto": "El maestro abre el microscopio en el proyector y hace con el grupo los primeros pasos de «Guíame»: prender la luz, poner el 4× y enfocar." },
         { "modo": "Celular en parejas", "texto": "Uno maneja y el otro lee el paso y dibuja; cambian a la mitad. Basta un celular por pareja." }
@@ -40,6 +41,7 @@
         "En la cebolla, la pared celular tapa la membrana: confirmar qué se pide señalar en cada célula."
       ] },
     "microscopio-estereoscopico": { "duracion": "25 min, antes de la práctica en el laboratorio.",
+      "niveles": { "secundaria": 5, "prepa": 6, "examen": 7 },
       "usos": [
         { "modo": "Proyector", "texto": "El maestro abre el estereoscópico en el proyector y hace con el grupo los primeros pasos de «Guíame»: la placa, la luz y juntar los tubos hasta ver un solo círculo." },
         { "modo": "Celular en parejas", "texto": "Uno maneja y el otro dibuja lo que se ve en relieve; cambian con cada muestra." }
@@ -75,20 +77,60 @@
         "Ningún aprendizaje esperado del programa nombra el estereoscópico: lo ligamos al contenido del microscopio (p. 65). Confirmar que ahí le sirve al maestro.",
         "Si conviene darlo en la misma clase que el microscopio óptico o en otra."
       ] },
+    "biologia-bio-5": { "duracion": "25 min, antes de la práctica en el laboratorio.",
+      "niveles": { "secundaria": 10, "prepa": 11, "examen": 11 },
+      "usos": [
+        { "modo": "Proyector", "texto": "El maestro abre la actividad en el proyector y, con el grupo, observa la levadura y marca qué usa para nutrirse y reproducirse." },
+        { "modo": "Celular en parejas", "texto": "Cada pareja agrupa con su criterio y arma su árbol; al final lo defiende ante otra pareja." }
+      ],
+      "actividad": [
+        "(3 min) Pregunta inicial: ¿qué tienen en común una levadura, un nopal y una hormiga?",
+        "(6 min) En el proyector, «Guíame» hasta el criterio: observar y marcar lo que tienen la levadura, el nopal y la hormiga.",
+        "(8 min) En parejas: agrupar los 12 organismos, predecir parentescos y armar su árbol.",
+        "(5 min) Contrastar con el árbol de consulta y llegar al caso difícil: la euglena.",
+        "(3 min) Cierre: ¿por qué ninguna clasificación es perfecta?"
+      ],
+      "laboratorio": [
+        "Observar al microscopio levadura y moho del pan, y al estereoscópico una hormiga y una semilla: ya saben qué buscar.",
+        "Vigilar: agrupar solo por el aspecto («se parecen»), sin criterio de nutrición o reproducción.",
+        "Sumar un organismo de la escuela (un musgo, un hongo) y discutir en qué rama va."
+      ],
+      "preguntas": [
+        "¿Con qué estructura se nutre y con cuál se reproduce cada uno?",
+        "¿Por qué los hongos quedan más cerca de los animales que de las plantas?",
+        "¿Dónde pondrían a la euglena, que hace su alimento y también come?",
+        "¿Qué alcances y qué límites tiene su clasificación?"
+      ],
+      "evidencia": [
+        "Los grupos con su criterio, el árbol y cuántos parientes acertó.",
+        "La pantalla «Resumen de la sesión» de la pareja (pasos, errores y reto), sin nombre."
+      ],
+      "logros": [
+        "Señalar estructuras de nutrición, relación y reproducción.",
+        "Agrupar con un criterio de nutrición o reproducción.",
+        "Proponer un árbol de parentesco y contrastarlo.",
+        "Explicar que toda clasificación tiene alcances y limitaciones."
+      ],
+      "revisar": [
+        "El árbol de consulta está simplificado y sus fuentes no se han revisado.",
+        "Las fotos son de especies parecidas (Wikimedia): pueden cambiarse por propias.",
+        "Otros casos difíciles, además de la euglena."
+      ] },
     "termometro": { "duracion": "25 min, antes de la práctica en el laboratorio.",
+      "niveles": { "secundaria": 6, "prepa": 7, "examen": 8 },
       "usos": [
         { "modo": "Proyector", "texto": "El maestro abre el termómetro en el proyector, lo pone en la pinza con el grupo y lee la escala con los ojos a nivel." },
         { "modo": "Celular en parejas", "texto": "Uno maneja el termómetro y el otro anota la temperatura cada minuto; cambian en el reto." }
       ],
       "actividad": [
         "(3 min) Pregunta inicial: ¿a qué temperatura hierve el agua aquí, en la escuela?",
-        "(7 min) En el proyector, «Guíame» hasta la primera lectura: revisarlo, ponerlo en la pinza sin que el bulbo toque el vaso y leer con los ojos a nivel.",
+        "(7 min) En el proyector, «Guíame» hasta la primera lectura: revisarlo, ponerlo en la pinza sin que el bulbo toque el vaso y leer a nivel.",
         "(10 min) En parejas: calentar el agua, anotar la temperatura cada minuto hasta que hierva y apagar.",
         "(3 min) Reto: un termómetro marca raro; encontrar por qué antes de usarlo.",
         "(2 min) Cierre: mientras el agua hervía, ¿la temperatura siguió subiendo?"
       ],
       "laboratorio": [
-        "Hacer la tabla de calentamiento con agua de verdad: ya saben poner el bulbo sin tocar el vaso, leer a nivel y anotar cada minuto.",
+        "Hacer la tabla de calentamiento con agua de verdad: ya saben poner el bulbo sin tocar el vaso y leer a nivel.",
         "Vigilar: el bulbo en el fondo del vaso, sacarlo del agua para leer, agitar con el termómetro y dejarlo en la orilla de la mesa.",
         "Comparar a qué temperatura hirvió el agua real con la del celular y con 100 °C: ¿por qué no es 100?"
       ],
@@ -112,7 +154,47 @@
         "En el celular el agua hierve a 93 °C (Ciudad de México, valor sin fuente primaria): el maestro debe dar el de su localidad.",
         "En el celular el agua tarda unos 8 min en hervir; con el mechero y el vaso de la escuela puede tardar más."
       ] },
+    "dinamometro": { "duracion": "25 min, antes de la práctica en el laboratorio.",
+      "niveles": { "secundaria": 8, "prepa": 9, "examen": 10 },
+      "usos": [
+        { "modo": "Proyector", "texto": "El maestro abre el dinamómetro en el proyector, lo pone en cero con el grupo y lee de cerca el peso del primer cilindro." },
+        { "modo": "Celular en parejas", "texto": "Uno cuelga y lee el dinamómetro; el otro equilibra la balanza y anota. Cambian con el latón." }
+      ],
+      "actividad": [
+        "(3 min) Pregunta inicial: ¿pesar y medir la masa es lo mismo? En la Luna, ¿pesarías igual?",
+        "(7 min) En el proyector, «Guíame» hasta leer el peso: poner el dinamómetro en cero, colgar el cilindro y leer en newtons con el disco quieto.",
+        "(8 min) En parejas: la masa del mismo cilindro en la balanza y luego el latón; tabla de peso, masa y peso ÷ masa.",
+        "(4 min) Reto: el peso del hierro, con el dinamómetro corrido (hay que ponerlo en cero antes).",
+        "(3 min) Cierre: ¿por qué todos dan casi 9.8 N por kilogramo?"
+      ],
+      "laboratorio": [
+        "Pesar objetos reales con el dinamómetro y medir su masa en la balanza: ya saben poner el cero.",
+        "Vigilar: medir sin poner el cero, leer la escala de gramos como newtons y colgar más de lo que aguanta el resorte.",
+        "Con los datos del grupo, graficar el peso contra la masa: sale una recta (cada 100 g, casi 1 N)."
+      ],
+      "preguntas": [
+        "¿Qué mide el dinamómetro y qué mide la balanza?",
+        "Si sin nada colgado marca 0.1 N, ¿cómo salen todas las lecturas?",
+        "Los tres cilindros son del mismo tamaño. ¿Por qué no pesan lo mismo?",
+        "En la Luna, ¿cuál de los dos aparatos marcaría distinto con el mismo cilindro?"
+      ],
+      "evidencia": [
+        "La tabla con el peso (N), la masa (g) y el peso ÷ masa (N/kg) de dos objetos.",
+        "La pantalla «Resumen de la sesión» de la pareja (pasos, errores y reto), sin nombre."
+      ],
+      "logros": [
+        "Poner el dinamómetro en cero antes de medir.",
+        "Leer el peso en newtons con el disco quieto y la masa en la balanza.",
+        "Pasar gramos a kilogramos y calcular el peso ÷ la masa.",
+        "Explicar la diferencia entre masa y peso."
+      ],
+      "revisar": [
+        "Las masas de los cilindros (66.3, 192.9 y 207.1 g) salen de un tamaño estimado: los de la escuela darán otras.",
+        "Si el dinamómetro de la escuela es de 5 N y si su raya de 500 g coincide con 5 N o con 4.9 N.",
+        "Que cubra «Unidades y medidas» (newton, kilogramo, conversiones) es propuesta nuestra."
+      ] },
     "balanza": { "duracion": "25 min, antes de la práctica en el laboratorio.",
+      "niveles": { "secundaria": 6, "prepa": 7, "examen": 9 },
       "usos": [
         { "modo": "Proyector", "texto": "El maestro abre la balanza en el proyector y el grupo le dice qué pesa mover y cuándo el fiel quedó en cero." },
         { "modo": "Celular en parejas", "texto": "Uno pesa y el otro anota la masa; cambian y comparan sus lecturas." }
@@ -149,6 +231,7 @@
         "Si la densidad (balanza y probeta juntas) cabe en este grado o se deja para otra clase."
       ] },
     "probeta": { "duracion": "25 min, antes de la práctica en el laboratorio.",
+      "niveles": { "secundaria": 7, "prepa": 9, "examen": 11 },
       "usos": [
         { "modo": "Proyector", "texto": "El maestro abre la probeta en el proyector y lee con el grupo el menisco en la vista de cerca, con los ojos a nivel." },
         { "modo": "Celular en parejas", "texto": "Uno vierte y lee; el otro revisa que los ojos estén a nivel y anota. Cambian en el reto." }
@@ -184,6 +267,45 @@
       "revisar": [
         "La piedra del celular mide 9 mL (valor de ejemplo): la del laboratorio dará otro.",
         "El celular cuenta 20 gotas por mL; el gotero de la escuela puede dar otra cantidad."
+      ] },
+    "indicador-ph": { "duracion": "25 min, antes de la práctica en el laboratorio.",
+      "niveles": { "secundaria": 8, "prepa": 10, "examen": 12 },
+      "usos": [
+        { "modo": "Proyector", "texto": "El maestro abre las tiras de pH en el proyector y, con el grupo, compara la primera tira con la carta del envase." },
+        { "modo": "Celular en parejas", "texto": "Uno pone la gota y compara; el otro revisa que la tira sea nueva y anota. Cambian en el reto." }
+      ],
+      "actividad": [
+        "(3 min) Pregunta inicial: ¿cómo sabrías si algo de la cocina es ácido, sin probarlo ni olerlo?",
+        "(7 min) En el proyector, «Guíame» hasta anotar el vinagre: tira nueva, una gota con el gotero, regresar el gotero y comparar a tiempo con la carta.",
+        "(7 min) En parejas, el reto «las cinco en orden»: una tira para cada sustancia y la tabla de la más ácida a la más básica.",
+        "(5 min) Neutralizar: bicarbonato gota a gota al vaso con vinagre, con una tira nueva cada vez, hasta que marque 7.",
+        "(3 min) Cierre: ¿qué le pasó al vinagre al llegar a 7? ¿Por qué nada se prueba?"
+      ],
+      "laboratorio": [
+        "Medir con tiras reales el pH de las mismas sustancias de casa y compararlo con lo que dio el celular.",
+        "Vigilar: meter la tira al frasco, usar dos veces la misma tira, tocar con la punta del gotero y comparar tarde con la carta.",
+        "Neutralizar vinagre con bicarbonato en un vaso y anotar cuántas gotas hicieron falta; nada se prueba ni se huele."
+      ],
+      "preguntas": [
+        "¿Qué quiere decir que el limón marque pH 2 y el jabón pH 10?",
+        "¿Por qué cada sustancia lleva una tira nueva?",
+        "¿Qué le pasó a la tira de la mezcla al agregar bicarbonato?",
+        "¿Por qué las sustancias no se prueban ni se huelen para saber si son ácidas?"
+      ],
+      "evidencia": [
+        "La tabla con el pH de las cinco sustancias, de la más ácida a la más básica, y cuántas gotas de bicarbonato neutralizaron el vinagre.",
+        "La pantalla «Resumen de la sesión» de la pareja (pasos, errores y reto), sin nombre."
+      ],
+      "logros": [
+        "Medir el pH con una tira nueva y una sola gota, sin contaminar los frascos.",
+        "Leer el pH en la carta y decir si es ácido, neutro o básico.",
+        "Ordenar sustancias de casa en la escala de pH.",
+        "Explicar qué es neutralizar con el vinagre y el bicarbonato."
+      ],
+      "revisar": [
+        "Los colores de la carta del celular son aproximados: compararlos con la carta del envase de la escuela.",
+        "El pH del jabón y del bicarbonato es de ejemplo, y cuántas gotas neutralizan el vinagre depende del de la escuela: medirlos.",
+        "Cloro, amoniaco y destapacaños solo los maneja el maestro; esta clase no los usa."
       ] }
   }
 }

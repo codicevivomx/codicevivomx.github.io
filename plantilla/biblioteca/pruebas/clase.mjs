@@ -4,7 +4,7 @@
 //     node plantilla/biblioteca/pruebas/clase.mjs [carpeta de salida]
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFile, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,7 +19,7 @@ const contenidosDe = (id) => cur.materias.flatMap((m) => m.contenidos.filter((c)
 
 // ---------- 1. Los datos ----------
 console.log("datos");
-revisa(Object.keys(cla.fichas).join() === listos.map((p) => p.id).join() && listos.length === 5,
+revisa(Object.keys(cla.fichas).join() === listos.map((p) => p.id).join() && listos.length === 8,
   `una ficha por instrumento listo del catálogo, en su orden (${listos.map((p) => p.id).join(", ")})`);
 { const lleno = (t) => typeof t === "string" && t.trim().length > 8 && /[.?»]$/.test(t.trim());
   const base = Object.keys(Object.values(borr.fichas)[0]);
@@ -32,6 +32,15 @@ revisa(Object.keys(cla.fichas).join() === listos.map((p) => p.id).join() && list
   const mal = Object.entries(cla.fichas).filter(([, d]) => !bien(d)).map(([k]) => k);
   revisa(mal.length === 0, "mismo formato que borradores.json (duración, usos, actividad, logros) y además laboratorio, preguntas, evidencia y revisar: 2 usos (proyector y celular en parejas), 5 pasos que suman 25 min, 3 cosas para el laboratorio, 3-4 preguntas, 2 evidencias (una, el resumen anónimo del kit), 4 logros y lo que hay que revisar" + (mal.length ? ": " + mal.join(", ") : "")); }
 revisa(cla.lema === "No sustituye al laboratorio, lo aprovecha mejor.", "el lema del laboratorio real");
+// enlaces por nivel (docs/carriles/B.md, anotado por A): «niveles» = preguntas de «Ponte a prueba» por nivel, como en el archivo de datos
+{ const datosDe = (p) => { const dir = join(REPO, p.ruta); return readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8"))).find((j) => j.prueba?.preguntas && j.niveles); };
+  const ORD = ["secundaria", "prepa", "examen"], mal = [];
+  for (const p of listos) { const n = cla.fichas[p.id].niveles, j = datosDe(p);
+    if (!n || typeof n !== "object") { mal.push(p.id + " sin niveles"); continue; }
+    if (!j) { if (Object.keys(n).length) mal.push(p.id + ": sin archivo de niveles y con niveles"); continue; }
+    const esp = Object.fromEntries(ORD.map((v, i) => [v, j.prueba.preguntas.filter((q) => ORD.indexOf(q.nivel) <= i).length]));
+    if (JSON.stringify(n) !== JSON.stringify(esp)) mal.push(`${p.id}: ${JSON.stringify(n)} ≠ ${JSON.stringify(esp)}`); }
+  revisa(mal.length === 0 && JSON.stringify(cla.fichas.microscopio.niveles) === "{}", "enlaces por nivel: cada ficha sabe cuántas preguntas trae cada nivel, igual que su archivo de datos (el microscopio, un solo enlace)" + (mal.length ? ": " + mal.join(" | ") : "")); }
 revisa(listos.every((p) => contenidosDe(p.id).some((c) => c.r.tipo === "principal")), "cada instrumento tiene un contenido principal en el mapa (de ahí salen el contenido del programa y el aprendizaje esperado)");
 revisa(!/nombre del alumno|correo|curp|matr[ií]cula|tel[eé]fono/i.test(JSON.stringify(cla)), "nada pide datos personales del alumno");
 { const publicos = ["index.html", "biblioteca.js", "mapa/index.html", "mapa/mapa.js", "maestros/microscopio.html", "maestros/ficha.js"].filter((f) => /clase\.(html|json)/.test(readFileSync(join(BIBLIO, f), "utf8")));
@@ -110,7 +119,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
     const v = await js(`(() => { const t = (s) => [...document.querySelectorAll(s)].map(e => e.textContent.trim());
       return { titulo: document.querySelector('#f-titulo').textContent, sep: t('#f-sep .borr-contenido'), pda: t('#f-pda li'), usos: t('#f-usos h3'), pasos: t('#f-actividad li'),
         lab: t('#f-lab li'), lema: document.querySelector('#f-lema').textContent, preg: t('#f-preguntas li'), evid: t('#f-evidencia li'), logros: t('#f-logros li'), rev: t('#f-revisar li'),
-        marcas: document.querySelectorAll('.borr-marca').length, aviso: document.querySelector('#f-aviso').textContent, abrir: document.querySelector('#f-abrir').getAttribute('href'), visible: document.querySelector('#c-ficha').checkVisibility() }; })()`);
+        marcas: document.querySelectorAll('.borr-marca').length, niveles: [...document.querySelectorAll('#f-niveles a')].map(a => a.getAttribute('href')), url: document.querySelector('#f-url').textContent, aviso: document.querySelector('#f-aviso').textContent, abrir: document.querySelector('#f-abrir').getAttribute('href'), visible: document.querySelector('#c-ficha').checkVisibility() }; })()`);
     const pdas = prin.flatMap((c) => c.r.procesos.map((n) => `«${c.procesos[n - 1].texto.replace(/\.$/, "")}» (p. ${c.procesos[n - 1].pagina})`));
     revisa(v.visible && v.titulo === p.titulo && JSON.stringify(v.sep) === JSON.stringify(prin.map((c) => `«${c.contenido.replace(/\.$/, "")}» (p. ${c.pagina})`)),
       `${p.id}: contenido del programa, texto oficial con su página (${prin.map((c) => "p. " + c.pagina).join(", ")})`);
@@ -118,6 +127,8 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
       `${p.id}: aprendizaje esperado = ${pdas.length ? pdas.length + " proceso(s) de desarrollo de aprendizaje del programa, sin cambios" : "ninguno lo nombra: queda marcado «revisar con maestro»"}`);
     revisa(JSON.stringify([v.usos, v.pasos, v.lab, v.preg, v.evid, v.logros, v.rev]) === JSON.stringify([d.usos.map((u) => u.modo), d.actividad, d.laboratorio, d.preguntas, d.evidencia, d.logros, d.revisar]) && v.lema === cla.lema,
       `${p.id}: usos, actividad, laboratorio, preguntas, evidencia, logros y dudas, de clase.json`);
+    { const base = new URL("../../../" + p.ruta, URL_).href, n = Object.keys(d.niveles), esperado = n.length ? n.map((x) => base + (x === "secundaria" ? "" : "?nivel=" + x)) : [base];
+      revisa(JSON.stringify(v.niveles) === JSON.stringify(esperado) && esperado.every((u) => v.url.includes(u)), `${p.id}: enlaces por nivel (${n.length ? n.join(", ") : "uno solo"}), también escritos para la hoja impresa`); }
     revisa(v.aviso.startsWith("Borrador, revisar con maestro.") && v.marcas >= 5 && v.abrir === "../../../" + p.ruta, `${p.id}: marcada «borrador, revisar con maestro» y con su enlace al instrumento`);
     { const m = await js(ENCIMADO); revisa(m.length === 0, `${p.id}: nada encimado ni desbordado` + (m.length ? ": " + [...new Set(m)].slice(0, 5).join(" | ") : "")); }
     if (p === listos[0] || p.id === "probeta") await foto(`clase-${p.id}-${nombre}`);

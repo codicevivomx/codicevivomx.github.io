@@ -49,7 +49,7 @@
             { "pagina": 64, "texto": "Clasifica organismos de acuerdo con características comunes asociadas a la nutrición y reproducción; propone hipótesis en torno a posibles relaciones de parentesco entre ellos y las contrasta con fuentes de consulta; reconoce que todas las clasificaciones tienen alcances y limitaciones." }
           ],
           "piezas": [
-            { "id": "biologia-bio-5", "tipo": "principal", "procesos": [1, 2], "como": "Se observarán y agruparán organismos por cómo se nutren y se reproducen, y se propondrá su parentesco." }
+            { "id": "biologia-bio-5", "tipo": "principal", "procesos": [1, 2], "como": "Se observan doce organismos reales, se agrupan por cómo se nutren y se reproducen, y su árbol de parentesco se contrasta con uno de consulta." }
           ] },
         { "id": "bio-6", "pagina": 64,
           "contenido": "La biodiversidad como expresión del cambio de los seres vivos en el tiempo.",
@@ -111,6 +111,7 @@
             { "pagina": 66, "texto": "Conoce los instrumentos de medición y realiza conversiones con los múltiplos y submúltiplos al referirse a una magnitud." }
           ],
           "piezas": [
+            { "id": "dinamometro", "tipo": "principal", "procesos": [2, 3], "como": "Se pesa en newtons (unidad derivada) con el dinamómetro, se mide la masa en gramos (y kilogramos) con la balanza y se ve que cada 100 g pesan casi 1 N." },
             { "id": "cronometro", "tipo": "principal", "procesos": [3], "como": "Se arrancará, detendrá y leerá como un cronómetro de bolsillo: un instrumento de medición del tiempo." },
             { "id": "altimetro", "tipo": "principal", "procesos": [3], "como": "Se leerá la altura en la carátula, como lo hace un paracaidista: un instrumento de medición de la altura." },
             { "id": "balanza", "tipo": "apoyo", "procesos": [3], "como": "Otro instrumento de medición: se ajusta el cero y se pesa sumando sus tres brazos, como en el laboratorio." },
@@ -154,7 +155,8 @@
             { "pagina": 67, "texto": "Identifica algunos dispositivos de uso cotidiano en los cuales se aplica el Principio de Pascal (sistemas de frenos hidráulicos, elevadores y gatos hidráulicos) y de Arquímedes (flotación de barcos, submarinos y globos aerostáticos, entre otros); colabora en equipo para proponer actividades experimentales y resolver problemas sencillos relativos a las propiedades de los fluidos." }
           ],
           "piezas": [
-            { "id": "prensa-hidraulica", "tipo": "principal", "procesos": [1, 2], "como": "Se levantará una carga con dos jeringas y agua (Pascal) y se medirá el empuje al sumergir un objeto (Arquímedes)." }
+            { "id": "prensa-hidraulica", "tipo": "principal", "procesos": [1, 2], "como": "Se levantará una carga con dos jeringas y agua (Pascal) y se medirá el empuje al sumergir un objeto (Arquímedes)." },
+            { "id": "dinamometro", "tipo": "apoyo", "procesos": [1], "como": "Se aprende a leer el dinamómetro y a distinguir el peso de la masa: el primer paso para pesar un objeto en el aire y en el agua." }
           ] },
         { "id": "fis-7", "pagina": 67,
           "contenido": "Saberes y prácticas para el aprovechamiento de energías y la sustentabilidad.",
@@ -323,7 +325,7 @@
             { "pagina": 72, "texto": "Evalúa los beneficios y riesgos a la salud y al medio ambiente de ácidos y bases, en diversos ámbitos a través del pensamiento crítico." }
           ],
           "piezas": [
-            { "id": "indicador-ph", "tipo": "principal", "procesos": [1, 2, 3], "como": "Se distinguirán ácidos y bases con tornasol y tiras de indicador, se leerán en la escala y se neutralizará gota a gota." }
+            { "id": "indicador-ph", "tipo": "principal", "procesos": [1, 2], "como": "Se distinguen ácidos y bases de casa con tiras de indicador, se leen en la escala y se neutraliza el vinagre con bicarbonato gota a gota." }
           ] },
         { "id": "qui-12", "pagina": 72,
           "contenido": "Las reacciones de óxido-reducción (redox): identificación del número de oxidación y de agentes oxidantes y reductores.",

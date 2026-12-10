@@ -144,8 +144,10 @@
   .dg-pendiente { padding: 0 4pt; font-size: 8.5pt; border-width: .75pt; }
   .dg-puntos { gap: 2.5pt; } .dg-puntos li { padding-left: 6pt; border-left-width: 1.5pt; }
   .dg-pieza { font-size: 9pt; }
-  .dg-listos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3pt 4mm; align-items: start; } #d-listos .dg-listos { grid-template-columns: repeat(5, minmax(0, 1fr)); } .dg-listos li { gap: 0; min-width: 0; break-inside: avoid; }   /* lo listo, los cinco en un renglón: la hoja sigue en 3 páginas */
-  .dg-listos .dg-url { overflow-wrap: anywhere; font-size: 6.8pt; } .dg-listos a, .dg-enlace a { min-height: 0; }
+  .dg-listos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3pt 4mm; align-items: start; } #d-listos .dg-listos { grid-template-columns: repeat(4, minmax(0, 1fr)); } .dg-listos li { gap: 0; min-width: 0; break-inside: avoid; }   /* lo listo, de cuatro en cuatro: la hoja sigue en 3 páginas */
+  .dg-listos .dg-url { overflow-wrap: anywhere; font-size: 6.4pt; line-height: 1.15; } .dg-listos a, .dg-enlace a { min-height: 0; }
+  #d-listos .dg-menor { font-size: 6.6pt; line-height: 1.15; } #d-listos .dg-pieza { font-size: 8.5pt; line-height: 1.2; } #d-listos .dg-pieza .dg-menor { display: block; } #d-listos .dg-datos-pieza { display: none; }   /* pasos y retos de cada una quedan en pantalla */   /* ocho piezas listas, de cuatro en cuatro */
+  #d-listos .dg-sep { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }   /* el contenido completo va en «Contra el programa» */
   .dg a { text-decoration: none; }
   .dg-camino { grid-template-columns: 1fr 1fr; gap: 0 5mm; }   /* dos columnas: ocupa la mitad de la hoja */
   .dg-camino li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6pt; padding: 2.5pt 0; break-inside: avoid; }

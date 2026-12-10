@@ -51,8 +51,8 @@ try {
   // 2. la solución: lo que ya está listo, con sus datos del catálogo
   $("#d-listos").innerHTML = `<h3>${listas.length === 1 ? "Ya está listo" : "Ya están listos"}</h3><ul class="dg-listos">` + listas.map((p) =>
     `<li data-m="${llano(p.materia)}"><p class="dg-pieza"><span class="punto"></span><a href="${esc(RAIZ + p.ruta)}">Abrir ${esc(p.titulo.replace(/^El /, "el ").replace(/^La /, "la "))}</a> <span class="dg-menor">${esc(p.materia)} · ${p.grado}.° de secundaria</span></p>
-      <p class="dg-menor">${esc((p.datos || []).map((d) => `${d.valor} ${d.unidad}`).join(" · "))}</p>
-      <p class="dg-menor">Contenido de la SEP: «${esc(p.sep.contenido.replace(/\.$/, ""))}» <span class="sep-pagina">(p. ${p.sep.pagina})</span></p>
+      <p class="dg-menor dg-datos-pieza">${esc((p.datos || []).map((d) => `${d.valor} ${d.unidad}`).join(" · "))}</p>
+      <p class="dg-menor dg-sep">Contenido de la SEP: «${esc(p.sep.contenido.replace(/\.$/, ""))}» <span class="sep-pagina">(p. ${p.sep.pagina})</span></p>
       <span class="dg-url" data-url="${esc(RAIZ + p.ruta)}"></span></li>`).join("") + "</ul>";
 
   // 3. alineación con la SEP: el resumen del mapa

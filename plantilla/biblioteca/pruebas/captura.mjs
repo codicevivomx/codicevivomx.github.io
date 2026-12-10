@@ -44,9 +44,9 @@ const pajar = (p) => llanoP([p.titulo, p.materia, p.sep?.contenido, { instrument
 revisa(new Set(ids).size === ids.length, "ids únicos");
 revisa(cat.piezas.every((p) => ["listo", "en desarrollo", "en diseño", "planeado"].includes(p.estado)) && JSON.stringify(cat.estados) === '["listo","en desarrollo","en diseño","planeado"]', "solo estados «listo», «en desarrollo», «en diseño» y «planeado»");
 { const plan = cat.piezas.filter((p) => p.estado !== "listo"), de = (e) => plan.filter((p) => p.estado === e).map((p) => p.id).join();
-  revisa(de("en desarrollo").split(",").length === 3 && !de("en desarrollo").includes("laminillas-nuevas") && de("en diseño").split(",").length === 24 && de("en diseño").startsWith("aceite-inmersion,") && de("planeado") === "cronometro,altimetro,caida-libre", "el plan completo: 3 en desarrollo, 24 en diseño y 3 planeadas");
+  revisa(de("en desarrollo").split(",").length === 2 && !de("en desarrollo").includes("laminillas-nuevas") && de("en diseño").split(",").length === 23 && de("en diseño").startsWith("aceite-inmersion,") && de("planeado") === "cronometro,altimetro,caida-libre", "el plan completo: 2 en desarrollo, 23 en diseño y 3 planeadas");
   revisa(plan.every((p) => p.mes === ""), "toda pieza del plan tiene «mes», vacío por ahora"); }
-revisa(cat.piezas.filter((p) => p.estado === "listo").map((p) => p.id).join() === "microscopio,microscopio-estereoscopico,termometro,balanza,probeta" && cat.piezas.filter((p) => p.estado === "listo").every((p) => p.ruta && p.miniatura && existsSync(join(REPO, p.ruta, "index.html")) && existsSync(join(REPO, p.miniatura))), "lo «listo»: el microscopio, el estereoscópico, el termómetro y la balanza, con su página y su miniatura");
+revisa(cat.piezas.filter((p) => p.estado === "listo").map((p) => p.id).join() === "microscopio,microscopio-estereoscopico,biologia-bio-5,termometro,dinamometro,balanza,probeta,indicador-ph" && cat.piezas.filter((p) => p.estado === "listo").every((p) => p.ruta && p.miniatura && existsSync(join(REPO, p.ruta, "index.html")) && existsSync(join(REPO, p.miniatura))), "lo «listo»: las 8 piezas (microscopio, estereoscópico, Clasifica y discute, termómetro, dinamómetro, balanza, probeta y pH), con su página y su miniatura");
 revisa(cat.piezas.every((p) => cat.materias.some((m) => m.nombre === p.materia && m.grado === p.grado)), "materia y grado coherentes");
 revisa(cat.piezas.every((p) => cat.tipos.includes(p.tipo)), "tipos válidos");
 revisa(cat.piezas.every((p) => p.descripcion && p.descripcion.length <= 140), "toda pieza tiene descripción corta");
@@ -140,9 +140,11 @@ async function recorrer() {
 }
 const irA = async (sel, margen = 64) => { await js(`scrollTo(0, document.querySelector('${sel}').getBoundingClientRect().top + scrollY - (${margen}))`); await w(350); };
 async function foto(nombre, completa = true) {
-  const m = await js("({ w: innerWidth, h: Math.max(document.documentElement.scrollHeight, innerHeight) })");
+  const m = await js("({ w: innerWidth, h: Math.max(document.documentElement.scrollHeight, innerHeight), d: devicePixelRatio })");
+  const escala = Math.min(1, 16000 / (m.h * m.d));   // WebP no pasa de 16 383 px por lado: las páginas muy altas se capturan más chicas
   const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 88, captureBeyondViewport: completa,
-    clip: completa ? { x: 0, y: 0, width: m.w, height: m.h, scale: 1 } : undefined });
+    clip: completa ? { x: 0, y: 0, width: m.w, height: m.h, scale: escala } : undefined });
+  if (!r.result) throw new Error(`captura «${nombre}» (${m.w}×${m.h}): ${JSON.stringify(r.error)}`);
   writeFileSync(join(SALIDA, nombre + ".webp"), Buffer.from(r.result.data, "base64"));
 }
 // nada encimado (§11-12): sin desborde horizontal; dentro de cada bloque, ningún texto se sale, se corta ni se monta con otro
@@ -275,7 +277,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   revisa(await js("(() => { const col = { biologia: 'rgb(47, 125, 98)', fisica: 'rgb(61, 126, 166)', quimica: 'rgb(185, 121, 26)' }; return [...document.querySelectorAll('.pieza')].every(p => { const s = p.querySelector('.pieza-icono svg'), w = s.getBoundingClientRect().width, m = p.closest('.ruta-materia').dataset.m; return w >= 20 && w <= 22 && getComputedStyle(s).color === col[m] && getComputedStyle(s).fill === 'none'; }); })()"), "íconos de línea de 20–22 px en el color de su materia");
   revisa(await js("![...document.querySelectorAll('.pieza')].some(p => p.closest('a') || p.querySelector('a, button'))"), "lo que viene no abre (sin enlaces ni botones)");
   // el plan: conteo bajo el título, y en cada renglón punto + estado (sin mes mientras esté vacío)
-  revisa(await js("(() => { const c = document.querySelector('#plan-cuenta'), h = document.querySelector('#mapa-t').getBoundingClientRect(), r = c.getBoundingClientRect(); return c.textContent === '3 en desarrollo · 24 en diseño · 3 planeadas' && r.top >= h.bottom && r.bottom <= document.querySelector('.bloque-texto').getBoundingClientRect().top && parseFloat(getComputedStyle(c).fontSize) <= 14; })()"), "bajo el título, la línea chica «4 en desarrollo · 24 en diseño · 3 planeadas»");
+  revisa(await js("(() => { const c = document.querySelector('#plan-cuenta'), h = document.querySelector('#mapa-t').getBoundingClientRect(), r = c.getBoundingClientRect(); return c.textContent === '2 en desarrollo · 23 en diseño · 3 planeadas' && r.top >= h.bottom && r.bottom <= document.querySelector('.bloque-texto').getBoundingClientRect().top && parseFloat(getComputedStyle(c).fontSize) <= 14; })()"), "bajo el título, la línea chica «2 en desarrollo · 23 en diseño · 3 planeadas»");
   { const T = { "en desarrollo": "En desarrollo", "en diseño": "En diseño", planeado: "Planeado" }, O = Object.keys(T);
     const esperado = VISTAS.map((p) => p.titulo + ": " + T[p.estado]);
     revisa(await js("JSON.stringify([...document.querySelectorAll('.pieza')].map(p => p.querySelector('.pieza-nombre').textContent + ': ' + p.querySelector('.pieza-plan-estado').textContent))") === JSON.stringify(esperado), "cada renglón dice su estado, como en el catálogo");

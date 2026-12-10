@@ -9,6 +9,11 @@
 .clase-revisar { padding: 14px 14px 16px; border: 1px dashed var(--tinta-3); border-top: 1px dashed var(--tinta-3); border-radius: 4px; }
 .clase-revisar .ficha-logros { font-size: 15px; color: var(--tinta-2); }
 .clase .ficha-imagen[hidden] { display: none; }
+.clase-enlaces { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 0; }
+.clase-enlaces a { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--tinta-3); border-radius: 4px; color: inherit; text-decoration: none; }
+.clase-enlaces a span { color: var(--tinta-2); font-size: 14px; }
+.clase-enlaces a:hover, .clase-enlaces a:focus-visible { border-color: currentColor; }
+.clase-niveles[hidden] { display: none; }
 @media (min-width: 760px) {
   .clase-ficha { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; }
   .clase-ancha { grid-column: 1 / -1; }
@@ -17,7 +22,7 @@
 }
 @media print {
   @page { size: letter; margin: 8mm 13mm; }
-  .clase.ficha { gap: 6pt; padding-top: 3pt; }
+  .clase.ficha { gap: 5pt; padding-top: 3pt; }
   .clase .ficha h1, .clase h1 { font-size: 18pt; }
   .clase .ficha-imagen { width: 15mm; }
   .clase .borr-aviso { font-size: 8pt; }
@@ -35,7 +40,8 @@
   .clase-lema { font-size: 9.5pt; }
   .clase-revisar { padding: 4pt 6pt 5pt; border-width: .75pt; border-top: .75pt dashed #555; }
   .clase-revisar .ficha-logros { font-size: 8.3pt; color: #333; }
-  .clase .ficha-url { font-size: 7.5pt; }
+  .clase .ficha-url { font-size: 6.5pt; line-height: 1.25; }
+  .clase-niveles { display: none; }   /* en la hoja, los enlaces por nivel van escritos en #f-url */
   .clase + .pie { margin-top: 4pt; padding-top: 3pt; font-size: 6.5pt; }
   .clase + .pie #fuente { display: none; }   /* la cita oficial ya va en «Aprendizaje esperado»: así cabe en una hoja */
 }
