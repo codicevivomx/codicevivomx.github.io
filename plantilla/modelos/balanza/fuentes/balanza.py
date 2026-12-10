@@ -80,33 +80,42 @@ def cil(nombre, r, p0, p1, mat, lados=20, b=0.0):
 
 # ---------------------------------------------------------------- base, torre del fulcro, poste del fiel
 def hacer_base():
-    largo = c.losa("base_larga", 0.451, 0.080, 0.022, [(0.004, 0.0), (0.0, 0.005), (0.0, 0.024), (0.004, 0.030), (0.010, 0.032)],
-                   M["arena"])
-    pad = c.torneado("base_plato", [(0.058, 0.0), (0.062, 0.005), (0.062, 0.024), (0.058, 0.030), (0.052, 0.032)], 56, M["arena"])
+    # base como la real (fidelidad.md): marco abierto y angosto, no un bloque. Dos rieles de 11 mm a los lados con el
+    # hueco en medio (se ve la mesa), travesaños bajo la torre y bajo el poste del fiel, y el plato redondo bajo el
+    # platillo. Rieles de 20 mm de alto y hueco de 48 mm (desde la cámara de la página se ve la mesa); 70 mm de ancho
+    # (antes 80, macizo); el largo total sigue en 451 mm (dato).
+    perfil = [(0.003, 0.0), (0.0, 0.004), (0.0, 0.015), (0.002, 0.018), (0.004, 0.020)]
+    XR0, XR1, YR, WR = XC, 0.2255, 0.0295, 0.011
+    rieles = [c.losa(f"base_riel_{k}", XR1 - XR0, WR, 0.004, perfil, M["arena"], c=((XR0 + XR1) / 2, s * YR))
+              for k, s in enumerate((-1, 1))]
+    trav = [c.losa(f"base_travesano_{k}", ancho, 2 * YR, 0.004, perfil, M["arena"], c=(x, 0))
+            for k, (x, ancho) in enumerate(((XF, 0.030), (0.2105, 0.030)))]
+    pad = c.torneado("base_plato", [(0.044, 0.0), (0.048, 0.004), (0.048, 0.024), (0.045, 0.029), (0.040, 0.032)], 56, M["arena"])
     pad.location = (XC, 0, 0)
+    largo = c.unir([*rieles, *trav], "base_marco")
     # torre del fulcro: bloque + dos horquillas con el cojinete arriba (la cuchilla descansa a 0.2 mm)
-    torre = c.caja("torre", (0.020, 0.025, 0.054), (XF, 0, 0.058), M["arena"], bisel=0.16)
+    torre = c.caja("torre", (0.020, 0.025, 0.065), (XF, 0, 0.0525), M["arena"], bisel=0.16)
     horq = [c.caja(f"horquilla_{s}", (0.012, 0.0065, 0.0138), (XF, s * 0.00925, 0.0909), M["acero"], bisel=0.18) for s in (-1, 1)]
     # guía de la varilla del soporte del platillo (anillo en la base)
     guia = c.torneado("guia_varilla", [(0.0045, 0.031), (0.0085, 0.031), (0.0085, 0.044), (0.0075, 0.046), (0.0045, 0.046),
                                        (0.0045, 0.031)], 28, M["arena"], abajo=False, arriba=False)
     guia.location = (XC, 0, 0)
     # poste del fiel: U abierta hacia la izquierda; en la ranura entra la aleta del amortiguador
-    frente = c.caja("poste_frente", (0.027, 0.016, 0.110), (0.2105, -0.016, 0.086), M["arena"], bisel=0.18)
-    atras = c.caja("poste_atras", (0.027, 0.016, 0.110), (0.2105, 0.016, 0.086), M["arena"], bisel=0.18)
-    puente = c.caja("poste_puente", (0.010, 0.020, 0.108), (0.219, 0, 0.085), M["arena"], bisel=0.1)
+    frente = c.caja("poste_frente", (0.027, 0.016, 0.121), (0.2105, -0.016, 0.0805), M["arena"], bisel=0.18)
+    atras = c.caja("poste_atras", (0.027, 0.016, 0.121), (0.2105, 0.016, 0.0805), M["arena"], bisel=0.18)
+    puente = c.caja("poste_puente", (0.010, 0.020, 0.119), (0.219, 0, 0.0795), M["arena"], bisel=0.1)
     # topes del fiel (dos pernos en la cara del poste): limitan el giro del brazo a ±1.3°
     topes = [cil(f"tope_{k}", 0.001, (0.2005, -0.0235, Z0 + s * 0.0085), (0.2005, -0.0305, Z0 + s * 0.0085), M["acero"], 10)
              for k, s in enumerate((-1, 1))]
     # leyenda impresa (capacidad y legibilidad reales), sin marca
-    ley = c.grabado("leyenda", "610 g  ×  0.1 g", 0.0062, Matrix.Translation((0.060, -0.04012, 0.0145)) @ c.FRENTE, M["grabado_negro"])
+    ley = c.grabado("leyenda", "610 g  ×  0.1 g", 0.0062, Matrix.Translation((0.060, -0.03512, 0.0098)) @ c.FRENTE, M["grabado_negro"])
     # §14: tornillos a la vista (arriba de la base y al frente de la torre) y logo al frente
     tor = []
-    for k, (x, y) in enumerate(((0.170, -0.026), (0.170, 0.026), (-0.040, -0.026), (-0.040, 0.026))):
-        tor += c.tornillo(f"tornillo_base_{k}", (x, y, 0.0320), (0, 0, 1), r=0.0021, giro=35 * k)
+    for k, (x, y) in enumerate(((0.170, -0.0295), (0.170, 0.0295), (-0.040, -0.0295), (-0.040, 0.0295))):
+        tor += c.tornillo(f"tornillo_base_{k}", (x, y, 0.0200), (0, 0, 1), r=0.0021, giro=35 * k)
     for k, z in enumerate((0.040, 0.074)):
         tor += c.tornillo(f"tornillo_torre_{k}", (XF, -0.0125, z), (0, -1, 0), r=0.0017, giro=20 + 50 * k)
-    marca = c.logo(None, 0.0068, Matrix.Translation((-0.020, -0.04012, 0.0145)) @ c.FRENTE)
+    marca = c.logo(None, 0.0068, Matrix.Translation((-0.020, -0.03512, 0.0098)) @ c.FRENTE)
     base = c.unir([largo, pad, torre, *horq, guia, frente, atras, puente, *topes, ley, *tor, marca], "balanza_base")
     print("GASTADO base", c.gastar(base, "arena", "arena_gastado"))
     c.parte(base, "balanza_base", 0.0014)

@@ -25,6 +25,7 @@ import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 import { FORMAS, texturaMancha } from "./muestras.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 // estándar §14: contorno por pieza (cuerpo 1.1 mm, piezas 0.8 mm, las de menos de 2 cm 0.6 mm)
 const _caja = new THREE.Box3(), _tam = new THREE.Vector3();
 function grosorDe(o, propios) {
@@ -78,8 +79,15 @@ function estado() {
 }
 
 // ---------------------------------------------------------------- escena
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo 3D y de la lectura de cerca,
+// el suavizado, las texturas y el contorno de las piezas chicas; controles, física, sonidos, Guíame y errores son iguales en las tres
+const CAL = crearCalidad({ alCambiar: (p, Q) => {
+  renderer.setPixelRatio(Q.dpr());
+  if (p.contornoMin > 0 && escena.children.length) contornosChicos(escena, p.contornoMin);
+  ajustar(); cambio();
+} });
+const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
+renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
 const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
@@ -471,7 +479,7 @@ const vigia = vigilarNegro({ nombre: "la lectura de cerca de la balanza", lienzo
   debeVerse: () => E.modo === "ocular" && CAMPO_EL.getBoundingClientRect().width > 0, detalle: () => `lado ${CAMPO_EL.width}×${CAMPO_EL.height}` });
 const vista3d = vigilarVista3d({ nombre: "la vista 3D de la balanza", lienzo: () => renderer.domElement, debeVerse: () => $("cargando").hidden });
 function pintarCampo() {
-  const r = CAMPO_EL.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
+  const r = CAMPO_EL.getBoundingClientRect(), dpr = CAL.dprCampo();
   const W = Math.round((r.width || 640) * dpr), H = Math.round((r.height || 440) * dpr);
   if (CAMPO_EL.width !== W || CAMPO_EL.height !== H) { CAMPO_EL.width = W; CAMPO_EL.height = H; }
   geoCampo = dibujarBrazos(cg, W, H, E, { suma: E.suma });
@@ -860,6 +868,7 @@ function cuadro(t) {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     renderer.render(escena, camara);
+    CAL.cuadro(t);
     vista3d(t);
     SENAL?.colocar();
     RES?.colocar();
@@ -904,6 +913,8 @@ function iniciar() {
       prepararKit();
       $("cargando").hidden = true;
       cambio();
+      limitarTexturas(escena, CAL.p.texturas);
+      if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
       document.dispatchEvent(new Event("balanza-listo"));
       bienvenida({ clave: "balanza-bienvenida-v1", pieza: "una pesa, la perilla del cero o una muestra" });
     }, sinModelo);

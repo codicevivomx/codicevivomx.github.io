@@ -28,6 +28,7 @@ import { campoRespuesta, leerNumero } from "../kit/respuesta.js";
 import { dibujarLectura, corrimiento, MM_POR_ML } from "./lectura.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 // estándar §14: contorno por pieza (cuerpo 1.1 mm, piezas 0.8 mm, las de menos de 2 cm 0.6 mm)
 const _caja = new THREE.Box3(), _tam = new THREE.Vector3();
 function grosorDe(o, propios) {
@@ -86,8 +87,15 @@ function calcSumergido() {
 }
 
 // ---------------------------------------------------------------- escena
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo 3D y de la lectura de cerca,
+// el suavizado, las texturas y el contorno de las piezas chicas; controles, física, sonidos, Guíame y errores son iguales en las tres
+const CAL = crearCalidad({ alCambiar: (p, Q) => {
+  renderer.setPixelRatio(Q.dpr());
+  if (p.contornoMin > 0 && escena.children.length) contornosChicos(escena, p.contornoMin);
+  ajustar(); cambio();
+} });
+const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
+renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
 const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
@@ -819,7 +827,7 @@ function datosLectura(s) {
   };
 }
 function pintarCampo() {
-  const r = CAMPO_EL.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
+  const r = CAMPO_EL.getBoundingClientRect(), dpr = CAL.dprCampo();
   const W = Math.round((r.width || 640) * dpr), H = Math.round((r.height || 440) * dpr);
   if (CAMPO_EL.width !== W || CAMPO_EL.height !== H) { CAMPO_EL.width = W; CAMPO_EL.height = H; }
   const s = estado();
@@ -980,6 +988,7 @@ function cuadro(t) {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     renderer.render(escena, camara);
+    CAL.cuadro(t);
     vista3d(t);
     SENAL?.colocar();
     RES?.colocar();
@@ -1024,6 +1033,9 @@ function iniciar() {
       $("cargando").hidden = true;
       irA("completa", true);
       cambio();
+      aclararVaso();
+      limitarTexturas(escena, CAL.p.texturas);
+      if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
       document.dispatchEvent(new Event("probeta-listo"));
       bienvenida({ clave: "probeta-bienvenida-v1", tarjetas: [
         { dibujo: "girar", titulo: "Gíralo y acércate", texto: "Arrastra con un dedo para darle la vuelta. Con dos dedos lo acercas o lo alejas. Si te pierdes, toca dos veces o «Ver todo»." },
@@ -1033,6 +1045,20 @@ function iniciar() {
     });
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
+}
+// el vaso de precipitados, transparente hasta el borde (docs/fidelidad.md: arriba del agua se veía blanco lechoso). El
+// kit da 0.32 a todo vidrio (la probeta, 0.42) y el material es uno por nombre: con las dos paredes encimadas daba ~0.5
+// de blanco. El vaso lleva su propio material, más claro, que sigue compartiendo la luz y el atenuado del kit.
+const OPACIDAD_VASO = 0.14;
+function aclararVaso() {
+  escena.traverse((o) => {
+    if (!o.isMesh || o.material?.userData?.tipo !== "vidrio" || o.userData.cvVasoClaro || !o.material.uniforms?.uOpacidad) return;
+    let p = o; while (p && !/^vaso/.test(p.name || "")) p = p.parent;
+    if (!p) return;
+    const m = o.material.clone();
+    m.uniforms = { ...o.material.uniforms, uOpacidad: { value: OPACIDAD_VASO } }; m.userData = { ...o.material.userData };
+    o.material = m; o.userData.cvVasoClaro = true;
+  });
 }
 function registrarError(err) { reportar(err, "probeta"); }      // aviso en pantalla, una vez por error (kit/aviso-error.js)
 

@@ -61,10 +61,12 @@ M["flama_nucleo"] = flama("flama_nucleo", "FFF2A6", 0.95, fuerza=1.7)
 
 # ---------------------------------------------------------------- medidas
 ALTO = 0.137                  # dato (fragmento)
-R_TUBO, RI_TUBO = 0.0055, 0.0045          # Ø 11 mm (dato) y Ø interior 9 mm (estimado)
+R_TUBO, RI_TUBO = 0.00625, 0.0051        # Ø 12.5 mm y Ø interior 10.2 mm, estimados (verificar): con el Ø 11 del dato (fragmento)
+#                                           el tubo se veía delgado contra las fotos (docs/fidelidad.md)
 R_BASE = 0.045                # estimado (Ø 90 mm): base ancha y pedestal alto, como los mecheros escolares
-Z_CUBO = 0.046                # tapa del cubo de la base: ahí asientan el tubo y el collarín
-Z_OLIVA = 0.0300
+Z_CUBO = 0.034                # tapa del cubo de la base: ahí asientan el tubo y el collarín (antes 0.046: el tubo se veía corto;
+#                               ahora mide 103 mm y el alto total sigue en 137 mm, dato)
+Z_OLIVA = 0.0280
 R_OLIVA = 0.00395             # Ø 7.9 mm (dato)
 COL = (Z_CUBO + 0.0004, Z_CUBO + 0.0204)          # collarín: 20 mm
 VENT = (Z_CUBO + 0.0052, Z_CUBO + 0.0172)       # ventanas del collarín y orificios de aire del tubo (z)
