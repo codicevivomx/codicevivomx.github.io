@@ -16,6 +16,8 @@ import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos");
 const PUERTO = +(process.env.PUERTO || 8001);
+// CALIDAD=ligera|media|alta agrega ?calidad= a cada página (kit/calidad.js): el Guíame y los controles deben pasar igual en las tres
+const conCalidad = (c = "") => (process.env.CALIDAD ? `${c}${c.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-A", "estereo-capturas");
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
@@ -56,7 +58,7 @@ async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 
   MOVIL = movil;
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
-  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/estereoscopio/index.html${consulta}` });
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/estereoscopio/index.html${conCalidad(consulta)}` });
   for (let i = 0; i < 80; i++) { if (await evalua("!!window.__estereo && (__estereo.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
   await evalua("localStorage.clear()");
   await w(1500);
@@ -169,10 +171,23 @@ anota("lupa: al cambiar de aumento vuelve a ×1", (await evalua("__estereo.E.lup
 await evalua(`__estereo.ponerMuestra("chia")`); await pon({ luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 2, selVis: 0 }); await enfocar("chia"); await w(300);
 await pon({ ipd: 72 }); await w(400); await foto("cel-ocular-dos-circulos.png");
 anota("tubos abiertos: dos círculos", !(await evalua("__estereo.estado().un_circulo")));
-await pon({ ipd: 60, dioptria: 4, ojo: "der" }); await w(400); await foto("cel-ocular-dioptria-mal.png");
-const nDiopMal = await nitidez();
-await pon({ dioptria: 0 }); await w(400);
-anota("dioptría movida: el ojo izquierdo se ve borroso", nDiopMal < (await nitidez()) * 0.8);
+// lección 2: se espera a que el campo se pinte con el estado nuevo y deje de cambiar (el primer desenfoque fuerte arma
+// niveles nuevos de la foto y con la PC ocupada tardaba más que los 400 ms fijos de antes: la prueba fallaba sin bug)
+const campoNuevo = async () => {
+  const n0 = await evalua("__estereo.pintadas()");
+  for (let i = 0; i < 100 && (await evalua("__estereo.pintadas()")) < n0 + 2; i++) await w(100);
+  let a = await nitidez();
+  for (let i = 0; i < 20; i++) { await w(300); const b = await nitidez(); if (b === a) break; a = b; }
+  return a;
+};
+await pon({ ipd: 60, dioptria: 4, ojo: "der" }); const nDiopMal = await campoNuevo(); await foto("cel-ocular-dioptria-mal.png");
+await pon({ dioptria: 2 }); const nDiopMedio = await campoNuevo();
+await pon({ dioptria: 0 }); const nDiopBien = await campoNuevo();
+anota("dioptría movida: el ojo izquierdo se ve borroso", nDiopMal < nDiopBien * 0.8, { mal: nDiopMal, medio: nDiopMedio, bien: nDiopBien });
+anota("al girar el anillo de dioptrías el ojo izquierdo se va enfocando", nDiopMal <= nDiopMedio && nDiopMedio < nDiopBien, { mal: nDiopMal, medio: nDiopMedio, bien: nDiopBien });
+await pon({ ojo: "izq", dioptria: 4 }); const nDerecho = await campoNuevo();
+anota("la dioptría solo mueve el ojo izquierdo: tapado el izquierdo, el derecho sigue nítido", nDerecho > nDiopBien * 0.9, { derecho: nDerecho, bien: nDiopBien });
+await pon({ dioptria: 0 });
 await pon({ ojo: "ninguno" });
 
 // bug del cel (8 dic): con un ojo tapado el campo quedaba negro. Hormiga, 20×, luz de arriba, placa blanca, enfocada, un

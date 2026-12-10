@@ -335,7 +335,7 @@ for o in (placa, luz_abajo, sw_arriba, sw_abajo, *pinzas):
     hijo_de(o, base)
 
 # ---------------------------------------------------------------- columna y soporte con las perillas de enfoque
-columna = parte("columna", [cil("columna_tubo", COL_R, COL_Z1 - bz, (COL[0], COL[1], bz), "metal", 0.12, 40),
+columna = parte("columna", [cil("columna_tubo", COL_R, COL_Z1 - bz, (COL[0], COL[1], bz), "cromo", 0.12, 40),
                             cil("columna_tapa", COL_R + 0.6, 4, (COL[0], COL[1], COL_Z1 - 2), "negro", 0.4, 40),
                             cil("columna_pie", COL_R + 7, 6, (COL[0], COL[1], bz), "crema", 0.35, 40)], (COL[0], COL[1], bz), base)
 Z_SOP = 168.0

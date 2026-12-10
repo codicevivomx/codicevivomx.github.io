@@ -5,7 +5,8 @@
 // 1. En node: gramática de condicion.js, mezcla.js y leerDatos con todos los archivos de datos del carril C.
 // 2. En Chrome sin ventana (CDP): dom.html (Guíame con respuesta escrita, varios retos, barajar, errores vigilados) y
 //    liquidos.html (recorte, nivel contra la tabla del carril C, verter con chorro, tira de pH y gotas, con capturas) y
-//    mesa.html (varios modelos en una mesa, arrastrar a un destino, lupa 2D, arrastre y flecha 2D, encuadre con la tarjeta).
+//    mesa.html (varios modelos en una mesa, arrastrar a un destino, lupa 2D, arrastre y flecha 2D, encuadre con la tarjeta) y
+//    tiempo.html (sostener para verter, reloj acelerado y clic fantasma con toques reales).
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFile, readFileSync, writeFileSync } from "node:fs";
@@ -115,7 +116,7 @@ const ev = async (x) => (await cdp("Runtime.evaluate", { expression: x, awaitPro
 await cdp("Runtime.enable"); await cdp("Page.enable");
 await cdp("Emulation.setDeviceMetricsOverride", { width: 900, height: 600, deviceScaleFactor: 1, mobile: false });
 
-for (const pagina of ["dom.html", "mesa.html", `liquidos.html?c=/c/modelos/`]) {
+for (const pagina of ["dom.html", "mesa.html", "tiempo.html", `liquidos.html?c=/c/modelos/`]) {
   if (pagina.startsWith("liquidos") && !existsSync(join(C, "modelos", "vaso", "vaso.glb"))) { console.log("(sin los modelos del carril C: se salta liquidos.html)"); continue; }
   consola.length = 0;
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/modelos/kit-instrumentos/fuentes/${pagina}` });
@@ -132,7 +133,36 @@ for (const pagina of ["dom.html", "mesa.html", `liquidos.html?c=/c/modelos/`]) {
   }
   const r = await ev("window.__r");
   for (const c of r?.casos || []) caso(`${pagina.split("?")[0]} · ${c.nombre}`, c.ok, c.detalle);
+  if (pagina === "tiempo.html") await fantasma();
   caso(`${pagina.split("?")[0]} · sin errores en la consola`, consola.length === 0, consola.join(" | ").slice(0, 300));
+}
+// clic fantasma con toques reales: el «click» que manda el navegador tras levantar el dedo lo genera Chrome, no la página
+async function fantasma() {
+  await cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  const toque = async () => {
+    const b = await ev("(() => { const r = __fantasma.abrir(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()");
+    await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: b.x, y: b.y }] }); await w(60);
+    await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await w(700);
+  };
+  await ev("__fantasma.arreglo = false; __fantasma.debajo = 0; __fantasma.cerrar(); true"); await toque();
+  const sin = await ev("({ debajo: __fantasma.debajo, abierta: __fantasma.abierta })");
+  caso("tiempo.html · sin el arreglo, el toque que abre la vista también pulsa el botón de abajo (la prueba reproduce el clic fantasma)", sin.abierta >= 1 && sin.debajo === 1, JSON.stringify(sin));
+  await ev("__fantasma.arreglo = true; __fantasma.debajo = 0; __fantasma.cerrar(); true"); await toque();
+  const con = await ev("({ debajo: __fantasma.debajo, abierta: __fantasma.abierta })");
+  caso("tiempo.html · con abrioPorToque, el clic fantasma no pulsa el botón de abajo", con.abierta >= 2 && con.debajo === 0, JSON.stringify(con));
+  await w(400);
+  await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 380, y: 90 }] }); await w(60);
+  await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await w(400);
+  const luego = await ev("__fantasma.debajo");
+  caso("tiempo.html · pasado el instante, tocar el botón de la vista sí funciona", luego === 1, luego);
+  await ev("__fantasma.debajo = 0; __fantasma.cerrar(); document.getElementById('abrir').focus(); true"); await w(900);
+  for (const t of ["keyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type: t, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, ...(t === "keyDown" ? { text: "\r" } : {}) });   // con text: Chrome manda el clic del botón como un Enter real
+  await w(50);
+  for (const t of ["keyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type: t, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, ...(t === "keyDown" ? { text: "\r" } : {}) });   // con text: Chrome manda el clic del botón como un Enter real
+  await w(200);
+  const tec = await ev("__fantasma.debajo");
+  caso("tiempo.html · abierta con el teclado no se traga nada: el siguiente Enter pulsa el botón", tec === 1, tec);
+  await cdp("Emulation.setTouchEmulationEnabled", { enabled: false });
 }
 ws.close(); ch.kill(); srv.close();
 const mal = res.filter((x) => !x.ok).length;

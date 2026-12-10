@@ -20,6 +20,7 @@ import { crearPrueba } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
+import { crearCalidad, limitarTexturas, detalleLejano, contornosChicos } from "../kit/calidad.js";
 import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { MUESTRAS, pintarCapa } from "./muestras.js";
@@ -32,8 +33,6 @@ const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 const suave = (k) => k * k * (3 - 2 * k);
 const CAPTURA = new URLSearchParams(location.search).get("captura");
-// prueba (decisión de Gato, 9 dic): grano pintado en el 3D en vivo, solo aquí y solo con ?grano=1; sin el parámetro todo queda igual
-if (new URLSearchParams(location.search).get("grano") === "1") usarGrano();
 const modeloPrevio = fetch("estereoscopio.glb").then((r) => { if (!r.ok) throw new Error("modelo"); return r.arrayBuffer(); });
 const datosPrevios = cargarDatos("estereoscopio.json");
 
@@ -61,9 +60,18 @@ function estado() {
 }
 
 // ---------------------------------------------------------------- escena
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo y del campo, el grano,
+// las texturas y el detalle lejano; los controles, la física, el Guíame y los sonidos son los mismos en las tres calidades
+const CAL = crearCalidad({ alCambiar: (p, Q) => {
+  renderer.setPixelRatio(Q.dpr());
+  if (!p.grano) escena.traverse((o) => { for (const m of [].concat(o.material || [])) if (m.uniforms?.uPapel) m.uniforms.uPapel.value = 0; });
+  if (escena.children.length) { contornosChicos(escena, p.contornoMin); ajustar(); ladoOjo = 0; cambio(); }
+} });
+const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
+renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
+// prueba (decisión de Gato, 9 dic): grano pintado en el 3D en vivo, solo aquí y solo con ?grano=1 (y si la calidad lo permite)
+if (new URLSearchParams(location.search).get("grano") === "1" && CAL.p.grano) usarGrano();
 const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
 const SOL = new THREE.Vector3(-0.5, 0.78, 0.55).normalize();
@@ -274,10 +282,10 @@ function ponerFunda() {
 const CAMPO_EL = $("campo"), cg = contexto2d(CAMPO_EL, true);
 const ojoIzq = lienzoBlando(8), ojoDer = lienzoBlando(8);
 const capa = lienzoBlando(8);
-let ladoOjo = 0;
+let ladoOjo = 0, pintadas = 0;                                     // pintadas: campos completos (las pruebas esperan uno nuevo)
 const FONDO = { blanca: "#efece3", negra: "#141418", cristal: "#5d6366" };
 function pintarCampo() {
-  const r = CAMPO_EL.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
+  const r = CAMPO_EL.getBoundingClientRect(), dpr = CAL.dprCampo();   // máximo 2 px por px de CSS (1 en calidad ligera)
   const W = Math.round((r.width || 640) * dpr), H = Math.round((r.height || 440) * dpr);
   if (CAMPO_EL.width !== W || CAMPO_EL.height !== H) { CAMPO_EL.width = W; CAMPO_EL.height = H; }
   const D = Math.round(Math.min(H * 0.92, W * 0.62));             // diámetro de cada círculo en px
@@ -318,6 +326,7 @@ function pintarCampo() {
     g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.55)");
     cg.fillStyle = g; cg.beginPath(); cg.arc(cx + dx, cy, D / 2, 0, Math.PI * 2); cg.fill();
   }
+  pintadas++;
   if (E.mancha) { cg.fillStyle = "rgba(225,215,190,.22)"; cg.beginPath(); cg.ellipse(cx - D * 0.12, cy + D * 0.08, D * 0.22, D * 0.16, 0.5, 0, Math.PI * 2); cg.fill(); }
   vigia();
   $("ocular-info").textContent = `${E.aumento * 10} aumentos${E.lupa > 1.05 ? ` · foto acercada ${E.lupa.toFixed(1)} veces` : ""} · campo de ${CAMPO(E.aumento)} mm · ${E.ojo === "ninguno" ? "los dos ojos" : `ojo ${E.ojo === "izq" ? "izquierdo" : "derecho"} tapado`}`;
@@ -767,7 +776,9 @@ function cuadro(t) {
   if (E.modo === "ocular") pintarCampo();
   camara.updateMatrixWorld();
   uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
+  if (CAL.p.lejos !== Infinity) detalleLejano(escena, camara, CAL.p.lejos);
   renderer.render(escena, camara);
+  CAL.cuadro(t);
   vista3d(t);
   SENAL?.colocar();
   if (E.modo === "normal") {
@@ -820,8 +831,10 @@ function iniciar() {
     L = datos;
     window.__estereo.L = L;
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(buf, "", (g) => {
+      limitarTexturas(g.scene, CAL.p.texturas);
       escena.add(g.scene);
       prepararModelo(g.scene);
+      contornosChicos(escena, CAL.p.contornoMin);     // calidad ligera: las piezas chicas sin contorno (menos llamadas)
       prepararKit();
       $("cargando").hidden = true;
       cambio();
@@ -878,6 +891,7 @@ window.__estereo = {
   // blindaje (pruebas): sonda de la vista 3D recién dibujada y si el campo debe verse en este momento
   sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
   campoDebe: () => vigia.debe(),
+  pintadas: () => pintadas,
   E, estado, abrirOcular, cerrarOcular, ponerMuestra, cambiarAumento, luz, cambiarPlaca, moverAltura, moverIpd, moverDioptria,
   abrirGuia, abrirCajon, abrirFoto, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, control: guiaActual?.control || null }),

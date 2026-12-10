@@ -5,7 +5,7 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `demo/microscopio`
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-infografias`
 - **Archivos que posee:** `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001
-- **Encargo actual:** Fidelidad «Como en la vida real» ✔ (9 dic, `docs/fidelidad.md`, ver notas abajo). Antes: Lecciones del taller y kit v4 (pedidos de C) ✔ (9 dic). Antes: Grano en vivo a prueba (`estereoscopio/?grano=1`) y nivel por enlace ✔ (9 dic, ver notas abajo). Antes: Acabado común y auditoría contra el estándar ✔ (9 dic, ver notas abajo). Antes: Blindaje en celular ✔ (8–9 dic). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
+- **Encargo actual:** Cola de la noche ✔ (9 dic): dioptría del estereoscópico, calidad automática (`kit/calidad.js`), presupuesto (§16), `medir-arranque.mjs` y `docs/rendimiento.md`, columna cromada, VE-M5, `sostener`/`reloj`/`fantasma`. Antes: Fidelidad «Como en la vida real» ✔ (9 dic, `docs/fidelidad.md`, ver notas abajo). Antes: Lecciones del taller y kit v4 (pedidos de C) ✔ (9 dic). Antes: Grano en vivo a prueba (`estereoscopio/?grano=1`) y nivel por enlace ✔ (9 dic, ver notas abajo). Antes: Acabado común y auditoría contra el estándar ✔ (9 dic, ver notas abajo). Antes: Blindaje en celular ✔ (8–9 dic). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
 - **Estado:** kit v3 en `plantilla/interactivos/kit/`: cámara que no se pierde (`camara.js`), flecha sobre la pieza (`senal.js`), recorrido inicial (`bienvenida.js`), sonidos reales CC0 (`sonidos/`), estilo A público (B con `?estilo=b`), botones con texto. Pasos de Guíame de los 4 instrumentos reescritos con palabras del objeto. Estereoscópico: oculares con el 3D abajo y fotos reales explorables. Receta y «prueba del alumno nuevo» en el estándar
 - **Pruebas (8 dic):** microscopio, estereoscópico, balanza, termómetro, `probar-kit.mjs`, `probar-camara.mjs`, `probar-cerca.mjs` y `probar-sonido.mjs` (un navegador por instrumento, puerto 8011)
 - **Aviso al carril C:** A cambió los textos de Guíame en `balanza.json` y `termometro.json` (página y `datos-instrumentos/`, idénticos), agregó el kit v3 a `balanza.js` y `termometro.js` (cámara, flecha, bienvenida, sonidos; tocar los brazos o el termómetro abre la lectura de cerca) y subió el tope de tiempo por cuadro del termómetro de 50 a 100 ms. Las 21 piezas restantes deben pasar la «prueba del alumno nuevo»
@@ -17,6 +17,21 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 ## Pedidos
 
 Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien escribe solo en su archivo).
+
+- **A C · rendimiento (9 dic, estándar §16, tabla en `docs/rendimiento.md`), por impacto:**
+  1. **Calidad automática en sus 6 piezas:** `crearCalidad` de `kit/calidad.js` antes del renderer (receta en §16, ejemplo
+     en `microscopio-demo/demo.js` y `estereoscopio/estereo.js`) y `CALIDAD=ligera|media|alta` en sus suites: el
+     Guíame completo debe pasar en las tres.
+  2. **Arranque arriba de 5 s con 3G** en todas sus piezas 3D (5.9–7.5 s). Lo primero: precargas que faltan (siguiente
+     punto) y mostrar portada y controles mientras baja el 3D.
+  3. **Cuadros al girar muy abajo de 30** con CPU ×6: pH (99 llamadas, 4 cps) y dinamómetro (92 llamadas, 5 cps) son los
+     peores. Juntar mallas fijas que comparten material para bajar llamadas de dibujo (tope 200, meta < 60).
+  4. **Precargas que faltan:** `kit/lienzo-seguro.js` y `kit/aviso-error.js` en todas; además `respuesta.js` en balanza y
+     termómetro. `node plantilla/modelos/kit-instrumentos/fuentes/revisar-precargas.mjs --escribir` las agrega.
+  5. **Piezas nuevas del kit en lugar de las hechas a mano:** `kit/sostener.js` (verter mientras se sostiene: `sostenVaso`
+     de la probeta), `kit/reloj.js` (`SEG_POR_MIN` del termómetro) y `kit/fantasma.js` (`tAbrioOcular` de la probeta).
+     Uso en el estándar, «Kit v4», y pruebas en `kit-instrumentos/fuentes/tiempo.html`.
+
 
 - **A C · fidelidad «Como en la vida real» (9 dic, `docs/fidelidad.md`, estándar §15), por impacto:**
   1. **Carta de pH:** copiar los colores de una carta real (propuesta: Macherey-Nagel pH-Fix 0–14; verificar) y
@@ -51,6 +66,23 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
   de la mitad del lienzo porque el encuadre se apagaba. Ya no se apaga (cuenta de un lado); la regla puede relajarse.
 - **A C · sigue pendiente** lo anotado el 9 dic en `docs/carriles/C.md` («Pendientes anotados por A»), incluida la
   falla «alejar tiene tope» de la balanza en `probar-camara.mjs`.
+
+## Notas para retomar — A (cola de la noche, 9 dic)
+
+- **Dioptría del estereoscópico:** la página estaba bien (nitidez 51 con dioptría 4 contra 194 con 0; ojo tapado con
+  brillo ~99, no negro). Fallaba la prueba: esperaba 400 ms fijos y el desenfoque fuerte tarda más la primera vez. Ahora
+  espera el campo nuevo (`__estereo.pintadas()`) y que la nitidez se asiente (lección 2).
+- **Calidad automática:** `kit/calidad.js`. Elige por tarjeta (GPU), memoria y núcleos; luego baja un nivel si la mediana
+  de 45 cuadros pasa de 1/24 s (a ligera si pasa de 1/12 s), sin recargar y nunca sube. `?calidad=` la fija. Baja:
+  resolución, antialias, contornos de piezas chicas, grano, sombras, detalle lejano, texturas y cuadros de mosaico. El
+  zoom de las fotos reales (z ≥ 0.5) no se toca (`holgura(z)` en `mosaico.js`).
+- **Mediciones:** varias corridas se mezclaron con suites de B y C; los cps de esas no valen. La tabla final se tomó con la
+  PC libre. Nadie llega al presupuesto salvo Clasifica: el costo es JS y llamadas por cuadro con CPU ×6.
+- **Pendiente de A:** juntar mallas fijas por material en microscopio y estereoscópico (115 y 101 llamadas); portada y
+  controles antes del 3D para bajar el arranque.
+- **VE-M5:** la ficha (147 × 350 × 224 mm, platina 130 × 130) ya coincide con el modelo (148 × 340, platina 132 × 143):
+  no se remodeló. Columna del estereoscópico a cromo; GLB del mismo tamaño.
+- **Kit nuevo sin usar aún:** `sostener.js`, `reloj.js`, `fantasma.js` (probadas en `probar-kit.mjs`, página `tiempo.html`).
 
 ## Notas para retomar — A (fidelidad «Como en la vida real», 9 dic)
 

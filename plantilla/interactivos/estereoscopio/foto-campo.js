@@ -11,7 +11,7 @@
 //          cuadros que se ven, hasta el detalle de la foto original.
 // cuerpo: elipse (mm desde el centro de la foto) de lo que está más alto; lo demás queda `baja` mm más abajo, así a 40×
 //         no todo enfoca a la vez.
-import { HOLGURA, mosaico } from "../kit/mosaico.js";
+import { holgura, mosaico } from "../kit/mosaico.js";
 import { lienzoBlando } from "../kit/lienzo-seguro.js";
 
 export const FOTOS = {
@@ -85,7 +85,7 @@ function capa(g, e, D, esc, sx, sy, blur) {
   } else g.drawImage(c, x0, y0, c.width * z, c.height * z);
   // más detalle que la vista: los cuadros del mosaico que caen en el campo (en espejo en las copias, si se repite)
   const zt = esc / e.pxmmTodo, nitidez = 1 / (1 + blur / 1.6);
-  if (zt * nitidez * 2 ** e.m.info.vista.n <= HOLGURA) return;
+  if (zt * nitidez * 2 ** e.m.info.vista.n <= holgura(zt * nitidez)) return;
   const wp = e.ancho * esc, hp = e.alto * esc, op = { z: zt, W: D, H: D, nitidez, sinVista: true };
   if (!e.F.repetir) { e.m.dibujar(g, { ...op, ox: x0, oy: y0 }); return; }
   for (let i = Math.floor(-x0 / wp); i <= Math.floor((D - x0) / wp); i++) for (let j = Math.floor(-y0 / hp); j <= Math.floor((D - y0) / hp); j++) {

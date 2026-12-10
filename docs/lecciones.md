@@ -15,6 +15,17 @@ Si una regla estorba, no se salta: se anota la duda en el archivo de carril y Ga
    8011…) y el uso de CPU. Si hay otro corriendo, se espera. Las medidas de tiempo tomadas con la PC ocupada no valen.
 4. **El rendimiento se mide en el peor caso.** Con GPU por software y CPU limitada, no solo en la PC: ahí todo va a
    179 cuadros y nada se distingue. El dato que decide es el de un celular real; si no se midió, se dice.
+   - **En un cel débil se baja lo que se ve, nunca lo que se hace** (estándar §16). La calidad automática del kit baja
+     la resolución, el grano, las texturas y el detalle lejano. Nunca quita controles, física, sonidos, Guíame,
+     errores con consecuencia ni el zoom de fotos reales. No hay selector para el alumno.
+   - **Presupuesto:**
+     - arranque < 5 s con 3G simulada;
+     - ≥ 30 cuadros al girar en calidad ligera con GPU por software y CPU ×6;
+     - GLB < 300 KB por instrumento;
+     - texturas ≤ 1024 px;
+     - ≤ 120 000 triángulos y ≤ 200 llamadas de dibujo por cuadro.
+
+     `medir-arranque.mjs` falla si una pieza se sale.
 
 ## Al hacer una pieza
 

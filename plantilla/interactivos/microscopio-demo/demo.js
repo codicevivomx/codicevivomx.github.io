@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
+import { crearCalidad, limitarTexturas, detalleLejano, contornosChicos } from "../kit/calidad.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto, ponerPlanos, versionPlanos, cargarDibujo } from "./celulas.js";
@@ -155,8 +156,14 @@ function arrastrarControl(c, dx, dy, mano = true) {   // dx, dy: px desde el úl
 }
 
 // ---------------------------------------------------------------- escena
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo y de los oculares, las
+// texturas y el detalle lejano; los controles, la física, el Guíame y los sonidos son los mismos en las tres calidades
+const CAL = crearCalidad({ alCambiar: (p, Q) => {
+  renderer.setPixelRatio(Q.dpr());
+  if (escena.children.length) { contornosChicos(escena, p.contornoMin); ajustar(); for (const oc of OCULARES) oc.clave = null; cambio(); }
+} });
+const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true });
+renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
 const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
@@ -1201,7 +1208,7 @@ let guiaActual = { control: null };
 function pintarOculares() {
   const s = estadoOptico();
   let vistas = 0;
-  const dpr = Math.min(devicePixelRatio || 1, 2);          // en cel, máximo 2 px por px de CSS
+  const dpr = CAL.dprCampo();                              // en cel, máximo 2 px por px de CSS (1 en calidad ligera)
   const prendido = E.luz && s.desalineado < 1;             // a oscuras (velo negro encima) no hace falta pintar
   for (const [i, oc] of OCULARES.entries()) {
     oc.velo.style.opacity = String(E.luz ? s.desalineado : 1);
@@ -1622,8 +1629,10 @@ function iniciar() {
 
   const sinModelo = (err) => { $("cargando").textContent = "No se pudo cargar el microscopio."; reportar(err || "no cargó el modelo", "modelo 3D"); };
   modeloPrevio.then((datos) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(datos, "", (g) => {
+    limitarTexturas(g.scene, CAL.p.texturas);
     escena.add(g.scene);
     prepararModelo(g.scene);
+    contornosChicos(escena, CAL.p.contornoMin);       // calidad ligera: las piezas chicas sin contorno (menos llamadas)
     estadoInicial();
     $("cargando").hidden = true;
     cambio();
@@ -1707,7 +1716,9 @@ function iniciar() {
     if ((E.modo !== "ocular" || sucio3d || RENDER3D_SIEMPRE) && !E.ojo) {   // con «ojo en el ocular» el 3D no se ve
       sucio3d = false;
       uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
+      if (CAL.p.lejos !== Infinity) detalleLejano(escena, camara, CAL.p.lejos);
       renderer.render(escena, camara);
+      CAL.cuadro(t);
       vista3d(t);
     }
   }
