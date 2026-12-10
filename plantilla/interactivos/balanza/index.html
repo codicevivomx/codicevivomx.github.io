@@ -130,14 +130,20 @@
     </div>
     <div class="o-zona-mandos b-mandos">
       <p id="ocular-pista" class="guia-texto" aria-live="polite"><span id="o-pista-guia"></span><span id="o-pista-nota" class="pista-nota" role="alert" hidden></span></p>
+      <details id="alternativos" class="alternativos">
+        <summary>Controles alternativos</summary>
+        <div class="mandos">
+      <p class="ocular-nota">Con la mano: arrastra cada pesa en el dibujo; la de 10 g, en la lupa. La perilla de cero se gira en la balanza.</p>
       <div class="b-pasos" role="group" aria-label="Pesas con muescas">
         <div class="b-paso" data-control="mover_500"><button type="button" data-d="-1" aria-label="Pesa de 500 g: una muesca menos">−</button><span><b id="v-500">0</b> g<small>Pesa de 500 g</small></span><button type="button" data-d="1" aria-label="Pesa de 500 g: una muesca más">+</button></div>
         <div class="b-paso" data-control="mover_100"><button type="button" data-d="-1" aria-label="Pesa de 100 g: una muesca menos">−</button><span><b id="v-100">0</b> g<small>Pesa de 100 g</small></span><button type="button" data-d="1" aria-label="Pesa de 100 g: una muesca más">+</button></div>
       </div>
       <div id="consola" class="consola b-consola" role="group" aria-label="Pesa de 10 g y perilla de cero"></div>
+      <button id="o-limpiar" class="boton" type="button">Pesas a cero</button>
+        </div>
+      </details>
       <p id="o-aviso" class="aviso o-aviso" hidden role="alert"></p>
       <div class="o-barra">
-        <button id="o-limpiar" class="boton" type="button">Pesas a cero</button>
         <button id="o-volver" class="boton principal" type="button">Volver a la balanza</button>
       </div>
     </div>

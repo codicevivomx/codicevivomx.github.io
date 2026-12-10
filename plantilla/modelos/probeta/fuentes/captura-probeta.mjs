@@ -65,9 +65,9 @@ async function foto(archivo) {                     // webp a la mitad (como las 
   writeFileSync(join(SALIDA, archivo.replace(/\.png$/, ".webp")), Buffer.from(r.result.data, "base64"));
   console.log("captura", archivo.replace(/\.png$/, ".webp"));
 }
-async function abrir(ancho, alto, movil, consulta = "?captura=1") {
+async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 2.625 : 1) {
   MOVIL = movil; VP = { w: ancho, h: alto };
-  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: movil ? 2.625 : 1, mobile: movil });
+  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/probeta/index.html${consulta}` });
   for (let i = 0; i < 80; i++) { if (await evalua("!!window.__probeta && (__probeta.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
@@ -280,12 +280,12 @@ async function revisarPaso0(n, ancho) {
 }
 async function hastaQue(cond, ms = 15000) { for (let t = 0; t < ms; t += 100) { if (await cond()) return true; await w(100); } return false; }
 async function guiaCompleta(ancho, alto) {
-  REV = ancho === 390 ? crearRevisor({ cdp, evalua, gancho: "__probeta", campos: ["#campo"] }) : null;
+  REV = crearRevisor({ cdp, evalua, gancho: "__probeta", campos: ["#campo"] });   // 10 dic: el revisor en los tres anchos, todos con DPR 3
   await guiaCompleta0(ancho, alto);
-  if (REV) { const r = REV.resumen(); anota("blindaje 390 × 844 @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error", r.fallas.length === 0 && r.vistas >= 10 && r.campos >= 1, r); REV = null; }
+  if (REV) { const r = REV.resumen(); anota(`blindaje ${ancho} × ${alto} @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 10 && r.campos >= 1, r); REV = null; }
 }
 async function guiaCompleta0(ancho, alto) {
-  await abrir(ancho, alto, true);
+  await abrir(ancho, alto, true, undefined, 3);
   await evalua("document.getElementById('b-guia').click()"); await w(1400);
   const paso = async () => (await T("guia()")).id;
   const tocarProbeta = async (que = "probeta") => { const p = await T(`pantalla("${que}")`); await toque(p.x, p.y); await w(500); };

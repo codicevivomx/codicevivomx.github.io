@@ -40,3 +40,11 @@
   .b-paso span { min-width: 0; font-size: 15px; }
   .b-paso small { font-size: 10px; }
 }
+
+/* 9 dic: los controles sin equivalente en la balanza real van plegados en «Controles alternativos» (se abren hacia arriba) */
+.b-lectura .o-barra { grid-template-columns: 1fr; }
+.b-lectura .alternativos { flex: none; align-self: center; }
+.b-lectura .alternativos[open] .mandos { top: auto; bottom: calc(100% + 8px); max-height: 56vh; }
+.b-lectura .mandos .ocular-nota { margin: 0; font-size: 13px; line-height: 1.35; color: #c9c4b6; }
+.b-campo.guiada { box-shadow: 0 0 0 3px var(--coral); }
+.boton.guiada { box-shadow: 0 0 0 3px var(--coral); }

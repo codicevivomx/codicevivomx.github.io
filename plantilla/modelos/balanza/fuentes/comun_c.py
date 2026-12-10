@@ -59,10 +59,19 @@ def iniciar():
     M["negro"] = toon("negro_mate", NEGRO, papel=0.6, sombra=0.62, luz=1.45, borde=0.35)
     M["metal"] = metal("metal_pintado", 0.42, "ADAEB3")
     M["cromo"] = metal("cromo_pulido", 0.55, "C3C4C8")
+    M["inox"] = metal("acero_inox", 0.8, "DADCE0")      # platillo de acero inoxidable claro (docs/fidelidad.md)
     M["acero"] = metal("metal_carro", 0.30, "95969C")
     M["grabado_negro"] = plano("grabado_negro", "1C1C21")
     M["grabado_blanco"] = plano("grabado_blanco", "F1F0EA")
     M["coral"] = toon("coral_interruptor", CORAL, tipo="coral", papel=0.0, giro_sombra=0.0, sat_sombra=1.0, sombra=0.78)
+    # §14 del estándar (9 dic): cantos gastados, crestas gastadas, hule y grabado del logo
+    M["crema_gastado"] = toon("crema_gastado", "FFFAEE", papel=0.25, giro_sombra=0.08, sat_sombra=1.1)
+    # base de la balanza color arena (docs/fidelidad.md: la OHAUS real es arena, no crema; tono «verificar» con la de la escuela)
+    M["arena"] = toon("arena_toon", "E3D3B0", papel=0.35, giro_sombra=0.08, sat_sombra=1.1)
+    M["arena_gastado"] = toon("arena_gastado", "F2E9D3", papel=0.25, giro_sombra=0.08, sat_sombra=1.1)
+    M["negro_gastado"] = toon("negro_gastado", "4A4D55", papel=0.5, sombra=0.62, luz=1.45, borde=0.35)
+    M["hule"] = toon("hule_toon", "1F2024", papel=0.5, sombra=0.62, luz=1.35, borde=0.3)
+    M["grabado_crema"] = plano("grabado_crema", "CDBE98")
     return sc
 
 
@@ -314,6 +323,49 @@ def hacia(eje, origen=(0, 0, 0)):
     """Matriz que lleva +Z local a `eje` (mundo), con origen dado."""
     q = Vector((0, 0, 1)).rotation_difference(Vector(eje).normalized())
     return Matrix.Translation(Vector(origen)) @ q.to_matrix().to_4x4()
+
+
+# ---------------------------------------------------------------- acabado común (estándar §14)
+def filo(ctr, n):
+    """Caras del bisel que miran hacia arriba (ni la tapa plana ni los costados)."""
+    return 0.15 < n.z < 0.97
+
+
+def gastar(ob, cual="crema", mat="crema_gastado", regla=filo):
+    """Cantos gastados: las caras de material «cual» que cumplen regla(centro, normal) pasan a «mat» (como en el
+    estereoscópico). Devuelve cuántas caras cambió."""
+    me = ob.data
+    nombres = [m.name if m else "" for m in me.materials]
+    if M[cual].name not in nombres:
+        return 0
+    if M[mat].name not in nombres:
+        me.materials.append(M[mat])
+        nombres.append(M[mat].name)
+    i_cual, i_mat = nombres.index(M[cual].name), nombres.index(M[mat].name)
+    n = 0
+    for p in me.polygons:
+        if p.material_index == i_cual and regla(p.center, p.normal):
+            p.material_index = i_mat
+            n += 1
+    return n
+
+
+def tornillo(nombre, centro, eje, r=0.0022, giro=0.0):
+    """Cabeza abombada con ranura (la del microscopio), apoyada en la cara cuyo normal es «eje» (metros)."""
+    cab = aplicar(formas.perfil_torneado(nombre, [(r, 0.0), (r, 0.23 * r), (0.77 * r, 0.45 * r), (0.36 * r, 0.59 * r),
+                                                  (0.0, 0.61 * r)], 12, material=M["acero"], tapa_abajo=False, tapa_arriba=False))
+    ran = aplicar(formas.caja_gordita(nombre + "_ranura", (1.64 * r, 0.23 * r, 0.14 * r), (0, 0, 0.54 * r), M["grabado_negro"], 0,
+                                      segmentos=1))
+    T = hacia(eje, centro) @ Matrix.Rotation(math.radians(giro), 4, "Z")
+    for o in (cab, ran):
+        o.data.transform(T)
+    return [cab, ran]
+
+
+def logo(centro, alto=0.007, marco=None):
+    """Logo «amoxtli» grabado (grabado_crema), de frente al usuario salvo que se dé otro marco."""
+    m = marco if marco is not None else Matrix.Translation(Vector(centro)) @ FRENTE
+    return grabado("logo", "amoxtli", alto, m, M["grabado_crema"])
 
 
 # ---------------------------------------------------------------- armar, revisar, exportar

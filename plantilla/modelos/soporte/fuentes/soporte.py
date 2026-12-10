@@ -1,7 +1,8 @@
 """Soporte universal: base de hierro de 16 × 23 cm, varilla de 60 cm × 11 mm, anillo de 60 mm de interior con nuez y
 tornillo de mariposa, tela de alambre con centro cerámico y pinza con nuez para el termómetro. NPR del taller.
 
-Datos en ../datos.json. Sin marca.
+Datos en ../datos.json. Sin la marca del fabricante: logo «amoxtli» al frente de la base, brida con cuatro tornillos y
+cantos gastados (estándar §14).
 
 Mundo: Z arriba, usuario en −Y. El EJE DEL ANILLO es x = y = 0 (ahí se alinean embudo, vaso, mechero y termómetro);
 la varilla queda atrás, en y = +0.110. Base en z = 0.
@@ -57,7 +58,16 @@ def hacer_base():
     losa = c.losa("base", BX, BY, 0.014, [(0.004, 0.0), (0.0, 0.004), (0.0, GB - 0.004), (0.003, GB)], M["hierro"], c=(0.0, yc))
     cubo = c.torneado("cubo", [(0.016, GB - 0.0005), (0.015, GB + 0.004), (0.0105, GB + 0.009), (0.0, GB + 0.009)], 32, M["hierro"], abajo=False,
                       arriba=False, marco=Matrix.Translation((0, YV, 0)))
-    b = c.unir([losa, cubo], "soporte_base")
+    # §14: brida donde entra la varilla, con cuatro tornillos a la vista, y el logo grabado al frente de la base
+    brida = c.torneado("brida", [(0.0, GB - 0.0005), (0.0235, GB - 0.0005), (0.0240, GB + 0.0004), (0.0232, GB + 0.0026), (0.0, GB + 0.0026)], 40,
+                       M["hierro"], abajo=False, arriba=False, marco=Matrix.Translation((0, YV, 0)))
+    tor = []
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        tor += c.tornillo(f"tornillo_brida_{k}", (0.0195 * math.cos(a), YV + 0.0195 * math.sin(a), GB + 0.0026), (0, 0, 1), r=0.0019, giro=25 * k)
+    marca = c.logo(None, 0.0095, Matrix.Translation((0.0, yc - BY / 2 + 0.016, GB + 0.0002)))
+    b = c.unir([losa, cubo, brida, *tor, marca], "soporte_base")
+    print("GASTADO soporte_base", c.gastar(b, "hierro", "negro_gastado"))
     c.parte(b, "soporte_base", 0.0014)
     va = c.torneado("varilla", [(0.0, GB + 0.0092), (RV, GB + 0.0092), (RV, LV + GB - 0.002), (RV - 0.0015, LV + GB), (0.0, LV + GB)], 24, M["cromo"],
                     abajo=False, arriba=False, marco=Matrix.Translation((0, YV, 0)))
