@@ -329,7 +329,7 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 .prueba-botones { display: flex; flex-wrap: wrap; gap: 8px; }
 .prueba-botones .boton { min-height: 46px; padding: 0 16px; }
 .prueba-resultado { margin: 0; font-size: 22px; font-weight: 800; }
-.reto-reloj { position: fixed; bottom: calc(var(--abajo) + 176px); left: 50%; transform: translateX(-50%); z-index: 60; margin: 0; padding: 6px 14px; border-radius: 999px;
+.reto-reloj { position: fixed; bottom: calc(var(--abajo) + 176px + var(--reto-alto, 0px)); left: 50%; transform: translateX(-50%); z-index: 60; margin: 0; padding: 6px 14px; border-radius: 999px;
   background: var(--panel); border: 1px solid var(--linea); box-shadow: var(--sombra); font-size: 15px; font-weight: 800;
   font-variant-numeric: tabular-nums; pointer-events: none; }
 .reto-reloj.poco { box-shadow: 0 0 0 2px var(--coral); }
@@ -608,6 +608,18 @@ html[data-tema="b"] .reto-op[data-res="bien"]::before { color: #6fcf97; }
 .vistas button[data-vista="completa"][aria-pressed="true"] { background: var(--anil); color: var(--papel); }
 @media (max-aspect-ratio: 1/1) { .escena.enfoque #vistas { display: flex; } .escena.enfoque #vistas button:not([data-vista="completa"]) { display: none; }
   .escena.enfoque #vistas { right: auto; } }
+/* el campo para escribir de un reto (prueba.js, `campo`): la misma tarjeta que Guíame, sin lista, arriba de los botones */
+.kit-reto-campo { grid-column: 1 / -1; padding: 10px 14px; background: var(--panel); border: 1px solid var(--linea); border-radius: 16px;
+  box-shadow: var(--sombra); animation: subir .2s ease-out; pointer-events: auto; }
+.kit-reto-campo .paso-texto { margin: 0 0 6px; font-size: 14px; line-height: 1.3; display: block; overflow: visible; }
+.kit-reto-campo .kit-respuesta-campo { flex: 1 1 0; min-width: 0; }
+.kit-reto-campo .kit-respuesta-valor { flex: 0 0 4.6em; width: 4.6em; }
+/* lectura de cerca en 2D (lupa.js): la página decide dónde va; esto es el lugar de siempre, arriba de los botones */
+.kit-lupa { position: absolute; left: 12px; right: 12px; bottom: calc(var(--abajo) + 120px); height: 74px; width: calc(100% - 24px); z-index: 3;
+  touch-action: none; cursor: ew-resize; border-radius: 12px; }
+.kit-lupa[role="img"] { cursor: default; }
+.kit-lupa:focus-visible { outline: 3px solid var(--anil); outline-offset: 2px; }
+@media (min-aspect-ratio: 1/1) { .kit-lupa { left: auto; right: 24px; width: min(460px, 44vw); bottom: 96px; } }
 /* flecha de Guíame sobre la pieza (senal.js) */
 .kit-senal { position: absolute; z-index: 2; width: 40px; height: 48px; margin: -48px 0 0 -20px; pointer-events: none;
   transform: rotate(var(--giro, 0deg)); transform-origin: 50% 100%; }
@@ -616,6 +628,7 @@ html[data-tema="b"] .reto-op[data-res="bien"]::before { color: #6fcf97; }
   filter: drop-shadow(0 0 2px var(--papel)) drop-shadow(0 0 2px var(--papel)); }
 @keyframes kit-senal { 0%, 100% { transform: translateY(-9px); } 50% { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .kit-senal svg { animation: none; } }
+.kit-senal[data-viaja="1"] svg { animation: none; }   /* «arrastra de aquí a allá»: la flecha viaja, no brinca */
 /* el texto del paso nunca se corta: la tarjeta crece */
 @media (max-width: 599px) { .paso-texto { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; } }
 .o-zona-mandos .guia-texto, .guia-texto { white-space: normal; overflow: visible; text-overflow: clip; height: auto; max-height: none; }

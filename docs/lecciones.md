@@ -1,0 +1,41 @@
+# Lecciones del taller
+
+Reglas que salieron de errores reales. **Todo chat las lee antes de trabajar** y las cumple sin que se le recuerden.
+Si una regla estorba, no se salta: se anota la duda en el archivo de carril y Gato decide.
+
+## Al probar
+
+1. **El Guíame se prueba completo y con toques.** Todos los pasos, de principio a fin, con toques reales (no llamando
+   funciones), a **360, 390 y 412 px de ancho con DPR 3**. En cada paso: la flecha se ve, la tarjeta no la tapa y el
+   texto no se corta.
+2. **Las pruebas esperan a que todo esté quieto, no un tiempo fijo.** Se espera la condición (la pieza cargó, la
+   cámara dejó de moverse, el resorte se detuvo), con un tope de tiempo que hace fallar la prueba. Un `esperar(800)`
+   pasa en una PC libre y falla en una ocupada.
+3. **No se corren suites si otro carril corre las suyas.** Antes de empezar se revisan los puertos (8001, 8002, 8003,
+   8011…) y el uso de CPU. Si hay otro corriendo, se espera. Las medidas de tiempo tomadas con la PC ocupada no valen.
+4. **El rendimiento se mide en el peor caso.** Con GPU por software y CPU limitada, no solo en la PC: ahí todo va a
+   179 cuadros y nada se distingue. El dato que decide es el de un celular real; si no se midió, se dice.
+
+## Al hacer una pieza
+
+5. **Toda pieza nueva nace con el blindaje**: `aviso-error.js` (avisa en pantalla si algo falla), `arranque.js`
+   (carga por etapas, con respaldo) y `lienzo-seguro.js` (lienzos 2D que se pintan igual en todos los celulares).
+   No se agrega después. Detalle: `docs/estandar-instrumentos.md` §13.
+6. **Toda pieza cumple el §14 «Acabado común»** del estándar: materiales `cv_*`, cantos gastados, grosor de contorno,
+   nivel de detalle y portada pintada de Blender (nunca una captura de la página).
+7. **Cada pieza parte de una pregunta de ciencia y dice qué proceso SEP atiende.** Primero la pregunta que el alumno
+   va a contestar con ella y el proceso de desarrollo de aprendizaje que cubre (contenido y página del programa);
+   después el modelo. Una pieza sin pregunta es un adorno.
+
+## Con los datos
+
+8. **Dato sin fuente = «verificar».** Medidas, temperaturas, colores, tiempos: si no se leyó en una fuente, se marca
+   «verificar» en el archivo de datos y en la ficha, y sale en el reporte. No se rellena con un número creíble.
+9. **Ninguna referencia sin abrir su DOI.** Antes de citar un artículo se abre el enlace y se confirma que existe, que
+   es ese y que dice lo que se le atribuye. Una cita que no se pudo abrir no se pone.
+
+## Entre carriles
+
+10. **Cada carril escribe solo en su archivo** (`docs/carriles/<letra>.md`). Lo que se le pide a otro carril va en una
+    sección **«Pedidos»** del archivo propio, con el carril al que va y qué se necesita; el otro carril lo lee ahí.
+    Nadie edita el archivo de otro, salvo encargo expreso de Gato.

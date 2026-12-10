@@ -5,7 +5,7 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `demo/microscopio`
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-infografias`
 - **Archivos que posee:** `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001
-- **Encargo actual:** Grano en vivo a prueba (`estereoscopio/?grano=1`) y nivel por enlace ✔ (9 dic, ver notas abajo). Antes: Acabado común y auditoría contra el estándar ✔ (9 dic, ver notas abajo). Antes: Blindaje en celular ✔ (8–9 dic). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
+- **Encargo actual:** Lecciones del taller y kit v4 (pedidos de C) ✔ (9 dic, ver notas abajo). Antes: Grano en vivo a prueba (`estereoscopio/?grano=1`) y nivel por enlace ✔ (9 dic, ver notas abajo). Antes: Acabado común y auditoría contra el estándar ✔ (9 dic, ver notas abajo). Antes: Blindaje en celular ✔ (8–9 dic). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
 - **Estado:** kit v3 en `plantilla/interactivos/kit/`: cámara que no se pierde (`camara.js`), flecha sobre la pieza (`senal.js`), recorrido inicial (`bienvenida.js`), sonidos reales CC0 (`sonidos/`), estilo A público (B con `?estilo=b`), botones con texto. Pasos de Guíame de los 4 instrumentos reescritos con palabras del objeto. Estereoscópico: oculares con el 3D abajo y fotos reales explorables. Receta y «prueba del alumno nuevo» en el estándar
 - **Pruebas (8 dic):** microscopio, estereoscópico, balanza, termómetro, `probar-kit.mjs`, `probar-camara.mjs`, `probar-cerca.mjs` y `probar-sonido.mjs` (un navegador por instrumento, puerto 8011)
 - **Aviso al carril C:** A cambió los textos de Guíame en `balanza.json` y `termometro.json` (página y `datos-instrumentos/`, idénticos), agregó el kit v3 a `balanza.js` y `termometro.js` (cámara, flecha, bienvenida, sonidos; tocar los brazos o el termómetro abre la lectura de cerca) y subió el tope de tiempo por cuadro del termómetro de 50 a 100 ms. Las 21 piezas restantes deben pasar la «prueba del alumno nuevo»
@@ -13,6 +13,41 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Pedido al carril B:** cambiar en `plantilla/biblioteca/direcciones/giro.js` el import a `../../interactivos/kit/npr.js`; luego se borra el reenvío `microscopio-demo/npr.js` (la línea de `tema.css` de `respaldo-oscuro/index.html` ya la cambió A, con OK de Gato)
 - **Pedido al carril C (kit v2):** ✔ `acido_neto_mol_L` ya está en `sustancias.json` y `mezcla.js` lo usa (8 dic); falta en amoniaco, leche y refresco (sin él cuentan como fuertes). La balanza puede pasar a `L.guiame`, `vigilarErrores`, `responder` de Guíame y `retos` + `revisar` (receta en el estándar, «Kit v2»)
 - **Pedido al carril C (antes):** 30 de 73 pasos están en texto libre y el kit no los evalúa (lista: `leerDatos(d).sinEntender`); volverlos variables o escribirlos con la gramática de `docs/estandar-instrumentos.md` («Condiciones que entiende el kit»)
+
+## Pedidos
+
+Lo que A le pide a otros carriles (regla 10 de `docs/lecciones.md`: cada quien escribe solo en su archivo).
+
+- **A C · usar las piezas nuevas del kit (9 dic):** lo que pidió en «Qué le faltó al kit» ya está (lista y ejemplo en
+  `docs/estandar-instrumentos.md`, «Kit v4»). Las páginas siguen funcionando sin cambios; cuando toque cada una:
+  - dinamómetro: `cargarMesa` en lugar de `prepararModelos`, `crearArrastreA` en lugar de `soltarObjeto`, `crearLupa`
+    en lugar de `pintarLupa`/`conectarLupa`, y `campo` de `crearPrueba` en lugar de `#reto-campo` y `--reto-alto`
+    (quitar entonces sus reglas de `dinamometro.css`: el kit ya sube el reloj);
+  - pH: `cargarMesa` con `copias` para los cinco frascos (`M.de(objeto)` da la copia tocada) y `crearArrastreA` para
+    tira y gotero; `crearArrastre2D` y `apuntar2D` en la carta de cerca;
+  - probeta y termómetro: `cargarMesa`; probeta: `crearArrastreA` para el sólido a la boca.
+- **A C · prueba de tarjetas del dinamómetro:** `captura-dinamometro.mjs` (grupo `tarjetas`) exige que la tarjeta no pase
+  de la mitad del lienzo porque el encuadre se apagaba. Ya no se apaga (cuenta de un lado); la regla puede relajarse.
+- **A C · sigue pendiente** lo anotado el 9 dic en `docs/carriles/C.md` («Pendientes anotados por A»), incluida la
+  falla «alejar tiene tope» de la balanza en `probar-camara.mjs`.
+
+## Notas para retomar — A (lecciones y kit v4, 9 dic)
+
+- **`docs/lecciones.md`** (nuevo, enlazado desde `CLAUDE.md`): 10 reglas del taller.
+- **Kit v4** (pedidos de C): `kit/mesa.js`, `crearArrastreA` en `kit/movimiento.js`, `kit/lupa.js`, `kit/arrastre2d.js`,
+  `apuntar2D` en `kit/senal.js`, `campo` en `kit/prueba.js` (y `pide` en `retoDeDatos`), encuadre de `kit/camara.js`
+  y estilos `.kit-reto-campo` y `.kit-lupa` en `kit/demo.css`. Ejemplo en el estándar, «Kit v4».
+- **Decisiones tomadas sin preguntar:**
+  - «Flecha y arrastre 2D» se leyó como dos cosas: la flecha de Guíame sobre algo 2D (que además puede viajar del
+    objeto al destino para enseñar el arrastre) y un arrastre a destino para lienzos 2D.
+  - No se cambió ninguna página de C: las piezas quedan en el kit y C las adopta (ver «Pedidos»).
+  - `cargarMesa` recibe el `GLTFLoader` de la página en lugar de importarlo, para no atar el kit a los `addons`.
+  - Encuadre: si con la tarjeta de un solo lado la franja queda en menos del 30 %, se encuadra sin contar la tarjeta
+    (las barras siguen contando) en lugar de usar el lienzo entero.
+- **Pruebas:** `probar-kit.mjs` corre también `mesa.html` (36 casos) y 7 casos «reto con campo» en `dom.html`.
+- **No se hizo de la lista de C** (no venía en el encargo): texto literal en condiciones, `phDeMezcla` con ácidos
+  débiles, reloj acelerado, «sostener para verter», clic fantasma al cambiar de vista, sonidos propios de la balanza.
+
 
 ## Notas para retomar — A (grano en vivo a prueba y nivel por enlace, 9 dic)
 

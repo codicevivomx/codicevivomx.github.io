@@ -4,7 +4,8 @@
 //        PUERTO (8001, carril A)
 // 1. En node: gramática de condicion.js, mezcla.js y leerDatos con todos los archivos de datos del carril C.
 // 2. En Chrome sin ventana (CDP): dom.html (Guíame con respuesta escrita, varios retos, barajar, errores vigilados) y
-//    liquidos.html (recorte, nivel contra la tabla del carril C, verter con chorro, tira de pH y gotas, con capturas).
+//    liquidos.html (recorte, nivel contra la tabla del carril C, verter con chorro, tira de pH y gotas, con capturas) y
+//    mesa.html (varios modelos en una mesa, arrastrar a un destino, lupa 2D, arrastre y flecha 2D, encuadre con la tarjeta).
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFile, readFileSync, writeFileSync } from "node:fs";
@@ -114,7 +115,7 @@ const ev = async (x) => (await cdp("Runtime.evaluate", { expression: x, awaitPro
 await cdp("Runtime.enable"); await cdp("Page.enable");
 await cdp("Emulation.setDeviceMetricsOverride", { width: 900, height: 600, deviceScaleFactor: 1, mobile: false });
 
-for (const pagina of ["dom.html", `liquidos.html?c=/c/modelos/`]) {
+for (const pagina of ["dom.html", "mesa.html", `liquidos.html?c=/c/modelos/`]) {
   if (pagina.startsWith("liquidos") && !existsSync(join(C, "modelos", "vaso", "vaso.glb"))) { console.log("(sin los modelos del carril C: se salta liquidos.html)"); continue; }
   consola.length = 0;
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/modelos/kit-instrumentos/fuentes/${pagina}` });
@@ -124,7 +125,7 @@ for (const pagina of ["dom.html", `liquidos.html?c=/c/modelos/`]) {
     if (await ev("typeof window.__seguir === 'function'")) {         // la página pide una captura
       const nombre = await ev("window.__r.capturas[window.__r.capturas.length - 1]");
       const img = await cdp("Page.captureScreenshot", { format: "webp", quality: 82 });
-      writeFileSync(join(SALIDA, `liquidos-${++n}-${nombre}.webp`), Buffer.from(img.result.data, "base64"));
+      writeFileSync(join(SALIDA, `${pagina.split(".")[0]}-${++n}-${nombre}.webp`), Buffer.from(img.result.data, "base64"));
       await ev("(() => { const f = window.__seguir; window.__seguir = null; f(); })()");
     }
     if (await ev("window.__listo === true")) break;

@@ -350,6 +350,85 @@ Se borra cuando B cambie su import.
   con Esc o a los 6 s. En cel angosto (< 480 px) el botón va solo con su ícono; en el microscopio, una fila más abajo.
 - Prueba: `probar-sonido.mjs` (`SITIO=…`): igualados (el más fuerte ≤ 2.5 × el más suave), nada pasa de RMS 0.35 a 100 %.
 
+### Kit v4 (9 dic): mesa de varios modelos, arrastre a un destino y piezas 2D
+
+Lo que el carril C tuvo que hacer a mano en el termómetro, la probeta, el pH y el dinamómetro (`docs/carriles/C.md`,
+«Qué le faltó al kit»). Las páginas que ya existen siguen funcionando igual: se cambian a estas piezas cuando C quiera.
+
+| Módulo | Qué da |
+|---|---|
+| `mesa.js` | `precargar(urls)` y `cargarMesa({ cargador, escena, modelos })`: varios `.glb` cada uno en su lugar, copias de un mismo modelo (con otro color si hace falta), material del kit y contorno. `M.nodo(pieza, nombre)`, `M.mallas()`, `M.de(objeto)` → `{ pieza, nodo }`, `M.caja()`. |
+| `movimiento.js` · `crearArrastreA` | Arrastrar un objeto hasta un destino. «Soltar sobre» se mide en pantalla (46 px o el radio del destino, lo que sea mayor). Un toque sin arrastrar llama a `alTocar`. Si `alSoltar` devuelve `false` o un texto, el objeto regresa. |
+| `lupa.js` · `crearLupa` | Lectura de cerca en 2D: un tramo de la escala ampliado, con su marca. Con `alMover` se ajusta con el dedo o con ← →. |
+| `arrastre2d.js` · `crearArrastre2D` | El mismo arrastre a un destino para lo que la página dibuja en un lienzo 2D. El toque nunca mide menos de 22 px de radio. |
+| `senal.js` · `apuntar2D` | La flecha de Guíame sobre un elemento 2D o un punto de la pantalla. Con `hacia`, viaja del objeto al destino: «arrastra esto hasta allá». |
+| `prueba.js` · `campo` | Reto con respuesta escrita: si el reto trae `pide`, el kit pone la tarjeta con el campo, sube el reloj (`--reto-alto`) y la quita al terminar. |
+| `camara.js` · encuadre | La tarjeta de Guíame cuenta de un solo lado (donde cae su centro). Antes, si cruzaba media pantalla, el encuadre se apagaba. |
+
+**Ejemplo** (un dinamómetro con soporte, tres cilindros que se cuelgan del gancho y una lupa para leer la escala):
+
+```js
+import { precargar, cargarMesa } from "../kit/mesa.js";
+import { crearArrastreA } from "../kit/movimiento.js";
+import { crearLupa } from "../kit/lupa.js";
+import { crearSenal } from "../kit/senal.js";
+import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
+
+const previos = precargar(["soporte.glb", "dinamometro.glb", "cilindro.glb"]);     // al abrir, antes que lo demás
+const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+// 1 · la mesa: metros; x a la derecha, z hacia el alumno
+const M = await cargarMesa({ cargador, escena, modelos: [
+  { id: "soporte", datos: previos[0], en: [-0.1, 0, 0], ocultar: ["soporte_anillo"] },
+  { id: "dinamometro", datos: previos[1], en: [-0.1, 0, 0] },
+  { id: "aluminio", datos: previos[2], en: [-0.16, 0, 0.135], copias: [
+    { id: "hierro", en: [-0.12, 0, 0.135], color: { C9CBD0: "5E636D" } },
+    { id: "laton", en: [-0.08, 0, 0.135], color: { C9CBD0: "C9A24A" } } ] },
+] });
+const camaraKit = crearCamara({ camara, controles, lienzo, mallas: () => M.mallas(), lejos, volver, marco: true });
+
+// 2 · arrastrar un cilindro al gancho (o regresarlo a la mesa)
+const gancho = () => puntoGancho();            // Vector3 del mundo donde cuelga el objeto (lo calcula la página)
+const A = crearArrastreA({ camara, lienzo,
+  objetos: ["aluminio", "hierro", "laton"].map((id) => ({ id, nodo: M.pieza(id).raiz })),
+  destinos: () => [{ id: "gancho", punto: gancho(), radio: 0.03 }],
+  alTomar: () => { controles.enabled = false; },
+  alTocar: (o) => aviso("Arrástralo hasta el gancho del dinamómetro."),
+  alSoltar: (o, destino) => {
+    controles.enabled = true;
+    if (destino && E.colgado !== "nada") return "Primero descuelga el que ya está.";   // regresa solo
+    E.colgado = destino ? o.id : "nada"; cambio();
+  } });
+// controles alternativos (estándar §8): un botón por objeto hace lo mismo que el arrastre
+boton.addEventListener("click", () => A.poner("hierro", "gancho"));
+// al tocar una pieza en «Conocer»: M.de(objeto) → { pieza: "hierro", nodo: "cilindro_cuerpo" }
+
+// 3 · la lupa de la escala (solo se lee: sin alMover)
+const lupa = crearLupa({ contenedor: $("escena"), titulo: "Escala de cerca: cada raya es 0.1 N",
+  min: 0, max: 5, ventana: 1.2, menor: 0.1, media: 0.5, mayor: 1, unidad: "N", valor: () => E.lectura });
+function despuesDeCadaCuadro() { lupa.mostrar(vista === "dinamometro"); lupa.pintar(); SENAL.colocar(); }
+
+// 4 · Guíame señala también lo 2D
+const SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo });
+function alCambiarPaso(paso) {
+  if (paso.id === "leer") SENAL.apuntar2D(() => lupa.xDe(E.lectura));              // la marca de la lupa
+  else if (paso.id === "colgar") SENAL.apuntar2D(() => A.pantalla(cilindro()), { hacia: () => A.pantalla(gancho()) });
+  else SENAL.apuntar(mallasDelPaso(paso));                                          // 3D, como siempre
+}
+
+// 5 · retos que piden escribir: en el archivo de datos, "pide": { "variable": "respuesta_peso", "etiqueta": "Peso del hierro", "unidad": "N" }
+const PRUEBA = crearPrueba({ preguntas: L.preguntas, sesion, retos: L.retos.map((r) => retoDeDatos(r)), aplicar,
+  campo: { alResponder: (variable, valor) => {
+    E[variable] = valor; E.respondio = true;
+    return Math.abs(valor - E.lectura) <= 0.1 ? PRUEBA.revisar(estado(), { final: true }) !== null : "No es lo que marca el dinamómetro.";
+  } } });
+```
+
+- **En 2D** (una carta de colores, una laminilla dibujada): `crearArrastre2D({ lienzo, objetos: () => [{ id, x, y, radio }], destinos, alMover, alSoltar })`.
+  El kit lleva el gesto; la página guarda la posición en `alMover` y vuelve a dibujar.
+- **Pruebas:** `modelos/kit-instrumentos/fuentes/mesa.html` (36 casos, con los `.glb` del dinamómetro) y los 7 casos
+  «reto con campo» de `dom.html`; corren con `probar-kit.mjs`.
+
 ### Kit v3 (7 dic): que un alumno nuevo lo use sin ayuda
 
 | Módulo | Qué da | Cómo se usa |

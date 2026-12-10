@@ -7,8 +7,14 @@
 // reto (`arranque` del archivo) antes de `empezar(reto)`. `barajar: true` revuelve las opciones cada vez que se muestra
 // una pregunta (`data-k` de cada botón sigue siendo el índice del archivo).
 //
+// Reto con respuesta escrita (pedido del carril C): si el reto trae `pide: { variable, etiqueta, unidad }` y la página
+// pasa `campo: { alResponder(variable, valor, reto), contenedor? }`, al empezar el reto aparece una tarjeta con el
+// texto del reto y el campo para escribir (`#kit-reto-campo`, en `.acciones` si no se da contenedor) y se quita al
+// terminar. Su alto queda en `--reto-alto` (el reloj sube solo) y la cámara la descuenta del encuadre.
+//
 // HTML que espera (ids): el diálogo `prueba` con su `prueba-cuerpo`, y el reloj `reto-reloj` (clase «poco» al final).
 import { mmss } from "./evidencia.js";
+import { campoRespuesta } from "./respuesta.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -21,7 +27,7 @@ export function botonP(texto, f, principal = false) {
 // reto: { titulo, texto, boton, limite (ms), aviso, empezar(reto), alEmpezar(reto), bien (texto o función(ms)), fueraDeTiempo,
 //   arranque?, condiciones?: [{ texto, f }] } · retos: varios de esos (en lugar de reto)
 // sesion: la de evidencia.js · abrirResumen(): abre el resumen de la sesión · perfecto: texto con todo bien
-export function crearPrueba({ preguntas, reto: uno, retos: varios, sesion, abrirResumen, perfecto, repaso, vibrar = () => {}, aplicar, barajar = false }) {
+export function crearPrueba({ preguntas, reto: uno, retos: varios, sesion, abrirResumen, perfecto, repaso, vibrar = () => {}, aplicar, barajar = false, campo = null }) {
   const P = { i: 0, aciertos: 0 };
   const R = { activo: false, t0: 0, reloj: 0, i: 0 };
   const retos = varios?.length ? varios : uno ? [uno] : [];
@@ -86,6 +92,23 @@ export function crearPrueba({ preguntas, reto: uno, retos: varios, sesion, abrir
     }
     $("prueba-cuerpo").replaceChildren(...hijos);
   }
+  let tarjeta = null, vigia = null;
+  const raiz = document.documentElement;
+  function quitarCampo() { vigia?.disconnect(); vigia = null; tarjeta?.remove(); tarjeta = null; raiz.style.removeProperty("--reto-alto"); }
+  function ponerCampo() {
+    quitarCampo();
+    const r = actual(), pide = r?.pide;
+    if (!campo || !pide) return;
+    tarjeta = document.createElement("section"); tarjeta.id = "kit-reto-campo"; tarjeta.className = "kit-reto-campo"; tarjeta.setAttribute("aria-label", "Respuesta del reto");
+    const t = document.createElement("p"); t.className = "paso-texto"; t.textContent = r.datos?.texto || r.texto;
+    const caja = document.createElement("div"); caja.className = "kit-reto-respuesta";
+    caja.append(campoRespuesta({ etiqueta: pide.etiqueta, unidad: pide.unidad, opciones: pide.opciones, boton: pide.boton || "Listo" }, (v) => campo.alResponder(pide.variable, v, r)));
+    tarjeta.append(t, caja);
+    (campo.contenedor || document.querySelector(".acciones") || document.body).prepend(tarjeta);
+    const medir = () => { if (tarjeta) raiz.style.setProperty("--reto-alto", `${tarjeta.offsetHeight + 10}px`); };
+    medir();
+    if (typeof ResizeObserver === "function") { vigia = new ResizeObserver(medir); vigia.observe(tarjeta); }
+  }
   function irReto(i) { if (!R.activo && retos.length) R.i = ((i % retos.length) + retos.length) % retos.length; return actual(); }
   function empezarReto() {
     abrir(false);
@@ -100,6 +123,7 @@ export function crearPrueba({ preguntas, reto: uno, retos: varios, sesion, abrir
       $("reto-reloj").classList.toggle("poco", quedan < 20000);
       if (quedan <= 0) terminarReto(false, reto.fueraDeTiempo, "tiempo");
     }, 250);
+    ponerCampo();
     actual().alEmpezar?.(actual());
   }
   // condiciones del reto (las de leerDatos, con f): todas → logrado. final: si falta alguna, termina sin lograrlo
@@ -118,6 +142,7 @@ export function crearPrueba({ preguntas, reto: uno, retos: varios, sesion, abrir
     R.activo = false;
     clearInterval(R.reloj);
     $("reto-reloj").hidden = true;
+    quitarCampo();
     const r0 = actual();
     sesion?.reto({ ok, ms: Math.round(ms), motivo: clave, ...(r0.id ? { reto: r0.id } : {}) });
     const r = document.createElement("p"); r.className = "prueba-resultado"; r.textContent = ok ? `¡Lo lograste en ${mmss(ms)}!` : "Esta vez no";
@@ -133,7 +158,7 @@ export function crearPrueba({ preguntas, reto: uno, retos: varios, sesion, abrir
     b.querySelector("button").focus();
     if (ok) vibrar(30);
   }
-  return { abrir, mostrarReto, empezarReto, terminarReto, revisar, irReto, actual, retos, reto: R, estado: P };
+  return { abrir, mostrarReto, empezarReto, terminarReto, revisar, irReto, actual, retos, reto: R, estado: P, campo: () => tarjeta };
 }
 
 // un reto del archivo de datos (L.retos[i], con condiciones compiladas) en la forma de crearPrueba; extras: lo de la
@@ -142,7 +167,7 @@ export function retoDeDatos(r, extras = {}) {
   const lista = (r.condiciones || []).map((c) => c.texto.charAt(0).toLowerCase() + c.texto.slice(1)).join("; ");
   return {
     id: r.id, titulo: r.titulo || "Reto", texto: lista ? `${r.texto} Debes cumplir: ${lista}.` : r.texto,
-    boton: `Empezar reto (${r.tiempo_s} s)`, limite: r.tiempo_s * 1000, arranque: r.arranque || {}, condiciones: r.condiciones || [],
+    boton: `Empezar reto (${r.tiempo_s} s)`, limite: r.tiempo_s * 1000, arranque: r.arranque || {}, condiciones: r.condiciones || [], pide: r.pide || null,
     bien: "¡Reto logrado!", fueraDeTiempo: "Se acabó el tiempo.", datos: r, ...extras,
   };
 }
