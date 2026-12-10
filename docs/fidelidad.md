@@ -25,7 +25,7 @@ Auditoría de la regla nueva de Gato, «Como en la vida real» (`docs/estandar-i
 
 | Pieza | Carril | Modelo de referencia | Diseño | Detalle | Fidelidad | Lo principal |
 |---|---|---|---|---|---|---|
-| Microscopio | A | Velab VE-M6 (o VE-M5), verificar | 4 | 4 | 3 | base y brazo demasiado gruesos y redondos |
+| Microscopio | A | Velab VE-M5 (ficha leída, 9 dic) | 4 | 4 | 4 | medidas iguales a la ficha; falta foto libre del modelo exacto |
 | Estereoscopio | A | Velab VE-S1 | 4 | 4 | 4 | columna gris oscuro (la real es cromada o blanca) |
 | Balanza | C | OHAUS Triple Beam 750-S0 | 3 | 3 | 3 | base de bulto y platillo oscuro; botones fuera de alternativos |
 | Termómetro | C | Brannan LAB010 | 4 | 4 | 3 | el mechero no se enciende ni se regula como el real |
@@ -37,11 +37,23 @@ Auditoría de la regla nueva de Gato, «Como en la vida real» (`docs/estandar-i
 Accesorios (de C): mechero 3/3/2, soporte 4/4/4, vaso 4/3/3, gotero 4/4/4, tiras como el pH y cilindros sin
 calificar (no hay foto).
 
-## Microscopio (A) — 4 · 4 · 3
+## Microscopio (A) — 4 · 4 · 4 (antes 3; revisado la noche del 9 dic)
 
 ![Microscopio: render contra fotos](fidelidad/microscopio.webp)
 
-- **Modelo:** Velab VE-M6.
+- **Modelo (revisión de la noche): Velab VE-M5**, el escolar de la misma marca.
+  - Ficha leída: <https://cdn.shopify.com/s/files/1/1078/9944/files/VE-M5_MX.pdf>. Dice: 147 × 350 × 224 mm; platina
+    de doble placa de 130 × 130 mm con movimientos coaxiales X-Y; ocular WF 10×/18 mm; revólver cuádruple; objetivos
+    4×, 10×, 40× retráctil y 100× de inmersión; condensador Abbe A.N. 1.25 con iris; enfoque coaxial macro y micro;
+    3 baterías AA recargables o corriente.
+  - **El modelo ya tiene esas medidas.** Medido en Blender: 148 mm de ancho y 340 mm de alto, base de 135 mm y
+    platina de 132 × 143 mm. Las partes también son las de la ficha.
+  - La primera revisión vio la base «gruesa y redonda» porque la comparó con un microscopio de espejo de base en
+    herradura, que es otro diseño. El VE-M5 tiene base rectangular con la luz LED y las baterías dentro, como el
+    modelo. No se rehízo la geometría: cambiar el brazo movería los ejes de los tornillos sin acercarse a la ficha.
+  - Diferencia que queda: la platina del modelo tiene 13 mm más de fondo (143 contra 130 mm). Es menor y se deja.
+  - Falta una foto libre del VE-M5 (o tomar una propia) para la hoja lado a lado.
+- **Primera propuesta: Velab VE-M6.**
   - Según su distribuidor: monocular, objetivos 4×/10×/40×/100× de aceite, platina mecánica y luz LED. Ficha:
     <https://cdn.shopify.com/s/files/1/0258/6866/4931/files/VE-M6_ENG.pdf>. La tabla de datos es una imagen y no se pudo
     leer: **verificar**.
@@ -59,8 +71,6 @@ calificar (no hay foto).
   - **Controles:** todos funcionan como el real. **Arreglado:** el botón «Prender luz» de la barra no existe en un
     microscopio, así que pasó a «Controles alternativos». La luz se prende tocando el interruptor de la base, que es a
     donde ya apuntaba Guíame.
-- **Pendiente de A** (siguiente encargo, necesita Blender): rehacer la base y el brazo con las proporciones del modelo
-  que elija Gato, con sus medidas. No se hizo hoy para no inventar medidas sin ficha.
 
 ## Estereoscopio (A) — 4 · 4 · 4
 
@@ -70,8 +80,8 @@ calificar (no hay foto).
 - **Fotos:** el estereoscopio escolar de la foto de labormikro (CC BY-SA 2.0) y uno en uso (Rmmramos, CC BY-SA 4.0).
 - **Diferencias:**
   - la forma general coincide (cuerpo claro, columna, platina redonda, dos luces);
-  - la columna del render es gris oscuro; en los escolares es cromada o del color del cuerpo. Es un cambio de material
-    chico, para el siguiente reexporte.
+  - la columna del render era gris oscuro; en los escolares es cromada o del color del cuerpo. **Arreglado (noche del 9 dic):** la
+    columna es de cromo, el material de los objetivos. Se reexportaron el GLB y la portada.
 - **Controles:** como el real (perilla de enfoque, zoom, interruptores de las dos luces). **Arreglado:** el botón «Luz
   de arriba» pasó a «Controles alternativos».
 
@@ -254,5 +264,6 @@ calificar (no hay foto).
   que abre hacia arriba (`kit/demo.css`, `.alt-mesa`).
 - Portada del estereoscopio sin rayas, y la limpieza agregada a su `exportar.sh`.
 - Herramientas `limpiar-portada.mjs` y `hoja-fidelidad.mjs`.
-- **Queda para el siguiente encargo de A:** base y brazo del microscopio con medidas del modelo elegido, y columna del
-  estereoscopio cromada.
+- **Noche del 9 dic:**
+  - el microscopio se comparó con la ficha del VE-M5 y ya tenía sus medidas (calificación 4 · 4 · 4);
+  - la columna del estereoscopio quedó cromada.
