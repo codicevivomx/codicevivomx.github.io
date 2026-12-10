@@ -542,11 +542,11 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
 `node plantilla/modelos/kit-instrumentos/fuentes/auditar-estandar.mjs <carpeta>` (tabla y capturas) y
 `captura-acabado.mjs <carpeta>` (todos lado a lado).
 
-1. **Probeta · §13 blindaje (falta todo):** `index.html` sin `<script src="../kit/arranque.js"></script>` antes de
+1. ✅ **Hecho por C (commit fba7501, 9 dic):** blindaje de la probeta con el Guíame en 390 × 844 @3 y `crearRevisor` (98/98). ~~**Probeta · §13 blindaje (falta todo):** `index.html` sin `<script src="../kit/arranque.js"></script>` antes de
    `tema.js`; `probeta.js` sin `instalarAvisos("probeta")`, sin `vigilarVista3d` tras `renderer.render` y sin los
    ganchos `sonda3d` y `campoDebe` en `__probeta`; su suite sin el recorrido de Guíame en 390 × 844 @3 con
    `crearRevisor`. Los 5 pasos están en `docs/carriles/A.md` («blindaje en celular»). El 9 dic C tenía `probeta.js`
-   e `index.html` modificados sin commit: si ya es esto, solo falta subirlo.
+   e `index.html` modificados sin commit: si ya es esto, solo falta subirlo.~~
 2. **Termómetro · §12 palabra partida:** en 390 de ancho el botón «Escribir la temperatura» sale en tres renglones
    con la palabra cortada («temperatur / a»). Acortar el texto (p. ej. «Escribir lectura» o «Escribir °C»); en 360 y
    412 revisar igual. La auditoría lo detecta como «palabra partida».
@@ -619,8 +619,8 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
   cabía en el botón («Comparar»); en compu la foto quedaba con una franja negra (la fila se estiraba).
 - **Datos:** `plantilla/datos-instrumentos/clasifica.json`; copias en la página con
   `node plantilla/modelos/clasifica/fuentes/copiar-a-la-pagina.mjs` (datos y portada).
-- **Verificar:** las 4 referencias del árbol (Woese 1990, Adl 2019, APG IV 2016, Wickett 2014) se citaron de memoria:
-  abrir cada DOI; estructuras y árbol simplificado con el maestro de Biología; otros casos difíciles además de la
+- **Verificar:** ~~las 4 referencias del árbol~~ (Woese 1990, Adl 2019, APG IV 2016, Wickett 2014: verificadas por Gato
+  el 9 dic; APG IV con su título completo en el archivo de datos); estructuras y árbol simplificado con el maestro de Biología; otros casos difíciles además de la
   euglena; **Gato puede tomar fotos propias de moho del pan y levadura con el microscopio de la escuela** para
   reemplazar las de Wikimedia; las fotos son de especies parecidas (hormiga sin identificar, *Rhizopus* sp.,
   *Euglena* sp.); «maguey morado» es *Tradescantia spathacea*, no un agave: confirmar el nombre en la escuela.
