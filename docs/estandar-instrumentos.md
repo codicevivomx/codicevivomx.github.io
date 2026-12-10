@@ -449,6 +449,9 @@ Lo que el carril C tuvo que hacer a mano en el termómetro, la probeta, el pH y 
 | `senal.js` · `apuntar2D` | La flecha de Guíame sobre un elemento 2D o un punto de la pantalla. Con `hacia`, viaja del objeto al destino: «arrastra esto hasta allá». |
 | `prueba.js` · `campo` | Reto con respuesta escrita: si el reto trae `pide`, el kit pone la tarjeta con el campo, sube el reloj (`--reto-alto`) y la quita al terminar. |
 | `camara.js` · encuadre | La tarjeta de Guíame cuenta de un solo lado (donde cae su centro). Antes, si cruzaba media pantalla, el encuadre se apagaba. |
+| `sostener.js` · `crearSostener` | Verter mientras se sostiene: con el dedo sobre el objeto o el botón, o con Espacio/Enter. Un clic suelto no vierte. `cuadro(dt)` cada cuadro; `alCambiar(sostenido)` para frenar la cámara y el sonido. |
+| `reloj.js` · `crearReloj` | Reloj acelerado (`segPorMin`, 8 s reales por minuto; `?reloj=N` lo cambia). `cuadro(dt)` no salta más de 250 ms si la pestaña se durmió; `texto()` da «m:ss». |
+| `fantasma.js` | `tragarClics(raiz)`: tras abrir una vista con un toque, el clic que el cel manda después no le pega al botón que quedó debajo. `abrioPorToque(raiz)` dice si se abrió con el dedo. El teclado no se traga. |
 
 **Ejemplo** (un dinamómetro con soporte, tres cilindros que se cuelgan del gancho y una lupa para leer la escala):
 

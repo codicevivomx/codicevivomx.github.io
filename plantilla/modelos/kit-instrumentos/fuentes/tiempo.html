@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Prueba del kit · sostener, reloj y clic fantasma</title>
+<style>
+  body { margin: 0; font: 16px system-ui; }
+  #vaso { position: absolute; left: 40px; top: 40px; width: 200px; height: 160px; background: #cfe3ef; }
+  #abrir { position: absolute; left: 300px; top: 60px; width: 160px; height: 60px; }
+  #vista { position: absolute; inset: 0; background: #fff8; }
+  #debajo { position: absolute; left: 300px; top: 60px; width: 160px; height: 60px; }
+</style>
+</head>
+<body>
+<div id="vaso" aria-label="vaso"></div>
+<button id="o-verter" type="button" style="position:absolute;left:40px;top:240px">Verter (sostener)</button>
+<button id="abrir" type="button">Abrir la escala</button>
+<div id="vista" hidden><button id="debajo" type="button">Lectura real</button></div>
+<script type="module">
+// Prueba de sostener.js, reloj.js y fantasma.js. probar-kit.mjs revisa window.__r; el clic fantasma se prueba con toques
+// reales de CDP (window.__fantasma), porque el «click» tardío lo genera el navegador, no la página.
+import { crearSostener } from "/interactivos/kit/sostener.js";
+import { crearReloj } from "/interactivos/kit/reloj.js";
+import { abrioPorToque } from "/interactivos/kit/fantasma.js";
+
+const r = (window.__r = { casos: [], capturas: [] });
+const caso = (nombre, ok, detalle = "") => r.casos.push({ nombre, ok: !!ok, detalle: String(detalle) });
+const $ = (id) => document.getElementById(id);
+const cuadro = () => new Promise((f) => requestAnimationFrame(f));
+const ev = (el, t, x, y, id = 3) => el.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, pointerId: id, pointerType: "touch", isPrimary: true, bubbles: true, cancelable: true }));
+try {
+  // ------------------------------------------------------------ sostener para verter
+  const vaso = $("vaso"); let cambios = [], hayAgua = true, camaraGiro = 0;
+  vaso.parentElement.addEventListener("pointerdown", () => { camaraGiro++; });   // «la cámara» (escucha en burbuja)
+  const S = crearSostener({ lienzo: document.body, toca: (e) => e.target === vaso, boton: $("o-verter"), subir: 300, bajar: 300,
+    puede: () => hayAgua, alCambiar: (v) => cambios.push(v) });
+  const correr = (ms) => { let k = 0; for (let t = 0; t < ms; t += 16) k = S.cuadro(16); return k; };
+  ev(vaso, "pointerdown", 100, 100);
+  caso("sostener: el dedo en el vaso lo sostiene y la cámara no gira", S.sostenido && S.desde === "dedo" && camaraGiro === 0 && cambios.join() === "true", `${S.sostenido} ${camaraGiro}`);
+  let k = correr(150);
+  caso("sostener: se inclina poco a poco (a medio camino aún no vierte)", k > 0.3 && k < 0.7 && !S.vertiendo, k.toFixed(2));
+  k = correr(300);
+  caso("sostener: inclinado del todo, vierte", k === 1 && S.vertiendo);
+  hayAgua = false; S.cuadro(16);
+  caso("sostener: sin agua deja de verter y regresa", !S.vertiendo && S.k < 1);
+  hayAgua = true; correr(400);
+  ev(document.body, "pointerup", 100, 100);
+  caso("sostener: al soltar, deja de verter y regresa", !S.sostenido && (correr(400), S.k === 0) && !S.vertiendo);
+  ev(document.body, "pointerdown", 600, 400, 4);
+  caso("sostener: el dedo fuera del vaso no lo sostiene (gira la cámara)", !S.sostenido && camaraGiro === 1);
+  ev(document.body, "pointerup", 600, 400, 4);
+  const b = $("o-verter"); b.focus();
+  b.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+  correr(400);
+  caso("sostener: con el teclado (Espacio apretado) en «Controles alternativos» también vierte", S.sostenido && S.desde === "teclado" && S.vertiendo);
+  b.dispatchEvent(new KeyboardEvent("keyup", { key: " ", bubbles: true }));
+  caso("sostener: al soltar la tecla deja de verter", !S.sostenido && (correr(400), S.k === 0));
+  b.click(); correr(400);
+  caso("sostener: un clic suelto en el botón no vierte (hay que sostener)", !S.sostenido && S.k === 0);
+
+  // ------------------------------------------------------------ reloj acelerado
+  const R = crearReloj({ segPorMin: 8, buscar: "" });
+  for (let i = 0; i < 480; i++) R.cuadro(1000 / 60);                       // 8 s reales a 60 cuadros
+  caso("reloj: 8 s reales = 1 min de la práctica (a 60 cuadros)", Math.abs(R.minutos - 1) < 1e-6, R.minutos);
+  const R2 = crearReloj({ segPorMin: 8, buscar: "" });
+  for (let i = 0; i < 80; i++) R2.cuadro(100);                             // los mismos 8 s a 10 cuadros (cel lento)
+  caso("reloj: igual en un cel lento (10 cuadros por segundo)", Math.abs(R2.minutos - 1) < 1e-6, R2.minutos);
+  R2.cuadro(5000);
+  caso("reloj: un cuadro trabado (pestaña oculta) adelanta como mucho 0.25 s", Math.abs(R2.minutos - (1 + 0.25 / 8)) < 1e-6, R2.minutos);
+  R2.pausar(); R2.cuadro(1000);
+  caso("reloj: en pausa no avanza", Math.abs(R2.minutos - (1 + 0.25 / 8)) < 1e-6);
+  R.minutos = 3.75;
+  caso("reloj: se lee en minutos y segundos de la práctica", R.texto() === "3:45" && R.factor === 7.5, R.texto());
+  const R3 = crearReloj({ segPorMin: 8, buscar: "?reloj=1" });
+  R3.cuadro(250); R3.cuadro(250); R3.cuadro(250); R3.cuadro(250);
+  caso("reloj: ?reloj=1 en el enlace (pruebas) hace un minuto en 1 s", Math.abs(R3.minutos - 1) < 1e-6 && R3.segPorMin === 1, R3.minutos);
+
+  // ------------------------------------------------------------ clic fantasma (lo siguen los toques reales de probar-kit)
+  const F = (window.__fantasma = { debajo: 0, arreglo: true, abierta: 0, abrir: () => $("abrir").getBoundingClientRect() });
+  $("debajo").addEventListener("click", () => F.debajo++);
+  // se abre al levantar el dedo (como tocar la probeta en el 3D): el click del navegador llega después, a la vista nueva
+  $("abrir").addEventListener("pointerup", () => { $("vista").hidden = false; F.abierta++; if (F.arreglo) abrioPorToque($("vista")); });
+  $("abrir").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("vista").hidden = false; F.abierta++; if (F.arreglo) abrioPorToque($("vista")); $("debajo").focus(); } });
+  F.cerrar = () => { $("vista").hidden = true; };
+} catch (e) { caso("sin errores", false, e.stack || e); }
+window.__listo = true;
+</script>
+</body>
+</html>
