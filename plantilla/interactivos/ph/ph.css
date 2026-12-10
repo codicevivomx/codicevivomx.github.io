@@ -9,6 +9,9 @@
   background: rgba(255, 255, 255, .82); color: var(--tinta); font: 700 11px/1.25 var(--ui); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
 
 /* la carta de cerca: la carta en dos filas y la tira abajo */
+/* los colores de la carta son inventados: se dice en pantalla (9 dic; se quita cuando llegue la foto de la carta de la escuela) */
+.carta-ilustrativa { flex: none; margin: 0; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .16); color: #eeece6; font: 700 13px/1.3 var(--ui); text-align: center; }
 .t-campo { width: min(94vw, calc(100vh - 330px), 560px); aspect-ratio: 1 / 1; border-radius: 18px; background: #e9e6dc; }
 .t-campo canvas { touch-action: none; cursor: grab; }
 .t-campo canvas:focus-visible { outline: 3px solid var(--anil); outline-offset: 2px; }
