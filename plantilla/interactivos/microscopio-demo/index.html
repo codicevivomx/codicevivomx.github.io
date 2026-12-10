@@ -120,7 +120,13 @@
     </div>
     <nav class="acciones" aria-label="Acciones">
       <button id="b-guia" class="boton" type="button" aria-pressed="false">Guíame</button>
-      <button id="b-luz" class="boton" type="button" aria-pressed="false">Prender luz</button>
+      <details id="alt-mesa" class="alternativos alt-mesa">
+        <summary aria-label="Controles alternativos: la luz con un botón">Controles alternativos</summary>
+        <div class="mandos" role="group" aria-label="Controles alternativos">
+          <p class="alt-nota">La luz se prende tocando el interruptor del microscopio, en la base. Si no puedes tocarlo, usa este botón.</p>
+          <button id="b-luz" class="boton" type="button" aria-pressed="false">Prender luz</button>
+        </div>
+      </details>
       <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es">Conocer</button>
       <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto">Ponte a prueba</button>
       <button id="b-ocular" class="boton principal" type="button">Mirar por el ocular</button>
