@@ -4,6 +4,8 @@
 // tienen a la pieza en «piezas» (primero el principal); como aprendizaje esperado, los procesos de desarrollo de
 // aprendizaje que la pieza atiende en su contenido principal (los de apoyo solo se nombran, para que quepa en una hoja).
 // Sin ?pieza muestra la lista; con ?pieza=<id>, la ficha. Rutas del catálogo: desde la raíz del repo.
+// «alFusionar» (clase.json): fichas de piezas que C aún no entrega; salen solas cuando el catálogo las marca «listo».
+// Antes se revisan con ?pieza=<id>&previa: con la marca «lista al fusionar» y sin enlaces a la pieza.
 const RAIZ = "../../../";
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -25,8 +27,10 @@ try {
     const r = c.piezas.find((x) => x.id === id);
     return { ...c, materia: mat.nombre, grado: mat.grado, cuales: r.procesos, principal: r.tipo === "principal" };
   })).sort((a, b) => b.principal - a.principal);
-  const listos = cat.piezas.filter((p) => p.estado === "listo" && cla.fichas[p.id]);
-  const id = new URLSearchParams(location.search).get("pieza");
+  const fichas = { ...cla.fichas, ...(cla.alFusionar || {}) };
+  const listos = cat.piezas.filter((p) => p.estado === "listo" && fichas[p.id]);
+  const q = new URLSearchParams(location.search), id = q.get("pieza");
+  const previa = !listos.some((x) => x.id === id) && q.has("previa") && cla.alFusionar?.[id] ? cat.piezas.find((x) => x.id === id) : null;
 
   if (!id) {   // índice
     document.title = `Fichas para maestros · clase de 25 min${m ? " · " + m : ""}`;
@@ -35,9 +39,10 @@ try {
     $("#f-lista").innerHTML = listos.map((p) => `<li><a href="clase.html?pieza=${encodeURIComponent(p.id)}">${esc(p.titulo)} <span>${esc(p.materia)} · ${p.grado}.° de secundaria</span></a></li>`).join("");
     $("#c-lista").hidden = false;
   } else {
-    const p = listos.find((x) => x.id === id);
+    const p = listos.find((x) => x.id === id) || previa;
     if (!p) throw new Error("pieza desconocida");
-    const d = cla.fichas[p.id], cs = contenidos(p.id), prin = cs.filter((c) => c.principal), apoyo = cs.filter((c) => !c.principal);
+    if (previa) { document.documentElement.dataset.previa = ""; $("#f-aviso").insertAdjacentHTML("afterbegin", '<b class="clase-fusionar">Lista al fusionar.</b> La pieza todavía no está publicada: esta ficha sale sola cuando lo esté. '); }
+    const d = fichas[p.id], cs = contenidos(p.id), prin = cs.filter((c) => c.principal), apoyo = cs.filter((c) => !c.principal);
     document.title = `${p.titulo} · Ficha para maestros, clase de 25 min (borrador)${m ? " · " + m : ""}`;
     $("#f-titulo").textContent = p.titulo;
     $("#f-meta").innerHTML = [["Materia", esc(p.materia)], ["Grado", `${p.grado}.° de secundaria`], ["Duración", o(d.duracion)]]
@@ -63,7 +68,7 @@ try {
     $("#f-revisar").innerHTML = lista(d.revisar);
 
     const abrir = $("#f-abrir"), nombre = p.titulo.replace(/^El /, "el ").replace(/^La /, "la ");
-    if (p.ruta) {
+    if (p.ruta && !previa) {
       abrir.href = RAIZ + p.ruta; abrir.textContent = `Abrir ${nombre}`;
       // un enlace por nivel (clase.json «niveles»): el nivel se elige por enlace, no en la vista
       const niv = Object.entries(d.niveles || {}), NIVEL = { secundaria: "Secundaria", prepa: "Prepa", examen: "Examen" };

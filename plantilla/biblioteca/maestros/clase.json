@@ -1,5 +1,5 @@
 {
-  "nota": "Fichas para maestros de los instrumentos listos, para una clase de 25 min (celular en parejas + proyector) antes de la práctica real. Mismo formato que borradores.json (fichas por id de catalogo.json con duracion, usos, actividad y logros) y además: laboratorio (qué hacer después en el laboratorio real), preguntas (para el grupo), evidencia (qué entrega el alumno) y revisar (lo que no es seguro). El contenido del programa y el aprendizaje esperado no se escriben aquí: salen de ../curriculo.json (texto oficial). Los textos son del carril B y ningún docente los ha revisado: todo va marcado «borrador, revisar con maestro». Cada dato sale del archivo de datos de su instrumento (plantilla/interactivos/<carpeta>/). Los carga solo maestros/clase.html (lista y ?pieza=<id>). «niveles»: cuántas preguntas trae «Ponte a prueba» en cada nivel; con eso la ficha arma un enlace por nivel (sin parámetro = secundaria, ?nivel=prepa, ?nivel=examen), porque el nivel se elige por enlace y no en la vista (decisión de Gato, anotada por A en docs/carriles/B.md). {} = un solo enlace (el microscopio no lee ?nivel).",
+  "nota": "Fichas para maestros de los instrumentos listos, para una clase de 25 min (celular en parejas + proyector) antes de la práctica real. Mismo formato que borradores.json (fichas por id de catalogo.json con duracion, usos, actividad y logros) y además: laboratorio (qué hacer después en el laboratorio real), preguntas (para el grupo), evidencia (qué entrega el alumno) y revisar (lo que no es seguro). El contenido del programa y el aprendizaje esperado no se escriben aquí: salen de ../curriculo.json (texto oficial). Los textos son del carril B y ningún docente los ha revisado: todo va marcado «borrador, revisar con maestro». Cada dato sale del archivo de datos de su instrumento (plantilla/interactivos/<carpeta>/). Los carga solo maestros/clase.html (lista y ?pieza=<id>). «niveles»: cuántas preguntas trae «Ponte a prueba» en cada nivel; con eso la ficha arma un enlace por nivel (sin parámetro = secundaria, ?nivel=prepa, ?nivel=examen), porque el nivel se elige por enlace y no en la vista (decisión de Gato, anotada por A en docs/carriles/B.md). {} = un solo enlace (el microscopio no lee ?nivel). «alFusionar»: fichas listas de piezas que C todavía no entrega (marca «lista al fusionar»). Mismo formato; salen solas en la lista y con su enlace cuando el catálogo marque la pieza «listo» con su «ruta». Antes se revisan con ?pieza=<id>&previa. Sus «niveles» se cuentan del archivo de datos de C (plantilla/datos-instrumentos/) y se confirman al fusionar.",
   "lema": "No sustituye al laboratorio, lo aprovecha mejor.",
   "fichas": {
     "microscopio": { "duracion": "25 min, antes de la práctica en el laboratorio.",
@@ -307,5 +307,87 @@
         "El pH del jabón y del bicarbonato es de ejemplo, y cuántas gotas neutralizan el vinagre depende del de la escuela: medirlos.",
         "Cloro, amoniaco y destapacaños solo los maneja el maestro; esta clase no los usa."
       ] }
+  },
+  "alFusionar": {
+    "biologia-bio-9": { "duracion": "25 min, antes de la práctica con el microscopio.",
+      "niveles": {},
+      "usos": [
+        { "modo": "Proyector", "texto": "El maestro suelta el brote en el proyector y el grupo predice hasta dónde llega antes de cada corrida." },
+        { "modo": "Celular en parejas", "texto": "Uno cambia cuántos están vacunados y corre el brote; el otro anota la predicción y lo que pasó. Cambian a la mitad." }
+      ],
+      "actividad": [
+        "(3 min) Pregunta inicial: ¿por qué una gripa puede llegar a todo el salón en pocos días?",
+        "(6 min) En el proyector, «Guíame»: comparar una bacteria y un virus (tamaño, estructura, cómo se reproducen) e intentar verlos con el microscopio.",
+        "(10 min) En parejas: escribir la hipótesis, soltar el brote y cambiar cuántos están vacunados, prediciendo antes de cada corrida.",
+        "(3 min) Reto: encontrar, con el menor número de corridas, cuánta vacunación detiene el brote.",
+        "(3 min) Cierre: ordenar las tarjetas de riesgos y beneficios y decir una conclusión con su fuente."
+      ],
+      "laboratorio": [
+        "Ver la laminilla de bacterias del yogur con el microscopio: la bacteria se alcanza a ver; el virus, no.",
+        "Vigilar dos ideas equivocadas: buscar un virus con el microscopio óptico y creer que el antibiótico cura una enfermedad viral.",
+        "Consultar en la Secretaría de Salud qué vacunas tocan a su edad y contra qué protege cada una."
+      ],
+      "preguntas": [
+        "¿Qué tienen distinto una bacteria y un virus?",
+        "¿Por qué el virus no se ve con el microscopio de la escuela?",
+        "Si casi todo el grupo está vacunado, ¿qué le pasa a quien no puede vacunarse?",
+        "¿Por qué el antibiótico no cambia un brote de gripa?"
+      ],
+      "evidencia": [
+        "La hipótesis escrita y la tabla de corridas: cuántos vacunados y hasta dónde llegó el brote.",
+        "La pantalla «Resumen de la sesión» de la pareja (pasos, errores y reto), sin nombre."
+      ],
+      "logros": [
+        "Describir en qué se distinguen una bacteria y un virus.",
+        "Proponer por qué una enfermedad infecciosa se propaga rápido y contrastarlo con lo observado.",
+        "Explicar cómo vacunar a muchos protege también a quien no puede vacunarse.",
+        "Nombrar un riesgo y un beneficio de una vacuna, con su fuente oficial."
+      ],
+      "revisar": [
+        "El brote es un modelo simplificado, no una predicción real: hay que decirlo en clase.",
+        "Tamaños, riesgos y beneficios: solo con fuente de la Secretaría de Salud o de la OMS.",
+        "Puede tocar creencias de las familias: revisarlo con el maestro antes."
+      ]
+    },
+    "mechero": { "duracion": "25 min, antes de la práctica en el laboratorio.",
+      "niveles": { "secundaria": 7, "prepa": 9, "examen": 11 },
+      "usos": [
+        { "modo": "Proyector", "texto": "El maestro abre el mechero en el proyector y hace con el grupo los pasos de seguridad: prepararse, revisar la manguera y cerrar el collarín." },
+        { "modo": "Celular en parejas", "texto": "Uno enciende y regula la flama; el otro lee el paso y vigila los errores de seguridad. Cambian para apagar." }
+      ],
+      "actividad": [
+        "(3 min) Pregunta inicial: ¿por qué la flama de la estufa es azul y la de una vela, amarilla?",
+        "(7 min) En el proyector, «Guíame» hasta encender: prepararse, revisar la manguera, cerrar el collarín, el cerillo primero y luego el gas.",
+        "(9 min) En parejas: abrir el collarín hasta la flama azul, buscar el punto más caliente arriba del cono interno, apagar cerrando el gas y esperar a que se enfríe.",
+        "(3 min) «Ponte a prueba»: el orden para encender y cuál flama calienta más.",
+        "(3 min) Cierre: la flama es una combustión, una reacción que desprende calor. ¿Qué entra y qué sale?"
+      ],
+      "laboratorio": [
+        "Encender el mechero real con el maestro al lado: ya saben el orden (collarín cerrado, cerillo, gas) y por qué.",
+        "Vigilar: abrir el gas antes del cerillo, calentar dentro del cono y tocar el tubo caliente.",
+        "Comparar las dos flamas debajo de una cápsula de porcelana: la amarilla la tizna de hollín; la azul, no."
+      ],
+      "preguntas": [
+        "¿Por qué se prende el cerillo antes de abrir el gas?",
+        "¿Qué cambia al abrir el collarín y por qué la flama se pone azul?",
+        "¿Dónde está el punto más caliente de la flama?",
+        "¿Qué entra y qué sale en la combustión del gas?"
+      ],
+      "evidencia": [
+        "Dibujo de las dos flamas con sus zonas y el punto más caliente señalado.",
+        "La pantalla «Resumen de la sesión» de la pareja (pasos, errores y respuestas), sin nombre."
+      ],
+      "logros": [
+        "Encender y apagar el mechero en el orden seguro.",
+        "Regular el aire hasta tener una flama azul.",
+        "Señalar el punto más caliente de la flama.",
+        "Explicar que la flama es una combustión, una reacción que desprende calor."
+      ],
+      "revisar": [
+        "Si la escuela usa gas LP o natural, y cerillo o encendedor.",
+        "La temperatura de la flama que marca la pieza está por verificar.",
+        "Que atienda los procesos 1 y 3 de «Las reacciones químicas» es propuesta nuestra."
+      ]
+    }
   }
 }
