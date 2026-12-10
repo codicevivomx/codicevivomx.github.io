@@ -20,7 +20,7 @@ import * as TEX from "./texturas.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "../kit/npr.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPrueba } from "../kit/prueba.js";
-import { crearGuiame } from "../kit/guiame.js";
+import { crearGuiame, textoDe } from "../kit/guiame.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
 import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 
@@ -472,8 +472,7 @@ function sincronizarUI() {
     $(id).setAttribute("aria-pressed", String(E.luz));
   }
   $("ocular-info").textContent = `Objetivo ${o.aum}× · aumento total ${o.aum * 10}×`;
-  $("o-aumento-txt").textContent = `${o.aum}×`;
-  $("o-aumento").setAttribute("aria-label", `Objetivo ${o.aum}× (aumento total ${o.aum * 10}×): toca para girar el revólver`);
+  $("o-revolver").textContent = `Girar revólver (ahora ${o.aum}×)`;
   $("b-laminilla").textContent = E.laminilla ? `Laminilla: ${MUESTRAS[E.muestra].corto}` : "Sin laminilla";
   $("o-laminilla-txt").textContent = E.laminilla ? MUESTRAS[E.muestra].corto : "Ninguna";
   $("o-lam-mano").textContent = E.laminilla ? "Quitar la laminilla" : "Poner la laminilla";
@@ -670,14 +669,19 @@ const PASOS = [
   { titulo: "Prende la luz", texto: "Toca el interruptor rojo, en la base, a la derecha: se prende la luz. Déjala baja.", control: "interruptor", sentido: () => 0, hecho: () => E.luz },
   { titulo: "Objetivo 4×", texto: "Gira con el dedo el revólver (el disco que carga los objetivos) hasta que el más corto, el 4×, quede sobre la laminilla y encaje.", control: "revolver", sentido: () => 1,
     hecho: (s) => objActual() === 0 && s.desalineado < 0.05 },
-  { titulo: "Sube la platina", texto: "Gira el tornillo grande, abajo a un lado del brazo: la platina sube. Mira de lado y detente cuando el objetivo quede cerca de la laminilla. Luego toca el ocular (arriba del tubo) para mirar por él.",
+  { titulo: "Sube la platina", texto: "Gira el tornillo grande, abajo a un lado del brazo: la platina sube. Mira de lado y detente cuando el objetivo quede cerca de la laminilla.",
     control: "macro", sentido: (s) => (s.foco < 0 ? 1 : -1), hecho: (s) => objActual() === 0 && s.d < OBJ[0].tol * 8 },
-  { titulo: "Enfoca", texto: "Mirando por el ocular, gira despacio el tornillo chico (el micrométrico, al centro del grande) hasta que las células se vean nítidas.",
+  // 10 dic: nunca pedir lo ya hecho: si ya mira por el ocular, no se le pide tocarlo
+  { titulo: "Enfoca", texto: () => (E.modo === "ocular" ? "Gira despacio el tornillo chico (el micrométrico, al centro del grande) hasta que las células se vean nítidas."
+    : "Toca el ocular (arriba del tubo) para mirar por él y gira despacio el tornillo chico (el micrométrico, al centro del grande) hasta que las células se vean nítidas."),
     control: "micro", sentido: (s) => (s.foco < 0 ? 1 : -1), hecho: (s) => GUIA.usado.micro && s.blur < 0.6 },
   { titulo: "Diafragma", texto: "Mueve la palanquita del diafragma, debajo de la platina, hasta que se vean bien los bordes de las células.", control: "diafragma",
     sentido: () => (E.diafragma > 0.5 ? -1 : 1), hecho: (s) => GUIA.usado.diafragma && s.b > 0.45 && s.b < 1.45 && E.diafragma > 0.2 && E.diafragma < 0.8 },
-  { titulo: "Objetivo 10×", texto: "Gira el revólver al objetivo que sigue, el 10×. Afina solo con el tornillo chico.", control: "revolver", sentido: () => 1,
+  // 10 dic (como el 4× del estereoscópico): cambiar de objetivo y enfocar son dos pasos; si ya está en 10×, el primero se salta
+  { titulo: "Objetivo 10×", texto: "Gira con el dedo el revólver al objetivo que sigue, el 10×. Son 100 aumentos: objetivo 10× por ocular 10×.", control: "revolver", sentido: () => 1,
     hecho: (s) => objActual() === 1 && s.desalineado < 0.05 },
+  { titulo: "Enfoca a 10×", corto: "Afina", texto: "Gira despacio solo el tornillo chico (el micrométrico) hasta que las células se vean nítidas. Con el grande, a 10× chocarías con la laminilla.",
+    control: "micro", sentido: (s) => (s.foco < 0 ? 1 : -1), hecho: (s) => objActual() === 1 && s.desalineado < 0.05 && s.blur < 0.6 },
   // cuidar el microscopio al terminar (§4)
   { titulo: "Baja la platina", corto: "Bajar", texto: "Terminaste de observar: gira el tornillo grande (el macrométrico) hasta que la platina quede hasta abajo.", control: "macro", sentido: () => -1,
     hecho: () => E.platina <= -0.008 },
@@ -806,9 +810,9 @@ function guiaDelPaso(s) {           // la guía coral sigue al paso actual
   const p = PASOS[GUIA.paso];
   if (!p) return { control: null, texto: "¡Listo! Usaste el microscopio como en el laboratorio." };
   const enOcular = E.modo === "ocular";
-  if (enOcular && p.control === "revolver") return { control: null, boton: "o-revolver-2", texto: `Paso ${GUIA.paso + 1} de ${PASOS.length} · Toca «Girar revólver».` };
+  // en el ocular también se señala la pieza en 3D (el revólver se gira con el dedo; su botón vive en «Controles alternativos»)
   const control = typeof p.control === "function" ? p.control(s) : p.control;
-  return { control, sentido: p.sentido?.(s) ?? 0, texto: enOcular ? `Paso ${GUIA.paso + 1} de ${PASOS.length} · ${p.texto}` : p.texto };
+  return { control, sentido: p.sentido?.(s) ?? 0, texto: enOcular ? `Paso ${GUIA.paso + 1} de ${PASOS.length} · ${textoDe(p, s)}` : textoDe(p, s) };
 }
 // §12 Guíame en cel (< 600 px): la tarjeta es compacta, se minimiza a una pastilla y nunca tapa el control guiado ni su
 // flecha: si le cae encima, se va al borde de abajo (el encuadre del 3D la sigue: marcoMeta) y, si ahí también estorba,
@@ -1249,7 +1253,6 @@ function pintarOculares() {
   revisarReto(s, vistas);
   evaluarPasos(s);
   guiaActual = GUIA.activa && !VOLVER.ocular ? guiaDelPaso(s) : guia(vistas);   // salió del ocular a cambiar la laminilla: la guía va a la pinza
-  $("o-revolver-2").classList.toggle("guiado", guiaActual.boton === "o-revolver-2");
   $("o-pista-guia").textContent = guiaActual.texto;
   const sinLam = E.modo === "ocular" && !E.laminilla && !CAMBIO.id;      // §12: en el ocular sin laminilla, un botón la pone
   if ($("o-poner-lam").hidden === sinLam) { $("o-poner-lam").hidden = !sinLam; $("ocular-pista").classList.toggle("con-boton", sinLam); }
@@ -1685,7 +1688,7 @@ function iniciar() {
       sucio = true;
     } else E.revInicio = 0;
     const girando = animandoRev() || E.arrastrandoRev;
-    for (const id of ["o-revolver-2", "o-revolver", "o-aumento"]) if ($(id).disabled !== girando) $(id).disabled = girando;
+    if ($("o-revolver").disabled !== girando) $("o-revolver").disabled = girando;
     if (sucio) {
       sucio = false;
       sucio3d = true;
@@ -1760,8 +1763,6 @@ $("o-poner-lam").addEventListener("click", () => {
   }
   cambiarDesdeOcular(E.pendiente || E.muestra);
 });
-$("o-revolver-2")?.addEventListener("click", siguienteObjetivo);
-$("o-aumento").addEventListener("click", siguienteObjetivo);
 $("b-ocular").addEventListener("click", () => abrirOcular());
 $("b-guia").addEventListener("click", () => abrirGuia(!GUIA.activa));
 $("pasos-barra").addEventListener("click", () => {        // cel: la barra «3/12» despliega (o pliega) la cuadrícula de pasos

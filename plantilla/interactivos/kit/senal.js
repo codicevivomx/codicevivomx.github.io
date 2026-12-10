@@ -17,7 +17,7 @@ export function crearSenal({ contenedor, camara, lienzo }) {
   el.className = "kit-senal"; el.hidden = true; el.setAttribute("aria-hidden", "true");
   el.innerHTML = '<svg viewBox="0 0 40 48"><path d="M20 4v30M8 24l12 14 12-14"/></svg>';
   contenedor.appendChild(el);
-  const caja = new THREE.Box3(), v = new THREE.Vector3();
+  const v = new THREE.Vector3(), esquinas = [], reserva = [];   // reserva: vectores que se reusan cada cuadro
   let objetos = null, dos = null, cuadro = 0;
 
   function apuntar(lista) { dos = null; cancelAnimationFrame(cuadro); delete el.dataset.viaja; objetos = lista && lista.length ? lista : null; if (!objetos) el.hidden = true; }
@@ -53,20 +53,30 @@ export function crearSenal({ contenedor, camara, lienzo }) {
   function colocar() {
     if (dos) { colocar2D(); return; }
     if (!objetos || !camara || !lienzo) { el.hidden = true; return; }
-    caja.makeEmpty();
-    for (const o of objetos) caja.expandByObject(o);   // el contorno mismo (su «madre» puede ser una pieza mayor: el interruptor cuelga de la base)
-    if (caja.isEmpty()) { el.hidden = true; return; }
+    // esquinas de la caja PROPIA de cada malla (gira con la pieza): la caja alineada al mundo de un tubo inclinado, vista
+    // desde arriba, sube mucho más que el tubo y la flecha quedaba sobre otra pieza (10 dic, tubos del estereoscópico)
+    esquinas.length = 0;
+    for (const o of objetos) o.traverse((m) => {     // el contorno mismo (su «madre» puede ser una pieza mayor: el interruptor cuelga de la base)
+      const g = m.geometry; if (!g?.attributes?.position) return;
+      if (!g.boundingBox) g.computeBoundingBox();
+      const bb = g.boundingBox; if (bb.isEmpty()) return;
+      m.updateWorldMatrix(true, false);
+      for (let i = 0; i < 8; i++) { const q = reserva[esquinas.length] ||= new THREE.Vector3(); esquinas.push(q.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).applyMatrix4(m.matrixWorld)); }
+    });
+    if (!esquinas.length) { el.hidden = true; return; }
     const r = lienzo.getBoundingClientRect(), b = (el.parentElement || contenedor).getBoundingClientRect();
     if (!r.width || !r.height) { el.hidden = true; return; }
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, detras = 0;
-    for (let i = 0; i < 8; i++) {
-      v.set(i & 1 ? caja.max.x : caja.min.x, i & 2 ? caja.max.y : caja.min.y, i & 4 ? caja.max.z : caja.min.z).project(camara);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, detras = 0;
+    for (const e of esquinas) {
+      v.copy(e).project(camara);
       if (v.z > 1) { detras++; continue; }
       const x = (v.x + 1) / 2 * r.width, y = (1 - v.y) / 2 * r.height;
-      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y);
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
     }
-    if (detras === 8) { el.hidden = true; return; }
-    let x = (x0 + x1) / 2, y = y0 - 10, giro = 0;
+    if (detras === esquinas.length) { el.hidden = true; return; }
+    // la punta sobre la orilla de arriba, pero nunca a más de 24 px del centro: en una pieza inclinada (un anillo, un tubo)
+    // la esquina más alta de su caja queda muy arriba de la pieza y la flecha parecía señalar otra cosa (10 dic)
+    let x = (x0 + x1) / 2, y = Math.max(y0 - 10, (y0 + y1) / 2 - 24), giro = 0;
     const m = 30;
     if (x < m || x > r.width - m || y < m + 26 || y > r.height - m) {     // fuera (o al ras): a la orilla, apuntando hacia la pieza
       const cx = r.width / 2, cy = r.height / 2, px = Math.min(r.width - m, Math.max(m, x)), py = Math.min(r.height - m, Math.max(m + 26, y));

@@ -137,17 +137,18 @@
       </div>
       <p id="ocular-info" class="solo-lector" aria-live="polite">20 aumentos</p>
       <div class="o-fila" role="toolbar" aria-label="Opciones de los oculares">
-        <button id="o-aumento" class="o-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 6v12M6 12h12"/></svg><span id="o-aumento-txt">2×</span></button>
         <button id="o-luz-arriba" class="o-btn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M12 13v8M8.5 17.5l3.5 3.5 3.5-3.5"/></svg><span>Arriba</span></button>
         <button id="o-luz-abajo" class="o-btn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="16" r="3.5"/><path d="M12 11V3M8.5 6.5L12 3l3.5 3.5"/></svg><span>Abajo</span></button>
         <button id="o-placa" class="o-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13" rx="8.5" ry="4"/><path d="M3.5 13v2c0 2.2 3.8 4 8.5 4s8.5-1.8 8.5-4v-2"/></svg><span id="o-placa-txt">Blanca</span></button>
         <button id="o-laminilla" class="o-btn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="5" ry="7"/><path d="M12 5v14"/></svg><span id="o-laminilla-txt">Hormiga</span></button>
         <button id="o-ojo" class="o-btn" type="button" aria-label="Tapar un ojo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/></svg><span id="o-ojo-txt">Dos ojos</span></button>
         <details id="alternativos" class="alternativos">
-          <summary class="o-btn" aria-label="Controles alternativos: perillas en pantalla"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 12l3.6-3.6"/><path d="M12 2.5v2M21.5 12h-2M4.5 12h-2"/></svg><span>Perillas</span></summary>
+          <summary class="o-btn" aria-label="Controles alternativos: perillas y aumento en pantalla"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 12l3.6-3.6"/><path d="M12 2.5v2M21.5 12h-2M4.5 12h-2"/></svg><span>Perillas</span></summary>
           <div class="mandos">
             <div id="consola" class="consola e-consola" role="group" aria-label="Perillas del estereoscópico"></div>
             <p class="ocular-nota">Controles alternativos: gira cada perilla en círculo o arrastrándola hacia arriba o abajo. También con el teclado.</p>
+            <p class="ocular-nota">El aumento se cambia girando el selector (el cuerpo redondo de la cabeza). Si no puedes girarlo, usa este botón.</p>
+            <button id="o-revolver-2" class="boton" type="button">Cambiar a 4×</button>
           </div>
         </details>
       </div>
@@ -161,7 +162,6 @@
         <p id="o-aviso" class="aviso o-aviso" hidden role="alert"></p>
       </div>
       <div class="o-barra">
-        <button id="o-revolver-2" class="boton" type="button">Cambiar a 4×</button>
         <button id="o-volver" class="boton principal" type="button">Volver al estereoscópico</button>
       </div>
     </div>
