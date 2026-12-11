@@ -6,6 +6,8 @@
 // Revisa: arranque sin errores, toques reales en los controles del 3D (la cámara no gira con el dedo en un control),
 // perillas del kit en la vista por los oculares, lo que se ve con cada luz/placa/muestra, Guíame completa con el archivo
 // de datos, Conocer (ficha y recorrido), Ponte a prueba, reto y evidencia. Los cps del campo: medir-estereo.mjs.
+// PANTALLAS=aulas: solo el Guíame completo en las pantallas de las aulas (tableta 768 × 1024 y 1024 × 768 con DPR 2;
+// pizarra táctil 1920 × 1080 con DPR 1, navegador de compu con toque), por los oculares y en la vista normal.
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdirSync, mkdtempSync, readFile, writeFileSync } from "node:fs";
@@ -55,10 +57,11 @@ async function foto(archivo) {
   console.log("captura", archivo);
 }
 let MOVIL = true;
-async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 2.625 : 1) {
-  MOVIL = movil;
+// tactil: con toque aunque no sea cel (la pizarra digital: navegador de compu, pantalla táctil)
+async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 2.625 : 1, tactil = movil) {
+  MOVIL = tactil;
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
-  await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
+  await cdp("Emulation.setTouchEmulationEnabled", { enabled: tactil, maxTouchPoints: tactil ? 5 : 1 });
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/estereoscopio/index.html${conCalidad(consulta)}` });
   for (let i = 0; i < 80; i++) { if (await evalua("!!window.__estereo && (__estereo.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
   await evalua("localStorage.clear()");
@@ -81,6 +84,8 @@ const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok, ...extr
 const pon = (o) => evalua(`(Object.assign(__estereo.E, ${JSON.stringify(o)}), __estereo.cambio(), true)`);
 
 // ---------------------------------------------------------------- portada y vista normal
+const SALTAR = process.env.PANTALLAS === "aulas";   // en las aulas solo el Guíame (lo demás ya se prueba en cel y compu)
+if (!SALTAR) {
 await abrir(412, 915, true, "");
 await foto("cel-portada.png");
 await evalua("document.getElementById('empezar').click()");
@@ -90,6 +95,7 @@ anota("arranca desde la portada", await evalua("__estereo.listo() && document.ge
 await foto("cel-inicio.png");
 await abrir(1280, 720, false);
 await foto("pc-inicio.png");
+}
 
 // ---------------------------------------------------------------- toques reales en el 3D (cel)
 await abrir(412, 915, true);
@@ -252,14 +258,26 @@ anota("regresa a la vista normal", (await E("modo")) === '"normal"');
 // lo que pide tocar está a la vista (dentro del lienzo, sin nada encima) y la flecha sobre ello. En 360 y 390 desde los
 // oculares; en 412, en la vista normal (la cámara va a la vista de la pieza).
 const anotaG = anota, fotoG = foto;
-const ANCHOS = [[360, 800, true], [390, 844, true], [412, 915, false]];
-for (const [ANCHO, ALTO, OCULAR] of ANCHOS) {
+// [ancho, alto, por los oculares, DPR, cel]
+const AULAS = process.env.PANTALLAS === "aulas";
+const ANCHOS = AULAS
+  ? [[768, 1024, true, 2, true], [768, 1024, false, 2, true], [1024, 768, true, 2, true], [1024, 768, false, 2, true], [1920, 1080, true, 1, false], [1920, 1080, false, 1, false]]
+  : [[360, 800, true, 3, true], [390, 844, true, 3, true], [412, 915, false, 3, true]];
+for (const [ANCHO, ALTO, OCULAR, DPR, CEL] of ANCHOS) {
 const B390 = OCULAR;
 const R = crearRevisor({ cdp, evalua, gancho: "__estereo" });
-const anota = (t, ok, x) => anotaG(`${t} [${ANCHO} × ${ALTO} @3]`, ok, x), foto = (a) => fotoG(a.replace(/^cel-/, `cel${ANCHO}-`));
-await abrir(ANCHO, ALTO, true, undefined, 3);
+const NOM = AULAS ? `aula${ANCHO}x${ALTO}-${OCULAR ? "oculares" : "3d"}-` : `cel${ANCHO}-`;
+const anota = (t, ok, x) => anotaG(`${t} [${ANCHO} × ${ALTO} @${DPR}${AULAS ? (OCULAR ? ", oculares" : ", vista normal") : ""}]`, ok, x), foto = (a) => fotoG(a.replace(/^cel-/, NOM));
+await abrir(ANCHO, ALTO, CEL, undefined, DPR, true);
 await evalua("__estereo.abrirGuia(true)"); await w(500);
 if (OCULAR) { await evalua("__estereo.abrirOcular()"); for (let i = 0; i < 20 && !(await evalua("__estereo.fotoLista()")); i++) await w(300); await w(900); await R.revisar("al abrir los oculares"); }
+if (AULAS) {                                        // nada se sale de la pantalla y los botones visibles miden ≥ 40 px y caben
+  const m = JSON.parse(await evalua(`JSON.stringify((() => { const d = document.documentElement, malos = [];
+    for (const b of document.querySelectorAll("#app button, #app summary")) { if (!b.offsetParent || b.closest(".e-credito") || (b.tagName !== "SUMMARY" && b.closest("details:not([open])"))) continue;   /* lo de un «Controles alternativos» cerrado no se ve; el crédito de la foto es texto */ const r = b.getBoundingClientRect(); if (r.width === 0) continue;
+      if (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1 || Math.min(r.width, r.height) < 40) malos.push((b.id || b.textContent.trim().slice(0, 18)) + ":" + [r.x, r.y, r.width, r.height].map(Math.round).join(",")); }
+    return { desborda: d.scrollWidth > innerWidth + 1 || d.scrollHeight > innerHeight + 1, malos }; })())`));
+  anota("nada se sale de la pantalla y los botones miden ≥ 40 px", !m.desborda && m.malos.length === 0, m);
+}
 // lo que pide el paso se ve: espera a que la cámara llegue y mide la pieza y la flecha
 const vistaOk = [];
 const revisarVista = async (n) => {
@@ -328,6 +346,12 @@ await foto("cel-guiame-listo.png");
 if (R) { const r = R.resumen(); anota("blindaje: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error", r.fallas.length === 0 && r.vistas >= 9 && (!OCULAR || r.campos >= 8), r); await evalua("localStorage.clear()"); }
 }
 
+if (AULAS) {                                        // solo el Guíame en las pantallas de las aulas
+  const malos = res.filter((r) => !r.ok);
+  writeFileSync(join(SALIDA, "resultado.json"), JSON.stringify({ fecha: new Date().toISOString(), ok: res.length - malos.length, fallas: malos.length, res }, null, 2));
+  console.log(`\n${res.length - malos.length} ok, ${malos.length} fallas`);
+  ch.kill(); srv.close(); process.exit(malos.length ? 1 : 0);
+}
 // ---------------------------------------------------------------- 4× ya puesto: no pide girar el selector (10 dic)
 {
   await abrir(390, 844, true, undefined, 3);

@@ -53,9 +53,10 @@ async function foto(archivo) {
   writeFileSync(join(SALIDA, archivo), Buffer.from(r.result.data, "base64"));
   console.log("captura", archivo);
 }
-async function abrir(ancho, alto, movil, consulta, dpr = movil ? 2.625 : 1) {
+// tactil: con toque aunque no sea cel (la pizarra digital: navegador de compu con pantalla táctil)
+async function abrir(ancho, alto, movil, consulta, dpr = movil ? 2.625 : 1, tactil = movil) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
-  await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
+  await cdp("Emulation.setTouchEmulationEnabled", { enabled: tactil, maxTouchPoints: tactil ? 5 : 1 });
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/microscopio-demo/${conCalidad(consulta)}` });
   for (let i = 0; i < 60; i++) {
     if (await evalua("!!document.getElementById('cargando') && (document.getElementById('cargando').hidden || !document.getElementById('portada').hidden)")) break;
@@ -164,7 +165,7 @@ await vista(412, 915, true, "index.html?captura=ocular", "cel-ocular-enfocado.pn
 res.push({ prueba: "cel: enfocado sin resaltar", guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.guia()")) === null });
 
 }
-if (process.env.SOLO !== "muestras" && process.env.SOLO !== "laminillas" && process.env.SOLO !== "blindaje") {
+if (process.env.SOLO !== "muestras" && process.env.SOLO !== "laminillas" && process.env.SOLO !== "blindaje" && process.env.SOLO !== "aulas") {
 // inercia: un arrastre rápido sigue moviendo la platina después de soltar
 await abrir(412, 915, true, "index.html?captura=ocular-lejos");
 {
@@ -1072,6 +1073,108 @@ if (!process.env.SOLO || process.env.SOLO === "laminillas") {
   }
 }
 // ---------------------------------------------------------------- blindaje en cel (8 dic; estándar, «Blindaje en celular»)
+// ---------------------------------------------------------------- aulas (11 dic): tableta y pizarra digital
+// Las aulas Mixtli Digital tienen tabletas (768 × 1024 y 1024 × 768, DPR 2) y pizarra digital táctil con proyector
+// (1920 × 1080, DPR 1, navegador de compu con toque). En cada pantalla, el Guíame de principio a fin (13 pasos) con
+// toques reales: «Guíame» se abre con el dedo; en cada paso la pieza que pide se ve dentro del 3D, nada la tapa (ni la
+// tarjeta de la guía) y se alcanza con el dedo; el gesto de ese paso mueve el control y la cámara no se mueve sola; de
+// «Sube la platina» a «Baja la platina» también por el ocular. Además: nada se sale de la pantalla y los botones miden
+// al menos 40 px (los controles del kit). Las capturas, «aula<ancho>x<alto>-…».
+if (process.env.SOLO === "aulas") {
+  const PANTALLAS = [[768, 1024, 2, true], [1024, 768, 2, true], [1920, 1080, 1, false]];
+  const prep = [
+    "E.luz = false",
+    "E.luz = true; E.rev = E.revVis = 1",
+    "E.luz = true; E.rev = E.revVis = 0; E.platina = -0.01",
+    "E.luz = true; E.platina = 0",
+    "E.luz = true; E.platina = 0",
+    "E.luz = true; E.rev = E.revVis = 0",
+    "E.luz = true; E.rev = E.revVis = 1; E.platina = -0.002",
+    "E.luz = true; E.rev = E.revVis = 1; E.platina = 0",
+    "E.luz = true; E.rev = E.revVis = 1; E.platina = -0.01",
+    "E.luz = true; E.rev = E.revVis = 0; E.laminilla = true; E.lam = 0; E.pinza = 0",
+    "E.luz = true; E.laminilla = false; E.lam = 1; E.polvo = true",
+    "E.luz = true; E.polvo = false; E.mancha = false; E.intensidad = 0.5",
+    "E.luz = true; E.intensidad = 0.05",
+  ];
+  // el gesto de cada control y el dato que debe cambiar
+  const GESTO = { interruptor: ["toque", "E.luz"], revolver: [[130, 0], "E.rev"], macro: [[0, -100], "E.platina"], micro: [[0, -50], "E.micro"],
+    diafragma: [[30, 0], "E.diafragma"], intensidad: [[0, -40], "E.intensidad"] };
+  const centroEl = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || !e.offsetParent) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
+  const tocarEl = async (sel) => { const c = await centroEl(sel); if (c) await toque(c.x, c.y); return !!c; };
+  // nada se sale de la pantalla (ni se puede desplazar la página) y los botones visibles miden ≥ 44 px y caben
+  const maqueta = async () => JSON.parse(await evalua(`JSON.stringify((() => { const d = document.documentElement, malos = [];
+    for (const b of document.querySelectorAll("#app button, #app summary, #app select")) { if (!b.offsetParent || b.closest(".e-credito") || (b.tagName !== "SUMMARY" && b.closest("details:not([open])"))) continue;   /* lo de un «Controles alternativos» cerrado no se ve; el crédito de la foto es texto */ const r = b.getBoundingClientRect();
+      if (r.width === 0) continue;
+      if (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1 || Math.min(r.width, r.height) < 40) malos.push((b.id || b.textContent.trim().slice(0, 18)) + ":" + [r.x, r.y, r.width, r.height].map(Math.round).join(",")); }
+    return { desborda: d.scrollWidth > innerWidth + 1 || d.scrollHeight > innerHeight + 1, malos }; })())`));
+  for (const [ANCHO, ALTO, DPR, CEL] of PANTALLAS.filter((p) => !process.env.AULA || String(p[0]) === process.env.AULA)) {   // AULA=1024: solo esa pantalla
+    const tag = `${ANCHO} × ${ALTO} @${DPR}${CEL ? "" : " (pizarra)"}`, pre = `aula${ANCHO}x${ALTO}`;
+    MOVIL = true;                                  // toques reales también en la pizarra
+    await abrir(ANCHO, ALTO, CEL, "index.html?captura=inicio", DPR, true);
+    const R = crearRevisor({ cdp, evalua, gancho: "__demo", campos: ["#mini-campo", "#campo"] });
+    await foto(`${pre}-inicio.png`);
+    const m0 = await maqueta();
+    res.push({ prueba: `aulas ${tag}: nada se sale de la pantalla y los botones miden ≥ 40 px`, ...m0, ok: !m0.desborda && m0.malos.length === 0 });
+    const abrio = (await tocarEl("#b-guia")) && (await evalua("!document.getElementById('pasos').hidden"));
+    await w(800);
+    const mg = await maqueta();
+    res.push({ prueba: `aulas ${tag}: «Guíame» se abre con el dedo y su tarjeta cabe`, abrio, ...mg, ok: abrio && !mg.desborda && mg.malos.length === 0 });
+    await foto(`${pre}-guia-1.png`);
+    const fallas = [], tapadas = [], enPaso = [];
+    for (let k = 0; k < 13; k++) {
+      await evalua(`(() => { const E = __demo.E; ${prep[k]}; __demo.irPaso(${k}); __demo.cambio(); })()`); await w(1300);
+      enPaso.push(await evalua("__demo.paso()"));
+      await R.revisar(`${tag} paso ${k + 1}`);
+      const c = await evalua("__demo.guia()");
+      await camaraQuieta();
+      await foto(`${pre}-paso-${k + 1}.png`);
+      if (c) {
+        // la pieza del paso dentro del 3D y sin nada encima (la tarjeta de la guía tampoco)
+        const v = JSON.parse(await evalua(`JSON.stringify((() => { const p = __demo.pantallaControl("${c}"), lz = document.querySelector("#lienzo canvas");
+          if (!p || !lz) return { p: !!p }; const r = lz.getBoundingClientRect(), el = document.elementFromPoint(p.x, p.y);
+          return { x: Math.round(p.x), y: Math.round(p.y), dentro: p.x >= r.left + 8 && p.x <= r.right - 8 && p.y >= r.top + 8 && p.y <= r.bottom - 8, libre: el === lz, encima: el === lz ? null : (el?.id || el?.className || el?.tagName) }; })())`));
+        const g = GESTO[c];
+        let hecho = null;
+        if (g) hecho = await probar(c, g[0], g[1]);
+        else if (c === "pinza" || c === "laminilla") {
+          const p = await puntoDe(c), u = JSON.parse(await evalua(`JSON.stringify(__demo.vectorMano("${c}"))`));
+          const a0 = await evalua(`__demo.E.${c === "pinza" ? "pinza" : "lam"}`);
+          if (p) await arrastrar(p.x, p.y, u.vx * 1.6, u.vy * 1.6, 12, 0);
+          const alSoltar = await evalua(`__demo.E.${c === "pinza" ? "pinza" : "lam"}`); await w(700);
+          hecho = { control: c, u, p, alSoltar, antes: a0, despues: await evalua(`__demo.E.${c === "pinza" ? "pinza" : "lam"}`), alcanzable: !!p };
+          hecho.ok = !!p && hecho.antes !== hecho.despues;
+        }
+        if (!(v.dentro && v.libre) || (hecho && !hecho.ok)) fallas.push(`${k + 1} ${c}: ${JSON.stringify({ ...v, gesto: hecho })}`);
+      } else {                                     // paso sin pieza (limpiar): sus botones, con el dedo
+        const ok = await tocarEl("#paso-acciones button");
+        const limpio = await evalua("!__demo.E.polvo && !__demo.E.mancha");
+        if (!ok || !limpio) fallas.push(`${k + 1} limpiar: botón ${ok}, limpio ${limpio}`);
+      }
+      if (k >= 2 && k <= 7) {                      // de «Sube la platina» a «Baja la platina» el alumno mira por el ocular
+        await evalua(`(() => { const E = __demo.E; ${prep[k]}; E.intensidad = 0.5; E.diafragma = 0.5; __demo.irPaso(${k}); __demo.abrirOcular(true); })()`); await w(1500);
+        await R.revisar(`${tag} paso ${k + 1}, por el ocular`);
+        if (k === 2) { const mo = await maqueta(); res.push({ prueba: `aulas ${tag}: por el ocular, nada se sale y los botones miden ≥ 40 px`, ...mo, ok: !mo.desborda && mo.malos.length === 0 }); }
+        const v = JSON.parse(await evalua(`JSON.stringify((() => { const c = __demo.guia(), p = c && __demo.pantallaControl(c), lz = document.querySelector("#lienzo-o canvas");
+          if (!p || !lz) return { c, p: !!p };
+          const r = lz.getBoundingClientRect(), el = document.elementFromPoint(p.x, p.y);
+          return { c, x: Math.round(p.x), y: Math.round(p.y), dentro: p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom, libre: el === lz, encima: el === lz ? null : (el?.id || el?.className || el?.tagName) }; })())`));
+        if (v.c && !(v.dentro && v.libre)) tapadas.push(`${k + 1}:${JSON.stringify(v)}`);
+        await foto(`${pre}-paso-${k + 1}-ocular.png`);
+        await evalua("__demo.cerrarOcular()"); await w(900);
+      }
+    }
+    const r1 = R.resumen();
+    res.push({ prueba: `aulas ${tag}: en los 13 pasos la pieza se ve, nada la tapa y responde al dedo (cámara quieta)`, fallas, pasos: enPaso.join(), ok: fallas.length === 0 && enPaso.join() === "0,1,2,3,4,5,6,7,8,9,10,11,12" });
+    res.push({ prueba: `aulas ${tag}: por el ocular, la pieza de cada paso se ve y nada la tapa`, tapadas, ok: tapadas.length === 0 });
+    res.push({ prueba: `aulas ${tag}: nada queda en negro ni vacío y no sale ningún aviso de error`, ...r1, ok: r1.fallas.length === 0 && r1.vistas >= 13 });
+    // el Guíame se termina con el dedo: «Apaga» con el interruptor y «¡Listo!»
+    await evalua("(() => { const E = __demo.E; E.luz = true; E.intensidad = 0.05; E.polvo = false; E.mancha = false; E.laminilla = false; E.lam = 1; __demo.irPaso(12); __demo.cambio(); })()"); await w(900);
+    const fin = await probar("interruptor", "toque", "E.luz"); await w(600);
+    res.push({ prueba: `aulas ${tag}: «Apaga» con el dedo termina el Guíame («¡Listo!»)`, ...fin, paso: await evalua("__demo.paso()"), ok: fin.ok && (await evalua("__demo.paso()")) === 13 });
+    await foto(`${pre}-guia-listo.png`);
+  }
+}
 // Guíame de principio a fin en un cel de 390 × 844 con devicePixelRatio 3 (desde el 10 dic: 360, 390 y 412): en cada uno de los 13 pasos (con el estado
 // de ese paso) y, donde el alumno mira por el ocular, también ahí, se revisa (kit-instrumentos/fuentes/blindaje.mjs) que
 // la vista 3D no quedó vacía, que el ocular chico y el campo no quedaron en negro (captura de pantalla; solo cuando hay
