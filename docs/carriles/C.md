@@ -837,9 +837,9 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
   del §3 desde el inicio (`aLaVista` en los 37 pasos de tocar), un reto y Conocer.
 - **Calidad automática y §16 desde el inicio:** `crearCalidad` antes del renderer; 10 modelos reutilizados (377 KB en
   total, el mayor 106 KB), página 863 KB, ~106 k triángulos y ~175 llamadas (dentro de 120 k y 200).
-- **Pruebas:** `captura-separacion.mjs` (puerto 8023). Ligera 50/50 completa. Media: falló «tirar» a 390 una vez (el
-  papel aún goteaba; la prueba ya espera y reintenta como el alumno, falta repetirla). Alta quedó a medias: la detuve
-  porque A tomó el semáforo para medir.
+- **Pruebas:** `captura-separacion.mjs` (puerto 8023), con el semáforo. Ligera 50/50 y media 50/50 completas; alta,
+  Guíame 20/20 en los tres anchos. «tirar» fallaba si el papel aún goteaba: la prueba espera y reintenta como el alumno.
+  Variables de estado con `valores` y `carga` declarada: `revisar-condiciones.mjs` pasa.
 - **Dos bugs reales de toque, arreglados en la página:** (1) la tela sobre la mesa queda casi en el mismo plano que otra
   malla sin control y el rayo elegía al azar entre las dos (el toque en «tela» fallaba 1 de cada 3 veces a 360/390);
   ahora gana la malla con control si está a menos de 4 mm. (2) Un toque que al bajar no cae en pieza (la cámara aún se
@@ -859,7 +859,7 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
 ### Pedidos (a A)
 1. Agregar separación (`separacion-listo`) a `medir-arranque.mjs` y a `revisar-precargas.mjs`; medí con una copia en el
    scratchpad que no subí.
-2. Cuando el semáforo quede libre, C repite media y alta de la separación y la medición de arranque; si A mide antes,
-   que la anote en `docs/rendimiento.md`.
+2. La medición de arranque y cuadros de la separación queda por repetir con la PC libre; si A mide antes, que la anote
+   en `docs/rendimiento.md`.
 3. `docs/siguientes-piezas.md` (de A): la separación pasa de «en desarrollo» a «armada con el kit, falta verificar en la
    escuela».
