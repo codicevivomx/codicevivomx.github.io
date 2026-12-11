@@ -800,3 +800,66 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
 2. Agregar el mechero a `medir-arranque.mjs` (`mechero-listo`) y a `revisar-precargas.mjs`.
 3. Arranque arriba de 5 s en todas: si la portada mientras baja el 3D se va a resolver en el kit (`arranque.js`), C lo
    adopta; si no, C lo hace pieza por pieza en otro encargo.
+
+## Decimoquinto encargo (10 dic) · Guíame «un paso, una acción» en las 7 piezas; separación de mezclas (qui-3)
+
+### 1 · Guíame con la regla nueva del §3 (balanza, termómetro, probeta, dinamómetro, pH, mechero, vacunas)
+- **Un paso, una acción:** se partieron los pasos dobles. Pasos antes → ahora: balanza 13 → 15 (acercarse / leer;
+  quitar la muestra / guardar las pesas), termómetro 14 → 18 (acercarse / ojos a la altura; sacar cerillo / a la boca;
+  anotar al hervir / concluir; apagar / sacar), probeta 13 → 15 (acercarse / ojos / leer en la segunda lectura),
+  dinamómetro 12 → 20 (cada «colgar y leer», «llevar y equilibrar» y «acercarse y leer» separados), pH 16 → 29 (cada
+  sustancia: tira, gotero, gota, regresar, acercarse, comparar, anotar), mechero 9 → 11 (cerillo / boca; enfriar /
+  cerrar el collarín), vacunas 11 (sin cambio de pasos; los textos piden una sola cosa).
+- **Nunca pedir lo ya hecho:** `textos: [{si, texto}]` en el JSON (o función `texto(s)` en la página cuando depende de
+  algo que no es variable: «hasta 7» del pH, pestaña/tarjeta de vacunas). Si el cerillo se apaga, el texto y la flecha
+  piden otro cerillo (termómetro, mechero); si el tubo ya está frío al apagar, «enfriar» se marca solo.
+- **Cámara y flecha:** `VISTA_PASO` por id en cada página; la cámara viaja al cambiar de paso (o si el alumno giró) y
+  cierra la ficha abierta (a 360 tapaba la llave). La flecha apunta a la malla propia del paso (`mallasFlecha`).
+- **Pruebas:** gancho `aLaVista()` en cada página (pieza dentro de la vista, tocable, sin nada encima y flecha sobre
+  ella) revisado en cada paso a 360/390/412 DPR 3. Guíame: balanza 24/24, termómetro 32/32, probeta 52/52,
+  dinamómetro, pH y vacunas pasan en los tres anchos, mechero 23/23. Suites completas: balanza 112/112, termómetro
+  96/96, mechero 68/68, probeta 103/103, pH 153/153, dinamómetro 107 (el grupo «errores» saltaba a índices de paso
+  viejos; corregido, 10/10) y vacunas 47/47 en tres corridas seguidas.
+- **Vacunas, bug real encontrado por la prueba:** la mesa se desplazaba sola hacia lo que señala la flecha mientras el
+  dedo seguía abajo, y el toque en una predicción caía en la barra de «Vacunados» (la primera corrida salía con 80 %;
+  fallaba 3 de 5 veces). Ahora la mesa no se mueve con el dedo abajo ni 400 ms después; prueba nueva «la primera
+  corrida sale con nadie vacunado».
+- Aviso de A atendido: flecha con caja propia (las pruebas ya la miden), `a.texto` resuelto, botón solo en `.o-barra`.
+
+### 2 · Separación de mezclas (qui-3) (`plantilla/interactivos/separacion/`)
+- **Qué hace el alumno:** pesa 10 g de sal y 10 g de arena en la balanza de triple brazo, mide agua con la probeta,
+  disuelve con el agitador, dobla el papel filtro, filtra en el embudo del soporte (sin rebasar el papel, enjuagando con
+  la piseta), evapora el filtrado en la cápsula sobre tela, tripié y mechero (flama baja al final), deja enfriar en el
+  azulejo, pesa y calcula el porcentaje recuperado; tira el papel con la arena al bote, no a la tarja.
+- **Como en la vida real:** 13 errores con consecuencia visible y conteo (no disolver, rebasar o romper el papel,
+  salpicar, evaporar turbio, flama alta al final, cápsula sin tela, tomarla con la mano, agarre flojo de las pinzas,
+  llenarla de más, pesar caliente, dejarla sola, arena al lavabo), más los del mechero. Guíame de 43 pasos con la regla
+  del §3 desde el inicio (`aLaVista` en los 37 pasos de tocar), un reto y Conocer.
+- **Calidad automática y §16 desde el inicio:** `crearCalidad` antes del renderer; 10 modelos reutilizados (377 KB en
+  total, el mayor 106 KB), página 863 KB, ~106 k triángulos y ~175 llamadas (dentro de 120 k y 200).
+- **Pruebas:** `captura-separacion.mjs` (puerto 8023), con el semáforo. Ligera 50/50 y media 50/50 completas; alta,
+  Guíame 20/20 en los tres anchos. «tirar» fallaba si el papel aún goteaba: la prueba espera y reintenta como el alumno.
+  Variables de estado con `valores` y `carga` declarada: `revisar-condiciones.mjs` pasa.
+- **Dos bugs reales de toque, arreglados en la página:** (1) la tela sobre la mesa queda casi en el mismo plano que otra
+  malla sin control y el rayo elegía al azar entre las dos (el toque en «tela» fallaba 1 de cada 3 veces a 360/390);
+  ahora gana la malla con control si está a menos de 4 mm. (2) Un toque que al bajar no cae en pieza (la cámara aún se
+  acomodaba) vale si al soltar sí hay una bajo el dedo.
+- **Medidas de arranque y cuadros, no válidas:** 8.4–8.8 s con 3G y 5–6 cps, tomadas con la PC ocupada por suites de
+  A. Hay que repetirlas con el semáforo libre.
+- **Datos «verificar»:** cápsula de 51 g (ficha Eisco CH0071C); la arena retiene 4 mL de agua; 250 W llegan a la cápsula;
+  goteo del papel 0.6·√h mL/s (ilustrativo, de `embudo.json`); densidad aparente de la arena 1.6 g/mL; cantidades de la
+  práctica, tara del papel y el equipo de la escuela.
+
+### Decisiones tomadas sin preguntar (separación)
+- Balanza simplificada: la lectura sale en una tarjeta de la página, no en el modelo.
+- Tiempo acelerado al esperar: goteo ×4; calentar ×30 (×8 con menos de 15 mL). Vertido con tope de 12 mL/s.
+- Paso «secar» antes de pesar; acción automática «Filtrar otra vez»; azulejo, bote y tarja en la mesa; vista desde
+  arriba para leer los brazos; la portada sin la probeta; un gesto que lleva 1.5 s sin terminar se reinicia.
+
+### Pedidos (a A)
+1. Agregar separación (`separacion-listo`) a `medir-arranque.mjs` y a `revisar-precargas.mjs`; medí con una copia en el
+   scratchpad que no subí.
+2. La medición de arranque y cuadros de la separación queda por repetir con la PC libre; si A mide antes, que la anote
+   en `docs/rendimiento.md`.
+3. `docs/siguientes-piezas.md` (de A): la separación pasa de «en desarrollo» a «armada con el kit, falta verificar en la
+   escuela».

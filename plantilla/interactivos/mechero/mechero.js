@@ -145,7 +145,7 @@ function prepararModelo(g) {
     if (nombre && (tipo === "toon" || tipo === "metal" || tipo === "coral")) contorno(o, o.parent === sonda ? 0.0006 : grosorDe(o));
     for (const [c, ns] of Object.entries(REALCE)) {
       if (!ns.some((n) => { let p = o; while (p) { if (p.name === n) return true; p = p.parent; } return false; })) continue;
-      const r = contorno(o, 0.0017, realces[c].material); r.visible = false; r.renderOrder = 2; realces[c].mallas.push(r);
+      const r = contorno(o, 0.0017, realces[c].material); r.visible = false; r.renderOrder = 2; r.userData.nodo = ns.find((n) => { let p = o; while (p) { if (p.name === n) return true; p = p.parent; } return false; }); realces[c].mallas.push(r);
     }
   }
   tocables.push(zona);
@@ -239,6 +239,27 @@ function alEntrarError(e) {
   sonar.tope(0.35); vibrar(25);
 }
 let L = null, GUIAME = null, RES = null, PRUEBA = null, sesion = null, ERRORES = null, guiaActual = null, tListo = 0, GUIAS_LISTAS = 0;
+// Guíame (estándar §3, 10 dic): al cambiar de paso la cámara va a la vista de la pieza que hay que tocar (solo al cambiar:
+// después el alumno gira como quiera) y la flecha cae sobre esa pieza (la caja o el cerillo, no los dos)
+const VISTA_PASO = { manguera: "manguera", aire: "collarin", cerillo: "completa", boca: "completa", gas: "completa", azul: "completa",
+  caliente: "flama", apagar: "completa", enfriar: "completa", cerrar: "collarin" };
+let encuadreDe = "";
+function encuadrarPaso() {
+  const clave = guiaActual ? String(GUIAME.G.paso) : "";
+  if (clave === encuadreDe) return;
+  encuadreDe = clave;
+  const v = guiaActual && VISTA_PASO[guiaActual.id];
+  if (v && !REC.activo && (v !== vistaNormal || orbitado)) irA(v);
+}
+// abrir el gas: si el cerillo se apagó o no está en la boca, la flecha va al cerillo (lo que dice el texto del paso)
+const gasOCerillo = () => (!E.encendido && E.cerillo !== "encendido_en_la_boca" ? "cerillo" : "gas");
+function mallasFlecha(g) {
+  const ms = realces[g.control]?.mallas;
+  if (!ms || g.control !== "cerillo") return ms || null;
+  const nodo = g.id !== "cerillo" && E.cerillo !== "guardado" ? "mechero_cerillo" : "mechero_caja_cerillos";
+  const unas = ms.filter((m) => m.userData.nodo === nodo);
+  return unas.length ? unas : ms;
+}
 function base() { return { ...MECHERO0, ...PAGINA0, conocer: E.conocer }; }
 function empezarDe(arr) {
   const { nota, ...a } = arr || {};
@@ -456,13 +477,14 @@ function cuadro(t) {
     ERRORES.revisar(s);
     GUIAME.evaluar(s);
     const a = GUIAME.G.activa ? GUIAME.actual(s) : null;
-    guiaActual = a ? { control: a.control, id: a.paso.id } : null;
+    guiaActual = a ? { control: a.paso.id === "gas" ? gasOCerillo() : a.control, id: a.paso.id } : null;
+    encuadrarPaso();
     if (PRUEBA?.reto.activo) PRUEBA.revisar(s);
   }
   sincronizarUI();
   MQ?.dibujar(t); if (sonda) dibujarSonda();
   for (const [c, r] of Object.entries(realces)) { const ver = guiaActual?.control === c; for (const m of r.mallas) m.visible = ver; }
-  SENAL?.apuntar(guiaActual && realces[guiaActual.control] && !REC.activo ? realces[guiaActual.control].mallas : null);
+  SENAL?.apuntar(guiaActual && realces[guiaActual.control] && !REC.activo ? mallasFlecha(guiaActual) : null);
   $("preparar").classList.toggle("guiada", guiaActual?.control === "preparar");
   if (guiaActual?.control === "preparar" && !$("preparar").open) $("preparar").open = true;
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
@@ -567,6 +589,35 @@ window.__mechero = {
       if (h && sirve(h)) return { x, y };
     }
     return p;
+  },
+  // ¿se ve lo que pide el paso? (pruebas, estándar §3): el punto de la pieza dentro del lienzo, que el dedo la agarre ahí,
+  // sin botón encima, y la punta de la flecha sobre su silueta (con 40 px de holgura arriba)
+  aLaVista() {
+    const g = guiaActual, ms = g && realces[g.control] ? mallasFlecha(g) : null;
+    if (!ms) return null;
+    const que = g.control === "cerillo" ? (ms[0]?.userData.nodo === "mechero_cerillo" ? "cerillo" : "caja") : { gas: "palanca", aire: "collarin" }[g.control] || g.control;
+    const p = this.pantalla(que); if (!p) return null;
+    const r = renderer.domElement.getBoundingClientRect(), h = bajoElDedo({ clientX: p.x, clientY: p.y });
+    const dentro = p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+    const tocable = h?.control === g.control, libre = document.elementFromPoint(p.x, p.y) === renderer.domElement;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const q = new THREE.Vector3();
+    camara.updateMatrixWorld();
+    for (const m of ms) {
+      const gg = m.geometry; if (!gg?.attributes?.position) continue;
+      if (!gg.boundingBox) gg.computeBoundingBox();
+      const bb = gg.boundingBox; if (bb.isEmpty()) continue;
+      m.updateWorldMatrix(true, false);
+      for (let i = 0; i < 8; i++) {
+        q.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).applyMatrix4(m.matrixWorld).project(camara);
+        const sx = r.left + (q.x + 1) / 2 * r.width, sy = r.top + (1 - q.y) / 2 * r.height;
+        x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+      }
+    }
+    const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
+    const punta = f && { x: f.left + f.width / 2, y: f.bottom };
+    const flecha = punta ? punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1 : null;
+    return { id: g.id, c: g.control, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y) };
   },
   pantalla(que) {
     camara.updateMatrixWorld();

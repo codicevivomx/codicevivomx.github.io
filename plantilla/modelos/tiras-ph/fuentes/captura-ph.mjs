@@ -282,8 +282,11 @@ async function revisarPaso0(n, ancho, id) {
       cortado: cerca ? pista.scrollHeight > pista.clientHeight + 2 || pista.scrollWidth > pista.clientWidth + 2 : t.scrollHeight > t.clientHeight + 2,
       texto: cerca ? pista.textContent : t.textContent, guiada: !!guiada };
   })())`));
-  const ok = g.id === id && (v.cerca ? !v.cortado && v.texto.startsWith(`Paso ${g.paso + 1} de`) : v.flecha && !v.tapa && v.dentro && !v.cortado);
-  anota(`${ancho}: paso ${n} «${id}» — ${v.cerca ? "de cerca, texto completo" : "flecha visible y texto completo"}`, ok, ok ? {} : { ...v, g });
+  // 10 dic (estándar §3): en la mesa, la cámara ya muestra la pieza del paso, el dedo la agarra ahí y la flecha cae sobre ella
+  if (!v.cerca) { for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100); v.vista = await T("aLaVista()"); }
+  const vis = !v.vista || (v.vista.dentro && v.vista.tocable && v.vista.libre && v.vista.flecha === true);
+  const ok = g.id === id && (v.cerca ? !v.cortado && v.texto.startsWith(`Paso ${g.paso + 1} de`) : v.flecha && !v.tapa && v.dentro && !v.cortado && vis);
+  anota(`${ancho}: paso ${n} «${id}» — ${v.cerca ? "de cerca, texto completo" : "la pieza a la vista, la flecha sobre ella y el texto completo"}`, ok, ok ? {} : { ...v, g });
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-${String(n).padStart(2, "0")}-${id}.png`);
 }
 const clasDe = (n) => (n < 7 ? "acido" : n === 7 ? "neutro" : "basico");
@@ -307,26 +310,43 @@ async function guiaCompleta0(ancho, alto) {
   await revisarPaso(2, ancho, "sacar_gotero"); await tocarEn("frasco:vinagre");
   await revisarPaso(3, ancho, "una_gota"); await tocarEn("gotero");
   await revisarPaso(4, ancho, "regresar"); await tocarEn("frasco:vinagre");
-  await revisarPaso(5, ancho, "comparar"); await tocarEn("tira"); await cartaA(await E("ph_de_la_tira"));
-  await revisarPaso(6, ancho, "anotar"); await anotarCon("acido");
+  await revisarPaso(5, ancho, "cerca"); await tocarEn("tira");
+  await revisarPaso(6, ancho, "comparar"); await cartaA(await E("ph_de_la_tira"));
+  await revisarPaso(7, ancho, "anotar"); await anotarCon("acido");
   await aLaMesa();
-  await revisarPaso(7, ancho, "tirar"); await arrastrarDe("tira", "bote");
-  await revisarPaso(8, ancho, "jabon");
-  await tocarEn("envase"); await tocarEn("frasco:agua_jabonosa"); await tocarEn("gotero"); await tocarEn("frasco:agua_jabonosa");
-  await revisarPaso(9, ancho, "jabon_anotar"); await tocarEn("tira"); await compararYAnotar();
+  await revisarPaso(8, ancho, "tirar"); await arrastrarDe("tira", "bote");
+  // 10 dic (estándar §3): el agua con jabón, un paso por acción
+  await revisarPaso(9, ancho, "tira2"); await tocarEn("envase");
+  await revisarPaso(10, ancho, "gotero2"); await tocarEn("frasco:agua_jabonosa");
+  await revisarPaso(11, ancho, "gota2"); await tocarEn("gotero");
+  await revisarPaso(12, ancho, "regresar2"); await tocarEn("frasco:agua_jabonosa");
+  await revisarPaso(13, ancho, "cerca2"); await tocarEn("tira");
+  await revisarPaso(14, ancho, "comparar2"); await cartaA(await E("ph_de_la_tira"));
+  await revisarPaso(15, ancho, "jabon_anotar"); await anotarCon(clasDe(await E("ph_de_la_tira")));
   await aLaMesa();
-  await revisarPaso(10, ancho, "tirar2"); await arrastrarDe("tira", "bote");
-  await revisarPaso(11, ancho, "vinagre_al_vaso"); await tocarEn("frasco:vinagre"); await gotasHasta("vaso_vinagre_gotas", 10);
-  await revisarPaso(12, ancho, "bicarbonato_al_vaso"); await tocarEn("frasco:vinagre"); await tocarEn("frasco:bicarbonato");
-  await gotasHasta("vaso_bicarbonato_gotas", 20); await tocarEn("frasco:bicarbonato");
+  await revisarPaso(16, ancho, "tirar2"); await arrastrarDe("tira", "bote");
+  await revisarPaso(17, ancho, "sacar3"); await tocarEn("frasco:vinagre");
+  await revisarPaso(18, ancho, "vinagre_al_vaso"); await gotasHasta("vaso_vinagre_gotas", 10);
+  await revisarPaso(19, ancho, "regresar3"); await tocarEn("frasco:vinagre");
+  await revisarPaso(20, ancho, "sacar4"); await tocarEn("frasco:bicarbonato");
+  await revisarPaso(21, ancho, "bicarbonato_al_vaso"); await gotasHasta("vaso_bicarbonato_gotas", 20);
+  await revisarPaso(22, ancho, "regresar4"); await tocarEn("frasco:bicarbonato");
   await quieto(40000);
-  await revisarPaso(13, ancho, "medir_vaso"); await tocarEn("envase"); await tocarEn("pipeta"); await quieto(30000);
-  await revisarPaso(14, ancho, "leer_vaso"); await tocarEn("tira"); await compararYAnotar();
+  await revisarPaso(23, ancho, "tira3"); await tocarEn("envase");
+  await revisarPaso(24, ancho, "medir_vaso"); await tocarEn("pipeta"); await quieto(30000);
+  await revisarPaso(25, ancho, "cerca3"); await tocarEn("tira");
+  await revisarPaso(26, ancho, "comparar3"); await cartaA(await E("ph_de_la_tira"));
+  await revisarPaso(27, ancho, "leer_vaso"); await anotarCon(clasDe(await E("ph_de_la_tira")));
   const lecturas = [await E("lectura_vaso")];
   await aLaMesa();
-  if ((await E("lectura_vaso")) !== 7) await revisarPaso(15, ancho, "hasta_7");
+  // «hasta que marque 7» se repite: cada vez, el texto pide solo lo que sigue y la flecha va a esa pieza
+  const textos7 = [];
+  const texto7 = async () => { const x = (await evalua("document.getElementById('paso-texto').textContent")) || ""; textos7.push(x); return x; };
+  if ((await E("lectura_vaso")) !== 7) await revisarPaso(28, ancho, "hasta_7");
   for (let k = 0; k < 6 && (await E("lectura_vaso")) !== 7; k++) {
+    if (k === 0) anota(`${ancho}: «hasta 7» pide primero tirar la tira usada`, /tira usada al bote/.test(await texto7()), { textos7 });
     await arrastrarDe("tira", "bote");
+    if (k === 0) anota(`${ancho}: «hasta 7» pide luego el bicarbonato`, /frasco del bicarbonato/.test(await texto7()), { textos7 });
     await tocarEn("frasco:bicarbonato"); await gotasHasta("vaso_bicarbonato_gotas", (await E("vaso_bicarbonato_gotas")) + 8); await tocarEn("frasco:bicarbonato");
     await quieto(40000);
     await tocarEn("envase"); await tocarEn("pipeta"); await quieto(30000);
@@ -334,17 +354,17 @@ async function guiaCompleta0(ancho, alto) {
     await aLaMesa();
   }
   anota(`${ancho}: neutralizar: la tira del vaso llega a 7`, (await E("lectura_vaso")) === 7, { lecturas, bic: await E("vaso_bicarbonato_gotas") });
-  await revisarPaso(16, ancho, "limpiar");
+  await revisarPaso(29, ancho, "limpiar");
   await arrastrarDe("tira", "bote");
   { const p = await P("tapa"); await toque(p.x, p.y); await quieto(); }
   await w(800);
   const g = await T("guia()");
-  anota(`${ancho}: Guíame completa con toques reales (16 pasos, sin errores)`, g.paso === g.de && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores });
+  anota(`${ancho}: Guíame completa con toques reales (29 pasos, sin errores)`, g.paso === g.de && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores });
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-lista.png`);
 }
 if (va("guia")) {
   await guiaCompleta(412, 915);
-  anota("Guíame cuenta los 16 pasos en la evidencia", (await T("sesion()")).pasos >= 16, { pasos: (await T("sesion()")).pasos });
+  anota("Guíame cuenta los 29 pasos en la evidencia", (await T("sesion()")).pasos >= 28, { pasos: (await T("sesion()")).pasos });
 }
 if (va("anchos")) for (const [a, h] of [[360, 800], [390, 844]]) await guiaCompleta(a, h);
 // ---------------------------------------------------------------- la carta de cerca: teclado, la tabla y Material

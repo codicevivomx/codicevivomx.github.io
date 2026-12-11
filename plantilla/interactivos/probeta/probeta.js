@@ -655,7 +655,16 @@ function abrirGuia(v = true) {
 function guiaDelPaso(s) {
   const a = GUIAME.actual(s);
   if (!a) return null;
-  return { control: a.control, id: a.paso.id, pide: a.paso.pide, cadaCuadro: a.cadaCuadro, texto: `Paso ${a.n} de ${a.de} · ${a.paso.texto}` };
+  return { control: a.control, id: a.paso.id, pide: a.paso.pide, cadaCuadro: a.cadaCuadro, texto: `Paso ${a.n} de ${a.de} · ${a.texto}` };
+}
+// Guíame (estándar §3, 10 dic): al cambiar de paso, si el alumno giró la cámara, regresa a la vista donde se ve la pieza
+// del paso (todo el montaje cabe en «completa»); después gira como quiera
+let encuadreDe = "";
+function encuadrarPaso() {
+  const clave = guiaActual ? `${E.modo}:${GUIAME.G.paso}` : "";
+  if (clave === encuadreDe) return;
+  encuadreDe = clave;
+  if (guiaActual && E.modo === "normal" && !REC.activo && (vistaNormal !== "completa" || orbitado)) irA("completa");
 }
 function ficha(n, f = FICHAS.find((x) => x.nodo === n)) {
   if (E.modo !== "normal" || !f) return;
@@ -962,6 +971,7 @@ function cuadro(t) {
     ERRORES.revisar(s);
     GUIAME.evaluar(s);
     guiaActual = GUIAME.G.activa ? guiaDelPaso(s) : null;
+    encuadrarPaso();
   }
   const s = estado();
   sincronizarUI(s);
@@ -1148,6 +1158,34 @@ window.__probeta = {
   // el gotero en el dibujo de la lectura de cerca (px de pantalla)
   pantallaGoteroCampo() { const g = geoCampo?.gotero; if (!g) return null; const r = CAMPO_EL.getBoundingClientRect(); return { x: r.left + (g.x0 + g.x1) / 2 / geoCampo.dpr, y: r.top + (g.y1 - 40) / geoCampo.dpr }; },
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
+  // ¿se ve lo que pide el paso? (pruebas, estándar §3): el punto de la pieza dentro del lienzo, que el dedo la agarre ahí,
+  // sin botón encima, y la punta de la flecha sobre su silueta (con 40 px de holgura arriba)
+  aLaVista() {
+    const g = guiaActual, c = g?.control;
+    if (!g || E.modo !== "normal" || !realces[c]) return null;
+    const que = { verter: "vaso", meter_solido: "solido", protector: "protector", gotero: "gotero" }[c] || (g.id === "de_pie" || g.id === "guardar" ? "base" : "probeta");
+    const dedo = { vaso: "verter", solido: "solido", protector: "protector", gotero: "gotero" }[que] || "probeta";
+    const p = this.pantalla(que); if (!p) return null;
+    const r = renderer.domElement.getBoundingClientRect(), h = bajoElDedo({ clientX: p.x, clientY: p.y });
+    const dentro = p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+    const tocable = h?.control === dedo, libre = document.elementFromPoint(p.x, p.y) === renderer.domElement;
+    // la silueta: la pieza entera (no la marca invisible de la flecha)
+    const caja = new THREE.Box3();
+    for (const m of realces[c].mallas) caja.expandByObject(m);
+    if (c === "revisar" || c === "leer" || c === "inclinar" || c === "mirar") caja.expandByObject(partes.probeta_cuerpo);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const q = new THREE.Vector3();
+    camara.updateMatrixWorld();
+    for (let i = 0; i < 8; i++) {
+      q.set(i & 1 ? caja.max.x : caja.min.x, i & 2 ? caja.max.y : caja.min.y, i & 4 ? caja.max.z : caja.min.z).project(camara);
+      const sx = r.left + (q.x + 1) / 2 * r.width, sy = r.top + (1 - q.y) / 2 * r.height;
+      x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+    }
+    const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
+    const punta = f && { x: f.left + f.width / 2, y: f.bottom };
+    const flecha = punta ? punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1 : null;
+    return { id: g.id, c, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y) };
+  },
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },

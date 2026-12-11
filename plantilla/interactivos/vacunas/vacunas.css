@@ -116,3 +116,7 @@
 @media (max-aspect-ratio: 1/1) {
   .vacunas .escena .aviso { top: auto; left: 12px; right: 12px; bottom: 96px; }
 }
+
+/* Guíame (10 dic): el texto del paso cambia con lo que sigue (un paso, una acción); con dos renglones fijos la tarjeta no
+   crece y encoge a cada toque y la mesa no brinca bajo el dedo */
+@media (max-width: 599px) { #pasos .paso-texto { min-height: 2.6em; } }

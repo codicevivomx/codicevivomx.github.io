@@ -73,7 +73,7 @@ function estado() {
     carga: masa_muestra + (E.recipiente ? RECIPIENTE.masa_g : 0), cargada: E.cargada, muestra: E.muestra, masa_muestra,
     recipiente: E.recipiente, requiere_recipiente: !!m?.requiere_recipiente, caliente: !!m?.caliente,
     platillo_limpio: E.platillo_limpio, cero_al_cargar: E.cero_al_cargar, fiel_quieto: E.fiel_quieto, agarrado: E.agarrado,
-    respondio: E.respondio, respuesta: E.respuesta, errores_de_cuidado: E.errores_de_cuidado,
+    respondio: E.respondio, respuesta: E.respuesta, errores_de_cuidado: E.errores_de_cuidado, de_cerca: E.modo === "ocular",
   };
   return L ? L.derivar(s) : s;
 }
@@ -528,7 +528,8 @@ function prepararKit() {
   const todos = Object.fromEntries([...L.cuidado.antes, ...L.pasos, ...L.cuidado.despues].map((p) => [p.id, p]));
   pasosGuia = (L.datos.orden_guiame || L.pasos.map((p) => p.id)).map((id) => ({
     ...todos[id],
-    control: todos[id].control,
+    // pesas a cero: la flecha va a la pesa que falta (un paso, una acción: estándar §3)
+    control: id === "ceros" || id === "guardar" ? () => pesaQueFalta() : todos[id].control,
     acciones: id === "leer" ? [["Escribir la masa", () => abrirRespuesta()]] : null,
     cadaCuadro: /durante/.test([...L.datos.guia, ...L.datos.cuidado.antes, ...L.datos.cuidado.despues].find((q) => q.id === id).se_cumple),
   }));
@@ -603,7 +604,25 @@ function abrirGuia(v = true) {
 function guiaDelPaso(s) {
   const a = GUIAME.actual(s);
   if (!a) return null;
-  return { control: a.control, texto: `Paso ${a.n} de ${a.de} · ${a.paso.texto}`, cadaCuadro: a.paso.cadaCuadro };
+  return { id: a.paso.id, control: a.control, texto: `Paso ${a.n} de ${a.de} · ${a.texto}`, cadaCuadro: a.paso.cadaCuadro };
+}
+function pesaQueFalta() { return ["mover_500", "mover_100", "mover_10"].find((c) => E[PESAS[c].v] > 0) || "mover_10"; }
+// Guíame (estándar §3, 10 dic): al cambiar de paso la cámara va a la vista de la pieza que hay que tocar (solo al cambiar:
+// después el alumno gira como quiera) y la flecha cae sobre esa pieza; tocar una muestra señala la muestra, no el platillo
+const VISTA_PASO = { mesa: "completa", limpio: "platillo", ceros: "brazos", ajustar: "completa", poner: "completa", p500: "brazos",
+  p100: "brazos", p10: "brazos", cerca: "brazos", leer: "brazos", quitar: "completa", guardar: "brazos", pesas: "brazos", limpiar: "platillo", guardarla: "completa" };
+let encuadreDe = "";
+function encuadrarPaso() {
+  const clave = guiaActual ? `${E.modo}:${GUIAME.G.paso}` : "";
+  if (clave === encuadreDe) return;
+  encuadreDe = clave;
+  const v = guiaActual && VISTA_PASO[guiaActual.id];
+  if (v && E.modo === "normal" && enMesa() && !REC.activo && !carga3d && (v !== vistaNormal || orbitado)) irA(v);
+}
+function mallasFlecha(g) {
+  if (g.id === "poner") return objetos.piedra ? [objetos.piedra] : null;          // la muestra que se toca (la piedra, al frente)
+  if (g.id === "quitar") return objetos[E.muestra] ? [objetos[E.muestra]] : null;
+  return realces[g.control]?.mallas || null;
 }
 function ficha(n) {
   if (E.modo !== "normal" || !L.fichas[n]) return;
@@ -852,11 +871,12 @@ function cuadro(t) {
     revisarErrores(s);
     GUIAME.evaluar(s);
     guiaActual = GUIAME.G.activa ? guiaDelPaso(s) : null;
+    encuadrarPaso();
   }
   sincronizarUI(s);
   actualizarModelo(t);
   for (const [c, r] of Object.entries(realces)) { const ver = E.modo === "normal" && guiaActual?.control === c; for (const m of r.mallas) m.visible = ver; }
-  SENAL?.apuntar(E.modo === "normal" && guiaActual && realces[guiaActual.control] && !REC.activo ? realces[guiaActual.control].mallas : null);
+  SENAL?.apuntar(E.modo === "normal" && guiaActual && !REC.activo ? mallasFlecha(guiaActual) : null);
   const pg = E.modo === "ocular" && guiaActual ? GUIA_LECTURA[guiaActual.control] : null;
   document.querySelectorAll("#ocular .guiada").forEach((el) => el.classList.remove("guiada"));
   if (pg) (pg.startsWith("perilla:") ? perillas[pg.slice(8)] : document.querySelector(pg))?.classList.add("guiada");
@@ -993,6 +1013,39 @@ window.__balanza = {
     if (c === "poner_muestra") p.copy(centroPlatillo()).add(new THREE.Vector3(0.05, 0, 0.03));
     return this.puntoQue(aPantalla(p), (h) => h.nodo && CONTROL_DE_NODO[h.nodo] === c);
   },
+  // ¿se ve lo que pide el paso? (pruebas, estándar §3): el punto de la pieza dentro del lienzo, que el dedo la agarre ahí,
+  // sin botón encima, y la punta de la flecha sobre su silueta (con 40 px de holgura arriba)
+  aLaVista() {
+    const g = guiaActual;
+    if (!g || E.modo !== "normal") return null;
+    const ms = mallasFlecha(g); if (!ms) return null;
+    const muestra = g.id === "poner" ? "piedra" : g.id === "quitar" ? E.muestra : null;
+    const p = muestra ? this.pantallaMuestra(muestra) : this.pantallaControl(g.control);
+    if (!p) return null;
+    const r = renderer.domElement.getBoundingClientRect(), h = bajoElDedo({ clientX: p.x, clientY: p.y });
+    const dentro = p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+    const tocable = !!h && (muestra ? h.muestra === muestra : CONTROL_DE_NODO[h.nodo] === g.control);
+    const libre = document.elementFromPoint(p.x, p.y) === renderer.domElement;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const q = new THREE.Vector3();
+    camara.updateMatrixWorld();
+    for (const o of ms) o.traverse((m) => {
+      const gg = m.geometry; if (!gg?.attributes?.position) return;
+      if (!gg.boundingBox) gg.computeBoundingBox();
+      const bb = gg.boundingBox; if (bb.isEmpty()) return;
+      m.updateWorldMatrix(true, false);
+      for (let i = 0; i < 8; i++) {
+        q.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).applyMatrix4(m.matrixWorld).project(camara);
+        const sx = r.left + (q.x + 1) / 2 * r.width, sy = r.top + (1 - q.y) / 2 * r.height;
+        x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+      }
+    });
+    const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
+    const punta = f && { x: f.left + f.width / 2, y: f.bottom };
+    const flecha = punta ? punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1 : null;
+    return { id: g.id, c: g.control, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y) };
+  },
+  viajando: () => !!viaje || !!carga3d,
   pantallaMuestra(id) { camara.updateMatrixWorld(); return objetos[id] ? this.puntoQue(aPantalla(objetos[id].position.clone().setY(objetos[id].position.y + (id === "botella_1l" ? 0.1 : 0.004))), (h) => h.muestra === id) : null; },
   pantallaPlatillo() { camara.updateMatrixWorld(); return aPantalla(centroPlatillo()); },
   // ¿se ve la muestra en el platillo? apoyo (mm sobre la cara del platillo o del vidrio), radio, tamaño y escala; y en

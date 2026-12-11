@@ -261,17 +261,30 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
   let ids = [];                                    // un paso que ya se cumple se marca solo: llegar a uno posterior también cuenta
   const pasado = (p, id) => p.id === id || p.id === null || ids.indexOf(p.id) > ids.indexOf(id);
   const esperar = async (idSig, ms = 4000) => { let p = await paso(); for (let t = 0; t < ms && !pasado(p, idSig); t += 100) { await w(100); p = await paso(); } return pasado(p, idSig); };
+  // 10 dic (estándar §3): en cada paso, la cámara ya está en la pieza que hay que tocar (sin llamar irA) y la flecha encima
+  const vistaOk = [];
+  const revisarVista = async (n) => {
+    for (let t = 0; t < 40 && (await B("viajando()")); t++) await w(100);
+    await w(300);
+    const v = await B("aLaVista()");
+    if (!v) return;
+    const ok = v.dentro && v.tocable && v.libre && v.flecha === true;
+    vistaOk.push(ok);
+    if (!ok) anota(`Guíame: en el paso «${n}» se ve la pieza que hay que tocar y la flecha está sobre ella`, false, v);
+  };
   const acciones = [
     ["cargar", "mesa", async () => { const b = await B('pantallaControl("cargar")'); await toque(b.x, b.y); }],
     ["mesa", "limpio", () => w(2200)],
-    ["limpio", "ceros", async () => { await vista("platillo"); const p = await B('pantallaControl("poner_muestra")'); await toque(p.x, p.y); await foto("cel-guiame-pano.png"); await vista("completa"); }],
+    ["limpio", "ceros", async () => { const p = await B('pantallaControl("poner_muestra")'); await toque(p.x, p.y); await foto("cel-guiame-pano.png"); }],
     ["ceros", "ajustar", () => pesas(0, 0, 0)],
     ["ajustar", "poner", () => pon({ cero: 0 })],
     ["poner", "p100", () => evalua('__balanza.ponerMuestra("piedra")')],   // «p500» se marca solo: la piedra pesa menos de 100 g
     ["p100", "p10", () => pesas(0, 80, 0)],
-    ["p10", "leer", () => pesas(0, 80, 6.4)],
-    ["leer", "guardar", async () => { await quieto(); await evalua("[...document.querySelectorAll('#paso-acciones button')][0].click()"); await w(300); await foto("cel-guiame-respuesta.png"); await evalua("document.getElementById('respuesta-valor').value = '86.4'; document.getElementById('respuesta-ok').click()"); }],
-    ["guardar", "limpiar", async () => { await evalua("__balanza.quitarMuestra()"); await pesas(0, 0, 0); }],
+    ["p10", "cerca", () => pesas(0, 80, 6.4)],
+    ["cerca", "leer", async () => { await quieto(); const p = await B('pantallaControl("balanza_brazo")'); await toque(p.x, p.y); await w(600); }],   // con el dedo, en los brazos
+    ["leer", "quitar", async () => { await evalua("[...document.querySelectorAll('#paso-acciones button')][0].click()"); await w(300); await foto("cel-guiame-respuesta.png"); await evalua("document.getElementById('respuesta-valor').value = '86.4'; document.getElementById('respuesta-ok').click()"); await w(400); await evalua("__balanza.cerrarOcular()"); await w(600); }],
+    ["quitar", "guardar", async () => { const p = await B('pantallaMuestra("piedra")'); await toque(p.x, p.y); }],   // con el dedo, en la muestra
+    ["guardar", "limpiar", () => pesas(0, 0, 0)],
     ["limpiar", "guardarla", () => evalua("__balanza.limpiarPlatillo()")],
     ["guardarla", null, async () => { await w(900); const b = await B('pantallaControl("cargar")'); await toque(b.x, b.y); await w(2400); }],
   ];
@@ -283,15 +296,17 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
     if (antes.id !== de) { todo = false; anota(`Guíame: debía estar en «${de}»`, false, antes); break; }
     if (de === "ajustar") anota("Guíame resalta el control del paso (perilla de cero)", antes.control === "girar_cero", antes);
     if (de === "p10") { await w(600); anota("«en_cero durante 1 s» no se cumple antes de equilibrar", (await paso()).id === "p10"); await foto("cel-guiame-p10.png"); }
-    if (R && de === "leer") { await evalua("__balanza.abrirOcular()"); await w(900); await R.revisar("paso «leer», lectura de cerca"); await foto("cel-guiame-lectura.png"); await evalua("__balanza.cerrarOcular()"); await w(500); }
+    if (R && de === "leer") { await w(900); await R.revisar("paso «leer», lectura de cerca"); await foto("cel-guiame-lectura.png"); }
+    if (de !== "mesa") await revisarVista(de);
     await f();
     let ok = a ? await esperar(a, 7000) : (await paso()).paso === (await paso()).de;
     for (let t = 0; !a && !ok && t < 40; t++) { await w(100); const p = await paso(); ok = p.paso === p.de; }   // el último paso: con la PC cargada la animación tarda
     if (R) await R.revisar(`paso «${de}»`);
     if (!ok) { todo = false; anota(`Guíame: paso «${de}»`, false, await paso()); break; }
   }
-  anota("Guíame completa con el archivo de datos (13 de 13)", todo && (await paso()).paso === 13, await paso());
-  anota("pasos contados en la evidencia", (await B("sesion()")).pasos === 13, { pasos: (await B("sesion()")).pasos });
+  anota("Guíame completa con el archivo de datos (15 de 15)", todo && (await paso()).paso === 15, await paso());
+  anota("pasos contados en la evidencia", (await B("sesion()")).pasos === 15, { pasos: (await B("sesion()")).pasos });
+  anota("Guíame: en cada paso se ve lo que hay que tocar y la flecha está encima", vistaOk.length >= 10 && vistaOk.every(Boolean), { revisados: vistaOk.length });
   await foto("cel-guiame-listo.png");
   if (R) { const r = R.resumen(); anotaG(`blindaje ${AN} × ${AL} @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 11 && r.campos >= 1, r); await evalua("localStorage.clear()"); }
 }

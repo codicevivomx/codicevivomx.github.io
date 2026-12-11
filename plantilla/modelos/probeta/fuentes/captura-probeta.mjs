@@ -278,8 +278,11 @@ async function revisarPaso0(n, ancho) {
       texto: cerca ? pista.textContent : t.textContent, campoCerca: campo && !campo.hidden };
   })())`));
   // en la mesa: flecha visible y sin tapar; de cerca: el texto del paso está en la pista y no se corta
-  const ok = v.cerca ? !v.cortado && v.texto.startsWith(`Paso ${g.paso + 1} de`) : v.flecha && !v.tapa && v.dentro && !v.cortado;
-  anota(`${ancho}: paso ${g.paso + 1} «${g.id}» — ${v.cerca ? "de cerca, texto completo" : "flecha visible y texto completo"}`, ok, ok ? {} : v);
+  // 10 dic (estándar §3): en la mesa, además, la cámara ya muestra la pieza del paso y la flecha cae sobre ella
+  if (!v.cerca) { for (let t = 0; t < 40 && (await T("viajando()")); t++) await w(100); await w(250); v.vista = await T("aLaVista()"); }
+  const vis = !v.vista || (v.vista.dentro && v.vista.tocable && v.vista.libre && v.vista.flecha === true);
+  const ok = v.cerca ? !v.cortado && v.texto.startsWith(`Paso ${g.paso + 1} de`) : v.flecha && !v.tapa && v.dentro && !v.cortado && vis;
+  anota(`${ancho}: paso ${g.paso + 1} «${g.id}» — ${v.cerca ? "de cerca, texto completo" : "la pieza a la vista, la flecha sobre ella y el texto completo"}`, ok, ok ? {} : v);
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-${String(g.paso + 1).padStart(2, "0")}-${g.id}.png`);
 }
 async function hastaQue(cond, ms = 15000) { for (let t = 0; t < ms; t += 100) { if (await cond()) return true; await w(100); } return false; }
@@ -323,7 +326,18 @@ async function guiaCompleta0(ancho, alto) {
   await revisarPaso(9, ancho);
   await tocarProbeta("base");
   await revisarPaso(10, ancho);
-  await tocarProbeta();
+  await tocarProbeta();                            // cerca2: de cerca
+  await hastaQue(async () => (await paso()) !== "cerca2", 4000);
+  if ((await paso()) === "ojos2") {               // el agua subió: ojos a nivel otra vez (si ya lo están, el paso se salta solo)
+    await revisarPaso(11, ancho);
+    for (let k = 0; k < 6 && !(await S("ojos_a_nivel")); k++) {
+      const c = JSON.parse(await evalua("JSON.stringify(document.getElementById('campo').getBoundingClientRect())"));
+      const o = await E("ojos"), d = Math.max(-c.height * 0.4, Math.min(c.height * 0.4, o * c.height * 0.4 / 120 / 1));
+      await arrastrar(c.left + c.width * 0.25, c.top + c.height * 0.5, 0, d, 10);
+    }
+  }
+  await hastaQue(async () => (await paso()) === "leer2", 4000);
+  await revisarPaso(12, ancho);
   await escribirGuia(9, "#o-campo");
   await hastaQue(async () => (await paso()) === "vaciar", 3000);
   if ((await E("modo")) === "ocular") await evalua("__probeta.cerrarOcular()");
@@ -337,12 +351,12 @@ async function guiaCompleta0(ancho, alto) {
   await tocarProbeta("base");
   await w(800);
   const g = await T("guia()");
-  anota(`${ancho}: Guíame completa con toques reales (13 pasos, sin derramar)`, g.paso === g.de && !(await E("derramado")), { g, derramado: await E("derramado"), err: (await T("sesion()")).errores });
+  anota(`${ancho}: Guíame completa con toques reales (15 pasos, sin derramar)`, g.paso === g.de && !(await E("derramado")), { g, derramado: await E("derramado"), err: (await T("sesion()")).errores });
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-lista.png`);
 }
 if (va("guia")) {
   await guiaCompleta(412, 915);
-  anota("Guíame cuenta los 13 pasos en la evidencia", (await T("sesion()")).pasos >= 13);
+  anota("Guíame cuenta los 15 pasos en la evidencia", (await T("sesion()")).pasos >= 15);
 }
 if (va("anchos")) for (const [a, h] of [[360, 800], [390, 844]]) await guiaCompleta(a, h);
 

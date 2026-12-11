@@ -319,6 +319,10 @@ function blanco(control) {
 const SENAL = document.createElement("div");
 SENAL.className = "kit-senal"; SENAL.hidden = true; SENAL.setAttribute("aria-hidden", "true");
 SENAL.innerHTML = '<svg viewBox="0 0 40 48"><path d="M20 4v30M8 24l12 14 12-14"/></svg>';
+// nunca mover la mesa bajo el dedo: un toque a destiempo caía en la barra de «Vacunados» (justo arriba de las predicciones)
+let dedoAbajo = false, soltoEn = 0;
+document.addEventListener("pointerdown", () => { dedoAbajo = true; }, true);
+for (const t of ["pointerup", "pointercancel"]) document.addEventListener(t, () => { dedoAbajo = false; soltoEn = performance.now(); }, true);
 function colocarSenal() {
   const el = guiaActual && !$("pasos").classList.contains("minimizada") ? blanco(guiaActual.control) : null;
   document.querySelectorAll(".guiado").forEach((x) => { if (x !== el) x.classList.remove("guiado"); });
@@ -326,7 +330,9 @@ function colocarSenal() {
   el.classList.add("guiado");
   const mesa = $("mesa"), rm = mesa.getBoundingClientRect();
   const r0 = el.getBoundingClientRect(), movio = el === ultimoBlanco && mesa.scrollTop === posBlanco.scroll && Math.abs(r0.top - posBlanco.top) > 2;
-  if (mesa.contains(el) && (el !== ultimoBlanco || movio) && (r0.top < rm.top + 52 || r0.bottom > rm.bottom - 4)) mesa.scrollTop += r0.top - rm.top - 70;
+  const dedo = dedoAbajo || performance.now() - soltoEn < 400;
+  if (dedo && mesa.contains(el) && el !== ultimoBlanco) { clearTimeout(colocarSenal.t); colocarSenal.t = setTimeout(colocarSenal, 150); return; }
+  if (!dedo && mesa.contains(el) && (el !== ultimoBlanco || movio) && (r0.top < rm.top + 52 || r0.bottom > rm.bottom - 4)) mesa.scrollTop += r0.top - rm.top - 70;
   ultimoBlanco = el;
   posBlanco = { scroll: mesa.scrollTop, top: el.getBoundingClientRect().top };
   const r = el.getBoundingClientRect(), re = $("escena").getBoundingClientRect();
@@ -417,10 +423,26 @@ const vigiaPatio = vigilarNegro({ nombre: "el patio del brote", lienzo: () => $(
   debeVerse: () => !$("v-brote").hidden && $("patio").getBoundingClientRect().width > 0,
   detalle: () => `lado ${$("patio").width}×${$("patio").height}`, alFallar: () => pintarPatio() });
 
+// Guíame (estándar §3, 10 dic): un paso, una acción. El texto pide solo lo que sigue, lo mismo que señala la flecha
+// (blanco): primero la pestaña si no está abierta; luego predecir, soltar, la tarjeta o el platillo, según vaya el alumno
+const PESTANA = { bacteria: "agentes", virus: "agentes", ver_bacteria: "agentes", ver_virus: "agentes", soltar: "brote", vacunar: "brote", detener: "brote", balanza: "balanza", concluir: "balanza" };
+const NOMBRE_PESTANA = { agentes: "Agentes", brote: "Brote", balanza: "Balanza" };
+function textoPaso(id, base) {
+  const v = PESTANA[id];
+  if (v && E.vista !== v) return `Toca la pestaña «${NOMBRE_PESTANA[v]}», arriba.`;
+  const predOSoltar = (antes) => (E.corriendo ? "Mira el patio mientras corre el brote." : E.prediccion === "ninguna" ? `${antes}¿Cuántos se enfermarán? Toca tu predicción.` : "Toca «Soltar el brote»: un niño llega enfermo al patio.");
+  if (id === "soltar") return predOSoltar("Con nadie vacunado: ");
+  if (id === "vacunar") return E.vacunados_pct < 50 ? "Sube «Vacunados» a 50 % o más." : predOSoltar("Predice otra vez: ");
+  if (id === "detener") return E.vacunados_pct < E.max_vac_corrida + 10 ? "El brote sigue: sube «Vacunados» otro poco (10 % más que la vez pasada)." : predOSoltar("Predice antes de soltar: ");
+  if (id === "balanza") return selTarjeta ? "Ahora toca el platillo que le toca: beneficio o riesgo." : "Toca una tarjeta (cada una dice su fuente).";
+  if (id === "concluir") return $("conclusion").value.trim().length < 20 ? "Escribe tu conclusión abajo de la balanza (no se guarda ni se envía)." : "Toca «Anotar mi conclusión».";
+  return base;
+}
 function prepararKit() {
   const contados = L.errores.filter((e) => e.f && e.cuenta).map((e) => e.id);
   sesion = crearSesion("vacunas-sesion-v1", contados);
   ERRORES = vigilarErrores(L.errores, { sesion, alEntrar: alEntrarError });
+  for (const p of L.guiame) { const base = p.texto; p.texto = () => textoPaso(p.id, typeof base === "function" ? base(estado()) : base); }
   GUIAME = crearGuiame({
     pasos: L.guiame, sesion, arranque: L.arranqueGuia, aplicar: () => {},
     responder: (variable, v) => responder(variable, v),
@@ -503,7 +525,7 @@ window.__vacunas = {
   E, estado, empezarDe, irA, abrirGuia, abrirResumen, responder, aviso, ponerVacunados, predecir, soltar,
   corridas: () => corridas.map((x) => ({ ...x })), puestas: () => ({ ...puestas }), corriendo: () => E.corriendo,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: L?.guiame.length, id: L?.guiame[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),
-  blanco: () => { const el = guiaActual ? blanco(guiaActual.control) : null; if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, id: el.id || el.dataset.id || el.dataset.pred || el.className }; },
+  blanco: () => { const el = guiaActual ? blanco(guiaActual.control) : null; if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, id: el.id || el.dataset.id || el.dataset.pred || el.className, tipo: el.dataset.vista ? "pestana" : el.classList.contains("tarjeta") ? "tarjeta" : "" }; },
   ladoDe: (id) => TARJ.find((x) => x.id === id)?.lado,
   prueba: () => PRUEBA, reto: () => PRUEBA?.actual()?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), guiasListas: () => GUIAS_LISTAS,
   visor: () => VISOR?.estado?.() || null, listo: () => !!L,

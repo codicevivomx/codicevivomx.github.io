@@ -236,16 +236,36 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
   anotaG("Guíame arranca apagado y sin prepararse", (await paso()).id === "listo" && !(await E("listo_bata")), await paso());
   await fotoG("cel-guiame-1.png");
   const esperar = async (idSig, ms = 8000) => { let p = await paso(); for (let t = 0; t < ms && p.id !== idSig; t += 100) { await w(100); p = await paso(); } return p.id === idSig; };
+  // 10 dic (estándar §3): en cada paso, la cámara ya está en la pieza que hay que tocar (sin llamar irA) y la flecha encima
+  const vistaOk = [];
+  const revisarVista = async (n) => {
+    for (let t = 0; t < 40 && (await M("viajando()")); t++) await w(100);
+    await w(300);
+    const v = await M("aLaVista()");
+    if (!v) return;
+    const ok = v.dentro && v.tocable && v.libre && v.flecha === true;
+    vistaOk.push(ok);
+    if (!ok) anotaG(`Guíame: en el paso «${n}» se ve la pieza que hay que tocar y la flecha está sobre ella`, false, v);
+  };
+  const otroCerillo = async () => { const c = await P("caja"); await toque(c.x, c.y); await w(500); const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16); };
   const acciones = [
     ["listo", "manguera", async () => { anotaG("Guíame abre y resalta «Prepárate»", await evalua("document.getElementById('preparar').open && document.getElementById('preparar').classList.contains('guiada')")); await prepararse(); }],
     // «aire» (collarín cerrado antes de encender) ya se cumple: se marca solo y sigue «cerillo»
-    ["manguera", "cerillo", async () => { const m = await P("manguera"); await toque(m.x, m.y); await w(1800); await vista("completa"); await fotoG("cel-guiame-manguera.png"); }],
-    ["cerillo", "gas", async () => { const c = await P("caja"); await toque(c.x, c.y); await w(800); const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16); await fotoG("cel-guiame-cerillo.png"); }],
-    ["gas", "azul", async () => { const l = await P("palanca"); await toque(l.x, l.y); await w(900); await fotoG("cel-guiame-gas.png"); }],
+    ["manguera", "cerillo", async () => { const m = await P("manguera"); await toque(m.x, m.y); await w(1800); await fotoG("cel-guiame-manguera.png"); }],
+    ["cerillo", "boca", async () => { const c = await P("caja"); await toque(c.x, c.y); await w(400); }],
+    // el cerillo dura 8 s: si se apaga antes de llegar, la tarjeta pide otro (como el alumno)
+    ["boca", "gas", async () => { if ((await E("cerillo")) === "guardado") { const c = await P("caja"); await toque(c.x, c.y); await w(400); } const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16); await fotoG("cel-guiame-cerillo.png"); }],
+    ["gas", "azul", async () => {
+      if ((await E("cerillo")) !== "encendido_en_la_boca" && !(await E("encendido"))) {
+        anotaG("Guíame «gas» con el cerillo apagado: el texto pide otro y la flecha va al cerillo", /cerillo/.test(await evalua("document.getElementById('paso-texto').textContent")) && (await paso()).control === "cerillo");
+        await otroCerillo();
+      }
+      const l = await P("palanca"); await toque(l.x, l.y); await w(900); await fotoG("cel-guiame-gas.png"); }],
     ["azul", "caliente", async () => { const a = await P("collarin"); await arrastrar(a.x, a.y, 100, 0); await w(400); await fotoG("cel-guiame-azul.png"); }],
     ["caliente", "apagar", async () => { await alambreA(30); await hastaQue(() => E("alambre_rojo"), 6000); await fotoG("cel-guiame-caliente.png"); }],
     ["apagar", "enfriar", async () => { await alambreA(170); const l = await P("palanca"); await toque(l.x, l.y); await w(900); }],
-    ["enfriar", null, async () => { await hastaQue(async () => !(await E("tubo_caliente")), 20000); const a = await P("collarin"); await arrastrar(a.x, a.y, -200, 0); await w(600); }],
+    ["enfriar", "cerrar", () => hastaQue(async () => !(await E("tubo_caliente")), 20000)],
+    ["cerrar", null, async () => { const a = await P("collarin"); await arrastrar(a.x, a.y, -200, 0); await w(600); }],
   ];
   let todo = true;
   for (const [de, a, f] of acciones) {
@@ -253,7 +273,10 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
     if (antes.id !== de) { todo = false; anotaG(`Guíame: debía estar en «${de}»`, false, antes); break; }
     if (de === "gas") anotaG("Guíame resalta el control del paso (la llave del gas)", antes.control === "gas", antes);
     await w(700);
+    await revisarVista(de);
     await f();
+    // «enfriar» se marca solo si el tubo ya está frío al apagar (nunca pedir lo ya hecho)
+    if (a === "enfriar") { await esperar("cerrar", 1500); if ((await paso()).id === "cerrar") { acciones.splice(acciones.findIndex((x) => x[0] === "enfriar"), 1); continue; } }
     const ok = a ? await esperar(a, 9000) : await hastaQue(async () => (await paso()).paso === (await paso()).de, 9000);
     await R.revisar(`paso «${de}»`);
     if (!ok) { todo = false; anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), e: await M("estado()") }); break; }
@@ -261,6 +284,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
   const n = await M("L.guiame.length");
   anotaG(`Guíame completa con el archivo de datos (${n} de ${n})`, todo && (await paso()).paso === n, await paso());
   anotaG("pasos contados en la evidencia, sin errores", (await M("sesion()")).pasos === n && Object.values((await M("sesion()")).errores).every((v) => !v), { s: await M("sesion()") });
+  anotaG("Guíame: en cada paso se ve lo que hay que tocar y la flecha está encima", vistaOk.length >= 8 && vistaOk.every(Boolean), { revisados: vistaOk.length });
   await fotoG("cel-guiame-listo.png");
   const r = R.resumen();
   anota(`blindaje ${AN} × ${AL} @3: en todo el Guíame la vista 3D no queda vacía y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 8, r);

@@ -458,14 +458,27 @@
     {
       "id": "aire",
       "titulo": "Collarín cerrado",
-      "texto": "El collarín (el anillo del tubo) debe estar cerrado para encender. Si está abierto, arrástralo de lado para cerrarlo.",
+      "texto": "Cierra el collarín (el anillo del tubo): arrástralo de lado. Para encender, el aire va cerrado.",
       "control": "aire",
       "se_cumple": "collarin <= 5"
     },
     {
       "id": "cerillo",
       "titulo": "El cerillo",
-      "texto": "Toca la caja para raspar un cerillo y arrástralo encendido hasta la boca del tubo.",
+      "texto": "Toca la caja de cerillos: el cerillo se raspa en la lija y prende.",
+      "control": "cerillo",
+      "se_cumple": "cerillo == encendido_lejos o cerillo == encendido_en_la_boca o encendido"
+    },
+    {
+      "id": "boca",
+      "titulo": "A la boca del tubo",
+      "texto": "Arrastra el cerillo encendido con el dedo hasta la boca del tubo (arriba del tubo).",
+      "textos": [
+        {
+          "si": "cerillo == guardado y no encendido",
+          "texto": "El cerillo se apagó (dura 8 s): toca la caja para prender otro."
+        }
+      ],
       "control": "cerillo",
       "se_cumple": "cerillo == encendido_en_la_boca o encendido"
     },
@@ -473,6 +486,16 @@
       "id": "gas",
       "titulo": "Abre el gas",
       "texto": "Con el cerillo en la boca, abre la llave: gira la palanca roja hasta que quede en línea con la salida. Sale una flama amarilla.",
+      "textos": [
+        {
+          "si": "cerillo == guardado y no encendido",
+          "texto": "El cerillo se apagó antes de abrir el gas: toca la caja para prender otro."
+        },
+        {
+          "si": "cerillo == encendido_lejos y no encendido",
+          "texto": "Lleva el cerillo encendido a la boca del tubo antes de abrir el gas."
+        }
+      ],
       "control": "gas",
       "se_cumple": "encendido y llave >= 30"
     },
@@ -500,8 +523,15 @@
     {
       "id": "enfriar",
       "titulo": "Espera",
-      "texto": "No toques el tubo: espera a que se enfríe (aquí el tiempo corre rápido). Luego cierra el collarín para la próxima vez.",
+      "texto": "No toques el tubo: espera a que se enfríe (aquí el tiempo corre rápido).",
       "control": null,
+      "se_cumple": "no tubo_caliente"
+    },
+    {
+      "id": "cerrar",
+      "titulo": "Collarín cerrado",
+      "texto": "Cierra el collarín para la próxima vez: arrástralo de lado.",
+      "control": "aire",
       "se_cumple": "no tubo_caliente y collarin <= 5"
     }
   ],
@@ -925,11 +955,13 @@
     "manguera",
     "aire",
     "cerillo",
+    "boca",
     "gas",
     "azul",
     "caliente",
     "apagar",
-    "enfriar"
+    "enfriar",
+    "cerrar"
   ],
   "arranque_guia": {
     "nota": "Guíame empieza con todo apagado, el collarín cerrado, la manguera sin revisar y la preparación sin marcar"

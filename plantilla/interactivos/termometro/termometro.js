@@ -74,7 +74,7 @@ function estado() {
   for (const k of Object.keys(L?.inicial || {})) if (k in E) s[k] = E[k];
   Object.assign(s, {
     lectura: lectura(), temperatura_del_bulbo: E.temperatura_del_bulbo, inmersion_mm: inm, toca: tocaFondo() ? "fondo" : "nada",
-    estable: E.estable, respondio: E.respondio, anotando: E.anotando, respuesta: E.respuesta, sujeto: E.sujeto, ojos: E.ojos,
+    estable: E.estable, respondio: E.respondio, anotando: E.anotando, respuesta: E.respuesta, sujeto: E.sujeto, ojos: E.ojos, de_cerca: E.modo === "ocular",
   });
   return L ? L.derivar(s) : s;
 }
@@ -205,8 +205,9 @@ function prepararModelos(gs) {
     tocables.push(o);
     if (nombre && (tipo === "toon" || tipo === "metal" || tipo === "coral")) contorno(o, grosorDe(o, { soporte_base: 0.0011, soporte_varilla: 0.0011, mechero_base: 0.0011 }));
     for (const [c, ns] of Object.entries(REALCE)) {
-      if (tipo === "vidrio" || !ns.some((n) => { let p = o; while (p) { if (p.name === n) return true; p = p.parent; } return false; })) continue;
-      const r = contorno(o, 0.0017, realces[c].material); r.visible = false; r.renderOrder = 2; realces[c].mallas.push(r);
+      const de = tipo === "vidrio" ? null : ns.find((n) => { let p = o; while (p) { if (p.name === n) return true; p = p.parent; } return false; });
+      if (!de) continue;
+      const r = contorno(o, 0.0017, realces[c].material); r.visible = false; r.renderOrder = 2; r.userData.nodo = de; realces[c].mallas.push(r);
     }
   }
   for (const n of Object.keys(partes)) BASE[n] = { p: partes[n].position.clone(), q: partes[n].quaternion.clone() };
@@ -634,11 +635,13 @@ function prepararKit() {
   const ACCIONES = {
     leer: [["Escribir la temperatura", () => abrirRespuesta(true, "leer")]],
     anotar: [["Anotar", () => abrirRespuesta(true, "anotar")], ["Esperar 1 min", esperarMinuto]],
-    hervir: [["Anotar", () => abrirRespuesta(true, "anotar")], ["Esperar 1 min", esperarMinuto],
-      ...(crudo.hervir.opciones || []).map((o, k) => [crudo.hervir.textos_opciones?.[k] || o, () => elegir(o)])],
+    hervir: [["Anotar", () => abrirRespuesta(true, "anotar")], ["Esperar 1 min", esperarMinuto]],
+    concluir: (crudo.concluir.opciones || []).map((o, k) => [crudo.concluir.textos_opciones?.[k] || o, () => elegir(o)]),
     guardado: [["En su estuche", guardarEnEstuche], ["Acostado en la orilla", dejarEnOrilla]],
   };
-  pasosGuia = (L.datos.orden_guiame || L.pasos.map((p) => p.id)).map((id) => ({ ...todos[id], acciones: ACCIONES[id] || null }));
+  // abrir el gas: si el cerillo se apagó o no está en la boca, la flecha va al cerillo (lo que dice el texto del paso)
+  const gasOCerillo = () => (!E.encendido && E.cerillo !== "encendido_en_la_boca" ? "cerillo" : "gas");
+  pasosGuia = (L.datos.orden_guiame || L.pasos.map((p) => p.id)).map((id) => ({ ...todos[id], acciones: ACCIONES[id] || null, ...(id === "gas" ? { control: gasOCerillo } : {}) }));
   GUIAME = crearGuiame({
     pasos: pasosGuia, sesion,
     listo: "Mediste como en el laboratorio: bulbo dentro sin tocar el vaso, ojos a nivel, la curva hasta hervir y el termómetro frío en su estuche.",
@@ -728,7 +731,29 @@ function abrirGuia(v = true) {
 function guiaDelPaso(s) {
   const a = GUIAME.actual(s);
   if (!a) return null;
-  return { control: a.control, texto: `Paso ${a.n} de ${a.de} · ${a.paso.texto}` };
+  return { id: a.paso.id, control: a.control, texto: `Paso ${a.n} de ${a.de} · ${a.texto}` };
+}
+// Guíame (estándar §3, 10 dic): al cambiar de paso la cámara va a la vista de la pieza que hay que tocar (solo al cambiar:
+// después el alumno gira como quiera) y la flecha cae sobre esa pieza (la caja de cerillos o el cerillo, no los dos)
+const VISTA_PASO = { revisar: "estuche", sujetar: "estuche", agua: "completa", bajar: "completa", cerca: "completa", leer: "completa",
+  cerillo: "mechero", boca: "mechero", gas: "mechero", azul: "mechero", apagar: "mechero", sacar: "completa", enfriar: "completa", guardado: "completa" };
+let encuadreDe = "";
+function encuadrarPaso() {
+  const clave = guiaActual ? `${E.modo}:${GUIAME.G.paso}` : "";
+  if (clave === encuadreDe) return;
+  encuadreDe = clave;
+  // la ficha que abrió «revisar» se cierra al pasar al siguiente: en 360 px tapaba la llave del gas (10 dic)
+  if (guiaActual && !REC.activo && !$("ficha").hidden) { $("ficha").hidden = true; RES?.quitar(); }
+  const v = guiaActual && VISTA_PASO[guiaActual.id];
+  if (v && E.modo === "normal" && !REC.activo && (v !== vistaNormal || orbitado)) irA(v);
+}
+function mallasFlecha(g) {
+  const ms = realces[g.control]?.mallas;
+  if (!ms) return null;
+  if (g.control !== "cerillo") return ms;
+  const nodo = g.id !== "cerillo" && E.cerillo !== "guardado" ? "mechero_cerillo" : "mechero_caja_cerillos";
+  const unas = ms.filter((m) => m.userData.nodo === nodo);
+  return unas.length ? unas : ms;
 }
 function ficha(n, f = FICHAS.find((x) => x.nodo === n)) {
   if (E.modo !== "normal" || !f) return;
@@ -995,12 +1020,13 @@ function cuadro(t) {
     revisarErrores(s);
     GUIAME.evaluar(s);
     guiaActual = GUIAME.G.activa ? guiaDelPaso(s) : null;
+    encuadrarPaso();
   }
   sincronizarUI(s);
   actualizarModelo(t);
   if (E.modo === "normal" && vistaNormal === "columna" && !orbitado && !viaje) ponerCamara(poseVista("columna"));
   for (const [c, r] of Object.entries(realces)) { const ver = E.modo === "normal" && guiaActual?.control === c; for (const m of r.mallas) m.visible = ver; }
-  SENAL?.apuntar(E.modo === "normal" && guiaActual && realces[guiaActual.control] && !REC.activo ? realces[guiaActual.control].mallas : null);
+  SENAL?.apuntar(E.modo === "normal" && guiaActual && !REC.activo ? mallasFlecha(guiaActual) : null);
   document.querySelectorAll(".guiada").forEach((el) => el.classList.remove("guiada"));
   const sel = guiaActual && GUIA_HTML[E.modo === "ocular" ? "ocular" : "normal"][guiaActual.control];
   if (sel) document.querySelector(sel)?.classList.add("guiada");
@@ -1168,6 +1194,37 @@ window.__termometro = {
     return null;
   },
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
+  // ¿se ve lo que pide el paso? (pruebas, estándar §3): el punto de la pieza dentro del lienzo, que el dedo la agarre ahí,
+  // sin botón encima, y la punta de la flecha sobre su silueta (con 40 px de holgura arriba)
+  aLaVista() {
+    const g = guiaActual;
+    if (!g || E.modo !== "normal") return null;
+    const ms = mallasFlecha(g); if (!ms) return null;
+    const que = { servir: "vaso", gas: "palanca", aire: "collarin", cerillo: ms[0]?.userData.nodo === "mechero_cerillo" ? "cerillo" : "caja", bajar: g.id === "sacar" ? "termo" : "termo" }[g.control] || "termo";
+    const p = this.pantalla(que); if (!p) return null;
+    const dedo = { vaso: "servir", palanca: "gas", collarin: "aire", cerillo: "cerillo", caja: "cerillo" }[que] || "termo";
+    const r = renderer.domElement.getBoundingClientRect(), h = bajoElDedo({ clientX: p.x, clientY: p.y });
+    const dentro = p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+    const tocable = h?.control === dedo, libre = document.elementFromPoint(p.x, p.y) === renderer.domElement;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const q = new THREE.Vector3();
+    camara.updateMatrixWorld();
+    for (const m of ms) {
+      const gg = m.geometry; if (!gg?.attributes?.position) continue;
+      if (!gg.boundingBox) gg.computeBoundingBox();
+      const bb = gg.boundingBox; if (bb.isEmpty()) continue;
+      m.updateWorldMatrix(true, false);
+      for (let i = 0; i < 8; i++) {
+        q.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).applyMatrix4(m.matrixWorld).project(camara);
+        const sx = r.left + (q.x + 1) / 2 * r.width, sy = r.top + (1 - q.y) / 2 * r.height;
+        x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+      }
+    }
+    const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
+    const punta = f && { x: f.left + f.width / 2, y: f.bottom };
+    const flecha = punta ? punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1 : null;
+    return { id: g.id, c: g.control, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y) };
+  },
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo, mq: () => MQ,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },

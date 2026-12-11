@@ -95,23 +95,36 @@
     { "id": "sacar_gotero", "titulo": "Gotero del vinagre", "texto": "Toca el frasco del vinagre, el primero de la izquierda, atrás: su gotero sale y queda sobre la tira.", "control": "frasco_vinagre", "se_cumple": "gotero_fuera == vinagre y gotero_sobre == la_tira" },
     { "id": "una_gota", "titulo": "Una gota", "texto": "Toca una vez la perilla negra del gotero: cae una sola gota en la punta de la tira.", "control": "gotero", "se_cumple": "tira_de == vinagre y gotas_en_la_tira entre 1 y 3" },
     { "id": "regresar", "titulo": "Regresar el gotero", "texto": "Toca otra vez el frasco del vinagre: su gotero regresa y lo cierra.", "control": "frasco_vinagre", "se_cumple": "gotero_fuera == nada" },
-    { "id": "comparar", "titulo": "Comparar", "texto": "Toca la tira del azulejo y arrástrala junto al color de la carta que más se le parece.", "control": "tira", "se_cumple": "de_cerca y posicion_en_la_carta == ph_de_la_tira y lectura_valida" },
+    { "id": "cerca", "titulo": "Ver la tira de cerca", "texto": "Toca la tira del azulejo: se abre de cerca, junto a la carta de colores.", "control": "tira", "se_cumple": "de_cerca y tira_de == vinagre" },
+    { "id": "comparar", "titulo": "Comparar", "texto": "Arrastra la tira junto al color de la carta que más se le parece.", "control": "tira", "se_cumple": "de_cerca y posicion_en_la_carta == ph_de_la_tira y lectura_valida" },
     { "id": "anotar", "titulo": "Anotar", "texto": "¿El vinagre es ácido, neutro o básico? Toca tu respuesta abajo de la carta: así queda en tu tabla.", "control": "anotar", "se_cumple": "medido_vinagre" },
     { "id": "tirar", "titulo": "Tirar la tira", "texto": "Arrastra la tira usada hasta el bote, al frente a la izquierda: cada sustancia lleva una tira nueva.", "control": "tira", "se_cumple": "tira == ninguna" },
-    { "id": "jabon", "titulo": "Agua con jabón", "texto": "Ahora el agua con jabón, el cuarto frasco: tira nueva, una gota con su gotero y regrésalo a su frasco.", "control": "jabon", "se_cumple": "tira_de == agua_jabonosa y gotas_en_la_tira entre 1 y 3 y gotero_fuera == nada" },
-    { "id": "jabon_anotar", "titulo": "Comparar y anotar", "texto": "Toca la tira, ponla junto a su color y di si el agua con jabón es ácida, neutra o básica.", "control": "tira", "se_cumple": "medido_agua_jabonosa" },
+    { "id": "tira2", "titulo": "Tira nueva", "texto": "Ahora el agua con jabón. Toca el envase de tiras: sale una tira nueva.", "control": "envase", "se_cumple": "tira == seca" },
+    { "id": "gotero2", "titulo": "Gotero del jabón", "texto": "Toca el frasco del agua con jabón, el cuarto: su gotero sale y queda sobre la tira.", "control": "frasco_agua_jabonosa", "se_cumple": "gotero_fuera == agua_jabonosa y gotero_sobre == la_tira" },
+    { "id": "gota2", "titulo": "Una gota", "texto": "Toca una vez la perilla negra del gotero: cae una sola gota en la tira.", "control": "gotero", "se_cumple": "tira_de == agua_jabonosa y gotas_en_la_tira entre 1 y 3" },
+    { "id": "regresar2", "titulo": "Regresar el gotero", "texto": "Toca otra vez el frasco del agua con jabón: su gotero regresa y lo cierra.", "control": "frasco_agua_jabonosa", "se_cumple": "gotero_fuera == nada" },
+    { "id": "cerca2", "titulo": "Ver la tira de cerca", "texto": "Toca la tira del azulejo para verla de cerca, junto a la carta.", "control": "tira", "se_cumple": "de_cerca y tira_de == agua_jabonosa" },
+    { "id": "comparar2", "titulo": "Comparar", "texto": "Arrastra la tira junto al color de la carta que más se le parece.", "control": "tira", "se_cumple": "de_cerca y tira_de == agua_jabonosa y posicion_en_la_carta == ph_de_la_tira y lectura_valida" },
+    { "id": "jabon_anotar", "titulo": "Anotar", "texto": "¿El agua con jabón es ácida, neutra o básica? Toca tu respuesta abajo de la carta.", "control": "anotar", "se_cumple": "medido_agua_jabonosa" },
     { "id": "tirar2", "titulo": "Al bote", "texto": "Arrastra esta tira también al bote.", "control": "tira", "se_cumple": "tira == ninguna" },
-    { "id": "vinagre_al_vaso", "titulo": "Vinagre al vaso", "texto": "Neutralizar: toca el frasco del vinagre y mantén el dedo en su gotero hasta que caigan 10 gotas en el vaso chico, a la izquierda.", "control": "vinagre_al_vaso", "se_cumple": "vaso_vinagre_gotas >= 10" },
-    { "id": "bicarbonato_al_vaso", "titulo": "Bicarbonato al vaso", "texto": "Regresa el gotero del vinagre a su frasco. Luego el bicarbonato, el último frasco: 20 gotas en el mismo vaso. Mira las burbujas.", "control": "bicarbonato_al_vaso", "se_cumple": "vaso_bicarbonato_gotas >= 20" },
-    { "id": "medir_vaso", "titulo": "Medir la mezcla", "texto": "Mide la mezcla: saca una tira nueva y toca el gotero de plástico, junto al vaso chico: deja una gota en la tira.", "control": "medir_vaso", "se_cumple": "tira_de == mezcla y gotero_fuera == nada" },
-    { "id": "leer_vaso", "titulo": "Leer la mezcla", "texto": "Toca la tira, ponla junto a su color y anótala. ¿Ya marca 7?", "control": "tira", "se_cumple": "lectura_vaso > 0" },
-    { "id": "hasta_7", "titulo": "Hasta que marque 7", "texto": "Si aún no marca 7: tira la tira al bote, agrega más gotas de bicarbonato al vaso y mide con otra tira nueva.", "control": "hasta_7", "se_cumple": "lectura_vaso == 7" }
+    { "id": "sacar3", "titulo": "Neutralizar: el vinagre", "texto": "Ahora a neutralizar. Toca el frasco del vinagre: sin tira en el azulejo, su gotero queda sobre el vaso chico.", "control": "frasco_vinagre", "se_cumple": "gotero_fuera == vinagre y gotero_sobre == el_vaso" },
+    { "id": "vinagre_al_vaso", "titulo": "Vinagre al vaso", "texto": "Mantén el dedo en la perilla negra del gotero hasta que caigan 10 gotas en el vaso chico.", "control": "gotero", "se_cumple": "vaso_vinagre_gotas >= 10" },
+    { "id": "regresar3", "titulo": "Regresar el gotero", "texto": "Toca el frasco del vinagre: su gotero regresa y lo cierra.", "control": "frasco_vinagre", "se_cumple": "gotero_fuera == nada y vaso_vinagre_gotas >= 10" },
+    { "id": "sacar4", "titulo": "El bicarbonato", "texto": "Toca el frasco del bicarbonato, el último: su gotero queda sobre el vaso chico.", "control": "frasco_bicarbonato", "se_cumple": "gotero_fuera == bicarbonato" },
+    { "id": "bicarbonato_al_vaso", "titulo": "Bicarbonato al vaso", "texto": "Mantén el dedo en la perilla del gotero hasta que caigan 20 gotas. Mira las burbujas.", "control": "gotero", "se_cumple": "vaso_bicarbonato_gotas >= 20" },
+    { "id": "regresar4", "titulo": "Regresar el gotero", "texto": "Toca el frasco del bicarbonato: su gotero regresa y lo cierra.", "control": "frasco_bicarbonato", "se_cumple": "gotero_fuera == nada y vaso_bicarbonato_gotas >= 20" },
+    { "id": "tira3", "titulo": "Tira nueva", "texto": "Mide la mezcla. Toca el envase de tiras: sale una tira nueva.", "control": "envase", "se_cumple": "tira == seca" },
+    { "id": "medir_vaso", "titulo": "Medir la mezcla", "texto": "Toca el gotero de plástico, junto al vaso chico: deja una gota de la mezcla en la tira.", "control": "pipeta", "se_cumple": "tira_de == mezcla y gotero_fuera == nada" },
+    { "id": "cerca3", "titulo": "Ver la tira de cerca", "texto": "Toca la tira del azulejo para verla de cerca, junto a la carta.", "control": "tira", "se_cumple": "de_cerca y tira_de == mezcla" },
+    { "id": "comparar3", "titulo": "Comparar", "texto": "Arrastra la tira junto al color de la carta que más se le parece.", "control": "tira", "se_cumple": "de_cerca y tira_de == mezcla y posicion_en_la_carta == ph_de_la_tira y lectura_valida" },
+    { "id": "leer_vaso", "titulo": "Leer la mezcla", "texto": "Toca tu respuesta abajo de la carta para anotarla. ¿Ya marca 7?", "control": "anotar", "se_cumple": "lectura_vaso > 0" },
+    { "id": "hasta_7", "titulo": "Hasta que marque 7", "texto": "Si aún no marca 7, agrega bicarbonato y mide otra vez con una tira nueva: este paso te dice qué tocar cada vez.", "control": "hasta_7", "se_cumple": "lectura_vaso == 7" }
   ],
 
   "cuidado": {
     "antes": [],
     "despues": [
-      { "id": "limpiar", "titulo": "Dejar limpio", "texto": "Termina limpio: la tira al bote, los goteros en su frasco y toca la tapa roja, junto al envase de tiras, para cerrarlo.", "control": "limpiar", "se_cumple": "tira == ninguna y gotero_fuera == nada y envase_cerrado" }
+      { "id": "limpiar", "titulo": "Dejar limpio", "texto": "Termina limpio: toca la tapa roja, junto al envase de tiras, para cerrarlo.", "textos": [{ "si": "tira != ninguna", "texto": "Termina limpio: arrastra la tira usada al bote." }, { "si": "gotero_fuera != nada", "texto": "Termina limpio: toca el frasco del gotero que quedó fuera para regresarlo." }], "control": "limpiar", "se_cumple": "tira == ninguna y gotero_fuera == nada y envase_cerrado" }
     ],
     "seguridad": [
       "Nada se prueba ni se huele de cerca, aunque venga de la cocina: para eso están los indicadores.",
@@ -121,7 +134,7 @@
     ]
   },
 
-  "orden_guiame": ["tira_nueva", "sacar_gotero", "una_gota", "regresar", "comparar", "anotar", "tirar", "jabon", "jabon_anotar", "tirar2", "vinagre_al_vaso", "bicarbonato_al_vaso", "medir_vaso", "leer_vaso", "hasta_7", "limpiar"],
+  "orden_guiame": ["tira_nueva", "sacar_gotero", "una_gota", "regresar", "cerca", "comparar", "anotar", "tirar", "tira2", "gotero2", "gota2", "regresar2", "cerca2", "comparar2", "jabon_anotar", "tirar2", "sacar3", "vinagre_al_vaso", "regresar3", "sacar4", "bicarbonato_al_vaso", "regresar4", "tira3", "medir_vaso", "cerca3", "comparar3", "leer_vaso", "hasta_7", "limpiar"],
   "arranque_guia": { "tira": "ninguna", "envase_cerrado": true, "gotero_fuera": "nada", "vaso_vinagre_gotas": 0, "vaso_bicarbonato_gotas": 0, "frascos_nuevos": true, "nota": "Guíame arranca con los frascos nuevos, el envase cerrado, sin tira en el azulejo y el vaso chico vacío" },
   "arranque_usar": { "frascos_nuevos": true, "nota": "fuera de Guíame: lo mismo" },
 
