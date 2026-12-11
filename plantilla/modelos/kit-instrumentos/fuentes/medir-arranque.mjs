@@ -1,4 +1,4 @@
-// medir-arranque.mjs — presupuesto de rendimiento (estándar §16) de las 10 piezas en las tres calidades del kit.
+// medir-arranque.mjs — presupuesto de rendimiento (estándar §16) de las 11 piezas en las tres calidades del kit.
 // En Chrome sin ventana con GPU por software (SwiftShader), CPU ×6, cel de 390 × 844 @3:
 //   · arranque: de abrir la página (caché vacía, 3G simulada 1.6 Mb/s y 562 ms, gzip como GitHub Pages) a que la pieza
 //     avisa «<x>-listo», tocando «Empezar» en cuanto aparece;
@@ -33,6 +33,7 @@ const PIEZAS = {
   ph: { dir: "ph", evento: "ph-listo", carril: "C" },
   dinamometro: { dir: "dinamometro", evento: "dinamometro-listo", carril: "C" },
   mechero: { dir: "mechero", evento: "mechero-listo", carril: "C" },
+  separacion: { dir: "separacion", evento: "separacion-listo", carril: "C" },
   clasifica: { dir: "clasifica", evento: "clasifica-listo", carril: "C", sin3d: true },
   vacunas: { dir: "vacunas", evento: "vacunas-listo", carril: "C", sin3d: true },
 };

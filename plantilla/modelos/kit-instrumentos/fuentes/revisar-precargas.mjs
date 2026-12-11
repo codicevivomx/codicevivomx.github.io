@@ -1,6 +1,6 @@
 // revisar-precargas.mjs — módulos que una página importa (todo el árbol) y no precarga con <link rel="modulepreload">.
 // Con 3G cada import que se descubre tarde es un viaje más (≈ 0.6 s): el arranque crece en cascada (estándar §16).
-//   node revisar-precargas.mjs [pieza …]   (carpetas de plantilla/interactivos; por defecto las 10 piezas)
+//   node revisar-precargas.mjs [pieza …]   (carpetas de plantilla/interactivos; por defecto las 11 piezas)
 //   --escribir agrega las que falten antes de la primera precarga existente
 // También avisa (sin fallar; con --estricto, sí falla) de la receta de arranque rápido del estándar §16:
 //   · precargas que sobran (módulos que la página ya no importa: un viaje de más);
@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos");
 const args = process.argv.slice(2), escribir = args.includes("--escribir"), estricto = args.includes("--estricto");
 const piezas = args.filter((a) => !a.startsWith("--"));
-const LISTA = piezas.length ? piezas : ["microscopio-demo", "estereoscopio", "balanza", "termometro", "probeta", "ph", "dinamometro", "mechero", "clasifica", "vacunas"];
+const LISTA = piezas.length ? piezas : ["microscopio-demo", "estereoscopio", "balanza", "termometro", "probeta", "ph", "dinamometro", "mechero", "separacion", "clasifica", "vacunas"];
 let faltan = 0, avisos = 0;
 for (const p of LISTA) {
   const html = join(RAIZ, p, "index.html"), h = readFileSync(html, "utf8");
