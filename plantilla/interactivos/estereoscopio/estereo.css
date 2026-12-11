@@ -40,3 +40,7 @@
 /* 10 dic: «Luz de arriba» y «Luz de abajo» también (se prenden con los interruptores del aparato) */
 .e-ocular .alternativos .alt-luces { display: flex; gap: 6px; margin-top: 6px; }
 .e-ocular .alternativos .alt-luces > .boton { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; }
+/* aulas (11 dic): en una tableta vertical el botón de sonido quedaba montado sobre la orilla del marco de los oculares */
+@media (min-width: 600px) and (max-aspect-ratio: 1/1) { .e-ocular .o-zona-campo { padding-top: 72px; } }
+/* aulas (11 dic): con el dedo en tableta y pizarra, la lupa de la foto (− / +) y «Ver todo» del 3D de cerca miden 40 px */
+@media (min-width: 600px) { .e-lupa button { width: 40px; height: 40px; } .o-vertodo { min-height: 40px; } }

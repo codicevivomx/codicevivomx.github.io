@@ -699,3 +699,8 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
 @media (max-width: 479px) { .sonido-btn { padding: 0; width: 44px; justify-content: center; } .sonido-btn::after { content: none; } .sonido-btn[data-activo="true"]::after { content: none; }
   /* microscopio (con el mini ocular a la derecha): una fila más abajo, junto a «Laminilla», para no tocar el título */
   #app:has(.mini):not(:has(#ocular:not([hidden]))) .sonido-btn { top: calc(var(--arriba) + 80px); } }
+/* aulas (11 dic): tableta (768 × 1024 y 1024 × 768) y pizarra digital (1920 × 1080).
+   - el botón de la laminilla o la muestra se toca con el dedo: 40 px de alto, como los demás controles;
+   - en horizontal, la tarjeta de Guíame va debajo de ese botón (antes lo tapaba). */
+@media (min-width: 600px) { .laminilla-btn { min-height: 40px; } }
+@media (min-aspect-ratio: 1/1) { #app:has(.laminilla-btn) .pasos { top: 160px; } }
