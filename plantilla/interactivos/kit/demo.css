@@ -704,3 +704,43 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
    - en horizontal, la tarjeta de Guíame va debajo de ese botón (antes lo tapaba). */
 @media (min-width: 600px) { .laminilla-btn { min-height: 40px; } }
 @media (min-aspect-ratio: 1/1) { #app:has(.laminilla-btn) .pasos { top: 160px; } }
+/* pizarra digital y proyector (11 dic): SOLO desde 1600 px de ancho. La letra de la tarjeta y los pasos de Guíame y la de
+   los botones crece para leerse desde el fondo del salón; el panel de la derecha se ensancha (340 → 460 px) para que
+   quepan. En celular, tableta y compu (< 1600 px) no cambia nada. */
+@media (min-width: 1600px) {
+  .boton { min-height: 64px; padding: 0 24px; font-size: 22px; border-radius: 16px; }
+  .lienzo, .barra, .cargando, .etiqueta-linea { right: 460px; }
+  .escena::after { width: 460px; }
+  .mini { right: 484px; }
+  .sonido-btn { right: 668px; min-height: 52px; height: 52px; padding: 0 16px; font-size: 18px; }
+  .pista { right: 480px; font-size: 20px; }
+  .vistas { width: 420px; }
+  .vistas button { min-height: 56px; font-size: 20px; }
+  .acciones { width: 460px; gap: 12px; }
+  .acciones { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }   /* 2 × 2: los cuatro botones con letra grande */
+  .acciones > .boton:not(.principal), .acciones .boton.conocer, .acciones .alternativos summary { font-size: 20px; padding: 6px 10px; }
+  .escena .ficha, .zona-conocer, .zona-conocer:has(.ficha:not([hidden])) { width: 420px; }
+  .zona-conocer, .zona-conocer:has(.ficha:not([hidden])) { top: 216px; }
+  .laminilla-btn { min-height: 52px; padding: 8px 18px; font-size: 20px; }
+  .estado { font-size: 18px; }
+  /* tarjeta de Guíame */
+  .pasos { width: min(620px, calc(100vw - 560px)); padding: 18px 64px 18px 20px; }
+  #app:has(.laminilla-btn) .pasos { top: 196px; }
+  .paso-num { font-size: 20px; }
+  .paso-texto { margin: 6px 0 12px; font-size: 24px; line-height: 1.3; }
+  .paso-nota { font-size: 20px; }
+  .paso-acciones .boton { min-height: 56px; padding: 0 20px; font-size: 22px; }
+  .pasos-lista { gap: 6px; }
+  .pasos-lista li { flex: 1 0 calc(25% - 6px); padding: 6px 4px; font-size: 16px; }   /* 4 por renglón: caben los nombres */
+  .kit-respuesta-campo, .kit-respuesta-nota { font-size: 20px; }
+  .kit-respuesta-valor { min-height: 56px; font-size: 24px; }
+  /* por el ocular */
+  .guia-texto { padding: 12px 18px; font-size: 22px; }
+  .pista-boton { min-height: 56px; font-size: 20px; }
+  .o-barra .boton { min-height: 64px; font-size: 22px; }
+  .ocular-info { font-size: 20px; }
+  .o-fila { width: min(100%, 760px); gap: 8px; }
+  .o-btn { min-height: 72px; }
+  .o-btn svg { width: 28px; height: 28px; }
+  .o-fila .o-btn span, .alternativos summary.o-btn { font-size: 16px; letter-spacing: 0; }
+}

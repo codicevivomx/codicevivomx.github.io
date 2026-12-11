@@ -44,3 +44,11 @@
 @media (min-width: 600px) and (max-aspect-ratio: 1/1) { .e-ocular .o-zona-campo { padding-top: 72px; } }
 /* aulas (11 dic): con el dedo en tableta y pizarra, la lupa de la foto (− / +) y «Ver todo» del 3D de cerca miden 40 px */
 @media (min-width: 600px) { .e-lupa button { width: 40px; height: 40px; } .o-vertodo { min-height: 40px; } }
+/* pizarra digital y proyector (desde 1600 px de ancho): letra y botones de los oculares más grandes (ver kit/demo.css) */
+@media (min-width: 1600px) {
+  .e-ocular .o-fila .o-btn span { font-size: 16px; letter-spacing: 0; }
+  .o-vertodo { min-height: 52px; padding: 0 18px; font-size: 18px; }
+  .e-lupa { font-size: 18px; }
+  .e-lupa button { width: 52px; height: 52px; font-size: 24px; }
+  .e-credito { font-size: 16px; }
+}
