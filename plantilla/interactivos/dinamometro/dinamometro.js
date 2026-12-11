@@ -449,14 +449,21 @@ function controlDinamico(id, s) {
   if (id === "colgar") return fuera("aluminio") || "obj_aluminio";
   if (id === "al_platillo") return "obj_aluminio";
   if (id === "equilibrar") return pesaQueFalta(s) || null;
-  if (id === "leer_masa") return pesaQueFalta(s) || "ver_balanza";
+  if (id === "leer_masa" || id === "masa_laton") return pesaQueFalta(s) || "ver_balanza";
+  if (id === "equilibrar2") return pesaQueFalta(s) || null;
+  if (id === "al_platillo2") return "obj_laton";
+  if (id === "regresar" || id === "quitar") return s.en_platillo !== "nada" ? `obj_${s.en_platillo}` : s.colgado !== "nada" ? `obj_${s.colgado}` : null;
   if (id === "colgar_laton") return s.colgado === "laton" ? (s.en_platillo !== "nada" ? `obj_${s.en_platillo}` : null) : fuera("laton") || "obj_laton";
-  if (id === "masa_laton") return s.en_platillo !== "laton" ? (fuera("laton") && s.colgado !== "laton" ? fuera("laton") : "obj_laton") : pesaQueFalta(s) || "ver_balanza";
   if (id === "guardar") return s.colgado !== "nada" ? `obj_${s.colgado}` : s.en_platillo !== "nada" ? `obj_${s.en_platillo}` : ["jinete_500", "jinete_100", "jinete_10"].find((c) => s[c] > 0) || null;
   return null;
 }
-const DINAMICOS = new Set(["cero", "colgar", "al_platillo", "equilibrar", "leer_masa", "colgar_laton", "masa_laton", "guardar"]);
-const PASOS_DE_MESA = new Set(["colgar", "al_platillo", "colgar_laton", "guardar"]);   // pasos de arrastrar: con la mesa completa
+const DINAMICOS = new Set(["cero", "colgar", "al_platillo", "equilibrar", "leer_masa", "regresar", "colgar_laton", "al_platillo2", "equilibrar2", "masa_laton", "quitar", "guardar"]);
+// Guíame (estándar §3, 10 dic): al cambiar de paso la cámara va a la vista donde se ve la pieza que hay que tocar (solo al
+// cambiar: después el alumno gira como quiera). Los de arrastrar, con la mesa completa; poner el cero, la tuerca de cerca;
+// equilibrar y regresar las pesitas al 0, los brazos de lado (con la lupa); los de tocar el tubo o los brazos, desde la mesa
+const VISTA_PASO = { cero_cerca: "completa", cero: "dinamometro", colgar: "completa", ver_cerca: "completa", al_platillo: "completa",
+  equilibrar: "balanza", cerca_balanza: "completa", regresar: "completa", colgar_laton: "completa", ver_cerca2: "completa",
+  al_platillo2: "completa", equilibrar2: "balanza", cerca_balanza2: "completa", quitar: "completa", guardar: "balanza" };
 function prepararKit() {
   LECTURA = L.errores.filter((e) => e.al_responder && e.f);
   const contados = L.errores.filter((e) => e.f && e.cuenta).map((e) => e.id);
@@ -476,8 +483,8 @@ function prepararKit() {
     alCambiarPaso: (k) => {
       if (k === pasoAntes) return;
       pasoAntes = k;
-      const id = L.guiame[k]?.id;
-      if (id && PASOS_DE_MESA.has(id) && vistaNormal !== "completa") setTimeout(() => irA("completa"), 600);
+      const v = VISTA_PASO[L.guiame[k]?.id];
+      if (v && (v !== vistaNormal || orbitado)) setTimeout(() => { if (GUIAME.G.paso === k && E.modo === "normal" && !REC.activo) irA(v); }, 600);
     },
   });
   GUIAME.llenarLista();
@@ -534,7 +541,7 @@ function abrirGuia(v = true) {
 function guiaDelPaso(s) {
   const a = GUIAME.actual(s);
   if (!a) return null;
-  return { control: a.control, id: a.paso.id, texto: `Paso ${a.n} de ${a.de} · ${a.paso.texto}` };
+  return { control: a.control, id: a.paso.id, texto: `Paso ${a.n} de ${a.de} · ${a.texto}` };
 }
 // Conocer: las copias del cilindro y la pesa comparten la ficha del cilindro; las tres pesitas, la de 100 g
 let ultimoToque = null;
@@ -1031,6 +1038,35 @@ window.__dinamometro = {
   },
   lupa: () => (LUPA_EL.hidden ? null : { r: LUPA_EL.getBoundingClientRect().toJSON(), ppg: geoLupa?.ppg }),
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
+  // ¿se ve lo que pide el paso? (pruebas, estándar §3): el punto de la pieza dentro del lienzo, que el dedo la agarre ahí,
+  // sin botón encima, y la punta de la flecha sobre su silueta (con 40 px de holgura arriba)
+  aLaVista() {
+    const c = E.modo === "normal" ? guiaActual?.control : null;
+    if (!c) return null;
+    const id = c.startsWith("obj_") ? c.slice(4) : null;
+    const que = id ? `obj:${id}` : { ver_dinamometro: "tubo", ver_balanza: "brazo" }[c] || c;
+    const pieza = id ? OB[id].g : { ver_dinamometro: tubo, ver_balanza: brazo, cero: tuerca }[c] || (PESAS[c] && N[PESAS[c].nodo]);
+    if (!pieza) return null;
+    const p = this.pantalla(que);
+    const r = renderer.domElement.getBoundingClientRect();
+    if (!p) return { id: guiaActual.id, c, dentro: false, tocable: false, libre: false, flecha: null };
+    const h = bajoElDedo({ clientX: p.x, clientY: p.y });
+    const dentro = p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+    const tocable = !!h && (id ? h.control === "obj" && h.id === id : h.control === ({ ver_dinamometro: "tubo", ver_balanza: "brazo" }[c] || c));
+    const libre = document.elementFromPoint(p.x, p.y) === renderer.domElement;
+    const caja = new THREE.Box3().setFromObject(pieza), q = new THREE.Vector3();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    camara.updateMatrixWorld();
+    for (let i = 0; i < 8; i++) {
+      q.set(i & 1 ? caja.max.x : caja.min.x, i & 2 ? caja.max.y : caja.min.y, i & 4 ? caja.max.z : caja.min.z).project(camara);
+      const sx = r.left + (q.x + 1) / 2 * r.width, sy = r.top + (1 - q.y) / 2 * r.height;
+      x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+    }
+    const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
+    const punta = f && { x: f.left + f.width / 2, y: f.bottom };
+    const flecha = punta ? punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1 : null;
+    return { id: guiaActual.id, c, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y) };
+  },
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },

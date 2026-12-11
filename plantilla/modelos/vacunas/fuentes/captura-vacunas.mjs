@@ -98,14 +98,25 @@ const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok, ...extr
 const errores = async (e) => (await T("sesion()")).errores?.[e] || 0;
 const aviso = () => evalua("(() => { const a = document.getElementById('aviso'); return !a.hidden ? document.getElementById('aviso-texto').textContent : ''; })()");
 async function centro(sel) {
-  for (let k = 0, a = -1; k < 20; k++) { const t = await evalua("document.getElementById('mesa').scrollTop"); if (t === a) break; a = t; await w(120); }
+  // quieto: ni la mesa se desplaza ni la tarjeta de Guíame cambia de alto (su texto cambia con lo que sigue)
+  for (let k = 0, a = ""; k < 20; k++) { const t = await evalua("document.getElementById('mesa').scrollTop + ',' + Math.round(document.getElementById('mesa').getBoundingClientRect().top) + ',' + Math.round(document.getElementById('pasos').getBoundingClientRect().bottom)"); if (t === a) break; a = t; await w(120); }
   return JSON.parse(await evalua(`JSON.stringify((() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || !e.getClientRects().length) return null;
     const m = document.getElementById("mesa").getBoundingClientRect(); let r = e.getBoundingClientRect();
     if (r.top < m.top + 4 || r.bottom > m.bottom - 4 || r.left < 0 || r.right > innerWidth) { e.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); r = e.getBoundingClientRect(); }
     const enMesa = document.getElementById("mesa").contains(e), arriba = enMesa ? Math.max(r.top, m.top) : r.top, abajo = enMesa ? Math.min(r.bottom, m.bottom) : r.bottom;
     return { x: r.left + r.width / 2, y: arriba + Math.min((abajo - arriba) / 2, 22), l: r.left, w: r.width }; })())`));
 }
-async function tocar(sel, nombre = sel) { const p = await centro(sel); if (!p) { anota(`${nombre}: se encuentra en pantalla`, false); return false; } await w(150); await toque(p.x, p.y); await w(200); return true; }
+// antes de tocar, que bajo el dedo esté de verdad lo que se busca (la mesa puede desplazarse sola para mostrar lo que señala
+// la flecha; un toque a destiempo caía en la barra de vacunados, que está justo arriba de las predicciones)
+async function tocar(sel, nombre = sel) {
+  for (let k = 0; k < 4; k++) {
+    const p = await centro(sel); if (!p) { anota(`${nombre}: se encuentra en pantalla`, false); return false; }
+    await w(150);
+    if (!(await evalua(`!!document.elementFromPoint(${p.x}, ${p.y})?.closest(${JSON.stringify(sel)})`))) continue;
+    await toque(p.x, p.y); await w(200); return true;
+  }
+  anota(`${nombre}: queda quieto bajo el dedo para tocarlo`, false); return false;
+}
 // la barra de vacunados con el dedo: se arrastra el pulgar hasta el valor (como el alumno)
 async function vacunar(v) {
   const p = await centro("#vac"); if (!p) { anota("barra de vacunados en pantalla", false); return; }
@@ -244,9 +255,21 @@ async function revisarPaso(n, ancho, idp) {
   await foto(`cel${ancho}-guia-${String(n).padStart(2, "0")}-${idp}.png`);
   if (REV) await REV.revisar(`paso ${n}`);
 }
+// 10 dic (estándar §3): un paso, una acción. El texto del paso pide justo lo que señala la flecha
+const textoPide = [];
+async function revisarTexto(b) {
+  const t = (await evalua("document.getElementById('paso-texto').textContent")) || "";
+  const pide = b.tipo === "pestana" ? /pestaña/ : b.tipo === "tarjeta" ? /Toca una tarjeta/ : b.id === "vac" ? /Vacunados/ : ["pocos", "mitad", "casi_todos"].includes(b.id) ? /predicción/ : b.id === "b-soltar" ? /Soltar el brote/
+    : /^p-/.test(b.id) ? /platillo/ : b.id === "conclusion" ? /Escribe/ : b.id === "b-concluir" ? /Anotar mi conclusión/ : null;
+  if (!pide) return;
+  const ok = pide.test(t) && (t.match(/ y (toca|suelta|predice|sube)/g) || []).length === 0;
+  textoPide.push(ok);
+  if (!ok) anota(`Guíame: el texto pide lo que señala la flecha (${b.id})`, false, { t });
+}
 async function seguirFlecha(nombre) {
   const b = await T("blanco()");
   if (!b) { anota(`flecha de «${nombre}»: señala algo`, false); return false; }
+  await revisarTexto(b);
   const p = await centro(".guiado");
   await toque(p?.x ?? b.x, p?.y ?? b.y); await w(250);
   return true;
@@ -262,6 +285,7 @@ async function pasoBrote(meta) {
   for (let k = 0; k < 14; k++) {
     if (await meta()) return;
     const b = await T("blanco()"); if (!b) { await w(300); continue; }
+    await revisarTexto(b);
     if (b.id === "vac") { const v = await E("vacunados_pct"), id = (await T("guia()")).id; await vacunar(id === "vacunar" ? Math.max(50, v + 10) : v + 10); continue; }
     if (["pocos", "mitad", "casi_todos"].includes(b.id)) { await tocar(`#predecir .boton[data-pred=${predDe(real(await E("vacunados_pct")).pct)}]`); continue; }
     if (b.id === "b-soltar") { await tocar("#b-soltar"); await hastaQue(async () => !(await E("corriendo")), 30000); await w(300); continue; }
@@ -280,7 +304,9 @@ async function guiaCompleta(ancho, alto) {
   await revisarPaso(4, ancho, "ver_virus"); await seguirFlecha("ver_virus");
   await revisarPaso(5, ancho, "hipotesis"); await opcionDelPaso("Cada enfermo contagia a varias personas, a veces antes de sentirse mal");
   await revisarPaso(6, ancho, "soltar");
-  await pasoBrote(async () => (await E("corridas")) >= 1);          // primera corrida, con nadie vacunado
+  await evalua("window.__vlog = []; document.getElementById('vac').addEventListener('input', (e) => __vlog.push(e.target.value + ' ' + __vacunas.guia().id + ' ' + Math.round(performance.now())), true); window.__vlog2 = []; document.addEventListener('pointerdown', (e) => __vlog2.push(Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' ' + (e.target.id || e.target.className) + ' ' + Math.round(performance.now())), true); 1");
+  await pasoBrote(async () => (await E("corridas")) >= 1);
+  anota(`${ancho}: la primera corrida sale con nadie vacunado (la mesa no se mueve bajo el dedo)`, (await E("vacunados_pct")) === 0, { v: await E("vacunados_pct"), log: await evalua("__vlog"), toques: await evalua("__vlog2") });          // primera corrida, con nadie vacunado
   await revisarPaso(7, ancho, "vacunar");
   await pasoBrote(async () => (await E("max_vac_corrida")) >= 50);
   await revisarPaso(8, ancho, "detener");
@@ -293,6 +319,8 @@ async function guiaCompleta(ancho, alto) {
   await seguirFlecha("concluir");
   await hastaQue(async () => (await T("guiasListas()")) > listas0, 5000);
   await foto(`cel${ancho}-guia-lista.png`);
+  anota(`${ancho}: Guíame: en cada acción el texto pide justo lo que señala la flecha`, textoPide.length >= 15 && textoPide.every(Boolean), { revisados: textoPide.length });
+  textoPide.length = 0;
   const s = await T("sesion()");
   anota(`${ancho}: Guíame completa con toques reales (11 pasos, brote detenido, 8 tarjetas, sin errores contados)`, (await T("guiasListas()")) === listas0 + 1 && (await E("detuvo")) && (await E("tarjetas_bien")) === 8 && Object.values(s.errores || {}).every((x) => x === 0), { g: await T("guia()"), err: s.errores, corridas: await T("corridas()") });
   const r = REV.resumen(); anota(`blindaje ${ancho} × ${alto} @3: en todo el Guíame la foto y el patio no quedan en negro y no sale ningún aviso de error`, r.fallas.length === 0 && r.campos >= 1, r); REV = null;

@@ -701,7 +701,8 @@ function anotar(clas) {
 // ---------------------------------------------------------------- Guíame, Conocer, prueba y evidencia (kit)
 let GUIAME = null, RES = null, PRUEBA = null, sesion = null;
 let guiaActual = null, tListo = 0, tCerrar = 0;
-const PASOS_CERCA = new Set(["comparar", "anotar", "jabon_anotar", "leer_vaso", "hasta_7"]);
+const PASOS_CERCA = new Set(["comparar", "anotar", "comparar2", "jabon_anotar", "comparar3", "leer_vaso", "hasta_7"]);
+const COMPARAR = new Set(["comparar", "comparar2", "comparar3"]);
 function base() {
   const { nota, ...usar } = L.datos.arranque_usar || {};
   return { ...PAGINA0, ...L.inicial, ...usar, modo: E.modo, conocer: E.conocer, tabla: {}, orden: [], fantasma: 0, escala: 0, gotas_desde_lectura: 0 };
@@ -761,8 +762,22 @@ function controlDinamico(id, s) {
     if (fuera !== "nada") return `frasco_${fuera}`;
     return "tapa";
   }
-  if (id === "anotar") return "tira";
+  if (id === "anotar" || id === "jabon_anotar" || id === "leer_vaso") return "tira";
   return null;
+}
+// «Hasta que marque 7» se repite: el texto pide solo lo que sigue (estándar §3: un paso, una acción), lo mismo que señala
+// la flecha (controlDinamico)
+function textoHasta7(s) {
+  const fuera = s.gotero_fuera;
+  if (s.lectura_vaso === 7) return "¡Marca 7! La mezcla quedó neutra.";
+  if (fuera !== "nada" && fuera !== "bicarbonato") return "Toca el frasco del gotero que quedó fuera para regresarlo.";
+  if (fuera === "bicarbonato") return E.gotas_desde_lectura < 3 ? "Aún no marca 7: mantén el dedo en la perilla del gotero para echar unas gotas más de bicarbonato al vaso." : "Toca el frasco del bicarbonato para regresar su gotero.";
+  if (s.tira === "anotada" || (s.tira === "mojada" && s.tira_de !== "mezcla")) return "Aún no marca 7: arrastra la tira usada al bote.";
+  if (s.tira === "ninguna") return E.gotas_desde_lectura === 0 ? "Toca el frasco del bicarbonato: su gotero queda sobre el vaso chico." : "Toca el envase de tiras: sale una tira nueva para medir otra vez.";
+  if (s.tira === "seca") return "Toca el gotero de plástico, junto al vaso chico: una gota de la mezcla en la tira.";
+  if (!s.de_cerca) return "Toca la tira para verla de cerca, junto a la carta.";
+  if (s.posicion_en_la_carta !== s.ph_de_la_tira) return "Arrastra la tira junto al color de la carta que más se le parece.";
+  return "Toca tu respuesta abajo de la carta para anotarla.";
 }
 const resolver = (c, s) => (c === "gotero" ? (s.gotero_fuera !== "nada" ? `gotero_${s.gotero_fuera}` : null) : c);
 function prepararKit() {
@@ -773,8 +788,9 @@ function prepararKit() {
   ERRORES = vigilarErrores(L.errores.filter((e) => !e.al_responder), { sesion, alEntrar: alEntrarError });
   for (const p of L.guiame) {
     const fijo = p.control;
-    if (["jabon", "vinagre_al_vaso", "bicarbonato_al_vaso", "medir_vaso", "hasta_7", "limpiar", "anotar"].includes(p.id)) p.control = (s) => controlDinamico(p.id, s);
+    if (["hasta_7", "limpiar", "anotar", "jabon_anotar", "leer_vaso"].includes(p.id)) p.control = (s) => controlDinamico(p.id, s);
     else p.control = () => fijo;
+    if (p.id === "hasta_7") p.texto = textoHasta7;
   }
   GUIAME = crearGuiame({
     pasos: L.guiame, sesion, arranque: L.arranqueGuia, aplicar: (a) => empezarDe(a),
@@ -822,7 +838,16 @@ function abrirGuia(v = true) {
 function guiaDelPaso(s) {
   const a = GUIAME.actual(s);
   if (!a) return null;
-  return { control: resolver(a.control, s), id: a.paso.id, texto: `Paso ${a.n} de ${a.de} · ${a.paso.texto}` };
+  return { control: resolver(a.control, s), id: a.paso.id, texto: `Paso ${a.n} de ${a.de} · ${a.texto}` };
+}
+// Guíame (estándar §3, 10 dic): al cambiar de paso, si el alumno giró la cámara, regresa a la vista donde se ve la pieza
+// del paso (toda la mesa cabe en «completa»); después gira como quiera
+let encuadreDe = "";
+function encuadrarPaso() {
+  const clave = guiaActual ? `${E.modo}:${GUIAME.G.paso}` : "";
+  if (clave === encuadreDe) return;
+  encuadreDe = clave;
+  if (guiaActual && E.modo === "normal" && !REC.activo && (vistaNormal !== "completa" || orbitado)) irA("completa");
 }
 // Conocer: las cinco copias del frasco comparten nombres; la ficha resalta la que se tocó
 let ultimoToque = null;
@@ -1047,7 +1072,7 @@ function datosCarta(t) {
     colores: CARTA_C.colores, papel: CARTA_C.papel_seco, pos: E.posicion_en_la_carta, arrastre: arrastreCarta, fantasma: E.fantasma, escala: !!E.escala,
     tira: { hex, hex2: TIRA.hex2, corrido: TIRA.gotas > 3 ? 1 : E.tiempo_mojada_s > LECTURA_MAX ? Math.min(1, (E.tiempo_mojada_s - LECTURA_MAX) / 30) : 0,
       deslavado: E.tiempo_mojada_s > LECTURA_MAX ? (E.tiempo_mojada_s - LECTURA_MAX) / 40 : 0, mancha: TIRA.mancha, seca: !TIRA.muestra },
-    guia: !!guiaActual && (guiaActual.id === "comparar" || (PASOS_CERCA.has(guiaActual.id) && E.posicion_en_la_carta === 0)), segundos: TIRA.muestra ? E.tiempo_mojada_s : null, t,
+    guia: !!guiaActual && (COMPARAR.has(guiaActual.id) || (PASOS_CERCA.has(guiaActual.id) && E.posicion_en_la_carta === 0)), segundos: TIRA.muestra ? E.tiempo_mojada_s : null, t,
   };
 }
 function pintarCarta(t) {
@@ -1247,6 +1272,7 @@ function cuadro(t) {
     ERRORES.revisar(s);
     GUIAME.evaluar(s);
     guiaActual = GUIAME.G.activa ? guiaDelPaso(s) : null;
+    encuadrarPaso();
   }
   const s = estado();
   $("estado").textContent = textoEstado(s);
@@ -1398,6 +1424,34 @@ window.__ph = {
     if (q === "boca") return aPantalla(new THREE.Vector3(FR[id].x, 0.08, FRASCO_Z));
     if (q === "punto_tira") return aPantalla(puntoTira());
     return null;
+  },
+  // ¿se ve lo que pide el paso? (pruebas, estándar §3): el punto de la pieza dentro del lienzo, que el dedo la agarre ahí,
+  // sin botón encima, y la punta de la flecha sobre su silueta (con 40 px de holgura arriba)
+  aLaVista() {
+    const c = E.modo === "normal" ? guiaActual?.control : null;
+    if (!c) return null;
+    let m = /^(frasco|gotero)_(.+)$/.exec(c);
+    const que = m ? (m[1] === "frasco" ? `frasco:${m[2]}` : "gotero") : c;
+    const sirve = (h) => (m ? (m[1] === "frasco" ? h.control === "frasco" && h.id === m[2] : h.control === "gotero") : h.control === c);
+    const p = this.pantalla(que);
+    if (!p) return { id: guiaActual.id, c, dentro: false, tocable: false, libre: false, flecha: null };
+    const r = renderer.domElement.getBoundingClientRect(), h = bajoElDedo({ clientX: p.x, clientY: p.y });
+    const dentro = p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+    const tocable = !!h && sirve(h), libre = document.elementFromPoint(p.x, p.y) === renderer.domElement;
+    const caja = new THREE.Box3();
+    for (const o of realces[c]?.mallas?.length ? realces[c].mallas : apuntes[c] || []) caja.expandByObject(o);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const q = new THREE.Vector3();
+    camara.updateMatrixWorld();
+    if (!caja.isEmpty()) for (let i = 0; i < 8; i++) {
+      q.set(i & 1 ? caja.max.x : caja.min.x, i & 2 ? caja.max.y : caja.min.y, i & 4 ? caja.max.z : caja.min.z).project(camara);
+      const sx = r.left + (q.x + 1) / 2 * r.width, sy = r.top + (1 - q.y) / 2 * r.height;
+      x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+    }
+    const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
+    const punta = f && { x: f.left + f.width / 2, y: f.bottom };
+    const flecha = punta ? punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1 : null;
+    return { id: guiaActual.id, c, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y) };
   },
   // un campo de la carta de cerca (px de pantalla) y la tira
   pantallaCarta(n) {
