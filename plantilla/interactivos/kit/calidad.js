@@ -126,6 +126,7 @@ export function limitarTexturas(raiz, max) {
 export function contornosChicos(raiz, min) {
   let n = 0;
   raiz?.traverse?.((o) => {
+    if (o.userData?.cvContornoJunto) { o.material.uniforms.uMinRadio.value = min > 0 ? min : 0; return; }   // npr.js juntar(): por vértice
     if (!o.userData?.cvContorno) return;
     const g = o.geometry; if (!g) return;
     if (!g.boundingSphere) g.computeBoundingSphere();

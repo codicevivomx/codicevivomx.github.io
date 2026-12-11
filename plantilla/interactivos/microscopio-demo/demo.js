@@ -17,7 +17,7 @@ import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { prenderSeguro, seguro, vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 instalarAvisos("microscopio");
 import * as TEX from "./texturas.js";
-import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "../kit/npr.js";
+import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo, juntar } from "../kit/npr.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPrueba } from "../kit/prueba.js";
 import { crearGuiame, textoDe } from "../kit/guiame.js";
@@ -267,6 +267,13 @@ function prepararModelo(raiz) {
   }
   partes.revolver0 = partes.micro_revolver.quaternion.clone();
   partes.micro_luz_led.add(brillo);
+  // menos llamadas de dibujo (kit/npr.js juntar, estándar §16): las mallas de cada parte se funden en una, con el color
+  // en los vértices. El cuerpo de una malla es su parte más cercana (todo lo que se mueve o tiene ficha está en «partes»).
+  // «?juntar=0» lo apaga (para comparar).
+  if (new URLSearchParams(location.search).get("juntar") !== "0") {
+    const r = juntar(raiz, { cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; } });
+    window.__juntas = r;
+  }
   brillo.position.set(0, 0.006, 0);
   actualizarModelo();
 }

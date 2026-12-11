@@ -11,7 +11,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, usarGrano } from "../kit/npr.js";
+import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, usarGrano, juntar } from "../kit/npr.js";
 import { sonar, alternarSonido, sonidoActivo, vibrar, luzLED } from "../kit/sonido.js";
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
@@ -181,6 +181,14 @@ function prepararModelo(raiz) {
     "estereo_anillo_dioptrias", "estereo_platina", "estereo_pinza_der", "estereo_pinza_izq", "estereo_interruptor_arriba", "estereo_interruptor_abajo"])
     BASE[n] = { p: partes[n].position.clone(), q: partes[n].quaternion.clone() };
   // la muestra sobre la placa: un dibujo chico (la misma muestra del ocular, con la luz de arriba)
+  // menos llamadas de dibujo (kit/npr.js juntar, estándar §16): las mallas de cada cuerpo se funden en una, con el color en
+  // los vértices. Cuerpo: el nodo más cercano que se mueve (los de BASE) o que tiene ficha propia en «Conocer». La placa no
+  // entra: su material cambia de color en vivo. «?juntar=0» lo apaga (para comparar).
+  if (new URLSearchParams(location.search).get("juntar") !== "0") {
+    const r = juntar(raiz, { sinJuntar: (o) => o.material === mats.placa,
+      cuerpoDe: (o) => { for (; o; o = o.parent) if (BASE[o.name] || L.fichas[L.alias[o.name] || o.name]) return o; return null; } });
+    window.__juntas = r;
+  }
   muestra3d = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
   muestra3d.rotation.x = -Math.PI / 2;
   muestra3d.renderOrder = 1;
