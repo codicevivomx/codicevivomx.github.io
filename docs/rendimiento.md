@@ -55,6 +55,65 @@ Calidad ligera, 3G simulada, PC libre. «Antes» es la tabla del 9 dic (una corr
   Las llamadas bajaron, pero ese dato hay que confirmarlo en un cel real (lección 4).
 - **Piezas de C:** siguen con los números del 9 dic (tabla anterior, al final) hasta que adopten la receta y se midan.
 
+## Aulas Mixtli Digital: tableta y pizarra (11 dic)
+
+Las aulas tienen tabletas, pizarra digital táctil y proyector. Se probó el Guíame completo del microscopio y del
+estereoscópico en tres pantallas, con toques reales (el dedo, no clics del código):
+
+| Pantalla | Tamaño | DPR | Cómo se emula |
+|---|---|---|---|
+| Tableta vertical | 768 × 1024 | 2 | cel, táctil |
+| Tableta horizontal | 1024 × 768 | 2 | cel, táctil |
+| Pizarra digital | 1920 × 1080 | 1 | navegador de compu, táctil |
+
+```
+PANTALLAS=aulas node plantilla/modelos/estereoscopio/fuentes/captura-estereo.mjs     # oculares y vista normal
+SOLO=aulas node plantilla/modelos/microscopio/fuentes/captura-demo.mjs              # AULA=1024: solo una pantalla
+```
+
+**Qué revisa, en cada pantalla:** nada se sale ni se puede desplazar; los botones a la vista miden al menos 40 px (la
+medida de los controles del kit) y caben; «Guíame» se abre con el dedo; en cada paso la pieza que pide está dentro del
+3D, nada la tapa (tampoco la tarjeta) y la flecha está encima; el gesto del paso mueve la pieza sin que la cámara se
+mueva sola; por el ocular, lo mismo; nada queda en negro ni sale un aviso de error; el Guíame llega a «¡Listo!».
+
+**Resultado final (PC libre, semáforo tomado):** estereoscópico 73 de 73 (11 pasos en oculares y vista normal, en las
+tres pantallas); microscopio 21 de 21 (13 pasos y 6 por el ocular, en las tres). Las suites completas de cel siguen
+pasando con los arreglos: estereoscópico 63 de 63; microscopio 301 de 302 (la falla, «Señalar hoja 40× abajo», no se repitió: el grupo de laminillas otra vez dio 106 de 106).
+
+**Lo que falló y se arregló:**
+
+| Pieza | Pantalla | Falla | Arreglo |
+|---|---|---|---|
+| microscopio | tableta horizontal | «Quita la laminilla»: en la vista completa la pinza abre en ~15 px de pantalla y con el dedo no llegaba al tope (regresaba sola) | el Guíame acerca la cámara a la platina en los pasos de la pinza y la laminilla (`VISTA_PASO` en `demo.js`, como el estereoscópico) |
+| las dos | horizontal y pizarra | la tarjeta de Guíame tapaba el botón «Laminilla: …» / «Muestra: …» | la tarjeta baja a 160 px cuando la pieza tiene ese botón (`kit/demo.css`) |
+| las dos | tableta y pizarra | el botón «Laminilla» / «Muestra» medía 31 px | 40 px de alto desde 600 px de ancho (`kit/demo.css`) |
+| estereoscópico | tableta vertical | «Sonido» quedaba montado sobre la orilla del marco de los oculares | el campo baja 72 px (`estereo.css`) |
+| estereoscópico | tableta y pizarra | la lupa de la foto (− / +) medía 32 px y «Ver todo» del 3D de cerca 36 px | 40 px desde 600 px de ancho (`estereo.css`) |
+
+En cel (< 600 px) nada cambió de tamaño ni de lugar.
+
+**Lo que queda, sin arreglar a propósito:**
+
+- **Letra chica en la pizarra.** Con DPR 1 los textos de la tarjeta (13–14 px) y los nombres de los pasos (11 px) se
+  ven chicos proyectados desde el fondo del salón. Agrandar todo en pantallas grandes es un cambio de diseño: queda
+  para que Gato decida (por ejemplo, una escala mayor desde 1600 px de ancho).
+- **El crédito de la foto** («Foto: …», bajo el campo del estereoscópico) es una línea de texto de 14 px: no cuenta
+  como botón en la revisión.
+- **Pizarra con navegador de compu:** se emuló con toque y sin `mobile`; una pizarra real puede reportar el puntero
+  como ratón. Falta probar en una del aula.
+
+### Capturas
+
+Tableta vertical · tableta horizontal · pizarra, en el mismo paso.
+
+![Microscopio, paso 10 «Quita la laminilla»: la cámara ya va a la platina](rendimiento/aulas-microscopio-guiame.webp)
+
+![Microscopio por el ocular, paso 5 «Diafragma»](rendimiento/aulas-microscopio-ocular.webp)
+
+![Estereoscópico, paso 7 «Sube a 4×» en la vista normal](rendimiento/aulas-estereoscopio-guiame.webp)
+
+![Estereoscópico por los oculares, paso 5 «Enfoca»](rendimiento/aulas-estereoscopio-oculares.webp)
+
 <!-- tabla de medir-arranque.mjs -->
 Medido el 10 dic 2026 a las 19:37 · CPU ×6 · GPU por software · 390 × 844 @3 · 3G simulada · HTTP/1.1 · mediana de 3 corridas (solo las piezas de A; las de C, pendientes de medir con la PC libre)
 

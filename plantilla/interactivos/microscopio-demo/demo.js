@@ -1261,6 +1261,7 @@ function pintarOculares() {
   revisarReto(s, vistas);
   evaluarPasos(s);
   guiaActual = GUIA.activa && !VOLVER.ocular ? guiaDelPaso(s) : guia(vistas);   // salió del ocular a cambiar la laminilla: la guía va a la pinza
+  encuadrarPaso();
   $("o-pista-guia").textContent = guiaActual.texto;
   const sinLam = E.modo === "ocular" && !E.laminilla && !CAMBIO.id;      // §12: en el ocular sin laminilla, un botón la pone
   if ($("o-poner-lam").hidden === sinLam) { $("o-poner-lam").hidden = !sinLam; $("ocular-pista").classList.toggle("con-boton", sinLam); }
@@ -1275,6 +1276,17 @@ function pintarOculares() {
   for (const [c, el] of Object.entries(perillas)) el.classList.toggle("guiado", c === pg);
 }
 
+// paso nuevo de Guíame: si la pieza es chica en la vista completa, la cámara se acerca (como en el estereoscópico).
+// 11 dic, aulas: en una tableta horizontal la pinza abre en ~15 px de pantalla y con el dedo no se llegaba al tope.
+// Solo al cambiar de paso: después, el alumno mueve la cámara como quiera.
+const VISTA_PASO = { pinza: "platina", laminilla: "platina" };
+let encuadreDe = "";
+function encuadrarPaso() {
+  const c = GUIA.activa ? guiaActual.control || "" : "", clave = c ? `${E.modo}:${GUIA.paso}:${c}` : "";
+  if (clave === encuadreDe) return;
+  encuadreDe = clave;
+  if (c && E.modo === "normal" && VISTA_PASO[c] && VISTA_PASO[c] !== vistaNormal) irA(VISTA_PASO[c]);
+}
 // flecha curva sobre el control resaltado, con el sentido de giro (solo en la vista del ocular)
 const PISTA = { base: null };
 const VERTICAL = new Set(["macro", "micro", "intensidad"]);
