@@ -57,7 +57,7 @@ revisa(cat.piezas.every((p) => { const pr = rels.filter((r) => r.id === p.id && 
 revisa(rels.filter((r) => r.tipo === "apoyo").every((r) => r.c.contenido !== pieza(r.id).sep.contenido) && todos.every((c) => new Set(c.piezas.map((r) => r.id)).size === c.piezas.length), "los apoyos son con otros contenidos; ninguna pieza se repite en un contenido");
 revisa(rels.every((r) => (pieza(r.id).estado === "listo") === !/(ará|erá|irá|arán|erán|irán)(?![a-záéíóúñ])/.test(r.como)), "lo listo se cuenta en presente y lo que viene, en futuro");
 const cuenta = { cubierto: 0, "en camino": 0, "sin pieza": 0 }; todos.forEach((c) => cuenta[estadoDe(c)]++);
-revisa(todos.filter((c) => estadoDe(c) === "cubierto").map((c) => c.id).join() === "bio-5,bio-8,fis-2,fis-4,qui-2,qui-11" && cuenta["en camino"] === 25 && estadoDe(todos.find((c) => c.id === "fis-6")) === "en camino" && cuenta["sin pieza"] === 0,
+revisa(todos.filter((c) => estadoDe(c) === "cubierto").map((c) => c.id).join() === "bio-5,bio-8,bio-9,fis-2,fis-4,qui-2,qui-3,qui-10,qui-11" && cuenta["en camino"] === 22 && estadoDe(todos.find((c) => c.id === "fis-6")) === "en camino" && cuenta["sin pieza"] === 0,
   `estado calculado: ${cuenta.cubierto} cubiertos (bio-5, bio-8, fis-2, fis-4, qui-2 y qui-11: solo cuenta una pieza principal lista), ${cuenta["en camino"]} en camino (todos los demás, fis-6 aunque tenga el dinamómetro de apoyo) y ${cuenta["sin pieza"]} sin pieza`);
 const pdaTotal = todos.reduce((s, c) => s + c.procesos.length, 0), pdaAtendidos = todos.reduce((s, c) => s + new Set(c.piezas.flatMap((r) => r.procesos)).size, 0);
 

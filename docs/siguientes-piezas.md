@@ -1,12 +1,31 @@
-# Siguientes piezas: plan para subir la cobertura (3 de 31 el 8 dic, 6 de 31 el 9 dic)
+# Siguientes piezas: plan para subir la cobertura (3 de 31 el 8 dic, 6 el 9 dic, 9 el 11 dic)
 
 Carril B, 8 dic 2026. Fuentes: `plantilla/biblioteca/curriculo.json` (mapa curricular), `plantilla/biblioteca/catalogo.json`,
 `docs/carriles/C.md`, `plantilla/modelos/*/datos.json`, `plantilla/datos-instrumentos/*.json` y las fichas de
 `docs/propuestas/`.
 
 **Regla de Gato:** un contenido está *cubierto* cuando una pieza **principal** suya está lista. El 8 dic había 3
-cubiertos (bio-8, fis-4, qui-2); **el 9 dic hay 6** (ver la sección 0, que es la vigente). Las secciones 1 a 3 son el
-plan del 8 dic y se dejan como estaban, salvo las marcas «hecho».
+cubiertos (bio-8, fis-4, qui-2); el 9 dic, 6; **el 11 dic hay 9** (ver «Recuento del 11 dic», que es el vigente; la
+lista de las siguientes 10 de la sección 0 sigue valiendo). Las secciones 1 a 3 son el plan del 8 dic y se dejan como
+estaban, salvo las marcas «hecho».
+
+## Recuento del 11 dic: 9 de 31
+
+Entraron a main las n.º 1 a 3 de «Las siguientes 10» (abajo): **vacunas** (`plantilla/interactivos/vacunas/`),
+**mechero** (`mechero/`) y **separación de mezclas** (`separacion/`). Las tres son la pieza **principal** de su
+contenido, así que el catálogo las marca «listo» y el mapa las cuenta:
+
+| Contenido | Pieza | Procesos que atiende | Queda «verificar» (de su archivo de datos) |
+|---|---|---|---|
+| **bio-9** | Las vacunas: un brote en la escuela | 1 y 2 | Tamaños de bacteria y virus; 95 % de cobertura del sarampión (OMS y Secretaría de Salud, con fecha); la eficacia de 97 de cada 100 es ilustrativa; el umbral del modelo (≈ 90 %) no es el real |
+| **qui-10** | Mechero de Bunsen | 1 y 3 | Medir un mechero de la escuela; gas LP o natural; cerillo o encendedor; fotos de las dos flamas |
+| **qui-3** | Separación de mezclas | 1 y 3 | Cantidades (10 g, 10 g, 50 mL) contra el manual; masa de la cápsula; velocidades de filtrado y evaporación; si la escuela tiene cápsula, tripié y pinzas |
+
+**Cobertura: 9 de 31** (bio-5, bio-8, bio-9, fis-2, fis-4, qui-2, qui-3, qui-10, qui-11); 22 en camino, 0 sin pieza.
+Piezas listas: 11 (dos contenidos tienen dos principales: qui-2, balanza y probeta; bio-8, los dos microscopios).
+Las piezas listas atienden de forma directa 23 de los 89 procesos.
+La separación también es **apoyo** de qui-4 y qui-6; por la regla, eso no los cubre. Con las 7 que quedan de la
+lista de abajo (prensa a calentador solar): **16 de 31**, igual que lo calculado el 9 dic.
 
 ## 0. Actualización del 9 dic: lo que ya se hizo y las siguientes 10
 

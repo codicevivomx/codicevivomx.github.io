@@ -89,7 +89,7 @@
             { "pagina": 65, "texto": "Valora la importancia y la necesidad de proteger la salud con el uso de las vacunas para el control de algunas enfermedades infecciosas; evalúa sus riesgos y beneficios sociales y económicos; reconoce la interacción de los conocimientos científicos y tecnológicos, sus alcances y limitaciones." }
           ],
           "piezas": [
-            { "id": "biologia-bio-9", "tipo": "principal", "procesos": [1, 2], "como": "Se verá propagarse un brote y cómo cambia con la vacunación; se compararán bacterias y virus." }
+            { "id": "biologia-bio-9", "tipo": "principal", "procesos": [1, 2], "como": "Se ve propagarse un brote y cómo cambia con la vacunación; se comparan una bacteria y un virus y se intenta verlos con el microscopio." }
           ] }
       ] },
     { "nombre": "Física", "grado": 2, "paginas": [66, 68],
@@ -239,7 +239,7 @@
             { "pagina": 69, "texto": "Deduce métodos para separar mezclas (evaporación, decantación, filtración, extracción, sublimación, cromatografía y cristalización) mediante actividades experimentales con base en las propiedades físicas de las sustancias involucradas, así como su funcionalidad en actividades humanas." }
           ],
           "piezas": [
-            { "id": "separacion-de-mezclas", "tipo": "principal", "procesos": [1, 3], "como": "Se separará una mezcla de arena y sal disolviendo, filtrando y evaporando, con el material real del laboratorio." }
+            { "id": "separacion-de-mezclas", "tipo": "principal", "procesos": [1, 3], "como": "Se separa una mezcla de arena y sal disolviendo, filtrando y evaporando, con el material del laboratorio." }
           ] },
         { "id": "qui-4", "pagina": 69,
           "contenido": "Importancia de la concentración de sustancias en mezclas de productos de uso cotidiano.",
@@ -249,7 +249,7 @@
           ],
           "piezas": [
             { "id": "quimica-qui-4", "tipo": "principal", "procesos": [1, 2], "como": "Se leerán porcentajes en masa y en volumen en etiquetas, se preparará una disolución y se elegirá el producto que sirve." },
-            { "id": "separacion-de-mezclas", "tipo": "apoyo", "procesos": [1], "como": "Al pesar la sal y medir el agua se trabajará cuánto hay de cada sustancia en la mezcla." }
+            { "id": "separacion-de-mezclas", "tipo": "apoyo", "procesos": [1], "como": "Al pesar la sal y medir el agua se trabaja cuánto hay de cada sustancia en la mezcla." }
           ] },
         { "id": "qui-5", "pagina": 70,
           "contenido": "Presencia de contaminantes y su concentración, relacionada con la degradación y contaminación ambiental en la comunidad.",
@@ -269,7 +269,7 @@
           ],
           "piezas": [
             { "id": "modelo-de-particulas", "tipo": "principal", "procesos": [2], "como": "Se construirán con partículas un elemento, un compuesto y una mezcla, en sólido, líquido y gas." },
-            { "id": "separacion-de-mezclas", "tipo": "apoyo", "procesos": [1], "como": "Las mezclas se distinguirán de sus componentes mediante una actividad experimental." }
+            { "id": "separacion-de-mezclas", "tipo": "apoyo", "procesos": [1], "como": "Las mezclas se distinguen de sus componentes mediante una actividad experimental." }
           ] },
         { "id": "qui-7", "pagina": 70,
           "contenido": "La Tabla periódica: criterios de clasificación de los elementos químicos y sus propiedades (electronegatividad, energía de ionización y radio atómico).",
@@ -314,7 +314,7 @@
             { "pagina": 71, "texto": "Explica lo que cambia y lo que permanece en una reacción química y valora su importancia para producir nuevas sustancias y satisfacer necesidades humanas, así como solucionar problemas relacionados con la salud y el medio ambiente." }
           ],
           "piezas": [
-            { "id": "mechero", "tipo": "principal", "procesos": [1, 3], "como": "Se encenderá con seguridad y se regulará la flama con el paso del aire: la combustión, una reacción química que desprende calor." }
+            { "id": "mechero", "tipo": "principal", "procesos": [1, 3], "como": "Se enciende con seguridad y se regula la flama con el paso del aire: la combustión, una reacción química que desprende calor." }
           ] },
         { "id": "qui-11", "pagina": 72,
           "contenido": "Propiedades de ácidos y bases, reacciones de neutralización y modelo de Arrhenius.",
