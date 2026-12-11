@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
+import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
 
 const DEMO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos", "microscopio-demo");
 // carril A (docs/metodo-paralelo.md): puerto 8001 y su propia carpeta temporal; PUERTO cambia el servidor (y el de Chrome)
@@ -381,13 +382,13 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
     const vistaR = () => evalua(`JSON.stringify({ v: __demo.vistaEstilo(), t: document.getElementById("o-estilo-txt").textContent })`).then(JSON.parse);
     const pasos = [await vistaR()]; const difs = [];
     const minimo = k && mt === "raiz" ? 3 : mt === "diatomeas" ? 0.5 : 1;   // a 4× el corte es un puntito; diatomeas: vidrio casi gris
-      await evalua(guardarPix); await evalua("document.getElementById('o-estilo').click()"); await w(900);
     for (let i = 0; i < 3; i++) {
+      await evalua(guardarPix); await evalua("document.getElementById('o-estilo').click()"); await w(900);
       // con calidad alta (campo a 2 px por px) y GPU por software, hornear la vista nueva tarda más de 0.9 s: se espera
       // a que el campo cambie de verdad (tope 8 s) en vez de medirlo a medio hacer
       for (let q = 0; q < 14 && (await evalua(difPix)) <= minimo; q++) await w(500);
-      if (k === (mt === "raiz" ? 1 : 2)) await foto(`cel-${mt}-${[4, 10, 40][k]}x-${pasos.at(-1).v}.png`);
       difs.push(await evalua(difPix)); pasos.push(await vistaR());
+      if (k === (mt === "raiz" ? 1 : 2)) await foto(`cel-${mt}-${[4, 10, 40][k]}x-${pasos.at(-1).v}.png`);
     }
     if (mt === "diatomeas" && k === 2) {          // crédito corto bajo el campo; los nombres completos, en la ficha del cajón
       const cr = JSON.parse(await evalua("JSON.stringify({ corto: document.getElementById(\"o-texturas\").textContent, ficha: document.querySelector(\"#cajon [data-muestra=diatomeas] .laminilla-credito\")?.textContent || \"\" })"));

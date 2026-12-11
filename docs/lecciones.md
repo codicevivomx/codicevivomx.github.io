@@ -57,3 +57,40 @@ Si una regla estorba, no se salta: se anota la duda en el archivo de carril y Ga
 11. **Cada carril escribe solo en su archivo** (`docs/carriles/<letra>.md`). Lo que se le pide a otro carril va en una
     sección **«Pedidos»** del archivo propio, con el carril al que va y qué se necesita; el otro carril lo lee ahí.
     Nadie edita el archivo de otro, salvo encargo expreso de Gato.
+
+## Armado
+
+12. **Si tocas código de una pieza armada o del kit, corre `npm run armar` antes del commit.** El microscopio y el
+    estereoscópico ya no cargan sus módulos uno por uno: la página carga un paquete minificado
+    (`<pieza>/armado/`) que se genera del código fuente con `npm run armar` y **se sube al repo** (GitHub Pages
+    sirve los archivos como están; no arma nada). Si cambias el fuente y no armas, el sitio y la USB siguen con el
+    código viejo aunque en tu PC «el fuente» esté bien.
+    - **Cuándo:** después de tocar cualquier `.js` de una pieza armada, **cualquier `.js` de `kit/`** (aunque el
+      cambio sea para otra pieza: el paquete lleva su copia del kit) o `vendor/` (three). No hace falta por cambios
+      de HTML, CSS, imágenes, modelos `.glb`, sonidos ni `.json`.
+    - **Cómo saber si falta:** `npm run armar:revisar` (o `revisar-precargas.mjs`) falla y dice qué pieza quedó
+      vieja. Córrelo antes de cada commit y antes de pedir el PR. `empaquetar-usb.mjs` se niega a empaquetar con
+      el armado viejo.
+    - **Nunca se edita `armado/` a mano** ni el bloque `armado:inicio … armado:fin` del `index.html`: los escribe
+      el script. El código fuente sigue igual de legible en su lugar, y la página lo carga tal cual con `?fuente`
+      al final de la dirección (para depurar: los errores salen con nombres y líneas de verdad).
+    - **Las suites prueban lo armado** (lo que recibe el alumno): arma antes de correrlas.
+    - **Primera vez en una PC:** `npm install` en la raíz del repo (instala esbuild; `node_modules/` no se sube).
+    - Qué piezas se arman y cómo sumar otra: encabezado de `plantilla/modelos/kit-instrumentos/fuentes/armar.mjs`
+      y estándar §16.
+
+## Semáforo de pruebas
+
+13. **Nunca dos suites a la vez** (regla de Gato, 10 dic, los tres carriles). Dos suites en la misma PC se contaminan:
+    los tiempos y los cuadros por segundo salen falsos y aparecen fallas que no existen. Antes de correr cualquier
+    suite o medición (capturas, `pruebas/*.mjs`, `medir-arranque.mjs`, tiempos):
+    - revisa `C:\Users\Gato\Documents\semaforo-pruebas.txt` (fuera del repo);
+    - **vacío, inexistente o con más de 45 min** → escribe «<carril> · HH:MM», corre y **vacíalo al terminar**
+      (también si la suite falla);
+    - **ocupado** → espera y mientras haz trabajo ligero (código, datos, textos);
+    - si dice **«A · medición pendiente»**, nadie lo toma hasta que A lo suelte (las medidas de `docs/rendimiento.md`
+      solo valen con la PC libre);
+    - agentes en paralelo solo para trabajo ligero.
+    - el lanzador `plantilla/modelos/kit-instrumentos/fuentes/turno.mjs` lo hace solo: espera el semáforo, lo toma,
+      corre el comando y lo vacía al terminar (`--medida` escribe «A · medición pendiente» y cede si aparece otra
+      suite; `CARRIL=B` o `C` para los otros carriles).

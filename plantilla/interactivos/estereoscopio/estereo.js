@@ -22,12 +22,13 @@ import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
 import { crearCalidad, limitarTexturas, detalleLejano, contornosChicos } from "../kit/calidad.js";
 import { crearSenal } from "../kit/senal.js";
-import { bienvenida } from "../kit/bienvenida.js";
 import { MUESTRAS, pintarCapa } from "./muestras.js";
 import { FOTOS, cargarFoto, fotoLista, limiteFoto, lupaMaxima, pintarFoto } from "./foto-campo.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { contexto2d, lienzoBlando, prenderSeguro, seguro, soltar, vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 instalarAvisos("estereoscopio");
+// la bienvenida (primera visita) no hace falta para arrancar: se pide cuando el instrumento ya está (estándar §16)
+const bienvenida = (o) => import("../kit/bienvenida.js").then((m) => m.bienvenida(o)).catch((err) => reportar(err, "bienvenida"));
 
 const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -180,7 +181,6 @@ function prepararModelo(raiz) {
   for (const n of ["estereo_cabezal", "estereo_perilla_der", "estereo_perilla_izq", "estereo_selector", "estereo_tubo_der", "estereo_tubo_izq",
     "estereo_anillo_dioptrias", "estereo_platina", "estereo_pinza_der", "estereo_pinza_izq", "estereo_interruptor_arriba", "estereo_interruptor_abajo"])
     BASE[n] = { p: partes[n].position.clone(), q: partes[n].quaternion.clone() };
-  // la muestra sobre la placa: un dibujo chico (la misma muestra del ocular, con la luz de arriba)
   // menos llamadas de dibujo (kit/npr.js juntar, estándar §16): las mallas de cada cuerpo se funden en una, con el color en
   // los vértices. Cuerpo: el nodo más cercano que se mueve (los de BASE) o que tiene ficha propia en «Conocer». La placa no
   // entra: su material cambia de color en vivo. «?juntar=0» lo apaga (para comparar).
@@ -189,6 +189,7 @@ function prepararModelo(raiz) {
       cuerpoDe: (o) => { for (; o; o = o.parent) if (BASE[o.name] || L.fichas[L.alias[o.name] || o.name]) return o; return null; } });
     window.__juntas = r;
   }
+  // la muestra sobre la placa: un dibujo chico (la misma muestra del ocular, con la luz de arriba)
   muestra3d = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
   muestra3d.rotation.x = -Math.PI / 2;
   muestra3d.renderOrder = 1;

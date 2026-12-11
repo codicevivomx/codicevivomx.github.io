@@ -4,6 +4,10 @@
 //      el kit instale sus avisos (kit/aviso-error.js), aquí se enseña en pantalla. Cuando el kit ya está, este se calla.
 //   2. Si a los 15 s el instrumento no arrancó y nadie avisó nada, lo dice (página en blanco en un navegador viejo).
 //   3. Rellenos de funciones que faltan en celulares de hace unos años (roundRect de lienzo, Array.at).
+//   4. Arranque rápido (estándar §16): con red lenta la portada y «Empezar» se ven antes de que llegue el código. Si el
+//      alumno toca «Empezar» en ese rato, el toque se recuerda: se enseña ya la pantalla del instrumento (título y controles)
+//      y se le entrega al código en cuanto llega. Mientras baja el modelo 3D, su lugar lo ocupa la imagen de la portada
+//      (nunca una pantalla vacía); se quita sola cuando el instrumento entra (cuando «#cargando» se oculta).
 (function () {
   "use strict";
   var avisados = (window.__avisosError = window.__avisosError || []), vistos = {};
@@ -54,6 +58,36 @@
       if (!window.__avisosInstalados && !avisados.length) mostrar("arranque: el instrumento no inició en este navegador (prueba actualizar Chrome o Safari)");
     }, 15000);
   });
+
+  // ---- arranque rápido: mismas piezas en todos los instrumentos (#portada, #empezar, #escena, #lienzo, #cargando)
+  var raiz = document.documentElement, previa = null, espera = 0;
+  var el = function (i) { return document.getElementById(i); };
+  function quitarPrevia() {
+    var p = previa; if (!p) return;
+    previa = null; raiz.classList.remove("con-previa"); p.style.opacity = "0";
+    setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 220);
+  }
+  function ponerPrevia() {
+    var l = el("lienzo"), c = el("cargando"), img = document.querySelector("#portada img");
+    if (previa || !l || !c || c.hidden || !img || !window.MutationObserver) return;
+    previa = document.createElement("div"); previa.className = "entrada-previa"; previa.setAttribute("aria-hidden", "true");
+    var i = document.createElement("img"); i.alt = ""; i.src = img.currentSrc || img.src;
+    previa.appendChild(i); l.appendChild(previa); raiz.classList.add("con-previa");
+    new MutationObserver(function (m, o) { if (c.hidden) { o.disconnect(); quitarPrevia(); } }).observe(c, { attributes: true, attributeFilter: ["hidden"] });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("#empezar") : null;
+    if (!b) return;
+    if (window.__avisosInstalados) { setTimeout(ponerPrevia, 0); return; }   // el código ya llegó: él arranca; aquí solo la imagen de espera
+    if (espera) return;
+    var p = el("portada"), s = el("escena");
+    if (p && s && el("lienzo") && el("cargando")) { p.hidden = true; s.hidden = false; raiz.classList.add("entrando"); ponerPrevia(); }
+    else b.setAttribute("aria-busy", "true");
+    espera = setInterval(function () {                       // el código todavía no llega: se le entrega el toque en cuanto esté
+      if (!window.__avisosInstalados) return;
+      clearInterval(espera); raiz.classList.remove("entrando"); b.removeAttribute("aria-busy"); b.click();
+    }, 100);
+  }, true);
 
   // ---- rellenos
   var P = window.CanvasRenderingContext2D && window.CanvasRenderingContext2D.prototype;

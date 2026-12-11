@@ -69,6 +69,12 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 .cargando, .pista { position: absolute; left: 16px; right: 16px; text-align: center; margin: 0; pointer-events: none; color: var(--tinta-2); }
 .cargando { top: 46%; font-size: 16px; font-weight: 600; }
 .pista { bottom: calc(var(--abajo) + 80px); font-size: 13px; color: var(--tinta-3); }
+/* arranque rápido (kit/arranque.js): mientras baja el modelo 3D, la imagen de la portada ocupa su lugar */
+.entrada-previa { position: absolute; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; transition: opacity .2s; }
+.entrada-previa img { max-height: 52%; max-width: 80%; width: auto; height: auto; opacity: .5; }
+html.con-previa .cargando { top: auto; bottom: 20%; }
+html.entrando .escena { pointer-events: none; }
+#empezar[aria-busy="true"] { opacity: .6; }
 
 /* ficha: tarjeta inferior */
 .ficha { position: absolute; left: 12px; right: 12px; bottom: calc(var(--abajo) + 76px);
