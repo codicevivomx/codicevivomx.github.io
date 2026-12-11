@@ -390,42 +390,40 @@
     "separacion-de-mezclas": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": { "secundaria": 7, "prepa": 9, "examen": 11 },
       "usos": [
-        { "modo": "Proyector", "texto": "El maestro arma la mezcla en el proyector (pesa la sal y la arena, mide el agua) y el grupo decide si es homogénea o heterogénea." },
-        { "modo": "Celular en parejas", "texto": "Uno filtra y evapora; el otro lee el paso, vigila los errores y anota las masas. Cambian para pesar la sal." }
+        { "modo": "Proyector", "texto": "El maestro arma la mezcla en el proyector y el grupo decide si es homogénea o heterogénea." },
+        { "modo": "Celular en parejas", "texto": "Uno filtra y evapora; el otro lee el paso y vigila los errores. Cambian a la mitad." }
       ],
       "actividad": [
         "(3 min) Pregunta inicial: revolviste arena y sal en agua; ¿cómo recuperas cada una?",
-        "(6 min) En el proyector, «Guíame» hasta clasificar: 10 g de sal, 10 g de arena, 50 mL de agua, disolver y decidir si la mezcla es homogénea o heterogénea.",
-        "(9 min) En parejas: doblar y mojar el papel, filtrar contra el agitador y evaporar el filtrado en la cápsula, con la flama baja al final.",
-        "(4 min) En el proyector: pesar la cápsula fría con la sal y comparar con los 10 g del principio.",
+        "(6 min) En el proyector, «Guíame» hasta clasificar: pesar la sal y la arena, medir el agua y disolver.",
+        "(9 min) En parejas: doblar y mojar el papel, filtrar y evaporar el filtrado, con la flama baja al final.",
+        "(4 min) En el proyector: pesar la sal recuperada y compararla con la del principio.",
         "(3 min) Cierre: ¿qué propiedad aprovecha la filtración y cuál la evaporación?"
       ],
       "laboratorio": [
-        "Hacer la separación real con el maestro: ya saben doblar el papel, filtrar contra el agitador y bajar la flama al final.",
-        "Vigilar: rebasar el papel filtro, evaporar hasta secar con la flama alta (la sal brinca) y tomar la cápsula caliente con la mano.",
-        "Pesar la sal recuperada, compararla con la inicial y anotar por qué no salen los 10 g completos."
+        "Hacer la separación real con el maestro: ya saben filtrar y bajar la flama al final.",
+        "Vigilar: rebasar el papel, secar con la flama alta (la sal brinca) y tomar la cápsula caliente.",
+        "Pesar la sal recuperada y anotar por qué no salen los 10 g completos."
       ],
       "preguntas": [
-        "¿La mezcla de arena, sal y agua es homogénea o heterogénea? ¿Y el líquido que pasó por el papel?",
+        "¿La mezcla es homogénea o heterogénea? ¿Y lo que pasó por el papel?",
         "¿Por qué la arena se queda en el papel y la sal pasa?",
-        "¿Por qué se baja la flama al final de la evaporación?",
         "¿Por qué no se recuperan los 10 g completos de sal?"
       ],
       "evidencia": [
-        "La tabla de masas: sal del principio, cápsula vacía, cápsula con la sal y sal recuperada.",
-        "La pantalla «Resumen de la sesión» de la pareja (pasos, errores y sal recuperada), sin nombre."
+        "La tabla de masas: sal inicial, cápsula vacía y con la sal.",
+        "La pantalla «Resumen de la sesión» de la pareja, sin nombre."
       ],
       "logros": [
         "Clasificar una mezcla en homogénea o heterogénea.",
         "Separar la arena por filtración y la sal por evaporación.",
-        "Decir qué propiedad aprovecha cada método: el tamaño de los granos y que el agua hierve y la sal no.",
-        "Pesar la sal recuperada y explicar por qué no es igual a la inicial."
+        "Decir qué propiedad aprovecha cada método.",
+        "Explicar por qué la sal recuperada no es igual a la inicial."
       ],
       "revisar": [
-        "Las cantidades (10 g de sal, 10 g de arena y 50 mL de agua) son propuesta nuestra: compararlas con el manual de la escuela.",
-        "En la pieza, filtrar y evaporar van más rápido que en la vida real: medir cuánto tardan en el laboratorio.",
-        "La guía completa tiene 43 pasos: si las parejas no terminan en 9 min, la evaporación se termina en el proyector.",
-        "Que atienda los procesos 1 y 3 de «Mezclas y métodos de separación» es propuesta nuestra."
+        "Cantidades y tiempos: propuestas nuestras; medirlos.",
+        "Guía de 43 pasos: lo que no se termine, en el proyector.",
+        "Que atienda los procesos 1 y 3 es propuesta nuestra."
       ] }
   },
   "alFusionar": {}

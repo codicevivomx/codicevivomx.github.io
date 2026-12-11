@@ -23,7 +23,7 @@
       "frase": "Prende la luz, enfoca y observa.",
       "descripcion": "Manéjalo como el de verdad: gira los tornillos, el revólver y las perillas con el dedo, prende la luz y mira células por el ocular.",
       "datos": [
-        { "valor": "12", "unidad": "pasos de guía", "texto": "La guía «Guíame» te lleva de prender la luz a dejarlo limpio y apagado." },
+        { "valor": "13", "unidad": "pasos de guía", "texto": "La guía «Guíame» te lleva de prender la luz a dejarlo limpio y apagado." },
         { "valor": "4", "unidad": "objetivos", "texto": "En el revólver: 4×, 10×, 40× y 100×.", "corto": "4× a 100×", "enEscenario": true },
         { "valor": "9", "unidad": "laminillas", "texto": "Cebolla, mejilla, hoja, raíz, diatomeas, agua de charco, sangre, yogur y maguey morado." }
       ],
@@ -32,7 +32,7 @@
         "duracion": "50 min (una sesión). Versión corta: 25 min (solo pasos 2 y 3).",
         "usos": [
           { "modo": "Proyectado", "texto": "El maestro maneja el microscopio y el grupo le dice qué girar. Ideal si hay pocos celulares." },
-          { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (12 pasos) a su ritmo." },
+          { "modo": "Cada alumno en su cel", "texto": "Siguen «Guíame» (13 pasos) a su ritmo." },
           { "modo": "En parejas", "texto": "Uno maneja y otro registra y dibuja; cambian a la mitad." }
         ],
         "actividad": [
