@@ -1,0 +1,11 @@
+{
+  "nota": "Sonidos del mechero (carril C, 9 dic). Todos son CC0 1.0 (dominio público: no piden crédito; se anota de todos modos), verificado en la página de cada sonido. Fuente: freesound.org, vista previa en MP3 de alta calidad. Cambios: recortados, a un canal, con filtro de graves y en MP3 de 72 kbps. Los reproduce ../sonidos.js con el mismo botón de sonido y volumen del kit (sin el sonido prendido no suenan). Pedido al carril A: pasarlos a kit/sonidos/ (ver docs/carriles/C.md, «Pedidos»).",
+  "licencia": "CC0 1.0",
+  "url_licencia": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "sonidos": {
+    "gas": { "archivo": "gas.mp3", "uso": "siseo del gas que sale sin quemarse (bucle; más fuerte con la llave más abierta)", "bucle_s": 4.0, "titulo": "hiss small pipe ext like propane gas.flac", "autor": "kyles", "fuente": "https://freesound.org/people/kyles/sounds/453443/", "cambios": "segundos 3.0 a 7.0 del original, en bucle; paso alto de 150 Hz y paso bajo de 6 kHz" },
+    "cerillo": { "archivo": "cerillo.mp3", "uso": "raspar el cerillo en la lija de la caja", "titulo": "Match strike 03", "autor": "scalywhale", "fuente": "https://freesound.org/people/scalywhale/sounds/423811/", "cambios": "sin el silencio del inicio" },
+    "encendido": { "archivo": "encendido.mp3", "uso": "el gas prende en la boca del tubo (suave); más fuerte y más grave, la llamarada", "titulo": "flame burst ignite bbq barbecue.flac", "autor": "kyles", "fuente": "https://freesound.org/people/kyles/sounds/637533/", "cambios": "sin el silencio del inicio" },
+    "collarin": { "archivo": "collarin.mp3", "uso": "girar el collarín del aire o la palanca de la llave (roce de metal)", "titulo": "vacuum flask - twisting cap 01.wav", "autor": "Anthousai", "fuente": "https://freesound.org/people/Anthousai/sounds/448104/", "cambios": "sin el silencio del inicio" }
+  }
+}

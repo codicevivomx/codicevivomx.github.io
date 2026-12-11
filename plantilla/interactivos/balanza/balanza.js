@@ -25,6 +25,14 @@ import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 import { FORMAS, texturaMancha } from "./muestras.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
+// estándar §14: contorno por pieza (cuerpo 1.1 mm, piezas 0.8 mm, las de menos de 2 cm 0.6 mm)
+const _caja = new THREE.Box3(), _tam = new THREE.Vector3();
+function grosorDe(o, propios) {
+  for (let p = o; p; p = p.parent) if (p.name && propios[p.name]) return propios[p.name];
+  _caja.setFromObject(o); _caja.getSize(_tam);
+  return Math.max(_tam.x, _tam.y, _tam.z) < 0.02 ? 0.0006 : 0.0008;
+}
 instalarAvisos("balanza");
 
 const $ = (id) => document.getElementById(id);
@@ -65,14 +73,21 @@ function estado() {
     carga: masa_muestra + (E.recipiente ? RECIPIENTE.masa_g : 0), cargada: E.cargada, muestra: E.muestra, masa_muestra,
     recipiente: E.recipiente, requiere_recipiente: !!m?.requiere_recipiente, caliente: !!m?.caliente,
     platillo_limpio: E.platillo_limpio, cero_al_cargar: E.cero_al_cargar, fiel_quieto: E.fiel_quieto, agarrado: E.agarrado,
-    respondio: E.respondio, respuesta: E.respuesta, errores_de_cuidado: E.errores_de_cuidado,
+    respondio: E.respondio, respuesta: E.respuesta, errores_de_cuidado: E.errores_de_cuidado, de_cerca: E.modo === "ocular",
   };
   return L ? L.derivar(s) : s;
 }
 
 // ---------------------------------------------------------------- escena
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo 3D y de la lectura de cerca,
+// el suavizado, las texturas y el contorno de las piezas chicas; controles, física, sonidos, Guíame y errores son iguales en las tres
+const CAL = crearCalidad({ alCambiar: (p, Q) => {
+  renderer.setPixelRatio(Q.dpr());
+  if (p.contornoMin > 0 && escena.children.length) contornosChicos(escena, p.contornoMin);
+  ajustar(); cambio();
+} });
+const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
+renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
 const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
@@ -100,7 +115,7 @@ function poseVista(n) {
 function ponerCamara(pose) { camara.position.copy(pose.p); if (controles) { controles.target.copy(pose.t); controles.update(); } camara.lookAt(pose.t); }
 function viajar(pose, dur) { if (!dur) { ponerCamara(pose); viaje = null; return; } viaje = { t0: performance.now(), dur, p0: camara.position.clone(), p1: pose.p, q0: controles.target.clone(), q1: pose.t }; }
 function irA(n, inmediato = false) {
-  ajustar(); orbitado = false; vistaNormal = n;
+  ajustar(); orbitado = false; vistaNormal = n; CAM?.limites();   // el tope de alejar sigue a la balanza (en la mesa o guardada)
   document.querySelectorAll("#vistas button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === n)));
   viajar(poseVista(n), inmediato ? 0 : 850);
 }
@@ -140,7 +155,7 @@ function prepararModelo(escenaGltf) {
     tocables.push(o);
     const tipo = o.material.userData.tipo;
     if (nombre && (tipo === "toon" || tipo === "metal" || tipo === "coral")) {
-      contorno(o, 0.0007);
+      contorno(o, grosorDe(o, { balanza_base: 0.0011, balanza_platillo: 0.001 }));
       const c = nodo && CONTROL_DE_NODO[nodo];
       if (c) { const r = contorno(o, 0.0017, realces[c].material); r.visible = false; r.renderOrder = 2; realces[c].mallas.push(r); }
     }
@@ -464,7 +479,7 @@ const vigia = vigilarNegro({ nombre: "la lectura de cerca de la balanza", lienzo
   debeVerse: () => E.modo === "ocular" && CAMPO_EL.getBoundingClientRect().width > 0, detalle: () => `lado ${CAMPO_EL.width}×${CAMPO_EL.height}` });
 const vista3d = vigilarVista3d({ nombre: "la vista 3D de la balanza", lienzo: () => renderer.domElement, debeVerse: () => $("cargando").hidden });
 function pintarCampo() {
-  const r = CAMPO_EL.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
+  const r = CAMPO_EL.getBoundingClientRect(), dpr = CAL.dprCampo();
   const W = Math.round((r.width || 640) * dpr), H = Math.round((r.height || 440) * dpr);
   if (CAMPO_EL.width !== W || CAMPO_EL.height !== H) { CAMPO_EL.width = W; CAMPO_EL.height = H; }
   geoCampo = dibujarBrazos(cg, W, H, E, { suma: E.suma });
@@ -501,8 +516,9 @@ function conectarCampo() {                      // arrastrar una pesa en el dibu
 
 // ---------------------------------------------------------------- Guíame, Conocer, prueba y evidencia (kit)
 let GUIAME = null, RES = null, PRUEBA = null, sesion = null, RETOS = [], RETO = null, retoObj = null;
-const GUIA_LECTURA = { mover_500: ".b-paso[data-control=mover_500]", mover_100: ".b-paso[data-control=mover_100]", mover_10: "perilla:mover_10",
-  girar_cero: "perilla:girar_cero", poner_muestra: "#o-laminilla", balanza_brazo: "#o-responder" };
+// 9 dic: con la mano se arrastra en el dibujo (las perillas y − / + van en «Controles alternativos»); el cero se gira en la balanza
+const GUIA_LECTURA = { mover_500: ".b-campo", mover_100: ".b-campo", mover_10: ".b-campo",
+  girar_cero: "#o-volver", poner_muestra: "#o-laminilla", balanza_brazo: "#o-responder" };
 let guiaActual = null, tListo = 0, pasosGuia = [];
 function prepararKit() {
   sesion = crearSesion("balanza-sesion-v1", L.resumenErrores.map(([id]) => id));
@@ -512,7 +528,8 @@ function prepararKit() {
   const todos = Object.fromEntries([...L.cuidado.antes, ...L.pasos, ...L.cuidado.despues].map((p) => [p.id, p]));
   pasosGuia = (L.datos.orden_guiame || L.pasos.map((p) => p.id)).map((id) => ({
     ...todos[id],
-    control: todos[id].control,
+    // pesas a cero: la flecha va a la pesa que falta (un paso, una acción: estándar §3)
+    control: id === "ceros" || id === "guardar" ? () => pesaQueFalta() : todos[id].control,
     acciones: id === "leer" ? [["Escribir la masa", () => abrirRespuesta()]] : null,
     cadaCuadro: /durante/.test([...L.datos.guia, ...L.datos.cuidado.antes, ...L.datos.cuidado.despues].find((q) => q.id === id).se_cumple),
   }));
@@ -587,7 +604,25 @@ function abrirGuia(v = true) {
 function guiaDelPaso(s) {
   const a = GUIAME.actual(s);
   if (!a) return null;
-  return { control: a.control, texto: `Paso ${a.n} de ${a.de} · ${a.paso.texto}`, cadaCuadro: a.paso.cadaCuadro };
+  return { id: a.paso.id, control: a.control, texto: `Paso ${a.n} de ${a.de} · ${a.texto}`, cadaCuadro: a.paso.cadaCuadro };
+}
+function pesaQueFalta() { return ["mover_500", "mover_100", "mover_10"].find((c) => E[PESAS[c].v] > 0) || "mover_10"; }
+// Guíame (estándar §3, 10 dic): al cambiar de paso la cámara va a la vista de la pieza que hay que tocar (solo al cambiar:
+// después el alumno gira como quiera) y la flecha cae sobre esa pieza; tocar una muestra señala la muestra, no el platillo
+const VISTA_PASO = { mesa: "completa", limpio: "platillo", ceros: "brazos", ajustar: "completa", poner: "completa", p500: "brazos",
+  p100: "brazos", p10: "brazos", cerca: "brazos", leer: "brazos", quitar: "completa", guardar: "brazos", pesas: "brazos", limpiar: "platillo", guardarla: "completa" };
+let encuadreDe = "";
+function encuadrarPaso() {
+  const clave = guiaActual ? `${E.modo}:${GUIAME.G.paso}` : "";
+  if (clave === encuadreDe) return;
+  encuadreDe = clave;
+  const v = guiaActual && VISTA_PASO[guiaActual.id];
+  if (v && E.modo === "normal" && enMesa() && !REC.activo && !carga3d && (v !== vistaNormal || orbitado)) irA(v);
+}
+function mallasFlecha(g) {
+  if (g.id === "poner") return objetos.piedra ? [objetos.piedra] : null;          // la muestra que se toca (la piedra, al frente)
+  if (g.id === "quitar") return objetos[E.muestra] ? [objetos[E.muestra]] : null;
+  return realces[g.control]?.mallas || null;
 }
 function ficha(n) {
   if (E.modo !== "normal" || !L.fichas[n]) return;
@@ -836,11 +871,12 @@ function cuadro(t) {
     revisarErrores(s);
     GUIAME.evaluar(s);
     guiaActual = GUIAME.G.activa ? guiaDelPaso(s) : null;
+    encuadrarPaso();
   }
   sincronizarUI(s);
   actualizarModelo(t);
   for (const [c, r] of Object.entries(realces)) { const ver = E.modo === "normal" && guiaActual?.control === c; for (const m of r.mallas) m.visible = ver; }
-  SENAL?.apuntar(E.modo === "normal" && guiaActual && realces[guiaActual.control] && !REC.activo ? realces[guiaActual.control].mallas : null);
+  SENAL?.apuntar(E.modo === "normal" && guiaActual && !REC.activo ? mallasFlecha(guiaActual) : null);
   const pg = E.modo === "ocular" && guiaActual ? GUIA_LECTURA[guiaActual.control] : null;
   document.querySelectorAll("#ocular .guiada").forEach((el) => el.classList.remove("guiada"));
   if (pg) (pg.startsWith("perilla:") ? perillas[pg.slice(8)] : document.querySelector(pg))?.classList.add("guiada");
@@ -852,6 +888,7 @@ function cuadro(t) {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     renderer.render(escena, camara);
+    CAL.cuadro(t);
     vista3d(t);
     SENAL?.colocar();
     RES?.colocar();
@@ -880,7 +917,7 @@ function iniciar() {
   controles.addEventListener("start", () => { orbitado = true; });
   SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo: renderer.domElement });
   CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA(E.lugar ? "guardada" : "completa"),
-    lejos: () => Math.max(...Object.keys(VISTAS).map((n) => { const p = poseVista(n); return p.p.distanceTo(p.t); })),
+    lejos: () => { const p = poseVista(E.lugar || vistaNormal === "guardada" ? "guardada" : "completa"); return p.p.distanceTo(p.t); },   // el tope: la vista a la que regresa «Ver todo» (no la más lejana de todas)
     marco: true, cambio, activo: () => E.modo === "normal" && !viaje && !gesto, libre: (ev) => !bajoElDedo(ev) && !(E.conocer && parteEn(ev)) });
   irA("completa", true);
   conectarToques(); conectarCampo(); crearConsola();
@@ -896,6 +933,8 @@ function iniciar() {
       prepararKit();
       $("cargando").hidden = true;
       cambio();
+      limitarTexturas(escena, CAL.p.texturas);
+      if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
       document.dispatchEvent(new Event("balanza-listo"));
       bienvenida({ clave: "balanza-bienvenida-v1", pieza: "una pesa, la perilla del cero o una muestra" });
     }, sinModelo);
@@ -974,6 +1013,39 @@ window.__balanza = {
     if (c === "poner_muestra") p.copy(centroPlatillo()).add(new THREE.Vector3(0.05, 0, 0.03));
     return this.puntoQue(aPantalla(p), (h) => h.nodo && CONTROL_DE_NODO[h.nodo] === c);
   },
+  // ¿se ve lo que pide el paso? (pruebas, estándar §3): el punto de la pieza dentro del lienzo, que el dedo la agarre ahí,
+  // sin botón encima, y la punta de la flecha sobre su silueta (con 40 px de holgura arriba)
+  aLaVista() {
+    const g = guiaActual;
+    if (!g || E.modo !== "normal") return null;
+    const ms = mallasFlecha(g); if (!ms) return null;
+    const muestra = g.id === "poner" ? "piedra" : g.id === "quitar" ? E.muestra : null;
+    const p = muestra ? this.pantallaMuestra(muestra) : this.pantallaControl(g.control);
+    if (!p) return null;
+    const r = renderer.domElement.getBoundingClientRect(), h = bajoElDedo({ clientX: p.x, clientY: p.y });
+    const dentro = p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+    const tocable = !!h && (muestra ? h.muestra === muestra : CONTROL_DE_NODO[h.nodo] === g.control);
+    const libre = document.elementFromPoint(p.x, p.y) === renderer.domElement;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const q = new THREE.Vector3();
+    camara.updateMatrixWorld();
+    for (const o of ms) o.traverse((m) => {
+      const gg = m.geometry; if (!gg?.attributes?.position) return;
+      if (!gg.boundingBox) gg.computeBoundingBox();
+      const bb = gg.boundingBox; if (bb.isEmpty()) return;
+      m.updateWorldMatrix(true, false);
+      for (let i = 0; i < 8; i++) {
+        q.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).applyMatrix4(m.matrixWorld).project(camara);
+        const sx = r.left + (q.x + 1) / 2 * r.width, sy = r.top + (1 - q.y) / 2 * r.height;
+        x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+      }
+    });
+    const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
+    const punta = f && { x: f.left + f.width / 2, y: f.bottom };
+    const flecha = punta ? punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1 : null;
+    return { id: g.id, c: g.control, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y) };
+  },
+  viajando: () => !!viaje || !!carga3d,
   pantallaMuestra(id) { camara.updateMatrixWorld(); return objetos[id] ? this.puntoQue(aPantalla(objetos[id].position.clone().setY(objetos[id].position.y + (id === "botella_1l" ? 0.1 : 0.004))), (h) => h.muestra === id) : null; },
   pantallaPlatillo() { camara.updateMatrixWorld(); return aPantalla(centroPlatillo()); },
   // ¿se ve la muestra en el platillo? apoyo (mm sobre la cara del platillo o del vidrio), radio, tamaño y escala; y en

@@ -1,0 +1,159 @@
+{
+  "esquema": 1,
+  "id": "vacunas",
+  "nombre": "Las vacunas: un brote en la escuela",
+  "nombre_corto": "Las vacunas",
+  "que_mide": "No mide: el alumno compara una bacteria con un virus, intenta verlos con el microscopio, formula una hipótesis, ve propagarse un brote en un modelo simplificado, cambia cuántos están vacunados y pesa riesgos y beneficios de una vacuna con datos oficiales.",
+  "practica": {
+    "pregunta_guia": "¿Por qué una enfermedad infecciosa se propaga tan rápido? ¿Cómo protege una vacuna también a quien no está vacunado?",
+    "idea_central": "Las bacterias son células; los virus no: solo se multiplican dentro de una célula y son tan pequeños que el microscopio óptico no los distingue. Una enfermedad se propaga rápido porque cada enfermo contagia a varios. Si casi todos están vacunados, el microbio no encuentra a quién pasar y el brote se apaga: así se protege a quien no puede vacunarse.",
+    "modelo_simplificado": "Modelo simplificado: no es una predicción real. Las reglas del contagio y sus números son ilustrativos."
+  },
+  "modelo": { "glb": [], "portada": "portada.webp", "nota": "Actividad 2D sin modelo 3D: reutiliza la foto real del microscopio (laminilla de bacterias del yogur, ≈ 1000×) en el visor de mosaicos; el brote es una simulación en un lienzo 2D (brote.js)." },
+  "sep": {
+    "programa": "Programa Sintético de la Fase 6 (SEP, 2024)",
+    "grado": "Biología, 1.°",
+    "contenido": "bio-9 · Las vacunas: su relevancia en el control de algunas enfermedades infecciosas",
+    "pagina": 65,
+    "procesos": [
+      "Describe las características generales de las bacterias y los virus; formula hipótesis en torno al por qué de la rápida propagación de las enfermedades infecciosas que causan, y las contrasta con evidencias reportadas en fuentes con sustento científico.",
+      "Valora la importancia y la necesidad de proteger la salud con el uso de las vacunas para el control de algunas enfermedades infecciosas; evalúa sus riesgos y beneficios sociales y económicos; reconoce la interacción de los conocimientos científicos y tecnológicos, sus alcances y limitaciones."
+    ]
+  },
+  "agentes": [
+    {
+      "id": "bacteria",
+      "nombre": "Bacteria",
+      "ejemplo": "La del yogur (Lactobacillus): no enferma; la del cólera (Vibrio cholerae) sí",
+      "tamano": "De 1 a 10 micrómetros (µm) de largo: la del yogur, unas 2 a 10 µm. Se ve con el microscopio óptico a 1000×.",
+      "estructura": "Es una célula completa: pared, membrana, citoplasma con ribosomas y su material genético suelto, sin núcleo.",
+      "reproduccion": "Sola: se parte en dos (bipartición). En buenas condiciones, cada 20 a 30 minutos.",
+      "se_trata": "Algunas infecciones bacterianas se tratan con antibióticos, que atacan su pared o sus ribosomas.",
+      "verificar": true
+    },
+    {
+      "id": "virus",
+      "nombre": "Virus",
+      "ejemplo": "El del sarampión (Morbillivirus)",
+      "tamano": "La mayoría mide entre 20 y 300 nanómetros (nm): unas 10 a 100 veces más chico que una bacteria. El microscopio óptico no lo distingue; se ve con el electrónico.",
+      "estructura": "No es una célula: material genético dentro de una cubierta de proteínas (cápside); algunos, como el del sarampión, con una envoltura.",
+      "reproduccion": "No puede solo: entra a una célula y la obliga a fabricar copias del virus.",
+      "se_trata": "Los antibióticos no le hacen nada (no tiene pared ni ribosomas). Se previene con vacunas; algunos tienen antivirales.",
+      "verificar": true
+    }
+  ],
+  "microscopio": {
+    "bacteria": {
+      "mosaico": "../microscopio-demo/fotos/mosaicos/yogur-100x",
+      "aumento": "≈ 1000× (objetivo de inmersión 100×)",
+      "credito": { "titulo": "Eubacteria (263 09) Yoghurt bacteria.jpg", "autor": "Josef Reischig", "licencia": "CC BY-SA 3.0", "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es", "enlace": "https://commons.wikimedia.org/wiki/File:Eubacteria_(263_09)_Yoghurt_bacteria.jpg" }
+    },
+    "virus": {
+      "texto": "Una gota de saliva de alguien con sarampión, a 1000×: se ven algunas células de la boca, pero ningún virus.",
+      "limite": "El microscopio óptico no separa dos puntos a menos de unos 0.2 µm (200 nm): casi todos los virus son más chicos.",
+      "verificar": true
+    }
+  },
+  "hipotesis": [
+    "Cada enfermo contagia a varias personas, a veces antes de sentirse mal",
+    "El microbio se multiplica muy rápido dentro del cuerpo",
+    "La gente está muy junta y se mueve mucho"
+  ],
+  "tarjetas_balanza": [
+    { "id": "protege", "texto": "La vacuna triple viral (SRP) protege contra sarampión, rubéola y parotiditis (paperas).", "lado": "beneficio", "tipo": "salud", "fuente": "Secretaría de Salud, Esquema Nacional de Vacunación", "verificar": true },
+    { "id": "rebano", "texto": "Si casi todos están vacunados (unos 95 de cada 100, con dos dosis), el sarampión deja de circular y protege a bebés y a quien no puede vacunarse.", "lado": "beneficio", "tipo": "social", "fuente": "OMS, nota descriptiva «Sarampión»", "verificar": true },
+    { "id": "muertes", "texto": "La vacunación contra el sarampión evitó millones de muertes en el mundo en lo que va del siglo.", "lado": "beneficio", "tipo": "salud", "fuente": "OMS, nota descriptiva «Sarampión»", "verificar": true },
+    { "id": "gratis", "texto": "En México se aplica gratis en las unidades de salud públicas.", "lado": "beneficio", "tipo": "económico", "fuente": "Secretaría de Salud, Esquema Nacional de Vacunación", "verificar": true },
+    { "id": "gastos", "texto": "Prevenir cuesta menos que atender un brote: hospital, medicinas y días sin escuela ni trabajo.", "lado": "beneficio", "tipo": "económico", "fuente": "OMS, «Vacunas e inmunización»", "verificar": true },
+    { "id": "fiebre", "texto": "Puede dar fiebre o un sarpullido leve unos días después; se quita solo.", "lado": "riesgo", "tipo": "salud", "fuente": "Secretaría de Salud, Esquema Nacional de Vacunación", "verificar": true },
+    { "id": "dolor", "texto": "Dolor o enrojecimiento donde se inyecta.", "lado": "riesgo", "tipo": "salud", "fuente": "Secretaría de Salud, Esquema Nacional de Vacunación", "verificar": true },
+    { "id": "alergia", "texto": "Muy rara vez, una reacción alérgica grave; por eso se espera un rato en la unidad de salud después de vacunarse.", "lado": "riesgo", "tipo": "salud", "fuente": "OMS, «Seguridad de las vacunas»", "verificar": true }
+  ],
+  "variables": [
+    { "id": "vista", "tipo": "estado", "valores": ["agentes", "brote", "balanza"], "inicial": "agentes", "lo_cambia": "las pestañas de arriba" },
+    { "id": "vio_bacteria_ficha", "tipo": "bool", "inicial": false, "lo_cambia": "tocar la tarjeta de la bacteria" },
+    { "id": "vio_virus_ficha", "tipo": "bool", "inicial": false, "lo_cambia": "tocar la tarjeta del virus" },
+    { "id": "vio_bacteria", "tipo": "bool", "inicial": false, "lo_cambia": "«Mirar la laminilla de yogur» en el microscopio" },
+    { "id": "busco_virus", "tipo": "bool", "inicial": false, "lo_cambia": "«Buscar el virus» en el microscopio (momentáneo: el error)" },
+    { "id": "intento_virus", "tipo": "bool", "inicial": false, "lo_cambia": "«Buscar el virus» en el microscopio (se queda)" },
+    { "id": "hipotesis_lista", "tipo": "bool", "inicial": false, "lo_cambia": "elegir o escribir la hipótesis" },
+    { "id": "vacunados_pct", "tipo": "numero", "inicial": 0, "lo_cambia": "la barra «Vacunados» del brote (de 10 en 10)" },
+    { "id": "prediccion", "tipo": "estado", "valores": ["ninguna", "pocos", "mitad", "casi_todos"], "inicial": "ninguna", "lo_cambia": "predecir antes de soltar el brote" },
+    { "id": "corriendo", "tipo": "bool", "inicial": false, "lo_cambia": "«Soltar el brote» (hasta que se apaga)" },
+    { "id": "corridas", "tipo": "numero", "inicial": 0, "lo_cambia": "cada brote que termina" },
+    { "id": "max_vac_corrida", "tipo": "numero", "inicial": 0, "lo_cambia": "la vacunación más alta con la que terminó un brote" },
+    { "id": "ultimo_pct", "tipo": "numero", "inicial": 0, "lo_cambia": "qué porcentaje del patio se enfermó en el último brote" },
+    { "id": "ultimo_bebes", "tipo": "numero", "inicial": 0, "lo_cambia": "cuántos bebés se enfermaron en el último brote" },
+    { "id": "ultima_vac", "tipo": "numero", "inicial": 0, "lo_cambia": "con qué vacunación fue el último brote" },
+    { "id": "detuvo", "tipo": "bool", "inicial": false, "lo_cambia": "un brote que se enfermó 10 % o menos del patio" },
+    { "id": "aciertos_prediccion", "tipo": "numero", "inicial": 0, "lo_cambia": "cada predicción acertada" },
+    { "id": "antibiotico", "tipo": "bool", "inicial": false, "lo_cambia": "«Dar antibiótico» a los enfermos (momentáneo: el error)" },
+    { "id": "contraste_ok", "tipo": "bool", "inicial": false, "lo_cambia": "contestar qué protegió a los bebés" },
+    { "id": "tarjetas_bien", "tipo": "numero", "inicial": 0, "lo_cambia": "cada tarjeta puesta del lado que le toca en la balanza" },
+    { "id": "tarjeta_mal", "tipo": "bool", "inicial": false, "lo_cambia": "poner una tarjeta del lado que no es (momentáneo: el error)" },
+    { "id": "concluyo", "tipo": "bool", "inicial": false, "lo_cambia": "«Anotar mi conclusión» (no se guarda el texto)" }
+  ],
+  "derivadas": [],
+  "partes": [],
+  "controles": [],
+  "cuidado": { "antes": [], "despues": [], "seguridad": [] },
+  "guia": [
+    { "id": "bacteria", "titulo": "La bacteria", "texto": "Toca la tarjeta de la bacteria: cuánto mide, cómo es y cómo se reproduce.", "control": "ficha_bacteria", "se_cumple": "vio_bacteria_ficha" },
+    { "id": "virus", "titulo": "El virus", "texto": "Toca la tarjeta del virus. Compara: ¿es una célula? ¿puede reproducirse solo?", "control": "ficha_virus", "se_cumple": "vio_virus_ficha" },
+    { "id": "ver_bacteria", "titulo": "Al microscopio", "texto": "Toca «Mirar la laminilla de yogur», abajo, en el microscopio: verás bacterias reales.", "control": "ver_bacteria", "se_cumple": "vio_bacteria" },
+    { "id": "ver_virus", "titulo": "¿Y el virus?", "texto": "Toca «Buscar el virus del sarampión». ¿Lo encuentras?", "control": "ver_virus", "se_cumple": "intento_virus" },
+    { "id": "hipotesis", "titulo": "Tu hipótesis", "texto": "Antes de soltar el brote: ¿por qué crees que una enfermedad como el sarampión se propaga tan rápido?", "control": null, "se_cumple": "hipotesis_lista", "pide_respuesta": { "variable": "hipotesis", "etiqueta": "Se propaga rápido porque…", "opciones": ["Cada enfermo contagia a varias personas, a veces antes de sentirse mal", "El microbio se multiplica muy rápido dentro del cuerpo", "La gente está muy junta y se mueve mucho"] } },
+    { "id": "soltar", "titulo": "Suelta el brote", "texto": "Con nadie vacunado: ¿cuántos se enfermarán? Toca tu predicción (después, «Soltar el brote»).", "control": "soltar", "se_cumple": "corridas >= 1" },
+    { "id": "vacunar", "titulo": "Vacuna", "texto": "Sube «Vacunados» a 50 % o más.", "control": "vacunar", "se_cumple": "max_vac_corrida >= 50" },
+    { "id": "detener", "titulo": "Detén el brote", "texto": "Sube la vacunación poco a poco hasta que el brote se apague solo: que se enferme 10 % del patio o menos.", "control": "vacunar", "se_cumple": "detuvo" },
+    { "id": "contrastar", "titulo": "Contrasta", "texto": "Compara con tu hipótesis: con casi todos vacunados, los bebés (que no pueden vacunarse) no se enfermaron. ¿Por qué?", "control": null, "se_cumple": "contraste_ok", "pide_respuesta": { "variable": "contraste", "etiqueta": "Los bebés se salvaron porque…", "opciones": ["Casi todos a su alrededor estaban vacunados: el virus no encontró a quién pasar", "Los bebés son más fuertes que los demás", "Les dieron antibiótico"] } },
+    { "id": "balanza", "titulo": "Riesgos y beneficios", "texto": "Toca una tarjeta (cada una dice su fuente).", "control": "balanza", "se_cumple": "tarjetas_bien >= 8" },
+    { "id": "concluir", "titulo": "Tu conclusión", "texto": "Escribe tu conclusión abajo de la balanza (no se guarda ni se envía).", "control": "concluir", "se_cumple": "concluyo" }
+  ],
+  "orden_guiame": ["bacteria", "virus", "ver_bacteria", "ver_virus", "hipotesis", "soltar", "vacunar", "detener", "contrastar", "balanza", "concluir"],
+  "arranque_guia": { "nota": "Guíame empieza de cero: nadie vacunado, ningún brote, tarjetas sin poner" },
+  "arranque_usar": { "nota": "igual que Guíame" },
+  "errores": [
+    { "id": "virus_microscopio", "etiqueta": "Buscar el virus con el microscopio óptico", "cuando": "busco_virus", "cuenta_como_error": false, "consecuencia": "No aparece: se ven células de la boca, pero el virus es demasiado pequeño para el microscopio óptico (casi todos miden menos de 0.2 µm). La bacteria sí se ve.", "se_corrige": "Los virus se ven con el microscopio electrónico. No cuenta como error: es parte de la indagación." },
+    { "id": "antibiotico_virus", "etiqueta": "Tratar con antibiótico una enfermedad viral", "cuando": "antibiotico", "consecuencia": "No cambia nada: el brote sigue igual. El antibiótico ataca la pared y los ribosomas de las bacterias; el virus del sarampión no tiene.", "se_corrige": "Contra el sarampión, la vacuna. El antibiótico solo sirve para infecciones por bacterias (y lo receta un médico)." },
+    { "id": "baja_vacunacion", "etiqueta": "Bajar mucho la vacunación", "cuando": "corridas >= 2 y no corriendo y ultima_vac <= 50 y max_vac_corrida > ultima_vac y ultimo_bebes > 0", "consecuencia": "Bajaste la vacunación y el brote alcanzó a los bebés, que todavía no pueden vacunarse: quedan marcados en el patio.", "se_corrige": "Subir la vacunación: con casi todos vacunados, el virus no llega a ellos." },
+    { "id": "tarjeta_lado", "etiqueta": "Poner una tarjeta del lado que no es", "cuando": "tarjeta_mal", "consecuencia": "La tarjeta regresa a la fila: lee otra vez lo que dice y de dónde viene el dato.", "se_corrige": "Ponerla en el otro platillo." }
+  ],
+  "resultado": { "tabla": "En «Brote», cada corrida: vacunación, cuántos del patio se enfermaron, cuántos bebés y si acertaste tu predicción.", "grafica": null },
+  "prueba": {
+    "preguntas": [
+      { "nivel": "secundaria", "pregunta": "¿Cuál es una célula completa que puede reproducirse sola?", "opciones": ["La bacteria", "El virus", "Los dos"], "correcta": 0, "porque": "La bacteria es una célula; el virus no: solo se multiplica dentro de una célula." },
+      { "nivel": "secundaria", "pregunta": "¿Por qué no ves el virus del sarampión con el microscopio de la escuela?", "opciones": ["Es más chico de lo que el microscopio óptico puede distinguir", "Es transparente pero se ve con tinte", "Se esconde en el núcleo"], "correcta": 0, "porque": "Casi todos los virus miden menos de 0.2 µm, el límite del microscopio óptico: se ven con el electrónico." },
+      { "nivel": "secundaria", "pregunta": "A un compañero con sarampión le dan antibiótico. ¿Qué pasa con el virus?", "opciones": ["Nada: el antibiótico no ataca virus", "Muere en un día", "Se vuelve bacteria"], "correcta": 0, "porque": "El antibiótico ataca estructuras de las bacterias (pared, ribosomas) que el virus no tiene." },
+      { "nivel": "secundaria", "pregunta": "En el brote, ¿qué protegió a los bebés que no podían vacunarse?", "opciones": ["Que casi todos a su alrededor estaban vacunados", "Que se movían poco", "Nada los protege"], "correcta": 0, "porque": "Si casi todos están vacunados, el virus no encuentra a quién pasar y no llega a ellos." },
+      { "nivel": "secundaria", "pregunta": "¿Qué es un riesgo de la vacuna SRP según la Secretaría de Salud?", "opciones": ["Fiebre o sarpullido leve unos días después", "Que da sarampión grave", "Que deja de servir en un mes"], "correcta": 0, "porque": "Las molestias más comunes son leves y se quitan solas; las reacciones graves son muy raras." },
+      { "nivel": "secundaria", "pregunta": "En el modelo del patio, ¿qué dice el número de vacunación que detiene el brote?", "opciones": ["Cómo se comporta este modelo simplificado, no una predicción real", "Cuántos se van a enfermar en tu escuela", "La eficacia exacta de la vacuna"], "correcta": 0, "porque": "Las reglas del modelo son ilustrativas: sirve para ver la idea, no para predecir." },
+      { "nivel": "prepa", "pregunta": "¿Qué es la inmunidad colectiva (de rebaño)?", "opciones": ["Cuando tantos son inmunes que el microbio deja de circular y protege a los no inmunes", "Cuando todos se enferman a la vez", "Cuando el virus muta y deja de enfermar"], "correcta": 0, "porque": "Con suficientes inmunes, cada enfermo contagia en promedio a menos de una persona y el brote se apaga." },
+      { "nivel": "prepa", "pregunta": "¿Por qué el sarampión pide una vacunación tan alta (alrededor de 95 %)?", "opciones": ["Es de los más contagiosos: cada enfermo contagia a muchos", "Su vacuna casi no funciona", "Solo enferma a adultos"], "correcta": 0, "porque": "Mientras más contagiosa es una enfermedad, más alta tiene que ser la proporción de inmunes para frenarla." },
+      { "nivel": "examen", "pregunta": "Los virus se caracterizan por…", "opciones": ["Ser parásitos que solo se replican dentro de células", "Tener pared celular de peptidoglucano", "Reproducirse por bipartición"], "correcta": 0, "porque": "Los virus no tienen metabolismo propio: usan la maquinaria de la célula que infectan." },
+      { "nivel": "examen", "pregunta": "Una vacuna actúa principalmente…", "opciones": ["Estimulando al sistema inmunitario para que reconozca al microbio", "Matando al microbio en la sangre", "Sustituyendo a los antibióticos"], "correcta": 0, "porque": "La vacuna «enseña» al sistema inmunitario: si llega el microbio, lo reconoce y responde rápido." }
+    ],
+    "retos": [
+      { "id": "menos_corridas", "nivel": "secundaria", "titulo": "Reto: el menor número de corridas", "texto": "Encuentra cuánta vacunación detiene el brote en 4 corridas o menos y explica por qué protege también a quien no está vacunado.", "arranque": { "vista": "brote", "nota": "nadie vacunado, ningún brote" }, "condiciones": [ { "texto": "El brote se apaga (10 % del patio o menos)", "se_cumple": "detuvo" }, { "texto": "En 4 corridas o menos", "se_cumple": "detuvo y corridas <= 4" }, { "texto": "Explica por qué protege a quien no está vacunado", "se_cumple": "contraste_ok" } ], "tiempo_s": 420 }
+    ]
+  },
+  "niveles": {
+    "secundaria": "Bacteria y virus (tamaño, estructura, reproducción); por qué se propaga una enfermedad; vacunación y protección de quien no puede vacunarse; riesgos y beneficios con datos oficiales.",
+    "prepa": "Inmunidad colectiva y su umbral; relación entre lo contagiosa que es una enfermedad y la cobertura necesaria.",
+    "examen": "Características de los virus; cómo actúa una vacuna; diferencia entre antibiótico y vacuna."
+  },
+  "evidencia": { "sin_datos_personales": true, "cuenta": ["pasos de Guíame completados", "predicciones acertadas", "errores por tipo", "corridas hasta detener el brote", "tiempo del reto"], "no_se_guarda": "la hipótesis escrita y la conclusión: no se guardan ni se envían" },
+  "fuentes": {
+    "agentes": [
+      "Secretaría de Salud (México). Esquema Nacional de Vacunación. gob.mx/salud (verificar la página vigente)",
+      "Organización Mundial de la Salud. Nota descriptiva «Sarampión». who.int/es/news-room/fact-sheets (verificar la versión vigente)",
+      "Organización Mundial de la Salud. «Vacunas e inmunización» y «Seguridad de las vacunas». who.int/es (verificar)"
+    ],
+    "verificar": [
+      "Tamaños de bacterias y virus y límite del microscopio óptico (≈ 0.2 µm): confirmar con un libro de texto de Biología o de Microbiología.",
+      "Cobertura de 95 % con dos dosis para frenar el sarampión, muertes evitadas y efectos adversos de la SRP: confirmar en la nota descriptiva de la OMS y en el Esquema de la Secretaría de Salud vigentes, y citar la fecha.",
+      "Eficacia de 97 de cada 100 con que se protege a los vacunados en el modelo: cifra ilustrativa; si se cita, de la OMS.",
+      "Las reglas del brote son un modelo simplificado: el umbral que da (≈ 90 %) no es el real."
+    ]
+  }
+}

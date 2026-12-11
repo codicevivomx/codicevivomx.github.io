@@ -28,6 +28,14 @@ import { campoRespuesta, leerNumero } from "../kit/respuesta.js";
 import { dibujarLectura, corrimiento, MM_POR_ML } from "./lectura.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
+// estándar §14: contorno por pieza (cuerpo 1.1 mm, piezas 0.8 mm, las de menos de 2 cm 0.6 mm)
+const _caja = new THREE.Box3(), _tam = new THREE.Vector3();
+function grosorDe(o, propios) {
+  for (let p = o; p; p = p.parent) if (p.name && propios[p.name]) return propios[p.name];
+  _caja.setFromObject(o); _caja.getSize(_tam);
+  return Math.max(_tam.x, _tam.y, _tam.z) < 0.02 ? 0.0006 : 0.0008;
+}
 instalarAvisos("probeta");
 
 const $ = (id) => document.getElementById(id);
@@ -79,8 +87,15 @@ function calcSumergido() {
 }
 
 // ---------------------------------------------------------------- escena
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo 3D y de la lectura de cerca,
+// el suavizado, las texturas y el contorno de las piezas chicas; controles, física, sonidos, Guíame y errores son iguales en las tres
+const CAL = crearCalidad({ alCambiar: (p, Q) => {
+  renderer.setPixelRatio(Q.dpr());
+  if (p.contornoMin > 0 && escena.children.length) contornosChicos(escena, p.contornoMin);
+  ajustar(); cambio();
+} });
+const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
+renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
 const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
@@ -226,8 +241,10 @@ function prepararModelos(gs) {
       if (nombre === "probeta_menisco") { o.material.transparent = true; o.material.depthWrite = false; o.material.uniforms.uOpacidad.value = 0.7; o.renderOrder = 1; o.raycast = () => {}; }
       continue;
     }
+    // auditoría de A: el vidrio casi no se veía en el celular; un poco más de cuerpo (sin contorno: se vería a través)
+    if (tipo === "vidrio" && o.material.uniforms?.uOpacidad) o.material.uniforms.uOpacidad.value = 0.42;
     tocables.push(o);
-    if (gs.includes(o.parent) || /^(probeta|vaso)/.test(nombre || "")) { if (tipo === "toon" || tipo === "metal" || tipo === "coral") contorno(o, 0.0007); }
+    if (gs.includes(o.parent) || /^(probeta|vaso)/.test(nombre || "")) { if (tipo === "toon" || tipo === "metal" || tipo === "coral") contorno(o, grosorDe(o, {})); }
     for (const [c, ns] of Object.entries(REALCE)) {
       if (tipo === "vidrio" || !ns.some((n) => { let p = o; while (p) { if (p.name === n || p.userData?.nombre === n || (n === "solido" && p.userData?.nombre === "solido")) return true; p = p.parent; } return false; })) continue;
       if (c === "meter_solido" || c === "gotero" || c === "verter") { /* se agregan abajo para que sigan a su objeto */ }
@@ -638,7 +655,16 @@ function abrirGuia(v = true) {
 function guiaDelPaso(s) {
   const a = GUIAME.actual(s);
   if (!a) return null;
-  return { control: a.control, id: a.paso.id, pide: a.paso.pide, cadaCuadro: a.cadaCuadro, texto: `Paso ${a.n} de ${a.de} · ${a.paso.texto}` };
+  return { control: a.control, id: a.paso.id, pide: a.paso.pide, cadaCuadro: a.cadaCuadro, texto: `Paso ${a.n} de ${a.de} · ${a.texto}` };
+}
+// Guíame (estándar §3, 10 dic): al cambiar de paso, si el alumno giró la cámara, regresa a la vista donde se ve la pieza
+// del paso (todo el montaje cabe en «completa»); después gira como quiera
+let encuadreDe = "";
+function encuadrarPaso() {
+  const clave = guiaActual ? `${E.modo}:${GUIAME.G.paso}` : "";
+  if (clave === encuadreDe) return;
+  encuadreDe = clave;
+  if (guiaActual && E.modo === "normal" && !REC.activo && (vistaNormal !== "completa" || orbitado)) irA("completa");
 }
 function ficha(n, f = FICHAS.find((x) => x.nodo === n)) {
   if (E.modo !== "normal" || !f) return;
@@ -810,7 +836,7 @@ function datosLectura(s) {
   };
 }
 function pintarCampo() {
-  const r = CAMPO_EL.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
+  const r = CAMPO_EL.getBoundingClientRect(), dpr = CAL.dprCampo();
   const W = Math.round((r.width || 640) * dpr), H = Math.round((r.height || 440) * dpr);
   if (CAMPO_EL.width !== W || CAMPO_EL.height !== H) { CAMPO_EL.width = W; CAMPO_EL.height = H; }
   const s = estado();
@@ -945,6 +971,7 @@ function cuadro(t) {
     ERRORES.revisar(s);
     GUIAME.evaluar(s);
     guiaActual = GUIAME.G.activa ? guiaDelPaso(s) : null;
+    encuadrarPaso();
   }
   const s = estado();
   sincronizarUI(s);
@@ -971,6 +998,7 @@ function cuadro(t) {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     renderer.render(escena, camara);
+    CAL.cuadro(t);
     vista3d(t);
     SENAL?.colocar();
     RES?.colocar();
@@ -1015,6 +1043,9 @@ function iniciar() {
       $("cargando").hidden = true;
       irA("completa", true);
       cambio();
+      aclararVaso();
+      limitarTexturas(escena, CAL.p.texturas);
+      if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
       document.dispatchEvent(new Event("probeta-listo"));
       bienvenida({ clave: "probeta-bienvenida-v1", tarjetas: [
         { dibujo: "girar", titulo: "Gíralo y acércate", texto: "Arrastra con un dedo para darle la vuelta. Con dos dedos lo acercas o lo alejas. Si te pierdes, toca dos veces o «Ver todo»." },
@@ -1024,6 +1055,20 @@ function iniciar() {
     });
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
+}
+// el vaso de precipitados, transparente hasta el borde (docs/fidelidad.md: arriba del agua se veía blanco lechoso). El
+// kit da 0.32 a todo vidrio (la probeta, 0.42) y el material es uno por nombre: con las dos paredes encimadas daba ~0.5
+// de blanco. El vaso lleva su propio material, más claro, que sigue compartiendo la luz y el atenuado del kit.
+const OPACIDAD_VASO = 0.14;
+function aclararVaso() {
+  escena.traverse((o) => {
+    if (!o.isMesh || o.material?.userData?.tipo !== "vidrio" || o.userData.cvVasoClaro || !o.material.uniforms?.uOpacidad) return;
+    let p = o; while (p && !/^vaso/.test(p.name || "")) p = p.parent;
+    if (!p) return;
+    const m = o.material.clone();
+    m.uniforms = { ...o.material.uniforms, uOpacidad: { value: OPACIDAD_VASO } }; m.userData = { ...o.material.userData };
+    o.material = m; o.userData.cvVasoClaro = true;
+  });
 }
 function registrarError(err) { reportar(err, "probeta"); }      // aviso en pantalla, una vez por error (kit/aviso-error.js)
 
@@ -1113,6 +1158,34 @@ window.__probeta = {
   // el gotero en el dibujo de la lectura de cerca (px de pantalla)
   pantallaGoteroCampo() { const g = geoCampo?.gotero; if (!g) return null; const r = CAMPO_EL.getBoundingClientRect(); return { x: r.left + (g.x0 + g.x1) / 2 / geoCampo.dpr, y: r.top + (g.y1 - 40) / geoCampo.dpr }; },
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
+  // ¿se ve lo que pide el paso? (pruebas, estándar §3): el punto de la pieza dentro del lienzo, que el dedo la agarre ahí,
+  // sin botón encima, y la punta de la flecha sobre su silueta (con 40 px de holgura arriba)
+  aLaVista() {
+    const g = guiaActual, c = g?.control;
+    if (!g || E.modo !== "normal" || !realces[c]) return null;
+    const que = { verter: "vaso", meter_solido: "solido", protector: "protector", gotero: "gotero" }[c] || (g.id === "de_pie" || g.id === "guardar" ? "base" : "probeta");
+    const dedo = { vaso: "verter", solido: "solido", protector: "protector", gotero: "gotero" }[que] || "probeta";
+    const p = this.pantalla(que); if (!p) return null;
+    const r = renderer.domElement.getBoundingClientRect(), h = bajoElDedo({ clientX: p.x, clientY: p.y });
+    const dentro = p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+    const tocable = h?.control === dedo, libre = document.elementFromPoint(p.x, p.y) === renderer.domElement;
+    // la silueta: la pieza entera (no la marca invisible de la flecha)
+    const caja = new THREE.Box3();
+    for (const m of realces[c].mallas) caja.expandByObject(m);
+    if (c === "revisar" || c === "leer" || c === "inclinar" || c === "mirar") caja.expandByObject(partes.probeta_cuerpo);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const q = new THREE.Vector3();
+    camara.updateMatrixWorld();
+    for (let i = 0; i < 8; i++) {
+      q.set(i & 1 ? caja.max.x : caja.min.x, i & 2 ? caja.max.y : caja.min.y, i & 4 ? caja.max.z : caja.min.z).project(camara);
+      const sx = r.left + (q.x + 1) / 2 * r.width, sy = r.top + (1 - q.y) / 2 * r.height;
+      x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+    }
+    const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
+    const punta = f && { x: f.left + f.width / 2, y: f.bottom };
+    const flecha = punta ? punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1 : null;
+    return { id: g.id, c, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y) };
+  },
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },

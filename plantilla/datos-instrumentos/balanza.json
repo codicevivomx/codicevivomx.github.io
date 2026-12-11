@@ -185,6 +185,17 @@
       "lo_cambia": "el control que se está arrastrando; nada al soltar"
     },
     {
+      "id": "de_cerca",
+      "nombre": "Mira los brazos de cerca",
+      "tipo": "estado",
+      "valores": [
+        false,
+        true
+      ],
+      "inicial": false,
+      "lo_cambia": "verdadero al abrir la lectura de cerca (tocar los brazos); falso al volver"
+    },
+    {
       "id": "respondio",
       "nombre": "Ya escribió la masa",
       "tipo": "estado",
@@ -447,7 +458,7 @@
     {
       "id": "ceros",
       "titulo": "Pesas a cero",
-      "texto": "Desliza con el dedo las tres pesas de los brazos hasta el cero de cada uno. El platillo va vacío.",
+      "texto": "Desliza con el dedo las pesas de los brazos hasta su cero: la flecha señala la que falta.",
       "apunta": "balanza_jinete_500g",
       "se_cumple": "lectura == 0 y carga == 0"
     },
@@ -487,17 +498,32 @@
       "se_cumple": "en_cero durante 1 s"
     },
     {
+      "id": "cerca",
+      "titulo": "Ver de cerca",
+      "texto": "Toca los brazos para ver sus números de cerca.",
+      "apunta": "balanza_brazo",
+      "se_cumple": "de_cerca"
+    },
+    {
       "id": "leer",
       "titulo": "Leer la masa",
-      "texto": "Toca los brazos para ver sus números de cerca. Suma lo que marca cada pesa: esa es la masa.",
+      "texto": "Suma lo que marca cada pesa (esa es la masa) y escríbela.",
+      "textos": [{ "si": "no de_cerca", "texto": "Suma lo que marca cada pesa en los brazos (esa es la masa) y escríbela." }],
       "apunta": "balanza_brazo",
       "se_cumple": "respondio y respuesta == lectura (± 0.1 g)",
       "pide_respuesta": true
     },
     {
+      "id": "quitar",
+      "titulo": "Quitar la muestra",
+      "texto": "Toca la muestra del platillo: regresa a la mesa.",
+      "apunta": "balanza_platillo",
+      "se_cumple": "carga == 0"
+    },
+    {
       "id": "guardar",
-      "titulo": "Quitar y regresar",
-      "texto": "Toca la muestra del platillo para regresarla a la mesa y desliza las tres pesas de vuelta a su cero.",
+      "titulo": "Pesas a cero",
+      "texto": "Desliza las pesas de vuelta a su cero: la flecha señala la que falta.",
       "apunta": "balanza_jinete_10g",
       "se_cumple": "carga == 0 y lectura == 0"
     }
@@ -1026,7 +1052,9 @@
     "p500",
     "p100",
     "p10",
+    "cerca",
     "leer",
+    "quitar",
     "guardar",
     "limpiar",
     "guardarla"

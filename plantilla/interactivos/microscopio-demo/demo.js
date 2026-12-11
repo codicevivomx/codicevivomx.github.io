@@ -8,18 +8,20 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
-import { bienvenida } from "../kit/bienvenida.js";
+import { crearCalidad, limitarTexturas, detalleLejano, contornosChicos } from "../kit/calidad.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto, ponerPlanos, versionPlanos, cargarDibujo } from "./celulas.js";
 import { CampoRapido } from "./campo.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { prenderSeguro, seguro, vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 instalarAvisos("microscopio");
+// la bienvenida (primera visita) no hace falta para arrancar: se pide cuando el instrumento ya está (estándar §16)
+const bienvenida = (o) => import("../kit/bienvenida.js").then((m) => m.bienvenida(o)).catch((err) => reportar(err, "bienvenida"));
 import * as TEX from "./texturas.js";
-import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "../kit/npr.js";
+import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo, juntar } from "../kit/npr.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPrueba } from "../kit/prueba.js";
-import { crearGuiame } from "../kit/guiame.js";
+import { crearGuiame, textoDe } from "../kit/guiame.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
 import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 
@@ -155,8 +157,14 @@ function arrastrarControl(c, dx, dy, mano = true) {   // dx, dy: px desde el úl
 }
 
 // ---------------------------------------------------------------- escena
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo y de los oculares, las
+// texturas y el detalle lejano; los controles, la física, el Guíame y los sonidos son los mismos en las tres calidades
+const CAL = crearCalidad({ alCambiar: (p, Q) => {
+  renderer.setPixelRatio(Q.dpr());
+  if (escena.children.length) { contornosChicos(escena, p.contornoMin); ajustar(); for (const oc of OCULARES) oc.clave = null; cambio(); }
+} });
+const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true });
+renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
 const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
@@ -259,6 +267,13 @@ function prepararModelo(raiz) {
     }
   }
   partes.revolver0 = partes.micro_revolver.quaternion.clone();
+  // menos llamadas de dibujo (kit/npr.js juntar, estándar §16): las mallas de cada parte se funden en una, con el color
+  // en los vértices. El cuerpo de una malla es su parte más cercana (todo lo que se mueve o tiene ficha está en «partes»).
+  // «?juntar=0» lo apaga (para comparar).
+  if (new URLSearchParams(location.search).get("juntar") !== "0") {
+    const r = juntar(raiz, { cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; } });
+    window.__juntas = r;
+  }
   partes.micro_luz_led.add(brillo);
   brillo.position.set(0, 0.006, 0);
   actualizarModelo();
@@ -465,8 +480,7 @@ function sincronizarUI() {
     $(id).setAttribute("aria-pressed", String(E.luz));
   }
   $("ocular-info").textContent = `Objetivo ${o.aum}× · aumento total ${o.aum * 10}×`;
-  $("o-aumento-txt").textContent = `${o.aum}×`;
-  $("o-aumento").setAttribute("aria-label", `Objetivo ${o.aum}× (aumento total ${o.aum * 10}×): toca para girar el revólver`);
+  $("o-revolver").textContent = `Girar revólver (ahora ${o.aum}×)`;
   $("b-laminilla").textContent = E.laminilla ? `Laminilla: ${MUESTRAS[E.muestra].corto}` : "Sin laminilla";
   $("o-laminilla-txt").textContent = E.laminilla ? MUESTRAS[E.muestra].corto : "Ninguna";
   $("o-lam-mano").textContent = E.laminilla ? "Quitar la laminilla" : "Poner la laminilla";
@@ -663,14 +677,19 @@ const PASOS = [
   { titulo: "Prende la luz", texto: "Toca el interruptor rojo, en la base, a la derecha: se prende la luz. Déjala baja.", control: "interruptor", sentido: () => 0, hecho: () => E.luz },
   { titulo: "Objetivo 4×", texto: "Gira con el dedo el revólver (el disco que carga los objetivos) hasta que el más corto, el 4×, quede sobre la laminilla y encaje.", control: "revolver", sentido: () => 1,
     hecho: (s) => objActual() === 0 && s.desalineado < 0.05 },
-  { titulo: "Sube la platina", texto: "Gira el tornillo grande, abajo a un lado del brazo: la platina sube. Mira de lado y detente cuando el objetivo quede cerca de la laminilla. Luego toca el ocular (arriba del tubo) para mirar por él.",
+  { titulo: "Sube la platina", texto: "Gira el tornillo grande, abajo a un lado del brazo: la platina sube. Mira de lado y detente cuando el objetivo quede cerca de la laminilla.",
     control: "macro", sentido: (s) => (s.foco < 0 ? 1 : -1), hecho: (s) => objActual() === 0 && s.d < OBJ[0].tol * 8 },
-  { titulo: "Enfoca", texto: "Mirando por el ocular, gira despacio el tornillo chico (el micrométrico, al centro del grande) hasta que las células se vean nítidas.",
+  // 10 dic: nunca pedir lo ya hecho: si ya mira por el ocular, no se le pide tocarlo
+  { titulo: "Enfoca", texto: () => (E.modo === "ocular" ? "Gira despacio el tornillo chico (el micrométrico, al centro del grande) hasta que las células se vean nítidas."
+    : "Toca el ocular (arriba del tubo) para mirar por él y gira despacio el tornillo chico (el micrométrico, al centro del grande) hasta que las células se vean nítidas."),
     control: "micro", sentido: (s) => (s.foco < 0 ? 1 : -1), hecho: (s) => GUIA.usado.micro && s.blur < 0.6 },
   { titulo: "Diafragma", texto: "Mueve la palanquita del diafragma, debajo de la platina, hasta que se vean bien los bordes de las células.", control: "diafragma",
     sentido: () => (E.diafragma > 0.5 ? -1 : 1), hecho: (s) => GUIA.usado.diafragma && s.b > 0.45 && s.b < 1.45 && E.diafragma > 0.2 && E.diafragma < 0.8 },
-  { titulo: "Objetivo 10×", texto: "Gira el revólver al objetivo que sigue, el 10×. Afina solo con el tornillo chico.", control: "revolver", sentido: () => 1,
+  // 10 dic (como el 4× del estereoscópico): cambiar de objetivo y enfocar son dos pasos; si ya está en 10×, el primero se salta
+  { titulo: "Objetivo 10×", texto: "Gira con el dedo el revólver al objetivo que sigue, el 10×. Son 100 aumentos: objetivo 10× por ocular 10×.", control: "revolver", sentido: () => 1,
     hecho: (s) => objActual() === 1 && s.desalineado < 0.05 },
+  { titulo: "Enfoca a 10×", corto: "Afina", texto: "Gira despacio solo el tornillo chico (el micrométrico) hasta que las células se vean nítidas. Con el grande, a 10× chocarías con la laminilla.",
+    control: "micro", sentido: (s) => (s.foco < 0 ? 1 : -1), hecho: (s) => objActual() === 1 && s.desalineado < 0.05 && s.blur < 0.6 },
   // cuidar el microscopio al terminar (§4)
   { titulo: "Baja la platina", corto: "Bajar", texto: "Terminaste de observar: gira el tornillo grande (el macrométrico) hasta que la platina quede hasta abajo.", control: "macro", sentido: () => -1,
     hecho: () => E.platina <= -0.008 },
@@ -799,9 +818,9 @@ function guiaDelPaso(s) {           // la guía coral sigue al paso actual
   const p = PASOS[GUIA.paso];
   if (!p) return { control: null, texto: "¡Listo! Usaste el microscopio como en el laboratorio." };
   const enOcular = E.modo === "ocular";
-  if (enOcular && p.control === "revolver") return { control: null, boton: "o-revolver-2", texto: `Paso ${GUIA.paso + 1} de ${PASOS.length} · Toca «Girar revólver».` };
+  // en el ocular también se señala la pieza en 3D (el revólver se gira con el dedo; su botón vive en «Controles alternativos»)
   const control = typeof p.control === "function" ? p.control(s) : p.control;
-  return { control, sentido: p.sentido?.(s) ?? 0, texto: enOcular ? `Paso ${GUIA.paso + 1} de ${PASOS.length} · ${p.texto}` : p.texto };
+  return { control, sentido: p.sentido?.(s) ?? 0, texto: enOcular ? `Paso ${GUIA.paso + 1} de ${PASOS.length} · ${textoDe(p, s)}` : textoDe(p, s) };
 }
 // §12 Guíame en cel (< 600 px): la tarjeta es compacta, se minimiza a una pastilla y nunca tapa el control guiado ni su
 // flecha: si le cae encima, se va al borde de abajo (el encuadre del 3D la sigue: marcoMeta) y, si ahí también estorba,
@@ -1201,7 +1220,7 @@ let guiaActual = { control: null };
 function pintarOculares() {
   const s = estadoOptico();
   let vistas = 0;
-  const dpr = Math.min(devicePixelRatio || 1, 2);          // en cel, máximo 2 px por px de CSS
+  const dpr = CAL.dprCampo();                              // en cel, máximo 2 px por px de CSS (1 en calidad ligera)
   const prendido = E.luz && s.desalineado < 1;             // a oscuras (velo negro encima) no hace falta pintar
   for (const [i, oc] of OCULARES.entries()) {
     oc.velo.style.opacity = String(E.luz ? s.desalineado : 1);
@@ -1242,7 +1261,6 @@ function pintarOculares() {
   revisarReto(s, vistas);
   evaluarPasos(s);
   guiaActual = GUIA.activa && !VOLVER.ocular ? guiaDelPaso(s) : guia(vistas);   // salió del ocular a cambiar la laminilla: la guía va a la pinza
-  $("o-revolver-2").classList.toggle("guiado", guiaActual.boton === "o-revolver-2");
   $("o-pista-guia").textContent = guiaActual.texto;
   const sinLam = E.modo === "ocular" && !E.laminilla && !CAMBIO.id;      // §12: en el ocular sin laminilla, un botón la pone
   if ($("o-poner-lam").hidden === sinLam) { $("o-poner-lam").hidden = !sinLam; $("ocular-pista").classList.toggle("con-boton", sinLam); }
@@ -1622,8 +1640,10 @@ function iniciar() {
 
   const sinModelo = (err) => { $("cargando").textContent = "No se pudo cargar el microscopio."; reportar(err || "no cargó el modelo", "modelo 3D"); };
   modeloPrevio.then((datos) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(datos, "", (g) => {
+    limitarTexturas(g.scene, CAL.p.texturas);
     escena.add(g.scene);
     prepararModelo(g.scene);
+    contornosChicos(escena, CAL.p.contornoMin);       // calidad ligera: las piezas chicas sin contorno (menos llamadas)
     estadoInicial();
     $("cargando").hidden = true;
     cambio();
@@ -1676,7 +1696,7 @@ function iniciar() {
       sucio = true;
     } else E.revInicio = 0;
     const girando = animandoRev() || E.arrastrandoRev;
-    for (const id of ["o-revolver-2", "o-revolver", "o-aumento"]) if ($(id).disabled !== girando) $(id).disabled = girando;
+    if ($("o-revolver").disabled !== girando) $("o-revolver").disabled = girando;
     if (sucio) {
       sucio = false;
       sucio3d = true;
@@ -1707,7 +1727,9 @@ function iniciar() {
     if ((E.modo !== "ocular" || sucio3d || RENDER3D_SIEMPRE) && !E.ojo) {   // con «ojo en el ocular» el 3D no se ve
       sucio3d = false;
       uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
+      if (CAL.p.lejos !== Infinity) detalleLejano(escena, camara, CAL.p.lejos);
       renderer.render(escena, camara);
+      CAL.cuadro(t);
       vista3d(t);
     }
   }
@@ -1749,8 +1771,6 @@ $("o-poner-lam").addEventListener("click", () => {
   }
   cambiarDesdeOcular(E.pendiente || E.muestra);
 });
-$("o-revolver-2")?.addEventListener("click", siguienteObjetivo);
-$("o-aumento").addEventListener("click", siguienteObjetivo);
 $("b-ocular").addEventListener("click", () => abrirOcular());
 $("b-guia").addEventListener("click", () => abrirGuia(!GUIA.activa));
 $("pasos-barra").addEventListener("click", () => {        // cel: la barra «3/12» despliega (o pliega) la cuadrícula de pasos
@@ -1826,7 +1846,6 @@ if (captura) {
     DIR_PARTE,
     recorrido: () => ({ activo: REC.activo, i: REC.i, parte: ORDEN[REC.i], total: ORDEN.length }),
     seleccion: () => RES.actual()?.nombre || null,
-    viajando: () => !!viaje,
     rectSeleccion() { if (!RES.actual()) return null; camara.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), q = rectPantalla(cajaSeleccion(), r); return { x0: q.x0 + r.left, x1: q.x1 + r.left, y0: q.y0 + r.top, y1: q.y1 + r.top }; },
     centroSeleccion() { if (!RES.actual()) return null; camara.updateMatrixWorld(); const v = cajaSeleccion().getCenter(new THREE.Vector3()).project(camara), r = renderer.domElement.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; },
     parteEn: (x, y) => parteEn({ clientX: x, clientY: y }),

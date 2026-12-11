@@ -10,10 +10,13 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
+import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
 
 const DEMO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos", "microscopio-demo");
 // carril A (docs/metodo-paralelo.md): puerto 8001 y su propia carpeta temporal; PUERTO cambia el servidor (y el de Chrome)
 const PUERTO = +(process.env.PUERTO || 8001);
+// CALIDAD=ligera|media|alta agrega ?calidad= a cada página (kit/calidad.js): el Guíame y los controles deben pasar igual en las tres
+const conCalidad = (c = "") => (process.env.CALIDAD ? `${c || "index.html"}${(c || "").includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-A", "microscopio-demo-capturas");
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json" };
@@ -53,7 +56,7 @@ async function foto(archivo) {
 async function abrir(ancho, alto, movil, consulta, dpr = movil ? 2.625 : 1) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
-  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/microscopio-demo/${consulta}` });
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/microscopio-demo/${conCalidad(consulta)}` });
   for (let i = 0; i < 60; i++) {
     if (await evalua("!!document.getElementById('cargando') && (document.getElementById('cargando').hidden || !document.getElementById('portada').hidden)")) break;
     await w(500);
@@ -206,7 +209,19 @@ await evalua("__demo.irA(\"luz\", true)"); res.push({ ...(await probar("diafragm
 await pasoGuia("diafragma ajustado");
 await evalua("__demo.irA(\"revolver\", true)"); res.push({ ...(await probar("revolver", [130, 0], "E.rev")), vista: "guíame" });
 await w(800);
-await pasoGuia("10× (sigue cuidar: baja la platina)");
+await pasoGuia("10× (sigue: enfoca a 10× con el tornillo chico)");
+// 10 dic: «Enfoca a 10×» es su propio paso; se afina con el dedo en el micrométrico hasta que el paso se marca
+await evalua("__demo.irA(\"tornillos\", true)"); await w(700);
+for (let k = 0; k < 8 && (await evalua("__demo.paso()")) === 6; k++) {
+  const pm = await puntoDe("micro"); if (!pm) break;
+  const f0 = JSON.parse(await evalua("JSON.stringify(__demo.estadoFoco())")).focoT;
+  await arrastrar(pm.x, pm.y, 0, -12, 4, 300); await w(300);
+  const f1 = JSON.parse(await evalua("JSON.stringify(__demo.estadoFoco())")).focoT, porPx = (f1 - f0) / -12;
+  if (!porPx || (await evalua("__demo.paso()")) !== 6) continue;
+  const dy = Math.max(-150, Math.min(150, -f1 / porPx));
+  await arrastrar(pm.x, pm.y, 0, dy, Math.max(4, Math.round(Math.abs(dy) / 12)), 400); await w(400);
+}
+res.push({ prueba: "guíame: «Enfoca a 10×» se cumple girando el tornillo chico con el dedo", paso: await evalua("__demo.paso()"), guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.paso()")) === 7 });
 // B. cuidar al terminar: bajar platina, 4×, quitar laminilla, limpiar (el dedo deja mancha), bajar la luz y apagar
 await evalua("(() => { __demo.E.platina = __demo.E.macroCrudo = -0.01; __demo.E.micro = 0; __demo.cambio(); })()"); await w(400);
 await pasoGuia("platina abajo → regresa a 4×");
@@ -214,7 +229,7 @@ await evalua("(() => { __demo.E.rev = __demo.E.revVis = 0; __demo.cambio(); })()
 const accionesPaso = async () => JSON.parse(await evalua("JSON.stringify([...document.querySelectorAll('#paso-acciones button')].map((b) => b.textContent))"));
 const tocarAccion = (t) => evalua(`[...document.querySelectorAll('#paso-acciones button')].find((b) => b.textContent === ${JSON.stringify(t)}).click()`);
 const acc1 = await accionesPaso();
-res.push({ prueba: "cuidar: paso «Quita la laminilla» sin botón (§12: con la mano)", paso: await evalua("__demo.paso()"), acciones: acc1, guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.paso()")) === 8 && acc1.length === 0 && (await evalua("__demo.guia()")) === "pinza" });
+res.push({ prueba: "cuidar: paso «Quita la laminilla» sin botón (§12: con la mano)", paso: await evalua("__demo.paso()"), acciones: acc1, guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.paso()")) === 9 && acc1.length === 0 && (await evalua("__demo.guia()")) === "pinza" });
 // la pinza y la laminilla con la mano: se arrastran en la dirección en que se mueven en pantalla
 await evalua("__demo.irA('platina', true)"); await w(700);
 const arrastrarMano = async (c, u) => { const v = JSON.parse(await evalua(`JSON.stringify(__demo.vectorMano("${c}"))`)), p = (await puntoDe(c)) || JSON.parse(await evalua(`JSON.stringify(__demo.pantallaControl("${c}", 0))`)); await arrastrar(p.x, p.y, v.vx * u, v.vy * u, 10, 500); };   // cerrada: la laminilla no se agarra (gira la cámara)
@@ -235,17 +250,17 @@ const h0 = await evalua("__demo.sesion().errores.huella || 0"), pc = await centr
 await toque(pc.x, pc.y); await w(200);
 res.push({ prueba: "mano: tocar la laminilla por el centro avisa (huellas) y cuenta el error", punto: pc, nota: await evalua("document.getElementById('paso-nota').textContent"), huellas: (await evalua("__demo.sesion().errores.huella || 0")) - h0, lam: await evalua("__demo.E.lam"), ok: /orillas/.test(await evalua("document.getElementById('paso-nota').textContent")) && (await evalua("__demo.sesion().errores.huella || 0")) - h0 === 1 && (await evalua("__demo.E.lam")) === 0 });
 await arrastrarMano("laminilla", 1.6); await w(500);
-res.push({ prueba: "cuidar: la laminilla sale por una orilla (3D, chip y campo)", laminilla: await evalua("__demo.E.laminilla"), lam: await evalua("__demo.E.lam"), chip: await evalua("document.getElementById('b-laminilla').textContent"), paso: await evalua("__demo.paso()"), ok: (await evalua("__demo.E.laminilla")) === false && (await evalua("__demo.E.lam")) === 1 && (await evalua("document.getElementById('b-laminilla').textContent")) === "Sin laminilla" && (await evalua("__demo.paso()")) === 9 });
+res.push({ prueba: "cuidar: la laminilla sale por una orilla (3D, chip y campo)", laminilla: await evalua("__demo.E.laminilla"), lam: await evalua("__demo.E.lam"), chip: await evalua("document.getElementById('b-laminilla').textContent"), paso: await evalua("__demo.paso()"), ok: (await evalua("__demo.E.laminilla")) === false && (await evalua("__demo.E.lam")) === 1 && (await evalua("document.getElementById('b-laminilla').textContent")) === "Sin laminilla" && (await evalua("__demo.paso()")) === 10 });
 await foto("cel-mano-laminilla-afuera.png");
 await tocarAccion("Con el dedo"); await w(400);
 const manchaOk = await evalua("__demo.E.mancha"), errMancha = await evalua("__demo.sesion?.().errores.mancha ?? -1");
-res.push({ prueba: "cuidar: tocar la lente con el dedo deja mancha (error contado)", mancha: manchaOk, errMancha, paso: await evalua("__demo.paso()"), ok: manchaOk === true && (await evalua("__demo.paso()")) === 9 });
+res.push({ prueba: "cuidar: tocar la lente con el dedo deja mancha (error contado)", mancha: manchaOk, errMancha, paso: await evalua("__demo.paso()"), ok: manchaOk === true && (await evalua("__demo.paso()")) === 10 });
 await evalua("__demo.abrirOcular(true)"); await w(700); await foto("cel-cuidar-mancha.png"); await evalua("__demo.cerrarOcular()"); await w(900);
 await tocarAccion("Papel para lentes"); await w(400);
-res.push({ prueba: "cuidar: el papel para lentes limpia mancha y polvo", mancha: await evalua("__demo.E.mancha"), polvo: await evalua("__demo.E.polvo"), paso: await evalua("__demo.paso()"), ok: (await evalua("__demo.E.mancha")) === false && (await evalua("__demo.E.polvo")) === false && (await evalua("__demo.paso()")) === 10 });
+res.push({ prueba: "cuidar: el papel para lentes limpia mancha y polvo", mancha: await evalua("__demo.E.mancha"), polvo: await evalua("__demo.E.polvo"), paso: await evalua("__demo.paso()"), ok: (await evalua("__demo.E.mancha")) === false && (await evalua("__demo.E.polvo")) === false && (await evalua("__demo.paso()")) === 11 });
 await evalua("(() => { __demo.E.intensidad = 0.1; __demo.cambio(); })()"); await w(400);
 await evalua("document.getElementById('b-luz').click()"); await w(500);
-res.push({ prueba: "cuidar: luz baja y apagado → ¡Listo!", paso: await evalua("__demo.paso()"), texto: await evalua("document.getElementById('paso-num').textContent"), ok: (await evalua("__demo.paso()")) === 12 && (await evalua("document.getElementById('paso-num').textContent")) === "¡Listo!" });
+res.push({ prueba: "cuidar: luz baja y apagado → ¡Listo!", paso: await evalua("__demo.paso()"), texto: await evalua("document.getElementById('paso-num').textContent"), ok: (await evalua("__demo.paso()")) === 13 && (await evalua("document.getElementById('paso-num').textContent")) === "¡Listo!" });
 await foto("cel-cuidar-listo.png");
 // §12: «¡Listo!» se va solo (~4 s) y deja libre el microscopio; con la guía activa, un aviso va dentro de su caja
 await w(4300);
@@ -366,8 +381,12 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
     await abrir(412, 915, true, `index.html?captura=ocular&m=${mt}&k=${k}`); await w(600);
     const vistaR = () => evalua(`JSON.stringify({ v: __demo.vistaEstilo(), t: document.getElementById("o-estilo-txt").textContent })`).then(JSON.parse);
     const pasos = [await vistaR()]; const difs = [];
+    const minimo = k && mt === "raiz" ? 3 : mt === "diatomeas" ? 0.5 : 1;   // a 4× el corte es un puntito; diatomeas: vidrio casi gris
     for (let i = 0; i < 3; i++) {
       await evalua(guardarPix); await evalua("document.getElementById('o-estilo').click()"); await w(900);
+      // con calidad alta (campo a 2 px por px) y GPU por software, hornear la vista nueva tarda más de 0.9 s: se espera
+      // a que el campo cambie de verdad (tope 8 s) en vez de medirlo a medio hacer
+      for (let q = 0; q < 14 && (await evalua(difPix)) <= minimo; q++) await w(500);
       difs.push(await evalua(difPix)); pasos.push(await vistaR());
       if (k === (mt === "raiz" ? 1 : 2)) await foto(`cel-${mt}-${[4, 10, 40][k]}x-${pasos.at(-1).v}.png`);
     }
@@ -377,11 +396,14 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
     }
     if (mt === "diatomeas") {                     // foto por niveles: solo baja el nivel que pide el aumento
       const bajados = JSON.parse(await evalua("JSON.stringify(performance.getEntriesByType(\"resource\").map((r) => r.name.match(/diat-([0-9.]+)\.webp/)?.[1]).filter(Boolean))"));
-      res.push({ prueba: `diatomeas ${[4, 10, 40][k]}×: foto por niveles`, bajados, ok: k === 2 ? bajados.includes("0.5") || bajados.includes("0.25") : !bajados.includes("0.25") });
+      // el nivel fino depende de la resolución del campo (§16: en «ligera» se dibuja a 1 px por px de CSS y el nivel 1 ya
+      // llena cada píxel); con 1.5 o más, a 40× tiene que bajar el 0.5
+      const dprCampo = await evalua("globalThis.__calidad?.dprCampo?.() ?? devicePixelRatio");
+      res.push({ prueba: `diatomeas ${[4, 10, 40][k]}×: foto por niveles`, bajados, dprCampo, ok: k === 2 ? bajados.includes("0.5") || bajados.includes("0.25") || (dprCampo < 1.5 && bajados.includes("1")) : !bajados.includes("0.25") });
     }
     const errores = await evalua("(window.__errores || []).length");
     res.push({ prueba: `${mt} ${[4, 10, 40][k]}×: Dibujo → Realista → Foto → Dibujo`, pasos: pasos.map((p) => p.t).join(" → "), difs, errores,
-      ok: pasos.map((p) => p.v).join() === "dibujo,realista,foto,dibujo" && pasos.map((p) => p.t).join() === "Dibujo,Realista,Foto,Dibujo" && difs.every((d) => d > (k && mt === "raiz" ? 3 : mt === "diatomeas" ? 0.5 : 1)) && errores === 0 });   // a 4× el corte es un puntito; diatomeas: vidrio casi gris (Dibujo → Realista da entre 0.9 y 1.2 según la corrida; sin cambio da 0)
+      ok: pasos.map((p) => p.v).join() === "dibujo,realista,foto,dibujo" && pasos.map((p) => p.t).join() === "Dibujo,Realista,Foto,Dibujo" && difs.every((d) => d > minimo) && errores === 0 });   // a 4× el corte es un puntito; diatomeas: vidrio casi gris (Dibujo → Realista da entre 0.9 y 1.2 según la corrida; sin cambio da 0)
   }
   // en realista, ir y volver con el carro tampoco redibuja (las baldosas realistas también van en caché)
   await estilo(1); await w(400);
@@ -401,8 +423,13 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   const e2 = await evalua("__demo.estilo()");
   res.push({ prueba: "fila: arrastrar el botón de estilo mezcla", v: e2, ok: e2 > 0.3 && e2 < 0.7 });
   await estilo(0); await w(200);
-  await tocarEl("#o-aumento"); await w(1800);
-  res.push({ prueba: "fila: el botón de aumento gira el revólver", txt: await evalua("document.getElementById('o-aumento-txt').textContent"), ok: (await evalua("document.getElementById('o-aumento-txt').textContent")) === "40×" });
+  // 10 dic (regla «como en la vida real»): el objetivo se cambia girando el revólver en 3D; su botón solo vive en
+  // «Controles alternativos» y sigue funcionando
+  const sinFila = await evalua("!document.getElementById('o-aumento') && !document.getElementById('o-revolver-2') && !!document.querySelector('#alternativos #o-revolver')");
+  const revAlt = await evalua("__demo.E.rev");
+  await evalua("document.getElementById('o-revolver').click()"); await w(1800);
+  const txtRev = await evalua("document.getElementById('o-revolver').textContent"), revAlt2 = await evalua("__demo.E.rev");
+  res.push({ prueba: "el revólver no tiene botón en la fila ni en la barra; «Girar revólver» de alternativos sí lo gira", sinFila, txt: txtRev, revAlt, revAlt2, ok: sinFila && revAlt2 !== revAlt && /ahora \d+×/.test(txtRev) });
   // el campo es el protagonista: ≈ 88 % del ancho, una sola fila debajo, todo dentro de la pantalla
   await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=1"); await w(600);
   const lay = JSON.parse(await evalua(`JSON.stringify((() => { const c = document.getElementById("campo").getBoundingClientRect(), bs = [...document.querySelectorAll(".o-fila > .o-btn:not([hidden]), .o-fila > details > summary")].map((b) => b.getBoundingClientRect());
@@ -560,8 +587,10 @@ if (!process.env.SOLO || process.env.SOLO === "revolver") {
   const e1 = await estado();
   res.push({ prueba: "revólver: soltar a medias y abrir el ocular", ...e1, ok: e1.rev === Math.round(e1.rev) && Math.abs(e1.revVis - e1.rev) < 0.01 && e1.velo < 0.1 && !e1.perdido && e1.modo === "ocular" });
   await foto("cel-revolver-ocular-hoja.png");
-  for (let k = 0; k < 4; k++) { await tocar("#o-revolver-2"); await w(70); }              // dentro del ocular, rápido
-  await w(1500);
+  for (let k = 0; k < 4; k++) { await evalua("document.getElementById('o-revolver').click()"); await w(70); }   // dentro del ocular, rápido (alternativos)
+  // se espera a que el revólver encaje (tope 6 s), no un tiempo fijo: sin GPU, dentro del ocular los cuadros son lentos (lección 2)
+  for (let q = 0; q < 30; q++) { await w(200); if (await evalua("Math.abs(__demo.E.revVis - __demo.E.rev) < 0.01")) break; }
+  await w(300);
   const e2 = await estado();
   res.push({ prueba: "revólver: girar 4 veces rápido dentro del ocular", ...e2, ok: e2.rev === Math.round(e2.rev) && Math.abs(e2.revVis - e2.rev) < 0.01 && e2.velo < 0.1 && !e2.perdido });
   await foto("cel-revolver-ocular-tras-giros.png");
@@ -573,7 +602,7 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   const centro = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
   const tocarSel = async (sel) => { const c = await centro(sel); await toque(c.x, c.y); };
   // §12 Guíame en cel (412 px): tarjeta compacta (2 renglones, barra «n/12» que despliega la cuadrícula), pastilla al
-  // minimizar, y en los 12 pasos la tarjeta no tapa el control guiado ni su flecha
+  // minimizar, y en los 13 pasos la tarjeta no tapa el control guiado ni su flecha
   {
     await abrir(412, 915, true, "index.html?captura=inicio"); await camaraQuieta();
     await tocarSel("#b-guia"); await w(600);
@@ -585,8 +614,8 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
     const desp = await evalua("document.getElementById(\"pasos-lista\").getBoundingClientRect().height");
     await foto("cel-guia-desplegada.png");
     await tocarSel("#pasos-barra"); await w(300);
-    res.push({ prueba: "Guíame cel: tarjeta compacta (≤ 2 renglones, barra «1/12» que despliega los 12 pasos)", ...comp, desplegada: desp,
-      ok: comp.renglones <= 2 && comp.lista === 0 && comp.barra === "1/12" && desp > 20 && comp.alto < 150 });
+    res.push({ prueba: "Guíame cel: tarjeta compacta (≤ 2 renglones, barra «1/13» que despliega los 13 pasos)", ...comp, desplegada: desp,
+      ok: comp.renglones <= 2 && comp.lista === 0 && comp.barra === "1/13" && desp > 20 && comp.alto < 150 });
     await tocarSel("#pasos-min"); await w(300);
     const mini = JSON.parse(await evalua(`JSON.stringify({ pastilla: document.getElementById("pasos-pastilla").textContent, alto: Math.round(document.getElementById("pasos").getBoundingClientRect().height), mini: __demo.tarjeta().mini })`));
     await foto("cel-guia-pastilla.png");
@@ -594,7 +623,7 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
     const abierta = await evalua("!document.getElementById(\"pasos\").classList.contains(\"minimizada\")");
     res.push({ prueba: "Guíame cel: minimizar a pastilla «Paso 1 · Prende la luz» y un toque la abre", ...mini, abierta,
       ok: mini.mini && mini.pastilla === "Paso 1 · Prende la luz" && mini.alto <= 48 && abierta });
-    // los 12 pasos: estado de cada uno (que el paso NO esté hecho) y la tarjeta lejos del control guiado
+    // los 13 pasos: estado de cada uno (que el paso NO esté hecho) y la tarjeta lejos del control guiado
     const prep = [
       "E.luz = false",
       "E.luz = true; E.rev = E.revVis = 1",
@@ -602,6 +631,7 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
       "E.luz = true; E.platina = 0",
       "E.luz = true; E.platina = 0",
       "E.luz = true; E.rev = E.revVis = 0",
+      "E.luz = true; E.rev = E.revVis = 1; E.platina = -0.002",
       "E.luz = true; E.rev = E.revVis = 1; E.platina = 0",
       "E.luz = true; E.rev = E.revVis = 1; E.platina = -0.01",
       "E.luz = true; E.rev = E.revVis = 0; E.laminilla = true; E.lam = 0; E.pinza = 0",
@@ -610,7 +640,7 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
       "E.luz = true; E.intensidad = 0.05",
     ];
     const pasos = [];
-    for (let k = 0; k < 12; k++) {
+    for (let k = 0; k < 13; k++) {
       await evalua(`(() => { const E = __demo.E; ${prep[k]}; __demo.irPaso(${k}); })()`);
       await w(1300);
       const r = JSON.parse(await evalua(`JSON.stringify((() => { const t = document.getElementById("pasos").getBoundingClientRect(), f = document.getElementById("flecha-n");
@@ -621,7 +651,7 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
       pasos.push(r);
       if (r.choca || r.lado !== "arriba" || r.mini) await foto(`cel-guia-paso-${k + 1}.png`);
     }
-    res.push({ prueba: "Guíame cel 412 px: en los 12 pasos la tarjeta no tapa el control guiado ni su flecha", pasos: pasos.map((r, k) => `${k + 1}:${r.ctl || "-"}${r.flecha ? "↗" : ""}/${r.lado}${r.mini ? "·mini" : ""}${r.choca ? "·TAPA" : ""}`).join(" "),
+    res.push({ prueba: "Guíame cel 412 px: en los 13 pasos la tarjeta no tapa el control guiado ni su flecha", pasos: pasos.map((r, k) => `${k + 1}:${r.ctl || "-"}${r.flecha ? "↗" : ""}/${r.lado}${r.mini ? "·mini" : ""}${r.choca ? "·TAPA" : ""}`).join(" "),
       ok: pasos.every((r, k) => r.paso === k && !r.choca && r.enPantalla) });
     // si la tarjeta le cae encima al control guiado, se va al borde de abajo; si ahí también, pastilla. El encuadre (§12)
     // casi siempre lo evita solo, así que aquí el choque se simula: la flecha dice estar donde está la tarjeta.
@@ -1042,15 +1072,18 @@ if (!process.env.SOLO || process.env.SOLO === "laminillas") {
   }
 }
 // ---------------------------------------------------------------- blindaje en cel (8 dic; estándar, «Blindaje en celular»)
-// Guíame de principio a fin en un cel de 390 × 844 con devicePixelRatio 3: en cada uno de los 12 pasos (con el estado
+// Guíame de principio a fin en un cel de 390 × 844 con devicePixelRatio 3 (desde el 10 dic: 360, 390 y 412): en cada uno de los 13 pasos (con el estado
 // de ese paso) y, donde el alumno mira por el ocular, también ahí, se revisa (kit-instrumentos/fuentes/blindaje.mjs) que
 // la vista 3D no quedó vacía, que el ocular chico y el campo no quedaron en negro (captura de pantalla; solo cuando hay
 // luz suficiente) y que no salió ningún aviso de error. Luego Dibujo, Realista y Foto, y las 9 laminillas a 10×.
 if (!process.env.SOLO || process.env.SOLO === "blindaje") {
   MOVIL = true;
-  await abrir(390, 844, true, "index.html?captura=inicio", 3);
+  // 10 dic: en 360, 390 y 412 px con DPR 3; en el ocular, la pieza que pide el paso se ve y nada la tapa
+  for (const [ANCHO, ALTO] of [[360, 800], [390, 844], [412, 915]]) {
+  await abrir(ANCHO, ALTO, true, "index.html?captura=inicio", 3);
   const R = crearRevisor({ cdp, evalua, gancho: "__demo", campos: ["#mini-campo", "#campo"] });
   await evalua("__demo.abrirGuia(true)"); await w(800);
+  const tapadas = [];
   const prep = [
     "E.luz = false",
     "E.luz = true; E.rev = E.revVis = 1",
@@ -1058,6 +1091,7 @@ if (!process.env.SOLO || process.env.SOLO === "blindaje") {
     "E.luz = true; E.platina = 0",
     "E.luz = true; E.platina = 0",
     "E.luz = true; E.rev = E.revVis = 0",
+    "E.luz = true; E.rev = E.revVis = 1; E.platina = -0.002",
     "E.luz = true; E.rev = E.revVis = 1; E.platina = 0",
     "E.luz = true; E.rev = E.revVis = 1; E.platina = -0.01",
     "E.luz = true; E.rev = E.revVis = 0; E.laminilla = true; E.lam = 0; E.pinza = 0",
@@ -1066,20 +1100,27 @@ if (!process.env.SOLO || process.env.SOLO === "blindaje") {
     "E.luz = true; E.intensidad = 0.05",
   ];
   const enPaso = [];
-  for (let k = 0; k < 12; k++) {
+  for (let k = 0; k < 13; k++) {
     await evalua(`(() => { const E = __demo.E; ${prep[k]}; __demo.irPaso(${k}); })()`); await w(1300);
     enPaso.push(await evalua("__demo.paso()"));
     await R.revisar(`paso ${k + 1}`);
-    if (k >= 2 && k <= 6) {                        // de «Sube la platina» a «Baja la platina» el alumno mira por el ocular
+    if (k >= 2 && k <= 7) {                        // de «Sube la platina» a «Baja la platina» el alumno mira por el ocular
       await evalua("(() => { const E = __demo.E; E.intensidad = 0.5; E.diafragma = 0.5; __demo.abrirOcular(true); })()"); await w(1500);
       await R.revisar(`paso ${k + 1}, por el ocular`);
-      if (k === 3) await foto("cel390-guia-ocular.png");
+      const v = JSON.parse(await evalua(`JSON.stringify((() => { const c = __demo.guia(), p = c && __demo.pantallaControl(c), lz = document.querySelector("#lienzo-o canvas");
+        if (!p || !lz) return { c, p: !!p };
+        const r = lz.getBoundingClientRect(), el = document.elementFromPoint(p.x, p.y);
+        return { c, x: Math.round(p.x), y: Math.round(p.y), dentro: p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom, libre: el === lz }; })())`));
+      if (v.c && !(v.dentro && v.libre)) tapadas.push(`${k + 1}:${JSON.stringify(v)}`);
+      await foto(`cel${ANCHO}-guia-paso-${k + 1}-ocular.png`);
       await evalua("__demo.cerrarOcular()"); await w(900);
     }
   }
   const r1 = R.resumen();
-  res.push({ prueba: "blindaje 390 × 844 @3: en los 12 pasos de Guíame nada queda en negro ni vacío y no sale ningún aviso de error", ...r1, pasos: enPaso.join(),
-    ok: r1.fallas.length === 0 && r1.vistas >= 12 && r1.campos >= 10 && enPaso.join() === "0,1,2,3,4,5,6,7,8,9,10,11" });
+  res.push({ prueba: `blindaje ${ANCHO} × ${ALTO} @3: en los 13 pasos de Guíame nada queda en negro ni vacío y no sale ningún aviso de error`, ...r1, pasos: enPaso.join(),
+    ok: r1.fallas.length === 0 && r1.vistas >= 13 && r1.campos >= 10 && enPaso.join() === "0,1,2,3,4,5,6,7,8,9,10,11,12" });
+  res.push({ prueba: `${ANCHO} × ${ALTO} @3: en el ocular, la pieza que pide cada paso se ve y nada la tapa`, tapadas, ok: tapadas.length === 0 });
+  }
   // por el ocular: los tres estilos y todas las laminillas (cada una pinta distinto: texturas, patrones, planos, fotos)
   await abrir(390, 844, true, "index.html?captura=ocular", 3);
   const R2 = crearRevisor({ cdp, evalua, gancho: "__demo", campos: ["#mini-campo", "#campo"] });

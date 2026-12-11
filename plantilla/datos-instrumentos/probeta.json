@@ -89,7 +89,9 @@
     { "id": "inclinar", "titulo": "Inclinar la probeta", "texto": "Arrastra la boca de la probeta (arriba del tubo) hacia la izquierda: se inclina. Déjala como a 45°.", "apunta": "probeta_cuerpo", "control": "inclinar", "se_cumple": "inclinacion entre 20 y 70" },
     { "id": "piedra", "titulo": "Meter la piedra", "texto": "Arrastra la piedra, en la mesa al frente, hasta la boca de la probeta y suéltala: resbala despacio por la pared.", "apunta": "solido", "control": "meter_solido", "se_cumple": "solido > 0 y no rota" },
     { "id": "de_pie", "titulo": "De pie otra vez", "texto": "Toca la probeta para ponerla de pie sobre la mesa.", "apunta": "probeta_base", "control": "inclinar", "se_cumple": "de_pie y solido > 0" },
-    { "id": "leer2", "titulo": "Volumen de la piedra", "texto": "Toca la probeta para verla de cerca y lee el nuevo nivel con los ojos a la altura del agua. Réstale 50 y escribe el resultado: es el volumen de la piedra.", "apunta": "probeta_menisco", "control": "leer", "se_cumple": "solido > 0 y respuesta == volumen_del_solido (± 1 mL)", "pide_respuesta": { "etiqueta": "Volumen de la piedra", "boton": "Listo" } },
+    { "id": "cerca2", "titulo": "El nuevo nivel", "texto": "Toca la probeta para ver de cerca el nuevo nivel del agua.", "apunta": "probeta_escala", "control": "leer", "se_cumple": "de_cerca y solido > 0" },
+    { "id": "ojos2", "titulo": "Ojos a nivel otra vez", "texto": "El agua subió: arrastra sobre el dibujo hasta que la línea de tus ojos toque lo más bajo de la curva.", "apunta": "probeta_menisco", "control": "mirar", "se_cumple": "ojos_a_nivel y solido > 0" },
+    { "id": "leer2", "titulo": "Volumen de la piedra", "texto": "Lee el nuevo nivel, réstale 50 y escribe el resultado: es el volumen de la piedra.", "textos": [{ "si": "no de_cerca", "texto": "Lee el nuevo nivel en la escala, réstale 50 y escribe el resultado: es el volumen de la piedra." }], "apunta": "probeta_menisco", "control": "leer", "se_cumple": "solido > 0 y respuesta == volumen_del_solido (± 1 mL)", "pide_respuesta": { "etiqueta": "Volumen de la piedra", "boton": "Listo" } },
     { "id": "vaciar", "titulo": "Vaciar", "texto": "Arrastra la boca de la probeta hacia la izquierda hasta ponerla boca abajo sobre la tina gris: sale el agua por el pico y la piedra cae a la tina.", "apunta": "probeta_cuerpo", "control": "inclinar", "se_cumple": "vacia" }
   ],
 
@@ -191,7 +193,7 @@
 
   "arranque_guia": { "agua": 0, "solido": 0, "objetivo": 50, "ojos": 90, "inclinacion": 0, "solido_elegido": "piedra", "protector": "puesto", "pregunta": "nivel", "nota": "Guíame arranca con la probeta vacía y de pie, el vaso con 200 mL, los ojos arriba y la piedra en la mesa; pide 50 mL" },
   "arranque_usar": { "agua": 0, "objetivo": 0, "nota": "fuera de Guíame: la probeta vacía, el vaso con 200 mL y sin volumen pedido" },
-  "orden_guiame": ["revisar", "verter", "de_cerca", "ojos", "gotas", "leer", "inclinar", "piedra", "de_pie", "leer2", "vaciar", "escurrir", "guardar"],
+  "orden_guiame": ["revisar", "verter", "de_cerca", "ojos", "gotas", "leer", "inclinar", "piedra", "de_pie", "cerca2", "ojos2", "leer2", "vaciar", "escurrir", "guardar"],
 
   "fuentes": {
     "datos": "../modelos/probeta/datos.json (ficha Corning 3022-100, ISO 4788:2005, manuales UAEH, UNAM y Unison)",

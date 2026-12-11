@@ -11,7 +11,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, usarGrano } from "../kit/npr.js";
+import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, usarGrano, juntar } from "../kit/npr.js";
 import { sonar, alternarSonido, sonidoActivo, vibrar, luzLED } from "../kit/sonido.js";
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
@@ -20,20 +20,20 @@ import { crearPrueba } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
+import { crearCalidad, limitarTexturas, detalleLejano, contornosChicos } from "../kit/calidad.js";
 import { crearSenal } from "../kit/senal.js";
-import { bienvenida } from "../kit/bienvenida.js";
 import { MUESTRAS, pintarCapa } from "./muestras.js";
 import { FOTOS, cargarFoto, fotoLista, limiteFoto, lupaMaxima, pintarFoto } from "./foto-campo.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { contexto2d, lienzoBlando, prenderSeguro, seguro, soltar, vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 instalarAvisos("estereoscopio");
+// la bienvenida (primera visita) no hace falta para arrancar: se pide cuando el instrumento ya está (estándar §16)
+const bienvenida = (o) => import("../kit/bienvenida.js").then((m) => m.bienvenida(o)).catch((err) => reportar(err, "bienvenida"));
 
 const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 const suave = (k) => k * k * (3 - 2 * k);
 const CAPTURA = new URLSearchParams(location.search).get("captura");
-// prueba (decisión de Gato, 9 dic): grano pintado en el 3D en vivo, solo aquí y solo con ?grano=1; sin el parámetro todo queda igual
-if (new URLSearchParams(location.search).get("grano") === "1") usarGrano();
 const modeloPrevio = fetch("estereoscopio.glb").then((r) => { if (!r.ok) throw new Error("modelo"); return r.arrayBuffer(); });
 const datosPrevios = cargarDatos("estereoscopio.json");
 
@@ -61,9 +61,18 @@ function estado() {
 }
 
 // ---------------------------------------------------------------- escena
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo y del campo, el grano,
+// las texturas y el detalle lejano; los controles, la física, el Guíame y los sonidos son los mismos en las tres calidades
+const CAL = crearCalidad({ alCambiar: (p, Q) => {
+  renderer.setPixelRatio(Q.dpr());
+  if (!p.grano) escena.traverse((o) => { for (const m of [].concat(o.material || [])) if (m.uniforms?.uPapel) m.uniforms.uPapel.value = 0; });
+  if (escena.children.length) { contornosChicos(escena, p.contornoMin); ajustar(); ladoOjo = 0; cambio(); }
+} });
+const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
+renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
+// prueba (decisión de Gato, 9 dic): grano pintado en el 3D en vivo, solo aquí y solo con ?grano=1 (y si la calidad lo permite)
+if (new URLSearchParams(location.search).get("grano") === "1" && CAL.p.grano) usarGrano();
 const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
 const SOL = new THREE.Vector3(-0.5, 0.78, 0.55).normalize();
@@ -85,6 +94,25 @@ const PIEZAS_CERCA = ["estereo_perilla_der", "estereo_perilla_izq", "estereo_sel
   "estereo_ocular_der", "estereo_ocular_izq", "estereo_anillo_dioptrias", "estereo_interruptor_arriba", "estereo_interruptor_abajo"];
 function poseCerca() {
   return encuadrar(camara, PIEZAS_CERCA.map((n) => partes[n]), CERCA.d, CERCA.margen) || { p: new THREE.Vector3(0.35, 0.4, 0.6), t: new THREE.Vector3(0, 0.13, 0), d: 0.75 };
+}
+// Guíame (10 dic, Gato no encontró las perillas en el paso de 4×): en cada paso la cámara encuadra la pieza que hay que
+// tocar, con algo alrededor para ubicarla. De cerca (oculares): piezas y desde dónde se mira; en la vista normal: la vista.
+const CERCA_PASO = {
+  enfoque: { piezas: ["estereo_perilla_der", "estereo_selector"], d: [1, 0.35, 0.55], margen: 0.62 },
+  selector: { piezas: ["estereo_selector", "estereo_perilla_der", "estereo_tubo_der", "estereo_tubo_izq"], d: [0.45, 0.4, 1], margen: 0.7 },
+  tubos: { piezas: ["estereo_tubo_der", "estereo_tubo_izq", "estereo_ocular_der", "estereo_ocular_izq"], d: [0.35, 0.6, 1], margen: 0.7 },
+  dioptrias: { piezas: ["estereo_anillo_dioptrias", "estereo_ocular_izq", "estereo_ocular_der"], d: [-0.25, 0.55, 1], margen: 0.62 },
+  interruptor_arriba: { piezas: ["estereo_interruptor_arriba", "estereo_interruptor_abajo", "estereo_platina"], d: [0.3, 0.5, 1], margen: 0.72 },
+  interruptor_abajo: { piezas: ["estereo_interruptor_arriba", "estereo_interruptor_abajo", "estereo_platina"], d: [0.3, 0.5, 1], margen: 0.72 },
+};
+const VISTA_PASO = { placa: "platina", interruptor_arriba: "luces", interruptor_abajo: "luces", selector: "oculares", tubos: "oculares",
+  enfoque: "enfoque", dioptrias: "oculares" };
+function poseCercaPaso(control) {
+  const c = CERCA_PASO[control];
+  // solo las mallas propias de cada pieza (las de su contorno): el nodo del selector carga todo el cuerpo óptico y,
+  // encuadrado con sus hijos, la cámara se alejaba hasta mostrar el instrumento entero
+  const propias = c && c.piezas.flatMap((n) => Object.values(realces).flatMap((r) => r.mallas.filter((m) => m.userData.nodo === n)));
+  return (propias?.length && encuadrar(camara, propias, c.d, c.margen)) || null;
 }
 if (CAPTURA === "portada") Object.assign(VISTAS.completa, { tam: 0.205, t: [0, 0.125, 0.01] });   // la imagen de la portada, con todo el instrumento
 function distPara(tam) {
@@ -145,7 +173,7 @@ function prepararModelo(raiz) {
     if (nombre && (tipo === "toon" || tipo === "metal" || tipo === "coral")) {
       contorno(o, GROSOR[o.name] || 0.0008);       // estándar §14: el mismo grosor que el microscopio (cuerpo 1.1 mm, piezas 0.8 mm)
       const c = nodo && CONTROL_DE_NODO[nodo];
-      if (c) { const r = contorno(o, 0.0016, realces[c].material); r.visible = false; r.renderOrder = 2; realces[c].mallas.push(r); }
+      if (c) { const r = contorno(o, 0.0016, realces[c].material); r.visible = false; r.renderOrder = 2; r.userData.nodo = nodo; realces[c].mallas.push(r); }
     }
   }
   const invisible = new THREE.MeshBasicMaterial({ visible: false });
@@ -153,6 +181,14 @@ function prepararModelo(raiz) {
   for (const n of ["estereo_cabezal", "estereo_perilla_der", "estereo_perilla_izq", "estereo_selector", "estereo_tubo_der", "estereo_tubo_izq",
     "estereo_anillo_dioptrias", "estereo_platina", "estereo_pinza_der", "estereo_pinza_izq", "estereo_interruptor_arriba", "estereo_interruptor_abajo"])
     BASE[n] = { p: partes[n].position.clone(), q: partes[n].quaternion.clone() };
+  // menos llamadas de dibujo (kit/npr.js juntar, estándar §16): las mallas de cada cuerpo se funden en una, con el color en
+  // los vértices. Cuerpo: el nodo más cercano que se mueve (los de BASE) o que tiene ficha propia en «Conocer». La placa no
+  // entra: su material cambia de color en vivo. «?juntar=0» lo apaga (para comparar).
+  if (new URLSearchParams(location.search).get("juntar") !== "0") {
+    const r = juntar(raiz, { sinJuntar: (o) => o.material === mats.placa,
+      cuerpoDe: (o) => { for (; o; o = o.parent) if (BASE[o.name] || L.fichas[L.alias[o.name] || o.name]) return o; return null; } });
+    window.__juntas = r;
+  }
   // la muestra sobre la placa: un dibujo chico (la misma muestra del ocular, con la luz de arriba)
   muestra3d = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
   muestra3d.rotation.x = -Math.PI / 2;
@@ -274,10 +310,10 @@ function ponerFunda() {
 const CAMPO_EL = $("campo"), cg = contexto2d(CAMPO_EL, true);
 const ojoIzq = lienzoBlando(8), ojoDer = lienzoBlando(8);
 const capa = lienzoBlando(8);
-let ladoOjo = 0;
+let ladoOjo = 0, pintadas = 0;                                     // pintadas: campos completos (las pruebas esperan uno nuevo)
 const FONDO = { blanca: "#efece3", negra: "#141418", cristal: "#5d6366" };
 function pintarCampo() {
-  const r = CAMPO_EL.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
+  const r = CAMPO_EL.getBoundingClientRect(), dpr = CAL.dprCampo();   // máximo 2 px por px de CSS (1 en calidad ligera)
   const W = Math.round((r.width || 640) * dpr), H = Math.round((r.height || 440) * dpr);
   if (CAMPO_EL.width !== W || CAMPO_EL.height !== H) { CAMPO_EL.width = W; CAMPO_EL.height = H; }
   const D = Math.round(Math.min(H * 0.92, W * 0.62));             // diámetro de cada círculo en px
@@ -318,6 +354,7 @@ function pintarCampo() {
     g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.55)");
     cg.fillStyle = g; cg.beginPath(); cg.arc(cx + dx, cy, D / 2, 0, Math.PI * 2); cg.fill();
   }
+  pintadas++;
   if (E.mancha) { cg.fillStyle = "rgba(225,215,190,.22)"; cg.beginPath(); cg.ellipse(cx - D * 0.12, cy + D * 0.08, D * 0.22, D * 0.16, 0.5, 0, Math.PI * 2); cg.fill(); }
   vigia();
   $("ocular-info").textContent = `${E.aumento * 10} aumentos${E.lupa > 1.05 ? ` · foto acercada ${E.lupa.toFixed(1)} veces` : ""} · campo de ${CAMPO(E.aumento)} mm · ${E.ojo === "ninguno" ? "los dos ojos" : `ojo ${E.ojo === "izq" ? "izquierdo" : "derecho"} tapado`}`;
@@ -403,7 +440,9 @@ function capaBorrosa(g, m, k, modo, esc, blur, brillo) {
 // ---------------------------------------------------------------- Guíame, Conocer, prueba y evidencia (kit)
 let GUIAME = null, RES = null, PRUEBA = null, sesion = null;
 // en los oculares la flecha va sobre la pieza 3D; además se marca el botón equivalente de la fila (los que se ven)
-const GUIA_OCULAR = { interruptor_arriba: "o-luz-arriba", interruptor_abajo: "o-luz-abajo", selector: "o-aumento", placa: "o-placa" };
+// (el aumento no: se cambia solo girando el selector en 3D; su botón vive en «Controles alternativos»)
+// (las luces tampoco: se prenden con los interruptores del aparato; sus botones también viven en «Controles alternativos»)
+const GUIA_OCULAR = { placa: "o-placa" };
 let guiaActual = null, tListo = 0;
 function prepararKit() {
   sesion = crearSesion("estereoscopio-sesion-v1", L.resumenErrores.map(([id]) => id));
@@ -411,6 +450,8 @@ function prepararKit() {
   const pasos = L.pasos.map((p) => ({
     ...p,
     acciones: p.id === "limpia" ? [["Papel para lentes", limpiarOcular], ["Con el dedo", tocarLente], ["Ponerle la funda", ponerFunda]] : null,
+    // apagar: la flecha va a la luz que sigue prendida
+    control: p.id === "apaga" ? () => (E.luz_arriba || !E.luz_abajo ? "interruptor_arriba" : "interruptor_abajo") : p.control,
   }));
   GUIAME = crearGuiame({
     pasos, sesion,
@@ -456,7 +497,7 @@ function abrirGuia(v = true) {
 function guiaDelPaso(s) {
   const a = GUIAME.actual(s);
   if (!a) return null;
-  return { control: a.control, texto: `Paso ${a.n} de ${a.de} · ${a.paso.texto}` };
+  return { control: a.control, texto: `Paso ${a.n} de ${a.de} · ${a.texto}` };
 }
 function ficha(n) {
   if (E.modo !== "normal" || !L.fichas[n]) return;
@@ -627,12 +668,14 @@ function conectarCampo() {                      // arrastrar la imagen mueve la 
 
 // ---------------------------------------------------------------- vistas: normal ↔ oculares
 let NORMAL_LIM = null;
-function ponerCerca() {                            // encuadre de cerca y sus límites: girar alrededor, sin perderse
-  const p = poseCerca();
+// encuadre de cerca y sus límites: girar alrededor, sin perderse. Con Guíame, encuadra la pieza del paso (todo = «Ver todo»)
+function ponerCerca(todo = false, dur = 0) {
+  const base = poseCerca(), paso = !todo && guiaActual?.control ? poseCercaPaso(guiaActual.control) : null, p = paso || base;
   NORMAL_LIM ||= { minDistance: controles.minDistance, maxDistance: controles.maxDistance, maxPolarAngle: controles.maxPolarAngle };
-  const az = Math.atan2(p.p.x - p.t.x, p.p.z - p.t.z);
-  Object.assign(controles, { enabled: true, minDistance: p.d * 0.55, maxDistance: p.d * 1.15, minPolarAngle: 0.35, maxPolarAngle: 1.45,
-    minAzimuthAngle: az - 1.2, maxAzimuthAngle: az + 1.2 });
+  const azDe = (q) => Math.atan2(q.p.x - q.t.x, q.p.z - q.t.z), az = azDe(base), azp = azDe(p);
+  Object.assign(controles, { enabled: true, minDistance: Math.min(base.d * 0.55, p.d * 0.9), maxDistance: base.d * 1.15, minPolarAngle: 0.35, maxPolarAngle: 1.45,
+    minAzimuthAngle: Math.min(az - 1.2, azp - 0.3), maxAzimuthAngle: Math.max(az + 1.2, azp + 0.3) });
+  if (dur) { viajar(p, dur); return; }
   // sin la inercia que traía el dedo (si no, después de «Ver todo» sigue girando): se aplica sin amortiguar y se repone
   const am = controles.enableDamping; controles.enableDamping = false;
   ponerCamara(p); ponerCamara(p);
@@ -709,8 +752,6 @@ function sincronizarUI() {
   $("b-luz").textContent = E.luz_arriba ? "Apagar luz de arriba" : "Luz de arriba";
   $("b-laminilla").textContent = `Muestra: ${m.corto}`;
   $("o-laminilla-txt").textContent = m.corto;
-  $("o-aumento-txt").textContent = `${E.aumento}×`;
-  $("o-aumento").setAttribute("aria-label", `Objetivo ${E.aumento}× (${E.aumento * 10} aumentos): toca para cambiar`);
   $("o-revolver-2").textContent = E.aumento === 2 ? "Cambiar a 4×" : "Cambiar a 2×";
   $("o-luz-arriba").setAttribute("aria-pressed", String(E.luz_arriba));
   $("o-luz-abajo").setAttribute("aria-pressed", String(E.luz_abajo));
@@ -751,13 +792,14 @@ function cuadro(t) {
   if (GUIAME) {
     GUIAME.evaluar(s);
     guiaActual = GUIAME.G.activa ? guiaDelPaso(s) : null;
+    encuadrarPaso();
     revisarReto(s);
   }
   sincronizarUI();
   actualizarModelo();
   for (const [c, r] of Object.entries(realces)) { const ver = guiaActual?.control === c; for (const m of r.mallas) m.visible = ver; }
   const cs = guiaActual?.control || (E.modo === "ocular" ? controlDePista(s) : null);   // sin Guíame, la flecha va a lo que pide la pista
-  SENAL?.apuntar(cs && realces[cs] && !REC.activo ? realces[cs].mallas : null);
+  SENAL?.apuntar(cs && realces[cs] && !REC.activo ? mallasFlecha(cs) : null);
   const pg = E.modo === "ocular" && guiaActual ? GUIA_OCULAR[guiaActual.control] : null;
   document.querySelectorAll("#ocular .guiada").forEach((el) => el.classList.remove("guiada"));
   if (pg) (pg.startsWith("perilla:") ? perillas[pg.slice(8)] : $(pg))?.classList.add("guiada");
@@ -767,13 +809,39 @@ function cuadro(t) {
   if (E.modo === "ocular") pintarCampo();
   camara.updateMatrixWorld();
   uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
+  if (CAL.p.lejos !== Infinity) detalleLejano(escena, camara, CAL.p.lejos);
   renderer.render(escena, camara);
+  CAL.cuadro(t);
   vista3d(t);
   SENAL?.colocar();
   if (E.modo === "normal") {
     RES?.colocar();
     if (RES?.actual()) sucio = true;             // el contorno pulsa
   }
+}
+// paso nuevo de Guíame (o cambio de vista): la cámara va a la pieza que hay que tocar. Solo al cambiar: después, el
+// alumno gira la cámara como quiera.
+let encuadreDe = "";
+function encuadrarPaso() {
+  const c = guiaActual?.control || "", clave = guiaActual ? `${E.modo}:${GUIAME.G.paso}:${c}` : "";
+  if (clave === encuadreDe) return;
+  encuadreDe = clave;
+  if (!c || REC.activo) return;
+  if (E.modo === "ocular") { if (CERCA_PASO[c]) ponerCerca(false, 700); }
+  else if (E.modo === "normal" && VISTA_PASO[c] && VISTA_PASO[c] !== vistaNormal) irA(VISTA_PASO[c]);
+}
+// la flecha va a UNA pieza: de las dos perillas de enfoque (una a cada lado de la columna, hacen lo mismo), la que queda
+// de frente a la cámara; con las dos, la flecha caía entre ellas, sobre la cremallera (10 dic)
+const UNA_DE_DOS = new Set(["enfoque"]);
+function nodosFlecha(c) {
+  const nodos = Object.entries(CONTROL_DE_NODO).filter(([n, v]) => v === c && partes[n]).map(([n]) => n);
+  if (!UNA_DE_DOS.has(c) || nodos.length < 2) return nodos;
+  const p = new THREE.Vector3(), dist = (n) => partes[n].getWorldPosition(p).distanceTo(camara.position);
+  return [nodos.reduce((a, b) => (dist(b) < dist(a) ? b : a))];
+}
+function mallasFlecha(c) {
+  const nodos = new Set(nodosFlecha(c)), ms = realces[c].mallas.filter((m) => nodos.has(m.userData.nodo));
+  return ms.length ? ms : realces[c].mallas;
 }
 // la pieza de la que habla la pista de los oculares (para la flecha): nunca se pide algo que no se señale
 function controlDePista(s) {
@@ -810,7 +878,7 @@ function iniciar() {
   Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0.1, maxDistance: 1.4, maxPolarAngle: 1.5, rotateSpeed: 0.8 });
   controles.addEventListener("start", () => { orbitado = true; });
   SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo: renderer.domElement });
-  CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => (E.modo === "ocular" ? ponerCerca() : irA("completa")),
+  CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => (E.modo === "ocular" ? ponerCerca(true) : irA("completa")),
     lejos: () => Math.max(...Object.keys(VISTAS).map((n) => { const p = poseVista(n); return p.p.distanceTo(p.t); })),
     marco: true, cambio, activo: () => (E.modo === "normal" || E.modo === "ocular") && !viaje && !gesto, libre: (ev) => !nodoEn(ev) && !(E.conocer && parteEn(ev)) });
   irA("completa", true);
@@ -820,8 +888,10 @@ function iniciar() {
     L = datos;
     window.__estereo.L = L;
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(buf, "", (g) => {
+      limitarTexturas(g.scene, CAL.p.texturas);
       escena.add(g.scene);
       prepararModelo(g.scene);
+      contornosChicos(escena, CAL.p.contornoMin);     // calidad ligera: las piezas chicas sin contorno (menos llamadas)
       prepararKit();
       $("cargando").hidden = true;
       cambio();
@@ -838,13 +908,12 @@ function registrarError(err) { reportar(err, "estereoscopio"); }      // aviso e
 $("empezar").addEventListener("click", iniciar);
 document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
 $("b-ocular").addEventListener("click", abrirOcular);
-$("o-vertodo").addEventListener("click", () => { ponerCerca(); cambio(); });
+$("o-vertodo").addEventListener("click", () => { ponerCerca(true); cambio(); });
 $("o-volver").addEventListener("click", cerrarOcular);
 $("b-luz").addEventListener("click", () => luz("arriba"));
 $("o-luz-arriba").addEventListener("click", () => luz("arriba"));
 $("o-luz-abajo").addEventListener("click", () => luz("abajo"));
 $("o-placa").addEventListener("click", () => cambiarPlaca());
-$("o-aumento").addEventListener("click", () => cambiarAumento());
 $("o-revolver-2").addEventListener("click", () => cambiarAumento());
 $("o-ojo").addEventListener("click", () => { E.ojo = { ninguno: "izq", izq: "der", der: "ninguno" }[E.ojo]; cambio(); });
 $("o-laminilla").addEventListener("click", () => abrirCajon());
@@ -878,13 +947,14 @@ window.__estereo = {
   // blindaje (pruebas): sonda de la vista 3D recién dibujada y si el campo debe verse en este momento
   sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
   campoDebe: () => vigia.debe(),
+  pintadas: () => pintadas,
   E, estado, abrirOcular, cerrarOcular, ponerMuestra, cambiarAumento, luz, cambiarPlaca, moverAltura, moverIpd, moverDioptria,
   abrirGuia, abrirCajon, abrirFoto, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, control: guiaActual?.control || null }),
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
   prueba: () => PRUEBA, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), seleccion: () => RES?.actual()?.nombre || null,
   pantallaControl(c) {                          // centro en pantalla de un control (pruebas con toques reales)
-    const n = Object.entries(CONTROL_DE_NODO).find(([, v]) => v === c)?.[0];
+    const n = nodosFlecha(c)[0];   // la misma pieza que señala la flecha
     if (!n || !partes[n]) return null;
     const c0 = c;
     camara.updateMatrixWorld();
@@ -898,6 +968,32 @@ window.__estereo = {
       if (es(p)) return p;
     }
     return centro;
+  },
+  // ¿se ve lo que el paso pide tocar? (pruebas): la pieza dentro del lienzo, sin otra pieza ni botón encima, y la flecha
+  // sobre ella (distancia de la punta al punto de la pieza, en px de CSS)
+  aLaVista(c = guiaActual?.control) {
+    const p = c && this.pantallaControl(c);
+    if (!p) return null;
+    const r = renderer.domElement.getBoundingClientRect();
+    const dentro = p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+    const tocable = CONTROL_DE_NODO[nodoEn({ clientX: p.x, clientY: p.y })] === c;
+    const libre = document.elementFromPoint(p.x, p.y) === renderer.domElement;
+    // la silueta de la pieza en pantalla (cajas propias de sus mallas) y si la punta de la flecha cae sobre ella
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const q = new THREE.Vector3();
+    for (const n of nodosFlecha(c)) partes[n].traverse((m) => {
+      const bb = m.geometry?.boundingBox || (m.geometry?.computeBoundingBox(), m.geometry?.boundingBox); if (!bb || bb.isEmpty()) return;
+      for (let i = 0; i < 8; i++) {
+        q.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).applyMatrix4(m.matrixWorld).project(camara);
+        const sx = r.left + (q.x + 1) / 2 * r.width, sy = r.top + (1 - q.y) / 2 * r.height;
+        x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+      }
+    });
+    const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
+    const punta = f && { x: f.left + f.width / 2, y: f.bottom };
+    // la punta, a lo ancho de la pieza y de su orilla de arriba hacia abajo (con 40 px de holgura arriba)
+    const flecha = punta ? punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1 : null;
+    return { c, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y), modo: E.modo };
   },
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   fotoLista: () => fotoLista(E.muestra),

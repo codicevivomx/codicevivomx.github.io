@@ -35,6 +35,8 @@ setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1500000);
 
 const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
   `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
+// CALIDAD=ligera|media|alta agrega ?calidad= a cada página (kit/calidad.js): el Guíame y los controles deben pasar igual en las tres
+const conCalidad = (c = "") => (process.env.CALIDAD ? `${c}${c.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
 for (let i = 0; i < 40 && !ws; i++) {
@@ -69,7 +71,7 @@ async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = ancho ==
   MOVIL = movil; VP = { w: ancho, h: alto };
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: movil ? dpr : 1, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
-  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/dinamometro/index.html${consulta}` });
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/dinamometro/index.html${conCalidad(consulta)}` });
   for (let i = 0; i < 80; i++) { if (await evalua("!!window.__dinamometro && (__dinamometro.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
   await w(1500);
 }
@@ -217,12 +219,12 @@ if (va("errores")) {
   await vista("dinamometro"); await w(600); await foto("cel-error-sobrecarga-cero.png");
   // sin cero: responder un peso con el cero corrido
   await evalua("__dinamometro.abrirGuia(true)"); await w(900);
-  await evalua("__dinamometro.empezarDe({ cero_mm: 1.6 }); __dinamometro.irPaso(3); __dinamometro.ponerEn('aluminio', 'gancho')"); await quieto();
+  await evalua("__dinamometro.empezarDe({ cero_mm: 1.6 }); __dinamometro.irPaso(4); __dinamometro.ponerEn('aluminio', 'gancho')"); await quieto();
   let r = await escribir("0.73");
   anota("sin cero: la respuesta no se acepta, se cuenta y la flecha va a la tuerca (pasando por el cilindro)", /tuerca/.test(r) && (await errores("sin_cero")) === 1 && /obj_aluminio|cero/.test((await T("guia()")).control), { r, c: (await T("guia()")).control });
   await foto("cel-error-sin-cero.png");
   // escala equivocada: con cero bueno, escribir los gramos
-  await evalua("__dinamometro.empezarDe({ cero_mm: 0 }); __dinamometro.irPaso(3); __dinamometro.ponerEn('aluminio', 'gancho')"); await quieto();
+  await evalua("__dinamometro.empezarDe({ cero_mm: 0 }); __dinamometro.irPaso(4); __dinamometro.ponerEn('aluminio', 'gancho')"); await quieto();
   r = await escribir("66");
   anota("escala equivocada: no se acepta, se cuenta y se ilumina la escala de newtons", /gramos/.test(r) && (await errores("escala_equivocada")) === 1 && (await evalua("[...document.querySelectorAll('.rotulo.escala')].some((e) => !e.hidden)")), { r });
   await vista("dinamometro"); await w(500); await foto("cel-error-escala.png");
@@ -233,7 +235,7 @@ if (va("errores")) {
   anota("leer con el disco moviéndose: no se acepta y se cuenta", /sube y baja/.test(r) && (await errores("leer_moviendose")) === 1, { r });
   await quieto();
   // balanza: sin equilibrio, entre muescas, aguja moviéndose
-  await evalua("__dinamometro.empezarDe({ en_platillo: 'aluminio' }); __dinamometro.irPaso(6)"); await quieto();
+  await evalua("__dinamometro.empezarDe({ en_platillo: 'aluminio' }); __dinamometro.irPaso(8)"); await quieto();
   r = await escribir("60");
   anota("leer la balanza sin equilibrio: no se acepta, se cuenta y la flecha va a la pesa que falta", /aguja/.test(r) && (await errores("sin_equilibrio")) === 1 && /jinete_/.test((await T("guia()")).control), { r, c: (await T("guia()")).control });
   await evalua("__dinamometro.moverPesa('jinete_100', 63, false); __dinamometro.moverPesa('jinete_10', 3.3)"); await quieto();
@@ -276,62 +278,76 @@ async function revisarPaso0(n, ancho, idp) {
       campo: cr ? cr.bottom <= innerHeight && cr.top >= 0 : null };
   })())`));
   const conFlecha = g.control != null;
-  const ok = g.id === idp && !v.cortado && (!conFlecha || (v.flecha && !v.tapa && v.dentro)) && v.campo !== false;
-  anota(`${ancho}: paso ${n} «${idp}» — ${conFlecha ? "flecha visible" : "sin pieza que señalar"}, texto completo${v.campo != null ? ", campo a la vista" : ""}`, ok, ok ? {} : { ...v, g });
+  // 10 dic (estándar §3): la cámara ya muestra la pieza del paso, el dedo la agarra ahí y la flecha cae sobre ella
+  for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100);
+  const vis = conFlecha ? await T("aLaVista()") : null;
+  const aLaVista = !vis || (vis.dentro && vis.tocable && vis.libre && vis.flecha === true);
+  const ok = g.id === idp && !v.cortado && (!conFlecha || (v.flecha && !v.tapa && v.dentro)) && v.campo !== false && aLaVista;
+  anota(`${ancho}: paso ${n} «${idp}» — ${conFlecha ? "la pieza a la vista y la flecha sobre ella" : "sin pieza que señalar"}, texto completo${v.campo != null ? ", campo a la vista" : ""}`, ok, ok ? {} : { ...v, g, vis });
   await foto(`cel${ancho}-guia-${String(n).padStart(2, "0")}-${idp}.png`);
 }
 async function guiaCompleta(ancho, alto) {
-  REV = ancho === 390 ? crearRevisor({ cdp, evalua, gancho: "__dinamometro", campos: [".lupa"] }) : null;
+  REV = crearRevisor({ cdp, evalua, gancho: "__dinamometro", campos: [".lupa"] });   // 10 dic: el revisor en los tres anchos, con DPR 3
   await guiaCompleta0(ancho, alto);
-  if (REV) { const r = REV.resumen(); anota("blindaje 390 × 844 @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error", r.fallas.length === 0 && r.vistas >= 10 && r.campos >= 1, r); REV = null; }
+  if (REV) { const r = REV.resumen(); anota(`blindaje ${ancho} × ${alto} @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 10 && r.campos >= 1, r); REV = null; }
+}
+// 10 dic (estándar §3): un paso, una acción. Los pasos que ya se cumplen se saltan solos (p. ej. «ver la balanza de cerca»
+// cuando equilibrar ya dejó la cámara en los brazos): solo se revisan si aparecen
+async function siAparece(n, ancho, idp, f) {
+  await hastaQue(async () => (await T("guia()")).id !== null, 2000);
+  if ((await T("guia()")).id !== idp) return;
+  await revisarPaso(n, ancho, idp); await f();
 }
 async function guiaCompleta0(ancho, alto) {
-  await abrir(ancho, alto, true);
+  await abrir(ancho, alto, true, undefined, 3);
   const listas0 = await T("guiasListas()");
   await evalua("document.getElementById('b-guia').click()"); await w(1400);
-  await revisarPaso(1, ancho, "cero"); await tocarEn("tubo"); await w(600);
-  await foto(`cel${ancho}-guia-01b-cero-de-cerca.png`);
+  await revisarPaso(1, ancho, "cero_cerca"); await tocarEn("tubo"); await w(600);
+  await revisarPaso(2, ancho, "cero");
+  await foto(`cel${ancho}-guia-02b-cero-de-cerca.png`);
   // la tuerca: arrastrar de lado hasta que el disco quede en el 0 (como un alumno: poco a poco)
   for (let k = 0; k < 8 && !(await T("estado()")).cero_ok; k++) {
     const c = await E("cero_mm"), p = await P("cero");
     await arrastrar(p.x, p.y, c * 45, 0, 10); await quieto();
   }
-  await revisarPaso(2, ancho, "colgar"); await arrastrarDe("obj:aluminio", "punto_gancho");
-  await revisarPaso(3, ancho, "ver_cerca"); await tocarEn("tubo");
-  await revisarPaso(4, ancho, "leer_peso");
+  await revisarPaso(3, ancho, "colgar"); await arrastrarDe("obj:aluminio", "punto_gancho");
+  await revisarPaso(4, ancho, "ver_cerca"); await tocarEn("tubo");
+  await revisarPaso(5, ancho, "leer_peso");
   const lect = +(await T("estado()")).lectura_N.toFixed(2);
   let r = await escribir(Math.round(lect * 20) / 20);
-  await revisarPaso(5, ancho, "al_platillo"); await hastaQue(async () => (await T("vista()")) === "completa" && !(await T("viajando()")), 4000);
-  await arrastrarDe("obj:aluminio", "platillo");
-  await revisarPaso(6, ancho, "equilibrar"); await tocarEn("brazo"); await equilibrar();
-  await revisarPaso(7, ancho, "leer_masa");
-  await hastaQue(async () => !!(await E("fiel_quieto")), 8000);
-  const masa = (await T("estado()")).lectura_balanza;
-  r = await escribir(masa);
-  await revisarPaso(8, ancho, "razon");
-  r = await escribir((0.65 / 0.0663).toFixed(1));
-  await revisarPaso(9, ancho, "colgar_laton"); await hastaQue(async () => (await T("vista()")) === "completa" && !(await T("viajando()")), 4000);
-  await tocarEn("obj:aluminio"); await arrastrarDe("obj:laton", "punto_gancho");
-  await revisarPaso(10, ancho, "peso_laton"); await tocarEn("tubo");
-  r = await escribir(Math.round((await T("estado()")).lectura_N * 20) / 20);
-  await revisarPaso(11, ancho, "masa_laton"); await vista("completa");
-  await arrastrarDe("obj:laton", "platillo"); await tocarEn("brazo"); await equilibrar();
+  await revisarPaso(6, ancho, "al_platillo"); await arrastrarDe("obj:aluminio", "platillo");
+  await revisarPaso(7, ancho, "equilibrar"); await equilibrar();
+  await siAparece(8, ancho, "cerca_balanza", () => tocarEn("brazo"));
+  await revisarPaso(9, ancho, "leer_masa");
   await hastaQue(async () => !!(await E("fiel_quieto")), 8000);
   r = await escribir((await T("estado()")).lectura_balanza);
-  await revisarPaso(12, ancho, "guardar"); await vista("completa");
-  await tocarEn("obj:laton"); await tocarEn("brazo");
+  await revisarPaso(10, ancho, "razon");
+  r = await escribir((0.65 / 0.0663).toFixed(1));
+  await revisarPaso(11, ancho, "regresar"); await tocarEn("obj:aluminio");
+  await revisarPaso(12, ancho, "colgar_laton"); await arrastrarDe("obj:laton", "punto_gancho");
+  await revisarPaso(13, ancho, "ver_cerca2"); await tocarEn("tubo");
+  await revisarPaso(14, ancho, "peso_laton");
+  r = await escribir(Math.round((await T("estado()")).lectura_N * 20) / 20);
+  await revisarPaso(15, ancho, "al_platillo2"); await arrastrarDe("obj:laton", "platillo");
+  await revisarPaso(16, ancho, "equilibrar2"); await equilibrar();
+  await siAparece(17, ancho, "cerca_balanza2", () => tocarEn("brazo"));
+  await revisarPaso(18, ancho, "masa_laton");
+  await hastaQue(async () => !!(await E("fiel_quieto")), 8000);
+  r = await escribir((await T("estado()")).lectura_balanza);
+  await revisarPaso(19, ancho, "quitar"); await tocarEn("obj:laton");
+  await revisarPaso(20, ancho, "guardar");
   for (const c of ["jinete_500", "jinete_100"]) if ((await E(c)) > 0) await pesaA(c, 0);
   if ((await E("jinete_10")) > 0) await finaA(0);
   await quieto(); await hastaQue(async () => (await T("guiasListas()")) > listas0, 3000);
   const g = await T("guia()");
-  anota(`${ancho}: Guíame completa con toques reales y respuestas escritas (12 pasos, sin errores)`, (await T("guiasListas()")) === listas0 + 1 && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores, tabla: await E("tabla"), ultimo: r });
+  anota(`${ancho}: Guíame completa con toques reales y respuestas escritas (20 pasos, sin errores)`, (await T("guiasListas()")) === listas0 + 1 && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores, tabla: await E("tabla"), ultimo: r });
   await foto(`cel${ancho}-guia-lista.png`);
 }
 // la tarjeta de cada paso no pasa de la mitad del lienzo: si la pasa, el marco del kit no encuadra (usa el lienzo entero)
 if (va("tarjetas")) for (const [a, h] of [[360, 800], [390, 844], [412, 915]]) {
   await abrir(a, h, true); await evalua("__dinamometro.abrirGuia(true)"); await w(600);
   const malas = [];
-  for (let k = 0; k < 12; k++) {
+  for (let k = 0; k < 20; k++) {
     await evalua(`__dinamometro.irPaso(${k})`); await w(350);
     const m = await evalua(`(() => { const l = document.querySelector('#lienzo canvas').getBoundingClientRect(), c = document.getElementById('pasos').getBoundingClientRect(); return { id: __dinamometro.guia().id, abajo: Math.round(c.bottom - l.top), mitad: Math.round(l.height / 2) }; })()`);
     if (m.abajo >= m.mitad) malas.push(m);
@@ -340,13 +356,13 @@ if (va("tarjetas")) for (const [a, h] of [[360, 800], [390, 844], [412, 915]]) {
 }
 if (va("guia")) {
   await guiaCompleta(390, 844);
-  anota("Guíame cuenta los 12 pasos en la evidencia", (await T("sesion()")).pasos >= 12, { pasos: (await T("sesion()")).pasos });
+  anota("Guíame cuenta los 20 pasos en la evidencia", (await T("sesion()")).pasos >= 18, { pasos: (await T("sesion()")).pasos });
   await evalua("__dinamometro.abrirTabla(true)"); await w(500);
   const filas = await evalua("[...document.querySelectorAll('#tabla-filas tr')].map((t) => t.textContent).join(' | ')");
   anota("la tabla anota peso, masa y 9.8 N/kg del aluminio y del latón", /Aluminio0\.65 N66\.3 g9\.8 N\/kg/.test(filas) && /Latón2(\.0?5?)? N207\.1 g9\.\d N\/kg/.test(filas.replace("2.05", "2.05")), { filas });
   await foto("cel390-tabla.png");
 }
-if (va("anchos")) for (const [a, h] of (process.env.ANCHOS ? JSON.parse(process.env.ANCHOS) : [[360, 800], [412, 915]])) await guiaCompleta(a, h);
+if (va("anchos")) for (const [a, h] of (process.env.ANCHOS ? JSON.parse(process.env.ANCHOS) : [[360, 800], [412, 915]])) await guiaCompleta(a, h);   // y 390 en «guia»
 
 // ---------------------------------------------------------------- Conocer: fichas y recorrido
 if (va("conocer")) {

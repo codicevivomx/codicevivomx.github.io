@@ -113,18 +113,26 @@
     { "id": "leer_peso", "titulo": "Leer el peso", "texto": "Lee la escala de la izquierda, la de newtons (N): cada rayita vale 0.1 N. Escribe cuánto pesa el cilindro.", "control": "ver_dinamometro", "se_cumple": "colgado == aluminio y respuesta_peso == lectura_N (± 0.05 N)", "pide_respuesta": { "variable": "respuesta_peso", "etiqueta": "Peso del aluminio", "boton": "Listo" } },
     { "id": "al_platillo", "titulo": "Al platillo", "texto": "Arrastra el cilindro del gancho hasta el platillo, el plato redondo de la balanza, a la derecha.", "control": "obj_aluminio", "se_cumple": "en_platillo == aluminio" },
     { "id": "equilibrar", "titulo": "Equilibrar", "texto": "La aguja de la punta derecha de la balanza subió. Desliza con el dedo las pesitas de los brazos (la flecha te dice cuál) hasta que la aguja quede quieta en la marca.", "control": "jinetes", "se_cumple": "en_platillo == aluminio y en_equilibrio y en_muesca y fiel_quieto" },
-    { "id": "leer_masa", "titulo": "Leer la masa", "texto": "Toca los brazos de la balanza para verlos de cerca. Suma lo que marcan las tres pesitas y escribe la masa en gramos.", "control": "ver_balanza", "se_cumple": "en_platillo == aluminio y en_equilibrio y respuesta_masa == lectura_balanza (± 0.2 g)", "pide_respuesta": { "variable": "respuesta_masa", "etiqueta": "Masa del aluminio", "boton": "Listo" } },
+    { "id": "cerca_balanza", "titulo": "Ver la balanza de cerca", "texto": "Toca los brazos de la balanza para verlos de cerca.", "control": "ver_balanza", "se_cumple": "en_platillo == aluminio y vista == balanza" },
+    { "id": "leer_masa", "titulo": "Leer la masa", "texto": "Suma lo que marcan las tres pesitas y escribe la masa en gramos.", "control": "ver_balanza", "se_cumple": "en_platillo == aluminio y en_equilibrio y respuesta_masa == lectura_balanza (± 0.2 g)", "pide_respuesta": {"variable": "respuesta_masa", "etiqueta": "Masa del aluminio", "boton": "Listo"} },
     { "id": "razon", "titulo": "Comparar", "texto": "Divide el peso entre la masa en kilogramos (66.3 g = 0.0663 kg). ¿Cuántos newtons pesa cada kilogramo?", "control": null, "se_cumple": "respuesta_razon entre 9.3 y 10.3", "pide_respuesta": { "variable": "respuesta_razon", "unidad": "N/kg", "etiqueta": "Cada kilogramo pesa", "boton": "Listo" } },
-    { "id": "colgar_laton", "titulo": "Otro objeto", "texto": "Regresa el aluminio a la mesa tocándolo. Luego arrastra el cilindro dorado (latón) hasta el gancho del dinamómetro.", "control": "obj_laton", "se_cumple": "colgado == laton y en_platillo == nada" },
-    { "id": "peso_laton", "titulo": "Peso del latón", "texto": "Toca el tubo para verlo de cerca y, con el disco quieto, escribe el peso del latón en newtons.", "control": "ver_dinamometro", "se_cumple": "colgado == laton y respuesta_peso == lectura_N (± 0.05 N)", "pide_respuesta": { "variable": "respuesta_peso", "etiqueta": "Peso del latón", "boton": "Listo" } },
-    { "id": "masa_laton", "titulo": "Masa del latón", "texto": "Pásalo al platillo, desliza las pesitas hasta que la aguja quede en la marca y escribe su masa en gramos.", "control": "obj_laton", "se_cumple": "en_platillo == laton y en_equilibrio y respuesta_masa == lectura_balanza (± 0.2 g)", "pide_respuesta": { "variable": "respuesta_masa", "etiqueta": "Masa del latón", "boton": "Listo" } }
+    { "id": "regresar", "titulo": "Regresar el aluminio", "texto": "Toca el cilindro de aluminio del platillo: regresa a la mesa.", "control": "obj_aluminio", "se_cumple": "en_platillo == nada y colgado == nada" },
+    { "id": "colgar_laton", "titulo": "Otro objeto", "texto": "Arrastra el cilindro dorado (latón), en la mesa al frente, hasta el gancho del dinamómetro.", "control": "obj_laton", "se_cumple": "colgado == laton y en_platillo == nada" },
+    { "id": "ver_cerca2", "titulo": "El latón de cerca", "texto": "Toca el tubo transparente del dinamómetro para verlo de cerca. Espera a que el disco rojo quede quieto.", "control": "ver_dinamometro", "se_cumple": "colgado == laton y vista == dinamometro y indicador_quieto" },
+    { "id": "peso_laton", "titulo": "Peso del latón", "texto": "Lee la escala de la izquierda (N) y escribe cuánto pesa el latón.", "control": "ver_dinamometro", "se_cumple": "colgado == laton y respuesta_peso == lectura_N (± 0.05 N)", "pide_respuesta": {"variable": "respuesta_peso", "etiqueta": "Peso del latón", "boton": "Listo"} },
+    { "id": "al_platillo2", "titulo": "El latón al platillo", "texto": "Arrastra el latón del gancho hasta el platillo de la balanza.", "control": "obj_laton", "se_cumple": "en_platillo == laton" },
+    { "id": "equilibrar2", "titulo": "Equilibrar otra vez", "texto": "Desliza con el dedo las pesitas de los brazos (la flecha te dice cuál) hasta que la aguja quede quieta en la marca.", "control": "jinetes", "se_cumple": "en_platillo == laton y en_equilibrio y en_muesca y fiel_quieto" },
+    { "id": "cerca_balanza2", "titulo": "La balanza de cerca", "texto": "Toca los brazos de la balanza para verlos de cerca.", "control": "ver_balanza", "se_cumple": "en_platillo == laton y vista == balanza" },
+    { "id": "masa_laton", "titulo": "Masa del latón", "texto": "Suma lo que marcan las tres pesitas y escribe la masa del latón en gramos.", "control": "ver_balanza", "se_cumple": "en_platillo == laton y en_equilibrio y respuesta_masa == lectura_balanza (± 0.2 g)", "pide_respuesta": {"variable": "respuesta_masa", "etiqueta": "Masa del latón", "boton": "Listo"} }
   ],
   "cuidado": {
     "antes": [
-      { "id": "cero", "titulo": "Poner en cero", "texto": "El disco rojo no está en la raya del 0. Toca el tubo para verlo de cerca y arrastra el dedo de lado sobre la tuerca negra de arriba hasta que el disco quede en el 0.", "control": "cero", "se_cumple": "colgado == nada y cero_ok" }
+      { "id": "cero_cerca", "titulo": "Verlo de cerca", "texto": "Toca el tubo transparente del dinamómetro para verlo de cerca: el disco rojo debe estar en el 0.", "control": "ver_dinamometro", "se_cumple": "colgado == nada y (vista == dinamometro o cero_ok)" },
+      { "id": "cero", "titulo": "Poner en cero", "texto": "El disco rojo no está en la raya del 0: arrastra el dedo de lado sobre la tuerca negra de arriba hasta que quede en el 0.", "control": "cero", "se_cumple": "colgado == nada y cero_ok" }
     ],
     "despues": [
-      { "id": "guardar", "titulo": "Dejar todo en cero", "texto": "Toca el cilindro para regresarlo a la mesa y arrastra las tres pesitas de la balanza hasta el 0, a la izquierda de cada brazo.", "control": "guardar", "se_cumple": "todo_guardado" }
+      { "id": "quitar", "titulo": "Quitar el cilindro", "texto": "Toca el cilindro para regresarlo a la mesa.", "control": "guardar", "se_cumple": "colgado == nada y en_platillo == nada" },
+      { "id": "guardar", "titulo": "Dejar todo en cero", "texto": "Arrastra las pesitas de la balanza hasta el 0, a la izquierda de cada brazo: la flecha señala la que falta.", "control": "guardar", "se_cumple": "todo_guardado" }
     ],
     "seguridad": [
       "No cuelgues más de 5 N (unos 500 g) ni jales el gancho hasta el tope: el resorte se estira de más y ya no regresa al 0.",
@@ -133,7 +141,7 @@
     ],
     "fuentes": "Capacidad y ajuste de cero: ficha del Eisco PH0033C (leída, ver dinamometro.json). Pesas en 0 y cuidados de la balanza: balanza.json. Que el resorte se canse con carga es práctica común de laboratorio: sin fuente leída (verificar)."
   },
-  "orden_guiame": ["cero", "colgar", "ver_cerca", "leer_peso", "al_platillo", "equilibrar", "leer_masa", "razon", "colgar_laton", "peso_laton", "masa_laton", "guardar"],
+  "orden_guiame": ["cero_cerca", "cero", "colgar", "ver_cerca", "leer_peso", "al_platillo", "equilibrar", "cerca_balanza", "leer_masa", "razon", "regresar", "colgar_laton", "ver_cerca2", "peso_laton", "al_platillo2", "equilibrar2", "cerca_balanza2", "masa_laton", "quitar", "guardar"],
   "arranque_guia": { "colgado": "nada", "en_platillo": "nada", "cero_mm": 1.6, "jinete_500": 0, "jinete_100": 0, "jinete_10": 0, "nota": "Guíame arranca con el dinamómetro corrido 1.6 mm (marca 0.08 N sin nada: se ve abajo del 0), los objetos en la mesa y la balanza en 0" },
   "arranque_usar": { "cero_mm": 0, "nota": "fuera de Guíame: todo en cero y los objetos en la mesa" },
 

@@ -389,15 +389,27 @@
       "corto": "Tubos",
       "texto": "Toca los tubos de los oculares para mirar por ellos. Luego júntalos o sepáralos con el dedo hasta ver un solo círculo.",
       "apunta": "estereo_tubo_der",
-      "se_cumple": "un_circulo"
+      "se_cumple": "un_circulo",
+      "textos": [
+        {
+          "si": "modo == ocular",
+          "texto": "Junta o separa los tubos de los oculares con el dedo hasta ver un solo círculo."
+        }
+      ]
     },
     {
       "id": "enfoca",
       "titulo": "Enfoca",
       "corto": "Enfoca",
-      "texto": "Tapa tu ojo izquierdo y gira una de las perillas negras, a los lados de la columna, hasta que la hormiga se vea nítida.",
+      "texto": "Tapa tu ojo izquierdo y gira una de las perillas negras, a los lados de la columna, hasta que la muestra se vea nítida.",
       "apunta": "estereo_perilla_der",
-      "se_cumple": "enfocado_der"
+      "se_cumple": "enfocado_der",
+      "textos": [
+        {
+          "si": "ojo == izq",
+          "texto": "Gira una de las perillas negras, a los lados de la columna, hasta que la muestra se vea nítida."
+        }
+      ]
     },
     {
       "id": "dioptria",
@@ -405,14 +417,28 @@
       "corto": "Dioptría",
       "texto": "Ahora tapa el derecho y gira el anillo del ocular izquierdo hasta verla nítida.",
       "apunta": "estereo_anillo_dioptrias",
-      "se_cumple": "dioptria_bien"
+      "se_cumple": "dioptria_bien",
+      "textos": [
+        {
+          "si": "ojo == der",
+          "texto": "Gira el anillo del ocular izquierdo hasta ver la muestra nítida."
+        }
+      ]
     },
     {
       "id": "aumento4",
       "titulo": "Sube a 4×",
       "corto": "4×",
-      "texto": "Gira el selector de aumentos a 4× (40 aumentos) y afina con las perillas negras.",
+      "texto": "Gira el selector de aumentos (el cuerpo redondo de la cabeza) hasta 4×. Son 40 aumentos: selector 4× por ocular 10×.",
       "apunta": "estereo_selector",
+      "se_cumple": "aumento == 4"
+    },
+    {
+      "id": "afina",
+      "titulo": "Enfoca a 4×",
+      "corto": "Afina",
+      "texto": "Gira las perillas negras de enfoque hasta que la muestra se vea nítida.",
+      "apunta": "estereo_perilla_der",
       "se_cumple": "aumento == 4 y enfocado"
     },
     {
@@ -421,7 +447,17 @@
       "corto": "Apagar",
       "texto": "Terminaste: apaga las dos luces con sus botones, al frente de la base.",
       "apunta": "estereo_interruptor_arriba",
-      "se_cumple": "no luz_arriba y no luz_abajo"
+      "se_cumple": "no luz_arriba y no luz_abajo",
+      "textos": [
+        {
+          "si": "luz_arriba y no luz_abajo",
+          "texto": "Terminaste: apaga la luz de arriba con su botón naranja, al frente de la base."
+        },
+        {
+          "si": "luz_abajo y no luz_arriba",
+          "texto": "Terminaste: apaga la luz de abajo con su botón naranja, al frente de la base."
+        }
+      ]
     },
     {
       "id": "regresa",

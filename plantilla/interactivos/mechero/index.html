@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mechero de Bunsen · demo · Códice Vivo</title>
+<meta name="description" content="Enciende un mechero de Bunsen como en el laboratorio: prepárate, revisa la manguera, cerillo primero y luego el gas, abre el collarín hasta la flama azul y encuentra el punto más caliente.">
+<!-- carcasa común de los instrumentos (kit): estilos y tema; luego lo propio del mechero -->
+<link rel="stylesheet" href="../kit/demo.css">
+<link rel="stylesheet" href="../kit/tema.css">
+<link rel="stylesheet" href="mechero.css">
+<script src="../kit/arranque.js"></script>
+<script src="../kit/tema.js"></script>
+<script type="importmap">
+{ "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }
+</script>
+<link rel="modulepreload" href="mechero.js">
+<link rel="modulepreload" href="quemador.js">
+<link rel="modulepreload" href="sonidos.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/three.module.min.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/three.core.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/utils/SkeletonUtils.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/controls/OrbitControls.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="../kit/npr.js">
+<link rel="modulepreload" href="../kit/sonido.js">
+<link rel="modulepreload" href="../kit/camara.js">
+<link rel="modulepreload" href="../kit/senal.js">
+<link rel="modulepreload" href="../kit/bienvenida.js">
+<link rel="modulepreload" href="../kit/datos.js">
+<link rel="modulepreload" href="../kit/condicion.js">
+<link rel="modulepreload" href="../kit/resaltado.js">
+<link rel="modulepreload" href="../kit/guiame.js">
+<link rel="modulepreload" href="../kit/prueba.js">
+<link rel="modulepreload" href="../kit/evidencia.js">
+<link rel="modulepreload" href="../kit/calidad.js">
+<link rel="modulepreload" href="../kit/mosaico.js">
+<link rel="modulepreload" href="../kit/aviso-error.js">
+<link rel="modulepreload" href="../kit/lienzo-seguro.js">
+<link rel="modulepreload" href="../kit/respuesta.js">
+</head>
+<body class="mechero">
+<main id="app">
+
+  <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
+  <section id="portada" class="portada">
+    <img src="portada.webp" alt="Mechero de Bunsen de latón sobre su base, con la llave del gas, la manguera y una caja de cerillos" width="720" height="900">
+    <div class="portada-texto">
+      <p class="sobre">Códice Vivo · demo · Química</p>
+      <h1>El mechero de Bunsen</h1>
+      <p>Enciéndelo como en el laboratorio: cerillo primero y luego el gas; abre el collarín hasta la flama azul y encuentra el punto más caliente.</p>
+      <button id="empezar" class="boton principal" type="button">Empezar</button>
+      <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+    </div>
+  </section>
+
+  <section id="escena" class="escena" hidden>
+    <div id="lienzo" class="lienzo" aria-label="Mechero de Bunsen en 3D sobre la mesa, con la llave del gas, la manguera, una caja de cerillos y un alambre con pinzas sobre la boca del tubo. Toca la caja para raspar un cerillo y arrástralo a la boca; gira la palanca roja de la llave; arrastra de lado el collarín; arrastra el alambre arriba o abajo; toca la manguera para revisarla. Los mismos pasos tienen botones en «Controles alternativos»"></div>
+    <header class="barra">
+      <h1>El mechero</h1>
+      <p id="estado" class="estado" aria-live="polite">Apagado</p>
+      <div class="barra-fila">
+        <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
+      </div>
+    </header>
+    <nav id="vistas" class="vistas" aria-label="Acercar a">
+      <button type="button" data-vista="completa" aria-pressed="true">Ver todo</button>
+      <button type="button" data-vista="flama">Flama</button>
+      <button type="button" data-vista="collarin">Collarín</button>
+      <button type="button" data-vista="llave">Llave</button>
+    </nav>
+    <svg id="etiqueta-linea" class="etiqueta-linea" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg>
+    <p id="etiqueta" class="etiqueta" hidden aria-hidden="true"></p>
+    <p id="cargando" class="cargando">Cargando el mechero…</p>
+    <p id="pista" class="pista">Prepárate · revisa la manguera · raspa un cerillo y llévalo a la boca · abre el gas</p>
+    <!-- prepararse (lo que se hace antes con el propio cuerpo y la mesa): tarjeta del kit -->
+    <details id="preparar" class="preparar">
+      <summary><span>Prepárate</span> <b id="preparar-n">0 de 4</b></summary>
+      <div class="preparar-lista" role="group" aria-label="Antes de encender">
+        <button type="button" data-listo="listo_cabello" aria-pressed="false">Cabello recogido</button>
+        <button type="button" data-listo="listo_bata" aria-pressed="false">Bata</button>
+        <button type="button" data-listo="listo_lentes" aria-pressed="false">Lentes</button>
+        <button type="button" data-listo="listo_mesa" aria-pressed="false">Mesa despejada</button>
+      </div>
+    </details>
+    <details id="alternativos" class="alternativos m-alternativos">
+      <summary>Controles alternativos</summary>
+      <div class="mandos">
+        <button id="a-manguera" class="boton" type="button">Revisar la manguera</button>
+        <button id="a-cerillo" class="boton" type="button">Raspar un cerillo</button>
+        <button id="a-acercar" class="boton" type="button">Llevarlo a la boca</button>
+        <button id="a-gas" class="boton" type="button">Gas: abrir</button>
+        <button id="a-aire" class="boton" type="button">Aire: abrir</button>
+        <div class="m-altura" role="group" aria-label="Altura del alambre">
+          <button id="a-subir" type="button" aria-label="Subir el alambre 5 mm">▲</button>
+          <span id="a-altura-txt">120 mm</span>
+          <button id="a-bajar" type="button" aria-label="Bajar el alambre 5 mm">▼</button>
+        </div>
+      </div>
+    </details>
+    <div class="zona-conocer">
+    <div id="conocer-banda" class="conocer-banda" hidden><span>Toca una parte para conocerla</span>
+      <button id="b-recorrido" type="button" class="secundario">Conocer las partes</button>
+      <button id="b-usar" type="button">Volver a Usar</button></div>
+    <article id="ficha" class="ficha" hidden aria-live="polite">
+      <nav id="recorrido" class="recorrido" hidden aria-label="Recorrido de las partes">
+        <button id="rec-ant" type="button" aria-label="Parte anterior">‹ Anterior</button>
+        <p id="rec-num" class="rec-num" aria-live="polite">1 de 11</p>
+        <button id="rec-sig" type="button" aria-label="Parte siguiente">Siguiente ›</button>
+      </nav>
+      <h2 id="ficha-titulo"></h2>
+      <dl class="ficha-lineas">
+        <div><dt>Para qué sirve</dt><dd id="ficha-sirve"></dd></div>
+        <div><dt>Cómo se usa</dt><dd id="ficha-uso"></dd></div>
+        <div><dt>Error común</dt><dd id="ficha-error"></dd></div>
+      </dl>
+      <button id="ficha-cerrar" class="cerrar" type="button" aria-label="Cerrar ficha">×</button>
+    </article>
+    </div>
+    <p id="aviso" class="aviso" hidden role="alert"><span id="aviso-texto"></span><button id="aviso-cerrar" class="aviso-x" type="button" aria-label="Cerrar el aviso">×</button></p>
+    <section id="pasos" class="pasos" hidden aria-live="polite" aria-label="Guía paso a paso">
+      <p id="paso-num" class="paso-num">Paso 1 de 9</p>
+      <p id="paso-texto" class="paso-texto"></p>
+      <p id="paso-nota" class="paso-nota" role="alert"></p>
+      <div id="paso-acciones" class="paso-acciones" hidden></div>
+      <button id="pasos-barra" class="pasos-barra" type="button" aria-expanded="false" aria-controls="pasos-lista" aria-label="Ver los pasos">
+        <span class="pasos-riel"><span id="pasos-relleno" class="pasos-relleno"></span></span><span id="pasos-barra-txt" class="pasos-barra-txt">1/9</span>
+      </button>
+      <ol id="pasos-lista" class="pasos-lista"></ol>
+      <button id="pasos-min" class="pasos-min" type="button" aria-label="Minimizar la guía">–</button>
+      <button id="pasos-cerrar" class="cerrar" type="button" aria-label="Cerrar la guía">×</button>
+      <button id="pasos-pastilla" class="pasos-pastilla" type="button" aria-label="Abrir la guía">Paso 1</button>
+    </section>
+    <nav class="acciones" aria-label="Acciones">
+      <button id="b-guia" class="boton" type="button" aria-pressed="false">Guíame</button>
+      <button id="b-resumen" class="boton" type="button" aria-haspopup="dialog">Resumen</button>
+      <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es">Conocer</button>
+      <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto">Ponte a prueba</button>
+    </nav>
+  </section>
+
+  <section id="prueba" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="prueba-titulo">
+    <div class="cajon-panel prueba-panel">
+      <h2 id="prueba-titulo">Ponte a prueba</h2>
+      <div id="prueba-cuerpo" class="prueba-cuerpo" aria-live="polite"></div>
+      <button id="prueba-cerrar" class="cerrar" type="button" aria-label="Cerrar Ponte a prueba">×</button>
+    </div>
+  </section>
+  <p id="reto-reloj" class="reto-reloj" hidden role="timer" aria-live="off">Reto · 1:30</p>
+
+  <section id="resumen" class="cajon" hidden role="dialog" aria-modal="true" aria-labelledby="resumen-titulo">
+    <div class="cajon-panel">
+      <h2 id="resumen-titulo">Resumen de la sesión</h2>
+      <dl id="resumen-lista" class="resumen-lista"></dl>
+      <p class="cajon-nota">Se guarda solo en este dispositivo, sin nombre ni datos personales.</p>
+      <div class="prueba-botones">
+        <button id="resumen-nueva" class="boton" type="button">Nueva sesión (borrar)</button>
+        <button id="resumen-ok" class="boton principal" type="button">Cerrar</button>
+      </div>
+      <button id="resumen-cerrar" class="cerrar" type="button" aria-label="Cerrar el resumen">×</button>
+    </div>
+  </section>
+
+  <button id="b-sonido" class="sonido-btn" type="button" aria-label="Activar sonido" data-activo="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bocina" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="raya" d="M3.5 3.5l17 17" /></svg>
+  </button>
+
+</main>
+<script>
+  if (location.protocol === "file:") {
+    var t = document.querySelector(".portada-texto"), aviso = document.createElement("p");
+    aviso.className = "aviso-archivo";
+    aviso.setAttribute("role", "alert");
+    aviso.textContent = "Así abierta, el navegador no deja cargar el mechero en 3D. Ábrelo con un servidor local (como la copia para USB del microscopio).";
+    t.appendChild(aviso);
+    document.getElementById("empezar").hidden = true;
+  }
+</script>
+<script type="module" src="mechero.js"></script>
+</body>
+</html>

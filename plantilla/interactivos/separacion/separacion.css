@@ -1,0 +1,45 @@
+/* separación de mezclas: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
+.ficha::before { content: "En la mesa"; }
+.barra { right: 64px; }
+
+/* portada: la pregunta de ciencia y los procesos del programa (lección 7) */
+.portada .pregunta { font-weight: 700; }
+.sep-procesos { margin: 6px 0 10px; font: 13px/1.4 var(--ui); color: var(--tinta-2); }
+.sep-procesos summary { cursor: pointer; font-weight: 600; color: var(--anil); }
+.sep-procesos p { margin: 6px 0 0; }
+.sep-procesos .nota { font-size: 12px; color: var(--tinta-3); }
+
+/* «Controles alternativos» (derecha), debajo de las vistas */
+.m-alternativos { position: absolute; top: calc(var(--arriba) + 178px); right: 10px; z-index: 4; color: var(--tinta); }
+.m-alternativos summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 36px;
+  padding: 6px 14px; border-radius: 999px; font: 600 13px var(--ui); background: var(--papel); border: 1px solid var(--linea);
+  color: var(--tinta-2); box-shadow: var(--sombra); }
+.m-alternativos[open] .mandos { position: absolute; top: calc(100% + 6px); right: 0; left: auto; bottom: auto; transform: none;
+  width: min(78vw, 300px); max-height: 56vh; overflow: auto; background: var(--papel); border-color: var(--linea); box-shadow: var(--sombra); }
+.m-alternativos .boton { width: 100%; }
+.m-alternativos .boton:disabled { opacity: .45; }
+.m-pesa { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px; border-radius: 14px;
+  background: var(--papel); border: 1px solid var(--linea); color: var(--tinta); }
+.m-pesa button { width: 44px; height: 40px; border: 0; border-radius: 10px; background: var(--anil-suave); color: var(--anil); font: 700 18px var(--ui); cursor: pointer; }
+.m-pesa span { text-align: center; font: 700 12px/1.2 var(--ui); }
+.escena.enfoque .m-alternativos { display: none; }
+
+/* los tres brazos de la balanza: lo que marca cada pesa (abajo a la izquierda, en la fila de «Controles alternativos») */
+.brazos { position: absolute; left: 10px; bottom: calc(var(--abajo) + 86px); z-index: 4; margin: 0; padding: 6px 12px; border-radius: 12px;
+  background: var(--papel); border: 1px solid var(--linea); box-shadow: var(--sombra); color: var(--tinta); font: 600 14px var(--ui);
+  font-variant-numeric: tabular-nums; pointer-events: none; max-width: calc(100% - 196px); }
+.brazos span { color: var(--tinta-3); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.brazos b { color: var(--anil); }
+.brazos i { display: block; font: 500 12px var(--ui); color: var(--tinta-2); }
+.brazos.tiembla i { color: var(--coral); }
+
+/* consecuencia de un error grave (cápsula rota): la escena se apaga un momento */
+.escena.rota::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  box-shadow: inset 0 0 70px 20px rgba(160, 40, 40, .45); animation: rota 1.2s ease-out forwards; }
+@keyframes rota { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .escena.rota::after { animation-duration: .01s; } }
+
+/* con Guíame abierto la tarjeta del paso ocupa ese lugar: la fila baja junto a los botones y su panel abre hacia arriba */
+.escena:has(#pasos:not([hidden])) .m-alternativos { top: auto; bottom: calc(var(--abajo) + 86px); }
+.escena:has(#pasos:not([hidden])) .m-alternativos[open] .mandos { top: auto; bottom: calc(100% + 6px); max-height: 52vh; overflow: auto; }
+.escena:has(#pasos:not([hidden])):has(#ficha:not([hidden])) .m-alternativos { display: none; }

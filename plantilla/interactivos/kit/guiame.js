@@ -1,7 +1,7 @@
 // Kit · «Guíame» (docs/estandar-instrumentos.md §3 y §4): pasos numerados que se marcan solos al cumplirse, en orden;
 // la guía (contorno + flecha) apunta al control del paso actual. Nació en el microscopio.
 //
-// Cada paso: { titulo, corto?, texto, control (id o función del estado), sentido?(s), hecho(s), acciones?: [[texto, f]],
+// Cada paso: { titulo, corto?, texto (o texto(s): cambia con el estado, p. ej. no pedir lo ya hecho), control (id o función del estado), sentido?(s), hecho(s), acciones?: [[texto, f]],
 // pide?: { variable, unidad, etiqueta, opciones? } } (los de leerDatos ya traen todo menos acciones).
 // Si la página da `responder`, un paso con `pide` muestra un campo para escribir el número (respuesta.js); al responder
 // se llama responder(variable, valor, paso): la página pone el valor en su estado y devuelve true, o un texto si no lo
@@ -11,6 +11,7 @@
 import { campoRespuesta } from "./respuesta.js";
 
 const $ = (id) => document.getElementById(id);
+export const textoDe = (p, s) => (typeof p?.texto === "function" ? p.texto(s) : p?.texto ?? "");
 
 // pasos · sesion (evidencia.js) · listo: texto al terminar · alListo(): se llama mientras está terminada (el instrumento
 // decide cuándo cerrar la caja)
@@ -31,7 +32,7 @@ export function crearGuiame({ pasos, sesion, listo, alListo, alCambiarPaso, resp
     const n = Math.min(G.paso + 1, pasos.length), fin = G.paso >= pasos.length;
     $("paso-num").textContent = fin ? "¡Listo!" : `Paso ${n} de ${pasos.length}`;
     if (fin) alListo?.();                     // en cada evaluación: el instrumento decide (p. ej. un solo temporizador)
-    $("paso-texto").textContent = fin ? listo : pasos[G.paso].texto;
+    $("paso-texto").textContent = fin ? listo : textoDe(pasos[G.paso], s);
     const p = fin ? null : pasos[G.paso], acc = p?.acciones, caja = $("paso-acciones");
     if (caja.dataset.paso !== String(fin ? -1 : G.paso)) {          // botones y campo del paso: solo al cambiar de paso
       caja.dataset.paso = String(fin ? -1 : G.paso);
@@ -54,7 +55,7 @@ export function crearGuiame({ pasos, sesion, listo, alListo, alCambiarPaso, resp
   function actual(s) {
     const p = pasos[G.paso];
     if (!p) return null;
-    return { paso: p, n: G.paso + 1, de: pasos.length, control: typeof p.control === "function" ? p.control(s) : p.control, sentido: p.sentido?.(s) ?? 0,
+    return { paso: p, n: G.paso + 1, de: pasos.length, texto: textoDe(p, s), control: typeof p.control === "function" ? p.control(s) : p.control, sentido: p.sentido?.(s) ?? 0,
       cadaCuadro: !!p.cadaCuadro };
   }
   // la lista de pasos (con su número corto en cel)

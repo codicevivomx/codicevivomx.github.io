@@ -1,0 +1,1311 @@
+// Separación de mezclas (Química 3.°, qui-3), hecha con el kit como la balanza, la probeta y el mechero. Una mesa con todo el
+// material de la práctica plantilla/datos-instrumentos/practicas/separar-mezcla.json: se pesan 10 g de sal y 10 g de arena en
+// la balanza de tres brazos, se miden 50 mL de agua en la probeta, se disuelve con el agitador, se filtra con papel (doblarlo,
+// asentarlo, mojarlo, bajar el anillo, verter contra el agitador), se evapora en la cápsula con el mechero (quemador.js de la
+// página del mechero: cerillo, llave, collarín y flamas) y se pesa la sal recuperada. Contenidos de los recipientes con
+// kit/mezcla.js (disolver, asentar, filtrar, hervir, cristalizar); líquidos que se ven con kit/liquido.js.
+// Un paso de Guíame = una acción (estándar §3); la cámara va a la pieza del paso y la flecha cae sobre ella.
+// Datos (partes, Guíame, errores, preguntas y retos): separacion.json, copia en plantilla/datos-instrumentos/.
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { crearCamara, quitarInercia } from "../kit/camara.js";
+import { crearSenal } from "../kit/senal.js";
+import { bienvenida } from "../kit/bienvenida.js";
+import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
+import { sonar, alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { cargarDatos } from "../kit/datos.js";
+import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
+import { crearGuiame } from "../kit/guiame.js";
+import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
+import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
+import { crearLiquido, crearChorro, crearGota, solidoVisible, sedimentoAlFrente } from "../kit/liquido.js";
+import { indiceSustancias, crearContenido } from "../kit/mezcla.js";
+import { instalarAvisos, reportar } from "../kit/aviso-error.js";
+import { vigilarVista3d } from "../kit/lienzo-seguro.js";
+import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
+import { crearQuemador, INICIAL as MECHERO0 } from "../mechero/quemador.js";
+instalarAvisos("separacion");
+
+const $ = (id) => document.getElementById(id);
+const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
+const suave = (k) => k * k * (3 - 2 * k);
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const CAPTURA = new URLSearchParams(location.search).get("captura");
+const MODELOS = ["balanza", "probeta", "mechero", "vaso", "agitador", "embudo", "soporte", "capsula", "tripie", "pinzas"];
+const previos = Object.fromEntries(MODELOS.map((id) => [id, fetch(`${id}.glb`).then((r) => { if (!r.ok) throw new Error(`modelo ${id}`); return r.arrayBuffer(); })]));
+const datosPrevios = cargarDatos("separacion.json");
+const sustanciasPrevias = fetch("sustancias.json").then((r) => r.json());
+const AVISO_MS = 5200, PULSO_MS = 1500, SOLO_S = 60;
+
+// ---------------------------------------------------------------- medidas (metros; x a la derecha, z hacia el alumno)
+// la balanza (balanza.json → movimientos): escalas de los brazos, fiel y platillo
+const X0 = 0.035, LARGO = 0.18, GRADOS_POR_G = 0.65, TOPE = 1.3, BRAZO_PLATILLO = 0.075;
+const PESAS = {
+  pesa_500: { nodo: "balanza_jinete_500g", v: "jinete_500", max: 500, paso: 100, muesca: true },
+  pesa_100: { nodo: "balanza_jinete_100g", v: "jinete_100", max: 100, paso: 10, muesca: true },
+  pesa_10: { nodo: "balanza_jinete_10g", v: "jinete_10", max: 10, paso: 0.05, muesca: false },
+};
+const LUGAR = {
+  balanza: V3(-0.36, 0, -0.10), frasco_sal: V3(-0.50, 0, 0.035), frasco_arena: V3(-0.42, 0, 0.035), probeta: V3(-0.33, 0, 0.10),
+  piseta: V3(-0.26, 0, 0.185), azulejo: V3(-0.17, 0, 0.19), papel_filtro: V3(-0.045, 0, 0.205), vasoA: V3(0.09, 0, 0.17),
+  soporte: V3(-0.05, 0, 0), tripie: V3(0.22, 0, -0.03), tela: V3(0.33, 0, -0.17), pinzas: V3(0.40, 0, 0.20), bote: V3(0.10, 0, -0.215), tarja: V3(-0.24, 0, -0.215),
+};
+const SOPORTE_BASE = 0.021, EMBUDO_ANILLO = 0.1122, TELA_Y = 0.2125, ANILLO0 = 0.30, ANILLO_MIN = 0.15, ANILLO_MAX = 0.40;
+const TALLO = [0.156, 0.212];                        // altura del anillo con la que el tallo queda dentro del vaso, junto a la pared
+const PAPEL_MAX = 45, CAPSULA_MAX = 80, DOS_TERCIOS = 80 * 2 / 3;   // mL (embudo.json · capsula.json)
+const CAPSULA_G = 51;                                // g, ficha Eisco CH0071C (verificar con la de la escuela)
+const RETIENE_ML = 4;                                // mL de agua que se queda en la arena mojada (verificar)
+const POTENCIA_W = 250;                              // W que llegan a la cápsula con la flama azul y el gas abierto (verificar)
+const RAPIDO = 30;                                   // el tiempo corre 30 veces más rápido al hervir y al enfriar (se dice en el paso)
+const RAPIDO_FINAL = 8, CASI_SECA = 15;              // con menos de 15 mL, solo 8 veces: el alumno alcanza a bajar la flama
+// lo que gotea el papel (embudo.json → caudal): 0.6 × raíz(altura sobre el ápice, cm) mL/s, valor ilustrativo (verificar);
+// mientras se vierte corre a tiempo real (si se vacía todo de golpe, rebasa); esperando, 4 veces más rápido (se dice en el paso)
+const TABLA_PAPEL = [[0, 0.07477], [5, 0.09906], [10, 0.10537], [20, 0.11332], [30, 0.1189], [40, 0.12334], [45, 0.1265]], ESPERA_RAPIDA = 4;
+function caudalPapel(mL) {
+  let y = TABLA_PAPEL.at(-1)[1];
+  for (let i = 1; i < TABLA_PAPEL.length; i++) { const [v0, y0] = TABLA_PAPEL[i - 1], [v1, y1] = TABLA_PAPEL[i]; if (mL <= v1) { y = y0 + (y1 - y0) * (mL - v0) / (v1 - v0); break; } }
+  return 0.6 * Math.sqrt(Math.max(0, (y - TABLA_PAPEL[0][1]) * 100));
+}
+const TABLA_VASO = [[0, 0.0026], [25, 0.01084], [50, 0.01852], [75, 0.02619], [100, 0.03387], [125, 0.04154], [150, 0.04922], [175, 0.05689], [200, 0.06457], [225, 0.07224], [250, 0.07992]];
+const TABLA_PROBETA = [[0, 0.0122], [50, 0.0122 + 50 * 0.001913], [100, 0.0122 + 100 * 0.001913]];
+const OPACIDAD_VASO = 0.14;
+
+// ---------------------------------------------------------------- estado
+const INICIAL = {
+  jinete_500: 0, jinete_100: 0, jinete_10: 0, ang: 0, vel: 0, fiel_quieto: true, agarrado: "nada",
+  en_platillo: "nada", papel_g: 0, echando: false, sal_inicial_g: 0, arena_inicial_g: 0, agua_probeta: 0, agua_mL: 0, sal_suelta_g: 0,
+  mezcla_ok: false, dobleces: 0, papel_en_embudo: false, papel_mojado: false, altura_anillo: ANILLO0, agitador: "vaso",
+  vertiendo: false, filtrado_turbio: false, filtrado_ok: false, rebaso: false, papel_roto: false, salpico: false,
+  tela: "mesa", capsula: "azulejo", pinzas: "mesa", agarre_flojo: false, masa_vacia: 0, masa_final: 0, recuperacion_resp: 0, explico: false,
+  papel_filtro: "mesa", sal_perdida_g: 0, tarja_tapada: false, mezcla_lista: false, conocer: false,
+  e_no_disolvio: false, e_rebaso: false, e_roto: false, e_salpico: false, e_turbio_evaporado: false, e_brinco: false, e_sin_tela: false,
+  e_mano: false, e_flojo: false, e_llena: false, e_caliente: false, e_solo: false, e_tarja: false,
+};
+const E = { ...MECHERO0, ...INICIAL };
+let S = {}, cA = null, cP = null, cB = null, cC = null;      // contenidos: vaso de la mezcla, papel, vaso del filtrado, cápsula
+function nuevosContenidos() {
+  const op = { ambiente: 20 };
+  // los líquidos (kit/liquido.js) guardan su contenido: se vacía el mismo objeto, no se cambia por otro
+  const nuevo = (c) => { const n = crearContenido(S, op); if (!c) return n; for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(n))) if ("value" in d && typeof d.value !== "function") c[k] = d.value; return c; };
+  cA = nuevo(cA); cP = nuevo(cP); cB = nuevo(cB); cC = nuevo(cC);
+}
+const gasF = () => E.llave / 90;
+// el agua que se queda en la arena mojada del papel (no gotea)
+// lo que ocupa el papel: el líquido y la arena (10 g de arena mojada ocupan unos 6 mL; densidad aparente 1.6 g/mL, verificar)
+const ARENA_G_ML = 1.6;
+const nivelPapel = () => (cP?.volumen || 0) + (cP?.solidos.arena || 0) / ARENA_G_ML;
+const retenido = () => (cP?.solidos.arena ? Math.min(RETIENE_ML, cP.solidos.arena * 0.4) : 0);
+function carga() {
+  if (E.en_platillo === "papel_sal" || E.en_platillo === "papel_arena") return E.papel_g;      // el papel ya está tarado
+  if (E.en_platillo === "la_capsula") return CAPSULA_G + (cC ? cC.costra() + cC.volumen : 0);
+  return 0;
+}
+function estado() {
+  const lectura = E.jinete_500 + E.jinete_100 + E.jinete_10, c = carga(), des = c - lectura;
+  const vacia = E.masa_vacia, final = E.masa_final, rec = E.sal_inicial_g > 0 ? ((final - vacia) / E.sal_inicial_g) * 100 : 0;
+  return { ...E, gas: gasF(), lectura, carga: c, desequilibrio: des, en_cero: Math.abs(des) <= 0.05,
+    tallo_toca: E.altura_anillo >= TALLO[0] && E.altura_anillo <= TALLO[1],
+    mezcla_mL: cA?.volumen || 0, papel_mL: cP?.volumen || 0, papel_nivel_mL: nivelPapel(), goteo_mL: Math.max(0, (cP?.volumen || 0) - retenido()), filtrado_mL: cB?.volumen || 0, capsula_mL: cC?.volumen || 0,
+    capsula_c: cC?.temperatura ?? 20, costra_g: cC?.costra() || 0, sal_recuperada: final - vacia, recuperacion: rec };
+}
+const pulsos = {};
+function pulso(v) { E[v] = true; clearTimeout(pulsos[v]); pulsos[v] = setTimeout(() => { E[v] = false; cambio(); }, PULSO_MS); cambio(); }
+
+// ---------------------------------------------------------------- escena
+// calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución, el suavizado, las texturas y el
+// contorno de las piezas chicas; controles, física, sonidos, Guíame y errores son iguales en las tres
+const CAL = crearCalidad({ alCambiar: (p, Q) => {
+  renderer.setPixelRatio(Q.dpr());
+  if (p.contornoMin > 0 && escena.children.length) contornosChicos(escena, p.contornoMin);
+  ajustar(); cambio();
+} });
+const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
+renderer.setPixelRatio(CAL.dpr());
+renderer.setClearColor(0x000000, 0);
+const escena = new THREE.Scene();
+const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
+const SOL = new THREE.Vector3(-0.5, 0.78, 0.55).normalize();
+let controles, CAM = null, SENAL = null, viaje = null, vistaNormal = "completa", orbitado = false, sucio = true;
+const cambio = () => { sucio = true; };
+function distPara(tam) {
+  const vfov = THREE.MathUtils.degToRad(camara.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camara.aspect);
+  return tam / Math.sin(Math.min(vfov, hfov) / 2) * (camara.aspect < 1 ? 0.72 : 1.04);
+}
+// vistas: [blanco, dirección desde el blanco, tamaño (m), tamaño en vertical]
+const VISTAS = {
+  completa: [[-0.02, 0.12, -0.01], [0.2, 0.62, 1], 0.5, 0.56],
+  balanza: [[-0.36, 0.11, -0.04], [0.12, 0.5, 1], 0.17],
+  brazos: [[-0.235, 0.125, -0.085], [0.05, 1.5, 1], 0.12, 0.15],      // desde arriba: la probeta y la piseta no tapan los brazos
+  frascos: [[-0.46, 0.09, -0.02], [0.18, 0.55, 1], 0.13, 0.14],
+  probeta: [[-0.31, 0.105, 0.13], [0.15, 0.12, 1], 0.07, 0.075],
+  vaso: [[0.09, 0.05, 0.17], [0.1, 0.55, 1], 0.07],
+  papel: [[-0.045, 0.01, 0.2], [0.05, 1, 0.7], 0.085],
+  embudo: [[-0.05, 0.21, 0.01], [0.15, 0.45, 1], 0.09],
+  filtro: [[-0.14, 0.16, 0.08], [0.1, 0.45, 1], 0.16, 0.17],
+  soporte: [[-0.04, 0.17, 0.0], [0.25, 0.3, 1], 0.16, 0.18],
+  verter: [[0.0, 0.22, 0.03], [0.2, 0.35, 1], 0.15, 0.16],
+  evaporar: [[0.1, 0.17, -0.01], [0.15, 0.45, 1], 0.2, 0.22],
+  tela: [[0.27, 0.11, -0.1], [0.15, 0.55, 1], 0.17, 0.18],
+  tripie: [[0.22, 0.15, -0.03], [0.2, 0.35, 1], 0.14],
+  capsula: [[0.22, 0.215, -0.03], [0.15, 0.7, 1], 0.075],
+  mechero: [[0.31, 0.08, -0.1], [0.3, 0.45, 1], 0.19, 0.2],
+  collarin: [[0.22, 0.06, -0.03], [0.2, 0.2, 1], 0.075],
+  llave: [[0.40, 0.08, -0.21], [0.05, 1, 0.75], 0.075, 0.08],         // desde arriba: el mango gira en el plano de la mesa
+  pinzas: [[0.3, 0.12, 0.07], [0.15, 0.5, 1], 0.2, 0.21],
+  azulejo: [[-0.13, 0.12, 0.08], [0.1, 0.5, 1], 0.2, 0.22],
+  llevar: [[0.03, 0.1, 0.08], [0.05, 0.75, 1], 0.24, 0.3],          // del tripié al azulejo: las dos cosas a la vista
+  residuos: [[0.0, 0.11, -0.09], [0.08, 0.75, 1], 0.17, 0.2],
+};
+function poseVista(n) {
+  const [t, d, tam, cel] = VISTAS[n] || VISTAS.completa, tt = V3(...t);
+  if (n === "embudo" || n === "verter") tt.y = E.altura_anillo - 0.09 + (n === "verter" ? 0.02 : 0);
+  return { p: tt.clone().addScaledVector(V3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt };
+}
+function ponerCamara(pose) { camara.position.copy(pose.p); if (controles) { controles.target.copy(pose.t); controles.update(); } camara.lookAt(pose.t); }
+function viajar(pose, dur) { if (!dur) { ponerCamara(pose); viaje = null; return; } viaje = { t0: performance.now(), dur, p0: camara.position.clone(), p1: pose.p, q0: controles.target.clone(), q1: pose.t }; }
+function irA(n, inmediato = false) {
+  ajustar(); orbitado = false; vistaNormal = n;
+  document.querySelectorAll("#vistas button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === n)));
+  viajar(poseVista(n), inmediato ? 0 : 850);
+}
+function ajustar() {
+  const el = $("lienzo"), w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight;
+  renderer.setSize(w, h, false); renderer.domElement.style.width = `${w}px`; renderer.domElement.style.height = `${h}px`;
+  camara.aspect = w / h; camara.updateProjectionMatrix(); cambio();
+}
+
+// ---------------------------------------------------------------- la mesa: modelos y piezas hechas aquí
+const partes = {}, tocables = [], realces = {}, BASE = {}, raices = {};
+let FICHAS = [], fichaActual = null, MQ = null;
+let LA = null, LP = null, LB = null, LC = null, LPR = null, chorro = null, gota = null, mesaMalla = null;
+const pz = {};                                       // piezas de la página (frascos, papel, piseta…)
+function controlDeNombre(n) {
+  if (!n) return null;
+  for (const [c, p] of Object.entries(PESAS)) if (n === p.nodo) return c;
+  if (n.startsWith("balanza")) return "balanza";
+  for (const k of ["frasco_sal", "frasco_arena", "papel_pesar", "piseta", "azulejo", "bote", "tarja"]) if (n.startsWith(k)) return k;
+  if (n.startsWith("probeta")) return "probeta";
+  if (n.startsWith("agitador")) return "agitador";
+  if (n.startsWith("papel_filtro") || n === "embudo_papel" || n === "embudo_residuo") return "papel_filtro";
+  if (n.startsWith("embudo")) return "embudo";
+  if (n === "soporte_anillo" || n === "soporte_mariposa") return "anillo";
+  if (n.startsWith("soporte")) return "soporte";
+  if (n.startsWith("vasoA")) return "vaso_mezcla";
+  if (n.startsWith("vasoB")) return "vaso_filtrado";
+  if (n.startsWith("capsula")) return "capsula";
+  if (n === "tripie_tela") return "tela";
+  if (n.startsWith("tripie")) return "tripie";
+  if (n.startsWith("pinzas")) return "pinzas";
+  if (n.startsWith("mechero_caja_cerillos") || n.startsWith("mechero_cerillo")) return "cerillo";
+  if (n.startsWith("mechero_llave")) return "gas";
+  if (n.startsWith("mechero_collarin")) return "aire";
+  if (n.startsWith("mechero_flama")) return null;
+  if (n.startsWith("mechero")) return "mechero";
+  return null;
+}
+// contorno de la guía y flecha: las piezas de cada control
+const REALCE = {
+  pesa_10: ["balanza_jinete_10g"], pesa_100: ["balanza_jinete_100g"], pesa_500: ["balanza_jinete_500g"],
+  frasco_sal: ["frasco_sal"], frasco_arena: ["frasco_arena"], papel_pesar: ["papel_pesar"], piseta: ["piseta"], probeta: ["probeta_cuerpo"],
+  agitador: ["agitador_varilla"], papel_filtro: ["papel_filtro", "embudo_papel"], embudo: ["embudo_cuerpo"], anillo: ["soporte_anillo"],
+  vaso_mezcla: ["vasoA_cuerpo"], vaso_filtrado: ["vasoB_cuerpo"], capsula: ["capsula_cuerpo"], tela: ["tripie_tela"], pinzas: ["pinzas_brazo_a", "pinzas_brazo_b"],
+  cerillo: ["mechero_caja_cerillos", "mechero_cerillo"], gas: ["mechero_llave_palanca"], aire: ["mechero_collarin"],
+};
+function nombreDe(o) { while (o) { if (o.name && partes[o.name]) return o.name; o = o.parent; } return null; }
+function parteDe(o) { while (o) { if (FICHAS.some((f) => f.nodo === o.name)) return o.name; if (o.name === "papel_filtro") return "embudo_papel"; o = o.parent; } return null; }
+const tipoDe = (o) => o.material?.userData?.tipo;
+const mat = (name, hex, tipo = "toon") => materialNPR({ name, userData: { cv_tipo: tipo, cv_hex: hex } });
+const malla = (geo, m, nombre) => { const x = new THREE.Mesh(geo, m); if (nombre) x.name = nombre; return x; };
+
+function renombrar(g, de, a) { g.traverse((o) => { if (o.name && o.name.startsWith(de)) o.name = a + o.name.slice(de.length); }); }
+function hacerPiezas() {
+  // frascos de vidrio con tapa y etiqueta, con la sal y la arena adentro; la cuchara
+  const vidrio = mat("frasco_vidrio", "DCEFF8", "vidrio");
+  const tapa = mat("frasco_tapa", "2B2D33"), etiqueta = mat("frasco_etiqueta", "FFF4D6");
+  const cont = { sal: mat("sal_m", "F4F2EC"), arena: mat("arena_m", "C79A5B") };
+  for (const id of ["sal", "arena"]) {
+    const g = new THREE.Group(); g.name = `frasco_${id}`;
+    const cuerpo = malla(new THREE.CylinderGeometry(0.026, 0.026, 0.07, 28, 1, true), vidrio, `frasco_${id}_vidrio`); cuerpo.position.y = 0.035;
+    const fondo = malla(new THREE.CylinderGeometry(0.026, 0.026, 0.003, 28), vidrio); fondo.position.y = 0.0015;
+    const dentro = malla(new THREE.CylinderGeometry(0.0235, 0.0235, 0.04, 24), cont[id], `frasco_${id}_contenido`); dentro.position.y = 0.022;
+    const cuello = malla(new THREE.CylinderGeometry(0.02, 0.026, 0.008, 24, 1, true), vidrio); cuello.position.y = 0.074;
+    const t = malla(new THREE.CylinderGeometry(0.0215, 0.0215, 0.012, 24), tapa, `frasco_${id}_tapa`); t.position.set(0.034, 0.006, 0.02);   // destapado: la tapa junto al frasco
+    const e = malla(new THREE.CylinderGeometry(0.0263, 0.0263, 0.024, 28, 1, true, -0.9, 1.8), etiqueta); e.position.y = 0.038;
+    g.add(cuerpo, fondo, dentro, cuello, t, e);
+    g.position.copy(LUGAR[`frasco_${id}`]); escena.add(g); pz[`frasco_${id}`] = g;
+  }
+  const acero = mat("cuchara_acero", "C3C4C8", "metal");
+  pz.cuchara = new THREE.Group(); pz.cuchara.name = "cuchara";
+  const mango = malla(new THREE.BoxGeometry(0.075, 0.0015, 0.006), acero); mango.position.x = 0.045;
+  const pala = malla(new THREE.SphereGeometry(0.008, 12, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), acero);
+  pz.cucharada = malla(new THREE.SphereGeometry(0.0062, 10, 6), cont.sal); pz.cucharada.position.y = -0.002; pz.cucharada.scale.y = 0.5;
+  pz.cuchara.add(mango, pala, pz.cucharada); pz.cuchara.visible = false; escena.add(pz.cuchara);
+  // papel para pesar sobre el platillo y su montoncito
+  pz.papel_pesar = new THREE.Group(); pz.papel_pesar.name = "papel_pesar";
+  const hoja = malla(new THREE.BoxGeometry(0.075, 0.0006, 0.075), mat("papel_pesar_m", "F7F5EE"), "papel_pesar_hoja");
+  pz.monton = malla(new THREE.ConeGeometry(0.018, 0.012, 20), cont.sal, "papel_pesar_monton"); pz.monton.position.y = 0.006;
+  pz.papel_pesar.add(hoja, pz.monton); pz.papel_pesar.visible = false; escena.add(pz.papel_pesar);
+  pz.matSal = cont.sal; pz.matArena = cont.arena;
+  // piseta: botella de plástico con su tapa y la boquilla doblada
+  pz.piseta = new THREE.Group(); pz.piseta.name = "piseta";
+  const plast = mat("piseta_plastico", "EAF1F5"), rojo = mat("piseta_tapa", "D9694F", "coral");
+  const bot = malla(new THREE.CylinderGeometry(0.029, 0.031, 0.1, 24), plast, "piseta_cuerpo"); bot.position.y = 0.05;
+  const hombro = malla(new THREE.CylinderGeometry(0.014, 0.029, 0.018, 24), plast); hombro.position.y = 0.109;
+  const tapaP = malla(new THREE.CylinderGeometry(0.015, 0.015, 0.014, 20), rojo, "piseta_tapa"); tapaP.position.y = 0.125;
+  const curva = new THREE.CatmullRomCurve3([V3(0, 0.13, 0), V3(0, 0.155, 0), V3(-0.012, 0.168, 0), V3(-0.045, 0.165, 0)]);
+  const boq = malla(new THREE.TubeGeometry(curva, 16, 0.0028, 8), plast, "piseta_boquilla");
+  const et = malla(new THREE.CylinderGeometry(0.0313, 0.0313, 0.03, 24, 1, true, -0.8, 1.6), mat("piseta_etiqueta", "8CC4EC")); et.position.y = 0.05;
+  pz.piseta.add(bot, hombro, tapaP, boq, et); pz.piseta.position.copy(LUGAR.piseta); escena.add(pz.piseta);
+  pz.boquilla = V3(-0.045, 0.165, 0);
+  // papel filtro: plano, a la mitad, en cuatro y abierto en cono
+  const matPapel = mat("papel_filtro_m", "F4F1EA");
+  pz.papel_filtro = new THREE.Group(); pz.papel_filtro.name = "papel_filtro";
+  const r = 0.0625;
+  const formas = [new THREE.CircleGeometry(r, 40), new THREE.CircleGeometry(r, 24, 0, Math.PI), new THREE.CircleGeometry(r, 16, 0, Math.PI / 2)];
+  pz.formasPapel = formas.map((g, i) => { const m = malla(g, matPapel, `papel_filtro_${i}`); m.rotation.x = -Math.PI / 2; m.position.y = 0.0006 + i * 0.0004; m.material.side = THREE.DoubleSide; pz.papel_filtro.add(m); return m; });
+  const cono = malla(new THREE.ConeGeometry(0.031, 0.054, 28, 1, true), matPapel, "papel_filtro_cono"); cono.rotation.x = Math.PI; cono.position.y = 0.028;
+  pz.formasPapel.push(cono); pz.papel_filtro.add(cono);
+  pz.arenaPapel = malla(new THREE.SphereGeometry(0.012, 12, 8), cont.arena, "papel_filtro_arena"); pz.arenaPapel.position.y = 0.012; pz.arenaPapel.scale.y = 0.6; pz.arenaPapel.visible = false;
+  pz.papel_filtro.add(pz.arenaPapel);
+  pz.papel_filtro.position.copy(LUGAR.papel_filtro); escena.add(pz.papel_filtro);
+  // azulejo blanco (para dejar enfriar la cápsula)
+  pz.azulejo = new THREE.Group(); pz.azulejo.name = "azulejo";
+  pz.azulejo.add(malla(new THREE.BoxGeometry(0.11, 0.006, 0.11), mat("azulejo_m", "F2F2EE"), "azulejo_cara"));
+  pz.azulejo.children[0].position.y = 0.003; pz.azulejo.position.copy(LUGAR.azulejo); escena.add(pz.azulejo);
+  // bote de basura y tarja (con su llave)
+  pz.bote = new THREE.Group(); pz.bote.name = "bote";
+  const gris = mat("bote_m", "6B7480");
+  const cb = malla(new THREE.CylinderGeometry(0.055, 0.047, 0.11, 28, 1, true), gris, "bote_cuerpo"); cb.position.y = 0.055; cb.material.side = THREE.DoubleSide;
+  const fb = malla(new THREE.CylinderGeometry(0.047, 0.047, 0.003, 24), mat("bote_fondo", "3B4048")); fb.position.y = 0.0015;
+  pz.bote.add(cb, fb); pz.bote.position.copy(LUGAR.bote); escena.add(pz.bote);
+  pz.tarja = new THREE.Group(); pz.tarja.name = "tarja";
+  const inox = mat("tarja_inox", "C3C6CC", "metal"), hondo = mat("tarja_fondo", "8E949C");
+  for (const [w, d, x, z] of [[0.17, 0.012, 0, -0.061], [0.17, 0.012, 0, 0.061], [0.012, 0.11, -0.079, 0], [0.012, 0.11, 0.079, 0]]) {
+    const b = malla(new THREE.BoxGeometry(w, 0.006, d), inox, "tarja_borde"); b.position.set(x, 0.003, z); pz.tarja.add(b);
+  }
+  const fondoT = malla(new THREE.BoxGeometry(0.146, 0.002, 0.11), hondo, "tarja_fondo"); fondoT.position.y = 0.001; pz.tarja.add(fondoT);
+  const coladera = malla(new THREE.CylinderGeometry(0.009, 0.009, 0.0025, 16), mat("tarja_coladera", "4A4D55")); coladera.position.y = 0.0022; pz.tarja.add(coladera);
+  pz.aguaTarja = malla(new THREE.BoxGeometry(0.144, 0.001, 0.108), new THREE.MeshBasicMaterial({ color: "#8CC4EC", transparent: true, opacity: 0.6 }), "tarja_agua");
+  pz.aguaTarja.position.y = 0.004; pz.aguaTarja.visible = false; pz.tarja.add(pz.aguaTarja);
+  const llaveC = new THREE.CatmullRomCurve3([V3(0, 0, -0.075), V3(0, 0.07, -0.075), V3(0, 0.085, -0.06), V3(0, 0.075, -0.035)]);
+  pz.tarja.add(malla(new THREE.TubeGeometry(llaveC, 14, 0.005, 10), inox, "tarja_llave"));
+  pz.tarja.position.copy(LUGAR.tarja); escena.add(pz.tarja);
+  // charco (cuando salpica) y pedazos de la cápsula rota
+  pz.charco = malla(new THREE.CircleGeometry(0.035, 28), new THREE.MeshBasicMaterial({ color: "#9DB7C6", transparent: true, opacity: 0.5, depthWrite: false }));
+  pz.charco.rotation.x = -Math.PI / 2; pz.charco.position.set(0.02, 0.0012, 0.06); pz.charco.visible = false; pz.charco.raycast = () => {}; escena.add(pz.charco);
+  pz.rota = new THREE.Group();
+  const porc = mat("capsula_rota", "F7F4EC");
+  for (let i = 0; i < 4; i++) { const t = malla(new THREE.CylinderGeometry(0.02, 0.024, 0.012, 5, 1, false, i * 1.4, 1.1), porc); t.position.set(Math.cos(i * 1.7) * 0.03, 0.006, Math.sin(i * 1.7) * 0.03); t.rotation.set(0.3 * i, i, 0.4); pz.rota.add(t); }
+  pz.rota.visible = false; escena.add(pz.rota);
+  // la sal que brinca al final (chispitas blancas)
+  pz.brincos = [];
+  for (let i = 0; i < 10; i++) { const b = malla(new THREE.SphereGeometry(0.0011, 6, 4), new THREE.MeshBasicMaterial({ color: "#ffffff" })); b.visible = false; b.raycast = () => {}; escena.add(b); pz.brincos.push(b); }
+  // la mesa
+  mesaMalla = malla(new THREE.BoxGeometry(1.32, 0.002, 0.64), mat("mesa_m", "C9CFD8"));
+  mesaMalla.position.set(0.02, -0.0011, -0.025); escena.add(mesaMalla);
+  for (const g of Object.values(pz)) if (g?.isObject3D && g.name) partes[g.name] = g;
+}
+
+function prepararModelos(gs) {
+  // dos vasos: el de la mezcla (vasoA) y el del filtrado (vasoB)
+  renombrar(gs.vasoA, "vaso", "vasoA"); renombrar(gs.vasoB, "vaso", "vasoB");
+  for (const [id, g] of Object.entries(gs)) { raices[id] = g; escena.add(g); g.traverse((o) => { if (o.name && !/^mesh_\d+$/.test(o.name)) partes[o.name] = o; }); }   // mesh_N se repite entre modelos
+  hacerPiezas();
+  for (const c of Object.keys(REALCE)) realces[c] = { material: materialRealce(), mallas: [] };
+  // lugares
+  raices.balanza.position.copy(LUGAR.balanza);
+  raices.probeta.position.copy(LUGAR.probeta);
+  raices.soporte.position.copy(LUGAR.soporte);
+  raices.vasoA.position.copy(LUGAR.vasoA);
+  raices.vasoB.position.set(LUGAR.soporte.x + 0.033, SOPORTE_BASE, 0); raices.vasoB.rotation.y = Math.PI;   // pico hacia la cápsula
+  raices.tripie.position.copy(LUGAR.tripie);
+  raices.mechero.position.copy(LUGAR.tripie);
+  raices.pinzas.position.copy(LUGAR.pinzas); raices.pinzas.rotation.y = Math.PI;
+  raices.capsula.position.set(LUGAR.azulejo.x, 0.006, LUGAR.azulejo.z);
+  for (const n of ["soporte_tela", "soporte_pinza", "soporte_pinza_mariposa"]) if (partes[n]) partes[n].visible = false;
+  for (const n of ["vasoB_arena", "vasoB_sal"]) if (partes[n]) partes[n].visible = false;
+  partes.embudo_papel.visible = false;
+  // materiales del kit y contornos; flamas y líquidos aparte
+  const mallas = [];
+  escena.traverse((o) => { if (o.isMesh && o !== mesaMalla && o.material?.visible !== false && !(o.material?.isMeshBasicMaterial)) mallas.push(o); });
+  for (const o of mallas) {
+    const m0 = o.material, nombre = nombreDe(o);
+    if (!m0.isShaderMaterial) o.material = materialNPR(m0);
+    const tipo = tipoDe(o);
+    if (tipo === "flama") {
+      o.material = new THREE.MeshBasicMaterial({ color: "#" + m0.userData.cv_hex, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false });
+      o.material.userData.tipo = "flama"; o.raycast = () => {}; continue;
+    }
+    if (tipo === "liquido" || /_liquido$|_menisco$|embudo_gota/.test(nombre || "")) { o.raycast = () => {}; continue; }
+    tocables.push(o);
+    if (nombre && (tipo === "toon" || tipo === "metal" || tipo === "coral")) contorno(o, /^(soporte_base|soporte_varilla|mechero_base|balanza_base|tripie)/.test(nombre) ? 0.0011 : 0.0007);
+    for (const [c, ns] of Object.entries(REALCE)) {
+      if (!ns.some((n) => { let p = o; while (p) { if (p.name === n) return true; p = p.parent; } return false; })) continue;
+      const r = contorno(o, 0.0017, realces[c].material); r.visible = false; r.renderOrder = 2; r.userData.nodo = nombre; realces[c].mallas.push(r);
+      for (let p = o; p; p = p.parent) if (p.name === "embudo_papel") r.userData.enEmbudo = true;   // el papel (y su residuo) ya en el embudo
+    }
+  }
+  // vasos más claros (el vidrio del kit, encimado, se veía lechoso; como en el termómetro y la probeta)
+  for (const id of ["vasoA", "vasoB"]) partes[`${id}_cuerpo`].traverse((o) => {
+    if (!o.isMesh || !o.material?.uniforms?.uOpacidad || tipoDe(o) !== "vidrio" || o.userData.claro) return;
+    const m = o.material.clone(); m.uniforms = { ...o.material.uniforms, uOpacidad: { value: OPACIDAD_VASO } }; m.userData = { ...o.material.userData };
+    o.material = m; o.userData.claro = true;
+  });
+  for (const n of Object.keys(partes)) BASE[n] = { p: partes[n].position.clone(), q: partes[n].quaternion.clone() };
+  // zonas de toque invisibles para lo chico (las pesas, el anillo, el agitador, el cerillo, la llave, el collarín, las pinzas)
+  const inv = new THREE.MeshBasicMaterial({ visible: false });
+  const zona = (padre, geo, nombre, pos = [0, 0, 0]) => { const z = new THREE.Mesh(geo, inv); z.position.set(...pos); z.userData.nombre = nombre; padre.add(z); tocables.push(z); return z; };
+  for (const p of Object.values(PESAS)) zona(partes[p.nodo], new THREE.SphereGeometry(0.011, 10, 8), p.nodo);
+  zona(partes.soporte_anillo, new THREE.TorusGeometry(0.035, 0.009, 6, 20), "soporte_anillo", [0, 0, 0.11]).rotation.x = Math.PI / 2;
+  zona(partes.agitador_varilla, new THREE.CylinderGeometry(0.008, 0.008, 0.2, 8), "agitador_varilla", [0, 0.1, 0]);
+  zona(partes.mechero_llave_palanca, new THREE.SphereGeometry(0.028, 10, 8), "mechero_llave_palanca");
+  zona(partes.mechero_collarin, new THREE.CylinderGeometry(0.016, 0.016, 0.03, 12), "mechero_collarin", [0, 0.01, 0]);
+  zona(partes.mechero_cerillo, new THREE.SphereGeometry(0.016, 10, 8), "mechero_cerillo", [0.018, 0, 0]);
+  zona(partes.pinzas_brazo_a, new THREE.BoxGeometry(0.2, 0.02, 0.05), "pinzas_brazo_a", [-0.04, 0.005, 0]);
+  zona(pz.papel_filtro, new THREE.CylinderGeometry(0.06, 0.06, 0.01, 16), "papel_filtro", [0, 0.005, 0]);
+  zona(pz.papel_pesar, new THREE.BoxGeometry(0.075, 0.02, 0.075), "papel_pesar", [0, 0.01, 0]);
+  // los líquidos (kit/liquido.js) y lo sólido que se ve
+  partes.probeta_liquido.scale.y = 1.12;          // el interior del .glb mide 100 mL (como en la página de la probeta)
+  LPR = crearLiquido(partes.probeta_liquido, { tabla: TABLA_PROBETA });
+  if (partes.probeta_menisco) partes.probeta_menisco.visible = false;
+  LA = crearLiquido(partes.vasoA_liquido, { contenido: cA, tabla: TABLA_VASO });
+  LB = crearLiquido(partes.vasoB_liquido, { contenido: cB, tabla: TABLA_VASO });
+  LP = crearLiquido(partes.embudo_liquido, { contenido: cP });
+  LC = crearLiquido(partes.capsula_liquido, { contenido: cC });
+  for (const n of ["vasoA_arena", "vasoB_arena"]) sedimentoAlFrente(partes[n]);
+  chorro = crearChorro(escena);
+  gota = crearGota(partes.embudo_gota, { hasta: -0.05, ritmo: () => (cP && cP.volumen > RETIENE_ML * (cP.solidos.arena ? 1 : 0) + 0.25 ? limitar(0.9 - cP.volumen * 0.02, 0.12, 0.9) : null), alLlegar: () => sonar.gota?.(0.7) });
+  pz.matCostra = partes.capsula_sal.children[0]?.material || partes.capsula_sal.material;
+  MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => !E.conocer && !REC.activo });
+  for (const n of ["mechero_flama_azul", "mechero_flama_cono", "mechero_flama_amarilla"]) partes[n].visible = false;
+  colocarTodo();
+}
+
+// ---------------------------------------------------------------- dónde va cada cosa (cada cuadro)
+const pPlat = V3();
+function centroPlatillo() { return partes.balanza_platillo.getWorldPosition(pPlat); }
+function tipEmbudo() { return V3(LUGAR.soporte.x, E.altura_anillo - EMBUDO_ANILLO, 0); }
+// agitador de guía: de la orilla del papel (punta) hacia arriba, a la derecha; el pico del vaso se apoya en él
+const DIR_GUIA = V3(0.45, 1, 0).normalize();
+function puntaGuia() { const t = tipEmbudo(); return V3(t.x + 0.011, t.y + 0.095, 0.004); }
+let poseA = { k: 0, giro: 0 }, poseB = { k: 0, giro: 0 }, poseProbeta = { k: 0 }, arrastre = null, papelVuela = null;
+function colocarTodo(dt = 0) {
+  // balanza: brazo, platillo y pesas
+  const a = THREE.MathUtils.degToRad(E.ang);
+  partes.balanza_brazo.rotation.z = a;
+  partes.balanza_soporte_platillo.position.y = BASE.balanza_soporte_platillo.p.y - BRAZO_PLATILLO * Math.sin(a);
+  for (const p of Object.values(PESAS)) {
+    const n = partes[p.nodo], g = E[p.v];
+    n.position.x = X0 + LARGO * (g / p.max);
+    const fr = (g / p.paso) % 1, fuera = p.muesca && Math.min(fr, 1 - fr) > 1e-6;
+    n.position.y = BASE[p.nodo].p.y + (fuera ? 0.0013 : 0);
+  }
+  raices.balanza.updateMatrixWorld(true);
+  const c = centroPlatillo();
+  pz.papel_pesar.visible = E.en_platillo === "papel_sal" || E.en_platillo === "papel_arena";
+  pz.papel_pesar.position.set(c.x, c.y + 0.0004, c.z);
+  const k = Math.cbrt(Math.max(0, E.papel_g) / 10);
+  pz.monton.visible = E.papel_g > 0.01; pz.monton.scale.setScalar(Math.max(0.05, k));
+  pz.monton.material = E.en_platillo === "papel_arena" ? pz.matArena : pz.matSal;
+  // soporte: anillo, embudo y papel
+  partes.soporte_anillo.position.y = E.altura_anillo;
+  const t = tipEmbudo();
+  raices.embudo.position.copy(t);
+  partes.embudo_papel.visible = E.papel_en_embudo && E.papel_filtro === "embudo" && !papelVuela && arrastre?.control !== "papel_filtro";
+  // papel filtro en la mesa (plano, doblado, cono), volando o en el bote / la tarja
+  pz.formasPapel.forEach((m, i) => { m.visible = i === Math.min(3, E.dobleces); });
+  pz.papel_filtro.visible = !E.papel_en_embudo || E.papel_filtro !== "embudo" || !!papelVuela || arrastre?.control === "papel_filtro";
+  if (E.papel_filtro === "mesa" && !E.papel_en_embudo) pz.papel_filtro.position.copy(LUGAR.papel_filtro);
+  if (E.papel_filtro === "bote") pz.papel_filtro.position.set(LUGAR.bote.x, 0.012, LUGAR.bote.z);
+  if (E.papel_filtro === "tarja") pz.papel_filtro.position.set(LUGAR.tarja.x, 0.004, LUGAR.tarja.z);
+  pz.arenaPapel.visible = (cP?.solidos.arena || 0) > 0.05 && E.papel_filtro !== "mesa";
+  pz.aguaTarja.visible = E.tarja_tapada;
+  // residuo en el papel del embudo
+  const ar = cP?.solidos.arena || 0;
+  solidoVisible(partes.embudo_residuo, E.papel_en_embudo && E.papel_filtro === "embudo" ? Math.cbrt(ar / 10) : 0, "uniforme");
+  // vaso de la mezcla: en su lugar o vertiendo (gira alrededor de su pico, apoyado en el agitador de guía)
+  const casaA = LUGAR.vasoA, picoL = V3(-0.0449, 0.0895, 0);
+  if (poseA.k > 0) {
+    const pg = puntaGuia().addScaledVector(DIR_GUIA, 0.1).add(V3(0.004, 0, 0));
+    const q = new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), poseA.giro);
+    const pos = pg.clone().sub(picoL.clone().applyQuaternion(q));
+    raices.vasoA.position.lerpVectors(casaA, pos, suave(poseA.k)); raices.vasoA.quaternion.slerpQuaternions(new THREE.Quaternion(), q, suave(poseA.k));
+  } else { raices.vasoA.position.copy(casaA); raices.vasoA.quaternion.identity(); }
+  // vaso del filtrado: bajo el embudo o vertiendo en la cápsula
+  const casaB = V3(LUGAR.soporte.x + 0.033, SOPORTE_BASE, 0), qB0 = new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), Math.PI);
+  if (poseB.k > 0) {
+    const cp = partes.capsula_cuerpo.getWorldPosition(V3()), picoB = V3(0.0449, 0.0895, 0);
+    const q = new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), -poseB.giro);
+    const meta = V3(cp.x - 0.012, cp.y + 0.05, cp.z).sub(picoB.clone().applyQuaternion(q));
+    const kk = suave(poseB.k), arco = Math.sin(kk * Math.PI) * 0.09;
+    raices.vasoB.position.lerpVectors(casaB, meta, kk); raices.vasoB.position.y += arco;
+    raices.vasoB.quaternion.slerpQuaternions(qB0, q, kk);
+  } else { raices.vasoB.position.copy(casaB); raices.vasoB.quaternion.copy(qB0); }
+  // probeta: en su lugar o vertiendo en el vaso de la mezcla
+  if (poseProbeta.k > 0) {
+    const kk = suave(Math.min(1, poseProbeta.k * 1.6)), g = suave(limitar(poseProbeta.k * 1.6 - 0.6, 0, 1)) * 2.0;
+    const meta = V3(casaA.x + 0.07, 0.11, casaA.z);
+    raices.probeta.position.lerpVectors(LUGAR.probeta, meta, kk);
+    raices.probeta.quaternion.setFromAxisAngle(V3(0, 0, 1), g);
+  } else { raices.probeta.position.copy(LUGAR.probeta); raices.probeta.quaternion.identity(); }
+  // agitador: dentro del vaso (inclinado) o de guía
+  const ag = raices.agitador;
+  if (E.agitador === "guia" && E.papel_en_embudo) {
+    const p = puntaGuia(); ag.position.copy(p); ag.quaternion.setFromUnitVectors(V3(0, 1, 0), DIR_GUIA);
+  } else {
+    raices.vasoA.updateMatrixWorld(true);
+    const giroA = performance.now() / 160, r = E.revolviendo ? 0.012 : 0.008;
+    const base = V3(Math.cos(E.revolviendo ? giroA : 0.6) * r - 0.004, 0.004, Math.sin(E.revolviendo ? giroA : 0.6) * r).applyMatrix4(raices.vasoA.matrixWorld);
+    ag.position.copy(base); ag.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(0.3, 1, -0.12).normalize()).premultiply(raices.vasoA.quaternion);
+  }
+  // cápsula: azulejo, platillo, tripié, en las pinzas o rota
+  const cap = raices.capsula;
+  cap.visible = E.capsula !== "rota"; pz.rota.visible = E.capsula === "rota";
+  if (E.capsula === "azulejo") cap.position.set(LUGAR.azulejo.x, 0.006, LUGAR.azulejo.z);
+  else if (E.capsula === "platillo") cap.position.set(c.x, c.y + 0.0005, c.z);
+  else if (E.capsula === "tripie") cap.position.set(LUGAR.tripie.x, TELA_Y, LUGAR.tripie.z);
+  else if (E.capsula === "ladeada") { cap.position.set(LUGAR.tripie.x + 0.01, 0.2, LUGAR.tripie.z); }
+  cap.rotation.z = E.capsula === "ladeada" ? 0.45 : 0;
+  if (E.capsula === "pinzas" && arrastre?.punto) cap.position.copy(arrastre.punto);
+  // la tela: en la mesa o sobre el tripié
+  const tela = partes.tripie_tela;
+  if (E.tela === "tripie") tela.position.copy(BASE.tripie_tela.p);
+  else tela.position.set(LUGAR.tela.x - LUGAR.tripie.x, 0.0011, LUGAR.tela.z - LUGAR.tripie.z);
+  // pinzas: en la mesa, siguiendo al dedo o tomando la cápsula del borde
+  const pin = raices.pinzas;
+  if (E.pinzas === "en_capsula") {
+    const cp = cap.position, dir = V3(1, 0, 0.6).normalize();
+    pin.position.set(cp.x + dir.x * (0.04 + 0.085), cp.y + 0.032, cp.z + dir.z * (0.04 + 0.085));
+    pin.rotation.set(0, Math.atan2(dir.z, -dir.x) + Math.PI, -0.12);
+  } else if (arrastre?.control === "pinzas" && arrastre.punto) { pin.position.copy(arrastre.punto).add(V3(0.085, 0, 0)); pin.rotation.set(0, Math.PI, 0); }
+  else { pin.position.copy(LUGAR.pinzas); pin.rotation.set(0, Math.PI, 0); }
+  // contenidos
+  const suelta = E.sal_suelta_g;
+  solidoVisible(partes.vasoA_sal, suelta > 0.02 ? Math.cbrt(suelta / 10) : 0, "uniforme");
+  solidoVisible(partes.vasoA_arena, cA ? cA.sedimento() / 10 : 0, "y");
+  const turbioB = cB ? (cB.solidos.arena || 0) : 0;
+  solidoVisible(partes.vasoB_arena, turbioB > 0.02 ? Math.min(1, turbioB / 3) : 0, "y");
+  const costra = cC ? cC.costra() : 0;
+  solidoVisible(partes.capsula_sal, costra > 0.05 && (cC.volumen < 8) ? Math.cbrt(costra / 10) : 0, "uniforme");
+  if (pz.matCostra?.uniforms?.uColor) pz.matCostra.uniforms.uColor.value.set((cC?.solidos.arena || 0) > 0.05 ? "#B9915A" : "#F4F2EC");
+  LPR.volumen = E.agua_probeta;
+  for (const L of [LA, LB, LP, LC, LPR]) L?.actualizar();
+}
+
+// ---------------------------------------------------------------- avisos y errores
+let tAviso = 0;
+function aviso(t, ms = AVISO_MS) { $("aviso-texto").textContent = t; $("aviso").hidden = false; clearTimeout(tAviso); tAviso = setTimeout(limpiarAvisos, ms); cambio(); }
+function limpiarAvisos() { $("aviso").hidden = true; cambio(); }
+const YA_AVISA = new Set(["gas_antes", "tocar_caliente"]);   // quemador.js ya los avisa
+function alEntrarError(e) {
+  if (!YA_AVISA.has(e.id)) aviso(e.consecuencia, 7500);
+  if (e.id === "con_la_mano" || e.id === "agarre_flojo") { $("escena").classList.add("rota"); setTimeout(() => $("escena").classList.remove("rota"), 1300); }
+  sonar.tope(0.4); vibrar(30);
+}
+function romperCapsula(por) {
+  pulso(por);
+  E.capsula = "rota"; E.pinzas = "mesa"; arrastre = null;
+  pz.rota.position.set(raices.capsula.position.x, 0, raices.capsula.position.z);
+  if (cC) { cC.partes = {}; cC.disuelto = {}; cC.cristales = {}; cC.solidos = {}; }
+  sonar.crujido?.(); cambio();
+}
+
+// ---------------------------------------------------------------- acciones (con el dedo o con «Controles alternativos»)
+function sinNada() { return !E.conocer && !REC.activo && E.capsula !== "rota"; }
+function moverPesa(c, v, soltar = false) {
+  const p = PESAS[c];
+  let x = limitar(v, 0, p.max);
+  if (soltar) x = p.muesca ? Math.round(x / p.paso) * p.paso : Math.round(x / p.paso) * p.paso;
+  x = +x.toFixed(2);
+  if (x !== E[p.v]) { if (soltar && p.muesca) sonar.pesa?.(); E[p.v] = x; E.fiel_quieto = false; tocoAlgo(); }
+}
+function empezarEchar(cual) {
+  const papel = `papel_${cual}`;
+  if (E.en_platillo === "la_capsula") { aviso("Primero quita la cápsula del platillo."); return false; }
+  if (E.en_platillo !== "nada" && E.en_platillo !== papel) { aviso("Primero vacía en el vaso lo que ya pesaste."); return false; }
+  if (cual === "sal" && E.sal_inicial_g > 0 || cual === "arena" && E.arena_inicial_g > 0) { aviso(`La ${cual} ya está en el vaso.`); return false; }
+  if (E.en_platillo === "nada") { E.en_platillo = papel; E.papel_g = 0; }
+  E.echando = cual; tocoAlgo(); return true;
+}
+function tocarPapelPesar() {
+  if (E.en_platillo !== "papel_sal" && E.en_platillo !== "papel_arena") return;
+  const cual = E.en_platillo === "papel_sal" ? "sal" : "arena";
+  if (E.papel_g > 10.1) { E.papel_g = Math.max(0, E.papel_g - 0.15); sonar.interruptor(); aviso(`Regresaste una pizca de ${cual} al frasco.`, 2200); tocoAlgo(); return; }
+  if (E.papel_g < 9.9) { aviso(`Todavía no llega a 10 g: el fiel sigue abajo. Echa más ${cual}.`, 3200); return; }
+  // al vaso de la mezcla (vuela el papel y se vacía)
+  const g = +E.papel_g.toFixed(2);
+  papelVuela = { t0: performance.now(), cual, g };
+  if (cual === "sal") { E.sal_inicial_g = g; E.sal_suelta_g += g; }
+  else { E.arena_inicial_g = g; cA.solidos.arena = (cA.solidos.arena || 0) + g; }
+  sesion?.anotar("pesadas", { que: cual, g });
+  E.en_platillo = "nada"; E.papel_g = 0; E.fiel_quieto = false; sonar.vertido?.(); tocoAlgo();
+}
+function tocarProbeta() {
+  if (poseProbeta.k > 0) return;
+  if (E.agua_mL > 0) { aviso("El agua ya está en el vaso."); return; }
+  if (E.agua_probeta > 50.5) { E.agua_probeta = Math.max(0, E.agua_probeta - 1); sonar.gota?.(0.3); aviso("Tiraste un poco a la tarja.", 1800); tocoAlgo(); return; }
+  if (E.agua_probeta < 49.5) { aviso("Todavía no llega a 50 mL: llénala con la piseta."); return; }
+  poseProbeta = { k: 0.0001, sube: true, t0: performance.now() }; sonar.servir?.(); tocoAlgo();
+}
+function tocarAgitador() {
+  if (E.agitador === "guia") { E.agitador = "vaso"; tocoAlgo(); return; }
+  if (!E.papel_en_embudo) { aviso("Primero arma el filtro: papel doblado, en el embudo y mojado."); return; }
+  if (cA.volumen < 1) { aviso("El vaso ya está vacío."); return; }
+  E.agitador = "guia"; sonar.vidrio?.(); tocoAlgo();
+}
+function tocarPapelFiltro() {
+  if (E.papel_en_embudo) return;
+  if (E.dobleces < 3) { E.dobleces++; sonar.interruptor(); vibrar(8); tocoAlgo(); return; }
+  aviso("Ya está en cono: toca el embudo para asentarlo.", 2600);
+}
+function tocarEmbudo() {
+  if (E.papel_en_embudo) return;
+  if (E.dobleces < 3) { aviso("Primero dobla el papel filtro en cuatro y ábrelo en cono."); return; }
+  E.papel_en_embudo = true; E.papel_filtro = "embudo"; sonar.vidrio?.(); tocoAlgo();
+}
+function tocarPiseta() {
+  if (!E.papel_en_embudo) { aviso("Mantén el dedo sobre la piseta para llenar la probeta."); return; }
+  if (!E.papel_mojado) { E.papel_mojado = true; cP.agregar("agua", 2); sonar.gota?.(0.6); tocoAlgo(); return; }
+  cP.agregar("agua", 5); sonar.gota?.(0.5); aviso("Enjuagaste el papel con 5 mL de agua: también baja al vaso de abajo.", 2600); tocoAlgo();
+}
+function empezarPiseta() {
+  if (E.papel_en_embudo) return false;
+  if (E.agua_mL > 0) { aviso("El agua ya está en el vaso de la mezcla."); return false; }
+  E.echando = "agua"; tocoAlgo(); return true;
+}
+function empezarVerterA() {
+  if (cA.volumen < 0.5) { aviso("El vaso de la mezcla ya está vacío."); return false; }
+  if (!E.papel_en_embudo) { aviso("Primero arma el filtro: el papel en cono, en el embudo."); return false; }
+  E.vertiendo = "A"; tocoAlgo(); return true;
+}
+function empezarVerterB() {
+  if (cB.volumen < 0.5) { aviso("Todavía no hay filtrado en el vaso de abajo."); return false; }
+  if (E.capsula !== "tripie") { aviso("Primero pon la cápsula sobre la tela del tripié."); return false; }
+  E.vertiendo = "B"; tocoAlgo(); return true;
+}
+function tocarTela() {
+  if (E.tela === "tripie") return;
+  if (E.capsula === "tripie" || E.capsula === "ladeada") { aviso("Quita primero la cápsula."); return; }
+  E.tela = "tripie"; sonar.pinza?.(); tocoAlgo();
+}
+function tocarCapsula() {
+  if (E.capsula === "rota" || E.pinzas === "en_capsula") return;
+  if ((cC?.temperatura ?? 20) > 45) { romperCapsula("e_mano"); return; }
+  if (E.capsula === "azulejo" || E.capsula === "mesa") {
+    if (E.en_platillo !== "nada") { aviso("El platillo está ocupado: vacía primero el papel."); return; }
+    E.capsula = "platillo"; E.en_platillo = "la_capsula"; E.fiel_quieto = false; sonar.vidrio?.(); tocoAlgo(); return;
+  }
+  if (E.capsula === "platillo") {
+    E.en_platillo = "nada"; E.fiel_quieto = false;
+    if (E.tela !== "tripie") { pulso("e_sin_tela"); E.capsula = "ladeada"; setTimeout(() => { if (E.capsula === "ladeada") { E.capsula = "azulejo"; if (cC.volumen > 0) { E.sal_perdida_g += sal(cC); cC.partes = {}; cC.disuelto = {}; } cambio(); } }, 1600); tocoAlgo(); return; }
+    E.capsula = "tripie"; sonar.vidrio?.(); tocoAlgo(); return;
+  }
+  if (E.capsula === "tripie") aviso("Para moverla de la tela, tómala con las pinzas.", 2600);
+}
+function refiltrar() {
+  if (!E.filtrado_turbio) { aviso("Está transparente: no hace falta volver a filtrar.", 2400); return; }
+  // papel nuevo: la arena que pasó se queda en él; un poco de sal se va con el papel mojado
+  const perdida = Math.min(0.3, (cB.disuelto.sal || 0)); cB.disuelto.sal = (cB.disuelto.sal || 0) - perdida; E.sal_perdida_g += perdida;
+  cB.solidos = {}; cB.suspendido = 0;
+  E.filtrado_turbio = false; E.rebaso = false; E.papel_roto = false;
+  aviso("Volviste a filtrar con papel nuevo: el filtrado ya está transparente (se perdió un poco de sal en el papel mojado).", 4200); tocoAlgo();
+}
+const sal = (c) => (c.disuelto.sal || 0) + (c.cristales.sal || 0);
+function quitarSal(c, g) {
+  const t = sal(c); if (!(t > 0)) return 0;
+  const f = Math.min(1, g / t);
+  for (const k of ["disuelto", "cristales"]) if (c[k].sal) c[k].sal -= c[k].sal * f;
+  E.sal_perdida_g += t * f; return t * f;
+}
+
+// ---------------------------------------------------------------- respuestas de Guíame
+function responder(variable, v) {
+  const s = estado();
+  if (variable === "mezcla") { if (v === "Heterogénea") { E.mezcla_ok = true; tocoAlgo(); return true; } return "Fíjate en la arena del fondo: ¿se distinguen las partes a simple vista?"; }
+  if (variable === "filtrado") {
+    const bien = s.filtrado_turbio ? "Turbio" : "Transparente";
+    if (v !== bien) return "Míralo otra vez contra la luz.";
+    E.filtrado_ok = true; tocoAlgo(); return true;
+  }
+  if (variable === "masa_vacia" || variable === "masa_final") {
+    const n = +v;
+    if (!(n > 0)) return "Escribe un número.";
+    if (!s.en_cero) return "El fiel no está en la raya: todavía no es la masa.";
+    if (Math.abs(n - s.lectura) > 0.1) return "Revisa la suma: lo que marca cada pesa, en la tarjeta de los brazos.";
+    E[variable] = n; sesion?.anotar("masas", { cual: variable, g: n }); tocoAlgo(); return true;
+  }
+  if (variable === "recuperacion_resp") {
+    const n = +v, bien = s.recuperacion;
+    if (!(n > 0)) return "Escribe un número.";
+    if (Math.abs(n - bien) > 1.5) return `Revisa: (${s.masa_final.toFixed(1)} − ${s.masa_vacia.toFixed(1)}) ÷ ${s.sal_inicial_g.toFixed(1)} × 100.`;
+    E.recuperacion_resp = n; sesion?.anotar("recuperacion", { porciento: +bien.toFixed(1), turbio: E.filtrado_turbio }); tocoAlgo();
+    if (bien > 100) aviso("Pasa de 100 %: la «sal» trae arena (el filtrado estaba turbio). Ese resultado no vale.", 6000);
+    return true;
+  }
+  if (variable === "explicacion") { if (String(v).startsWith("La sal está disuelta")) { E.explico = true; tocoAlgo(); return true; } return "Piensa en el tamaño: ¿qué cabe por los poros del papel?"; }
+  return false;
+}
+
+// ---------------------------------------------------------------- Guíame, prueba y evidencia (kit)
+let L = null, GUIAME = null, RES = null, PRUEBA = null, sesion = null, ERRORES = null, guiaActual = null, tListo = 0, GUIAS_LISTAS = 0;
+function empezarDe(arr) {
+  const { nota, mezcla_lista, ...a } = arr || {};
+  Object.assign(E, { ...MECHERO0, ...INICIAL, conocer: E.conocer }, a);
+  for (const k of Object.keys(pulsos)) clearTimeout(pulsos[k]);
+  nuevosContenidos();
+  poseA = { k: 0, giro: 0 }; poseB = { k: 0, giro: 0 }; poseProbeta = { k: 0 }; arrastre = null; papelVuela = null; tQuieto = 0;
+  if (mezcla_lista) {                                // reto: la mezcla ya está hecha y disuelta
+    Object.assign(E, { sal_inicial_g: 10, arena_inicial_g: 10, agua_mL: 50, mezcla_ok: true });
+    cA.agregar("agua", 50); cA.disuelto.sal = 10; cA.solidos.arena = 10;
+  }
+  pz.charco.visible = false;
+  MQ?.reiniciar(E); sincronizarMechero();
+  ERRORES?.reiniciar();
+}
+function sincronizarMechero() { if (MQ) for (const k of Object.keys(MECHERO0)) E[k] = MQ.Q[k]; }
+function prepararKit() {
+  const contados = L.errores.filter((e) => e.f && e.cuenta).map((e) => e.id);
+  sesion = crearSesion("separacion-sesion-v1", contados);
+  ERRORES = vigilarErrores(L.errores, { sesion, alEntrar: alEntrarError });
+  const pasos = L.guiame.map((p) => ({ ...p, acciones: p.id === "revisar" ? [["Filtrar otra vez", refiltrar]] : null }));
+  GUIAME = crearGuiame({
+    pasos, sesion, responder: (variable, v) => responder(variable, v),
+    listo: "Separaste la mezcla como en el laboratorio: la arena se quedó en el papel (no se disuelve) y la sal, en la cápsula (no se evapora).",
+    alListo: () => { if (!tListo) { GUIAS_LISTAS++; tListo = setTimeout(() => { tListo = 0; if (GUIAME.G.paso >= L.guiame.length) abrirGuia(false); }, AVISO_MS); } },
+  });
+  GUIAME.llenarLista();
+  RES = crearResaltado({ partes, parteDe, parteEn, camara, lienzo: renderer.domElement, escena: $("escena"), zonaLibre,
+    titulo: () => fichaActual?.f[0] || "", activo: () => true, cambio, grosor: 0.0009 });
+  const retos = L.retos.map((r) => retoDeDatos(r, {
+    empezar: () => { if (GUIAME.G.activa) abrirGuia(false); },
+    alEmpezar: (x) => { aviso(`¡Reto! ${x.datos.texto}`); irA("filtro"); cambio(); },
+    bien: () => "¡Logrado! Así se filtra.",
+    fueraDeTiempo: "Se acabó el tiempo. Recuerda: papel en cono y mojado, tallo tocando la pared, agitador de guía y sin pasar del borde.",
+  }));
+  PRUEBA = crearPrueba({
+    preguntas: L.preguntas, retos, sesion, abrirResumen, vibrar, barajar: true, aplicar: (a) => empezarDe(a),
+    perfecto: "¡Perfecto! Ahora demuéstralo en la mesa.", repaso: "Repasa con «Conocer las partes» o sigue con el reto.",
+  });
+}
+function abrirGuia(v = true) {
+  clearTimeout(tListo); tListo = 0;
+  limpiarAvisos();
+  GUIAME.reiniciar(v);
+  $("pasos").hidden = !v;
+  $("b-guia").setAttribute("aria-pressed", String(v));
+  if (v) { empezarDe(L.arranqueGuia); $("ficha").hidden = true; $("pista").hidden = true; RES.quitar(); if (E.conocer) modoConocer(false); encuadreDe = ""; }
+  else $("pista").hidden = false;
+  cambio();
+}
+function abrirResumen(v = true) {
+  $("resumen").hidden = !v;
+  if (!v) return;
+  const d = sesion.datos();
+  const filas = filasResumen(d, L.resumenErrores, L.preguntas.length);
+  const r = (d.recuperacion || []).at(-1);
+  filas.push(["Sal recuperada (último intento)", r ? `${r.porciento} %${r.turbio ? " (turbio: no vale)" : ""}` : "—"]);
+  llenarResumen($("resumen-lista"), filas);
+  $("resumen-ok").focus();
+}
+
+// ---------------------------------------------------------------- la cámara va a la pieza del paso (estándar §3)
+const VISTA_PASO = {
+  pesa10: "brazos", sal: "frascos", vaciar_sal: "frascos", arena: "frascos", vaciar_arena: "frascos", agua: "probeta", vaciar_agua: "probeta",
+  agitar: "vaso", clasificar: "vaso", doblar: "papel", asentar: "embudo", mojar: "filtro", anillo: "soporte", guia: "verter", verter: "verter",
+  esperar: "soporte", revisar: "soporte", pesa_cero: "brazos", capsula_platillo: "azulejo", pesa100: "brazos", pesa10b: "brazos", masa1: "brazos",
+  tela: "tela", capsula_tripie: "balanza", pasar: "evaporar", cerillo: "mechero", boca: "mechero", gas: "llave", azul: "collarin", hervir: "capsula",
+  bajar: "llave", apagar: "llave", secar: "capsula", pinzas: "pinzas", azulejo: "llevar", enfriar: "azulejo", capsula_platillo2: "azulejo",
+  pesa100c: "brazos", pesa10c: "brazos", masa2: "brazos", tirar: "residuos",
+};
+let encuadreDe = "";
+function encuadrarPaso() {
+  const id = guiaActual?.id || "", clave = guiaActual ? `${GUIAME.G.paso}:${id}` : "";
+  if (clave === encuadreDe) return;
+  encuadreDe = clave;
+  if (!id || REC.activo || !VISTA_PASO[id]) return;
+  irA(VISTA_PASO[id]);
+}
+function mallasFlecha(c) {
+  const ms = realces[c]?.mallas || [];
+  if (c === "papel_filtro") return ms.filter((m) => (E.papel_en_embudo && E.papel_filtro === "embudo" ? !!m.userData.enEmbudo : !m.userData.enEmbudo));
+  return ms;
+}
+
+// ---------------------------------------------------------------- Conocer y recorrido
+function ficha(n, f = FICHAS.find((x) => x.nodo === n)) {
+  if (!f) return;
+  fichaActual = f; llenarFicha(f.f); $("pista").hidden = true; RES.seleccionar(f.nodo); $("etiqueta").textContent = f.f[0];
+}
+function modoConocer(v = !E.conocer) {
+  E.conocer = v;
+  $("b-conocer").setAttribute("aria-pressed", String(v));
+  $("conocer-banda").hidden = !v;
+  $("pista").hidden = v || GUIAME?.G.activa;
+  if (!v) { salirRecorrido(false); $("ficha").hidden = true; RES?.quitar(); fichaActual = null; }
+  cambio();
+}
+const REC = { activo: false, i: 0 };
+function irParte(i) {
+  REC.i = limitar(i, 0, FICHAS.length - 1);
+  const f = FICHAS[REC.i];
+  ficha(f.nodo, f);
+  $("rec-num").textContent = `${REC.i + 1} de ${FICHAS.length}`;
+  $("rec-ant").disabled = REC.i === 0; $("rec-sig").disabled = REC.i === FICHAS.length - 1;
+  const caja = RES.caja(), c = caja.getCenter(V3()), tam = Math.min(0.2, Math.max(0.03, caja.getSize(V3()).length()));
+  orbitado = false;
+  viajar({ p: c.clone().addScaledVector(V3(0.3, 0.5, 1.1).normalize(), Math.max(distPara(tam * 0.55) * 1.35, 0.14)), t: c }, 900);
+}
+function abrirRecorrido() {
+  if (!E.conocer) modoConocer(true);
+  REC.activo = true; $("conocer-banda").hidden = true; $("recorrido").hidden = false; $("escena").classList.add("enfoque");
+  irParte(0);
+}
+function salirRecorrido(volver = true) {
+  if (!REC.activo) return;
+  REC.activo = false; $("recorrido").hidden = true; $("escena").classList.remove("enfoque");
+  $("conocer-banda").hidden = !E.conocer; $("ficha").hidden = true; RES.quitar();
+  if (volver) irA("completa");
+}
+function zonaLibre() {
+  const r = renderer.domElement.getBoundingClientRect();
+  let arriba = 0;
+  for (const el of [$("vistas"), document.querySelector(".barra"), $("b-sonido")]) {
+    const b = el.getBoundingClientRect();
+    if (b.height && b.bottom < r.top + r.height * 0.6) arriba = Math.max(arriba, b.bottom - r.top + 8);
+  }
+  const zc = document.querySelector(".zona-conocer").getBoundingClientRect();
+  const abajo = zc.left > r.left + r.width / 2 || zc.height === 0 ? r.height : Math.min(r.height, zc.top - r.top - 8);
+  return { r, arriba: arriba > r.height * 0.6 ? 0 : arriba, abajo: Math.max(abajo, arriba + 60) };
+}
+
+// ---------------------------------------------------------------- toques en el 3D
+const rc = new THREE.Raycaster(), pt = new THREE.Vector2();
+function rayo(ev) { const r = renderer.domElement.getBoundingClientRect(); pt.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); rc.setFromCamera(pt, camara); }
+function parteEn(ev) { rayo(ev); const h = rc.intersectObjects(tocables, false).find((x) => x.object.visible !== false && visibleArriba(x.object)); return h ? parteDe(h.object) : null; }
+const visibleArriba = (o) => { for (let p = o; p; p = p.parent) if (p.visible === false) return false; return true; };
+// el vidrio deja pasar el dedo hacia lo que está justo detrás (el agitador dentro del vaso, el tallo del embudo)
+const ATRAVIESA = new Set(["agitador", "embudo", "papel_filtro"]);
+function bajoElDedo(ev) {
+  rayo(ev);
+  const hs = rc.intersectObjects(tocables, false).filter((h) => visibleArriba(h.object));
+  if (!hs.length) return null;
+  let h = hs[0];
+  // solo hacia lo que va dentro del vidrio (el agitador, el tallo del embudo, el papel): no a la pieza de atrás
+  if (tipoDe(h.object) === "vidrio") { const otro = hs.find((x) => tipoDe(x.object) !== "vidrio" && x.distance - h.distance < 0.05 && ATRAVIESA.has(controlDeNombre(x.object.userData.nombre || nombreDe(x.object)))); if (otro) h = otro; }
+  // la zona del anillo es más gruesa que el anillo: si el papel del embudo está justo ahí, gana el papel
+  const ctl = (x) => controlDeNombre(x.object.userData.nombre || nombreDe(x.object));
+  // empate de planos: la tela en la mesa queda casi en el mismo plano que otra malla sin control; gana la que tiene control
+  if (!ctl(h)) { const t = hs.find((x) => ctl(x) && x.distance - h.distance < 0.004); if (t) h = t; }
+  if (ctl(h) === "anillo") { const p = hs.find((x) => ctl(x) === "papel_filtro" && x.distance - h.distance < 0.03); if (p) h = p; }
+  const nombre = h.object.userData.nombre || nombreDe(h.object), control = controlDeNombre(nombre);
+  return control ? { control, nombre, punto: h.point } : null;
+}
+function aPantalla(v) { const r = renderer.domElement.getBoundingClientRect(), q = v.clone().project(camara); return { x: r.left + (q.x + 1) / 2 * r.width, y: r.top + (1 - q.y) / 2 * r.height }; }
+let tQuieto = 0;
+function tocoAlgo() { tQuieto = 0; cambio(); }
+// la escala de una pesa en pantalla: el arrastre se mide a lo largo de esa línea, desde cualquier ángulo
+function ejeDePesa(c) {
+  const n = partes[PESAS[c].nodo], b = partes.balanza_brazo;
+  b.updateMatrixWorld(true);
+  const a = aPantalla(V3(X0, n.position.y, n.position.z).applyMatrix4(b.matrixWorld)), z = aPantalla(V3(X0 + LARGO, n.position.y, n.position.z).applyMatrix4(b.matrixWorld));
+  const dx = z.x - a.x, dy = z.y - a.y, l2 = dx * dx + dy * dy || 1;
+  return { ux: dx / l2, uy: dy / l2 };
+}
+const planoArr = new THREE.Plane(), pArr = V3();
+function puntoEnPlano(ev, y) { rayo(ev); planoArr.set(V3(0, 1, 0), -y); return rc.ray.intersectPlane(planoArr, pArr) ? pArr.clone() : null; }
+function mPorPxVertical(p) { const a = aPantalla(p), b = aPantalla(p.clone().add(V3(0, 0.05, 0))); return 0.05 / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)); }
+function cercaDe(ev, mundo, px) { const p = aPantalla(mundo); return Math.hypot(ev.clientX - p.x, ev.clientY - p.y) <= px; }
+function bordeCapsula() {           // el punto del borde de la cápsula más cercano a las pinzas (de frente a la derecha)
+  const c = raices.capsula.position; return V3(c.x + 0.034, c.y + 0.03, c.z + 0.02);
+}
+let gesto = null, ULTIMO = null;          // ULTIMO: el último gesto soltado (para las pruebas)
+function conectarToques() {
+  const el = renderer.domElement;
+  el.addEventListener("pointerdown", (ev) => {
+    // un gesto que se quedó sin su «pointerup» (el navegador lo perdió) no debe bloquear los toques: se olvida tras 1.5 s quieto
+    if (gesto && ev.pointerId !== gesto.id && performance.now() - (gesto.tUlt || gesto.t0 || 0) > 1500) { if (gesto.mech) MQ.soltar(); gesto = null; arrastre = null; E.echando = false; E.vertiendo = false; controles.enabled = true; }
+    if (gesto) return;
+    tocoAlgo();
+    const h = E.conocer || !sinNada() ? null : bajoElDedo(ev);
+    if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, t0: performance.now() }; return; }
+    gesto = { ...h, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, movio: false, t0: performance.now(), largo: 0, lx: ev.clientX, ly: ev.clientY };
+    const c = h.control;
+    if (PESAS[c]) { gesto.eje = ejeDePesa(c); gesto.val = E[PESAS[c].v]; E.agarrado = c; }
+    if (c === "frasco_sal" || c === "frasco_arena") gesto.sost = empezarEchar(c.slice(7));
+    if (c === "piseta") gesto.sost = empezarPiseta();
+    if (c === "vaso_mezcla") gesto.sost = empezarVerterA();
+    if (c === "vaso_filtrado") gesto.sost = empezarVerterB();
+    if (c === "anillo") { gesto.h0 = E.altura_anillo; gesto.mpp = mPorPxVertical(partes.soporte_anillo.getWorldPosition(V3())); }
+    if (c === "capsula" && E.pinzas === "en_capsula") { gesto.lleva = true; if (E.agarre_flojo) { romperCapsula("e_flojo"); gesto = null; return; } }
+    if (c === "gas" || c === "aire" || (c === "cerillo" && E.cerillo !== "guardado")) gesto.mech = MQ.empezar(c, ev);
+    controles.enabled = false;
+    try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ }
+    cambio();
+  });
+  el.addEventListener("pointermove", (ev) => {
+    if (!gesto || ev.pointerId !== gesto.id) return;
+    gesto.tUlt = performance.now();
+    if (gesto.conocer) return;
+    if (!gesto.movio && Math.hypot(ev.clientX - gesto.x0, ev.clientY - gesto.y0) > 6) gesto.movio = true;
+    if (!gesto.movio) return;
+    const c = gesto.control, dx = ev.clientX - gesto.lx, dy = ev.clientY - gesto.ly;
+    gesto.lx = ev.clientX; gesto.ly = ev.clientY; gesto.largo += Math.hypot(dx, dy);
+    if (PESAS[c]) { gesto.val += (dx * gesto.eje.ux + dy * gesto.eje.uy) * PESAS[c].max; moverPesa(c, gesto.val); }
+    else if (c === "agitador") {
+      if (E.agitador === "vaso") agitar(Math.hypot(dx, dy));
+      else if (E.agitador === "guia" && ev.clientY - gesto.y0 > 28 && !E.papel_roto) { E.papel_roto = true; pulso("e_roto"); E.filtrado_turbio = E.filtrado_turbio || cB.volumen > 0; }
+    } else if (c === "anillo") {
+      E.altura_anillo = limitar(gesto.h0 - (ev.clientY - gesto.y0) * gesto.mpp, ANILLO_MIN, ANILLO_MAX); tocoAlgo();
+    } else if (c === "papel_filtro" && E.papel_en_embudo && cA.volumen < 1 && cP.volumen <= retenido() + 0.5) {
+      const p = puntoEnPlano(ev, 0.03); if (p) { arrastre = { control: c, punto: p }; pz.papel_filtro.position.copy(p); E.dobleces = 3; }
+      tocoAlgo();
+    } else if (c === "pinzas" && E.pinzas === "mesa") {
+      const y = E.capsula === "tripie" ? TELA_Y + 0.03 : 0.035, p = puntoEnPlano(ev, y);
+      if (p) arrastre = { control: c, punto: p }; tocoAlgo();
+    } else if (gesto.lleva) {
+      const p = puntoEnPlano(ev, 0.08); if (p) { arrastre = { control: "capsula", punto: p }; E.capsula = "pinzas"; }
+      tocoAlgo();
+    }
+    if (gesto.mech) { MQ.mover(ev); tocoAlgo(); }
+  });
+  const soltar = (ev) => {
+    if (!gesto || ev.pointerId !== gesto.id) return;
+    const g = gesto; gesto = null; controles.enabled = true; cambio();
+    ULTIMO = { control: g.control || null, conocer: !!g.conocer, movio: !!g.movio, dx: Math.round(ev.clientX - g.x0), dy: Math.round(ev.clientY - g.y0) };
+    if (E.echando) { E.echando = false; tocoAlgo(); }
+    if (E.vertiendo) { E.vertiendo = false; tocoAlgo(); }
+    if (g.mech) MQ.soltar();
+    if (PESAS[g.control]) { moverPesa(g.control, E[PESAS[g.control].v], true); E.agarrado = "nada"; }
+    E.revolviendo = false;
+    if (g.control === "papel_filtro" && arrastre) {
+      arrastre = null;
+      if (cercaDe(ev, V3(LUGAR.bote.x, 0.08, LUGAR.bote.z), 70)) { E.papel_filtro = "bote"; E.papel_en_embudo = true; sonar.vertido?.(); }
+      else if (cercaDe(ev, V3(LUGAR.tarja.x, 0.01, LUGAR.tarja.z), 75)) { E.papel_filtro = "tarja"; E.tarja_tapada = (cP.solidos.arena || 0) > 0.1; pulso("e_tarja"); }
+      tocoAlgo(); return;
+    }
+    if (g.control === "pinzas" && arrastre) {
+      arrastre = null;
+      if (E.capsula !== "rota" && E.capsula !== "pinzas") {
+        // dónde quedaron las puntas, a la altura del borde: en el borde (r ≈ 40 mm) toman bien; dentro del tazón, flojas
+        const cp = raices.capsula.position, p = puntoEnPlano(ev, cp.y + 0.03), d = p ? Math.hypot(p.x - cp.x, p.z - cp.z) : Infinity;
+        if (d >= 0.028 && d <= 0.058) { E.pinzas = "en_capsula"; E.agarre_flojo = false; sonar.pinza?.(); }
+        else if (d < 0.028) { E.pinzas = "en_capsula"; E.agarre_flojo = true; sonar.pinza?.(); }
+      }
+      tocoAlgo(); return;
+    }
+    if (g.lleva) {
+      const p = arrastre?.punto; arrastre = null;
+      if (!p) { E.capsula = E.capsula === "pinzas" ? "tripie" : E.capsula; tocoAlgo(); return; }
+      if (cercaDe(ev, V3(LUGAR.azulejo.x, 0.01, LUGAR.azulejo.z), 70)) { E.capsula = "azulejo"; E.pinzas = "mesa"; sonar.vidrio?.(); }
+      else if (cercaDe(ev, centroPlatillo(), 70) && E.en_platillo === "nada") { E.capsula = "platillo"; E.en_platillo = "la_capsula"; E.pinzas = "mesa"; E.fiel_quieto = false; sonar.vidrio?.(); }
+      else if (cercaDe(ev, V3(LUGAR.tripie.x, TELA_Y, LUGAR.tripie.z), 60) && E.tela === "tripie") { E.capsula = "tripie"; E.pinzas = "mesa"; }
+      else { E.capsula = "tripie"; aviso("Suéltala sobre el azulejo blanco: ahí se enfría.", 2600); }
+      tocoAlgo(); return;
+    }
+    if (g.movio || Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) return;
+    // un toque que al bajar no cayó en pieza (la cámara aún se acomodaba) vale si al soltar sí hay una bajo el dedo
+    const h2 = g.conocer && !E.conocer && sinNada() ? bajoElDedo(ev) : null;
+    if (g.conocer && !h2) { const p = parteEn(ev); if (p && E.conocer) ficha(p); return; }
+    const c = h2 ? h2.control : g.control;
+    if (h2) ULTIMO.control = c;
+    if (c === "papel_pesar") tocarPapelPesar();
+    else if (c === "probeta") tocarProbeta();
+    else if (c === "agitador") tocarAgitador();
+    else if (c === "papel_filtro") tocarPapelFiltro();
+    else if (c === "embudo") tocarEmbudo();
+    else if (c === "piseta") tocarPiseta();
+    else if (c === "tela") tocarTela();
+    else if (c === "capsula") tocarCapsula();
+    else if (c === "cerillo" && E.cerillo === "guardado") MQ.encenderCerillo();
+    else if (c === "gas" || c === "aire" || c === "mechero") MQ.tocarPieza(c);
+    tocoAlgo();
+  };
+  el.addEventListener("pointerup", soltar);
+  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { if (gesto.mech) MQ.soltar(); E.echando = false; E.vertiendo = false; gesto = null; arrastre = null; controles.enabled = true; cambio(); } });
+}
+function agitar(px) {
+  if (cA.volumen < 1) { if (!E.agitoSeco) { E.agitoSeco = true; aviso("Primero el agua: sin agua la sal no se disuelve.", 2600); } return; }
+  E.revolviendo = true;
+  const d = Math.min(E.sal_suelta_g, px * 0.0065);
+  E.sal_suelta_g -= d; cA.disuelto.sal = (cA.disuelto.sal || 0) + d;
+  if (E.sal_suelta_g < 0.02) { cA.disuelto.sal += E.sal_suelta_g; E.sal_suelta_g = 0; }
+  cA.agitar(1);
+  if (Math.random() < 0.08) sonar.vidrio?.();
+  tocoAlgo();
+}
+
+// ---------------------------------------------------------------- física de cada cuadro
+let tBrinco = 0, tTela = 0, tPesarCaliente = false, hirvio = false;
+function fisica(dt, t) {
+  let mueve = false;
+  const s = estado();
+  // fiel: resorte amortiguado (como la balanza); tiembla con la cápsula caliente
+  let meta = limitar(s.desequilibrio * GRADOS_POR_G, -TOPE, TOPE);
+  const caliente = E.en_platillo === "la_capsula" && s.capsula_c > 40;
+  if (caliente) meta = limitar(meta + 0.22 * Math.sin(t / 90) + 0.14 * Math.sin(t / 37), -TOPE, TOPE);
+  const n = Math.max(2, Math.ceil(dt / 0.008));
+  for (let i = 0; i < n; i++) { E.vel += (-70 * (E.ang - meta) - 6 * E.vel) * (dt / n); E.ang += E.vel * (dt / n); }
+  if (Math.abs(E.ang) >= TOPE) { E.ang = Math.sign(E.ang) * TOPE; E.vel = 0; }
+  const quieto = Math.abs(E.vel) < 0.06 && Math.abs(E.ang - meta) < 0.012 && !caliente;
+  if (!quieto) { tFiel = t; mueve = true; } else if (Math.abs(E.vel) < 0.01) { E.ang = meta; E.vel = 0; }
+  const fq = quieto && t - tFiel >= 900;
+  if (fq !== E.fiel_quieto) { E.fiel_quieto = fq; mueve = true; }
+  if (caliente && !tPesarCaliente) { tPesarCaliente = true; pulso("e_caliente"); }
+  if (!caliente) tPesarCaliente = false;
+  // echar con la cuchara, llenar la probeta con la piseta
+  if (E.echando === "sal" || E.echando === "arena") { E.papel_g += (E.papel_g < 8 ? 2.2 : 0.32) * dt; E.fiel_quieto = false; mueve = true; }
+  if (E.echando === "agua") { E.agua_probeta = Math.min(100, E.agua_probeta + (E.agua_probeta < 44 ? 9 : 1.0) * dt); mueve = true; }
+  // la probeta vierte en el vaso
+  if (poseProbeta.k > 0) {
+    poseProbeta.k += dt / 1.6;
+    if (poseProbeta.k > 0.75 && E.agua_probeta > 0) { cA.agregar("agua", E.agua_probeta); E.agua_mL = +E.agua_probeta.toFixed(1); E.agua_probeta = 0; }
+    if (poseProbeta.k >= 1.3) poseProbeta = { k: 0 };
+    mueve = true;
+  }
+  // el vaso de la mezcla: se inclina mientras se sostiene; lo que rebasa su boca cae (kit/liquido.js: capacidad con la inclinación)
+  mueve = verterDesde("A", poseA, cA, LA, dt) || mueve;
+  mueve = verterDesde("B", poseB, cB, LB, dt) || mueve;
+  if (!E.vertiendo || !poseA.k && !poseB.k) { if (!poseA.flujo && !poseB.flujo) chorro.ocultar(); }
+  // el papel filtra: gotea lo que está arriba de lo que retiene la arena mojada
+  if (cP.volumen > 0.01) {
+    if (nivelPapel() > PAPEL_MAX) {
+      const sobra = Math.min(cP.volumen, nivelPapel() - PAPEL_MAX);
+      cB.agregar(cP.sacar(sobra, { solidos: "suspendido" }));
+      if (!E.rebaso) {
+        E.rebaso = true; pulso("e_rebaso");
+        // por fuera del papel baja lo fino que iba flotando: el filtrado sale turbio (se ve en el fondo del vaso de abajo)
+        const fino = Math.min(0.4, (cA.solidos.arena || 0) + (cP.solidos.arena || 0));
+        const deA = Math.min(fino, cA.solidos.arena || 0); cA.solidos.arena -= deA; if (cP.solidos.arena) cP.solidos.arena -= fino - deA;
+        cB.solidos.arena = (cB.solidos.arena || 0) + fino; E.filtrado_turbio = true;
+      }
+    }
+    const ret = retenido();
+    const libre = Math.max(0, cP.volumen - ret), q = Math.min(libre, (caudalPapel(nivelPapel()) * (E.vertiendo ? 1 : ESPERA_RAPIDA) + 0.05) * dt);
+    if (E.papel_roto) cP.agitar(1);                  // por el agujero pasa todo, revuelto con el agua
+    if (q > 0) cB.agregar(cP.sacar(q, { solidos: E.papel_roto ? "suspendido" : "ninguno" }));
+    if (cP.volumen < ret + 0.01 && ret > 0) { /* lo retenido se queda en la arena */ }
+    gota.paso(dt); mueve = true;
+  }
+  if (cP.volumen <= RETIENE_ML + 0.01 && cA.volumen < 1 && cP.solidos.arena) { /* listo para tirar */ }
+  E.filtrado_turbio = E.filtrado_turbio || (cB.solidos.arena || 0) > 0.02;
+  cA.paso(dt); cB.paso(dt);
+  // la cápsula: hierve con la flama (el tiempo corre rápido), brinca la sal al final, y se enfría fuera de la flama
+  const enTripie = E.capsula === "tripie", encendido = MQ?.Q.encendido;
+  if (enTripie && encendido && E.tela === "tripie") {
+    const W = POTENCIA_W * MQ.calor() * (0.35 + 0.65 * gasF());
+    cC.calentar(dt * (cC.volumen < CASI_SECA ? RAPIDO_FINAL : RAPIDO), W); tTela = 15; mueve = true;   // al final, más despacio: da tiempo de bajar la flama
+    if (cC.hierve() && !hirvio) {
+      hirvio = true;
+      if ((cC.solidos.arena || 0) > 0.02) pulso("e_turbio_evaporado");
+      if (cC.volumen > DOS_TERCIOS) { pulso("e_llena"); quitarSal(cC, 1.0); cC.evaporar(6); }
+    }
+    if (cC.volumen > 0 && cC.volumen < 5 && cC.hierve()) {
+      tBrinco += dt; if (tBrinco > 0.18) { tBrinco = 0; sonar.crujido?.(); }
+      if (E.llave > 45) { if (!E.brinco) { E.brinco = true; pulso("e_brinco"); } quitarSal(cC, 0.12 * dt); }
+      brincos(dt, true);
+    } else brincos(dt, false);
+    if (cC.hierve() && Math.random() < dt * 3) sonar.hervor?.();
+  } else {
+    if (enTripie && tTela > 0 && cC.volumen > 0) { tTela -= dt; cC.evaporar(0.6 * dt); cC.temperatura = Math.max(cC.temperatura, 100); brincos(dt, cC.volumen < 5); mueve = true; }
+    else { brincos(dt, false); if (cC.temperatura > 20.5) { cC.enfriar(dt * RAPIDO, 240); mueve = true; } }
+    if (!enTripie) hirvio = false;
+  }
+  return mueve;
+}
+let tFiel = 0;
+function brincos(dt, si) {
+  const cp = raices.capsula.position;
+  for (const [i, b] of pz.brincos.entries()) {
+    if (!si) { b.visible = false; continue; }
+    b.userData.t = ((b.userData.t ?? i / 10) + dt * 1.8) % 1;
+    const k = b.userData.t, a = i * 2.4;
+    b.visible = true; b.position.set(cp.x + Math.cos(a) * 0.015 * (1 + k), cp.y + 0.012 + Math.sin(k * Math.PI) * 0.025, cp.z + Math.sin(a) * 0.015 * (1 + k));
+  }
+}
+// verter: mientras se sostiene, el recipiente sube a su pose y se inclina; lo que rebasa la boca sale
+function verterDesde(cual, pose, c, Lq, dt) {
+  const sost = E.vertiendo === cual;
+  const antes = pose.k + pose.giro;
+  if (sost) { pose.k = Math.min(1, pose.k + dt / 0.6); if (pose.k >= 1) pose.giro = Math.min(1.75, pose.giro + dt * 0.75); pose.quieto = 0; }
+  else { pose.giro = Math.max(0, pose.giro - dt * 1.6); if (pose.giro <= 0) { pose.quieto = (pose.quieto || 0) + dt; if (pose.quieto > 0.7) pose.k = Math.max(0, pose.k - dt / 0.6); } }
+  pose.flujo = false;
+  if (!(pose.k > 0)) return antes !== pose.k + pose.giro;
+  colocarTodo();
+  const ex = Lq.exceso();
+  if (ex > 0.01 && pose.giro > 0.05) {
+    const q = Math.min(ex, Math.min(12, 6 + 3 * ex) * dt);       // a lo más 12 mL/s: se alcanza a soltar a tiempo
+    const parte = c.sacar(q);
+    pose.flujo = true;
+    if (cual === "A") {
+      // sin el agitador de guía: el chorro cae de golpe y salpica; la sal sin disolver se queda en el papel con la arena
+      if (E.sal_suelta_g > 0.3) { pulso("e_no_disolvio"); cP.solidos.sal_sin_disolver = (cP.solidos.sal_sin_disolver || 0) + E.sal_suelta_g; E.sal_perdida_g += E.sal_suelta_g; E.sal_suelta_g = 0; }
+      if (E.agitador !== "guia") {
+        if (!E.salpico) { E.salpico = true; pulso("e_salpico"); }
+        const fuera = parte.sacar(parte.volumen * 0.3, { solidos: "suspendido" }); E.sal_perdida_g += fuera.disuelto.sal || 0; pz.charco.visible = true;
+      }
+      cP.agregar(parte);
+      const pico = Lq.pico.clone(), pg = puntaGuia();
+      chorro.mostrar(E.agitador === "guia" ? [pico, pg.clone().addScaledVector(DIR_GUIA, 0.04), pg] : [pico, V3(pico.x - 0.01, pico.y - 0.03, pico.z), V3(tipEmbudo().x, tipEmbudo().y + 0.11, 0)], 0.0011, c.apariencia());
+      if (Math.random() < dt * 8) sonar.verter?.(0.4);
+    } else {
+      if (cC.volumen + parte.volumen > CAPSULA_MAX) { cC.agregar(parte.sacar(Math.max(0, CAPSULA_MAX - cC.volumen))); E.sal_perdida_g += sal(parte); }
+      else cC.agregar(parte);
+      const pico = Lq.pico.clone(), cp = raices.capsula.position;
+      chorro.mostrar([pico, V3((pico.x + cp.x) / 2, pico.y - 0.015, cp.z), V3(cp.x, cp.y + 0.01, cp.z)], 0.001, c.apariencia());
+      if (Math.random() < dt * 8) sonar.verter?.(0.35);
+    }
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------- UI y ciclo
+function sincronizarUI(s) {
+  let txt = "Mezcla por preparar";
+  if (E.capsula === "rota") txt = "La cápsula se rompió: empieza otra vez con Guíame";
+  else if (s.capsula_mL > 0 || s.costra_g > 0.05) txt = `Cápsula: ${s.capsula_mL > 0.5 ? `${Math.round(s.capsula_mL)} mL` : "seca"} · ${Math.round(s.capsula_c)} °C${MQ?.Q.encendido ? " · flama " + (E.tipo_de_flama === "azul" ? "azul" : E.tipo_de_flama === "luminosa" ? "amarilla" : E.tipo_de_flama) : ""}`;
+  else if (s.filtrado_mL > 0.5 || s.papel_mL > 0.5) txt = `Filtrando: ${Math.round(s.papel_mL)} mL en el papel · ${Math.round(s.filtrado_mL)} mL abajo${E.filtrado_turbio ? " · turbio" : ""}`;
+  else if (E.agua_mL > 0) txt = E.sal_suelta_g > 0.05 ? "Mezcla: la sal todavía se ve" : "Mezcla lista: la sal se disolvió";
+  else if (E.en_platillo.startsWith("papel")) txt = `Pesando ${E.en_platillo === "papel_sal" ? "sal" : "arena"}`;
+  else if (E.agua_probeta > 0) txt = `Probeta con agua`;
+  $("estado").textContent = txt;
+  // los tres brazos: con la balanza en pantalla
+  const verBrazos = ["brazos", "balanza", "frascos"].includes(vistaNormal) || (guiaActual && /^pesa_/.test(guiaActual.control || ""));
+  $("brazos").hidden = !verBrazos || E.conocer;
+  if (verBrazos) {
+    $("brazo-500").textContent = String(E.jinete_500); $("brazo-100").textContent = String(E.jinete_100); $("brazo-10").textContent = E.jinete_10.toFixed(2);
+    const fiel = !s.fiel_quieto && Math.abs(s.desequilibrio) < 0.3 ? "el fiel se mueve…" : s.en_cero ? (s.fiel_quieto ? "fiel en la raya" : "fiel llegando a la raya") : s.desequilibrio > 0 ? "fiel arriba: falta en las pesas" : "fiel abajo: sobra en las pesas";
+    $("fiel-txt").textContent = E.en_platillo === "la_capsula" && s.capsula_c > 40 ? "el fiel tiembla: la cápsula está caliente" : fiel;
+    $("brazos").classList.toggle("tiembla", E.en_platillo === "la_capsula" && s.capsula_c > 40);
+  }
+  $("a-gas").textContent = E.llave > 45 ? "Gas: cerrar" : "Gas: abrir";
+  $("a-aire").textContent = E.collarin > 30 ? "Aire: cerrar" : "Aire: abrir";
+}
+const vista3d = vigilarVista3d({ nombre: "la vista 3D de la mesa", lienzo: () => renderer.domElement, debeVerse: () => $("cargando").hidden });
+let tAnt = 0;
+let CUADROS = 0;
+function cuadro(t) {
+  CUADROS++;
+  const dt = Math.min(100, t - (tAnt || t)) / 1000; tAnt = t;
+  if (CAM) CAM.revisar(t);
+  if (MQ) {
+    if (MQ.paso(dt)) sucio = true;
+    sincronizarMechero();
+    if (L && fisica(dt, t)) sucio = true;
+    if (E.encendido) { tQuieto += dt; if (tQuieto > SOLO_S) { tQuieto = 0; pulso("e_solo"); } } else tQuieto = 0;
+  }
+  if (papelVuela) { if (t - papelVuela.t0 > 700) papelVuela = null; sucio = true; }
+  if (viaje) {
+    const k = Math.min(1, (t - viaje.t0) / viaje.dur), e = suave(k);
+    camara.position.lerpVectors(viaje.p0, viaje.p1, e);
+    const meta = V3().lerpVectors(viaje.q0, viaje.q1, e);
+    controles.target.copy(meta); camara.lookAt(meta);
+    if (k >= 1) { viaje = null; quitarInercia(controles); }
+    sucio = true;
+  } else if (controles?.update()) sucio = true;
+  if (!sucio) return;
+  sucio = false;
+  if (raices.balanza) colocarTodo(dt);
+  const s = estado();
+  if (GUIAME) {
+    ERRORES.revisar(s);
+    GUIAME.evaluar(s);
+    const a = GUIAME.G.activa ? GUIAME.actual(s) : null;
+    guiaActual = a ? { control: a.control, id: a.paso.id } : null;
+    encuadrarPaso();
+    if (PRUEBA?.reto.activo) PRUEBA.revisar(s);
+  }
+  sincronizarUI(s);
+  MQ?.dibujar(t);
+  for (const [c, r] of Object.entries(realces)) { const ms = guiaActual?.control === c ? new Set(mallasFlecha(c)) : null; for (const m of r.mallas) m.visible = !!ms?.has(m); }
+  SENAL?.apuntar(guiaActual && realces[guiaActual.control] && !REC.activo ? mallasFlecha(guiaActual.control) : null);
+  if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
+  uAtenuar.value = RES?.actual() ? 1 : 0;
+  camara.updateMatrixWorld();
+  uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
+  renderer.render(escena, camara);
+  CAL.cuadro(t);
+  vista3d(t);
+  SENAL?.colocar(); RES?.colocar();
+  if (RES?.actual() || E.encendido || E.echando || E.vertiendo || poseA.k || poseB.k || !E.fiel_quieto || (cP && cP.volumen > 0.01) || (cC && cC.temperatura > 20.5)) sucio = true;
+}
+
+// ---------------------------------------------------------------- arranque
+let iniciado = false;
+function iniciar() {
+  if (iniciado) return;
+  iniciado = true;
+  $("b-sonido").hidden = false; $("portada").hidden = true; $("escena").hidden = false;
+  $("lienzo").appendChild(renderer.domElement);
+  ajustar();
+  new ResizeObserver(() => { ajustar(); CAM?.limites(); if (!orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); }).observe($("lienzo"));
+  controles = new OrbitControls(camara, renderer.domElement);
+  Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0.08, maxDistance: 2.6, maxPolarAngle: 1.52, rotateSpeed: 0.8 });
+  controles.addEventListener("start", () => { orbitado = true; tocoAlgo(); });
+  SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo: renderer.domElement });
+  CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA("completa"),
+    lejos: () => { const p = poseVista("completa"); return p.p.distanceTo(p.t); },
+    marco: true, cambio, activo: () => !viaje && !gesto, libre: (ev) => !bajoElDedo(ev) && !(E.conocer && parteEn(ev)) });
+  irA("completa", true);
+  conectarToques();
+  const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const leer = (buf) => new Promise((ok, mal) => cargador.parse(buf.slice(0), "", (g) => ok(g.scene), mal));
+  Promise.all([Promise.all(MODELOS.map((id) => previos[id])), datosPrevios, sustanciasPrevias]).then(async ([bufs, datos, sus]) => {
+    L = datos; window.__separacion.L = L;
+    S = indiceSustancias(sus); nuevosContenidos();
+    FICHAS = L.datos.partes.map((p) => ({ nodo: p.nodo, f: [p.nombre, p.para_que, p.como, p.error] }));
+    const escenas = await Promise.all(bufs.map(leer));
+    const gs = Object.fromEntries(MODELOS.map((id, i) => [id === "vaso" ? "vasoA" : id, escenas[i]]));
+    gs.vasoB = await leer(bufs[MODELOS.indexOf("vaso")]);
+    prepararModelos(gs);
+    prepararKit();
+    empezarDe(null);
+    $("cargando").hidden = true;
+    irA("completa", true);
+    cambio();
+    limitarTexturas(escena, CAL.p.texturas);
+    if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
+    document.dispatchEvent(new Event("separacion-listo"));
+    bienvenida({ clave: "separacion-bienvenida-v1", pieza: "un frasco, la piseta o el papel filtro" });
+  }).catch((e) => { $("cargando").textContent = "No se pudo cargar la mesa."; reportar(e, "separacion"); });
+  renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { reportar(err, "separacion"); sucio = true; } });
+}
+
+// salir de la página con el mechero encendido es dejarlo solo
+document.addEventListener("visibilitychange", () => { if (document.hidden && E.encendido && GUIAME) pulso("e_solo"); });
+// botones
+$("empezar").addEventListener("click", iniciar);
+document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
+// controles alternativos (cerrados): lo mismo que con la mano en el 3D
+$("a-p10-menos").addEventListener("click", () => moverPesa("pesa_10", E.jinete_10 - 0.1, true));
+$("a-p10-mas").addEventListener("click", () => moverPesa("pesa_10", E.jinete_10 + 0.1, true));
+$("a-p100-menos").addEventListener("click", () => moverPesa("pesa_100", E.jinete_100 - 10, true));
+$("a-p100-mas").addEventListener("click", () => moverPesa("pesa_100", E.jinete_100 + 10, true));
+$("a-echar").addEventListener("click", () => {
+  const cual = E.sal_inicial_g > 0 ? "arena" : "sal";
+  if (empezarEchar(cual)) { E.papel_g += E.papel_g < 8 ? 2 : 0.1; E.echando = false; tocoAlgo(); }
+});
+$("a-papel").addEventListener("click", tocarPapelPesar);
+$("a-piseta").addEventListener("click", () => { if (E.papel_en_embudo) tocarPiseta(); else if (empezarPiseta()) { E.agua_probeta = Math.min(100, E.agua_probeta + (E.agua_probeta < 44 ? 10 : 1)); E.echando = false; tocoAlgo(); } });
+$("a-probeta").addEventListener("click", tocarProbeta);
+$("a-agitar").addEventListener("click", () => { agitar(400); setTimeout(() => { E.revolviendo = false; cambio(); }, 300); });
+$("a-doblar").addEventListener("click", () => (E.dobleces < 3 ? tocarPapelFiltro() : tocarEmbudo()));
+$("a-anillo").addEventListener("click", () => { E.altura_anillo = 0.19; tocoAlgo(); });
+$("a-verter").addEventListener("click", () => {
+  const de = cA.volumen > 0.5 ? "A" : "B";
+  if (de === "A" ? !empezarVerterA() : !empezarVerterB()) return;
+  setTimeout(() => { E.vertiendo = false; cambio(); }, 2600);
+});
+$("a-capsula").addEventListener("click", () => { if (E.pinzas === "en_capsula") { E.capsula = "azulejo"; E.pinzas = "mesa"; tocoAlgo(); } else tocarCapsula(); });
+$("a-cerillo").addEventListener("click", () => { if (E.cerillo === "guardado") MQ?.encenderCerillo(); else MQ?.acercarCerillo(); tocoAlgo(); });
+$("a-gas").addEventListener("click", () => { MQ?.gas(); tocoAlgo(); });
+$("a-aire").addEventListener("click", () => { MQ?.aire(); tocoAlgo(); });
+$("a-pinzas").addEventListener("click", () => { if (E.capsula !== "rota") { E.pinzas = "en_capsula"; E.agarre_flojo = false; tocoAlgo(); } });
+$("a-bote").addEventListener("click", () => { if (E.papel_en_embudo && cA.volumen < 1 && cP.volumen <= retenido() + 0.5) { E.papel_filtro = "bote"; tocoAlgo(); } });
+$("b-guia").addEventListener("click", () => abrirGuia(!GUIAME?.G.activa));
+$("pasos-cerrar").addEventListener("click", () => abrirGuia(false));
+$("pasos-barra").addEventListener("click", () => { const v = !$("pasos").classList.contains("desplegada"); $("pasos").classList.toggle("desplegada", v); $("pasos-barra").setAttribute("aria-expanded", String(v)); });
+$("pasos-min").addEventListener("click", () => $("pasos").classList.add("minimizada"));
+$("pasos-pastilla").addEventListener("click", () => $("pasos").classList.remove("minimizada"));
+$("b-conocer").addEventListener("click", () => modoConocer());
+$("b-usar").addEventListener("click", () => modoConocer(false));
+$("b-recorrido").addEventListener("click", abrirRecorrido);
+$("rec-ant").addEventListener("click", () => irParte(REC.i - 1));
+$("rec-sig").addEventListener("click", () => irParte(REC.i + 1));
+$("ficha-cerrar").addEventListener("click", () => { if (REC.activo) salirRecorrido(); else { $("ficha").hidden = true; RES.quitar(); } });
+$("b-prueba").addEventListener("click", () => PRUEBA?.abrir(true));
+$("prueba-cerrar").addEventListener("click", () => PRUEBA?.abrir(false));
+$("b-resumen").addEventListener("click", () => abrirResumen(true));
+$("resumen-ok").addEventListener("click", () => abrirResumen(false));
+$("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
+$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
+$("aviso-cerrar").addEventListener("click", limpiarAvisos);
+$("b-sonido").addEventListener("click", () => { const on = alternarSonido(); $("b-sonido").dataset.activo = String(on); $("b-sonido").setAttribute("aria-label", on ? "Silenciar" : "Activar sonido"); });
+
+// solo para capturas y pruebas automáticas
+const PUNTO = {     // dónde se toca cada control (mundo): sobre la pieza, de frente
+  pesa_10: () => partes.balanza_jinete_10g.getWorldPosition(V3()), pesa_100: () => partes.balanza_jinete_100g.getWorldPosition(V3()), pesa_500: () => partes.balanza_jinete_500g.getWorldPosition(V3()),
+  frasco_sal: () => pz.frasco_sal.localToWorld(V3(0, 0.03, 0.02)), frasco_arena: () => pz.frasco_arena.localToWorld(V3(0, 0.03, 0.02)),
+  papel_pesar: () => pz.papel_pesar.localToWorld(V3(0.022, 0.002, 0.022)), piseta: () => pz.piseta.localToWorld(V3(0, 0.06, 0.02)),
+  probeta: () => raices.probeta.localToWorld(V3(0, 0.15, 0.01)), agitador: () => raices.agitador.localToWorld(V3(0, E.agitador === "guia" ? 0.15 : 0.15, 0)),
+  papel_filtro: () => (E.papel_en_embudo && E.papel_filtro === "embudo" ? raices.embudo.localToWorld(V3(0, 0.12, 0.02)) : pz.papel_filtro.localToWorld(V3(0, E.dobleces >= 3 ? 0.03 : 0.002, E.dobleces >= 2 ? 0.015 : 0))),
+  embudo: () => raices.embudo.localToWorld(V3(0, 0.115, 0.025)), anillo: () => partes.soporte_anillo.localToWorld(V3(0.03, 0, 0.11 + 0.02)),
+  vaso_mezcla: () => raices.vasoA.localToWorld(V3(0.02, 0.06, 0.03)), vaso_filtrado: () => raices.vasoB.localToWorld(V3(-0.02, 0.07, -0.03)),
+  capsula: () => raices.capsula.localToWorld(V3(0, 0.02, 0.035)), tela: () => partes.tripie_tela.localToWorld(V3(0.03, 0, 0.03)),
+  pinzas: () => raices.pinzas.localToWorld(V3(-0.06, 0.005, 0)), cerillo: () => (E.cerillo === "guardado" ? partes.mechero_caja_cerillos.localToWorld(V3(0, 0.008, 0)) : MQ.cabezaMundo()),
+  gas: () => partes.mechero_llave_palanca.localToWorld(V3(0.02, 0.004, 0)), aire: () => partes.mechero_collarin.localToWorld(V3(0, 0.01, 0)),
+};
+window.__separacion = {
+  sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
+  campoDebe: () => false,
+  E, estado, empezarDe, abrirGuia, abrirResumen, modoConocer, ficha, abrirRecorrido, irA, irParte, aviso, refiltrar, responder,
+  contenidos: () => ({ A: cA, P: cP, B: cB, C: cC }),
+  guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: L?.guiame.length, id: L?.guiame[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),
+  irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
+  prueba: () => PRUEBA, reto: () => PRUEBA?.actual()?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), guiasListas: () => GUIAS_LISTAS,
+  fichas: () => FICHAS.length, seleccion: () => RES?.actual()?.nombre || null,
+  puntoQue(p, sirve) {
+    for (let r = 0; r <= 70; r += 4) for (let a = 0; a < (r ? 12 : 1); a++) {
+      const x = Math.round(p.x + r * Math.cos(a * Math.PI / 6)), y = Math.round(p.y + r * Math.sin(a * Math.PI / 6));
+      if (document.elementFromPoint(x, y) !== renderer.domElement) continue;
+      const h = bajoElDedo({ clientX: x, clientY: y });
+      if (h && sirve(h)) return { x, y };
+    }
+    return null;
+  },
+  pantallaControl(c) { camara.updateMatrixWorld(); const f = PUNTO[c]; if (!f) return null; return this.puntoQue(aPantalla(f()), (h) => h.control === c); },
+  pantalla(que) {
+    camara.updateMatrixWorld();
+    if (que === "boca") return aPantalla(MQ.puntoBoca().clone());
+    if (que === "llave_eje") return aPantalla(partes.mechero_llave_palanca.getWorldPosition(V3()));
+    // la punta del mango de la llave a cierto ángulo (grados en el plano de la mesa, como quemador.js); sin ángulo: donde está
+    if (que.startsWith("llave_punta")) {
+      const pal = partes.mechero_llave_palanca, piv = pal.getWorldPosition(V3()), d = pal.localToWorld(V3(1, 0, 0)).sub(piv);
+      const g = que.includes(":") ? +que.split(":")[1] * Math.PI / 180 : Math.atan2(d.z, d.x);
+      if (!que.includes(":")) return { grados: g * 180 / Math.PI, ...aPantalla(piv.clone().add(V3(Math.cos(g) * 0.038, 0.004, Math.sin(g) * 0.038))) };
+      return aPantalla(piv.clone().add(V3(Math.cos(g) * 0.038, 0.004, Math.sin(g) * 0.038)));
+    }
+    if (que === "bote") return aPantalla(V3(LUGAR.bote.x, 0.08, LUGAR.bote.z));
+    if (que === "tarja") return aPantalla(V3(LUGAR.tarja.x, 0.01, LUGAR.tarja.z));
+    if (que === "azulejo") return aPantalla(V3(LUGAR.azulejo.x, 0.01, LUGAR.azulejo.z));
+    if (que === "platillo") return aPantalla(centroPlatillo().clone());
+    if (que === "borde") return aPantalla(bordeCapsula());
+    if (que === "centro_capsula") return aPantalla(raices.capsula.position.clone().setY(raices.capsula.position.y + 0.02));
+    return null;
+  },
+  // ¿se ve lo que el paso pide tocar? la pieza dentro del lienzo, tocable, sin botón encima, y la flecha sobre ella
+  aLaVista(c = guiaActual?.control) {
+    if (!c || !realces[c]) return null;
+    const p = this.pantallaControl(c), r = renderer.domElement.getBoundingClientRect();
+    const ms = mallasFlecha(c);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const q = V3();
+    for (const m of ms) {
+      const bb = m.geometry?.boundingBox || (m.geometry?.computeBoundingBox(), m.geometry?.boundingBox); if (!bb || bb.isEmpty()) continue;
+      m.updateWorldMatrix(true, false);
+      for (let i = 0; i < 8; i++) {
+        q.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).applyMatrix4(m.matrixWorld).project(camara);
+        const sx = r.left + (q.x + 1) / 2 * r.width, sy = r.top + (1 - q.y) / 2 * r.height;
+        x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+      }
+    }
+    const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
+    const punta = f && { x: f.left + f.width / 2, y: f.bottom };
+    const flecha = punta ? punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1 : null;
+    const dentro = !!p && p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+    return { c, dentro, tocable: !!p, libre: !!p && document.elementFromPoint(p.x, p.y) === renderer.domElement, flecha,
+      punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: p ? Math.round(p.x) : null, y: p ? Math.round(p.y) : null };
+  },
+  // la escala de una pesa en pantalla: cuántos px (dx, dy) recorren de 0 al máximo
+  ejePesa(c) { camara.updateMatrixWorld(); const e = ejeDePesa(c), l2 = e.ux * e.ux + e.uy * e.uy || 1; return { dx: e.ux / l2, dy: e.uy / l2, max: PESAS[c].max, v: E[PESAS[c].v] }; },
+  bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
+  ultimoGesto: () => ULTIMO,
+  gesto: () => gesto && { control: gesto.control || null, conocer: !!gesto.conocer, id: gesto.id },
+  liquidos: () => Object.fromEntries(Object.entries({ A: LA, B: LB, P: LP, C: LC }).map(([k, q]) => [k, { v: +q.volumen.toFixed(2), cap: +q.cap.toFixed(2), total: +q.total.toFixed(1), inc: +q.inclinacion.toFixed(2) }])),
+  rayos: (x, y) => { rayo({ clientX: x, clientY: y }); return rc.intersectObjects(tocables, false).slice(0, 6).map((h) => [h.object.name || h.object.userData.nombre, nombreDe(h.object), tipoDe(h.object), +h.distance.toFixed(3), visibleArriba(h.object)]); },
+  listo: () => !!GUIAME, cambio, sonido: sonidoActivo, mq: () => MQ,
+  cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, calidad: () => CAL.nivel,
+  info: () => renderer.info.render, cuadros: () => CUADROS,
+};
+if (CAPTURA && CAPTURA !== "frio") iniciar();

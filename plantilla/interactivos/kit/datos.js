@@ -70,13 +70,17 @@ export function leerDatos(d, { hechos = {}, formulas = {}, cuando = {}, nivel = 
   const pasoDe = (g, i, grupo) => {
     const id = g.id || `${grupo}${i + 1}`;
     const hecho = cumple(id, g.se_cumple, hechos[id], "paso");
+    // «textos»: [{ si, texto }] · el primero cuya condición se cumple reemplaza a «texto» (que nunca pida algo ya hecho:
+    // «si ya está en 4×, no pidas girarlo»). Sin «textos», texto sigue siendo un texto fijo.
+    const alt = (g.textos || []).map((x, j) => ({ f: cumple(`${id}.textos${j + 1}`, x.si, null, "texto"), texto: x.texto })).filter((x) => x.f);
     const pr = g.pide_respuesta, o = typeof pr === "object" && pr ? pr : {};
     const pide = pr ? {
       variable: o.variable || "respuesta", unidad: o.unidad ?? unidadDe(g.se_cumple), etiqueta: o.etiqueta || g.titulo || tituloDe(g.texto),
       opciones: o.opciones || g.opciones || null, boton: o.boton || null,
     } : null;
     return {
-      id, titulo: g.titulo || tituloDe(g.texto), corto: g.corto, texto: g.texto, apunta: g.apunta || null,
+      id, titulo: g.titulo || tituloDe(g.texto), corto: g.corto, apunta: g.apunta || null,
+      texto: alt.length ? (s) => alt.find((x) => x.f(s))?.texto ?? g.texto : g.texto,
       control: g.control || (g.apunta ? controlDe[g.apunta] || g.apunta : null),
       hecho: hecho || (() => false), manual: !hecho, cadaCuadro: !!hecho?.durante, pide,
     };

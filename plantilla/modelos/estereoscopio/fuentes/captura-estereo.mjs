@@ -13,9 +13,12 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
+import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos");
 const PUERTO = +(process.env.PUERTO || 8001);
+// CALIDAD=ligera|media|alta agrega ?calidad= a cada página (kit/calidad.js): el Guíame y los controles deben pasar igual en las tres
+const conCalidad = (c = "") => (process.env.CALIDAD ? `${c}${c.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-A", "estereo-capturas");
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
@@ -56,7 +59,7 @@ async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 
   MOVIL = movil;
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
-  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/estereoscopio/index.html${consulta}` });
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/estereoscopio/index.html${conCalidad(consulta)}` });
   for (let i = 0; i < 80; i++) { if (await evalua("!!window.__estereo && (__estereo.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
   await evalua("localStorage.clear()");
   await w(1500);
@@ -169,10 +172,23 @@ anota("lupa: al cambiar de aumento vuelve a ×1", (await evalua("__estereo.E.lup
 await evalua(`__estereo.ponerMuestra("chia")`); await pon({ luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 2, selVis: 0 }); await enfocar("chia"); await w(300);
 await pon({ ipd: 72 }); await w(400); await foto("cel-ocular-dos-circulos.png");
 anota("tubos abiertos: dos círculos", !(await evalua("__estereo.estado().un_circulo")));
-await pon({ ipd: 60, dioptria: 4, ojo: "der" }); await w(400); await foto("cel-ocular-dioptria-mal.png");
-const nDiopMal = await nitidez();
-await pon({ dioptria: 0 }); await w(400);
-anota("dioptría movida: el ojo izquierdo se ve borroso", nDiopMal < (await nitidez()) * 0.8);
+// lección 2: se espera a que el campo se pinte con el estado nuevo y deje de cambiar (el primer desenfoque fuerte arma
+// niveles nuevos de la foto y con la PC ocupada tardaba más que los 400 ms fijos de antes: la prueba fallaba sin bug)
+const campoNuevo = async () => {
+  const n0 = await evalua("__estereo.pintadas()");
+  for (let i = 0; i < 100 && (await evalua("__estereo.pintadas()")) < n0 + 2; i++) await w(100);
+  let a = await nitidez();
+  for (let i = 0; i < 20; i++) { await w(300); const b = await nitidez(); if (b === a) break; a = b; }
+  return a;
+};
+await pon({ ipd: 60, dioptria: 4, ojo: "der" }); const nDiopMal = await campoNuevo(); await foto("cel-ocular-dioptria-mal.png");
+await pon({ dioptria: 2 }); const nDiopMedio = await campoNuevo();
+await pon({ dioptria: 0 }); const nDiopBien = await campoNuevo();
+anota("dioptría movida: el ojo izquierdo se ve borroso", nDiopMal < nDiopBien * 0.8, { mal: nDiopMal, medio: nDiopMedio, bien: nDiopBien });
+anota("al girar el anillo de dioptrías el ojo izquierdo se va enfocando", nDiopMal <= nDiopMedio && nDiopMedio < nDiopBien, { mal: nDiopMal, medio: nDiopMedio, bien: nDiopBien });
+await pon({ ojo: "izq", dioptria: 4 }); const nDerecho = await campoNuevo();
+anota("la dioptría solo mueve el ojo izquierdo: tapado el izquierdo, el derecho sigue nítido", nDerecho > nDiopBien * 0.9, { derecho: nDerecho, bien: nDiopBien });
+await pon({ dioptria: 0 });
 await pon({ ojo: "ninguno" });
 
 // bug del cel (8 dic): con un ojo tapado el campo quedaba negro. Hormiga, 20×, luz de arriba, placa blanca, enfocada, un
@@ -231,49 +247,120 @@ anota("regresa a la vista normal", (await E("modo")) === '"normal"');
 // Blindaje (8 dic): Guíame se recorre dos veces. Primero en un cel de 390 × 844 con devicePixelRatio 3 y mirando por
 // los oculares (como lo usa el alumno): tras cada paso se revisa (kit-instrumentos/fuentes/blindaje.mjs) que la vista 3D
 // no quedó vacía, que el campo no quedó en negro (captura de pantalla; solo cuando hay luz) y que no salió ningún aviso
-// de error. Además, con cada ojo tapado. Luego, como siempre, en 412 × 915.
+// de error. Además, con cada ojo tapado.
+// 10 dic (Gato no encontró las perillas en el paso de 4×): Guíame completo en 360, 390 y 412 px con DPR 3. En cada paso,
+// lo que pide tocar está a la vista (dentro del lienzo, sin nada encima) y la flecha sobre ello. En 360 y 390 desde los
+// oculares; en 412, en la vista normal (la cámara va a la vista de la pieza).
 const anotaG = anota, fotoG = foto;
-for (const B390 of [true, false]) {
-const R = B390 ? crearRevisor({ cdp, evalua, gancho: "__estereo" }) : null;
-const anota = B390 ? (t, ok, x) => anotaG(`${t} [390 × 844 @3]`, ok, x) : anotaG, foto = B390 ? (a) => fotoG(a.replace(/^cel-/, "cel390-")) : fotoG;
-if (B390) await abrir(390, 844, true, undefined, 3); else await abrir(412, 915, true);
+const ANCHOS = [[360, 800, true], [390, 844, true], [412, 915, false]];
+for (const [ANCHO, ALTO, OCULAR] of ANCHOS) {
+const B390 = OCULAR;
+const R = crearRevisor({ cdp, evalua, gancho: "__estereo" });
+const anota = (t, ok, x) => anotaG(`${t} [${ANCHO} × ${ALTO} @3]`, ok, x), foto = (a) => fotoG(a.replace(/^cel-/, `cel${ANCHO}-`));
+await abrir(ANCHO, ALTO, true, undefined, 3);
 await evalua("__estereo.abrirGuia(true)"); await w(500);
-if (R) { await evalua("__estereo.abrirOcular()"); for (let i = 0; i < 20 && !(await evalua("__estereo.fotoLista()")); i++) await w(300); await w(900); await R.revisar("al abrir los oculares"); }
+if (OCULAR) { await evalua("__estereo.abrirOcular()"); for (let i = 0; i < 20 && !(await evalua("__estereo.fotoLista()")); i++) await w(300); await w(900); await R.revisar("al abrir los oculares"); }
+// lo que pide el paso se ve: espera a que la cámara llegue y mide la pieza y la flecha
+const vistaOk = [];
+const revisarVista = async (n) => {
+  for (let t = 0; t < 30 && (await evalua("__estereo.viajando()")); t++) await w(100);
+  await w(250);
+  const v = JSON.parse(await evalua("JSON.stringify(__estereo.aLaVista())"));
+  if (!v) return;                                   // paso sin pieza (limpiar): sus botones están en la tarjeta
+  const ok = v.dentro && v.tocable && v.libre && v.flecha === true;
+  vistaOk.push(ok);
+  if (!ok) anota(`Guíame: en el paso «${n}» se ve la pieza que hay que tocar y la flecha está sobre ella`, false, v);
+  await foto(`cel-guiame-${n}.png`);
+};
 await foto("cel-guiame-1.png");
 const paso = async () => JSON.parse(await evalua("JSON.stringify(__estereo.guia())"));
+// lección 1: lo que se hace tocando una pieza 3D se prueba con el dedo, en el punto donde la pieza se ve (aLaVista)
+const vis = async (c) => JSON.parse(await evalua(`JSON.stringify(__estereo.aLaVista("${c}"))`));
+const tocarPieza = async (c) => { const v = await vis(c); if (v) await toque(v.x, v.y); await w(500); };
+const META_HORMIGA = 55.4 + 1.35;
+async function afinarConDedo(iPaso) {                // gira las perillas negras con el dedo hasta enfocar (como el alumno)
+  for (let k = 0; k < 8 && (await paso()).paso <= iPaso; k++) {
+    const v = await vis("enfoque"); if (!v) break;
+    const a0 = +(await E("altura"));
+    await arrastrar(v.x, v.y, 0, -14, 4);
+    const a1 = +(await E("altura")), porPx = (a1 - a0) / -14;
+    if (!porPx || (await paso()).paso > iPaso) continue;
+    const dy = Math.max(-160, Math.min(160, (META_HORMIGA - a1) / porPx));
+    await arrastrar(v.x, v.y, 0, dy, Math.max(4, Math.round(Math.abs(dy) / 12)));
+  }
+}
 const acciones = [
   ["placa", () => pon({ placa: "blanca" })],
-  ["luz", () => evalua("__estereo.luz('arriba', true)")],
-  ["aumento2", () => evalua("__estereo.cambiarAumento(2)")],
+  ["luz", (yo) => (yo ? tocarPieza("interruptor_arriba") : evalua("__estereo.luz('arriba', true)"))],
+  ["aumento2", (yo) => (yo ? tocarPieza("selector") : evalua("__estereo.cambiarAumento(2)"))],
   ["tubos", () => pon({ ipd: 60 })],
   ["enfoca", () => enfocar("hormiga")],
   ["dioptria", () => pon({ dioptria: 0 })],
-  ["aumento4", () => evalua("__estereo.cambiarAumento(4)")],
-  ["apaga", async () => { await evalua("__estereo.luz('arriba', false)"); await evalua("__estereo.luz('abajo', false)"); }],
-  ["regresa", () => evalua("__estereo.cambiarAumento(2)")],
+  ["aumento4", async (yo) => { await pon({ altura: META_HORMIGA + 0.6 }); if (yo) await tocarPieza("selector"); else await evalua("__estereo.cambiarAumento(4)"); }],   // a 4× hay que volver a enfocar
+  ["afina", (yo) => (yo ? afinarConDedo(7) : enfocar("hormiga"))],
+  ["apaga", async (yo) => { if (yo) { if (await E("luz_arriba") === "true") await tocarPieza("interruptor_arriba"); if (await E("luz_abajo") === "true") await tocarPieza("interruptor_abajo"); } else { await evalua("__estereo.luz('arriba', false)"); await evalua("__estereo.luz('abajo', false)"); } }],
+  ["regresa", (yo) => (yo ? tocarPieza("selector") : evalua("__estereo.cambiarAumento(2)"))],
 ];
 let pasoOk = true;
 for (const [i, [n, f]] of acciones.entries()) {
-  await f();
+  const yo = (await paso()).paso === i;
+  if (yo) await revisarVista(n);
+  await f(yo);
   let p = await paso();
   for (let t = 0; t < 30 && p.paso < i + 1; t++) { await w(100); p = await paso(); }   // con la PC cargada el cuadro tarda
   if (p.paso < i + 1) { pasoOk = false; anota(`Guíame: paso «${n}»`, false, p); }
   if (R) {
     await w(500); await R.revisar(`paso «${n}»`);
-    if (n === "enfoca" || n === "aumento4") for (const ojo of ["izq", "der", "ninguno"]) { await pon({ ojo }); await w(600); await R.revisar(`paso «${n}», ojo ${ojo}`); if (ojo === "izq") await foto(`cel-guiame-${n}-ojo-tapado.png`); }
+    if (B390 && (n === "enfoca" || n === "afina")) for (const ojo of ["izq", "der", "ninguno"]) { await pon({ ojo }); await w(600); await R.revisar(`paso «${n}», ojo ${ojo}`); if (ojo === "izq") await foto(`cel-guiame-${n}-ojo-tapado.png`); }
   }
   if (i === 3) await foto("cel-guiame-4.png");
 }
-anota("Guíame avanza solo con el estado (9 pasos)", pasoOk, await paso());
+anota("Guíame avanza solo con el estado (10 pasos)", pasoOk, await paso());
+anota("Guíame: en cada paso se ve lo que hay que tocar y la flecha está encima", vistaOk.length >= 6 && vistaOk.every(Boolean), { revisados: vistaOk.length });
 await evalua("document.querySelector('#paso-acciones button:nth-child(2)').click()"); await w(300);   // con el dedo: error
 anota("limpia con el dedo: error «mancha»", (await evalua("__estereo.sesion().errores?.mancha ?? 0")) >= 1);
 await evalua("document.querySelector('#paso-acciones button:nth-child(3)').click()"); await w(300);   // funda sin limpiar: no
 anota("no se guarda sin limpiar", !JSON.parse(await E("funda")));
 await evalua("document.querySelector('#paso-acciones button:nth-child(1)').click()"); await w(300);
 await evalua("document.querySelector('#paso-acciones button:nth-child(3)').click()"); await w(500);
-anota("Guíame completa (10 de 10)", (await paso()).paso === 10);
+anota("Guíame completa (11 de 11)", (await paso()).paso === 11);
 await foto("cel-guiame-listo.png");
-if (R) { const r = R.resumen(); anotaG("blindaje 390 × 844 @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error", r.fallas.length === 0 && r.vistas >= 9 && r.campos >= 8, r); await evalua("localStorage.clear()"); }
+if (R) { const r = R.resumen(); anota("blindaje: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error", r.fallas.length === 0 && r.vistas >= 9 && (!OCULAR || r.campos >= 8), r); await evalua("localStorage.clear()"); }
+}
+
+// ---------------------------------------------------------------- 4× ya puesto: no pide girar el selector (10 dic)
+{
+  await abrir(390, 844, true, undefined, 3);
+  // el orden real: a 2× se enfoca; en el paso de dioptrías el alumno ya giró el selector a 4× (y se desenfocó)
+  await evalua("__estereo.abrirGuia(true)"); await evalua("__estereo.abrirOcular()"); await w(800);
+  await pon({ luz_arriba: true, placa: "blanca", ipd: 60, ojo: "ninguno" }); await enfocar("hormiga"); await w(800);
+  await evalua("__estereo.cambiarAumento(4)"); await pon({ altura: 55.4 + 1.35 + 0.6 }); await w(600);
+  await pon({ dioptria: 0 });
+  for (let t = 0; t < 30 && (await evalua("__estereo.viajando()")); t++) await w(100);
+  await w(800);
+  const g = JSON.parse(await evalua("JSON.stringify(__estereo.guia())"));
+  const txt = await evalua("document.getElementById('o-pista-guia').textContent + ' | ' + document.getElementById('paso-texto').textContent");
+  anota("Guíame con el selector ya en 4×: pasa directo a enfocar con las perillas negras (no pide girar el selector)",
+    g.control === "enfoque" && /perillas negras de enfoque/.test(txt) && !/selector/.test(txt), { ...g, txt });
+  const v = JSON.parse(await evalua("JSON.stringify(__estereo.aLaVista())"));
+  anota("en ese paso las perillas negras están a la vista y la flecha encima", v && v.dentro && v.tocable && v.libre && v.flecha === true, v);
+  await foto("cel390-guiame-ya-en-4x.png");
+  // el aumento solo se cambia girando el selector: ni «4×» en la fila ni «Cambiar a 2×» en la barra (van en alternativos)
+  const fuera = await evalua("!document.querySelector('.o-fila > #o-aumento') && !!document.querySelector('#alternativos #o-revolver-2') && !document.querySelector('.o-barra #o-revolver-2')");
+  anota("el botón del aumento solo está en «Controles alternativos»", fuera);
+  // las luces igual (10 dic): se prenden con los interruptores del aparato; «Arriba» y «Abajo» salieron de la fila
+  const luces = JSON.parse(await evalua(`(async () => { const a = document.getElementById("o-luz-arriba"), b = document.getElementById("o-luz-abajo"), d = document.getElementById("alternativos");
+    const enAlt = !!a && !!b && d.contains(a) && d.contains(b) && !document.querySelector(".o-fila > #o-luz-arriba, .o-fila > #o-luz-abajo");
+    const antes = [__estereo.E.luz_arriba, __estereo.E.luz_abajo];
+    d.open = true; await new Promise((r) => setTimeout(r, 300));
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    const cabe = ra.width >= 44 && ra.height >= 44 && rb.width >= 44 && rb.height >= 44 && ra.left >= 0 && rb.right <= innerWidth + 0.5 && rb.bottom <= innerHeight + 0.5;
+    a.click(); b.click(); await new Promise((r) => setTimeout(r, 200));
+    const despues = [__estereo.E.luz_arriba, __estereo.E.luz_abajo], oprimidos = [a.getAttribute("aria-pressed"), b.getAttribute("aria-pressed")];
+    a.click(); b.click(); d.open = false;
+    return JSON.stringify({ enAlt, cabe, antes, despues, oprimidos, a: [Math.round(ra.width), Math.round(ra.height)], abajo: Math.round(rb.bottom), alto: innerHeight }); })()`));
+  anota("los botones de luz solo están en «Controles alternativos», caben y funcionan", luces.enAlt && luces.cabe && luces.despues[0] !== luces.antes[0] && luces.despues[1] !== luces.antes[1] && luces.oprimidos[0] === String(luces.despues[0]), luces);
+  await evalua("localStorage.clear()");
 }
 
 // ---------------------------------------------------------------- Conocer: ficha y recorrido

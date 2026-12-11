@@ -12,8 +12,14 @@
 //   kbMosaicos() → KB bajados de mosaicos en esta página (para las pruebas)
 // un px del nivel puede verse hasta 1.25 veces más grande antes de pedir el nivel siguiente (casi no se nota y baja la mitad)
 import { reportar } from "./aviso-error.js";
-export const HOLGURA = 1.25;
-const MAX_CUADROS = 160;                      // cuadros en memoria (≈ 160 × 1 MB decodificado); se sueltan los más viejos
+export let HOLGURA = 1.25;
+let MAX_CUADROS = 160;                        // cuadros en memoria (≈ 160 × 1 MB decodificado); se sueltan los más viejos
+// calidad automática (kit/calidad.js): en un cel débil, más holgura (niveles más chicos a media distancia) y menos cuadros a
+// la vez. El zoom máximo sigue llegando al nivel 0 (todo el detalle de la foto): lo que se baja es lo que se ve de paso.
+// la holgura de la calidad solo vale de lejos: cerca del tamaño real de la foto (z ≥ 0.5) siempre la estricta, así el
+// zoom de la foto real llega a su detalle completo en cualquier calidad
+export const holgura = (z) => (z >= 0.5 ? 1.25 : HOLGURA);
+export function ajustarMosaico({ holgura = 1.25, cuadros = 160 } = {}) { HOLGURA = Math.max(1, holgura); MAX_CUADROS = Math.max(8, cuadros | 0); }
 const cuadros = new Map();                    // ruta → { img, listo, uso }
 let reloj = 0;
 
@@ -49,7 +55,7 @@ export function mosaico(dir, alCambio) {
   // si ni el nivel 0 alcanza, el 0 (es todo el detalle que tiene la foto)
   m.nivel = (z) => {
     const { niveles } = m.info;
-    for (let i = niveles.length - 1; i >= 0; i--) if (z * 2 ** niveles[i].n <= HOLGURA) return niveles[i];
+    for (let i = niveles.length - 1; i >= 0; i--) if (z * 2 ** niveles[i].n <= holgura(z)) return niveles[i];
     return niveles[0] || null;
   };
   m.dibujar = (g, { z, ox, oy, W, H, fx = 1, fy = 1, nitidez = 1, sinVista = false }) => {
@@ -61,7 +67,7 @@ export function mosaico(dir, alCambio) {
     g.save();
     g.translate(ox, oy); g.scale(fx, fy);
     if (!sinVista) g.drawImage(m.vista, 0, 0, m.vista.width * sv * z, m.vista.height * sv * z);
-    if (zz * sv <= HOLGURA) { g.restore(); return true; }        // la vista ya da todo el detalle que cabe
+    if (zz * sv <= holgura(zz)) { g.restore(); return true; }    // la vista ya da todo el detalle que cabe
     const L = m.nivel(zz);
     if (!L) { g.restore(); return true; }
     const s = 2 ** L.n, t = m.info.tam;                       // px del original por px del nivel; lado del cuadro

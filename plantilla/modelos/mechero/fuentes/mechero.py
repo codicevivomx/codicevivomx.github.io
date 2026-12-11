@@ -2,7 +2,8 @@
 
 Datos (../datos.json; de nivel «fragmento», por confirmar): 137 mm de alto, tubo de Ø 11 mm, oliva estriada de
 7.9 mm, base niquelada. Estimado: base de Ø 80 mm, tubo de Ø interior 9 mm, collarín de 20 mm con dos ventanas
-opuestas. Incluye la manguera de látex y la llave del gas de la mesa (ahí se enciende y se apaga). Sin marca.
+opuestas. Incluye la manguera de látex, la llave del gas de la mesa (cuatro tornillos en su brida) y la caja de
+cerillos con un cerillo encima (el Guíame de mechero.json enciende con cerillo). Logo «amoxtli» bajo «GAS LP» (estándar §14).
 
 Mundo: Z arriba, usuario en −Y, eje del tubo en x = y = 0, entrada de gas hacia +X, base en z = 0.
 Partes `mechero_*`. Estado del .glb: collarín cerrado (0°), llave cerrada (palanca cruzada) y las tres flamas
@@ -60,10 +61,12 @@ M["flama_nucleo"] = flama("flama_nucleo", "FFF2A6", 0.95, fuerza=1.7)
 
 # ---------------------------------------------------------------- medidas
 ALTO = 0.137                  # dato (fragmento)
-R_TUBO, RI_TUBO = 0.0055, 0.0045          # Ø 11 mm (dato) y Ø interior 9 mm (estimado)
+R_TUBO, RI_TUBO = 0.00625, 0.0051        # Ø 12.5 mm y Ø interior 10.2 mm, estimados (verificar): con el Ø 11 del dato (fragmento)
+#                                           el tubo se veía delgado contra las fotos (docs/fidelidad.md)
 R_BASE = 0.045                # estimado (Ø 90 mm): base ancha y pedestal alto, como los mecheros escolares
-Z_CUBO = 0.046                # tapa del cubo de la base: ahí asientan el tubo y el collarín
-Z_OLIVA = 0.0300
+Z_CUBO = 0.034                # tapa del cubo de la base: ahí asientan el tubo y el collarín (antes 0.046: el tubo se veía corto;
+#                               ahora mide 103 mm y el alto total sigue en 137 mm, dato)
+Z_OLIVA = 0.0280
 R_OLIVA = 0.00395             # Ø 7.9 mm (dato)
 COL = (Z_CUBO + 0.0004, Z_CUBO + 0.0204)          # collarín: 20 mm
 VENT = (Z_CUBO + 0.0052, Z_CUBO + 0.0172)       # ventanas del collarín y orificios de aire del tubo (z)
@@ -104,6 +107,9 @@ def hacer_base():
         nervios.append(c.tubo(f"nervio_{k}", [d * 0.0125 + Vector((0, 0, 0.0185)), d * 0.026 + Vector((0, 0, 0.0124)), d * 0.041 + Vector((0, 0, 0.0074))],
                               [0.0026, 0.0028, 0.0023], M["metal"], lados=10))
     gas = c.grabado("txt_gas", "GAS LP", 0.0044, Matrix.Translation((0, -0.0345, 0.0101)) @ Matrix.Rotation(math.radians(18), 4, "X"), M["grabado_negro"])
+    # §14: logo de la familia, abajo de «GAS LP», en la misma pendiente del domo
+    marca_logo = c.logo(None, 0.0034, Matrix.Translation((0, -0.0395, 0.0084)) @ Matrix.Rotation(math.radians(18), 4, "X"))
+    gas = c.unir([gas, marca_logo], "txt_gas")
     base = c.unir([b] + nervios + [gas], "mechero_base")
     c.parte(base, "mechero_base", 0.0011)
 
@@ -263,13 +269,18 @@ def hacer_manguera():
 # ---------------------------------------------------------------- llave del gas de la mesa (un cuarto de vuelta)
 def hacer_llave():
     x, y = LLAVE.x, LLAVE.y
-    cuerpo = c.torneado("llave_cuerpo", [(0.0, 0.0), (0.0170, 0.0), (0.0170, 0.0030), (0.0150, 0.0048), (0.0085, 0.0058), (0.0080, 0.0400),
+    cuerpo = c.torneado("llave_cuerpo", [(0.0, 0.0), (0.0225, 0.0), (0.0225, 0.0030), (0.0172, 0.0030), (0.0150, 0.0048), (0.0085, 0.0058), (0.0080, 0.0400),
                                          (0.0105, 0.0440), (0.0125, 0.0500), (0.0125, 0.0600), (0.0105, 0.0660), (0.0060, 0.0690),
                                          (0.0060, 0.0718), (0.0, 0.0718)], 40, M["metal"], abajo=False, arriba=False,
                         marco=Matrix.Translation((x, y, 0)))
     sal = oliva_estriada("llave_salida", 0.0400, M["acero"], d0=0.0118)
     sal.matrix_world = c.hacia((0, -1, 0), (x, y, Z_SALIDA))
-    ll = c.unir([cuerpo, sal], "mechero_llave_gas")
+    # §14: la brida atornillada a la mesa (cuatro tornillos a la vista)
+    tor = []
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        tor += c.tornillo(f"tornillo_llave_{k}", (x + 0.0198 * math.cos(a), y + 0.0198 * math.sin(a), 0.0030), (0, 0, 1), r=0.0016, giro=30 * k)
+    ll = c.unir([cuerpo, sal, *tor], "mechero_llave_gas")
     c.parte(ll, "mechero_llave_gas", 0.0010, piv=(x, y, 0))
     # palanca coral: cruzada respecto a la salida = cerrada (así va en el .glb); gira 90° para abrir
     eje = c.torneado("palanca_eje", [(0.0, 0.0720), (0.0072, 0.0720), (0.0078, 0.0735), (0.0078, 0.0790), (0.0066, 0.0802), (0.0, 0.0802)], 24,
@@ -280,6 +291,42 @@ def hacer_llave():
     c.colgar_de(pal, ll)
 
 
+# ---------------------------------------------------------------- caja de cerillos y un cerillo, en la mesa
+# Caja de cartón de las de la tienda (≈ 52 × 36 × 15 mm, estimado: verificar con la de la escuela), con la lija en los
+# dos costados largos; un cerillo de madera acostado encima. La página toma el cerillo, lo raspa en la lija (flama hecha
+# en la página) y lo lleva a la boca del tubo.
+CAJA = Vector((0.115, -0.075, 0.0))                 # al frente, a la derecha del mechero
+CJ = (0.052, 0.036, 0.015)
+M["carton"] = c.toon("carton_cerillos", "F2E3B3", papel=0.45, giro_sombra=0.08, sat_sombra=1.1)
+M["madera"] = c.toon("madera_cerillo", "E3C48E", papel=0.3, giro_sombra=0.06, sat_sombra=1.05)
+M["cabeza"] = c.toon("cabeza_cerillo", "B5523B", papel=0.0, giro_sombra=0.0, sat_sombra=1.0, sombra=0.75)
+
+
+def hacer_cerillos():
+    x, y, w, d, h = CAJA.x, CAJA.y, *CJ
+    funda = c.caja("caja_funda", (w, d, h), (x, y, h / 2), M["carton"], bisel=0.12)
+    lijas = [c.caja(f"caja_lija_{s}", (w - 0.006, 0.0006, h - 0.004), (x, y + s * (d / 2 + 0.0002), h / 2), M["negro"], bisel=0, seg=1)
+             for s in (-1, 1)]
+    # cajón un poco salido por la derecha (se ven las cabezas de los cerillos de adentro)
+    cajon = c.caja("caja_cajon", (0.010, d - 0.003, h - 0.003), (x + w / 2 + 0.0035, y, h / 2), M["carton"], bisel=0.1)
+    cabezas = []
+    for k in range(5):
+        cabezas.append(c.caja(f"cabeza_dentro_{k}", (0.0035, 0.0034, 0.0030), (x + w / 2 + 0.0066, y - 0.012 + k * 0.006, h - 0.0028),
+                              M["cabeza"], bisel=0.45))
+    etiqueta = c.grabado("caja_txt", "CERILLOS", 0.0052, Matrix.Translation((x - 0.002, y, h + 0.00012)), M["grabado_negro"])
+    marca = c.logo(None, 0.0034, Matrix.Translation((x - 0.002, y - 0.009, h + 0.00012)))
+    caja = c.unir([funda, *lijas, cajon, *cabezas, etiqueta, marca], "mechero_caja_cerillos")
+    print("GASTADO caja_cerillos", c.gastar(caja, "carton", "crema_gastado"))
+    c.parte(caja, "mechero_caja_cerillos", 0.0007, piv=(x, y, 0))
+    # el cerillo: palito de 2.2 mm × 50 mm con su cabeza, acostado sobre la caja (origen en su centro)
+    zc = h + 0.0013
+    palo = c.caja("cerillo_palo", (0.046, 0.0022, 0.0022), (x - 0.002, y + 0.006, zc), M["madera"], bisel=0.2, seg=1)
+    cab = c.torneado("cerillo_cabeza", [(0.0, 0.0), (0.0012, 0.0004), (0.0018, 0.0016), (0.0017, 0.0034), (0.0010, 0.0046), (0.0, 0.0050)], 12,
+                     M["cabeza"], abajo=False, arriba=False, marco=c.hacia((1, 0, 0), (x + 0.0205, y + 0.006, zc)))
+    ce = c.unir([palo, cab], "mechero_cerillo")
+    c.parte(ce, "mechero_cerillo", 0.0005, piv=(x, y + 0.006, zc))
+
+
 # ---------------------------------------------------------------- armar
 hacer_base()
 hacer_canon()
@@ -287,10 +334,11 @@ hacer_collarin()
 hacer_flamas()
 hacer_manguera()
 hacer_llave()
+hacer_cerillos()
 
 P = c.PARTES
 c.choques(permitidos=[("mechero_flama_azul", "mechero_flama_amarilla"), ("mechero_flama_cono", "mechero_flama_amarilla"), ("mechero_flama_azul", "mechero_flama_cono"),
-                      ("mechero_base", "mechero_esprea"), ("mechero_base", "mechero_entrada_gas")])
+                      ("mechero_base", "mechero_esprea"), ("mechero_base", "mechero_entrada_gas"), ("mechero_caja_cerillos", "mechero_cerillo")])
 raiz, heroe, cuenta = c.armar("mechero")
 mesa = c.mesa()
 FLAMAS = ("mechero_flama_azul", "mechero_flama_cono", "mechero_flama_amarilla")
@@ -322,6 +370,7 @@ c.render(cuerpo + [P["mechero_flama_azul"]], os.path.join(CAPTURAS, "frente.jpg"
 c.render([P["mechero_collarin"], marca((0.055, 0, 0.020)), marca((-0.022, 0, 0.085))], os.path.join(CAPTURAS, "cerca-collarin-abierto.jpg"), 1100, (0.25, -1.0, 0.30))
 c.render([P["mechero_flama_azul"], marca((0, 0, 0.125))], os.path.join(CAPTURAS, "cerca-flama-azul.jpg"), 500, (0.0, -1.0, 0.05))
 c.render([P["mechero_llave_gas"], P["mechero_llave_palanca"]], os.path.join(CAPTURAS, "cerca-llave-abierta.jpg"), 800, (0.8, -1.0, 0.7))
+c.render([P["mechero_caja_cerillos"], P["mechero_cerillo"]], os.path.join(CAPTURAS, "cerca-cerillos.jpg"), 900, (0.5, -1.0, 0.8))
 # flama luminosa: collarín cerrado
 pose(0, 90, FLAMAS[2:])
 c.render(cuerpo + [P["mechero_flama_amarilla"]], os.path.join(CAPTURAS, "frente-flama-amarilla.jpg"), 700, (0.0, -1.0, 0.10))
