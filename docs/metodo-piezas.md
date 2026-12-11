@@ -159,6 +159,11 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   criterio, árbol de parentesco contra uno de consulta y la euglena como caso difícil; Guíame de 12 pasos, un reto;
   suite 87 de 87 (Guíame completa en 390 × 844 @3, 360 y 412). Lo que hay que verificar, en `docs/carriles/C.md`.
   Sin probar en teléfono real.
+- **Decimoquinto encargo (10 dic):** Guíame «un paso, una acción» (§3) en balanza, termómetro, probeta, dinamómetro,
+  pH, mechero y vacunas, con la cámara a la pieza del paso y `aLaVista()` revisado a 360/390/412 @3; suites completas
+  pasan. **Separación de mezclas (qui-3)** armada con el kit en `plantilla/interactivos/separacion/` (43 pasos, 13 errores
+  con consecuencia, calidad automática); ligera 50/50, media y alta por repetir con el semáforo libre. Detalle en
+  `docs/carriles/C.md`. Sin probar en teléfono real.
 - Pendiente: aprobación de Gato con las capturas, medir el material real de la escuela, copiar los colores de la
   carta de pH del envase (los del modelo no son de un fabricante) y armarlas con el kit cuando A lo extraiga.
 

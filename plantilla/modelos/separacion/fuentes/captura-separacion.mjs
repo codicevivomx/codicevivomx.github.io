@@ -1,0 +1,443 @@
+// captura-separacion.mjs — Prueba la página «Separación de mezclas» (qui-3) en Chrome sin ventana (CDP, sin dependencias; Node ≥ 22),
+// como captura-mechero.mjs: celular vertical (412 × 915, táctil) y compu (1280 × 720); Guíame a 360/390/412 con DPR 3.
+//     node plantilla/modelos/separacion/fuentes/captura-separacion.mjs [carpeta de salida]
+//     (por defecto %TEMP%\carril-C\separacion-capturas)
+// env: PUERTO (8023, carril C) · CALIDAD=ligera|media|alta · SOLO=grupo[,grupo]: arranque | errores | guia | conocer | prueba | extras
+//      ANCHO=360|390|412 (un solo ancho del Guíame) · FOTOS=1 (una captura por paso) · DESDE=tela (depurar: Guíame desde la evaporación)
+// Revisa: copias idénticas, arranque sin errores, toques reales en el 3D, los 13 errores con su consecuencia y su conteo,
+// Guíame completo (aLaVista en cada paso y el revisor de blindaje), Conocer, Ponte a prueba con el reto y la evidencia.
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { COPIAS } from "./copiar-a-la-pagina.mjs";
+import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
+
+const AQUI = dirname(fileURLToPath(import.meta.url));
+const SITIO = join(AQUI, "..", "..", "..", "interactivos");
+const PUERTO = +(process.env.PUERTO || 8023);
+const SALIDA = process.argv[2] || join(tmpdir(), "carril-C", "separacion-capturas");
+const SOLO = (process.env.SOLO || "").split(",").filter(Boolean);
+const va = (g) => !SOLO.length || SOLO.includes(g);
+mkdirSync(SALIDA, { recursive: true });
+const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".mp3": "audio/mpeg" };
+const srv = createServer((q, r) => {
+  const f = join(SITIO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
+  readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
+}).listen(PUERTO);
+setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 3600000);   // tres Guíame completos de 43 pasos
+
+const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
+  `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
+// CALIDAD=ligera|media|alta agrega ?calidad= a cada página (kit/calidad.js): el Guíame y los controles deben pasar igual en las tres
+const conCalidad = (c = "") => (process.env.CALIDAD ? `${c}${c.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
+const w = (ms) => new Promise((r) => setTimeout(r, ms));
+let ws;
+for (let i = 0; i < 40 && !ws; i++) {
+  try { const l = await (await fetch(`http://127.0.0.1:${PUERTO + 1336}/json`)).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {}
+  await w(250);
+}
+if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener("open", r));
+let id = 0; const pend = new Map(); const consola = [];
+ws.addEventListener("message", (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") consola.push("ERROR " + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
+  if (m.method === "Runtime.consoleAPICalled" && m.params.type !== "log") consola.push(m.params.type + ": " + m.params.args.map((a) => a.value ?? a.description).join(" "));
+  if (m.method === "Network.loadingFailed" && !m.params.canceled) consola.push("RED " + m.params.errorText);
+});
+const cdp = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const evalua = async (expr) => {
+  const r = (await cdp("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true })).result;
+  if (r.exceptionDetails) throw new Error(expr.slice(0, 80) + " → " + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
+  return r.result.value;
+};
+await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Network.enable");
+await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "try { localStorage.clear(); } catch {}" });
+
+let MOVIL = true, VP = { w: 412, h: 915 };
+async function foto(archivo) {
+  const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: 0.5 } });
+  writeFileSync(join(SALIDA, archivo.replace(/\.png$/, ".webp")), Buffer.from(r.result.data, "base64"));
+  console.log("captura", archivo.replace(/\.png$/, ".webp"));
+}
+async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 2.625 : 1) {
+  MOVIL = movil; VP = { w: ancho, h: alto };
+  await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
+  await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/separacion/index.html${conCalidad(consulta)}` });
+  for (let i = 0; i < 80; i++) { if (await evalua("!!window.__separacion && (__separacion.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
+  await w(1500);
+}
+const cel = () => abrir(412, 915, true);
+async function puntero(tipo, x, y) {
+  if (MOVIL) await cdp("Input.dispatchTouchEvent", { type: { abajo: "touchStart", mover: "touchMove", arriba: "touchEnd" }[tipo], touchPoints: tipo === "arriba" ? [] : [{ x, y }] });
+  else await cdp("Input.dispatchMouseEvent", { type: { abajo: "mousePressed", mover: "mouseMoved", arriba: "mouseReleased" }[tipo], x, y, button: "left", buttons: tipo === "arriba" ? 0 : 1, clickCount: 1 });
+}
+async function toque(x, y) { await puntero("abajo", x, y); await w(60); await puntero("arriba", x, y); await w(500); }
+async function arrastrar(x, y, dx, dy, pasos = 12) {
+  await puntero("abajo", x, y);
+  for (let k = 1; k <= pasos; k++) { await puntero("mover", x + (dx * k) / pasos, y + (dy * k) / pasos); await w(30); }
+  await puntero("arriba", x + dx, y + dy); await w(700);
+}
+const S = (expr) => evalua(`JSON.stringify(__separacion.${expr})`).then((t) => (t === undefined ? undefined : JSON.parse(t)));
+const E = (campo) => S(`E.${campo}`);
+const errores = async (e) => (await S("sesion()")).errores[e] || 0;
+async function hastaQue(f, ms = 8000) { for (let t = 0; t < ms; t += 100) { if (await f()) return true; await w(100); } return false; }
+const res = [];
+const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok, ...extra }); console.log(ok ? "ok " : "FALLA", prueba, Object.keys(extra).length ? JSON.stringify(extra) : ""); };
+const vista = async (n) => { await evalua(`__separacion.irA("${n}", true)`); await w(900); };
+const aviso = () => evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent");
+const reinicia = async (o = {}) => { await evalua(`(__separacion.empezarDe(${JSON.stringify(o)}), __separacion.cambio(), true)`); await w(300); };
+
+const P = (que) => S(`pantalla("${que}")`);
+const PC = (c) => S(`pantallaControl("${c}")`);
+
+// ---------------------------------------------------------------- copias
+{
+  const igual = (a, b) => { try { return readFileSync(a).equals(readFileSync(b)); } catch { return false; } };
+  const malas = COPIAS.filter(([de, , a]) => !igual(de, a)).map(([, a]) => a);
+  anota("la página trae copias idénticas de los modelos, sustancias.json y la portada", malas.length === 0, { malas });
+}
+
+// ---------------------------------------------------------------- portada y arranque
+if (va("arranque")) {
+  await abrir(412, 915, true, "");
+  await foto("cel-portada.png");
+  anota("la portada trae la pregunta de ciencia y los procesos SEP 1 y 3", await evalua("!!document.querySelector('#portada .pregunta') && /1/.test(document.querySelector('.sep-procesos')?.textContent || '') && /3/.test(document.querySelector('.sep-procesos')?.textContent || '')"));
+  await evalua("document.getElementById('empezar').click()");
+  await hastaQue(() => evalua("__separacion.listo()"), 30000); await w(2000);
+  anota("arranca desde la portada", await evalua("__separacion.listo() && document.getElementById('cargando').hidden"));
+  anota("el kit entiende todo el archivo de datos", (await S("L.faltan")).length === 0 && (await S("L.sinEntender")).length === 0, { faltan: await S("L.faltan"), sinEntender: await S("L.sinEntender") });
+  anota("la vista 3D no está vacía", !(await S("sonda3d()"))?.plano);
+  await foto("cel-inicio.png");
+}
+
+// ---------------------------------------------------------------- gestos del alumno (con el dedo, donde se ve la pieza)
+const ST = () => S("estado()");
+const C = (js) => evalua(`(() => { const c = __separacion.contenidos(); ${js}; return true; })()`);
+// la cámara llegó a la pieza del paso: sin viaje y sin moverse en 300 ms (el viaje puede empezar un cuadro después del cambio de paso)
+async function camaraQuieta() {          // con la PC lenta (alta, SwiftShader) un cuadro tarda: se cuentan cuadros, no ms
+  const otros = async (n) => { const c0 = await S("cuadros()"); for (let t = 0; t < 100 && (await S("cuadros()")) < c0 + n; t++) await w(50); };
+  for (let t = 0; t < 40; t++) {
+    await otros(2); const a = JSON.stringify(await S("cam()")); await otros(2);
+    if (!(await S("viajando()")) && a === JSON.stringify(await S("cam()"))) return;
+  }
+}
+const ultimoToque = {};
+async function tocarC(c) { const p = await PC(c); if (!p) return false; Object.assign(ultimoToque, { c, p, gesto: await S("gesto()"), bajo: await S(`bajo(${p.x}, ${p.y})`) }); await toque(p.x, p.y); ultimoToque.soltado = await S("ultimoGesto()"); ultimoToque.rayos1 = await S(`rayos(${p.x}, ${p.y})`); return true; }
+// mantener el dedo sobre una pieza hasta que se cumpla algo (como el alumno: suelta al ver la marca)
+async function sostener(c, hasta, ms = 30000) {
+  const p = await PC(c); if (!p) return false;
+  await puntero("abajo", p.x, p.y);
+  let ok = false;
+  for (let t = 0; t < ms; t += 50) { if (await hasta()) { ok = true; break; } await w(50); }
+  await puntero("arriba", p.x, p.y); await w(400);
+  return ok;
+}
+// llevar una pesa a un valor arrastrándola a lo largo de su brazo
+async function pesaA(c, v) {
+  for (let i = 0; i < 4; i++) {
+    const e = await S(`ejePesa("${c}")`), d = (v - e.v) / e.max;
+    if (Math.abs(v - e.v) < 0.03) return true;
+    const p = await PC(c); if (!p) return false;
+    const k = v >= e.max ? 1.15 : v <= 0 ? 1.15 : 1;
+    await arrastrar(p.x, p.y, e.dx * d * k, e.dy * d * k, 16);
+  }
+  const e = await S(`ejePesa("${c}")`); return Math.abs(v - e.v) < 0.03;
+}
+// el fiel en la raya: pesa chica al valor que falta (piso de 10 con la mediana)
+async function equilibrar() {
+  const s = await ST();
+  await pesaA("pesa_100", Math.floor((s.carga - s.jinete_500) / 10) * 10);
+  const s2 = await ST();
+  await pesaA("pesa_10", Math.round((s2.carga - s2.jinete_500 - s2.jinete_100) / 0.05) * 0.05);
+  return hastaQue(async () => { const q = await ST(); return q.en_cero && q.fiel_quieto; }, 6000);
+}
+async function revolver(c = "agitador", vueltas = 12) {
+  const p = await PC(c); if (!p) return;
+  await puntero("abajo", p.x, p.y); await w(40);
+  for (let k = 1; k <= vueltas * 24; k++) { const a = (k / 24) * 2 * Math.PI; await puntero("mover", p.x + 26 * Math.sin(a), p.y + 14 * (1 - Math.cos(a))); await w(16); }
+  await puntero("arriba", p.x, p.y); await w(400);
+}
+async function anilloA() {
+  for (let i = 0; i < 8; i++) {
+    const s = await ST(); if (s.tallo_toca) return true;
+    const p = await PC("anillo"); if (!p) return false;
+    const h = s.altura_anillo, meta = 0.185;
+    await arrastrar(p.x, p.y, 0, Math.max(-140, Math.min(140, (h - meta) * 900)), 12);
+  }
+  return (await ST()).tallo_toca;
+}
+async function verterTodo(c, cuanto, aguanta) {   // en tandas: sin rebasar el papel (o la cápsula)
+  for (let i = 0; i < 12; i++) {
+    if ((await ST())[cuanto] < 1) return true;
+    await sostener(c, async () => { const s = await ST(); return s[cuanto] < 1 || aguanta(s); }, 20000);
+    await hastaQue(async () => !aguanta(await ST(), true), 20000);
+  }
+  return (await ST())[cuanto] < 1;
+}
+async function arrastrarA(c, que, pasos = 18) { const a = await PC(c), b = await P(que); if (!a || !b) return false; await arrastrar(a.x, a.y, b.x - a.x, b.y - a.y, pasos); return true; }
+// girar la palanca de la llave: el dedo da vuelta alrededor de su eje (como el alumno), primero un poco para ver el sentido
+async function girarLlave(grados) {
+  const p = await P("llave_punta"), n = 14;
+  await puntero("abajo", p.x, p.y); await w(30);
+  let q = p;
+  for (let k = 1; k <= n; k++) { q = await P(`llave_punta:${p.grados + grados * k / n}`); await puntero("mover", q.x, q.y); await w(30); }
+  await puntero("arriba", q.x, q.y); await w(500);
+}
+async function llaveA(lo, hi) {        // girar hacia la izquierda (grados negativos en la mesa) cierra
+  for (let i = 0; i < 6; i++) {
+    const v = await E("llave"); if (v >= lo && v <= hi) return true;
+    await girarLlave(hi <= 0 ? -v - 15 : ((lo + hi) / 2 - v) * 0.9);   // cerrar del todo: hasta el tope
+  }
+  const v = await E("llave"); return v >= lo && v <= hi;
+}
+async function tocarBoton(sel) {
+  const r = await evalua(`(() => { const b = ${sel}; if (!b) return null; b.scrollIntoView({ block: "nearest" }); const q = b.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; })()`);
+  if (!r) return false; await toque(r[0], r[1]); return true;
+}
+const opcion = (t) => tocarBoton(`[...document.querySelectorAll("#paso-acciones .kit-respuesta-ops button")].find((b) => b.dataset.valor.startsWith(${JSON.stringify(t)}))`);
+async function escribir(v) {
+  await evalua(`(() => { const i = document.querySelector("#paso-acciones .kit-respuesta-valor"); i.value = ${JSON.stringify(String(v))}; })()`);
+  return tocarBoton(`document.querySelector("#paso-acciones .kit-respuesta button[type=submit], #paso-acciones .kit-respuesta button")`);
+}
+const PAPEL_LLENO = 26;      // mL que ocupa el papel (líquido y arena) al soltar el vaso: lo que sigue cayendo no lo rebasa
+const ACCIONES = [
+  ["pesa10", () => pesaA("pesa_10", 10)],
+  ["sal", () => sostener("frasco_sal", async () => (await E("papel_g")) >= 9.93)],
+  ["vaciar_sal", () => tocarC("papel_pesar")],
+  ["arena", () => sostener("frasco_arena", async () => (await E("papel_g")) >= 9.93)],
+  ["vaciar_arena", () => tocarC("papel_pesar")],
+  ["agua", () => sostener("piseta", async () => (await E("agua_probeta")) >= 49.6)],
+  ["vaciar_agua", async () => { await tocarC("probeta"); await hastaQue(async () => (await E("agua_mL")) > 0, 5000); }],
+  ["agitar", async () => { for (let i = 0; i < 4 && (await E("sal_suelta_g")) > 0.05; i++) await revolver(); }],
+  ["clasificar", () => opcion("Heterogénea")],
+  ["doblar", async () => { for (let i = 0; i < 3; i++) await tocarC("papel_filtro"); }],
+  ["asentar", () => tocarC("embudo")],
+  ["mojar", () => tocarC("piseta")],
+  ["anillo", () => anilloA()],
+  ["guia", () => tocarC("agitador")],
+  ["verter", () => verterTodo("vaso_mezcla", "mezcla_mL", (s, bajando) => s.papel_nivel_mL > (bajando ? 12 : PAPEL_LLENO))],
+  ["esperar", () => hastaQue(async () => (await ST()).goteo_mL <= 0.2, 30000)],
+  ["revisar", () => opcion("Transparente")],
+  ["pesa_cero", () => pesaA("pesa_10", 0)],
+  ["capsula_platillo", () => tocarC("capsula")],
+  ["pesa100", async () => { const s = await ST(); await pesaA("pesa_100", Math.floor(s.carga / 10) * 10); }],
+  ["pesa10b", () => equilibrar()],
+  ["masa1", async () => escribir((await ST()).lectura.toFixed(2))],
+  ["tela", () => tocarC("tela")],
+  ["capsula_tripie", () => tocarC("capsula")],
+  ["pasar", () => verterTodo("vaso_filtrado", "filtrado_mL", (s) => s.capsula_mL > 53)],
+  ["cerillo", () => tocarC("cerillo")],
+  ["boca", async () => { await w(500); return arrastrarA("cerillo", "boca", 16); }],
+  ["gas", () => tocarC("gas")],
+  ["azul", async () => { const a = await PC("aire"); if (a) await arrastrar(a.x, a.y, 100, 0); }],
+  ["hervir", () => hastaQue(async () => (await ST()).capsula_mL < 15, 60000)],
+  ["bajar", () => llaveA(15, 45)],
+  ["apagar", async () => { await hastaQue(async () => (await ST()).capsula_mL <= 5, 60000); await llaveA(0, 0); }],
+  ["secar", () => hastaQue(async () => (await ST()).capsula_mL < 0.05, 30000)],
+  ["pinzas", async () => { await w(600); return arrastrarA("pinzas", "borde", 18); }],
+  ["azulejo", () => arrastrarA("capsula", "azulejo", 18)],
+  ["enfriar", () => hastaQue(async () => (await ST()).capsula_c < 40, 60000)],
+  ["capsula_platillo2", () => tocarC("capsula")],
+  ["pesa100c", async () => { const s = await ST(); await pesaA("pesa_100", Math.floor((s.carga - s.jinete_500) / 10) * 10); }],
+  ["pesa10c", () => equilibrar()],
+  ["masa2", async () => escribir((await ST()).lectura.toFixed(2))],
+  ["calcular", async () => escribir((await ST()).recuperacion.toFixed(1))],
+  ["explicar", () => opcion("La sal está disuelta")],
+  // el papel se levanta cuando ya escurrió: si aún gotea (la máquina lenta), el alumno espera y vuelve a intentar
+  ["tirar", async () => { for (let k = 0; k < 4; k++) { await w(k ? 2000 : 400); if (!(await arrastrarA("papel_filtro", "bote", 20))) return false; if (await hastaQue(async () => (await E("papel_filtro")) === "bote", 1500)) return true; } return false; }],
+];
+const SIN_FLECHA = new Set(["esperar", "hervir", "secar", "enfriar", "calcular", "explicar"]);   // pasos de esperar o de escribir
+
+// ---------------------------------------------------------------- Guíame a 360/390/412 con DPR 3, aLaVista en cada paso y el revisor
+if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filter(([a]) => !process.env.ANCHO || +process.env.ANCHO === a)) {
+  const R = crearRevisor({ cdp, evalua, gancho: "__separacion", campos: [] });
+  const anotaG = (t, ok, x) => anota(`${t} [${AN} × ${AL} @3]`, ok, x), fotoG = AN === 412 ? foto : (a) => foto(a.replace(/^cel-/, `cel${AN}-`));
+  await abrir(AN, AL, true, undefined, 3);
+  await evalua("__separacion.abrirGuia(true)"); await w(1200);
+  const paso = () => S("guia()");
+  anotaG("Guíame arranca con la mesa lista y nada pesado", (await paso()).id === "pesa10" && (await E("sal_inicial_g")) === 0, await paso());
+  await fotoG("cel-guiame-1.png");
+  // DESDE=tela (solo para depurar): salta a la evaporación con la filtración y la primera pesada hechas
+  if (process.env.DESDE === "tela") {
+    const k = ACCIONES.findIndex(([d]) => d === "tela");
+    await evalua(`__separacion.irPaso(${k})`);
+    await reinicia({ jinete_100: 50, jinete_10: 1, sal_inicial_g: 10, arena_inicial_g: 10, agua_mL: 50, mezcla_ok: true, dobleces: 3, papel_en_embudo: true, papel_filtro: "embudo", papel_mojado: true, altura_anillo: 0.18, agitador: "guia", filtrado_ok: true, masa_vacia: 51, capsula: "platillo", en_platillo: "la_capsula" });
+    await C("c.B.agregar(\"agua\", 46); c.B.disuelto.sal = 9.2; c.P.agregar(\"agua\", 4); c.P.solidos.arena = 10");
+  }
+  const ids = ACCIONES.map(([d]) => d);
+  const pasado = (p, d) => p.id === d || p.id === null || ids.indexOf(p.id) > ids.indexOf(d);
+  const vistaMal = [];
+  const revisarVista = async (n) => {
+    await camaraQuieta();
+    const v = await S("aLaVista()");
+    if (!v) return;
+    const ok = v.dentro && v.tocable && v.libre && v.flecha === true;
+    if (!ok) { vistaMal.push(n); anotaG(`Guíame: en el paso «${n}» se ve la pieza que hay que tocar y la flecha está sobre ella`, false, v); }
+  };
+  let todo = true, vistos = 0;
+  for (let k = 0; k < ACCIONES.length; k++) {
+    const [de, f] = ACCIONES[k], sig = ACCIONES[k + 1]?.[0] ?? null;
+    const antes = await paso();
+    if (antes.id !== de && pasado(antes, de)) continue;           // ya se cumplía: se marcó solo
+    if (antes.id !== de) { todo = false; anotaG(`Guíame: debía estar en «${de}»`, false, antes); break; }
+    if (!SIN_FLECHA.has(de)) { await revisarVista(de); vistos++; }
+    await camaraQuieta();
+    if (process.env.FOTOS) await fotoG(`cel-g-${String(k + 1).padStart(2, "0")}-${de}.png`);
+    await f();
+    const ok = await hastaQue(async () => { const p = await paso(); return sig ? pasado(p, sig) : p.paso >= p.de; }, 12000);
+    await R.revisar(`paso «${de}»`);
+    if (!ok) { todo = false; anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), toque: ultimoToque, e: await ST(), aviso: await evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent") }); await fotoG(`cel-falla-${de}.png`); break; }
+  }
+  const n = await S("L.guiame.length");
+  anotaG(`Guíame completo con el archivo de datos (${n} de ${n})`, todo && (await paso()).paso === n, await paso());
+  anotaG(`en cada paso de tocar, la pieza se ve y la flecha cae en ella (${vistos} pasos)`, todo && !vistaMal.length, { vistaMal });
+  anotaG("pasos contados en la evidencia, sin errores", (await S("sesion()")).pasos === n && Object.values((await S("sesion()")).errores).every((v) => !v), { s: await S("sesion()") });
+  anotaG("recupera entre 90 y 100 % de la sal", (await ST()).recuperacion >= 90 && (await ST()).recuperacion <= 100, { rec: (await ST()).recuperacion });
+  await fotoG("cel-guiame-listo.png");
+  const r = R.resumen();
+  anota(`blindaje ${AN} × ${AL} @3: en todo el Guíame la vista 3D no queda vacía y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 20, r);
+}
+
+// ---------------------------------------------------------------- los 13 errores: cada uno con su consecuencia a la vista y su conteo
+const FILTRO = { mezcla_lista: true, dobleces: 3, papel_en_embudo: true, papel_filtro: "embudo", papel_mojado: true, altura_anillo: 0.185, agitador: "guia" };
+const ENCENDIDO = { llave: 90, collarin: 50, encendido: true, tela: "tripie", capsula: "tripie" };
+const avisa = async (re) => re.test(await aviso());
+if (va("errores")) {
+  await cel(); await evalua("document.getElementById('aviso-cerrar')?.click()");
+  // 1 · sal sin disolver al papel
+  await reinicia({ ...FILTRO, sal_suelta_g: 4 }); await vista("verter");
+  await sostener("vaso_mezcla", async () => (await errores("no_disolvio")) > 0, 8000);
+  anota("1 · verter con sal sin disolver: se queda en el papel con la arena, se pierde y se cuenta", (await errores("no_disolvio")) === 1 && (await E("sal_perdida_g")) > 3 && await avisa(/sin disolver/), { aviso: await aviso() });
+  // 2 · rebasar el papel
+  await reinicia(FILTRO); await vista("verter");
+  await sostener("vaso_mezcla", async () => (await errores("rebasar_el_papel")) > 0 || (await ST()).mezcla_mL < 1, 25000);
+  anota("2 · sostener el vaso hasta rebasar el papel: pasa por fuera, el filtrado sale turbio y se cuenta", (await errores("rebasar_el_papel")) === 1 && await hastaQue(() => E("filtrado_turbio"), 4000) && await avisa(/encima del papel/), { aviso: await aviso() });
+  await foto("cel-error-rebaso.png");
+  // 3 · romper el papel con el agitador
+  await reinicia(FILTRO); await vista("verter");
+  { const a = await PC("agitador"); await arrastrar(a.x, a.y, 0, 60, 10); }
+  anota("3 · empujar el agitador contra el papel lo rompe y se cuenta; al filtrar sale turbio", (await errores("papel_roto")) === 1 && (await E("papel_roto")) && await avisa(/rompió el papel/), { aviso: await aviso() });
+  await sostener("vaso_mezcla", async () => (await ST()).mezcla_mL < 1, 15000);
+  anota("3 · … y el filtrado sale turbio (arena en el vaso de abajo)", await hastaQue(() => E("filtrado_turbio"), 6000));
+  // 4 · verter sin el agitador de guía
+  await reinicia({ ...FILTRO, agitador: "vaso" }); await vista("verter");
+  await sostener("vaso_mezcla", async () => (await errores("salpicar")) > 0, 10000);
+  anota("4 · verter sin el agitador de guía: salpica (charco en la mesa), se pierde sal y se cuenta", (await errores("salpicar")) === 1 && (await E("sal_perdida_g")) > 0 && await avisa(/salpicó/), { aviso: await aviso() });
+  await foto("cel-error-salpico.png");
+  // 5 · evaporar un filtrado turbio
+  await reinicia(ENCENDIDO); await C("c.C.agregar('agua', 20); c.C.disuelto.sal = 9; c.C.solidos.arena = 1.5"); await vista("capsula");
+  anota("5 · evaporar un filtrado turbio: sale café, pesa de más y se cuenta", await hastaQue(async () => (await errores("evaporar_turbio")) === 1, 30000) && await avisa(/arena/), { aviso: await aviso() });
+  // 6 · flama alta al final
+  await reinicia(ENCENDIDO); await C("c.C.agregar('agua', 3); c.C.disuelto.sal = 9.5; c.C.temperatura = 100"); await vista("capsula");
+  anota("6 · flama alta con la cápsula casi seca: la sal brinca fuera, se pierde y se cuenta", await hastaQue(async () => (await errores("flama_alta_al_final")) === 1, 20000) && await hastaQue(async () => (await E("sal_perdida_g")) > 0.01, 5000), { perdida: await E("sal_perdida_g") });
+  await foto("cel-error-brinca.png");
+  // 7 · la cápsula sin tela
+  await reinicia({ capsula: "platillo", en_platillo: "capsula" }); await vista("balanza");
+  await tocarC("capsula");
+  anota("7 · cápsula al tripié sin la tela: se ladea, se tira y se cuenta", (await errores("sin_tela")) === 1 && (await E("capsula")) === "ladeada" && await avisa(/tela/), { aviso: await aviso(), capsula: await E("capsula") });
+  await w(1800);
+  // 8 · la cápsula caliente con la mano
+  await reinicia({ tela: "tripie", capsula: "tripie" }); await C("c.C.temperatura = 95"); await vista("tripie");
+  await tocarC("capsula");
+  anota("8 · tocar la cápsula caliente con la mano: se rompe, la práctica se detiene y se cuenta", (await errores("con_la_mano")) === 1 && (await E("capsula")) === "rota" && await avisa(/Quema/), { aviso: await aviso() });
+  await foto("cel-error-rota.png");
+  // 9 · las pinzas mal puestas
+  await reinicia({ tela: "tripie", capsula: "tripie" }); await vista("pinzas");
+  await arrastrarA("pinzas", "centro_capsula", 18);
+  anota("9a · pinzas sin tomar el borde: quedan flojas", (await E("pinzas")) === "en_capsula" && (await E("agarre_flojo")));
+  { const k = await PC("capsula"), z = await P("azulejo"); if (k && z) await arrastrar(k.x, k.y, z.x - k.x, z.y - k.y, 16); }
+  anota("9b · … al llevarla, la cápsula resbala, se rompe y se cuenta", (await errores("agarre_flojo")) === 1 && (await E("capsula")) === "rota" && await avisa(/resbaló/), { aviso: await aviso() });
+  // 10 · llena de más
+  await reinicia(ENCENDIDO); await C("c.C.agregar('agua', 62); c.C.disuelto.sal = 9.5; c.C.temperatura = 95"); await vista("capsula");
+  anota("10 · cápsula a más de dos tercios: al hervir se derrama, se pierde sal y se cuenta", await hastaQue(async () => (await errores("llena_de_mas")) === 1, 20000) && (await E("sal_perdida_g")) > 0.5, { perdida: await E("sal_perdida_g") });
+  // 11 · pesar caliente
+  await reinicia({ tela: "tripie", capsula: "tripie" }); await C("c.C.temperatura = 90"); await vista("pinzas");
+  await arrastrarA("pinzas", "borde", 18); await w(300);
+  { const k = await PC("capsula"), z = await P("platillo"); if (k && z) await arrastrar(k.x, k.y, z.x - k.x, z.y - k.y, 20); }
+  anota("11 · pesar la cápsula caliente: el fiel tiembla, no se queda quieto y se cuenta", (await E("en_platillo")) === "la_capsula" && await hastaQue(async () => (await errores("pesar_caliente")) === 1, 4000) && !(await E("fiel_quieto")), { en: await E("en_platillo"), capsula: await E("capsula") });
+  // 12 · dejar el mechero solo
+  await reinicia(ENCENDIDO); await w(300);
+  await evalua("Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; true");
+  anota("12 · salir de la página con el mechero encendido: «nunca solo» y se cuenta", await hastaQue(async () => (await errores("dejar_solo")) === 1, 2000) && await avisa(/solo/), { aviso: await aviso() });
+  // 13 · la arena al lavabo
+  await reinicia({ ...FILTRO }); await C("c.A.partes = {}; c.A.disuelto = {}; c.A.solidos = {}; c.P.solidos.arena = 10"); await vista("residuos");
+  await arrastrarA("papel_filtro", "tarja", 20);
+  anota("13 · tirar el papel con arena en la tarja: se tapa, el agua se estanca y se cuenta", (await errores("arena_al_lavabo")) === 1 && (await E("tarja_tapada")) && await avisa(/lavabo/), { aviso: await aviso(), papel: await E("papel_filtro") });
+  await foto("cel-error-tarja.png");
+  const s = await S("sesion()"), trece = ["no_disolvio", "rebasar_el_papel", "papel_roto", "salpicar", "evaporar_turbio", "flama_alta_al_final", "sin_tela", "con_la_mano", "agarre_flojo", "llena_de_mas", "pesar_caliente", "dejar_solo", "arena_al_lavabo"];
+  // (verter de golpe sin la guía también puede rebasar el papel: ese se cuenta otra vez, como en la vida real)
+  anota("los 13 errores quedan contados en la evidencia", trece.every((e) => s.errores[e] >= 1), { errores: s.errores });
+}
+
+// ---------------------------------------------------------------- Conocer
+if (va("conocer")) {
+  await cel();
+  await evalua("document.getElementById('b-conocer').click()"); await w(400);
+  await evalua("document.getElementById('b-recorrido').click()"); await w(1400);
+  anota("recorrido de Conocer: ficha de la primera parte", !(await evalua("document.getElementById('ficha').hidden")) && (await S("seleccion()")) !== null, { sel: await S("seleccion()") });
+  await foto("cel-conocer.png");
+  const nf = await S("fichas()");
+  for (let k = 1; k < nf; k++) { await evalua("document.getElementById('rec-sig').click()"); await w(250); }
+  anota(`el recorrido llega a la última parte (${nf})`, (await evalua("document.getElementById('rec-num').textContent")) === `${nf} de ${nf}`);
+  await evalua("document.getElementById('ficha-cerrar').click()"); await w(400);
+}
+
+// ---------------------------------------------------------------- Ponte a prueba y el reto
+if (va("prueba")) {
+  await cel();
+  await evalua("document.getElementById('b-prueba').click()"); await w(400);
+  const preguntas = await S("L.preguntas.length");
+  for (let k = 0; k < preguntas; k++) {
+    await evalua(`(() => { const q = __separacion.L.preguntas.find((p) => document.getElementById("prueba-cuerpo").textContent.includes(p[0]));
+      [...document.querySelectorAll("#prueba-cuerpo .prueba-op")].find((b) => +b.dataset.k === q[2]).click(); })()`); await w(250);
+    await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Siguiente|Ver resultado/.test(b.textContent))?.click()"); await w(250);
+  }
+  const ex = (await S("sesion()")).examenes.at(-1);
+  anota(`examen: todas bien (${preguntas} preguntas de la práctica)`, ex && ex.bien === preguntas && ex.de === preguntas, { ex });
+  await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Reto práctico/.test(b.textContent))?.click()"); await w(300);
+  await foto("cel-reto-texto.png");
+  await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Empezar reto|Repetir reto/.test(b.textContent))?.click()"); await w(900);
+  anota("reto «filtrado limpio» activo: la mezcla ya disuelta y el papel plano", (await S("reto()")) === "filtrado_limpio" && (await ST()).mezcla_mL > 45 && (await E("dobleces")) === 0);
+  await vista("papel"); for (let i = 0; i < 3; i++) await tocarC("papel_filtro");
+  await vista("embudo"); await tocarC("embudo");
+  await vista("filtro"); await tocarC("piseta");
+  await vista("soporte"); await anilloA();
+  await vista("verter"); await tocarC("agitador");
+  await verterTodo("vaso_mezcla", "mezcla_mL", (s, bajando) => s.papel_nivel_mL > (bajando ? 12 : PAPEL_LLENO));
+  anota("reto «filtrado limpio»: armar el filtro y verter con el agitador sin rebasar → logrado", await hastaQue(async () => (await S("sesion()")).retos.some((r) => r.ok), 40000), { r: (await S("sesion()")).retos, e: await ST() });
+  await foto("cel-reto-logrado.png");
+  await evalua("__separacion.prueba().abrir(false)"); await evalua("__separacion.abrirResumen(true)"); await w(400);
+  await foto("cel-resumen.png");
+  const txt = await evalua("document.getElementById('resumen-lista').textContent");
+  anota("resumen con los errores de la práctica y la sal recuperada", /Sal recuperada/.test(txt), { txt: txt.slice(0, 400) });
+}
+
+// ---------------------------------------------------------------- compu: mouse y «Controles alternativos»
+if (va("extras")) {
+  await abrir(1280, 720, false);
+  await reinicia({});
+  await evalua("document.getElementById('alternativos').open = true"); await w(200);
+  const clic = async (id, n = 1) => { for (let i = 0; i < n; i++) { await evalua(`document.getElementById("${id}").click()`); await w(60); } await w(300); };
+  await clic("a-p10-mas", 200);
+  anota("compu: «Pesa de 10 g: más» lleva la pesa chica al 10", Math.abs((await E("jinete_10")) - 10) < 0.01, { j: await E("jinete_10") });
+  for (let i = 0; i < 40 && (await E("papel_g")) < 9.9; i++) await clic("a-echar");
+  anota("compu: «Echar una cucharada» pesa la sal con el fiel", (await E("papel_g")) >= 9.9 && (await E("papel_g")) <= 10.1, { g: await E("papel_g") });
+  await clic("a-papel");
+  anota("compu: «Papel al vaso» vacía la sal", (await E("sal_inicial_g")) > 9.8);
+  await vista("completa");
+  const t = await PC("tela"); if (t) await toque(t.x, t.y);
+  anota("compu: con el mouse se pone la tela en el tripié", (await E("tela")) === "tripie");
+  await evalua("__separacion.abrirGuia(true)"); await w(1400);
+  await foto("pc-guiame.png");
+}
+
+anota("sin errores en la consola", !consola.length && !(await evalua("(window.__errores || []).length")), { consola: consola.slice(0, 8), pagina: await evalua("JSON.stringify(window.__errores || [])") });
+const malos = res.filter((r) => !r.ok);
+writeFileSync(join(SALIDA, "resultado.json"), JSON.stringify({ fecha: new Date().toISOString(), calidad: process.env.CALIDAD || "auto", ok: res.length - malos.length, fallas: malos.length, res }, null, 2));
+console.log(`\n${res.length - malos.length} ok, ${malos.length} fallas`);
+ch.kill(); srv.close(); process.exit(malos.length ? 1 : 0);
