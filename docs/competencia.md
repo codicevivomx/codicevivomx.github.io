@@ -1,6 +1,6 @@
 # Competencia (11 dic 2026)
 
-Análisis corto para la Biblioteca (Amoxtli). Solo se afirma lo que se pudo abrir el 11 dic; lo demás va marcado **verificar**. Fuentes al final.
+Análisis corto para la Biblioteca (Amoxtli). Solo se afirma lo que se pudo abrir el 11 dic; lo demás va marcado **verificar**. engipedia.io queda **sin enlace válido** hasta que Gato dé la dirección. Fuentes al final.
 
 Lo que comparamos, frente a Amoxtli:
 
@@ -98,13 +98,13 @@ Microscopio 3D en WebGL de BioNetwork (Carolina del Norte, EE. UU.). Se presenta
   - Sin alineación SEP, sin datos y sin actualizaciones visibles desde 2023.
 - **Idea que tomamos:** **la versión «sentado».** BioNetwork tiene dos guías, de pie y sentado. Para nosotros: una variante de la ficha de clase para cuando hay **un solo** equipo (proyector), con el grupo sentado dando instrucciones al que opera. Ya está como uso «Proyector»; falta un guion de turnos («tú dices el paso, ella mueve la perilla»).
 
-## engipedia.io
+## engipedia.io — **sin enlace válido**
 
-No se pudo abrir: el dominio no resolvió el 11 dic («ENOTFOUND»), y una búsqueda no encontró nada con ese nombre. Lo más parecido fue saVRee (modelos 3D de máquinas con corte, para ingeniería), que no es este. **Verificar** con Gato el enlace exacto (quizá venía de X con otra dirección). Sin análisis hasta tenerlo.
+**Sin enlace válido** hasta que Gato dé la dirección exacta: no se analiza ni se cita. No se pudo abrir: el dominio no resolvió el 11 dic («ENOTFOUND»), y una búsqueda no encontró nada con ese nombre. Lo más parecido fue saVRee (modelos 3D de máquinas con corte, para ingeniería), que no es este. **Verificar** con Gato el enlace exacto (quizá venía de X con otra dirección). Sin análisis hasta tenerlo.
 
 ## Las 3 ideas que más valen para la Biblioteca
 
-1. **Guía de alineación SEP de una hoja por grado** (de Labster). Sale casi sola de `curriculo.json` y del mapa. Le sirve al maestro frente al director y a la DGEST. Costo bajo: es una vista imprimible más.
+1. **Guía de alineación SEP de una hoja por grado** (de Labster). Sale casi sola de `curriculo.json` y del mapa. Le sirve al maestro frente al director y a la DGEST. Costo bajo: es una vista imprimible más. **Hecha el 11 dic:** `plantilla/biblioteca/mapa/alineacion.html` (una carta por grado).
 2. **Paquete sin internet por pieza** (de PhET). Generalizar el USB del microscopio a un ZIP por pieza enlazado desde su ficha. Ataca la objeción número uno en escuelas: no hay red. Depende de A (empaquetador).
 3. **Estados del objeto en «Lo que verás»** (de Seed Atlas). 2–3 imágenes fijas que muestran qué cambia (sin teñir → teñida; flama amarilla → azul). Ligero, primero celular y comprensible en 3 segundos.
 
@@ -121,4 +121,4 @@ No se pudo abrir: el dominio no resolvió el 11 dic («ENOTFOUND»), y una búsq
 - LabXchange: https://about.labxchange.org/ · https://about.labxchange.org/blog/looking-back-the-2023-latin-america-teacher-ambassador-cohort (la portada `labxchange.org` no se leyó: es solo JavaScript)
 - PhET: https://phet.colorado.edu/es/ · https://phet.colorado.edu/en/help-center/running-sims/tablet · https://apps.apple.com/us/app/phet-%E4%BA%92%E5%8B%95%E5%BC%8F%E6%A8%A1%E6%93%AC%E6%95%99%E6%9D%90/id1134126831?l=es-MX
 - BioNetwork: https://www.ncbionetwork.org/iet/microscope/ · https://focusedresources.ca/en/k-12-evaluated-resource-collection/virtual-microscope-bionetwork · https://www.merlot.org/merlot/viewCompositeReview.htm?id=1379701
-- engipedia.io: no abrió.
+- engipedia.io: **sin enlace válido** (no resolvió el 11 dic; falta la dirección de Gato).
