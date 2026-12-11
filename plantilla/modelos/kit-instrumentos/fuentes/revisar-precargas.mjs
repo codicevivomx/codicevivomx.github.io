@@ -59,6 +59,8 @@ for (const p of LISTA) {
   if (/<img[^>]+src="portada\./.test(h) && !/<link rel="preload" as="image" href="portada\.[a-z]+"[^>]*fetchpriority="high"/.test(h)) nota.push("la portada no se precarga con prioridad alta");
   const aqui = resolve(join(RAIZ, p)), propios = [...vistos].filter((f) => dirname(f) === aqui);
   const glb = new Set(propios.flatMap((f) => [...readFileSync(f, "utf8").replace(/^\s*\/\/.*$/gm, "").matchAll(/["'`]([\w./-]+\.glb)["'`]/g)].map((m) => m[1])));
+  // lista de modelos que se piden con plantilla: const MODELOS = ["a", "b"] … fetch(`${id}.glb`)
+  for (const f of propios) { const t = readFileSync(f, "utf8"), m = t.match(/const MODELOS = \[([^\]]+)\]/); if (m && /\$\{\w+\}\.glb/.test(t)) for (const n of m[1].matchAll(/["']([\w-]+)["']/g)) glb.add(n[1] + ".glb"); }
   const adelantados = new Set([...h.matchAll(/<link rel="preload" as="fetch" href="([^"]+)"[^>]*crossorigin/g)].map((m) => resolve(aqui, m[1])));
   const sinAdelantar = [...glb].filter((g) => existsSync(resolve(aqui, g)) && !adelantados.has(resolve(aqui, g)));
   if (sinAdelantar.length) nota.push("modelos sin adelantar: " + sinAdelantar.join(", "));

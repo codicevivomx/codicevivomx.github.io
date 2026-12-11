@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- arranque rápido (estándar §16): la portada, los modelos y los datos se piden primero, a la vez que el código -->
+<link rel="preload" as="image" href="portada.webp" fetchpriority="high">
+<link rel="preload" as="fetch" href="balanza.glb" crossorigin>
+<link rel="preload" as="fetch" href="balanza.json" crossorigin>
 <title>Balanza granataria · demo · Códice Vivo</title>
 <meta name="description" content="Conoce las partes de la balanza granataria de triple brazo, ajusta el cero y pesa monedas, una piedra y sal como en el laboratorio.">
 <!-- carcasa común de los instrumentos (kit): estilos del microscopio y tema; luego lo propio de la balanza -->
@@ -14,32 +18,10 @@
 <script type="importmap">
 { "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }
 </script>
-<link rel="modulepreload" href="../kit/calidad.js">
-<link rel="modulepreload" href="../kit/mosaico.js">
-<link rel="modulepreload" href="../kit/aviso-error.js">
-<link rel="modulepreload" href="../kit/lienzo-seguro.js">
-<link rel="modulepreload" href="../kit/respuesta.js">
-<link rel="modulepreload" href="balanza.js">
-<link rel="modulepreload" href="../microscopio-demo/vendor/three.module.min.js">
-<link rel="modulepreload" href="../microscopio-demo/vendor/three.core.js">
-<link rel="modulepreload" href="../microscopio-demo/vendor/addons/loaders/GLTFLoader.js">
-<link rel="modulepreload" href="../microscopio-demo/vendor/addons/utils/BufferGeometryUtils.js">
-<link rel="modulepreload" href="../microscopio-demo/vendor/addons/utils/SkeletonUtils.js">
-<link rel="modulepreload" href="../microscopio-demo/vendor/addons/controls/OrbitControls.js">
-<link rel="modulepreload" href="../microscopio-demo/vendor/addons/libs/meshopt_decoder.module.js">
-<link rel="modulepreload" href="../kit/npr.js">
-<link rel="modulepreload" href="../kit/sonido.js">
-<link rel="modulepreload" href="../kit/camara.js">
-<link rel="modulepreload" href="../kit/senal.js">
-<link rel="modulepreload" href="../kit/bienvenida.js">
-<link rel="modulepreload" href="../kit/datos.js">
-<link rel="modulepreload" href="../kit/condicion.js">
-<link rel="modulepreload" href="../kit/resaltado.js">
-<link rel="modulepreload" href="../kit/guiame.js">
-<link rel="modulepreload" href="../kit/prueba.js">
-<link rel="modulepreload" href="../kit/evidencia.js">
-<link rel="modulepreload" href="../kit/perillas.js">
-<link rel="modulepreload" href="muestras.js">
+<!-- armado:inicio entrada="balanza.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
+<link rel="modulepreload" href="armado/balanza.js">
+<script type="module">import(/[?&]fuente\b/.test(location.search) ? "./balanza.js" : "./armado/balanza.js");</script>
+<!-- armado:fin -->
 </head>
 <body class="balanza">
 <main id="app">
@@ -227,6 +209,5 @@
     document.getElementById("empezar").hidden = true;
   }
 </script>
-<script type="module" src="balanza.js"></script>
 </body>
 </html>
