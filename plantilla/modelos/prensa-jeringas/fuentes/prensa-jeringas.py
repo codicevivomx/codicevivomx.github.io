@@ -2,6 +2,9 @@
 slip (medidas leídas de HSW Norm-Ject), verticales con la punta hacia abajo, sujetas a un respaldo de madera con dos
 abrazaderas y unidas por abajo con una manguera transparente (4 / 6 mm) en U llena de agua con colorante.
 Platillo y pesa de latón de 100 g sobre el émbolo grande; regla de 15 cm. NPR del taller. Datos en ../datos.json.
+11 dic: jeringas de repuesto de 10 y 50 mL (modeladas con su escala, sin abrazadera) acostadas al frente; la abrazadera
+de la grande es nodo propio (la página la ajusta a la de 10 o 50); trapo de franela; dos tornillos por abrazadera, logo
+y cantos gastados (§14).
 
 Mundo: Z arriba, usuario en −Y, base en z = 0. La raya de 0 mL de las dos jeringas está a la misma altura (z_cero).
 Partes `prensa_jeringas_*`. Cada barril tiene su pivote en su raya de 0 (sobre el eje); el émbolo y el agua cuelgan
@@ -39,6 +42,11 @@ M["aire"] = c.vidrio("burbuja_de_aire", "FFFFFF", alfa=0.85)
 M["madera"] = c.toon("madera_clara", "DDB98A", papel=0.8, giro_sombra=0.03, sat_sombra=1.0, sombra=0.78)
 M["laton"] = c.toon("laton", "C9A227", papel=0.0)
 M["regla"] = c.toon("regla_crema", c.CREMA, papel=0.35, giro_sombra=0.08, sat_sombra=1.1)
+# §14 (11 dic): cantos gastados de la madera; franela amarilla con orilla roja (el trapo de la mesa)
+M["madera_gastada"] = c.toon("madera_gastada", "EBD3AE", papel=0.6, giro_sombra=0.03, sat_sombra=1.0, sombra=0.78)
+M["franela"] = c.toon("franela_amarilla", "E8C25A", papel=0.8, giro_sombra=0.03, sat_sombra=1.0, sombra=0.78)
+M["orilla"] = c.toon("franela_orilla", "B5523B", papel=0.3, giro_sombra=0.0, sat_sombra=1.0, sombra=0.75)
+AGUA_DE = {"chico": "chica", "grande": "grande", "diez": "diez", "cincuenta": "cincuenta"}
 
 Z0 = D["z_cero_m"]["valor"]
 BW, BD, BH = D["base_m"]["valor"]
@@ -75,7 +83,7 @@ def aleta(nombre, r_in, ax, ay, z0, z1, mat, n=48):
     return c.malla(nombre, bm, mat)
 
 
-def jeringa(clave, suf, z_abraz):
+def jeringa(clave, suf, z_abraz=None):
     """Barril (con escala), émbolo y agua de una jeringa. Devuelve sus datos para el informe."""
     d = {k: (x["valor"] if isinstance(x, dict) else x) for k, x in D[clave].items()}
     x = d["x_m"]
@@ -140,24 +148,66 @@ def jeringa(clave, suf, z_abraz):
     ra = ri - 0.00025
     agua = c.torneado("agua", [(0.0, Z0 + 0.0001), (ra, Z0 + 0.0001), (ra, zf - 0.0002), (0.0, zf - 0.0002)], 24, M["agua"], abajo=False, arriba=False, marco=T)
     agua.visible_shadow = False
-    suf_a = "chica" if suf == "chico" else "grande"
+    suf_a = AGUA_DE[suf]
     agua = c.unir([agua], PRE + "agua_" + suf_a)
     c.parte(agua, PRE + "agua_" + suf_a, None, piv=(x, 0, Z0))
     c.colgar_de(agua, barril)
 
-    # abrazadera en C (abierta al frente) con su taco al respaldo: va en la base
+    if z_abraz is None:                                            # de repuesto: sin abrazadera
+        return {"x": x, "ri": ri, "ro": ro, "area": area, "por_ml": por_ml, "h0": h0, "ztip": ztip, "ztop": ztop, "zt": zt, "rt": rt,
+                "largo_embolo": largo_e, "aleta": d["aleta_m"], "barril": barril}
+    # abrazadera en C (abierta al frente) con su taco al respaldo: la chica va en la base; la grande es nodo propio (la página
+    # la ajusta al ancho de la jeringa de 10 o de 50 mL)
     ruta = [Vector((x + (ro + 0.0004) * math.cos(math.radians(a)), (ro + 0.0004) * math.sin(math.radians(a)), z_abraz)) for a in range(-48, 229, 12)]
     aro = c.barrido("abrazadera", ruta, [(0.0, -0.004), (0.0024, -0.004), (0.0024, 0.004), (0.0, 0.004)], M["negro"])
     taco = c.caja("taco", (0.009, Y_RESP + 0.0006 - (ro + 0.0016), 0.008), (x, (Y_RESP + 0.0006 + ro + 0.0016) / 2, z_abraz), M["negro"], bisel=0.12, seg=2)
     return {"x": x, "ri": ri, "ro": ro, "area": area, "por_ml": por_ml, "h0": h0, "ztip": ztip, "ztop": ztop, "zt": zt, "rt": rt, "largo_embolo": largo_e,
-            "abrazadera": [aro, taco]}
+            "abrazadera": [aro, taco], "z_abraz": z_abraz}
 
 
-def hacer_base(abrazaderas):
+def hacer_base(abrazaderas, jeringas):
     tabla = c.caja("tabla", (BW, BD, BH), (0, 0, BH / 2), M["madera"], bisel=0.18)
     resp = c.caja("respaldo", (RW, RG, RH), (0, Y_RESP + RG / 2, BH + RH / 2 - 0.0005), M["madera"], bisel=0.18)
-    base = c.unir([tabla, resp] + abrazaderas, PRE + "base")
+    # §14: dos tornillos de cabeza abombada por abrazadera (arriba y abajo de su taco, en la cara del respaldo) y el logo al frente
+    tor = []
+    for j in jeringas:
+        for k, dz in enumerate((-0.0088, 0.0088)):
+            tor += c.tornillo(f"tornillo_{round(j['x'] * 1000)}_{k}", (j["x"], Y_RESP - 0.0001, j["z_abraz"] + dz), (0, -1, 0), r=0.0019, giro=35 + 50 * k)
+    marca = c.logo(None, 0.0058, Matrix.Translation((-0.062, -BD / 2 - 0.0002, BH / 2)) @ c.FRENTE)
+    base = c.unir([tabla, resp] + abrazaderas + tor + [marca], PRE + "base")
+    print("GASTADO base", c.gastar(base, "madera", "madera_gastada"), c.gastar(base, "negro", "negro_gastado"))
     c.parte(base, PRE + "base", 0.0012, piv=(0, 0, 0))
+
+
+def hacer_abrazadera_grande(gr):
+    ab = c.unir(gr["abrazadera"], PRE + "abrazadera_grande")
+    print("GASTADO abrazadera_grande", c.gastar(ab, "negro", "negro_gastado"))
+    c.parte(ab, PRE + "abrazadera_grande", 0.0008, piv=(gr["x"], Y_RESP, gr["z_abraz"]))
+
+
+def hacer_trapo():
+    """Franela doblada en cuatro: losa blanda con las orillas de sobrehilado rojo en los dos lados abiertos."""
+    L_, W_, G_ = D["trapo_m"]["valor"]
+    cx, cy = D["trapo_mesa_m"]["valor"]
+    cuerpo = c.losa("trapo", L_, W_, 0.012, [(0.0025, 0.0), (0.0004, 0.0012), (0.0, 0.0030), (0.0004, G_ - 0.0012), (0.0030, G_)], M["franela"], c=(cx, cy), seg=5)
+    piezas = [cuerpo]
+    # pliegue: el doblez de enfrente un poco abombado (otra capa de franela que asoma)
+    piezas.append(c.caja("trapo_doblez", (L_ - 0.010, 0.006, G_ * 0.55), (cx, cy - W_ / 2 + 0.0026, G_ * 0.45), M["franela"], bisel=0.45, seg=3))
+    # sobrehilado: tiras delgadas sobre la orilla de atrás y la derecha
+    piezas.append(c.caja("trapo_orilla_a", (L_ - 0.008, 0.0022, 0.0007), (cx, cy + W_ / 2 - 0.0036, G_ - 0.00025), M["orilla"], bisel=0.3, seg=2))
+    piezas.append(c.caja("trapo_orilla_b", (0.0022, W_ - 0.008, 0.0007), (cx + L_ / 2 - 0.0036, cy, G_ - 0.00025), M["orilla"], bisel=0.3, seg=2))
+    tr = c.unir(piezas, PRE + "trapo")
+    c.parte(tr, PRE + "trapo", 0.0008, piv=(cx, cy, 0))
+    return tr
+
+
+def acostar(j, clave):
+    """La jeringa de repuesto, acostada en la mesa sobre sus aletas, con la punta a la izquierda (eje del barril en +X)."""
+    mx, my = D[clave]["mesa_m"]["valor"]
+    b = j["barril"]
+    b.rotation_euler = (math.radians(90), 0.0, math.radians(90))
+    b.location = (mx, my, j["aleta"][1] / 2 + 0.0003)
+    bpy.context.view_layer.update()
 
 
 def hacer_manguera(ch, gr):
@@ -245,12 +295,18 @@ def hacer_regla():
 
 CH = jeringa("chica", "chico", Z0 + 0.0590)
 GR = jeringa("grande", "grande", Z0 + 0.0865)
-hacer_base(CH["abrazadera"] + GR["abrazadera"])
+DIEZ = jeringa("diez", "diez")
+CINC = jeringa("cincuenta", "cincuenta")
+hacer_base(CH["abrazadera"], [CH, GR])
+hacer_abrazadera_grande(GR)
+hacer_trapo()
+acostar(DIEZ, "diez")
+acostar(CINC, "cincuenta")
 LARGO_MANG = hacer_manguera(CH, GR)
 ZP, ZC = hacer_plato_y_carga(GR)
 REGLA = hacer_regla()
 P = c.PARTES
-c.choques(permitidos=[(PRE + "agua_manguera", PRE + "burbuja")])
+c.choques(permitidos=[(PRE + "agua_manguera", PRE + "burbuja"), (PRE + "abrazadera_grande", PRE + "base")])   # el taco va atornillado al respaldo
 raiz, heroe, cuenta = c.armar("prensa_jeringas")
 mesa = c.mesa()
 
@@ -288,6 +344,9 @@ print("DATO", json.dumps({
     "chica": {k: round(CH[k], 6) for k in ("x", "ri", "ro", "area", "por_ml", "h0", "ztip", "ztop", "zt", "largo_embolo")},
     "grande": {k: round(GR[k], 6) for k in ("x", "ri", "ro", "area", "por_ml", "h0", "ztip", "ztop", "zt", "largo_embolo")},
     "razon_de_areas": round(GR["area"] / CH["area"], 4), "dh_grande_por_recorrido_completo": round(dh_g, 6),
-    "plato_z": round(ZP, 5), "carga_z": round(ZC, 5), "regla": {k: round(x, 5) for k, x in REGLA.items()}, "largo_manguera_eje": round(LARGO_MANG, 4)}))
+    "plato_z": round(ZP, 5), "carga_z": round(ZC, 5),
+    "diez": {k: round(DIEZ[k], 6) for k in ("ri", "ro", "area", "por_ml", "h0", "ztip", "ztop", "zt", "rt", "largo_embolo")},
+    "cincuenta": {k: round(CINC[k], 6) for k in ("ri", "ro", "area", "por_ml", "h0", "ztip", "ztop", "zt", "rt", "largo_embolo")},
+    "grande_rt": round(GR["rt"], 6), "y_respaldo": Y_RESP, "regla": {k: round(x, 5) for k, x in REGLA.items()}, "largo_manguera_eje": round(LARGO_MANG, 4)}))
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(c.TEMP, "prensa-jeringas-npr.blend"))
 c.exportar_glb(raiz, os.path.join(CARPETA, "prensa-jeringas.glb"))
