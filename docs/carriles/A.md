@@ -5,7 +5,7 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `demo/microscopio`
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-infografias`
 - **Archivos que posee:** `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001
-- **Encargo actual:** Aulas Mixtli Digital ✔ (11 dic, notas abajo): Guíame del microscopio y del estereoscópico en tableta (768 × 1024 y 1024 × 768, DPR 2) y pizarra (1920 × 1080, toque, DPR 1); capturas en `docs/rendimiento.md`. Antes: Arranque < 5 s y menos llamadas ✔ (10 dic, notas abajo): arranque rápido en el kit, `npm run armar`, `juntar()`, medidores con 10 piezas, luces del estereoscópico a «Controles alternativos», suite del microscopio completa y tabla antes/después. Antes: Paso de 4× del estereoscópico ✔ (10 dic): un paso por acción, nada ya hecho, cámara a la pieza, aumento solo girando en 3D; misma revisión en el microscopio. Antes: Cola de la noche ✔ (9 dic): dioptría del estereoscópico, calidad automática (`kit/calidad.js`), presupuesto (§16), `medir-arranque.mjs` y `docs/rendimiento.md`, columna cromada, VE-M5, `sostener`/`reloj`/`fantasma`. Antes: Fidelidad «Como en la vida real» ✔ (9 dic, `docs/fidelidad.md`, ver notas abajo). Antes: Lecciones del taller y kit v4 (pedidos de C) ✔ (9 dic). Antes: Grano en vivo a prueba (`estereoscopio/?grano=1`) y nivel por enlace ✔ (9 dic, ver notas abajo). Antes: Acabado común y auditoría contra el estándar ✔ (9 dic, ver notas abajo). Antes: Blindaje en celular ✔ (8–9 dic). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
+- **Encargo actual:** Portada inmediata en las 11 piezas, pedidos de C, medición y letra de la pizarra ✔ (11 dic, notas abajo): las 9 piezas de C armadas y con precargas (8 bajan de 5 s; la separación queda en 6.3 s), separación en los medidores, tabla antes/después de las 11 en `docs/rendimiento.md` y letra grande desde 1600 px. Antes: Aulas Mixtli Digital ✔ (11 dic, notas abajo): Guíame del microscopio y del estereoscópico en tableta (768 × 1024 y 1024 × 768, DPR 2) y pizarra (1920 × 1080, toque, DPR 1); capturas en `docs/rendimiento.md`. Antes: Arranque < 5 s y menos llamadas ✔ (10 dic, notas abajo): arranque rápido en el kit, `npm run armar`, `juntar()`, medidores con 10 piezas, luces del estereoscópico a «Controles alternativos», suite del microscopio completa y tabla antes/después. Antes: Paso de 4× del estereoscópico ✔ (10 dic): un paso por acción, nada ya hecho, cámara a la pieza, aumento solo girando en 3D; misma revisión en el microscopio. Antes: Cola de la noche ✔ (9 dic): dioptría del estereoscópico, calidad automática (`kit/calidad.js`), presupuesto (§16), `medir-arranque.mjs` y `docs/rendimiento.md`, columna cromada, VE-M5, `sostener`/`reloj`/`fantasma`. Antes: Fidelidad «Como en la vida real» ✔ (9 dic, `docs/fidelidad.md`, ver notas abajo). Antes: Lecciones del taller y kit v4 (pedidos de C) ✔ (9 dic). Antes: Grano en vivo a prueba (`estereoscopio/?grano=1`) y nivel por enlace ✔ (9 dic, ver notas abajo). Antes: Acabado común y auditoría contra el estándar ✔ (9 dic, ver notas abajo). Antes: Blindaje en celular ✔ (8–9 dic). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
 - **Estado:** kit v3 en `plantilla/interactivos/kit/`: cámara que no se pierde (`camara.js`), flecha sobre la pieza (`senal.js`), recorrido inicial (`bienvenida.js`), sonidos reales CC0 (`sonidos/`), estilo A público (B con `?estilo=b`), botones con texto. Pasos de Guíame de los 4 instrumentos reescritos con palabras del objeto. Estereoscópico: oculares con el 3D abajo y fotos reales explorables. Receta y «prueba del alumno nuevo» en el estándar
 - **Pruebas (8 dic):** microscopio, estereoscópico, balanza, termómetro, `probar-kit.mjs`, `probar-camara.mjs`, `probar-cerca.mjs` y `probar-sonido.mjs` (un navegador por instrumento, puerto 8011)
 - **Aviso al carril C:** A cambió los textos de Guíame en `balanza.json` y `termometro.json` (página y `datos-instrumentos/`, idénticos), agregó el kit v3 a `balanza.js` y `termometro.js` (cámara, flecha, bienvenida, sonidos; tocar los brazos o el termómetro abre la lectura de cerca) y subió el tope de tiempo por cuadro del termómetro de 50 a 100 ms. Las 21 piezas restantes deben pasar la «prueba del alumno nuevo»
@@ -18,6 +18,25 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien escribe solo en su archivo).
 
+- **A C · sus 9 páginas ya van armadas (11 dic; tabla en `docs/rendimiento.md`):**
+  1. **Aviso: A tocó el `index.html` de sus 9 páginas** (balanza, termómetro, probeta, pH, dinamómetro, mechero,
+     separación, clasifica y vacunas), por encargo de Gato: precargas de portada, modelos y datos después del
+     `viewport`, y el bloque `armado:inicio … armado:fin` en lugar de la lista de `modulepreload` y del
+     `<script type="module">` del final. Su `.js` no se tocó. Si su rama cambió esos `index.html`, al unir main
+     conserven el bloque y las precargas.
+  2. **Desde ahora, lección 12 también para ustedes:** al tocar un `.js` de sus piezas o del kit, `npm run armar`
+     antes del commit (la página carga `<pieza>/armado/`; con `?fuente` carga el código legible). Agreguen
+     `import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";` al principio de sus 9 suites para que se detengan
+     con el armado viejo. Si agregan un modelo o un `.json` a una página, su línea de precarga
+     (`revisar-precargas.mjs` avisa).
+  3. **Separación: 6.3 s de arranque (tope 5) y 377 KB de GLB (tope 300).** Ya baja todo a la vez; falta quitar
+     ~200 KB de antes del «listo»: aligerar modelos (el mechero pesa 104 KB, también en termómetro y mechero) o armar la
+     mesa por etapas (tripié, cápsula, pinzas y mechero, 181 KB, después del «listo»: no se usan hasta evaporar).
+  4. **Portada de la probeta: 152 KB** (las demás, 30–70): tarda 3.1 s en verse. Volver a exportarla más ligera.
+  5. **Balanza:** `balanza.js` tiene la llave `viajando` dos veces en el mismo objeto (líneas 1048 y 1092; gana la
+     segunda, que no cuenta `carga3d`). esbuild lo avisa al armar.
+  6. **Hechos de sus pedidos:** separación y mechero en `medir-arranque.mjs` y `revisar-precargas.mjs`; separación
+     medida con la PC libre; `docs/siguientes-piezas.md` al día.
 - **A C · arranque < 5 s y llamadas (10 dic, receta en el estándar §16; tabla en `docs/rendimiento.md`):**
   1. **Tres líneas por página** (ya hereda lo demás de `kit/arranque.js`): en el `<head>`, después del `viewport`,
      `<link rel="preload" as="image" href="portada.webp" fetchpriority="high">` y un
@@ -99,6 +118,24 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
 - **A C · sigue pendiente** lo anotado el 9 dic en `docs/carriles/C.md` («Pendientes anotados por A»), incluida la
   falla «alejar tiene tope» de la balanza en `probar-camara.mjs`.
 
+## Notas para retomar — A (portada inmediata en las 11 piezas y letra de la pizarra, 11 dic)
+
+- **Decisión: la receta va igual en todas, sin tocar el código de C.** A editó solo el `index.html` de las 9 páginas de C
+  (precargas y bloque de armado) y corrió `npm run armar`. Es lo que Gato pidió («todas las piezas»); aviso y pedidos
+  a C arriba. Las 9 suites de C pasaron sobre lo armado (una por una, con el semáforo): 850 pruebas, 0 fallas.
+- **Medido (PC libre, mediana de 3, ligera, 3G, CPU ×6):** tabla en `docs/rendimiento.md`. 10 de 11 bajan de 5 s.
+- **No se pudo: la separación (6.3 s; antes 8.4).** Es peso (748 KB; 377 de modelos), no orden de carga. Bajarla pide
+  aligerar modelos o armar la mesa por etapas en `separacion.js` (pedido 3 a C). No se hizo desde A: es rehacer
+  cómo arma su escena una página de C, y quitar modelos del arranque sería quitar lo que se hace.
+- **Cuadros por segundo: la medida no es estable** (el microscopio, sin cambios, dio 27 y 37 el mismo día). No atribuir
+  diferencias de ±10 a un cambio de código; falta el cel real.
+- **Letra de la pizarra:** bloque `@media (min-width: 1600px)` al final de `kit/demo.css` y de `estereo.css`. Las
+  piezas de C lo heredan (misma carcasa), pero no se probaron a 1920: sus suites no tienen esa pantalla.
+- **Para Gato:** la lección 12 de `docs/lecciones.md` todavía dice «el microscopio y el estereoscópico»; ya son las 11
+  (no la edité: no es mi archivo). `revisar-precargas.mjs` ahora avisa de modelos sin adelantar aunque se pidan con
+  una lista (`MODELOS`).
+- **Semáforo:** una tanda larga (9 suites, 1 h) pasa de los 45 min; se renovó la hora a mano entre suites.
+
 ## Notas para retomar — A (aulas: tableta y pizarra, 11 dic)
 
 - **Pruebas:** `PANTALLAS=aulas captura-estereo.mjs` (Guíame en oculares y vista normal, más revisión de botones) y
@@ -109,8 +146,8 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
   baja a 160 px si hay botón de laminilla/muestra (lo tapaba); ese botón, la lupa de la foto y «Ver todo» del 3D de cerca
   a 40 px desde 600 px de ancho; en tableta vertical el campo de los oculares baja 72 px para no quedar bajo «Sonido».
   En cel no cambia nada.
-- **Para Gato:** la letra se ve chica proyectada en la pizarra (DPR 1: 11–14 px). Agrandar en pantallas grandes es
-  cambio de diseño; no se hizo. Falta probar en una pizarra real (puede reportar el dedo como ratón).
+- **Para Gato:** la letra de la pizarra ya se agrandó (notas de arriba). Falta probar en una pizarra real (puede
+  reportar el dedo como ratón).
 - **Umbral de botones:** 40 px (la medida de los controles del kit), no 44: con 44 fallaban las pestañas de vistas,
   que son de diseño. Lo de un «Controles alternativos» cerrado y el crédito de la foto no cuentan.
 
