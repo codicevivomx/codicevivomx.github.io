@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
+import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
 
 const DEMO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos", "microscopio-demo");
 // carril A (docs/metodo-paralelo.md): puerto 8001 y su propia carpeta temporal; PUERTO cambia el servidor (y el de Chrome)
@@ -380,8 +381,12 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
     await abrir(412, 915, true, `index.html?captura=ocular&m=${mt}&k=${k}`); await w(600);
     const vistaR = () => evalua(`JSON.stringify({ v: __demo.vistaEstilo(), t: document.getElementById("o-estilo-txt").textContent })`).then(JSON.parse);
     const pasos = [await vistaR()]; const difs = [];
+    const minimo = k && mt === "raiz" ? 3 : mt === "diatomeas" ? 0.5 : 1;   // a 4× el corte es un puntito; diatomeas: vidrio casi gris
     for (let i = 0; i < 3; i++) {
       await evalua(guardarPix); await evalua("document.getElementById('o-estilo').click()"); await w(900);
+      // con calidad alta (campo a 2 px por px) y GPU por software, hornear la vista nueva tarda más de 0.9 s: se espera
+      // a que el campo cambie de verdad (tope 8 s) en vez de medirlo a medio hacer
+      for (let q = 0; q < 14 && (await evalua(difPix)) <= minimo; q++) await w(500);
       difs.push(await evalua(difPix)); pasos.push(await vistaR());
       if (k === (mt === "raiz" ? 1 : 2)) await foto(`cel-${mt}-${[4, 10, 40][k]}x-${pasos.at(-1).v}.png`);
     }
@@ -398,7 +403,7 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
     }
     const errores = await evalua("(window.__errores || []).length");
     res.push({ prueba: `${mt} ${[4, 10, 40][k]}×: Dibujo → Realista → Foto → Dibujo`, pasos: pasos.map((p) => p.t).join(" → "), difs, errores,
-      ok: pasos.map((p) => p.v).join() === "dibujo,realista,foto,dibujo" && pasos.map((p) => p.t).join() === "Dibujo,Realista,Foto,Dibujo" && difs.every((d) => d > (k && mt === "raiz" ? 3 : mt === "diatomeas" ? 0.5 : 1)) && errores === 0 });   // a 4× el corte es un puntito; diatomeas: vidrio casi gris (Dibujo → Realista da entre 0.9 y 1.2 según la corrida; sin cambio da 0)
+      ok: pasos.map((p) => p.v).join() === "dibujo,realista,foto,dibujo" && pasos.map((p) => p.t).join() === "Dibujo,Realista,Foto,Dibujo" && difs.every((d) => d > minimo) && errores === 0 });   // a 4× el corte es un puntito; diatomeas: vidrio casi gris (Dibujo → Realista da entre 0.9 y 1.2 según la corrida; sin cambio da 0)
   }
   // en realista, ir y volver con el carro tampoco redibuja (las baldosas realistas también van en caché)
   await estilo(1); await w(400);
@@ -583,7 +588,9 @@ if (!process.env.SOLO || process.env.SOLO === "revolver") {
   res.push({ prueba: "revólver: soltar a medias y abrir el ocular", ...e1, ok: e1.rev === Math.round(e1.rev) && Math.abs(e1.revVis - e1.rev) < 0.01 && e1.velo < 0.1 && !e1.perdido && e1.modo === "ocular" });
   await foto("cel-revolver-ocular-hoja.png");
   for (let k = 0; k < 4; k++) { await evalua("document.getElementById('o-revolver').click()"); await w(70); }   // dentro del ocular, rápido (alternativos)
-  await w(1500);
+  // se espera a que el revólver encaje (tope 6 s), no un tiempo fijo: sin GPU, dentro del ocular los cuadros son lentos (lección 2)
+  for (let q = 0; q < 30; q++) { await w(200); if (await evalua("Math.abs(__demo.E.revVis - __demo.E.rev) < 0.01")) break; }
+  await w(300);
   const e2 = await estado();
   res.push({ prueba: "revólver: girar 4 veces rápido dentro del ocular", ...e2, ok: e2.rev === Math.round(e2.rev) && Math.abs(e2.revVis - e2.rev) < 0.01 && e2.velo < 0.1 && !e2.perdido });
   await foto("cel-revolver-ocular-tras-giros.png");

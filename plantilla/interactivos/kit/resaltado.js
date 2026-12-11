@@ -53,13 +53,16 @@ export function crearResaltado({ partes, parteDe, parteEn, camara, lienzo, escen
         o.material = propios.get(o.material);
       }
     }
-    sel = { nombre, base, extras };
+    const juntas = [];                                  // npr.js juntar(): la junta de esta parte tampoco se atenúa
+    raiz.traverse((o) => { if (o.userData?.cvJunta && o.material.uniforms?.uElegida && parteDe(o) === nombre) { o.material.uniforms.uElegida.value = 1; juntas.push(o); } });
+    sel = { nombre, base, extras, juntas };
     $("etiqueta").textContent = titulo(nombre);
     cambio();
   }
   function quitar() {
     if (!sel) return;
     for (const o of sel.extras) { o.parent?.remove(o); if (o.isLineSegments) o.geometry.dispose(); }
+    for (const o of sel.juntas) o.material.uniforms.uElegida.value = 0;
     for (const o of sel.base) if (o.userData.materialOriginal) { o.material.dispose(); o.material = o.userData.materialOriginal; delete o.userData.materialOriginal; }
     sel = null;
     $("etiqueta").hidden = true;

@@ -1,4 +1,4 @@
-// medir-arranque.mjs — presupuesto de rendimiento (estándar §16) de las 8 piezas en las tres calidades del kit.
+// medir-arranque.mjs — presupuesto de rendimiento (estándar §16) de las 10 piezas en las tres calidades del kit.
 // En Chrome sin ventana con GPU por software (SwiftShader), CPU ×6, cel de 390 × 844 @3:
 //   · arranque: de abrir la página (caché vacía, 3G simulada 1.6 Mb/s y 562 ms, gzip como GitHub Pages) a que la pieza
 //     avisa «<x>-listo», tocando «Empezar» en cuanto aparece;
@@ -8,14 +8,19 @@
 // Sale con código 1 si una pieza se sale del presupuesto.
 //   node medir-arranque.mjs [pieza …]   env: CALIDADES=ligera,media,alta · ESCRIBIR=1 (tabla en docs/rendimiento.md)
 //     PUERTO (8011) · CPU (6) · SIN_RED=1 (sin 3G, para medir solo el dibujo)
+//     H2=1 (servidor HTTP/2, como GitHub Pages y Shopify: los archivos no hacen cola de 6 en 6; necesita openssl, que
+//       viene con Git, para un certificado de un solo uso en la carpeta temporal; por defecto HTTP/1.1, el caso peor)
+//     CORRIDAS=3 (cada pieza y calidad se mide 3 veces; cuenta la mediana) · CASCADA=1 (cada archivo: cuándo se pidió y cuándo llegó)
 // Antes de correrla: ningún otro carril con suites corriendo (lección 3); las medidas con la PC ocupada no valen.
-import { spawn } from "node:child_process";
+import { spawn, execFileSync } from "node:child_process";
 import { createServer } from "node:http";
+import { createSecureServer } from "node:http2";
 import { readFile, mkdtempSync, writeFileSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import "./armado-al-dia.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), RAIZ = join(AQUI, "..", "..", "..", "interactivos"), REPO = join(AQUI, "..", "..", "..", "..");
 export const PRESUPUESTO = { arranque_ms: 5000, cps_ligera: 30, glb_kb: 300, textura_px: 1024, triangulos: 120000, llamadas: 200 };
@@ -27,7 +32,9 @@ const PIEZAS = {
   probeta: { dir: "probeta", evento: "probeta-listo", carril: "C" },
   ph: { dir: "ph", evento: "ph-listo", carril: "C" },
   dinamometro: { dir: "dinamometro", evento: "dinamometro-listo", carril: "C" },
+  mechero: { dir: "mechero", evento: "mechero-listo", carril: "C" },
   clasifica: { dir: "clasifica", evento: "clasifica-listo", carril: "C", sin3d: true },
+  vacunas: { dir: "vacunas", evento: "vacunas-listo", carril: "C", sin3d: true },
 };
 const elegidas = process.argv.slice(2).filter((p) => PIEZAS[p]);
 const LISTA = elegidas.length ? elegidas : Object.keys(PIEZAS);
@@ -36,7 +43,8 @@ const PUERTO = +(process.env.PUERTO || 8011), CPU = +(process.env.CPU || 6);
 
 // ---- servidor (gzip en texto, como GitHub Pages) y Chrome por software
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json", ".glb": "model/gltf-binary", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg" };
-const srv = createServer((q, r) => {
+const H2 = !!process.env.H2;
+const atender = (q, r) => {
   const f = join(RAIZ, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
   readFile(f, (e, d) => {
     if (e) { r.writeHead(404); r.end(); return; }
@@ -44,10 +52,21 @@ const srv = createServer((q, r) => {
     r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream", ...(gz ? { "Content-Encoding": "gzip" } : {}) });
     r.end(gz ? gzipSync(d) : d);
   });
-}).listen(PUERTO);
+};
+let srv;
+if (H2) {                                         // certificado de un solo uso (localhost, 2 días) en la carpeta temporal: nunca entra al repo
+  const d = mkdtempSync(join(tmpdir(), "h2-")), k = join(d, "llave.pem"), c = join(d, "cert.pem");
+  const arg = ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", k, "-out", c, "-days", "2", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"];
+  let hecho = false;
+  for (const o of [process.env.OPENSSL, "openssl", "C:/Program Files/Git/mingw64/bin/openssl.exe", "C:/Program Files/Git/usr/bin/openssl.exe"].filter(Boolean)) {
+    try { execFileSync(o, arg, { stdio: "ignore", env: { ...process.env, MSYS_NO_PATHCONV: "1", MSYS2_ARG_CONV_EXCL: "*" } }); hecho = true; break; } catch {}
+  }
+  if (!hecho) { console.error("H2=1 necesita openssl (viene con Git): no se encontró"); process.exit(2); }
+  srv = createSecureServer({ key: readFileSync(k), cert: readFileSync(c), allowHTTP1: true }, atender).listen(PUERTO);
+} else srv = createServer(atender).listen(PUERTO);
 const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
   `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-  "--autoplay-policy=no-user-gesture-required", "about:blank"], { stdio: "ignore" });
+  "--autoplay-policy=no-user-gesture-required", ...(H2 ? ["--ignore-certificate-errors"] : []), "about:blank"], { stdio: "ignore" });
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
 for (let i = 0; i < 60 && !ws; i++) {
@@ -55,12 +74,13 @@ for (let i = 0; i < 60 && !ws; i++) {
   await w(250);
 }
 if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener("open", r));
-let id = 0; const pend = new Map(); let red = []; const errores = [];
+let id = 0; const pend = new Map(); let red = []; const errores = [], inicio = new Map();
 ws.addEventListener("message", (e) => {
   const m = JSON.parse(e.data);
   if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
-  if (m.method === "Network.responseReceived") red.push({ id: m.params.requestId, url: m.params.response.url, status: m.params.response.status });
-  if (m.method === "Network.loadingFinished") { const r = red.find((x) => x.id === m.params.requestId); if (r) r.kb = m.params.encodedDataLength / 1024; }
+  if (m.method === "Network.requestWillBeSent") inicio.set(m.params.requestId, m.params.timestamp);
+  if (m.method === "Network.responseReceived") red.push({ id: m.params.requestId, url: m.params.response.url, status: m.params.response.status, t0: inicio.get(m.params.requestId) });
+  if (m.method === "Network.loadingFinished") { const r = red.find((x) => x.id === m.params.requestId); if (r) { r.kb = m.params.encodedDataLength / 1024; r.t1 = m.params.timestamp; } }
   if (m.method === "Runtime.exceptionThrown") errores.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
 });
 const cdp = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
@@ -97,7 +117,7 @@ async function medir(nombre, calidad) {
   await cdp("Network.emulateNetworkConditions", process.env.SIN_RED ? { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }
     : { offline: false, latency: 562.5, downloadThroughput: 1.6e6 / 8 * 0.9, uploadThroughput: 0.75e6 / 8 * 0.9 });
   await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `document.addEventListener("${P.evento}", () => { window.__listoEn ??= performance.now(); });` });
-  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/${P.dir}/index.html?calidad=${calidad}` });
+  await cdp("Page.navigate", { url: `${H2 ? "https" : "http"}://localhost:${PUERTO}/${P.dir}/index.html?calidad=${calidad}` });
   // «Empezar» en cuanto se puede tocar; luego, el aviso de listo (tope 40 s)
   let listo = 0, tocado = false;
   for (let i = 0; i < 400 && !listo; i++) {
@@ -111,6 +131,16 @@ async function medir(nombre, calidad) {
   r.glb_kb = Math.round(red.filter((x) => /\.glb(\?|$)/.test(x.url) && x.kb).reduce((s, x) => s + x.kb, 0));
   r.kb_total = Math.round(red.filter((x) => x.kb).reduce((s, x) => s + x.kb, 0));
   r.calidad_real = await ev("window.__calidad?.nivel || null");
+  r.juntas = await ev("window.__juntas ? window.__juntas.antes + ' → ' + window.__juntas.despues + ' (' + window.__juntas.ms + ' ms)' : null") || undefined;   // kit/npr.js juntar()
+  r.pedidos = red.length;
+  {                                               // la portada: cuándo acabó de llegar su imagen (lo primero que ve el alumno)
+    const base = Math.min(...red.map((x) => x.t0 || Infinity)), po = red.find((x) => /portada.(webp|png|jpg|svg)/.test(x.url) && x.t1);
+    r.portada_ms = po ? Math.round((po.t1 - base) * 1000) : null;
+  }
+  if (process.env.CASCADA) {                      // cada archivo: cuándo se pidió, cuándo acabó de llegar (ms desde el primero) y cuánto pesa
+    const base = Math.min(...red.map((x) => x.t0 || Infinity));
+    for (const x of [...red].sort((a, b) => (a.t0 || 0) - (b.t0 || 0))) console.log("   ", String(Math.round((x.t0 - base) * 1000)).padStart(6), "→", String(x.t1 ? Math.round((x.t1 - base) * 1000) : "…").padStart(6), String(Math.round(x.kb || 0)).padStart(5), "KB ", x.url.split("/").slice(3).join("/"));
+  }
   // giro: sin red (ya cargó), 3 s arrastrando el lienzo 3D
   await w(1500);
   r.cps = null; r.llamadas = null; r.triangulos = null; r.textura_px = null;
@@ -141,7 +171,11 @@ async function medir(nombre, calidad) {
   }
   r.errores = errores.length;
   if (errores.length) r.error = errores[0].split("\n")[0].slice(0, 160);
-  // presupuesto
+  juzgar(r, P, calidad);
+  console.log((r.fuera.length ? "FUERA " : "ok    ") + JSON.stringify(r));
+  return r;
+}
+function juzgar(r, P, calidad) {                  // presupuesto
   const B = PRESUPUESTO, f = [];
   if (!r.arranque_ms || r.arranque_ms >= B.arranque_ms) f.push(`arranque ${r.arranque_ms ?? "sin listo"} ms`);
   if (calidad === "ligera" && !P.sin3d && (r.cps ?? 0) < B.cps_ligera) f.push(`${r.cps} cps al girar`);
@@ -151,21 +185,31 @@ async function medir(nombre, calidad) {
   if ((r.llamadas || 0) > B.llamadas) f.push(`${r.llamadas} llamadas`);
   if (r.errores) f.push(`${r.errores} errores`);
   r.fuera = f;
-  console.log((f.length ? "FUERA " : "ok    ") + JSON.stringify(r));
-  return r;
 }
 
 const R = [];
 try {
-  for (const p of LISTA) for (const c of CALIDADES) R.push(await medir(p, c));
+  const N = Math.max(1, +(process.env.CORRIDAS || 1)), mediana = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+  for (const p of LISTA) for (const c of CALIDADES) {
+    const rs = []; for (let k = 0; k < N; k++) rs.push(await medir(p, c));
+    if (N === 1) { R.push(rs[0]); continue; }
+    // varias corridas: cuenta la mediana del arranque y la de los cuadros por segundo; lo demás, de la corrida mediana
+    const ms = rs.map((x) => x.arranque_ms ?? 1e9), r = { ...rs.find((x) => (x.arranque_ms ?? 1e9) === mediana(ms)) };
+    r.corridas = rs.map((x) => x.arranque_ms);
+    if (r.cps != null) r.cps = mediana(rs.map((x) => x.cps ?? 0));
+    r.errores = Math.max(...rs.map((x) => x.errores));
+    juzgar(r, PIEZAS[p], c);
+    console.log("mediana " + JSON.stringify(r));
+    R.push(r);
+  }
 } finally { ws.close(); ch.kill(); srv.close(); }
 
 if (process.env.ESCRIBIR) {
   const f = join(REPO, "docs", "rendimiento.md"), previo = (() => { try { return readFileSync(f, "utf8"); } catch { return ""; } })();
-  const fila = (r) => `| ${r.pieza} | ${r.carril} | ${r.calidad}${r.calidad_real && r.calidad_real !== r.calidad ? ` (${r.calidad_real})` : ""} | ${r.arranque_ms != null ? (r.arranque_ms / 1000).toFixed(1) + " s" : "—"} | ${r.kb_total} | ${r.glb_kb} | ${r.cps ?? "—"} | ${r.llamadas ?? "—"} | ${r.triangulos?.toLocaleString("es-MX") ?? "—"} | ${r.textura_px ?? "—"} | ${r.fuera.length ? "**" + r.fuera.join(", ") + "**" : "ok"} |`;
-  const tabla = ["| Pieza | Carril | Calidad | Arranque | KB bajados | GLB KB | Cuadros/s al girar | Llamadas | Triángulos | Textura px | Presupuesto |", "|---|---|---|---|---|---|---|---|---|---|---|", ...R.map(fila)].join("\n");
+  const fila = (r) => `| ${r.pieza} | ${r.carril} | ${r.calidad}${r.calidad_real && r.calidad_real !== r.calidad ? ` (${r.calidad_real})` : ""} | ${r.arranque_ms != null ? (r.arranque_ms / 1000).toFixed(1) + " s" : "—"}${r.corridas ? ` (${r.corridas.map((x) => x != null ? (x / 1000).toFixed(1) : "—").join(" · ")})` : ""} | ${r.portada_ms != null ? (r.portada_ms / 1000).toFixed(1) + " s" : "—"} | ${r.pedidos} | ${r.kb_total} | ${r.glb_kb} | ${r.cps ?? "—"} | ${r.llamadas ?? "—"} | ${r.triangulos?.toLocaleString("es-MX") ?? "—"} | ${r.textura_px ?? "—"} | ${r.fuera.length ? "**" + r.fuera.join(", ") + "**" : "ok"} |`;
+  const tabla = ["| Pieza | Carril | Calidad | Arranque | Portada | Pedidos | KB bajados | GLB KB | Cuadros/s al girar | Llamadas | Triángulos | Textura px | Presupuesto |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|", ...R.map(fila)].join("\n");
   const marca = ["<!-- tabla de medir-arranque.mjs -->", "<!-- fin de la tabla -->"];
-  const bloque = `${marca[0]}\nMedido el ${new Date().toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })} a las ${new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })} · CPU ×${CPU} · GPU por software · 390 × 844 @3 · ${process.env.SIN_RED ? "sin red simulada" : "3G simulada"}\n\n${tabla}\n${marca[1]}`;
+  const bloque = `${marca[0]}\nMedido el ${new Date().toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })} a las ${new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })} · CPU ×${CPU} · GPU por software · 390 × 844 @3 · ${process.env.SIN_RED ? "sin red simulada" : "3G simulada"} · ${H2 ? "HTTP/2" : "HTTP/1.1"}\n\n${tabla}\n${marca[1]}`;
   const nuevo = previo.includes(marca[0]) ? previo.replace(new RegExp(`${marca[0]}[\\s\\S]*?${marca[1]}`), bloque) : `${previo}\n${bloque}\n`;
   writeFileSync(f, nuevo); console.log("tabla en", f);
 }

@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
+import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos");
 const PUERTO = +(process.env.PUERTO || 8001);
@@ -347,6 +348,18 @@ if (R) { const r = R.resumen(); anota("blindaje: en todo el Guíame nada queda e
   // el aumento solo se cambia girando el selector: ni «4×» en la fila ni «Cambiar a 2×» en la barra (van en alternativos)
   const fuera = await evalua("!document.querySelector('.o-fila > #o-aumento') && !!document.querySelector('#alternativos #o-revolver-2') && !document.querySelector('.o-barra #o-revolver-2')");
   anota("el botón del aumento solo está en «Controles alternativos»", fuera);
+  // las luces igual (10 dic): se prenden con los interruptores del aparato; «Arriba» y «Abajo» salieron de la fila
+  const luces = JSON.parse(await evalua(`(async () => { const a = document.getElementById("o-luz-arriba"), b = document.getElementById("o-luz-abajo"), d = document.getElementById("alternativos");
+    const enAlt = !!a && !!b && d.contains(a) && d.contains(b) && !document.querySelector(".o-fila > #o-luz-arriba, .o-fila > #o-luz-abajo");
+    const antes = [__estereo.E.luz_arriba, __estereo.E.luz_abajo];
+    d.open = true; await new Promise((r) => setTimeout(r, 300));
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    const cabe = ra.width >= 44 && ra.height >= 44 && rb.width >= 44 && rb.height >= 44 && ra.left >= 0 && rb.right <= innerWidth + 0.5 && rb.bottom <= innerHeight + 0.5;
+    a.click(); b.click(); await new Promise((r) => setTimeout(r, 200));
+    const despues = [__estereo.E.luz_arriba, __estereo.E.luz_abajo], oprimidos = [a.getAttribute("aria-pressed"), b.getAttribute("aria-pressed")];
+    a.click(); b.click(); d.open = false;
+    return JSON.stringify({ enAlt, cabe, antes, despues, oprimidos, a: [Math.round(ra.width), Math.round(ra.height)], abajo: Math.round(rb.bottom), alto: innerHeight }); })()`));
+  anota("los botones de luz solo están en «Controles alternativos», caben y funcionan", luces.enAlt && luces.cabe && luces.despues[0] !== luces.antes[0] && luces.despues[1] !== luces.antes[1] && luces.oprimidos[0] === String(luces.despues[0]), luces);
   await evalua("localStorage.clear()");
 }
 

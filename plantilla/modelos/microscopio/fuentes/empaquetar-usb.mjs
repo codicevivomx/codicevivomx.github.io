@@ -2,7 +2,10 @@
 // rutas relativas, nada externo, servidor local incluido (Windows: PowerShell, que ya trae el sistema; Mac/Linux: Python)
 // y un LEEME.txt de 5 líneas para el maestro.
 //     node plantilla/modelos/microscopio/fuentes/empaquetar-usb.mjs [carpeta de salida]
-// Por defecto: ~/Documents/microscopio-usb (fuera del repo). Sin dependencias (Node ≥ 18).
+// Por defecto: ~/Documents/microscopio-usb (fuera del repo).
+// La página carga el código armado (microscopio-demo/armado/, ver kit-instrumentos/fuentes/armar.mjs): si quedó viejo
+// respecto del código fuente, este script se detiene y pide correr «npm run armar» (así la USB nunca lleva código atrasado).
+import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, extname, join, relative } from "node:path";
@@ -11,6 +14,10 @@ import { fileURLToPath } from "node:url";
 const DEMO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos", "microscopio-demo");
 const SALIDA = process.argv[2] || join(homedir(), "Documents", "microscopio-usb");
 
+{
+  const r = spawnSync(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), "..", "..", "kit-instrumentos", "fuentes", "armar.mjs"), "--revisar", "microscopio-demo"], { encoding: "utf8" });
+  if (r.status !== 0) { console.error("El código armado del microscopio está viejo o falta esbuild: corre «npm install» y «npm run armar», y vuelve a empaquetar." + String.fromCharCode(10) + (r.stdout || "") + (r.stderr || "")); process.exit(1); }
+}
 if (existsSync(SALIDA)) {                  // solo se reemplaza un paquete anterior hecho por este script; otra carpeta no se toca
   if (!existsSync(join(SALIDA, "LEEME.txt")) || !existsSync(join(SALIDA, "servidor.ps1"))) {
     console.error(`La carpeta ${SALIDA} ya existe y no es un paquete del microscopio: elige otra salida.`);

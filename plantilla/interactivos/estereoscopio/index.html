@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- arranque rápido (estándar §16): la portada, el modelo y los datos se piden primero, a la vez que el código -->
+<link rel="preload" as="image" href="portada.webp" fetchpriority="high">
+<link rel="preload" as="fetch" href="estereoscopio.glb" crossorigin>
+<link rel="preload" as="fetch" href="estereoscopio.json" crossorigin>
 <title>Microscopio estereoscópico · demo · Códice Vivo</title>
 <meta name="description" content="Conoce las partes del microscopio estereoscópico, manéjalo como el de verdad y mira una hormiga, una hoja, semillas de chía y las espinas de un nopal.">
 <!-- carcasa común de los instrumentos (kit): estilos del microscopio y tema; luego lo propio del estereoscópico -->
@@ -14,33 +18,10 @@
 <script type="importmap">
 { "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }
 </script>
-<link rel="modulepreload" href="../kit/lienzo-seguro.js">
-<link rel="modulepreload" href="../kit/aviso-error.js">
-<link rel="modulepreload" href="../kit/mosaico.js">
-<link rel="modulepreload" href="../kit/calidad.js">
-<link rel="modulepreload" href="estereo.js">
-<link rel="modulepreload" href="../microscopio-demo/vendor/three.module.min.js">
-<link rel="modulepreload" href="../microscopio-demo/vendor/three.core.js">
-<link rel="modulepreload" href="../microscopio-demo/vendor/addons/loaders/GLTFLoader.js">
-<link rel="modulepreload" href="../microscopio-demo/vendor/addons/utils/BufferGeometryUtils.js">
-<link rel="modulepreload" href="../microscopio-demo/vendor/addons/utils/SkeletonUtils.js">
-<link rel="modulepreload" href="../microscopio-demo/vendor/addons/controls/OrbitControls.js">
-<link rel="modulepreload" href="../microscopio-demo/vendor/addons/libs/meshopt_decoder.module.js">
-<link rel="modulepreload" href="../kit/npr.js">
-<link rel="modulepreload" href="../kit/sonido.js">
-<link rel="modulepreload" href="../kit/camara.js">
-<link rel="modulepreload" href="../kit/senal.js">
-<link rel="modulepreload" href="../kit/bienvenida.js">
-<link rel="modulepreload" href="../kit/datos.js">
-<link rel="modulepreload" href="../kit/condicion.js">
-<link rel="modulepreload" href="../kit/resaltado.js">
-<link rel="modulepreload" href="../kit/guiame.js">
-<link rel="modulepreload" href="../kit/respuesta.js">
-<link rel="modulepreload" href="../kit/prueba.js">
-<link rel="modulepreload" href="../kit/evidencia.js">
-<link rel="modulepreload" href="../kit/perillas.js">
-<link rel="modulepreload" href="muestras.js">
-<link rel="modulepreload" href="foto-campo.js">
+<!-- armado:inicio entrada="estereo.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
+<link rel="modulepreload" href="armado/estereo.js">
+<script type="module">import(/[?&]fuente\b/.test(location.search) ? "./estereo.js" : "./armado/estereo.js");</script>
+<!-- armado:fin -->
 </head>
 <body class="estereo">
 <main id="app">
@@ -137,18 +118,22 @@
       </div>
       <p id="ocular-info" class="solo-lector" aria-live="polite">20 aumentos</p>
       <div class="o-fila" role="toolbar" aria-label="Opciones de los oculares">
-        <button id="o-luz-arriba" class="o-btn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M12 13v8M8.5 17.5l3.5 3.5 3.5-3.5"/></svg><span>Arriba</span></button>
-        <button id="o-luz-abajo" class="o-btn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="16" r="3.5"/><path d="M12 11V3M8.5 6.5L12 3l3.5 3.5"/></svg><span>Abajo</span></button>
         <button id="o-placa" class="o-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13" rx="8.5" ry="4"/><path d="M3.5 13v2c0 2.2 3.8 4 8.5 4s8.5-1.8 8.5-4v-2"/></svg><span id="o-placa-txt">Blanca</span></button>
         <button id="o-laminilla" class="o-btn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="5" ry="7"/><path d="M12 5v14"/></svg><span id="o-laminilla-txt">Hormiga</span></button>
         <button id="o-ojo" class="o-btn" type="button" aria-label="Tapar un ojo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/></svg><span id="o-ojo-txt">Dos ojos</span></button>
         <details id="alternativos" class="alternativos">
-          <summary class="o-btn" aria-label="Controles alternativos: perillas y aumento en pantalla"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 12l3.6-3.6"/><path d="M12 2.5v2M21.5 12h-2M4.5 12h-2"/></svg><span>Perillas</span></summary>
+          <summary class="o-btn" aria-label="Controles alternativos: perillas, aumento y luces en pantalla"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 12l3.6-3.6"/><path d="M12 2.5v2M21.5 12h-2M4.5 12h-2"/></svg><span>Perillas</span></summary>
           <div class="mandos">
             <div id="consola" class="consola e-consola" role="group" aria-label="Perillas del estereoscópico"></div>
             <p class="ocular-nota">Controles alternativos: gira cada perilla en círculo o arrastrándola hacia arriba o abajo. También con el teclado.</p>
             <p class="ocular-nota">El aumento se cambia girando el selector (el cuerpo redondo de la cabeza). Si no puedes girarlo, usa este botón.</p>
             <button id="o-revolver-2" class="boton" type="button">Cambiar a 4×</button>
+            <!-- 10 dic: las luces se prenden con los interruptores del aparato; sus botones pasaron de la fila a aquí -->
+            <p class="ocular-nota">Las luces se prenden con sus interruptores, al frente de la base. Si no puedes tocarlos, usa estos botones.</p>
+            <div class="alt-luces" role="group" aria-label="Luces">
+              <button id="o-luz-arriba" class="boton" type="button" aria-pressed="false">Luz de arriba</button>
+              <button id="o-luz-abajo" class="boton" type="button" aria-pressed="false">Luz de abajo</button>
+            </div>
           </div>
         </details>
       </div>
@@ -226,6 +211,5 @@
     document.getElementById("empezar").hidden = true;
   }
 </script>
-<script type="module" src="estereo.js"></script>
 </body>
 </html>

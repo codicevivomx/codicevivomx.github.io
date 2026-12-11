@@ -37,3 +37,6 @@
 
 /* 10 dic: «Cambiar a 2×» pasó a «Controles alternativos» (el aumento se cambia girando el selector en 3D) */
 .e-ocular .alternativos .mandos > .boton { width: 100%; margin-top: 6px; }
+/* 10 dic: «Luz de arriba» y «Luz de abajo» también (se prenden con los interruptores del aparato) */
+.e-ocular .alternativos .alt-luces { display: flex; gap: 6px; margin-top: 6px; }
+.e-ocular .alternativos .alt-luces > .boton { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; }

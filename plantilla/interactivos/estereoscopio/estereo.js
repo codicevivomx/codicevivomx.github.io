@@ -11,7 +11,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, usarGrano } from "../kit/npr.js";
+import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, usarGrano, juntar } from "../kit/npr.js";
 import { sonar, alternarSonido, sonidoActivo, vibrar, luzLED } from "../kit/sonido.js";
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
@@ -22,12 +22,13 @@ import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
 import { crearCalidad, limitarTexturas, detalleLejano, contornosChicos } from "../kit/calidad.js";
 import { crearSenal } from "../kit/senal.js";
-import { bienvenida } from "../kit/bienvenida.js";
 import { MUESTRAS, pintarCapa } from "./muestras.js";
 import { FOTOS, cargarFoto, fotoLista, limiteFoto, lupaMaxima, pintarFoto } from "./foto-campo.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { contexto2d, lienzoBlando, prenderSeguro, seguro, soltar, vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 instalarAvisos("estereoscopio");
+// la bienvenida (primera visita) no hace falta para arrancar: se pide cuando el instrumento ya está (estándar §16)
+const bienvenida = (o) => import("../kit/bienvenida.js").then((m) => m.bienvenida(o)).catch((err) => reportar(err, "bienvenida"));
 
 const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -180,6 +181,14 @@ function prepararModelo(raiz) {
   for (const n of ["estereo_cabezal", "estereo_perilla_der", "estereo_perilla_izq", "estereo_selector", "estereo_tubo_der", "estereo_tubo_izq",
     "estereo_anillo_dioptrias", "estereo_platina", "estereo_pinza_der", "estereo_pinza_izq", "estereo_interruptor_arriba", "estereo_interruptor_abajo"])
     BASE[n] = { p: partes[n].position.clone(), q: partes[n].quaternion.clone() };
+  // menos llamadas de dibujo (kit/npr.js juntar, estándar §16): las mallas de cada cuerpo se funden en una, con el color en
+  // los vértices. Cuerpo: el nodo más cercano que se mueve (los de BASE) o que tiene ficha propia en «Conocer». La placa no
+  // entra: su material cambia de color en vivo. «?juntar=0» lo apaga (para comparar).
+  if (new URLSearchParams(location.search).get("juntar") !== "0") {
+    const r = juntar(raiz, { sinJuntar: (o) => o.material === mats.placa,
+      cuerpoDe: (o) => { for (; o; o = o.parent) if (BASE[o.name] || L.fichas[L.alias[o.name] || o.name]) return o; return null; } });
+    window.__juntas = r;
+  }
   // la muestra sobre la placa: un dibujo chico (la misma muestra del ocular, con la luz de arriba)
   muestra3d = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
   muestra3d.rotation.x = -Math.PI / 2;
@@ -432,7 +441,8 @@ function capaBorrosa(g, m, k, modo, esc, blur, brillo) {
 let GUIAME = null, RES = null, PRUEBA = null, sesion = null;
 // en los oculares la flecha va sobre la pieza 3D; además se marca el botón equivalente de la fila (los que se ven)
 // (el aumento no: se cambia solo girando el selector en 3D; su botón vive en «Controles alternativos»)
-const GUIA_OCULAR = { interruptor_arriba: "o-luz-arriba", interruptor_abajo: "o-luz-abajo", placa: "o-placa" };
+// (las luces tampoco: se prenden con los interruptores del aparato; sus botones también viven en «Controles alternativos»)
+const GUIA_OCULAR = { placa: "o-placa" };
 let guiaActual = null, tListo = 0;
 function prepararKit() {
   sesion = crearSesion("estereoscopio-sesion-v1", L.resumenErrores.map(([id]) => id));

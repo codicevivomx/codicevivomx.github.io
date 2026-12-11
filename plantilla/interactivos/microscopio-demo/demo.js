@@ -9,15 +9,16 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
 import { crearCalidad, limitarTexturas, detalleLejano, contornosChicos } from "../kit/calidad.js";
-import { bienvenida } from "../kit/bienvenida.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto, ponerPlanos, versionPlanos, cargarDibujo } from "./celulas.js";
 import { CampoRapido } from "./campo.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { prenderSeguro, seguro, vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 instalarAvisos("microscopio");
+// la bienvenida (primera visita) no hace falta para arrancar: se pide cuando el instrumento ya está (estándar §16)
+const bienvenida = (o) => import("../kit/bienvenida.js").then((m) => m.bienvenida(o)).catch((err) => reportar(err, "bienvenida"));
 import * as TEX from "./texturas.js";
-import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "../kit/npr.js";
+import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo, juntar } from "../kit/npr.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPrueba } from "../kit/prueba.js";
 import { crearGuiame, textoDe } from "../kit/guiame.js";
@@ -266,6 +267,13 @@ function prepararModelo(raiz) {
     }
   }
   partes.revolver0 = partes.micro_revolver.quaternion.clone();
+  // menos llamadas de dibujo (kit/npr.js juntar, estándar §16): las mallas de cada parte se funden en una, con el color
+  // en los vértices. El cuerpo de una malla es su parte más cercana (todo lo que se mueve o tiene ficha está en «partes»).
+  // «?juntar=0» lo apaga (para comparar).
+  if (new URLSearchParams(location.search).get("juntar") !== "0") {
+    const r = juntar(raiz, { cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; } });
+    window.__juntas = r;
+  }
   partes.micro_luz_led.add(brillo);
   brillo.position.set(0, 0.006, 0);
   actualizarModelo();
@@ -1838,7 +1846,6 @@ if (captura) {
     DIR_PARTE,
     recorrido: () => ({ activo: REC.activo, i: REC.i, parte: ORDEN[REC.i], total: ORDEN.length }),
     seleccion: () => RES.actual()?.nombre || null,
-    viajando: () => !!viaje,
     rectSeleccion() { if (!RES.actual()) return null; camara.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), q = rectPantalla(cajaSeleccion(), r); return { x0: q.x0 + r.left, x1: q.x1 + r.left, y0: q.y0 + r.top, y1: q.y1 + r.top }; },
     centroSeleccion() { if (!RES.actual()) return null; camara.updateMatrixWorld(); const v = cajaSeleccion().getCenter(new THREE.Vector3()).project(camara), r = renderer.domElement.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; },
     parteEn: (x, y) => parteEn({ clientX: x, clientY: y }),
