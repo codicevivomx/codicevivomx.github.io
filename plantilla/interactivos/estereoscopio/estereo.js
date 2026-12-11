@@ -440,7 +440,8 @@ function capaBorrosa(g, m, k, modo, esc, blur, brillo) {
 let GUIAME = null, RES = null, PRUEBA = null, sesion = null;
 // en los oculares la flecha va sobre la pieza 3D; además se marca el botón equivalente de la fila (los que se ven)
 // (el aumento no: se cambia solo girando el selector en 3D; su botón vive en «Controles alternativos»)
-const GUIA_OCULAR = { interruptor_arriba: "o-luz-arriba", interruptor_abajo: "o-luz-abajo", placa: "o-placa" };
+// (las luces tampoco: se prenden con los interruptores del aparato; sus botones también viven en «Controles alternativos»)
+const GUIA_OCULAR = { placa: "o-placa" };
 let guiaActual = null, tListo = 0;
 function prepararKit() {
   sesion = crearSesion("estereoscopio-sesion-v1", L.resumenErrores.map(([id]) => id));
