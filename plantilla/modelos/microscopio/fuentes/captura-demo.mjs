@@ -380,14 +380,14 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
     await abrir(412, 915, true, `index.html?captura=ocular&m=${mt}&k=${k}`); await w(600);
     const vistaR = () => evalua(`JSON.stringify({ v: __demo.vistaEstilo(), t: document.getElementById("o-estilo-txt").textContent })`).then(JSON.parse);
     const pasos = [await vistaR()]; const difs = [];
-    for (let i = 0; i < 3; i++) {
     const minimo = k && mt === "raiz" ? 3 : mt === "diatomeas" ? 0.5 : 1;   // a 4× el corte es un puntito; diatomeas: vidrio casi gris
       await evalua(guardarPix); await evalua("document.getElementById('o-estilo').click()"); await w(900);
-      difs.push(await evalua(difPix)); pasos.push(await vistaR());
+    for (let i = 0; i < 3; i++) {
       // con calidad alta (campo a 2 px por px) y GPU por software, hornear la vista nueva tarda más de 0.9 s: se espera
       // a que el campo cambie de verdad (tope 8 s) en vez de medirlo a medio hacer
       for (let q = 0; q < 14 && (await evalua(difPix)) <= minimo; q++) await w(500);
       if (k === (mt === "raiz" ? 1 : 2)) await foto(`cel-${mt}-${[4, 10, 40][k]}x-${pasos.at(-1).v}.png`);
+      difs.push(await evalua(difPix)); pasos.push(await vistaR());
     }
     if (mt === "diatomeas" && k === 2) {          // crédito corto bajo el campo; los nombres completos, en la ficha del cajón
       const cr = JSON.parse(await evalua("JSON.stringify({ corto: document.getElementById(\"o-texturas\").textContent, ficha: document.querySelector(\"#cajon [data-muestra=diatomeas] .laminilla-credito\")?.textContent || \"\" })"));
@@ -587,7 +587,9 @@ if (!process.env.SOLO || process.env.SOLO === "revolver") {
   res.push({ prueba: "revólver: soltar a medias y abrir el ocular", ...e1, ok: e1.rev === Math.round(e1.rev) && Math.abs(e1.revVis - e1.rev) < 0.01 && e1.velo < 0.1 && !e1.perdido && e1.modo === "ocular" });
   await foto("cel-revolver-ocular-hoja.png");
   for (let k = 0; k < 4; k++) { await evalua("document.getElementById('o-revolver').click()"); await w(70); }   // dentro del ocular, rápido (alternativos)
-  await w(1500);
+  // se espera a que el revólver encaje (tope 6 s), no un tiempo fijo: sin GPU, dentro del ocular los cuadros son lentos (lección 2)
+  for (let q = 0; q < 30; q++) { await w(200); if (await evalua("Math.abs(__demo.E.revVis - __demo.E.rev) < 0.01")) break; }
+  await w(300);
   const e2 = await estado();
   res.push({ prueba: "revólver: girar 4 veces rápido dentro del ocular", ...e2, ok: e2.rev === Math.round(e2.rev) && Math.abs(e2.revVis - e2.rev) < 0.01 && e2.velo < 0.1 && !e2.perdido });
   await foto("cel-revolver-ocular-tras-giros.png");
