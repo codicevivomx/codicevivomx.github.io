@@ -381,8 +381,12 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
     const vistaR = () => evalua(`JSON.stringify({ v: __demo.vistaEstilo(), t: document.getElementById("o-estilo-txt").textContent })`).then(JSON.parse);
     const pasos = [await vistaR()]; const difs = [];
     for (let i = 0; i < 3; i++) {
+    const minimo = k && mt === "raiz" ? 3 : mt === "diatomeas" ? 0.5 : 1;   // a 4× el corte es un puntito; diatomeas: vidrio casi gris
       await evalua(guardarPix); await evalua("document.getElementById('o-estilo').click()"); await w(900);
       difs.push(await evalua(difPix)); pasos.push(await vistaR());
+      // con calidad alta (campo a 2 px por px) y GPU por software, hornear la vista nueva tarda más de 0.9 s: se espera
+      // a que el campo cambie de verdad (tope 8 s) en vez de medirlo a medio hacer
+      for (let q = 0; q < 14 && (await evalua(difPix)) <= minimo; q++) await w(500);
       if (k === (mt === "raiz" ? 1 : 2)) await foto(`cel-${mt}-${[4, 10, 40][k]}x-${pasos.at(-1).v}.png`);
     }
     if (mt === "diatomeas" && k === 2) {          // crédito corto bajo el campo; los nombres completos, en la ficha del cajón
@@ -398,7 +402,7 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
     }
     const errores = await evalua("(window.__errores || []).length");
     res.push({ prueba: `${mt} ${[4, 10, 40][k]}×: Dibujo → Realista → Foto → Dibujo`, pasos: pasos.map((p) => p.t).join(" → "), difs, errores,
-      ok: pasos.map((p) => p.v).join() === "dibujo,realista,foto,dibujo" && pasos.map((p) => p.t).join() === "Dibujo,Realista,Foto,Dibujo" && difs.every((d) => d > (k && mt === "raiz" ? 3 : mt === "diatomeas" ? 0.5 : 1)) && errores === 0 });   // a 4× el corte es un puntito; diatomeas: vidrio casi gris (Dibujo → Realista da entre 0.9 y 1.2 según la corrida; sin cambio da 0)
+      ok: pasos.map((p) => p.v).join() === "dibujo,realista,foto,dibujo" && pasos.map((p) => p.t).join() === "Dibujo,Realista,Foto,Dibujo" && difs.every((d) => d > minimo) && errores === 0 });   // a 4× el corte es un puntito; diatomeas: vidrio casi gris (Dibujo → Realista da entre 0.9 y 1.2 según la corrida; sin cambio da 0)
   }
   // en realista, ir y volver con el carro tampoco redibuja (las baldosas realistas también van en caché)
   await estilo(1); await w(400);
