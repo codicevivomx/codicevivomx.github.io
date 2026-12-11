@@ -5,7 +5,7 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `demo/microscopio`
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-infografias`
 - **Archivos que posee:** `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001
-- **Encargo actual:** Arranque < 5 s y menos llamadas ✔ (10 dic, notas abajo): arranque rápido en el kit, `npm run armar`, `juntar()`, medidores con 10 piezas, luces del estereoscópico a «Controles alternativos», suite del microscopio completa y tabla antes/después. Antes: Paso de 4× del estereoscópico ✔ (10 dic): un paso por acción, nada ya hecho, cámara a la pieza, aumento solo girando en 3D; misma revisión en el microscopio. Antes: Cola de la noche ✔ (9 dic): dioptría del estereoscópico, calidad automática (`kit/calidad.js`), presupuesto (§16), `medir-arranque.mjs` y `docs/rendimiento.md`, columna cromada, VE-M5, `sostener`/`reloj`/`fantasma`. Antes: Fidelidad «Como en la vida real» ✔ (9 dic, `docs/fidelidad.md`, ver notas abajo). Antes: Lecciones del taller y kit v4 (pedidos de C) ✔ (9 dic). Antes: Grano en vivo a prueba (`estereoscopio/?grano=1`) y nivel por enlace ✔ (9 dic, ver notas abajo). Antes: Acabado común y auditoría contra el estándar ✔ (9 dic, ver notas abajo). Antes: Blindaje en celular ✔ (8–9 dic). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
+- **Encargo actual:** Aulas Mixtli Digital ✔ (11 dic, notas abajo): Guíame del microscopio y del estereoscópico en tableta (768 × 1024 y 1024 × 768, DPR 2) y pizarra (1920 × 1080, toque, DPR 1); capturas en `docs/rendimiento.md`. Antes: Arranque < 5 s y menos llamadas ✔ (10 dic, notas abajo): arranque rápido en el kit, `npm run armar`, `juntar()`, medidores con 10 piezas, luces del estereoscópico a «Controles alternativos», suite del microscopio completa y tabla antes/después. Antes: Paso de 4× del estereoscópico ✔ (10 dic): un paso por acción, nada ya hecho, cámara a la pieza, aumento solo girando en 3D; misma revisión en el microscopio. Antes: Cola de la noche ✔ (9 dic): dioptría del estereoscópico, calidad automática (`kit/calidad.js`), presupuesto (§16), `medir-arranque.mjs` y `docs/rendimiento.md`, columna cromada, VE-M5, `sostener`/`reloj`/`fantasma`. Antes: Fidelidad «Como en la vida real» ✔ (9 dic, `docs/fidelidad.md`, ver notas abajo). Antes: Lecciones del taller y kit v4 (pedidos de C) ✔ (9 dic). Antes: Grano en vivo a prueba (`estereoscopio/?grano=1`) y nivel por enlace ✔ (9 dic, ver notas abajo). Antes: Acabado común y auditoría contra el estándar ✔ (9 dic, ver notas abajo). Antes: Blindaje en celular ✔ (8–9 dic). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
 - **Estado:** kit v3 en `plantilla/interactivos/kit/`: cámara que no se pierde (`camara.js`), flecha sobre la pieza (`senal.js`), recorrido inicial (`bienvenida.js`), sonidos reales CC0 (`sonidos/`), estilo A público (B con `?estilo=b`), botones con texto. Pasos de Guíame de los 4 instrumentos reescritos con palabras del objeto. Estereoscópico: oculares con el 3D abajo y fotos reales explorables. Receta y «prueba del alumno nuevo» en el estándar
 - **Pruebas (8 dic):** microscopio, estereoscópico, balanza, termómetro, `probar-kit.mjs`, `probar-camara.mjs`, `probar-cerca.mjs` y `probar-sonido.mjs` (un navegador por instrumento, puerto 8011)
 - **Aviso al carril C:** A cambió los textos de Guíame en `balanza.json` y `termometro.json` (página y `datos-instrumentos/`, idénticos), agregó el kit v3 a `balanza.js` y `termometro.js` (cámara, flecha, bienvenida, sonidos; tocar los brazos o el termómetro abre la lectura de cerca) y subió el tope de tiempo por cuadro del termómetro de 50 a 100 ms. Las 21 piezas restantes deben pasar la «prueba del alumno nuevo»
@@ -98,6 +98,21 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
   de la mitad del lienzo porque el encuadre se apagaba. Ya no se apaga (cuenta de un lado); la regla puede relajarse.
 - **A C · sigue pendiente** lo anotado el 9 dic en `docs/carriles/C.md` («Pendientes anotados por A»), incluida la
   falla «alejar tiene tope» de la balanza en `probar-camara.mjs`.
+
+## Notas para retomar — A (aulas: tableta y pizarra, 11 dic)
+
+- **Pruebas:** `PANTALLAS=aulas captura-estereo.mjs` (Guíame en oculares y vista normal, más revisión de botones) y
+  `SOLO=aulas captura-demo.mjs` (13 pasos con toques reales, 6 por el ocular, botones y «¡Listo!»; `AULA=1024` corre una
+  sola pantalla). Final: estereoscópico 73 de 73, microscopio 21 de 21.
+- **Arreglos:** el Guíame del microscopio acerca la cámara a la platina en los pasos de la pinza y la laminilla
+  (`VISTA_PASO`; en 1024 × 768 la pinza abría en ~15 px y el dedo no llegaba al tope); la tarjeta de Guíame en horizontal
+  baja a 160 px si hay botón de laminilla/muestra (lo tapaba); ese botón, la lupa de la foto y «Ver todo» del 3D de cerca
+  a 40 px desde 600 px de ancho; en tableta vertical el campo de los oculares baja 72 px para no quedar bajo «Sonido».
+  En cel no cambia nada.
+- **Para Gato:** la letra se ve chica proyectada en la pizarra (DPR 1: 11–14 px). Agrandar en pantallas grandes es
+  cambio de diseño; no se hizo. Falta probar en una pizarra real (puede reportar el dedo como ratón).
+- **Umbral de botones:** 40 px (la medida de los controles del kit), no 44: con 44 fallaban las pestañas de vistas,
+  que son de diseño. Lo de un «Controles alternativos» cerrado y el crédito de la foto no cuentan.
 
 ## Notas para retomar — A (arranque < 5 s y menos llamadas, 10 dic)
 
