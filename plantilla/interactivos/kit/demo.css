@@ -744,3 +744,17 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
   .o-btn svg { width: 28px; height: 28px; }
   .o-fila .o-btn span, .alternativos summary.o-btn { font-size: 16px; letter-spacing: 0; }
 }
+
+/* 11 dic (cel de Gato): «Ver todo» del 3D chico bajo el ocular (la cámara vuelve a todos los controles), como en el estereoscópico */
+.o-vertodo { position: absolute; z-index: 3; top: 6px; left: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--linea);
+  background: var(--papel); color: var(--tinta); font: 600 13px var(--ui); box-shadow: 0 1px 4px rgba(0, 0, 0, .15); cursor: pointer; touch-action: manipulation; }
+@media (min-width: 600px) { .o-vertodo { min-height: 40px; } }
+@media (min-width: 1600px) { .o-vertodo { min-height: 52px; padding: 0 18px; font-size: 18px; } }
+/* 11 dic (cel de Gato): en el cel el 3D chico bajo el ocular crece sin tapar el campo: el campo baja un poco (de 88 a 82 %
+   del ancho) y se juntan los espacios entre el campo, la fila de botones, la guía y «Volver» */
+@media (max-width: 599px) and (max-aspect-ratio: 1/1) {
+  .o-zona-campo { gap: 6px; padding-bottom: 4px; }
+  .campo { width: min(82vw, calc(56vh - 76px)); }
+  .o-zona-mandos .guia-texto { margin: 6px 6px 0; padding: 6px 10px; min-height: calc(4.05em + 12px); }
+  .o-zona-mandos .o-barra { margin: 0 6px 6px; }
+}

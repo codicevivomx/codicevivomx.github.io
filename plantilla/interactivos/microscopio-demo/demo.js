@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
+import { crearDedos, foto } from "../kit/dedos.js";
 import { crearCalidad, limitarTexturas, detalleLejano, contornosChicos } from "../kit/calidad.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto, ponerPlanos, versionPlanos, cargarDibujo } from "./celulas.js";
@@ -159,13 +160,16 @@ function arrastrarControl(c, dx, dy, mano = true) {   // dx, dy: px desde el úl
 // ---------------------------------------------------------------- escena
 // calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo y de los oculares, las
 // texturas y el detalle lejano; los controles, la física, el Guíame y los sonidos son los mismos en las tres calidades
-const CAL = crearCalidad({ alCambiar: (p, Q) => {
-  renderer.setPixelRatio(Q.dpr());
+const CAL = crearCalidad({ alCambiar: (p) => {
+  renderer.setPixelRatio(dprLienzo());
   if (escena.children.length) { contornosChicos(escena, p.contornoMin); ajustar(); for (const oc of OCULARES) oc.clave = null; cambio(); }
 } });
 const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true });
 renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
+// 11 dic (cel de Gato): el 3D chico bajo el ocular se dibuja a la resolución real de la pantalla (hasta 3 px por px de
+// CSS), sea cual sea la calidad automática: en «ligera» se veía borroso. Es chico y solo se dibuja cuando algo cambia.
+function dprLienzo() { return E.modo === "ocular" ? Math.min(globalThis.devicePixelRatio || 1, 3) : CAL.dpr(); }
 const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
 const SOL = new THREE.Vector3(-0.5, 0.78, 0.55).normalize();   // como el laboratorio: arriba, adelante e izquierda
@@ -203,6 +207,43 @@ function poseLateral() {
   if (e) return e;
   const t = new THREE.Vector3(...LATERAL.t);
   return { p: t.clone().addScaledVector(new THREE.Vector3(...LATERAL.d).normalize(), distCaja(...LATERAL.caja)), t };
+}
+// 11 dic (cel de Gato): bajo el ocular el 3D chico se maneja como el grande: un dedo en vacío gira la vista, dos dedos
+// acercan o alejan, con límites alrededor del encuadre lateral para no perder el microscopio (como el estereoscópico).
+// Con Guíame, cada paso lleva la cámara a la pieza que hay que mover, con lo de alrededor para ubicarla; «Ver todo» regresa.
+const CERCA_PASO = {
+  tornillos: { piezas: ["macro", "micro", "diafragma"], d: [1, 0.3, 0.35], margen: 0.72 },
+  revolver: { piezas: ["revolver"], d: [1, 0.45, 0.55], margen: 0.6 },
+  luz: { piezas: ["intensidad", "interruptor"], d: [1, 0.5, 0.6], margen: 0.6 },
+  diafragma: { piezas: ["diafragma", "macro"], d: [1, 0.15, 0.25], margen: 0.66 },
+  carro: { piezas: ["carroX", "carroY"], d: [1, 0.35, 0.3], margen: 0.55 },
+  platina: { piezas: ["pinza", "laminilla"], d: [0.6, 1, 0.8], margen: 0.66 },
+};
+const GRUPO_PASO = { macro: "tornillos", micro: "tornillos", revolver: "revolver", intensidad: "luz", interruptor: "luz",
+  diafragma: "diafragma", carroX: "carro", carroY: "carro", pinza: "platina", laminilla: "platina" };
+function poseCercaPaso(control) {
+  const c = CERCA_PASO[GRUPO_PASO[control]], nodos = c && c.piezas.map((n) => partes[CONTROLES[n].nodo]).filter(Boolean);
+  return (nodos?.length && encuadrar(camara, nodos, c.d, c.margen)) || null;
+}
+let NORMAL_LIM = null;
+function ponerCerca(todo = false, dur = 0) {
+  const base = poseLateral(), paso = !todo && GUIA.activa && guiaActual?.control ? poseCercaPaso(guiaActual.control) : null, p = paso || base;
+  const dist = (q) => q.p.distanceTo(q.t), azDe = (q) => Math.atan2(q.p.x - q.t.x, q.p.z - q.t.z);
+  const polDe = (q) => Math.acos(THREE.MathUtils.clamp((q.p.y - q.t.y) / dist(q), -1, 1));
+  NORMAL_LIM ||= { minDistance: controles.minDistance, maxDistance: controles.maxDistance, maxPolarAngle: controles.maxPolarAngle };
+  const az = azDe(base), azp = azDe(p), pol = polDe(p);
+  Object.assign(controles, { enabled: true, minDistance: Math.min(dist(base) * 0.4, dist(p) * 0.9), maxDistance: dist(base) * 1.2,
+    minPolarAngle: Math.min(0.3, pol - 0.1), maxPolarAngle: Math.max(1.55, pol + 0.1),
+    minAzimuthAngle: Math.min(az - 1.2, azp - 0.3), maxAzimuthAngle: Math.max(az + 1.2, azp + 0.3) });
+  if (dur) { viajar(p, dur); return; }
+  quitarInercia(controles);           // sin la inercia que traía el dedo (si no, después de «Ver todo» sigue girando)
+  ponerCamara(p);
+  sucio3d = true;
+}
+function quitarCerca() {             // de vuelta a la vista normal: los límites de siempre
+  if (!NORMAL_LIM) return;
+  Object.assign(controles, NORMAL_LIM, { minPolarAngle: 0, minAzimuthAngle: -Infinity, maxAzimuthAngle: Infinity });
+  CAM?.limites();
 }
 function poseOjo() {                 // justo encima del ocular, mirando por el tubo
   const o = partes.micro_ocular.getWorldPosition(new THREE.Vector3());
@@ -1282,10 +1323,12 @@ function pintarOculares() {
 const VISTA_PASO = { pinza: "platina", laminilla: "platina" };
 let encuadreDe = "";
 function encuadrarPaso() {
-  const c = GUIA.activa ? guiaActual.control || "" : "", clave = c ? `${E.modo}:${GUIA.paso}:${c}` : "";
+  const c = GUIA.activa ? guiaActual.control || "" : "", clave = c ? `${E.modo}:${GUIA.paso}:${GRUPO_PASO[c] || c}` : "";
   if (clave === encuadreDe) return;
+  if (gesto && E.modo === "ocular") return;   // con el dedo en un tornillo la cámara no se mueve: encuadra al soltarlo
   encuadreDe = clave;
   if (c && E.modo === "normal" && VISTA_PASO[c] && VISTA_PASO[c] !== vistaNormal) irA(VISTA_PASO[c]);
+  else if (c && E.modo === "ocular" && GRUPO_PASO[c]) ponerCerca(false, 700);   // bajo el ocular: a la pieza del paso
 }
 // flecha curva sobre el control resaltado, con el sentido de giro (solo en la vista del ocular)
 const PISTA = { base: null };
@@ -1310,7 +1353,21 @@ function colocarFlecha() {
 
 // ---------------------------------------------------------------- toques en el 3D (vista normal y encuadre del ocular)
 const ray = new THREE.Raycaster(), puntero = new THREE.Vector2();
-let gesto = null, inercia = null;
+let gesto = null, inercia = null, DEDOS = null;
+const orbitaLibre = () => E.modo === "normal" || E.modo === "ocular";   // un dedo en vacío gira la vista (también bajo el ocular)
+// lo que un gesto en un control puede mover: si un segundo dedo llega antes de 0.4 s, se regresa (era un pellizco)
+const MOVIBLES = ["platina", "macroCrudo", "micro", "rev", "revVis", "revVel", "carroX", "carroY", "diafragma", "intensidad", "pinza", "pinzaVuelve", "lam", "laminilla"];
+function soltarPorDosDedos(el) {
+  const g = gesto;
+  gesto = null; inercia = null;
+  if (g.antes && performance.now() - g.t < 400) Object.assign(E, g.antes);
+  if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); }
+  try { el.releasePointerCapture(g.id); } catch { /* ya no la tenía */ }
+  controles.enabled = orbitaLibre();
+  window.__registro?.push({ control: g.control, dosDedos: true });
+  cambio();
+  DEDOS.pasarAOrbita({ id: g.id, x: g.ux, y: g.uy }, g.tipo);
+}
 
 function rayo(ev) {
   const r = renderer.domElement.getBoundingClientRect();
@@ -1343,20 +1400,26 @@ function parteEn(ev) {
 
 function conectarToques() {
   const el = renderer.domElement;
+  DEDOS = crearDedos(el);
   // en captura: corre antes que OrbitControls; con el dedo en un control, la cámara no gira
   el.addEventListener("pointerdown", (ev) => {
+    if (DEDOS.reenviando()) return;        // el dedo que se le pasa a OrbitControls (abajo)
     if (E.modo === "viaje") return;
     if (performance.now() - tInicio < 500) return;   // el toque de «Empezar» no se cuela al revólver
+    // 11 dic (cel de Gato): un segundo dedo es de la cámara. Si el primero tenía un tornillo, lo suelta (y si apenas
+    // empezaba, lo regresa) y los dos dedos acercan o alejan; si el primero giraba la vista, este no agarra nada.
+    if (gesto?.control) { soltarPorDosDedos(el); return; }
+    if (gesto || DEDOS.otros(ev)) return;
     const control = E.conocer && E.modo === "normal" ? null : controlEn(ev);  // «Conocer»: arrastrar solo gira la cámara
-    if (gesto) return;                     // otro dedo mientras ya hay un gesto: se ignora
-    gesto = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, ux: ev.clientX, uy: ev.clientY, t: performance.now(), tu: performance.now(), vx: 0, vy: 0, control, movio: false };
+    gesto = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, ux: ev.clientX, uy: ev.clientY, t: performance.now(), tu: performance.now(), vx: 0, vy: 0, control, movio: false,
+      antes: control ? foto(E, MOVIBLES) : null, tipo: ev.pointerType };
     if (control === "macro") E.macroCrudo = E.platina;
     if (control === "huella") {          // por el centro: el dedo deja huellas en la muestra
       aviso("Tómala por las orillas para no dejar huellas en la muestra.");
       window.__sesion?.error("huella");
     }
     inercia = null;
-    if (control || E.modo === "ocular") controles.enabled = false;
+    if (control) controles.enabled = false;  // en vacío (también bajo el ocular): OrbitControls gira la vista
     if (control) {
       viaje = null;
       try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos de prueba */ }
@@ -1379,7 +1442,7 @@ function conectarToques() {
     if (!gesto || ev.pointerId !== gesto.id) return;
     const g = gesto;
     gesto = null;
-    controles.enabled = E.modo === "normal";
+    controles.enabled = orbitaLibre();
     if (g.control === "revolver") { E.arrastrandoRev = false; if (g.movio) encajarRevolver(); }
     if (g.control === "pinza") { if (g.movio) soltarPinza(); else if (E.pinza > 0) { E.pinzaVuelve = true; cambio(); } }   // tocarla abierta: se suelta
     if (g.control === "laminilla" && g.movio && E.pinza >= 0.5) soltarLaminilla();
@@ -1404,7 +1467,7 @@ function conectarToques() {
   };
   el.addEventListener("pointerup", soltar);
   el.addEventListener("lostpointercapture", (ev) => { if (gesto && ev.pointerId === gesto.id) setTimeout(() => { if (gesto && gesto.id === ev.pointerId) cerrarGesto(); }, 0); });
-  el.addEventListener("pointercancel", (ev) => { if (!gesto || ev.pointerId !== gesto.id) return; gesto = null; controles.enabled = E.modo === "normal"; if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); } });
+  el.addEventListener("pointercancel", (ev) => { if (!gesto || ev.pointerId !== gesto.id) return; gesto = null; controles.enabled = orbitaLibre(); if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); } });
 }
 
 // ---------------------------------------------------------------- consola de perillas (vista por el ocular)
@@ -1490,6 +1553,7 @@ function radioCortina(k) {          // k = 0: abierta; 1: cerrada (todo negro sa
 }
 function moverLienzo(destino) {
   if (renderer.domElement.parentElement !== destino) destino.appendChild(renderer.domElement);
+  renderer.setPixelRatio(dprLienzo());                // bajo el ocular, a la resolución real de la pantalla
   ajustar();
 }
 
@@ -1497,7 +1561,7 @@ function cerrarGesto() {          // gesto a medias (cambio de vista, captura pe
   gesto = null;
   inercia = null;
   if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); }
-  if (controles) controles.enabled = E.modo === "normal";
+  if (controles) controles.enabled = orbitaLibre();
 }
 async function abrirOcular(inmediato = false) {
   limpiarAvisos();                                   // §12: los mensajes de la vista anterior no se quedan
@@ -1522,7 +1586,7 @@ async function abrirOcular(inmediato = false) {
   $("escena").hidden = true;
   $("ocular").hidden = false;
   moverLienzo($("lienzo-o"));
-  ponerCamara(poseLateral());
+  ponerCerca();                                       // encuadre lateral (o la pieza del paso), con sus límites
   cambio();
   const campo = document.querySelector(".campo");
   if (inmediato) { radioCortina(0); campo.style.clipPath = ""; return; }
@@ -1545,6 +1609,7 @@ async function cerrarOcular() {
   $("escena").hidden = false;
   campo.style.clipPath = "";
   moverLienzo($("lienzo"));
+  quitarCerca();
   ponerCamara(poseOjo());
   cambio();
   const vuelta = new Promise((r) => viajar(poseVista(vistaNormal), 1000, r));
@@ -1632,7 +1697,7 @@ function iniciar() {
   // en la vista normal solo si nadie ha girado la cámara a mano desde el último acercamiento
   const ro = new ResizeObserver(() => {
     ajustar();
-    if (E.modo === "ocular") ponerCamara(poseLateral());
+    if (E.modo === "ocular") ponerCerca();
     else if (E.modo === "normal" && !orbitado && !viaje) ponerCamara(poseVista(vistaNormal));
     cambio();
   });
@@ -1690,6 +1755,7 @@ function iniciar() {
       camara.lookAt(meta);
       if (k >= 1) { const f = viaje.alTerminar; viaje = null; if (controles) quitarInercia(controles); f?.(); }
     } else if (E.modo === "normal") { controles.update(); CAM?.revisar(t); }
+    else if (E.modo === "ocular" && controles.update()) sucio3d = true;   // girar o acercar bajo el ocular (con su inercia)
     if (inercia) {                                   // perillas: siguen girando al soltar y frenan suave
       arrastrarControl(inercia.control, inercia.vx * dt, inercia.vy * dt, false);
       const f = Math.exp(-dt / 90);
@@ -1802,6 +1868,7 @@ $("pasos-cerrar").addEventListener("click", () => abrirGuia(false));
 $("aviso-cerrar").addEventListener("click", limpiarAvisos);
 $("mini").addEventListener("click", () => abrirOcular());
 $("o-volver").addEventListener("click", () => cerrarOcular());
+$("o-vertodo").addEventListener("click", () => { if (E.modo === "ocular") ponerCerca(true); });
 document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
 // sonido: el AudioContext se crea al tocar este botón (arranca silenciado)
 $("b-sonido").addEventListener("click", () => {
