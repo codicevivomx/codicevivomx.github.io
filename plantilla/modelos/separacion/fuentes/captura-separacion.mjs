@@ -6,6 +6,7 @@
 //      ANCHO=360|390|412 (un solo ancho del Guíame) · FOTOS=1 (una captura por paso) · DESDE=tela (depurar: Guíame desde la evaporación)
 // Revisa: copias idénticas, arranque sin errores, toques reales en el 3D, los 13 errores con su consecuencia y su conteo,
 // Guíame completo (aLaVista en cada paso y el revisor de blindaje), Conocer, Ponte a prueba con el reto y la evidencia.
+import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";
