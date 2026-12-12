@@ -18,6 +18,8 @@ import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
 import { sonar, alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { preparar, tocar as suena } from "../sonidos-piezas/sonidos.js";   // sonido propio (CC0): el resorte al colgarle un cilindro
+preparar(["resorte"]);
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
 import { crearGuiame } from "../kit/guiame.js";
@@ -253,7 +255,7 @@ function ponerEn(id, lugar, { animar = true, sonido = true } = {}) {
   if (antes === "platillo" || lugar === "platillo") E.fiel_quieto = false;
   o.anim = animar ? { de: o.g.position.clone(), t0: performance.now(), dur: lugar === "mesa" ? 420 : 300 } : null;
   if (!animar) o.g.position.copy(metaDe(id));
-  if (sonido) { if (lugar === "gancho") { sonar.pinza(); vibrar(20); } else if (lugar === "platillo") { sonar.pesa(); vibrar(12); } else sonar.vidrio(); }
+  if (sonido) { if (lugar === "gancho") { suena("resorte", { gan: 0.7 }); vibrar(20); } else if (lugar === "platillo") { sonar.pesa(); vibrar(12); } else sonar.vidrio(); }
   // con el dinamómetro de cerca, la cámara sigue al disco
   if (vistaNormal === "dinamometro" && !orbitado && (antes === "gancho" || lugar === "gancho")) setTimeout(() => { if (vistaNormal === "dinamometro" && !orbitado) viajar(poseVista("dinamometro"), 700); }, 350);
   cambio();
@@ -529,6 +531,7 @@ function abrirResumen(v = true) {
   $("resumen-ok").focus();
 }
 function abrirGuia(v = true) {
+  if (v && E.conocer) modoConocer(false);              // un panel a la vez (11 dic, Gato): Guíame cierra «Conocer»
   clearTimeout(tListo); tListo = 0;
   limpiarAvisos();
   GUIAME.reiniciar(v);
@@ -577,11 +580,12 @@ function ficha(n, f = FICHAS.find((x) => x.nodo === n)) {
   fichaActual = f;
   apuntarParte(f.nodo);
   llenarFicha(f.f);
-  $("pista").hidden = true;
+  $("pista").hidden = true; $("conocer-banda").hidden = true;   // la ficha abierta ya dice qué hacer: la banda vuelve al cerrarla
   RES.quitar(); RES.seleccionar(f.nodo);
   $("etiqueta").textContent = f.f[0];
 }
 function modoConocer(v = !E.conocer) {
+  if (v && GUIAME.G.activa) abrirGuia(false);          // un panel a la vez: «Conocer» cierra Guíame
   E.conocer = v;
   $("b-conocer").setAttribute("aria-pressed", String(v));
   $("conocer-banda").hidden = !v;
@@ -844,7 +848,7 @@ function abrirCajon(v = true) {
 // ---------------------------------------------------------------- rótulos (nombres de los objetos y la escala iluminada)
 const ROTULOS = [];
 function prepararRotulos() {
-  for (const id of OBJ) { const el = document.createElement("span"); el.className = "rotulo" + (id === "hierro" || id === "pesa_100" ? " bajo" : ""); el.textContent = CORTO[id]; $("rotulos").append(el); ROTULOS.push({ el, id }); }
+  for (const id of OBJ) { const el = document.createElement("span"); el.className = "rotulo"; el.textContent = CORTO[id]; $("rotulos").append(el); ROTULOS.push({ el, id }); }
   const esc = document.createElement("span"); esc.className = "rotulo escala"; esc.textContent = "Newtons (N) →"; $("rotulos").append(esc); ROTULOS.push({ el: esc, id: "escala" });
 }
 function colocarRotulos(t) {
@@ -859,9 +863,21 @@ function colocarRotulos(t) {
     x.el.hidden = !ver || !dentro || (x.id !== "escala" && vistaNormal !== "completa" && !orbitado);
     if (!x.el.hidden) {
       const px = r.left - b.left + (q.x + 1) / 2 * r.width, py = r.top - b.top + (1 - q.y) / 2 * r.height;
+      x.x = px; x.y = py;
       x.el.style.left = `${px}px`; x.el.style.top = `${py}px`;
       if (x.id === "escala") x.el.style.transform = "translate(-100%, -50%)";
     }
+  }
+  // 12 dic (revisión a 360 px): «Aluminio» y «Latón» se encimaban. Los nombres se acomodan de arriba abajo: cada uno se queda
+  // dentro del lienzo y baja lo necesario para no tapar a los ya puestos (como en pH y la prensa; mientras llega el del kit)
+  const puestos = [], bg = $("b-guia").getBoundingClientRect(), tope = bg.height ? bg.top - b.top - 4 : b.height;
+  for (const x of ROTULOS.filter((k) => !k.el.hidden && k.id !== "escala").sort((p, q) => p.y - q.y || p.x - q.x)) {
+    const w = x.el.offsetWidth || 60, h = x.el.offsetHeight || 16;
+    let cx = Math.min(Math.max(x.x, w / 2 + 4), b.width - w / 2 - 4), y = x.y;
+    for (let k = 0; k < 8; k++) { const choca = puestos.find((p) => Math.abs(p.cx - cx) < (p.w + w) / 2 + 3 && y < p.y + p.h + 2 && y + h > p.y - 2); if (!choca) break; y = choca.y + choca.h + 3; }
+    puestos.push({ cx, y, w, h });
+    x.el.style.left = `${cx}px`; x.el.style.top = `${y}px`;
+    if (y + h > tope) x.el.hidden = true;            // nunca sobre los botones de abajo
   }
 }
 
@@ -986,7 +1002,7 @@ $("b-usar").addEventListener("click", () => modoConocer(false));
 $("b-recorrido").addEventListener("click", abrirRecorrido);
 $("rec-ant").addEventListener("click", () => irParte(REC.i - 1));
 $("rec-sig").addEventListener("click", () => irParte(REC.i + 1));
-$("ficha-cerrar").addEventListener("click", () => { if (REC.activo) salirRecorrido(); else { $("ficha").hidden = true; RES.quitar(); } });
+$("ficha-cerrar").addEventListener("click", () => { if (REC.activo) salirRecorrido(); else { $("ficha").hidden = true; RES.quitar(); $("conocer-banda").hidden = !E.conocer; } });
 $("b-prueba").addEventListener("click", () => PRUEBA?.abrir(true));
 $("prueba-cerrar").addEventListener("click", () => { PRUEBA?.abrir(false); mostrarCampoReto(); });
 $("resumen-ok").addEventListener("click", () => abrirResumen(false));

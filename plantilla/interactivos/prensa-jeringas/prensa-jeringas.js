@@ -29,6 +29,9 @@ import { crearResorte } from "../kit/movimiento.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
+import { crearEncuadre } from "../encuadre-piezas/encuadre.js";
+import { preparar, tocar as suena } from "../sonidos-piezas/sonidos.js";   // émbolo, burbuja, manguera y trapo: cada uno su sonido
+preparar(["embolo", "burbuja", "manguera", "trapo"]);
 instalarAvisos("prensa-jeringas");
 
 const $ = (id) => document.getElementById(id);
@@ -141,6 +144,7 @@ renderer.setClearColor(0x000000, 0);
 const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
 const SOL = V3(-0.5, 0.78, 0.55).normalize();
+let tAjusteTodo = 0;
 let controles, CAM = null, SENAL = null, viaje = null, vistaNormal = "completa", orbitado = false, sucio = true;
 const cambio = () => { sucio = true; };
 function distPara(tam) {
@@ -165,7 +169,15 @@ const VISTAS = {
   pinza: [[0.2, 0.25, -0.13], [0.05, 0.25, 1], 0.16, 0.2],
   vaso_arq: [[0.205, 0.08, -0.125], [0, 0.25, 1], 0.07, 0.08],
 };
+// «Ver todo» de verdad: la distancia más corta desde la que TODO lo de la mesa cabe en la franja libre del lienzo (sin la
+// barra, las vistas, la tarjeta de Guíame ni los botones). 11 dic (Gato): quedaba lejos en unos celulares y cortado en otros
+// (el cálculo vive en ../encuadre-piezas/encuadre.js: lo comparten la separación y el mechero)
+const CAJA_ARQ = [[0.1, 0, -0.265], [0.3, 0.6, -0.02]], DIR_ARQ = [-0.15, 0.3, 1];   // la mesa de Arquímedes: soporte, dinamómetro, vaso y cilindro
+const ENC = crearEncuadre({ camara, mallas: () => tocables, zonaLibre: () => zonaLibre() });
+const poseCompleta = (parte = null) => ENC.pose({ dir: parte ? DIR_ARQ : camara.aspect < 1 ? [-0.32, 0.62, 1] : [0.12, 0.6, 1], parte });
 function poseVista(n) {
+  if (n === "completa") { const p = poseCompleta(); if (p) return p; }
+  if (n === "arquimedes") { const p = poseCompleta(CAJA_ARQ); if (p) return p; }   // el soporte entero: la pinza de arriba no se corta
   const [t, d, tam, cel] = VISTAS[n] || VISTAS.completa, tt = V3(...t);
   // las vistas que siguen a una pieza que se mueve
   if (n === "regla_chica" && B.chico) tt.y = selloY(5) - 0.004;
@@ -457,11 +469,14 @@ function colocarPlatoYCarga() {
 
 // ---------------------------------------------------------------- el agua: cuánto se mueve al empujar o jalar
 // Δ < 0: empujar (sale lo de abajo: primero agua, luego aire) · Δ > 0: jalar (entra lo que haya en la punta)
-function moverChico(objetivo, { dt = 0, dedo = true } = {}) {
+function moverChico(objetivo, { dt = 0, dedo = true, puedeSalir = true } = {}) {
   if (E.embolo_chico_fuera) return;
   const maxAntesDeSalir = (JER[5].cil - 0.007) * 1000 / JER[5].mm;
-  let v = limitar(objetivo, 0, conectada() ? 6.1 : maxAntesDeSalir + 0.5);
-  if (v > maxAntesDeSalir) { sacarEmbolo(5); return; }
+  // 11 dic (Gato, en su cel): el émbolo se zafaba sin querer. Ahora se detiene en el tope y solo sale si se sigue jalando
+  // con ganas (2 mL más allá); y el que salió se vuelve a meter arrastrándolo a su jeringa (meterEmbolo)
+  let v = limitar(objetivo, 0, conectada() ? 6.1 : maxAntesDeSalir + 2.5);
+  if (v > maxAntesDeSalir + 2 && puedeSalir) { sacarEmbolo(5); return; }
+  if (v > maxAntesDeSalir) { if (v > maxAntesDeSalir + 0.6) avisoUna("tope_chico", "Tope. Para sacar el émbolo, suéltalo y vuelve a jalar.", 2600); v = maxAntesDeSalir; }
   let d = v - E.embolo_chico_mL;
   if (Math.abs(d) < 1e-5) return;
   const antes = E.embolo_chico_mL;
@@ -476,7 +491,7 @@ function moverChico(objetivo, { dt = 0, dedo = true } = {}) {
     if (d < 0) E.rapidez_max_mm_s = Math.max(E.rapidez_max_mm_s, E.rapidez_mm_s);
   }
   redondear();
-  if (Math.abs(d) > 0.02 && Math.floor(antes * 2) !== Math.floor(E.embolo_chico_mL * 2)) { sonar.trinquete(0.12); vibrar(conPesa() && conectada() ? 18 : 6); }
+  if (Math.abs(d) > 0.02 && Math.floor(antes * 2) !== Math.floor(E.embolo_chico_mL * 2)) { suena("embolo", { gan: 0.5, tono: 0.9 + Math.random() * 0.25, ms: 420 }); vibrar(conPesa() && conectada() ? 18 : 6); }
   cambio();
 }
 // los volúmenes, redondeados a 0.0001 mL: las condiciones del archivo comparan con == 0
@@ -548,12 +563,13 @@ function moverConectado(d) {
   if (x < d) avisoUna("vacio", "Ya no hay agua que regresar de la jeringa de salida: el émbolo no sube más.", 3000);
   return x;
 }
-function moverSalida(objetivo) {                     // el émbolo de la jeringa de salida, con el dedo
+function moverSalida(objetivo, { puedeSalir = true } = {}) {                     // el émbolo de la jeringa de salida, con el dedo
   const k = S(), j = JER[k];
   if (E.embolo_salida_fuera) return;
   const actual = E.agua_salida_mL + E.aire_salida_mL, maxAntesDeSalir = (j.cil - 0.007) * 1000 / j.mm;
-  let v = limitar(objetivo, 0, maxAntesDeSalir + 1);
-  if (v > maxAntesDeSalir && E.salida_en !== "abrazadera" && E.agua_salida_mL <= 0.05) { sacarEmbolo(k); return; }
+  const extra = 16 / j.mm;                          // sale si se jala 16 mm más allá del tope (como el chico)
+  let v = limitar(objetivo, 0, maxAntesDeSalir + extra * 1.25);
+  if (v > maxAntesDeSalir + extra && puedeSalir && E.salida_en !== "abrazadera" && E.agua_salida_mL <= 0.05) { sacarEmbolo(k); return; }
   v = Math.min(v, maxAntesDeSalir);
   let d = v - actual;
   if (Math.abs(d) < 1e-5) return;
@@ -574,7 +590,7 @@ function moverSalida(objetivo) {                     // el émbolo de la jeringa
     const x = Math.min(-d, E.agua_salida_mL); E.agua_salida_mL -= x; E.agua_chica_mL += x; E.embolo_chico_mL += x;
   }
   redondear();
-  sonar.trinquete(0.08);
+  suena("embolo", { gan: 0.4, tono: 1.1, ms: 420 });
   cambio();
 }
 function sacarEmbolo(k) {
@@ -582,10 +598,20 @@ function sacarEmbolo(k) {
   if (k === 5) { if (E.embolo_chico_fuera) return; E.embolo_chico_fuera = true; E.embolo_chico_mL = 0; if (E.agua_chica_mL > 0.05 && E.trapo_en === "mesa") E.charco = true; E.agua_chica_mL = 0; E.aire_mL = 0; /* las gotas caen en el trapo */ P.manguera_agua = E.punta === "vaso" ? 0 : P.manguera_agua; }
   else { if (E.embolo_salida_fuera) return; E.embolo_salida_fuera = true; }
   escena.attach(e);
-  const destino = k === 5 ? V3(-0.03, 0.012, 0.11) : V3(0.035, 0.014, 0.125);
+  // acostado sobre el frente de la base (donde va el trapo: ahí caen las gotas), sin encimarse con el vaso ni con el otro émbolo
+  const destino = k === 5 ? V3(0.04, 0.017, 0.066) : V3(0.058, 0.019, 0.09);
   e.quaternion.setFromEuler(new THREE.Euler(0, 0, Math.PI / 2));
   animar(e, destino, 520, 0.03);
-  sonar.pinza(); vibrar(15);
+  suena("manguera", { gan: 0.8, tono: 0.8 }); vibrar(15);
+  cambio();
+}
+// el émbolo que salió vuelve a su barril (arrastrándolo a la boca de su jeringa)
+function meterEmbolo(k) {
+  const e = EM[k];
+  if (e.parent === B[k]) return;
+  OBJ_ANIM.delete(e); B[k].add(e); e.position.set(0, 0, 0); e.quaternion.identity();
+  if (k === 5) { E.embolo_chico_fuera = false; E.embolo_chico_mL = 0; } else E.embolo_salida_fuera = false;
+  suena("manguera", { gan: 0.7, tono: 1.15 }); vibrar(10);
   cambio();
 }
 let burbujaT = 0;
@@ -593,7 +619,7 @@ function soltarBurbujas(mL) {
   const n = Math.min(pz.burbujas.length, Math.max(1, Math.round(mL * 4)));
   let i = 0;
   for (const b of pz.burbujas) { if (i >= n) break; if (b.v) continue; b.v = 1; b.m.visible = true; b.m.position.set(VASO.x + (Math.random() - 0.5) * 0.006, 0.012 + i * 0.004, VASO.z + (Math.random() - 0.5) * 0.006); i++; }
-  if (performance.now() - burbujaT > 250) { sonar.gota(0.4); burbujaT = performance.now(); }
+  if (performance.now() - burbujaT > 250) { suena("burbuja", { gan: 0.7, tono: 0.9 + Math.random() * 0.3, ms: 250 }); burbujaT = performance.now(); }
 }
 function zafar() {
   E.punta = "mesa"; E.manguera = "suelta"; E.charco = true;
@@ -626,7 +652,7 @@ function ponerPunta(donde, conexion = "floja") {
     if (E.salida_en !== "abrazadera") return "La jeringa de salida no está en su abrazadera.";
     E.punta = "grande"; E.manguera = conexion; P.comprimido = 0;
     P.h_conectar = { chico: E.embolo_chico_mL * JER[5].mm, salida: (E.agua_salida_mL + E.aire_salida_mL) * JER[S()].mm };
-    sonar.pinza(); vibrar(20);
+    suena("manguera"); vibrar(20);
   } else {
     if (antes === "grande" && E.manguera === "doblada") E.manguera = "bien";
     E.punta = donde; E.manguera = "suelta"; P.h_conectar = null;
@@ -640,13 +666,13 @@ function alTope() {
   if (E.punta !== "grande") return "Primero pon la punta de la manguera en la boquilla de la jeringa de salida.";
   if (E.manguera === "doblada") return "Primero endereza la manguera.";
   if (E.manguera === "bien") return true;
-  E.manguera = "bien"; sonar.pinza(); vibrar(25); cambio();
+  E.manguera = "bien"; suena("manguera", { tono: 1.2 }); vibrar(25); cambio();
   return true;
 }
 function doblar(si = E.manguera !== "doblada") {
   if (E.punta !== "grande") return "La manguera se dobla cuando está conectada a las dos jeringas.";
   if (si) { P.conexion = E.manguera; E.manguera = "doblada"; sonar.crujido?.(); }
-  else { E.manguera = P.conexion === "floja" ? "floja" : "bien"; sonar.pinza(); }
+  else { E.manguera = P.conexion === "floja" ? "floja" : "bien"; suena("manguera", { gan: 0.6 }); }
   vibrar(15); cambio();
   return true;
 }
@@ -662,8 +688,8 @@ function ponerTrapo(donde) {
     E.jeringas_secas = true; E.trapo_en = "base"; cambio();
     return true;
   }
-  if (donde === "charco") { E.charco = false; animar(tr, V3(0.02, 0.0125, 0.03), 300, 0.03); setTimeout(() => animar(tr, TRAPO_BASE, 380, 0.03), 380); E.trapo_en = "base"; sonar.vidrio(); cambio(); return true; }
-  E.trapo_en = donde; animar(tr, donde === "base" ? TRAPO_BASE : P.trapoMesa, 380, 0.03); sonar.vidrio(); cambio();
+  if (donde === "charco") { E.charco = false; animar(tr, V3(0.02, 0.0125, 0.03), 300, 0.03); setTimeout(() => animar(tr, TRAPO_BASE, 380, 0.03), 380); E.trapo_en = "base"; suena("trapo"); cambio(); return true; }
+  E.trapo_en = donde; animar(tr, donde === "base" ? TRAPO_BASE : P.trapoMesa, 380, 0.03); suena("trapo", { gan: 0.5, tono: 1.2 }); cambio();
   return true;
 }
 function ponerCarga(donde, off = V3()) {
@@ -738,7 +764,7 @@ function responderAparato(id) {
   const sig = { undefined: "Pascal", Pascal: "Arquímedes", "Arquímedes": "Pascal" };
   P.aparatos[id] = sig[P.aparatos[id]];
   E.aparatos_bien = L.datos.resultado.aparatos.filter((a) => P.aparatos[a.id] === a.principio).length;
-  sonar.trinquete(0.2);
+  suena("embolo", { gan: 0.6, ms: 300 });
   if (E.aparatos_bien === 6) { aviso("¡Bien! Pascal: un líquido encerrado empuja igual por todos lados. Arquímedes: el agua (o el aire) empuja hacia arriba lo que se mete en ella.", 5000); }
   else if (Object.keys(P.aparatos).length === 6 && ap) avisoUna("aparatos", "Revisa los que tienen el color que no va: ¿empuja un líquido encerrado (Pascal) o el agua o el aire de alrededor (Arquímedes)?", 4000);
   pintarAparatos();
@@ -780,7 +806,7 @@ function responder(variable, v) {
     E[variable] = Math.round(v);
     if (E.lect_chica_antes && E.lect_chica_despues) E.medido_chico_mm = E.lect_chica_antes - E.lect_chica_despues;
     if (E.lect_grande_antes && E.lect_grande_despues) E.medido_grande_mm = E.lect_grande_despues - E.lect_grande_antes;
-    sonar.trinquete(0.2); vibrar(10);
+    suena("embolo", { gan: 0.6, ms: 300 }); vibrar(10);
     if (!$("tabla").hidden) abrirTabla(true);
     cambio(); return true;
   }
@@ -1043,7 +1069,10 @@ function zonaLibre() {
     if (b.height && b.bottom < r.top + r.height * 0.6) arriba = Math.max(arriba, b.bottom - r.top + 8);
   }
   const zc = document.querySelector(".zona-conocer").getBoundingClientRect();
-  const abajo = zc.left > r.left + r.width / 2 || zc.height === 0 ? r.height : Math.min(r.height, zc.top - r.top - 8);
+  let abajo = zc.left > r.left + r.width / 2 || zc.height === 0 ? r.height : Math.min(r.height, zc.top - r.top - 8);
+  // «Controles alternativos» se roba el toque de lo que quede pegado arriba de él (el navegador ajusta el dedo al botón)
+  const alt = $("alternativos").querySelector("summary").getBoundingClientRect();
+  if (alt.height && alt.top > r.top + r.height * 0.5) abajo = Math.min(abajo, alt.top - r.top - 12);
   return { r, arriba: arriba > r.height * 0.6 ? 0 : arriba, abajo: Math.max(abajo, arriba + 60) };
 }
 
@@ -1055,8 +1084,9 @@ function controlDe(o) {
   for (let x = o; x; x = x.parent) {
     const n = x.userData?.nombre || x.name || "";
     if (n === "punta") return "punta";
-    if (n === "embolo_chico" || x === EM[5]) return "embolo_chico";
+    if (n === "embolo_chico" || x === EM[5]) return E.embolo_chico_fuera ? "embolo_suelto_5" : "embolo_chico";
     for (const k of [10, 20, 50]) {
+      if ((n === `embolo_${k}` || x === EM[k]) && EM[k].parent !== B[k]) return `embolo_suelto_${k}`;
       if (n === `embolo_${k}` || x === EM[k]) return k === S() && E.salida_en !== "mesa" ? "embolo_salida" : `jeringa_${k}`;
       if (x === B[k]) return k === S() ? "salida" : `jeringa_${k}`;
     }
@@ -1079,9 +1109,38 @@ function bajoElDedo(ev) {
   // la punta de la manguera y los apoyos de los émbolos ganan si están a menos de 2 cm del primer impacto (son chicos)
   const primero = hs[0].distance;
   const pref = ["punta", "embolo_chico", "embolo_salida", "carga", "plato", "cilindro"];
-  for (const c of pref) { const h = hs.find((x) => controlDe(x.object) === c && x.distance - primero < 0.02); if (h) return { control: c, punto: h.point, objeto: h.object }; }
+  const alFrente = controlDe(hs[0].object);   // si el dedo cae justo en la manguera, su punta (detrás) no le gana: así se puede doblar
+  for (const c of pref) { if (c === "punta" && alFrente === "manguera") continue; const h = hs.find((x) => controlDe(x.object) === c && x.distance - primero < 0.02); if (h) return { control: c, punto: h.point, objeto: h.object }; }
+  for (const h of hs) { const c = controlDe(h.object); if (c && c.startsWith("embolo_suelto_")) return { control: c, punto: h.point, objeto: h.object }; }
+  // lo chico gana aunque el dedo caiga a un lado (yema de 28 px de radio); si el dedo cae justo en la manguera, solo si lo
+  // chico está pegado (12 px): la manguera también se agarra para doblarla
+  const directo = hs.map((h) => controlDe(h.object)).find(Boolean);
+  const chico = cercanoEnPantalla(ev, CHICOS, directo === "manguera" ? 12 : 28);
+  if (chico) return chico;
   for (const h of hs) { const c = controlDe(h.object); if (c) return { control: c, punto: h.point, objeto: h.object }; }
-  return null;
+  return cercanoEnPantalla(ev, GRANDES);
+}
+// 11 dic (Gato, en su cel): desde lejos las piezas chicas miden unos cuantos píxeles y no se podían agarrar. Si el dedo
+// no cae justo en una, se agarra la más cercana en pantalla (hasta 28 px: un blanco de 56 px, el mínimo cómodo es 40)
+const CHICOS = ["punta", "embolo_chico", "embolo_salida", "carga", "plato", "cilindro", "embolo_suelto_5", "embolo_suelto_10", "embolo_suelto_20", "embolo_suelto_50"];
+const GRANDES = ["trapo", "regla", "jeringa_10", "jeringa_20", "jeringa_50", "pinza"];
+function agarrable(c) {
+  if (c === "embolo_chico") return !E.embolo_chico_fuera;
+  if (c === "embolo_salida") return !E.embolo_salida_fuera && E.salida_en !== "mesa";
+  if (c.startsWith("embolo_suelto_")) { const k = +c.slice(14); return EM[k].parent !== B[k]; }
+  if (c.startsWith("jeringa_")) return +c.slice(8) !== S();
+  if (c === "plato") return E.carga_en !== "platillo";
+  return true;
+}
+function cercanoEnPantalla(ev, lista, radio = 28) {
+  let mejor = null, dm = radio;
+  for (const c of lista) {
+    if (!agarrable(c)) continue;
+    const m = GANCHO.centro(c); if (!m) continue;
+    const p = aPantalla(m), d = Math.hypot(p.x - ev.clientX, p.y - ev.clientY);
+    if (d < dm) { dm = d; mejor = { control: c, punto: m, objeto: null }; }
+  }
+  return mejor;
 }
 function aPantalla(v) { const r = renderer.domElement.getBoundingClientRect(), q = v.clone().project(camara); return { x: r.left + (q.x + 1) / 2 * r.width, y: r.top + (1 - q.y) / 2 * r.height }; }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -1117,15 +1176,16 @@ function conectarToques() {
     if (!gesto.movio && Math.hypot(dx, dy) > 7) gesto.movio = true;
     if (!gesto.movio) return;
     const c = gesto.control;
-    if (c === "embolo_chico") moverChico(gesto.v0 + (-dy * gesto.mpp * 1000) / JER[5].mm, { dt });
-    else if (c === "embolo_salida") moverSalida(gesto.v0 + (-dy * gesto.mpp * 1000) / JER[S()].mm);
+    // el émbolo solo sale del barril en un jalón que empezó ya en el tope (nunca de paso, al llenar)
+    if (c === "embolo_chico") moverChico(gesto.v0 + (-dy * gesto.mpp * 1000) / JER[5].mm, { dt, puedeSalir: gesto.v0 >= (JER[5].cil - 0.007) * 1000 / JER[5].mm - 0.15 });
+    else if (c === "embolo_salida") moverSalida(gesto.v0 + (-dy * gesto.mpp * 1000) / JER[S()].mm, { puedeSalir: gesto.v0 >= (JER[S()].cil - 0.007) * 1000 / JER[S()].mm - 0.3 });
     else if (c === "pinza") moverPinza(gesto.v0 - dy * gesto.mpp);
     else if (c === "punta") {
       const p = puntoEnPlanoFrente(ev, MANG.punto.clone());
       if (p) { p.y = Math.max(0.004, p.y); MANG.arrastre = p; if (E.punta === "grande" && E.manguera !== "doblada") { const bq = puntaBoquilla("floja"); if (dist(aPantalla(p), aPantalla(bq)) < 26 && p.y > bq.y - 0.004) { MANG.arrastre = null; alTope(); terminarGesto(); } } cambio(); }
     } else if (c === "manguera") {
       if (Math.abs(dx) > 26 && !gesto.hecho) { gesto.hecho = true; const r = doblar(); if (typeof r === "string") aviso(r, 3000); }
-    } else if (["carga", "plato", "trapo", "cilindro", "jeringa_10", "jeringa_20", "jeringa_50", "salida", "regla"].includes(c)) {
+    } else if (["carga", "plato", "trapo", "cilindro", "jeringa_10", "jeringa_20", "jeringa_50", "salida", "regla"].includes(c) || c.startsWith("embolo_suelto_")) {
       const o = objetoDe(c);
       if (!gesto.desfase) { if (o.parent !== escena) escena.attach(o); OBJ_ANIM.delete(o); gesto.y = o.position.y; const ow = o.getWorldPosition(V3()); gesto.alto = Math.max(0, gesto.punto.y - ow.y); gesto.dH = V3(ow.x - gesto.punto.x, 0, ow.z - gesto.punto.z); gesto.desfase = o.position.clone().sub(puntoEnPlanoY(ev, gesto.y + 0.0001) || o.position); if (c === "cilindro" && E.colgado) { E.colgado = false; } if (c === "carga" && E.carga_en === "platillo") { E.carga_en = "mesa"; } if (c === "plato" && E.plato_en !== "mesa") { E.plato_en = "mesa"; } }
       const p = c === "regla" ? puntoEnPlanoFrente(ev, o.position.clone()) : puntoEnPlanoY(ev, gesto.y);
@@ -1147,13 +1207,14 @@ function conectarToques() {
     if (g.conocer) { if (Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) < 8 && E.conocer) { const p = parteEn(ev); if (p) ficha(p); } cambio(); return; }
     if (!g.movio) { tocar(g, ev); cambio(); return; }
     if (g.control === "punta") soltarPunta(ev);
-    else if (["carga", "plato", "trapo", "cilindro", "jeringa_10", "jeringa_20", "jeringa_50", "salida", "regla"].includes(g.control)) soltarObjeto(g.control, ev, g);
+    else if (["carga", "plato", "trapo", "cilindro", "jeringa_10", "jeringa_20", "jeringa_50", "salida", "regla"].includes(g.control) || g.control.startsWith("embolo_suelto_")) soltarObjeto(g.control, ev, g);
     cambio();
   };
   el.addEventListener("pointerup", soltar);
   el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) soltar(ev); });
 }
 function objetoDe(c) {
+  if (c.startsWith("embolo_suelto_")) return EM[+c.slice(14)];
   return { carga: N[PRE + "carga"], plato: N[PRE + "plato"], trapo: N[PRE + "trapo"], cilindro: DIN.cil, regla: N[PRE + "regla"], salida: B[S()],
     jeringa_10: B[10], jeringa_20: B[20], jeringa_50: B[50] }[c];
 }
@@ -1192,6 +1253,10 @@ function soltarObjeto(c, ev, g = {}) {
     const g = puntoGancho();
     if (cerca(ev, g, radioPx(g, 0.03)) || cerca(ev, V3(SOPORTE.x, g.y - 0.03, SOPORTE.z), radioPx(g, 0.035))) r = colgar(true);
     else { colgar(false); DIN.anim = { de: o.position.clone(), t0: performance.now(), dur: 380 }; }
+  } else if (c.startsWith("embolo_suelto_")) {
+    const k = +c.slice(14), boca = B[k].localToWorld(V3(0, JER[k].cil, 0)), medio = B[k].localToWorld(V3(0, JER[k].cil / 2, 0));
+    if (cerca(ev, boca, radioPx(boca, 0.045)) || cerca(ev, medio, radioPx(medio, 0.045))) meterEmbolo(k);
+    else { const q = o.position.clone(); q.y = k === 5 ? 0.012 : 0.014; animar(o, q, 200, 0); r = "Para volver a meterlo, arrástralo hasta la boca de su jeringa."; }
   } else if (c === "regla") {
     r = ponerRegla(o.position.x > (REGLA_X.chica + REGLA_X.entre) / 2 ? "entre" : "chica");
   } else if (c.startsWith("jeringa_")) {
@@ -1210,6 +1275,7 @@ function soltarObjeto(c, ev, g = {}) {
 function tocar(g) {                                   // un toque (sin arrastrar)
   const c = g.control;
   if (c === "punta") { if (E.punta === "grande" && E.manguera === "floja") alTope(); else aviso(E.punta === "grande" ? "Ya está hasta el tope. Para soltarla, arrástrala fuera de la boquilla." : "Arrastra la punta de la manguera: al vaso para llenar, o a la boquilla de la jeringa de salida.", 3500); }
+  else if (c.startsWith("embolo_suelto_")) aviso("Para volver a meterlo, arrástralo hasta la boca de su jeringa.", 3000);
   else if (c === "cilindro") { if (E.colgado) colgar(false); else aviso("Arrastra el cilindro hasta el gancho del dinamómetro.", 3000); }
   else if (c === "carga") aviso(E.carga_en === "platillo" ? "Para quitarla, arrástrala a la mesa." : "Arrastra la pesa al centro del platillo.", 3000);
   else if (c === "regla") irA("regla_grande");
@@ -1292,9 +1358,19 @@ function colocarRotulos() {
   const ver = !REC.activo && (vistaNormal === "completa" || vistaNormal === "repuestos" || vistaNormal === "trapo" || vistaNormal === "arquimedes") && !orbitado;
   for (const x of ROTULOS) {
     const p = ver ? x.f() : null, q = p?.project(camara);
-    const dentro = q && q.z < 1 && Math.abs(q.x) < 1.02 && Math.abs(q.y) < 1.02;
+    let dentro = q && q.z < 1 && Math.abs(q.x) < 1.02 && Math.abs(q.y) < 1.02;
+    if (dentro) { x.x = r.left - b.left + (q.x + 1) / 2 * r.width; x.y = r.top - b.top + (1 - q.y) / 2 * r.height; if (x.y > b.height - 92) dentro = false; }   // no sobre los botones de abajo
     x.el.hidden = !dentro;
-    if (dentro) { x.el.style.left = `${r.left - b.left + (q.x + 1) / 2 * r.width}px`; x.el.style.top = `${r.top - b.top + (1 - q.y) / 2 * r.height}px`; }
+  }
+  // 11 dic (Gato): los rótulos se encimaban («Pesa 100 g» bajo «10 mL») y se cortaban en la orilla. Se acomodan de arriba
+  // abajo: cada uno se queda dentro del lienzo y baja lo necesario para no tapar a los ya puestos
+  const puestos = [];
+  for (const x of ROTULOS.filter((k) => !k.el.hidden).sort((p, q) => p.y - q.y)) {
+    const w = x.el.offsetWidth || 60, h = x.el.offsetHeight || 18;
+    let cx = limitar(x.x, w / 2 + 4, b.width - w / 2 - 4), y = x.y;
+    for (let k = 0; k < 6; k++) { const choca = puestos.find((p) => Math.abs(p.cx - cx) < (p.w + w) / 2 + 3 && y < p.y + p.h + 2 && y + h > p.y - 2); if (!choca) break; y = choca.y + choca.h + 3; }
+    puestos.push({ cx, y, w, h });
+    x.el.style.left = `${cx}px`; x.el.style.top = `${y}px`;
   }
 }
 
@@ -1360,6 +1436,12 @@ function cuadro(t) {
     if (k >= 1) viaje = null;
     sucio = true;
   } else if (controles?.update()) sucio = true;
+  // «Ver todo» se vuelve a ajustar si cambió la franja libre (se abrió Guíame, giró el cel, salió la pista)
+  if (!viaje && !gesto && vistaNormal === "completa" && !orbitado && !REC.activo && t - tAjusteTodo > 600) {
+    tAjusteTodo = t;
+    const p = poseCompleta(), d = camara.position.distanceTo(controles.target);
+    if (p && (Math.abs(p.p.distanceTo(p.t) - d) / d > 0.04 || p.t.distanceTo(controles.target) > 0.02)) viajar(p, 380);
+  }
   if (L && moviendose()) sucio = true;
   if (!sucio) return;
   sucio = false;
@@ -1472,7 +1554,7 @@ addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("tabla").hidde
 new MutationObserver(() => mostrarCampoReto()).observe($("reto-reloj"), { attributes: true, attributeFilter: ["hidden"] });
 
 // ---------------------------------------------------------------- solo para capturas y pruebas automáticas
-window.__prensa = {
+const GANCHO = window.__prensa = {
   sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
   E, P, estado, empezarDe, responder, abrirGuia, abrirTabla, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
   moverChico, moverSalida, ponerPunta, alTope, doblar, ponerTrapo, ponerCarga, ponerPlato, ponerRegla, cambiarJeringa, salidaAlVaso, colgar, moverPinza, responderAparato,
@@ -1495,6 +1577,7 @@ window.__prensa = {
   centro(que) {                                   // el punto del mundo de cada control
     camara.updateMatrixWorld(); escena.updateMatrixWorld(true);
     if (que === "punta") return (MANG.agarre || MANG.punto).clone();
+    if (que.startsWith("embolo_suelto_")) return EM[+que.slice(14)].localToWorld(V3(0, JER[+que.slice(14)].apoyo / 2, 0));
     if (que === "embolo_chico") return EM[5].localToWorld(V3(0, JER[5].apoyo - 0.002, 0));
     if (que === "embolo_salida") return EM[S()].localToWorld(V3(0, JER[S()].apoyo - 0.002, 0));
     if (que === "carga") return N[PRE + "carga"].localToWorld(V3(0, 0.014, 0));
@@ -1529,6 +1612,8 @@ window.__prensa = {
     return p;
   },
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
+  encuadre: () => { const p = poseCompleta(), z = zonaLibre(); return { caja: ENC.caja().map((v) => v.map((n) => +n.toFixed(3))), pose: p && p.p.distanceTo(p.t), zona: [z.arriba, z.abajo, z.r.width, z.r.height], n: tocables.length, cam: camara.position.toArray().map((n) => +n.toFixed(3)), t: controles.target.toArray().map((n) => +n.toFixed(3)), pp: p && p.p.toArray().map((n) => +n.toFixed(3)), vista: vistaNormal, off: camara.view };  },
+  pantallaDe: (que) => (que === "boca_chica" ? aPantalla(B[5].localToWorld(V3(0, JER[5].cil, 0))) : que === "boca_salida" ? aPantalla(B[S()].localToWorld(V3(0, JER[S()].cil, 0))) : null),
   // dónde soltar la pesa agarrada en (x, y) para que quede centrada en el platillo (con el desfase con que se agarró)
   destinoCarga(x, y) { const h = bajoElDedo({ clientX: x, clientY: y }); if (!h) return null; const c = N[PRE + "carga"].getWorldPosition(V3()), pl = N[PRE + "plato"].getWorldPosition(V3());
     return aPantalla(V3(pl.x + h.punto.x - c.x, pl.y + 0.003 + (h.punto.y - c.y), pl.z + h.punto.z - c.z)); },

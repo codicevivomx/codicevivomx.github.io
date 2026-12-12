@@ -15,6 +15,9 @@ import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
 import { sonar, alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { crearEncuadre } from "../encuadre-piezas/encuadre.js";
+import { preparar, tocar as suena } from "../sonidos-piezas/sonidos.js";   // sonidos propios de cada objeto (CC0): la sal o la arena que cae, el papel filtro
+preparar(["polvo", "papel"]);
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
 import { crearGuiame } from "../kit/guiame.js";
@@ -158,7 +161,12 @@ const VISTAS = {
   llevar: [[0.03, 0.1, 0.08], [0.05, 0.75, 1], 0.24, 0.3],          // del tripié al azulejo: las dos cosas a la vista
   residuos: [[0.0, 0.11, -0.09], [0.08, 0.75, 1], 0.17, 0.2],
 };
+// «Ver todo» de verdad (11 dic, Gato: la balanza salía cortada en su cel): la distancia más corta desde la que toda la
+// mesa cabe en la franja libre del lienzo (../encuadre-piezas/encuadre.js)
+const ENC = crearEncuadre({ camara, mallas: () => tocables, zonaLibre: () => zonaLibre() });
+let tAjusteTodo = 0;
 function poseVista(n) {
+  if (n === "completa") { const p = ENC.pose({ dir: VISTAS.completa[1], max: 6 }); if (p) return p; }
   const [t, d, tam, cel] = VISTAS[n] || VISTAS.completa, tt = V3(...t);
   if (n === "embudo" || n === "verter") tt.y = E.altura_anillo - 0.09 + (n === "verter" ? 0.02 : 0);
   return { p: tt.clone().addScaledVector(V3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt };
@@ -219,6 +227,16 @@ const tipoDe = (o) => o.material?.userData?.tipo;
 const mat = (name, hex, tipo = "toon") => materialNPR({ name, userData: { cv_tipo: tipo, cv_hex: hex } });
 const malla = (geo, m, nombre) => { const x = new THREE.Mesh(geo, m); if (nombre) x.name = nombre; return x; };
 
+function rotuloTextura(texto) {                      // la etiqueta escrita del frasco (como las del pH)
+  const c = document.createElement("canvas"); c.width = 256; c.height = 128;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff4d6"; x.fillRect(0, 0, 256, 128);
+  x.strokeStyle = "#1d2433"; x.lineWidth = 5; x.strokeRect(10, 10, 236, 108);
+  x.fillStyle = "#1d2433"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "800 64px system-ui, sans-serif";
+  x.fillText(texto, 128, 68, 216);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
 function renombrar(g, de, a) { g.traverse((o) => { if (o.name && o.name.startsWith(de)) o.name = a + o.name.slice(de.length); }); }
 function hacerPiezas() {
   // frascos de vidrio con tapa y etiqueta, con la sal y la arena adentro; la cuchara
@@ -231,8 +249,9 @@ function hacerPiezas() {
     const fondo = malla(new THREE.CylinderGeometry(0.026, 0.026, 0.003, 28), vidrio); fondo.position.y = 0.0015;
     const dentro = malla(new THREE.CylinderGeometry(0.0235, 0.0235, 0.04, 24), cont[id], `frasco_${id}_contenido`); dentro.position.y = 0.022;
     const cuello = malla(new THREE.CylinderGeometry(0.02, 0.026, 0.008, 24, 1, true), vidrio); cuello.position.y = 0.074;
-    const t = malla(new THREE.CylinderGeometry(0.0215, 0.0215, 0.012, 24), tapa, `frasco_${id}_tapa`); t.position.set(0.034, 0.006, 0.02);   // destapado: la tapa junto al frasco
+    const t = malla(new THREE.CylinderGeometry(0.0215, 0.0215, 0.012, 24), tapa, `frasco_${id}_tapa`); t.position.set(0.006, 0.006, 0.054);   // destapado: la tapa al frente del frasco, sin tocarlo ni tocar al de junto
     const e = malla(new THREE.CylinderGeometry(0.0263, 0.0263, 0.024, 28, 1, true, -0.9, 1.8), etiqueta); e.position.y = 0.038;
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.0265, 0.0265, 0.024, 28, 1, true, -0.9, 1.8), new THREE.MeshBasicMaterial({ map: rotuloTextura(id === "sal" ? "Sal" : "Arena") })); r.position.y = 0.038; g.add(r);   // la etiqueta, escrita
     g.add(cuerpo, fondo, dentro, cuello, t, e);
     g.position.copy(LUGAR[`frasco_${id}`]); escena.add(g); pz[`frasco_${id}`] = g;
   }
@@ -532,7 +551,7 @@ function empezarEchar(cual) {
 function tocarPapelPesar() {
   if (E.en_platillo !== "papel_sal" && E.en_platillo !== "papel_arena") return;
   const cual = E.en_platillo === "papel_sal" ? "sal" : "arena";
-  if (E.papel_g > 10.1) { E.papel_g = Math.max(0, E.papel_g - 0.15); sonar.interruptor(); aviso(`Regresaste una pizca de ${cual} al frasco.`, 2200); tocoAlgo(); return; }
+  if (E.papel_g > 10.1) { E.papel_g = Math.max(0, E.papel_g - 0.15); suena("polvo", { gan: 0.5, tono: 1.25 }); aviso(`Regresaste una pizca de ${cual} al frasco.`, 2200); tocoAlgo(); return; }
   if (E.papel_g < 9.9) { aviso(`Todavía no llega a 10 g: el fiel sigue abajo. Echa más ${cual}.`, 3200); return; }
   // al vaso de la mezcla (vuela el papel y se vacía)
   const g = +E.papel_g.toFixed(2);
@@ -540,7 +559,7 @@ function tocarPapelPesar() {
   if (cual === "sal") { E.sal_inicial_g = g; E.sal_suelta_g += g; }
   else { E.arena_inicial_g = g; cA.solidos.arena = (cA.solidos.arena || 0) + g; }
   sesion?.anotar("pesadas", { que: cual, g });
-  E.en_platillo = "nada"; E.papel_g = 0; E.fiel_quieto = false; sonar.vertido?.(); tocoAlgo();
+  E.en_platillo = "nada"; E.papel_g = 0; E.fiel_quieto = false; suena("polvo", { tono: 0.85 }); tocoAlgo();
 }
 function tocarProbeta() {
   if (poseProbeta.k > 0) return;
@@ -557,13 +576,13 @@ function tocarAgitador() {
 }
 function tocarPapelFiltro() {
   if (E.papel_en_embudo) return;
-  if (E.dobleces < 3) { E.dobleces++; sonar.interruptor(); vibrar(8); tocoAlgo(); return; }
+  if (E.dobleces < 3) { E.dobleces++; suena("papel", { tono: 0.9 + E.dobleces * 0.1 }); vibrar(8); tocoAlgo(); return; }
   aviso("Ya está en cono: toca el embudo para asentarlo.", 2600);
 }
 function tocarEmbudo() {
   if (E.papel_en_embudo) return;
   if (E.dobleces < 3) { aviso("Primero dobla el papel filtro en cuatro y ábrelo en cono."); return; }
-  E.papel_en_embudo = true; E.papel_filtro = "embudo"; sonar.vidrio?.(); tocoAlgo();
+  E.papel_en_embudo = true; E.papel_filtro = "embudo"; suena("papel", { gan: 0.6, tono: 1.3 }); tocoAlgo();
 }
 function tocarPiseta() {
   if (!E.papel_en_embudo) { aviso("Mantén el dedo sobre la piseta para llenar la probeta."); return; }
@@ -823,6 +842,8 @@ function bordeCapsula() {           // el punto del borde de la cápsula más ce
 let gesto = null, ULTIMO = null;          // ULTIMO: el último gesto soltado (para las pruebas)
 function conectarToques() {
   const el = renderer.domElement;
+  // dedo sostenido (echar sal, la piseta, verter): que el celular no abra su menú ni seleccione texto a medio gesto
+  el.addEventListener("contextmenu", (ev) => ev.preventDefault());
   el.addEventListener("pointerdown", (ev) => {
     // un gesto que se quedó sin su «pointerup» (el navegador lo perdió) no debe bloquear los toques: se olvida tras 1.5 s quieto
     if (gesto && ev.pointerId !== gesto.id && performance.now() - (gesto.tUlt || gesto.t0 || 0) > 1500) { if (gesto.mech) MQ.soltar(); gesto = null; arrastre = null; E.echando = false; E.vertiendo = false; controles.enabled = true; }
@@ -881,7 +902,7 @@ function conectarToques() {
     E.revolviendo = false;
     if (g.control === "papel_filtro" && arrastre) {
       arrastre = null;
-      if (cercaDe(ev, V3(LUGAR.bote.x, 0.08, LUGAR.bote.z), 70)) { E.papel_filtro = "bote"; E.papel_en_embudo = true; sonar.vertido?.(); }
+      if (cercaDe(ev, V3(LUGAR.bote.x, 0.08, LUGAR.bote.z), 70)) { E.papel_filtro = "bote"; E.papel_en_embudo = true; suena("papel", { tono: 0.75 }); }
       else if (cercaDe(ev, V3(LUGAR.tarja.x, 0.01, LUGAR.tarja.z), 75)) { E.papel_filtro = "tarja"; E.tarja_tapada = (cP.solidos.arena || 0) > 0.1; pulso("e_tarja"); }
       tocoAlgo(); return;
     }
@@ -955,7 +976,7 @@ function fisica(dt, t) {
   if (caliente && !tPesarCaliente) { tPesarCaliente = true; pulso("e_caliente"); }
   if (!caliente) tPesarCaliente = false;
   // echar con la cuchara, llenar la probeta con la piseta
-  if (E.echando === "sal" || E.echando === "arena") { E.papel_g += (E.papel_g < 8 ? 2.2 : 0.32) * dt; E.fiel_quieto = false; mueve = true; }
+  if (E.echando === "sal" || E.echando === "arena") { suena("polvo", { gan: 0.6, tono: E.echando === "sal" ? 1.1 : 0.9, ms: 1700 }); E.papel_g += (E.papel_g < 8 ? 2.2 : E.papel_g < 9.6 ? 0.8 : 0.3) * dt; /* 11 dic (Gato): de 8 a 10 g iba a 0.32 g/s y parecía trabado; ahora solo afina al final */ E.fiel_quieto = false; mueve = true; }
   if (E.echando === "agua") { E.agua_probeta = Math.min(100, E.agua_probeta + (E.agua_probeta < 44 ? 9 : 1.0) * dt); mueve = true; }
   // la probeta vierte en el vaso
   if (poseProbeta.k > 0) {
@@ -1104,6 +1125,12 @@ function cuadro(t) {
     if (k >= 1) { viaje = null; quitarInercia(controles); }
     sucio = true;
   } else if (controles?.update()) sucio = true;
+  // «Ver todo» se vuelve a ajustar si cambió la franja libre (se abrió Guíame, giró el cel, salió la pista)
+  if (!viaje && !gesto && vistaNormal === "completa" && !orbitado && !REC.activo && t - tAjusteTodo > 600) {
+    tAjusteTodo = t;
+    const p = ENC.pose({ dir: VISTAS.completa[1], max: 6 });
+    if (ENC.cambio(p, controles.target)) viajar(p, 380);
+  }
   if (!sucio) return;
   sucio = false;
   if (raices.balanza) colocarTodo(dt);

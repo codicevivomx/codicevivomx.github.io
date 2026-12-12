@@ -1089,7 +1089,7 @@ window.__balanza = {
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
   camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
-  objetivo: () => controles.target.toArray(), viajando: () => !!viaje, vista: () => vistaNormal,
+  objetivo: () => controles.target.toArray(), vista: () => vistaNormal,
   nodoEn: (x, y) => { const h = bajoElDedo({ clientX: x, clientY: y }); return h ? h.nodo || h.muestra : null; },
   pintarCampo, quieto: () => E.fiel_quieto && !carga3d && !viaje,
 };

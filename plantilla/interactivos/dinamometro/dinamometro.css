@@ -44,3 +44,9 @@
   .pasos .kit-respuesta-campo { font-size: 13px; }
 }
 @media (min-aspect-ratio: 1/1) { .reto-reloj { bottom: 56px; } }
+
+/* 11 dic (Gato, en su cel): un panel a la vez. Con la ficha abierta ya se lee el nombre de la pieza: en el cel la etiqueta
+   flotante y su línea se quitan para que se vea la escena (la pieza sigue resaltada) */
+@media (max-width: 599px) {
+  .escena:has(#ficha:not([hidden])) #etiqueta, .escena:has(#ficha:not([hidden])) #etiqueta-linea { display: none; }
+}

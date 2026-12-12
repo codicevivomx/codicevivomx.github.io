@@ -8,6 +8,7 @@
 // el gotero de plástico del vaso), cada error con su consecuencia y su conteo, Guíame completa con el archivo de datos y
 // su texto (prueba del alumno nuevo: flecha y contorno visibles, nada cortado), la carta de cerca, Conocer, Ponte a
 // prueba, los dos retos y la evidencia.
+import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";

@@ -49,7 +49,8 @@ function pulso(v) { E[v] = true; clearTimeout(pulsos[v]); pulsos[v] = setTimeout
 // ---------------------------------------------------------------- avisos y consecuencias
 function aviso(t, ms = AVISO_MS) { $("aviso-texto").textContent = t; $("aviso").hidden = false; clearTimeout(tAviso); tAviso = setTimeout(limpiarAvisos, ms); cambio(); }
 function limpiarAvisos() { $("aviso").hidden = true; cambio(); }
-function alEntrarError(e) { aviso(e.consecuencia, 7000); sonar.tope(0.4); vibrar(30); pintarPatio(); }
+function alEntrarError(e) { if (e.id !== "virus_microscopio") aviso(e.consecuencia, 7000);   // lo del virus ya lo dice la capa del microscopio y la nota al volver (un texto, no tres)
+  sonar.tope(0.4); vibrar(30); pintarPatio(); }
 
 // ---------------------------------------------------------------- 1 · agentes y microscopio
 function pintarAgentes() {
@@ -78,47 +79,104 @@ function abrirAgente(id) {
 }
 function pintarMicro() {
   $("micro-visor").hidden = micro !== "bacteria"; $("micro-zoom").hidden = micro !== "bacteria";
-  $("micro-vacio").hidden = micro !== "virus";
+  $("electronico").hidden = !E.intento_virus;
+  $("b-electronico").setAttribute("aria-expanded", String(!!E.vio_electronico && micro === "virus"));
+  $("electronico-fotos").hidden = !(E.vio_electronico && micro === "virus");
+  const nota = $("micro-nota");
+  nota.hidden = !(E.vio_bacteria || E.intento_virus);
+  nota.textContent = micro === "virus" && E.intento_virus ? "Células de la mejilla, pero ningún virus: es demasiado chico para este microscopio." : E.vio_bacteria ? "Viste bacterias vivas del yogur. Abajo, una foto real a 1000×." : "";
   $("b-ver-bacteria").setAttribute("aria-pressed", String(micro === "bacteria"));
   $("b-ver-virus").setAttribute("aria-pressed", String(micro === "virus"));
   const p = $("micro-pie"); p.replaceChildren();
   if (micro === "bacteria") {
     const m = L.datos.microscopio.bacteria, c = m.credito;
     p.append(`Bacterias del yogur, ${m.aumento}. Foto real: «${c.titulo}», ${c.autor} · `, Object.assign(document.createElement("a"), { href: c.licencia_url, textContent: c.licencia, target: "_blank", rel: "noopener" }), " · ", Object.assign(document.createElement("a"), { href: c.enlace, textContent: "Wikimedia", target: "_blank", rel: "noopener" }));
-  } else if (micro === "virus") p.textContent = `${L.datos.microscopio.virus.texto} ${L.datos.microscopio.virus.limite}`;
+  } else if (micro === "virus") p.textContent = L.datos.microscopio.virus.limite;
 }
-function verBacteria() {
+// ---- el microscopio 3D real (el de «Microscopio», carril A) en una capa a pantalla completa. La laminilla se pide en la
+// dirección (?m=) y el estado se lee de la página incrustada: primero su interfaz pública (pedida a A en C.md), y mientras
+// no exista, la de sus pruebas (__demo.E: luz, revólver, platina y tornillo fino)
+const MICRO = { que: null, reloj: 0, bien: 0, logrado: false };
+const TOL_FOCO = [0.0009, 0.00018, 0.00004, 0.00002], AUMENTOS = [4, 10, 40, 100], MUESTRA_DE = { bacteria: "yogur", virus: "mejilla" };
+function leerMicro() {
+  try {
+    const w = $("micro-marco").contentWindow, api = w.__microscopio?.estado?.();
+    if (api) return api;
+    const e = w.__demo?.E;
+    if (!e) return null;
+    const k = ((Math.round(e.rev) % 4) + 4) % 4;
+    return { muestra: e.muestra, laminilla: !!e.laminilla, luz: !!e.luz, ocular: e.modo === "ocular", aumento: AUMENTOS[k], enfocado: Math.abs(e.platina + e.micro) <= TOL_FOCO[k] * 2.5 };
+  } catch { return null; }
+}
+function pistaMicro(s) {
+  const que = MICRO.que, quiere = MUESTRA_DE[que];
+  if (!s) return "Cargando el microscopio…";
+  if (MICRO.logrado) return que === "bacteria" ? "¡Ahí están! Las rayitas y bolitas son bacterias. Toca «Volver»." : "Células de la mejilla, pero ningún virus: no aparece. Toca «Volver».";
+  if (!s.laminilla || s.muestra !== quiere) return `Pon la laminilla de ${que === "bacteria" ? "yogur" : "mejilla (la saliva)"}.`;
+  if (!s.luz) return "Prende la lámpara.";
+  if (s.aumento > 40) return "El de 100× pide aceite: regresa al de 40×.";
+  if (!s.ocular) return "Mira por el ocular.";
+  if (!s.enfocado) return "Enfoca con el tornillo chico hasta ver nítido.";
+  if (s.aumento < 40) return que === "bacteria" ? "Aún no se distinguen: sube al objetivo de 40×." : "¿Ves algún virus? Sube al objetivo de 40×.";
+  return que === "bacteria" ? "Busca rayitas y bolitas muy chiquitas…" : "Busca el virus entre las células…";
+}
+function vigilarMicro() {
+  const s = leerMicro(), que = MICRO.que;
+  if (s && !MICRO.logrado) {
+    // a 400× en total (objetivo de 40×): con el de 10× el microscopio de A todavía no deja distinguir las bacterias
+    const bien = s.laminilla && s.muestra === MUESTRA_DE[que] && s.luz && s.ocular && s.enfocado && s.aumento === 40;
+    MICRO.bien = bien ? MICRO.bien + 1 : 0;
+    if (MICRO.bien >= 4) {                               // 1.6 s mirando enfocado
+      MICRO.logrado = true;
+      if (que === "bacteria") { E.vio_bacteria = true; sesion.anotar("microscopio", { que: "bacteria" }); }
+      else { E.intento_virus = true; sesion.anotar("microscopio", { que: "virus" }); pulso("busco_virus"); }
+      sonar.vidrio(); vibrar(12); cambio();
+    }
+  }
+  $("micro-pista").textContent = pistaMicro(s);
+  $("micro-capa").classList.toggle("logrado", MICRO.logrado);
+}
+function abrirMicro(que) {
+  MICRO.que = que; MICRO.bien = 0; MICRO.logrado = false;
+  const m = $("micro-marco"), dir = `../microscopio-demo/index.html?captura=incrustado&m=${MUESTRA_DE[que]}`;
+  if (m.dataset.que !== que) { m.dataset.que = que; m.src = dir; }
+  $("micro-capa").hidden = false; $("micro-capa").classList.remove("logrado");
+  $("micro-pista").textContent = "Cargando el microscopio…";
+  clearInterval(MICRO.reloj); MICRO.reloj = setInterval(vigilarMicro, 400);
+  sonar.revolver(); vibrar(10); cambio();
+}
+function cerrarMicro() {
+  clearInterval(MICRO.reloj); MICRO.reloj = 0;
+  const que = MICRO.que, logrado = MICRO.logrado;
+  $("micro-capa").hidden = true; MICRO.que = null;
+  if (que === "bacteria" && logrado) fotoBacteria();
+  else if (que === "virus" && logrado) { micro = "virus"; VISOR?.cerrar?.(); pintarMicro(); }
+  else if (que) aviso(que === "bacteria" ? "Aún no viste las bacterias: prende la luz, mira por el ocular y enfoca con el objetivo de 40×." : "Aún no buscaste a 40×: prende la luz, mira por el ocular y enfoca.", 4200);
+  cambio();
+}
+const verBacteria = () => abrirMicro("bacteria");
+const buscarVirus = () => abrirMicro("virus");
+// después de verlas vivas a 40×: la foto real a 1000× (inmersión), que el microscopio escolar no alcanza sin aceite
+function fotoBacteria() {
   micro = "bacteria"; pintarMicro();
   VISOR ||= visorMosaico($("micro-lienzo"), { menos: $("micro-menos"), mas: $("micro-mas"), nivel: $("micro-nivel"), alCambiar: () => { vigiaFoto(); cambio(); } });
   VISOR.abrir(L.datos.microscopio.bacteria.mosaico);
   $("micro-lienzo").setAttribute("aria-label", "Foto real de bacterias del yogur a unos 1000 aumentos: bastoncitos oscuros; acerca con dos dedos o con + y −");
-  E.vio_bacteria = true; sesion.anotar("microscopio", { que: "bacteria" });
-  sonar.revolver(); vibrar(10); cambio();
+  cambio();
 }
-function buscarVirus() {
-  micro = "virus"; VISOR?.cerrar?.(); pintarMicro(); dibujarVacio();
-  E.intento_virus = true; sesion.anotar("microscopio", { que: "virus" });
-  sonar.revolver(); pulso("busco_virus");
-}
-// el campo del microscopio con la saliva: unas células de la boca (planas, con su núcleo) y ningún virus
-function dibujarVacio() {
-  const c = $("micro-vacio"), g = contexto2d(c), W = c.width, H = c.height, R = W * 0.47;
-  g.clearRect(0, 0, W, H);
-  g.save(); g.beginPath(); g.arc(W / 2, H / 2, R, 0, Math.PI * 2); g.clip();
-  const fondo = g.createRadialGradient(W / 2, H / 2, R * 0.1, W / 2, H / 2, R); fondo.addColorStop(0, "#f4efe2"); fondo.addColorStop(1, "#d9cfb8");
-  g.fillStyle = fondo; g.fillRect(0, 0, W, H);
-  const celulas = [[0.32, 0.36, 0.2, 0.3], [0.66, 0.6, 0.18, -0.4], [0.5, 0.82, 0.14, 0.9]];
-  for (const [x, y, r, giro] of celulas) {
-    g.save(); g.translate(x * W, y * H); g.rotate(giro);
-    g.beginPath(); for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2, rr = r * W * (0.85 + 0.15 * Math.sin(k * 2.3 + giro)); g.lineTo(Math.cos(a) * rr * 1.2, Math.sin(a) * rr); } g.closePath();
-    g.fillStyle = "rgba(210, 170, 160, .35)"; g.strokeStyle = "rgba(120, 80, 70, .55)"; g.lineWidth = 3; g.fill(); g.stroke();
-    g.beginPath(); g.ellipse(r * W * 0.15, 0, r * W * 0.17, r * W * 0.13, 0, 0, Math.PI * 2); g.fillStyle = "rgba(110, 70, 90, .55)"; g.fill();
-    g.restore();
+// después de fallar con el óptico: fotos reales de microscopio electrónico (blanco y negro, dominio público, con su crédito)
+function verElectronico() {
+  const caja = $("electronico-fotos");
+  if (!caja.childElementCount) for (const f of L.datos.microscopio.electronico || []) {
+    const fig = document.createElement("figure"); fig.className = "em";
+    const img = Object.assign(document.createElement("img"), { src: f.archivo, alt: f.alt, loading: "lazy", decoding: "async" });
+    const pie = document.createElement("figcaption");
+    pie.append(Object.assign(document.createElement("b"), { textContent: f.titulo }), ` ${f.texto} `, Object.assign(document.createElement("a"), { href: f.url, textContent: `Foto: ${f.credito}`, target: "_blank", rel: "noopener" }), `${f.licencia ? ` (${f.licencia})` : ""}.`);
+    fig.append(img, pie); caja.append(fig);
   }
-  g.restore();
-  g.lineWidth = 6; g.strokeStyle = "#2a2a2a"; g.beginPath(); g.arc(W / 2, H / 2, R, 0, Math.PI * 2); g.stroke();
-  g.fillStyle = "#1c2333"; g.font = `700 ${Math.round(W * 0.04)}px system-ui, sans-serif`; g.textAlign = "center";
-  g.fillText("¿Virus? No se ve ninguno", W / 2, H * 0.12);
+  micro = "virus"; VISOR?.cerrar?.();
+  if (!E.vio_electronico) { E.vio_electronico = true; sesion.anotar("microscopio", { que: "electronico" }); }
+  sonar.revolver(); vibrar(10); pintarMicro(); cambio();
 }
 
 // ---------------------------------------------------------------- 2 · el brote
@@ -301,6 +359,7 @@ function blanco(control) {
     case "ficha_virus": return E.vista !== "agentes" ? pest("agentes") : $("f-virus");
     case "ver_bacteria": return E.vista !== "agentes" ? pest("agentes") : $("b-ver-bacteria");
     case "ver_virus": return E.vista !== "agentes" ? pest("agentes") : $("b-ver-virus");
+    case "electronico": return E.vista !== "agentes" ? pest("agentes") : $("b-electronico");
     case "soltar": return enBrote() || prediceOSuelta();
     case "vacunar": {
       if (enBrote()) return enBrote();
@@ -324,7 +383,7 @@ let dedoAbajo = false, soltoEn = 0;
 document.addEventListener("pointerdown", () => { dedoAbajo = true; }, true);
 for (const t of ["pointerup", "pointercancel"]) document.addEventListener(t, () => { dedoAbajo = false; soltoEn = performance.now(); }, true);
 function colocarSenal() {
-  const el = guiaActual && !$("pasos").classList.contains("minimizada") ? blanco(guiaActual.control) : null;
+  const el = guiaActual && !$("pasos").classList.contains("minimizada") && $("micro-capa").hidden ? blanco(guiaActual.control) : null;
   document.querySelectorAll(".guiado").forEach((x) => { if (x !== el) x.classList.remove("guiado"); });
   if (!el || !el.getClientRects().length) { SENAL.hidden = true; ultimoBlanco = null; return; }
   el.classList.add("guiado");
@@ -384,9 +443,9 @@ function responder(variable, v) {
   if (variable === "contraste") {
     const ops = L.guiame.find((p) => p.id === "contrastar").pide.opciones;
     sesion.anotar("contraste", { ok: v === ops[0] });
-    if (v !== ops[0]) { sonar.tope(0.3); return v === ops[2] ? "No: el antibiótico no le hace nada a un virus. Fíjate en quién rodeaba a los bebés." : "No: los bebés son los más frágiles. Fíjate en quién los rodeaba."; }
+    if (v !== ops[0]) { sonar.tope(0.3); return "No: los bebés son los más frágiles. Fíjate en quién los rodeaba."; }
     E.contraste_ok = true; sonar.pesa();
-    aviso(`${hipotesis ? `Tu hipótesis: «${hipotesis}». ` : ""}Lo que viste: sin vacunas, cada enfermo contagiaba a varios y casi todos se enfermaron; con casi todos vacunados, el virus no encontró a quién pasar. La OMS dice lo mismo del sarampión: hace falta que se vacunen unos 95 de cada 100.`, 9000);
+    aviso(`${hipotesis ? `Tu hipótesis: «${hipotesis}». ` : ""}Con casi todos vacunados (unos 95 de cada 100, dice la OMS), el virus no encuentra a quién pasar.`, 7000);
     cambio(); return true;
   }
   return true;
@@ -425,7 +484,7 @@ const vigiaPatio = vigilarNegro({ nombre: "el patio del brote", lienzo: () => $(
 
 // Guíame (estándar §3, 10 dic): un paso, una acción. El texto pide solo lo que sigue, lo mismo que señala la flecha
 // (blanco): primero la pestaña si no está abierta; luego predecir, soltar, la tarjeta o el platillo, según vaya el alumno
-const PESTANA = { bacteria: "agentes", virus: "agentes", ver_bacteria: "agentes", ver_virus: "agentes", soltar: "brote", vacunar: "brote", detener: "brote", balanza: "balanza", concluir: "balanza" };
+const PESTANA = { bacteria: "agentes", virus: "agentes", ver_bacteria: "agentes", ver_virus: "agentes", electronico: "agentes", soltar: "brote", vacunar: "brote", detener: "brote", balanza: "balanza", concluir: "balanza" };
 const NOMBRE_PESTANA = { agentes: "Agentes", brote: "Brote", balanza: "Balanza" };
 function textoPaso(id, base) {
   const v = PESTANA[id];
@@ -496,6 +555,8 @@ $("f-bacteria").addEventListener("click", () => abrirAgente("bacteria"));
 $("f-virus").addEventListener("click", () => abrirAgente("virus"));
 $("b-ver-bacteria").addEventListener("click", verBacteria);
 $("b-ver-virus").addEventListener("click", buscarVirus);
+$("micro-volver").addEventListener("click", cerrarMicro);
+$("b-electronico").addEventListener("click", verElectronico);
 $("vac").addEventListener("input", () => ponerVacunados(+$("vac").value));
 document.querySelectorAll("#predecir .boton").forEach((b) => b.addEventListener("click", () => predecir(b.dataset.pred)));
 $("b-soltar").addEventListener("click", soltar);
@@ -529,6 +590,7 @@ window.__vacunas = {
   ladoDe: (id) => TARJ.find((x) => x.id === id)?.lado,
   prueba: () => PRUEBA, reto: () => PRUEBA?.actual()?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), guiasListas: () => GUIAS_LISTAS,
   visor: () => VISOR?.estado?.() || null, listo: () => !!L,
+  micro: () => ({ que: MICRO.que, logrado: MICRO.logrado, abierto: !$("micro-capa").hidden, estado: leerMicro(), pista: $("micro-pista").textContent }),
   campoDebe: (i) => (i === 1 ? vigiaPatio.debe() : vigiaFoto.debe()),
   sonda3d: () => null,
 };

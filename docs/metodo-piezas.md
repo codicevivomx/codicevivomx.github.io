@@ -169,6 +169,11 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   consecuencia, Arquímedes con el dinamómetro del soporte, 6 aparatos Pascal/Arquímedes, 3 retos; jeringas de 10 y
   50 mL modeladas; suite 163 de 163 (Guíame a 360/390/412 @3 con blindaje). Portada de la separación sin píxeles
   sueltos. Detalle y «verificar» en `docs/carriles/C.md`. Sin probar en teléfono real.
+- **Decimoséptimo encargo (11–12 dic) · Pulido C:** las 9 piezas se usan libres y cómodas a 360 px: émbolo con tope en
+  la prensa, «Ver todo» ajustado a la franja libre (prensa, separación, mechero), cerillo fácil de tomar, rótulos sin
+  encimarse (pH, dinamómetro, prensa), un panel a la vez en el dinamómetro, vacunas con el microscopio 3D real y fotos
+  de microscopio electrónico (CDC, dominio público), 10 sonidos propios CC0. Las 9 suites pasan completas. Detalle,
+  «verificar» y pedidos a A en `docs/carriles/C.md`. Falta la prueba de Gato en su cel.
 - Pendiente: aprobación de Gato con las capturas, medir el material real de la escuela, copiar los colores de la
   carta de pH del envase (los del modelo no son de un fabricante) y armarlas con el kit cuando A lo extraiga.
 

@@ -332,8 +332,8 @@
     { "id": "sacar_salida", "titulo": "Jeringa al vaso", "texto": "Saca la jeringa de salida de su abrazadera: arrástrala hasta arriba del vaso con agua azul.", "control": "jeringa", "se_cumple": "salida_en == vaso" },
     { "id": "vaciar_salida", "titulo": "Vaciarla", "texto": "Empuja su émbolo hasta el fondo: el agua cae al vaso.", "control": "embolo_salida", "se_cumple": "agua_salida_mL <= 0.05" },
     { "id": "secar", "titulo": "Secar", "texto": "Arrastra el trapo sobre las jeringas para secarlas.", "control": "trapo", "se_cumple": "jeringas_secas" },
-    { "id": "sacar_chico", "titulo": "Émbolo chico fuera", "texto": "Jala el apoyo coral del émbolo chico hacia arriba hasta que salga del barril: se guarda con el émbolo fuera para que no se pegue.", "control": "embolo_chico", "se_cumple": "embolo_chico_fuera" },
-    { "id": "sacar_salida_embolo", "titulo": "Émbolo de salida fuera", "texto": "Jala también el émbolo de la jeringa de salida hasta que salga del barril.", "control": "embolo_salida", "se_cumple": "embolo_salida_fuera" }
+    { "id": "sacar_chico", "titulo": "Émbolo chico fuera", "texto": "Jala el apoyo coral hasta el tope, suéltalo y vuelve a jalar: el émbolo sale del barril. Se guarda fuera para que no se pegue.", "control": "embolo_chico", "se_cumple": "embolo_chico_fuera" },
+    { "id": "sacar_salida_embolo", "titulo": "Émbolo de salida fuera", "texto": "Igual con el émbolo de salida: al tope, suelta y vuelve a jalar.", "control": "embolo_salida", "se_cumple": "embolo_salida_fuera" }
   ],
   "arranque_guia": {
     "nota": "Guíame empieza con la mesa lista: la chica vacía en su abrazadera, la manguera puesta en la chica con la punta suelta en la mesa, la grande de 20 mL con 5 mL de agua, la pesa y el trapo en la mesa, la regla junto a la chica, las de 10 y 50 mL acostadas al frente con 5 mL cada una y el cilindro junto al soporte"

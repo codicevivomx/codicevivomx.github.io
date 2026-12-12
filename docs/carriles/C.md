@@ -5,8 +5,9 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `instrumentos/piezas` (desde main)
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-C`
 - **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/`, `calorimetro-lata/`, `clavo-cobre/`, `calentador-solar/`, `clasifica/`; y, por encargo, las páginas `plantilla/interactivos/balanza/` y `plantilla/interactivos/termometro/` · puerto 8003
-- **Encargo actual:** decimosexto encargo (11 dic): prensa hidráulica de jeringas (fis-6) con el kit y portada de la
-  separación sin píxeles sueltos. Detalle en «Decimosexto encargo»
+- **Encargo actual:** decimoséptimo encargo (11–12 dic): «Pulido C», lo que Gato encontró en su cel en las 9 piezas
+  (prensa, separación, mechero, pH, dinamómetro, vacunas, sonidos propios y revisión de uso real). Detalle en
+  «Decimoséptimo encargo»
 - **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **10 páginas
   armadas con el kit (balanza, termómetro, probeta, pH, peso y masa, Clasifica y discute, Las vacunas, el mechero, la
   separación de mezclas y la prensa hidráulica)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
@@ -939,3 +940,178 @@ igual. La de la prensa salió con 14 px y se limpió igual (0).
 4. `docs/siguientes-piezas.md` §5: la prensa pasa a «armada con el kit, falta verificar en la escuela».
 5. El Blender de la prensa se exportó con prioridad baja mientras A tenía el semáforo (no es suite ni medición); si
    alguna medición de A de ~15:48 salió rara, puede ser eso.
+
+## Decimoséptimo encargo (11–12 dic) · Pulido C: lo que Gato encontró en su cel en las 9 piezas
+
+Regla del pulido: cada instrumento se usa libre, sin depender del Guíame, y cómodo en un cel de 360 px. Todo se probó
+con toques reales a 360 × 800, DPR 3 (sonda propia por CDP y las suites). Capturas antes y después:
+`docs/carriles/C-capturas/pulido-*.jpg`.
+
+### 1 · Prensa (`prensa-jeringas/`)
+- **La jeringa chica se zafaba y no se podía volver a agarrar.** El émbolo ahora se detiene en un tope y avisa («Tope.
+  Para sacar el émbolo, suéltalo y vuelve a jalar»): solo sale con un segundo jalón que empieza en el tope. Ya fuera,
+  se arrastra como cualquier objeto y entra al soltarlo en la boca de su jeringa (igual el de salida). Los pasos
+  `sacar_chico` y `sacar_salida_embolo` lo dicen.
+- **Zonas de toque encimadas.** Las piezas chicas (punta, apoyos de los émbolos, pesa, platillo, cilindro) ganan el
+  toque si el dedo cae a menos de 28 px (blanco de 56 px), aunque debajo haya una pieza grande (trapo, vaso, base);
+  las grandes se agarran si no hay nada más cerca. La manguera se sigue agarrando para doblarla (ahí lo chico solo
+  gana a 12 px).
+- **Flecha del paso 3.** No se reprodujo: a 360, 390 y 412 px cae sobre el apoyo coral (`aLaVista` verdadero). Lo que sí
+  pasaba es que el dedo sobre la flecha agarraba el vaso; con el punto anterior ya agarra el émbolo.
+- **Aviso sobre la barra de estado.** En el cel el aviso de la pieza sale abajo, sobre los botones.
+- **«Ver todo».** Ya no es una distancia fija: se busca la más corta desde la que todo cabe en la franja libre del lienzo
+  (`encuadre-piezas/encuadre.js`) y se vuelve a ajustar si la franja cambia (Guíame, giro del cel). El émbolo grande, el
+  soporte y las jeringas de repuesto salen completos. «Arquímedes» encuadra el soporte entero. Los rótulos ya no se
+  enciman ni se salen del lienzo ni caen sobre los botones.
+- **De la revisión (parte 8):** margen sobre «Controles alternativos», el aviso no intercepta toques y la manguera se
+  dobla aunque su punta quede detrás.
+- **Sonidos propios:** émbolo que corre, burbuja y manguera que se conecta o se zafa; el trapo, su roce.
+
+### 2 · Separación (`separacion/`)
+- **Dedo sostenido sobre el frasco.** En la sonda no se traba (47 cuadros por segundo, sin `pointercancel`). Dos causas
+  probables que sí se corrigieron: de 8 a 10 g la sal caía a 0.32 g/s (seis segundos «sin que pase nada»): ahora 0.8 g/s
+  y solo afina desde 9.6 g; y el lienzo ya no deja que el cel abra su menú ni seleccione texto con el dedo sostenido
+  (`contextmenu` y `user-select`). **Verificar en el cel de Gato.**
+- **Tapa negra.** Queda al frente del frasco, sin tocarlo ni tocar al de junto.
+- **Etiquetas** rotuladas «Sal» y «Arena».
+- **«Ver todo»** con el mismo ajuste de la prensa: la mesa mide más de 1 m, así que en vertical se ve chica, pero entra
+  completa (la balanza ya no se corta) y más grande que antes (3.1 m de distancia en lugar de 4).
+- La lectura de los brazos ya no se encima con la pista. Sonidos propios: la sal o la arena que cae, el papel filtro.
+- La copia de la portada en `modelos/separacion/` no era la corregida (falla vieja de la suite): igualada.
+
+### 3 · Mechero (`mechero/`)
+- **Cerillo.** La caja pasó al frente del mechero, en la mesa libre (antes quedaba encima de la manguera). Zona de toque
+  de 72 × 56 px en «Ver todo» (antes 40 × 20) y otra alrededor del cerillo en la mano. Al tomarlo, la cámara se acerca a
+  la caja y a la boca del tubo; con el cerillo en la boca vuelve a «Ver todo» para que se vea la llave.
+- **«Ver todo»** con el ajuste a la franja libre: bastante más cerca.
+- **El alambre que flotaba** ahora lo sostiene un soporte apoyado en la mesa (base, varilla y nuez que sube y baja con
+  el alambre), del lado izquierdo, lejos de la manguera. Tocar el soporte también mueve el alambre.
+
+### 4 · pH (`ph/`)
+- Los nombres de los frascos, el vaso, las tiras y el bote se acomodan de arriba abajo sin encimarse y sin salirse del
+  lienzo (mismo acomodo que en la prensa), a cualquier ancho. Se quita cuando llegue el acomodador del kit.
+- Sonidos propios: la gota del gotero y la tira que sale del envase.
+
+### 5 · Dinamómetro (`dinamometro/`)
+- **Un panel a la vez.** Guíame cierra «Conocer» y «Conocer» cierra Guíame; con una ficha abierta se quita la banda
+  «Toca una pieza» (vuelve al cerrarla) y, en el cel, la etiqueta flotante (la ficha ya dice el nombre y la pieza sigue
+  resaltada).
+- Los nombres de los cilindros («Aluminio», «Latón», «Hierro», «100 g») ya no se enciman ni caen sobre los botones.
+- Sonido propio: el resorte al colgar un cilindro.
+
+### 6 · Vacunas (`vacunas/`)
+- **Microscopio 3D real.** «Laminilla de yogur» y «Muestra de saliva» abren el microscopio de A en una capa a pantalla
+  completa (`microscopio-demo/?captura=incrustado&m=yogur|mejilla`), con una pista de una línea arriba que dice qué
+  falta (laminilla, luz, ocular, enfoque, objetivo) y el botón «Volver». Con luz, por el ocular y enfocado con el
+  objetivo de 40×: en el yogur aparecen las bacterias (y al volver se abre la foto real a 1000×); en la mejilla se ven
+  las células pero el virus no aparece, por más que se enfoque. La saliva usa la laminilla de mejilla de A, no un dibujo.
+- **Fotos de microscopio electrónico.** Después de fallar con el óptico aparece «Verlo con microscopio electrónico»:
+  dos fotos reales en blanco y negro del virus del sarampión (CDC PHIL 8429 y 12733, dominio público), con su crédito
+  y enlace. Paso nuevo en Guíame (12 pasos).
+- **Bacteria y virus pintados** (`img/bacteria.svg`, `img/virus.svg`: sombreado, contorno, corte del virus con su ARN).
+- **Textos cortos.** Opciones de una línea («Cada enfermo contagia a varios», «El microbio se multiplica rápido», «La
+  gente está muy junta»; «El virus no encontró a quién pasar», «Los bebés son más fuertes»), pasos de una o dos líneas,
+  aviso del contraste de 7 s en lugar del párrafo. Lo del virus se dice una vez (antes: aviso, nota y pie).
+
+### 7 · Sonidos propios (`sonidos-piezas/`, CC0 de freesound.org; `creditos.json` con autor, enlace y recorte)
+No los pude oír (no hay salida de audio en la sonda): **Gato, escúchalos en el cel**; cada uno tiene alternativas CC0.
+
+| Objeto | Sonido | Archivo | Fuente (CC0) | Pieza |
+|---|---|---|---|---|
+| Émbolo de jeringa | émbolo que corre | `embolo.mp3` | «Syringe with Air», RICHERlandTV · freesound 856236 | prensa |
+| Burbujas en la jeringa | ráfaga de burbujas | `burbuja.mp3` | «Bubbles_Short_1», SilentStrikeZ · 389626 | prensa |
+| Manguera | pop al conectar o zafarse | `manguera.mp3` | «Suction Pop», JoBot__ · 523687 | prensa |
+| Trapo | tela que frota | `trapo.mp3` | «wipe and scrub», polyn · 540972 | prensa |
+| Sal y arena | granos que caen | `polvo.mp3` | «Salt pour», xenognosis · 137259 | separación |
+| Papel filtro | papel que se dobla | `papel.mp3` | «paper - folding 01», Anthousai · 398896 | separación |
+| Gotero | una gota | `gotero.mp3` | «Water Drip Free», AardsReal · 842164 | pH |
+| Tira de pH | papel que se desliza | `tira.mp3` | «55_Coger_Foto», Atrius1 · 470189 | pH |
+| Dinamómetro | resorte chico | `resorte.mp3` | «battery compartment spring 02», denalwa · 472477 | dinamómetro |
+| Termómetro | vidrio delgado contra vidrio | `termometro.mp3` | «Glass_tink_8», NikitaGusev · 509381 | termómetro |
+| Cerillo, gas, encendido, collarín | (ya propios desde el 9 dic) | `mechero/sonidos/` | freesound, CC0 | mechero |
+| Frasco (tapa de rosca) | listo, sin conectar | `frasco.mp3` | «Opening & closing the lid on a glass jar 4», randbsoundbites · 845079 | — |
+| Pesa en platillo | listo, sin conectar | `pesa.mp3` | «various items being placed on a metal desk», Johnmode · 861132 | — |
+
+Siguen con el sonido del kit porque es el suyo: pesas de la balanza (`pesa`), vidrio contra vidrio (`vidrio`), verter y
+servir (probeta, vasos), hervor. **Faltan** (hoy reciclan uno del kit): tapa del envase de tiras y pinza del soporte
+(`pinza`), llave de la piseta, cápsula sobre la tela, el alambre del mechero al moverse (`interruptor`).
+
+### 8 · Revisión de uso real
+Las 9 piezas se abrieron en «Usar», sin Guíame, a 360 × 800 DPR 3 con toques reales (sonda propia), además de sus suites
+(que recorren cada pieza completa con toques a 360, 390 y 412 px). Capturas: `C-capturas/pulido-*.jpg`. Lo que salió:
+
+- **Prensa · «Controles alternativos» le robaba el toque al cilindro** (Guíame, paso «colgar»): el navegador ajusta el
+  dedo al botón más cercano y el cilindro quedaba 5 px arriba del botón; no se podía agarrar. El encuadre ahora deja
+  margen sobre ese botón, también con Guíame abierto.
+- **Prensa · el aviso de abajo tapaba y bloqueaba** unos segundos las piezas de la mesa: ya no intercepta toques (solo
+  su ×).
+- **Prensa · la manguera no se doblaba** si su punta quedaba detrás del punto tocado (la punta ganaba el toque).
+- **Dinamómetro · «Aluminio» y «Latón» se encimaban** en «Ver todo»: mismo acomodo que pH y prensa; ningún rótulo cae
+  sobre los botones de abajo.
+- **Mechero:** con el cerillo acercado la llave quedaba fuera de vista; al llevar el cerillo a la boca la cámara regresa.
+- **Vacunas:** el aviso del virus tapaba el botón del microscopio electrónico y repetía el texto: quitado.
+- Sin hallazgos en balanza, termómetro, probeta, pH y separación (nada encimado, traspasado ni flotando en las vistas).
+- **Menos de 40 px (son del kit, pedido 9):** las fichas «Material», «Muestra: ninguna» y «Vaso: 200 mL» miden 31 px de
+  alto; «Controles alternativos», 30 a 36 px; «Prepárate 0 de 4», 36 px. Todo lo demás mide 40 px o más.
+
+### Suites (12 dic, una a la vez con el semáforo, sobre lo armado)
+
+| Pieza | Resultado |
+|---|---|
+| Prensa | 163 de 163 |
+| Vacunas | 83 de 83 |
+| Mechero | 70 de 70 |
+| Separación | 50 de 50 |
+| Dinamómetro | 102 de 102 |
+| pH | 153 de 153 |
+| Termómetro | 96 de 96 |
+| Balanza | 112 de 112 |
+| Probeta | 103 de 103 |
+
+`revisar-condiciones.mjs` (vacunas y prensa): 52 pasos, 0 fallas. `npm run armar:revisar`: al día.
+
+### Decisiones tomadas sin preguntar
+- **Bacterias a 400×, no a 100×.** El encargo decía «yogur a 100×», pero en el microscopio de A el objetivo de 10× (100×
+  en total) todavía dice «las bacterias no se distinguen» y el de 100× pide aceite. Se piden con el de 40×.
+- **Alambre del mechero:** se apoyó en un soporte en lugar de quitarlo (el paso «el punto más caliente» lo usa).
+- **Vista «Regla» de la prensa:** sigue cortando arriba el émbolo grande a propósito (es un acercamiento a la escala).
+- **Módulos compartidos del carril C** fuera de `kit/`: `sonidos-piezas/sonidos.js` (mismo trato que
+  `mechero/sonidos.js`) y `encuadre-piezas/encuadre.js`. Cuando el kit traiga su catálogo de sonidos y su «Ver todo»,
+  se quitan.
+- **Foto EM de bacterias:** no hay ninguna de las bacterias del yogur con dominio público confirmado; se dejan solo las
+  del virus. La segunda trae rótulos en inglés incrustados (se avisa en el pie).
+- **Capturas del reporte** en `docs/carriles/C-capturas/` (JPG de 50 a 115 KB, carpeta nueva del carril).
+- **Sonido del frasco:** en la separación los frascos ya están destapados y no hay acción de abrirlos; su sonido es el
+  de los granos al caer. `frasco.mp3` y `pesa.mp3` quedan listos sin conectar.
+- **Suite de la prensa:** el segundo jalón del émbolo de 50 mL pide 80 mL (sale pasando 75.3); era error de la suite.
+- Hice `npm ci` en esta carpeta (faltaba esbuild para `npm run armar`).
+- Pedidos de A atendidos de paso: `armado-al-dia.mjs` en las 9 suites armadas; `viajando` duplicado en `balanza.js`;
+  portada de la probeta de 152 a 53 KB (el peso era el canal alfa; se cuantizó a 16 niveles, sin cambio visible).
+
+### «Verificar»
+- Fotos EM: aumento y año (las fichas de PHIL no los dan). Tamaño del virus «100 a 200 nm»: de la ficha PHIL 8429.
+- Dedo sostenido en los frascos de la separación: no se reprodujo en la sonda; probar en el cel de Gato.
+- Los 10 sonidos nuevos, sin escuchar.
+
+### Pedidos (a A)
+1. **Microscopio incrustable.** Vacunas lo abre con `?captura=incrustado&m=yogur|mejilla` y lee `__demo.E` (ganchos de
+   prueba). Pido una interfaz estable: un parámetro propio (p. ej. `?incrustado=1&m=`) que arranque sin portada ni
+   bienvenida, y `window.__microscopio.estado()` → `{ muestra, laminilla, luz, ocular, aumento, enfocado }` (o el mismo
+   objeto por `postMessage` al cambiar). `vacunas.js` ya prueba primero `__microscopio.estado()`.
+2. **Texto del yogur a 10×** («las bacterias todavía no se distinguen»): si Gato quiere verlas a 100×, es del microscopio.
+3. **Kit · toques:** `contextmenu` y selección de texto con el dedo sostenido en el lienzo (lo puse solo en la
+   separación); respaldo «lo chico gana a 28 px» (`cercanoEnPantalla` en la prensa) por si sirve para el kit.
+4. **Kit · avisos:** el aviso (`aviso()` del kit) tapa la barra de estado en el cel (mechero, separación) y a veces el
+   botón siguiente (vacunas). En la prensa lo bajé con CSS de la pieza.
+5. **Kit · etiquetas y «Ver todo»:** cuando estén el acomodador y el encuadre del kit, quito `colocarRotulos` propio
+   (prensa, pH) y `encuadre-piezas/`. Un panel a la vez: lo hice solo en el dinamómetro, como pidió el encargo; las
+   demás piezas tienen el mismo patrón (banda «Toca una pieza» + ficha + etiqueta).
+6. **Sonidos al catálogo:** los 12 de `sonidos-piezas/` (con `creditos.json`) y los 4 de `mechero/sonidos/`.
+7. Sigue pendiente del encargo anterior: la prensa en `medir-arranque.mjs`, `revisar-precargas.mjs` y el armado.
+8. Pendientes de A que no atendí: `kit/dedos.js` (dos dedos) en mis piezas, y bajar la separación de 6.3 s y 377 KB.
+9. **Kit · blancos de menos de 40 px a 360 px:** fichas «Material», «Muestra: ninguna», «Vaso: 200 mL» (31 px de alto),
+   «Controles alternativos» (30 a 36 px) y «Prepárate 0 de 4» (36 px, mechero).
+10. **Kit · el navegador ajusta el dedo al botón más cercano:** un botón HTML pegado a una pieza chica del lienzo le
+    roba el toque (pasó con «Controles alternativos» y el cilindro de la prensa). Conviene que el encuadre del kit deje
+    unos 30 px libres alrededor de los botones flotantes, y que `aviso()` no intercepte toques (solo su ×).
+

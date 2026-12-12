@@ -43,3 +43,9 @@
 .escena:has(#pasos:not([hidden])) .m-alternativos { top: auto; bottom: calc(var(--abajo) + 86px); }
 .escena:has(#pasos:not([hidden])) .m-alternativos[open] .mandos { top: auto; bottom: calc(100% + 6px); max-height: 52vh; overflow: auto; }
 .escena:has(#pasos:not([hidden])):has(#ficha:not([hidden])) .m-alternativos { display: none; }
+
+/* 11 dic (Gato, en su cel): al dejar el dedo sobre un frasco el celular no debe seleccionar texto ni abrir su menú */
+.escena, .escena canvas { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* la lectura de los brazos y la pista caían en el mismo lugar: con la lectura a la vista, la pista se quita */
+.escena:has(#brazos:not([hidden])) #pista { visibility: hidden; }
