@@ -5,10 +5,11 @@ Solo el carril C edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `instrumentos/piezas` (desde main)
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-C`
 - **Archivos que posee:** `plantilla/datos-instrumentos/` y, en `plantilla/modelos/`: `balanza/`, `probeta/`, `mechero/`, `vaso/`, `matraz/`, `embudo/`, `soporte/`, `agitador/`, `tiras-ph/`, `gotero/`, `termometro/`, `calorimetro/`, `capsula/`, `tripie/`, `pinzas/`, `prensa-jeringas/`, `dinamometro/`, `prisma/`, `espectroscopio/`, `multimetro/`, `circuito/`, `calorimetro-lata/`, `clavo-cobre/`, `calentador-solar/`, `clasifica/`; y, por encargo, las páginas `plantilla/interactivos/balanza/` y `plantilla/interactivos/termometro/` · puerto 8003
-- **Encargo actual:** decimocuarto encargo (10 dic): calidad automática en las 6 piezas 3D, base de la balanza, tubo del
-  mechero y vaso. Detalle en «Decimocuarto encargo»
-- **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **8 páginas
-  armadas con el kit (balanza, termómetro, probeta, pH, peso y masa, Clasifica y discute, Las vacunas y el mechero)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
+- **Encargo actual:** decimosexto encargo (11 dic): prensa hidráulica de jeringas (fis-6) con el kit y portada de la
+  separación sin píxeles sueltos. Detalle en «Decimosexto encargo»
+- **Estado:** 24 piezas con investigación, modelo, capturas y datos; lista de sustancias y 2 prácticas; **10 páginas
+  armadas con el kit (balanza, termómetro, probeta, pH, peso y masa, Clasifica y discute, Las vacunas, el mechero, la
+  separación de mezclas y la prensa hidráulica)**. Falta la aprobación de Gato y confirmar lo marcado como pendiente
 - **Kit:** main ya trae el kit (PR #28), unido a esta rama el 7 dic. La balanza importa `../kit/` (npr, sonido, tema
   y estilos se mudaron ahí) y `../microscopio-demo/vendor/`; la suite pasa 62 de 62 sobre la rama unida
 - **Pedidos al núcleo:** ver «Qué le faltó al kit» y «Lo que el kit tendrá que ofrecer». Ninguno bloquea
@@ -184,6 +185,10 @@ Ejes en three.js (Y arriba). El pivote es el origen del nodo.
   los rótulos del multímetro no se leen a 400 px; el prisma se ve chico en la vista general.
 - **Medir en la escuela (nuevo):** cápsula (capacidad y diámetro), tripié (alto: el mechero debe caber debajo con su
   flama), prisma (lado), dinamómetros que haya (capacidad y división), jeringas que se consigan (diámetro interior).
+- **Prensa de jeringas (11 dic), medir en la escuela:** Ø interior y exterior y largo del cilindro de las jeringas de
+  5, 10, 20 y 50 mL que usen (marca; casi siempre de 3 piezas, con goma), con eso salen las áreas y los mm por mL de la
+  página (`JER` en `prensa-jeringas.js`); largo y Ø interior de la manguera; masa del platillo; qué carga usan (100 g,
+  500 g o 1 kg) y la fuerza para mover el émbolo sin carga (fricción); cilindro para Arquímedes (material y volumen).
 
 ## Lo que el kit tendrá que ofrecer
 
@@ -863,3 +868,74 @@ el §14 nuevo). A no tocó páginas ni modelos de C. Herramientas para repetir l
    en `docs/rendimiento.md`.
 3. `docs/siguientes-piezas.md` (de A): la separación pasa de «en desarrollo» a «armada con el kit, falta verificar en la
    escuela».
+
+## Decimosexto encargo (11 dic) · prensa hidráulica de jeringas (fis-6) con el kit; portada de la separación
+
+### 1 · Prensa hidráulica (`plantilla/interactivos/prensa-jeringas/`)
+- **Pregunta de ciencia (portada):** «Con un dedo empujas poquito una jeringa chica y la grande levanta una pesa. ¿De
+  dónde sale esa fuerza, y qué se pierde a cambio?». **Proceso SEP:** fis-6, p. 67, los dos procesos (Pascal y
+  Arquímedes con aparatos cotidianos), copiados sin cambios.
+- **Qué hace el alumno, con la mano:** arrastra el trapo al frente, la punta suelta de la manguera al vaso con agua azul,
+  jala el émbolo chico (entra primero el aire de la manguera, 3 mL), lo vacía con la punta en el agua (burbujas) y lo
+  vuelve a llenar; arrastra la punta a la boquilla de la grande y hacia arriba hasta el tope; pone la pesa al centro del
+  platillo; lee los dos sellos en la regla (la arrastra entre las dos jeringas), empuja despacio y vuelve a leer;
+  compara; regresa, cambia la de 20 por la de 50 mL (arrastrándola a la abrazadera), repite; Arquímedes con el
+  dinamómetro colgado del soporte: cuelga el cilindro, lee, baja la pinza por la varilla hasta meterlo en el agua sin
+  tocar el fondo, lee, resta; clasifica 6 aparatos (Pascal o Arquímedes); vacía la de salida sobre el vaso, seca con el
+  trapo y saca los dos émbolos para guardar. Botones solo en «Controles alternativos» (22 mandos).
+- **§3 desde el inicio:** los 12 pasos del encargo quedaron en **40 pasos de una acción**; el texto cambia según lo
+  hecho (te pasaste de 5, ya salió el aire, la pesa en la orilla, la de 10 o la de 50, tu tabla dice…), la cámara va a
+  la pieza de cada paso y `aLaVista()` se revisa en los 40 a 360, 390 y 412 @3.
+- **8 errores con consecuencia y conteo:** aire (se aplasta antes de mover el agua, ley de Boyle: el grande sube tarde
+  y menos), manguera floja (se zafa con la pesa: charco y la pesa cae), de golpe (más de 60 mm/s: la pesa brinca y cae),
+  manguera doblada (no pasa el agua), pesa en la orilla (el émbolo se atora), un solo recorrido (comparar sin las cuatro
+  lecturas), jalar el grande con la manguera floja (entra aire), el cilindro toca el fondo (marca menos).
+- **Retos:** «la menor fuerza» y «predice el recorrido» (secundaria), «calcula la fuerza» (prepa, `?nivel=prepa`).
+- **Modelo:** `prensa-jeringas.py` exportado de nuevo: **jeringas de 10 y 50 mL modeladas** (no escaladas: cada una con
+  su escala impresa; los largos de la de 50 son estimados), acostadas al frente; abrazadera de la grande como nodo
+  aparte (la página la ajusta al ancho de la de 10 o 50); trapo de franela amarilla con orilla roja; dos tornillos por
+  abrazadera, logo y cantos gastados (§14). 101 KB, 17.7 k triángulos, 36 llamadas; choques 0 (el taco de la abrazadera
+  grande con el respaldo, permitido: va atornillado). Portada limpia (0 px con `--revisar`).
+- **Página:** 455 KB en total (4 .glb: prensa, dinamómetro, soporte y vaso, reutilizados); en la vista completa 59 k
+  triángulos y 108 llamadas. Calidad automática (`crearCalidad`) desde el inicio. La manguera la dibuja la página como
+  tubo flexible con el agua adentro.
+- **Pruebas:** `fuentes/captura-prensa.mjs` (puerto 8003, con el semáforo): completa **163 de 163** (arranque,
+  toques reales, los 8 errores, tarjetas, Guíame completa a 390 con blindaje en cada paso, 360 y 412, Conocer con las
+  18 fichas, examen y los 3 retos, compu, controles alternativos y sonido). Calidad ligera y alta: arranque y Guíame
+  completa 48 de 48 cada una. `SONDA="expr"` evalúa en la página y toma una foto (para depurar). Copias: `fuentes/copiar-a-la-pagina.mjs`.
+- **Bugs que salieron y se arreglaron:** el vaso de Arquímedes flotaba a 0.61 m (la caja de `soporte_base` incluye la
+  varilla); el vaso azul estaba encima del trapo; la punta dentro del vaso no se podía agarrar (el vidrio la tapa: ahora
+  se agarra por donde cruza el borde); la pesa quedaba descentrada al soltarla (ahora se mueve rígida con el dedo); el
+  texto de tres pasos se rompía (cierre sobre `p.texto`); la cámara no iba a la pieza si el paso cambiaba con el dedo
+  puesto (ahora encuadra al soltar).
+
+### Decisiones tomadas sin preguntar (prensa)
+- 10 y 50 mL modeladas, no escaladas (ver arriba). Llenado y purga como la ficha DEMO 113 de la Universitat de València.
+- Arquímedes en la misma mesa con el dinamómetro de «Peso y masa» (reutilizado). «Sin aguja» no es paso (seguridad).
+- Carga: 100 g + platillo de 10 g (verificar el platillo); con la fricción de 5.5 N se siente poco la multiplicación;
+  si la escuela usa 500 g o 1 kg, se cambia `MASA_CARGA`. Pinza del soporte de 0.24 a 0.46 m, arranca arriba.
+- Al cambiar de jeringa, la de 20 queda acostada donde estaba la nueva y el platillo en la mesa. Base de madera sin
+  patas de hule. Al sacar el émbolo chico con agua, las gotas caen en el trapo.
+- Textos de cinco pasos y las opciones de «comparar» acortados para que la tarjeta no pase de la mitad del lienzo a 360.
+- Sin artículos citados (fuentes: carta del fabricante, fichas universitarias y OpenStax, leídas): no hay DOI que abrir.
+
+### «Verificar» (prensa)
+Fricción del émbolo de salida 5.5 N; manguera de 24 cm = 3.0 mL; rapidez máxima 60 mm/s para «de golpe»; descentrada
+a más de 8 mm; masa del platillo (10 g); largos de la jeringa de 50 mL; graduación y aletas de las de 10 y 50; cilindro
+de aluminio 66.3 g / 24.54 cm³ (de `dinamometro.json`); vaso de Arquímedes con 200 mL; diámetros de las jeringas de la
+escuela (en «Dudas y pendientes para Gato»).
+
+### 2 · Portada de la separación (9d44f7f)
+`limpiar-portada.mjs` normal dejaba 7 → 7: libwebp vuelve a llenar de color el área transparente junto a la silueta.
+Se arregló con un anillo de alfa 1/255 en negro alrededor de la silueta (24 px); `--revisar` da 0 y la imagen se ve
+igual. La de la prensa salió con 14 px y se limpió igual (0).
+
+### Pedidos (a A)
+1. Agregar a `plantilla/modelos/kit/limpiar-portada.mjs` el anillo de alfa 1/255 (o `-exact` de libwebp) para que el
+   modo normal llegue a 0; el script que usé está descrito arriba.
+2. Agregar la prensa (`prensa-jeringas-listo`) a `medir-arranque.mjs` y `revisar-precargas.mjs`, y medir su arranque
+   con la PC libre (no medí: lo mide A).
+3. Tabla del §14: colores nuevos `madera_gastada` (EBD3AE), `franela_amarilla` (E8C25A) y `franela_orilla` (B5523B).
+4. `docs/siguientes-piezas.md` §5: la prensa pasa a «armada con el kit, falta verificar en la escuela».
+5. El Blender de la prensa se exportó con prioridad baja mientras A tenía el semáforo (no es suite ni medición); si
+   alguna medición de A de ~15:48 salió rara, puede ser eso.

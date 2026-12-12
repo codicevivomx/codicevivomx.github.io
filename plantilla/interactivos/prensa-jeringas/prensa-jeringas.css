@@ -1,0 +1,70 @@
+/* prensa hidráulica de jeringas: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
+.ficha::before { content: "En la mesa"; }
+.barra { right: 64px; }
+
+/* portada: la pregunta de ciencia y los procesos del programa (lección 7) */
+.portada .pregunta { font-weight: 700; }
+.sep-procesos { margin: 6px 0 10px; font: 13px/1.4 var(--ui); color: var(--tinta-2); }
+.sep-procesos summary { cursor: pointer; font-weight: 600; color: var(--anil); }
+.sep-procesos p { margin: 6px 0 0; }
+.sep-procesos .nota { font-size: 12px; color: var(--tinta-3); }
+
+/* nombres de lo que hay en la mesa */
+.rotulos { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.rotulo { position: absolute; transform: translate(-50%, 2px); padding: 1px 5px; border-radius: 6px; white-space: nowrap;
+  background: rgba(255, 255, 255, .82); color: var(--tinta); font: 700 11px/1.25 var(--ui); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+
+/* «Controles alternativos» (derecha), debajo de las vistas */
+.m-alternativos { position: absolute; top: calc(var(--arriba) + 178px); right: 10px; z-index: 4; color: var(--tinta); }
+.m-alternativos summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 36px;
+  padding: 6px 14px; border-radius: 999px; font: 600 13px var(--ui); background: var(--papel); border: 1px solid var(--linea);
+  color: var(--tinta-2); box-shadow: var(--sombra); }
+.m-alternativos[open] .mandos { position: absolute; top: calc(100% + 6px); right: 0; left: auto; bottom: auto; transform: none;
+  width: min(78vw, 300px); max-height: 56vh; overflow: auto; background: var(--papel); border-color: var(--linea); box-shadow: var(--sombra); }
+.m-alternativos .boton { width: 100%; }
+.m-alternativos .boton:disabled { opacity: .45; }
+.m-desliza { display: grid; gap: 2px; padding: 4px 6px; font: 600 12px var(--ui); color: var(--tinta-2); }
+.m-desliza input { width: 100%; }
+.escena.enfoque .m-alternativos { display: none; }
+/* con Guíame abierto la tarjeta del paso ocupa ese lugar: la fila baja junto a los botones y su panel abre hacia arriba */
+.escena:has(#pasos:not([hidden])) .m-alternativos { top: auto; bottom: calc(var(--abajo) + 86px); }
+.escena:has(#pasos:not([hidden])) .m-alternativos[open] .mandos { top: auto; bottom: calc(100% + 6px); max-height: 52vh; overflow: auto; }
+.escena:has(#pasos:not([hidden])):has(#ficha:not([hidden])) .m-alternativos { display: none; }
+
+/* el campo de respuesta de los retos: la misma tarjeta que Guíame, sin lista de pasos */
+.reto-campo { grid-column: 1 / -1; padding: 10px 14px; background: var(--panel); border: 1px solid var(--linea); border-radius: 16px;
+  box-shadow: var(--sombra); animation: subir .2s ease-out; }
+.reto-campo[hidden] { display: none; }
+.reto-campo .paso-texto { margin: 0 0 6px; font-size: 14px; line-height: 1.3; }
+.reto-reloj { bottom: calc(var(--abajo) + 176px + var(--reto-alto, 0px)); }
+.reto-campo .paso-acciones { display: block; }
+@media (min-aspect-ratio: 1/1) { .reto-reloj { bottom: 56px; } }
+
+/* tabla de resultados */
+.tabla-panel { display: grid; gap: 8px; max-height: min(86vh, 760px); overflow: auto; }
+.tabla-pm { width: 100%; border-collapse: collapse; font: 600 14px var(--ui); color: var(--tinta); }
+.tabla-pm th, .tabla-pm td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--linea); }
+.tabla-pm td:not(:first-child) { font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
+
+/* campo y «Listo» en una sola fila aun a 360 px */
+#paso-acciones .kit-respuesta-campo { flex: 1 1 0; min-width: 0; }
+#paso-acciones .kit-respuesta-etiqueta { flex: 0 1 auto; min-width: 0; line-height: 1.2; }
+#paso-acciones .kit-respuesta-valor { flex: 0 0 4.2em; width: 4.2em; }
+#paso-acciones .kit-respuesta-ops { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); flex: 1 1 100%; width: 100%; }
+#paso-acciones .aparatos { flex: 1 1 100%; }
+#paso-acciones .kit-respuesta-ops .boton { min-height: 38px; padding: 5px 8px; font-size: 12.5px; line-height: 1.15; text-align: left; }
+/* los seis aparatos (Pascal o Arquímedes): dos columnas de tarjetas que se tocan */
+.aparatos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 100%; }
+.aparatos .boton { min-height: 38px; padding: 3px 6px; font-size: 12px; line-height: 1.1; text-align: left; display: grid; }
+.aparatos .boton small { font-weight: 800; color: var(--anil); }
+.aparatos .boton[data-principio="Arquímedes"] small { color: var(--coral); }
+@media (max-width: 374px) {
+  .pasos .paso-texto { font-size: 14px; line-height: 1.3; margin-bottom: 3px; }
+  .pasos .kit-respuesta-campo { font-size: 13px; }
+  .aparatos { gap: 4px; }
+  .aparatos .boton { font-size: 11.5px; min-height: 32px; padding: 2px 6px; line-height: 1.05; }
+  .aparatos .boton small { font-size: 10.5px; }
+}
+.de-cerca .pista { display: none; }
+/* cel: las opciones y los aparatos usan también el ancho que el kit deja a los botones – y × (como su barra de progreso) */
+@media (max-width: 599px) { #paso-acciones { width: calc(100% + 76px); } }

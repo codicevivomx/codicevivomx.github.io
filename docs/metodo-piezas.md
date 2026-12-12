@@ -164,6 +164,11 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   pasan. **Separación de mezclas (qui-3)** armada con el kit en `plantilla/interactivos/separacion/` (43 pasos, 13 errores
   con consecuencia, calidad automática); ligera y media 50/50, Guíame en alta 20/20; arranque por medir con la PC libre. Detalle en
   `docs/carriles/C.md`. Sin probar en teléfono real.
+- **Decimosexto encargo (11 dic):** **Prensa hidráulica de jeringas (fis-6)** armada con el kit en
+  `plantilla/interactivos/prensa-jeringas/`: Guíame de 40 pasos de una acción (§3 desde el inicio), 8 errores con
+  consecuencia, Arquímedes con el dinamómetro del soporte, 6 aparatos Pascal/Arquímedes, 3 retos; jeringas de 10 y
+  50 mL modeladas; suite 163 de 163 (Guíame a 360/390/412 @3 con blindaje). Portada de la separación sin píxeles
+  sueltos. Detalle y «verificar» en `docs/carriles/C.md`. Sin probar en teléfono real.
 - Pendiente: aprobación de Gato con las capturas, medir el material real de la escuela, copiar los colores de la
   carta de pH del envase (los del modelo no son de un fabricante) y armarlas con el kit cuando A lo extraiga.
 
