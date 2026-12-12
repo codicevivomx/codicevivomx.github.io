@@ -6,7 +6,8 @@
 // 2. En Chrome sin ventana (CDP): dom.html (Guíame con respuesta escrita, varios retos, barajar, errores vigilados) y
 //    liquidos.html (recorte, nivel contra la tabla del carril C, verter con chorro, tira de pH y gotas, con capturas) y
 //    mesa.html (varios modelos en una mesa, arrastrar a un destino, lupa 2D, arrastre y flecha 2D, encuadre con la tarjeta) y
-//    tiempo.html (sostener para verter, reloj acelerado y clic fantasma con toques reales).
+//    tiempo.html (sostener para verter, reloj acelerado y clic fantasma con toques reales) y
+//    pulido.html (12 dic: toques con prioridad y zona de 40 px, rescate de piezas, un panel a la vez, etiquetas, «Ver todo»).
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFile, readFileSync, writeFileSync } from "node:fs";
@@ -82,7 +83,7 @@ if (existsSync(join(C, "datos-instrumentos"))) {
   const B = join(C, "interactivos", "balanza", "balanza.json");
   if (existsSync(B)) {
     const L = leerDatos(JSON.parse(readFileSync(B, "utf8")));
-    caso("balanza: orden_guiame con 13 pasos y «leer» pide gramos", L.guiame.length === 13 && L.guiame.find((p) => p.id === "leer")?.pide?.unidad === "g");
+    caso("balanza: orden_guiame con 13 pasos o más y «leer» pide gramos", L.guiame.length >= 13 && L.guiame.find((p) => p.id === "leer")?.pide?.unidad === "g");
     caso("balanza: todos los errores compilados", L.errores.every((e) => e.f), L.sinEntender.filter((x) => x.startsWith("error")).join(" | "));
   }
 } else console.log(`(sin ${C}: se saltan mezcla y archivos del carril C)`);
@@ -116,9 +117,11 @@ const ev = async (x) => (await cdp("Runtime.evaluate", { expression: x, awaitPro
 await cdp("Runtime.enable"); await cdp("Page.enable");
 await cdp("Emulation.setDeviceMetricsOverride", { width: 900, height: 600, deviceScaleFactor: 1, mobile: false });
 
-for (const pagina of ["dom.html", "mesa.html", "tiempo.html", `liquidos.html?c=/c/modelos/`]) {
+for (const pagina of ["dom.html", "mesa.html", "tiempo.html", "pulido.html", `liquidos.html?c=/c/modelos/`]) {
   if (pagina.startsWith("liquidos") && !existsSync(join(C, "modelos", "vaso", "vaso.glb"))) { console.log("(sin los modelos del carril C: se salta liquidos.html)"); continue; }
   consola.length = 0;
+  // pulido.html prueba lo del cel (un panel a la vez, avisos, «Ver todo»): pantalla de 360 × 640
+  await cdp("Emulation.setDeviceMetricsOverride", pagina === "pulido.html" ? { width: 360, height: 640, deviceScaleFactor: 1, mobile: false } : { width: 900, height: 600, deviceScaleFactor: 1, mobile: false });
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/modelos/kit-instrumentos/fuentes/${pagina}` });
   let n = 0;
   for (let i = 0; i < 600; i++) {

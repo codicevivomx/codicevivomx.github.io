@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Prueba del kit · pulido (toques, paneles, etiquetas, «Ver todo»)</title>
+<script type="importmap">
+{ "imports": { "three": "/interactivos/microscopio-demo/vendor/three.module.min.js", "three/addons/": "/interactivos/microscopio-demo/vendor/addons/" } }
+</script>
+<link rel="stylesheet" href="/interactivos/kit/demo.css">
+<link rel="stylesheet" href="/interactivos/kit/tema.css">
+<style>
+  html, body { margin: 0; background: #f4ecd8; }
+  #cel { position: relative; width: 360px; height: 640px; overflow: hidden; background: #e9dfc6; }
+  #cel canvas { position: absolute; inset: 0; width: 360px; height: 640px; }
+</style>
+</head>
+<body>
+<div id="cel" class="escena"><canvas id="lienzo" width="360" height="640"></canvas>
+  <!-- la carcasa común, lo mínimo: tarjeta de Guíame con su pastilla, banda y botón de Conocer, ficha, aviso y barra de estado -->
+  <div id="pasos" class="pasos" hidden style="position:absolute;left:12px;right:12px;top:60px;height:150px;background:#fff"><button id="pasos-min" type="button">–</button><button id="pasos-pastilla" class="pasos-pastilla" type="button">Paso 1</button></div>
+  <p id="conocer-banda" hidden style="position:absolute;left:12px;right:12px;bottom:140px;margin:0;background:#fff">Toca una pieza <button id="salir-conocer" type="button">Volver a usar</button></p>
+  <div id="ficha" class="ficha" hidden style="position:absolute;left:12px;right:12px;bottom:70px;height:60px;background:#fff">ficha</div>
+  <div class="acciones" style="position:absolute;left:0;right:0;bottom:0;height:60px"><button id="b-guia" type="button">Guíame</button><button id="b-conocer" type="button" aria-pressed="false">Conocer</button></div>
+  <output id="estado" role="status" style="position:absolute;left:16px;right:16px;top:56px;height:36px;background:#fff">Fuerza: 2.0 N</output>
+  <p id="aviso" class="aviso" hidden>Primero abre la pinza.</p>
+  <div id="rotulos" style="position:absolute;inset:0;pointer-events:none"></div>
+</div>
+<script type="module">
+// Pulido del 12 dic (el cel de Gato): kit/toques.js. probar-kit.mjs lee window.__r.
+import * as THREE from "three";
+import { elegirToque, ordenarToques, candidatosDe, dondeTocar, crearRescate, aPantalla, pxPorMetro } from "/interactivos/kit/toques.js";
+import "/interactivos/kit/paneles.js";
+import { acomodar, crearEtiquetas } from "/interactivos/kit/etiquetas.js";
+import { crearCamara } from "/interactivos/kit/camara.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const R = (window.__r = { casos: [], capturas: [] });
+const caso = (nombre, ok, detalle = "") => R.casos.push({ nombre, ok: !!ok, detalle: typeof detalle === "string" ? detalle : JSON.stringify(detalle) });
+try {
+  const lienzo = document.getElementById("lienzo");
+  const camara = new THREE.PerspectiveCamera(30, 360 / 640, 0.01, 10);
+  camara.position.set(0, 0.25, 1); camara.lookAt(0, 0.1, 0); camara.updateMatrixWorld();
+  const escena = new THREE.Scene();
+  const caja = (id, x, y, z, s) => { const m = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), new THREE.MeshBasicMaterial()); m.position.set(x, y, z); m.name = id; escena.add(m); return m; };
+  // una jeringa grande y, delante y encimada en pantalla, una chica; un cerillo diminuto a un lado; un cuerpo que tapa una llave
+  const grande = caja("grande", 0, 0.1, 0, 0.1), chica = caja("chica", 0.02, 0.1, 0.1, 0.03), cerillo = caja("cerillo", 0.12, 0.05, 0, 0.004);
+  const cuerpo = caja("cuerpo", -0.12, 0.1, 0.05, 0.08), llave = caja("llave", -0.12, 0.1, -0.05, 0.02);
+  escena.updateMatrixWorld(true);
+  const piezas = [{ id: "grande", nodos: [grande] }, { id: "chica", nodos: [chica] }, { id: "cerillo", nodos: [cerillo] }, { id: "llave", nodos: [llave] }];
+  const en = (m) => aPantalla(camara, lienzo, m.getWorldPosition(new THREE.Vector3()));
+  const tocar = (q, o = {}) => elegirToque({ camara, lienzo, x: q.x, y: q.y, piezas, tapan: [cuerpo], ...o })?.id ?? null;
+
+  // a) varias piezas bajo el dedo
+  const pc = en(chica);
+  const cands = candidatosDe({ camara, lienzo, x: pc.x, y: pc.y, piezas });
+  caso("toques · bajo el dedo hay dos piezas encimadas (la prueba las encima)", cands.length === 2 && cands.every((c) => c.directo), cands.map((c) => c.id).join());
+  caso("toques · sin paso, gana la más chica", tocar(pc) === "chica");
+  caso("toques · con paso, gana la del paso aunque sea la grande y esté detrás", tocar(pc, { paso: "grande" }) === "grande");
+  caso("toques · el paso de otra pieza que no está bajo el dedo no cambia nada", tocar(pc, { paso: "llave" }) === "chica");
+  caso("toques · a igual tamaño gana la más cercana", ordenarToques([{ id: "a", directo: true, tamPx: 20, dist: 2 }, { id: "b", directo: true, tamPx: 21, dist: 1 }])?.id === "b");
+  caso("toques · la tocada de verdad gana a una zona", ordenarToques([{ id: "zona", directo: false, distPx: 1 }, { id: "malla", directo: true, tamPx: 90, dist: 1 }])?.id === "malla");
+  // b) zona mínima de 40 px
+  const pq = en(cerillo), tam = 0.004 * pxPorMetro(camara, lienzo, cerillo.position);
+  caso("toques · el cerillo mide menos de 6 px en pantalla (la prueba lo hace diminuto)", tam < 6, tam.toFixed(1));
+  caso("toques · a 15 px del cerillo, se agarra el cerillo (zona de 40 px)", tocar({ x: pq.x + 12, y: pq.y - 9 }) === "cerillo");
+  caso("toques · a 30 px del cerillo ya no", tocar({ x: pq.x + 30, y: pq.y }) === null);
+  // la zona mínima no invade a la vecina: junto al cerillo, una pieza tocada de verdad se queda con el dedo
+  const vecina = caja("vecina", 0.133, 0.05, 0, 0.012); escena.updateMatrixWorld(true);
+  const conVecina = [...piezas, { id: "vecina", nodos: [vecina] }], pv = en(vecina);
+  const dv = Math.hypot(pv.x - pq.x, pv.y - pq.y);
+  caso("toques · la vecina queda dentro de los 20 px del cerillo (la prueba las junta)", dv < 20, dv.toFixed(1));
+  caso("toques · el dedo sobre la vecina agarra la vecina, no el cerillo", elegirToque({ camara, lienzo, x: pv.x, y: pv.y, piezas: conVecina })?.id === "vecina");
+  caso("toques · entre dos zonas, el centro más cercano", ordenarToques([{ id: "lejos", directo: false, distPx: 15 }, { id: "cerca", directo: false, distPx: 6 }])?.id === "cerca");
+  // c) nada irrecuperable: tapada por el cuerpo, la llave se agarra a través de él
+  const pl = en(llave);
+  const cl = candidatosDe({ camara, lienzo, x: pl.x, y: pl.y, piezas, tapan: [cuerpo] });
+  caso("toques · la llave está tapada por el cuerpo (cuenta como zona, no directa)", cl.length === 1 && cl[0].id === "llave" && !cl[0].directo, cl);
+  caso("toques · tapada, la llave se sigue agarrando", tocar(pl) === "llave");
+  caso("toques · dondeTocar encuentra un punto para cada pieza", piezas.every((p) => !!dondeTocar({ camara, lienzo, piezas, id: p.id, tapan: [cuerpo] })));
+  // rescate: la jeringa chica se zafa y cae bajo la mesa; el cerillo rueda fuera; la que tiene el dedo no se toca
+  const casa = { chica: chica.position.clone(), cerillo: cerillo.position.clone(), grande: grande.position.clone() };
+  const avisos = [];
+  let ocupada = null;
+  const RES = crearRescate({ piezas: () => [{ id: "chica", nodo: chica, casa: casa.chica }, { id: "cerillo", nodo: cerillo, casa: () => casa.cerillo }, { id: "grande", nodo: grande, casa: casa.grande }],
+    limites: new THREE.Box3(new THREE.Vector3(-0.3, -0.01, -0.3), new THREE.Vector3(0.3, 0.6, 0.3)), ocupada: (id) => id === ocupada, alRescatar: (p, m) => avisos.push(`${p.id}: ${m}`), cada: 0, espera: 1500 });
+  chica.position.y = -0.4; cerillo.position.x = 0.9; grande.position.z = 2; ocupada = "grande"; escena.updateMatrixWorld(true);
+  RES.revisar(0); RES.revisar(1000);
+  caso("rescate · antes de 1.5 s no se mueve nada (puede ir cayendo)", RES.rescates === 0 && chica.position.y === -0.4);
+  RES.revisar(1600); escena.updateMatrixWorld(true);
+  caso("rescate · la jeringa que se cayó regresa a su lugar", chica.position.equals(casa.chica), avisos);
+  caso("rescate · el cerillo que se salió de la mesa regresa", cerillo.position.equals(casa.cerillo));
+  caso("rescate · avisa por qué", avisos.join() === "chica: se cayó,cerillo: se salió de la mesa", avisos);
+  caso("rescate · la pieza que tiene el dedo no se toca", grande.position.z === 2 && RES.rescates === 2);
+  ocupada = null; RES.revisar(1700); RES.revisar(3300);
+  caso("rescate · al soltarla fuera, también regresa", grande.position.equals(casa.grande));
+  caso("rescate · ya rescatada, se vuelve a agarrar", tocar(en(chica)) === "chica");
+  // fuera de vista en la vista completa
+  const R2 = crearRescate({ piezas: () => [{ id: "cerillo", nodo: cerillo, casa: casa.cerillo }], limites: null, camara, lienzo, enVistaCompleta: () => true, cada: 0, espera: 100 });
+  cerillo.position.set(0, 0.1, 3); escena.updateMatrixWorld(true);   // detrás de la cámara
+  R2.revisar(0); R2.revisar(200);
+  caso("rescate · fuera de vista en la vista completa: regresa", cerillo.position.equals(casa.cerillo));
+  // ------------------------------------------------------------ un panel a la vez (kit/paneles.js)
+  const $ = (id) => document.getElementById(id), tic = () => new Promise((r) => setTimeout(r, 30));
+  const conocer = (v) => { $("b-conocer").setAttribute("aria-pressed", String(v)); $("conocer-banda").hidden = !v; if (!v) $("ficha").hidden = true; };
+  $("b-conocer").addEventListener("click", () => conocer($("b-conocer").getAttribute("aria-pressed") !== "true"));
+  $("pasos-pastilla").addEventListener("click", () => $("pasos").classList.remove("minimizada"));
+  const estado = () => ({ guia: !$("pasos").hidden && !$("pasos").classList.contains("minimizada"), banda: !$("conocer-banda").hidden, ficha: !$("ficha").hidden });
+  const grandes = () => Object.values(estado()).filter(Boolean).length;
+  $("pasos").hidden = false; await tic();
+  conocer(true); await tic();
+  caso("paneles · con Guíame abierto, entrar a «Conocer» encoge la tarjeta a su pastilla", !estado().guia && estado().banda && !$("pasos").hidden, estado());
+  $("ficha").hidden = false; await tic();
+  caso("paneles · con ficha y banda, la tarjeta sigue encogida", !estado().guia && estado().ficha);
+  $("pasos-pastilla").click(); await tic();
+  caso("paneles · al agrandar la tarjeta de Guíame se sale de «Conocer» (banda y ficha cerradas)", estado().guia && !estado().banda && !estado().ficha, estado());
+  $("ficha").hidden = false; await tic();
+  caso("paneles · abrir una ficha con Guíame abierto encoge la tarjeta", !estado().guia && estado().ficha, estado());
+  $("ficha").hidden = true; $("pasos").hidden = true; $("pasos").classList.remove("minimizada"); await tic();
+  conocer(true); $("ficha").hidden = false; await tic();
+  $("pasos").hidden = false; await tic();
+  caso("paneles · abrir Guíame estando en «Conocer» con ficha: queda solo Guíame", estado().guia && grandes() === 1, estado());
+  // avisos: no tapan la barra de estado ni un botón
+  const cruza = (a, b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return p.bottom > q.top && p.top < q.bottom && p.right > q.left && p.left < q.right; };
+  $("pasos").hidden = true; await tic();
+  $("aviso").hidden = false; await tic();
+  caso("paneles · el aviso que caía sobre la barra de estado se corre a un hueco", !cruza($("aviso"), $("estado")) && [...document.querySelectorAll("#cel button")].every((b) => b.getClientRects().length === 0 || !cruza($("aviso"), b)), $("aviso").style.top);
+  caso("paneles · el aviso sigue dentro de la pantalla", $("aviso").getBoundingClientRect().top >= 0 && $("aviso").getBoundingClientRect().bottom <= 640);
+  $("aviso").hidden = true; await tic();
+  caso("paneles · actuó solo (sin que la página lo llame)", window.__paneles.guia >= 2 && window.__paneles.conocer >= 2 && window.__paneles.avisos >= 1, window.__paneles);
+
+  // ------------------------------------------------------------ etiquetas que no se enciman (kit/etiquetas.js)
+  const cinco = ["Vinagre", "Limón", "Agua", "Agua con jabón", "Bicarbonato"].map((t, i) => ({ id: t, x: 60 + i * 60, y: 300, w: t.length * 7 + 10, h: 16 }));
+  const seEnciman = (lug, cajas) => { const v = cajas.filter((c) => lug[c.id]).map((c) => ({ ...c, ...lug[c.id] })); return v.some((a, i) => v.some((b, j) => j > i && a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y)); };
+  const l1 = acomodar(cinco, { zona: { x0: 0, y0: 0, x1: 360, y1: 640 } });
+  caso("etiquetas · cinco frascos a 60 px: caben las cinco acomodadas en renglones y ninguna se encima", Object.values(l1).every(Boolean) && !seEnciman(l1, cinco), Object.values(l1).map((l) => l?.lugar).join());
+  const juntos = cinco.map((c, i) => ({ ...c, x: 150 + i * 14 }));
+  const l2 = acomodar(juntos, { zona: { x0: 0, y0: 0, x1: 360, y1: 640 } });
+  caso("etiquetas · amontonados a 14 px y sin pieza tocada: no se muestra ninguna encimada", !seEnciman(l2, juntos) && Object.values(l2).every((l) => l === null), Object.values(l2).map((l) => (l ? 1 : 0)).join(""));
+  const l3 = acomodar(juntos, { zona: { x0: 0, y0: 0, x1: 360, y1: 640 }, primero: ["Agua"] });
+  caso("etiquetas · amontonados, con «Agua» tocada: solo se ve «Agua»", Object.keys(l3).filter((k) => l3[k]).join() === "Agua");
+  const l4 = acomodar(juntos, { zona: { x0: 0, y0: 0, x1: 360, y1: 640 }, primero: ["Agua", "Limón"] });
+  caso("etiquetas · tocada y la del paso: se ven las dos y no se enciman", Object.keys(l4).filter((k) => l4[k]).sort().join() === "Agua,Limón" && !seEnciman(l4, juntos));
+  const orilla = acomodar([{ id: "a", x: 350, y: 630, w: 80, h: 16 }], { zona: { x0: 0, y0: 0, x1: 360, y1: 640 } });
+  caso("etiquetas · junto a la orilla, el rótulo se queda dentro", orilla.a && orilla.a.x + 80 <= 360 && orilla.a.y + 16 <= 640 && orilla.a.y >= 0, orilla.a);
+  {
+    const frascos = [0, 1, 2, 3, 4].map((i) => caja("frasco" + i, -0.1 + i * 0.012, 0.3, 0, 0.01)); escena.updateMatrixWorld(true);
+    const ET = crearEtiquetas({ contenedor: $("rotulos"), camara, lienzo });
+    ET.poner(frascos.map((f, i) => ({ id: f.name, texto: cinco[i].id, punto: () => f.getWorldPosition(new THREE.Vector3()) })));
+    document.querySelectorAll("#rotulos .rotulo").forEach((e) => { e.style.cssText = "position:absolute;padding:1px 5px;white-space:nowrap;font:12px sans-serif;background:#fff"; });
+    ET.colocar({});
+    const nada = ET.visibles().length;
+    ET.colocar({ tocada: "frasco2" });
+    caso("etiquetas · en 3D, frascos pegados: sin tocar no se ve ninguna; al tocar uno, solo la suya (con la clase «elegida»)", nada === 0 && ET.visibles().join() === "frasco2" && ET.el("frasco2").classList.contains("elegida"), [nada, ET.visibles()]);
+    for (const [i, f] of frascos.entries()) f.position.x = -0.12 + i * 0.06; escena.updateMatrixWorld(true);
+    ET.colocar({});
+    const rs = ET.visibles().map((id) => ET.el(id).getBoundingClientRect());
+    caso("etiquetas · en 3D, frascos separados: se ven las cinco sin encimarse", rs.length === 5 && !rs.some((a, i) => rs.some((b, j) => j > i && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)), rs.length);
+    ET.quitar(); for (const f of frascos) escena.remove(f);
+  }
+
+  // ------------------------------------------------------------ «Ver todo» encuadra todo (kit/camara.js)
+  {
+    const cam = new THREE.PerspectiveCamera(30, 360 / 640, 0.01, 50), ctl = new OrbitControls(cam, lienzo);
+    // una prensa: base ancha, émbolo alto que sale por arriba y soporte a la derecha
+    const g = new THREE.Group();
+    const pz = (n, x, y, z, sx, sy, sz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), new THREE.MeshBasicMaterial()); m.position.set(x, y, z); m.name = n; g.add(m); return m; };
+    const todas = [pz("base", 0, 0.01, 0, 0.3, 0.02, 0.15), pz("embolo_grande", -0.05, 0.25, 0, 0.04, 0.46, 0.04), pz("soporte", 0.28, 0.2, 0, 0.03, 0.4, 0.03), pz("jeringa_acostada", 0.1, 0.03, 0.12, 0.12, 0.02, 0.02)];
+    g.updateMatrixWorld(true);
+    cam.position.set(0.25, 0.2, 0.45); ctl.target.set(0, 0.1, 0); ctl.update(); cam.updateMatrixWorld();   // la vista «completa» mal puesta
+    $("pasos").hidden = true; conocer(false); await tic();
+    const CAM = crearCamara({ camara: cam, controles: ctl, lienzo, mallas: () => todas, lejos: () => 1, volver: () => {} });
+    const antes = CAM.cortadas();
+    caso("ver todo · la prueba arranca con piezas cortadas en la orilla", antes.length >= 2, antes.join());
+    const ir = (p) => { cam.position.copy(p.p); ctl.target.copy(p.t); ctl.update(); cam.lookAt(p.t); cam.updateMatrixWorld(); };
+    ir(CAM.verTodo({ dir: [1, 0.6, 1.4] }));
+    caso("ver todo · con verTodo() ninguna pieza queda cortada (émbolo arriba, soporte a la derecha)", CAM.cortadas().length === 0, CAM.cortadas().join());
+    caso("ver todo · y no se aleja de más: la silueta ocupa al menos 80 % del ancho o del alto libre", (() => { let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const b = new THREE.Box3(), v = new THREE.Vector3(); for (const o of todas) { b.setFromObject(o); for (let i = 0; i < 8; i++) { v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } } const f = CAM.medirMarco(); const alto = (y1 - y0) / 2 * 640 / (f.b - f.a); return Math.max((x1 - x0) / 2, alto) >= 0.8; })());
+    // con «Controles alternativos» abajo y la tarjeta de Guíame arriba, tampoco quedan tapadas
+    const alt = document.createElement("details"); alt.id = "alternativos"; alt.style.cssText = "position:absolute;left:0;right:0;bottom:60px;height:48px;background:#fff"; alt.innerHTML = "<summary>Controles alternativos</summary>"; $("cel").append(alt);
+    $("pasos").hidden = false; await tic();
+    ir(CAM.verTodo({ dir: [1, 0.6, 1.4], evitar: ["#alternativos"] }));
+    const mal = CAM.cortadas({ evitar: ["#alternativos"] });
+    const tapa = (() => { const r = lienzo.getBoundingClientRect(), a = alt.getBoundingClientRect(), p = $("pasos").getBoundingClientRect(), b = new THREE.Box3(), v = new THREE.Vector3(); const out = [];
+      for (const o of todas) { b.setFromObject(o); for (let i = 0; i < 8; i++) { v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam); const y = r.top + (1 - v.y) / 2 * r.height; if (y > a.top || y < p.bottom) { out.push(o.name); break; } } } return out; })();
+    caso("ver todo · con la tarjeta de Guíame arriba y «Controles alternativos» abajo: nada cortado ni tapado", mal.length === 0 && tapa.length === 0, [mal, tapa]);
+    alt.remove(); $("pasos").hidden = true; ctl.dispose();
+  }
+} catch (e) { caso("pulido.html corre sin errores", false, String(e && e.stack || e)); }
+window.__listo = true;
+</script>
+</body>
+</html>

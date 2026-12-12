@@ -238,7 +238,7 @@ await evalua("__demo.aviso(''); window.__sonidos = []");
 await arrastrarMano("laminilla", 1); await w(300);
 res.push({ prueba: "mano: con la pinza cerrada la laminilla no se mueve", lam: await evalua("__demo.E.lam"), ok: (await evalua("__demo.E.lam")) === 0 && (await evalua("__demo.E.laminilla")) === true });
 await arrastrarMano("pinza", 0.5); await w(700);
-res.push({ prueba: "mano: la pinza a medias regresa sola con clic", pinza: await evalua("__demo.E.pinza"), sonidos: await evalua("JSON.stringify(window.__sonidos)"), ok: (await evalua("__demo.E.pinza")) === 0 && (await evalua("(window.__sonidos || []).includes('pinza') || !window.__sonidoActivo")) !== false });
+res.push({ prueba: "mano: la pinza a medias regresa sola con clic", pinza: await evalua("__demo.E.pinza"), sonidos: await evalua("JSON.stringify(window.__sonidos)"), ok: (await evalua("__demo.E.pinza")) === 0 && (await evalua("(window.__sonidos || []).includes('microscopio/pinza') || !window.__sonidoActivo")) !== false });
 await arrastrarMano("pinza", 1.6); await w(700);
 res.push({ prueba: "mano: la pinza hasta su tope se queda abierta", pinza: await evalua("__demo.E.pinza"), guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.E.pinza")) === 1 && (await evalua("__demo.guia()")) === "laminilla" });
 await foto("cel-mano-pinza-abierta.png");
@@ -492,11 +492,17 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   t1 = JSON.parse(await evalua(tarjeta));
   res.push({ prueba: "foto real: mejilla 40× sin nota", ...t1, ok: t1.abierta && t1.enlaces === 2 && t1.nota === "" && t1.cargada });
   await foto("cel-foto-tarjeta-mejilla-40x.png");
-  for (const [m, k] of [["mejilla", 0], ["mejilla", 1], ["hoja", 0]]) {
+  // 11 dic: «Foto real» no desaparece; donde falta la foto de ese aumento presta la más cercana y lo dice («foto a 40×»)
+  for (const [m, k, de] of [["mejilla", 0, "40×"], ["mejilla", 1, "40×"], ["yogur", 0, "40×"], ["cebolla", 3, "40×"]]) {
     await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}`); await w(800);
+    const boton = await evalua('document.getElementById("o-verfoto").textContent.trim()');
+    await tocarEl("#o-verfoto"); await w(900);
     t1 = JSON.parse(await evalua(tarjeta));
-    res.push({ prueba: `foto real: sin botón donde no hay foto (${m} ${[4, 10][k]}×)`, ...t1, ok: !t1.boton && !t1.abierta });
+    res.push({ prueba: `foto real: no desaparece, presta la más cercana y lo dice (${m} ${[4, 10, 40, 100][k]}× → foto a ${de})`, boton, ...t1, ok: t1.boton && t1.abierta && boton === `Foto a ${de}` && t1.nota.startsWith(`Foto a ${de}: a ${[4, 10, 40, 100][k]}× todavía no hay foto real`) });
+    if (m === "mejilla" && k === 1) await foto("cel-foto-prestada-mejilla-10x.png");
   }
+  await abrir(412, 915, true, "index.html?captura=ocular&m=sangre&k=1"); await w(800);
+  res.push({ prueba: "foto real: donde sí hay foto del aumento el botón dice «Foto real» (sangre 10×)", ok: (await evalua('document.getElementById("o-verfoto").textContent.trim()')) === "Foto real" && !(await evalua('document.getElementById("o-verfoto").hidden')) });
   // caché del campo: mover el carro dentro de lo ya dibujado no vuelve a dibujar células, solo desplaza el bitmap
   await abrir(412, 915, true, "index.html?captura=ocular&m=hoja&k=1");
   await w(500);
@@ -755,22 +761,22 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   res.push({ prueba: "sonido: al tocar → «Silenciar» y zumbido del LED (luz ya prendida)", ...(await btn()), sonidos: await sonidos(), ok: (await btn()).label === "Silenciar" && (await sonidos()).includes("zumbido") });
   await foto("cel-sonido-activo.png");
   await probar("interruptor", "toque", "E.luz"); await probar("interruptor", "toque", "E.luz");
-  res.push({ prueba: "sonido: clic del interruptor", ok: (await sonidos()).filter((x) => x === "interruptor").length === 2 });
+  res.push({ prueba: "sonido: clic del interruptor", ok: (await sonidos()).filter((x) => x === "microscopio/interruptor").length === 2 });
   await evalua("window.__vibraciones = []");
   await evalua("__demo.irA('revolver', true)"); await w(300); await probar("revolver", "toque", "E.rev"); await w(1200);
-  res.push({ prueba: "sonido + vibración: clic al encajar el revólver", sonidos: (await sonidos()).slice(-3), vibr: await evalua("JSON.stringify(window.__vibraciones)"), ok: (await sonidos()).includes("revolver") && (await evalua("window.__vibraciones.length")) >= 1 });
+  res.push({ prueba: "sonido + vibración: clic al encajar el revólver", sonidos: (await sonidos()).slice(-3), vibr: await evalua("JSON.stringify(window.__vibraciones)"), ok: (await sonidos()).includes("microscopio/revolver") && (await evalua("window.__vibraciones.length")) >= 1 });
   await evalua("__demo.E.rev = 4; __demo.E.revVis = 4; __demo.E.platina = -0.01; window.__vibraciones = []");     // 4× otra vez
   await evalua("__demo.irA('tornillos', true)"); await w(300);
-  const n0 = (await sonidos()).filter((x) => x === "trinquete").length;
+  const n0 = (await sonidos()).filter((x) => x === "microscopio/macro").length;
   await probar("macro", [0, -60], "E.platina");
-  res.push({ prueba: "sonido: trinquete del macro al girar", dientes: (await sonidos()).filter((x) => x === "trinquete").length - n0, ok: (await sonidos()).filter((x) => x === "trinquete").length - n0 >= 3 });
+  res.push({ prueba: "sonido: trinquete del macro al girar", dientes: (await sonidos()).filter((x) => x === "microscopio/macro").length - n0, ok: (await sonidos()).filter((x) => x === "microscopio/macro").length - n0 >= 3 });
   const pmac = await puntoDe("macro"), tope0 = await evalua("__demo.sesion().errores.tope || 0");
   await arrastrar(pmac.x, pmac.y, 0, 400, 16, 600);                         // bajar hasta el tope de abajo (y seguir girando)
   res.push({ prueba: "resumen: forzar el tornillo en el tope cuenta un error", tope: (await evalua("__demo.sesion().errores.tope || 0")) - tope0,
     ok: (await evalua("__demo.sesion().errores.tope || 0")) - tope0 >= 1 });
   res.push({ prueba: "vibración: tope del tornillo", platina: await evalua("__demo.E.platina"), vibr: await evalua("JSON.stringify(window.__vibraciones)"), ok: (await evalua("__demo.E.platina")) === -0.02 && (await evalua("window.__vibraciones.length")) >= 1 });
   await tocarSel("#b-laminilla"); await w(200); await tocarSel("#cajon [data-muestra=hoja]"); await evalua("__demo.cambioRapido()"); await w(300);
-  res.push({ prueba: "sonido: vidrio al cambiar laminilla", ok: (await sonidos()).includes("vidrio") });
+  res.push({ prueba: "sonido: vidrio al cambiar laminilla", ok: (await sonidos()).includes("microscopio/laminilla") });
   await evalua("__demo.E.rev = 6; __demo.E.revVis = 6; __demo.E.platina = 0; __demo.E.micro = 0; __demo.E.macroCrudo = 0");    // 40× enfocado
   await evalua("__demo.irA('tornillos', true)"); await w(400);
   const pm2 = await puntoDe("macro"); await arrastrar(pm2.x, pm2.y, 0, -60, 6, 500);

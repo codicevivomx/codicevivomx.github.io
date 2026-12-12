@@ -1,0 +1,85 @@
+// Kit · un panel a la vez en el cel (pulido del 12 dic, el cel de Gato: en el dinamómetro quedaron abiertos a la vez la
+// tarjeta de Guíame, «Toca una pieza», la ficha de Conocer y una etiqueta, y no se podía hacer nada; en la prensa un
+// aviso tapaba la barra de estado). Se instala solo (lo importan guiame.js y resaltado.js) y trabaja sobre la carcasa
+// común (`pasos`, `pasos-pastilla`, `conocer-banda`, `b-conocer`, `ficha`, `.aviso`), sin que la pieza haga nada.
+// Solo en pantallas de menos de 600 px de ancho (en tableta, compu y pizarra los paneles van a un lado y caben):
+//   · se abre o se agranda la tarjeta de Guíame → se sale de «Conocer» (con su banda, su ficha y su etiqueta);
+//   · se entra a «Conocer» o se abre una ficha → la tarjeta de Guíame se encoge a su pastilla (el paso no se pierde);
+//   · un aviso nunca queda encima de un botón, una lectura o la barra de estado: baja (o sube) al primer hueco libre.
+// La escena siempre queda a la vista: nunca hay más de un panel grande abierto.
+// `?paneles=no` lo apaga (pruebas). window.__paneles: cuántas veces actuó (pruebas).
+const $ = (id) => document.getElementById(id);
+const CEL = () => innerWidth < 600;
+const visible = (e) => !!e && !e.hidden && e.getClientRects().length > 0;
+const cuenta = { guia: 0, conocer: 0, avisos: 0 };
+
+const guiaAbierta = () => { const p = $("pasos"); return visible(p) && !p.classList.contains("minimizada"); };
+const enConocer = () => visible($("conocer-banda")) || $("b-conocer")?.getAttribute("aria-pressed") === "true";
+
+function encogerGuia() {
+  const p = $("pasos");
+  if (!CEL() || !guiaAbierta() || !$("pasos-pastilla")) return;
+  p.classList.add("minimizada"); cuenta.guia++;
+}
+function salirDeConocer() {
+  if (!CEL() || !enConocer()) return;
+  const b = $("b-conocer");
+  if (b?.getAttribute("aria-pressed") === "true") { b.click(); cuenta.conocer++; }
+  else if (visible($("ficha"))) { $("ficha").hidden = true; cuenta.conocer++; }
+}
+
+// ---- avisos: al primer hueco donde no tapen nada que se toca o se lee
+const ESTORBA = "button, summary, input, select, output, [role=status], [role=slider], [role=toolbar], .lectura, .estado, .barra-estado";
+function acomodarAviso(a) {
+  if (!CEL() || !visible(a) || a.closest(".portada, dialog, .cajon")) return;
+  const cont = a.offsetParent; if (!cont) return;
+  a.style.top = "";                                         // desde su lugar de siempre
+  const c = cont.getBoundingClientRect(), r0 = a.getBoundingClientRect();
+  const cosas = [...cont.querySelectorAll(ESTORBA)].filter((e) => !a.contains(e) && !e.closest(".aviso") && visible(e) && !e.closest("[hidden]"))
+    .map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0 && r.right > r0.left && r.left < r0.right);
+  const choca = (y) => cosas.some((r) => r.bottom > y - 4 && r.top < y + r0.height + 4);
+  if (!choca(r0.top)) return;
+  const tope = c.bottom - r0.height - 8;
+  for (let d = 8; d <= c.height; d += 8) {
+    for (const y of [r0.top + d, r0.top - d]) {
+      if (y < c.top + 4 || y > tope || choca(y)) continue;
+      a.style.top = `${Math.round(y - c.top)}px`; cuenta.avisos++;
+      return;
+    }
+  }
+}
+
+let puesto = false;
+export function instalarPaneles() {
+  if (puesto || typeof document === "undefined" || /[?&]paneles=no\b/.test(location.search)) return;
+  puesto = true;
+  window.__paneles = cuenta;
+  // 12 dic: el botón de cerrar de un cajón (lista de muestras, foto, prueba, resumen) no se va con el scroll: en 360 × 640
+  // la lista es más alta que la pantalla y, al bajar, ya no había con qué cerrar
+  document.addEventListener("scroll", (e) => {
+    const p = e.target; if (!p || !p.classList || !p.classList.contains("cajon-panel")) return;
+    const x = p.querySelector(":scope > .cerrar"); if (x) x.style.top = `${p.scrollTop + 12}px`;
+  }, true);
+  const armar = () => {
+    const pasos = $("pasos"), banda = $("conocer-banda"), ficha = $("ficha");
+    let antes = { guia: guiaAbierta(), conocer: enConocer(), ficha: visible(ficha) };
+    const revisar = () => {
+      const ahora = { guia: guiaAbierta(), conocer: enConocer(), ficha: visible(ficha) };
+      if (ahora.guia && !antes.guia) salirDeConocer();                       // se abrió Guíame: manda
+      else if ((ahora.conocer && !antes.conocer) || (ahora.ficha && !antes.ficha)) encogerGuia();
+      else if (ahora.guia && (ahora.conocer || ahora.ficha)) encogerGuia();   // ya estaban los dos (arranque, giro del cel)
+      antes = { guia: guiaAbierta(), conocer: enConocer(), ficha: visible(ficha) };
+    };
+    const mo = new MutationObserver(revisar);
+    for (const e of [pasos, banda, ficha, $("b-conocer")]) if (e) mo.observe(e, { attributes: true, attributeFilter: ["hidden", "class", "aria-pressed"] });
+    // avisos: los que ya existen y los que la pieza agregue después
+    const vigilar = (a) => { if (a.__paneles) return; a.__paneles = true; new MutationObserver(() => acomodarAviso(a)).observe(a, { attributes: true, attributeFilter: ["hidden"], childList: true, characterData: true, subtree: true }); acomodarAviso(a); };
+    document.querySelectorAll(".aviso").forEach(vigilar);
+    new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches?.(".aviso")) vigilar(n); n.querySelectorAll?.(".aviso").forEach(vigilar); } })
+      .observe(document.body, { childList: true, subtree: true });
+    addEventListener("resize", () => { revisar(); document.querySelectorAll(".aviso").forEach(acomodarAviso); });
+    revisar();
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", armar, { once: true }); else armar();
+}
+instalarPaneles();

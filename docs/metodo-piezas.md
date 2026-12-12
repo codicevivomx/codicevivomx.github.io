@@ -178,3 +178,11 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - Mandar pocas capturas (la comparativa a 400 px basta para decidir; la grande solo si hay duda).
 - Decisiones de rumbo primero en papel (2-3 líneas), luego producir.
 - Al cerrar una pieza o zona, Claude Code actualiza «Estado» en este archivo (en el mismo commit de la integración).
+
+## Estado al 12 dic (carril A: pulido de uso)
+
+- Kit: toques (§17.1), un panel a la vez, etiquetas 3D sin encimarse, «Ver todo» que encuadra todo, portada con
+  «Empezar» entero a 360 × 640, un sonido por objeto y revisión de uso real (§17.7, `revision-uso.mjs`).
+- Microscopio y estereoscópico: revisados en «Usar» sin Guíame a 360 × 640; foto real en todos los aumentos (prestada
+  y con nota donde falta) y dibujo de las laminillas con el detalle fino también en un cel.
+- Falta: que C adopte las piezas del kit en prensa y mechero y quite sus copias de muestras (ver `docs/carriles/A.md`).

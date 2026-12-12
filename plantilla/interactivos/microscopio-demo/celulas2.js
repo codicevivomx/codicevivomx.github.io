@@ -115,18 +115,39 @@ const COL_S = {
   realista: { rojo: "rgba(196, 128, 138, .72)", borde: "rgba(150, 85, 98, .5)", claro: "rgba(246, 226, 229, .55)", cito: "rgba(206, 190, 222, .85)", citoB: "rgba(150, 120, 175, .35)",
     nucleo: "rgba(88, 48, 136, .92)", eos: "rgba(214, 112, 80, .8)", neu: "rgba(190, 150, 185, .5)", plaq: "rgba(120, 80, 160, .85)", frotis: "200, 140, 150" },
 };
+// 4× y 10× en pantallas chicas: los glóbulos miden cerca de 1 px. Una baldosa de 1024 µm con los glóbulos a su tamaño y
+// los huecos del frotis se repite como patrón (un relleno, no miles de círculos)
+const PUNTEADO = {};
+function punteadoSangre(ctx, estilo) {
+  if (PUNTEADO[estilo]) return PUNTEADO[estilo];
+  const N = 1024, E = 0.5, c = document.createElement("canvas"); c.width = c.height = N * E;
+  const x = c.getContext("2d"), r = azar(4711), K = COL_S[estilo];
+  const huecos = Array.from({ length: 90 }, () => [r() * N, r() * N, 10 + r() * r() * 42]);
+  const lejos = (a, b) => Math.abs(((a - b + N * 1.5) % N) - N / 2);
+  x.scale(E, E); x.fillStyle = K.rojo; x.beginPath();
+  for (let k = 0; k < 13500; k++) {
+    const px = r() * N, py = r() * N;
+    if (huecos.some(([hx, hy, hr]) => Math.hypot(lejos(px, hx), lejos(py, hy)) < hr)) continue;
+    for (const ox of px < 5 ? [0, N] : px > N - 5 ? [0, -N] : [0]) for (const oy of py < 5 ? [0, N] : py > N - 5 ? [0, -N] : [0]) { x.moveTo(px + ox + 3.8, py + oy); x.arc(px + ox, py + oy, 3.8, 0, PI2); }
+  }
+  x.fill();
+  return (PUNTEADO[estilo] = ctx.createPattern(c, "repeat"));
+}
 function pintarSangreCon(ctx, s, vis, m, estilo) {
   const K = COL_S[estilo];
-  if (s < 0.25) {                                    // 4×: la mancha del frotis (los glóbulos son de ~1 px) y los blancos como puntos
+  if (s < 0.25) {                                    // la mancha del frotis con su grano (los glóbulos son de ~1 px) y los blancos como puntos
     const g = ctx.createLinearGradient(-RX, 0, RX, 0);
     g.addColorStop(0, `rgba(${K.frotis}, .7)`); g.addColorStop(0.55, `rgba(${K.frotis}, .45)`); g.addColorStop(1, `rgba(${K.frotis}, .18)`);
     caminoMuestra(ctx, FASE_S); ctx.fillStyle = g; ctx.fill();
+    const pat = punteadoSangre(ctx, estilo);                          // los glóbulos se ven como grano fino, con huecos
+    pat.setTransform(new DOMMatrix().scale(2)); ctx.fillStyle = pat; ctx.fill();
+    if (s < 0.1) { pat.setTransform(new DOMMatrix().rotate(33).scale(2.6)); ctx.globalAlpha = 0.55; ctx.fill(); ctx.globalAlpha = 1; }   // 4×: otra pasada girada rompe la repetición
     ctx.fillStyle = K.nucleo; ctx.beginPath();
     for (const t of vis) for (const w of blancosDe(t)) { ctx.moveTo(w.x + w.R * 0.7, w.y); ctx.arc(w.x, w.y, w.R * 0.7, 0, PI2); }
     ctx.fill();
     return vis.length;
   }
-  const fino = s > 0.9;                              // 40×: centro claro, bordes y plaquetas
+  const fino = s > 0.55;                             // 40×: centro claro, bordes y plaquetas
   ctx.beginPath();
   for (const t of vis) { const R = de(m, t).rojos; for (let k = 0; k < R.length; k += 4) { ctx.moveTo(R[k] + R[k + 2], R[k + 1]); ctx.arc(R[k], R[k + 1], R[k + 2], 0, PI2); } }
   ctx.fillStyle = K.rojo; ctx.fill();
@@ -191,14 +212,19 @@ function pintarYogurCon(ctx, s, vis, m, estilo) {
   ctx.beginPath();
   for (const t of vis) for (const g of de(m, t).grumos) curvaSuave(ctx, g.pts, g.x, g.y);
   ctx.fillStyle = real ? "rgba(120, 150, 205, .32)" : "rgba(110, 145, 210, .38)"; ctx.fill();
-  if (s < 0.8) return vis.length;                    // a 10× las bacterias (1 µm) son menores que un píxel
   const color = real ? "rgba(36, 66, 150, .85)" : "#1f4fa8";
-  ctx.strokeStyle = color; ctx.lineCap = "round"; ctx.lineWidth = Math.max(0.65, 0.9 / s);
+  if (s < 0.55) {                                    // a 10× una bacteria (1 µm) es menor que un píxel: solo un punteado azul tenue
+    ctx.fillStyle = color; ctx.globalAlpha = 0.4; const p = 0.9 / s;
+    for (const t of vis) { const B = t.c.bacilos; for (let k = 0; k < B.length; k += 4) ctx.fillRect(B[k], B[k + 1], p, p); const C = t.c.cocos; for (let k = 0; k < C.length; k += 12) ctx.fillRect(C[k], C[k + 1], p, p); }
+    ctx.globalAlpha = 1;
+    return vis.length;
+  }
+  ctx.strokeStyle = color; ctx.lineCap = "round"; ctx.lineWidth = Math.max(0.9, 1.5 / s);
   ctx.beginPath();
   for (const t of vis) { const B = t.c.bacilos; for (let k = 0; k < B.length; k += 4) { const c = Math.cos(B[k + 2]) * B[k + 3], d = Math.sin(B[k + 2]) * B[k + 3]; ctx.moveTo(B[k], B[k + 1]); ctx.lineTo(B[k] + c, B[k + 1] + d); } }
   ctx.stroke();
   ctx.fillStyle = color; ctx.beginPath();
-  const rc = Math.max(0.4, 0.55 / s);
+  const rc = Math.max(0.5, 0.85 / s);
   for (const t of vis) { const C = t.c.cocos; for (let k = 0; k < C.length; k += 2) { ctx.moveTo(C[k] + rc, C[k + 1]); ctx.arc(C[k], C[k + 1], rc, 0, PI2); } }
   ctx.fill();
   return vis.length;
@@ -390,7 +416,7 @@ function pintarCharcoCon(ctx, s, vis, estilo) {
   ctx.beginPath();                                   // algas de una célula
   for (const c of vis) if (c.tipo === "alga") { ctx.moveTo(c.x + c.R * 1.2 * Math.cos(c.giro), c.y + c.R * 1.2 * Math.sin(c.giro)); ctx.ellipse(c.x, c.y, c.R * 1.2, c.R, c.giro, 0, PI2); }
   ctx.fillStyle = K.alga; ctx.fill();
-  if (s > 1) {
+  if (s > 0.55) {
     ctx.lineWidth = Math.max(0.5, 0.5 / s); ctx.strokeStyle = K.algaB; ctx.stroke();
     ctx.beginPath();
     for (const c of vis) if (c.tipo === "alga") { const ex = c.x + Math.cos(c.giro) * c.R * 0.7, ey = c.y + Math.sin(c.giro) * c.R * 0.7; ctx.moveTo(ex + 0.9, ey); ctx.arc(ex, ey, 0.9, 0, PI2); }
@@ -422,7 +448,7 @@ function pintarCharcoCon(ctx, s, vis, estilo) {
       ctx.lineWidth = c.w * (frente ? 0.2 : 0.14); ctx.strokeStyle = K.clor; ctx.globalAlpha = frente ? 1 : 0.38; ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    if (s > 1) {
+    if (s > 0.55) {
       ctx.beginPath();
       for (let k = 0.5; k < c.vueltas * 2; k++) { const [x, y, f] = punto(k / (c.vueltas * 2)); if (f) { ctx.moveTo(x + c.w * 0.07, y); ctx.arc(x, y, c.w * 0.07, 0, PI2); } }
       ctx.fillStyle = K.pire; ctx.fill();
@@ -435,7 +461,7 @@ function pintarCharcoCon(ctx, s, vis, estilo) {
     ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.giro);
     const p = new Path2D(); contornoParamecio(p, c);
     ctx.fillStyle = K.cuerpo; ctx.fill(p);
-    if (s > 1) {                                     // cilios: pelitos cortos por toda la orilla
+    if (s > 0.55) {                                     // cilios: pelitos cortos por toda la orilla
       ctx.beginPath();
       for (let k = 0; k < 90; k++) {
         const u = -0.98 + (k % 45) / 45 * 1.96, lado = k < 45 ? -1 : 1, w = Math.pow(Math.max(0, 1 - u * u), 0.55) * c.A / 2 * (1 - 0.18 * u);
@@ -453,7 +479,7 @@ function pintarCharcoCon(ctx, s, vis, estilo) {
       ctx.lineWidth = Math.max(1, 0.9 / s); ctx.strokeStyle = K.surco; ctx.stroke();
       for (const u of [-0.3, 0.3]) {                 // vacuolas contráctiles con sus canales en estrella
         const x = u * L, y = -A * 0.18, R = A * 0.09;
-        if (s > 1) { ctx.beginPath(); for (let k = 0; k < 7; k++) { const a = (k / 7) * PI2; ctx.moveTo(x + Math.cos(a) * R, y + Math.sin(a) * R); ctx.lineTo(x + Math.cos(a) * R * 2.6, y + Math.sin(a) * R * 2.6); } ctx.lineWidth = Math.max(0.6, 0.6 / s); ctx.strokeStyle = K.vcB; ctx.stroke(); }
+        if (s > 0.55) { ctx.beginPath(); for (let k = 0; k < 7; k++) { const a = (k / 7) * PI2; ctx.moveTo(x + Math.cos(a) * R, y + Math.sin(a) * R); ctx.lineTo(x + Math.cos(a) * R * 2.6, y + Math.sin(a) * R * 2.6); } ctx.lineWidth = Math.max(0.6, 0.6 / s); ctx.strokeStyle = K.vcB; ctx.stroke(); }
         ctx.beginPath(); ctx.arc(x, y, R, 0, PI2); ctx.fillStyle = K.vc; ctx.fill(); ctx.lineWidth = Math.max(0.6, 0.6 / s); ctx.strokeStyle = K.vcB; ctx.stroke();
       }
     }

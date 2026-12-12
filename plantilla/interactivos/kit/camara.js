@@ -11,7 +11,13 @@
 //   activo(): la cámara es del alumno (vista normal, sin viaje) · libre(ev): bajo el dedo no hay nada que se use,
 //   marco: true → el instrumento se encuadra en la franja libre del lienzo (sin la barra, las vistas, la tarjeta de
 //     Guíame ni los botones encima; estándar §12), como ya hacía el microscopio · cambio(): pedir otro cuadro })
-// → { limites() (al cambiar de tamaño), revisar(t) (cada cuadro), sinMarco(), dentro(), pegada(), rescates }
+// → { limites() (al cambiar de tamaño), revisar(t) (cada cuadro), sinMarco(), dentro(), pegada(), rescates,
+//     verTodo({ objetos, dir, margen, evitar }) → { p, t, d }: la pose de «Ver todo» en la que TODAS las piezas caben en
+//       la franja libre (12 dic: en la prensa el émbolo grande salía por arriba y el soporte se cortaba a la derecha).
+//       objetos: por defecto mallas(); dir: desde dónde se mira (por defecto, desde donde está la cámara);
+//       evitar: selectores de más que no deben tapar (p. ej. ["#alternativos"]). La página la usa en su «Ver todo»:
+//         volver: () => viajar(CAM.verTodo({ dir: [1, 0.9, 1] }))
+//     cortadas({ objetos, evitar }) → nombres de las piezas cortadas por la orilla o tapadas por un panel (pruebas) }
 import * as THREE from "three";
 
 const DIRS = [new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0.35, 0).normalize(), new THREE.Vector3(-0.3, 0.4, 1).normalize()];
@@ -154,8 +160,75 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     ultimo = libre(ev) ? { x: ev.clientX, y: ev.clientY, t } : null;
   });
 
+  // ---- «Ver todo» encuadra todo: las 8 esquinas de la caja de cada pieza, dentro de la franja libre
+  const cam2 = new THREE.PerspectiveCamera(), esq = new THREE.Vector3(), cj = new THREE.Box3();
+  function franjaCon(evitar = []) {
+    const r = lienzo.getBoundingClientRect(), f = medirMarco() || { a: 0, b: r.height };
+    for (const sel of evitar) for (const el of document.querySelectorAll(sel)) {
+      if (el.hidden || el.closest("[hidden]")) continue;
+      const q = el.getBoundingClientRect(); if (!q.width || !q.height || q.bottom <= r.top || q.top >= r.bottom) continue;
+      if ((q.top + q.bottom) / 2 < r.top + r.height / 2) f.a = Math.max(f.a, q.bottom - r.top + 6); else f.b = Math.min(f.b, q.top - r.top - 6);
+    }
+    return f.b - f.a < r.height * 0.3 ? { a: 0, b: r.height } : f;
+  }
+  const esquinasDe = (objetos) => {
+    const out = [];
+    for (const o of objetos) { if (!o) continue; cj.setFromObject(o); if (cj.isEmpty()) continue;
+      for (let i = 0; i < 8; i++) out.push(new THREE.Vector3(i & 1 ? cj.max.x : cj.min.x, i & 2 ? cj.max.y : cj.min.y, i & 4 ? cj.max.z : cj.min.z)); }
+    return out;
+  };
+  function verTodo({ objetos = mallas(), dir = null, margen = 0.92, evitar = [] } = {}) {
+    const es = esquinasDe(objetos); if (!es.length) return null;
+    const todo = new THREE.Box3().setFromPoints(es), t = todo.getCenter(new THREE.Vector3());
+    const u = dir ? new THREE.Vector3(...dir).normalize() : camara.position.clone().sub(controles.target).normalize();
+    const W = lienzo.clientWidth, H = lienzo.clientHeight, f = franjaCon(evitar), hf = Math.max(1, f.b - f.a);
+    cam2.fov = camara.fov; cam2.aspect = W / hf; cam2.near = 0.005; cam2.far = 50; cam2.updateProjectionMatrix();
+    // el centro de lo que se ve no siempre es el centro de la caja (perspectiva): se corrige el punto que se mira
+    const pose = (c) => {
+      const cabe = (d) => { cam2.position.copy(c).addScaledVector(u, d); cam2.lookAt(c); cam2.updateMatrixWorld();
+        return es.every((e) => { esq.copy(e).project(cam2); return esq.z < 1 && Math.abs(esq.x) <= margen && Math.abs(esq.y) <= margen; }); };
+      let a = 0.02, b = 20;
+      for (let k = 0; k < 36; k++) { const m = (a + b) / 2; if (cabe(m)) b = m; else a = m; }
+      cabe(b);
+      return b;
+    };
+    let c = t.clone(), d = pose(c);
+    for (let k = 0; k < 4; k++) {                         // centrar la silueta en la franja y volver a medir
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const e of es) { esq.copy(e).project(cam2); x0 = Math.min(x0, esq.x); x1 = Math.max(x1, esq.x); y0 = Math.min(y0, esq.y); y1 = Math.max(y1, esq.y); }
+      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+      if (Math.abs(mx) < 0.01 && Math.abs(my) < 0.01) break;
+      const alto = 2 * Math.tan(THREE.MathUtils.degToRad(cam2.fov) / 2) * d;
+      const der = new THREE.Vector3().setFromMatrixColumn(cam2.matrixWorld, 0), arr = new THREE.Vector3().setFromMatrixColumn(cam2.matrixWorld, 1);
+      c.addScaledVector(der, mx * alto * cam2.aspect / 2).addScaledVector(arr, my * alto / 2);
+      d = pose(c);
+    }
+    // sin el marco del kit, la cámara usa todo el lienzo: el punto que se mira se corre para que la silueta caiga en la franja
+    if (!marco && (f.a > 0.5 || f.b < H - 0.5)) {
+      const k = hf / H; d = d / k;                         // la franja es una fracción del alto: más lejos en proporción
+      const arr = new THREE.Vector3().setFromMatrixColumn(cam2.matrixWorld, 1), alto = 2 * Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2) * d;
+      c.addScaledVector(arr, ((f.a + f.b) / 2 - H / 2) / H * alto);
+    }
+    if (d * 1.02 > controles.maxDistance) controles.maxDistance = d * 1.05;
+    return { p: c.clone().addScaledVector(u, d), t: c, d };
+  }
+  // piezas cortadas por la orilla del lienzo o tapadas por un panel, con la cámara como está (pruebas)
+  function cortadas({ objetos = mallas(), evitar = [], holgura = 2 } = {}) {
+    const r = lienzo.getBoundingClientRect(), f = franjaCon(evitar), mal = [];
+    camara.updateMatrixWorld();
+    for (const o of objetos) {
+      if (!o) continue;
+      for (const e of esquinasDe([o])) {
+        esq.copy(e).project(camara);
+        const x = (esq.x + 1) / 2 * r.width, y = (1 - esq.y) / 2 * r.height;
+        if (esq.z > 1 || x < -holgura || x > r.width + holgura || y < f.a - holgura || y > f.b + holgura) { mal.push(o.name || "(sin nombre)"); break; }
+      }
+    }
+    return mal;
+  }
+
   limites();
-  return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b }), medirMarco });
+  return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b }), medirMarco, verTodo, cortadas });
 }
 
 // la inercia del dedo (OrbitControls con amortiguación) sigue empujando la cámara después de un viaje o de «Ver todo»:
