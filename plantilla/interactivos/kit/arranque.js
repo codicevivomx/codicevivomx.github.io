@@ -103,6 +103,42 @@
   };
   if (P && !P.roundRect) P.roundRect = redondo;
   if (window.Path2D && !window.Path2D.prototype.roundRect) window.Path2D.prototype.roundRect = redondo;
+  // ---- portada sin estorbos en el cel (12 dic, el cel de Gato: en la prensa había tanto texto que «Empezar» apenas se
+  // alcanzaba). En pantallas de menos de 600 px: queda arriba el título y el primer párrafo (la pregunta), luego
+  // «Empezar», y el resto del texto va plegado en «Leer más» debajo del botón. Si aun así el botón no cabe entero, la
+  // imagen se achica lo necesario. «Empezar» se ve completo sin desplazar desde 360 × 640.
+  function portadaSinEstorbos() {
+    var t = document.querySelector(".portada-texto"), b = el("empezar"), img = document.querySelector(".portada img");
+    if (!t || !b || b.parentNode !== t) return;
+    var mas = t.querySelector(".portada-mas");
+    if (window.innerWidth >= 600) {                          // tableta, compu, pizarra: todo a la vista, como siempre
+      if (mas) { while (mas.children.length > 1) t.insertBefore(mas.children[1], b); mas.parentNode.removeChild(mas); }
+      if (img) img.style.maxHeight = "";
+      return;
+    }
+    if (!mas) {
+      var primero = t.querySelector("p.pregunta") || t.querySelector("p:not(.sobre):not(.aviso-archivo)"), sobra = [], i, h;
+      for (i = 0; i < t.children.length; i++) {
+        h = t.children[i];
+        if (h === b || h === primero || h.tagName === "H1" || /\bsobre\b|tema-sel|aviso-archivo/.test(h.className)) continue;
+        if (h.tagName === "P" || h.tagName === "DETAILS" || h.tagName === "UL" || h.tagName === "OL") sobra.push(h);
+      }
+      if (sobra.length) {
+        mas = document.createElement("details"); mas.className = "portada-mas";
+        var s = document.createElement("summary"); s.textContent = "Leer más"; mas.appendChild(s);
+        for (i = 0; i < sobra.length; i++) mas.appendChild(sobra[i]);
+        if (b.nextSibling) t.insertBefore(mas, b.nextSibling); else t.appendChild(mas);
+      }
+    }
+    if (!img) return;
+    img.style.maxHeight = "";
+    var falta = b.getBoundingClientRect().bottom + 10 - window.innerHeight, alto = img.getBoundingClientRect().height;
+    if (falta > 0 && alto > 0) img.style.maxHeight = Math.max(96, Math.floor(alto - falta)) + "px";
+  }
+  window.__portada = portadaSinEstorbos;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", portadaSinEstorbos); else portadaSinEstorbos();
+  window.addEventListener("load", portadaSinEstorbos);
+  window.addEventListener("resize", portadaSinEstorbos);
   if (!Array.prototype.at) {                                  // Array.at (Chrome 92, Safari 15.4)
     Object.defineProperty(Array.prototype, "at", { configurable: true, writable: true, value: function (i) { i = Math.trunc(i) || 0; if (i < 0) i += this.length; return this[i]; } });
   }

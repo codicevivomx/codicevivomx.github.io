@@ -752,6 +752,25 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
 @media (min-width: 1600px) { .o-vertodo { min-height: 52px; padding: 0 18px; font-size: 18px; } }
 /* 11 dic (cel de Gato): en el cel el 3D chico bajo el ocular crece sin tapar el campo: el campo baja un poco (de 88 a 82 %
    del ancho) y se juntan los espacios entre el campo, la fila de botones, la guía y «Volver» */
+/* 12 dic (el cel de Gato): portada sin estorbos. En el cel «Empezar» se ve completo sin desplazar (desde 360 × 640): la
+   imagen ocupa menos, el texto largo va plegado en «Leer más» debajo del botón (lo arma kit/arranque.js) y, si algo
+   no cabe, la portada se desplaza en lugar de cortarse */
+@media (max-width: 599px) {
+  .portada { justify-content: flex-start; overflow-y: auto; overscroll-behavior: contain; gap: 10px; padding-top: calc(var(--arriba) + 4px); }
+  .portada img { flex: none; max-height: 40vh; }
+  .portada-texto { gap: 10px; }
+  .portada h1 { font-size: 30px; }
+  .portada p { font-size: 16px; line-height: 1.4; }
+  .portada .boton { margin-top: 2px; }
+}
+.portada-mas { width: 100%; text-align: left; }
+.portada-mas > summary { display: inline-block; list-style: none; cursor: pointer; padding: 10px 14px; margin: 0 auto; border-radius: 999px; border: 1px solid var(--linea);
+  background: var(--papel); color: var(--tinta-2); font-size: 14px; font-weight: 600; }
+.portada-mas > summary::-webkit-details-marker { display: none; }
+.portada-mas > summary::after { content: " ▾"; }
+.portada-mas[open] > summary::after { content: " ▴"; }
+.portada-mas { display: grid; justify-items: center; gap: 10px; }
+.portada-mas > :not(summary) { margin-top: 10px; text-align: left; }
 @media (max-width: 599px) and (max-aspect-ratio: 1/1) {
   .o-zona-campo { gap: 6px; padding-bottom: 4px; }
   .campo { width: min(82vw, calc(56vh - 76px)); }
