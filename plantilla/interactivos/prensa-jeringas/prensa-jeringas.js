@@ -1069,7 +1069,10 @@ function zonaLibre() {
     if (b.height && b.bottom < r.top + r.height * 0.6) arriba = Math.max(arriba, b.bottom - r.top + 8);
   }
   const zc = document.querySelector(".zona-conocer").getBoundingClientRect();
-  const abajo = zc.left > r.left + r.width / 2 || zc.height === 0 ? r.height : Math.min(r.height, zc.top - r.top - 8);
+  let abajo = zc.left > r.left + r.width / 2 || zc.height === 0 ? r.height : Math.min(r.height, zc.top - r.top - 8);
+  // «Controles alternativos» se roba el toque de lo que quede pegado arriba de él (el navegador ajusta el dedo al botón)
+  const alt = $("alternativos").querySelector("summary").getBoundingClientRect();
+  if (alt.height && alt.top > r.top + r.height * 0.5) abajo = Math.min(abajo, alt.top - r.top - 12);
   return { r, arriba: arriba > r.height * 0.6 ? 0 : arriba, abajo: Math.max(abajo, arriba + 60) };
 }
 
@@ -1106,9 +1109,13 @@ function bajoElDedo(ev) {
   // la punta de la manguera y los apoyos de los émbolos ganan si están a menos de 2 cm del primer impacto (son chicos)
   const primero = hs[0].distance;
   const pref = ["punta", "embolo_chico", "embolo_salida", "carga", "plato", "cilindro"];
-  for (const c of pref) { const h = hs.find((x) => controlDe(x.object) === c && x.distance - primero < 0.02); if (h) return { control: c, punto: h.point, objeto: h.object }; }
+  const alFrente = controlDe(hs[0].object);   // si el dedo cae justo en la manguera, su punta (detrás) no le gana: así se puede doblar
+  for (const c of pref) { if (c === "punta" && alFrente === "manguera") continue; const h = hs.find((x) => controlDe(x.object) === c && x.distance - primero < 0.02); if (h) return { control: c, punto: h.point, objeto: h.object }; }
   for (const h of hs) { const c = controlDe(h.object); if (c && c.startsWith("embolo_suelto_")) return { control: c, punto: h.point, objeto: h.object }; }
-  const chico = cercanoEnPantalla(ev, CHICOS);     // lo chico gana aunque el dedo caiga a un lado (yema de 28 px de radio)
+  // lo chico gana aunque el dedo caiga a un lado (yema de 28 px de radio); si el dedo cae justo en la manguera, solo si lo
+  // chico está pegado (12 px): la manguera también se agarra para doblarla
+  const directo = hs.map((h) => controlDe(h.object)).find(Boolean);
+  const chico = cercanoEnPantalla(ev, CHICOS, directo === "manguera" ? 12 : 28);
   if (chico) return chico;
   for (const h of hs) { const c = controlDe(h.object); if (c) return { control: c, punto: h.point, objeto: h.object }; }
   return cercanoEnPantalla(ev, GRANDES);

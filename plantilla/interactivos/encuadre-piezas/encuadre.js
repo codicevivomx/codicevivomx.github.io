@@ -16,7 +16,7 @@ export function crearEncuadre({ camara, mallas, zonaLibre, margen = 10 }) {
     camara.position.copy(pose.p); camara.lookAt(pose.t); camara.updateMatrixWorld();
     const z = zonaLibre(), W = z.r.width, H = z.r.height, v = camara.view?.enabled ? camara.view : null;
     const x0 = margen, x1 = W - margen;
-    const y0 = (v ? -v.offsetY : z.arriba) + 8, y1 = (v ? -v.offsetY + v.fullHeight : Math.min(z.abajo, H) - 70) - 22;
+    const y0 = (v ? -v.offsetY : z.arriba) + 8, y1 = Math.min(z.abajo, v ? -v.offsetY + v.fullHeight : H - 70) - 22;
     let ok = true;
     for (const e of esq) { const q = e.clone().project(camara), x = (q.x + 1) / 2 * W, y = (1 - q.y) / 2 * H; if (q.z > 1 || x < x0 || x > x1 || y < y0 || y > y1) { ok = false; break; } }
     camara.position.copy(p0); camara.quaternion.copy(q0); camara.updateMatrixWorld();

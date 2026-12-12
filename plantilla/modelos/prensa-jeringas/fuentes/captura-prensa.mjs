@@ -222,8 +222,9 @@ if (va("errores")) {
   anota("empujar de golpe: la pesa brinca y cae; se cuenta", (await errores("de_golpe")) === 1 && (await E("carga_en")) === "mesa");
   // doblada
   await limpio(LISTO); await vista("completa");
-  { const p = await P("manguera"); if (p) await arrastrar(p.x, p.y, 40, 0, 8); await quieto(); }
-  anota("arrastrar la manguera de lado la dobla: el agua no pasa; se cuenta", (await E("manguera")) === "doblada" && (await errores("manguera_doblada")) === 1);
+  let pm = null, bm = null;
+  { const p = pm = await P("manguera"); if (p) { bm = await evalua(`__prensa.bajo(${p.x}, ${p.y})?.control ?? null`); await arrastrar(p.x, p.y, 40, 0, 8); } await quieto(); }
+  anota("arrastrar la manguera de lado la dobla: el agua no pasa; se cuenta", (await E("manguera")) === "doblada" && (await errores("manguera_doblada")) === 1, { pm, bm, manguera: await E("manguera") });
   await foto("cel-error-doblada.png");
   { const p = await P("manguera"); if (p) await arrastrar(p.x, p.y, -40, 0, 8); await quieto(); }
   anota("y otra vez de lado la endereza", (await E("manguera")) === "bien");
@@ -340,7 +341,7 @@ async function guiaCompleta0(ancho, alto) {
   await paso("secar"); await arrastrarDe("trapo", "jeringas", 20);
   // el émbolo se detiene en el tope: sale con un segundo jalón que empieza ahí (ya no se zafa sin querer)
   await paso("sacar_chico"); await deslizar("embolo_chico", 9, 40, 40); await deslizar("embolo_chico", 12, 40, 40);
-  await paso("sacar_salida_embolo"); await deslizar("embolo_salida", 70, 40, 40); await deslizar("embolo_salida", 70, 40, 40);
+  await paso("sacar_salida_embolo"); await deslizar("embolo_salida", 70, 40, 40); await deslizar("embolo_salida", 80, 40, 40);   // la de 50 mL sale pasando 75.3
   await quieto(); await hastaQue(async () => (await T("guiasListas()")) > listas0, 4000);
   const g = await T("guia()");
   anota(`${ancho}: Guíame completa con toques reales y respuestas escritas (40 pasos, sin errores)`, (await T("guiasListas()")) === listas0 + 1 && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores });
