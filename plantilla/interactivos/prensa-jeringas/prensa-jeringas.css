@@ -68,3 +68,9 @@
 .de-cerca .pista { display: none; }
 /* cel: las opciones y los aparatos usan también el ancho que el kit deja a los botones – y × (como su barra de progreso) */
 @media (max-width: 599px) { #paso-acciones { width: calc(100% + 76px); } }
+
+/* 11 dic (Gato, en su cel): el aviso tapaba la barra de estado. En celular sale abajo, sobre los botones, como un aviso
+   pasajero: arriba quedan a la vista el estado, las vistas y la tarjeta de Guíame */
+@media (max-width: 599px) {
+  .prensa .escena .aviso { top: auto; bottom: 142px; left: 12px; right: 12px; }
+}

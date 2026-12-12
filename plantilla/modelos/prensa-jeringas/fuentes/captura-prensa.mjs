@@ -338,8 +338,9 @@ async function guiaCompleta0(ancho, alto) {
   await paso("sacar_salida"); await arrastrarDe("salida", "vaso", 20);
   await paso("vaciar_salida"); await deslizar("embolo_salida", 0, 30, 40);
   await paso("secar"); await arrastrarDe("trapo", "jeringas", 20);
-  await paso("sacar_chico"); await deslizar("embolo_chico", 9, 40, 40);
-  await paso("sacar_salida_embolo"); await deslizar("embolo_salida", 70, 40, 40);
+  // el émbolo se detiene en el tope: sale con un segundo jalón que empieza ahí (ya no se zafa sin querer)
+  await paso("sacar_chico"); await deslizar("embolo_chico", 9, 40, 40); await deslizar("embolo_chico", 12, 40, 40);
+  await paso("sacar_salida_embolo"); await deslizar("embolo_salida", 70, 40, 40); await deslizar("embolo_salida", 70, 40, 40);
   await quieto(); await hastaQue(async () => (await T("guiasListas()")) > listas0, 4000);
   const g = await T("guia()");
   anota(`${ancho}: Guíame completa con toques reales y respuestas escritas (40 pasos, sin errores)`, (await T("guiasListas()")) === listas0 + 1 && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores });
