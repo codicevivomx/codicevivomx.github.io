@@ -9,6 +9,7 @@
 // HTML que espera (ids): `pasos` (la caja), `paso-num`, `paso-texto`, `paso-acciones`, `pasos-lista` (un <li> por paso),
 // y en cel `pasos-barra-txt`, `pasos-relleno`, `pasos-pastilla`.
 import { campoRespuesta } from "./respuesta.js";
+import "./paneles.js";                             // un panel a la vez en el cel (se instala solo)
 
 const $ = (id) => document.getElementById(id);
 export const textoDe = (p, s) => (typeof p?.texto === "function" ? p.texto(s) : p?.texto ?? "");
