@@ -233,6 +233,44 @@
         "Si el dinamómetro de la escuela es de 5 N y si su raya de 500 g coincide con 5 N o con 4.9 N.",
         "Que cubra «Unidades y medidas» (newton, kilogramo, conversiones) es propuesta nuestra."
       ] },
+    "prensa-hidraulica": { "duracion": "25 min, antes de la práctica en el laboratorio.",
+      "niveles": { "secundaria": 5, "prepa": 6, "examen": 7 },
+      "usos": [
+        { "modo": "Proyector", "texto": "El maestro llena la jeringa sin aire en el proyector y el grupo predice cuál émbolo recorre más." },
+        { "modo": "Celular en parejas", "texto": "Uno empuja y lee los sellos; el otro anota los recorridos y vigila los errores. Cambian a la mitad." }
+      ],
+      "actividad": [
+        "(3 min) Pregunta inicial: con un dedo empujas una jeringa chica y la grande levanta una pesa; ¿de dónde sale la fuerza?",
+        "(6 min) En el proyector, «Guíame» hasta empujar despacio: llenar sin aire, conectar hasta el tope y centrar la pesa.",
+        "(8 min) En parejas: leer cuánto baja el chico y cuánto sube el grande, y repetir con la jeringa de 50 mL.",
+        "(5 min) En el proyector: colgar el cilindro, pesarlo en el aire y en el agua; la diferencia es el empuje.",
+        "(3 min) Cierre: ¿qué es igual en las dos jeringas? ¿Cuándo es Pascal y cuándo Arquímedes?"
+      ],
+      "laboratorio": [
+        "Armar la prensa real con dos jeringas sin aguja, manguera y agua con colorante, con el trapo a la mano.",
+        "Vigilar: aire en la jeringa, manguera floja o doblada y empujar de golpe.",
+        "Medir los dos recorridos con la regla y comparar con lo que dio la pantalla."
+      ],
+      "preguntas": [
+        "Al empujar, ¿qué es igual en las dos jeringas: la fuerza o la presión?",
+        "¿Por qué el émbolo grande sube menos de lo que baja el chico?",
+        "¿Por qué el cilindro pesa menos dentro del agua?"
+      ],
+      "evidencia": [
+        "La tabla: cuánto bajó el chico y cuánto subió el grande, con cada jeringa.",
+        "La pantalla «Resumen de la sesión» de la pareja, sin nombre."
+      ],
+      "logros": [
+        "Explicar que la presión llega igual a los dos émbolos.",
+        "Relacionar el área del émbolo con la fuerza y el recorrido.",
+        "Medir el empuje como la diferencia entre dos pesos.",
+        "Decir cuándo se usa Pascal y cuándo Arquímedes."
+      ],
+      "revisar": [
+        "Jeringas, colorante y tiempos: propuestas nuestras; medirlos.",
+        "Guía de 40 pasos: lo que no se termine, en el proyector.",
+        "Que atienda los procesos 1 y 2 es propuesta nuestra."
+      ] },
     "balanza": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": { "secundaria": 6, "prepa": 7, "examen": 9 },
       "usos": [

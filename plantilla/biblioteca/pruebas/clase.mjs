@@ -19,7 +19,7 @@ const contenidosDe = (id) => cur.materias.flatMap((m) => m.contenidos.filter((c)
 
 // ---------- 1. Los datos ----------
 console.log("datos");
-revisa(Object.keys(cla.fichas).join() === listos.map((p) => p.id).join() && listos.length === 11,
+revisa(Object.keys(cla.fichas).join() === listos.map((p) => p.id).join() && listos.length === 12,
   `una ficha por instrumento listo del catálogo, en su orden (${listos.map((p) => p.id).join(", ")})`);
 { const lleno = (t) => typeof t === "string" && t.trim().length > 8 && /[.?»]$/.test(t.trim());
   const base = Object.keys(Object.values(borr.fichas)[0]);
