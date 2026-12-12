@@ -8,6 +8,7 @@
 // Revisa: arranque sin errores, toques reales en el 3D (colgar, leer de cerca, la tuerca, jalar, al platillo, las pesitas
 // y la lupa), cada error con su consecuencia y su conteo, Guíame completa con toques y respuestas escritas (prueba del
 // alumno nuevo: flecha y contorno visibles, nada cortado), Conocer, Ponte a prueba, los dos retos y la evidencia.
+import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";
