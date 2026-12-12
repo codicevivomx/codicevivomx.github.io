@@ -405,6 +405,71 @@ grosor por vértice); y en una tercera, los grabados planos.
   `contornosChicos()` ya entienden las juntas.
 - **Para comparar:** `?juntar=0` en el enlace lo apaga.
 
+## 17. Pulido en celular: toques, paneles, etiquetas, encuadre, portada y sonidos (regla de Gato, 11 dic)
+
+Regla: **cada instrumento se usa libre, como en el laboratorio, sin depender del Guíame; cada acción se hace a mano
+y cómoda en un cel de 360 px.** Todo lo de esta sección salió del cel de Gato. Prueba del kit: `pulido.html`
+(dentro de `probar-kit.mjs`, a 360 × 640).
+
+### 17.1 Toques (`kit/toques.js`)
+
+- **Quién gana cuando hay varias piezas bajo el dedo:** primero la del paso actual, luego la más chica en pantalla,
+  luego la más cercana al dedo. Una pieza tocada de verdad le gana a una zona de toque.
+- **Zona mínima de 40 px** (`MIN_PX`) para las piezas chicas: si la pieza mide menos de 40 px en pantalla, se agarra
+  hasta a 20 px de su centro. La zona nunca le quita el toque a una vecina que el dedo sí tocó.
+- **Ninguna pieza queda irrecuperable:** una pieza tapada por otra sigue siendo agarrable (cuenta como zona), y la
+  que se cae, se suelta lejos o sale de la vista regresa sola a un lugar visible de la mesa.
+- **Cómo se usa:**
+  - `elegirToque({ camara, lienzo, x, y, piezas, tapan, paso })` → la pieza que se agarra (o `null`). `piezas` es
+    una lista de `{ id, objeto }`; `tapan`, las mallas que no se agarran pero estorban (el cuerpo, la mesa).
+  - Si la página ya tiene su propio rayo: arma la lista de candidatos y pásala por `ordenarToques(candidatos, paso)`
+    (así lo hacen el microscopio en `controlEn` y el estereoscópico en `nodoEn`).
+  - `crearRescate({ piezas, limites, camara, lienzo, ocupada, alRescatar })`: revisa cada 0.4 s; la pieza
+    que lleva 1.5 s fuera de `limites` o de la pantalla (con «Ver todo» puesto) vuelve a su lugar de inicio.
+    `ocupada(id)` regresa `true` mientras el alumno la trae en la mano o va en una animación.
+- **Prohibido:** piezas que se sueltan y quedan detrás de otra sin zona de toque, y zonas invisibles que tapan a
+  una vecina.
+
+### 17.2 Un panel a la vez (`kit/paneles.js`, se instala solo)
+
+- En pantallas de menos de 600 px: abrir o agrandar la tarjeta del Guíame sale de «Conocer»; entrar a «Conocer» o
+  abrir una ficha deja la tarjeta del Guíame minimizada. Nunca hay dos paneles abiertos y la escena siempre se ve.
+- Los avisos (`.aviso`) se acomodan solos en el primer hueco que no tapa botones ni la barra de estado.
+- No hay que llamar nada: entra con `kit/guiame.js` o `kit/resaltado.js`. `?paneles=no` lo apaga para comparar.
+
+### 17.3 Etiquetas que no se enciman (`kit/acomodo.js`, `kit/etiquetas.js`, `kit/rotulos-auto.js`)
+
+- Las etiquetas de `#rotulos .rotulo` se acomodan solas (entra con `guiame.js` o `resaltado.js`): si dos chocan,
+  una baja de renglón; si aun así chocan, solo se ve la de la pieza tocada (4 s) o la del paso. Para marcar la del
+  paso o la elegida, ponle la clase `del-paso` o `elegida`. `?rotulos=no` lo apaga.
+- Para piezas nuevas: `crearEtiquetas({ contenedor, camara, lienzo })` con `poner(id, texto, objeto)` y
+  `colocar({ tocada, paso })` en cada cuadro. `acomodar(cajas, opciones)` es la cuenta pura (sin DOM).
+
+### 17.4 «Ver todo» encuadra todo (`kit/camara.js`)
+
+- `CAM.verTodo({ objetos, dir, margen, evitar })` pone la cámara donde **todas** las piezas caben en la banda libre
+  de la pantalla; `evitar` es la lista de elementos que tapan (la tarjeta, «Controles alternativos», la barra).
+- `CAM.cortadas({ objetos, evitar })` regresa las piezas cortadas por el borde o tapadas: úsala en la suite
+  (debe regresar una lista vacía a 360 × 640).
+- No es automático: cada página lo llama en su botón «Ver todo» con las piezas que tiene en la mesa.
+
+### 17.5 Portada sin estorbos (`kit/arranque.js`, `kit/demo.css`)
+
+- A 360 × 640, «Empezar» se ve entero sin deslizar. El kit deja el título y el primer párrafo, sube el botón y
+  guarda el resto del texto en «Leer más»; si aun así no cabe, encoge la imagen. No hay que tocar la página.
+- Al escribir una portada: el primer párrafo es el que se ve; que diga lo esencial en dos renglones.
+
+### 17.6 Cada objeto, su sonido (`kit/sonido.js`, `kit/sonidos/catalogo.json`)
+
+- Ningún objeto recicla el sonido de otro. Cada pieza declara los suyos y los toca por nombre:
+  `declararSonidos("microscopio", { macro: { archivo: "tornillo-macro", respaldo: "trinquete" }, … })` y
+  `sonarObjeto("microscopio/macro", fuerza)`.
+- El catálogo (`kit/sonidos/catalogo.json`) dice qué archivo es de qué objeto. Sonidos reales CC0, suaves y cortos
+  (≤ 1.5 s, ≤ 40 KB), con su crédito en `kit/sonidos/creditos.json` (título, autor, enlace).
+- Revisión: `node plantilla/modelos/kit-instrumentos/fuentes/revisar-sonidos.mjs`. Falla si dos objetos comparten
+  archivo, si falta el archivo o su crédito, o si la página declara algo distinto del catálogo. Las piezas que aún
+  usan los genéricos (`sonar.revolver()`, `sonar.trinquete()`…) salen como «pendientes»; con `--estricto`, fallan.
+
 ## Laminilla nueva (microscopio; el mismo patrón sirve para cualquier catálogo de muestras)
 
 Una laminilla = **una entrada en `MUESTRAS`** (`celulas.js`: cómo se dibuja) **+ un módulo de datos**

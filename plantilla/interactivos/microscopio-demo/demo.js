@@ -9,6 +9,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
 import { crearDedos, foto } from "../kit/dedos.js";
+import { ordenarToques, pxPorMetro, aPantalla, MIN_PX } from "../kit/toques.js";
 import { crearCalidad, limitarTexturas, detalleLejano, contornosChicos } from "../kit/calidad.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto, ponerPlanos, versionPlanos, cargarDibujo } from "./celulas.js";
@@ -302,7 +303,7 @@ function prepararModelo(raiz) {
     for (const [x, y, z, r, h] of c.zonas) {
       const z_ = new THREE.Mesh(h ? new THREE.CylinderGeometry(r, r, h, 16) : new THREE.SphereGeometry(r, 12, 8), invisible);
       z_.position.set(x, y, z);
-      z_.userData.control = control;
+      z_.userData.control = control; z_.userData.radio = r;
       partes[c.nodo].add(z_);
       zonas.push(z_);
     }
@@ -1387,10 +1388,20 @@ function controlEn(ev) {
     const x = partes.micro_laminilla.worldToLocal(m.point.clone()).x;
     return Math.abs(x) < LAM_CENTRO ? "huella" : "laminilla";
   }
-  if (p && p !== "micro_laminilla" && CONTROL_DE_NODO[p]) return CONTROL_DE_NODO[p];
-  if (p && p.startsWith("micro_objetivo")) return "revolver";
-  const h = ray.intersectObjects(zonas, false).find((x) => x.object.userData.control !== "laminilla" || laminillaMovible());
-  return h ? h.object.userData.control : null;
+  // 12 dic (kit/toques.js): donde hay varias gana la del paso, luego la que se toca de verdad, la más chica y la más
+  // cercana; y todo control chico tiene al menos 40 px de zona en pantalla (sin quitarle el dedo a una vecina tocada)
+  const el = renderer.domElement, cands = [], vz = new THREE.Vector3();
+  const directo = p && p !== "micro_laminilla" && CONTROL_DE_NODO[p] ? CONTROL_DE_NODO[p] : p && p.startsWith("micro_objetivo") ? "revolver" : null;
+  if (directo) cands.push({ id: directo, directo: true, tamPx: 0, dist: m.distance });
+  const tocadas = new Set(ray.intersectObjects(zonas, false).map((x) => x.object));
+  for (const z of zonas) {
+    const c = z.userData.control;
+    if (c === directo || (c === "laminilla" && !laminillaMovible())) continue;
+    const q = aPantalla(camara, el, z.getWorldPosition(vz)); if (!q) continue;
+    const distPx = Math.hypot(ev.clientX - q.x, ev.clientY - q.y);
+    if (tocadas.has(z) || (!directo && z.userData.radio * pxPorMetro(camara, el, vz) < MIN_PX / 2 && distPx <= MIN_PX / 2)) cands.push({ id: c, directo: false, distPx });
+  }
+  return ordenarToques(cands, GUIA.activa ? guiaActual.control : null)?.id ?? null;
 }
 function parteEn(ev) {
   rayo(ev);

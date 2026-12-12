@@ -32,6 +32,7 @@ instalarAvisos("estereoscopio");
 const bienvenida = (o) => import("../kit/bienvenida.js").then((m) => m.bienvenida(o)).catch((err) => reportar(err, "bienvenida"));
 
 const $ = (id) => document.getElementById(id);
+import { ordenarToques, pxPorMetro, aPantalla, MIN_PX } from "../kit/toques.js";
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 const suave = (k) => k * k * (3 - 2 * k);
 const CAPTURA = new URLSearchParams(location.search).get("captura");
@@ -181,7 +182,7 @@ function prepararModelo(raiz) {
     }
   }
   const invisible = new THREE.MeshBasicMaterial({ visible: false });
-  for (const [n, r] of ZONAS) { const z = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), invisible); z.userData.nodo = n; partes[n].add(z); zonas.push(z); }
+  for (const [n, r] of ZONAS) { const z = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), invisible); z.userData.nodo = n; z.userData.radio = r; partes[n].add(z); zonas.push(z); }
   for (const n of ["estereo_cabezal", "estereo_perilla_der", "estereo_perilla_izq", "estereo_selector", "estereo_tubo_der", "estereo_tubo_izq",
     "estereo_anillo_dioptrias", "estereo_platina", "estereo_pinza_der", "estereo_pinza_izq", "estereo_interruptor_arriba", "estereo_interruptor_abajo"])
     BASE[n] = { p: partes[n].position.clone(), q: partes[n].quaternion.clone() };
@@ -565,9 +566,20 @@ function nodoEn(ev) {
   const h = rc.intersectObjects(tocables, false)[0], n = h && nodoDe(h.object);
   // el anillo de dioptrías es delgado: el dedo que cae en el ocular izquierdo junto a él, lo agarra
   if (n && CONTROL_DE_NODO[n] === "tubos" && partes.estereo_anillo_dioptrias && cajaAnillo.setFromObject(partes.estereo_anillo_dioptrias).expandByScalar(0.006).containsPoint(h.point)) return "estereo_anillo_dioptrias";
-  if (n) return n;
-  const z = rc.intersectObjects(zonas, false)[0];
-  return z ? z.object.userData.nodo : null;
+  // 12 dic (kit/toques.js): donde hay varias gana la del paso, luego la que se toca de verdad y la zona de centro más
+  // cercano; toda pieza chica tiene al menos 40 px de zona en pantalla (sin quitarle el dedo a una vecina tocada)
+  const el = renderer.domElement, cands = [], vz = new THREE.Vector3(), x = ev.clientX, y = ev.clientY;
+  const esControl = n && CONTROL_DE_NODO[n];
+  if (esControl) cands.push({ id: n, directo: true, tamPx: 0, dist: h.distance });
+  const tocadas = new Set(rc.intersectObjects(zonas, false).map((q) => q.object));
+  for (const z of zonas) {
+    if (z.userData.nodo === n) continue;
+    const q = aPantalla(camara, el, z.getWorldPosition(vz)); if (!q) continue;
+    const distPx = Math.hypot(x - q.x, y - q.y);
+    if (tocadas.has(z) || (!esControl && z.userData.radio * pxPorMetro(camara, el, vz) < MIN_PX / 2 && distPx <= MIN_PX / 2)) cands.push({ id: z.userData.nodo, directo: false, distPx });
+  }
+  const paso = guiaActual?.control && GUIAME?.G.activa ? Object.keys(CONTROL_DE_NODO).filter((k) => CONTROL_DE_NODO[k] === guiaActual.control) : null;
+  return ordenarToques(cands, paso)?.id ?? n ?? null;
 }
 let gesto = null, DEDOS = null;
 // lo que mueve un gesto en una pieza: si un segundo dedo llega antes de 0.4 s, se regresa (era un pellizco, no la perilla)
