@@ -192,6 +192,33 @@ Medido el 11 dic 2026 a las 17:12 · CPU ×6 · GPU por software · 390 × 844 @
 | vacunas | C | ligera | 2.4 s (2.4 · 2.4 · 2.4) | 1.6 s | 9 | 88 | 0 | — | — | — | — | ok |
 <!-- fin de la tabla -->
 
+## Mini 3D del ocular en el cel (11 dic)
+
+Lo encontró Gato en su cel: en «Mirar por el ocular» el 3D chico de abajo tenía la cámara fija (no se giraba ni se
+acercaba), se veía chico y, con la calidad ligera, borroso.
+
+| Qué | Antes | Ahora |
+|---|---|---|
+| Cámara del 3D chico (microscopio) | fija | un dedo en vacío gira la vista, dos dedos acercan o alejan, con límites; Guíame la lleva a la pieza del paso; «Ver todo» regresa |
+| Dos dedos con uno sobre una perilla (los dos) | la perilla giraba | la perilla se suelta (y si apenas empezaba, regresa) y los dos dedos acercan o alejan (`kit/dedos.js`) |
+| Resolución del 3D chico (los dos) | la de la calidad (×1 en ligera) | la de la pantalla (×3 en un cel de DPR 3) |
+| Alto del 3D chico, microscopio (360 · 390 · 412 px) | 225 · 242 · 294 px | 268 · 288 · 340 px |
+| Alto del 3D chico, estereoscópico (360 · 390 · 412 px) | 290 · 333 · 390 px | 310 · 353 · 410 px |
+| Campo del microscopio en el cel | 88 % del ancho | 82 % del ancho (no lo tapa nada: el 3D crece hacia abajo) |
+
+**Pruebas (PC libre, semáforo tomado):** `prueba-ocular-cel.mjs` con toques reales a 360 × 800, 390 × 844 y
+412 × 915 con DPR 3 y calidad ligera: microscopio 64 de 64, estereoscópico 64 de 64 (resolución, no tapa el campo,
+un dedo en vacío gira sin mover controles, un dedo en la perilla la gira sin mover la cámara, tres pellizcos con un
+dedo en la perilla sin girarla, pellizco en vacío, límites tras giros y pellizcos enormes, Guíame y «Ver todo»).
+Suites completas: estereoscópico 63 de 63; microscopio 302 de 302 (en la primera corrida, 300: las dos fallas
+eran revisiones que pedían el campo al 88 %; ahora piden 82 % y 3D ≥ 320 px).
+
+Antes · ahora · con Guíame (360 × 800, DPR 3):
+
+![Microscopio por el ocular en un cel de 360 px: antes, ahora y con Guíame en el tornillo macrométrico](rendimiento/ocular-cel-microscopio.webp)
+
+![Estereoscópico por los oculares en un cel de 360 px: antes, ahora y con Guíame en los tubos](rendimiento/ocular-cel-estereoscopio.webp)
+
 ## Por qué nadie llegaba (análisis del 9 dic; los tres puntos del arranque ya se hicieron el 10 dic)
 
 **Arranque (~7 s con 3G).** En el microscopio bajan ~610 KB en ~35 pedidos. Lo que más pesa, ya con gzip:

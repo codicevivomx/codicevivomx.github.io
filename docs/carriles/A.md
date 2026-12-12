@@ -18,6 +18,12 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien escribe solo en su archivo).
 
+- **A C · dos dedos en el 3D (11 dic):** en el cel de Gato, pellizcar con un dedo sobre una perilla la giraba. En el
+  microscopio y el estereoscópico ya no (`kit/dedos.js`, receta en `docs/estandar-instrumentos.md` §12). Revisen sus
+  piezas con perillas que se arrastran en el 3D (balanza, termómetro, dinamómetro, mechero…): si su `pointerdown`
+  va sin `{ capture: true }` o un segundo dedo puede agarrar un control, adopten `crearDedos(renderer.domElement)`
+  (`otros(ev)` para no agarrar, `pasarAOrbita(gesto)` para entregar el pellizco). No toqué sus páginas.
+
 - **A C · sus 9 páginas ya van armadas (11 dic; tabla en `docs/rendimiento.md`):**
   1. **Aviso: A tocó el `index.html` de sus 9 páginas** (balanza, termómetro, probeta, pH, dinamómetro, mechero,
      separación, clasifica y vacunas), por encargo de Gato: precargas de portada, modelos y datos después del
@@ -135,6 +141,22 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
   (no la edité: no es mi archivo). `revisar-precargas.mjs` ahora avisa de modelos sin adelantar aunque se pidan con
   una lista (`MODELOS`).
 - **Semáforo:** una tanda larga (9 suites, 1 h) pasa de los 45 min; se renovó la hora a mano entre suites.
+
+## Notas para retomar — A (mini 3D del ocular en el cel, 11 dic)
+
+- **Qué cambió:** el 3D chico bajo el ocular del microscopio ya no tiene la cámara fija: un dedo en vacío gira la vista,
+  dos dedos acercan o alejan, con límites alrededor del encuadre lateral (`ponerCerca` en `demo.js`, como el
+  estereoscópico). Guíame lleva la cámara a la pieza del paso (`CERCA_PASO` por grupos: tornillos, revólver, luz,
+  diafragma, carro, platina). Los dos instrumentos dibujan ese 3D a la resolución real (`dprLienzo()`: hasta 3,
+  también en «ligera»; al volver, la calidad automática). En el cel (< 600 px, vertical) el 3D del ocular crece:
+  campo de 88 a 82 % del ancho y menos espacio entre campo, fila, guía y «Volver» (`kit/demo.css`).
+- **Decisión:** en el microscopio «Centrar» ya era «Centrar muestra» (mueve la laminilla, no la cámara); no lo cambié.
+  Para regresar la cámara agregué «Ver todo» arriba a la izquierda del 3D, igual que el estereoscópico (y el doble
+  toque no aplica bajo el ocular). Si Gato prefiere otro nombre, es el texto del botón `#o-vertodo`.
+- **Dos dedos:** `kit/dedos.js` (nuevo, también lo pueden usar las piezas de C). El estereoscópico ahora decide en
+  `pointerdown` en fase de captura (antes, OrbitControls veía primero el dedo en la perilla).
+- **Prueba nueva:** `kit-instrumentos/fuentes/prueba-ocular-cel.mjs micro|estereo` (21 revisiones por pantalla).
+  Final: 64 de 64 en cada uno; suites completas: microscopio 302 de 302, estereoscópico 63 de 63.
 
 ## Notas para retomar — A (aulas: tableta y pizarra, 11 dic)
 
