@@ -431,11 +431,11 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   await evalua("document.getElementById('o-revolver').click()"); await w(1800);
   const txtRev = await evalua("document.getElementById('o-revolver').textContent"), revAlt2 = await evalua("__demo.E.rev");
   res.push({ prueba: "el revólver no tiene botón en la fila ni en la barra; «Girar revólver» de alternativos sí lo gira", sinFila, txt: txtRev, revAlt, revAlt2, ok: sinFila && revAlt2 !== revAlt && /ahora \d+×/.test(txtRev) });
-  // el campo es el protagonista: ≈ 88 % del ancho, una sola fila debajo, todo dentro de la pantalla
+  // el campo es el protagonista: ≈ 82 % del ancho (11 dic: antes 88; el 3D de abajo creció), una sola fila debajo, todo dentro de la pantalla
   await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=1"); await w(600);
   const lay = JSON.parse(await evalua(`JSON.stringify((() => { const c = document.getElementById("campo").getBoundingClientRect(), bs = [...document.querySelectorAll(".o-fila > .o-btn:not([hidden]), .o-fila > details > summary")].map((b) => b.getBoundingClientRect());
     return { campo: Math.round(c.width), filas: new Set(bs.map((b) => Math.round(b.top))).size, botones: bs.length, abajo: Math.round(Math.max(...bs.map((b) => b.bottom))), dentro: bs.every((b) => b.left >= 0 && b.right <= innerWidth), alto3d: Math.round(document.getElementById("lienzo-o").getBoundingClientRect().height) }; })())`));
-  res.push({ prueba: "ocular cel: campo ≈ 88 % del ancho y una sola fila", ...lay, ok: lay.campo >= 355 && lay.filas === 1 && lay.botones >= 5 && lay.dentro && lay.alto3d > 200 });
+  res.push({ prueba: "ocular cel: campo ≈ 82 % del ancho y una sola fila", ...lay, ok: lay.campo >= 335 && lay.filas === 1 && lay.botones >= 5 && lay.dentro && lay.alto3d >= 320 });
   await foto("cel-ocular-normal.png");
   // «ojo en el ocular»: doble toque en el campo; franja con macro, micro y luz; «Salir» o doble toque regresan
   const cc = await centroDe("#campo");
@@ -733,7 +733,7 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   MOVIL = true;
   await vista(412, 915, true, "index.html?captura=ocular-apagado", "cel-ocular-3d.png");
   const alto = JSON.parse(await evalua("JSON.stringify({ campo: Math.round(document.querySelector('.o-zona-campo').getBoundingClientRect().height), ancho: Math.round(document.getElementById('campo').getBoundingClientRect().width), o3d: Math.round(document.querySelector('.o-3d').getBoundingClientRect().height) })"));
-  res.push({ prueba: "ocular: campo ≈ 88 % del ancho (≤ 52 % del alto) y 3D grande", ...alto, ok: alto.ancho >= 355 && alto.campo / 915 <= 0.52 && alto.o3d >= 290 });   // con el renglón de créditos siempre reservado (14 px + separación)
+  res.push({ prueba: "ocular: campo ≈ 82 % del ancho (≤ 52 % del alto) y 3D grande", ...alto, ok: alto.ancho >= 335 && alto.campo / 915 <= 0.52 && alto.o3d >= 320 });   // con el renglón de créditos siempre reservado (14 px + separación)
   for (const c of ["macro", "micro", "intensidad", "interruptor", "diafragma"]) res.push({ prueba: `ocular: zona de ${c} alcanzable en el 3D`, ok: !!(await puntoDe(c)) });
   await tocarSel("#alternativos summary"); await w(400);
   await foto("cel-alternativos.png");
