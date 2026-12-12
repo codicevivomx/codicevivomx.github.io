@@ -7,6 +7,7 @@
 // boca, palanca, collarín, alambre), el alambre en la flama (cono, punto caliente, hollín), cada error con su consecuencia y
 // su conteo, Guíame completa con el archivo de datos y el revisor de blindaje, Conocer, Ponte a prueba con los 4 retos y
 // la evidencia.
+import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";
@@ -152,9 +153,14 @@ if (va("toques")) {
   await w(1800); await vista("completa");
   const c = await P("caja"); await toque(c.x, c.y);
   anota("tocar la caja raspa un cerillo (encendido en la mano)", (await E("cerillo")) === "encendido_lejos");
-  await w(700);
+  // al tomar el cerillo la cámara se acerca a la caja y a la boca; con el cerillo en la boca vuelve a «Ver todo» (la llave)
+  const camQuieta = async () => { await w(300); for (let t = 0; t < 40 && (await M("viajando()")); t++) await w(100); await w(200); };
+  await camQuieta();
+  anota("al tomar el cerillo la cámara se acerca (vista «cerillo»)", (await M("vista()")) === "cerillo");
   const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16);
   anota("arrastrar el cerillo a la boca del tubo lo deja ahí", (await E("cerillo")) === "encendido_en_la_boca");
+  await camQuieta();
+  anota("con el cerillo en la boca la cámara vuelve a «Ver todo»: la llave queda a la vista", (await M("vista()")) === "completa");
   const l = await P("palanca"); await toque(l.x, l.y);
   anota("tocar la palanca abre el gas y prende: flama amarilla (collarín cerrado)", await hastaQue(async () => (await E("tipo_de_flama")) === "luminosa", 4000), { t: await E("tipo_de_flama") });
   anota("encendido con el cerillo primero: casi sin gas suelto y sin llamarada", (await errores("gas_antes")) === 0);

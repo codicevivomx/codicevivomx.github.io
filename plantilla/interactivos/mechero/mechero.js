@@ -21,6 +21,7 @@ import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 import { crearQuemador, INICIAL as MECHERO0, texturaSuave } from "./quemador.js";
+import { crearEncuadre } from "../encuadre-piezas/encuadre.js";
 instalarAvisos("mechero");
 
 const $ = (id) => document.getElementById(id);
@@ -72,13 +73,20 @@ function distPara(tam) {
   const vfov = THREE.MathUtils.degToRad(camara.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camara.aspect);
   return tam / Math.sin(Math.min(vfov, hfov) / 2) * (camara.aspect < 1 ? 0.72 : 1.04);
 }
+// «Ver todo» de verdad (11 dic, Gato: quedaba muy lejos en su cel): la distancia más corta desde la que todo cabe en la
+// franja libre del lienzo (../encuadre-piezas/encuadre.js)
+const ENC = crearEncuadre({ camara, mallas: () => tocables, zonaLibre: () => zonaLibre() });
+const DIR_TODO = [0.42, 0.42, 1];
+let tAjusteTodo = 0;
 function poseVista(n) {
+  if (n === "completa") { const p = ENC.pose({ dir: DIR_TODO }); if (p) return p; }
   const fija = (t, d, tam, cel) => { const tt = new THREE.Vector3(...t); return { p: tt.clone().addScaledVector(new THREE.Vector3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt }; };
   if (n === "flama") return fija([0, 0.165, 0], [0.5, 0.18, 1], 0.075);
   if (n === "collarin") return fija([0, 0.06, 0], [0.55, 0.3, 1], 0.06);
   if (n === "llave") return fija([0.17, 0.03, -0.19], [0.3, 0.7, 1], 0.08);
   if (n === "manguera") return fija([0.1, 0.03, -0.11], [0.2, 1, 0.8], 0.15);
-  return fija([0.07, 0.13, -0.07], [0.42, 0.42, 1], 0.2, 0.23);
+  if (n === "cerillo") return fija([0.03, 0.075, 0.05], [0.3, 0.4, 1], 0.1, 0.105);   // la caja y la boca del tubo, de cerca
+  return fija([0.035, 0.15, -0.06], [0.42, 0.42, 1], 0.17, 0.165);   // 11 dic (Gato): «Ver todo» quedaba muy lejos en el cel
 }
 function ponerCamara(pose) { camara.position.copy(pose.p); if (controles) { controles.target.copy(pose.t); controles.update(); } camara.lookAt(pose.t); }
 function viajar(pose, dur) { if (!dur) { ponerCamara(pose); viaje = null; return; } viaje = { t0: performance.now(), dur, p0: camara.position.clone(), p1: pose.p, q0: controles.target.clone(), q1: pose.t }; }
@@ -95,6 +103,8 @@ function ajustar() {
 
 // ---------------------------------------------------------------- el mechero, la mesa y el alambre
 const partes = {}, tocables = [], realces = {};
+const CAJA_MOVER = [-0.065, 0.03], SOPORTE_X = 0.118, SOPORTE_ALTO = 0.345;   // m: la caja al frente; el soporte del alambre
+let soporteSonda = null;
 let FICHAS = [], fichaActual = null, MQ = null, sonda = null, alambre = null, brilloAlambre = null, grieta = null, matAlambre = null, matHollin = null;
 function controlDeNombre(n) {
   if (!n) return null;
@@ -115,6 +125,9 @@ const tipoDe = (o) => o.material?.userData?.tipo;
 function prepararModelo(g) {
   escena.add(g);
   g.traverse((o) => { if (/^mechero/.test(o.name)) partes[o.name] = o; });
+  // 11 dic (Gato, en su cel): la caja de cerillos quedaba encima de la manguera y no se podía agarrar. Va al frente del
+  // mechero, en la mesa libre (la caja y su cerillo se mueven juntos, antes de que quemador.js anote el reposo)
+  for (const n of ["mechero_caja_cerillos", "mechero_cerillo"]) { partes[n].position.x += CAJA_MOVER[0]; partes[n].position.z += CAJA_MOVER[1]; }
   for (const c of Object.keys(REALCE)) realces[c] = { material: materialRealce(), mallas: [] };
   // el alambre de nicromo con sus pinzas de madera: horizontal, cruza la flama sobre la boca del tubo
   sonda = new THREE.Group(); sonda.name = "sonda";
@@ -128,8 +141,18 @@ function prepararModelo(g) {
   brilloAlambre.rotation.z = Math.PI / 2; brilloAlambre.raycast = () => {};
   // zona para agarrar (el alambre es muy delgado para el dedo)
   const zona = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.016, 0.022), new THREE.MeshBasicMaterial({ visible: false })); zona.position.x = 0.05; zona.userData.nombre = "sonda";
-  sonda.add(alambre, mango, resorte, brilloAlambre, zona);
+  // 11 dic (Gato): el alambre flotaba en el aire. Ahora lo sostiene un soporte apoyado en la mesa: base, varilla y una nuez
+  // que sube y baja con el alambre (tocar el soporte también lo mueve)
+  const acero = materialNPR({ name: "soporte_alambre", userData: { cv_tipo: "toon", cv_hex: "8D949E" } });
+  const nuez = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.015, 0.022), acero); nuez.position.set(SOPORTE_X, 0, 0.006);
+  sonda.rotation.y = Math.PI;                            // el mango y su soporte quedan a la izquierda: a la derecha pasa la manguera
+  sonda.add(alambre, mango, resorte, brilloAlambre, zona, nuez);
   escena.add(sonda);
+  soporteSonda = new THREE.Group(); soporteSonda.name = "sonda_soporte";
+  const pie = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.007, 0.055), acero); pie.position.set(0, 0.0035, 0.008);
+  const varilla = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, SOPORTE_ALTO, 12), acero); varilla.position.y = SOPORTE_ALTO / 2;
+  for (const m of [pie, varilla]) m.userData.nombre = "sonda";
+  soporteSonda.add(pie, varilla); escena.add(soporteSonda);
   // la mesa
   const mesa = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.002, 0.6), materialNPR({ name: "mesa_m", userData: { cv_tipo: "toon", cv_hex: "C9CFD8" } }));
   mesa.position.set(0.06, -0.0011, -0.06); escena.add(mesa);
@@ -149,6 +172,10 @@ function prepararModelo(g) {
     }
   }
   tocables.push(zona);
+  // zonas de toque grandes (invisibles) para la caja y para el cerillo en la mano: el dedo no atina a algo de 4 cm
+  const zCaja = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.05, 0.075), new THREE.MeshBasicMaterial({ visible: false })); zCaja.position.set(0, 0.02, 0); zCaja.userData.nombre = "mechero_caja_cerillos";
+  const zCerillo = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), new THREE.MeshBasicMaterial({ visible: false })); zCerillo.userData.nombre = "mechero_cerillo";
+  partes.mechero_caja_cerillos.add(zCaja); partes.mechero_cerillo.add(zCerillo); tocables.push(zCaja, zCerillo);
   for (const n of ["mechero_flama_azul", "mechero_flama_cono", "mechero_flama_amarilla"]) partes[n].visible = false;
   // la grieta de la manguera (reto «algo anda mal»): una raya coral sobre el hule
   grieta = new THREE.Mesh(new THREE.TorusGeometry(0.0062, 0.0009, 6, 18, Math.PI * 0.9), new THREE.MeshBasicMaterial({ color: "#d9573b" }));
@@ -196,6 +223,7 @@ function moverSonda(mm, sonido = false) {
 function dibujarSonda() {
   const b = MQ.puntoBoca();
   sonda.position.set(b.x, b.y + E.sonda_mm / 1000, b.z);
+  soporteSonda.position.set(b.x - SOPORTE_X, 0, b.z - 0.0155);
   const k = limitar((E.sonda_c - 450) / 700, 0, 1);
   brilloAlambre.material.opacity = 0.9 * k;
   brilloAlambre.material.color.set(E.sonda_c > 1100 ? "#ffb347" : "#ff4a1c");
@@ -207,7 +235,7 @@ function dibujarSonda() {
 function tocarManguera() {
   if (!E.manguera_revisada) {
     E.manguera_revisada = true; sesion?.anotar("manguera", { agrietada: E.manguera_agrietada });
-    viajar(poseVista("manguera"), 700); setTimeout(() => { if (vistaNormal === "completa") irA("completa"); }, 1700);
+    tAjusteTodo = performance.now() + 1500; viajar(poseVista("manguera"), 700); setTimeout(() => { if (vistaNormal === "completa") irA("completa"); }, 1700);
     grieta.visible = E.manguera_agrietada;
     aviso(E.manguera_agrietada ? "¡Está agrietada! Por ahí se saldría el gas. Tócala otra vez para cambiarla por una buena." : "Revisada de punta a punta: sin grietas, sin dobleces y bien metida en las dos puntas.", 4500);
     sonar.vidrio?.(); vibrar(8); cambio(); return;
@@ -235,7 +263,7 @@ const YA_AVISA = new Set(["gas_antes", "fuga", "cerillo_consumido", "calada", "s
 function alEntrarError(e) {
   if (!YA_AVISA.has(e.id)) aviso(TEXTO_PROPIO[e.id] || e.consecuencia, 7000);
   if (e.id === "sin_proteccion") { $("escena").classList.add("chamusca"); setTimeout(() => $("escena").classList.remove("chamusca"), 900); }
-  if (e.id === "solo") { orbitado = false; viajar({ p: camara.position.clone().multiplyScalar(1.5), t: controles.target.clone() }, 1200); }
+  if (e.id === "solo") { orbitado = false; tAjusteTodo = performance.now() + 6000; viajar({ p: camara.position.clone().multiplyScalar(1.5), t: controles.target.clone() }, 1200); }
   sonar.tope(0.35); vibrar(25);
 }
 let L = null, GUIAME = null, RES = null, PRUEBA = null, sesion = null, ERRORES = null, guiaActual = null, tListo = 0, GUIAS_LISTAS = 0;
@@ -389,7 +417,9 @@ function tocoAlgo() { tQuieto = 0; cambio(); }
 function rasparCerillo() {
   const s = estado();
   if (!(s.persona_lista && s.mesa_lista)) { pulso("sin_proteccion"); return false; }
-  return MQ.encenderCerillo();
+  const ok = MQ.encenderCerillo();
+  if (ok && !REC.activo) irA("cerillo");   // la cámara se acerca: la caja y la boca del tubo
+  return ok;
 }
 let gesto = null;
 function conectarToques() {
@@ -470,6 +500,12 @@ function cuadro(t) {
     if (k >= 1) { viaje = null; quitarInercia(controles); }
     sucio = true;
   } else if (controles?.update()) sucio = true;
+  // «Ver todo» se vuelve a ajustar si cambió la franja libre (se abrió Guíame, giró el cel, salió la pista)
+  if (!viaje && !gesto && vistaNormal === "completa" && !orbitado && !REC.activo && t - tAjusteTodo > 600) {   // cambió la franja libre
+    tAjusteTodo = t;
+    const p = ENC.pose({ dir: DIR_TODO });
+    if (ENC.cambio(p, controles.target)) viajar(p, 380);
+  }
   if (!sucio) return;
   sucio = false;
   const s = estado();
@@ -483,6 +519,8 @@ function cuadro(t) {
   }
   sincronizarUI();
   MQ?.dibujar(t); if (sonda) dibujarSonda();
+  if (vistaNormal === "cerillo" && E.cerillo !== "encendido_lejos" && !viaje) irA("completa");   // ya está en la boca (falta abrir la llave), prendió o se apagó
+  // (el cerillo ya prendió el gas o se apagó)
   for (const [c, r] of Object.entries(realces)) { const ver = guiaActual?.control === c; for (const m of r.mallas) m.visible = ver; }
   SENAL?.apuntar(guiaActual && realces[guiaActual.control] && !REC.activo ? mallasFlecha(guiaActual) : null);
   $("preparar").classList.toggle("guiada", guiaActual?.control === "preparar");
@@ -631,7 +669,7 @@ window.__mechero = {
     if (que === "boca") return aPantalla(MQ.puntoBoca().clone());
     return null;
   },
-  pxPorMm, bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
+  pxPorMm, bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }), vista: () => vistaNormal,
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo, mq: () => MQ,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM,
 };
