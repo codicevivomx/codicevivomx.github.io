@@ -848,7 +848,7 @@ function abrirCajon(v = true) {
 // ---------------------------------------------------------------- rótulos (nombres de los objetos y la escala iluminada)
 const ROTULOS = [];
 function prepararRotulos() {
-  for (const id of OBJ) { const el = document.createElement("span"); el.className = "rotulo" + (id === "hierro" || id === "pesa_100" ? " bajo" : ""); el.textContent = CORTO[id]; $("rotulos").append(el); ROTULOS.push({ el, id }); }
+  for (const id of OBJ) { const el = document.createElement("span"); el.className = "rotulo"; el.textContent = CORTO[id]; $("rotulos").append(el); ROTULOS.push({ el, id }); }
   const esc = document.createElement("span"); esc.className = "rotulo escala"; esc.textContent = "Newtons (N) →"; $("rotulos").append(esc); ROTULOS.push({ el: esc, id: "escala" });
 }
 function colocarRotulos(t) {
@@ -863,9 +863,21 @@ function colocarRotulos(t) {
     x.el.hidden = !ver || !dentro || (x.id !== "escala" && vistaNormal !== "completa" && !orbitado);
     if (!x.el.hidden) {
       const px = r.left - b.left + (q.x + 1) / 2 * r.width, py = r.top - b.top + (1 - q.y) / 2 * r.height;
+      x.x = px; x.y = py;
       x.el.style.left = `${px}px`; x.el.style.top = `${py}px`;
       if (x.id === "escala") x.el.style.transform = "translate(-100%, -50%)";
     }
+  }
+  // 12 dic (revisión a 360 px): «Aluminio» y «Latón» se encimaban. Los nombres se acomodan de arriba abajo: cada uno se queda
+  // dentro del lienzo y baja lo necesario para no tapar a los ya puestos (como en pH y la prensa; mientras llega el del kit)
+  const puestos = [], bg = $("b-guia").getBoundingClientRect(), tope = bg.height ? bg.top - b.top - 4 : b.height;
+  for (const x of ROTULOS.filter((k) => !k.el.hidden && k.id !== "escala").sort((p, q) => p.y - q.y || p.x - q.x)) {
+    const w = x.el.offsetWidth || 60, h = x.el.offsetHeight || 16;
+    let cx = Math.min(Math.max(x.x, w / 2 + 4), b.width - w / 2 - 4), y = x.y;
+    for (let k = 0; k < 8; k++) { const choca = puestos.find((p) => Math.abs(p.cx - cx) < (p.w + w) / 2 + 3 && y < p.y + p.h + 2 && y + h > p.y - 2); if (!choca) break; y = choca.y + choca.h + 3; }
+    puestos.push({ cx, y, w, h });
+    x.el.style.left = `${cx}px`; x.el.style.top = `${y}px`;
+    if (y + h > tope) x.el.hidden = true;            // nunca sobre los botones de abajo
   }
 }
 
