@@ -8,6 +8,7 @@
 // Revisa: arranque sin errores, toques reales en el 3D (pesas, perilla, muestras, platillo; la cámara no gira con el dedo
 // en un control), el fiel (equilibrio, oscilación, topes), cada error con su consecuencia y su conteo, Guíame completa con
 // el archivo de datos, la lectura de cerca con los controles alternativos del kit, Conocer, Ponte a prueba, retos y evidencia.
+import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";

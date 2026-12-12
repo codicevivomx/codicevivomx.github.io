@@ -9,6 +9,7 @@
 // con el dedo en un control), la física (la columna tarda, el agua hierve y se queda quieta, el hielo), cada error con su
 // consecuencia y su conteo, Guíame completa con el archivo de datos, la lectura de cerca con sus controles alternativos,
 // Conocer, Ponte a prueba, los tres retos y la evidencia.
+import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";

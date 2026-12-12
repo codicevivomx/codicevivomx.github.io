@@ -17,6 +17,8 @@ import { bienvenida } from "../kit/bienvenida.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
 import { bucle, sonar, alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { preparar, tocar as suena } from "../sonidos-piezas/sonidos.js";   // sonido propio (CC0): el vidrio delgado del termómetro contra el vaso
+preparar(["termometro"]);
 import { cargarDatos } from "../kit/datos.js";
 import { compilar } from "../kit/condicion.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
@@ -496,7 +498,7 @@ function revisarErrores(s, alResponder = false) {
     if (pasa && !e.activo) {
       if (e.cuenta) { sesion.error(e.id); E.errores_de_cuidado++; }
       if (!BLOQUEAN.includes(e.id) && !YA_AVISADOS.includes(e.id)) { aviso(TEXTO_ERROR[e.id]?.(s) || e.consecuencia); vibrar(30); }
-      if (e.id === "toca_el_fondo") sonar.vidrio();
+      if (e.id === "toca_el_fondo") suena("termometro");
       if (e.id === "choque_termico") { E.estrellado = true; sonar.crujido(); }
       if (e.id === "paralaje") { E.errores_de_paralaje++; E.ojosMeta = 0; sonar.pinza(); }
       cambio();
@@ -512,7 +514,7 @@ function moverAlto(mm, soltar = false) {
   const v = +limitar(mm, 0, ALTO_MAX).toFixed(1);
   if (v === E.alto) return;
   if (Math.floor(v / 5) !== Math.floor(E.alto / 5)) sonar.trinquete(0.3);
-  if (v === 0 && E.alto > 0) { sonar.vidrio(); vibrar(15); }
+  if (v === 0 && E.alto > 0) { suena("termometro", { gan: 0.8 }); vibrar(15); }
   E.alto = v; tocoAlgo();
   if (soltar) cambio();
 }

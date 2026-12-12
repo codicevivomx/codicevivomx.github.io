@@ -7,6 +7,7 @@
 // Revisa: arranque sin errores, las 13 tarjetas pintadas, la foto real con zoom (visor de mosaicos), las preguntas de la
 // ficha, agrupar con toques y arrastrando, cada error con su consecuencia y su conteo, el árbol y su comparación, Guíame
 // completa con toques reales (flecha visible, nada cortado) y el blindaje, Ponte a prueba, el reto y la evidencia.
+import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";
