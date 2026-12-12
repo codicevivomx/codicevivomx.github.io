@@ -24,7 +24,7 @@ const prin = (c) => c.piezas.filter((r) => r.tipo === "principal");
 const estadoDe = (c) => prin(c).some((r) => pieza(r.id).estado === "listo") ? "listo" : prin(c).some((r) => pieza(r.id).estado === "en desarrollo" || pieza(r.id).mes) ? "en-camino" : "falta";
 const todos = cur.materias.flatMap((m) => m.contenidos);
 const de = (e) => todos.filter((c) => estadoDe(c) === e).map((c) => c.id);
-revisa(de("listo").join() === "bio-5,bio-8,bio-9,fis-2,fis-4,qui-2,qui-3,qui-10,qui-11",
+revisa(de("listo").join() === "bio-5,bio-8,bio-9,fis-2,fis-4,fis-6,qui-2,qui-3,qui-10,qui-11",
   `«listo» = cubierto en el mapa (pieza principal lista): ${de("listo").length} de ${todos.length} (${de("listo").join(", ")})`);
 revisa(de("en-camino").every((id) => { const c = todos.find((x) => x.id === id); return prin(c).some((r) => pieza(r.id).mes || pieza(r.id).estado === "en desarrollo"); }) && de("falta").every((id) => prin(todos.find((x) => x.id === id)).every((r) => !pieza(r.id).mes && ["en diseño", "planeado"].includes(pieza(r.id).estado))),
   `«en camino» solo con pieza en pruebas o con mes (${de("en-camino").length}: ${de("en-camino").join(", ")}); «falta», diseñadas o planeadas sin fecha (${de("falta").length})`);

@@ -155,7 +155,7 @@
             { "pagina": 67, "texto": "Identifica algunos dispositivos de uso cotidiano en los cuales se aplica el Principio de Pascal (sistemas de frenos hidráulicos, elevadores y gatos hidráulicos) y de Arquímedes (flotación de barcos, submarinos y globos aerostáticos, entre otros); colabora en equipo para proponer actividades experimentales y resolver problemas sencillos relativos a las propiedades de los fluidos." }
           ],
           "piezas": [
-            { "id": "prensa-hidraulica", "tipo": "principal", "procesos": [1, 2], "como": "Se levantará una carga con dos jeringas y agua (Pascal) y se medirá el empuje al sumergir un objeto (Arquímedes)." },
+            { "id": "prensa-hidraulica", "tipo": "principal", "procesos": [1, 2], "como": "Se levanta una carga con dos jeringas y agua (Pascal) y se mide el empuje al sumergir un objeto (Arquímedes)." },
             { "id": "dinamometro", "tipo": "apoyo", "procesos": [1], "como": "Se aprende a leer el dinamómetro y a distinguir el peso de la masa: el primer paso para pesar un objeto en el aire y en el agua." }
           ] },
         { "id": "fis-7", "pagina": 67,

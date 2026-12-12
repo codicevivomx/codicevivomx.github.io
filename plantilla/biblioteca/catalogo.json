@@ -104,6 +104,16 @@
       ],
       "sep": { "contenido": "Unidades y medidas utilizados en Física.", "pagina": 66, "estado": "verificado" },
       "ruta": "plantilla/interactivos/dinamometro/", "miniatura": "plantilla/interactivos/dinamometro/portada.webp" },
+    { "id": "prensa-hidraulica", "titulo": "Prensa hidráulica de jeringas", "materia": "Física", "grado": 2, "tipo": "instrumento", "estado": "listo",
+      "descripcion": "Levanta una carga con dos jeringas y agua, y descubre por qué flota un barco.",
+      "datos": [
+        { "valor": "40", "unidad": "pasos de guía", "texto": "La guía «Guíame» te lleva de poner el trapo al frente a vaciar y secar las jeringas." },
+        { "valor": "3", "unidad": "retos", "texto": "Levanta la pesa con la menor fuerza, predice el recorrido y calcula la fuerza." },
+        { "valor": "8", "unidad": "errores con consecuencia", "texto": "Empujar con aire en la jeringa, con la manguera floja o de golpe, entre otros." }
+      ],
+      "sep": { "contenido": "Principios de Pascal y de Arquímedes.", "pagina": 67, "estado": "verificado" },
+      "diseno": { "ficha": "docs/propuestas/prensa-hidraulica.md", "real": "sí", "realNota": "Como dispositivo didáctico: dos jeringas y una manguera.", "reutiliza": [] },
+      "ruta": "plantilla/interactivos/prensa-jeringas/", "miniatura": "plantilla/interactivos/prensa-jeringas/portada.webp" },
     { "id": "balanza", "titulo": "Balanza granataria", "materia": "Química", "grado": 3, "tipo": "instrumento", "estado": "listo",
       "descripcion": "Ajusta el cero, mueve las tres pesas y pesa monedas, una piedra y sal como en el laboratorio.",
       "datos": [
@@ -202,11 +212,6 @@
       "descripcion": "Calienta, enfría y aprieta: mira qué hacen las partículas en sólidos, líquidos y gases.",
       "sep": { "contenido": "Estructura, propiedades y características de la materia.", "pagina": 66, "estado": "verificado" },
       "diseno": { "ficha": "docs/propuestas/modelo-de-particulas.md", "real": "no", "realNota": "Es un modelo; su equivalente real son los juegos de esferas para armar.", "reutiliza": [] },
-      "ruta": "", "miniatura": "" },
-    { "id": "prensa-hidraulica", "titulo": "Prensa hidráulica de jeringas", "materia": "Física", "grado": 2, "tipo": "instrumento", "estado": "en diseño", "mes": "feb 2027",
-      "descripcion": "Levanta una carga con dos jeringas y agua, y descubre por qué flota un barco.",
-      "sep": { "contenido": "Principios de Pascal y de Arquímedes.", "pagina": 67, "estado": "verificado" },
-      "diseno": { "ficha": "docs/propuestas/prensa-hidraulica.md", "real": "sí", "realNota": "Como dispositivo didáctico: dos jeringas y una manguera.", "reutiliza": [] },
       "ruta": "", "miniatura": "" },
     { "id": "multimetro", "titulo": "Multímetro con circuito sencillo", "materia": "Física", "grado": 2, "tipo": "instrumento", "estado": "en diseño", "mes": "",
       "descripcion": "Arma un circuito con pila y foco, y mide voltaje y corriente sin quemar el fusible.",
