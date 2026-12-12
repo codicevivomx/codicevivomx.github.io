@@ -34,7 +34,7 @@ mini-encargos de las n.º 1 a 4 ya están escritos en la sección 3 y siguen val
 |---|---|---|---|---|---|
 | 1 | Las vacunas (`biologia-bio-9`) | bio-9 | modelo listo (reutiliza el microscopio) | No | 7 / 31 |
 | 2 | Mechero de Bunsen | qui-10 | en desarrollo, datos completos | No bloquea: tipo de gas y foto de la flama (en la lista) | 8 / 31 |
-| 3 | Separación de mezclas | qui-3 | en desarrollo; todo su material modelado | No; usa el mechero (n.º 2) | 9 / 31 |
+| 3 | Separación de mezclas | qui-3 | armada con el kit (`plantilla/interactivos/separacion/`, 11 dic); falta verificar en la escuela | No; usa el mechero (n.º 2) | 9 / 31 |
 | 4 | Prensa hidráulica | fis-6 | modelo listo, Guíame de 12 pasos | No bloquea: jeringas que se consigan | 10 / 31 |
 | 5 | El clavo y el cobre (`quimica-qui-12`) | qui-12 | modelo listo | Foto del color del sulfato (en la lista); el color calculado sirve mientras | 11 / 31 |
 | 6 | Calorímetro de lata | qui-9 | modelo listo; reutiliza balanza, probeta y termómetro | No bloquea: masas por verificar | 12 / 31 |
@@ -81,7 +81,7 @@ se anota en «Por verificar».
 | fis-9 · Universo y Sistema Solar (p. 67) | Fís 2.° | Telescopio | falta modelo | — |
 | fis-10 · Cambio climático (p. 68) | Fís 2.° | Actividad «fisica-fis-10» | falta modelo (2D) | Simulación con datos reales; el termómetro solo la apoya |
 | qui-1 · Hitos de la ciencia (p. 69) | Quí 3.° | Actividad «quimica-qui-1» | falta modelo (2D) | — |
-| qui-3 · Mezclas y separación (p. 69) | Quí 3.° | Equipo de separación de mezclas | **modelo listo** | Vaso, matraz, embudo, soporte, agitador, cápsula, tripié y pinzas, más la práctica `separar-mezcla.json`; usa la balanza y la probeta (listas) y el mechero |
+| qui-3 · Mezclas y separación (p. 69) | Quí 3.° | Equipo de separación de mezclas | **armada con el kit; falta verificar en la escuela** | Vaso, matraz, embudo, soporte, agitador, cápsula, tripié y pinzas, más la práctica `separar-mezcla.json`; usa la balanza y la probeta (listas) y el mechero |
 | qui-4 · Concentración en productos (p. 69) | Quí 3.° | Actividad «quimica-qui-4» | modelo listo | Reutiliza balanza y probeta (listas) y la separación (qui-3): va después de qui-3 |
 | qui-5 · Contaminantes y concentración (p. 70) | Quí 3.° | Actividad «quimica-qui-5» (partes por millón) | modelo listo | Reutiliza probeta (lista), vaso y gotero; datos reales de aire, agua y suelo por conseguir |
 | qui-6 · Modelo corpuscular (p. 70) | Quí 3.° | Modelo de partículas | falta modelo (2D) | La misma pieza que fis-3 |

@@ -144,6 +144,15 @@ elegir una respuesta llevan sus botones en la tarjeta del paso: esos sí se nomb
 - El **selector de estilo A/B no es público**: la página abre en el estilo A; `?estilo=b` muestra el B y el selector.
 - En la vista «por los oculares» (estereoscópico), el campo va arriba y **abajo el instrumento de cerca**, con sus
   perillas 3D que se giran con el dedo; las perillas 2D viven solo en «Controles alternativos» (cerrados).
+- **El 3D chico bajo el ocular se maneja como el grande** (11 dic, el cel de Gato): un dedo en una perilla la gira;
+  un dedo en vacío gira la vista; dos dedos acercan o alejan; límites alrededor del encuadre (no se pierde el
+  instrumento); Guíame lleva la cámara a la pieza del paso y «Ver todo» (arriba a la izquierda del 3D) regresa.
+  Se dibuja a la resolución real de la pantalla (hasta 3 px por px de CSS) aunque la calidad sea «ligera».
+- **Dos dedos son de la cámara, nunca de un control** (`kit/dedos.js`, en el 3D grande y en el chico): si el primer
+  dedo tenía una perilla y llega otro, la perilla se suelta (y si el gesto llevaba menos de 0.4 s, regresa a como
+  estaba) y los dos dedos acercan o alejan; si el primer dedo giraba la vista, el segundo no agarra nada aunque caiga
+  en una perilla. La pieza decide en `pointerdown` **en fase de captura** (antes que OrbitControls). Prueba:
+  `kit-instrumentos/fuentes/prueba-ocular-cel.mjs micro|estereo` (360, 390 y 412 px con DPR 3, toques reales).
 - Muestras con **foto real explorable** (licencia libre, con crédito): es la vista principal del campo; se arrastra
   y se acerca, con el desenfoque y la luz simulados encima (`estereoscopio/foto-campo.js`). Si no hay foto buena
   de una muestra, se cambia la muestra por otra que sí la tenga.

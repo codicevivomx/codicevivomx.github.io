@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- arranque rápido (estándar §16): la portada, los modelos y los datos se piden primero, a la vez que el código -->
+<link rel="preload" as="image" href="portada.webp" fetchpriority="high">
+<link rel="preload" as="fetch" href="vacunas.json" crossorigin>
 <title>Las vacunas · demo · Códice Vivo</title>
 <meta name="description" content="Compara una bacteria con un virus, intenta verlos al microscopio, suelta un brote en el patio de la escuela, cambia cuántos están vacunados y pesa riesgos y beneficios de la vacuna con datos oficiales.">
 <!-- carcasa común (kit): estilos y tema; luego lo propio de la actividad -->
@@ -11,18 +14,10 @@
 <link rel="stylesheet" href="vacunas.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
-<link rel="modulepreload" href="vacunas.js">
-<link rel="modulepreload" href="brote.js">
-<link rel="modulepreload" href="../kit/sonido.js">
-<link rel="modulepreload" href="../kit/bienvenida.js">
-<link rel="modulepreload" href="../kit/datos.js">
-<link rel="modulepreload" href="../kit/condicion.js">
-<link rel="modulepreload" href="../kit/guiame.js">
-<link rel="modulepreload" href="../kit/prueba.js">
-<link rel="modulepreload" href="../kit/evidencia.js">
-<link rel="modulepreload" href="../kit/respuesta.js">
-<link rel="modulepreload" href="../kit/visor-mosaico.js">
-<link rel="modulepreload" href="../kit/mosaico.js">
+<!-- armado:inicio entrada="vacunas.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
+<link rel="modulepreload" href="armado/vacunas.js">
+<script type="module">import(/[?&]fuente\b/.test(location.search) ? "./vacunas.js" : "./armado/vacunas.js");</script>
+<!-- armado:fin -->
 </head>
 <body class="vacunas">
 <main id="app">
@@ -206,6 +201,5 @@
     document.getElementById("empezar").hidden = true;
   }
 </script>
-<script type="module" src="vacunas.js"></script>
 </body>
 </html>

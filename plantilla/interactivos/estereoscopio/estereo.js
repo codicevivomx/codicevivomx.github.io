@@ -20,6 +20,7 @@ import { crearPrueba } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
+import { crearDedos, foto } from "../kit/dedos.js";
 import { crearCalidad, limitarTexturas, detalleLejano, contornosChicos } from "../kit/calidad.js";
 import { crearSenal } from "../kit/senal.js";
 import { MUESTRAS, pintarCapa } from "./muestras.js";
@@ -63,14 +64,17 @@ function estado() {
 // ---------------------------------------------------------------- escena
 // calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo y del campo, el grano,
 // las texturas y el detalle lejano; los controles, la física, el Guíame y los sonidos son los mismos en las tres calidades
-const CAL = crearCalidad({ alCambiar: (p, Q) => {
-  renderer.setPixelRatio(Q.dpr());
+const CAL = crearCalidad({ alCambiar: (p) => {
+  renderer.setPixelRatio(dprLienzo());
   if (!p.grano) escena.traverse((o) => { for (const m of [].concat(o.material || [])) if (m.uniforms?.uPapel) m.uniforms.uPapel.value = 0; });
   if (escena.children.length) { contornosChicos(escena, p.contornoMin); ajustar(); ladoOjo = 0; cambio(); }
 } });
 const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
 renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
+// 11 dic (cel de Gato): el 3D chico de los oculares se dibuja a la resolución real de la pantalla (hasta 3 px por px de
+// CSS), sea cual sea la calidad automática: en «ligera» se veía borroso. Es chico: cuesta poco.
+function dprLienzo() { return E.modo === "ocular" ? Math.min(globalThis.devicePixelRatio || 1, 3) : CAL.dpr(); }
 // prueba (decisión de Gato, 9 dic): grano pintado en el 3D en vivo, solo aquí y solo con ?grano=1 (y si la calidad lo permite)
 if (new URLSearchParams(location.search).get("grano") === "1" && CAL.p.grano) usarGrano();
 const escena = new THREE.Scene();
@@ -565,18 +569,37 @@ function nodoEn(ev) {
   const z = rc.intersectObjects(zonas, false)[0];
   return z ? z.object.userData.nodo : null;
 }
-let gesto = null;
+let gesto = null, DEDOS = null;
+// lo que mueve un gesto en una pieza: si un segundo dedo llega antes de 0.4 s, se regresa (era un pellizco, no la perilla)
+const MOVIBLES = ["altura", "ipd", "dioptria"];
+function soltarPorDosDedos(el) {
+  const g = gesto;
+  gesto = null;
+  if (performance.now() - g.t < 400) { Object.assign(E, g.antes); if (g.giro) cambiarAumento(); }
+  try { el.releasePointerCapture(g.id); } catch { /* ya no la tenía */ }
+  controles.enabled = E.modo === "normal" || E.modo === "ocular";
+  cambio();
+  DEDOS.pasarAOrbita({ id: g.id, x: g.x, y: g.y }, g.tipo);
+}
 function conectarToques() {
   const el = renderer.domElement;
+  DEDOS = crearDedos(el);
+  // en captura: corre antes que OrbitControls (si el dedo agarra una pieza, la cámara ni lo ve)
   el.addEventListener("pointerdown", (ev) => {
-    if ((E.modo !== "normal" && E.modo !== "ocular") || gesto) return;
+    if (DEDOS.reenviando()) return;          // el dedo que se le pasa a OrbitControls
+    if (E.modo !== "normal" && E.modo !== "ocular") return;
+    // 11 dic (cel de Gato): un segundo dedo es de la cámara. Si el primero tenía una pieza, la suelta (y si apenas
+    // empezaba, la regresa) y los dos dedos acercan o alejan; si el primero giraba la vista, este no agarra nada.
+    if (gesto && !gesto.conocer) { soltarPorDosDedos(el); return; }
+    if (gesto || DEDOS.otros(ev)) return;
     const n = nodoEn(ev);
     if (E.modo === "ocular" && !n) return;                       // de cerca, fuera de una pieza: gira la cámara (OrbitControls)
     if (E.conocer || !n) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId }; return; }
-    gesto = { nodo: n, control: CONTROL_DE_NODO[n], x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, id: ev.pointerId, movio: false };
+    gesto = { nodo: n, control: CONTROL_DE_NODO[n], x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, id: ev.pointerId, movio: false,
+      t: performance.now(), antes: foto(E, MOVIBLES), tipo: ev.pointerType };
     controles.enabled = false;
     try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ }
-  });
+  }, { capture: true });
   el.addEventListener("pointermove", (ev) => {
     if (!gesto || gesto.conocer || ev.pointerId !== gesto.id) return;
     const dx = ev.clientX - gesto.x, dy = ev.clientY - gesto.y;
@@ -689,6 +712,7 @@ function abrirOcular() {
   $("escena").hidden = true; $("ocular").hidden = false;
   viaje = null; CAM.sinMarco();
   $("lienzo-o").appendChild(renderer.domElement); $("lienzo-o").parentElement.appendChild(SENAL.el);
+  renderer.setPixelRatio(dprLienzo());              // a la resolución real de la pantalla
   ajustar(); ponerCerca();
   cambio();
 }
@@ -698,6 +722,7 @@ function cerrarOcular() {
   $("ocular").hidden = true; $("escena").hidden = false;
   $("alternativos").open = false;
   $("lienzo").appendChild(renderer.domElement); $("escena").appendChild(SENAL.el);
+  renderer.setPixelRatio(dprLienzo());              // de vuelta a la calidad automática
   controles.enabled = true; controles.minPolarAngle = 0; controles.maxAzimuthAngle = Infinity; controles.minAzimuthAngle = -Infinity;
   Object.assign(controles, NORMAL_LIM); CAM.limites();
   irA(vistaNormal, true); cambio();

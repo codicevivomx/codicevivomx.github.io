@@ -1,6 +1,6 @@
 // revisar-precargas.mjs — módulos que una página importa (todo el árbol) y no precarga con <link rel="modulepreload">.
 // Con 3G cada import que se descubre tarde es un viaje más (≈ 0.6 s): el arranque crece en cascada (estándar §16).
-//   node revisar-precargas.mjs [pieza …]   (carpetas de plantilla/interactivos; por defecto las 10 piezas)
+//   node revisar-precargas.mjs [pieza …]   (carpetas de plantilla/interactivos; por defecto las 11 piezas)
 //   --escribir agrega las que falten antes de la primera precarga existente
 // También avisa (sin fallar; con --estricto, sí falla) de la receta de arranque rápido del estándar §16:
 //   · precargas que sobran (módulos que la página ya no importa: un viaje de más);
@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos");
 const args = process.argv.slice(2), escribir = args.includes("--escribir"), estricto = args.includes("--estricto");
 const piezas = args.filter((a) => !a.startsWith("--"));
-const LISTA = piezas.length ? piezas : ["microscopio-demo", "estereoscopio", "balanza", "termometro", "probeta", "ph", "dinamometro", "mechero", "clasifica", "vacunas"];
+const LISTA = piezas.length ? piezas : ["microscopio-demo", "estereoscopio", "balanza", "termometro", "probeta", "ph", "dinamometro", "mechero", "separacion", "clasifica", "vacunas"];
 let faltan = 0, avisos = 0;
 for (const p of LISTA) {
   const html = join(RAIZ, p, "index.html"), h = readFileSync(html, "utf8");
@@ -59,6 +59,8 @@ for (const p of LISTA) {
   if (/<img[^>]+src="portada\./.test(h) && !/<link rel="preload" as="image" href="portada\.[a-z]+"[^>]*fetchpriority="high"/.test(h)) nota.push("la portada no se precarga con prioridad alta");
   const aqui = resolve(join(RAIZ, p)), propios = [...vistos].filter((f) => dirname(f) === aqui);
   const glb = new Set(propios.flatMap((f) => [...readFileSync(f, "utf8").replace(/^\s*\/\/.*$/gm, "").matchAll(/["'`]([\w./-]+\.glb)["'`]/g)].map((m) => m[1])));
+  // lista de modelos que se piden con plantilla: const MODELOS = ["a", "b"] … fetch(`${id}.glb`)
+  for (const f of propios) { const t = readFileSync(f, "utf8"), m = t.match(/const MODELOS = \[([^\]]+)\]/); if (m && /\$\{\w+\}\.glb/.test(t)) for (const n of m[1].matchAll(/["']([\w-]+)["']/g)) glb.add(n[1] + ".glb"); }
   const adelantados = new Set([...h.matchAll(/<link rel="preload" as="fetch" href="([^"]+)"[^>]*crossorigin/g)].map((m) => resolve(aqui, m[1])));
   const sinAdelantar = [...glb].filter((g) => existsSync(resolve(aqui, g)) && !adelantados.has(resolve(aqui, g)));
   if (sinAdelantar.length) nota.push("modelos sin adelantar: " + sinAdelantar.join(", "));

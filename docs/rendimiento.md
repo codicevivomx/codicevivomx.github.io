@@ -1,4 +1,4 @@
-# Rendimiento de las 10 piezas
+# Rendimiento de las 11 piezas
 
 Presupuesto y calidad automática: `docs/estandar-instrumentos.md` §16. Regla de Gato: **en un cel débil se baja lo que
 se ve, nunca lo que se hace.**
@@ -6,7 +6,7 @@ se ve, nunca lo que se hace.**
 **Cómo se mide:**
 
 ```
-node plantilla/modelos/kit-instrumentos/fuentes/medir-arranque.mjs              # las 10 piezas, las tres calidades
+node plantilla/modelos/kit-instrumentos/fuentes/medir-arranque.mjs              # las 11 piezas, las tres calidades
 ESCRIBIR=1 node plantilla/modelos/kit-instrumentos/fuentes/medir-arranque.mjs   # y actualiza la tabla de abajo
 node plantilla/modelos/kit-instrumentos/fuentes/medir-arranque.mjs microscopio estereoscopio   # solo esas
 CORRIDAS=3 CALIDADES=ligera ESCRIBIR=1 node plantilla/modelos/kit-instrumentos/fuentes/medir-arranque.mjs   # la tabla de abajo: mediana de 3
@@ -21,8 +21,7 @@ CORRIDAS=3 CALIDADES=ligera ESCRIBIR=1 node plantilla/modelos/kit-instrumentos/f
 - **Portada:** cuándo acabó de llegar la imagen de la portada (lo primero que ve el alumno). **Pedidos:** archivos
   pedidos hasta que la pieza avisa que está lista.
 - **PC libre:** solo vale medido con el semáforo de pruebas tomado (`docs/lecciones.md`, 13; lanzador `turno.mjs`).
-- **Armado:** el microscopio y el estereoscópico se miden armados (`npm run armar`; el medidor se detiene si el
-  paquete quedó viejo).
+- **Armado:** las 11 piezas se miden armadas (`npm run armar`; el medidor se detiene si un paquete quedó viejo).
 - **Si se sale:** la suite sale con código 1 cuando una pieza rompe el presupuesto.
 - **Calidad real:** entre paréntesis, si la calidad automática bajó de nivel durante la medida.
 - **Guíame:** se prueba en cada calidad con la suite de cada pieza y `CALIDAD=ligera|media|alta`.
@@ -30,8 +29,43 @@ CORRIDAS=3 CALIDADES=ligera ESCRIBIR=1 node plantilla/modelos/kit-instrumentos/f
 **Qué no dice esta tabla:** la GPU por software es mucho más lenta que la de un cel real para el 3D, pero no simula
 memoria ni temperatura. El dato que decide es el de un cel real (lección 4). Mientras no se mida en uno, se dice.
 
-Las piezas de C todavía no usan `kit/calidad.js`: en ellas las tres calidades miden lo mismo (pedido en
-`docs/carriles/A.md`).
+## Antes y después (11 dic): las 11 piezas
+
+Calidad ligera, 3G simulada, CPU ×6, GPU por software, 390 × 844 @3. Las dos medidas son del 11 dic con el semáforo
+tomado y la PC libre (nadie más corrió suites), mediana de 3 corridas. «Antes» es main tal como estaba (14:35);
+«después», con la receta de arranque rápido en las 9 piezas de C (17:12).
+
+| Pieza | Arranque antes | Arranque después | Portada a la vista | Pedidos | KB bajados | Cuadros/s al girar, antes | después | ¿Cumple? |
+|---|---|---|---|---|---|---|---|---|
+| microscopio | 4.5 s | **4.3 s** | 1.8 → 1.8 s | 13 → 13 | 494 → 494 | 27 | 37 | sí |
+| estereoscopio | 4.1 s | **4.0 s** | 1.8 → 1.7 s | 11 → 11 | 447 → 447 | 40 | 45 | sí |
+| balanza | 6.1 s | **3.8 s** | 5.3 → 2.3 s | 36 → 11 | 526 → 416 | 49 | 56 | sí |
+| termómetro | 7.3 s | **4.6 s** | 5.7 → 2.1 s | 40 → 14 | 644 → 530 | 40 | 49 | sí |
+| probeta | 6.4 s | **4.4 s** | sin dato → 3.1 s | 37 → 12 | 474 → 512 | 55 | 57 | sí |
+| pH | 6.5 s | **4.1 s** | 5.6 → 1.8 s | 41 → 14 | 498 → 376 | 27 | 33 | sí |
+| dinamómetro | 6.6 s | **4.5 s** | 5.3 → 2.3 s | 37 → 13 | 581 → 470 | 21 | 42 | sí |
+| mechero | 6.5 s | **3.8 s** | 5.4 → 1.8 s | 36 → 11 | 527 → 418 | 28 | 55 | sí |
+| separación | 8.4 s | **6.3 s** | 6.2 → 2.9 s | 48 → 21 | 868 → 748 | 19 | 38 | **no: arranque 6.3 s y GLB 377 KB** |
+| clasifica | 3.9 s | **2.4 s** | 5.2 → 3.3 s | 25 → 13 | 215 → 192 | — | — | sí |
+| vacunas | 3.8 s | **2.4 s** | 3.3 → 1.6 s | 23 → 9 | 143 → 88 | — | — | sí |
+
+- **Qué se hizo:** lo mismo que ya tenían el microscopio y el estereoscópico, sin tocar el código de las piezas: la
+  portada, los modelos y los datos se piden desde la primera línea de la página (antes el modelo se pedía hasta que
+  llegaba el código) y el código va armado en un paquete (`npm run armar`): de ~25 archivos a 1. La portada pintada se
+  ve en ~2 s y el 3D carga detrás. Nada de lo que se hace cambió: las 9 suites de C pasan sobre lo armado (vacunas 76,
+  clasifica 88, mechero 68, balanza 112, probeta 103, termómetro 96, pH 154, dinamómetro 103, separación 50; 0 fallas).
+- **La separación no llega (6.3 s).** Ya todo baja a la vez; lo que queda es peso: 748 KB a 1.6 Mb/s son ~4.2 s de pura
+  bajada más dos viajes de 0.6 s. Sus 10 modelos suman 377 KB (el tope es 300 por pieza; solo el mechero pesa 104).
+  Para bajar de 5 s hay que quitar ~200 KB de antes del «listo»: modelos más ligeros, o armar la mesa por etapas (lo
+  de pesar y filtrar primero; tripié, cápsula, pinzas y mechero, 181 KB, mientras el alumno ya trabaja). Es rehacer
+  cómo la página arma su escena: pedido a C en `docs/carriles/A.md`. Las medidas de 8.4–8.8 s que C tomó con la PC
+  ocupada resultaron ciertas: 8.4 s con la PC libre.
+- **Portada de la probeta:** pesa 152 KB (las demás, 30–70) y por eso tarda 3.1 s en verse. Pedido a C.
+- **Cuadros por segundo:** el dibujo no se tocó. La medida se mueve sola entre corridas (el microscopio, sin ningún
+  cambio, dio 27 y luego 37), así que las subidas de la tabla no se le pueden atribuir al armado. Todas pasan de 30 en
+  la segunda medida; pH (27 y 33) y microscopio (27 y 37) quedan en el límite. Sigue faltando el dato de un cel real
+  (lección 4).
+- **Probeta, KB:** sube de 474 a 512 porque antes la portada no terminaba de bajar antes del «listo» y no se contaba.
 
 ## Antes y después (10 dic)
 
@@ -94,9 +128,7 @@ En cel (< 600 px) nada cambió de tamaño ni de lugar.
 
 **Lo que queda, sin arreglar a propósito:**
 
-- **Letra chica en la pizarra.** Con DPR 1 los textos de la tarjeta (13–14 px) y los nombres de los pasos (11 px) se
-  ven chicos proyectados desde el fondo del salón. Agrandar todo en pantallas grandes es un cambio de diseño: queda
-  para que Gato decida (por ejemplo, una escala mayor desde 1600 px de ancho).
+- **Letra chica en la pizarra:** resuelto el 11 dic (abajo, «Letra grande en la pizarra»).
 - **El crédito de la foto** («Foto: …», bajo el campo del estereoscópico) es una línea de texto de 14 px: no cuenta
   como botón en la revisión.
 - **Pizarra con navegador de compu:** se emuló con toque y sin `mobile`; una pizarra real puede reportar el puntero
@@ -114,14 +146,78 @@ Tableta vertical · tableta horizontal · pizarra, en el mismo paso.
 
 ![Estereoscópico por los oculares, paso 5 «Enfoca»](rendimiento/aulas-estereoscopio-oculares.webp)
 
+### Letra grande en la pizarra (11 dic)
+
+Solo en pantallas de **1600 px de ancho o más** (`kit/demo.css` y `estereo.css`, un bloque `@media (min-width: 1600px)`).
+En celular, tableta y compu no cambia nada.
+
+| Qué | Antes | Ahora |
+|---|---|---|
+| Texto del paso (tarjeta de Guíame) | 15 px | 24 px |
+| «Paso n de N» y avisos del paso | 13 px | 20 px |
+| Nombres de los pasos | 11 px, 6 por renglón (se cortaban) | 16 px, 4 por renglón |
+| Paso de Guíame por el ocular | 14 px | 22 px |
+| Botones (Guíame, Conocer, Ponte a prueba, Controles alternativos, Mirar por el ocular, Volver) | 13.5–16 px | 20–22 px, 64 px de alto |
+| «Acercar a» (Tornillos, Platina…) | 14 px | 20 px |
+| Fila del ocular (Dibujo, Centrar, Señalar, Perillas…) | 10 px | 16 px |
+| Laminilla / Muestra, Sonido, Ver todo, lupa de la foto | 12–13 px | 18–20 px |
+
+El panel de la derecha pasa de 340 a 460 px para que quepan, y sus cuatro botones van de 2 en 2.
+
+**Repetido con la letra grande (PC libre, semáforo tomado):** `PANTALLAS=aulas` en el estereoscópico, 73 de 73;
+`SOLO=aulas` en el microscopio, 21 de 21 (las tres pantallas; tableta sin cambio). No se agrandaron las fichas de
+«Conocer» ni el título: no se pidió. Sigue faltando probar en una pizarra real.
+
+![Pizarra, microscopio, paso 10: tarjeta y botones con letra grande](rendimiento/pizarra-letra-microscopio-guiame.webp)
+
+![Pizarra, microscopio por el ocular, paso 6](rendimiento/pizarra-letra-microscopio-ocular.webp)
+
+![Pizarra, estereoscópico por los oculares, paso 5](rendimiento/pizarra-letra-estereoscopio-oculares.webp)
+
 <!-- tabla de medir-arranque.mjs -->
-Medido el 10 dic 2026 a las 19:37 · CPU ×6 · GPU por software · 390 × 844 @3 · 3G simulada · HTTP/1.1 · mediana de 3 corridas (solo las piezas de A; las de C, pendientes de medir con la PC libre)
+Medido el 11 dic 2026 a las 17:12 · CPU ×6 · GPU por software · 390 × 844 @3 · 3G simulada · HTTP/1.1 · mediana de 3 corridas
 
 | Pieza | Carril | Calidad | Arranque | Portada | Pedidos | KB bajados | GLB KB | Cuadros/s al girar | Llamadas | Triángulos | Textura px | Presupuesto |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| microscopio | A | ligera | 4.8 s (5.5 · 4.7 · 4.8) | 2.0 s | 13 | 494 | 162 | 13 | 75 | 67,303 | 1 | **13 cps al girar** |
-| estereoscopio | A | ligera | 4.4 s (4.7 · 4.2 · 4.4) | 1.8 s | 11 | 447 | 131 | 18 | 53 | 49,790 | 256 | **18 cps al girar** |
+| microscopio | A | ligera | 4.3 s (4.7 · 4.3 · 4.3) | 1.8 s | 13 | 494 | 162 | 37 | 75 | 67,303 | 1 | ok |
+| estereoscopio | A | ligera | 4.0 s (4.2 · 4.0 · 4.0) | 1.7 s | 11 | 447 | 131 | 45 | 53 | 49,790 | 256 | ok |
+| balanza | C | ligera | 3.8 s (4.0 · 3.8 · 3.8) | 2.3 s | 11 | 416 | 64 | 56 | 70 | 26,231 | 1 | ok |
+| termometro | C | ligera | 4.6 s (4.8 · 4.6 · 4.5) | 2.1 s | 14 | 530 | 195 | 49 | 87 | 49,386 | 1 | ok |
+| probeta | C | ligera | 4.4 s (4.6 · 4.4 · 4.4) | 3.1 s | 12 | 512 | 72 | 57 | 27 | 14,274 | 1 | ok |
+| ph | C | ligera | 4.1 s (4.4 · 4.1 · 4.1) | 1.8 s | 14 | 376 | 43 | 33 | 96 | 47,851 | 256 | ok |
+| dinamometro | C | ligera | 4.5 s (4.6 · 4.5 · 4.3) | 2.3 s | 13 | 470 | 148 | 42 | 96 | 44,001 | 1 | ok |
+| mechero | C | ligera | 3.8 s (4.0 · 3.8 · 3.7) | 1.8 s | 11 | 418 | 104 | 55 | 43 | 29,270 | 1 | ok |
+| separacion | C | ligera | 6.3 s (6.5 · 6.3 · 6.3) | 2.9 s | 21 | 748 | 377 | 38 | 172 | 106,041 | 1 | **arranque 6325 ms, GLB 377 KB** |
+| clasifica | C | ligera | 2.4 s (2.5 · 2.4 · 2.4) | 3.3 s | 13 | 192 | 0 | — | — | — | — | ok |
+| vacunas | C | ligera | 2.4 s (2.4 · 2.4 · 2.4) | 1.6 s | 9 | 88 | 0 | — | — | — | — | ok |
 <!-- fin de la tabla -->
+
+## Mini 3D del ocular en el cel (11 dic)
+
+Lo encontró Gato en su cel: en «Mirar por el ocular» el 3D chico de abajo tenía la cámara fija (no se giraba ni se
+acercaba), se veía chico y, con la calidad ligera, borroso.
+
+| Qué | Antes | Ahora |
+|---|---|---|
+| Cámara del 3D chico (microscopio) | fija | un dedo en vacío gira la vista, dos dedos acercan o alejan, con límites; Guíame la lleva a la pieza del paso; «Ver todo» regresa |
+| Dos dedos con uno sobre una perilla (los dos) | la perilla giraba | la perilla se suelta (y si apenas empezaba, regresa) y los dos dedos acercan o alejan (`kit/dedos.js`) |
+| Resolución del 3D chico (los dos) | la de la calidad (×1 en ligera) | la de la pantalla (×3 en un cel de DPR 3) |
+| Alto del 3D chico, microscopio (360 · 390 · 412 px) | 225 · 242 · 294 px | 268 · 288 · 340 px |
+| Alto del 3D chico, estereoscópico (360 · 390 · 412 px) | 290 · 333 · 390 px | 310 · 353 · 410 px |
+| Campo del microscopio en el cel | 88 % del ancho | 82 % del ancho (no lo tapa nada: el 3D crece hacia abajo) |
+
+**Pruebas (PC libre, semáforo tomado):** `prueba-ocular-cel.mjs` con toques reales a 360 × 800, 390 × 844 y
+412 × 915 con DPR 3 y calidad ligera: microscopio 64 de 64, estereoscópico 64 de 64 (resolución, no tapa el campo,
+un dedo en vacío gira sin mover controles, un dedo en la perilla la gira sin mover la cámara, tres pellizcos con un
+dedo en la perilla sin girarla, pellizco en vacío, límites tras giros y pellizcos enormes, Guíame y «Ver todo»).
+Suites completas: estereoscópico 63 de 63; microscopio 302 de 302 (en la primera corrida, 300: las dos fallas
+eran revisiones que pedían el campo al 88 %; ahora piden 82 % y 3D ≥ 320 px).
+
+Antes · ahora · con Guíame (360 × 800, DPR 3):
+
+![Microscopio por el ocular en un cel de 360 px: antes, ahora y con Guíame en el tornillo macrométrico](rendimiento/ocular-cel-microscopio.webp)
+
+![Estereoscópico por los oculares en un cel de 360 px: antes, ahora y con Guíame en los tubos](rendimiento/ocular-cel-estereoscopio.webp)
 
 ## Por qué nadie llegaba (análisis del 9 dic; los tres puntos del arranque ya se hicieron el 10 dic)
 
