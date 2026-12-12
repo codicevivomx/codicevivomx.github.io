@@ -10,6 +10,7 @@
 // y en cel `pasos-barra-txt`, `pasos-relleno`, `pasos-pastilla`.
 import { campoRespuesta } from "./respuesta.js";
 import "./paneles.js";                             // un panel a la vez en el cel (se instala solo)
+import "./rotulos-auto.js";                        // los rótulos de las piezas no se enciman (se instala solo)
 
 const $ = (id) => document.getElementById(id);
 export const textoDe = (p, s) => (typeof p?.texto === "function" ? p.texto(s) : p?.texto ?? "");
