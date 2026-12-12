@@ -36,6 +36,23 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
      `agua`. Cada objeto necesita su archivo CC0 en `kit/sonidos/`, su renglón en `catalogo.json` y su crédito;
      en la página, `declararSonidos("<pieza>", {…})` y `sonarObjeto("<pieza>/<objeto>")`. El microscopio y el
      estereoscópico ya lo hacen (16 objetos, 16 archivos). No reusen los archivos de ellos.
+  5. **Muestras: una sola copia (Parte 9, 12 dic).** A es dueño de toda muestra que se ve con microscopio o
+     estereoscópico; sus páginas deben tomarlas de `microscopio-demo/fotos/` y de `estereoscopio/fotos/`, sin copia.
+     Hoy tienen copia propia:
+     - **Clasifica:** `clasifica/fotos/mosaicos/` de levadura, moho, diatomea y euglena, y las `tarjetas/*.webp`
+       pintadas. La de levadura es un recorte de 1740 px (pide 2500): ya hay una de 4032 × 2268, CC0, en
+       `../microscopio-demo/fotos/mosaicos/levadura-40x` (crédito en `microscopio-demo/fotos/creditos.json`,
+       `otras["levadura-40x"]`; la especie no viene en la fuente: está marcada «verificar»). Cambien a esa y, con
+       permiso de Gato, borren la suya. Las de moho, diatomea y euglena pásenmelas (archivo, autor, licencia, enlace)
+       y las subo a `microscopio-demo/fotos/` con su crédito; después apunten allá.
+     - **Vacunas:** las bacterias ya salen de `../microscopio-demo/fotos/mosaicos/yogur-100x` (bien), pero las
+       células de saliva las dibuja `dibujarVacio()` en `vacunas.js`: es copia. Usen la laminilla `mejilla`
+       (`microscopio-demo/celulas.js`: `muestra("mejilla")` y `dibujarCampo(…)`, o la foto `mejilla-40x`).
+  6. **«Foto real» prestada (Parte 7).** Donde un aumento no tiene foto, el microscopio enseña la del aumento más
+     cercano y lo dice («Foto a 40×»). Si en sus páginas enseñan una foto de otro aumento, pongan la misma nota.
+  7. **Revisión de uso (§17.7).** `revision-uso.mjs` recorre una pieza en «Usar» a 360 × 640 con toques reales y
+     audita cada momento (botones de menos de 40 px, cortados, tapados, encimados, más de un panel). Hoy conoce
+     micro y estéreo; para sus piezas añadan su recorrido en el mismo archivo (pídanmelo si prefieren que lo haga yo).
 
 - **A C · dos dedos en el 3D (11 dic):** en el cel de Gato, pellizcar con un dedo sobre una perilla la giraba. En el
   microscopio y el estereoscópico ya no (`kit/dedos.js`, receta en `docs/estandar-instrumentos.md` §12). Revisen sus
@@ -142,6 +159,32 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
   de la mitad del lienzo porque el encuadre se apagaba. Ya no se apaga (cuenta de un lado); la regla puede relajarse.
 - **A C · sigue pendiente** lo anotado el 9 dic en `docs/carriles/C.md` («Pendientes anotados por A»), incluida la
   falla «alejar tiene tope» de la balanza en `probar-camara.mjs`.
+
+## Notas para retomar — A (pulido, 12 dic)
+
+- **Qué quedó (rama demo/microscopio, un commit por parte):** toques (`kit/toques.js`, §17.1), un panel a la vez
+  (`kit/paneles.js`), etiquetas que no se enciman (`kit/acomodo.js`, `etiquetas.js`, `rotulos-auto.js`), «Ver todo»
+  (`CAM.verTodo` y `CAM.cortadas`), portada sin estorbos, un sonido por objeto (`kit/sonidos/catalogo.json`,
+  `revisar-sonidos.mjs`), fotos reales en todos los aumentos con foto prestada («Foto a 40×»), revisión de uso real
+  (`revision-uso.mjs`, §17.7) y detalle del dibujo de las laminillas.
+- **Errores reales que sacó la revisión de uso** (los tres ya corregidos):
+  1. `pxPorMetro` de `kit/toques.js` no contaba el corrimiento de la vista: las zonas chicas no llegaban a 40 px.
+  2. Estereoscópico: el crédito de la foto (botón `#o-verfoto`) heredaba `visibility: hidden` de `.o-texturas`: no
+     se veía ni se podía abrir la tarjeta de la foto. Arreglo en `estereo.css`.
+  3. Microscopio: tras girar el revólver, el rebote final quedaba a medias cuando el dibujo se pausaba y el siguiente
+     toque al revólver se perdía (`siguienteObjetivo`). Además la pista decía «afina con el tornillo chico» cuando el
+     micro ya no alcanzaba el foco: ahora manda al macro (4× y 10×) o a regresar a 10× (40×).
+- **Lo que no quedó cómodo y se dice tal cual:** en 360 × 640, bajo el ocular, el 3D chico deja al macro y a las perillas
+  del carro una zona de toque angosta (2 a 4 de 25 puntos de la rejilla). Se pueden tomar, pero no cómodo; lo cómodo ahí
+  es «Perillas» y las vistas de cerca. La revisión lo lista como nota (·), no como falla.
+- **Dibujo de las laminillas (Parte 9):** el detalle fino estaba atado a `s` (px por µm) con umbrales pensados para un
+  lienzo grande: en un cel (295 px, calidad ligera) a 40× nunca se activaba. Ahora sangre, yogur y charco lo activan
+  con `s > 0.55`, y cebolla y mejilla con el campo de 40× (`lim < 520`). Sangre a 4× y 10× en pantalla chica usa un
+  patrón (`punteadoSangre`), no miles de círculos.
+- **Fotos que siguen faltando:** mejilla 4× y 10×, yogur 4× y 10× (usan la prestada); maguey 40× (1588 px) y hoja 40×
+  (2150 px) no tienen reemplazo de 2500 px con licencia libre: se quedan, y hoja 40× ganó una segunda foto (menta).
+- **Pendiente:** tabla de `medir-arranque` de las 10 piezas (CORRIDAS=3); los sonidos se eligieron por título y forma
+  de onda, nadie los ha oído en un cel; C tiene que adoptar `elegirToque`, `crearRescate` y `CAM.verTodo`.
 
 ## Notas para retomar — A (portada inmediata en las 11 piezas y letra de la pizarra, 11 dic)
 

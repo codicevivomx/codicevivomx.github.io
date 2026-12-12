@@ -470,6 +470,39 @@ y cómoda en un cel de 360 px.** Todo lo de esta sección salió del cel de Gato
   archivo, si falta el archivo o su crédito, o si la página declara algo distinto del catálogo. Las piezas que aún
   usan los genéricos (`sonar.revolver()`, `sonar.trinquete()`…) salen como «pendientes»; con `--estricto`, fallan.
 
+### 17.7 Revisión de uso real (`revision-uso.mjs`)
+
+- Antes de cerrar un instrumento se usa completo en «Usar», sin Guíame, a 360 × 640 con DPR 3 y toques reales:
+  `node plantilla/modelos/kit-instrumentos/fuentes/revision-uso.mjs micro|estereo [carpeta]` (con el semáforo).
+- En cada momento toma una captura y revisa: nada encimado ni tapado, nada cortado por la orilla, ningún botón de
+  menos de 40 px, un panel a la vez, cada control del 3D a la vista y agarrable, y que cada gesto cambie lo que debe.
+- Lo que salió de la primera revisión (12 dic) y ya es regla:
+  - el chip de la muestra, «Ver todo» del 3D chico, la × de los avisos, la barra de pasos y los botones de la lupa
+    miden 40 px también en el cel;
+  - las vistas y la tarjeta de Guíame bajan con la barra de arriba si el estado ocupa dos renglones
+    (`--barra-abajo`, lo mide `kit/arranque.js`); antes le tapaban el chip al estereoscópico;
+  - la × de un cajón sigue a la vista al bajar la lista (`kit/paneles.js`);
+  - «Controles alternativos» no parte la palabra en 360 px;
+  - en pantallas de menos de 700 px de alto el campo del ocular cede alto al 3D de los controles;
+  - `pxPorMetro` del kit mide proyectando (con el recorte del marco no daba los 40 px a las zonas chicas).
+- Para otra pieza: copia el bloque del estereoscópico, cambia la lista de controles y el nombre del gancho de
+  pruebas (`pantallaControl`, `controlDeNodo` o `controlEn`, `E`).
+
+### 17.8 Muestras: una sola copia y el dibujo al nivel de la foto
+
+- **Dueño:** el carril A. Toda muestra que se ve con microscopio o estereoscópico vive en `microscopio-demo/` o en
+  `estereoscopio/` (dibujo, foto y crédito). Las demás piezas la toman de ahí; ninguna guarda copia propia.
+- **Foto en cada aumento:** real, de 2500 px o más, con licencia libre y crédito a la vista. Donde falta, «Foto real»
+  enseña la del aumento más cercano y lo dice («Foto a 40×»); la lista de faltantes está en `creditos.json` (`faltan`).
+- **Dibujo contra foto:** se comparan lado a lado a 360 px en cada aumento. Si el dibujo se ve más simple (células
+  parejas, sin textura, sin estructuras que la foto sí enseña), se le sube el detalle.
+- **El detalle fino va por aumento, no por tamaño de lienzo.** En un cel el ocular mide unos 295 px (calidad ligera):
+  un umbral como `s > 1` (px por µm) nunca se cumple ahí y el dibujo se queda plano. Usar el campo (`lim < 520` =
+  40×) o un umbral que el cel sí alcance (`s > 0.55`).
+- **Rendimiento:** tras subir detalle se mide con `medir-ocular.mjs` (`Q="&calidad=ligera"`, CPU ×4): arriba de 30
+  cuadros por segundo moviendo el carro y enfocando. Lo muy denso (glóbulos a 4× y 10×) se pinta con un patrón, no
+  con miles de círculos.
+
 ## Laminilla nueva (microscopio; el mismo patrón sirve para cualquier catálogo de muestras)
 
 Una laminilla = **una entrada en `MUESTRAS`** (`celulas.js`: cómo se dibuja) **+ un módulo de datos**
