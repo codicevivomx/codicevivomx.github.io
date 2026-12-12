@@ -54,6 +54,12 @@ export function instalarPaneles() {
   if (puesto || typeof document === "undefined" || /[?&]paneles=no\b/.test(location.search)) return;
   puesto = true;
   window.__paneles = cuenta;
+  // 12 dic: el botón de cerrar de un cajón (lista de muestras, foto, prueba, resumen) no se va con el scroll: en 360 × 640
+  // la lista es más alta que la pantalla y, al bajar, ya no había con qué cerrar
+  document.addEventListener("scroll", (e) => {
+    const p = e.target; if (!p || !p.classList || !p.classList.contains("cajon-panel")) return;
+    const x = p.querySelector(":scope > .cerrar"); if (x) x.style.top = `${p.scrollTop + 12}px`;
+  }, true);
   const armar = () => {
     const pasos = $("pasos"), banda = $("conocer-banda"), ficha = $("ficha");
     let antes = { guia: guiaAbierta(), conocer: enConocer(), ficha: visible(ficha) };

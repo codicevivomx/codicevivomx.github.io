@@ -135,6 +135,17 @@
     var falta = b.getBoundingClientRect().bottom + 10 - window.innerHeight, alto = img.getBoundingClientRect().height;
     if (falta > 0 && alto > 0) img.style.maxHeight = Math.max(96, Math.floor(alto - falta)) + "px";
   }
+  // 12 dic: la barra de arriba (título, estado, chip) mide su orilla de abajo para que las vistas no le tapen nada si el
+  // estado se va a dos renglones en 360 px (kit/demo.css usa --barra-abajo)
+  function medirBarra() {
+    var b = document.querySelector(".escena .barra") || document.querySelector(".barra"), app = document.getElementById("app") || document.body;
+    if (!b) return;
+    var pon = function () { var r = b.getBoundingClientRect(); if (r.height) app.style.setProperty("--barra-abajo", Math.round(r.bottom) + "px"); };
+    pon();
+    if (window.ResizeObserver) new ResizeObserver(pon).observe(b);
+    window.addEventListener("resize", pon);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", medirBarra); else medirBarra();
   window.__portada = portadaSinEstorbos;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", portadaSinEstorbos); else portadaSinEstorbos();
   window.addEventListener("load", portadaSinEstorbos);

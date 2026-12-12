@@ -21,12 +21,17 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), v = new THREE.Vect
 const visible = (o) => { for (let n = o; n; n = n.parent) if (!n.visible) return false; return true; };
 
 // px de pantalla por metro a la distancia de un punto del mundo (0 si queda detrás de la cámara)
+// Se mide proyectando dos puntos separados 1 cm a lo ancho de la cámara: así cuenta también el recorte de la vista
+// (setViewOffset del marco de kit/camara.js), que la cuenta con el fov no veía (12 dic: en la mesa a 360 px las zonas
+// chicas no recibían sus 40 px).
+const v2 = new THREE.Vector3(), lado = new THREE.Vector3();
 export function pxPorMetro(camara, lienzo, punto) {
-  const d = v.copy(punto).applyMatrix4(camara.matrixWorldInverse).z;
-  if (d >= 0) return 0;
-  const alto = lienzo.getBoundingClientRect().height;
-  return camara.isPerspectiveCamera ? alto * (camara.zoom || 1) / (2 * Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2) * -d)
-    : alto * camara.zoom / (camara.top - camara.bottom);
+  camara.updateMatrixWorld();
+  if (v.copy(punto).applyMatrix4(camara.matrixWorldInverse).z >= 0) return 0;
+  const r = lienzo.getBoundingClientRect();
+  lado.setFromMatrixColumn(camara.matrixWorld, 0).normalize().multiplyScalar(0.01);
+  v.copy(punto).project(camara); v2.copy(punto).add(lado).project(camara);
+  return Math.hypot((v2.x - v.x) / 2 * r.width, (v2.y - v.y) / 2 * r.height) / 0.01;
 }
 // un punto del mundo en px de la ventana (null detrás de la cámara)
 export function aPantalla(camara, lienzo, punto) {

@@ -1050,6 +1050,7 @@ window.__estereo = {
   camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
   objetivo: () => controles.target.toArray(), viajando: () => !!viaje, vista: () => vistaNormal,
   nodoEn: (x, y) => nodoEn({ clientX: x, clientY: y }),
+  controlDeNodo: (x, y) => CONTROL_DE_NODO[nodoEn({ clientX: x, clientY: y })] || null,   // qué control toma el dedo ahí (revision-uso.mjs)
   pintarCampo,
 };
 if (CAPTURA && CAPTURA !== "frio") iniciar();            // «frio»: con la portada, como un arranque real (medir-arranque.mjs)

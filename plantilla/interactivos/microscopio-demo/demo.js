@@ -432,7 +432,9 @@ function encajarRevolver() {        // al soltar: encaja en el objetivo más cer
 function animandoRev() { return Math.abs(E.revVis - E.rev) > 1e-3 || Math.abs(E.revVel) > 1e-3; }
 function terminarGiro() { if (E.revClic === false) clicRevolver(); E.revVis = E.rev; E.revVel = 0; E.revT = 0; E.revInicio = 0; cambio(); }
 function siguienteObjetivo() {      // tocar el revólver o el botón: 4× → 10× → 40× → (pasa por el 100×) → 4×
-  if (animandoRev() || E.arrastrandoRev) return;     // no se enciman dos giros
+  // no se enciman dos giros; el rebotito final (menos de 1/20 de paso) no cuenta: si el dibujo se pausaba ahí, el
+  // siguiente toque se perdía
+  if (Math.abs(E.revVis - E.rev) > 0.05 || E.arrastrandoRev) return;
   E.rev += objActual() === 2 ? 2 : 1;
   encajarRevolver();
 }
@@ -718,6 +720,14 @@ function guia(celulasVistas = 1) {
   if (s.o.aceite) return { control: null, texto: "El 100× necesita aceite de inmersión (nivel prepa)." };
   if (s.d > s.o.tol * 8 && objActual() < 2) {
     return { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: s.foco < 0 ? "Borroso: gira el tornillo grande, a un lado del brazo, para subir la platina." : "Borroso: gira el tornillo grande, a un lado del brazo, para bajar la platina." };
+  }
+  // el micro tiene poco recorrido: si ya está en su tope y la imagen sigue borrosa, la pista no lo sigue pidiendo
+  const mHi = Math.min(MICRO, s.o.max - E.platina), falta = Math.max(-MICRO - -E.platina, -E.platina - mHi, 0);   // lo que le faltaría al micro en su tope
+  const enTope = E.micro <= -MICRO + 1e-9 || E.micro >= mHi - 1e-9;       // ya lo giró hasta donde da
+  if (s.blur > 0.6 && enTope && falta / s.o.tol * s.dof > 0.55) {
+    return objActual() < 2
+      ? { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: "El tornillo chico ya no alcanza: da un giro corto al tornillo grande y vuelve a afinar con el chico." }
+      : { control: "revolver", sentido: -1, texto: "El tornillo chico ya no alcanza: regresa a 10×, enfoca ahí y vuelve a 40×." };
   }
   if (s.blur > 0.6) return { control: "micro", sentido: s.foco < 0 ? 1 : -1, texto: "Casi: afina despacio con el tornillo chico, al centro del grande." };
   if (E.mancha) return { control: null, texto: "Hay una mancha borrosa: es grasa del dedo en la lente. Límpiala con papel para lentes." };
@@ -1152,13 +1162,13 @@ function enlace(texto, url) {
 function actualizarBotonFoto() {
   const f = fotoActual(), b = $("o-verfoto"), texto = FOTO.prestada ? `Foto a ${FOTO.prestada}` : "Foto real";
   if (b.hidden !== !f) b.hidden = !f;
+  if (b.lastElementChild.textContent !== texto) { b.lastElementChild.textContent = texto; b.setAttribute("aria-label", FOTO.prestada ? `Ver foto real (es la foto a ${FOTO.prestada}: a este aumento todavía no hay)` : "Ver foto real"); }
   if (MUESTRAS[E.muestra]?.fichaFotos) actualizarTexturas();       // su crédito corto cambia con el aumento
   if (f && FOTO.abierta && (FOTO.actual !== f || FOTO.notaDe !== FOTO.prestada)) llenarFoto(f);   // cambió el aumento con la tarjeta abierta
   if (!f && FOTO.abierta) abrirFoto(false);
 }
 // la foto va en mosaico multirresolución (estándar §5, «Zoom de verdad»): se ve completa y se acerca hasta el detalle del
 // original bajando solo los cuadros que se ven (kit/visor-mosaico.js, se importa al abrir la primera foto)
-  if (b.lastElementChild.textContent !== texto) { b.lastElementChild.textContent = texto; b.setAttribute("aria-label", FOTO.prestada ? `Ver foto real (es la foto a ${FOTO.prestada}: a este aumento todavía no hay)` : "Ver foto real"); }
 let pVisor = null;
 function visor() {
   return (pVisor ||= import("../kit/visor-mosaico.js").then(({ visorMosaico }) =>
@@ -1444,7 +1454,7 @@ function conectarToques() {
     if (gesto?.control) { soltarPorDosDedos(el); return; }
     if (gesto || DEDOS.otros(ev)) return;
     const control = E.conocer && E.modo === "normal" ? null : controlEn(ev);  // «Conocer»: arrastrar solo gira la cámara
-    gesto = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, ux: ev.clientX, uy: ev.clientY, t: performance.now(), tu: performance.now(), vx: 0, vy: 0, control, movio: false,
+    gesto = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, ux: ev.clientX, uy: ev.clientY, t: performance.now(), ts: ev.timeStamp, tu: performance.now(), vx: 0, vy: 0, control, movio: false,
       antes: control ? foto(E, MOVIBLES) : null, tipo: ev.pointerType };
     if (control === "macro") E.macroCrudo = E.platina;
     if (control === "huella") {          // por el centro: el dedo deja huellas en la muestra
@@ -1486,7 +1496,9 @@ function conectarToques() {
       }
       return;                                          // «Usar»: mover nunca abre fichas
     }
-    if (performance.now() - g.t > 700) return;
+    // lo que duró el dedo, por la hora de los eventos: si la página se atora un momento (carga de fotos), un toque
+    // corto no se toma por toque largo ni se pierde
+    if (ev.timeStamp - g.ts > 700) return;
     if (E.conocer && E.modo === "normal") {            // «Conocer»: tocar una parte muestra su ficha
       const parte = parteEn(ev);
       if (REC.activo) { if (parte) irParte(ORDEN.indexOf(parte)); }
