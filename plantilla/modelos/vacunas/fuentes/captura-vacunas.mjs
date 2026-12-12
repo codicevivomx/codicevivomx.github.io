@@ -7,6 +7,7 @@
 // aparece, el brote con predicción (barra con el dedo, soltar, tabla), cada error con su consecuencia y su conteo, la
 // balanza de decisión, la conclusión que no se guarda, Guíame completa con toques reales en los tres anchos con el
 // revisor del blindaje, Ponte a prueba, el reto y la evidencia.
+import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";
@@ -25,7 +26,7 @@ const SALIDA = process.argv[2] || join(tmpdir(), "carril-C", "vacunas-capturas")
 const SOLO = (process.env.SOLO || "").split(",").filter(Boolean);
 const va = (g) => !SOLO.length || SOLO.includes(g);
 mkdirSync(SALIDA, { recursive: true });
-const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg" };
+const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".svg": "image/svg+xml", ".glb": "model/gltf-binary", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg" };
 const srv = createServer((q, r) => {
   const f = join(SITIO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
@@ -167,13 +168,27 @@ if (va("agentes")) {
   await foto("cel-ficha-bacteria.png");
   await tocar("#f-virus"); await w(300);
   anota("la del virus: no es célula, solo se multiplica dentro de una", (await E("vio_virus_ficha")) && /No es una célula/.test(await evalua("document.getElementById('ficha-agente').textContent")));
+  await tocar("#b-ver-bacteria"); await w(600);
+  anota("«Laminilla de yogur» abre el microscopio 3D real (el de A) con esa laminilla", (await evalua("!document.getElementById('micro-capa').hidden")) && /m=yogur/.test(await evalua("document.getElementById('micro-marco').src")));
+  await tocar("#micro-volver"); await w(400);
+  anota("volver sin haber enfocado: avisa y no cuenta como visto", !(await E("vio_bacteria")) && /Aún no viste/.test(await aviso()), { aviso: await aviso() });
   await tocar("#b-ver-bacteria");
+  anota("con luz, ocular y enfocado a 400× (objetivo de 40×) se ven las bacterias", await usarMicro(2) && (await E("vio_bacteria")), { m: await T("micro()") });
+  await foto("cel-micro-bacteria-3d.png");
+  await tocar("#micro-volver");
   await hastaQue(async () => (await T("visor()"))?.listo, 10000); await w(800);
-  anota("la foto real del yogur se abre con zoom", (await E("vio_bacteria")) && (await T("visor()"))?.listo === true);
+  anota("al volver, la foto real del yogur a 1000× se abre con zoom", (await T("visor()"))?.listo === true);
   await foto("cel-micro-bacteria.png");
-  await tocar("#b-ver-virus"); await w(500);
-  anota("error «virus_microscopio»: el virus no aparece, con su consecuencia (y no cuenta)", /demasiado pequeño/.test(await aviso()) && (await errores("virus_microscopio")) === 0 && (await evalua("!document.getElementById('micro-vacio').hidden")), { aviso: await aviso() });
+  await tocar("#b-ver-virus");
+  anota("«Muestra de saliva» abre el microscopio con la laminilla de mejilla", /m=mejilla/.test(await evalua("document.getElementById('micro-marco').src")));
+  await usarMicro(2);
+  await foto("cel-micro-virus-3d.png");
+  await tocar("#micro-volver"); await w(500);
+  anota("error «virus_microscopio»: el virus no aparece por más que se enfoque a 400×, con su consecuencia (y no cuenta)", (await E("intento_virus")) && (await errores("virus_microscopio")) === 0 && (await evalua("!document.getElementById('electronico').hidden")), { aviso: await aviso() });
   await foto("cel-micro-virus.png");
+  await tocar("#b-electronico"); await w(1200);
+  anota("«Verlo con microscopio electrónico»: fotos reales en blanco y negro con su crédito (CDC) y enlace", (await E("vio_electronico")) && await evalua("(() => { const f = [...document.querySelectorAll('#electronico-fotos figure')]; return f.length >= 1 && f.every((x) => x.querySelector('img').naturalWidth > 0 && /CDC/.test(x.textContent) && /phil\\.cdc\\.gov/.test(x.querySelector('a').href)); })()"));
+  await foto("cel-micro-electronico.png");
 }
 
 // ---------------------------------------------------------------- el brote
@@ -197,8 +212,8 @@ if (va("brote")) {
   anota("con 90 % el brote se apaga (≤ 10 %) y queda en la tabla", c2.pct === r90.pct && (await E("detuvo")) && (await evalua("document.querySelectorAll('#corridas tbody tr').length")) === 2, { c2, r90 });
   await foto("cel-brote-90.png");
   anota("fuera de Guíame aparece la pregunta del contraste", await evalua("!document.getElementById('por-que').hidden"));
-  await tocar("#por-que .kit-respuesta-ops button:nth-child(3)");
-  anota("respuesta equivocada (antibiótico): pista y no avanza", !(await E("contraste_ok")) && /antibiótico/.test(await evalua("document.querySelector('#por-que .kit-respuesta-nota').textContent")));
+  await tocar("#por-que .kit-respuesta-ops button:nth-child(2)");
+  anota("respuesta equivocada (los bebés son más fuertes): pista y no avanza", !(await E("contraste_ok")) && /más frágiles/.test(await evalua("document.querySelector('#por-que .kit-respuesta-nota').textContent")));
   await tocar("#por-que .kit-respuesta-ops button:nth-child(1)");
   anota("la buena: contraste anotado y la pregunta se va", (await E("contraste_ok")) && (await evalua("document.getElementById('por-que').hidden")));
   anota("«baja_vacunacion» no cuenta mientras no se baje la vacunación", (await errores("baja_vacunacion")) === 0);
@@ -266,6 +281,16 @@ async function revisarTexto(b) {
   textoPide.push(ok);
   if (!ok) anota(`Guíame: el texto pide lo que señala la flecha (${b.id})`, false, { t });
 }
+// el microscopio incrustado (página de A): se deja con luz, por el ocular y enfocado con el objetivo k (1 = 10×, 2 = 40×)
+// escribiendo su estado; los toques sobre el microscopio los prueba la suite de A (captura-demo). Devuelve si vacunas lo notó
+async function usarMicro(k) {
+  const dentro = (x) => evalua(`(() => { try { const w = document.getElementById("micro-marco").contentWindow, d = w.__demo; if (!d) return null; ${x} } catch (e) { return "error: " + e.message; } })()`);
+  await hastaQue(async () => (await dentro("return !!d.E.laminilla;")) === true, 25000);
+  await dentro(`d.E.luz = true; d.E.rev = ${k}; d.E.platina = 0; d.E.micro = 0; if (d.E.modo !== "ocular") d.abrirOcular(); d.cambio(); return true;`);
+  const ok = await hastaQue(async () => (await T("micro()"))?.logrado === true, 8000);
+  await w(900);
+  return !!ok;
+}
 async function seguirFlecha(nombre) {
   const b = await T("blanco()");
   if (!b) { anota(`flecha de «${nombre}»: señala algo`, false); return false; }
@@ -300,21 +325,24 @@ async function guiaCompleta(ancho, alto) {
   await revisarPaso(1, ancho, "bacteria"); await seguirFlecha("bacteria");
   await revisarPaso(2, ancho, "virus"); await seguirFlecha("virus");
   await revisarPaso(3, ancho, "ver_bacteria"); await seguirFlecha("ver_bacteria");
+  await usarMicro(2); await tocar("#micro-volver");
   await hastaQue(async () => (await T("visor()"))?.listo, 10000); await w(700);
   await revisarPaso(4, ancho, "ver_virus"); await seguirFlecha("ver_virus");
-  await revisarPaso(5, ancho, "hipotesis"); await opcionDelPaso("Cada enfermo contagia a varias personas, a veces antes de sentirse mal");
-  await revisarPaso(6, ancho, "soltar");
+  await usarMicro(2); await tocar("#micro-volver"); await w(500);
+  await revisarPaso(5, ancho, "electronico"); await seguirFlecha("electronico");
+  await revisarPaso(6, ancho, "hipotesis"); await opcionDelPaso("Cada enfermo contagia a varios");
+  await revisarPaso(7, ancho, "soltar");
   await evalua("window.__vlog = []; document.getElementById('vac').addEventListener('input', (e) => __vlog.push(e.target.value + ' ' + __vacunas.guia().id + ' ' + Math.round(performance.now())), true); window.__vlog2 = []; document.addEventListener('pointerdown', (e) => __vlog2.push(Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' ' + (e.target.id || e.target.className) + ' ' + Math.round(performance.now())), true); 1");
   await pasoBrote(async () => (await E("corridas")) >= 1);
   anota(`${ancho}: la primera corrida sale con nadie vacunado (la mesa no se mueve bajo el dedo)`, (await E("vacunados_pct")) === 0, { v: await E("vacunados_pct"), log: await evalua("__vlog"), toques: await evalua("__vlog2") });          // primera corrida, con nadie vacunado
-  await revisarPaso(7, ancho, "vacunar");
+  await revisarPaso(8, ancho, "vacunar");
   await pasoBrote(async () => (await E("max_vac_corrida")) >= 50);
-  await revisarPaso(8, ancho, "detener");
+  await revisarPaso(9, ancho, "detener");
   await pasoBrote(async () => E("detuvo"));
-  await revisarPaso(9, ancho, "contrastar"); await opcionDelPaso("Casi todos a su alrededor estaban vacunados: el virus no encontró a quién pasar");
-  await revisarPaso(10, ancho, "balanza");
+  await revisarPaso(10, ancho, "contrastar"); await opcionDelPaso("El virus no encontró a quién pasar");
+  await revisarPaso(11, ancho, "balanza");
   for (let k = 0; k < 20 && (await E("tarjetas_bien")) < 8; k++) await seguirFlecha("balanza");
-  await revisarPaso(11, ancho, "concluir");
+  await revisarPaso(12, ancho, "concluir");
   await seguirFlecha("concluir"); await cdp("Input.insertText", { text: "Vacunarse protege a los demás y los riesgos son leves." }); await w(300);
   await seguirFlecha("concluir");
   await hastaQue(async () => (await T("guiasListas()")) > listas0, 5000);
@@ -322,7 +350,7 @@ async function guiaCompleta(ancho, alto) {
   anota(`${ancho}: Guíame: en cada acción el texto pide justo lo que señala la flecha`, textoPide.length >= 15 && textoPide.every(Boolean), { revisados: textoPide.length });
   textoPide.length = 0;
   const s = await T("sesion()");
-  anota(`${ancho}: Guíame completa con toques reales (11 pasos, brote detenido, 8 tarjetas, sin errores contados)`, (await T("guiasListas()")) === listas0 + 1 && (await E("detuvo")) && (await E("tarjetas_bien")) === 8 && Object.values(s.errores || {}).every((x) => x === 0), { g: await T("guia()"), err: s.errores, corridas: await T("corridas()") });
+  anota(`${ancho}: Guíame completa con toques reales (12 pasos, brote detenido, 8 tarjetas, sin errores contados)`, (await T("guiasListas()")) === listas0 + 1 && (await E("detuvo")) && (await E("tarjetas_bien")) === 8 && Object.values(s.errores || {}).every((x) => x === 0), { g: await T("guia()"), err: s.errores, corridas: await T("corridas()") });
   const r = REV.resumen(); anota(`blindaje ${ancho} × ${alto} @3: en todo el Guíame la foto y el patio no quedan en negro y no sale ningún aviso de error`, r.fallas.length === 0 && r.campos >= 1, r); REV = null;
 }
 if (va("guia")) for (const [a, h] of [[360, 800], [390, 844], [412, 915]]) await guiaCompleta(a, h);

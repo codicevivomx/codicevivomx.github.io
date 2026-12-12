@@ -49,15 +49,19 @@
       "credito": { "titulo": "Eubacteria (263 09) Yoghurt bacteria.jpg", "autor": "Josef Reischig", "licencia": "CC BY-SA 3.0", "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es", "enlace": "https://commons.wikimedia.org/wiki/File:Eubacteria_(263_09)_Yoghurt_bacteria.jpg" }
     },
     "virus": {
-      "texto": "Una gota de saliva de alguien con sarampión, a 1000×: se ven algunas células de la boca, pero ningún virus.",
+      "texto": "Muestra de saliva (la laminilla de mejilla del microscopio) a 400×: se ven células de la boca, pero ningún virus.",
       "limite": "El microscopio óptico no separa dos puntos a menos de unos 0.2 µm (200 nm): casi todos los virus son más chicos.",
       "verificar": true
-    }
+    },
+    "electronico": [
+      { "archivo": "fotos/sarampion-tem.webp", "alt": "Foto en blanco y negro de microscopio electrónico: una partícula redonda del virus del sarampión, con borde oscuro y granos adentro", "titulo": "Un virus del sarampión.", "texto": "Mide de 100 a 200 nm: en un milímetro cabrían en fila de 5 000 a 10 000. La foto es en blanco y negro porque se hace con electrones, no con luz.", "credito": "CDC/ Cynthia S. Goldsmith; William Bellini, Ph.D.", "url": "https://phil.cdc.gov/Details.aspx?pid=8429", "licencia": "dominio público, CDC PHIL 8429", "verificar": "aumento y año: la ficha no los da" },
+      { "archivo": "fotos/sarampion-tem-celula.webp", "alt": "Foto en blanco y negro de microscopio electrónico: un virus del sarampión pegado al borde de una célula, con rótulos en inglés", "titulo": "El virus junto a una célula.", "texto": "Es la bolita del centro; lo gris de alrededor es la célula. Los rótulos vienen en inglés en la foto original.", "credito": "CDC/ Brian W.J. Mahy", "url": "https://phil.cdc.gov/Details.aspx?pid=12733", "licencia": "dominio público, CDC PHIL 12733", "verificar": "aumento y año: la ficha no los da" }
+    ]
   },
   "hipotesis": [
-    "Cada enfermo contagia a varias personas, a veces antes de sentirse mal",
-    "El microbio se multiplica muy rápido dentro del cuerpo",
-    "La gente está muy junta y se mueve mucho"
+    "Cada enfermo contagia a varios",
+    "El microbio se multiplica rápido",
+    "La gente está muy junta"
   ],
   "tarjetas_balanza": [
     { "id": "protege", "texto": "La vacuna triple viral (SRP) protege contra sarampión, rubéola y parotiditis (paperas).", "lado": "beneficio", "tipo": "salud", "fuente": "Secretaría de Salud, Esquema Nacional de Vacunación", "verificar": true },
@@ -73,9 +77,10 @@
     { "id": "vista", "tipo": "estado", "valores": ["agentes", "brote", "balanza"], "inicial": "agentes", "lo_cambia": "las pestañas de arriba" },
     { "id": "vio_bacteria_ficha", "tipo": "bool", "inicial": false, "lo_cambia": "tocar la tarjeta de la bacteria" },
     { "id": "vio_virus_ficha", "tipo": "bool", "inicial": false, "lo_cambia": "tocar la tarjeta del virus" },
-    { "id": "vio_bacteria", "tipo": "bool", "inicial": false, "lo_cambia": "«Mirar la laminilla de yogur» en el microscopio" },
-    { "id": "busco_virus", "tipo": "bool", "inicial": false, "lo_cambia": "«Buscar el virus» en el microscopio (momentáneo: el error)" },
-    { "id": "intento_virus", "tipo": "bool", "inicial": false, "lo_cambia": "«Buscar el virus» en el microscopio (se queda)" },
+    { "id": "vio_bacteria", "tipo": "bool", "inicial": false, "lo_cambia": "mirar la laminilla de yogur enfocada a 400× (objetivo de 40×) en el microscopio (se queda)" },
+    { "id": "busco_virus", "tipo": "bool", "inicial": false, "lo_cambia": "al lograr enfocar la muestra de saliva sin que aparezca el virus (momentáneo: el error)" },
+    { "id": "intento_virus", "tipo": "bool", "inicial": false, "lo_cambia": "mirar la muestra de saliva enfocada a 40× en el microscopio (se queda)" },
+    { "id": "vio_electronico", "tipo": "bool", "inicial": false, "lo_cambia": "«Verlo con microscopio electrónico» (se queda)" },
     { "id": "hipotesis_lista", "tipo": "bool", "inicial": false, "lo_cambia": "elegir o escribir la hipótesis" },
     { "id": "vacunados_pct", "tipo": "numero", "inicial": 0, "lo_cambia": "la barra «Vacunados» del brote (de 10 en 10)" },
     { "id": "prediccion", "tipo": "estado", "valores": ["ninguna", "pocos", "mitad", "casi_todos"], "inicial": "ninguna", "lo_cambia": "predecir antes de soltar el brote" },
@@ -100,17 +105,18 @@
   "guia": [
     { "id": "bacteria", "titulo": "La bacteria", "texto": "Toca la tarjeta de la bacteria: cuánto mide, cómo es y cómo se reproduce.", "control": "ficha_bacteria", "se_cumple": "vio_bacteria_ficha" },
     { "id": "virus", "titulo": "El virus", "texto": "Toca la tarjeta del virus. Compara: ¿es una célula? ¿puede reproducirse solo?", "control": "ficha_virus", "se_cumple": "vio_virus_ficha" },
-    { "id": "ver_bacteria", "titulo": "Al microscopio", "texto": "Toca «Mirar la laminilla de yogur», abajo, en el microscopio: verás bacterias reales.", "control": "ver_bacteria", "se_cumple": "vio_bacteria" },
-    { "id": "ver_virus", "titulo": "¿Y el virus?", "texto": "Toca «Buscar el virus del sarampión». ¿Lo encuentras?", "control": "ver_virus", "se_cumple": "intento_virus" },
-    { "id": "hipotesis", "titulo": "Tu hipótesis", "texto": "Antes de soltar el brote: ¿por qué crees que una enfermedad como el sarampión se propaga tan rápido?", "control": null, "se_cumple": "hipotesis_lista", "pide_respuesta": { "variable": "hipotesis", "etiqueta": "Se propaga rápido porque…", "opciones": ["Cada enfermo contagia a varias personas, a veces antes de sentirse mal", "El microbio se multiplica muy rápido dentro del cuerpo", "La gente está muy junta y se mueve mucho"] } },
+    { "id": "ver_bacteria", "titulo": "Al microscopio", "texto": "Toca «Laminilla de yogur» y busca las bacterias con el microscopio.", "control": "ver_bacteria", "se_cumple": "vio_bacteria" },
+    { "id": "ver_virus", "titulo": "¿Y el virus?", "texto": "Toca «Muestra de saliva» y busca el virus con el microscopio.", "control": "ver_virus", "se_cumple": "intento_virus" },
+    { "id": "electronico", "titulo": "Microscopio electrónico", "texto": "Toca «Verlo con microscopio electrónico».", "control": "electronico", "se_cumple": "vio_electronico" },
+    { "id": "hipotesis", "titulo": "Tu hipótesis", "texto": "¿Por qué se propaga tan rápido el sarampión?", "control": null, "se_cumple": "hipotesis_lista", "pide_respuesta": { "variable": "hipotesis", "etiqueta": "Porque…", "opciones": ["Cada enfermo contagia a varios", "El microbio se multiplica rápido", "La gente está muy junta"] } },
     { "id": "soltar", "titulo": "Suelta el brote", "texto": "Con nadie vacunado: ¿cuántos se enfermarán? Toca tu predicción (después, «Soltar el brote»).", "control": "soltar", "se_cumple": "corridas >= 1" },
     { "id": "vacunar", "titulo": "Vacuna", "texto": "Sube «Vacunados» a 50 % o más.", "control": "vacunar", "se_cumple": "max_vac_corrida >= 50" },
-    { "id": "detener", "titulo": "Detén el brote", "texto": "Sube la vacunación poco a poco hasta que el brote se apague solo: que se enferme 10 % del patio o menos.", "control": "vacunar", "se_cumple": "detuvo" },
-    { "id": "contrastar", "titulo": "Contrasta", "texto": "Compara con tu hipótesis: con casi todos vacunados, los bebés (que no pueden vacunarse) no se enfermaron. ¿Por qué?", "control": null, "se_cumple": "contraste_ok", "pide_respuesta": { "variable": "contraste", "etiqueta": "Los bebés se salvaron porque…", "opciones": ["Casi todos a su alrededor estaban vacunados: el virus no encontró a quién pasar", "Los bebés son más fuertes que los demás", "Les dieron antibiótico"] } },
+    { "id": "detener", "titulo": "Detén el brote", "texto": "Sube la vacunación hasta que se enferme 10 % del patio o menos.", "control": "vacunar", "se_cumple": "detuvo" },
+    { "id": "contrastar", "titulo": "Contrasta", "texto": "Con casi todos vacunados, los bebés no se enfermaron. ¿Por qué?", "control": null, "se_cumple": "contraste_ok", "pide_respuesta": { "variable": "contraste", "etiqueta": "Porque…", "opciones": ["El virus no encontró a quién pasar", "Los bebés son más fuertes", "Les dieron antibiótico"] } },
     { "id": "balanza", "titulo": "Riesgos y beneficios", "texto": "Toca una tarjeta (cada una dice su fuente).", "control": "balanza", "se_cumple": "tarjetas_bien >= 8" },
     { "id": "concluir", "titulo": "Tu conclusión", "texto": "Escribe tu conclusión abajo de la balanza (no se guarda ni se envía).", "control": "concluir", "se_cumple": "concluyo" }
   ],
-  "orden_guiame": ["bacteria", "virus", "ver_bacteria", "ver_virus", "hipotesis", "soltar", "vacunar", "detener", "contrastar", "balanza", "concluir"],
+  "orden_guiame": ["bacteria", "virus", "ver_bacteria", "ver_virus", "electronico", "hipotesis", "soltar", "vacunar", "detener", "contrastar", "balanza", "concluir"],
   "arranque_guia": { "nota": "Guíame empieza de cero: nadie vacunado, ningún brote, tarjetas sin poner" },
   "arranque_usar": { "nota": "igual que Guíame" },
   "errores": [

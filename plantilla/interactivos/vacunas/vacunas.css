@@ -17,7 +17,7 @@
   background: var(--papel); color: var(--tinta); font: inherit; cursor: pointer; box-shadow: var(--sombra); touch-action: manipulation; }
 .agente:active { transform: scale(.97); }
 .agente[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--anil); }
-.agente svg { width: 100%; max-width: 150px; height: auto; }
+.agente svg, .agente img { width: 100%; max-width: 150px; height: auto; }
 .agente b { font-size: 16px; }
 .agente-mas { font-size: 12px; color: var(--tinta-3); }
 .agente.vista .agente-mas { color: var(--anil); font-weight: 600; }
@@ -120,3 +120,20 @@
 /* Guíame (10 dic): el texto del paso cambia con lo que sigue (un paso, una acción); con dos renglones fijos la tarjeta no
    crece y encoge a cada toque y la mesa no brinca bajo el dedo */
 @media (max-width: 599px) { #pasos .paso-texto { min-height: 2.6em; } }
+
+/* 11 dic · el microscopio 3D real (carril A) a pantalla completa: una franja con la pista y «Volver», y abajo el microscopio */
+.micro-capa { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: auto 1fr; background: var(--crema); }
+.micro-capa-barra { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 6px 8px 6px 12px;
+  background: var(--tinta); color: var(--papel); }
+.micro-capa-barra p { margin: 0; font: 600 13.5px/1.25 var(--ui); }
+.micro-capa-barra .boton { min-height: 40px; padding: 6px 14px; font-size: 14px; }
+.micro-capa.logrado .micro-capa-barra { background: var(--anil); }
+.micro-marco { width: 100%; height: 100%; border: 0; display: block; background: var(--crema); }
+.micro-nota { margin: 0; width: 100%; font-size: 13.5px; line-height: 1.35; color: var(--tinta-2); }
+.electronico { width: 100%; display: grid; gap: 8px; }
+.electronico .boton { min-height: 44px; font-size: 14px; }
+.electronico-fotos { display: grid; gap: 10px; }
+.em { margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--linea); background: #111; }
+.em img { display: block; width: 100%; height: auto; filter: grayscale(1); }
+.em figcaption { padding: 8px 10px; background: var(--papel); font-size: 12.5px; line-height: 1.35; color: var(--tinta-2); }
+.em figcaption b { color: var(--tinta); }

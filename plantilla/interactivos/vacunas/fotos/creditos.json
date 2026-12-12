@@ -1,0 +1,7 @@
+{
+  "nota": "Micrografías electrónicas de dominio público (CDC Public Health Image Library), fichas consultadas el 2026-12-11. PHIL pide dar crédito a CDC y al fotógrafo. Pasadas a escala de grises y reducidas; nada más se cambió. Las fichas no dan aumento, barra de escala ni año: «verificar».",
+  "imagenes": [
+    { "archivo": "sarampion-tem.webp", "titulo": "Virión del virus del sarampión, corte fino (TEM)", "credito": "CDC/ Cynthia S. Goldsmith; William Bellini, Ph.D.", "ficha": "PHIL 8429", "url": "https://phil.cdc.gov/Details.aspx?pid=8429", "licencia": "Dominio público", "cambios": "escala de grises, 640 px, WebP" },
+    { "archivo": "sarampion-tem-celula.webp", "titulo": "Virión del sarampión junto a una célula, con rótulos en inglés (TEM)", "credito": "CDC/ Brian W.J. Mahy, BSc, MA, PhD, ScD, DSc", "ficha": "PHIL 12733", "url": "https://phil.cdc.gov/Details.aspx?pid=12733", "licencia": "Dominio público", "cambios": "escala de grises, 720 px, WebP" }
+  ]
+}
