@@ -1,5 +1,5 @@
 {
-  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026; charco, sangre y yogur, 7 dic; las cambiadas por la regla de muestras, 8 dic). Regla de muestras (docs/estandar-instrumentos.md): el original mide 2500 px o más de lado largo y deja 1500 px útiles o más por lado. Cambios hechos aquí: recorte (orillas, barras de escala, puntero o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro. «Ver foto real» abre la foto en mosaico multirresolución (mosaicos/<clave>: vista ≤ 1024 px + cuadros de 512 px por nivel, hechos con plantilla/modelos/kit-instrumentos/fuentes/hacer-mosaico.mjs con el mismo recorte que el webp): se acerca hasta el detalle del original bajando solo lo que se ve. El webp de 1600 px queda de respaldo.",
+  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026; charco, sangre y yogur, 7 dic; las cambiadas por la regla de muestras, 8 dic). Regla de muestras (docs/estandar-instrumentos.md): el original mide 2500 px o más de lado largo y deja 1500 px útiles o más por lado. Cambios hechos aquí: recorte (orillas, barras de escala, puntero o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro. «Ver foto real» abre la foto en mosaico multirresolución (mosaicos/<clave>: vista ≤ 1024 px + cuadros de 512 px por nivel, hechos con plantilla/modelos/kit-instrumentos/fuentes/hacer-mosaico.mjs con el mismo recorte que el webp): se acerca hasta el detalle del original bajando solo lo que se ve. El webp de 1600 px queda de respaldo. 11 dic (pulido): fotos de más aumentos (sangre 4× y 10×, hoja 4×, maguey 4× y 10×, charco 4×, yogur 40×) y hoja 10× cambiada por una de 4752 px. Donde aún falta la foto de un aumento, «Foto real» presta la del más cercano y lo dice («foto a 40×»).",
   "fotos": {
     "cebolla-4x": {
       "archivo": "cebolla-4x.webp",
@@ -59,18 +59,37 @@
       "mosaico": "mosaicos/mejilla-40x",
       "mosaico_px": "2582×1354 (del original); mismo recorte que el webp, a la escala del original (2582×1354 desde x 220, y 2362)"
     },
+    "hoja-4x": {
+      "archivo": "hoja-4x.webp",
+      "titulo": "Leaf epithelium, stomata.jpg",
+      "autor": "Emilio Ermini",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Leaf_epithelium,_stomata.jpg",
+      "original_px": "2762×2012",
+      "aumento_original": "no indicado (≈ 40× a 100×, por los estomas de unos 40 µm; verificar)",
+      "aumento_pantalla": "poco aumento",
+      "tincion": "sin teñir (epidermis desprendida de la hoja)",
+      "cambios": "foto completa; webp de 1600 px y mosaico (sin metadatos)",
+      "nota_pantalla": "Epidermis de otra planta (células alargadas, en filas). Los anillos oscuros son burbujas de aire.",
+      "mosaico_px": "2762×2012 (del original)",
+      "mosaico": "mosaicos/hoja-4x"
+    },
     "hoja-10x": {
       "archivo": "hoja-10x.webp",
-      "titulo": "Phaseolus coccineus leaf epidermis and stomata 100x.jpg",
-      "autor": "ChrisInMilton",
-      "licencia": "CC BY-SA 4.0",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
-      "enlace": "https://commons.wikimedia.org/wiki/File:Phaseolus_coccineus_leaf_epidermis_and_stomata_100x.jpg",
-      "aumento_original": "100×",
-      "tincion": "sin teñir; impresión de la epidermis en gel (no la hoja misma)",
-      "cambios": "recorte sin el 22 % izquierdo (quita la barra de escala), 1600 px, webp",
-      "mosaico": "mosaicos/hoja-10x",
-      "mosaico_px": "2022×1944 (del original)"
+      "titulo": "Leaf underside Virginia creeper Parthenocissus quinquefolia.jpg",
+      "autor": "GrahamInHorsham",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Leaf_underside_Virginia_creeper_Parthenocissus_quinquefolia.jpg",
+      "original_px": "4752×3168",
+      "aumento_original": "objetivo 10× (≈ 100×; lo dice la página del archivo)",
+      "aumento_pantalla": "≈ 100×",
+      "tincion": "sin teñir; impresión de la epidermis en resina (no la hoja misma), campo claro",
+      "cambios": "recorte sin el 17 % de arriba (quita la barra de escala), webp de 1600 px y mosaico (sin metadatos)",
+      "nota_pantalla": "Envés de una hoja de parra virgen: células en rompecabezas, estomas y la base de algunos pelos.",
+      "mosaico_px": "4752×2630 (del original)",
+      "mosaico": "mosaicos/hoja-10x"
     },
     "hoja-40x": {
       "archivo": "hoja-40x.webp",
@@ -84,6 +103,38 @@
       "cambios": "recorte sin el 17 % derecho (quita la barra de escala), 1600 px, webp",
       "mosaico": "mosaicos/hoja-40x",
       "mosaico_px": "2150×1944 (del original)"
+    },
+    "hoja-40x-menta": {
+      "archivo": "hoja-40x-menta.webp",
+      "titulo": "Garden mint (Mentha sp) leaf underside.jpg",
+      "autor": "GrahamInHorsham",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Garden_mint_(Mentha_sp)_leaf_underside.jpg",
+      "original_px": "4752×3168",
+      "aumento_original": "objetivo 40× (≈ 400×; lo dice la página del archivo)",
+      "aumento_pantalla": "≈ 400×",
+      "tincion": "sin teñir; impresión en resina con iluminación de Rheinberg (el morado y el amarillo son de los filtros, no de la hoja)",
+      "cambios": "recorte sin el 14 % de abajo (quita la barra de escala), webp de 1600 px y mosaico (sin metadatos)",
+      "nota_pantalla": "Envés de una hoja de menta. El morado y el amarillo vienen de los filtros de luz, no de la hoja.",
+      "mosaico_px": "4752×2725 (del original)",
+      "mosaico": "mosaicos/hoja-40x-menta"
+    },
+    "charco-4x": {
+      "archivo": "charco-4x.webp",
+      "titulo": "Pond Water Under the Microscope at my lab.jpg",
+      "autor": "syed sajidul islam",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Pond_Water_Under_the_Microscope_at_my_lab.jpg",
+      "original_px": "3202×2501",
+      "aumento_original": "no indicado (poco aumento, tomada por el ocular; verificar)",
+      "aumento_pantalla": "poco aumento",
+      "tincion": "en vivo, sin tinción",
+      "cambios": "recorte cuadrado de 1600 px dentro del círculo del ocular (sin el borde negro), webp y mosaico (sin metadatos)",
+      "nota_pantalla": "A poco aumento solo se ven puntitos, hilos y basuritas: hay que subir de objetivo.",
+      "mosaico_px": "1600×1600 (del original de 3202×2501)",
+      "mosaico": "mosaicos/charco-4x"
     },
     "charco-10x": {
       "archivo": "charco-10x.webp",
@@ -129,6 +180,39 @@
       "mosaico": "mosaicos/charco-40x-alga",
       "mosaico_px": "4672×3104 (del original)"
     },
+    "sangre-4x": {
+      "archivo": "sangre-4x.webp",
+      "titulo": "Connective Tissue Human Blood (41854905581).jpg",
+      "autor": "Berkshire Community College Bioscience Image Library",
+      "autor_corto": "Berkshire Community College",
+      "licencia": "CC0 1.0",
+      "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Connective_Tissue_Human_Blood_(41854905581).jpg",
+      "original_px": "3264×1840",
+      "aumento_original": "40× (lo dice la página del archivo)",
+      "aumento_pantalla": "≈ 40×",
+      "tincion": "Wright (rosa y morado)",
+      "cambios": "foto completa; webp de 1600 px y mosaico (sin metadatos)",
+      "nota_pantalla": "A 4× los glóbulos rojos son puntitos rosas; los pocos puntos morados son glóbulos blancos.",
+      "mosaico_px": "3264×1840 (del original)",
+      "mosaico": "mosaicos/sangre-4x"
+    },
+    "sangre-10x": {
+      "archivo": "sangre-10x.webp",
+      "titulo": "Connective Tissue Human Blood (40047933080).jpg",
+      "autor": "Berkshire Community College Bioscience Image Library",
+      "autor_corto": "Berkshire Community College",
+      "licencia": "CC0 1.0",
+      "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Connective_Tissue_Human_Blood_(40047933080).jpg",
+      "original_px": "3264×1840",
+      "aumento_original": "100× (lo dice la página del archivo)",
+      "aumento_pantalla": "≈ 100×",
+      "tincion": "Wright (rosa y morado)",
+      "cambios": "foto completa; webp de 1600 px y mosaico (sin metadatos)",
+      "mosaico_px": "3264×1840 (del original)",
+      "mosaico": "mosaicos/sangre-10x"
+    },
     "sangre-40x": {
       "archivo": "sangre-40x.webp",
       "titulo": "Connective Tissue Human Blood Leukocyte Survey (26921280007).jpg",
@@ -143,6 +227,22 @@
       "cambios": "foto completa del original; webp de 1600 px y mosaico (sin metadatos)",
       "mosaico": "mosaicos/sangre-40x",
       "mosaico_px": "3264×1840 (del original)"
+    },
+    "yogur-40x": {
+      "archivo": "yogur-40x.webp",
+      "titulo": "Yogurt Bacteria.jpg",
+      "autor": "Andreacise",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Yogurt_Bacteria.jpg",
+      "original_px": "3000×4000",
+      "aumento_original": "la página dice «100x» (sin aceite; se ve como a ≈ 400×, por los bacilos de pocas micras; verificar)",
+      "aumento_pantalla": "≈ 400×",
+      "tincion": "azul de metileno",
+      "cambios": "recorte cuadrado de 1640 px dentro del círculo del ocular (sin el borde negro), webp y mosaico (sin metadatos)",
+      "nota_pantalla": "Rayitas y puntitos azules: bacilos y cocos. Sus detalles se ven a 100× con aceite.",
+      "mosaico_px": "1640×1640 (del original de 3000×4000)",
+      "mosaico": "mosaicos/yogur-40x"
     },
     "yogur-100x": {
       "archivo": "yogur-100x.webp",
@@ -160,6 +260,38 @@
       "mosaico": "mosaicos/yogur-100x",
       "mosaico_px": "3749×2111 (del original)"
     },
+    "maguey-4x": {
+      "archivo": "maguey-4x.webp",
+      "titulo": "LeafUndersideWithStomata.jpg",
+      "autor": "Zephyris",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:LeafUndersideWithStomata.jpg",
+      "original_px": "2848×1899",
+      "aumento_original": "no indicado (poco aumento, por los estomas como puntos verdes; verificar)",
+      "aumento_pantalla": "poco aumento",
+      "tincion": "sin teñir (el morado es de la hoja)",
+      "cambios": "foto completa; webp de 1600 px y mosaico (sin metadatos)",
+      "nota_pantalla": "Es Tradescantia zebrina, pariente del maguey morado (Tradescantia spathacea): el mismo mosaico morado con estomas verdes.",
+      "mosaico_px": "2848×1899 (del original)",
+      "mosaico": "mosaicos/maguey-4x"
+    },
+    "maguey-10x": {
+      "archivo": "maguey-10x.webp",
+      "titulo": "Tradescantia leaf underside cast impression.jpg",
+      "autor": "GrahamInHorsham",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Tradescantia_leaf_underside_cast_impression.jpg",
+      "original_px": "4752×3168",
+      "aumento_original": "objetivo 10× (≈ 100×; lo dice la página del archivo)",
+      "aumento_pantalla": "≈ 100×",
+      "tincion": "sin color: impresión de la epidermis en resina (no la hoja misma), luz polarizada a medias",
+      "cambios": "recorte sin el 20 % de abajo (quita la barra de escala), webp de 1600 px y mosaico (sin metadatos)",
+      "nota_pantalla": "Molde en resina del envés de Tradescantia zebrina, pariente del maguey morado: se ven los estomas con sus 4 células anexas, pero sin el color.",
+      "mosaico_px": "4752×2534 (del original)",
+      "mosaico": "mosaicos/maguey-10x"
+    },
     "maguey-40x": {
       "archivo": "maguey-40x.webp",
       "titulo": "Stomata of Tradescantia spathacea leaves.jpg",
@@ -176,11 +308,12 @@
     }
   },
   "faltan": {
-    "mejilla-4x": "No hay en Wikimedia Commons ni en la colección Berkshire (CC0) con licencia permitida: las de mucosa bucal con azul de metileno son todas de ~400×. Tomarla en la escuela.",
-    "mejilla-10x": "Igual que a 4×: ninguna a ~100× con licencia permitida. Tomarla en la escuela.",
-    "hoja-4x": "Las de hoja con estomas son de 100× o 400× (las marcadas «40x» son de objetivo 40×, es decir 400×); la de Rhoeo 100× trae texto encima. Tomarla en la escuela.",
-    "100x": "El 100× (aceite) muestra solo el dibujo.",
-    "fase2": "Charco: sin foto a 4×. Sangre, yogur y maguey: solo la foto de su aumento (no hay otras con licencia permitida y alta resolución). Tomar las que faltan en la escuela."
+    "mejilla-4x": "No hay en Wikimedia Commons ni en la colección Berkshire (CC0): las de mucosa bucal son de 400× o más (11 dic: «Buccal Epithelium Cells.jpg», objetivo 50×; «Human cheek cells from science class.jpg», una sola célula). La página presta la de 40× con la nota «foto a 40×».",
+    "mejilla-10x": "Igual que a 4×.",
+    "yogur-4x y yogur-10x": "A esos aumentos el frotis es una mancha azul pálida: no hay foto con licencia libre. La página presta la de 40×.",
+    "maguey-40x": "Sigue la de Tradescantia spathacea (original de 2584×2578; recorte de 1588 px dentro del círculo del ocular). 11 dic: no hay otra de epidermis de Tradescantia a ≈ 400× con 2500 px útiles y licencia libre (la de «Sayatan rhoeo discolor.jpg» es un círculo chico; el molde de 10× no tiene el detalle de 40×).",
+    "hoja-40x": "Sigue la de Phaseolus (original de 2592×1944; recorte de 2150 px) y se agregó la de menta de 4752 px (objetivo 40×, iluminación de Rheinberg) como «Otra foto».",
+    "100x": "Solo el yogur tiene foto a 100× (aceite); las demás prestan la de 40×."
   },
   "texturas": {
     "cebolla-citoplasma": {
@@ -304,6 +437,24 @@
     "sangre-40x": "«Normal Adult Blood Smear.JPG» (1280×960 px): no pasa.",
     "charco-10x": "«Paramecium caudatum (Light Microscope).jpg» (1507×972 px): no pasa.",
     "yogur-100x-cocos": "«Bactéries de yaourt.jpg» (1280×1024 px): no pasa y no hay otra de cocos con licencia libre y alta resolución.",
-    "nopal-10x": "«Opuntia epidermis with stomata - 5030.png» (1603 px): no pasa; la laminilla de nopal se cambió por la de maguey morado."
+    "nopal-10x": "«Opuntia epidermis with stomata - 5030.png» (1603 px): no pasa; la laminilla de nopal se cambió por la de maguey morado.",
+    "hoja-10x": "«Phaseolus coccineus leaf epidermis and stomata 100x.jpg» (ChrisInMilton, CC BY-SA 4.0; 2592×1944, recorte de 2022 px): cambiada el 11 dic por la de parra virgen de 4752 px."
+  },
+  "otras": {
+    "levadura-40x": {
+      "archivo": "levadura-40x.webp",
+      "titulo": "Yeast Cells in Wet Mount Microscopy of Culture.jpg",
+      "autor": "Ajay Kumar Chaurasiya",
+      "licencia": "CC0 1.0",
+      "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Yeast_Cells_in_Wet_Mount_Microscopy_of_Culture.jpg",
+      "original_px": "4032×2268",
+      "aumento_original": "no indicado (≈ 400×, por las células de 5 a 10 µm)",
+      "tincion": "sin teñir (montaje húmedo de un cultivo)",
+      "cambios": "foto completa; webp de 1600 px y mosaico (sin metadatos)",
+      "mosaico_px": "4032×2268 (del original)",
+      "nota": "Para Clasifica (levadura): la del carril C es un recorte de 1740 px. Verificar: la página del archivo dice «yeast cells» de un cultivo de laboratorio clínico y no indica la especie (puede no ser Saccharomyces cerevisiae).",
+      "mosaico": "mosaicos/levadura-40x"
+    }
   }
 }

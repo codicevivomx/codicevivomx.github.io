@@ -1135,7 +1135,14 @@ function creditosFichas() {                  // fichas del cajón (fase 2): «Fo
 }
 document.addEventListener("texturas-listas", () => cambio());
 // fotos de la laminilla en este aumento: «<id>-<aumento>» y otras del mismo aumento «<id>-<aumento>-<algo>» (charco: paramecio y alga)
-function fotosActuales() { const b = `${E.muestra}-${OBJ[objActual()].clave}`; return Object.keys(FOTO.lista).filter((k) => k === b || k.startsWith(b + "-")).map((k) => FOTO.lista[k]); }
+// 11 dic (Gato): «Foto real» no desaparece. Si a este aumento todavía no hay foto, se presta la del aumento más cercano
+// (primero el que sigue hacia arriba) y se dice de cuál es: «foto a 40×» en el botón, en la tarjeta y en el crédito.
+function fotosDe(k) { const b = `${E.muestra}-${OBJ[k].clave}`; return Object.keys(FOTO.lista).filter((c) => c === b || c.startsWith(b + "-")).map((c) => FOTO.lista[c]); }
+function fotosActuales() {
+  const k = objActual(); let l = fotosDe(k); FOTO.prestada = "";
+  if (!l.length) for (const d of [1, -1, 2, -2, 3, -3]) { if (!OBJ[k + d]) continue; l = fotosDe(k + d); if (l.length) { FOTO.prestada = `${OBJ[k + d].aum}×`; break; } }
+  return l;
+}
 function fotoActual() { const l = fotosActuales(); return l[(FOTO.i || 0) % (l.length || 1)]; }
 function enlace(texto, url) {
   const a = document.createElement("a");
@@ -1143,14 +1150,15 @@ function enlace(texto, url) {
   return a;
 }
 function actualizarBotonFoto() {
-  const f = fotoActual(), b = $("o-verfoto");
+  const f = fotoActual(), b = $("o-verfoto"), texto = FOTO.prestada ? `Foto a ${FOTO.prestada}` : "Foto real";
   if (b.hidden !== !f) b.hidden = !f;
   if (MUESTRAS[E.muestra]?.fichaFotos) actualizarTexturas();       // su crédito corto cambia con el aumento
-  if (f && FOTO.abierta && FOTO.actual !== f) llenarFoto(f);   // cambió el aumento con la tarjeta abierta
+  if (f && FOTO.abierta && (FOTO.actual !== f || FOTO.notaDe !== FOTO.prestada)) llenarFoto(f);   // cambió el aumento con la tarjeta abierta
   if (!f && FOTO.abierta) abrirFoto(false);
 }
 // la foto va en mosaico multirresolución (estándar §5, «Zoom de verdad»): se ve completa y se acerca hasta el detalle del
 // original bajando solo los cuadros que se ven (kit/visor-mosaico.js, se importa al abrir la primera foto)
+  if (b.lastElementChild.textContent !== texto) { b.lastElementChild.textContent = texto; b.setAttribute("aria-label", FOTO.prestada ? `Ver foto real (es la foto a ${FOTO.prestada}: a este aumento todavía no hay)` : "Ver foto real"); }
 let pVisor = null;
 function visor() {
   return (pVisor ||= import("../kit/visor-mosaico.js").then(({ visorMosaico }) =>
@@ -1158,7 +1166,7 @@ function visor() {
 }
 function llenarFoto(f) {
   const m = MUESTRAS[E.muestra], img = $("foto-img"), lienzo = $("foto-lienzo"), alt = `Foto por microscopio de ${m.nombre.toLowerCase()} (${f.tincion})`;
-  FOTO.actual = f;
+  FOTO.actual = f; FOTO.notaDe = FOTO.prestada;
   img.hidden = !!f.mosaico; lienzo.hidden = $("foto-zoom").hidden = !f.mosaico;
   if (f.mosaico) {
     img.removeAttribute("src");
@@ -1167,8 +1175,9 @@ function llenarFoto(f) {
   } else img.src = "fotos/" + f.archivo;                           // se descarga solo al abrir la tarjeta
   img.alt = alt;
   $("foto-pie").textContent = `${m.nombre} · ${f.aumento_pantalla || f.aumento_original} · ${f.tincion}`;
-  $("foto-nota").hidden = !f.nota_pantalla;
-  $("foto-nota").textContent = f.nota_pantalla || "";
+  const prestada = FOTO.prestada ? `Foto a ${FOTO.prestada}: a ${OBJ[objActual()].aum}× todavía no hay foto real de esta laminilla.` : "";
+  $("foto-nota").hidden = !f.nota_pantalla && !prestada;
+  $("foto-nota").textContent = [prestada, f.nota_pantalla].filter(Boolean).join(" ");
   $("foto-credito").replaceChildren(`Foto: «${f.titulo}», ${f.autor} · `, enlace(f.licencia, f.licencia_url), " · ", enlace("Wikimedia Commons", f.enlace), f.cambios ? `. Cambios: ${f.cambios}.` : "");
   const n = fotosActuales().length;                                 // más de una foto en este aumento: «Otra foto (1/2)»
   $("foto-otra").hidden = n < 2;
@@ -1186,7 +1195,7 @@ function llenarCreditosTexturas(el, largo) {
     return;
   }
   if (!largo && MUESTRAS[E.muestra].fichaFotos) {   // fase 2: bajo el campo, el crédito corto de la foto real de este aumento
-    const fs = fotosActuales(), partes = fs.length ? ["Foto real: "] : [];
+    const fs = fotosActuales(), partes = fs.length ? [FOTO.prestada ? `Foto real (foto a ${FOTO.prestada}): ` : "Foto real: "] : [];
     fs.forEach((f, i) => { if (i) partes.push(" · "); partes.push(enlace(f.autor_corto || f.autor, f.enlace), " (", enlace(f.licencia, f.licencia_url), ")"); });
     el.replaceChildren(...partes);
     return;

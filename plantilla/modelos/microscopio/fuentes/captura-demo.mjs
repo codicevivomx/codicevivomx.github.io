@@ -492,11 +492,17 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   t1 = JSON.parse(await evalua(tarjeta));
   res.push({ prueba: "foto real: mejilla 40× sin nota", ...t1, ok: t1.abierta && t1.enlaces === 2 && t1.nota === "" && t1.cargada });
   await foto("cel-foto-tarjeta-mejilla-40x.png");
-  for (const [m, k] of [["mejilla", 0], ["mejilla", 1], ["hoja", 0]]) {
+  // 11 dic: «Foto real» no desaparece; donde falta la foto de ese aumento presta la más cercana y lo dice («foto a 40×»)
+  for (const [m, k, de] of [["mejilla", 0, "40×"], ["mejilla", 1, "40×"], ["yogur", 0, "40×"], ["cebolla", 3, "40×"]]) {
     await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}`); await w(800);
+    const boton = await evalua('document.getElementById("o-verfoto").textContent.trim()');
+    await tocarEl("#o-verfoto"); await w(900);
     t1 = JSON.parse(await evalua(tarjeta));
-    res.push({ prueba: `foto real: sin botón donde no hay foto (${m} ${[4, 10][k]}×)`, ...t1, ok: !t1.boton && !t1.abierta });
+    res.push({ prueba: `foto real: no desaparece, presta la más cercana y lo dice (${m} ${[4, 10, 40, 100][k]}× → foto a ${de})`, boton, ...t1, ok: t1.boton && t1.abierta && boton === `Foto a ${de}` && t1.nota.startsWith(`Foto a ${de}: a ${[4, 10, 40, 100][k]}× todavía no hay foto real`) });
+    if (m === "mejilla" && k === 1) await foto("cel-foto-prestada-mejilla-10x.png");
   }
+  await abrir(412, 915, true, "index.html?captura=ocular&m=sangre&k=1"); await w(800);
+  res.push({ prueba: "foto real: donde sí hay foto del aumento el botón dice «Foto real» (sangre 10×)", ok: (await evalua('document.getElementById("o-verfoto").textContent.trim()')) === "Foto real" && !(await evalua('document.getElementById("o-verfoto").hidden')) });
   // caché del campo: mover el carro dentro de lo ya dibujado no vuelve a dibujar células, solo desplaza el bitmap
   await abrir(412, 915, true, "index.html?captura=ocular&m=hoja&k=1");
   await w(500);
