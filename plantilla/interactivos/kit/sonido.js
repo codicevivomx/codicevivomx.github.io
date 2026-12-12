@@ -58,14 +58,41 @@ function medirIgualacion(buf) {                         // ganancia que lleva lo
   return max > 1e-4 ? Math.min(4, RMS_META / max) : 1;
 }
 let pedidas = false;
-function pedirMuestras() {
-  if (pedidas || !ctx) return;
-  pedidas = true;
-  for (const n of ARCHIVOS) fetch(new URL(n + ".mp3", BASE)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+function bajar(n) {
+  return fetch(new URL(n + ".mp3", BASE)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
     .then((b) => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)))
     .then((buf) => { muestras[n] = buf; iguala[n] = medirIgualacion(buf); (window.__sonidosReales ||= []).push(n); for (const k of Object.keys(bucles)) actualizarBucle(k); })
     .catch(() => { /* sin archivo: queda el sintetizado */ });
 }
+function pedirMuestras() {
+  if (pedidas || !ctx) return;
+  pedidas = true;
+  for (const n of new Set([...ARCHIVOS, ...Object.values(OBJETOS).map((o) => o.archivo)])) bajar(n);
+}
+// ---- cada objeto, su sonido (12 dic, regla de Gato: nada de reciclar; la jeringa sonaba igual que las perillas del
+// microscopio). La pieza declara qué archivo de kit/sonidos/ es de cada uno de sus objetos y lo toca por su nombre:
+//   declararSonidos("microscopio", { macro: { archivo: "tornillo-macro", respaldo: "trinquete" }, … });
+//   sonarObjeto("microscopio/macro", fuerza)        // fuerza 0–1: más fuerte si se gira rápido
+// archivo: nombre sin .mp3 · gan: volumen base (0.7) · cada: ms mínimos entre dos (70) · varia: cuánto cambia el tono
+// al azar (0.06) · respaldo: el sintetizado de `sonar` que suena mientras el archivo baja o si falta.
+// El catálogo de todos (kit/sonidos/catalogo.json) y la revisión (revisar-sonidos.mjs) impiden que dos objetos
+// distintos compartan archivo.
+const OBJETOS = {};
+export function declararSonidos(pieza, mapa) {
+  for (const [objeto, o] of Object.entries(mapa)) {
+    OBJETOS[`${pieza}/${objeto}`] = { gan: 0.7, cada: 70, varia: 0.06, ...o };
+    if (pedidas && ctx && !muestras[o.archivo]) bajar(o.archivo);
+  }
+}
+export function sonarObjeto(clave, fuerza = 1) {
+  const o = OBJETOS[clave];
+  if (!o || !listo(clave, o.cada)) return;
+  anotar(clave);
+  const f = Math.min(1, Math.max(0, fuerza));
+  if (muestra(o.archivo, { gan: o.gan * (0.45 + 0.55 * f), tono: 1 - o.varia / 2 + Math.random() * o.varia })) return;
+  if (o.respaldo && sonar[o.respaldo]) { ultimo[o.respaldo] = -1e9; sonar[o.respaldo](f); }
+}
+export const sonidosDeclarados = () => Object.fromEntries(Object.entries(OBJETOS).map(([k, o]) => [k, o.archivo]));
 // toca una muestra una vez: gan (volumen), tono (velocidad), desde / dur (un trozo, con entrada y salida suaves)
 function muestra(n, { gan = 1, tono: v = 1, desde = 0, dur = 0, cuando = 0 } = {}) {
   const buf = muestras[n];

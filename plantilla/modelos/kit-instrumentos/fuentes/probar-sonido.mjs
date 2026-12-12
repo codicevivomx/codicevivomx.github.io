@@ -1,6 +1,6 @@
 // Sonidos (8 dic, pensado para audífonos a volumen alto): volumen que empieza en 60 % y se recuerda, panelito de
 // volumen que se abre con «Sonido» y se cierra al tocar fuera, sin ráfagas, todos los sonidos reales a volumen parecido y nada pasa del
-// límite. Usa la balanza (carga rápido) y el microscopio.
+// límite. Usa la balanza (carga rápido) y el microscopio. Abre las páginas con «?fuente» (código sin armar) para que el `import("../kit/sonido.js")` de la prueba sea el mismo módulo que usa la página.
 //   SITIO=<carpeta plantilla/interactivos> node probar-sonido.mjs
 import { arrancar } from "./probador.mjs";
 
@@ -8,9 +8,9 @@ const A = await arrancar({ raiz: process.env.SITIO, salida: process.env.SALIDA |
 const res = [];
 const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok }); console.log(ok ? "ok " : "FALLA", prueba, JSON.stringify(extra)); };
 try {
-  await A.abrir("microscopio-demo/index.html?captura=inicio", { ancho: 390, alto: 844, listo: "!!window.__demo" });
+  await A.abrir("microscopio-demo/index.html?captura=inicio&fuente", { ancho: 390, alto: 844, listo: "!!window.__demo" });
   await A.evalua("localStorage.removeItem('codice-volumen')");
-  await A.abrir("microscopio-demo/index.html?captura=inicio", { ancho: 390, alto: 844, listo: "!!window.__demo" });
+  await A.abrir("microscopio-demo/index.html?captura=inicio&fuente", { ancho: 390, alto: 844, listo: "!!window.__demo" });
   await A.w(600);
   const vol = () => A.evalua(`JSON.stringify((() => { const r = document.getElementById("volumen"), p = r?.parentElement; return { hay: !!r, visible: !!p && !p.hidden && getComputedStyle(p).display !== "none", valor: r ? +r.value : null }; })())`).then(JSON.parse);
   let v = await vol();
@@ -27,10 +27,10 @@ try {
       return q.width && q.right > p.left + 2 && q.left < p.right - 2 && q.bottom > p.top + 2 && q.top < p.bottom - 2; }).map((e) => e.id || e.className || e.tagName); })()`);
   const choques = {};
   for (const [w, h] of [[390, 844], [360, 740], [412, 915]]) {
-    if (w !== 390) { await A.abrir("microscopio-demo/index.html?captura=inicio", { ancho: w, alto: h, listo: "!!window.__demo" }); await A.w(500); }
+    if (w !== 390) { await A.abrir("microscopio-demo/index.html?captura=inicio&fuente", { ancho: w, alto: h, listo: "!!window.__demo" }); await A.w(500); }
     const c = await choca(); if (c.length) choques[w] = c;
   }
-  await A.abrir("microscopio-demo/index.html?captura=inicio", { ancho: 390, alto: 844, listo: "!!window.__demo" }); await A.w(500);
+  await A.abrir("microscopio-demo/index.html?captura=inicio&fuente", { ancho: 390, alto: 844, listo: "!!window.__demo" }); await A.w(500);
   await A.evalua("document.getElementById('b-sonido').click()"); await A.w(300);
   anota("el botón de sonido no se encima con el título ni con otros botones (360, 390, 412)", !Object.keys(choques).length, choques);
   // el panel se cierra al tocar fuera; tocar «Sonido» lo vuelve a abrir sin apagar; «Silenciar» apaga
@@ -63,13 +63,13 @@ try {
   anota("límite: nada pasa de RMS 0.35 a volumen 100 %", alto <= 0.35, { alto });
   // se recuerda
   await A.evalua("(async () => { const m = await import('../kit/sonido.js'); m.ponerVolumen(0.3); })()"); await A.w(100);
-  await A.abrir("microscopio-demo/index.html?captura=inicio", { ancho: 390, alto: 844, listo: "!!window.__demo" });
+  await A.abrir("microscopio-demo/index.html?captura=inicio&fuente", { ancho: 390, alto: 844, listo: "!!window.__demo" });
   await A.w(400);
   await A.evalua("document.getElementById('b-sonido').click()"); await A.w(300);
   v = await vol();
   anota("volumen: se recuerda al volver (30 %)", v.valor === 30, v);
   // en los oculares no sale
-  await A.abrir("microscopio-demo/index.html?captura=ocular", { ancho: 390, alto: 844, listo: "!!window.__demo" });
+  await A.abrir("microscopio-demo/index.html?captura=ocular&fuente", { ancho: 390, alto: 844, listo: "!!window.__demo" });
   await A.w(400);
   await A.evalua("document.getElementById('b-sonido').click()"); await A.w(300);
   v = await vol();

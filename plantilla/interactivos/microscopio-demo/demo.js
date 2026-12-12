@@ -34,7 +34,20 @@ const MODELO = "microscopio-detalle.glb";
 // arranque ligero: el modelo empieza a bajar en cuanto carga la página (mientras se lee la portada), no al tocar «Empezar»
 const modeloPrevio = fetch(MODELO).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))));
 modeloPrevio.catch(() => {});
-import { alternarSonido, sonidoActivo, sonar, luzLED, vibrar } from "../kit/sonido.js";
+import { alternarSonido, sonidoActivo, sonar, luzLED, vibrar, declararSonidos, sonarObjeto } from "../kit/sonido.js";
+// 12 dic (regla de Gato): cada mando tiene su propio sonido, sin reciclar (kit/sonidos/catalogo.json; lo vigila
+// revisar-sonidos.mjs). `respaldo`: el sintetizado que suena mientras el archivo baja o si falta.
+declararSonidos("microscopio", {
+  macro: { archivo: "tornillo-macro", gan: 0.5, cada: 45, respaldo: "trinquete" },
+  micro: { archivo: "tornillo-micro", gan: 0.35, cada: 40, respaldo: "trinquete" },
+  revolver: { archivo: "revolver", gan: 0.8, cada: 150, respaldo: "revolver" },
+  carro: { archivo: "carro", gan: 0.4, cada: 60, respaldo: "trinquete" },
+  pinza: { archivo: "pinza-resorte", gan: 0.6, cada: 120, respaldo: "pinza" },
+  interruptor: { archivo: "interruptor-balancin", gan: 0.8, cada: 90, varia: 0, respaldo: "interruptor" },
+  luz: { archivo: "perilla-luz", gan: 0.4, cada: 60, respaldo: "trinquete" },
+  diafragma: { archivo: "palanca-diafragma", gan: 0.4, cada: 70, respaldo: "trinquete" },
+  laminilla: { archivo: "vidrio", gan: 0.6, cada: 200, varia: 0, respaldo: "vidrio" },
+});
 
 const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(Math.max(v, a), b);
@@ -403,7 +416,7 @@ function moverMicro(m) {
   if (tope !== null && Math.abs(antes - tope) > 1e-12) vibrar(10);
   cambio();
 }
-function clicRevolver() { E.revClic = true; sonar.revolver(); vibrar(10); }
+function clicRevolver() { E.revClic = true; sonarObjeto("microscopio/revolver"); vibrar(10); }
 function encajarRevolver() {        // al soltar: encaja en el objetivo más cercano (el resorte da un rebotito)
   E.rev = Math.round(E.rev);
   E.revClic = false;                 // el clic suena cuando el objetivo llega a su lugar
@@ -423,7 +436,7 @@ function siguienteObjetivo() {      // tocar el revólver o el botón: 4× → 1
   E.rev += objActual() === 2 ? 2 : 1;
   encajarRevolver();
 }
-function luz(v = !E.luz) { if (v !== E.luz) sonar.interruptor(); E.luz = v; luzLED(v); cambio(); }
+function luz(v = !E.luz) { if (v !== E.luz) sonarObjeto("microscopio/interruptor"); E.luz = v; luzLED(v); cambio(); }
 
 // ---------------------------------------------------------------- UI
 function ficha(nombre) {
@@ -587,7 +600,7 @@ function ponerMuestra(id) {
   if (animandoRev()) terminarGiro();
   E.muestra = id;
   E.laminilla = true; E.lam = 0; E.pinza = 0; E.pinzaVuelve = false; E.pendiente = null;
-  sonar.vidrio();                    // la laminilla se apoya en la platina
+  sonarObjeto("microscopio/laminilla");                    // la laminilla se apoya en la platina
   muestra(id);
   centrarMuestra();
   document.querySelectorAll("#cajon [data-muestra]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.muestra === id)));
@@ -750,7 +763,7 @@ function quitarLaminilla() {         // Controles alternativos: lo mismo que con
   if (!E.laminilla && E.lam === 1) return;
   E.laminilla = false; E.lam = 1; E.pinza = 0; E.pinzaVuelve = false;
   laminillaAfuera();
-  sonar.vidrio(); vibrar(10); cambio();
+  sonarObjeto("microscopio/laminilla"); vibrar(10); cambio();
 }
 function ponerLaminilla() {
   if (E.laminilla) return;
@@ -764,7 +777,7 @@ function laminillaAfuera() {          // la laminilla quedó afuera: si se eligi
 }
 function laminillaPuesta() {          // la laminilla llegó al centro de la platina
   E.laminilla = true; E.lam = 0;
-  sonar.vidrio(); vibrar(10);
+  sonarObjeto("microscopio/laminilla"); vibrar(10);
   centrarMuestra();
   if (VOLVER.ocular && !CAMBIO.id) {    // se salió del ocular solo para cambiarla: al terminar, regresa solo
     VOLVER.ocular = false;
@@ -791,11 +804,11 @@ function animarCambio(t) {
   const tramo = (x0, x1) => { const x = Math.min(1, Math.max(0, (k - x0) / (x1 - x0))); return x * x * (3 - 2 * x); };
   E.pinza = k < d ? tramo(0, a) : 1 - tramo(d, e);
   E.lam = k < b ? (c.habia ? tramo(a, b) : 1) : 1 - tramo(b, d);
-  if (c.fase === 0 && k >= a) { c.fase = 1; if (c.habia) { E.laminilla = false; sonar.vidrio(); } cambio(); }   // sale: el campo queda en blanco
+  if (c.fase === 0 && k >= a) { c.fase = 1; if (c.habia) { E.laminilla = false; sonarObjeto("microscopio/laminilla"); } cambio(); }   // sale: el campo queda en blanco
   if (c.fase === 1 && k >= b) { c.fase = 2; E.muestra = c.id; muestra(c.id); marcarCajon(); ponerEstilo(ESTILO.v); }
   if (c.fase === 2 && k >= d) { c.fase = 3; laminillaPuesta(); cambio(); }                  // entra la nueva, centrada
   if (k >= e) {
-    E.pinza = 0; E.lam = 0; c.id = null; sonar.pinza(); vibrar(12);
+    E.pinza = 0; E.lam = 0; c.id = null; sonarObjeto("microscopio/pinza"); vibrar(12);
     const sig = c.siguiente; c.siguiente = null;
     if (sig && sig !== E.muestra) cambiarDesdeOcular(sig);
     cambio();
@@ -803,7 +816,7 @@ function animarCambio(t) {
   actualizarModelo();
 }
 function soltarLaminilla() {          // al soltar a medio camino: se va al lado más cercano
-  if (E.lam >= 0.5) { E.lam = 1; E.laminilla = false; laminillaAfuera(); sonar.vidrio(); }
+  if (E.lam >= 0.5) { E.lam = 1; E.laminilla = false; laminillaAfuera(); sonarObjeto("microscopio/laminilla"); }
   else { laminillaPuesta(); }
   cambio();
 }
@@ -915,7 +928,7 @@ function abrirGuia(v = true) {
   clearTimeout(GUIA.tListo); GUIA.tListo = null;
   limpiarAvisos();
   GUIAME.reiniciar(v);
-  if (v && !E.laminilla) { E.laminilla = true; E.lam = 0; E.pinza = 0; E.pendiente = null; sonar.vidrio(); }     // empezar otra vez: la laminilla regresa a la platina
+  if (v && !E.laminilla) { E.laminilla = true; E.lam = 0; E.pinza = 0; E.pendiente = null; sonarObjeto("microscopio/laminilla"); }     // empezar otra vez: la laminilla regresa a la platina
   $("pasos").hidden = !v;
   $("pasos").classList.remove("desplegada"); $("pasos-barra").setAttribute("aria-expanded", "false");
   TARJETA.paso = -1; TARJETA.min = false; ponerTarjeta("arriba", false);
@@ -1678,11 +1691,14 @@ function seguirMarco(t, dt) {      // se mide cada 150 ms (sin forzar el diseño
 }
 
 // estado inicial, siempre igual: 4×, luz apagada, platina abajo, vista completa en 3/4
-// trinquete: un diente cada 1/24 de vuelta de cualquiera de los dos tornillos; más seguido y fuerte si se gira rápido
+// trinquete: cada mando que gira suena por dientes, con SU sonido (12 dic): los tornillos, un diente cada 1/24 de
+// vuelta; las perillas del carro, cada 1.5 mm; la perilla de la luz y la palanca del diafragma, cada 1/12 de su
+// recorrido. Más seguido y fuerte si se gira rápido.
 let dientesAnt = null;
 function trinquete() {
-  const d = [Math.floor(E.platina / 0.01 * 24), Math.floor(E.micro / 0.0002 * 24)];
-  if (dientesAnt) { const n = Math.abs(d[0] - dientesAnt[0]) + Math.abs(d[1] - dientesAnt[1]); if (n) sonar.trinquete(Math.min(1, n / 3)); }
+  const d = { macro: Math.floor(E.platina / 0.01 * 24), micro: Math.floor(E.micro / 0.0002 * 24),
+    carro: Math.floor(E.carroX / 0.0015) + Math.floor(E.carroY / 0.0015), luz: Math.floor(E.intensidad * 12 + 1e-6), diafragma: Math.floor(E.diafragma * 12 + 1e-6) };
+  if (dientesAnt) for (const k of Object.keys(d)) { const n = Math.abs(d[k] - dientesAnt[k]); if (n) sonarObjeto("microscopio/" + k, Math.min(1, n / 3)); }
   dientesAnt = d;
 }
 function estadoInicial() {
@@ -1797,7 +1813,7 @@ function iniciar() {
     if (CAMBIO.id) { animarCambio(t); sucio3d = true; }
     if (E.pinzaVuelve) {                 // el resorte regresa la pinza; al llegar, clic contra la laminilla (o la mordaza)
       E.pinza = Math.max(0, E.pinza - dt / 160);
-      if (E.pinza === 0) { E.pinzaVuelve = false; sonar.pinza(); vibrar(12); }
+      if (E.pinza === 0) { E.pinzaVuelve = false; sonarObjeto("microscopio/pinza"); vibrar(12); }
       actualizarModelo(); sucio3d = true;
     }
     if (viaje) sucio3d = true;

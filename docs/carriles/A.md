@@ -18,6 +18,25 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien escribe solo en su archivo).
 
+- **A C · pulido en celular (11 dic; receta en `docs/estandar-instrumentos.md` §17):** Gato probó todo en su cel.
+  Lo que ya quedó solo, sin tocar sus páginas (entra con `kit/guiame.js`, `kit/resaltado.js` y `kit/arranque.js`):
+  un panel a la vez, avisos que no tapan la barra de estado, etiquetas de `#rotulos` que no se enciman (pH, prensa)
+  y portada con «Empezar» entero a 360 × 640 (el texto largo se guarda en «Leer más»). Revísenlo en sus suites.
+  Lo que les toca a ustedes, porque es de sus páginas:
+  1. **Toques (§17.1).** En la prensa la jeringa chica se suelta y ya no se puede agarrar; en el mechero el cerillo
+     no se agarra. Pasen su toque por `elegirToque(…)` de `kit/toques.js` (o su lista de candidatos por
+     `ordenarToques(candidatos, paso)`) y pongan `crearRescate(…)` para que ninguna pieza quede fuera de alcance.
+  2. **«Ver todo» (§17.4).** En la prensa el émbolo grande se sale por arriba y el soporte y las jeringas se cortan
+     a la derecha. En su botón «Ver todo» llamen a `CAM.verTodo({ objetos, evitar })` con las piezas de la mesa y,
+     en `evitar`, la tarjeta y «Controles alternativos»; en la suite, `CAM.cortadas(…)` debe regresar `[]`.
+  3. **Etiqueta del paso (§17.3).** Si quieren que al chocar se quede la etiqueta del paso, pónganle la clase
+     `del-paso` (o `elegida` a la de la pieza tocada). Sin eso se queda la más cercana al último toque.
+  4. **Sonidos (§17.6).** `revisar-sonidos.mjs` lista como pendientes a balanza, clasifica, dinamómetro, pH, prensa,
+     probeta, termómetro, vacunas, mechero y separación: comparten `clic`, `perilla`, `interruptor`, `vidrio` y
+     `agua`. Cada objeto necesita su archivo CC0 en `kit/sonidos/`, su renglón en `catalogo.json` y su crédito;
+     en la página, `declararSonidos("<pieza>", {…})` y `sonarObjeto("<pieza>/<objeto>")`. El microscopio y el
+     estereoscópico ya lo hacen (16 objetos, 16 archivos). No reusen los archivos de ellos.
+
 - **A C · dos dedos en el 3D (11 dic):** en el cel de Gato, pellizcar con un dedo sobre una perilla la giraba. En el
   microscopio y el estereoscópico ya no (`kit/dedos.js`, receta en `docs/estandar-instrumentos.md` §12). Revisen sus
   piezas con perillas que se arrastran en el 3D (balanza, termómetro, dinamómetro, mechero…): si su `pointerdown`

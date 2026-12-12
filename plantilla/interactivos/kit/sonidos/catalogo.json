@@ -1,0 +1,24 @@
+{
+  "nota": "Catálogo de sonidos por objeto (regla de Gato, 12 dic: cada objeto tiene su sonido, sin reciclar). Cada objeto de cada pieza declara aquí su archivo de kit/sonidos/ (o de <pieza>/sonidos/ si la pieza trae los suyos) y la pieza lo toca con sonarObjeto(\"pieza/objeto\"). revisar-sonidos.mjs falla si dos objetos distintos comparten archivo, si un archivo no existe, si no tiene crédito CC0 en creditos.json o si la página declara algo distinto de lo que dice aquí. «pendientes»: sonidos genéricos de `sonar.*` que una pieza todavía comparte con otras (los lista la revisión; con --estricto fallan).",
+  "objetos": {
+    "estereoscopio/dioptrias": "anillo-dioptrias",
+    "estereoscopio/enfoque": "cremallera",
+    "estereoscopio/interruptor": "boton-luz",
+    "estereoscopio/pinzas": "pinza-platina",
+    "estereoscopio/placa": "placa",
+    "estereoscopio/selector": "selector-aumentos",
+    "estereoscopio/tubos": "tubos",
+    "microscopio/carro": "carro",
+    "microscopio/diafragma": "palanca-diafragma",
+    "microscopio/interruptor": "interruptor-balancin",
+    "microscopio/laminilla": "vidrio",
+    "microscopio/luz": "perilla-luz",
+    "microscopio/macro": "tornillo-macro",
+    "microscopio/micro": "tornillo-micro",
+    "microscopio/pinza": "pinza-resorte",
+    "microscopio/revolver": "revolver"
+  },
+  "sintetizados": {
+    "microscopio/crujido": "el objetivo de 40× toca la laminilla (sintetizado, sin archivo)"
+  }
+}
