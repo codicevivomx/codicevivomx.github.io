@@ -7,6 +7,8 @@
 // contenedor de la escena; la ficha en 3 líneas: `ficha`, `ficha-titulo`, `ficha-sirve`, `ficha-uso`, `ficha-error`.
 import * as THREE from "three";
 import { contorno, materialRealce, uSolVista } from "./npr.js";
+import "./paneles.js";                             // un panel a la vez en el cel (se instala solo)
+import "./rotulos-auto.js";                        // los rótulos de las piezas no se enciman (se instala solo)
 
 const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));

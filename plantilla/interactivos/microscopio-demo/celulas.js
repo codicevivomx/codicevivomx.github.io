@@ -60,7 +60,7 @@ function crearCebolla(r) {
   }
   return { giro: GIRO, celulas };
 }
-function pintarCebolla(ctx, s, vis) {
+function pintarCebolla(ctx, s, vis, extra, lim) {
   ctx.lineJoin = "round";
   ctx.strokeStyle = "#8a5a2b";
   ctx.lineWidth = Math.max(2.6, 0.7 / s);
@@ -89,6 +89,36 @@ function pintarCebolla(ctx, s, vis) {
       for (const [gx, gy, gr] of c.gran) { ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill(); }
     }
   }
+  if (lim < 520) detalleCebolla(ctx, s, vis);         // solo con 40× (lim = campo / 2 + 260), en cualquier calidad
+}
+// 40×: lo que en la foto real sí se ve y el dibujo no tenía: la pared doble (dos células pegadas con su lámina media
+// clara), hebras de citoplasma del núcleo a la pared, citoplasma granuloso junto a la pared y cromatina en grumos
+function detalleCebolla(ctx, s, vis) {
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.beginPath();                                   // lámina media: línea clara al centro de la pared
+  for (const c of vis) { c.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); }
+  ctx.strokeStyle = "rgba(246, 226, 170, .85)"; ctx.lineWidth = 0.8; ctx.stroke();
+  const hebras = new Path2D(), grano = new Path2D(), cromatina = new Path2D();
+  for (const c of vis) {
+    const x0 = Math.min(c.pts[0][0], c.pts[3][0]), x1 = Math.max(c.pts[1][0], c.pts[2][0]), y0 = Math.min(c.pts[0][1], c.pts[1][1]), y1 = Math.max(c.pts[2][1], c.pts[3][1]);
+    for (let k = 0; k < 4; k++) {                    // hebras: del núcleo a la pared, un poco curvas
+      const u = azarDe(c, 20 + k), arriba = k % 2 === 0, hx = x0 + (x1 - x0) * u, hy = arriba ? y0 + 2 : y1 - 2;
+      hebras.moveTo(c.nx, c.ny); hebras.quadraticCurveTo((c.nx + hx) / 2 + (azarDe(c, 30 + k) - 0.5) * 30, (c.ny + hy) / 2, hx, hy);
+    }
+    for (let k = 0; k < 34; k++) {                   // grano: más denso junto a la pared (el centro es la vacuola, limpia)
+      let u = azarDe(c, 40 + k), v = azarDe(c, 80 + k); const orilla = k % 3;
+      if (orilla === 0) v = v * 0.16; else if (orilla === 1) v = 1 - v * 0.16;
+      const gx = x0 + 3 + (x1 - x0 - 6) * u, gy = y0 + 3 + (y1 - y0 - 6) * v, gr = 0.45 + azarDe(c, 120 + k) * 0.75;
+      grano.moveTo(gx + gr, gy); grano.arc(gx, gy, gr, 0, Math.PI * 2);
+    }
+    for (let k = 0; k < 9; k++) {                    // cromatina: grumos oscuros dentro del núcleo
+      const a = azarDe(c, 160 + k) * Math.PI * 2, d = Math.sqrt(azarDe(c, 170 + k)) * c.nr * 0.85, gx = c.nx + Math.cos(a) * d * 1.25, gy = c.ny + Math.sin(a) * d, gr = 0.5 + azarDe(c, 180 + k) * 0.8;
+      cromatina.moveTo(gx + gr, gy); cromatina.arc(gx, gy, gr, 0, Math.PI * 2);
+    }
+  }
+  ctx.strokeStyle = "rgba(140, 92, 40, .32)"; ctx.lineWidth = 0.7; ctx.stroke(hebras);
+  ctx.fillStyle = "rgba(128, 82, 34, .42)"; ctx.fill(grano);
+  ctx.fillStyle = "rgba(70, 40, 14, .55)"; ctx.fill(cromatina);
 }
 
 // realista: colores de una foto con lugol (pared ámbar, citoplasma amarillo), sin contorno de dibujo, núcleo difuso
@@ -256,6 +286,32 @@ function pintarMejilla(ctx, s, vis, extra, lim, dx, dy) {
       if (Math.abs(x + dx) < lim && Math.abs(y + dy) < lim) { ctx.beginPath(); ctx.arc(x, y, 0.7, 0, Math.PI * 2); ctx.fill(); }
     }
   }
+  if (lim < 520) detalleMejilla(ctx, s, vis);         // solo con 40×, en cualquier calidad
+}
+// 40×: en la foto real la célula no es lisa: citoplasma granuloso (más denso junto al núcleo), orillas dobladas que se
+// ven más oscuras, y el núcleo con su membrana y un halo claro alrededor
+function detalleMejilla(ctx, s, vis) {
+  const grano = new Path2D(), dobleces = new Path2D(), halo = new Path2D(), nuc = new Path2D(), crom = new Path2D();
+  for (const c of vis) {
+    const n = c.pts.length, R = Math.hypot(c.pts[0][0] - c.wx, c.pts[0][1] - c.wy);
+    for (let k = 0; k < 40; k++) {
+      const a = azarDe(c, 20 + k) * Math.PI * 2, d = Math.pow(azarDe(c, 70 + k), 0.8) * R * 0.78, gx = (k < 14 ? c.nx : c.wx) + Math.cos(a) * d * (k < 14 ? 0.45 : 1), gy = (k < 14 ? c.ny : c.wy) + Math.sin(a) * d * (k < 14 ? 0.45 : 0.85), gr = 0.35 + azarDe(c, 120 + k) * 0.6;
+      grano.moveTo(gx + gr, gy); grano.arc(gx, gy, gr, 0, Math.PI * 2);
+    }
+    const i0 = Math.floor(azarDe(c, 5) * n);         // orilla doblada: un tramo del contorno, repetido hacia adentro
+    for (const adentro of [0.1, 0.2]) {
+      for (let k = 0; k <= 3; k++) { const [px, py] = c.pts[(i0 + k) % n], x = px + (c.wx - px) * adentro, y = py + (c.wy - py) * adentro; if (k) dobleces.lineTo(x, y); else dobleces.moveTo(x, y); }
+    }
+    halo.moveTo(c.nx + c.nr * 1.9, c.ny); halo.ellipse(c.nx, c.ny, c.nr * 1.9, c.nr * 1.55, c.ng, 0, Math.PI * 2);
+    nuc.moveTo(c.nx + c.nr * 1.3 * Math.cos(c.ng), c.ny + c.nr * 1.3 * Math.sin(c.ng)); nuc.ellipse(c.nx, c.ny, c.nr * 1.3, c.nr, c.ng, 0, Math.PI * 2);
+    for (let k = 0; k < 5; k++) { const a = azarDe(c, 200 + k) * Math.PI * 2, d = azarDe(c, 210 + k) * c.nr * 0.7, gx = c.nx + Math.cos(a) * d, gy = c.ny + Math.sin(a) * d; crom.moveTo(gx + 0.6, gy); crom.arc(gx, gy, 0.6, 0, Math.PI * 2); }
+  }
+  ctx.fillStyle = "rgba(210, 228, 250, .28)"; ctx.fill(halo);
+  ctx.fillStyle = "rgba(36, 66, 126, .3)"; ctx.fill(grano);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(40, 80, 150, .3)"; ctx.lineWidth = 1.6; ctx.stroke(dobleces);
+  ctx.strokeStyle = "rgba(14, 30, 78, .9)"; ctx.lineWidth = 0.7; ctx.stroke(nuc);
+  ctx.fillStyle = "rgba(10, 22, 60, .8)"; ctx.fill(crom);
 }
 
 // realista: azul de metileno de foto: célula azul pálido translúcida (se oscurece donde se enciman), núcleo azul intenso

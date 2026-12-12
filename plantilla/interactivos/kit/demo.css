@@ -752,9 +752,59 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
 @media (min-width: 1600px) { .o-vertodo { min-height: 52px; padding: 0 18px; font-size: 18px; } }
 /* 11 dic (cel de Gato): en el cel el 3D chico bajo el ocular crece sin tapar el campo: el campo baja un poco (de 88 a 82 %
    del ancho) y se juntan los espacios entre el campo, la fila de botones, la guía y «Volver» */
+/* 12 dic (el cel de Gato): portada sin estorbos. En el cel «Empezar» se ve completo sin desplazar (desde 360 × 640): la
+   imagen ocupa menos, el texto largo va plegado en «Leer más» debajo del botón (lo arma kit/arranque.js) y, si algo
+   no cabe, la portada se desplaza en lugar de cortarse */
+@media (max-width: 599px) {
+  .portada { justify-content: flex-start; overflow-y: auto; overscroll-behavior: contain; gap: 10px; padding-top: calc(var(--arriba) + 4px); }
+  .portada img { flex: none; max-height: 40vh; }
+  .portada-texto { gap: 10px; }
+  .portada h1 { font-size: 30px; }
+  .portada p { font-size: 16px; line-height: 1.4; }
+  .portada .boton { margin-top: 2px; }
+}
+.portada-mas { width: 100%; text-align: left; }
+.portada-mas > summary { display: inline-block; list-style: none; cursor: pointer; padding: 10px 14px; margin: 0 auto; border-radius: 999px; border: 1px solid var(--linea);
+  background: var(--papel); color: var(--tinta-2); font-size: 14px; font-weight: 600; }
+.portada-mas > summary::-webkit-details-marker { display: none; }
+.portada-mas > summary::after { content: " ▾"; }
+.portada-mas[open] > summary::after { content: " ▴"; }
+.portada-mas { display: grid; justify-items: center; gap: 10px; }
+.portada-mas > :not(summary) { margin-top: 10px; text-align: left; }
 @media (max-width: 599px) and (max-aspect-ratio: 1/1) {
   .o-zona-campo { gap: 6px; padding-bottom: 4px; }
   .campo { width: min(82vw, calc(56vh - 76px)); }
   .o-zona-mandos .guia-texto { margin: 6px 6px 0; padding: 6px 10px; min-height: calc(4.05em + 12px); }
   .o-zona-mandos .o-barra { margin: 0 6px 6px; }
 }
+
+/* ---- pulido en celular (12 dic, revisión de uso real a 360 × 640; estándar §17.7) ---- */
+/* nada chico para el dedo: el chip de la laminilla y «Ver todo» del 3D chico miden 40 px también en el cel */
+.laminilla-btn { min-height: 40px; }
+.o-vertodo { min-height: 40px; }
+/* si el estado se va a dos renglones, las vistas bajan con la barra en vez de taparle el chip (--barra-abajo lo mide
+   kit/arranque.js) */
+@media (max-width: 599px) {
+  .vistas { top: max(calc(var(--arriba) + 128px), calc(var(--barra-abajo, 0px) + 6px)); }
+}
+/* «Controles alternativos» ya no parte la palabra en dos («alternativo-s») en 360 px */
+@media (max-width: 399px) {
+  .acciones .alt-mesa > summary { font-size: 11px; letter-spacing: -0.01em; overflow-wrap: break-word; padding: 4px 2px; }
+}
+/* pantallas bajitas (360 × 640: el cel con la barra del navegador): el campo cede alto para que el 3D de los controles
+   no quede de estampilla */
+@media (max-width: 599px) and (max-height: 700px) and (orientation: portrait) {
+  .ocular .campo { width: min(82vw, 40vh); }
+}
+@media (max-width: 599px) {
+  /* la tarjeta de Guíame baja con las vistas (si no, las pisa cuando el estado ocupa dos renglones) */
+  .pasos:not([data-lado="abajo"]) { top: max(calc(var(--arriba) + 190px), calc(var(--barra-abajo, 0px) + 68px)); }
+  #app:has(.laminilla-btn) .pasos:not([data-lado="abajo"]) { top: max(calc(var(--arriba) + 190px), calc(var(--barra-abajo, 0px) + 68px)); }
+  /* en «Conocer» la banda de abajo tiene sus botones: la pastilla de la guía se queda arriba aunque la tarjeta estuviera abajo */
+  #app:has(.conocer-banda:not([hidden])) .pasos.minimizada[data-lado="abajo"] { top: max(calc(var(--arriba) + 190px), calc(var(--barra-abajo, 0px) + 68px)); bottom: auto; }
+}
+/* el botón de cerrar de los avisos y la barra de pasos, de 40 px (antes 30 y 32) */
+.aviso-x { width: 40px; height: 40px; right: 2px; }
+.pasos-barra { min-height: 40px; }
+.cajon-panel > .cerrar { z-index: 2; background: var(--papel); box-shadow: 0 0 0 1px var(--linea); }
+.escena .aviso { padding-right: 46px; }

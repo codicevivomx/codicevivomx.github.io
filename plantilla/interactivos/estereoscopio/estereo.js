@@ -12,7 +12,18 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, usarGrano, juntar } from "../kit/npr.js";
-import { sonar, alternarSonido, sonidoActivo, vibrar, luzLED } from "../kit/sonido.js";
+import { sonar, alternarSonido, sonidoActivo, vibrar, luzLED, declararSonidos, sonarObjeto } from "../kit/sonido.js";
+// 12 dic (regla de Gato): cada mando tiene su propio sonido, sin reciclar (kit/sonidos/catalogo.json; lo vigila
+// revisar-sonidos.mjs). `respaldo`: el sintetizado que suena mientras el archivo baja o si falta.
+declararSonidos("estereoscopio", {
+  enfoque: { archivo: "cremallera", gan: 0.45, cada: 45, respaldo: "trinquete" },
+  selector: { archivo: "selector-aumentos", gan: 0.8, cada: 150, varia: 0, respaldo: "revolver" },
+  tubos: { archivo: "tubos", gan: 0.4, cada: 80, respaldo: "trinquete" },
+  dioptrias: { archivo: "anillo-dioptrias", gan: 0.35, cada: 80, respaldo: "trinquete" },
+  interruptor: { archivo: "boton-luz", gan: 0.8, cada: 90, varia: 0, respaldo: "interruptor" },
+  placa: { archivo: "placa", gan: 0.6, cada: 200, varia: 0, respaldo: "vidrio" },
+  pinzas: { archivo: "pinza-platina", gan: 0.6, cada: 120, respaldo: "pinza" },
+});
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
 import { crearGuiame } from "../kit/guiame.js";
@@ -21,6 +32,7 @@ import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 import { crearCamara, encuadrar, quitarInercia } from "../kit/camara.js";
 import { crearDedos, foto } from "../kit/dedos.js";
+import { ordenarToques, pxPorMetro, aPantalla, MIN_PX } from "../kit/toques.js";
 import { crearCalidad, limitarTexturas, detalleLejano, contornosChicos } from "../kit/calidad.js";
 import { crearSenal } from "../kit/senal.js";
 import { MUESTRAS, pintarCapa } from "./muestras.js";
@@ -181,7 +193,7 @@ function prepararModelo(raiz) {
     }
   }
   const invisible = new THREE.MeshBasicMaterial({ visible: false });
-  for (const [n, r] of ZONAS) { const z = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), invisible); z.userData.nodo = n; partes[n].add(z); zonas.push(z); }
+  for (const [n, r] of ZONAS) { const z = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), invisible); z.userData.nodo = n; z.userData.radio = r; partes[n].add(z); zonas.push(z); }
   for (const n of ["estereo_cabezal", "estereo_perilla_der", "estereo_perilla_izq", "estereo_selector", "estereo_tubo_der", "estereo_tubo_izq",
     "estereo_anillo_dioptrias", "estereo_platina", "estereo_pinza_der", "estereo_pinza_izq", "estereo_interruptor_arriba", "estereo_interruptor_abajo"])
     BASE[n] = { p: partes[n].position.clone(), q: partes[n].quaternion.clone() };
@@ -258,22 +270,23 @@ function moverAltura(d) {
   const a = limitar(E.altura + d, 30, 80);
   if (a === E.altura) return;
   const k = Math.floor(a / MM_VUELTA * 24);          // un diente del trinquete cada 1/24 de vuelta
-  if (k !== ultimoDiente) { ultimoDiente = k; sonar.trinquete(0.4); vibrar(4); }
+  if (k !== ultimoDiente) { ultimoDiente = k; sonarObjeto("estereoscopio/enfoque", 0.4); vibrar(4); }
   E.altura = a; GUIAME?.G.activa && (GUIAME.G.usado.enfoque = true); cambio();
 }
-function moverIpd(d) { E.ipd = limitar(E.ipd + d, 55, 75); cambio(); }
-function moverDioptria(d) { E.dioptria = limitar(E.dioptria + d, -5, 5); cambio(); }
+// los tubos suenan cada 2 mm de separación y el anillo de dioptrías cada media dioptría (cada uno con su sonido)
+function moverIpd(d) { const a = E.ipd; E.ipd = limitar(E.ipd + d, 55, 75); if (Math.floor(a / 2) !== Math.floor(E.ipd / 2)) sonarObjeto("estereoscopio/tubos", 0.5); cambio(); }
+function moverDioptria(d) { const a = E.dioptria; E.dioptria = limitar(E.dioptria + d, -5, 5); if (Math.floor(a * 2) !== Math.floor(E.dioptria * 2)) sonarObjeto("estereoscopio/dioptrias", 0.5); cambio(); }
 let selAnim = null;
 function cambiarAumento(a = E.aumento === 2 ? 4 : 2) {
   if (a === E.aumento) return;
   E.aumento = a; E.lupa = 1;
   selAnim = { t0: performance.now(), de: E.selVis, a: a === 4 ? Math.PI : 0 };
-  setTimeout(() => { sonar.revolver(); vibrar(10); }, 260);
+  setTimeout(() => { sonarObjeto("estereoscopio/selector"); vibrar(10); }, 260);
   cambio();
 }
 function luz(cual, v = !E["luz_" + cual]) {
   if (E["luz_" + cual] === v) return;
-  E["luz_" + cual] = v; sonar.interruptor(); luzLED(E.luz_arriba || E.luz_abajo); revisarLuz(); cambio();
+  E["luz_" + cual] = v; sonarObjeto("estereoscopio/interruptor"); luzLED(E.luz_arriba || E.luz_abajo); revisarLuz(); cambio();
 }
 const PLACAS = ["blanca", "negra", "cristal"];
 let placaAnim = null;
@@ -565,9 +578,20 @@ function nodoEn(ev) {
   const h = rc.intersectObjects(tocables, false)[0], n = h && nodoDe(h.object);
   // el anillo de dioptrías es delgado: el dedo que cae en el ocular izquierdo junto a él, lo agarra
   if (n && CONTROL_DE_NODO[n] === "tubos" && partes.estereo_anillo_dioptrias && cajaAnillo.setFromObject(partes.estereo_anillo_dioptrias).expandByScalar(0.006).containsPoint(h.point)) return "estereo_anillo_dioptrias";
-  if (n) return n;
-  const z = rc.intersectObjects(zonas, false)[0];
-  return z ? z.object.userData.nodo : null;
+  // 12 dic (kit/toques.js): donde hay varias gana la del paso, luego la que se toca de verdad y la zona de centro más
+  // cercano; toda pieza chica tiene al menos 40 px de zona en pantalla (sin quitarle el dedo a una vecina tocada)
+  const el = renderer.domElement, cands = [], vz = new THREE.Vector3(), x = ev.clientX, y = ev.clientY;
+  const esControl = n && CONTROL_DE_NODO[n];
+  if (esControl) cands.push({ id: n, directo: true, tamPx: 0, dist: h.distance });
+  const tocadas = new Set(rc.intersectObjects(zonas, false).map((q) => q.object));
+  for (const z of zonas) {
+    if (z.userData.nodo === n) continue;
+    const q = aPantalla(camara, el, z.getWorldPosition(vz)); if (!q) continue;
+    const distPx = Math.hypot(x - q.x, y - q.y);
+    if (tocadas.has(z) || (!esControl && z.userData.radio * pxPorMetro(camara, el, vz) < MIN_PX / 2 && distPx <= MIN_PX / 2)) cands.push({ id: z.userData.nodo, directo: false, distPx });
+  }
+  const paso = guiaActual?.control && GUIAME?.G.activa ? Object.keys(CONTROL_DE_NODO).filter((k) => CONTROL_DE_NODO[k] === guiaActual.control) : null;
+  return ordenarToques(cands, paso)?.id ?? n ?? null;
 }
 let gesto = null, DEDOS = null;
 // lo que mueve un gesto en una pieza: si un segundo dedo llega antes de 0.4 s, se regresa (era un pellizco, no la perilla)
@@ -627,7 +651,7 @@ function tocarControl(c) {
   else if (c === "interruptor_arriba") luz("arriba");
   else if (c === "interruptor_abajo") luz("abajo");
   else if (c === "placa") cambiarPlaca();
-  else if (c === "pinza") { E.pinzas = !E.pinzas; sonar.pinza(); cambio(); }
+  else if (c === "pinza") { E.pinzas = !E.pinzas; sonarObjeto("estereoscopio/pinzas"); cambio(); }
   else if (c === "tubos" && E.modo === "normal") abrirOcular();   // tocar los oculares = acercar los ojos
 }
 
@@ -807,7 +831,7 @@ function cuadro(t) {
     const k = Math.min(1, (t - placaAnim.t0) / 600);
     E.placaGiro = Math.sin(k * Math.PI) * 0.6;
     if (k >= 0.5 && E.placa !== placaAnim.sig) { E.placa = placaAnim.sig; revisarLuz(); }
-    if (k >= 1) { placaAnim = null; E.placaGiro = 0; sonar.vidrio(); }
+    if (k >= 1) { placaAnim = null; E.placaGiro = 0; sonarObjeto("estereoscopio/placa"); }
     sucio = true;
   }
   if (!sucio) return;
@@ -1026,6 +1050,7 @@ window.__estereo = {
   camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
   objetivo: () => controles.target.toArray(), viajando: () => !!viaje, vista: () => vistaNormal,
   nodoEn: (x, y) => nodoEn({ clientX: x, clientY: y }),
+  controlDeNodo: (x, y) => CONTROL_DE_NODO[nodoEn({ clientX: x, clientY: y })] || null,   // qué control toma el dedo ahí (revision-uso.mjs)
   pintarCampo,
 };
 if (CAPTURA && CAPTURA !== "frio") iniciar();            // «frio»: con la portada, como un arranque real (medir-arranque.mjs)
