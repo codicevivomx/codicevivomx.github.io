@@ -116,6 +116,46 @@
         "Las fotos son de especies parecidas (Wikimedia): pueden cambiarse por propias.",
         "Otros casos difíciles, además de la euglena."
       ] },
+    "biologia-bio-9": { "duracion": "25 min, antes de la práctica con el microscopio.",
+      "niveles": { "secundaria": 6, "prepa": 8, "examen": 10 },
+      "usos": [
+        { "modo": "Proyector", "texto": "El maestro suelta el brote en el proyector y el grupo predice hasta dónde llega antes de cada corrida." },
+        { "modo": "Celular en parejas", "texto": "Uno cambia cuántos están vacunados y corre el brote; el otro anota la predicción y lo que pasó. Cambian a la mitad." }
+      ],
+      "actividad": [
+        "(3 min) Pregunta inicial: ¿por qué una gripa puede llegar a todo el salón en pocos días?",
+        "(6 min) En el proyector, «Guíame»: comparar una bacteria y un virus (tamaño, estructura, cómo se reproducen) e intentar verlos con el microscopio.",
+        "(10 min) En parejas: escribir la hipótesis, soltar el brote y cambiar cuántos están vacunados, prediciendo antes de cada corrida.",
+        "(3 min) Reto «el menor número de corridas»: encontrar, en 4 corridas o menos, cuánta vacunación detiene el brote.",
+        "(3 min) Cierre: ordenar las tarjetas de riesgos y beneficios y decir una conclusión con su fuente."
+      ],
+      "laboratorio": [
+        "Ver la laminilla de bacterias del yogur con el microscopio: la bacteria se alcanza a ver; el virus, no.",
+        "Vigilar dos ideas equivocadas: buscar un virus con el microscopio óptico y creer que el antibiótico cura una enfermedad viral.",
+        "Consultar en la Secretaría de Salud qué vacunas tocan a su edad y contra qué protege cada una."
+      ],
+      "preguntas": [
+        "¿Qué tienen distinto una bacteria y un virus?",
+        "¿Por qué el virus no se ve con el microscopio de la escuela?",
+        "Si casi todo el grupo está vacunado, ¿qué le pasa a quien no puede vacunarse?",
+        "¿Por qué el antibiótico no cambia un brote de gripa?"
+      ],
+      "evidencia": [
+        "La hipótesis escrita y la tabla de corridas: cuántos vacunados y hasta dónde llegó el brote.",
+        "La pantalla «Resumen de la sesión» de la pareja (pasos, errores y reto), sin nombre."
+      ],
+      "logros": [
+        "Describir en qué se distinguen una bacteria y un virus.",
+        "Proponer por qué una enfermedad infecciosa se propaga rápido y contrastarlo con lo observado.",
+        "Explicar cómo vacunar a muchos protege también a quien no puede vacunarse.",
+        "Nombrar un riesgo y un beneficio de una vacuna, con su fuente oficial."
+      ],
+      "revisar": [
+        "El brote es un modelo simplificado, no una predicción real: hay que decirlo en clase.",
+        "Tamaños, riesgos y beneficios: solo con fuente de la Secretaría de Salud o de la OMS.",
+        "Puede tocar creencias de las familias: revisarlo con el maestro antes."
+      ]
+    },
     "termometro": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": { "secundaria": 6, "prepa": 7, "examen": 8 },
       "usos": [
@@ -306,49 +346,7 @@
         "Los colores de la carta del celular son aproximados: compararlos con la carta del envase de la escuela.",
         "El pH del jabón y del bicarbonato es de ejemplo, y cuántas gotas neutralizan el vinagre depende del de la escuela: medirlos.",
         "Cloro, amoniaco y destapacaños solo los maneja el maestro; esta clase no los usa."
-      ] }
-  },
-  "alFusionar": {
-    "biologia-bio-9": { "duracion": "25 min, antes de la práctica con el microscopio.",
-      "niveles": {},
-      "usos": [
-        { "modo": "Proyector", "texto": "El maestro suelta el brote en el proyector y el grupo predice hasta dónde llega antes de cada corrida." },
-        { "modo": "Celular en parejas", "texto": "Uno cambia cuántos están vacunados y corre el brote; el otro anota la predicción y lo que pasó. Cambian a la mitad." }
-      ],
-      "actividad": [
-        "(3 min) Pregunta inicial: ¿por qué una gripa puede llegar a todo el salón en pocos días?",
-        "(6 min) En el proyector, «Guíame»: comparar una bacteria y un virus (tamaño, estructura, cómo se reproducen) e intentar verlos con el microscopio.",
-        "(10 min) En parejas: escribir la hipótesis, soltar el brote y cambiar cuántos están vacunados, prediciendo antes de cada corrida.",
-        "(3 min) Reto: encontrar, con el menor número de corridas, cuánta vacunación detiene el brote.",
-        "(3 min) Cierre: ordenar las tarjetas de riesgos y beneficios y decir una conclusión con su fuente."
-      ],
-      "laboratorio": [
-        "Ver la laminilla de bacterias del yogur con el microscopio: la bacteria se alcanza a ver; el virus, no.",
-        "Vigilar dos ideas equivocadas: buscar un virus con el microscopio óptico y creer que el antibiótico cura una enfermedad viral.",
-        "Consultar en la Secretaría de Salud qué vacunas tocan a su edad y contra qué protege cada una."
-      ],
-      "preguntas": [
-        "¿Qué tienen distinto una bacteria y un virus?",
-        "¿Por qué el virus no se ve con el microscopio de la escuela?",
-        "Si casi todo el grupo está vacunado, ¿qué le pasa a quien no puede vacunarse?",
-        "¿Por qué el antibiótico no cambia un brote de gripa?"
-      ],
-      "evidencia": [
-        "La hipótesis escrita y la tabla de corridas: cuántos vacunados y hasta dónde llegó el brote.",
-        "La pantalla «Resumen de la sesión» de la pareja (pasos, errores y reto), sin nombre."
-      ],
-      "logros": [
-        "Describir en qué se distinguen una bacteria y un virus.",
-        "Proponer por qué una enfermedad infecciosa se propaga rápido y contrastarlo con lo observado.",
-        "Explicar cómo vacunar a muchos protege también a quien no puede vacunarse.",
-        "Nombrar un riesgo y un beneficio de una vacuna, con su fuente oficial."
-      ],
-      "revisar": [
-        "El brote es un modelo simplificado, no una predicción real: hay que decirlo en clase.",
-        "Tamaños, riesgos y beneficios: solo con fuente de la Secretaría de Salud o de la OMS.",
-        "Puede tocar creencias de las familias: revisarlo con el maestro antes."
-      ]
-    },
+      ] },
     "mechero": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": { "secundaria": 7, "prepa": 9, "examen": 11 },
       "usos": [
@@ -388,6 +386,45 @@
         "La temperatura de la flama que marca la pieza está por verificar.",
         "Que atienda los procesos 1 y 3 de «Las reacciones químicas» es propuesta nuestra."
       ]
-    }
-  }
+    },
+    "separacion-de-mezclas": { "duracion": "25 min, antes de la práctica en el laboratorio.",
+      "niveles": { "secundaria": 7, "prepa": 9, "examen": 11 },
+      "usos": [
+        { "modo": "Proyector", "texto": "El maestro arma la mezcla en el proyector y el grupo decide si es homogénea o heterogénea." },
+        { "modo": "Celular en parejas", "texto": "Uno filtra y evapora; el otro lee el paso y vigila los errores. Cambian a la mitad." }
+      ],
+      "actividad": [
+        "(3 min) Pregunta inicial: revolviste arena y sal en agua; ¿cómo recuperas cada una?",
+        "(6 min) En el proyector, «Guíame» hasta clasificar: pesar la sal y la arena, medir el agua y disolver.",
+        "(9 min) En parejas: doblar y mojar el papel, filtrar y evaporar el filtrado, con la flama baja al final.",
+        "(4 min) En el proyector: pesar la sal recuperada y compararla con la del principio.",
+        "(3 min) Cierre: ¿qué propiedad aprovecha la filtración y cuál la evaporación?"
+      ],
+      "laboratorio": [
+        "Hacer la separación real con el maestro: ya saben filtrar y bajar la flama al final.",
+        "Vigilar: rebasar el papel, secar con la flama alta (la sal brinca) y tomar la cápsula caliente.",
+        "Pesar la sal recuperada y anotar por qué no salen los 10 g completos."
+      ],
+      "preguntas": [
+        "¿La mezcla es homogénea o heterogénea? ¿Y lo que pasó por el papel?",
+        "¿Por qué la arena se queda en el papel y la sal pasa?",
+        "¿Por qué no se recuperan los 10 g completos de sal?"
+      ],
+      "evidencia": [
+        "La tabla de masas: sal inicial, cápsula vacía y con la sal.",
+        "La pantalla «Resumen de la sesión» de la pareja, sin nombre."
+      ],
+      "logros": [
+        "Clasificar una mezcla en homogénea o heterogénea.",
+        "Separar la arena por filtración y la sal por evaporación.",
+        "Decir qué propiedad aprovecha cada método.",
+        "Explicar por qué la sal recuperada no es igual a la inicial."
+      ],
+      "revisar": [
+        "Cantidades y tiempos: propuestas nuestras; medirlos.",
+        "Guía de 43 pasos: lo que no se termine, en el proyector.",
+        "Que atienda los procesos 1 y 3 es propuesta nuestra."
+      ] }
+  },
+  "alFusionar": {}
 }

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Hoja de alineación con la SEP, una por grado: para que el maestro se la dé a la dirección. Por cada contenido del
+     programa: el contenido (texto oficial), los procesos que atiende la pieza (número y comienzo del texto oficial),
+     la pieza y su estado (listo, en camino, falta). Todo sale de ../curriculo.json y ../catalogo.json (lo arma
+     alineacion.js). ?grado=1, 2 o 3 muestra solo esa hoja. Cada hoja se imprime en UNA carta, con letra de 11 pt. -->
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>Alineación con el programa de la SEP</title>
+<meta name="description" content="Hoja por grado: qué contenidos del programa de la SEP atiende la Biblioteca, con qué pieza y en qué estado. Lista para imprimir.">
+<link rel="icon" href="../icono-amoxtli.png" type="image/png">
+<link rel="preload" href="../../../assets/fuentes/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../assets/fuentes/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../biblioteca.css">
+<link rel="stylesheet" href="alineacion.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<header class="barra" data-tono="claro">
+  <div class="barra-in ancho">
+    <a class="marca" href="../"><span data-marca></span></a>
+    <span class="barra-dato">Para maestros</span>
+  </div>
+</header>
+
+<main id="contenido" class="alin ancho">
+  <header class="alin-cabeza">
+    <h1>Alineación con el programa de la SEP</h1>
+    <p class="alin-intro">Una hoja por grado para entregar a la dirección: qué contenidos del programa atiende la Biblioteca, con qué pieza y qué tan lista está.</p>
+    <nav class="alin-grados" id="a-grados" aria-label="Hojas por grado"></nav>
+  </header>
+  <div id="a-hojas" role="status"></div>
+  <noscript><p>La hoja necesita JavaScript para mostrar sus datos.</p></noscript>
+  <p class="alin-volver"><a href="./">Ver el mapa curricular completo</a> · <a href="../">Volver a la Biblioteca</a></p>
+</main>
+
+<script type="module" src="alineacion.js"></script>
+</body>
+</html>

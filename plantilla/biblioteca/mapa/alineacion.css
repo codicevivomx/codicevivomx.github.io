@@ -1,0 +1,85 @@
+/* Hoja de alineación con la SEP — mismo estilo que el mapa (usa ../biblioteca.css: fuentes, colores, barra, punto de
+   estado y fichas de materia). Tres columnas: #, el contenido oficial con los procesos que atiende debajo, y el estado
+   con la pieza. En cel la tabla se desliza de lado dentro de su caja; al imprimir, una hoja carta por grado con todo
+   el texto entre 11 y 12 pt (sin encoger: la prueba lo revisa).
+   Estado: lleno en el color de la materia = listo; contorno = en camino; gris = falta. El texto acompaña al punto. */
+.alin { padding-top: calc(var(--franja) + var(--barra) + env(safe-area-inset-top) + 28px); display: grid; gap: 40px; padding-bottom: 56px; }
+.alin-cabeza { display: grid; gap: 12px; }
+.alin h1 { font-family: var(--titulos); font-weight: var(--peso-t); font-size: 27px; line-height: 1.05; letter-spacing: var(--apretado); }
+.alin-intro { color: var(--tinta-2); font-size: 16px; line-height: 1.5; max-width: 38em; }
+.alin-grados { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.alin-grados a { text-decoration: none; color: var(--tinta); }
+.alin-grados a[aria-current="page"] { background: var(--anil); border-color: var(--anil); color: var(--hoja); }
+#a-hojas { display: grid; gap: 64px; }
+
+.alin-hoja { min-width: 0; border-top: 2px solid var(--m); padding-top: 14px; display: grid; gap: 14px; }
+.alin-hoja-cabeza { display: grid; gap: 6px; }
+.alin-linea { color: var(--tinta-3); font-size: 14px; }
+.alin h2 { font-size: 22px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; }
+.alin-resumen { font-size: 17px; line-height: 1.35; color: var(--tinta-2); }
+.alin-resumen b { color: var(--tinta); font-weight: 600; }
+.alin-leyenda { display: grid; gap: 4px; color: var(--tinta-2); font-size: 14px; line-height: 1.45; }
+.alin-leyenda li { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.alin-leyenda b { color: var(--tinta); font-weight: 600; }
+.alin .punto { display: inline-block; transform: translateY(-1px); }
+[data-estado="en-camino"] .punto { background: transparent; box-shadow: inset 0 0 0 1.5px var(--m); }
+[data-estado="falta"] .punto { background: var(--tinta-3); opacity: .55; }
+
+/* la tabla: en cel se desliza de lado dentro de su caja (la página no se desborda) */
+.alin-caja { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.alin-tabla { width: 100%; min-width: 560px; table-layout: fixed; border-collapse: collapse; font-size: 15px; line-height: 1.4; }
+.c-num { width: 26px; } .c-pieza { width: 30%; }
+.alin-tabla th, .alin-tabla td { padding: 8px 12px 8px 0; text-align: left; vertical-align: top; border-top: 1px solid var(--linea); }
+.alin-tabla th { font-size: 13px; color: var(--tinta-3); font-weight: 600; border-top: 0; padding-bottom: 6px; }
+.alin-num { color: var(--tinta-3); }
+.alin-pag, .alin-pieza-dato, .alin-proc-t { color: var(--tinta-3); font-size: .87em; }
+.alin-pag { white-space: nowrap; }
+.alin-proc { color: var(--tinta-2); }
+.alin-proc-t { font-weight: 600; }
+.alin-p q { quotes: "«" "»"; }
+.alin-estado { font-weight: 600; white-space: nowrap; margin-bottom: 2px; }
+.alin-estado .punto { margin-right: 6px; }
+.alin-piezas { display: grid; gap: 4px; }
+.alin-piezas a { color: var(--tinta); }
+.alin-pieza-dato { display: block; }
+.alin-pie { color: var(--tinta-3); font-size: 13px; line-height: 1.5; display: grid; gap: 4px; }
+.alin-url { overflow-wrap: anywhere; }
+.alin-imprimir { min-height: 48px; padding: 0 26px; border: 0; border-radius: 999px; background: var(--tinta); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.alin-volver { font-size: 15px; }
+.alin-volver a { color: var(--tinta); }
+@media (hover: hover) { .alin-imprimir:hover { background: #2c2f36; } }
+
+/* impresión: una hoja carta por grado; todo el texto en 11-12 pt, sin barra, botones ni selector */
+@media print {
+  @page { size: letter; margin: 7mm 10mm; }
+  html, body { background: #fff; }
+  body { min-height: 0; }
+  .saltar, .barra, .alin-cabeza, .alin-volver, .alin-imprimir-fila, noscript { display: none !important; }
+  .alin.ancho { max-width: none; padding: 0; display: block; }
+  #a-hojas { display: block; }
+  .alin-hoja { display: block; border-top: 3pt solid var(--m); padding-top: 4pt; break-after: page; break-inside: avoid; }
+  .alin-hoja:last-child { break-after: auto; }
+  html[data-imprime="1"] .alin-hoja:not([data-grado="1"]), html[data-imprime="2"] .alin-hoja:not([data-grado="2"]), html[data-imprime="3"] .alin-hoja:not([data-grado="3"]) { display: none; }
+  .alin-hoja-cabeza { gap: 1pt; margin-bottom: 4pt; }
+  .alin-linea { display: none; }   /* en papel, la marca y el campo van al pie */
+  .alin-titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 12pt; }
+  .alin h2 { font-size: 15pt; }
+  .alin-resumen { font-size: 12pt; }
+  .alin-leyenda { display: block; font-size: 11pt; line-height: 1.2; }
+  .alin-leyenda li { display: inline; } .alin-leyenda li + li { margin-left: 10pt; } .alin-leyenda .punto { margin-right: 4pt; }
+  .alin-caja { overflow: visible; }
+  .alin-tabla { min-width: 0; font-size: 11pt; line-height: 1.12; }
+  .c-num { width: 16pt; } .c-pieza { width: 23%; }
+  .alin-tabla th { font-size: 11pt; font-weight: 600; color: #555; padding: 0 6pt 1pt 0; }
+  .alin-tabla td { padding: 1.5pt 6pt 1.5pt 0; border-top: .75pt solid #999; }
+  .alin-tabla tr { break-inside: avoid; }
+  .alin-pag, .alin-pieza-dato, .alin-proc-t { font-size: 11pt; color: #555; }
+  .alin-proc { color: #333; }
+  .alin-estado { margin-bottom: 0; }
+  .alin-piezas { gap: 0; }
+  .alin-piezas a { text-decoration: none; }
+  .alin-piezas { display: block; } .alin-piezas li { display: inline; } .alin-piezas li + li::before { content: "; "; }
+  .alin-pieza-dato { display: inline; } .alin-pieza-dato::before { content: " ("; } .alin-pieza-dato::after { content: ")"; }
+  [data-estado="listo"] li[data-tipo="principal"] .alin-pieza-dato { display: none; }   /* «lista» ya lo dice el estado */
+  .alin-pie { margin-top: 4pt; font-size: 11pt; line-height: 1.2; gap: 1pt; color: #555; }
+}
