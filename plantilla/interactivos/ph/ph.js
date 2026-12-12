@@ -18,6 +18,8 @@ import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
 import { sonar, alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { preparar, tocar as suena } from "../sonidos-piezas/sonidos.js";   // sonidos propios (CC0): la gota del gotero y la tira que sale del envase
+preparar(["gotero", "tira"]);
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
 import { crearGuiame } from "../kit/guiame.js";
@@ -398,12 +400,12 @@ function caeGota(id) {                               // del gotero de un frasco:
   const sobre = E.gotero_sobre, a = sobre === "la_tira" ? puntoTira() : new THREE.Vector3(de.x, sobreVaso(), de.z);
   soltarGota(id, de, a, () => {
     const gota = f.m.sacar(GOTA);
-    if (sobre === "la_tira") { mojarTira(id, 1, gota); sonar.gota(0.75); }
+    if (sobre === "la_tira") { mojarTira(id, 1, gota); suena("gotero"); }
     else {
       VC.m.sumar(gota, GOTA);
       if (id === "vinagre") E.vaso_vinagre_gotas++;
       else if (id === "bicarbonato") { E.vaso_bicarbonato_gotas++; E.gotas_desde_lectura++; }
-      sonar.gota(0.5);
+      suena("gotero", { gan: 0.7 });
     }
     vibrar(4); E.respondio = false; cambio();
   }, colorDe(f.m));
@@ -482,7 +484,7 @@ function tirarTira() {                               // al bote
   E.fantasma = 0; E.escala = 0; charco.visible = false;
   Object.assign(TIRA, { muestra: null, hex: null, hex2: null, mancha: false, gotas: 0 });
   if (G.id && E.gotero_sobre === "la_tira" && E.gotero_fuera !== "nada") moverGotero(G.id, "fuera", "el_vaso");
-  sonar.pinza(); cambio();
+  suena("tira"); cambio();
 }
 function sumergirTira(id) {                          // la tira al frasco: el tinte se suelta y lo contamina
   const f = FR[id];
@@ -530,7 +532,7 @@ function sigPipeta() {
     pipeta.updateMatrixWorld(true);
     const de = pipeta.localToWorld(new THREE.Vector3(0, -0.001, 0));
     P.fase = "gota";
-    soltarGota("pipeta", de, puntoTira(), () => { mojarTira("mezcla", 1, VC.m.sacar(GOTA)); sonar.gota(0.75); vibrar(4); sigPipeta(); cambio(); }, colorDe(VC.m));
+    soltarGota("pipeta", de, puntoTira(), () => { mojarTira("mezcla", 1, VC.m.sacar(GOTA)); suena("gotero"); vibrar(4); sigPipeta(); cambio(); }, colorDe(VC.m));
     return;
   }
   P.de = { p: pipeta.position.clone(), q: pipeta.quaternion.clone() }; P.a = posePipeta(sig); P.fase = sig; P.t0 = performance.now();
@@ -1222,7 +1224,7 @@ function prepararRotulos() {
   const lista = [...ORDEN.map((id) => [NOMBRE[id], new THREE.Vector3(FR[id].x, 0, FRASCO_Z + 0.026)]), ["Vaso chico", new THREE.Vector3(VASO.x, 0, VASO.z + 0.021)],
     ["Tiras", new THREE.Vector3(ENVASE.x, 0, ENVASE.z + 0.022)], ["Bote", new THREE.Vector3(BOTE.x, 0, BOTE.z + 0.03)]];
   for (const [t, p] of lista) {
-    const el = document.createElement("span"); el.className = "rotulo" + (ROTULOS.length % 2 && ROTULOS.length < ORDEN.length ? " bajo" : ""); el.textContent = t; el.setAttribute("aria-hidden", "true");
+    const el = document.createElement("span"); el.className = "rotulo"; el.textContent = t; el.setAttribute("aria-hidden", "true");
     $("rotulos").append(el); ROTULOS.push({ el, p });
   }
 }
@@ -1237,7 +1239,18 @@ function colocarRotulos() {
     const q = x.p.clone().project(camara);
     const dentro = q.z < 1 && Math.abs(q.x) < 1.05 && Math.abs(q.y) < 1.05;
     x.el.hidden = !ver || !dentro;
-    if (!x.el.hidden) { x.el.style.left = `${r.left - b.left + (q.x + 1) / 2 * r.width}px`; x.el.style.top = `${r.top - b.top + (1 - q.y) / 2 * r.height}px`; }
+    if (!x.el.hidden) { x.x = r.left - b.left + (q.x + 1) / 2 * r.width; x.y = r.top - b.top + (1 - q.y) / 2 * r.height; }
+  }
+  // 11 dic (Gato): en el cel los nombres se encimaban (Vinagre, Limón, Agua, Agua con jabón, Bicarbonato, Tiras). Se acomodan
+  // de arriba abajo: cada uno se queda dentro del lienzo y baja lo necesario para no tapar a los ya puestos (como en la prensa;
+  // mientras llega el acomodador del kit)
+  const puestos = [];
+  for (const x of ROTULOS.filter((k) => !k.el.hidden).sort((p, q) => p.y - q.y || p.x - q.x)) {
+    const w = x.el.offsetWidth || 60, h = x.el.offsetHeight || 16;
+    let cx = Math.min(Math.max(x.x, w / 2 + 4), b.width - w / 2 - 4), y = x.y;
+    for (let k = 0; k < 8; k++) { const choca = puestos.find((p) => Math.abs(p.cx - cx) < (p.w + w) / 2 + 3 && y < p.y + p.h + 2 && y + h > p.y - 2); if (!choca) break; y = choca.y + choca.h + 3; }
+    puestos.push({ cx, y, w, h });
+    x.el.style.left = `${cx}px`; x.el.style.top = `${y}px`;
   }
 }
 
