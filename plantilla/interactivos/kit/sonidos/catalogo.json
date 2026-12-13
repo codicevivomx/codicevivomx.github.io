@@ -1,5 +1,5 @@
 {
-  "nota": "Catálogo de sonidos por objeto (regla de Gato, 12 dic: cada objeto tiene su sonido, sin reciclar). Cada objeto de cada pieza declara aquí su archivo de kit/sonidos/ (o de <pieza>/sonidos/ si la pieza trae los suyos) y la pieza lo toca con sonarObjeto(\"pieza/objeto\"). revisar-sonidos.mjs falla si dos objetos distintos comparten archivo, si un archivo no existe, si no tiene crédito CC0 en creditos.json o si la página declara algo distinto de lo que dice aquí. «pendientes»: sonidos genéricos de `sonar.*` que una pieza todavía comparte con otras (los lista la revisión; con --estricto fallan).",
+  "nota": "Catálogo de sonidos por objeto (regla de Gato, 12 dic: cada objeto tiene su sonido, sin reciclar). Cada objeto de cada pieza declara aquí su archivo de kit/sonidos/ (o de <pieza>/sonidos/ si la pieza trae los suyos) y la pieza lo toca con sonarObjeto(\"pieza/objeto\"). revisar-sonidos.mjs falla si dos objetos distintos comparten archivo, si un archivo no existe, si no tiene crédito CC0 en creditos.json o si la página declara algo distinto de lo que dice aquí. «pendientes»: sonidos genéricos de `sonar.*` que una pieza todavía comparte con otras (los lista la revisión; con --estricto fallan). 13 dic (ronda 2): los mandos continuos (tornillos, carro, perillas, cremallera, tubos, anillo) se declaran con `continuo: true` y suenan como roce de corrido (roce sintetizado mientras su archivo sea un clic de menos de 0.6 s); la sala de sonidos (interactivos/sala-sonidos/) ofrece candidatos CC0 por objeto y lo elegido queda en elecciones.json, que manda sobre el archivo de aquí.",
   "objetos": {
     "estereoscopio/dioptrias": "anillo-dioptrias",
     "estereoscopio/enfoque": "cremallera",
@@ -19,6 +19,8 @@
     "microscopio/revolver": "revolver"
   },
   "sintetizados": {
-    "microscopio/crujido": "el objetivo de 40× toca la laminilla (sintetizado, sin archivo)"
+    "microscopio/crujido": "el objetivo de 40× toca la laminilla (sintetizado, sin archivo)",
+    "microscopio/revolver-giro": "el revólver mientras gira entre dos objetivos (roce sintetizado, o el que se elija en la sala de sonidos)",
+    "microscopio/aceite": "la gota de aceite de inmersión que cae sobre la laminilla (gota sintetizada, o la que se elija en la sala)"
   }
 }

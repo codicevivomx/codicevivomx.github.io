@@ -57,17 +57,70 @@ function medirIgualacion(buf) {                         // ganancia que lleva lo
   for (let i = 0; i + v <= d.length; i += v >> 1) { let q = 0; for (let j = i; j < i + v; j++) q += d[j] * d[j]; max = Math.max(max, Math.sqrt(q / v)); }
   return max > 1e-4 ? Math.min(4, RMS_META / max) : 1;
 }
-let pedidas = false;
-function bajar(n) {
-  return fetch(new URL(n + ".mp3", BASE)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
-    .then((b) => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)))
-    .then((buf) => { muestras[n] = buf; iguala[n] = medirIgualacion(buf); (window.__sonidosReales ||= []).push(n); for (const k of Object.keys(bucles)) actualizarBucle(k); })
-    .catch(() => { /* sin archivo: queda el sintetizado */ });
+// ---- variantes (13 dic, regla de Gato: «algunos sonidos se repiten»). Un archivo puede traer 3 o 4 tomas de la misma
+// acción separadas por silencio (las arma hacer-sonido.mjs): al bajarlo se parte solo en sus tomas y cada vez suena una
+// distinta de la anterior, con el tono y el volumen un poco cambiados. Un archivo de una sola toma sigue sirviendo.
+const tomas = {}, tomaAnt = {};
+function partir(buf) {                                 // [inicio, duración] de cada toma (silencios de 90 ms o más las separan)
+  const d = buf.getChannelData(0), sr = buf.sampleRate, v = Math.max(1, Math.round(sr * 0.005)), n = Math.floor(d.length / v), e = new Float32Array(n);
+  let pico = 0;
+  for (let i = 0; i < n; i++) { let q = 0; for (let j = i * v; j < (i + 1) * v; j++) q += d[j] * d[j]; e[i] = Math.sqrt(q / v); pico = Math.max(pico, e[i]); }
+  const umbral = pico * 0.02, hueco = 18, out = [];    // 18 ventanas de 5 ms = 90 ms
+  let ini = -1, callado = 0;
+  for (let i = 0; i <= n; i++) {
+    const suena = i < n && e[i] > umbral;
+    if (suena) { if (ini < 0) ini = i; callado = 0; }
+    else if (ini >= 0 && (++callado >= hueco || i === n)) { const fin = i - callado + 1; if ((fin - ini) * 0.005 >= 0.012) out.push([Math.max(0, ini - 1) * 0.005, (fin - ini + 3) * 0.005]); ini = -1; callado = 0; }
+  }
+  return out.length > 1 ? out : null;                  // una sola toma: el archivo entero, como siempre
 }
+function otraToma(n) {                                 // nunca la misma dos veces seguidas
+  const T = tomas[n];
+  if (!T) return null;
+  let k = Math.floor(Math.random() * (T.length - 1));
+  if (k >= (tomaAnt[n] ?? -1) && tomaAnt[n] !== undefined) k++;
+  tomaAnt[n] = k % T.length;
+  return T[tomaAnt[n]];
+}
+export const tomasDe = (n) => tomas[n]?.length || (muestras[n] ? 1 : 0);    // para las pruebas y la sala de sonidos
+// ---- elecciones de la sala de sonidos (sala-sonidos/): kit/sonidos/elecciones.json dice, por objeto, qué candidato
+// eligió Gato ({ "microscopio/macro": "sala-sonidos/candidatos/microscopio-macro-b" }, ruta desde interactivos/ y sin
+// .mp3). En el mismo aparato, lo que se elige en la sala (localStorage) se oye en las piezas al momento, sin esperar
+// a que el JSON llegue al repo.
+const RAIZ = new URL("../", import.meta.url), CLAVE_SALA = "codice-sonidos-elegidos";
+let elecciones = {};
+const urlDe = (n) => (n.includes("/") ? new URL(n + ".mp3", RAIZ) : new URL(n + ".mp3", BASE));
+const archivoDe = (clave) => elecciones[clave] || OBJETOS[clave]?.archivo;
+function leerElecciones() {
+  let local = {};
+  try { local = JSON.parse(localStorage.getItem(CLAVE_SALA) || "{}") || {}; } catch { /* sin almacenamiento */ }
+  return fetch(new URL("elecciones.json", BASE)).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
+    .then((j) => { elecciones = { ...(j.elecciones || {}), ...local }; });
+}
+let pedidas = false, pElecciones = null;
+function bajar(n) {
+  if (!n || muestras[n] || bajando[n]) return bajando[n];
+  return (bajando[n] = fetch(urlDe(n)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+    .then((b) => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)))
+    .then((buf) => { muestras[n] = buf; iguala[n] = medirIgualacion(buf); const T = partir(buf); if (T) tomas[n] = T; (window.__sonidosReales ||= []).push(n); for (const k of Object.keys(bucles)) actualizarBucle(k); })
+    .catch(() => { /* sin archivo: queda el sintetizado */ }));
+}
+const bajando = {};
 function pedirMuestras() {
   if (pedidas || !ctx) return;
   pedidas = true;
-  for (const n of new Set([...ARCHIVOS, ...Object.values(OBJETOS).map((o) => o.archivo)])) bajar(n);
+  for (const n of ARCHIVOS) bajar(n);
+  (pElecciones = leerElecciones()).then(() => { for (const k of Object.keys(OBJETOS)) bajar(archivoDe(k)); });
+}
+// la sala de sonidos: prueba un archivo cualquiera (ruta desde interactivos/, sin .mp3) como golpe o como roce
+export function probarSonido(n, { continuo = false, velocidad = 0.6, gan = 0.7, varia = 0.06 } = {}) {
+  if (!activo || !ctx) return Promise.resolve(false);
+  return Promise.resolve(bajar(n)).then(() => {
+    if (!muestras[n]) return false;
+    if (continuo) { OBJETOS["sala/" + n] ||= { archivo: n, gan, continuo: true, varia: 0 }; roce("sala/" + n, velocidad); }
+    else muestra(n, { gan: gan * (0.9 + Math.random() * 0.2), tono: 1 - varia / 2 + Math.random() * varia, toma: true });
+    return true;
+  });
 }
 // ---- cada objeto, su sonido (12 dic, regla de Gato: nada de reciclar; la jeringa sonaba igual que las perillas del
 // microscopio). La pieza declara qué archivo de kit/sonidos/ es de cada uno de sus objetos y lo toca por su nombre:
@@ -77,24 +130,96 @@ function pedirMuestras() {
 // al azar (0.06) · respaldo: el sintetizado de `sonar` que suena mientras el archivo baja o si falta.
 // El catálogo de todos (kit/sonidos/catalogo.json) y la revisión (revisar-sonidos.mjs) impiden que dos objetos
 // distintos compartan archivo.
+// continuo: true → el objeto no suena por clics sino de corrido (roce): ver `roce` más abajo.
 const OBJETOS = {};
 export function declararSonidos(pieza, mapa) {
   for (const [objeto, o] of Object.entries(mapa)) {
     OBJETOS[`${pieza}/${objeto}`] = { gan: 0.7, cada: 70, varia: 0.06, ...o };
-    if (pedidas && ctx && !muestras[o.archivo]) bajar(o.archivo);
+    if (pedidas && ctx) (pElecciones || Promise.resolve()).then(() => bajar(archivoDe(`${pieza}/${objeto}`)));
   }
 }
+let tonoAnt = 1;
 export function sonarObjeto(clave, fuerza = 1) {
   const o = OBJETOS[clave];
-  if (!o || !listo(clave, o.cada)) return;
+  if (!o) return;
+  if (o.continuo) { roce(clave, fuerza); return; }
+  if (!listo(clave, o.cada)) return;
   anotar(clave);
   const f = Math.min(1, Math.max(0, fuerza));
-  if (muestra(o.archivo, { gan: o.gan * (0.45 + 0.55 * f), tono: 1 - o.varia / 2 + Math.random() * o.varia })) return;
+  // tono y volumen un poco distintos cada vez, y nunca el mismo tono dos veces seguidas
+  let tono = 1 - o.varia / 2 + Math.random() * o.varia;
+  if (o.varia && Math.abs(tono - tonoAnt) < o.varia * 0.15) tono += (tono < 1 ? 1 : -1) * o.varia * 0.3;
+  tonoAnt = tono;
+  if (muestra(archivoDe(clave), { gan: o.gan * (0.45 + 0.55 * f) * (o.varia ? 0.88 + Math.random() * 0.24 : 1), tono, toma: true })) return;
   if (o.respaldo && sonar[o.respaldo]) { ultimo[o.respaldo] = -1e9; sonar[o.respaldo](f); }
 }
-export const sonidosDeclarados = () => Object.fromEntries(Object.entries(OBJETOS).map(([k, o]) => [k, o.archivo]));
+export const sonidosDeclarados = () => Object.fromEntries(Object.entries(OBJETOS).filter(([k]) => !k.startsWith("sala/")).map(([k, o]) => [k, o.archivo]));
+// ---- acciones continuas (deslizar, girar): suenan de corrido, no como clics repetidos. La pieza llama
+//   roce("microscopio/macro", velocidad)      // velocidad 0–1: qué tan rápido va el dedo en este momento
+// cada vez que el mando se mueve; el kit mantiene un solo bucle por objeto y le sube o baja el volumen y el tono con
+// la velocidad. Si deja de llamarse (el dedo se detuvo o soltó), se apaga solo en ≈ 0.15 s. El archivo del objeto es
+// una grabación continua que se repite sin costura (hacer-sonido.mjs --bucle); mientras baja, o si falta, el roce se
+// sintetiza (ruido filtrado: `tono` Hz del objeto, 900 por omisión).
+const roces = {}, sinCostura = {};
+let relojRoce = 0;
+// bucle sin costura de cualquier grabación continua: se le quitan 60 ms de cada punta (el relleno del MP3) y el final
+// se funde con el principio (cruce de igual potencia); el resultado se repite entero, exacto a la muestra
+function bucleDe(n) {
+  if (sinCostura[n]) return sinCostura[n];
+  const buf = muestras[n];
+  if (!buf || buf.duration < 0.6) return null;
+  const sr = buf.sampleRate, d = buf.getChannelData(0), a = Math.round(sr * 0.06), N = d.length - 2 * a, X = Math.min(Math.round(sr * 0.25), N >> 2), L = N - X;
+  const out = ctx.createBuffer(1, L, sr), o = out.getChannelData(0);
+  for (let i = 0; i < L; i++) o[i] = d[a + i];
+  for (let i = 0; i < X; i++) { const k = i / X; o[i] = d[a + i] * Math.sin(k * Math.PI / 2) + d[a + L + i] * Math.cos(k * Math.PI / 2); }
+  return (sinCostura[n] = out);
+}
+export function roce(clave, velocidad = 0.5) {
+  const o = OBJETOS[clave];
+  if (!o || !activo || !ctx || ctx.state === "closed") return;
+  const v = Math.min(1, Math.max(0, velocidad)), t = ctx.currentTime;
+  let r = roces[clave];
+  if (!r) {
+    const n = archivoDe(clave), buf = bucleDe(n), f = ctx.createBufferSource(), g = ctx.createGain();
+    f.loop = true;
+    if (buf) { f.buffer = buf; f.connect(g); r = { f, g, real: true, k: iguala[n] || 1 }; }
+    else {                                             // respaldo sintetizado
+      const fil = ctx.createBiquadFilter();
+      f.buffer = ruido; fil.type = "bandpass"; fil.frequency.value = o.tono || 900; fil.Q.value = 1.1;
+      f.connect(fil).connect(g); r = { f, g, real: false, k: 0.35 };
+    }
+    g.gain.setValueAtTime(0.0001, t); g.connect(maestro);
+    f.start(t, Math.random() * (r.real ? f.buffer.duration * 0.9 : 0.5));
+    roces[clave] = r;
+    anotar("roce:" + clave);
+  }
+  r.t = performance.now(); r.v = v;
+  r.g.gain.setTargetAtTime(o.gan * r.k * (0.12 + 0.88 * Math.pow(v, 0.7)), t, 0.04);
+  r.f.playbackRate.setTargetAtTime(0.78 + 0.5 * v, t, 0.06);
+  if (!relojRoce) relojRoce = setInterval(cuidarRoces, 50);
+}
+function cuidarRoces() {
+  const ahora = performance.now();
+  for (const [k, r] of Object.entries(roces)) {
+    const quieto = ahora - r.t;
+    if (quieto > 110 && !r.baja) { r.baja = true; r.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.05); }
+    else if (quieto <= 110) r.baja = false;
+    if (quieto > 600 || !activo) { try { r.f.stop(); } catch { /* ya paró */ } r.g.disconnect(); delete roces[k]; }
+  }
+  if (!Object.keys(roces).length) { clearInterval(relojRoce); relojRoce = 0; }
+}
+// lo mismo, a partir de cuánto se movió el mando desde la llamada anterior: `rapido` = unidades por segundo que ya
+// cuentan como girar rápido (ahí el roce suena a todo su volumen)
+const ultRoce = {};
+export function roceMovido(clave, delta, rapido) {
+  const t = performance.now(), dt = Math.min(0.12, Math.max(0.008, (t - (ultRoce[clave] ?? t - 16)) / 1000));
+  ultRoce[clave] = t;
+  if (delta) roce(clave, Math.abs(delta) / dt / rapido);
+}
+export const rozando = (clave) => (roces[clave] && !roces[clave].baja ? roces[clave].v : 0);
 // toca una muestra una vez: gan (volumen), tono (velocidad), desde / dur (un trozo, con entrada y salida suaves)
-function muestra(n, { gan = 1, tono: v = 1, desde = 0, dur = 0, cuando = 0 } = {}) {
+// toma: true → una de las tomas del archivo (otraToma), distinta de la anterior
+function muestra(n, { gan = 1, tono: v = 1, desde = 0, dur = 0, cuando = 0, toma = false } = {}) {
   const buf = muestras[n];
   if (!buf) return false;
   if (voces >= MAX_VOCES) return true;                 // ya suenan muchas: esta se calla (no se amontonan)
@@ -102,6 +227,14 @@ function muestra(n, { gan = 1, tono: v = 1, desde = 0, dur = 0, cuando = 0 } = {
   const t = ctx.currentTime + cuando, f = ctx.createBufferSource(), g = ctx.createGain();
   f.buffer = buf; f.playbackRate.value = v;
   voces++; f.onended = () => { voces--; };
+  const T = toma ? otraToma(n) : null;
+  if (T) {                                             // el trozo de esa toma, con una salida corta para que no truene
+    const d = T[1] / v;
+    g.gain.setValueAtTime(gan, t); g.gain.setValueAtTime(gan, t + Math.max(0, d - 0.012)); g.gain.linearRampToValueAtTime(0.0001, t + d);
+    f.connect(g).connect(maestro); f.start(t, T[0], T[1] + 0.01);
+    (window.__tomas ||= []).push(`${n}#${tomaAnt[n]}`);
+    return true;
+  }
   if (dur) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gan, t + 0.04); g.gain.setValueAtTime(gan, t + dur - 0.08); g.gain.linearRampToValueAtTime(0.0001, t + dur); }
   else g.gain.value = gan;
   f.connect(g).connect(maestro);
