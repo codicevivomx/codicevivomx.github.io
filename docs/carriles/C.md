@@ -1115,3 +1115,63 @@ Las 9 piezas se abrieron en «Usar», sin Guíame, a 360 × 800 DPR 3 con toques
     roba el toque (pasó con «Controles alternativos» y el cilindro de la prensa). Conviene que el encuadre del kit deje
     unos 30 px libres alrededor de los botones flotantes, y que `aviso()` no intercepte toques (solo su ×).
 
+
+## Decimoctavo encargo (12 dic) · Gestos reales (`kit/gestos.js`) y su estreno en la separación
+
+Gato: «tocar y mantener el dedo es práctico pero quita puntos; debemos buscar mecánicas más profesionales para todas».
+Regla: el gesto copia el movimiento real de la mano. Solo en la separación; las demás piezas esperan a que Gato los apruebe.
+
+### 1 · `plantilla/interactivos/kit/gestos.js` (excepción acordada: lo crea C; no toqué otro archivo del kit)
+Reconocen el gesto en px y ms de pantalla (sin 3D): la página decide qué pieza quedó bajo el dedo y les pasa los eventos.
+Vibran con `vibrar()` de `kit/sonido.js` (si el cel tiene `navigator.vibrate`). Los «Controles alternativos» no pasan por aquí.
+- `crearInclinar`: dos tiempos con el mismo dedo. Llevar (la pieza sigue al dedo por su camino y al llegar se asienta, vibra)
+  e inclinar (deslizar de lado; el flujo sale del ángulo; regresar el dedo endereza). Pasar el umbral muy rápido es «de golpe».
+- `crearGiro`: el dedo da vuelta alrededor del eje; topes que vibran y no se pasan; una muesca cada 15°.
+- `crearRaspar`: jalón de al menos 26 px a 0.55 px/ms o más; lento o corto no cuenta y dice por qué.
+- `crearPellizco`: dos dedos que se cierran; apriete 0…1 con histéresis: flojo (≥ 0.25) y firme (≥ 0.7, clic). Flojo, se resbala
+  a los 70 px. Se mide una vez por cuadro (los eventos de los dos dedos llegan uno tras otro).
+- `crearFino`: cerca de una marca el avance baja (aquí a 0.12) y sale una lupa redonda sobre la escala.
+- La velocidad se mide con la hora del evento (`timeStamp`, `getCoalescedEvents`), no con la del cuadro: en un cel lento los
+  movimientos llegan juntos y tarde.
+
+### 2 · Qué gesto quedó en cada acción (separación)
+| Acción | Gesto | Cómo se siente |
+|---|---|---|
+| Sal y arena al papel | Llevar la cuchara del frasco al platillo e inclinarla de lado | Llega cargada (4 g) y vibra; poco ángulo, cae un hilito (0.3 g/s); mucho, 1.7 g/s; de golpe se vacía toda. Vacía, hay que ir por otra cucharada |
+| Agua a la probeta | Llevar la piseta a la probeta y «apretarla» deslizando hacia abajo | Más apretón, más chorro (2 a 7 mL/s); de golpe, 6 mL de más |
+| Llegar a 50 mL | Modo fino | A menos de 6 mL de la marca el chorro baja a la octava parte y sale la lupa con las rayas |
+| Agua al vaso | Llevar la probeta al vaso e inclinarla | No sale hasta pasar el ángulo; de golpe salpica (se pierden 4 mL) |
+| Verter al embudo y a la cápsula | Llevar el vaso e inclinarlo | El chorro sigue al ángulo; quieto no sale; de golpe rebasa el papel (y se cuenta) |
+| Cerillo | Raspar sobre la caja | Un jalón rápido prende (vibra); despacio, «Muy despacio: así no prende» |
+| Llave del gas | Giro alrededor de su eje | La palanca sigue al dedo; tope a 90° que vibra |
+| Collarín | Giro alrededor del tubo | Media vuelta de dedo ≈ 50°; pasarse de aire apaga la flama (física de siempre) |
+| Cápsula caliente | Pinzas al borde y pellizco de dos dedos; llevarla sin soltar; abrir sobre el azulejo | Clic al quedar firme; flojo avisa y, si se mueve, resbala y se rompe |
+Un toque suelto (o el dedo quieto) ya no hace nada: da la pista del gesto. `kit/sostener.js` ya no se usa en la separación.
+Guíame: 44 pasos (nuevo «Apretar las pinzas»); textos, `controles[].gesto` y variables al día en `separacion.json`.
+
+### 3 · Prueba de uso real (360 × 800, DPR 3, toques multitoque por CDP)
+`plantilla/modelos/separacion/fuentes/captura-gestos.mjs` (dedos en `dedos-separacion.mjs`): 48 de 48. Capturas y
+`resultado-gestos.json` en `docs/carriles/C-capturas/gestos/`; ahí mismo quedan 11 videos `.mp4`, uno por gesto, que no se
+suben (`*.mp4` está en `.gitignore`). `captura-separacion.mjs` usa los mismos dedos: 50 de 50, con el Guíame de 44 pasos completo a 360, 390 y 412 @3.
+
+### Decisiones tomadas sin preguntar
+- La piseta se «aprieta» deslizando hacia abajo (un dedo no puede apretar de verdad); la probeta también se lleva e inclina.
+- Cucharada de 4 g: 10 g piden tres viajes, el último con cuidado.
+- El agarre flojo ya depende solo de la presión del pellizco (antes, de dónde se ponían las pinzas). El error se sigue contando.
+- Con las pinzas en el borde, todo toque a 80 px de la cápsula es para pellizcar (menos llave, collarín y cerillo): en la vista
+  del paso la cápsula mide unos 30 px y los dedos caen alrededor.
+- El modo fino solo en la probeta (no en las pesas de la balanza, que no se pidieron).
+- `mechero/quemador.js`: solo dos salidas nuevas (`ponerLlave`, `ponerAire`); mechero y termómetro se comportan igual (se
+  rearmaron por compartir el archivo).
+- La cuchara ahora se ve al llevarla; con el material de metal salía negra por delgada: quedó mate.
+
+### «Verificar»
+- Todo se probó con toques sintéticos: falta el cel de Gato (sobre todo el pellizco y la velocidad del raspón, 0.55 px/ms).
+- Vibración: iOS Safari no tiene `navigator.vibrate`; ahí los gestos funcionan sin ella.
+- Cucharada de 4 g y caudales de la piseta y la probeta: valores de juego, no medidos.
+- En la vista «llevar» a 360 px la cápsula se ve chica para pellizcar; si a Gato le estorba, conviene acercar el paso «apretar».
+
+### Pedidos (a A)
+1. Registrar `kit/gestos.js` en el estándar (§ del kit) y decidir si `sostener.js` se retira cuando Gato apruebe los gestos.
+2. «Ver todo» queda marcado cuando la vista es una que no tiene botón (p. ej. `llevar`); es del patrón de vistas.
+3. `kit/camara.js`: el doble toque y el pellizco conviven, pero no hay prueba del kit con dos dedos sobre un control.
