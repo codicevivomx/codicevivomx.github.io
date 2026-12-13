@@ -334,6 +334,8 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   return {
     Q, paso, dibujar, reiniciar, empezar, mover, soltar, arrastrando: () => !!g, tocarPieza,
     encenderCerillo, acercarCerillo, gas: gasA, aire: aireA, mechero, puntoBoca, cabezaMundo,
+    // girar con el dedo desde la página (kit/gestos.js): llevan la llave o el collarín a un ángulo y cortan la animación del toque
+    ponerLlave: (v) => { animLlave = null; ponerLlave(v); }, ponerAire: (v) => { animAire = null; ponerAire(v); },
     calor: () => (Q.tipo_de_flama === "azul" ? 1 : Q.tipo_de_flama === "luminosa" ? 0.35 : Q.tipo_de_flama === "sopla" ? 0.5 : Q.tipo_de_flama === "calada" ? 0.1 : 0),
   };
 }
