@@ -177,7 +177,12 @@ function poseVista(n) {
   return { p: tt.clone().addScaledVector(V3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt };
 }
 function ponerCamara(pose) { camara.position.copy(pose.p); if (controles) { controles.target.copy(pose.t); controles.update(); } camara.lookAt(pose.t); }
-function viajar(pose, dur) { if (!dur) { ponerCamara(pose); viaje = null; return; } viaje = { t0: performance.now(), dur, p0: camara.position.clone(), p1: pose.p, q0: controles.target.clone(), q1: pose.t }; }
+// un solo mando sobre la cámara (12 dic, Gato: en el mechero hacía zoom y lo deshacía sin parar): el tope de alejar del kit
+// (CAM.limites) se calculaba antes de abrir Guíame; «Ver todo» se alejaba para caber en la franja más chica, OrbitControls
+// la regresaba al tope y el reajuste la volvía a alejar. Ahora cada viaje pone el tope antes de salir: nada la jala.
+function viajar(pose, dur) { CAM?.limites(); if (controles) controles.maxDistance = Math.max(controles.maxDistance, pose.p.distanceTo(pose.t) * 1.05);
+  if (dur && controles && camara.position.distanceTo(pose.p) < 1e-4 && controles.target.distanceTo(pose.t) < 1e-4) { viaje = null; return; }   // ya está ahí
+  if (!dur) { ponerCamara(pose); viaje = null; return; } viaje = { t0: performance.now(), dur, p0: camara.position.clone(), p1: pose.p, q0: controles.target.clone(), q1: pose.t }; }
 function irA(n, inmediato = false) {
   ajustar(); orbitado = false; vistaNormal = n;
   document.querySelectorAll("#vistas button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === n)));

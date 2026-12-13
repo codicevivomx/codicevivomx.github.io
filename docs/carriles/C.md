@@ -1175,3 +1175,22 @@ suben (`*.mp4` está en `.gitignore`). `captura-separacion.mjs` usa los mismos d
 1. Registrar `kit/gestos.js` en el estándar (§ del kit) y decidir si `sostener.js` se retira cuando Gato apruebe los gestos.
 2. «Ver todo» queda marcado cuando la vista es una que no tiene botón (p. ej. `llevar`); es del patrón de vistas.
 3. `kit/camara.js`: el doble toque y el pellizco conviven, pero no hay prueba del kit con dos dedos sobre un control.
+
+## Arreglo (12 dic) · la cámara del mechero hacía zoom y lo deshacía sin parar
+- **Causa** (también en main: `mechero.js` era idéntico): dos mandos sobre la cámara. «Ver todo» (`encuadre-piezas`) se
+  aleja para caber en la franja libre, que se achica al abrir Guíame; el tope de alejar del kit (`CAM.limites()` →
+  `maxDistance`) se había calculado antes, sin la tarjeta. OrbitControls la jalaba al tope (1.24 m contra 1.41 m a
+  412 px), el reajuste veía «no cabe» y la volvía a alejar: unos 3 viajes por segundo en cada paso con «Ver todo».
+- **Arreglo** (mechero y separación): `viajar()` pone el tope antes de cada
+  viaje (`CAM.limites()` y nunca menos que la pose de destino), y no arranca un viaje si la cámara ya está ahí.
+  La prensa usa el mismo encuadre pero su tope es el doble de «Ver todo» (`lejos × 1.6`): no entra en la pelea y se
+  queda como estaba (con `CAM.limites()` en cada viaje se le rompía la prueba de doblar la manguera; sin causa clara).
+- **Prueba nueva:** sin tocar nada, 5 s de cámara quieta en cada paso del Guíame (2.5 s con el cerillo prendido, que
+  dura 8 s): mechero a 360/390/412, separación a 360.
+- **Paso 4 del mechero:** la caja quedaba medio tapada por el chip «Prepárate»; ahora `zonaLibre()` cuenta el renglón
+  de los chips y «Ver todo» queda arriba de ellos. La flecha caía en la base por la oscilación (la escena se movía).
+- **Decisión sin preguntar:** el cerillo del mechero ahora se raspa (como en la separación: misma caja y mismo
+  `quemador.js`); un toque solo da la pista. Texto del paso 4, el `gesto` del control y los dos avisos de «otro
+  cerillo» al día. Es el único gesto nuevo fuera de la separación; si Gato prefiere el toque, se regresa en 3 líneas.
+- **Ya fallaba antes (sin relación con la cámara):** prensa a 360 px, paso «aparatos»: la tarjeta de Guíame baja 7 px
+  más allá de la mitad del lienzo (sale igual con la prensa sin este cambio).

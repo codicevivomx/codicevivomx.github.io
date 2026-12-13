@@ -340,7 +340,7 @@
       "id": "cerillo",
       "nodo": "cerillo (objeto del kit)",
       "variable": "cerillo",
-      "gesto": "tocar la caja para encenderlo y arrastrarlo a la boca del tubo",
+      "gesto": "raspar: deslizar rápido sobre la caja (lento no prende) · arrastrarlo a la boca del tubo",
       "alternativo": "botones «Encender cerillo» y «Acercar»",
       "sonido": "raspón y fósforo"
     },
@@ -465,7 +465,7 @@
     {
       "id": "cerillo",
       "titulo": "El cerillo",
-      "texto": "Toca la caja de cerillos: el cerillo se raspa en la lija y prende.",
+      "texto": "Raspa un cerillo: desliza el dedo rápido sobre la caja de cerillos, junto al mechero. Despacio no prende.",
       "control": "cerillo",
       "se_cumple": "cerillo == encendido_lejos o cerillo == encendido_en_la_boca o encendido"
     },
@@ -476,7 +476,7 @@
       "textos": [
         {
           "si": "cerillo == guardado y no encendido",
-          "texto": "El cerillo se apagó (dura 8 s): toca la caja para prender otro."
+          "texto": "El cerillo se apagó (dura 8 s): raspa otro en la caja para prenderlo."
         }
       ],
       "control": "cerillo",
@@ -489,7 +489,7 @@
       "textos": [
         {
           "si": "cerillo == guardado y no encendido",
-          "texto": "El cerillo se apagó antes de abrir el gas: toca la caja para prender otro."
+          "texto": "El cerillo se apagó antes de abrir el gas: raspa otro en la caja para prenderlo."
         },
         {
           "si": "cerillo == encendido_lejos y no encendido",

@@ -314,7 +314,16 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     const ok = v.dentro && v.tocable && v.libre && v.flecha === true;
     if (!ok) { vistaMal.push(n); anotaG(`Guíame: en el paso «${n}» se ve la pieza que hay que tocar y la flecha está sobre ella`, false, v); }
   };
-  let todo = true, vistos = 0;
+  // 12 dic (Gato: en el mechero la cámara hacía zoom y lo deshacía sin parar): sin tocar nada, la cámara se queda quieta
+  // 5 s en cada paso (2.5 s con el cerillo prendido: dura 8 s). A 360 px, para no alargar la suite.
+  const inquietas = [];
+  const quieta5 = async (n) => {
+    const ms = (await E("cerillo")) !== "guardado" ? 2500 : 5000;
+    const c0 = await S("cam()"); let mx = 0, viajes = 0;
+    for (let t = 0; t < ms; t += 250) { await w(250); const c = await S("cam()"); mx = Math.max(mx, Math.hypot(c[0] - c0[0], c[1] - c0[1], c[2] - c0[2])); if (await S("viajando()")) viajes++; }
+    if (mx >= 0.0005 || viajes) inquietas.push({ n, movio_m: +mx.toFixed(4), viajes });
+  };
+  let todo = true, vistos = 0, quietos = 0;
   for (let k = 0; k < ACCIONES.length; k++) {
     const [de, f] = ACCIONES[k], sig = ACCIONES[k + 1]?.[0] ?? null;
     const antes = await paso();
@@ -322,6 +331,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     if (antes.id !== de) { todo = false; anotaG(`Guíame: debía estar en «${de}»`, false, antes); break; }
     if (!SIN_FLECHA.has(de)) { await revisarVista(de); vistos++; }
     await camaraQuieta();
+    if (AN === 360) { await quieta5(de); quietos++; }
     if (process.env.FOTOS) await fotoG(`cel-g-${String(k + 1).padStart(2, "0")}-${de}.png`);
     await f();
     const ok = await hastaQue(async () => { const p = await paso(); return sig ? pasado(p, sig) : p.paso >= p.de; }, 12000);
@@ -331,6 +341,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
   const n = await S("L.guiame.length");
   anotaG(`Guíame completo con el archivo de datos (${n} de ${n})`, todo && (await paso()).paso === n, await paso());
   anotaG(`en cada paso de tocar, la pieza se ve y la flecha cae en ella (${vistos} pasos)`, todo && !vistaMal.length, { vistaMal });
+  if (AN === 360) anotaG(`la cámara se queda quieta sin tocar nada en cada paso (${quietos} pasos)`, quietos >= 40 && !inquietas.length, { inquietas });
   anotaG("pasos contados en la evidencia, sin errores", (await S("sesion()")).pasos === n && Object.values((await S("sesion()")).errores).every((v) => !v), { s: await S("sesion()") });
   anotaG("recupera entre 90 y 100 % de la sal", (await ST()).recuperacion >= 90 && (await ST()).recuperacion <= 100, { rec: (await ST()).recuperacion });
   await fotoG("cel-guiame-listo.png");
