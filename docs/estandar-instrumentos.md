@@ -503,6 +503,45 @@ y cómoda en un cel de 360 px.** Todo lo de esta sección salió del cel de Gato
   cuadros por segundo moviendo el carro y enfocando. Lo muy denso (glóbulos a 4× y 10×) se pinta con un patrón, no
   con miles de círculos.
 
+### 17.9 La foto real es la muestra, dentro del campo (regla de Gato, 12 dic, ronda 2)
+
+Modelo: la raíz de jitomate y la hormiga. La foto no va aparte: es lo que se ve por el ocular, se recorre con el
+carro y se desenfoca con el enfoque. El selector va de Dibujo a Realista a Foto.
+
+- **Microscopio.** La laminilla declara `foto: { fase, porFov: { 4500: {…}, 1800: {…}, 450: {…}, 180: {…} } }` en
+  `celulas.js` (una foto por objetivo; a 100× se usa la de 40× si no hay otra). Cada foto es un mosaico
+  (`hacer-mosaico.mjs`) con `um` (µm por pixel del original) y `tapiz: true` (se repite en espejo hasta la orilla
+  del trozo de muestra, que es la misma del dibujo).
+- **Escala a la vista.** `um` sale de la barra de la foto (se mide en pixeles) o, si no hay barra, de una
+  estructura de tamaño conocido (glóbulo rojo 7.5 µm, núcleo, estoma). `fotos/creditos.json` lleva `um`,
+  `um_evidencia` (cómo se midió; «estimada, verificar» si no hubo barra) y `en_el_campo` (en qué objetivos se usa).
+  Una foto cuyo campo real no llena el objetivo no va en ese objetivo, aunque su título diga «400×».
+- **Licencia:** debe permitir cambios (CC0, CC BY, CC BY-SA): la foto se recorta y se repite. El crédito corto
+  («Foto: autor (licencia)») sale bajo el campo; el completo, en la ficha.
+- **El botón «Foto real»** se queda solo donde la foto todavía no puede ser el campo (charco, mejilla, yogur).
+- **Estereoscópico.** Toda muestra llena el campo: un ejemplar suelto (insecto) va sin fondo sobre la placa
+  (`quitar-fondo.mjs` quita solo el negro que toca la orilla; las partes negras del ejemplar se quedan); una
+  superficie (hoja, pluma, penca) lleva `repetir: true`. Una muestra nueva solo de foto se declara con
+  `pintar: mancha(color, rx, ry)` y `deFoto: true` (`muestras.js`): no se inventa un dibujo.
+- **Pila de enfoque.** `FOTOS[id].pila = [{ mosaico, z }]` mezcla los dos planos vecinos al foco
+  (`foto-campo.js`). Al 13 dic no hay ninguna pila libre de seres vivos (se buscó en Commons, Zenodo y Figshare):
+  las muestras usan `cuerpo` y `baja` (lo alto y lo bajo enfocan aparte).
+
+### 17.10 Sonidos: tomas, roce y sala (regla de Gato, 12 dic, ronda 2)
+
+- **Nunca dos iguales seguidas.** Un archivo puede traer hasta 4 tomas del mismo gesto separadas por silencio
+  (`hacer-sonido.mjs --tomas=a-b,c-d`); el kit las parte al bajar y `sonarObjeto` toca una distinta de la anterior,
+  con tono y volumen un poco distintos cada vez.
+- **Lo continuo suena de corrido.** Girar un tornillo o deslizar el carro no son clics repetidos: el objeto se
+  declara con `continuo: true` y la página llama `roceMovido("pieza/objeto", delta, rapido)` cada vez que el mando
+  se mueve (`rapido` = el cambio por segundo que ya cuenta como rápido). El kit mantiene un bucle sin costura cuyo
+  volumen y tono siguen la velocidad del dedo y se apaga solo al soltar. Sin grabación continua (≥ 0.6 s), el roce
+  se sintetiza con el `tono` del objeto.
+- **Sala de sonidos** (`interactivos/sala-sonidos/`): por cada objeto, 3 o 4 candidatos CC0 que se oyen con el
+  mismo motor de las piezas. Lo elegido se guarda en el aparato (se oye al momento en las piezas) y se descarga
+  como `elecciones.json`, que va en `kit/sonidos/` y manda sobre el catálogo. Los candidatos se preparan con
+  `preparar-sala.mjs` y los vigila `revisar-sonidos.mjs`.
+
 ## Laminilla nueva (microscopio; el mismo patrón sirve para cualquier catálogo de muestras)
 
 Una laminilla = **una entrada en `MUESTRAS`** (`celulas.js`: cómo se dibuja) **+ un módulo de datos**

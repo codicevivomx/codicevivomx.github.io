@@ -191,3 +191,12 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - Microscopio y estereoscópico: revisados en «Usar» sin Guíame a 360 × 640; foto real en todos los aumentos (prestada
   y con nota donde falta) y dibujo de las laminillas con el detalle fino también en un cel.
 - Falta: que C adopte las piezas del kit en prensa y mechero y quite sus copias de muestras (ver `docs/carriles/A.md`).
+
+## Estado al 13 dic (carril A: ronda 2 del pulido)
+- Microscopio: cebolla, sangre, hoja y maguey con la foto real dentro del campo en cada objetivo (escala por foto en
+  `fotos/creditos.json`); mejilla, yogur y charco siguen con tarjeta «Foto real». Yogur a 100× con aceite de inmersión.
+  En cel, el 3D bajo el ocular se acerca al mando que pide la pista.
+- Estereoscópico: 9 muestras (se sumaron abeja, catarina, escarabajo, pluma y musgo con liquen); la hoja llena el campo.
+- Sonidos: sala de sonidos (`interactivos/sala-sonidos/`) con 345 candidatos CC0 por elegir; tomas sin repetir y roce
+  de corrido en el kit. Falta que Gato elija y que el carril C declare sus objetos.
+- Detalle y pendientes: `docs/carriles/A.md` (ronda 2) y `docs/estandar-instrumentos.md` §17.9 y §17.10.

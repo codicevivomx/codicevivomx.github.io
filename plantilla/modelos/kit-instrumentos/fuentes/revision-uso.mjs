@@ -199,7 +199,15 @@ try {
     await ev(`${H}.irA("completa", true)`); await w(500);
     await tocar("#b-ocular", 400); await hasta(`!document.getElementById("ocular").hidden`, 4000); await w(1500);
     const CTR = ["macro", "micro", "revolver", "interruptor", "intensidad", "diafragma", "carroX", "carroY"];
-    await momento("ocular al entrar", { controles: CTR, mini: true });
+    // 13 dic: en un lienzo chico el 3D entra acercado al mando que pide la pista (los tornillos): ahí se revisan esos;
+    // los demás mandos se alcanzan con «Ver todo», como lo haría una persona, y se revisan en esa vista
+    const acercado = await ev(`document.getElementById("o-vertodo").textContent.trim() === "Ver todo" && !!document.getElementById("o-vertodo").offsetParent`);
+    if (acercado) {
+      await hasta(`!${H}.viajando()`, 4000).catch(() => {});
+      await momento("ocular al entrar, acercado a la pista", { controles: ["macro", "micro"], mini: true });
+      await tocar("#o-vertodo", 400); await hasta(`!${H}.viajando()`, 4000).catch(() => {}); await w(400);
+    }
+    await momento(acercado ? "ocular con «Ver todo»" : "ocular al entrar", { controles: CTR, mini: true, espera: acercado ? [["«Ver todo» cambia a «Acercar»", await ev(`document.getElementById("o-vertodo").textContent.trim() === "Acercar"`)]] : [] });
     // enfocar con macro y micro (a mano, hasta que se vea nítido o 14 intentos)
     let f = await enfocar("macro", 0.6);   // a 4× el micro recorre menos de una tolerancia: el grueso se hace con el macro
     await momento("enfoque grueso con el macro", { espera: [["el macro acerca el foco", Math.abs(f.focoT) < 30]], nota: `foco ${f.focoT.toFixed(1)} tolerancias` });
@@ -222,13 +230,21 @@ try {
     await tocar("#o-estilo", 900); await momento("estilo Realista");
     await tocar("#o-senalar", 900); await momento("Señalar"); await tocar("#o-senalar", 500);
     if (await ev(`!document.getElementById("o-verfoto").hidden`)) { await tocar("#o-verfoto", 1500); await momento("foto real", { espera: [["«Foto real» abre la tarjeta", await ev(`!document.getElementById("foto-tarjeta").hidden`)]] }); await tocar("#foto-cerrar", 500); }
-    else await momento("sin botón de foto real", { espera: [["«Foto real» no desaparece", false]] });
+    else {
+      // 13 dic: en las laminillas con foto dentro del campo (como la raíz) no hay tarjeta aparte: el botón de estilo pasa
+      // de Realista a Foto y la foto real se recorre y se enfoca en el mismo campo, con su crédito a la vista
+      await tocar("#o-estilo", 2500);
+      const enCampo = await ev(`${H}.vistaEstilo() === "foto"`), credito = await ev(`document.getElementById("o-texturas").textContent.startsWith("Foto: ") && document.getElementById("o-texturas").classList.contains("visible")`);
+      await momento("foto real dentro del campo", { espera: [["el botón de estilo llega a «Foto» (foto real en el campo)", enCampo], ["el crédito de la foto está a la vista", credito]] });
+      await tocar("#o-estilo", 700);
+    }
     await tocar("#o-laminilla", 800); await momento("cajón desde el ocular");
     await ev(`document.querySelector("#cajon .cajon-panel").scrollTop = 300`); await w(300);
     await tocar("#cajon-cerrar", 500);
     await momento("cajón cerrado con su botón (después de bajar la lista)", { espera: [["el botón de cerrar sigue a la vista al bajar la lista", await ev(`document.getElementById("cajon").hidden`)]] });
     await ev(`document.querySelector("#alternativos > summary").click()`); await w(500); await momento("controles alternativos abiertos"); await ev(`document.querySelector("#alternativos > summary").click()`); await w(300);
-    await tocar("#o-vertodo", 900); await momento("ocular · Ver todo", { controles: CTR, mini: true });
+    if (await ev(`document.getElementById("o-vertodo").textContent.trim() !== "Acercar"`)) await tocar("#o-vertodo", 900);   // ya en «Ver todo» el botón dice «Acercar»: no se toca
+    await momento("ocular · Ver todo", { controles: CTR, mini: true });
     await tocar("#o-volver", 400); await hasta(`document.getElementById("ocular").hidden`, 4000); await w(900);
     await momento("de vuelta en la mesa");
     // Conocer y Guíame: un panel a la vez
