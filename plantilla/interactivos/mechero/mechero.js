@@ -296,8 +296,16 @@ function doblarManguera(dt) {
     DOBLA.mallas = []; const vistas = new Set();
     (function ir(o) {
       if (o === grieta) return;
-      const a = o.geometry?.attributes?.position;
-      if (o.isMesh && a && !vistas.has(o.geometry)) { vistas.add(o.geometry); const orig = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) orig.set([a.getX(i), a.getY(i), a.getZ(i)], i * 3); DOBLA.mallas.push({ m: o, a, orig }); }
+      let a = o.geometry?.attributes?.position;
+      if (o.isMesh && a && !vistas.has(o.geometry)) {
+        vistas.add(o.geometry);
+        // la malla viene cuantizada (enteros de 16 bits): escribir el doblez ahí desbordaba el entero y el vértice saltaba
+        // ~1 m (el contorno rojo, que comparte esta geometría, se estiraba hasta arriba de la pantalla). Se pasa a flotantes.
+        if (!(a.array instanceof Float32Array) || a.isInterleavedBufferAttribute) {
+          const f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) f.set([a.getX(i), a.getY(i), a.getZ(i)], i * 3);
+          o.geometry.setAttribute("position", a = new THREE.BufferAttribute(f, 3));
+        }
+        const orig = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) orig.set([a.getX(i), a.getY(i), a.getZ(i)], i * 3); DOBLA.mallas.push({ m: o, a, orig }); }
       o.children.forEach(ir);
     })(partes.mechero_manguera);
     DOBLA.grieta0 = grieta.position.clone();
@@ -898,6 +906,20 @@ window.__mechero = {
       return que.includes(":") ? q : { grados: g * 180 / Math.PI, ...q };
     }
     return null;
+  },
+  // regresión (bug del contorno rojo estirado): cuánto se aleja cada vértice del realce de la manguera de donde estaba
+  // antes de recorrerla (m), leído de lo que va a la tarjeta (la geometría tal cual: si un entero se desborda, aquí sale)
+  contornoManguera(base = false) {
+    let max = 0, i0 = 0; const v = new THREE.Vector3();
+    for (const r of realces.manguera.mallas) {
+      r.updateWorldMatrix(true, false); const a = r.geometry.attributes.position;
+      for (let i = 0; i < a.count; i++, i0++) {
+        v.fromBufferAttribute(a, i).applyMatrix4(r.matrixWorld);
+        if (base) { (this._c ||= [])[i0] = v.clone(); continue; }
+        max = Math.max(max, v.distanceTo(this._c[i0]));
+      }
+    }
+    return base ? i0 : max;
   },
   pxPorMm, bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }), vista: () => vistaNormal,
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo, mq: () => MQ,

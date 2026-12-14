@@ -2,7 +2,7 @@
 // captura-termometro.mjs: celular vertical (412 × 915, táctil) y compu (1280 × 720); Guíame a 360/390/412 con DPR 3.
 //     node plantilla/modelos/mechero/fuentes/captura-mechero.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\mechero-capturas)
-// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | sonda | errores | guia | conocer | prueba | manos | extras
+// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | sonda | errores | guia | conocer | prueba | manos | contorno | extras
 // Revisa: copias idénticas, arranque sin errores, toques reales en el 3D (prepararse, manguera, cerillo y arrastre a la
 // boca, palanca, collarín, alambre), el alambre en la flama (cono, punto caliente, hollín), cada error con su consecuencia y
 // su conteo, Guíame completa con el archivo de datos y el revisor de blindaje, Conocer, Ponte a prueba con los 4 retos y
@@ -545,6 +545,21 @@ if (va("manos")) {
   await reinicia(LISTO); await vista("completa"); const sin = await fps();
   { const c = await P("caja"); await raspar(c); } await w(400); const con = await fps();
   anota("mano: con la mano a la vista no baja de 30 cuadros por segundo (swiftshader, sin tarjeta)", con >= 30, { sin, con });
+}
+
+// 15 dic (bug de Gato en su cel, paso 2): al recorrer la manguera el contorno rojo del realce se estiraba en una franja
+// hasta arriba de la pantalla. Ningún vértice del contorno se aleja más de 1 cm de la manguera en todo el recorrido.
+if (va("contorno")) {
+  await cel();
+  await reinicia({ ...LISTO, manguera_revisada: false }); await evalua("__mechero.abrirGuia(true)"); await w(1200); await prepararse();
+  await hastaQue(async () => (await M("guia()")).control === "manguera", 4000); await w(1200);
+  const n = await M("contornoManguera(true)");
+  const eje = await P("manguera_eje"), m = eje.length - 1, en = (t) => { const i = Math.min(m - 1, Math.floor(t * m)), u = t * m - i; return { x: eje[i].x + (eje[i + 1].x - eje[i].x) * u, y: eje[i].y + (eje[i + 1].y - eje[i].y) * u }; };
+  let peor = 0; const p0 = en(0.14); await puntero("abajo", p0.x, p0.y); await w(40);
+  for (let k = 1; k <= 24; k++) { const q = en(0.14 + 0.84 * k / 24); await puntero("mover", q.x, q.y); await w(50); peor = Math.max(peor, await M("contornoManguera()")); if (k === 12) await foto("contorno-manguera-recorrido.png"); }
+  await puntero("arriba", en(0.98).x, en(0.98).y); await w(600);
+  anota("contorno rojo de la manguera: ningún vértice se aleja más de 1 cm durante el recorrido", n > 0 && peor < 0.01, { vertices: n, peor_mm: +(peor * 1000).toFixed(2) });
+  await evalua("__mechero.abrirGuia(false)");
 }
 
 if (va("extras")) {
