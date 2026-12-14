@@ -648,3 +648,13 @@ Decisiones (revisar con Gato):
   Sigue en una carta por grado. Capturas y PDF regenerados.
 - Solo cambiaron números fijos en las pruebas (clase, mapa, alineación, dgest, captura). Catálogo: 35 204 bytes.
 - Semáforo tomado 22:45 y vaciado al terminar. En verde: clase, mapa, alineacion, dgest, captura, piloto, muestrario.
+
+## Piloto: mechero y separación en lugar de termómetro y probeta (14 dic, encargo de Gato)
+
+- **`piloto/piloto.json`:** salen termómetro y probeta; entran mechero (qui-10, procesos 1 y 3; 10 preguntas, 7 errores de
+  `mechero.json`) y separación de mezclas (qui-3, procesos 1 y 3; 10 preguntas, 7 errores de `separacion.json`). Ninguna
+  pregunta es copia de «Ponte a prueba».
+- **Índice del piloto:** cada instrumento enlaza también su ficha de clase (`maestros/clase.html?pieza=<id>`: duración,
+  uso en clase y procesos de la SEP). Las de mechero y separación ya existían en `clase.json`.
+- **`pruebas/piloto.mjs`:** la lista del piloto y las «Ponte a prueba» revisadas, al día. En verde piloto y dgest.
+- **`docs/piloto.md`:** sin pendientes. Capturas nuevas: `piloto-pc` y `piloto-cel`.
