@@ -14,7 +14,13 @@ import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
-import { sonar, alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { sonar, alternarSonido, sonidoActivo, vibrar, declararSonidos, sonarObjeto, roceMovido } from "../kit/sonido.js";
+// cada objeto, su sonido: sin archivo suena el respaldo de siempre, hasta que Gato elija en la sala de sonidos
+declararSonidos("balanza", {
+  "pesa-muesca": { respaldo: "revolver" }, "pesa-desliza": { continuo: true, gan: 0.3, tono: 1800 },
+  "tornillo-cero": { continuo: true, gan: 0.3, tono: 2400 }, muestra: { respaldo: "interruptor" },
+  recipiente: { respaldo: "vidrio" }, "fiel-tope": { respaldo: "pinza" }, base: { respaldo: "interruptor" },
+});
 import { cargarDatos } from "../kit/datos.js";
 import { compilar } from "../kit/condicion.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
@@ -270,10 +276,10 @@ function revisarErrores(s) {
     const pasa = !!e.f(s);
     if (pasa && !e.activo) {
       if (e.cuenta) { sesion.error(e.id); E.errores_de_cuidado++; }
-      if (e.id === "se_paso") { if (E.agarrado !== "nada") sonar.pinza(); }
+      if (e.id === "se_paso") { if (E.agarrado !== "nada") sonarObjeto("balanza/fiel-tope"); }
       else { aviso(TEXTO_ERROR[e.id]?.(s) || e.consecuencia); vibrar(30); }
       if (e.id === "directo_al_platillo") { E.platillo_limpio = false; E.mancha_fuerte = true; }
-      if (e.id === "entre_muescas" || e.id === "sobrecarga") sonar.pinza();
+      if (e.id === "entre_muescas" || e.id === "sobrecarga") sonarObjeto("balanza/fiel-tope");
       cambio();
     }
     e.activo = pasa;
@@ -290,12 +296,12 @@ function moverPesa(c, g, soltar = false) {
   if (!p.muesca) v = redondo(v, p.paso);
   else if (soltar) {                              // al soltar cae a la muesca; sin encaje (retos) solo si quedó cerca
     const cerca = redondo(v, p.paso);
-    if (E.encaje || Math.abs(v - cerca) <= p.paso * 0.3) { v = cerca; sonar.revolver(); vibrar(10); }
+    if (E.encaje || Math.abs(v - cerca) <= p.paso * 0.3) { v = cerca; sonarObjeto("balanza/pesa-muesca"); vibrar(10); }
   }
   v = +v.toFixed(4);
   if (v === E[p.v]) return;
-  if (p.muesca && !soltar && Math.round(v / p.paso) !== Math.round(E[p.v] / p.paso)) { sonar.trinquete(0.9); vibrar(6); }
-  if (!p.muesca && Math.floor(v * 2) !== Math.floor(E[p.v] * 2)) sonar.trinquete(0.2);
+  if (p.muesca && !soltar && Math.round(v / p.paso) !== Math.round(E[p.v] / p.paso)) { sonarObjeto("balanza/pesa-muesca", 0.4); vibrar(6); }   // brinca de diente en diente
+  if (!soltar) roceMovido("balanza/pesa-desliza", v - E[p.v], p.max / 2);
   E[p.v] = v; tocoAlgo();
 }
 function pasoPesa(c, d) { const p = PESAS[c]; moverPesa(c, redondo(E[p.v], p.paso) + d * (p.muesca ? p.paso : 0.1), true); }
@@ -303,7 +309,8 @@ function moverCero(d) {
   if (!enMesa()) return;
   const v = +limitar(redondo(E.cero + d, 0.01), -1.5, 1.5).toFixed(2);
   if (v === E.cero) return;
-  if (Math.floor(v * 10) !== Math.floor(E.cero * 10)) { sonar.trinquete(0.3); vibrar(3); }
+  roceMovido("balanza/tornillo-cero", v - E.cero, 0.6);
+  if (Math.floor(v * 10) !== Math.floor(E.cero * 10)) vibrar(3);
   E.cero = v; tocoAlgo();
 }
 function ponerMuestra(id) {
@@ -312,18 +319,18 @@ function ponerMuestra(id) {
   if (E.muestra === id) return;
   E.muestra = id; E.cero_al_cargar = E.cero; E.vel += 2.5;
   if (!E.recipiente && !MUESTRAS[id].requiere_recipiente) { /* un sólido limpio no ensucia al ponerlo */ }
-  sonar.interruptor(); vibrar(12); tocoAlgo();
+  sonarObjeto("balanza/muestra"); vibrar(12); tocoAlgo();
 }
 function quitarMuestra() {
   if (E.muestra === "ninguna") return;
   E.muestra = "ninguna"; E.cero_al_cargar = 0;
   if (!E.recipiente) E.platillo_limpio = false;   // lo que estuvo en el platillo deja polvo: se limpia al terminar
-  sonar.pinza(); tocoAlgo();
+  sonarObjeto("balanza/muestra", 0.6); tocoAlgo();
 }
 function ponerRecipiente(v = !E.recipiente) {
   if (v === E.recipiente) return;
   if (!enMesa()) { aviso("Primero pon la balanza en la mesa: tócala de la base."); return; }
-  E.recipiente = v; sonar.vidrio(); tocoAlgo();
+  E.recipiente = v; sonarObjeto("balanza/recipiente"); tocoAlgo();
 }
 let panoAnim = 0;
 function limpiarPlatillo() {
@@ -360,7 +367,7 @@ function cargar(bien = true) {
 function terminarCarga() {
   const c = carga3d; carga3d = null;
   E.lugar = c.a; E.cargada = c.a === 0 ? "en_mesa" : "guardada";
-  sonar.interruptor();
+  sonarObjeto("balanza/base");
   if (c.a === 0) irA("completa");
   cambio();
 }
@@ -403,7 +410,7 @@ function fisica(dt, t, s) {
     E.ang += E.vel * (h / n);
   }
   if (Math.abs(E.ang) >= TOPE) {
-    if (Math.abs(E.vel) > 1.2) { sonar.pinza(); vibrar(8); }
+    if (Math.abs(E.vel) > 1.2) { sonarObjeto("balanza/fiel-tope", Math.min(1, Math.abs(E.vel) / 4)); vibrar(8); }
     E.ang = Math.sign(E.ang) * TOPE; E.vel = 0;
   }
   const quieto = Math.abs(E.vel) < 0.06 && Math.abs(E.ang - meta) < 0.012 && !(s.carga > 0 && s.caliente);

@@ -13,8 +13,17 @@
 // flama_calada (demasiado aire con poco gas: arde dentro del tubo), flama_sopla (demasiado aire con mucho gas: se
 // despega y se apaga, el gas sigue), quemadura (tocar el tubo caliente).
 import * as THREE from "three";
-import { sonar, bucle as bucleKit, vibrar } from "../kit/sonido.js";
-import { tocar as tocarSonido, bucle } from "./sonidos.js";
+import { sonar, vibrar, declararSonidos, sonarObjeto, roce, roceMovido } from "../kit/sonido.js";
+// cada objeto, su sonido (kit/sonido.js): lo que Gato elija en la sala de sonidos manda sobre estos archivos.
+// Aquí, y no en mechero.js, porque el termómetro y la separación también usan este mechero.
+declararSonidos("mechero", {
+  cerillo: { archivo: "mechero/sonidos/cerillo", gan: 0.8 },
+  encendido: { archivo: "mechero/sonidos/encendido", gan: 1.2, cada: 400 },
+  collarin: { archivo: "mechero/sonidos/collarin", continuo: true, gan: 0.45 },
+  "llave-gas": { continuo: true, gan: 0.35, tono: 700 },          // sin archivo propio: collarin.mp3 es del collarín
+  gas: { archivo: "mechero/sonidos/gas", continuo: true, gan: 0.6 },
+  flama: { archivo: "flama", continuo: true, gan: 1.44 },
+});
 
 const VIDA_CERILLO = 18;            // s que arde un cerillo de madera (verificar con los de la escuela)
 const MARCA = 1.5;                  // s que dura una bandera de evento
@@ -106,7 +115,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     if (Q.cerillo !== "guardado") return false;
     if (Q.encendido) { aviso("El mechero ya está encendido."); return false; }
     // raspar: el cerillo sale de la caja, se pasa por la lija del costado y prende
-    tocarSonido("cerillo", { gan: 0.8 }); vibrar(12);
+    sonarObjeto("mechero/cerillo"); vibrar(12);
     anim = { t0: performance.now(), dur: 650, de: cabezaMundo(), q0: cerillo.quaternion.clone() };
     escena.attach(cerillo);
     Q.cerillo = "encendido_lejos"; vidaCerillo = VIDA_CERILLO;
@@ -127,7 +136,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     const a = Q.llave; v = limitar(v, 0, 90);
     if (Math.abs(v - a) < 1e-3) return;
     Q.llave = v;
-    if (sonido && Math.floor(a / 15) !== Math.floor(v / 15)) tocarSonido("collarin", { gan: 0.35, tono: 1.25, ms: 220 });
+    if (sonido) roceMovido("mechero/llave-gas", v - a, 120);
     if ((v === 0 || v === 90) && a !== v) { sonar.interruptor(); vibrar(10); }
     cambio();
   }
@@ -136,7 +145,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     const a = Q.collarin; v = limitar(v, 0, 90);
     if (Math.abs(v - a) < 1e-3) return;
     Q.collarin = v;
-    if (sonido && Math.floor(a / 15) !== Math.floor(v / 15)) tocarSonido("collarin", { gan: 0.45, ms: 220 });
+    if (sonido) roceMovido("mechero/collarin", v - a, 120);
     cambio();
   }
   function quemarse() {
@@ -223,10 +232,10 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
       if (Q.gas_suelto_s > 3) {
         llamaradaT = 0; llamaradaTam = 0.05 + Math.min(0.12, Q.gas_suelto_s * 0.012);
         marcar("llamarada"); vibrar(60);
-        tocarSonido("encendido", { gan: 1.6, tono: 0.72, ms: 400 });
+        sonarObjeto("mechero/encendido", 1);
         destello.style.transition = "none"; destello.style.opacity = "1"; requestAnimationFrame(() => { destello.style.transition = "opacity .6s ease-out"; destello.style.opacity = "0"; });
         aviso("¡Llamarada! Se juntó gas antes de acercar el cerillo. Primero el cerillo encendido en la boca y luego se abre el gas, despacio.");
-      } else tocarSonido("encendido", { gan: 0.6, ms: 400 });
+      } else sonarObjeto("mechero/encendido", 0.4);
       Q.gas_suelto_s = 0;
       mueve = true;
     }
@@ -241,7 +250,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     // tipo de flama y lo que pasa con cada una
     const antes = Q.tipo_de_flama;
     Q.tipo_de_flama = tipo();
-    if (Q.tipo_de_flama === "calada" && antes !== "calada") { marcar("flama_calada"); tocarSonido("encendido", { gan: 0.7, tono: 0.5, ms: 600 }); aviso("La flama se metió al tubo (se «caló»): arde abajo, junto a la boquilla, y el tubo se pone al rojo. Cierra el gas y vuelve a encender con menos aire."); }
+    if (Q.tipo_de_flama === "calada" && antes !== "calada") { marcar("flama_calada"); sonarObjeto("mechero/encendido", 0.5); aviso("La flama se metió al tubo (se «caló»): arde abajo, junto a la boquilla, y el tubo se pone al rojo. Cierra el gas y vuelve a encender con menos aire."); }
     if (Q.tipo_de_flama === "sopla") {
       tSopla += dt;
       if (tSopla > 2.5) { Q.encendido = false; Q.tipo_de_flama = "apagada"; marcar("flama_sopla"); tFrio = 0; aviso("Demasiado aire: la flama se despegó de la boca y se apagó, pero el gas sigue saliendo. Cierra la llave."); }
@@ -253,9 +262,9 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     if (cal !== Q.tubo_caliente) { Q.tubo_caliente = cal; mueve = true; }
     if (Q.encendido || Q.gas_suelto_s > 0 || llamaradaT >= 0 || anim) mueve = true;
     // sonidos: el gas sisea si sale sin arder; la flama ruge más con aire
-    bucle("gas", gs > 0 && !Q.encendido, 0.25 + 0.6 * gs);
+    if (gs > 0 && !Q.encendido) roce("mechero/gas", 0.25 + 0.6 * gs);     // roce: suena mientras se llame cada cuadro
     const t = Q.tipo_de_flama;
-    bucleKit("flama", t === "azul" || t === "luminosa" || t === "sopla" || t === "calada", t === "azul" ? 2.4 * (0.45 + 0.55 * gs) : t === "calada" ? 0.9 : 1.1 * (0.4 + 0.6 * gs));
+    if (t === "azul" || t === "luminosa" || t === "sopla" || t === "calada") roce("mechero/flama", t === "azul" ? 0.45 + 0.55 * gs : t === "calada" ? 0.38 : 0.46 * (0.4 + 0.6 * gs));
     return mueve;
   }
 
@@ -328,7 +337,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     if (Q.cerillo === "guardado") { encenderCerillo(); anim = null; }
     acercarCerillo(); ponerLlave(90, false); ponerAire(60, false);
     // prende en el acto (sin esperar al siguiente cuadro): el cerillo ya está en la boca y el gas sale
-    Q.encendido = true; tEncendido = 0; tSopla = 0; Q.tipo_de_flama = tipo(); tocarSonido("encendido", { gan: 0.6, ms: 400 }); cambio();
+    Q.encendido = true; tEncendido = 0; tSopla = 0; Q.tipo_de_flama = tipo(); sonarObjeto("mechero/encendido", 0.4); cambio();
   }
 
   return {

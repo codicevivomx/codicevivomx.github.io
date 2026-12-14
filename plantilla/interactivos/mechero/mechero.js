@@ -11,7 +11,8 @@ import { crearCamara, quitarInercia } from "../kit/camara.js";
 import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
-import { sonar, alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { sonar, alternarSonido, sonidoActivo, vibrar, declararSonidos, sonarObjeto } from "../kit/sonido.js";
+declararSonidos("mechero", { sonda: { respaldo: "interruptor" }, manguera: { respaldo: "vidrio" } });   // sin archivo: el respaldo suena hasta que la sala elija
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
 import { crearGuiame } from "../kit/guiame.js";
@@ -243,7 +244,7 @@ function pasoSonda(dt) {
 function moverSonda(mm, sonido = false) {
   const v = limitar(Math.round(mm), 0, SONDA_MAX);
   if (v === E.sonda_mm) return;
-  E.sonda_mm = v; if (sonido) sonar.interruptor(); tocoAlgo();
+  E.sonda_mm = v; if (sonido) sonarObjeto("mechero/sonda"); tocoAlgo();
 }
 function dibujarSonda() {
   const b = MQ.puntoBoca();
@@ -263,11 +264,11 @@ function tocarManguera() {
     tAjusteTodo = performance.now() + 1500; viajar(poseVista("manguera"), 700); setTimeout(() => { if (vistaNormal === "completa") irA("completa"); }, 1700);
     grieta.visible = E.manguera_agrietada;
     aviso(E.manguera_agrietada ? "¡Está agrietada! Por ahí se saldría el gas. Tócala otra vez para cambiarla por una buena." : "Revisada de punta a punta: sin grietas, sin dobleces y bien metida en las dos puntas.", 4500);
-    sonar.vidrio?.(); vibrar(8); cambio(); return;
+    sonarObjeto("mechero/manguera", 0.6); vibrar(8); cambio(); return;
   }
   if (E.manguera_agrietada) {
     if (E.llave > 0) { aviso("Primero cierra la llave del gas: no se cambia una manguera con gas."); return; }
-    E.manguera_agrietada = false; grieta.visible = false; sonar.pinza?.(); vibrar(12);
+    E.manguera_agrietada = false; grieta.visible = false; sonarObjeto("mechero/manguera"); vibrar(12);
     aviso("Manguera nueva, metida hasta el tope en las dos puntas.", 3500); cambio(); return;
   }
   aviso("La manguera está bien: sin grietas y bien metida.", 2500);
@@ -471,7 +472,8 @@ const angLlave = (ev) => {
   return rc.ray.intersectPlane(plano, golpe) ? Math.atan2(golpe.z - piv.z, golpe.x - piv.x) * 180 / Math.PI : null;
 };
 const GIROS = {
-  gas: crearGiro({ angulo: angLlave, min: 0, max: 90, valor: () => MQ.Q.llave, poner: (v) => MQ.ponerLlave(v), muesca: 15 }),
+  // la palanca de cuarto de vuelta cae en su tope a menos de 3°: el dedo dejaba la llave en 1° (flama viva) y los giros cortos ya no la movían
+  gas: crearGiro({ angulo: angLlave, min: 0, max: 90, valor: () => MQ.Q.llave, poner: (v) => MQ.ponerLlave(v < 3 ? 0 : v > 87 ? 90 : v), muesca: 15 }),
   aire: crearGiro({ centro: () => aPantalla(partes.mechero_collarin.getWorldPosition(new THREE.Vector3())), min: 0, max: 90, ganancia: 0.5, sentido: -1,
     valor: () => MQ.Q.collarin, poner: (v) => MQ.ponerAire(v), muesca: 15 }),
 };

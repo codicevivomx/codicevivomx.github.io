@@ -128,14 +128,20 @@ async function girarLlave(grados) {
   const p = await P("llave_punta"), n = 14;
   await puntero("abajo", p.x, p.y); await w(30);
   let q = p;
-  for (let k = 1; k <= n; k++) { q = await P(`llave_punta:${p.grados + grados * k / n}`); await puntero("mover", q.x, q.y); await w(30); }
+  // el dedo se detiene en la orilla del vidrio (a 360 px la palanca cerrada queda junto al borde derecho)
+  const dentro = (r) => ({ x: Math.min(VP.w - 3, Math.max(3, r.x)), y: Math.min(VP.h - 3, Math.max(3, r.y)) });
+  // casi cerrada, la palanca apunta a la cámara: 40° mueven la punta 5 px (menos que la zona muerta). El dedo sigue la
+  // tangente 4 veces más lejos, como un dedo real que barre de más; el ángulo se mide alrededor del eje, así llega al tope
+  const lejos = grados < 0 && Math.abs(p.grados) < 20 ? 4 : 1;
+  for (let k = 1; k <= n; k++) { const r = await P(`llave_punta:${p.grados + grados * k / n}`); q = dentro({ x: p.x + (r.x - p.x) * lejos, y: p.y + (r.y - p.y) * lejos }); await puntero("mover", q.x, q.y); await w(30); }
   await puntero("arriba", q.x, q.y); await w(500);
 }
 async function llaveA(lo, hi) {
   for (let i = 0; i < 8; i++) {
     const v = await E("llave"); if (v >= lo && v <= hi) return true;
-    // a un tope se gira de más, como la mano (el tope detiene la palanca); el centro y el paralaje comen unos grados
-    await girarLlave(hi <= 0 ? -v - 60 : lo >= 85 ? 120 - v : ((lo + hi) / 2 - v) * 0.9);
+    // a un tope se gira de más, como la mano (el tope detiene la palanca); el centro y el paralaje comen unos grados.
+    // Al cerrar, solo 25° de más: con 60 el dedo salía del lienzo a 390 px y la palanca se quedaba en 30° (fuga)
+    await girarLlave(hi <= 0 ? -v - 25 : lo >= 85 ? 120 - v : ((lo + hi) / 2 - v) * 0.9);
   }
   const v = await E("llave"); return v >= lo && v <= hi;
 }
@@ -313,7 +319,8 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     for (let t = 0; t < 40 && (await M("viajando()")); t++) await w(100);
     const vueltas = (await E("cerillo")) !== "guardado" ? 10 : 20;          // con el cerillo prendido, 2.5 s (dura 8 s)
     const c0 = await M("cam()"); let mx = 0, viajes = 0;
-    for (let t = 0; t < vueltas; t++) { await w(250); const c = await M("cam()"); mx = Math.max(mx, Math.hypot(c[0] - c0[0], c[1] - c0[1], c[2] - c0[2])); if (await M("viajando()")) viajes++; }
+    // «enfriar» acaba solo (el tiempo corre 12×): si el Guíame ya pasó al siguiente paso, su viaje es de ese paso
+    for (let t = 0; t < vueltas; t++) { await w(250); if ((await paso()).id !== n) break; const c = await M("cam()"); mx = Math.max(mx, Math.hypot(c[0] - c0[0], c[1] - c0[1], c[2] - c0[2])); if (await M("viajando()")) viajes++; }
     const ok = mx < 0.0005 && !viajes; quietas.push(ok);
     if (!ok) anotaG(`Guíame: en el paso «${n}» la cámara se queda quieta 5 s sin tocar nada`, false, { movio_m: +mx.toFixed(4), viajes });
   };
