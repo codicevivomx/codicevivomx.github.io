@@ -94,7 +94,12 @@
         "hormiga",
         "hoja",
         "chia",
-        "nopal"
+        "nopal",
+        "abeja",
+        "catarina",
+        "escarabajo",
+        "pluma",
+        "musgo"
       ],
       "inicial": "hormiga"
     },
@@ -576,6 +581,56 @@
         "alto_mm": 3.9,
         "opaca": true,
         "fuente": "Commons (Luca Fornasari): detalle de las areolas de Opuntia scheeri, vistas desde arriba; el ancho de la foto (≈ 6 cm) es estimado por la separación entre areolas (verificar con la penca de la escuela)",
+        "verificar": true
+      },
+      {
+        "id": "abeja",
+        "nombre": "Abeja de las calabazas",
+        "cientifico": "Peponapis pruinosa (hembra)",
+        "largo_mm": 13,
+        "alto_mm": 4.2,
+        "opaca": true,
+        "fuente": "foto apilada del USGS Native Bee Inventory and Monitoring Laboratory (dominio público); sin barra: largo estimado de 13 mm por la especie (11–14 mm)",
+        "verificar": true
+      },
+      {
+        "id": "catarina",
+        "nombre": "Catarina manchada",
+        "cientifico": "Coleomegilla maculata",
+        "largo_mm": 5.5,
+        "alto_mm": 2.8,
+        "opaca": true,
+        "fuente": "foto apilada del USGS BIML (dominio público); sin barra: largo estimado de 5.5 mm por la especie",
+        "verificar": true
+      },
+      {
+        "id": "escarabajo",
+        "nombre": "Escarabajo de dos manchas",
+        "cientifico": "Collops bipunctatus",
+        "largo_mm": 6,
+        "alto_mm": 1.8,
+        "opaca": true,
+        "fuente": "foto apilada del USGS BIML (dominio público); sin barra: largo estimado de 6 mm por el género; presencia en México por verificar",
+        "verificar": true
+      },
+      {
+        "id": "pluma",
+        "nombre": "Pluma de paloma",
+        "cientifico": "Columba livia (paloma blanca, según el autor: «white dove»)",
+        "ancho_foto_mm": 12,
+        "alto_mm": 0.5,
+        "opaca": false,
+        "fuente": "Commons (Franz van Duns, CC BY-SA 4.0): aumento 3×, el cuadro mide unos 12 mm de ancho; la especie no viene en la ficha",
+        "verificar": true
+      },
+      {
+        "id": "musgo",
+        "nombre": "Musgo y liquen",
+        "cientifico": "un musgo sin identificar y un liquen Cladonia",
+        "ancho_foto_mm": 10,
+        "alto_mm": 5,
+        "opaca": true,
+        "fuente": "foto apilada del USGS BIML (dominio público): «the whole set is only perhaps 10mm wide»",
         "verificar": true
       }
     ]

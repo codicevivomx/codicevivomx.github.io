@@ -12,7 +12,7 @@ import { crearDedos, foto } from "../kit/dedos.js";
 import { ordenarToques, pxPorMetro, aPantalla, MIN_PX } from "../kit/toques.js";
 import { crearCalidad, limitarTexturas, detalleLejano, contornosChicos } from "../kit/calidad.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto, ponerPlanos, versionPlanos, cargarDibujo } from "./celulas.js";
+import { MUESTRAS, TEJIDO, muestra, contarVisibles, versionFotos, precargarFoto, ponerPlanos, versionPlanos, cargarDibujo, fotoDe } from "./celulas.js";
 import { CampoRapido } from "./campo.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { prenderSeguro, seguro, vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
@@ -34,19 +34,21 @@ const MODELO = "microscopio-detalle.glb";
 // arranque ligero: el modelo empieza a bajar en cuanto carga la página (mientras se lee la portada), no al tocar «Empezar»
 const modeloPrevio = fetch(MODELO).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))));
 modeloPrevio.catch(() => {});
-import { alternarSonido, sonidoActivo, sonar, luzLED, vibrar, declararSonidos, sonarObjeto } from "../kit/sonido.js";
+import { alternarSonido, sonidoActivo, sonar, luzLED, vibrar, declararSonidos, sonarObjeto, roceMovido } from "../kit/sonido.js";
 // 12 dic (regla de Gato): cada mando tiene su propio sonido, sin reciclar (kit/sonidos/catalogo.json; lo vigila
 // revisar-sonidos.mjs). `respaldo`: el sintetizado que suena mientras el archivo baja o si falta.
 declararSonidos("microscopio", {
-  macro: { archivo: "tornillo-macro", gan: 0.5, cada: 45, respaldo: "trinquete" },
-  micro: { archivo: "tornillo-micro", gan: 0.35, cada: 40, respaldo: "trinquete" },
+  macro: { archivo: "tornillo-macro", gan: 0.5, continuo: true, tono: 700 },
+  micro: { archivo: "tornillo-micro", gan: 0.32, continuo: true, tono: 1500 },
   revolver: { archivo: "revolver", gan: 0.8, cada: 150, respaldo: "revolver" },
-  carro: { archivo: "carro", gan: 0.4, cada: 60, respaldo: "trinquete" },
+  "revolver-giro": { gan: 0.3, continuo: true, tono: 500 },          // sin archivo: roce sintetizado, o el que se elija en la sala de sonidos
+  carro: { archivo: "carro", gan: 0.4, continuo: true, tono: 1100 },
   pinza: { archivo: "pinza-resorte", gan: 0.6, cada: 120, respaldo: "pinza" },
   interruptor: { archivo: "interruptor-balancin", gan: 0.8, cada: 90, varia: 0, respaldo: "interruptor" },
-  luz: { archivo: "perilla-luz", gan: 0.4, cada: 60, respaldo: "trinquete" },
-  diafragma: { archivo: "palanca-diafragma", gan: 0.4, cada: 70, respaldo: "trinquete" },
+  luz: { archivo: "perilla-luz", gan: 0.35, continuo: true, tono: 1900 },
+  diafragma: { archivo: "palanca-diafragma", gan: 0.35, continuo: true, tono: 2400 },
   laminilla: { archivo: "vidrio", gan: 0.6, cada: 200, varia: 0, respaldo: "vidrio" },
+  aceite: { gan: 0.5, cada: 300, respaldo: "gota" },                 // sin archivo todavía: sintetizado, o el de la sala
 });
 
 const $ = (id) => document.getElementById(id);
@@ -65,6 +67,7 @@ const FICHAS = {
   micro_objetivo_100x: ["Objetivo 100×", "Aumento máximo: 10 × 100 = 1000× en total.", "Lleva una gota de aceite de inmersión sobre la laminilla (nivel prepa).", "Usarlo sin aceite: la imagen se ve borrosa y oscura."],
   micro_platina: ["Platina", "Sostiene la laminilla sobre el orificio por donde pasa la luz.", "Súbela o bájala con los tornillos de enfoque.", "Subirla mirando por el ocular: el objetivo puede chocar con la laminilla."],
   micro_pinza: ["Pinza", "Sujeta la laminilla para que no se mueva.", "Ábrela, apoya la laminilla contra la mordaza y suéltala con cuidado.", "Soltarla de golpe: la laminilla se puede romper."],
+  micro_aceite: ["Aceite de inmersión", "Llena el espacio entre la laminilla y el objetivo de 100× para que la luz no se desvíe y la imagen salga nítida.", "Enfoca a 40×, toca el frasco para poner una gota sobre la laminilla y gira el revólver al 100×.", "Regresar al 40× con aceite en la laminilla: ese objetivo es «seco», se mancha y todo se ve borroso."],
   micro_laminilla: ["Laminilla", "Vidrio delgado donde va la muestra.", "Ponla con la muestra centrada sobre el orificio de la platina.", "Confundir una burbuja con una célula: la burbuja es redonda, de borde negro grueso y centro claro."],
   micro_carro: ["Carro", "Mueve la laminilla con precisión para recorrer la muestra.", "Usa sus dos perillas: una para cada dirección.", "Olvidar que la imagen se mueve al revés y buscar hacia el otro lado."],
   micro_carro_perilla_x: ["Perilla del carro (X)", "Mueve la laminilla a la izquierda y a la derecha.", "Arrástrala de lado; la imagen se mueve al lado contrario.", "Girarla rápido con aumento alto: la muestra se sale del campo."],
@@ -98,6 +101,7 @@ const E = {
   polvo: true,                // A3: motas de polvo en el ocular (modo Realista) hasta limpiarlo con papel para lentes
   laminilla: true,            // la laminilla está sobre la platina (Guíame la quita al final)
   mancha: false,              // huella del dedo en la lente: imagen con una mancha borrosa hasta limpiarla
+  aceite: false,              // gota de aceite de inmersión sobre la laminilla (para el 100×); se va al quitar la laminilla
 };
 const INICIAL = { luz: false, intensidad: 0.3, diafragma: 0.5, rev: 0, revVis: 0, revVel: 0, revT: 0, revInicio: 0, platina: -0.01, micro: 0,
   carroX: 0, carroY: 0, arrastrandoRev: false, macroCrudo: -0.01, revClic: true, laminilla: true, mancha: false,
@@ -117,6 +121,7 @@ const CONTROLES = {
   interruptor: { nodo: "micro_interruptor", zonas: [[0.004, 0, 0, 0.021]] },
   pinza: { nodo: "micro_pinza", zonas: [[-0.0045, 0, 0.014, 0.008]] },                          // el brazo curvo de la pinza
   laminilla: { nodo: "micro_laminilla", zonas: [[0.031, 0.0007, 0, 0.009], [-0.031, 0.0007, 0, 0.009]] },   // sus orillas
+  aceite: { nodo: "micro_aceite", zonas: [[0, 0.024, 0, 0.024]] },                             // el frasco gotero, junto a la base
 };
 // §12: la laminilla se quita y se pone con la mano. La pinza gira sobre su resorte (abre hasta su tope y ahí se queda);
 // con la pinza abierta, la laminilla se desliza por una orilla hacia el frente (o hacia adentro para ponerla).
@@ -232,16 +237,23 @@ const CERCA_PASO = {
   diafragma: { piezas: ["diafragma", "macro"], d: [1, 0.15, 0.25], margen: 0.66 },
   carro: { piezas: ["carroX", "carroY"], d: [1, 0.35, 0.3], margen: 0.55 },
   platina: { piezas: ["pinza", "laminilla"], d: [0.6, 1, 0.8], margen: 0.66 },
+  aceite: { piezas: ["aceite", "revolver"], d: [1, 0.45, 0.8], margen: 0.7 },
 };
 const GRUPO_PASO = { macro: "tornillos", micro: "tornillos", revolver: "revolver", intensidad: "luz", interruptor: "luz",
-  diafragma: "diafragma", carroX: "carro", carroY: "carro", pinza: "platina", laminilla: "platina" };
+  diafragma: "diafragma", carroX: "carro", carroY: "carro", pinza: "platina", laminilla: "platina", aceite: "aceite" };
+// uso libre bajo el ocular (cel): más cerca todavía, solo el mando que pide la pista y su vecino del mismo eje
+const CERCA_LIBRE = {
+  tornillos: { piezas: ["macro", "micro"], d: [1, 0.3, 0.35], margen: 0.86 },
+  carro: { piezas: ["carroX", "carroY"], d: [1, 0.35, 0.3], margen: 0.8 },
+  diafragma: { piezas: ["diafragma", "macro"], d: [1, 0.15, 0.25], margen: 0.86 },
+};
 function poseCercaPaso(control) {
-  const c = CERCA_PASO[GRUPO_PASO[control]], nodos = c && c.piezas.map((n) => partes[CONTROLES[n].nodo]).filter(Boolean);
+  const g = GRUPO_PASO[control], c = (!GUIA.activa && CERCA_LIBRE[g]) || CERCA_PASO[g], nodos = c && c.piezas.map((n) => partes[CONTROLES[n].nodo]).filter(Boolean);
   return (nodos?.length && encuadrar(camara, nodos, c.d, c.margen)) || null;
 }
 let NORMAL_LIM = null;
-function ponerCerca(todo = false, dur = 0) {
-  const base = poseLateral(), paso = !todo && GUIA.activa && guiaActual?.control ? poseCercaPaso(guiaActual.control) : null, p = paso || base;
+function ponerCerca(todo = false, dur = 0, control = GUIA.activa ? guiaActual?.control : null) {
+  const base = poseLateral(), paso = !todo && control ? poseCercaPaso(control) : null, p = paso || base;
   const dist = (q) => q.p.distanceTo(q.t), azDe = (q) => Math.atan2(q.p.x - q.t.x, q.p.z - q.t.z);
   const polDe = (q) => Math.acos(THREE.MathUtils.clamp((q.p.y - q.t.y) / dist(q), -1, 1));
   NORMAL_LIM ||= { minDistance: controles.minDistance, maxDistance: controles.maxDistance, maxPolarAngle: controles.maxPolarAngle };
@@ -294,7 +306,33 @@ function parteDe(o) {
   return null;
 }
 
+// Frasco gotero de aceite de inmersión (13 dic): no viene en el GLB; se arma aquí con los mismos materiales cv_* del
+// modelo (vidrio ámbar, etiqueta crema, tapa negra con su gotero de goma), junto a la base, del lado del interruptor.
+// Modelo real: frasco gotero de vidrio ámbar de 30 mL, como los de aceite de inmersión de laboratorio escolar.
+const ACEITE_POS = [0.14, 0, -0.07];
+let gotaAceite = null;
+function crearAceite(raiz) {
+  const mat = (nombre, hex, tipo = "toon") => { const m = new THREE.MeshStandardMaterial({ color: "#" + hex }); m.name = nombre; m.userData = { cv_tipo: tipo, cv_hex: hex }; return m; };
+  const g = new THREE.Group(); g.name = "micro_aceite";
+  const perfil = [[0, 0], [0.0145, 0], [0.016, 0.002], [0.016, 0.030], [0.0145, 0.0345], [0.0085, 0.038], [0.0075, 0.040], [0.0075, 0.045], [0, 0.045]].map(([x, y]) => new THREE.Vector2(x, y));
+  const cuerpo = new THREE.Mesh(new THREE.LatheGeometry(perfil, 28), mat("cv_vidrio_ambar", "9A5B1E"));
+  const etiqueta = new THREE.Mesh(new THREE.CylinderGeometry(0.0163, 0.0163, 0.017, 28, 1, true), mat("cv_etiqueta_aceite", "FFF4D6"));
+  etiqueta.position.y = 0.017;
+  const franja = new THREE.Mesh(new THREE.CylinderGeometry(0.0165, 0.0165, 0.004, 28, 1, true), mat("cv_coral_aceite", "E8613C", "coral"));
+  franja.position.y = 0.0225;
+  const tapa = new THREE.Mesh(new THREE.CylinderGeometry(0.0095, 0.0095, 0.011, 24), mat("cv_tapa_aceite", "2B2D33"));
+  tapa.position.y = 0.0495;
+  const goma = new THREE.Mesh(new THREE.LatheGeometry([[0, 0.019], [0.004, 0.0185], [0.0062, 0.015], [0.0066, 0.009], [0.0058, 0.003], [0.0058, 0], [0, 0]].map(([x, y]) => new THREE.Vector2(x, y)), 20), mat("cv_tapa_aceite", "2B2D33"));
+  goma.position.y = 0.055;
+  g.add(cuerpo, etiqueta, franja, tapa, goma);
+  g.position.set(...ACEITE_POS);
+  raiz.add(g);
+  // la gota sobre el cubreobjetos (no se toca; se ve al poner el aceite)
+  gotaAceite = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe9c46a, transparent: true, opacity: 0.78, depthWrite: false }));
+  gotaAceite.scale.y = 0.35; gotaAceite.visible = false; gotaAceite.name = "gota_aceite";
+}
 function prepararModelo(raiz) {
+  crearAceite(raiz);
   raiz.traverse((o) => { if (FICHAS[o.name] || ALIAS[o.name]) partes[o.name] = o; });
   const mallas = [];
   raiz.traverse((o) => { if (o.isMesh) mallas.push(o); });
@@ -329,6 +367,7 @@ function prepararModelo(raiz) {
     const r = juntar(raiz, { cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; } });
     window.__juntas = r;
   }
+  partes.micro_laminilla.add(gotaAceite); gotaAceite.position.set(0, 0.0012, 0);   // después de juntar: se prende y apaga sola
   partes.micro_luz_led.add(brillo);
   brillo.position.set(0, 0.006, 0);
   actualizarModelo();
@@ -345,6 +384,8 @@ function topeGiro() {
 }
 function actualizarModelo() {
   if (!partes.micro_platina) return;
+  if (E.aceite && !E.laminilla) E.aceite = false;      // la gota se va con la laminilla (se limpia al guardarla)
+  if (gotaAceite) gotaAceite.visible = E.aceite;
   partes.micro_platina.position.y = PLATINA_Y + Math.min(E.platina + E.micro, topeGiro());
   partes.micro_tornillo_macro.rotation.x = (E.platina / 0.01) * Math.PI * 2;      // 10 mm por vuelta
   partes.micro_tornillo_micro.rotation.x = (E.micro / 0.0002) * Math.PI * 2;      // 0.2 mm por vuelta
@@ -426,7 +467,23 @@ function encajarRevolver() {        // al soltar: encaja en el objetivo más cer
     E.platina = o.max - E.micro;
     aviso(`¡Cuidado! Con el ${o.aum}× la platina tuvo que bajar para no chocar.`);
   }
-  if (o.aceite) aviso("El 100× necesita aceite de inmersión (nivel prepa).");
+  if (o.aceite && !E.aceite) aviso("El 100× necesita una gota de aceite de inmersión sobre la laminilla: sin ella se ve borroso y oscuro.");
+  if (o.aum === 40 && E.aceite && E.laminilla) {
+    window.__sesion?.error("aceite40");
+    aviso("¡Cuidado! El 40× es un objetivo «seco»: al pasar por el aceite se mancha y se ve borroso. Con aceite solo se usa el 100×.");
+  }
+  cambio();
+}
+// Aceite de inmersión (13 dic): se toca el frasco gotero y cae una gota sobre la laminilla. Con el 100× en su lugar no
+// cabe el gotero (el objetivo queda a menos de 1 mm del vidrio); sin laminilla no hay dónde ponerla.
+function ponerAceite() {
+  if (!E.laminilla) { aviso("Primero pon una laminilla en la platina: la gota va sobre el cubreobjetos."); return; }
+  if (E.aceite) { aviso("La laminilla ya tiene su gota de aceite: con una basta."); return; }
+  if (OBJ[objActual()].aceite) { aviso("Con el 100× en su lugar no cabe el gotero: gira el revólver para apartarlo, pon la gota y regresa."); return; }
+  E.aceite = true;
+  sonarObjeto("microscopio/aceite"); vibrar(8);
+  aviso(objActual() === 2 ? "Gota de aceite sobre la laminilla. Ahora toca el revólver: pasa al 100× y afina con el tornillo chico."
+    : "Gota de aceite sobre la laminilla. Para llegar al 100× sin pasar por el 40×, gira el revólver hacia atrás (del 4× al 100×).");
   cambio();
 }
 function animandoRev() { return Math.abs(E.revVis - E.rev) > 1e-3 || Math.abs(E.revVel) > 1e-3; }
@@ -435,7 +492,8 @@ function siguienteObjetivo() {      // tocar el revólver o el botón: 4× → 1
   // no se enciman dos giros; el rebotito final (menos de 1/20 de paso) no cuenta: si el dibujo se pausaba ahí, el
   // siguiente toque se perdía
   if (Math.abs(E.revVis - E.rev) > 0.05 || E.arrastrandoRev) return;
-  E.rev += objActual() === 2 ? 2 : 1;
+  // sin aceite el 100× se salta (no sirve); con la gota puesta, del 40× se pasa al 100×
+  E.rev += objActual() === 2 && !(E.aceite && E.laminilla) ? 2 : 1;
   encajarRevolver();
 }
 function luz(v = !E.luz) { if (v !== E.luz) sonarObjeto("microscopio/interruptor"); E.luz = v; luzLED(v); cambio(); }
@@ -642,7 +700,7 @@ function llenarCajon() {
       cr.textContent = `Foto: «${m.credito.titulo}», ${m.credito.autor} · ${m.credito.licencia}`;
       b.appendChild(cr);
     }
-    if (m.fichaFotos) {                       // fase 2: crédito completo de sus fotos reales (llega con fotos/creditos.json)
+    if (m.fichaFotos || m.foto?.porFov) {     // fase 2 y fotos dentro del campo: crédito completo de sus fotos reales (llega con fotos/creditos.json)
       const cr = document.createElement("span");
       cr.className = "laminilla-credito";
       cr.dataset.creditos = id;
@@ -698,8 +756,11 @@ function estadoOptico() {
   const b = E.luz ? (0.25 + 1.3 * E.intensidad) * (0.35 + 0.9 * E.diafragma) : 0;
   const c = 0.6 + 0.9 * (1 - E.diafragma);
   const dof = 0.55 + 0.9 * E.diafragma;                // A2: cerrar el diafragma da más profundidad de foco (a la mitad: 1)
-  const blur = Math.min(d / o.tol * dof, 30) + (o.aceite ? 5 : 0);
-  return { o, desalineado, foco, d, b, c, blur, dof };
+  // 100× sin aceite: borroso y oscuro, no enfoca. Con la gota enfoca como los demás. La gota bajo un objetivo «seco»
+  // de 40× (que casi toca la laminilla) lo mancha: borroso mientras siga ahí.
+  const seco = o.aceite && !E.aceite, manchado = E.aceite && E.laminilla && o.aum === 40;
+  const blur = Math.min(d / o.tol * dof, 30) + (seco ? 5 : manchado ? 6 : 0);
+  return { o, desalineado, foco, d, b: seco ? b * 0.6 : b, c, blur, dof, seco, manchado };
 }
 
 // guía: qué control conviene mover y hacia dónde (sentido: +1 arriba/derecha, −1 abajo/izquierda)
@@ -717,7 +778,8 @@ function guia(celulasVistas = 1) {
   if (s.desalineado > 0.3) return { control: null, texto: "El revólver no está en posición: gira con el dedo el disco de los objetivos hasta que encaje." };
   if (s.b < 0.3) return { control: "intensidad", sentido: 1, texto: "Muy oscuro: gira la perilla de la luz, en la base junto al interruptor, para subirla." };
   if (s.b > 1.55) return { control: "diafragma", sentido: -1, texto: "Demasiada luz, todo blanco: mueve la palanquita del diafragma, bajo la platina, para cerrarlo un poco." };
-  if (s.o.aceite) return { control: null, texto: "El 100× necesita aceite de inmersión (nivel prepa)." };
+  if (s.seco) return { control: "aceite", sentido: 0, texto: "El 100× sin aceite se ve borroso y oscuro: regresa a 40×, enfoca, toca el frasco de aceite de inmersión (junto a la base) y vuelve al 100×." };
+  if (s.manchado) return { control: "revolver", sentido: 0, texto: "El 40× tocó el aceite y se ve borroso: con aceite en la laminilla solo se usa el 100×. Gira el revólver al 100×." };
   if (s.d > s.o.tol * 8 && objActual() < 2) {
     return { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: s.foco < 0 ? "Borroso: gira el tornillo grande, a un lado del brazo, para subir la platina." : "Borroso: gira el tornillo grande, a un lado del brazo, para bajar la platina." };
   }
@@ -734,7 +796,7 @@ function guia(celulasVistas = 1) {
   if (celulasVistas === 0) return { control: null, texto: "Solo se ve vidrio: arrastra la imagen para mover la laminilla." };
   if (E.diafragma > 0.85) return { control: "diafragma", sentido: -1, texto: "Se ve lavado: mueve la palanquita del diafragma, bajo la platina, para cerrarlo un poco y ver los bordes." };
   const m = MUESTRAS[E.muestra];
-  return { control: null, texto: `¡Enfocado! ${m.nombre}: ${m.ve[Math.min(objActual(), 2)]}` };
+  return { control: null, texto: `¡Enfocado! ${m.nombre}: ${m.ve[objActual()] || m.ve[2]}` };
 }
 
 // «Guíame»: 6 pasos; cada uno se marca solo al cumplirse y la guía coral apunta a su control
@@ -950,11 +1012,12 @@ function abrirGuia(v = true) {
 // ---------------------------------------------------------------- evidencia para el piloto (§10)
 // Contador local: pasos completados, errores y retos. Sin nombre ni datos personales; solo en localStorage de este equipo.
 const SESION_CLAVE = "microscopio-sesion-v1";
-const sesion = crearSesion(SESION_CLAVE, ["choque", "mancha", "tope"]);     // ../kit/evidencia.js
+const sesion = crearSesion(SESION_CLAVE, ["choque", "mancha", "tope", "aceite40"]);     // ../kit/evidencia.js
 window.__sesion = sesion;
 const ERRORES_RESUMEN = [
   ["choque", "Choques del objetivo con la laminilla"],
   ["mancha", "Manchas en la lente (dedo)"],
+  ["aceite40", "Objetivo de 40× manchado de aceite"],
   ["huella", "Huellas en la muestra (laminilla por el centro)"],
   ["tope", "Forzar el tornillo en el tope"],
 ];
@@ -1019,7 +1082,9 @@ $("prueba-cerrar").addEventListener("click", () => abrirPrueba(false));
 // el botón recorre Dibujo → Realista → Foto.
 // Botón «Dibujo/Realista» de la fila: tocar cambia con un fundido corto; arrastrarlo de lado es el deslizador (mezcla).
 const ESTILO = { v: 0, foto: false, boton: $("o-estilo"), anim: 0, arrastre: null, movio: false };
-const conFoto = () => !!MUESTRAS[E.muestra]?.foto;
+// foto real dentro del campo (13 dic: cebolla, sangre, hoja y maguey como la raíz): la de este objetivo
+const fotoCampo = () => fotoDe(MUESTRAS[E.muestra], OBJ[objActual()].fov);
+const conFoto = () => !!fotoCampo();
 const esFoto = () => !!MUESTRAS[E.muestra]?.soloFoto || (conFoto() && ESTILO.foto);   // la laminilla se ve con su foto real
 // sin laminilla en la platina: solo la luz que pasa (una «foto» vacía)
 const VACIA = { id: "vacia", soloFoto: true, vacia: true, fondo: ["#fbf6e8", "#efe6cf"], fondoR: "#fcf6e8", celulas: [], giro: 0, foto: { w: 1, h: 1, um: 1 } };
@@ -1039,10 +1104,17 @@ function ponerEstilo(v, anim = false) {
   ESTILO.boton.style.setProperty("--mezcla", ESTILO.v);
   if (ESTILO.v > 0 && MUESTRAS[E.muestra]) {            // a demanda: texturas y créditos de esta laminilla; en Realista, su foto
     pedirCreditos(); TEX.pedir(E.muestra);
-    if (ESTILO.v >= 0.5) precargarFoto(E.muestra);
+    if (ESTILO.v >= 0.5) precargarFoto(E.muestra, OBJ[objActual()].fov);
   }
   actualizarTexturas();
   cambio();
+}
+// la foto del campo puede ser de otra planta o de otra tinción que el dibujo: se dice al entrar a «Foto» (una vez por foto)
+const notasDichas = new Set();
+function notaFoto() {
+  const k = fotoCampo()?.clave;
+  if (!k) return;
+  pedirCreditos().then(() => { const f = FOTO.lista[k]; if (f?.nota_pantalla && esFoto() && fotoCampo()?.clave === k && !notasDichas.has(k)) { notasDichas.add(k); aviso(`Foto real: ${f.nota_pantalla}`, 7000); } });
 }
 function animarEstilo(destino) {
   const v0 = ESTILO.v, t0 = performance.now();
@@ -1062,7 +1134,7 @@ ESTILO.boton.addEventListener("click", () => {
   if (ESTILO.movio) { ESTILO.movio = false; return; }
   if (conFoto() && !MUESTRAS[E.muestra].soloFoto) {             // tres vistas: Dibujo → Realista → Foto → Dibujo
     if (ESTILO.foto) { ESTILO.foto = false; ponerEstilo(0); return; }
-    if (ESTILO.v >= 0.5) { ESTILO.foto = true; ponerEstilo(1); return; }
+    if (ESTILO.v >= 0.5) { ESTILO.foto = true; ponerEstilo(1); notaFoto(); return; }
   }
   animarEstilo(ESTILO.v >= 0.5 ? 0 : 1);
 });
@@ -1160,7 +1232,7 @@ function enlace(texto, url) {
   return a;
 }
 function actualizarBotonFoto() {
-  const f = fotoActual(), b = $("o-verfoto"), texto = FOTO.prestada ? `Foto a ${FOTO.prestada}` : "Foto real";
+  const f = conFoto() ? null : fotoActual(), b = $("o-verfoto"), texto = FOTO.prestada ? `Foto a ${FOTO.prestada}` : "Foto real";   // con foto en el campo no hay tarjeta aparte
   if (b.hidden !== !f) b.hidden = !f;
   if (b.lastElementChild.textContent !== texto) { b.lastElementChild.textContent = texto; b.setAttribute("aria-label", FOTO.prestada ? `Ver foto real (es la foto a ${FOTO.prestada}: a este aumento todavía no hay)` : "Ver foto real"); }
   if (MUESTRAS[E.muestra]?.fichaFotos) actualizarTexturas();       // su crédito corto cambia con el aumento
@@ -1197,6 +1269,12 @@ function llenarFoto(f) {
 // texturas del modo Realista (recortes de fotos; cada una con la licencia de su foto): en la tarjeta, con qué se tomó de
 // cada foto y los cambios; en el ocular, una línea corta «Texturas: autor (licencia)» mientras se ve algo de Realista
 function llenarCreditosTexturas(el, largo) {
+  const fc = !largo && esFoto() ? FOTO.lista[fotoCampo()?.clave] : null;
+  if (fc) {                                  // la foto real de este objetivo, dentro del campo: su crédito a la vista
+    el.hidden = false;
+    el.replaceChildren("Foto: ", enlace(fc.autor_corto || fc.autor, fc.enlace), " (", enlace(fc.licencia, fc.licencia_url), ")", fc.cambios_corto ? ` · ${fc.cambios_corto}` : "");
+    return;
+  }
   const c = MUESTRAS[E.muestra].credito;
   if (c) {                                   // laminilla de foto real: su crédito, siempre a la vista
     el.hidden = false;
@@ -1223,7 +1301,8 @@ function llenarCreditosTexturas(el, largo) {
   el.replaceChildren(...partes);
 }
 function actualizarTexturas() {
-  const el = $("o-texturas"), ficha = MUESTRAS[E.muestra]?.fichaFotos, clave = ficha ? `${E.muestra}|${OBJ[objActual()].clave}` : E.muestra;
+  const el = $("o-texturas"), ficha = MUESTRAS[E.muestra]?.fichaFotos, enCampo = esFoto() && fotoCampo()?.clave;
+  const clave = enCampo ? `foto|${enCampo}|${!!FOTO.lista[enCampo]}` : ficha ? `${E.muestra}|${OBJ[objActual()].clave}` : E.muestra;
   if (el.dataset.muestra !== clave) { llenarCreditosTexturas(el, false); el.dataset.muestra = clave; }
   el.classList.toggle("visible", (ESTILO.v > 0 || esFoto() || !!MUESTRAS[E.muestra]?.credito || (!!ficha && el.childNodes.length > 0)) && !el.hidden);   // la raíz: el dibujo sale de su foto
 }
@@ -1278,7 +1357,7 @@ function actualizarSenales(s) {
   if (CAMBIO.id || animandoRev() || s.desalineado > 0) aviso = "";
   else if (aviso === null) {
     r = SEN.mod.senalesVisibles({ m: muestra(E.muestra), datos, aum: s.o.aum, fov: s.o.fov, dx, dy, D, estilo,
-      focoT: s.o.aceite ? undefined : s.foco / s.o.tol, dof: s.dof, capas: s.o.fov <= 1800 && estilo !== "foto" });
+      focoT: s.seco ? undefined : s.foco / s.o.tol, dof: s.dof, capas: s.o.fov <= 1800 && estilo !== "foto" });
     if (!r.plano) aviso = s.o.aum >= 40 ? "Enfoca con el micrométrico para ver las señales" : "Enfoca para ver las señales";
     else if (!r.items.length) aviso = `En foco: ${r.plano.nombre.toLowerCase()} · aquí no hay nada que señalar en ${s.o.aum}×`;
   }
@@ -1308,14 +1387,14 @@ function pintarOculares() {
     const nitidez = Math.max(0.1, Math.exp(-s.d / (s.o.tol * 14)));   // muy lejos del foco: luz pareja (se «lava»)
     const m = muestra(E.muestra), dx = E.carroX * 1e6, dy = E.carroY * 1e6;
     const clave = [oc.campo.D, E.muestra, objActual(), dx.toFixed(1), dy.toFixed(1), nitidez.toFixed(3), s.blur.toFixed(2),
-      s.b.toFixed(3), s.c.toFixed(3), ESTILO.v, TEX.version, versionFotos, versionPlanos, esFoto(), E.polvo, s.foco.toExponential(3), s.dof.toFixed(3), E.laminilla, E.mancha].join("|");
+      s.b.toFixed(3), s.c.toFixed(3), ESTILO.v, TEX.version, versionFotos, versionPlanos, esFoto(), E.polvo, s.foco.toExponential(3), s.dof.toFixed(3), E.laminilla, E.mancha, E.aceite].join("|");
     if (animandoRev()) {                         // girando: se pinta al encajar (no se hornean los objetivos de paso)
       oc.clave = null; oc.campo.tMov = performance.now();   // y la precarga espera (hornear a media vuelta da tirones)
       vistas = oc.vistas ?? vistas; continue;
     }
     if (prendido && oc.clave !== clave) {
       oc.vistas = oc.campo.pintar({ m: E.laminilla ? m : VACIA, fov: s.o.fov, dx, dy, sigma: s.blur, lavado: 1 - nitidez, b: s.b, c: s.c, real: ESTILO.v,
-        foto: esFoto() || !E.laminilla, mancha: E.mancha, polvo: E.polvo, foco: s.o.aceite ? undefined : s.foco / s.o.tol, dof: s.dof });
+        foto: esFoto() || !E.laminilla, mancha: E.mancha, polvo: E.polvo, foco: s.seco ? undefined : s.foco / s.o.tol, dof: s.dof });
       oc.clave = clave;
       // vigía: con luz suficiente el campo no puede quedar negro; si pasa, avisa (una vez) y cambia a modo seguro
       oc.vigia ||= vigilarNegro({
@@ -1354,14 +1433,28 @@ function pintarOculares() {
 // 11 dic, aulas: en una tableta horizontal la pinza abre en ~15 px de pantalla y con el dedo no se llegaba al tope.
 // Solo al cambiar de paso: después, el alumno mueve la cámara como quiera.
 const VISTA_PASO = { pinza: "platina", laminilla: "platina" };
+// 13 dic (Gato, cel de 360 px): también sin Guíame. Bajo el ocular el 3D mide ≈ 150 px de alto y las perillas quedaban
+// de 10 a 25 px; ahora se acerca solo al mando que pide la pista (tornillos, carro, luz, revólver…), que así mide lo
+// que un dedo. «Ver todo» regresa a la vista completa y deja de seguir a la pista; «Acercar» vuelve a seguirla.
+const SEGUIR = { on: true };
+const lienzoChico = () => renderer.domElement.clientHeight < 260;
+function seguirPista(v) {
+  SEGUIR.on = v;
+  const b = $("o-vertodo"); b.textContent = v ? "Ver todo" : "Acercar"; b.setAttribute("aria-label", v ? "Ver todo el microscopio" : "Acercar al mando que pide la pista");
+  encuadreDe = "";
+  if (!v && E.modo === "ocular") ponerCerca(true, 500);
+  cambio();
+}
 let encuadreDe = "";
 function encuadrarPaso() {
-  const c = GUIA.activa ? guiaActual.control || "" : "", clave = c ? `${E.modo}:${GUIA.paso}:${GRUPO_PASO[c] || c}` : "";
+  const libre = !GUIA.activa && E.modo === "ocular" && SEGUIR.on && lienzoChico();
+  if (libre && !guiaActual.control) return;   // sin mando que pedir (ya enfocó): la vista se queda donde está
+  const c = GUIA.activa || libre ? guiaActual.control || "" : "", clave = c ? `${E.modo}:${libre ? "libre" : GUIA.paso}:${GRUPO_PASO[c] || c}` : "";
   if (clave === encuadreDe) return;
   if (gesto && E.modo === "ocular") return;   // con el dedo en un tornillo la cámara no se mueve: encuadra al soltarlo
   encuadreDe = clave;
   if (c && E.modo === "normal" && VISTA_PASO[c] && VISTA_PASO[c] !== vistaNormal) irA(VISTA_PASO[c]);
-  else if (c && E.modo === "ocular" && GRUPO_PASO[c]) ponerCerca(false, 700);   // bajo el ocular: a la pieza del paso
+  else if (c && E.modo === "ocular" && GRUPO_PASO[c]) ponerCerca(false, 700, c);   // bajo el ocular: a la pieza del paso
 }
 // flecha curva sobre el control resaltado, con el sentido de giro (solo en la vista del ocular)
 const PISTA = { base: null };
@@ -1507,6 +1600,7 @@ function conectarToques() {
       return;
     }
     if (g.control === "interruptor") luz();
+    else if (g.control === "aceite") ponerAceite();
     else if (g.control === "revolver") siguienteObjetivo();
     else if (!g.control && E.modo === "normal" && parteEn(ev) === "micro_ocular") abrirOcular();   // tocar el ocular: mirar por él
   };
@@ -1631,6 +1725,7 @@ async function abrirOcular(inmediato = false) {
   $("escena").hidden = true;
   $("ocular").hidden = false;
   moverLienzo($("lienzo-o"));
+  encuadreDe = "";                                    // al entrar: vista completa y, enseguida, al mando que pide la pista
   ponerCerca();                                       // encuadre lateral (o la pieza del paso), con sus límites
   cambio();
   const campo = document.querySelector(".campo");
@@ -1712,20 +1807,21 @@ function seguirMarco(t, dt) {      // se mide cada 150 ms (sin forzar el diseño
 }
 
 // estado inicial, siempre igual: 4×, luz apagada, platina abajo, vista completa en 3/4
-// trinquete: cada mando que gira suena por dientes, con SU sonido (12 dic): los tornillos, un diente cada 1/24 de
-// vuelta; las perillas del carro, cada 1.5 mm; la perilla de la luz y la palanca del diafragma, cada 1/12 de su
-// recorrido. Más seguido y fuerte si se gira rápido.
-let dientesAnt = null;
+// 13 dic (regla de Gato): los mandos que giran o deslizan suenan de corrido, no como clics repetidos: cada uno con SU
+// roce (kit/sonido.js, roce), más fuerte y agudo mientras más rápido va el dedo, y callado en cuanto se detiene.
+// «rápido» de cada mando: platina 20 mm/s, micro 0.4 mm/s, carro 12 mm/s, luz y diafragma: su recorrido en 0.7 s,
+// revólver: un objetivo en 0.4 s.
+const RAPIDO = { macro: 0.02, micro: 0.0004, carro: 0.012, luz: 1.4, diafragma: 1.4, "revolver-giro": 2.5 };
+let mandosAnt = null;
 function trinquete() {
-  const d = { macro: Math.floor(E.platina / 0.01 * 24), micro: Math.floor(E.micro / 0.0002 * 24),
-    carro: Math.floor(E.carroX / 0.0015) + Math.floor(E.carroY / 0.0015), luz: Math.floor(E.intensidad * 12 + 1e-6), diafragma: Math.floor(E.diafragma * 12 + 1e-6) };
-  if (dientesAnt) for (const k of Object.keys(d)) { const n = Math.abs(d[k] - dientesAnt[k]); if (n) sonarObjeto("microscopio/" + k, Math.min(1, n / 3)); }
-  dientesAnt = d;
+  const a = { macro: E.platina, micro: E.micro, carro: E.carroX + E.carroY, luz: E.intensidad, diafragma: E.diafragma, "revolver-giro": E.revVis };
+  if (mandosAnt) for (const k of Object.keys(a)) if (a[k] !== mandosAnt[k]) roceMovido("microscopio/" + k, a[k] - mandosAnt[k], RAPIDO[k]);
+  mandosAnt = a;
 }
 function estadoInicial() {
   Object.assign(E, INICIAL);
   luzLED(false);
-  dientesAnt = null;
+  mandosAnt = null;
   inercia = null;
   gesto = null;
   if (E.modo === "normal") irA("completa", true);
@@ -1916,7 +2012,11 @@ $("pasos-cerrar").addEventListener("click", () => abrirGuia(false));
 $("aviso-cerrar").addEventListener("click", limpiarAvisos);
 $("mini").addEventListener("click", () => abrirOcular());
 $("o-volver").addEventListener("click", () => cerrarOcular());
-$("o-vertodo").addEventListener("click", () => { if (E.modo === "ocular") ponerCerca(true); });
+$("o-vertodo").addEventListener("click", () => {
+  if (E.modo !== "ocular") return;
+  if (GUIA.activa || !lienzoChico()) { ponerCerca(true); return; }   // con Guíame o en pantalla grande: solo «Ver todo»
+  seguirPista(!SEGUIR.on);
+});
 document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
 // sonido: el AudioContext se crea al tocar este botón (arranca silenciado)
 $("b-sonido").addEventListener("click", () => {

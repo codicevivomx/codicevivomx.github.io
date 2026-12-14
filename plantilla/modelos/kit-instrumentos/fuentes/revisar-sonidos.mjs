@@ -8,7 +8,11 @@
 //   · una pieza declara (declararSonidos) algo distinto de lo que dice el catálogo, o toca (sonarObjeto) un objeto
 //     que no declaró;
 //   · una pieza del catálogo sigue usando un sonido genérico de `sonar.*` que sí es de archivo (perilla, clic,
-//     interruptor, vidrio…): eso es reciclar.
+//     interruptor, vidrio…): eso es reciclar;
+//   · un objeto declarado sin archivo (sintetizado) no está en «sintetizados» del catálogo;
+//   · una elección de la sala (kit/sonidos/elecciones.json) nombra un objeto o un archivo que no existe, o un candidato
+//     sin autor y fuente; o un candidato de la sala (sala-sonidos/candidatos.json) no tiene archivo, pasa de 60 KB o
+//     de 3.2 s (los continuos son trozos de 2.5 s), o no trae autor y fuente de freesound.
 // AVISA (y con --estricto falla) de las piezas que todavía no están en el catálogo y usan los genéricos: son las
 // «pendientes» que cada carril debe pasar al catálogo.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -55,9 +59,34 @@ for (const p of piezas) {
   const dec = Object.fromEntries([...m[1].matchAll(/(\w+):\s*\{\s*archivo:\s*"([^"]+)"/g)].map((x) => [`${p}/${x[1]}`, x[2]]));
   for (const [obj, arch] of Object.entries(cat.objetos)) if (obj.startsWith(p + "/") && dec[obj] !== arch) fallas.push(`${obj}: el catálogo dice «${arch}» y la página declara «${dec[obj] ?? "nada"}»`);
   for (const [obj, arch] of Object.entries(dec)) if (cat.objetos[obj] !== arch) fallas.push(`${obj}: la página declara «${arch}» y el catálogo dice «${cat.objetos[obj] ?? "nada"}»`);
-  for (const x of js.matchAll(/sonarObjeto\("([^"]+)"/g)) if (!x[1].endsWith("/") && !dec[x[1]]) fallas.push(`${p}: toca «${x[1]}» sin declararlo`);
+  const todos = new Set([...m[1].matchAll(/^\s*"?([\w-]+)"?:\s*\{/gm)].map((x) => `${p}/${x[1]}`));
+  for (const obj of todos) if (!dec[obj] && !cat.sintetizados?.[obj]) fallas.push(`${obj}: declarado sin archivo y no está en «sintetizados» del catálogo`);
+  for (const x of js.matchAll(/sonarObjeto\("([^"]+)"/g)) if (!x[1].endsWith("/") && !todos.has(x[1])) fallas.push(`${p}: toca «${x[1]}» sin declararlo`);
   for (const x of js.matchAll(/sonarObjeto\("([^"/]+)\/" \+/g)) if (x[1] !== p) fallas.push(`${p}: toca sonidos de «${x[1]}»`);
   for (const x of new Set([...js.matchAll(/\bsonar\.(\w+)\(/g)].map((y) => y[1]))) if (GENERICOS[x]) fallas.push(`${p}: todavía usa el genérico sonar.${x}() («${GENERICOS[x]}.mp3», que comparten otras piezas)`);
+}
+// 3b. la sala de sonidos: candidatos y elecciones
+const SALA = join(INTER, "sala-sonidos");
+let nCand = 0, nElec = 0;
+if (existsSync(join(SALA, "candidatos.json"))) {
+  const sala = JSON.parse(readFileSync(join(SALA, "candidatos.json"), "utf8")), rutas = new Set();
+  for (const [obj, o] of Object.entries(sala.objetos)) for (const c of o.candidatos) {
+    rutas.add(c.archivo); if (c.actual) continue;
+    nCand++;
+    const fc = join(INTER, c.archivo + ".mp3");
+    if (!existsSync(fc)) { fallas.push(`sala: falta ${c.archivo}.mp3 (${obj})`); continue; }
+    const kb = statSync(fc).size / 1024;
+    if (kb > 60) fallas.push(`sala: ${c.archivo}.mp3 pesa ${kb.toFixed(0)} KB (máximo 60)`);
+    if (duracion(fc) > 3.2) fallas.push(`sala: ${c.archivo}.mp3 dura ${duracion(fc).toFixed(1)} s (máximo 3.2)`);
+    if (!/^https:\/\/freesound\.org\//.test(c.fuente || "") || !c.autor) fallas.push(`sala: ${c.archivo} no tiene autor o fuente de freesound`);
+  }
+  const fe = join(SON, "elecciones.json");
+  if (existsSync(fe)) for (const [obj, ruta] of Object.entries(JSON.parse(readFileSync(fe, "utf8")).elecciones || {})) {
+    nElec++;
+    if (!sala.objetos[obj]) fallas.push(`elecciones.json: «${obj}» no es un objeto de la sala`);
+    else if (!sala.objetos[obj].candidatos.some((c) => c.archivo === ruta)) fallas.push(`elecciones.json: «${ruta}» no es candidato de ${obj}`);
+    if (!existsSync(join(INTER, ruta + ".mp3"))) fallas.push(`elecciones.json: falta ${ruta}.mp3`);
+  }
 }
 // 4. pendientes: las demás piezas que usan los genéricos (o traen sus propios archivos sin catálogo)
 const pend = {};
@@ -72,7 +101,7 @@ const comparten = {};
 for (const [d, usa] of Object.entries(pend)) for (const u of usa) (comparten[GENERICOS[u]] ||= new Set()).add(d);
 for (const [arch, ds] of Object.entries(comparten)) avisos.push(`«${arch}.mp3» (genérico) lo usan sin catálogo: ${[...ds].join(", ")}`);
 
-console.log(`${Object.keys(cat.objetos).length} objetos en el catálogo (${piezas.join(", ")}), ${Object.keys(porArchivo).length} archivos`);
+console.log(`${Object.keys(cat.objetos).length} objetos en el catálogo (${piezas.join(", ")}), ${Object.keys(porArchivo).length} archivos; sala: ${nCand} candidatos, ${nElec} elecciones`);
 for (const a of avisos) console.log(`${estricto ? "FALLA" : "aviso"} · pendiente · ${a}`);
 for (const f of fallas) console.log(`FALLA · ${f}`);
 const mal = fallas.length + (estricto ? avisos.length : 0);
