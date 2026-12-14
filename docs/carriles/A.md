@@ -205,6 +205,11 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
   termómetro 4.6 s / 47, balanza 4.1 s / 58, probeta 4.3 s / 57. El microscopio queda a 0.2 s del tope de 5 s.
   `captura-demo` con `SOLO=muestras` (zoom de la tarjeta «Foto real»: 2.36× bajando 84 KB) 73/73;
   `captura-estereo` completa 70/70 (la que contaba 4 muestras ya cuenta 9).
+- **Parte 3 · un dueño por sistema** (`docs/arquitectura.md`). `npm run revisar:duenos` (`revisar-duenos.mjs`, sin
+  navegador; reglas C1–C5 de cámara y S1 de sonido; autoprueba con una pieza falsa: 5 de 5 reglas detectadas).
+  Excepciones con su porqué: la prensa (C5, tope `lejos × 1.6`), el marco propio del microscopio (C3, pendiente pasarlo
+  a `marco: true`) y la sonda de `encuadre-piezas` (C2). El siguiente paso es que el `viajar()` de cada pieza sea
+  `CAM.ir`. Integración continua: `.github/workflows/revisar.yml` (Windows; `suites-cambiadas.mjs` elige las suites).
 
 ## Notas para retomar — A (ronda 2: foto en el campo, muestras nuevas, sala de sonidos; 12–13 dic)
 

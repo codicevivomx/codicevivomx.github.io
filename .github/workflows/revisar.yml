@@ -1,0 +1,56 @@
+# Integración continua de Códice Vivo (docs/arquitectura.md, «Integración continua»).
+# En cada push: armado al día, un dueño por sistema y las suites de lo que cambió.
+# En cada PR a main: lo mismo y TODAS las suites. Si algo falla, el PR sale con ❌ (y con la regla de main no se puede unir).
+# Windows, como la PC de Gato: las suites abren Chrome en C:/Program Files/Google/Chrome (ya viene en la máquina de GitHub)
+# y el armado se compara con los mismos finales de línea.
+name: revisar
+
+on:
+  push:
+    branches-ignore: [gh-pages]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: revisar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revisar:
+    name: armado y dueños
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run armar:revisar
+      - run: npm run revisar:duenos
+
+  suites:
+    name: suites
+    needs: revisar
+    runs-on: windows-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: suites de lo que cambió (push)
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          BASE="${{ github.event.before }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then BASE=origin/main; fi
+          node plantilla/modelos/kit-instrumentos/fuentes/suites-cambiadas.mjs --base "$BASE" --correr
+      - name: todas las suites (PR a main)
+        if: github.event_name == 'pull_request'
+        run: node plantilla/modelos/kit-instrumentos/fuentes/suites-cambiadas.mjs --todas --correr
