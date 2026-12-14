@@ -22,6 +22,7 @@ import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 import { crearQuemador, INICIAL as MECHERO0, texturaSuave } from "./quemador.js";
 import { crearEncuadre } from "../encuadre-piezas/encuadre.js";
+import { crearRaspar } from "../kit/gestos.js";
 instalarAvisos("mechero");
 
 const $ = (id) => document.getElementById(id);
@@ -89,7 +90,12 @@ function poseVista(n) {
   return fija([0.035, 0.15, -0.06], [0.42, 0.42, 1], 0.17, 0.165);   // 11 dic (Gato): «Ver todo» quedaba muy lejos en el cel
 }
 function ponerCamara(pose) { camara.position.copy(pose.p); if (controles) { controles.target.copy(pose.t); controles.update(); } camara.lookAt(pose.t); }
-function viajar(pose, dur) { if (!dur) { ponerCamara(pose); viaje = null; return; } viaje = { t0: performance.now(), dur, p0: camara.position.clone(), p1: pose.p, q0: controles.target.clone(), q1: pose.t }; }
+// un solo mando sobre la cámara (12 dic, Gato: en el mechero hacía zoom y lo deshacía sin parar): el tope de alejar del kit
+// (CAM.limites) se calculaba antes de abrir Guíame; «Ver todo» se alejaba para caber en la franja más chica, OrbitControls
+// la regresaba al tope y el reajuste la volvía a alejar. Ahora cada viaje pone el tope antes de salir: nada la jala.
+function viajar(pose, dur) { CAM?.limites(); if (controles) controles.maxDistance = Math.max(controles.maxDistance, pose.p.distanceTo(pose.t) * 1.05);
+  if (dur && controles && camara.position.distanceTo(pose.p) < 1e-4 && controles.target.distanceTo(pose.t) < 1e-4) { viaje = null; return; }   // ya está ahí
+  if (!dur) { ponerCamara(pose); viaje = null; return; } viaje = { t0: performance.now(), dur, p0: camara.position.clone(), p1: pose.p, q0: controles.target.clone(), q1: pose.t }; }
 function irA(n, inmediato = false) {
   ajustar(); orbitado = false; vistaNormal = n;
   document.querySelectorAll("#vistas button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === n)));
@@ -394,7 +400,11 @@ function zonaLibre() {
     if (b.height && b.bottom < r.top + r.height * 0.6) arriba = Math.max(arriba, b.bottom - r.top + 8);
   }
   const zc = document.querySelector(".zona-conocer").getBoundingClientRect();
-  const abajo = zc.left > r.left + r.width / 2 || zc.height === 0 ? r.height : Math.min(r.height, zc.top - r.top - 8);
+  let abajo = zc.left > r.left + r.width / 2 || zc.height === 0 ? r.height : Math.min(r.height, zc.top - r.top - 8);
+  // los chips «Prepárate» y «Controles alternativos» flotan sobre la mesa: «Ver todo» queda arriba de ellos (12 dic, Gato:
+  // la caja de cerillos quedaba medio tapada). Se mide su renglón (summary), no la lista abierta.
+  for (const q of [...document.querySelectorAll("#preparar > summary, #alternativos > summary")].map((e) => e.getBoundingClientRect()))
+    if (q.height && q.top > r.top + r.height * 0.5) abajo = Math.min(abajo, q.top - r.top - 8);
   return { r, arriba: arriba > r.height * 0.6 ? 0 : arriba, abajo: Math.max(abajo, arriba + 60) };
 }
 
@@ -422,6 +432,13 @@ function rasparCerillo() {
   return ok;
 }
 let gesto = null;
+// el cerillo se raspa (12 dic, como en la separación: un jalón rápido sobre la caja; un toque o despacio no prende)
+const RASPA = crearRaspar({ vMin: 0.55, largo: 26,
+  alRaspar: () => { rasparCerillo(); tocoAlgo(); },
+  alFallar: (motivo) => {
+    if (E.cerillo !== "guardado" || E.encendido) return;
+    aviso(motivo === "lento" ? "Muy despacio: así no prende. Raspa el cerillo de un jalón rápido." : "Raspa el cerillo: desliza el dedo rápido sobre la caja.", 3200);
+  } });
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
@@ -431,12 +448,14 @@ function conectarToques() {
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId }; return; }
     gesto = { ...h, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, movio: false, mm0: E.sonda_mm, ppm: h.control === "sonda" ? pxPorMm() : 1 };
     if (h.control === "gas" || h.control === "aire" || (h.control === "cerillo" && E.cerillo !== "guardado")) gesto.mech = MQ.empezar(h.control, ev);
+    if (h.control === "cerillo" && E.cerillo === "guardado") { gesto.raspa = true; RASPA.tomar(ev); }
     controles.enabled = false;
     try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ }
     cambio();
   });
   el.addEventListener("pointermove", (ev) => {
     if (!gesto || gesto.conocer || ev.pointerId !== gesto.id) return;
+    if (gesto.raspa) { RASPA.mover(ev); return; }
     if (!gesto.movio && Math.hypot(ev.clientX - gesto.x0, ev.clientY - gesto.y0) > 6) gesto.movio = true;
     if (!gesto.movio) return;
     if (gesto.control === "sonda") moverSonda(gesto.mm0 - (ev.clientY - gesto.y0) / gesto.ppm);
@@ -446,15 +465,15 @@ function conectarToques() {
     if (!gesto || ev.pointerId !== gesto.id) return;
     const g = gesto; gesto = null; controles.enabled = true; cambio();
     if (g.mech) MQ.soltar();
+    if (g.raspa) { RASPA.soltar(); tocoAlgo(); return; }
     if (g.movio || Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) return;
     if (g.conocer) { const p = parteEn(ev); if (p && E.conocer) ficha(p); return; }
     if (g.control === "manguera") tocarManguera();
-    else if (g.control === "cerillo" && E.cerillo === "guardado") rasparCerillo();
     else if (g.control !== "sonda") MQ.tocarPieza(g.control);
     tocoAlgo();
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { if (gesto.mech) MQ.soltar(); gesto = null; controles.enabled = true; cambio(); } });
+  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { if (gesto.mech) MQ.soltar(); if (gesto.raspa) RASPA.activo = false; gesto = null; controles.enabled = true; cambio(); } });
 }
 
 // ---------------------------------------------------------------- UI y ciclo

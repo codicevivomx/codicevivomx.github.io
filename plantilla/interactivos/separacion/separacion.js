@@ -29,6 +29,7 @@ import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 import { crearQuemador, INICIAL as MECHERO0 } from "../mechero/quemador.js";
+import { crearInclinar, crearGiro, crearRaspar, crearPellizco, crearFino } from "../kit/gestos.js";   // el gesto copia el movimiento real de la mano (12 dic)
 instalarAvisos("separacion");
 
 const $ = (id) => document.getElementById(id);
@@ -74,6 +75,8 @@ function caudalPapel(mL) {
 const TABLA_VASO = [[0, 0.0026], [25, 0.01084], [50, 0.01852], [75, 0.02619], [100, 0.03387], [125, 0.04154], [150, 0.04922], [175, 0.05689], [200, 0.06457], [225, 0.07224], [250, 0.07992]];
 const TABLA_PROBETA = [[0, 0.0122], [50, 0.0122 + 50 * 0.001913], [100, 0.0122 + 100 * 0.001913]];
 const OPACIDAD_VASO = 0.14;
+const CUCHARADA_G = 4;                               // g que carga la cuchara copeteada (verificar con la de la escuela)
+const GIRO_MAX = 1.75, GIRO_PROBETA = [1.3, 2.0];    // rad: tope de los vasos; la probeta empieza a salir a 1.3 y se vacía a 2
 
 // ---------------------------------------------------------------- estado
 const INICIAL = {
@@ -83,6 +86,7 @@ const INICIAL = {
   vertiendo: false, filtrado_turbio: false, filtrado_ok: false, rebaso: false, papel_roto: false, salpico: false,
   tela: "mesa", capsula: "azulejo", pinzas: "mesa", agarre_flojo: false, masa_vacia: 0, masa_final: 0, recuperacion_resp: 0, explico: false,
   papel_filtro: "mesa", sal_perdida_g: 0, tarja_tapada: false, mezcla_lista: false, conocer: false,
+  cuchara: "en_frasco", cuchara_g: 0, piseta: "en_mesa", probeta: "en_mesa",
   e_no_disolvio: false, e_rebaso: false, e_roto: false, e_salpico: false, e_turbio_evaporado: false, e_brinco: false, e_sin_tela: false,
   e_mano: false, e_flojo: false, e_llena: false, e_caliente: false, e_solo: false, e_tarja: false,
 };
@@ -143,6 +147,7 @@ const VISTAS = {
   brazos: [[-0.235, 0.125, -0.085], [0.05, 1.5, 1], 0.12, 0.15],      // desde arriba: la probeta y la piseta no tapan los brazos
   frascos: [[-0.46, 0.09, -0.02], [0.18, 0.55, 1], 0.13, 0.14],
   probeta: [[-0.31, 0.105, 0.13], [0.15, 0.12, 1], 0.07, 0.075],
+  agua_vaso: [[-0.12, 0.09, 0.14], [0.1, 0.4, 1], 0.26, 0.29],      // de la probeta al vaso de la mezcla: las dos cosas a la vista
   vaso: [[0.09, 0.05, 0.17], [0.1, 0.55, 1], 0.07],
   papel: [[-0.045, 0.01, 0.2], [0.05, 1, 0.7], 0.085],
   embudo: [[-0.05, 0.21, 0.01], [0.15, 0.45, 1], 0.09],
@@ -172,7 +177,12 @@ function poseVista(n) {
   return { p: tt.clone().addScaledVector(V3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt };
 }
 function ponerCamara(pose) { camara.position.copy(pose.p); if (controles) { controles.target.copy(pose.t); controles.update(); } camara.lookAt(pose.t); }
-function viajar(pose, dur) { if (!dur) { ponerCamara(pose); viaje = null; return; } viaje = { t0: performance.now(), dur, p0: camara.position.clone(), p1: pose.p, q0: controles.target.clone(), q1: pose.t }; }
+// un solo mando sobre la cámara (12 dic, Gato: en el mechero hacía zoom y lo deshacía sin parar): el tope de alejar del kit
+// (CAM.limites) se calculaba antes de abrir Guíame; «Ver todo» se alejaba para caber en la franja más chica, OrbitControls
+// la regresaba al tope y el reajuste la volvía a alejar. Ahora cada viaje pone el tope antes de salir: nada la jala.
+function viajar(pose, dur) { CAM?.limites(); if (controles) controles.maxDistance = Math.max(controles.maxDistance, pose.p.distanceTo(pose.t) * 1.05);
+  if (dur && controles && camara.position.distanceTo(pose.p) < 1e-4 && controles.target.distanceTo(pose.t) < 1e-4) { viaje = null; return; }   // ya está ahí
+  if (!dur) { ponerCamara(pose); viaje = null; return; } viaje = { t0: performance.now(), dur, p0: camara.position.clone(), p1: pose.p, q0: controles.target.clone(), q1: pose.t }; }
 function irA(n, inmediato = false) {
   ajustar(); orbitado = false; vistaNormal = n;
   document.querySelectorAll("#vistas button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === n)));
@@ -187,7 +197,7 @@ function ajustar() {
 // ---------------------------------------------------------------- la mesa: modelos y piezas hechas aquí
 const partes = {}, tocables = [], realces = {}, BASE = {}, raices = {};
 let FICHAS = [], fichaActual = null, MQ = null;
-let LA = null, LP = null, LB = null, LC = null, LPR = null, chorro = null, gota = null, mesaMalla = null;
+let LA = null, LP = null, LB = null, LC = null, LPR = null, chorro = null, chorro2 = null, gota = null, mesaMalla = null;
 const pz = {};                                       // piezas de la página (frascos, papel, piseta…)
 function controlDeNombre(n) {
   if (!n) return null;
@@ -255,12 +265,15 @@ function hacerPiezas() {
     g.add(cuerpo, fondo, dentro, cuello, t, e);
     g.position.copy(LUGAR[`frasco_${id}`]); escena.add(g); pz[`frasco_${id}`] = g;
   }
-  const acero = mat("cuchara_acero", "C3C4C8", "metal");
+  const acero = mat("cuchara_acero", "C9CBD1");      // mate: con el material de metal, tan delgada, se veía negra
   pz.cuchara = new THREE.Group(); pz.cuchara.name = "cuchara";
-  const mango = malla(new THREE.BoxGeometry(0.075, 0.0015, 0.006), acero); mango.position.x = 0.045;
-  const pala = malla(new THREE.SphereGeometry(0.008, 12, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), acero);
-  pz.cucharada = malla(new THREE.SphereGeometry(0.0062, 10, 6), cont.sal); pz.cucharada.position.y = -0.002; pz.cucharada.scale.y = 0.5;
-  pz.cuchara.add(mango, pala, pz.cucharada); pz.cuchara.visible = false; escena.add(pz.cuchara);
+  const mango = malla(new THREE.BoxGeometry(0.085, 0.002, 0.007), acero); mango.position.x = 0.052;
+  const pala = malla(new THREE.SphereGeometry(0.011, 14, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), acero); pala.material.side = THREE.DoubleSide;
+  pz.cucharada = malla(new THREE.SphereGeometry(0.009, 10, 6), cont.sal); pz.cucharada.position.y = -0.002; pz.cucharada.scale.y = 0.5;
+  pz.cuchara.add(mango, pala, pz.cucharada); pz.cuchara.visible = false; pz.cuchara.rotation.order = "YXZ"; escena.add(pz.cuchara);
+  pz.cuchara.traverse((o) => { o.raycast = () => {}; });
+  pz.granos = [];                                      // lo que cae de la cuchara al papel
+  for (let i = 0; i < 6; i++) { const b = malla(new THREE.SphereGeometry(0.0012, 6, 4), cont.sal); b.visible = false; b.raycast = () => {}; escena.add(b); pz.granos.push(b); }
   // papel para pesar sobre el platillo y su montoncito
   pz.papel_pesar = new THREE.Group(); pz.papel_pesar.name = "papel_pesar";
   const hoja = malla(new THREE.BoxGeometry(0.075, 0.0006, 0.075), mat("papel_pesar_m", "F7F5EE"), "papel_pesar_hoja");
@@ -277,6 +290,7 @@ function hacerPiezas() {
   const boq = malla(new THREE.TubeGeometry(curva, 16, 0.0028, 8), plast, "piseta_boquilla");
   const et = malla(new THREE.CylinderGeometry(0.0313, 0.0313, 0.03, 24, 1, true, -0.8, 1.6), mat("piseta_etiqueta", "8CC4EC")); et.position.y = 0.05;
   pz.piseta.add(bot, hombro, tapaP, boq, et); pz.piseta.position.copy(LUGAR.piseta); escena.add(pz.piseta);
+  pz.pisetaCuerpo = bot;
   pz.boquilla = V3(-0.045, 0.165, 0);
   // papel filtro: plano, a la mitad, en cuatro y abierto en cono
   const matPapel = mat("papel_filtro_m", "F4F1EA");
@@ -324,7 +338,7 @@ function hacerPiezas() {
   // la mesa
   mesaMalla = malla(new THREE.BoxGeometry(1.32, 0.002, 0.64), mat("mesa_m", "C9CFD8"));
   mesaMalla.position.set(0.02, -0.0011, -0.025); escena.add(mesaMalla);
-  for (const g of Object.values(pz)) if (g?.isObject3D && g.name) partes[g.name] = g;
+  for (const g of Object.values(pz)) if (g?.isObject3D && g.name && !Array.isArray(g)) partes[g.name] = g;
 }
 
 function prepararModelos(gs) {
@@ -394,12 +408,14 @@ function prepararModelos(gs) {
   LP = crearLiquido(partes.embudo_liquido, { contenido: cP });
   LC = crearLiquido(partes.capsula_liquido, { contenido: cC });
   for (const n of ["vasoA_arena", "vasoB_arena"]) sedimentoAlFrente(partes[n]);
-  chorro = crearChorro(escena);
+  PROB = { alto: LPR.bocaY, r: Math.max(0.008, LPR.radio) };     // la boca de la probeta (para llevar la piseta y para inclinarla)
+  chorro = crearChorro(escena); chorro2 = crearChorro(escena);
   gota = crearGota(partes.embudo_gota, { hasta: -0.05, ritmo: () => (cP && cP.volumen > RETIENE_ML * (cP.solidos.arena ? 1 : 0) + 0.25 ? limitar(0.9 - cP.volumen * 0.02, 0.12, 0.9) : null), alLlegar: () => sonar.gota?.(0.7) });
   pz.matCostra = partes.capsula_sal.children[0]?.material || partes.capsula_sal.material;
   MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => !E.conocer && !REC.activo });
   for (const n of ["mechero_flama_azul", "mechero_flama_cono", "mechero_flama_amarilla"]) partes[n].visible = false;
   colocarTodo();
+  prepararGestos();
 }
 
 // ---------------------------------------------------------------- dónde va cada cosa (cada cuadro)
@@ -409,7 +425,24 @@ function tipEmbudo() { return V3(LUGAR.soporte.x, E.altura_anillo - EMBUDO_ANILL
 // agitador de guía: de la orilla del papel (punta) hacia arriba, a la derecha; el pico del vaso se apoya en él
 const DIR_GUIA = V3(0.45, 1, 0).normalize();
 function puntaGuia() { const t = tipEmbudo(); return V3(t.x + 0.011, t.y + 0.095, 0.004); }
-let poseA = { k: 0, giro: 0 }, poseB = { k: 0, giro: 0 }, poseProbeta = { k: 0 }, arrastre = null, papelVuela = null;
+// lo que la mano lleva e inclina: k = avance de su lugar al sitio (0…1), giro = inclinación (rad), u = cuánto se inclina o aprieta (0…1)
+let poseA = { k: 0, giro: 0 }, poseB = { k: 0, giro: 0 }, poseProbeta = { k: 0, giro: 0 }, poseCuchara = { k: 0, u: 0, g: 0, cual: null }, posePiseta = { k: 0, u: 0 };
+let arrastre = null, papelVuela = null, AUTO = null, PROB = { alto: 0.22, r: 0.013 };
+const casaB = () => V3(LUGAR.soporte.x + 0.033, SOPORTE_BASE, 0);
+const PICO_A = V3(-0.0449, 0.0895, 0), PICO_B = V3(0.0449, 0.0895, 0);
+function sitioA(giro = 0) { const pg = puntaGuia().addScaledVector(DIR_GUIA, 0.1).add(V3(0.004, 0, 0)); return pg.sub(PICO_A.clone().applyAxisAngle(V3(0, 0, 1), giro)); }
+function sitioB(giro = 0) { const cp = partes.capsula_cuerpo.getWorldPosition(V3()); return V3(cp.x - 0.012, cp.y + 0.05, cp.z).sub(PICO_B.clone().applyAxisAngle(V3(0, 0, 1), -giro)); }
+// la probeta sube junto al vaso de la mezcla y, al inclinarse, su boca queda sobre él
+function sitioProbeta(giro = 0) {
+  const c = LUGAR.vasoA, base0 = V3(c.x + 0.075, 0.1, c.z), labio = V3(-PROB.r, PROB.alto, 0);
+  const de = base0.clone().add(labio), a = V3(c.x + 0.012, 0.108, c.z);
+  const meta = de.lerp(a, suave(limitar(giro / GIRO_PROBETA[0], 0, 1)));
+  return meta.sub(labio.applyAxisAngle(V3(0, 0, 1), giro));
+}
+const bocaProbeta = () => V3(LUGAR.probeta.x, PROB.alto, LUGAR.probeta.z);
+function sitioPiseta() { const b = bocaProbeta(); return V3(b.x - pz.boquilla.x, b.y + 0.012 - pz.boquilla.y, b.z); }
+function sitioCuchara() { const c = centroPlatillo(); return V3(c.x, c.y + 0.026, c.z + 0.004); }
+const POSES = () => ({ A: poseA, B: poseB, probeta: poseProbeta, cuchara: poseCuchara, piseta: posePiseta });
 function colocarTodo(dt = 0) {
   // balanza: brazo, platillo y pesas
   const a = THREE.MathUtils.degToRad(E.ang);
@@ -445,30 +478,50 @@ function colocarTodo(dt = 0) {
   const ar = cP?.solidos.arena || 0;
   solidoVisible(partes.embudo_residuo, E.papel_en_embudo && E.papel_filtro === "embudo" ? Math.cbrt(ar / 10) : 0, "uniforme");
   // vaso de la mezcla: en su lugar o vertiendo (gira alrededor de su pico, apoyado en el agitador de guía)
-  const casaA = LUGAR.vasoA, picoL = V3(-0.0449, 0.0895, 0);
+  const casaA = LUGAR.vasoA;
   if (poseA.k > 0) {
-    const pg = puntaGuia().addScaledVector(DIR_GUIA, 0.1).add(V3(0.004, 0, 0));
-    const q = new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), poseA.giro);
-    const pos = pg.clone().sub(picoL.clone().applyQuaternion(q));
-    raices.vasoA.position.lerpVectors(casaA, pos, suave(poseA.k)); raices.vasoA.quaternion.slerpQuaternions(new THREE.Quaternion(), q, suave(poseA.k));
+    const q = new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), poseA.giro), kk = suave(poseA.k);
+    raices.vasoA.position.lerpVectors(casaA, sitioA(poseA.giro), kk); raices.vasoA.position.y += Math.sin(kk * Math.PI) * 0.02;
+    raices.vasoA.quaternion.slerpQuaternions(new THREE.Quaternion(), q, kk);
   } else { raices.vasoA.position.copy(casaA); raices.vasoA.quaternion.identity(); }
   // vaso del filtrado: bajo el embudo o vertiendo en la cápsula
-  const casaB = V3(LUGAR.soporte.x + 0.033, SOPORTE_BASE, 0), qB0 = new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), Math.PI);
+  const qB0 = new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), Math.PI);
   if (poseB.k > 0) {
-    const cp = partes.capsula_cuerpo.getWorldPosition(V3()), picoB = V3(0.0449, 0.0895, 0);
     const q = new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), -poseB.giro);
-    const meta = V3(cp.x - 0.012, cp.y + 0.05, cp.z).sub(picoB.clone().applyQuaternion(q));
     const kk = suave(poseB.k), arco = Math.sin(kk * Math.PI) * 0.09;
-    raices.vasoB.position.lerpVectors(casaB, meta, kk); raices.vasoB.position.y += arco;
+    raices.vasoB.position.lerpVectors(casaB(), sitioB(poseB.giro), kk); raices.vasoB.position.y += arco;
     raices.vasoB.quaternion.slerpQuaternions(qB0, q, kk);
-  } else { raices.vasoB.position.copy(casaB); raices.vasoB.quaternion.copy(qB0); }
-  // probeta: en su lugar o vertiendo en el vaso de la mezcla
+  } else { raices.vasoB.position.copy(casaB()); raices.vasoB.quaternion.copy(qB0); }
+  // probeta: en su lugar, o junto al vaso de la mezcla e inclinada sobre él
   if (poseProbeta.k > 0) {
-    const kk = suave(Math.min(1, poseProbeta.k * 1.6)), g = suave(limitar(poseProbeta.k * 1.6 - 0.6, 0, 1)) * 2.0;
-    const meta = V3(casaA.x + 0.07, 0.11, casaA.z);
-    raices.probeta.position.lerpVectors(LUGAR.probeta, meta, kk);
-    raices.probeta.quaternion.setFromAxisAngle(V3(0, 0, 1), g);
+    const kk = suave(poseProbeta.k);
+    raices.probeta.position.lerpVectors(LUGAR.probeta, sitioProbeta(poseProbeta.giro), kk); raices.probeta.position.y += Math.sin(kk * Math.PI) * 0.03;
+    raices.probeta.quaternion.setFromAxisAngle(V3(0, 0, 1), poseProbeta.giro);
   } else { raices.probeta.position.copy(LUGAR.probeta); raices.probeta.quaternion.identity(); }
+  // la cuchara: del frasco al papel del platillo; girarla sobre su mango la vacía
+  const cu = pz.cuchara;
+  cu.visible = poseCuchara.k > 0 && !!poseCuchara.cual;
+  if (cu.visible) {
+    const de = pz[`frasco_${poseCuchara.cual}`].position, a = sitioCuchara(), kk = suave(poseCuchara.k);
+    cu.position.set(de.x + (a.x - de.x) * kk, 0.095 + (a.y - 0.095) * kk + Math.sin(kk * Math.PI) * 0.03, de.z + (a.z - de.z) * kk);
+    cu.rotation.set(poseCuchara.u * 1.5, -0.55, 0);
+    const fr = Math.cbrt(Math.max(0, poseCuchara.g) / CUCHARADA_G);
+    pz.cucharada.visible = poseCuchara.g > 0.02; pz.cucharada.scale.set(fr, 0.5 * fr, fr);
+    pz.cucharada.material = poseCuchara.cual === "arena" ? pz.matArena : pz.matSal;
+  }
+  const cae = cu.visible && (E.echando === "sal" || E.echando === "arena"), tg = performance.now() / 260;
+  pz.granos.forEach((b, i) => {
+    b.visible = cae; if (!cae) return;
+    const k2 = (tg + i / pz.granos.length) % 1;
+    b.material = pz.cucharada.material;
+    b.position.set(cu.position.x + Math.sin(i * 2.4) * 0.003, cu.position.y - 0.004 - k2 * (cu.position.y - c.y - 0.004), cu.position.z + 0.006 + Math.cos(i * 1.9) * 0.003);
+  });
+  // la piseta: en su lugar o con la punta sobre la boca de la probeta; apretada se aplasta
+  if (posePiseta.k > 0) {
+    const kk = suave(posePiseta.k);
+    pz.piseta.position.lerpVectors(LUGAR.piseta, sitioPiseta(), kk); pz.piseta.position.y += Math.sin(kk * Math.PI) * 0.02;
+  } else pz.piseta.position.copy(LUGAR.piseta);
+  pz.pisetaCuerpo.scale.set(1, 1, 1 - 0.28 * posePiseta.u);
   // agitador: dentro del vaso (inclinado) o de guía
   const ag = raices.agitador;
   if (E.agitador === "guia" && E.papel_en_embudo) {
@@ -494,10 +547,11 @@ function colocarTodo(dt = 0) {
   else tela.position.set(LUGAR.tela.x - LUGAR.tripie.x, 0.0011, LUGAR.tela.z - LUGAR.tripie.z);
   // pinzas: en la mesa, siguiendo al dedo o tomando la cápsula del borde
   const pin = raices.pinzas;
-  if (E.pinzas === "en_capsula") {
-    const cp = cap.position, dir = V3(1, 0, 0.6).normalize();
-    pin.position.set(cp.x + dir.x * (0.04 + 0.085), cp.y + 0.032, cp.z + dir.z * (0.04 + 0.085));
-    pin.rotation.set(0, Math.atan2(dir.z, -dir.x) + Math.PI, -0.12);
+  if (E.pinzas === "en_capsula" || E.pinzas === "junto") {
+    // junto: abiertas, con las puntas a un lado del borde; en_capsula: cerradas sobre él
+    const cp = cap.position, dir = V3(1, 0, 0.6).normalize(), lejos = E.pinzas === "junto" ? 0.014 : 0;
+    pin.position.set(cp.x + dir.x * (0.04 + 0.085 + lejos), cp.y + 0.032 + lejos * 0.4, cp.z + dir.z * (0.04 + 0.085 + lejos));
+    pin.rotation.set(0, Math.atan2(dir.z, -dir.x) + Math.PI, E.pinzas === "junto" ? -0.04 : -0.12);
   } else if (arrastre?.control === "pinzas" && arrastre.punto) { pin.position.copy(arrastre.punto).add(V3(0.085, 0, 0)); pin.rotation.set(0, Math.PI, 0); }
   else { pin.position.copy(LUGAR.pinzas); pin.rotation.set(0, Math.PI, 0); }
   // contenidos
@@ -546,13 +600,13 @@ function empezarEchar(cual) {
   if (E.en_platillo !== "nada" && E.en_platillo !== papel) { aviso("Primero vacía en el vaso lo que ya pesaste."); return false; }
   if (cual === "sal" && E.sal_inicial_g > 0 || cual === "arena" && E.arena_inicial_g > 0) { aviso(`La ${cual} ya está en el vaso.`); return false; }
   if (E.en_platillo === "nada") { E.en_platillo = papel; E.papel_g = 0; }
-  E.echando = cual; tocoAlgo(); return true;
+  tocoAlgo(); return true;
 }
 function tocarPapelPesar() {
   if (E.en_platillo !== "papel_sal" && E.en_platillo !== "papel_arena") return;
   const cual = E.en_platillo === "papel_sal" ? "sal" : "arena";
-  if (E.papel_g > 10.1) { E.papel_g = Math.max(0, E.papel_g - 0.15); suena("polvo", { gan: 0.5, tono: 1.25 }); aviso(`Regresaste una pizca de ${cual} al frasco.`, 2200); tocoAlgo(); return; }
-  if (E.papel_g < 9.9) { aviso(`Todavía no llega a 10 g: el fiel sigue abajo. Echa más ${cual}.`, 3200); return; }
+  if (E.papel_g > 10.1) { E.papel_g = Math.max(0, E.papel_g - (E.papel_g > 10.6 ? 0.5 : 0.15)); suena("polvo", { gan: 0.5, tono: 1.25 }); aviso(`Regresaste una pizca de ${cual} al frasco.`, 2200); tocoAlgo(); return; }
+  if (E.papel_g < 9.9) { aviso(`Todavía no llega a 10 g: el fiel sigue abajo. Trae otra cucharada de ${cual}.`, 3200); return; }
   // al vaso de la mezcla (vuela el papel y se vacía)
   const g = +E.papel_g.toFixed(2);
   papelVuela = { t0: performance.now(), cual, g };
@@ -561,12 +615,18 @@ function tocarPapelPesar() {
   sesion?.anotar("pesadas", { que: cual, g });
   E.en_platillo = "nada"; E.papel_g = 0; E.fiel_quieto = false; suena("polvo", { tono: 0.85 }); tocoAlgo();
 }
+// un toque a la probeta: si se pasó de 50, tira un poco; para vaciarla en el vaso se lleva y se inclina
 function tocarProbeta() {
   if (poseProbeta.k > 0) return;
-  if (E.agua_mL > 0) { aviso("El agua ya está en el vaso."); return; }
-  if (E.agua_probeta > 50.5) { E.agua_probeta = Math.max(0, E.agua_probeta - 1); sonar.gota?.(0.3); aviso("Tiraste un poco a la tarja.", 1800); tocoAlgo(); return; }
-  if (E.agua_probeta < 49.5) { aviso("Todavía no llega a 50 mL: llénala con la piseta."); return; }
-  poseProbeta = { k: 0.0001, sube: true, t0: performance.now() }; sonar.servir?.(); tocoAlgo();
+  if (E.agua_mL > 0 && E.agua_probeta < 0.5) { aviso("El agua ya está en el vaso."); return; }
+  if (E.agua_mL === 0 && E.agua_probeta > 50.5) { E.agua_probeta = Math.max(0, E.agua_probeta - 1); sonar.gota?.(0.3); aviso("Tiraste un poco a la tarja.", 1800); tocoAlgo(); return; }
+  if (puedeProbeta()) aviso("Arrastra la probeta hasta el vaso de la mezcla y, ahí, desliza el dedo de lado para inclinarla.", 3600);
+}
+function puedeProbeta() {
+  if (E.agua_probeta < 0.5) { aviso(E.agua_mL > 0 ? "El agua ya está en el vaso." : "La probeta está vacía: llénala con la piseta."); return false; }
+  if (E.agua_mL === 0 && E.agua_probeta < 49.5) { aviso("Todavía no llega a 50 mL: llénala con la piseta."); return false; }
+  if (E.agua_mL === 0 && E.agua_probeta > 50.5) { aviso("Te pasaste de 50 mL: toca la probeta para tirar un poco a la tarja."); return false; }
+  return true;
 }
 function tocarAgitador() {
   if (E.agitador === "guia") { E.agitador = "vaso"; tocoAlgo(); return; }
@@ -585,24 +645,24 @@ function tocarEmbudo() {
   E.papel_en_embudo = true; E.papel_filtro = "embudo"; suena("papel", { gan: 0.6, tono: 1.3 }); tocoAlgo();
 }
 function tocarPiseta() {
-  if (!E.papel_en_embudo) { aviso("Mantén el dedo sobre la piseta para llenar la probeta."); return; }
+  if (!E.papel_en_embudo) { aviso("Arrastra la piseta hasta la probeta y, ahí, desliza el dedo hacia abajo para apretarla.", 3600); return; }
   if (!E.papel_mojado) { E.papel_mojado = true; cP.agregar("agua", 2); sonar.gota?.(0.6); tocoAlgo(); return; }
   cP.agregar("agua", 5); sonar.gota?.(0.5); aviso("Enjuagaste el papel con 5 mL de agua: también baja al vaso de abajo.", 2600); tocoAlgo();
 }
 function empezarPiseta() {
   if (E.papel_en_embudo) return false;
   if (E.agua_mL > 0) { aviso("El agua ya está en el vaso de la mezcla."); return false; }
-  E.echando = "agua"; tocoAlgo(); return true;
+  tocoAlgo(); return true;
 }
 function empezarVerterA() {
   if (cA.volumen < 0.5) { aviso("El vaso de la mezcla ya está vacío."); return false; }
   if (!E.papel_en_embudo) { aviso("Primero arma el filtro: el papel en cono, en el embudo."); return false; }
-  E.vertiendo = "A"; tocoAlgo(); return true;
+  tocoAlgo(); return true;
 }
 function empezarVerterB() {
   if (cB.volumen < 0.5) { aviso("Todavía no hay filtrado en el vaso de abajo."); return false; }
   if (E.capsula !== "tripie") { aviso("Primero pon la cápsula sobre la tela del tripié."); return false; }
-  E.vertiendo = "B"; tocoAlgo(); return true;
+  tocoAlgo(); return true;
 }
 function tocarTela() {
   if (E.tela === "tripie") return;
@@ -611,6 +671,7 @@ function tocarTela() {
 }
 function tocarCapsula() {
   if (E.capsula === "rota" || E.pinzas === "en_capsula") return;
+  if (E.pinzas === "junto") { aviso("Las pinzas ya están en el borde: pon dos dedos sobre la cápsula y ciérralos para apretarlas.", 3600); return; }
   if ((cC?.temperatura ?? 20) > 45) { romperCapsula("e_mano"); return; }
   if (E.capsula === "azulejo" || E.capsula === "mesa") {
     if (E.en_platillo !== "nada") { aviso("El platillo está ocupado: vacía primero el papel."); return; }
@@ -674,7 +735,8 @@ function empezarDe(arr) {
   Object.assign(E, { ...MECHERO0, ...INICIAL, conocer: E.conocer }, a);
   for (const k of Object.keys(pulsos)) clearTimeout(pulsos[k]);
   nuevosContenidos();
-  poseA = { k: 0, giro: 0 }; poseB = { k: 0, giro: 0 }; poseProbeta = { k: 0 }; arrastre = null; papelVuela = null; tQuieto = 0;
+  poseA = { k: 0, giro: 0 }; poseB = { k: 0, giro: 0 }; poseProbeta = { k: 0, giro: 0 }; poseCuchara = { k: 0, u: 0, g: 0, cual: null }; posePiseta = { k: 0, u: 0 };
+  arrastre = null; papelVuela = null; tQuieto = 0; AUTO = null; soltarGestos();
   if (mezcla_lista) {                                // reto: la mezcla ya está hecha y disuelta
     Object.assign(E, { sal_inicial_g: 10, arena_inicial_g: 10, agua_mL: 50, mezcla_ok: true });
     cA.agregar("agua", 50); cA.disuelto.sal = 10; cA.solidos.arena = 10;
@@ -731,11 +793,11 @@ function abrirResumen(v = true) {
 
 // ---------------------------------------------------------------- la cámara va a la pieza del paso (estándar §3)
 const VISTA_PASO = {
-  pesa10: "brazos", sal: "frascos", vaciar_sal: "frascos", arena: "frascos", vaciar_arena: "frascos", agua: "probeta", vaciar_agua: "probeta",
+  pesa10: "brazos", sal: "frascos", vaciar_sal: "frascos", arena: "frascos", vaciar_arena: "frascos", agua: "probeta", vaciar_agua: "agua_vaso",
   agitar: "vaso", clasificar: "vaso", doblar: "papel", asentar: "embudo", mojar: "filtro", anillo: "soporte", guia: "verter", verter: "verter",
   esperar: "soporte", revisar: "soporte", pesa_cero: "brazos", capsula_platillo: "azulejo", pesa100: "brazos", pesa10b: "brazos", masa1: "brazos",
   tela: "tela", capsula_tripie: "balanza", pasar: "evaporar", cerillo: "mechero", boca: "mechero", gas: "llave", azul: "collarin", hervir: "capsula",
-  bajar: "llave", apagar: "llave", secar: "capsula", pinzas: "pinzas", azulejo: "llevar", enfriar: "azulejo", capsula_platillo2: "azulejo",
+  bajar: "llave", apagar: "llave", secar: "capsula", pinzas: "pinzas", apretar: "llevar", azulejo: "llevar", enfriar: "azulejo", capsula_platillo2: "azulejo",
   pesa100c: "brazos", pesa10c: "brazos", masa2: "brazos", tirar: "residuos",
 };
 let encuadreDe = "";
@@ -840,37 +902,165 @@ function bordeCapsula() {           // el punto del borde de la cápsula más ce
   const c = raices.capsula.position; return V3(c.x + 0.034, c.y + 0.03, c.z + 0.02);
 }
 let gesto = null, ULTIMO = null;          // ULTIMO: el último gesto soltado (para las pruebas)
+// ---- gestos reales (kit/gestos.js): cada acción con el movimiento de la mano
+//  inclinar: la cuchara (del frasco al papel), la piseta (a la probeta; se aprieta hacia abajo), la probeta y los dos vasos
+//  giro: la llave del gas (en el plano de la mesa) y el collarín · raspar: el cerillo · pellizcar: las pinzas · fino: la probeta
+let GI = null, GIROS = null, RASPA = null, PELL = null, FINO = null, CAMINOS = {}, SENTIDOS = {}, agarre0 = null, llevaPell = false;
+const QUIERE = { frasco_sal: "cuchara", frasco_arena: "cuchara", piseta: "piseta", probeta: "probeta", vaso_mezcla: "A", vaso_filtrado: "B" };
+const centroCapsula = () => raices.capsula.position.clone().setY(raices.capsula.position.y + 0.02);
+function prepararGestos() {
+  const arriba = (v, y) => aPantalla(v.clone().add(V3(0, y, 0)));
+  const lado = (p, dx) => Math.sign(aPantalla(p.clone().add(V3(dx, 0, 0))).x - aPantalla(p).x) || Math.sign(dx);
+  CAMINOS = {
+    cuchara: () => ({ de: arriba(pz[`frasco_${poseCuchara.cual || "sal"}`].position, 0.095), a: aPantalla(sitioCuchara()) }),
+    piseta: () => ({ de: arriba(LUGAR.piseta, 0.06), a: arriba(sitioPiseta(), 0.06) }),
+    probeta: () => ({ de: arriba(LUGAR.probeta, 0.1), a: arriba(sitioProbeta(), 0.1) }),
+    A: () => ({ de: arriba(LUGAR.vasoA, 0.045), a: arriba(sitioA(), 0.045) }),
+    B: () => ({ de: arriba(casaB(), 0.045), a: arriba(sitioB(), 0.045) }),
+  };
+  SENTIDOS = { probeta: () => lado(sitioProbeta(), -0.05), A: () => lado(sitioA(), -0.05), B: () => lado(sitioB(), 0.05) };
+  GI = {
+    cuchara: crearInclinar({ camino: CAMINOS.cuchara, recorrido: 90, sentido: 0, umbral: 0.25, golpe: 5,
+      alLlegar: () => suena("polvo", { gan: 0.3, tono: 1.3 }), alGolpe: () => { poseCuchara.golpe = true; } }),
+    piseta: crearInclinar({ camino: CAMINOS.piseta, recorrido: 90, eje: "y", sentido: 1, umbral: 0.15, golpe: 6,
+      alLlegar: () => sonar.vidrio?.(), alGolpe: () => { posePiseta.golpe = true; } }),
+    probeta: crearInclinar({ camino: CAMINOS.probeta, recorrido: 120, sentido: SENTIDOS.probeta, umbral: 0.3, golpe: 4.5,
+      alLlegar: () => sonar.vidrio?.(), alGolpe: () => { poseProbeta.golpe = true; } }),
+    A: crearInclinar({ camino: CAMINOS.A, recorrido: 120, sentido: SENTIDOS.A, umbral: 0.3, golpe: 4.5,
+      alLlegar: () => { poseA.a0 = anguloDeVertido("A"); sonar.vidrio?.(); }, alGolpe: () => { poseA.golpe = 0.5; } }),
+    B: crearInclinar({ camino: CAMINOS.B, recorrido: 120, sentido: SENTIDOS.B, umbral: 0.3, golpe: 4.5,
+      alLlegar: () => { poseB.a0 = anguloDeVertido("B"); sonar.vidrio?.(); }, alGolpe: () => { poseB.golpe = 0.5; } }),
+  };
+  // la llave del gas: el dedo da vuelta alrededor de su eje, medido en el plano de la mesa (vale desde cualquier vista)
+  const angLlave = (ev) => {
+    const piv = partes.mechero_llave_palanca.getWorldPosition(V3()), c = aPantalla(piv);
+    if (Math.hypot(ev.clientX - c.x, ev.clientY - c.y) < 12) return null;
+    const p = puntoEnPlano(ev, piv.y); return p ? Math.atan2(p.z - piv.z, p.x - piv.x) * 180 / Math.PI : null;
+  };
+  GIROS = {
+    gas: crearGiro({ angulo: angLlave, min: 0, max: 90, valor: () => MQ.Q.llave, poner: (v) => MQ.ponerLlave(v), muesca: 15 }),
+    // el collarín: media vuelta del dedo alrededor del tubo lo abre del todo (visto de frente, hacia la derecha abre)
+    aire: crearGiro({ centro: () => aPantalla(partes.mechero_collarin.getWorldPosition(V3())), min: 0, max: 90, ganancia: 0.5, sentido: -1,
+      valor: () => MQ.Q.collarin, poner: (v) => MQ.ponerAire(v), muesca: 15 }),
+  };
+  RASPA = crearRaspar({ vMin: 0.55, largo: 26,
+    alRaspar: () => { MQ.encenderCerillo(); tocoAlgo(); },
+    alFallar: (motivo) => {
+      if (E.cerillo !== "guardado" || E.encendido) return;
+      if (motivo === "lento") { suena("papel", { gan: 0.35, tono: 1.6 }); aviso("Muy despacio: así no prende. Raspa el cerillo de un jalón rápido.", 3200); }
+      else aviso("Raspa el cerillo: desliza el dedo rápido sobre la caja.", 3200);
+    } });
+  PELL = crearPellizco({ flojo: 0.25, firme: 0.7, resbala: 70,
+    alAgarrar: (nivel) => {
+      E.pinzas = "en_capsula"; E.agarre_flojo = nivel === "flojo"; agarre0 = { ...PELL.centro }; llevaPell = false; sonar.pinza?.();
+      if (nivel === "flojo") aviso("Agarre flojo: cierra más los dedos antes de moverla.", 2600);
+      tocoAlgo();
+    },
+    alCambiar: (nivel) => { E.agarre_flojo = nivel === "flojo"; if (nivel === "firme") { sonar.pinza?.(); limpiarAvisos(); } tocoAlgo(); },
+    alMover: (c) => {
+      if (!llevaPell && Math.hypot(c.x - agarre0.x, c.y - agarre0.y) < 12) return;      // apretar no la mueve: hay que llevarla
+      llevaPell = true;
+      const p = puntoEnPlano({ clientX: c.x, clientY: c.y }, 0.08);
+      if (p) { arrastre = { control: "capsula", punto: p }; E.capsula = "pinzas"; }
+      tocoAlgo();
+    },
+    alResbalar: () => romperCapsula("e_flojo"),
+    alSoltar: (nivel, c) => dejarCapsula({ clientX: c.x, clientY: c.y }, true),
+  });
+  FINO = crearFino({ contenedor: $("escena"), marcas: [50], radio: 6, factor: 0.12, menor: 1, mayor: 10, unidad: "mL", vertical: true,
+    valor: () => E.agua_probeta, etiqueta: "Lupa de la probeta" });
+}
+function soltarGestos() {
+  for (const I of Object.values(GI || {})) I.soltar();
+  for (const G of Object.values(GIROS || {})) G.soltar();
+  if (RASPA) RASPA.activo = false;
+  PELL?.cancelar();
+}
+// ¿se puede tomar para llevar e inclinar? (avisa por qué no)
+function puedeMano(m, c) {
+  if (m === "cuchara") return empezarEchar(c.slice(7));
+  if (m === "piseta") return empezarPiseta();
+  if (m === "probeta") return puedeProbeta();
+  return m === "A" ? empezarVerterA() : empezarVerterB();
+}
+function tomarMano(m, ev, c) {
+  const pose = POSES()[m], I = GI[m], enSitio = pose.k >= 0.999;
+  if (m === "cuchara") { const cual = c.slice(7); if (!(pose.k > 0 && pose.cual === cual)) Object.assign(pose, { cual, g: CUCHARADA_G, k: 0, u: 0 }); pose.golpe = false; }
+  I.poner(enSitio ? 1 : pose.k, 0);
+  I.tomar(ev, { enSitio });
+  gesto.inclina = m;
+  if (enSitio && (m === "A" || m === "B")) pose.a0 = anguloDeVertido(m);
+}
+// desde qué inclinación empieza a salir (depende de cuánto le queda): ahí cae el umbral del gesto
+function anguloDeVertido(cual) {
+  const pose = cual === "A" ? poseA : poseB, Lq = cual === "A" ? LA : LB, g0 = pose.giro, k0 = pose.k;
+  let lo = 0, hi = GIRO_MAX;
+  pose.k = 1;
+  for (let i = 0; i < 9; i++) { pose.giro = (lo + hi) / 2; colocarTodo(); if (Lq.exceso() > 0.01) hi = pose.giro; else lo = pose.giro; }
+  pose.giro = g0; pose.k = k0; colocarTodo();
+  return Math.max(0.2, lo - 0.03);
+}
+const anguloDe = (pose, u) => { const a0 = pose.a0 ?? 1.2; return u <= 0.3 ? a0 * u / 0.3 : a0 + (GIRO_MAX - a0) * (u - 0.3) / 0.7; };
+// dónde queda la cápsula al abrir las pinzas (o al soltarla con el botón alternativo)
+function dejarCapsula(ev, pellizco = false) {
+  const p = arrastre?.punto; arrastre = null;
+  if (E.capsula === "rota") return;
+  if (!p) { if (E.capsula === "pinzas") E.capsula = "tripie"; if (pellizco) E.pinzas = "junto"; tocoAlgo(); return; }
+  if (cercaDe(ev, V3(LUGAR.azulejo.x, 0.01, LUGAR.azulejo.z), 70)) { E.capsula = "azulejo"; E.pinzas = "mesa"; sonar.vidrio?.(); }
+  else if (cercaDe(ev, centroPlatillo(), 70) && E.en_platillo === "nada") { E.capsula = "platillo"; E.en_platillo = "la_capsula"; E.pinzas = "mesa"; E.fiel_quieto = false; sonar.vidrio?.(); }
+  else if (cercaDe(ev, V3(LUGAR.tripie.x, TELA_Y, LUGAR.tripie.z), 60) && E.tela === "tripie") { E.capsula = "tripie"; E.pinzas = "mesa"; }
+  else { E.capsula = "tripie"; if (pellizco) E.pinzas = "junto"; aviso("Suéltala sobre el azulejo blanco: ahí se enfría.", 2600); }
+  E.agarre_flojo = false;
+  tocoAlgo();
+}
 function conectarToques() {
   const el = renderer.domElement;
   // dedo sostenido (echar sal, la piseta, verter): que el celular no abra su menú ni seleccione texto a medio gesto
   el.addEventListener("contextmenu", (ev) => ev.preventDefault());
   el.addEventListener("pointerdown", (ev) => {
     // un gesto que se quedó sin su «pointerup» (el navegador lo perdió) no debe bloquear los toques: se olvida tras 1.5 s quieto
-    if (gesto && ev.pointerId !== gesto.id && performance.now() - (gesto.tUlt || gesto.t0 || 0) > 1500) { if (gesto.mech) MQ.soltar(); gesto = null; arrastre = null; E.echando = false; E.vertiendo = false; controles.enabled = true; }
+    // el segundo dedo del pellizco: las pinzas ya están en el borde y el primer dedo cayó en la cápsula
+    if (gesto?.pell && !gesto.dos && ev.pointerId !== gesto.id && cercaDe(ev, centroCapsula(), 170)) {
+      if (PELL.dedo(ev)) { gesto.dos = true; gesto.tUlt = performance.now(); try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ } tocoAlgo(); }
+      return;
+    }
+    if (gesto && ev.pointerId !== gesto.id && performance.now() - (gesto.tUlt || gesto.t0 || 0) > 1500) { if (gesto.mech) MQ.soltar(); soltarGestos(); gesto = null; arrastre = null; controles.enabled = true; }
     if (gesto) return;
     tocoAlgo();
-    const h = E.conocer || !sinNada() ? null : bajoElDedo(ev);
+    let h = E.conocer || !sinNada() ? null : bajoElDedo(ev);
+    // con las pinzas en el borde, toda la zona de la cápsula es para pellizcar (ahí caen los dos dedos)
+    if (!E.conocer && sinNada() && E.pinzas === "junto" && !(h && ["gas", "aire", "cerillo"].includes(h.control)) && cercaDe(ev, centroCapsula(), 80)) h = { control: "capsula", nombre: "capsula_cuerpo", punto: centroCapsula() };
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, t0: performance.now() }; return; }
     gesto = { ...h, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, movio: false, t0: performance.now(), largo: 0, lx: ev.clientX, ly: ev.clientY };
     const c = h.control;
     if (PESAS[c]) { gesto.eje = ejeDePesa(c); gesto.val = E[PESAS[c].v]; E.agarrado = c; }
-    if (c === "frasco_sal" || c === "frasco_arena") gesto.sost = empezarEchar(c.slice(7));
-    if (c === "piseta") gesto.sost = empezarPiseta();
-    if (c === "vaso_mezcla") gesto.sost = empezarVerterA();
-    if (c === "vaso_filtrado") gesto.sost = empezarVerterB();
+    if (QUIERE[c]) gesto.quiere = QUIERE[c];            // se toma al empezar a arrastrar (un toque solo no lo levanta)
+    if (c === "capsula" && E.pinzas === "junto") { gesto.pell = true; PELL.cancelar(); PELL.dedo(ev); }
+    if (c === "cerillo" && E.cerillo === "guardado") { gesto.raspa = true; RASPA.tomar(ev); }
+    if (c === "gas" || c === "aire") { gesto.giro = c; GIROS[c].tomar(ev); }
     if (c === "anillo") { gesto.h0 = E.altura_anillo; gesto.mpp = mPorPxVertical(partes.soporte_anillo.getWorldPosition(V3())); }
     if (c === "capsula" && E.pinzas === "en_capsula") { gesto.lleva = true; if (E.agarre_flojo) { romperCapsula("e_flojo"); gesto = null; return; } }
-    if (c === "gas" || c === "aire" || (c === "cerillo" && E.cerillo !== "guardado")) gesto.mech = MQ.empezar(c, ev);
+    if (c === "cerillo" && E.cerillo !== "guardado") gesto.mech = MQ.empezar(c, ev);
     controles.enabled = false;
     try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ }
     cambio();
   });
   el.addEventListener("pointermove", (ev) => {
+    if (gesto?.pell && PELL.ids().includes(ev.pointerId)) {
+      PELL.mover(ev);
+      if (gesto?.dos) { gesto.tUlt = performance.now(); tocoAlgo(); return; }
+    }
     if (!gesto || ev.pointerId !== gesto.id) return;
     gesto.tUlt = performance.now();
     if (gesto.conocer) return;
-    if (!gesto.movio && Math.hypot(ev.clientX - gesto.x0, ev.clientY - gesto.y0) > 6) gesto.movio = true;
+    if (gesto.raspa) RASPA.mover(ev);
+    if (!gesto.movio && Math.hypot(ev.clientX - gesto.x0, ev.clientY - gesto.y0) > 6) {
+      gesto.movio = true;
+      if (gesto.quiere && puedeMano(gesto.quiere, gesto.control)) tomarMano(gesto.quiere, ev, gesto.control);
+    }
     if (!gesto.movio) return;
+    if (gesto.inclina) { GI[gesto.inclina].mover(ev); tocoAlgo(); return; }
+    if (gesto.giro) { GIROS[gesto.giro].mover(ev); tocoAlgo(); return; }
     const c = gesto.control, dx = ev.clientX - gesto.lx, dy = ev.clientY - gesto.ly;
     gesto.lx = ev.clientX; gesto.ly = ev.clientY; gesto.largo += Math.hypot(dx, dy);
     if (PESAS[c]) { gesto.val += (dx * gesto.eje.ux + dy * gesto.eje.uy) * PESAS[c].max; moverPesa(c, gesto.val); }
@@ -882,7 +1072,7 @@ function conectarToques() {
     } else if (c === "papel_filtro" && E.papel_en_embudo && cA.volumen < 1 && cP.volumen <= retenido() + 0.5) {
       const p = puntoEnPlano(ev, 0.03); if (p) { arrastre = { control: c, punto: p }; pz.papel_filtro.position.copy(p); E.dobleces = 3; }
       tocoAlgo();
-    } else if (c === "pinzas" && E.pinzas === "mesa") {
+    } else if (c === "pinzas" && E.pinzas !== "en_capsula") {
       const y = E.capsula === "tripie" ? TELA_Y + 0.03 : 0.035, p = puntoEnPlano(ev, y);
       if (p) arrastre = { control: c, punto: p }; tocoAlgo();
     } else if (gesto.lleva) {
@@ -892,11 +1082,19 @@ function conectarToques() {
     if (gesto.mech) { MQ.mover(ev); tocoAlgo(); }
   });
   const soltar = (ev) => {
+    if (gesto?.pell && PELL.ids().includes(ev.pointerId)) {
+      PELL.levantar(ev);                               // con el agarre hecho, levantar un dedo abre las pinzas (alSoltar)
+      if (gesto.dos) {                                 // el pellizco termina cuando ya no queda ningún dedo
+        if (!PELL.ids().length) { ULTIMO = { control: "capsula", conocer: false, movio: true, pellizco: true }; gesto = null; controles.enabled = true; }
+        tocoAlgo(); return;
+      }
+    }
     if (!gesto || ev.pointerId !== gesto.id) return;
     const g = gesto; gesto = null; controles.enabled = true; cambio();
     ULTIMO = { control: g.control || null, conocer: !!g.conocer, movio: !!g.movio, dx: Math.round(ev.clientX - g.x0), dy: Math.round(ev.clientY - g.y0) };
-    if (E.echando) { E.echando = false; tocoAlgo(); }
-    if (E.vertiendo) { E.vertiendo = false; tocoAlgo(); }
+    if (g.inclina) { GI[g.inclina].soltar(); tocoAlgo(); }
+    if (g.giro) GIROS[g.giro].soltar();
+    if (g.raspa) RASPA.soltar();
     if (g.mech) MQ.soltar();
     if (PESAS[g.control]) { moverPesa(g.control, E[PESAS[g.control].v], true); E.agarrado = "nada"; }
     E.revolviendo = false;
@@ -909,22 +1107,14 @@ function conectarToques() {
     if (g.control === "pinzas" && arrastre) {
       arrastre = null;
       if (E.capsula !== "rota" && E.capsula !== "pinzas") {
-        // dónde quedaron las puntas, a la altura del borde: en el borde (r ≈ 40 mm) toman bien; dentro del tazón, flojas
+        // cerca de la cápsula quedan abiertas, con las puntas en el borde: falta apretarlas (pellizco)
         const cp = raices.capsula.position, p = puntoEnPlano(ev, cp.y + 0.03), d = p ? Math.hypot(p.x - cp.x, p.z - cp.z) : Infinity;
-        if (d >= 0.028 && d <= 0.058) { E.pinzas = "en_capsula"; E.agarre_flojo = false; sonar.pinza?.(); }
-        else if (d < 0.028) { E.pinzas = "en_capsula"; E.agarre_flojo = true; sonar.pinza?.(); }
+        if (d <= 0.058) { E.pinzas = "junto"; E.agarre_flojo = false; sonar.tope?.(0.2); vibrar(8); }
+        else E.pinzas = "mesa";
       }
       tocoAlgo(); return;
     }
-    if (g.lleva) {
-      const p = arrastre?.punto; arrastre = null;
-      if (!p) { E.capsula = E.capsula === "pinzas" ? "tripie" : E.capsula; tocoAlgo(); return; }
-      if (cercaDe(ev, V3(LUGAR.azulejo.x, 0.01, LUGAR.azulejo.z), 70)) { E.capsula = "azulejo"; E.pinzas = "mesa"; sonar.vidrio?.(); }
-      else if (cercaDe(ev, centroPlatillo(), 70) && E.en_platillo === "nada") { E.capsula = "platillo"; E.en_platillo = "la_capsula"; E.pinzas = "mesa"; E.fiel_quieto = false; sonar.vidrio?.(); }
-      else if (cercaDe(ev, V3(LUGAR.tripie.x, TELA_Y, LUGAR.tripie.z), 60) && E.tela === "tripie") { E.capsula = "tripie"; E.pinzas = "mesa"; }
-      else { E.capsula = "tripie"; aviso("Suéltala sobre el azulejo blanco: ahí se enfría.", 2600); }
-      tocoAlgo(); return;
-    }
+    if (g.lleva) { dejarCapsula(ev); return; }
     if (g.movio || Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) return;
     // un toque que al bajar no cayó en pieza (la cámara aún se acomodaba) vale si al soltar sí hay una bajo el dedo
     const h2 = g.conocer && !E.conocer && sinNada() ? bajoElDedo(ev) : null;
@@ -939,12 +1129,21 @@ function conectarToques() {
     else if (c === "piseta") tocarPiseta();
     else if (c === "tela") tocarTela();
     else if (c === "capsula") tocarCapsula();
-    else if (c === "cerillo" && E.cerillo === "guardado") MQ.encenderCerillo();
-    else if (c === "gas" || c === "aire" || c === "mechero") MQ.tocarPieza(c);
+    else if (c === "frasco_sal" || c === "frasco_arena") aviso(`Arrastra la cuchara desde el frasco de la ${c.slice(7)} hasta el papel del platillo.`, 3200);
+    else if (c === "vaso_mezcla" || c === "vaso_filtrado") { if (c === "vaso_mezcla" ? empezarVerterA() : empezarVerterB()) aviso(c === "vaso_mezcla" ? "Arrastra el vaso hasta el embudo y, ahí, desliza el dedo de lado para inclinarlo." : "Arrastra el vaso hasta la cápsula y, ahí, desliza el dedo de lado para inclinarlo.", 3600); }
+    else if (c === "gas") aviso("Gira la palanca con el dedo, dando la vuelta alrededor de su eje.", 3200);
+    else if (c === "aire") aviso("Gira el collarín: da la vuelta con el dedo alrededor del tubo.", 3200);
+    else if (c === "mechero") MQ.tocarPieza(c);
     tocoAlgo();
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { if (gesto.mech) MQ.soltar(); E.echando = false; E.vertiendo = false; gesto = null; arrastre = null; controles.enabled = true; cambio(); } });
+  el.addEventListener("pointercancel", (ev) => {
+    if (!gesto || (ev.pointerId !== gesto.id && !(gesto.pell && PELL.ids().includes(ev.pointerId)))) return;
+    if (gesto.mech) MQ.soltar();
+    if (E.capsula === "pinzas") E.capsula = "tripie";
+    if (E.pinzas === "en_capsula" && gesto.pell) E.pinzas = "junto";
+    soltarGestos(); gesto = null; arrastre = null; controles.enabled = true; cambio();
+  });
 }
 function agitar(px) {
   if (cA.volumen < 1) { if (!E.agitoSeco) { E.agitoSeco = true; aviso("Primero el agua: sin agua la sal no se disuelve.", 2600); } return; }
@@ -976,16 +1175,8 @@ function fisica(dt, t) {
   if (caliente && !tPesarCaliente) { tPesarCaliente = true; pulso("e_caliente"); }
   if (!caliente) tPesarCaliente = false;
   // echar con la cuchara, llenar la probeta con la piseta
-  if (E.echando === "sal" || E.echando === "arena") { suena("polvo", { gan: 0.6, tono: E.echando === "sal" ? 1.1 : 0.9, ms: 1700 }); E.papel_g += (E.papel_g < 8 ? 2.2 : E.papel_g < 9.6 ? 0.8 : 0.3) * dt; /* 11 dic (Gato): de 8 a 10 g iba a 0.32 g/s y parecía trabado; ahora solo afina al final */ E.fiel_quieto = false; mueve = true; }
-  if (E.echando === "agua") { E.agua_probeta = Math.min(100, E.agua_probeta + (E.agua_probeta < 44 ? 9 : 1.0) * dt); mueve = true; }
-  // la probeta vierte en el vaso
-  if (poseProbeta.k > 0) {
-    poseProbeta.k += dt / 1.6;
-    if (poseProbeta.k > 0.75 && E.agua_probeta > 0) { cA.agregar("agua", E.agua_probeta); E.agua_mL = +E.agua_probeta.toFixed(1); E.agua_probeta = 0; }
-    if (poseProbeta.k >= 1.3) poseProbeta = { k: 0 };
-    mueve = true;
-  }
-  // el vaso de la mezcla: se inclina mientras se sostiene; lo que rebasa su boca cae (kit/liquido.js: capacidad con la inclinación)
+  mueve = manos(dt) || mueve;
+  // los vasos: se inclinan con el dedo; lo que rebasa su boca cae (kit/liquido.js: capacidad con la inclinación)
   mueve = verterDesde("A", poseA, cA, LA, dt) || mueve;
   mueve = verterDesde("B", poseB, cB, LB, dt) || mueve;
   if (!E.vertiendo || !poseA.k && !poseB.k) { if (!poseA.flujo && !poseB.flujo) chorro.ocultar(); }
@@ -1036,6 +1227,74 @@ function fisica(dt, t) {
   return mueve;
 }
 let tFiel = 0;
+// lo que sale según la mano (kit/gestos.js): la cuchara sobre el papel, la piseta en la probeta, la probeta en el vaso
+function manos(dt) {
+  if (!GI) return false;
+  let mueve = false, echando = false, hayChorro = false;
+  // la cuchara: sale según cuánto se gira; de golpe se vacía toda
+  const cu = poseCuchara, tc = gesto?.inclina === "cuchara", Ic = GI.cuchara;
+  if (tc) { cu.k = Ic.fase === "llevar" ? Ic.k : 1; cu.u = Ic.u; mueve = true; }
+  else if (cu.k > 0) { cu.u = Math.max(0, cu.u - dt * 6); if (cu.u <= 0) cu.k = Math.max(0, cu.k - dt / 0.3); if (cu.k <= 0) { cu.cual = null; cu.g = 0; } mueve = true; }
+  if (tc && cu.k >= 1 && cu.g > 0) {
+    const q = cu.golpe ? cu.g : Ic.flujo > 0 ? Math.min(cu.g, (0.15 + 3 * Ic.flujo * Ic.flujo) * dt) : 0;
+    if (q > 0) {
+      cu.g -= q; E.papel_g += q; E.fiel_quieto = false; echando = cu.cual;
+      suena("polvo", { gan: 0.6, tono: cu.cual === "sal" ? 1.1 : 0.9, ms: 1700 });
+      if (cu.g < 0.005) { cu.g = 0; vibrar(8); if (E.papel_g < 9.9) aviso("La cuchara se vació: suéltala y trae otra cucharada del frasco.", 2800); }
+    }
+  }
+  cu.golpe = false;
+  E.cuchara = !cu.cual || cu.k <= 0 ? "en_frasco" : cu.k >= 1 ? "sobre_papel" : "en_mano"; E.cuchara_g = +cu.g.toFixed(2);
+  // la piseta: sale según cuánto se aprieta; cerca de 50 mL, modo fino (gota a gota y con lupa)
+  const pi = posePiseta, tp = gesto?.inclina === "piseta", Ip = GI.piseta;
+  if (tp) { pi.k = Ip.fase === "llevar" ? Ip.k : 1; pi.u = Ip.u; pi.quieto = 0; mueve = true; }
+  else if (pi.k > 0) { pi.u = Math.max(0, pi.u - dt * 6); pi.quieto = (pi.quieto || 0) + dt; if (pi.k < 1 || pi.quieto > 1.6) pi.k = Math.max(0, pi.k - dt / 0.5); mueve = true; }
+  if (tp && pi.k >= 1 && E.agua_probeta < 100) {
+    const sale = pi.golpe ? 6 : Ip.flujo > 0 ? (0.8 + 11 * Ip.flujo) * FINO.factor() * dt : 0;
+    if (sale > 0) {
+      E.agua_probeta = Math.min(100, E.agua_probeta + sale); echando = "agua"; hayChorro = true;
+      if (pi.golpe) aviso("La apretaste de golpe: salió un chorro de más.", 2600);
+      if (Math.random() < dt * 7) sonar.gota?.(0.45);
+      const punta = pz.piseta.localToWorld(pz.boquilla.clone()), b = LUGAR.probeta;
+      chorro2.mostrar([punta, V3(b.x + 0.002, punta.y - 0.012, b.z), V3(b.x, TABLA_PROBETA[0][1] + E.agua_probeta * 0.001913, b.z)], 0.0005 + 0.0005 * Ip.flujo);
+    }
+  }
+  pi.golpe = false;
+  E.piseta = pi.k >= 1 ? "en_probeta" : pi.k > 0 ? "en_mano" : "en_mesa";
+  // la probeta: junto al vaso, se inclina con el dedo (o sola, con el botón alternativo) y el agua pasa al vaso
+  const pr = poseProbeta, tr = gesto?.inclina === "probeta", ar = AUTO?.m === "probeta", Ir = GI.probeta, [g0, g1] = GIRO_PROBETA;
+  if (tr) {
+    pr.k = Ir.fase === "llevar" ? Ir.k : 1; pr.quieto = 0;
+    const meta = Ir.fase === "inclinar" ? (Ir.u <= 0.3 ? g0 * Ir.u / 0.3 : g0 + (g1 - g0) * (Ir.u - 0.3) / 0.7) : 0;
+    pr.giro += (meta - pr.giro) * Math.min(1, dt / 0.05);
+  } else if (ar) {
+    pr.quieto = 0;
+    if (pr.k < 1) pr.k = Math.min(1, pr.k + dt / 0.6);
+    else if (E.agua_probeta > 0) pr.giro = Math.min(g1, pr.giro + dt * 1.5);
+    else AUTO = null;
+  } else if (pr.k > 0) {
+    pr.giro = Math.max(0, pr.giro - dt * 3); pr.quieto = (pr.quieto || 0) + dt;
+    if (pr.giro <= 0 && (pr.k < 1 || pr.quieto > 1.2)) pr.k = Math.max(0, pr.k - dt / 0.6);
+  }
+  if (pr.k > 0) mueve = true;
+  E.probeta = pr.k >= 1 ? "en_vaso" : pr.k > 0 ? "en_mano" : "en_mesa";
+  if (pr.k >= 1 && pr.giro > g0 && E.agua_probeta > 0) {
+    const fl = (pr.giro - g0) / (g1 - g0);
+    const q = pr.golpe ? E.agua_probeta : Math.min(E.agua_probeta, (3 + 25 * fl * fl) * dt);
+    let entra = q;
+    if (pr.golpe) { entra = Math.max(0, q - 4); aviso("La inclinaste de golpe: salpicó agua fuera del vaso.", 3200); pr.golpe = false; }
+    E.agua_probeta -= q; if (E.agua_probeta < 0.05) { entra += E.agua_probeta; E.agua_probeta = 0; }
+    if (entra > 0) { cA.agregar("agua", entra); E.agua_mL += entra; }
+    if (Math.random() < dt * 8) sonar.verter?.(0.4);
+    hayChorro = true;
+    const pico = LPR.pico.clone(), c = LUGAR.vasoA;
+    chorro2.mostrar([pico, V3((pico.x + c.x) / 2, pico.y - 0.012, c.z), V3(c.x, 0.012, c.z)], 0.0009 + 0.0006 * fl);
+  }
+  if (!tr || Ir.u < 0.15) pr.golpe = false;         // el golpe espera a que la probeta alcance el ángulo (va un cuadro atrás del dedo)
+  if (!hayChorro) chorro2.ocultar();
+  if (E.echando !== echando) { E.echando = echando; mueve = true; }
+  return mueve || !!echando;
+}
 function brincos(dt, si) {
   const cp = raices.capsula.position;
   for (const [i, b] of pz.brincos.entries()) {
@@ -1047,16 +1306,29 @@ function brincos(dt, si) {
 }
 // verter: mientras se sostiene, el recipiente sube a su pose y se inclina; lo que rebasa la boca sale
 function verterDesde(cual, pose, c, Lq, dt) {
-  const sost = E.vertiendo === cual;
+  const I = GI?.[cual], tomado = !!I && gesto?.inclina === cual, auto = AUTO?.m === cual;
   const antes = pose.k + pose.giro;
-  if (sost) { pose.k = Math.min(1, pose.k + dt / 0.6); if (pose.k >= 1) pose.giro = Math.min(1.75, pose.giro + dt * 0.75); pose.quieto = 0; }
-  else { pose.giro = Math.max(0, pose.giro - dt * 1.6); if (pose.giro <= 0) { pose.quieto = (pose.quieto || 0) + dt; if (pose.quieto > 0.7) pose.k = Math.max(0, pose.k - dt / 0.6); } }
+  if (tomado) {                                        // el vaso sigue a la mano casi al instante: de golpe es de golpe
+    pose.k = I.fase === "llevar" ? I.k : 1; pose.quieto = 0;
+    pose.giro += ((I.fase === "inclinar" ? anguloDe(pose, I.u) : 0) - pose.giro) * Math.min(1, dt / 0.05);
+  } else if (auto) {                                   // «Controles alternativos»: va, se inclina despacio hasta verter lo pedido y regresa
+    pose.quieto = 0;
+    if (pose.k < 1) { pose.k = Math.min(1, pose.k + dt / 0.6); if (pose.k >= 1) pose.a0 = anguloDeVertido(cual); }
+    else if (c.volumen > AUTO.hasta && c.volumen > 0.5) pose.giro = Math.min(GIRO_MAX, pose.giro + dt * (pose.giro < (pose.a0 ?? 1.2) ? 1.6 : 0.25));
+    else AUTO = null;
+  } else {
+    pose.giro = Math.max(0, pose.giro - dt * 2.4);
+    if (pose.giro <= 0) { pose.quieto = (pose.quieto || 0) + dt; if (pose.k < 1 || pose.quieto > 2.2) pose.k = Math.max(0, pose.k - dt / 0.6); }
+  }
+  if (pose.golpe > 0) pose.golpe -= dt;
+  if (pose.k >= 1 && (tomado || auto || pose.giro > 0.02)) E.vertiendo = cual; else if (E.vertiendo === cual) E.vertiendo = false;
   pose.flujo = false;
   if (!(pose.k > 0)) return antes !== pose.k + pose.giro;
   colocarTodo();
   const ex = Lq.exceso();
   if (ex > 0.01 && pose.giro > 0.05) {
-    const q = Math.min(ex, Math.min(12, 6 + 3 * ex) * dt);       // a lo más 12 mL/s: se alcanza a soltar a tiempo
+    // sale más mientras más pasa del borde (más inclinado), hasta 14 mL/s: se alcanza a enderezar; de golpe, sale todo lo que sobra
+    const q = Math.min(ex, (pose.golpe > 0 ? 90 : Math.min(14, 4 + 3 * ex)) * dt);
     const parte = c.sacar(q);
     pose.flujo = true;
     if (cual === "A") {
@@ -1155,7 +1427,11 @@ function cuadro(t) {
   CAL.cuadro(t);
   vista3d(t);
   SENAL?.colocar(); RES?.colocar();
-  if (RES?.actual() || E.encendido || E.echando || E.vertiendo || poseA.k || poseB.k || !E.fiel_quieto || (cP && cP.volumen > 0.01) || (cC && cC.temperatura > 20.5)) sucio = true;
+  if (FINO) {                                          // la lupa del modo fino: con la piseta en la probeta y el agua cerca de 50 mL
+    const ver = posePiseta.k >= 1 && !E.conocer, m = ver ? aPantalla(V3(LUGAR.probeta.x, TABLA_PROBETA[0][1] + 50 * 0.001913, LUGAR.probeta.z)) : null;
+    FINO.ver(ver, m && { x: m.x - 78, y: m.y - 24 });
+  }
+  if (RES?.actual() || E.encendido || E.echando || E.vertiendo || poseA.k || poseB.k || poseProbeta.k || poseCuchara.k || posePiseta.k || AUTO || gesto?.pell || !E.fiel_quieto || (cP && cP.volumen > 0.01) || (cC && cC.temperatura > 20.5)) sucio = true;
 }
 
 // ---------------------------------------------------------------- arranque
@@ -1211,20 +1487,20 @@ $("a-p100-menos").addEventListener("click", () => moverPesa("pesa_100", E.jinete
 $("a-p100-mas").addEventListener("click", () => moverPesa("pesa_100", E.jinete_100 + 10, true));
 $("a-echar").addEventListener("click", () => {
   const cual = E.sal_inicial_g > 0 ? "arena" : "sal";
-  if (empezarEchar(cual)) { E.papel_g += E.papel_g < 8 ? 2 : 0.1; E.echando = false; tocoAlgo(); }
+  if (empezarEchar(cual)) { E.papel_g += E.papel_g < 8 ? 2 : 0.1; tocoAlgo(); }
 });
 $("a-papel").addEventListener("click", tocarPapelPesar);
-$("a-piseta").addEventListener("click", () => { if (E.papel_en_embudo) tocarPiseta(); else if (empezarPiseta()) { E.agua_probeta = Math.min(100, E.agua_probeta + (E.agua_probeta < 44 ? 10 : 1)); E.echando = false; tocoAlgo(); } });
-$("a-probeta").addEventListener("click", tocarProbeta);
+$("a-piseta").addEventListener("click", () => { if (E.papel_en_embudo) tocarPiseta(); else if (empezarPiseta()) { E.agua_probeta = Math.min(100, E.agua_probeta + (E.agua_probeta < 44 ? 10 : 1)); tocoAlgo(); } });
+$("a-probeta").addEventListener("click", () => { if (E.agua_mL === 0 && E.agua_probeta > 50.5) tocarProbeta(); else if (poseProbeta.k === 0 && puedeProbeta()) { AUTO = { m: "probeta" }; sonar.servir?.(); tocoAlgo(); } });
 $("a-agitar").addEventListener("click", () => { agitar(400); setTimeout(() => { E.revolviendo = false; cambio(); }, 300); });
 $("a-doblar").addEventListener("click", () => (E.dobleces < 3 ? tocarPapelFiltro() : tocarEmbudo()));
 $("a-anillo").addEventListener("click", () => { E.altura_anillo = 0.19; tocoAlgo(); });
 $("a-verter").addEventListener("click", () => {
   const de = cA.volumen > 0.5 ? "A" : "B";
-  if (de === "A" ? !empezarVerterA() : !empezarVerterB()) return;
-  setTimeout(() => { E.vertiendo = false; cambio(); }, 2600);
+  if (AUTO || (de === "A" ? !empezarVerterA() : !empezarVerterB())) return;
+  AUTO = { m: de, hasta: Math.max(0, (de === "A" ? cA : cB).volumen - 10) };
 });
-$("a-capsula").addEventListener("click", () => { if (E.pinzas === "en_capsula") { E.capsula = "azulejo"; E.pinzas = "mesa"; tocoAlgo(); } else tocarCapsula(); });
+$("a-capsula").addEventListener("click", () => { if (E.pinzas === "en_capsula") { E.capsula = "azulejo"; E.pinzas = "mesa"; tocoAlgo(); } else if (E.pinzas === "junto") { E.pinzas = "en_capsula"; E.agarre_flojo = false; tocoAlgo(); } else tocarCapsula(); });
 $("a-cerillo").addEventListener("click", () => { if (E.cerillo === "guardado") MQ?.encenderCerillo(); else MQ?.acercarCerillo(); tocoAlgo(); });
 $("a-gas").addEventListener("click", () => { MQ?.gas(); tocoAlgo(); });
 $("a-aire").addEventListener("click", () => { MQ?.aire(); tocoAlgo(); });
@@ -1298,7 +1574,9 @@ window.__separacion = {
     if (que === "azulejo") return aPantalla(V3(LUGAR.azulejo.x, 0.01, LUGAR.azulejo.z));
     if (que === "platillo") return aPantalla(centroPlatillo().clone());
     if (que === "borde") return aPantalla(bordeCapsula());
-    if (que === "centro_capsula") return aPantalla(raices.capsula.position.clone().setY(raices.capsula.position.y + 0.02));
+    if (que === "centro_capsula") return aPantalla(centroCapsula());
+    if (que === "collarin") return aPantalla(partes.mechero_collarin.getWorldPosition(V3()));
+    if (que === "marca50") return aPantalla(V3(LUGAR.probeta.x, TABLA_PROBETA[0][1] + 50 * 0.001913, LUGAR.probeta.z));
     return null;
   },
   // ¿se ve lo que el paso pide tocar? la pieza dentro del lienzo, tocable, sin botón encima, y la flecha sobre ella
@@ -1327,6 +1605,13 @@ window.__separacion = {
   // la escala de una pesa en pantalla: cuántos px (dx, dy) recorren de 0 al máximo
   ejePesa(c) { camara.updateMatrixWorld(); const e = ejeDePesa(c), l2 = e.ux * e.ux + e.uy * e.uy || 1; return { dx: e.ux / l2, dy: e.uy / l2, max: PESAS[c].max, v: E[PESAS[c].v] }; },
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
+  // gestos (kit/gestos.js): poses de lo que la mano lleva, el camino en pantalla de cada cosa y el estado de cada gesto
+  manos: () => ({ A: { ...poseA }, B: { ...poseB }, probeta: { ...poseProbeta }, cuchara: { ...poseCuchara }, piseta: { ...posePiseta }, auto: AUTO && { ...AUTO } }),
+  camino(m) { camara.updateMatrixWorld(); const I = GI[m]; return { ...CAMINOS[m](), sentido: SENTIDOS[m]?.() ?? 0, fase: I.fase, k: I.k, u: I.u, flujo: I.flujo, golpe: I.golpe }; },
+  pellizco: () => ({ activo: PELL.activo, apriete: +PELL.apriete.toFixed(2), agarre: PELL.agarre, dedos: PELL.ids().length }),
+  fino: () => ({ visible: FINO.visible(), cerca: FINO.cerca, factor: +FINO.factor().toFixed(2), caja: FINO.visible() ? (({ x, y, width, height }) => ({ x, y, width, height }))(FINO.el.getBoundingClientRect()) : null }),
+  raspar: () => ({ hecho: RASPA.hecho, vMax: +RASPA.vMax.toFixed(2) }), giros: () => ({ gas: { tope: GIROS.gas.tope, girado: Math.round(GIROS.gas.girado) }, aire: { tope: GIROS.aire.tope, girado: Math.round(GIROS.aire.girado) } }),
+  vibraciones: () => (window.__vibraciones || []).length,
   ultimoGesto: () => ULTIMO,
   gesto: () => gesto && { control: gesto.control || null, conocer: !!gesto.conocer, id: gesto.id },
   liquidos: () => Object.fromEntries(Object.entries({ A: LA, B: LB, P: LP, C: LC }).map(([k, q]) => [k, { v: +q.volumen.toFixed(2), cap: +q.cap.toFixed(2), total: +q.total.toFixed(1), inc: +q.inclinacion.toFixed(2) }])),

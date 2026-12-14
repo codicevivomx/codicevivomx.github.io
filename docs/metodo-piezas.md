@@ -174,6 +174,11 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   encimarse (pH, dinamómetro, prensa), un panel a la vez en el dinamómetro, vacunas con el microscopio 3D real y fotos
   de microscopio electrónico (CDC, dominio público), 10 sonidos propios CC0. Las 9 suites pasan completas. Detalle,
   «verificar» y pedidos a A en `docs/carriles/C.md`. Falta la prueba de Gato en su cel.
+- **Decimoctavo encargo (12 dic) · Gestos reales:** `kit/gestos.js` (inclinar, giro circular, raspar, pellizcar, modo fino
+  con lupa; con vibración) estrenado solo en la **separación**: cuchara y vasos que se llevan e inclinan, piseta que se
+  aprieta, cerillo que se raspa, llave y collarín que giran, pinzas con pellizco de dos dedos; Guíame de 44 pasos. Prueba
+  de uso real a 360 @3 con gestos (48 de 48, con video de cada gesto) y suite 50 de 50. Las demás piezas esperan a que
+  Gato apruebe los gestos en su cel. Detalle en `docs/carriles/C.md`.
 - Pendiente: aprobación de Gato con las capturas, medir el material real de la escuela, copiar los colores de la
   carta de pH del envase (los del modelo no son de un fabricante) y armarlas con el kit cuando A lo extraiga.
 
