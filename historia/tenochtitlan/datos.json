@@ -591,7 +591,7 @@
    "sin_fuente": false,
    "medidas_sin_fuente": [
     "retroceso de cada cuerpo (7 % del lado)",
-    "escalinata: ancho, salida y separación",
+    "escalinata: ancho, salida y separación (va en gris)",
     "capillas: medidas (van en gris)",
     "altura de la plataforma"
    ],
@@ -1707,7 +1707,7 @@
    "medidas_sin_fuente": [
     "se tomó el punto medio (16 × 2.25 m)",
     "alto sobre el agua (0.45 m)",
-    "lado de 30 m de cada cuadro",
+    "ancho del canal principal E-O (4 m)",
     "rumbo del lado largo del predio (E-O)"
    ],
    "id": "zona_chinampas",
@@ -1737,8 +1737,11 @@
     "ancho": 2.25,
     "alto": 0.45,
     "canal_ancho": 1.1,
-    "cuadros": 30,
-    "orientacion": "cuadros alternados N-S y E-O",
+    "canal_principal": {
+     "rumbo": "E-O",
+     "ancho": 4
+    },
+    "orientacion": "cuadros alternados N-S y E-O (cada cuadro: largo + canal)",
     "z": 0
    },
    "posicion": [
@@ -1878,17 +1881,17 @@
    "id": "6-chinampas-canoa",
    "nombre": "Chinampas desde una canoa",
    "pos": [
-    -128.6,
-    -1787.2,
+    -113.6,
+    -1787.8,
     1
    ],
    "mira": [
-    271.4,
-    -1787.2,
+    261.4,
+    -1787.8,
     0.6
    ],
    "lente_mm": 35,
-   "nota": "1 m sobre el agua, en un canal al poniente de la zona, mirando al oriente",
+   "nota": "1 m sobre el agua, en el canal principal E-O de la zona, mirando al oriente",
    "sensor_mm": 36,
    "resolucion": [
     1920,

@@ -100,7 +100,7 @@ el({ id: "templo_mayor", nombre: "Templo Mayor, etapa VII (1502-1520)", tipo: "t
     escalinata: { ancho_total: 34, salida: 14, separacion: 2, lado: "poniente" },
     capillas: { sur: "Huitzilopochtli", norte: "Tláloc", frente: 14, fondo: 14, alto: 8 } },
   posicion: [0, 0, SOBRE_LAGO + 0.3], orientacion_grados: r1(ROT_TM * 10) / 10, certeza: "alta", fuente: fTM,
-  medidas_sin_fuente: ["retroceso de cada cuerpo (7 % del lado)", "escalinata: ancho, salida y separación", "capillas: medidas (van en gris)", "altura de la plataforma"],
+  medidas_sin_fuente: ["retroceso de cada cuerpo (7 % del lado)", "escalinata: ancho, salida y separación (va en gris)", "capillas: medidas (van en gris)", "altura de la plataforma"],
   nota: "Origen del sistema (0,0,0) en su centro por definición del encargo. OSM pone el centro de la zona arqueológica ~25 m al suroeste: ver dudas." });
 const ETAPAS = [["I", "1325-1375"], ["II", "1375-1427"], ["III", "1427-1440"], ["IVa", "1440-1469"], ["IVb", "1469-1481"], ["V", "1481-1486"], ["VI", "1486-1502"]];
 ETAPAS.forEach(([n, fechas], i) => {
@@ -207,9 +207,9 @@ el({ id: "zona_casas", nombre: "Zona tipo de casas y canales (Cuepopan, junto a 
   sin_fuente: true, medidas_sin_fuente: ["tamaño del lote (20 m) y alto de la casa", "cada cuántos lotes pasa un canal", "límites de la zona"], nota: "Ancho y rumbo de los canales con fuente; el lote no: va en gris." });
 const bot = P("lugar_boturini_258");
 el({ id: "zona_chinampas", nombre: "Zona de chinampas (Ateponazco, colonia Tránsito)", tipo: "chinampa", forma: "patrón",
-  medidas: { zona: [[bot[0] - 190, bot[1] - 60], [bot[0] + 190, bot[1] - 60], [bot[0] + 190, bot[1] + 60], [bot[0] - 190, bot[1] + 60]].map((p) => p.map(r1)), largo: 16, ancho: 2.25, alto: 0.45, canal_ancho: 1.1, cuadros: 30, orientacion: "cuadros alternados N-S y E-O", z: 0 }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "media",
+  medidas: { zona: [[bot[0] - 190, bot[1] - 60], [bot[0] + 190, bot[1] - 60], [bot[0] + 190, bot[1] + 60], [bot[0] - 190, bot[1] + 60]].map((p) => p.map(r1)), largo: 16, ancho: 2.25, alto: 0.45, canal_ancho: 1.1, canal_principal: { rumbo: "E-O", ancho: 4 }, orientacion: "cuadros alternados N-S y E-O (cada cuadro: largo + canal)", z: 0 }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "media",
   fuente: [f("AM184", "chinampas que «oscilan entre los 6 y los 26 m de longitud, 2 a 2.50 m de ancho y una altura máxima de 90 cm», «organizadas en conjuntos que alternadamente dan forma a cuadretes con orientaciones de norte a sur y de este a oeste»; predio en Lorenzo Boturini 258, col. Tránsito"), f("INAH_CHIN", "predio de «380 metros de largo por cerca de 120 metros de ancho»; otras chinampas de 26 a 36 m por 2 a 8 m; canales oriente-poniente y otros más angostos sur-norte"), f("CF1997", "canal promedio 1.10 m"), f("OSM", "Lorenzo Boturini 258")],
-  medidas_sin_fuente: ["se tomó el punto medio (16 × 2.25 m)", "alto sobre el agua (0.45 m)", "lado de 30 m de cada cuadro", "rumbo del lado largo del predio (E-O)"] });
+  medidas_sin_fuente: ["se tomó el punto medio (16 × 2.25 m)", "alto sobre el agua (0.45 m)", "ancho del canal principal E-O (4 m)", "rumbo del lado largo del predio (E-O)"] });
 
 // ---------- Cámaras (parte 3) y recorridos (parte 4)
 const altoTop = SOBRE_LAGO + 0.3;
@@ -220,7 +220,7 @@ const CAM = {
   "3-entrada-recinto": { nombre: "Entrada al recinto sagrado por el poniente", pos: [puerta.poniente[0] - 25, puerta.poniente[1], altoTop + 1.6], mira: [puerta.poniente[0] + 300, puerta.poniente[1], altoTop + 1.6], lente_mm: 28, nota: "1.6 m, mirando al oriente" },
   "4-frente-templo-mayor": { nombre: "Frente al Templo Mayor", pos: [-150, -14, altoTop + 1.6], mira: [0, -14, altoTop + 26], lente_mm: 35, nota: "1.6 m; la escalinata doble completa" },
   "5-mercado-tlatelolco": { nombre: "Mercado de Tlatelolco", pos: [...sum(P("lugar_tlatelolco_zona"), [-250, -60]), SOBRE_LAGO + 0.2 + 1.6], mira: [...P("lugar_tlatelolco_zona"), SOBRE_LAGO + 20], lente_mm: 28, nota: "1.6 m en la plaza (gris), mirando al templo" },
-  "6-chinampas-canoa": { nombre: "Chinampas desde una canoa", pos: [bot[0] - 200, bot[1] + 0.55, 1.0], mira: [bot[0] + 200, bot[1] + 0.55, 0.6], lente_mm: 35, nota: "1 m sobre el agua, en un canal al poniente de la zona, mirando al oriente" },
+  "6-chinampas-canoa": { nombre: "Chinampas desde una canoa", pos: [bot[0] - 185, bot[1], 1.0], mira: [bot[0] + 190, bot[1], 0.6], lente_mm: 35, nota: "1 m sobre el agua, en el canal principal E-O de la zona, mirando al oriente" },
 };
 const camaras = Object.entries(CAM).map(([id, c]) => ({ id, ...c, pos: c.pos.map(r1), mira: c.mira.map(r1), sensor_mm: 36, resolucion: [1920, 1080] }));
 const recorridos = [

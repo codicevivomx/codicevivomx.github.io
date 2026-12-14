@@ -664,3 +664,14 @@ Decisiones (revisar con Gato):
   altura de 1 m sobre el lago para todo lo construido (sin fuente, marcado en cada elemento); «sin_fuente» se usa
   cuando falta la forma o el lugar; si solo falta un número, va en «medidas_sin_fuente» y el elemento no va en gris;
   tipo nuevo «orilla» para la tierra firme (no estaba en la lista).
+
+### Parte 2 · Maqueta (`historia/tenochtitlan/maqueta.py`)
+- Se corre con `blender -b -P maqueta.py` (Blender 5.2.3). Lee `datos.json` y no escribe medidas a mano. Con `-- --sin-renders` solo guarda `maqueta.blend`, que tiene 37 objetos.
+- Paleta: un color plano por tipo, anotado en `PALETA` dentro del script. Lo que tiene `sin_fuente` va en gris 150. Las etapas del Templo Mayor van en grises de 110 a 200. La máscara usa colores saturados por tipo (`MASCARA`).
+- Formas:
+  - pirámide escalonada: cuerpos con retroceso, escalinata doble en cuña y capillas;
+  - polilínea con ancho: una caja por tramo;
+  - polígono: prisma.
+- Casas y chinampas se dibujan como patrón dentro de su zona. Las chinampas van en cuadros alternos N-S/E-O, con un canal principal E-O. El hueco del agua bajo las chinampas se hace con un booleano en la isla.
+- Las guías (regla de 100 m y flecha al norte) van en la colección «Guias», que se apaga en todo render menos en `planta`.
+- Lo revisé con vistas cenitales de prueba: la isla y las calzadas, el recinto con el Templo Mayor girado −5.6° y las chinampas.
