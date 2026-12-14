@@ -52,3 +52,13 @@ sesión 61aff1fe siguió abierta; el acumulado y lo que sumó esta ronda:
 |---|---|---:|---:|---:|---:|---:|---|
 | 61aff1fe (acumulado) | 2026-12-14 | 994 | 403,283 | 1,056,315 | 101,706,876 | 36.86 | opus-5-5 |
 | 61aff1fe (solo ronda 4) | 2026-12-14 | 232 | 116,015 | 278,747 | 23,491,203 | 9.25 | opus-5-5 |
+
+**Sesión nueva, e1289971** (encargo: manos holograma, ronda 2 —la mano sigue al dedo, cerillo a dos manos, tres estilos— y el
+bug urgente del contorno rojo de la manguera). Fuente: `npx ccusage@latest session`, antes del último commit (la sesión
+sigue abierta: puede subir un poco).
+
+| Sesión | Última actividad | Entrada | Salida | Escritura de caché | Lectura de caché | Costo (USD) | Modelos |
+|---|---|---:|---:|---:|---:|---:|---|
+| e1289971 | 2026-12-14 | 178 | 92,368 | 226,384 | 15,062,793 | 6.67 | opus-5-5 |
+
+Contra el promedio de la línea base ($69.11, 734,561 de salida): 10 % del costo y 13 % de la salida.
