@@ -185,6 +185,27 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
 - **A C · sigue pendiente** lo anotado el 9 dic en `docs/carriles/C.md` («Pendientes anotados por A»), incluida la
   falla «alejar tiene tope» de la balanza en `probar-camara.mjs`.
 
+## Notas para retomar — A (cola de la noche: cámara, pendientes de la ronda 2 y un dueño por sistema; 14 dic)
+
+- **Parte 1 · cámara del kit** (`kit/camara.js`, receta en el estándar §17.4 y en `docs/arquitectura.md`).
+  - Bug de C: `verTodo` con `marco: true` medía con la franja sin los chips de `evitar` pero la cámara proyecta en la
+    franja del marco; ahora se aleja en proporción y corre el punto que se mira. Reproducido con el centrado viejo
+    (mechero 360 × 640: 5 piezas cortadas) y arreglado (0).
+  - Navegación en todas las piezas sin tocar sus páginas: `zoomToCursor` (rueda y pellizco), paneo solo con mouse
+    (clic derecho o Shift; se decide en pointerdown en fase de captura), doble clic sobre un objeto lo encuadra
+    (`objetoDe`: el modelo hijo de la escena; si es casi toda la pieza, una parte más chica), tope del punto que se mira
+    en la caja de todas las mallas + 10 %, siempre (con el mouse la separación abre un gesto «conocer» y `activo()` da
+    falso durante el arrastre: por eso el tope no depende de `activo()`).
+  - `CAM.ir(pose, ms)`: viaje del kit; emite start/end de los controles para que el «Ver todo» automático de la página
+    (`orbitado`) no deshaga el encuadre (esa fue la causa de que el doble clic no hiciera nada en la separación).
+  - Ojo: el centro de la caja de la balanza es hueco (marco abierto); el doble clic ahí es «lugar libre» → vista completa.
+  - Suites: `probar-navegacion` 13/13, `probar-camara` 4 piezas bien, mechero 74/74, separación 51/51.
+- **Parte 2 · pendientes de la ronda 2.** `medir-arranque` en las 5 piezas del piloto (`docs/piloto.md`), 1 corrida, PC
+  libre (`--medida`): todo dentro del presupuesto. Ligera: microscopio 4.8 s / 36 cps, estereoscópico 4.5 s / 45,
+  termómetro 4.6 s / 47, balanza 4.1 s / 58, probeta 4.3 s / 57. El microscopio queda a 0.2 s del tope de 5 s.
+  `captura-demo` con `SOLO=muestras` (zoom de la tarjeta «Foto real»: 2.36× bajando 84 KB) 73/73;
+  `captura-estereo` completa 70/70 (la que contaba 4 muestras ya cuenta 9).
+
 ## Notas para retomar — A (ronda 2: foto en el campo, muestras nuevas, sala de sonidos; 12–13 dic)
 
 - **Parte 1 · la foto es la muestra (microscopio).** Cebolla, sangre, hoja y maguey ya llevan la foto real dentro
