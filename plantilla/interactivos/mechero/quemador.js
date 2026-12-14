@@ -52,6 +52,8 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
 
   // ---- piezas que pone la página: flama del cerillo, flama calada, brillo del tubo, nube de gas, llamarada
   const cerillo = P.mechero_cerillo, caja = P.mechero_caja_cerillos;
+  // la grieta de la manguera (nodo del modelo desde el 15 dic) solo la muestra el mechero en su reto: en las demás páginas no se ve
+  const grietaM = P.mechero_manguera_grieta || escena.getObjectByName("mechero_manguera_grieta"); if (grietaM) grietaM.visible = false;
   const reposo = { p: cerillo.position.clone(), q: cerillo.quaternion.clone(), padre: cerillo.parent };
   const flamaCerillo = flamaAmarilla.clone(true);
   flamaCerillo.visible = false; flamaCerillo.position.set(0, 0, 0); flamaCerillo.scale.setScalar(0.12);
@@ -110,15 +112,20 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     cerillo.position.copy(reposo.p); cerillo.quaternion.copy(reposo.q);
     Q.cerillo = "guardado"; vidaCerillo = 0; flamaCerillo.visible = false;
   }
-  function encenderCerillo() {
+  // enMano (ronda 2 de manos, mechero): el alumno ya lo sacó y lo raspó con el dedo en la lija; prende donde está
+  function encenderCerillo({ enMano = false } = {}) {
     if (Q.huele_a_gas) { aviso("Con olor a gas no se enciende nada: cierra la llave (palanca cruzada) y espera a que se ventile."); vibrar(30); return false; }
     if (Q.cerillo !== "guardado") return false;
     if (Q.encendido) { aviso("El mechero ya está encendido."); return false; }
     if (caida) guardarCerillo();
     // raspar: el cerillo sale de la caja, se pasa por la lija del costado y prende
     sonarObjeto("mechero/cerillo"); vibrar(12);
-    anim = { t0: performance.now(), dur: 650, de: cabezaMundo(), q0: cerillo.quaternion.clone() };
     escena.attach(cerillo);
+    if (enMano) { anim = null; Q.cerillo = "encendido_lejos"; vidaCerillo = VIDA_CERILLO; cambio(); return true; }
+    // sin el dedo («Controles alternativos»): sale del cajón, pasa por la lija del costado que se ve y prende
+    caja.updateMatrixWorld(true); camara.updateMatrixWorld();
+    const lado = Math.sign(caja.worldToLocal(camara.position.clone()).z) || 1;
+    anim = { t0: performance.now(), dur: 650, de: cabezaMundo(), q0: cerillo.quaternion.clone(), lija: caja.localToWorld(new THREE.Vector3(-0.012, 0.0075, lado * 0.0195)) };
     Q.cerillo = "encendido_lejos"; vidaCerillo = VIDA_CERILLO;
     cambio();
     return true;
@@ -298,7 +305,8 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     // el cerillo: raspado (animación), encendido en la mano o en la boca
     if (anim) {
       const k = Math.min(1, (tms - anim.t0) / anim.dur), e = k * k * (3 - 2 * k), meta = poseMano();
-      const p = anim.de.clone().lerp(meta, e); p.y += Math.sin(k * Math.PI) * 0.02;
+      // hasta la mitad va a la lija (la flama sale al 55 %, ya raspado); luego sube a la mano
+      const p = k < 0.5 ? anim.de.clone().lerp(anim.lija, Math.min(1, k * 2.2)) : anim.lija.clone().lerp(meta, (k - 0.5) * 2); if (k > 0.5) p.y += Math.sin((k - 0.5) * 2 * Math.PI / 2) * 0.02;
       const q = anim.q0.clone().slerp(qMano, e);
       ponerCerillo(p, q);
       if (k >= 1) anim = null;
@@ -356,7 +364,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
 
   return {
     Q, paso, dibujar, reiniciar, cayendo: () => !!caida, empezar, mover, soltar, arrastrando: () => !!g, tocarPieza,
-    encenderCerillo, acercarCerillo, gas: gasA, aire: aireA, mechero, puntoBoca, cabezaMundo,
+    encenderCerillo, acercarCerillo, ponerCerillo, guardarCerillo, gas: gasA, aire: aireA, mechero, puntoBoca, cabezaMundo,
     // girar con el dedo desde la página (kit/gestos.js): llevan la llave o el collarín a un ángulo y cortan la animación del toque
     ponerLlave: (v) => { animLlave = null; ponerLlave(v); }, ponerAire: (v) => { animAire = null; ponerAire(v); },
     calor: () => (Q.tipo_de_flama === "azul" ? 1 : Q.tipo_de_flama === "luminosa" ? 0.35 : Q.tipo_de_flama === "sopla" ? 0.5 : Q.tipo_de_flama === "calada" ? 0.1 : 0),

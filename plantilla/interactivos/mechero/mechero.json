@@ -340,7 +340,7 @@
       "id": "cerillo",
       "nodo": "cerillo (objeto del kit)",
       "variable": "cerillo",
-      "gesto": "raspar: deslizar rápido sobre la caja (lento no prende) · arrastrarlo a la boca del tubo",
+      "gesto": "sacar: jalar el cerillo fuera del cajón (la otra mano sostiene la caja) · raspar: deslizar la cabeza rápido sobre la lija (lento o fuera de la lija no prende) · arrastrarlo a la boca del tubo",
       "alternativo": "botones «Encender cerillo» y «Acercar»",
       "sonido": "raspón y fósforo"
     },
@@ -463,9 +463,16 @@
       "se_cumple": "collarin <= 5"
     },
     {
+      "id": "sacar",
+      "titulo": "Saca un cerillo",
+      "texto": "Tu otra mano ya sostiene la caja. Jala un cerillo con el dedo hacia afuera del cajón, a lo largo de la caja.",
+      "control": "cerillo",
+      "se_cumple": "cerillo_afuera o cerillo == encendido_lejos o cerillo == encendido_en_la_boca o encendido"
+    },
+    {
       "id": "cerillo",
-      "titulo": "El cerillo",
-      "texto": "Raspa un cerillo: desliza el dedo rápido sobre la caja de cerillos, junto al mechero. Despacio no prende.",
+      "titulo": "Ráspalo en la lija",
+      "texto": "Desliza la cabeza del cerillo de un jalón rápido sobre la lija, el costado oscuro de la caja. Despacio o fuera de la lija no prende.",
       "control": "cerillo",
       "se_cumple": "cerillo == encendido_lejos o cerillo == encendido_en_la_boca o encendido"
     },
@@ -954,6 +961,7 @@
     "listo",
     "manguera",
     "aire",
+    "sacar",
     "cerillo",
     "boca",
     "gas",

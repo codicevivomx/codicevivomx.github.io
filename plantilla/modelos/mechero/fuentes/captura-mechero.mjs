@@ -2,7 +2,7 @@
 // captura-termometro.mjs: celular vertical (412 × 915, táctil) y compu (1280 × 720); Guíame a 360/390/412 con DPR 3.
 //     node plantilla/modelos/mechero/fuentes/captura-mechero.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\mechero-capturas)
-// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | sonda | errores | guia | conocer | prueba | manos | contorno | extras
+// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | sonda | errores | guia | conocer | prueba | manos | ronda2 | contorno | extras
 // Revisa: copias idénticas, arranque sin errores, toques reales en el 3D (prepararse, manguera, cerillo y arrastre a la
 // boca, palanca, collarín, alambre), el alambre en la flama (cono, punto caliente, hollín), cada error con su consecuencia y
 // su conteo, Guíame completa con el archivo de datos y el revisor de blindaje, Conocer, Ponte a prueba con los 4 retos y
@@ -79,9 +79,9 @@ async function puntero(tipo, x, y) {
   else await cdp("Input.dispatchMouseEvent", { type: { abajo: "mousePressed", mover: "mouseMoved", arriba: "mouseReleased" }[tipo], x, y, button: "left", buttons: tipo === "arriba" ? 0 : 1, clickCount: 1 });
 }
 async function toque(x, y) { await puntero("abajo", x, y); await w(60); await puntero("arriba", x, y); await w(500); }
-// raspar el cerillo (12 dic, kit/gestos.js): un jalón rápido sobre la caja, con la hora del dedo (CDP tarda más que un dedo)
-async function raspar(c, { px = 70, ms = 70, pasos = 5 } = {}) {
-  const t0 = Date.now() / 1000, pt = (k) => ({ x: c.x + px * k / pasos, y: c.y - px * 0.25 * k / pasos });
+// ronda 2 (dos manos): un jalón de `de` a `a` en `ms`, con la hora del dedo (CDP tarda más que un dedo)
+async function jalon(de, a, ms = 70, pasos = 6) {
+  const t0 = Date.now() / 1000, pt = (k) => ({ x: de.x + (a.x - de.x) * k / pasos, y: de.y + (a.y - de.y) * k / pasos });
   const ir = (tipo, k) => MOVIL
     ? cdp("Input.dispatchTouchEvent", { type: tipo, timestamp: t0 + ms / 1000 * k / pasos, touchPoints: tipo === "touchEnd" ? [] : [pt(k)] })
     : cdp("Input.dispatchMouseEvent", { type: tipo, timestamp: t0 + ms / 1000 * k / pasos, ...pt(k), button: "left", buttons: tipo === "mouseReleased" ? 0 : 1, clickCount: 1 });
@@ -89,6 +89,10 @@ async function raspar(c, { px = 70, ms = 70, pasos = 5 } = {}) {
   for (let k = 1; k <= pasos; k++) { await ir(MOVIL ? "touchMove" : "mouseMoved", k); await w(ms / pasos); }
   await ir(MOVIL ? "touchEnd" : "mouseReleased", pasos); await w(500);
 }
+// sacar el cerillo del cajón (a lo largo de la caja) y rasparlo rápido sobre la lija que se ve (o fuera de ella, o despacio)
+async function sacar() { const p = await P("sacar"); await arrastrar(p.x, p.y, p.dx * 1.2, p.dy * 1.2, 10); await w(500); }
+async function rasparLija({ fuera = false, ms = 70 } = {}) { const l = await P("lija"); await jalon(fuera ? l.fuera : l.de, fuera ? l.fueraA : l.a, ms); }
+async function sacarYRaspar(o) { await sacar(); await rasparLija(o); }
 async function arrastrar(x, y, dx, dy, pasos = 12) {
   await puntero("abajo", x, y);
   for (let k = 1; k <= pasos; k++) { await puntero("mover", x + (dx * k) / pasos, y + (dy * k) / pasos); await w(30); }
@@ -130,7 +134,7 @@ async function prepararse() {
 }
 // encender con la mano: raspar, arrastrar el cerillo a la boca, abrir la palanca
 async function encender() {
-  const c = await P("caja"); await raspar(c); await w(800);
+  await sacarYRaspar(); await w(800);
   const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16);
   await llaveA(85, 90);
   return hastaQue(() => E("encendido"), 4000);
@@ -215,8 +219,8 @@ if (va("toques")) {
   anota("realismo «manguera»: recorrerla de punta a punta la revisa", await E("manguera_revisada"));
   await w(1800); await vista("completa");
   { const c = await P("caja"); await toque(c.x, c.y); }
-  anota("un toque a la caja ya no prende: pide raspar", (await E("cerillo")) === "guardado" && /Raspa el cerillo/.test(await aviso()), { aviso: await aviso() });
-  const c = await P("caja"); await raspar(c);
+  anota("un toque a la caja ya no prende: pide sacar un cerillo", (await E("cerillo")) === "guardado" && /Saca un cerillo/.test(await aviso()), { aviso: await aviso() });
+  await sacarYRaspar();
   anota("raspar el cerillo en la caja lo prende (encendido en la mano)", (await E("cerillo")) === "encendido_lejos");
   // al tomar el cerillo la cámara se acerca a la caja y a la boca; con el cerillo en la boca vuelve a «Ver todo» (la llave)
   const camQuieta = async () => { await w(300); for (let t = 0; t < 40 && (await M("viajando()")); t++) await w(100); await w(200); };
@@ -241,7 +245,7 @@ if (va("toques")) {
   await llaveA(0, 0);
   anota("girar la palanca de regreso cierra el gas: se apaga", await hastaQue(async () => (await E("tipo_de_flama")) === "apagada", 3000));
   // ninguna pieza se pierde: el cerillo prendido que queda lejos regresa solo a la mano (quemador.js, a más de 20 cm)
-  await reinicia(LISTO); await vista("completa"); { const c = await P("caja"); await raspar(c); }
+  await reinicia(LISTO); await vista("completa"); { await sacarYRaspar(); }
   await evalua("(__mechero.partes.mechero_cerillo.position.y += 2, __mechero.cambio(), true)");
   anota("rescate: el cerillo perdido lejos de la mesa regresa solo", (await E("cerillo")) === "encendido_lejos" && await hastaQue(async () => (await evalua("__mechero.partes.mechero_cerillo.position.y")) < 1, 3000), { cerillo: await E("cerillo"), y: await evalua("__mechero.partes.mechero_cerillo.position.y") });
 }
@@ -271,7 +275,7 @@ if (va("sonda")) {
 // ---------------------------------------------------------------- errores con consecuencia
 if (va("errores")) {
   await cel(); await reinicia({});
-  const c = await P("caja"); await raspar(c);
+  await sacarYRaspar();
   anota("raspar sin prepararse: se chamusca, no prende el cerillo y se cuenta", (await errores("sin_proteccion")) === 1 && (await E("cerillo")) === "guardado" && /Prepárate/.test(await aviso()), { aviso: await aviso() });
   await reinicia(LISTO);
   await evalua("__mechero.mq().gas(90)");
@@ -346,14 +350,15 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     const ok = mx < 0.0005 && !viajes; quietas.push(ok);
     if (!ok) anotaG(`Guíame: en el paso «${n}» la cámara se queda quieta 5 s sin tocar nada`, false, { movio_m: +mx.toFixed(4), viajes });
   };
-  const otroCerillo = async () => { const c = await P("caja"); await raspar(c); await w(500); const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16); };
+  const otroCerillo = async () => { await sacarYRaspar(); await w(500); const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16); };
   const acciones = [
     ["listo", "manguera", async () => { anotaG("Guíame abre y resalta «Prepárate»", await evalua("document.getElementById('preparar').open && document.getElementById('preparar').classList.contains('guiada')")); await prepararse(); }],
     // «aire» (collarín cerrado antes de encender) ya se cumple: se marca solo y sigue «cerillo»
-    ["manguera", "cerillo", async () => { await recorrer(0, 1); await w(600); await fotoG("cel-guiame-manguera.png"); }],
-    ["cerillo", "boca", async () => { const c = await P("caja"); await raspar(c); await w(400); }],
+    ["manguera", "sacar", async () => { await recorrer(0, 1); await w(600); await fotoG("cel-guiame-manguera.png"); }],
+    ["sacar", "cerillo", async () => { await w(900); await fotoG("cel-guiame-sacar.png"); await sacar(); }],
+    ["cerillo", "boca", async () => { await fotoG("cel-guiame-raspar.png"); await rasparLija(); await w(400); }],
     // el cerillo dura 8 s: si se apaga antes de llegar, la tarjeta pide otro (como el alumno)
-    ["boca", "gas", async () => { if ((await E("cerillo")) === "guardado") { const c = await P("caja"); await raspar(c); await w(400); } const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16); await fotoG("cel-guiame-cerillo.png"); }],
+    ["boca", "gas", async () => { if ((await E("cerillo")) === "guardado") { await sacarYRaspar(); await w(400); } const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16); await fotoG("cel-guiame-cerillo.png"); }],
     ["gas", "azul", async () => {
       if ((await E("cerillo")) !== "encendido_en_la_boca" && !(await E("encendido"))) {
         anotaG("Guíame «gas» con el cerillo apagado: el texto pide otro y la flecha va al cerillo", /cerillo/.test(await evalua("document.getElementById('paso-texto').textContent")) && (await paso()).control === "cerillo");
@@ -474,7 +479,7 @@ if (va("manos")) {
   const H = () => M("mano()");
   await reinicia(LISTO); await vista("completa");
   anota("mano: se carga después del arranque (no en él)", await hastaQue(async () => (await H()).lista, 8000), await H());
-  const d0 = (await H()).destellos; { const c = await P("caja"); await raspar(c); }
+  const d0 = (await H()).destellos; { await sacarYRaspar(); }
   const h1 = await H();
   anota("mano: al raspar aparece pellizcando el cerillo y destella al prender", h1.visible && h1.pose === "pellizcar" && (await E("cerillo")) === "encendido_lejos" && h1.destellos > d0, h1);
   await w(700); await foto("mano-cerillo.png");
@@ -536,15 +541,89 @@ if (va("manos")) {
   await evalua("__mechero.abrirGuia(false)"); await w(300);
   // interruptor en «Calidad» (Controles alternativos): apagada no aparece
   await evalua("(document.getElementById('a-manos').click(), true)"); await w(100);
-  await reinicia(LISTO); await vista("completa"); { const c = await P("caja"); await raspar(c); }
+  await reinicia(LISTO); await vista("completa"); { await sacarYRaspar(); }
   const off = await H();
   anota("«Calidad · Manos holograma» apagado: la mano no aparece (y queda guardado)", !off.encendida && !off.visible && (await evalua("localStorage.getItem('cv-manos')")) === "0", off);
   await evalua("(document.getElementById('a-manos').click(), true)");
   // cuadros con la mano a la vista contra sin ella (mismo equipo de prueba: swiftshader, no un cel)
   const fps = () => evalua("new Promise((ok) => { let n = 0; const t0 = performance.now(); const f = () => { __mechero.cambio(); n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else ok(Math.round(n / ((performance.now() - t0) / 1000))); }; requestAnimationFrame(f); })");
   await reinicia(LISTO); await vista("completa"); const sin = await fps();
-  { const c = await P("caja"); await raspar(c); } await w(400); const con = await fps();
+  { await sacarYRaspar(); } await w(400); const con = await fps();
   anota("mano: con la mano a la vista no baja de 30 cuadros por segundo (swiftshader, sin tarjeta)", con >= 30, { sin, con });
+}
+
+// ---------------------------------------------------------------- manos, ronda 2 (Gato, en su cel)
+// la mano sigue al dedo en todo el arrastre; tamaño real; el cerillo a dos manos (nunca prende sin raspado rápido sobre la
+// lija); los tres estilos (capturas para docs/pulido/manos)
+if (va("ronda2")) {
+  await cel();
+  const H = () => M("mano()"), HI = () => M("manoIzq()"), cer = () => M("cer()");
+  await reinicia(LISTO); await vista("completa");
+  await hastaQue(async () => (await H()).lista && (await HI()).lista, 8000);
+  { const h = await H(), m = await M("mechero()");
+    anota("tamaño real: la mano mide ≈ 19 cm y el mechero ≈ 15 cm", h.largo > 0.17 && h.largo < 0.21 && m.alto > 0.12 && m.alto < 0.18, { mano_m: h.largo, mechero_m: +m.alto.toFixed(3) }); }
+  // --- el cerillo nunca prende sin raspado rápido sobre la lija
+  const apagado = async () => (await E("cerillo")) === "guardado";
+  { const c = await P("caja"); await toque(c.x, c.y); }
+  anota("cerillo: un toque a la caja no lo prende", await apagado(), { aviso: await aviso() });
+  await reinicia(LISTO); await vista("completa");
+  { const l = await P("lija"); await jalon(l.de, l.a, 70); }   // rápido sobre la lija, pero sin sacarlo antes (hacia la izquierda no sale)
+  anota("cerillo: un jalón rápido sobre la lija sin sacarlo antes no lo prende", await apagado() && (await cer()).fase !== "afuera", await cer());
+  await reinicia(LISTO); await vista("completa");
+  await sacar();
+  const c1 = await cer(), izq = await HI();
+  anota("sacar: jalarlo a lo largo de la caja lo deja afuera, apagado, y la izquierda levanta la caja", c1.fase === "afuera" && await apagado() && c1.k > 0.9 && izq.visible && izq.pose === "apretar" && izq.lado === "izq", { cer: c1, izq: { visible: izq.visible, pose: izq.pose } });
+  await w(300); await foto("ronda2-sacar.png");
+  anota("sacar: al soltarlo afuera la cámara se acerca a la caja (vista «Raspar»)", await hastaQue(async () => (await M("vista()")) === "raspar" && !(await M("viajando()")), 3000), { vista: await M("vista()") });
+  await rasparLija({ ms: 900 });
+  anota("raspar despacio sobre la lija no prende", await apagado() && /despacio/i.test(await aviso()), { aviso: await aviso() });
+  await rasparLija({ fuera: true });
+  anota("raspar rápido fuera de la lija (en el aire) no prende", await apagado() && /Fuera de la lija/.test(await aviso()), { aviso: await aviso(), cer: await cer() });
+  await rasparLija();
+  anota("raspar rápido sobre la lija lo prende en la mano", (await E("cerillo")) === "encendido_lejos" && (await cer()).fase === null, await cer());
+  await w(200); await foto("ronda2-raspado.png");
+  anota("prendido: la izquierda baja la caja a la mesa y la suelta", await hastaQue(async () => (await cer()).k === 0 && !(await HI()).visible, 4000), { cer: await cer(), izq: (await HI()).fase });
+  anota("prendido: la cámara se aleja (vista «Cerillo»: caja y boca)", await hastaQue(async () => (await M("vista()")) === "cerillo", 2000));
+  // --- la mano sigue al dedo en todo el arrastre (cerillo a la boca, palanca, collarín)
+  const sigue = async (de, a, n = 14) => {
+    await puntero("abajo", de.x, de.y); await w(80); let off0 = null, peor = 0, vis = 0;
+    for (let i = 1; i <= n; i++) {
+      const q = typeof a === "function" ? a(i / n) : { x: de.x + (a.x - de.x) * i / n, y: de.y + (a.y - de.y) * i / n };
+      await puntero("mover", q.x, q.y); await w(60);
+      const g = await M("agarrePantalla()"); if (!g || !(await H()).visible) continue; vis++;
+      const off = { x: g.x - q.x, y: g.y - q.y }; if (i === 1) continue;   // la 1.ª muestra aún trae el salto del toque al camino
+      off0 ||= off; peor = Math.max(peor, Math.hypot(off.x - off0.x, off.y - off0.y));
+    }
+    return { vis, n, peor: Math.round(peor) };
+  };
+  const fin = async (q) => { await puntero("arriba", q.x, q.y); await w(500); };
+  await w(600);
+  { const k = await P("cerillo"), b = await P("boca"), r = await sigue(k, b);
+    anota("la mano sigue al dedo todo el arrastre del cerillo (se separa < 25 px de donde empezó respecto al dedo)", r.vis === r.n && r.peor < 25, r); await fin(b); }
+  await reinicia(LISTO); await vista("completa");
+  { const p = await P("llave_punta"); const pts = []; for (let i = 0; i <= 10; i++) pts.push(await P(`llave_punta:${p.grados + 60 * i / 10}`));
+    const r = await sigue(p, (k) => pts[Math.round(k * 10)], 10);
+    const d = await M("agarrePantalla()"), ult = pts[10], lejos = Math.round(Math.hypot(d.x - ult.x, d.y - ult.y));
+    anota("la mano sigue al dedo al girar la palanca (la toma donde está el dedo)", r.vis === r.n && r.peor < 25 && lejos < 30, { ...r, dedo_px: lejos }); await fin(ult); }
+  await evalua("__mechero.mq().mechero(true)"); await w(300); await vista("collarin");
+  { const p = await P("collarin"), o = await P("collarin_eje"), en = (a) => ({ x: o.x + 36 * Math.cos(a * Math.PI / 180), y: o.y + 36 * Math.sin(a * Math.PI / 180) });
+    const r = await sigue(p, (k) => en(90 - 60 * k), 10);
+    anota("la mano sigue al dedo al girar el collarín", r.vis === r.n && r.peor < 25, r); await fin(en(30)); }
+  // --- Guíame: en «Saca un cerillo» la cámara va a «Raspar» y la izquierda ya sostiene la caja arriba
+  await reinicia(LISTO); await evalua("__mechero.abrirGuia(true)"); await w(1200); await prepararse(); await recorrer(0, 1);
+  anota("Guíame «Saca un cerillo»: vista «Raspar» y la caja en la mano izquierda", await hastaQue(async () => (await M("guia()")).id === "sacar" && (await M("vista()")) === "raspar" && (await cer()).k === 1 && (await HI()).visible, 5000), { guia: await M("guia()"), vista: await M("vista()"), cer: await cer() });
+  await w(1500); await foto("ronda2-guiame-sacar.png");
+  await evalua("__mechero.abrirGuia(false)"); await w(300);
+  // --- los tres estilos: se eligen en «Controles alternativos → Calidad», se recuerdan, y al irse dejan lo suyo
+  for (const [e, chispas] of [["suave", 0], ["cristal", 12], ["holograma", 50]]) {
+    await evalua(`(() => { const s = document.getElementById('a-manos-estilo'); s.value = '${e}'; s.dispatchEvent(new Event('change')); return true; })()`);
+    await reinicia(LISTO); await vista("raspar"); await sacar();
+    const l = await P("lija"); await puntero("abajo", l.de.x, l.de.y); await w(50); await puntero("mover", (l.de.x + l.a.x) / 2, (l.de.y + l.a.y) / 2); await w(900);
+    await foto(`estilo-${e}.png`);
+    await puntero("arriba", (l.de.x + l.a.x) / 2, (l.de.y + l.a.y) / 2); await evalua("(__mechero.empezarDe({}), __mechero.cambio(), true)"); await w(120);
+    const h = await H();
+    anota(`estilo «${e}»: se guarda y al irse deja ${chispas ? chispas + "+ chispas" : "solo un desvanecido"}`, h.estilo === e && (await evalua("localStorage.getItem('cv-manos-estilo')")) === e && (chispas ? h.chispasN >= chispas : h.chispasN === 0), { estilo: h.estilo, fase: h.fase, chispasN: h.chispasN, uVida: h.uVida });
+  }
 }
 
 // 15 dic (bug de Gato en su cel, paso 2): al recorrer la manguera el contorno rojo del realce se estiraba en una franja
@@ -566,7 +645,7 @@ if (va("extras")) {
   await abrir(1280, 720, false);
   await vista("completa");
   await reinicia(LISTO);
-  const c = await P("caja"); await raspar(c);
+  await sacarYRaspar();
   anota("compu: con el mouse se raspa el cerillo (jalón rápido)", (await E("cerillo")) === "encendido_lejos");
   await evalua("document.getElementById('alternativos').open = true"); await w(200);
   await evalua("document.getElementById('a-acercar').click(); document.getElementById('a-gas').click()");

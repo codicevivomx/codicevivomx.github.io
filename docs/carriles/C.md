@@ -1328,6 +1328,89 @@ JSON (`datos-instrumentos/` y la de la página), con el texto «después» de la
   borde irregular, dos labios de hule levantados), oculto por defecto: sustituye al toro coral que ponía la página.
   Al recorrerla, el hule baja hasta 2.5 mm bajo el dedo (campana de ~2 cm, cero en las boquillas) y la grieta baja con él.
 
+## Encargo · Manos holograma, ronda 2 (prueba de Gato en su cel)
+
+### Cómo lo hace una persona real (regla de gestos: se copia al 100 %)
+**Encender un cerillo de caja (cajetilla de cajón, lija en los dos costados largos).**
+- **Mano izquierda:** toma la caja con el pulgar arriba y los otros cuatro dedos abajo, por el extremo izquierdo, y la
+  levanta de la mesa a la altura del pecho (unos 5 cm sobre la mesa en la escala de la pieza). El cajón queda abierto
+  hacia la derecha y un costado con lija mira a la mano derecha. La caja no se mueve mientras se raspa: la izquierda
+  la sostiene firme.
+- **Mano derecha, sacar:** pellizca un cerillo por la cola entre el pulgar y el índice y lo jala hacia afuera del cajón,
+  a lo largo de la caja (hacia la derecha), despacio (no hay prisa). Sin sacarlo del todo no se puede raspar.
+- **Mano derecha, raspar:** apoya la cabeza del cerillo en la lija con el palito inclinado hacia ella y la desliza de un
+  jalón corto y rápido (≈ 3–5 cm en menos de 0.2 s) **a lo largo de la lija**, alejándose del cuerpo. Mira la cabeza
+  del cerillo y la lija. Presión: firme pero sin quebrar el palito (aquí no se mide: el dedo no da fuerza).
+- **Si lo hace mal:** despacio → la cabeza se gasta y no prende; fuera de la lija (sobre el cartón o en el aire) → no
+  prende; sin sacarlo del cajón → no hay cómo rasparlo. Nunca prende de un toque.
+- **Después:** con el cerillo prendido en la derecha, la izquierda deja la caja en la mesa (lejos del mechero) y la suelta;
+  la derecha lleva el cerillo, sin soltarlo, a la boca del tubo. La vista se abre para ver la caja y el tubo.
+- **Qué ve el alumno:** la cámara se acerca a la caja (vista «Raspar»); al prender se aleja a la vista «Cerillo» (caja y boca).
+
+**La mano sigue al dedo.** El dedo del alumno es la punta de los dedos de la mano: mientras arrastra, la mano va donde va
+el dedo en cada momento (la palanca y el collarín se toman por donde el dedo los toca, no por el eje), sin saltos: la
+posición y el giro se suavizan en ≈ 40 ms. Tamaño real: mano adulta de 19 cm (muñeca a punta del medio) junto al
+mechero de 15 cm.
+
+### Lo que en la vida real se hace con dos manos (lista para la siguiente ronda; en esta solo el cerillo)
+**Mechero**
+- Meter la manguera en la boquilla (cambiarla): una mano sostiene el mechero por la base, la otra empuja la manguera
+  girándola un poco hasta el tope.
+- Girar el collarín con el mechero encendido: una mano sujeta la base para que no se ladee; la otra gira el collarín
+  (con el tubo caliente, solo el collarín).
+- Abrir la llave del gas con el cerillo ya en la boca: la derecha sostiene el cerillo en la boca y la izquierda abre la
+  palanca (hoy es un solo dedo: el cerillo queda solo en la boca).
+- Meter el alambre (sonda) en la flama: una mano lo sostiene con pinzas, la otra apoya el codo o la base.
+
+**Separación**
+- Verter la mezcla al embudo: una mano inclina el vaso, la otra sostiene el agitador contra el pico (agitador guía).
+- Leer la probeta: una mano la sostiene por la base sobre la mesa a la altura de los ojos; la otra vierte con el vaso.
+- Pesar con papel: una mano sostiene la cuchara y la otra golpea suave el mango para que caiga poco polvo.
+- Doblar el papel filtro: las dos manos (sostener la orilla y doblar); abrir el cono con dos dedos de una mano mientras la
+  otra lo sostiene.
+- Piseta: una mano aprieta la piseta y la otra sostiene el embudo o el vaso que recibe.
+- Pinzas con la cápsula caliente: una mano con las pinzas, la otra sostiene el azulejo o la tela.
+- Tapar y agitar (si se agita la mezcla en el vaso): una mano sostiene el vaso, la otra mueve el agitador.
+
+
+### Qué quedó (ronda 2)
+- **Bug urgente del contorno (ee05720):** al recorrer la manguera el realce rojo se estiraba hasta arriba de la pantalla.
+  Causa: la manguera viene cuantizada (enteros de 16 bits); el doblez escribía ahí, el entero se desbordaba y el vértice
+  saltaba ~1 m. La malla visible (junta, en flotantes) se veía bien; el contorno comparte la geometría de la original.
+  Ahora la posición pasa a flotantes antes del primer doblez. Prueba `SOLO=contorno`: antes 1022 mm, ahora 2.4 mm.
+- **La mano sigue al dedo** (`manos.js`): `colocar()` da la meta y `paso()` lleva posición y giro hacia ella (≈ 40 ms);
+  al aparecer y en la demo va directo. Palanca y collarín: la mano toma la pieza donde está el dedo (plano de frente a la
+  cámara por el eje), no en el eje. **Escala:** el modelo ya estaba en metros: mano 18.4 cm (muñeca a punta del medio,
+  medida vértice por vértice), mechero 13.7 cm (mesa a la boca).
+- **Cerillo a dos manos (mechero):** `crearManos({ lado: "izq" })` es la misma malla en espejo. Pasos del Guíame nuevos:
+  «Saca un cerillo» (`cerillo_afuera`) y «Ráspalo en la lija» (un paso, una acción); 12 pasos. Vista «Raspar» (de cerca, sin
+  botón). La izquierda levanta la caja 5 cm al llegar a esos pasos (o al tocar el cerillo) y la baja y suelta al prender.
+  Sacar = jalar ≥ 35 mm a lo largo de la caja; raspar = `crearRaspar` (rápido) **y** ≥ 14 px con la cabeza sobre la lija del
+  costado que se ve (plano de la lija, 52 × 13 mm). Prende en la mano (`encenderCerillo({ enMano: true })`, sin animación)
+  y la cámara se aleja a «Cerillo». El botón de «Controles alternativos» sigue prendiendo con animación, que ahora pasa por
+  la lija (`quemador.js`, vale en termómetro y separación).
+- **Estilos** (`manos.js` → `ESTILOS`): Suave, Cristal, Holograma (este a la mitad y escáner 1.5 en vez de 4); destello =
+  pulso de 0.9 s a 0.35. Selector «Estilo de manos» en «Controles alternativos → Calidad» (mechero y separación),
+  `localStorage` `cv-manos-estilo`. Capturas: `docs/pulido/manos/estilo-{suave,cristal,holograma}.webp`, `ronda2-*.webp`.
+
+- **Arreglo heredado de 95b7c45 (salió al correr el termómetro):** la grieta de la manguera es un nodo del modelo que solo
+  ocultaba el mechero: en la separación (con el modelo nuevo) se veía siempre. Ahora la oculta `quemador.js` al arrancar
+  (vale en las tres páginas) y el termómetro recibe la copia nueva de `mechero.glb` (su suite revisa que sean idénticas).
+
+### Decisiones tomadas sin preguntar (ronda 2)
+- Estilo por defecto: **Holograma** (el que Gato ya probó); Suave y Cristal se eligen.
+- Con el cerillo afuera, la caja en alto queda frente al mechero y se quedaba con el toque: un dedo a menos de 60 px de la
+  lija o 48 px de la cabeza es para raspar. Al soltar tras sacarlo, la cámara va a «Raspar» (en «Ver todo» la lija mide
+  38 px: un jalón rápido no alcanza 0.55 px/ms).
+- Soltar a medio sacar regresa el cerillo al cajón; soltar ya afuera lo deja en la mano (se raspa con otro jalón).
+- La prueba «se recuerda al volver a abrir» no se puede hacer con recarga (la suite borra `localStorage` en cada carga): se
+  revisa que el estilo quede guardado en el teléfono y que la página lo lea al arrancar.
+
+### Riesgos para Gato
+- A escala real la mano se ve **muy grande** en primer plano (sale hacia la cámara desde abajo, como la de uno): tapa buena
+  parte de la escena aunque deja libre el punto del dedo. Si estorba, se acorta lo que se ve del antebrazo o se aleja.
+- En las capturas (swiftshader, fondo claro) los tres estilos se distinguen poco: hay que verlos en el cel.
+
 ## Pedidos
 - **C → A · `CAM.verTodo` con `marco: true` y `evitar`:** mide la pieza para la franja sin lo de `evitar`, pero la centra
   en el marco del kit, que no lo cuenta (solo mira el 40 % del centro). A 360 px la caja de cerillos quedaba bajo el chip

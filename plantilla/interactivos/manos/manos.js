@@ -18,12 +18,29 @@
 //   MANO.soltar()                          // se deshace en partículas
 //   MANO.demo({ pose, ms, cuadro(k) })     // la mano hace sola la acción una vez (Guíame); cuadro(k) la coloca, k 0…1
 //   MANO.paso(dt) en el ciclo → true si hay que dibujar · MANO.encendida / MANO.encender(v) (interruptor de «Calidad»)
+//   crearManos({ …, lado: "izq" })        // la mano izquierda: la misma malla en espejo
+//   MANO.ponerEstilo("suave" | "cristal" | "holograma") (se guarda en el teléfono: localStorage cv-manos-estilo)
+//
+// Ronda 2 (Gato, en su cel): la mano sigue al dedo con posición y giro suavizados (≈ 40 ms, colocar() da la meta);
+// mide 19 cm como una mano adulta (el modelo ya está en metros: escala 1); el destello es un pulso lento, no un flash.
 //
 // Lo que nunca hace: tapar el dedo, cambiar el estado de la pieza, usar la fuerza del toque.
 // shortcut: vive en interactivos/manos/ porque kit/ es del carril A; pedido a A en docs/carriles/C.md para moverla al kit.
 import * as THREE from "three";
 
 const CLAVE = "cv-manos";            // localStorage: "0" apagada
+const CLAVE_ESTILO = "cv-manos-estilo";
+const leerEstilo = () => { try { const e = localStorage.getItem(CLAVE_ESTILO); return ESTILOS[e] ? e : "holograma"; } catch { return "holograma"; } };
+// los tres estilos que Gato elige en «Controles alternativos → Calidad → Estilo de manos»
+//   suave: blanco azulado muy claro, casi sin borde, brillo difuso, respira (opacidad sube y baja cada 3 s), sin escáner;
+//          aparece y se va desvaneciéndose en 0.6 s (sin chispas)
+//   cristal: vidrio esmerilado (mezcla normal, no aditiva) con borde fino, sin brillo fuerte; pocas chispas, lentas
+//   holograma: el de la ronda 1 a la mitad de intensidad y con el escáner más lento
+export const ESTILOS = {
+  suave: { azul: "#cfe4ff", claro: "#ffffff", fresP: 0.9, fres: 0.35, base: 0.13, esc: 0, escV: 0, resp: 0.35, gan: 0.9, aditiva: true, dibuja: false, desvanece: 0.6, chispas: 0, chispasV: 1, chispasVida: 0.9 },
+  cristal: { azul: "#dbe7ef", claro: "#ffffff", fresP: 5, fres: 0.55, base: 0.2, esc: 0, escV: 0, resp: 0, gan: 0.85, aditiva: false, dibuja: false, desvanece: 0.3, chispas: 12, chispasV: 0.35, chispasVida: 1.6 },
+  holograma: { azul: "#3fb6ff", claro: "#d6f3ff", fresP: 2, fres: 0.9, base: 0.03, esc: 1, escV: 1.5, resp: 0, gan: 0.5, aditiva: true, dibuja: true, desvanece: 0.25, chispas: 1, chispasV: 1, chispasVida: 0.9 },
+};
 const leerEncendida = () => { try { if (/[?&]manos=0\b/.test(location.search)) return false; return localStorage.getItem(CLAVE) !== "0"; } catch { return true; } };
 
 const VERT = /* glsl */`
@@ -42,38 +59,57 @@ void main() {
   gl_Position = projectionMatrix * mv;
 }`.replace("#include <common>", "#include <common>\nuniform mat4 uMano;");
 const FRAG = /* glsl */`
-uniform float uT, uInt, uAparece, uDestello, uVida, uParpadeo, uHueco;
+uniform float uT, uInt, uAparece, uDestello, uVida, uParpadeo, uHueco, uFresP, uFres, uBase, uEsc, uEscV, uResp, uGan;
 uniform vec2 uDedo; uniform vec3 uAzul, uClaro;
 varying vec3 vN; varying vec3 vPV; varying vec3 vLoc;
 void main() {
-  float f = pow(1.0 - abs(dot(normalize(vN), normalize(-vPV))), 2.0);
-  float esc = smoothstep(0.9, 1.0, 0.5 + 0.5 * sin(vLoc.y * 260.0 + uT * 4.0));      // líneas de escáner que bajan
+  float f = pow(1.0 - abs(dot(normalize(vN), normalize(-vPV))), uFresP);
+  float esc = uEsc * smoothstep(0.9, 1.0, 0.5 + 0.5 * sin(vLoc.y * 260.0 + uT * uEscV));   // líneas de escáner que bajan
+  float resp = 1.0 - uResp * (0.5 + 0.5 * sin(uT * 2.0944));                            // respira: un ciclo cada 3 s
   float frente = uAparece * 0.30 - 0.07;                                              // se dibuja de la muñeca a las puntas
   float dib = smoothstep(frente, frente - 0.015, vLoc.y);
   float borde = smoothstep(0.012, 0.0, abs(vLoc.y - frente)) * (1.0 - step(0.999, uAparece));
   float k = (0.45 + 0.55 * uInt + uDestello) * mix(1.0, 0.25 + 0.75 * step(0.5, fract(uT * 14.0)), uParpadeo);
-  float a = (0.03 + 0.9 * f + 0.22 * esc + borde) * k * dib * uVida;
+  float a = (uBase + uFres * f + 0.22 * esc + borde) * k * dib * uVida * uGan * resp;
   a *= smoothstep(uHueco * 0.6, uHueco, distance(gl_FragCoord.xy, uDedo));         // nunca tapa el dedo
   vec3 c = mix(uAzul, uClaro, clamp(f * 0.6 + uDestello + borde, 0.0, 1.0)) * (0.7 + 0.8 * uInt);
-  gl_FragColor = vec4(c, clamp(a, 0.0, 1.0));                                         // aditiva: el alfa también suma (lienzo transparente)
+  gl_FragColor = vec4(min(c, vec3(1.0)), clamp(a, 0.0, 1.0));                         // aditiva: el alfa también suma (lienzo transparente)
 }`;
 
-export function crearManos({ escena, renderer, cargador, url, particulas = 120, escala = 1 } = {}) {
+export function crearManos({ escena, renderer, cargador, url, particulas = 120, escala = 1, lado = "der" } = {}) {
   const U = {
     uT: { value: 0 }, uInt: { value: 0.5 }, uAparece: { value: 0 }, uDestello: { value: 0 }, uVida: { value: 1 }, uParpadeo: { value: 0 },
-    uHueco: { value: 0 }, uDedo: { value: new THREE.Vector2(-1e4, -1e4) }, uMano: { value: new THREE.Matrix4() },
+    uHueco: { value: 0 }, uFresP: { value: 2 }, uFres: { value: 0.9 }, uBase: { value: 0.03 }, uEsc: { value: 1 }, uEscV: { value: 1.5 }, uResp: { value: 0 }, uGan: { value: 1 }, uDedo: { value: new THREE.Vector2(-1e4, -1e4) }, uMano: { value: new THREE.Matrix4() },
     uAzul: { value: new THREE.Color("#3fb6ff") }, uClaro: { value: new THREE.Color("#d6f3ff") },
   };
   const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false,
     blending: THREE.AdditiveBlending, side: THREE.FrontSide });
-  const raiz = new THREE.Group(); raiz.name = "mano_holograma"; raiz.visible = false; raiz.scale.setScalar(escala);
+  const raiz = new THREE.Group(); raiz.name = "mano_holograma"; raiz.visible = false; raiz.scale.set(lado === "izq" ? -escala : escala, escala, escala);   // izquierda: en espejo (three voltea las caras solo)
   const M = { lista: false, visible: false, encendida: leerEncendida(), poseActual: null, cargar, mostrar, pose, colocar, intensidad,
-    destello, parpadeo, dedo, soltar, demo, cortarDemo, paso, encender, agarre, orientar, raiz, enDemo: () => !!dem,
+    destello, parpadeo, dedo, soltar, demo, cortarDemo, paso, encender, agarre, orientar, raiz, enDemo: () => !!dem, estilo: leerEstilo(), ponerEstilo,
+    puntoAgarre: () => (M.lista ? agarre().clone().multiply(raiz.scale).applyQuaternion(raiz.quaternion).add(raiz.position) : null),
     // para pruebas: lo que se ve de la mano
     estado: () => ({ lista: M.lista, visible: M.visible, encendida: M.encendida, pose: M.poseActual, peso: +(metas[M.poseActual] || 0).toFixed(2), fase, demo: !!dem, int: +U.uInt.value.toFixed(2),
       meta: metaInt, destello: +U.uDestello.value.toFixed(2), destellos, parpadeo: U.uParpadeo.value, chispas: chispas.visible, dedo: U.uDedo.value.toArray(), hueco: U.uHueco.value,
-      pos: raiz.position.toArray() }) };
-  let malla = null, nodo = null, cargando = null, quiere = null, fase = "oculta", tFase = 0, metaInt = 0.5, tParpadeo = 0, dem = null;
+      pos: raiz.position.toArray(), estilo: M.estilo, lado, uVida: +U.uVida.value.toFixed(2), chispasN: nChispas,
+      largo: M.lista ? +largo().toFixed(3) : 0 }) };
+  let malla = null, nodo = null, cargando = null, quiere = null, fase = "oculta", tFase = 0, metaInt = 0.5, tParpadeo = 0, dem = null, tDest = -1, pegar = true, nChispas = 0;
+  const metaP = new THREE.Vector3(), metaQ = new THREE.Quaternion();
+  // largo de la mano en el mundo (muñeca a la punta del medio): 19 cm en una mano adulta
+  // (la malla viene cuantizada: se mide en el sistema de la mano, como el escáner, y se pasa a metros con la escala)
+  const largo = () => {   // vértice por vértice en el sistema de la mano (la caja de una malla girada se infla)
+    raiz.updateMatrixWorld(true); const m = new THREE.Matrix4().copy(raiz.matrixWorld).invert().multiply(malla.matrixWorld), p = malla.geometry.attributes.position, v = new THREE.Vector3();
+    let y = 0; for (let k = 0; k < p.count; k++) y = Math.max(y, v.fromBufferAttribute(p, k).applyMatrix4(m).y);
+    return y * Math.abs(raiz.scale.y);
+  };
+  function ponerEstilo(nombre) {
+    const e = ESTILOS[nombre] || ESTILOS.holograma; M.estilo = ESTILOS[nombre] ? nombre : "holograma";
+    try { localStorage.setItem(CLAVE_ESTILO, M.estilo); } catch { /* sin almacenamiento */ }
+    U.uAzul.value.set(e.azul); U.uClaro.value.set(e.claro);
+    for (const [u, k] of [["uFresP", "fresP"], ["uFres", "fres"], ["uBase", "base"], ["uEsc", "esc"], ["uEscV", "escV"], ["uResp", "resp"], ["uGan", "gan"]]) U[u].value = e[k];
+    mat.blending = e.aditiva ? THREE.AdditiveBlending : THREE.NormalBlending; mat.needsUpdate = true;
+    matP.color.set(e.aditiva ? "#7fd4ff" : "#eef6ff");
+  }
   const agarres = {}, pesos = {}, metas = {};
 
   function cargar() {
@@ -101,7 +137,7 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
     pose(nombre, peso);
     if (fase === "oculta" || fase === "deshace") {
       for (const n of Object.keys(metas)) pesos[n] = metas[n];           // aparece ya en su pose
-      fase = "aparece"; tFase = 0; U.uAparece.value = 0; U.uVida.value = 1; U.uDestello.value = 0;
+      fase = "aparece"; tFase = 0; U.uAparece.value = 0; U.uVida.value = 1; U.uDestello.value = 0; tDest = -1; pegar = true;
     }
     raiz.visible = true; M.visible = true;
   }
@@ -110,8 +146,9 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
   function agarre(nombre = M.poseActual) { return agarres[nombre] || vA.set(0, 0.1, -0.05); }
   function colocar(punto, q) {
     if (!M.lista) return;
-    if (q) raiz.quaternion.copy(q);
-    raiz.position.copy(punto).sub(agarre().clone().multiplyScalar(escala).applyQuaternion(raiz.quaternion));
+    if (q) metaQ.copy(q); else metaQ.copy(raiz.quaternion);
+    metaP.copy(punto).sub(agarre().clone().multiply(raiz.scale).applyQuaternion(metaQ));
+    if (pegar || dem) { raiz.quaternion.copy(metaQ); raiz.position.copy(metaP); pegar = false; }   // al aparecer (y en la demo) va directo
   }
   // la mano llega desde abajo a la derecha de la pantalla, con el dorso hacia quien mira; `giro` (rad) la rota de frente
   const qO = new THREE.Quaternion(), mO = new THREE.Matrix4(), eX = new THREE.Vector3(), eY = new THREE.Vector3(), eZ = new THREE.Vector3();
@@ -123,7 +160,7 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
   }
   function intensidad(v) { metaInt = Math.min(1, Math.max(0, v)); }
   let destellos = 0;
-  function destello() { U.uDestello.value = 1; destellos++; }
+  function destello() { tDest = 0; destellos++; }   // un pulso lento (0.9 s), no un flash
   function parpadeo(ms = 450) { tParpadeo = ms / 1000; }
   function dedo(x, y) {
     if (x == null) { U.uDedo.value.set(-1e4, -1e4); return; }
@@ -135,19 +172,23 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
   const geoP = new THREE.BufferGeometry(); geoP.setAttribute("position", new THREE.BufferAttribute(posP, 3));
   const matP = new THREE.PointsMaterial({ color: "#7fd4ff", size: 3, sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   const chispas = new THREE.Points(geoP, matP); chispas.visible = false; chispas.frustumCulled = false; chispas.renderOrder = 21;
-  let vidaP = 0;
+  let vidaP = 0, vidaP0 = 0.9;
   function soltar() {
     if (dem) dem = null;
     if (!M.visible || fase === "deshace") return;
     fase = "deshace"; tFase = 0;
+    const e = ESTILOS[M.estilo]; nChispas = e.chispas === 1 ? N : Math.min(N, e.chispas);   // 1 = todas; si no, cuántas
+    if (!nChispas) return;
     malla.updateMatrixWorld(true);
     const p = malla.geometry.attributes.position, v = new THREE.Vector3();
     for (let i = 0; i < N; i++) {
+      if (i >= nChispas) { posP.set([0, -1e3, 0], i * 3); velP.set([0, 0, 0], i * 3); continue; }
       malla.getVertexPosition(Math.floor(Math.random() * p.count), v).applyMatrix4(malla.matrixWorld);
       posP.set([v.x, v.y, v.z], i * 3);
-      velP.set([(Math.random() - 0.5) * 0.03, 0.04 + Math.random() * 0.06, (Math.random() - 0.5) * 0.03], i * 3);
+      const v0 = e.chispasV;
+      velP.set([(Math.random() - 0.5) * 0.03 * v0, (0.04 + Math.random() * 0.06) * v0, (Math.random() - 0.5) * 0.03 * v0], i * 3);
     }
-    geoP.attributes.position.needsUpdate = true; vidaP = 0.9; chispas.visible = true; matP.opacity = 1;
+    geoP.attributes.position.needsUpdate = true; vidaP = vidaP0 = e.chispasVida; chispas.visible = true; matP.opacity = 1;
   }
   // ---- la mano hace sola la acción una vez (Guíame)
   function demo({ pose: p, ms = 1800, cuadro }) {
@@ -164,7 +205,7 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
     if (vidaP > 0) {
       vidaP -= dt;
       for (let i = 0; i < N * 3; i += 3) { posP[i] += velP[i] * dt; posP[i + 1] += velP[i + 1] * dt; posP[i + 2] += velP[i + 2] * dt; velP[i + 1] += 0.02 * dt; }
-      geoP.attributes.position.needsUpdate = true; matP.opacity = Math.max(0, vidaP / 0.9);
+      geoP.attributes.position.needsUpdate = true; matP.opacity = Math.max(0, vidaP / vidaP0);
       if (vidaP <= 0) chispas.visible = false;
       sucio = true;
     }
@@ -176,10 +217,17 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
       try { dem.cuadro(k); } catch (e) { console.warn("manos:", e); }
       if (k >= 1) { dem = null; soltar(); }
     }
-    if (fase === "aparece") { U.uAparece.value = Math.min(1, tFase / 0.25); if (tFase >= 0.25) fase = "activa"; }
-    if (fase === "deshace") { U.uVida.value = Math.max(0, 1 - tFase / 0.25); if (tFase >= 0.25) { fase = "oculta"; raiz.visible = false; M.visible = false; } }
+    const e = ESTILOS[M.estilo], dur = e.desvanece;
+    if (fase === "aparece") {
+      if (e.dibuja) U.uAparece.value = Math.min(1, tFase / 0.25); else { U.uAparece.value = 1; U.uVida.value = Math.min(1, tFase / dur); }
+      if (tFase >= (e.dibuja ? 0.25 : dur)) { fase = "activa"; U.uVida.value = 1; }
+    }
+    if (fase === "deshace") { U.uVida.value = Math.max(0, 1 - tFase / dur); if (tFase >= dur) { fase = "oculta"; raiz.visible = false; M.visible = false; } }
+    // sigue al dedo: posición y giro hacia la meta de colocar(), sin saltos (≈ 40 ms)
+    const s = 1 - Math.exp(-dt * 25);
+    raiz.position.lerp(metaP, s); raiz.quaternion.slerp(metaQ, s);
     U.uInt.value += (metaInt - U.uInt.value) * Math.min(1, dt * 8);
-    U.uDestello.value = Math.max(0, U.uDestello.value - dt * 2.5);
+    if (tDest >= 0) { tDest += dt; U.uDestello.value = tDest < 0.9 ? 0.35 * Math.sin(Math.PI * tDest / 0.9) : 0; if (tDest >= 0.9) tDest = -1; }
     tParpadeo = Math.max(0, tParpadeo - dt); U.uParpadeo.value = tParpadeo > 0 ? 1 : 0;
     if (malla) {
       const inf = malla.morphTargetInfluences, dic = malla.morphTargetDictionary;
@@ -190,5 +238,6 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
     }
     return true;
   }
+  ponerEstilo(M.estilo);
   return M;
 }

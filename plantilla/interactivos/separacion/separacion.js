@@ -1657,6 +1657,8 @@ $("empezar").addEventListener("click", iniciar);
 document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
 $("a-manos").checked = MANO.encendida;
 $("a-manos").addEventListener("change", (ev) => { MANO.encender(ev.target.checked); if (ev.target.checked) MANO.cargar(); cambio(); });
+$("a-manos-estilo").value = MANO.estilo;   // ronda 2: Suave · Cristal · Holograma (se guarda en el teléfono)
+$("a-manos-estilo").addEventListener("change", (ev) => { MANO.ponerEstilo(ev.target.value); cambio(); });
 // controles alternativos (cerrados): lo mismo que con la mano en el 3D
 $("a-p10-menos").addEventListener("click", () => moverPesa("pesa_10", E.jinete_10 - 0.1, true));
 $("a-p10-mas").addEventListener("click", () => moverPesa("pesa_10", E.jinete_10 + 0.1, true));
