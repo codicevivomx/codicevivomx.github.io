@@ -1,0 +1,23 @@
+{
+ "vista": "Frente al Templo Mayor, Templo Mayor en corte N-S",
+ "corte": {
+  "elemento": "templo_mayor",
+  "plano": "vertical norte-sur por el centro del templo (gira con él)",
+  "quita": "poniente",
+  "desfase_por_etapa_m": 0.25,
+  "nota": "Cada etapa interior se corta 0.25 m más al poniente que la que la cubre, para que se vea su contorno en el corte."
+ },
+ "profundidad": {
+  "rango_m": [
+   12.42,
+   322.25
+  ],
+  "medida": "distancia sobre el eje de la cámara (Z de vista)",
+  "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",
+  "codigo": "valor = 1 + (max - d) / (max - min) · 65534; 65535 = más cerca, 1 = más lejos, 0 = cielo"
+ },
+ "resolucion": [
+  1920,
+  1080
+ ]
+}

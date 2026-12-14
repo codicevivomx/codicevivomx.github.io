@@ -1,0 +1,18 @@
+{
+ "recorrido": "De la aérea a la llegada por la calzada",
+ "cuadro": 1,
+ "de": 240,
+ "profundidad": {
+  "rango_m": [
+   777.0,
+   15928.0
+  ],
+  "medida": "distancia sobre el eje de la cámara (Z de vista)",
+  "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",
+  "codigo": "valor = 1 + (max - d) / (max - min) · 65534; 65535 = más cerca, 1 = más lejos, 0 = cielo"
+ },
+ "resolucion": [
+  1920,
+  1080
+ ]
+}

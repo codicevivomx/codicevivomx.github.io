@@ -701,3 +701,19 @@ Decisiones (revisar con Gato):
 
   Sobre el recinto: las calles que dan las fuentes miden menos de 500 m, así que su «unos 500 m» es redondeo; se dibuja con las calles. Sobre Tlacopan: Gurría mide solo el tramo sobre el agua.
 - Semáforo: tomé «B · 08:27» para los renders. Al terminar decía «C · 08:33»: C lo tomó mientras yo renderizaba. Lo vacié sin fijarme y lo devolví a «C · 08:33» en segundos.
+
+### Parte 4 · Recorridos y corte
+- Recorridos en `datos.json` (`recorridos`):
+  - a, de la aérea a la calzada (240 cuadros);
+  - b, de la calzada a la entrada del recinto (240);
+  - c, de la entrada al frente del templo (180).
+- En `maqueta.blend` cada uno es una cámara animada, `recorrido-<id>`. Pasa por los puntos «paso» y reparte los cuadros según la distancia; la mira y la lente se interpolan.
+- El cuadro inicial y el final van en `referencias/recorrido-<id>/{inicio,final}/` con los mismos 4 tipos. Sus rangos de profundidad son iguales a los de las vistas de salida y llegada, lo que confirma que empiezan y acaban en ellas.
+- Templo Mayor en corte:
+  - Las etapas I, II, III, IVa, IVb, V y VI van una dentro de otra, cada una con su fecha de López Luján 2020, fig. 1.
+  - Ninguna tiene medidas publicadas en las fuentes que abrí, así que todas van en gris (`sin_fuente`), en tonos de 110 a 200, con escala de esquema 0.22 + 0.11·i de la VII. Solo la VII (la que vieron los españoles) tiene medidas con fuente.
+  - El corte es un plano N-S que gira con el templo y quita la mitad poniente. Cada etapa interior se corta 0.25 m más al poniente para que asome su contorno.
+  - Se hace con bisección más tapa sobre copias en la colección «Corte». Probé primero un booleano EXACT, pero borraba los cuerpos apilados.
+- La vista 4 sin corte es `referencias/4-frente-templo-mayor/`; con corte, `referencias/4-frente-templo-mayor-corte/`.
+- Pendiente para la fase 2: buscar las medidas de cada etapa en los informes del Proyecto Templo Mayor (Matos Moctezuma; López Luján) para sacarlas del gris.
+- El código de las partes 3 y 4 vive en el mismo `maqueta.py`, así que entró completo en el commit de la parte 3. Este commit lleva los renders de la parte 4 y estas notas.
