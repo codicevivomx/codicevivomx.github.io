@@ -1211,11 +1211,68 @@ suben (`*.mp4` está en `.gitignore`). `captura-separacion.mjs` usa los mismos d
 - **`crearRescate` no se adoptó:** en las tres piezas todo lo suelto se recoloca desde el estado cada cuadro y el
   cerillo ya regresa solo a la mano (`quemador.js`, a más de 20 cm). Prueba nueva del cerillo perdido.
 - **Zona de 40 px:** llega con `elegirToque` (`MIN_PX`); no había un 28 en el código de C.
-- **Sonidos (`declararSonidos`):** en main no hay pedido de A sobre «la sala»; queda pendiente.
+- **Sonidos (`declararSonidos`):** en main no había pedido de A sobre «la sala»; se hizo el 14 dic (abajo).
 - `encuadre-piezas/encuadre.js` sigue: la prensa lo usa.
 - **Suites:** mechero 81/81, balanza 115/115, termómetro 96/96 (usa `quemador.js`), separación 70/70 en partes (arranque 15,
   Guíame 360/390/412 9+9+9, resto 28); a 412 el paso «agua» falló una vez (el toque de la piseta cayó en el papel) y pasó al
   repetir: intermitente, sin aislar.
+
+## Encargo (14 dic) · Sonidos de la sala y lista de realismo
+- **Sonidos (pedido de A, 13 dic):** mechero, balanza y separación declaran sus objetos con `declararSonidos` y suenan
+  con `sonarObjeto` / `roce` / `roceMovido` (claves de `sala-sonidos/candidatos.json`). Lo de quemador (cerillo,
+  encendido, collarín, llave del gas, gas, flama) se declara en `quemador.js`, así suena igual en termómetro y separación.
+  Decisiones: sin elección suena lo de antes (el archivo propio o el `respaldo` de `sonar`); los objetos que la sala marca
+  `continuo` (collarín, llave, pesa que corre, tornillo del cero, gas, flama, polvo, agitador, verter, hervor) van con
+  `continuo: true`; sin grabación continua el kit sintetiza el roce (cambia el «tic» de antes por un roce suave).
+  `mechero/sonidos.js` ya no lo usa nadie (no lo borré). Quedan con genérico: el clic de la llave en su tope, la tarjeta
+  «Prepárate» y la llegada de piseta, probeta y vasos (no son objetos de la sala). No entran al catálogo (es de A).
+
+### Realismo: pasos del Guíame que hoy son un toque y en la realidad son un movimiento (SOLO LISTA, sin programar)
+Reglas: acción real, no toque · revisar es buscar · el objeto reacciona · nada de usos extra en esta ronda.
+
+**Mechero**
+| Paso | Antes | Gesto propuesto | Después |
+|---|---|---|---|
+| 2 manguera | Toca la manguera para revisarla de punta a punta: sin grietas y bien metida. | Recorrer: deslizar el dedo a lo largo de la manguera, de la llave al mechero (cuenta lo recorrido, no el toque). | Recorre la manguera con el dedo, de la llave al mechero: busca grietas y revisa que entre hasta el tope en las dos puntas. |
+| 2b cambiarla | (si está agrietada) Tócala otra vez para cambiarla por una buena. | Jalar: arrastrar la manguera vieja fuera de la boquilla y llevar la nueva hasta meterla. | Jala la manguera agrietada para sacarla y mete la nueva hasta el tope en las dos boquillas. |
+
+**Balanza**
+| Paso | Antes | Gesto propuesto | Después |
+|---|---|---|---|
+| 1 mesa | Déjala en una mesa plana y firme: al cargarla bien, llega sola. | Llevar: arrastrar desde la base hasta la mesa y soltar despacio (si se suelta rápido, golpea: el fiel se mueve). | Llévala tomada de la base hasta la mesa plana y bájala despacio. |
+| 4 poner | Toca una de las muestras que están en la mesa: pasa al centro del platillo. El fiel sube. | Llevar: arrastrar la muestra hasta el centro del platillo y soltarla; lejos del centro, se acomoda mal. | Lleva una muestra con el dedo hasta el centro del platillo y suéltala. El fiel sube. |
+| 10 quitar | Toca la muestra del platillo: regresa a la mesa. | Llevar: arrastrarla del platillo a la mesa. | Arrastra la muestra del platillo de regreso a la mesa. |
+
+**Separación**
+| Paso | Antes | Gesto propuesto | Después |
+|---|---|---|---|
+| 3 vaciar_sal | Toca el papel con la sal: la vacías en el vaso de la mezcla. | Llevar e inclinar (`crearInclinar`, como la cuchara): el papel al vaso y ladearlo; de golpe se tira fuera. | Lleva el papel con la sal hasta el vaso de la mezcla y ládealo despacio para vaciarla. |
+| 5 vaciar_arena | Toca el papel con la arena: la vacías en el mismo vaso. | El mismo de la sal. | Lleva el papel con la arena hasta el mismo vaso y ládealo despacio. |
+| 10 doblar | Toca el papel filtro, junto al soporte: se dobla a la mitad. | Doblar: deslizar el dedo de una orilla a la opuesta (mitad), otra vez (cuarto) y abrir en cono con dos dedos que se separan. | Dobla el papel filtro: desliza el dedo de una orilla a la otra para doblarlo a la mitad y otra vez en cuatro; luego ábrelo en cono separando dos dedos. |
+| 11 asentar | Toca el embudo, en el anillo del soporte: el cono de papel entra en él. | Llevar: arrastrar el cono hasta el embudo y soltarlo dentro. | Lleva el cono de papel hasta el embudo y suéltalo adentro. |
+| 12 mojar | Toca la piseta: unas gotas de agua pegan el papel al embudo. | Apretar: el mismo de la probeta (llevar la piseta y deslizar hacia abajo); de golpe, chorro que rompe el papel. | Lleva la piseta sobre el papel y apriétala poco: unas gotas lo pegan al embudo. |
+| 14 guia | Toca el agitador: lo sacas de la mezcla y lo apoyas en el pico del vaso, con la punta sobre el papel. | Llevar: arrastrar el agitador del vaso al pico. | Saca el agitador de la mezcla y llévalo al pico del vaso, con la punta sobre el papel. |
+| 19 capsula_platillo | Toca la cápsula vacía: pasa al platillo de la balanza. El fiel sube. | Llevar: arrastrarla al centro del platillo. | Lleva la cápsula vacía hasta el centro del platillo. El fiel sube. |
+| 23 tela | Toca la tela de alambre, en la mesa: va sobre el triángulo del tripié. | Llevar: arrastrar la tela y soltarla centrada sobre el tripié. | Lleva la tela de alambre y déjala centrada sobre el tripié. |
+| 24 capsula_tripie | Toca la cápsula: va del platillo al centro de la tela. | Llevar: del platillo al centro de la tela (fría se puede con la mano). | Lleva la cápsula del platillo al centro de la tela. |
+| 38 capsula_platillo2 | Toca la cápsula fría: pasa al platillo de la balanza. | Llevar: del azulejo al platillo (caliente quema, como hoy). | Lleva la cápsula fría del azulejo al centro del platillo. |
+| 44 tirar | (ya es arrastrar) | — | — |
+
+**«Revisar» que podría esconder algo que se encuentra (solo con lo que ya existe en el estado):**
+- Mechero, paso 2: la grieta (`manguera_agrietada`) no se ve hasta que el dedo pasa sobre ella; al pasar, se abre y
+  sisea si hay gas. Si el dedo no llega a la punta, no cuenta como revisada.
+- Separación, paso 17 «revisar»: el filtrado turbio (`filtrado_turbio`) solo se nota con el vaso levantado frente a la
+  luz: arrastrar el vaso hacia arriba lo pone a contraluz y ahí se ve la nube. El papel roto (`papel_roto`) se encuentra
+  al mirar el cono por arriba.
+- Balanza (sin paso «revisar» en el Guíame; ojo, sería agregar uno): el polvo del platillo (`platillo_limpio`) solo se
+  ve de cerca. Queda anotado, no propuesto para esta ronda.
+
+**Objetos que deberían reaccionar físicamente:**
+- Balanza: el platillo baja y oscila al soltar la muestra (hoy solo se mueve el fiel); la balanza se cimbra si se baja
+  rápido a la mesa.
+- Separación: el platillo oscila con el papel, la cuchara y la cápsula; la tela se hunde un poco con la cápsula; el
+  papel mojado se pega y se oscurece; el agitador tintinea y empuja la arena; el vaso choca con el agitador al verter.
+- Mechero: la manguera se dobla al recorrerla y sigue al mechero; la flama se mueve con el aire del collarín (ya).
 
 ## Pedidos
 - **C → A · `CAM.verTodo` con `marco: true` y `evitar`:** mide la pieza para la franja sin lo de `evitar`, pero la centra
