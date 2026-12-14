@@ -1457,7 +1457,51 @@ de la base ni junto al tubo) y la suelta; el cerillo prendido se queda en la der
   calibrarla, abrir `?trazos=1` en el cel, raspar unas 10 veces normal y unas 5 despacio, y mandarme la tabla
   (px/ms, px en la lija, si prendió). Aquí solo hay eventos simulados.
 
+### Parte 2 · mano nueva (decisiones)
+- **Modelo:** `modelos/manos/fuentes/mano2.py` usa las mismas proporciones, poses y agarres de `mano.py` (que ahora se
+  importa sin exportar).
+  - **Cómo se arma:** cuerpos de alta resolución → remesh de vóxeles de 0.6 mm (una sola piel) → 30 pasadas de suavizado
+    → uñas (placa de 0.5 mm con su pliegue), pliegues de las falanges y arrugas del dorso como desplazamiento → decimado
+    a 6 501 vértices.
+  - **Tenar e hipotenar:** son relieves del mismo perfil de la palma, porque como cuerpos pegados dejaban un escalón.
+    El metacarpiano del pulgar se ensancha hacia la palma.
+  - **Peso:** 71 KB con meshopt (`mano2.glb`).
+- **Esqueleto:** 16 huesos (palma, más 3 por dedo y 3 en el pulgar).
+  - **Pesos:** calculados a lo largo de cada dedo; lejos del eje del dedo, la piel es de la palma (si no, la membrana
+    del pulgar se rasgaba).
+  - **Poses:** no van como animación. Van como giros por hueso en los extras, y `manos.js` los mezcla con los mismos
+    pesos suavizados (transición suave). La mano 1 sigue con sus morphs.
+  - **Límite:** al pellizcar queda un pliegue chico en la membrana del pulgar (casi no se ve en holograma).
+- **Holograma:**
+  - Borde fresnel que se apaga en el último tramo (sin pixelado, haya o no antialias). Probé `fwidth(ndv)` y apagaba
+    los pliegues interiores.
+  - Halo: la piel inflada 2.2 mm, de espaldas, con brillo suave solo alrededor de la mano.
+  - Interior degradado: más hacia los bordes y las puntas de los dedos.
+  - Escáner: líneas de ≈1 px cada 6 mm que bajan a 6 mm/s; se apagan cuando quedarían más juntas que los pixeles.
+  - Suave y Cristal usan el mismo modelo; Cristal va sin halo.
+- **Rendimiento:** la calidad «ligera» (dibujo por software, poca memoria, tarjeta débil) usa la mano 1.
+  - En swiftshader (CPU), con la mano llenando una pantalla de 390 px: mano 1 = 8 ms por cuadro, mano 2 = 26 ms
+    (5.5 ms son del halo). Con la CPU 6× más lenta: 10 y 30 ms.
+  - En la GPU de un cel, 13 000 triángulos con esqueleto son poca carga, pero **verificar** los 30 cps en el cel
+    barato (`manos/vista.html?una=base&medir=1`).
+  - Si la calidad baja a «ligera» con la página abierta, la mano ya cargada no cambia.
+  - La mano 1 (ligera) conserva el shader de la ronda 2 (define `SIMPLE`). Con el shader nuevo bajaba de 27 a 18 cps
+    en swiftshader; con `SIMPLE` volvió a 27–28.
+  - La prueba «no baja de 30 cps» (swiftshader) falla hoy también con el código anterior: la máquina va más lenta
+    (sin mano mide de 19 a 34 cps, según la corrida). Es ambiental; volver a correrla con la máquina libre.
+  - Con `CALIDAD=media` en swiftshader la mano 2 baja la página de 12 a 4 cps, y a ese ritmo fallan dos pruebas de
+    tiempo (soltar y «al irse deja chispas»: esperan 120 ms y no alcanza a dibujarse un cuadro). Separación con la
+    mano 2: 7/7.
+- **Visor:** `interactivos/manos/vista.html` muestra las dos manos en las 5 poses (`?estilo`, `?fondo=claro`, `?una=pose`,
+  `?medir=1`). Capturas `docs/pulido/manos/mano2-*.webp`.
+- **Disco lleno (14 dic):** las suites `captura-*.mjs` crean un perfil de Chrome `cdp-*` por corrida y no lo borran.
+  Llegaron a 1 595 carpetas y 101 GB en Temp; se borraron con OK de Gato. Las de mechero y separación ya borran su perfil; para las demás, ver pedido a A.
+
 ## Pedidos
+- **C → A · perfiles de Chrome de las suites:** cada `captura-*.mjs` abre Chrome con `--user-data-dir=mkdtempSync("cdp-")` y
+  nunca lo borra (≈200 MB por corrida; el 14 dic llenaron el disco). Sugiero que el bloque común borre el perfil al cerrar Chrome
+  (`rmSync(perfil, { recursive: true, force: true })` tras `ch.kill()`), como `captura-gestos.mjs`. No lo toco porque son
+  suites de todos los carriles.
 - **C → A · avisos sobre la pieza que se usa (`kit/paneles.js` → `acomodarAviso`):** en el cel baja el aviso al primer hueco sin
   botones, que suele ser el centro de la escena 3D; en el mechero quedaba sobre la lija y se quedaba con el siguiente trazo.
   En mis páginas el cuerpo del aviso ya deja pasar los toques (solo el × los recibe) y la vista «Raspar» deja la caja a la

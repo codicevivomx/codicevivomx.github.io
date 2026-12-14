@@ -763,9 +763,9 @@ function conectarToques() {
 // Acompaña al gesto del alumno: pellizca el cerillo (al rasparlo y mientras arde en la mano), recorre la manguera bajo el
 // dedo, gira la palanca y el collarín. Brilla más cuando va bien (raspado rápido, cerillo cerca de la boca, flama azul,
 // dedo sobre la grieta) y destella al lograrlo. En el Guíame hace sola la acción una vez antes de que la haga el alumno.
-const MANO = crearManos({ escena, renderer, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), url: "../manos/mano.glb", particulas: CAL.nivel === "ligera" ? 50 : 120 });
+const MANO = crearManos({ escena, renderer, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), url: CAL.nivel === "ligera" ? "../manos/mano.glb" : "../manos/mano2.glb", particulas: CAL.nivel === "ligera" ? 50 : 120 });
 // ronda 2: la izquierda (la misma malla en espejo) sostiene la caja de cerillos mientras la derecha saca y raspa
-const MANO_IZQ = crearManos({ escena, renderer, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), url: "../manos/mano.glb", particulas: CAL.nivel === "ligera" ? 50 : 120, lado: "izq" });
+const MANO_IZQ = crearManos({ escena, renderer, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), url: CAL.nivel === "ligera" ? "../manos/mano.glb" : "../manos/mano2.glb", particulas: CAL.nivel === "ligera" ? 50 : 120, lado: "izq" });
 const vM = new THREE.Vector3(), vArriba = new THREE.Vector3(0, 0.007, 0);
 // el dedo, en el plano de frente a la cámara que pasa por `por` (la mano toma la pieza donde la toca el dedo)
 function dedoEn(x, y, por) { rayo({ clientX: x, clientY: y }); plano.setFromNormalAndCoplanarPoint(camara.getWorldDirection(new THREE.Vector3()), por); return rc.ray.intersectPlane(plano, new THREE.Vector3()) || por; }

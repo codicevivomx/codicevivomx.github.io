@@ -6,6 +6,12 @@
 // Modelo: plantilla/modelos/manos/fuentes/mano.py → manos/mano.glb (16 KB): una mano derecha con 4 poses (shape keys)
 // y, por pose, el punto de agarre (extras cv_<pose>, en el sistema de la mano: muñeca en el origen, dedos hacia +Y,
 // palma hacia −Z, pulgar hacia +X).
+// Mano 2 (encargo «calidad de la mano»): modelos/manos/fuentes/mano2.py → manos/mano2.glb (71 KB, 6 500 vértices, uñas,
+// nudillos y pliegues) con esqueleto de 16 huesos; sus poses van en los extras (poses.<pose>.<hueso> = giro en el sistema
+// de la mano) y aquí se mezclan con los mismos pesos suavizados (transición suave). La página usa mano2.glb y, en calidad
+// «ligera», la mano 1 (mano.glb, morphs). Holograma: borde fresnel sin pixelado, halo (la piel inflada 2.2 mm, de
+// espaldas: brillo suave solo alrededor de la mano), interior degradado y escáner fino (≈1 px cada 6 mm, 6 mm/s).
+// Visor de antes y después: manos/vista.html.
 //
 //   import { crearManos } from "../manos/manos.js";
 //   const MANO = crearManos({ escena, renderer, cargador, url: "../manos/mano.glb", particulas: 120 });
@@ -37,40 +43,64 @@ const leerEstilo = () => { try { const e = localStorage.getItem(CLAVE_ESTILO); r
 //   cristal: vidrio esmerilado (mezcla normal, no aditiva) con borde fino, sin brillo fuerte; pocas chispas, lentas
 //   holograma: el de la ronda 1 a la mitad de intensidad y con el escáner más lento
 export const ESTILOS = {
-  suave: { azul: "#cfe4ff", claro: "#ffffff", fresP: 0.9, fres: 0.35, base: 0.13, esc: 0, escV: 0, resp: 0.35, gan: 0.9, aditiva: true, dibuja: false, desvanece: 0.6, chispas: 0, chispasV: 1, chispasVida: 0.9 },
-  cristal: { azul: "#dbe7ef", claro: "#ffffff", fresP: 5, fres: 0.55, base: 0.2, esc: 0, escV: 0, resp: 0, gan: 0.85, aditiva: false, dibuja: false, desvanece: 0.3, chispas: 12, chispasV: 0.35, chispasVida: 1.6 },
-  holograma: { azul: "#3fb6ff", claro: "#d6f3ff", fresP: 2, fres: 0.9, base: 0.03, esc: 1, escV: 1.5, resp: 0, gan: 0.5, aditiva: true, dibuja: true, desvanece: 0.25, chispas: 1, chispasV: 1, chispasVida: 0.9 },
+  suave: { azul: "#cfe4ff", claro: "#ffffff", fresP: 0.9, fres: 0.35, base: 0.13, inter: 0, halo: 0.10, esc: 0, escV: 0, resp: 0.35, gan: 0.9, aditiva: true, dibuja: false, desvanece: 0.6, chispas: 0, chispasV: 1, chispasVida: 0.9 },
+  cristal: { azul: "#dbe7ef", claro: "#ffffff", fresP: 5, fres: 0.55, base: 0.2, inter: 0, halo: 0, esc: 0, escV: 0, resp: 0, gan: 0.85, aditiva: false, dibuja: false, desvanece: 0.3, chispas: 12, chispasV: 0.35, chispasVida: 1.6 },
+  holograma: { azul: "#3fb6ff", claro: "#d6f3ff", fresP: 3, fres: 1.5, base: 0.02, inter: 0.12, halo: 0.25, esc: 0.9, escV: 6, resp: 0, gan: 0.5, aditiva: true, dibuja: true, desvanece: 0.25, chispas: 1, chispasV: 1, chispasVida: 0.9 },
 };
 const leerEncendida = () => { try { if (/[?&]manos=0\b/.test(location.search)) return false; return localStorage.getItem(CLAVE) !== "0"; } catch { return true; } };
 
 const VERT = /* glsl */`
 #include <common>
 #include <morphtarget_pars_vertex>
+#include <skinning_pars_vertex>
 varying vec3 vN; varying vec3 vPV; varying vec3 vLoc;
 void main() {
   #include <beginnormal_vertex>
   #include <morphnormal_vertex>
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
   #include <begin_vertex>
   #include <morphtarget_vertex>
+  #include <skinning_vertex>
   vLoc = (uMano * vec4(transformed, 1.0)).xyz;
   vN = normalize(normalMatrix * objectNormal);
   vec4 mv = modelViewMatrix * vec4(transformed, 1.0);
+  #ifdef HALO
+  mv.xyz += vN * 0.0022;   // el halo: la piel inflada 2.2 mm (en metros del mundo)
+  #endif
   vPV = mv.xyz;
   gl_Position = projectionMatrix * mv;
 }`.replace("#include <common>", "#include <common>\nuniform mat4 uMano;");
 const FRAG = /* glsl */`
-uniform float uT, uInt, uAparece, uDestello, uVida, uParpadeo, uHueco, uFresP, uFres, uBase, uEsc, uEscV, uResp, uGan;
+uniform float uT, uInt, uAparece, uDestello, uVida, uParpadeo, uHueco, uFresP, uFres, uBase, uInter, uHalo, uEsc, uEscV, uResp, uGan;
 uniform vec2 uDedo; uniform vec3 uAzul, uClaro;
 varying vec3 vN; varying vec3 vPV; varying vec3 vLoc;
 void main() {
-  float f = pow(1.0 - abs(dot(normalize(vN), normalize(-vPV))), uFresP);
-  float esc = uEsc * smoothstep(0.9, 1.0, 0.5 + 0.5 * sin(vLoc.y * 260.0 + uT * uEscV));   // líneas de escáner que bajan
+  float ndv = abs(dot(normalize(vN), normalize(-vPV)));
+  #ifdef SIMPLE
+  // mano 1 (calidad ligera): el shader de la ronda 2, más barato (sin interior, sin antialias del borde, escáner con seno)
+  float f = pow(1.0 - ndv, uFresP), aa = 1.0, inter = 0.0;
+  float esc = uEsc * smoothstep(0.9, 1.0, 0.5 + 0.5 * sin(vLoc.y * 260.0 + uT * uEscV * 0.25));
+  #else
+  float f = pow(1.0 - ndv, uFresP);
+  // escáner: líneas finas (≈1 px, con antialias) cada 6 mm que bajan a uEscV mm/s; se apagan si quedarían más juntas que los pixeles
+  float yl = vLoc.y * 160.0 + uT * uEscV * 0.16, ph = fract(yl), lw = max(fwidth(yl), 1e-4);
+  float esc = uEsc * (1.0 - smoothstep(0.0, lw * 1.2, min(ph, 1.0 - ph))) * (1.0 - smoothstep(0.15, 0.4, lw));
+  // borde sin pixelado: el último pixel de la silueta se desvanece (ancho según la densidad de pixeles, por fwidth)
+  float aa = smoothstep(0.0, 0.06, ndv);   // (fwidth(ndv) apagaba los pliegues interiores)
+  // interior: transparencia degradada (más hacia los bordes de cada dedo y hacia las puntas) que deja ver la forma
+  float inter = uInter * (0.35 + 0.65 * smoothstep(-0.02, 0.17, vLoc.y)) * (0.25 + 0.75 * pow(1.0 - ndv, 0.7));
+  #endif
   float resp = 1.0 - uResp * (0.5 + 0.5 * sin(uT * 2.0944));                            // respira: un ciclo cada 3 s
   float frente = uAparece * 0.30 - 0.07;                                              // se dibuja de la muñeca a las puntas
   float dib = smoothstep(frente, frente - 0.015, vLoc.y);
   float borde = smoothstep(0.012, 0.0, abs(vLoc.y - frente)) * (1.0 - step(0.999, uAparece));
   float k = (0.45 + 0.55 * uInt + uDestello) * mix(1.0, 0.25 + 0.75 * step(0.5, fract(uT * 14.0)), uParpadeo);
-  float a = (uBase + uFres * f + 0.22 * esc + borde) * k * dib * uVida * uGan * resp;
+  #ifdef HALO
+  float a = uHalo * pow(ndv, 2.5) * k * dib * uVida * uGan * resp;                      // brillo suave alrededor (cara de atrás de la cáscara)
+  #else
+  float a = (uBase + inter + uFres * f + 0.22 * esc + borde) * k * dib * uVida * uGan * resp * aa;
+  #endif
   a *= smoothstep(uHueco * 0.6, uHueco, distance(gl_FragCoord.xy, uDedo));         // nunca tapa el dedo
   vec3 c = mix(uAzul, uClaro, clamp(f * 0.6 + uDestello + borde, 0.0, 1.0)) * (0.7 + 0.8 * uInt);
   gl_FragColor = vec4(min(c, vec3(1.0)), clamp(a, 0.0, 1.0));                         // aditiva: el alfa también suma (lienzo transparente)
@@ -79,11 +109,13 @@ void main() {
 export function crearManos({ escena, renderer, cargador, url, particulas = 120, escala = 1, lado = "der" } = {}) {
   const U = {
     uT: { value: 0 }, uInt: { value: 0.5 }, uAparece: { value: 0 }, uDestello: { value: 0 }, uVida: { value: 1 }, uParpadeo: { value: 0 },
-    uHueco: { value: 0 }, uFresP: { value: 2 }, uFres: { value: 0.9 }, uBase: { value: 0.03 }, uEsc: { value: 1 }, uEscV: { value: 1.5 }, uResp: { value: 0 }, uGan: { value: 1 }, uDedo: { value: new THREE.Vector2(-1e4, -1e4) }, uMano: { value: new THREE.Matrix4() },
+    uHueco: { value: 0 }, uFresP: { value: 2 }, uFres: { value: 0.9 }, uBase: { value: 0.03 }, uInter: { value: 0 }, uHalo: { value: 0 }, uEsc: { value: 1 }, uEscV: { value: 1.5 }, uResp: { value: 0 }, uGan: { value: 1 }, uDedo: { value: new THREE.Vector2(-1e4, -1e4) }, uMano: { value: new THREE.Matrix4() },
     uAzul: { value: new THREE.Color("#3fb6ff") }, uClaro: { value: new THREE.Color("#d6f3ff") },
   };
   const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false,
     blending: THREE.AdditiveBlending, side: THREE.FrontSide });
+  const matH = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false,
+    blending: THREE.AdditiveBlending, side: THREE.BackSide, defines: { HALO: "" } });
   const raiz = new THREE.Group(); raiz.name = "mano_holograma"; raiz.visible = false; raiz.scale.set(lado === "izq" ? -escala : escala, escala, escala);   // izquierda: en espejo (three voltea las caras solo)
   const M = { lista: false, visible: false, encendida: leerEncendida(), poseActual: null, cargar, mostrar, pose, colocar, intensidad,
     destello, parpadeo, dedo, soltar, demo, cortarDemo, paso, encender, agarre, orientar, raiz, enDemo: () => !!dem, estilo: leerEstilo(), ponerEstilo,
@@ -93,21 +125,22 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
       meta: metaInt, destello: +U.uDestello.value.toFixed(2), destellos, parpadeo: U.uParpadeo.value, chispas: chispas.visible, dedo: U.uDedo.value.toArray(), hueco: U.uHueco.value,
       pos: raiz.position.toArray(), estilo: M.estilo, lado, uVida: +U.uVida.value.toFixed(2), chispasN: nChispas,
       largo: M.lista ? +largo().toFixed(3) : 0 }) };
-  let malla = null, nodo = null, cargando = null, quiere = null, fase = "oculta", tFase = 0, metaInt = 0.5, tParpadeo = 0, dem = null, tDest = -1, pegar = true, nChispas = 0;
+  let malla = null, nodo = null, halo = null, esq = null, cargando = null, quiere = null, fase = "oculta", tFase = 0, metaInt = 0.5, tParpadeo = 0, dem = null, tDest = -1, pegar = true, nChispas = 0;
   const metaP = new THREE.Vector3(), metaQ = new THREE.Quaternion();
   // largo de la mano en el mundo (muñeca a la punta del medio): 19 cm en una mano adulta
   // (la malla viene cuantizada: se mide en el sistema de la mano, como el escáner, y se pasa a metros con la escala)
   const largo = () => {   // vértice por vértice en el sistema de la mano (la caja de una malla girada se infla)
     raiz.updateMatrixWorld(true); const m = new THREE.Matrix4().copy(raiz.matrixWorld).invert().multiply(malla.matrixWorld), p = malla.geometry.attributes.position, v = new THREE.Vector3();
-    let y = 0; for (let k = 0; k < p.count; k++) y = Math.max(y, v.fromBufferAttribute(p, k).applyMatrix4(m).y);
+    let y = 0; for (let k = 0; k < p.count; k++) y = Math.max(y, (malla.isSkinnedMesh ? malla.getVertexPosition(k, v) : v.fromBufferAttribute(p, k)).applyMatrix4(m).y);   // con esqueleto: en la pose actual
     return y * Math.abs(raiz.scale.y);
   };
   function ponerEstilo(nombre) {
     const e = ESTILOS[nombre] || ESTILOS.holograma; M.estilo = ESTILOS[nombre] ? nombre : "holograma";
     try { localStorage.setItem(CLAVE_ESTILO, M.estilo); } catch { /* sin almacenamiento */ }
     U.uAzul.value.set(e.azul); U.uClaro.value.set(e.claro);
-    for (const [u, k] of [["uFresP", "fresP"], ["uFres", "fres"], ["uBase", "base"], ["uEsc", "esc"], ["uEscV", "escV"], ["uResp", "resp"], ["uGan", "gan"]]) U[u].value = e[k];
+    for (const [u, k] of [["uFresP", "fresP"], ["uFres", "fres"], ["uBase", "base"], ["uInter", "inter"], ["uHalo", "halo"], ["uEsc", "esc"], ["uEscV", "escV"], ["uResp", "resp"], ["uGan", "gan"]]) U[u].value = e[k];
     mat.blending = e.aditiva ? THREE.AdditiveBlending : THREE.NormalBlending; mat.needsUpdate = true;
+    if (halo) halo.visible = e.halo > 0;
     matP.color.set(e.aditiva ? "#7fd4ff" : "#eef6ff");
   }
   const agarres = {}, pesos = {}, metas = {};
@@ -120,12 +153,42 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
       for (const [k, v] of Object.entries(nodo?.userData || {})) if (k.startsWith("cv_")) agarres[k.slice(3)] = new THREE.Vector3(...v);
       malla.material = mat; malla.frustumCulled = false; malla.renderOrder = 20;
       for (const n of Object.keys(malla.morphTargetDictionary || {})) { pesos[n] = 0; metas[n] = 0; }
+      if (malla.isSkinnedMesh && nodo?.userData?.poses) esqueleto(g.scene, nodo.userData.poses);
+      else { mat.defines = { SIMPLE: "" }; mat.needsUpdate = true; }   // mano 1: shader barato
       raiz.add(g.scene); escena.add(raiz); escena.add(chispas);
       M.lista = true;
       if (quiere) { const q = quiere; quiere = null; mostrar(q.pose, q.peso); }
       ok(true);
     }, undefined, () => ok(false)));
     return cargando;
+  }
+  // mano2 (esqueleto): cada pose da, por hueso, el giro q en el sistema de la mano (giro de la pose = q · giro de reposo);
+  // aquí se mezclan con los mismos pesos suavizados que los morphs de la mano 1 → transición suave entre poses
+  function esqueleto(escenaG, poses) {
+    escenaG.updateMatrixWorld(true);   // todavía no cuelga de raiz: el mundo es el sistema de la mano
+    const prof = (o) => { let d = 0; while (o.parent) { d++; o = o.parent; } return d; };
+    const huesos = [...malla.skeleton.bones].sort((a, b) => prof(a) - prof(b)).map((b) => ({ b, nombre: b.name, reposo: b.getWorldQuaternion(new THREE.Quaternion()),
+      padreW: b.parent.getWorldQuaternion(new THREE.Quaternion()), w: new THREE.Quaternion(), padre: null }));
+    for (const h of huesos) h.padre = huesos.find((o) => o.b === h.b.parent) || null;
+    const tabla = {};
+    for (const [n, t] of Object.entries(poses)) { tabla[n] = {}; for (const [h, q] of Object.entries(t)) tabla[n][h] = new THREE.Quaternion(...q); pesos[n] = 0; metas[n] = 0; }
+    esq = { huesos, tabla };
+    halo = malla.clone(); halo.material = matH; halo.renderOrder = 19; halo.frustumCulled = false; halo.visible = ESTILOS[M.estilo].halo > 0;
+    malla.parent.add(halo);
+  }
+  const qM = new THREE.Quaternion();
+  function posarEsqueleto() {
+    for (const h of esq.huesos) {
+      let x = 0, y = 0, z = 0, w = 0, suma = 0;
+      for (const [n, t] of Object.entries(esq.tabla)) {
+        const p = pesos[n], q = t[h.nombre]; if (!(p > 1e-4)) continue; suma += p;
+        if (q) { x += p * q.x; y += p * q.y; z += p * q.z; w += p * q.w; } else w += p;
+      }
+      w += Math.max(0, 1 - suma);
+      qM.set(x, y, z, w).normalize();
+      h.w.copy(qM).multiply(h.reposo);
+      h.b.quaternion.copy(h.padre ? h.padre.w : h.padreW).invert().multiply(h.w);
+    }
   }
   function pose(nombre, peso = 1) {
     M.poseActual = nombre;
@@ -231,7 +294,8 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
     tParpadeo = Math.max(0, tParpadeo - dt); U.uParpadeo.value = tParpadeo > 0 ? 1 : 0;
     if (malla) {
       const inf = malla.morphTargetInfluences, dic = malla.morphTargetDictionary;
-      for (const n of Object.keys(metas)) { pesos[n] += (metas[n] - pesos[n]) * Math.min(1, dt * 12); inf[dic[n]] = pesos[n]; }
+      for (const n of Object.keys(metas)) { pesos[n] += (metas[n] - pesos[n]) * Math.min(1, dt * 12); if (inf && n in dic) inf[dic[n]] = pesos[n]; }
+      if (esq) posarEsqueleto();
       // el escáner y el frente que dibuja van en el sistema de la mano (no en el de la malla cuantizada)
       raiz.updateMatrixWorld(true);
       U.uMano.value.copy(raiz.matrixWorld).invert().multiply(malla.matrixWorld);

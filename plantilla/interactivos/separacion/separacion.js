@@ -453,7 +453,7 @@ const pPlat = V3();
 function centroPlatillo() { return partes.balanza_platillo.getWorldPosition(pPlat); }
 // la mano holograma (manos/manos.js, 15 dic): aprieta la piseta y se cierra más mientras más fuerte se aprieta; brilla
 // cuando sale agua y destella al llegar a 50 mL o al pegar el papel. En el Guíame la aprieta sola una vez antes que el alumno.
-const MANO = crearManos({ escena, renderer, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), url: "../manos/mano.glb", particulas: CAL.nivel === "ligera" ? 50 : 120 });
+const MANO = crearManos({ escena, renderer, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), url: CAL.nivel === "ligera" ? "../manos/mano.glb" : "../manos/mano2.glb", particulas: CAL.nivel === "ligera" ? 50 : 120 });
 let demoVisto = "", logroAntes = false;
 function manoPiseta(tp, Ip) {
   const logro = (E.agua_probeta >= 49.5 && E.agua_probeta <= 50.5) || E.papel_mojado;

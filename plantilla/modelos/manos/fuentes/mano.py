@@ -187,25 +187,30 @@ _, _, pz = mano(POSES["apretar"]); agarres["apretar"] = ((pz["indice"] + pz["med
 _, _, pz = mano(POSES["recorrer"]); agarres["recorrer"] = (pz["indice"] + pz["medio"]) / 2
 
 # ---- malla con shape keys (mismo orden de vértices en todas las poses)
-bpy.ops.wm.read_factory_settings(use_empty=True)
-v0, caras, _ = mano(POSES["base"])
-# glTF exporta Y arriba desde Z arriba de Blender: (x, y, z)_gltf = (x, z, −y)_blender → aquí se guarda al revés
-aB = lambda v: (v.x, -v.z, v.y)
-me = bpy.data.meshes.new("mano")
-me.from_pydata([aB(v) for v in v0], [], caras)
-me.update()
-ob = bpy.data.objects.new("mano", me)
-bpy.context.scene.collection.objects.link(ob)
-for p in me.polygons: p.use_smooth = True
-ob.shape_key_add(name="base")
-for nombre in ("pellizcar", "recorrer", "girar", "apretar"):
-    vs, _, _ = mano(POSES[nombre])
-    sk = ob.shape_key_add(name=nombre)
-    for i, v in enumerate(vs): sk.data[i].co = aB(v)
-for nombre, p in agarres.items():
-    ob[f"cv_{nombre}"] = [round(p.x, 5), round(p.y, 5), round(p.z, 5)]
-print("CUENTA vertices", len(v0), "caras", len(caras))
-bpy.ops.object.select_all(action="DESELECT"); ob.select_set(True); bpy.context.view_layer.objects.active = ob
-bpy.ops.export_scene.gltf(filepath=SALIDA, export_format="GLB", use_selection=True, export_morph=True, export_morph_normal=True,
-                          export_extras=True, export_materials="NONE", export_apply=False, export_yup=True)
-print("LISTO", SALIDA, os.path.getsize(SALIDA))
+def exportar():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    v0, caras, _ = mano(POSES["base"])
+    # glTF exporta Y arriba desde Z arriba de Blender: (x, y, z)_gltf = (x, z, −y)_blender → aquí se guarda al revés
+    aB = lambda v: (v.x, -v.z, v.y)
+    me = bpy.data.meshes.new("mano")
+    me.from_pydata([aB(v) for v in v0], [], caras)
+    me.update()
+    ob = bpy.data.objects.new("mano", me)
+    bpy.context.scene.collection.objects.link(ob)
+    for p in me.polygons: p.use_smooth = True
+    ob.shape_key_add(name="base")
+    for nombre in ("pellizcar", "recorrer", "girar", "apretar"):
+        vs, _, _ = mano(POSES[nombre])
+        sk = ob.shape_key_add(name=nombre)
+        for i, v in enumerate(vs): sk.data[i].co = aB(v)
+    for nombre, p in agarres.items():
+        ob[f"cv_{nombre}"] = [round(p.x, 5), round(p.y, 5), round(p.z, 5)]
+    print("CUENTA vertices", len(v0), "caras", len(caras))
+    bpy.ops.object.select_all(action="DESELECT"); ob.select_set(True); bpy.context.view_layer.objects.active = ob
+    bpy.ops.export_scene.gltf(filepath=SALIDA, export_format="GLB", use_selection=True, export_morph=True, export_morph_normal=True,
+                              export_extras=True, export_materials="NONE", export_apply=False, export_yup=True)
+    print("LISTO", SALIDA, os.path.getsize(SALIDA))
+
+
+if __name__ == "__main__":   # mano2.py importa las poses sin exportar
+    exportar()
