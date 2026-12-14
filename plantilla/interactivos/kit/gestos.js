@@ -128,8 +128,12 @@ export function crearGiro({ centro, angulo = null, min = 0, max = 90, ganancia =
     const a = medir(ev);
     if (a === null) { a0 = null; return; }
     if (a0 === null) { a0 = a; return; }
-    const d = ((a - a0 + 540) % 360) - 180; a0 = a;
-    if (!d) return;
+    let d = ((a - a0 + 540) % 360) - 180; a0 = a;
+    // 12:40 (Gato, flama que se apagaba sola): junto al eje un solo movimiento (o varios que el cel junta) cambia el ángulo
+    // hasta 180° y el collarín brincaba de 59° a 90°. Un dedo no da media vuelta en un movimiento: más de 90° es ruido (no
+    // cuenta) y cada movimiento aporta a lo más 30°.
+    if (!d || Math.abs(d) > 90) return;
+    d = limitar(d, -30, 30);
     G.girado += Math.abs(d);
     const v0 = valor(), v = limitar(v0 + d * ganancia * sentido, min, max);
     const tope = v <= min ? "min" : v >= max ? "max" : null;

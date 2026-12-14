@@ -2,7 +2,7 @@
 // captura-termometro.mjs: celular vertical (412 × 915, táctil) y compu (1280 × 720); Guíame a 360/390/412 con DPR 3.
 //     node plantilla/modelos/mechero/fuentes/captura-mechero.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\mechero-capturas)
-// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | sonda | errores | guia | conocer | prueba | manos | ronda2 | contorno | extras
+// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | sonda | errores | guia | conocer | prueba | manos | ronda2 | ancho | flama | caja | raspar8 | contorno | extras
 // Revisa: copias idénticas, arranque sin errores, toques reales en el 3D (prepararse, manguera, cerillo y arrastre a la
 // boca, palanca, collarín, alambre), el alambre en la flama (cono, punto caliente, hollín), cada error con su consecuencia y
 // su conteo, Guíame completa con el archivo de datos y el revisor de blindaje, Conocer, Ponte a prueba con los 4 retos y
@@ -576,7 +576,7 @@ if (va("ronda2")) {
   await w(300); await foto("ronda2-sacar.png");
   anota("sacar: al soltarlo afuera la cámara se acerca a la caja (vista «Raspar»)", await hastaQue(async () => (await M("vista()")) === "raspar" && !(await M("viajando()")), 3000), { vista: await M("vista()") });
   await rasparLija({ ms: 900 });
-  anota("raspar despacio sobre la lija no prende", await apagado() && /despacio/i.test(await aviso()), { aviso: await aviso() });
+  anota("raspar despacio sobre la lija no prende", await apagado() && /despacio|más rápido/i.test(await aviso()), { aviso: await aviso() });
   await rasparLija({ fuera: true });
   anota("raspar rápido fuera de la lija (en el aire) no prende", await apagado() && /Fuera de la lija/.test(await aviso()), { aviso: await aviso(), cer: await cer() });
   await rasparLija();
@@ -624,6 +624,79 @@ if (va("ronda2")) {
     const h = await H();
     anota(`estilo «${e}»: se guarda y al irse deja ${chispas ? chispas + "+ chispas" : "solo un desvanecido"}`, h.estilo === e && (await evalua("localStorage.getItem('cv-manos-estilo')")) === e && (chispas ? h.chispasN >= chispas : h.chispasN === 0), { estilo: h.estilo, fase: h.fase, chispasN: h.chispasN, uVida: h.uVida });
   }
+}
+
+// ---------------------------------------------------------------- bugs de Gato en su cel (12:40)
+// (a) ancho: ningún elemento más ancho que la pantalla ni desplazamiento de lado, con manos prendidas y apagadas y el panel
+//     de «Controles alternativos» abierto y cerrado (el panel cerrado salía ~150 px por la derecha)
+if (va("ancho")) {
+  for (const [an, al] of [[360, 800], [390, 844], [412, 915]]) {
+    await abrir(an, al, true, "?captura=1", 3);
+    const mide = () => evalua(`(() => { const malos = []; for (const e of document.querySelectorAll("body *")) { const r = e.getBoundingClientRect(); if (r.width && r.height && (r.right > ${an} + 0.5 || r.left < -0.5)) malos.push((e.id ? "#" + e.id : e.tagName.toLowerCase() + "." + [...e.classList].join(".")) + " " + Math.round(r.left) + "→" + Math.round(r.right)); }
+      return JSON.stringify({ sw: document.documentElement.scrollWidth, bw: document.body.scrollWidth, malos: malos.slice(0, 5) }); })()`).then(JSON.parse);
+    const ok = (m) => m.sw <= an && m.bw <= an && !m.malos.length;
+    const r = {};
+    r["manos, panel cerrado"] = await mide();
+    const sm = JSON.parse(await evalua("JSON.stringify(document.querySelector('#alternativos summary').getBoundingClientRect())"));
+    await toque(sm.x + sm.width / 2, sm.y + sm.height / 2); await w(400); r["manos, panel abierto"] = await mide();
+    const c = JSON.parse(await evalua("JSON.stringify(document.getElementById('a-manos').getBoundingClientRect())")); await toque(c.x + c.width / 2, c.y + c.height / 2); await w(400);
+    r["sin manos, panel abierto"] = await mide();
+    await toque(sm.x + sm.width / 2, sm.y + sm.height / 2); await w(400); r["sin manos, panel cerrado"] = await mide();
+    await reinicia(LISTO); await sacarYRaspar(); await w(600); r["sin manos, cerillo prendido"] = await mide();
+    for (const [k, m] of Object.entries(r)) anota(`ancho ${an} px · ${k}: nada más ancho que la pantalla, sin desplazamiento de lado`, ok(m), m);
+  }
+}
+// (b) la flama no se apaga sola: un movimiento junto al eje del collarín ya no lo hace brincar (59° → 90° antes) y la
+//     flama sigue; y si de verdad sopla, su aviso no queda tapado por el del gas
+if (va("flama")) {
+  await cel(); await reinicia(LISTO); await evalua("__mechero.mq().mechero(true)"); await evalua("__mechero.mq().ponerAire(14)"); await w(300); await vista("collarin");
+  const o = await P("collarin_eje"), p = await P("collarin");
+  await puntero("abajo", p.x, p.y); await w(40);
+  for (let k = 1; k <= 4; k++) { await puntero("mover", o.x - 20, o.y - 10 + 10 * k / 4); await w(30); }
+  const a0 = await E("collarin"); await puntero("mover", o.x + 20, o.y + 3); await w(40); const a1 = await E("collarin"); await puntero("arriba", o.x + 20, o.y + 3);
+  anota("collarín: un movimiento que pasa junto al eje no lo hace brincar (≤ 15°)", Math.abs(a1 - a0) <= 15, { antes: Math.round(a0), despues: Math.round(a1) });
+  await w(4000);
+  anota("collarín: tras ese movimiento la flama sigue prendida 4 s después", (await E("encendido")) && (await E("tipo_de_flama")) !== "sopla", { tipo: await E("tipo_de_flama"), aire: Math.round(await E("collarin")) });
+  await evalua("__mechero.mq().ponerAire(90)"); await hastaQue(async () => !(await E("encendido")), 5000); await w(2600);
+  anota("flama que sopla: se apaga con su aviso (demasiado aire) y no lo tapa «Se oye el gas salir»", /Demasiado aire/.test(await aviso()), { aviso: await aviso() });
+  // el paso 8 del Guíame, sin tocar nada: la flama sigue
+  await reinicia(LISTO); await evalua("__mechero.abrirGuia(true)"); await w(1200); await prepararse(); await recorrer(0, 1); await w(800);
+  await sacarYRaspar(); await w(900); { const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16); }
+  await llaveA(85, 90); await w(800); await girarCollarin(30); await w(10000);
+  anota("Guíame paso 8 (llave abierta, aire bajo): 10 s sin tocar nada, la flama sigue", (await M("guia()")).id === "azul" && (await E("encendido")), { paso: (await M("guia()")).id, aire: Math.round(await E("collarin")), enc: await E("encendido") });
+  await evalua("__mechero.abrirGuia(false)"); await w(300);
+}
+// (c) la caja: en alto, apartada del mechero; prendido el cerillo, vuelve a la mesa a un lado y el cerillo sale en la derecha
+if (va("caja")) {
+  await cel(); await reinicia(LISTO); await vista("completa");
+  const casa = await M("cajaYBase()");
+  anota("caja en la mesa: a un lado del mechero (≥ 1 cm de la base)", casa.sep > 0.01 && !casa.toca, casa);
+  await sacar(); const alto = await M("cajaYBase()");
+  anota("caja en la mano izquierda: en alto y apartada de la base (≥ 1 cm), sin tocarla", alto.sep > 0.01 && !alto.toca && alto.y > casa.y + 0.03, alto);
+  await rasparLija(); await hastaQue(async () => (await M("cer()")).k === 0, 4000); const fin = await M("cajaYBase()");
+  const lejos = await M("cerilloFuera()");
+  anota("prendido: la caja vuelve a la mesa a un lado (no sobre el mechero) y el cerillo queda fuera, en la derecha", (await E("cerillo")) === "encendido_lejos" && Math.abs(fin.y - casa.y) < 0.001 && fin.sep > 0.01 && lejos > 0.02, { fin, cerillo_a_caja_m: lejos });
+}
+// (d) raspar como en la vida real: 8 trazos a 360 px (4 direcciones × 2 velocidades); rápidos prenden, lentos no
+if (va("raspar8")) {
+  await abrir(360, 800, true, "?captura=1", 3);
+  const dirs = [["a lo largo, hacia afuera", 0], ["a lo largo, hacia uno", 180], ["en diagonal hacia abajo", 35], ["en diagonal hacia arriba", -145]];
+  for (const [nombre, gira] of dirs) for (const [vel, ms] of [["rápido", 80], ["lento", 700]]) {
+    await reinicia(LISTO); await vista("raspar");
+    await sacar(); await w(300);
+    const l = await P("lija"), mx = (l.de.x + l.a.x) / 2, my = (l.de.y + l.a.y) / 2, ang = Math.atan2(l.a.y - l.de.y, l.a.x - l.de.x) + gira * Math.PI / 180, L = 34;
+    const c0 = await M("chispas()");
+    await jalon({ x: mx - Math.cos(ang) * L, y: my - Math.sin(ang) * L }, { x: mx + Math.cos(ang) * L, y: my + Math.sin(ang) * L }, ms, 8);
+    const prendio = (await E("cerillo")) !== "guardado";
+    anota(`raspar ${nombre}, ${vel}: ${vel === "rápido" ? "prende" : "no prende"}`, vel === "rápido" ? prendio : !prendio, { cer: await M("cer()"), inicio: [Math.round(mx - Math.cos(ang) * L), Math.round(my - Math.sin(ang) * L)], lija: [l.de, l.a].map((p) => [Math.round(p.x), Math.round(p.y)]), aviso: await aviso(), chispa: (await M("chispas()")) > c0 });
+    // el aviso que sale tras un raspado fallido no se queda con el siguiente trazo (tapaba la caja en la vista «Raspar»)
+    if (vel === "lento") { const q = { x: Math.round(l.a.x), y: Math.round(l.a.y) };   /* la punta más cercana al aviso */
+      anota(`tras raspar ${nombre} lento, el aviso no tapa la lija: el toque llega al 3D`, !(await aviso()) || (await evalua(`document.elementFromPoint(${q.x}, ${q.y})?.tagName`)) === "CANVAS", { aviso: await aviso(), lija: q }); }
+  }
+  // casi bueno: sobre la lija, un poco lento: chispa sin prender y la mano enseña el trazo
+  await reinicia(LISTO); await vista("raspar"); await sacar(); await w(300);
+  { const l = await P("lija"), c0 = await M("chispas()"); await jalon(l.de, l.a, 150, 8);
+    anota("raspar casi bien (un poco lento): chispa sin prender y la mano enseña el trazo", (await E("cerillo")) === "guardado" && (await M("chispas()")) > c0 && (await M("mano()")).demo, { aviso: await aviso(), mano: (await M("mano()")).demo }); }
 }
 
 // 15 dic (bug de Gato en su cel, paso 2): al recorrer la manguera el contorno rojo del realce se estiraba en una franja

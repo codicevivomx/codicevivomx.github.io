@@ -269,7 +269,8 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     if (Q.tipo_de_flama === "calada" && antes !== "calada") { marcar("flama_calada"); sonarObjeto("mechero/encendido", 0.5); aviso("La flama se metió al tubo (se «caló»): arde abajo, junto a la boquilla, y el tubo se pone al rojo. Cierra el gas y vuelve a encender con menos aire."); }
     if (Q.tipo_de_flama === "sopla") {
       tSopla += dt;
-      if (tSopla > 2.5) { Q.encendido = false; Q.tipo_de_flama = "apagada"; marcar("flama_sopla"); tFrio = 0; aviso("Demasiado aire: la flama se despegó de la boca y se apagó, pero el gas sigue saliendo. Cierra la llave."); }
+      // avisoGas: este aviso ya dice que el gas sigue saliendo; «Se oye el gas salir» lo tapaba 2 s después y parecía que se apagó sola
+      if (tSopla > 2.5) { Q.encendido = false; Q.tipo_de_flama = "apagada"; marcar("flama_sopla"); tFrio = 0; avisoGas = true; aviso("Demasiado aire: la flama se despegó de la boca y se apagó, pero el gas sigue saliendo. Cierra la llave."); }
     } else tSopla = 0;
     if (antes !== Q.tipo_de_flama) mueve = true;
     // el tubo se calienta: desde 20 s de flama (3 s si está calada) y hasta 120 s después de apagar

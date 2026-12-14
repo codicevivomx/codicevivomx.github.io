@@ -1411,7 +1411,60 @@ mechero de 15 cm.
   parte de la escena aunque deja libre el punto del dedo. Si estorba, se acorta lo que se ve del antebrazo o se aleja.
 - En las capturas (swiftshader, fondo claro) los tres estilos se distinguen poco: hay que verlos en el cel.
 
+## Encargo · Bugs de la prueba de Gato (mechero, 12:40) y calidad de la mano
+
+### Cómo lo hace una persona real (regla de gestos)
+**Raspar un cerillo.** La izquierda sostiene la caja quieta, con un costado de lija hacia la derecha. La derecha tiene el
+cerillo pellizcado entre pulgar e índice (el medio lo apoya por abajo), cerca de la cola. Apoya la cabeza contra la lija
+con el palito inclinado ~30–45° y da **un trazo rápido y corto** (2–4 cm, en ~0.1–0.2 s) a lo largo de la lija. La
+dirección no es fija: hacia afuera (alejándose del cuerpo, lo más seguro), hacia uno mismo, de una punta a otra o en
+diagonal sobre la lija; lo que importa es que la cabeza **pase rozando la lija rápido**. Mira la cabeza. Si va despacio, la
+cabeza se gasta y a veces suelta una **chispa sin prender**; entonces se repite más rápido. Fuera de la lija (cartón o
+aire) no pasa nada. Presión firme (aquí no se mide).
+**Girar el collarín.** Con el pulgar y el índice se toma el anillo moleteado y se gira un poco (un cuarto de vuelta lo abre
+del todo), mirando la flama; o con la yema se empuja su costado. Es un giro corto y controlado: **nunca brinca** de cerrado
+a abierto. Si se abre de más la flama se despega y se apaga (error real), pero eso pasa porque la mano giró de más, no
+porque el anillo saltó.
+**Dejar la caja.** Prendido el cerillo, la izquierda baja la caja a la mesa **a un lado, lejos del mechero** (nunca encima
+de la base ni junto al tubo) y la suelta; el cerillo prendido se queda en la derecha, fuera de la caja.
+
+### Parte 1 · causas encontradas
+- **(a) Página más ancha:** con «Controles alternativos» cerrado, su panel (`.mandos`, 331 px) seguía maquetado y salía
+  ~150 px por la derecha (de 185 a 516 en 360 px). En el Chrome de prueba no crea desplazamiento, pero sí en el navegador
+  de Gato al abrir y cerrar el panel (para apagar las manos hay que abrirlo). Arreglo: cerrado, el panel no se maqueta
+  (`display: none`), en mechero, separación y prensa. Pedido a A para `.alternativos` del kit.
+- **(b) La flama se apaga sola:** reproducido: `crearGiro` (kit/gestos.js) aceptaba cualquier salto de ángulo en un
+  movimiento; si el dedo (o varios movimientos que el cel junta en uno) pasa junto al eje, el ángulo brinca hasta 180° y el
+  collarín pasa de 59° a 90°: la flama «sopla» y a los 2.5 s se apaga con el gas saliendo. El aviso de «demasiado aire»
+  quedaba tapado 2 s después por «Se oye el gas salir». Lo mismo podía pasar con la palanca (gas a 0 y de regreso).
+  Arreglo: `crearGiro` ignora saltos de más de 90° en un movimiento y limita cada paso a 30°; con el gas saliendo, el
+  aviso de «demasiado aire» ya no se pisa. **(c) no era la causa de (b)**: la caja nunca tocó la flama ni el aire del tubo.
+- **(c) Caja sobre el mechero:** la izquierda subía la caja hacia el centro (frente al tubo) y al prender no la apartaba.
+  Ahora sube y se aparta a un lado (3.5 cm a la derecha, 1.5 cm al frente) y al prender la baja a la mesa ahí; el cerillo
+  sale de la caja en la derecha. Prueba: sin cruce entre la caja y la base, en todo el gesto.
+- **(d) Raspar natural no prendía** (varias causas):
+  1. La franja de la lija medía de 6 a 10 px en 360. Ahora mide al menos 40 px (20 por lado), con 10 px más allá de cada
+     punta.
+  2. Solo valía un trazo a lo largo y con cierta dirección. Ahora vale cualquier dirección o ángulo que pase la cabeza
+     por la franja rápido: se mide el tramo dentro de la franja, no el trazo entero.
+  3. Tras fallar, `acomodarAviso` bajaba el aviso encima de la lija y el siguiente trazo lo tocaba a él. Ahora el
+     cuerpo del aviso deja pasar los toques.
+  4. Al empezar de nuevo (reto, Guíame), el aviso viejo se quedaba con su «×» encima de la escena y se comía el
+     primer toque. Ahora `empezarDe` lo cierra. Esto también rompía «recorrer la manguera».
+
+  Si el trazo fue casi bueno (pasó por la lija al 60 % o más de la velocidad), sale una chispa sin prender y la mano
+  enseña el trazo. La velocidad mínima (`VMIN` = 0.45 px/ms) es provisional: **verificar** con trazos reales. Para
+  calibrarla, abrir `?trazos=1` en el cel, raspar unas 10 veces normal y unas 5 despacio, y mandarme la tabla
+  (px/ms, px en la lija, si prendió). Aquí solo hay eventos simulados.
+
 ## Pedidos
+- **C → A · avisos sobre la pieza que se usa (`kit/paneles.js` → `acomodarAviso`):** en el cel baja el aviso al primer hueco sin
+  botones, que suele ser el centro de la escena 3D; en el mechero quedaba sobre la lija y se quedaba con el siguiente trazo.
+  En mis páginas el cuerpo del aviso ya deja pasar los toques (solo el × los recibe) y la vista «Raspar» deja la caja a la
+  derecha. Sugiero que el kit le pida a la pieza una zona a evitar (lo que se está tocando).
+- **C → A · `.alternativos` cerrado del kit (`kit/demo.css`):** cerrado, `.mandos` sigue maquetado y sale de la pantalla
+  por la derecha; en mechero, separación y prensa lo oculto con `.m-alternativos:not([open]) .mandos { display: none; }`. Sugiero
+  lo mismo en el kit para las demás piezas.
 - **C → A · `CAM.verTodo` con `marco: true` y `evitar`:** mide la pieza para la franja sin lo de `evitar`, pero la centra
   en el marco del kit, que no lo cuenta (solo mira el 40 % del centro). A 360 px la caja de cerillos quedaba bajo el chip
   «Prepárate». Mechero y separación corren la mira la mitad de la diferencia (`verTodo()` con comentario `shortcut:`);
