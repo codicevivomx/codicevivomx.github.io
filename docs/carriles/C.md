@@ -1278,6 +1278,35 @@ Reglas: acción real, no toque · revisar es buscar · el objeto reacciona · na
   papel mojado se pega y se oscurece; el agitador tintinea y empuja la arena; el vaso choca con el agitador al verter.
 - Mechero: la manguera se dobla al recorrerla y sigue al mechero; la flama se mueve con el aire del collarín (ya).
 
+## Encargo (14 dic, ronda 3) · La lista de realismo, programada
+Cada paso de la lista de arriba ya es el movimiento real; un toque solo avisa el gesto. Los «Controles alternativos»
+siguen llamando a las mismas acciones (`tocarManguera`, `tocarPapelPesar`, `tocarPapelFiltro`, `tocarEmbudo`,
+`tocarCapsula`, …), así que no cambian. Textos del Guíame (y `gesto` de cada control) cambiados en las dos copias del
+JSON (`datos-instrumentos/` y la de la página), con el texto «después» de la lista.
+- **Mechero:** recorrer la manguera con el dedo (cuenta el tramo recorrido sobre su eje en pantalla, 9 puntos porque es
+  curva; ≥ 80 % la revisa). La grieta (junto al mechero) sale al pasar el dedo y sisea si hay gas. Agrietada: jalarla
+  (≥ 50 px) la saca y luego se lleva la nueva hasta las boquillas. Decisión: 80 % y no 100 % porque en la punta de la
+  llave el dedo agarra la palanca.
+- **Balanza:** a la mesa se lleva arrastrando desde la base; soltarla a medio camino la regresa; bajarla rápido
+  (> 0.8 px/ms al soltar) la deja pero el fiel brinca y avisa «bájala despacio». Muestras y vidrio de reloj: solo
+  arrastrando (ya existía); el toque avisa. Tocar el platillo vacío sigue pasando el paño.
+- **Separación:** papel de pesar con `crearInclinar` (llevar al vaso y ladear; de golpe se tira fuera y no cuenta hasta
+  enderezarlo); doblar = deslizar de orilla a orilla (dos veces) y abrir en cono con dos dedos que se separan; el cono se
+  lleva al embudo; la piseta, con el papel puesto, va sobre el papel (de golpe rompe el papel: `e_roto`); el agitador se
+  saca del vaso y se lleva al pico; cápsula fría, tela: arrastrar (sin tela se ladea, como antes). Vistas por paso:
+  vaciar sal/arena «agua_vaso» y dos vistas nuevas, «asentar» y «platillo_tela» (a 360 px el cono quedaba bajo «Controles
+  alternativos» y la cápsula en la orilla): se ven origen y destino.
+- **Revisar es buscar:** mechero (la grieta), separación «revisar»: la nube del filtrado turbio solo se ve con el vaso
+  levantado a contraluz (arrastrarlo hacia arriba). Papel roto: ya se ve en el cono; no programé nada.
+- **Reaccionan:** la balanza al bajarla de golpe (fiel), la tela se hunde 1.5 mm con la cápsula, la manguera sigue al
+  dedo al jalarla. Quedan sin programar: el agitador que tintinea, el vaso que choca al verter, el papel mojado que se
+  oscurece, la manguera que se dobla al recorrerla (piden material o modelo nuevo).
+- **Pruebas de regresión por paso:** separación, grupo nuevo `SOLO=realismo` (toque no lo hace / gesto sí / lo que sale
+  mal); balanza en `toques` y `errores`; mechero en `toques` y `errores`. El Guíame de las tres usa los gestos.
+- `mechero/sonidos.js` borrado (nadie lo importaba).
+- Suites completas: mechero 86/86, balanza 120/120, separación 80/80 (con `realismo` 26/26). Termómetro no se corrió
+  (no cambió nada suyo).
+
 ## Pedidos
 - **C → A · `CAM.verTodo` con `marco: true` y `evitar`:** mide la pieza para la franja sin lo de `evitar`, pero la centra
   en el marco del kit, que no lo cuenta (solo mira el 40 % del centro). A 360 px la caja de cerillos quedaba bajo el chip

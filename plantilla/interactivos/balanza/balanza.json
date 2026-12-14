@@ -376,7 +376,7 @@
       "id": "cargar",
       "nodo": "balanza_base",
       "variable": "cargada",
-      "gesto": "tocar las dos zonas de la base",
+      "gesto": "arrastrar de la base hasta la mesa y bajarla despacio (de golpe, el fiel brinca) · tocar la base en la mesa la guarda",
       "alternativo": "botón «Cargar de la base»"
     }
   ],
@@ -451,7 +451,7 @@
     {
       "id": "mesa",
       "titulo": "En la mesa",
-      "texto": "Déjala en una mesa plana y firme: al cargarla bien, llega sola.",
+      "texto": "Llévala tomada de la base hasta la mesa plana y bájala despacio.",
       "apunta": "balanza_base",
       "se_cumple": "cargada == en_mesa"
     },
@@ -472,7 +472,7 @@
     {
       "id": "poner",
       "titulo": "Poner el objeto",
-      "texto": "Toca una de las muestras que están en la mesa: pasa al centro del platillo. El fiel sube.",
+      "texto": "Lleva una muestra con el dedo hasta el centro del platillo y suéltala. El fiel sube.",
       "apunta": "balanza_platillo",
       "se_cumple": "carga > 0"
     },
@@ -516,7 +516,7 @@
     {
       "id": "quitar",
       "titulo": "Quitar la muestra",
-      "texto": "Toca la muestra del platillo: regresa a la mesa.",
+      "texto": "Arrastra la muestra del platillo de regreso a la mesa.",
       "apunta": "balanza_platillo",
       "se_cumple": "carga == 0"
     },
@@ -533,7 +533,7 @@
       {
         "id": "cargar",
         "titulo": "Cargarla de la base",
-        "texto": "La balanza está guardada. Tócala de la base (la parte gruesa de abajo) para cargarla con las dos manos.",
+        "texto": "La balanza está guardada. Tómala de la base (la parte gruesa de abajo) y arrástrala hasta la mesa.",
         "apunta": "balanza_base",
         "se_cumple": "cargada == bien o cargada == en_mesa"
       },

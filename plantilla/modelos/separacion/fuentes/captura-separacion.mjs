@@ -152,6 +152,26 @@ async function llenar() {
   await D.dosificar("piseta", pos, { u: 0.95, hasta: async () => (await E("agua_probeta")) >= 49.8, max: 60000, cada: 25 });
   await D.sube(500); return true;
 }
+// 14 dic (lista de realismo): el papel de pesar se lleva al vaso y se ladea; el papel filtro se dobla deslizando y se abre en
+// cono con dos dedos; la piseta se aprieta poco sobre el papel; lo demás se lleva arrastrando
+async function vaciarPapel(campo) {
+  const pos = await D.llevar("papel", "papel_pesar"); if (!pos) { await D.sube(); return false; }
+  await D.inclinar("papel", pos, 0.6); await D.sube(500);
+  return hastaQue(async () => (await E(campo)) > 0, 3000);
+}
+async function doblarPapel() {
+  for (let i = 0; i < 2 && (await E("dobleces")) < 2; i++) { const p = await PC("papel_filtro"); await arrastrar(p.x - 30, p.y, 70, 0, 8); }
+  const p = await PC("papel_filtro");
+  await D.baja(0, p.x - 12, p.y); await w(60); await D.baja(1, p.x + 12, p.y); await w(60);
+  for (let k = 1; k <= 6; k++) { await D.mueven([[0, p.x - 12 - 8 * k, p.y], [1, p.x + 12 + 8 * k, p.y]]); await w(30); }
+  await D.sube(500); return (await E("dobleces")) >= 3;
+}
+async function mojarPapel() {
+  const pos = await D.llevar("piseta", "piseta"); if (!pos) { await D.sube(); return false; }
+  const r = await D.dosificar("piseta", pos, { u: 0.35, hasta: () => E("papel_mojado"), max: 8000 });
+  await D.sube(500); return r.ok;
+}
+async function aContraluz(arriba = 150) { const p = await PC("vaso_filtrado"); await puntero("abajo", p.x, p.y); for (let k = 1; k <= 10; k++) { await puntero("mover", p.x, p.y - arriba * k / 10); await w(30); } const a = await aviso(), c = await S("manos().contraluz"); await puntero("arriba", p.x, p.y - arriba); await w(500); return { aviso: a, contraluz: c }; }
 async function vaciarProbeta() {
   const pos = await D.llevar("probeta", "probeta"); if (!pos) { await D.sube(); return false; }
   await D.dosificar("probeta", pos, { u: 0.75, hasta: async () => (await E("agua_probeta")) < 0.5, max: 20000 });
@@ -243,28 +263,28 @@ const PAPEL_LLENO = 26;      // mL que ocupa el papel (líquido y arena) al solt
 const ACCIONES = [
   ["pesa10", () => pesaA("pesa_10", 10)],
   ["sal", () => echar("frasco_sal")],
-  ["vaciar_sal", () => tocarC("papel_pesar")],
+  ["vaciar_sal", () => vaciarPapel("sal_inicial_g")],
   ["arena", () => echar("frasco_arena")],
-  ["vaciar_arena", () => tocarC("papel_pesar")],
+  ["vaciar_arena", () => vaciarPapel("arena_inicial_g")],
   ["agua", () => llenar()],
   ["vaciar_agua", () => vaciarProbeta()],
   ["agitar", async () => { for (let i = 0; i < 4 && (await E("sal_suelta_g")) > 0.05; i++) await revolver(); }],
   ["clasificar", () => opcion("Heterogénea")],
-  ["doblar", async () => { for (let i = 0; i < 3; i++) await tocarC("papel_filtro"); }],
-  ["asentar", () => tocarC("embudo")],
-  ["mojar", () => tocarC("piseta")],
+  ["doblar", () => doblarPapel()],
+  ["asentar", () => arrastrarA("papel_filtro", "boca_embudo", 18)],
+  ["mojar", () => mojarPapel()],
   ["anillo", () => anilloA()],
-  ["guia", () => tocarC("agitador")],
+  ["guia", () => arrastrarA("agitador", "punta_guia", 20)],
   ["verter", () => verterTodo("vaso_mezcla", "mezcla_mL", (s, bajando) => s.papel_nivel_mL > (bajando ? 12 : PAPEL_LLENO))],
   ["esperar", () => hastaQue(async () => (await ST()).goteo_mL <= 0.2, 30000)],
-  ["revisar", () => opcion("Transparente")],
+  ["revisar", async () => { await aContraluz(); return opcion("Transparente"); }],
   ["pesa_cero", () => pesaA("pesa_10", 0)],
-  ["capsula_platillo", () => tocarC("capsula")],
+  ["capsula_platillo", () => arrastrarA("capsula", "platillo", 18)],
   ["pesa100", async () => { const s = await ST(); await pesaA("pesa_100", Math.floor(s.carga / 10) * 10); }],
   ["pesa10b", () => equilibrar()],
   ["masa1", async () => escribir((await ST()).lectura.toFixed(2))],
-  ["tela", () => tocarC("tela")],
-  ["capsula_tripie", () => tocarC("capsula")],
+  ["tela", () => arrastrarA("tela", "tela_tripie", 18)],
+  ["capsula_tripie", () => arrastrarA("capsula", "tela_tripie", 20)],
   ["pasar", () => verterTodo("vaso_filtrado", "filtrado_mL", (s) => s.capsula_mL > 53)],
   ["cerillo", () => D.raspar("cerillo")],
   ["boca", async () => { await w(500); return arrastrarA("cerillo", "boca", 16); }],
@@ -278,7 +298,7 @@ const ACCIONES = [
   ["apretar", async () => { AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); }],          // los dos dedos se quedan cerrados
   ["azulejo", async () => { if (!AG) AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); AG = await D.llevarPellizco(AG, await P("azulejo"), { pasos: 18 }); await D.abrir(AG, 120); AG = null; }],
   ["enfriar", () => hastaQue(async () => (await ST()).capsula_c < 40, 60000)],
-  ["capsula_platillo2", () => tocarC("capsula")],
+  ["capsula_platillo2", () => arrastrarA("capsula", "platillo", 18)],
   ["pesa100c", async () => { const s = await ST(); await pesaA("pesa_100", Math.floor((s.carga - s.jinete_500) / 10) * 10); }],
   ["pesa10c", () => equilibrar()],
   ["masa2", async () => escribir((await ST()).lectura.toFixed(2))],
@@ -387,8 +407,8 @@ if (va("errores")) {
   anota("6 · flama alta con la cápsula casi seca: la sal brinca fuera, se pierde y se cuenta", await hastaQue(async () => (await errores("flama_alta_al_final")) === 1, 20000) && await hastaQue(async () => (await E("sal_perdida_g")) > 0.01, 5000), { perdida: await E("sal_perdida_g") });
   await foto("cel-error-brinca.png");
   // 7 · la cápsula sin tela
-  await reinicia({ capsula: "platillo", en_platillo: "capsula" }); await vista("balanza");
-  await tocarC("capsula");
+  await reinicia({ capsula: "platillo", en_platillo: "capsula" }); await vista("completa");
+  await arrastrarA("capsula", "tela_tripie", 20);
   anota("7 · cápsula al tripié sin la tela: se ladea, se tira y se cuenta", (await errores("sin_tela")) === 1 && (await E("capsula")) === "ladeada" && await avisa(/tela/), { aviso: await aviso(), capsula: await E("capsula") });
   await w(1800);
   // 8 · la cápsula caliente con la mano
@@ -426,6 +446,71 @@ if (va("errores")) {
 }
 
 // ---------------------------------------------------------------- Conocer
+// ---------------------------------------------------------------- realismo (14 dic): cada paso que era un toque ahora es el movimiento real.
+// Por paso: el toque ya no lo hace (avisa el gesto), el gesto sí, y lo que sale mal con el gesto (de golpe, a medias) se nota.
+if (va("realismo")) {
+  await cel(); await evalua("document.getElementById('aviso-cerrar')?.click()");
+  const toca = async (c) => { const p = await PC(c); await toque(p.x, p.y); return aviso(); };
+  // vaciar_sal / vaciar_arena
+  await reinicia({ en_platillo: "papel_sal", papel_g: 10 }); await vista("agua_vaso");
+  anota("realismo «vaciar_sal»: un toque al papel no lo vacía (avisa que se lleva y se ladea)", /ládealo/.test(await toca("papel_pesar")) && (await E("sal_inicial_g")) === 0);
+  { const pos = await D.llevar("papel", "papel_pesar"); const g = pos && await D.golpe("papel", pos); await w(300); const s1 = await E("sal_inicial_g"), a = await aviso(); await D.sube(500);
+    anota("realismo «vaciar_sal»: ladearlo de golpe tira fuera (no cuenta) y avisa", !!g && s1 === 0 && /De golpe/.test(a), { s1, a }); }
+  anota("realismo «vaciar_sal»: llevarlo al vaso y ladearlo despacio lo vacía", await vaciarPapel("sal_inicial_g"), { sal: await E("sal_inicial_g") });
+  await reinicia({ sal_inicial_g: 10, sal_suelta_g: 10, en_platillo: "papel_arena", papel_g: 10 }); await vista("agua_vaso");
+  anota("realismo «vaciar_arena»: llevar y ladear el papel de la arena la vacía en el vaso", await vaciarPapel("arena_inicial_g"));
+  // doblar
+  await reinicia({}); await vista("papel");
+  anota("realismo «doblar»: un toque al papel filtro no lo dobla", /Desliza/.test(await toca("papel_filtro")) && (await E("dobleces")) === 0);
+  { const p = await PC("papel_filtro"); await arrastrar(p.x - 30, p.y, 70, 0, 8); }
+  anota("realismo «doblar»: deslizar de orilla a orilla lo dobla a la mitad", (await E("dobleces")) === 1);
+  { const p = await PC("papel_filtro"); await arrastrar(p.x - 30, p.y, 70, 0, 8); }
+  { const p = await PC("papel_filtro"); await arrastrar(p.x - 30, p.y, 70, 0, 8); }
+  anota("realismo «doblar»: con un dedo no se abre el cono (pide dos dedos)", (await E("dobleces")) === 2 && /dos dedos/.test(await aviso()));
+  anota("realismo «doblar»: dos dedos que se separan lo abren en cono", await doblarPapel());
+  // asentar
+  await vista("filtro");
+  anota("realismo «asentar»: un toque al embudo no asienta el papel", /Lleva el cono/.test(await toca("embudo")) && !(await E("papel_en_embudo")));
+  { const p = await PC("papel_filtro"); await arrastrar(p.x, p.y, 60, 0, 8); }
+  anota("realismo «asentar»: soltar el cono lejos del embudo lo deja en la mesa", !(await E("papel_en_embudo")) && (await E("papel_filtro")) === "mesa");
+  await arrastrarA("papel_filtro", "boca_embudo", 18);
+  anota("realismo «asentar»: llevar el cono al embudo lo asienta", await E("papel_en_embudo"));
+  // mojar
+  anota("realismo «mojar»: un toque a la piseta no moja el papel", /apriétala/.test(await toca("piseta")) && !(await E("papel_mojado")));
+  anota("realismo «mojar»: llevar la piseta sobre el papel y apretar poco lo moja", await mojarPapel());
+  await reinicia({ dobleces: 3, papel_en_embudo: true, papel_filtro: "embudo" }); await vista("filtro");
+  { const pos = await D.llevar("piseta", "piseta"); if (pos) await D.golpe("piseta", pos); await w(300); await D.sube(500); }
+  anota("realismo «mojar»: apretarla de golpe rompe el papel y se cuenta", (await E("papel_roto")) && (await errores("papel_roto")) === 1, { aviso: await aviso() });
+  // guia
+  await reinicia({ ...FILTRO, agitador: "vaso" }); await C("c.A.agregar(\"agua\", 50)"); await vista("verter");
+  anota("realismo «guia»: un toque al agitador no lo pasa al pico", /Saca el agitador/.test(await toca("agitador")) && (await E("agitador")) === "vaso");
+  await arrastrarA("agitador", "punta_guia", 20);
+  anota("realismo «guia»: llevar el agitador al pico del vaso lo deja de guía", (await E("agitador")) === "guia");
+  // revisar a contraluz
+  await reinicia({ ...FILTRO, filtrado_turbio: true }); await C("c.B.agregar(\"agua\", 40); c.B.solidos.arena = 0.4"); await vista("soporte");
+  { const r = await aContraluz(); anota("realismo «revisar»: levantar el vaso a contraluz deja ver la nube del filtrado turbio", r.contraluz > 0.6 && /nube/.test(r.aviso), r); }
+  anota("realismo «revisar»: al soltarlo, el vaso regresa bajo el embudo", (await S("manos().contraluz")) === 0);
+  // cápsula al platillo, tela, cápsula a la tela, cápsula fría al platillo
+  await reinicia({ capsula: "azulejo" }); await vista("azulejo");
+  anota("realismo «capsula_platillo»: un toque a la cápsula no la pasa al platillo", /Lleva la cápsula/.test(await toca("capsula")) && (await E("capsula")) === "azulejo");
+  await arrastrarA("capsula", "platillo", 18);
+  anota("realismo «capsula_platillo»: llevarla al platillo la pone (el fiel se mueve)", (await E("capsula")) === "platillo" && (await E("en_platillo")) === "la_capsula");
+  await vista("completa");
+  await arrastrarA("capsula", "tela_tripie", 20);
+  anota("realismo «capsula_tripie»: llevarla al tripié sin tela se ladea y se cuenta", (await errores("sin_tela")) === 1, { errores: (await S("sesion()")).errores });
+  await hastaQue(async () => (await E("capsula")) === "azulejo", 3000);
+  await vista("tela");
+  anota("realismo «tela»: un toque a la tela no la pone en el tripié", /Lleva la tela/.test(await toca("tela")) && (await E("tela")) === "mesa");
+  await arrastrarA("tela", "tela_tripie", 18);
+  anota("realismo «tela»: llevarla al tripié la deja centrada", (await E("tela")) === "tripie");
+  await reinicia({ capsula: "platillo", en_platillo: "la_capsula", tela: "tripie" }); await vista("completa");
+  await arrastrarA("capsula", "tela_tripie", 20);
+  anota("realismo «capsula_tripie»: llevarla del platillo a la tela la deja ahí y libera el platillo", (await E("capsula")) === "tripie" && (await E("en_platillo")) === "nada");
+  await reinicia({ capsula: "azulejo", tela: "tripie" }); await vista("azulejo");
+  await arrastrarA("capsula", "platillo", 18);
+  anota("realismo «capsula_platillo2»: la cápsula fría se lleva del azulejo al platillo", (await E("capsula")) === "platillo");
+}
+
 if (va("conocer")) {
   await cel();
   await evalua("document.getElementById('b-conocer').click()"); await w(400);
@@ -454,11 +539,11 @@ if (va("prueba")) {
   await foto("cel-reto-texto.png");
   await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Empezar reto|Repetir reto/.test(b.textContent))?.click()"); await w(900);
   anota("reto «filtrado limpio» activo: la mezcla ya disuelta y el papel plano", (await S("reto()")) === "filtrado_limpio" && (await ST()).mezcla_mL > 45 && (await E("dobleces")) === 0);
-  await vista("papel"); for (let i = 0; i < 3; i++) await tocarC("papel_filtro");
-  await vista("embudo"); await tocarC("embudo");
-  await vista("filtro"); await tocarC("piseta");
+  await vista("papel"); await doblarPapel();
+  await vista("filtro"); await arrastrarA("papel_filtro", "boca_embudo", 18);
+  await mojarPapel();
   await vista("soporte"); await anilloA();
-  await vista("verter"); await tocarC("agitador");
+  await vista("verter"); await arrastrarA("agitador", "punta_guia", 20);
   await verterTodo("vaso_mezcla", "mezcla_mL", (s, bajando) => s.papel_nivel_mL > (bajando ? 12 : PAPEL_LLENO));
   anota("reto «filtrado limpio»: armar el filtro y verter con el agitador sin rebasar → logrado", await hastaQue(async () => (await S("sesion()")).retos.some((r) => r.ok), 40000), { r: (await S("sesion()")).retos, e: await ST() });
   await foto("cel-reto-logrado.png");
@@ -481,8 +566,8 @@ if (va("extras")) {
   await clic("a-papel");
   anota("compu: «Papel al vaso» vacía la sal", (await E("sal_inicial_g")) > 9.8);
   await vista("completa");
-  const t = await PC("tela"); if (t) await toque(t.x, t.y);
-  anota("compu: con el mouse se pone la tela en el tripié", (await E("tela")) === "tripie");
+  await arrastrarA("tela", "tela_tripie", 18);
+  anota("compu: con el mouse se lleva la tela al tripié", (await E("tela")) === "tripie");
   await evalua("__separacion.abrirGuia(true)"); await w(1400);
   await foto("pc-guiame.png");
 }

@@ -207,7 +207,7 @@ function actualizarModelo(t) {
   if (!raiz) return;
   // dónde está: en la mesa (lugar 0) o guardada (1), con el traslado en arco; si la cargan mal, se ladea
   const k = carga3d ? Math.min(1, (t - carga3d.t0) / carga3d.dur) : 1;
-  const arco = carga3d ? Math.sin(k * Math.PI) : 0;
+  const arco = carga3d ? Math.sin(k * Math.PI) : llevaBase ? 0.6 * Math.sin(E.lugar * Math.PI) : 0;
   raiz.position.set(0, 0.06 * arco, LUGAR * E.lugar);
   raiz.rotation.z = carga3d?.mal ? 0.21 * arco : 0;
   const a = THREE.MathUtils.degToRad(E.ang);
@@ -315,7 +315,7 @@ function moverCero(d) {
 }
 function ponerMuestra(id) {
   if (!MUESTRAS[id]) return;
-  if (!enMesa()) { aviso("Primero pon la balanza en la mesa: tócala de la base."); return; }
+  if (!enMesa()) { aviso("Primero lleva la balanza a la mesa, tomada de la base."); return; }
   if (E.muestra === id) return;
   E.muestra = id; E.cero_al_cargar = E.cero; E.vel += 2.5;
   if (!E.recipiente && !MUESTRAS[id].requiere_recipiente) { /* un sólido limpio no ensucia al ponerlo */ }
@@ -329,7 +329,7 @@ function quitarMuestra() {
 }
 function ponerRecipiente(v = !E.recipiente) {
   if (v === E.recipiente) return;
-  if (!enMesa()) { aviso("Primero pon la balanza en la mesa: tócala de la base."); return; }
+  if (!enMesa()) { aviso("Primero lleva la balanza a la mesa, tomada de la base."); return; }
   E.recipiente = v; sonarObjeto("balanza/recipiente"); tocoAlgo();
 }
 let panoAnim = 0;
@@ -339,13 +339,30 @@ function limpiarPlatillo() {
   E.platillo_limpio = true; E.mancha_fuerte = false; panoAnim = performance.now();
   aviso("Platillo limpio y seco.", 2200); cambio();
 }
-function tocarPlatillo() {
-  if (E.muestra !== "ninguna") quitarMuestra();
-  else if (E.recipiente) ponerRecipiente(false);
-  else limpiarPlatillo();
-}
 // cargarla: de la base va y viene de su lugar; del platillo o del brazo (guardada) se ladea y se desajusta
-let carga3d = null;
+let carga3d = null, llevaBase = null, bajada = 0;   // bajada: px/ms del dedo al soltarla en la mesa (pruebas)
+// 14 dic (lista de realismo): a la mesa se lleva tomada de la base (arrastrar) y se baja despacio; de golpe, el fiel brinca
+function empezarLlevarBase(g) {
+  const en = (l) => aPantalla(new THREE.Vector3(0, 0.02, LUGAR * l));
+  llevaBase = { de: en(1), a: en(0), muestras: [] }; g.base = true;
+}
+function moverLlevarBase(ev) {
+  const { de, a, muestras } = llevaBase, dx = a.x - de.x, dy = a.y - de.y, l = Math.hypot(dx, dy) || 1, l2 = l * Math.max(l, 60);
+  const k = limitar(((ev.clientX - gesto.x0) * dx + (ev.clientY - gesto.y0) * dy) / l2, 0, 1);
+  E.lugar = 1 - k; E.cargada = "bien"; muestras.push([ev.timeStamp || performance.now(), ev.clientX, ev.clientY]);
+  while (muestras.length > 2 && muestras.at(-1)[0] - muestras[0][0] > 90) muestras.shift();
+  cambio();
+}
+function soltarLlevarBase(g) {
+  const { muestras } = llevaBase; llevaBase = null;
+  if (!g.movio) { aviso("Llévala tomada de la base: arrástrala hasta la mesa.", 3000); return; }
+  if (E.lugar > 0.12) { carga3d = { t0: performance.now(), dur: 500, de: E.lugar, a: 1 }; E.cargada = "bien"; aviso("Llévala hasta la mesa, al frente, y bájala ahí.", 2600); return; }
+  const [t0, x0, y0] = muestras[0], [t1, x1, y1] = muestras.at(-1), v = Math.hypot(x1 - x0, y1 - y0) / Math.max(16, t1 - t0);
+  E.lugar = 0; E.cargada = "en_mesa"; irA("completa"); bajada = +v.toFixed(2);
+  if (v > 0.8) { E.vel += 6; sonarObjeto("balanza/base", 1); vibrar(30); aviso("Bájala despacio: el golpe hace brincar el fiel y puede desajustarla.", 3200); }
+  else { sonarObjeto("balanza/base", 0.4); vibrar(12); }
+  cambio();
+}
 function cargar(bien = true) {
   if (carga3d) return;
   const s = estado();
@@ -751,6 +768,7 @@ function conectarToques() {
     gesto = { ...h, control: h.nodo ? CONTROL_DE_NODO[h.nodo] : "muestra", x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, id: ev.pointerId, movio: false };
     if (PESAS[gesto.control] && enMesa()) { gesto.eje = ejeDePesa(gesto.control); gesto.val = E[PESAS[gesto.control].v]; E.agarrado = gesto.control; }
     else if (gesto.control === "girar_cero" && enMesa()) { E.agarrado = "girar_cero"; ceroGiro = E.cero; GIRO_CERO.tomar(ev); }
+    else if (gesto.control === "cargar" && E.cargada === "guardada" && !carga3d) empezarLlevarBase(gesto);
     controles.enabled = false;
     try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ }
     cambio();
@@ -770,6 +788,7 @@ function conectarToques() {
     if (!gesto.movio) return;
     if (gesto.eje) { gesto.val = limitar(gesto.val + FINOS[gesto.control].arrastre((dx * gesto.eje.ux + dy * gesto.eje.uy) * PESAS[gesto.control].max), 0, PESAS[gesto.control].max); moverPesa(gesto.control, gesto.val); }
     else if (gesto.control === "girar_cero") GIRO_CERO.mover(ev);
+    else if (gesto.base) moverLlevarBase(ev);
     else if (arrastre) { rayo(ev); if (rc.ray.intersectPlane(planoArrastre, pArr)) { objetos[arrastre.id].position.copy(pArr).setY(Math.max(0.004, pArr.y)); cambio(); } }
   });
   const soltar = (ev) => {
@@ -777,6 +796,7 @@ function conectarToques() {
     const g = gesto; gesto = null; controles.enabled = true; E.agarrado = "nada"; cambio();
     GIRO_CERO.soltar();
     if (g.eje) { moverPesa(g.control, g.val, true); if (g.movio) return; }
+    if (g.base) { soltarLlevarBase(g); return; }
     if (arrastre) {                                // se suelta sobre el platillo (o fuera)
       const id = arrastre.id; arrastre = null;
       const c = aPantalla(centroPlatillo()), o = aPantalla(centroPlatillo().clone().add(new THREE.Vector3(0.085, 0, 0)));
@@ -789,16 +809,17 @@ function conectarToques() {
     tocarControl(g);
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { GIRO_CERO.soltar(); gesto = null; arrastre = null; controles.enabled = true; E.agarrado = "nada"; cambio(); } });
+  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { GIRO_CERO.soltar(); if (gesto.base) { llevaBase = null; E.lugar = 1; E.cargada = "guardada"; } gesto = null; arrastre = null; controles.enabled = true; E.agarrado = "nada"; cambio(); } });
 }
 function tocarControl(g) {
-  if (g.muestra) {                                 // toque corto: va al platillo o regresa a la mesa
-    if (g.muestra === "vidrio_reloj") ponerRecipiente(); else if (E.muestra === g.muestra) quitarMuestra(); else ponerMuestra(g.muestra);
+  if (g.muestra) {                                 // un toque no la mueve (14 dic): se lleva con el dedo
+    const en = g.muestra === "vidrio_reloj" ? E.recipiente : E.muestra === g.muestra;
+    aviso(en ? "Arrástrala del platillo de regreso a la mesa." : "Llévala con el dedo hasta el centro del platillo y suéltala.", 3000);
     return;
   }
   if (!enMesa()) { if (!carga3d) cargar(g.control === "cargar"); return; }
   if (g.control === "cargar") cargar(true);
-  else if (g.control === "poner_muestra") tocarPlatillo();
+  else if (g.control === "poner_muestra") { if (E.muestra !== "ninguna" || E.recipiente) aviso("Arrastra lo que está en el platillo de regreso a la mesa.", 3000); else limpiarPlatillo(); }
   else if (g.control === "balanza_brazo") abrirOcular();   // tocar los brazos: se leen de cerca
 }
 
@@ -1090,6 +1111,8 @@ window.__balanza = {
   viajando: () => !!viaje || !!carga3d,
   pantallaMuestra(id) { camara.updateMatrixWorld(); return objetos[id] ? this.puntoQue(aPantalla(objetos[id].position.clone().setY(objetos[id].position.y + (id === "botella_1l" ? 0.1 : 0.004))), (h) => h.muestra === id) : null; },
   pantallaPlatillo() { camara.updateMatrixWorld(); return aPantalla(centroPlatillo()); },
+  bajada: () => bajada,
+  pantallaMesa() { camara.updateMatrixWorld(); return aPantalla(new THREE.Vector3(0, 0.02, 0)); },   // adonde se lleva la balanza guardada
   // ¿se ve la muestra en el platillo? apoyo (mm sobre la cara del platillo o del vidrio), radio, tamaño y escala; y en
   // pantalla, con rayos por una rejilla de 2 px sobre su caja: `silueta` (px² que ocuparía sola) y `vista` (px² donde
   // es lo primero que encuentra el rayo y no hay botones encima). El vidrio de otro objeto no tapa.

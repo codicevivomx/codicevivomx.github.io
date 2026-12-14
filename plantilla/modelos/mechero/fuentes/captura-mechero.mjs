@@ -102,6 +102,19 @@ const res = [];
 const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok, ...extra }); console.log(ok ? "ok " : "FALLA", prueba, Object.keys(extra).length ? JSON.stringify(extra) : ""); };
 const vista = async (n) => { await evalua(`__mechero.irA("${n}", true)`); await w(900); };
 const aviso = () => evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent");
+// 14 dic (lista de realismo): la manguera se revisa recorriéndola con el dedo (de = 0…1 y a = 0…1: qué tramo) y, agrietada,
+// se cambia jalándola fuera de las boquillas y llevando la nueva hasta el tope
+async function recorrer(de = 0, a = 1) {
+  const eje = await P("manguera_eje"), n = eje.length - 1, en = (k) => { const i = Math.min(n - 1, Math.floor(k * n)), u = k * n - i; return { x: eje[i].x + (eje[i + 1].x - eje[i].x) * u, y: eje[i].y + (eje[i + 1].y - eje[i].y) * u }; };
+  de = Math.max(0.14, de);            // en la punta de la llave el dedo agarraría la palanca
+  const p0 = en(de); await puntero("abajo", p0.x, p0.y); await w(40);
+  for (let k = 1; k <= 20; k++) { const q = en(de + (a - de) * k / 20); await puntero("mover", q.x, q.y); await w(30); }
+  const q = en(a); await puntero("arriba", q.x, q.y); await w(600);
+}
+async function cambiarManguera() {
+  const m = await P("manguera"); await arrastrar(m.x, m.y, 0, 90, 12);
+  const m2 = await P("manguera"), c = await P("manguera_casa"); await arrastrar(m2.x, m2.y, c.x - m2.x, c.y - m2.y, 14);
+}
 const reinicia = async (o = {}) => { await evalua(`(__mechero.empezarDe(${JSON.stringify(o)}), __mechero.cambio(), true)`); await w(300); };
 const LISTO = { listo_cabello: true, listo_bata: true, listo_lentes: true, listo_mesa: true, manguera_revisada: true };
 const P = (que) => M(`pantalla("${que}")`);
@@ -195,7 +208,11 @@ if (va("toques")) {
   await prepararse();
   anota("Prepárate: cuatro toques en la tarjeta (cabello, bata, lentes, mesa) → 4 de 4", (await M("estado().persona_lista")) && (await E("listo_mesa")) && /4 de 4/.test(await evalua("document.getElementById('preparar-n').textContent")));
   const m = await P("manguera"); await toque(m.x, m.y);
-  anota("tocar la manguera la revisa", await E("manguera_revisada"), { bajo: await M(`bajo(${m.x}, ${m.y})`) });
+  anota("realismo «manguera»: un toque no la revisa (avisa que se recorre)", !(await E("manguera_revisada")) && /Recorre/.test(await aviso()), { bajo: await M(`bajo(${m.x}, ${m.y})`), aviso: await aviso() });
+  await recorrer(0, 0.5);
+  anota("realismo «manguera»: recorrer solo la mitad no cuenta", !(await E("manguera_revisada")) && /completa/.test(await aviso()), { aviso: await aviso() });
+  await recorrer(0, 1);
+  anota("realismo «manguera»: recorrerla de punta a punta la revisa", await E("manguera_revisada"));
   await w(1800); await vista("completa");
   { const c = await P("caja"); await toque(c.x, c.y); }
   anota("un toque a la caja ya no prende: pide raspar", (await E("cerillo")) === "guardado" && /Raspa el cerillo/.test(await aviso()), { aviso: await aviso() });
@@ -284,11 +301,16 @@ if (va("errores")) {
   anota("salir de la página con el mechero encendido: «nunca solo» y se cuenta", await hastaQue(async () => (await errores("solo")) === 1, 2000) && /solo/.test(await aviso()));
   // manguera agrietada (reto «algo anda mal»)
   await reinicia({ ...LISTO, manguera_revisada: false, manguera_agrietada: true }); await vista("completa");
-  const m = await P("manguera"); await toque(m.x, m.y);
+  await recorrer(1, 0.5);            // la grieta está junto al mechero
+  anota("realismo «manguera»: la grieta sale cuando el dedo pasa sobre ella (antes de terminar)", !(await E("manguera_revisada")) && /Aquí está agrietada/.test(await aviso()), { aviso: await aviso() });
+  await recorrer(0, 1);
   anota("revisar la manguera agrietada: se ve la grieta y se avisa", (await E("manguera_revisada")) && (await E("manguera_agrietada")) && /agrietada/.test(await aviso()));
-  await w(1800); await vista("completa");
-  const m2 = await P("manguera"); await toque(m2.x, m2.y);
-  anota("tocarla otra vez la cambia por una buena", !(await E("manguera_agrietada")));
+  { const m2 = await P("manguera"); await toque(m2.x, m2.y); }
+  anota("realismo «cambiarla»: un toque no la cambia (avisa que se jala)", (await E("manguera_agrietada")) && /Jala/.test(await aviso()), { aviso: await aviso() });
+  { const m2 = await P("manguera"); await arrastrar(m2.x, m2.y, 0, 90, 12); }
+  anota("realismo «cambiarla»: jalarla la saca de las boquillas (falta meter la nueva)", (await E("manguera_agrietada")) && /mete la nueva/.test(await aviso()), { aviso: await aviso() });
+  { const m2 = await P("manguera"), c = await P("manguera_casa"); await arrastrar(m2.x, m2.y, c.x - m2.x, c.y - m2.y, 14); }
+  anota("realismo «cambiarla»: llevar la nueva hasta las boquillas la deja puesta", !(await E("manguera_agrietada")), { aviso: await aviso() });
 }
 
 // ---------------------------------------------------------------- Guíame a 360/390/412 con DPR 3 y el revisor
@@ -328,7 +350,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
   const acciones = [
     ["listo", "manguera", async () => { anotaG("Guíame abre y resalta «Prepárate»", await evalua("document.getElementById('preparar').open && document.getElementById('preparar').classList.contains('guiada')")); await prepararse(); }],
     // «aire» (collarín cerrado antes de encender) ya se cumple: se marca solo y sigue «cerillo»
-    ["manguera", "cerillo", async () => { const m = await P("manguera"); await toque(m.x, m.y); await w(1800); await fotoG("cel-guiame-manguera.png"); }],
+    ["manguera", "cerillo", async () => { await recorrer(0, 1); await w(600); await fotoG("cel-guiame-manguera.png"); }],
     ["cerillo", "boca", async () => { const c = await P("caja"); await raspar(c); await w(400); }],
     // el cerillo dura 8 s: si se apaga antes de llegar, la tarjeta pide otro (como el alumno)
     ["boca", "gas", async () => { if ((await E("cerillo")) === "guardado") { const c = await P("caja"); await raspar(c); await w(400); } const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16); await fotoG("cel-guiame-cerillo.png"); }],
@@ -422,8 +444,7 @@ if (va("prueba")) {
   await empezar();
   anota("reto «algo anda mal»: manguera agrietada, collarín abierto y sin cabello ni mesa", (await E("manguera_agrietada")) && (await E("collarin")) === 90 && !(await E("listo_cabello")));
   await vista("completa");
-  const m = await P("manguera"); await toque(m.x, m.y); await w(1800); await vista("completa");
-  const m2 = await P("manguera"); await toque(m2.x, m2.y);
+  await recorrer(0, 1); await cambiarManguera(); await vista("completa");
   await aireCerrado();
   await prepararse();
   anota("reto «algo anda mal»: cambiar la manguera, cerrar el collarín y prepararse → logrado", await hastaQue(async () => (await logrados()) === 2, 6000), { e: await M("estado()") });

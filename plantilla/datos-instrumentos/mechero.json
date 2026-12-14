@@ -348,7 +348,7 @@
       "id": "revisar_manguera",
       "nodo": "mechero_manguera",
       "variable": "manguera",
-      "gesto": "tocar la manguera: la cámara la recorre de punta a punta",
+      "gesto": "recorrer la manguera con el dedo de punta a punta (la grieta sale al pasar sobre ella) · agrietada: jalarla fuera y llevar la nueva hasta el tope",
       "alternativo": "botón «Revisar manguera»",
       "sonido": "ninguno"
     },
@@ -451,7 +451,7 @@
     {
       "id": "manguera",
       "titulo": "La manguera",
-      "texto": "Toca la manguera para revisarla de punta a punta: sin grietas y bien metida.",
+      "texto": "Recorre la manguera con el dedo, de la llave al mechero: busca grietas y revisa que entre hasta el tope en las dos puntas.",
       "control": "manguera",
       "se_cumple": "manguera_revisada y no manguera_agrietada"
     },

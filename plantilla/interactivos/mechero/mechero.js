@@ -11,7 +11,7 @@ import { crearCamara, quitarInercia } from "../kit/camara.js";
 import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
-import { sonar, alternarSonido, sonidoActivo, vibrar, declararSonidos, sonarObjeto } from "../kit/sonido.js";
+import { sonar, alternarSonido, sonidoActivo, vibrar, declararSonidos, sonarObjeto, roceMovido } from "../kit/sonido.js";
 declararSonidos("mechero", { sonda: { respaldo: "interruptor" }, manguera: { respaldo: "vidrio" } });   // sin archivo: el respaldo suena hasta que la sala elija
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
@@ -207,6 +207,7 @@ function prepararModelo(g) {
   grieta = new THREE.Mesh(new THREE.TorusGeometry(0.0062, 0.0009, 6, 18, Math.PI * 0.9), new THREE.MeshBasicMaterial({ color: "#d9573b" }));
   grieta.visible = false; grieta.raycast = () => {};
   partes.mechero_manguera.add(grieta); grieta.position.set(0.05, 0, 0); grieta.rotation.y = Math.PI / 2;
+  mangueraCasa = partes.mechero_manguera.position.clone();
   MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => !E.conocer && !REC.activo });
 }
 
@@ -258,20 +259,86 @@ function dibujarSonda() {
 }
 
 // ---------------------------------------------------------------- la manguera
-function tocarManguera() {
+function tocarManguera(conDedo = false) {          // conDedo: ya la recorrió el dedo (la cámara no hace el recorrido)
   if (!E.manguera_revisada) {
     E.manguera_revisada = true; sesion?.anotar("manguera", { agrietada: E.manguera_agrietada });
-    tAjusteTodo = performance.now() + 1500; viajar(poseVista("manguera"), 700); setTimeout(() => { if (vistaNormal === "completa") irA("completa"); }, 1700);
+    if (!conDedo) { tAjusteTodo = performance.now() + 1500; viajar(poseVista("manguera"), 700); setTimeout(() => { if (vistaNormal === "completa") irA("completa"); }, 1700); }
     grieta.visible = E.manguera_agrietada;
-    aviso(E.manguera_agrietada ? "¡Está agrietada! Por ahí se saldría el gas. Tócala otra vez para cambiarla por una buena." : "Revisada de punta a punta: sin grietas, sin dobleces y bien metida en las dos puntas.", 4500);
+    aviso(E.manguera_agrietada ? "¡Está agrietada! Por ahí se saldría el gas. Jálala para sacarla y mete una buena." : "Revisada de punta a punta: sin grietas, sin dobleces y bien metida en las dos puntas.", 4500);
     sonarObjeto("mechero/manguera", 0.6); vibrar(8); cambio(); return;
   }
   if (E.manguera_agrietada) {
     if (E.llave > 0) { aviso("Primero cierra la llave del gas: no se cambia una manguera con gas."); return; }
-    E.manguera_agrietada = false; grieta.visible = false; sonarObjeto("mechero/manguera"); vibrar(12);
+    E.manguera_agrietada = false; grieta.visible = false; cambioManguera = null; partes.mechero_manguera.position.copy(mangueraCasa); sonarObjeto("mechero/manguera"); vibrar(12);
     aviso("Manguera nueva, metida hasta el tope en las dos puntas.", 3500); cambio(); return;
   }
   aviso("La manguera está bien: sin grietas y bien metida.", 2500);
+}
+// 14 dic (lista de realismo): revisar es recorrerla con el dedo de punta a punta (un toque ya no la revisa) y la grieta sale
+// cuando el dedo pasa sobre ella; cambiarla es jalar la agrietada fuera de las boquillas y llevar la nueva hasta el tope.
+function ejeManguera() {             // la manguera en pantalla: 9 puntos de una punta a la otra (es curva)
+  const m = partes.mechero_manguera, v = new THREE.Vector3(), pts = [];
+  m.updateWorldMatrix(true, true);
+  m.traverse((o) => { const a = o.geometry?.attributes?.position; if (!a || o === grieta) return; for (let i = 0; i < a.count; i += 3) pts.push(v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).clone()); });
+  const bb = new THREE.Box3().setFromPoints(pts), t = bb.getSize(new THREE.Vector3()), ej = t.x >= t.z ? "x" : "z", n = 9;
+  const bins = Array.from({ length: n }, () => [new THREE.Vector3(), 0]);
+  for (const q of pts) { const b = bins[Math.min(n - 1, Math.floor((q[ej] - bb.min[ej]) / (t[ej] || 1) * n))]; b[0].add(q); b[1]++; }
+  return bins.filter((b) => b[1]).map((b) => aPantalla(b[0].divideScalar(b[1])));
+}
+function sobreManguera(eje, x, y) {  // { k: 0…1 a lo largo, d: px del dedo a la manguera }
+  let mejor = { k: 0, d: Infinity }; const n = eje.length - 1;
+  for (let i = 0; i < n; i++) {
+    const a = eje[i], b = eje[i + 1], dx = b.x - a.x, dy = b.y - a.y, u = Math.min(1, Math.max(0, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+    const d = Math.hypot(a.x + dx * u - x, a.y + dy * u - y); if (d < mejor.d) mejor = { k: (i + u) / n, d };
+  }
+  return mejor;
+}
+let cambioManguera = null, mangueraCasa = null;   // "fuera": la agrietada ya salió y la nueva espera a un lado
+const FUERA = new THREE.Vector3(0, 0, 0.06);
+function empezarManguera(g, ev) {
+  if (E.manguera_revisada && E.manguera_agrietada) {
+    if (E.llave > 0) { aviso("Primero cierra la llave del gas: no se cambia una manguera con gas."); return false; }
+    g.jala = true; g.p0 = mangueraCasa.clone().add(cambioManguera ? FUERA : new THREE.Vector3()); return true;
+  }
+  g.eje = ejeManguera();
+  const s = sobreManguera(g.eje, ev.clientX, ev.clientY), q = aPantalla(grieta.getWorldPosition(new THREE.Vector3()));
+  Object.assign(g, { k0: s.k, k1: s.k, kg: sobreManguera(g.eje, q.x, q.y).k, lx: ev.clientX, ly: ev.clientY });
+  return true;
+}
+function moverManguera(g, ev) {
+  if (g.jala) {                      // la manguera sigue al dedo sobre el plano de la mesa
+    const m = partes.mechero_manguera; rayo(ev); plano.set(new THREE.Vector3(0, 1, 0), -m.getWorldPosition(new THREE.Vector3()).y);
+    if (!rc.ray.intersectPlane(plano, golpe)) return;
+    const p = m.parent.worldToLocal(golpe.clone());
+    if (!g.ancla) g.ancla = p; else m.position.copy(g.p0).add(p.sub(g.ancla));
+    return;
+  }
+  const s = sobreManguera(g.eje, ev.clientX, ev.clientY);
+  if (s.d > 45) return;              // el dedo se salió de la manguera: lo ya recorrido sigue contando
+  g.k0 = Math.min(g.k0, s.k); g.k1 = Math.max(g.k1, s.k);
+  roceMovido("mechero/manguera", Math.hypot(ev.clientX - g.lx, ev.clientY - g.ly), 300); g.lx = ev.clientX; g.ly = ev.clientY;
+  if (E.manguera_agrietada && !grieta.visible && g.kg >= g.k0 - 0.06 && g.kg <= g.k1 + 0.06) {
+    grieta.visible = true; g.encontro = true; vibrar(20);
+    aviso(E.llave > 0 ? "¡Aquí está agrietada y sisea: se escapa el gas!" : "¡Aquí está agrietada! Por ahí se saldría el gas.", 3000);
+    if (E.llave > 0) sonarObjeto("mechero/gas", 0.6);
+  }
+}
+function soltarManguera(g, ev) {
+  if (!g.movio) { aviso(g.jala ? (cambioManguera ? "Arrastra la manguera nueva hasta las boquillas." : "Jala la manguera agrietada para sacarla de las boquillas.") : "Recorre la manguera con el dedo, de la llave al mechero: así se buscan las grietas.", 3200); return; }
+  if (g.jala) {
+    const m = partes.mechero_manguera;
+    if (!cambioManguera) {
+      if (Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) < 50) { m.position.copy(g.p0); aviso("Jálala más: tiene que salir de las dos boquillas.", 2600); return; }
+      cambioManguera = "fuera"; grieta.visible = false; m.position.copy(g.p0).add(FUERA); sonarObjeto("mechero/manguera", 0.5); vibrar(10);
+      aviso("Afuera. Ahora mete la nueva: arrástrala hasta las boquillas, hasta el tope.", 3500); return;
+    }
+    const c = aPantalla(m.parent.localToWorld(mangueraCasa.clone())), meta = aPantalla(m.parent.localToWorld(m.position.clone()));
+    m.position.copy(g.p0);
+    if (Math.hypot(meta.x - c.x, meta.y - c.y) > 30) { aviso("Llévala hasta las boquillas y métela hasta el tope.", 2600); return; }
+    tocarManguera(true); return;
+  }
+  if (g.k1 - g.k0 >= 0.8)   /* en la punta de la llave el dedo agarraría la palanca */ { tocarManguera(true); return; }
+  if (!g.encontro) aviso(g.k1 - g.k0 > 0.05 ? "Recórrela completa, de la llave hasta el mechero: una grieta puede estar en cualquier parte." : "Recorre la manguera con el dedo, de una punta a la otra.", 3000);
 }
 
 // ---------------------------------------------------------------- avisos, errores y Guíame
@@ -319,7 +386,7 @@ function empezarDe(arr) {
   const { nota, ...a } = arr || {};
   Object.assign(E, base(), a);
   tCono = tAmarilla = tQuieto = 0;
-  if (grieta) grieta.visible = false;
+  if (grieta) { grieta.visible = false; cambioManguera = null; partes.mechero_manguera.position.copy(mangueraCasa); }
   MQ?.reiniciar(E); sincronizarMechero();
   ERRORES?.reiniciar();
   pintarPreparar();
@@ -489,6 +556,7 @@ function conectarToques() {
     if (GIROS[h.control]) { gesto.giro = h.control; GIROS[h.control].tomar(ev); }
     if (h.control === "cerillo" && E.cerillo !== "guardado") gesto.mech = MQ.empezar(h.control, ev);
     if (h.control === "cerillo" && E.cerillo === "guardado") { gesto.raspa = true; RASPA.tomar(ev); }
+    if (h.control === "manguera" && !empezarManguera(gesto, ev)) { gesto = null; return; }
     controles.enabled = false;
     try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ }
     cambio();
@@ -500,6 +568,7 @@ function conectarToques() {
     if (!gesto.movio) return;
     if (gesto.giro) { GIROS[gesto.giro].mover(ev); tocoAlgo(); return; }
     if (gesto.control === "sonda") moverSonda(gesto.mm0 - (ev.clientY - gesto.y0) / gesto.ppm);
+    if (gesto.control === "manguera") { moverManguera(gesto, ev); tocoAlgo(); }
     if (gesto.mech) { MQ.mover(ev); tocoAlgo(); }
   });
   const soltar = (ev) => {
@@ -508,15 +577,15 @@ function conectarToques() {
     if (g.mech) MQ.soltar();
     if (g.giro) GIROS[g.giro].soltar();
     if (g.raspa) { RASPA.soltar(); tocoAlgo(); return; }
+    if (g.control === "manguera") { soltarManguera(g, ev); tocoAlgo(); return; }
     if (g.movio || Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) return;
     if (g.conocer) { const p = parteEn(ev); if (p && E.conocer) ficha(p); return; }
-    if (g.control === "manguera") tocarManguera();
-    else if (PISTA_GIRO[g.control]) aviso(PISTA_GIRO[g.control], 3200);   // un toque no gira: se dice cómo
+    if (PISTA_GIRO[g.control]) aviso(PISTA_GIRO[g.control], 3200);   // un toque no gira: se dice cómo
     else if (g.control !== "sonda") MQ.tocarPieza(g.control);
     tocoAlgo();
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { if (gesto.mech) MQ.soltar(); if (gesto.giro) GIROS[gesto.giro].soltar(); if (gesto.raspa) RASPA.activo = false; gesto = null; controles.enabled = true; cambio(); } });
+  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { if (gesto.jala) partes.mechero_manguera.position.copy(gesto.p0); if (gesto.mech) MQ.soltar(); if (gesto.giro) GIROS[gesto.giro].soltar(); if (gesto.raspa) RASPA.activo = false; gesto = null; controles.enabled = true; cambio(); } });
 }
 
 // ---------------------------------------------------------------- UI y ciclo
@@ -727,6 +796,9 @@ window.__mechero = {
     if (que === "palanca") return this.puntoQue(aPantalla(en("mechero_llave_palanca", [0.02, 0.004, 0])), (h) => h.control === "gas");
     if (que === "collarin") return this.puntoQue(aPantalla(en("mechero_collarin", [0, 0.01, 0])), (h) => h.control === "aire");
     if (que === "manguera") return this.puntoQue(aPantalla(en("mechero_manguera", [0.05, 0, 0])), (h) => h.control === "manguera");
+    if (que === "manguera_eje") return ejeManguera();
+    if (que === "grieta") { const q = aPantalla(grieta.getWorldPosition(new THREE.Vector3())); return { ...q, k: sobreManguera(ejeManguera(), q.x, q.y).k }; }      // de punta a punta (recorrerla)
+    if (que === "manguera_casa") { const m = partes.mechero_manguera; return aPantalla(en("mechero_manguera", [0.05, 0, 0]).add(m.parent.localToWorld(mangueraCasa.clone()).sub(m.getWorldPosition(new THREE.Vector3())))); }
     if (que === "sonda") return this.puntoQue(aPantalla(sonda.localToWorld(new THREE.Vector3(0.09, 0, 0))), (h) => h.control === "sonda");
     if (que === "boca") return aPantalla(MQ.puntoBoca().clone());
     if (que === "canon") return this.puntoQue(aPantalla(MQ.puntoBoca().clone().add(new THREE.Vector3(0, -0.04, 0))), (h) => h.control === "mechero");
