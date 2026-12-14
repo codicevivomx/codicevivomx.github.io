@@ -539,37 +539,99 @@
    "medidas_sin_fuente": [
     "ancho",
     "alto",
-    "lugar de las cuatro puertas"
+    "lugar de las cuatro puertas (a la mitad de cada lado)",
+    "ancho de las puertas (10 m)"
    ],
    "id": "coatepantli",
    "nombre": "Muro del recinto (coatepantli)",
    "tipo": "plataforma",
    "forma": "polilínea con ancho",
    "medidas": {
-    "linea": [
+    "lineas": [
      [
-      -285.3,
-      -201.1
+      [
+       -285.3,
+       -201.1
+      ],
+      [
+       -75.5,
+       -201.2
+      ]
      ],
      [
-      147.2,
-      -201.4
+      [
+       -62.6,
+       -201.3
+      ],
+      [
+       147.2,
+       -201.4
+      ]
      ],
      [
-      191.6,
-      130.6
+      [
+       147.2,
+       -201.4
+      ],
+      [
+       168.5,
+       -41.8
+      ]
      ],
      [
-      -239.6,
-      191.5
+      [
+       170.3,
+       -29
+      ],
+      [
+       191.6,
+       130.6
+      ]
      ],
      [
-      -285.3,
-      -201.1
+      [
+       191.6,
+       130.6
+      ],
+      [
+       -17.6,
+       160.1
+      ]
+     ],
+     [
+      [
+       -30.4,
+       162
+      ],
+      [
+       -239.6,
+       191.5
+      ]
+     ],
+     [
+      [
+       -239.6,
+       191.5
+      ],
+      [
+       -261.7,
+       1.7
+      ]
+     ],
+     [
+      [
+       -263.2,
+       -11.3
+      ],
+      [
+       -285.3,
+       -201.1
+      ]
      ]
     ],
     "ancho": 3,
     "alto": 3,
+    "ancho_puerta": 10,
     "z": 1.3
    },
    "posicion": [
@@ -1776,17 +1838,17 @@
    "id": "1-aerea-oeste",
    "nombre": "Aérea desde el oeste",
    "pos": [
-    -8200,
-    -1300,
+    -4500,
+    180,
     600
    ],
    "mira": [
-    600,
-    -1300,
+    -370,
+    180,
     0
    ],
    "lente_mm": 16,
-   "nota": "a ~600 m; isla, las tres calzadas y el lago",
+   "nota": "a 600 m sobre la orilla poniente (cerca de Popotla), mirando al centro de las dos islas; isla, las tres calzadas y el lago",
    "sensor_mm": 36,
    "resolucion": [
     1920,
@@ -1839,17 +1901,17 @@
    "id": "4-frente-templo-mayor",
    "nombre": "Frente al Templo Mayor",
    "pos": [
-    -150,
-    -14,
+    -149.3,
+    14.6,
     2.9
    ],
    "mira": [
     0,
-    -14,
+    0,
     27.3
    ],
    "lente_mm": 35,
-   "nota": "1.6 m; la escalinata doble completa",
+   "nota": "1.6 m, a 150 m del centro sobre el eje del templo (gira 5.6°); la escalinata doble completa",
    "sensor_mm": 36,
    "resolucion": [
     1920,
@@ -1944,11 +2006,16 @@
  ],
  "planta": {
   "centro": [
-   -200,
-   250
+   -370,
+   180
   ],
-  "ancho_m": 6200,
-  "altura": 3000
+  "ancho_m": 8600,
+  "altura": 3000,
+  "resolucion": [
+   3840,
+   2160
+  ],
+  "nota": "vista cenital ortográfica; abarca las dos islas completas (y de −2021 a 2382 m) y la regla de 100 m abajo a la izquierda"
  },
  "corte": {
   "elemento": "templo_mayor",

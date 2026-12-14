@@ -1,0 +1,27 @@
+{
+ "vista": "A pie sobre la calzada de Iztapalapa",
+ "pos": [
+  -549.2,
+  -3607.1,
+  2.6
+ ],
+ "mira": [
+  -549.2,
+  -2607.1,
+  2.6
+ ],
+ "lente_mm": 35,
+ "profundidad": {
+  "rango_m": [
+   5.54,
+   9680.0
+  ],
+  "medida": "distancia sobre el eje de la cámara (Z de vista)",
+  "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",
+  "codigo": "valor = 1 + (max - d) / (max - min) · 65534; 65535 = más cerca, 1 = más lejos, 0 = cielo"
+ },
+ "resolucion": [
+  1920,
+  1080
+ ]
+}

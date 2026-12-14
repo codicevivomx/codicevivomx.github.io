@@ -88,7 +88,19 @@ const rec = ["recinto_so", "recinto_se", "recinto_ne", "recinto_no"].map(P);
 const lados = rec.map((p, i) => r1(dist(p, rec[(i + 1) % 4])));
 const fRec = [f("BR2025", "p. 10: perímetro de estudio del PAU «de aproximadamente quinientos metros por lado»: al norte González Obregón y San Ildefonso; al oriente Correo Mayor y El Carmen; al sur la parte norte del Palacio Nacional y la fachada de la Catedral; al poniente Monte de Piedad y República de Brasil"), f("GL1978", "p. 23: «Tenía el recinto 500 metros por lado» con los mismos límites y, al sur, la calle de Moneda; tapia llamada coatepantli con cuatro accesos"), f("OSM", "rectas de esas calles y sus cruces")];
 el({ id: "recinto_sagrado", nombre: "Recinto sagrado (plataforma)", tipo: "plataforma", forma: "polígono", medidas: { poligono: rec, z: SOBRE_LAGO + 0.3, lados_m: lados }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "media", fuente: fRec, medidas_sin_fuente: ["altura de la plataforma (0.3 m sobre la isla)"] });
-el({ id: "coatepantli", nombre: "Muro del recinto (coatepantli)", tipo: "plataforma", forma: "polilínea con ancho", medidas: { linea: [...rec, rec[0]], ancho: 3, alto: 3, z: SOBRE_LAGO + 0.3 }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja", fuente: [f("GL1978", "p. 23: «un recinto circunscrito por una tapia llamada coatepantli, con cuatro accesos»")], sin_fuente: true, medidas_sin_fuente: ["ancho", "alto", "lugar de las cuatro puertas"], nota: "Existe por la fuente, pero sus medidas no: va en gris." });
+// el muro, en ocho tramos: cada lado partido por su puerta (a la mitad del lado). Se abre 10 m + el ancho del
+// muro porque cada tramo se dibuja alargado medio ancho en cada punta (cierra las esquinas): queda un vano de 10 m.
+function vanos(r, g) {
+  const out = [];
+  for (let i = 0; i < r.length; i++) {
+    const a = r[i], b = r[(i + 1) % r.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    out.push([a, [m[0] - u[0] * g / 2, m[1] - u[1] * g / 2]].map(q => q.map(v => Math.round(v * 10) / 10)));
+    out.push([[m[0] + u[0] * g / 2, m[1] + u[1] * g / 2], b].map(q => q.map(v => Math.round(v * 10) / 10)));
+  }
+  return out;
+}
+el({ id: "coatepantli", nombre: "Muro del recinto (coatepantli)", tipo: "plataforma", forma: "polilínea con ancho", medidas: { lineas: vanos(rec, 10 + 3), ancho: 3, alto: 3, ancho_puerta: 10, z: SOBRE_LAGO + 0.3 }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja", fuente: [f("GL1978", "p. 23: «un recinto circunscrito por una tapia llamada coatepantli, con cuatro accesos»")], sin_fuente: true, medidas_sin_fuente: ["ancho", "alto", "lugar de las cuatro puertas (a la mitad de cada lado)", "ancho de las puertas (10 m)"], nota: "Existe por la fuente, pero sus medidas no: va en gris." });
 // puertas: a la mitad de cada lado (supuesto)
 const puerta = { sur: mid(rec[0], rec[1]), oriente: mid(rec[1], rec[2]), norte: mid(rec[2], rec[3]), poniente: mid(rec[3], rec[0]) };
 
@@ -215,10 +227,10 @@ el({ id: "zona_chinampas", nombre: "Zona de chinampas (Ateponazco, colonia Trán
 const altoTop = SOBRE_LAGO + 0.3;
 const xo = tramoTlalpan[Math.min(6, tramoTlalpan.length - 1)];
 const CAM = {
-  "1-aerea-oeste": { nombre: "Aérea desde el oeste", pos: [-8200, -1300, 600], mira: [600, -1300, 0], lente_mm: 16, nota: "a ~600 m; isla, las tres calzadas y el lago" },
+  "1-aerea-oeste": { nombre: "Aérea desde el oeste", pos: [-4500, 180, 600], mira: [-370, 180, 0], lente_mm: 16, nota: "a 600 m sobre la orilla poniente (cerca de Popotla), mirando al centro de las dos islas; isla, las tres calzadas y el lago" },
   "2-calzada-iztapalapa": { nombre: "A pie sobre la calzada de Iztapalapa", pos: [xo[0], xo[1], SOBRE_LAGO + 1.6], mira: [xo[0], xo[1] + 1000, SOBRE_LAGO + 1.6], lente_mm: 35, nota: "1.6 m sobre la calzada, mirando al norte" },
   "3-entrada-recinto": { nombre: "Entrada al recinto sagrado por el poniente", pos: [puerta.poniente[0] - 25, puerta.poniente[1], altoTop + 1.6], mira: [puerta.poniente[0] + 300, puerta.poniente[1], altoTop + 1.6], lente_mm: 28, nota: "1.6 m, mirando al oriente" },
-  "4-frente-templo-mayor": { nombre: "Frente al Templo Mayor", pos: [-150, -14, altoTop + 1.6], mira: [0, -14, altoTop + 26], lente_mm: 35, nota: "1.6 m; la escalinata doble completa" },
+  "4-frente-templo-mayor": { nombre: "Frente al Templo Mayor", pos: [-150 * Math.cos(ROT_TM * Math.PI / 180), -150 * Math.sin(ROT_TM * Math.PI / 180), altoTop + 1.6], mira: [0, 0, altoTop + 26], lente_mm: 35, nota: "1.6 m, a 150 m del centro sobre el eje del templo (gira 5.6°); la escalinata doble completa" },
   "5-mercado-tlatelolco": { nombre: "Mercado de Tlatelolco", pos: [...sum(P("lugar_tlatelolco_zona"), [-250, -60]), SOBRE_LAGO + 0.2 + 1.6], mira: [...P("lugar_tlatelolco_zona"), SOBRE_LAGO + 20], lente_mm: 28, nota: "1.6 m en la plaza (gris), mirando al templo" },
   "6-chinampas-canoa": { nombre: "Chinampas desde una canoa", pos: [bot[0] - 185, bot[1], 1.0], mira: [bot[0] + 190, bot[1], 0.6], lente_mm: 35, nota: "1 m sobre el agua, en el canal principal E-O de la zona, mirando al oriente" },
 };
@@ -228,7 +240,7 @@ const recorridos = [
   { id: "b-calzada-a-recinto", nombre: "De la calzada a la entrada del recinto sagrado", desde: "2-calzada-iztapalapa", hasta: "3-entrada-recinto", cuadros: 240, paso: [[puerta.sur[0] - 200, puerta.sur[1] - 300, 30]] },
   { id: "c-entrada-a-templo", nombre: "De la entrada al frente del Templo Mayor", desde: "3-entrada-recinto", hasta: "4-frente-templo-mayor", cuadros: 180, paso: [] },
 ];
-const planta = { centro: [-200, 250], ancho_m: 6200, altura: 3000 };
+const planta = { centro: [-370, 180], ancho_m: 8600, altura: 3000, resolucion: [3840, 2160], nota: "vista cenital ortográfica; abarca las dos islas completas (y de −2021 a 2382 m) y la regla de 100 m abajo a la izquierda" };
 const corte = { elemento: "templo_mayor", plano: "vertical norte-sur por el centro del templo (gira con él)", quita: "poniente", desfase_por_etapa_m: 0.25, nota: "Cada etapa interior se corta 0.25 m más al poniente que la que la cubre, para que se vea su contorno en el corte." };
 
 // ---------- Paleta (la misma en maqueta.py; aquí para que la tabla la cite)

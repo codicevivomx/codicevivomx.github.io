@@ -675,3 +675,29 @@ Decisiones (revisar con Gato):
 - Casas y chinampas se dibujan como patrón dentro de su zona. Las chinampas van en cuadros alternos N-S/E-O, con un canal principal E-O. El hueco del agua bajo las chinampas se hace con un booleano en la isla.
 - Las guías (regla de 100 m y flecha al norte) van en la colección «Guias», que se apaga en todo render menos en `planta`.
 - Lo revisé con vistas cenitales de prueba: la isla y las calzadas, el recinto con el Templo Mayor girado −5.6° y las chinampas.
+
+### Parte 3 · Cámaras y renders (`blender -b -P maqueta.py`, ~2 min, sin errores)
+- Hay seis cámaras con posición, mira y lente en `datos.json`. Cada vista tiene en `referencias/<vista>/` sus cuatro renders y un `info.json`:
+  - `color`: emisión plana, sin sombras;
+  - `mascara`: un color por tipo, con 1 muestra y filtro 0 para que los colores salgan exactos (sin tramado);
+  - `profundidad`: Z de vista guardada en EXR y pasada a PNG gris de 16 bits; 65535 es lo más cerca, 1 lo más lejos y 0 el cielo. El rango en metros va en `info.json`. Eevee guarda en media precisión: el error es de unos 1/2048 de la distancia;
+  - `bordes`: Freestyle negro sobre blanco.
+- `contacto.png` muestra las seis vistas con su nombre. `planta.png` es cenital ortográfica a 3840×2160 (2.24 m por píxel), con la regla de 100 m y el norte. Abarca las dos islas.
+- Correcciones al revisar los renders:
+  - la cámara 4 estaba 29 m fuera del eje del templo por un signo; ahora se calcula con el giro de 5.6°;
+  - la aérea se acercó a la orilla poniente (−4500, 180, 600) porque desde −8200 la isla se perdía;
+  - el coatepantli no tenía puertas y la vista 3 chocaba con el muro. Ahora tiene un vano de 10 m a la mitad de cada lado, con las «cuatro puertas» de Gurría 1978. Su lugar y su ancho van en `medidas_sin_fuente`.
+- La planta contra las fuentes:
+
+| Medida | Maqueta | Fuente | ¿Coincide? |
+|---|---|---|---|
+| Superficie de la isla | 9.17 km² | Jiménez 2020: 9.448 km² | sí (−3 %) |
+| Perímetro de la isla | 13.1 km | Jiménez 2022: 13.3 km | sí |
+| Templo Mayor | 83.6 × 78 m | López Luján | sí (por construcción) |
+| Albarradón | 15.6 km | Carballal y Flores 1997: 16 km | sí |
+| Lados del recinto | 335 a 436 m | Gurría 1978 y Barrera 2025: «unos 500 m» | **no** |
+| Calzada de Tlacopan, puerta a Popotla | 4.8 km | Gurría: 2.1 a 2.5 km (de la orilla de la isla) | **no** |
+| Calzada de Tepeyac | 5.5 km | Gurría: 4 a 5 km | casi |
+
+  Sobre el recinto: las calles que dan las fuentes miden menos de 500 m, así que su «unos 500 m» es redondeo; se dibuja con las calles. Sobre Tlacopan: Gurría mide solo el tramo sobre el agua.
+- Semáforo: tomé «B · 08:27» para los renders. Al terminar decía «C · 08:33»: C lo tomó mientras yo renderizaba. Lo vacié sin fijarme y lo devolví a «C · 08:33» en segundos.
