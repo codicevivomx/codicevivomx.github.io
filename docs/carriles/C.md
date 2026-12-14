@@ -1307,8 +1307,31 @@ JSON (`datos-instrumentos/` y la de la página), con el texto «después» de la
 - Suites completas: mechero 86/86, balanza 120/120, separación 80/80 (con `realismo` 26/26). Termómetro no se corrió
   (no cambió nada suyo).
 
+## Encargo (15 dic) · Manos holograma (mechero y piseta) y manguera con detalle
+- **Mano:** `plantilla/modelos/manos/fuentes/mano.py` (Blender, por código) → `interactivos/manos/mano.glb`, 16 KB: una mano
+  derecha de 470 vértices con 4 poses (shape keys: pellizcar, recorrer, girar, apretar) y el punto de agarre de cada
+  pose en extras (`cv_<pose>`). Módulo `interactivos/manos/manos.js` (`crearManos`): fresnel aditivo, líneas de escáner,
+  se dibuja de la muñeca a las puntas en 0.25 s, se deshace en chispas (120; 50 en calidad ligera), hueco de 36 px
+  donde está el dedo (en el shader), `demo()` para el Guíame, `orientar(camara, giro)`.
+- **Decisiones sin preguntar:** (1) no hay menú «Calidad» para el alumno (el kit decide solo), así que el interruptor
+  va en «Controles alternativos» bajo un título «Calidad» (casilla «Manos holograma», se guarda en `localStorage`
+  `cv-manos`; `?manos=0` la apaga). (2) El módulo vive en `interactivos/manos/` y no en `kit/` (es de A): pedido abajo.
+  (3) La mano se carga 0.8 s después de «listo»: el arranque no cambia. (4) Soltar el cerillo justo después de
+  rasparlo no lo tira (la mano lo sigue sosteniendo arriba de la caja); soltarlo mientras se lleva y lejos de la boca
+  sí: cae a la mesa, se apaga, avisa y vuelve a la caja (`quemador.js`, vale también en termómetro y separación).
+  (5) Intensidad: raspado (vMax / vMín), distancia del cerillo a la boca, flama (`MQ.calor()`), agua saliendo
+  (`flujo`), cercanía a la grieta. Nunca la fuerza del toque. (6) La mano llega de abajo a la derecha de la pantalla
+  con el dorso al frente; con el giro rota de frente.
+- **Manguera (parte 2):** `hacer_manguera()` nueva: curva Hermite con tangente de la oliva en las puntas (sin quiebre
+  donde acaba la boquilla), remuestreada a arco igual; estrías de 0.28 mm cada 4 mm (lisa en los 3 mm del corte);
+  abrazadera de tornillo sinfín en cada boquilla; la grieta es el nodo `mechero_manguera_grieta` (hendidura oscura,
+  borde irregular, dos labios de hule levantados), oculto por defecto: sustituye al toro coral que ponía la página.
+  Al recorrerla, el hule baja hasta 2.5 mm bajo el dedo (campana de ~2 cm, cero en las boquillas) y la grieta baja con él.
+
 ## Pedidos
 - **C → A · `CAM.verTodo` con `marco: true` y `evitar`:** mide la pieza para la franja sin lo de `evitar`, pero la centra
   en el marco del kit, que no lo cuenta (solo mira el 40 % del centro). A 360 px la caja de cerillos quedaba bajo el chip
   «Prepárate». Mechero y separación corren la mira la mitad de la diferencia (`verTodo()` con comentario `shortcut:`);
   en cuanto el kit lo corrija, se quita.
+- **C → A · mover `interactivos/manos/` al kit:** `manos.js` es reutilizable (solo pide escena, renderer, cargador y
+  url); vive fuera de `kit/` porque el kit es de A. Al moverlo, mechero y separación solo cambian el import.

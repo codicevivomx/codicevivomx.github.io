@@ -204,10 +204,9 @@ function prepararModelo(g) {
   const zCerillo = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), new THREE.MeshBasicMaterial({ visible: false })); zCerillo.userData.nombre = "mechero_cerillo";
   partes.mechero_caja_cerillos.add(zCaja); partes.mechero_cerillo.add(zCerillo); tocables.push(zCaja, zCerillo);
   for (const n of ["mechero_flama_azul", "mechero_flama_cono", "mechero_flama_amarilla"]) partes[n].visible = false;
-  // la grieta de la manguera (reto «algo anda mal»): una raya coral sobre el hule
-  grieta = new THREE.Mesh(new THREE.TorusGeometry(0.0062, 0.0009, 6, 18, Math.PI * 0.9), new THREE.MeshBasicMaterial({ color: "#d9573b" }));
-  grieta.visible = false; grieta.raycast = () => {};
-  partes.mechero_manguera.add(grieta); grieta.position.set(0.05, 0, 0); grieta.rotation.y = Math.PI / 2;
+  // la grieta de la manguera (reto «algo anda mal»): nodo del modelo (15 dic: hendidura con los labios abiertos, no una
+  // raya), oculta mientras la manguera está bien
+  grieta = partes.mechero_manguera_grieta; grieta.visible = false; grieta.traverse((o) => { o.raycast = () => {}; });
   mangueraCasa = partes.mechero_manguera.position.clone();
   MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => !E.conocer && !REC.activo });
 }
@@ -282,11 +281,43 @@ const enEje = (e, k) => { const n = e.length - 1, i = Math.min(n - 1, Math.floor
 function ejeManguera3d() {
   const m = partes.mechero_manguera, v = new THREE.Vector3(), pts = [];
   m.updateWorldMatrix(true, true);
-  m.traverse((o) => { const a = o.geometry?.attributes?.position; if (!a || o === grieta) return; for (let i = 0; i < a.count; i += 3) pts.push(v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).clone()); });
+  (function ir(o) { if (o === grieta) return; const a = o.geometry?.attributes?.position; if (a) for (let i = 0; i < a.count; i += 3) pts.push(v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).clone()); o.children.forEach(ir); })(m);
   const bb = new THREE.Box3().setFromPoints(pts), t = bb.getSize(new THREE.Vector3()), ej = t.x >= t.z ? "x" : "z", n = 9;
   const bins = Array.from({ length: n }, () => [new THREE.Vector3(), 0]);
   for (const q of pts) { const b = bins[Math.min(n - 1, Math.floor((q[ej] - bb.min[ej]) / (t[ej] || 1) * n))]; b[0].add(q); b[1]++; }
   return bins.filter((b) => b[1]).map((b) => b[0].divideScalar(b[1]));
+}
+// 15 dic: el hule se dobla un poco bajo el dedo al recorrerla (hasta 2.5 mm, campana de ~2 cm); nada se mueve en las
+// boquillas (la fuerza baja a cero cerca de las puntas) y la grieta baja con el hule
+const DOBLA = { mallas: null, punto: new THREE.Vector3(), fuerza: 0, meta: 0, k: 0.5 };
+function doblarManguera(dt) {
+  if (!DOBLA.mallas) {
+    if (!DOBLA.meta) return false;
+    DOBLA.mallas = []; const vistas = new Set();
+    (function ir(o) {
+      if (o === grieta) return;
+      const a = o.geometry?.attributes?.position;
+      if (o.isMesh && a && !vistas.has(o.geometry)) { vistas.add(o.geometry); const orig = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) orig.set([a.getX(i), a.getY(i), a.getZ(i)], i * 3); DOBLA.mallas.push({ m: o, a, orig }); }
+      o.children.forEach(ir);
+    })(partes.mechero_manguera);
+    DOBLA.grieta0 = grieta.position.clone();
+  }
+  const antes = DOBLA.fuerza;
+  DOBLA.fuerza += (DOBLA.meta - DOBLA.fuerza) * Math.min(1, dt * (DOBLA.meta ? 14 : 9));
+  if (!DOBLA.meta && DOBLA.fuerza < 0.01) DOBLA.fuerza = 0;
+  if (antes === 0 && DOBLA.fuerza === 0) return false;
+  const hondo = 0.0025 * DOBLA.fuerza * Math.min(1, DOBLA.k / 0.15, (1 - DOBLA.k) / 0.15), s2 = 0.018 * 0.018, q = new THREE.Vector3(), abajo = new THREE.Vector3();
+  const empuja = (obj, x, y, z, P, D, esc) => { const d2 = ((x - P.x) ** 2 + (y - P.y) ** 2 + (z - P.z) ** 2) / (esc * esc); const w = Math.exp(-d2 / s2) * hondo; return [x + D.x * w, y + D.y * w, z + D.z * w]; };
+  for (const { m, a, orig } of DOBLA.mallas) {
+    m.updateWorldMatrix(true, false);
+    const P = m.worldToLocal(q.copy(DOBLA.punto)), D = m.worldToLocal(abajo.set(DOBLA.punto.x, DOBLA.punto.y - 1, DOBLA.punto.z)).sub(P), esc = D.length();   // local por metro
+    for (let i = 0; i < a.count; i++) { const [x, y, z] = empuja(m, orig[i * 3], orig[i * 3 + 1], orig[i * 3 + 2], P, D, esc); a.setXYZ(i, x, y, z); }
+    a.needsUpdate = true;
+  }
+  const pa = grieta.parent; pa.updateWorldMatrix(true, false);
+  const P = pa.worldToLocal(q.copy(DOBLA.punto)), D = pa.worldToLocal(abajo.set(DOBLA.punto.x, DOBLA.punto.y - 1, DOBLA.punto.z)).sub(P);
+  grieta.position.fromArray(empuja(pa, DOBLA.grieta0.x, DOBLA.grieta0.y, DOBLA.grieta0.z, P, D, D.length()));
+  return true;
 }
 function sobreManguera(eje, x, y) {  // { k: 0…1 a lo largo, d: px del dedo a la manguera }
   let mejor = { k: 0, d: Infinity }; const n = eje.length - 1;
@@ -319,6 +350,7 @@ function moverManguera(g, ev) {
   const s = sobreManguera(g.eje, ev.clientX, ev.clientY);
   if (s.d > 45) return;              // el dedo se salió de la manguera: lo ya recorrido sigue contando
   g.k0 = Math.min(g.k0, s.k); g.k1 = Math.max(g.k1, s.k); g.kAhora = s.k;
+  DOBLA.punto.copy(enEje(g.eje3, s.k)); DOBLA.k = s.k; DOBLA.meta = 1;
   roceMovido("mechero/manguera", Math.hypot(ev.clientX - g.lx, ev.clientY - g.ly), 300); g.lx = ev.clientX; g.ly = ev.clientY;
   if (E.manguera_agrietada && !grieta.visible && g.kg >= g.k0 - 0.06 && g.kg <= g.k1 + 0.06) {
     grieta.visible = true; g.encontro = true; vibrar(20); MANO.parpadeo(); MANO.destello();
@@ -581,7 +613,7 @@ function conectarToques() {
     if (g.mech) MQ.soltar();
     if (g.giro) GIROS[g.giro].soltar();
     if (g.raspa) { RASPA.soltar(); tocoAlgo(); return; }
-    if (g.control === "manguera") { soltarManguera(g, ev); tocoAlgo(); return; }
+    if (g.control === "manguera") { DOBLA.meta = 0; soltarManguera(g, ev); tocoAlgo(); return; }
     if (g.movio || Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) return;
     if (g.conocer) { const p = parteEn(ev); if (p && E.conocer) ficha(p); return; }
     if (PISTA_GIRO[g.control]) aviso(PISTA_GIRO[g.control], 3200);   // un toque no gira: se dice cómo
@@ -589,7 +621,7 @@ function conectarToques() {
     tocoAlgo();
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { MANO.dedo(null); if (gesto && ev.pointerId === gesto.id) { if (gesto.jala) partes.mechero_manguera.position.copy(gesto.p0); if (gesto.mech) MQ.soltar(); if (gesto.giro) GIROS[gesto.giro].soltar(); if (gesto.raspa) RASPA.activo = false; gesto = null; controles.enabled = true; cambio(); } });
+  el.addEventListener("pointercancel", (ev) => { DOBLA.meta = 0; MANO.dedo(null); if (gesto && ev.pointerId === gesto.id) { if (gesto.jala) partes.mechero_manguera.position.copy(gesto.p0); if (gesto.mech) MQ.soltar(); if (gesto.giro) GIROS[gesto.giro].soltar(); if (gesto.raspa) RASPA.activo = false; gesto = null; controles.enabled = true; cambio(); } });
 }
 
 // ---------------------------------------------------------------- la mano holograma (manos/manos.js)
@@ -673,6 +705,7 @@ function cuadro(t) {
   }
   if (MQ) seguirMano();
   if (MANO.paso(dt)) sucio = true;
+  if (grieta && doblarManguera(dt)) sucio = true;
   if (viaje) {
     const k = Math.min(1, (t - viaje.t0) / viaje.dur), e = suave(k);
     camara.position.lerpVectors(viaje.p0, viaje.p1, e);
@@ -868,6 +901,6 @@ window.__mechero = {
   },
   pxPorMm, bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }), vista: () => vistaNormal,
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo, mq: () => MQ,
-  cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, gesto: () => gesto && { ...gesto, mech: !!gesto.mech }, mano: () => MANO.estado(), demoMano: (c) => MANO.demo(DEMOS[c]()), raspa: () => ({ hecho: RASPA.hecho, vMax: RASPA.vMax, activo: RASPA.activo }), cortadas: () => CAM.cortadas({ evitar: EVITAR }),
+  cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, gesto: () => gesto && { ...gesto, mech: !!gesto.mech }, mano: () => MANO.estado(), demoMano: (c) => MANO.demo(DEMOS[c]()), doblez: () => ({ fuerza: DOBLA.fuerza, grietaY: grieta.getWorldPosition(new THREE.Vector3()).y }), raspa: () => ({ hecho: RASPA.hecho, vMax: RASPA.vMax, activo: RASPA.activo }), cortadas: () => CAM.cortadas({ evitar: EVITAR }),
 };
 if (CAPTURA && CAPTURA !== "frio") iniciar();

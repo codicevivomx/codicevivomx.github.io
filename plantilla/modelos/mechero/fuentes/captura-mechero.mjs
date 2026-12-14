@@ -501,8 +501,12 @@ if (va("manos")) {
     let vioRecorrer = null, parpadeo = 0;
     for (let i = 1; i <= 14; i++) { const q = en(de + (gr.k + 0.02 - de) * i / 14); await puntero("mover", q.x, q.y); await w(40); const h = await H(); if (h.pose === "recorrer" && h.visible) vioRecorrer ||= h; parpadeo = Math.max(parpadeo, h.parpadeo); }
     anota("mano: recorre la manguera bajo el dedo y parpadea al pasar por la grieta", vioRecorrer && parpadeo === 1 && (await evalua("__mechero.aviso && document.getElementById('aviso-texto').textContent")).includes("agrietada"), { pose: vioRecorrer?.pose, parpadeo });
+    const dob = await M("doblez()");
     await w(250); await foto("mano-manguera.png");
-    const q = en(gr.k + 0.02); await puntero("arriba", q.x, q.y); await w(500);
+    const q = en(gr.k + 0.02); await puntero("arriba", q.x, q.y); await w(900);
+    const quieta = await M("doblez()");
+    anota("manguera: el hule se dobla bajo el dedo (la grieta baja con él) y regresa al soltar", dob.fuerza > 0.5 && quieta.fuerza === 0 && dob.grietaY < quieta.grietaY - 0.0001, { dob, quieta });
+    await w(600); await foto("manguera-grieta.png");
   }
   // palanca y collarín: pose de girar siguiendo el giro
   await reinicia(LISTO); await vista("completa");
