@@ -760,3 +760,10 @@ Fuentes: tres agentes buscaron en paralelo (etapas del Templo Mayor, edificios d
 - Bordes: Freestyle tardaba más de 8 min por vista con la ciudad llena. Ahora salen de la imagen: cambio de máscara, quiebre de normal (un render de normales que no se guarda) o salto/arista en la inversa de la profundidad. Todos los renders tardan 36 s.
 - `maqueta.blend` pesa 21 MB: salió de git (`.gitignore`) y se regenera con el script.
 - Los commits no van uno por parte: las cinco partes tocan los mismos dos archivos (`construir-datos.mjs` y `maqueta.py`). Van datos y código en un commit, y los renders en otro.
+
+### Muestra de enero (3 escenas)
+1. `referencias/7-aerea-diagonal/`: cámara nueva a 400 m sobre el recinto, 45° hacia abajo (400 m de distancia horizontal), desde el suroeste, mirando al centro del recinto. Lente de 14 mm para que entren el templo, los palacios, la ciudad y el lago al fondo (al noreste).
+2. `referencias/4-frente-templo-mayor/`.
+3. `referencias/4-frente-templo-mayor-corte/`.
+- Recorrido `recorrido-d-aerea-diagonal-a-templo/` (de la 1 a la 2, 240 cuadros, cuadro inicial y final), con pasos a (−260, −120, 120) y (−200, 0, 25).
+- `contacto.png` sigue con las seis vistas de la fase 1, que no cambian.

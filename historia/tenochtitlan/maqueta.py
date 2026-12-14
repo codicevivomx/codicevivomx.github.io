@@ -734,7 +734,7 @@ if quiere("contacto"):
     H.world.node_tree.nodes["Background"].inputs["Color"].default_value = (1, 1, 1, 1)
     hc = bpy.data.cameras.new("contacto"); hc.type = "ORTHO"; hc.ortho_scale = 1920
     hcam = bpy.data.objects.new("contacto", hc); H.collection.objects.link(hcam); hcam.location = (960, 430, 100); H.camera = hcam
-    for i, c in enumerate(D["camaras"]):
+    for i, c in enumerate([c for c in D["camaras"] if not c["id"].startswith("7-")]):   # las seis vistas de la fase 1
         col_, fila = i % 3, i // 3
         x0, ytop = 10 + col_ * 640, 860 - fila * 430
         mat = bpy.data.materials.new("hoja_" + c["id"]); mat.use_nodes = True; nt = mat.node_tree; nt.nodes.clear()

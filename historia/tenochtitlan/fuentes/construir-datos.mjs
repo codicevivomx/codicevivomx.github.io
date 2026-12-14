@@ -344,18 +344,24 @@ const camMercado = (() => {
   const v = Math.round((t[1] - 2) / 10) * 10 + 2;
   return { pos: mun([pz[0] - plaza.medidas.largo_ex / 2 + 4, v]), mira: mun([t[0], v]) };
 })();
+// muestra de enero: aérea en diagonal, 400 m de alto y 45° hacia abajo, centrada en el recinto; desde el suroeste
+// mirando al noreste, para que el lago de Texcoco quede al fondo
+const cRec = [r1(rec.reduce((a, q) => a + q[0], 0) / 4), r1(rec.reduce((a, q) => a + q[1], 0) / 4)];
+const ALTO_DIAG = 400, AZ_DIAG = 45; // grados desde el este: la cámara está al suroeste
 const CAM = {
   "1-aerea-oeste": { nombre: "Aérea desde el oeste", pos: [xAerea, yAerea, 250], mira: [-370, yAerea, 0], lente_mm: 16, nota: "a 250 m de altura y 1.5 km al poniente de la orilla de la isla (medido sobre y = 180), mirando al centro de las dos islas" },
   "2-calzada-iztapalapa": { nombre: "A pie sobre la calzada de Iztapalapa", pos: [xo[0], xo[1], SOBRE_LAGO + 1.6], mira: [xoMira[0], xoMira[1], SOBRE_LAGO + 1.6], lente_mm: 35, nota: "1.6 m sobre la calzada, a 800 m de la cortadura de Xoloc (entrada a la ciudad, Gurría 1978 p. 22) medidos sobre la calzada, mirando hacia ella (al norte)" },
   "3-entrada-recinto": { nombre: "Entrada al recinto sagrado por el poniente", pos: [puerta.poniente[0] - 25, puerta.poniente[1], altoTop + 1.6], mira: [puerta.poniente[0] + 300, puerta.poniente[1], altoTop + 1.6], lente_mm: 28, nota: "1.6 m, mirando al oriente" },
   "4-frente-templo-mayor": { nombre: "Frente al Templo Mayor", pos: [-150 * Math.cos(ROT_TM * Math.PI / 180), -150 * Math.sin(ROT_TM * Math.PI / 180), altoTop + 1.6], mira: [0, 0, altoTop + 26], lente_mm: 35, nota: "1.6 m, a 150 m del centro sobre el eje del templo (gira 5.6°); la escalinata doble completa" },
   "5-mercado-tlatelolco": { nombre: "Mercado de Tlatelolco", pos: [...camMercado.pos, SOBRE_LAGO + 0.2 + 1.6], mira: [...camMercado.mira, SOBRE_LAGO + 20], lente_mm: 28, nota: "1.6 m en la orilla poniente de la plaza (gris), en el pasillo de puestos más cercano al eje del templo, mirando al oriente" },
+  "7-aerea-diagonal": { nombre: "Aérea en diagonal sobre el recinto", pos: [cRec[0] - ALTO_DIAG * Math.cos(AZ_DIAG * Math.PI / 180), cRec[1] - ALTO_DIAG * Math.sin(AZ_DIAG * Math.PI / 180), altoTop + ALTO_DIAG], mira: [...cRec, altoTop], lente_mm: 14, nota: "400 m sobre el recinto y 45° hacia abajo (400 m de distancia horizontal), desde el suroeste, centrada en el centro del recinto; lente de 14 mm para que entren el Templo Mayor, los palacios, la ciudad y el lago al fondo" },
   "6-chinampas-canoa": { nombre: "Chinampas desde una canoa", pos: [bot[0] - 185, bot[1], 1.0], mira: [bot[0] + 190, bot[1], 0.6], lente_mm: 35, nota: "1 m sobre el agua, en el canal principal E-O de la zona, mirando al oriente" },
 };
 const camaras = Object.entries(CAM).map(([id, c]) => ({ id, ...c, pos: c.pos.map(r1), mira: c.mira.map(r1), sensor_mm: 36, resolucion: [1920, 1080] }));
 const recorridos = [
   { id: "a-aerea-a-calzada", nombre: "De la aérea a la llegada por la calzada", desde: "1-aerea-oeste", hasta: "2-calzada-iztapalapa", cuadros: 240, paso: [[xAerea + 1200, -2500, 150], [xo[0], xo[1] - 600, 30]] },
   { id: "b-calzada-a-recinto", nombre: "De la calzada a la entrada del recinto sagrado", desde: "2-calzada-iztapalapa", hasta: "3-entrada-recinto", cuadros: 240, paso: [[puerta.sur[0] - 200, puerta.sur[1] - 300, 30]] },
+  { id: "d-aerea-diagonal-a-templo", nombre: "De la aérea en diagonal al frente del Templo Mayor (muestra de enero)", desde: "7-aerea-diagonal", hasta: "4-frente-templo-mayor", cuadros: 240, paso: [[-260, -120, 120], [-200, 0, 25]] },
   { id: "c-entrada-a-templo", nombre: "De la entrada al frente del Templo Mayor", desde: "3-entrada-recinto", hasta: "4-frente-templo-mayor", cuadros: 180, paso: [] },
 ];
 const planta = { centro: [-370, 180], ancho_m: 8600, altura: 3000, resolucion: [3840, 2160], nota: "vista cenital ortográfica; abarca las dos islas completas (y de −2021 a 2382 m) y la regla de 100 m abajo a la izquierda" };
