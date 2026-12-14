@@ -44,3 +44,11 @@ sesión 61aff1fe siguió abierta; el acumulado y lo que sumó esta ronda:
 |---|---|---:|---:|---:|---:|---:|---|
 | 61aff1fe (acumulado) | 2026-12-14 | 762 | 287,268 | 777,568 | 78,215,673 | 27.61 | opus-5-5 |
 | 61aff1fe (solo ronda 3) | 2026-12-14 | 262 | 115,177 | 280,299 | 26,343,806 | 9.81 | opus-5-5 |
+
+**Cuarta ronda, misma sesión** (encargo del 15 dic: manos holograma en mechero y piseta, manguera con detalle). La sesión
+61aff1fe siguió abierta; el acumulado y lo que sumó esta ronda:
+
+| Sesión | Última actividad | Entrada | Salida | Escritura de caché | Lectura de caché | Costo (USD) | Modelos |
+|---|---|---:|---:|---:|---:|---:|---|
+| 61aff1fe (acumulado) | 2026-12-14 | 994 | 403,283 | 1,056,315 | 101,706,876 | 36.86 | opus-5-5 |
+| 61aff1fe (solo ronda 4) | 2026-12-14 | 232 | 116,015 | 278,747 | 23,491,203 | 9.25 | opus-5-5 |
