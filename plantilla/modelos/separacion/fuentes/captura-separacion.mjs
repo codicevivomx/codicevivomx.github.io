@@ -114,6 +114,8 @@ if (va("arranque")) {
   await evalua("document.getElementById('empezar').click()");
   await hastaQue(() => evalua("__separacion.listo()"), 30000); await w(2000);
   anota("arranca desde la portada", await evalua("__separacion.listo() && document.getElementById('cargando').hidden"));
+  for (let t = 0; t < 40 && (await S("viajando()")); t++) await w(100);
+  anota("«Ver todo»: toda la mesa cabe, sin piezas cortadas ni tapadas (CAM.verTodo)", (await S("cortadas()")).length === 0, { cortadas: await S("cortadas()") });
   anota("el kit entiende todo el archivo de datos", (await S("L.faltan")).length === 0 && (await S("L.sinEntender")).length === 0, { faltan: await S("L.faltan"), sinEntender: await S("L.sinEntender") });
   anota("la vista 3D no está vacía", !(await S("sonda3d()"))?.plano);
   await foto("cel-inicio.png");
@@ -331,6 +333,8 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     if (antes.id !== de) { todo = false; anotaG(`Guíame: debía estar en «${de}»`, false, antes); break; }
     if (!SIN_FLECHA.has(de)) { await revisarVista(de); vistos++; }
     await camaraQuieta();
+    // 13 dic: al apretar las pinzas la cámara se acerca a la cápsula (antes quedaba la vista de toda la mesa y no cabían dos dedos)
+    if (de === "apretar") { const c = await P("centro_capsula"), q = await P("borde"), r = Math.hypot(q.x - c.x, q.y - c.y); anotaG("paso «Apretar las pinzas»: la cámara se acerca a la cápsula", r >= 45, { radio_px: Math.round(r) }); }
     if (AN === 360) { await quieta5(de); quietos++; }
     if (process.env.FOTOS) await fotoG(`cel-g-${String(k + 1).padStart(2, "0")}-${de}.png`);
     await f();

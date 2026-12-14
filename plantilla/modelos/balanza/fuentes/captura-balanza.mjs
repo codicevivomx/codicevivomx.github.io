@@ -139,8 +139,28 @@ if (va("toques")) {
   await probar3d("arrastrar la pesa de 500 g (cae en una muesca)", "mover_500", 150, 0, "jinete_500", "brazos", (v) => v % 100 === 0 && v > 0);
   await probar3d("arrastrar la pesa de 10 g (libre)", "mover_10", 77, 0, "jinete_10", "brazos", (v) => v > 0 && v < 10);
   await foto("cel-pesas-movidas.png");
-  await probar3d("girar la perilla de cero", "girar_cero", 0, -60, "cero", "cero");
+  // 13 dic (kit/gestos.js): la perilla de cero se gira (el dedo da vuelta alrededor de ella); un arrastre recto casi no la mueve
+  await vista("cero");
+  { const c = await enPantalla("girar_cero"), cam0 = await cam();
+    await puntero("abajo", c.x, c.y + 4); await w(50);
+    for (let k = 1; k <= 4; k++) { await puntero("mover", c.x, c.y + 9 * k); await w(28); }
+    for (let k = 1; k <= 18; k++) { const a = (90 + 360 * k / 18) * Math.PI / 180; await puntero("mover", c.x + 36 * Math.cos(a), c.y + 36 * Math.sin(a)); await w(28); }
+    await puntero("arriba", c.x, c.y + 36); await w(500);
+    const v = await E("cero");
+    anota("3D: girar la perilla de cero una vuelta con el dedo la mueve ≈ 0.3 g", Math.abs(Math.abs(v) - 0.3) < 0.06 && cam0 === (await cam()), { cero: v }); }
   await pesas(0, 0, 0); await pon({ cero: 0 });
+  // modo fino: cerca de una muesca la pesa avanza lento y sale la lupa sobre la escala
+  await vista("brazos");
+  { const p = await enPantalla("mover_100"), ex = await B('pantallaControl("mover_100")');
+    await puntero("abajo", p.x, p.y); await w(50);
+    for (let k = 1; k <= 3; k++) { await puntero("mover", p.x + 3 * k, p.y); await w(40); }
+    const f = await B("finos()");
+    anota("modo fino: al arrastrar una pesa cerca de su muesca sale la lupa", f.mover_100.visible && f.mover_100.cerca, { f, ex });
+    await puntero("arriba", p.x + 9, p.y); await w(400);
+    anota("modo fino: al soltar, la lupa se va", !(await B("finos()")).mover_100.visible); }
+  await pesas(0, 0, 0);
+  await vista("completa"); await w(300);
+  anota("«Ver todo»: la balanza y las muestras caben, sin piezas cortadas (CAM.verTodo)", (await B("cortadas()")).length === 0, { cortadas: await B("cortadas()") });
   // muestras: arrastrar al platillo, quitar con un toque, vidrio de reloj
   await vista("completa");
   {

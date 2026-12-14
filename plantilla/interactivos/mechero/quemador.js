@@ -131,10 +131,10 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     if ((v === 0 || v === 90) && a !== v) { sonar.interruptor(); vibrar(10); }
     cambio();
   }
+  // el collarín se gira siempre, también con la flama prendida (es el paso normal); solo el cañón quema (13 dic)
   function ponerAire(v, sonido = true) {
     const a = Q.collarin; v = limitar(v, 0, 90);
     if (Math.abs(v - a) < 1e-3) return;
-    if (Q.tubo_caliente) { quemarse(); return; }
     Q.collarin = v;
     if (sonido && Math.floor(a / 15) !== Math.floor(v / 15)) tocarSonido("collarin", { gan: 0.45, ms: 220 });
     cambio();
@@ -142,11 +142,11 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   function quemarse() {
     if (Q.quemadura) return;
     marcar("quemadura"); vibrar(40);
-    aviso("¡Quema! El tubo y el collarín siguen calientes. No los toques hasta que se enfríen.");
+    aviso("¡Quema! El tubo del mechero sigue caliente. No lo toques hasta que se enfríe; el collarín sí se puede girar.");
     destello.style.transition = "none"; destello.style.opacity = "0.35"; requestAnimationFrame(() => { destello.style.transition = "opacity .5s ease-out"; destello.style.opacity = "0"; });
   }
   const gasA = (v) => { animLlave = { meta: v === undefined ? (Q.llave > 45 ? 0 : 90) : v }; cambio(); };
-  const aireA = (v) => { if (Q.tubo_caliente) { quemarse(); return; } animAire = { meta: v === undefined ? (Q.collarin > 30 ? 0 : 60) : v }; cambio(); };
+  const aireA = (v) => { animAire = { meta: v === undefined ? (Q.collarin > 30 ? 0 : 60) : v }; cambio(); };
 
   // ---- gestos (la página decide qué control quedó bajo el dedo)
   const rc = new THREE.Raycaster(), ndc = new THREE.Vector2(), plano = new THREE.Plane(), golpe = new THREE.Vector3();
@@ -161,7 +161,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   function empezar(control, ev) {
     if (!activo()) return false;
     if (control === "gas") { g = { control, a0: anguloLlave(ev), v0: Q.llave, x0: ev.clientX }; animLlave = null; return true; }
-    if (control === "aire") { if (Q.tubo_caliente) { quemarse(); return false; } g = { control, x0: ev.clientX, v0: Q.collarin }; animAire = null; return true; }
+    if (control === "aire") { g ={ control, x0: ev.clientX, v0: Q.collarin }; animAire = null; return true; }
     if (control === "cerillo" && Q.cerillo !== "guardado") { g = { control, x0: ev.clientX, y0: ev.clientY, movio: false }; anim = null; return true; }
     return false;
   }

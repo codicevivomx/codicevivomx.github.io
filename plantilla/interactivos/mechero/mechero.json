@@ -60,10 +60,10 @@
     },
     {
       "id": "toco_caliente",
-      "nombre": "Se tocó el tubo o el collarín calientes",
+      "nombre": "Se tocó el tubo del mechero caliente",
       "tipo": "bool",
       "inicial": false,
-      "lo_cambia": "tocar mechero_canon o mechero_collarin con tubo_caliente lo vuelve verdadero (error «tocar_caliente»); vuelve a falso al repetir el paso «enfriar»"
+      "lo_cambia": "tocar mechero_canon con tubo_caliente lo vuelve verdadero (error «tocar_caliente»; el collarín se gira siempre); vuelve a falso al repetir el paso «enfriar»"
     },
     {
       "id": "cerillo_consumido",
@@ -99,7 +99,7 @@
       "id": "quemadura",
       "tipo": "bool",
       "inicial": false,
-      "lo_cambia": "tocar el tubo o el collarín calientes (momentáneo)"
+      "lo_cambia": "tocar el tubo caliente (momentáneo)"
     },
     {
       "id": "listo_cabello",
@@ -323,7 +323,7 @@
       "id": "girar_llave",
       "nodo": "mechero_llave_palanca",
       "variable": "llave",
-      "gesto": "girar (arrastre en arco)",
+      "gesto": "girar: dar la vuelta con el dedo alrededor de su eje, con topes",
       "alternativo": "perilla «Gas» y botones cerrar / abrir",
       "sonido": "siseo de gas que crece con la apertura",
       "vibra_ms": 10
@@ -332,7 +332,7 @@
       "id": "girar_collarin",
       "nodo": "mechero_collarin",
       "variable": "collarin",
-      "gesto": "girar (arrastre de lado)",
+      "gesto": "girar: dar la vuelta con el dedo alrededor del tubo, con topes",
       "alternativo": "perilla «Aire»",
       "sonido": "roce metálico; la flama cambia de sonido"
     },
@@ -458,7 +458,7 @@
     {
       "id": "aire",
       "titulo": "Collarín cerrado",
-      "texto": "Cierra el collarín (el anillo del tubo): arrástralo de lado. Para encender, el aire va cerrado.",
+      "texto": "Cierra el collarín (el anillo del tubo): gíralo, dando la vuelta con el dedo alrededor del tubo. Para encender, el aire va cerrado.",
       "control": "aire",
       "se_cumple": "collarin <= 5"
     },
@@ -502,7 +502,7 @@
     {
       "id": "azul",
       "titulo": "Flama azul",
-      "texto": "Abre el collarín poco a poco (arrástralo de lado) hasta que la flama sea azul y se oiga un zumbido suave.",
+      "texto": "Abre el collarín poco a poco (gíralo con el dedo alrededor del tubo) hasta que la flama sea azul y se oiga un zumbido suave.",
       "control": "aire",
       "se_cumple": "tipo_de_flama == azul durante 2 s"
     },
@@ -530,7 +530,7 @@
     {
       "id": "cerrar",
       "titulo": "Collarín cerrado",
-      "texto": "Cierra el collarín para la próxima vez: arrástralo de lado.",
+      "texto": "Cierra el collarín para la próxima vez: gíralo con el dedo alrededor del tubo.",
       "control": "aire",
       "se_cumple": "no tubo_caliente y collarin <= 5"
     }
@@ -608,10 +608,10 @@
     {
       "id": "tocar_caliente",
       "cuando": "quemadura",
-      "consecuencia": "La mano se retira sola, el tubo destella en rojo y aparece el aviso de quemadura; para mover el collarín caliente se piden las pinzas.",
+      "consecuencia": "La mano se retira sola, el tubo destella en rojo y aparece el aviso de quemadura. El collarín sí se gira con la flama prendida: es el paso normal.",
       "sonido": "siseo corto",
       "se_corrige": "Esperar a que se enfríe; nunca tomarlo del tubo.",
-      "etiqueta": "Tocar el tubo o el collarín calientes"
+      "etiqueta": "Tocar el tubo caliente"
     },
     {
       "id": "sin_proteccion",

@@ -1194,3 +1194,31 @@ suben (`*.mp4` está en `.gitignore`). `captura-separacion.mjs` usa los mismos d
   cerillo» al día. Es el único gesto nuevo fuera de la separación; si Gato prefiere el toque, se regresa en 3 líneas.
 - **Ya fallaba antes (sin relación con la cámara):** prensa a 360 px, paso «aparatos»: la tarjeta de Guíame baja 7 px
   más allá de la mitad del lienzo (sale igual con la prensa sin este cambio).
+
+## Encargo (13 dic) · Gestos en el piloto (mechero y balanza), kit de toques y «Ver todo», bug del paso 7
+- **Bug del paso 7 del mechero** (causa raíz en `mechero/quemador.js`, compartido con termómetro y separación): con
+  `tubo_caliente` (20 s de flama) `ponerAire`, `aire()` y `empezar("aire")` llamaban a `quemarse()` y el collarín no se
+  movía: el Guíame se quedaba sin salida en «flama azul». Ahora el collarín se gira siempre; solo el cañón quema.
+  Textos de `mechero.json` al día (las dos copias). **Regresión:** Guíame a 412 espera 30 s con la flama y abre el
+  collarín girando hasta flama azul, sin quemadura; y en «errores», collarín caliente se gira / cañón caliente quema.
+- **Mechero:** la llave y el collarín con `crearGiro` (como la separación); un toque solo da la pista. Toque con
+  `elegirToque` (el cuerpo del mechero tapa). «Ver todo» con `CAM.verTodo` (sin `encuadre-piezas`), margen 0.85.
+- **Balanza:** perilla de cero con giro (una vuelta del dedo = 0.3 g), las tres pesas con `crearFino` cerca de cada
+  muesca / raya de 1 g (lupa), toque con `elegirToque` (brazo y base tapan salvo en su paso), «Ver todo» con
+  `CAM.verTodo` dejando el espacio de la botella de 1 L sobre el platillo y evitando `#b-laminilla` y `#aviso`.
+- **Separación:** «Ver todo» con `CAM.verTodo`; `elegirToque` donde el dedo no cae en pieza (las reglas propias de
+  toque directo se quedan); «Apretar las pinzas» va a la vista de la cápsula (prueba: radio ≥ 45 px).
+- **`crearRescate` no se adoptó:** en las tres piezas todo lo suelto se recoloca desde el estado cada cuadro y el
+  cerillo ya regresa solo a la mano (`quemador.js`, a más de 20 cm). Prueba nueva del cerillo perdido.
+- **Zona de 40 px:** llega con `elegirToque` (`MIN_PX`); no había un 28 en el código de C.
+- **Sonidos (`declararSonidos`):** en main no hay pedido de A sobre «la sala»; queda pendiente.
+- `encuadre-piezas/encuadre.js` sigue: la prensa lo usa.
+- **Suites:** mechero 81/81, balanza 115/115, termómetro 96/96 (usa `quemador.js`), separación 70/70 en partes (arranque 15,
+  Guíame 360/390/412 9+9+9, resto 28); a 412 el paso «agua» falló una vez (el toque de la piseta cayó en el papel) y pasó al
+  repetir: intermitente, sin aislar.
+
+## Pedidos
+- **C → A · `CAM.verTodo` con `marco: true` y `evitar`:** mide la pieza para la franja sin lo de `evitar`, pero la centra
+  en el marco del kit, que no lo cuenta (solo mira el 40 % del centro). A 360 px la caja de cerillos quedaba bajo el chip
+  «Prepárate». Mechero y separación corren la mira la mitad de la diferencia (`verTodo()` con comentario `shortcut:`);
+  en cuanto el kit lo corrija, se quita.

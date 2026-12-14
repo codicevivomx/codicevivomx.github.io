@@ -119,9 +119,39 @@ async function prepararse() {
 async function encender() {
   const c = await P("caja"); await raspar(c); await w(800);
   const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16);
-  const l = await P("palanca"); await toque(l.x, l.y);
+  await llaveA(85, 90);
   return hastaQue(() => E("encendido"), 4000);
 }
+// 13 dic (kit/gestos.js): la llave y el collarín se giran. La palanca: el dedo da vuelta alrededor de su eje en el plano de
+// la mesa (como captura-separacion.mjs); girar hacia la izquierda (grados negativos en la mesa) cierra
+async function girarLlave(grados) {
+  const p = await P("llave_punta"), n = 14;
+  await puntero("abajo", p.x, p.y); await w(30);
+  let q = p;
+  for (let k = 1; k <= n; k++) { q = await P(`llave_punta:${p.grados + grados * k / n}`); await puntero("mover", q.x, q.y); await w(30); }
+  await puntero("arriba", q.x, q.y); await w(500);
+}
+async function llaveA(lo, hi) {
+  for (let i = 0; i < 8; i++) {
+    const v = await E("llave"); if (v >= lo && v <= hi) return true;
+    // a un tope se gira de más, como la mano (el tope detiene la palanca); el centro y el paralaje comen unos grados
+    await girarLlave(hi <= 0 ? -v - 60 : lo >= 85 ? 120 - v : ((lo + hi) / 2 - v) * 0.9);
+  }
+  const v = await E("llave"); return v >= lo && v <= hi;
+}
+// el collarín: el dedo cae en él, sale a un radio y da la vuelta alrededor del tubo (grados de dedo; + abre, − cierra)
+async function girarCollarin(grados, { radio = 36, pasos = 12 } = {}) {
+  const p = await P("collarin"), o = await P("collarin_eje");
+  const en = (a) => ({ x: o.x + radio * Math.cos(a * Math.PI / 180), y: o.y + radio * Math.sin(a * Math.PI / 180) });
+  await puntero("abajo", p.x, p.y); await w(50);
+  const a0 = en(90);
+  for (let k = 1; k <= 4; k++) { await puntero("mover", p.x + (a0.x - p.x) * k / 4, p.y + (a0.y - p.y) * k / 4); await w(28); }
+  for (let k = 1; k <= pasos; k++) { const q = en(90 - grados * k / pasos); await puntero("mover", q.x, q.y); await w(28); }
+  await puntero("arriba", en(90 - grados).x, en(90 - grados).y); await w(450);
+}
+// de a poco, mirando la flama (pasarse de aire la apaga), como el alumno
+const aireAzul = async () => { for (let k = 0; k < 10 && (await E("tipo_de_flama")) !== "azul"; k++) await girarCollarin(24); return (await E("tipo_de_flama")) === "azul"; };
+const aireCerrado = async () => { for (let k = 0; k < 4 && (await E("collarin")) > 5; k++) await girarCollarin(-220, { pasos: 18 }); return (await E("collarin")) <= 5; };
 // el alambre a cierta altura (mm sobre la boca), arrastrando las pinzas arriba o abajo
 async function alambreA(mm) {
   for (let i = 0; i < 4; i++) {
@@ -173,16 +203,24 @@ if (va("toques")) {
   anota("arrastrar el cerillo a la boca del tubo lo deja ahí", (await E("cerillo")) === "encendido_en_la_boca");
   await camQuieta();
   anota("con el cerillo en la boca la cámara vuelve a «Ver todo»: la llave queda a la vista", (await M("vista()")) === "completa");
+  anota("«Ver todo»: ninguna pieza cortada ni tapada por la tarjeta o los chips (CAM.verTodo)", (await M("cortadas()")).length === 0, { cortadas: await M("cortadas()") });
   const l = await P("palanca"); await toque(l.x, l.y);
-  anota("tocar la palanca abre el gas y prende: flama amarilla (collarín cerrado)", await hastaQue(async () => (await E("tipo_de_flama")) === "luminosa", 4000), { t: await E("tipo_de_flama") });
+  anota("un toque a la palanca no abre el gas: pide girarla", (await E("llave")) === 0 && /Gira la palanca/.test(await aviso()), { aviso: await aviso() });
+  await llaveA(85, 90);
+  anota("girar la palanca alrededor de su eje abre el gas y prende: flama amarilla (collarín cerrado)", await hastaQue(async () => (await E("tipo_de_flama")) === "luminosa", 4000), { t: await E("tipo_de_flama"), llave: await E("llave") });
   anota("encendido con el cerillo primero: casi sin gas suelto y sin llamarada", (await errores("gas_antes")) === 0);
   await foto("cel-amarilla.png");
-  const a = await P("collarin"), cam0 = await M("cam()"); await arrastrar(a.x, a.y, 100, 0);
-  anota("arrastrar el collarín de lado abre el aire: flama azul", await hastaQue(async () => (await E("tipo_de_flama")) === "azul", 3000), { collarin: await E("collarin") });
+  const cam0 = await M("cam()"), ca = await P("collarin"); await toque(ca.x, ca.y);
+  anota("un toque al collarín no lo mueve: pide girarlo", (await E("collarin")) === 0 && /Gira el collarín/.test(await aviso()), { aviso: await aviso() });
+  anota("girar el collarín alrededor del tubo abre el aire: flama azul", await aireAzul(), { collarin: await E("collarin") });
   anota("con el dedo en un control la cámara no gira", JSON.stringify(await M("cam()")) === JSON.stringify(cam0));
   await vista("flama"); await foto("cel-azul.png"); await vista("completa");
-  const l2 = await P("palanca"); await toque(l2.x, l2.y);
-  anota("tocar la palanca otra vez cierra el gas: se apaga", await hastaQue(async () => (await E("tipo_de_flama")) === "apagada", 3000));
+  await llaveA(0, 0);
+  anota("girar la palanca de regreso cierra el gas: se apaga", await hastaQue(async () => (await E("tipo_de_flama")) === "apagada", 3000));
+  // ninguna pieza se pierde: el cerillo prendido que queda lejos regresa solo a la mano (quemador.js, a más de 20 cm)
+  await reinicia(LISTO); await vista("completa"); { const c = await P("caja"); await raspar(c); }
+  await evalua("(__mechero.partes.mechero_cerillo.position.y += 2, __mechero.cambio(), true)");
+  anota("rescate: el cerillo perdido lejos de la mesa regresa solo", (await E("cerillo")) === "encendido_lejos" && await hastaQue(async () => (await evalua("__mechero.partes.mechero_cerillo.position.y")) < 1, 3000), { cerillo: await E("cerillo"), y: await evalua("__mechero.partes.mechero_cerillo.position.y") });
 }
 
 // ---------------------------------------------------------------- el alambre en la flama
@@ -228,9 +266,12 @@ if (va("errores")) {
   await reinicia({ ...LISTO, llave: 90, collarin: 0, encendido: true }); await w(300);
   await evalua("__mechero.mq().aire(90)");
   anota("mucho aire con mucho gas: sopla, se apaga y se cuenta", await hastaQue(async () => (await errores("sopla")) === 1, 6000));
-  await reinicia({ ...LISTO, llave: 90, collarin: 50, encendido: true, tubo_caliente: true }); await w(300);
-  const a = await P("collarin"); await toque(a.x, a.y);
-  anota("tocar el collarín caliente: quema y se cuenta", (await errores("tocar_caliente")) === 1 && /Quema/.test(await aviso()));
+  // 13 dic: el collarín se gira siempre (ajustarlo con la flama prendida es el paso normal); solo el cañón quema
+  await reinicia({ ...LISTO, llave: 90, collarin: 20, encendido: true, tubo_caliente: true }); await w(300);
+  await girarCollarin(24);
+  anota("con el tubo caliente el collarín se gira y no quema", (await E("collarin")) > 20 && (await errores("tocar_caliente")) === 0 && !(await E("quemadura")), { collarin: await E("collarin"), aviso: await aviso() });
+  const cn = await P("canon"); await toque(cn.x, cn.y);
+  anota("tocar el cañón caliente: quema y se cuenta", (await errores("tocar_caliente")) === 1 && /Quema/.test(await aviso()), { bajo: await M(`bajo(${cn.x}, ${cn.y})`) });
   await reinicia({ ...LISTO, llave: 90, collarin: 50, encendido: true }); await w(300);
   await cdp("Emulation.setFocusEmulationEnabled", { enabled: false });
   await evalua("Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; true");
@@ -245,7 +286,7 @@ if (va("errores")) {
 }
 
 // ---------------------------------------------------------------- Guíame a 360/390/412 con DPR 3 y el revisor
-if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
+if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filter(([a]) => !process.env.ANCHO || +process.env.ANCHO === a)) {
   const R = crearRevisor({ cdp, evalua, gancho: "__mechero", campos: [] });
   const anotaG = (t, ok, x) => anota(`${t} [${AN} × ${AL} @3]`, ok, x), fotoG = AN === 412 ? foto : (a) => foto(a.replace(/^cel-/, `cel${AN}-`));
   await abrir(AN, AL, true, undefined, 3);
@@ -289,12 +330,21 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
         anotaG("Guíame «gas» con el cerillo apagado: el texto pide otro y la flecha va al cerillo", /cerillo/.test(await evalua("document.getElementById('paso-texto').textContent")) && (await paso()).control === "cerillo");
         await otroCerillo();
       }
-      const l = await P("palanca"); await toque(l.x, l.y); await w(900); await fotoG("cel-guiame-gas.png"); }],
-    ["azul", "caliente", async () => { const a = await P("collarin"); await arrastrar(a.x, a.y, 100, 0); await w(400); await fotoG("cel-guiame-azul.png"); }],
+      await llaveA(85, 90); await w(900); await fotoG("cel-guiame-gas.png"); }],
+    // regresión (13 dic, bug del paso 7): a los 20 s de prender, tubo_caliente bloqueaba el collarín y el Guíame quedaba sin
+    // salida. Se esperan 30 s con la flama prendida (en un solo ancho: tarda) y luego se abre el collarín hasta flama azul.
+    ["azul", "caliente", async () => {
+      if (AN === 412) {
+        await w(30000);
+        anotaG("paso 7: tras 30 s de flama el tubo ya está caliente", await E("tubo_caliente"));
+      }
+      const ok = await aireAzul();
+      if (AN === 412) anotaG("paso 7: con el tubo caliente el collarín abre hasta flama azul, sin quemar", ok && (await errores("tocar_caliente")) === 0, { collarin: await E("collarin"), t: await E("tipo_de_flama"), aviso: await aviso() });
+      await w(400); await fotoG("cel-guiame-azul.png"); }],
     ["caliente", "apagar", async () => { await alambreA(30); await hastaQue(() => E("alambre_rojo"), 6000); await fotoG("cel-guiame-caliente.png"); }],
-    ["apagar", "enfriar", async () => { await alambreA(170); const l = await P("palanca"); await toque(l.x, l.y); await w(900); }],
+    ["apagar", "enfriar", async () => { await alambreA(170); await llaveA(0, 0); await w(900); }],
     ["enfriar", "cerrar", () => hastaQue(async () => !(await E("tubo_caliente")), 20000)],
-    ["cerrar", null, async () => { const a = await P("collarin"); await arrastrar(a.x, a.y, -200, 0); await w(600); }],
+    ["cerrar", null, async () => { await aireCerrado(); await w(600); }],
   ];
   let todo = true;
   for (const [de, a, f] of acciones) {
@@ -309,7 +359,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
     if (a === "enfriar") { await esperar("cerrar", 1500); if ((await paso()).id === "cerrar") { acciones.splice(acciones.findIndex((x) => x[0] === "enfriar"), 1); continue; } }
     const ok = a ? await esperar(a, 9000) : await hastaQue(async () => (await paso()).paso === (await paso()).de, 9000);
     await R.revisar(`paso «${de}»`);
-    if (!ok) { todo = false; anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), e: await M("estado()") }); break; }
+    if (!ok) { todo = false; const c = await P("caja"); anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), caja: c, bajo: await M(`bajo(${c.x}, ${c.y})`), gesto: await M("gesto()"), aviso: await aviso() }); break; }
   }
   const n = await M("L.guiame.length");
   anotaG(`Guíame completa con el archivo de datos (${n} de ${n})`, todo && (await paso()).paso === n, await paso());
@@ -356,7 +406,7 @@ if (va("prueba")) {
   await empezar();
   anota("reto «encender» activo: todo apagado", (await M("reto()")) === "encender" && (await E("tipo_de_flama")) === "apagada");
   await prepararse(); await encender();
-  const a = await P("collarin"); await arrastrar(a.x, a.y, 100, 0);
+  await aireAzul();
   anota("reto «encender»: prepararse, encender y 5 s de flama azul → logrado", await hastaQue(async () => (await logrados()) === 1, 10000), { r: (await M("sesion()")).retos });
   await foto("cel-reto-logrado.png");
   // 2 · algo anda mal
@@ -367,7 +417,7 @@ if (va("prueba")) {
   await vista("completa");
   const m = await P("manguera"); await toque(m.x, m.y); await w(1800); await vista("completa");
   const m2 = await P("manguera"); await toque(m2.x, m2.y);
-  const c = await P("collarin"); await arrastrar(c.x, c.y, -200, 0);
+  await aireCerrado();
   await prepararse();
   anota("reto «algo anda mal»: cambiar la manguera, cerrar el collarín y prepararse → logrado", await hastaQue(async () => (await logrados()) === 2, 6000), { e: await M("estado()") });
   // 3 · punto caliente
@@ -378,9 +428,8 @@ if (va("prueba")) {
   // 4 · apagar bien
   await siguiente(); await empezar();
   await alambreA(170);
-  const l = await P("palanca"); await toque(l.x, l.y); await w(900);
-  const c2 = await P("collarin");
-  if (!(await E("tubo_caliente"))) await arrastrar(c2.x, c2.y, -200, 0);
+  await llaveA(0, 0); await w(900);
+  await aireCerrado();
   anota("reto «apagar bien»: cerrar la llave y luego el collarín → logrado", await hastaQue(async () => (await logrados()) === 4, 6000), { e: await M("estado()") });
   await evalua("__mechero.prueba().abrir(false)"); await evalua("__mechero.abrirResumen(true)"); await w(400);
   await foto("cel-resumen.png");

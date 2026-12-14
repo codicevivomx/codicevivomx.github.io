@@ -334,7 +334,7 @@
       "id": "mover_500",
       "nodo": "balanza_jinete_500g",
       "variable": "jinete_500",
-      "gesto": "deslizar",
+      "gesto": "deslizar (cerca de cada muesca avanza lento y sale una lupa)",
       "alternativo": "botones − / + (100 g)",
       "sonido": "clic de muesca",
       "vibra_ms": 10
@@ -343,7 +343,7 @@
       "id": "mover_100",
       "nodo": "balanza_jinete_100g",
       "variable": "jinete_100",
-      "gesto": "deslizar",
+      "gesto": "deslizar (cerca de cada muesca avanza lento y sale una lupa)",
       "alternativo": "botones − / + (10 g)",
       "sonido": "clic de muesca",
       "vibra_ms": 10
@@ -352,7 +352,7 @@
       "id": "mover_10",
       "nodo": "balanza_jinete_10g",
       "variable": "jinete_10",
-      "gesto": "deslizar",
+      "gesto": "deslizar (cerca de cada raya de 1 g avanza lento y sale una lupa)",
       "alternativo": "deslizador fino y botones − / + (0.1 g)",
       "sonido": "roce suave"
     },
@@ -360,7 +360,7 @@
       "id": "girar_cero",
       "nodo": "balanza_tornillo_cero",
       "variable": "cero",
-      "gesto": "girar",
+      "gesto": "girar: dar la vuelta con el dedo alrededor de la perilla (una vuelta = 0.3 g)",
       "alternativo": "perilla",
       "sonido": "rosca fina"
     },

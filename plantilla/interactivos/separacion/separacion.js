@@ -15,7 +15,6 @@ import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
 import { sonar, alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
-import { crearEncuadre } from "../encuadre-piezas/encuadre.js";
 import { preparar, tocar as suena } from "../sonidos-piezas/sonidos.js";   // sonidos propios de cada objeto (CC0): la sal o la arena que cae, el papel filtro
 preparar(["polvo", "papel"]);
 import { cargarDatos } from "../kit/datos.js";
@@ -29,7 +28,8 @@ import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 import { crearQuemador, INICIAL as MECHERO0 } from "../mechero/quemador.js";
-import { crearInclinar, crearGiro, crearRaspar, crearPellizco, crearFino } from "../kit/gestos.js";   // el gesto copia el movimiento real de la mano (12 dic)
+import { crearInclinar, crearGiro, crearRaspar, crearPellizco, crearFino } from "../kit/gestos.js";
+import { elegirToque } from "../kit/toques.js";   // el gesto copia el movimiento real de la mano (12 dic)
 instalarAvisos("separacion");
 
 const $ = (id) => document.getElementById(id);
@@ -166,12 +166,32 @@ const VISTAS = {
   llevar: [[0.03, 0.1, 0.08], [0.05, 0.75, 1], 0.24, 0.3],          // del tripié al azulejo: las dos cosas a la vista
   residuos: [[0.0, 0.11, -0.09], [0.08, 0.75, 1], 0.17, 0.2],
 };
-// «Ver todo» de verdad (11 dic, Gato: la balanza salía cortada en su cel): la distancia más corta desde la que toda la
-// mesa cabe en la franja libre del lienzo (../encuadre-piezas/encuadre.js)
-const ENC = crearEncuadre({ camara, mallas: () => tocables, zonaLibre: () => zonaLibre() });
+// «Ver todo» del kit (CAM.verTodo, 11 dic, Gato: la balanza salía cortada en su cel): toda la mesa cabe en la franja
+// libre del lienzo, sin la tarjeta ni el chip «Controles alternativos»
+const EVITAR = ["#alternativos > summary"];
+// shortcut: con marco, CAM.verTodo mide la mesa para la franja sin los chips de `evitar` pero la centra en el marco del kit,
+// que no los cuenta (solo ve lo del centro): lo de abajo quedaba bajo el chip «Prepárate» a 360 px (13 dic). Aquí se corre la
+// mira la mitad de la diferencia; quitar cuando el kit lo haga (pedido a A en docs/carriles/C.md).
+function verTodo() {
+  const o = { dir: VISTAS.completa[1], evitar: EVITAR }, p = CAM?.verTodo(o);
+  const M = CAM?.marco?.(); if (!p || !M || !(M.b > M.a)) return p;
+  const r = renderer.domElement.getBoundingClientRect(); let a = M.a, b = M.b;
+  for (const sel of EVITAR) for (const el of document.querySelectorAll(sel)) {
+    if (el.closest("[hidden]")) continue;
+    const q = el.getBoundingClientRect(); if (!q.height || q.bottom <= r.top || q.top >= r.bottom) continue;
+    if ((q.top + q.bottom) / 2 < r.top + r.height / 2) a = Math.max(a, q.bottom - r.top + 6); else b = Math.min(b, q.top - r.top - 6);
+  }
+  const dpx = (M.a + M.b - a - b) / 2; if (Math.abs(dpx) < 1) return p;
+  const c = camara.clone(); c.position.copy(p.p); c.lookAt(p.t); c.updateMatrixWorld();
+  const arriba = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 1);
+  const ppm = (p.t.clone().addScaledVector(arriba, 0.01).project(c).y - p.t.clone().project(c).y) / 2 * r.height / 0.01;
+  const m = ppm > 0 ? -dpx / ppm : 0;
+  return { p: p.p.clone().addScaledVector(arriba, m), t: p.t.clone().addScaledVector(arriba, m), d: p.d };
+}
+const otraPose = (p) => !!p && (Math.abs(p.p.distanceTo(p.t) / camara.position.distanceTo(controles.target) - 1) > 0.04 || p.t.distanceTo(controles.target) > 0.02);
 let tAjusteTodo = 0;
 function poseVista(n) {
-  if (n === "completa") { const p = ENC.pose({ dir: VISTAS.completa[1], max: 6 }); if (p) return p; }
+  if (n === "completa") { const p = verTodo(); if (p) return p; }
   const [t, d, tam, cel] = VISTAS[n] || VISTAS.completa, tt = V3(...t);
   if (n === "embudo" || n === "verter") tt.y = E.altura_anillo - 0.09 + (n === "verter" ? 0.02 : 0);
   return { p: tt.clone().addScaledVector(V3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt };
@@ -797,7 +817,7 @@ const VISTA_PASO = {
   agitar: "vaso", clasificar: "vaso", doblar: "papel", asentar: "embudo", mojar: "filtro", anillo: "soporte", guia: "verter", verter: "verter",
   esperar: "soporte", revisar: "soporte", pesa_cero: "brazos", capsula_platillo: "azulejo", pesa100: "brazos", pesa10b: "brazos", masa1: "brazos",
   tela: "tela", capsula_tripie: "balanza", pasar: "evaporar", cerillo: "mechero", boca: "mechero", gas: "llave", azul: "collarin", hervir: "capsula",
-  bajar: "llave", apagar: "llave", secar: "capsula", pinzas: "pinzas", apretar: "llevar", azulejo: "llevar", enfriar: "azulejo", capsula_platillo2: "azulejo",
+  bajar: "llave", apagar: "llave", secar: "capsula", pinzas: "pinzas", apretar: "capsula", azulejo: "llevar", enfriar: "azulejo", capsula_platillo2: "azulejo",
   pesa100c: "brazos", pesa10c: "brazos", masa2: "brazos", tirar: "residuos",
 };
 let encuadreDe = "";
@@ -871,7 +891,7 @@ const ATRAVIESA = new Set(["agitador", "embudo", "papel_filtro"]);
 function bajoElDedo(ev) {
   rayo(ev);
   const hs = rc.intersectObjects(tocables, false).filter((h) => visibleArriba(h.object));
-  if (!hs.length) return null;
+  if (!hs.length) return cercaDelDedo(ev);
   let h = hs[0];
   // solo hacia lo que va dentro del vidrio (el agitador, el tallo del embudo, el papel): no a la pieza de atrás
   if (tipoDe(h.object) === "vidrio") { const otro = hs.find((x) => tipoDe(x.object) !== "vidrio" && x.distance - h.distance < 0.05 && ATRAVIESA.has(controlDeNombre(x.object.userData.nombre || nombreDe(x.object)))); if (otro) h = otro; }
@@ -881,7 +901,15 @@ function bajoElDedo(ev) {
   if (!ctl(h)) { const t = hs.find((x) => ctl(x) && x.distance - h.distance < 0.004); if (t) h = t; }
   if (ctl(h) === "anillo") { const p = hs.find((x) => ctl(x) === "papel_filtro" && x.distance - h.distance < 0.03); if (p) h = p; }
   const nombre = h.object.userData.nombre || nombreDe(h.object), control = controlDeNombre(nombre);
-  return control ? { control, nombre, punto: h.point } : null;
+  return control ? { control, nombre, punto: h.point } : cercaDelDedo(ev);
+}
+// donde el dedo no cayó en ninguna pieza, el kit (kit/toques.js) le da a cada pieza chica su zona de 40 px y prefiere la del
+// paso; lo que sí se toca sigue las reglas de arriba (el vidrio deja pasar el dedo, el papel gana al anillo)
+function cercaDelDedo(ev) {
+  const por = {};
+  for (const o of tocables) { const c = controlDeNombre(o.userData.nombre || nombreDe(o)); if (c) (por[c] ||= []).push(o); }
+  const c = elegirToque({ camara, lienzo: renderer.domElement, x: ev.clientX, y: ev.clientY, paso: guiaActual?.control, piezas: Object.entries(por).map(([id, nodos]) => ({ id, nodos })) });
+  return c ? { control: c.id, nombre: c.id, punto: c.punto } : null;
 }
 function aPantalla(v) { const r = renderer.domElement.getBoundingClientRect(), q = v.clone().project(camara); return { x: r.left + (q.x + 1) / 2 * r.width, y: r.top + (1 - q.y) / 2 * r.height }; }
 let tQuieto = 0;
@@ -1400,8 +1428,8 @@ function cuadro(t) {
   // «Ver todo» se vuelve a ajustar si cambió la franja libre (se abrió Guíame, giró el cel, salió la pista)
   if (!viaje && !gesto && vistaNormal === "completa" && !orbitado && !REC.activo && t - tAjusteTodo > 600) {
     tAjusteTodo = t;
-    const p = ENC.pose({ dir: VISTAS.completa[1], max: 6 });
-    if (ENC.cambio(p, controles.target)) viajar(p, 380);
+    const p = verTodo();
+    if (otraPose(p)) viajar(p, 380);
   }
   if (!sucio) return;
   sucio = false;
@@ -1617,7 +1645,7 @@ window.__separacion = {
   liquidos: () => Object.fromEntries(Object.entries({ A: LA, B: LB, P: LP, C: LC }).map(([k, q]) => [k, { v: +q.volumen.toFixed(2), cap: +q.cap.toFixed(2), total: +q.total.toFixed(1), inc: +q.inclinacion.toFixed(2) }])),
   rayos: (x, y) => { rayo({ clientX: x, clientY: y }); return rc.intersectObjects(tocables, false).slice(0, 6).map((h) => [h.object.name || h.object.userData.nombre, nombreDe(h.object), tipoDe(h.object), +h.distance.toFixed(3), visibleArriba(h.object)]); },
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo, mq: () => MQ,
-  cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, calidad: () => CAL.nivel,
+  cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, cortadas: () => CAM.cortadas({ evitar: EVITAR }), calidad: () => CAL.nivel,
   info: () => renderer.info.render, cuadros: () => CUADROS,
 };
 if (CAPTURA && CAPTURA !== "frio") iniciar();

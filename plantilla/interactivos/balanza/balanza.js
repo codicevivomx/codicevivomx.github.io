@@ -26,6 +26,8 @@ import { FORMAS, texturaMancha } from "./muestras.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
+import { crearGiro, crearFino } from "../kit/gestos.js";   // el gesto copia el movimiento real de la mano (13 dic)
+import { elegirToque } from "../kit/toques.js";
 // estándar §14: contorno por pieza (cuerpo 1.1 mm, piezas 0.8 mm, las de menos de 2 cm 0.6 mm)
 const _caja = new THREE.Box3(), _tam = new THREE.Vector3();
 function grosorDe(o, propios) {
@@ -108,7 +110,13 @@ function distPara(tam) {
   const vfov = THREE.MathUtils.degToRad(camara.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camara.aspect);
   return tam / Math.sin(Math.min(vfov, hfov) / 2) * (camara.aspect < 1 ? 0.72 : 1.04);
 }
+let espacioPlatillo = null;
 function poseVista(n) {
+  // «Ver todo» del kit: la balanza y las muestras de la mesa caben en la franja libre (la portada conserva su toma fija)
+  if (n === "completa" && CAM && CAPTURA !== "portada" && tocables.length && renderer.domElement.clientWidth && renderer.domElement.clientHeight) {   // con la lectura de cerca el lienzo está oculto (mide 0)
+    // también cabe lo que se pone en el platillo: el espacio de la muestra más alta (la botella de 1 L, 254 mm)
+    if (!espacioPlatillo) { espacioPlatillo = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.26, 0.17), new THREE.MeshBasicMaterial({ visible: false })); espacioPlatillo.position.y = 0.13; espacioPlatillo.raycast = () => {}; partes.balanza_platillo.add(espacioPlatillo); }
+    const p = CAM.verTodo({ objetos: [...tocables, ...Object.values(objetos), espacioPlatillo], dir: VISTAS.completa.d, evitar: ["#b-laminilla", "#aviso"] }); if (p) return p; }
   const v = VISTAS[n], t = new THREE.Vector3(...v.t);
   return { p: t.clone().addScaledVector(new THREE.Vector3(...v.d).normalize(), distPara(camara.aspect < 1 && v.cel || v.tam)), t };
 }
@@ -681,15 +689,25 @@ function rayo(ev) {
 }
 function parteEn(ev) { rayo(ev); const h = rc.intersectObjects(tocables, false)[0]; return h ? parteDe(h.object) : null; }
 function muestraDe(o) { while (o) { if (o.userData.muestra) return o.userData.muestra; o = o.parent; } return null; }
-// lo que hay bajo el dedo: { muestra } o { nodo }; gana lo más cercano a la cámara (las zonas, solo si no hay pieza)
+// lo que hay bajo el dedo: { muestra } o { nodo }. Entre las piezas decide el kit (kit/toques.js: la del paso, la tocada de
+// verdad, la más chica; zona mínima de 40 px). El brazo y la base solo tapan: las pesas y la perilla se agarran aunque el
+// dedo caiga en el brazo; si no hay otra pieza, cuentan ellos (abrir la lectura de cerca, cargarla).
+const FONDO = new Set(["balanza_brazo", "balanza_base"]);
 function bajoElDedo(ev) {
+  const paso = guiaActual ? Object.keys(CONTROL_DE_NODO).filter((n) => CONTROL_DE_NODO[n] === guiaActual.control) : null;
+  if (guiaActual?.control === "poner_muestra") paso.push(...Object.keys(objetos).map((k) => "m:" + k));   // poner y quitar se hacen con la muestra
+  const por = {}, tapan = [];
+  for (const o of tocables) {   // el brazo y la base tapan, salvo en el paso que los pide (guardarla: tocar la base)
+    const n = nodoDe(o); if (!n) continue;
+    if (FONDO.has(n) && !paso?.includes(n)) tapan.push(o); else (por[n] ||= { id: n, nodos: [], zonas: [] }).nodos.push(o);
+  }
+  for (const z of zonas) (por[z.userData.nodo] ||= { id: z.userData.nodo, nodos: [], zonas: [] }).zonas.push(z);
+  const piezas = [...Object.values(por), ...Object.entries(objetos).map(([id, g]) => ({ id: "m:" + id, nodos: [g] }))];
+  const id = elegirToque({ camara, lienzo: renderer.domElement, x: ev.clientX, y: ev.clientY, piezas, tapan, paso })?.id;
+  if (id) return id.startsWith("m:") ? { muestra: id.slice(2) } : { nodo: id };
   rayo(ev);
-  const hm = rc.intersectObjects(Object.values(objetos), true)[0], hb = rc.intersectObjects(tocables, false)[0];
-  const nb = hb && nodoDe(hb.object);
-  if (hm && (!hb || hm.distance < hb.distance + 0.02)) return { muestra: muestraDe(hm.object) };
-  const z = rc.intersectObjects(zonas, false)[0];
-  if (z && (!nb || CONTROL_DE_NODO[nb] === "balanza_brazo" || CONTROL_DE_NODO[nb] === "cargar")) return { nodo: z.object.userData.nodo };
-  return nb ? { nodo: nb } : null;
+  const hb = rc.intersectObjects(tapan, false)[0];
+  return hb ? { nodo: nodoDe(hb.object) } : null;
 }
 function aPantalla(v) {
   const r = renderer.domElement.getBoundingClientRect(), q = v.clone().project(camara);
@@ -706,6 +724,17 @@ function ejeDePesa(c) {
 }
 let gesto = null, arrastre = null;
 const planoArrastre = new THREE.Plane(), pArr = new THREE.Vector3();
+// la perilla de cero se gira (kit/gestos.js): el dedo da vuelta alrededor de ella; una vuelta del dedo es una vuelta de la perilla
+const GIRO_CERO = crearGiro({ centro: () => aPantalla(partes.balanza_tornillo_cero.getWorldPosition(new THREE.Vector3())), min: -1.5, max: 1.5,
+  ganancia: G_POR_VUELTA / 360, valor: () => ceroGiro, poner: (v) => { ceroGiro = v; moverCero(v - E.cero); }, muesca: 0 });
+let ceroGiro = 0;                                   // sin redondear: E.cero va a 0.01 g y redondear cada paso del dedo se acumularía
+// las pesas se deslizan; cerca de cada marca (muesca o raya de 1 g) el dedo avanza lento y sale una lupa sobre la escala
+const FINOS = {};
+for (const [c, marca, menor] of [["mover_500", 100, 100], ["mover_100", 10, 10], ["mover_10", 1, 0.1]]) {
+  const p = PESAS[c];
+  FINOS[c] = crearFino({ contenedor: $("escena"), marcas: Array.from({ length: p.max / marca + 1 }, (_, k) => k * marca), radio: marca * 0.15, factor: 0.35,
+    menor, mayor: marca, unidad: "g", vertical: false, ventana: marca * 1.2, valor: () => (gesto?.control === c ? gesto.val : E[p.v]), etiqueta: `Lupa del brazo de ${p.max} g` });
+}
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
@@ -714,7 +743,7 @@ function conectarToques() {
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId }; return; }
     gesto = { ...h, control: h.nodo ? CONTROL_DE_NODO[h.nodo] : "muestra", x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, id: ev.pointerId, movio: false };
     if (PESAS[gesto.control] && enMesa()) { gesto.eje = ejeDePesa(gesto.control); gesto.val = E[PESAS[gesto.control].v]; E.agarrado = gesto.control; }
-    else if (gesto.control === "girar_cero" && enMesa()) E.agarrado = "girar_cero";
+    else if (gesto.control === "girar_cero" && enMesa()) { E.agarrado = "girar_cero"; ceroGiro = E.cero; GIRO_CERO.tomar(ev); }
     controles.enabled = false;
     try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ }
     cambio();
@@ -732,13 +761,14 @@ function conectarToques() {
       }
     }
     if (!gesto.movio) return;
-    if (gesto.eje) { gesto.val = limitar(gesto.val + (dx * gesto.eje.ux + dy * gesto.eje.uy) * PESAS[gesto.control].max, 0, PESAS[gesto.control].max); moverPesa(gesto.control, gesto.val); }
-    else if (gesto.control === "girar_cero") moverCero(-dy * 0.006);
+    if (gesto.eje) { gesto.val = limitar(gesto.val + FINOS[gesto.control].arrastre((dx * gesto.eje.ux + dy * gesto.eje.uy) * PESAS[gesto.control].max), 0, PESAS[gesto.control].max); moverPesa(gesto.control, gesto.val); }
+    else if (gesto.control === "girar_cero") GIRO_CERO.mover(ev);
     else if (arrastre) { rayo(ev); if (rc.ray.intersectPlane(planoArrastre, pArr)) { objetos[arrastre.id].position.copy(pArr).setY(Math.max(0.004, pArr.y)); cambio(); } }
   });
   const soltar = (ev) => {
     if (!gesto || ev.pointerId !== gesto.id) return;
     const g = gesto; gesto = null; controles.enabled = true; E.agarrado = "nada"; cambio();
+    GIRO_CERO.soltar();
     if (g.eje) { moverPesa(g.control, g.val, true); if (g.movio) return; }
     if (arrastre) {                                // se suelta sobre el platillo (o fuera)
       const id = arrastre.id; arrastre = null;
@@ -752,7 +782,7 @@ function conectarToques() {
     tocarControl(g);
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { gesto = null; arrastre = null; controles.enabled = true; E.agarrado = "nada"; cambio(); } });
+  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { GIRO_CERO.soltar(); gesto = null; arrastre = null; controles.enabled = true; E.agarrado = "nada"; cambio(); } });
 }
 function tocarControl(g) {
   if (g.muestra) {                                 // toque corto: va al platillo o regresa a la mesa
@@ -893,6 +923,11 @@ function cuadro(t) {
     SENAL?.colocar();
     RES?.colocar();
     if (RES?.actual()) sucio = true;             // el contorno pulsa
+  }
+  for (const [c, F] of Object.entries(FINOS)) {   // la lupa sale arriba de la pesa que se arrastra, cerca de una marca
+    const si = E.modo === "normal" && !!gesto?.eje && gesto.movio && gesto.control === c;
+    const q = si ? aPantalla(partes[PESAS[c].nodo].getWorldPosition(new THREE.Vector3())) : null;
+    F.ver(si, q && { x: q.x, y: q.y - 80 });
   }
 }
 function pistaLectura(s) {
@@ -1067,12 +1102,13 @@ window.__balanza = {
       x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
     }
     const lienzo = renderer.domElement.getBoundingClientRect(), P = 2;
-    let silueta = 0, vista = 0, botones = 0;
+    let silueta = 0, vista = 0, botones = 0, tapa = "";
     for (let y = Math.max(lienzo.top, y0); y <= Math.min(lienzo.bottom - 1, y1); y += P) for (let x = Math.max(lienzo.left, x0); x <= Math.min(lienzo.right - 1, x1); x += P) {
       rayo({ clientX: x, clientY: y });
       if (!rc.intersectObjects(mallas, false).length) continue;
       silueta++;
-      if (document.elementFromPoint(x, y) !== renderer.domElement) { botones++; continue; }
+      const encima = document.elementFromPoint(x, y);
+      if (encima !== renderer.domElement) { botones++; tapa ||= encima?.id || String(encima?.className || encima?.tagName); continue; }
       const h = rc.intersectObject(escena, true).find((h) => solida(h.object) && (muestraDe(h.object) === id || h.object.material.userData.tipo !== "vidrio"));
       if (h && muestraDe(h.object) === id) vista++;
     }
@@ -1082,12 +1118,14 @@ window.__balanza = {
       radio_mm: +(Math.max(c.x - caja.min.x, caja.max.x - c.x, c.z - caja.min.z, caja.max.z - c.z) * 1000).toFixed(1),
       tam_mm: [caja.max.x - caja.min.x, caja.max.y - caja.min.y, caja.max.z - caja.min.z].map((t) => +(t * 1000).toFixed(1)),
       escala: s.toArray().map((t) => +t.toFixed(3)),
-      silueta_px2: silueta * P * P, vista_px2: vista * P * P, bajo_botones_px2: botones * P * P, vistos: +(vista / Math.max(1, silueta)).toFixed(2),
+      silueta_px2: silueta * P * P, vista_px2: vista * P * P, bajo_botones_px2: botones * P * P, tapa, vistos: +(vista / Math.max(1, silueta)).toFixed(2),
     };
   },
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
+  finos: () => Object.fromEntries(Object.entries(FINOS).map(([c, F]) => [c, { visible: F.visible(), cerca: F.cerca }])),
+  cortadas: () => CAM.cortadas({ objetos: [...tocables, ...Object.values(objetos)] }),
   camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
   objetivo: () => controles.target.toArray(), vista: () => vistaNormal,
   nodoEn: (x, y) => { const h = bajoElDedo({ clientX: x, clientY: y }); return h ? h.nodo || h.muestra : null; },

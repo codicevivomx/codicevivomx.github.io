@@ -21,8 +21,8 @@ import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 import { crearQuemador, INICIAL as MECHERO0, texturaSuave } from "./quemador.js";
-import { crearEncuadre } from "../encuadre-piezas/encuadre.js";
-import { crearRaspar } from "../kit/gestos.js";
+import { crearRaspar, crearGiro } from "../kit/gestos.js";
+import { elegirToque } from "../kit/toques.js";
 instalarAvisos("mechero");
 
 const $ = (id) => document.getElementById(id);
@@ -74,13 +74,32 @@ function distPara(tam) {
   const vfov = THREE.MathUtils.degToRad(camara.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camara.aspect);
   return tam / Math.sin(Math.min(vfov, hfov) / 2) * (camara.aspect < 1 ? 0.72 : 1.04);
 }
-// «Ver todo» de verdad (11 dic, Gato: quedaba muy lejos en su cel): la distancia más corta desde la que todo cabe en la
-// franja libre del lienzo (../encuadre-piezas/encuadre.js)
-const ENC = crearEncuadre({ camara, mallas: () => tocables, zonaLibre: () => zonaLibre() });
-const DIR_TODO = [0.42, 0.42, 1];
+// «Ver todo» del kit (CAM.verTodo): todo cabe en la franja libre, sin la tarjeta ni los chips «Prepárate» y
+// «Controles alternativos» (12 dic, Gato: la caja de cerillos quedaba medio tapada)
+const DIR_TODO = [0.42, 0.42, 1], EVITAR = ["#preparar > summary", "#alternativos > summary"];
+// shortcut: con marco, CAM.verTodo mide la mesa para la franja sin los chips de `evitar` pero la centra en el marco del kit,
+// que no los cuenta (solo ve lo del centro): lo de abajo quedaba bajo el chip «Prepárate» a 360 px (13 dic). Aquí se corre la
+// mira la mitad de la diferencia; quitar cuando el kit lo haga (pedido a A en docs/carriles/C.md).
+function verTodo() {
+  const o = { dir: DIR_TODO, evitar: EVITAR, margen: 0.85 }, p = CAM?.verTodo(o);   // 0.85: ≥ 30 px de orilla, donde la flecha del kit ya no se recorre
+  const M = CAM?.marco?.(); if (!p || !M || !(M.b > M.a)) return p;
+  const r = renderer.domElement.getBoundingClientRect(); let a = M.a, b = M.b;
+  for (const sel of EVITAR) for (const el of document.querySelectorAll(sel)) {
+    if (el.closest("[hidden]")) continue;
+    const q = el.getBoundingClientRect(); if (!q.height || q.bottom <= r.top || q.top >= r.bottom) continue;
+    if ((q.top + q.bottom) / 2 < r.top + r.height / 2) a = Math.max(a, q.bottom - r.top + 6); else b = Math.min(b, q.top - r.top - 6);
+  }
+  const dpx = (M.a + M.b - a - b) / 2; if (Math.abs(dpx) < 1) return p;
+  const c = camara.clone(); c.position.copy(p.p); c.lookAt(p.t); c.updateMatrixWorld();
+  const arriba = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 1);
+  const ppm = (p.t.clone().addScaledVector(arriba, 0.01).project(c).y - p.t.clone().project(c).y) / 2 * r.height / 0.01;
+  const m = ppm > 0 ? -dpx / ppm : 0;
+  return { p: p.p.clone().addScaledVector(arriba, m), t: p.t.clone().addScaledVector(arriba, m), d: p.d };
+}
+const otraPose = (p) => !!p && (Math.abs(p.p.distanceTo(p.t) / camara.position.distanceTo(controles.target) - 1) > 0.04 || p.t.distanceTo(controles.target) > 0.02);
 let tAjusteTodo = 0;
 function poseVista(n) {
-  if (n === "completa") { const p = ENC.pose({ dir: DIR_TODO }); if (p) return p; }
+  if (n === "completa") { const p = verTodo(); if (p) return p; }
   const fija = (t, d, tam, cel) => { const tt = new THREE.Vector3(...t); return { p: tt.clone().addScaledVector(new THREE.Vector3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt }; };
   if (n === "flama") return fija([0, 0.165, 0], [0.5, 0.18, 1], 0.075);
   if (n === "collarin") return fija([0, 0.06, 0], [0.55, 0.3, 1], 0.06);
@@ -412,13 +431,16 @@ function zonaLibre() {
 const rc = new THREE.Raycaster(), pt = new THREE.Vector2();
 function rayo(ev) { const r = renderer.domElement.getBoundingClientRect(); pt.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); rc.setFromCamera(pt, camara); }
 function parteEn(ev) { rayo(ev); const h = rc.intersectObjects(tocables, false)[0]; return h ? parteDe(h.object) : null; }
+// qué pieza agarra el dedo (kit/toques.js): la del paso, luego la tocada de verdad y la más chica; zona mínima de 40 px.
+// El cuerpo del mechero tapa: lo que queda detrás de él cuenta como zona.
+function piezasToque() {
+  const por = {};
+  for (const o of tocables) { const c = controlDeNombre(o.userData.nombre || nombreDe(o)); if (c) (por[c] ||= []).push(o); }
+  return { piezas: Object.entries(por).map(([id, nodos]) => ({ id, nodos })), tapan: por.mechero || [] };
+}
 function bajoElDedo(ev) {
-  rayo(ev);
-  for (const h of rc.intersectObjects(tocables, false)) {
-    const nombre = h.object.userData.nombre || nombreDe(h.object), control = controlDeNombre(nombre);
-    return control ? { control, nombre } : null;
-  }
-  return null;
+  const id = elegirToque({ camara, lienzo: renderer.domElement, x: ev.clientX, y: ev.clientY, paso: guiaActual?.control, ...piezasToque() })?.id;
+  return id ? { control: id } : null;
 }
 function aPantalla(v) { const r = renderer.domElement.getBoundingClientRect(), q = v.clone().project(camara); return { x: r.left + (q.x + 1) / 2 * r.width, y: r.top + (1 - q.y) / 2 * r.height }; }
 function pxPorMm() { const b = MQ.puntoBoca(), a = aPantalla(b), c = aPantalla(b.clone().add(new THREE.Vector3(0, 0.1, 0))); return Math.max(0.2, Math.hypot(c.x - a.x, c.y - a.y) / 100); }
@@ -439,6 +461,21 @@ const RASPA = crearRaspar({ vMin: 0.55, largo: 26,
     if (E.cerillo !== "guardado" || E.encendido) return;
     aviso(motivo === "lento" ? "Muy despacio: así no prende. Raspa el cerillo de un jalón rápido." : "Raspa el cerillo: desliza el dedo rápido sobre la caja.", 3200);
   } });
+// la llave y el collarín se giran (kit/gestos.js, como en la separación): el dedo da vuelta alrededor de su eje; los topes se
+// sienten. La llave se mide en el plano de la mesa (vale desde cualquier vista); el collarín, alrededor del tubo en pantalla.
+const plano = new THREE.Plane(), golpe = new THREE.Vector3();
+const angLlave = (ev) => {
+  const piv = partes.mechero_llave_palanca.getWorldPosition(new THREE.Vector3()), c = aPantalla(piv);
+  if (Math.hypot(ev.clientX - c.x, ev.clientY - c.y) < 12) return null;
+  rayo(ev); plano.set(new THREE.Vector3(0, 1, 0), -piv.y);
+  return rc.ray.intersectPlane(plano, golpe) ? Math.atan2(golpe.z - piv.z, golpe.x - piv.x) * 180 / Math.PI : null;
+};
+const GIROS = {
+  gas: crearGiro({ angulo: angLlave, min: 0, max: 90, valor: () => MQ.Q.llave, poner: (v) => MQ.ponerLlave(v), muesca: 15 }),
+  aire: crearGiro({ centro: () => aPantalla(partes.mechero_collarin.getWorldPosition(new THREE.Vector3())), min: 0, max: 90, ganancia: 0.5, sentido: -1,
+    valor: () => MQ.Q.collarin, poner: (v) => MQ.ponerAire(v), muesca: 15 }),
+};
+const PISTA_GIRO = { gas: "Gira la palanca con el dedo, dando la vuelta alrededor de su eje.", aire: "Gira el collarín: da la vuelta con el dedo alrededor del tubo." };
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
@@ -447,7 +484,8 @@ function conectarToques() {
     const h = E.conocer ? null : bajoElDedo(ev);
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId }; return; }
     gesto = { ...h, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, movio: false, mm0: E.sonda_mm, ppm: h.control === "sonda" ? pxPorMm() : 1 };
-    if (h.control === "gas" || h.control === "aire" || (h.control === "cerillo" && E.cerillo !== "guardado")) gesto.mech = MQ.empezar(h.control, ev);
+    if (GIROS[h.control]) { gesto.giro = h.control; GIROS[h.control].tomar(ev); }
+    if (h.control === "cerillo" && E.cerillo !== "guardado") gesto.mech = MQ.empezar(h.control, ev);
     if (h.control === "cerillo" && E.cerillo === "guardado") { gesto.raspa = true; RASPA.tomar(ev); }
     controles.enabled = false;
     try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ }
@@ -458,6 +496,7 @@ function conectarToques() {
     if (gesto.raspa) { RASPA.mover(ev); return; }
     if (!gesto.movio && Math.hypot(ev.clientX - gesto.x0, ev.clientY - gesto.y0) > 6) gesto.movio = true;
     if (!gesto.movio) return;
+    if (gesto.giro) { GIROS[gesto.giro].mover(ev); tocoAlgo(); return; }
     if (gesto.control === "sonda") moverSonda(gesto.mm0 - (ev.clientY - gesto.y0) / gesto.ppm);
     if (gesto.mech) { MQ.mover(ev); tocoAlgo(); }
   });
@@ -465,15 +504,17 @@ function conectarToques() {
     if (!gesto || ev.pointerId !== gesto.id) return;
     const g = gesto; gesto = null; controles.enabled = true; cambio();
     if (g.mech) MQ.soltar();
+    if (g.giro) GIROS[g.giro].soltar();
     if (g.raspa) { RASPA.soltar(); tocoAlgo(); return; }
     if (g.movio || Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) return;
     if (g.conocer) { const p = parteEn(ev); if (p && E.conocer) ficha(p); return; }
     if (g.control === "manguera") tocarManguera();
+    else if (PISTA_GIRO[g.control]) aviso(PISTA_GIRO[g.control], 3200);   // un toque no gira: se dice cómo
     else if (g.control !== "sonda") MQ.tocarPieza(g.control);
     tocoAlgo();
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { if (gesto.mech) MQ.soltar(); if (gesto.raspa) RASPA.activo = false; gesto = null; controles.enabled = true; cambio(); } });
+  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { if (gesto.mech) MQ.soltar(); if (gesto.giro) GIROS[gesto.giro].soltar(); if (gesto.raspa) RASPA.activo = false; gesto = null; controles.enabled = true; cambio(); } });
 }
 
 // ---------------------------------------------------------------- UI y ciclo
@@ -522,8 +563,8 @@ function cuadro(t) {
   // «Ver todo» se vuelve a ajustar si cambió la franja libre (se abrió Guíame, giró el cel, salió la pista)
   if (!viaje && !gesto && vistaNormal === "completa" && !orbitado && !REC.activo && t - tAjusteTodo > 600) {   // cambió la franja libre
     tAjusteTodo = t;
-    const p = ENC.pose({ dir: DIR_TODO });
-    if (ENC.cambio(p, controles.target)) viajar(p, 380);
+    const p = verTodo();
+    if (otraPose(p)) viajar(p, 380);
   }
   if (!sucio) return;
   sucio = false;
@@ -634,7 +675,7 @@ $("b-sonido").addEventListener("click", () => { const on = alternarSonido(); $("
 window.__mechero = {
   sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
   campoDebe: () => false,
-  E, estado, empezarDe, abrirGuia, abrirResumen, modoConocer, ficha, abrirRecorrido, irA, irParte, aviso, moverSonda, tocarManguera, rasparCerillo,
+  E, partes, estado, empezarDe, abrirGuia, abrirResumen, modoConocer, ficha, abrirRecorrido, irA, irParte, aviso, moverSonda, tocarManguera, rasparCerillo,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: L?.guiame.length, id: L?.guiame[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),
   prueba: () => PRUEBA, reto: () => PRUEBA?.actual()?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), guiasListas: () => GUIAS_LISTAS,
   fichas: () => FICHAS.length, seleccion: () => RES?.actual()?.nombre || null,
@@ -686,10 +727,19 @@ window.__mechero = {
     if (que === "manguera") return this.puntoQue(aPantalla(en("mechero_manguera", [0.05, 0, 0])), (h) => h.control === "manguera");
     if (que === "sonda") return this.puntoQue(aPantalla(sonda.localToWorld(new THREE.Vector3(0.09, 0, 0))), (h) => h.control === "sonda");
     if (que === "boca") return aPantalla(MQ.puntoBoca().clone());
+    if (que === "canon") return this.puntoQue(aPantalla(MQ.puntoBoca().clone().add(new THREE.Vector3(0, -0.04, 0))), (h) => h.control === "mechero");
+    if (que === "collarin_eje") return aPantalla(partes.mechero_collarin.getWorldPosition(new THREE.Vector3()));   // el centro del giro
+    // la punta de la palanca en el plano de la mesa (sin «:», donde está ahora y sus grados; con «:g», a g grados), como en la separación
+    if (que.startsWith("llave_punta")) {
+      const pal = partes.mechero_llave_palanca, piv = pal.getWorldPosition(new THREE.Vector3()), d = pal.localToWorld(new THREE.Vector3(1, 0, 0)).sub(piv);
+      const g = que.includes(":") ? +que.split(":")[1] * Math.PI / 180 : Math.atan2(d.z, d.x);
+      const q = aPantalla(piv.clone().add(new THREE.Vector3(Math.cos(g) * 0.038, 0.004, Math.sin(g) * 0.038)));
+      return que.includes(":") ? q : { grados: g * 180 / Math.PI, ...q };
+    }
     return null;
   },
   pxPorMm, bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }), vista: () => vistaNormal,
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo, mq: () => MQ,
-  cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM,
+  cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, gesto: () => gesto && { ...gesto, mech: !!gesto.mech }, raspa: () => ({ hecho: RASPA.hecho, vMax: RASPA.vMax, activo: RASPA.activo }), cortadas: () => CAM.cortadas({ evitar: EVITAR }),
 };
 if (CAPTURA && CAPTURA !== "frio") iniciar();

@@ -1,0 +1,30 @@
+# Medición ponytail
+
+## Línea base
+
+Últimas 5 sesiones de Claude Code en este repo (biblioteca-C), sin contar la sesión de la medición.
+Fuente: `npx ccusage@latest session`, corrido el 2026-12-13. Fechas en UTC.
+
+| # | Sesión | Última actividad | Entrada | Salida | Escritura de caché | Lectura de caché | Costo (USD) | Modelos |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| 1 | 4cc72be7 | 2026-12-13 | 430 | 248,715 | 949,674 | 40,831,266 | 30.11 | fable-5-2, opus-5-5 |
+| 2 | 0d163b88 | 2026-12-12 | 4,398 | 1,986,392 | 9,066,918 | 405,102,746 | 194.69 | opus-5-5, fable-5-2, haiku-5-5 |
+| 3 | b9d26fef | 2026-12-11 | 390 | 268,763 | 612,573 | 41,184,228 | 18.51 | opus-5-5 |
+| 4 | cdb36407 | 2026-12-08 | 374 | 311,605 | 799,473 | 37,123,089 | 20.05 | opus-5-5 |
+| 5 | 97455384 | 2026-12-07 | 670 | 857,330 | 3,179,134 | 49,960,249 | 82.20 | fable-5-2, opus-5-5 |
+| | **Total** | | **6,262** | **3,672,805** | **14,607,772** | **574,201,578** | **345.56** | |
+| | **Promedio** | | 1,252 | 734,561 | 2,921,554 | 114,840,316 | 69.11 | |
+
+Nota: «Entrada» es solo la entrada sin caché; casi todo lo que entra al modelo llega como lectura de caché.
+
+## Con Ponytail
+
+Sesión con `/ponytail full` (encargo del 13 dic: gestos en el piloto, kit de toques y «Ver todo», bug del paso 7 del
+mechero). Fuente: `npx ccusage@latest session`, al cierre del reporte (la sesión sigue abierta: puede subir un poco).
+
+| Sesión | Última actividad | Entrada | Salida | Escritura de caché | Lectura de caché | Costo (USD) | Modelos |
+|---|---|---:|---:|---:|---:|---:|---|
+| 61aff1fe | 2026-12-14 | 360 | 114,937 | 326,614 | 41,606,650 | 13.23 | opus-5-5 |
+
+Contra el promedio de la línea base ($69.11, 734,561 de salida): 19 % del costo y 16 % de la salida. No es una
+comparación pareja: cada sesión tuvo otro encargo y otro tamaño.
