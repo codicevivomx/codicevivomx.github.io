@@ -28,3 +28,11 @@ mechero). Fuente: `npx ccusage@latest session`, al cierre del reporte (la sesió
 
 Contra el promedio de la línea base ($69.11, 734,561 de salida): 19 % del costo y 16 % de la salida. No es una
 comparación pareja: cada sesión tuvo otro encargo y otro tamaño.
+
+**Segunda ronda, misma sesión** (encargo del 14 dic: commit y merge de main, sonidos de la sala, lista de realismo). La
+sesión 61aff1fe siguió abierta; el acumulado y lo que sumó esta ronda:
+
+| Sesión | Última actividad | Entrada | Salida | Escritura de caché | Lectura de caché | Costo (USD) | Modelos |
+|---|---|---:|---:|---:|---:|---:|---|
+| 61aff1fe (acumulado) | 2026-12-14 | 500 | 172,091 | 497,269 | 51,871,867 | 17.80 | opus-5-5 |
+| 61aff1fe (solo ronda 2) | 2026-12-14 | 140 | 57,154 | 170,655 | 10,265,217 | 4.57 | opus-5-5 |

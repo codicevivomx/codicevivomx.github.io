@@ -1226,6 +1226,10 @@ suben (`*.mp4` está en `.gitignore`). `captura-separacion.mjs` usa los mismos d
   `continuo: true`; sin grabación continua el kit sintetiza el roce (cambia el «tic» de antes por un roce suave).
   `mechero/sonidos.js` ya no lo usa nadie (no lo borré). Quedan con genérico: el clic de la llave en su tope, la tarjeta
   «Prepárate» y la llegada de piseta, probeta y vasos (no son objetos de la sala). No entran al catálogo (es de A).
+- **Arreglo (salió al traer main):** la palanca del gas se quedaba en 1–12° al cerrarla (casi cerrada apunta a la cámara:
+  40° mueven la punta 5 px, menos que la zona muerta) y la flama seguía viva. Ahora cae en su tope a menos de 3°; la
+  prueba barre de más sin salir del lienzo y deja de medir la cámara cuando «enfriar» acaba solo. Mechero 80/80 +
+  Guíame 28/28, balanza 115/115, termómetro 96/96, separación solo arranque 7/7 (no corrí su Guíame).
 
 ### Realismo: pasos del Guíame que hoy son un toque y en la realidad son un movimiento (SOLO LISTA, sin programar)
 Reglas: acción real, no toque · revisar es buscar · el objeto reacciona · nada de usos extra en esta ronda.
