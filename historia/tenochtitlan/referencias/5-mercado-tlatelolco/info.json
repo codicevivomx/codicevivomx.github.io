@@ -1,20 +1,20 @@
 {
  "vista": "Mercado de Tlatelolco",
  "pos": [
-  -898.3,
-  1739,
+  -921.7,
+  1830.7,
   2.8
  ],
  "mira": [
-  -648.3,
-  1799,
+  -647.8,
+  1803.8,
   21
  ],
  "lente_mm": 28,
  "profundidad": {
   "rango_m": [
-   5.52,
-   5328.0
+   5.36,
+   293.25
   ],
   "medida": "distancia sobre el eje de la cámara (Z de vista)",
   "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",

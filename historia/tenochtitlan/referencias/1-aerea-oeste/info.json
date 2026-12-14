@@ -1,9 +1,9 @@
 {
  "vista": "Aérea desde el oeste",
  "pos": [
-  -4500,
+  -3064.8,
   180,
-  600
+  250
  ],
  "mira": [
   -370,
@@ -13,8 +13,8 @@
  "lente_mm": 16,
  "profundidad": {
   "rango_m": [
-   777.0,
-   15928.0
+   346.25,
+   14608.0
   ],
   "medida": "distancia sobre el eje de la cámara (Z de vista)",
   "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",
