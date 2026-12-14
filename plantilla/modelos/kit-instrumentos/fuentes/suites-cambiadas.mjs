@@ -20,7 +20,7 @@ const SUITES = {
   ph: M("tiras-ph", "captura-ph.mjs"), vacunas: M("vacunas", "captura-vacunas.mjs"),
 };
 const MODELO = { microscopio: "microscopio-demo", "tiras-ph": "ph" };       // carpeta de modelos/ → pieza, cuando no se llaman igual
-const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs")];
+const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs"), K("probar-agarre.mjs")];
 
 const args = process.argv.slice(2), todas = args.includes("--todas"), correr = args.includes("--correr");
 const base = args[args.indexOf("--base") + 1];

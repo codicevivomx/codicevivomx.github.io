@@ -458,6 +458,10 @@ y cómoda en un cel de 360 px.** Todo lo de esta sección salió del cel de Gato
   clic derecho o Shift + arrastrar para desplazar, pellizco hacia el punto entre los dedos; el punto que se mira no sale
   de la caja de la pieza. La página no toca `zoomToCursor`, `enablePan` ni la proyección (`docs/arquitectura.md`,
   `npm run revisar:duenos`). Prueba: `probar-navegacion.mjs`.
+- **Agarrar cosas chicas con el dedo (14 dic, la pone el kit en todas las piezas):** si el dedo baja a 20 px o menos
+  de algo que se agarra (lo que no es `libre(ev)`, fuera de «Conocer»), la página recibe el gesto corrido hasta la pieza
+  y la cámara no se mueve. Doble toque sobre algo que se agarra lo selecciona (contorno azul): el siguiente arrastre, empiece
+  donde empiece, lo mueve; otro doble toque o un toque fuera lo suelta. Solo con el dedo. Prueba: `probar-agarre.mjs`.
 
 ### 17.5 Portada sin estorbos (`kit/arranque.js`, `kit/demo.css`)
 

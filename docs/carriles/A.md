@@ -18,6 +18,17 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien escribe solo en su archivo).
 
+- **A C · agarrar cosas chicas en cel (14 dic, encargo de Gato):** el kit ya desvía hasta la pieza el dedo que baja a
+  20 px o menos de algo que se agarra y tiene selección con doble toque (`kit/camara.js`, prueba `probar-agarre.mjs`).
+  Por encargo de Gato toqué `mechero/mechero.js` en una línea: la vista «flama» (paso 8) ahora es
+  `CAM.verTodo` de la flama amarilla y el alambre con evitar de los chips; a 360 px el alambre quedaba bajo las vistas y
+  los chips, donde el dedo no llega. Suite del mechero corrida (ver notas). Revisen las suyas cuando les toque.
+- **A C · la separación arranca en 6.5 s (14 dic, medir-arranque, mediana de 3):** fuera del tope de 5 s; es pieza del
+  piloto. Pesa 766 KB en 21 pedidos (GLB 377 KB, arriba de los 300 KB por instrumento).
+- **A B · piloto (14 dic, Gato):** el piloto es microscopio, estereoscópico, mechero, balanza y separación. Corregí
+  `docs/piloto.md` por encargo de Gato; `piloto/piloto.json` todavía trae termómetro y probeta y le faltan la prueba y
+  la hoja de registro de `mechero` y `separacion-de-mezclas`.
+
 - **A C · pulido en celular (11 dic; receta en `docs/estandar-instrumentos.md` §17):** Gato probó todo en su cel.
   Lo que ya quedó solo, sin tocar sus páginas (entra con `kit/guiame.js`, `kit/resaltado.js` y `kit/arranque.js`):
   un panel a la vez, avisos que no tapan la barra de estado, etiquetas de `#rotulos` que no se enciman (pH, prensa)
@@ -184,6 +195,26 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
   de la mitad del lienzo porque el encuadre se apagaba. Ya no se apaga (cuenta de un lado); la regla puede relajarse.
 - **A C · sigue pendiente** lo anotado el 9 dic en `docs/carriles/C.md` («Pendientes anotados por A»), incluida la
   falla «alejar tiene tope» de la balanza en `probar-camara.mjs`.
+
+## Notas para retomar — A (agarrar cosas chicas en cel y piloto corregido; 14 dic)
+
+- **Causa:** un dedo que caía a unos px del cerillo o del alambre no tocaba su malla; la página lo tomaba como «libre» y
+  el arrastre giraba la cámara. En el paso 8, además, la vista «flama» dejaba el alambre bajo las vistas y los chips a
+  360 px (el dedo ni llegaba al lienzo).
+- **Arreglo en el kit** (`kit/camara.js`, fase de captura de la ventana, solo dedo y solo eventos de verdad): a 20 px o
+  menos de algo no libre (fuera de «Conocer», que lee `#b-conocer`) se reenvía el gesto corrido hasta la pieza, con la
+  hora del dedo (raspar mide velocidad). Doble toque selecciona (contorno azul); con selección, el dedo que baja en otro
+  lado espera: si arrastra, el gesto se corre hasta el punto seleccionado; si solo toca, suelta. Segundo dedo: es de la
+  cámara (si el primero esperaba, se le entrega a OrbitControls donde está).
+- **Prueba** `probar-agarre.mjs` (mechero 360 × 640, DPR 3, arrastres a 15 px): 15 de 15; con el armado viejo fallaban
+  raspar, cerillo a la boca, alambre y selección. Entró a las suites del kit en `suites-cambiadas.mjs`.
+- **Pellizco:** el desvío rompió el pellizco de la separación (el primer dedo caía cerca de la balanza y la pieza lo
+  agarraba; `probar-navegacion` 31 → 31 %). Si el segundo dedo llega antes de que el primero arrastre, el kit le manda
+  `pointercancel` a la pieza y le da el primer dedo a la cámara donde está: 31 → 121 %.
+- **Suites:** probar-agarre 15/15, probar-navegacion 13/13, probar-kit 176/176, probar-camara bien, mechero 74/74.
+- **medir-arranque (mediana de 3, 3G simulada):** mechero bien (3.9 s; ligera 54 cps, 47 llamadas). **Separación fuera:**
+  arranque 6.5 s en las tres calidades (tope 5 s; ligera 37 cps, 174 llamadas, 106 k triángulos, 766 KB, 21 pedidos).
+  Pedido a C abajo de «Pedidos».
 
 ## Notas para retomar — A (cola de la noche: cámara, pendientes de la ronda 2 y un dueño por sistema; 14 dic)
 

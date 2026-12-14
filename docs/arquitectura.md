@@ -26,6 +26,10 @@ del mechero hacía zoom y lo deshacía sin parar porque «Ver todo» de la pieza
   sobre un objeto lo encuadra (sobre un lugar libre, vista completa); clic derecho o Shift + arrastrar desplazan la vista;
   en el cel el pellizco acerca hacia el punto entre los dedos (dos dedos no desplazan). El punto que se mira nunca sale de
   la caja de toda la pieza (con 10 % de holgura). Prueba: `probar-navegacion.mjs`.
+- **Agarrar con el dedo (14 dic):** el dedo que baja a 20 px o menos de algo que se agarra le llega a la página corrido
+  hasta la pieza (y todo el gesto con la misma corrida); doble toque selecciona, y con algo seleccionado el arrastre que
+  empieza donde sea lo mueve. Lo hace el kit en la fase de captura de la ventana; la página solo da `libre(ev)` y lee los
+  eventos como siempre. Prueba: `probar-agarre.mjs`.
 - **Viaje del kit:** `CAM.ir({ p, t }, ms)` mueve la cámara con salida suave; lo corta cualquier gesto. Hoy lo usa el doble
   clic; el siguiente paso es que el `viajar()` de cada pieza sea este (un solo viaje en todo el taller).
 
