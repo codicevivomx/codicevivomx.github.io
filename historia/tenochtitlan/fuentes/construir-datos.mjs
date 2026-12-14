@@ -13,11 +13,17 @@ const r1 = (v) => Math.round(v * 10) / 10;
 const sum = (a, b) => [r1(a[0] + b[0]), r1(a[1] + b[1])];
 const mid = (a, b) => [r1((a[0] + b[0]) / 2), r1((a[1] + b[1]) / 2)];
 const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const rotP = (p, deg) => { const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; };
+const rectPol = (c, lx, ly, deg) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const q = rotP([a * lx / 2, b * ly / 2], deg); return [r1(c[0] + q[0]), r1(c[1] + q[1])]; });
+// recorta un polígono y deja lo que cumple a·x + b·y <= c
+function recorta(pol, a, b, c) { const out = []; for (let i = 0; i < pol.length; i++) { const p = pol[i], q = pol[(i + 1) % pol.length], fp = a * p[0] + b * p[1] - c, fq = a * q[0] + b * q[1] - c; if (fp <= 0) out.push(p); if (fp * fq < 0) { const t = fp / (fp - fq); out.push([r1(p[0] + t * (q[0] - p[0])), r1(p[1] + t * (q[1] - p[1]))]); } } return out; }
+// agranda un polígono convexo «m» metros (cada vértice se aleja del centro)
+const crece = (pol, m) => { const cx = pol.reduce((s, p) => s + p[0], 0) / pol.length, cy = pol.reduce((s, p) => s + p[1], 0) / pol.length; return pol.map(([x, y]) => { const d = Math.hypot(x - cx, y - cy); return [r1(x + (x - cx) / d * m), r1(y + (y - cy) / d * m)]; }); };
 const largo = (l) => l.slice(1).reduce((s, p, i) => s + dist(l[i], p), 0);
 
 // ---------- Fuentes (se citan por clave)
 const FUENTES = {
-  LL2020: { autor: "Leonardo López Luján", obra: "«The Templo Mayor of Tenochtitlan», en D. Kurella, M. Berger e I. de Castro (eds.), The Aztecs, Linden-Museum Stuttgart / INAH", anio: "verificar (catálogo de la exposición «Azteken», 2019-2020)", paginas: "203-209", url: "https://www.mesoweb.com/es/articulos/sub/Templo_Mayor.pdf", tipo: "Proyecto Templo Mayor" },
+  LL2019: { autor: "Leonardo López Luján", obra: "«The Templo Mayor of Tenochtitlan», en D. Kurella, M. Berger e I. de Castro (eds.), The Aztecs, Linden-Museum Stuttgart / INAH", anio: 2019, anio_evidencia: "créditos del PDF: Hirmer, ISBN 978-3-7774-3378-3; exposición en Stuttgart del 12 oct 2019 al 3 may 2020; Open Library: publicado en 2019", paginas: "203-223", url: "https://www.mesoweb.com/es/articulos/sub/Templo_Mayor.pdf", tipo: "Proyecto Templo Mayor" },
   BR2018: { autor: "Raúl Barrera Rodríguez", obra: "«Templo Mayor. Vestigios prehispánicos», Arqueología Mexicana, edición especial 79", anio: 2018, paginas: "32-35", url: "https://arqueologiamexicana.mx/mexico-antiguo/templo-mayor-vestigios-prehispanicos", tipo: "Arqueología Mexicana" },
   SP2000: { autor: "Ivan Šprajc", obra: "«Astronomical alignments at the Templo Mayor of Tenochtitlan, Mexico», Archaeoastronomy 25 (supl. de Journal for the History of Astronomy 31)", anio: 2000, paginas: "S11-S40 (tabla 1, p. S12; p. S16)", url: "https://iaps.zrc-sazu.si/sites/default/files/Sprajc_AlignmentsTemploMayor.pdf", tipo: "revisada por pares" },
   BR2025: { autor: "Raúl Barrera Rodríguez (Programa de Arqueología Urbana, INAH)", obra: "«El recinto sagrado de Tenochtitlan», Km Cero 196, Autoridad del Centro Histórico", anio: 2025, paginas: "9-10", url: "https://centrohistorico.cdmx.gob.mx/storage/app/media/Km%20cero/KmCero196_Mayo2025.pdf", tipo: "INAH (autor)" },
@@ -33,6 +39,22 @@ const FUENTES = {
   AM184: { autor: "Raúl Barrera Rodríguez", obra: "«Arqueología de las chinampas de Ateponazco», Arqueología Mexicana 184", anio: 2024, paginas: "46-55", url: "https://arqueologiamexicana.mx/mexico-antiguo/arqueologia-de-las-chinampas-de-ateponazco", tipo: "Arqueología Mexicana" },
   INAH_CHIN: { autor: "INAH, Dirección de Medios de Comunicación", obra: "«Exploran chinampas y canales de un barrio de la antigua México-Tenochtitlan», en Arqueología Mexicana (sitio)", anio: "sin fecha en la página", paginas: "-", url: "https://arqueologiamexicana.mx/mexico-antiguo/exploran-chinampas-y-canales-de-un-barrio-de-la-antigua-mexico-tenochtitlan", tipo: "INAH" },
   RR1992: { autor: "Teresa Rojas Rabiela", obra: "«Las obras públicas», Revista de la Universidad de México", anio: 1992, paginas: "artículo (octubre de 1992)", url: "https://www.revistadelauniversidad.mx/downloads/962bf6d3-5a7a-409b-bdfe-11eac977ff8d/rum-OCT.1992-art%c3%adculos-las-obras-publicas.pdf", tipo: "académica" },
+  LL1993: { autor: "Leonardo López Luján", obra: "Las ofrendas del Templo Mayor de Tenochtitlan, INAH", anio: 1993, paginas: "71-72", url: "https://www.mesoweb.com/es/articulos/sub/Ofrendas.pdf", tipo: "Proyecto Templo Mayor" },
+  LLA2011: { autor: "Leonardo López Luján y Alfredo López Austin", obra: "«El coatepantli de Tenochtitlan», Arqueología Mexicana 111", anio: 2011, paginas: "64-71", url: "https://www.mesoweb.com/es/articulos/sub/AM111.pdf", tipo: "Arqueología Mexicana (Proyecto Templo Mayor)" },
+  MZ1989: { autor: "Marcos Mazari, Raúl J. Marsal y Jesús Alberro", obra: "«Los asentamientos del Templo Mayor analizados por la mecánica de suelos», Estudios de Cultura Náhuatl 19", anio: 1989, paginas: "145-182 (p. 165, 181)", url: "https://nahuatl.historicas.unam.mx/index.php/ecn/article/view/78324", tipo: "revisada por pares (modelo de ingeniería, no medida)" },
+  VG1990: { autor: "Ana Rita Valero de García Lascurain", obra: "«Los indios en Tenochtitlan, la ciudad imperial mexica», Anuario de Estudios Americanos 47", anio: 1990, paginas: "p. 48 del PDF (cita a Calnek 1974)", url: "https://estudiosamericanos.revistas.csic.es/index.php/estudiosamericanos/article/download/778/773/774", tipo: "revisada por pares" },
+  SL1992: { autor: "Sonia Lombardo de Ruiz", obra: "«La arquitectura: intento de reconstrucción de una imagen», Revista de la Universidad de México", anio: 1992, paginas: "27 (octubre de 1992)", url: "https://www.revistadelauniversidad.mx", tipo: "académica" },
+  SM1999: { autor: "Michael E. Smith, Cynthia Heath-Smith y Lisa Montiel", obra: "«Excavations of Aztec Urban Houses at Yautepec, Mexico», Latin American Antiquity 10 (2)", anio: 1999, paginas: "147-148", url: "https://www.latinamericanstudies.org/aztecs/aztec-houses.pdf", tipo: "revisada por pares" },
+  HC1520: { autor: "Hernán Cortés", obra: "Segunda Carta de Relación (1520), ed. México 1870", anio: 1520, paginas: "143-147", url: "https://es.wikisource.org/wiki/P%C3%A1gina:13_Cartas_del_Famoso_Conquistador_Hern%C3%A1n_Cort%C3%A9s.pdf/154", tipo: "crónica (descripción, no medida)" },
+  INAH_170: { autor: "INAH", obra: "Boletín 170 (25 de marzo de 2024): canales en el borde norte de Tlatelolco", anio: 2024, paginas: "-", url: "https://www.inah.gob.mx/boletines", tipo: "INAH" },
+  INAH_243: { autor: "INAH", obra: "Boletín 243 (2 de mayo de 2024): unidad doméstica junto a un canal en Chapultepec", anio: 2024, paginas: "-", url: "https://www.inah.gob.mx/boletines", tipo: "INAH" },
+  INAH_360: { autor: "Salvador Guilliem Arroyo (INAH)", obra: "Boletín 360 (11 de junio de 2023): recinto ceremonial de Tlatelolco", anio: 2023, paginas: "-", url: "https://www.inah.gob.mx/boletines", tipo: "INAH" },
+  AM93: { autor: "Raúl Barrera Rodríguez y Gabino López Arenas", obra: "«Hallazgos en el recinto ceremonial de Tenochtitlan», Arqueología Mexicana 93", anio: 2008, paginas: "18-25", url: "https://arqueologiamexicana.mx/mexico-antiguo/hallazgos-en-el-recinto-ceremonial-de-tenochtitlan", tipo: "Arqueología Mexicana" },
+  CA2000: { autor: "Luis Barba, Agustín Ortiz, Karl F. Link, Luis Lazos y Leonardo López Luján", obra: "«Estudio geofísico y químico de la Casa de las Águilas», en La Casa de las Águilas: reconstrucción de un pasado, Museo del Templo Mayor / INAH", anio: 2000, paginas: "p. 63 del PDF", url: "https://www.mesoweb.com/es/articulos/sub/Aguilas.pdf", tipo: "Proyecto Templo Mayor" },
+  INAH_JP: { autor: "Raúl Barrera Rodríguez (PAU-INAH)", obra: "«Juego de pelota», INAH Lugares", anio: "sin fecha en la página", paginas: "-", url: "https://lugares.inah.gob.mx/es/node/5909", tipo: "INAH" },
+  INAH_470: { autor: "INAH", obra: "Boletín 470 (2022): juego de pelota del recinto", anio: 2022, paginas: "-", url: "https://www.inah.gob.mx/boletines", tipo: "INAH" },
+  HP2016: { autor: "Elsa Hernández Pons", obra: "«Si las paredes hablaran…», Boletín de Monumentos Históricos, 3a época, 37", anio: 2016, paginas: "152-161 (pie de la fig. 2)", url: "https://revistas.inah.gob.mx/index.php/boletinmonumentos", tipo: "INAH (revista)" },
+  LL2017: { autor: "Leonardo López Luján", obra: "Al pie del Templo Mayor de Tenochtitlan, t. I (capítulo del autor)", anio: 2017, paginas: "p. 43 aprox.", url: "https://www.mesoweb.com/es/articulos/sub/Al_pie_del_Templo_Mayor.pdf", tipo: "Proyecto Templo Mayor" },
   OSM: { autor: "Colaboradores de OpenStreetMap (ODbL)", obra: "Calles, edificios y lugares de hoy, para ubicar lo que las fuentes describen con calles (fuentes/geo.mjs)", anio: "consulta 14 dic 2026", paginas: "-", url: "https://www.openstreetmap.org", tipo: "geometría de hoy (no es fuente histórica)" },
 };
 const f = (clave, dato) => ({ clave, dato });
@@ -106,7 +128,7 @@ const puerta = { sur: mid(rec[0], rec[1]), oriente: mid(rec[1], rec[2]), norte: 
 
 // Templo Mayor, etapa VII y etapas anteriores (parte 4)
 const ROT_TM = -(95 + 36 / 60 - 90); // azimut del eje E-O de las etapas tardías: 95°36' → el eje +X gira 5.6° hacia el sur
-const fTM = [f("LL2020", "p. 204-205: a la llegada de los europeos medía «exactamente 78 metros en su base de norte a sur y 83.6 metros de este a oeste», con unos 45 m de altura; plataforma cuadrangular, pirámide de cuatro cuerpos superpuestos y dos capillas: al sur Huitzilopochtli, al norte Tláloc; doble escalinata en la fachada poniente"), f("SP2000", "tabla 1 (p. S12) y p. S16: azimut este-oeste de las etapas tardías 95°36' ± 30'; norte-sur 6°40' ± 30'"), f("BR2018", "otra medida de la última ampliación: 84 m norte-sur, 77 m este-oeste, unos 45 m de alto (no se usa: ver dudas)")];
+const fTM = [f("LL2019", "p. 206: a la llegada de los europeos medía «exactamente 78 metros en su base de norte a sur y 83.6 metros de este a oeste», con unos 45 m de altura; plataforma cuadrangular, pirámide de cuatro cuerpos superpuestos y dos capillas: al sur Huitzilopochtli, al norte Tláloc; doble escalinata en la fachada poniente"), f("SP2000", "tabla 1 (p. S12) y p. S16: azimut este-oeste de las etapas tardías 95°36' ± 30'; norte-sur 6°40' ± 30'"), f("BR2018", "otra medida de la última ampliación: 84 m norte-sur, 77 m este-oeste, unos 45 m de alto (no se usa: ver dudas)")];
 el({ id: "templo_mayor", nombre: "Templo Mayor, etapa VII (1502-1520)", tipo: "templo", forma: "pirámide escalonada", etapa: "VII",
   medidas: { base_ex: 83.6, base_ny: 78, alto: 45, cuerpos: 4, retroceso_por_cuerpo: 0.07, z: SOBRE_LAGO + 0.3,
     escalinata: { ancho_total: 34, salida: 14, separacion: 2, lado: "poniente" },
@@ -115,15 +137,37 @@ el({ id: "templo_mayor", nombre: "Templo Mayor, etapa VII (1502-1520)", tipo: "t
   medidas_sin_fuente: ["retroceso de cada cuerpo (7 % del lado)", "escalinata: ancho, salida y separación (va en gris)", "capillas: medidas (van en gris)", "altura de la plataforma"],
   nota: "Origen del sistema (0,0,0) en su centro por definición del encargo. OSM pone el centro de la zona arqueológica ~25 m al suroeste: ver dudas." });
 const ETAPAS = [["I", "1325-1375"], ["II", "1375-1427"], ["III", "1427-1440"], ["IVa", "1440-1469"], ["IVb", "1469-1481"], ["V", "1481-1486"], ["VI", "1486-1502"]];
+// Plataforma de la etapa IVb (LLA2011): frente poniente 59.83 m (N-S) × 8.6 m × 1.10 m; pasillos norte 60.90 × 2.44, sur 60.77 × 2.38, oriente 62.10 × 1.78 m.
+const IVB = { frente: 59.83, ancho_poniente: 8.6, alto: 1.1, norte: [60.90, 2.44], sur: [60.77, 2.38], oriente: [62.10, 1.78] };
+// lo que queda para la pirámide IVb dentro de esos pasillos (deducido, no medido)
+const ivbEx = r1(IVB.norte[0] - IVB.ancho_poniente - IVB.oriente[1]), ivbNy = r1(IVB.frente - IVB.norte[1] - IVB.sur[1]);
 ETAPAS.forEach(([n, fechas], i) => {
   const k = 0.22 + i * 0.11; // esquema: cada etapa cubre a la anterior; no es medida
-  el({ id: "templo_mayor_etapa_" + n, nombre: `Templo Mayor, etapa ${n} (${fechas})`, tipo: "templo", forma: "pirámide escalonada", etapa: n,
-    medidas: { base_ex: r1(83.6 * k), base_ny: r1(78 * k), alto: r1(45 * Math.min(1, k + 0.08)), cuerpos: 4, retroceso_por_cuerpo: 0.07, z: SOBRE_LAGO + 0.3, escala_esquema: r1(k * 100) / 100 },
-    posicion: [0, 0, SOBRE_LAGO + 0.3], orientacion_grados: r1(ROT_TM * 10) / 10, certeza: "baja",
-    fuente: [f("LL2020", `figura 1: fases de construcción del Templo Mayor, fase ${n}, ${fechas}`)], sin_fuente: true,
-    medidas_sin_fuente: ["todas las medidas (esquema: cada etapa dentro de la siguiente)"],
-    nota: "Fechas con fuente; medidas sin fuente abierta: va en gris, marcada «esquema»." });
+  const base = { id: "templo_mayor_etapa_" + n, nombre: `Templo Mayor, etapa ${n} (${fechas})`, tipo: "templo", forma: "pirámide escalonada", etapa: n,
+    posicion: [0, 0, SOBRE_LAGO + 0.3], orientacion_grados: r1(ROT_TM * 10) / 10 };
+  const fFecha = f("LL2019", `figura 1: fases de construcción del Templo Mayor, fase ${n}, ${fechas}`);
+  if (n === "VI") {
+    el({ ...base, medidas: { base_ex: 83.6 - 0.4, base_ny: 78 - 0.4, alto: 36, cuerpos: 4, retroceso_por_cuerpo: 0.07, z: SOBRE_LAGO + 0.3 }, certeza: "media",
+      fuente: [fFecha, f("LL1993", "p. 72: en la etapa VI el templo «alcanza su máxima expansión hacia sus costados»; la VII «se asienta encima de la plataforma de la Etapa VI, aumentando sus dimensiones únicamente hacia arriba» (misma planta que la VII)"), f("LL2019", "p. 206: planta de la última etapa, 78 × 83.6 m"), f("MZ1989", "p. 165 y 181: «se supone que en la sexta etapa se alcanzó una altura de 36 m» (modelo de mecánica de suelos)")],
+      medidas_sin_fuente: ["0.4 m menos por lado que la VII, solo para que sus caras no se encimen en el render", "alto (36 m): supuesto de un modelo de ingeniería, no medida; ese estudio cuenta seis etapas", "cuerpos y retroceso (los de la VII)"] });
+  } else if (n === "IVb") {
+    el({ ...base, medidas: { base_ex: ivbEx, base_ny: ivbNy, alto: r1(45 * Math.min(1, k + 0.08)), cuerpos: 4, retroceso_por_cuerpo: 0.07, z: SOBRE_LAGO + 0.3 + IVB.alto }, certeza: "baja", sin_fuente: true,
+      fuente: [fFecha, f("LLA2011", "p. 66-67: la pirámide IVb se levanta sobre su plataforma, con pasillos norte (60.90 × 2.44 m), sur (60.77 × 2.38 m) y oriente (62.10 × 1.78 m) y un frente poniente de 59.83 × 8.6 m")],
+      medidas_sin_fuente: [`base (${ivbEx} × ${ivbNy} m): deducida, lo que queda dentro de los pasillos de la plataforma`, "alto, cuerpos y retroceso (esquema)"],
+      nota: "Base deducida de la plataforma medida; alto sin fuente: va en gris." });
+  } else {
+    el({ ...base, medidas: { base_ex: r1(83.6 * k), base_ny: r1(78 * k), alto: r1(45 * Math.min(1, k + 0.08)), cuerpos: 4, retroceso_por_cuerpo: 0.07, z: SOBRE_LAGO + 0.3, escala_esquema: r1(k * 100) / 100 }, certeza: "baja",
+      fuente: [fFecha, f("LL1993", "p. 71-72: de esta etapa solo se ven partes (escalones, cuerpos), sin medidas publicadas")], sin_fuente: true,
+      medidas_sin_fuente: ["todas las medidas (esquema: cada etapa dentro de la siguiente)"],
+      nota: "Fechas con fuente; medidas sin fuente abierta: va en gris, marcada «esquema»." });
+  }
 });
+el({ id: "templo_mayor_plataforma_IVb", nombre: "Templo Mayor, plataforma de la etapa IVb (1469-1481)", tipo: "plataforma", forma: "plataforma con pasillos", etapa: "IVb",
+  medidas: { frente_poniente: [IVB.frente, IVB.ancho_poniente], norte: IVB.norte, sur: IVB.sur, oriente: IVB.oriente, alto: IVB.alto, escalinata_largo: 33.87, z: SOBRE_LAGO + 0.3 },
+  posicion: [0, 0, SOBRE_LAGO + 0.3], orientacion_grados: r1(ROT_TM * 10) / 10, certeza: "alta",
+  fuente: [f("LLA2011", "p. 66-67: «Tiene 59.83 m de longitud, 8.6 m de ancho y 1.10 m de altura, además de una escalinata de 33.87 m de largo y de sólo cuatro peldaños»; pasillos norte (60.90 x 2.44 m x 52 cm), sur (60.77 x 2.38 m x 70 cm) y este (62.10 x 1.78 m x 52 cm)")],
+  medidas_sin_fuente: ["un solo alto (1.10 m) para los cuatro lados (los pasillos miden 0.52-0.70 m)", "las cuatro piezas se ajustan en una caja (los largos no cierran exacto)"],
+  nota: "Queda dentro de las etapas V a VII: solo se ve en el corte." });
 
 // Templo de Ehécatl, juego de pelota, tzompantli
 el({ id: "templo_ehecatl", nombre: "Templo de Ehécatl-Quetzalcóatl", tipo: "templo", forma: "plataforma con adosamiento circular",
@@ -133,25 +177,36 @@ el({ id: "templo_ehecatl", nombre: "Templo de Ehécatl-Quetzalcóatl", tipo: "te
   medidas_sin_fuente: ["fondo este-oeste («Its west-east dimensions are unknown»)", "alto", "que el círculo vaya atrás (al poniente)", "orientación (se usó la del Templo Mayor)"] });
 el({ id: "juego_pelota", nombre: "Juego de pelota (teotlachco)", tipo: "plataforma", forma: "cancha en I",
   medidas: { largo_ex: 50, ancho_ny: 34, ancho_callejon: 10, largo_cabezal: 8, alto_muros: 3, z: SOBRE_LAGO + 0.3 },
-  posicion: [...sum(P("lugar_guatemala_16"), [-15, -40]), SOBRE_LAGO + 0.3], orientacion_grados: r1(ROT_TM * 10) / 10, certeza: "baja",
-  fuente: [f("INAH_267", "«llegó a tener aproximadamente 50 metros de longitud, con una orientación de este a oeste, un ancho de 34 metros»; «un patio alargado y dos patios cabezales que formaban una I»; en la calle República de Guatemala")],
-  sin_fuente: true, medidas_sin_fuente: ["posición exacta (la fuente solo da la calle)", "ancho del callejón y largo de los cabezales", "alto de los muros"],
-  nota: "Medidas generales con fuente; su lugar no: va en gris." });
+  posicion: [...sum(P("lugar_guatemala_16"), rotP([0, -(34 / 2 + 6.45 + 34 / 2)], ROT_TM).map(r1)), SOBRE_LAGO + 0.3], orientacion_grados: r1(ROT_TM * 10) / 10, certeza: "media",
+  fuente: [f("INAH_JP", "«La penúltima etapa, ubicada a 6.45 m. al sur del templo de Ehécatl»; lo hallado es su costado norte, en Guatemala 16, «plataforma orientada de este a oeste»"), f("INAH_470", "«vinculado en un eje que coincide con el adoratorio» de Huitzilopochtli (no se usa: ver dudas)"), f("INAH_267", "«llegó a tener aproximadamente 50 metros de longitud, con una orientación de este a oeste, un ancho de 34 metros»; «un patio alargado y dos patios cabezales que formaban una I»; en la calle República de Guatemala")],
+  medidas_sin_fuente: ["lugar este-oeste (centrado con el templo de Ehécatl)", "ancho del callejón y largo de los cabezales", "alto de los muros"],
+  nota: "Su costado norte a 6.45 m al sur del templo de Ehécatl (INAH Lugares)." });
 el({ id: "tzompantli", nombre: "Huei Tzompantli", tipo: "plataforma", forma: "caja",
   medidas: { largo_ny: 38, ancho_ex: 13, alto: 0.7, z: SOBRE_LAGO + 0.3 },
   posicion: [...P("lugar_guatemala_24"), SOBRE_LAGO + 0.3], orientacion_grados: r1(ROT_TM * 10) / 10, certeza: "media",
   fuente: [f("INAH_TZ", "«between 36 and 40 m long and 12 or 14 m wide»; «a low platform with a north-south orientation, approximately 70 cm high»; en República de Guatemala 24"), f("OSM", "dirección Guatemala 24 (entre 22 y 26)")],
   medidas_sin_fuente: ["se tomó el punto medio (38 × 13 m)", "la torre de cráneos encima (no se modela)"] });
 
+el({ id: "calmecac", nombre: "Calmécac (probable)", tipo: "plataforma", forma: "caja",
+  medidas: { largo_ex: 34, ancho_ny: 21, alto: 1.2, z: SOBRE_LAGO + 0.3, fachada: "sur" },
+  posicion: [...sum(P("lugar_cce_esquina_no"), rotP([17, -10.5], ROT_TM).map(r1)), SOBRE_LAGO + 0.3], orientacion_grados: r1(ROT_TM * 10) / 10, certeza: "baja",
+  fuente: [f("AM93", "p. 18-25: bajo el Centro Cultural de España (Guatemala 18 / Donceles 97), «hacia la esquina noroeste del cuadrángulo»; superficie excavada «de 34 por 21 m»; cuartos de «dos y medio por tres metros» sobre «una plataforma con escalinata en su fachada principal, que daba al sur»"), f("OSM", "predio del Centro Cultural de España (Nominatim)")],
+  sin_fuente: true, medidas_sin_fuente: ["tamaño: se usó el área excavada (34 × 21 m), no es el edificio", "alto (1.2 m)"], nota: "Lugar con fuente; tamaño del edificio no: va en gris." });
+el({ id: "casa_aguilas", nombre: "Casa de las Águilas", tipo: "plataforma", forma: "planta en L",
+  medidas: { largo_ex: 52, ancho_ny: 32, ala: 12, alto: 2, z: SOBRE_LAGO + 0.3, alas: "norte (a lo largo, E-O) y oriente (N-S)" },
+  posicion: [...rotP([0, 39 + 8 + 16], ROT_TM).map(r1), SOBRE_LAGO + 0.3], orientacion_grados: r1(ROT_TM * 10) / 10, certeza: "media",
+  fuente: [f("CA2000", "p. 63: «tiene una planta en forma de L, y mide 52 m de este a oeste y unos 32 m de norte a sur. Cuenta con dos escalinatas de acceso en su extremo occidental, una orientada al sur y la otra al oeste»; «a unos cuantos metros al norte del Templo Mayor»; la última plataforma tiene «forma de letra L recostada»")],
+  medidas_sin_fuente: ["ancho de cada ala (12 m)", "alto (2 m)", "distancia al Templo Mayor (8 m) y lugar este-oeste (centrada con él)"] });
+
 // Palacios
 const pn = geo.contornos.palacio_nacional, scjn = geo.contornos.suprema_corte;
 const caja = (pts) => { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]); return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)], [Math.min(...xs), Math.max(...ys)]].map((p) => p.map(r1)); };
 el({ id: "palacio_moctezuma", nombre: "Casas Nuevas de Moctezuma (palacio)", tipo: "plataforma", forma: "polígono",
-  medidas: { poligono: caja([...pn, ...scjn]), alto: 6, z: SOBRE_LAGO }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja",
-  fuente: [f("INAH_PN", "el área que hoy ocupa el Palacio Nacional, «extending to the current building of the Supreme Court of Justice of the Nation, was home to the New Houses of the tlatoani Moctezuma Xocoyotzin»"), f("OSM", "contornos de hoy del Palacio Nacional y de la Suprema Corte")],
-  sin_fuente: true, medidas_sin_fuente: ["forma (caja que abarca los dos edificios de hoy)", "alto"], nota: "Lugar con fuente; forma y alto no: va en gris." });
+  medidas: { poligono: caja([...pn, ...scjn]), alto: 0.3, z: SOBRE_LAGO }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "media",
+  fuente: [f("HP2016", "pie de la fig. 2: perímetro de las Casas Nuevas: al norte Moneda, al sur Corregidora, al oriente Correo Mayor, al poniente la Plaza de la Constitución; «la extensión original era hasta la actual calle de Venustiano Carranza»"), f("INAH_PN", "el área que hoy ocupa el Palacio Nacional, «extending to the current building of the Supreme Court of Justice of the Nation, was home to the New Houses of the tlatoani Moctezuma Xocoyotzin»"), f("OSM", "contornos de hoy del Palacio Nacional y de la Suprema Corte")],
+  medidas_sin_fuente: ["forma (caja que abarca los dos edificios de hoy, que ocupan esas manzanas)", "alto de la plataforma (0.3 m)"], nota: "Plataforma con lugar y límites con fuente; sus patios y crujías van aparte, en gris." });
 el({ id: "palacio_axayacatl", nombre: "Casas viejas de Axayácatl (palacio)", tipo: "plataforma", forma: "polígono",
-  medidas: { poligono: geo.contornos.monte_de_piedad, alto: 6, z: SOBRE_LAGO }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja",
+  medidas: { poligono: geo.contornos.monte_de_piedad, alto: 0.3, z: SOBRE_LAGO }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja",
   fuente: [f("AIA2020", "losas de basalto de un patio del palacio de Axayácatl halladas por el INAH bajo el Nacional Monte de Piedad"), f("OSM", "contorno de hoy del Nacional Monte de Piedad")],
   sin_fuente: true, medidas_sin_fuente: ["forma y extensión del palacio", "alto"], nota: "Lugar con fuente (nota de prensa sobre el hallazgo del INAH); forma no: va en gris." });
 
@@ -159,7 +214,7 @@ el({ id: "palacio_axayacatl", nombre: "Casas viejas de Axayácatl (palacio)", ti
 el({ id: "tlatelolco_templo", nombre: "Templo Mayor de Tlatelolco (última etapa)", tipo: "templo", forma: "pirámide escalonada",
   medidas: { base_ex: 83.6, base_ny: 78, alto: 45, cuerpos: 4, retroceso_por_cuerpo: 0.07, z: SOBRE_LAGO + 0.3, escalinata: { ancho_total: 34, salida: 14, separacion: 2, lado: "poniente" }, capillas: { sur: "", norte: "", frente: 14, fondo: 14, alto: 8 } },
   posicion: [...P("lugar_tlatelolco_zona"), SOBRE_LAGO + 0.3], orientacion_grados: r1(ROT_TM * 10) / 10, certeza: "baja",
-  fuente: [f("INAH_TLA", "«identical in size, orientation and architecture to the Templo Mayor of Tenayuca and Tenochtitlan»; escalinatas «oriented to the west»; siete etapas y dos ampliaciones de la fachada"), f("LL2020", "medidas del de Tenochtitlan, que se copian"), f("OSM", "centro de la Zona Arqueológica de Tlatelolco")],
+  fuente: [f("INAH_TLA", "«identical in size, orientation and architecture to the Templo Mayor of Tenayuca and Tenochtitlan»; escalinatas «oriented to the west»; siete etapas y dos ampliaciones de la fachada"), f("LL2019", "medidas del de Tenochtitlan, que se copian"), f("OSM", "centro de la Zona Arqueológica de Tlatelolco")],
   medidas_sin_fuente: ["las mismas que el de Tenochtitlan (la fuente dice «idéntico»)", "capillas y escalinata (en gris)"] });
 el({ id: "tlatelolco_plaza", nombre: "Plaza del mercado de Tlatelolco", tipo: "plataforma", forma: "caja",
   medidas: { largo_ex: 200, ancho_ny: 200, alto: 0.2, z: SOBRE_LAGO }, posicion: [...sum(P("lugar_tlatelolco_zona"), [-180, 0]), SOBRE_LAGO], orientacion_grados: r1(ROT_TM * 10) / 10, certeza: "baja",
@@ -213,30 +268,93 @@ el({ id: "acueducto_tlacopan", nombre: "Acueducto de Chapultepec (tramo junto a 
   fuente: [f("GL1978", "p. 19-20: el caño corre por la calzada hasta el centro")], sin_fuente: true, medidas_sin_fuente: ["ancho, alto, lado de la calzada y llegada"], nota: "Existe por la fuente; medidas no: gris." });
 
 // Zona tipo de casas y canales; zona de chinampas
-el({ id: "zona_casas", nombre: "Zona tipo de casas y canales (Cuepopan, junto a la calzada de Tlacopan)", tipo: "casa", forma: "patrón",
-  medidas: { zona: [[-900, 15], [-400, 15], [-400, 220], [-900, 220]], lote: 20, alto_casa: 3, canal_ancho: 1.1, canales_cada: 4, orientaciones: ["E-O", "S-N"], z: SOBRE_LAGO }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja",
-  fuente: [f("JM2020", "b.1.4, citando a Sánchez Vázquez et al.: «algunas evidencias de casas habitación en las cercanías de las calzadas de Tlacopan, del Tepeyac y la acequia de Mixcoatechialtitlan (Eje Central)»"), f("CF1997", "p. 11: 25 canales prehispánicos de 0.40 a 2.20 m de amplitud, promedio 1.10 m; 15 van de E-O y 9 de S-N")],
-  sin_fuente: true, medidas_sin_fuente: ["tamaño del lote (20 m) y alto de la casa", "cada cuántos lotes pasa un canal", "límites de la zona"], nota: "Ancho y rumbo de los canales con fuente; el lote no: va en gris." });
 const bot = P("lugar_boturini_258");
 el({ id: "zona_chinampas", nombre: "Zona de chinampas (Ateponazco, colonia Tránsito)", tipo: "chinampa", forma: "patrón",
   medidas: { zona: [[bot[0] - 190, bot[1] - 60], [bot[0] + 190, bot[1] - 60], [bot[0] + 190, bot[1] + 60], [bot[0] - 190, bot[1] + 60]].map((p) => p.map(r1)), largo: 16, ancho: 2.25, alto: 0.45, canal_ancho: 1.1, canal_principal: { rumbo: "E-O", ancho: 4 }, orientacion: "cuadros alternados N-S y E-O (cada cuadro: largo + canal)", z: 0 }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "media",
   fuente: [f("AM184", "chinampas que «oscilan entre los 6 y los 26 m de longitud, 2 a 2.50 m de ancho y una altura máxima de 90 cm», «organizadas en conjuntos que alternadamente dan forma a cuadretes con orientaciones de norte a sur y de este a oeste»; predio en Lorenzo Boturini 258, col. Tránsito"), f("INAH_CHIN", "predio de «380 metros de largo por cerca de 120 metros de ancho»; otras chinampas de 26 a 36 m por 2 a 8 m; canales oriente-poniente y otros más angostos sur-norte"), f("CF1997", "canal promedio 1.10 m"), f("OSM", "Lorenzo Boturini 258")],
   medidas_sin_fuente: ["se tomó el punto medio (16 × 2.25 m)", "alto sobre el agua (0.45 m)", "ancho del canal principal E-O (4 m)", "rumbo del lado largo del predio (E-O)"] });
 
+// ---------- Ciudad: barrios con patrón (fase 1b)
+// Retícula: orientación del Templo Mayor y origen en su centro (sin fuente: ver dudas).
+const ORI = r1(ROT_TM * 10) / 10;
+const calzadas = [{ linea: iztapalapa, ancho: 20 + 8 }, { linea: tlacopan, ancho: 22 + 30 }, { linea: tepeyac, ancho: 10.5 + 8 }, { linea: [...cortes].sort((a, b) => a[0] - b[0]), ancho: 6 + 8 }];
+const recintoMas = crece(rec, 8);
+const nobles = crece(rec, 220);
+const palMoc = caja([...pn, ...scjn]), palAxa = geo.contornos.monte_de_piedad;
+const ate = E.find((e) => e.id === "zona_chinampas").medidas.zona;
+// barrios de chinampas: orilla sur (y < −1100) y orilla oriente (x > 700) de Tenochtitlan (anchos sin fuente)
+const banda_sur = recorta(teno, 0, 1, -1100);
+const banda_oriente = recorta(recorta(teno, -1, 0, -700), 0, -1, 1100);
+const tlaRec = rectPol(P("lugar_tlatelolco_zona"), 400, 400, ORI);
+const plaza = E.find((e) => e.id === "tlatelolco_plaza"), plazaPol = rectPol(plaza.posicion, plaza.medidas.largo_ex, plaza.medidas.ancho_ny, ORI);
+const fCasas = [f("VG1990", "p. 48 (cita a Calnek 1974): áreas residenciales «con superficies que iban desde los 100 a los 500 metros cuadrados; cada área estaba ocupada por una o varias casitas en su interior que raras veces daban a la calle ya que por lo general, tenían la fachada hacia el patio»; construcciones «formadas de una sola pieza»"), f("SM1999", "p. 147-148: «Most of the commoner houses in Tenochtitlan were small structures arranged in walled compounds»"), f("HC1520", "p. 143: calles «la mitad de tierra, y por la otra mitad es agua, por la cual andan en sus canoas»"), f("CF1997", "p. 11: canales de 0.40 a 2.20 m, promedio 1.10 m; 15 E-O y 9 S-N"), f("INAH_243", "cuartos de una casa junto a un canal, de 1.8 a 2.5 m de largo")];
+const patronCasa = { lote: [17, 17], manzana: [4, 2], entre_manzanas_u: { calle: 3, canal: 1.1 }, entre_manzanas_v: { calle: 3, canal: 1.1 }, contenido: "casa", casa: { crujia: 2.5, alto: 3, patio: true, retiro: 0.5 }, orientacion_grados: ORI, z: SOBRE_LAGO, partes_sin_fuente: ["calles"] };
+const sinCasa = ["lado del solar (17 × 17 m = 289 m², dentro de los 100-500 m² de la fuente)", "manzanas de 4 × 2 solares", "ancho de la calle (3 m): la fuente dice mitad tierra y mitad agua, sin medida (calles en gris)", "crujía (2.5 m, de los cuartos de 1.8-2.5 m) y alto (3 m, un nivel)", "orientación de la retícula (la del Templo Mayor)"];
+const excluyeTeno = { poligonos: [recintoMas, nobles, palMoc, palAxa, banda_sur, banda_oriente, ate], lineas: calzadas };
+el({ id: "barrio_casas_tenochtitlan", nombre: "Barrios de casas, calles y canales (Tenochtitlan)", tipo: "casa", forma: "patrón urbano",
+  medidas: { zona: teno, excluir: excluyeTeno, ...patronCasa }, posicion: [0, 0, 0], orientacion_grados: ORI, certeza: "baja", fuente: fCasas, medidas_sin_fuente: sinCasa,
+  nota: "Casas de un nivel alrededor de un patio, en solares; entre manzanas, calle de tierra junto a un canal." });
+el({ id: "barrio_casas_tlatelolco", nombre: "Barrios de casas, calles y canales (Tlatelolco)", tipo: "casa", forma: "patrón urbano",
+  medidas: { zona: tlat, excluir: { poligonos: [tlaRec, plazaPol], lineas: calzadas }, ...patronCasa }, posicion: [0, 0, 0], orientacion_grados: ORI, certeza: "baja",
+  fuente: [...fCasas, f("INAH_170", "en el borde norte de Tlatelolco, «canales de diferentes dimensiones -que varían entre 1 y 8 metros de ancho-»")], medidas_sin_fuente: sinCasa });
+el({ id: "barrio_nobles", nombre: "Casas de nobles junto al recinto", tipo: "casa", forma: "patrón urbano",
+  medidas: { zona: nobles, excluir: { poligonos: [recintoMas, palMoc, palAxa], lineas: calzadas }, lote: [40, 40], manzana: [2, 2], entre_manzanas_u: { calle: 5, canal: 2 }, entre_manzanas_v: { calle: 5, canal: 2 }, contenido: "casa", casa: { crujia: 6, alto: 4, patio: true, retiro: 1 }, orientacion_grados: ORI, z: SOBRE_LAGO },
+  posicion: [0, 0, 0], orientacion_grados: ORI, certeza: "baja", sin_fuente: true,
+  fuente: [f("SL1992", "p. 27: hacia el centro, casas de «cal y canto» que «estaban constituidas por varias dependencias en torno a un patio» (sin medidas)")],
+  medidas_sin_fuente: ["todo: solar de 40 m, crujía de 6 m, alto de 4 m, franja de 220 m alrededor del recinto"], nota: "Existen por la fuente; ni tamaño ni lugar: van en gris." });
+const patronChin = { lote: [16.75, 27.1], manzana: [4, 1], entre_manzanas_u: { calle: 0, canal: 4 }, entre_manzanas_v: { calle: 0, canal: 4 }, contenido: "chinampa", chinampa: { ancho: 2.25, canal: 1.1, alto: 0.45, casa: { fondo: 10, frente: 6, fondo_casa: 4, alto: 3 } }, orientacion_grados: ORI, z: SOBRE_LAGO, partes_sin_fuente: ["casas", "solares"] };
+const fChin = [f("SL1992", "p. 27: hacia las orillas, casas unifamiliares «construidas dentro de las chinampas»"), f("AM184", "chinampas de Ateponazco (dentro de la isla): 6 a 26 m de largo, 2 a 2.50 m de ancho, hasta 90 cm de alto; cuadretes alternados"), f("CF1997", "canal promedio 1.10 m")];
+const sinChin = ["que estén en la orilla sur (y < −1100) y oriente (x > 700): el encargo; la fuente solo dice «hacia las orillas»", "tiras de 16 m (punto medio de 6-26) × 2.25 m, 5 por solar", "canal entre grupos (4 m)", "solar y casa (10 m de fondo; casa de 6 × 4 × 3 m): en gris"];
+for (const [id, nom, zona] of [["barrio_chinampas_sur", "Barrio de chinampas, orilla sur", banda_sur], ["barrio_chinampas_oriente", "Barrio de chinampas, orilla oriente", banda_oriente]])
+  el({ id, nombre: nom, tipo: "chinampa", forma: "patrón urbano", medidas: { zona, excluir: { poligonos: [ate], lineas: calzadas }, ...patronChin }, posicion: [0, 0, 0], orientacion_grados: ORI, certeza: "baja", fuente: fChin, medidas_sin_fuente: sinChin });
+
+// Palacios: patios con crujías (forma interior sin fuente: gris)
+for (const [id, nom, zona, fu] of [["palacio_moctezuma_patios", "Casas Nuevas de Moctezuma: patios y crujías", palMoc, f("HP2016", "pie de la fig. 2: perímetro de las Casas Nuevas: al norte Moneda, al sur Corregidora, al oriente Correo Mayor, al poniente la Plaza de la Constitución; llegaba hasta Venustiano Carranza")], ["palacio_axayacatl_patios", "Casas Viejas de Axayácatl: patio y crujías", palAxa, f("AIA2020", "piso de lajas de basalto, «probablemente, un patio» del palacio, bajo el Monte de Piedad")]])
+  el({ id, nombre: nom, tipo: "casa", forma: "patrón urbano", medidas: { zona, lote: [id.includes("axayacatl") ? 30 : 60, id.includes("axayacatl") ? 30 : 60], manzana: [1, 1], entre_manzanas_u: { calle: 0, canal: 0 }, entre_manzanas_v: { calle: 0, canal: 0 }, contenido: "casa", casa: { crujia: id.includes("axayacatl") ? 8 : 12, alto: 6, patio: true, retiro: 0 }, orientacion_grados: 0, z: SOBRE_LAGO + 0.3 },
+    posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja", sin_fuente: true, fuente: [fu],
+    medidas_sin_fuente: ["patios de 60 m (30 m en Axayácatl) con crujías de 12 m (8 m) y 6 m de alto (supuesto)"], nota: "El lugar tiene fuente; los patios no: van en gris." });
+
+// Tlatelolco: recinto, portales y puestos del mercado
+el({ id: "tlatelolco_recinto", nombre: "Recinto ceremonial de Tlatelolco", tipo: "plataforma", forma: "caja", medidas: { largo_ex: 400, ancho_ny: 400, alto: 0.3, z: SOBRE_LAGO },
+  posicion: [...P("lugar_tlatelolco_zona"), SOBRE_LAGO], orientacion_grados: ORI, certeza: "baja", sin_fuente: true,
+  fuente: [f("INAH_360", "«ceremonial que se extendía 400 metros por lado, perímetro que incluye al CCUT»")], medidas_sin_fuente: ["lugar (centrado en el templo)", "alto"], nota: "Tamaño con fuente; lugar no: va en gris." });
+el({ id: "tlatelolco_portales", nombre: "Portales alrededor de la plaza del mercado", tipo: "plataforma", forma: "polilínea con ancho",
+  medidas: { linea: [...plazaPol, plazaPol[0]], ancho: 6, alto: 4, z: SOBRE_LAGO + 0.2 }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja", sin_fuente: true,
+  fuente: [f("HC1520", "p. 143-144: plaza «tan grande como dos veces la ciudad de Salamanca, toda cercada de portales alrededor»")], medidas_sin_fuente: ["ancho (6 m) y alto (4 m)", "lugar y tamaño de la plaza"] });
+el({ id: "tlatelolco_puestos", nombre: "Puestos del mercado, en calles por género", tipo: "casa", forma: "patrón urbano",
+  medidas: { zona: rectPol(plaza.posicion, plaza.medidas.largo_ex - 16, plaza.medidas.ancho_ny - 16, ORI), lote: [4, 3], manzana: [10, 2], entre_manzanas_u: { calle: 4, canal: 0 }, entre_manzanas_v: { calle: 4, canal: 0 }, contenido: "casa", casa: { crujia: 1, alto: 2.2, patio: false, retiro: 0.4 }, orientacion_grados: ORI, z: SOBRE_LAGO + 0.2 },
+  posicion: [0, 0, 0], orientacion_grados: ORI, certeza: "baja", sin_fuente: true,
+  fuente: [f("HC1520", "p. 146: «Cada género de mercaduría se vende en su calle, sin que entremetan otra mercaduría ninguna»")],
+  medidas_sin_fuente: ["todo: puestos de 4 × 3 m en filas, pasillos de 4 m; no hay fuente arqueológica del trazo"], nota: "Las calles por género tienen fuente (crónica); la cuadrícula no: va en gris." });
+
 // ---------- Cámaras (parte 3) y recorridos (parte 4)
 const altoTop = SOBRE_LAGO + 0.3;
-const xo = tramoTlalpan[Math.min(6, tramoTlalpan.length - 1)];
+// punto a «d» metros sobre una polilínea
+const sobre = (l, d) => { let a = 0; for (let i = 1; i < l.length; i++) { const L = dist(l[i - 1], l[i]); if (a + L >= d) { const t = (d - a) / L; return [l[i - 1][0] + t * (l[i][0] - l[i - 1][0]), l[i - 1][1] + t * (l[i][1] - l[i - 1][1])]; } a += L; } return l[l.length - 1]; };
+// x de la orilla poniente de la isla a la altura y (cruce de la horizontal con el contorno, el más al poniente)
+const orillaPoniente = (y) => Math.min(...contornoIsla.map((p, i) => [p, contornoIsla[(i + 1) % contornoIsla.length]]).filter(([a, b]) => (a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]).map(([a, b]) => a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0])));
+const yAerea = 180, xAerea = orillaPoniente(yAerea) - 1500;
+const xo = sobre(tramoTlalpan, 800);          // a 800 m de Xoloc (la entrada a la ciudad) sobre la calzada
+const xoMira = sobre(tramoTlalpan, 0);
+// vista 5: en la orilla poniente de la plaza, sobre el pasillo E-O de puestos más cercano al templo
+// (retícula de tlatelolco_puestos: pasillos E-O centrados en v = 10·k + 2 en coordenadas giradas)
+const camMercado = (() => {
+  const loc = (q) => rotP(q, -ORI), mun = (q) => rotP(q, ORI).map(r1);
+  const t = loc(P("lugar_tlatelolco_zona")), pz = loc(plaza.posicion);
+  const v = Math.round((t[1] - 2) / 10) * 10 + 2;
+  return { pos: mun([pz[0] - plaza.medidas.largo_ex / 2 + 4, v]), mira: mun([t[0], v]) };
+})();
 const CAM = {
-  "1-aerea-oeste": { nombre: "Aérea desde el oeste", pos: [-4500, 180, 600], mira: [-370, 180, 0], lente_mm: 16, nota: "a 600 m sobre la orilla poniente (cerca de Popotla), mirando al centro de las dos islas; isla, las tres calzadas y el lago" },
-  "2-calzada-iztapalapa": { nombre: "A pie sobre la calzada de Iztapalapa", pos: [xo[0], xo[1], SOBRE_LAGO + 1.6], mira: [xo[0], xo[1] + 1000, SOBRE_LAGO + 1.6], lente_mm: 35, nota: "1.6 m sobre la calzada, mirando al norte" },
+  "1-aerea-oeste": { nombre: "Aérea desde el oeste", pos: [xAerea, yAerea, 250], mira: [-370, yAerea, 0], lente_mm: 16, nota: "a 250 m de altura y 1.5 km al poniente de la orilla de la isla (medido sobre y = 180), mirando al centro de las dos islas" },
+  "2-calzada-iztapalapa": { nombre: "A pie sobre la calzada de Iztapalapa", pos: [xo[0], xo[1], SOBRE_LAGO + 1.6], mira: [xoMira[0], xoMira[1], SOBRE_LAGO + 1.6], lente_mm: 35, nota: "1.6 m sobre la calzada, a 800 m de la cortadura de Xoloc (entrada a la ciudad, Gurría 1978 p. 22) medidos sobre la calzada, mirando hacia ella (al norte)" },
   "3-entrada-recinto": { nombre: "Entrada al recinto sagrado por el poniente", pos: [puerta.poniente[0] - 25, puerta.poniente[1], altoTop + 1.6], mira: [puerta.poniente[0] + 300, puerta.poniente[1], altoTop + 1.6], lente_mm: 28, nota: "1.6 m, mirando al oriente" },
   "4-frente-templo-mayor": { nombre: "Frente al Templo Mayor", pos: [-150 * Math.cos(ROT_TM * Math.PI / 180), -150 * Math.sin(ROT_TM * Math.PI / 180), altoTop + 1.6], mira: [0, 0, altoTop + 26], lente_mm: 35, nota: "1.6 m, a 150 m del centro sobre el eje del templo (gira 5.6°); la escalinata doble completa" },
-  "5-mercado-tlatelolco": { nombre: "Mercado de Tlatelolco", pos: [...sum(P("lugar_tlatelolco_zona"), [-250, -60]), SOBRE_LAGO + 0.2 + 1.6], mira: [...P("lugar_tlatelolco_zona"), SOBRE_LAGO + 20], lente_mm: 28, nota: "1.6 m en la plaza (gris), mirando al templo" },
+  "5-mercado-tlatelolco": { nombre: "Mercado de Tlatelolco", pos: [...camMercado.pos, SOBRE_LAGO + 0.2 + 1.6], mira: [...camMercado.mira, SOBRE_LAGO + 20], lente_mm: 28, nota: "1.6 m en la orilla poniente de la plaza (gris), en el pasillo de puestos más cercano al eje del templo, mirando al oriente" },
   "6-chinampas-canoa": { nombre: "Chinampas desde una canoa", pos: [bot[0] - 185, bot[1], 1.0], mira: [bot[0] + 190, bot[1], 0.6], lente_mm: 35, nota: "1 m sobre el agua, en el canal principal E-O de la zona, mirando al oriente" },
 };
 const camaras = Object.entries(CAM).map(([id, c]) => ({ id, ...c, pos: c.pos.map(r1), mira: c.mira.map(r1), sensor_mm: 36, resolucion: [1920, 1080] }));
 const recorridos = [
-  { id: "a-aerea-a-calzada", nombre: "De la aérea a la llegada por la calzada", desde: "1-aerea-oeste", hasta: "2-calzada-iztapalapa", cuadros: 240, paso: [[-3000, -6000, 250], [xo[0], xo[1] - 800, 40]] },
+  { id: "a-aerea-a-calzada", nombre: "De la aérea a la llegada por la calzada", desde: "1-aerea-oeste", hasta: "2-calzada-iztapalapa", cuadros: 240, paso: [[xAerea + 1200, -2500, 150], [xo[0], xo[1] - 600, 30]] },
   { id: "b-calzada-a-recinto", nombre: "De la calzada a la entrada del recinto sagrado", desde: "2-calzada-iztapalapa", hasta: "3-entrada-recinto", cuadros: 240, paso: [[puerta.sur[0] - 200, puerta.sur[1] - 300, 30]] },
   { id: "c-entrada-a-templo", nombre: "De la entrada al frente del Templo Mayor", desde: "3-entrada-recinto", hasta: "4-frente-templo-mayor", cuadros: 180, paso: [] },
 ];

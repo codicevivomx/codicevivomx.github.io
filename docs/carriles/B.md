@@ -717,3 +717,46 @@ Decisiones (revisar con Gato):
 - La vista 4 sin corte es `referencias/4-frente-templo-mayor/`; con corte, `referencias/4-frente-templo-mayor-corte/`.
 - Pendiente para la fase 2: buscar las medidas de cada etapa en los informes del Proyecto Templo Mayor (Matos Moctezuma; López Luján) para sacarlas del gris.
 - El código de las partes 3 y 4 vive en el mismo `maqueta.py`, así que entró completo en el commit de la parte 3. Este commit lleva los renders de la parte 4 y estas notas.
+
+## Historia · Tenochtitlan, fase 1b: llenar la ciudad (14 dic, rama `historia/tenochtitlan`)
+Fuentes: tres agentes buscaron en paralelo (etapas del Templo Mayor, edificios del recinto, trazo urbano y mercado). Cada cita que entró la verifiqué yo en el PDF descargado (`pdftotext`). Las páginas web (INAH Lugares, Arqueología Mexicana en línea) las leyeron los agentes y van con su URL.
+
+### (1) Barrios: forma «patrón urbano» (`maqueta.py`, con numpy; arma unos 22 000 lotes en 8 s)
+- Retícula girada como el Templo Mayor (−5.6°) con origen en su centro, la misma para todas las zonas. La orientación no tiene fuente.
+- Manzanas de lotes separadas por una franja de calle y otra de canal. Un lote entra si sus cuatro esquinas caen en la zona y fuera de lo excluido: recinto + 8 m, palacios, calzadas con margen, canal de Tezontlalli y las otras zonas.
+- Casas comunes, en Tenochtitlan y Tlatelolco:
+  - solar de 17 × 17 m (289 m²), dentro de los 100 a 500 m² de Valero 1990, que cita a Calnek 1974;
+  - cuartos de una pieza alrededor de un patio, de crujía 2.5 m (INAH 243: cuartos de 1.8 a 2.5 m) y 3 m de alto;
+  - calle de 3 m + canal de 1.1 m (Carballal y Flores 1997; Cortés: «la mitad de tierra, y por la otra mitad es agua»).
+  - El ancho de la calle no tiene fuente: calles en gris.
+- Casas nobles: franja de 220 m alrededor del recinto, solares de 40 m con patio. Solo hay fuente de que existían (Lombardo 1992): todo en gris.
+- Chinampas en las orillas sur (y < −1100) y oriente (x > 700):
+  - tiras de 16 × 2.25 m y canal de 1.1 m (Ateponazco, Arqueología Mexicana 184);
+  - un solar con casa al norte de cada lote, en gris (Lombardo: casas «construidas dentro de las chinampas»);
+  - la isla se recorta con booleano en esas franjas.
+  - Los anchos de las franjas no tienen fuente (solo «hacia las orillas»). Calnek 1972 y 1976 son de paga y no se pudieron abrir.
+### (2) Recinto
+- Juego de pelota: su costado norte va a 6.45 m al sur del templo de Ehécatl (INAH Lugares 5909), así que ya tiene color.
+- Calmécac: el lugar sí tiene fuente (esquina noroeste del Centro Cultural de España, Arqueología Mexicana 93, punto de Nominatim). El tamaño del edificio no: va en gris.
+- Casa de las Águilas: planta en L de 52 × 32 m (Barba y López Luján 2000), puesta 8 m al norte del templo. El ancho de las alas no tiene fuente.
+- Palacio de Moctezuma: plataforma con límites con fuente (Hernández Pons 2016, INAH). Los patios de 60 m y sus crujías van en gris.
+- Palacio de Axayácatl: todo en gris, con patios de 30 m.
+### (3) Tlatelolco
+- Recinto de 400 m por lado (INAH 360). Su lugar no tiene fuente: va en gris.
+- Portales alrededor de la plaza («toda cercada de portales», Cortés): en gris.
+- Puestos de 4 × 3 m en filas con pasillos de 4 m. Cortés da la idea, «cada género… en su calle», pero no hay fuente arqueológica del trazo: van en gris.
+### (4) Cámaras
+- Aérea: 250 m de alto, 1.5 km al poniente de la orilla de la isla, medido sobre y = 180.
+- Calzada: a 800 m de Xoloc (la entrada a la ciudad), medidos sobre la calzada, mirando hacia Xoloc.
+- Canoa: en el canal principal E-O de Ateponazco, con chinampas a los dos lados y las casas de los solares al fondo.
+- Mercado: en el pasillo E-O de puestos más cercano al eje del templo, porque en el primer intento la cámara quedó entre puestos.
+### (5) Templo Mayor
+- López Luján, *The Aztecs*: el año es **2019** (créditos de Hirmer, ISBN 978-3-7774-3378-3, exposición del 12 de octubre de 2019; Open Library). La cita va en la p. 206; el capítulo abarca las pp. 203-223.
+- Etapa VI: misma planta que la VII (López Luján 1993, p. 72: la VII crece «únicamente hacia arriba»), 0.4 m menos por lado para que no se encimen las caras. Su alto de 36 m sale de un modelo de ingeniería (Mazari et al. 1989), no de una medida. Ya tiene color.
+- Plataforma IVb: 59.83 × 8.6 × 1.10 m más pasillos de 2.4, 2.4 y 1.8 m (López Luján y López Austin, Arqueología Mexicana 111). Ya tiene color.
+- Pirámide IVb: base deducida de esa plataforma (50.5 × 55 m); el alto no tiene fuente: gris.
+- Etapas I, II, III, IVa y V: no hay metros publicados en lo que se pudo abrir; siguen en gris. No se pudo leer la fig. 10 de Mazari (es un escaneo) ni Matos 1981.
+### Otros
+- Bordes: Freestyle tardaba más de 8 min por vista con la ciudad llena. Ahora salen de la imagen: cambio de máscara, quiebre de normal (un render de normales que no se guarda) o salto/arista en la inversa de la profundidad. Todos los renders tardan 36 s.
+- `maqueta.blend` pesa 21 MB: salió de git (`.gitignore`) y se regenera con el script.
+- Los commits no van uno por parte: las cinco partes tocan los mismos dos archivos (`construir-datos.mjs` y `maqueta.py`). Van datos y código en un commit, y los renders en otro.

@@ -24,6 +24,7 @@ PALETA = {
     "chinampa":   (110, 150, 80),
     "acueducto":  (120, 110, 150),
     "dique":      (120, 96, 72),
+    "calle":      (178, 156, 118),
 }
 GRIS = (150, 150, 150)
 CIELO = (222, 228, 232)
@@ -31,7 +32,7 @@ CIELO = (222, 228, 232)
 MASCARA = {
     "agua": (0, 0, 255), "orilla": (128, 128, 0), "isla": (255, 255, 0), "calzada": (255, 128, 0),
     "templo": (255, 0, 0), "plataforma": (255, 0, 255), "casa": (0, 255, 0), "canal": (0, 255, 255),
-    "chinampa": (0, 128, 0), "acueducto": (128, 0, 255), "dique": (128, 64, 0),
+    "chinampa": (0, 128, 0), "acueducto": (128, 0, 255), "dique": (128, 64, 0), "calle": (255, 192, 128),
 }
 GRIS_ETAPAS = [(110, 110, 110), (125, 125, 125), (140, 140, 140), (155, 155, 155), (170, 170, 170), (185, 185, 185), (200, 200, 200)]
 
@@ -162,6 +163,24 @@ def hacer(e):
         for sy in (-1, 1):
             caja_local(bm, 0, sy * (callejon / 2 + anchob / 2), largo - 2 * cab, anchob, m["z"], m["z"] + m["alto_muros"], pos, rot)
         return [objeto(e["id"], bm, COL, t, gris, extra)]
+    if forma == "planta en L":   # ala norte a todo lo largo (E-O) y ala oriente (N-S) debajo de ella
+        bm = bmesh.new()
+        L_, A_, w = m["largo_ex"], m["ancho_ny"], m["ala"]
+        caja_local(bm, 0, A_ / 2 - w / 2, L_, w, m["z"], m["z"] + m["alto"], pos, rot)
+        caja_local(bm, L_ / 2 - w / 2, -w / 2, w, A_ - w, m["z"], m["z"] + m["alto"], pos, rot)
+        return [objeto(e["id"], bm, COL, t, gris, extra)]
+    if forma == "plataforma con pasillos":   # frente poniente ancho y pasillos angostos al norte, sur y oriente
+        bm = bmesh.new()
+        EX, NY = m["norte"][0], m["frente_poniente"][0]
+        z0, z1 = m["z"], m["z"] + m["alto"]
+        wp, wn, ws, wo = m["frente_poniente"][1], m["norte"][1], m["sur"][1], m["oriente"][1]
+        caja_local(bm, -EX / 2 + wp / 2, 0, wp, NY, z0, z1, pos, rot)
+        caja_local(bm, EX / 2 - wo / 2, 0, wo, NY, z0, z1, pos, rot)
+        caja_local(bm, 0, NY / 2 - wn / 2, EX, wn, z0, z1, pos, rot)
+        caja_local(bm, 0, -NY / 2 + ws / 2, EX, ws, z0, z1, pos, rot)
+        return [objeto(e["id"], bm, COL, t, gris, {**extra, "etapa": e.get("etapa", "")})]
+    if forma == "patrón urbano":
+        return patron_urbano(e, extra)
     if forma == "patrón" and t == "casa":
         return patron_casas(e, extra)
     if forma == "patrón" and t == "chinampa":
@@ -244,6 +263,132 @@ def patron_chinampas(e, extra):
                     caja_local(bm, qx + off, qy + cuadro / 2, A, L, FONDO, m["z"] + m["alto"])
     return [objeto(e["id"], bm, COL, "chinampa", e["sin_fuente"], extra)]
 
+# ---------------- Barrios: patrón urbano repetido sobre un polígono (vectorizado con numpy) ----------------
+# Retícula girada «orientacion_grados» con origen en el centro del Templo Mayor (todas las zonas comparten
+# la misma retícula). Manzanas de nu × nv lotes; entre manzanas, una franja de calle y una de canal.
+# Un lote entra si sus cuatro esquinas caen dentro de la zona y fuera de lo excluido.
+import numpy as np
+
+def mallas_cajas(nombre, col, tipo, gris, cx, cy, lx, ly, z0, z1, rot, extra=None):
+    """Muchas cajas en una sola malla. cx, cy, lx, ly: arreglos; z0, z1: número o arreglo; rot en grados."""
+    cx, cy, lx, ly = (np.asarray(a, dtype=np.float64) for a in (cx, cy, lx, ly))
+    n = len(cx)
+    me = bpy.data.meshes.new(nombre)
+    if n:
+        c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+        du = np.array([-.5, .5, .5, -.5]); dv = np.array([-.5, -.5, .5, .5])
+        u, v = lx[:, None] * du, ly[:, None] * dv
+        X, Y = cx[:, None] + u * c - v * s, cy[:, None] + u * s + v * c
+        Z0 = np.broadcast_to(np.asarray(z0, dtype=np.float64), (n,))[:, None].repeat(4, 1)
+        Z1 = np.broadcast_to(np.asarray(z1, dtype=np.float64), (n,))[:, None].repeat(4, 1)
+        V = np.concatenate([np.stack([X, Y, Z0], -1), np.stack([X, Y, Z1], -1)], 1).reshape(-1, 3)
+        caras = np.array([(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+        F = (caras[None] + 8 * np.arange(n)[:, None, None]).reshape(-1)
+        me.vertices.add(len(V)); me.vertices.foreach_set("co", V.astype(np.float32).ravel())
+        me.loops.add(len(F)); me.loops.foreach_set("vertex_index", F.astype(np.int32))
+        me.polygons.add(6 * n)
+        me.polygons.foreach_set("loop_start", (np.arange(6 * n) * 4).astype(np.int32))
+        me.polygons.foreach_set("loop_total", np.full(6 * n, 4, dtype=np.int32))
+        me.update(); me.validate()
+    ob = bpy.data.objects.new(nombre, me); col.objects.link(ob)
+    ob["tipo"] = tipo; ob["gris"] = bool(gris)
+    for k, v_ in (extra or {}).items(): ob[k] = v_
+    return ob
+
+def dentro(px, py, pol):   # punto en polígono (rayos), vectorizado
+    pol = np.asarray(pol, dtype=np.float64); x0, y0 = pol[:, 0], pol[:, 1]; x1, y1 = np.roll(x0, -1), np.roll(y0, -1)
+    r = np.zeros(px.shape, dtype=bool)
+    for a, b, c_, d in zip(x0, y0, x1, y1):
+        cruza = ((b > py) != (d > py)) & (px < (c_ - a) * (py - b) / ((d - b) if d != b else 1e-12) + a)
+        r ^= cruza
+    return r
+
+def lejos_de(px, py, linea, margen):   # True si el punto está a más de «margen» de la polilínea
+    ok = np.ones(px.shape, dtype=bool)
+    for (ax, ay), (bx, by) in zip(linea[:-1], linea[1:]):
+        dx, dy = bx - ax, by - ay; L2 = dx * dx + dy * dy or 1e-12
+        t = np.clip(((px - ax) * dx + (py - ay) * dy) / L2, 0, 1)
+        ok &= np.hypot(px - (ax + t * dx), py - (ay + t * dy)) > margen
+    return ok
+
+def libre(px, py, m, holgura=0.0):
+    ok = dentro(px, py, m["zona"])
+    ex = m.get("excluir", {})
+    for pol in ex.get("poligonos", []): ok &= ~dentro(px, py, pol)
+    for l in ex.get("lineas", []): ok &= lejos_de(px, py, l["linea"], l["ancho"] / 2 + holgura)
+    return ok
+
+def patron_urbano(e, extra):
+    m = e["medidas"]; rot = m["orientacion_grados"]; c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    a_mundo = lambda u, v: (u * c - v * s, u * s + v * c)
+    lu, lv = m["lote"]; nu, nv = m["manzana"]
+    su, sv = m["entre_manzanas_u"], m["entre_manzanas_v"]   # franjas N-S (entre columnas) y E-O (entre filas)
+    au, av = su["calle"] + su["canal"], sv["calle"] + sv["canal"]
+    Pu, Pv = nu * lu + au, nv * lv + av
+    zona = np.asarray(m["zona"]); U = zona[:, 0] * c + zona[:, 1] * s; Vv = -zona[:, 0] * s + zona[:, 1] * c
+    iu = np.arange(math.floor(U.min() / Pu) - 1, math.ceil(U.max() / Pu) + 1)
+    iv = np.arange(math.floor(Vv.min() / Pv) - 1, math.ceil(Vv.max() / Pv) + 1)
+    # lotes
+    BU, BV, KU, KV = np.meshgrid(iu, iv, np.arange(nu), np.arange(nv), indexing="ij")
+    u = (BU * Pu + au + (KU + 0.5) * lu).ravel(); v = (BV * Pv + av + (KV + 0.5) * lv).ravel()
+    ok = np.ones(u.shape, dtype=bool)
+    for du_, dv_ in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5), (0, 0)):
+        x, y = a_mundo(u + du_ * lu, v + dv_ * lv); ok &= libre(x, y, m)
+    u, v = u[ok], v[ok]
+    obs = []
+    z = m["z"]
+    gris_de = lambda parte: bool(e["sin_fuente"] or parte in m.get("partes_sin_fuente", []))
+    if m["contenido"] == "casa":
+        k = m["casa"]; cr, al, ret = k["crujia"], k["alto"], k.get("retiro", 0)
+        wu, wv = lu - 2 * ret, lv - 2 * ret
+        if k.get("patio", True):   # crujías alrededor de un patio: norte, sur (enteras), oriente y poniente
+            cu = np.concatenate([u, u, u + wu / 2 - cr / 2, u - wu / 2 + cr / 2])
+            cv = np.concatenate([v + wv / 2 - cr / 2, v - wv / 2 + cr / 2, v, v])
+            lx = np.concatenate([np.full(len(u), wu)] * 2 + [np.full(len(u), cr)] * 2)
+            ly = np.concatenate([np.full(len(u), cr)] * 2 + [np.full(len(u), wv - 2 * cr)] * 2)
+        else:
+            cu, cv, lx, ly = u, v, np.full(len(u), wu), np.full(len(u), wv)
+        x, y = a_mundo(cu, cv)
+        obs.append(mallas_cajas(e["id"], COL, "casa", gris_de("casas"), x, y, lx, ly, z, z + al, rot, extra))
+    else:   # chinampas: tiras a lo largo de v, separadas por canalitos; casa opcional en el extremo norte
+        k = m["chinampa"]; A, cw, al = k["ancho"], k["canal"], k["alto"]
+        casa = k.get("casa"); fondo = casa["fondo"] if casa else 0
+        n_t = max(1, int((lu + cw) // (A + cw)))
+        off = (np.arange(n_t) - (n_t - 1) / 2) * (A + cw)
+        cu = (u[:, None] + off[None]).ravel(); cv = np.repeat(v - fondo / 2, n_t)
+        x, y = a_mundo(cu, cv)
+        obs.append(mallas_cajas(e["id"], COL, "chinampa", gris_de("chinampas"), x, y, np.full(len(cu), A), np.full(len(cu), lv - fondo - cw), FONDO, al, rot, extra))
+        if casa:
+            x, y = a_mundo(u, v + lv / 2 - fondo / 2)
+            obs.append(mallas_cajas(e["id"] + "_solar", COL, "isla", gris_de("solares"), x, y, np.full(len(u), lu), np.full(len(u), fondo), FONDO, z, rot, {**extra, "parte": "solar"}))
+            x, y = a_mundo(u, v + lv / 2 - fondo / 2)
+            obs.append(mallas_cajas(e["id"] + "_casas", COL, "casa", gris_de("casas"), x, y, np.full(len(u), casa["frente"]), np.full(len(u), casa["fondo_casa"]), z, z + casa["alto"], rot, {**extra, "parte": "casas"}))
+    # franjas entre manzanas (calle y canal), en trozos que se quedan solo donde hay lugar
+    if m["contenido"] == "casa":
+        bloques = set(zip(np.floor((u - au) / Pu).astype(int), np.floor((v - av) / Pv).astype(int)))
+        piezas = {"calle": ([], [], [], []), "canal": ([], [], [], [])}
+        for bu, bv in bloques:
+            u0, v0 = bu * Pu, bv * Pv
+            # franja N-S al poniente de la manzana: [canal][calle]; franja E-O al sur: [canal][calle]
+            for tipo_, ancho_, desde in (("canal", su["canal"], 0), ("calle", su["calle"], su["canal"])):
+                if ancho_ > 0:
+                    for j in range(nv):
+                        p = piezas[tipo_]; p[0].append(u0 + desde + ancho_ / 2); p[1].append(v0 + av + (j + .5) * lv); p[2].append(ancho_); p[3].append(lv)
+                    p = piezas[tipo_]; p[0].append(u0 + desde + ancho_ / 2); p[1].append(v0 + av / 2); p[2].append(ancho_); p[3].append(av)
+            for tipo_, ancho_, desde in (("canal", sv["canal"], 0), ("calle", sv["calle"], sv["canal"])):
+                if ancho_ > 0:
+                    for i in range(nu):
+                        p = piezas[tipo_]; p[0].append(u0 + au + (i + .5) * lu); p[1].append(v0 + desde + ancho_ / 2); p[2].append(lu); p[3].append(ancho_)
+        for tipo_, (pu, pv, plx, ply) in piezas.items():
+            pu, pv, plx, ply = map(np.array, (pu, pv, plx, ply))
+            if not len(pu): continue
+            x, y = a_mundo(pu, pv); ok = libre(x, y, m)
+            dz = 0.03 if tipo_ == "canal" else 0.02
+            obs.append(mallas_cajas(e["id"] + "_" + tipo_ + "s", COL, tipo_, gris_de(tipo_ + "s"),
+                                    x[ok], y[ok], plx[ok], ply[ok], z, z + dz, rot, {**extra, "parte": tipo_ + "s"}))
+    print("BARRIO", e["id"], len(u), "lotes")
+    return obs
+
 # la altura de la isla (para láminas de canal encima)
 D_ISLA_Z = next(e for e in D["elementos"] if e["tipo"] == "isla")["medidas"]["z"]
 
@@ -255,8 +400,7 @@ for e in D["elementos"]:
 # La zona de chinampas es agua con camellones: se quita de la isla (booleano)
 def hueco_en_isla(zona_id):
     z = next(e for e in D["elementos"] if e["id"] == zona_id)
-    x0, y0, x1, y1 = rejilla(z["medidas"]["zona"])
-    bm = bmesh.new(); caja_local(bm, (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, FONDO - 1, 50)
+    bm = bmesh.new(); prisma(bm, z["medidas"]["zona"], FONDO - 1, 50)
     me = bpy.data.meshes.new("hueco_" + zona_id); bm.to_mesh(me); bm.free()
     cort = bpy.data.objects.new("hueco_" + zona_id, me)
     for isla in [o for o in COL.objects if o.get("tipo") == "isla"]:
@@ -264,7 +408,9 @@ def hueco_en_isla(zona_id):
         with bpy.context.temp_override(object=isla, active_object=isla):
             bpy.ops.object.modifier_apply(modifier="hueco")
     bpy.data.objects.remove(cort)
-hueco_en_isla("zona_chinampas")
+for e in D["elementos"]:   # zonas de chinampas: agua con camellones, se quitan de la isla
+    if e["forma"] == "patrón" and e["tipo"] == "chinampa" or e["forma"] == "patrón urbano" and e["medidas"]["contenido"] == "chinampa":
+        hueco_en_isla(e["id"])
 
 # ---------------- Guías: regla de 100 m y flecha al norte (colección aparte) ----------------
 pl = D["planta"]
@@ -315,9 +461,22 @@ def pintar(modo):
             m = material(("mascara", ob.get("tipo")), lambda ob=ob: emision("m_" + ob["tipo"], lin(MASCARA.get(ob["tipo"], (255, 255, 255)))))
         elif modo == "profundidad":
             m = material(("prof",), mat_profundidad)
+        elif modo == "normales":
+            m = material(("normales",), mat_normales)
         else:
             m = material(("blanco",), lambda: emision("blanco", (1, 1, 1, 1)))
         ob.data.materials.clear(); ob.data.materials.append(m)
+
+def mat_normales():   # normal de mundo → color 0.5 + 0.5·n (para sacar bordes de quiebre)
+    m = bpy.data.materials.new("normales"); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    geo_ = nt.nodes.new("ShaderNodeNewGeometry")
+    vm = nt.nodes.new("ShaderNodeVectorMath"); vm.operation = "MULTIPLY_ADD"
+    vm.inputs[1].default_value = (0.5, 0.5, 0.5); vm.inputs[2].default_value = (0.5, 0.5, 0.5)
+    em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 1
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(geo_.outputs["Normal"], vm.inputs[0]); nt.links.new(vm.outputs[0], em.inputs["Color"]); nt.links.new(em.outputs[0], out.inputs["Surface"])
+    return m
 
 def mat_profundidad():
     m = bpy.data.materials.new("profundidad"); m.use_nodes = True
@@ -448,7 +607,8 @@ if "--sin-renders" in ARGS:
 # Renders (partes 3 y 4): por vista, 4 tipos en referencias/<vista>/
 #   color.png        colores planos por tipo, sin sombras (gris = sin fuente)
 #   profundidad.png  16 bits gris; 65535 = lo más cercano, 1 = lo más lejano, 0 = cielo; rango en info.json
-#   bordes.png       líneas Freestyle negras sobre blanco
+#   bordes.png       líneas negras sobre blanco, sacadas de la imagen: cambio de tipo (máscara), quiebre de normal (> ~25°)
+#                    o salto/arista en la profundidad (Freestyle tardaba más de 8 min por vista con la ciudad llena)
 #   mascara.png      un color por tipo (MASCARA), cielo negro
 # =====================================================================================
 import numpy as np, struct, zlib
@@ -467,43 +627,65 @@ def png16(ruta, gris):   # PNG gris de 16 bits (sin dependencias)
                 + trozo(b"IDAT", zlib.compress(filas.tobytes(), 6)) + trozo(b"IEND", b""))
 
 def ajustes(modo):
-    exacto = modo in ("mascara", "profundidad")
+    exacto = modo in ("mascara", "profundidad", "normales")
     ESC.eevee.taa_render_samples = 1 if exacto else 16
     ESC.render.filter_size = 0.0 if exacto else 1.5
-    ESC.render.use_freestyle = modo == "bordes"
-    VL.use_freestyle = modo == "bordes"
+    ESC.render.use_freestyle = False
     fmt = ESC.render.image_settings
-    if modo == "profundidad":
+    if modo in ("profundidad", "normales"):
         fmt.file_format = "OPEN_EXR"; fmt.color_depth = "32"; fmt.color_mode = "RGB"
     else:
         fmt.file_format = "PNG"; fmt.color_depth = "8"; fmt.color_mode = "RGB"
     cielo({"color": lin(CIELO), "bordes": (1, 1, 1, 1)}.get(modo, (0, 0, 0, 1)))
     pintar(modo)
 
-def freestyle():
-    fs = VL.freestyle_settings
-    ls = fs.linesets[0] if len(fs.linesets) else fs.linesets.new("bordes")
-    ls.select_by_visibility = True; ls.visibility = "VISIBLE"
-    ls.select_silhouette = ls.select_border = ls.select_crease = True
-    fs.crease_angle = math.radians(134)
-    if ls.linestyle is None: ls.linestyle = bpy.data.linestyles.new("bordes")
-    ls.linestyle.color = (0, 0, 0); ls.linestyle.thickness = 1.5
-    ESC.render.line_thickness_mode = "ABSOLUTE"
-freestyle()
+def png8(ruta, gris):   # PNG gris de 8 bits (sin dependencias)
+    h, w = gris.shape
+    filas = np.zeros((h, 1 + w), dtype=np.uint8); filas[:, 1:] = gris
+    trozo = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    with open(ruta, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + trozo(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0))
+                + trozo(b"IDAT", zlib.compress(filas.tobytes(), 6)) + trozo(b"IEND", b""))
+
+def leer(ruta, res, canales=3):
+    img = bpy.data.images.load(ruta)
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(res[1], res[0], 4)[::-1, :, :canales]
+    bpy.data.images.remove(img)
+    return px
+
+def bordes(prof, normales, mascara):
+    """Líneas donde cambia la máscara (tipo), donde se quiebra la normal (> ~25°) o donde la inversa de la
+    profundidad no es lineal (saltos y aristas; en un plano 1/z es lineal en pantalla)."""
+    e = np.zeros(prof.shape, dtype=bool)
+    hay = prof > 0
+    w = np.where(hay, 1.0 / np.maximum(prof, 1e-6), 0.0)
+    for eje in (0, 1):
+        a = lambda k: np.roll(w, k, axis=eje)
+        seg = np.abs(a(1) - 2 * w + a(-1)) > 0.02 * np.maximum(w, 1e-9)
+        e |= seg & hay
+        e |= hay != np.roll(hay, 1, axis=eje)
+        n2 = np.roll(normales, 1, axis=eje)
+        dot = ((normales - .5) * (n2 - .5)).sum(-1) / 0.25
+        e |= (dot < 0.9) & hay & np.roll(hay, 1, axis=eje)
+        e |= np.abs(mascara - np.roll(mascara, 1, axis=eje)).sum(-1) > 0.05
+    e[0, :] = e[-1, :] = False; e[:, 0] = e[:, -1] = False
+    return np.where(e, 0, 255).astype(np.uint8)
 
 def render_vista(cam, carpeta, info, cuadro=1, res=(1920, 1080)):
     os.makedirs(os.path.join(REF, carpeta), exist_ok=True)
     ESC.camera = cam; ESC.frame_set(cuadro)
     ESC.render.resolution_x, ESC.render.resolution_y = res
-    for modo in ("color", "mascara", "profundidad", "bordes"):
+    for modo in ("color", "mascara", "profundidad", "normales"):
         ajustes(modo)
-        ruta = os.path.join(REF, carpeta, modo + (".exr" if modo == "profundidad" else ".png"))
+        ruta = os.path.join(REF, carpeta, modo + (".exr" if modo in ("profundidad", "normales") else ".png"))
         ESC.render.filepath = ruta
         bpy.ops.render.render(write_still=True)
+        if modo == "normales":
+            nor = leer(ruta, res); os.remove(ruta)
+            masc = leer(os.path.join(REF, carpeta, "mascara.png"), res)
+            png8(os.path.join(REF, carpeta, "bordes.png"), bordes(px, nor, masc))
         if modo == "profundidad":
-            img = bpy.data.images.load(ruta)
-            px = np.array(img.pixels[:], dtype=np.float32).reshape(res[1], res[0], 4)[::-1, :, 0]
-            bpy.data.images.remove(img); os.remove(ruta)
+            px = leer(ruta, res)[:, :, 0]; os.remove(ruta)
             hay = px > 0
             dmin, dmax = float(px[hay].min()), float(px[hay].max())
             g = np.zeros(px.shape, dtype=np.uint16)

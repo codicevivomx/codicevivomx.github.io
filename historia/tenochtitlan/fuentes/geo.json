@@ -353,6 +353,20 @@
    ],
    "nota": "way «Iglesia de San Antonio Abad»"
   },
+  "lugar_cce": {
+   "p": [
+    -175.4,
+    36.5
+   ],
+   "nota": "way 1422209303 «Centro Cultural de España en México», República de Guatemala 18 (Nominatim); caja 19.43507-19.43583 N, 99.13276-99.13308 O"
+  },
+  "lugar_cce_esquina_no": {
+   "p": [
+    -178.5,
+    72
+   ],
+   "nota": "esquina noroeste del predio del Centro Cultural de España (de la caja de Nominatim, 8 m hacia dentro)"
+  },
   "lugar_boturini_258": {
    "p": [
     71.4,

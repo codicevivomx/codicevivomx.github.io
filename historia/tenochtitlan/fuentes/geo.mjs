@@ -121,6 +121,8 @@ const L = {
   guatemala_24: [19.43510, -99.13255, "entre los nodos de Guatemala 22 (19.43511, -99.13260) y 26 (19.43510, -99.13250)"],
   tlatelolco_zona: null, // abajo, del contorno
   san_antonio_abad_iglesia: [19.42186, -99.13321, "way «Iglesia de San Antonio Abad»"],
+  cce: [19.43543, -99.13297, "way 1422209303 «Centro Cultural de España en México», República de Guatemala 18 (Nominatim); caja 19.43507-19.43583 N, 99.13276-99.13308 O"],
+  cce_esquina_no: [19.43575, -99.13300, "esquina noroeste del predio del Centro Cultural de España (de la caja de Nominatim, 8 m hacia dentro)"],
   boturini_258: [19.41895, -99.13062, "Calle Lorenzo Boturini 258 (Nominatim: Cinemex Portal Centro, antiguo predio de la Cooperativa Pascual)"],
 };
 for (const [k, v] of Object.entries(L)) if (v) pon("lugar_" + k, xy(v[0], v[1]), v[2]);

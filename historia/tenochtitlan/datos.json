@@ -5,11 +5,12 @@
   "lon": -99.1313
  },
  "fuentes": {
-  "LL2020": {
+  "LL2019": {
    "autor": "Leonardo López Luján",
    "obra": "«The Templo Mayor of Tenochtitlan», en D. Kurella, M. Berger e I. de Castro (eds.), The Aztecs, Linden-Museum Stuttgart / INAH",
-   "anio": "verificar (catálogo de la exposición «Azteken», 2019-2020)",
-   "paginas": "203-209",
+   "anio": 2019,
+   "anio_evidencia": "créditos del PDF: Hirmer, ISBN 978-3-7774-3378-3; exposición en Stuttgart del 12 oct 2019 al 3 may 2020; Open Library: publicado en 2019",
+   "paginas": "203-223",
    "url": "https://www.mesoweb.com/es/articulos/sub/Templo_Mayor.pdf",
    "tipo": "Proyecto Templo Mayor"
   },
@@ -133,6 +134,134 @@
    "paginas": "artículo (octubre de 1992)",
    "url": "https://www.revistadelauniversidad.mx/downloads/962bf6d3-5a7a-409b-bdfe-11eac977ff8d/rum-OCT.1992-art%c3%adculos-las-obras-publicas.pdf",
    "tipo": "académica"
+  },
+  "LL1993": {
+   "autor": "Leonardo López Luján",
+   "obra": "Las ofrendas del Templo Mayor de Tenochtitlan, INAH",
+   "anio": 1993,
+   "paginas": "71-72",
+   "url": "https://www.mesoweb.com/es/articulos/sub/Ofrendas.pdf",
+   "tipo": "Proyecto Templo Mayor"
+  },
+  "LLA2011": {
+   "autor": "Leonardo López Luján y Alfredo López Austin",
+   "obra": "«El coatepantli de Tenochtitlan», Arqueología Mexicana 111",
+   "anio": 2011,
+   "paginas": "64-71",
+   "url": "https://www.mesoweb.com/es/articulos/sub/AM111.pdf",
+   "tipo": "Arqueología Mexicana (Proyecto Templo Mayor)"
+  },
+  "MZ1989": {
+   "autor": "Marcos Mazari, Raúl J. Marsal y Jesús Alberro",
+   "obra": "«Los asentamientos del Templo Mayor analizados por la mecánica de suelos», Estudios de Cultura Náhuatl 19",
+   "anio": 1989,
+   "paginas": "145-182 (p. 165, 181)",
+   "url": "https://nahuatl.historicas.unam.mx/index.php/ecn/article/view/78324",
+   "tipo": "revisada por pares (modelo de ingeniería, no medida)"
+  },
+  "VG1990": {
+   "autor": "Ana Rita Valero de García Lascurain",
+   "obra": "«Los indios en Tenochtitlan, la ciudad imperial mexica», Anuario de Estudios Americanos 47",
+   "anio": 1990,
+   "paginas": "p. 48 del PDF (cita a Calnek 1974)",
+   "url": "https://estudiosamericanos.revistas.csic.es/index.php/estudiosamericanos/article/download/778/773/774",
+   "tipo": "revisada por pares"
+  },
+  "SL1992": {
+   "autor": "Sonia Lombardo de Ruiz",
+   "obra": "«La arquitectura: intento de reconstrucción de una imagen», Revista de la Universidad de México",
+   "anio": 1992,
+   "paginas": "27 (octubre de 1992)",
+   "url": "https://www.revistadelauniversidad.mx",
+   "tipo": "académica"
+  },
+  "SM1999": {
+   "autor": "Michael E. Smith, Cynthia Heath-Smith y Lisa Montiel",
+   "obra": "«Excavations of Aztec Urban Houses at Yautepec, Mexico», Latin American Antiquity 10 (2)",
+   "anio": 1999,
+   "paginas": "147-148",
+   "url": "https://www.latinamericanstudies.org/aztecs/aztec-houses.pdf",
+   "tipo": "revisada por pares"
+  },
+  "HC1520": {
+   "autor": "Hernán Cortés",
+   "obra": "Segunda Carta de Relación (1520), ed. México 1870",
+   "anio": 1520,
+   "paginas": "143-147",
+   "url": "https://es.wikisource.org/wiki/P%C3%A1gina:13_Cartas_del_Famoso_Conquistador_Hern%C3%A1n_Cort%C3%A9s.pdf/154",
+   "tipo": "crónica (descripción, no medida)"
+  },
+  "INAH_170": {
+   "autor": "INAH",
+   "obra": "Boletín 170 (25 de marzo de 2024): canales en el borde norte de Tlatelolco",
+   "anio": 2024,
+   "paginas": "-",
+   "url": "https://www.inah.gob.mx/boletines",
+   "tipo": "INAH"
+  },
+  "INAH_243": {
+   "autor": "INAH",
+   "obra": "Boletín 243 (2 de mayo de 2024): unidad doméstica junto a un canal en Chapultepec",
+   "anio": 2024,
+   "paginas": "-",
+   "url": "https://www.inah.gob.mx/boletines",
+   "tipo": "INAH"
+  },
+  "INAH_360": {
+   "autor": "Salvador Guilliem Arroyo (INAH)",
+   "obra": "Boletín 360 (11 de junio de 2023): recinto ceremonial de Tlatelolco",
+   "anio": 2023,
+   "paginas": "-",
+   "url": "https://www.inah.gob.mx/boletines",
+   "tipo": "INAH"
+  },
+  "AM93": {
+   "autor": "Raúl Barrera Rodríguez y Gabino López Arenas",
+   "obra": "«Hallazgos en el recinto ceremonial de Tenochtitlan», Arqueología Mexicana 93",
+   "anio": 2008,
+   "paginas": "18-25",
+   "url": "https://arqueologiamexicana.mx/mexico-antiguo/hallazgos-en-el-recinto-ceremonial-de-tenochtitlan",
+   "tipo": "Arqueología Mexicana"
+  },
+  "CA2000": {
+   "autor": "Luis Barba, Agustín Ortiz, Karl F. Link, Luis Lazos y Leonardo López Luján",
+   "obra": "«Estudio geofísico y químico de la Casa de las Águilas», en La Casa de las Águilas: reconstrucción de un pasado, Museo del Templo Mayor / INAH",
+   "anio": 2000,
+   "paginas": "p. 63 del PDF",
+   "url": "https://www.mesoweb.com/es/articulos/sub/Aguilas.pdf",
+   "tipo": "Proyecto Templo Mayor"
+  },
+  "INAH_JP": {
+   "autor": "Raúl Barrera Rodríguez (PAU-INAH)",
+   "obra": "«Juego de pelota», INAH Lugares",
+   "anio": "sin fecha en la página",
+   "paginas": "-",
+   "url": "https://lugares.inah.gob.mx/es/node/5909",
+   "tipo": "INAH"
+  },
+  "INAH_470": {
+   "autor": "INAH",
+   "obra": "Boletín 470 (2022): juego de pelota del recinto",
+   "anio": 2022,
+   "paginas": "-",
+   "url": "https://www.inah.gob.mx/boletines",
+   "tipo": "INAH"
+  },
+  "HP2016": {
+   "autor": "Elsa Hernández Pons",
+   "obra": "«Si las paredes hablaran…», Boletín de Monumentos Históricos, 3a época, 37",
+   "anio": 2016,
+   "paginas": "152-161 (pie de la fig. 2)",
+   "url": "https://revistas.inah.gob.mx/index.php/boletinmonumentos",
+   "tipo": "INAH (revista)"
+  },
+  "LL2017": {
+   "autor": "Leonardo López Luján",
+   "obra": "Al pie del Templo Mayor de Tenochtitlan, t. I (capítulo del autor)",
+   "anio": 2017,
+   "paginas": "p. 43 aprox.",
+   "url": "https://www.mesoweb.com/es/articulos/sub/Al_pie_del_Templo_Mayor.pdf",
+   "tipo": "Proyecto Templo Mayor"
   },
   "OSM": {
    "autor": "Colaboradores de OpenStreetMap (ODbL)",
@@ -692,8 +821,8 @@
    "certeza": "alta",
    "fuente": [
     {
-     "clave": "LL2020",
-     "dato": "p. 204-205: a la llegada de los europeos medía «exactamente 78 metros en su base de norte a sur y 83.6 metros de este a oeste», con unos 45 m de altura; plataforma cuadrangular, pirámide de cuatro cuerpos superpuestos y dos capillas: al sur Huitzilopochtli, al norte Tláloc; doble escalinata en la fachada poniente"
+     "clave": "LL2019",
+     "dato": "p. 206: a la llegada de los europeos medía «exactamente 78 metros en su base de norte a sur y 83.6 metros de este a oeste», con unos 45 m de altura; plataforma cuadrangular, pirámide de cuatro cuerpos superpuestos y dos capillas: al sur Huitzilopochtli, al norte Tláloc; doble escalinata en la fachada poniente"
     },
     {
      "clave": "SP2000",
@@ -716,6 +845,12 @@
    "tipo": "templo",
    "forma": "pirámide escalonada",
    "etapa": "I",
+   "posicion": [
+    0,
+    0,
+    1.3
+   ],
+   "orientacion_grados": -5.6,
    "medidas": {
     "base_ex": 18.4,
     "base_ny": 17.2,
@@ -725,17 +860,15 @@
     "z": 1.3,
     "escala_esquema": 0.22
    },
-   "posicion": [
-    0,
-    0,
-    1.3
-   ],
-   "orientacion_grados": -5.6,
    "certeza": "baja",
    "fuente": [
     {
-     "clave": "LL2020",
+     "clave": "LL2019",
      "dato": "figura 1: fases de construcción del Templo Mayor, fase I, 1325-1375"
+    },
+    {
+     "clave": "LL1993",
+     "dato": "p. 71-72: de esta etapa solo se ven partes (escalones, cuerpos), sin medidas publicadas"
     }
    ],
    "nota": "Fechas con fuente; medidas sin fuente abierta: va en gris, marcada «esquema»."
@@ -750,6 +883,12 @@
    "tipo": "templo",
    "forma": "pirámide escalonada",
    "etapa": "II",
+   "posicion": [
+    0,
+    0,
+    1.3
+   ],
+   "orientacion_grados": -5.6,
    "medidas": {
     "base_ex": 27.6,
     "base_ny": 25.7,
@@ -759,17 +898,15 @@
     "z": 1.3,
     "escala_esquema": 0.33
    },
-   "posicion": [
-    0,
-    0,
-    1.3
-   ],
-   "orientacion_grados": -5.6,
    "certeza": "baja",
    "fuente": [
     {
-     "clave": "LL2020",
+     "clave": "LL2019",
      "dato": "figura 1: fases de construcción del Templo Mayor, fase II, 1375-1427"
+    },
+    {
+     "clave": "LL1993",
+     "dato": "p. 71-72: de esta etapa solo se ven partes (escalones, cuerpos), sin medidas publicadas"
     }
    ],
    "nota": "Fechas con fuente; medidas sin fuente abierta: va en gris, marcada «esquema»."
@@ -784,6 +921,12 @@
    "tipo": "templo",
    "forma": "pirámide escalonada",
    "etapa": "III",
+   "posicion": [
+    0,
+    0,
+    1.3
+   ],
+   "orientacion_grados": -5.6,
    "medidas": {
     "base_ex": 36.8,
     "base_ny": 34.3,
@@ -793,17 +936,15 @@
     "z": 1.3,
     "escala_esquema": 0.44
    },
-   "posicion": [
-    0,
-    0,
-    1.3
-   ],
-   "orientacion_grados": -5.6,
    "certeza": "baja",
    "fuente": [
     {
-     "clave": "LL2020",
+     "clave": "LL2019",
      "dato": "figura 1: fases de construcción del Templo Mayor, fase III, 1427-1440"
+    },
+    {
+     "clave": "LL1993",
+     "dato": "p. 71-72: de esta etapa solo se ven partes (escalones, cuerpos), sin medidas publicadas"
     }
    ],
    "nota": "Fechas con fuente; medidas sin fuente abierta: va en gris, marcada «esquema»."
@@ -818,6 +959,12 @@
    "tipo": "templo",
    "forma": "pirámide escalonada",
    "etapa": "IVa",
+   "posicion": [
+    0,
+    0,
+    1.3
+   ],
+   "orientacion_grados": -5.6,
    "medidas": {
     "base_ex": 46,
     "base_ny": 42.9,
@@ -827,17 +974,15 @@
     "z": 1.3,
     "escala_esquema": 0.55
    },
-   "posicion": [
-    0,
-    0,
-    1.3
-   ],
-   "orientacion_grados": -5.6,
    "certeza": "baja",
    "fuente": [
     {
-     "clave": "LL2020",
+     "clave": "LL2019",
      "dato": "figura 1: fases de construcción del Templo Mayor, fase IVa, 1440-1469"
+    },
+    {
+     "clave": "LL1993",
+     "dato": "p. 71-72: de esta etapa solo se ven partes (escalones, cuerpos), sin medidas publicadas"
     }
    ],
    "nota": "Fechas con fuente; medidas sin fuente abierta: va en gris, marcada «esquema»."
@@ -845,36 +990,40 @@
   {
    "sin_fuente": true,
    "medidas_sin_fuente": [
-    "todas las medidas (esquema: cada etapa dentro de la siguiente)"
+    "base (50.5 × 55 m): deducida, lo que queda dentro de los pasillos de la plataforma",
+    "alto, cuerpos y retroceso (esquema)"
    ],
    "id": "templo_mayor_etapa_IVb",
    "nombre": "Templo Mayor, etapa IVb (1469-1481)",
    "tipo": "templo",
    "forma": "pirámide escalonada",
    "etapa": "IVb",
-   "medidas": {
-    "base_ex": 55.2,
-    "base_ny": 51.5,
-    "alto": 33.3,
-    "cuerpos": 4,
-    "retroceso_por_cuerpo": 0.07,
-    "z": 1.3,
-    "escala_esquema": 0.66
-   },
    "posicion": [
     0,
     0,
     1.3
    ],
    "orientacion_grados": -5.6,
+   "medidas": {
+    "base_ex": 50.5,
+    "base_ny": 55,
+    "alto": 33.3,
+    "cuerpos": 4,
+    "retroceso_por_cuerpo": 0.07,
+    "z": 2.4000000000000004
+   },
    "certeza": "baja",
    "fuente": [
     {
-     "clave": "LL2020",
+     "clave": "LL2019",
      "dato": "figura 1: fases de construcción del Templo Mayor, fase IVb, 1469-1481"
+    },
+    {
+     "clave": "LLA2011",
+     "dato": "p. 66-67: la pirámide IVb se levanta sobre su plataforma, con pasillos norte (60.90 × 2.44 m), sur (60.77 × 2.38 m) y oriente (62.10 × 1.78 m) y un frente poniente de 59.83 × 8.6 m"
     }
    ],
-   "nota": "Fechas con fuente; medidas sin fuente abierta: va en gris, marcada «esquema»."
+   "nota": "Base deducida de la plataforma medida; alto sin fuente: va en gris."
   },
   {
    "sin_fuente": true,
@@ -886,6 +1035,12 @@
    "tipo": "templo",
    "forma": "pirámide escalonada",
    "etapa": "V",
+   "posicion": [
+    0,
+    0,
+    1.3
+   ],
+   "orientacion_grados": -5.6,
    "medidas": {
     "base_ex": 64.4,
     "base_ny": 60.1,
@@ -895,39 +1050,96 @@
     "z": 1.3,
     "escala_esquema": 0.77
    },
-   "posicion": [
-    0,
-    0,
-    1.3
-   ],
-   "orientacion_grados": -5.6,
    "certeza": "baja",
    "fuente": [
     {
-     "clave": "LL2020",
+     "clave": "LL2019",
      "dato": "figura 1: fases de construcción del Templo Mayor, fase V, 1481-1486"
+    },
+    {
+     "clave": "LL1993",
+     "dato": "p. 71-72: de esta etapa solo se ven partes (escalones, cuerpos), sin medidas publicadas"
     }
    ],
    "nota": "Fechas con fuente; medidas sin fuente abierta: va en gris, marcada «esquema»."
   },
   {
-   "sin_fuente": true,
+   "sin_fuente": false,
    "medidas_sin_fuente": [
-    "todas las medidas (esquema: cada etapa dentro de la siguiente)"
+    "0.4 m menos por lado que la VII, solo para que sus caras no se encimen en el render",
+    "alto (36 m): supuesto de un modelo de ingeniería, no medida; ese estudio cuenta seis etapas",
+    "cuerpos y retroceso (los de la VII)"
    ],
    "id": "templo_mayor_etapa_VI",
    "nombre": "Templo Mayor, etapa VI (1486-1502)",
    "tipo": "templo",
    "forma": "pirámide escalonada",
    "etapa": "VI",
+   "posicion": [
+    0,
+    0,
+    1.3
+   ],
+   "orientacion_grados": -5.6,
    "medidas": {
-    "base_ex": 73.6,
-    "base_ny": 68.6,
-    "alto": 43.2,
+    "base_ex": 83.19999999999999,
+    "base_ny": 77.6,
+    "alto": 36,
     "cuerpos": 4,
     "retroceso_por_cuerpo": 0.07,
-    "z": 1.3,
-    "escala_esquema": 0.88
+    "z": 1.3
+   },
+   "certeza": "media",
+   "fuente": [
+    {
+     "clave": "LL2019",
+     "dato": "figura 1: fases de construcción del Templo Mayor, fase VI, 1486-1502"
+    },
+    {
+     "clave": "LL1993",
+     "dato": "p. 72: en la etapa VI el templo «alcanza su máxima expansión hacia sus costados»; la VII «se asienta encima de la plataforma de la Etapa VI, aumentando sus dimensiones únicamente hacia arriba» (misma planta que la VII)"
+    },
+    {
+     "clave": "LL2019",
+     "dato": "p. 206: planta de la última etapa, 78 × 83.6 m"
+    },
+    {
+     "clave": "MZ1989",
+     "dato": "p. 165 y 181: «se supone que en la sexta etapa se alcanzó una altura de 36 m» (modelo de mecánica de suelos)"
+    }
+   ]
+  },
+  {
+   "sin_fuente": false,
+   "medidas_sin_fuente": [
+    "un solo alto (1.10 m) para los cuatro lados (los pasillos miden 0.52-0.70 m)",
+    "las cuatro piezas se ajustan en una caja (los largos no cierran exacto)"
+   ],
+   "id": "templo_mayor_plataforma_IVb",
+   "nombre": "Templo Mayor, plataforma de la etapa IVb (1469-1481)",
+   "tipo": "plataforma",
+   "forma": "plataforma con pasillos",
+   "etapa": "IVb",
+   "medidas": {
+    "frente_poniente": [
+     59.83,
+     8.6
+    ],
+    "norte": [
+     60.9,
+     2.44
+    ],
+    "sur": [
+     60.77,
+     2.38
+    ],
+    "oriente": [
+     62.1,
+     1.78
+    ],
+    "alto": 1.1,
+    "escalinata_largo": 33.87,
+    "z": 1.3
    },
    "posicion": [
     0,
@@ -935,14 +1147,14 @@
     1.3
    ],
    "orientacion_grados": -5.6,
-   "certeza": "baja",
+   "certeza": "alta",
    "fuente": [
     {
-     "clave": "LL2020",
-     "dato": "figura 1: fases de construcción del Templo Mayor, fase VI, 1486-1502"
+     "clave": "LLA2011",
+     "dato": "p. 66-67: «Tiene 59.83 m de longitud, 8.6 m de ancho y 1.10 m de altura, además de una escalinata de 33.87 m de largo y de sólo cuatro peldaños»; pasillos norte (60.90 x 2.44 m x 52 cm), sur (60.77 x 2.38 m x 70 cm) y este (62.10 x 1.78 m x 52 cm)"
     }
    ],
-   "nota": "Fechas con fuente; medidas sin fuente abierta: va en gris, marcada «esquema»."
+   "nota": "Queda dentro de las etapas V a VII: solo se ve en el corte."
   },
   {
    "sin_fuente": false,
@@ -988,9 +1200,9 @@
    ]
   },
   {
-   "sin_fuente": true,
+   "sin_fuente": false,
    "medidas_sin_fuente": [
-    "posición exacta (la fuente solo da la calle)",
+    "lugar este-oeste (centrado con el templo de Ehécatl)",
     "ancho del callejón y largo de los cabezales",
     "alto de los muros"
    ],
@@ -1007,19 +1219,27 @@
     "z": 1.3
    },
    "posicion": [
-    -217.7,
-    -35.6,
+    -206.6,
+    -35.9,
     1.3
    ],
    "orientacion_grados": -5.6,
-   "certeza": "baja",
+   "certeza": "media",
    "fuente": [
+    {
+     "clave": "INAH_JP",
+     "dato": "«La penúltima etapa, ubicada a 6.45 m. al sur del templo de Ehécatl»; lo hallado es su costado norte, en Guatemala 16, «plataforma orientada de este a oeste»"
+    },
+    {
+     "clave": "INAH_470",
+     "dato": "«vinculado en un eje que coincide con el adoratorio» de Huitzilopochtli (no se usa: ver dudas)"
+    },
     {
      "clave": "INAH_267",
      "dato": "«llegó a tener aproximadamente 50 metros de longitud, con una orientación de este a oeste, un ancho de 34 metros»; «un patio alargado y dos patios cabezales que formaban una I»; en la calle República de Guatemala"
     }
    ],
-   "nota": "Medidas generales con fuente; su lugar no: va en gris."
+   "nota": "Su costado norte a 6.45 m al sur del templo de Ehécatl (INAH Lugares)."
   },
   {
    "sin_fuente": false,
@@ -1058,8 +1278,77 @@
   {
    "sin_fuente": true,
    "medidas_sin_fuente": [
-    "forma (caja que abarca los dos edificios de hoy)",
-    "alto"
+    "tamaño: se usó el área excavada (34 × 21 m), no es el edificio",
+    "alto (1.2 m)"
+   ],
+   "id": "calmecac",
+   "nombre": "Calmécac (probable)",
+   "tipo": "plataforma",
+   "forma": "caja",
+   "medidas": {
+    "largo_ex": 34,
+    "ancho_ny": 21,
+    "alto": 1.2,
+    "z": 1.3,
+    "fachada": "sur"
+   },
+   "posicion": [
+    -162.6,
+    59.9,
+    1.3
+   ],
+   "orientacion_grados": -5.6,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "AM93",
+     "dato": "p. 18-25: bajo el Centro Cultural de España (Guatemala 18 / Donceles 97), «hacia la esquina noroeste del cuadrángulo»; superficie excavada «de 34 por 21 m»; cuartos de «dos y medio por tres metros» sobre «una plataforma con escalinata en su fachada principal, que daba al sur»"
+    },
+    {
+     "clave": "OSM",
+     "dato": "predio del Centro Cultural de España (Nominatim)"
+    }
+   ],
+   "nota": "Lugar con fuente; tamaño del edificio no: va en gris."
+  },
+  {
+   "sin_fuente": false,
+   "medidas_sin_fuente": [
+    "ancho de cada ala (12 m)",
+    "alto (2 m)",
+    "distancia al Templo Mayor (8 m) y lugar este-oeste (centrada con él)"
+   ],
+   "id": "casa_aguilas",
+   "nombre": "Casa de las Águilas",
+   "tipo": "plataforma",
+   "forma": "planta en L",
+   "medidas": {
+    "largo_ex": 52,
+    "ancho_ny": 32,
+    "ala": 12,
+    "alto": 2,
+    "z": 1.3,
+    "alas": "norte (a lo largo, E-O) y oriente (N-S)"
+   },
+   "posicion": [
+    6.1,
+    62.7,
+    1.3
+   ],
+   "orientacion_grados": -5.6,
+   "certeza": "media",
+   "fuente": [
+    {
+     "clave": "CA2000",
+     "dato": "p. 63: «tiene una planta en forma de L, y mide 52 m de este a oeste y unos 32 m de norte a sur. Cuenta con dos escalinatas de acceso en su extremo occidental, una orientada al sur y la otra al oeste»; «a unos cuantos metros al norte del Templo Mayor»; la última plataforma tiene «forma de letra L recostada»"
+    }
+   ]
+  },
+  {
+   "sin_fuente": false,
+   "medidas_sin_fuente": [
+    "forma (caja que abarca los dos edificios de hoy, que ocupan esas manzanas)",
+    "alto de la plataforma (0.3 m)"
    ],
    "id": "palacio_moctezuma",
    "nombre": "Casas Nuevas de Moctezuma (palacio)",
@@ -1084,7 +1373,7 @@
       -172.4
      ]
     ],
-    "alto": 6,
+    "alto": 0.3,
     "z": 1
    },
    "posicion": [
@@ -1093,8 +1382,12 @@
     0
    ],
    "orientacion_grados": 0,
-   "certeza": "baja",
+   "certeza": "media",
    "fuente": [
+    {
+     "clave": "HP2016",
+     "dato": "pie de la fig. 2: perímetro de las Casas Nuevas: al norte Moneda, al sur Corregidora, al oriente Correo Mayor, al poniente la Plaza de la Constitución; «la extensión original era hasta la actual calle de Venustiano Carranza»"
+    },
     {
      "clave": "INAH_PN",
      "dato": "el área que hoy ocupa el Palacio Nacional, «extending to the current building of the Supreme Court of Justice of the Nation, was home to the New Houses of the tlatoani Moctezuma Xocoyotzin»"
@@ -1104,7 +1397,7 @@
      "dato": "contornos de hoy del Palacio Nacional y de la Suprema Corte"
     }
    ],
-   "nota": "Lugar con fuente; forma y alto no: va en gris."
+   "nota": "Plataforma con lugar y límites con fuente; sus patios y crujías van aparte, en gris."
   },
   {
    "sin_fuente": true,
@@ -1155,7 +1448,7 @@
       -57.9
      ]
     ],
-    "alto": 6,
+    "alto": 0.3,
     "z": 1
    },
    "posicion": [
@@ -1221,7 +1514,7 @@
      "dato": "«identical in size, orientation and architecture to the Templo Mayor of Tenayuca and Tenochtitlan»; escalinatas «oriented to the west»; siete etapas y dos ampliaciones de la fachada"
     },
     {
-     "clave": "LL2020",
+     "clave": "LL2019",
      "dato": "medidas del de Tenochtitlan, que se copian"
     },
     {
@@ -1706,65 +1999,6 @@
    "nota": "Existe por la fuente; medidas no: gris."
   },
   {
-   "sin_fuente": true,
-   "medidas_sin_fuente": [
-    "tamaño del lote (20 m) y alto de la casa",
-    "cada cuántos lotes pasa un canal",
-    "límites de la zona"
-   ],
-   "id": "zona_casas",
-   "nombre": "Zona tipo de casas y canales (Cuepopan, junto a la calzada de Tlacopan)",
-   "tipo": "casa",
-   "forma": "patrón",
-   "medidas": {
-    "zona": [
-     [
-      -900,
-      15
-     ],
-     [
-      -400,
-      15
-     ],
-     [
-      -400,
-      220
-     ],
-     [
-      -900,
-      220
-     ]
-    ],
-    "lote": 20,
-    "alto_casa": 3,
-    "canal_ancho": 1.1,
-    "canales_cada": 4,
-    "orientaciones": [
-     "E-O",
-     "S-N"
-    ],
-    "z": 1
-   },
-   "posicion": [
-    0,
-    0,
-    0
-   ],
-   "orientacion_grados": 0,
-   "certeza": "baja",
-   "fuente": [
-    {
-     "clave": "JM2020",
-     "dato": "b.1.4, citando a Sánchez Vázquez et al.: «algunas evidencias de casas habitación en las cercanías de las calzadas de Tlacopan, del Tepeyac y la acequia de Mixcoatechialtitlan (Eje Central)»"
-    },
-    {
-     "clave": "CF1997",
-     "dato": "p. 11: 25 canales prehispánicos de 0.40 a 2.20 m de amplitud, promedio 1.10 m; 15 van de E-O y 9 de S-N"
-    }
-   ],
-   "nota": "Ancho y rumbo de los canales con fuente; el lote no: va en gris."
-  },
-  {
    "sin_fuente": false,
    "medidas_sin_fuente": [
     "se tomó el punto medio (16 × 2.25 m)",
@@ -1831,6 +2065,1877 @@
      "dato": "Lorenzo Boturini 258"
     }
    ]
+  },
+  {
+   "sin_fuente": false,
+   "medidas_sin_fuente": [
+    "lado del solar (17 × 17 m = 289 m², dentro de los 100-500 m² de la fuente)",
+    "manzanas de 4 × 2 solares",
+    "ancho de la calle (3 m): la fuente dice mitad tierra y mitad agua, sin medida (calles en gris)",
+    "crujía (2.5 m, de los cuartos de 1.8-2.5 m) y alto (3 m, un nivel)",
+    "orientación de la retícula (la del Templo Mayor)"
+   ],
+   "id": "barrio_casas_tenochtitlan",
+   "nombre": "Barrios de casas, calles y canales (Tenochtitlan)",
+   "tipo": "casa",
+   "forma": "patrón urbano",
+   "medidas": {
+    "zona": [
+     [
+      -258.3,
+      -1416.4
+     ],
+     [
+      -297.7,
+      -1908.7
+     ],
+     [
+      1044.9,
+      -2020.8
+     ],
+     [
+      1300.8,
+      -222
+     ],
+     [
+      1059.1,
+      -84.8
+     ],
+     [
+      1052.3,
+      657.1
+     ],
+     [
+      862.3,
+      836.4
+     ],
+     [
+      -1191.4,
+      998.6
+     ],
+     [
+      -1316.6,
+      509.4
+     ],
+     [
+      -1529.2,
+      225.5
+     ],
+     [
+      -1664.2,
+      53
+     ],
+     [
+      -1856.4,
+      40.8
+     ],
+     [
+      -1897.2,
+      -298.1
+     ],
+     [
+      -1938.6,
+      -291.7
+     ],
+     [
+      -2046,
+      -850.6
+     ],
+     [
+      -1842,
+      -871
+     ],
+     [
+      -1442.6,
+      -1258.7
+     ]
+    ],
+    "excluir": {
+     "poligonos": [
+      [
+       [
+        -291.7,
+        -205.9
+       ],
+       [
+        153,
+        -206.9
+       ],
+       [
+        198.4,
+        134.9
+       ],
+       [
+        -245,
+        197.4
+       ]
+      ],
+      [
+       [
+        -460.6,
+        -334
+       ],
+       [
+        307.8,
+        -351.7
+       ],
+       [
+        377.5,
+        248.2
+       ],
+       [
+        -387.9,
+        354
+       ]
+      ],
+      [
+       [
+        -94.3,
+        -483.2
+       ],
+       [
+        126.5,
+        -483.2
+       ],
+       [
+        126.5,
+        -172.4
+       ],
+       [
+        -94.3,
+        -172.4
+       ]
+      ],
+      [
+       [
+        -288.9,
+        -57.9
+       ],
+       [
+        -296.7,
+        -114.2
+       ],
+       [
+        -391.2,
+        -101.2
+       ],
+       [
+        -385.7,
+        -62.1
+       ],
+       [
+        -369.1,
+        -64.3
+       ],
+       [
+        -367.1,
+        -50.2
+       ],
+       [
+        -366.7,
+        -47.2
+       ],
+       [
+        -336.4,
+        -51.4
+       ],
+       [
+        -288.9,
+        -57.9
+       ]
+      ],
+      [
+       [
+        -258.3,
+        -1416.4
+       ],
+       [
+        -297.7,
+        -1908.7
+       ],
+       [
+        1044.9,
+        -2020.8
+       ],
+       [
+        1175.9,
+        -1100
+       ],
+       [
+        -1606.1,
+        -1100
+       ],
+       [
+        -1442.6,
+        -1258.7
+       ]
+      ],
+      [
+       [
+        1175.9,
+        -1100
+       ],
+       [
+        1300.8,
+        -222
+       ],
+       [
+        1059.1,
+        -84.8
+       ],
+       [
+        1052.3,
+        657.1
+       ],
+       [
+        862.3,
+        836.4
+       ],
+       [
+        700,
+        849.2
+       ],
+       [
+        700,
+        -1100
+       ]
+      ],
+      [
+       [
+        -118.6,
+        -1847.8
+       ],
+       [
+        261.4,
+        -1847.8
+       ],
+       [
+        261.4,
+        -1727.8
+       ],
+       [
+        -118.6,
+        -1727.8
+       ]
+      ]
+     ],
+     "lineas": [
+      {
+       "linea": [
+        [
+         -69.1,
+         -201.2
+        ],
+        [
+         -138.2,
+         -1270.3
+        ],
+        [
+         -48.6,
+         -1274
+        ],
+        [
+         -149.2,
+         -1276.9
+        ],
+        [
+         -74.4,
+         -1277.2
+        ],
+        [
+         -152.1,
+         -1281.9
+        ],
+        [
+         -238.1,
+         -1379.9
+        ],
+        [
+         -264.5,
+         -1402.1
+        ],
+        [
+         -258.3,
+         -1416.4
+        ],
+        [
+         -555.1,
+         -3495.3
+        ],
+        [
+         -534.1,
+         -3496.7
+        ],
+        [
+         -558.9,
+         -3521.2
+        ],
+        [
+         -537.7,
+         -3522.5
+        ],
+        [
+         -559.7,
+         -3527.1
+        ],
+        [
+         -549.2,
+         -3607.1
+        ],
+        [
+         -574.6,
+         -3622.1
+        ],
+        [
+         -554.4,
+         -3642.7
+        ],
+        [
+         -584.5,
+         -3685.5
+        ],
+        [
+         -562.7,
+         -3698.8
+        ],
+        [
+         -567,
+         -3727.5
+        ],
+        [
+         -592.1,
+         -3733.5
+        ],
+        [
+         -568.7,
+         -3739.2
+        ],
+        [
+         -572.6,
+         -3741.5
+        ],
+        [
+         1205.6,
+         -8637.7
+        ]
+       ],
+       "ancho": 28
+      },
+      {
+       "linea": [
+        [
+         -262.4,
+         -4.8
+        ],
+        [
+         -4641.7,
+         1968.2
+        ]
+       ],
+       "ancho": 52
+      },
+      {
+       "linea": [
+        [
+         -24,
+         161.1
+        ],
+        [
+         1411.4,
+         5506.1
+        ]
+       ],
+       "ancho": 18.5
+      },
+      {
+       "linea": [
+        [
+         -1191.4,
+         998.6
+        ],
+        [
+         862.3,
+         836.4
+        ]
+       ],
+       "ancho": 14
+      }
+     ]
+    },
+    "lote": [
+     17,
+     17
+    ],
+    "manzana": [
+     4,
+     2
+    ],
+    "entre_manzanas_u": {
+     "calle": 3,
+     "canal": 1.1
+    },
+    "entre_manzanas_v": {
+     "calle": 3,
+     "canal": 1.1
+    },
+    "contenido": "casa",
+    "casa": {
+     "crujia": 2.5,
+     "alto": 3,
+     "patio": true,
+     "retiro": 0.5
+    },
+    "orientacion_grados": -5.6,
+    "z": 1,
+    "partes_sin_fuente": [
+     "calles"
+    ]
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": -5.6,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "VG1990",
+     "dato": "p. 48 (cita a Calnek 1974): áreas residenciales «con superficies que iban desde los 100 a los 500 metros cuadrados; cada área estaba ocupada por una o varias casitas en su interior que raras veces daban a la calle ya que por lo general, tenían la fachada hacia el patio»; construcciones «formadas de una sola pieza»"
+    },
+    {
+     "clave": "SM1999",
+     "dato": "p. 147-148: «Most of the commoner houses in Tenochtitlan were small structures arranged in walled compounds»"
+    },
+    {
+     "clave": "HC1520",
+     "dato": "p. 143: calles «la mitad de tierra, y por la otra mitad es agua, por la cual andan en sus canoas»"
+    },
+    {
+     "clave": "CF1997",
+     "dato": "p. 11: canales de 0.40 a 2.20 m, promedio 1.10 m; 15 E-O y 9 S-N"
+    },
+    {
+     "clave": "INAH_243",
+     "dato": "cuartos de una casa junto a un canal, de 1.8 a 2.5 m de largo"
+    }
+   ],
+   "nota": "Casas de un nivel alrededor de un patio, en solares; entre manzanas, calle de tierra junto a un canal."
+  },
+  {
+   "sin_fuente": false,
+   "medidas_sin_fuente": [
+    "lado del solar (17 × 17 m = 289 m², dentro de los 100-500 m² de la fuente)",
+    "manzanas de 4 × 2 solares",
+    "ancho de la calle (3 m): la fuente dice mitad tierra y mitad agua, sin medida (calles en gris)",
+    "crujía (2.5 m, de los cuartos de 1.8-2.5 m) y alto (3 m, un nivel)",
+    "orientación de la retícula (la del Templo Mayor)"
+   ],
+   "id": "barrio_casas_tlatelolco",
+   "nombre": "Barrios de casas, calles y canales (Tlatelolco)",
+   "tipo": "casa",
+   "forma": "patrón urbano",
+   "medidas": {
+    "zona": [
+     [
+      862.3,
+      836.4
+     ],
+     [
+      396.1,
+      1427.7
+     ],
+     [
+      360.1,
+      1945.1
+     ],
+     [
+      322.2,
+      2054
+     ],
+     [
+      -687.7,
+      2381.7
+     ],
+     [
+      -950.4,
+      2228.8
+     ],
+     [
+      -1180,
+      1043.1
+     ],
+     [
+      -1191.4,
+      998.6
+     ]
+    ],
+    "excluir": {
+     "poligonos": [
+      [
+       [
+        -866.9,
+        1619.5
+       ],
+       [
+        -468.8,
+        1580.4
+       ],
+       [
+        -429.7,
+        1978.5
+       ],
+       [
+        -827.8,
+        2017.6
+       ]
+      ],
+      [
+       [
+        -937.6,
+        1709.2
+       ],
+       [
+        -738.5,
+        1689.7
+       ],
+       [
+        -719,
+        1888.8
+       ],
+       [
+        -918.1,
+        1908.3
+       ]
+      ]
+     ],
+     "lineas": [
+      {
+       "linea": [
+        [
+         -69.1,
+         -201.2
+        ],
+        [
+         -138.2,
+         -1270.3
+        ],
+        [
+         -48.6,
+         -1274
+        ],
+        [
+         -149.2,
+         -1276.9
+        ],
+        [
+         -74.4,
+         -1277.2
+        ],
+        [
+         -152.1,
+         -1281.9
+        ],
+        [
+         -238.1,
+         -1379.9
+        ],
+        [
+         -264.5,
+         -1402.1
+        ],
+        [
+         -258.3,
+         -1416.4
+        ],
+        [
+         -555.1,
+         -3495.3
+        ],
+        [
+         -534.1,
+         -3496.7
+        ],
+        [
+         -558.9,
+         -3521.2
+        ],
+        [
+         -537.7,
+         -3522.5
+        ],
+        [
+         -559.7,
+         -3527.1
+        ],
+        [
+         -549.2,
+         -3607.1
+        ],
+        [
+         -574.6,
+         -3622.1
+        ],
+        [
+         -554.4,
+         -3642.7
+        ],
+        [
+         -584.5,
+         -3685.5
+        ],
+        [
+         -562.7,
+         -3698.8
+        ],
+        [
+         -567,
+         -3727.5
+        ],
+        [
+         -592.1,
+         -3733.5
+        ],
+        [
+         -568.7,
+         -3739.2
+        ],
+        [
+         -572.6,
+         -3741.5
+        ],
+        [
+         1205.6,
+         -8637.7
+        ]
+       ],
+       "ancho": 28
+      },
+      {
+       "linea": [
+        [
+         -262.4,
+         -4.8
+        ],
+        [
+         -4641.7,
+         1968.2
+        ]
+       ],
+       "ancho": 52
+      },
+      {
+       "linea": [
+        [
+         -24,
+         161.1
+        ],
+        [
+         1411.4,
+         5506.1
+        ]
+       ],
+       "ancho": 18.5
+      },
+      {
+       "linea": [
+        [
+         -1191.4,
+         998.6
+        ],
+        [
+         862.3,
+         836.4
+        ]
+       ],
+       "ancho": 14
+      }
+     ]
+    },
+    "lote": [
+     17,
+     17
+    ],
+    "manzana": [
+     4,
+     2
+    ],
+    "entre_manzanas_u": {
+     "calle": 3,
+     "canal": 1.1
+    },
+    "entre_manzanas_v": {
+     "calle": 3,
+     "canal": 1.1
+    },
+    "contenido": "casa",
+    "casa": {
+     "crujia": 2.5,
+     "alto": 3,
+     "patio": true,
+     "retiro": 0.5
+    },
+    "orientacion_grados": -5.6,
+    "z": 1,
+    "partes_sin_fuente": [
+     "calles"
+    ]
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": -5.6,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "VG1990",
+     "dato": "p. 48 (cita a Calnek 1974): áreas residenciales «con superficies que iban desde los 100 a los 500 metros cuadrados; cada área estaba ocupada por una o varias casitas en su interior que raras veces daban a la calle ya que por lo general, tenían la fachada hacia el patio»; construcciones «formadas de una sola pieza»"
+    },
+    {
+     "clave": "SM1999",
+     "dato": "p. 147-148: «Most of the commoner houses in Tenochtitlan were small structures arranged in walled compounds»"
+    },
+    {
+     "clave": "HC1520",
+     "dato": "p. 143: calles «la mitad de tierra, y por la otra mitad es agua, por la cual andan en sus canoas»"
+    },
+    {
+     "clave": "CF1997",
+     "dato": "p. 11: canales de 0.40 a 2.20 m, promedio 1.10 m; 15 E-O y 9 S-N"
+    },
+    {
+     "clave": "INAH_243",
+     "dato": "cuartos de una casa junto a un canal, de 1.8 a 2.5 m de largo"
+    },
+    {
+     "clave": "INAH_170",
+     "dato": "en el borde norte de Tlatelolco, «canales de diferentes dimensiones -que varían entre 1 y 8 metros de ancho-»"
+    }
+   ]
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "todo: solar de 40 m, crujía de 6 m, alto de 4 m, franja de 220 m alrededor del recinto"
+   ],
+   "id": "barrio_nobles",
+   "nombre": "Casas de nobles junto al recinto",
+   "tipo": "casa",
+   "forma": "patrón urbano",
+   "medidas": {
+    "zona": [
+     [
+      -460.6,
+      -334
+     ],
+     [
+      307.8,
+      -351.7
+     ],
+     [
+      377.5,
+      248.2
+     ],
+     [
+      -387.9,
+      354
+     ]
+    ],
+    "excluir": {
+     "poligonos": [
+      [
+       [
+        -291.7,
+        -205.9
+       ],
+       [
+        153,
+        -206.9
+       ],
+       [
+        198.4,
+        134.9
+       ],
+       [
+        -245,
+        197.4
+       ]
+      ],
+      [
+       [
+        -94.3,
+        -483.2
+       ],
+       [
+        126.5,
+        -483.2
+       ],
+       [
+        126.5,
+        -172.4
+       ],
+       [
+        -94.3,
+        -172.4
+       ]
+      ],
+      [
+       [
+        -288.9,
+        -57.9
+       ],
+       [
+        -296.7,
+        -114.2
+       ],
+       [
+        -391.2,
+        -101.2
+       ],
+       [
+        -385.7,
+        -62.1
+       ],
+       [
+        -369.1,
+        -64.3
+       ],
+       [
+        -367.1,
+        -50.2
+       ],
+       [
+        -366.7,
+        -47.2
+       ],
+       [
+        -336.4,
+        -51.4
+       ],
+       [
+        -288.9,
+        -57.9
+       ]
+      ]
+     ],
+     "lineas": [
+      {
+       "linea": [
+        [
+         -69.1,
+         -201.2
+        ],
+        [
+         -138.2,
+         -1270.3
+        ],
+        [
+         -48.6,
+         -1274
+        ],
+        [
+         -149.2,
+         -1276.9
+        ],
+        [
+         -74.4,
+         -1277.2
+        ],
+        [
+         -152.1,
+         -1281.9
+        ],
+        [
+         -238.1,
+         -1379.9
+        ],
+        [
+         -264.5,
+         -1402.1
+        ],
+        [
+         -258.3,
+         -1416.4
+        ],
+        [
+         -555.1,
+         -3495.3
+        ],
+        [
+         -534.1,
+         -3496.7
+        ],
+        [
+         -558.9,
+         -3521.2
+        ],
+        [
+         -537.7,
+         -3522.5
+        ],
+        [
+         -559.7,
+         -3527.1
+        ],
+        [
+         -549.2,
+         -3607.1
+        ],
+        [
+         -574.6,
+         -3622.1
+        ],
+        [
+         -554.4,
+         -3642.7
+        ],
+        [
+         -584.5,
+         -3685.5
+        ],
+        [
+         -562.7,
+         -3698.8
+        ],
+        [
+         -567,
+         -3727.5
+        ],
+        [
+         -592.1,
+         -3733.5
+        ],
+        [
+         -568.7,
+         -3739.2
+        ],
+        [
+         -572.6,
+         -3741.5
+        ],
+        [
+         1205.6,
+         -8637.7
+        ]
+       ],
+       "ancho": 28
+      },
+      {
+       "linea": [
+        [
+         -262.4,
+         -4.8
+        ],
+        [
+         -4641.7,
+         1968.2
+        ]
+       ],
+       "ancho": 52
+      },
+      {
+       "linea": [
+        [
+         -24,
+         161.1
+        ],
+        [
+         1411.4,
+         5506.1
+        ]
+       ],
+       "ancho": 18.5
+      },
+      {
+       "linea": [
+        [
+         -1191.4,
+         998.6
+        ],
+        [
+         862.3,
+         836.4
+        ]
+       ],
+       "ancho": 14
+      }
+     ]
+    },
+    "lote": [
+     40,
+     40
+    ],
+    "manzana": [
+     2,
+     2
+    ],
+    "entre_manzanas_u": {
+     "calle": 5,
+     "canal": 2
+    },
+    "entre_manzanas_v": {
+     "calle": 5,
+     "canal": 2
+    },
+    "contenido": "casa",
+    "casa": {
+     "crujia": 6,
+     "alto": 4,
+     "patio": true,
+     "retiro": 1
+    },
+    "orientacion_grados": -5.6,
+    "z": 1
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": -5.6,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "SL1992",
+     "dato": "p. 27: hacia el centro, casas de «cal y canto» que «estaban constituidas por varias dependencias en torno a un patio» (sin medidas)"
+    }
+   ],
+   "nota": "Existen por la fuente; ni tamaño ni lugar: van en gris."
+  },
+  {
+   "sin_fuente": false,
+   "medidas_sin_fuente": [
+    "que estén en la orilla sur (y < −1100) y oriente (x > 700): el encargo; la fuente solo dice «hacia las orillas»",
+    "tiras de 16 m (punto medio de 6-26) × 2.25 m, 5 por solar",
+    "canal entre grupos (4 m)",
+    "solar y casa (10 m de fondo; casa de 6 × 4 × 3 m): en gris"
+   ],
+   "id": "barrio_chinampas_sur",
+   "nombre": "Barrio de chinampas, orilla sur",
+   "tipo": "chinampa",
+   "forma": "patrón urbano",
+   "medidas": {
+    "zona": [
+     [
+      -258.3,
+      -1416.4
+     ],
+     [
+      -297.7,
+      -1908.7
+     ],
+     [
+      1044.9,
+      -2020.8
+     ],
+     [
+      1175.9,
+      -1100
+     ],
+     [
+      -1606.1,
+      -1100
+     ],
+     [
+      -1442.6,
+      -1258.7
+     ]
+    ],
+    "excluir": {
+     "poligonos": [
+      [
+       [
+        -118.6,
+        -1847.8
+       ],
+       [
+        261.4,
+        -1847.8
+       ],
+       [
+        261.4,
+        -1727.8
+       ],
+       [
+        -118.6,
+        -1727.8
+       ]
+      ]
+     ],
+     "lineas": [
+      {
+       "linea": [
+        [
+         -69.1,
+         -201.2
+        ],
+        [
+         -138.2,
+         -1270.3
+        ],
+        [
+         -48.6,
+         -1274
+        ],
+        [
+         -149.2,
+         -1276.9
+        ],
+        [
+         -74.4,
+         -1277.2
+        ],
+        [
+         -152.1,
+         -1281.9
+        ],
+        [
+         -238.1,
+         -1379.9
+        ],
+        [
+         -264.5,
+         -1402.1
+        ],
+        [
+         -258.3,
+         -1416.4
+        ],
+        [
+         -555.1,
+         -3495.3
+        ],
+        [
+         -534.1,
+         -3496.7
+        ],
+        [
+         -558.9,
+         -3521.2
+        ],
+        [
+         -537.7,
+         -3522.5
+        ],
+        [
+         -559.7,
+         -3527.1
+        ],
+        [
+         -549.2,
+         -3607.1
+        ],
+        [
+         -574.6,
+         -3622.1
+        ],
+        [
+         -554.4,
+         -3642.7
+        ],
+        [
+         -584.5,
+         -3685.5
+        ],
+        [
+         -562.7,
+         -3698.8
+        ],
+        [
+         -567,
+         -3727.5
+        ],
+        [
+         -592.1,
+         -3733.5
+        ],
+        [
+         -568.7,
+         -3739.2
+        ],
+        [
+         -572.6,
+         -3741.5
+        ],
+        [
+         1205.6,
+         -8637.7
+        ]
+       ],
+       "ancho": 28
+      },
+      {
+       "linea": [
+        [
+         -262.4,
+         -4.8
+        ],
+        [
+         -4641.7,
+         1968.2
+        ]
+       ],
+       "ancho": 52
+      },
+      {
+       "linea": [
+        [
+         -24,
+         161.1
+        ],
+        [
+         1411.4,
+         5506.1
+        ]
+       ],
+       "ancho": 18.5
+      },
+      {
+       "linea": [
+        [
+         -1191.4,
+         998.6
+        ],
+        [
+         862.3,
+         836.4
+        ]
+       ],
+       "ancho": 14
+      }
+     ]
+    },
+    "lote": [
+     16.75,
+     27.1
+    ],
+    "manzana": [
+     4,
+     1
+    ],
+    "entre_manzanas_u": {
+     "calle": 0,
+     "canal": 4
+    },
+    "entre_manzanas_v": {
+     "calle": 0,
+     "canal": 4
+    },
+    "contenido": "chinampa",
+    "chinampa": {
+     "ancho": 2.25,
+     "canal": 1.1,
+     "alto": 0.45,
+     "casa": {
+      "fondo": 10,
+      "frente": 6,
+      "fondo_casa": 4,
+      "alto": 3
+     }
+    },
+    "orientacion_grados": -5.6,
+    "z": 1,
+    "partes_sin_fuente": [
+     "casas",
+     "solares"
+    ]
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": -5.6,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "SL1992",
+     "dato": "p. 27: hacia las orillas, casas unifamiliares «construidas dentro de las chinampas»"
+    },
+    {
+     "clave": "AM184",
+     "dato": "chinampas de Ateponazco (dentro de la isla): 6 a 26 m de largo, 2 a 2.50 m de ancho, hasta 90 cm de alto; cuadretes alternados"
+    },
+    {
+     "clave": "CF1997",
+     "dato": "canal promedio 1.10 m"
+    }
+   ]
+  },
+  {
+   "sin_fuente": false,
+   "medidas_sin_fuente": [
+    "que estén en la orilla sur (y < −1100) y oriente (x > 700): el encargo; la fuente solo dice «hacia las orillas»",
+    "tiras de 16 m (punto medio de 6-26) × 2.25 m, 5 por solar",
+    "canal entre grupos (4 m)",
+    "solar y casa (10 m de fondo; casa de 6 × 4 × 3 m): en gris"
+   ],
+   "id": "barrio_chinampas_oriente",
+   "nombre": "Barrio de chinampas, orilla oriente",
+   "tipo": "chinampa",
+   "forma": "patrón urbano",
+   "medidas": {
+    "zona": [
+     [
+      1175.9,
+      -1100
+     ],
+     [
+      1300.8,
+      -222
+     ],
+     [
+      1059.1,
+      -84.8
+     ],
+     [
+      1052.3,
+      657.1
+     ],
+     [
+      862.3,
+      836.4
+     ],
+     [
+      700,
+      849.2
+     ],
+     [
+      700,
+      -1100
+     ]
+    ],
+    "excluir": {
+     "poligonos": [
+      [
+       [
+        -118.6,
+        -1847.8
+       ],
+       [
+        261.4,
+        -1847.8
+       ],
+       [
+        261.4,
+        -1727.8
+       ],
+       [
+        -118.6,
+        -1727.8
+       ]
+      ]
+     ],
+     "lineas": [
+      {
+       "linea": [
+        [
+         -69.1,
+         -201.2
+        ],
+        [
+         -138.2,
+         -1270.3
+        ],
+        [
+         -48.6,
+         -1274
+        ],
+        [
+         -149.2,
+         -1276.9
+        ],
+        [
+         -74.4,
+         -1277.2
+        ],
+        [
+         -152.1,
+         -1281.9
+        ],
+        [
+         -238.1,
+         -1379.9
+        ],
+        [
+         -264.5,
+         -1402.1
+        ],
+        [
+         -258.3,
+         -1416.4
+        ],
+        [
+         -555.1,
+         -3495.3
+        ],
+        [
+         -534.1,
+         -3496.7
+        ],
+        [
+         -558.9,
+         -3521.2
+        ],
+        [
+         -537.7,
+         -3522.5
+        ],
+        [
+         -559.7,
+         -3527.1
+        ],
+        [
+         -549.2,
+         -3607.1
+        ],
+        [
+         -574.6,
+         -3622.1
+        ],
+        [
+         -554.4,
+         -3642.7
+        ],
+        [
+         -584.5,
+         -3685.5
+        ],
+        [
+         -562.7,
+         -3698.8
+        ],
+        [
+         -567,
+         -3727.5
+        ],
+        [
+         -592.1,
+         -3733.5
+        ],
+        [
+         -568.7,
+         -3739.2
+        ],
+        [
+         -572.6,
+         -3741.5
+        ],
+        [
+         1205.6,
+         -8637.7
+        ]
+       ],
+       "ancho": 28
+      },
+      {
+       "linea": [
+        [
+         -262.4,
+         -4.8
+        ],
+        [
+         -4641.7,
+         1968.2
+        ]
+       ],
+       "ancho": 52
+      },
+      {
+       "linea": [
+        [
+         -24,
+         161.1
+        ],
+        [
+         1411.4,
+         5506.1
+        ]
+       ],
+       "ancho": 18.5
+      },
+      {
+       "linea": [
+        [
+         -1191.4,
+         998.6
+        ],
+        [
+         862.3,
+         836.4
+        ]
+       ],
+       "ancho": 14
+      }
+     ]
+    },
+    "lote": [
+     16.75,
+     27.1
+    ],
+    "manzana": [
+     4,
+     1
+    ],
+    "entre_manzanas_u": {
+     "calle": 0,
+     "canal": 4
+    },
+    "entre_manzanas_v": {
+     "calle": 0,
+     "canal": 4
+    },
+    "contenido": "chinampa",
+    "chinampa": {
+     "ancho": 2.25,
+     "canal": 1.1,
+     "alto": 0.45,
+     "casa": {
+      "fondo": 10,
+      "frente": 6,
+      "fondo_casa": 4,
+      "alto": 3
+     }
+    },
+    "orientacion_grados": -5.6,
+    "z": 1,
+    "partes_sin_fuente": [
+     "casas",
+     "solares"
+    ]
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": -5.6,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "SL1992",
+     "dato": "p. 27: hacia las orillas, casas unifamiliares «construidas dentro de las chinampas»"
+    },
+    {
+     "clave": "AM184",
+     "dato": "chinampas de Ateponazco (dentro de la isla): 6 a 26 m de largo, 2 a 2.50 m de ancho, hasta 90 cm de alto; cuadretes alternados"
+    },
+    {
+     "clave": "CF1997",
+     "dato": "canal promedio 1.10 m"
+    }
+   ]
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "patios de 60 m (30 m en Axayácatl) con crujías de 12 m (8 m) y 6 m de alto (supuesto)"
+   ],
+   "id": "palacio_moctezuma_patios",
+   "nombre": "Casas Nuevas de Moctezuma: patios y crujías",
+   "tipo": "casa",
+   "forma": "patrón urbano",
+   "medidas": {
+    "zona": [
+     [
+      -94.3,
+      -483.2
+     ],
+     [
+      126.5,
+      -483.2
+     ],
+     [
+      126.5,
+      -172.4
+     ],
+     [
+      -94.3,
+      -172.4
+     ]
+    ],
+    "lote": [
+     60,
+     60
+    ],
+    "manzana": [
+     1,
+     1
+    ],
+    "entre_manzanas_u": {
+     "calle": 0,
+     "canal": 0
+    },
+    "entre_manzanas_v": {
+     "calle": 0,
+     "canal": 0
+    },
+    "contenido": "casa",
+    "casa": {
+     "crujia": 12,
+     "alto": 6,
+     "patio": true,
+     "retiro": 0
+    },
+    "orientacion_grados": 0,
+    "z": 1.3
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": 0,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "HP2016",
+     "dato": "pie de la fig. 2: perímetro de las Casas Nuevas: al norte Moneda, al sur Corregidora, al oriente Correo Mayor, al poniente la Plaza de la Constitución; llegaba hasta Venustiano Carranza"
+    }
+   ],
+   "nota": "El lugar tiene fuente; los patios no: van en gris."
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "patios de 60 m (30 m en Axayácatl) con crujías de 12 m (8 m) y 6 m de alto (supuesto)"
+   ],
+   "id": "palacio_axayacatl_patios",
+   "nombre": "Casas Viejas de Axayácatl: patio y crujías",
+   "tipo": "casa",
+   "forma": "patrón urbano",
+   "medidas": {
+    "zona": [
+     [
+      -288.9,
+      -57.9
+     ],
+     [
+      -296.7,
+      -114.2
+     ],
+     [
+      -391.2,
+      -101.2
+     ],
+     [
+      -385.7,
+      -62.1
+     ],
+     [
+      -369.1,
+      -64.3
+     ],
+     [
+      -367.1,
+      -50.2
+     ],
+     [
+      -366.7,
+      -47.2
+     ],
+     [
+      -336.4,
+      -51.4
+     ],
+     [
+      -288.9,
+      -57.9
+     ]
+    ],
+    "lote": [
+     30,
+     30
+    ],
+    "manzana": [
+     1,
+     1
+    ],
+    "entre_manzanas_u": {
+     "calle": 0,
+     "canal": 0
+    },
+    "entre_manzanas_v": {
+     "calle": 0,
+     "canal": 0
+    },
+    "contenido": "casa",
+    "casa": {
+     "crujia": 8,
+     "alto": 6,
+     "patio": true,
+     "retiro": 0
+    },
+    "orientacion_grados": 0,
+    "z": 1.3
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": 0,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "AIA2020",
+     "dato": "piso de lajas de basalto, «probablemente, un patio» del palacio, bajo el Monte de Piedad"
+    }
+   ],
+   "nota": "El lugar tiene fuente; los patios no: van en gris."
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "lugar (centrado en el templo)",
+    "alto"
+   ],
+   "id": "tlatelolco_recinto",
+   "nombre": "Recinto ceremonial de Tlatelolco",
+   "tipo": "plataforma",
+   "forma": "caja",
+   "medidas": {
+    "largo_ex": 400,
+    "ancho_ny": 400,
+    "alto": 0.3,
+    "z": 1
+   },
+   "posicion": [
+    -648.3,
+    1799,
+    1
+   ],
+   "orientacion_grados": -5.6,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "INAH_360",
+     "dato": "«ceremonial que se extendía 400 metros por lado, perímetro que incluye al CCUT»"
+    }
+   ],
+   "nota": "Tamaño con fuente; lugar no: va en gris."
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "ancho (6 m) y alto (4 m)",
+    "lugar y tamaño de la plaza"
+   ],
+   "id": "tlatelolco_portales",
+   "nombre": "Portales alrededor de la plaza del mercado",
+   "tipo": "plataforma",
+   "forma": "polilínea con ancho",
+   "medidas": {
+    "linea": [
+     [
+      -937.6,
+      1709.2
+     ],
+     [
+      -738.5,
+      1689.7
+     ],
+     [
+      -719,
+      1888.8
+     ],
+     [
+      -918.1,
+      1908.3
+     ],
+     [
+      -937.6,
+      1709.2
+     ]
+    ],
+    "ancho": 6,
+    "alto": 4,
+    "z": 1.2
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": 0,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "HC1520",
+     "dato": "p. 143-144: plaza «tan grande como dos veces la ciudad de Salamanca, toda cercada de portales alrededor»"
+    }
+   ]
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "todo: puestos de 4 × 3 m en filas, pasillos de 4 m; no hay fuente arqueológica del trazo"
+   ],
+   "id": "tlatelolco_puestos",
+   "nombre": "Puestos del mercado, en calles por género",
+   "tipo": "casa",
+   "forma": "patrón urbano",
+   "medidas": {
+    "zona": [
+     [
+      -928.8,
+      1716.4
+     ],
+     [
+      -745.7,
+      1698.5
+     ],
+     [
+      -727.8,
+      1881.6
+     ],
+     [
+      -910.9,
+      1899.5
+     ]
+    ],
+    "lote": [
+     4,
+     3
+    ],
+    "manzana": [
+     10,
+     2
+    ],
+    "entre_manzanas_u": {
+     "calle": 4,
+     "canal": 0
+    },
+    "entre_manzanas_v": {
+     "calle": 4,
+     "canal": 0
+    },
+    "contenido": "casa",
+    "casa": {
+     "crujia": 1,
+     "alto": 2.2,
+     "patio": false,
+     "retiro": 0.4
+    },
+    "orientacion_grados": -5.6,
+    "z": 1.2
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": -5.6,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "HC1520",
+     "dato": "p. 146: «Cada género de mercaduría se vende en su calle, sin que entremetan otra mercaduría ninguna»"
+    }
+   ],
+   "nota": "Las calles por género tienen fuente (crónica); la cuadrícula no: va en gris."
   }
  ],
  "camaras": [
@@ -1838,9 +3943,9 @@
    "id": "1-aerea-oeste",
    "nombre": "Aérea desde el oeste",
    "pos": [
-    -4500,
+    -3064.8,
     180,
-    600
+    250
    ],
    "mira": [
     -370,
@@ -1848,7 +3953,7 @@
     0
    ],
    "lente_mm": 16,
-   "nota": "a 600 m sobre la orilla poniente (cerca de Popotla), mirando al centro de las dos islas; isla, las tres calzadas y el lago",
+   "nota": "a 250 m de altura y 1.5 km al poniente de la orilla de la isla (medido sobre y = 180), mirando al centro de las dos islas",
    "sensor_mm": 36,
    "resolucion": [
     1920,
@@ -1859,17 +3964,17 @@
    "id": "2-calzada-iztapalapa",
    "nombre": "A pie sobre la calzada de Iztapalapa",
    "pos": [
-    -549.2,
-    -3607.1,
+    -371.4,
+    -2208.4,
     2.6
    ],
    "mira": [
-    -549.2,
-    -2607.1,
+    -258.3,
+    -1416.4,
     2.6
    ],
    "lente_mm": 35,
-   "nota": "1.6 m sobre la calzada, mirando al norte",
+   "nota": "1.6 m sobre la calzada, a 800 m de la cortadura de Xoloc (entrada a la ciudad, Gurría 1978 p. 22) medidos sobre la calzada, mirando hacia ella (al norte)",
    "sensor_mm": 36,
    "resolucion": [
     1920,
@@ -1922,17 +4027,17 @@
    "id": "5-mercado-tlatelolco",
    "nombre": "Mercado de Tlatelolco",
    "pos": [
-    -898.3,
-    1739,
+    -921.7,
+    1830.7,
     2.8
    ],
    "mira": [
-    -648.3,
-    1799,
+    -647.8,
+    1803.8,
     21
    ],
    "lente_mm": 28,
-   "nota": "1.6 m en la plaza (gris), mirando al templo",
+   "nota": "1.6 m en la orilla poniente de la plaza (gris), en el pasillo de puestos más cercano al eje del templo, mirando al oriente",
    "sensor_mm": 36,
    "resolucion": [
     1920,
@@ -1970,14 +4075,14 @@
    "cuadros": 240,
    "paso": [
     [
-     -3000,
-     -6000,
-     250
+     -1864.8086956521738,
+     -2500,
+     150
     ],
     [
-     -549.2,
-     -4407.1,
-     40
+     -371.36775055829156,
+     -2808.3694967507827,
+     30
     ]
    ]
   },
