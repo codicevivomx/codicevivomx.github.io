@@ -1,0 +1,5177 @@
+{
+ "nota": "Candidatos de la sala de sonidos (preparar-sala.mjs). archivo: ruta desde plantilla/interactivos/, sin .mp3. Todos CC0 1.0 (freesound.org); licencia verificada en la página de cada sonido el 12 dic 2026.",
+ "piezas": {},
+ "objetos": {
+  "microscopio/macro": {
+   "pieza": "Microscopio",
+   "nombre": "Tornillo macrométrico",
+   "material": "perilla grande de metal con cremallera",
+   "gesto": "continuo",
+   "descripcion": "Gira la perilla grande para subir o bajar la platina; suena un diente cada 1/24 de vuelta.",
+   "actual": null,
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-macro-b",
+     "titulo": "Overhead_Projector_Focus_Knob.wav",
+     "autor": "Duesenbert",
+     "fuente": "https://freesound.org/people/Duesenbert/sounds/477952/",
+     "nota": "perilla de enfoque de un retroproyector: mismo mecanismo de cremallera; largo, sirve para bucle",
+     "tomas": 1,
+     "corte": "continuo=25.60-28.10"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-macro-c",
+     "titulo": "gears Mitchel animation table mechanism turn metal rattle motor stop.flac",
+     "autor": "kyles",
+     "fuente": "https://freesound.org/people/kyles/sounds/452233/",
+     "nota": "engranes de una mesa de animación girando; continuo",
+     "tomas": 1,
+     "corte": "continuo=14.00-16.50"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-macro-d",
+     "titulo": "Mechanical, ratchet, crank, tighten, small, clicking, slow, fast",
+     "autor": "Oldome",
+     "fuente": "https://freesound.org/people/Oldome/sounds/854140/",
+     "nota": "trinquete/manivela chica apretando, muchos clics",
+     "tomas": 1,
+     "corte": "continuo=10.80-13.30"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-macro-e",
+     "titulo": "ratchet_slow.aif",
+     "autor": "tmkappelt",
+     "fuente": "https://freesound.org/people/tmkappelt/sounds/85722/",
+     "nota": "trinquete lento, dientes separados",
+     "tomas": 1,
+     "corte": "continuo=0.90-3.40"
+    }
+   ]
+  },
+  "microscopio/micro": {
+   "pieza": "Microscopio",
+   "nombre": "Tornillo micrométrico",
+   "material": "perilla chica de metal, paso fino",
+   "gesto": "continuo",
+   "descripcion": "Gira la perilla chica para afinar el enfoque; un diente fino cada 1/24 de vuelta.",
+   "actual": null,
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-micro-b",
+     "titulo": "Praktica MTL5 - Focus ring (Norbert Boron)",
+     "autor": "NorbertBoron",
+     "fuente": "https://freesound.org/people/NorbertBoron/sounds/725281/",
+     "nota": "anillo de enfoque de un lente Praktica: giro fino y suave, continuo",
+     "tomas": 1,
+     "corte": "continuo=3.80-6.30"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-micro-c",
+     "titulo": "Radial knob clicks turning dial",
+     "autor": "el_boss",
+     "fuente": "https://freesound.org/people/el_boss/sounds/643563/",
+     "nota": "perilla radial con clics al girar",
+     "tomas": 1,
+     "corte": "continuo=3.50-6.00"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-micro-d",
+     "titulo": "Camera Dial Turn Sound",
+     "autor": "cb9382",
+     "fuente": "https://freesound.org/people/cb9382/sounds/877034/",
+     "nota": "dial de cámara girando, clics finos",
+     "tomas": 1,
+     "corte": "continuo=9.30-11.80"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-micro-e",
+     "titulo": "Rotary Dial Switch (Clicks).wav",
+     "autor": "Epease123",
+     "fuente": "https://freesound.org/people/Epease123/sounds/626659/",
+     "nota": "selector giratorio con clics, muchos eventos",
+     "tomas": 1,
+     "corte": "continuo=9.00-11.50"
+    }
+   ]
+  },
+  "microscopio/revolver": {
+   "pieza": "Microscopio",
+   "nombre": "Revólver de objetivos",
+   "material": "disco de metal con retén de bola",
+   "gesto": "golpe",
+   "descripcion": "Gira el revólver y el objetivo encaja con un «clac».",
+   "actual": "kit/sonidos/revolver",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/revolver",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-revolver-b",
+     "titulo": "Rotary Selector Ticks",
+     "autor": "loganzsound",
+     "fuente": "https://freesound.org/people/loganzsound/sounds/877301/",
+     "nota": "selector giratorio: varios «tics» de retén",
+     "tomas": 4,
+     "corte": "tomas=0.250-0.310,2.970-3.030,3.650-3.705,3.755-3.815"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-revolver-c",
+     "titulo": "Lens attaching to the camera",
+     "autor": "j2024w",
+     "fuente": "https://freesound.org/people/j2024w/sounds/717137/",
+     "nota": "lente que encaja en la bayoneta de la cámara: clac metálico",
+     "tomas": 3,
+     "corte": "tomas=0.060-0.300,0.610-0.700,1.130-1.190"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-revolver-d",
+     "titulo": "Latch Clicks 2",
+     "autor": "Nightflame",
+     "fuente": "https://freesound.org/people/Nightflame/sounds/397595/",
+     "nota": "pestillo metálico, muchos clics seguidos",
+     "tomas": 4,
+     "corte": "tomas=0.640-0.705,6.870-6.950,7.365-7.425,12.850-12.905"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-revolver-e",
+     "titulo": "Old SLR manual lens - Taking out and putting back in camera",
+     "autor": "khenshom",
+     "fuente": "https://freesound.org/people/khenshom/sounds/516490/",
+     "nota": "lente manual que sale y entra en su montura, varios encajes",
+     "tomas": 4,
+     "corte": "tomas=1.500-1.610,10.540-10.665,20.755-20.820,21.265-21.360"
+    }
+   ]
+  },
+  "microscopio/carro": {
+   "pieza": "Microscopio",
+   "nombre": "Carro de la platina (perillas X-Y)",
+   "material": "guías de metal con cremallera",
+   "gesto": "continuo",
+   "descripcion": "Gira las perillas del carro y la laminilla se desliza; suena cada 1.5 mm.",
+   "actual": null,
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-carro-b",
+     "titulo": "Seat Rail Engage, Slide",
+     "autor": "microman502",
+     "fuente": "https://freesound.org/people/microman502/sounds/818299/",
+     "nota": "riel que engancha y desliza (metal)",
+     "tomas": 1,
+     "corte": "continuo=3.30-5.80"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-carro-c",
+     "titulo": "MetallicSlide13",
+     "autor": "falcospizaetus",
+     "fuente": "https://freesound.org/people/falcospizaetus/sounds/489634/",
+     "nota": "deslizamiento metálico corto (grabación muy queda: pico -35.6 dB; eventos medidos con umbral -54 dB en vez de −35 dB)",
+     "tomas": 1,
+     "corte": "continuo=0.00-2.46"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-carro-d",
+     "titulo": "Slide out",
+     "autor": "redpanda69",
+     "fuente": "https://freesound.org/people/redpanda69/sounds/686165/",
+     "nota": "algo que desliza hacia afuera, corto",
+     "tomas": 1,
+     "corte": "continuo=0.00-1.72"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-carro-e",
+     "titulo": "Old curtains being moved on metal curtain rail - three short movements",
+     "autor": "wlabarron",
+     "fuente": "https://freesound.org/people/wlabarron/sounds/509111/",
+     "nota": "cortina corriendo por riel metálico: continuo para bucle",
+     "tomas": 1,
+     "corte": "continuo=9.10-11.60"
+    }
+   ]
+  },
+  "microscopio/pinza": {
+   "pieza": "Microscopio",
+   "nombre": "Pinza de resorte de la platina",
+   "material": "lámina de acero con resorte",
+   "gesto": "golpe",
+   "descripcion": "Abre la pinza y la suelta: regresa contra la laminilla.",
+   "actual": "kit/sonidos/pinza-resorte",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/pinza-resorte",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-pinza-b",
+     "titulo": "Spring Clip",
+     "autor": "thisusernameis",
+     "fuente": "https://freesound.org/people/thisusernameis/sounds/653109/",
+     "nota": "pinza de resorte, varias repeticiones",
+     "tomas": 4,
+     "corte": "tomas=2.895-2.955,10.185-10.230,11.880-11.920,12.845-12.885"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-pinza-c",
+     "titulo": "Metal Snap Clip Sounds 2",
+     "autor": "moodyfingers",
+     "fuente": "https://freesound.org/people/moodyfingers/sounds/719927/",
+     "nota": "clip metálico de presión",
+     "tomas": 4,
+     "corte": "tomas=0.140-0.235,0.635-0.730,1.125-1.225,1.670-1.775"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-pinza-d",
+     "titulo": "small metal clip 4",
+     "autor": "FOSSarts",
+     "fuente": "https://freesound.org/people/FOSSarts/sounds/740444/",
+     "nota": "clip metálico chico",
+     "tomas": 1,
+     "corte": "tomas=0.275-0.355"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-pinza-e",
+     "titulo": "Money clip click",
+     "autor": "giddster",
+     "fuente": "https://freesound.org/people/giddster/sounds/387976/",
+     "nota": "clip de billetes: lámina de acero que regresa",
+     "tomas": 1,
+     "corte": "tomas=0.975-1.045"
+    }
+   ]
+  },
+  "microscopio/interruptor": {
+   "pieza": "Microscopio",
+   "nombre": "Interruptor de balancín de la lámpara",
+   "material": "plástico con contacto de metal",
+   "gesto": "golpe",
+   "descripcion": "Prende o apaga la luz en la base.",
+   "actual": "kit/sonidos/interruptor-balancin",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/interruptor-balancin",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-interruptor-b",
+     "titulo": "Power Strip Rocker Switch - Heavy Expressive Clicks",
+     "autor": "lihachoff",
+     "fuente": "https://freesound.org/people/lihachoff/sounds/879759/",
+     "nota": "interruptor de balancín de regleta, muchos clics",
+     "tomas": 4,
+     "corte": "tomas=7.975-8.025,9.500-9.555,11.120-11.175,11.770-11.825"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-interruptor-c",
+     "titulo": "toggle switch 1",
+     "autor": "TheTechTinkerer",
+     "fuente": "https://freesound.org/people/TheTechTinkerer/sounds/795663/",
+     "nota": "interruptor de palanca",
+     "tomas": 2,
+     "corte": "tomas=0.020-0.150,0.885-1.020"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-interruptor-d",
+     "titulo": "Toggle Switch",
+     "autor": "pillwave",
+     "fuente": "https://freesound.org/people/pillwave/sounds/423957/",
+     "nota": "interruptor, un clic seco",
+     "tomas": 2,
+     "corte": "tomas=0.075-0.140,0.200-0.275"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-interruptor-e",
+     "titulo": "Socket switch on off.wav",
+     "autor": "greatsoundstube",
+     "fuente": "https://freesound.org/people/greatsoundstube/sounds/631540/",
+     "nota": "interruptor de contacto on/off",
+     "tomas": 2,
+     "corte": "tomas=0.375-0.460,2.090-2.165"
+    }
+   ]
+  },
+  "microscopio/luz": {
+   "pieza": "Microscopio",
+   "nombre": "Perilla de intensidad de la luz",
+   "material": "perilla de plástico (potenciómetro)",
+   "gesto": "continuo",
+   "descripcion": "Gira la perilla para subir o bajar la luz; suena cada 1/12 del recorrido.",
+   "actual": null,
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-luz-b",
+     "titulo": "volume knob.wav",
+     "autor": "redz_410",
+     "fuente": "https://freesound.org/people/redz_410/sounds/627316/",
+     "nota": "perilla de volumen girando, largo",
+     "tomas": 1,
+     "corte": "continuo=11.20-13.70"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-luz-c",
+     "titulo": "Large graduated knob rotary control",
+     "autor": "Groovy_Studio",
+     "fuente": "https://freesound.org/people/Groovy_Studio/sounds/717428/",
+     "nota": "perilla grande graduada (control giratorio), largo",
+     "tomas": 1,
+     "corte": "continuo=14.90-17.40"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-luz-d",
+     "titulo": "dimmer lights shift.wav",
+     "autor": "itinerantmonk108",
+     "fuente": "https://freesound.org/people/itinerantmonk108/sounds/558771/",
+     "nota": "atenuador de luz que se recorre",
+     "tomas": 1,
+     "corte": "continuo=1.10-3.60"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-luz-e",
+     "titulo": "20131209_dimmer_OlympusLS10_xy.wav",
+     "autor": "Soundscape_Leuphana",
+     "fuente": "https://freesound.org/people/Soundscape_Leuphana/sounds/210300/",
+     "nota": "atenuador (dimmer)",
+     "tomas": 1,
+     "corte": "continuo=2.80-5.30"
+    }
+   ]
+  },
+  "microscopio/diafragma": {
+   "pieza": "Microscopio",
+   "nombre": "Palanca del diafragma",
+   "material": "palanquita de metal bajo la platina",
+   "gesto": "continuo",
+   "descripcion": "Corre la palanca para abrir o cerrar el diafragma; suena cada 1/12 del recorrido.",
+   "actual": null,
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-diafragma-b",
+     "titulo": "Old SLR film camera - changing aperture ring",
+     "autor": "khenshom",
+     "fuente": "https://freesound.org/people/khenshom/sounds/516482/",
+     "nota": "anillo de diafragma de cámara réflex: el mismo mecanismo, varios pasos",
+     "tomas": 1,
+     "corte": "continuo=10.90-13.40"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-diafragma-c",
+     "titulo": "Lever_Small_On_Off.wav",
+     "autor": "LamaMakesMusic",
+     "fuente": "https://freesound.org/people/LamaMakesMusic/sounds/403560/",
+     "nota": "palanquita on/off, varias",
+     "tomas": 1,
+     "corte": "continuo=6.20-8.70"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-diafragma-d",
+     "titulo": "Switches Slider",
+     "autor": "kamgam",
+     "fuente": "https://freesound.org/people/kamgam/sounds/788044/",
+     "nota": "interruptor deslizable, varias pasadas (grabación muy queda: pico -9.2 dB; eventos medidos con umbral -27 dB en vez de −35 dB)",
+     "tomas": 1,
+     "corte": "continuo=2.30-4.80"
+    }
+   ]
+  },
+  "microscopio/laminilla": {
+   "pieza": "Microscopio",
+   "nombre": "Laminilla (portaobjetos)",
+   "material": "vidrio fino sobre platina de metal",
+   "gesto": "golpe",
+   "descripcion": "Pone, quita o cambia la laminilla: el vidrio se apoya en la platina.",
+   "actual": "kit/sonidos/vidrio",
+   "comparte": [
+    "balanza/recipiente",
+    "termometro/vaso",
+    "mechero/manguera",
+    "probeta/vidrio",
+    "probeta/solido",
+    "ph/gotero-frasco",
+    "dinamometro/cilindro-mesa",
+    "separacion/agitador",
+    "separacion/capsula",
+    "prensa-jeringas/regla"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/vidrio",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-laminilla-b",
+     "titulo": "Placing something on a glass plate 2.ogg",
+     "autor": "Joachim_Berger",
+     "fuente": "https://freesound.org/people/Joachim_Berger/sounds/660530/",
+     "nota": "algo que se apoya en una placa de vidrio, muy corto",
+     "tomas": 1,
+     "corte": "tomas=0.185-0.445"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-laminilla-c",
+     "titulo": "Put Down Glass Object.flac",
+     "autor": "qubodup",
+     "fuente": "https://freesound.org/people/qubodup/sounds/171939/",
+     "nota": "objeto de vidrio que se apoya",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.095"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-laminilla-d",
+     "titulo": "Sonic snaps_CEVL_Glass ticks.wav",
+     "autor": "thecityrings",
+     "fuente": "https://freesound.org/people/thecityrings/sounds/185918/",
+     "nota": "tics de vidrio, muchos eventos",
+     "tomas": 4,
+     "corte": "tomas=1.685-1.860,3.090-3.180,5.705-5.790,5.955-6.030"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-laminilla-e",
+     "titulo": "Glass Tap",
+     "autor": "CJspellsfish",
+     "fuente": "https://freesound.org/people/CJspellsfish/sounds/668384/",
+     "nota": "toque de vidrio único",
+     "tomas": 1,
+     "corte": "tomas=0.055-0.205"
+    }
+   ]
+  },
+  "microscopio/crujido": {
+   "pieza": "Microscopio",
+   "nombre": "Objetivo de 40× contra la laminilla",
+   "material": "vidrio fino que cruje",
+   "gesto": "golpe",
+   "descripcion": "Sube la platina de más con el objetivo de 40× y el vidrio cruje.",
+   "actual": null,
+   "comparte": [
+    "termometro/rotura",
+    "probeta/rotura",
+    "separacion/chisporroteo",
+    "separacion/rotura",
+    "prensa-jeringas/doblez"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-crujido-b",
+     "titulo": "Small Crack",
+     "autor": "eben-frostey",
+     "fuente": "https://freesound.org/people/eben-frostey/sounds/608677/",
+     "nota": "crujido chico y corto",
+     "tomas": 1,
+     "corte": "tomas=0.210-0.710"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-crujido-c",
+     "titulo": "Glass_Shards_Crunching_10",
+     "autor": "BlondPanda",
+     "fuente": "https://freesound.org/people/BlondPanda/sounds/778603/",
+     "nota": "esquirlas de vidrio que crujen",
+     "tomas": 2,
+     "corte": "tomas=0.315-0.365,0.395-0.440"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-crujido-d",
+     "titulo": "Walking on Broken Glass: Crunching on tiny pieces of glass, medium paced walking, stepping on glass with shoes. Recorded with ZoomH6, with rifle microphone, EQ used to reduce background noise.",
+     "autor": "RileyB711",
+     "fuente": "https://freesound.org/people/RileyB711/sounds/708199/",
+     "nota": "pisadas sobre pedacitos de vidrio: muchos crujidos para cortar",
+     "tomas": 4,
+     "corte": "tomas=2.500-3.200,5.090-5.790,8.010-8.710,12.200-12.525"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/microscopio-crujido-e",
+     "titulo": "Hard Glass Impact",
+     "autor": "deleted_user_3656686",
+     "fuente": "https://freesound.org/people/deleted_user_3656686/sounds/418194/",
+     "nota": "impacto duro en vidrio",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.210"
+    }
+   ]
+  },
+  "estereoscopio/dioptrias": {
+   "pieza": "Estereoscopio",
+   "nombre": "Anillo de dioptrías del ocular",
+   "material": "anillo de plástico estriado",
+   "gesto": "continuo",
+   "descripcion": "Gira el anillo del ocular para ajustar la dioptría; suena cada media dioptría.",
+   "actual": null,
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-dioptrias-b",
+     "titulo": "twist off cap.wav",
+     "autor": "itinerantmonk108",
+     "fuente": "https://freesound.org/people/itinerantmonk108/sounds/578872/",
+     "nota": "tapa que gira",
+     "tomas": 1,
+     "corte": "continuo=0.00-1.49"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-dioptrias-c",
+     "titulo": "plastic gas container cap screw back on ratchet twist2.wav",
+     "autor": "kyles",
+     "fuente": "https://freesound.org/people/kyles/sounds/452649/",
+     "nota": "tapa de plástico de rosca con trinquete",
+     "tomas": 1,
+     "corte": "continuo=0.50-3.00"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-dioptrias-d",
+     "titulo": "Plastic Camera Handling Noises.wav",
+     "autor": "bmacphail",
+     "fuente": "https://freesound.org/people/bmacphail/sounds/569534/",
+     "nota": "manejo de cámara de plástico (anillos)",
+     "tomas": 1,
+     "corte": "continuo=3.60-6.10"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-dioptrias-e",
+     "titulo": "Water Bottle_Close.wav",
+     "autor": "jaredpass24",
+     "fuente": "https://freesound.org/people/jaredpass24/sounds/235258/",
+     "nota": "tapa de botella que se cierra girando",
+     "tomas": 1,
+     "corte": "continuo=2.40-4.90"
+    }
+   ]
+  },
+  "estereoscopio/enfoque": {
+   "pieza": "Estereoscopio",
+   "nombre": "Perilla de enfoque (cremallera)",
+   "material": "perilla de plástico con piñón y cremallera de metal",
+   "gesto": "continuo",
+   "descripcion": "Gira la perilla y el cabezal sube o baja por la columna; suena un diente.",
+   "actual": null,
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-enfoque-b",
+     "titulo": "Hand-crank Generator (slow)",
+     "autor": "epichero",
+     "fuente": "https://freesound.org/people/epichero/sounds/155390/",
+     "nota": "manivela de generador, lenta: engranes continuos para bucle",
+     "tomas": 1,
+     "corte": "continuo=11.20-13.70"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-enfoque-c",
+     "titulo": "Adding Machine Hand Crank",
+     "autor": "weaveofkev",
+     "fuente": "https://freesound.org/people/weaveofkev/sounds/396467/",
+     "nota": "manivela de sumadora mecánica",
+     "tomas": 1,
+     "corte": "continuo=0.00-2.50"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-enfoque-d",
+     "titulo": "gear-spinning-loop",
+     "autor": "newagesoup",
+     "fuente": "https://freesound.org/people/newagesoup/sounds/336328/",
+     "nota": "engrane girando en bucle",
+     "tomas": 1,
+     "corte": "continuo=5.50-8.00"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-enfoque-e",
+     "titulo": "LeverCrank.wav",
+     "autor": "Harrisando",
+     "fuente": "https://freesound.org/people/Harrisando/sounds/466207/",
+     "nota": "palanca-manivela",
+     "tomas": 1,
+     "corte": "continuo=0.00-2.50"
+    }
+   ]
+  },
+  "estereoscopio/interruptor": {
+   "pieza": "Estereoscopio",
+   "nombre": "Botones de luz de la base",
+   "material": "botón de hule o plástico",
+   "gesto": "golpe",
+   "descripcion": "Oprime el botón de luz de arriba o de abajo.",
+   "actual": "kit/sonidos/boton-luz",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/boton-luz",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-interruptor-b",
+     "titulo": "Small Flashlight button clicks",
+     "autor": "csigusz_foxoup",
+     "fuente": "https://freesound.org/people/csigusz_foxoup/sounds/711427/",
+     "nota": "botón de linterna chica, muchos clics",
+     "tomas": 4,
+     "corte": "tomas=3.420-3.470,5.240-5.340,6.840-6.890,16.165-16.215"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-interruptor-c",
+     "titulo": "Pushing small button.wav",
+     "autor": "vovere",
+     "fuente": "https://freesound.org/people/vovere/sounds/388459/",
+     "nota": "botón pequeño que se oprime",
+     "tomas": 4,
+     "corte": "tomas=0.510-0.575,0.675-0.750,1.000-1.055,1.150-1.255"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-interruptor-d",
+     "titulo": "Soft Button/Switch Press",
+     "autor": "SirBagel",
+     "fuente": "https://freesound.org/people/SirBagel/sounds/732816/",
+     "nota": "botón/interruptor suave",
+     "tomas": 4,
+     "corte": "tomas=0.020-0.080,1.885-1.955,2.955-3.015,3.820-3.875"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-interruptor-e",
+     "titulo": "Push button",
+     "autor": "xkeril",
+     "fuente": "https://freesound.org/people/xkeril/sounds/613919/",
+     "nota": "botón pulsador (grabación muy queda: pico -13.4 dB; eventos medidos con umbral -31 dB en vez de −35 dB)",
+     "tomas": 4,
+     "corte": "tomas=0.180-0.240,2.470-2.535,5.410-5.475,7.755-7.815"
+    }
+   ]
+  },
+  "estereoscopio/pinzas": {
+   "pieza": "Estereoscopio",
+   "nombre": "Pinzas de la platina",
+   "material": "lámina de acero",
+   "gesto": "golpe",
+   "descripcion": "Gira las pinzas para sujetar o soltar la muestra.",
+   "actual": "kit/sonidos/pinza-platina",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/pinza-platina",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-pinzas-b",
+     "titulo": "Metal Flick Spring",
+     "autor": "WasabiWielder",
+     "fuente": "https://freesound.org/people/WasabiWielder/sounds/323372/",
+     "nota": "lámina-resorte de metal que se suelta",
+     "tomas": 3,
+     "corte": "tomas=0.130-0.275,0.315-0.420,0.555-0.620"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-pinzas-c",
+     "titulo": "Clothespin - snap - wood - close.wav",
+     "autor": "ValentinPetiteau",
+     "fuente": "https://freesound.org/people/ValentinPetiteau/sounds/624484/",
+     "nota": "pinza de ropa que cierra",
+     "tomas": 4,
+     "corte": "tomas=0.755-0.815,1.425-1.485,2.135-2.185,2.690-2.735"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-pinzas-d",
+     "titulo": "Clothespin",
+     "autor": "aunrea",
+     "fuente": "https://freesound.org/people/aunrea/sounds/495654/",
+     "nota": "pinza de ropa, varias (grabación muy queda: pico -10.5 dB; eventos medidos con umbral -28 dB en vez de −35 dB)",
+     "tomas": 4,
+     "corte": "tomas=3.030-3.075,5.980-6.025,8.690-8.730,11.485-11.525"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-pinzas-e",
+     "titulo": "paper clips.wav",
+     "autor": "Plutoniumisotop",
+     "fuente": "https://freesound.org/people/Plutoniumisotop/sounds/372593/",
+     "nota": "clips de metal",
+     "tomas": 2,
+     "corte": "tomas=0.185-0.885,0.945-1.025"
+    }
+   ]
+  },
+  "estereoscopio/placa": {
+   "pieza": "Estereoscopio",
+   "nombre": "Placa de la platina (blanca/negra)",
+   "material": "disco de plástico o vidrio esmerilado",
+   "gesto": "golpe",
+   "descripcion": "Voltea la placa y se asienta en su hueco.",
+   "actual": "kit/sonidos/placa",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/placa",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-placa-b",
+     "titulo": "place glass object.wav",
+     "autor": "milpower",
+     "fuente": "https://freesound.org/people/milpower/sounds/353105/",
+     "nota": "objeto de vidrio que se coloca",
+     "tomas": 2,
+     "corte": "tomas=0.230-0.375,1.175-1.290"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-placa-c",
+     "titulo": "Glass_Lid_001.wav",
+     "autor": "Brokenphono",
+     "fuente": "https://freesound.org/people/Brokenphono/sounds/344398/",
+     "nota": "tapa de vidrio que asienta",
+     "tomas": 1,
+     "corte": "tomas=0.345-0.815"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-placa-d",
+     "titulo": "Dropping Plastic Lid",
+     "autor": "deleted_user_7146007",
+     "fuente": "https://freesound.org/people/deleted_user_7146007/sounds/383457/",
+     "nota": "tapa de plástico que cae y asienta",
+     "tomas": 1,
+     "corte": "tomas=1.060-1.210"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-placa-e",
+     "titulo": "close plastic lid.WAV",
+     "autor": "rpew1",
+     "fuente": "https://freesound.org/people/rpew1/sounds/108473/",
+     "nota": "tapa de plástico que cierra",
+     "tomas": 1,
+     "corte": "tomas=2.030-2.160"
+    }
+   ]
+  },
+  "estereoscopio/selector": {
+   "pieza": "Estereoscopio",
+   "nombre": "Selector de aumentos 2×/4×",
+   "material": "torreta giratoria con retén",
+   "gesto": "golpe",
+   "descripcion": "Gira el selector de aumentos hasta que llega a su tope.",
+   "actual": "kit/sonidos/selector-aumentos",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/selector-aumentos",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-selector-b",
+     "titulo": "Washing machine knob",
+     "autor": "doplan",
+     "fuente": "https://freesound.org/people/doplan/sounds/868492/",
+     "nota": "perilla de lavadora: giro con retenes",
+     "tomas": 4,
+     "corte": "tomas=1.290-1.395,4.830-5.145,10.620-10.815,13.920-13.960"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-selector-c",
+     "titulo": "DRYER KNOB.mp3",
+     "autor": "EvanPezz",
+     "fuente": "https://freesound.org/people/EvanPezz/sounds/704804/",
+     "nota": "perilla de secadora",
+     "tomas": 4,
+     "corte": "tomas=0.380-0.485,0.585-0.700,0.835-1.140,1.345-2.015"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-selector-d",
+     "titulo": "rotary light power switch, on and off.wav",
+     "autor": "lartti",
+     "fuente": "https://freesound.org/people/lartti/sounds/513773/",
+     "nota": "interruptor giratorio de lámpara, on y off (grabación muy queda: pico -26.6 dB; eventos medidos con umbral -45 dB en vez de −35 dB)",
+     "tomas": 4,
+     "corte": "tomas=0.000-0.700,0.815-1.515,1.575-2.275,2.330-2.740"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-selector-e",
+     "titulo": "microwave switch knob click dial select turn satisfying mechanical control foley kitchen zoom-h5 xy-microphone_",
+     "autor": "dimapain",
+     "fuente": "https://freesound.org/people/dimapain/sounds/862193/",
+     "nota": "perilla selectora de microondas con clics",
+     "tomas": 4,
+     "corte": "tomas=8.100-8.160,10.275-10.330,10.670-10.755,13.400-13.540"
+    }
+   ]
+  },
+  "estereoscopio/tubos": {
+   "pieza": "Estereoscopio",
+   "nombre": "Tubos de los oculares (distancia entre ojos)",
+   "material": "plástico con bisagra apretada",
+   "gesto": "continuo",
+   "descripcion": "Abre o cierra los tubos para acomodarlos a sus ojos; suena cada 2 mm.",
+   "actual": null,
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-tubos-b",
+     "titulo": "Foley_Object_Plastic_Window_Creaks_Mono.wav",
+     "autor": "Nox_Sound",
+     "fuente": "https://freesound.org/people/Nox_Sound/sounds/586142/",
+     "nota": "plástico que rechina (marco)",
+     "tomas": 1,
+     "corte": "continuo=14.00-16.50"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-tubos-c",
+     "titulo": "Plastic Squeak.wav",
+     "autor": "LeCASUAL",
+     "fuente": "https://freesound.org/people/LeCASUAL/sounds/442411/",
+     "nota": "rechinido de plástico, largo",
+     "tomas": 1,
+     "corte": "continuo=0.60-3.10"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-tubos-d",
+     "titulo": "plastic squeak5.wav",
+     "autor": "Reitanna",
+     "fuente": "https://freesound.org/people/Reitanna/sounds/332688/",
+     "nota": "rechinido de plástico corto",
+     "tomas": 1,
+     "corte": "continuo=0.00-1.09"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/estereoscopio-tubos-e",
+     "titulo": "Long_Plastic_Pipe_Surface_Friction.wav",
+     "autor": "gokalp_gonen",
+     "fuente": "https://freesound.org/people/gokalp_gonen/sounds/640558/",
+     "nota": "fricción larga sobre tubo de plástico: continuo",
+     "tomas": 1,
+     "corte": "continuo=8.00-10.50"
+    }
+   ]
+  },
+  "balanza/pesa-muesca": {
+   "pieza": "Balanza granataria",
+   "nombre": "Pesa corrediza que cae en su muesca",
+   "material": "pesa de metal sobre brazo con muescas",
+   "gesto": "golpe",
+   "descripcion": "Suelta la pesa de 100 g o de 10 g y encaja en la muesca.",
+   "actual": "kit/sonidos/clic",
+   "comparte": [
+    "balanza/fiel-tope",
+    "termometro/pinza",
+    "probeta/protector",
+    "ph/envase",
+    "ph/carta",
+    "dinamometro/pesa-platillo",
+    "dinamometro/soltar",
+    "separacion/pinzas",
+    "separacion/tela",
+    "separacion/pesa",
+    "prensa-jeringas/pesa",
+    "prensa-jeringas/abrazadera",
+    "clasifica/tarjeta",
+    "vacunas/tarjeta"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/clic",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-pesa-muesca-b",
+     "titulo": "FX-metal tool-click 02-090720.wav",
+     "autor": "ra_gun",
+     "fuente": "https://freesound.org/people/ra_gun/sounds/81266/",
+     "nota": "herramienta de metal, clics",
+     "tomas": 4,
+     "corte": "tomas=2.255-2.310,12.270-12.320,16.035-16.090,20.285-20.335"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-pesa-muesca-c",
+     "titulo": "Sugar cube grabber_1(metal, click).wav",
+     "autor": "o_ciz",
+     "fuente": "https://freesound.org/people/o_ciz/sounds/475424/",
+     "nota": "pinza de azúcar de metal, clic",
+     "tomas": 4,
+     "corte": "tomas=3.285-3.350,5.250-5.295,6.435-6.485,8.680-8.725"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-pesa-muesca-d",
+     "titulo": "Ballisong Click",
+     "autor": "supersound23",
+     "fuente": "https://freesound.org/people/supersound23/sounds/431533/",
+     "nota": "clic metálico seco de navaja",
+     "tomas": 4,
+     "corte": "tomas=0.670-0.770,1.745-1.905,4.080-4.240,6.270-6.345"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-pesa-muesca-e",
+     "titulo": "metal latch window or door lock catcher flip back and forth1.flac",
+     "autor": "kyles",
+     "fuente": "https://freesound.org/people/kyles/sounds/455806/",
+     "nota": "pestillo de metal que cae en su retén",
+     "tomas": 3,
+     "corte": "tomas=1.075-1.335,2.245-2.385,3.565-3.825"
+    }
+   ]
+  },
+  "balanza/pesa-desliza": {
+   "pieza": "Balanza granataria",
+   "nombre": "Pesa corrediza que corre por el brazo",
+   "material": "metal sobre regla de metal",
+   "gesto": "continuo",
+   "descripcion": "Arrastra la pesa por su regla (las de muesca brincan de diente en diente; el jinete resbala).",
+   "actual": null,
+   "comparte": [
+    "balanza/tornillo-cero",
+    "termometro/soporte",
+    "probeta/inclinar",
+    "dinamometro/tornillo-cero",
+    "dinamometro/pesa-desliza"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-pesa-desliza-b",
+     "titulo": "Metal_Ruler_Slide.wav",
+     "autor": "BeroundSound",
+     "fuente": "https://freesound.org/people/BeroundSound/sounds/696507/",
+     "nota": "regla de metal que se desliza: casi el mismo gesto, continuo",
+     "tomas": 1,
+     "corte": "continuo=0.30-2.80"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-pesa-desliza-c",
+     "titulo": "Best Sliding metal against Pipe.wav",
+     "autor": "Smukey9",
+     "fuente": "https://freesound.org/people/Smukey9/sounds/415147/",
+     "nota": "metal deslizando contra tubo",
+     "tomas": 1,
+     "corte": "continuo=0.30-2.80"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-pesa-desliza-d",
+     "titulo": "Small metal across mic stand metal.wav",
+     "autor": "Wolf212",
+     "fuente": "https://freesound.org/people/Wolf212/sounds/411601/",
+     "nota": "metal chico corriendo sobre un tubo de metal, largo",
+     "tomas": 1,
+     "corte": "continuo=3.60-6.10"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-pesa-desliza-e",
+     "titulo": "Metal Slide 2",
+     "autor": "LordForklift",
+     "fuente": "https://freesound.org/people/LordForklift/sounds/448418/",
+     "nota": "deslizamiento metálico corto",
+     "tomas": 1,
+     "corte": "continuo=0.00-1.83"
+    }
+   ]
+  },
+  "balanza/tornillo-cero": {
+   "pieza": "Balanza granataria",
+   "nombre": "Tornillo de ajuste del cero",
+   "material": "tuerca moleteada de metal",
+   "gesto": "continuo",
+   "descripcion": "Gira el tornillo del cero para nivelar el fiel.",
+   "actual": null,
+   "comparte": [
+    "balanza/pesa-desliza",
+    "termometro/soporte",
+    "probeta/inclinar",
+    "dinamometro/tornillo-cero",
+    "dinamometro/pesa-desliza"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-tornillo-cero-b",
+     "titulo": "RC-N1 - Thumbscrew",
+     "autor": "Sadiquecat",
+     "fuente": "https://freesound.org/people/Sadiquecat/sounds/689920/",
+     "nota": "tornillo de mariposa (thumbscrew) girando",
+     "tomas": 1,
+     "corte": "continuo=1.50-4.00"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-tornillo-cero-c",
+     "titulo": "screwing and unscrewing brass",
+     "autor": "nettimato",
+     "fuente": "https://freesound.org/people/nettimato/sounds/353245/",
+     "nota": "atornillar y desatornillar latón, largo",
+     "tomas": 1,
+     "corte": "continuo=21.80-24.30"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-tornillo-cero-d",
+     "titulo": "The metal nut is quickly screwed onto a long screw.",
+     "autor": "R2dxu",
+     "fuente": "https://freesound.org/people/R2dxu/sounds/843142/",
+     "nota": "tuerca que corre por un tornillo largo",
+     "tomas": 1,
+     "corte": "continuo=19.70-22.20"
+    }
+   ]
+  },
+  "balanza/muestra": {
+   "pieza": "Balanza granataria",
+   "nombre": "Muestra sobre el platillo",
+   "material": "objeto sólido sobre platillo de acero",
+   "gesto": "golpe",
+   "descripcion": "Pone o quita la muestra en el platillo.",
+   "actual": "kit/sonidos/interruptor",
+   "comparte": [
+    "balanza/base",
+    "termometro/minuto",
+    "mechero/sonda",
+    "clasifica/boton",
+    "vacunas/boton"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/interruptor",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-muestra-b",
+     "titulo": "various items being placed on a metal desk",
+     "autor": "Johnmode",
+     "fuente": "https://freesound.org/people/Johnmode/sounds/861132/",
+     "nota": "varios objetos que se apoyan en un escritorio de metal",
+     "tomas": 3,
+     "corte": "tomas=1.065-1.255,3.490-3.660,6.450-6.725"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-muestra-c",
+     "titulo": "Setting down small hard object",
+     "autor": "JoMungus",
+     "fuente": "https://freesound.org/people/JoMungus/sounds/719794/",
+     "nota": "objeto chico y duro que se apoya",
+     "tomas": 2,
+     "corte": "tomas=0.000-0.095,0.120-0.180"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-muestra-d",
+     "titulo": "Challenge Coin Knocks and Placement.wav",
+     "autor": "Vanalosswen",
+     "fuente": "https://freesound.org/people/Vanalosswen/sounds/580375/",
+     "nota": "moneda que se coloca y golpea, varias",
+     "tomas": 4,
+     "corte": "tomas=3.980-4.130,9.360-9.460,12.240-12.340,15.165-15.325"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-muestra-e",
+     "titulo": "Small Thuds",
+     "autor": "Nightflame",
+     "fuente": "https://freesound.org/people/Nightflame/sounds/397601/",
+     "nota": "golpecitos sordos chicos",
+     "tomas": 4,
+     "corte": "tomas=0.115-0.295,3.020-3.190,5.310-5.465,6.615-6.750"
+    }
+   ]
+  },
+  "balanza/recipiente": {
+   "pieza": "Balanza granataria",
+   "nombre": "Vidrio de reloj o vaso sobre el platillo",
+   "material": "vidrio sobre acero",
+   "gesto": "golpe",
+   "descripcion": "Pone o quita el recipiente de vidrio en el platillo.",
+   "actual": "kit/sonidos/vidrio",
+   "comparte": [
+    "microscopio/laminilla",
+    "termometro/vaso",
+    "mechero/manguera",
+    "probeta/vidrio",
+    "probeta/solido",
+    "ph/gotero-frasco",
+    "dinamometro/cilindro-mesa",
+    "separacion/agitador",
+    "separacion/capsula",
+    "prensa-jeringas/regla"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/vidrio",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-recipiente-b",
+     "titulo": "glass_set_down 07.wav",
+     "autor": "ShadowSilhouette",
+     "fuente": "https://freesound.org/people/ShadowSilhouette/sounds/489736/",
+     "nota": "vaso de vidrio que se apoya",
+     "tomas": 2,
+     "corte": "tomas=0.220-0.430,0.615-0.730"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-recipiente-c",
+     "titulo": "Glass_place",
+     "autor": "Ixwolf",
+     "fuente": "https://freesound.org/people/Ixwolf/sounds/830455/",
+     "nota": "vidrio que se coloca, corto",
+     "tomas": 1,
+     "corte": "tomas=0.065-0.215"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-recipiente-d",
+     "titulo": "Setting Glass Down.wav",
+     "autor": "Kane53126",
+     "fuente": "https://freesound.org/people/Kane53126/sounds/257940/",
+     "nota": "vaso que se asienta",
+     "tomas": 1,
+     "corte": "tomas=0.985-1.170"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-recipiente-e",
+     "titulo": "setting down glass cup.wav",
+     "autor": "jrssandoval",
+     "fuente": "https://freesound.org/people/jrssandoval/sounds/67157/",
+     "nota": "vaso de vidrio que se deja, varias",
+     "tomas": 4,
+     "corte": "tomas=0.390-0.605,3.635-3.770,3.845-3.995,6.945-7.130"
+    }
+   ]
+  },
+  "balanza/fiel-tope": {
+   "pieza": "Balanza granataria",
+   "nombre": "Fiel que pega en su tope",
+   "material": "brazo de metal contra tope",
+   "gesto": "golpe",
+   "descripcion": "El brazo se va hasta arriba o abajo y golpea el tope (también al pasarse de peso).",
+   "actual": "kit/sonidos/clic",
+   "comparte": [
+    "balanza/pesa-muesca",
+    "termometro/pinza",
+    "probeta/protector",
+    "ph/envase",
+    "ph/carta",
+    "dinamometro/pesa-platillo",
+    "dinamometro/soltar",
+    "separacion/pinzas",
+    "separacion/tela",
+    "separacion/pesa",
+    "prensa-jeringas/pesa",
+    "prensa-jeringas/abrazadera",
+    "clasifica/tarjeta",
+    "vacunas/tarjeta"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/clic",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-fiel-tope-b",
+     "titulo": "tap hammer small piece of metal gentle hits.wav",
+     "autor": "kyles",
+     "fuente": "https://freesound.org/people/kyles/sounds/450874/",
+     "nota": "toques suaves sobre pieza chica de metal, varios",
+     "tomas": 4,
+     "corte": "tomas=0.245-0.320,0.440-0.515,1.690-1.765,2.475-2.550"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-fiel-tope-c",
+     "titulo": "Metal Taps",
+     "autor": "GammaGool",
+     "fuente": "https://freesound.org/people/GammaGool/sounds/855309/",
+     "nota": "toques de metal",
+     "tomas": 4,
+     "corte": "tomas=0.000-0.185,0.995-1.180,1.995-2.175,3.005-3.200"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-fiel-tope-d",
+     "titulo": "Metal tick 2",
+     "autor": "kubawolanin",
+     "fuente": "https://freesound.org/people/kubawolanin/sounds/185610/",
+     "nota": "tic metálico único",
+     "tomas": 1,
+     "corte": "tomas=0.005-0.155"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-fiel-tope-e",
+     "titulo": "#5 Metal Tap.wav",
+     "autor": "LittleLuigi",
+     "fuente": "https://freesound.org/people/LittleLuigi/sounds/364785/",
+     "nota": "toque de metal",
+     "tomas": 1,
+     "corte": "tomas=0.495-1.195"
+    }
+   ]
+  },
+  "balanza/base": {
+   "pieza": "Balanza granataria",
+   "nombre": "Balanza que se carga y se apoya en la mesa",
+   "material": "base de hierro fundido sobre madera",
+   "gesto": "golpe",
+   "descripcion": "Lleva la balanza a la mesa o la guarda; al terminar se apoya.",
+   "actual": "kit/sonidos/interruptor",
+   "comparte": [
+    "balanza/muestra",
+    "termometro/minuto",
+    "mechero/sonda",
+    "clasifica/boton",
+    "vacunas/boton"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/interruptor",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-base-b",
+     "titulo": "metal thud",
+     "autor": "zaneclampett",
+     "fuente": "https://freesound.org/people/zaneclampett/sounds/263620/",
+     "nota": "golpe sordo de metal",
+     "tomas": 3,
+     "corte": "tomas=0.375-0.815,1.590-2.030,2.130-2.275"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-base-c",
+     "titulo": "metal-thud.wav",
+     "autor": "CaptainYulef",
+     "fuente": "https://freesound.org/people/CaptainYulef/sounds/638613/",
+     "nota": "golpe sordo de metal corto",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.550"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/balanza-base-d",
+     "titulo": "Epic Object Placing.flac",
+     "autor": "qubodup",
+     "fuente": "https://freesound.org/people/qubodup/sounds/188431/",
+     "nota": "objeto pesado que se coloca",
+     "tomas": 1,
+     "corte": "tomas=0.070-0.690"
+    }
+   ]
+  },
+  "termometro/bulbo": {
+   "pieza": "Termómetro",
+   "nombre": "Termómetro que toca el vaso",
+   "material": "vidrio delgado contra vidrio",
+   "gesto": "golpe",
+   "descripcion": "Baja el termómetro hasta tocar el fondo del vaso: tintinea.",
+   "actual": "sonidos-piezas/termometro",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sonidos-piezas/termometro",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-bulbo-b",
+     "titulo": "Glass Taps 170428_1484.wav",
+     "autor": "megashroom",
+     "fuente": "https://freesound.org/people/megashroom/sounds/390330/",
+     "nota": "toques en vidrio, varios",
+     "tomas": 2,
+     "corte": "tomas=0.045-0.485,3.465-3.790"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-bulbo-c",
+     "titulo": "Glass Tapping",
+     "autor": "EdEddnEddie",
+     "fuente": "https://freesound.org/people/EdEddnEddie/sounds/844626/",
+     "nota": "golpecitos en vidrio",
+     "tomas": 3,
+     "corte": "tomas=0.755-0.835,3.060-3.165,5.065-5.180"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-bulbo-d",
+     "titulo": "clinking glass.aiff",
+     "autor": "TheWah",
+     "fuente": "https://freesound.org/people/TheWah/sounds/104815/",
+     "nota": "tintineo de vidrio único",
+     "tomas": 1,
+     "corte": "tomas=0.210-0.910"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-bulbo-e",
+     "titulo": "4.1) Glass clinking.WAV",
+     "autor": "16FPanskaLipovska_Katerina",
+     "fuente": "https://freesound.org/people/16FPanskaLipovska_Katerina/sounds/497945/",
+     "nota": "vidrios que chocan suave",
+     "tomas": 1,
+     "corte": "tomas=2.275-2.655"
+    }
+   ]
+  },
+  "termometro/soporte": {
+   "pieza": "Termómetro",
+   "nombre": "Pinza que sube y baja por la varilla del soporte",
+   "material": "nuez de metal sobre varilla de acero",
+   "gesto": "continuo",
+   "descripcion": "Arrastra el termómetro hacia arriba o abajo en el soporte; suena cada 5 mm.",
+   "actual": null,
+   "comparte": [
+    "balanza/pesa-desliza",
+    "balanza/tornillo-cero",
+    "probeta/inclinar",
+    "dinamometro/tornillo-cero",
+    "dinamometro/pesa-desliza"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-soporte-b",
+     "titulo": "Metal Tool Clamp Sliding.wav",
+     "autor": "sweet_niche",
+     "fuente": "https://freesound.org/people/sweet_niche/sounds/617603/",
+     "nota": "abrazadera de metal que se desliza: mismo gesto, continuo",
+     "tomas": 1,
+     "corte": "continuo=17.10-19.60"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-soporte-c",
+     "titulo": "tripod closing metal sliding tubes.wav",
+     "autor": "buzzatsea",
+     "fuente": "https://freesound.org/people/buzzatsea/sounds/465355/",
+     "nota": "tubos de metal de tripié deslizando",
+     "tomas": 1,
+     "corte": "continuo=0.00-2.50"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-soporte-d",
+     "titulo": "Metal Pole_Hand slip sequence.wav",
+     "autor": "Hupguy",
+     "fuente": "https://freesound.org/people/Hupguy/sounds/138256/",
+     "nota": "mano que resbala por poste de metal",
+     "tomas": 1,
+     "corte": "continuo=7.50-10.00"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-soporte-e",
+     "titulo": "Tripod Leg Unlock/Extend C",
+     "autor": "RealSquink",
+     "fuente": "https://freesound.org/people/RealSquink/sounds/826120/",
+     "nota": "pata de tripié que se destraba y extiende",
+     "tomas": 1,
+     "corte": "continuo=8.80-11.30"
+    }
+   ]
+  },
+  "termometro/pinza": {
+   "pieza": "Termómetro",
+   "nombre": "Pinza del soporte que sujeta el termómetro",
+   "material": "pinza de metal con corcho o hule",
+   "gesto": "golpe",
+   "descripcion": "El termómetro llega a la pinza (o a la mesa) y queda sujeto.",
+   "actual": "kit/sonidos/clic",
+   "comparte": [
+    "balanza/pesa-muesca",
+    "balanza/fiel-tope",
+    "probeta/protector",
+    "ph/envase",
+    "ph/carta",
+    "dinamometro/pesa-platillo",
+    "dinamometro/soltar",
+    "separacion/pinzas",
+    "separacion/tela",
+    "separacion/pesa",
+    "prensa-jeringas/pesa",
+    "prensa-jeringas/abrazadera",
+    "clasifica/tarjeta",
+    "vacunas/tarjeta"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/clic",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-pinza-b",
+     "titulo": "plastic clamps.mp3",
+     "autor": "mikelq",
+     "fuente": "https://freesound.org/people/mikelq/sounds/533574/",
+     "nota": "pinzas de plástico, varias",
+     "tomas": 4,
+     "corte": "tomas=2.025-2.170,6.185-6.530,9.505-9.730,12.590-12.770"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-pinza-c",
+     "titulo": "Snapping clip sound.",
+     "autor": "Tom_Kaszuba",
+     "fuente": "https://freesound.org/people/Tom_Kaszuba/sounds/657769/",
+     "nota": "clip que cierra de golpe, varias",
+     "tomas": 4,
+     "corte": "tomas=0.355-0.435,2.900-2.980,3.860-3.940,12.040-12.120"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-pinza-d",
+     "titulo": "Tools Screw Clamp.wav",
+     "autor": "CapsLok",
+     "fuente": "https://freesound.org/people/CapsLok/sounds/181635/",
+     "nota": "prensa de tornillo",
+     "tomas": 4,
+     "corte": "tomas=0.365-0.595,7.115-7.215,10.290-10.350,10.700-10.770"
+    }
+   ]
+  },
+  "termometro/vaso": {
+   "pieza": "Termómetro",
+   "nombre": "Vaso de precipitados que se cambia",
+   "material": "vidrio sobre tela de alambre o mesa",
+   "gesto": "golpe",
+   "descripcion": "Elige otro vaso (vacío, de la llave, tibio o con hielo) y se apoya.",
+   "actual": "kit/sonidos/vidrio",
+   "comparte": [
+    "microscopio/laminilla",
+    "balanza/recipiente",
+    "mechero/manguera",
+    "probeta/vidrio",
+    "probeta/solido",
+    "ph/gotero-frasco",
+    "dinamometro/cilindro-mesa",
+    "separacion/agitador",
+    "separacion/capsula",
+    "prensa-jeringas/regla"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/vidrio",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-vaso-b",
+     "titulo": "Setting Down Glass On Table",
+     "autor": "HogantheLogan",
+     "fuente": "https://freesound.org/people/HogantheLogan/sounds/466791/",
+     "nota": "vaso que se deja en la mesa",
+     "tomas": 1,
+     "corte": "tomas=0.900-1.050"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-vaso-c",
+     "titulo": "putting glass cup down on granite / colocando copo na pia de pedra.WAV",
+     "autor": "AdrianoAnjos",
+     "fuente": "https://freesound.org/people/AdrianoAnjos/sounds/449204/",
+     "nota": "vaso de vidrio sobre granito",
+     "tomas": 4,
+     "corte": "tomas=0.160-0.270,0.375-0.445,1.070-1.185,1.750-1.865"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-vaso-d",
+     "titulo": "put_down_a_glass.wav",
+     "autor": "14FPanskaKremenakova_Marie",
+     "fuente": "https://freesound.org/people/14FPanskaKremenakova_Marie/sounds/418521/",
+     "nota": "dejar un vaso",
+     "tomas": 1,
+     "corte": "tomas=2.195-2.310"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-vaso-e",
+     "titulo": "Glass: Putting down 1",
+     "autor": "Sheyvan",
+     "fuente": "https://freesound.org/people/Sheyvan/sounds/471914/",
+     "nota": "vaso que se apoya, varias",
+     "tomas": 4,
+     "corte": "tomas=0.065-0.160,1.060-1.160,3.065-3.155,5.100-5.175"
+    }
+   ]
+  },
+  "termometro/servir": {
+   "pieza": "Termómetro",
+   "nombre": "Agua que se sirve en el vaso",
+   "material": "agua en vidrio",
+   "gesto": "continuo",
+   "descripcion": "Sirve 50 mL de agua en el vaso.",
+   "actual": "kit/sonidos/agua",
+   "comparte": [
+    "probeta/vertido",
+    "ph/lavar",
+    "separacion/verter",
+    "vacunas/antibiotico"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/agua",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-servir-b",
+     "titulo": "Water Being Poured Into a Wine Glass, Water Poured into Pitcher.wav",
+     "autor": "danhelbling",
+     "fuente": "https://freesound.org/people/danhelbling/sounds/272397/",
+     "nota": "agua servida en copa de vidrio",
+     "tomas": 1,
+     "corte": "continuo=0.50-3.00"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-servir-c",
+     "titulo": "WATRPour_Pouring Water Into A Small Cup Mono 04_KVV AUDIO_FREE",
+     "autor": "KVV_Audio",
+     "fuente": "https://freesound.org/people/KVV_Audio/sounds/723209/",
+     "nota": "agua en vaso chico, mono",
+     "tomas": 1,
+     "corte": "continuo=2.80-5.30"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-servir-d",
+     "titulo": "pouring with two drips at the end",
+     "autor": "Mafon2",
+     "fuente": "https://freesound.org/people/Mafon2/sounds/330025/",
+     "nota": "vertido corto con dos gotas al final",
+     "tomas": 1,
+     "corte": "continuo=0.30-2.80"
+    }
+   ]
+  },
+  "termometro/hervor": {
+   "pieza": "Termómetro",
+   "nombre": "Agua hirviendo en el vaso",
+   "material": "agua que burbujea",
+   "gesto": "continuo",
+   "descripcion": "El agua llega a ebullición sobre el mechero (bucle) y antes chasquea.",
+   "actual": "kit/sonidos/hervor",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/hervor",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-hervor-b",
+     "titulo": "Boiling water.wav",
+     "autor": "xenognosis",
+     "fuente": "https://freesound.org/people/xenognosis/sounds/137229/",
+     "nota": "agua hirviendo, continuo",
+     "tomas": 1,
+     "corte": "continuo=4.90-7.40"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-hervor-c",
+     "titulo": "boiling-water.wav",
+     "autor": "radwoc",
+     "fuente": "https://freesound.org/people/radwoc/sounds/256788/",
+     "nota": "agua hirviendo",
+     "tomas": 1,
+     "corte": "continuo=2.60-5.10"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-hervor-d",
+     "titulo": "pot metal on hot stove water simmering2.flac",
+     "autor": "kyles",
+     "fuente": "https://freesound.org/people/kyles/sounds/635618/",
+     "nota": "olla que apenas hierve (simmer): más quedo",
+     "tomas": 1,
+     "corte": "continuo=1.40-3.90"
+    }
+   ]
+  },
+  "termometro/rotura": {
+   "pieza": "Termómetro",
+   "nombre": "Vaso o termómetro que se estrella",
+   "material": "vidrio que se rompe",
+   "gesto": "golpe",
+   "descripcion": "El vaso vacío se estrella con la flama, o el termómetro rueda y cae de la mesa.",
+   "actual": null,
+   "comparte": [
+    "microscopio/crujido",
+    "probeta/rotura",
+    "separacion/chisporroteo",
+    "separacion/rotura",
+    "prensa-jeringas/doblez"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-rotura-b",
+     "titulo": "Glass Break",
+     "autor": "unfa",
+     "fuente": "https://freesound.org/people/unfa/sounds/221528/",
+     "nota": "vidrio que se rompe",
+     "tomas": 1,
+     "corte": "tomas=0.325-0.510"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-rotura-c",
+     "titulo": "small-shot-glass-breaking.wav",
+     "autor": "joshs",
+     "fuente": "https://freesound.org/people/joshs/sounds/320167/",
+     "nota": "vasito de vidrio que se rompe",
+     "tomas": 2,
+     "corte": "tomas=0.340-0.980,1.210-1.280"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-rotura-d",
+     "titulo": "Glass Shatter 2",
+     "autor": "lurpsis",
+     "fuente": "https://freesound.org/people/lurpsis/sounds/444135/",
+     "nota": "vidrio que se estrella, corto",
+     "tomas": 2,
+     "corte": "tomas=0.000-0.215,0.375-0.470"
+    }
+   ]
+  },
+  "termometro/minuto": {
+   "pieza": "Termómetro",
+   "nombre": "Cronómetro (esperar un minuto)",
+   "material": "botón de cronómetro",
+   "gesto": "golpe",
+   "descripcion": "Toca «esperar un minuto» para avanzar la tabla.",
+   "actual": "kit/sonidos/interruptor",
+   "comparte": [
+    "balanza/muestra",
+    "balanza/base",
+    "mechero/sonda",
+    "clasifica/boton",
+    "vacunas/boton"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/interruptor",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-minuto-b",
+     "titulo": "Stopwatch start - stop",
+     "autor": "mycompasstv",
+     "fuente": "https://freesound.org/people/mycompasstv/sounds/475185/",
+     "nota": "cronómetro: botón de inicio y paro",
+     "tomas": 4,
+     "corte": "tomas=0.265-0.340,5.040-5.110,7.245-7.315,9.695-9.800"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-minuto-c",
+     "titulo": "Mechanical stopwatch",
+     "autor": "SpinOpel",
+     "fuente": "https://freesound.org/people/SpinOpel/sounds/815328/",
+     "nota": "cronómetro mecánico",
+     "tomas": 4,
+     "corte": "tomas=2.990-3.035,16.765-16.810,17.355-17.410,25.530-25.595"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/termometro-minuto-d",
+     "titulo": "assymetric_tick.wav",
+     "autor": "Diboz",
+     "fuente": "https://freesound.org/people/Diboz/sounds/211203/",
+     "nota": "un tic de reloj",
+     "tomas": 2,
+     "corte": "tomas=0.000-0.105,0.170-0.255"
+    }
+   ]
+  },
+  "mechero/gas": {
+   "pieza": "Mechero de Bunsen",
+   "nombre": "Gas que sale sin quemarse",
+   "material": "siseo de gas en tubo de metal",
+   "gesto": "continuo",
+   "descripcion": "Abre la llave sin encender: sisea más fuerte con la llave más abierta.",
+   "actual": "mechero/sonidos/gas",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "mechero/sonidos/gas",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-gas-b",
+     "titulo": "Gas hiss 09.flac",
+     "autor": "TRP",
+     "fuente": "https://freesound.org/people/TRP/sounds/575261/",
+     "nota": "siseo de gas, largo y parejo",
+     "tomas": 1,
+     "corte": "continuo=30.80-33.30"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-gas-c",
+     "titulo": "MrM_Gas_Steam_Escape.wav",
+     "autor": "mrmccormack",
+     "fuente": "https://freesound.org/people/mrmccormack/sounds/182359/",
+     "nota": "escape de gas/vapor",
+     "tomas": 1,
+     "corte": "continuo=9.80-12.30"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-gas-d",
+     "titulo": "air_hiss_steady_loop.wav",
+     "autor": "typeoo",
+     "fuente": "https://freesound.org/people/typeoo/sounds/521507/",
+     "nota": "siseo de aire estable hecho para bucle",
+     "tomas": 1,
+     "corte": "continuo=0.20-2.70"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-gas-e",
+     "titulo": "Gas Leak",
+     "autor": "danpc5",
+     "fuente": "https://freesound.org/people/danpc5/sounds/751287/",
+     "nota": "fuga de gas",
+     "tomas": 1,
+     "corte": "continuo=0.00-2.50"
+    }
+   ]
+  },
+  "mechero/cerillo": {
+   "pieza": "Mechero de Bunsen",
+   "nombre": "Cerillo que se raspa en la caja",
+   "material": "cabeza de fósforo contra lija",
+   "gesto": "golpe",
+   "descripcion": "Raspa el cerillo en el costado de la caja.",
+   "actual": "mechero/sonidos/cerillo",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "mechero/sonidos/cerillo",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-cerillo-b",
+     "titulo": "MatchStrike03.wav",
+     "autor": "kingsrow",
+     "fuente": "https://freesound.org/people/kingsrow/sounds/181571/",
+     "nota": "cerillo que se raspa y prende",
+     "tomas": 1,
+     "corte": "tomas=0.125-0.205"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-cerillo-c",
+     "titulo": "Match strike (all).wav",
+     "autor": "Techienanna",
+     "fuente": "https://freesound.org/people/Techienanna/sounds/673815/",
+     "nota": "varias raspadas de cerillo",
+     "tomas": 4,
+     "corte": "tomas=0.925-1.015,1.075-1.185,1.790-1.885,11.125-11.225"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-cerillo-d",
+     "titulo": "Striking a Match 5",
+     "autor": "HunteR4708",
+     "fuente": "https://freesound.org/people/HunteR4708/sounds/256803/",
+     "nota": "raspada corta",
+     "tomas": 1,
+     "corte": "tomas=0.010-0.335"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-cerillo-e",
+     "titulo": "Matchstick.wav",
+     "autor": "Wax_vibe",
+     "fuente": "https://freesound.org/people/Wax_vibe/sounds/631937/",
+     "nota": "cerillo",
+     "tomas": 4,
+     "corte": "tomas=0.010-0.710,0.800-1.500,1.670-2.370,2.425-3.125"
+    }
+   ]
+  },
+  "mechero/encendido": {
+   "pieza": "Mechero de Bunsen",
+   "nombre": "El gas prende en la boca del tubo",
+   "material": "gas que se inflama",
+   "gesto": "golpe",
+   "descripcion": "Acerca el cerillo y el mechero prende (o da llamarada, o se cala).",
+   "actual": "mechero/sonidos/encendido",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "mechero/sonidos/encendido",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-encendido-b",
+     "titulo": "Gas Stove Ignition 3",
+     "autor": "C-V",
+     "fuente": "https://freesound.org/people/C-V/sounds/751151/",
+     "nota": "estufa de gas que prende",
+     "tomas": 4,
+     "corte": "tomas=0.795-0.900,0.980-1.085,1.165-1.290,1.530-2.230"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-encendido-c",
+     "titulo": "Gas Start",
+     "autor": "HunteR4708",
+     "fuente": "https://freesound.org/people/HunteR4708/sounds/256510/",
+     "nota": "arranque de gas",
+     "tomas": 4,
+     "corte": "tomas=0.255-0.955,1.020-1.720,2.060-2.760,3.850-4.030"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-encendido-d",
+     "titulo": "turning on gas stove 1",
+     "autor": "FOSSarts",
+     "fuente": "https://freesound.org/people/FOSSarts/sounds/740091/",
+     "nota": "encender estufa de gas",
+     "tomas": 4,
+     "corte": "tomas=0.625-0.700,0.825-0.890,1.040-1.120,1.245-1.590"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-encendido-e",
+     "titulo": "Gas Ignition with a Match",
+     "autor": "unfa",
+     "fuente": "https://freesound.org/people/unfa/sounds/212458/",
+     "nota": "gas que se enciende con cerillo: el mismo caso",
+     "tomas": 2,
+     "corte": "tomas=3.990-4.100,6.115-6.250"
+    }
+   ]
+  },
+  "mechero/collarin": {
+   "pieza": "Mechero de Bunsen",
+   "nombre": "Collarín del aire",
+   "material": "anillo de latón que gira sobre el tubo",
+   "gesto": "continuo",
+   "descripcion": "Gira el collarín para abrir o cerrar la entrada de aire; suena cada 15°.",
+   "actual": "mechero/sonidos/collarin",
+   "comparte": [
+    "mechero/llave-gas"
+   ],
+   "candidatos": [
+    {
+     "archivo": "mechero/sonidos/collarin",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-collarin-b",
+     "titulo": "ring around metallic shower hose 1.aif",
+     "autor": "beskhu",
+     "fuente": "https://freesound.org/people/beskhu/sounds/273915/",
+     "nota": "anillo de metal que corre por manguera metálica",
+     "tomas": 1,
+     "corte": "continuo=4.50-7.00"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-collarin-c",
+     "titulo": "Flashlight battery compartment unscrew",
+     "autor": "Sadiquecat",
+     "fuente": "https://freesound.org/people/Sadiquecat/sounds/706440/",
+     "nota": "tapa metálica de linterna que se desenrosca",
+     "tomas": 1,
+     "corte": "continuo=3.50-6.00"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-collarin-d",
+     "titulo": "Metal Doorknob Twist.wav",
+     "autor": "mrh4hn",
+     "fuente": "https://freesound.org/people/mrh4hn/sounds/426621/",
+     "nota": "perilla de metal que gira",
+     "tomas": 1,
+     "corte": "continuo=0.20-2.70"
+    }
+   ]
+  },
+  "mechero/llave-gas": {
+   "pieza": "Mechero de Bunsen",
+   "nombre": "Llave del gas (palanca)",
+   "material": "llave de latón de un cuarto de vuelta",
+   "gesto": "continuo",
+   "descripcion": "Gira la palanca de la llave; suena cada 15° y hace clic al llegar a abierta o cerrada.",
+   "actual": "mechero/sonidos/collarin",
+   "comparte": [
+    "mechero/collarin"
+   ],
+   "candidatos": [
+    {
+     "archivo": "mechero/sonidos/collarin",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-llave-gas-b",
+     "titulo": "Turning gas off.wav",
+     "autor": "jokallset",
+     "fuente": "https://freesound.org/people/jokallset/sounds/395880/",
+     "nota": "cerrar la llave del gas: el mismo objeto",
+     "tomas": 1,
+     "corte": "continuo=0.00-2.50"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-llave-gas-c",
+     "titulo": "37 - 9 Closing a valve.WAV",
+     "autor": "14FPanska_Nemec_Petr",
+     "fuente": "https://freesound.org/people/14FPanska_Nemec_Petr/sounds/420231/",
+     "nota": "válvula que se cierra",
+     "tomas": 1,
+     "corte": "continuo=0.00-1.44"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-llave-gas-d",
+     "titulo": "Squeak Rusty Metal Water Tap",
+     "autor": "brunoboselli",
+     "fuente": "https://freesound.org/people/brunoboselli/sounds/441096/",
+     "nota": "llave de metal oxidada que rechina",
+     "tomas": 1,
+     "corte": "continuo=4.40-6.90"
+    }
+   ]
+  },
+  "mechero/flama": {
+   "pieza": "Mechero de Bunsen",
+   "nombre": "Flama del mechero",
+   "material": "gas ardiendo",
+   "gesto": "continuo",
+   "descripcion": "El mechero encendido: flama azul (ruge), luminosa (queda) o calada.",
+   "actual": "kit/sonidos/flama",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/flama",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-flama-b",
+     "titulo": "Gas burner 01.wav",
+     "autor": "PegasusCZ",
+     "fuente": "https://freesound.org/people/PegasusCZ/sounds/569332/",
+     "nota": "quemador de gas, continuo",
+     "tomas": 1,
+     "corte": "continuo=2.00-4.50"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-flama-c",
+     "titulo": "Gas Torch Burn",
+     "autor": "SyntaxSeed",
+     "fuente": "https://freesound.org/people/SyntaxSeed/sounds/244230/",
+     "nota": "soplete de gas ardiendo",
+     "tomas": 1,
+     "corte": "continuo=0.40-2.90"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-flama-d",
+     "titulo": "Burner1.wav",
+     "autor": "orestes910",
+     "fuente": "https://freesound.org/people/orestes910/sounds/108842/",
+     "nota": "quemador",
+     "tomas": 1,
+     "corte": "continuo=3.10-5.60"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-flama-e",
+     "titulo": "cooking-gas-burner.wav",
+     "autor": "cynthia_1968",
+     "fuente": "https://freesound.org/people/cynthia_1968/sounds/342637/",
+     "nota": "quemador de gas de cocina",
+     "tomas": 1,
+     "corte": "continuo=0.60-3.10"
+    }
+   ]
+  },
+  "mechero/manguera": {
+   "pieza": "Mechero de Bunsen",
+   "nombre": "Manguera de hule del gas",
+   "material": "hule o látex sobre boquilla de metal",
+   "gesto": "golpe",
+   "descripcion": "Revisa la manguera y, si está agrietada, la cambia por una nueva.",
+   "actual": "kit/sonidos/vidrio",
+   "comparte": [
+    "microscopio/laminilla",
+    "balanza/recipiente",
+    "termometro/vaso",
+    "probeta/vidrio",
+    "probeta/solido",
+    "ph/gotero-frasco",
+    "dinamometro/cilindro-mesa",
+    "separacion/agitador",
+    "separacion/capsula",
+    "prensa-jeringas/regla"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/vidrio",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-manguera-b",
+     "titulo": "Rubber_Squeak_Type_03_192_Mono.wav",
+     "autor": "Sonicquinn",
+     "fuente": "https://freesound.org/people/Sonicquinn/sounds/528419/",
+     "nota": "rechinido de hule corto",
+     "tomas": 4,
+     "corte": "tomas=0.155-0.250,1.360-1.520,1.990-2.110,2.150-2.220"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-manguera-c",
+     "titulo": "Rubber sound",
+     "autor": "hz37",
+     "fuente": "https://freesound.org/people/hz37/sounds/792463/",
+     "nota": "sonido de hule",
+     "tomas": 3,
+     "corte": "tomas=0.080-0.560,1.110-1.165,2.110-2.165"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-manguera-d",
+     "titulo": "Rubber stretch",
+     "autor": "ottoojala",
+     "fuente": "https://freesound.org/people/ottoojala/sounds/876909/",
+     "nota": "hule que se estira",
+     "tomas": 4,
+     "corte": "tomas=1.325-1.660,4.775-4.825,5.710-5.790,18.865-19.210"
+    }
+   ]
+  },
+  "mechero/sonda": {
+   "pieza": "Mechero de Bunsen",
+   "nombre": "Sonda de temperatura (alambre) en la flama",
+   "material": "alambre o varilla fina de metal",
+   "gesto": "golpe",
+   "descripcion": "Mueve la sonda a otra altura de la flama.",
+   "actual": "kit/sonidos/interruptor",
+   "comparte": [
+    "balanza/muestra",
+    "balanza/base",
+    "termometro/minuto",
+    "clasifica/boton",
+    "vacunas/boton"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/interruptor",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-sonda-b",
+     "titulo": "15-1 Metal rod.WAV",
+     "autor": "15F_Panska_SvobodaBoleslav",
+     "fuente": "https://freesound.org/people/15F_Panska_SvobodaBoleslav/sounds/461397/",
+     "nota": "varilla de metal, un golpe",
+     "tomas": 1,
+     "corte": "tomas=0.475-0.615"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-sonda-c",
+     "titulo": "Extending & retracting a Metal Rod",
+     "autor": "randbsoundbites",
+     "fuente": "https://freesound.org/people/randbsoundbites/sounds/848931/",
+     "nota": "varilla de metal que se extiende y retrae",
+     "tomas": 2,
+     "corte": "tomas=0.740-1.100,2.535-2.935"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-sonda-d",
+     "titulo": "SFXRod-int_Small rod on metal bowl_OWI",
+     "autor": "Ata_db...35",
+     "fuente": "https://freesound.org/people/Ata_db...35/sounds/708037/",
+     "nota": "varilla chica contra tazón de metal",
+     "tomas": 3,
+     "corte": "tomas=5.910-6.605,7.940-8.640,9.830-10.530"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-sonda-e",
+     "titulo": "metal rod",
+     "autor": "AnthonyC5",
+     "fuente": "https://freesound.org/people/AnthonyC5/sounds/855111/",
+     "nota": "varilla de metal, varios",
+     "tomas": 4,
+     "corte": "tomas=4.105-4.430,12.770-12.960,16.395-16.630,17.365-17.545"
+    }
+   ]
+  },
+  "probeta/vertido": {
+   "pieza": "Probeta",
+   "nombre": "Agua que se vierte del vaso a la probeta",
+   "material": "chorro de agua en cilindro de vidrio angosto",
+   "gesto": "continuo",
+   "descripcion": "Inclina el vaso y el agua cae en la probeta (o la sirve de una vez).",
+   "actual": "kit/sonidos/agua",
+   "comparte": [
+    "termometro/servir",
+    "ph/lavar",
+    "separacion/verter",
+    "vacunas/antibiotico"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/agua",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-vertido-b",
+     "titulo": "Water in Glass Bottle",
+     "autor": "khenshom",
+     "fuente": "https://freesound.org/people/khenshom/sounds/679393/",
+     "nota": "agua en botella de vidrio (cuello angosto, sube de tono)",
+     "tomas": 1,
+     "corte": "continuo=15.70-18.20"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-vertido-c",
+     "titulo": "Pouring_Water_04.wav",
+     "autor": "moai15",
+     "fuente": "https://freesound.org/people/moai15/sounds/336386/",
+     "nota": "agua que se vierte",
+     "tomas": 1,
+     "corte": "continuo=5.40-7.90"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-vertido-d",
+     "titulo": "Liquid Pouring No Ice.wav",
+     "autor": "ericlichtenberg",
+     "fuente": "https://freesound.org/people/ericlichtenberg/sounds/432350/",
+     "nota": "líquido que se vierte sin hielo",
+     "tomas": 1,
+     "corte": "continuo=4.10-6.60"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-vertido-e",
+     "titulo": "Pouring a liquid into the glass, the final part.wav",
+     "autor": "13GPanska_Gorbusinova_Anna",
+     "fuente": "https://freesound.org/people/13GPanska_Gorbusinova_Anna/sounds/377988/",
+     "nota": "parte final del vertido en un vaso",
+     "tomas": 1,
+     "corte": "continuo=0.90-3.40"
+    }
+   ]
+  },
+  "probeta/gota": {
+   "pieza": "Probeta",
+   "nombre": "Gota que cae en la probeta",
+   "material": "gota de agua en agua",
+   "gesto": "golpe",
+   "descripcion": "Agrega o quita agua gota a gota para afinar el menisco.",
+   "actual": null,
+   "comparte": [
+    "ph/tira-mojada",
+    "separacion/gota",
+    "separacion/piseta",
+    "vacunas/contagio"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-gota-b",
+     "titulo": "water drop 1.aif",
+     "autor": "beskhu",
+     "fuente": "https://freesound.org/people/beskhu/sounds/273870/",
+     "nota": "gota única",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.110"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-gota-c",
+     "titulo": "Water Drop",
+     "autor": "Mafon2",
+     "fuente": "https://freesound.org/people/Mafon2/sounds/371266/",
+     "nota": "gota única corta",
+     "tomas": 1,
+     "corte": "tomas=0.015-0.225"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-gota-d",
+     "titulo": "small water drops",
+     "autor": "arseniiv",
+     "fuente": "https://freesound.org/people/arseniiv/sounds/257349/",
+     "nota": "gotas chicas, varias",
+     "tomas": 4,
+     "corte": "tomas=1.725-1.840,4.460-4.505,7.250-7.300,8.165-8.225"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-gota-e",
+     "titulo": "Fine Water Drop",
+     "autor": "qubodup",
+     "fuente": "https://freesound.org/people/qubodup/sounds/792927/",
+     "nota": "gota fina",
+     "tomas": 1,
+     "corte": "tomas=0.040-0.245"
+    }
+   ]
+  },
+  "probeta/derrame": {
+   "pieza": "Probeta",
+   "nombre": "Agua que se derrama en la mesa",
+   "material": "agua sobre mesa",
+   "gesto": "golpe",
+   "descripcion": "Vierte de más o muy rápido y el agua se riega.",
+   "actual": null,
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-derrame-b",
+     "titulo": "Small Water Spill",
+     "autor": "Braleven",
+     "fuente": "https://freesound.org/people/Braleven/sounds/319418/",
+     "nota": "derrame chico de agua",
+     "tomas": 2,
+     "corte": "tomas=0.125-0.240,0.265-0.855"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-derrame-c",
+     "titulo": "Water_Spill.wav",
+     "autor": "Galbenshire",
+     "fuente": "https://freesound.org/people/Galbenshire/sounds/464577/",
+     "nota": "agua derramada",
+     "tomas": 4,
+     "corte": "tomas=0.650-1.350,1.410-1.740,1.800-1.990,2.265-2.365"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-derrame-d",
+     "titulo": "Water Splashes on cement FF235.aif",
+     "autor": "martinimeniscus",
+     "fuente": "https://freesound.org/people/martinimeniscus/sounds/199452/",
+     "nota": "agua que salpica en cemento, varias (grabación muy queda: pico -18.8 dB; eventos medidos con umbral -37 dB en vez de −35 dB)",
+     "tomas": 4,
+     "corte": "tomas=2.325-3.025,4.640-5.340,5.405-6.105,7.020-7.720"
+    }
+   ]
+  },
+  "probeta/vidrio": {
+   "pieza": "Probeta",
+   "nombre": "Probeta que se apoya de pie",
+   "material": "base de vidrio sobre mesa",
+   "gesto": "golpe",
+   "descripcion": "Pone la probeta de pie en la mesa (o pide una nueva).",
+   "actual": "kit/sonidos/vidrio",
+   "comparte": [
+    "microscopio/laminilla",
+    "balanza/recipiente",
+    "termometro/vaso",
+    "mechero/manguera",
+    "probeta/solido",
+    "ph/gotero-frasco",
+    "dinamometro/cilindro-mesa",
+    "separacion/agitador",
+    "separacion/capsula",
+    "prensa-jeringas/regla"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/vidrio",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-vidrio-b",
+     "titulo": "BottlePut.flac",
+     "autor": "qubodup",
+     "fuente": "https://freesound.org/people/qubodup/sounds/184285/",
+     "nota": "botella que se apoya",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.360"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-vidrio-c",
+     "titulo": "SFX_INT_Bottle set on a table _Kistin_OwSfx",
+     "autor": "Kris-B.05+03",
+     "fuente": "https://freesound.org/people/Kris-B.05%2B03/sounds/766150/",
+     "nota": "botella puesta en la mesa",
+     "tomas": 1,
+     "corte": "tomas=1.410-1.825"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-vidrio-d",
+     "titulo": "Ink bottle being put down.mp3",
+     "autor": "Cactusfruit2",
+     "fuente": "https://freesound.org/people/Cactusfruit2/sounds/486824/",
+     "nota": "frasco de tinta que se deja",
+     "tomas": 1,
+     "corte": "tomas=0.045-0.150"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-vidrio-e",
+     "titulo": "glass bottle on a wooden table",
+     "autor": "ventousawins",
+     "fuente": "https://freesound.org/people/ventousawins/sounds/681410/",
+     "nota": "botella de vidrio sobre mesa de madera, varias",
+     "tomas": 4,
+     "corte": "tomas=1.230-1.345,3.410-3.500,6.455-6.545,9.075-9.165"
+    }
+   ]
+  },
+  "probeta/inclinar": {
+   "pieza": "Probeta",
+   "nombre": "Probeta que se inclina",
+   "material": "vidrio que gira sobre su base",
+   "gesto": "continuo",
+   "descripcion": "Inclina la probeta para meter un sólido; suena cada 15°.",
+   "actual": null,
+   "comparte": [
+    "balanza/pesa-desliza",
+    "balanza/tornillo-cero",
+    "termometro/soporte",
+    "dinamometro/tornillo-cero",
+    "dinamometro/pesa-desliza"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-inclinar-b",
+     "titulo": "Glass on Table_Various Sounds.wav",
+     "autor": "KaleidacousticsAudio",
+     "fuente": "https://freesound.org/people/KaleidacousticsAudio/sounds/628977/",
+     "nota": "vidrio sobre mesa, varios sonidos",
+     "tomas": 1,
+     "corte": "continuo=6.60-9.10"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-inclinar-c",
+     "titulo": "Pushing glass across table",
+     "autor": "whi1ter1ce",
+     "fuente": "https://freesound.org/people/whi1ter1ce/sounds/708074/",
+     "nota": "vaso empujado sobre la mesa: continuo",
+     "tomas": 1,
+     "corte": "continuo=0.70-3.20"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-inclinar-d",
+     "titulo": "glass_slide 06.wav",
+     "autor": "ShadowSilhouette",
+     "fuente": "https://freesound.org/people/ShadowSilhouette/sounds/489757/",
+     "nota": "vidrio que se desliza, corto",
+     "tomas": 1,
+     "corte": "continuo=0.00-2.50"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-inclinar-e",
+     "titulo": "Glass Bottle Rolling on Wood.wav",
+     "autor": "krnash",
+     "fuente": "https://freesound.org/people/krnash/sounds/389797/",
+     "nota": "botella de vidrio rodando en madera: continuo",
+     "tomas": 1,
+     "corte": "continuo=0.60-3.10"
+    }
+   ]
+  },
+  "probeta/protector": {
+   "pieza": "Probeta",
+   "nombre": "Anillo protector de la probeta",
+   "material": "anillo de plástico sobre vidrio",
+   "gesto": "golpe",
+   "descripcion": "Pone o quita el anillo protector.",
+   "actual": "kit/sonidos/clic",
+   "comparte": [
+    "balanza/pesa-muesca",
+    "balanza/fiel-tope",
+    "termometro/pinza",
+    "ph/envase",
+    "ph/carta",
+    "dinamometro/pesa-platillo",
+    "dinamometro/soltar",
+    "separacion/pinzas",
+    "separacion/tela",
+    "separacion/pesa",
+    "prensa-jeringas/pesa",
+    "prensa-jeringas/abrazadera",
+    "clasifica/tarjeta",
+    "vacunas/tarjeta"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/clic",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-protector-b",
+     "titulo": "Bottle Cap Snap 1",
+     "autor": "shutuplaika",
+     "fuente": "https://freesound.org/people/shutuplaika/sounds/714211/",
+     "nota": "tapa de botella a presión, varias",
+     "tomas": 4,
+     "corte": "tomas=3.010-3.095,3.170-3.220,7.730-7.805,10.745-10.810"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-protector-c",
+     "titulo": "Plastic snap",
+     "autor": "redpanda69",
+     "fuente": "https://freesound.org/people/redpanda69/sounds/686167/",
+     "nota": "chasquido de plástico",
+     "tomas": 1,
+     "corte": "tomas=0.520-0.825"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-protector-d",
+     "titulo": "Marker Cap On & Off.wav",
+     "autor": "B.Harkins",
+     "fuente": "https://freesound.org/people/B.Harkins/sounds/683704/",
+     "nota": "tapa de plumón que se pone y se quita",
+     "tomas": 4,
+     "corte": "tomas=5.965-6.045,6.100-6.175,10.130-10.590,13.565-13.630"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-protector-e",
+     "titulo": "Open/Close Heiz Ketchup Bottle Lid Click Sound",
+     "autor": "Erbsland-Music",
+     "fuente": "https://freesound.org/people/Erbsland-Music/sounds/634136/",
+     "nota": "tapa de plástico con clic",
+     "tomas": 4,
+     "corte": "tomas=2.495-2.620,2.995-3.075,4.500-4.560,5.000-5.075"
+    }
+   ]
+  },
+  "probeta/solido": {
+   "pieza": "Probeta",
+   "nombre": "Sólido que entra a la probeta (canica, piedra, tornillo)",
+   "material": "canica o metal contra vidrio",
+   "gesto": "golpe",
+   "descripcion": "Suelta el sólido: resbala por la pared o cae de golpe al fondo.",
+   "actual": "kit/sonidos/vidrio",
+   "comparte": [
+    "microscopio/laminilla",
+    "balanza/recipiente",
+    "termometro/vaso",
+    "mechero/manguera",
+    "probeta/vidrio",
+    "ph/gotero-frasco",
+    "dinamometro/cilindro-mesa",
+    "separacion/agitador",
+    "separacion/capsula",
+    "prensa-jeringas/regla"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/vidrio",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-solido-b",
+     "titulo": "Marble Impact",
+     "autor": "Ryanz-Official",
+     "fuente": "https://freesound.org/people/Ryanz-Official/sounds/639754/",
+     "nota": "impacto de canica",
+     "tomas": 4,
+     "corte": "tomas=0.065-0.170,0.575-0.675,1.030-1.130,2.200-2.410"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-solido-c",
+     "titulo": "Marble Drop",
+     "autor": "gamer500",
+     "fuente": "https://freesound.org/people/gamer500/sounds/682661/",
+     "nota": "canica que cae",
+     "tomas": 3,
+     "corte": "tomas=0.295-0.425,0.495-0.605,0.680-0.950"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-solido-d",
+     "titulo": "Rocks in Glass Jar.wav",
+     "autor": "170026",
+     "fuente": "https://freesound.org/people/170026/sounds/407766/",
+     "nota": "piedras en frasco de vidrio, muchos golpes",
+     "tomas": 4,
+     "corte": "tomas=3.205-3.440,16.080-16.470,17.735-18.140,21.285-21.555"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-solido-e",
+     "titulo": "Water + pebble",
+     "autor": "giddster",
+     "fuente": "https://freesound.org/people/giddster/sounds/386429/",
+     "nota": "piedrita que cae en agua",
+     "tomas": 1,
+     "corte": "tomas=0.555-1.255"
+    }
+   ]
+  },
+  "probeta/rotura": {
+   "pieza": "Probeta",
+   "nombre": "Probeta que se estrella",
+   "material": "vidrio que se rompe",
+   "gesto": "golpe",
+   "descripcion": "El sólido cae de golpe y estrella el fondo.",
+   "actual": null,
+   "comparte": [
+    "microscopio/crujido",
+    "termometro/rotura",
+    "separacion/chisporroteo",
+    "separacion/rotura",
+    "prensa-jeringas/doblez"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-rotura-b",
+     "titulo": "prasknutí skla.wav",
+     "autor": "13GPanska_Cihala_Vilem",
+     "fuente": "https://freesound.org/people/13GPanska_Cihala_Vilem/sounds/377823/",
+     "nota": "vidrio que truena (grieta)",
+     "tomas": 4,
+     "corte": "tomas=1.350-2.050,2.110-2.810,2.870-3.570,3.775-4.475"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-rotura-c",
+     "titulo": "Hard Glass Break 2",
+     "autor": "ElevatorFan2020",
+     "fuente": "https://freesound.org/people/ElevatorFan2020/sounds/861043/",
+     "nota": "vidrio que se rompe, duro",
+     "tomas": 1,
+     "corte": "tomas=0.050-0.610"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-rotura-d",
+     "titulo": "Glass Bottle Shatter",
+     "autor": "decadylan",
+     "fuente": "https://freesound.org/people/decadylan/sounds/825803/",
+     "nota": "botella que se estrella",
+     "tomas": 2,
+     "corte": "tomas=0.100-0.800,1.070-1.390"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/probeta-rotura-e",
+     "titulo": "Snap.wav",
+     "autor": "Lucky_Diamond555",
+     "fuente": "https://freesound.org/people/Lucky_Diamond555/sounds/319730/",
+     "nota": "chasquido seco",
+     "tomas": 2,
+     "corte": "tomas=0.690-0.850,1.590-1.660"
+    }
+   ]
+  },
+  "ph/gotero-frasco": {
+   "pieza": "Tiras de pH",
+   "nombre": "Gotero que sale o regresa a su frasco",
+   "material": "gotero de vidrio en frasco de vidrio",
+   "gesto": "golpe",
+   "descripcion": "Toca un frasco: su gotero sale; lo regresa al terminar.",
+   "actual": "kit/sonidos/vidrio",
+   "comparte": [
+    "microscopio/laminilla",
+    "balanza/recipiente",
+    "termometro/vaso",
+    "mechero/manguera",
+    "probeta/vidrio",
+    "probeta/solido",
+    "dinamometro/cilindro-mesa",
+    "separacion/agitador",
+    "separacion/capsula",
+    "prensa-jeringas/regla"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/vidrio",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-gotero-frasco-b",
+     "titulo": "Opening and closing a glass pill bottle",
+     "autor": "Play_Pause_Record",
+     "fuente": "https://freesound.org/people/Play_Pause_Record/sounds/554888/",
+     "nota": "frasco de vidrio que se abre y se cierra, varias",
+     "tomas": 4,
+     "corte": "tomas=0.690-0.825,1.240-1.280,2.585-2.680,6.445-6.605"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-gotero-frasco-c",
+     "titulo": "Glass bottle open.wav",
+     "autor": "beansqueso31",
+     "fuente": "https://freesound.org/people/beansqueso31/sounds/235904/",
+     "nota": "botella de vidrio que se abre",
+     "tomas": 2,
+     "corte": "tomas=0.175-0.600,0.705-0.900"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-gotero-frasco-d",
+     "titulo": "Glass lid off.wav",
+     "autor": "BillyPalmer",
+     "fuente": "https://freesound.org/people/BillyPalmer/sounds/435000/",
+     "nota": "tapa de vidrio que sale",
+     "tomas": 1,
+     "corte": "tomas=0.030-0.275"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-gotero-frasco-e",
+     "titulo": "opening a glass bottle",
+     "autor": "_sinny_",
+     "fuente": "https://freesound.org/people/_sinny_/sounds/822407/",
+     "nota": "abrir botellita de vidrio, muy corto",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.180"
+    }
+   ]
+  },
+  "ph/gota": {
+   "pieza": "Tiras de pH",
+   "nombre": "Gota del gotero",
+   "material": "gota sobre papel o en vaso",
+   "gesto": "golpe",
+   "descripcion": "Aprieta el gotero y cae una gota en la tira o en el vaso.",
+   "actual": "sonidos-piezas/gotero",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sonidos-piezas/gotero",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-gota-b",
+     "titulo": "Drop_PipetteDripFast_7_SFX",
+     "autor": "hanasmusic",
+     "fuente": "https://freesound.org/people/hanasmusic/sounds/841488/",
+     "nota": "gota de pipeta: el mismo objeto",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.125"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-gota-c",
+     "titulo": "Water Droplets - Isolated",
+     "autor": "GammaGool",
+     "fuente": "https://freesound.org/people/GammaGool/sounds/860796/",
+     "nota": "gotitas aisladas, varias",
+     "tomas": 4,
+     "corte": "tomas=0.460-0.810,1.965-2.365,3.710-4.115,5.500-6.065"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-gota-d",
+     "titulo": "water dripping.MP3",
+     "autor": "macdaddyno1",
+     "fuente": "https://freesound.org/people/macdaddyno1/sounds/352638/",
+     "nota": "goteo de agua",
+     "tomas": 4,
+     "corte": "tomas=1.640-2.340,3.290-3.990,4.045-4.745,4.840-5.510"
+    }
+   ]
+  },
+  "ph/tira": {
+   "pieza": "Tiras de pH",
+   "nombre": "Tira de papel pH",
+   "material": "tira de papel",
+   "gesto": "golpe",
+   "descripcion": "Saca la tira o la tira al bote.",
+   "actual": "sonidos-piezas/tira",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sonidos-piezas/tira",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-tira-b",
+     "titulo": "SlidePaperOnPaper.mp3",
+     "autor": "Korczu",
+     "fuente": "https://freesound.org/people/Korczu/sounds/648387/",
+     "nota": "papel que desliza sobre papel, corto (grabación muy queda: pico -41 dB; eventos medidos con umbral -59 dB en vez de −35 dB)",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.470"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-tira-c",
+     "titulo": "Paper Grab",
+     "autor": "danluxradium",
+     "fuente": "https://freesound.org/people/danluxradium/sounds/767489/",
+     "nota": "papel que se agarra",
+     "tomas": 1,
+     "corte": "tomas=0.920-1.270"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-tira-d",
+     "titulo": "Pickup_Note_01.wav",
+     "autor": "scholzi982",
+     "fuente": "https://freesound.org/people/scholzi982/sounds/566189/",
+     "nota": "levantar una nota de papel",
+     "tomas": 2,
+     "corte": "tomas=0.085-0.145,0.700-0.795"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-tira-e",
+     "titulo": "Paper sheets (sliding).wav",
+     "autor": "Pipelenisf",
+     "fuente": "https://freesound.org/people/Pipelenisf/sounds/560352/",
+     "nota": "hojas que deslizan",
+     "tomas": 4,
+     "corte": "tomas=0.320-1.020,1.080-1.780,1.840-2.540,2.600-2.915"
+    }
+   ]
+  },
+  "ph/envase": {
+   "pieza": "Tiras de pH",
+   "nombre": "Envase de las tiras (tapa)",
+   "material": "tubo de plástico con tapa a presión",
+   "gesto": "golpe",
+   "descripcion": "Abre el envase para sacar una tira y lo cierra.",
+   "actual": "kit/sonidos/clic",
+   "comparte": [
+    "balanza/pesa-muesca",
+    "balanza/fiel-tope",
+    "termometro/pinza",
+    "probeta/protector",
+    "ph/carta",
+    "dinamometro/pesa-platillo",
+    "dinamometro/soltar",
+    "separacion/pinzas",
+    "separacion/tela",
+    "separacion/pesa",
+    "prensa-jeringas/pesa",
+    "prensa-jeringas/abrazadera",
+    "clasifica/tarjeta",
+    "vacunas/tarjeta"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/clic",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-envase-b",
+     "titulo": "S_Open_Pill_Bottle.wav",
+     "autor": "Grubzyy",
+     "fuente": "https://freesound.org/people/Grubzyy/sounds/422732/",
+     "nota": "frasco de pastillas que se abre",
+     "tomas": 1,
+     "corte": "tomas=0.740-0.970"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-envase-c",
+     "titulo": "Pill Bottle Open / Close",
+     "autor": "vmgraw",
+     "fuente": "https://freesound.org/people/vmgraw/sounds/235626/",
+     "nota": "frasco de pastillas: abrir y cerrar",
+     "tomas": 4,
+     "corte": "tomas=0.835-0.900,1.910-1.965,2.620-2.670,3.935-4.000"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-envase-d",
+     "titulo": "Pill bottle open/close.wav",
+     "autor": "Voicebox",
+     "fuente": "https://freesound.org/people/Voicebox/sounds/391129/",
+     "nota": "frasco de pastillas abrir/cerrar, muchas",
+     "tomas": 4,
+     "corte": "tomas=2.800-2.860,6.550-6.605,12.335-12.380,13.710-13.755"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-envase-e",
+     "titulo": "Pill Bottle Popping Open",
+     "autor": "Rudmer_Rotteveel",
+     "fuente": "https://freesound.org/people/Rudmer_Rotteveel/sounds/536417/",
+     "nota": "tapa que bota, cortísimo",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.160"
+    }
+   ]
+  },
+  "ph/tira-mojada": {
+   "pieza": "Tiras de pH",
+   "nombre": "Tira que se sumerge / pipeta que carga",
+   "material": "papel o pipeta en líquido",
+   "gesto": "golpe",
+   "descripcion": "Mete la tira al frasco (error) o carga la pipeta en el vaso.",
+   "actual": null,
+   "comparte": [
+    "probeta/gota",
+    "separacion/gota",
+    "separacion/piseta",
+    "vacunas/contagio"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/ph-tira-mojada-b",
+     "titulo": "Dipping below water",
+     "autor": "adviseme333",
+     "fuente": "https://freesound.org/people/adviseme333/sounds/679404/",
+     "nota": "algo que se sumerge en agua",
+     "tomas": 4,
+     "corte": "tomas=1.875-1.935,2.155-2.205,2.450-2.495,3.050-3.130"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-tira-mojada-c",
+     "titulo": "Rock In Water Splash-Plop 3.aif",
+     "autor": "jc144940",
+     "fuente": "https://freesound.org/people/jc144940/sounds/178732/",
+     "nota": "plop en agua",
+     "tomas": 1,
+     "corte": "tomas=0.970-1.065"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-tira-mojada-d",
+     "titulo": "Fishing Lure Plop Water - Game SFX (2 or 2)",
+     "autor": "el_boss",
+     "fuente": "https://freesound.org/people/el_boss/sounds/853279/",
+     "nota": "plop corto",
+     "tomas": 1,
+     "corte": "tomas=0.005-0.125"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-tira-mojada-e",
+     "titulo": "Water.wav",
+     "autor": "danielpodlovics",
+     "fuente": "https://freesound.org/people/danielpodlovics/sounds/530359/",
+     "nota": "agua, toque corto",
+     "tomas": 1,
+     "corte": "tomas=0.010-0.125"
+    }
+   ]
+  },
+  "ph/efervescencia": {
+   "pieza": "Tiras de pH",
+   "nombre": "Vinagre con bicarbonato (burbujeo)",
+   "material": "efervescencia en vaso chico",
+   "gesto": "continuo",
+   "descripcion": "Mezcla vinagre y bicarbonato: burbujea.",
+   "actual": null,
+   "comparte": [
+    "separacion/hervor"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/ph-efervescencia-b",
+     "titulo": "Effervescent tablet",
+     "autor": "MBPL",
+     "fuente": "https://freesound.org/people/MBPL/sounds/667182/",
+     "nota": "tableta efervescente",
+     "tomas": 1,
+     "corte": "continuo=0.00-2.50"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-efervescencia-c",
+     "titulo": "EFFERVESCENT_TABLE_01.aif",
+     "autor": "Manicciola",
+     "fuente": "https://freesound.org/people/Manicciola/sounds/121788/",
+     "nota": "tableta efervescente, continuo",
+     "tomas": 1,
+     "corte": "continuo=0.00-2.50"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-efervescencia-d",
+     "titulo": "Tiny Bubbles 01",
+     "autor": "GammaGool",
+     "fuente": "https://freesound.org/people/GammaGool/sounds/860784/",
+     "nota": "burbujitas (bicarbonato con vinagre)",
+     "tomas": 1,
+     "corte": "continuo=9.40-11.90"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-efervescencia-e",
+     "titulo": "Fizzing Carbonated Beverage.wav",
+     "autor": "baidonovan",
+     "fuente": "https://freesound.org/people/baidonovan/sounds/187336/",
+     "nota": "bebida gaseosa burbujeando (grabación muy queda: pico -39.8 dB; eventos medidos con umbral -58 dB en vez de −35 dB)",
+     "tomas": 1,
+     "corte": "continuo=0.50-3.00"
+    }
+   ]
+  },
+  "ph/carta": {
+   "pieza": "Tiras de pH",
+   "nombre": "Tira sobre la carta de colores",
+   "material": "papel sobre cartón",
+   "gesto": "golpe",
+   "descripcion": "Acomoda la tira junto a un campo de la carta para comparar.",
+   "actual": "kit/sonidos/clic",
+   "comparte": [
+    "balanza/pesa-muesca",
+    "balanza/fiel-tope",
+    "termometro/pinza",
+    "probeta/protector",
+    "ph/envase",
+    "dinamometro/pesa-platillo",
+    "dinamometro/soltar",
+    "separacion/pinzas",
+    "separacion/tela",
+    "separacion/pesa",
+    "prensa-jeringas/pesa",
+    "prensa-jeringas/abrazadera",
+    "clasifica/tarjeta",
+    "vacunas/tarjeta"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/clic",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-carta-b",
+     "titulo": "place_card.mp3",
+     "autor": "eggdeng",
+     "fuente": "https://freesound.org/people/eggdeng/sounds/502658/",
+     "nota": "carta que se coloca",
+     "tomas": 1,
+     "corte": "tomas=0.990-1.195"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-carta-c",
+     "titulo": "01_pokladani_papiru_na_lavici.wav",
+     "autor": "13GPanska_Markova_Lucie",
+     "fuente": "https://freesound.org/people/13GPanska_Markova_Lucie/sounds/379888/",
+     "nota": "papel que se pone en la mesa",
+     "tomas": 3,
+     "corte": "tomas=0.925-1.075,1.190-1.355,1.485-2.185"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-carta-d",
+     "titulo": "Straightening Sheet of Paper",
+     "autor": "qubodup",
+     "fuente": "https://freesound.org/people/qubodup/sounds/873835/",
+     "nota": "hoja que se acomoda",
+     "tomas": 1,
+     "corte": "tomas=0.225-0.410"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-carta-e",
+     "titulo": "Pounding Cards On Table",
+     "autor": "HogantheLogan",
+     "fuente": "https://freesound.org/people/HogantheLogan/sounds/466789/",
+     "nota": "cartas golpeadas contra la mesa",
+     "tomas": 3,
+     "corte": "tomas=0.385-0.520,0.640-0.780,0.920-1.015"
+    }
+   ]
+  },
+  "ph/lavar": {
+   "pieza": "Tiras de pH",
+   "nombre": "Lavar el vaso chico / frascos nuevos",
+   "material": "agua en vaso de vidrio",
+   "gesto": "continuo",
+   "descripcion": "Lava el vaso chico para empezar otra mezcla.",
+   "actual": "kit/sonidos/agua",
+   "comparte": [
+    "termometro/servir",
+    "probeta/vertido",
+    "separacion/verter",
+    "vacunas/antibiotico"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/agua",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-lavar-b",
+     "titulo": "PourandRinseGlass44.wav",
+     "autor": "ahill86",
+     "fuente": "https://freesound.org/people/ahill86/sounds/206168/",
+     "nota": "servir y enjuagar un vaso",
+     "tomas": 1,
+     "corte": "continuo=5.30-7.80"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-lavar-c",
+     "titulo": "Swirl Water in Cup",
+     "autor": "Erbsland-Music",
+     "fuente": "https://freesound.org/people/Erbsland-Music/sounds/634145/",
+     "nota": "agua que se agita en una taza",
+     "tomas": 1,
+     "corte": "continuo=0.00-2.25"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-lavar-d",
+     "titulo": "cup washing.wav",
+     "autor": "fryzu82",
+     "fuente": "https://freesound.org/people/fryzu82/sounds/142331/",
+     "nota": "lavar una taza (grabación muy queda: pico -27.4 dB; eventos medidos con umbral -45 dB en vez de −35 dB)",
+     "tomas": 1,
+     "corte": "continuo=1.90-4.40"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/ph-lavar-e",
+     "titulo": "swirl water.wav",
+     "autor": "arnaump",
+     "fuente": "https://freesound.org/people/arnaump/sounds/232541/",
+     "nota": "remolino de agua",
+     "tomas": 1,
+     "corte": "continuo=0.10-2.60"
+    }
+   ]
+  },
+  "dinamometro/resorte": {
+   "pieza": "Dinamómetro (peso y masa)",
+   "nombre": "Resorte del dinamómetro",
+   "material": "resorte de acero chico",
+   "gesto": "golpe",
+   "descripcion": "Cuelga un cilindro del gancho y el resorte vibra.",
+   "actual": "sonidos-piezas/resorte",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sonidos-piezas/resorte",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-resorte-b",
+     "titulo": "Metal spring bounce",
+     "autor": "draftcraft",
+     "fuente": "https://freesound.org/people/draftcraft/sounds/434335/",
+     "nota": "resorte de metal que rebota",
+     "tomas": 4,
+     "corte": "tomas=0.080-0.780,0.840-1.540,1.620-2.060,2.205-2.800"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-resorte-c",
+     "titulo": "spring1.wav",
+     "autor": "vumseplutten1709",
+     "fuente": "https://freesound.org/people/vumseplutten1709/sounds/317072/",
+     "nota": "resorte",
+     "tomas": 4,
+     "corte": "tomas=0.000-0.700,0.755-1.455,1.520-2.220,2.280-2.980"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-resorte-d",
+     "titulo": "Flinging a small metal spring on mic",
+     "autor": "cb9382",
+     "fuente": "https://freesound.org/people/cb9382/sounds/877945/",
+     "nota": "resortito de metal que se suelta, varias",
+     "tomas": 4,
+     "corte": "tomas=0.330-0.410,11.900-12.100,12.990-13.155,14.620-14.700"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-resorte-e",
+     "titulo": "Spring boing (Lamp).wav",
+     "autor": "cribbler",
+     "fuente": "https://freesound.org/people/cribbler/sounds/376513/",
+     "nota": "resorte de lámpara que vibra",
+     "tomas": 4,
+     "corte": "tomas=0.000-0.700,1.510-2.210,3.790-4.490,4.550-4.785"
+    }
+   ]
+  },
+  "dinamometro/tope": {
+   "pieza": "Dinamómetro (peso y masa)",
+   "nombre": "Indicador que pega en su tope",
+   "material": "disco de plástico dentro del tubo / fiel de la balanza",
+   "gesto": "golpe",
+   "descripcion": "Jala de más o suelta y el indicador llega al tope.",
+   "actual": null,
+   "comparte": [
+    "prensa-jeringas/tope"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-tope-b",
+     "titulo": "soft-hit.wav",
+     "autor": "Krokulator",
+     "fuente": "https://freesound.org/people/Krokulator/sounds/653910/",
+     "nota": "golpe suave",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.210"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-tope-c",
+     "titulo": "plastic knock.aif",
+     "autor": "Snstro",
+     "fuente": "https://freesound.org/people/Snstro/sounds/614057/",
+     "nota": "golpe en plástico, varios",
+     "tomas": 4,
+     "corte": "tomas=1.380-1.435,3.615-3.685,4.515-4.630,5.495-5.610"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-tope-d",
+     "titulo": "Tapping Plastic3.wav",
+     "autor": "18hiltc",
+     "fuente": "https://freesound.org/people/18hiltc/sounds/228609/",
+     "nota": "toque en plástico",
+     "tomas": 1,
+     "corte": "tomas=0.325-0.520"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-tope-e",
+     "titulo": "Knocking on a bottle.wav",
+     "autor": "Sami_Kullström",
+     "fuente": "https://freesound.org/people/Sami_Kullstr%C3%B6m/sounds/388759/",
+     "nota": "golpe en botella",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.085"
+    }
+   ]
+  },
+  "dinamometro/pesa-platillo": {
+   "pieza": "Dinamómetro (peso y masa)",
+   "nombre": "Cilindro en el platillo de la balanza",
+   "material": "latón sobre platillo de acero",
+   "gesto": "golpe",
+   "descripcion": "Pone un cilindro en el platillo.",
+   "actual": "kit/sonidos/clic",
+   "comparte": [
+    "balanza/pesa-muesca",
+    "balanza/fiel-tope",
+    "termometro/pinza",
+    "probeta/protector",
+    "ph/envase",
+    "ph/carta",
+    "dinamometro/soltar",
+    "separacion/pinzas",
+    "separacion/tela",
+    "separacion/pesa",
+    "prensa-jeringas/pesa",
+    "prensa-jeringas/abrazadera",
+    "clasifica/tarjeta",
+    "vacunas/tarjeta"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/clic",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-pesa-platillo-b",
+     "titulo": "Item placed",
+     "autor": "Mafon2",
+     "fuente": "https://freesound.org/people/Mafon2/sounds/320847/",
+     "nota": "objeto colocado, corto",
+     "tomas": 1,
+     "corte": "tomas=0.245-0.435"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-pesa-platillo-c",
+     "titulo": "Placing metal mug.wav",
+     "autor": "200221-WeanBekker",
+     "fuente": "https://freesound.org/people/200221-WeanBekker/sounds/543709/",
+     "nota": "taza de metal que se coloca",
+     "tomas": 1,
+     "corte": "tomas=0.520-0.615"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-pesa-platillo-d",
+     "titulo": "Little Metal Piece Drop 2",
+     "autor": "Timmeh515",
+     "fuente": "https://freesound.org/people/Timmeh515/sounds/413296/",
+     "nota": "piecita de metal que cae",
+     "tomas": 1,
+     "corte": "tomas=0.610-1.220"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-pesa-platillo-e",
+     "titulo": "Small Metal Drop on Portable Grill Surface",
+     "autor": "loganzsound",
+     "fuente": "https://freesound.org/people/loganzsound/sounds/872962/",
+     "nota": "metal chico que cae en superficie de metal",
+     "tomas": 1,
+     "corte": "tomas=0.060-0.650"
+    }
+   ]
+  },
+  "dinamometro/cilindro-mesa": {
+   "pieza": "Dinamómetro (peso y masa)",
+   "nombre": "Cilindro que regresa a la mesa",
+   "material": "cilindro de metal sobre madera",
+   "gesto": "golpe",
+   "descripcion": "Deja el cilindro en la mesa.",
+   "actual": "kit/sonidos/vidrio",
+   "comparte": [
+    "microscopio/laminilla",
+    "balanza/recipiente",
+    "termometro/vaso",
+    "mechero/manguera",
+    "probeta/vidrio",
+    "probeta/solido",
+    "ph/gotero-frasco",
+    "separacion/agitador",
+    "separacion/capsula",
+    "prensa-jeringas/regla"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/vidrio",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-cilindro-mesa-b",
+     "titulo": "Metal cylinder drop",
+     "autor": "Dimas3010",
+     "fuente": "https://freesound.org/people/Dimas3010/sounds/329906/",
+     "nota": "cilindro de metal que cae",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.240"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-cilindro-mesa-c",
+     "titulo": "Placing a Metal Water Bottle On a Table",
+     "autor": "cb9382",
+     "fuente": "https://freesound.org/people/cb9382/sounds/874831/",
+     "nota": "botella de metal puesta en la mesa",
+     "tomas": 4,
+     "corte": "tomas=0.110-0.385,1.795-1.945,3.195-3.505,4.825-5.045"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-cilindro-mesa-d",
+     "titulo": "Small Metal Object on Wooden Table",
+     "autor": "CheesyKirah",
+     "fuente": "https://freesound.org/people/CheesyKirah/sounds/688725/",
+     "nota": "objeto chico de metal sobre mesa de madera, muchas",
+     "tomas": 4,
+     "corte": "tomas=1.620-1.715,2.860-2.975,7.630-7.845,13.395-13.585"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-cilindro-mesa-e",
+     "titulo": "Small metal bucket being set down",
+     "autor": "melle_teich",
+     "fuente": "https://freesound.org/people/melle_teich/sounds/565966/",
+     "nota": "cubeta chica de metal que se apoya",
+     "tomas": 4,
+     "corte": "tomas=0.175-0.310,0.705-0.865,3.875-4.045,4.325-4.525"
+    }
+   ]
+  },
+  "dinamometro/tornillo-cero": {
+   "pieza": "Dinamómetro (peso y masa)",
+   "nombre": "Tornillo de ajuste del cero del dinamómetro",
+   "material": "tornillo o tuerca chica de metal",
+   "gesto": "continuo",
+   "descripcion": "Gira el tornillo para llevar el indicador al 0.",
+   "actual": null,
+   "comparte": [
+    "balanza/pesa-desliza",
+    "balanza/tornillo-cero",
+    "termometro/soporte",
+    "probeta/inclinar",
+    "dinamometro/pesa-desliza"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-tornillo-cero-b",
+     "titulo": "Karabiner_Click_and_screw.wav",
+     "autor": "Rudmer_Rotteveel",
+     "fuente": "https://freesound.org/people/Rudmer_Rotteveel/sounds/457460/",
+     "nota": "mosquetón: clic y rosca",
+     "tomas": 1,
+     "corte": "continuo=0.00-2.50"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-tornillo-cero-c",
+     "titulo": "Three Medium-Length Wind-ups",
+     "autor": "horraceradishh",
+     "fuente": "https://freesound.org/people/horraceradishh/sounds/734567/",
+     "nota": "tres vueltas de cuerda",
+     "tomas": 1,
+     "corte": "continuo=0.80-3.30"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-tornillo-cero-d",
+     "titulo": "Cap Turn On Bottle FF276.aif",
+     "autor": "martinimeniscus",
+     "fuente": "https://freesound.org/people/martinimeniscus/sounds/164434/",
+     "nota": "tapa que gira en botella",
+     "tomas": 1,
+     "corte": "continuo=0.00-2.44"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-tornillo-cero-e",
+     "titulo": "Lightbulb screwing; faint_1-2.aif",
+     "autor": "domrodrig",
+     "fuente": "https://freesound.org/people/domrodrig/sounds/119089/",
+     "nota": "foco que se enrosca, quedo",
+     "tomas": 1,
+     "corte": "continuo=3.00-5.50"
+    }
+   ]
+  },
+  "dinamometro/soltar": {
+   "pieza": "Dinamómetro (peso y masa)",
+   "nombre": "Gancho que se suelta tras jalar",
+   "material": "resorte que regresa",
+   "gesto": "golpe",
+   "descripcion": "Jala el gancho con el dedo y lo suelta: el resorte regresa.",
+   "actual": "kit/sonidos/clic",
+   "comparte": [
+    "balanza/pesa-muesca",
+    "balanza/fiel-tope",
+    "termometro/pinza",
+    "probeta/protector",
+    "ph/envase",
+    "ph/carta",
+    "dinamometro/pesa-platillo",
+    "separacion/pinzas",
+    "separacion/tela",
+    "separacion/pesa",
+    "prensa-jeringas/pesa",
+    "prensa-jeringas/abrazadera",
+    "clasifica/tarjeta",
+    "vacunas/tarjeta"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/clic",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-soltar-b",
+     "titulo": "Pressure spring",
+     "autor": "idabrandao",
+     "fuente": "https://freesound.org/people/idabrandao/sounds/383078/",
+     "nota": "resorte de presión",
+     "tomas": 4,
+     "corte": "tomas=0.120-0.285,2.235-2.400,3.265-3.430,5.305-5.465"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-soltar-c",
+     "titulo": "Spring 4",
+     "autor": "CAT-FOX_ALEX",
+     "fuente": "https://freesound.org/people/CAT-FOX_ALEX/sounds/868612/",
+     "nota": "resorte",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.700"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-soltar-d",
+     "titulo": "SpringBoing.wav",
+     "autor": "Slanted",
+     "fuente": "https://freesound.org/people/Slanted/sounds/510496/",
+     "nota": "resorte que hace boing",
+     "tomas": 3,
+     "corte": "tomas=0.000-0.700,1.995-2.695,4.000-4.700"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-soltar-e",
+     "titulo": "Comedic Spring Boing Doorstop",
+     "autor": "Qvantor",
+     "fuente": "https://freesound.org/people/Qvantor/sounds/882274/",
+     "nota": "tope de puerta de resorte (cómico)",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.700"
+    }
+   ]
+  },
+  "dinamometro/pesa-desliza": {
+   "pieza": "Dinamómetro (peso y masa)",
+   "nombre": "Pesas corredizas de la balanza",
+   "material": "metal sobre regla de metal",
+   "gesto": "continuo",
+   "descripcion": "Corre las pesas de la balanza (el jinete resbala; las grandes caen en muesca).",
+   "actual": null,
+   "comparte": [
+    "balanza/pesa-desliza",
+    "balanza/tornillo-cero",
+    "termometro/soporte",
+    "probeta/inclinar",
+    "dinamometro/tornillo-cero"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-pesa-desliza-b",
+     "titulo": "ruler on table_ST.wav",
+     "autor": "wilhelmsqueek",
+     "fuente": "https://freesound.org/people/wilhelmsqueek/sounds/347392/",
+     "nota": "regla sobre mesa, largo",
+     "tomas": 1,
+     "corte": "continuo=2.80-5.30"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-pesa-desliza-c",
+     "titulo": "Metallic Scrape Slide",
+     "autor": "TheWandermiles",
+     "fuente": "https://freesound.org/people/TheWandermiles/sounds/673329/",
+     "nota": "raspón-deslizamiento metálico",
+     "tomas": 1,
+     "corte": "continuo=0.00-1.74"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-pesa-desliza-d",
+     "titulo": "Knife Slide (Short)",
+     "autor": "Mish7913",
+     "fuente": "https://freesound.org/people/Mish7913/sounds/741374/",
+     "nota": "cuchillo que desliza, corto",
+     "tomas": 1,
+     "corte": "continuo=0.00-1.42"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/dinamometro-pesa-desliza-e",
+     "titulo": "Sliding Metal on Workbench.wav",
+     "autor": "Alex_hears_things",
+     "fuente": "https://freesound.org/people/Alex_hears_things/sounds/380214/",
+     "nota": "metal deslizando en banco de trabajo: continuo",
+     "tomas": 1,
+     "corte": "continuo=2.80-5.30"
+    }
+   ]
+  },
+  "separacion/polvo": {
+   "pieza": "Separación de mezclas",
+   "nombre": "Sal o arena que cae",
+   "material": "granos sobre papel o vidrio",
+   "gesto": "continuo",
+   "descripcion": "Echa sal o arena al papel de pesar, o la pasa al vaso.",
+   "actual": "sonidos-piezas/polvo",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sonidos-piezas/polvo",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-polvo-b",
+     "titulo": "sand pour on metal FF666.aif",
+     "autor": "martinimeniscus",
+     "fuente": "https://freesound.org/people/martinimeniscus/sounds/199362/",
+     "nota": "arena que cae sobre metal",
+     "tomas": 1,
+     "corte": "continuo=4.60-7.10"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-polvo-c",
+     "titulo": "Đổ Muối",
+     "autor": "SieuAmThanh",
+     "fuente": "https://freesound.org/people/SieuAmThanh/sounds/611353/",
+     "nota": "sal que se vierte, corto",
+     "tomas": 1,
+     "corte": "continuo=0.00-1.34"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-polvo-d",
+     "titulo": "Rice grains poured into a cup recorded with contact microphone",
+     "autor": "bassimat",
+     "fuente": "https://freesound.org/people/bassimat/sounds/823855/",
+     "nota": "granos de arroz en taza",
+     "tomas": 1,
+     "corte": "continuo=2.80-5.30"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-polvo-e",
+     "titulo": "sandfall5.wav",
+     "autor": "Wagna",
+     "fuente": "https://freesound.org/people/Wagna/sounds/326304/",
+     "nota": "caída de arena",
+     "tomas": 1,
+     "corte": "continuo=1.00-3.50"
+    }
+   ]
+  },
+  "separacion/papel": {
+   "pieza": "Separación de mezclas",
+   "nombre": "Papel filtro",
+   "material": "papel que se dobla",
+   "gesto": "golpe",
+   "descripcion": "Dobla el papel filtro y lo acomoda en el embudo.",
+   "actual": "sonidos-piezas/papel",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sonidos-piezas/papel",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-papel-b",
+     "titulo": "Paper Fold.MP3",
+     "autor": "FunWithSound",
+     "fuente": "https://freesound.org/people/FunWithSound/sounds/367683/",
+     "nota": "papel que se dobla, varias",
+     "tomas": 4,
+     "corte": "tomas=2.955-3.015,7.870-8.100,8.175-8.270,12.195-12.240"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-papel-c",
+     "titulo": "Folding paper quickly in different ways",
+     "autor": "kindofjo",
+     "fuente": "https://freesound.org/people/kindofjo/sounds/851276/",
+     "nota": "doblar papel rápido de varias formas",
+     "tomas": 4,
+     "corte": "tomas=0.875-0.990,1.315-1.475,2.145-2.265,2.950-3.075"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-papel-d",
+     "titulo": "creasing paper.WAV",
+     "autor": "krb21",
+     "fuente": "https://freesound.org/people/krb21/sounds/118606/",
+     "nota": "papel que se marca (pliegue)",
+     "tomas": 4,
+     "corte": "tomas=2.245-2.775,2.840-2.890,3.360-3.400,4.525-4.670"
+    }
+   ]
+  },
+  "separacion/gota": {
+   "pieza": "Separación de mezclas",
+   "nombre": "Gota que cae del embudo al vaso",
+   "material": "gota en agua",
+   "gesto": "golpe",
+   "descripcion": "El filtrado gotea del embudo.",
+   "actual": null,
+   "comparte": [
+    "probeta/gota",
+    "ph/tira-mojada",
+    "separacion/piseta",
+    "vacunas/contagio"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-gota-b",
+     "titulo": "Water Dripping",
+     "autor": "DJDelfox",
+     "fuente": "https://freesound.org/people/DJDelfox/sounds/849411/",
+     "nota": "goteo de agua, varias",
+     "tomas": 4,
+     "corte": "tomas=1.285-1.445,2.425-2.520,6.035-6.210,12.870-13.015"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-gota-c",
+     "titulo": "Dripping water from faucet",
+     "autor": "liambratchford",
+     "fuente": "https://freesound.org/people/liambratchford/sounds/785954/",
+     "nota": "llave que gotea (grabación muy queda: pico -35.3 dB; eventos medidos con umbral -53 dB en vez de −35 dB)",
+     "tomas": 4,
+     "corte": "tomas=0.975-1.520,2.495-3.195,5.990-6.690,7.985-8.685"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-gota-d",
+     "titulo": "Water Drop Dark",
+     "autor": "Ev-Dawg",
+     "fuente": "https://freesound.org/people/Ev-Dawg/sounds/337525/",
+     "nota": "gota grave",
+     "tomas": 1,
+     "corte": "tomas=0.015-0.715"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-gota-e",
+     "titulo": "water drop",
+     "autor": "florianreichelt",
+     "fuente": "https://freesound.org/people/florianreichelt/sounds/683102/",
+     "nota": "gota de agua",
+     "tomas": 1,
+     "corte": "tomas=0.085-0.155"
+    }
+   ]
+  },
+  "separacion/piseta": {
+   "pieza": "Separación de mezclas",
+   "nombre": "Piseta (chorrito de agua)",
+   "material": "botella de plástico que se aprieta",
+   "gesto": "golpe",
+   "descripcion": "Aprieta la piseta para mojar o enjuagar el papel filtro.",
+   "actual": null,
+   "comparte": [
+    "probeta/gota",
+    "ph/tira-mojada",
+    "separacion/gota",
+    "vacunas/contagio"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-piseta-b",
+     "titulo": "Squirt Bottle x3",
+     "autor": "Veridiansunrise",
+     "fuente": "https://freesound.org/people/Veridiansunrise/sounds/509345/",
+     "nota": "botella de chorro ×3",
+     "tomas": 3,
+     "corte": "tomas=1.335-1.555,2.270-2.970,3.055-3.500"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-piseta-c",
+     "titulo": "Squirt bottle spray bottle (3 squirts)",
+     "autor": "JoMungus",
+     "fuente": "https://freesound.org/people/JoMungus/sounds/718590/",
+     "nota": "botella de chorro, 3 apretones",
+     "tomas": 3,
+     "corte": "tomas=0.450-0.870,1.245-1.680,2.050-2.500"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-piseta-d",
+     "titulo": "Water squirt out of bottle",
+     "autor": "DigPro120",
+     "fuente": "https://freesound.org/people/DigPro120/sounds/700665/",
+     "nota": "chorrito que sale de botella",
+     "tomas": 2,
+     "corte": "tomas=0.305-1.005,1.185-1.845"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-piseta-e",
+     "titulo": "Water Squirt Single Long.mp3",
+     "autor": "belanhud",
+     "fuente": "https://freesound.org/people/belanhud/sounds/537919/",
+     "nota": "chorrito largo único",
+     "tomas": 4,
+     "corte": "tomas=0.135-0.835,0.895-1.595,1.655-2.355,2.415-3.115"
+    }
+   ]
+  },
+  "separacion/agitador": {
+   "pieza": "Separación de mezclas",
+   "nombre": "Agitador de vidrio",
+   "material": "varilla de vidrio contra vaso",
+   "gesto": "continuo",
+   "descripcion": "Agita la mezcla: la varilla tintinea contra el vaso.",
+   "actual": "kit/sonidos/vidrio",
+   "comparte": [
+    "microscopio/laminilla",
+    "balanza/recipiente",
+    "termometro/vaso",
+    "mechero/manguera",
+    "probeta/vidrio",
+    "probeta/solido",
+    "ph/gotero-frasco",
+    "dinamometro/cilindro-mesa",
+    "separacion/capsula",
+    "prensa-jeringas/regla"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/vidrio",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-agitador-b",
+     "titulo": "Stirring glass",
+     "autor": "ChrisGrundlingh",
+     "fuente": "https://freesound.org/people/ChrisGrundlingh/sounds/765653/",
+     "nota": "agitar en vaso de vidrio",
+     "tomas": 1,
+     "corte": "continuo=0.30-2.80"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-agitador-c",
+     "titulo": "Spoon Stirring Glass.WAV",
+     "autor": "Solar01",
+     "fuente": "https://freesound.org/people/Solar01/sounds/665189/",
+     "nota": "cuchara agitando en vidrio, continuo",
+     "tomas": 1,
+     "corte": "continuo=1.70-4.20"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-agitador-d",
+     "titulo": "Stirring Liquid in Glass Container.wav",
+     "autor": "blwuens",
+     "fuente": "https://freesound.org/people/blwuens/sounds/515159/",
+     "nota": "agitar líquido en recipiente de vidrio",
+     "tomas": 1,
+     "corte": "continuo=0.00-2.50"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-agitador-e",
+     "titulo": "Stir in glass mug.mp3",
+     "autor": "Keegan_Miner",
+     "fuente": "https://freesound.org/people/Keegan_Miner/sounds/474587/",
+     "nota": "agitar en tarro de vidrio",
+     "tomas": 1,
+     "corte": "continuo=0.50-3.00"
+    }
+   ]
+  },
+  "separacion/capsula": {
+   "pieza": "Separación de mezclas",
+   "nombre": "Cápsula de porcelana",
+   "material": "porcelana sobre tela de alambre, azulejo o platillo",
+   "gesto": "golpe",
+   "descripcion": "Pone la cápsula en el tripié, el azulejo o el platillo.",
+   "actual": "kit/sonidos/vidrio",
+   "comparte": [
+    "microscopio/laminilla",
+    "balanza/recipiente",
+    "termometro/vaso",
+    "mechero/manguera",
+    "probeta/vidrio",
+    "probeta/solido",
+    "ph/gotero-frasco",
+    "dinamometro/cilindro-mesa",
+    "separacion/agitador",
+    "prensa-jeringas/regla"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/vidrio",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-capsula-b",
+     "titulo": "Ceramic Plate Set Down.wav",
+     "autor": "bbrocer",
+     "fuente": "https://freesound.org/people/bbrocer/sounds/382643/",
+     "nota": "plato de cerámica que se apoya, varias",
+     "tomas": 4,
+     "corte": "tomas=0.170-0.275,2.305-2.405,10.610-10.710,20.800-20.985"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-capsula-c",
+     "titulo": "Plate place",
+     "autor": "Ixwolf",
+     "fuente": "https://freesound.org/people/Ixwolf/sounds/830458/",
+     "nota": "plato que se coloca, corto",
+     "tomas": 2,
+     "corte": "tomas=0.025-0.170,0.205-0.345"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-capsula-d",
+     "titulo": "Bowl Put Down On Table.wav",
+     "autor": "Jae-Aye",
+     "fuente": "https://freesound.org/people/Jae-Aye/sounds/528894/",
+     "nota": "tazón que se deja en la mesa",
+     "tomas": 4,
+     "corte": "tomas=1.830-1.985,3.135-3.220,4.905-5.065,7.980-8.135"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-capsula-e",
+     "titulo": "Ceramic_Mug_Cup.wav",
+     "autor": "Jamitch2",
+     "fuente": "https://freesound.org/people/Jamitch2/sounds/344704/",
+     "nota": "taza de cerámica",
+     "tomas": 4,
+     "corte": "tomas=0.285-0.405,2.940-3.030,9.700-9.795,12.560-12.670"
+    }
+   ]
+  },
+  "separacion/pinzas": {
+   "pieza": "Separación de mezclas",
+   "nombre": "Pinzas para cápsula",
+   "material": "pinzas de acero",
+   "gesto": "golpe",
+   "descripcion": "Agarra la cápsula caliente con las pinzas.",
+   "actual": "kit/sonidos/clic",
+   "comparte": [
+    "balanza/pesa-muesca",
+    "balanza/fiel-tope",
+    "termometro/pinza",
+    "probeta/protector",
+    "ph/envase",
+    "ph/carta",
+    "dinamometro/pesa-platillo",
+    "dinamometro/soltar",
+    "separacion/tela",
+    "separacion/pesa",
+    "prensa-jeringas/pesa",
+    "prensa-jeringas/abrazadera",
+    "clasifica/tarjeta",
+    "vacunas/tarjeta"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/clic",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-pinzas-b",
+     "titulo": "clicking kitchen tongs.wav",
+     "autor": "itinerantmonk108",
+     "fuente": "https://freesound.org/people/itinerantmonk108/sounds/640672/",
+     "nota": "pinzas de cocina que chasquean, varias",
+     "tomas": 4,
+     "corte": "tomas=4.085-4.180,13.095-13.190,16.025-16.090,16.225-16.275"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-pinzas-c",
+     "titulo": "Tongs; clicking.wav",
+     "autor": "cfedorek16",
+     "fuente": "https://freesound.org/people/cfedorek16/sounds/660562/",
+     "nota": "pinzas: clics",
+     "tomas": 4,
+     "corte": "tomas=0.400-0.465,0.815-0.890,1.990-2.065,3.745-3.820"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-pinzas-d",
+     "titulo": "Tongs.m4a",
+     "autor": "TiidWunduniik",
+     "fuente": "https://freesound.org/people/TiidWunduniik/sounds/489530/",
+     "nota": "pinzas",
+     "tomas": 1,
+     "corte": "tomas=0.545-0.650"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-pinzas-e",
+     "titulo": "Tweezers Short.WAV",
+     "autor": "Omniphyte",
+     "fuente": "https://freesound.org/people/Omniphyte/sounds/199921/",
+     "nota": "pinzas finas (tweezers)",
+     "tomas": 1,
+     "corte": "tomas=0.480-1.180"
+    }
+   ]
+  },
+  "separacion/tela": {
+   "pieza": "Separación de mezclas",
+   "nombre": "Tela de alambre sobre el tripié",
+   "material": "malla de alambre sobre hierro",
+   "gesto": "golpe",
+   "descripcion": "Pone la tela de alambre en el tripié.",
+   "actual": "kit/sonidos/clic",
+   "comparte": [
+    "balanza/pesa-muesca",
+    "balanza/fiel-tope",
+    "termometro/pinza",
+    "probeta/protector",
+    "ph/envase",
+    "ph/carta",
+    "dinamometro/pesa-platillo",
+    "dinamometro/soltar",
+    "separacion/pinzas",
+    "separacion/pesa",
+    "prensa-jeringas/pesa",
+    "prensa-jeringas/abrazadera",
+    "clasifica/tarjeta",
+    "vacunas/tarjeta"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/clic",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-tela-b",
+     "titulo": "Placing Bread on Backing Grid",
+     "autor": "Erbsland-Music",
+     "fuente": "https://freesound.org/people/Erbsland-Music/sounds/623371/",
+     "nota": "algo que se coloca en rejilla de horno",
+     "tomas": 2,
+     "corte": "tomas=0.100-0.800,0.860-1.525"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-tela-c",
+     "titulo": "plate-rack_1.wav",
+     "autor": "Mickael_Leroi",
+     "fuente": "https://freesound.org/people/Mickael_Leroi/sounds/402150/",
+     "nota": "rejilla de platos (metal)",
+     "tomas": 4,
+     "corte": "tomas=0.110-0.685,0.870-1.140,4.305-4.420,4.465-4.580"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-tela-d",
+     "titulo": "Nail on Metal Grate.WAV",
+     "autor": "meghannmiller",
+     "fuente": "https://freesound.org/people/meghannmiller/sounds/469195/",
+     "nota": "clavo sobre rejilla de metal",
+     "tomas": 4,
+     "corte": "tomas=0.040-0.270,2.180-2.260,2.355-2.790,10.565-10.800"
+    }
+   ]
+  },
+  "separacion/pesa": {
+   "pieza": "Separación de mezclas",
+   "nombre": "Pesa de la balanza que encaja",
+   "material": "metal sobre brazo con muescas",
+   "gesto": "golpe",
+   "descripcion": "Suelta la pesa corrediza en su muesca.",
+   "actual": "kit/sonidos/clic",
+   "comparte": [
+    "balanza/pesa-muesca",
+    "balanza/fiel-tope",
+    "termometro/pinza",
+    "probeta/protector",
+    "ph/envase",
+    "ph/carta",
+    "dinamometro/pesa-platillo",
+    "dinamometro/soltar",
+    "separacion/pinzas",
+    "separacion/tela",
+    "prensa-jeringas/pesa",
+    "prensa-jeringas/abrazadera",
+    "clasifica/tarjeta",
+    "vacunas/tarjeta"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/clic",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-pesa-b",
+     "titulo": "Little Metal Piece Drop",
+     "autor": "Timmeh515",
+     "fuente": "https://freesound.org/people/Timmeh515/sounds/413300/",
+     "nota": "piecita de metal que cae",
+     "tomas": 1,
+     "corte": "tomas=0.580-1.055"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-pesa-c",
+     "titulo": "Metal Flick 4",
+     "autor": "WasabiWielder",
+     "fuente": "https://freesound.org/people/WasabiWielder/sounds/323374/",
+     "nota": "lámina de metal, toque",
+     "tomas": 2,
+     "corte": "tomas=0.105-0.285,0.315-0.460"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-pesa-d",
+     "titulo": "Metal Flap Magnet.flac",
+     "autor": "Slivinson",
+     "fuente": "https://freesound.org/people/Slivinson/sounds/582620/",
+     "nota": "tapa de metal con imán que cierra, muchas",
+     "tomas": 4,
+     "corte": "tomas=2.540-2.805,7.945-8.045,33.640-33.750,36.990-37.145"
+    }
+   ]
+  },
+  "separacion/verter": {
+   "pieza": "Separación de mezclas",
+   "nombre": "Mezcla que se vierte (probeta al vaso, vaso al embudo)",
+   "material": "agua que cae en vidrio",
+   "gesto": "continuo",
+   "descripcion": "Vierte el agua de la probeta o la mezcla por el agitador al embudo.",
+   "actual": "kit/sonidos/agua",
+   "comparte": [
+    "termometro/servir",
+    "probeta/vertido",
+    "ph/lavar",
+    "vacunas/antibiotico"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/agua",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-verter-b",
+     "titulo": "Pour Water Into Glass",
+     "autor": "IENBA",
+     "fuente": "https://freesound.org/people/IENBA/sounds/703252/",
+     "nota": "agua servida en vidrio",
+     "tomas": 1,
+     "corte": "continuo=0.00-2.50"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-verter-c",
+     "titulo": "Pouring Water",
+     "autor": "blankpon",
+     "fuente": "https://freesound.org/people/blankpon/sounds/328090/",
+     "nota": "agua que se vierte",
+     "tomas": 1,
+     "corte": "continuo=0.70-3.20"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-verter-d",
+     "titulo": "pouring_water_6.wav",
+     "autor": "vibe_crc",
+     "fuente": "https://freesound.org/people/vibe_crc/sounds/51436/",
+     "nota": "agua que se vierte",
+     "tomas": 1,
+     "corte": "continuo=0.90-3.40"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-verter-e",
+     "titulo": "Glug Glug",
+     "autor": "Zott820",
+     "fuente": "https://freesound.org/people/Zott820/sounds/568471/",
+     "nota": "glu-glu de botella",
+     "tomas": 1,
+     "corte": "continuo=4.50-7.00"
+    }
+   ]
+  },
+  "separacion/hervor": {
+   "pieza": "Separación de mezclas",
+   "nombre": "Salmuera que hierve en la cápsula",
+   "material": "poco líquido que hierve",
+   "gesto": "continuo",
+   "descripcion": "Calienta la cápsula: el agua hierve y se evapora.",
+   "actual": null,
+   "comparte": [
+    "ph/efervescencia"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-hervor-b",
+     "titulo": "Boiling pot",
+     "autor": "Luisa_Sanchez",
+     "fuente": "https://freesound.org/people/Luisa_Sanchez/sounds/813444/",
+     "nota": "olla hirviendo, corto",
+     "tomas": 1,
+     "corte": "continuo=2.00-4.50"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-hervor-c",
+     "titulo": "Boiling pot",
+     "autor": "eguaus",
+     "fuente": "https://freesound.org/people/eguaus/sounds/379829/",
+     "nota": "olla hirviendo",
+     "tomas": 1,
+     "corte": "continuo=0.20-2.70"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-hervor-d",
+     "titulo": "Water Boiling Mid",
+     "autor": "Ezcah",
+     "fuente": "https://freesound.org/people/Ezcah/sounds/248295/",
+     "nota": "hervor medio, largo",
+     "tomas": 1,
+     "corte": "continuo=20.40-22.90"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-hervor-e",
+     "titulo": "Kettle Rolling Boil",
+     "autor": "jashngooyen",
+     "fuente": "https://freesound.org/people/jashngooyen/sounds/556764/",
+     "nota": "hervor fuerte de tetera",
+     "tomas": 1,
+     "corte": "continuo=5.00-7.50"
+    }
+   ]
+  },
+  "separacion/chisporroteo": {
+   "pieza": "Separación de mezclas",
+   "nombre": "Sal que brinca al secarse",
+   "material": "cristales que crepitan",
+   "gesto": "golpe",
+   "descripcion": "Sigue calentando casi en seco y la sal salta.",
+   "actual": null,
+   "comparte": [
+    "microscopio/crujido",
+    "termometro/rotura",
+    "probeta/rotura",
+    "separacion/rotura",
+    "prensa-jeringas/doblez"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-chisporroteo-b",
+     "titulo": "Crackle #1.wav",
+     "autor": "abstraktgeneriert",
+     "fuente": "https://freesound.org/people/abstraktgeneriert/sounds/348942/",
+     "nota": "un chasquido",
+     "tomas": 1,
+     "corte": "tomas=0.130-0.355"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-chisporroteo-c",
+     "titulo": "Crackles",
+     "autor": "Valerie-Vivegnis",
+     "fuente": "https://freesound.org/people/Valerie-Vivegnis/sounds/759130/",
+     "nota": "chasquidos, varios",
+     "tomas": 4,
+     "corte": "tomas=2.545-2.605,3.380-3.450,5.530-5.650,5.705-5.770"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-chisporroteo-d",
+     "titulo": "Grains - seeds - crackling - pop - shaking steel pan.wav",
+     "autor": "ValentinPetiteau",
+     "fuente": "https://freesound.org/people/ValentinPetiteau/sounds/611681/",
+     "nota": "granos que truenan y saltan en acero",
+     "tomas": 4,
+     "corte": "tomas=2.370-2.425,2.905-2.965,9.970-10.015,18.460-18.810"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-chisporroteo-e",
+     "titulo": "Cigarette Sizzle 01",
+     "autor": "chaosportal",
+     "fuente": "https://freesound.org/people/chaosportal/sounds/133448/",
+     "nota": "chisporroteo corto",
+     "tomas": 2,
+     "corte": "tomas=0.000-0.700,0.770-1.470"
+    }
+   ]
+  },
+  "separacion/rotura": {
+   "pieza": "Separación de mezclas",
+   "nombre": "Cápsula que se rompe",
+   "material": "porcelana que se estrella",
+   "gesto": "golpe",
+   "descripcion": "Pone la cápsula caliente en lo frío y se rompe.",
+   "actual": null,
+   "comparte": [
+    "microscopio/crujido",
+    "termometro/rotura",
+    "probeta/rotura",
+    "separacion/chisporroteo",
+    "prensa-jeringas/doblez"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-rotura-b",
+     "titulo": "Ceramic_Break.wav",
+     "autor": "Brsjak",
+     "fuente": "https://freesound.org/people/Brsjak/sounds/623130/",
+     "nota": "cerámica que se rompe",
+     "tomas": 4,
+     "corte": "tomas=0.000-0.285,1.705-1.800,2.860-2.940,3.750-3.830"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-rotura-c",
+     "titulo": "35-PlatoRompiéndose.wav",
+     "autor": "wintuh",
+     "fuente": "https://freesound.org/people/wintuh/sounds/468163/",
+     "nota": "plato que se rompe",
+     "tomas": 1,
+     "corte": "tomas=0.560-1.015"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-rotura-d",
+     "titulo": "Tile Breaking",
+     "autor": "Fission9",
+     "fuente": "https://freesound.org/people/Fission9/sounds/583310/",
+     "nota": "loseta que truena, corto",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.330"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/separacion-rotura-e",
+     "titulo": "Breaking_porcelain.wav",
+     "autor": "13FPanska_Cerny_Jan",
+     "fuente": "https://freesound.org/people/13FPanska_Cerny_Jan/sounds/378923/",
+     "nota": "porcelana que se rompe, varias",
+     "tomas": 4,
+     "corte": "tomas=0.900-0.980,3.285-3.345,10.870-10.935,13.090-13.160"
+    }
+   ]
+  },
+  "prensa-jeringas/embolo": {
+   "pieza": "Prensa de jeringas",
+   "nombre": "Émbolo de la jeringa",
+   "material": "hule del émbolo dentro del barril de plástico",
+   "gesto": "continuo",
+   "descripcion": "Empuja o jala el émbolo; suena cada medio mL.",
+   "actual": "sonidos-piezas/embolo",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sonidos-piezas/embolo",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-embolo-b",
+     "titulo": "Syringe plunger multiple pop.m4a",
+     "autor": "Coniela",
+     "fuente": "https://freesound.org/people/Coniela/sounds/458424/",
+     "nota": "émbolo de jeringa, varios «pop»",
+     "tomas": 1,
+     "corte": "continuo=2.30-4.80"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-embolo-c",
+     "titulo": "syringe.wav",
+     "autor": "taure",
+     "fuente": "https://freesound.org/people/taure/sounds/465495/",
+     "nota": "jeringa, largo: carreras del émbolo",
+     "tomas": 1,
+     "corte": "continuo=11.00-13.50"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-embolo-d",
+     "titulo": "Removing Piston from Syringe foley",
+     "autor": "sciencewithmike",
+     "fuente": "https://freesound.org/people/sciencewithmike/sounds/807235/",
+     "nota": "sacar el pistón de una jeringa",
+     "tomas": 1,
+     "corte": "continuo=0.70-3.20"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-embolo-e",
+     "titulo": "Syringe Pop",
+     "autor": "Chaos-Kid",
+     "fuente": "https://freesound.org/people/Chaos-Kid/sounds/740045/",
+     "nota": "pop de jeringa",
+     "tomas": 1,
+     "corte": "continuo=0.00-1.50"
+    }
+   ]
+  },
+  "prensa-jeringas/burbuja": {
+   "pieza": "Prensa de jeringas",
+   "nombre": "Burbujas de aire en la manguera",
+   "material": "aire en agua",
+   "gesto": "golpe",
+   "descripcion": "Purga el aire: salen burbujas.",
+   "actual": "sonidos-piezas/burbuja",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sonidos-piezas/burbuja",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-burbuja-b",
+     "titulo": "Guggling/Bubbling Water",
+     "autor": "hotpin7",
+     "fuente": "https://freesound.org/people/hotpin7/sounds/875132/",
+     "nota": "agua que burbujea",
+     "tomas": 4,
+     "corte": "tomas=0.290-0.490,2.230-2.475,2.990-3.160,3.540-3.835"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-burbuja-c",
+     "titulo": "Water + straw, bubbling 3",
+     "autor": "giddster",
+     "fuente": "https://freesound.org/people/giddster/sounds/387951/",
+     "nota": "burbujas con popote",
+     "tomas": 4,
+     "corte": "tomas=2.685-3.385,3.445-4.145,5.005-5.705,7.315-8.015"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-burbuja-d",
+     "titulo": "bubbles 1.wav",
+     "autor": "cognito perceptu",
+     "fuente": "https://freesound.org/people/cognito%20perceptu/sounds/139769/",
+     "nota": "burbujas",
+     "tomas": 4,
+     "corte": "tomas=0.845-1.230,2.820-3.520,4.650-5.315,8.050-8.180"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-burbuja-e",
+     "titulo": "Bubbling",
+     "autor": "pillwave",
+     "fuente": "https://freesound.org/people/pillwave/sounds/423959/",
+     "nota": "burbujeo",
+     "tomas": 4,
+     "corte": "tomas=0.045-0.745,3.240-3.940,4.015-4.715,4.830-5.530"
+    }
+   ]
+  },
+  "prensa-jeringas/manguera": {
+   "pieza": "Prensa de jeringas",
+   "nombre": "Manguera que se conecta o se zafa",
+   "material": "manguera de plástico en boquilla",
+   "gesto": "golpe",
+   "descripcion": "Conecta la manguera a la jeringa, o se zafa con un «pop»; también el émbolo que sale o entra.",
+   "actual": "sonidos-piezas/manguera",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sonidos-piezas/manguera",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-manguera-b",
+     "titulo": "Suction tube with fade in and pop",
+     "autor": "Hazelr1ver",
+     "fuente": "https://freesound.org/people/Hazelr1ver/sounds/855977/",
+     "nota": "tubo de succión con pop al final",
+     "tomas": 2,
+     "corte": "tomas=1.275-1.975,2.035-2.355"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-manguera-c",
+     "titulo": "Small Bottle Pop.wav",
+     "autor": "-GeorgeDiamond-",
+     "fuente": "https://freesound.org/people/-GeorgeDiamond-/sounds/578640/",
+     "nota": "pop de botella chica",
+     "tomas": 1,
+     "corte": "tomas=0.075-0.155"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-manguera-d",
+     "titulo": "Small Glass Bottle Pop Full",
+     "autor": "loganzsound",
+     "fuente": "https://freesound.org/people/loganzsound/sounds/877848/",
+     "nota": "pop de botellita de vidrio",
+     "tomas": 4,
+     "corte": "tomas=1.340-1.425,1.990-2.065,5.925-6.000,6.540-6.625"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-manguera-e",
+     "titulo": "Pop 001",
+     "autor": "mjvilches",
+     "fuente": "https://freesound.org/people/mjvilches/sounds/362201/",
+     "nota": "pop corto",
+     "tomas": 1,
+     "corte": "tomas=0.055-0.160"
+    }
+   ]
+  },
+  "prensa-jeringas/trapo": {
+   "pieza": "Prensa de jeringas",
+   "nombre": "Trapo que seca el charco",
+   "material": "tela sobre mesa",
+   "gesto": "continuo",
+   "descripcion": "Seca el agua regada con el trapo.",
+   "actual": "sonidos-piezas/trapo",
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sonidos-piezas/trapo",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-trapo-b",
+     "titulo": "window wipe.wav",
+     "autor": "semccab",
+     "fuente": "https://freesound.org/people/semccab/sounds/154383/",
+     "nota": "pasada de trapo corta",
+     "tomas": 1,
+     "corte": "continuo=0.00-1.24"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-trapo-c",
+     "titulo": "swiping or wiping",
+     "autor": "takareads",
+     "fuente": "https://freesound.org/people/takareads/sounds/844975/",
+     "nota": "pasadas de limpieza, largo",
+     "tomas": 1,
+     "corte": "continuo=25.00-27.50"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-trapo-d",
+     "titulo": "WindowWipe.wav",
+     "autor": "mitchanary",
+     "fuente": "https://freesound.org/people/mitchanary/sounds/505171/",
+     "nota": "limpiar con trapo, largo",
+     "tomas": 1,
+     "corte": "continuo=9.40-11.90"
+    }
+   ]
+  },
+  "prensa-jeringas/pesa": {
+   "pieza": "Prensa de jeringas",
+   "nombre": "Pesa y plato sobre el émbolo grande",
+   "material": "pesa de metal sobre plato",
+   "gesto": "golpe",
+   "descripcion": "Pone la pesa o el plato sobre la jeringa grande.",
+   "actual": "kit/sonidos/clic",
+   "comparte": [
+    "balanza/pesa-muesca",
+    "balanza/fiel-tope",
+    "termometro/pinza",
+    "probeta/protector",
+    "ph/envase",
+    "ph/carta",
+    "dinamometro/pesa-platillo",
+    "dinamometro/soltar",
+    "separacion/pinzas",
+    "separacion/tela",
+    "separacion/pesa",
+    "prensa-jeringas/abrazadera",
+    "clasifica/tarjeta",
+    "vacunas/tarjeta"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/clic",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-pesa-b",
+     "titulo": "Laying of weights.WAV",
+     "autor": "14FPanskaBubik_Lukas",
+     "fuente": "https://freesound.org/people/14FPanskaBubik_Lukas/sounds/418551/",
+     "nota": "pesas que se colocan",
+     "tomas": 1,
+     "corte": "tomas=0.940-1.270"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-pesa-c",
+     "titulo": "Dumbbell OWI .wav",
+     "autor": "Jarryd28",
+     "fuente": "https://freesound.org/people/Jarryd28/sounds/655899/",
+     "nota": "mancuerna que se apoya",
+     "tomas": 3,
+     "corte": "tomas=0.055-0.190,0.625-0.910,2.265-2.535"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-pesa-d",
+     "titulo": "Sound FX Curl Bar.1-Norm_01",
+     "autor": "Dedshot_Dyzek",
+     "fuente": "https://freesound.org/people/Dedshot_Dyzek/sounds/769791/",
+     "nota": "barra de pesas",
+     "tomas": 1,
+     "corte": "tomas=0.285-0.825"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-pesa-e",
+     "titulo": "dumbell",
+     "autor": "j1987",
+     "fuente": "https://freesound.org/people/j1987/sounds/829195/",
+     "nota": "mancuerna, varias",
+     "tomas": 4,
+     "corte": "tomas=0.195-0.350,11.835-11.975,13.965-14.055,16.480-16.600"
+    }
+   ]
+  },
+  "prensa-jeringas/tope": {
+   "pieza": "Prensa de jeringas",
+   "nombre": "Pesa que cae / émbolo que llega al tope",
+   "material": "golpe sordo de metal sobre mesa",
+   "gesto": "golpe",
+   "descripcion": "La pesa descentrada se cae, o algo se zafa y golpea.",
+   "actual": null,
+   "comparte": [
+    "dinamometro/tope"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-tope-b",
+     "titulo": "Low Thud",
+     "autor": "Qvantor",
+     "fuente": "https://freesound.org/people/Qvantor/sounds/879272/",
+     "nota": "golpe sordo grave",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.315"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-tope-c",
+     "titulo": "Plastic Thud 1",
+     "autor": "sgrowe",
+     "fuente": "https://freesound.org/people/sgrowe/sounds/342539/",
+     "nota": "golpe sordo de plástico",
+     "tomas": 2,
+     "corte": "tomas=0.280-0.440,0.465-0.895"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-tope-d",
+     "titulo": "Thump_003.wav",
+     "autor": "Brokenphono",
+     "fuente": "https://freesound.org/people/Brokenphono/sounds/344152/",
+     "nota": "golpe sordo",
+     "tomas": 1,
+     "corte": "tomas=0.040-0.585"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-tope-e",
+     "titulo": "Thumps.ogg",
+     "autor": "egomassive",
+     "fuente": "https://freesound.org/people/egomassive/sounds/536789/",
+     "nota": "golpes sordos, varios",
+     "tomas": 2,
+     "corte": "tomas=0.105-0.405,0.600-0.890"
+    }
+   ]
+  },
+  "prensa-jeringas/abrazadera": {
+   "pieza": "Prensa de jeringas",
+   "nombre": "Abrazadera del soporte / gancho",
+   "material": "abrazadera de metal o plástico",
+   "gesto": "golpe",
+   "descripcion": "Cambia la jeringa en la abrazadera o cuelga el cilindro del gancho.",
+   "actual": "kit/sonidos/clic",
+   "comparte": [
+    "balanza/pesa-muesca",
+    "balanza/fiel-tope",
+    "termometro/pinza",
+    "probeta/protector",
+    "ph/envase",
+    "ph/carta",
+    "dinamometro/pesa-platillo",
+    "dinamometro/soltar",
+    "separacion/pinzas",
+    "separacion/tela",
+    "separacion/pesa",
+    "prensa-jeringas/pesa",
+    "clasifica/tarjeta",
+    "vacunas/tarjeta"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/clic",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-abrazadera-b",
+     "titulo": "MechanicalClamp.wav",
+     "autor": "Skullsmasha",
+     "fuente": "https://freesound.org/people/Skullsmasha/sounds/123253/",
+     "nota": "abrazadera mecánica",
+     "tomas": 3,
+     "corte": "tomas=0.145-0.845,2.290-2.990,3.050-3.740"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-abrazadera-c",
+     "titulo": "Squeaking metal clamp",
+     "autor": "xkeril",
+     "fuente": "https://freesound.org/people/xkeril/sounds/786899/",
+     "nota": "abrazadera de metal que rechina",
+     "tomas": 4,
+     "corte": "tomas=0.370-1.070,1.225-1.585,5.840-6.330,8.160-8.540"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-abrazadera-d",
+     "titulo": "Clip In.wav",
+     "autor": "slappy13",
+     "fuente": "https://freesound.org/people/slappy13/sounds/151778/",
+     "nota": "clip que entra",
+     "tomas": 1,
+     "corte": "tomas=0.080-0.180"
+    }
+   ]
+  },
+  "prensa-jeringas/regla": {
+   "pieza": "Prensa de jeringas",
+   "nombre": "Regla, vaso y trapo que se apoyan",
+   "material": "plástico o vidrio sobre mesa",
+   "gesto": "golpe",
+   "descripcion": "Acomoda la regla junto a la jeringa (o el vaso, o descuelga el cilindro).",
+   "actual": "kit/sonidos/vidrio",
+   "comparte": [
+    "microscopio/laminilla",
+    "balanza/recipiente",
+    "termometro/vaso",
+    "mechero/manguera",
+    "probeta/vidrio",
+    "probeta/solido",
+    "ph/gotero-frasco",
+    "dinamometro/cilindro-mesa",
+    "separacion/agitador",
+    "separacion/capsula"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/vidrio",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-regla-b",
+     "titulo": "ruler.wav",
+     "autor": "an_na_ba_na_na",
+     "fuente": "https://freesound.org/people/an_na_ba_na_na/sounds/486384/",
+     "nota": "regla",
+     "tomas": 2,
+     "corte": "tomas=0.025-0.135,0.295-0.995"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-regla-c",
+     "titulo": "Throwing a ruler on my mic 2",
+     "autor": "cb9382",
+     "fuente": "https://freesound.org/people/cb9382/sounds/875215/",
+     "nota": "regla que cae",
+     "tomas": 3,
+     "corte": "tomas=0.745-1.445,2.790-3.155,4.525-4.880"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-regla-d",
+     "titulo": "phone cordless plastic put down on table.flac",
+     "autor": "kyles",
+     "fuente": "https://freesound.org/people/kyles/sounds/637747/",
+     "nota": "plástico que se apoya en la mesa",
+     "tomas": 2,
+     "corte": "tomas=0.095-0.200,0.485-0.745"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-regla-e",
+     "titulo": "put_plastic_thing.mp3",
+     "autor": "Zanci19",
+     "fuente": "https://freesound.org/people/Zanci19/sounds/560548/",
+     "nota": "objeto de plástico que se deja",
+     "tomas": 2,
+     "corte": "tomas=0.000-0.205,0.230-0.620"
+    }
+   ]
+  },
+  "prensa-jeringas/doblez": {
+   "pieza": "Prensa de jeringas",
+   "nombre": "Manguera que se dobla",
+   "material": "plástico blando que se pliega",
+   "gesto": "golpe",
+   "descripcion": "Dobla la manguera y deja de pasar el agua.",
+   "actual": null,
+   "comparte": [
+    "microscopio/crujido",
+    "termometro/rotura",
+    "probeta/rotura",
+    "separacion/chisporroteo",
+    "separacion/rotura"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-doblez-b",
+     "titulo": "Squeeze some plastic",
+     "autor": "Breviceps",
+     "fuente": "https://freesound.org/people/Breviceps/sounds/445973/",
+     "nota": "plástico que se aprieta",
+     "tomas": 2,
+     "corte": "tomas=0.035-0.140,0.210-0.285"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-doblez-c",
+     "titulo": "ripple extend hose.wav",
+     "autor": "pawsound",
+     "fuente": "https://freesound.org/people/pawsound/sounds/154871/",
+     "nota": "manguera corrugada que se estira",
+     "tomas": 4,
+     "corte": "tomas=1.100-1.355,1.705-2.405,4.155-4.465,4.495-4.710"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-doblez-d",
+     "titulo": "Plastic Crunch",
+     "autor": "dslrguide",
+     "fuente": "https://freesound.org/people/dslrguide/sounds/321486/",
+     "nota": "crujido de plástico",
+     "tomas": 1,
+     "corte": "tomas=0.130-0.425"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/prensa-jeringas-doblez-e",
+     "titulo": "sliding fingernail along ribbed vacuum hose.wav",
+     "autor": "Anthousai",
+     "fuente": "https://freesound.org/people/Anthousai/sounds/399245/",
+     "nota": "uña por manguera corrugada",
+     "tomas": 3,
+     "corte": "tomas=0.625-1.325,1.390-2.090,2.150-2.725"
+    }
+   ]
+  },
+  "clasifica/tarjeta": {
+   "pieza": "Clasifica seres vivos",
+   "nombre": "Tarjeta de ser vivo",
+   "material": "cartoncillo sobre mesa",
+   "gesto": "golpe",
+   "descripcion": "Coloca una tarjeta en su grupo o rama.",
+   "actual": "kit/sonidos/clic",
+   "comparte": [
+    "balanza/pesa-muesca",
+    "balanza/fiel-tope",
+    "termometro/pinza",
+    "probeta/protector",
+    "ph/envase",
+    "ph/carta",
+    "dinamometro/pesa-platillo",
+    "dinamometro/soltar",
+    "separacion/pinzas",
+    "separacion/tela",
+    "separacion/pesa",
+    "prensa-jeringas/pesa",
+    "prensa-jeringas/abrazadera",
+    "vacunas/tarjeta"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/clic",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/clasifica-tarjeta-b",
+     "titulo": "card placed on table.wav",
+     "autor": "filmfan87",
+     "fuente": "https://freesound.org/people/filmfan87/sounds/108395/",
+     "nota": "carta que se pone en la mesa, varias",
+     "tomas": 4,
+     "corte": "tomas=1.595-1.665,3.610-3.685,6.425-6.530,11.730-11.895"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/clasifica-tarjeta-c",
+     "titulo": "Playing Card Deal Variation 1",
+     "autor": "el_boss",
+     "fuente": "https://freesound.org/people/el_boss/sounds/571577/",
+     "nota": "carta repartida",
+     "tomas": 1,
+     "corte": "tomas=0.245-0.395"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/clasifica-tarjeta-d",
+     "titulo": "flipCard.wav",
+     "autor": "Splashdust",
+     "fuente": "https://freesound.org/people/Splashdust/sounds/84322/",
+     "nota": "carta que se voltea",
+     "tomas": 1,
+     "corte": "tomas=0.415-0.760"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/clasifica-tarjeta-e",
+     "titulo": "Card Deal",
+     "autor": "RealSquink",
+     "fuente": "https://freesound.org/people/RealSquink/sounds/787405/",
+     "nota": "carta repartida",
+     "tomas": 1,
+     "corte": "tomas=0.345-0.510"
+    }
+   ]
+  },
+  "clasifica/boton": {
+   "pieza": "Clasifica seres vivos",
+   "nombre": "Selección de tarjeta o criterio",
+   "material": "toque en pantalla",
+   "gesto": "golpe",
+   "descripcion": "Elige una tarjeta, un criterio o cambia de vista.",
+   "actual": "kit/sonidos/interruptor",
+   "comparte": [
+    "balanza/muestra",
+    "balanza/base",
+    "termometro/minuto",
+    "mechero/sonda",
+    "vacunas/boton"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/interruptor",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/clasifica-boton-b",
+     "titulo": "Click_2.wav",
+     "autor": "JonnyRuss01",
+     "fuente": "https://freesound.org/people/JonnyRuss01/sounds/478196/",
+     "nota": "clic suave",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.195"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/clasifica-boton-c",
+     "titulo": "UI Button Click Snap",
+     "autor": "el_boss",
+     "fuente": "https://freesound.org/people/el_boss/sounds/677860/",
+     "nota": "clic de botón de interfaz",
+     "tomas": 1,
+     "corte": "tomas=0.005-0.050"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/clasifica-boton-d",
+     "titulo": "Button click",
+     "autor": "Kolombooo",
+     "fuente": "https://freesound.org/people/Kolombooo/sounds/629020/",
+     "nota": "clic de botón",
+     "tomas": 2,
+     "corte": "tomas=0.050-0.095,0.215-0.260"
+    }
+   ]
+  },
+  "vacunas/tarjeta": {
+   "pieza": "Vacunas",
+   "nombre": "Ficha o tarjeta que se coloca",
+   "material": "cartoncillo sobre mesa",
+   "gesto": "golpe",
+   "descripcion": "Pone una tarjeta en su lado de la balanza o elige un agente.",
+   "actual": "kit/sonidos/clic",
+   "comparte": [
+    "balanza/pesa-muesca",
+    "balanza/fiel-tope",
+    "termometro/pinza",
+    "probeta/protector",
+    "ph/envase",
+    "ph/carta",
+    "dinamometro/pesa-platillo",
+    "dinamometro/soltar",
+    "separacion/pinzas",
+    "separacion/tela",
+    "separacion/pesa",
+    "prensa-jeringas/pesa",
+    "prensa-jeringas/abrazadera",
+    "clasifica/tarjeta"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/clic",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/vacunas-tarjeta-b",
+     "titulo": "cardDrop2.wav",
+     "autor": "deathpie",
+     "fuente": "https://freesound.org/people/deathpie/sounds/19244/",
+     "nota": "carta que cae",
+     "tomas": 2,
+     "corte": "tomas=0.135-0.225,0.305-0.390"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/vacunas-tarjeta-c",
+     "titulo": "Index Card Flip Manipulation.aif",
+     "autor": "ROBAMOS",
+     "fuente": "https://freesound.org/people/ROBAMOS/sounds/339015/",
+     "nota": "ficha de cartulina que se voltea, varias",
+     "tomas": 4,
+     "corte": "tomas=2.135-2.275,2.325-2.435,2.535-2.620,18.040-18.105"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/vacunas-tarjeta-d",
+     "titulo": "hit-tap-strike-cardboard-box-13-times.wav",
+     "autor": "newagesoup",
+     "fuente": "https://freesound.org/people/newagesoup/sounds/364932/",
+     "nota": "13 toques en cartón",
+     "tomas": 4,
+     "corte": "tomas=1.930-2.035,3.390-3.525,4.305-4.455,4.650-4.755"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/vacunas-tarjeta-e",
+     "titulo": "deal_five_cards.mp3",
+     "autor": "eggdeng",
+     "fuente": "https://freesound.org/people/eggdeng/sounds/502661/",
+     "nota": "cinco cartas repartidas",
+     "tomas": 4,
+     "corte": "tomas=0.070-0.235,0.700-0.870,1.025-1.250,1.450-1.695"
+    }
+   ]
+  },
+  "vacunas/boton": {
+   "pieza": "Vacunas",
+   "nombre": "Botones de predicción y de brote",
+   "material": "toque en pantalla",
+   "gesto": "golpe",
+   "descripcion": "Elige su predicción, lanza otro brote o cambia de vista.",
+   "actual": "kit/sonidos/interruptor",
+   "comparte": [
+    "balanza/muestra",
+    "balanza/base",
+    "termometro/minuto",
+    "mechero/sonda",
+    "clasifica/boton"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/interruptor",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/vacunas-boton-b",
+     "titulo": "UI Click Soft Tap",
+     "autor": "Qvantor",
+     "fuente": "https://freesound.org/people/Qvantor/sounds/878237/",
+     "nota": "toque suave de interfaz",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.055"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/vacunas-boton-c",
+     "titulo": "Low Click 1",
+     "autor": "CJspellsfish",
+     "fuente": "https://freesound.org/people/CJspellsfish/sounds/669468/",
+     "nota": "clic grave",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.130"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/vacunas-boton-d",
+     "titulo": "buttons click pastic.wav",
+     "autor": "rsellick",
+     "fuente": "https://freesound.org/people/rsellick/sounds/545527/",
+     "nota": "botones de plástico, muchos clics",
+     "tomas": 4,
+     "corte": "tomas=12.490-12.545,14.890-14.955,17.715-17.770,20.485-20.540"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/vacunas-boton-e",
+     "titulo": "Click_9",
+     "autor": "SignatureSoundsOrg",
+     "fuente": "https://freesound.org/people/SignatureSoundsOrg/sounds/872341/",
+     "nota": "clic",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.050"
+    }
+   ]
+  },
+  "vacunas/contagio": {
+   "pieza": "Vacunas",
+   "nombre": "Persona que se contagia en el patio",
+   "material": "aviso corto",
+   "gesto": "golpe",
+   "descripcion": "Cada vez que alguien enferma en el brote suena un toque.",
+   "actual": null,
+   "comparte": [
+    "probeta/gota",
+    "ph/tira-mojada",
+    "separacion/gota",
+    "separacion/piseta"
+   ],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/vacunas-contagio-b",
+     "titulo": "Bubble Pop",
+     "autor": "TheBuilder15",
+     "fuente": "https://freesound.org/people/TheBuilder15/sounds/411462/",
+     "nota": "pop de burbuja",
+     "tomas": 1,
+     "corte": "tomas=0.170-0.270"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/vacunas-contagio-c",
+     "titulo": "Bubble Pop",
+     "autor": "Mafon2",
+     "fuente": "https://freesound.org/people/Mafon2/sounds/253956/",
+     "nota": "pop de burbuja corto",
+     "tomas": 1,
+     "corte": "tomas=0.045-0.145"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/vacunas-contagio-d",
+     "titulo": "Bubble Wrap Pops Small",
+     "autor": "loganzsound",
+     "fuente": "https://freesound.org/people/loganzsound/sounds/875514/",
+     "nota": "burbujas de plástico que truenan, varias",
+     "tomas": 4,
+     "corte": "tomas=0.970-1.035,2.700-2.775,3.290-3.370,4.500-4.555"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/vacunas-contagio-e",
+     "titulo": "Plastic Popping Sound",
+     "autor": "ND058",
+     "fuente": "https://freesound.org/people/ND058/sounds/754902/",
+     "nota": "pop de plástico",
+     "tomas": 1,
+     "corte": "tomas=0.220-0.330"
+    }
+   ]
+  },
+  "vacunas/antibiotico": {
+   "pieza": "Vacunas",
+   "nombre": "Antibiótico que se da (no sirve contra virus)",
+   "material": "pastillas en frasco",
+   "gesto": "golpe",
+   "descripcion": "Da antibiótico al grupo: el brote sigue igual.",
+   "actual": "kit/sonidos/agua",
+   "comparte": [
+    "termometro/servir",
+    "probeta/vertido",
+    "ph/lavar",
+    "separacion/verter"
+   ],
+   "candidatos": [
+    {
+     "archivo": "kit/sonidos/agua",
+     "actual": true,
+     "titulo": "el que suena hoy",
+     "autor": "ver créditos de la pieza",
+     "fuente": "https://freesound.org/",
+     "nota": "El que suena hoy",
+     "tomas": 1
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/vacunas-antibiotico-b",
+     "titulo": "two shakes of a pill bottle - 1",
+     "autor": "FOSSarts",
+     "fuente": "https://freesound.org/people/FOSSarts/sounds/762399/",
+     "nota": "dos sacudidas de frasco de pastillas",
+     "tomas": 2,
+     "corte": "tomas=0.015-0.170,0.255-0.550"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/vacunas-antibiotico-c",
+     "titulo": "Pill Bottle Quick Shaking out Pills",
+     "autor": "Rudmer_Rotteveel",
+     "fuente": "https://freesound.org/people/Rudmer_Rotteveel/sounds/536419/",
+     "nota": "pastillas que salen del frasco",
+     "tomas": 4,
+     "corte": "tomas=0.005-0.045,0.135-0.230,0.275-0.355,0.555-0.945"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/vacunas-antibiotico-d",
+     "titulo": "Shaking Hard Pills in Plastic Bottle SFX",
+     "autor": "AnikadeBeer_231312",
+     "fuente": "https://freesound.org/people/AnikadeBeer_231312/sounds/707912/",
+     "nota": "pastillas sacudidas en frasco",
+     "tomas": 4,
+     "corte": "tomas=0.775-0.925,1.285-1.325,2.965-3.180,4.350-4.405"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/vacunas-antibiotico-e",
+     "titulo": "Pill Bottle Shake_7",
+     "autor": "NinjaSharkStudios",
+     "fuente": "https://freesound.org/people/NinjaSharkStudios/sounds/811130/",
+     "nota": "sacudida corta de frasco",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.560"
+    }
+   ]
+  }
+ }
+}

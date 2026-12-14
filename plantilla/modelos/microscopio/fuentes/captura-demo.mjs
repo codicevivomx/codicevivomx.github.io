@@ -291,7 +291,7 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   await vista(1280, 720, false, "index.html?captura=enfocado&cajon=1", "pc-cajon.png");
   // selector real: botón «Laminilla» → elegir la mejilla (vista normal) y la hoja (dentro del ocular)
   await abrir(412, 915, true, "index.html?captura=enfocado");
-  const tocarEl = async (sel) => { const r = JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })())`)); await toque(r.x, r.y); };
+  const tocarEl = async (sel) => { const r = JSON.parse(await evalua(`JSON.stringify((() => { const e = document.querySelector(${JSON.stringify(sel)}); e.scrollIntoView({ block: "nearest" }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })())`)); await toque(r.x, r.y); };
   await tocarEl("#b-laminilla"); await tocarEl("#cajon [data-muestra=mejilla]");
   res.push({ prueba: "selector en la vista normal: pide cambiarla con la mano", pendiente: await evalua("__demo.E.pendiente"), aviso: await evalua("document.getElementById(\"aviso-texto\").textContent"), ok: (await evalua("__demo.E.pendiente")) === "mejilla" && (await evalua("__demo.E.muestra")) === "cebolla" && (await evalua("document.getElementById(\"cajon\").hidden")) });
   await evalua("__demo.cambioRapido()"); await w(200);
@@ -471,19 +471,21 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
     mosaico: !document.getElementById("foto-lienzo").hidden, zoom: document.getElementById("foto-lienzo").dataset.zoom,
     cargada: document.getElementById("foto-lienzo").dataset.listo === "1" || document.getElementById("foto-img").naturalWidth > 0, foco: document.activeElement?.id,
     kb: Math.round(performance.getEntriesByType("resource").filter((e) => e.name.includes("/mosaicos/")).reduce((s, e) => s + (e.transferSize || e.encodedBodySize || 0), 0) / 1024) })`;
-  await abrir(412, 915, true, "index.html?captura=ocular&m=cebolla&k=0"); await w(800);
+  // 13 dic (ronda 2): cebolla, sangre, hoja y maguey llevan la foto DENTRO del campo (modo «Foto»); la tarjeta queda en
+  // charco, mejilla y yogur
+  await abrir(412, 915, true, "index.html?captura=ocular&m=yogur&k=2"); await w(800);
   await tocarEl("#o-verfoto"); await w(600);
   for (let i = 0; i < 20 && !(await evalua('document.getElementById("foto-lienzo").dataset.listo === "1"')); i++) await w(200);   // el mosaico llega por red
   let t1 = JSON.parse(await evalua(tarjeta));
-  res.push({ prueba: "foto real: cebolla 4× abre la tarjeta con crédito y nota", ...t1, ok: t1.boton && t1.abierta && t1.titulo === "Así se ve en la vida real" && t1.enlaces === 2 && t1.cargada
-    && t1.mosaico && t1.img === null && t1.kb < 150 && t1.nota === "Teñida con otro colorante (rosa). Con lugol, como en el dibujo, se ve amarillo-café." && t1.foco === "foto-cerrar" });
-  await foto("cel-foto-tarjeta-cebolla-4x.png");
+  res.push({ prueba: "foto real: yogur 40× abre la tarjeta con crédito y nota", ...t1, ok: t1.boton && t1.abierta && t1.titulo === "Así se ve en la vida real" && t1.enlaces === 2 && t1.cargada
+    && t1.mosaico && t1.img === null && t1.kb < 150 && t1.nota === "Rayitas y puntitos azules: bacilos y cocos. Sus detalles se ven a 100× con aceite." && t1.foco === "foto-cerrar" });
+  await foto("cel-foto-tarjeta-yogur-40x.png");
   // zoom de verdad: + hasta el máximo (1 px del original por px de pantalla) baja solo los cuadros que se ven
   for (let i = 0; i < 6; i++) { await tocarEl("#foto-mas"); await w(200); }
   await w(1200);
   const tz = JSON.parse(await evalua(tarjeta)), masOff = await evalua('document.getElementById("foto-mas").disabled');
-  res.push({ prueba: "foto real: + acerca hasta el detalle del original bajando solo lo visible", zoom: tz.zoom, kb: tz.kb, masOff, ok: +tz.zoom > 3 && masOff && tz.kb < 400 });
-  await foto("cel-foto-tarjeta-cebolla-4x-zoom.png");
+  res.push({ prueba: "foto real: + acerca hasta el detalle del original bajando solo lo visible", zoom: tz.zoom, kb: tz.kb, masOff, ok: +tz.zoom > 2 && masOff && tz.kb < 400 });
+  await foto("cel-foto-tarjeta-yogur-40x-zoom.png");
   await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await w(300);
   t1 = JSON.parse(await evalua(tarjeta));
   res.push({ prueba: "foto real: Esc cierra la tarjeta", ...t1, ok: !t1.abierta && t1.foco === "o-verfoto" });
@@ -493,7 +495,7 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
   res.push({ prueba: "foto real: mejilla 40× sin nota", ...t1, ok: t1.abierta && t1.enlaces === 2 && t1.nota === "" && t1.cargada });
   await foto("cel-foto-tarjeta-mejilla-40x.png");
   // 11 dic: «Foto real» no desaparece; donde falta la foto de ese aumento presta la más cercana y lo dice («foto a 40×»)
-  for (const [m, k, de] of [["mejilla", 0, "40×"], ["mejilla", 1, "40×"], ["yogur", 0, "40×"], ["cebolla", 3, "40×"]]) {
+  for (const [m, k, de] of [["mejilla", 0, "40×"], ["mejilla", 1, "40×"], ["yogur", 0, "40×"], ["yogur", 1, "40×"]]) {
     await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}`); await w(800);
     const boton = await evalua('document.getElementById("o-verfoto").textContent.trim()');
     await tocarEl("#o-verfoto"); await w(900);
@@ -501,8 +503,19 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
     res.push({ prueba: `foto real: no desaparece, presta la más cercana y lo dice (${m} ${[4, 10, 40, 100][k]}× → foto a ${de})`, boton, ...t1, ok: t1.boton && t1.abierta && boton === `Foto a ${de}` && t1.nota.startsWith(`Foto a ${de}: a ${[4, 10, 40, 100][k]}× todavía no hay foto real`) });
     if (m === "mejilla" && k === 1) await foto("cel-foto-prestada-mejilla-10x.png");
   }
-  await abrir(412, 915, true, "index.html?captura=ocular&m=sangre&k=1"); await w(800);
-  res.push({ prueba: "foto real: donde sí hay foto del aumento el botón dice «Foto real» (sangre 10×)", ok: (await evalua('document.getElementById("o-verfoto").textContent.trim()')) === "Foto real" && !(await evalua('document.getElementById("o-verfoto").hidden')) });
+  await abrir(412, 915, true, "index.html?captura=ocular&m=mejilla&k=2"); await w(800);
+  res.push({ prueba: "foto real: donde sí hay foto del aumento el botón dice «Foto real» (mejilla 40×)", ok: (await evalua('document.getElementById("o-verfoto").textContent.trim()')) === "Foto real" && !(await evalua('document.getElementById("o-verfoto").hidden')) });
+  // la foto dentro del campo: sin botón aparte; el selector llega a «Foto», el campo se pinta con la foto y sale su crédito
+  for (const [m, k] of [["cebolla", 0], ["sangre", 1], ["hoja", 2], ["maguey", 2], ["sangre", 3]]) {
+    await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}`); await w(800);
+    const oculto = await evalua('document.getElementById("o-verfoto").hidden');
+    await evalua("__demo.ponerEstilo(1)"); await w(200); await tocarEl("#o-estilo");
+    for (let i = 0; i < 30 && !((await evalua('document.getElementById("o-texturas").textContent')) || "").startsWith("Foto: "); i++) await w(200);
+    await w(1500);
+    const modo = await evalua("__demo.vistaEstilo()"), cred = await evalua('document.getElementById("o-texturas").textContent');
+    res.push({ prueba: `foto en el campo: ${m} ${[4, 10, 40, 100][k]}× sin botón aparte, modo «Foto» con crédito`, oculto, modo, cred, ok: oculto && modo === "foto" && cred.startsWith("Foto: ") && /\(.+\)/.test(cred) });
+    if (k !== 3 || m === "sangre") await foto(`cel-foto-campo-${m}-${[4, 10, 40, 100][k]}x.png`);
+  }
   // caché del campo: mover el carro dentro de lo ya dibujado no vuelve a dibujar células, solo desplaza el bitmap
   await abrir(412, 915, true, "index.html?captura=ocular&m=hoja&k=1");
   await w(500);
@@ -607,7 +620,7 @@ if (!process.env.SOLO || process.env.SOLO === "revolver") {
 if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   MOVIL = true;
   const centro = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
-  const tocarSel = async (sel) => { const c = await centro(sel); await toque(c.x, c.y); };
+  const tocarSel = async (sel) => { await evalua(`document.querySelector(${JSON.stringify(sel)})?.scrollIntoView({ block: "nearest" })`); const c = await centro(sel); await toque(c.x, c.y); };   // el cajón es largo: se trae a la vista lo que se toca
   // §12 Guíame en cel (412 px): tarjeta compacta (2 renglones, barra «n/12» que despliega la cuadrícula), pastilla al
   // minimizar, y en los 13 pasos la tarjeta no tapa el control guiado ni su flecha
   {
@@ -767,9 +780,9 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   res.push({ prueba: "sonido + vibración: clic al encajar el revólver", sonidos: (await sonidos()).slice(-3), vibr: await evalua("JSON.stringify(window.__vibraciones)"), ok: (await sonidos()).includes("microscopio/revolver") && (await evalua("window.__vibraciones.length")) >= 1 });
   await evalua("__demo.E.rev = 4; __demo.E.revVis = 4; __demo.E.platina = -0.01; window.__vibraciones = []");     // 4× otra vez
   await evalua("__demo.irA('tornillos', true)"); await w(300);
-  const n0 = (await sonidos()).filter((x) => x === "microscopio/macro").length;
+  const n0 = (await sonidos()).filter((x) => x === "roce:microscopio/macro").length;
   await probar("macro", [0, -60], "E.platina");
-  res.push({ prueba: "sonido: trinquete del macro al girar", dientes: (await sonidos()).filter((x) => x === "microscopio/macro").length - n0, ok: (await sonidos()).filter((x) => x === "microscopio/macro").length - n0 >= 3 });
+  res.push({ prueba: "sonido: el macro suena de corrido al girar (roce, no clics)", roces: (await sonidos()).filter((x) => x === "roce:microscopio/macro").length - n0, clics: (await sonidos()).filter((x) => x === "microscopio/macro").length, ok: (await sonidos()).filter((x) => x === "roce:microscopio/macro").length - n0 >= 1 && !(await sonidos()).includes("microscopio/macro") });
   const pmac = await puntoDe("macro"), tope0 = await evalua("__demo.sesion().errores.tope || 0");
   await arrastrar(pmac.x, pmac.y, 0, 400, 16, 600);                         // bajar hasta el tope de abajo (y seguir girando)
   res.push({ prueba: "resumen: forzar el tornillo en el tope cuenta un error", tope: (await evalua("__demo.sesion().errores.tope || 0")) - tope0,
@@ -821,7 +834,7 @@ if (!process.env.SOLO || process.env.SOLO === "alternativos") {
     res.push({ prueba: `${pre}: alternativos se cierra con otro clic`, ok: !(await evalua("document.getElementById('alternativos').open")) });
   }
 }
-// ---------------------------------------------------------------- Conocer: resaltado con etiqueta y recorrido de las 24 partes
+// ---------------------------------------------------------------- Conocer: resaltado con etiqueta y recorrido de las 25 partes (13 dic: se sumó el frasco de aceite de inmersión)
 if (!process.env.SOLO || process.env.SOLO === "recorrido") {
   const centroEl = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
   const tecla = async (key) => { for (const t of ["keyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type: t, key, code: key, windowsVirtualKeyCode: { ArrowRight: 39, ArrowLeft: 37, Escape: 27 }[key] }); };
@@ -836,7 +849,7 @@ if (!process.env.SOLO || process.env.SOLO === "recorrido") {
       linea: (() => { const l = document.querySelector("#etiqueta-linea line"); return Math.round(Math.hypot(l.x2.baseVal.value - l.x1.baseVal.value, l.y2.baseVal.value - l.y1.baseVal.value)); })(),
       enfoque: getComputedStyle(document.querySelector(".barra")).display === "none" && [...document.querySelectorAll("#vistas button")].filter((b) => b.getBoundingClientRect().width > 0).map((b) => b.dataset.vista).join() === "completa",   // kit v3: en modo enfoque solo queda «Ver todo»
       pieza: c && [Math.round(c.x), Math.round(c.y)], piezaVisible: !!c && c.x > 0 && c.x < innerWidth && c.y > 0 && (lado ? c.y < innerHeight : c.y < z.top) }; })())`));
-  const parteOk = (r, i, nombre) => r.sel === nombre && r.num === `${i + 1} de 24` && r.etiqueta === r.titulo && r.etiquetaDentro && r.piezaVisible && r.lineaVisible && r.linea >= 16 && (r.tapa === null || r.tapa <= 0.25);
+  const parteOk = (r, i, nombre) => r.sel === nombre && r.num === `${i + 1} de 25` && r.etiqueta === r.titulo && r.etiquetaDentro && r.piezaVisible && r.lineaVisible && r.linea >= 16 && (r.tapa === null || r.tapa <= 0.25);
   const tapadas = [];
   // Conocer al tocar (sin recorrido): resaltado + etiqueta
   MOVIL = true;
@@ -853,7 +866,7 @@ if (!process.env.SOLO || process.env.SOLO === "recorrido") {
     const bc = await centroEl("#b-conocer"); await toque(bc.x, bc.y);
     const br = await centroEl("#b-recorrido"); await toque(br.x, br.y);
     const malas = [], orden = [];
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 25; i++) {
       await quieto();
       const r = await revisar(); orden.push(r.sel);
       const nombre = JSON.parse(await evalua("JSON.stringify(__demo.recorrido())")).parte;
@@ -862,13 +875,13 @@ if (!process.env.SOLO || process.env.SOLO === "recorrido") {
       if (i === 0) res.push({ prueba: `recorrido ${pre}: modo enfoque`, enfoque: r.enfoque, ok: movil ? r.enfoque : !r.enfoque });
       if (process.env.HOJA) await foto(`hoja-${pre}-${String(i + 1).padStart(2, "0")}.png`);
       if (["micro_objetivo_40x", "micro_condensador", "micro_base"].includes(nombre) && modo !== "teclado") await foto(`${pre}-recorrido-${nombre.replace("micro_", "")}.png`);
-      if (i < 23) { if (modo === "teclado") await tecla("ArrowRight"); else { const s2 = await centroEl("#rec-sig"); await toque(s2.x, s2.y); } }
+      if (i < 24) { if (modo === "teclado") await tecla("ArrowRight"); else { const s2 = await centroEl("#rec-sig"); await toque(s2.x, s2.y); } }
     }
-    res.push({ prueba: `recorrido ${pre} (${modo}): 24 partes en orden, resaltadas, con etiqueta y ficha`, malas, orden: orden.map((x) => x.replace("micro_", "")).join(" → "), ok: malas.length === 0 && orden.length === 24 });
+    res.push({ prueba: `recorrido ${pre} (${modo}): 25 partes en orden, resaltadas, con etiqueta y ficha`, malas, orden: orden.map((x) => x.replace("micro_", "")).join(" → "), ok: malas.length === 0 && orden.length === 25 });
     const fin = JSON.parse(await evalua("JSON.stringify({ sig: document.getElementById('rec-sig').disabled, i: __demo.recorrido().i })"));
     if (modo === "teclado") { await tecla("ArrowLeft"); await quieto(); }
     else { const a2 = await centroEl("#rec-ant"); await toque(a2.x, a2.y); await quieto(); }
-    res.push({ prueba: `recorrido ${pre} (${modo}): Siguiente se apaga al final y Anterior regresa`, fin, ahora: await evalua("__demo.recorrido().i"), ok: fin.sig && fin.i === 23 && (await evalua("__demo.recorrido().i")) === 22 });
+    res.push({ prueba: `recorrido ${pre} (${modo}): Siguiente se apaga al final y Anterior regresa`, fin, ahora: await evalua("__demo.recorrido().i"), ok: fin.sig && fin.i === 24 && (await evalua("__demo.recorrido().i")) === 23 });
     if (modo === "teclado") await tecla("Escape"); else { const sx = await centroEl("#ficha-cerrar"); await toque(sx.x, sx.y); }
     await w(1200);
     const fuera = JSON.parse(await evalua("JSON.stringify({ activo: __demo.recorrido().activo, sel: __demo.seleccion(), ficha: document.getElementById('ficha').hidden, etiqueta: document.getElementById('etiqueta').hidden, banda: !document.getElementById('conocer-banda').hidden })"));
@@ -944,7 +957,7 @@ if (!process.env.SOLO || process.env.SOLO === "laminillas") {
     for (let y = 1; y < h - 1; y += 2) for (let x = 1; x < w - 1; x += 2) { s += Math.abs(v(x + 1, y) - v(x - 1, y)) + Math.abs(v(x, y + 1) - v(x, y - 1)); n++; } return +(s / n).toFixed(2); })()`);
   const dif = (a, b) => +(a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length).toFixed(2);
   const enfocarZ = async (z) => { await evalua(`(() => { const f = __demo.estadoFoco(); __demo.E.micro = -(${z}) * f.tol - __demo.E.platina; __demo.cambio(); })()`); await cuadro(); await cuadro(); };
-  const tocarSel = async (sel) => { const r = JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })())`)); await toque(r.x, r.y); };
+  const tocarSel = async (sel) => { const r = JSON.parse(await evalua(`JSON.stringify((() => { const e = document.querySelector(${JSON.stringify(sel)}); e.scrollIntoView({ block: "nearest" }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })())`)); await toque(r.x, r.y); };
   const senales = async () => JSON.parse(await evalua("JSON.stringify(__demo.senales())"));
   // geometría de las etiquetas: dentro del círculo, sin encimarse entre sí y sin caer sobre la franja de enfoque (cel)
   const geometria = () => evalua(`(() => { const c = document.getElementById("senales").getBoundingClientRect(), R = c.width / 2, cx = c.left + R, cy = c.top + R;

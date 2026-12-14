@@ -1,5 +1,5 @@
 {
-  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026; charco, sangre y yogur, 7 dic; las cambiadas por la regla de muestras, 8 dic). Regla de muestras (docs/estandar-instrumentos.md): el original mide 2500 px o más de lado largo y deja 1500 px útiles o más por lado. Cambios hechos aquí: recorte (orillas, barras de escala, puntero o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro. «Ver foto real» abre la foto en mosaico multirresolución (mosaicos/<clave>: vista ≤ 1024 px + cuadros de 512 px por nivel, hechos con plantilla/modelos/kit-instrumentos/fuentes/hacer-mosaico.mjs con el mismo recorte que el webp): se acerca hasta el detalle del original bajando solo lo que se ve. El webp de 1600 px queda de respaldo. 11 dic (pulido): fotos de más aumentos (sangre 4× y 10×, hoja 4×, maguey 4× y 10×, charco 4×, yogur 40×) y hoja 10× cambiada por una de 4752 px. Donde aún falta la foto de un aumento, «Foto real» presta la del más cercano y lo dice («foto a 40×»).",
+  "nota": "Fotos reales por microscopio óptico de Wikimedia Commons. Solo CC0, CC BY o CC BY-SA; licencia verificada en la página de cada archivo (5 dic 2026; charco, sangre y yogur, 7 dic; las cambiadas por la regla de muestras, 8 dic). Regla de muestras (docs/estandar-instrumentos.md): el original mide 2500 px o más de lado largo y deja 1500 px útiles o más por lado. Cambios hechos aquí: recorte (orillas, barras de escala, puntero o borde del ocular), lado largo de 1600 px como máximo y conversión a webp (sin metadatos EXIF). En el ocular la foto se recorre con el carro. «Ver foto real» abre la foto en mosaico multirresolución (mosaicos/<clave>: vista ≤ 1024 px + cuadros de 512 px por nivel, hechos con plantilla/modelos/kit-instrumentos/fuentes/hacer-mosaico.mjs con el mismo recorte que el webp): se acerca hasta el detalle del original bajando solo lo que se ve. El webp de 1600 px queda de respaldo. 11 dic (pulido): fotos de más aumentos (sangre 4× y 10×, hoja 4×, maguey 4× y 10×, charco 4×, yogur 40×) y hoja 10× cambiada por una de 4752 px. Donde aún falta la foto de un aumento, «Foto real» presta la del más cercano y lo dice («foto a 40×»). 12 dic (ronda 2): en cebolla, sangre, hoja y maguey la foto real ya es la muestra dentro del campo (modo «Foto» del selector): cada foto lleva «um» (µm por pixel del original) y «um_evidencia» (medida con barra, o estimada y por verificar); «en_el_campo» dice en qué objetivos se usa. El campo de cada objetivo (4500, 1800, 450 y 180 µm) enseña ese tanto de la foto; donde la foto cubre menos que el trozo de muestra, se repite en espejo. Las fotos sin «en_el_campo» siguen solo en la ficha.",
   "fotos": {
     "cebolla-4x": {
       "archivo": "cebolla-4x.webp",
@@ -8,13 +8,16 @@
       "licencia": "CC BY-SA 4.0",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
       "enlace": "https://commons.wikimedia.org/wiki/File:Onion_epidermis_(microscopic_image)_007533277M.jpg",
-      "aumento_original": "≈ 40× (campo amplio; el archivo no indica el aumento)",
+      "aumento_original": "no indicado (por el tamaño de las células es un campo de objetivo 4×; verificar)",
       "aumento_pantalla": "≈ 40×",
       "tincion": "colorante rosa (no lugol)",
       "cambios": "recorte cuadrado dentro del círculo del ocular (sin el borde negro), 1600 px, webp (sin datos GPS del original)",
       "nota_pantalla": "Teñida con otro colorante (rosa). Con lugol, como en el dibujo, se ve amarillo-café.",
       "mosaico": "mosaicos/cebolla-4x",
-      "mosaico_px": "2690×2690 (del original)"
+      "mosaico_px": "2690×2690 (del original)",
+      "um": 1,
+      "um_evidencia": "estimada, verificar (rango 0.75–1.2): sin objetivo ni barra en la página; núcleos ≈ 24 px y células ≈ 120 × 270 px del original. Con un objetivo 4× y ocular de campo 18 serían 1.18",
+      "en_el_campo": "4×"
     },
     "cebolla-10x": {
       "archivo": "cebolla-10x.webp",
@@ -27,7 +30,10 @@
       "tincion": "sin teñir (no es lugol)",
       "cambios": "foto completa, 1600×902 px, webp",
       "mosaico": "mosaicos/cebolla-10x",
-      "mosaico_px": "3264×1840 (del original)"
+      "mosaico_px": "3264×1840 (del original)",
+      "um": 0.375,
+      "um_evidencia": "estimada, verificar (±20 %): la página dice «magnification: 120x»; núcleo ≈ 46 px (≈ 17 µm); cuadra con la serie (µm/px ≈ 45 ÷ rótulo)",
+      "en_el_campo": "10×"
     },
     "cebolla-40x": {
       "archivo": "cebolla-40x.webp",
@@ -38,12 +44,14 @@
       "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "enlace": "https://commons.wikimedia.org/wiki/File:Nucleus_of_living_onion_epidermis_cell_(34062338520).jpg",
       "original_px": "3264×1840",
-      "aumento_original": "no indicado (≈ 400×, por el núcleo de unos 20 µm)",
+      "aumento_original": "3000× (lo dice la página del archivo; campo de 50–80 µm)",
       "tincion": "sin teñir (célula viva; el núcleo se ve café)",
       "cambios": "foto completa, reducida a 1600 px (de una copia de 1920 px), webp (sin metadatos)",
       "nota_pantalla": "Célula viva sin teñir. Con lugol, como en el dibujo, todo se ve amarillo-café y el núcleo más oscuro.",
       "mosaico": "mosaicos/cebolla-40x",
-      "mosaico_px": "3264×1840 (del original)"
+      "mosaico_px": "3264×1840 (del original)",
+      "um": 0.02,
+      "um_evidencia": "estimada (0.015–0.025): la página dice «magnification: 3000x»; el núcleo mide ≈ 720 px. Cubre 50–80 µm: menos que el campo de 100×, por eso no va dentro del campo"
     },
     "mejilla-40x": {
       "archivo": "mejilla-40x.webp",
@@ -73,7 +81,10 @@
       "cambios": "foto completa; webp de 1600 px y mosaico (sin metadatos)",
       "nota_pantalla": "Epidermis de otra planta (células alargadas, en filas). Los anillos oscuros son burbujas de aire.",
       "mosaico_px": "2762×2012 (del original)",
-      "mosaico": "mosaicos/hoja-4x"
+      "mosaico": "mosaicos/hoja-4x",
+      "um": 0.6,
+      "um_evidencia": "estimada, verificar (0.45–0.8): sin objetivo ni barra; estoma ≈ 72–80 px (supuesto de 45 µm). Cubre ≈ 1650 µm: es un campo de 10×; a 4× se repite en espejo",
+      "en_el_campo": "4× y 10×"
     },
     "hoja-10x": {
       "archivo": "hoja-10x.webp",
@@ -89,7 +100,9 @@
       "cambios": "recorte sin el 17 % de arriba (quita la barra de escala), webp de 1600 px y mosaico (sin metadatos)",
       "nota_pantalla": "Envés de una hoja de parra virgen: células en rompecabezas, estomas y la base de algunos pelos.",
       "mosaico_px": "4752×2630 (del original)",
-      "mosaico": "mosaicos/hoja-10x"
+      "mosaico": "mosaicos/hoja-10x",
+      "um": 0.2553,
+      "um_evidencia": "medida con la barra de la foto: 0.4 mm = 1567 px (objetivo Leitz EF 10/0.25)"
     },
     "hoja-40x": {
       "archivo": "hoja-40x.webp",
@@ -102,7 +115,9 @@
       "tincion": "sin teñir; impresión de la epidermis en gel (no la hoja misma)",
       "cambios": "recorte sin el 17 % derecho (quita la barra de escala), 1600 px, webp",
       "mosaico": "mosaicos/hoja-40x",
-      "mosaico_px": "2150×1944 (del original)"
+      "mosaico_px": "2150×1944 (del original)",
+      "um": 0.0756,
+      "um_evidencia": "medida con la barra de la foto: 20 µm = 265 px"
     },
     "hoja-40x-menta": {
       "archivo": "hoja-40x-menta.webp",
@@ -118,7 +133,9 @@
       "cambios": "recorte sin el 14 % de abajo (quita la barra de escala), webp de 1600 px y mosaico (sin metadatos)",
       "nota_pantalla": "Envés de una hoja de menta. El morado y el amarillo vienen de los filtros de luz, no de la hoja.",
       "mosaico_px": "4752×2725 (del original)",
-      "mosaico": "mosaicos/hoja-40x-menta"
+      "mosaico": "mosaicos/hoja-40x-menta",
+      "um": 0.0632,
+      "um_evidencia": "medida con la barra de la foto: 100 µm = 1582 px (objetivo 40/0.65)"
     },
     "charco-4x": {
       "archivo": "charco-4x.webp",
@@ -195,7 +212,10 @@
       "cambios": "foto completa; webp de 1600 px y mosaico (sin metadatos)",
       "nota_pantalla": "A 4× los glóbulos rojos son puntitos rosas; los pocos puntos morados son glóbulos blancos.",
       "mosaico_px": "3264×1840 (del original)",
-      "mosaico": "mosaicos/sangre-4x"
+      "mosaico": "mosaicos/sangre-4x",
+      "um": 0.94,
+      "um_evidencia": "estimada: glóbulo rojo ≈ 8.0 px (7.5 µm); la página dice «magnification: 40x»; cuadra con la serie (µm/px ≈ 37.5 ÷ rótulo)",
+      "en_el_campo": "4×"
     },
     "sangre-10x": {
       "archivo": "sangre-10x.webp",
@@ -211,7 +231,10 @@
       "tincion": "Wright (rosa y morado)",
       "cambios": "foto completa; webp de 1600 px y mosaico (sin metadatos)",
       "mosaico_px": "3264×1840 (del original)",
-      "mosaico": "mosaicos/sangre-10x"
+      "mosaico": "mosaicos/sangre-10x",
+      "um": 0.38,
+      "um_evidencia": "estimada: glóbulo rojo ≈ 19.5 px (7.5 µm); la página dice «magnification: 100x»",
+      "en_el_campo": "10×"
     },
     "sangre-40x": {
       "archivo": "sangre-40x.webp",
@@ -222,11 +245,13 @@
       "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "enlace": "https://commons.wikimedia.org/wiki/File:Connective_Tissue_Human_Blood_Leukocyte_Survey_(26921280007).jpg",
       "original_px": "3264×1840",
-      "aumento_original": "no indicado (≈ 400×, por los glóbulos rojos de 7.5 µm)",
-      "tincion": "Wright o Giemsa (rosa y morado)",
+      "aumento_original": "400× (lo dice la página del archivo)",
+      "tincion": "hematoxilina y eosina, según la página del archivo",
       "cambios": "foto completa del original; webp de 1600 px y mosaico (sin metadatos)",
       "mosaico": "mosaicos/sangre-40x",
-      "mosaico_px": "3264×1840 (del original)"
+      "mosaico_px": "3264×1840 (del original)",
+      "um": 0.09,
+      "um_evidencia": "estimada (0.08–0.094): glóbulo rojo ≈ 80–96 px; la página dice «magnification: 400x». Cubre 2/3 del campo de 40×"
     },
     "yogur-40x": {
       "archivo": "yogur-40x.webp",
@@ -274,7 +299,10 @@
       "cambios": "foto completa; webp de 1600 px y mosaico (sin metadatos)",
       "nota_pantalla": "Es Tradescantia zebrina, pariente del maguey morado (Tradescantia spathacea): el mismo mosaico morado con estomas verdes.",
       "mosaico_px": "2848×1899 (del original)",
-      "mosaico": "mosaicos/maguey-4x"
+      "mosaico": "mosaicos/maguey-4x",
+      "um": 1.5,
+      "um_evidencia": "estimada, verificar (1.1–1.8): sin objetivo ni barra; complejo estomático ≈ 60–77 px, comparado con el molde calibrado de maguey-10x (estoma 76 µm)",
+      "en_el_campo": "4×"
     },
     "maguey-10x": {
       "archivo": "maguey-10x.webp",
@@ -290,7 +318,10 @@
       "cambios": "recorte sin el 20 % de abajo (quita la barra de escala), webp de 1600 px y mosaico (sin metadatos)",
       "nota_pantalla": "Molde en resina del envés de Tradescantia zebrina, pariente del maguey morado: se ven los estomas con sus 4 células anexas, pero sin el color.",
       "mosaico_px": "4752×2534 (del original)",
-      "mosaico": "mosaicos/maguey-10x"
+      "mosaico": "mosaicos/maguey-10x",
+      "um": 0.2565,
+      "um_evidencia": "medida con la barra de la foto: 0.5 mm = 1949 px (objetivo Leitz EF 10/0.25)",
+      "en_el_campo": "10×"
     },
     "maguey-40x": {
       "archivo": "maguey-40x.webp",
@@ -304,7 +335,79 @@
       "tincion": "sin teñir (el morado es de la hoja)",
       "cambios": "recorte cuadrado de 1588 px dentro del círculo del ocular (sin el borde negro), del original, webp (sin metadatos)",
       "mosaico": "mosaicos/maguey-40x",
-      "mosaico_px": "1588×1588 (del original)"
+      "mosaico_px": "1588×1588 (del original)",
+      "um": 0.19,
+      "um_evidencia": "estimada (0.19–0.21): el autor dice 400×; estoma ≈ 248 px (46–51 µm)",
+      "en_el_campo": "40×"
+    },
+    "cebolla-40x-campo": {
+      "titulo": "Living cells of onion epidermis (34062338020).jpg",
+      "autor": "Berkshire Community College Bioscience Image Library",
+      "autor_corto": "Berkshire Community College",
+      "licencia": "CC0 1.0",
+      "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Living_cells_of_onion_epidermis_(34062338020).jpg",
+      "original_px": "3264×1840",
+      "aumento_original": "300× (lo dice la página del archivo)",
+      "tincion": "sin teñir (células vivas)",
+      "cambios": "foto completa del original, en mosaico; dentro del campo se repite en espejo y se recorta con la orilla del tejido",
+      "nota_pantalla": "Células vivas sin teñir. Con lugol, como en el dibujo, todo se ve amarillo-café y el núcleo más oscuro.",
+      "mosaico": "mosaicos/cebolla-40x-campo",
+      "mosaico_px": "3264×1840 (del original)",
+      "um": 0.15,
+      "um_evidencia": "estimada, verificar (±25 %): núcleo ≈ 85 × 145 px (≈ 18 µm) y proporción de rótulos con la de «120x» (0.375 × 120 ÷ 300). Campo ≈ 490 × 276 µm",
+      "en_el_campo": "40× y 100×"
+    },
+    "sangre-40x-campo": {
+      "titulo": "Connective Tissue Human Blood Leukocyte Survey (41854906471).jpg",
+      "autor": "Berkshire Community College Bioscience Image Library",
+      "autor_corto": "Berkshire Community College",
+      "licencia": "CC0 1.0",
+      "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Connective_Tissue_Human_Blood_Leukocyte_Survey_(41854906471).jpg",
+      "original_px": "3264×1840",
+      "aumento_original": "200× (lo dice la página del archivo)",
+      "tincion": "Wright (rosa y morado)",
+      "cambios": "foto completa del original, en mosaico; dentro del campo se repite en espejo",
+      "mosaico": "mosaicos/sangre-40x-campo",
+      "mosaico_px": "3264×1840 (del original)",
+      "um": 0.19,
+      "um_evidencia": "estimada: glóbulo rojo ≈ 38 px (7.5 µm → 0.197) y regla de la serie (37.5 ÷ 200 = 0.1875). Campo ≈ 620 × 350 µm",
+      "en_el_campo": "40×"
+    },
+    "sangre-100x": {
+      "titulo": "Connective Tissue Human Blood Leukocyte Survey (41854907371).jpg",
+      "autor": "Berkshire Community College Bioscience Image Library",
+      "autor_corto": "Berkshire Community College",
+      "licencia": "CC0 1.0",
+      "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Connective_Tissue_Human_Blood_Leukocyte_Survey_(41854907371).jpg",
+      "original_px": "3264×1840",
+      "aumento_original": "400× (lo dice la página del archivo)",
+      "tincion": "Wright (rosa y morado)",
+      "cambios": "foto completa del original, en mosaico; dentro del campo se repite en espejo",
+      "mosaico": "mosaicos/sangre-100x",
+      "mosaico_px": "3264×1840 (del original)",
+      "um": 0.094,
+      "um_evidencia": "estimada: regla de la serie (37.5 ÷ 400) y glóbulo rojo ≈ 80 px (7.5 µm). Campo ≈ 305 × 172 µm",
+      "en_el_campo": "100×"
+    },
+    "hoja-40x-campo": {
+      "titulo": "Leaf epithelium, stomata and guard cells.jpg",
+      "autor": "Emilio Ermini",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Leaf_epithelium,_stomata_and_guard_cells.jpg",
+      "original_px": "3594×2881",
+      "aumento_original": "no indicado (campo claro, sin colorantes)",
+      "tincion": "sin teñir (epidermis desprendida de la hoja)",
+      "cambios": "recorte del 5 % de la derecha (borde de la hoja), en mosaico; dentro del campo se repite en espejo y se recorta con la orilla del tejido",
+      "nota_pantalla": "Epidermis de otra planta (la misma de 4× y 10×). En las células oclusivas se ven los cloroplastos.",
+      "mosaico": "mosaicos/hoja-40x-campo",
+      "mosaico_px": "3414×2881 (del original)",
+      "um": 0.1,
+      "um_evidencia": "estimada, verificar: sin objetivo ni barra; estoma ≈ 450 px (supuesto de 45 µm). Campo ≈ 340 × 290 µm",
+      "en_el_campo": "40× y 100×"
     }
   },
   "faltan": {

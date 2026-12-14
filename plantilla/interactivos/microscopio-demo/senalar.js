@@ -102,7 +102,8 @@ export function senalesVisibles(o) {
   for (const s of datos.senales || []) {
     if (items.length >= MAX * 2) break;            // de sobra: la colocación decide cuáles caben
     if (!s.aumentos.includes(aum)) continue;
-    if (s.plano && s.plano !== plano.id) continue;
+    if (s.soloFoto && estilo !== "foto") continue;  // medida sobre la foto real de ese aumento: no vale en el dibujo
+    if (s.plano && s.plano !== plano.id && !(s.soloFoto)) continue;
     const k = CAPA[plano.id] ?? 0;
     let cand;
     if (estilo === "foto") cand = s.donde.foto || (s.donde.regla ? null : s.donde.puntos);

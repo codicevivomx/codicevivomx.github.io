@@ -240,6 +240,17 @@ function nopal(ctx, modo, capa) {
   ctx.fillStyle = ge; ctx.fill();
 }
 
+// ---------------------------------------------------------------- muestras que son solo foto real (13 dic)
+// Mientras llega la foto (y si no llegara) se ve una mancha suave con la forma y el color de la muestra: nada de
+// detalles inventados. `deFoto`: el dibujito de la placa en el 3D también sale de la foto (estereo.js).
+function mancha(color, rx, ry) {
+  return (ctx, modo) => {
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, modo === "trasluz" ? "rgba(0,0,0,.85)" : color); g.addColorStop(0.7, modo === "trasluz" ? "rgba(0,0,0,.7)" : color); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.save(); ctx.scale(rx, ry); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAU); ctx.fill(); ctx.restore();
+  };
+}
+
 // ---------------------------------------------------------------- catálogo
 // capas: altura (mm sobre la placa) de lo que enfoca cada capa · alto: lo más alto (el objetivo choca si baja más)
 // limite: hasta dónde se puede correr la muestra con la mano (mm) · opaca: con la luz de abajo se ve negra
@@ -256,6 +267,22 @@ export const MUESTRAS = {
   nopal: { nombre: "Penca de nopal (areolas)", corto: "Nopal", opaca: true, alto: 3.9, limite: 7, capas: [3.0, 3.9], pintar: nopal,
     ve: ["La piel verde de la penca con sus areolas: cojincitos cafés de donde salen las espinas amarillas.", "Una areola de cerca: el cojín café afelpado y las espinas finas que salen hacia todos lados."],
     luz: "arriba", placa: "blanca" },
+  // ronda 2: solo foto real (biodiversidad y clasificación). Alturas estimadas por el tamaño del ejemplar.
+  abeja: { nombre: "Abeja de las calabazas", corto: "Abeja", opaca: true, alto: 4.2, limite: 9, capas: [1.2, 3.6], pintar: mancha("#c9a04a", 6.5, 4), deFoto: true,
+    ve: ["Parte de la abeja: es más grande que el campo; recórrela para ver cabeza, tórax peludo, alas y abdomen rayado.", "Los pelos ramificados donde se pega el polen, los ojos compuestos o las venas de las alas."],
+    luz: "arriba", placa: "blanca" },
+  catarina: { nombre: "Catarina manchada", corto: "Catarina", opaca: true, alto: 2.8, limite: 3, capas: [1.1, 2.6], pintar: mancha("#d8624a", 2.2, 2.8), deFoto: true,
+    ve: ["La catarina entera: dos alas duras (élitros) rosadas con manchas negras que se juntan en una línea al centro.", "Los puntitos hundidos de los élitros y su brillo; las orillas quedan fuera de foco porque es abombada."],
+    luz: "arriba", placa: "blanca" },
+  escarabajo: { nombre: "Escarabajo de dos manchas", corto: "Escarabajo", opaca: true, alto: 1.8, limite: 3.5, capas: [0.5, 1.6], pintar: mancha("#3f5f8f", 3, 1.6), deFoto: true,
+    ve: ["El escarabajo entero: cuenta sus 6 patas y sus 2 antenas; los élitros son azules.", "Los pelitos y puntos de los élitros, las uñas de las patas o los segmentos de una antena."],
+    luz: "arriba", placa: "blanca" },
+  pluma: { nombre: "Pluma de paloma", corto: "Pluma", opaca: false, alto: 0.5, limite: 6, capas: [0.3], pintar: mancha("#d9d9d4", 6, 4), deFoto: true,
+    ve: ["El raquis (el eje) y, saliendo de él, las barbas, todas paralelas.", "Las bárbulas: los pelitos que enganchan una barba con la otra, como un cierre."],
+    luz: "arriba", placa: "negra" },
+  musgo: { nombre: "Musgo y liquen", corto: "Musgo", opaca: true, alto: 5, limite: 5, capas: [2.5], pintar: mancha("#9fb04a", 5, 3), deFoto: true,
+    ve: ["Dos seres vivos distintos: el musgo, de hojitas puntiagudas, y el liquen, que se ramifica como coral.", "Las hojitas del musgo una por una, o las ramitas del liquen con su superficie harinosa."],
+    luz: "arriba", placa: "negra" },
 };
 
 // dibuja la capa k de la muestra (ctx ya en mm, con el origen en el centro de la muestra)

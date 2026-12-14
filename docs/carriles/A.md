@@ -147,6 +147,19 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
      - foto propia de los cilindros;
      - que el pintado de Clasifica conserve las formas redondas.
 
+- **A C · sala de sonidos y roce (13 dic, ronda 2; receta en `docs/estandar-instrumentos.md` §17.10):**
+  1. La sala (`interactivos/sala-sonidos/`) ya tiene candidatos CC0 para los objetos de sus diez piezas (claves
+     `<pieza>/<objeto>` en `sala-sonidos/candidatos.json`; la prensa va como `prensa-jeringas/…`). Lo que Gato elija
+     queda en `kit/sonidos/elecciones.json`, pero **solo lo usan las piezas que declaran sus objetos**
+     (`declararSonidos` + `sonarObjeto`). Mientras sigan con `sonar.clic()` y compañía, la elección no suena.
+  2. Sus acciones continuas (pesa corrediza, tornillo del cero, collarín, llave del gas, agitador, émbolos) deben
+     declararse con `continuo: true` y llamar `roceMovido("pieza/objeto", delta, rapido)` en lugar de un clic por paso.
+  3. Hallazgos del inventario: `mechero/sonidos/collarin.mp3` es la misma grabación que `kit/sonidos/anillo-dioptrias.mp3`
+     y la comparten collarín y llave del gas; `kit/sonidos/interruptor.mp3` suena al poner la muestra en la balanza,
+     al mover la sonda del mechero y en «esperar un minuto»; `sonidos-piezas/frasco.mp3` y `pesa.mp3` tienen crédito
+     y ninguna pieza los usa.
+  4. `npm run armar` rehízo el `armado/` de sus piezas porque cambió `kit/sonido.js` (no se tocó su código).
+
 - **A C · usar las piezas nuevas del kit (9 dic):** lo que pidió en «Qué le faltó al kit» ya está (lista y ejemplo en
   `docs/estandar-instrumentos.md`, «Kit v4»). Las páginas siguen funcionando sin cambios; cuando toque cada una:
   - dinamómetro: `cargarMesa` en lugar de `prepararModelos`, `crearArrastreA` en lugar de `soltarObjeto`, `crearLupa`
@@ -159,6 +172,60 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
   de la mitad del lienzo porque el encuadre se apagaba. Ya no se apaga (cuenta de un lado); la regla puede relajarse.
 - **A C · sigue pendiente** lo anotado el 9 dic en `docs/carriles/C.md` («Pendientes anotados por A»), incluida la
   falla «alejar tiene tope» de la balanza en `probar-camara.mjs`.
+
+## Notas para retomar — A (ronda 2: foto en el campo, muestras nuevas, sala de sonidos; 12–13 dic)
+
+- **Parte 1 · la foto es la muestra (microscopio).** Cebolla, sangre, hoja y maguey ya llevan la foto real dentro
+  del campo en 4×, 10× y 40× (sangre también a 100×), con el selector Dibujo → Realista → Foto. Receta en
+  `docs/estandar-instrumentos.md` §17.9.
+  - Dónde: `celulas.js` (`foto.porFov`, `fotoDe`, `dibujarFoto` con mosaico en espejo recortado con la orilla del
+    tejido), `demo.js` (`fotoCampo`, `conFoto`, crédito corto bajo el campo, nota de la foto una vez).
+  - Escala: `fotos/creditos.json` lleva `um`, `um_evidencia` y `en_el_campo` por foto. Medidas con barra: hoja-10x
+    0.2553, hoja-40x 0.0756, menta 0.0632, maguey-10x 0.2565 µm/px. Las demás son estimadas por una estructura
+    (glóbulo rojo, núcleo, estoma) y dicen «verificar».
+  - Fotos nuevas (mosaicos): `cebolla-40x-campo` (Berkshire «300x», CC0), `sangre-40x-campo` («200x», CC0),
+    `sangre-100x` («400x», CC0), `hoja-40x-campo` (Ermini, CC BY 4.0).
+  - Hallazgo: tres fotos estaban en un aumento que no era el suyo. `cebolla-40x` (rotulada «3000x») cubre 50–80 µm;
+    `hoja-4x` cubre 1650 µm (campo de 10×) y `hoja-40x` cubre 196 µm (campo de 100×). Las dos primeras ya no van a
+    ese objetivo dentro del campo; siguen en la ficha.
+  - Límites que se ven: a 4× la sangre y la hoja repiten la foto en espejo (la foto cubre 3 mm y 1.65 mm de los
+    4.5 mm del campo); la hoja a 4× tiene manchas de luz que delatan el espejo; el maguey a 10× es un molde sin color.
+  - **No hay laminilla virtual libre** de cebolla, sangre periférica, hoja, maguey ni mejilla (se buscó en Commons,
+    Zenodo, Figshare, BioStudies y Openverse). Lo único escaneado completo es un frotis cervical (Zenodo
+    10.5281/zenodo.19072058, CC BY 4.0, 17 884 × 17 396 px, ≈ 0.45 µm/px estimado): mismas células escamosas que la
+    mejilla pero con tinción de Papanicolaou. No se integró: decide Gato si vale como «mejilla».
+  - **Mejilla y yogur se quedan con tarjeta «Foto real»:** no hay foto de mejilla a 4× o 10× ni de yogur en campo
+    claro con escala. El charco sigue con dibujo animado más foto.
+- **Parte 2 · estereoscópico.**
+  - La hoja ya llena el campo (`repetir: true`; antes era un rectángulo de 4.9 × 3 mm en un campo de 10 mm).
+  - Cinco muestras nuevas solo de foto: abeja de las calabazas, catarina manchada, escarabajo de dos manchas
+    (USGS, dominio público), pluma de paloma (van Duns, CC BY-SA 4.0) y musgo con liquen (USGS). Créditos y escala
+    en `estereoscopio/fotos/creditos.json`; solo la pluma tiene tamaño dicho por el autor, las demás «verificar».
+  - Herramienta nueva: `quitar-fondo.mjs` (quita solo el negro que toca la orilla) y `hacer-mosaico.mjs --alfa=si`.
+  - **Pila de enfoque: no existe ninguna libre de seres vivos.** El código ya la acepta (`FOTOS[id].pila`), pero las
+    muestras siguen con `cuerpo`/`baja`. Hay una pila de roca (Zenodo 20590747, CC BY 4.0, gris y sin alinear).
+  - No se integraron: flor (Tigridia y soya: sin tamaño fiable), semilla germinando (solo fotos de celular) y ala
+    de mosca (el original no bajó: Commons limita las descargas). Rutas y licencias en el informe del scratchpad;
+    si se retoma, bajar de uno en uno con minutos de por medio.
+- **Parte 3 · sonidos.** §17.10 del estándar.
+  - `kit/sonido.js`: tomas (`partir`, `otraToma`), variación de tono y volumen, `roce` y `roceMovido` (bucle sin
+    costura, volumen y tono por velocidad, se apaga solo), elecciones (`kit/sonidos/elecciones.json` + localStorage
+    `codice-sonidos-elegidos`), `probarSonido` para la sala.
+  - Sala: `plantilla/interactivos/sala-sonidos/` (91 objetos de las 12 piezas, 345 candidatos CC0 de freesound,
+    5.5 MB). Se rehace con `preparar-sala.mjs <carpeta de crudos>`; los crudos (58 MB) no están en el repo.
+  - **Nadie ha oído los candidatos:** se eligieron por título, duración y forma de onda. Gato decide en la sala.
+  - Los mandos continuos del microscopio y del estereoscópico suenan hoy con roce sintetizado (sus archivos viejos
+    son clics de 0.1–0.35 s y siguen en `kit/sonidos/`: no se borran sin OK de Gato).
+  - `microscopio/aceite` y `microscopio/revolver-giro` no tienen candidatos en la sala (sintetizados).
+- **Parte 4 · pendientes.**
+  - Yogur a 100× con aceite de inmersión: frasco gotero junto al microscopio (procedural), gota sobre la laminilla,
+    100× sin gota se ve oscuro y borroso, 40× con gota queda manchado (error de sesión `aceite40`).
+  - Perillas bajo el ocular a 360 px: el 3D se acerca solo al mando de la pista (`CERCA_LIBRE`, `seguirPista`),
+    con «Ver todo» / «Acercar». La perilla macro pasó de ≈ 10–25 px a ≈ 55 px de zona.
+  - Toque al revólver a 10×: en la revisión de uso (360 × 640, toques reales) el revólver pasa a 10× y a 40× desde el ocular, en la vista «Ver todo». Con el 3D acercado a la pista el revólver queda fuera de cuadro: se toca «Ver todo» primero. Falta que Gato lo confirme en su cel.
+- **Suites (13 dic):** `captura-demo` completa 300 bien y 9 fallas de la propia prueba, corregidas y repetidas (recorrido 34/34, laminillas 106/106; el recorrido ya tiene 25 partes por el frasco de aceite); `captura-estereo` 69/70 (la falla era la prueba que contaba 4 muestras; ya cuenta 9); `probar-sonido` 18/18; `revisar-sonidos` sin fallas; `revision-uso` estereo 36/36 limpios y micro 44/44 limpios. Las suites ahora traen a la vista lo que tocan (el cajón creció con los créditos).
+- **Decisiones tomadas sin preguntar (Gato trabajaba aparte):** el botón «Foto real» se oculta donde la foto va en
+  el campo; `elecciones.json` empieza vacío; las fotos viejas de aumento equivocado no se borran.
 
 ## Notas para retomar — A (pulido, 12 dic)
 

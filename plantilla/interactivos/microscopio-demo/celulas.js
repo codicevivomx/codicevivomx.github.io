@@ -688,7 +688,28 @@ function pintarDiatomeasR(ctx, s, vis, extra) { return pintarDiatomeasCon(ctx, s
 // ---------------------------------------------------------------- cajón: datos de cada muestra
 // muestras con foto real: la imagen se carga una vez; al llegar sube versionFotos (campo.js rehace sus baldosas)
 export let versionFotos = 0;
+// Foto de la laminilla para un campo de `fov` µm. Tres formas (todas a escala real, en µm por pixel del original):
+//   { src, um, w, h }                 una imagen entera (raíz)
+//   { niveles: [{ src, um, w, h }] }  la misma imagen en varios tamaños (diatomeas)
+//   { mosaico, um, tapiz, clave }     mosaico multirresolución (kit/mosaico.js): se bajan solo los cuadros que caen en el
+//                                     campo; `tapiz`: más allá de la orilla la foto sigue en espejo (el tejido continúa) y se
+//                                     recorta con la orilla del trozo de muestra; `clave`: su crédito en fotos/creditos.json
+//   { porFov: { 4500: …, 1800: …, 450: … } }   una foto distinta por objetivo (a 100× se usa la de 40×)
+export function fotoDe(m, fov) { const f = m?.foto; return f?.porFov ? f.porFov[fov] || f.porFov[450] || null : f || null; }
+let pMosaico = null, avisoFoto = 0;
+function llegoFoto() {                       // varios cuadros llegan casi juntos: un solo aviso por cuadro de pantalla
+  if (avisoFoto) return;
+  avisoFoto = requestAnimationFrame(() => { avisoFoto = 0; versionFotos++; document.dispatchEvent(new Event("foto-lista")); });
+}
 function cargarFoto(f) {
+  if (!f) return;
+  if (f.mosaico) {                                          // el módulo del mosaico se baja con la primera foto
+    if (f.M || f.pidiendo) return;
+    f.pidiendo = true;
+    (pMosaico ||= import("../kit/mosaico.js")).then(({ mosaico }) => { f.M = mosaico(f.mosaico, llegoFoto); })
+      .catch((err) => { f.pidiendo = false; pMosaico = null; reportar(err, "foto de la laminilla"); });
+    return;
+  }
   if (f.niveles) { cargarFoto(f.niveles[0]); return; }      // por niveles: de entrada solo el más burdo (pocos KB)
   if (f.img || !f.src) return;                              // (el campo vacío no tiene archivo)
   f.img = new Image();
@@ -700,7 +721,7 @@ function cargarFoto(f) {
 // foto por niveles (diatomeas): el más burdo que todavía da ~1 px de foto por px de pantalla; se descarga al pedirlo y,
 // mientras llega, se usa el más fino que ya esté (al llegar sube versionFotos y campo.js rehace sus baldosas)
 function nivelFoto(f, umPx) {
-  if (!f.niveles) { cargarFoto(f); return f; }               // la foto se baja al pedir la vista «Foto» (o un poco antes)
+  if (!f.niveles || f.mosaico) { cargarFoto(f); return f; }               // la foto se baja al pedir la vista «Foto» (o un poco antes)
   const N = f.niveles, ideal = N.find((n) => n.um <= umPx * 1.4) || N[N.length - 1];
   cargarFoto(ideal);
   if (ideal.img.complete && ideal.img.naturalWidth) return ideal;
@@ -712,6 +733,8 @@ export const MUESTRAS = {
     pintarR: pintarCebollaR, fondoR: "#fcf3da",
     capaDe: (c, estilo) => (estilo === "realista" ? planoDe(c) : 0),   // Realista: el tejido ondula (A1); Dibujo: plano
     capas: { 1: granosArriba, 2: capaAtrasNitida },
+    // foto en el campo (ronda 2): µm por pixel del original medido o estimado, con su evidencia en fotos/creditos.json («um»)
+    foto: { fase: 1.3, porFov: { 450: { mosaico: "fotos/mosaicos/cebolla-40x-campo", um: 0.15, tapiz: true, clave: "cebolla-40x-campo" }, 1800: { mosaico: "fotos/mosaicos/cebolla-10x", um: 0.375, tapiz: true, clave: "cebolla-10x" }, 4500: { mosaico: "fotos/mosaicos/cebolla-4x", um: 1, tapiz: true, clave: "cebolla-4x" } } },
     ve: ["Una capa delgada, como papel, con líneas finas.", "Células rectangulares tipo ladrillo, en hileras.", "Pared celular gruesa y núcleo café con nucléolo."],
   },
   mejilla: {
@@ -724,6 +747,7 @@ export const MUESTRAS = {
   hoja: {
     nombre: "Epidermis de hoja (envés)", corto: "Hoja", tincion: "Sin tinción", fondo: ["#f7f8ef", "#e6ead6"], crear: crearHoja, pintar: pintarHoja,
     pintarR: pintarHojaR, fondoR: "#f6f3e6",
+    foto: { fase: 2.1, porFov: { 450: { mosaico: "fotos/mosaicos/hoja-40x-campo", um: 0.1, tapiz: true, clave: "hoja-40x-campo" }, 1800: { mosaico: "fotos/mosaicos/hoja-4x", um: 0.6, tapiz: true, clave: "hoja-4x" }, 4500: { mosaico: "fotos/mosaicos/hoja-4x", um: 0.6, tapiz: true, clave: "hoja-4x" } } },
     capas: { 2: mesofilo },                  // debajo de la epidermis: el interior de la hoja con sus cloroplastos
     ve: ["Superficie verde pálido con una textura fina.", "Células onduladas tipo rompecabezas y estomas repartidos.",
       "Estoma: dos células oclusivas en forma de frijol, abiertas o cerradas."],
@@ -775,6 +799,7 @@ export const MUESTRAS = {
   },
   sangre: {
     nombre: "Frotis de sangre", corto: "Sangre", tincion: "Giemsa", fondo: ["#fbf6f6", "#ece2e3"], fondoR: "#f6f1f2",
+    foto: { fase: 0.4, porFov: { 180: { mosaico: "fotos/mosaicos/sangre-100x", um: 0.094, tapiz: true, clave: "sangre-100x" }, 450: { mosaico: "fotos/mosaicos/sangre-40x-campo", um: 0.19, tapiz: true, clave: "sangre-40x-campo" }, 1800: { mosaico: "fotos/mosaicos/sangre-10x", um: 0.38, tapiz: true, clave: "sangre-10x" }, 4500: { mosaico: "fotos/mosaicos/sangre-4x", um: 0.94, tapiz: true, clave: "sangre-4x" } } },
     dibujo2: true, sinComunes: true,
     ve: ["Una mancha rosada, más oscura en un extremo. Sube a 10×.", "Muchísimos puntitos rosas (glóbulos rojos) y, de vez en cuando, uno morado.",
       "Glóbulos rojos con el centro claro y glóbulos blancos con núcleo morado."],
@@ -788,7 +813,8 @@ export const MUESTRAS = {
     nombre: "Bacterias del yogur", corto: "Yogur", tincion: "Azul de metileno", fondo: ["#f7f9fc", "#e4e9f1"], fondoR: "#f5f6f8",
     dibujo2: true, sinComunes: true,
     ve: ["Una mancha azul muy pálida. Sube a 10×.", "Grumos de proteína; las bacterias todavía no se distinguen.",
-      "Puntitos y rayitas apenas visibles: las bacterias. Se ven bien a 100× con aceite."],
+      "Puntitos y rayitas apenas visibles: las bacterias. Se ven bien a 100× con una gota de aceite de inmersión.",
+      "Con el aceite: bastoncitos (bacilos), solos o en cadenita, y collares de bolitas (cocos), cada bacteria bien definida."],
     tejidosEtiqueta: "Bacterias que se ven",
     tejidos: [["Bacilo (Lactobacillus)", "Bastoncito de 2 a 7 µm, solo o en cadenitas."],
       ["Coco (Streptococcus)", "Bolita de menos de 1 µm, en cadenas como collar."]],
@@ -797,6 +823,7 @@ export const MUESTRAS = {
   // 8 dic: el nopal sale del cajón (no hay foto real de alta resolución con licencia libre); entra el maguey morado
   maguey: {
     nombre: "Epidermis de maguey morado", corto: "Maguey morado", tincion: "Sin tinción", fondo: ["#f7f0f6", "#ead9e8"], fondoR: "#f0ecef",
+    foto: { fase: 0.9, porFov: { 450: { mosaico: "fotos/mosaicos/maguey-40x", um: 0.19, tapiz: true, clave: "maguey-40x" }, 1800: { mosaico: "fotos/mosaicos/maguey-10x", um: 0.2565, tapiz: true, clave: "maguey-10x" }, 4500: { mosaico: "fotos/mosaicos/maguey-4x", um: 1.5, tapiz: true, clave: "maguey-4x" } } },
     dibujo2: true, sinComunes: true, comunes: { burbujas: 10, basura: 140 },
     ve: ["Un mosaico morado con puntitos verdes repartidos (los estomas).", "Células grandes, unas más moradas que otras, y estomas verdes entre ellas.",
       "Las dos células oclusivas verdes del estoma, con sus cloroplastos, y las 4 células anexas que lo rodean."],
@@ -935,7 +962,7 @@ function raizOtroLado(ctx, s, m, o) {
 
 // arranque ligero: la foto de una laminilla no se baja al elegirla; demo.js la adelanta al llegar a «Realista» (el
 // siguiente toque del botón es «Foto»)
-export function precargarFoto(id) { const f = MUESTRAS[id]?.foto; if (f) cargarFoto(f); }
+export function precargarFoto(id, fov) { const f = fotoDe(MUESTRAS[id], fov); if (f) cargarFoto(f); }
 const hechas = {};
 // laminillas de la fase 2: su dibujo (celulas2.js) se baja al elegirlas o al abrir el cajón; mientras llega, la muestra está
 // vacía y al llegar sube versionPlanos (campo.js rehace sus baldosas) y se avisa como con las fotos (demo.js vuelve a pintar)
@@ -1138,13 +1165,32 @@ function dibujarPlano(ctx, D, m, fov, dx, dy, plano, estilo) {
 // foto real: el centro de la foto bajo el centro del campo con el carro en 0; la foto ya es la imagen del microscopio
 // (invertida), así que no se voltea otra vez
 export function dibujarFoto(ctx, D, m, fov, dx = 0, dy = 0) {
-  const s = D / fov, f = nivelFoto(m.foto, 1 / s);
+  const s = D / fov, f = nivelFoto(fotoDe(m, fov), 1 / s);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
   ctx.fillStyle = m.fondoR;
   ctx.fillRect(0, 0, D, D);
-  if (f.img?.complete && f.img.naturalWidth) {
+  if (!f) { ctx.restore(); return 1; }
+  if (f.mosaico) {
+    const M = f.M;
+    if (M?.listo) {
+      const z = f.um * s, wp = M.w * z, hp = M.h * z, x0 = D / 2 - dx * s - wp / 2, y0 = D / 2 - dy * s - hp / 2;
+      if (f.tapiz) {
+        // el trozo de muestra tiene orilla (la misma del Dibujo): fuera de ella, solo vidrio
+        ctx.translate(D / 2, D / 2); ctx.scale(-s, -s); ctx.translate(dx, dy); ctx.rotate(m.giro || 0);
+        caminoTejido(ctx, f.fase ?? m.foto.fase ?? 1.3);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clip();
+        // las copias se enciman 1.5 px: la orilla suavizada de una foto no deja ver el fondo en la costura
+        const px = wp - 1.5, py = hp - 1.5;
+        for (let i = Math.floor(-x0 / px); i <= Math.floor((D - x0) / px); i++) for (let j = Math.floor(-y0 / py); j <= Math.floor((D - y0) / py); j++) {
+          const fx = i & 1 ? -1 : 1, fy = j & 1 ? -1 : 1;
+          M.dibujar(ctx, { z, W: D, H: D, ox: x0 + i * px + (fx < 0 ? wp : 0), oy: y0 + j * py + (fy < 0 ? hp : 0), fx, fy });
+        }
+      } else M.dibujar(ctx, { z, ox: x0, oy: y0, W: D, H: D });
+    }
+  } else if (f.img?.complete && f.img.naturalWidth) {
     const W = f.w * f.um * s, H = f.h * f.um * s;
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
     ctx.drawImage(f.img, D / 2 - dx * s - W / 2, D / 2 - dy * s - H / 2, W, H);

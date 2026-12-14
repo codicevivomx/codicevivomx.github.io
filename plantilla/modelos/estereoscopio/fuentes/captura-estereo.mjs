@@ -132,7 +132,7 @@ await foto("cel-luces-prendidas.png");
 await abrir(412, 915, true);
 await evalua("__estereo.abrirOcular()"); await w(600);
 // los cuadros por segundo se miden aparte con GPU real: medir-estereo.mjs (aquí Chrome va por software y no es medida)
-const enfocar = (m) => evalua(`(() => { const z = { hormiga: 1.35, hoja: 0.55, chia: 0.85, nopal: 3.9 }["${m}"]; __estereo.E.altura = 55.4 + z; __estereo.cambio(); return true; })()`);
+const enfocar = (m) => evalua(`(() => { const z = { hormiga: 1.35, hoja: 0.55, chia: 0.85, nopal: 3.9, abeja: 3.6, catarina: 2.6, escarabajo: 1.6, pluma: 0.3, musgo: 2.5 }["${m}"]; __estereo.E.altura = 55.4 + z; __estereo.cambio(); return true; })()`);
 const escenas = [
   ["hormiga", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 2 }, "hormiga-20x-arriba"],
   ["hormiga", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 4 }, "hormiga-40x-arriba"],
@@ -143,12 +143,30 @@ const escenas = [
   ["chia", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 4 }, "chia-40x-blanca"],
   ["nopal", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 2 }, "nopal-20x"],
   ["nopal", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 4 }, "nopal-40x"],
+  // ronda 2 (13 dic): muestras nuevas, solo de foto
+  ["abeja", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 2 }, "abeja-20x"],
+  ["abeja", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 4 }, "abeja-40x"],
+  ["catarina", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 2 }, "catarina-20x"],
+  ["catarina", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 4 }, "catarina-40x"],
+  ["escarabajo", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 2 }, "escarabajo-20x"],
+  ["escarabajo", { luz_arriba: true, luz_abajo: false, placa: "blanca", aumento: 4 }, "escarabajo-40x"],
+  ["pluma", { luz_arriba: true, luz_abajo: false, placa: "negra", aumento: 2 }, "pluma-20x"],
+  ["pluma", { luz_arriba: true, luz_abajo: false, placa: "negra", aumento: 4 }, "pluma-40x"],
+  ["musgo", { luz_arriba: true, luz_abajo: false, placa: "negra", aumento: 2 }, "musgo-20x"],
+  ["musgo", { luz_arriba: true, luz_abajo: false, placa: "negra", aumento: 4 }, "musgo-40x"],
 ];
+// cuánto del campo ocupa la muestra: 16 puntos en un anillo al 80 % del radio; cuenta los que no son la placa lisa
+const lleno = () => evalua(`(() => { const c = document.getElementById("campo"), g = c.getContext("2d"), R = Math.min(c.width, c.height) / 2 * 0.8; let n = 0;
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, d = g.getImageData(c.width / 2 + Math.cos(a) * R - 6, c.height / 2 + Math.sin(a) * R - 6, 12, 12).data; let mn = 255, mx = 0;
+    for (let k = 0; k < d.length; k += 4) { const v = (d[k] + d[k + 1] + d[k + 2]) / 3; mn = Math.min(mn, v); mx = Math.max(mx, v); } if (mx - mn > 6) n++; } return n; })()`);
 for (const [m, o, nombre] of escenas) {
   await evalua(`__estereo.ponerMuestra("${m}")`);
   await pon({ ...o, ipd: 60, dioptria: 0, ojo: "ninguno", selVis: o.aumento === 4 ? Math.PI : 0 });
-  await enfocar(m); await w(500);
+  for (let i = 0; i < 40 && !(await evalua("__estereo.fotoLista()")); i++) await w(250);   // la foto de cada muestra llega por red
+  await enfocar(m); await w(900);
   await foto(`cel-ocular-${nombre}.png`);
+  if (nombre === "hoja-20x-abajo" || nombre === "pluma-20x") { const n = await lleno(); anota(`${m} a 20×: la foto llena el campo (antes la hoja era un rectangulito)`, n >= 14, { puntosConTextura: n, de: 16 }); }
+  if (/^(abeja|catarina|escarabajo|pluma|musgo)-20x$/.test(nombre)) anota(`muestra nueva: ${m} carga su foto real`, await evalua("__estereo.fotoLista()"));
 }
 // brillo medio del campo: con la muestra opaca y solo luz de abajo, el centro se ve oscuro (silueta)
 const brillo = () => evalua(`(() => { const c = document.getElementById("campo"), g = c.getContext("2d"); const d = g.getImageData(c.width/2 - 20, c.height/2 - 20, 40, 40).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i+1] + d[i+2]; return s / (d.length / 4) / 3; })()`);
@@ -427,7 +445,7 @@ anota("resumen con errores del archivo de datos", (await evalua("document.getEle
 await abrir(412, 915, true);
 await evalua("__estereo.abrirOcular()"); await evalua("__estereo.abrirCajon(true)"); await w(400);
 await foto("cel-cajon.png");
-anota("cajón con 4 muestras", (await evalua("document.querySelectorAll('#cajon-lista button').length")) === 4);
+anota("cajón con 9 muestras", (await evalua("document.querySelectorAll('#cajon-lista button').length")) === 9);
 await evalua("__estereo.abrirCajon(false)"); await evalua("__estereo.ponerMuestra('chia')"); await evalua("__estereo.abrirFoto(true)"); await w(1500);
 anota("foto real de la chía cargada", await evalua("document.getElementById('foto-img').complete && document.getElementById('foto-img').naturalWidth > 0"));
 await foto("cel-foto-real.png");

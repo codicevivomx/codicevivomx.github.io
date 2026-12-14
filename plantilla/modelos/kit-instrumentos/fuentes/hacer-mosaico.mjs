@@ -26,8 +26,8 @@ mkdirSync(destino, { recursive: true });
 const filtros = [];
 if (op.girar) filtros.push(`rotate=${op.girar}*PI/180:ow=rotw(${op.girar}*PI/180):oh=roth(${op.girar}*PI/180):c=black`);
 if (op.recorte) filtros.push(`crop=${op.recorte}`);
-const alfa = op.alfa === "negro";
-if (alfa) filtros.push("format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='clip((max(max(r(X,Y),g(X,Y)),b(X,Y))-12)*10,0,255)'");
+const alfa = op.alfa === "negro" || op.alfa === "si";      // "si": la foto ya trae transparencia (quitar-fondo.mjs)
+if (op.alfa === "negro") filtros.push("format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='clip((max(max(r(X,Y),g(X,Y)),b(X,Y))-12)*10,0,255)'");
 const base = join(destino, "_base.png");
 ff(["-i", origen, ...(filtros.length ? ["-vf", filtros.join(",")] : []), "-frames:v", "1", base]);
 const [W, H] = medir(base);

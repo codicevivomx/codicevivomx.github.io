@@ -12,14 +12,14 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, usarGrano, juntar } from "../kit/npr.js";
-import { sonar, alternarSonido, sonidoActivo, vibrar, luzLED, declararSonidos, sonarObjeto } from "../kit/sonido.js";
+import { sonar, alternarSonido, sonidoActivo, vibrar, luzLED, declararSonidos, sonarObjeto, roceMovido } from "../kit/sonido.js";
 // 12 dic (regla de Gato): cada mando tiene su propio sonido, sin reciclar (kit/sonidos/catalogo.json; lo vigila
 // revisar-sonidos.mjs). `respaldo`: el sintetizado que suena mientras el archivo baja o si falta.
 declararSonidos("estereoscopio", {
-  enfoque: { archivo: "cremallera", gan: 0.45, cada: 45, respaldo: "trinquete" },
+  enfoque: { archivo: "cremallera", gan: 0.45, continuo: true, tono: 650 },
   selector: { archivo: "selector-aumentos", gan: 0.8, cada: 150, varia: 0, respaldo: "revolver" },
-  tubos: { archivo: "tubos", gan: 0.4, cada: 80, respaldo: "trinquete" },
-  dioptrias: { archivo: "anillo-dioptrias", gan: 0.35, cada: 80, respaldo: "trinquete" },
+  tubos: { archivo: "tubos", gan: 0.4, continuo: true, tono: 900 },
+  dioptrias: { archivo: "anillo-dioptrias", gan: 0.32, continuo: true, tono: 2000 },
   interruptor: { archivo: "boton-luz", gan: 0.8, cada: 90, varia: 0, respaldo: "interruptor" },
   placa: { archivo: "placa", gan: 0.6, cada: 200, varia: 0, respaldo: "vidrio" },
   pinzas: { archivo: "pinza-platina", gan: 0.6, cada: 120, respaldo: "pinza" },
@@ -36,7 +36,7 @@ import { ordenarToques, pxPorMetro, aPantalla, MIN_PX } from "../kit/toques.js";
 import { crearCalidad, limitarTexturas, detalleLejano, contornosChicos } from "../kit/calidad.js";
 import { crearSenal } from "../kit/senal.js";
 import { MUESTRAS, pintarCapa } from "./muestras.js";
-import { FOTOS, cargarFoto, fotoLista, limiteFoto, lupaMaxima, pintarFoto } from "./foto-campo.js";
+import { FOTOS, cargarFoto, fotoLista, limiteFoto, lupaMaxima, pintarFoto, miniatura } from "./foto-campo.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { contexto2d, lienzoBlando, prenderSeguro, seguro, soltar, vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 instalarAvisos("estereoscopio");
@@ -217,10 +217,13 @@ const TAM3D = { hormiga: 10, hoja: 26, chia: 18, nopal: 20 };   // mm del dibujo
 function ponerMuestra3d() {
   if (!muestra3d) return;
   const c = document.createElement("canvas"); c.width = c.height = 256;
-  const g = c.getContext("2d"), t = TAM3D[E.muestra];
+  const mini = MUESTRAS[E.muestra].deFoto ? miniatura(E.muestra) : null;
+  const g = c.getContext("2d"), t = TAM3D[E.muestra] || (mini ? Math.max(mini.ancho, mini.alto) : MUESTRAS[E.muestra].limite * 2);
   g.setTransform(256 / t, 0, 0, 256 / t, 128, 128);
   if (E.muestra === "hoja") { g.beginPath(); g.arc(0, 0, t / 2, 0, Math.PI * 2); g.clip(); }
-  for (let k = 0; k < MUESTRAS[E.muestra].capas.length; k++) pintarCapa(g, E.muestra, "refleja", k);
+  if (mini) g.drawImage(mini.img, -mini.ancho / 2, -mini.alto / 2, mini.ancho, mini.alto);   // muestras nuevas: su propia foto, a escala
+  else for (let k = 0; k < MUESTRAS[E.muestra].capas.length; k++) pintarCapa(g, E.muestra, "refleja", k);
+  if (MUESTRAS[E.muestra].deFoto && !mini) cargarFoto(E.muestra, () => { if (miniatura(E.muestra)) ponerMuestra3d(); });
   muestra3d.material.map?.dispose();
   muestra3d.material.map = new THREE.CanvasTexture(c);
   muestra3d.material.map.colorSpace = THREE.SRGBColorSpace;
@@ -270,12 +273,13 @@ function moverAltura(d) {
   const a = limitar(E.altura + d, 30, 80);
   if (a === E.altura) return;
   const k = Math.floor(a / MM_VUELTA * 24);          // un diente del trinquete cada 1/24 de vuelta
-  if (k !== ultimoDiente) { ultimoDiente = k; sonarObjeto("estereoscopio/enfoque", 0.4); vibrar(4); }
+  if (k !== ultimoDiente) { ultimoDiente = k; vibrar(4); }
+  roceMovido("estereoscopio/enfoque", a - E.altura, 25);   // de corrido, según la velocidad del dedo (rápido: 25 mm/s)
   E.altura = a; GUIAME?.G.activa && (GUIAME.G.usado.enfoque = true); cambio();
 }
-// los tubos suenan cada 2 mm de separación y el anillo de dioptrías cada media dioptría (cada uno con su sonido)
-function moverIpd(d) { const a = E.ipd; E.ipd = limitar(E.ipd + d, 55, 75); if (Math.floor(a / 2) !== Math.floor(E.ipd / 2)) sonarObjeto("estereoscopio/tubos", 0.5); cambio(); }
-function moverDioptria(d) { const a = E.dioptria; E.dioptria = limitar(E.dioptria + d, -5, 5); if (Math.floor(a * 2) !== Math.floor(E.dioptria * 2)) sonarObjeto("estereoscopio/dioptrias", 0.5); cambio(); }
+// los tubos y el anillo de dioptrías suenan de corrido mientras se mueven (cada uno con su roce)
+function moverIpd(d) { const a = E.ipd; E.ipd = limitar(E.ipd + d, 55, 75); roceMovido("estereoscopio/tubos", E.ipd - a, 30); cambio(); }
+function moverDioptria(d) { const a = E.dioptria; E.dioptria = limitar(E.dioptria + d, -5, 5); roceMovido("estereoscopio/dioptrias", E.dioptria - a, 8); cambio(); }
 let selAnim = null;
 function cambiarAumento(a = E.aumento === 2 ? 4 : 2) {
   if (a === E.aumento) return;
@@ -393,7 +397,7 @@ function pintarOjo(c, m, esc, borroso, s) {
   const g = c.getContext("2d"), D = c.width;
   if (fotoLista(E.muestra)) {                                       // la foto real, con el desenfoque y la luz del momento
     const top = m.capas[m.capas.length - 1], abajo = E.luz_abajo && E.placa === "cristal";
-    const base = { D, esc, sx: E.sx, sy: E.sy, blur: (dz) => borroso(top + dz) };
+    const base = { D, esc, sx: E.sx, sy: E.sy, blur: (dz) => borroso(top + dz), foco: s.foco_mm, borrosoZ: borroso };
     if (E.luz_arriba) pintarFoto(g, E.muestra, { ...base, luz: "arriba", fondo: FONDO[E.placa] });
     else if (abajo) pintarFoto(g, E.muestra, { ...base, luz: m.opaca ? "silueta" : "trasluz", fondo: "#fff4dc" });
     else pintarFoto(g, E.muestra, { ...base, luz: "arriba", fondo: FONDO[E.placa], brillo: 0.1 });
