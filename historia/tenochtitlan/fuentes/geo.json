@@ -1,0 +1,892 @@
+{
+ "nota": "Generado por fuentes/geo.mjs. Metros desde el centro del Templo Mayor (19.4351 N, 99.1313 O), X este, Y norte. Calles y lugares de OpenStreetMap (© colaboradores de OSM, ODbL).",
+ "puntos": {
+  "isla_saa_chimalpopoca": {
+   "p": [
+    -258.3,
+    -1416.4
+   ],
+   "separacion_m": 3.2,
+   "calles": [
+    "Calzada San Antonio Abad",
+    "Calle Chimalpopoca"
+   ]
+  },
+  "isla_saa_boturini": {
+   "p": [
+    -297.7,
+    -1908.7
+   ],
+   "separacion_m": 0,
+   "calles": [
+    "Calzada San Antonio Abad",
+    "Calle Lorenzo Boturini"
+   ]
+  },
+  "isla_boturini_congreso": {
+   "p": [
+    1044.9,
+    -2020.8
+   ],
+   "separacion_m": 0,
+   "calles": [
+    "Calle Lorenzo Boturini",
+    "Avenida Congreso de la Unión"
+   ]
+  },
+  "isla_congreso_negrete": {
+   "p": [
+    1300.8,
+    -222
+   ],
+   "separacion_m": 0,
+   "calles": [
+    "Avenida Congreso de la Unión",
+    "Calle Miguel Negrete"
+   ]
+  },
+  "isla_alarcon_cintura": {
+   "p": [
+    1059.1,
+    -84.8
+   ],
+   "separacion_m": 0,
+   "calles": [
+    "Calle Alarcón",
+    "Avenida Ferrocarril de Cintura"
+   ]
+  },
+  "isla_cintura_trabajo": {
+   "p": [
+    1052.3,
+    657.1
+   ],
+   "separacion_m": 0,
+   "calles": [
+    "Avenida Ferrocarril de Cintura",
+    "Avenida Del Trabajo"
+   ]
+  },
+  "isla_trabajo_granaditas": {
+   "p": [
+    862.3,
+    836.4
+   ],
+   "separacion_m": 0,
+   "calles": [
+    "Avenida Del Trabajo",
+    "Avenida Héroe de Granaditas"
+   ]
+  },
+  "isla_rivero_penon": {
+   "p": [
+    396.1,
+    1427.7
+   ],
+   "separacion_m": 102.3,
+   "calles": [
+    "Calle Rivero",
+    "Calle Peñón"
+   ]
+  },
+  "isla_canalnorte_fchidalgo": {
+   "p": [
+    360.1,
+    1945.1
+   ],
+   "separacion_m": 0,
+   "calles": [
+    "Avenida Canal del Norte",
+    "Avenida Ferrocarril Hidalgo"
+   ],
+   "nota": "la fuente dice «Eje 1 Norte con F. C. Hidalgo»; el Eje 1 Norte no cruza F. C. Hidalgo, se usó el Eje 2 Norte (Canal del Norte)"
+  },
+  "isla_acero_mitad": {
+   "p": [
+    322.2,
+    2054
+   ],
+   "nota": "mitad de la calle Acero (la fuente: «la mitad de la Cda. Acero»)"
+  },
+  "isla_ronda_cardenas": {
+   "p": [
+    -687.7,
+    2381.7
+   ],
+   "separacion_m": 0,
+   "calles": [
+    "Calzada de la Ronda",
+    "Avenida Lázaro Cárdenas"
+   ]
+  },
+  "isla_lerdo_mgonzalez": {
+   "p": [
+    -950.4,
+    2228.8
+   ],
+   "separacion_m": 0,
+   "calles": [
+    "Calle Lerdo",
+    "Avenida Manuel González"
+   ]
+  },
+  "isla_lerdo_mosqueta": {
+   "p": [
+    -1180,
+    1043.1
+   ],
+   "separacion_m": 0,
+   "calles": [
+    "Calle Lerdo",
+    "Avenida Mosqueta"
+   ]
+  },
+  "isla_reforma_violeta": {
+   "p": [
+    -1316.6,
+    509.4
+   ],
+   "separacion_m": 1.8,
+   "calles": [
+    "Avenida Paseo de la Reforma Norte",
+    "Glorieta Violeta"
+   ],
+   "nota": "cruce de Reforma y Violeta: la Glorieta Violeta"
+  },
+  "isla_hidalgo_drmora": {
+   "p": [
+    -1529.2,
+    225.5
+   ],
+   "separacion_m": 0,
+   "calles": [
+    "Avenida Hidalgo",
+    "Calle Doctor Mora"
+   ]
+  },
+  "isla_balderas_colon": {
+   "p": [
+    -1664.2,
+    53
+   ],
+   "separacion_m": 79.1,
+   "calles": [
+    "Avenida Balderas",
+    "Calle Cristóbal Colón"
+   ]
+  },
+  "isla_reforma_iturbide": {
+   "p": [
+    -1856.4,
+    40.8
+   ],
+   "separacion_m": 29.2,
+   "calles": [
+    "Avenida Paseo de la Reforma",
+    "Calle Iturbide"
+   ]
+  },
+  "isla_iturbide_morelos": {
+   "p": [
+    -1897.2,
+    -298.1
+   ],
+   "separacion_m": 0,
+   "calles": [
+    "Calle Iturbide",
+    "Avenida Morelos"
+   ]
+  },
+  "isla_enrico_morelos": {
+   "p": [
+    -1938.6,
+    -291.7
+   ],
+   "separacion_m": 0,
+   "calles": [
+    "Calle Enrico Martínez",
+    "Avenida Morelos"
+   ]
+  },
+  "isla_enrico_tolsa": {
+   "p": [
+    -2046,
+    -850.6
+   ],
+   "separacion_m": 0,
+   "calles": [
+    "Calle Enrico Martínez",
+    "Calle Tolsá"
+   ]
+  },
+  "isla_tolsa_arcos": {
+   "p": [
+    -1842,
+    -871
+   ],
+   "separacion_m": 0,
+   "calles": [
+    "Calle Tolsá",
+    "Avenida Arcos de Belén"
+   ]
+  },
+  "isla_arcos_rioloza": {
+   "p": [
+    -1855.6,
+    -970.7
+   ],
+   "separacion_m": 166.5,
+   "calles": [
+    "Avenida Arcos de Belén",
+    "Avenida Doctor Río de la Loza"
+   ]
+  },
+  "isla_lavista_andrade": {
+   "p": [
+    -1442.6,
+    -1258.7
+   ],
+   "separacion_m": 0,
+   "calles": [
+    "Calle Doctor Lavista",
+    "Calle Doctor Agustín Andrade"
+   ]
+  },
+  "recinto_no": {
+   "p": [
+    -239.6,
+    191.5
+   ]
+  },
+  "recinto_ne": {
+   "p": [
+    191.6,
+    130.6
+   ]
+  },
+  "recinto_se": {
+   "p": [
+    147.2,
+    -201.4
+   ]
+  },
+  "recinto_so": {
+   "p": [
+    -285.3,
+    -201.1
+   ]
+  },
+  "lugar_basilica": {
+   "p": [
+    1411.4,
+    5506.1
+   ],
+   "nota": "way «Basílica de Santa María de Guadalupe»"
+  },
+  "lugar_cerro_tepeyac": {
+   "p": [
+    1637.2,
+    5743
+   ],
+   "nota": "node peak «Cerro Tepeyac»"
+  },
+  "lugar_popotla": {
+   "p": [
+    -4641.7,
+    1968.2
+   ],
+   "nota": "estación Popotla, Calzada México-Tacuba (Nominatim)"
+  },
+  "lugar_cerro_chapultepec": {
+   "p": [
+    -5268.6,
+    -1670.4
+   ],
+   "nota": "node peak «Cerro de Chapultepec»"
+  },
+  "lugar_atzacoalco": {
+   "p": [
+    3806.8,
+    7257.3
+   ],
+   "nota": "way «Iglesia Santiago Atzacoalco»"
+  },
+  "lugar_penon_banos": {
+   "p": [
+    5099.5,
+    658.6
+   ],
+   "nota": "node peak «Peñón de los baños»"
+  },
+  "lugar_iztapalapa": {
+   "p": [
+    3981.1,
+    -8317.8
+   ],
+   "nota": "Barrio San Pablo, Iztapalapa (Nominatim, memorial a Cuitláhuac)"
+  },
+  "lugar_mexicaltzingo": {
+   "p": [
+    1205.6,
+    -8637.7
+   ],
+   "nota": "quarter «Mexicaltzingo», Iztapalapa (Nominatim)"
+  },
+  "lugar_guatemala_16": {
+   "p": [
+    -202.7,
+    4.4
+   ],
+   "nota": "node con dirección Calle República de Guatemala 16"
+  },
+  "lugar_guatemala_24": {
+   "p": [
+    -131.3,
+    0
+   ],
+   "nota": "entre los nodos de Guatemala 22 (19.43511, -99.13260) y 26 (19.43510, -99.13250)"
+  },
+  "lugar_san_antonio_abad_iglesia": {
+   "p": [
+    -200.6,
+    -1465.6
+   ],
+   "nota": "way «Iglesia de San Antonio Abad»"
+  },
+  "lugar_boturini_258": {
+   "p": [
+    71.4,
+    -1787.8
+   ],
+   "nota": "Calle Lorenzo Boturini 258 (Nominatim: Cinemex Portal Centro, antiguo predio de la Cooperativa Pascual)"
+  },
+  "lugar_tlatelolco_zona": {
+   "p": [
+    -648.3,
+    1799
+   ],
+   "nota": "way 146024228 «Zona Arqueológica de Tlatelolco» (centro)"
+  },
+  "lugar_plaza_tres_culturas": {
+   "p": [
+    -521.7,
+    1840.6
+   ],
+   "nota": "way 146024221 «Plaza de las Tres Culturas» (centro)"
+  }
+ },
+ "contornos": {
+  "palacio_nacional": [
+   [
+    73.5,
+    -192
+   ],
+   [
+    72.7,
+    -198.6
+   ],
+   [
+    65.8,
+    -197.8
+   ],
+   [
+    65,
+    -204.5
+   ],
+   [
+    58.8,
+    -203.7
+   ],
+   [
+    44.4,
+    -202.1
+   ],
+   [
+    43.7,
+    -208
+   ],
+   [
+    35.5,
+    -207
+   ],
+   [
+    35.6,
+    -206
+   ],
+   [
+    21,
+    -204.4
+   ],
+   [
+    19.5,
+    -217.8
+   ],
+   [
+    20.1,
+    -217.9
+   ],
+   [
+    13.3,
+    -276.2
+   ],
+   [
+    18,
+    -280.3
+   ],
+   [
+    20.2,
+    -284.5
+   ],
+   [
+    20.8,
+    -288.8
+   ],
+   [
+    20.5,
+    -291.4
+   ],
+   [
+    20.2,
+    -294
+   ],
+   [
+    17.9,
+    -298.5
+   ],
+   [
+    14.2,
+    -302.2
+   ],
+   [
+    10.1,
+    -304.3
+   ],
+   [
+    8.8,
+    -315.3
+   ],
+   [
+    3.7,
+    -359.3
+   ],
+   [
+    45.1,
+    -364
+   ],
+   [
+    72.1,
+    -367.1
+   ],
+   [
+    81.3,
+    -286.4
+   ],
+   [
+    87.4,
+    -287.1
+   ],
+   [
+    88.4,
+    -278.3
+   ],
+   [
+    126.5,
+    -283.2
+   ],
+   [
+    114.2,
+    -391.9
+   ],
+   [
+    74.9,
+    -387.6
+   ],
+   [
+    -81.2,
+    -370.5
+   ],
+   [
+    -82.6,
+    -370.4
+   ],
+   [
+    -82.8,
+    -373.1
+   ],
+   [
+    -88.6,
+    -372.9
+   ],
+   [
+    -87.5,
+    -367.7
+   ],
+   [
+    -84.5,
+    -367.9
+   ],
+   [
+    -81.9,
+    -343.5
+   ],
+   [
+    -75.1,
+    -281
+   ],
+   [
+    -66.2,
+    -198.6
+   ],
+   [
+    -64,
+    -177.9
+   ],
+   [
+    -66.7,
+    -177.7
+   ],
+   [
+    -66.3,
+    -172.4
+   ],
+   [
+    -61.2,
+    -173.2
+   ],
+   [
+    -61.5,
+    -176
+   ],
+   [
+    29.8,
+    -186.8
+   ],
+   [
+    51.3,
+    -189.3
+   ],
+   [
+    73.5,
+    -192
+   ]
+  ],
+  "suprema_corte": [
+   [
+    -84.7,
+    -394.1
+   ],
+   [
+    -94.3,
+    -471.6
+   ],
+   [
+    1,
+    -483.2
+   ],
+   [
+    10.6,
+    -405.7
+   ],
+   [
+    -84.7,
+    -394.1
+   ]
+  ],
+  "monte_de_piedad": [
+   [
+    -288.9,
+    -57.9
+   ],
+   [
+    -296.7,
+    -114.2
+   ],
+   [
+    -391.2,
+    -101.2
+   ],
+   [
+    -385.7,
+    -62.1
+   ],
+   [
+    -369.1,
+    -64.3
+   ],
+   [
+    -367.1,
+    -50.2
+   ],
+   [
+    -366.7,
+    -47.2
+   ],
+   [
+    -336.4,
+    -51.4
+   ],
+   [
+    -288.9,
+    -57.9
+   ]
+  ],
+  "zona_tlatelolco": [
+   [
+    -711.2,
+    1880.8
+   ],
+   [
+    -713.3,
+    1868.5
+   ],
+   [
+    -717.1,
+    1869
+   ],
+   [
+    -717.5,
+    1863.6
+   ],
+   [
+    -707.9,
+    1862.5
+   ],
+   [
+    -722.3,
+    1812.3
+   ],
+   [
+    -723,
+    1748.1
+   ],
+   [
+    -724.3,
+    1722.1
+   ],
+   [
+    -724.4,
+    1720.1
+   ],
+   [
+    -622.9,
+    1695.8
+   ],
+   [
+    -622.6,
+    1697.4
+   ],
+   [
+    -619.5,
+    1710.1
+   ],
+   [
+    -619.1,
+    1711.9
+   ],
+   [
+    -616.8,
+    1721.7
+   ],
+   [
+    -619.3,
+    1722.2
+   ],
+   [
+    -617.2,
+    1732.3
+   ],
+   [
+    -611,
+    1760.5
+   ],
+   [
+    -621.4,
+    1762.7
+   ],
+   [
+    -623.6,
+    1763.2
+   ],
+   [
+    -618.7,
+    1786.4
+   ],
+   [
+    -616.2,
+    1798.1
+   ],
+   [
+    -613.9,
+    1809
+   ],
+   [
+    -613.6,
+    1810.5
+   ],
+   [
+    -598,
+    1807.1
+   ],
+   [
+    -596.5,
+    1806.8
+   ],
+   [
+    -584.5,
+    1804.2
+   ],
+   [
+    -568.7,
+    1800.7
+   ],
+   [
+    -567.5,
+    1800.5
+   ],
+   [
+    -567.1,
+    1800.4
+   ],
+   [
+    -550.8,
+    1865.4
+   ],
+   [
+    -696.1,
+    1896.3
+   ],
+   [
+    -697.4,
+    1892.9
+   ],
+   [
+    -716.5,
+    1897.7
+   ],
+   [
+    -719.4,
+    1882.3
+   ],
+   [
+    -711.2,
+    1880.8
+   ]
+  ]
+ },
+ "lineas": {
+  "tezontlalli": [
+   [
+    54.3,
+    900.2
+   ],
+   [
+    862.3,
+    836.4
+   ]
+  ],
+  "san_antonio_abad": [
+   [
+    -138.2,
+    -1270.3
+   ],
+   [
+    -48.6,
+    -1274
+   ],
+   [
+    -149.2,
+    -1276.9
+   ],
+   [
+    -74.4,
+    -1277.2
+   ],
+   [
+    -152.1,
+    -1281.9
+   ],
+   [
+    -238.1,
+    -1379.9
+   ],
+   [
+    -264.5,
+    -1402.1
+   ]
+  ],
+  "tlalpan_sur": [
+   [
+    -555.1,
+    -3495.3
+   ],
+   [
+    -534.1,
+    -3496.7
+   ],
+   [
+    -558.9,
+    -3521.2
+   ],
+   [
+    -537.7,
+    -3522.5
+   ],
+   [
+    -559.7,
+    -3527.1
+   ],
+   [
+    -549.2,
+    -3607.1
+   ],
+   [
+    -574.6,
+    -3622.1
+   ],
+   [
+    -554.4,
+    -3642.7
+   ],
+   [
+    -584.5,
+    -3685.5
+   ],
+   [
+    -562.7,
+    -3698.8
+   ],
+   [
+    -567,
+    -3727.5
+   ],
+   [
+    -592.1,
+    -3733.5
+   ],
+   [
+    -568.7,
+    -3739.2
+   ],
+   [
+    -595.6,
+    -3755.2
+   ],
+   [
+    -571.5,
+    -3758.5
+   ],
+   [
+    -601.6,
+    -3793.6
+   ],
+   [
+    -617.4,
+    -3893.3
+   ],
+   [
+    -605.9,
+    -3994.1
+   ]
+  ]
+ }
+}

@@ -648,3 +648,19 @@ Decisiones (revisar con Gato):
   Sigue en una carta por grado. Capturas y PDF regenerados.
 - Solo cambiaron números fijos en las pruebas (clase, mapa, alineación, dgest, captura). Catálogo: 35 204 bytes.
 - Semáforo tomado 22:45 y vaciado al terminar. En verde: clase, mapa, alineacion, dgest, captura, piloto, muestrario.
+
+## Historia · Tenochtitlan en noviembre de 1519, fase 1 (14 dic, rama `historia/tenochtitlan`)
+
+### Parte 1 · Datos
+- `historia/tenochtitlan/datos.json` (única fuente de verdad, 32 elementos) lo arma `fuentes/construir-datos.mjs`
+  desde las fuentes y `fuentes/geo.json`; `fuentes/geo.mjs` ubica con OpenStreetMap (Overpass del espejo de mail.ru:
+  overpass-api.de bloqueó la IP) lo que las fuentes describen con calles de hoy. `fuentes/tabla.mjs` escribe
+  `docs/historia/tenochtitlan-fuentes.md` (tabla con fuente y certeza, comprobaciones y 17 dudas abiertas).
+- Fuentes abiertas y leídas (texto extraído con pdftotext): López Luján (Proyecto Templo Mayor), Barrera 2018 y 2024
+  (Arqueología Mexicana), Barrera 2025 (Km Cero), Šprajc 2000, Gurría Lacroix 1978 (UNAM), Carballal y Flores 1997,
+  Jiménez Martínez 2020 (revisado por pares), Rojas Rabiela 1992, fichas de INAH Lugares y boletín 267 del INAH.
+- **Decisiones sin Gato:** Templo Mayor con 78 × 83.6 × 45 m (López Luján) y no 84 × 77 (Barrera 2018); giro de
+  −5.6° (Šprajc, etapas tardías); isla con los límites de Jiménez Martínez 2020 (9.17 km², la fuente 9.448);
+  altura de 1 m sobre el lago para todo lo construido (sin fuente, marcado en cada elemento); «sin_fuente» se usa
+  cuando falta la forma o el lugar; si solo falta un número, va en «medidas_sin_fuente» y el elemento no va en gris;
+  tipo nuevo «orilla» para la tierra firme (no estaba en la lista).
