@@ -94,3 +94,10 @@ Si una regla estorba, no se salta: se anota la duda en el archivo de carril y Ga
     - el lanzador `plantilla/modelos/kit-instrumentos/fuentes/turno.mjs` lo hace solo: espera el semáforo, lo toma,
       corre el comando y lo vacía al terminar (`--medida` escribe «A · medición pendiente» y cede si aparece otra
       suite; `CARRIL=B` o `C` para los otros carriles).
+
+14. **Gestos como en la vida real** (regla de Gato, 14 dic, los tres carriles). Antes de diseñar o corregir cualquier
+    interacción se describe cómo lo hace una persona real con sus manos: qué mano y qué dedos, en qué dirección, a qué
+    velocidad, con cuánta fuerza, qué mira mientras lo hace y qué pasa si lo hace mal. Ese gesto se copia al 100 %.
+    - Las correcciones de errores también son gestos reales: nada se deshace con un toque (si se pasó de agua, se
+      vacía como en la vida real, no con un botón).
+    - Los gestos no dependen del ángulo de cámara: el mismo movimiento de la mano hace lo mismo desde cualquier vista.
