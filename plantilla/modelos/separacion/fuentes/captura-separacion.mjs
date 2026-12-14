@@ -2,7 +2,7 @@
 // como captura-mechero.mjs: celular vertical (412 × 915, táctil) y compu (1280 × 720); Guíame a 360/390/412 con DPR 3.
 //     node plantilla/modelos/separacion/fuentes/captura-separacion.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\separacion-capturas)
-// env: PUERTO (8023, carril C) · CALIDAD=ligera|media|alta · SOLO=grupo[,grupo]: arranque | errores | guia | conocer | prueba | extras
+// env: PUERTO (8023, carril C) · CALIDAD=ligera|media|alta · SOLO=grupo[,grupo]: arranque | errores | guia | conocer | prueba | manos | extras
 //      ANCHO=360|390|412 (un solo ancho del Guíame) · FOTOS=1 (una captura por paso) · DESDE=tela (depurar: Guíame desde la evaporación)
 // Los gestos son los reales (kit/gestos.js, 12 dic): llevar e inclinar, apretar, raspar, girar en círculo y pellizcar con dos
 // dedos (dedos-separacion.mjs). El uso de cada gesto por separado, con video: captura-gestos.mjs.
@@ -148,8 +148,11 @@ async function echar(c) {
 }
 // la piseta: a la probeta y apretada hasta 50 mL (cerca de la marca el modo fino la frena)
 async function llenar() {
-  const pos = await D.llevar("piseta", "piseta"); if (!pos) { await D.sube(); return false; }
-  await D.dosificar("piseta", pos, { u: 0.95, hasta: async () => (await E("agua_probeta")) >= 49.8, max: 60000, cada: 25 });
+  let pos = await D.llevar("piseta", "piseta"); if (!pos) { await D.sube(); return false; }
+  // como dice el Guíame: fuerte hasta cerca de la raya y luego apenas (15 dic: con la mano holograma los cuadros de swiftshader
+  // duran más y apretando al 95 % hasta 49.8 se pasaba de 50.5)
+  ({ pos } = await D.dosificar("piseta", pos, { u: 0.95, hasta: async () => (await E("agua_probeta")) >= 45, max: 60000, cada: 25 }));
+  await D.dosificar("piseta", pos, { u: 0.4, hasta: async () => (await E("agua_probeta")) >= 49.8, max: 60000, cada: 25 });
   await D.sube(500); return true;
 }
 // 14 dic (lista de realismo): el papel de pesar se lleva al vaso y se ladea; el papel filtro se dobla deslizando y se abre en
@@ -554,6 +557,29 @@ if (va("prueba")) {
 }
 
 // ---------------------------------------------------------------- compu: mouse y «Controles alternativos»
+// ---------------------------------------------------------------- la mano holograma en la piseta (15 dic, interactivos/manos/)
+if (va("manos")) {
+  await cel(); await evalua("document.getElementById('aviso-cerrar')?.click()");
+  const H = () => S("mano()");
+  await reinicia({});
+  anota("mano: se carga después del arranque", await hastaQue(async () => (await H()).lista, 8000), await H());
+  let pos = await D.llevar("piseta", "piseta");
+  pos = await D.inclinar("piseta", pos, 0.2); await w(500); const poco = await H();
+  anota("mano: al apretar la piseta aparece en pose de apretar", poco.visible && poco.pose === "apretar", poco);
+  pos = await D.inclinar("piseta", pos, 0.95); await w(500); const mucho = await H();
+  anota("mano: se cierra más mientras más fuerte se aprieta y brilla con el agua saliendo", mucho.peso > poco.peso + 0.2 && mucho.meta > poco.meta, { poco: [poco.peso, poco.meta], mucho: [mucho.peso, mucho.meta], agua: await E("agua_probeta") });
+  await foto("mano-piseta.png");
+  await D.sube(150); const suelta = await H();
+  anota("mano: al soltar la piseta se deshace en chispas", suelta.chispas && suelta.fase !== "activa", suelta);
+  // Guíame: en el paso del agua la mano aprieta la piseta sola una vez
+  await evalua("__separacion.abrirGuia(true)"); await w(1200);
+  await evalua(`__separacion.irPaso(${ACCIONES.findIndex(([d]) => d === "agua")})`);
+  await reinicia({ jinete_10: 1, sal_inicial_g: 10, arena_inicial_g: 10 });
+  anota("Guíame: antes de echar el agua, la mano aprieta la piseta sola una vez", await hastaQue(async () => (await S("guia()")).id === "agua" && (await H()).demo, 5000), { guia: await S("guia()"), mano: await H() });
+  await w(1500); await foto("mano-demo-piseta.png");
+  await evalua("__separacion.abrirGuia(false)");
+}
+
 if (va("extras")) {
   await abrir(1280, 720, false);
   await reinicia({});

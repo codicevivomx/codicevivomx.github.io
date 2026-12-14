@@ -45,3 +45,7 @@
 .escena:has(#pasos:not([hidden])) .preparar-lista { position: absolute; left: 0; bottom: calc(100% + 6px); margin: 0; }
 .escena:has(#pasos:not([hidden])) .m-alternativos[open] .mandos { top: auto; bottom: calc(100% + 6px); max-height: 52vh; overflow: auto; }
 .escena:has(#pasos:not([hidden])):has(#ficha:not([hidden])) :is(.preparar, .m-alternativos) { display: none; }   /* no encima de la ficha */
+/* «Calidad» (15 dic): el interruptor de las manos holograma */
+.m-calidad { display: flex; flex-direction: column; gap: 4px; padding: 4px; font: 12px/1.3 var(--ui); }
+.m-calidad label { display: flex; align-items: center; gap: 8px; min-height: 40px; font: 600 14px var(--ui); cursor: pointer; }
+.m-calidad input { width: 20px; height: 20px; accent-color: var(--anil); }

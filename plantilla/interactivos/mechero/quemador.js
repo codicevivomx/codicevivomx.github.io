@@ -46,7 +46,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   const Q = { ...INICIAL };
   const marcas = {};                                    // bandera → segundos que le quedan
   const P = partes;
-  let vidaCerillo = 0, tFlama = 0, tFrio = 1e9, tSopla = 0, tEncendido = -1, anim = null, animLlave = null, animAire = null, avisoGas = false;
+  let vidaCerillo = 0, tFlama = 0, tFrio = 1e9, tSopla = 0, tEncendido = -1, anim = null, caida = null, animLlave = null, animAire = null, avisoGas = false;
   const flamaAzul = [P.mechero_flama_azul, P.mechero_flama_cono], flamaAmarilla = P.mechero_flama_amarilla;
   const yAzul = P.mechero_flama_azul.position.y, yCono = P.mechero_flama_cono.position.y, yAmarilla = flamaAmarilla.position.y;
 
@@ -106,7 +106,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   }
   function cabezaMundo(v = new THREE.Vector3()) { cerillo.updateMatrixWorld(true); return v.copy(cabeza).applyMatrix4(cerillo.matrixWorld); }
   function guardarCerillo() {
-    reposo.padre.attach(cerillo);
+    caida = null; reposo.padre.attach(cerillo);
     cerillo.position.copy(reposo.p); cerillo.quaternion.copy(reposo.q);
     Q.cerillo = "guardado"; vidaCerillo = 0; flamaCerillo.visible = false;
   }
@@ -114,6 +114,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     if (Q.huele_a_gas) { aviso("Con olor a gas no se enciende nada: cierra la llave (palanca cruzada) y espera a que se ventile."); vibrar(30); return false; }
     if (Q.cerillo !== "guardado") return false;
     if (Q.encendido) { aviso("El mechero ya está encendido."); return false; }
+    if (caida) guardarCerillo();
     // raspar: el cerillo sale de la caja, se pasa por la lija del costado y prende
     sonarObjeto("mechero/cerillo"); vibrar(12);
     anim = { t0: performance.now(), dur: 650, de: cabezaMundo(), q0: cerillo.quaternion.clone() };
@@ -194,8 +195,16 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     const c = g; g = null;
     if (c.control === "cerillo" && c.movio) {
       if (cabezaMundo(vT).distanceTo(puntoBoca()) < 0.03) acercarCerillo();
-      else cambio();
+      else soltarCerillo();
     }
+  }
+  // 15 dic (manos holograma): soltar el cerillo encendido lejos de la boca lo tira; cae a la mesa y se apaga
+  function soltarCerillo() {
+    caja.updateMatrixWorld(true);
+    caida = { t0: performance.now(), de: cabezaMundo().clone(), q0: cerillo.quaternion.clone(), y: caja.getWorldPosition(new THREE.Vector3()).y + 0.002 };
+    Q.cerillo = "guardado"; vidaCerillo = 0; flamaCerillo.visible = false; vibrar(15);
+    aviso("Se te cayó el cerillo y se apagó. Raspa otro y llévalo sin soltarlo hasta la boca del tubo.", 3500);
+    cambio();
   }
   // un toque (sin arrastre) sobre una pieza del mechero
   function tocarPieza(control) {
@@ -260,7 +269,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     if (Q.encendido) { tFlama += dt * (Q.tipo_de_flama === "calada" ? 7 : 1); tFrio = 0; } else { tFrio += dt; if (tFrio > 120) tFlama = 0; }
     const cal = Q.encendido ? tFlama >= 20 : tFlama >= 20 && tFrio <= 120;
     if (cal !== Q.tubo_caliente) { Q.tubo_caliente = cal; mueve = true; }
-    if (Q.encendido || Q.gas_suelto_s > 0 || llamaradaT >= 0 || anim) mueve = true;
+    if (Q.encendido || Q.gas_suelto_s > 0 || llamaradaT >= 0 || anim || caida) mueve = true;
     // sonidos: el gas sisea si sale sin arder; la flama ruge más con aire
     if (gs > 0 && !Q.encendido) roce("mechero/gas", 0.25 + 0.6 * gs);     // roce: suena mientras se llame cada cuadro
     const t = Q.tipo_de_flama;
@@ -293,6 +302,11 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
       const q = anim.q0.clone().slerp(qMano, e);
       ponerCerillo(p, q);
       if (k >= 1) anim = null;
+    } else if (caida) {               // cae (0.35 s), queda en la mesa un momento y vuelve a la caja
+      const k = Math.min(1, (tms - caida.t0) / 350), p = caida.de.clone();
+      p.y += (caida.y - p.y) * k * k;
+      ponerCerillo(p, caida.q0.clone().slerp(qBoca.clone().set(0, 0, 0, 1), k));
+      if (tms - caida.t0 > 1400) guardarCerillo();
     } else if (Q.cerillo === "encendido_lejos" && !g && cerillo.parent === escena && cabezaMundo(vT).distanceTo(poseMano()) > 0.2) ponerCerillo(poseMano(), qMano);
     flamaCerillo.visible = Q.cerillo !== "guardado" && (!anim || (tms - anim.t0) > anim.dur * 0.55);
     if (flamaCerillo.visible) { cabezaMundo(flamaCerillo.position); flamaCerillo.position.y += 0.001; const k = Math.max(0.35, vidaCerillo / VIDA_CERILLO); flamaCerillo.scale.set(0.11, 0.12 * k * parpadeo(0.12), 0.11); }
@@ -341,7 +355,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   }
 
   return {
-    Q, paso, dibujar, reiniciar, empezar, mover, soltar, arrastrando: () => !!g, tocarPieza,
+    Q, paso, dibujar, reiniciar, cayendo: () => !!caida, empezar, mover, soltar, arrastrando: () => !!g, tocarPieza,
     encenderCerillo, acercarCerillo, gas: gasA, aire: aireA, mechero, puntoBoca, cabezaMundo,
     // girar con el dedo desde la página (kit/gestos.js): llevan la llave o el collarín a un ángulo y cortan la animación del toque
     ponerLlave: (v) => { animLlave = null; ponerLlave(v); }, ponerAire: (v) => { animAire = null; ponerAire(v); },

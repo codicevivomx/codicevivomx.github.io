@@ -36,7 +36,8 @@ import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 import { crearQuemador, INICIAL as MECHERO0 } from "../mechero/quemador.js";
 import { crearInclinar, crearGiro, crearRaspar, crearPellizco, crearFino } from "../kit/gestos.js";
-import { elegirToque } from "../kit/toques.js";   // el gesto copia el movimiento real de la mano (12 dic)
+import { elegirToque } from "../kit/toques.js";
+import { crearManos } from "../manos/manos.js";   // el gesto copia el movimiento real de la mano (12 dic)
 instalarAvisos("separacion");
 
 const $ = (id) => document.getElementById(id);
@@ -450,6 +451,34 @@ function prepararModelos(gs) {
 // ---------------------------------------------------------------- dónde va cada cosa (cada cuadro)
 const pPlat = V3();
 function centroPlatillo() { return partes.balanza_platillo.getWorldPosition(pPlat); }
+// la mano holograma (manos/manos.js, 15 dic): aprieta la piseta y se cierra más mientras más fuerte se aprieta; brilla
+// cuando sale agua y destella al llegar a 50 mL o al pegar el papel. En el Guíame la aprieta sola una vez antes que el alumno.
+const MANO = crearManos({ escena, renderer, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), url: "../manos/mano.glb", particulas: CAL.nivel === "ligera" ? 50 : 120 });
+let demoVisto = "", logroAntes = false;
+function manoPiseta(tp, Ip) {
+  const logro = (E.agua_probeta >= 49.5 && E.agua_probeta <= 50.5) || E.papel_mojado;
+  if (logro && !logroAntes) MANO.destello();
+  logroAntes = logro;
+  if (MANO.enDemo()) return;
+  if (!tp) { if (MANO.visible) MANO.soltar(); return; }
+  MANO.mostrar("apretar", 0.55 + 0.45 * posePiseta.u);
+  MANO.intensidad(Ip.flujo > 0 ? 0.55 + 0.45 * Math.min(1, Ip.flujo * 3) : 0.25);
+  MANO.colocar(pz.pisetaCuerpo.getWorldPosition(V3()), MANO.orientar(camara));
+}
+function demoPiseta() {
+  const de = pz.pisetaCuerpo.getWorldPosition(V3()), b = guiaActual.id === "mojar" ? tipEmbudo() : V3(LUGAR.probeta.x, 0, LUGAR.probeta.z);
+  const a = V3(b.x + 0.035, de.y + 0.11, b.z);
+  return { pose: "apretar", ms: 2000, cuadro: (k) => {
+    MANO.pose("apretar", 0.55 + 0.45 * Math.max(0, Math.sin(Math.max(0, k - 0.55) / 0.45 * Math.PI)));
+    MANO.colocar(de.clone().lerp(a, suave(Math.min(1, k / 0.55))), MANO.orientar(camara));
+  } };
+}
+function demoDelPaso() {
+  const clave = guiaActual ? guiaActual.id + ":" + guiaActual.control : "";
+  if (clave === demoVisto) return;
+  demoVisto = clave;
+  if (guiaActual?.control === "piseta" && !gesto && !REC.activo) MANO.demo(demoPiseta());
+}
 function tipEmbudo() { return V3(LUGAR.soporte.x, E.altura_anillo - EMBUDO_ANILLO, 0); }
 // agitador de guía: de la orilla del papel (punta) hacia arriba, a la derecha; el pico del vaso se apoya en él
 const DIR_GUIA = V3(0.45, 1, 0).normalize();
@@ -1111,6 +1140,7 @@ function conectarToques() {
   // dedo sostenido (echar sal, la piseta, verter): que el celular no abra su menú ni seleccione texto a medio gesto
   el.addEventListener("contextmenu", (ev) => ev.preventDefault());
   el.addEventListener("pointerdown", (ev) => {
+    MANO.cortarDemo(); MANO.dedo(ev.clientX, ev.clientY);
     // un gesto que se quedó sin su «pointerup» (el navegador lo perdió) no debe bloquear los toques: se olvida tras 1.5 s quieto
     // el segundo dedo del pellizco: las pinzas ya están en el borde y el primer dedo cayó en la cápsula
     if (gesto?.dobla === "doblar" && E.dobleces === 2 && !gesto.dedo2 && ev.pointerId !== gesto.id) {   // el segundo dedo abre el cono
@@ -1148,6 +1178,7 @@ function conectarToques() {
     cambio();
   });
   el.addEventListener("pointermove", (ev) => {
+    if (gesto) MANO.dedo(ev.clientX, ev.clientY);
     if (gesto?.pell && PELL.ids().includes(ev.pointerId)) {
       PELL.mover(ev);
       if (gesto?.dos) { gesto.tUlt = performance.now(); tocoAlgo(); return; }
@@ -1197,6 +1228,7 @@ function conectarToques() {
     if (gesto.mech) { MQ.mover(ev); tocoAlgo(); }
   });
   const soltar = (ev) => {
+    MANO.dedo(null);
     if (gesto?.pell && PELL.ids().includes(ev.pointerId)) {
       PELL.levantar(ev);                               // con el agarre hecho, levantar un dedo abre las pinzas (alSoltar)
       if (gesto.dos) {                                 // el pellizco termina cuando ya no queda ningún dedo
@@ -1399,6 +1431,7 @@ function manos(dt) {
     }
   }
   pi.golpe = false;
+  manoPiseta(tp, Ip);
   E.piseta = pi.k >= 1 ? "en_probeta" : pi.k > 0 ? "en_mano" : "en_mesa";
   // la probeta: junto al vaso, se inclina con el dedo (o sola, con el botón alternativo) y el agua pasa al vaso
   const pr = poseProbeta, tr = gesto?.inclina === "probeta", ar = AUTO?.m === "probeta", Ir = GI.probeta, [g0, g1] = GIRO_PROBETA;
@@ -1527,6 +1560,7 @@ function cuadro(t) {
     if (L && fisica(dt, t)) sucio = true;
     if (E.encendido) { tQuieto += dt; if (tQuieto > SOLO_S) { tQuieto = 0; pulso("e_solo"); } } else tQuieto = 0;
   }
+  if (MANO.paso(dt)) sucio = true;
   if (papelVuela) { if (t - papelVuela.t0 > 700) papelVuela = null; sucio = true; }
   if (viaje) {
     const k = Math.min(1, (t - viaje.t0) / viaje.dur), e = suave(k);
@@ -1552,6 +1586,7 @@ function cuadro(t) {
     const a = GUIAME.G.activa ? GUIAME.actual(s) : null;
     guiaActual = a ? { control: a.control, id: a.paso.id } : null;
     encuadrarPaso();
+    demoDelPaso();
     if (PRUEBA?.reto.activo) PRUEBA.revisar(s);
   }
   sincronizarUI(s);
@@ -1610,6 +1645,7 @@ function iniciar() {
     if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
     document.dispatchEvent(new Event("separacion-listo"));
     bienvenida({ clave: "separacion-bienvenida-v1", pieza: "un frasco, la piseta o el papel filtro" });
+    if (MANO.encendida) setTimeout(() => MANO.cargar(), 800);   // después del arranque: no pesa en él
   }).catch((e) => { $("cargando").textContent = "No se pudo cargar la mesa."; reportar(e, "separacion"); });
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { reportar(err, "separacion"); sucio = true; } });
 }
@@ -1619,6 +1655,8 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && E.e
 // botones
 $("empezar").addEventListener("click", iniciar);
 document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
+$("a-manos").checked = MANO.encendida;
+$("a-manos").addEventListener("change", (ev) => { MANO.encender(ev.target.checked); if (ev.target.checked) MANO.cargar(); cambio(); });
 // controles alternativos (cerrados): lo mismo que con la mano en el 3D
 $("a-p10-menos").addEventListener("click", () => moverPesa("pesa_10", E.jinete_10 - 0.1, true));
 $("a-p10-mas").addEventListener("click", () => moverPesa("pesa_10", E.jinete_10 + 0.1, true));
@@ -1748,6 +1786,7 @@ window.__separacion = {
   ejePesa(c) { camara.updateMatrixWorld(); const e = ejeDePesa(c), l2 = e.ux * e.ux + e.uy * e.uy || 1; return { dx: e.ux / l2, dy: e.uy / l2, max: PESAS[c].max, v: E[PESAS[c].v] }; },
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
   // gestos (kit/gestos.js): poses de lo que la mano lleva, el camino en pantalla de cada cosa y el estado de cada gesto
+  mano: () => MANO.estado(),
   manos: () => ({ A: { ...poseA }, B: { ...poseB }, probeta: { ...poseProbeta }, cuchara: { ...poseCuchara }, piseta: { ...posePiseta }, papel: { ...posePapel }, contraluz, auto: AUTO && { ...AUTO } }),
   camino(m) { camara.updateMatrixWorld(); const I = GI[m]; return { ...CAMINOS[m](), sentido: SENTIDOS[m]?.() ?? 0, fase: I.fase, k: I.k, u: I.u, flujo: I.flujo, golpe: I.golpe }; },
   pellizco: () => ({ activo: PELL.activo, apriete: +PELL.apriete.toFixed(2), agarre: PELL.agarre, dedos: PELL.ids().length }),

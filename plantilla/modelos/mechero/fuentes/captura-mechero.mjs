@@ -2,7 +2,7 @@
 // captura-termometro.mjs: celular vertical (412 × 915, táctil) y compu (1280 × 720); Guíame a 360/390/412 con DPR 3.
 //     node plantilla/modelos/mechero/fuentes/captura-mechero.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\mechero-capturas)
-// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | sonda | errores | guia | conocer | prueba | extras
+// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | sonda | errores | guia | conocer | prueba | manos | extras
 // Revisa: copias idénticas, arranque sin errores, toques reales en el 3D (prepararse, manguera, cerillo y arrastre a la
 // boca, palanca, collarín, alambre), el alambre en la flama (cono, punto caliente, hollín), cada error con su consecuencia y
 // su conteo, Guíame completa con el archivo de datos y el revisor de blindaje, Conocer, Ponte a prueba con los 4 retos y
@@ -466,6 +466,83 @@ if (va("prueba")) {
 }
 
 // ---------------------------------------------------------------- compu: mouse
+// ---------------------------------------------------------------- la mano holograma (15 dic, interactivos/manos/)
+// acompaña cada gesto (pellizcar el cerillo, recorrer la manguera, girar palanca y collarín), brilla más cuando va bien,
+// destella al lograrlo, nunca tapa el dedo, se deshace en chispas al soltar; en el Guíame lo hace sola una vez; se apaga
+if (va("manos")) {
+  await cel();
+  const H = () => M("mano()");
+  await reinicia(LISTO); await vista("completa");
+  anota("mano: se carga después del arranque (no en él)", await hastaQue(async () => (await H()).lista, 8000), await H());
+  const d0 = (await H()).destellos; { const c = await P("caja"); await raspar(c); }
+  const h1 = await H();
+  anota("mano: al raspar aparece pellizcando el cerillo y destella al prender", h1.visible && h1.pose === "pellizcar" && (await E("cerillo")) === "encendido_lejos" && h1.destellos > d0, h1);
+  await w(700); await foto("mano-cerillo.png");
+  // llevarlo a la boca sin soltar: brilla más mientras más cerca
+  const k = await P("cerillo"), b = await P("boca");
+  await puntero("abajo", k.x, k.y); await w(40);
+  for (let i = 1; i <= 6; i++) { await puntero("mover", k.x + (b.x - k.x) * i / 12, k.y + (b.y - k.y) * i / 12); await w(40); }
+  await w(400); const lejos = await H();
+  anota("mano: nunca tapa el dedo (hueco en el punto del dedo)", lejos.hueco > 0 && lejos.dedo[0] > 0, { dedo: lejos.dedo, hueco: lejos.hueco });
+  for (let i = 7; i <= 12; i++) { await puntero("mover", k.x + (b.x - k.x) * i / 12, k.y + (b.y - k.y) * i / 12); await w(40); }
+  await w(400); const cerca = await H();
+  anota("mano: el azul crece al acercar el cerillo a la boca", cerca.visible && cerca.pose === "pellizcar" && cerca.meta > lejos.meta + 0.2, { lejos: lejos.meta, cerca: cerca.meta });
+  await foto("mano-cerillo-boca.png");
+  // soltarlo lejos de la boca: la mano lo suelta (chispas) y el cerillo cae a la mesa y se apaga
+  await puntero("mover", k.x, k.y - 60); await w(60); await puntero("arriba", k.x, k.y - 60); await w(120);
+  const suelta = await H();
+  anota("realismo «cerillo»: soltarlo lejos de la boca lo tira (cae y se apaga) y la mano se deshace en chispas", (await E("cerillo")) === "guardado" && (await M("mq().cayendo()")) && suelta.chispas && /cayó/.test(await aviso()), { ...suelta, aviso: await aviso() });
+  await foto("mano-suelta.png");
+  anota("realismo «cerillo»: tirado, vuelve a su caja", await hastaQue(async () => !(await M("mq().cayendo()")), 3000));
+  // manguera: los dedos recorren por donde pasa el dedo; sobre la grieta parpadea
+  await reinicia({ ...LISTO, manguera_revisada: false, manguera_agrietada: true }); await vista("manguera"); await w(400);
+  { const eje = await P("manguera_eje"), gr = await P("grieta"), n = eje.length - 1, en = (t) => { const i = Math.min(n - 1, Math.floor(t * n)), u = t * n - i; return { x: eje[i].x + (eje[i + 1].x - eje[i].x) * u, y: eje[i].y + (eje[i + 1].y - eje[i].y) * u }; };
+    const de = Math.max(0.14, gr.k - 0.3), p0 = en(de); await puntero("abajo", p0.x, p0.y); await w(40);
+    let vioRecorrer = null, parpadeo = 0;
+    for (let i = 1; i <= 14; i++) { const q = en(de + (gr.k + 0.02 - de) * i / 14); await puntero("mover", q.x, q.y); await w(40); const h = await H(); if (h.pose === "recorrer" && h.visible) vioRecorrer ||= h; parpadeo = Math.max(parpadeo, h.parpadeo); }
+    anota("mano: recorre la manguera bajo el dedo y parpadea al pasar por la grieta", vioRecorrer && parpadeo === 1 && (await evalua("__mechero.aviso && document.getElementById('aviso-texto').textContent")).includes("agrietada"), { pose: vioRecorrer?.pose, parpadeo });
+    await w(250); await foto("mano-manguera.png");
+    const q = en(gr.k + 0.02); await puntero("arriba", q.x, q.y); await w(500);
+  }
+  // palanca y collarín: pose de girar siguiendo el giro
+  await reinicia(LISTO); await vista("completa");
+  { const p = await P("llave_punta"); await puntero("abajo", p.x, p.y); await w(30);
+    for (let i = 1; i <= 8; i++) { const r = await P(`llave_punta:${p.grados + 50 * i / 8}`); await puntero("mover", r.x, r.y); await w(40); }
+    await w(300); const h = await H();
+    anota("mano: gira con la palanca del gas", h.visible && h.pose === "girar" && (await E("llave")) > 10, { ...h, llave: await E("llave") });
+    await foto("mano-llave.png");
+    await puntero("arriba", p.x, p.y); await w(300);
+    anota("mano: al soltar la palanca se deshace", (await H()).fase === "deshace" || !(await H()).visible);
+  }
+  await evalua("__mechero.mq().mechero(true)"); await w(300); await vista("collarin");
+  { const p = await P("collarin"), o = await P("collarin_eje"), en = (a) => ({ x: o.x + 36 * Math.cos(a * Math.PI / 180), y: o.y + 36 * Math.sin(a * Math.PI / 180) });
+    await puntero("abajo", p.x, p.y); await w(50);
+    for (let i = 0; i <= 10; i++) { const q = en(90 - 60 * i / 10); await puntero("mover", q.x, q.y); await w(40); }
+    await w(300); const h = await H();
+    anota("mano: gira con el collarín; con flama encendida brilla según lo azul", h.visible && h.pose === "girar" && h.meta >= 0.35, { ...h, flama: await E("tipo_de_flama") });
+    await foto("mano-collarin.png");
+    const q = en(30); await puntero("arriba", q.x, q.y); await w(400);
+  }
+  // Guíame: en el paso de la manguera la mano la recorre sola una vez; el dedo la corta
+  await evalua("__mechero.abrirGuia(true)"); await w(1200); await prepararse();
+  anota("Guíame: antes de revisar la manguera, la mano lo hace sola una vez", await hastaQue(async () => (await M("guia()")).control === "manguera" && (await H()).demo, 4000), { guia: await M("guia()"), mano: await H() });
+  await w(900); await foto("mano-demo-manguera.png");
+  await hastaQue(async () => !(await H()).demo, 4000);
+  anota("Guíame: la demostración no se repite en el mismo paso", (await w(800), !(await H()).demo));
+  await evalua("__mechero.abrirGuia(false)"); await w(300);
+  // interruptor en «Calidad» (Controles alternativos): apagada no aparece
+  await evalua("(document.getElementById('a-manos').click(), true)"); await w(100);
+  await reinicia(LISTO); await vista("completa"); { const c = await P("caja"); await raspar(c); }
+  const off = await H();
+  anota("«Calidad · Manos holograma» apagado: la mano no aparece (y queda guardado)", !off.encendida && !off.visible && (await evalua("localStorage.getItem('cv-manos')")) === "0", off);
+  await evalua("(document.getElementById('a-manos').click(), true)");
+  // cuadros con la mano a la vista contra sin ella (mismo equipo de prueba: swiftshader, no un cel)
+  const fps = () => evalua("new Promise((ok) => { let n = 0; const t0 = performance.now(); const f = () => { __mechero.cambio(); n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else ok(Math.round(n / ((performance.now() - t0) / 1000))); }; requestAnimationFrame(f); })");
+  await reinicia(LISTO); await vista("completa"); const sin = await fps();
+  { const c = await P("caja"); await raspar(c); } await w(400); const con = await fps();
+  anota("mano: con la mano a la vista no baja de 30 cuadros por segundo (swiftshader, sin tarjeta)", con >= 30, { sin, con });
+}
+
 if (va("extras")) {
   await abrir(1280, 720, false);
   await vista("completa");

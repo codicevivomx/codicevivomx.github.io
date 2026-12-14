@@ -24,6 +24,7 @@ import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.j
 import { crearQuemador, INICIAL as MECHERO0, texturaSuave } from "./quemador.js";
 import { crearRaspar, crearGiro } from "../kit/gestos.js";
 import { elegirToque } from "../kit/toques.js";
+import { crearManos } from "../manos/manos.js";
 instalarAvisos("mechero");
 
 const $ = (id) => document.getElementById(id);
@@ -276,14 +277,16 @@ function tocarManguera(conDedo = false) {          // conDedo: ya la recorrió e
 }
 // 14 dic (lista de realismo): revisar es recorrerla con el dedo de punta a punta (un toque ya no la revisa) y la grieta sale
 // cuando el dedo pasa sobre ella; cambiarla es jalar la agrietada fuera de las boquillas y llevar la nueva hasta el tope.
-function ejeManguera() {             // la manguera en pantalla: 9 puntos de una punta a la otra (es curva)
+function ejeManguera() { return ejeManguera3d().map(aPantalla); }   // la manguera en pantalla: 9 puntos de una punta a la otra (es curva)
+const enEje = (e, k) => { const n = e.length - 1, i = Math.min(n - 1, Math.floor(k * n)), u = k * n - i; return e[i].clone().lerp(e[i + 1], u); };
+function ejeManguera3d() {
   const m = partes.mechero_manguera, v = new THREE.Vector3(), pts = [];
   m.updateWorldMatrix(true, true);
   m.traverse((o) => { const a = o.geometry?.attributes?.position; if (!a || o === grieta) return; for (let i = 0; i < a.count; i += 3) pts.push(v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).clone()); });
   const bb = new THREE.Box3().setFromPoints(pts), t = bb.getSize(new THREE.Vector3()), ej = t.x >= t.z ? "x" : "z", n = 9;
   const bins = Array.from({ length: n }, () => [new THREE.Vector3(), 0]);
   for (const q of pts) { const b = bins[Math.min(n - 1, Math.floor((q[ej] - bb.min[ej]) / (t[ej] || 1) * n))]; b[0].add(q); b[1]++; }
-  return bins.filter((b) => b[1]).map((b) => aPantalla(b[0].divideScalar(b[1])));
+  return bins.filter((b) => b[1]).map((b) => b[0].divideScalar(b[1]));
 }
 function sobreManguera(eje, x, y) {  // { k: 0…1 a lo largo, d: px del dedo a la manguera }
   let mejor = { k: 0, d: Infinity }; const n = eje.length - 1;
@@ -300,7 +303,7 @@ function empezarManguera(g, ev) {
     if (E.llave > 0) { aviso("Primero cierra la llave del gas: no se cambia una manguera con gas."); return false; }
     g.jala = true; g.p0 = mangueraCasa.clone().add(cambioManguera ? FUERA : new THREE.Vector3()); return true;
   }
-  g.eje = ejeManguera();
+  g.eje3 = ejeManguera3d(); g.eje = g.eje3.map(aPantalla);
   const s = sobreManguera(g.eje, ev.clientX, ev.clientY), q = aPantalla(grieta.getWorldPosition(new THREE.Vector3()));
   Object.assign(g, { k0: s.k, k1: s.k, kg: sobreManguera(g.eje, q.x, q.y).k, lx: ev.clientX, ly: ev.clientY });
   return true;
@@ -315,10 +318,10 @@ function moverManguera(g, ev) {
   }
   const s = sobreManguera(g.eje, ev.clientX, ev.clientY);
   if (s.d > 45) return;              // el dedo se salió de la manguera: lo ya recorrido sigue contando
-  g.k0 = Math.min(g.k0, s.k); g.k1 = Math.max(g.k1, s.k);
+  g.k0 = Math.min(g.k0, s.k); g.k1 = Math.max(g.k1, s.k); g.kAhora = s.k;
   roceMovido("mechero/manguera", Math.hypot(ev.clientX - g.lx, ev.clientY - g.ly), 300); g.lx = ev.clientX; g.ly = ev.clientY;
   if (E.manguera_agrietada && !grieta.visible && g.kg >= g.k0 - 0.06 && g.kg <= g.k1 + 0.06) {
-    grieta.visible = true; g.encontro = true; vibrar(20);
+    grieta.visible = true; g.encontro = true; vibrar(20); MANO.parpadeo(); MANO.destello();
     aviso(E.llave > 0 ? "¡Aquí está agrietada y sisea: se escapa el gas!" : "¡Aquí está agrietada! Por ahí se saldría el gas.", 3000);
     if (E.llave > 0) sonarObjeto("mechero/gas", 0.6);
   }
@@ -337,7 +340,7 @@ function soltarManguera(g, ev) {
     if (Math.hypot(meta.x - c.x, meta.y - c.y) > 30) { aviso("Llévala hasta las boquillas y métela hasta el tope.", 2600); return; }
     tocarManguera(true); return;
   }
-  if (g.k1 - g.k0 >= 0.8)   /* en la punta de la llave el dedo agarraría la palanca */ { tocarManguera(true); return; }
+  if (g.k1 - g.k0 >= 0.8)   /* en la punta de la llave el dedo agarraría la palanca */ { tocarManguera(true); MANO.destello(); return; }
   if (!g.encontro) aviso(g.k1 - g.k0 > 0.05 ? "Recórrela completa, de la llave hasta el mechero: una grieta puede estar en cualquier parte." : "Recorre la manguera con el dedo, de una punta a la otra.", 3000);
 }
 
@@ -524,7 +527,7 @@ function rasparCerillo() {
 let gesto = null;
 // el cerillo se raspa (12 dic, como en la separación: un jalón rápido sobre la caja; un toque o despacio no prende)
 const RASPA = crearRaspar({ vMin: 0.55, largo: 26,
-  alRaspar: () => { rasparCerillo(); tocoAlgo(); },
+  alRaspar: () => { if (rasparCerillo()) MANO.destello(); tocoAlgo(); },
   alFallar: (motivo) => {
     if (E.cerillo !== "guardado" || E.encendido) return;
     aviso(motivo === "lento" ? "Muy despacio: así no prende. Raspa el cerillo de un jalón rápido." : "Raspa el cerillo: desliza el dedo rápido sobre la caja.", 3200);
@@ -549,7 +552,7 @@ function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
     if (gesto) return;
-    tocoAlgo();
+    tocoAlgo(); MANO.cortarDemo(); MANO.dedo(ev.clientX, ev.clientY);
     const h = E.conocer ? null : bajoElDedo(ev);
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId }; return; }
     gesto = { ...h, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, movio: false, mm0: E.sonda_mm, ppm: h.control === "sonda" ? pxPorMm() : 1 };
@@ -563,6 +566,7 @@ function conectarToques() {
   });
   el.addEventListener("pointermove", (ev) => {
     if (!gesto || gesto.conocer || ev.pointerId !== gesto.id) return;
+    MANO.dedo(ev.clientX, ev.clientY);
     if (gesto.raspa) { RASPA.mover(ev); return; }
     if (!gesto.movio && Math.hypot(ev.clientX - gesto.x0, ev.clientY - gesto.y0) > 6) gesto.movio = true;
     if (!gesto.movio) return;
@@ -573,7 +577,7 @@ function conectarToques() {
   });
   const soltar = (ev) => {
     if (!gesto || ev.pointerId !== gesto.id) return;
-    const g = gesto; gesto = null; controles.enabled = true; cambio();
+    const g = gesto; gesto = null; controles.enabled = true; cambio(); MANO.dedo(null);
     if (g.mech) MQ.soltar();
     if (g.giro) GIROS[g.giro].soltar();
     if (g.raspa) { RASPA.soltar(); tocoAlgo(); return; }
@@ -585,7 +589,51 @@ function conectarToques() {
     tocoAlgo();
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { if (gesto.jala) partes.mechero_manguera.position.copy(gesto.p0); if (gesto.mech) MQ.soltar(); if (gesto.giro) GIROS[gesto.giro].soltar(); if (gesto.raspa) RASPA.activo = false; gesto = null; controles.enabled = true; cambio(); } });
+  el.addEventListener("pointercancel", (ev) => { MANO.dedo(null); if (gesto && ev.pointerId === gesto.id) { if (gesto.jala) partes.mechero_manguera.position.copy(gesto.p0); if (gesto.mech) MQ.soltar(); if (gesto.giro) GIROS[gesto.giro].soltar(); if (gesto.raspa) RASPA.activo = false; gesto = null; controles.enabled = true; cambio(); } });
+}
+
+// ---------------------------------------------------------------- la mano holograma (manos/manos.js)
+// Acompaña al gesto del alumno: pellizca el cerillo (al rasparlo y mientras arde en la mano), recorre la manguera bajo el
+// dedo, gira la palanca y el collarín. Brilla más cuando va bien (raspado rápido, cerillo cerca de la boca, flama azul,
+// dedo sobre la grieta) y destella al lograrlo. En el Guíame hace sola la acción una vez antes de que la haga el alumno.
+const MANO = crearManos({ escena, renderer, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), url: "../manos/mano.glb", particulas: CAL.nivel === "ligera" ? 50 : 120 });
+const vM = new THREE.Vector3(), vArriba = new THREE.Vector3(0, 0.007, 0);
+let demoVisto = "", flamaAntes = "apagada";
+const centro = (n) => partes[n].getWorldPosition(new THREE.Vector3());
+const DEMOS = {
+  cerillo: () => { const a = partes.mechero_caja_cerillos.localToWorld(new THREE.Vector3(0, 0.02, 0)), b = MQ.puntoBoca().clone();
+    return { pose: "pellizcar", ms: 1800, cuadro: (k) => MANO.colocar(a.clone().lerp(b, suave(k)), MANO.orientar(camara)) }; },
+  manguera: () => { const e = ejeManguera3d(); return { pose: "recorrer", ms: 2000, cuadro: (k) => MANO.colocar(enEje(e, 0.15 + 0.8 * suave(k)).add(vArriba), MANO.orientar(camara)) }; },
+  gas: () => ({ pose: "girar", ms: 1500, cuadro: (k) => MANO.colocar(centro("mechero_llave_palanca"), MANO.orientar(camara, suave(k) * Math.PI / 2)) }),
+  aire: () => ({ pose: "girar", ms: 1500, cuadro: (k) => MANO.colocar(centro("mechero_collarin"), MANO.orientar(camara, suave(k) * Math.PI / 2)) }),
+};
+function demoDelPaso() {
+  const clave = guiaActual ? guiaActual.id + ":" + guiaActual.control : "";
+  if (clave === demoVisto) return;
+  demoVisto = clave;
+  if (DEMOS[guiaActual?.control] && !gesto && !REC.activo) MANO.demo(DEMOS[guiaActual.control]());
+}
+function seguirMano() {
+  const t = E.tipo_de_flama;
+  if (t !== flamaAntes && (t === "azul" || flamaAntes === "apagada")) MANO.destello();   // prendió o llegó a azul
+  flamaAntes = t;
+  if (MANO.enDemo()) return;
+  const g = gesto;
+  let pose = null, punto = null, giro = 0, int = 0.5;
+  if (MQ.cayendo()) pose = null;                                    // se le cayó: la mano ya lo soltó
+  else if ((g?.raspa && RASPA.activo) || E.cerillo !== "guardado") {
+    pose = "pellizcar"; punto = partes.mechero_cerillo.localToWorld(vM.set(-0.01, 0, 0));
+    int = E.cerillo === "guardado" ? Math.min(1, RASPA.vMax / 0.55) : 1 - Math.min(1, MQ.cabezaMundo().distanceTo(MQ.puntoBoca()) / 0.15);
+  } else if (g?.control === "manguera" && !g.jala && g.kAhora != null) {
+    pose = "recorrer"; punto = enEje(g.eje3, g.kAhora).add(vArriba);
+    int = E.manguera_agrietada && !grieta.visible ? 1 - Math.min(1, Math.abs(g.kAhora - g.kg) * 4) : 0.5;
+  } else if (g?.giro) {
+    pose = "girar"; punto = centro(g.giro === "gas" ? "mechero_llave_palanca" : "mechero_collarin");
+    giro = THREE.MathUtils.degToRad(g.giro === "gas" ? E.llave : E.collarin);
+    int = E.encendido ? MQ.calor() : 0.3;
+  }
+  if (!pose) { if (MANO.visible) MANO.soltar(); return; }
+  MANO.mostrar(pose); MANO.intensidad(int); MANO.colocar(punto, MANO.orientar(camara, giro));
 }
 
 // ---------------------------------------------------------------- UI y ciclo
@@ -623,6 +671,8 @@ function cuadro(t) {
     if (E.quemadura && !E.toco_caliente) E.toco_caliente = true;
     if (sesion) anotarEncendido();
   }
+  if (MQ) seguirMano();
+  if (MANO.paso(dt)) sucio = true;
   if (viaje) {
     const k = Math.min(1, (t - viaje.t0) / viaje.dur), e = suave(k);
     camara.position.lerpVectors(viaje.p0, viaje.p1, e);
@@ -646,6 +696,7 @@ function cuadro(t) {
     const a = GUIAME.G.activa ? GUIAME.actual(s) : null;
     guiaActual = a ? { control: a.paso.id === "gas" ? gasOCerillo() : a.control, id: a.paso.id } : null;
     encuadrarPaso();
+    demoDelPaso();
     if (PRUEBA?.reto.activo) PRUEBA.revisar(s);
   }
   sincronizarUI();
@@ -700,6 +751,7 @@ function iniciar() {
       if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
       document.dispatchEvent(new Event("mechero-listo"));
       bienvenida({ clave: "mechero-bienvenida-v1", pieza: "el mechero" });
+      if (MANO.encendida) setTimeout(() => MANO.cargar(), 800);   // después del arranque: no pesa en él
     });
   }).catch((e) => { $("cargando").textContent = "No se pudo cargar el mechero."; reportar(e, "mechero"); });
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { reportar(err, "mechero"); sucio = true; } });
@@ -715,6 +767,8 @@ document.querySelectorAll("#preparar [data-listo]").forEach((b) => b.addEventLis
   if (LISTA.every((x) => E[x])) setTimeout(() => { $("preparar").open = false; cambio(); }, 600);
 }));
 // controles alternativos (cerrados): lo mismo que con la mano en el 3D
+$("a-manos").checked = MANO.encendida;
+$("a-manos").addEventListener("change", (ev) => { MANO.encender(ev.target.checked); if (ev.target.checked) MANO.cargar(); cambio(); });
 $("a-manguera").addEventListener("click", () => { tocarManguera(); tocoAlgo(); });
 $("a-cerillo").addEventListener("click", () => { rasparCerillo(); tocoAlgo(); });
 $("a-acercar").addEventListener("click", () => { MQ?.acercarCerillo(); tocoAlgo(); });
@@ -814,6 +868,6 @@ window.__mechero = {
   },
   pxPorMm, bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }), vista: () => vistaNormal,
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo, mq: () => MQ,
-  cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, gesto: () => gesto && { ...gesto, mech: !!gesto.mech }, raspa: () => ({ hecho: RASPA.hecho, vMax: RASPA.vMax, activo: RASPA.activo }), cortadas: () => CAM.cortadas({ evitar: EVITAR }),
+  cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, gesto: () => gesto && { ...gesto, mech: !!gesto.mech }, mano: () => MANO.estado(), demoMano: (c) => MANO.demo(DEMOS[c]()), raspa: () => ({ hecho: RASPA.hecho, vMax: RASPA.vMax, activo: RASPA.activo }), cortadas: () => CAM.cortadas({ evitar: EVITAR }),
 };
 if (CAPTURA && CAPTURA !== "frio") iniciar();
