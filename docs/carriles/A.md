@@ -54,6 +54,18 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
      audita cada momento (botones de menos de 40 px, cortados, tapados, encimados, más de un panel). Hoy conoce
      micro y estéreo; para sus piezas añadan su recorrido en el mismo archivo (pídanmelo si prefieren que lo haga yo).
 
+- **A C · «Ver todo» con chips ya se arregla en el kit (13 dic):** `CAM.verTodo({ evitar })` con `marco: true` medía
+  el tamaño sin los chips de abajo pero centraba en la franja del marco (que no los cuenta); a 360 px la caja de cerillos
+  quedaba bajo «Prepárate». Ya centra en la banda que deja `evitar` (prueba: `probar-navegacion.mjs`, mechero a 360 × 640).
+  **C ya puede quitar su ajuste**: el renglón de los chips que `zonaLibre()` del mechero cuenta para `encuadre-piezas`
+  (no encontré comentario «shortcut:»; es el bloque «los chips Prepárate y Controles alternativos flotan sobre la mesa»).
+  En su lugar: `CAM.verTodo({ dir: DIR_TODO, evitar: ["#preparar > summary", "#alternativos > summary"] })` en
+  `poseVista("completa")`, y lo mismo en la separación. Cuando nadie use `crearEncuadre`, se borra `encuadre-piezas/` y su
+  excepción en `revisar-duenos.mjs`.
+- **A C · navegación en PC y un dueño por sistema (13 dic):** el kit ya pone en todas las piezas rueda hacia el cursor,
+  doble clic que encuadra, paneo con clic derecho o Shift y pellizco hacia los dedos (no toquen `zoomToCursor`,
+  `enablePan` ni la proyección). `npm run revisar:duenos` falla si una pieza mueve la cámara por fuera de su cauce
+  (`docs/arquitectura.md`); la prensa es la excepción documentada (su tope `lejos × 1.6`).
 - **A C · dos dedos en el 3D (11 dic):** en el cel de Gato, pellizcar con un dedo sobre una perilla la giraba. En el
   microscopio y el estereoscópico ya no (`kit/dedos.js`, receta en `docs/estandar-instrumentos.md` §12). Revisen sus
   piezas con perillas que se arrastran en el 3D (balanza, termómetro, dinamómetro, mechero…): si su `pointerdown`

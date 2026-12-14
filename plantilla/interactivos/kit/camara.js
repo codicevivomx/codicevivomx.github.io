@@ -2,7 +2,11 @@
 //  · límites: no se aleja más de lo que hace falta para ver todo (ni se acerca más que `minDistance` de la página) y el
 //    punto que mira nunca sale de la caja del instrumento (por si la página deja desplazar);
 //  · doble toque (o doble clic) en un lugar libre → vista completa;
-//  · rescate: si al soltar la cámara quedó dentro de una pieza o pegada a ella, regresa sola a la vista completa.
+//  · rescate: si al soltar la cámara quedó dentro de una pieza o pegada a ella, regresa sola a la vista completa;
+//  · navegación (13 dic, todas las piezas): la rueda y el pellizco acercan hacia el punto bajo el cursor / entre los dedos
+//    (zoomToCursor); en PC, arrastrar con clic derecho o con Shift desplaza la vista (en cel no: dos dedos solo acercan);
+//    doble clic sobre un objeto lo encuadra (sobre un lugar libre, vista completa). El punto que se mira nunca sale de la
+//    caja de toda la pieza (un poco holgada). Las páginas no tocan nada de esto: lo pone el kit.
 // «Ver todo» es el botón data-vista="completa" de la página (fijo en la fila de vistas: demo.css).
 //
 // crearCamara({ camara, controles, lienzo,
@@ -11,7 +15,8 @@
 //   activo(): la cámara es del alumno (vista normal, sin viaje) · libre(ev): bajo el dedo no hay nada que se use,
 //   marco: true → el instrumento se encuadra en la franja libre del lienzo (sin la barra, las vistas, la tarjeta de
 //     Guíame ni los botones encima; estándar §12), como ya hacía el microscopio · cambio(): pedir otro cuadro })
-// → { limites() (al cambiar de tamaño), revisar(t) (cada cuadro), sinMarco(), dentro(), pegada(), rescates,
+// → { limites() (al cambiar de tamaño), revisar(t) (cada cuadro), sinMarco(), dentro(), pegada(), rescates, encuadres,
+//     objetoDe(malla) (el objeto que encuadra el doble clic), pantallaDe(objeto) → [x0, y0, x1, y1] px (pruebas),
 //     verTodo({ objetos, dir, margen, evitar }) → { p, t, d }: la pose de «Ver todo» en la que TODAS las piezas caben en
 //       la franja libre (12 dic: en la prensa el émbolo grande salía por arriba y el soporte se cortaba a la derecha).
 //       objetos: por defecto mallas(); dir: desde dónde se mira (por defecto, desde donde está la cámara);
@@ -76,8 +81,12 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   function sinMarco() { M.a = 0; M.b = 0; M.t = -1e9; if (M.puesto) { camara.clearViewOffset(); M.puesto = false; } }
 
   const rc = new THREE.Raycaster(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
-  const C = { rescates: 0, dobles: 0 };
-  let enGesto = false, tRev = 0, malas = 0, tCaja = -1e9;
+  const C = { rescates: 0, dobles: 0, encuadres: 0 };
+  let enGesto = false, tRev = 0, malas = 0, tCaja = -1e9, viaje = null;
+  controles.zoomToCursor = true;
+  // paneo: clic derecho o Shift con el mouse; con el dedo no (el segundo dedo solo acerca). Fase de captura: corre antes
+  // que el pointerdown de OrbitControls en el mismo lienzo.
+  lienzo.addEventListener("pointerdown", (ev) => { controles.enablePan = ev.pointerType === "mouse"; }, { capture: true });
   const pos = new THREE.Vector3(1e9, 0, 0);
 
   function limites() {
@@ -125,8 +134,11 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   const distancia = () => camara.position.distanceTo(controles.target);
   function revisar(t) {
     if (marco) seguirMarco(t);
-    if (controles.enablePan && t - tCaja > 2000) { tCaja = t; caja.makeEmpty(); for (const m of mallas()) caja.expandByObject(m); }
-    if (controles.enablePan && !caja.isEmpty()) controles.target.clamp(caja.min, caja.max);
+    if (viaje) { pasoViaje(t); return; }
+    // acercar al cursor y desplazar mueven el punto que se mira: nunca sale de la caja de toda la pieza (holgura del 10 %).
+    // Siempre, no solo con activo(): mientras se arrastra, la página suele tener un gesto abierto (activo() da falso).
+    if (t - tCaja > 2000) { tCaja = t; caja.makeEmpty(); for (const m of mallas()) caja.expandByObject(m); if (!caja.isEmpty()) caja.expandByScalar(caja.getSize(v).length() * 0.1); }
+    if (!caja.isEmpty()) controles.target.clamp(caja.min, caja.max);
     if (enGesto || !activo() || t - tRev < 220) return;
     tRev = t;
     if (pos.distanceToSquared(camara.position) < 1e-10 && !malas) return;      // quieta y ya revisada
@@ -134,7 +146,7 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     const lista = mallas();
     if (dentro(lista) || pegada(lista)) { if (++malas >= 2) { malas = 0; C.rescates++; volver(); } } else malas = 0;
   }
-  controles.addEventListener("start", () => { enGesto = true; });
+  controles.addEventListener("start", () => { enGesto = true; viaje = null; });
   controles.addEventListener("end", () => { enGesto = false; pos.set(1e9, 0, 0); });
 
   // doble toque: dos toques cortos, cerca uno del otro, con un solo dedo y sin arrastrar
@@ -151,14 +163,57 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     const a = abajo; fuera(ev);
     const t = performance.now();
     if (!a || a.id !== ev.pointerId || t - a.t > 300 || Math.hypot(ev.clientX - a.x, ev.clientY - a.y) > 10) { ultimo = null; return; }
+    const mouse = ev.pointerType === "mouse";
     if (ultimo && t - ultimo.t < 380 && Math.hypot(ev.clientX - ultimo.x, ev.clientY - ultimo.y) < 36) {
       ultimo = null;
       // se decide al terminar el evento: la página suelta su propio gesto en este mismo pointerup
-      if (libre(ev)) setTimeout(() => { if (activo() !== false) { C.dobles++; volver(); } }, 0);
+      const o = mouse ? objetoEn(ev.clientX, ev.clientY) : null;
+      if (o || libre(ev)) setTimeout(() => { if (activo() === false) return; if (o) encuadrarObjeto(o); else { C.dobles++; volver(); } }, 0);
       return;
     }
-    ultimo = libre(ev) ? { x: ev.clientX, y: ev.clientY, t } : null;
+    ultimo = mouse || libre(ev) ? { x: ev.clientX, y: ev.clientY, t } : null;
   });
+
+  // ---- doble clic: el objeto bajo el cursor (el modelo entero de la mesa, p. ej. la balanza; en una pieza sola, la parte)
+  const caja2 = new THREE.Box3(), tam = (o) => (caja2.setFromObject(o).isEmpty() ? 0 : caja2.getSize(v).length());
+  function objetoDe(m) {
+    caja2.makeEmpty(); for (const x of mallas()) caja2.expandByObject(x);
+    const total = caja2.isEmpty() ? 0 : caja2.getSize(v).length();
+    let o = m;
+    while (o.parent && !o.parent.isScene) o = o.parent;                          // el modelo: hijo directo de la escena
+    if (total && tam(o) > total * 0.6) { o = m; while (o.parent && !o.parent.isScene && tam(o.parent) < total * 0.3) o = o.parent; }
+    return o;
+  }
+  function objetoEn(x, y) {
+    const r = lienzo.getBoundingClientRect();
+    rc.near = 0; rc.far = Infinity;
+    rc.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1), camara);
+    const h = rc.intersectObjects(mallas(), false)[0];
+    return h ? objetoDe(h.object) : null;
+  }
+  // viaje corto del kit (doble clic): posición y punto que se mira, con salida suave; lo corta cualquier gesto
+  function pasoViaje(t) {
+    const V = viaje; if (V.inicio == null) V.inicio = t;
+    const k = V.dur ? Math.min(1, (t - V.inicio) / V.dur) : 1, e = 1 - Math.pow(1 - k, 3);
+    camara.position.lerpVectors(V.p0, V.p, e); controles.target.lerpVectors(V.t0, V.t, e); camara.lookAt(controles.target);
+    if (k >= 1) { viaje = null; quitarInercia(controles); }
+    cambio();
+  }
+  function encuadrarObjeto(o) {
+    const P = verTodo({ objetos: [o], margen: 0.8 }); if (!P) return;
+    const d = Math.max(P.d, controles.minDistance * 1.02), u = camara.position.clone().sub(controles.target).normalize();
+    C.encuadres++;
+    ir({ p: P.t.clone().addScaledVector(u, d), t: P.t });
+  }
+  // la página lo cuenta como un movimiento del alumno (start/end, como un gesto): si no, su «Ver todo» automático lo deshace
+  function ir(P, dur = 450) { controles.dispatchEvent({ type: "start" }); controles.dispatchEvent({ type: "end" }); viaje = { p0: camara.position.clone(), t0: controles.target.clone(), p: P.p.clone(), t: P.t.clone(), inicio: null, dur }; cambio(); }
+  function pantallaDe(o) {
+    const r = lienzo.getBoundingClientRect(); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    camara.updateMatrixWorld();
+    for (const e of esquinasDe([o])) { esq.copy(e).project(camara); const x = r.left + (esq.x + 1) / 2 * r.width, y = r.top + (1 - esq.y) / 2 * r.height;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return [x0, y0, x1, y1];
+  }
 
   // ---- «Ver todo» encuadra todo: las 8 esquinas de la caja de cada pieza, dentro de la franja libre
   const cam2 = new THREE.PerspectiveCamera(), esq = new THREE.Vector3(), cj = new THREE.Box3();
@@ -203,11 +258,15 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
       c.addScaledVector(der, mx * alto * cam2.aspect / 2).addScaledVector(arr, my * alto / 2);
       d = pose(c);
     }
-    // sin el marco del kit, la cámara usa todo el lienzo: el punto que se mira se corre para que la silueta caiga en la franja
-    if (!marco && (f.a > 0.5 || f.b < H - 0.5)) {
-      const k = hf / H; d = d / k;                         // la franja es una fracción del alto: más lejos en proporción
+    // la cámara de verdad no proyecta en f sino en su propia franja: todo el lienzo sin marco, o la franja del marco (sin
+    // `evitar`). Si f es más chica, se aleja en proporción y el punto que se mira se corre para que la silueta caiga en f.
+    // 13 dic: con marco se medía con f pero se centraba en la franja del marco; a 360 px la caja de cerillos del mechero
+    // quedaba bajo el chip «Prepárate».
+    const g = marco ? (medirMarco() || { a: 0, b: H }) : { a: 0, b: H }, hg = Math.max(1, g.b - g.a);
+    if (Math.abs(f.a - g.a) > 0.5 || Math.abs(f.b - g.b) > 0.5) {
+      d = d * hg / hf;
       const arr = new THREE.Vector3().setFromMatrixColumn(cam2.matrixWorld, 1), alto = 2 * Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2) * d;
-      c.addScaledVector(arr, ((f.a + f.b) / 2 - H / 2) / H * alto);
+      c.addScaledVector(arr, ((f.a + f.b) / 2 - (g.a + g.b) / 2) / hg * alto);
     }
     if (d * 1.02 > controles.maxDistance) controles.maxDistance = d * 1.05;
     return { p: c.clone().addScaledVector(u, d), t: c, d };
@@ -228,7 +287,8 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   }
 
   limites();
-  return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b }), medirMarco, verTodo, cortadas });
+  return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b }), medirMarco, verTodo, cortadas,
+    mallas, objetoDe, objetoEn, pantallaDe, ir, viajando: () => !!viaje });
 }
 
 // la inercia del dedo (OrbitControls con amortiguación) sigue empujando la cámara después de un viaje o de «Ver todo»:

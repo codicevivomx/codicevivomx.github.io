@@ -452,6 +452,12 @@ y cómoda en un cel de 360 px.** Todo lo de esta sección salió del cel de Gato
 - `CAM.cortadas({ objetos, evitar })` regresa las piezas cortadas por el borde o tapadas: úsala en la suite
   (debe regresar una lista vacía a 360 × 640).
 - No es automático: cada página lo llama en su botón «Ver todo» con las piezas que tiene en la mesa.
+- Con `marco: true` también centra en la banda que deja `evitar` (13 dic; antes medía sin los chips pero centraba
+  como si no estuvieran).
+- **Navegación (13 dic, la pone el kit en todas las piezas):** rueda hacia el cursor, doble clic que encuadra el objeto,
+  clic derecho o Shift + arrastrar para desplazar, pellizco hacia el punto entre los dedos; el punto que se mira no sale
+  de la caja de la pieza. La página no toca `zoomToCursor`, `enablePan` ni la proyección (`docs/arquitectura.md`,
+  `npm run revisar:duenos`). Prueba: `probar-navegacion.mjs`.
 
 ### 17.5 Portada sin estorbos (`kit/arranque.js`, `kit/demo.css`)
 
