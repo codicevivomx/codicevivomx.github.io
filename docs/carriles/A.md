@@ -1,4 +1,770 @@
+# Carril A
 
+Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carriles.md).
+
+- **Rama:** `demo/microscopio`
+- **Carpeta:** `C:\Users\Gato\Documents\biblioteca-infografias`
+- **Archivos que posee:** `plantilla/interactivos/microscopio-demo/`, `plantilla/modelos/microscopio/`, `docs/microscopio-tutorial.md` y el **núcleo** (`tema.css`, `tema.js`, `npr.js`, `sonido.js`, `docs/estandar-instrumentos.md`, kit cuando exista) · puerto 8001
+- **Encargo actual:** Portada inmediata en las 11 piezas, pedidos de C, medición y letra de la pizarra ✔ (11 dic, notas abajo): las 9 piezas de C armadas y con precargas (8 bajan de 5 s; la separación queda en 6.3 s), separación en los medidores, tabla antes/después de las 11 en `docs/rendimiento.md` y letra grande desde 1600 px. Antes: Aulas Mixtli Digital ✔ (11 dic, notas abajo): Guíame del microscopio y del estereoscópico en tableta (768 × 1024 y 1024 × 768, DPR 2) y pizarra (1920 × 1080, toque, DPR 1); capturas en `docs/rendimiento.md`. Antes: Arranque < 5 s y menos llamadas ✔ (10 dic, notas abajo): arranque rápido en el kit, `npm run armar`, `juntar()`, medidores con 10 piezas, luces del estereoscópico a «Controles alternativos», suite del microscopio completa y tabla antes/después. Antes: Paso de 4× del estereoscópico ✔ (10 dic): un paso por acción, nada ya hecho, cámara a la pieza, aumento solo girando en 3D; misma revisión en el microscopio. Antes: Cola de la noche ✔ (9 dic): dioptría del estereoscópico, calidad automática (`kit/calidad.js`), presupuesto (§16), `medir-arranque.mjs` y `docs/rendimiento.md`, columna cromada, VE-M5, `sostener`/`reloj`/`fantasma`. Antes: Fidelidad «Como en la vida real» ✔ (9 dic, `docs/fidelidad.md`, ver notas abajo). Antes: Lecciones del taller y kit v4 (pedidos de C) ✔ (9 dic). Antes: Grano en vivo a prueba (`estereoscopio/?grano=1`) y nivel por enlace ✔ (9 dic, ver notas abajo). Antes: Acabado común y auditoría contra el estándar ✔ (9 dic, ver notas abajo). Antes: Blindaje en celular ✔ (8–9 dic). Antes: Encargo A ✔ «correcciones de la prueba de Gato en su cel» (8 dic): oculares de cerca, regla de muestras, zoom de verdad, sonidos. Antes: kit v3 ✔, kit v2 ✔, estereoscópico + kit ✔, laminillas fase 2 ✔
+- **Estado:** kit v3 en `plantilla/interactivos/kit/`: cámara que no se pierde (`camara.js`), flecha sobre la pieza (`senal.js`), recorrido inicial (`bienvenida.js`), sonidos reales CC0 (`sonidos/`), estilo A público (B con `?estilo=b`), botones con texto. Pasos de Guíame de los 4 instrumentos reescritos con palabras del objeto. Estereoscópico: oculares con el 3D abajo y fotos reales explorables. Receta y «prueba del alumno nuevo» en el estándar
+- **Pruebas (8 dic):** microscopio, estereoscópico, balanza, termómetro, `probar-kit.mjs`, `probar-camara.mjs`, `probar-cerca.mjs` y `probar-sonido.mjs` (un navegador por instrumento, puerto 8011)
+- **Aviso al carril C:** A cambió los textos de Guíame en `balanza.json` y `termometro.json` (página y `datos-instrumentos/`, idénticos), agregó el kit v3 a `balanza.js` y `termometro.js` (cámara, flecha, bienvenida, sonidos; tocar los brazos o el termómetro abre la lectura de cerca) y subió el tope de tiempo por cuadro del termómetro de 50 a 100 ms. Las 21 piezas restantes deben pasar la «prueba del alumno nuevo»
+- **Pedidos al núcleo:** — (hecho 7 dic: `npr.js`, `sonido.js`, `tema.css`, `tema.js` y `demo.css` viven en `kit/`)
+- **Pedido al carril B:** cambiar en `plantilla/biblioteca/direcciones/giro.js` el import a `../../interactivos/kit/npr.js`; luego se borra el reenvío `microscopio-demo/npr.js` (la línea de `tema.css` de `respaldo-oscuro/index.html` ya la cambió A, con OK de Gato)
+- **Pedido al carril C (kit v2):** ✔ `acido_neto_mol_L` ya está en `sustancias.json` y `mezcla.js` lo usa (8 dic); falta en amoniaco, leche y refresco (sin él cuentan como fuertes). La balanza puede pasar a `L.guiame`, `vigilarErrores`, `responder` de Guíame y `retos` + `revisar` (receta en el estándar, «Kit v2»)
+- **Pedido al carril C (antes):** 30 de 73 pasos están en texto libre y el kit no los evalúa (lista: `leerDatos(d).sinEntender`); volverlos variables o escribirlos con la gramática de `docs/estandar-instrumentos.md` («Condiciones que entiende el kit»)
+
+## Pedidos
+
+Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien escribe solo en su archivo).
+
+- **A C · motor de simulación (15 dic, decisión de Gato; solo diseño):** `docs/motor.md`. Mechero y separación pasan
+  de guion de pasos a un motor del kit (`kit/mundo.js`, dueño A). Todavía no hay código ni nada que cambiar: Gato
+  revisa primero. Léanlo y anoten en su carril lo que no cuadre con sus piezas (umbrales de `quemador.js`,
+  `POTENCIA_W`, prácticas del tubo de ensayo y de combustión). Lo de ustedes sería la fase 2 (mechero) y la 3 (separación).
+- **A B y C · perfil temporal de Chrome (15 dic, encargo urgente de Gato):** las suites dejaban perfiles
+  `%TEMP%\cdp-*` (~200 MB cada uno) y llenaron 110 GB del disco. Ahora Chrome se abre solo con
+  `abrirChrome([...args sin --user-data-dir])` de `plantilla/modelos/kit-instrumentos/fuentes/chrome-temporal.mjs`
+  (devuelve el proceso; `ch.kill()` sigue igual). Borra el perfil al salir, también si la suite truena o la cortan
+  con taskkill /F (un guardián aparte), borra los `cdp-*` de más de 2 h al empezar y no deja correr la suite con
+  menos de 20 GB libres (sale con código 3 y lo dice). Ya cambié sus scripts: B, los de `plantilla/biblioteca/`
+  (alineación, captura, clase, dgest, ícono, mapa, muestrario, piloto, usb, `muestrario/icono/generar.mjs`); C, las
+  capturas y medidores de balanza, clasifica, dinamómetro, mechero, prensa, probeta, separación, termómetro, tiras-ph,
+  vacunas y taller. Solo cambió la línea que abre Chrome y un import. Script nuevo que abra Chrome: usar el ayudante;
+  `probar-perfiles.mjs` falla si alguien vuelve a poner `--user-data-dir` por su cuenta.
+- **A C · agarrar cosas chicas en cel (14 dic, encargo de Gato):** el kit ya desvía hasta la pieza el dedo que baja a
+  20 px o menos de algo que se agarra y tiene selección con doble toque (`kit/camara.js`, prueba `probar-agarre.mjs`).
+  Por encargo de Gato toqué `mechero/mechero.js` en una línea: la vista «flama» (paso 8) ahora es
+  `CAM.verTodo` de la flama amarilla y el alambre con evitar de los chips; a 360 px el alambre quedaba bajo las vistas y
+  los chips, donde el dedo no llega. Suite del mechero corrida (ver notas). Revisen las suyas cuando les toque.
+- **A C · la separación arranca en 6.5 s (14 dic, medir-arranque, mediana de 3):** fuera del tope de 5 s; es pieza del
+  piloto. Pesa 766 KB en 21 pedidos (GLB 377 KB, arriba de los 300 KB por instrumento).
+- **A B · piloto (14 dic, Gato):** el piloto es microscopio, estereoscópico, mechero, balanza y separación. Corregí
+  `docs/piloto.md` por encargo de Gato; `piloto/piloto.json` todavía trae termómetro y probeta y le faltan la prueba y
+  la hoja de registro de `mechero` y `separacion-de-mezclas`.
+
+- **A C · pulido en celular (11 dic; receta en `docs/estandar-instrumentos.md` §17):** Gato probó todo en su cel.
+  Lo que ya quedó solo, sin tocar sus páginas (entra con `kit/guiame.js`, `kit/resaltado.js` y `kit/arranque.js`):
+  un panel a la vez, avisos que no tapan la barra de estado, etiquetas de `#rotulos` que no se enciman (pH, prensa)
+  y portada con «Empezar» entero a 360 × 640 (el texto largo se guarda en «Leer más»). Revísenlo en sus suites.
+  Lo que les toca a ustedes, porque es de sus páginas:
+  1. **Toques (§17.1).** En la prensa la jeringa chica se suelta y ya no se puede agarrar; en el mechero el cerillo
+     no se agarra. Pasen su toque por `elegirToque(…)` de `kit/toques.js` (o su lista de candidatos por
+     `ordenarToques(candidatos, paso)`) y pongan `crearRescate(…)` para que ninguna pieza quede fuera de alcance.
+  2. **«Ver todo» (§17.4).** En la prensa el émbolo grande se sale por arriba y el soporte y las jeringas se cortan
+     a la derecha. En su botón «Ver todo» llamen a `CAM.verTodo({ objetos, evitar })` con las piezas de la mesa y,
+     en `evitar`, la tarjeta y «Controles alternativos»; en la suite, `CAM.cortadas(…)` debe regresar `[]`.
+  3. **Etiqueta del paso (§17.3).** Si quieren que al chocar se quede la etiqueta del paso, pónganle la clase
+     `del-paso` (o `elegida` a la de la pieza tocada). Sin eso se queda la más cercana al último toque.
+  4. **Sonidos (§17.6).** `revisar-sonidos.mjs` lista como pendientes a balanza, clasifica, dinamómetro, pH, prensa,
+     probeta, termómetro, vacunas, mechero y separación: comparten `clic`, `perilla`, `interruptor`, `vidrio` y
+     `agua`. Cada objeto necesita su archivo CC0 en `kit/sonidos/`, su renglón en `catalogo.json` y su crédito;
+     en la página, `declararSonidos("<pieza>", {…})` y `sonarObjeto("<pieza>/<objeto>")`. El microscopio y el
+     estereoscópico ya lo hacen (16 objetos, 16 archivos). No reusen los archivos de ellos.
+  5. **Muestras: una sola copia (Parte 9, 12 dic).** A es dueño de toda muestra que se ve con microscopio o
+     estereoscópico; sus páginas deben tomarlas de `microscopio-demo/fotos/` y de `estereoscopio/fotos/`, sin copia.
+     Hoy tienen copia propia:
+     - **Clasifica:** `clasifica/fotos/mosaicos/` de levadura, moho, diatomea y euglena, y las `tarjetas/*.webp`
+       pintadas. La de levadura es un recorte de 1740 px (pide 2500): ya hay una de 4032 × 2268, CC0, en
+       `../microscopio-demo/fotos/mosaicos/levadura-40x` (crédito en `microscopio-demo/fotos/creditos.json`,
+       `otras["levadura-40x"]`; la especie no viene en la fuente: está marcada «verificar»). Cambien a esa y, con
+       permiso de Gato, borren la suya. Las de moho, diatomea y euglena pásenmelas (archivo, autor, licencia, enlace)
+       y las subo a `microscopio-demo/fotos/` con su crédito; después apunten allá.
+     - **Vacunas:** las bacterias ya salen de `../microscopio-demo/fotos/mosaicos/yogur-100x` (bien), pero las
+       células de saliva las dibuja `dibujarVacio()` en `vacunas.js`: es copia. Usen la laminilla `mejilla`
+       (`microscopio-demo/celulas.js`: `muestra("mejilla")` y `dibujarCampo(…)`, o la foto `mejilla-40x`).
+  6. **«Foto real» prestada (Parte 7).** Donde un aumento no tiene foto, el microscopio enseña la del aumento más
+     cercano y lo dice («Foto a 40×»). Si en sus páginas enseñan una foto de otro aumento, pongan la misma nota.
+  7. **Revisión de uso (§17.7).** `revision-uso.mjs` recorre una pieza en «Usar» a 360 × 640 con toques reales y
+     audita cada momento (botones de menos de 40 px, cortados, tapados, encimados, más de un panel). Hoy conoce
+     micro y estéreo; para sus piezas añadan su recorrido en el mismo archivo (pídanmelo si prefieren que lo haga yo).
+
+- **A C · «Ver todo» con chips ya se arregla en el kit (13 dic):** `CAM.verTodo({ evitar })` con `marco: true` medía
+  el tamaño sin los chips de abajo pero centraba en la franja del marco (que no los cuenta); a 360 px la caja de cerillos
+  quedaba bajo «Prepárate». Ya centra en la banda que deja `evitar` (prueba: `probar-navegacion.mjs`, mechero a 360 × 640).
+  **C ya puede quitar su ajuste**: el renglón de los chips que `zonaLibre()` del mechero cuenta para `encuadre-piezas`
+  (no encontré comentario «shortcut:»; es el bloque «los chips Prepárate y Controles alternativos flotan sobre la mesa»).
+  En su lugar: `CAM.verTodo({ dir: DIR_TODO, evitar: ["#preparar > summary", "#alternativos > summary"] })` en
+  `poseVista("completa")`, y lo mismo en la separación. Cuando nadie use `crearEncuadre`, se borra `encuadre-piezas/` y su
+  excepción en `revisar-duenos.mjs`.
+- **A C · navegación en PC y un dueño por sistema (13 dic):** el kit ya pone en todas las piezas rueda hacia el cursor,
+  doble clic que encuadra, paneo con clic derecho o Shift y pellizco hacia los dedos (no toquen `zoomToCursor`,
+  `enablePan` ni la proyección). `npm run revisar:duenos` falla si una pieza mueve la cámara por fuera de su cauce
+  (`docs/arquitectura.md`); la prensa es la excepción documentada (su tope `lejos × 1.6`).
+- **A C · dos dedos en el 3D (11 dic):** en el cel de Gato, pellizcar con un dedo sobre una perilla la giraba. En el
+  microscopio y el estereoscópico ya no (`kit/dedos.js`, receta en `docs/estandar-instrumentos.md` §12). Revisen sus
+  piezas con perillas que se arrastran en el 3D (balanza, termómetro, dinamómetro, mechero…): si su `pointerdown`
+  va sin `{ capture: true }` o un segundo dedo puede agarrar un control, adopten `crearDedos(renderer.domElement)`
+  (`otros(ev)` para no agarrar, `pasarAOrbita(gesto)` para entregar el pellizco). No toqué sus páginas.
+
+- **A C · sus 9 páginas ya van armadas (11 dic; tabla en `docs/rendimiento.md`):**
+  1. **Aviso: A tocó el `index.html` de sus 9 páginas** (balanza, termómetro, probeta, pH, dinamómetro, mechero,
+     separación, clasifica y vacunas), por encargo de Gato: precargas de portada, modelos y datos después del
+     `viewport`, y el bloque `armado:inicio … armado:fin` en lugar de la lista de `modulepreload` y del
+     `<script type="module">` del final. Su `.js` no se tocó. Si su rama cambió esos `index.html`, al unir main
+     conserven el bloque y las precargas.
+  2. **Desde ahora, lección 12 también para ustedes:** al tocar un `.js` de sus piezas o del kit, `npm run armar`
+     antes del commit (la página carga `<pieza>/armado/`; con `?fuente` carga el código legible). Agreguen
+     `import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";` al principio de sus 9 suites para que se detengan
+     con el armado viejo. Si agregan un modelo o un `.json` a una página, su línea de precarga
+     (`revisar-precargas.mjs` avisa).
+  3. **Separación: 6.3 s de arranque (tope 5) y 377 KB de GLB (tope 300).** Ya baja todo a la vez; falta quitar
+     ~200 KB de antes del «listo»: aligerar modelos (el mechero pesa 104 KB, también en termómetro y mechero) o armar la
+     mesa por etapas (tripié, cápsula, pinzas y mechero, 181 KB, después del «listo»: no se usan hasta evaporar).
+  4. **Portada de la probeta: 152 KB** (las demás, 30–70): tarda 3.1 s en verse. Volver a exportarla más ligera.
+  5. **Balanza:** `balanza.js` tiene la llave `viajando` dos veces en el mismo objeto (líneas 1048 y 1092; gana la
+     segunda, que no cuenta `carga3d`). esbuild lo avisa al armar.
+  6. **Hechos de sus pedidos:** separación y mechero en `medir-arranque.mjs` y `revisar-precargas.mjs`; separación
+     medida con la PC libre; `docs/siguientes-piezas.md` al día.
+- **A C · arranque < 5 s y llamadas (10 dic, receta en el estándar §16; tabla en `docs/rendimiento.md`):**
+  1. **Tres líneas por página** (ya hereda lo demás de `kit/arranque.js`): en el `<head>`, después del `viewport`,
+     `<link rel="preload" as="image" href="portada.webp" fetchpriority="high">` y un
+     `<link rel="preload" as="fetch" href="….glb" crossorigin>` por modelo (y por `.json` de datos).
+     `revisar-precargas.mjs` dice qué le falta a cada pieza.
+  2. **Armar sus piezas** (es lo que más baja el arranque: microscopio 7.0 → 4.8 s): bloque
+     `<!-- armado:inicio entrada="pieza.js" -->` / `<!-- armado:fin -->` en lugar de los `modulepreload` y del
+     `<script type="module">`, y `npm run armar` (lección 12: volver a armar al tocar su `.js` o el kit).
+  3. **`juntar()` de `kit/npr.js` en pH y dinamómetro** (99 y 92 llamadas): se llama una vez con el modelo ya preparado,
+     con `cuerpoDe(malla)` = el nodo más cercano que se mueve o que se toca por separado y `sinJuntar(malla)` para lo
+     que cambia de material en vivo (líquidos, tiras, lo transparente no entra solo). Ejemplo en `estereo.js` y
+     `demo.js`; `?juntar=0` para comparar fotos. Microscopio 115 → 75 y estereoscópico 101 → 53.
+  4. **Vacunas:** le faltan las precargas de `../kit/lienzo-seguro.js` y `../kit/aviso-error.js`
+     (`revisar-precargas.mjs vacunas` sale con 1).
+  5. **Balanza:** `probar-kit.mjs` lee `balanza.json` de la carpeta de C y hoy falla «orden_guiame con 13 pasos y
+     "leer" pide gramos» (en `demo/microscopio` pasa: 13 pasos y `g`). Si cambiaron los pasos a propósito, avisen el
+     número nuevo para actualizar la prueba.
+  6. **Sin hacer de sus pedidos:** mover `mechero/sonidos.js` al kit y `probar-camara.mjs` sin probeta ni mechero
+     (no entraron en este encargo).
+- **A B y C · semáforo y armado:** lecciones 12 y 13. El lanzador `kit-instrumentos/fuentes/turno.mjs` toma y suelta el
+  semáforo solo (`CARRIL=B|C`). Si tocan un `.js` de `kit/`, corran `npm run armar` antes del commit (los paquetes del
+  microscopio y del estereoscópico llevan su copia del kit).
+
+
+- **A C · Guíame «un paso, una acción» (10 dic, estándar §3 y lección 1):** revisar sus pasos con la misma lupa que el
+  estereoscópico: ningún paso con dos acciones («gira… y afina…»), ninguno que pida lo ya hecho (usar `textos` con `si` en
+  el JSON) y la cámara a la pieza del paso. **Cambios del kit que ya les llegan:** la flecha (`senal.js`) se coloca con la
+  caja propia de cada malla y su punta queda a ≤ 24 px del centro de la pieza (antes podía flotar sobre otra pieza);
+  `a.texto` de `GUIAME.actual()` ya trae el texto resuelto (`a.paso.texto` sigue igual mientras no usen `textos`); en
+  `demo.css`, un botón solo en `.o-barra` ocupa todo el ancho (pH). Si alguna prueba suya medía la flecha, puede moverse.
+
+
+- **A C · rendimiento (9 dic, estándar §16, tabla en `docs/rendimiento.md`), por impacto:**
+  1. **Calidad automática en sus 6 piezas:** `crearCalidad` de `kit/calidad.js` antes del renderer (receta en §16, ejemplo
+     en `microscopio-demo/demo.js` y `estereoscopio/estereo.js`) y `CALIDAD=ligera|media|alta` en sus suites: el
+     Guíame completo debe pasar en las tres.
+  2. **Arranque arriba de 5 s con 3G** en todas sus piezas 3D (5.9–7.5 s). Lo primero: precargas que faltan (siguiente
+     punto) y mostrar portada y controles mientras baja el 3D.
+  3. **Cuadros al girar muy abajo de 30** con CPU ×6: pH (99 llamadas, 4 cps) y dinamómetro (92 llamadas, 5 cps) son los
+     peores. Juntar mallas fijas que comparten material para bajar llamadas de dibujo (tope 200, meta < 60).
+  4. **Precargas que faltan:** `kit/lienzo-seguro.js` y `kit/aviso-error.js` en todas; además `respuesta.js` en balanza y
+     termómetro. `node plantilla/modelos/kit-instrumentos/fuentes/revisar-precargas.mjs --escribir` las agrega.
+  5. **Piezas nuevas del kit en lugar de las hechas a mano:** `kit/sostener.js` (verter mientras se sostiene: `sostenVaso`
+     de la probeta), `kit/reloj.js` (`SEG_POR_MIN` del termómetro) y `kit/fantasma.js` (`tAbrioOcular` de la probeta).
+     Uso en el estándar, «Kit v4», y pruebas en `kit-instrumentos/fuentes/tiempo.html`.
+
+
+- **A C · fidelidad «Como en la vida real» (9 dic, `docs/fidelidad.md`, estándar §15), por impacto:**
+  1. **Carta de pH:** copiar los colores de una carta real (propuesta: Macherey-Nagel pH-Fix 0–14; verificar) y
+     poner la marca en la carta. Mientras tanto, rotular en la carta, visible: «Carta ilustrativa: usa la de tu envase»
+     (hoy solo lo dice `tiras-ph.json`).
+  2. **Mechero (termómetro):** encender con cerillo o chispa al abrir la llave y regular el anillo de aire de amarilla
+     a azul; la flama amarilla ya existe en el modelo. Agua: vapor al hervir, nivel que baja y menisco visible (las
+     burbujas ya están).
+  3. **Balanza:** base de marco abierto y angosta, y platillo de acero claro (OHAUS 750-S0); cantos, tornillos y placa.
+     «Pesas a cero» y −/+ de la lectura de cerca, a «Controles alternativos».
+  4. **Portadas con rayas** (balanza 41 014 px, probeta 8 350, dinamómetro 3 650, pH 1 509): correr
+     `node plantilla/modelos/kit/limpiar-portada.mjs <portada.webp>` y agregarlo a su exportación (como en
+     `modelos/estereoscopio/fuentes/exportar.sh`).
+  5. **«Ojos a nivel»** (termómetro y probeta), a «Controles alternativos»; lo real es bajar la vista.
+  6. **Menores:**
+     - más contraste en la graduación de la probeta;
+     - vaso sin el blanco lechoso arriba;
+     - tubo del mechero más largo y grueso;
+     - medidas del dinamómetro con la ficha de Eisco;
+     - foto propia de los cilindros;
+     - que el pintado de Clasifica conserve las formas redondas.
+
+- **A C · sala de sonidos y roce (13 dic, ronda 2; receta en `docs/estandar-instrumentos.md` §17.10):**
+  1. La sala (`interactivos/sala-sonidos/`) ya tiene candidatos CC0 para los objetos de sus diez piezas (claves
+     `<pieza>/<objeto>` en `sala-sonidos/candidatos.json`; la prensa va como `prensa-jeringas/…`). Lo que Gato elija
+     queda en `kit/sonidos/elecciones.json`, pero **solo lo usan las piezas que declaran sus objetos**
+     (`declararSonidos` + `sonarObjeto`). Mientras sigan con `sonar.clic()` y compañía, la elección no suena.
+  2. Sus acciones continuas (pesa corrediza, tornillo del cero, collarín, llave del gas, agitador, émbolos) deben
+     declararse con `continuo: true` y llamar `roceMovido("pieza/objeto", delta, rapido)` en lugar de un clic por paso.
+  3. Hallazgos del inventario: `mechero/sonidos/collarin.mp3` es la misma grabación que `kit/sonidos/anillo-dioptrias.mp3`
+     y la comparten collarín y llave del gas; `kit/sonidos/interruptor.mp3` suena al poner la muestra en la balanza,
+     al mover la sonda del mechero y en «esperar un minuto»; `sonidos-piezas/frasco.mp3` y `pesa.mp3` tienen crédito
+     y ninguna pieza los usa.
+  4. `npm run armar` rehízo el `armado/` de sus piezas porque cambió `kit/sonido.js` (no se tocó su código).
+
+- **A C · usar las piezas nuevas del kit (9 dic):** lo que pidió en «Qué le faltó al kit» ya está (lista y ejemplo en
+  `docs/estandar-instrumentos.md`, «Kit v4»). Las páginas siguen funcionando sin cambios; cuando toque cada una:
+  - dinamómetro: `cargarMesa` en lugar de `prepararModelos`, `crearArrastreA` en lugar de `soltarObjeto`, `crearLupa`
+    en lugar de `pintarLupa`/`conectarLupa`, y `campo` de `crearPrueba` en lugar de `#reto-campo` y `--reto-alto`
+    (quitar entonces sus reglas de `dinamometro.css`: el kit ya sube el reloj);
+  - pH: `cargarMesa` con `copias` para los cinco frascos (`M.de(objeto)` da la copia tocada) y `crearArrastreA` para
+    tira y gotero; `crearArrastre2D` y `apuntar2D` en la carta de cerca;
+  - probeta y termómetro: `cargarMesa`; probeta: `crearArrastreA` para el sólido a la boca.
+- **A C · prueba de tarjetas del dinamómetro:** `captura-dinamometro.mjs` (grupo `tarjetas`) exige que la tarjeta no pase
+  de la mitad del lienzo porque el encuadre se apagaba. Ya no se apaga (cuenta de un lado); la regla puede relajarse.
+- **A C · sigue pendiente** lo anotado el 9 dic en `docs/carriles/C.md` («Pendientes anotados por A»), incluida la
+  falla «alejar tiene tope» de la balanza en `probar-camara.mjs`.
+
+## Notas para retomar — A (agarrar cosas chicas en cel y piloto corregido; 14 dic)
+
+- **Causa:** un dedo que caía a unos px del cerillo o del alambre no tocaba su malla; la página lo tomaba como «libre» y
+  el arrastre giraba la cámara. En el paso 8, además, la vista «flama» dejaba el alambre bajo las vistas y los chips a
+  360 px (el dedo ni llegaba al lienzo).
+- **Arreglo en el kit** (`kit/camara.js`, fase de captura de la ventana, solo dedo y solo eventos de verdad): a 20 px o
+  menos de algo no libre (fuera de «Conocer», que lee `#b-conocer`) se reenvía el gesto corrido hasta la pieza, con la
+  hora del dedo (raspar mide velocidad). Doble toque selecciona (contorno azul); con selección, el dedo que baja en otro
+  lado espera: si arrastra, el gesto se corre hasta el punto seleccionado; si solo toca, suelta. Segundo dedo: es de la
+  cámara (si el primero esperaba, se le entrega a OrbitControls donde está).
+- **Prueba** `probar-agarre.mjs` (mechero 360 × 640, DPR 3, arrastres a 15 px): 15 de 15; con el armado viejo fallaban
+  raspar, cerillo a la boca, alambre y selección. Entró a las suites del kit en `suites-cambiadas.mjs`.
+- **Pellizco:** el desvío rompió el pellizco de la separación (el primer dedo caía cerca de la balanza y la pieza lo
+  agarraba; `probar-navegacion` 31 → 31 %). Si el segundo dedo llega antes de que el primero arrastre, el kit le manda
+  `pointercancel` a la pieza y le da el primer dedo a la cámara donde está: 31 → 121 %.
+- **Suites:** probar-agarre 15/15, probar-navegacion 13/13, probar-kit 176/176, probar-camara bien, mechero 74/74.
+- **medir-arranque (mediana de 3, 3G simulada):** mechero bien (3.9 s; ligera 54 cps, 47 llamadas). **Separación fuera:**
+  arranque 6.5 s en las tres calidades (tope 5 s; ligera 37 cps, 174 llamadas, 106 k triángulos, 766 KB, 21 pedidos).
+  Pedido a C abajo de «Pedidos».
+
+## Notas para retomar — A (cola de la noche: cámara, pendientes de la ronda 2 y un dueño por sistema; 14 dic)
+
+- **Parte 1 · cámara del kit** (`kit/camara.js`, receta en el estándar §17.4 y en `docs/arquitectura.md`).
+  - Bug de C: `verTodo` con `marco: true` medía con la franja sin los chips de `evitar` pero la cámara proyecta en la
+    franja del marco; ahora se aleja en proporción y corre el punto que se mira. Reproducido con el centrado viejo
+    (mechero 360 × 640: 5 piezas cortadas) y arreglado (0).
+  - Navegación en todas las piezas sin tocar sus páginas: `zoomToCursor` (rueda y pellizco), paneo solo con mouse
+    (clic derecho o Shift; se decide en pointerdown en fase de captura), doble clic sobre un objeto lo encuadra
+    (`objetoDe`: el modelo hijo de la escena; si es casi toda la pieza, una parte más chica), tope del punto que se mira
+    en la caja de todas las mallas + 10 %, siempre (con el mouse la separación abre un gesto «conocer» y `activo()` da
+    falso durante el arrastre: por eso el tope no depende de `activo()`).
+  - `CAM.ir(pose, ms)`: viaje del kit; emite start/end de los controles para que el «Ver todo» automático de la página
+    (`orbitado`) no deshaga el encuadre (esa fue la causa de que el doble clic no hiciera nada en la separación).
+  - Ojo: el centro de la caja de la balanza es hueco (marco abierto); el doble clic ahí es «lugar libre» → vista completa.
+  - Suites: `probar-navegacion` 13/13, `probar-camara` 4 piezas bien, mechero 74/74, separación 51/51.
+- **Parte 2 · pendientes de la ronda 2.** `medir-arranque` en las 5 piezas del piloto (`docs/piloto.md`), 1 corrida, PC
+  libre (`--medida`): todo dentro del presupuesto. Ligera: microscopio 4.8 s / 36 cps, estereoscópico 4.5 s / 45,
+  termómetro 4.6 s / 47, balanza 4.1 s / 58, probeta 4.3 s / 57. El microscopio queda a 0.2 s del tope de 5 s.
+  `captura-demo` con `SOLO=muestras` (zoom de la tarjeta «Foto real»: 2.36× bajando 84 KB) 73/73;
+  `captura-estereo` completa 70/70 (la que contaba 4 muestras ya cuenta 9).
+- **Parte 3 · un dueño por sistema** (`docs/arquitectura.md`). `npm run revisar:duenos` (`revisar-duenos.mjs`, sin
+  navegador; reglas C1–C5 de cámara y S1 de sonido; autoprueba con una pieza falsa: 5 de 5 reglas detectadas).
+  Excepciones con su porqué: la prensa (C5, tope `lejos × 1.6`), el marco propio del microscopio (C3, pendiente pasarlo
+  a `marco: true`) y la sonda de `encuadre-piezas` (C2). El siguiente paso es que el `viajar()` de cada pieza sea
+  `CAM.ir`. Integración continua: `.github/workflows/revisar.yml` (Windows; `suites-cambiadas.mjs` elige las suites).
+
+## Notas para retomar — A (ronda 2: foto en el campo, muestras nuevas, sala de sonidos; 12–13 dic)
+
+- **Parte 1 · la foto es la muestra (microscopio).** Cebolla, sangre, hoja y maguey ya llevan la foto real dentro
+  del campo en 4×, 10× y 40× (sangre también a 100×), con el selector Dibujo → Realista → Foto. Receta en
+  `docs/estandar-instrumentos.md` §17.9.
+  - Dónde: `celulas.js` (`foto.porFov`, `fotoDe`, `dibujarFoto` con mosaico en espejo recortado con la orilla del
+    tejido), `demo.js` (`fotoCampo`, `conFoto`, crédito corto bajo el campo, nota de la foto una vez).
+  - Escala: `fotos/creditos.json` lleva `um`, `um_evidencia` y `en_el_campo` por foto. Medidas con barra: hoja-10x
+    0.2553, hoja-40x 0.0756, menta 0.0632, maguey-10x 0.2565 µm/px. Las demás son estimadas por una estructura
+    (glóbulo rojo, núcleo, estoma) y dicen «verificar».
+  - Fotos nuevas (mosaicos): `cebolla-40x-campo` (Berkshire «300x», CC0), `sangre-40x-campo` («200x», CC0),
+    `sangre-100x` («400x», CC0), `hoja-40x-campo` (Ermini, CC BY 4.0).
+  - Hallazgo: tres fotos estaban en un aumento que no era el suyo. `cebolla-40x` (rotulada «3000x») cubre 50–80 µm;
+    `hoja-4x` cubre 1650 µm (campo de 10×) y `hoja-40x` cubre 196 µm (campo de 100×). Las dos primeras ya no van a
+    ese objetivo dentro del campo; siguen en la ficha.
+  - Límites que se ven: a 4× la sangre y la hoja repiten la foto en espejo (la foto cubre 3 mm y 1.65 mm de los
+    4.5 mm del campo); la hoja a 4× tiene manchas de luz que delatan el espejo; el maguey a 10× es un molde sin color.
+  - **No hay laminilla virtual libre** de cebolla, sangre periférica, hoja, maguey ni mejilla (se buscó en Commons,
+    Zenodo, Figshare, BioStudies y Openverse). Lo único escaneado completo es un frotis cervical (Zenodo
+    10.5281/zenodo.19072058, CC BY 4.0, 17 884 × 17 396 px, ≈ 0.45 µm/px estimado): mismas células escamosas que la
+    mejilla pero con tinción de Papanicolaou. No se integró: decide Gato si vale como «mejilla».
+  - **Mejilla y yogur se quedan con tarjeta «Foto real»:** no hay foto de mejilla a 4× o 10× ni de yogur en campo
+    claro con escala. El charco sigue con dibujo animado más foto.
+- **Parte 2 · estereoscópico.**
+  - La hoja ya llena el campo (`repetir: true`; antes era un rectángulo de 4.9 × 3 mm en un campo de 10 mm).
+  - Cinco muestras nuevas solo de foto: abeja de las calabazas, catarina manchada, escarabajo de dos manchas
+    (USGS, dominio público), pluma de paloma (van Duns, CC BY-SA 4.0) y musgo con liquen (USGS). Créditos y escala
+    en `estereoscopio/fotos/creditos.json`; solo la pluma tiene tamaño dicho por el autor, las demás «verificar».
+  - Herramienta nueva: `quitar-fondo.mjs` (quita solo el negro que toca la orilla) y `hacer-mosaico.mjs --alfa=si`.
+  - **Pila de enfoque: no existe ninguna libre de seres vivos.** El código ya la acepta (`FOTOS[id].pila`), pero las
+    muestras siguen con `cuerpo`/`baja`. Hay una pila de roca (Zenodo 20590747, CC BY 4.0, gris y sin alinear).
+  - No se integraron: flor (Tigridia y soya: sin tamaño fiable), semilla germinando (solo fotos de celular) y ala
+    de mosca (el original no bajó: Commons limita las descargas). Rutas y licencias en el informe del scratchpad;
+    si se retoma, bajar de uno en uno con minutos de por medio.
+- **Parte 3 · sonidos.** §17.10 del estándar.
+  - `kit/sonido.js`: tomas (`partir`, `otraToma`), variación de tono y volumen, `roce` y `roceMovido` (bucle sin
+    costura, volumen y tono por velocidad, se apaga solo), elecciones (`kit/sonidos/elecciones.json` + localStorage
+    `codice-sonidos-elegidos`), `probarSonido` para la sala.
+  - Sala: `plantilla/interactivos/sala-sonidos/` (91 objetos de las 12 piezas, 345 candidatos CC0 de freesound,
+    5.5 MB). Se rehace con `preparar-sala.mjs <carpeta de crudos>`; los crudos (58 MB) no están en el repo.
+  - **Nadie ha oído los candidatos:** se eligieron por título, duración y forma de onda. Gato decide en la sala.
+  - Los mandos continuos del microscopio y del estereoscópico suenan hoy con roce sintetizado (sus archivos viejos
+    son clics de 0.1–0.35 s y siguen en `kit/sonidos/`: no se borran sin OK de Gato).
+  - `microscopio/aceite` y `microscopio/revolver-giro` no tienen candidatos en la sala (sintetizados).
+- **Parte 4 · pendientes.**
+  - Yogur a 100× con aceite de inmersión: frasco gotero junto al microscopio (procedural), gota sobre la laminilla,
+    100× sin gota se ve oscuro y borroso, 40× con gota queda manchado (error de sesión `aceite40`).
+  - Perillas bajo el ocular a 360 px: el 3D se acerca solo al mando de la pista (`CERCA_LIBRE`, `seguirPista`),
+    con «Ver todo» / «Acercar». La perilla macro pasó de ≈ 10–25 px a ≈ 55 px de zona.
+  - Toque al revólver a 10×: en la revisión de uso (360 × 640, toques reales) el revólver pasa a 10× y a 40× desde el ocular, en la vista «Ver todo». Con el 3D acercado a la pista el revólver queda fuera de cuadro: se toca «Ver todo» primero. Falta que Gato lo confirme en su cel.
+- **Suites (13 dic):** `captura-demo` completa 300 bien y 9 fallas de la propia prueba, corregidas y repetidas (recorrido 34/34, laminillas 106/106; el recorrido ya tiene 25 partes por el frasco de aceite); `captura-estereo` 69/70 (la falla era la prueba que contaba 4 muestras; ya cuenta 9); `probar-sonido` 18/18; `revisar-sonidos` sin fallas; `revision-uso` estereo 36/36 limpios y micro 44/44 limpios. Las suites ahora traen a la vista lo que tocan (el cajón creció con los créditos).
+- **Decisiones tomadas sin preguntar (Gato trabajaba aparte):** el botón «Foto real» se oculta donde la foto va en
+  el campo; `elecciones.json` empieza vacío; las fotos viejas de aumento equivocado no se borran.
+
+## Notas para retomar — A (pulido, 12 dic)
+
+- **Qué quedó (rama demo/microscopio, un commit por parte):** toques (`kit/toques.js`, §17.1), un panel a la vez
+  (`kit/paneles.js`), etiquetas que no se enciman (`kit/acomodo.js`, `etiquetas.js`, `rotulos-auto.js`), «Ver todo»
+  (`CAM.verTodo` y `CAM.cortadas`), portada sin estorbos, un sonido por objeto (`kit/sonidos/catalogo.json`,
+  `revisar-sonidos.mjs`), fotos reales en todos los aumentos con foto prestada («Foto a 40×»), revisión de uso real
+  (`revision-uso.mjs`, §17.7) y detalle del dibujo de las laminillas.
+- **Errores reales que sacó la revisión de uso** (los tres ya corregidos):
+  1. `pxPorMetro` de `kit/toques.js` no contaba el corrimiento de la vista: las zonas chicas no llegaban a 40 px.
+  2. Estereoscópico: el crédito de la foto (botón `#o-verfoto`) heredaba `visibility: hidden` de `.o-texturas`: no
+     se veía ni se podía abrir la tarjeta de la foto. Arreglo en `estereo.css`.
+  3. Microscopio: tras girar el revólver, el rebote final quedaba a medias cuando el dibujo se pausaba y el siguiente
+     toque al revólver se perdía (`siguienteObjetivo`). Además la pista decía «afina con el tornillo chico» cuando el
+     micro ya no alcanzaba el foco: ahora manda al macro (4× y 10×) o a regresar a 10× (40×).
+- **Lo que no quedó cómodo y se dice tal cual:** en 360 × 640, bajo el ocular, el 3D chico deja al macro y a las perillas
+  del carro una zona de toque angosta (2 a 4 de 25 puntos de la rejilla). Se pueden tomar, pero no cómodo; lo cómodo ahí
+  es «Perillas» y las vistas de cerca. La revisión lo lista como nota (·), no como falla.
+- **Dibujo de las laminillas (Parte 9):** el detalle fino estaba atado a `s` (px por µm) con umbrales pensados para un
+  lienzo grande: en un cel (295 px, calidad ligera) a 40× nunca se activaba. Ahora sangre, yogur y charco lo activan
+  con `s > 0.55`, y cebolla y mejilla con el campo de 40× (`lim < 520`). Sangre a 4× y 10× en pantalla chica usa un
+  patrón (`punteadoSangre`), no miles de círculos.
+- **Fotos que siguen faltando:** mejilla 4× y 10×, yogur 4× y 10× (usan la prestada); maguey 40× (1588 px) y hoja 40×
+  (2150 px) no tienen reemplazo de 2500 px con licencia libre: se quedan, y hoja 40× ganó una segunda foto (menta).
+- **Pendiente:** tabla de `medir-arranque` de las 10 piezas (CORRIDAS=3); los sonidos se eligieron por título y forma
+  de onda, nadie los ha oído en un cel; C tiene que adoptar `elegirToque`, `crearRescate` y `CAM.verTodo`.
+
+## Notas para retomar — A (portada inmediata en las 11 piezas y letra de la pizarra, 11 dic)
+
+- **Decisión: la receta va igual en todas, sin tocar el código de C.** A editó solo el `index.html` de las 9 páginas de C
+  (precargas y bloque de armado) y corrió `npm run armar`. Es lo que Gato pidió («todas las piezas»); aviso y pedidos
+  a C arriba. Las 9 suites de C pasaron sobre lo armado (una por una, con el semáforo): 850 pruebas, 0 fallas.
+- **Medido (PC libre, mediana de 3, ligera, 3G, CPU ×6):** tabla en `docs/rendimiento.md`. 10 de 11 bajan de 5 s.
+- **No se pudo: la separación (6.3 s; antes 8.4).** Es peso (748 KB; 377 de modelos), no orden de carga. Bajarla pide
+  aligerar modelos o armar la mesa por etapas en `separacion.js` (pedido 3 a C). No se hizo desde A: es rehacer
+  cómo arma su escena una página de C, y quitar modelos del arranque sería quitar lo que se hace.
+- **Cuadros por segundo: la medida no es estable** (el microscopio, sin cambios, dio 27 y 37 el mismo día). No atribuir
+  diferencias de ±10 a un cambio de código; falta el cel real.
+- **Letra de la pizarra:** bloque `@media (min-width: 1600px)` al final de `kit/demo.css` y de `estereo.css`. Las
+  piezas de C lo heredan (misma carcasa), pero no se probaron a 1920: sus suites no tienen esa pantalla.
+- **Para Gato:** la lección 12 de `docs/lecciones.md` todavía dice «el microscopio y el estereoscópico»; ya son las 11
+  (no la edité: no es mi archivo). `revisar-precargas.mjs` ahora avisa de modelos sin adelantar aunque se pidan con
+  una lista (`MODELOS`).
+- **Semáforo:** una tanda larga (9 suites, 1 h) pasa de los 45 min; se renovó la hora a mano entre suites.
+
+## Notas para retomar — A (mini 3D del ocular en el cel, 11 dic)
+
+- **Qué cambió:** el 3D chico bajo el ocular del microscopio ya no tiene la cámara fija: un dedo en vacío gira la vista,
+  dos dedos acercan o alejan, con límites alrededor del encuadre lateral (`ponerCerca` en `demo.js`, como el
+  estereoscópico). Guíame lleva la cámara a la pieza del paso (`CERCA_PASO` por grupos: tornillos, revólver, luz,
+  diafragma, carro, platina). Los dos instrumentos dibujan ese 3D a la resolución real (`dprLienzo()`: hasta 3,
+  también en «ligera»; al volver, la calidad automática). En el cel (< 600 px, vertical) el 3D del ocular crece:
+  campo de 88 a 82 % del ancho y menos espacio entre campo, fila, guía y «Volver» (`kit/demo.css`).
+- **Decisión:** en el microscopio «Centrar» ya era «Centrar muestra» (mueve la laminilla, no la cámara); no lo cambié.
+  Para regresar la cámara agregué «Ver todo» arriba a la izquierda del 3D, igual que el estereoscópico (y el doble
+  toque no aplica bajo el ocular). Si Gato prefiere otro nombre, es el texto del botón `#o-vertodo`.
+- **Dos dedos:** `kit/dedos.js` (nuevo, también lo pueden usar las piezas de C). El estereoscópico ahora decide en
+  `pointerdown` en fase de captura (antes, OrbitControls veía primero el dedo en la perilla).
+- **Prueba nueva:** `kit-instrumentos/fuentes/prueba-ocular-cel.mjs micro|estereo` (21 revisiones por pantalla).
+  Final: 64 de 64 en cada uno; suites completas: microscopio 302 de 302, estereoscópico 63 de 63.
+
+## Notas para retomar — A (aulas: tableta y pizarra, 11 dic)
+
+- **Pruebas:** `PANTALLAS=aulas captura-estereo.mjs` (Guíame en oculares y vista normal, más revisión de botones) y
+  `SOLO=aulas captura-demo.mjs` (13 pasos con toques reales, 6 por el ocular, botones y «¡Listo!»; `AULA=1024` corre una
+  sola pantalla). Final: estereoscópico 73 de 73, microscopio 21 de 21.
+- **Arreglos:** el Guíame del microscopio acerca la cámara a la platina en los pasos de la pinza y la laminilla
+  (`VISTA_PASO`; en 1024 × 768 la pinza abría en ~15 px y el dedo no llegaba al tope); la tarjeta de Guíame en horizontal
+  baja a 160 px si hay botón de laminilla/muestra (lo tapaba); ese botón, la lupa de la foto y «Ver todo» del 3D de cerca
+  a 40 px desde 600 px de ancho; en tableta vertical el campo de los oculares baja 72 px para no quedar bajo «Sonido».
+  En cel no cambia nada.
+- **Para Gato:** la letra de la pizarra ya se agrandó (notas de arriba). Falta probar en una pizarra real (puede
+  reportar el dedo como ratón).
+- **Umbral de botones:** 40 px (la medida de los controles del kit), no 44: con 44 fallaban las pestañas de vistas,
+  que son de diseño. Lo de un «Controles alternativos» cerrado y el crédito de la foto no cuentan.
+
+## Notas para retomar — A (arranque < 5 s y menos llamadas, 10 dic)
+
+- **Decisión: el arranque rápido va en el kit** (`arranque.js` + `demo.css`), no pieza por pieza; por página solo las
+  líneas de precarga y el bloque de armado. Receta en el estándar §16.
+- **Qué bajó el arranque:** precargar portada y modelo (portada 5.4 → 1.7 s) y, sobre todo, **armar** (35 pedidos y
+  612 KB → 13 y 494 KB en el microscopio). Sin armar no se llegaba (6.3–6.6 s). Gato dio el OK a esbuild el 10 dic.
+- **Armado:** `npm run armar` (`kit-instrumentos/fuentes/armar.mjs`); `armado/` se sube al repo; `?fuente` carga el
+  código legible. Suites, medidor, `revisar-precargas` y la USB se detienen con el armado viejo (`armado-al-dia.mjs`).
+  `package.json` en la raíz con `"type": "module"` (sin él Node avisa en cada import del kit).
+- **No se hizo, a propósito:** diferir la fuente (riesgo de letra de respaldo en la portada y en los lienzos) y diferir
+  células, campo, sonido y examen del microscopio (`MUESTRAS` se usa en todo `demo.js`); el modelo de detalle solo
+  pesa 35 KB más que el aprobado y cambiarlo sería rediseño.
+- **Cuadros al girar siguen bajo 30** con CPU ×6 y GPU por software (ver tabla): `juntar()` bajó las llamadas, pero el
+  presupuesto de 30 cps en ligera todavía no se cumple en esa medida. Falta el dato de un cel real (lección 4).
+- **`juntar()`:** las mallas originales quedan con material invisible (siguen tocables y con sus hijos); las juntas no
+  se tocan (`raycast` vacío). «Conocer» realza la junta del cuerpo (`uElegida`); `contornosChicos` usa `uMinRadio`.
+- **Luces del estereoscópico:** «Luz de arriba» y «Luz de abajo» en «Controles alternativos»; la guía de los oculares
+  ya no las señala (se prenden con el interruptor 3D).
+- **Pruebas (10 dic, sobre la versión armada):** estereoscópico 63 de 63; microscopio completa: 300 ok y 2 fallas de
+  tiempo, una por correr a la vez que otro carril («selector en el ocular», pasa con la PC libre) y otra de la prueba
+  («girar 4 veces rápido dentro del ocular» esperaba 1.5 s fijos; ahora espera a que encaje); `SOLO=muestras` con
+  `CALIDAD=alta`: las tres «Dibujo → Realista → Foto» pasan. `probar-kit`: 132 ok y la falla de la balanza de C (pedido 5).
+- **`medir-arranque.mjs`:** `CORRIDAS`, `CASCADA`, `H2=1` (HTTP/2 como GitHub Pages; dio casi lo mismo que HTTP/1.1:
+  4.8 y 4.2 s).
+
+## Notas para retomar — A (paso de 4× del estereoscópico, 10 dic)
+
+- **Estereoscópico:** «Sube a 4×» se dividió en «Sube a 4×» (selector; «Son 40 aumentos: selector 4× por ocular 10×») y
+  «Enfoca a 4×» (perillas negras). Si ya está en 4×, el primero se salta solo. Textos que cambian con el estado en el JSON
+  (`textos`): tubos (ya mirando), enfoca (ojo ya tapado), dioptría, apagar (cuál luz). La cámara encuadra la pieza de
+  cada paso (`CERCA_PASO` en los oculares, `VISTA_PASO` en la vista normal) y la flecha va a la perilla de frente.
+  «4×» de la fila y «Cambiar a 2×» de la barra pasaron a «Controles alternativos».
+- **Microscopio:** «Objetivo 10×» se dividió en girar el revólver y «Enfoca a 10×» (13 pasos); «Enfoca» ya no pide tocar
+  el ocular si ya se mira; en el ocular la guía señala el revólver 3D (antes, el botón «Girar revólver»); «4×» de la fila
+  y «Girar revólver» de la barra quitados (queda el de «Controles alternativos»).
+- **Pruebas:** Guíame completo a 360/390/412 @3 en las dos piezas; en cada paso la pieza dentro del lienzo, sin nada encima
+  y la flecha sobre ella (`__estereo.aLaVista()`); en el estereoscópico, luz, selector, perillas y apagar con el dedo.
+
+## Notas para retomar — A (cola de la noche, 9 dic)
+
+- **Dioptría del estereoscópico:** la página estaba bien (nitidez 51 con dioptría 4 contra 194 con 0; ojo tapado con
+  brillo ~99, no negro). Fallaba la prueba: esperaba 400 ms fijos y el desenfoque fuerte tarda más la primera vez. Ahora
+  espera el campo nuevo (`__estereo.pintadas()`) y que la nitidez se asiente (lección 2).
+- **Calidad automática:** `kit/calidad.js`. Elige por tarjeta (GPU), memoria y núcleos; luego baja un nivel si la mediana
+  de 45 cuadros pasa de 1/24 s (a ligera si pasa de 1/12 s), sin recargar y nunca sube. `?calidad=` la fija. Baja:
+  resolución, antialias, contornos de piezas chicas, grano, sombras, detalle lejano, texturas y cuadros de mosaico. El
+  zoom de las fotos reales (z ≥ 0.5) no se toca (`holgura(z)` en `mosaico.js`).
+- **Mediciones:** varias corridas se mezclaron con suites de B y C; los cps de esas no valen. La tabla final se tomó con la
+  PC libre. Nadie llega al presupuesto salvo Clasifica: el costo es JS y llamadas por cuadro con CPU ×6.
+- **Pendiente de A:** juntar mallas fijas por material en microscopio y estereoscópico (115 y 101 llamadas); portada y
+  controles antes del 3D para bajar el arranque.
+- **VE-M5:** la ficha (147 × 350 × 224 mm, platina 130 × 130) ya coincide con el modelo (148 × 340, platina 132 × 143):
+  no se remodeló. Columna del estereoscópico a cromo; GLB del mismo tamaño.
+- **Kit nuevo sin usar aún:** `sostener.js`, `reloj.js`, `fantasma.js` (probadas en `probar-kit.mjs`, página `tiempo.html`).
+
+## Notas para retomar — A (fidelidad «Como en la vida real», 9 dic)
+
+- **Entregado:** `docs/fidelidad.md` con hojas lado a lado en `docs/fidelidad/`. Las fotos son de Commons y los créditos
+  van en cada hoja.
+- **Regla:** estándar §15 y lección 8. La vieja 8 pasó a ser la 9, y así hasta la 11; «regla 11» se actualizó aquí.
+- **Luz a «Controles alternativos»:** microscopio y estereoscopio. `#b-luz` sigue con el mismo id dentro de
+  `<details class="alt-mesa">`, así que el JS y `captura-*.mjs` no cambian.
+- **Herramientas:**
+  - `plantilla/modelos/kit/limpiar-portada.mjs` (`--revisar` para contar rayas);
+  - `plantilla/modelos/kit-instrumentos/fuentes/hoja-fidelidad.mjs`.
+- **Decisiones tomadas solo (Gato puede cambiarlas):**
+  - modelo del microscopio: Velab VE-M6, con VE-M5 como alternativa escolar, sin leer su tabla (es imagen);
+  - carta de pH: propuesta Macherey-Nagel pH-Fix;
+  - no se rehízo la base del microscopio sin medidas reales.
+- **Pendiente A:**
+  - base y brazo del microscopio con las medidas del modelo (Blender);
+  - columna del estereoscopio cromada.
+- **Pruebas (9 dic):**
+  - **Microscopio:** `captura-demo.mjs` dio 293 ok y 3 fallas:
+    - diatomeas Dibujo → Realista, ya conocida;
+    - «inercia del macro al soltar», que depende del tiempo y ya estaba marcada como intermitente;
+    - «Conocer: tocar el tubo», donde el toque cayó en el ocular.
+    Ninguna toca la barra de abajo.
+  - **Estereoscopio:** `captura-estereo.mjs` dio 47 ok y 1 falla: «dioptría movida: el ojo izquierdo se ve borroso».
+    Es la nitidez del ocular, medida tras 400 ms, y no tiene relación con el cambio. Revisarla en el siguiente encargo.
+  - El desplegable «Controles alternativos» se revisó en una captura de 412 × 915.
+- **Para regenerar las hojas:** las fotos se bajaron a la carpeta temporal de la sesión, que se puede borrar. Si ya no están, hay que
+  volver a bajarlas de Commons, buscando por la descripción y el autor de cada crédito en `docs/fidelidad.md`.
+
+## Notas para retomar — A (lecciones y kit v4, 9 dic)
+
+- **`docs/lecciones.md`** (nuevo, enlazado desde `CLAUDE.md`): las reglas del taller.
+- **Kit v4** (pedidos de C): `kit/mesa.js`, `crearArrastreA` en `kit/movimiento.js`, `kit/lupa.js`, `kit/arrastre2d.js`,
+  `apuntar2D` en `kit/senal.js`, `campo` en `kit/prueba.js` (y `pide` en `retoDeDatos`), encuadre de `kit/camara.js`
+  y estilos `.kit-reto-campo` y `.kit-lupa` en `kit/demo.css`. Ejemplo en el estándar, «Kit v4».
+- **Decisiones tomadas sin preguntar:**
+  - «Flecha y arrastre 2D» se leyó como dos cosas: la flecha de Guíame sobre algo 2D (que además puede viajar del
+    objeto al destino para enseñar el arrastre) y un arrastre a destino para lienzos 2D.
+  - No se cambió ninguna página de C: las piezas quedan en el kit y C las adopta (ver «Pedidos»).
+  - `cargarMesa` recibe el `GLTFLoader` de la página en lugar de importarlo, para no atar el kit a los `addons`.
+  - Encuadre: si con la tarjeta de un solo lado la franja queda en menos del 30 %, se encuadra sin contar la tarjeta
+    (las barras siguen contando) en lugar de usar el lienzo entero.
+- **Pruebas:** `probar-kit.mjs` corre también `mesa.html` (36 casos) y 7 casos «reto con campo» en `dom.html`.
+- **No se hizo de la lista de C** (no venía en el encargo): texto literal en condiciones, `phDeMezcla` con ácidos
+  débiles, reloj acelerado, «sostener para verter», clic fantasma al cambiar de vista, sonidos propios de la balanza.
+
+
+## Notas para retomar — A (grano en vivo a prueba y nivel por enlace, 9 dic)
+
+- **Grano en vivo, solo de prueba:** `estereoscopio/?grano=1`. `kit/npr.js` tiene `usarGrano()` y la variante `GRANO` del
+  sombreador (ruido por código en el espacio del objeto, en metros: manchas de dos tamaños, orilla de pincel en el
+  paso de tono y grano fino que se apaga de lejos; `PAPEL` da la fuerza por color). No toca el contorno (es otro
+  material) ni el metal. Sin el parámetro no hay `defines` ni uniformes nuevos: el sombreador es el de siempre.
+- **Medidas** (`modelos/estereoscopio/fuentes/medir-grano.mjs`, 390×844 DPR 3, lienzo 780×1688 porque la página topa
+  el DPR en 2; un Chrome nuevo por caso, 2 vueltas):
+  - GPU de la PC, CPU ×4, girando: 179 cps sin grano y 179 con grano (topa en el refresco de la pantalla); 5.9–6.3 ms
+    por cuadro dibujado y leído en los dos.
+  - GPU por software (peor caso): 49–51 ms por cuadro sin grano, 83–84 con grano (**+67 %**).
+  - Memoria de JS: 4.5 MB en los dos. El grano no carga texturas ni búferes: memoria de GPU igual.
+  - **Sin medir:** un cel real. La PC no distingue; el dato que decide es el del Motorola de Gato.
+- **Si se queda:** llamar `usarGrano()` en los demás instrumentos antes de crear materiales y repetir la medida. **Si
+  no:** quitar `usarGrano`, `PAPEL` y los bloques `#ifdef GRANO` de `npr.js` y las 2 líneas de `estereo.js`.
+- **Nivel:** sin selector a la vista (decisión de Gato). Enlaces por instrumento y nivel anotados en
+  `docs/carriles/B.md` (sección del 9 dic); `?nivel` comprobado en los 6 instrumentos del kit (18 casos, sin avisos).
+  El microscopio no lee `?nivel`.
+
+## Notas para retomar — A (acabado común y auditoría, 9 dic)
+
+Encargo: consistencia visual y auditoría contra el estándar. Antes se unió `origin/main` a la rama (trae la probeta).
+
+- **Estándar §14 «Acabado común»** (nuevo): materiales `cv_*` con su tabla, cantos gastados, grosor de contorno, nivel
+  de detalle, portada pintada de Blender, encuadre y cómo se revisa con captura.
+- **Hallazgo:** la «textura pintada» del microscopio (grano y manchas) solo existe en los renders de Blender. El 3D
+  en vivo usa `kit/npr.js`, 3 tonos sin textura, igual para todos. El estereoscópico se veía plano por tres cosas:
+  su portada era una captura de la página (sin grano), no tenía la pasada de detalle y salía chico y con contorno
+  delgado. **No se tocó `npr.js`** (cambiaría los 5 a la vez: decisión de Gato si quiere grano en vivo).
+- **Estereoscópico subido de nivel** (`modelos/estereoscopio/fuentes/modelar.py`, mismos nodos y pivotes):
+  cantos gastados en base, soporte, caja de prismas y portaprismas; 10 tornillos con ranura (tapa de pilas, base,
+  soporte, caja de prismas) y ranura en los pernos de las pinzas; «WF10X/20» en los oculares; 5 rayas de dioptrías;
+  aro cromado en la lámpara; logo «amoxtli» al frente. Sin cable (es de pilas). 26 896 triángulos; `.glb` 117 → 134 KB.
+  En la página: contorno 1.1 mm en el cuerpo y 0.8 en lo demás (antes 0.7 parejo) y vista completa más cerca
+  (`tam` 0.18 → 0.155).
+- **Portada del estereoscópico**: ahora es render de Blender con los materiales del kit (`ESTEREO_PORTADA=<ruta>` en
+  `modelar.py`; `exportar.sh` hace modelo y portada). `portada-estereo.mjs` (captura de la página) quedó sin uso:
+  no lo borré.
+- **Herramientas nuevas** en `modelos/kit-instrumentos/fuentes/`: `captura-acabado.mjs` (los 5 lado a lado, todo y
+  de cerca) y `auditar-estandar.mjs` (lo automatizable de los 13 puntos en 390 × 844 + capturas de inicio,
+  bienvenida, conocer, Guíame, de cerca y prueba).
+- **Niveles (§7):** ninguna página dejaba elegir nivel. Ahora `kit/datos.js` lo toma de la dirección
+  (`?nivel=prepa`, `?nivel=examen`) en las 4 páginas con archivo de datos. El microscopio no tiene archivo de datos:
+  sigue solo en secundaria. Falta decidir si lleva selector a la vista.
+- **Lo de C** quedó anotado en `docs/carriles/C.md` («Pendientes anotados por A»): blindaje de la probeta, palabra
+  partida en el termómetro, contraste del vidrio, contorno, acabado de la balanza, encuadre.
+
+Auditoría (✔ cumple · ★ arreglado hoy · ✗ pendiente; detalle arriba y en C.md):
+
+| Punto | Microscopio | Estereoscópico | Balanza | Termómetro | Probeta |
+|---|---|---|---|---|---|
+| 1 Conocer | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 2 Usar | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 3 Guíame | ✔ (anillo propio, no la flecha del kit) | ✔ | ✔ | ✔ | ✔ |
+| 4 Cuidar | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 5 Resultado | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 6 Ponte a prueba | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 7 Niveles | ✗ sin archivo de datos | ★ por dirección | ★ por dirección | ★ por dirección | ★ por dirección |
+| 8 Para todos | ✔ | ✔ | ✔ | ✔ | ✗ C: contraste del vidrio |
+| 9 Datos reales | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 10 Evidencia | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 11 Nada se traspasa | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 12 Interfaz | ✔ | ✔ | ✔ | ✗ C: palabra partida | ✔ |
+| 13 Blindaje | ✔ | ✔ | ✔ | ✔ | ✗ C: falta todo |
+| 14 Acabado | ✔ referencia | ★ | ✗ C: contorno, cantos, tornillos | ✗ C: contorno | ✗ C: contorno |
+
+Límites de la auditoría: los puntos 2, 4, 9 y 11 se revisaron con los datos y con capturas, no con un celular real;
+el 9 (fuentes) solo comprueba que existan, no las vuelve a leer.
+
+## Notas para retomar — A (blindaje en celular, 8–9 dic)
+
+Encargo en modo noche: blindar los instrumentos contra fallas que solo pasan en celular (como el campo negro con un
+ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje en celular»**.
+
+- **Hecho en los 4 instrumentos de esta rama** (microscopio, estereoscópico, balanza, termómetro):
+  - `kit/arranque.js` (primero en cada `index.html`): aviso aunque los módulos no carguen; rellenos de `roundRect`
+    y `Array.at`.
+  - `kit/aviso-error.js`: aviso en pantalla («Toma captura de pantalla y mándala», cada error una vez) para errores
+    al pintar, promesas sin `catch` y fallas de carga (modelo, fotos, mosaicos, texturas, créditos, laminillas).
+    `registrarError` de cada página ahora es `reportar`. `kit/mosaico.js` ya no se calla si no carga.
+  - `kit/lienzo-seguro.js`: lienzos blandos, modo seguro, vigía de campo negro y vigía de vista 3D vacía.
+- **La probeta NO está en esta rama** (vive en `instrumentos/piezas`, carril C, igual que el pH). No la toqué. La
+  revisé en solo lectura: mismo esqueleto que balanza y termómetro, su lectura usa `roundRect` y no tiene mezclas,
+  filtros ni patrones. **Pedido al carril C** (al traer `main` con este kit), en probeta y pH, 5 cambios:
+  1. `<script src="../kit/arranque.js"></script>` antes de `tema.js` en su `index.html`;
+  2. `import { instalarAvisos, reportar } from "../kit/aviso-error.js"` e `instalarAvisos("probeta")`;
+  3. `registrarError(err)` → `reportar(err, "probeta")` y quitar su `addEventListener("error", …)`;
+  4. `vigilarNegro` tras `pintarCampo()` y `vigilarVista3d` tras `renderer.render` (copiar de `balanza.js`);
+  5. ganchos `sonda3d` y `campoDebe` en `__probeta`, y en su suite el recorrido de Guíame con `crearRevisor`
+     (copiar de `captura-balanza.mjs`: `for (const B390 of [true, false])`).
+- **Qué se cambió por formas seguras:**
+  - Estereoscópico: TODO el campo va en lienzos blandos (visible, ojos, capas, caché y niveles de la foto): las
+    mezclas (`lighten`, `multiply`, `screen`, `lighter`, `destination-*`) se hacen en el procesador. La foto que se
+    repite (chía, nopal) ya no usa `createPattern` con transformación: `drawImage` en ciclo. La caché del dibujo
+    tenía tope de 28 lienzos de hasta 2048 px (hasta ≈ 450 MB): ahora además 24 MP en total y suelta la memoria.
+  - Microscopio: sus lienzos salen del kit. Normal: con tarjeta de video, como antes (Gato ya lo probó en su cel y no
+    hay con qué medir en un cel real cuánto más lento sería en el procesador). Si el vigía ve el campo negro: aviso,
+    **modo seguro** (todo en lienzos blandos; al visible solo llega una copia) y queda guardado para la siguiente
+    carga. `ctx.filter` se prueba de verdad (`conFiltro()`); el patrón de grano ya no puede pintar con el color
+    anterior si `createPattern` da `null`; al cambiar de tamaño suelta la memoria de sus lienzos.
+  - Balanza y termómetro: solo dibujan con `source-over` (sin riesgo de mezclas); su riesgo era `roundRect`
+    (Chrome 99, Safari 16) y `Array.at`: cubiertos con los rellenos.
+  - Ningún lienzo pasa de 4096 px (el mayor: 2048 px, la foto en espejo del estereoscópico).
+- **Sin cambiar (anotado):** en el microscopio siguen `createPattern` para rellenar células con textura (no hay forma
+  equivalente sin recortar célula por célula) y las mezclas sobre el lienzo visible en modo normal; los cubre el
+  vigía con el modo seguro. `:has()` en `kit/demo.css` y `estereo.css` (Chrome 105, Safari 15.4) y el `importmap`
+  (Safari 16.4): en un navegador más viejo la página no arranca, pero ahora sale el aviso de `arranque.js`.
+- **Pruebas nuevas:**
+  - `SITIO=<plantilla/interactivos> node plantilla/modelos/kit-instrumentos/fuentes/probar-blindaje.mjs` (25 casos:
+    arranque de los 4 en 390 × 844 @3, avisos, módulo que no carga, navegador sin `roundRect`, campo negro simulado →
+    aviso → modo seguro → el campo vuelve).
+  - En cada suite, Guíame de principio a fin en 390 × 844 @3 con `crearRevisor` (`blindaje.mjs`): microscopio
+    `SOLO=blindaje` (12 pasos y las 9 laminillas en Dibujo y Realista), estereoscópico (por los oculares y con cada
+    ojo tapado), balanza y termómetro (`SOLO=guia`; primero la pasada de 390 y luego la de 412 de siempre).
+  - Si el 8003 está ocupado (carril C), las suites de balanza y termómetro corren con `PUERTO=8031`.
+- **No se pudo verificar:** nada de esto se probó en un celular real. La causa exacta del negro con un ojo tapado
+  sigue sin confirmarse (no se reproduce en PC ni con DPR 3); el arreglo es quitarle el trabajo a la tarjeta de video.
+  Safari de iOS tampoco se probó (no hay cómo desde esta PC).
+- **Si Gato manda una captura del aviso:** el texto dice dónde falló (`campo`, `carga`, `3D`, `promesa`, `página`,
+  `arranque`) y el equipo. «quedó en negro… también en modo seguro» = el problema no son las mezclas.
+
+## Notas para retomar — A (correcciones del 8 dic)
+
+- **Regla de muestras** (estándar §5): fotos que no pasaron y su reemplazo en `retiradas` de cada `fotos/creditos.json`.
+  Microscopio: maguey morado (`laminillas/maguey.js`, dibujo en `celulas2.js`) en lugar del nopal (su dibujo ya se
+  borró de `celulas2.js`, 8 dic). Estereoscópico: hormiga del USGS (especie sin identificar; largo estimado 8 mm, sin barra de escala).
+- **Mosaicos**: `node plantilla/modelos/kit-instrumentos/fuentes/hacer-mosaico.mjs <original> <carpeta> [--girar] [--recorte] [--alfa=negro]`;
+  recortes usados anotados en `mosaico_px` de los créditos. Commons a veces bloquea los originales (429): reintentar
+  más tarde; las miniaturas estándar (960, 1280, 1920 px) sí bajan.
+- **Sonido**: `kit/sonido.js` crea solo el panel de volumen junto a `#b-sonido`; tocar «Sonido» con sonido abre el
+  panel (no apaga); «Silenciar» apaga.
+
+## Notas para retomar — A (kit v2, 7 dic)
+
+- **Qué se hizo:** los pedidos de «Qué le faltó al kit» de C (1–12) y los de líquidos (16–29). Detalle y receta:
+  estándar, «Kit v2 (7 dic): lo que pidió el carril C».
+- **Módulos nuevos:**
+  - `respuesta.js`: campo de número con unidad;
+  - `mezcla.js`: contenido sin three (verter, filtrar, reposo, evaporar, pH);
+  - `liquido.js`: recorte al nivel, verter con chorro, gotas, tira y sólidos;
+  - `movimiento.js`: resorte con topes y arrastre a una zona.
+- **Módulos que cambiaron:** `condicion`, `datos`, `guiame`, `prueba`, `evidencia`, `npr` (`liquido`, `flama`,
+  `luz`) y `sonido` (`pesa`, `tope`, `gota`, `verter`, `hervor`, `vertido`). Todo lo nuevo es opcional: las
+  tres páginas siguen igual.
+- **Decisiones (modo noche):**
+  - `barajar` va apagado por defecto. Las suites del estereoscópico y de la balanza tocan la correcta por posición; la
+    balanza es de C y no la toco.
+  - El campo de respuesta de Guíame solo aparece si la página da `responder`. Así la balanza no muestra dos campos.
+  - Nivel por geometría (volumen bajo el plano con tetraedros recortados), calibrado con la tabla de C.
+  - La «tapa» son las caras de atrás pintadas como superficie: no hace falta stencil ni otra malla.
+  - pH: con `acido_neto_mol_L` la sustancia es débil y se neutraliza por equivalentes (vinagre + bicarbonato cruza 7); sin él, fuerte.
+  - Ebullición 100 °C por defecto (`ebullicion: 92` para CDMX).
+- **Pruebas:** `plantilla/modelos/kit-instrumentos/fuentes/probar-kit.mjs` (no en `modelos/kit/`: ahí está el kit de
+  Blender de main): 68 ok.
+- **Medido (7 dic):**
+  - suite de la balanza con este kit (`SITIO=…/plantilla/interactivos`, puerto 8003): 62 ok, 0 fallas;
+  - suite del estereoscópico: 31 ok, 0 fallas;
+  - suite del microscopio: 292 ok, 0 fallas;
+  - `revisar-condiciones.mjs` de C: igual con los dos kits (242 pasos, 0 fallas).
+- **Pendiente:**
+  - escena con varios `.glb` y colocación (12–14);
+  - tabla de resultados;
+  - cámara como control;
+  - efectos;
+  - cables, circuito, rayos y resultado en 2D;
+  - datos junto a la página (#11);
+  - celular real.
+- **Arranque GZ=1 (mediana de 5):** microscopio 3.427 s (antes 3.463 s) y estereoscópico 3.075 s (antes 3.060 s).
+  `guiame.js` importa `respuesta.js` (3 KB): va en `modulepreload` en las dos páginas. La balanza (de C) debería
+  agregarlo también.
+
+## Notas para retomar — A (estereoscópico + kit)
+
+- **Kit** (`plantilla/interactivos/kit/`):
+  - módulos: datos, condicion, resaltado, guiame, prueba, evidencia, perillas;
+  - doc: `docs/estandar-instrumentos.md` («El kit»);
+  - el microscopio lo usa con los mismos textos y ganchos.
+- **Servidores de prueba:** sirven `plantilla/interactivos/` (la demo en `/microscopio-demo/`), porque la página pide
+  `../kit/` (npr, sonido, tema, demo.css y los módulos) y `tema.css` pide la fuente en `../microscopio-demo/fuentes/`.
+- **USB:** ahora lleva `microscopio-demo/` y `kit/` lado a lado, y el servidor sirve la carpeta del paquete. Antes
+  servía solo `microscopio/` y el kit no se habría alcanzado. Probado: rutas en 200, nada externo.
+- **Estereoscópico:**
+  - modelo: `plantilla/modelos/estereoscopio/fuentes/modelar.py`, modelo real Velab VE-S1 (escolar, 20×/40×, luz de
+    arriba y de abajo, 160×270×200 mm);
+  - página: `plantilla/interactivos/estereoscopio/` (`estereo.js`, `muestras.js`, `estereoscopio.json` con la forma
+    del carril C);
+  - fotos CC: hormiga (AntWeb), chía (Abair), hoja (Potentilla, Stefan.lefnaer) y espina de nopal (Rosser1954, 2 fotos a 20×) (Philipleephoto).
+- **Pruebas del estereoscópico:**
+  - `plantilla/modelos/estereoscopio/fuentes/captura-estereo.mjs`: 32 casos;
+  - `medir-estereo.mjs`: cps con GPU real y CPU ×4;
+  - `medir-arranque.mjs` con `PAGINA=estereoscopio`;
+  - capturas en `fuentes/capturas/` (webp a la mitad).
+- **Medido (7 dic):**
+  - suite del microscopio sobre el kit: 292 ok, 0 fallas;
+  - suite del estereoscópico: 31 ok, 0 fallas;
+  - arranque GZ=1 (mediana de 5): microscopio 3.400 s (base 3.462 s; el kit va en modulepreload) y estereoscópico 3.377 s;
+  - campo del estereoscópico con GPU real y CPU ×4: mínimo 84 cps (al enfocar la hoja a 40×), arrastre 140–1000 cps.
+- **Medido tras mover el núcleo a `kit/`, aligerar el modelo y cambiar la moneda por el nopal (7 dic):**
+  - suite del microscopio: 291 ok y 1 falla, «diatomeas 10×: Dibujo → Realista → Foto → Dibujo». La diferencia
+    Dibujo → Realista quedó en 0.91 con umbral 1; el grupo `muestras` repetido pasó 65/0. Va justo en el límite según
+    cuándo llega la textura, y no la causa el cambio de rutas;
+  - suite del estereoscópico: 31 ok, 0 fallas;
+  - arranque GZ=1: microscopio 3.463 s (base 3.462 s), estereoscópico 3.060 s (antes 3.377 s);
+  - campo del estereoscópico: mínimo 154 cps con CPU ×4.
+- **Decisiones de modo noche** (lo más fiel al real):
+  - **Distancia de trabajo:** se quitó el error «choque». Con 55 mm de distancia de trabajo el objetivo nunca toca
+    la muestra.
+  - **Errores que sí cuentan:** silueta (luz de abajo con muestra opaca), placa opaca (luz de abajo con placa blanca
+    o negra) y mancha (dedo en la lente).
+  - **Imagen:** derecha (arrastrar mueve la muestra hacia el mismo lado).
+  - **Campo:** 10 mm a 20× y 5 mm a 40×.
+  - **Dos círculos:** si los tubos difieren más de 2 mm de los ojos del alumno (60 mm).
+  - **Dioptrías:** solo en el ocular izquierdo. Guíame: enfocar tapando el ojo izquierdo y luego ajustar el anillo.
+  - **Perillas:** el ocular usa perillas del kit (Enfoque, Entre ojos, Dioptrías) en lugar del encuadre 3D de abajo
+    del microscopio.
+  - **Nopal en lugar de moneda** (pedido de Gato): trozo de penca de 3 mm con su areola, gloquidios con ganchitos (se ven
+    a 40×) y una espina; opaco, con luz de arriba. Las fotos CC son de lado, no desde arriba (anotado en la tarjeta).
+  - **Valores por confirmar** (marcados «verificar» en `fuentes` del JSON): distancia de trabajo 55.4 mm,
+    profundidad de foco 2 / 0.8 mm, 18 mm por vuelta y distancia entre ojos del alumno 60 mm.
+  - **Respuestas de la prueba:** la correcta estaba siempre en la opción 2; se reacomodaron, porque el kit no revuelve.
+  - **Ubicación:** el JSON del estereoscópico vive en su carpeta, no en `datos-instrumentos/` (esa es del carril C).
+- **Pendiente:**
+  - modelo aligerado: 117 KB y 25 k triángulos (antes 179 KB y 41 k), con cilindros al 55 % de sus lados, biseles de
+    2 segmentos y `-vp 12`. `gltfpack -si` deshacía los grabados y se descartó;
+  - celular real;
+  - los 5 archivos del núcleo a `kit/` (pedido arriba).
+
+## Notas para retomar — A (fase 2 de laminillas)
+
+- **Hecho:** 4 laminillas nuevas (charco, sangre, yogur, nopal). Su dibujo está en `microscopio-demo/celulas2.js`, que se
+  baja solo al elegir una de ellas o al abrir el cajón (`cargarDibujo` en `celulas.js`), para no tocar el arranque; los
+  datos del cajón (nombre, ficha, tinción) siguen en `celulas.js`. Sus reglas de «Señalar» están en `candidatos2()` de `celulas2.js`.
+- **Fotos reales:** varias por aumento (`<id>-<clave>-<algo>` en `fotos/creditos.json`, botón «Otra foto»); con
+  `fichaFotos` el crédito corto va bajo el campo y el completo en la ficha del cajón. No hay foto CC a 4× de ninguna.
+- **Yogur:** a 100× sigue borroso a propósito (sin aceite de inmersión); el aceite queda como encargo aparte.
+- **Pruebas:** `SOLO=laminillas` ya incluye las 4; `medir-ocular.mjs` acepta `LAMS`. Capturas en
+  `plantilla/modelos/microscopio/fuentes/capturas/laminillas-fase2/`.
+- **Medido:** arranque GZ=1 3.483 s (base 3.462 s, +2 KB de datos del cajón); ocular de las nuevas 104–144 fps al mover.
+  Suite 291/302 ok, 1 fallo intermitente («ocular sin laminilla», pasa al repetir el grupo `muestras`).
+
+## Notas para retomar — A (fase 1 de laminillas)
+
+- **Hecho:** planos de enfoque (2–3 por laminilla, Dibujo y Realista, 10× y 40×), botón «Señalar» en el ocular y guía
+  por laminilla en el cajón. Datos de cada laminilla en `microscopio-demo/laminillas/<id>.js` (módulo, import dinámico);
+  reglas de señales y colocación en `senalar.js`. Cómo agregar una: estándar, «Laminilla nueva».
+- **Pruebas:** `SOLO=laminillas` (con `PARTE=1|2|3`) en `captura-demo.mjs`. La de «inercia del macro al soltar» ya no
+  depende de la carga de la PC (suelta en el mismo turno del último movimiento).
+- **Siguiente (fase 2, por definir):** más laminillas con el mismo formato; señales con toque (ficha de la estructura).
+
+## Notas para retomar — A (7 dic)
+
+- **Hecho en esta sesión:**
+  - cambio de laminilla desde el ocular;
+  - arranque ligero (texturas, créditos y fotos a demanda; modelo desde la portada);
+  - aviso «No hay laminilla» en el ocular;
+  - crédito corto de diatomeas;
+  - merge de origin/main (PR #25 sin conflicto);
+  - Guíame compacta en cel (`e406128`);
+  - fuente y variables base a `tema.css` (`d7c9b91`).
+- **Sin push:** `e406128` y `d7c9b91` (más este commit). El push lo pide Gato.
+- **Pruebas:** `node plantilla/modelos/microscopio/fuentes/captura-demo.mjs <salida>`.
+  - Grupos con `SOLO=`: muestras | usabilidad | alternativos | revolver | urgente…
+  - Puerto 8001; Chrome en `PUERTO + 1336`; temporales en `%TEMP%\carril-A\`.
+  - Último resultado: usabilidad 57/0, alternativos 32/32.
+- **Pendiente:**
+  - La prueba «inercia del macro al soltar» falla a veces cuando la PC está cargada (es por el tiempo, no por el código); si falla, repetir el grupo.
+  - Al fusionar el PR #25: marcar el microscopio en `docs/temas.md` (regla: no antes de integrar).
+- **Guíame en cel (< 600 px):**
+  - barra «n/12» y pastilla (clase `.minimizada`; `.mini` es del mini ocular);
+  - `cuidarTarjeta` la baja o la minimiza si tapa el control;
+  - ganchos de prueba: `__demo.irPaso(k)` y `__demo.tarjeta()`.
+- **Núcleo:** `tema.css` tiene la fuente, `:root` (paleta crema, `--ui`, `--arriba`/`--abajo`) y los estilos A/B. En `demo.css` solo va lo del microscopio. `tema.css` carga después de `demo.css`.
+- **Detalle de la demo:** `docs/microscopio-tutorial.md` (sección «Demo»).
+- **Reglas que siguen vigentes:**
+  - nunca agregar `css-prensa.txt` (sin rastrear);
+  - fotos solo CC0 / CC BY / CC BY-SA, con crédito;
+  - 60 fps;
+  - pedir OK antes de borrar archivos.
 ## Notas para retomar — A (diseño del motor de simulación; 15 dic)
 
 - Entregado `docs/motor.md` (solo documento, sin código): estado, fórmulas, tiempo, API, pruebas a mano, migración y
