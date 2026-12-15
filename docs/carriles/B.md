@@ -853,3 +853,29 @@ maqueta como imágenes provisionales. Se trajo `origin/main` (choque solo en est
 | 5 · antes y ahora | El lado sur del recinto sagrado llegaba a la fachada de la Catedral y a la parte norte del Palacio Nacional. | BR2025 p. 10 |
 | 5 · antes y ahora | Donde hoy está el Palacio Nacional estaban las Casas Nuevas de Moctezuma. | INAH_PN; HP2016 fig. 2 |
 | 5 · antes y ahora | La plaza de hoy quedaba fuera del recinto: era el límite poniente de ese palacio. | HP2016 fig. 2 |
+
+### Partes 1 a 3 · Página, calidad y pruebas (15 dic)
+
+- **Dónde:** `historia/tenochtitlan/pagina/` (`index.html`, `estilos.css`, `pagina.js`, `relieve.js`, `contenido.json`,
+  `fuentes.json`, `img/`). Cómo cambiar las imágenes por las pintadas y dónde va el video: `pagina/LEEME.md`.
+- **Imágenes:** `fuentes/construir.mjs` (node + ffmpeg) saca de `referencias/` los WebP de 960 (cel) y 1920 (PC), los
+  mapas de profundidad de 8 bits para el efecto 3D y `corte-etapas.png` (un tono por etapa, sacado de la profundidad).
+  Las pintadas van en `fuentes/pintadas/<nombre>.png` y salen con el mismo nombre; el código no se toca.
+- **Parada 2:** WebGL propio (sin three.js): la imagen se mueve con el dedo, el mouse o la inclinación del cel, y se
+  mece sola si nadie la toca (no con «reducir movimiento»). Sin WebGL quedan las dos imágenes con disolvencia.
+- **Calidad medida en la prueba:** primera carga en cel 177 KB en 10 archivos (todas las imágenes del cel: 211 KB);
+  consola y red sin errores ni advertencias; todo lo que se toca mide 40 px o más (puntos de 44); la etiqueta queda
+  fija arriba en las 5 paradas; sin sonido; textos de 48 palabras o menos.
+- **Pruebas** (`pagina/pruebas/probar-pagina.mjs`, con `abrirChrome` y el semáforo por `turno.mjs`): en verde a 360,
+  390 y 412 px (DPR 3, toques) y PC 1280 (mouse). Revisa que ningún punto tape a otro ni a la marca (hueco mínimo
+  15 px a 360), toca cada punto, arrastra los tres deslizadores con dedo y con mouse y recorre las 8 etapas.
+  64 capturas en `docs/historia/capturas/` (`<parada>-<estado>-<360|390|412|pc>.webp`).
+- **Errores que la prueba encontró y se corrigieron:** la imagen del corte no cargaba (empieza recortada a cero y era
+  de carga perezosa); un «null» en la tarjeta «Por fuera»; el punto del Templo Mayor tapaba el templo (se movió a un
+  lado); en Chrome con toques simulados, el primer toque a un botón después de arrastrar un deslizador llega sin
+  «click»: los botones junto a deslizadores ahora responden al soltar el dedo.
+- **No medido:** celular real (carga, fluidez del efecto 3D, inclinación; en iPhone la inclinación pide permiso al
+  primer toque sobre la imagen). El toque perdido de arriba solo se vio con toques simulados.
+- **Pendientes que propongo:** 1) cámara nueva calcada de la foto del Zócalo, para que «Antes y ahora» coincida;
+  2) recortar la plataforma del palacio de Moctezuma para que se vea la calzada de Iztapalapa; 3) enlazar la página
+  desde la Biblioteca cuando Gato la apruebe (hoy solo abre por su URL).

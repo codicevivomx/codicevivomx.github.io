@@ -105,7 +105,8 @@ async function aLaVista(sel) {
 }
 let movil = false;
 async function toca(x, y) {
-  if (movil) { await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] }); await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); }
+  // un toque de persona: el dedo se queda 70 ms (un toque instantáneo justo después de arrastrar no cuenta como toque en Chrome)
+  if (movil) { await w(320); await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] }); await w(70); await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); }
   else { await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }); await cdp("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 }); await cdp("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 }); }
 }
 async function arrastra(x0, y0, x1, y1, pasos = 8) {
@@ -116,8 +117,8 @@ async function arrastra(x0, y0, x1, y1, pasos = 8) {
     await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   } else {
     await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: x0, y: y0 });
-    await cdp("Input.dispatchMouseEvent", { type: "mousePressed", x: x0, y: y0, button: "left", clickCount: 1 });
-    for (let k = 1; k <= pasos; k++) { const [x, y] = en(k); await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, buttons: 1 }); }
+    await cdp("Input.dispatchMouseEvent", { type: "mousePressed", x: x0, y: y0, button: "left", buttons: 1, clickCount: 1 });
+    for (let k = 1; k <= pasos; k++) { const [x, y] = en(k); await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, button: "left", buttons: 1 }); }
     await cdp("Input.dispatchMouseEvent", { type: "mouseReleased", x: x1, y: y1, button: "left", clickCount: 1 });
   }
 }
@@ -129,7 +130,8 @@ async function desliza(sel, hasta) {
   await arrastra(x(d), y, x(hasta), y);
 }
 async function captura(nombre, sel) {
-  await js(`Promise.all([...document.images].filter((i) => i.getBoundingClientRect().top < innerHeight * 2 && !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; })))`);
+  // las imágenes a la vista ya cargaron (con tope: una imagen que no llega no cuelga la prueba; la captura lo delata)
+  await js(`Promise.race([new Promise((r) => setTimeout(r, 5000)), Promise.all([...document.querySelectorAll(${JSON.stringify(sel)} + " img")].filter((i) => i.checkVisibility() && !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; })))])`);
   const r = await js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(), t = document.querySelector("#etiqueta").getBoundingClientRect(); return { x: 0, y: e.top + scrollY - t.height, w: innerWidth, h: e.height + t.height + 16, vista: innerHeight }; })()`);
   // la etiqueta fija queda arriba de la parada, como la ve el alumno
   await js(`scrollTo(0, ${r.y})`); await js(QUIETA);
@@ -216,9 +218,9 @@ for (const [nombre, ancho, alto, dpr, esMovil] of [["360", 360, 740, 3, true], [
     await arrastra(e2.x + e2.w * 0.3, e2.y + e2.h / 2, e2.x + e2.w * 0.75, e2.y + e2.h / 2 + 4);
     revisa(await espera(`+document.querySelector("#recorrido .escenario").dataset.cuadros > ${c0 + 3}`, 4000) && await js(`document.querySelector("#recorrido .escenario").dataset.progreso === "0.00"`), "2: la imagen se mueve con el " + (esMovil ? "dedo" : "mouse"));
     await captura("2-recorrido-inicio", "#recorrido");
-    await desliza("#recorrido input[type=range]", 0.5);
-    revisa(await espera(`Math.abs(+document.querySelector("#recorrido .escenario").dataset.progreso - 0.5) < 0.08 && document.querySelector("#recorrido .estado").textContent === ${JSON.stringify(escena("recorrido").pasos[1])}`, 3000),
-      `2: el deslizador responde al ${esMovil ? "dedo" : "mouse"} (a la mitad: «${escena("recorrido").pasos[1]}»)`);
+    await desliza("#recorrido input[type=range]", 0.4);   // menos de la mitad: el botón sigue diciendo «Bajar»
+    revisa(await espera(`Math.abs(+document.querySelector("#recorrido .escenario").dataset.progreso - 0.4) < 0.08 && document.querySelector("#recorrido .estado").textContent === ${JSON.stringify(escena("recorrido").pasos[1])}`, 3000),
+      `2: el deslizador responde al ${esMovil ? "dedo" : "mouse"} (a medio camino: «${escena("recorrido").pasos[1]}»)`);
     await captura("2-recorrido-medio", "#recorrido");
     await aLaVista("#recorrido .accion");
     { const b = await caja("#recorrido .accion"); await toca(b.x + b.w / 2, b.y + b.h / 2); }
@@ -233,6 +235,8 @@ for (const [nombre, ancho, alto, dpr, esMovil] of [["360", 360, 740, 3, true], [
     const e = escena("corte");
     await ir("#corte");
     revisa(await espera(`document.querySelector("#corte .escenario").dataset.mapa === "listo"`, 8000) && await js(`!document.querySelector("#corte .escenario").classList.contains("abierto")`), "4: empieza cerrado («Por fuera»)");
+    revisa(await js(`document.querySelector("#corte .tarjeta h3").textContent === "Por fuera · 1519" && !/null|undefined/.test(document.querySelector("#pagina").textContent)`), "4: tarjeta «Por fuera · 1519»; en toda la página no asoma ningún «null»");
+    revisa(await espera(`[...document.querySelectorAll("#corte img")].every((i) => i.complete && i.naturalWidth > 0)`, 6000), "4: la imagen del corte ya está cargada aunque empiece oculta");
     await captura("4-corte-cerrado", "#corte");
     const quieto = `getComputedStyle(document.querySelector("#corte .capa-corte")).clipPath`;
     const abierto = () => espera(`(() => { const c = ${quieto}; return /inset\\(0(px|%)?( 0(px|%)?)*\\)/.test(c); })()`, 4000);

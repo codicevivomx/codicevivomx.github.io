@@ -20,18 +20,18 @@ function crea(etiqueta, atributos = {}, ...hijos) {
 }
 const archivo = (nombre) => `img/${nombre}-${CEL.matches ? 960 : 1920}.webp`;
 
-// <picture>: 960 px en cel, 1920 en PC
+// <picture>: 960 px en cel, 1920 en PC. «perezosa»: true = se pide al acercarse; false = la primera de la página (con
+// prioridad); "ya" = se pide al armar la página (para imágenes que empiezan ocultas: una perezosa oculta nunca se pide)
 function foto(nombre, alt, perezosa = true) {
   return crea("picture", {},
     crea("source", { media: CEL.media, srcset: `img/${nombre}-960.webp` }),
-    crea("img", { src: `img/${nombre}-1920.webp`, width: 1920, height: 1080, alt, decoding: "async", loading: perezosa ? "lazy" : "eager", fetchpriority: perezosa ? null : "high", draggable: "false" }));
+    crea("img", { src: `img/${nombre}-1920.webp`, width: 1920, height: 1080, alt, decoding: "async", loading: perezosa === true ? "lazy" : "eager", fetchpriority: perezosa === false ? "high" : null, draggable: "false" }));
 }
 
 let F = {};
 function citas(pares) {
   const p = crea("p", { class: "fuente" }, pares.length > 1 ? "Fuentes: " : "Fuente: ");
   pares.forEach(([clave, pagina], i) => {
-    if (i) p.append(" · ");
     p.append(crea("a", { href: "#f-" + clave, text: F[clave].corto + (pagina ? ", " + pagina : "") }));
   });
   return p;
@@ -81,6 +81,14 @@ function paradaPuntos(C, e, n, total) {
   return sec;
 }
 
+// Botones junto a un deslizador: responden al soltar el dedo y no solo al «click». En Chrome, el primer toque después de
+// arrastrar un deslizador puede llegar sin «click» (visto en la prueba con toques); el teclado y el mouse siguen por «click».
+function alTocar(boton, hacer) {
+  let reciente = -1e9;
+  boton.addEventListener("pointerup", (ev) => { if (ev.pointerType !== "touch" || boton.disabled) return; reciente = performance.now(); hacer(); });
+  boton.addEventListener("click", () => { if (performance.now() - reciente > 700) hacer(); });
+}
+
 // llena el riel del deslizador hasta la perilla
 const lleno = (r) => r.style.setProperty("--lleno", ((r.value - r.min) / (r.max - r.min) * 100) + "%");
 
@@ -119,7 +127,7 @@ function paradaRecorrido(C, e, n, total) {
     const video = crea("video", { src: e.video.archivo, poster: e.video.poster || archivo(e.desde), muted: true, playsinline: true, preload: "metadata", "aria-label": e.alt });
     video.muted = true;
     escenario.append(video, marca(C));
-    boton.addEventListener("click", () => { if (video.paused) video.play(); else video.pause(); });
+    alTocar(boton, () => { if (video.paused) video.play(); else video.pause(); });
     video.addEventListener("play", () => { boton.textContent = "Pausa"; });
     video.addEventListener("pause", () => { boton.textContent = e.boton; });
     cuerpo.append(escenario, crea("div", { class: "mando" }, boton), estado);
@@ -127,7 +135,7 @@ function paradaRecorrido(C, e, n, total) {
     return sec;
   }
 
-  boton.addEventListener("click", animar);
+  alTocar(boton, animar);
   // respaldo (y lo que se ve mientras carga el efecto): las dos imágenes, una sobre otra
   const lienzo = crea("div", { class: "lienzo" }, foto(e.desde, "", true), foto(e.hasta, "", true));
   const [imgA, imgB] = lienzo.querySelectorAll("img");
@@ -159,7 +167,7 @@ function paradaCorte(C, e, n, total) {
   const { sec, cuerpo } = parada(e, n, total, "4 / 3");
   const A = 960, B = 540;
   const velo = crea("canvas", { width: A, height: B, "aria-hidden": "true" });
-  const capa = crea("div", { class: "capa-corte" }, foto(e.imagen_corte, "", true), velo);
+  const capa = crea("div", { class: "capa-corte" }, foto(e.imagen_corte, "", "ya"), velo);
   const lienzo = crea("div", { class: "lienzo" }, foto(e.imagen, e.alt, true), capa);
   const escenario = crea("div", { class: "escenario" }, lienzo, marca(C));
   const tarjeta = crea("div", { class: "tarjeta lado", "aria-live": "polite" });
@@ -185,7 +193,7 @@ function paradaCorte(C, e, n, total) {
   // las etapas de afuera (ya pasadas) se aclaran; la elegida lleva contorno; las de adentro se ven tal cual
   function pintar(s) {
     if (!etapaDe) return;
-    const x = velo.getContext("2d"), im = x.createImageData(A, B), d = im.data;
+    const x = velo.getContext("2d", { willReadFrequently: true }), im = x.createImageData(A, B), d = im.data;
     for (let i = 0; i < A * B; i++) {
       const v = etapaDe[i]; if (!v || !s) continue;
       const j = i * 4;
@@ -204,15 +212,15 @@ function paradaCorte(C, e, n, total) {
     escenario.dataset.etapa = s ? e.etapas[s - 1].id : "";
     menos.disabled = s === 0; mas.disabled = s === e.etapas.length;
     const q = posiciones[s];
-    tarjeta.replaceChildren(
+    tarjeta.replaceChildren(...[
       crea("h3", { text: s ? `Etapa ${q.id} · ${q.fecha}` : `${q.nombre} · ${q.fecha}` }),
       q.medidas ? crea("span", { class: "rasgo" + (q.medidas === "sin medidas" ? "" : " si"), text: q.medidas }) : null,
-      crea("p", { class: "dato", text: q.texto }), citas(q.fuentes));
+      crea("p", { class: "dato", text: q.texto }), citas(q.fuentes)].filter(Boolean));
     pintar(s);
   }
   control.addEventListener("input", () => poner(+control.value));
-  menos.addEventListener("click", () => poner(Math.max(0, +control.value - 1)));
-  mas.addEventListener("click", () => poner(Math.min(e.etapas.length, +control.value + 1)));
+  alTocar(menos, () => poner(Math.max(0, +control.value - 1)));
+  alTocar(mas, () => poner(Math.min(e.etapas.length, +control.value + 1)));
   cuerpo.append(escenario, crea("p", { class: "pie-imagen", text: e.pie }), crea("div", { class: "mando" }, menos, control, mas), tarjeta);
   poner(0);
   return sec;

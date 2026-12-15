@@ -29,7 +29,7 @@
       "alt": "Maqueta de Tenochtitlan vista desde el aire: el recinto sagrado al centro, barrios de casas alrededor, chinampas y el lago al fondo.",
       "pie": "Vista de la maqueta desde 400 m de altura, mirando al noreste.",
       "puntos": [
-        { "id": "templo", "x": 985, "y": 470, "nombre": "Templo Mayor",
+        { "id": "templo", "x": 1125, "y": 450, "nombre": "Templo Mayor",
           "texto": "Una pirámide de unos 45 m de alto, con dos capillas arriba. En la parada 2 bajas a verla de cerca.",
           "fuentes": [["LL2019", "p. 206"]] },
         { "id": "recinto", "x": 1010, "y": 720, "nombre": "Recinto sagrado",
@@ -41,10 +41,10 @@
         { "id": "acueducto", "x": 640, "y": 705, "nombre": "Acueducto de Chapultepec",
           "texto": "Traía agua desde Chapultepec. El caño corría junto a la calzada hasta el centro de la ciudad. El Conquistador Anónimo escribió que era «más grueso que el cuerpo de un hombre». En la maqueta va en gris: este tramo no tiene medidas publicadas.",
           "fuentes": [["GL1978", "p. 19-21"]] },
-        { "id": "chinampas", "x": 1540, "y": 225, "nombre": "Chinampas",
+        { "id": "chinampas", "x": 1520, "y": 225, "nombre": "Chinampas",
           "texto": "Tiras de tierra largas y angostas, rodeadas de canales. Las excavadas en Ateponazco miden de 6 a 26 m de largo y de 2 a 2.5 m de ancho. Su lugar en esta orilla es supuesto: la fuente solo dice «hacia las orillas».",
           "fuentes": [["AM184", "p. 46-55"], ["SL1992", "p. 27"]] },
-        { "id": "lago", "x": 1330, "y": 80, "nombre": "El lago y el albarradón",
+        { "id": "lago", "x": 1290, "y": 95, "nombre": "El lago y el albarradón",
           "texto": "La ciudad se construyó dentro del lago. Más al oriente, fuera de esta vista, un dique de unos 16 km y cerca de 7 m de ancho lo dividía en dos: el albarradón de Nezahualcóyotl.",
           "fuentes": [["GL1978", "p. 19-24"], ["CF1997", "p. 10"]] }
       ]
