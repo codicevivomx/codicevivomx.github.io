@@ -298,7 +298,7 @@ function enFranja(c, d, hw, hh) {
   return { p: t.clone().addScaledVector(dir, D), t };
 }
 // las flamas que se ven ahora (para medir dónde quedan en pantalla); la marca de la punta del cono (paso «caliente»)
-const P_FLAMA = () => [partes.mechero_flama_azul, partes.mechero_flama_amarilla].find((o) => o?.visible) || null;
+const P_FLAMA = () => MQ?.flama() || null;
 let MARCA_CONO = null;
 
 // ---------------------------------------------------------------- la manguera

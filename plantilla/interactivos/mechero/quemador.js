@@ -14,6 +14,7 @@
 // despega y se apaga, el gas sigue), quemadura (tocar el tubo caliente).
 import * as THREE from "three";
 import { sonar, vibrar, declararSonidos, sonarObjeto, roce, roceMovido } from "../kit/sonido.js";
+import { crearFlama } from "./flama.js";
 // cada objeto, su sonido (kit/sonido.js): lo que Gato elija en la sala de sonidos manda sobre estos archivos.
 // Aquí, y no en mechero.js, porque el termómetro y la separación también usan este mechero.
 declararSonidos("mechero", {
@@ -23,6 +24,8 @@ declararSonidos("mechero", {
   "llave-gas": { continuo: true, gan: 0.35, tono: 700 },          // sin archivo propio: collarin.mp3 es del collarín
   gas: { archivo: "mechero/sonidos/gas", continuo: true, gan: 0.6 },
   flama: { archivo: "flama", continuo: true, gan: 1.44 },
+  // 18:25: con aire la flama zumba/ruge (ruido grave sintetizado hasta que la sala de sonidos le dé un archivo)
+  rugido: { continuo: true, gan: 0.9, tono: 170 },
 });
 
 const VIDA_CERILLO = 18;            // s que arde un cerillo de madera (verificar con los de la escuela)
@@ -55,11 +58,12 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   // la grieta de la manguera (nodo del modelo desde el 15 dic) solo la muestra el mechero en su reto: en las demás páginas no se ve
   const grietaM = P.mechero_manguera_grieta || escena.getObjectByName("mechero_manguera_grieta"); if (grietaM) grietaM.visible = false;
   const reposo = { p: cerillo.position.clone(), q: cerillo.quaternion.clone(), padre: cerillo.parent };
-  const flamaCerillo = flamaAmarilla.clone(true);
-  flamaCerillo.visible = false; flamaCerillo.position.set(0, 0, 0); flamaCerillo.scale.setScalar(0.12);
-  escena.add(flamaCerillo);
-  const calada = P.mechero_flama_cono.clone(true);
-  calada.visible = false; calada.scale.setScalar(0.32); escena.add(calada);
+  // 18:25: las flamas son de shader (flama.js); las del .glb (polígonos) quedan ocultas. Una para el mechero, una chica
+  // para el cerillo y otra para la flama calada (adentro del tubo, junto a la boquilla)
+  const FL = crearFlama({ base: 0.0052 }), FLc = crearFlama({ base: 0.0012 }), FLk = crearFlama({ base: 0.002 });
+  escena.add(FL.malla, FLc.malla, FLk.malla);
+  const flamaCerillo = FLc.malla, calada = FLk.malla;
+  for (const f of [...flamaAzul, flamaAmarilla]) f.visible = false;
   const brilloMat = new THREE.MeshBasicMaterial({ color: "#ff4a1c", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
   const brillo = new THREE.Mesh(new THREE.CylinderGeometry(0.0061, 0.0061, 0.05, 20, 1, true), brilloMat);
   brillo.visible = false; brillo.raycast = () => {}; escena.add(brillo);
@@ -280,8 +284,12 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     if (Q.encendido || Q.gas_suelto_s > 0 || llamaradaT >= 0 || anim || caida) mueve = true;
     // sonidos: el gas sisea si sale sin arder; la flama ruge más con aire
     if (gs > 0 && !Q.encendido) roce("mechero/gas", 0.25 + 0.6 * gs);     // roce: suena mientras se llame cada cuadro
-    const t = Q.tipo_de_flama;
-    if (t === "azul" || t === "luminosa" || t === "sopla" || t === "calada") roce("mechero/flama", t === "azul" ? 0.45 + 0.55 * gs : t === "calada" ? 0.38 : 0.46 * (0.4 + 0.6 * gs));
+    // la flama suena suave sin aire (amarilla) y zumba más con el aire y el gas; despegada ruge
+    const t = Q.tipo_de_flama, a = aire();
+    if (t === "azul" || t === "luminosa" || t === "sopla") {
+      roce("mechero/flama", (0.3 + 0.45 * gs) * (1 - 0.55 * Math.min(1, a / 0.6)));
+      if (a > 0.12) roce("mechero/rugido", Math.min(1, (a - 0.12) / 0.7) * (0.35 + 0.65 * gs) * (t === "sopla" ? 1.25 : 1));
+    } else if (t === "calada") roce("mechero/flama", 0.38);
     return mueve;
   }
 
@@ -290,16 +298,21 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     const t = Q.tipo_de_flama, gs = gas(), a = aire(), h = alturaFlama(), parpadeo = (k) => 1 + k * Math.sin(tms / 53) * Math.sin(tms / 31);
     P.mechero_llave_palanca.rotation.y = -THREE.MathUtils.degToRad(Q.llave);
     P.mechero_collarin.rotation.y = THREE.MathUtils.degToRad(Q.collarin);
-    const azul = t === "azul" || t === "sopla", amarilla = t === "luminosa";
-    const despegue = t === "sopla" ? 0.012 + 0.004 * Math.sin(tms / 40) : 0;
-    for (const f of flamaAzul) { f.visible = azul; f.scale.set(1 + 0.03 * Math.sin(tms / 70), h * parpadeo(0.04) * (f === P.mechero_flama_cono ? 1.15 - 0.4 * a : 1), 1 + 0.03 * Math.cos(tms / 61)); }
-    P.mechero_flama_azul.position.y = yAzul + despegue; P.mechero_flama_cono.position.y = yCono + despegue;
-    flamaAmarilla.visible = amarilla; flamaAmarilla.position.y = yAmarilla;
-    flamaAmarilla.scale.set(1 + 0.05 * Math.sin(tms / 47), (0.45 + 0.55 * gs) * parpadeo(0.08), 1 + 0.05 * Math.cos(tms / 59));
-    flamaAmarilla.rotation.y = tms / 900;
+    // 18:25: la flama cambia de forma continua con el aire (collarín) y el tamaño con la llave (gas): cerrado, amarilla,
+    // alta, ondulante y luminosa; al abrir, cada vez más azul, corta y firme, con el cono interior más marcado; muy
+    // abierto con mucho gas se despega de la boca (sopla). Medidas: gotas del .glb (azul 62 mm, cono 27 mm, amarilla 150 mm).
+    FL.malla.visible = t === "azul" || t === "luminosa" || t === "sopla";
+    if (FL.malla.visible) {
+      const m = THREE.MathUtils.smoothstep(a, 0.05, 0.6), sopla = t === "sopla" ? 1 : 0;
+      FL.poner({ base: puntoBoca(), tms, camara, mezcla: m, sopla,
+        alto: THREE.MathUtils.lerp(0.150 * h, 0.062 * h, m) * (1 - 0.2 * sopla),
+        ancho: THREE.MathUtils.lerp(0.0125, 0.0082, m) * (0.75 + 0.25 * h),
+        cono: THREE.MathUtils.smoothstep(a, 0.15, 0.7) * (1 - 0.3 * sopla), conoAlto: 0.027 * h,
+        despegue: sopla ? 0.01 + 0.004 * Math.sin(tms / 40) + 0.002 * Math.sin(tms / 17) : 0 });
+    }
     // flama calada: chica, adentro del tubo junto a la boquilla; el tubo brilla al rojo
     calada.visible = t === "calada";
-    if (calada.visible) { P.mechero_esprea.getWorldPosition(calada.position); calada.position.y += 0.004; calada.scale.setScalar(0.3 * parpadeo(0.1)); }
+    if (calada.visible) FLk.poner({ base: P.mechero_esprea.getWorldPosition(vT).add(new THREE.Vector3(0, 0.003, 0)), tms, camara, mezcla: 1, alto: 0.012 * parpadeo(0.1), ancho: 0.003, cono: 0.7, conoAlto: 0.005 });
     const calor = Q.tubo_caliente ? (t === "calada" ? 0.55 : Q.encendido ? 0.12 : 0.12 * Math.max(0, 1 - tFrio / 120)) : 0;
     brillo.visible = calor > 0.01;
     if (brillo.visible) { P.mechero_canon.getWorldPosition(brillo.position); brillo.position.y += 0.035; brilloMat.opacity = calor; }
@@ -318,7 +331,8 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
       if (tms - caida.t0 > 1400) guardarCerillo();
     } else if (Q.cerillo === "encendido_lejos" && !g && cerillo.parent === escena && cabezaMundo(vT).distanceTo(poseMano()) > 0.2) ponerCerillo(poseMano(), qMano);
     flamaCerillo.visible = Q.cerillo !== "guardado" && (!anim || (tms - anim.t0) > anim.dur * 0.55);
-    if (flamaCerillo.visible) { cabezaMundo(flamaCerillo.position); flamaCerillo.position.y += 0.001; const k = Math.max(0.35, vidaCerillo / VIDA_CERILLO); flamaCerillo.scale.set(0.11, 0.12 * k * parpadeo(0.12), 0.11); }
+    if (flamaCerillo.visible) { const k = Math.max(0.35, vidaCerillo / VIDA_CERILLO), p = cabezaMundo(); p.y -= 0.002;
+      FLc.poner({ base: p, tms, camara, mezcla: 0.12, alto: 0.024 * k, ancho: 0.0042 * (0.7 + 0.3 * k), cono: 0, conoAlto: 0 }); }
     // gas que sale sin arder: nube tenue que crece desde la boca
     const n = Math.min(1, Q.gas_suelto_s / 10);
     const b = puntoBoca();
@@ -364,7 +378,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   }
 
   return {
-    Q, paso, dibujar, reiniciar, cayendo: () => !!caida, empezar, mover, soltar, arrastrando: () => !!g, tocarPieza,
+    Q, paso, dibujar, reiniciar, flama: () => (FL.malla.visible ? FL.malla : null), cayendo: () => !!caida, empezar, mover, soltar, arrastrando: () => !!g, tocarPieza,
     encenderCerillo, acercarCerillo, ponerCerillo, guardarCerillo, gas: gasA, aire: aireA, mechero, puntoBoca, cabezaMundo,
     // girar con el dedo desde la página (kit/gestos.js): llevan la llave o el collarín a un ángulo y cortan la animación del toque
     ponerLlave: (v) => { animLlave = null; ponerLlave(v); }, ponerAire: (v) => { animAire = null; ponerAire(v); },

@@ -665,6 +665,23 @@ if (va("ancho")) {
 }
 // (b) la flama no se apaga sola: un movimiento junto al eje del collarín ya no lo hace brincar (59° → 90° antes) y la
 //     flama sigue; y si de verdad sopla, su aviso no queda tapado por el del gas
+// 18:25 (Gato: «la flama debería verse mucho mejor»): flama con shader (flama.js). El collarín la cambia de forma continua:
+// cerrado, amarilla y alta; abriendo, más corta y azul con el cono marcado; muy abierto, sopla. Capturas de cada etapa.
+if (va("flama2")) {
+  await cel(); await reinicia(LISTO); await evalua("__mechero.mq().mechero(true)"); await evalua("__mechero.mq().ponerAire(0)"); await vista("flama"); await w(800);
+  const altos = [];
+  for (const a of [0, 15, 30, 45, 60, 75]) {
+    await evalua(`__mechero.mq().ponerAire(${a})`); await w(700);
+    const z = (await M("zonas()")).flama; altos.push(z ? z[3] - z[1] : 0);
+    await foto(`flama-aire-${String(a).padStart(2, "0")}.png`);
+  }
+  const shader = await evalua("__mechero.mq().flama()?.material?.isShaderMaterial === true");
+  anota("flama nueva: es un shader (no polígonos) y se acorta poco a poco al abrir el collarín", shader && altos.every((h, i) => i === 0 || h <= altos[i - 1] + 2) && altos[0] > altos[5] * 1.8, { altos });
+  await evalua("__mechero.mq().ponerAire(60)"); await w(500);
+  anota("flama nueva: con el collarín cerrado es amarilla y con 60° azul", (await E("tipo_de_flama")) === "azul" && (await (async () => { await evalua("__mechero.mq().ponerAire(0)"); await w(500); return E("tipo_de_flama"); })()) === "luminosa");
+  await evalua("__mechero.mq().ponerAire(90)"); await w(900); await foto("flama-sopla.png");
+  anota("flama nueva: muy abierto, sopla (se despega)", (await E("tipo_de_flama")) === "sopla", { tipo: await E("tipo_de_flama") });
+}
 if (va("flama")) {
   await cel(); await reinicia(LISTO); await evalua("__mechero.mq().mechero(true)"); await evalua("__mechero.mq().ponerAire(14)"); await w(300); await vista("collarin");
   const o = await P("collarin_eje"), p = await P("collarin");
