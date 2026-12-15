@@ -75,3 +75,15 @@ llenó con los perfiles `cdp-*` de las suites y la búsqueda de la causa.
 
 Contra el promedio de la línea base ($69.11 y 734,561 tokens de salida), esta ronda fue el 24 % del costo y el 29 % de
 la salida.
+
+**Tercera ronda, misma sesión** (encargo del 14 dic, 18:25: bugs del mechero —cerillo, alambre, collarín, avisos—, flama
+nueva con shader y realismo ronda 2). Fuente: `npx ccusage@latest session`, antes de los últimos commits (puede subir un
+poco). Incluye dos corridas perdidas: la marca del semáforo mal puesta hizo que mi propia prueba se tomara por otro carril.
+
+| Sesión | Última actividad | Entrada | Salida | Escritura de caché | Lectura de caché | Costo (USD) | Modelos |
+|---|---|---:|---:|---:|---:|---:|---|
+| e1289971 (acumulado) | 2026-12-14 | 1,052 | 501,028 | 1,125,868 | 105,957,004 | 40.22 | opus-5-5 |
+| e1289971 (solo ronda 3) | 2026-12-14 | 444 | 197,817 | 525,204 | 44,329,884 | 17.02 | opus-5-5 |
+
+Contra el promedio de la línea base ($69.11 y 734,561 tokens de salida), esta ronda fue el 25 % del costo y el 27 % de
+la salida.

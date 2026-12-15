@@ -1497,7 +1497,109 @@ de la base ni junto al tubo) y la suelta; el cerillo prendido se queda en la der
 - **Disco lleno (14 dic):** las suites `captura-*.mjs` crean un perfil de Chrome `cdp-*` por corrida y no lo borran.
   Llegaron a 1 595 carpetas y 101 GB en Temp; se borraron con OK de Gato. Las de mechero y separación ya borran su perfil; para las demás, ver pedido a A.
 
+## Encargo · Bugs de la prueba de Gato (mechero, 18:25), flama nueva y realismo ronda 2
+(`docs/arquitectura.md` no existe en el repo ni en main: no se pudo leer.)
+
+### Cómo lo hace una persona real (regla de gestos: se copia al 100 %)
+**Raspar un cerillo.** Primero lo saca del cajón y **lo vuelve a tomar** entre pulgar e índice, cerca de la cola: el jalón
+que lo saca no lo raspa. Apoya la cabeza en una punta de la lija y da **un solo trazo rápido** de 2–4 cm que pasa la cabeza
+**por encima de la lija**. Lo que cuenta es la cabeza sobre la lija, rápido. Frotar despacio no «carga» nada: la cabeza se
+gasta y no prende. Un jalón rápido en el aire o sobre el cartón tampoco prende. Tocar la lija con el dedo no es raspar.
+**El alambre en la flama.** La mano toma la pinza de madera por el mango y baja el alambre en vertical, despacio, mirando
+la flama, hasta que queda **justo arriba de la punta del cono azul claro de adentro**: ahí se pone al rojo. La otra mano
+no toca nada; el collarín no se toca mientras se mueve el alambre.
+**Girar el collarín.** Se toma con pulgar e índice **tocándolo**, nunca «cerca de él»; un dedo que baja junto al tubo no
+lo gira.
+**Avisos y mano.** Quien enseña habla desde arriba, sin poner la mano encima de lo que hace el alumno. La mano del alumno se
+ve, pero no tapa la caja ni la lija: en la vista «Raspar» ocupa a lo más un tercio de la pantalla.
+
+### Parte 1 · causas y arreglos
+- **(a) Prendía sin raspar.** Reproducido (`SOLO=prende`): `CER.sobre` acumulaba todo lo frotado sobre la lija durante el
+  gesto y `crearRaspar` prendía con cualquier tramo rápido. Frotar despacio y luego un jalón rápido **lejos** de la lija lo
+  prendía. Además `cercaDeLaLija` empezaba el raspado con tocar a 60 px de la lija (sin tomar el cerillo).
+  - **Arreglo (`mechero.js`):** sacarlo no lo raspa. Raspar empieza **tomando el cerillo** (el dedo sobre él: 36 px de
+    holgura). La cabeza sigue a la mano, y solo cuenta lo que **la cabeza** recorre sobre la lija en el trazo en curso, sin
+    pausas: al menos 30 px (o el 30 % de la lija en pantalla) a 0.45 px/ms o más. Tocar la caja o la lija sin tomar el
+    cerillo no hace nada. El trazo lento da «Muy despacio»; el rápido fuera, «Fuera de la lija no prende».
+  - **Demos de la mano:** ninguna deja el cerillo prendido (las 4 demos y la del Guíame; la mano nunca cambia el estado).
+  - **Calibración:** `?trazos=1` ahora anota la velocidad de la cabeza **sobre la lija**. Velocidad mínima = verificar,
+    como antes.
+- **(b) Paso 9 (alambre).** Reproducido (`SOLO=zonas`): en el cel la tarjeta del Guíame está **arriba** (y 202–354 a 360
+  px) y la vista «flama» dejaba el alambre (a 170 mm) justo debajo de ella. La flecha iba al centro de pinza, resorte,
+  nuez y alambre juntos.
+  - **Arreglo:** la vista «flama» encuadra de la boca hasta donde está el alambre, dentro de la franja que no tapa nada
+    (abajo de la tarjeta y las vistas, arriba de los chips y botones; `franjaLibre`/`enFranja`). La flecha va solo al
+    alambre. Un anillo azul claro tenue marca la altura de la punta del cono (en el paso 9 y al mover el alambre, con
+    flama azul). La mano toma la pinza y enseña el gesto una vez.
+- **(c) El aire bajó solo.** Reproducido (`SOLO=alambre`): junto al alambre o su soporte, en «Ver todo», la zona mínima
+  del kit (`kit/toques.js`: 20 px alrededor de una pieza chica) le da el dedo al collarín **sin tocarlo**. El dedo que baja
+  (para bajar el alambre) da vuelta alrededor del collarín: el aire pasó de 55° a 90° en la prueba.
+  - **Mitigación en la pieza:** en el paso del alambre (y mientras se arrastra), el collarín y la llave solo se agarran
+    tocándolos de verdad. Pedido a A abajo.
+- **(d) Avisos y mano.** Reproducido (`SOLO=zonas`): `acomodarAviso` (kit) bajaba el aviso a y ≈ 446, encima de la caja,
+  y en «Raspar» la mano ocupaba el 45 % de la pantalla.
+  - **Arreglo:** en el cel (vertical) el aviso va en la franja de arriba, entre el título y las vistas (encima de la
+    barra de estado mientras dura); `!important` porque el kit lo movía.
+  - La vista «Raspar» se alejó (0.075 → 0.1 m): la mano ocupa ≤ 1/3 y la lija sigue con su franja de 40 px.
+- **Pruebas nuevas:** `prende` (11), `zonas` (3 anchos × 7), `alambre` (reproducción y arreglo de (c)).
+  - `rejilla(paso)` dice qué agarra el dedo en cada punto (`*` = por zona).
+  - La suite borra su perfil de Chrome también si truena.
+
+### Parte 2 · cómo se ve una flama real de mechero (antes de dibujarla)
+- **Collarín cerrado (sin aire):** flama **amarilla** luminosa, alta (≈ 15 cm con la llave abierta), angosta, con la punta
+  que ondula y se mueve con cualquier corriente. Tiene orilla suave, no zigzag; abajo, junto a la boca, una franja azul
+  muy delgada. Ilumina la mesa y tizna lo que se le acerca. Casi no suena: un soplido suave.
+- **Abriendo el collarín:** el amarillo se recorre hacia arriba y se apaga poco a poco; crece un **manto azul** casi
+  transparente (se ve más en la orilla que en el centro). Se acorta y deja de ondular; aparece dentro un **cono azul
+  claro**, cada vez más marcado y con filo. No hay salto: es continuo.
+- **Abierto (flama azul):** ≈ 6 cm, firme, casi no parpadea; el cono interior de ≈ 2.7 cm, la parte más caliente justo
+  arriba de su punta. Suena un **zumbido** parejo (ruge).
+- **Demasiado aire:** ruge fuerte, tiembla, se **separa de la boca** (queda flotando un poco arriba) y se apaga.
+- **La llave** cambia el tamaño: con poco gas la flama es chiquita (de la misma forma); la palanca no da gas en sus primeros
+  grados y solo se ve cruzada cerrada (en 0).
+- **Arreglo (`flama.js`, nuevo):** la flama es un plano que mira a la cámara con un shader transparente (`depthWrite` en
+  falso): manto azul con orilla, lengua amarilla que sube con el aire, cono interior con filo, ruido para la orilla y un
+  parpadeo que baja con el aire. Todo depende de una sola mezcla continua (`smoothstep` del aire); la llave escala alto y
+  ancho; «sopla» la despega de la boca. La usan la flama del mechero, la calada (en la esprea) y la del cerillo.
+  Las flamas del GLB quedan ocultas. Sonido: el soplido baja y el **rugido** (ruido filtrado, `kit/sonido.js`) sube con el aire.
+
+### Parte 3 · realismo ronda 2 (cómo lo hace una persona real)
+- **Sal o arena de más:** con la cuchara se recoge la sobra del papel y se regresa al frasco. Nunca «toca para quitar».
+- **Agua de más:** se lleva la probeta a la tarja y se inclina hasta que baja a 50 mL.
+- **Inclinar y verter:** se inclina igual desde cualquier lado; volcar la cuchara de golpe sí se puede, pero se tira de más
+  y cuenta como error.
+- **Piseta (paso 6):** se apunta sobre la boca y se **aprieta**; si te quedas quieto, la mano te enseña a apretar.
+- **Llave:** cuarto de vuelta; los primeros 8° no dejan pasar gas (verificar) y al soltarla ahí cae a 0.
+
+### Parte 3 · qué quedó
+- **Sal o arena de más:** el toque al papel solo dice cómo. La cuchara sale vacía del frasco y va al papel; al ladearla
+  recoge lo que sobra (≤ 0.4 g) y, al volver, avisa «Regresaste X g». «Controles alternativos» regresa una pizca.
+- **Agua de más:** el toque solo dice cómo. Con más de 50.5 mL, la probeta va a la tarja (no al vaso); ladeada, tira el
+  agua poco a poco (de golpe, hasta 8 mL) y avisa al llegar a 50.
+- **Cualquier ángulo:** la probeta y los vasos se inclinan hacia cualquier lado (`SENTIDOS` = 0). La cuchara de golpe
+  sí vacía, tira el 15 % fuera y cuenta el error nuevo `cuchara_de_golpe`.
+- **Llave:** sin gas los primeros 8° (`LLAVE_0`, verificar); flama = 0.12 + 0.88 × gas (a 20°, 39 px contra 148 abierta);
+  al soltar la palanca bajo 8° cae a 0. En mechero, separación y los dos JSON del mechero (`gas` la calcula la página).
+- **Paso 6 (piseta):** quieta sobre la boca 0.7 s, la mano aprieta y afloja y el aviso dice «Ahora apriétala…». Si se
+  suelta ahí, la piseta se queda 6 s y la mano enseña el gesto una vez.
+- **Arranque (pedido de A):** la mesa se arma en dos etapas. Mechero, tripié, cápsula y pinzas (225 KB) se piden
+  **después** del «listo», en cuanto la mesa ya se puede usar (no se usan hasta el paso 10). Antes del «listo» bajan
+  ≈ 200 KB de GLB. Quité sus 4 precargas del index (`revisar-precargas` avisará de esos .glb: es a propósito).
+- **Medido** (`medir-arranque`, ligera, 3G): arranque 6.5 → **5.8 s** (tope 5: aún fuera), GLB antes del «listo» 377 → **196 KB**
+  (dentro). Lo que falta es red: el JS armado (256 KB) acaba de llegar a los 4.9 s, junto con la portada y los 6 GLB. Para
+  bajar de 5 s: diferir también embudo y soporte (56 KB) o partir el JS. Queda para la siguiente ronda.
+- **Pruebas:** separación completa 94/94 (con `ronda2` 11/11); mechero `llave` 5/5 y `errores` ok; termómetro 96/96 con la flama y la llave nuevas.
+- **Pendiente:** el cerillo de la **separación** todavía usa el raspado viejo (`crearRaspar`: un jalón rápido sobre la
+  caja). Hay que pasarle el de la Parte 1 (tomar el cerillo y pasar la cabeza por la lija).
+
 ## Pedidos
+- **C → A · un giro no se da por zona (`kit/toques.js`):** la zona mínima de 40 px (20 px alrededor de una pieza chica) le
+  da el dedo a una perilla o collarín que el dedo no tocó. Para arrastres está bien; para un **giro** es peligroso: el dedo
+  que pasa junto a la pieza la gira sin querer (mechero, 18:25: el aire bajó de 61 % a 21 % al mover el alambre). Sugiero
+  una bandera `soloDirecto` por pieza en `candidatosDe`. En el mechero lo mitigo en el paso del alambre.
+- **C → A · avisos en la franja de arriba (`kit/paneles.js` → `acomodarAviso`):** Gato pide que los avisos vayan arriba y
+  nunca encima de la pieza que se usa. En el mechero lo fijo con CSS `!important`; sugiero que el kit los ponga arriba en el
+  cel en vez de bajarlos al primer hueco.
 - **C → A · perfiles de Chrome de las suites:** cada `captura-*.mjs` abre Chrome con `--user-data-dir=mkdtempSync("cdp-")` y
   nunca lo borra (≈200 MB por corrida; el 14 dic llenaron el disco). Sugiero que el bloque común borre el perfil al cerrar Chrome
   (`rmSync(perfil, { recursive: true, force: true })` tras `ch.kill()`), como `captura-gestos.mjs`. No lo toco porque son

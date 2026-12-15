@@ -807,6 +807,22 @@ if (va("zonas")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
 
 // 18:25 (c) (Gato: «mientras arrastraba el alambre el aire bajó solo de 61 % a 21 %»). Con el alambre bajado a la punta del
 // cono, el dedo vuelve a tomarlo (con el error de un dedo: ±14 px) y lo mueve: el collarín no se mueve nunca.
+// 18:25 (Gato: «con poco gas, flama chiquita; la palanca se ve cruzada solo en 0»): la palanca de cuarto de vuelta no da gas
+// en sus primeros 8°; al soltarla ahí cae a 0 (cruzada) y la flama crece con el gas desde muy chica
+if (va("llave")) {
+  await abrir(360, 800, true, "?captura=1", 3);
+  const alto = async () => { const z = (await M("zonas()")).flama; return z ? z[3] - z[1] : 0; };
+  await reinicia({ ...LISTO, llave: 90, collarin: 0, encendido: true }); await w(400);
+  const a90 = await M("estado().altura_flama"), h90 = await alto();
+  await reinicia({ ...LISTO, llave: 20, collarin: 0, encendido: true }); await w(400);
+  const a20 = await M("estado().altura_flama"), h20 = await alto();
+  anota("llave a 20°: flama chiquita (menos de un tercio de la de llave abierta)", a20 < 0.3 && a90 === 1 && h20 > 0 && h20 < h90 * 0.45, { a20, a90, h20, h90 });
+  await reinicia({ ...LISTO, llave: 5, collarin: 0, encendido: true }); await w(400);
+  anota("llave a 5°: aún no pasa gas, la flama se apaga", (await M("estado().gas")) === 0 && !(await E("encendido")), { gas: await M("estado().gas"), enc: await E("encendido") });
+  await reinicia({ ...LISTO, llave: 5 }); await w(300);
+  { const p = await P("llave_punta"); await puntero("abajo", p.x, p.y); await w(60); await puntero("arriba", p.x, p.y); await w(300); }
+  anota("al soltar la palanca casi cerrada cae a 0 (se ve cruzada solo en 0)", (await E("llave")) === 0, { llave: await E("llave") });
+}
 if (va("alambre")) for (const v of ["flama", "completa"]) for (const [AN, AL] of [[360, 800], [412, 915]]) {
   await abrir(AN, AL, true, "?captura=1", 3);
   await evalua("__mechero.abrirGuia(true)"); await w(500);

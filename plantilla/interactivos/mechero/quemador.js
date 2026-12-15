@@ -28,6 +28,7 @@ declararSonidos("mechero", {
   rugido: { continuo: true, gan: 0.9, tono: 170 },
 });
 
+export const LLAVE_0 = 8;           // ° de la palanca sin gas (verificar con la llave de la escuela)
 const VIDA_CERILLO = 18;            // s que arde un cerillo de madera (verificar con los de la escuela)
 const MARCA = 1.5;                  // s que dura una bandera de evento
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -83,7 +84,9 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
 
   const boca = new THREE.Vector3(), vT = new THREE.Vector3();
   function puntoBoca() { const c = P.mechero_flama_azul.parent; c.updateMatrixWorld(true); return boca.set(0, yAzul, 0).applyMatrix4(c.matrixWorld); }   // la boca del tubo (origen de las flamas)
-  const gas = () => Q.llave / 90, aire = () => Q.collarin / 90;
+  // 18:25 (Gato: «con poco gas, flama chiquita; la palanca se ve cruzada solo en 0»): la palanca de cuarto de vuelta no deja
+  // pasar gas en sus primeros LLAVE_0 grados (ahí todavía se ve cruzada) y al soltarla ahí cae a 0; con poco gas, flama chica
+  const gas = () => Math.max(0, Q.llave - LLAVE_0) / (90 - LLAVE_0), aire = () => Q.collarin / 90;
   function tipo() {
     if (!Q.encendido) return "apagada";
     const a = aire(), g = gas();
@@ -92,7 +95,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     return g < 0.4 ? "calada" : "sopla";
   }
   function marcar(n) { Q[n] = true; marcas[n] = MARCA; cambio(); }
-  const alturaFlama = () => 0.35 + 0.65 * gas();
+  const alturaFlama = () => 0.12 + 0.88 * gas();
 
   // ---- el cerillo: en la caja, encendido en la mano, en la boca
   const vMano = new THREE.Vector3();
@@ -240,7 +243,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     const gs = gas();
     // el gas: si sale y no arde, se junta; con la llave cerrada se ventila (1 s por cada 2 s)
     if (gs > 0 && !Q.encendido) Q.gas_suelto_s += dt;
-    else if (Q.llave === 0) Q.gas_suelto_s = Math.max(0, Q.gas_suelto_s - dt / 2);
+    else if (gs === 0) Q.gas_suelto_s = Math.max(0, Q.gas_suelto_s - dt / 2);
     else Q.gas_suelto_s = 0;
     if (Q.gas_suelto_s > 10 && !Q.huele_a_gas) { Q.huele_a_gas = true; aviso("Huele a gas: la llave está abierta y no hay flama. Ciérrala (palanca cruzada) y espera a que se ventile."); vibrar(30); mueve = true; }
     if (Q.huele_a_gas && Q.gas_suelto_s < 4) { Q.huele_a_gas = false; mueve = true; }
@@ -382,6 +385,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     encenderCerillo, acercarCerillo, ponerCerillo, guardarCerillo, gas: gasA, aire: aireA, mechero, puntoBoca, cabezaMundo,
     // girar con el dedo desde la página (kit/gestos.js): llevan la llave o el collarín a un ángulo y cortan la animación del toque
     ponerLlave: (v) => { animLlave = null; ponerLlave(v); }, ponerAire: (v) => { animAire = null; ponerAire(v); },
+    asentarLlave: () => { if (Q.llave > 0 && Q.llave < LLAVE_0) ponerLlave(0); },   // al soltar la palanca casi cerrada, cae a 0
     calor: () => (Q.tipo_de_flama === "azul" ? 1 : Q.tipo_de_flama === "luminosa" ? 0.35 : Q.tipo_de_flama === "sopla" ? 0.5 : Q.tipo_de_flama === "calada" ? 0.1 : 0),
   };
 }

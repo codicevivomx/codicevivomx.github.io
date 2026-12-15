@@ -21,7 +21,7 @@ import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
-import { crearQuemador, INICIAL as MECHERO0, texturaSuave } from "./quemador.js";
+import { crearQuemador, INICIAL as MECHERO0, texturaSuave, LLAVE_0 } from "./quemador.js";
 import { crearGiro } from "../kit/gestos.js";
 import { candidatosDe, ordenarToques } from "../kit/toques.js";
 import { crearManos } from "../manos/manos.js";
@@ -47,7 +47,7 @@ function grosorDe(o) {
 const PAGINA0 = { listo_cabello: false, listo_bata: false, listo_lentes: false, listo_mesa: false, manguera_revisada: false, manguera_agrietada: false,
   sonda_mm: 170, sonda_c: 23, en_punto_caliente: false, alambre_rojo: false, en_el_cono: false, hollin: false, sin_proteccion: false, solo: false, toco_caliente: false };
 const E = { ...MECHERO0, ...PAGINA0, conocer: false };
-const gasF = () => E.llave / 90, aireF = () => E.collarin / 90, alturaFlama = () => 0.35 + 0.65 * gasF();
+const gasF = () => Math.max(0, E.llave - LLAVE_0) / (90 - LLAVE_0), aireF = () => E.collarin / 90, alturaFlama = () => 0.12 + 0.88 * gasF();   // quemador.js
 const puntaCono = () => 27 * alturaFlama();                         // mm sobre la boca (dato con fuente en datos.json)
 function estado() {
   return { ...E, gas: gasF(), aire: aireF(), altura_flama: alturaFlama(), punta_del_cono: puntaCono(),
@@ -234,7 +234,7 @@ function temperaturaZona(mm) {
     if (mm <= arriba + 25) return aire + k * (1300 - aire) * (1 - (mm - p - 10) / (arriba + 25 - p - 10)) ** 1.4;
     return aire;
   }
-  if (t === "luminosa") return mm < 150 * (0.45 + 0.55 * gasF()) ? 520 : aire;           // amarilla: alta pero fría y tizna
+  if (t === "luminosa") return mm < 150 * alturaFlama() ? 520 : aire;                      // amarilla: alta pero fría y tizna
   return aire;
 }
 function pasoSonda(dt) {
@@ -823,7 +823,7 @@ function conectarToques() {
     if (!gesto || ev.pointerId !== gesto.id) return;
     const g = gesto; gesto = null; controles.enabled = true; cambio(); MANO.dedo(null);
     if (g.mech) MQ.soltar();
-    if (g.giro) GIROS[g.giro].soltar();
+    if (g.giro) { GIROS[g.giro].soltar(); if (g.giro === "gas") MQ.asentarLlave(); }
     if (g.cer) { soltarCerillo(g, ev); tocoAlgo(); return; }
     if (g.control === "manguera") { DOBLA.meta = 0; soltarManguera(g, ev); tocoAlgo(); return; }
     if (g.movio || Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) return;

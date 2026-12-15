@@ -2,7 +2,7 @@
 // como captura-mechero.mjs: celular vertical (412 × 915, táctil) y compu (1280 × 720); Guíame a 360/390/412 con DPR 3.
 //     node plantilla/modelos/separacion/fuentes/captura-separacion.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\separacion-capturas)
-// env: PUERTO (8023, carril C) · CALIDAD=ligera|media|alta · SOLO=grupo[,grupo]: arranque | errores | guia | conocer | prueba | manos | extras
+// env: PUERTO (8023, carril C) · CALIDAD=ligera|media|alta · SOLO=grupo[,grupo]: arranque | errores | guia | realismo | ronda2 | conocer | prueba | manos | extras
 //      ANCHO=360|390|412 (un solo ancho del Guíame) · FOTOS=1 (una captura por paso) · DESDE=tela (depurar: Guíame desde la evaporación)
 // Los gestos son los reales (kit/gestos.js, 12 dic): llevar e inclinar, apretar, raspar, girar en círculo y pellizcar con dos
 // dedos (dedos-separacion.mjs). El uso de cada gesto por separado, con video: captura-gestos.mjs.
@@ -517,6 +517,42 @@ if (va("realismo")) {
   anota("realismo «capsula_platillo2»: la cápsula fría se lleva del azulejo al platillo", (await E("capsula")) === "platillo");
 }
 
+// 18:25 (realismo ronda 2): las correcciones se hacen con el gesto real; inclinar sirve desde cualquier vista; vaciar la
+// cuchara de golpe se puede y cuenta; la piseta enseña a apretarla; la mesa del fuego llega después del «listo»
+if (va("ronda2")) {
+  await cel(); await evalua("document.getElementById('aviso-cerrar')?.click()");
+  const toca = async (c) => { const p = await PC(c); await toque(p.x, p.y); return aviso(); };
+  anota("arranque en dos etapas: el mechero, la cápsula y las pinzas ya están (llegan después del «listo»)", await evalua("!!__separacion.mq() && __separacion.listo()"));
+  // sal de más: se regresa con la cuchara
+  await reinicia({ en_platillo: "papel_sal", papel_g: 10.6 }); await vista("balanza");
+  anota("sal de más: un toque al papel no la quita (dice cómo: con la cuchara)", /cuchara/.test(await toca("papel_pesar")) && (await E("papel_g")) === 10.6, { a: await aviso() });
+  { const pos = await D.llevar("cuchara", "frasco_sal"); let ok = false;
+    if (pos) { await D.inclinar("cuchara", pos, 0.5); await w(900); await D.sube(400); ok = await hastaQue(async () => /Regresaste/.test(await aviso()), 5000); }
+    const g = await E("papel_g");
+    anota("sal de más: con la cuchara se recoge lo que sobra y regresa al frasco", !!pos && ok && g < 10.6 && g >= 9.9, { g, a: await aviso() }); }
+  // cuchara de golpe: se puede, tira de más y cuenta
+  await reinicia({ en_platillo: "papel_sal" }); await vista("balanza");
+  { const pos = await D.llevar("cuchara", "frasco_sal"); if (pos) await D.golpe("cuchara", pos); await D.sube(600); }
+  anota("vaciar la cuchara de golpe: se vacía y cuenta como error", await hastaQue(async () => (await errores("cuchara_de_golpe")) === 1, 3000), { errores: (await S("sesion()")).errores });
+  // agua de más: la probeta a la tarja y se ladea
+  for (const v of ["agua_vaso", "brazos"]) {
+    await reinicia({ agua_probeta: 56 }); await vista(v);
+    if (v === "agua_vaso") anota("agua de más: un toque a la probeta no la tira (dice: a la tarja)", /tarja/.test(await toca("probeta")) && (await E("agua_probeta")) === 56);
+    const pos = await D.llevar("probeta", "probeta"), enTarja = (await E("probeta")) === "en_tarja";
+    let r = { ok: false };
+    if (pos) r = await D.dosificar("probeta", pos, { u: 0.55, hasta: async () => (await E("agua_probeta")) <= 50.3, max: 20000, cada: 25 });
+    await D.sube(600);
+    const a = await E("agua_probeta");
+    anota(`agua de más (vista «${v}»): inclinar la probeta sobre la tarja la deja en 50 mL`, !!pos && enTarja && a >= 49.5 && a <= 50.5 && (await E("agua_mL")) === 0, { a, enTarja, pos: !!pos });
+  }
+  // inclinar desde otra vista (de arriba): la probeta con 50 mL al vaso
+  await reinicia({ agua_probeta: 50, en_platillo: "nada", sal_inicial_g: 10, arena_inicial_g: 10, sal_suelta_g: 10 }); await vista("brazos");
+  anota("desde arriba (vista «brazos»): llevar e inclinar la probeta vacía el agua en el vaso", await vaciarProbeta() && await hastaQue(async () => (await E("agua_mL")) > 45, 6000), { agua: await E("agua_mL") });
+  // paso 6: la piseta sobre la boca, quieta: la mano enseña a apretarla
+  await reinicia({ sal_inicial_g: 10, arena_inicial_g: 10, sal_suelta_g: 10 }); await vista("probeta");
+  { const pos = await D.llevar("piseta", "piseta"); await w(1300); const a = await aviso(), m = await S("mano?.() ?? null").catch(() => null); await D.sube(500);
+    anota("paso 6: con la piseta quieta sobre la boca, el aviso dice cómo apretarla", !!pos && /apriétala/i.test(a), { a, m }); }
+}
 if (va("conocer")) {
   await cel();
   await evalua("document.getElementById('b-conocer').click()"); await w(400);

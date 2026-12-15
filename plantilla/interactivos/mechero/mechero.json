@@ -220,7 +220,9 @@
   "derivadas": [
     {
       "id": "gas",
-      "formula": "llave / 90"
+      "formula": "0 con la llave por debajo de 8° (la palanca aún cruzada no deja pasar gas); arriba, (llave − 8) ÷ 82",
+      "la_calcula": "pagina",
+      "nota": "zona muerta de 8° verificar con la llave de la escuela"
     },
     {
       "id": "aire",
@@ -228,7 +230,7 @@
     },
     {
       "id": "altura_flama",
-      "formula": "0.35 + 0.65 * gas",
+      "formula": "0.12 + 0.88 * gas",
       "nota": "factor de escala de la flama visible"
     },
     {
