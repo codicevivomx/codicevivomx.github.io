@@ -87,7 +87,10 @@ const DIR_TODO = [0.42, 0.42, 1], EVITAR = ["#preparar > summary", "#alternativo
 // que no los cuenta (solo ve lo del centro): lo de abajo quedaba bajo el chip «Prepárate» a 360 px (13 dic). Aquí se corre la
 // mira la mitad de la diferencia; quitar cuando el kit lo haga (pedido a A en docs/carriles/C.md).
 function verTodo() {
-  const o = { dir: DIR_TODO, evitar: EVITAR, margen: 0.85 }, p = CAM?.verTodo(o);   // 0.85: ≥ 30 px de orilla, donde la flecha del kit ya no se recorre
+  const o = { dir: DIR_TODO, evitar: EVITAR, margen: 0.85 }; if (PR?.id) o.objetos = [...todosTocables().filter((m) => !PR.tocables.includes(m)), ...PR.marco()];
+  // prácticas: lo que se mueve (pinzas, cápsula, tubo) no decide el encuadre —al moverlo (o en la demo) la cámara viajaba bajo el
+  // dedo, 17 dic—; deciden las marcas fijas: dónde reposa cada cosa y dónde quedan aros y mango al usarlos
+  const p = CAM?.verTodo(o);   // 0.85: ≥ 30 px de orilla, donde la flecha del kit ya no se recorre
   const M = CAM?.marco?.(); if (!p || !M || !(M.b > M.a)) return p;
   const r = renderer.domElement.getBoundingClientRect(); let a = M.a, b = M.b;
   for (const sel of EVITAR) for (const el of document.querySelectorAll(sel)) {
@@ -541,6 +544,7 @@ function encuadrarPaso() {
 // abrir el gas: si el cerillo se apagó o no está en la boca, la flecha va al cerillo (lo que dice el texto del paso)
 const gasOCerillo = () => (!E.encendido && E.cerillo !== "encendido_en_la_boca" ? "cerillo" : "gas");
 function mallasFlecha(g) {
+  const pr = PR?.id && PR.flecha(g.id); if (pr) return pr;    // prácticas: a lo que la mano agarra (aros, mango, fondo del tubo)
   const ms = realceDe(g.control)?.mallas;
   // 18:25: la flecha va al alambre (antes al centro de pinza, resorte, nuez y alambre juntos: caía lejos, sobre la tarjeta)
   if (ms && g.control === "sonda") { const a = ms.filter((m) => m.userData.malla === alambre); return a.length ? a : ms; }
@@ -993,7 +997,13 @@ function demoDelPaso() {
 function demoPractica(id) {
   if (!PR?.id || !id) return null;
   return () => { const x = PR.demo(id); if (!x) return null;
-    return { pose: x.pose, ms: x.ms, cuadro: (k) => { const u = x.vaiven ? 0.5 - 0.5 * Math.cos(k * Math.PI * 2 * x.vaiven) : suave(k); MANO.colocar(x.de.clone().lerp(x.a, u), MANO.orientarDesde(camara, x.desde)); } }; };
+    // tramo: la mano se queda en «de» hasta tramo[0] (agarra), viaja hasta tramo[1] y ahí se queda (cierra); mover(k): lo
+    // que lleva viaja con ella (las pinzas); fin(): todo a su lugar (la demo no cambia el estado)
+    return { pose: x.pose, ms: x.ms, cuadro: (k) => {
+      const [k0, k1] = x.tramo || [0, 1], kk = Math.min(1, Math.max(0, (k - k0) / (k1 - k0)));
+      const u = x.vaiven ? 0.5 - 0.5 * Math.cos(k * Math.PI * 2 * x.vaiven) : suave(kk);
+      x.mover?.(k); MANO.colocar(x.pos ? x.pos(k) : x.de.clone().lerp(x.a, u), MANO.orientarDesde(camara, x.desde));
+      if (k >= 1) x.fin?.(); sucio = true; } }; };
 }
 // la nuez de la pinza del alambre, en la varilla del soporte: su cara del lado del alumno (de ahí se toma)
 const nuezMundo = () => sonda.localToWorld(new THREE.Vector3(SOPORTE_X, 0, 0.006 - 0.013));
@@ -1333,6 +1343,12 @@ window.__mechero = {
   pasoGuia(id) { GUIAME.G.paso = L.guiame.findIndex((p) => p.id === id); demoVisto = ""; encuadreDe = ""; cambio(); return GUIAME.G.paso; },
   // ¿la mano tapa este punto de la pantalla? (pruebas: lo protagonista no se tapa)
   demosHechos: () => DEMOS_HECHOS,
+  // (pruebas) prácticas: qué tan lejos queda la punta de la flecha del ancla del paso (lo que la mano agarra), en px
+  flechaEnAncla() {
+    const g = guiaActual, a = g && PR?.id && PR.flecha(g.id); if (!a || !SENAL?.el || SENAL.el.hidden) return null;
+    const p = aPantalla(a[0].getWorldPosition(new THREE.Vector3())), r = SENAL.el.getBoundingClientRect();
+    return { id: g.id, d: Math.round(Math.hypot(r.left + r.width / 2 - p.x, r.bottom - p.y)), p, f: { x: r.left + r.width / 2, y: r.bottom } };
+  },
   mirar: (p, t) => { orbitado = true; ponerCamara({ p: new THREE.Vector3(...p), t: new THREE.Vector3(...t) }); cambio(); },     // (pruebas) la cámara en p mirando a t
   tapaMano: (x, y, r = 12) => MANO.visible && MANO.puntos(6).some((p) => { const q = aPantalla(p); return Math.hypot(q.x - x, q.y - y) < r; }),
   practica: (id) => elegirPractica(id), pr: () => PR, nuez: () => aPantalla(nuezMundo()), alambreSobreFlama: (x, y) => alambreSobreFlama({ clientX: x, clientY: y }),

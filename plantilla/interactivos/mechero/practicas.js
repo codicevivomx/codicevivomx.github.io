@@ -27,6 +27,7 @@ const LUGAR = { azulejo: V3(0.17, 0, 0.02), pinzas: V3(0.15, 0, 0.17), papel: V3
 // hacia dónde quedan los mangos (pinzas y pinza de madera): a la derecha del alumno y un poco hacia él, lejos de la flama
 // (16 dic: hacia la cámara se veían cortos y la mano tapaba la cápsula y el tubo)
 const MANGO = V3(0.9, 0, 0.42).normalize();
+const ABRIR = 0.14;                    // rad que se abren las pinzas al acercarlas a la cápsula (puntas ≈ 3 cm: verificar)
 
 // el estado de las prácticas (también en la página desde el principio: una variable que falta, condicion.js la lee como
 // su propio nombre —verdadera— y el error se contaba solo al elegir la práctica; 16 dic)
@@ -43,6 +44,13 @@ export function crearPracticas(ctx) {
   let rapidez = 0; const fondoAntes = V3();
   let g = null, tPeligroAviso = 0, tBoca = 0, sobre = 0, frotar = crearFrotar({ minimo: 12, alPasar: alPasar }), tAvisoInclina = 0;
   const pulsos = {};
+  // anclas de la flecha del Guíame: mallas invisibles en lo que la mano agarra (la flecha del kit mide su caja)
+  const ancla = {};
+  function anclaEn(padre, p, lado) { const m = new THREE.Mesh(new THREE.BoxGeometry(lado, lado * 0.3, lado), new THREE.MeshBasicMaterial({ visible: false })); m.position.copy(p); m.raycast = () => {}; m.name = "pr_ancla"; padre.add(m); return m; }
+  // abrir las pinzas θ rad (el modelo: brazo A −θ/2, brazo B +θ/2 sobre el remache)
+  function abrirPinzas(t) { if (partes.pinzas_brazo_a) { partes.pinzas_brazo_a.rotation.y = -t / 2; partes.pinzas_brazo_b.rotation.y = t / 2; } }
+  let enDemo = false, deshacer = null, aroAcero = null;    // deshacer: regresa lo que la demo movió (también si se corta)
+  function cortarDemo() { if (!enDemo) return; enDemo = false; const f = deshacer; deshacer = null; f?.(); colocar(); cambio(); }
   function pulso(k) { P.Q[k] = true; clearTimeout(pulsos[k]); pulsos[k] = setTimeout(() => { P.Q[k] = false; cambio(); }, 1500); cambio(); }
 
   // ---------------------------------------------------------------- objetos
@@ -73,7 +81,7 @@ export function crearPracticas(ctx) {
   }
   function realzar(control, raiz, grosor, vidrio = false) {   // vidrio: el tubo es de vidrio y también lleva realce (la flecha lo busca)
     const r = P.realces[control] ||= { mallas: [] };
-    const mallas = []; raiz.traverse((o) => { if (o.isMesh && !o.userData.realce && !o.userData.contorno) mallas.push(o); });   // antes de agregar contornos: si no, se recorren a sí mismos
+    const mallas = []; raiz.traverse((o) => { if (o.isMesh && !o.userData.realce && !o.userData.contorno && o.name !== "pr_ancla") mallas.push(o); });   // antes de agregar contornos: si no, se recorren a sí mismos
     for (const o of mallas) {
       const t = o.material?.userData?.tipo;
       if (t === "liquido" || (!vidrio && (t === "vidrio" || o.material?.transparent))) continue;
@@ -111,6 +119,10 @@ export function crearPracticas(ctx) {
         // el tubo y la pinza se mueven en el mundo (la gradilla se queda): se sacan del grupo
         partes.tubo_vidrio.updateMatrixWorld(true); P.tuboCasa = partes.tubo_vidrio.getWorldPosition(V3());
         escena.attach(partes.tubo_vidrio); escena.attach(partes.tubo_pinza);
+        partes.tubo_vidrio.updateMatrixWorld(true); partes.tubo_pinza.updateMatrixWorld(true);
+        // la mitad de abajo del tubo (de ahí lo lleva el dedo para inclinarlo; solo el fondo caía en la orilla de la pantalla)
+        ancla.fondo = anclaEn(partes.tubo_vidrio, partes.tubo_vidrio.worldToLocal(P.tuboCasa.clone().add(V3(0, 0.035, 0))), 0.016); ancla.fondo.scale.set(1, 0.07 / 0.0048, 1);
+        ancla.mango = anclaEn(partes.tubo_pinza, V3(0.165, 0.002, 0), 0.02);
         P.listo.tubo = true;
       } else { realzar("tubo", partes.tubo_vidrio, 0, true); realzar("pinza", partes.tubo_pinza); }
       escena.add(partes.tubo_vidrio, partes.tubo_pinza);
@@ -130,6 +142,14 @@ export function crearPracticas(ctx) {
     const pin = raices.pinzas; if (!pin) return;
     const q = pin.quaternion.clone(), p = pin.position.clone(); pin.position.set(0, 0, 0); pin.quaternion.identity(); pin.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(pin); pinzasPunta = b.max.x - 0.004; pinzasMango = b.min.x + 0.03;
+    // el aro del brazo A (17 dic: la flecha apuntaba al hueco entre los brazos; se agarra por los aros): el centro de sus
+    // vértices en los 3 cm del extremo del mango
+    const c = V3(), v = V3(); let n = 0;
+    partes.pinzas_brazo_a.traverse((o) => { if (!o.isMesh) return; const a = o.geometry.attributes.position;
+      for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); if (v.x < b.min.x + 0.03) { c.add(v); n++; } } });
+    if (n) c.divideScalar(n); else c.set(b.min.x + 0.015, 0, 0);
+    ancla.aros = anclaEn(pin, pin.worldToLocal(c.clone()), 0.024);
+    aroAcero = pin.worldToLocal(V3(b.min.x + 0.003, c.y, c.z));
     pin.position.copy(p); pin.quaternion.copy(q); pin.updateMatrixWorld(true);
   }
   function capBorde() { return V3(capPos.x + MANGO.x * 0.039, capPos.y + 0.029, capPos.z + MANGO.z * 0.039); }   // el borde del lado del alumno
@@ -145,18 +165,19 @@ export function crearPracticas(ctx) {
     const Q = P.Q;
     if (P.id === "combustion" && raices.capsula) {
       if (!raices.pinzas.userData.medidas) { medirPinzas(); raices.pinzas.userData.medidas = true; }
-      if (Q.capsula === "azulejo") capPos.copy(LUGAR.azulejo).setY(0.006);
+      if (Q.capsula === "azulejo" && !enDemo) capPos.copy(LUGAR.azulejo).setY(0.006);
       else if (Q.capsula === "mesa" && capPos.y > 0.0001 && !g) capPos.y = 0;
       raices.capsula.position.copy(capPos);
-      if (Q.pinzas === "en_capsula") { ponerPinzas(capBorde()); for (const n of ["pinzas_brazo_a", "pinzas_brazo_b"]) partes[n].rotation.y = 0; }
-      else if (!g || g.control !== "pinzas") { const p = LUGAR.pinzas.clone(); ponerPinzas(p.addScaledVector(MANGO, -0.02).setY(0), false); }
+      if (Q.pinzas === "en_capsula") { ponerPinzas(capBorde()); abrirPinzas(0); }
+      else if (enDemo) { /* la mano las está enseñando (demo) */ }
+      else if (!g || g.control !== "pinzas") { const p = LUGAR.pinzas.clone(); ponerPinzas(p.addScaledVector(MANGO, -0.02).setY(0), false); abrirPinzas(0); }
       if (Q.papel === "mesa") papelPos.copy(LUGAR.papel);
       papel.position.copy(papelPos);
       if (hollin) { hollin.material.opacity = 0.93 * Math.pow(Q.capsula_hollin, 0.7); hollin.visible = Q.capsula_hollin > 0.01; }
     }
     if (P.id === "tubo" && raices["tubo-ensayo"]) {
       const tv = partes.tubo_vidrio, pz = partes.tubo_pinza;
-      if (Q.tubo === "gradilla" && !(g?.lleva)) { tuboFondo.copy(P.tuboCasa); tuboEje.set(0, 1, 0); }
+      if (Q.tubo === "gradilla" && !(g?.lleva) && !enDemo) { tuboFondo.copy(P.tuboCasa); tuboEje.set(0, 1, 0); }
       tv.position.copy(tuboFondo);
       tv.quaternion.setFromUnitVectors(V3(0, 1, 0), tuboEje);
       partes.tubo_agua.scale.y = Q.tubo_ml / AGUA_ML;
@@ -236,6 +257,7 @@ export function crearPracticas(ctx) {
 
   function empezar(control, ev) {
     const Q = P.Q;
+    cortarDemo();
     if (control === "gradilla") { aviso(Q.pinza === "en_tubo" ? "La gradilla se queda en la mesa: lleva el tubo con la pinza." : "Toma el tubo con la pinza de madera: llévala al tubo, cerca de la boca.", 3000); return false; }
     if (control === "capsula" && Q.pinzas !== "en_capsula") {
       // con los dedos: caliente quema; fría, se dice cómo (para la flama va con pinzas)
@@ -278,7 +300,7 @@ export function crearPracticas(ctx) {
     if (!g.movio) return;
     if (g.lleva === "pinzas") {
       const p = enPlanoMesa(ev, 0.006 + 0.029); if (!p) return; p.add(g.offP);
-      ponerPinzas(rodearPunto(p, () => pinzasMangoMundo()));
+      ponerPinzas(rodearPunto(p, () => pinzasMangoMundo())); abrirPinzas(ABRIR);   // la persona separa los aros al acercarlas
       if (p.distanceTo(V3().copy(LUGAR.azulejo).setY(0.006)) < 0.25 && capBordeDe(p) < 0.018 && Q.capsula !== "pinzas") {
         // la persona real cierra las pinzas en el borde y, sin soltar, levanta: el mismo arrastre sigue llevando la cápsula
         Q.pinzas = "en_capsula"; Q.capsula = "pinzas"; sonarObjeto("mechero/pinzas-crisol", 0.8); vibrar(12);
@@ -374,6 +396,8 @@ export function crearPracticas(ctx) {
   function paso(dt, rapido = 1) {
     if (!P.id) return false;
     const Q = P.Q, tipo = MQ.Q.tipo_de_flama; let sucio = false;
+    if (enDemo && !MANO.enDemo()) { cortarDemo(); sucio = true; }   // la demo se cortó (otro gesto): todo a su lugar
+    if (enDemo) return true;                                                     // la demo no calienta, no tizna ni cuenta
     if (P.id === "combustion" && raices.capsula) {
       const fondo = capPos, calor = calorEn(fondo, 0.02);
       Q.capsula_en_flama = Q.capsula === "pinzas" && calor > 100;
@@ -450,9 +474,52 @@ export function crearPracticas(ctx) {
     return { pose: "apretar", punto: V3(capPos.x - 0.038, capPos.y + 0.026, capPos.z + 0.012), desde: V3(-1, 0.2, 0.6) };
   }
   // la mano enseña el paso una vez (Guíame): de dónde a dónde, por los mangos
+  // la mano enseña el paso y lo que lleva viaja con ella (17 dic: la mano sola, sin las pinzas ni el tubo, no se entendía);
+  // al terminar todo regresa a donde estaba: la demo no cambia el estado
+  const suaveK = (k) => k * k * (3 - 2 * k);
+  function posDemo(x, k) { const [k0, k1] = x.tramo || [0, 1], kk = limitar((k - k0) / (k1 - k0), 0, 1); return x.de.clone().lerp(x.a, x.vaiven ? 0.5 - 0.5 * Math.cos(k * Math.PI * 2 * x.vaiven) : suaveK(kk)); }
   function demo(id) {
-    if (id === "c_tomar" || id === "c_tomar2") { const a = pinzasMangoMundo(), b = capBorde().addScaledVector(MANGO, pinzasPunta - pinzasMango); return { pose: "apretar", ms: 1800, desde: MANGO.clone().setY(-0.25), de: a, a: b }; }
+    cortarDemo();
+    const x = demo0(id); if (!x) return null;
+    x.pos = (k) => posDemo(x, k);
+    if (x.mover) return x;
+    const Q = P.Q, cap0 = capPos.clone(), f0 = tuboFondo.clone(), e0 = tuboEje.clone(), pz = partes.tubo_pinza, pz0 = pz?.position.clone();
+    let mover = null;
+    if (P.id === "combustion" && Q.pinzas === "en_capsula" && /^c_(azul|hollin|dejar|dejar2)$/.test(id)) mover = (h) => { capPos.copy(cap0).add(h); ponerPinzas(capBorde()); raices.capsula.position.copy(capPos); };
+    if (P.id === "tubo" && id === "t_tomar" && Q.pinza !== "en_tubo") mover = (h) => pz.position.copy(pz0).add(h);
+    if (P.id === "tubo" && Q.pinza === "en_tubo" && /^t_(sacar|flama|mover|regresar)$/.test(id)) mover = (h) => { tuboFondo.copy(f0).add(h); ponerTubo(); };
+    if (P.id === "tubo" && Q.pinza === "en_tubo" && id === "t_inclinar") mover = (h, k) => { const c = f0.clone().addScaledVector(e0, 0.12), d = x.pos(k).sub(c); if (d.lengthSq() < 1e-8) return; d.normalize(); tuboEje.copy(d).negate(); tuboFondo.copy(c).addScaledVector(d, 0.12); ponerTubo(); };
+    if (!mover) return x;
+    enDemo = true;
+    x.mover = (k) => { if (enDemo) mover(x.pos(k).sub(x.de), k); };
+    deshacer = () => { capPos.copy(cap0); tuboFondo.copy(f0); tuboEje.copy(e0); };
+    x.fin = cortarDemo;
+    return x;
+  }
+  function ponerTubo() {   // el tubo y su pinza donde dicen tuboFondo y tuboEje (sin las reglas de colocar)
+    const tv = partes.tubo_vidrio, pz = partes.tubo_pinza; tv.position.copy(tuboFondo); tv.quaternion.setFromUnitVectors(V3(0, 1, 0), tuboEje);
+    const y = tuboEje.clone(), x = MANGO.clone().addScaledVector(y, -MANGO.dot(y)).normalize(), z = x.clone().cross(y);
+    pz.quaternion.setFromRotationMatrix(mT.makeBasis(x, y, z)); pz.position.copy(tuboFondo).addScaledVector(tuboEje, 0.12);
+  }
+  function demo0(id) {
+    if (id === "c_tomar" || id === "c_tomar2") {
+      if (P.Q.pinzas === "en_capsula") return null;
+      // 17 dic (Gato no entendió qué hacer): la mano llega a los aros, las pinzas se abren y viajan con ella hasta el
+      // borde de la cápsula, ahí se cierran; luego regresan a su lugar (la demo no cambia el estado)
+      const pin = raices.pinzas, p0 = pin.position.clone(), q0 = pin.quaternion.clone(), a = pinzasMangoMundo(), b = capBorde().addScaledVector(MANGO, pinzasPunta - pinzasMango), d = b.clone().sub(a);
+      const puntaDe = pin.localToWorld(V3(pinzasPunta, 0, 0));
+      enDemo = true;
+      return { pose: "apretar", ms: 2600, desde: MANGO.clone().setY(-0.25), de: a, a: b, tramo: [0.15, 0.8],
+        mover(k) {
+          if (!enDemo) return;
+          const u = limitar((k - 0.15) / 0.65, 0, 1), e = u * u * (3 - 2 * u);
+          if (k < 0.15) { pin.position.copy(p0); pin.quaternion.copy(q0); abrirPinzas(ABRIR * k / 0.15); }
+          else { ponerPinzas(puntaDe.clone().addScaledVector(d, e).setY(0.035 * Math.min(1, e * 3) + puntaDe.y * (1 - Math.min(1, e * 3))), true); abrirPinzas(k < 0.85 ? ABRIR : ABRIR * (1 - (k - 0.85) / 0.15)); }
+        },
+        fin: cortarDemo };
+    }
     if (id === "c_azul" || id === "c_hollin") { const a = pinzasMangoMundo(), b = MQ.puntoBoca().clone().add(V3(0, 0.03, 0)).addScaledVector(MANGO, 0.039 + pinzasPunta - pinzasMango).setY(MQ.puntoBoca().y + 0.06); return { pose: "apretar", ms: 1800, desde: MANGO.clone().setY(-0.25), de: a, a: b }; }
+    if (id === "c_dejar" || id === "c_dejar2") { const a = pinzasMangoMundo(), b = V3().copy(LUGAR.azulejo).setY(0.006 + 0.029).addScaledVector(MANGO, 0.039 + pinzasPunta - pinzasMango); return { pose: "apretar", ms: 1800, desde: MANGO.clone().setY(-0.25), de: a, a: b }; }
     if (id === "c_limpiar") { const c = capPos.clone().setY(capPos.y + 0.036); return { pose: "recorrer", ms: 2000, desde: V3(0.1, 0.6, 1), de: c.clone().add(V3(-0.02, 0, 0)), a: c.clone().add(V3(0.02, 0, 0)), vaiven: 3 }; }
     if (id === "t_tomar") { const a = pinzaMangoMundo(), b = tuboFondo.clone().addScaledVector(tuboEje, 0.12).addScaledVector(MANGO, 0.165); return { pose: "apretar", ms: 1800, desde: MANGO.clone().setY(-0.3), de: a, a: b }; }
     if (id === "t_sacar") { const a = pinzaMangoMundo(); return { pose: "apretar", ms: 1600, desde: MANGO.clone().setY(-0.3), de: a, a: a.clone().add(V3(0, 0.09, 0)) }; }
@@ -465,16 +532,41 @@ export function crearPracticas(ctx) {
   }
 
   // ---------------------------------------------------------------- para la página y las pruebas
-  function centro() {   // lo que la vista de la práctica tiene que mostrar: el mechero y los objetos
-    const b = MQ.puntoBoca(), pts = [b.clone().add(V3(0, 0.06, 0)), V3(b.x, 0, b.z)];
-    if (P.id === "combustion") pts.push(LUGAR.azulejo, LUGAR.pinzas, LUGAR.papel);
-    if (P.id === "tubo") pts.push(LUGAR.gradilla.clone().add(V3(0.08, 0.15, 0)), LUGAR.gradilla.clone().add(V3(-0.08, 0, 0)), LUGAR.pinza);
-    const caja = new THREE.Box3().setFromPoints(pts);
+  // a dónde apunta la flecha del Guíame en cada paso: a lo que la mano agarra (17 dic)
+  function flecha(id) {
+    if (!id) return null;
+    if (/^c_(tomar|tomar2|azul|dejar|hollin|dejar2)$/.test(id)) return ancla.aros ? [ancla.aros] : null;
+    if (id === "t_inclinar") return ancla.fondo ? [ancla.fondo] : null;
+    if (/^t_(tomar|sacar|flama|mover|regresar)$/.test(id)) return ancla.mango ? [ancla.mango] : null;
+    return null;
+  }
+  // marcas invisibles para «Ver todo» (kit/camara.js encuadra cajas de objetos): los puntos de puntosMarco()
+  const marcas = [];
+  function marco() {
+    const pts = puntosMarco();
+    while (marcas.length < pts.length) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.004, 0.004), new THREE.MeshBasicMaterial({ visible: false })); m.raycast = () => {}; marcas.push(m); }
+    return pts.map((q, i) => { const m = marcas[i]; m.position.copy(q); m.updateMatrixWorld(true); return m; });
+  }
+  function centro() {
+    const caja = new THREE.Box3().setFromPoints(puntosMarco());
     return { c: caja.getCenter(V3()), hw: (caja.max.x - caja.min.x) / 2 + 0.02, hh: (caja.max.y - caja.min.y) / 2 + 0.02 };
+  }
+  function puntosMarco() {   // lo que la vista de la práctica tiene que mostrar: el mechero y los objetos
+    const b = MQ.puntoBoca(), pts = [b.clone().add(V3(0, 0.06, 0)), V3(b.x, 0, b.z)];
+    // 17 dic: también los aros (y el mango de la pinza) donde quedan al usarlos: con las puntas en el borde de la cápsula o el
+    // tubo en la flama, quedaban fuera de la pantalla y el dedo del alumno tendría que salirse para llegar
+    if (P.id === "combustion") pts.push(LUGAR.azulejo.clone().add(V3(0, 0.04, 0)), LUGAR.pinzas.clone().addScaledVector(MANGO, pinzasPunta - pinzasMango + 0.05), LUGAR.papel, V3().copy(LUGAR.azulejo).setY(0.035).addScaledVector(MANGO, 0.039 + pinzasPunta - pinzasMango + 0.06), b.clone().add(V3(0, 0.03, 0)).addScaledVector(MANGO, 0.039 + pinzasPunta - pinzasMango + 0.06));
+    if (P.id === "tubo") pts.push(LUGAR.gradilla.clone().add(V3(0.08, 0.15, 0)), LUGAR.gradilla.clone().add(V3(-0.08, 0, 0)), LUGAR.pinza.clone().addScaledVector(MANGO, 0.18), b.clone().add(V3(0, 0.1, 0)).addScaledVector(MANGO, 0.2), P.tuboCasa ? P.tuboCasa.clone().add(V3(0, 0.12, 0)).addScaledVector(MANGO, 0.2) : LUGAR.pinza);
+    // las orillas de lo que está en la mesa (17 dic: con solo su centro, a 360 px el papel quedaba a medias fuera)
+    const orillas = { azulejo: 0.055, papel: 0.04, gradilla: 0.07 };
+    for (const [k, r] of Object.entries(orillas)) if ((P.id === "combustion") === (k !== "gradilla")) for (const [x, z] of [[-r, 0], [r, 0], [0, -r], [0, r]]) pts.push(LUGAR[k].clone().add(V3(x, 0, z)));
+    // el fondo del tubo inclinado 45° a un lado, recién sacado de la gradilla (17 dic: salía por la orilla de la pantalla)
+    if (P.id === "tubo" && P.tuboCasa) for (const sx of [-1, 1]) for (const sz of [-1, 1]) pts.push(P.tuboCasa.clone().add(V3(sx * 0.1, 0.12, sz * 0.06)));
+    return pts;
   }
   function pantalla(que) {
     if (que === "pinzas") return aPantalla(pinzasMangoMundo().lerp(raices.pinzas.position, 0.4));
-    if (que === "pinzas_punta") return aPantalla(raices.pinzas.localToWorld(V3(pinzasPunta, 0.006, 0)));
+    if (que === "pinzas_punta") return aPantalla(raices.pinzas.localToWorld(V3(pinzasPunta, 0, 0)));   // la punta misma (con +6 mm, en una vista baja quedaba 3 cm corrida en profundidad)
     if (que === "capsula") return aPantalla(capPos.clone().setY(capPos.y + 0.02));
     if (que === "borde") return aPantalla(capBorde());
     if (que === "azulejo") return aPantalla(V3().copy(LUGAR.azulejo).setY(0.03));
@@ -501,7 +593,7 @@ export function crearPracticas(ctx) {
     return aPantalla(c.addScaledVector(der, Math.sin(a) * 0.12).add(V3(0, -Math.cos(a) * 0.12, 0)));
   }
 
-  Object.assign(P, { elegir, reiniciar, empezar, mover, soltar, cancelar, paso, mano, manoIzq, demo, centro, pantalla, puntoFondo, colocar,
+  Object.assign(P, { marco, aBorde: () => raices.pinzas && +raices.pinzas.localToWorld(V3(pinzasPunta, 0, 0)).distanceTo(capBorde()).toFixed(4), flecha, enDemo: () => enDemo, aros: () => aroAcero && aPantalla(raices.pinzas.localToWorld(aroAcero.clone())), anclaPantalla: (k) => ancla[k] && aPantalla(ancla[k].getWorldPosition(V3())), abiertas: () => partes.pinzas_brazo_b?.rotation.y || 0, elegir, reiniciar, empezar, mover, soltar, cancelar, paso, mano, manoIzq, demo, centro, pantalla, puntoFondo, colocar,
     hollin: () => hollin && { visible: hollin.visible, op: hollin.material.opacity, n: hollin.geometry.attributes.position.count, padre: hollin.parent?.name, caja: new THREE.Box3().setFromObject(hollin), cap: new THREE.Box3().setFromObject(raices.capsula) },
     arrastrando: () => !!g, ultimo: () => g?.ultP?.toArray() || null, off: () => g?.off?.toArray() || null, gesto: () => g && { lleva: g.lleva, movio: g.movio }, frotar: () => ({ pasadas: frotar.pasadas, vel: frotar.vel, quieto: frotar.quieto }), sobre: () => sobre,
     tuboEje: () => tuboEje.toArray(), fondo: () => tuboFondo.toArray(), mangoEnPantalla: () => aPantalla(P.id === "tubo" ? pinzaMangoMundo() : pinzasMangoMundo()), mangoMundo: () => (P.id === "tubo" ? pinzaMangoMundo() : pinzasMangoMundo()) });

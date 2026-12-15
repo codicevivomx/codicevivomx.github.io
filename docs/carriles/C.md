@@ -1729,6 +1729,67 @@ así cada Guíame pide solo lo nuevo. Datos con fuente al final de esta sección
 - Ritmos ilustrativos (hollín 6 s, agua ≈ 7 °C/s) para que la práctica quepa en un minuto; quedan en «verificar».
 - Sonidos: declarados con respaldo; Gato elige entre los 3 candidatos de la sala (ninguno entra sin oírlo).
 
+## Encargo (17 dic) · Paso de las pinzas y «física visible»
+
+### Parte 1 · cómo toma una persona real las pinzas para crisol (regla de gestos)
+- **Qué mira:** los aros de los mangos (las pinzas Eisco tienen un aro en cada mango); la cápsula está en el azulejo.
+- **Mano y dedos:** la derecha mete el pulgar en un aro y el índice o el medio en el otro, como unas tijeras. La
+  izquierda no hace nada (o detiene el azulejo).
+- **Movimiento:** separa los aros (las puntas se abren unos 3 cm), lleva las puntas al borde de la cápsula, por el lado
+  más cercano a ella, a la altura del borde. Junta los aros: las puntas muerden el borde. Sin soltar, levanta despacio
+  (la cápsula pesa unos 40 g y se ladea si se toma muy cerca de la punta).
+- **Velocidad y fuerza:** lenta al acercar (1–2 s), firme al cerrar; si aprieta poco, la cápsula resbala.
+- **Si lo hace mal:** toma la cápsula con los dedos (si está caliente, quema); cierra las pinzas lejos del borde y no la
+  agarra; abre los aros sobre la flama y la cápsula cae.
+- **En la pieza:** la flecha apunta al aro (lo que se agarra), no al hueco entre los brazos. La mano holograma lo enseña
+  una vez: llega a los aros, las pinzas se abren y viajan con ella hasta el borde, se cierran. El texto nombra lo que se
+  ve: «toma las pinzas por los aros». Lo mismo en cada paso nuevo: la flecha va a lo que la mano agarra (aros de las pinzas,
+  mango de la pinza de madera, fondo del tubo para inclinarlo) y el texto nombra esa parte.
+
+### Parte 1 · qué quedó y causas encontradas (cada una con su prueba)
+- La flecha va a lo que la mano agarra: el aro de las pinzas (antes al centro de toda la pieza, que es el hueco entre los
+  brazos), el mango de la pinza de madera y la mitad de abajo del tubo para inclinarlo (`PR.flecha`; prueba: en cada paso
+  del Guíame la punta de la flecha queda a < 45 px del ancla).
+- La demostración mueve lo que la mano lleva: las pinzas se abren, viajan con la mano hasta el borde y se cierran; en los
+  demás pasos viajan la cápsula o el tubo; al terminar (o si el dedo la corta) todo regresa y el estado no cambia.
+- Los textos nombran la parte: «toma las pinzas por los aros», «por el mango de la pinza».
+- **Causa (nueva, salió al tomarlas por el aro):** con las puntas en el borde, los aros quedaban fuera de la pantalla y un
+  dedo real no puede salirse. «Ver todo» encuadraba las piezas donde están, no donde quedan al usarlas. Ahora la práctica da
+  marcas fijas (reposo y uso de aros, mango, fondo inclinado, orillas de azulejo, papel y gradilla) y lo que se mueve ya no
+  decide el encuadre. Prueba: «el dedo nunca tiene que salir de la pantalla» en todo el Guíame.
+- **Causa:** «Ver todo» se recalculaba con las pinzas movidas por la demostración y la cámara viajaba justo cuando el dedo
+  bajaba (el arrastre nunca llegaba al borde). Se arregla con lo mismo (las marcas fijas).
+- **Causa (prueba):** la punta de las pinzas se medía 6 mm arriba; en una vista baja eso la corría 3 cm en profundidad.
+
+### Parte 2 · física visible: cómo se ve cada fenómeno real (fuentes abiertas por un agente)
+- **Metal al rojo** (Wikipedia «Red heat», escala Chapman y Stirling; «Draper point»): nada abajo de ≈ 525 °C; rojo
+  apagado ≈ 600–700, rojo oscuro 700–815, cereza 815–980, naranja 980–1090, amarillo 1090–1260, blanco > 1300.
+  Flinn: el asa de nicromo se calienta «al rojo cereza» en la flama azul. Al sacarlo, el alambre delgado deja de brillar
+  en pocos segundos (verificar: 1–3 s). Las puntas de las pinzas de acero junto a la cápsula en la flama: rojo apagado
+  solo si pasan de 525 °C (verificar).
+- **Aire que tiembla** (Wikipedia «Heat haze», «Schlieren»): una distorsión que ondula sobre la flama y lo caliente; basta
+  ≈ 10 °C de diferencia; la pluma sube lisa y luego se rompe. Altura y cómo se apaga al enfriarse: verificar (la pongo
+  proporcional a la temperatura, de 2 a 4 veces el alto de lo caliente).
+- **Agua en el tubo** (Wikipedia «Nucleate boiling»): primero burbujitas de aire pegadas a la pared y al fondo (verificar:
+  desde ≈ 45 °C), crecen y se sueltan; cerca de 100 °C, burbujas de vapor que revientan al subir (el zumbido); luego
+  hierve. El vapor sale por la boca; la parte de arriba del vidrio, más fría, se empaña con gotitas (verificar).
+- **Cerillo** (U. de Bristol «The chemistry of matches»; Wikipedia «Match»): al raspar, chispa y destello; la cabeza
+  humea; la llama baja por el palito, que se ennegrece desde la cabeza y se consume; arde 10–15 s; al apagarse sale un
+  hilo de humo gris (verificar).
+- **Flama amarilla** (xaktly «Lab burner»; Wikipedia «Luminous flame»): brilla por hollín al rojo; deja hollín en lo que
+  toca (el plato blanco queda negro en ≈ 1 min) y la azul lo quema. Humo oscuro que sube: verificar (lo pongo solo con
+  algo frío metido en la amarilla, donde el hollín no alcanza a quemarse).
+- **Porcelana**: brilla solo arriba de 525 °C (verificar que llegue); «parece fría y sigue peligrosa» (proveedores).
+- No hallé fotos o videos libres concretos de cada fenómeno: la descripción sale de las fuentes de texto (pendiente para
+  la hoja lado a lado).
+
+### Parte 2 · cómo lo hago (todo sale de la temperatura de cada objeto)
+- Cada objeto guarda su temperatura (alambre `sonda_c`, cápsula `capsula_c`, puntas `pinzas_c`, agua `tubo_c`, vaho
+  `tubo_vaho`, cerillo `cerillo_quemado`) y se enfría con la ley de Newton. El color al rojo, el temblor, el humo, el
+  vapor y las burbujas se leen de ahí cada cuadro; no hay animaciones sueltas.
+- Temblor del aire: después del cuadro se copia la imagen y se vuelve a pintar solo encima de lo caliente con un corrimiento
+  ondulado (una pasada barata). En calidad ligera no se pinta; las partículas bajan a la mitad.
+
 ## Pedidos
 - **C → A · `kit/condicion.js` lee una variable que no existe como su propio nombre (verdadero):** un error con
   `cuando` de una variable que la página aún no tiene se cuenta solo (mechero, 16 dic). Sugiero que el kit avise en la consola

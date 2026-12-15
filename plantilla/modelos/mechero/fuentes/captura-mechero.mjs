@@ -917,7 +917,8 @@ if (va("practicas")) {
 // un dedo que se queda puesto entre pasos (tomar, llevar, sostener, soltar), como la mano real
 const dedo = { x: 0, y: 0 };
 async function bajar(p) { dedo.x = p.x; dedo.y = p.y; await puntero("abajo", p.x, p.y); await w(50); }
-async function llevar(p, pasos = 10, ms = 30) { const a = { ...dedo }; for (let k = 1; k <= pasos; k++) { dedo.x = a.x + (p.x - a.x) * k / pasos; dedo.y = a.y + (p.y - a.y) * k / pasos; await puntero("mover", dedo.x, dedo.y); await w(ms); } }
+let pasoVisto = null; const fueraDePantalla = [];     // 17 dic: un dedo real no sale de la pantalla (los aros quedaban fuera al cerrar las pinzas)
+async function llevar(p, pasos = 10, ms = 30) { const a = { ...dedo }; if (p.x < 0 || p.y < 0 || p.x > VP.w || p.y > VP.h) fueraDePantalla.push({ x: Math.round(p.x), y: Math.round(p.y), de: [Math.round(a.x), Math.round(a.y)], paso: pasoVisto }); for (let k = 1; k <= pasos; k++) { dedo.x = a.x + (p.x - a.x) * k / pasos; dedo.y = a.y + (p.y - a.y) * k / pasos; await puntero("mover", dedo.x, dedo.y); await w(ms); } }
 async function subir() { await puntero("arriba", dedo.x, dedo.y); await w(450); }
 // lleva lo que sostiene el dedo hasta que el punto `que` (pantalla) quede en `meta` (3 correcciones, como el ojo)
 async function hastaQueQuede(que, meta, pasos = 10) { for (let i = 0; i < 4; i++) { const p = await P(que); if (Math.hypot(meta.x - p.x, meta.y - p.y) < 4) return; await llevar({ x: dedo.x + meta.x - p.x, y: dedo.y + meta.y - p.y }, pasos); } }
@@ -934,6 +935,44 @@ async function vigilar(ms, f = async () => {}) {
 const PRACT = { ...LISTO, llave: 70, collarin: 55, encendido: true };
 async function practica(id) { await evalua(`__mechero.practica("${id}")`); await w(1800); await evalua("__mechero.irA('completa', true)"); await w(900); }
 const sobreFlama = (mm) => P(`flama:${mm}`);      // un punto del eje de la flama, a tantos mm sobre la boca
+
+// ---------------------------------------------------------------- 17 dic: el paso de las pinzas (Gato no entendió qué hacer)
+if (va("paso_pinzas")) {
+  await abrir(412, 915, true, undefined, 3);
+  await practica("combustion");
+  const inicio = await M("pr().mangoMundo()");
+  await evalua("__mechero.abrirGuia(true)");
+  const Q = (k) => M(`pr().Q.${k}`);
+  await w(300); const texto = await evalua("document.querySelector('#pasos')?.textContent || ''");
+  anota("pinzas: el texto del paso nombra lo que se agarra («por los aros»)", /aros/.test(texto), { texto: texto.slice(0, 160) });
+  // la mano enseña el gesto una vez: las pinzas se abren, viajan con la mano hasta el borde y se cierran; luego regresan
+  const vio = await hastaQue(() => M("pr().enDemo()"), 4000);
+  let abiertas = 0, cerca = Infinity;
+  for (let t = 0; t < 3200 && (await M("pr().enDemo()")); t += 100) {
+    abiertas = Math.max(abiertas, Math.abs(await M("pr().abiertas()")));
+    const a = await P("pinzas_punta"), b = await P("borde"); cerca = Math.min(cerca, Math.hypot(a.x - b.x, a.y - b.y));
+    if (cerca < 25 && t > 600) await foto("cel-pinzas-demo.png").catch(() => {});
+    await w(100);
+  }
+  const fin = await M("pr().mangoMundo()");
+  anota("pinzas: la mano lo demuestra y las pinzas viajan con ella, abiertas, hasta el borde de la cápsula", vio && abiertas > 0.05 && cerca < 25, { vio, abiertas, cerca });
+  anota("pinzas: al terminar la demostración todo regresa (no cambia el estado)", (await Q("pinzas")) === "mesa" && Math.hypot(fin.x - inicio.x, fin.y - inicio.y, fin.z - inicio.z) < 0.001 && Math.abs(await M("pr().abiertas()")) < 1e-3, { pinzas: await Q("pinzas"), inicio, fin });
+  // la flecha apunta a los aros, no al hueco entre los brazos
+  await w(400);
+  const fa = await M("flechaEnAncla()"), hueco = await P("pinzas");
+  anota("pinzas: la flecha apunta a los aros (lo que la mano agarra)", fa && fa.d < 45 && Math.hypot(fa.f.x - hueco.x, fa.f.y - hueco.y) > fa.d, { fa, hueco });
+  await foto("cel-pinzas-flecha.png");
+  // el gesto real: el dedo baja en el aro, las pinzas se abren al acercarlas y se cierran en el borde
+  const aro = await M("pr().aros()");
+  fueraDePantalla.length = 0; await bajar(aro); await llevar({ x: dedo.x - 6, y: dedo.y + 4 }, 3);
+  const g1 = await M("pr().gesto()");
+  await llevar({ x: dedo.x - 20, y: dedo.y - 6 }, 4);
+  const ab1 = Math.abs(await M("pr().abiertas()"));
+  await hastaQueQuede("pinzas_punta", await P("borde"), 14);
+  anota("pinzas: con las puntas en el borde, los aros siguen en la pantalla (el dedo no se sale)", !fueraDePantalla.length, fueraDePantalla.slice(0, 4));
+  anota("pinzas: tomarlas por el aro las lleva (abiertas al acercarlas) y se cierran en el borde", g1?.lleva === "pinzas" && ab1 > 0.05 && (await Q("pinzas")) === "en_capsula" && Math.abs(await M("pr().abiertas()")) < 1e-3, { g1, ab1, pinzas: await Q("pinzas"), punta: await P("pinzas_punta"), borde: await P("borde"), dedo, aBorde: await M("pr().aBorde()"), Qp: await M("pr().Q") });
+  await subir();
+}
 
 if (va("seguro")) {
   await cel(); await vista("completa"); await reinicia(PRACT); await w(800);
@@ -1081,15 +1120,16 @@ if (va("guia2")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].fil
     await abrir(AN, AL, true, undefined, 3);
     await evalua(`__mechero.practica("${id}")`); await w(1500);
     await evalua("__mechero.abrirGuia(true)"); await w(1500);
-    const paso = () => M("guia()"), Q = (k) => M(`pr().Q.${k}`);
+    const paso = () => M("guia()").then((g) => { pasoVisto = g?.id; return g; }), Q = (k) => M(`pr().Q.${k}`);
     const esperar = async (idSig, ms = 9000) => { for (let t = 0; t < ms; t += 100) { if ((await paso()).id === idSig) return true; await w(100); } return false; };
-    const vistas = [], demos = [], malos = [];
+    const vistas = [], demos = [], malos = [], flechas = [];
     // al empezar cada paso: la pieza a la vista con la flecha encima y, con el dedo libre, la mano lo demuestra
     const revisar = async (n, { demo = false } = {}) => {
       for (let t = 0; t < 40 && (await M("viajando()")); t++) await w(100);
       await w(300);
       const v = await M("aLaVista()");
       if (v) { const ok = v.dentro && v.tocable && v.libre && v.flecha === true; vistas.push(ok); if (!ok) malos.push({ n, v }); }
+      const fa = await M("flechaEnAncla()"); if (fa) { flechas.push(fa.d < 45); if (fa.d >= 45) malos.push({ n, fa }); }
       if (demo) { const ok = await hastaQue(async () => (await M("demosHechos()")).includes(n), 2500); demos.push(ok); if (!ok) malos.push({ n, demo: false, hechos: await M("demosHechos()") }); await hastaQue(async () => !(await M("mano()")).demo, 4000); }
       await R.revisar(`${id} «${n}»`);
     };
@@ -1102,7 +1142,8 @@ if (va("guia2")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].fil
     await fotoG("1");
     if (id === "combustion") {
       const llevarYSostener = async (sig, cond) => {
-        await bajar(await P("pinzas")); await hastaQueQuede("pinzas_punta", await P("borde"), 14);
+        await bajar(await M("pr().aros()")); await hastaQueQuede("pinzas_punta", await P("borde"), 14);    // por el aro, como dice el paso
+        if ((await Q("pinzas")) !== "en_capsula") anotaG("diagnóstico: no se cerraron en el borde", false, { aBorde: await M("pr().aBorde()"), g: await M("pr().gesto()"), punta: await P("pinzas_punta"), borde: await P("borde"), dedo, cap: await Q("capsula"), c: await Q("capsula_c") });
         await hastaQueQuede("capsula_fondo", await sobreFlama(25), 14);
         await llega(sig.en, 3000); await hastaQue(cond, 9000); await fotoG(sig.en);
         await llega(sig.dejar, 3000);
@@ -1160,6 +1201,8 @@ if (va("guia2")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].fil
     const n = await M("L.guiame.length");
     const ok = await hastaQue(async () => (await paso()).paso === n, 6000);
     anotaG(`Guíame completa con toques reales (${n} de ${n})`, ok, { paso: await paso(), pasos });
+    anotaG("el dedo nunca tiene que salir de la pantalla", !fueraDePantalla.length, fueraDePantalla.splice(0).slice(0, 4));
+    anotaG("la flecha apunta a lo que la mano agarra (aros, mango de la pinza, fondo del tubo) en cada paso", flechas.length >= 2 && flechas.every(Boolean), { revisados: flechas.length, malos: malos.filter((x) => x.fa) });
     anotaG("en cada paso se ve la pieza y la flecha está encima", vistas.length >= 4 && vistas.every(Boolean), { revisados: vistas.length, malos: malos.filter((x) => x.v) });
     anotaG("la mano demuestra cada gesto nuevo con el dedo libre", demos.length >= 4 && demos.every(Boolean), { revisados: demos.length, malos: malos.filter((x) => x.demo === false) });
     anotaG("sin errores contados en la evidencia", Object.values((await M("sesion()")).errores).every((v) => !v), (await M("sesion()")).errores);

@@ -1167,14 +1167,14 @@
         {
           "id": "c_tomar",
           "titulo": "Toma la cápsula",
-          "texto": "Arrastra las pinzas por los mangos hasta el borde de la cápsula, en el azulejo blanco: se cierran sobre él.",
+          "texto": "Toma las pinzas por los aros y arrástralas hasta que sus puntas lleguen al borde de la cápsula (en el azulejo blanco): ahí se cierran.",
           "control": "pinzas",
           "se_cumple": "pinzas == en_capsula"
         },
         {
           "id": "c_azul",
           "titulo": "En la flama azul",
-          "texto": "Lleva la cápsula con las pinzas sobre la flama azul, arriba de la boca del tubo, y sostenla mientras cuentas hasta cinco.",
+          "texto": "Sin soltar los aros, lleva la cápsula sobre la flama azul, arriba de la boca del tubo, y sostenla mientras cuentas hasta cinco.",
           "control": "capsula",
           "se_cumple": "capsula_azul_s >= 4"
         },
@@ -1195,14 +1195,14 @@
         {
           "id": "c_tomar2",
           "titulo": "Tómala otra vez",
-          "texto": "Toma otra vez la cápsula con las pinzas, por el borde.",
+          "texto": "Toma otra vez las pinzas por los aros y cierra sus puntas en el borde de la cápsula.",
           "control": "pinzas",
           "se_cumple": "pinzas == en_capsula"
         },
         {
           "id": "c_hollin",
           "titulo": "En la flama amarilla",
-          "texto": "Sostén la cápsula sobre la flama amarilla unos segundos y mira cómo se ennegrece el fondo.",
+          "texto": "Por los aros, sostén la cápsula sobre la flama amarilla unos segundos y mira cómo se ennegrece el fondo.",
           "textos": [
             {
               "si": "tipo_de_flama != luminosa",
@@ -1277,14 +1277,14 @@
         {
           "id": "t_tomar",
           "titulo": "La pinza de madera",
-          "texto": "Arrastra la pinza de madera por el mango hasta el tubo de la gradilla, cerca de la boca: el resorte la cierra.",
+          "texto": "Toma la pinza de madera por el mango y llévala al tubo de la gradilla, cerca de la boca: el resorte la cierra.",
           "control": "pinza",
           "se_cumple": "pinza == en_tubo"
         },
         {
           "id": "t_sacar",
           "titulo": "Sácalo",
-          "texto": "Sube el tubo con la pinza hasta sacarlo de la gradilla.",
+          "texto": "Por el mango de la pinza, sube el tubo hasta sacarlo de la gradilla.",
           "control": "tubo",
           "se_cumple": "tubo == fuera"
         },
@@ -1298,7 +1298,7 @@
         {
           "id": "t_flama",
           "titulo": "A la flama",
-          "texto": "Lleva el fondo del tubo a la flama azul, arriba de la punta del cono, sin enderezarlo.",
+          "texto": "Por el mango de la pinza, lleva el fondo del tubo a la flama azul, arriba de la punta del cono, sin enderezarlo.",
           "control": "tubo",
           "se_cumple": "tubo_en_flama"
         },
@@ -1312,7 +1312,7 @@
         {
           "id": "t_regresar",
           "titulo": "A la gradilla",
-          "texto": "Regresa el tubo derecho a su lugar en la gradilla.",
+          "texto": "Por el mango de la pinza, regresa el tubo derecho a su hueco en la gradilla.",
           "control": "tubo",
           "se_cumple": "tubo == gradilla"
         },
