@@ -2,7 +2,7 @@
 // captura-termometro.mjs: celular vertical (412 × 915, táctil) y compu (1280 × 720); Guíame a 360/390/412 con DPR 3.
 //     node plantilla/modelos/mechero/fuentes/captura-mechero.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\mechero-capturas)
-// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | sonda | errores | guia | conocer | prueba | manos | ronda2 | ancho | flama | caja | raspar8 | contorno | extras
+// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | sonda | errores | guia | conocer | prueba | manos | ronda2 | ancho | flama | caja | raspar8 | prende | zonas | alambre | contorno | extras
 // Revisa: copias idénticas, arranque sin errores, toques reales en el 3D (prepararse, manguera, cerillo y arrastre a la
 // boca, palanca, collarín, alambre), el alambre en la flama (cono, punto caliente, hollín), cada error con su consecuencia y
 // su conteo, Guíame completa con el archivo de datos y el revisor de blindaje, Conocer, Ponte a prueba con los 4 retos y
@@ -33,6 +33,7 @@ const srv = createServer((q, r) => {
 const PERFIL = mkdtempSync(join(tmpdir(), "cdp-"));
 function salir(codigo) { try { ch.kill(); } catch { /* ya cerró */ } setTimeout(() => { try { rmSync(PERFIL, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* lo tiene Chrome */ } process.exit(codigo); }, 800); }
 setTimeout(() => { console.log("tiempo agotado"); salir(1); }, 1500000);
+for (const e of ["uncaughtException", "unhandledRejection"]) process.on(e, (err) => { console.error(err); salir(1); });   // también si la suite truena
 
 const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
   `--user-data-dir=${PERFIL}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
@@ -92,9 +93,22 @@ async function jalon(de, a, ms = 70, pasos = 6) {
   for (let k = 1; k <= pasos; k++) { await ir(MOVIL ? "touchMove" : "mouseMoved", k); await w(ms / pasos); }
   await ir(MOVIL ? "touchEnd" : "mouseReleased", pasos); await w(500);
 }
+async function trazo(pts) {          // pts: [[x, y, ms desde el inicio], …], con la hora del dedo
+  const t0 = Date.now() / 1000, ev = (tipo, [x, y, t]) => MOVIL
+    ? cdp("Input.dispatchTouchEvent", { type: tipo, timestamp: t0 + t / 1000, touchPoints: tipo === "touchEnd" ? [] : [{ x, y }] })
+    : cdp("Input.dispatchMouseEvent", { type: tipo, timestamp: t0 + t / 1000, x, y, button: "left", buttons: tipo === "mouseReleased" ? 0 : 1, clickCount: 1 });
+  await ev(MOVIL ? "touchStart" : "mousePressed", pts[0]); await w(30);
+  for (let i = 1; i < pts.length; i++) { await ev(MOVIL ? "touchMove" : "mouseMoved", pts[i]); await w(Math.max(8, pts[i][2] - pts[i - 1][2])); }
+  await ev(MOVIL ? "touchEnd" : "mouseReleased", pts.at(-1)); await w(500);
+}
+const recta = (a, b, t0, t1, n = 8) => Array.from({ length: n + 1 }, (_, k) => [a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, t0 + (t1 - t0) * k / n]);
 // sacar el cerillo del cajón (a lo largo de la caja) y rasparlo rápido sobre la lija que se ve (o fuera de ella, o despacio)
 async function sacar() { const p = await P("sacar"); await arrastrar(p.x, p.y, p.dx * 1.2, p.dy * 1.2, 10); await w(500); }
-async function rasparLija({ fuera = false, ms = 70 } = {}) { const l = await P("lija"); await jalon(fuera ? l.fuera : l.de, fuera ? l.fueraA : l.a, ms); }
+// 18:25: como la mano real, toma el cerillo por la cabeza (donde haya quedado), lo lleva despacio al inicio y da el trazo
+async function rasparLija({ fuera = false, ms = 70 } = {}) {
+  const l = await P("lija"), h = await P("cabeza"), de = fuera ? l.fuera : l.de, a = fuera ? l.fueraA : l.a;
+  await trazo([...recta(h, de, 0, 700, 8), ...recta(de, a, 730, 730 + ms, 6).slice(1)]); await w(300);   // se acomoda despacio
+}
 async function sacarYRaspar(o) { await sacar(); await rasparLija(o); }
 async function arrastrar(x, y, dx, dy, pasos = 12) {
   await puntero("abajo", x, y);
@@ -688,8 +702,9 @@ if (va("raspar8")) {
     await reinicia(LISTO); await vista("raspar");
     await sacar(); await w(300);
     const l = await P("lija"), mx = (l.de.x + l.a.x) / 2, my = (l.de.y + l.a.y) / 2, ang = Math.atan2(l.a.y - l.de.y, l.a.x - l.de.x) + gira * Math.PI / 180, L = 34;
-    const c0 = await M("chispas()");
-    await jalon({ x: mx - Math.cos(ang) * L, y: my - Math.sin(ang) * L }, { x: mx + Math.cos(ang) * L, y: my + Math.sin(ang) * L }, ms, 8);
+    const c0 = await M("chispas()"), h = await P("cabeza"), S = { x: mx - Math.cos(ang) * L, y: my - Math.sin(ang) * L }, F = { x: mx + Math.cos(ang) * L, y: my + Math.sin(ang) * L };
+    // 18:25: se toma el cerillo por la cabeza, se lleva despacio al inicio del trazo y se da el jalón
+    await trazo([...recta(h, S, 0, 350, 6), ...recta(S, F, 380, 380 + ms, 8).slice(1)]);
     const prendio = (await E("cerillo")) !== "guardado";
     anota(`raspar ${nombre}, ${vel}: ${vel === "rápido" ? "prende" : "no prende"}`, vel === "rápido" ? prendio : !prendio, { cer: await M("cer()"), inicio: [Math.round(mx - Math.cos(ang) * L), Math.round(my - Math.sin(ang) * L)], lija: [l.de, l.a].map((p) => [Math.round(p.x), Math.round(p.y)]), aviso: await aviso(), chispa: (await M("chispas()")) > c0 });
     // el aviso que sale tras un raspado fallido no se queda con el siguiente trazo (tapaba la caja en la vista «Raspar»)
@@ -698,8 +713,125 @@ if (va("raspar8")) {
   }
   // casi bueno: sobre la lija, un poco lento: chispa sin prender y la mano enseña el trazo
   await reinicia(LISTO); await vista("raspar"); await sacar(); await w(300);
-  { const l = await P("lija"), c0 = await M("chispas()"); await jalon(l.de, l.a, 150, 8);
+  { const l = await P("lija"), c0 = await M("chispas()"); await jalon(l.de, l.a, Math.round(Math.hypot(l.a.x - l.de.x, l.a.y - l.de.y) / 0.35), 8);   // ≈ 0.35 px/ms: más de VMIN × CASI y menos de VMIN
     anota("raspar casi bien (un poco lento): chispa sin prender y la mano enseña el trazo", (await E("cerillo")) === "guardado" && (await M("chispas()")) > c0 && (await M("mano()")).demo, { aviso: await aviso(), mano: (await M("mano()")).demo }); }
+}
+
+// 18:25 (Gato: «el cerillo prende sin raspar»): solo prende un trazo rápido que pase la cabeza sobre la lija. Reproducciones:
+// sacarlo de un jalón, frotar despacio y luego un jalón rápido fuera, tocar junto a la lija sin tomar el cerillo, y las demos.
+if (va("prende")) {
+  await abrir(360, 800, true, "?captura=1", 3);
+  const apagado = async () => (await E("cerillo")) === "guardado";
+  // 1. sacarlo de un jalón rápido (y seguir de largo): sale, pero no prende
+  await reinicia(LISTO); await vista("raspar");
+  { const p = await P("sacar"); await trazo(recta(p, { x: p.x + p.dx * 2.2, y: p.y + p.dy * 2.2 }, 0, 90, 10));
+    anota("sacar el cerillo de un jalón rápido no lo prende", (await apagado()) && (await M("cer()")).fase === "afuera", { cer: await M("cer()") }); }
+  // 2. ya afuera: frotar despacio sobre la lija y, sin soltar, un jalón rápido lejos de ella: no prende
+  await reinicia(LISTO); await vista("raspar"); await sacar(); await w(300);
+  { const l = await P("lija"), lejos = { x: l.a.x, y: l.a.y + 120 };
+    await trazo([...recta(l.de, l.a, 0, 900, 12), ...recta(l.a, lejos, 920, 980, 6).slice(1)]);
+    anota("frotar despacio y luego jalar rápido fuera de la lija no prende", await apagado(), { cer: await M("cer()"), aviso: await aviso() }); }
+  // 3b. tocar la lija (sin tomar el cerillo) y frotar rápido a lo largo: no lo toma ni lo prende
+  await reinicia(LISTO); await vista("raspar"); await sacar(); await w(300);
+  { const l = await P("lija"), h = await P("cabeza"), lejos = Math.hypot(l.a.x - h.x, l.a.y - h.y) > 40 ? l.a : l.de, otra = lejos === l.a ? l.de : l.a;
+    await trazo(recta(lejos, { x: lejos.x + (otra.x - lejos.x) * 0.3, y: lejos.y + (otra.y - lejos.y) * 0.3 }, 0, 60, 6));
+    anota("frotar la lija con el dedo sin tomar el cerillo no lo prende", await apagado(), { cer: await M("cer()"), h, lejos }); }
+  // 3. un trazo rápido que empieza junto a la lija sin tomar el cerillo, y se va lejos: no prende
+  await reinicia(LISTO); await vista("raspar"); await sacar(); await w(300);
+  { const l = await P("lija"), m = { x: (l.de.x + l.a.x) / 2, y: (l.de.y + l.a.y) / 2 + 30 };
+    await trazo(recta(m, { x: m.x, y: m.y + 150 }, 0, 80, 8));
+    anota("un trazo rápido que empieza junto a la lija y se aleja no prende", await apagado(), { cer: await M("cer()") }); }
+  // 4. rápido sobre la lija: sí prende (lo que debe seguir funcionando)
+  await reinicia(LISTO); await vista("raspar"); await sacar(); await w(300);
+  { const l = await P("lija"); await trazo(recta(l.de, l.a, 0, 80, 8)); anota("rápido sobre la lija: prende", !(await apagado()), { cer: await M("cer()") }); }
+  // 5. ninguna demo de la mano deja el cerillo prendido
+  for (const c of ["cerillo", "manguera", "gas", "aire"]) {
+    await reinicia(LISTO); await evalua(`__mechero.demoMano("${c}")`); await hastaQue(async () => !(await M("mano()")).demo, 4000); await w(300);
+    anota(`la demo «${c}» de la mano no prende el cerillo`, (await apagado()) && !(await E("encendido")), { cerillo: await E("cerillo") });
+  }
+  await evalua("__mechero.abrirGuia(true)"); await w(800); await prepararse(); await reinicia(LISTO);
+  await hastaQue(async () => ["sacar", "cerillo"].includes((await M("guia()")).id), 15000);
+  for (let i = 0; i < 2; i++) { await hastaQue(async () => !(await M("mano()")).demo, 4000); await w(400); }
+  anota("Guíame: la demo del paso del cerillo no lo deja prendido", await apagado(), { guia: await M("guia()"), cerillo: await E("cerillo") });
+  await evalua("__mechero.abrirGuia(false)");
+}
+
+// 18:25 (Gato): (b) en el paso 9 la flecha caía sobre la tarjeta del Guíame y la vista «Flama» tapaba alambre o flama;
+// (d) los avisos y la mano tapaban la acción. A 360, 390 y 412 px (DPR 3).
+const cruza = (a, b) => !!a && !!b && a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+const dentroDe = (a, b) => !!a && !!b && a[0] >= b[0] - 1 && a[1] >= b[1] - 1 && a[2] <= b[2] + 1 && a[3] <= b[3] + 1;
+const area = (a) => (a ? Math.max(0, a[2] - a[0]) * Math.max(0, a[3] - a[1]) : 0);
+const recorta = (a, b) => [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
+if (va("zonas")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
+  const anotaZ = (t, ok, x) => anota(`${t} [${AN}]`, ok, x);
+  await abrir(AN, AL, true, "?captura=1", 3);
+  await evalua("__mechero.abrirGuia(true)"); await w(600);
+  await reinicia(LISTO); await evalua("document.getElementById('preparar').open = false"); await evalua("(__mechero.mq().mechero(true), __mechero.pasoGuia('caliente'), __mechero.cambio(), true)"); await w(400);
+  for (let t = 0; t < 40 && (await M("viajando()")); t++) await w(100);
+  await w(500);
+  const z = await M("zonas()"), g = await M("guia()");
+  const libre = z.libre;
+  anotaZ("paso 9 (alambre): la flecha apunta al alambre, no a la tarjeta", g.id === "caliente" && z.flecha && z.alambre && z.flecha[0] >= z.alambre[0] - 12 && z.flecha[0] <= z.alambre[2] + 12 && z.flecha[1] >= z.alambre[1] - 40 && z.flecha[1] <= z.alambre[3] + 4 && !(z.tarjeta && dentroDe([...z.flecha, ...z.flecha], z.tarjeta)), { g, ...z });
+  anotaZ("paso 9: alambre y flama a la vista, sin la tarjeta encima", dentroDe(recorta(z.alambre, [z.flama[0] - 40, -1e4, z.flama[2] + 40, 1e4]), libre) && dentroDe(z.flama, libre), { libre, alambre: z.alambre, flama: z.flama });
+  anotaZ("paso 9: una marca tenue en la punta del cono azul", !!z.marca, { marca: z.marca });
+  const d0 = await M("mano()"); anotaZ("paso 9: la mano demuestra el gesto una vez", d0.demo || (await hastaQue(async () => (await M("mano()")).demo, 1500)), d0);
+  await foto(`zonas-${AN}-alambre.png`);
+  await evalua("__mechero.irA('completa', true)"); await w(400); await evalua("__mechero.irA('flama', true)"); await w(700);
+  { const z2 = await M("zonas()"); anotaZ("vista «Flama» (con Guíame): alambre y flama sin la tarjeta encima", dentroDe(recorta(z2.alambre, [z2.flama[0] - 40, -1e4, z2.flama[2] + 40, 1e4]), z2.libre) && dentroDe(z2.flama, z2.libre) && !cruza(z2.flama, z2.tarjeta), z2); }
+  await evalua("__mechero.abrirGuia(false)"); await w(300);
+  // (d) vista «Raspar» con el cerillo afuera: un aviso va arriba, sin tapar caja, lija ni cerillo; la mano ≤ 1/3 de la pantalla
+  await reinicia(LISTO); await vista("raspar"); await sacar(); await w(600);
+  await evalua("__mechero.aviso('Muy despacio: así no prende. Raspa el cerillo de un jalón rápido sobre la lija.')"); await w(400);
+  { const z3 = await M("zonas()"), pant = AN * AL;
+    anotaZ("aviso en la franja de arriba, sin tapar caja, cerillo ni lija", z3.aviso && z3.aviso[3] <= AL * 0.3 && !cruza(z3.aviso, z3.caja) && !cruza(z3.aviso, z3.cerillo), z3);
+    anotaZ("vista «Raspar»: la mano no ocupa más de un tercio de la pantalla", z3.mano && area(recorta(z3.mano, z3.lienzo)) <= pant / 3, { mano: z3.mano, fraccion: +(area(recorta(z3.mano || [0, 0, 0, 0], z3.lienzo)) / pant).toFixed(2) });
+    await foto(`zonas-${AN}-raspar.png`); }
+}
+
+// 18:25 (c) (Gato: «mientras arrastraba el alambre el aire bajó solo de 61 % a 21 %»). Con el alambre bajado a la punta del
+// cono, el dedo vuelve a tomarlo (con el error de un dedo: ±14 px) y lo mueve: el collarín no se mueve nunca.
+if (va("alambre")) for (const v of ["flama", "completa"]) for (const [AN, AL] of [[360, 800], [412, 915]]) {
+  await abrir(AN, AL, true, "?captura=1", 3);
+  await evalua("__mechero.abrirGuia(true)"); await w(500);
+  await reinicia(LISTO); await evalua("document.getElementById('preparar').open = false");
+  await evalua("(__mechero.mq().mechero(true), __mechero.mq().ponerAire(55), __mechero.pasoGuia('caliente'), __mechero.cambio(), true)"); await w(300);
+  await vista(v); await w(400);
+  const aire0 = await E("collarin");
+  // bajar el alambre a 4 mm sobre la punta del cono, como el alumno
+  { const s = await P("sonda"), ppm = await M("pxPorMm()"), meta = (await M("estado()")).punta_del_cono + 4;
+    await arrastrar(s.x, s.y, 0, ((await E("sonda_mm")) - meta) * ppm, 14); }
+  const malos = []; let toques = 0;
+  for (const lx of [-0.02, 0, 0.012, 0.03, 0.05, 0.07]) for (const dy of [-14, 0, 14]) for (const dx of [-10, 10]) {
+    const p = await P(`sonda:${lx}`); if (!p) continue;
+    const x = Math.round(p.x + dx), y = Math.round(p.y + dy), b = await M(`bajo(${x}, ${y})`);
+    if (b?.control === "aire" || b?.control === "gas") malos.push({ lx, dx, dy, x, y, b: b.control });
+    if (dx === 10 && lx === 0.03) { toques++; await arrastrar(x, y, 0, dy > 0 ? -12 : 12, 6); }
+  }
+  const aire1 = await E("collarin");
+  anota(`alambre en vista «${v}» [${AN}]: cerca del alambre ningún toque agarra el collarín o la llave, y el aire no cambia`, !malos.length && Math.abs(aire1 - aire0) < 0.5, { aire0, aire1, malos: malos.slice(0, 6), n_malos: malos.length, sonda_mm: await E("sonda_mm"), toques });
+  await foto(`alambre-${v}-${AN}.png`);
+  await evalua("__mechero.abrirGuia(false)");
+}
+
+// la reproducción: sin Guíame, junto al alambre (o su soporte) hay puntos donde la zona de 20 px del kit le da el dedo al
+// collarín sin tocarlo («aire*»). En el paso del alambre, bajar el dedo desde ahí no mueve el collarín.
+if (va("alambre")) for (const v of ["completa"]) {
+  await abrir(360, 800, true, "?captura=1", 3);
+  await reinicia(LISTO); await evalua("document.getElementById('preparar').open = false");
+  await evalua("(__mechero.mq().mechero(true), __mechero.mq().ponerAire(55), __mechero.moverSonda(170), __mechero.cambio(), true)"); await w(300);
+  await vista(v); await w(400);
+  const riesgo = (g) => { const e = Object.entries(g), sonda = e.filter(([, id]) => id.startsWith("sonda")).map(([k]) => k.split(",").map(Number));
+    return e.filter(([, id]) => id === "aire*").map(([k]) => k.split(",").map(Number)).filter(([x, y]) => sonda.some(([a, b]) => Math.hypot(a - x, b - y) < 30)); };
+  const antes = riesgo(await M("rejilla(6)"));
+  // el mecanismo, fuera del paso (así sigue el kit): desde ese punto, bajar el dedo gira el collarín
+  if (antes.length) { await arrastrar(antes[0][0], antes[0][1], 0, 80, 10); anota(`(c) reproducción: sin Guíame, bajar el dedo junto al alambre gira el collarín (zona de 20 px del kit)`, Math.abs((await E("collarin")) - 55) > 2, { aire: await E("collarin"), punto: antes[0] }); }
+  await evalua("__mechero.abrirGuia(true)"); await w(400); await evalua("document.getElementById('preparar').open = false");
+  await evalua("(__mechero.empezarDe(" + JSON.stringify(LISTO) + "), __mechero.mq().mechero(true), __mechero.mq().ponerAire(55), __mechero.moverSonda(170), __mechero.pasoGuia('caliente'), __mechero.cambio(), true)"); await w(300); await vista(v); await w(400);
+  const ahora = riesgo(await M("rejilla(6)")), aire0 = await E("collarin");
+  for (const [x, y] of antes.slice(0, 3)) await arrastrar(x, y, 0, 80, 10);
+  anota(`(c) vista «${v}», paso del alambre: junto al alambre el collarín no se agarra por la zona del kit y bajar el dedo no le quita aire`, antes.length > 0 && !ahora.length && Math.abs((await E("collarin")) - aire0) < 0.5,
+    { puntos_sin_guia: antes.length, puntos_en_el_paso: ahora.length, aire0, aire1: await E("collarin"), ej: antes.slice(0, 3) });
+  await evalua("__mechero.abrirGuia(false)");
 }
 
 // 15 dic (bug de Gato en su cel, paso 2): al recorrer la manguera el contorno rojo del realce se estiraba en una franja

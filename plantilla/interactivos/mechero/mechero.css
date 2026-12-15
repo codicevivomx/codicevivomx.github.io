@@ -60,3 +60,11 @@
 .escena .aviso { pointer-events: none; }
 .escena .aviso button { pointer-events: auto; }
 .raspando .escena .aviso button { pointer-events: none; }
+
+/* 18:25 (Gato: «los avisos y la mano tapan la acción»): en el cel el aviso va en la franja de arriba, entre el título y las
+   vistas (sobre la barra de estado mientras dura), nunca encima de la pieza que se usa. !important: kit/paneles.js lo
+   bajaba al primer hueco sin botones, que era el centro de la escena 3D (pedido a A en docs/carriles/C.md). */
+@media (max-aspect-ratio: 1/1) {
+  .escena .aviso { top: calc(var(--arriba) + 44px) !important; left: 12px; right: 12px; max-height: 80px; overflow: hidden;
+    padding: 8px 44px 8px 12px; font-size: 13px; line-height: 1.25; }
+}

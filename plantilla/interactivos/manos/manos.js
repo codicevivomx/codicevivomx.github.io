@@ -120,7 +120,9 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
   const M = { lista: false, visible: false, encendida: leerEncendida(), poseActual: null, cargar, mostrar, pose, colocar, intensidad,
     destello, parpadeo, dedo, soltar, demo, cortarDemo, paso, encender, agarre, orientar, raiz, enDemo: () => !!dem, estilo: leerEstilo(), ponerEstilo,
     puntoAgarre: () => (M.lista ? agarre().clone().multiply(raiz.scale).applyQuaternion(raiz.quaternion).add(raiz.position) : null),
-    // para pruebas: lo que se ve de la mano
+    // para pruebas: lo que se ve de la mano; puntos(n): vértices de la piel en el mundo, en la pose actual (uno de cada n)
+    puntos: (n = 25) => { if (!malla) return []; malla.updateMatrixWorld(true); const p = malla.geometry.attributes.position, l = [];
+      for (let k = 0; k < p.count; k += n) l.push((malla.isSkinnedMesh ? malla.getVertexPosition(k, new THREE.Vector3()) : new THREE.Vector3().fromBufferAttribute(p, k)).applyMatrix4(malla.matrixWorld)); return l; },
     estado: () => ({ lista: M.lista, visible: M.visible, encendida: M.encendida, pose: M.poseActual, peso: +(metas[M.poseActual] || 0).toFixed(2), fase, demo: !!dem, int: +U.uInt.value.toFixed(2),
       meta: metaInt, destello: +U.uDestello.value.toFixed(2), destellos, parpadeo: U.uParpadeo.value, chispas: chispas.visible, dedo: U.uDedo.value.toArray(), hueco: U.uHueco.value,
       pos: raiz.position.toArray(), estilo: M.estilo, lado, uVida: +U.uVida.value.toFixed(2), chispasN: nChispas,
