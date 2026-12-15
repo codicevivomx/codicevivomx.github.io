@@ -15,6 +15,7 @@ import { mkdirSync, mkdtempSync, readFile, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { abrirChrome } from "./chrome-temporal.mjs";
 
 const pieza = process.argv[2] === "estereo" ? "estereo" : "micro", M = pieza === "micro";
 const SAL = process.argv[3] || join(tmpdir(), "revision-uso-" + pieza); mkdirSync(SAL, { recursive: true });
@@ -23,7 +24,7 @@ const [ANCHO, ALTO] = (process.env.TAM || "360x640").split("x").map(Number);
 const RAIZ = process.env.RAIZ || fileURLToPath(new URL("../../../interactivos", import.meta.url)), PUERTO = 8067;
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json", ".glb": "model/gltf-binary", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".mp3": "audio/mpeg", ".wasm": "application/wasm" };
 const srv = createServer((q, r) => { const f = join(RAIZ, decodeURIComponent(q.url.split("?")[0])); readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); }); }).listen(PUERTO);
-const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
+const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"]);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
 for (let i = 0; i < 60 && !ws; i++) { try { const l = await (await fetch(`http://127.0.0.1:${PUERTO + 1336}/json`)).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {} await w(250); }

@@ -16,6 +16,7 @@ import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
+import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos");
 const PUERTO = +(process.env.PUERTO || 8001);
@@ -30,8 +31,8 @@ const srv = createServer((q, r) => {
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 900000);
 
-const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
-  `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
+const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
+  "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"]);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
 for (let i = 0; i < 40 && !ws; i++) {

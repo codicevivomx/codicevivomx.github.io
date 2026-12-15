@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFile, readFileSync
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { abrirChrome } from "./chrome-temporal.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), PLANTILLA = join(AQUI, "..", "..", "..");
 const KIT = join(PLANTILLA, "interactivos", "kit");
@@ -95,8 +96,8 @@ const srv = createServer((q, r) => {
   const f = u.startsWith("/c/") ? join(C, u.slice(3)) : join(PLANTILLA, u);
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
-const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
-  `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
+const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
+  "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"]);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 setTimeout(() => { console.log("tiempo agotado"); ch.kill(); process.exit(1); }, 300000);
 let ws;

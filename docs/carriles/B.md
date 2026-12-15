@@ -767,3 +767,13 @@ Fuentes: tres agentes buscaron en paralelo (etapas del Templo Mayor, edificios d
 3. `referencias/4-frente-templo-mayor-corte/`.
 - Recorrido `recorrido-d-aerea-diagonal-a-templo/` (de la 1 a la 2, 240 cuadros, cuadro inicial y final), con pasos a (−260, −120, 120) y (−200, 0, 25).
 - `contacto.png` sigue con las seis vistas de la fase 1, que no cambian.
+
+## Piloto: mechero y separación en lugar de termómetro y probeta (14 dic, encargo de Gato)
+
+- **`piloto/piloto.json`:** salen termómetro y probeta; entran mechero (qui-10, procesos 1 y 3; 10 preguntas, 7 errores de
+  `mechero.json`) y separación de mezclas (qui-3, procesos 1 y 3; 10 preguntas, 7 errores de `separacion.json`). Ninguna
+  pregunta es copia de «Ponte a prueba».
+- **Índice del piloto:** cada instrumento enlaza también su ficha de clase (`maestros/clase.html?pieza=<id>`: duración,
+  uso en clase y procesos de la SEP). Las de mechero y separación ya existían en `clase.json`.
+- **`pruebas/piloto.mjs`:** la lista del piloto y las «Ponte a prueba» revisadas, al día. En verde piloto y dgest.
+- **`docs/piloto.md`:** sin pendientes. Capturas nuevas: `piloto-pc` y `piloto-cel`.

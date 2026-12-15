@@ -15,18 +15,19 @@ Es lo que la presentación a la DGEST dice que «el piloto debe medir» (secció
 
 ## Qué se prueba
 
-Los 5 instrumentos listos del catálogo, cada uno con el contenido del programa que el mapa curricular ya le liga
-(SEP, *Programa Sintético de la Fase 6*, 2024):
+Los 5 instrumentos del piloto (corrección de Gato, 14 dic: microscopio, estereoscópico, mechero, balanza y separación de
+mezclas; antes decía termómetro y probeta en lugar de mechero y separación), cada uno con el contenido del programa que
+el catálogo ya le liga (`plantilla/biblioteca/catalogo.json`; SEP, *Programa Sintético de la Fase 6*, 2024):
 
 | Instrumento | Grado | Contenido (página) | Procesos que mide la prueba |
 |---|---|---|---|
 | Microscopio | Biología 1.° | bio-8, «Importancia del microscopio…» (p. 65) | 2 |
 | Microscopio estereoscópico | Biología 1.° | bio-8 (p. 65) | el contenido en general |
-| Termómetro | Física 2.° | fis-4, «Estados de agregación de la materia» (p. 66) | 1 y 2 |
 | Balanza granataria | Química 3.° | qui-2, propiedades extensivas e intensivas (p. 69); fis-2, unidades y medidas (p. 66) | qui-2: 2 · fis-2: 3 |
-| Probeta | Química 3.° | qui-2 (p. 69); fis-2 (p. 66) | qui-2: 2 · fis-2: 3 |
+| Mechero de Bunsen | Química 3.° | qui-10, las reacciones químicas y la energía en forma de calor (p. 71) | 1 y 3 |
+| Separación de mezclas | Química 3.° | qui-3, mezclas y métodos de separación (p. 69) | 1 y 3 |
 
-Los instrumentos son de tres grados distintos, así que el piloto puede ser de uno solo (lo más sencillo: microscopio en
+Los instrumentos son de dos grados distintos (1.° y 3.°), así que el piloto puede ser de uno solo (lo más sencillo: microscopio en
 1.°) o de todos, con un par de grupos por grado. **[por definir]**
 
 ## Grupos
@@ -53,7 +54,7 @@ Por instrumento, cuatro momentos en dos semanas como máximo:
 | 3. Práctica real en el laboratorio | sí | sí | lo que dure la práctica |
 | 4. Prueba «después» | sí | sí | 15 min |
 
-Con los dos microscopios en la misma práctica de 1.° (y la balanza con la probeta en la de 3.°), el piloto completo (5 instrumentos) cabe en unas **2 a 3
+Con los dos microscopios en la misma práctica de 1.° (y la balanza, el mechero y la separación en las de 3.°), el piloto completo (5 instrumentos) cabe en unas **2 a 3
 semanas** si los grados avanzan en paralelo. Fechas: **[por definir]**.
 
 ## Qué se mide
@@ -66,7 +67,7 @@ semanas** si los grados avanzan en paralelo. Fechas: **[por definir]**.
    - **tiempo**: desde que el equipo recibe el instrumento hasta que logra la tarea (la tarea y cuándo termina están en
      la hoja; por ejemplo, microscopio: la muestra enfocada a 40×);
    - **errores**: de 6 a 7 errores por instrumento, tomados de los que el propio instrumento cuenta (por ejemplo,
-     termómetro: el bulbo toca el vaso, leer de lado, sacarlo para leer); una raya cada vez que pasa;
+     mechero: abrir el gas antes del cerillo, calentar con la flama amarilla, tocar el tubo caliente); una raya cada vez que pasa;
    - **equipo dañado**: qué se rompió o quedó mal, por equipo y en total.
 3. **Lo que registra Amoxtli** (solo grupo A, sección 3): el resumen del instrumento (pasos de Guíame, errores,
    preguntas bien, reto logrado y su tiempo), copiado a mano por el maestro.
@@ -110,4 +111,5 @@ dañado son la medida principal.
 | `plantilla/biblioteca/piloto/registro.html?i=<id>` | hoja de registro del maestro por grupo (2 hojas carta) |
 | `plantilla/biblioteca/piloto/piloto.json` | preguntas, clave, origen de cada dato, tarea y errores de la práctica |
 
-`<id>`: `microscopio`, `microscopio-estereoscopico`, `termometro`, `balanza`.
+`<id>`: `microscopio`, `microscopio-estereoscopico`, `balanza`, `mechero`, `separacion-de-mezclas`. Cada uno enlaza también su
+ficha de clase de 25 min (`plantilla/biblioteca/maestros/clase.html?pieza=<id>`: duración, uso en clase y procesos de la SEP).

@@ -18,6 +18,27 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien escribe solo en su archivo).
 
+- **A B y C · perfil temporal de Chrome (15 dic, encargo urgente de Gato):** las suites dejaban perfiles
+  `%TEMP%\cdp-*` (~200 MB cada uno) y llenaron 110 GB del disco. Ahora Chrome se abre solo con
+  `abrirChrome([...args sin --user-data-dir])` de `plantilla/modelos/kit-instrumentos/fuentes/chrome-temporal.mjs`
+  (devuelve el proceso; `ch.kill()` sigue igual). Borra el perfil al salir, también si la suite truena o la cortan
+  con taskkill /F (un guardián aparte), borra los `cdp-*` de más de 2 h al empezar y no deja correr la suite con
+  menos de 20 GB libres (sale con código 3 y lo dice). Ya cambié sus scripts: B, los de `plantilla/biblioteca/`
+  (alineación, captura, clase, dgest, ícono, mapa, muestrario, piloto, usb, `muestrario/icono/generar.mjs`); C, las
+  capturas y medidores de balanza, clasifica, dinamómetro, mechero, prensa, probeta, separación, termómetro, tiras-ph,
+  vacunas y taller. Solo cambió la línea que abre Chrome y un import. Script nuevo que abra Chrome: usar el ayudante;
+  `probar-perfiles.mjs` falla si alguien vuelve a poner `--user-data-dir` por su cuenta.
+- **A C · agarrar cosas chicas en cel (14 dic, encargo de Gato):** el kit ya desvía hasta la pieza el dedo que baja a
+  20 px o menos de algo que se agarra y tiene selección con doble toque (`kit/camara.js`, prueba `probar-agarre.mjs`).
+  Por encargo de Gato toqué `mechero/mechero.js` en una línea: la vista «flama» (paso 8) ahora es
+  `CAM.verTodo` de la flama amarilla y el alambre con evitar de los chips; a 360 px el alambre quedaba bajo las vistas y
+  los chips, donde el dedo no llega. Suite del mechero corrida (ver notas). Revisen las suyas cuando les toque.
+- **A C · la separación arranca en 6.5 s (14 dic, medir-arranque, mediana de 3):** fuera del tope de 5 s; es pieza del
+  piloto. Pesa 766 KB en 21 pedidos (GLB 377 KB, arriba de los 300 KB por instrumento).
+- **A B · piloto (14 dic, Gato):** el piloto es microscopio, estereoscópico, mechero, balanza y separación. Corregí
+  `docs/piloto.md` por encargo de Gato; `piloto/piloto.json` todavía trae termómetro y probeta y le faltan la prueba y
+  la hoja de registro de `mechero` y `separacion-de-mezclas`.
+
 - **A C · pulido en celular (11 dic; receta en `docs/estandar-instrumentos.md` §17):** Gato probó todo en su cel.
   Lo que ya quedó solo, sin tocar sus páginas (entra con `kit/guiame.js`, `kit/resaltado.js` y `kit/arranque.js`):
   un panel a la vez, avisos que no tapan la barra de estado, etiquetas de `#rotulos` que no se enciman (pH, prensa)
@@ -54,6 +75,18 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
      audita cada momento (botones de menos de 40 px, cortados, tapados, encimados, más de un panel). Hoy conoce
      micro y estéreo; para sus piezas añadan su recorrido en el mismo archivo (pídanmelo si prefieren que lo haga yo).
 
+- **A C · «Ver todo» con chips ya se arregla en el kit (13 dic):** `CAM.verTodo({ evitar })` con `marco: true` medía
+  el tamaño sin los chips de abajo pero centraba en la franja del marco (que no los cuenta); a 360 px la caja de cerillos
+  quedaba bajo «Prepárate». Ya centra en la banda que deja `evitar` (prueba: `probar-navegacion.mjs`, mechero a 360 × 640).
+  **C ya puede quitar su ajuste**: el renglón de los chips que `zonaLibre()` del mechero cuenta para `encuadre-piezas`
+  (no encontré comentario «shortcut:»; es el bloque «los chips Prepárate y Controles alternativos flotan sobre la mesa»).
+  En su lugar: `CAM.verTodo({ dir: DIR_TODO, evitar: ["#preparar > summary", "#alternativos > summary"] })` en
+  `poseVista("completa")`, y lo mismo en la separación. Cuando nadie use `crearEncuadre`, se borra `encuadre-piezas/` y su
+  excepción en `revisar-duenos.mjs`.
+- **A C · navegación en PC y un dueño por sistema (13 dic):** el kit ya pone en todas las piezas rueda hacia el cursor,
+  doble clic que encuadra, paneo con clic derecho o Shift y pellizco hacia los dedos (no toquen `zoomToCursor`,
+  `enablePan` ni la proyección). `npm run revisar:duenos` falla si una pieza mueve la cámara por fuera de su cauce
+  (`docs/arquitectura.md`); la prensa es la excepción documentada (su tope `lejos × 1.6`).
 - **A C · dos dedos en el 3D (11 dic):** en el cel de Gato, pellizcar con un dedo sobre una perilla la giraba. En el
   microscopio y el estereoscópico ya no (`kit/dedos.js`, receta en `docs/estandar-instrumentos.md` §12). Revisen sus
   piezas con perillas que se arrastran en el 3D (balanza, termómetro, dinamómetro, mechero…): si su `pointerdown`
@@ -172,6 +205,52 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
   de la mitad del lienzo porque el encuadre se apagaba. Ya no se apaga (cuenta de un lado); la regla puede relajarse.
 - **A C · sigue pendiente** lo anotado el 9 dic en `docs/carriles/C.md` («Pendientes anotados por A»), incluida la
   falla «alejar tiene tope» de la balanza en `probar-camara.mjs`.
+
+## Notas para retomar — A (agarrar cosas chicas en cel y piloto corregido; 14 dic)
+
+- **Causa:** un dedo que caía a unos px del cerillo o del alambre no tocaba su malla; la página lo tomaba como «libre» y
+  el arrastre giraba la cámara. En el paso 8, además, la vista «flama» dejaba el alambre bajo las vistas y los chips a
+  360 px (el dedo ni llegaba al lienzo).
+- **Arreglo en el kit** (`kit/camara.js`, fase de captura de la ventana, solo dedo y solo eventos de verdad): a 20 px o
+  menos de algo no libre (fuera de «Conocer», que lee `#b-conocer`) se reenvía el gesto corrido hasta la pieza, con la
+  hora del dedo (raspar mide velocidad). Doble toque selecciona (contorno azul); con selección, el dedo que baja en otro
+  lado espera: si arrastra, el gesto se corre hasta el punto seleccionado; si solo toca, suelta. Segundo dedo: es de la
+  cámara (si el primero esperaba, se le entrega a OrbitControls donde está).
+- **Prueba** `probar-agarre.mjs` (mechero 360 × 640, DPR 3, arrastres a 15 px): 15 de 15; con el armado viejo fallaban
+  raspar, cerillo a la boca, alambre y selección. Entró a las suites del kit en `suites-cambiadas.mjs`.
+- **Pellizco:** el desvío rompió el pellizco de la separación (el primer dedo caía cerca de la balanza y la pieza lo
+  agarraba; `probar-navegacion` 31 → 31 %). Si el segundo dedo llega antes de que el primero arrastre, el kit le manda
+  `pointercancel` a la pieza y le da el primer dedo a la cámara donde está: 31 → 121 %.
+- **Suites:** probar-agarre 15/15, probar-navegacion 13/13, probar-kit 176/176, probar-camara bien, mechero 74/74.
+- **medir-arranque (mediana de 3, 3G simulada):** mechero bien (3.9 s; ligera 54 cps, 47 llamadas). **Separación fuera:**
+  arranque 6.5 s en las tres calidades (tope 5 s; ligera 37 cps, 174 llamadas, 106 k triángulos, 766 KB, 21 pedidos).
+  Pedido a C abajo de «Pedidos».
+
+## Notas para retomar — A (cola de la noche: cámara, pendientes de la ronda 2 y un dueño por sistema; 14 dic)
+
+- **Parte 1 · cámara del kit** (`kit/camara.js`, receta en el estándar §17.4 y en `docs/arquitectura.md`).
+  - Bug de C: `verTodo` con `marco: true` medía con la franja sin los chips de `evitar` pero la cámara proyecta en la
+    franja del marco; ahora se aleja en proporción y corre el punto que se mira. Reproducido con el centrado viejo
+    (mechero 360 × 640: 5 piezas cortadas) y arreglado (0).
+  - Navegación en todas las piezas sin tocar sus páginas: `zoomToCursor` (rueda y pellizco), paneo solo con mouse
+    (clic derecho o Shift; se decide en pointerdown en fase de captura), doble clic sobre un objeto lo encuadra
+    (`objetoDe`: el modelo hijo de la escena; si es casi toda la pieza, una parte más chica), tope del punto que se mira
+    en la caja de todas las mallas + 10 %, siempre (con el mouse la separación abre un gesto «conocer» y `activo()` da
+    falso durante el arrastre: por eso el tope no depende de `activo()`).
+  - `CAM.ir(pose, ms)`: viaje del kit; emite start/end de los controles para que el «Ver todo» automático de la página
+    (`orbitado`) no deshaga el encuadre (esa fue la causa de que el doble clic no hiciera nada en la separación).
+  - Ojo: el centro de la caja de la balanza es hueco (marco abierto); el doble clic ahí es «lugar libre» → vista completa.
+  - Suites: `probar-navegacion` 13/13, `probar-camara` 4 piezas bien, mechero 74/74, separación 51/51.
+- **Parte 2 · pendientes de la ronda 2.** `medir-arranque` en las 5 piezas del piloto (`docs/piloto.md`), 1 corrida, PC
+  libre (`--medida`): todo dentro del presupuesto. Ligera: microscopio 4.8 s / 36 cps, estereoscópico 4.5 s / 45,
+  termómetro 4.6 s / 47, balanza 4.1 s / 58, probeta 4.3 s / 57. El microscopio queda a 0.2 s del tope de 5 s.
+  `captura-demo` con `SOLO=muestras` (zoom de la tarjeta «Foto real»: 2.36× bajando 84 KB) 73/73;
+  `captura-estereo` completa 70/70 (la que contaba 4 muestras ya cuenta 9).
+- **Parte 3 · un dueño por sistema** (`docs/arquitectura.md`). `npm run revisar:duenos` (`revisar-duenos.mjs`, sin
+  navegador; reglas C1–C5 de cámara y S1 de sonido; autoprueba con una pieza falsa: 5 de 5 reglas detectadas).
+  Excepciones con su porqué: la prensa (C5, tope `lejos × 1.6`), el marco propio del microscopio (C3, pendiente pasarlo
+  a `marco: true`) y la sonda de `encuadre-piezas` (C2). El siguiente paso es que el `viajar()` de cada pieza sea
+  `CAM.ir`. Integración continua: `.github/workflows/revisar.yml` (Windows; `suites-cambiadas.mjs` elige las suites).
 
 ## Notas para retomar — A (ronda 2: foto en el campo, muestras nuevas, sala de sonidos; 12–13 dic)
 

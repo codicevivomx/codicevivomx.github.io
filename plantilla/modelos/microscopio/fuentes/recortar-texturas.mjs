@@ -8,6 +8,7 @@
 //      (con carpeta-previas guarda además cada textura ampliada en PNG para revisarla)
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from "node:fs";
+import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,7 +18,6 @@ const AQUI = dirname(fileURLToPath(import.meta.url));
 const FOTOS = join(AQUI, "../../../interactivos/microscopio-demo/fotos");
 const SALIDA = join(FOTOS, "texturas");
 const PREVIAS = process.argv[2];
-const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
 
 // id, foto de origen, recorte (x, y, lado en px del archivo webp), tipo, lado de salida; µm por px de la foto (UM_FOTO)
 // medidos en la foto con el tamaño real conocido (núcleo de cebolla ≈ 20 µm, de mejilla ≈ 10 µm, estoma ≈ 30 µm)
@@ -104,7 +104,7 @@ const srv = createServer((q, res) => {
   if (q.method === "POST") { let t = ""; q.on("data", (d) => (t += d)).on("end", () => { res.end("ok"); guardar(JSON.parse(t)); ch.kill(); srv.close(); }); return; }
   res.setHeader("content-type", "text/html; charset=utf-8"); res.end(pagina);
 }).listen(9412, () => {
-  ch = spawn(CHROME, ["--headless=new", "--user-data-dir=" + mkdtempSync(join(tmpdir(), "tex-")), "--remote-debugging-port=0", "http://127.0.0.1:9412/"], { stdio: "ignore" });
+  ch = abrirChrome(["--headless=new", "--remote-debugging-port=0", "http://127.0.0.1:9412/"]);
 });
 
 function guardar(out) {

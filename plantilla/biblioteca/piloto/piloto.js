@@ -27,7 +27,7 @@ try {
         <h3>${esc(p.titulo)}</h3>
         <p class="pl-sep">${seps(t).map(sepTexto).join("<br>")}</p>
         <p class="pl-cuenta">${t.preguntas.length} preguntas · ${t.minutos} min · ${t.practica.errores.length} errores a observar en la práctica</p>
-        <p class="pl-enlaces"><a href="prueba.html?i=${encodeURIComponent(t.id)}">Prueba antes y después</a><a href="registro.html?i=${encodeURIComponent(t.id)}">Hoja de registro del maestro</a></p>
+        <p class="pl-enlaces"><a href="prueba.html?i=${encodeURIComponent(t.id)}">Prueba antes y después</a><a href="registro.html?i=${encodeURIComponent(t.id)}">Hoja de registro del maestro</a><a href="../maestros/clase.html?pieza=${encodeURIComponent(t.pieza)}">Ficha de clase</a></p>
       </li>`; }).join("");
     $("#p-total").textContent = String(pl.pruebas.length);
     document.title = `Piloto${marca ? " · " + marca : ""}`;
