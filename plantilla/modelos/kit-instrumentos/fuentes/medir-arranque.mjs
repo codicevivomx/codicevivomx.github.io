@@ -21,6 +21,7 @@ import { tmpdir } from "node:os";
 import { join, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import "./armado-al-dia.mjs";
+import { abrirChrome } from "./chrome-temporal.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), RAIZ = join(AQUI, "..", "..", "..", "interactivos"), REPO = join(AQUI, "..", "..", "..", "..");
 export const PRESUPUESTO = { arranque_ms: 5000, cps_ligera: 30, glb_kb: 300, textura_px: 1024, triangulos: 120000, llamadas: 200 };
@@ -65,9 +66,9 @@ if (H2) {                                         // certificado de un solo uso 
   if (!hecho) { console.error("H2=1 necesita openssl (viene con Git): no se encontró"); process.exit(2); }
   srv = createSecureServer({ key: readFileSync(k), cert: readFileSync(c), allowHTTP1: true }, atender).listen(PUERTO);
 } else srv = createServer(atender).listen(PUERTO);
-const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
-  `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-  "--autoplay-policy=no-user-gesture-required", ...(H2 ? ["--ignore-certificate-errors"] : []), "about:blank"], { stdio: "ignore" });
+const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
+  "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+  "--autoplay-policy=no-user-gesture-required", ...(H2 ? ["--ignore-certificate-errors"] : []), "about:blank"]);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
 for (let i = 0; i < 60 && !ws; i++) {

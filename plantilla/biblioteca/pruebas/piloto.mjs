@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSy
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { abrirChrome } from "../../modelos/kit-instrumentos/fuentes/chrome-temporal.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), BIBLIO = join(AQUI, ".."), REPO = join(BIBLIO, "..", "..");
 const fallas = [];
@@ -20,7 +21,7 @@ const listos = cat.piezas.filter((p) => p.estado === "listo" && p.ruta);
 // ---------- 1. Los datos ----------
 console.log("datos");
 // el piloto mide los 5 instrumentos con que se diseñó (docs/piloto.md); sumar las piezas listas después es decisión de Gato
-const DEL_PILOTO = ["microscopio", "microscopio-estereoscopico", "termometro", "balanza", "probeta"];
+const DEL_PILOTO = ["microscopio", "microscopio-estereoscopico", "balanza", "mechero", "separacion-de-mezclas"];   // 14 dic: mechero y separación en lugar de termómetro y probeta
 revisa(pl.pruebas.map((t) => t.pieza).join() === listos.filter((p) => DEL_PILOTO.includes(p.id)).map((p) => p.id).join() && DEL_PILOTO.every((id) => listos.some((p) => p.id === id)) && pl.pruebas.every((t) => t.id === t.pieza),
   `una prueba por instrumento del piloto, todos listos en el catálogo y en su orden (${pl.pruebas.map((t) => t.pieza).join(", ")}); las piezas listas después no entran solas`);
 revisa(pl.pruebas.every((t) => t.preguntas.length >= 8 && t.preguntas.length <= 10 && Number.isInteger(t.minutos) && t.minutos > 0), "cada prueba tiene de 8 a 10 preguntas y su tiempo");
@@ -35,7 +36,7 @@ revisa(pl.pruebas.every((t) => [0, 1, 2].every((k) => t.preguntas.some((q) => q.
 // ninguna pregunta es copia de «Ponte a prueba» del instrumento (el grupo A ya la vio)
 { const llano = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, "").trim();
   const ponte = [];
-  for (const id of ["estereoscopio", "balanza", "termometro", "probeta"]) ponte.push(...JSON.parse(readFileSync(join(REPO, "plantilla/interactivos", id, id + ".json"), "utf8")).prueba.preguntas.map((q) => q.pregunta));
+  for (const id of ["estereoscopio", "balanza", "mechero", "separacion"]) ponte.push(...JSON.parse(readFileSync(join(REPO, "plantilla/interactivos", id, id + ".json"), "utf8")).prueba.preguntas.map((q) => q.pregunta));
   const demo = readFileSync(join(REPO, "plantilla/interactivos/microscopio-demo/demo.js"), "utf8");
   ponte.push(...[...demo.slice(demo.indexOf("const PREGUNTAS")).matchAll(/\["(¿[^"]+)"/g)].map((m) => m[1]));
   const copias = pl.pruebas.flatMap((t) => t.preguntas.map((q) => q.pregunta)).filter((p) => ponte.some((x) => llano(x) === llano(p)));
@@ -59,8 +60,8 @@ const srv = createServer((q, r) => {
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 240000);
-const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
-  `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-b-"))}`, "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
+const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
+  "--hide-scrollbars", "about:blank"]);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
 for (let i = 0; i < 40 && !ws; i++) {
@@ -118,8 +119,8 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   await espera("document.querySelectorAll('.pl-item').length > 0");
   revisa(await js(`document.title === "Piloto · ${cat.marca}" && document.querySelector('h1').textContent === 'Piloto' && document.querySelector('#p-total').textContent === '${pl.pruebas.length}'`), `índice: ${pl.pruebas.length} instrumentos listos`);
   revisa(await js("JSON.stringify([...document.querySelectorAll('.pl-item')].map(i => [i.querySelector('h3').textContent, i.querySelector('.pl-cuenta').textContent, [...i.querySelectorAll('.pl-enlaces a')].map(a => a.getAttribute('href'))]))")
-    === JSON.stringify(pl.pruebas.map((t) => [cat.piezas.find((p) => p.id === t.pieza).titulo, `${t.preguntas.length} preguntas · ${t.minutos} min · ${t.practica.errores.length} errores a observar en la práctica`, [`prueba.html?i=${t.id}`, `registro.html?i=${t.id}`]])),
-    "cada instrumento con su título del catálogo, cuántas preguntas y sus dos enlaces");
+    === JSON.stringify(pl.pruebas.map((t) => [cat.piezas.find((p) => p.id === t.pieza).titulo, `${t.preguntas.length} preguntas · ${t.minutos} min · ${t.practica.errores.length} errores a observar en la práctica`, [`prueba.html?i=${t.id}`, `registro.html?i=${t.id}`, `../maestros/clase.html?pieza=${t.pieza}`]])),
+    "cada instrumento con su título del catálogo, cuántas preguntas y sus tres enlaces (prueba, registro y ficha de clase)");
   revisa(await js("[...document.querySelectorAll('.pl-sep')].every(s => /\\(p\\. \\d+\\)/.test(s.textContent))"), "cada uno con su contenido de la SEP y la página");
   { const m = await js(ENCIMADO); revisa(m.length === 0, "índice: nada encimado ni desbordado" + (m.length ? ": " + [...new Set(m)].slice(0, 5).join(" | ") : "")); }
   await foto(`piloto-${nombre}`);

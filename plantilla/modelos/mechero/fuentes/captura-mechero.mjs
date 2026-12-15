@@ -10,12 +10,13 @@
 import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdirSync, mkdtempSync, rmSync, readFile, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
 import { crearRevisor, leerPNG, brillo } from "../../kit-instrumentos/fuentes/blindaje.mjs";
+import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const SITIO = join(AQUI, "..", "..", "..", "interactivos");
@@ -29,14 +30,10 @@ const srv = createServer((q, r) => {
   const f = join(SITIO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
-// el perfil de Chrome se borra al terminar (14 dic: uno por corrida, sin borrar, llenaron el disco)
-const PERFIL = mkdtempSync(join(tmpdir(), "cdp-"));
-function salir(codigo) { try { ch.kill(); } catch { /* ya cerró */ } setTimeout(() => { try { rmSync(PERFIL, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* lo tiene Chrome */ } process.exit(codigo); }, 800); }
-setTimeout(() => { console.log("tiempo agotado"); salir(1); }, +(process.env.TOPE_MS || 1500000));
-for (const e of ["uncaughtException", "unhandledRejection"]) process.on(e, (err) => { console.error(err); salir(1); });   // también si la suite truena
+setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, +(process.env.TOPE_MS || 1500000));
 
-const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
-  `--user-data-dir=${PERFIL}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
+const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
+  "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"]);
 // CALIDAD=ligera|media|alta agrega ?calidad= a cada página (kit/calidad.js): el Guíame y los controles deben pasar igual en las tres
 const conCalidad = (c = "") => (process.env.CALIDAD ? `${c}${c.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1274,4 +1271,4 @@ anota("sin errores en la consola", !consola.length && !(await evalua("(window.__
 const malos = res.filter((r) => !r.ok);
 writeFileSync(join(SALIDA, "resultado.json"), JSON.stringify({ fecha: new Date().toISOString(), ok: res.length - malos.length, fallas: malos.length, res }, null, 2));
 console.log(`\n${res.length - malos.length} ok, ${malos.length} fallas`);
-srv.close(); salir(malos.length ? 1 : 0);
+ch.kill(); srv.close(); process.exit(malos.length ? 1 : 0);

@@ -57,34 +57,6 @@
       }
     },
     {
-      "id": "termometro", "pieza": "termometro", "minutos": 15,
-      "preguntas": [
-        { "pregunta": "Entre el 20 y el 30 de la escala hay 10 rayas. ¿Cuánto vale cada raya?", "opciones": ["10 °C", "1 °C", "0.1 °C"], "correcta": 1, "porque": "Los números van de 10 en 10 y las rayas, de 1 en 1.", "sep": "fis-4", "proceso": null, "origen": "termometro.json · partes «Escala»" },
-        { "pregunta": "La punta de la columna llega 3 rayas arriba del 40. ¿Cuánto marca?", "opciones": ["43 °C", "70 °C", "40.3 °C"], "correcta": 0, "porque": "Número de abajo más las rayas hasta la punta: 40 + 3 = 43 °C.", "sep": "fis-4", "proceso": null, "origen": "termometro.json · resultado «cómo se lee»" },
-        { "pregunta": "¿Dónde debe quedar el bulbo para medir el agua de un vaso?", "opciones": ["Apoyado en el fondo del vaso", "Con solo la puntita en el agua", "Entero dentro del agua, sin tocar el vaso"], "correcta": 2, "porque": "Si toca el vidrio, mide el vaso; si casi no entra, mide el aire.", "sep": "fis-4", "proceso": null, "origen": "termometro.json · partes «Bulbo» y «Línea de inmersión»" },
-        { "pregunta": "¿A qué altura pones los ojos para leer la escala?", "opciones": ["A la altura de la punta de la columna", "Un poco arriba", "Un poco abajo"], "correcta": 0, "porque": "Leer de lado cambia la raya que parece marcar (error de paralaje).", "sep": "fis-4", "proceso": null, "origen": "termometro.json · partes «Escala» y error «paralaje»" },
-        { "pregunta": "¿Por qué no se saca el termómetro del agua para leerlo?", "opciones": ["Porque se rompe", "Porque la columna baja y la lectura ya no es la del agua", "Da igual sacarlo"], "correcta": 1, "porque": "Fuera del agua el bulbo empieza a medir el aire.", "sep": "fis-4", "proceso": 2, "origen": "termometro.json · error «sacarlo_para_leer»" },
-        { "pregunta": "Tomas el termómetro por el bulbo con los dedos. ¿Qué pasa?", "opciones": ["El calor del dedo sube la columna: ya no mide lo que debe", "La columna baja", "Nada"], "correcta": 0, "porque": "Se toma por arriba, nunca por el bulbo.", "sep": "fis-4", "proceso": 2, "origen": "termometro.json · error «tocar_el_bulbo»" },
-        { "pregunta": "El agua ya hierve y la flama sigue encendida. ¿Qué pasa con su temperatura?", "opciones": ["Sigue subiendo", "Se queda igual", "Baja"], "correcta": 1, "porque": "Mientras hierve, el calor se usa en pasar de líquido a gas.", "sep": "fis-4", "proceso": 1, "origen": "termometro.json · resultado «curva»" },
-        { "pregunta": "Juntas agua a 70 °C con la misma cantidad de agua a 30 °C. ¿A qué temperatura queda la mezcla?", "opciones": ["100 °C", "30 °C", "50 °C"], "correcta": 2, "porque": "Llegan al equilibrio térmico en un valor intermedio: con la misma cantidad, a la mitad.", "sep": "fis-4", "proceso": 2, "origen": "termometro.json · prueba (equilibrio térmico) y muestra «Mezcla de agua caliente y fría»" },
-        { "pregunta": "Necesitas revolver el agua del vaso. ¿Con qué NO lo haces?", "opciones": ["Con la varilla de vidrio", "Con el agitador", "Con el termómetro"], "correcta": 2, "porque": "El bulbo es de vidrio muy delgado y se rompe.", "sep": "fis-4", "proceso": null, "origen": "termometro.json · error «agitar»" }
-      ],
-      "practica": {
-        "tarea": "Calentar agua, anotar la temperatura cada minuto hasta que hierva y decir a qué temperatura hirvió.",
-        "termina": "cuando el equipo anota a qué temperatura hirvió el agua",
-        "errores": [
-          { "texto": "El bulbo toca el vaso al calentar", "origen": "termometro.json · error «toca_el_fondo»" },
-          { "texto": "Lee de lado (ojos fuera de nivel)", "origen": "termometro.json · error «paralaje»" },
-          { "texto": "Lee con la columna todavía moviéndose", "origen": "termometro.json · error «leer_antes»" },
-          { "texto": "Lo saca del agua para leer", "origen": "termometro.json · error «sacarlo_para_leer»" },
-          { "texto": "Toca el bulbo con los dedos", "origen": "termometro.json · error «tocar_el_bulbo»" },
-          { "texto": "Agita con el termómetro", "origen": "termometro.json · error «agitar»" },
-          { "texto": "Lo deja en la orilla de la mesa", "origen": "termometro.json · error «orilla»" }
-        ],
-        "equipo": ["Termómetros rotos o con la columna cortada", "Vasos rotos", "Otro daño (anotar cuál)"]
-      }
-    },
-    {
       "id": "balanza", "pieza": "balanza", "minutos": 15,
       "preguntas": [
         { "pregunta": "El platillo está vacío, las pesas en 0 y el fiel no marca cero. ¿Qué haces?", "opciones": ["Peso así y luego resto", "Giro la perilla de ajuste a cero", "Muevo la pesa de 10 g"], "correcta": 1, "porque": "Si no se ajusta el cero, todas las medidas salen corridas.", "sep": "qui-2", "proceso": 2, "origen": "balanza.json · partes «Perilla de ajuste a cero» y error «sin_cero»" },
@@ -113,30 +85,61 @@
       }
     },
     {
-      "id": "probeta", "pieza": "probeta", "minutos": 15,
+      "id": "mechero", "pieza": "mechero", "minutos": 15,
       "preguntas": [
-        { "pregunta": "La raya de 60 queda abajo del agua y el punto más bajo de la curva está 4 rayas chicas arriba. ¿Cuánto marca?", "opciones": ["64 mL", "56 mL", "100 mL"], "correcta": 0, "porque": "Se parte del número de abajo y se cuentan rayas hacia arriba: 60 + 4 = 64 mL.", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · resultado «como_se_lee» y partes «Escala»" },
-        { "pregunta": "Lees la probeta con los ojos más arriba del agua. La lectura sale:", "opciones": ["Igual", "De más", "De menos"], "correcta": 1, "porque": "Desde arriba la raya parece más alta: se lee de más (paralaje).", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · derivadas «lectura_aparente» y error «paralaje»" },
-        { "pregunta": "Quieres dejar 40 mL exactos. ¿Cómo terminas de llenar?", "opciones": ["Con el vaso, de un chorro", "Con el gotero, gota a gota", "Agitando la probeta"], "correcta": 1, "porque": "El vaso sirve para acercarse; el gotero, para llegar justo a la raya.", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · guía «gotas» y error «se_paso»" },
-        { "pregunta": "¿Dónde dejas la probeta mientras lees?", "opciones": ["En la mano, a la altura de los ojos", "De pie sobre la mesa, lejos de la orilla", "Acostada sobre la mesa"], "correcta": 1, "porque": "En la mano se inclina y no se sabe qué raya marca; en la orilla de la mesa se voltea.", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · partes «Cuerpo» y «Base», error «orilla_de_la_mesa»" },
-        { "pregunta": "Para saber el volumen de una canica con la probeta, ¿qué haces?", "opciones": ["La mido con una regla", "Anoto el nivel, meto la canica y resto los dos niveles", "La peso en la balanza"], "correcta": 1, "porque": "Lo que sube el agua es el volumen de lo que se metió (desplazamiento).", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · guía «piedra» y «leer2»" },
-        { "pregunta": "La piedra quedó con una parte fuera del agua. El volumen que mides es:", "opciones": ["Menor que el de la piedra", "Mayor que el de la piedra", "Igual al de la piedra"], "correcta": 0, "porque": "Solo sube el agua la parte que queda abajo; hay que poner más agua antes de meterla.", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · error «no_cubre»" },
-        { "pregunta": "Al meter la piedra se quedaron burbujas pegadas. ¿Qué pasa con la lectura?", "opciones": ["Marca de menos", "No cambia", "Marca de más hasta que se sueltan"], "correcta": 2, "porque": "Las burbujas también ocupan lugar bajo el agua.", "sep": "qui-2", "proceso": 2, "origen": "probeta.json · error «burbujas»" },
-        { "pregunta": "Mediste 250 mL de agua. ¿Cuánto es en litros?", "opciones": ["2.5 L", "0.25 L", "25 L"], "correcta": 1, "porque": "1 L = 1 000 mL: 250 ÷ 1 000 = 0.25 L.", "sep": "fis-2", "proceso": 3, "origen": "curriculo.json · fis-2, proceso 3 (conversiones con múltiplos y submúltiplos)" },
-        { "pregunta": "Juntas dos piedras iguales. ¿Qué pasa con el volumen?", "opciones": ["Se duplica: es una propiedad extensiva", "Queda igual: es una propiedad intensiva", "Se reduce a la mitad"], "correcta": 0, "porque": "El volumen depende de cuánta materia hay; por eso solo no dice de qué está hecha la piedra.", "sep": "qui-2", "proceso": null, "origen": "curriculo.json · qui-2 (propiedades extensivas e intensivas) y frase de la probeta en el mapa" }
+        { "pregunta": "Ya tienes el cerillo encendido. ¿En qué momento abres la llave del gas?", "opciones": ["Antes de raspar el cerillo, para que el gas ya esté listo", "Con el cerillo ya junto a la boca del tubo", "Después de abrir todo el collarín"], "correcta": 1, "porque": "Si el gas sale antes de que llegue la flama, se junta y hace una llamarada.", "sep": "qui-10", "proceso": null, "origen": "mechero.json · partes «Llave del gas» y error «gas_antes»" },
+        { "pregunta": "Encendiste y la flama sale amarilla y ondulante. ¿Qué mueves para que se ponga azul?", "opciones": ["La llave del gas, más abierta", "El collarín, abriéndolo poco a poco", "La manguera"], "correcta": 1, "porque": "El collarín deja entrar aire; con suficiente aire el gas se quema completo y la flama es azul.", "sep": "qui-10", "proceso": 1, "origen": "mechero.json · partes «Collarín» y «Flama azul»" },
+        { "pregunta": "Calientas una cápsula de porcelana con la flama amarilla. ¿Qué le pasa?", "opciones": ["Se cubre de hollín negro y calienta menos", "Queda limpia y calienta más", "Se pone azul"], "correcta": 0, "porque": "Con poco aire la combustión es incompleta: queda carbón sin quemar (hollín).", "sep": "qui-10", "proceso": 1, "origen": "mechero.json · partes «Flama luminosa», error «calentar_con_amarilla» y muestra «Cápsula de porcelana»" },
+        { "pregunta": "Metes un alambre dentro del cono interno de la flama azul. ¿Qué pasa?", "opciones": ["Se pone al rojo enseguida", "Se derrite", "Se queda casi tibio"], "correcta": 2, "porque": "Dentro del cono hay gas sin quemar; lo más caliente está justo arriba de su punta.", "sep": "qui-10", "proceso": null, "origen": "mechero.json · partes «Cono interno» y error «dentro_del_cono»" },
+        { "pregunta": "Acabas de apagar el mechero. ¿Cuándo lo puedes tomar del tubo?", "opciones": ["Enseguida: ya no hay flama", "Cuando pasen varios minutos y se enfríe", "Solo mientras está encendido"], "correcta": 1, "porque": "El tubo quema aunque no se vea rojo y tarda varios minutos en enfriarse.", "sep": "qui-10", "proceso": null, "origen": "mechero.json · partes «Tubo» y error «tocar_caliente»" },
+        { "pregunta": "¿Qué te dice que la flama del mechero es una reacción química?", "opciones": ["Desprende luz y calor, y el gas se transforma en otras sustancias", "El gas solo cambia de lugar", "Nada: es un cambio físico"], "correcta": 0, "porque": "Una reacción se reconoce por sus manifestaciones: aquí, luz, calor y sustancias nuevas.", "sep": "qui-10", "proceso": 1, "origen": "curriculo.json · qui-10, proceso 1 (texto del programa)" },
+        { "pregunta": "La combustión del gas en el mechero es una reacción:", "opciones": ["Endotérmica: absorbe calor", "Exotérmica: desprende calor", "Que no tiene que ver con el calor"], "correcta": 1, "porque": "Al quemarse, el gas desprende energía en forma de calor: por eso calienta.", "sep": "qui-10", "proceso": 3, "origen": "curriculo.json · qui-10, proceso 3 (endotérmicas y exotérmicas)" },
+        { "pregunta": "Te vas y la palanca de la llave quedó en línea con la salida. ¿Qué significa?", "opciones": ["Que está cerrada", "Que está a la mitad", "Que sigue abierta y sale gas"], "correcta": 2, "porque": "Cruzada es cerrada; en línea con la salida, abierta.", "sep": "qui-10", "proceso": null, "origen": "mechero.json · partes «Palanca de la llave» y error «irse_con_gas»" },
+        { "pregunta": "Antes de encender, ¿qué revisas en la manguera?", "opciones": ["Que no tenga grietas ni dobleces y esté metida hasta el tope", "Que esté tibia", "Que sea lo más larga posible"], "correcta": 0, "porque": "Una manguera agrietada o floja deja escapar el gas.", "sep": "qui-10", "proceso": null, "origen": "mechero.json · partes «Manguera» y «Entrada de gas», error «manguera_mala»" },
+        { "pregunta": "Abriste de más el collarín y la flama se apagó sola. ¿Qué haces primero?", "opciones": ["Vuelvo a encender con otro cerillo", "Cierro la llave del gas", "Le soplo a la boca del tubo"], "correcta": 1, "porque": "Aunque no haya flama, el gas sigue saliendo: primero se cierra la llave.", "sep": "qui-10", "proceso": null, "origen": "mechero.json · error «sopla» y cuidado (seguridad)" }
       ],
       "practica": {
-        "tarea": "Medir 50 mL de agua y el volumen de una piedra chica por desplazamiento; anotar los dos niveles y el volumen en mL.",
-        "termina": "cuando el equipo anota un volumen que coincide (± 1 mL) con el que lee el maestro en la misma probeta",
+        "tarea": "Encender el mechero con el collarín cerrado, regularlo hasta la flama azul, señalar el punto más caliente y apagarlo cerrando la llave.",
+        "termina": "cuando el equipo apaga el mechero con la llave cerrada, después de mostrarle al maestro la flama azul y el punto más caliente",
         "errores": [
-          { "texto": "Lee de lado (ojos fuera de nivel)", "origen": "probeta.json · error «paralaje»" },
-          { "texto": "Lee en la orilla del menisco", "origen": "probeta.json · error «orilla_del_menisco»" },
-          { "texto": "Lee con la probeta inclinada", "origen": "probeta.json · error «inclinada»" },
-          { "texto": "Suelta la piedra de golpe", "origen": "probeta.json · error «solido_de_golpe»" },
-          { "texto": "El agua no cubre la piedra", "origen": "probeta.json · error «no_cubre»" },
-          { "texto": "La deja en la orilla de la mesa", "origen": "probeta.json · error «orilla_de_la_mesa»" }
+          { "texto": "Abre el gas antes de acercar el cerillo", "origen": "mechero.json · error «gas_antes»" },
+          { "texto": "Calienta con la flama amarilla", "origen": "mechero.json · error «calentar_con_amarilla»" },
+          { "texto": "Pone lo que calienta dentro del cono interno", "origen": "mechero.json · error «dentro_del_cono»" },
+          { "texto": "Toca el tubo caliente", "origen": "mechero.json · error «tocar_caliente»" },
+          { "texto": "Cabello suelto o papeles cerca de la flama", "origen": "mechero.json · error «sin_proteccion»" },
+          { "texto": "Deja el mechero encendido solo", "origen": "mechero.json · error «solo»" },
+          { "texto": "Deja la llave abierta al terminar", "origen": "mechero.json · error «irse_con_gas»" }
         ],
-        "equipo": ["Probetas rotas o estrelladas", "Protectores de plástico perdidos", "Otro daño (anotar cuál)"]
+        "equipo": ["Mangueras dañadas o quemadas", "Cápsulas o alambres tiznados o rotos", "Otro daño (anotar cuál)"]
+      }
+    },
+    {
+      "id": "separacion-de-mezclas", "pieza": "separacion-de-mezclas", "minutos": 15,
+      "preguntas": [
+        { "pregunta": "Revuelves arena, sal y agua en un vaso. ¿Qué tipo de mezcla es?", "opciones": ["Heterogénea: la arena se ve aparte", "Homogénea: se ve una sola fase", "No es mezcla"], "correcta": 0, "porque": "Se distinguen sus partes: la arena no se disuelve y se ve en el fondo.", "sep": "qui-3", "proceso": 1, "origen": "curriculo.json · qui-3, proceso 1 y separacion.json · partes «Frasco de arena» y «Vaso de la mezcla»" },
+        { "pregunta": "El papel filtro detiene la arena, pero no la sal. ¿Por qué?", "opciones": ["Porque la arena pesa más que la sal", "Porque la sal está disuelta y pasa por los poros; los granos no", "Porque el papel atrae la arena"], "correcta": 1, "porque": "La filtración aprovecha el tamaño: lo disuelto pasa con el agua, los granos se quedan.", "sep": "qui-3", "proceso": 3, "origen": "separacion.json · partes «Papel filtro» y «Vaso del filtrado»" },
+        { "pregunta": "Al vaciar la mezcla en el papel filtro, ¿hasta dónde la llenas?", "opciones": ["Hasta el borde del papel", "Hasta que se derrame un poco", "Por debajo del borde del papel"], "correcta": 2, "porque": "Si rebasa el papel, se cuela entre el papel y el vidrio y el filtrado sale turbio.", "sep": "qui-3", "proceso": 3, "origen": "separacion.json · partes «Papel filtro» y error «rebasar_el_papel»" },
+        { "pregunta": "¿Cómo pasas la mezcla del vaso al embudo?", "opciones": ["Por el pico del vaso, guiada con el agitador", "De golpe, para que no se asiente", "Con la piseta"], "correcta": 0, "porque": "Sin el agitador el chorro cae de golpe, salpica y se pierde mezcla.", "sep": "qui-3", "proceso": null, "origen": "separacion.json · partes «Vaso de la mezcla» y «Agitador», error «salpicar»" },
+        { "pregunta": "En la cápsula ya casi no queda agua. ¿Qué haces con la flama?", "opciones": ["La subo para terminar rápido", "La bajo: con flama alta la sal brinca", "La dejo igual y me voy"], "correcta": 1, "porque": "Con la flama alta y casi seca, la sal brinca fuera de la cápsula y se pierde.", "sep": "qui-3", "proceso": null, "origen": "separacion.json · error «flama_alta_al_final»" },
+        { "pregunta": "¿Por qué al evaporar el agua la sal se queda en la cápsula?", "opciones": ["Porque la sal es blanca", "Porque el agua hierve a una temperatura mucho más baja que la sal", "Porque la sal pesa más que la arena"], "correcta": 1, "porque": "La evaporación aprovecha una propiedad física: el agua se va como vapor y la sal no.", "sep": "qui-3", "proceso": 3, "origen": "curriculo.json · qui-3, proceso 3 (métodos según las propiedades físicas) y separacion.json · partes «Cápsula de porcelana»" },
+        { "pregunta": "La sal que quedó en la cápsula salió café. ¿Qué pasó?", "opciones": ["El filtrado venía turbio: trae arena", "La sal se quemó", "Es el color normal de la sal"], "correcta": 0, "porque": "Si pasa arena por el papel, se queda con la sal: pesa de más y la separación no vale.", "sep": "qui-3", "proceso": 3, "origen": "separacion.json · error «evaporar_turbio»" },
+        { "pregunta": "Acabas de quitar la cápsula del fuego. ¿Cuándo la pesas?", "opciones": ["Enseguida, antes de que se enfríe", "Cuando se enfríe sobre el azulejo", "Mientras sigue sobre la tela"], "correcta": 1, "porque": "Caliente, el aire mueve el brazo de la balanza y el fiel no se queda quieto.", "sep": "qui-3", "proceso": null, "origen": "separacion.json · partes «Azulejo» y error «pesar_caliente»" },
+        { "pregunta": "Al terminar, ¿a dónde va el papel filtro con la arena?", "opciones": ["A la tarja, con mucha agua", "Se guarda en el embudo", "Al bote de basura"], "correcta": 2, "porque": "La arena tapa el lavabo.", "sep": "qui-3", "proceso": null, "origen": "separacion.json · partes «Bote de basura» y error «arena_al_lavabo»" },
+        { "pregunta": "Pusiste 10 g de sal y recuperaste 9 g. ¿Por qué falta sal?", "opciones": ["Parte se quedó en el papel o en el vaso, o brincó al evaporar", "La sal se volvió agua", "La balanza siempre marca de menos"], "correcta": 0, "porque": "En cada paso se pierde un poco: por eso se calcula cuánto se recuperó.", "sep": "qui-3", "proceso": 3, "origen": "separacion.json · resultado «Recuperación» y errores «no_disolvio» y «flama_alta_al_final»" }
+      ],
+      "practica": {
+        "tarea": "Separar una mezcla de sal, arena y agua: filtrar, evaporar el filtrado y pesar la sal recuperada.",
+        "termina": "cuando el equipo anota la masa de la sal recuperada, con la cápsula ya fría",
+        "errores": [
+          { "texto": "La mezcla rebasa el papel filtro", "origen": "separacion.json · error «rebasar_el_papel»" },
+          { "texto": "Rompe el papel con el agitador", "origen": "separacion.json · error «papel_roto»" },
+          { "texto": "Vierte de golpe y salpica", "origen": "separacion.json · error «salpicar»" },
+          { "texto": "Seca con la flama alta al final", "origen": "separacion.json · error «flama_alta_al_final»" },
+          { "texto": "Toma la cápsula caliente con la mano", "origen": "separacion.json · error «con_la_mano»" },
+          { "texto": "Pesa la cápsula caliente", "origen": "separacion.json · error «pesar_caliente»" },
+          { "texto": "Tira la arena en la tarja", "origen": "separacion.json · error «arena_al_lavabo»" }
+        ],
+        "equipo": ["Cápsulas o vasos rotos", "Papel filtro roto (se repite el filtrado)", "Otro daño (anotar cuál)"]
       }
     }
   ],

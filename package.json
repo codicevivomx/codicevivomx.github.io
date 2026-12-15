@@ -5,7 +5,8 @@
   "description": "Códice Vivo: herramientas del taller (el sitio no las necesita para abrir; ver docs/lecciones.md, «Armado»).",
   "scripts": {
     "armar": "node plantilla/modelos/kit-instrumentos/fuentes/armar.mjs",
-    "armar:revisar": "node plantilla/modelos/kit-instrumentos/fuentes/armar.mjs --revisar"
+    "armar:revisar": "node plantilla/modelos/kit-instrumentos/fuentes/armar.mjs --revisar",
+    "revisar:duenos": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-duenos.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2"
