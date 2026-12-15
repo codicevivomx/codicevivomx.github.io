@@ -19,7 +19,7 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien escribe solo en su archivo).
 
 - **A C · motor de simulación (15 dic, decisión de Gato; solo diseño):** `docs/motor.md`. Mechero y separación pasan
-  de guion de pasos a un motor del kit (`kit/mundo.js`, dueño A). Todavía no hay código ni nada que cambiar: Gato
+  de guion de pasos a un motor del kit (**Ollin**, `kit/ollin/`, dueño A; versión 2 del documento, con módulos). Todavía no hay código ni nada que cambiar: Gato
   revisa primero. Léanlo y anoten en su carril lo que no cuadre con sus piezas (umbrales de `quemador.js`,
   `POTENCIA_W`, prácticas del tubo de ensayo y de combustión). Lo de ustedes sería la fase 2 (mechero) y la 3 (separación).
 - **A B y C · perfil temporal de Chrome (15 dic, encargo urgente de Gato):** las suites dejaban perfiles
@@ -777,3 +777,17 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
 - Por verificar (sale en el documento): gasto de gas del mechero, mezcla del gas LP, porcelana, nicromo, latón, calor
   específico del borosilicato, flama amarilla, temperatura del rojo, presión local, autoignición del butano (287 o 365 °C).
 - La estimación de costo por paso (5–20 µs) no está medida.
+
+## Notas para retomar — A (Ollin: versión 2 del diseño del motor; 15 dic)
+
+- `docs/motor.md` versión 2 (solo documento): el motor se llama **Ollin** y es para todo Amoxtli. Núcleo común +
+  módulos con interfaz fija (§0); térmico = versión 1 (§1–§7); química, mecánica, fluidos y esbozos de electricidad y
+  óptica (§8); capa que enseña (§9); calibración en la escuela (§10); blindaje y prototipo de rendimiento (§11);
+  límites declarados (§12). Sigue esperando la revisión de Gato.
+- Archivos previstos: `kit/ollin/nucleo.js`, `kit/ollin/termico.js`, `kit/ollin/datos/` (ya no `kit/mundo.js`).
+- Fuentes nuevas abiertas y leídas: OpenStax University Physics 1 y 3, OpenStax Chemistry 2e, NIST CODATA, PubChem
+  (masas molares, densidades, sulfato de cobre).
+- Pendientes que deja el documento: pH del vinagre (2.9 publicado contra 2.41 calculado con 0.83 mol/L: decidir cuál
+  manda); masas atómicas de Fe y Cu, ley de Boyle, fórmula del péndulo y R(T) sin fuente abierta; K_a del cítrico.
+- Decidido sin preguntar: orden de módulos después del térmico (mecánica, fluidos, química, electricidad, óptica);
+  el prototipo de rendimiento es lo primero tras la aprobación; el hervor violento no se provoca en la escuela.
