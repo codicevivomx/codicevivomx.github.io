@@ -1671,7 +1671,71 @@ así cada Guíame pide solo lo nuevo. Datos con fuente al final de esta sección
 - *Mano roja:* cualquier peligro (quemadura, salpicadura, boca hacia alguien, mano sobre la flama) la pinta de rojo
   1.5 s con el aviso que explica por qué.
 
+### Fuentes de la Parte 0 (leídas por un agente; las citas, en `modelos/tubo-ensayo/datos.json`)
+- **Hollín y cápsula:** xaktly, https://xaktly.com/LabBurner.html: «holding a clean white ceramic evaporating dish or
+  crucible over the top of the flame (in the yellow area)… Black soot will accumulate on the white surface»; «Soot like
+  that can be burned back off by holding the ceramic in a well-adjusted (hot) flame». Flinn DC10512 (combustión
+  incompleta → carbono). Esperar a que enfríe: Flinn SN030.
+- **Tubo:** UW–Madison (boca lejos de personas, mover el tubo), Flinn SN030, Manitoba Appendix F (el brinco: «large bubbles
+  of steam erupting violently»), Wikipedia «Test tube holder» (la pinza a ≈ 3 cm de la boca), Kimble 65042-16150
+  (16 × 150 mm, 24 mL), Eisco CH0726A (pinza de madera 7.5", tubos de 11–19 mm). Fotos de referencia: CC0 de Commons.
+- **Verificar (sin fuente):** tiempo del hollín (xaktly dice ≈ 1 min, paráfrasis; aquí 6 s), limpiar con papel, el 45°
+  (solo en resúmenes), llenar a 1/3, ritmo de calentamiento (aquí ≈ 7 °C/s), momento del brinco, 45 °C para tocar,
+  columna caliente (3.5 cm de radio y 20 cm de alto), medidas de la pinza, el borde del tubo y la gradilla.
+
+### Qué quedó (16 dic)
+- **Parte 1:** la mano toma el alambre por la nuez del soporte, de lado (`orientarDesde` en `manos.js`); el cerillo llega
+  de costado y la mano rodea la columna caliente (`rodear` en `quemador.js` y `mechero.js`); tomar el alambre encima de
+  la flama → mano roja (`MANO.peligro`), aviso con el porqué y error `mano_sobre_flama`.
+- **Partes 2 y 3** (`interactivos/mechero/practicas.js`, «Práctica» en la barra; modelos y sonidos se piden al elegirla):
+  todo con gestos; un toque solo dice cómo. Pinzas por el mango → las puntas al borde → se cierran y, sin soltar, se lleva
+  la cápsula; azul = limpia (6 s quema el hollín), amarilla = el hollín crece y se ve en la pared de afuera; soltar sobre
+  la flama = cae. Papel: frotar de ida y vuelta (`kit/gestos.js` → `crearFrotar`, el kit cuenta las pasadas). Tubo: la
+  pinza se cierra cerca de la boca y el mismo arrastre lo saca; el dedo lleva el fondo a un lado (inclinar); quieto en la
+  flama → brinca y salpica; con vaivén → hierve; la boca hacia quien mira (al rodearlo con la vista) → aviso y mano roja.
+- **Guíame** de cada práctica con su demostración de la mano en cada gesto nuevo; completo con toques reales a 360, 390 y
+  412 @3 (`SOLO=guia2`). Pruebas: `seguro`, `combustion`, `tubo`, `practicas` en `captura-mechero.mjs`.
+- **Arranque:** 4.3 s (ligera), 4.5 s (media y alta), +13 KB; los modelos nuevos no cargan al abrir.
+
+### Causas encontradas (cada una con su prueba)
+- El contorno se recorría a sí mismo (agregaba hijos mientras recorría): pila desbordada al elegir la práctica.
+- Variables que no existían: `condicion.js` lee un nombre que falta como texto (verdadero) y los 5 errores nuevos se
+  contaban solos al elegir la práctica → el estado de las prácticas va en la página desde el inicio (prueba «elegirla no
+  cuenta ningún error»).
+- Las pinzas y la pinza de madera saltaban bajo el dedo (las puntas al dedo): ahora se toman por el mango.
+- Lo que se lleva a la flama iba en el plano de frente a la cámara: en pantalla «en la flama», en 3D adelante o atrás.
+  Ahora va en el plano vertical de la flama y su lugar (azulejo o gradilla).
+- La cámara se reencuadraba al cambiar de paso con algo en la mano: el tubo salía de la flama. Con el dedo puesto la cámara
+  no se mueve; la demostración del paso espera a que suelte (antes se perdía).
+- Inclinar con una esfera: visto desde arriba, «derecho» quedaba del lado de atrás y no se podía enderezar. Ahora se
+  inclina en el plano de frente (la boca a un lado); la boca hacia la persona sale al rodear el tubo con la vista.
+- El hollín no se veía (debajo) y salía en rayas (perfil con la pared de adentro): envolvente de afuera, 3 % más ancha.
+- Suite completa: el Guíame de «encender» contaba `mano_sobre_flama` (la prueba tomaba el alambre junto a la flama y la mano
+  del cerillo pasaba sobre la boca con el gas abierto y sin flama). La columna caliente empieza 1 cm arriba de la boca y la
+  mano solo se pone roja con un gesto en curso; las pruebas toman el alambre por la nuez (prueba: `guia` cuenta el error por paso).
+- La suite completa pasa de 25 min: la corro en dos mitades (`SOLO=…`); el tope global se ajusta con `TOPE_MS`.
+- Con la máquina cargada, la prueba del hollín fallaba: acercar la cápsula tardaba y la espera fija lo llenaba antes de medir. Ahora mide al llegar y 1 s después.
+
+### Hoja lado a lado (§15): `modelos/tubo-ensayo/capturas/lado-a-lado.webp` — mi calificación 4 · 3 · 4
+- Coinciden: la pinza de madera tipo pinza de ropa con resorte de alambre, tomada a ≈ 3 cm de la boca; el tubo de 16 ×
+  150 mm; la postura (tubo inclinado, la boca a un lado, nunca hacia una persona) es la de la foto «bien».
+- Diferencias: en la portada el vidrio sale gris azulado y casi opaco (en la página sí es transparente); la gradilla no
+  sale en las fotos (diseño de gradilla de madera de 6 huecos, verificar).
+
+### Decisiones tomadas sin preguntar
+- Las prácticas 2 y 3 empiezan con el mechero prendido y preparado (encender es la práctica 1).
+- Mangos hacia la derecha del alumno (hacia la cámara se veían cortos y la mano tapaba la cápsula y el tubo).
+- Papel, azulejo y vaivén hechos en código; el tubo, la pinza y la gradilla en Blender (`modelos/tubo-ensayo/`).
+- Ritmos ilustrativos (hollín 6 s, agua ≈ 7 °C/s) para que la práctica quepa en un minuto; quedan en «verificar».
+- Sonidos: declarados con respaldo; Gato elige entre los 3 candidatos de la sala (ninguno entra sin oírlo).
+
 ## Pedidos
+- **C → A · `kit/condicion.js` lee una variable que no existe como su propio nombre (verdadero):** un error con
+  `cuando` de una variable que la página aún no tiene se cuenta solo (mechero, 16 dic). Sugiero que el kit avise en la consola
+  (o la lea como falso) cuando falta la variable.
+- **C → A · `docs/fidelidad.md`:** agregar el tubo de ensayo con su hoja (`modelos/tubo-ensayo/capturas/lado-a-lado.webp`,
+  fotos CC0 de B.Lachner) y mi calificación 4 · 3 · 4; no lo escribo porque el archivo no es de mi carril.
+- **C → A · `npm run revisar:duenos` no está en main** (solo en `demo/microscopio`); lo corrí desde esa rama: todo bien.
 - **C → A · un giro no se da por zona (`kit/toques.js`):** la zona mínima de 40 px (20 px alrededor de una pieza chica) le
   da el dedo a una perilla o collarín que el dedo no tocó. Para arrastres está bien; para un **giro** es peligroso: el dedo
   que pasa junto a la pieza la gira sin querer (mechero, 18:25: el aire bajó de 61 % a 21 % al mover el alambre). Sugiero
