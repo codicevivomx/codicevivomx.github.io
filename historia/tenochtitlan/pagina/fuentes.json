@@ -1,0 +1,109 @@
+{
+ "nota": "Generado por fuentes/construir.mjs desde historia/tenochtitlan/datos.json: no se edita a mano.",
+ "fuentes": {
+  "LL2019": {
+   "corto": "López Luján 2019",
+   "autor": "Leonardo López Luján",
+   "obra": "«The Templo Mayor of Tenochtitlan», en D. Kurella, M. Berger e I. de Castro (eds.), The Aztecs, Linden-Museum Stuttgart / INAH",
+   "anio": 2019,
+   "paginas": "203-223",
+   "url": "https://www.mesoweb.com/es/articulos/sub/Templo_Mayor.pdf"
+  },
+  "GL1978": {
+   "corto": "Gurría Lacroix 1978",
+   "autor": "Jorge Gurría Lacroix",
+   "obra": "El desagüe del valle de México durante la época novohispana, cap. «La ciudad de México», UNAM-IIH (Cuadernos Serie Histórica 19)",
+   "anio": 1978,
+   "paginas": "19-24",
+   "url": "https://historicas.unam.mx/publicaciones/publicadigital/libros/047/047_04_02_ciudadmexico.pdf"
+  },
+  "LL2017": {
+   "corto": "López Luján 2017",
+   "autor": "Leonardo López Luján",
+   "obra": "Al pie del Templo Mayor de Tenochtitlan, t. I (capítulo del autor)",
+   "anio": 2017,
+   "paginas": "p. 43 aprox.",
+   "url": "https://www.mesoweb.com/es/articulos/sub/Al_pie_del_Templo_Mayor.pdf"
+  },
+  "BR2025": {
+   "corto": "Barrera Rodríguez 2025",
+   "autor": "Raúl Barrera Rodríguez (Programa de Arqueología Urbana, INAH)",
+   "obra": "«El recinto sagrado de Tenochtitlan», Km Cero 196, Autoridad del Centro Histórico",
+   "anio": 2025,
+   "paginas": "9-10",
+   "url": "https://centrohistorico.cdmx.gob.mx/storage/app/media/Km%20cero/KmCero196_Mayo2025.pdf"
+  },
+  "CF1997": {
+   "corto": "Carballal y Flores 1997",
+   "autor": "Margarita Carballal Staedtler y María Flores Hernández",
+   "obra": "«Tecnología de prevención de inundaciones en la Cuenca de México durante el horizonte posclásico», en V. García Acosta (coord.), Historia y desastres en América Latina, vol. II, LA RED / CIESAS",
+   "anio": 1997,
+   "paginas": "6-11 del capítulo (PDF de LA RED)",
+   "url": "https://www.desenredando.org/public/libros/1997/hydv2/hydv2_cap03-TDP_sep-09-2002.pdf"
+  },
+  "AM184": {
+   "corto": "Barrera Rodríguez 2024",
+   "autor": "Raúl Barrera Rodríguez",
+   "obra": "«Arqueología de las chinampas de Ateponazco», Arqueología Mexicana 184",
+   "anio": 2024,
+   "paginas": "46-55",
+   "url": "https://arqueologiamexicana.mx/mexico-antiguo/arqueologia-de-las-chinampas-de-ateponazco"
+  },
+  "SL1992": {
+   "corto": "Lombardo 1992",
+   "autor": "Sonia Lombardo de Ruiz",
+   "obra": "«La arquitectura: intento de reconstrucción de una imagen», Revista de la Universidad de México",
+   "anio": 1992,
+   "paginas": "27 (octubre de 1992)",
+   "url": "https://www.revistadelauniversidad.mx"
+  },
+  "BR2018": {
+   "corto": "Barrera Rodríguez 2018",
+   "autor": "Raúl Barrera Rodríguez",
+   "obra": "«Templo Mayor. Vestigios prehispánicos», Arqueología Mexicana, edición especial 79",
+   "anio": 2018,
+   "paginas": "32-35",
+   "url": "https://arqueologiamexicana.mx/mexico-antiguo/templo-mayor-vestigios-prehispanicos"
+  },
+  "LL1993": {
+   "corto": "López Luján 1993",
+   "autor": "Leonardo López Luján",
+   "obra": "Las ofrendas del Templo Mayor de Tenochtitlan, INAH",
+   "anio": 1993,
+   "paginas": "71-72",
+   "url": "https://www.mesoweb.com/es/articulos/sub/Ofrendas.pdf"
+  },
+  "MZ1989": {
+   "corto": "Mazari y otros 1989",
+   "autor": "Marcos Mazari, Raúl J. Marsal y Jesús Alberro",
+   "obra": "«Los asentamientos del Templo Mayor analizados por la mecánica de suelos», Estudios de Cultura Náhuatl 19",
+   "anio": 1989,
+   "paginas": "145-182 (p. 165, 181)",
+   "url": "https://nahuatl.historicas.unam.mx/index.php/ecn/article/view/78324"
+  },
+  "LLA2011": {
+   "corto": "López Luján y López Austin 2011",
+   "autor": "Leonardo López Luján y Alfredo López Austin",
+   "obra": "«El coatepantli de Tenochtitlan», Arqueología Mexicana 111",
+   "anio": 2011,
+   "paginas": "64-71",
+   "url": "https://www.mesoweb.com/es/articulos/sub/AM111.pdf"
+  },
+  "INAH_PN": {
+   "corto": "INAH, Palacio Nacional",
+   "autor": "INAH",
+   "obra": "«Ventanas arqueológicas del Palacio Nacional», INAH Lugares",
+   "anio": "sin fecha en la página (consulta 14 dic 2026)",
+   "paginas": "-",
+   "url": "https://lugares.inah.gob.mx/en/node/4763"
+  },
+  "HP2016": {
+   "corto": "Hernández Pons 2016",
+   "autor": "Elsa Hernández Pons",
+   "obra": "«Si las paredes hablaran…», Boletín de Monumentos Históricos, 3a época, 37",
+   "anio": 2016,
+   "paginas": "152-161 (pie de la fig. 2)",
+   "url": "https://revistas.inah.gob.mx/index.php/boletinmonumentos"
+  }
+ }
+}

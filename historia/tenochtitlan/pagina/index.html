@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tenochtitlan, 1519 · Códice Vivo</title>
+  <meta name="description" content="Recorre Tenochtitlan en 1519: la ciudad sobre el lago, el Templo Mayor por fuera y por dentro, y lo que hay hoy en ese lugar. Cada dato con su fuente.">
+  <meta name="theme-color" content="#0F1114">
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="image" href="img/aerea-960.webp" media="(max-width: 700px)" fetchpriority="high">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#paradas">Saltar al recorrido</a>
+  <p class="etiqueta" id="etiqueta" hidden><span id="etiqueta-texto"></span> <a href="#fuentes">Ver fuentes</a></p>
+  <main id="pagina" aria-busy="true">
+    <header class="portada ancho">
+      <p class="sobre">Historia · Mesoamérica</p>
+      <h1>Tenochtitlan, 1519</h1>
+      <p class="pregunta" id="pregunta"></p>
+      <p class="entrada" id="entrada"></p>
+      <nav aria-label="Paradas del recorrido"><ol class="indice" id="indice"></ol></nav>
+    </header>
+    <div id="paradas"></div>
+    <section class="cierre ancho" id="fuentes" aria-labelledby="fuentes-t">
+      <h2 id="fuentes-t"></h2>
+      <p id="cierre-texto"></p>
+      <ol class="lista-fuentes" id="lista-fuentes"></ol>
+      <p class="credito" id="credito-foto"></p>
+      <div class="sep" id="sep"></div>
+    </section>
+  </main>
+  <footer class="pie ancho"><p>Códice Vivo · Muestra de historia</p></footer>
+  <noscript><p class="aviso">Esta página necesita JavaScript para mostrar el recorrido.</p></noscript>
+  <p class="aviso" id="aviso" role="alert" hidden>Algo falló al cargar la página. Revisa tu conexión y vuelve a cargarla.</p>
+  <script type="module" src="pagina.js"></script>
+</body>
+</html>
