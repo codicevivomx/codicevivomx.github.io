@@ -24,8 +24,8 @@ el catálogo ya le liga (`plantilla/biblioteca/catalogo.json`; SEP, *Programa Si
 | Microscopio | Biología 1.° | bio-8, «Importancia del microscopio…» (p. 65) | 2 |
 | Microscopio estereoscópico | Biología 1.° | bio-8 (p. 65) | el contenido en general |
 | Balanza granataria | Química 3.° | qui-2, propiedades extensivas e intensivas (p. 69); fis-2, unidades y medidas (p. 66) | qui-2: 2 · fis-2: 3 |
-| Mechero de Bunsen | Química 3.° | qui-10, las reacciones químicas y la energía en forma de calor (p. 71) | **pendiente:** `piloto.json` aún no trae su prueba |
-| Separación de mezclas | Química 3.° | qui-3, mezclas y métodos de separación (p. 69) | **pendiente:** `piloto.json` aún no trae su prueba |
+| Mechero de Bunsen | Química 3.° | qui-10, las reacciones químicas y la energía en forma de calor (p. 71) | 1 y 3 |
+| Separación de mezclas | Química 3.° | qui-3, mezclas y métodos de separación (p. 69) | 1 y 3 |
 
 Los instrumentos son de dos grados distintos (1.° y 3.°), así que el piloto puede ser de uno solo (lo más sencillo: microscopio en
 1.°) o de todos, con un par de grupos por grado. **[por definir]**
@@ -67,7 +67,7 @@ semanas** si los grados avanzan en paralelo. Fechas: **[por definir]**.
    - **tiempo**: desde que el equipo recibe el instrumento hasta que logra la tarea (la tarea y cuándo termina están en
      la hoja; por ejemplo, microscopio: la muestra enfocada a 40×);
    - **errores**: de 6 a 7 errores por instrumento, tomados de los que el propio instrumento cuenta (por ejemplo,
-     balanza: los que ya cuenta su sección en `piloto.json`); una raya cada vez que pasa;
+     mechero: abrir el gas antes del cerillo, calentar con la flama amarilla, tocar el tubo caliente); una raya cada vez que pasa;
    - **equipo dañado**: qué se rompió o quedó mal, por equipo y en total.
 3. **Lo que registra Amoxtli** (solo grupo A, sección 3): el resumen del instrumento (pasos de Guíame, errores,
    preguntas bien, reto logrado y su tiempo), copiado a mano por el maestro.
@@ -111,5 +111,5 @@ dañado son la medida principal.
 | `plantilla/biblioteca/piloto/registro.html?i=<id>` | hoja de registro del maestro por grupo (2 hojas carta) |
 | `plantilla/biblioteca/piloto/piloto.json` | preguntas, clave, origen de cada dato, tarea y errores de la práctica |
 
-`<id>`: `microscopio`, `microscopio-estereoscopico`, `balanza`; faltan `mechero` y `separacion-de-mezclas` (hoy `piloto.json` trae también
-`termometro` y `probeta`, que ya no son del piloto).
+`<id>`: `microscopio`, `microscopio-estereoscopico`, `balanza`, `mechero`, `separacion-de-mezclas`. Cada uno enlaza también su
+ficha de clase de 25 min (`plantilla/biblioteca/maestros/clase.html?pieza=<id>`: duración, uso en clase y procesos de la SEP).
