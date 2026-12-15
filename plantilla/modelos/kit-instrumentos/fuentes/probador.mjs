@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { mkdirSync, mkdtempSync, readFile, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
+import { abrirChrome } from "./chrome-temporal.mjs";
 export async function arrancar({ raiz, puerto = 8011, salida, gpu = false }) {
   mkdirSync(salida, { recursive: true });
   const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4" };
@@ -11,8 +12,8 @@ export async function arrancar({ raiz, puerto = 8011, salida, gpu = false }) {
     const f = join(raiz, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
     readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
   }).listen(puerto);
-  const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${puerto + 1336}`,
-    `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", ...(gpu ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]), "--autoplay-policy=no-user-gesture-required", "about:blank"], { stdio: "ignore" });
+  const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${puerto + 1336}`,
+    "--hide-scrollbars", ...(gpu ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]), "--autoplay-policy=no-user-gesture-required", "about:blank"]);
   const w = (ms) => new Promise((r) => setTimeout(r, ms));
   let ws;
   for (let i = 0; i < 40 && !ws; i++) {

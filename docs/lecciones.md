@@ -94,3 +94,15 @@ Si una regla estorba, no se salta: se anota la duda en el archivo de carril y Ga
     - el lanzador `plantilla/modelos/kit-instrumentos/fuentes/turno.mjs` lo hace solo: espera el semáforo, lo toma,
       corre el comando y lo vacía al terminar (`--medida` escribe «A · medición pendiente» y cede si aparece otra
       suite; `CARRIL=B` o `C` para los otros carriles).
+
+14. **Gestos como en la vida real** (regla de Gato, 14 dic, los tres carriles). Antes de diseñar o corregir cualquier
+    interacción se describe cómo lo hace una persona real con sus manos: qué mano y qué dedos, en qué dirección, a qué
+    velocidad, con cuánta fuerza, qué mira mientras lo hace y qué pasa si lo hace mal. Ese gesto se copia al 100 %.
+    - Las correcciones de errores también son gestos reales: nada se deshace con un toque.
+    - Los gestos no dependen del ángulo de cámara: el mismo movimiento de la mano hace lo mismo desde cualquier vista.
+
+15. **Chrome de las suites, solo con `abrirChrome`** (encargo de Gato, 15 dic, los tres carriles). Cada perfil de
+    Chrome en `%TEMP%\cdp-*` pesa unos 200 MB; las suites que no lo borraban juntaron 110 GB y llenaron el disco.
+    Toda suite o medición abre Chrome con `abrirChrome` de `kit-instrumentos/fuentes/chrome-temporal.mjs`, nunca con
+    `spawn(chrome.exe)` y su propio `--user-data-dir`. El ayudante borra el perfil siempre (fin normal, falla, Ctrl+C
+    o taskkill), borra los `cdp-*` de más de 2 h y no corre con menos de 20 GB libres. `probar-perfiles.mjs` lo vigila.
