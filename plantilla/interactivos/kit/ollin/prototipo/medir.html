@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ollin · prototipo de rendimiento</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 16px; color: #222; background: #fff; }
+  button { font: inherit; padding: 12px 20px; }
+  table { border-collapse: collapse; margin: 12px 0; } td, th { border: 1px solid #bbb; padding: 4px 8px; text-align: left; }
+  .no { color: #b00020; font-weight: bold; } .si { color: #1b6e20; font-weight: bold; }
+  pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; background: #f4f4f4; padding: 8px; }
+</style>
+</head>
+<body>
+<h1>Ollin · prototipo de rendimiento</h1>
+<p>Página de medición (no es una pieza). Toca «Medir», espera a que termine sin cambiar de aplicación y copia el resultado.</p>
+<button id="medir">Medir</button> <button id="copiar" hidden>Copiar resultado</button>
+<p id="estado"></p>
+<div id="tabla"></div>
+<pre id="salida"></pre>
+<script type="module">
+import { todo } from "./pruebas.js";
+import { veredicto } from "./criterio.js";
+const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
+async function medir() {
+  $("medir").disabled = true; $("estado").textContent = "Midiendo… (puede tardar uno o dos minutos)";
+  await new Promise((r) => setTimeout(r, 100));
+  let r;
+  try { r = todo(() => performance.now(), { rapido: q.has("rapido") }); r.motor = navigator.userAgent; r.reloj_aislado = self.crossOriginIsolated === true; r.veredicto = veredicto(r); }
+  catch (e) { r = { error: String(e && e.stack || e) }; }
+  $("estado").textContent = r.error ? "Falló la medición" : "Listo";
+  if (r.veredicto) $("tabla").innerHTML = "<table><tr><th>Medida</th><th>Valor</th><th>Criterio</th><th></th></tr>" +
+    r.veredicto.filas.map((f) => `<tr><td>${f.medida}</td><td>${f.valor}</td><td>${f.criterio}</td><td class="${f.pasa === false ? "no" : "si"}">${f.pasa === null ? "" : f.pasa ? "pasa" : "NO PASA"}</td></tr>`).join("") + "</table>";
+  const txt = JSON.stringify(r, null, 1); $("salida").textContent = txt; $("copiar").hidden = false;
+  $("copiar").onclick = () => navigator.clipboard && navigator.clipboard.writeText(txt);
+  if (q.has("informe")) fetch("/resultado?nombre=" + encodeURIComponent(q.get("informe")), { method: "POST", body: txt }).catch(() => {});
+  $("medir").disabled = false;
+}
+$("medir").onclick = medir;
+if (q.has("auto")) medir();
+</script>
+</body>
+</html>
