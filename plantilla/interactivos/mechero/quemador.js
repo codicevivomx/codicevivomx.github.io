@@ -46,7 +46,9 @@ function texturaSuave(color = "255,255,255") {          // mancha redonda suave 
 }
 export { texturaSuave };
 
-export function crearQuemador({ partes, escena, camara, lienzo, contenedor, aviso = () => {}, cambio = () => {}, activo = () => true }) {
+// rodear(agarre) (opcional, 16 dic): lo que hay que mover la mano que lleva el cerillo para que no pase por encima de la flama
+// (null si no hace falta). El mechero lo da; el termómetro y la separación no.
+export function crearQuemador({ partes, escena, camara, lienzo, contenedor, aviso = () => {}, cambio = () => {}, activo = () => true, rodear = null }) {
   const Q = { ...INICIAL };
   const marcas = {};                                    // bandera → segundos que le quedan
   const P = partes;
@@ -201,7 +203,12 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
       // el cerillo sigue al dedo en un plano de frente a la cámara, a la profundidad de la boca del tubo
       const b = puntoBoca().clone();
       rayo(ev); camara.getWorldDirection(vT); plano.setFromNormalAndCoplanarPoint(vT, b);
-      if (rc.ray.intersectPlane(plano, golpe)) { ponerCerillo(golpe, qMano); Q.cerillo = "encendido_lejos"; g.movio = true; cambio(); }
+      if (rc.ray.intersectPlane(plano, golpe)) {
+        // la mano toma el cerillo por la cola (1 cm más allá): si el dedo lo lleva por encima de la flama, mano y cerillo la rodean
+        const d = rodear?.(golpe.clone().sub(cabeza.clone().multiplyScalar(1.45).applyQuaternion(qMano)));
+        if (d) golpe.add(d);
+        ponerCerillo(golpe, qMano); Q.cerillo = "encendido_lejos"; g.movio = true; cambio();
+      }
     }
   }
   function soltar() {

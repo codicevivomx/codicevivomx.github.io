@@ -20,6 +20,9 @@
 //   MANO.colocar(punto, quaternion)        // el punto de agarre de la pose queda en `punto` (mundo)
 //   MANO.intensidad(0…1) · MANO.destello() (al lograrlo) · MANO.parpadeo() (algo se encontró)
 //   MANO.orientar(camara, giro) → quaternion: llega de abajo a la derecha de la pantalla; giro (rad) la rota de frente
+//   MANO.orientarDesde(camara, desde, giro) → quaternion: la muñeca hacia `desde` (mundo, del agarre a la muñeca) y el dorso
+//                                          hacia quien mira; así la mano llega de un costado, nunca por encima de la flama (16 dic)
+//   MANO.peligro(ms) · la mano se pone roja `ms` (algo peligroso; el porqué lo dice el aviso de la página)
 //   MANO.dedo(clientX, clientY | null)     // nunca tapa el punto donde está el dedo: ahí se vuelve transparente
 //   MANO.soltar()                          // se deshace en partículas
 //   MANO.demo({ pose, ms, cuadro(k) })     // la mano hace sola la acción una vez (Guíame); cuadro(k) la coloca, k 0…1
@@ -118,7 +121,7 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
     blending: THREE.AdditiveBlending, side: THREE.BackSide, defines: { HALO: "" } });
   const raiz = new THREE.Group(); raiz.name = "mano_holograma"; raiz.visible = false; raiz.scale.set(lado === "izq" ? -escala : escala, escala, escala);   // izquierda: en espejo (three voltea las caras solo)
   const M = { lista: false, visible: false, encendida: leerEncendida(), poseActual: null, cargar, mostrar, pose, colocar, intensidad,
-    destello, parpadeo, dedo, soltar, demo, cortarDemo, paso, encender, agarre, orientar, raiz, enDemo: () => !!dem, estilo: leerEstilo(), ponerEstilo,
+    destello, parpadeo, dedo, soltar, demo, cortarDemo, paso, encender, agarre, orientar, orientarDesde, peligro, raiz, enDemo: () => !!dem, estilo: leerEstilo(), ponerEstilo,
     puntoAgarre: () => (M.lista ? agarre().clone().multiply(raiz.scale).applyQuaternion(raiz.quaternion).add(raiz.position) : null),
     // para pruebas: lo que se ve de la mano; puntos(n): vértices de la piel en el mundo, en la pose actual (uno de cada n)
     puntos: (n = 25) => { if (!malla) return []; malla.updateMatrixWorld(true); const p = malla.geometry.attributes.position, l = [];
@@ -126,7 +129,8 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
     estado: () => ({ lista: M.lista, visible: M.visible, encendida: M.encendida, pose: M.poseActual, peso: +(metas[M.poseActual] || 0).toFixed(2), fase, demo: !!dem, int: +U.uInt.value.toFixed(2),
       meta: metaInt, destello: +U.uDestello.value.toFixed(2), destellos, parpadeo: U.uParpadeo.value, chispas: chispas.visible, dedo: U.uDedo.value.toArray(), hueco: U.uHueco.value,
       pos: raiz.position.toArray(), estilo: M.estilo, lado, uVida: +U.uVida.value.toFixed(2), chispasN: nChispas,
-      largo: M.lista ? +largo().toFixed(3) : 0 }) };
+      largo: M.lista ? +largo().toFixed(3) : 0, peligro: tPeligro > 0, color: "#" + U.uAzul.value.getHexString() }) };
+  let tPeligro = 0;
   let malla = null, nodo = null, halo = null, esq = null, cargando = null, quiere = null, fase = "oculta", tFase = 0, metaInt = 0.5, tParpadeo = 0, dem = null, tDest = -1, pegar = true, nChispas = 0;
   const metaP = new THREE.Vector3(), metaQ = new THREE.Quaternion();
   // largo de la mano en el mundo (muñeca a la punta del medio): 19 cm en una mano adulta
@@ -223,6 +227,16 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
     const x = y.clone().cross(eZ);
     return qO.setFromRotationMatrix(mO.makeBasis(x, y, eZ));
   }
+  function orientarDesde(camara, desde, giro = 0) {
+    camara.updateMatrixWorld(); mO.extractRotation(camara.matrixWorld); mO.extractBasis(eX, eY, eZ);
+    const y = desde.clone().normalize().negate();                        // los dedos: de la muñeca hacia el agarre
+    const z = eZ.clone().addScaledVector(y, -eZ.dot(y));                 // el dorso, lo más hacia quien mira
+    if (z.lengthSq() < 1e-6) z.set(0, 1, 0).addScaledVector(y, -y.y);
+    z.normalize(); if (giro) z.applyAxisAngle(y, giro);
+    return qO.setFromRotationMatrix(mO.makeBasis(y.clone().cross(z), y, z));
+  }
+  const ROJO = new THREE.Color("#ff3b30"), ROJO_CLARO = new THREE.Color("#ffd2cc");
+  function peligro(ms = 1500) { tPeligro = ms / 1000; U.uAzul.value.copy(ROJO); U.uClaro.value.copy(ROJO_CLARO); }
   function intensidad(v) { metaInt = Math.min(1, Math.max(0, v)); }
   let destellos = 0;
   function destello() { tDest = 0; destellos++; }   // un pulso lento (0.9 s), no un flash
@@ -267,6 +281,7 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
   }
   function paso(dt) {
     let sucio = false;
+    if (tPeligro > 0 && (tPeligro -= dt) <= 0) { sucio = true; const e = ESTILOS[M.estilo]; U.uAzul.value.set(e.azul); U.uClaro.value.set(e.claro); }
     if (vidaP > 0) {
       vidaP -= dt;
       for (let i = 0; i < N * 3; i += 3) { posP[i] += velP[i] * dt; posP[i + 1] += velP[i + 1] * dt; posP[i + 2] += velP[i + 2] * dt; velP[i + 1] += 0.02 * dt; }
