@@ -1592,6 +1592,85 @@ ve, pero no tapa la caja ni la lija: en la vista «Raspar» ocupa a lo más un t
 - **Pendiente:** el cerillo de la **separación** todavía usa el raspado viejo (`crearRaspar`: un jalón rápido sobre la
   caja). Hay que pasarle el de la Parte 1 (tomar el cerillo y pasar la cabeza por la lija).
 
+## Encargo (16 dic) · Manos con técnica segura y dos prácticas nuevas del mechero (prueba de la estructura)
+(`docs/arquitectura.md` no está en main: se leyó de `demo/microscopio`.)
+
+### Parte 0 · Diseño antes de programar
+Las dos prácticas viven en la página del mechero (`interactivos/mechero/`), en un módulo nuevo `practicas.js`; se eligen
+en la barra («Práctica»). Empiezan con el mechero ya encendido y preparado (encender ya es la práctica 1 y su Guíame);
+así cada Guíame pide solo lo nuevo. Datos con fuente al final de esta sección; lo que no se leyó dice «verificar».
+
+**Práctica 2 · Combustión completa e incompleta**
+- **Pregunta que solo se responde haciéndola:** ¿por qué la flama amarilla ensucia lo que toca y la azul no? Al poner la
+  misma cápsula fría en las dos flamas, el hollín (carbono) solo aparece con la amarilla: al gas le faltó oxígeno.
+- **SEP:** qui-10 «Las reacciones químicas…» (Química 3.°, p. 71), proceso 1 (reconoce reacciones por sus manifestaciones:
+  color de flama y hollín) y proceso 3 (energía: la combustión completa desprende más calor). Apoyo de nivel prepa
+  (`niveles.prepa`: combustión completa e incompleta).
+- **Guíame (un paso, una acción):** 1 Lleva las pinzas al borde de la cápsula (se cierran sobre él) · 2 Pon la cápsula en
+  la flama azul y cuenta hasta cinco · 3 Déjala en el azulejo y mírala · 4 Cierra el collarín: flama amarilla · 5 Toma otra
+  vez la cápsula con las pinzas · 6 Ponla en la flama amarilla unos segundos · 7 Déjala en el azulejo y mírala · 8 ¿Por qué
+  la amarilla dejó hollín? (respuesta en la tarjeta) · 9 Espera a que la cápsula se enfríe · 10 Limpia el hollín: frota el
+  papel sobre la cápsula · 11 Apaga: cierra la llave.
+- **La persona real:**
+  - *Tomar la cápsula con pinzas:* mano derecha, las pinzas de crisol tomadas por los mangos como tijeras (pulgar en un
+    brazo, índice y medio en el otro), llega **por un costado** al borde de la cápsula, abre un poco y cierra las puntas
+    estriadas sobre el borde. Mira las puntas. Si toma la cápsula con los dedos cuando está caliente: se quema.
+  - *Ponerla en la flama:* la levanta despacio con las pinzas horizontales y el brazo de lado; la cápsula entra por
+    arriba de la flama, el brazo y la mano quedan fuera de la columna de aire caliente, nunca encima. La sostiene quieta
+    unos segundos (5–10 s) mirando el fondo. Si suelta las pinzas sobre la flama: la cápsula cae sobre el mechero.
+  - *Dejarla en el azulejo:* la baja con las pinzas sobre el azulejo blanco (no sobre la mesa ni el papel) y abre.
+  - *Limpiar:* espera a que se enfríe (porcelana caliente quema aunque no se vea roja); toma la cápsula fría con la
+    izquierda y frota el hollín con un papel doblado, de ida y vuelta, con presión (3–6 pasadas), mirando el fondo.
+    Si frota caliente: se quema. Un toque no limpia.
+- **Errores y lo que se ve:** soltar sobre la flama → la cápsula cae, se despostilla y suena; frotar caliente → la mano
+  roja y el aviso de quemadura; tomar la cápsula caliente con los dedos → lo mismo; mano o pinzas por encima de la flama →
+  la mano rodea, se pone roja y el aviso dice por qué.
+- **Objetos nuevos:** pinzas para crisol (ya existen: Eisco CH0729B, `modelos/pinzas/`), cápsula de porcelana (ya existe:
+  Eisco CH0071C, `modelos/capsula/`), azulejo blanco (el de la separación) y una toalla de papel interdoblada (código,
+  como el alambre; verificar medidas).
+- **Datos:** hollín = carbono de la combustión incompleta (fuente al final); tiempo para que se vea: **verificar** (aquí
+  crece hasta negro en ≈ 6 s de flama amarilla, ilustrativo); temperatura a la que se puede tocar: 45 °C (el mismo
+  límite que la separación, verificar); enfriado de la porcelana: curva ilustrativa (verificar).
+
+**Práctica 3 · Calentar un tubo de ensayo**
+- **Pregunta:** ¿por qué el agua brinca fuera del tubo si calientas solo el fondo y sin mover, y cómo se evita? Solo se
+  ve calentando: quieto, el fondo se sobrecalienta y forma una burbuja grande que avienta el líquido; moviéndolo, el calor
+  se reparte y hierve tranquilo.
+- **SEP:** qui-10, proceso 3 (el agua absorbe la energía de la combustión y cambia de estado; manejo seguro del calor).
+- **Guíame:** 1 Toma el tubo con la pinza de madera: llévala al tubo, cerca de la boca · 2 Sácalo de la gradilla: súbelo ·
+  3 Inclínalo: lleva el fondo hacia la flama hasta unos 45°, con la boca hacia la pared · 4 Lleva el fondo del tubo a la
+  flama · 5 Muévelo de lado a lado en la flama hasta que hierva · 6 Regrésalo a la gradilla · 7 Apaga: cierra la llave.
+- **La persona real:**
+  - *Tomar con la pinza:* mano derecha aprieta los mangos de la pinza de madera (se abre la boca), la pone en el tubo a
+    unos 2–3 cm de la boca y suelta: el resorte la cierra. La pinza queda de lado, el mango apuntando hacia uno.
+  - *Inclinar:* con la muñeca, el tubo queda a unos 45°; la boca apunta a la pared o a donde no hay nadie, **nunca a sí
+    mismo ni a un compañero**. Mira la boca y el líquido.
+  - *Calentar:* el fondo (la parte con líquido) entra a la flama azul, por arriba del cono; la mano queda lejos y de lado
+    (la pinza mide ≈ 18 cm, verificar). Mueve el tubo de lado a lado sin parar (y agita un poco). Nunca lo deja quieto con
+    la flama en un solo punto.
+  - *Si lo hace mal:* quieto en el fondo → a los pocos segundos de estar caliente, el agua **brinca** y salpica por la
+    boca (error y peligro: la mano roja); con la boca hacia la cámara (una persona) → aviso de peligro y mano roja; casi
+    vertical → el aviso pide inclinarlo.
+- **Errores:** `tubo_quieto` (salpica), `boca_hacia_alguien`, `tubo_sin_inclinar` (aviso), `mano_sobre_flama` (Parte 1).
+- **Objetos nuevos (modelo Blender nuevo `modelos/tubo-ensayo/`):** tubo de ensayo de borosilicato con borde (verificar
+  modelo y medidas), pinza de madera para tubo con resorte de alambre (verificar modelo y medidas), gradilla de madera
+  (verificar). Fotos de referencia: abajo, cuando se leyeron.
+- **Datos:** ángulo ≈ 45°, boca lejos de personas, mover de lado a lado, llenar a lo más 1/3: fuente al final. El agua
+  del tubo: 1/3 de su capacidad. Ritmo de calentamiento y momento del brinco: ilustrativos (verificar).
+
+**Parte 1 · Manos con técnica segura (el mechero)**
+- *El alambre:* la mano derecha toma **la nuez de la pinza del soporte** (en la varilla, a 12 cm de la flama) con
+  pulgar e índice, **de lado**, y la baja despacio por la varilla; nunca toma el alambre ni la pinza encima de la flama.
+  Tocar el alambre encima de la flama → la mano roja y el aviso «se mueve desde la pinza del soporte».
+- *El cerillo:* se acerca a la boca **desde un costado**, horizontal, con la mano fuera de la columna de la flama; la
+  muñeca queda abajo y afuera.
+- *Ningún agarre por encima de la flama:* la mano se orienta desde un lado (la muñeca hacia afuera de la flama, del lado
+  del alumno). Si el dedo del alumno pasa por encima de la flama encendida, la mano y lo que lleva **rodean** la columna
+  caliente (se quedan en su orilla), la mano se pone **roja** y el aviso dice por qué («arriba de la flama sube aire a
+  cientos de grados»). Columna caliente: radio 3.5 cm y hasta 20 cm sobre la boca (verificar).
+- *Mano roja:* cualquier peligro (quemadura, salpicadura, boca hacia alguien, mano sobre la flama) la pinta de rojo
+  1.5 s con el aviso que explica por qué.
+
 ## Pedidos
 - **C → A · un giro no se da por zona (`kit/toques.js`):** la zona mínima de 40 px (20 px alrededor de una pieza chica) le
   da el dedo a una perilla o collarín que el dedo no tocó. Para arrastres está bien; para un **giro** es peligroso: el dedo
