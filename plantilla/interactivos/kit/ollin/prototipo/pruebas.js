@@ -2,10 +2,10 @@
 import { crearMundo, EV_FALLA } from "./nucleo.js";
 import { crearTermico, MOTIVOS, LIBRO_E, LIBRO_M, T_REF, C_AGUA, LV_AGUA, AC_FLAMA, AC_VERTER, AC_ROMPER, AC_LANZAR, EV_HIERVE, EV_SE_SECA } from "./termico.js";
 import { mesaSeparacion, bitacoraSeparacion, mesaLibre, bitacoraLibre } from "./mesas.js";
-import { expPropia, huellaF64 } from "./mates.js";
+import { expPropia, expEn, expNativaEn, huellaF64 } from "./mates.js";
 
 export function mundo(mesa, bitacora, op = {}) {
-  const mod = crearTermico(mesa, op.exp || expPropia);
+  const mod = crearTermico(mesa, op.exp || expEn);
   const entidades = [...mesa.cuerpos.map((c) => ({ id: c.id })), { id: "ambiente", deposito: true }, { id: "flama", deposito: true }, { id: "cuarentena", deposito: true }];
   const M = crearMundo({ entidades, libros: [{ id: "energia_J" }, { id: "masa_agua_kg", noNegativo: true }], motivos: MOTIVOS, modulo: mod, ...op });
   if (bitacora) M.programar(bitacora);
@@ -137,7 +137,7 @@ export function todo(ahora, { rapido = false } = {}) {
   r.pruebas.cuentas = cuentasAMano();
   r.pruebas.conservacion = conservacion();
   r.pruebas.determinismo = determinismo();
-  r.pruebas.determinismo_con_Math_exp = determinismo(Math.exp).huella;
+  r.pruebas.determinismo_con_Math_exp = determinismo(expNativaEn).huella;
   r.pruebas.cuarentena = cuarentena();
   r.pruebas.exponencial = exponencial();
   r.costo.a = costo(ahora, { mesa: "a" });

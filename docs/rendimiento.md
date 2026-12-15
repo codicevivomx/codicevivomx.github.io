@@ -287,3 +287,24 @@ Medido el 9 dic 2026 a las 23:25 · CPU ×6 · GPU por software · 390 × 844 @3
 | clasifica | C | ligera | 3.9 s | 174 | 0 | — | — | — | — | ok |
 | clasifica | C | media | 4.3 s | 221 | 0 | — | — | — | — | ok |
 | clasifica | C | alta | 4.1 s | 263 | 0 | — | — | — | — | ok |
+
+## Ollin · prototipo de rendimiento del motor (15 dic, PC con el semáforo tomado)
+
+No es una pieza: es el prototipo de `plantilla/interactivos/kit/ollin/prototipo/` (núcleo + térmico de la versión 3 de
+`docs/motor.md`). Criterio escrito antes de medir (`prototipo/LEEME.md`). Lectura completa en `docs/motor.md` §11.3.
+PC: Ryzen 7 5700X. node 24.22, Chrome 159 sin ventana, Firefox 148. **Sin cel real y sin Safari.**
+
+µs por paso del mundo (mediana · percentil 95 · peor bloque de 500 pasos):
+
+| Medida | Mesa | node | Chrome | Chrome, CPU ×6 | Firefox (reloj de 1 ms) | Tope (con ×6) | |
+|---|---|---|---|---|---|---|---|
+| 1 | (a) separación: 12 cuerpos, 20 contactos | 2.19 · 2.72 · 3.09 | 2.20 · 2.60 · 3.80 | 20.0 · 22.0 · 25.0 | 4 · 6 · 8 | p95 ≤ 20 | **no pasa** |
+| 1 | (b) libre: 50 cuerpos, 100 contactos | 29.3 · 34.1 · 45.0 | 26.5 · 29.0 · 42.5 | 230 · 239 · 272 | 40 · 55 · 80 | p95 ≤ 100 | **no pasa** |
+| 2 | (a), tras quitar reservas de memoria | 2.20 · 2.86 · 4.45 | 2.20 · 3.00 · 4.60 | 19.2 · 21.0 · 21.6 | 2 · 4 · 6 | p95 ≤ 20 | **no pasa, por 5 %** |
+| 2 | (b) | 29.5 · 34.0 · 34.8 | 26.5 · 32.5 · 45.0 | 222 · 234 · 277 | 40 · 50 · 65 | p95 ≤ 100 | **no pasa** |
+
+- Conservación en 100 000 pasos: energía y masa, error 0 con suma compensada; 6.3 × 10⁻¹⁴ y 1.5 × 10⁻¹⁴ sin ella.
+- Determinismo: huella `28b32edbe1c94950` en node, Chrome, Chrome ×6 y Firefox; igual con 1 y con 200 pasos por cuadro.
+- `Math.exp` no da lo mismo en Chrome 159 que en Firefox 148 y node 24 (19 367 de 200 001 puntos distintos).
+- Ningún paso de más de 1 ms en node (peor: 0.23 ms en la medida 1, 0.04 en la 2). Doble búfer: 2 % del paso. Suma compensada: de 3 a 11 % con ×6.
+- Propuesta: fijar el tope con un cel real (falta medirlo con `medir.html`); islas para la mesa grande.

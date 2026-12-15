@@ -18,10 +18,11 @@ export const MOTIVOS = ["cuarentena", "contacto", "al aire", "radiación", "flam
 export const EV_HIERVE = 1, EV_DEJA_DE_HERVIR = 2, EV_SE_SECA = 3;
 export const AC_FLAMA = 0, AC_CONTACTO = 1, AC_VERTER = 2, AC_ROMPER = 3, AC_LANZAR = 4;
 
-export function crearTermico(mesa, exp) {
+export function crearTermico(mesa, expEn) {
   const cuerpos = mesa.cuerpos, n = cuerpos.length, nK = mesa.contactos.length;
   const Ta = mesa.ambiente.temperatura_K;
-  const pv = (T) => exp(LN10 * (ANT_A - ANT_B / (T + ANT_C)));
+  const tmp = new Float64Array(1);
+  const pv = (T) => { tmp[0] = LN10 * (ANT_A - ANT_B / (T + ANT_C)); expEn(tmp, 0); return tmp[0]; };      // solo al armar
   let Teb = 0; { let a = 250, b = 400; for (let i = 0; i < 60; i++) { const m = 0.5 * (a + b); if (pv(m) < mesa.ambiente.presion_bar) a = m; else b = m; } Teb = 0.5 * (a + b); }
   const pvAire = mesa.ambiente.humedad * pv(Ta), dTeb = Teb - T_REF;
   // parámetros de la mesa (no cambian en la práctica)
@@ -71,7 +72,7 @@ export function crearTermico(mesa, exp) {
     T: (e, i) => e[oT + i], potencia: (e, i) => e[oP + i], hierve: (e, i) => e[oEv + i] === 1,
 
     paso(ctx, e, dt) {
-      const mover = ctx.mover, idt = 1 / dt;
+      const cq = ctx.colaCu, qq = ctx.colaQ, idt = 1 / dt; let nq = 0;
       // 1. capacidad y temperatura de cada nodo, derivadas de su entalpía y su composición
       for (let i = 0; i < n; i++) {
         act[i] = 0; md[i] = 0; Gr[i] = 0;
@@ -84,7 +85,7 @@ export function crearTermico(mesa, exp) {
         T[i] = t; act[i] = 1;
         Gr[i] = SIGMA * eA[i] * (t * t + Ta * Ta) * (t + Ta);     // radiación siempre encendida, linealizada (E5)
         if (liq[i] && m > 0) {
-          if (!e[oHirv + i] && kA[i] > 0) { const d = kA[i] * (pv(t) - pvAire); if (d > 0) md[i] = d; }   // evaporación sin hervir
+          if (!e[oHirv + i] && kA[i] > 0) { tmp[0] = LN10 * (ANT_A - ANT_B / (t + ANT_C)); expEn(tmp, 0); const d = kA[i] * (tmp[0] - pvAire); if (d > 0) md[i] = d; }   // evaporación sin hervir
         } else e[oHirv + i] = 0;
       }
       // 2. red completa, Euler implícito. Los nodos que hierven van fijos en T_eb; si otro llega a T_eb, se fija y se repite
@@ -117,39 +118,41 @@ export function crearTermico(mesa, exp) {
       for (let k = 0; k < nK; k++) {
         const g = e[oG + k]; if (g === 0) continue;
         const p = kDe[k], q = kA_[k]; if (!act[p] || !act[q]) continue;
-        mover(cuK[k], g * (x[p] - x[q]) * dt);
+        cq[nq] = cuK[k]; qq[nq++] = g * (x[p] - x[q]) * dt;
       }
       for (let i = 0; i < n; i++) {
         if (!act[i]) continue;
         const d = x[i] - Ta;
-        mover(cuAire[i], Ga[i] * d * dt); mover(cuRad[i], Gr[i] * d * dt);
-        const p = e[oP + i]; if (p !== 0) mover(cuFlama[i], p * dt);
+        cq[nq] = cuAire[i]; qq[nq++] = Ga[i] * d * dt; cq[nq] = cuRad[i]; qq[nq++] = Gr[i] * d * dt;
+        const p = e[oP + i]; if (p !== 0) { cq[nq] = cuFlama[i]; qq[nq++] = p * dt; }
       }
-      // 4. vapor: lo que sobra de entalpía en el que hierve, o la evaporación de superficie
+      ctx.nCola[0] = nq; ctx.asentar(); nq = 0;
+      // 4. vapor: lo que sobra de entalpía en el que hierve, o la evaporación de superficie. m y h llevan aquí la misma
+      // cuenta que harán las casillas al asentar (misma resta, mismos bits)
       for (let i = 0; i < n; i++) {
-        if (act[i] && liq[i]) {
-          let m = e[casM + i];
-          if (m > 0) {
-            let dm = 0, hv = 0;
-            if (e[oHirv + i]) {
-              const exceso = e[casE + i] - C[i] * dTeb;
-              if (exceso > 0) { dm = exceso / LV_AGUA; hv = cl[i] * dTeb + LV_AGUA; } else e[oHirv + i] = 0;
-            } else if (md[i] > 0) { dm = md[i] * dt; hv = cl[i] * (T[i] - T_REF) + LV_AGUA; }
-            if (dm > 0) { if (dm > m) dm = m; dm = mover(cuVapM[i], dm); mover(cuVapE[i], dm * hv); m = e[casM + i]; }
-            if (m < M_MIN) {                                      // casi seco: el residuo sale con su asiento (R10)
-              if (m > 0) { const tl = T_REF + e[casE + i] / (Cf[i] + m * cl[i]); mover(cuResM[i], m); mover(cuResE[i], m * cl[i] * (tl - T_REF)); }
-              if (Cf[i] === 0) mover(cuSeco[i], e[casE + i]);     // sin sólidos: lo que quede de entalpía pasa al recipiente
-              e[oHirv + i] = 0; ctx.emitir(EV_SE_SECA, i, true);
-            }
+        if (!(act[i] && liq[i])) continue;
+        let m = e[casM + i], h = e[casE + i];
+        if (m > 0) {
+          let dm = 0, hv = 0;
+          if (e[oHirv + i]) {
+            const exceso = h - C[i] * dTeb;
+            if (exceso > 0) { dm = exceso / LV_AGUA; hv = cl[i] * dTeb + LV_AGUA; } else e[oHirv + i] = 0;
+          } else if (md[i] > 0) { dm = md[i] * dt; hv = cl[i] * (T[i] - T_REF) + LV_AGUA; }
+          if (dm > 0) { if (dm > m) dm = m; const qe = dm * hv; cq[nq] = cuVapM[i]; qq[nq++] = dm; cq[nq] = cuVapE[i]; qq[nq++] = qe; m = m - dm; h = h - qe; }
+          if (m < M_MIN) {                                      // casi seco: el residuo sale con su asiento (R10)
+            if (m > 0) { const tl = T_REF + h / (Cf[i] + m * cl[i]), qe = m * cl[i] * (tl - T_REF); cq[nq] = cuResM[i]; qq[nq++] = m; cq[nq] = cuResE[i]; qq[nq++] = qe; h = h - qe; }
+            if (Cf[i] === 0) { cq[nq] = cuSeco[i]; qq[nq++] = h; }  // sin sólidos: lo que quede de entalpía pasa al recipiente
+            e[oHirv + i] = 0; ctx.emitir(EV_SE_SECA, i, true);
           }
-          // eventos de umbral con histéresis: 4 pasos seguidos para «hierve», 20 para «deja de hervir» (R4)
-          const r = e[oRacha + i];
-          if (e[oHirv + i]) { const q = r > 0 ? r + 1 : 1; e[oRacha + i] = q; if (!e[oEv + i] && q >= 4) { e[oEv + i] = 1; ctx.emitir(EV_HIERVE, i, true); } }
-          else { const q = r < 0 ? r - 1 : -1; e[oRacha + i] = q; if (e[oEv + i] && q <= -20) { e[oEv + i] = 0; ctx.emitir(EV_DEJA_DE_HERVIR, i, false); } }
         }
-        // 5. la temperatura que se lee es siempre la derivada de la entalpía confirmada
-        if (act[i]) { const c = Cf[i] + (liq[i] ? e[casM + i] * cl[i] : 0); e[oT + i] = c > 0 ? T_REF + e[casE + i] / c : e[oT + cont[i]]; }
+        // eventos de umbral con histéresis: 4 pasos seguidos para «hierve», 20 para «deja de hervir» (R4)
+        const r = e[oRacha + i];
+        if (e[oHirv + i]) { const q = r > 0 ? r + 1 : 1; e[oRacha + i] = q; if (!e[oEv + i] && q >= 4) { e[oEv + i] = 1; ctx.emitir(EV_HIERVE, i, true); } }
+        else { const q = r < 0 ? r - 1 : -1; e[oRacha + i] = q; if (e[oEv + i] && q <= -20) { e[oEv + i] = 0; ctx.emitir(EV_DEJA_DE_HERVIR, i, false); } }
       }
+      if (nq) { ctx.nCola[0] = nq; ctx.asentar(); }
+      // 5. la temperatura que se lee es siempre la derivada de la entalpía confirmada
+      for (let i = 0; i < n; i++) if (act[i]) { const c = Cf[i] + (liq[i] ? e[casM + i] * cl[i] : 0); e[oT + i] = c > 0 ? T_REF + e[casE + i] / c : e[oT + cont[i]]; }
     },
     // invariantes propios: temperatura finita y dentro del rango declarado
     revisar(ctx, e, malos) {
@@ -178,7 +181,7 @@ export function crearTermico(mesa, exp) {
       (ctx, e, a, b, v) => {                                                   // AC_VERTER: v kg del contenido a al contenido b
         const m = e[casM + a]; if (!(m > 0)) return;
         const t = T_REF + e[casE + a] / (Cf[a] + m * cl[a]);
-        const dm = ctx.mover(cuVerM.get(a * n + b), v); ctx.mover(cuVerE.get(a * n + b), dm * cl[a] * (t - T_REF));
+        ctx.mover(cuVerM.get(a * n + b), v); ctx.mover(cuVerE.get(a * n + b), ctx.movido[0] * cl[a] * (t - T_REF));
       },
       (ctx, e, a, b, v) => { Cf[a] = v; },                                     // AC_ROMPER (solo pruebas): estropea un dato de la mesa
       () => { throw new Error("falla provocada en el módulo"); },             // AC_LANZAR (solo pruebas)

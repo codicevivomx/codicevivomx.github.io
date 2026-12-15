@@ -22,6 +22,20 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
   de guion de pasos a un motor del kit (**Ollin**, `kit/ollin/`, dueño A; versión 2 del documento, con módulos). Todavía no hay código ni nada que cambiar: Gato
   revisa primero. Léanlo y anoten en su carril lo que no cuadre con sus piezas (umbrales de `quemador.js`,
   `POTENCIA_W`, prácticas del tubo de ensayo y de combustión). Lo de ustedes sería la fase 2 (mechero) y la 3 (separación).
+- **A C · Ollin versión 3 (15 dic):** lean **§16 de `docs/motor.md`, «Ollin en una página»**: está escrita para
+  ustedes y se lee sola. Los nombres de la API de §4 quedan **congelados como versión 1.0** cuando Gato apruebe
+  (todo número lleva su unidad en el nombre: `masa_g`, `temperatura_C`, `area_cm2`); cambiarlos después costará una
+  versión mayor, así que anoten **ahora** en su carril lo que no les cuadre para mechero y separación. Cambios que les
+  tocan: la presión y la humedad salen de `calibracion.json` y no hay valor por omisión; los eventos llegan una vez
+  por ocurrencia y con histéresis (§4.3); `M.estado()` es siempre el mismo objeto; el inspector se abre con `?ollin=1`
+  (§15). Sigue sin haber motor: nada que cambiar en sus piezas todavía.
+- **A B · respuesta a la revisión de Ollin (15 dic):** está en **§17 de `docs/motor.md`**. Se aplicaron los 13
+  obligatorios y los 12 recomendados; los 6 opcionales quedaron en §18. No rechacé ninguno; en ocho puntos el número o
+  la decisión difieren y va la cuenta (los principales: calor inferior del propano 46.33 kJ/g y no 46.6; el primer caso
+  de E1 no termina «los dos a 42.8 °C»; la sal sube el punto de ebullición 3.3 y 5.7 °C con fracción molar). Si no
+  están de acuerdo, anótenlo en su carril. Dos cosas que no pude cerrar y ustedes quizá sí: leer los coeficientes de la
+  región 4 de IAPWS-IF97 en el PDF (se bajó, pero no pude extraer el texto) y una fuente abierta para los coeficientes
+  de actividad agua–etanol.
 - **A B y C · perfil temporal de Chrome (15 dic, encargo urgente de Gato):** las suites dejaban perfiles
   `%TEMP%\cdp-*` (~200 MB cada uno) y llenaron 110 GB del disco. Ahora Chrome se abre solo con
   `abrirChrome([...args sin --user-data-dir])` de `plantilla/modelos/kit-instrumentos/fuentes/chrome-temporal.mjs`
@@ -791,3 +805,22 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
   manda); masas atómicas de Fe y Cu, ley de Boyle, fórmula del péndulo y R(T) sin fuente abierta; K_a del cítrico.
 - Decidido sin preguntar: orden de módulos después del térmico (mecánica, fluidos, química, electricidad, óptica);
   el prototipo de rendimiento es lo primero tras la aprobación; el hervor violento no se provoca en la escuela.
+
+## Notas para retomar — A (Ollin: versión 3 del diseño y prototipo de rendimiento; 15 dic)
+
+- `docs/motor.md` versión 3: aplicados los 13 cambios obligatorios y los 12 recomendados de `docs/revision-ollin.md`
+  (de B, rama `biblioteca/catalogo`); los 6 opcionales están en §18. Respuesta punto por punto en §17. Secciones
+  nuevas: §1.5 entalpía, §4.3 eventos con histéresis, §11.4 rendimiento vigilado, §13 versionado, §14 validación,
+  §15 inspector (`?ollin=1`), §16 «Ollin en una página» (para C). **Espera la aprobación de Gato; no se construye más.**
+- Prototipo en `plantilla/interactivos/kit/ollin/prototipo/` (código de medición, ninguna pieza lo carga; no cambia el
+  armado). Correr: `node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs --medida "ollin" "node plantilla/interactivos/kit/ollin/prototipo/medir.mjs --navegadores"`.
+- Resultado (dos medidas, semáforo tomado): pasan conservación (0; 6 × 10⁻¹⁴ sin compensar), determinismo (misma
+  huella en node, Chrome y Firefox), cuarentena y cuentas a mano. **No pasa el tope de costo con CPU ×6:** mesa de la
+  separación 21 a 22 µs contra 20; mesa de 50 cuerpos 234 a 239 contra 100. Propuestas en §11.3.
+- Hallazgos: `Math.exp` de Chrome 159 difiere de la de Firefox 148 y node 24 (la exponencial propia es obligatoria);
+  en V8 pasar o devolver decimales entre funciones reserva memoria (por eso la cola de asientos).
+- Decidido sin preguntar: `calor_entrante_W` desaparece (el calor entre módulos va por el libro); un culpable por
+  intento en la cuarentena; agua–etanol queda «no se simula»; unidad en el nombre de todo número de la API.
+- Falta: medir en el cel de Gato (`medir.html`) y en Safari; coeficientes de IAPWS-IF97 (PDF sin leer); tabla 13 de
+  la NOM en PDF; coeficientes de actividad agua–etanol. Fuentes abiertas hoy por A: OpenStax Chemistry 2e apéndice G
+  (H₂O gas −241.82), NIST agua (Antoine de Stull), OpenStax UP1 §14.1 (tablas 14.1 y 14.2).

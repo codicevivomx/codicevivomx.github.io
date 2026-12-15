@@ -28,6 +28,10 @@ export function expPropia(x) {
   return k === 0 ? y : y * DOS[k + 1022];
 }
 
+// La misma, sin que ningún decimal cruce la llamada: lee a[i] y deja ahí el resultado (así no reserva memoria en el paso)
+export function expEn(a, i) { a[i] = expPropia(a[i]); }
+export function expNativaEn(a, i) { a[i] = Math.exp(a[i]); }
+
 // Huella: FNV-1a de 32 bits, dos veces con semillas distintas, sobre los bytes de un Float64Array. 16 dígitos hex.
 export function huellaBytes(u8, h1 = 0x811c9dc5, h2 = 0x01000193) {
   for (let i = 0; i < u8.length; i++) { const b = u8[i]; h1 = Math.imul(h1 ^ b, 0x01000193); h2 = Math.imul(h2 ^ b, 0x85ebca6b) + 0x9e3779b9 | 0; }

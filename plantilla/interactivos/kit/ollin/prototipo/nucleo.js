@@ -47,6 +47,7 @@ export function crearMundo(def) {
   const malos = new Uint8Array(N), culp = new Int32Array(N);
   const tot0 = new Float64Array(NL), esc0 = new Float64Array(NL);
 
+  const movido = new Float64Array(1);
   function mover(cu, q) {
     const e = W, i = uDe[cu], j = uA[cu];
     if (uRec[cu] && q > e[i]) q = e[i] > 0 ? e[i] : 0;      // nunca deja una casilla en negativo (y lo que movió se devuelve)
@@ -59,35 +60,56 @@ export function crearMundo(def) {
     const k = oAcu + cu; s = e[k]; t = s + q;
     if (compensar) e[k + NC] += (s < 0 ? -s : s) >= (q < 0 ? -q : q) ? (s - t) + q : (q - t) + s;
     e[k] = t;
-    return q;
+    movido[0] = q;            // lo que de verdad se movió. No se devuelve: una función que devuelve un decimal reserva memoria
+  }
+  // Cola de asientos. Dentro del paso ningún decimal cruza una llamada (en V8, pasar o devolver un decimal a una función
+  // que no quedó integrada reserva memoria): el módulo escribe cuenta y cantidad en estos arreglos y llama asentar().
+  const colaCu = new Int32Array(8192), colaQ = new Float64Array(8192), nCola = new Int32Array(1);
+  function asentar() {
+    const e = W, m = nCola[0];
+    for (let c = 0; c < m; c++) {
+      const cu = colaCu[c], i = uDe[cu], j = uA[cu]; let q = colaQ[c];
+      if (uRec[cu] && q > e[i]) q = e[i] > 0 ? e[i] : 0;
+      let s = e[i], x = -q, t = s + x;
+      if (compensar) e[i + oComp] += (s < 0 ? -s : s) >= (q < 0 ? -q : q) ? (s - t) + x : (x - t) + s;
+      e[i] = t;
+      s = e[j]; t = s + q;
+      if (compensar) e[j + oComp] += (s < 0 ? -s : s) >= (q < 0 ? -q : q) ? (s - t) + q : (q - t) + s;
+      e[j] = t;
+      const k = oAcu + cu; s = e[k]; t = s + q;
+      if (compensar) e[k + NC] += (s < 0 ? -s : s) >= (q < 0 ? -q : q) ? (s - t) + q : (q - t) + s;
+      e[k] = t;
+    }
+    nCola[0] = 0;
   }
   function emitir(tipo, ent, atencion) {
     if (nEvW < EVCAP) { const k = nEvW * 3; evE[k] = pasoN; evE[k + 1] = tipo; evE[k + 2] = ent; nEvW++; }
     if (atencion) frenoW = true;
   }
-  const ctx = { N, NL, nCuerpos, dtS, esDeposito, oCas, oCam, oExt, oCuar, mover, emitir, get paso() { return pasoN; } };
+  const ctx = { N, NL, nCuerpos, dtS, esDeposito, oCas, oCam, oExt, oCuar, mover, movido, colaCu, colaQ, nCola, asentar, emitir, get paso() { return pasoN; } };
 
   // --- auditoría de los libros: la suma de todas las casillas de cada libro no cambia nunca
+  const res = new Float64Array(2);          // resultados de total() y escala(): no se devuelven decimales
   function total(e, l, conComp) {
     let s = 0, c = 0;
     for (let i = 0; i < N; i++) {
       let x = e[oCas + l * N + i], t = s + x; c += (s < 0 ? -s : s) >= (x < 0 ? -x : x) ? (s - t) + x : (x - t) + s; s = t;
       if (conComp) { x = e[oComp + l * N + i]; t = s + x; c += (s < 0 ? -s : s) >= (x < 0 ? -x : x) ? (s - t) + x : (x - t) + s; s = t; }
     }
-    return s + c;
+    res[0] = s + c;
   }
   function escala(e, l) {            // lo guardado al inicio o lo que ha entrado desde los depósitos, lo que sea mayor
     let ent = 0;
     for (let cu = 0; cu < NC; cu++) if (cLibro[cu] === l && esDeposito[uDe[cu] - l * N] && e[oAcu + cu] > 0) ent += e[oAcu + cu];
-    return ent > esc0[l] ? ent : esc0[l];
+    res[1] = ent > esc0[l] ? ent : esc0[l];
   }
   function auditar(e = E, conComp = compensar) {
     const r = [];
-    for (let l = 0; l < NL; l++) { const err = total(e, l, conComp) - tot0[l], esc = escala(e, l); r.push({ libro: libros[l].id, error: err, escala: esc, relativo: Math.abs(err) / esc }); }
+    for (let l = 0; l < NL; l++) { total(e, l, conComp); escala(e, l); const err = res[0] - tot0[l], esc = res[1]; r.push({ libro: libros[l].id, error: err, escala: esc, relativo: Math.abs(err) / esc }); }
     return r;
   }
   function librosCuadran(e) {
-    for (let l = 0; l < NL; l++) { const err = total(e, l, compensar) - tot0[l]; if (!((err < 0 ? -err : err) <= 1e-9 * escala(e, l))) return false; }
+    for (let l = 0; l < NL; l++) { total(e, l, compensar); escala(e, l); const err = res[0] - tot0[l]; if (!((err < 0 ? -err : err) <= 1e-9 * res[1])) return false; }
     return true;
   }
   // --- invariantes de cada paso (los «del cel»): casillas finitas, nada negativo, y lo que revise el módulo
@@ -171,7 +193,7 @@ export function crearMundo(def) {
     // acción de la mano: se anota con el número del paso en que entra (R1)
     accion(tipo, a, b, v) { bitacora.push({ paso: pasoN, tipo, a, b, v }); },
     programar(lista) { for (const x of lista) bitacora.push(x); bitacora.sort((p, q) => p.paso - q.paso); },
-    auditar, total: (l, conComp) => total(E, l, conComp),
+    auditar,
     huella() {
       let [a, b] = huellaBytes(new Uint8Array(E.buffer, E.byteOffset, E.byteLength));
       [a, b] = huellaBytes(new Uint8Array(evE.buffer, 0, nEv * 12), a, b);
@@ -193,6 +215,6 @@ export function crearMundo(def) {
     },
   };
   modulo.iniciar(ctx, E);
-  for (let l = 0; l < NL; l++) { tot0[l] = total(E, l, false); let a = 0; for (let i = 0; i < N; i++) { const v = E[oCas + l * N + i]; a += v < 0 ? -v : v; } esc0[l] = a; }
+  for (let l = 0; l < NL; l++) { total(E, l, false); tot0[l] = res[0]; let a = 0; for (let i = 0; i < N; i++) { const v = E[oCas + l * N + i]; a += v < 0 ? -v : v; } esc0[l] = a; }
   return M;
 }

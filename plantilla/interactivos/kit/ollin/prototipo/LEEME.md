@@ -7,7 +7,7 @@
 
 | Archivo | Qué |
 |---|---|
-| `nucleo.js` | libros de conservación (casillas y acumuladores en arreglos fijos, suma compensada), paso como transacción con doble búfer, cuarentena con asiento explícito, tiempo entero, acciones con número de paso, freno dentro del paso, codificador del estado y huella |
+| `nucleo.js` | libros de conservación (casillas y acumuladores en arreglos fijos, cola de asientos, suma compensada), paso como transacción con doble búfer, cuarentena con asiento explícito, tiempo entero, acciones con número de paso, freno dentro del paso, codificador del estado y huella |
 | `termico.js` | entalpía como casilla conservada (la temperatura se deriva), Euler implícito sobre la red completa (Cholesky denso), meseta de ebullición, evaporación, radiación siempre encendida |
 | `mates.js` | exponencial propia (transcripción de `e_exp.c` de FreeBSD/fdlibm) y huella |
 | `mesas.js` | mesa (a) de la separación: 12 cuerpos, 20 contactos, 1 flama; mesa (b) laboratorio libre: 50 cuerpos, 100 contactos, 2 flamas. **Números de prueba**, no datos de ninguna pieza |
@@ -48,9 +48,46 @@ valores absolutos) o lo que ha entrado desde los depósitos (flama, estante).
 **Lo que este prototipo no mide:** un cel real (lección 4: es el dato que decide; se mide abriendo `medir.html` en el
 cel de Gato) ni Safari. CPU ×6 en una PC no es un cel barato (R16).
 
-## Resultados
+## Resultados (15 dic)
 
-Pendientes: se escriben después de medir, en el commit siguiente.
+PC de Gato (Ryzen 7 5700X), con el semáforo tomado. node 24.22 (V8 13.6), Chrome 159 sin ventana y Firefox 148.
+Números completos: `resultados.json` (última medida) y `resultados-medida-1.json`. Tabla y lectura: `docs/motor.md` §11.3.
+
+**Medida 1** (el código del commit del criterio, sin tocar):
+
+| # | Medida | node | Chrome | Chrome ×6 | Firefox | ¿Pasa? |
+|---|---|---|---|---|---|---|
+| 1 | mesa (a), µs: mediana · p95 · peor bloque | 2.19 · 2.72 · 3.09 | 2.20 · 2.60 · 3.80 | 20.0 · 22.0 · 25.0 | 4 · 6 · 8 | **no** (22 > 20) |
+| 2 | mesa (b), µs | 29.3 · 34.1 · 45.0 | 26.5 · 29.0 · 42.5 | 230 · 239 · 272 | 40 · 55 · 80 | **no** (239 > 100) |
+| 3 | peor bloque, mesa (a) | 3.09 | 3.80 | 25.0 | 8 | sí |
+| 4 | paso por paso en node | 0 pasos > 1 ms (peor 0.23 ms); 8 recolecciones | — | — | — | **a medias** |
+| 5 | auditoría cada 20 pasos | 1.3 % | 0 % | 2.0 % | reloj de 1 ms: no se puede | sí |
+| 6 | energía y masa, 100 000 pasos | 0 y 0 | 0 y 0 | 0 y 0 | 0 y 0 | sí |
+| 7 | determinismo en el mismo motor | sí | sí | sí | sí | sí |
+| 8 | huella entre motores | `28b32edbe1c94950` en los cuatro | | | | sí |
+| 9 | cuarentena | 4 de 4 | 4 de 4 | 4 de 4 | 4 de 4 | sí |
+| 10 | cuentas a mano | 5 de 5 | 5 de 5 | 5 de 5 | 5 de 5 | sí |
+
+Anotado: doble búfer 0.06 µs (0.4 con ×6); suma compensada 0.24 µs (2.2 con ×6, 11 % del paso); sin compensar la
+energía cierra a 6.3 × 10⁻¹⁴; `Math.exp` difiere de la propia en 1 punto de 200 001 en node y Firefox (x = 1) y en
+19 367 en Chrome 159; con `Math.exp` la práctica termina en otra huella en Chrome (`431cf22c72b108d7`).
+
+**Lo que se cambió después de la medida 1** (el remedio previsto para el renglón 4): se buscó la reserva de memoria.
+No era ningún `new`: en V8, pasar o devolver un decimal a una función que no quedó integrada reserva memoria, sobre
+todo antes de que el código se optimice. Ahora los asientos van por una cola en arreglos fijos (`colaCu`, `colaQ`,
+`asentar()`), la exponencial lee y escribe en un arreglo (`expEn`) y la auditoría no devuelve decimales. La huella no
+cambió ni un bit. Ya caliente, el mundo da 0 o 1 recolección en 100 000 pasos; el primer mundo de un proceso (código
+aún sin optimizar) sigue dando decenas, todas cortas.
+
+**Medida 2** (con esos cambios): mesa (a) con CPU ×6, 19.2 · 21.0 · 21.6 µs (**sigue sin pasar, por 5 %**); mesa (b), 222 · 234 · 277
+(**no pasa**); node paso por paso: 1 recolección y paso más lento de 0.04 ms; sin suma compensada con ×6, p95 de 20.8
+(en la medida 1 fue 19.0: quitarla no alcanza por sí sola). Todo lo demás, igual que en la medida 1, con la misma huella.
+
+**Veredicto:** pasan 8 de 10 renglones. No pasan el 1 y el 2 (costo con CPU ×6); el 4 quedó en 1 recolección contra 0.
+Propuestas en `docs/motor.md` §11.3: juzgar el tope en el cel real (a 22 µs se acelera ×135 en vez de ×150), islas
+y solución aproximada de vueltas fijas para la mesa grande.
+
+**No se midió:** cel real (abrir `medir.html` en el cel de Gato) ni Safari.
 
 **Nota de honestidad sobre el criterio:** el renglón 3 decía «≤ 8 ms por bloque». Al probar que el script corría (con
 la PC ocupada por otra suite, sin valor de medida) se vio que era imposible por aritmética: 500 pasos × 20 µs ya son

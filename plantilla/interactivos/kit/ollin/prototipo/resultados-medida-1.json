@@ -1,0 +1,1266 @@
+{
+ "fecha": "2026-12-15T23:08:24.069Z",
+ "pc": "AMD Ryzen 7 5700X 8-Core Processor",
+ "resultados": {
+  "node": {
+   "motor": "node v24.22.1 (V8 13.6.233.17-node.58)",
+   "pruebas": {
+    "cuentas": [
+     {
+      "prueba": "dos cuerpos, 10 s (E1)",
+      "sale": [
+       43.31884008791411,
+       42.74829160351271
+      ],
+      "exacto": [
+       43.29451904007921,
+       42.758052559165534
+      ],
+      "error_energia_J": 0,
+      "pasa": true
+     },
+     {
+      "prueba": "lámina de cobre y agua, un paso (E1, R8)",
+      "sale": 3.418201404570027,
+      "exacto": 3.5483870967741935,
+      "error_energia_J": 0,
+      "pasa": true
+     },
+     {
+      "prueba": "10 g de agua a 250 W: hierve y se seca (§5.1, §5.2)",
+      "sale_s": [
+       13.600000000000001,
+       103.7
+      ],
+      "a_mano_s": [
+       13.470713038667716,
+       103.7107130386677
+      ],
+      "Teb_K": 373.6009856585506,
+      "pasa": true
+     },
+     {
+      "prueba": "enfriamiento de Newton a los 240 s (§5.5)",
+      "sale": 49.43342068963625,
+      "exacto": 49.43035529371539,
+      "pasa": true
+     },
+     {
+      "prueba": "mezclar 100 g a 80 °C con 100 g a 20 °C (§5.7)",
+      "sale": 50,
+      "exacto": 50,
+      "pasa": true
+     }
+    ],
+    "conservacion": {
+     "pasos": 100000,
+     "eventos": 7,
+     "fallas": 0,
+     "energia": {
+      "error_J": 0,
+      "escala_J": 558245,
+      "relativo": 0,
+      "peor_relativo": 0
+     },
+     "masa": {
+      "error_kg": 0,
+      "escala_kg": 0.15000000000000002,
+      "relativo": 0,
+      "peor_relativo": 0
+     },
+     "sin_compensar": {
+      "energia_relativo": 6.292635556301907e-14,
+      "masa_relativo": 1.498801083243961e-14,
+      "solo_casillas_energia": 6.292635556301907e-14
+     },
+     "final": {
+      "capsula_K": 307.4784241270958,
+      "agua_capsula_kg": 0.010291078939854793,
+      "agua_vaso_kg": 0.029827167933824776,
+      "al_ambiente_kg": 0.1098817531263182
+     }
+    },
+    "determinismo": {
+     "huella": "28b32edbe1c94950",
+     "uno_por_cuadro": "28b32edbe1c94950",
+     "doscientos_por_cuadro": "28b32edbe1c94950",
+     "cuadros_irregulares": true,
+     "guardar_y_cargar": true,
+     "bytes_guardado": 5890,
+     "igual": true
+    },
+    "determinismo_con_Math_exp": "28b32edbe1c94950",
+    "cuarentena": [
+     {
+      "caso": "potencia NaN en el termómetro",
+      "lanzo": false,
+      "aislados": 1,
+      "aislado_correcto": true,
+      "avisos": 1,
+      "vecinos_finitos": true,
+      "pasos": 20000,
+      "apagado": false,
+      "energia_relativo": 0,
+      "masa_relativo": 0,
+      "vecinos_cambio_max_K": 0.9025181794573314,
+      "pasa": true
+     },
+     {
+      "caso": "1e12 W en el agitador (se sale de rango)",
+      "lanzo": false,
+      "aislados": 1,
+      "aislado_correcto": true,
+      "avisos": 1,
+      "vecinos_finitos": true,
+      "pasos": 20000,
+      "apagado": false,
+      "energia_relativo": 0,
+      "masa_relativo": 0,
+      "vecinos_cambio_max_K": 0.012378900571889062,
+      "pasa": true
+     },
+     {
+      "caso": "capacidad NaN en el papel",
+      "lanzo": false,
+      "aislados": 1,
+      "aislado_correcto": true,
+      "avisos": 1,
+      "vecinos_finitos": true,
+      "pasos": 20000,
+      "apagado": false,
+      "energia_relativo": 0,
+      "masa_relativo": 0,
+      "vecinos_cambio_max_K": 0.049434674335373074,
+      "pasa": true
+     },
+     {
+      "caso": "el módulo lanza un error",
+      "lanzo": false,
+      "apagado": true,
+      "pasos": 20000,
+      "energia_relativo": 0,
+      "masa_relativo": 0,
+      "pasa": true
+     }
+    ],
+    "exponencial": {
+     "puntos": 200001,
+     "distintos_de_Math_exp": 1,
+     "peor_diferencia_relativa": 1.6337129034990842e-16,
+     "huella_propia": "3a3840734dfc4c13",
+     "huella_Math_exp": "e88eea7c8a9f03e8"
+    }
+   },
+   "costo": {
+    "a": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 2.1934000000001106,
+     "p95_us": 2.7211999999999534,
+     "max_us": 3.094999999999345,
+     "bloque_mas_lento_ms": 1.5474999999996726,
+     "huella": "28b32edbe1c94950"
+    },
+    "a_depuracion": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 2.605399999999463,
+     "p95_us": 3.1388000000006286,
+     "max_us": 3.4539999999997235,
+     "bloque_mas_lento_ms": 1.7269999999998618,
+     "huella": "28b32edbe1c94950"
+    },
+    "a_sin_transaccion": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 2.130599999999504,
+     "p95_us": 2.477600000000166,
+     "max_us": 2.95299999999952,
+     "bloque_mas_lento_ms": 1.47649999999976,
+     "huella": "28b32edbe1c94950"
+    },
+    "a_sin_auditoria": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 2.1649999999999636,
+     "p95_us": 2.58600000000024,
+     "max_us": 2.9610000000011496,
+     "bloque_mas_lento_ms": 1.4805000000005748,
+     "huella": "28b32edbe1c94950"
+    },
+    "a_sin_compensar": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 1.9511999999995169,
+     "p95_us": 2.179200000000492,
+     "max_us": 2.6895999999997002,
+     "bloque_mas_lento_ms": 1.3447999999998501,
+     "huella": "b0705e2dd1701850"
+    },
+    "b": {
+     "mesa": "b",
+     "pasos": 20000,
+     "por_bloque": 200,
+     "mediana_us": 29.268000000001848,
+     "p95_us": 34.09850000000006,
+     "max_us": 45.03400000000056,
+     "bloque_mas_lento_ms": 9.006800000000112,
+     "huella": "d794e73c32106bed"
+    }
+   },
+   "paso_por_paso": {
+    "pasos": 100000,
+    "mediana_us": 2.300000000104774,
+    "p95_us": 2.7000000000043656,
+    "p999_us": 5.499999999301508,
+    "max_us": 228.50000000016735,
+    "pasos_de_mas_de_1_ms": 0,
+    "recolecciones_de_memoria": 8
+   },
+   "veredicto": {
+    "pasa": true,
+    "filas": [
+     {
+      "medida": "Cuentas a mano (5)",
+      "valor": "5 de 5",
+      "criterio": "todas",
+      "pasa": true
+     },
+     {
+      "medida": "Energía en 100 000 pasos (peor revisión, relativo)",
+      "valor": "0.00",
+      "criterio": "≤ 1e-9",
+      "pasa": true
+     },
+     {
+      "medida": "Masa en 100 000 pasos (peor revisión, relativo)",
+      "valor": "0.00",
+      "criterio": "≤ 1e-9",
+      "pasa": true
+     },
+     {
+      "medida": "Energía sin suma compensada (relativo)",
+      "valor": "6.29e-14",
+      "criterio": "se anota",
+      "pasa": null
+     },
+     {
+      "medida": "Misma huella con 1 y con 200 pasos por cuadro, cuadros irregulares y guardar-cargar",
+      "valor": "28b32edbe1c94950",
+      "criterio": "idéntica",
+      "pasa": true
+     },
+     {
+      "medida": "Huella con Math.exp en vez de la exponencial propia",
+      "valor": "28b32edbe1c94950",
+      "criterio": "se anota",
+      "pasa": null
+     },
+     {
+      "medida": "Math.exp distinta de la propia (de 200 001 puntos)",
+      "valor": 1,
+      "criterio": "se anota",
+      "pasa": null
+     },
+     {
+      "medida": "Cuarentena sin romper vecinos (4 casos)",
+      "valor": "4 de 4",
+      "criterio": "todos",
+      "pasa": true
+     },
+     {
+      "medida": "µs por paso, mesa (a): mediana · p95 · máximo",
+      "valor": "2.19 · 2.72 · 3.09",
+      "criterio": "(tope con CPU ×6) ≤ 20 en p95",
+      "pasa": true
+     },
+     {
+      "medida": "Bloque de 500 pasos más lento, mesa (a)",
+      "valor": "3.09 µs por paso",
+      "criterio": "(tope con CPU ×6) ≤ 40 µs por paso",
+      "pasa": true
+     },
+     {
+      "medida": "Auditoría de libros cada 20 pasos",
+      "valor": "1.3 % del paso",
+      "criterio": "≤ 10 %",
+      "pasa": true
+     },
+     {
+      "medida": "Doble búfer (transacción)",
+      "valor": "0.06 µs por paso",
+      "criterio": "entra al total",
+      "pasa": null
+     },
+     {
+      "medida": "Suma compensada en los libros",
+      "valor": "0.24 µs por paso",
+      "criterio": "entra al total",
+      "pasa": null
+     },
+     {
+      "medida": "Depuración (auditar cada paso), mediana",
+      "valor": "2.61 µs",
+      "criterio": "se anota",
+      "pasa": null
+     },
+     {
+      "medida": "µs por paso, mesa (b): mediana · p95 · máximo",
+      "valor": "29.27 · 34.10 · 45.03",
+      "criterio": "(tope con CPU ×6) ≤ 100 en p95",
+      "pasa": true
+     }
+    ]
+   }
+  },
+  "chrome": {
+   "motor": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+   "pruebas": {
+    "cuentas": [
+     {
+      "prueba": "dos cuerpos, 10 s (E1)",
+      "sale": [
+       43.31884008791411,
+       42.74829160351271
+      ],
+      "exacto": [
+       43.29451904007921,
+       42.758052559165534
+      ],
+      "error_energia_J": 0,
+      "pasa": true
+     },
+     {
+      "prueba": "lámina de cobre y agua, un paso (E1, R8)",
+      "sale": 3.418201404570027,
+      "exacto": 3.5483870967741935,
+      "error_energia_J": 0,
+      "pasa": true
+     },
+     {
+      "prueba": "10 g de agua a 250 W: hierve y se seca (§5.1, §5.2)",
+      "sale_s": [
+       13.600000000000001,
+       103.7
+      ],
+      "a_mano_s": [
+       13.470713038667716,
+       103.7107130386677
+      ],
+      "Teb_K": 373.6009856585506,
+      "pasa": true
+     },
+     {
+      "prueba": "enfriamiento de Newton a los 240 s (§5.5)",
+      "sale": 49.43342068963625,
+      "exacto": 49.43035529371539,
+      "pasa": true
+     },
+     {
+      "prueba": "mezclar 100 g a 80 °C con 100 g a 20 °C (§5.7)",
+      "sale": 50,
+      "exacto": 50,
+      "pasa": true
+     }
+    ],
+    "conservacion": {
+     "pasos": 100000,
+     "eventos": 7,
+     "fallas": 0,
+     "energia": {
+      "error_J": 0,
+      "escala_J": 558245,
+      "relativo": 0,
+      "peor_relativo": 0
+     },
+     "masa": {
+      "error_kg": 0,
+      "escala_kg": 0.15000000000000002,
+      "relativo": 0,
+      "peor_relativo": 0
+     },
+     "sin_compensar": {
+      "energia_relativo": 6.292635556301907e-14,
+      "masa_relativo": 1.498801083243961e-14,
+      "solo_casillas_energia": 6.292635556301907e-14
+     },
+     "final": {
+      "capsula_K": 307.4784241270958,
+      "agua_capsula_kg": 0.010291078939854793,
+      "agua_vaso_kg": 0.029827167933824776,
+      "al_ambiente_kg": 0.1098817531263182
+     }
+    },
+    "determinismo": {
+     "huella": "28b32edbe1c94950",
+     "uno_por_cuadro": "28b32edbe1c94950",
+     "doscientos_por_cuadro": "28b32edbe1c94950",
+     "cuadros_irregulares": true,
+     "guardar_y_cargar": true,
+     "bytes_guardado": 5890,
+     "igual": true
+    },
+    "determinismo_con_Math_exp": "431cf22c72b108d7",
+    "cuarentena": [
+     {
+      "caso": "potencia NaN en el termómetro",
+      "lanzo": false,
+      "aislados": 1,
+      "aislado_correcto": true,
+      "avisos": 1,
+      "vecinos_finitos": true,
+      "pasos": 20000,
+      "apagado": false,
+      "energia_relativo": 0,
+      "masa_relativo": 0,
+      "vecinos_cambio_max_K": 0.9025181794573314,
+      "pasa": true
+     },
+     {
+      "caso": "1e12 W en el agitador (se sale de rango)",
+      "lanzo": false,
+      "aislados": 1,
+      "aislado_correcto": true,
+      "avisos": 1,
+      "vecinos_finitos": true,
+      "pasos": 20000,
+      "apagado": false,
+      "energia_relativo": 0,
+      "masa_relativo": 0,
+      "vecinos_cambio_max_K": 0.012378900571889062,
+      "pasa": true
+     },
+     {
+      "caso": "capacidad NaN en el papel",
+      "lanzo": false,
+      "aislados": 1,
+      "aislado_correcto": true,
+      "avisos": 1,
+      "vecinos_finitos": true,
+      "pasos": 20000,
+      "apagado": false,
+      "energia_relativo": 0,
+      "masa_relativo": 0,
+      "vecinos_cambio_max_K": 0.049434674335373074,
+      "pasa": true
+     },
+     {
+      "caso": "el módulo lanza un error",
+      "lanzo": false,
+      "apagado": true,
+      "pasos": 20000,
+      "energia_relativo": 0,
+      "masa_relativo": 0,
+      "pasa": true
+     }
+    ],
+    "exponencial": {
+     "puntos": 200001,
+     "distintos_de_Math_exp": 19367,
+     "peor_diferencia_relativa": 2.2120006791822542e-16,
+     "huella_propia": "3a3840734dfc4c13",
+     "huella_Math_exp": "ad9767a35d1fc93d"
+    }
+   },
+   "costo": {
+    "a": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 2.2000000029802322,
+     "p95_us": 2.6000000089406967,
+     "max_us": 3.7999999970197678,
+     "bloque_mas_lento_ms": 1.8999999985098839,
+     "huella": "28b32edbe1c94950"
+    },
+    "a_depuracion": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 2.7999999970197678,
+     "p95_us": 3.5999999940395355,
+     "max_us": 4.800000011920929,
+     "bloque_mas_lento_ms": 2.4000000059604645,
+     "huella": "28b32edbe1c94950"
+    },
+    "a_sin_transaccion": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 2.2000000029802322,
+     "p95_us": 3.7999999970197678,
+     "max_us": 4.200000002980232,
+     "bloque_mas_lento_ms": 2.100000001490116,
+     "huella": "28b32edbe1c94950"
+    },
+    "a_sin_auditoria": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 2.2000000029802322,
+     "p95_us": 2.7999999970197678,
+     "max_us": 3,
+     "bloque_mas_lento_ms": 1.5,
+     "huella": "28b32edbe1c94950"
+    },
+    "a_sin_compensar": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 2,
+     "p95_us": 2.5999999940395355,
+     "max_us": 2.7999999970197678,
+     "bloque_mas_lento_ms": 1.3999999985098839,
+     "huella": "b0705e2dd1701850"
+    },
+    "b": {
+     "mesa": "b",
+     "pasos": 20000,
+     "por_bloque": 200,
+     "mediana_us": 26.49999998509884,
+     "p95_us": 28.99999998509884,
+     "max_us": 42.5,
+     "bloque_mas_lento_ms": 8.5,
+     "huella": "d794e73c32106bed"
+    }
+   },
+   "reloj_aislado": false,
+   "veredicto": {
+    "pasa": true,
+    "filas": [
+     {
+      "medida": "Cuentas a mano (5)",
+      "valor": "5 de 5",
+      "criterio": "todas",
+      "pasa": true
+     },
+     {
+      "medida": "Energía en 100 000 pasos (peor revisión, relativo)",
+      "valor": "0.00",
+      "criterio": "≤ 1e-9",
+      "pasa": true
+     },
+     {
+      "medida": "Masa en 100 000 pasos (peor revisión, relativo)",
+      "valor": "0.00",
+      "criterio": "≤ 1e-9",
+      "pasa": true
+     },
+     {
+      "medida": "Energía sin suma compensada (relativo)",
+      "valor": "6.29e-14",
+      "criterio": "se anota",
+      "pasa": null
+     },
+     {
+      "medida": "Misma huella con 1 y con 200 pasos por cuadro, cuadros irregulares y guardar-cargar",
+      "valor": "28b32edbe1c94950",
+      "criterio": "idéntica",
+      "pasa": true
+     },
+     {
+      "medida": "Huella con Math.exp en vez de la exponencial propia",
+      "valor": "431cf22c72b108d7",
+      "criterio": "se anota",
+      "pasa": null
+     },
+     {
+      "medida": "Math.exp distinta de la propia (de 200 001 puntos)",
+      "valor": 19367,
+      "criterio": "se anota",
+      "pasa": null
+     },
+     {
+      "medida": "Cuarentena sin romper vecinos (4 casos)",
+      "valor": "4 de 4",
+      "criterio": "todos",
+      "pasa": true
+     },
+     {
+      "medida": "µs por paso, mesa (a): mediana · p95 · máximo",
+      "valor": "2.20 · 2.60 · 3.80",
+      "criterio": "(tope con CPU ×6) ≤ 20 en p95",
+      "pasa": true
+     },
+     {
+      "medida": "Bloque de 500 pasos más lento, mesa (a)",
+      "valor": "3.80 µs por paso",
+      "criterio": "(tope con CPU ×6) ≤ 40 µs por paso",
+      "pasa": true
+     },
+     {
+      "medida": "Auditoría de libros cada 20 pasos",
+      "valor": "0.0 % del paso",
+      "criterio": "≤ 10 %",
+      "pasa": true
+     },
+     {
+      "medida": "Doble búfer (transacción)",
+      "valor": "0.00 µs por paso",
+      "criterio": "entra al total",
+      "pasa": null
+     },
+     {
+      "medida": "Suma compensada en los libros",
+      "valor": "0.20 µs por paso",
+      "criterio": "entra al total",
+      "pasa": null
+     },
+     {
+      "medida": "Depuración (auditar cada paso), mediana",
+      "valor": "2.80 µs",
+      "criterio": "se anota",
+      "pasa": null
+     },
+     {
+      "medida": "µs por paso, mesa (b): mediana · p95 · máximo",
+      "valor": "26.50 · 29.00 · 42.50",
+      "criterio": "(tope con CPU ×6) ≤ 100 en p95",
+      "pasa": true
+     }
+    ]
+   }
+  },
+  "chrome_x6": {
+   "motor": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+   "pruebas": {
+    "cuentas": [
+     {
+      "prueba": "dos cuerpos, 10 s (E1)",
+      "sale": [
+       43.31884008791411,
+       42.74829160351271
+      ],
+      "exacto": [
+       43.29451904007921,
+       42.758052559165534
+      ],
+      "error_energia_J": 0,
+      "pasa": true
+     },
+     {
+      "prueba": "lámina de cobre y agua, un paso (E1, R8)",
+      "sale": 3.418201404570027,
+      "exacto": 3.5483870967741935,
+      "error_energia_J": 0,
+      "pasa": true
+     },
+     {
+      "prueba": "10 g de agua a 250 W: hierve y se seca (§5.1, §5.2)",
+      "sale_s": [
+       13.600000000000001,
+       103.7
+      ],
+      "a_mano_s": [
+       13.470713038667716,
+       103.7107130386677
+      ],
+      "Teb_K": 373.6009856585506,
+      "pasa": true
+     },
+     {
+      "prueba": "enfriamiento de Newton a los 240 s (§5.5)",
+      "sale": 49.43342068963625,
+      "exacto": 49.43035529371539,
+      "pasa": true
+     },
+     {
+      "prueba": "mezclar 100 g a 80 °C con 100 g a 20 °C (§5.7)",
+      "sale": 50,
+      "exacto": 50,
+      "pasa": true
+     }
+    ],
+    "conservacion": {
+     "pasos": 100000,
+     "eventos": 7,
+     "fallas": 0,
+     "energia": {
+      "error_J": 0,
+      "escala_J": 558245,
+      "relativo": 0,
+      "peor_relativo": 0
+     },
+     "masa": {
+      "error_kg": 0,
+      "escala_kg": 0.15000000000000002,
+      "relativo": 0,
+      "peor_relativo": 0
+     },
+     "sin_compensar": {
+      "energia_relativo": 6.292635556301907e-14,
+      "masa_relativo": 1.498801083243961e-14,
+      "solo_casillas_energia": 6.292635556301907e-14
+     },
+     "final": {
+      "capsula_K": 307.4784241270958,
+      "agua_capsula_kg": 0.010291078939854793,
+      "agua_vaso_kg": 0.029827167933824776,
+      "al_ambiente_kg": 0.1098817531263182
+     }
+    },
+    "determinismo": {
+     "huella": "28b32edbe1c94950",
+     "uno_por_cuadro": "28b32edbe1c94950",
+     "doscientos_por_cuadro": "28b32edbe1c94950",
+     "cuadros_irregulares": true,
+     "guardar_y_cargar": true,
+     "bytes_guardado": 5890,
+     "igual": true
+    },
+    "determinismo_con_Math_exp": "431cf22c72b108d7",
+    "cuarentena": [
+     {
+      "caso": "potencia NaN en el termómetro",
+      "lanzo": false,
+      "aislados": 1,
+      "aislado_correcto": true,
+      "avisos": 1,
+      "vecinos_finitos": true,
+      "pasos": 20000,
+      "apagado": false,
+      "energia_relativo": 0,
+      "masa_relativo": 0,
+      "vecinos_cambio_max_K": 0.9025181794573314,
+      "pasa": true
+     },
+     {
+      "caso": "1e12 W en el agitador (se sale de rango)",
+      "lanzo": false,
+      "aislados": 1,
+      "aislado_correcto": true,
+      "avisos": 1,
+      "vecinos_finitos": true,
+      "pasos": 20000,
+      "apagado": false,
+      "energia_relativo": 0,
+      "masa_relativo": 0,
+      "vecinos_cambio_max_K": 0.012378900571889062,
+      "pasa": true
+     },
+     {
+      "caso": "capacidad NaN en el papel",
+      "lanzo": false,
+      "aislados": 1,
+      "aislado_correcto": true,
+      "avisos": 1,
+      "vecinos_finitos": true,
+      "pasos": 20000,
+      "apagado": false,
+      "energia_relativo": 0,
+      "masa_relativo": 0,
+      "vecinos_cambio_max_K": 0.049434674335373074,
+      "pasa": true
+     },
+     {
+      "caso": "el módulo lanza un error",
+      "lanzo": false,
+      "apagado": true,
+      "pasos": 20000,
+      "energia_relativo": 0,
+      "masa_relativo": 0,
+      "pasa": true
+     }
+    ],
+    "exponencial": {
+     "puntos": 200001,
+     "distintos_de_Math_exp": 19367,
+     "peor_diferencia_relativa": 2.2120006791822542e-16,
+     "huella_propia": "3a3840734dfc4c13",
+     "huella_Math_exp": "ad9767a35d1fc93d"
+    }
+   },
+   "costo": {
+    "a": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 20,
+     "p95_us": 22,
+     "max_us": 25,
+     "bloque_mas_lento_ms": 12.5,
+     "huella": "28b32edbe1c94950"
+    },
+    "a_depuracion": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 23.799999997019768,
+     "p95_us": 25.200000002980232,
+     "max_us": 27.399999991059303,
+     "bloque_mas_lento_ms": 13.699999995529652,
+     "huella": "28b32edbe1c94950"
+    },
+    "a_sin_transaccion": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 19.599999994039536,
+     "p95_us": 20.799999997019768,
+     "max_us": 22.400000005960464,
+     "bloque_mas_lento_ms": 11.200000002980232,
+     "huella": "28b32edbe1c94950"
+    },
+    "a_sin_auditoria": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 19.599999994039536,
+     "p95_us": 21.200000002980232,
+     "max_us": 22.599999994039536,
+     "bloque_mas_lento_ms": 11.299999997019768,
+     "huella": "28b32edbe1c94950"
+    },
+    "a_sin_compensar": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 17.799999997019768,
+     "p95_us": 19,
+     "max_us": 20.400000005960464,
+     "bloque_mas_lento_ms": 10.200000002980232,
+     "huella": "b0705e2dd1701850"
+    },
+    "b": {
+     "mesa": "b",
+     "pasos": 20000,
+     "por_bloque": 200,
+     "mediana_us": 229.50000002980232,
+     "p95_us": 238.99999998509884,
+     "max_us": 272.0000000298023,
+     "bloque_mas_lento_ms": 54.400000005960464,
+     "huella": "d794e73c32106bed"
+    }
+   },
+   "reloj_aislado": false,
+   "veredicto": {
+    "pasa": false,
+    "filas": [
+     {
+      "medida": "Cuentas a mano (5)",
+      "valor": "5 de 5",
+      "criterio": "todas",
+      "pasa": true
+     },
+     {
+      "medida": "Energía en 100 000 pasos (peor revisión, relativo)",
+      "valor": "0.00",
+      "criterio": "≤ 1e-9",
+      "pasa": true
+     },
+     {
+      "medida": "Masa en 100 000 pasos (peor revisión, relativo)",
+      "valor": "0.00",
+      "criterio": "≤ 1e-9",
+      "pasa": true
+     },
+     {
+      "medida": "Energía sin suma compensada (relativo)",
+      "valor": "6.29e-14",
+      "criterio": "se anota",
+      "pasa": null
+     },
+     {
+      "medida": "Misma huella con 1 y con 200 pasos por cuadro, cuadros irregulares y guardar-cargar",
+      "valor": "28b32edbe1c94950",
+      "criterio": "idéntica",
+      "pasa": true
+     },
+     {
+      "medida": "Huella con Math.exp en vez de la exponencial propia",
+      "valor": "431cf22c72b108d7",
+      "criterio": "se anota",
+      "pasa": null
+     },
+     {
+      "medida": "Math.exp distinta de la propia (de 200 001 puntos)",
+      "valor": 19367,
+      "criterio": "se anota",
+      "pasa": null
+     },
+     {
+      "medida": "Cuarentena sin romper vecinos (4 casos)",
+      "valor": "4 de 4",
+      "criterio": "todos",
+      "pasa": true
+     },
+     {
+      "medida": "µs por paso, mesa (a): mediana · p95 · máximo",
+      "valor": "20.00 · 22.00 · 25.00",
+      "criterio": "≤ 20 en p95",
+      "pasa": false
+     },
+     {
+      "medida": "Bloque de 500 pasos más lento, mesa (a)",
+      "valor": "25.00 µs por paso",
+      "criterio": "≤ 40 µs por paso",
+      "pasa": true
+     },
+     {
+      "medida": "Auditoría de libros cada 20 pasos",
+      "valor": "2.0 % del paso",
+      "criterio": "≤ 10 %",
+      "pasa": true
+     },
+     {
+      "medida": "Doble búfer (transacción)",
+      "valor": "0.40 µs por paso",
+      "criterio": "entra al total",
+      "pasa": null
+     },
+     {
+      "medida": "Suma compensada en los libros",
+      "valor": "2.20 µs por paso",
+      "criterio": "entra al total",
+      "pasa": null
+     },
+     {
+      "medida": "Depuración (auditar cada paso), mediana",
+      "valor": "23.80 µs",
+      "criterio": "se anota",
+      "pasa": null
+     },
+     {
+      "medida": "µs por paso, mesa (b): mediana · p95 · máximo",
+      "valor": "229.50 · 239.00 · 272.00",
+      "criterio": "≤ 100 en p95",
+      "pasa": false
+     }
+    ]
+   }
+  },
+  "firefox": {
+   "motor": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:148.0) Gecko/20100101 Firefox/148.0",
+   "pruebas": {
+    "cuentas": [
+     {
+      "prueba": "dos cuerpos, 10 s (E1)",
+      "sale": [
+       43.31884008791411,
+       42.74829160351271
+      ],
+      "exacto": [
+       43.29451904007921,
+       42.758052559165534
+      ],
+      "error_energia_J": 0,
+      "pasa": true
+     },
+     {
+      "prueba": "lámina de cobre y agua, un paso (E1, R8)",
+      "sale": 3.418201404570027,
+      "exacto": 3.5483870967741935,
+      "error_energia_J": 0,
+      "pasa": true
+     },
+     {
+      "prueba": "10 g de agua a 250 W: hierve y se seca (§5.1, §5.2)",
+      "sale_s": [
+       13.600000000000001,
+       103.7
+      ],
+      "a_mano_s": [
+       13.470713038667716,
+       103.7107130386677
+      ],
+      "Teb_K": 373.6009856585506,
+      "pasa": true
+     },
+     {
+      "prueba": "enfriamiento de Newton a los 240 s (§5.5)",
+      "sale": 49.43342068963625,
+      "exacto": 49.43035529371539,
+      "pasa": true
+     },
+     {
+      "prueba": "mezclar 100 g a 80 °C con 100 g a 20 °C (§5.7)",
+      "sale": 50,
+      "exacto": 50,
+      "pasa": true
+     }
+    ],
+    "conservacion": {
+     "pasos": 100000,
+     "eventos": 7,
+     "fallas": 0,
+     "energia": {
+      "error_J": 0,
+      "escala_J": 558245,
+      "relativo": 0,
+      "peor_relativo": 0
+     },
+     "masa": {
+      "error_kg": 0,
+      "escala_kg": 0.15000000000000002,
+      "relativo": 0,
+      "peor_relativo": 0
+     },
+     "sin_compensar": {
+      "energia_relativo": 6.292635556301907e-14,
+      "masa_relativo": 1.498801083243961e-14,
+      "solo_casillas_energia": 6.292635556301907e-14
+     },
+     "final": {
+      "capsula_K": 307.4784241270958,
+      "agua_capsula_kg": 0.010291078939854793,
+      "agua_vaso_kg": 0.029827167933824776,
+      "al_ambiente_kg": 0.1098817531263182
+     }
+    },
+    "determinismo": {
+     "huella": "28b32edbe1c94950",
+     "uno_por_cuadro": "28b32edbe1c94950",
+     "doscientos_por_cuadro": "28b32edbe1c94950",
+     "cuadros_irregulares": true,
+     "guardar_y_cargar": true,
+     "bytes_guardado": 5890,
+     "igual": true
+    },
+    "determinismo_con_Math_exp": "28b32edbe1c94950",
+    "cuarentena": [
+     {
+      "caso": "potencia NaN en el termómetro",
+      "lanzo": false,
+      "aislados": 1,
+      "aislado_correcto": true,
+      "avisos": 1,
+      "vecinos_finitos": true,
+      "pasos": 20000,
+      "apagado": false,
+      "energia_relativo": 0,
+      "masa_relativo": 0,
+      "vecinos_cambio_max_K": 0.9025181794573314,
+      "pasa": true
+     },
+     {
+      "caso": "1e12 W en el agitador (se sale de rango)",
+      "lanzo": false,
+      "aislados": 1,
+      "aislado_correcto": true,
+      "avisos": 1,
+      "vecinos_finitos": true,
+      "pasos": 20000,
+      "apagado": false,
+      "energia_relativo": 0,
+      "masa_relativo": 0,
+      "vecinos_cambio_max_K": 0.012378900571889062,
+      "pasa": true
+     },
+     {
+      "caso": "capacidad NaN en el papel",
+      "lanzo": false,
+      "aislados": 1,
+      "aislado_correcto": true,
+      "avisos": 1,
+      "vecinos_finitos": true,
+      "pasos": 20000,
+      "apagado": false,
+      "energia_relativo": 0,
+      "masa_relativo": 0,
+      "vecinos_cambio_max_K": 0.049434674335373074,
+      "pasa": true
+     },
+     {
+      "caso": "el módulo lanza un error",
+      "lanzo": false,
+      "apagado": true,
+      "pasos": 20000,
+      "energia_relativo": 0,
+      "masa_relativo": 0,
+      "pasa": true
+     }
+    ],
+    "exponencial": {
+     "puntos": 200001,
+     "distintos_de_Math_exp": 1,
+     "peor_diferencia_relativa": 1.6337129034990842e-16,
+     "huella_propia": "3a3840734dfc4c13",
+     "huella_Math_exp": "e88eea7c8a9f03e8"
+    }
+   },
+   "costo": {
+    "a": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 4,
+     "p95_us": 6,
+     "max_us": 8,
+     "bloque_mas_lento_ms": 4,
+     "huella": "28b32edbe1c94950"
+    },
+    "a_depuracion": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 4,
+     "p95_us": 6,
+     "max_us": 8,
+     "bloque_mas_lento_ms": 4,
+     "huella": "28b32edbe1c94950"
+    },
+    "a_sin_transaccion": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 2,
+     "p95_us": 6,
+     "max_us": 8,
+     "bloque_mas_lento_ms": 4,
+     "huella": "28b32edbe1c94950"
+    },
+    "a_sin_auditoria": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 2,
+     "p95_us": 4,
+     "max_us": 6,
+     "bloque_mas_lento_ms": 3,
+     "huella": "28b32edbe1c94950"
+    },
+    "a_sin_compensar": {
+     "mesa": "a",
+     "pasos": 100000,
+     "por_bloque": 500,
+     "mediana_us": 2,
+     "p95_us": 4,
+     "max_us": 6,
+     "bloque_mas_lento_ms": 3,
+     "huella": "b0705e2dd1701850"
+    },
+    "b": {
+     "mesa": "b",
+     "pasos": 20000,
+     "por_bloque": 200,
+     "mediana_us": 40,
+     "p95_us": 55,
+     "max_us": 80,
+     "bloque_mas_lento_ms": 16,
+     "huella": "d794e73c32106bed"
+    }
+   },
+   "reloj_aislado": false,
+   "veredicto": {
+    "pasa": false,
+    "filas": [
+     {
+      "medida": "Cuentas a mano (5)",
+      "valor": "5 de 5",
+      "criterio": "todas",
+      "pasa": true
+     },
+     {
+      "medida": "Energía en 100 000 pasos (peor revisión, relativo)",
+      "valor": "0.00",
+      "criterio": "≤ 1e-9",
+      "pasa": true
+     },
+     {
+      "medida": "Masa en 100 000 pasos (peor revisión, relativo)",
+      "valor": "0.00",
+      "criterio": "≤ 1e-9",
+      "pasa": true
+     },
+     {
+      "medida": "Energía sin suma compensada (relativo)",
+      "valor": "6.29e-14",
+      "criterio": "se anota",
+      "pasa": null
+     },
+     {
+      "medida": "Misma huella con 1 y con 200 pasos por cuadro, cuadros irregulares y guardar-cargar",
+      "valor": "28b32edbe1c94950",
+      "criterio": "idéntica",
+      "pasa": true
+     },
+     {
+      "medida": "Huella con Math.exp en vez de la exponencial propia",
+      "valor": "28b32edbe1c94950",
+      "criterio": "se anota",
+      "pasa": null
+     },
+     {
+      "medida": "Math.exp distinta de la propia (de 200 001 puntos)",
+      "valor": 1,
+      "criterio": "se anota",
+      "pasa": null
+     },
+     {
+      "medida": "Cuarentena sin romper vecinos (4 casos)",
+      "valor": "4 de 4",
+      "criterio": "todos",
+      "pasa": true
+     },
+     {
+      "medida": "µs por paso, mesa (a): mediana · p95 · máximo",
+      "valor": "4.00 · 6.00 · 8.00",
+      "criterio": "(tope con CPU ×6) ≤ 20 en p95",
+      "pasa": true
+     },
+     {
+      "medida": "Bloque de 500 pasos más lento, mesa (a)",
+      "valor": "8.00 µs por paso",
+      "criterio": "(tope con CPU ×6) ≤ 40 µs por paso",
+      "pasa": true
+     },
+     {
+      "medida": "Auditoría de libros cada 20 pasos",
+      "valor": "50.0 % del paso",
+      "criterio": "≤ 10 %",
+      "pasa": false
+     },
+     {
+      "medida": "Doble búfer (transacción)",
+      "valor": "2.00 µs por paso",
+      "criterio": "entra al total",
+      "pasa": null
+     },
+     {
+      "medida": "Suma compensada en los libros",
+      "valor": "2.00 µs por paso",
+      "criterio": "entra al total",
+      "pasa": null
+     },
+     {
+      "medida": "Depuración (auditar cada paso), mediana",
+      "valor": "4.00 µs",
+      "criterio": "se anota",
+      "pasa": null
+     },
+     {
+      "medida": "µs por paso, mesa (b): mediana · p95 · máximo",
+      "valor": "40.00 · 55.00 · 80.00",
+      "criterio": "(tope con CPU ×6) ≤ 100 en p95",
+      "pasa": true
+     }
+    ]
+   }
+  }
+ },
+ "entre_motores": {
+  "huella_exp_propia": {
+   "node": "28b32edbe1c94950",
+   "chrome": "28b32edbe1c94950",
+   "chrome_x6": "28b32edbe1c94950",
+   "firefox": "28b32edbe1c94950"
+  },
+  "huella_con_Math_exp": {
+   "node": "28b32edbe1c94950",
+   "chrome": "431cf22c72b108d7",
+   "firefox": "28b32edbe1c94950"
+  },
+  "tabla_de_Math_exp": {
+   "node": "e88eea7c8a9f03e8",
+   "chrome": "ad9767a35d1fc93d",
+   "firefox": "e88eea7c8a9f03e8"
+  },
+  "misma_huella_con_exp_propia": true,
+  "Math_exp_igual_entre_motores": false
+ }
+}

@@ -1,7 +1,24 @@
-# Ollin · motor de física de Amoxtli (diseño, versión 2)
+# Ollin · motor de física de Amoxtli (diseño, versión 3)
 
-**Ollin** (náhuatl: movimiento, cambio). **Estado:** diseño para revisión de Gato (versión 2, 15 dic).
-**No hay código del motor todavía.**
+**Ollin** (náhuatl: movimiento, cambio). **Estado:** diseño para aprobación de Gato (versión 3, 15 dic).
+**No hay código del motor todavía.** El único código es el prototipo de rendimiento (`kit/ollin/prototipo/`, §11.3):
+código de medición que se tira, no el motor. En este documento `kit/` es `plantilla/interactivos/kit/`.
+
+**Qué cambió en la versión 3.** B hizo una revisión independiente (`docs/revision-ollin.md`, rama
+`biblioteca/catalogo`). Rehízo las cuentas, abrió las fuentes y encontró cinco errores de fondo. Esta versión aplica
+sus 13 cambios obligatorios y sus 12 recomendados, deja anotados los 6 opcionales (§18) y contesta punto por punto en
+§17, con las cuentas rehechas. Lo más importante:
+
+- **La energía es la casilla que se guarda** (entalpía, en joules). La temperatura se calcula de ella (§1.5).
+- **El calor se reparte resolviendo toda la mesa a la vez** (Euler implícito, §2.2). El integrador de la versión 2
+  inventaba energía: hasta 18 % en un solo paso.
+- **Cada paso es una transacción:** si algo falla se descarta el paso entero y el culpable sale con un asiento, así
+  los libros siempre cuadran (§11.2).
+- **Determinismo de verdad:** tiempo contado en pasos enteros, acciones con número de paso, funciones matemáticas
+  propias (§3).
+- **El prototipo ya se midió** con ese diseño (§11.3).
+- Secciones nuevas: versionado (§13), validación contra experimentos (§14), inspector (§15) y **«Ollin en una
+  página»** para quien hace piezas (§16).
 
 Decisión de Gato: las piezas que provocan fenómenos dejan de ser un guion de pasos y pasan a un motor que simula el
 mundo, y ese motor es **uno solo para todo Amoxtli**. El microscopio y el estereoscópico se quedan como están.
@@ -17,20 +34,26 @@ Dos clases de números, que nunca se mezclan:
 
 **Mapa del documento**
 
-| § | Qué | Estado |
+| § | Qué | Estado en la versión 3 |
 |---|---|---|
-| 0 | Arquitectura: núcleo común e interfaz de los módulos | nuevo en la versión 2 |
-| 1 y 2 | Módulo térmico: estado, datos con fuente, procesos y fórmulas | versión 1; **es el único que se implementa primero** |
-| 3 | Tiempo: paso fijo, determinista y acelerable (es del núcleo) | versión 1 |
-| 4 | API para las piezas, física visible y Guíame | versión 1, ajustada a módulos |
-| 5 | Pruebas a mano del térmico | versión 1 |
+| 0 | Arquitectura: núcleo común e interfaz de los módulos | corregida (libros, transacción, unidades) |
+| 1 y 2 | Módulo térmico: estado, datos con fuente, procesos y fórmulas | **rehecho el integrador**; entalpía; es el único que se implementa primero |
+| 3 | Tiempo: paso fijo, determinista y acelerable (es del núcleo) | rehecho |
+| 4 | API para las piezas, física visible y Guíame | nombres congelados (versión 1 de la API) |
+| 5 | Pruebas del térmico: a mano, de propiedades, de regresión y de convergencia | ampliada |
 | 6 | Plan de migración | actualizado |
-| 7 | Qué emerge solo | versión 1 |
-| 8 | Los demás módulos: química, mecánica, fluidos y, como esbozo, electricidad y óptica | nuevo |
-| 9 | Capa que enseña: historiales, gráficas y balance legible | nuevo |
-| 10 | Calibración en la escuela | nuevo |
-| 11 | Blindaje y prototipo de rendimiento | nuevo |
-| 12 | Límites declarados de cada módulo | nuevo |
+| 7 | Qué emerge solo | sin cambio |
+| 8 | Los demás módulos: química, mecánica, fluidos y, como esbozo, electricidad y óptica | corregidos mecánica y pH |
+| 9 | Capa que enseña: historiales, gráficas y balance legible | corregida la compactación |
+| 10 | Calibración en la escuela | ampliada (ambiente, T3 tapado, margen de error) |
+| 11 | Blindaje, prototipo de rendimiento (medido) y rendimiento vigilado | rehecho |
+| 12 | Límites declarados de cada módulo | actualizados |
+| 13 | Versionado de la interfaz, la API, los datos y la calibración | nuevo |
+| 14 | Validación contra experimentos, con margen de error | nuevo |
+| 15 | Inspector de depuración (`?ollin=1`) | nuevo |
+| 16 | Ollin en una página (para quien hace piezas) | nuevo |
+| 17 | Respuesta a la revisión de B | nuevo |
+| 18 | Pendientes (los cambios opcionales) | nuevo |
 
 ---
 
@@ -42,12 +65,13 @@ El núcleo **no sabe física**. No conoce la palabra «temperatura» ni «fuerza
 
 | Servicio | Qué hace |
 |---|---|
-| **Tiempo** | paso fijo, acumulador, aceleración, pausa (§3) |
-| **Estado** | registro de entidades (objetos, contenidos, fuentes) y sus casillas en arreglos; un nombre plano por casilla |
+| **Tiempo** | paso fijo contado con enteros, acumulador, aceleración, freno y pausa (§3) |
+| **Estado** | registro de entidades (objetos, contenidos, fuentes, depósitos) y sus casillas en arreglos de tamaño fijo; se recorre siempre por índice, nunca por las llaves de un objeto |
 | **Semilla** | el único generador de azar, guardado en el estado |
-| **Eventos** | cola ordenada: cada evento una vez, con paso y segundo del mundo |
-| **Libros de conservación** | toda cantidad que se conserva (masa por sustancia, energía, carga) se mueve con un asiento: de dónde, a dónde, cuánto y por qué. De ahí salen el balance legible (§9) y la revisión de que todo cuadra (§11) |
-| **Guardar y repetir** | el estado es JSON plano; además guarda la bitácora de acciones de la mano. Estado inicial + semilla + bitácora = la misma práctica, paso por paso |
+| **Eventos** | cola ordenada: cada evento **una vez por ocurrencia**, con el número de paso. Los eventos de umbral llevan histéresis declarada (§4.3) |
+| **Libros de conservación** | toda cantidad que se conserva (masa por sustancia, **energía**, carga) vive en casillas de un libro y solo se mueve con un asiento: de dónde, a dónde, cuánto y por qué. Los libros son acumuladores por (origen, destino, motivo) en arreglos fijos; el motivo es un número. De ahí salen el balance legible (§9) y la revisión de que todo cuadra (§11) |
+| **Transacción** | cada paso se calcula sobre una copia del estado (doble búfer) y se confirma solo si pasa los invariantes (§11.2) |
+| **Guardar y repetir** | el estado se guarda con un codificador propio (los 8 bytes de cada número; `JSON.stringify` pierde NaN, infinito y −0). Además guarda la bitácora de acciones de la mano, **cada una con el número de paso en que entró**. Estado inicial + semilla + bitácora = la misma práctica, paso por paso |
 
 Más dos servicios de apoyo: **historiales** (§9) y **blindaje** (§11).
 
@@ -57,29 +81,50 @@ Un módulo es un archivo que exporta un objeto con esta forma. El núcleo solo c
 
 ```
 export const modulo = {
-  id: "termico",  version: 1,
+  id: "termico",  version: "1.0.0",  interfaz: 1,   // versión propia y versión de la interfaz núcleo–módulo que usa (§13)
   requiere: [],                      // módulos cuyas casillas lee (el núcleo revisa que estén y el orden)
-  campos: {                          // estado que agrega a cada entidad: nombre, unidad SI, valor inicial y rango válido
-    temperatura: { unidad: "K", inicial: 295.15, min: 0, max: 5000 },
+  libros: {                          // cantidades conservadas: una casilla por entidad, en la unidad guardada (SI)
+    energia: { unidad: "J" },                       // entalpía de cada cuerpo y de cada contenido (§1.5)
+    masa:    { unidad: "kg", porSustancia: true, noNegativa: true },
   },
-  libros: ["energia_J", "masa_g"],   // en cuáles asienta
+  campos: {                          // lo demás que agrega a cada entidad: unidad guardada (SI), inicial y rango válido
+    potencia_flama: { unidad: "W", inicial: 0, min: 0, max: 5000 },
+  },
+  derivadas: {                       // no se guardan: se calculan del estado y nadie las escribe
+    temperatura: { unidad: "K", min: 1, max: 5000, lectura: "°C" },
+  },
   subpasos: 1,                       // en cuántas partes iguales divide el paso del núcleo (mecánica: 10)
-  datos: "datos/termico.json",       // tabla con fuente o «verificar», más su calibración
+  datos: "datos/termico.json",       // tabla con fuente o «verificar», con su versión, más su calibración
   acciones: { },                     // lo que la mano puede hacer en este módulo (regla M2)
+  armar(ctx) { },                    // registra sus cuentas (origen, destino, motivo): nada se reserva dentro del paso
   paso(ctx, dt) { },                 // lee el estado; escribe solo sus campos y solo mueve cantidades con ctx.mover()
-  eventos: ["hierve", "se_seca"],    // los que puede emitir
+  eventos: {                         // los que puede emitir; los de umbral declaran su histéresis (§4.3)
+    hierve: { umbral: true, entra_pasos: 4, sale_pasos: 20, atencion: true },
+    se_seca: { atencion: true },
+  },
   vista(ctx, id) { },                // números ya digeridos para la física visible (§4.1)
-  invariantes(ctx) { },              // revisiones propias en modo depuración (§11)
+  invariantes(ctx) { },              // revisiones propias (§11)
+  culpables(ctx) { },                // si un paso falla: qué entidad lo causó (§11.2)
   limites: [ ],                      // simplificaciones y cuándo dejan de valer (§12), legibles por la ficha
 };
 ```
 
+**Unidades (una sola convención).** Lo que se **guarda** va siempre en SI: kg, K, J, W, m, m², m³, Pa, s, mol. Lo que
+las piezas **leen y escriben** por la API va en unidades de laboratorio (°C, g, mL, cm², kPa), y el nombre lo dice:
+`masa_g`, `temperatura_C`, `volumen_mL`. La conversión vive en un solo lugar (la frontera de la API, §4). Las tablas
+de este documento muestran las dos columnas.
+
 Lo que el núcleo le presta al módulo (`ctx`):
 
 - `ctx.leer(id, campo)` y `ctx.escribir(id, campo, valor)`: escribir solo en campos propios (un dueño por casilla).
-- `ctx.mover(libro, de, a, cantidad, motivo)`: la **única** forma de mover masa, energía o carga. Si no alcanza, mueve
-  lo que hay y lo dice; nunca deja una casilla en negativo.
+- `ctx.cuenta(libro, de, a, motivo)` (al armar) y `ctx.mover(cuenta, cantidad)` (en el paso): la **única** forma de
+  mover masa, energía o carga. Nunca deja en negativo una casilla que no puede serlo y devuelve lo que de verdad movió.
+  **Si varios procesos piden de la misma casilla en el mismo paso y no alcanza** (evaporar y verter a la vez), no gana
+  el primero: los pedidos se juntan y se reparten en proporción a lo pedido.
 - `ctx.emitir(evento, id, datos)`, `ctx.azar()` (el de la semilla), `ctx.dato(tabla, id, propiedad)`.
+- `ctx.exp(x)`, `ctx.ln(x)`, `ctx.potencia(x, y)`: las funciones matemáticas del núcleo. Un módulo **no usa** `Math.exp`,
+  `Math.log`, `Math.pow`, `**` con exponente no entero ni las trigonométricas de `Math` (§3). Lo vigila
+  `revisar-duenos.mjs`.
 
 ### 0.3 Cómo se hablan los módulos sin conocerse
 
@@ -88,19 +133,20 @@ Los módulos **no se llaman entre sí**. Se comunican por casillas comunes del e
 | Casilla o libro común | Dueño (quien escribe) | Quién la lee |
 |---|---|---|
 | Masa por sustancia y fase de cada contenido | el núcleo, por `ctx.mover` (la pide cualquiera) | todos |
-| `calor_entrante_W` de cada cuerpo (se suma en el paso y se borra) | quien produzca calor: flama, reacción, resistencia eléctrica, fricción | térmico |
-| `temperatura` | térmico | química (rapidez), eléctrico (resistencia), fluidos (densidad) |
+| Entalpía de cada cuerpo y contenido (libro `energia`) | el núcleo, por `ctx.mover`. Le asienta calor quien lo produzca: flama, reacción, resistencia eléctrica, fricción | térmico (reparte el calor y deriva la temperatura) |
+| `temperatura` (derivada de la entalpía y la composición; nadie la escribe) | — | química (rapidez), eléctrico (resistencia), fluidos (densidad) |
 | `posicion`, `velocidad`, `angulo` | mecánica; o la mano mientras sostiene el objeto | térmico (zona de flama), fluidos, óptica |
 | `fuerza_externa_N` de cada cuerpo (se suma y se borra) | fluidos (empuje, presión), la mano | mecánica |
-| `presion` del ambiente y de cada recipiente | fluidos (hoy, un valor del ambiente) | térmico (punto de ebullición) |
+| `presion` y `humedad` del ambiente (salen de `calibracion.json`, sin valor por omisión) y presión de cada recipiente | fluidos (hoy, el valor del ambiente) | térmico (punto de ebullición, evaporación) |
 | Moles por especie, `pH` | química | física visible (color), Guíame |
 
-Así, cuando entre la química, el calor de una neutralización llega al térmico por `calor_entrante_W` sin que el
-térmico cambie una línea. Lo mismo el foco que se calienta (eléctrico) o la balanza que baja al evaporarse el agua
+Así, cuando entre la química, el calor de una neutralización llega al líquido como un asiento de energía, sin que el
+térmico cambie una línea: en su turno, el térmico ve más entalpía y la reparte. Lo mismo el foco que se calienta (eléctrico) o la balanza que baja al evaporarse el agua
 (mecánica lee la masa).
 
-**Orden dentro de un paso**, fijo: acciones de la mano → mecánica → fluidos → electricidad → química → térmico →
-óptica → eventos → historiales → blindaje. Un módulo ausente se salta.
+**Orden dentro de un paso**, fijo: copiar el estado → acciones de la mano anotadas para ese paso → mecánica → fluidos →
+electricidad → química → térmico → óptica → eventos → invariantes → confirmar (o descartar, §11.2) → historiales.
+Un módulo ausente se salta.
 
 **La combustión** es el caso que cruza módulos. En la primera entrega el térmico trae su flama (§2.1) como fuente de
 calor. Cuando entre la química, la combustión pasa a ser una reacción más (§8.1) que llena las mismas casillas
@@ -111,7 +157,8 @@ se enteran.
 
 - **N1** El núcleo no importa ningún módulo ni nombra magnitudes físicas. Lo vigila `revisar-duenos.mjs`.
 - **N2** Un dueño por casilla: el núcleo rechaza en depuración la escritura en un campo ajeno.
-- **N3** Toda cantidad conservada se mueve con `ctx.mover`; nunca sumando a mano.
+- **N3** Toda cantidad conservada vive en un libro y se mueve con `ctx.mover`; nunca sumando a mano. La energía
+  también: por eso la temperatura no es una casilla, es una cuenta (§1.5).
 - **N4** Un módulo nuevo entra con su tabla de datos con fuente, sus pruebas a mano, sus invariantes y sus límites.
   Sin las cuatro cosas no se enchufa.
 - **N5** La prueba de que la interfaz alcanza: desde la fase 1, la suite del núcleo enchufa un **módulo de juguete**
@@ -127,6 +174,10 @@ se enteran.
 | `kit/ollin/datos/calibracion.json` | lo medido en la escuela, con fecha y quién midió (§10) | A, con medidas de Gato |
 | `kit/ollin/quimica.js`, `mecanica.js`, `fluidos.js`, `electricidad.js`, `optica.js` | después, uno por uno | A |
 | `kit/fenomenos.js`, `kit/grafica.js` | física visible y gráficas (con three o lienzo) | A |
+| `kit/ollin/mates.js` | exponencial, logaritmo y potencia propias (§3) | A |
+| `kit/ollin/inspector.js` | inspector de depuración; solo se carga con `?ollin=1` (§15) | A |
+| `kit/ollin/prototipo/` | prototipo de rendimiento (§11.3). **No es el motor** y ninguna pieza lo carga | A |
+| `docs/ollin-piezas.md`, `docs/validacion-ollin.md`, `docs/ollin-cambios.md` | guía y referencia generada (§16), resultados de validación (§14) y registro de cambios (§13). Nacen con la fase 1 | A |
 
 ---
 
@@ -137,46 +188,53 @@ se enteran.
 Un objeto es un cuerpo con **una sola temperatura** (modelo de capacidad concentrada). Vaso, cápsula, tubo de ensayo,
 alambre, tela de asbesto, tripié, cañón del mechero, termómetro, cerillo.
 
-| Propiedad | Unidad | Nota |
-|---|---|---|
-| `id` | — | el mismo del nodo del GLB (`capsula`, `mechero_canon`) |
-| `material` | id de §1.4 | da calor específico, conductividad, emisividad y límites |
-| `masa` | g | del cuerpo vacío (de la ficha del modelo real; si no se pesó, «verificar») |
-| `temperatura` | °C | una por cuerpo |
-| `area_aire` | cm² | superficie que da al aire (enfriamiento) |
-| `contenido` | ver 1.2 | solo los recipientes |
-| `capacidad` | mL | solo los recipientes |
-| `posicion` | m (x, y, z) | la pone la página (la mano lo mueve); el motor solo la lee |
-| `zona_de_flama` | fuera · cono frío · punta del cono · penacho | la calcula el motor con la posición y la flama |
-| `contactos` | lista | con qué toca y por cuánta área (§1.3) |
-| `hollin` | mg | depósito acumulado (lo pinta la física visible) |
-| `daño` | ninguno · agrietado · quemado | irreversible, como en la vida real |
+| Propiedad | Se guarda en | La pieza la lee o la da en | Nota |
+|---|---|---|---|
+| `id` | — | — | el mismo del nodo del GLB (`capsula`, `mechero_canon`) |
+| `material` | id de §1.4 | — | da calor específico, conductividad, emisividad y límites |
+| `masa` | kg | g | del cuerpo vacío (de la ficha del modelo real; si no se pesó, «verificar») |
+| `energia` (entalpía) | J | — | **la casilla conservada** (libro `energia`, §1.5) |
+| `temperatura` | K, derivada | °C | una por cuerpo; se calcula de la entalpía, nadie la escribe |
+| `area_aire` | m² | cm² | superficie que da al aire (enfriamiento y radiación) |
+| `contenido` | ver 1.2 | — | solo los recipientes |
+| `capacidad` | m³ | mL | solo los recipientes |
+| `posicion` | m (x, y, z) | m | la pone la página (la mano lo mueve); el motor solo la lee |
+| `cercania_flama` | 0 a 1 por zona | — | la calcula el motor con la posición y la flama; es continua (§2.1) |
+| `contactos` | lista | — | con qué toca y por cuánta área (§1.3) |
+| `hollin` | kg | mg | depósito acumulado (lo pinta la física visible) |
+| `daño` | ninguno · agrietado · quemado | — | irreversible, como en la vida real |
 
 ### 1.2 Contenido (por sustancia y fase)
 
-Dentro de un recipiente la masa se guarda **por sustancia y por fase**, en gramos. Nada se crea ni se pierde: lo que
-sale de una casilla entra a otra o a `ambiente`.
+Dentro de un recipiente la masa se guarda **por sustancia y por fase** (en kg; la pieza lee gramos). Nada se crea ni se
+pierde: lo que sale de una casilla entra a otra o a `ambiente`.
 
-| Casilla | Ejemplo | Qué la mueve |
+| Casilla | Ejemplo (como lo lee la pieza) | Qué la mueve |
 |---|---|---|
 | `liquido[s]` | agua 50 g, etanol 10 g | calentar, evaporar, verter |
 | `disuelto[s]` | sal 10 g | disolver, cristalizar |
 | `solido[s]` | arena 20 g, cristales de sal 4.6 g | asentarse, filtrar, cristalizar |
 | `suspendido` | fracción 0–1 de los sólidos | agitar, reposar |
 | `vapor_salida[s]` | g/s que se van en este paso | evaporar, hervir (lo lee la física visible) |
-| `temperatura` | °C del líquido | el líquido es un cuerpo aparte de su recipiente |
-| `capa_fondo` | °C | solo si el líquido está quieto y se calienta del fondo (§2.7) |
+| `energia` (entalpía) | J | **una sola casilla para todo el contenido**: al verter, evaporar o disolver, la energía viaja con la masa en el mismo movimiento (§1.5) |
+| `temperatura` | °C, derivada | el líquido es un cuerpo aparte de su recipiente |
+| `capa_fondo` | entalpía y masa de la capa | solo si el líquido está quieto y se calienta del fondo (§2.7): es un segundo nodo |
 
 Hoy `kit/mezcla.js` ya guarda `partes` (mL), `solidos`, `disuelto`, `cristales` y `temperatura`. El motor conserva esa
-forma (en gramos; el volumen se deriva con la densidad) para que `liquido.js` siga dibujando igual.
+forma hacia afuera (en gramos y °C; el volumen se deriva con la densidad) para que `liquido.js` siga dibujando igual.
 
 ### 1.3 Contacto y ambiente
 
-- **Contacto:** par de cuerpos + área (cm²) + tipo (`apoyado`, `dentro`, `sumergido`, `pinza`). Lo crea la página cuando
-  la mano pone una cosa sobre otra; lo quita cuando la levanta.
-- **Ambiente:** temperatura del aire (°C), presión (kPa) y corriente de aire (0–1). La presión cambia el punto de
-  ebullición (§2.3): es un ajuste del laboratorio, no un caso programado.
-- **Fuente de calor:** la flama (§2.1), una parrilla, el Sol. Entregan watts a los cuerpos según la zona.
+- **Contacto:** par de cuerpos + área (m²; la pieza da cm²) + tipo (`apoyado`, `dentro`, `sumergido`, `pinza`). Lo crea
+  la página cuando la mano pone una cosa sobre otra; lo quita cuando la levanta.
+- **Ambiente:** temperatura del aire, presión, **humedad relativa (0–1)** y corriente de aire (0–1).
+  **Presión y humedad no tienen valor por omisión:** salen de `calibracion.json` (§10, T9). Si faltan, el mundo no se
+  arma y la falla sale en las pruebas, no frente al alumno. Una escuela en altura no debe ver «100 °C» por descuido.
+  La presión cambia el punto de ebullición (§2.3): es un ajuste del laboratorio, no un caso programado.
+- **Fuente de calor:** la flama (§2.1), una parrilla, el Sol. Entregan watts a los cuerpos según su cercanía. Son
+  depósitos del libro de energía: lo que dan queda asentado.
+- **Depósitos:** `ambiente`, cada fuente, `estante` (de donde sale lo que la mano agrega) y `cuarentena` (§11.2).
+  Tienen casilla en cada libro, sin límite. Por eso la suma de **todas** las casillas de un libro no cambia nunca.
 
 ### 1.4 Tabla de datos (cada valor con su fuente)
 
@@ -188,6 +246,16 @@ Fuentes abiertas el 15 dic (todas respondieron y se leyó el valor en la página
 - **[O]** OpenStax, *University Physics Volume 2* (CC BY), cap. 1: tabla 1.3 (calores específicos,
   `openstax.org/books/university-physics-volume-2/pages/1-4-heat-transfer-specific-heat-and-calorimetry`), tabla 1.4
   (fusión y vaporización, `…/1-5-phase-changes`) y tabla 1.5 (conductividades, `…/1-6-mechanisms-of-heat-transfer`).
+- **[Q]** OpenStax, *Chemistry 2e* (CC BY): apéndice G (entalpías de formación; el 15 dic se volvió a abrir y se leyó
+  H₂O(g) −241.82, H₂O(l) −285.83, CO₂(g) −393.51 y C₃H₈(g) −103.8 kJ/mol; el butano no viene) y tabla 11.2
+  (constante de elevación del punto de ebullición del agua; la abrió B, revisión F3).
+- **[R]** Rard, LLNL, UCRL-TR-207054: salmuera saturada hierve a 107.7 ± 0.1 °C a 0.98 atm (lo abrió B, revisión F3;
+  A no lo volvió a abrir).
+- **[NOM]** NOM-016-CRE-2016, tabla 13 (DOF, 29 ago 2016; la abrió B). El texto del DOF viene mal formateado y hay un
+  acuerdo modificatorio posterior sin revisar: **confirmar la tabla en el PDF** antes de fijar el valor.
+- **[IF97]** IAPWS, «Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of
+  Water and Steam», R7-97(2012) (`iapws.org`). El 15 dic se abrió la página y se bajó el PDF, pero **no se pudo leer
+  su texto**: los coeficientes de la región 4 quedan **«verificar»** hasta copiarlos con el PDF a la vista.
 - **[P]** PubChem (PUG-View): propano CID 6334, butano 7843, etanol 702, cloruro de sodio 5234, sacarosa 5988. Entre
   paréntesis, la referencia que PubChem atribuye.
 - **[L]** LibreTexts, «Flame Tests», tabla 1 (CC BY-NC-SA).
@@ -203,8 +271,13 @@ Fuentes abiertas el 15 dic (todas respondieron y se leyó el valor en la página
 | Agua | punto de ebullición a 1 atm | 100.0 °C (373.17 ± 0.04 K) | [O] t. 1.4 · [N] |
 | Agua | calor latente de vaporización | 2256 kJ/kg | [O] t. 1.4 |
 | Agua | calor latente de fusión · punto de fusión | 334 kJ/kg · 0.00 °C | [O] t. 1.4 |
-| Agua | presión de vapor (344–373 K) | log₁₀ P(bar) = 5.08354 − 1663.125 / (T(K) − 45.622) | [N] (Bridgeman y Aldrich, 1964) |
-| Agua | presión de vapor (273–303 K) | A 5.40221 · B 1838.675 · C −31.737 | [N] (misma referencia) |
+| Agua | presión de vapor, de 273.15 a 647 K, **una sola ecuación** | IAPWS-IF97, región 4 (10 coeficientes) | [IF97]; coeficientes **verificar** al copiarlos. Prueba de la copia: los tres valores de comprobación de su tabla 35 |
+| Agua | presión de vapor (344–373 K) — mientras no esté IF97 | log₁₀ P(bar) = 5.08354 − 1663.125 / (T(K) − 45.622) | [N] (Bridgeman y Aldrich, 1964) |
+| Agua | presión de vapor (273–303 K) — mientras no esté IF97 | A 5.40221 · B 1838.675 · C −31.737 | [N] (misma referencia). **Entre 303 y 344 K (30 a 71 °C) estos dos tramos dejan un hueco**, justo donde se calienta |
+| Agua | presión de vapor (255.9–373 K), un solo tramo, menos fino | A 4.6543 · B 1435.264 · C −64.848 (bar, K) | [N] (Stull, 1947; leído el 15 dic). Lo usa el prototipo; da 373.60 K a 1 atm (0.45 K de más) |
+| Agua | entalpía de formación: líquido · gas (25 °C) | −285.83 · −241.82 kJ/mol → evaporar a 25 °C cuesta 44.01 kJ/mol = **2443 kJ/kg** | [Q] G (calculado aquí) |
+| Agua | elevación del punto de ebullición, K_b | 0.512 °C·kg/mol | [Q] t. 11.2 |
+| Salmuera saturada | punto de ebullición medido | 107.7 ± 0.1 °C a 0.98 atm | [R] |
 | Agua | vapor: calor específico (100 °C, presión constante) | 2020 J/(kg·°C) | [O] t. 1.3 |
 | Agua | hielo: calor específico | 2090 J/(kg·°C) | [O] t. 1.3 |
 | Agua | conductividad | 0.6 W/(m·°C) | [O] t. 1.5 |
@@ -218,21 +291,22 @@ Fuentes abiertas el 15 dic (todas respondieron y se leyó el valor en la página
 | Etanol | temperatura de autoignición | 363 °C | [P] (NFPA, 14.ª ed.); ICSC dice 400 °C |
 | Etanol | densidad · masa molar | 0.7893 g/cm³ a 20 °C · 46.07 g/mol | [P] (CRC, 95.ª ed.) · [P] |
 | Sal (NaCl) | solubilidad en agua a 25 °C | 36.0 g por 100 g de agua | [P] (CRC, 94.ª ed.); ya está en `sustancias.json` |
-| Sal (NaCl) | solubilidad en agua hirviendo | 1 g en 2.6 mL (≈ 38.5 g por 100 mL) | [P] (Merck Index, 2013) |
+| Sal (NaCl) | solubilidad en agua hirviendo | 1 g en 2.6 mL → 38.5 g por 100 mL → **40.1 g por 100 g de agua** (100 mL de agua a 100 °C pesan 95.84 g, [O1] t. 14.2) | [P] (Merck Index, 2013). Supone que los mL se miden en caliente: **verificar** con T7 |
 | Sal (NaCl) | punto de fusión | 800.7 °C | [P] (CRC, 94.ª ed.) |
 | Sal (NaCl) | densidad | 2.17 g/cm³ (25 °C) | [P] (CRC, 94.ª ed.) |
-| Sal (NaCl) | calor específico del sólido | 50.50 J/(mol·K) a 298 K → 0.864 J/(g·K) | [N] (Shomate, Chase 1998; calculado aquí, §5.7; masa molar 58.44 g/mol, [P]) |
+| Sal (NaCl) | calor específico del sólido | 50.50 J/(mol·K) a 298 K → 0.864 J/(g·K) | [N] (Shomate, Chase 1998, válido de 298 a 1073 K; calculado aquí, §5.7; masa molar 58.44 g/mol, [P]) |
 | Sal (NaCl) | color en la flama (sodio) | «strong, persistent orange» (naranja intenso) | [L] |
-| Azúcar (sacarosa) | solubilidad en agua a 25 °C | 200 g por 100 mL | [P] (ICSC) |
+| Azúcar (sacarosa) | solubilidad en agua a 25 °C | 200 g por 100 mL → 200.6 g por 100 g de agua (agua a 25 °C: 997 kg/m³, **verificar**; la diferencia es menor que la del dato) | [P] (ICSC) |
 | Azúcar (sacarosa) | al calentar | se descompone entre 160 y 186 °C (320–367 °F); no hierve | [P] (NIOSH, OSHA; CRC: 185.5 °C) |
 | Arena | calor específico | 840 J/(kg·°C) (como «concreto, granito») | [O] t. 1.3 (aproximación) |
 | Arena | densidad | 2.6 g/mL | **verificar** (ya marcado en `sustancias.json`) |
-| Propano | calor de combustión (gas) | −2219.2 ± 0.46 kJ/mol | [N] (Pittam y Pilcher, 1972) |
+| Propano | calor de combustión **superior** (gas; el agua producida queda líquida) | −2219.2 ± 0.46 kJ/mol | [N] (Pittam y Pilcher, 1972) |
+| Propano | calor de combustión **inferior** (el agua sale como vapor: es el de una flama abierta) | 2219.2 − 4 × 44.01 = **2043.2 kJ/mol = 46.33 kJ/g** | calculado aquí con [N] y [Q] G; el valor de tabla del inferior: **verificar** |
 | Propano | límites de inflamabilidad en aire | 2.1 % a 9.5 % en volumen | [P] (NFPA, 13.ª ed.) |
 | Propano | temperatura de autoignición | 450 °C | [P] (NFPA, 13.ª ed.; ICSC) |
-| Butano | calor de combustión (gas) | −2877.5 ± 0.63 kJ/mol | [N] (Pittam y Pilcher, 1972) |
+| Butano | calor de combustión superior (gas) · inferior | −2877.5 ± 0.63 kJ/mol · 2877.5 − 5 × 44.01 = 2657.4 kJ/mol = 45.72 kJ/g | [N] (Pittam y Pilcher, 1972) · calculado aquí |
 | Butano | temperatura de autoignición | 287 °C (NFPA) o 365 °C (ICSC): las fuentes no coinciden | [P]; **verificar** cuál usar |
-| Gas LP de la escuela | proporción propano/butano | — | **verificar** (proveedor o norma) |
+| Gas LP de la escuela | proporción propano/butano | propano 60 % mínimo en volumen; butanos 40 % máximo | [NOM] (confirmar en el PDF). Es un intervalo, no una mezcla exacta: el gasto medido en T8 sigue haciendo falta |
 | Aire | calor específico (presión constante) | 1015 J/(kg·°C) | [O] t. 1.3 |
 | Aire | conductividad | 0.023 W/(m·°C) | [O] t. 1.5 |
 | Aire | oxígeno en volumen | 20.95 % | **verificar** (valor de libro, no abierto) |
@@ -242,7 +316,7 @@ Fuentes abiertas el 15 dic (todas respondieron y se leyó el valor en la página
 
 | Material | Calor específico J/(kg·°C) | Conductividad W/(m·°C) | Otros | Fuente |
 |---|---|---|---|---|
-| Vidrio (genérico) | 840 | 0.84 | — | [O] t. 1.3 y 1.5 |
+| Vidrio (genérico) | 840 | 0.84 | — | [O] t. 1.3 y 1.5 (toda la tabla 1.5 es «cerca de 0 °C») |
 | Vidrio de borosilicato (DURAN) | **verificar** (la página solo trae gráfica; mientras, 840) | 1.2 (a 90 °C) | densidad 2.23 g/cm³; se transforma a 525 °C; se ablanda a 825 °C | [S] |
 | Cobre | 387 | 390 | funde a 1083 °C | [O] t. 1.3, 1.5 y 1.4 |
 | Hierro, acero | 452 | 80 | — | [O] |
@@ -258,7 +332,9 @@ Fuentes abiertas el 15 dic (todas respondieron y se leyó el valor en la página
 | Dato | Valor | Fuente |
 |---|---|---|
 | Constante de Stefan–Boltzmann | 5.67 × 10⁻⁸ W/(m²·K⁴) | [O] §1.6 |
-| Emisividad: filamento de tungsteno · negro de humo (hollín) | 0.5 · 0.95 | [O] §1.6 |
+| Emisividad: filamento de tungsteno · negro de carbón | 0.5 · 0.95 | [O] §1.6. La fuente dice «carbon black (printer toner)»; usar 0.95 para el hollín es una **suposición** nuestra |
+| Emisividad de vidrio, porcelana y metal oxidado | — | **verificar**; mientras, 0.9 de prueba |
+| Coeficiente de convección natural del aire · de la película de agua junto a una pared | 8 · 500 W/(m²·K) | valores típicos sin fuente abierta: **verificar**; los fija la calibración T3 |
 | Flama azul, punta del cono interno | 1500 °C ([F]) · «about 1200 °C» ([A]) | `mechero/datos.json` |
 | Interior del cono (gas sin quemar) | 300 °C | [F] |
 | Flama amarilla: temperatura | — | **verificar** (no se encontró) |
@@ -271,17 +347,52 @@ Fuentes abiertas el 15 dic (todas respondieron y se leyó el valor en la página
 | Parámetro | Hoy | Cómo se calibra |
 |---|---|---|
 | `potencia_util_W`: watts que entran al recipiente con flama azul y gas abierto | 250 W (`POTENCIA_W` de `separacion.js`, marcado «verificar») | cronometrar 100 mL de agua de 20 a 90 °C (§5.1 al revés) |
-| `tau_enfriar_s` de cada recipiente | 240 s (`mezcla.js`) | termómetro y cronómetro: tiempo de 80 a 50 °C |
+| `h_aire` de cada recipiente (convección; la radiación se calcula aparte) | sale de τ = 240 s (`mezcla.js`) | T3 tapado (§10) |
+| `k_e` (evaporación de la superficie) | — | diferencia entre T3 destapado y tapado |
+| `h_pelicula` (película del líquido junto a la pared, §2.2) | 500 W/(m²·K) de prueba | diferencia de temperatura entre vaso y agua al calentar (T1 con dos termómetros) |
+| `presion` y `humedad` del ambiente | — (sin valor por omisión) | T9 |
 | `aire_primario_max`: fracción del aire necesario que mete el collarín abierto | — | ajustar hasta que el cambio amarilla → azul caiga donde cae hoy |
 | Umbrales de flama calada y flama que sopla | los de `quemador.js` | se copian tal cual (§6, riesgo 1) |
 | `sobrecalentamiento_golpe_C` (§2.7) | — | video de un tubo real; mientras, **verificar** |
+
+### 1.5 Entalpía: la casilla que se conserva
+
+En la versión 2 la temperatura era una casilla que el térmico escribía directo, y la energía guardada no vivía en
+ningún lado. Eran dos contabilidades que podían separarse: al verter o evaporar, la masa se movía por un libro y su
+energía no la acompañaba. Ahora:
+
+- Cada cuerpo y cada contenido tiene **una casilla de entalpía H (J)** en el libro `energia`.
+- Estado de referencia, fijo: **0 °C (T₀ = 273.15 K)**, agua líquida y sólidos a esa temperatura. H solo importa por
+  sus diferencias; bajo 0 °C es negativa y no pasa nada.
+- Entalpía por kilogramo de cada cosa:
+
+| Qué | h (J/kg) |
+|---|---|
+| Sólido (el cuerpo de un vaso, arena, sal, lo disuelto) | c × (T − T₀) |
+| Líquido | c_l × (T − T₀) |
+| Vapor | c_l × (T_n − T₀) + L_v + c_v × (T − T_n), con T_n el punto de ebullición normal (el de la tabla de L_v) |
+| Hielo | −L_f + c_h × (T − T₀) |
+
+- H = Σ mᵢ × hᵢ(T) y C = Σ mᵢ × cᵢ (J/K). **La temperatura se deriva:** T = T₀ + H / C. Si hay líquido y H pasa de
+  C × (T_eb − T₀), la temperatura es T_eb y lo que sobra está hirviendo (§2.3).
+
+Lo que sale solo, sin código propio:
+
+- **La meseta de ebullición:** H sigue subiendo, T no.
+- **Verter y mezclar** es mover masa y su m × h(T) en el mismo movimiento. La prueba de 50.0 °C de §5.7 sale exacta.
+- **El vapor se lleva su energía** en un solo asiento: m × h_vapor.
+- **Evaporar en frío cuesta más que hirviendo**, como en la realidad: h_vapor(T) − h_líquido(T) =
+  L_v + (c_l − c_v) × (T_n − T). A 25 °C: 2256 + (4.186 − 2.02) × 75 = **2418 kJ/kg**. Con las entalpías de formación
+  ([Q] G) son 2443 kJ/kg: queda 1.0 % abajo sin agregar ningún dato. Se declara en §12.
+
+No entra (límite, §12): el calor de disolución (la sal enfría un poco el agua al disolverse) y el calor de mezcla.
 
 ---
 
 ## 2. Módulo térmico · procesos y fórmulas
 
-Todo en SI por dentro (J, W, kg, K, s); las piezas leen °C, g y mL. Cada proceso es una función pura del estado que
-mueve energía o masa de una casilla a otra.
+Todo en SI por dentro (J, W, kg, K, s, m², Pa); las piezas leen °C, g y mL (§0.2). Cada proceso es una función pura del
+estado que mueve energía o masa de una casilla a otra con un asiento.
 
 ### 2.1 Combustión y calor de la flama
 
@@ -290,8 +401,9 @@ Reacciones: C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O · C₄H₁₀ + 6.5 O₂ �
 - **Aire necesario** (por volumen de gas, con 20.95 % de O₂): propano 5 / 0.2095 = 23.9; butano 6.5 / 0.2095 = 31.0.
   La mezcla exacta lleva 1 / (1 + 23.9) = **4.0 % de propano**: cae dentro de 2.1–9.5 % [P], como debe.
 - **Gas:** `gasto` (g/s) = `gasto_max` × llave / 90.
-- **Potencia química:** P_q (W) = gasto × calor de combustión. Propano: 2219.2 kJ/mol ÷ 44.10 g/mol = **50.33 kJ/g**
-  (masa molar: [P]). 1 g de propano por minuto son 839 W.
+- **Potencia química:** P_q (W) = gasto × calor de combustión **inferior** (en una flama abierta el agua sale como
+  vapor y se lleva su calor). Propano: 2043.2 kJ/mol ÷ 44.10 g/mol = **46.33 kJ/g** (masa molar: [P]). 1 g de propano
+  por minuto son **772 W**. Con el superior (50.32 kJ/g, 839 W) la eficiencia η de T8 saldría 8 % baja.
 - **Aire primario:** λ = `aire_primario_max` × collarín / 90 (fracción del aire necesario que entra por las ventanas;
   el resto lo toma la flama de alrededor).
 - **Tipo de flama, color, temperatura y hollín salen de λ y del gasto:**
@@ -306,40 +418,120 @@ Reacciones: C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O · C₄H₁₀ + 6.5 O₂ �
   λ₁, λ₂ y k_h son de calibración. El gas sin quemar (gramos en el aire cerca de la boca) se integra con el gasto y se
   ventila con el tiempo; si llega una flama cuando la fracción está entre 2.1 % y 9.5 %: llamarada. Hoy eso es «más de
   3 s de gas suelto».
-- **Calor que llega a un cuerpo:** P = η(zona) × P_q, con η por zona de flama (punta del cono > penacho > lado > fuera).
-  η × P_q con flama azul y recipiente sobre la tela debe dar `potencia_util_W`. Para un alambre delgado en la flama se
-  usa convección: P = h_f × A × (T_flama(zona) − T), con h_f de calibración.
+- **Calor que llega a un cuerpo:** P = η × P_q. **η es continua con la posición**: cada zona (punta del cono, penacho,
+  lado) tiene su η de calibración en el centro, y entre zonas se interpola en una franja de ancho declarado (1 cm de
+  prueba). Con la mano temblando en la frontera la potencia cambia poco a poco, no a saltos. η × P_q con flama azul y
+  recipiente sobre la tela debe dar `potencia_util_W`. Para un alambre delgado en la flama se usa convección:
+  P = h_f × A × (T_flama − T), con h_f de calibración y T_flama interpolada igual.
+- Lo que la flama entrega es un asiento del depósito `flama` al cuerpo; así aparece en el balance (§9.2).
 
-### 2.2 Transferencia por contacto y enfriamiento al aire
+### 2.2 Cómo se reparte el calor: toda la mesa a la vez
 
-- **Entre dos cuerpos que se tocan:** P = G × (T_a − T_b), con G (W/K) = k × A / d (conducción, [O] ec. 1.9) para
-  paredes (vaso ↔ su líquido, tela ↔ cápsula) o un G de contacto calibrado para apoyos (pinza ↔ tubo).
-- **Al aire (Newton):** P = h × A × (T − T_aire) → T(t) = T_aire + (T₀ − T_aire) × e^(−t/τ), τ = m × c / (h × A).
-  h depende de la corriente de aire del ambiente. h o τ son de calibración por recipiente.
-- **Radiación** (solo arriba de 400 °C, donde ya pesa): P = σ × e × A × (T⁴ − T_aire⁴), T en kelvin ([O] ec. 1.10).
-- **Integración estable:** cada cuerpo suma sus conductancias ΣG y su temperatura de equilibrio T\* del paso, y avanza
-  T ← T\* + (T − T\*) × e^(−Δt × ΣG / C), con C = m × c (J/K). No oscila con ningún Δt, ni con un alambre de 0.1 g.
+**Conductancias (W/K)**
+
+- **A través de una pared** (vaso ↔ su líquido, tela ↔ cápsula): resistencias en serie,
+  1/G = 1/(h_dentro × A) + d/(k × A) + 1/(h_fuera × A). La conducción sola (k × A / d, [O] ec. 1.9) ignora la película
+  del líquido pegada a la pared. Vidrio de 1 mm con k = 1.2: k/d = 1200 W/(m²·K); con una película de agua de 500
+  queda en **353**. La fórmula de la versión 2 daba 3.4 veces de más. Las h son de calibración.
+- **Apoyos** (pinza ↔ tubo, tripié ↔ tela): un G de contacto calibrado.
+- **Al aire, convección (Newton):** G_aire = h × A. h depende de la corriente de aire; es de calibración por recipiente.
+- **Al aire, radiación: siempre encendida.** P = σ × e × A × (T⁴ − T_aire⁴), T en kelvin ([O] ec. 1.10). La versión 2
+  la prendía «arriba de 400 °C», y era un error: con emisividad 0.9, aire a 22 °C y convección de 8 W/(m²·K)
+  («verificar»), la radiación pesa desde el principio.
+
+| Temperatura del cuerpo | Radiación (W/m²) | Convección (W/m²) |
+|---|---|---|
+| 50 °C | 169 | 224 |
+| 100 °C | 602 | 624 |
+| 200 °C | 2170 | 1424 |
+| 400 °C | 10 091 | 3024 |
+
+  Dentro del paso se usa linealizada: G_rad = σ × e × A × (T² + T_aire²) × (T + T_aire), con la T del inicio del paso
+  (a 100 °C son 7.7 W/(m²·K), casi lo mismo que la convección). Cuesta dos multiplicaciones por cuerpo y no mete
+  ningún escalón en la curva de enfriamiento. Consecuencia: el enfriamiento ya no es una exponencial con una sola τ
+  (§10, T3).
+
+**Integración: Euler implícito sobre la red completa**
+
+La versión 2 avanzaba cada cuerpo por separado, con los vecinos congelados: lo que perdía uno no era lo que ganaba
+el otro. Ahora se despejan las temperaturas nuevas de **todos** los cuerpos a la vez:
+
+> (C/Δt + L) × T_nueva = (C/Δt) × T + P + G_aire × T_aire
+
+- C: capacidades (J/K), en la diagonal. L: matriz de conductancias de los contactos (simétrica). P: fuentes (flama,
+  y con signo menos lo que enfría la evaporación).
+- **Cómo se resuelve:** la matriz es simétrica y definida positiva → factorización de Cholesky. Solo usa + − × ÷ y
+  raíz cuadrada, que dan los mismos bits en todos los navegadores (§3). La mesa de la separación es un sistema de
+  12 × 12. Con más de unos 20 cuerpos, la mesa se parte en **islas** (grupos de cuerpos que se tocan) y se resuelve
+  cada una (§11.3).
+- **Cada flujo se asienta:** Q = G × (T_a − T_b)_nueva × Δt pasa por `ctx.mover`. Lo que sale de un cuerpo entra al
+  otro: la energía se conserva **por construcción**, aunque la solución tenga redondeo. La entalpía solo cambia por
+  asientos y la temperatura se vuelve a derivar de ella.
+- **Estable con cualquier Δt:** no oscila ni con un alambre de 0.1 g ni con una lámina de cobre en agua.
+- **Los contenidos que hierven** entran fijos en T_eb (§2.3).
+
+Las tres cuentas de la revisión, rehechas (Δt = 50 ms; las reproduce el prototipo):
+
+| Caso | Versión 2 | Solución exacta | Versión 3 (implícito) |
+|---|---|---|---|
+| Vaso de vidrio (16.8 J/K, 100 °C) y su agua (41.86 J/K, 20 °C), G = 6 W/K, a los 10 s | 43.37 y 42.85 °C; **sobran 5.09 J** | 43.29 y 42.76 °C (equilibrio: 42.91) | 43.32 y 42.75 °C; 0 J |
+| Lámina de cobre (7.7 J/K, 127 °C) y agua (209.3 J/K, 27 °C), G = 3900 W/K, **un paso** | el agua salta a 87.6 °C: **aparecen 11 916 J** | los dos a 30.55 °C | cobre 34.09, agua 30.42 °C; 0 J |
+| Alambre (0.037 J/K, 1000 °C) y cápsula (40 J/K, 22 °C), G = 0.05 W/K, un paso | 936.10 y 22.06 °C; sobran 0.08 J | 936.10 y 22.06 °C | 938.10 y 22.06 °C; 0 J |
+
+**Lo que cuesta en exactitud (y se declara).** Euler implícito es de primer orden: suaviza de más lo que pasa rápido.
+El error es de alrededor de Δt / (2τ) del cambio.
+
+- Enfriamiento con τ = 240 s, a los 240 s: 0.0031 °C de más (0.006 %). Con Δt a la mitad, 0.0015; a la cuarta parte,
+  0.0008: baja a la mitad cada vez, como promete el método (prueba de convergencia, §5.8).
+- Un cuerpo con τ = 1 s (un alambre): al segundo le queda 37.7 % de la diferencia en vez de 36.8 %.
+- Lo que es más rápido que el paso (el caso del cobre, τ = 2 ms) llega al equilibrio en dos o tres pasos en vez de
+  en milisegundos: el camino no se ve, pero el final y la energía están bien. Nadie lo distingue a 20 pasos por segundo.
+
+No se adoptó la alternativa «par por par con la solución exacta de dos cuerpos»: conserva, pero el resultado depende
+del orden de los pares.
 
 ### 2.3 Calentamiento y ebullición con calor latente
 
-- Mientras T < T_eb: ΔT = Q / Σ(mᵢ × cᵢ) (el líquido y lo disuelto).
-- **T_eb sale de la presión**, no es constante: se despeja de Antoine, T_eb(K) = B / (A − log₁₀ P(bar)) − C.
-- En T_eb la temperatura se queda fija y el calor que sobra evapora: ṁ (kg/s) = P_sobra / L_v.
-- Mezcla de líquidos (agua + etanol): cada uno con su presión de vapor; hierve cuando la suma iguala la presión del
-  ambiente y se va primero más del volátil. Sale la destilación sin programarla.
-- Simplificación declarada: no se sube el punto de ebullición por la sal disuelta (**verificar** el tamaño del efecto
-  si se quiere mostrar).
+- **Mientras no hierve**, la temperatura sale de la entalpía (§1.5): T = T₀ + H / Σ(mᵢ × cᵢ), con el líquido y lo
+  disuelto.
+- **T_eb no es constante.** El líquido hierve cuando la suma de las presiones de vapor de lo que contiene iguala la
+  presión del ambiente: Σ xᵢ × γᵢ × P_vapor,ᵢ(T_eb) = P. Con agua sola es la ecuación de la presión de vapor al revés.
+- **La meseta sale sola.** En la solución de §2.2 el contenido que hierve entra fijo en T_eb. Los asientos del paso
+  dejan su entalpía por encima de C × (T_eb − T₀); lo que sobra se va como vapor: m = exceso / L_v, y ese vapor se
+  lleva m × (c_l × (T_eb − T₀) + L_v) en un asiento de masa y otro de energía. No hay un caso especial «en T_eb la
+  temperatura se queda fija».
+- Si al resolver otro contenido llega a T_eb, se fija y el paso se vuelve a resolver (máximo 3 vueltas, número fijo).
+- **Sal y azúcar suben el punto de ebullición.** Lo disuelto no se evapora, pero baja la fracción molar del agua:
+  x_agua = n_agua / (n_agua + i × n_soluto), con i = 2 para la sal (dos iones) y 1 para el azúcar. Es la misma
+  ecuación de arriba; no hay código aparte.
+
+| Mezcla | x del agua | T_eb sube (cuenta ideal, a 1 atm) | Referencia |
+|---|---|---|---|
+| 5 g de sal en 100 g de agua | 0.970 | 0.9 °C | con K_b ([Q] t. 11.2): 0.9 °C |
+| 10 g en 50 g (la prueba 5.3, al empezar) | 0.890 | **3.3 °C** | con K_b: 3.5 °C |
+| Saturada (36 g en 100 g) | 0.818 | **5.7 °C** | con K_b: 6.3 °C. Medido [R]: 107.7 °C a 0.98 atm, unos 8.3 °C arriba del agua sola |
+
+  En la práctica de separación el termómetro ya no marca 100.0 °C mientras se evapora la salmuera: sube de 103 a
+  106 °C conforme se concentra. La cuenta ideal se queda unos 2.6 °C corta al saturar: límite declarado (§12) y caso
+  de validación (§14).
+- **Mezclas de líquidos (agua con alcohol).** La cuenta ideal (γ = 1) falla hasta por 10 °C y no tiene azeótropo
+  (revisión F2). Regla: **cada par de líquidos lleva sus coeficientes de actividad con fuente** en la tabla de datos;
+  sin ellos el par se marca «no se simula». Hoy el par agua–etanol **no tiene coeficientes con fuente abierta
+  («verificar»)**: la mezcla se calienta y se evapora más del volátil, pero la ficha dice que la temperatura de
+  ebullición y la composición del vapor son solo una tendencia, y no se hace una práctica de destilación sobre eso.
 
 ### 2.4 Evaporación (sin hervir)
 
-ṁ = k_e × A_superficie × (P_vapor(T) − humedad × P_vapor(T_aire)) × (1 + corriente), y se lleva L_v × ṁ del líquido
-(por eso el líquido que se evapora se enfría). k_e es de calibración: un vaso con agua al aire no debe bajar a la vista
+ṁ = k_e × A_superficie × (P_vapor(T) − humedad × P_vapor(T_aire)) × (1 + corriente). `humedad` es del ambiente y sale
+de la calibración (§1.3). El vapor se lleva ṁ × h_vapor(T) del líquido en un asiento (§1.5): por eso el líquido que se
+evapora se enfría, y en frío le cuesta más que hirviendo. k_e es de calibración: un vaso con agua al aire no debe bajar a la vista
 en una clase. Con etanol, P_vapor es mucho mayor y sí se nota: mismo código.
 
 ### 2.5 Disolución y cristalización
 
-- Capacidad: m_max = solubilidad(T) × m_agua / 100. Solubilidad(T) se interpola entre los puntos con fuente (sal: 36.0 a
-  25 °C y ≈ 38.5 a 100 °C).
+- Capacidad: m_max = solubilidad(T) × m_agua / 100, con la solubilidad **siempre en gramos por 100 g de agua** (nunca
+  por 100 mL: el agua caliente pesa menos). Solubilidad(T) se interpola entre los puntos con fuente (sal: 36.0 a 25 °C
+  y 40.1 a 100 °C; este último «verificar», §1.4).
 - **Disolver:** d m_disuelto/dt = k_d × (1 + agitación) × (1 − m_disuelto / m_max) × m_sólido. Agitar o calentar lo
   apura; al llegar a m_max ya no entra más y el resto se queda en el fondo (saturada).
 - **Cristalizar:** si m_disuelto > m_max (porque se evaporó agua o se enfrió), el exceso pasa a `solido` como cristales.
@@ -351,6 +543,11 @@ en una clase. Con etanol, P_vapor es mucho mayor y sí se nota: mismo código.
 Sin líquido, el calor entra solo al recipiente y a la costra: C es pequeña y la temperatura sube rápido (hoy es un tope
 fijo de 300 °C). Con eso: la sal salta («crepita», calibración), el azúcar pasa de 160 °C y se quema, el vidrio pasa de
 su límite o recibe agua fría estando caliente y se agrieta (umbral: **verificar**), la porcelana aguanta.
+
+**Casi seco.** Con miligramos de líquido la capacidad tiende a cero y cualquier cociente se dispara. Regla: por debajo
+de **1 mg** de líquido el contenido se da por seco. Ese residuo sale al ambiente con un asiento propio («residuo al
+secarse»), y la entalpía que quede pasa a la costra o al recipiente con otro. Lo que se deja de cobrar es a lo más
+1 mg × L_v = 2.3 J, y queda a la vista en el balance.
 
 ### 2.7 Hervor violento (líquido quieto calentado solo del fondo)
 
@@ -370,60 +567,84 @@ coeficiente que depende de la agitación (mover el tubo en la flama, inclinarlo,
 
 - **Paso fijo:** Δt = 50 ms de tiempo del mundo (20 pasos por segundo). La física visible interpola entre pasos.
   Un módulo que necesite más detalle divide el paso en partes iguales (`subpasos`, §0.2): la mecánica usa 10 (5 ms).
-- **Determinista:** el estado después de N pasos es siempre el mismo. El motor no lee `performance.now()`, `Date` ni
-  `Math.random()`; lo aleatorio (dónde nace la burbuja, cuándo salta la sal) usa un generador con semilla guardado en el
-  estado. Los cuerpos y contactos se recorren en orden de creación. Un cel lento da menos pasos por cuadro, pero llega
-  al mismo estado.
+- **El tiempo se cuenta con enteros.** El reloj del mundo es `paso × Δt`, con `paso` entero; nunca se suma 0.05 cada
+  vez (sumando, a la hora de mundo el reloj marca 3600.000000004331 s). `__t`, «durante 10 s» (= 200 pasos) y los
+  historiales usan el número de paso.
+- **Determinista:** el estado después de N pasos es siempre el mismo, en cualquier aparato. Para eso:
+  - el motor no lee `performance.now()`, `Date` ni `Math.random()`; lo aleatorio (dónde nace la burbuja, cuándo salta
+    la sal) usa un generador con semilla guardado en el estado;
+  - cuerpos, contactos y cuentas viven en **arreglos y se recorren por índice**. Nunca por las llaves de un objeto: si
+    un id parece número («1», «2»), JavaScript lo recorre primero y en orden numérico;
+  - **funciones matemáticas propias.** La norma del lenguaje deja libre la aproximación de `Math.exp`, `Math.log`,
+    `Math.pow`, `Math.sin` y demás; + − × ÷ y la raíz cuadrada sí están fijadas bit a bit (IEEE 754; JavaScript no
+    fusiona multiplicación y suma). El núcleo trae su exponencial, su logaritmo y su potencia, hechas solo con esas
+    operaciones (transcripción de `e_exp.c`, `e_log.c` y `e_pow.c` de FreeBSD, licencia libre con aviso; es el mismo
+    algoritmo de `@stdlib`, que la revisión propone reusar: se decide al implementar). Lo medido está en §11.3;
+  - **las acciones de la mano entran solo al inicio de un paso**, y la bitácora guarda el **número de paso** en que
+    entró cada una, no los milisegundos. Repetir la bitácora no puede caer un paso antes o después.
 - **Acumulador:** cada cuadro la página da los ms reales; el motor acumula `ms × factor` y da los pasos enteros que
-  quepan. Un cuadro trabado (pestaña oculta) no adelanta de golpe: tope de 250 ms reales, como `kit/reloj.js`.
+  quepan. Un cuadro trabado no adelanta de golpe: tope de 250 ms reales, como `kit/reloj.js`. Un cel lento da menos
+  pasos por cuadro, pero llega al mismo estado.
+- **Pestaña oculta: el mundo se pausa** y el reloj de la práctica lo dice («en pausa»). Una práctica de «déjalo
+  enfriar 10 minutos» no avanza si el alumno cambia de aplicación; al volver sigue donde iba.
+- **Si el paso tarda más que el tiempo real** (cel muy lento, mesa muy grande): el mundo corre en **cámara lenta** y
+  se avisa. Nunca se saltan pasos ni se cambia Δt. Con el tiempo acelerado, baja el factor.
 - **Acelerar («calentar 5 minutos»):** `mundo.adelantar(300)` pone una meta de 6000 pasos. Se dan en tandas con tope de
   tiempo por cuadro; el reloj de la práctica corre a la vista (el de `kit/reloj.js`, que pasa a leer el tiempo del
   mundo). **Se frena solo** si en el camino hay un evento que pide atención (hierve, casi seco, proyecta, se quema):
-  igual que en la vida real, nadie deja la cápsula 5 minutos sin mirar.
+  igual que en la vida real, nadie deja la cápsula 5 minutos sin mirar. **El freno se decide dentro del paso**, no
+  por cuadro: el mundo se detiene en el mismo paso en todos los aparatos.
 - **Costo: máximo 1 ms por cuadro en cel barato** (CPU ×6, lección 4).
-  - Mesa típica: 12 cuerpos, 20 contactos, 1 flama. Un paso es un recorrido de arreglos (`Float64Array` creados al
-    armar la mesa; ninguna reserva de memoria dentro del paso) con una exponencial por cuerpo.
-  - Estimación, **sin medir** (la cambia el prototipo de §11.3): 5–20 µs por paso → 50 pasos o más por milisegundo → al menos ×150 de aceleración dentro
-    del presupuesto. En tiempo normal es 1 paso cada 3 cuadros: no se nota.
+  - Mesa típica: 12 cuerpos, 20 contactos, 1 flama. Un paso es: copiar el estado, armar y resolver un sistema de
+    12 × 12, unos 50 asientos y los invariantes. Todo sobre `Float64Array` creados al armar la mesa; ninguna reserva
+    de memoria dentro del paso.
+  - **Medido** con el prototipo (§11.3), mesa de la separación: **2.2 µs por paso en la PC; con CPU ×6, mediana de 19
+    a 20 y percentil 95 de 21 a 22 µs** (dos medidas). A 22 µs caben 45 pasos en 1 ms: acelerar ×135 dentro del presupuesto. En tiempo normal
+    es 1 paso cada 3 cuadros: no se nota. La estimación de la versión 2 (5 a 20 µs) quedó corta por poco.
+  - Falta el dato que decide: un cel real (lección 4).
+  - `probar-ollin.mjs` gana la medida de µs por paso con las dos mesas, con tope (§11.4).
   - El tope se cumple midiendo: la tanda se corta al llegar a 1 ms (cuántos pasos da un cuadro no cambia el resultado).
-  - `medir-arranque.mjs` gana una medida: µs por paso con la mesa de la separación; falla si pasa de 20 µs en el peor
-    caso.
-- **Guardar y repetir:** el estado es un objeto plano (JSON). Una prueba fija la semilla, da N pasos y compara. Sirve
-  también para «regresar al inicio de la práctica» sin recargar.
+- **Guardar y repetir:** el estado se guarda con el codificador del núcleo (§0.1) y se vuelve a leer idéntico, bit
+  a bit. Una prueba fija la semilla, da N pasos y compara la huella. Sirve también para «regresar al inicio de la
+  práctica» sin recargar.
 
 ---
 
 ## 4. API para las piezas
 
-Forma propuesta (nombres por confirmar; aquí no hay implementación). Un solo dueño: `kit/ollin/nucleo.js` con sus módulos, sin three ni DOM,
-para probarse en node como `mezcla.js`.
+**Versión 1 de la API: estos nombres quedan congelados** (§13). Todo número lleva su unidad en el nombre (`_g`, `_mL`,
+`_C`, `_cm2`, `_s`, `_W`). Un solo dueño: `kit/ollin/nucleo.js` con sus módulos, sin three ni DOM, para probarse en
+node como `mezcla.js`.
 
 ```
-const M = crearMundo({ modulos: [termico], ambiente: { temperatura: 22, presion_kPa: 101.3 }, semilla: 1 });
+// el ambiente sale de calibracion.json (temperatura, presión, humedad). Sin presión o sin humedad el mundo no se arma.
+const M = crearMundo({ modulos: [termico], calibracion, semilla: 1 });
 
 // objetos
-M.objeto("capsula", { material: "porcelana", masa: 85, capacidad: 75, area_aire: 60 });
-M.poner("capsula", { agua: 50, disuelto: { sal: 10 } });          // gramos
-M.mover("alambre", posicion);                                      // la mano; el motor saca la zona de flama
+M.objeto("capsula", { material: "porcelana", masa_g: 85, capacidad_mL: 75, area_aire_cm2: 60 });
+M.poner("capsula", { agua_g: 50, disuelto_g: { sal: 10 }, temperatura_C: 22 });
+M.mover("alambre", posicion_m);                                    // la mano; el motor saca la cercanía a la flama
 
 // contactos y fuentes
-M.contacto("tela", "capsula", { area: 20, tipo: "apoyado" });      // M.soltar("tela", "capsula") al levantar
-M.flama("mechero", { gas: "lp", llave: 90, collarin: 45, boca: posicion });   // la página solo pasa llave y collarín
-M.verter("vaso", "capsula", gramos);                               // conserva masa y energía
+M.contacto("tela", "capsula", { area_cm2: 20, tipo: "apoyado" });  // M.soltar("tela", "capsula") al levantar
+M.flama("mechero", { gas: "lp", llave_grados: 90, collarin_grados: 45, boca_m: posicion_m });
+M.verter("vaso", "capsula", { masa_g: 20 });                       // conserva masa y energía en el mismo movimiento
 
 // tiempo
-M.cuadro(msReales);      M.factor = 8;      M.adelantar(300);      M.pausar();
+M.cuadro(msReales);      M.factor = 8;      M.adelantar(300);      M.pausar();      M.paso  // entero;  M.t_s = paso × 0.05
 
-// consultar
-M.ver("capsula") → { temperatura, liquido_g, liquido_mL, disuelto: { sal }, cristales_g, hierve, evapora_g_s, seco, hollin_mg, daño }
+// consultar (unidades de laboratorio, dichas en el nombre)
+M.ver("capsula") → { temperatura_C, liquido_g, liquido_mL, disuelto_g: { sal }, cristales_g, hierve, evapora_g_s, seco, hollin_mg, daño }
 M.ver("mechero") → { tipo_de_flama, color, potencia_W, gas_suelto_g, zona_caliente_C }
-M.masa("capsula")        // cuerpo + contenido: lo que marca la balanza
-M.estado()               // todo, plano, para el Guíame y para guardar
+M.masa_g("capsula")      // cuerpo + contenido: lo que marca la balanza
+M.estado()               // vista plana para el Guíame: SIEMPRE el mismo objeto, actualizado; no se crea nada por cuadro
+M.guardar() → texto  ·  M.cargar(texto)
 M.seguir(casilla, { cada_s })  ·  M.historial(casilla)  ·  M.marcar(nombre)  ·  M.balance(id, { desde })   // §9
+M.version → { api: "1.0", nucleo, modulos: { termico }, datos: { termico }, calibracion }               // §13
 
-// eventos (cada uno una vez, con el paso y el segundo del mundo en que ocurrió)
+// eventos (una vez por ocurrencia, con el número de paso en que ocurrió; §4.3)
 M.cuando("hierve", "capsula", fn)     // también: deja_de_hervir, se_seca, casi_seco, cristaliza, se_satura,
-                                      // se_quema, se_enciende, se_apaga, proyecta, se_agrieta, llamarada, hollin
+                                      // se_quema, se_enciende, se_apaga, proyecta, se_agrieta, llamarada, hollin, ollin_falla
 ```
 
 Los números del ejemplo (85 g, 75 mL, 60 cm²) son de relleno: los reales salen de la ficha de cada modelo.
@@ -437,8 +658,9 @@ Reglas de dueño (entran a `docs/arquitectura.md` y a `revisar-duenos.mjs` al im
 - Y las reglas del núcleo **N1–N5** de §0.4 (el núcleo no importa módulos; un dueño por casilla; todo lo que se
   conserva se mueve con `ctx.mover`).
 
-Las acciones de la mano (`M.flama`, `M.contacto`, `M.verter`…) las aporta cada módulo en su campo `acciones`; el núcleo
-las anota en la bitácora antes de ejecutarlas, para poder repetir la práctica.
+Las acciones de la mano (`M.flama`, `M.contacto`, `M.verter`…) las aporta cada módulo en su campo `acciones`. El núcleo
+las anota en la bitácora **con el número del paso** y las ejecuta al inicio de ese paso, dentro de la transacción
+(§11.2), para poder repetir la práctica.
 
 ### 4.1 Física visible
 
@@ -464,20 +686,49 @@ El Guíame ya evalúa condiciones escritas (`kit/condicion.js`). Cambia de dónd
 
 - `M.estado()` entrega nombres planos que la gramática ya entiende: `capsula_temperatura`, `capsula_hierve`,
   `capsula_agua_mL`, `capsula_cristales_g`, `mechero_tipo_de_flama`, `alambre_temperatura`…
+- **No reserva memoria por cuadro.** El Guíame lo pide 60 veces por segundo: construir cientos de cadenas y un objeto
+  nuevo cada vez dispara el recolector de memoria, que es lo que traba un cel de 2 GB. `M.estado()` devuelve siempre
+  **el mismo objeto**, con los nombres creados una vez al armar la mesa y los valores actualizados al confirmar cada
+  paso. Quien quiera una copia la hace. Las casillas derivadas (`…_cambio_10s`, §9.3) se calculan solo si una condición
+  o un `M.seguir` las pidió.
 - Un paso se escribe con lo que pasó en el mundo, no con el toque:
   - antes: «tocar el collarín» → `collarin_tocado`;
   - ahora: `mechero_tipo_de_flama == azul` · `capsula_hierve durante 5 s` · `capsula_agua_mL < 5 y mechero_llave < 30`.
-- El estado lleva `__t` = milisegundos **del mundo**, así «durante 10 s» vale igual con el tiempo acelerado.
+- El estado lleva `__t` = milisegundos **del mundo** (paso × 50, entero), así «durante 10 s» vale igual con el tiempo
+  acelerado y en cualquier aparato.
 - Si el alumno llega al resultado por otro camino (calentó con otra flama, usó otro vaso), el paso se cumple igual.
 - Los errores con consecuencia dejan de ser banderas de 1.5 s: son eventos del mundo (`proyecta`, `llamarada`,
   `se_agrieta`) que el Guíame y la hoja de registro reciben.
+
+### 4.3 Eventos: una vez por ocurrencia, con histéresis
+
+- **«Una vez por ocurrencia»:** un evento se emite al **entrar** a su condición y no puede volver a emitirse hasta
+  que la condición haya **salido**. `hierve` puede ocurrir varias veces en una práctica (hierve, se retira, vuelve a
+  hervir); lo que no puede es repetirse dentro de la misma ocurrencia.
+- **Histéresis:** en un umbral, el redondeo hace cruzar ida y vuelta en pasos seguidos. Sin histéresis hay ráfagas
+  de eventos, sonidos repetidos y un Guíame que nunca ve «durante 5 s». Cada evento de umbral declara cómo entra y
+  cómo sale (campo `eventos` del módulo, §0.2). La bandera del estado (`capsula_hierve`) es la misma con histéresis.
+
+| Evento de umbral | Entra | Sale |
+|---|---|---|
+| `hierve` / `deja_de_hervir` | 4 pasos seguidos hirviendo (0.2 s) | 20 pasos seguidos sin hervir (1 s) |
+| `se_satura` | lo disuelto llega al máximo | baja de 98 % del máximo |
+| `casi_seco` | menos de 5 mL de líquido | más de 6 mL |
+| `tipo_de_flama` (amarilla ↔ azul) | λ pasa de λ₁ × 1.02 | λ baja de λ₁ × 0.98 |
+| cuerpo «caliente» (quema al tocarlo) | sube de 60 °C | baja de 57 °C |
+
+  Los números de la tabla son de prueba (salvo `hierve`, que ya corre así en el prototipo): se fijan con cada pieza.
+- Los eventos que no son de umbral (`se_agrieta`, `se_quema`, `proyecta`, `llamarada`) ocurren una vez por hecho y
+  son irreversibles o instantáneos.
+- El invariante «ningún evento repetido» de §11.1 revisa exactamente esto: dos entradas seguidas sin salida.
 
 ---
 
 ## 5. Pruebas del térmico contra valores conocidos (cálculo a mano)
 
 Van en `probar-ollin.mjs` (node, sin navegador ni semáforo). Las pruebas 5.1–5.4 usan `potencia_util_W` = 250 W fijos y
-sin pérdidas al aire (h = 0), para que el número exacto sea el del cálculo. Tolerancia: un paso (0.05 s) más 0.1 %.
+sin pérdidas al aire (h = 0, emisividad 0), para que el número exacto sea el del cálculo. Tolerancia: un paso (0.05 s)
+más 0.1 %; el evento `hierve` llega 0.2 s después por su histéresis (§4.3).
 Los 250 W son el valor de hoy, sin medir: si la calibración lo cambia, los segundos cambian en proporción; los joules no.
 
 **5.1 Calentar 10 mL de agua de 20 a 100 °C con flama azul**
@@ -500,8 +751,11 @@ Los 250 W son el valor de hoy, sin medir: si la calibración lo cambia, los segu
 - Seca: **10.00 g** de sal, ni un miligramo más ni menos; agua en `ambiente`: 50.0 g.
 - Energía: calentar 0.050 × 4186 × 80 = 16 744 J; evaporar 0.050 × 2 256 000 = 112 800 J; total **129 544 J** →
   **518 s (8 min 38 s)** a 250 W. Contando la sal (10 g × 0.864 × 80 = 691 J): 521 s.
-- Con la solubilidad en caliente (≈ 38.5 g por 100 mL) el primer cristal sale con 26.0 g de agua: la prueba fija cuál
-  curva usa.
+- Con la solubilidad en caliente (40.1 g por 100 g de agua, «verificar») el primer cristal sale con 24.9 g de agua: la
+  prueba fija cuál curva usa.
+- La cuenta de energía supone que hierve a 100.0 °C. Con la sal subiendo el punto de ebullición (§2.3) la prueba pide
+  además: el termómetro marca 103.3 °C al romper a hervir y pasa de 105 °C antes de secarse; la masa sigue cuadrando
+  al miligramo.
 
 **5.4 Etanol** (10 g, de 20 °C a secar)
 
@@ -524,9 +778,29 @@ Los 250 W son el valor de hoy, sin medir: si la calibración lo cambia, los segu
 - Mezclar 100 g de agua a 80 °C con 100 g a 20 °C, sin pérdidas: **50.0 °C**.
 - Conducción: varilla de cobre de 2 mm de diámetro y 10 cm, con 1000 °C de diferencia:
   390 × 3.14 × 10⁻⁶ × 1000 / 0.10 = **12.3 W**.
-- Potencia química: 1 g/min de propano = (1/60) × 50 330 = **839 W**.
+- Potencia química (calor inferior): 1 g/min de propano = (1/60) × 46 330 = **772 W**.
+- Pared con película: vidrio de 1 mm (1200) en serie con 500 W/(m²·K) → **353 W/(m²·K)**.
+- Radiación a 100 °C con aire a 22 °C y emisividad 0.9: **602 W/m²**.
+- Las tres cuentas de §2.2 (vidrio y agua, cobre y agua, alambre y cápsula): temperaturas de la columna «versión 3» y
+  **0 J** de diferencia.
+- Evaporar a 25 °C cuesta 2418 kJ/kg (§1.5).
 - Conservación: en cualquier corrida, masa total y energía (entradas − salidas) cuadran a 1 × 10⁻⁹ relativo.
-- Determinismo: misma semilla y mismas acciones → mismo estado bit a bit, con 1 o con 200 pasos por cuadro.
+- Determinismo: misma semilla y mismas acciones → mismo estado bit a bit, con 1 o con 200 pasos por cuadro, tras
+  guardar y cargar, y en node, Chrome, Firefox y Safari.
+
+**5.8 Pruebas que no son cuentas a mano**
+
+- **De propiedades** (con `fast-check`, MIT, solo en desarrollo): mesas y secuencias de acciones al azar. Con
+  cualquier secuencia, los invariantes de §11.1 se cumplen, nada lanza un error y repetir la bitácora da la misma
+  huella. Es la defensa del laboratorio libre contra «estados que nadie previó». Cuando una secuencia falla, la
+  herramienta la reduce a la más corta y esa se guarda como prueba fija.
+- **De regresión:** la huella de 10 prácticas grabadas (bitácoras reales) se guarda en el repo. Si un cambio la
+  mueve, hay que justificarlo en el registro de cambios (§13).
+- **De convergencia:** la misma mesa con Δt de 50, 25 y 12.5 ms. La diferencia contra la solución fina debe bajar a
+  la mitad cada vez (método de primer orden, §2.2). Si no baja, hay un error en el integrador, no en el paso.
+- **Con la calibración en sus extremos:** queda como pendiente opcional (§18).
+- Nota: las pruebas a mano de §8.1 usan las masas atómicas de Fe y Cu, que siguen «verificar»; se abren antes de
+  implementar la química.
 
 ---
 
@@ -534,8 +808,9 @@ Los 250 W son el valor de hoy, sin medir: si la calibración lo cambia, los segu
 
 **Fase 0 · Gato revisa este documento.** Nada se programa antes.
 
-**Fase 0.5 · A: prototipo de rendimiento (§11.3).** Código de medición que se tira. Si no pasa el criterio, se corrige
-el diseño antes de construir.
+**Fase 0.5 · A: prototipo de rendimiento (§11.3).** **Hecho el 15 dic**, ya con el diseño de la versión 3 (medir el de
+la versión 2 habría sido medir un motor que no se va a construir). Resultado en §11.3. Falta la medida en el cel de
+Gato (`kit/ollin/prototipo/medir.html`).
 
 **Fase 0.6 · Gato: calibración en la escuela (§10.1, T0 a T8).** Puede ir en paralelo con la fase 1; el motor arranca
 con los valores de hoy (250 W, 240 s) y los cambia por los medidos.
@@ -545,7 +820,9 @@ con los valores de hoy (250 W, 240 s) y los cambia por los medidos.
 1. `kit/ollin/nucleo.js`, `kit/ollin/termico.js` y `kit/ollin/datos/termico.json` (las tablas de §1.4 con fuente y
    marca «verificar»). Los colores, el pH y los textos de las sustancias se quedan en `sustancias.json` de C; se
    enlazan por `id`.
-2. `probar-ollin.mjs` con las pruebas de §5, los invariantes de §11 y el módulo de juguete de la regla N5.
+2. `probar-ollin.mjs` con las pruebas de §5 (a mano, de propiedades, de regresión y de convergencia), los invariantes
+   de §11, el módulo de juguete de la regla N5 y la medida de rendimiento (§11.4). Con eso nacen el inspector (§15),
+   `docs/ollin-piezas.md` (§16) y `docs/validacion-ollin.md` (§14).
 3. `kit/mezcla.js` se queda con su misma interfaz, pero `calentar`, `enfriar`, `evaporar` y `hierve` pasan a pedirle al
    mundo. Así nunca hay dos dueños del calor, y pH y separación siguen andando sin tocar sus páginas.
 4. `kit/fenomenos.js` (física visible) a partir de lo que hoy pinta `quemador.js` (brillo del tubo, nube de gas, vapor)
@@ -565,7 +842,7 @@ con los valores de hoy (250 W, 240 s) y los cambia por los medidos.
   primeras que salen del motor en vez del guion. Sus pasos de Guíame se reescriben como condiciones del mundo.
 
 **Fase 3 · C, en la separación:** la evaporación usa el mundo (se van `POTENCIA_W` y `RAPIDO_FINAL`; el tiempo lo da el
-reloj acelerado). La balanza de la mesa lee `M.masa()`. Decantar y filtrar siguen en `mezcla.js`.
+reloj acelerado). La balanza de la mesa lee `M.masa_g()`. Decantar y filtrar siguen en `mezcla.js`.
 
 **Fase 4 · termómetro y calorímetro** (solo térmico): el bulbo del termómetro es un cuerpo más y el retardo de la
 lectura sale solo.
@@ -599,7 +876,8 @@ módulo (fase 5 en adelante).
    amarilla). Mitigación: el motor corre con calibración medida por Gato; lo no verificado sale marcado en la ficha.
 4. **Real pero lento:** evaporar 50 mL tarda 8 min 38 s. Mitigación: tiempo acelerado a la vista, con freno en los
    eventos.
-5. **Rendimiento en cel barato:** la estimación de §3 no está medida. Mitigación: medirla en la fase 1, antes de migrar.
+5. **Rendimiento en cel barato:** medido en la PC con CPU ×6 (§11.3), **no en un cel real**. Mitigación: Gato abre
+   `medir.html` en su cel antes de la fase 1, y la medida queda dentro de la suite (§11.4).
 6. **Estados que nadie previó** (el alumno calienta la probeta, seca la cápsula tres veces). Es el objetivo, pero cada
    uno necesita verse bien. Mitigación: lo que el motor no sabe simular lo dice («esto no se simula») en vez de inventar.
 7. **Crece sin fin.** Mitigación: primero solo el térmico; cada módulo siguiente entra con su diseño revisado, sus
@@ -607,8 +885,11 @@ módulo (fase 5 en adelante).
 10. **La interfaz de módulos se define antes de tener un segundo módulo real.** Mitigación: el módulo de juguete (N5)
     y revisar la interfaz contra §8 antes de congelarla; si la mecánica pide algo que no cabe, se corrige el núcleo
     una vez, antes de que haya piezas encima.
-11. **Repetir en la PC una falla del cel** depende de que las funciones matemáticas den lo mismo en ambos
-    (§11.3). Mitigación: lo mide el prototipo.
+11. **Repetir en la PC una falla del cel** depende de que las funciones matemáticas den lo mismo en ambos.
+    Mitigación: funciones propias (§3); medido en node, Chrome y Firefox (§11.3). Falta Safari.
+12. **La calibración mezcla pérdidas** (convección, radiación y evaporación en una sola curva). Mitigación: T3 tapado
+    y destapado (§10) y validar con la mitad de las repeticiones que no se usó para ajustar (§14).
+13. **El integrador implícito es de primer orden.** Mitigación: error declarado y prueba de convergencia (§2.2, §5.8).
 8. **El Guíame se reescribe en C** y hay que repetir la prueba completa con toques (lección 1) de mechero y separación.
 9. **Armado:** todo cambio del kit obliga a `npm run armar` de las piezas armadas (lección 12).
 
@@ -618,7 +899,7 @@ módulo (fase 5 en adelante).
 
 Ninguno de estos casos se programa: salen de las mismas fórmulas con otros objetos o en otro orden.
 
-- **La balanza baja mientras hierve:** `M.masa()` pierde lo que se evapora. Pesar antes y después da la sal.
+- **La balanza baja mientras hierve:** `M.masa_g()` pierde lo que se evapora. Pesar antes y después da la sal.
 - **En un lugar alto el agua hierve antes de 100 °C:** basta la presión del ambiente (§5.6: 92.8 °C a 0.78 bar).
 - **El vaso grande tarda más:** mismo mechero, más masa. Y con tapa (menos área al aire) tarda menos.
 - **Flama amarilla tizna la cápsula; la azul la limpia:** el hollín se deposita en lo frío y se quema en lo caliente.
@@ -677,13 +958,16 @@ cada reacción en curso; `pH` (derivado); superficie de los sólidos que reaccio
 - **Estequiometría con reactivo limitante:** el avance de un paso se recorta para que ningún reactivo quede en
   negativo; la masa de cada elemento se conserva (la revisa el libro, §11).
 - **Equilibrio rápido (ácido-base):** en cada paso se resuelve [H⁺] con el balance de carga, K_w y los K_a o K_b de lo
-  que haya. Es lo que ya hace `phDeMezcla()` de `kit/mezcla.js`; se muda aquí con la misma interfaz.
+  que haya. Es lo que ya hace `phDeMezcla()` de `kit/mezcla.js`; se muda aquí con la misma interfaz. **Se resuelve por
+  bisección sobre el pH, de 0 a 14, con un número fijo de vueltas (52):** el método de Newton no converge siempre con
+  ácidos de tres protones, y la bisección da el mismo resultado y el mismo costo en todos los aparatos.
 - **Neutralización:** H⁺ + OH⁻ → H₂O, completa. Calor: ΔH = −285.83 − (0 − 230.0) = **−55.83 kJ/mol** ([Q] G).
 - **Rapidez:** rapidez = k [A]^m [B]^n ([Q] §12.3), con k = A × e^(−E_a / RT) ([Q] §12.5): más caliente, más rápido.
   En un sólido, además proporcional a su superficie mojada. k, A y E_a son de calibración salvo que tengan fuente.
 - **¿Ocurre sola?** Se decide con los potenciales: E° = E°(se reduce) − E°(se oxida) > 0. Hierro en sulfato de cobre:
   0.337 − (−0.447) = **+0.784 V**, ocurre. Cobre en sulfato de hierro: −0.784 V, no pasa nada.
-- **Calor de reacción:** Q = −ΔH × avance → `calor_entrante_W` del líquido (lo calienta el térmico).
+- **Calor de reacción:** Q = −ΔH × avance, como un asiento de energía del depósito `reaccion` al líquido (§0.3); el
+  térmico lo reparte en su turno.
 - **Combustión como un caso:** reacción instantánea limitada por el gasto de gas y el aire disponible (§2.1). Lo que
   no alcanza a quemarse sale como hollín o como gas sin quemar.
 - **Lo que no está declarado no reacciona:** si se juntan dos sustancias sin reacción en la tabla, Ollin no inventa:
@@ -742,7 +1026,11 @@ lo que cae, el alargamiento del resorte, el ángulo del brazo de la balanza); fu
 - **Caída libre:** y = y₀ + v₀t − ½ g t²; al llegar a la mesa, rebote con un coeficiente de calibración o se queda.
   Arrastre del aire: apagado salvo que la pieza lo pida (§12).
 - **Integración:** los osciladores lineales avanzan con su solución exacta (no ganan ni pierden energía por el
-  método); lo demás, con Euler semiimplícito en 10 subpasos de 5 ms.
+  método). **Con fuerza constante (caída libre) se usa la cinemática exacta**, y el instante del choque con la mesa se
+  calcula **dentro** del paso (se despeja t de y(t) = 0), no al terminar el paso. El Euler semiimplícito de la versión 2
+  no cumplía su propia prueba: en la caída de 1.00 m tocaba la mesa a los 0.450 s con 4.413 m/s (0.35 % de error
+  contra 0.1 % de tolerancia). Lo que no tenga solución exacta (fricción, fuerzas que cambian) usa Verlet de
+  velocidad en 10 subpasos de 5 ms.
 - **Energía:** lo que el amortiguador o el rebote quitan se asienta en el libro como calor al ambiente.
 
 **Datos**
@@ -766,7 +1054,9 @@ lo que cae, el alargamiento del resorte, el ángulo del brazo de la balanza); fu
 - Crítico para esa masa y ese resorte: b = √(4 × 0.100 × 10) = **2.0 kg/s**.
 - Caída de 1.00 m desde el reposo: t = √(2 × 1.00 / 9.80665) = **0.4516 s**; llega a **4.43 m/s**.
 - Palanca: 200 g a 10 cm equilibran 100 g a 20 cm (0.200 × 0.10 = 0.100 × 0.20).
-- La energía mecánica más el calor asentado es constante a 1 × 10⁻⁹.
+- La energía mecánica más el calor asentado es constante a 1 × 10⁻⁹ **donde hay solución exacta** (osciladores
+  lineales, caída con fuerza constante). Donde se integra con Verlet, la tolerancia se declara y depende del paso:
+  el error de energía baja con el cuadrado de Δt, y la prueba lo comprueba con 5 y 2.5 ms (debe bajar a la cuarta parte).
 
 ### 8.3 Fluidos
 
@@ -795,6 +1085,7 @@ y el volumen de cada lado; aire atrapado (moles).
 | Agua a 0 · 4 · 20 · 100 °C | 999.8 · 1000 · 998.2 · 958.4 | [O1] t. 14.2 |
 | Hielo (0 °C) · agua de mar (0 °C) | 917 · 1030 | [O1] t. 14.2 |
 | Alcohol etílico | 806 (a 0 °C); 789.3 a 20 °C | [O1] t. 14.1 · [P] (CRC, 95.ª ed.) |
+| **Nota** | toda la tabla 14.1 es a 0 °C (sólidos y líquidos): vale para glicerina, aceite y metales | revisión D3 |
 | Glicerina · aceite de oliva · mercurio | 1260 · 920 · 13 600 | [O1] t. 14.1 |
 | Aluminio · cobre · hierro · plomo · latón | 2700 · 8920 · 7860 · 11 300 · 8440 | [O1] t. 14.1 |
 | Vidrio · corcho · roble · pino | 2600 · 240 · 710 · 373 | [O1] t. 14.1 |
@@ -824,8 +1115,8 @@ interruptor, cable), corriente de cada rama, energía disipada.
 - **No avanza por pasos:** la red se resuelve solo cuando cambia (se cierra un interruptor, se conecta un cable) con
   análisis de nodos; con menos de 16 nodos es una matriz pequeña. Entre cambios, las corrientes no se recalculan.
 - **Ohm:** V = I R. **Resistencia de un alambre:** R = ρ L / A ([O] ec. 9.9). Con la temperatura:
-  R = R₀ (1 + α ΔT), con α de la misma tabla (fórmula: **verificar** que esté en esa sección antes de implementar).
-- **Potencia:** P = I² R → `calor_entrante_W` del componente. El térmico lo calienta y la física visible lo hace
+  R = R₀ (1 + α ΔT), con α de la misma tabla ([O] §9.3; la sección la abrió B, revisión D4).
+- **Potencia:** P = I² R × Δt, como un asiento de energía de la pila al componente. El térmico lo calienta y la física visible lo hace
   brillar: el foco no necesita un caso especial.
 - **Pila real:** fem con resistencia interna; en corto la corriente la limita esa resistencia y la pila se calienta.
 - **LED:** conduce a partir de su voltaje directo; arriba de su corriente máxima, evento `se_quema`.
@@ -835,7 +1126,7 @@ interruptor, cable), corriente de cada rama, energía disipada.
 
 | Dato | Valor | Fuente |
 |---|---|---|
-| Resistividad a 20 °C: plata · cobre · aluminio · tungsteno · hierro | 1.59 · 1.68 · 2.65 · 5.60 · 9.71 × 10⁻⁸ Ω·m | [O] t. 9.1 |
+| Resistividad a 20 °C: plata · cobre · aluminio · tungsteno · hierro | 1.59 · 1.68 · 2.65 · 5.60 · 9.71 × 10⁻⁸ Ω·m | [O] §9.3, t. 9.1 |
 | Resistividad: nicromo · constantán · carbono | 100 × 10⁻⁸ · 49 × 10⁻⁸ · 3.5 × 10⁻⁵ Ω·m | [O] t. 9.1 |
 | Coeficiente α: cobre · tungsteno · nicromo | 0.0039 · 0.0045 · 0.0004 por °C | [O] t. 9.1 |
 | Pila AA: fem y resistencia interna; LED rojo: voltaje y corriente máxima; conductividad del agua | los de `circuito.json` | hojas de datos ya citadas ahí por C |
@@ -892,8 +1183,9 @@ El motor no solo hace que pase: deja ver **por qué**. Dos servicios del núcleo
 
 - La pieza (o el Guíame) pide seguir una casilla: `M.seguir("capsula_temperatura", { cada_s: 1 })`.
 - `M.historial("capsula_temperatura")` → `{ t: […], v: […], unidad: "°C", marcas: [{ t, evento: "hierve" }, …] }`.
-- **Memoria fija:** 1024 puntos por serie. Al llenarse, la serie se compacta a la mitad (guarda mínimo y máximo de cada
-  par, para no borrar picos) y sigue al doble de intervalo. Una práctica de una hora acelerada cabe igual que una de un
+- **Memoria fija:** 1024 puntos por serie. Al llenarse, la serie se compacta a la mitad: de cada **cuatro** puntos
+  guarda dos, el mínimo y el máximo, en el orden en que ocurrieron (así no se borran los picos), y sigue al doble de
+  intervalo. Una práctica de una hora acelerada cabe igual que una de un
   minuto.
 - **El eje horizontal no siempre es el tiempo:** `contra: "gotero_vertido_mL"` da pH contra volumen agregado;
   `contra: "pesas_masa_g"` da alargamiento contra carga (Hooke).
@@ -913,8 +1205,9 @@ El motor no solo hace que pase: deja ver **por qué**. Dos servicios del núcleo
 
 ### 9.2 Balance de energía y de masa, legible
 
-Como todo movimiento pasa por `ctx.mover(libro, de, a, cantidad, motivo)`, el núcleo puede sumar por origen, destino y
-motivo desde cualquier momento marcado.
+Como todo movimiento pasa por `ctx.mover`, y los libros son acumuladores por (origen, destino, motivo) en arreglos
+fijos, el núcleo puede restar dos fotos de esos acumuladores y decir qué pasó entre dos momentos marcados. Una marca
+es una copia del arreglo (unos cientos de números), no una lista de asientos que crece.
 
 - `M.marcar("inicio")` · `M.balance("capsula", { desde: "inicio" })` → entradas, salidas y lo que se quedó, por libro.
 - `M.balanceTexto(…)` lo vuelve frases, con 3 cifras y la unidad que convenga (J o kJ, g o mg).
@@ -979,8 +1272,11 @@ termómetro y balanza.
 **T2 · Evaporación.** Sin apagar, deja hervir **5 minutos exactos** más. Apaga. Deja enfriar 10 minutos (el vaso
 caliente quema y descompone la lectura de la balanza) y pesa el vaso con lo que quedó.
 
-**T3 · Curva de enfriamiento.** Calienta de nuevo 100 mL hasta unos 80 °C. Apaga y retira el mechero. Anota la
-temperatura cada minuto durante 15 minutos, sin agitar ni tapar.
+**T3 · Curva de enfriamiento, dos veces.** Calienta de nuevo 100 mL hasta unos 80 °C. Apaga y retira el mechero.
+(a) **Destapado:** anota la temperatura cada minuto durante 30 minutos, sin agitar ni tapar. Pesa el vaso al empezar y
+al terminar: lo que falte se evaporó. (b) **Tapado** con un vidrio de reloj o un cartón con un agujero para el
+termómetro: repite igual. La diferencia entre (a) y (b) es la evaporación; lo que queda en (b) es convección más
+radiación.
 
 **T4 · Flama amarilla.** Repite T1 solo de 20 a 50 °C con el collarín cerrado (flama amarilla). Anota el tiempo. Mira
 el fondo del vaso: ¿quedó negro? Tómale una foto.
@@ -988,8 +1284,9 @@ el fondo del vaso: ¿quedó negro? Tómale una foto.
 **T5 · Llave a la mitad.** Repite T1 de 20 a 50 °C con flama azul y la llave a la mitad. Anota el tiempo.
 
 **T6 · El termómetro.** (a) Mételo en un vaso con hielo picado y poca agua; espera 2 minutos y anota. (b) Anota lo que
-marcó en la meseta de T1. (c) Con el termómetro al aire, mételo de golpe en agua a unos 60 °C y mide cuánto tarda en
-marcar 45 °C.
+marcó en la meseta de T1. (c) Con el termómetro al aire, anota lo que marca (T_aire). Mide el agua caliente con otro
+termómetro o deja uno dentro 2 minutos (T_agua, cerca de 60 °C). Calcula antes la meta:
+T_meta = T_aire + 0.632 × (T_agua − T_aire). Mete el termómetro de golpe y mide cuánto tarda en marcar T_meta.
 
 **T7 · Sal.** (a) En 100 g de agua, agrega sal de 5 g en 5 g (pesados) agitando un minuto cada vez; anota con cuántos
 gramos queda sal sin disolver. (b) Disuelve 5.0 g de sal en 20 mL de agua en la cápsula ya pesada, evapora con flama
@@ -998,6 +1295,10 @@ baja hasta secar, deja enfriar y pesa.
 **T8 · Gas (solo si el mechero usa un tanque o cartucho que quepa en la balanza).** Pesa el tanque, deja el mechero
 encendido con flama azul y gas abierto 10 minutos exactos, y vuelve a pesar.
 
+**T9 · El aire del laboratorio.** Antes de T1 anota: la presión (barómetro de la escuela, o el dato de la estación
+del SMN más cercana a esa hora, con su nombre), la humedad relativa (higrómetro o la misma estación) y la temperatura
+del aire. Sin estos tres datos el motor no arma el mundo (§1.3).
+
 ### 10.2 Cómo se ajusta cada parámetro
 
 c_a = 4186 J/(kg·°C), c_v = 840 J/(kg·°C), L_v = 2 256 000 J/kg (de §1.4); m_a, m_v = masas de agua y de vaso en kg.
@@ -1005,27 +1306,36 @@ c_a = 4186 J/(kg·°C), c_v = 840 J/(kg·°C), L_v = 2 256 000 J/kg (de §1.4); 
 | Parámetro | Con qué | Cómo |
 |---|---|---|
 | `masa` de cada recipiente | T0 | directo |
-| `tau_enfriar_s` y la pérdida al aire G (W/°C) | T3 | graficar ln(T − T_aire) contra t: es una recta de pendiente −1/τ. G = (m_a c_a + m_v c_v) / τ |
+| Pérdida al aire: `h_aire` (convección) | T3 b (tapado) | en cada tramo de la curva, la pérdida total es (m_a c_a + m_v c_v) × ΔT/Δt. Se le resta la radiación calculada (§2.2) y lo que queda, entre A × (T − T_aire), es h. Ya no se ajusta una sola τ: con radiación la curva no es una exponencial exacta |
+| Evaporación de la superficie: `k_e` | T3 a menos T3 b | la pérdida extra de (a), entre L_v, es el gasto de vapor; se comprueba con la masa que faltó en la balanza |
+| Para comparar con hoy: τ equivalente | T3 a | pendiente de ln(T − T_aire) contra t entre 80 y 50 °C (hoy 240 s) |
 | `potencia_util_W` (flama azul, gas abierto) | T1 y T3 | en el tramo de 40 a 70 °C: P = (m_a c_a + m_v c_v) × ΔT/Δt + G × (55 − T_aire) |
 | La misma, por otro camino | T2 | P = Δm × L_v / 300 s + G × (T_meseta − T_aire). Debe coincidir con la anterior; si no, falta algo en el modelo |
-| Presión del lugar | T1 y T6 | T_meseta, corregida con T6, en la fórmula de §2.3 al revés: log₁₀ P = A − B / (T + C) |
+| Presión y humedad del lugar | T9; se comprueba con T1 y T6 | la presión de T9 debe dar la T_meseta de T1 (corregida con T6) con la fórmula de §2.3. Si no coinciden por más de 1 °C, manda el barómetro y se revisa el termómetro |
 | Potencia con flama amarilla (y de ahí λ₁ y la η de cada zona) | T4 | misma cuenta que T1; se guarda la razón amarilla/azul |
 | Curva potencia–llave | T5 | razón media/abierta; si no es 0.5, `gasto` deja de ser lineal con la llave |
 | Hollín: k_h | T4 | por ahora solo sí o no y la foto (la balanza escolar no pesa miligramos) |
 | Corrección y resolución del termómetro | T6 a y b | lo que marque en hielo debe ser 0 °C; la diferencia se resta |
-| Retardo del termómetro | T6 c | de 20 a 60 °C, 45 °C es el 63 % del salto: ese tiempo es su τ |
+| Retardo del termómetro | T6 c | el tiempo en llegar a T_meta (63.2 % del salto, con las dos temperaturas **medidas**) es su τ |
 | Solubilidad y rapidez de disolución k_d | T7 a | comprueba los 36 g por 100 g; el minuto de agitado ajusta k_d |
 | Conservación y agua que retiene la costra | T7 b | deben quedar 5.0 g; lo que sobre es humedad |
-| Gasto de gas y eficiencia η | T8 | gasto = Δm / 600 s; P_q = gasto × calor de combustión; η = `potencia_util_W` / P_q |
+| Gasto de gas y eficiencia η | T8 | gasto = Δm / 600 s; P_q = gasto × calor de combustión **inferior** (§2.1); η = `potencia_util_W` / P_q |
 | `sobrecalentamiento_golpe_C` | — | **no se provoca en la escuela** (es peligroso); se ajusta con un video publicado y queda «verificar» |
 
-**Cuánto se puede confiar:** con termómetro de ±1 °C, cronómetro a mano (±1 s) y balanza de ±0.1 g, la potencia sale
-con un error de alrededor del 5 % (estimación; se confirma con la dispersión de las tres repeticiones). Es suficiente:
+**Cuánto se puede confiar** (con termómetro de ±1 °C, cronómetro a mano de ±1 s y balanza de ±0.1 g):
+
+- dos lecturas de ±1 °C sobre un tramo de 30 °C: 4.7 %;
+- ±1 s de cronómetro sobre los 36 s que dura ese tramo: 2.8 %;
+- juntos: **5.5 % si los errores no se suman, 7.5 % en el peor caso**, y eso sin contar el retardo del termómetro.
+
+La potencia sale entonces con un margen de **5 a 8 %** (el «5 %» de la versión 2 era optimista). Se confirma con la
+dispersión de las tres repeticiones, y ese margen medido es el que usa la validación (§14). Sigue siendo suficiente:
 el alumno no distingue 13 s de 14 s.
 
 **Dónde queda:** las hojas se pasan a `docs/calibracion/<fecha>.csv` (medidas crudas, sin nombres de alumnos). Un
 script (`calibrar.mjs`, después) hace los ajustes y escribe `kit/ollin/datos/calibracion.json` con fecha, instrumentos
-y la dispersión de cada valor. Las pruebas de §5 con pérdidas se regeneran con esos números.
+y la dispersión de cada valor. Las pruebas de §5 con pérdidas se regeneran con esos números. El archivo lleva su
+versión (§13). Hoy es la calibración de **una** escuela; si es del producto o de cada escuela lo decide Gato (§18).
 
 ### 10.3 Para los módulos que vienen (mismo estilo, cuando toquen)
 
@@ -1046,7 +1356,7 @@ Principio: **Ollin nunca tumba la pieza.** Si algo se rompe adentro, se aísla, 
 
 ### 11.1 Invariantes
 
-| Invariante | Depuración (`?ollin=depurar` y siempre en las pruebas de node) | En el cel del alumno |
+| Invariante | Depuración (`?ollin=1` y siempre en las pruebas de node) | En el cel del alumno |
 |---|---|---|
 | Ningún número es NaN ni infinito | todas las casillas, cada paso | temperatura y masa total de cada cuerpo, cada paso |
 | Nada negativo que no pueda serlo (masas, moles, volúmenes, temperatura en kelvin) | cada paso | cada 20 pasos (1 s) |
@@ -1054,62 +1364,157 @@ Principio: **Ollin nunca tumba la pieza.** Si algo se rompe adentro, se aísla, 
 | **Masa:** por sustancia (y por elemento, con química), lo de adentro + lo que salió = lo inicial + lo que entró, a 1 × 10⁻⁹ | cada paso | cada 20 pasos |
 | **Energía:** guardada + salidas = inicial + entradas, a 1 × 10⁻⁹ | cada paso | cada 20 pasos |
 | Solo el dueño escribió en cada casilla (N2) | cada paso | — |
-| Ningún evento repetido ni fuera de orden | cada paso | — |
+| Ninguna ocurrencia repetida (dos entradas de un evento sin su salida, §4.3) ni fuera de orden | cada paso | — |
 | El estado se puede guardar y volver a leer idéntico | al terminar cada prueba | — |
 | Determinismo: repetir la bitácora da la misma huella del estado | cada prueba | — |
 | Los invariantes propios de cada módulo (`invariantes(ctx)`) | cada paso | — |
 
+**Contra qué se mide el 1 × 10⁻⁹:** el error absoluto del libro (J o kg) entre lo mayor de: lo guardado al inicio
+(suma de valores absolutos) o lo que ha entrado desde los depósitos. Las sumas de los libros son **compensadas**
+(Kahan–Neumaier). Medido en el prototipo (§11.3): sin compensar, 100 000 pasos dejan un error de 6 × 10⁻¹⁴; el
+margen es de cuatro órdenes de magnitud, y la compensación se queda por las prácticas largas.
+
+**Los invariantes corren antes de confirmar el paso**, sobre la copia. Un paso que no los cumple nunca llega al
+estado que ven la pieza, el Guíame y los historiales.
+
 ### 11.2 Qué pasa si algo se rompe
 
-1. **Un cuerpo viola un invariante:** entra en **cuarentena**. Vuelve a su último estado válido (el núcleo guarda el
-   del paso anterior), se congela, se cortan sus contactos (ya no da ni recibe nada) y se emite `ollin_falla` con el
-   cuerpo, el módulo y el invariante. Los demás cuerpos siguen.
-2. **Un módulo lanza un error en su paso:** el núcleo lo atrapa, deshace ese paso del módulo y lo apaga por el resto de
-   la práctica. Los otros módulos siguen. `M.cuadro()` jamás lanza hacia la página.
+1. **El paso completo es una transacción.** Se calcula sobre una copia del estado (doble búfer: dos arreglos que se
+   intercambian) y se confirma solo si pasa los invariantes. **Si un cuerpo viola un invariante:**
+   - se descarta el paso **entero**: los vecinos nunca recibieron ni dieron nada en ese paso;
+   - el módulo dice quién fue (`culpables`): primero busca datos de entrada rotos; si no hay, el que más se salió de
+     rango. Uno por intento, en orden fijo;
+   - el culpable entra en **cuarentena** con un **asiento explícito** «salió por cuarentena»: su masa y su entalpía
+     pasan al depósito `cuarentena`. Se congela, se cortan sus contactos y se emite `ollin_falla` con el cuerpo, el
+     módulo y el invariante;
+   - el paso se repite sin él. El balance sigue cerrando, y el reporte muestra el renglón «en cuarentena».
+
+   En la versión 2 el cuerpo «volvía a su último estado válido» cuando sus vecinos ya habían asentado lo que le dieron:
+   los libros dejaban de cuadrar y la cuarentena se propagaba a toda la mesa.
+2. **Un módulo lanza un error en su paso:** el núcleo lo atrapa, descarta el paso entero (no hay nada que «deshacer»:
+   la copia se tira) y apaga ese módulo por el resto de la práctica. Los otros módulos siguen. `M.cuadro()` jamás
+   lanza hacia la página.
 3. **La pieza se entera** por el evento y `kit/aviso-error.js` muestra un aviso discreto: «Este objeto dejó de
    simularse. Reinicia la práctica para seguir usándolo». Si un paso del Guíame dependía de ese cuerpo, ofrece
    reiniciar la práctica; no se queda esperando para siempre.
-4. **Reporte reproducible:** el aviso trae «copiar reporte»: versión de cada módulo y de sus datos, semilla, bitácora de
-   acciones y el invariante roto. Sin datos personales. Con eso la falla se repite en node, paso por paso.
+4. **Reporte reproducible:** el aviso trae «copiar reporte»: versión de la API, del núcleo, de cada módulo, de sus
+   datos y de la calibración (§13), semilla, bitácora de acciones con sus números de paso y el invariante roto. Sin
+   datos personales. Con eso la falla se repite paso por paso en node o en el inspector (§15), con el código de
+   **esa** versión, que se guarda armado.
 5. **Si el paso tarda de más** (cel muy lento): baja el tope de aceleración, nunca cambia Δt ni salta pasos (rompería
-   el determinismo). En tiempo normal siempre alcanza.
+   el determinismo). Si ni en tiempo normal alcanza, el mundo corre en cámara lenta y se avisa (§3). Que «en tiempo
+   normal alcanza» ya no se supone: se mide (§11.3 y §11.4).
 6. **Estado guardado de otra versión:** no se intenta leer; la práctica empieza de cero.
 7. **Dato faltante:** un material sin calor específico no entra en la mesa; la pieza falla al armarse (en las pruebas),
    no frente al alumno.
 
-### 11.3 Prototipo de rendimiento, antes de construir todo
+### 11.3 Prototipo de rendimiento (hecho y medido el 15 dic)
 
-Es lo primero que se hace cuando Gato apruebe el diseño, y **decide si el diseño sigue como está**. Es código de
-medición que se tira, no el motor.
+**Qué es.** Código de medición que se tira, no el motor: `kit/ollin/prototipo/`. Solo el núcleo y el integrador
+térmico, **ya con los cambios 1 a 4** (entalpía como estado, Euler implícito sobre la red, libros que cuadran, paso
+como transacción con cuarentena, tiempo entero, acciones con número de paso, exponencial propia). Un script de node
+(`medir.mjs`) y una página en blanco con el botón «Medir» (`medir.html`) para abrirla en un cel.
 
-- **Qué es:** un núcleo mínimo (paso fijo, arreglos, libros) con el térmico reducido a conducción, enfriamiento y
-  ebullición. Sin gráficos. Un script de node y una página en blanco con un botón «medir» que escribe el resultado en
-  pantalla, para abrirla en el cel de Gato.
-- **Mesas:** (a) la de la separación: 12 cuerpos, 20 contactos, 1 flama; (b) laboratorio libre: 50 cuerpos, 100
-  contactos, 2 flamas.
-- **Qué se mide**, en node, en Chrome con CPU ×6 (lección 4) y en un cel real:
-  - µs por paso: mediana, percentil 95 y máximo, en 10 minutos de mundo (12 000 pasos);
-  - pasos de más de 1 ms (pausas del recolector de memoria);
-  - cuánto cuestan los invariantes del cel y cuánto los de depuración;
-  - cuánto cuestan los historiales (8 series) y los libros;
-  - la **huella del estado** al final, para compararla entre node, Chrome y el cel.
-- **Criterio para seguir:**
+- **Mesas** (números de prueba, no datos de piezas): (a) la de la separación: 12 cuerpos, 20 contactos, 1 flama;
+  (b) laboratorio libre: 50 cuerpos, 100 contactos, 2 flamas, todos conectados (el peor caso).
+- **Práctica:** 100 000 pasos (83 minutos de mundo): calentar, hervir, secar, enfriar, verter, levantar la cápsula y
+  volver a calentar.
+- **El criterio pasa o no pasa se escribió antes de medir** (`prototipo/LEEME.md` y `criterio.js`, en un commit
+  anterior al de los resultados). El tope de costo es el de la versión 2 y se juzga con CPU ×6.
+- **Dónde se midió:** PC de Gato (Ryzen 7 5700X), con el semáforo de pruebas tomado. node 24.22 (V8 13.6), Chrome 159
+  sin ventana (con y sin freno de CPU ×6) y Firefox 148. **No se midió en un cel real ni en Safari.**
 
-| Medida (CPU ×6) | Pasa | Si no pasa |
+**Resultado**
+
+| # | Medida | Criterio | node | Chrome | Chrome, CPU ×6 | Firefox | ¿Pasa? |
+|---|---|---|---|---|---|---|---|
+| 1 | µs por paso, mesa (a): mediana · percentil 95 · peor bloque | p95 ≤ 20 con ×6 | 2.19 · 2.72 · 3.09 | 2.20 · 2.60 · 3.80 | **20.0 · 22.0 · 25.0** | 4 · 6 · 8 | **no, por 10 %** |
+| 2 | µs por paso, mesa (b) | p95 ≤ 100 con ×6 | 29.3 · 34.1 · 45.0 | 26.5 · 29.0 · 42.5 | **230 · 239 · 272** | 40 · 55 · 80 | **no** |
+| 3 | Peor bloque de 500 pasos, mesa (a) | ≤ 40 µs por paso con ×6 | 3.09 | 3.80 | 25.0 | 8 | sí |
+| 4 | Paso por paso en node, 100 000 pasos | 0 pasos de más de 1 ms y 0 recolecciones de memoria | 0 pasos de más de 1 ms (el peor: 0.23 ms); **8 recolecciones** | — | — | — | **a medias** (ver abajo) |
+| 5 | Auditoría de libros cada 20 pasos | ≤ 10 % del paso | 1.3 % | 0 % | 2.0 % | no se puede medir | sí |
+| 6 | Energía, peor de 100 revisiones (relativo) | ≤ 1 × 10⁻⁹ | 0 | 0 | 0 | 0 | sí |
+| 6 | Masa, peor de 100 revisiones (relativo) | ≤ 1 × 10⁻⁹ | 0 | 0 | 0 | 0 | sí |
+| 7 | Misma huella con 1 paso por cuadro, con 200, con cuadros irregulares y tras guardar y cargar | idéntica | sí | sí | sí | sí | sí |
+| 8 | Misma huella entre motores (exponencial propia) | idéntica | `28b32edbe1c94950` | la misma | la misma | la misma | sí |
+| 9 | Cuarentena: 3 fallas provocadas y un error lanzado por el módulo | se aísla solo el culpable; los libros cuadran | 4 de 4 | 4 de 4 | 4 de 4 | 4 de 4 | sí |
+| 10 | Cuentas a mano (las de §2.2, §5.1, §5.2, §5.5 y §5.7) | dentro de su tolerancia | 5 de 5 | 5 de 5 | 5 de 5 | 5 de 5 | sí |
+
+El reloj de Firefox es de 1 ms: con bloques de 500 pasos sus tiempos van de 2 en 2 µs. Sus renglones de costo son
+gruesos y el 5 no se puede juzgar ahí; los de exactitud sí valen.
+
+**Se anotó, sin criterio**
+
+| Qué | Resultado |
+|---|---|
+| Doble búfer (el costo de la transacción, R19) | 0.06 µs por paso en la PC; 0.4 µs con CPU ×6 (2 % del paso). No es problema |
+| Suma compensada en cada asiento (R13) | 0.24 µs en la PC; con CPU ×6, 2.2 µs (11 % del paso) en la medida 1 y 0.6 µs (3 %) en la 2 |
+| Conservación **sin** suma compensada, 100 000 pasos | energía 6.3 × 10⁻¹⁴, masa 1.5 × 10⁻¹⁴: cuatro órdenes de magnitud dentro del criterio |
+| Modo depuración (auditar los libros en cada paso) | 2.61 µs en la PC; 23.8 µs con CPU ×6 |
+| Estado guardado de la mesa (a) | 5890 caracteres |
+| **`Math.exp` contra la exponencial propia**, 200 001 puntos de −40 a 40 | node y Firefox: distinta en **1** punto (x = 1: devuelven el número e exacto). **Chrome 159: distinta en 19 367 puntos** (9.7 %), por una unidad en el último dígito |
+| **`Math.exp` entre motores**, en la misma PC | **no da lo mismo**: la tabla de Chrome difiere de la de node y Firefox |
+| La práctica completa usando `Math.exp` | node y Firefox: misma huella que con la propia. **Chrome: otra huella** (`431cf22c72b108d7`) |
+
+**Lo que dice la medida**
+
+- **El diseño de la versión 3 funciona.** Los libros cuadran exactamente, la cuarentena aísla sin tumbar a los
+  vecinos y el estado es idéntico bit a bit en tres motores de JavaScript.
+- **Las funciones matemáticas propias no son opcionales, y ya no es una sospecha:** en la misma máquina, Chrome y
+  Firefox dan `Math.exp` distinta y la práctica termina en otro estado. Con la exponencial propia, no.
+- **No pasa el tope de costo con CPU ×6:** 22 µs contra 20 en la mesa (a) (21 en la segunda medida), y 239 contra 100
+  en la mesa (b).
+- **Renglón 4, a medias.** Ningún paso tardó más de 1 ms, que es lo que el alumno notaría. Pero sí hubo
+  recolecciones de memoria. Al buscarlas se vio que no vienen de `new` ni de arreglos: en V8, **pasar o devolver un
+  número decimal a una función que el compilador no integró reserva memoria**, sobre todo en los primeros segundos,
+  antes de que el código se optimice. Ya caliente, el mismo mundo da 0 o 1 recolección en 100 000 pasos.
+
+**Medida 2, después de quitar esas reservas** (cola de asientos en arreglos fijos, exponencial que lee y escribe en un
+arreglo, auditoría sin devolver decimales). La huella no cambió ni un bit y todas las pruebas de exactitud siguen igual.
+
+| Medida | Medida 1 | Medida 2 |
 |---|---|---|
-| Percentil 95 por paso, mesa (a) | ≤ 20 µs | térmico cada 2 pasos (Δt 100 ms) o tabla en vez de exponencial |
-| Percentil 95 por paso, mesa (b) | ≤ 100 µs | laboratorio libre con tope de objetos activos |
-| Pasos de más de 1 ms en 10 min | 0 | quitar la reserva de memoria que quede |
-| Invariantes del cel | ≤ 10 % del paso | revisarlos cada 2 s |
-| Huella igual en node, Chrome y cel | igual | ver abajo |
+| Mesa (a), Chrome con CPU ×6: mediana · p95 · peor bloque | 20.0 · 22.0 · 25.0 | **19.2 · 21.0 · 21.6** (sigue sin pasar, por 5 %) |
+| Mesa (b), Chrome con CPU ×6 | 230 · 239 · 272 | 222 · 234 · 277 |
+| Mesa (a) en node · en Chrome sin freno (mediana · p95) | 2.19 · 2.72 · y 2.20 · 2.60 | 2.20 · 2.86 · y 2.20 · 3.00 |
+| Recolecciones de memoria en 100 000 pasos (node, paso por paso) | 8 | **1** |
+| Paso más lento (node) | 0.23 ms | **0.04 ms** |
+| Mesa (a) con CPU ×6 **sin** suma compensada: mediana · p95 | 17.8 · 19.0 | 18.6 · 20.8 |
 
-- **Riesgo que el prototipo debe despejar:** `Math.exp`, `Math.log` y `Math.pow` no dan exactamente los mismos bits en
-  todos los navegadores. En un mismo aparato el motor sí es determinista. Si la huella difiere entre aparatos y se
-  quiere repetir en la PC una falla del cel paso por paso, el núcleo traerá su propia exponencial (solo sumas y
-  multiplicaciones, que sí son idénticas en todos lados). Si no hace falta, las pruebas entre aparatos comparan con
-  tolerancia de 1 × 10⁻⁹.
-- **Resultado:** una tabla en `docs/rendimiento.md` y la decisión anotada aquí. La estimación de §3 (5–20 µs) se
-  cambia por la medida.
+Entre una medida y otra el costo con CPU ×6 se mueve alrededor de 1 µs: **la mesa (a) está en el tope, no debajo**.
+
+**Qué se propone cambiar** (decide Gato)
+
+| Problema | Propuesta | Efecto medido o esperado |
+|---|---|---|
+| Mesa (a): 21 a 22 µs contra 20 | **(1) Juzgar el tope en el cel real**, no con CPU ×6 de una PC, y fijarlo por lo que importa: 1 ms por cuadro. A 22 µs caben 45 pasos por cuadro: acelerar ×135 en vez de ×150. En tiempo normal (1 paso cada 3 cuadros) se usa menos del 1 % del presupuesto. Los 20 µs salieron de una estimación de la versión 2, no de una necesidad | decisión, no código. **Es la que recomiendo** |
+| Lo mismo | **(2) Quitar la suma compensada de cada asiento** y dejarla solo en la auditoría. La conservación sin compensar es 6 × 10⁻¹⁴ | medido con CPU ×6: p95 de 19.0 µs en la medida 1 (pasaría) y de 20.8 en la 2 (no). **No alcanza por sí sola** |
+| Mesa (b): 239 µs contra 100 | **(3) Partir la mesa en islas** (grupos de cuerpos que se tocan) y resolver cada una. Resolver cuesta como el cubo del tamaño: una isla de 50 cuesta 70 veces una de 12; cuatro islas de 12 cuestan 4 | sin medir. No ayuda si los 50 están conectados (el caso que se midió) |
+| Mesa (b), si las islas no bastan | **(4) Solución aproximada con número fijo de vueltas** (Gauss–Seidel o gradiente conjugado). Como la energía se conserva por los asientos y no por la exactitud de la solución (§2.2), una solución aproximada **sigue conservando** y sigue siendo determinista | sin medir; cambia la exactitud del camino, no el balance |
+| Mesa (b), último recurso | (5) Tope de objetos activos por isla en el laboratorio libre (unos 25) | 25³ contra 50³: ocho veces menos |
+| Recolecciones de memoria | **(6) Regla nueva del núcleo: dentro del paso ningún decimal cruza una llamada.** Los asientos van por una cola en arreglos fijos (cuenta y cantidad) que el núcleo aplica de un jalón; las funciones matemáticas leen y escriben en un arreglo | ya está en el prototipo (medida 2) |
+| Criterio del renglón 4 | cambiarlo a lo que importa: «0 pasos de más de 1 ms» y «ya caliente, a lo más 1 recolección por cada 100 000 pasos» | decisión |
+
+No se propone «térmico cada 2 pasos»: duplica el error del método (§2.2) para ganar lo que da la propuesta 1.
+
+**Decisión anotada:** el diseño sigue. La estimación «5 a 20 µs» de la versión 2 se cambia por la medida: **2.2 µs
+por paso en la PC y de 19 a 20 µs con CPU ×6** (percentil 95: 21 a 22) para la mesa de la separación. Los números completos están en
+`kit/ollin/prototipo/resultados.json` y en `docs/rendimiento.md`.
+
+### 11.4 Rendimiento vigilado siempre
+
+El prototipo es una foto. Para que el costo no se degrade sin que nadie lo vea:
+
+- **La medida entra a la suite** (`probar-ollin.mjs`, con `tinybench`, MIT, solo en desarrollo): mesas (a) y (b), µs
+  por paso, con tope. Falla si se pasa. Se corre con el semáforo de pruebas (lección 13).
+- **Cero reservas dentro del paso, comprobado, no supuesto:** la suite cuenta las recolecciones de memoria de 100 000
+  pasos ya calientes y falla si hay más de una.
+- **El dato que decide es el de un cel real, con nombre:** marca, modelo, memoria y navegador del cel más débil que
+  se tenga, medido con `medir.html` (lección 4). CPU ×6 en una PC es solo la alarma temprana: la memoria caché y el
+  compilador de un cel se portan distinto.
+- **Historial** en `docs/rendimiento.md`: una fila por medida, con fecha y versión, para ver la tendencia.
+- **Reglas en marcha** (§3): si el paso no alcanza, cámara lenta con aviso; con la pestaña oculta, pausa. Nunca se
+  saltan pasos.
 
 ---
 
@@ -1131,9 +1536,14 @@ Cada módulo lleva estos límites en su campo `limites`, para que la ficha de la
 |---|---|---|
 | Un cuerpo, una sola temperatura | el cuerpo es largo o grueso y se calienta de un lado: varilla en la flama, vaso de pared gruesa | la pieza lo parte en tramos (una varilla = 5 cuerpos en fila); así sí se ve avanzar el calor |
 | El líquido es una temperatura (dos capas si está quieto) | líquido alto calentado arriba, capas de distinta densidad | fuera de alcance; el tubo de ensayo es el único caso con capas |
-| La flama son zonas con una eficiencia fija | viento, recipiente descentrado a medias, varias flamas juntas | la zona cambia por saltos, no gradualmente |
-| Enfriamiento con coeficiente constante | más de unos 300 °C sobre el aire, o corriente fuerte | arriba de 400 °C se suma la radiación; el resto, calibración |
-| Hierve a una temperatura fija que solo depende de la presión | mucha sal o azúcar disueltas (sube el punto de ebullición) | se ignora y se declara en la ficha |
+| El calor se reparte con un método de primer orden (§2.2) | algo cambia más rápido que el paso de 50 ms | llega al mismo final y conserva la energía; el camino se suaviza (error ≈ Δt / 2τ) |
+| La flama son zonas con una eficiencia de calibración, interpolada entre zonas | viento, varias flamas juntas | la eficiencia cambia de forma continua con la posición; el viento no se simula |
+| Convección al aire con coeficiente constante | corriente fuerte, cuerpos muy calientes | la radiación va aparte y siempre encendida; el resto, calibración |
+| Pared con películas de coeficiente constante | líquido hirviendo o agitado (la película cambia mucho) | calibración; se declara |
+| Lo disuelto sube el punto de ebullición con la cuenta ideal | salmuera concentrada: al saturar la cuenta da +5.7 °C y lo medido es unos +8.3 °C | se declara en la ficha; caso de validación (§14) |
+| Mezclas de líquidos solo con coeficientes de actividad con fuente | agua con alcohol, hoy sin coeficientes | la temperatura de ebullición y el vapor son tendencia; no hay práctica de destilación |
+| Calor latente que cambia con la temperatura solo por los calores específicos (§1.5) | — | a 25 °C queda 1.0 % abajo del valor de tabla |
+| Sin calor de disolución ni de mezcla | sales que enfrían o calientan mucho al disolverse | lista cerrada de sustancias; se declara |
 | El vapor desaparece al ambiente | recipiente tapado o cerrado (sube la presión) | **no se simula**: calentar algo cerrado da aviso y no avanza |
 | Evaporación y disolución con constantes ajustadas | fuera del intervalo calibrado (20 a 100 °C, vasos escolares) | marcado «calibrar» |
 | Hervor violento con un umbral | siempre es aproximado: en la vida real es azaroso | usa el azar de la semilla; enseña la causa, no predice el instante |
@@ -1159,6 +1569,7 @@ Cada módulo lleva estos límites en su campo `limites`, para que la ficha de la
 | Sin arrastre del aire | hoja de papel, pluma, caída larga | arrastre opcional de calibración; apagado, todo cae igual (y se declara) |
 | Rebote con un coeficiente | objetos que se rompen | evento `se_rompe` por umbral de la ficha |
 | Fricción simple en el pivote y en la mesa | deslizamientos finos | calibración |
+| Energía exacta solo con solución exacta | fuerzas que cambian (Verlet) | tolerancia de energía declarada, que baja con el cuadrado del paso |
 
 **Fluidos**
 
@@ -1185,3 +1596,311 @@ Cada módulo lleva estos límites en su campo `limites`, para que la ficha de la
 | Rayos cercanos al eje y lentes delgadas | lentes gruesas, ángulos grandes, objetivos de microscopio | por eso el microscopio no pasa a Ollin |
 | Un índice por medio (más la dispersión del prisma) | colores en los bordes de una lente | no se simula |
 | Sin difracción ni interferencia | rendijas, redes | el espectroscopio usa su propio modelo, ya citado en su ficha |
+
+---
+
+## 13. Versionado
+
+Hoy `version: 1` en un módulo no dice qué pasa cuando algo cambia. Cinco cosas llevan versión, cada una por su lado:
+
+| Qué | Forma | Ejemplo | Quién la lee |
+|---|---|---|---|
+| **Interfaz núcleo–módulo** (§0.2) | un entero | `interfaz: 1` | el núcleo, al enchufar |
+| **API de piezas** (§4) | mayor.menor | `1.0` | las piezas y sus suites |
+| Núcleo y cada módulo | mayor.menor.parche | `termico 1.0.0` | reportes de falla |
+| **Cada tabla de datos** | número + fecha | `termico.json` 1 (15 dic 2026) | reportes; fichas de las piezas |
+| **Calibración** | fecha + escuela + instrumentos | `2027-01-20 · Técnica 11` | reportes; validación (§14) |
+
+**Reglas**
+
+1. **Número mayor si rompe piezas; menor si solo agrega.** Rompe: quitar o renombrar una función, una casilla de
+   `M.estado()`, un evento o una acción; cambiar una unidad; cambiar lo que significa un valor. Agrega: función,
+   casilla, evento o dato nuevo. Un arreglo que no cambia resultados es parche.
+2. **Aviso de un ciclo antes de quitar.** Lo que se va a quitar sigue funcionando una versión menor completa, marcado
+   «se retira»: sale en el inspector (§15) y hace fallar la suite de la pieza que lo use, con el nombre del reemplazo.
+3. **El núcleo se niega a enchufar un módulo de otra versión mayor de la interfaz.** Falla al armar el mundo, en las
+   pruebas, con un mensaje que dice las dos versiones. No intenta adaptarse.
+4. **Registro de cambios** en `docs/ollin-cambios.md`: una entrada por versión, con qué cambió, por qué y qué piezas
+   toca. Un cambio que mueve las huellas de regresión (§5.8) no entra sin su entrada.
+5. **Los nombres de §4 quedan congelados como API 1.0.** Cambiarlos antes de la fase 1 es gratis; después cuesta una
+   versión mayor.
+6. **Datos:** cada valor de una tabla lleva su fuente y la fecha en que se abrió. Cambiar un valor sube la versión de
+   esa tabla. Cerrar un «verificar» también.
+7. **`M.version`** entrega las cinco. Van dentro de cada estado guardado y de cada reporte de falla.
+8. **Estado guardado de otra versión:** para el alumno la práctica empieza de cero (§11.2, punto 6). Pero un reporte
+   de falla necesita el código de **esa** versión: cada versión publicada se guarda armada en
+   `kit/ollin/versiones/<versión>/` (la escribe `npm run armar`; nunca a mano), y el inspector y `repetir.mjs` cargan
+   la que diga el reporte. Solo las publicadas; las intermedias no.
+
+---
+
+## 14. Validación contra experimentos, con margen de error
+
+Las pruebas de §5 comprueban que el código hace la cuenta que se le escribió (**verificación**). Ninguna comprueba que
+la cuenta se parezca al laboratorio (**validación**). Son dos cosas, y la segunda es la que le importa al alumno.
+
+**Tres niveles.** Cada caso lleva valor de referencia, margen aceptado y resultado.
+
+1. **Contra un oráculo**, en node y fuera de la página: CoolProp (MIT; pesa 10 MB, por eso no entra a la página) para
+   las propiedades del agua. Más adelante ngspice para los circuitos.
+2. **Contra un experimento publicado**, con su cita abierta (lección 10).
+3. **Contra la escuela:** las curvas completas de T1 a T9 (§10), no solo los parámetros ajustados. Cada experimento
+   se hace **cuatro** veces: con dos se ajusta la calibración y con las otras dos se valida. El motor pasa si la curva
+   simulada cae dentro de la **banda medida**: entre la menor y la mayor de las repeticiones de validación, ensanchada
+   por la resolución del instrumento (±1 °C, ±1 s, ±0.1 g).
+
+| # | Caso | Referencia | Margen aceptado | Resultado |
+|---|---|---|---|---|
+| V1 | Presión de vapor del agua, de 0 a 100 °C cada 5 °C | CoolProp | 0.1 % con IF97; 1 % mientras se use Antoine por tramos | pendiente |
+| V2 | Punto de ebullición del agua a 0.78 bar y a 1 atm | CoolProp | 0.1 °C | pendiente (a mano: 92.8 y 100.0 °C, §5.6) |
+| V3 | Calor para evaporar a 25, 60 y 100 °C | CoolProp | 1.5 % | pendiente (a mano, a 25 °C: 1.0 % abajo, §1.5) |
+| V4 | Sube el punto de ebullición con 10 g de sal en 50 g de agua | K_b de [Q] t. 11.2: 3.5 °C | ± 0.5 °C | a mano: 3.3 °C, dentro |
+| V5 | Salmuera saturada | [R]: 107.7 ± 0.1 °C a 0.98 atm | ± 3 °C | a mano: 105.1 °C, dentro por poco (2.6 °C abajo); límite declarado en §12 |
+| V6 | Agua con alcohol: temperatura de ebullición | — | — | **sin validar** (§2.3: hoy no se simula) |
+| V7 | Curva de calentamiento de 100 mL (T1) | escuela | banda medida | pendiente de T1 |
+| V8 | Meseta de ebullición contra la presión medida (T1, T6 y T9) | escuela | ± 1 °C | pendiente |
+| V9 | Masa evaporada en 5 minutos de hervor (T2) | escuela | banda medida (se espera 5 a 8 %) | pendiente |
+| V10 | Curvas de enfriamiento, tapado y destapado (T3) | escuela | banda medida | pendiente |
+| V11 | Flama amarilla y llave a la mitad (T4, T5) | escuela | banda medida | pendiente |
+| V12 | Retardo del termómetro (T6 c) | escuela | ± 1 s | pendiente |
+| V13 | Sal recuperada al evaporar (T7 b) | 5.0 g pesados | ± 0.1 g | pendiente |
+| V14 | Curva de enfriamiento contra un experimento publicado | por buscar (no se abrió ninguno) | — | **sin validar** |
+
+**Reglas**
+
+- Los resultados viven en `docs/validacion-ollin.md`, con fecha y con las versiones de módulo, datos y calibración
+  (§13). El archivo nace con la fase 1, cuando haya motor que validar. **Hoy todo está «pendiente» o «sin validar».**
+- La suite de node corre V1 a V5 siempre; V7 a V13 se regeneran cuando cambia la calibración.
+- **Cada pieza publica en su ficha** «validado contra: … con margen de …» o «sin validar», por fenómeno. Una pieza no
+  puede decir «como en la vida real» de un fenómeno sin validar.
+- Si un caso queda fuera de su margen, no se ensancha el margen: se corrige el modelo o se declara el límite en §12.
+
+---
+
+## 15. Inspector de depuración (`?ollin=1`)
+
+Sin esto, el «reporte reproducible» de §11.2 no tiene dónde abrirse. El inspector es una herramienta del taller, no
+del alumno.
+
+**Cómo se abre:** `?ollin=1` al final de la dirección de cualquier pieza que use Ollin (sustituye a `?ollin=depurar`).
+Solo entonces se carga `kit/ollin/inspector.js`: al alumno no le cuesta ni un byte. Funciona en la PC y en el cel
+(panel del kit sobre la pieza). Además prende los invariantes de depuración en cada paso (§11.1).
+
+| Parte | Qué muestra | De dónde sale |
+|---|---|---|
+| **Casillas** | tabla viva por cuerpo: cada casilla con su valor, su unidad guardada y la de lectura, su dueño y su rango | el estado y los `campos` de cada módulo |
+| **Flujos del paso** | quién dio qué a quién y por qué, en este paso o entre dos marcas | la diferencia de los acumuladores de los libros |
+| **Tiempo** | pausa, un paso, 20 pasos, ir al paso N, factor de aceleración | el núcleo |
+| **Reporte** | pegar un «reporte copiado» y repetirlo paso por paso hasta el paso de la falla, con el código de esa versión | bitácora + semilla + versiones (§13) |
+| **Gráfica y eventos** | cualquier casilla contra el tiempo y la línea de tiempo de eventos, con sus entradas y salidas | historiales (§9.1) |
+| **Costo** | µs por paso de cada módulo, mediana y peor caso de los últimos 200 pasos | reloj de la página (el motor no lo lee) |
+| **Avisos** | invariantes rotos, cuarentenas, escrituras en casilla ajena, usos de algo que «se retira» | blindaje (§11) y versionado (§13) |
+| **Versiones y huella** | `M.version` y la huella del estado, para comparar con otro aparato | núcleo |
+
+**Reglas**
+
+- El inspector solo lee (regla M3), salvo sus controles de tiempo. No puede escribir casillas: un estado que no se
+  alcanza con acciones de la mano no sirve para repetir nada.
+- Lo mismo corre sin pantalla: `node kit/ollin/repetir.mjs reporte.json --hasta 5000` imprime las mismas tablas.
+- **Prueba de aceptación:** se provoca una cuarentena, se copia el reporte, se pega en el inspector de otra máquina y
+  se llega al mismo paso con la misma huella.
+
+---
+
+## 16. Ollin en una página (para quien hace piezas)
+
+*Esta sección es para el carril C. Se lee sola; no hace falta el resto del documento.*
+
+**La idea.** Tu pieza ya no dice qué pasa en cada paso. Describe la mesa y lo que hace la mano; Ollin calcula lo que
+pasa, y tu página lo dibuja y lo pregunta.
+
+**Tu primera mesa**
+
+```
+import { crearMundo } from "../kit/ollin/nucleo.js";
+import { termico } from "../kit/ollin/termico.js";
+import calibracion from "../kit/ollin/datos/calibracion.json" with { type: "json" };
+
+const M = crearMundo({ modulos: [termico], calibracion, semilla: 1 });
+M.objeto("vaso", { material: "borosilicato", masa_g: 98, capacidad_mL: 250, area_aire_cm2: 150 });
+M.poner("vaso", { agua_g: 100, temperatura_C: 22 });
+M.contacto("tela", "vaso", { area_cm2: 30, tipo: "apoyado" });
+M.flama("mechero", { gas: "lp", llave_grados: 90, collarin_grados: 45, boca_m: [0, 0.12, 0] });
+M.cuando("hierve", "vaso", () => sonido("hervor"));
+
+function cuadro(ms) { M.cuadro(ms); pintar(M.ver("vaso")); }      // cada cuadro: avanza el mundo y dibuja lo que hay
+```
+
+**Cinco reglas**
+
+1. **Tu página solo escribe lo que hace la mano:** `objeto`, `poner`, `mover`, `contacto`, `soltar`, `verter`, `flama`.
+2. **Tu página no calcula fenómenos:** nada de `temperatura +=`, ni cronómetros de «a los 6 s hierve».
+3. **Lo que se ve y el Guíame solo leen:** `M.ver(id)`, `M.estado()`, `M.cuando(evento, id, fn)`.
+4. **Las unidades van en el nombre:** `masa_g`, `temperatura_C`, `area_cm2`, `volumen_mL`. Si un número no trae
+   unidad en su nombre, está mal escrito.
+5. **El tiempo es del mundo:** usa `M.t_s` y `__t`, no el reloj del navegador. Para esperar, `M.adelantar(segundos)`.
+
+**Lo que puedes preguntar**
+
+| Quiero… | Uso |
+|---|---|
+| dibujar un objeto | `M.ver("capsula")` → `temperatura_C`, `liquido_mL`, `hierve`, `cristales_g`, `hollin_mg`, `daño`… |
+| una condición del Guíame | `capsula_hierve durante 5 s` · `mechero_tipo_de_flama == azul` · `capsula_agua_mL < 5` |
+| enterarme de algo que pasó | `M.cuando("se_seca", "capsula", fn)`: llega una vez por ocurrencia |
+| lo que marca la balanza | `M.masa_g("capsula")` |
+| una gráfica | `M.seguir("capsula_temperatura", { cada_s: 1 })` y `kit/grafica.js` |
+| explicar por qué | `M.marcar("inicio")` … `M.balanceTexto("capsula", { desde: "inicio" })` |
+| volver a empezar | `M.cargar(estadoInicial)` (guárdalo con `M.guardar()` al armar la mesa) |
+
+**Errores frecuentes**
+
+| Lo que ves | Por qué | Qué hacer |
+|---|---|---|
+| «falta un dato: porcelana.calor_especifico» al armar | el material no tiene ese dato en la tabla | pídelo a A en tu archivo de carril; no pongas un número creíble (lección 9) |
+| «falta la presión del ambiente» | no pasaste `calibracion` | pásala siempre; no hay valor por omisión |
+| «escribiste en una casilla ajena» | tu página o tu módulo puso un valor que no es suyo | usa la acción de la mano que corresponde |
+| el Guíame no avanza en «durante 5 s» | la condición usa un toque, no el estado del mundo | escríbela con casillas de `M.estado()` |
+| aviso «Este objeto dejó de simularse» | Ollin aisló un objeto (`ollin_falla`) | copia el reporte del aviso y pásalo a A; no lo escondas |
+| «esto no se simula» en la ficha | juntaste algo que no está en las tablas | es correcto: se declara, no se inventa (§12) |
+| guardaste `M.estado()` y cambió solo | es siempre el mismo objeto, actualizado | copia los valores que necesites |
+| todo va muy lento con el tiempo acelerado | el paso no alcanza en ese aparato | Ollin baja el factor solo; mira el costo en `?ollin=1` |
+
+**Para depurar:** agrega `?ollin=1` a la dirección (§15).
+
+**Lo demás, cuando exista el motor (fase 1):** `docs/ollin-piezas.md`, con una receta por cada pieza migrada y la
+**referencia generada del código** (`generar-doc-ollin.mjs` lee `campos`, `derivadas`, `eventos`, `acciones` y `limites`
+de cada módulo y escribe el catálogo de casillas, eventos y unidades). Lo generado nunca se edita a mano y la suite
+falla si quedó viejo, igual que el armado (lección 12).
+
+---
+
+## 17. Respuesta a la revisión de B
+
+La revisión (`docs/revision-ollin.md`) es correcta en lo importante: los cinco errores de fondo existían y los rehíce
+uno por uno antes de corregirlos. **No se rechaza ningún cambio.** De los 31: 13 obligatorios y 12 recomendados
+aplicados, 6 opcionales anotados (§18). En ocho puntos el cambio se aplicó con un número distinto al de la revisión o
+con una decisión propia; van aquí con su cuenta.
+
+### 17.1 Donde no coincido con la revisión
+
+**a) F1 · El calor inferior del propano es 46.33 kJ/g, no 46.6.**
+La revisión resta el calor latente del agua a 100 °C: 4 × 18.015 × 2.256 = 162.6 kJ/mol. Pero el calor de combustión
+de NIST es a 25 °C, y a 25 °C evaporar agua cuesta más. Con las entalpías de formación de [Q] G (abiertas el 15 dic):
+−241.82 − (−285.83) = 44.01 kJ/mol. Entonces 2219.2 − 4 × 44.01 = **2043.2 kJ/mol = 46.33 kJ/g** (772 W por gramo por
+minuto). La diferencia con la revisión es 0.7 %; el cambio de fondo (usar el inferior) se aplica igual.
+
+**b) E1 · La columna «lo correcto» del primer caso.** La revisión dice que vaso y agua quedan «los dos a 42.8 °C». El
+equilibrio es (16.8 × 100 + 41.86 × 20) / 58.66 = **42.91 °C**, y a los 10 s todavía no llegan: la constante de tiempo
+es 12.0 / 6 = 2.0 s y queda 80 × e⁻⁵ = 0.54 °C de diferencia, es decir **43.29 y 42.76 °C**. Con la fórmula de la
+versión 2 me salen 43.37 y 42.85 °C (la revisión anota 43.2 y 42.7). Los **5.09 J** que sobran coinciden, y la
+conclusión no cambia: el integrador inventaba energía.
+
+**c) F3 · Cuánto sube el punto de ebullición con sal.** La revisión usa K_b (3.5 y 6.3 °C). El motor usa la fracción
+molar del agua en la presión de vapor, que es lo que la misma revisión pide («es la misma ecuación»): da **3.3 y
+5.7 °C**. Las dos cuentas son ideales y las dos quedan cortas contra lo medido (unos 8.3 °C al saturar). Se declara
+(§12) y es el caso V5 de validación.
+
+**d) E5 · Diferencias de redondeo en la tabla de radiación.** Con 295.15 K de aire salen 602, 2170 y 10 091 W/m² (la
+revisión: 601, 2168 y 10 082). No cambia nada.
+
+**e) Cambio 9 · Dónde vive la validación.** El plan, con margen por caso, quedó en §14 de este documento. El archivo
+`docs/validacion-ollin.md` que pide la revisión se crea con los primeros resultados (fase 1): hoy sería una tabla vacía.
+
+**f) Cambio 18 · IAPWS-IF97.** Se adopta como decisión de diseño, pero **los coeficientes no se escribieron**: el PDF
+se bajó y no se pudo leer su texto (lección 9). Mientras, siguen los tramos de Antoine con su hueco declarado.
+
+**g) Cambio 16 · Agua con alcohol.** De las dos salidas que da la revisión se tomó «declarar que no se simula», porque
+los coeficientes de actividad no tienen fuente abierta.
+
+**h) §3 de la revisión · Reusar `@stdlib` para la exponencial.** El prototipo usa una transcripción directa del mismo
+algoritmo (30 líneas, sin dependencias). Cuál de las dos entra al motor se decide al implementar: dan los mismos bits.
+
+### 17.2 Lo que el prototipo agregó a la revisión
+
+- **D2 ya estaba bien.** La revisión dice que el documento cita la tabla 14.1 para el hielo y el agua de mar. El
+  documento ya citaba la 14.2 (§8.3). El 15 dic se volvió a abrir la página: hielo (917) y agua de mar (1030) están en
+  la tabla 14.2, «Densities of Water»; la 14.1 es toda a 0 °C. Sin cambio.
+- **E4 · Un culpable por intento.** Con el integrador implícito, una falla se reparte a los vecinos en el mismo paso:
+  al meter 10¹² W en el agitador, cinco cuerpos se salieron de rango. Aislar a todos habría tumbado media mesa. La
+  regla quedó: primero datos de entrada rotos; si no, **solo el que más se salió**, y el paso se repite (§11.2).
+- **R3 · `Math.exp` sí difiere, medido:** en la misma PC, Chrome 159 y Firefox 148 dan resultados distintos en 9.7 %
+  de los puntos probados, y la práctica termina en otro estado. node 24 y Firefox coinciden entre sí. Con la
+  exponencial propia los tres dan la misma huella (§11.3).
+- **R13 · La suma compensada no hace falta para el 1 × 10⁻⁹:** sin ella, 100 000 pasos dejan 6 × 10⁻¹⁴. Cuesta entre
+  3 y 11 % del paso con CPU ×6, según la medida. Se puede dejar solo en la auditoría (§11.3).
+- **R19 · El doble búfer es barato:** 2 % del paso.
+- **R14 y R15 · Hay una reserva de memoria que la revisión no vio:** en V8, pasar o devolver un decimal a una función
+  no integrada reserva memoria. De ahí la regla «ningún decimal cruza una llamada dentro del paso» y la cola de
+  asientos (§11.3).
+- **Consecuencia de E2 que la revisión no pidió:** desaparece la casilla `calor_entrante_W`. El calor entre módulos
+  también viaja por el libro (§0.3).
+- **Lo que cuesta el cambio 1:** Euler implícito es de primer orden. La revisión no lo dice; aquí queda declarado con
+  números (§2.2) y con su prueba de convergencia (§5.8).
+- **El tope de 20 µs no se cumple con CPU ×6** (22 µs en la primera medida, 21 en la segunda). Propuestas en §11.3.
+
+### 17.3 Los 31 cambios, uno por uno
+
+| # | Cambio | Estado | Dónde |
+|---|---|---|---|
+| 1 | Integrador que conserva la energía (Euler implícito sobre la red) | aplicado | §2.2; prototipo |
+| 2 | Entalpía como casilla conservada; la temperatura se deriva | aplicado | §0.2, §0.3, §1.1, §1.2, §1.5, §2.3; prototipo |
+| 3 | El paso como transacción, con asiento de cuarentena | aplicado | §0.1, §11.1, §11.2; prototipo |
+| 4 | Determinismo (paso en las acciones, tiempo entero, funciones propias, índices, codificador, freno en el paso) | aplicado | §0.1, §3, §4; prototipo |
+| 5 | Histéresis y «una vez por ocurrencia» | aplicado | §4.3, §11.1 |
+| 6 | Mecánica con integrador exacto y tolerancias realistas | aplicado | §8.2, §12 |
+| 7 | Radiación siempre encendida | aplicado | §2.2, §12; prototipo |
+| 8 | Unidades: SI guardado, laboratorio en la lectura; solubilidad por 100 g de agua | aplicado | §0.2, §1.1–1.4, §2.5, §4 |
+| 9 | Plan de validación con margen por caso | aplicado (ver 17.1 e) | §14 |
+| 10 | Versionado; nombres de §4 congelados | aplicado | §13, §4 |
+| 11 | `M.estado()` y libros sin reservar memoria; medido con el doble búfer | aplicado | §0.1, §4.2, §9.2, §11.3 |
+| 12 | Compactación de historiales: mínimo y máximo de cada cuatro | aplicado | §9.1 |
+| 13 | Presión y humedad desde la calibración, sin valor por omisión | aplicado | §1.3, §4, §10 (T9) |
+| 14 | Calor de combustión inferior | aplicado, con otro número (17.1 a) | §1.4, §2.1, §5.7, §10.2 |
+| 15 | Sal y azúcar en la presión de vapor | aplicado (17.1 c) | §2.3, §5.3, §12 |
+| 16 | Agua–etanol: coeficientes con fuente o «no se simula» | aplicado: no se simula (17.1 g) | §2.3, §12 |
+| 17 | Pared con película del líquido | aplicado | §2.2, §1.4 |
+| 18 | Presión de vapor con IAPWS-IF97 | aplicado como decisión; coeficientes «verificar» (17.1 f) | §1.4, §14 |
+| 19 | Inspector de depuración | aplicado | §15 |
+| 20 | Pruebas de propiedades, de regresión y de convergencia | aplicado | §5.8 |
+| 21 | Rendimiento en la suite, cel real con nombre, cámara lenta, pestaña oculta | aplicado | §3, §11.4 |
+| 22 | Documentación para quien hace piezas | aplicado | §16 |
+| 23 | Flama continua; masa mínima de «seco»; reparto proporcional; bisección del pH | aplicado | §2.1, §2.6, §0.2, §8.1 |
+| 24 | Calibración: T3 tapado y destapado; 63.2 % con lo medido; margen recalculado | aplicado | §10 |
+| 25 | Las seis citas y los «verificar» ya resueltos | aplicado; D2 ya estaba bien (17.2) | §1.4, §8 |
+| 26 | Revisión de unidades en depuración | pendiente (opcional) | §18 |
+| 27 | Intervalos por incertidumbre | pendiente (opcional) | §18 |
+| 28 | uPlot para las gráficas | pendiente (opcional) | §18 |
+| 29 | Calibración por producto o por escuela | pendiente (decisión de Gato) | §18 |
+| 30 | Rapier determinista | pendiente (opcional) | §18 |
+| 31 | Renumerar los riesgos de §6 | pendiente (opcional) | §18 |
+
+Contradicciones internas de la revisión: C1 (unidades), C2 (compactación), C3 (eventos), C6 (se mide en vez de
+afirmar), C7 y C8 (calibración) quedaron corregidas con los cambios de arriba. C4 (masas atómicas de Fe y Cu sin
+abrir) queda anotada en §5.8. C5 es el cambio 31.
+
+---
+
+## 18. Pendientes
+
+**Los seis cambios opcionales de la revisión** (no se aplicaron; se retoman cuando toque):
+
+| # | Pendiente | Cuándo conviene |
+|---|---|---|
+| 26 | **Revisión de unidades en depuración:** `ctx.dato` y `ctx.leer` devuelven la unidad y el núcleo revisa que cada asiento use la unidad de su libro | con la fase 1; es barato si se hace junto con el inspector |
+| 27 | **Intervalos por incertidumbre:** correr cada prueba con los datos y la calibración en sus extremos y publicar el intervalo, no un solo número | cuando haya calibración medida (su dispersión es el insumo) |
+| 28 | **uPlot** (MIT, 22 KB comprimido) para las gráficas | antes de escribir `kit/grafica.js`: probar que pinta bien sobre `lienzo-seguro.js` y que el cursor táctil sirve |
+| 29 | **¿La calibración es del producto o de cada escuela?** Otra escuela, a otra altura y con otro mechero, verá números que no son los suyos | **decisión de Gato**, antes de vender fuera de su escuela |
+| 30 | **Rapier determinista** (Apache-2.0, 1.17 MB comprimido) | solo si el laboratorio libre llega a necesitar choques entre objetos sueltos |
+| 31 | **Renumerar los riesgos de §6** (van 1–7, 10, 11, 8, 9, 12, 13) | en la siguiente edición del documento |
+
+**Otros pendientes que deja la versión 3**
+
+- **Medir en un cel real** (lección 4): abrir `kit/ollin/prototipo/medir.html` en el cel más débil que se tenga y
+  anotar marca y modelo en `docs/rendimiento.md`. CPU ×6 en una PC no es un cel barato.
+- **Safari:** no se midió (no hay dónde en esta PC). Es el motor de todos los iPhone.
+- Copiar los coeficientes de IAPWS-IF97 con el PDF a la vista y comprobar sus tres valores de la tabla 35.
+- Confirmar en el PDF la tabla 13 de la NOM-016-CRE-2016.
+- Coeficientes de actividad agua–etanol con fuente abierta; un experimento publicado de curva de enfriamiento (V14).
+- Los «verificar» que ya venían: gasto del mechero, porcelana, nicromo, latón, flama amarilla, temperatura del rojo,
+  autoignición del butano, masas atómicas de Fe y Cu, ley de Boyle, fórmula del péndulo, K_a del cítrico, pH del vinagre.
+- Emisividades y coeficientes de película con fuente (hoy 0.9, 8 y 500 de prueba).
