@@ -214,3 +214,12 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   brinca). Modelo nuevo `modelos/tubo-ensayo/`. Guíame de cada una completo con toques reales a 360/390/412 @3.
 - Falta: que Gato elija los sonidos nuevos en la sala (3 candidatos por objeto) y los datos marcados «verificar»
   (`docs/carriles/C.md`, encargo del 16 dic).
+
+## Estado al 17 dic (carril C: paso de las pinzas y «física visible» del mechero)
+- Pinzas: la flecha va a los aros, la mano holograma demuestra una vez el gesto y el texto nombra la parte; igual en cada
+  paso de las dos prácticas (aros, mango, fondo del tubo).
+- Física visible (`interactivos/mechero/fisica.js`): metal al rojo según su temperatura (alambre, puntas de las pinzas),
+  aire que tiembla sobre la flama y lo caliente, humo del cerillo y madera quemada, humo oscuro de la flama amarilla,
+  burbujitas, vapor y vidrio empañado en el tubo. Todo sale de la temperatura de cada objeto y se enfría. En ligera, sin
+  temblor y con la mitad de partículas. Capturas en `docs/pulido/fisica/`.
+- Falta: los datos marcados «verificar» y fotos o videos de referencia libres (`docs/carriles/C.md`, encargo del 17 dic).

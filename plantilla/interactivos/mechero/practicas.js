@@ -12,6 +12,7 @@
 // Gestos reconocidos por el kit (kit/gestos.js → crearFrotar): frotar el papel y el vaivén del tubo.
 import * as THREE from "three";
 import { crearFrotar } from "../kit/gestos.js";
+import { texturaGotas } from "./fisica.js";
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -32,13 +33,13 @@ const ABRIR = 0.14;                    // rad que se abren las pinzas al acercar
 // el estado de las prácticas (también en la página desde el principio: una variable que falta, condicion.js la lee como
 // su propio nombre —verdadera— y el error se contaba solo al elegir la práctica; 16 dic)
 export function estado0() {
-  return { pinzas: "mesa", capsula: "azulejo", capsula_c: 20, capsula_hollin: 0, capsula_azul_s: 0, capsula_en_flama: false, papel: "mesa", respuesta_hollin: "ninguna",
+  return { pinzas: "mesa", capsula: "azulejo", capsula_c: 20, pinzas_c: 20, tubo_vaho: 0, capsula_hollin: 0, capsula_azul_s: 0, capsula_en_flama: false, papel: "mesa", respuesta_hollin: "ninguna",
     pinza: "mesa", tubo: "gradilla", tubo_inclinacion: 0, tubo_c: 20, tubo_hierve: false, tubo_en_flama: false, tubo_ml: AGUA_ML, boca_a_la_camara: false,
     soltar_en_flama: false, limpiar_caliente: false, capsula_caliente_mano: false, tubo_brinco: false, boca_hacia_alguien: false };
 }
 
 export function crearPracticas(ctx) {
-  const { escena, camara, cargador, MQ, aviso, cambio, peligro, rodear, aPantalla, rayo, rc, materialNPR, contorno, sonarObjeto, roce, vibrar, MANO, MANO_IZQ, calorEn } = ctx;
+  const { escena, camara, cargador, MQ, aviso, cambio, peligro, rodear, aPantalla, rayo, rc, materialNPR, contorno, sonarObjeto, roce, vibrar, MANO, MANO_IZQ, calorEn, TEMBLOR, VAPOR, brilloCalor } = ctx;
   const P = { id: null, tocables: [], realces: {}, listo: {}, Q: estado0() };
   const raices = {}, partes = {};
   let rapidez = 0; const fondoAntes = V3();
@@ -66,6 +67,14 @@ export function crearPracticas(ctx) {
   // el hollín: una capa sobre el fondo de la cápsula (su mismo perfil, 0.3 mm afuera), negra según cuánto se juntó
   let hollin = null;
   const salpica = crearGotas(36), burbujas = crearBurbujas(14);
+  // física visible (17 dic): todo sale de capsula_c, pinzas_c, tubo_c y tubo_vaho
+  let brasa = null, puntas = null;
+  const aditivo = () => new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  const pegadas = crearBurbujas(16); pegadas.material.size = 1.5; pegadas.material.opacity = 0.75;   // burbujitas de aire en la pared y el fondo
+  const PEG = Array.from({ length: 16 }, (_, i) => ({ a: i * 2.4 + Math.random(), y: 0.002 + Math.random() * 0.03, r: i % 4 ? 0.0064 : Math.random() * 0.004 }));
+  const vaho = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.085, 20, 1, true), new THREE.MeshBasicMaterial({ map: texturaGotas(), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+  vaho.material.map = texturaGotas().clone(); vaho.material.map.repeat.set(3, 5); vaho.material.map.needsUpdate = true;
+  vaho.raycast = () => {}; vaho.renderOrder = 2; vaho.name = "pr_vaho"; vaho.visible = false;
 
   async function traer(n) {
     if (raices[n]) return raices[n];
@@ -93,7 +102,8 @@ export function crearPracticas(ctx) {
 
   // ---------------------------------------------------------------- elegir práctica
   async function elegir(id) {
-    for (const o of [azulejo, papel, salpica, burbujas, ...Object.values(raices)]) o.parent?.remove(o);
+    for (const o of [azulejo, papel, salpica, burbujas, pegadas, vaho, ...Object.values(raices)]) o.parent?.remove(o);
+    for (const k of ["capsula", "tubo"]) TEMBLOR?.fuente(k).apagar();
     P.tocables.length = 0; P.realces = {}; P.id = id; g = null;
     if (!id) { cambio(); return; }
     if (id === "combustion") {
@@ -105,13 +115,15 @@ export function crearPracticas(ctx) {
       if (!P.listo.combustion) {
         realzar("capsula", cap, 0.0009); realzar("pinzas", pin, 0.0008); realzar("papel", papel, 0.0006); contorno(azulejo, 0.0008);
         hollin = hacerHollin(partes.capsula_cuerpo); cap.add(hollin);
+        // el fondo al rojo (solo arriba de 525 °C: punto de Draper) sobre la misma envolvente que el hollín
+        brasa = new THREE.Mesh(hollin.geometry, aditivo()); brasa.raycast = () => {}; brasa.renderOrder = 2; brasa.visible = false; brasa.name = "pr_brasa"; cap.add(brasa);
         P.listo.combustion = true;
       }
       if (!P.realces.capsula) { realzar("capsula", cap); realzar("pinzas", pin); realzar("papel", papel); }
     } else {
       const t = await traer("tubo-ensayo");
       if (P.id !== id) return;
-      escena.add(t, salpica, burbujas);
+      escena.add(t, salpica, burbujas, pegadas, vaho);
       t.position.copy(LUGAR.gradilla); t.rotation.y = Math.PI / 2;    // su eje largo hacia el alumno: el hueco del tubo queda adelante
       nombrar(partes.tubo_vidrio, "tubo"); nombrar(partes.tubo_pinza, "pinza"); nombrar(partes.tubo_gradilla, "gradilla");
       if (!P.listo.tubo) {
@@ -150,6 +162,8 @@ export function crearPracticas(ctx) {
     if (n) c.divideScalar(n); else c.set(b.min.x + 0.015, 0, 0);
     ancla.aros = anclaEn(pin, pin.worldToLocal(c.clone()), 0.024);
     aroAcero = pin.worldToLocal(V3(b.min.x + 0.003, c.y, c.z));
+    // las puntas al rojo: una funda que brilla en los últimos 1.6 cm de los dos brazos
+    if (!puntas) { puntas = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.005, (b.max.z - b.min.z) * 0.5 + 0.006), aditivo()); puntas.raycast = () => {}; puntas.renderOrder = 2; puntas.visible = false; puntas.name = "pr_puntas"; pin.add(puntas); puntas.position.copy(pin.worldToLocal(V3(b.max.x - 0.008, (b.max.y + b.min.y) / 2, (b.max.z + b.min.z) / 2))); }     // el acero del aro, en su extremo (ahí pone el dedo una persona)
     pin.position.copy(p); pin.quaternion.copy(q); pin.updateMatrixWorld(true);
   }
   function capBorde() { return V3(capPos.x + MANGO.x * 0.039, capPos.y + 0.029, capPos.z + MANGO.z * 0.039); }   // el borde del lado del alumno
@@ -408,6 +422,13 @@ export function crearPracticas(ctx) {
         sucio = true;
       } else if (Q.capsula_c > 20.5) { Q.capsula_c += (20 - Q.capsula_c) * (1 - Math.exp(-dt * rapido / 40)); sucio = true; }
       if (g?.lleva === "papel") roce?.("mechero/papel", Math.min(1, frotar.vel * 2));
+      // las puntas de acero, delgadas: el gas de la flama rodea la cápsula y sube por el borde donde la sujetan; se acercan al 85 % de ese calor (verificar cuánto)
+      if (raices.pinzas.userData.medidas) {
+        const meta = Q.pinzas === "en_capsula" && Q.capsula_en_flama ? Math.max(Q.capsula_c, calor * 0.85) : 20;
+        const tau = meta > Q.pinzas_c ? 3 : 8 / rapido;
+        if (Math.abs(meta - Q.pinzas_c) > 0.3) { Q.pinzas_c += (meta - Q.pinzas_c) * (1 - Math.exp(-dt / tau)); sucio = true; }
+      }
+      dibujarCalorCombustion();
     }
     if (P.id === "tubo" && raices["tubo-ensayo"]) {
       // el agua: del fondo a su superficie (3 puntos); el calor que recibe del mechero en esos puntos
@@ -438,7 +459,8 @@ export function crearPracticas(ctx) {
       if (tBoca < 0) tBoca = Math.min(0, tBoca + dt);
       if (Q.tubo_en_flama && Q.tubo_inclinacion < 25 && performance.now() - tAvisoInclina > 6000) { tAvisoInclina = performance.now(); aviso("Inclínalo unos 45°: lleva el fondo del tubo con el dedo, con la boca hacia la pared.", 3500); }
       // burbujas: al hervir (moviéndolo) suben suaves
-      burbujas.visible = Q.tubo_c > 90 && Q.tubo === "fuera";
+      burbujas.visible = Q.tubo_c > 85 && Q.tubo === "fuera";
+      burbujas.material.size = 2 + 2 * limitar((Q.tubo_c - 85) / 15, 0, 1);
       if (burbujas.visible) {
         const a = burbujas.geometry.attributes.position, alto = 0.04 * Q.tubo_ml / AGUA_ML;
         for (let i = 0; i < a.count; i++) { burbujas.fase[i] = (burbujas.fase[i] + dt * (0.8 + i % 3 * 0.3)) % 1; const p = tuboFondo.clone().addScaledVector(tuboEje, 0.004 + alto * burbujas.fase[i]); a.setXYZ(i, p.x + Math.sin(i * 7.3) * 0.003, p.y, p.z + Math.cos(i * 5.1) * 0.003); }
@@ -451,9 +473,57 @@ export function crearPracticas(ctx) {
         a.needsUpdate = true; salpica.material.opacity = Math.max(0, salpica.vivo / 0.9); if (salpica.vivo <= 0) salpica.visible = false; sucio = true;
       }
       if (Q.tubo_c > 21) sucio = true;
+      if (fisicaTubo(dt)) sucio = true;
     }
     if (sucio) colocar();
     return sucio || !!g;
+  }
+
+  // ---------------------------------------------------------------- física visible (todo sale de la temperatura)
+  const cT = new THREE.Color();
+  function dibujarCalorCombustion() {
+    const Q = P.Q;
+    if (brasa) { const k = brilloCalor(Q.capsula_c, brasa.material.color); brasa.visible = k > 0.005; brasa.material.opacity = 0.85 * k; }
+    if (puntas) { const k = brilloCalor(Q.pinzas_c, puntas.material.color); puntas.visible = k > 0.005; puntas.material.opacity = 0.95 * k; }
+    // el aire tiembla sobre la cápsula caliente (también fuera de la flama, mientras se enfría)
+    TEMBLOR?.fuente("capsula").poner({ base: capPos.clone().add(V3(0, 0.025, 0)), alto: 0.07, ancho: 0.08, fuerza: limitar((Q.capsula_c - 60) / 600, 0, 1) * 0.8 });
+  }
+  const eX = V3(), eZ = V3();
+  function marcoTubo() { eX.set(1, 0, 0).addScaledVector(tuboEje, -tuboEje.x); if (eX.lengthSq() < 1e-6) eX.set(0, 0, 1); eX.normalize(); eZ.copy(eX).cross(tuboEje); }
+  function fisicaTubo(dt) {
+    const Q = P.Q, T = Q.tubo_c, fuera = Q.tubo === "fuera"; let sucio = false;
+    // el vidrio de arriba (más frío) se empaña con el vapor y se seca despacio (verificar ritmos)
+    const v0 = Q.tubo_vaho;
+    Q.tubo_vaho = limitar(Q.tubo_vaho + (T > 55 ? 0.12 * (T - 55) / 45 : T < 45 ? -0.03 : 0) * dt, 0, 1);
+    if (Q.tubo_vaho !== v0) sucio = true;
+    vaho.visible = Q.tubo_vaho > 0.01;
+    if (vaho.visible) { vaho.material.opacity = 0.9 * Q.tubo_vaho; vaho.position.copy(tuboFondo).addScaledVector(tuboEje, 0.1025); vaho.quaternion.setFromUnitVectors(V3(0, 1, 0), tuboEje); }
+    // burbujitas de aire pegadas a la pared y al fondo: aparecen ≈ 45 °C, crecen y se sueltan cerca de hervir (verificar)
+    const nPeg = Math.round(16 * limitar((T - 45) / 30, 0, 1) * (1 - limitar((T - 88) / 8, 0, 1)));
+    pegadas.visible = fuera && nPeg > 0; pegadas.n = nPeg;
+    if (pegadas.visible) {
+      marcoTubo(); const a = pegadas.geometry.attributes.position, alto = 0.04 * Q.tubo_ml / AGUA_ML;
+      for (let i = 0; i < a.count; i++) {
+        if (i >= nPeg) { a.setXYZ(i, 0, -10, 0); continue; }
+        const b = PEG[i], p = tuboFondo.clone().addScaledVector(tuboEje, Math.min(b.y, alto - 0.002)).addScaledVector(eX, Math.cos(b.a) * b.r).addScaledVector(eZ, Math.sin(b.a) * b.r);
+        a.setXYZ(i, p.x, p.y, p.z);
+      }
+      a.needsUpdate = true; pegadas.material.size = 1.2 + 2.4 * limitar((T - 50) / 35, 0, 1); sucio = true;
+    }
+    // el vapor sale por la boca: desde ≈ 70 °C, mucho al hervir
+    if (fuera && T > 70) {
+      const boca = bocaTubo(), v = tuboEje.clone().multiplyScalar(0.06).add(V3(0, 0.05, 0));
+      VAPOR?.soltar(boca, (T - 70) / 30 * (Q.tubo_hierve ? 26 : 10), dt, { v: v.toArray(), tam: 0.006, vidaS: 1.6, dispersa: 0.015 });
+      sucio = true;
+    }
+    TEMBLOR?.fuente("tubo").poner({ base: bocaTubo(), alto: 0.05, ancho: 0.04, fuerza: fuera ? limitar((T - 70) / 30, 0, 1) * 0.35 : 0 });
+    return sucio;
+  }
+  function fisica() {
+    const Q = P.Q;
+    return { capsula_c: Math.round(Q.capsula_c), pinzas_c: Math.round(Q.pinzas_c), brasa: brasa?.visible ? +brasa.material.opacity.toFixed(3) : 0, puntas: puntas?.visible ? +puntas.material.opacity.toFixed(3) : 0,
+      colorPuntas: puntas ? "#" + puntas.material.color.getHexString() : null, tubo_c: Math.round(Q.tubo_c), vaho: +Q.tubo_vaho.toFixed(3), vahoVisible: vaho.visible, pegadas: pegadas.visible ? pegadas.n : 0,
+      subiendo: burbujas.visible, temblorCapsula: TEMBLOR?.fuente("capsula").fuerza || 0, temblorTubo: TEMBLOR?.fuente("tubo").fuerza || 0 };
   }
 
   // ---------------------------------------------------------------- la mano: por los mangos, de lado
@@ -593,7 +663,7 @@ export function crearPracticas(ctx) {
     return aPantalla(c.addScaledVector(der, Math.sin(a) * 0.12).add(V3(0, -Math.cos(a) * 0.12, 0)));
   }
 
-  Object.assign(P, { marco, aBorde: () => raices.pinzas && +raices.pinzas.localToWorld(V3(pinzasPunta, 0, 0)).distanceTo(capBorde()).toFixed(4), flecha, enDemo: () => enDemo, aros: () => aroAcero && aPantalla(raices.pinzas.localToWorld(aroAcero.clone())), anclaPantalla: (k) => ancla[k] && aPantalla(ancla[k].getWorldPosition(V3())), abiertas: () => partes.pinzas_brazo_b?.rotation.y || 0, elegir, reiniciar, empezar, mover, soltar, cancelar, paso, mano, manoIzq, demo, centro, pantalla, puntoFondo, colocar,
+  Object.assign(P, { fisica, marco, aBorde: () => raices.pinzas && +raices.pinzas.localToWorld(V3(pinzasPunta, 0, 0)).distanceTo(capBorde()).toFixed(4), flecha, enDemo: () => enDemo, aros: () => aroAcero && aPantalla(raices.pinzas.localToWorld(aroAcero.clone())), anclaPantalla: (k) => ancla[k] && aPantalla(ancla[k].getWorldPosition(V3())), abiertas: () => partes.pinzas_brazo_b?.rotation.y || 0, elegir, reiniciar, empezar, mover, soltar, cancelar, paso, mano, manoIzq, demo, centro, pantalla, puntoFondo, colocar,
     hollin: () => hollin && { visible: hollin.visible, op: hollin.material.opacity, n: hollin.geometry.attributes.position.count, padre: hollin.parent?.name, caja: new THREE.Box3().setFromObject(hollin), cap: new THREE.Box3().setFromObject(raices.capsula) },
     arrastrando: () => !!g, ultimo: () => g?.ultP?.toArray() || null, off: () => g?.off?.toArray() || null, gesto: () => g && { lleva: g.lleva, movio: g.movio }, frotar: () => ({ pasadas: frotar.pasadas, vel: frotar.vel, quieto: frotar.quieto }), sobre: () => sobre,
     tuboEje: () => tuboEje.toArray(), fondo: () => tuboFondo.toArray(), mangoEnPantalla: () => aPantalla(P.id === "tubo" ? pinzaMangoMundo() : pinzasMangoMundo()), mangoMundo: () => (P.id === "tubo" ? pinzaMangoMundo() : pinzasMangoMundo()) });

@@ -393,6 +393,8 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     // girar con el dedo desde la página (kit/gestos.js): llevan la llave o el collarín a un ángulo y cortan la animación del toque
     ponerLlave: (v) => { animLlave = null; ponerLlave(v); }, ponerAire: (v) => { animAire = null; ponerAire(v); },
     asentarLlave: () => { if (Q.llave > 0 && Q.llave < LLAVE_0) ponerLlave(0); },   // al soltar la palanca casi cerrada, cae a 0
+    // (física visible, 17 dic) el cerillo: si arde, cuánto se ha quemado (0…1, de su vida) y dónde está la cabeza
+    cerilloEstado: () => ({ prendido: Q.cerillo !== "guardado" && flamaCerillo.visible, quemado: Q.cerillo === "guardado" ? 0 : Math.min(1, Math.max(0, 1 - vidaCerillo / VIDA_CERILLO)), cabeza: cabezaMundo() }),
     calor: () => (Q.tipo_de_flama === "azul" ? 1 : Q.tipo_de_flama === "luminosa" ? 0.35 : Q.tipo_de_flama === "sopla" ? 0.5 : Q.tipo_de_flama === "calada" ? 0.1 : 0),
   };
 }

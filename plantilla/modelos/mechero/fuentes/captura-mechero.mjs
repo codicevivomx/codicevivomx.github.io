@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
-import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
+import { crearRevisor, leerPNG, brillo } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const SITIO = join(AQUI, "..", "..", "..", "interactivos");
@@ -974,7 +974,64 @@ if (va("paso_pinzas")) {
   await subir();
 }
 
-if (va("seguro")) {
+// ---------------------------------------------------------------- 17 dic: física visible (cada fenómeno aparece y se enfría)
+if (va("fisica")) {
+  const F = () => M("fisica()"), DOCS = join(AQUI, "..", "..", "..", "..", "docs", "pulido", "fisica");
+  mkdirSync(DOCS, { recursive: true });
+  const fotoF = async (n) => { const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 85, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: 0.75 } }); writeFileSync(join(DOCS, n + ".webp"), Buffer.from(r.result.data, "base64")); };
+  // en ligera: sin temblor y la mitad de partículas (lo demás igual)
+  await abrir(412, 915, true, "?captura=1&calidad=ligera", 3); await reinicia({ ...PRACT }); await w(600);
+  { const f = await F(), mx = await M("humoMax()"); anota("física, calidad ligera: no pinta el temblor del aire y baja las partículas a la mitad", !f.temblor && mx[0] === 25 && mx[1] === 30, { f, mx }); }
+  await abrir(412, 915, true, "?captura=1&calidad=media", 3);
+  // la flama: el aire tiembla encima (más en la azul que en la amarilla) y nada si está apagada
+  await reinicia({ ...PRACT }); await w(600);
+  const fa = await F(); await reinicia({ ...PRACT, collarin: 0 }); await w(600); const fy = await F(); await reinicia({ ...LISTO }); await w(400); const f0 = await F();
+  anota("física: el aire tiembla sobre la flama (azul más que amarilla; apagada, nada)", fa.temblor && fa.flama > fy.flama && fy.flama > 0 && f0.flama === 0, { azul: fa.flama, amarilla: fy.flama, apagada: f0.flama });
+  // la flama amarilla echa humo oscuro; la azul no
+  await reinicia({ ...PRACT, collarin: 0 }); await vista("flama");
+  const hy = await hastaQue(async () => (await F()).humoOscuro > 2, 4000); await w(800);
+  // (17 dic) copiar la pantalla para el temblor hacía que Chrome a veces presentara el lienzo vacío justo aquí: la primera captura
+  // tras la espera salía en blanco. Ahora la escena se pinta en una textura: la zona del mechero debe tener contraste
+  { const r = await cdp("Page.captureScreenshot", { format: "png", clip: { x: 0, y: VP.h * 0.3, width: VP.w, height: VP.h * 0.45, scale: 0.5 } }), b = brillo(leerPNG(Buffer.from(r.result.data, "base64")));
+    anota("física: con el aire temblando, el lienzo nunca se presenta vacío (la primera captura trae la escena)", b.max - b.min > 80, b); }
+  anota("física: con temblor la escena sale idéntica a pintarla directo (81 puntos, en la flama y en la vista completa)", (await M("igualConTemblor()")).mx <= 2, await M("igualConTemblor()"));
+  await fotoF("flama-amarilla-humo");
+  await reinicia({ ...PRACT }); await w(3200);
+  anota("física: la flama amarilla echa humo oscuro y la azul no", hy && (await F()).humoOscuro === 0, { azul: (await F()).humoOscuro });
+  // el alambre al rojo: cereza en la flama azul; al sacarlo se enfría, el brillo y el temblor bajan solos
+  await reinicia({ ...PRACT, sonda_mm: 30 }); await vista("flama");
+  const rojo = await hastaQue(async () => (await F()).brilloAlambre > 0.5, 8000); const fr = await F(); await fotoF("alambre-al-rojo");
+  await evalua("__mechero.sondaA(170)"); await w(100); const e1 = await F(); await w(350); const e2 = await F();   // un alambre delgado deja de brillar en ≈ 1 s
+  const apaga = await hastaQue(async () => (await F()).brilloAlambre === 0, 12000); await hastaQue(async () => (await F()).alambre === 0, 20000); const e3 = await F();   // el aire deja de temblar ya frío (< 120 °C)
+  anota("física: el alambre en la flama se pone al rojo (color de su temperatura) y el aire tiembla encima", rojo && /^#(c|d|e|f)/.test(fr.colorAlambre) && fr.alambre > 0.5, fr);
+  anota("física: fuera de la flama el alambre se enfría poco a poco: brillo y temblor bajan hasta apagarse", e1.brilloAlambre > e2.brilloAlambre && e2.brilloAlambre > 0 && e1.alambre >= e2.alambre && apaga && e3.alambre === 0, { e1: [e1.brilloAlambre, e1.alambre], e2: [e2.brilloAlambre, e2.alambre], e3: [e3.brilloAlambre, e3.alambre] });
+  // el cerillo: chispa al prender, humo mientras arde, la madera se ennegrece desde la cabeza; al apagarlo, un hilo de humo
+  await reinicia(LISTO); await vista("completa");
+  await evalua("__mechero.rasparCerillo()"); await w(700);
+  const ch = (await F()).chispasPrende; await hastaQue(async () => (await F()).humo > 3, 4000); const c1 = await F(); await w(3000); const c2 = await F(); await fotoF("cerillo-humo-y-madera-quemada");
+  anota("física: al prender el cerillo salen chispas, humea y la madera se ennegrece y crece lo quemado", ch >= 1 && c1.humo > 3 && c2.carbon > c1.carbon && c1.carbon > 0, { ch, humo: c1.humo, carbon: [c1.carbon, c2.carbon] });
+  await evalua("__mechero.mq().guardarCerillo()"); await w(500); const g1 = await F(); await w(4500); const g2 = await F();
+  anota("física: al apagar el cerillo queda un hilo de humo que se va", g1.humo > 0 && g2.humo === 0 && g1.carbon === 0, { g1: g1.humo, g2: g2.humo });
+  // las pinzas: con la cápsula en la flama, las puntas se ponen al rojo y el aire tiembla sobre la cápsula; afuera se enfrían
+  await practica("combustion");
+  await bajar(await M("pr().aros()")); await hastaQueQuede("pinzas_punta", await P("borde"), 14); await hastaQueQuede("capsula_fondo", await sobreFlama(25), 14);
+  const pr = await hastaQue(async () => (await F()).pr.puntas > 0.05, 12000); const p1 = (await F()).pr; await fotoF("pinzas-puntas-al-rojo");
+  anota("física: las puntas de las pinzas se calientan con la cápsula en la flama, brillan y el aire tiembla sobre la cápsula", pr && p1.pinzas_c > 525 && p1.temblorCapsula > 0, p1);
+  await hastaQueQuede("capsula_fondo", await P("azulejo"), 16); await subir(); await w(500);
+  const q1 = (await F()).pr; await w(3000); const q2 = (await F()).pr;
+  anota("física: fuera de la flama, las puntas y la cápsula se enfrían poco a poco (brillo y temblor bajan)", q2.pinzas_c < q1.pinzas_c && q2.puntas <= q1.puntas && q2.temblorCapsula < q1.temblorCapsula && q2.temblorCapsula > 0, { q1, q2 });
+  // el tubo: burbujitas en el fondo antes de hervir, vapor por la boca y el vidrio de arriba se empaña; luego se seca
+  await practica("tubo");
+  const ponerTubo = (o) => evalua(`(__mechero.pr().reiniciar(${JSON.stringify({ pinza: "en_tubo", tubo: "fuera", ...o })}), true)`);
+  await ponerTubo({ tubo_c: 60 }); await w(500); const f60 = await F(), t60 = f60.pr;
+  await ponerTubo({ tubo_c: 97 }); await w(2500); const t97 = (await F()).pr; await fotoF("tubo-vapor-y-vidrio-empanado");
+  anota("física: a 60 °C, burbujitas pegadas al fondo y la pared, sin vapor todavía", t60.pegadas > 0 && !t60.subiendo && f60.vapor === 0, { ...t60, vapor: f60.vapor });
+  anota("física: cerca de hervir suben burbujas, sale vapor por la boca y el vidrio de arriba se empaña", t97.subiendo && (await F()).vapor > 3 && t97.vaho > 0.05 && t97.vahoVisible, { t97, vapor: (await F()).vapor });
+  await ponerTubo({ tubo_c: 30, tubo_vaho: 0.6 }); await w(600); const s1 = (await F()).pr; await w(3000); const s2 = (await F()).pr;
+  anota("física: frío, el vapor se acaba y el vidrio se seca poco a poco", s2.vaho < s1.vaho && s2.vaho > 0 && (await F()).vapor === 0 && s2.pegadas === 0, { s1: s1.vaho, s2: s2.vaho });
+}
+
+if (va("seguro")) { pasoVisto = "grupo seguro";
   await cel(); await vista("completa"); await reinicia(PRACT); await w(800);
   anota("técnica segura: arranca con flama prendida (sin errores)", await E("encendido"));
   // el alumno toma el alambre justo encima de la flama: la mano se pone roja y el aviso dice por qué; no se mueve
@@ -1002,7 +1059,7 @@ if (va("seguro")) {
   await foto("cel-seguro.png");
 }
 
-if (va("combustion")) {
+if (va("combustion")) { pasoVisto = "grupo combustion";
   await cel(); await practica("combustion"); await reinicia(PRACT); await w(600);
   const Q = (k) => M(`pr().Q.${k}`);
   // un toque no hace nada: solo dice cómo
@@ -1020,7 +1077,7 @@ if (va("combustion")) {
   await foto("cel-combustion-azul.png");
   // regresión: pasarla de un lado al otro de la flama: la mano, en los mangos, nunca entra a la columna caliente
   const f = await P("flama");
-  const v1 = await vigilar(1500, async (t) => llevar({ x: f.x - 160 * Math.min(1, (t + 150) / 1400) - 20, y: dedo.y }, 1));
+  const v1 = await vigilar(1500, async (t) => llevar({ x: Math.max(24, f.x - 160 * Math.min(1, (t + 150) / 1400) - 20), y: dedo.y }, 1)   /* cruza la flama sin salir de la pantalla (un dedo real no sale) */);
   anota("combustión: al pasar la cápsula al otro lado de la flama, la mano (en los mangos) nunca entra a la columna caliente", v1.dentro === 0, { ...v1, aviso: await aviso() });
   await hastaQueQuede("capsula_fondo", await P("azulejo"), 16); await subir();
   anota("combustión: soltar sobre el azulejo la deja ahí (las pinzas a la mesa)", (await Q("capsula")) === "azulejo" && (await Q("pinzas")) === "mesa", await M("pr().Q"));
@@ -1057,7 +1114,7 @@ if (va("combustion")) {
   anota("combustión: frotando el papel de ida y vuelta (gesto real) el hollín se quita", (await Q("capsula_hollin")) <= 0.05, { h: await Q("capsula_hollin") });
 }
 
-if (va("tubo")) {
+if (va("tubo")) { pasoVisto = "grupo tubo";
   await cel(); await practica("tubo"); await reinicia(PRACT); await w(600);
   const Q = (k) => M(`pr().Q.${k}`);
   const t0 = await P("tubo"); await toque(t0.x, t0.y);
@@ -1115,6 +1172,7 @@ if (va("tubo")) {
 // demostración de la mano cuando el dedo está libre; el revisor de blindaje en cada paso)
 if (va("guia2")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filter(([a]) => !process.env.ANCHO || +process.env.ANCHO === a)) {
   for (const id of ["combustion", "tubo"]) {
+    if (fueraDePantalla.length) anota("antes del Guíame: el dedo nunca sale de la pantalla (grupos seguro, combustión y tubo)", false, fueraDePantalla.splice(0).slice(0, 6));
     const R = crearRevisor({ cdp, evalua, gancho: "__mechero", campos: [] });
     const anotaG = (t, ok, x) => anota(`${id}: ${t} [${AN} × ${AL} @3]`, ok, x), fotoG = (n) => foto(`cel${AN === 412 ? "" : AN}-guia-${id}-${n}.png`);
     await abrir(AN, AL, true, undefined, 3);

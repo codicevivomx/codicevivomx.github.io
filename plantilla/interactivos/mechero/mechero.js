@@ -26,6 +26,7 @@ import { crearGiro } from "../kit/gestos.js";
 import { candidatosDe, ordenarToques } from "../kit/toques.js";
 import { crearManos } from "../manos/manos.js";
 import { crearPracticas, estado0 as estadoPracticas } from "./practicas.js";
+import { brilloCalor, crearTemblor, crearHumo } from "./fisica.js";
 // prácticas 2 y 3 (16 dic): objetos nuevos; sin archivo elegido suena el respaldo hasta que Gato oiga los candidatos de la sala
 declararSonidos("mechero", { capsula: { respaldo: "vidrio" }, "pinzas-crisol": { respaldo: "pinza" }, papel: { respaldo: "interruptor", continuo: true, tono: 1800 },
   "tubo-ensayo": { respaldo: "vidrio" }, "pinza-madera": { respaldo: "pinza" }, borboteo: { respaldo: "tope", continuo: true, tono: 380 } });
@@ -65,6 +66,7 @@ function pulso(v) { E[v] = true; clearTimeout(pulsos[v]); pulsos[v] = setTimeout
 // el suavizado, las texturas y el contorno de las piezas chicas; controles, física, sonidos, Guíame y errores son iguales en las tres
 const CAL = crearCalidad({ alCambiar: (p, Q) => {
   renderer.setPixelRatio(Q.dpr());
+  ajustarFisica();
   if (p.contornoMin > 0 && escena.children.length) contornosChicos(escena, p.contornoMin);
   ajustar(); cambio();
 } });
@@ -72,6 +74,18 @@ const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: tr
 renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
 const escena = new THREE.Scene();
+// ---------------------------------------------------------------- física visible (17 dic; fisica.js, docs/carriles/C.md)
+// el aire que tiembla (solo en media y alta: en ligera no se pinta) y el humo y el vapor (en ligera, la mitad de partículas)
+const TEMBLOR = crearTemblor(renderer);
+const HUMO = crearHumo({ escena, renderer, n: 50, color: "#9a948c", opacidad: 0.45, crece: 4 });          // del cerillo
+const HUMO_OSCURO = crearHumo({ escena, renderer, n: 50, color: "#2b2824", opacidad: 0.4, crece: 5 });   // de la flama amarilla
+const VAPOR = crearHumo({ escena, renderer, n: 60, color: "#f4f7fa", opacidad: 0.55, crece: 5 });       // del agua que hierve
+function ajustarFisica() {
+  const ligera = CAL.nivel === "ligera";
+  TEMBLOR.activo = !ligera;
+  for (const h of [HUMO, HUMO_OSCURO, VAPOR]) h.max = ligera ? Math.floor(h.puntos.geometry.attributes.aEdad.count / 2) : h.puntos.geometry.attributes.aEdad.count;
+}
+ajustarFisica();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
 const SOL = new THREE.Vector3(-0.5, 0.78, 0.55).normalize();
 let controles, CAM = null, SENAL = null, viaje = null, vistaNormal = "completa", orbitado = false, sucio = true;
@@ -271,11 +285,54 @@ function dibujarSonda() {
   const b = MQ.puntoBoca();
   sonda.position.set(b.x, b.y + E.sonda_mm / 1000, b.z);
   soporteSonda.position.set(b.x - SOPORTE_X, 0, b.z - 0.0155);
-  const k = limitar((E.sonda_c - 450) / 700, 0, 1);
-  brilloAlambre.material.opacity = 0.9 * k;
-  brilloAlambre.material.color.set(E.sonda_c > 1100 ? "#ffb347" : "#ff4a1c");
+  // al rojo según su temperatura (escala Chapman/Stirling: fisica.js); al sacarlo se enfría y el brillo baja solo
+  const k = brilloCalor(E.sonda_c, brilloAlambre.material.color);
+  brilloAlambre.material.opacity = 0.95 * k; brilloAlambre.visible = k > 0.005;
   brilloAlambre.scale.set(1, 0.6 + 0.6 * k, 1);
   alambre.material = E.hollin ? (matHollin ||= materialNPR({ name: "hollin", userData: { cv_tipo: "toon", cv_hex: "2A2A2A" } })) : matAlambre;
+}
+
+// ---------------------------------------------------------------- física visible: todo sale del estado (temperaturas, el cerillo)
+let cerilloAntes = null, tHumoApagado = 0, carbon = null;
+const pApagado = new THREE.Vector3();
+const vF = new THREE.Vector3();
+function fisicaVisible(dt) {
+  const b = MQ.puntoBoca(), t = E.tipo_de_flama, prendida = E.encendido && (t === "azul" || t === "luminosa" || t === "sopla");
+  // el aire tiembla sobre la flama: más alto y fuerte en la azul (más caliente); en la amarilla, menos
+  const altoF = (t === "luminosa" ? 0.150 : 0.062) * alturaFlama();
+  TEMBLOR.fuente("flama").poner({ base: vF.copy(b).add(new THREE.Vector3(0, altoF * 0.55, 0)), alto: altoF * (t === "luminosa" ? 2 : 3.2), ancho: 0.045, fuerza: prendida ? (t === "luminosa" ? 0.65 : 1) : 0 });
+  // y sobre el alambre caliente, también fuera de la flama, mientras se enfría
+  const pA = sonda ? sonda.localToWorld(new THREE.Vector3(0.012, 0, 0)) : b;
+  TEMBLOR.fuente("alambre").poner({ base: pA, alto: 0.05, ancho: 0.05, fuerza: sonda ? limitar((E.sonda_c - 120) / 700, 0, 1) * 0.8 : 0 });
+  // el cerillo: humea mientras arde, se ennegrece desde la cabeza y, al apagarse, suelta un hilo de humo
+  const c = MQ.cerilloEstado();
+  if (c.prendido) HUMO.soltar(c.cabeza.clone().add(new THREE.Vector3(0, 0.012 + 0.024 * (1 - c.quemado * 0.6), 0)), 7, dt, { v: [0, 0.06, 0], tam: 0.004, vidaS: 1.8, dispersa: 0.012 });
+  // el hilo sale de donde se apagó (aunque el cerillo ya volvió a su caja) durante 1.4 s
+  if (cerilloAntes?.prendido && !c.prendido) { tHumoApagado = 1.4; pApagado.copy(cerilloAntes.cabeza); }
+  cerilloAntes = c;
+  if (tHumoApagado > 0) { tHumoApagado -= dt; HUMO.soltar(pApagado, 9, dt, { v: [0, 0.05, 0], tam: 0.003, vidaS: 2.2, dispersa: 0.006 }); }
+  ponerCarbon(c.prendido ? c.quemado : 0);
+  // la flama amarilla echa humo oscuro por la punta: poco sola, más con algo frío adentro (el hollín no alcanza a quemarse)
+  if (prendida && t === "luminosa") {
+    const frio = (PR?.Q.capsula_en_flama) || (sonda && calorEn(pA, 0.02) > 100);
+    HUMO_OSCURO.soltar(b.clone().add(new THREE.Vector3(0, 0.150 * alturaFlama() * 0.95, 0)), frio ? 12 : 2.5, dt, { v: [0, 0.09, 0], tam: frio ? 0.008 : 0.005, vidaS: 2, dispersa: 0.02 });
+  }
+  let vivo = false;
+  for (const h of [HUMO, HUMO_OSCURO, VAPOR]) if (h.paso(dt)) vivo = true;
+  return vivo || TEMBLOR.hay();
+}
+// la madera quemada: una funda negra sobre el palito, de la cabeza hacia la mano, tan larga como lo que ya ardió (≤ 3 cm)
+function ponerCarbon(q) {
+  const cer = partes.mechero_cerillo; if (!cer) return;
+  if (!carbon) {
+    const caja = new THREE.Box3(), m = new THREE.Matrix4().copy(cer.matrixWorld).invert(); cer.updateMatrixWorld(true);
+    // solo la madera que se ve: sin la esfera invisible de toque (2.4 cm) ni la flama
+    cer.traverse((o) => { if (o.isMesh && o.material.visible !== false && !o.material.transparent) { o.geometry.computeBoundingBox(); caja.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(m, o.matrixWorld))); } });
+    const gy = Math.max(0.0012, (caja.max.y - caja.min.y) * 0.62), gz = Math.max(0.0012, (caja.max.z - caja.min.z) * 0.62);
+    carbon = new THREE.Mesh(new THREE.BoxGeometry(1, gy, gz).translate(-0.5, 0, 0), materialNPR({ name: "madera_quemada", userData: { cv_tipo: "toon", cv_hex: "231B15" } }));
+    carbon.raycast = () => {}; carbon.name = "cerillo_carbon"; carbon.position.set(0.0225 - 0.003, (caja.max.y + caja.min.y) / 2, (caja.max.z + caja.min.z) / 2); cer.add(carbon);
+  }
+  const L = 0.03 * q; carbon.visible = L > 0.0005; carbon.scale.x = Math.max(1e-4, L);
 }
 
 function rectPuntos(l, r) {          // rectángulo en pantalla de unos puntos del mundo
@@ -718,6 +775,7 @@ function rasparCerillo(enMano = false) {
   const s = estado();
   if (!(s.persona_lista && s.mesa_lista)) { pulso("sin_proteccion"); return false; }
   const ok = MQ.encenderCerillo({ enMano });
+  if (ok) setTimeout(() => chispa(true), enMano ? 0 : 300);   // cuando la cabeza pasa por la lija
   if (ok && !REC.activo) irA("cerillo");   // la cámara se acerca: la caja y la boca del tubo
   return ok;
 }
@@ -824,10 +882,14 @@ function moverRaspar(ev) {           // la cabeza va donde la lleva la mano (el 
 const CHISPA = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(30), 3)),
   new THREE.PointsMaterial({ color: "#ffb347", size: 4, sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
 CHISPA.visible = false; CHISPA.frustumCulled = false; let tChispa = 0, chispas = 0;
-function chispa() {
+// prende = true (17 dic, física visible): al prender también saltan chispas (el fósforo de la lija con el clorato de la
+// cabeza: U. de Bristol); esas no cuentan como «casi»
+let chispasPrende = 0;
+function chispa(prende = false) {
   const p = MQ.cabezaMundo(), a = CHISPA.geometry.attributes.position;
   for (let i = 0; i < 10; i++) a.setXYZ(i, p.x + (Math.random() - 0.5) * 0.012, p.y + Math.random() * 0.01, p.z + (Math.random() - 0.5) * 0.012);
-  a.needsUpdate = true; if (!CHISPA.parent) escena.add(CHISPA); CHISPA.visible = true; tChispa = 0.3; chispas++; vibrar(6); sonarObjeto("mechero/cerillo", 0.12);
+  a.needsUpdate = true; if (!CHISPA.parent) escena.add(CHISPA); CHISPA.visible = true; tChispa = 0.3; vibrar(6);
+  if (prende) chispasPrende++; else { chispas++; sonarObjeto("mechero/cerillo", 0.12); }
 }
 // trazos reales para calibrar VMIN (?trazos=1): se guardan en el teléfono y se ven en una tira
 const TRAZOS = /[?&]trazos=1\b/.test(location.search);
@@ -1083,6 +1145,7 @@ function cuadro(t) {
     if (sesion) anotarEncendido();
   }
   if (MQ && pasoCerillo(dt)) sucio = true;
+  if (MQ && fisicaVisible(dt)) sucio = true;
   if (PR?.id) {   // prácticas 2 y 3: la cápsula y el tubo (enfriar corre 12× en su paso, como el mechero)
     const rapido = guiaActual?.id === "c_enfriar" ? ENFRIAR_RAPIDO : 1;
     if (PR.paso(dt, rapido)) sucio = true;
@@ -1136,11 +1199,12 @@ function cuadro(t) {
   uAtenuar.value = RES?.actual() ? 1 : 0;
   camara.updateMatrixWorld();
   uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
-  renderer.render(escena, camara);
+  const temblando = TEMBLOR.pintar(escena, camara);
+  if (temblando) sucio = true;      // el aire sobre lo caliente se sigue moviendo
   CAL.cuadro(t);
   vista3d(t);
   SENAL?.colocar(); RES?.colocar();
-  if (RES?.actual() || E.encendido || E.sonda_c > 60) sucio = true;
+  if (RES?.actual() || E.encendido || E.sonda_c > 60 || TEMBLOR.hay() || HUMO.vivas || HUMO_OSCURO.vivas || VAPOR.vivas) sucio = true;
 }
 
 // ---------------------------------------------------------------- arranque
@@ -1167,7 +1231,7 @@ function iniciar() {
     const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     return new Promise((ok, mal) => cargador.parse(buf, "", (g) => ok(g.scene), mal)).then((g) => {
       prepararModelo(g);
-      PR = crearPracticas({ escena, camara, cargador, MQ, aviso, cambio, peligro, rodear, aPantalla, rayo, rc, materialNPR, contorno, sonarObjeto, roce, vibrar, MANO, MANO_IZQ, calorEn,
+      PR = crearPracticas({ escena, camara, cargador, MQ, aviso, cambio, peligro, rodear, aPantalla, rayo, rc, materialNPR, contorno, sonarObjeto, roce, vibrar, MANO, MANO_IZQ, calorEn, TEMBLOR, VAPOR, HUMO_OSCURO, brilloCalor,
         contornoRealce: (o) => contorno(o, 0.0017, matRealcePr ||= materialRealce()) });
       prepararKit();
       empezarDe(null);
@@ -1343,6 +1407,15 @@ window.__mechero = {
   pasoGuia(id) { GUIAME.G.paso = L.guiame.findIndex((p) => p.id === id); demoVisto = ""; encuadreDe = ""; cambio(); return GUIAME.G.paso; },
   // ¿la mano tapa este punto de la pantalla? (pruebas: lo protagonista no se tapa)
   demosHechos: () => DEMOS_HECHOS,
+  // (pruebas) física visible: lo que se ve sale del estado
+  // el camino con temblor (escena en una textura y a la pantalla) da los mismos píxeles que renderer.render (81 puntos)
+  igualConTemblor: () => { const gl = renderer.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, leer = () => { const o = []; for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) { const px = new Uint8Array(4); gl.readPixels(W * i / 10 | 0, H * j / 10 | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); o.push(...px); } return o; };
+    renderer.render(escena, camara); const a = leer(); const T0 = TEMBLOR.activo; TEMBLOR.activo = false; TEMBLOR.pintar(escena, camara, true); TEMBLOR.activo = T0; const b = leer(); let mx = 0, suma = 0; a.forEach((v, i) => { const d = Math.abs(v - b[i]); mx = Math.max(mx, d); suma += d; }); return { mx, medio: +(suma / a.length).toFixed(2) }; },
+  fisica: () => ({ temblor: TEMBLOR.activo, flama: TEMBLOR.fuente("flama").fuerza, alambre: TEMBLOR.fuente("alambre").fuerza, brilloAlambre: brilloAlambre.visible ? +brilloAlambre.material.opacity.toFixed(3) : 0,
+    colorAlambre: "#" + brilloAlambre.material.color.getHexString(), humo: HUMO.vivas, humoOscuro: HUMO_OSCURO.vivas, vapor: VAPOR.vivas, carbon: carbon?.visible ? +carbon.scale.x.toFixed(4) : 0, chispasPrende,
+    cerillo: MQ.cerilloEstado().quemado, pr: PR?.fisica?.() || null }),
+  sondaA: (mm) => { moverSonda(mm); cambio(); },
+  humoMax: () => [HUMO.max, VAPOR.max],
   // (pruebas) prácticas: qué tan lejos queda la punta de la flecha del ancla del paso (lo que la mano agarra), en px
   flechaEnAncla() {
     const g = guiaActual, a = g && PR?.id && PR.flecha(g.id); if (!a || !SENAL?.el || SENAL.el.hidden) return null;

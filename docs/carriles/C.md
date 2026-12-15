@@ -1787,8 +1787,31 @@ así cada Guíame pide solo lo nuevo. Datos con fuente al final de esta sección
 - Cada objeto guarda su temperatura (alambre `sonda_c`, cápsula `capsula_c`, puntas `pinzas_c`, agua `tubo_c`, vaho
   `tubo_vaho`, cerillo `cerillo_quemado`) y se enfría con la ley de Newton. El color al rojo, el temblor, el humo, el
   vapor y las burbujas se leen de ahí cada cuadro; no hay animaciones sueltas.
-- Temblor del aire: después del cuadro se copia la imagen y se vuelve a pintar solo encima de lo caliente con un corrimiento
-  ondulado (una pasada barata). En calidad ligera no se pinta; las partículas bajan a la mitad.
+- Temblor del aire: con algo caliente, la escena se pinta en una textura, se pasa a la pantalla y se vuelve a pintar solo
+  encima de lo caliente con un corrimiento ondulado. En calidad ligera no se pinta; las partículas bajan a la mitad.
+
+### Parte 2 · qué quedó y causas encontradas (cada una con su prueba, grupo `fisica`)
+- Alambre al rojo con su color de temperatura (cereza en la flama azul); afuera deja de brillar en ≈ 1–2 s y el aire deja de
+  temblar ya frío (< 120 °C). Flama: tiembla más la azul que la amarilla; apagada, nada. La amarilla echa humo oscuro, la azul no.
+- Cerillo: chispas al raspar, humo mientras arde, la madera se ennegrece desde la cabeza; al apagarse, un hilo de humo que se va.
+- Pinzas: las puntas se ponen al rojo con la cápsula en la flama; afuera se enfrían (brillo y temblor bajan). Tubo: a 60 °C
+  burbujitas pegadas sin vapor; cerca de hervir suben burbujas, sale vapor y el vidrio de arriba se empaña; frío, se seca.
+- **Causa 1 · el hilo de humo nunca se acababa**: al apagarse, el disparo «estaba prendido y ya no» se repetía cada cuadro
+  porque el estado anterior no se actualizaba durante el hilo. Ahora se guarda dónde se apagó y el estado avanza siempre.
+- **Causa 2 · la funda negra del cerillo era una placa de 3 cm**: la caja que mide el palito incluía la esfera invisible de
+  toque (2.4 cm de radio). Ahora solo mide la madera visible.
+- **Causa 3 · la captura de la flama amarilla salía en blanco**: copiar la pantalla para el temblor
+  (`copyFramebufferToTexture`) hacía que Chrome a veces presentara el lienzo vacío (la primera captura tras una espera; con
+  `readPixels` o en ligera no pasaba). Ahora la escena se pinta en una textura propia. Para que salga idéntica (lo traslúcido
+  se mezcla en sRGB como en la pantalla) el destino se marca `isXRRenderTarget` con RGBA8: en three r17x eso solo cambia el
+  espacio de color de salida. Prueba: 81 puntos iguales a `renderer.render` (diferencia 0) y la primera captura trae la escena.
+- Puntas de las pinzas (decisión, verificar): solo con el calor del borde (≈ 560 °C) apenas llegaban a 525 °C y no se
+  veían. Son delgadas y quedan en el gas de la flama que rodea la cápsula: van al 85 % del calor que recibe el fondo.
+- Pruebas que estaban mal: leían el vapor después del paso a 97 °C, y esperaban el brillo del alambre más de lo que dura.
+- Capturas: `docs/pulido/fisica/` (alambre-al-rojo, flama-amarilla-humo, cerillo-humo-y-madera-quemada,
+  pinzas-puntas-al-rojo, tubo-vapor-y-vidrio-empanado).
+- Falta: «tocarlo antes quema» de las puntas (la cápsula, el alambre y el tubo ya lo tienen), temblor sobre el cañón del
+  mechero, sonidos nuevos (siguen los de antes) y fotos o videos de referencia libres.
 
 ## Pedidos
 - **C → A · `kit/condicion.js` lee una variable que no existe como su propio nombre (verdadero):** un error con
