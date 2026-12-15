@@ -8,11 +8,12 @@ import { createServer } from "node:http";
 import { mkdtempSync, readFile, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
+import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
 const REPO = process.argv[2] || process.cwd(), SAL = process.argv[3] || "portada-estereo.png";
 const SITIO = join(REPO, "plantilla", "interactivos");
 const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
 const srv = createServer((q, r) => { const f = join(SITIO, decodeURIComponent(q.url.split("?")[0])); readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": T[extname(f)] || "application/octet-stream" }); r.end(d); }); }).listen(8014);
-const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", "--remote-debugging-port=9398", `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
+const ch = abrirChrome(["--headless=new", "--remote-debugging-port=9398", "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"]);
 const w = (ms) => new Promise((r) => setTimeout(r, ms)); let ws;
 for (let i = 0; i < 40 && !ws; i++) { try { const l = await (await fetch("http://127.0.0.1:9398/json")).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {} await w(250); }
 if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener("open", r));

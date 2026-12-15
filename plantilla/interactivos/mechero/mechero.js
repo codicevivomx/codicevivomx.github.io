@@ -82,7 +82,10 @@ let tAjusteTodo = 0;
 function poseVista(n) {
   if (n === "completa") { const p = ENC.pose({ dir: DIR_TODO }); if (p) return p; }
   const fija = (t, d, tam, cel) => { const tt = new THREE.Vector3(...t); return { p: tt.clone().addScaledVector(new THREE.Vector3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt }; };
-  if (n === "flama") return fija([0, 0.165, 0], [0.5, 0.18, 1], 0.075);
+  // 14 dic (Gato): en el paso 8 el alambre empieza 17 cm arriba y a 360 px quedaba bajo las vistas y los chips, donde el
+  // dedo no llega. La vista encuadra la flama más alta y el alambre con sus pinzas, en la franja libre.
+  if (n === "flama") return CAM?.verTodo({ objetos: [partes.mechero_flama_amarilla, sonda], dir: [0.5, 0.18, 1], evitar: ["#preparar > summary", "#alternativos > summary"] })
+    || fija([0, 0.165, 0], [0.5, 0.18, 1], 0.075);
   if (n === "collarin") return fija([0, 0.06, 0], [0.55, 0.3, 1], 0.06);
   if (n === "llave") return fija([0.17, 0.03, -0.19], [0.3, 0.7, 1], 0.08);
   if (n === "manguera") return fija([0.1, 0.03, -0.11], [0.2, 1, 0.8], 0.15);
