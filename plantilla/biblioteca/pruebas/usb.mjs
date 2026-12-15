@@ -5,6 +5,7 @@
 //     node plantilla/biblioteca/pruebas/usb.mjs
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { abrirChrome } from "../../modelos/kit-instrumentos/fuentes/chrome-temporal.mjs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -33,8 +34,8 @@ for (let i = 0; i < 80 && !url; i++) await w(250);
 revisa(!!url, "el servidor de Windows arranca sin permisos de administrador: " + url);
 
 const P = 9566;
-ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${P}`, `--user-data-dir=${join(BASE, "chrome")}`,
-  "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost", "about:blank"], { stdio: "ignore" });
+ch = abrirChrome(["--headless=new", `--remote-debugging-port=${P}`,
+  "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost", "about:blank"]);
 let ws;
 for (let i = 0; i < 40 && !ws; i++) { try { const l = await (await fetch(`http://127.0.0.1:${P}/json`)).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {} await w(250); }
 if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener("open", r));

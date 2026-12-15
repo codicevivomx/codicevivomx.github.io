@@ -5,10 +5,11 @@
 // Nota: en headless los cuadros no se topan a 60; arriba de 60 cps indica holgura. Mirar también p95ms.
 import fs from "node:fs"; import { spawn } from "node:child_process"; import { createServer } from "node:http"; import { readFile, mkdtempSync } from "node:fs"; import { tmpdir } from "node:os"; import { join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
 const RAIZ = join(fileURLToPath(new URL(".", import.meta.url)), "../../../interactivos"), CPU = +(process.env.CPU || 4), DPR = +(process.env.DPR || 2.625);
 const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json", ".glb": "model/gltf-binary" };
 const srv = createServer((q, r) => { const f = join(RAIZ, decodeURIComponent(q.url.split("?")[0])); readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": T[extname(f)] || "application/octet-stream" }); r.end(d); }); }).listen(8771);
-const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", "--remote-debugging-port=9342", `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, ...(process.env.SW ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--enable-gpu", "--ignore-gpu-blocklist"]), "about:blank"], { stdio: "ignore" });
+const ch = abrirChrome(["--headless=new", "--remote-debugging-port=9342", ...(process.env.SW ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--enable-gpu", "--ignore-gpu-blocklist"]), "about:blank"]);
 const w = (ms) => new Promise((r) => setTimeout(r, ms)); let ws;
 for (let i = 0; i < 40 && !ws; i++) { try { const l = await (await fetch("http://127.0.0.1:9342/json")).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {} await w(250); }
 if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener("open", r));

@@ -4,6 +4,7 @@
 // Pages), ESPERA=ms (tiempo leyendo la portada antes de tocar «Empezar»), PAGINA=estereoscopio (otro instrumento del kit:
 // su carpeta junto a microscopio-demo, su evento «<x>-listo» y su gancho de pruebas)
 import { gzipSync } from "node:zlib"; import { spawn } from "node:child_process"; import { createServer } from "node:http"; import { readFile, mkdtempSync } from "node:fs"; import { tmpdir } from "node:os"; import { join, extname, dirname } from "node:path"; import { fileURLToPath } from "node:url";
+import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
 const PAGINA = process.env.PAGINA || "microscopio-demo";
 // páginas conocidas; otra cualquiera con env EVENTO y GANCHO (por defecto «<pagina>-listo» y «__<pagina>»)
 const CONOCIDAS = { "microscopio-demo": { evento: "microscopio-listo", gancho: "__demo" }, estereoscopio: { evento: "estereo-listo", gancho: "__estereo" },
@@ -13,7 +14,7 @@ const { evento, gancho } = { evento: `${PAGINA}-listo`, gancho: `__${PAGINA}`, .
 const DEMO = process.env.DEMO || join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos", PAGINA), N = +(process.argv[2] || 3);
 const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json", ".glb": "model/gltf-binary", ".woff2": "font/woff2" };
 const srv = createServer((q, r) => { const u = decodeURIComponent(q.url.split("?")[0]), f = join(DEMO, "..", u); readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } const gz = process.env.GZ && /.(html|js|css|json)$/.test(f); r.writeHead(200, { "Content-Type": T[extname(f)] || "application/octet-stream", ...(gz ? { "Content-Encoding": "gzip" } : {}) }); r.end(gz ? gzipSync(d) : d); }); }).listen(8779);
-const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", "--remote-debugging-port=9349", `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "--enable-gpu", "--ignore-gpu-blocklist", "about:blank"], { stdio: "ignore" });
+const ch = abrirChrome(["--headless=new", "--remote-debugging-port=9349", "--enable-gpu", "--ignore-gpu-blocklist", "about:blank"]);
 const w = (ms) => new Promise((r) => setTimeout(r, ms)); let ws;
 for (let i = 0; i < 40 && !ws; i++) { try { const l = await (await fetch("http://127.0.0.1:9349/json")).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {} await w(250); }
 if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener("open", r));

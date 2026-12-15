@@ -35,6 +35,8 @@ jobs:
     needs: revisar
     runs-on: windows-latest
     timeout-minutes: 240
+    env:
+      MIN_LIBRE_GB: 5   # el runner de GitHub puede traer menos de 20 GB libres en C:; en la PC de Gato el mínimo es 20 (chrome-temporal.mjs)
     steps:
       - uses: actions/checkout@v4
         with:

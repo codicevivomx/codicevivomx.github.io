@@ -3,9 +3,10 @@
 //     node captura-cdp.mjs <url completa de ver.html con ?captura…> <salida.png>
 // Espera a que la página quite el aviso «Cargando…» y 3 s más. Sin dependencias (Node ≥ 22 trae WebSocket).
 import { spawn } from "node:child_process"; import { mkdtempSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
+import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
 const [url, salida] = process.argv.slice(2);
 const _t = setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 90000);
-const ch = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new","--remote-debugging-port=9336",`--user-data-dir=${mkdtempSync(join(tmpdir(),"cdp-"))}`,"--hide-scrollbars","--window-size=1600,1000","about:blank"],{stdio:"ignore"});
+const ch = abrirChrome(["--headless=new","--remote-debugging-port=9336","--hide-scrollbars","--window-size=1600,1000","about:blank"]);
 const w = (ms) => new Promise(r=>setTimeout(r,ms)); let ws;
 for (let i=0;i<40&&!ws;i++){ try{const l=await (await fetch("http://127.0.0.1:9336/json")).json(); const p=l.find(x=>x.type==="page"); if(p) ws=new WebSocket(p.webSocketDebuggerUrl);}catch(e){} await w(250); }
 if (ws.readyState !== 1) await new Promise(r=>ws.addEventListener("open",r));

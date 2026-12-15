@@ -16,6 +16,7 @@ del mechero hacía zoom y lo deshacía sin parar porque «Ver todo» de la pieza
 | **Etiquetas** | `etiquetas.js` y `rotulos-auto.js` | pinta sus `<span class="rotulo">` en `#rotulos` | acomodar rótulos a mano |
 | **Guíame** | `guiame.js`, `senal.js` (flecha), `condicion.js` | escribe los pasos en su `.json` con la gramática del kit | evaluar pasos a mano ni pintar su propia flecha |
 | **Calidad** | `calidad.js` | nada: el kit baja lo que se ve en un cel débil | quitar controles, física, sonidos o Guíame (lecciones, regla 4) |
+| **Chrome de las suites** | `kit-instrumentos/fuentes/chrome-temporal.mjs` (`abrirChrome`; no está en `kit/`: es del taller, no de la página) | `abrirChrome([...args])` sin `--user-data-dir` | abrir `chrome.exe` con su propio perfil (lo vigila `probar-perfiles.mjs`) |
 | **Muestras** | carril A: `microscopio-demo/fotos/` y `estereoscopio/fotos/` (`mosaico.js`, `visor-mosaico.js`) | apunta a esas fotos | tener copia propia de una muestra |
 
 ## Cámara: lo que pone el kit (13 dic)

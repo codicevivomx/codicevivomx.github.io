@@ -18,6 +18,16 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien escribe solo en su archivo).
 
+- **A B y C · perfil temporal de Chrome (15 dic, encargo urgente de Gato):** las suites dejaban perfiles
+  `%TEMP%\cdp-*` (~200 MB cada uno) y llenaron 110 GB del disco. Ahora Chrome se abre solo con
+  `abrirChrome([...args sin --user-data-dir])` de `plantilla/modelos/kit-instrumentos/fuentes/chrome-temporal.mjs`
+  (devuelve el proceso; `ch.kill()` sigue igual). Borra el perfil al salir, también si la suite truena o la cortan
+  con taskkill /F (un guardián aparte), borra los `cdp-*` de más de 2 h al empezar y no deja correr la suite con
+  menos de 20 GB libres (sale con código 3 y lo dice). Ya cambié sus scripts: B, los de `plantilla/biblioteca/`
+  (alineación, captura, clase, dgest, ícono, mapa, muestrario, piloto, usb, `muestrario/icono/generar.mjs`); C, las
+  capturas y medidores de balanza, clasifica, dinamómetro, mechero, prensa, probeta, separación, termómetro, tiras-ph,
+  vacunas y taller. Solo cambió la línea que abre Chrome y un import. Script nuevo que abra Chrome: usar el ayudante;
+  `probar-perfiles.mjs` falla si alguien vuelve a poner `--user-data-dir` por su cuenta.
 - **A C · agarrar cosas chicas en cel (14 dic, encargo de Gato):** el kit ya desvía hasta la pieza el dedo que baja a
   20 px o menos de algo que se agarra y tiene selección con doble toque (`kit/camara.js`, prueba `probar-agarre.mjs`).
   Por encargo de Gato toqué `mechero/mechero.js` en una línea: la vista «flama» (paso 8) ahora es
