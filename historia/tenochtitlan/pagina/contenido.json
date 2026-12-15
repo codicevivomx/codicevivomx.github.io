@@ -1,0 +1,162 @@
+{
+  "nota": "Todo lo que la página dice. Cada dato lleva su fuente (clave de historia/tenochtitlan/datos.json → fuentes, y página). Solo entra lo que está en docs/historia/tenochtitlan-fuentes.md; lo que no tiene fuente no se dice. Puntos: x, y en píxeles de la imagen de 1920 × 1080.",
+  "titulo": "Tenochtitlan, 1519",
+  "pregunta": "¿Cómo era la ciudad que encontraron los españoles en 1519, y cómo lo sabemos?",
+  "entrada": "Recorre la ciudad en cinco paradas. Cada dato dice de dónde sale.",
+  "etiqueta": {
+    "provisional": true,
+    "texto": "Recreación basada en estudios del INAH, la UNAM y otras fuentes. Imágenes provisionales de maqueta.",
+    "texto_final": "Recreación con IA basada en estudios del INAH, la UNAM y otras fuentes.",
+    "marca": "imagen provisional",
+    "gris": "Lo gris en la maqueta existió, pero su forma o su tamaño no tienen medida publicada."
+  },
+  "sep": {
+    "documento": "SEP, Programa de Estudio para la Educación Secundaria: Programa Sintético de la Fase 6, 2024",
+    "url": "https://educacionbasica.sep.gob.mx/wp-content/uploads/2024/06/Programa_Sintetico_Fase_6.pdf",
+    "campo": "Ética, Naturaleza y Sociedades · Historia · 1.er grado",
+    "contenido": "Los albores de la humanidad: los pueblos antiguos del mundo y su devenir",
+    "proceso": "Reconstruye aspectos de la vida cotidiana en los ámbitos de la economía, la cultura, la sociedad y la política de los pueblos de Mesoamérica.",
+    "paginas": "82-84 (el proceso, en la 84)",
+    "apoyo": "También sirve en 2.º grado, «La conformación de las metrópolis y los sistemas de dominación» (p. 86): los pueblos indígenas en el momento de su enfrentamiento con los españoles."
+  },
+  "escenas": [
+    {
+      "id": "llegada",
+      "titulo": "Una ciudad sobre el lago",
+      "guia": "¿Dónde estaba la ciudad?",
+      "instruccion": "Toca los puntos de la imagen.",
+      "imagen": "aerea",
+      "alt": "Maqueta de Tenochtitlan vista desde el aire: el recinto sagrado al centro, barrios de casas alrededor, chinampas y el lago al fondo.",
+      "pie": "Vista de la maqueta desde 400 m de altura, mirando al noreste.",
+      "puntos": [
+        { "id": "templo", "x": 985, "y": 470, "nombre": "Templo Mayor",
+          "texto": "Una pirámide de unos 45 m de alto, con dos capillas arriba. En la parada 2 bajas a verla de cerca.",
+          "fuentes": [["LL2019", "p. 206"]] },
+        { "id": "recinto", "x": 1010, "y": 720, "nombre": "Recinto sagrado",
+          "texto": "Una gran plaza cercada por un muro, el coatepantli, con cuatro accesos. Las fuentes no coinciden en su tamaño: de unos 340 por 360 m a unos 500 m por lado.",
+          "fuentes": [["GL1978", "p. 23"], ["LL2017", "p. 43"], ["BR2025", "p. 10"]] },
+        { "id": "calzada", "x": 420, "y": 790, "nombre": "Calzada de Tlacopan",
+          "texto": "Un camino sobre el lago, de unos 22 m de ancho. Salía de una puerta del recinto y llegaba a Popotlan. Tenía cortes con puentes. La línea delgada del fondo es otra calzada: la del Tepeyac.",
+          "fuentes": [["CF1997", "p. 6-7"], ["GL1978", "p. 21-22"]] },
+        { "id": "acueducto", "x": 640, "y": 705, "nombre": "Acueducto de Chapultepec",
+          "texto": "Traía agua desde Chapultepec. El caño corría junto a la calzada hasta el centro de la ciudad. El Conquistador Anónimo escribió que era «más grueso que el cuerpo de un hombre». En la maqueta va en gris: este tramo no tiene medidas publicadas.",
+          "fuentes": [["GL1978", "p. 19-21"]] },
+        { "id": "chinampas", "x": 1540, "y": 225, "nombre": "Chinampas",
+          "texto": "Tiras de tierra largas y angostas, rodeadas de canales. Las excavadas en Ateponazco miden de 6 a 26 m de largo y de 2 a 2.5 m de ancho. Su lugar en esta orilla es supuesto: la fuente solo dice «hacia las orillas».",
+          "fuentes": [["AM184", "p. 46-55"], ["SL1992", "p. 27"]] },
+        { "id": "lago", "x": 1330, "y": 80, "nombre": "El lago y el albarradón",
+          "texto": "La ciudad se construyó dentro del lago. Más al oriente, fuera de esta vista, un dique de unos 16 km y cerca de 7 m de ancho lo dividía en dos: el albarradón de Nezahualcóyotl.",
+          "fuentes": [["GL1978", "p. 19-24"], ["CF1997", "p. 10"]] }
+      ]
+    },
+    {
+      "id": "recorrido",
+      "titulo": "Baja al Templo Mayor",
+      "guia": "¿Cómo se veía al acercarse?",
+      "instruccion": "Mueve la imagen con el dedo o inclina el celular. Después desliza para bajar.",
+      "desde": "aerea",
+      "hasta": "templo",
+      "alt": "La vista baja desde el aire hasta quedar de pie frente a la escalinata del Templo Mayor.",
+      "pasos": ["A 400 m de altura, sobre el recinto sagrado.", "Bajando hacia la plaza…", "De pie, a 150 m del centro del templo."],
+      "boton": "Bajar al templo",
+      "regresar": "Volver a subir",
+      "control": "Altura del recorrido",
+      "video": { "archivo": "", "poster": "", "nota": "Hueco para el video corto del recorrido: pon aquí el nombre del archivo (por ejemplo «img/recorrido.mp4», sin sonido) y la página lo muestra en lugar del efecto." },
+      "fuentes": [["LL2019", "p. 206"]]
+    },
+    {
+      "id": "frente",
+      "titulo": "Frente al Templo Mayor",
+      "guia": "¿Qué había en el centro?",
+      "instruccion": "Toca los puntos de la imagen.",
+      "imagen": "templo",
+      "alt": "Maqueta del Templo Mayor visto de frente: una pirámide de cuatro cuerpos con una escalinata doble al centro.",
+      "pie": "Vista de la maqueta a la altura de una persona, mirando al oriente.",
+      "puntos": [
+        { "id": "tlaloc", "x": 830, "y": 250, "nombre": "Capilla de Tláloc",
+          "texto": "Arriba, del lado norte, estaba la capilla de Tláloc. Desde aquí abajo no se ve: la tapa la escalinata. Sus medidas no están en las fuentes consultadas.",
+          "fuentes": [["LL2019", "p. 206"]] },
+        { "id": "huitzilopochtli", "x": 1090, "y": 250, "nombre": "Capilla de Huitzilopochtli",
+          "texto": "Arriba, del lado sur, estaba la capilla de Huitzilopochtli. Tampoco se ve desde aquí. La verás en la parada 4, al abrir el templo.",
+          "fuentes": [["LL2019", "p. 206"]] },
+        { "id": "escalinata", "x": 960, "y": 640, "nombre": "Escalinata doble",
+          "texto": "Dos escaleras juntas en la fachada que mira al poniente. Su ancho no está en las fuentes consultadas: por eso en la maqueta va en gris.",
+          "fuentes": [["LL2019", "p. 206"]] },
+        { "id": "medidas", "x": 420, "y": 770, "nombre": "Sus medidas",
+          "texto": "Base: 78 m de norte a sur y 83.6 m de este a oeste. Altura: unos 45 m. Otra medición arqueológica da 84 m por 77 m.",
+          "fuentes": [["LL2019", "p. 206"], ["BR2018", "p. 32-35"]] },
+        { "id": "cuerpos", "x": 1500, "y": 590, "nombre": "Cuatro cuerpos",
+          "texto": "Sobre una plataforma se levantaba una pirámide de cuatro cuerpos, uno encima de otro. Cuánto se metía cada cuerpo no está publicado: en la maqueta es un supuesto.",
+          "fuentes": [["LL2019", "p. 206"]] }
+      ]
+    },
+    {
+      "id": "corte",
+      "titulo": "¿Cómo era por dentro?",
+      "guia": "¿Cómo creció el templo?",
+      "instruccion": "Desliza para abrir el templo y entrar etapa por etapa.",
+      "imagen": "templo",
+      "imagen_corte": "corte",
+      "alt": "El Templo Mayor cortado por la mitad: adentro se ven las etapas anteriores, una dentro de otra.",
+      "pie": "Corte de la maqueta de norte a sur. Las fases y sus fechas son de López Luján (2019, figura 1).",
+      "control": "Etapa del templo",
+      "cerrado": { "nombre": "Por fuera", "fecha": "1519", "medidas": "",
+        "texto": "Así se veía. Pero adentro había templos más antiguos: cada ampliación se construyó sobre la anterior. Desliza para verlos.",
+        "fuentes": [["LL2019", "fig. 1"], ["LL1993", "p. 72"]] },
+      "etapas": [
+        { "id": "VII", "fecha": "1502-1520", "medidas": "con medidas",
+          "texto": "La última. Es la que vieron los españoles: 78 por 83.6 m de base y unos 45 m de alto. Arriba, las dos capillas.",
+          "fuentes": [["LL2019", "fig. 1 y p. 206"]] },
+        { "id": "VI", "fecha": "1486-1502", "medidas": "altura supuesta",
+          "texto": "Aquí el templo alcanzó su mayor tamaño hacia los lados; la etapa VII solo creció hacia arriba. Su altura, 36 m, sale de un cálculo de ingeniería, no de una medición.",
+          "fuentes": [["LL1993", "p. 72"], ["MZ1989", "p. 165 y 181"]] },
+        { "id": "V", "fecha": "1481-1486", "medidas": "sin medidas",
+          "texto": "Se conoce su fecha, pero no hay medidas publicadas en las fuentes consultadas. Su tamaño en la imagen es un esquema.",
+          "fuentes": [["LL2019", "fig. 1"], ["LL1993", "p. 71-72"]] },
+        { "id": "IVb", "fecha": "1469-1481", "medidas": "plataforma medida",
+          "texto": "Se midió su plataforma: el frente tiene 59.83 m de largo, 8.6 m de ancho y 1.10 m de alto, con una escalinata de solo cuatro peldaños. La altura de la pirámide no tiene fuente.",
+          "fuentes": [["LLA2011", "p. 66-67"], ["LL2019", "fig. 1"]] },
+        { "id": "IVa", "fecha": "1440-1469", "medidas": "sin medidas",
+          "texto": "Se conoce su fecha, pero no hay medidas publicadas en las fuentes consultadas. Su tamaño en la imagen es un esquema.",
+          "fuentes": [["LL2019", "fig. 1"], ["LL1993", "p. 71-72"]] },
+        { "id": "III", "fecha": "1427-1440", "medidas": "sin medidas",
+          "texto": "Se conoce su fecha, pero no hay medidas publicadas en las fuentes consultadas. Su tamaño en la imagen es un esquema.",
+          "fuentes": [["LL2019", "fig. 1"], ["LL1993", "p. 71-72"]] },
+        { "id": "II", "fecha": "1375-1427", "medidas": "sin medidas",
+          "texto": "Se conoce su fecha, pero no hay medidas publicadas en las fuentes consultadas. Su tamaño en la imagen es un esquema.",
+          "fuentes": [["LL2019", "fig. 1"], ["LL1993", "p. 71-72"]] },
+        { "id": "I", "fecha": "1325-1375", "medidas": "sin medidas",
+          "texto": "La más antigua, en el centro. Solo se han visto partes de ella y no hay medidas publicadas. Su tamaño en la imagen es un esquema.",
+          "fuentes": [["LL2019", "fig. 1"], ["LL1993", "p. 71-72"]] }
+      ]
+    },
+    {
+      "id": "hoy",
+      "titulo": "Antes y ahora",
+      "guia": "¿Qué hay hoy en ese lugar?",
+      "instruccion": "Desliza para comparar.",
+      "antes": "antes",
+      "ahora": "zocalo",
+      "rotulo_antes": "1519",
+      "rotulo_ahora": "Hoy",
+      "alt_antes": "Maqueta del recinto sagrado de Tenochtitlan vista desde el aire.",
+      "alt_ahora": "Foto aérea del Zócalo de la Ciudad de México: la Catedral a la izquierda, la plaza al centro y el Palacio Nacional a la derecha.",
+      "pie": "Las dos vistas miran hacia el noreste, pero no desde el mismo punto ni a la misma altura.",
+      "control": "Comparar 1519 y hoy",
+      "datos": [
+        { "texto": "El lado sur del recinto sagrado llegaba a la fachada de la Catedral y a la parte norte del Palacio Nacional.", "fuentes": [["BR2025", "p. 10"]] },
+        { "texto": "Donde hoy está el Palacio Nacional estaban las Casas Nuevas de Moctezuma.", "fuentes": [["INAH_PN", ""], ["HP2016", "fig. 2"]] },
+        { "texto": "La plaza de hoy quedaba fuera del recinto: era el límite poniente de ese palacio.", "fuentes": [["HP2016", "fig. 2"]] }
+      ],
+      "credito": {
+        "texto": "Foto de hoy: Comisión Mexicana de Filmaciones, «Zócalo, Ciudad de México», 13 de febrero de 2017. Licencia CC BY-SA 2.0, vía Wikimedia Commons. Recortada.",
+        "url": "https://commons.wikimedia.org/wiki/File:Z%C3%B3calo,_Ciudad_de_M%C3%A9xico_(32846556446).jpg",
+        "licencia": "https://creativecommons.org/licenses/by-sa/2.0/"
+      }
+    }
+  ],
+  "cierre": {
+    "titulo": "¿Cómo lo sabemos?",
+    "texto": "Por las excavaciones, por lo que escribieron quienes vieron la ciudad y por los estudios que comparan ambas cosas. Cuando las fuentes no dan una medida, aquí se dice."
+  }
+}

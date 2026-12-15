@@ -777,3 +777,79 @@ Fuentes: tres agentes buscaron en paralelo (etapas del Templo Mayor, edificios d
   uso en clase y procesos de la SEP). Las de mechero y separación ya existían en `clase.json`.
 - **`pruebas/piloto.mjs`:** la lista del piloto y las «Ponte a prueba» revisadas, al día. En verde piloto y dgest.
 - **`docs/piloto.md`:** sin pendientes. Capturas nuevas: `piloto-pc` y `piloto-cel`.
+
+## Historia · Página «Tenochtitlan, 1519» (15 dic, rama `historia/tenochtitlan`, sin Gato)
+
+Encargo: página interactiva en `historia/tenochtitlan/pagina/` (muestra de historia para enero), con los renders de la
+maqueta como imágenes provisionales. Se trajo `origin/main` (choque solo en este archivo: se quedaron las dos secciones).
+
+### Parte 0 · Diseño (antes de programar)
+
+- **Contenido SEP** (leído en el PDF del programa, `pdftotext`): SEP, *Programa Sintético de la Fase 6*, 2024, campo
+  Ética, Naturaleza y Sociedades, **Historia, 1.er grado**, contenido «Los albores de la humanidad: los pueblos antiguos
+  del mundo y su devenir» (pp. 82-84). Proceso (p. 84): «Reconstruye aspectos de la vida cotidiana en los ámbitos de la
+  economía, la cultura, la sociedad y la política de los pueblos de Mesoamérica». De apoyo, 2.º grado, «La conformación
+  de las metrópolis y los sistemas de dominación» (p. 86): «Problematiza sobre los factores políticos, económicos,
+  culturales, tecnológicos, militares y religiosos que predominaban en los pueblos indígenas en el momento de su
+  enfrentamiento con los españoles».
+- **Pregunta que guía la visita:** «¿Cómo era la ciudad que encontraron los españoles en 1519, y cómo lo sabemos?».
+  Cada parada contesta un pedazo: 1) ¿dónde estaba?, 2) ¿cómo se veía al acercarse?, 3) ¿qué había en el centro?,
+  4) ¿cómo creció el templo?, 5) ¿qué hay hoy ahí? El cierre («¿Cómo lo sabemos?») lista las fuentes con su enlace.
+- **Recorrido** (una página que se baja con el dedo; cada parada: imagen, control y tarjeta del dato **debajo** de la
+  imagen, para que nada tape los puntos):
+  1. *Una ciudad sobre el lago* (vista 7): 6 puntos que se tocan.
+  2. *Baja al Templo Mayor*: efecto 3D con el mapa de profundidad (dedo, mouse o inclinar el cel) y deslizador que lleva
+     del cuadro inicial al final del recorrido `d`. Hueco del video: `recorrido.video.archivo` en `contenido.json`.
+  3. *Frente al Templo Mayor* (vista 4): 5 puntos.
+  4. *¿Cómo era por dentro?*: un deslizador de 9 posiciones: «por fuera» y luego las 8 fases de la VII a la I. Al pasar
+     de 0 a 1 se abre el corte; cada posición resalta su etapa y muestra lo que se sabe de ella.
+  5. *Antes y ahora*: deslizador entre el recinto (vista 7) y una foto aérea del Zócalo.
+- **Reglas de los datos:** todo sale de `docs/historia/tenochtitlan-fuentes.md`; cada texto lleva clave y página. Lo
+  que la tabla marca «sin fuente» se dice así en pantalla («sin medidas», «supuesto», «en gris»). Todo el texto vive en
+  `pagina/contenido.json`; una prueba revisa que cada clave citada exista en `datos.json`.
+- **Decisiones sin Gato:**
+  - **Albarradón y calzada de Iztapalapa no se ven en la vista 7**: el albarradón queda fuera de cuadro (se cuenta en el
+    punto «El lago»); la calzada de Iztapalapa queda tapada por la plataforma del palacio de Moctezuma (la caja de la
+    plataforma va de x −94 a 126 y la calzada sale por x −69). Se muestra la de Tlacopan. **Pendiente de la maqueta:**
+    recortar esa plataforma para que la calzada se vea.
+  - **Las capillas no se ven desde la vista 4** (las tapa la escalinata): los puntos de Tláloc y Huitzilopochtli van
+    arriba de cada escalera y el texto lo dice; se ven en el corte.
+  - **No se dice** lo que no está en la tabla: de qué eran dioses Tláloc y Huitzilopochtli, qué tlatoani hizo cada
+    etapa, para qué servían las chinampas, agua dulce o salada, ni el mes de la llegada.
+  - En el corte, la etapa VI tiene el mismo color que la VII: las etapas se separan con el mapa de profundidad (cada
+    una está 0.25 m más cerca de la cámara; comprobado: 8 planos de 148.20 a 149.95 m).
+  - **Foto de hoy:** «Zócalo, Ciudad de México», Comisión Mexicana de Filmaciones, 13 feb 2017, **CC BY-SA 2.0**
+    (Wikimedia Commons, revisada por FlickreviewR; licencia leída en la ficha del archivo). Mira al noreste como la
+    vista 7, pero no desde el mismo punto: se dice en pantalla. Se recorta a 16:9 (se avisa: «Recortada»).
+  - Etiqueta: «Recreación basada en estudios del INAH, la UNAM y otras fuentes. Imágenes provisionales de maqueta.»
+    (`etiqueta.texto`); al llegar las pintadas se cambia `etiqueta.provisional` a `false` y sale `texto_final`.
+  - La página no usa el kit de instrumentos (no es un instrumento): lleva su propio aviso de error y respaldo sin WebGL.
+
+**Cada dato que se muestra y su fuente** (claves de `tenochtitlan-fuentes.md`):
+
+| Parada | Dato que se muestra | Fuente |
+|---|---|---|
+| 1 · Templo Mayor | Una pirámide de unos 45 m de alto, con dos capillas arriba. En la parada 2 bajas a verla de cerca. | LL2019 p. 206 |
+| 1 · Recinto sagrado | Una gran plaza cercada por un muro, el coatepantli, con cuatro accesos. Las fuentes no coinciden en su tamaño: de unos 340 por 360 m a unos 500 m por lado. | GL1978 p. 23; LL2017 p. 43; BR2025 p. 10 |
+| 1 · Calzada de Tlacopan | Un camino sobre el lago, de unos 22 m de ancho. Salía de una puerta del recinto y llegaba a Popotlan. Tenía cortes con puentes. La línea delgada del fondo es otra calzada: la del Tepeyac. | CF1997 p. 6-7; GL1978 p. 21-22 |
+| 1 · Acueducto de Chapultepec | Traía agua desde Chapultepec. El caño corría junto a la calzada hasta el centro de la ciudad. El Conquistador Anónimo escribió que era «más grueso que el cuerpo de un hombre». En la maqueta va en gris: este tramo no tiene medidas publicadas. | GL1978 p. 19-21 |
+| 1 · Chinampas | Tiras de tierra largas y angostas, rodeadas de canales. Las excavadas en Ateponazco miden de 6 a 26 m de largo y de 2 a 2.5 m de ancho. Su lugar en esta orilla es supuesto: la fuente solo dice «hacia las orillas». | AM184 p. 46-55; SL1992 p. 27 |
+| 1 · El lago y el albarradón | La ciudad se construyó dentro del lago. Más al oriente, fuera de esta vista, un dique de unos 16 km y cerca de 7 m de ancho lo dividía en dos: el albarradón de Nezahualcóyotl. | GL1978 p. 19-24; CF1997 p. 10 |
+| 2 · recorrido | A 400 m de altura, sobre el recinto sagrado. / Bajando hacia la plaza… / De pie, a 150 m del centro del templo. (posiciones de las cámaras 7 y 4 de la maqueta) | datos.json → camaras |
+| 3 · Capilla de Tláloc | Arriba, del lado norte, estaba la capilla de Tláloc. Desde aquí abajo no se ve: la tapa la escalinata. Sus medidas no están en las fuentes consultadas. | LL2019 p. 206 |
+| 3 · Capilla de Huitzilopochtli | Arriba, del lado sur, estaba la capilla de Huitzilopochtli. Tampoco se ve desde aquí. La verás en la parada 4, al abrir el templo. | LL2019 p. 206 |
+| 3 · Escalinata doble | Dos escaleras juntas en la fachada que mira al poniente. Su ancho no está en las fuentes consultadas: por eso en la maqueta va en gris. | LL2019 p. 206 |
+| 3 · Sus medidas | Base: 78 m de norte a sur y 83.6 m de este a oeste. Altura: unos 45 m. Otra medición arqueológica da 84 m por 77 m. | LL2019 p. 206; BR2018 p. 32-35 |
+| 3 · Cuatro cuerpos | Sobre una plataforma se levantaba una pirámide de cuatro cuerpos, uno encima de otro. Cuánto se metía cada cuerpo no está publicado: en la maqueta es un supuesto. | LL2019 p. 206 |
+| 4 · Por fuera | Así se veía. Pero adentro había templos más antiguos: cada ampliación se construyó sobre la anterior. Desliza para verlos. | LL2019 fig. 1; LL1993 p. 72 |
+| 4 · etapa VII (1502-1520, con medidas) | La última. Es la que vieron los españoles: 78 por 83.6 m de base y unos 45 m de alto. Arriba, las dos capillas. | LL2019 fig. 1 y p. 206 |
+| 4 · etapa VI (1486-1502, altura supuesta) | Aquí el templo alcanzó su mayor tamaño hacia los lados; la etapa VII solo creció hacia arriba. Su altura, 36 m, sale de un cálculo de ingeniería, no de una medición. | LL1993 p. 72; MZ1989 p. 165 y 181 |
+| 4 · etapa V (1481-1486, sin medidas) | Se conoce su fecha, pero no hay medidas publicadas en las fuentes consultadas. Su tamaño en la imagen es un esquema. | LL2019 fig. 1; LL1993 p. 71-72 |
+| 4 · etapa IVb (1469-1481, plataforma medida) | Se midió su plataforma: el frente tiene 59.83 m de largo, 8.6 m de ancho y 1.10 m de alto, con una escalinata de solo cuatro peldaños. La altura de la pirámide no tiene fuente. | LLA2011 p. 66-67; LL2019 fig. 1 |
+| 4 · etapa IVa (1440-1469, sin medidas) | Se conoce su fecha, pero no hay medidas publicadas en las fuentes consultadas. Su tamaño en la imagen es un esquema. | LL2019 fig. 1; LL1993 p. 71-72 |
+| 4 · etapa III (1427-1440, sin medidas) | Se conoce su fecha, pero no hay medidas publicadas en las fuentes consultadas. Su tamaño en la imagen es un esquema. | LL2019 fig. 1; LL1993 p. 71-72 |
+| 4 · etapa II (1375-1427, sin medidas) | Se conoce su fecha, pero no hay medidas publicadas en las fuentes consultadas. Su tamaño en la imagen es un esquema. | LL2019 fig. 1; LL1993 p. 71-72 |
+| 4 · etapa I (1325-1375, sin medidas) | La más antigua, en el centro. Solo se han visto partes de ella y no hay medidas publicadas. Su tamaño en la imagen es un esquema. | LL2019 fig. 1; LL1993 p. 71-72 |
+| 5 · antes y ahora | El lado sur del recinto sagrado llegaba a la fachada de la Catedral y a la parte norte del Palacio Nacional. | BR2025 p. 10 |
+| 5 · antes y ahora | Donde hoy está el Palacio Nacional estaban las Casas Nuevas de Moctezuma. | INAH_PN; HP2016 fig. 2 |
+| 5 · antes y ahora | La plaza de hoy quedaba fuera del recinto: era el límite poniente de ese palacio. | HP2016 fig. 2 |
