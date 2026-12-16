@@ -56,36 +56,44 @@ h1 { margin-top: 8px; font: 600 clamp(31px, 9.6vw, 76px)/1.02 var(--titulos); le
   font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; pointer-events: none; }
 .pie-imagen { padding: 8px var(--margen) 0; color: var(--texto-2); font-size: 13px; }
 
-/* puntos que se tocan */
-.punto { position: absolute; z-index: 2; width: var(--toque); height: var(--toque); margin: calc(var(--toque) / -2) 0 0 calc(var(--toque) / -2); padding: 0;
-  display: grid; place-items: center; border: 2px solid #fff; border-radius: 50%; background: rgba(15, 17, 20, .86); color: #fff; font-size: 17px; font-weight: 700;
-  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
-.punto::after { content: ""; position: absolute; inset: -2px; border: 2px solid #fff; border-radius: 50%; opacity: 0; }
-.punto.visto { background: rgba(15, 17, 20, .6); }
-.punto[aria-pressed="true"] { background: var(--ocre); border-color: var(--ocre-tinta); color: var(--ocre-tinta); }
-@media (prefers-reduced-motion: no-preference) {
-  .punto:not(.visto)::after { animation: late 2.4s ease-out infinite; }
-  @keyframes late { 0% { transform: scale(1); opacity: .7; } 70%, 100% { transform: scale(1.55); opacity: 0; } }
-}
-
-/* parada 1: la cámara vuela al lugar. Capas: vista general < video < vista cercana < puntos */
-.capa-vuelo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; transition: opacity .3s; }
+/* ---- parte 1: el viaje. La imagen se queda fija (arriba en cel, a la derecha en PC) y las tarjetas se deslizan ---- */
+.viaje-cuerpo { position: relative; }
+.viaje-fijo { position: sticky; top: var(--barra, 49px); z-index: 5; padding-bottom: 8px; background: var(--fondo); }
+.viaje .escenario { width: 100%; aspect-ratio: 16 / 9; max-height: 46vh; }
+.viaje .lienzo { top: 50%; left: 0; width: 100%; height: auto; transform: translateY(-50%); }
+/* capas: vista de la parada < video del vuelo < vista que entra con disolvencia < etiquetas */
+.capa-vuelo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+img.capa-vuelo { transition: opacity .45s; }
 .capa-vuelo.ver { opacity: 1; }
-.vuela .punto { transition: opacity .25s; }
-.vuela:not([data-vista="general"]) .punto { opacity: 0; pointer-events: none; }
-.volver { position: absolute; right: 8px; top: 8px; z-index: 4; min-height: var(--toque); padding: 0 16px; border: 0; border-radius: 999px; background: var(--ocre); color: var(--ocre-tinta);
-  font-weight: 700; cursor: pointer; touch-action: manipulation; box-shadow: 0 2px 10px rgba(0, 0, 0, .4); }
+.capa-vuelo.ya { transition: none; }
 .estado-vuelo { position: absolute; left: 50%; top: 50%; z-index: 4; transform: translate(-50%, -50%); padding: 4px 12px; border-radius: 999px; background: rgba(15, 17, 20, .8); color: #fff; font-size: 13px; white-space: nowrap; pointer-events: none; }
-.lugares { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px var(--margen) 0; }
-.lugar { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--toque); padding: 4px 10px 4px 6px; border: 1px solid var(--linea); border-radius: 12px; background: var(--panel);
-  font-size: 14px; line-height: 1.2; text-align: left; cursor: pointer; touch-action: manipulation; }
-.lugar .num { flex: none; background: transparent; border: 2px solid var(--texto-2); color: var(--texto); }
-.lugar.visto .num { border-color: var(--ocre); }
-.lugar[aria-pressed="true"] { border-color: var(--ocre); }
-.lugar[aria-pressed="true"] .num { background: var(--ocre); border-color: var(--ocre); color: var(--ocre-tinta); }
-@media (prefers-reduced-motion: reduce) { .capa-vuelo, .cuadro { transition: none !important; } }
+/* etiquetas con flecha: el punto (left, top) viene de la maqueta; la caja abre hacia donde cabe */
+.carteles { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .35s; }
+[data-estado="quieto"] > .lienzo > .carteles { opacity: 1; }
+.cartel { position: absolute; width: 0; height: 0; --largo: 24px; }
+.cartel .flecha { position: absolute; left: -1px; width: 2px; height: calc(var(--largo) - 7px); background: var(--fondo); filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
+.cartel .flecha::after { content: ""; position: absolute; left: 50%; margin-left: -5px; border: 5px solid transparent; }
+.cartel.arriba .flecha { bottom: 8px; } .cartel.abajo .flecha { top: 8px; }
+.cartel.arriba .flecha::after { top: 100%; border-top: 9px solid var(--fondo); border-bottom: 0; }
+.cartel.abajo .flecha::after { bottom: 100%; border-bottom: 9px solid var(--fondo); border-top: 0; }
+.cartel .caja { position: absolute; padding: 3px 8px; border: 1px solid rgba(255, 255, 255, .7); border-radius: 6px; background: rgba(15, 17, 20, .92); color: #fff; font-size: 12px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.cartel.arriba .caja { bottom: var(--largo); } .cartel.abajo .caja { top: var(--largo); }
+.cartel.der .caja { left: -14px; } .cartel.izq .caja { right: -14px; } .cartel.centro .caja { left: 0; transform: translateX(-50%); }
+.avance { display: flex; gap: 4px; padding: 8px var(--margen) 0; }
+.avance i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .22); }
+.avance i.ya { background: var(--ocre); }
+.cuenta-v { padding: 6px var(--margen) 0; color: var(--texto-2); font-size: 13px; }
+.viaje-pasos { padding: 0 var(--margen); }
+.paso-v { display: flex; align-items: flex-start; min-height: 66vh; padding-top: 14px; cursor: pointer; }
+.paso-v:last-child { min-height: 56vh; }
+.paso-v .tarjeta { width: 100%; min-height: 0; margin: 0; opacity: .5; transition: opacity .3s, border-color .3s; cursor: auto; }
+.paso-v.activa .tarjeta { opacity: 1; border-color: var(--ocre); }
+.paso-v .paso { color: var(--ocre); font-size: 13px; font-weight: 600; }
+.paso-v h3 { margin-top: 4px; }
+.enlace { display: inline-flex; align-items: center; min-height: var(--toque); margin-top: 10px; padding: 0 16px; border: 1px solid var(--ocre); border-radius: 999px; color: var(--texto); font-size: 14px; font-weight: 600; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .capa-vuelo, .cuadro, .carteles, .paso-v .tarjeta { transition: none !important; } }
 
-/* parada 4: el templo crece */
+/* parte 2: el templo crece */
 .cuadro { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
 .cuadro.ver { opacity: 1; }
 .linea { display: flex; gap: 0; margin: 12px 0 0; padding: 0 var(--margen); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -112,7 +120,6 @@ li:first-child > .hito::before { left: 50%; } li:last-child > .hito::before { ri
 .tarjeta .rasgo.si { border-color: var(--ocre); color: var(--ocre); }
 .fuente { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--linea); color: var(--texto-2); font-size: 13px; line-height: 1.5; }
 .fuente a { display: block; width: fit-content; padding: 12px 0; line-height: 1.3; }
-.cuenta { margin: 10px var(--margen) 0; color: var(--texto-2); font-size: 13px; }
 
 /* deslizadores */
 .mando { display: flex; align-items: center; gap: 10px; margin: 12px var(--margen) 0; }
@@ -125,21 +132,14 @@ input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; backgro
 input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--ocre); }
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -12px; border: 3px solid var(--fondo); border-radius: 50%; background: var(--ocre); box-shadow: 0 0 0 1px var(--ocre); }
 input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 3px solid var(--fondo); border-radius: 50%; background: var(--ocre); }
-.estado { margin: 4px var(--margen) 0; min-height: 1.5em; color: var(--texto-2); font-size: 14px; }
 
-/* parada 2: efecto 3D */
-.relieve { cursor: grab; touch-action: pan-y; }
-.relieve canvas, .relieve video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.relieve video { object-fit: cover; background: #000; }
-.relieve .lienzo img { transform-origin: 51% 44%; }
-
-/* parada 4: el corte se abre desde el eje del templo */
+/* parte 3: el corte se abre desde el eje del templo */
 .capa-corte { position: absolute; inset: 0; clip-path: inset(0 50% 0 50%); transition: clip-path .7s cubic-bezier(.3, .7, .2, 1); }
 .abierto .capa-corte { clip-path: inset(0 0 0 0); }
 .capa-corte canvas { opacity: 0; transition: opacity .3s; }
 .abierto .capa-corte canvas { opacity: 1; }
 
-/* parada 5: antes y ahora */
+/* parte 4: antes y ahora */
 .compara { cursor: ew-resize; touch-action: pan-y; }
 .capa-antes { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); }
 .raya { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); z-index: 3; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); pointer-events: none; }
@@ -179,10 +179,24 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 3px s
   .lienzo { width: 100%; }
   .lado { grid-column: 2; grid-row: 1 / span 4; }
   .cuerpo > :not(.lado) { grid-column: 1; }
-  .tarjeta, .hechos, .cuenta, .lugares { margin-left: 0; margin-right: 0; }
-  .lugares { grid-template-columns: repeat(4, 1fr); }
+  .tarjeta, .hechos { margin-left: 0; margin-right: 0; }
   .linea { padding: 0; }
   .tarjeta, .hechos { margin-top: 0; }
-  .pie-imagen, .mando, .estado { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+  .pie-imagen, .mando { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+  .viaje-cuerpo { padding: 0 var(--margen); }
+  .viaje .escenario { max-height: 56vh; }
+  .viaje-pasos, .avance, .cuenta-v { padding-left: 0; padding-right: 0; }
+  .cartel .caja { font-size: 13px; padding: 4px 10px; }
+}
+/* PC ancha: tarjetas a la izquierda, imagen fija a la derecha, centrada en la pantalla */
+@media (min-width: 900px) {
+  .parada.viaje { max-width: 1320px; }
+  .viaje-cuerpo { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .viaje-fijo { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; justify-content: center; height: calc(100vh - var(--barra, 49px)); padding: 0; }
+  .viaje-pasos { grid-column: 1; grid-row: 1; }
+  .viaje .escenario { max-height: 80vh; }
+  .paso-v { min-height: 80vh; padding: 0; }
+  .paso-v:first-child { padding-top: calc(50vh - var(--barra, 49px) / 2 - 150px); }
+  .paso-v:last-child { min-height: calc(100vh - var(--barra, 49px)); }
 }
 @media (max-width: 700px) { .cabeza { padding-left: var(--margen); padding-right: var(--margen); } }
