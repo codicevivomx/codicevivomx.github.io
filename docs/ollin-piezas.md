@@ -61,6 +61,19 @@ Una acción con datos malos lanza el error **al llamarla**, con el nombre del da
 
 `M.ver(id)` y `M.estado()` regresan **siempre el mismo objeto**, actualizado: copia lo que quieras conservar.
 
+## El lugar del laboratorio
+
+```js
+import { crearDonde } from "../kit/ollin/donde.js";          // y <link rel="stylesheet" href="../kit/ollin/donde.css">
+const D = crearDonde(caja, { alCambiar: (a) => M.ambiente({ altitud_m: a.altitud_m, temperatura_C: a.temperatura_C }) });
+```
+
+Pinta «¿Dónde estás?» con 77 lugares (alcaldías de la CDMX, capitales y ciudades), «Otra altitud…», la temperatura
+del salón y «Usar mi ubicación» (opcional; solo la altitud, calculada en el aparato, sin guardar ni enviar).
+Por omisión: Tizapán, CDMX, ≈ 2300 m → 92.4 °C. `D.valor()` da `{ id, nombre, altitud_m, presion_kPa, ebullicion_C,
+temperatura_C, origen }`. Sin el selector, el mundo usa el lugar de `calibracion.json` (el mismo Tizapán).
+Ejemplo completo: `plantilla/interactivos/ollin/`.
+
 ## Reglas
 
 1. Tu página solo escribe lo que hace la mano. Nada de `temperatura +=` ni cronómetros de «a los 6 s hierve».

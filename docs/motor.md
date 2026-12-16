@@ -1957,7 +1957,7 @@ de C o esperan a que una pieza use el motor.
 | Las tres cuentas de §2.2 | 43.32 y 42.75 · 34.09 y 30.42 · 938.10 y 22.06 °C; 0 J de diferencia |
 | Convergencia (Δt 50, 25 y 12.5 ms) | error 0.00307 · 0.00153 · 0.00077 °C: baja a la mitad |
 | Conservación | energía y masa: error relativo 0 en todas las corridas (tope 1 × 10⁻⁹) |
-| Determinismo | misma huella de 1 en 1 paso, de 200 en 200, por cuadros acelerados, con y sin depuración, y tras guardar y cargar. Huella de regresión de la práctica de 8000 pasos: `843c1b3511c707a8` |
+| Determinismo | misma huella de 1 en 1 paso, de 200 en 200, por cuadros acelerados, con y sin depuración, y tras guardar y cargar. Huella de regresión de la práctica de 8000 pasos: `f6ed0c4e6f7330b7` |
 | Cuarentena | un cuerpo que se sale de rango sale solo, con asiento; un NaN saca al recipiente con su contenido y el libro se vuelve a anclar; lo demás sigue |
 | Módulo de juguete (N5) | entra con su libro, campo, evento y acción sin tocar el núcleo; si lanza un error o escribe en casilla ajena (N2) se apaga solo y el térmico da los mismos bits |
 | Mono del motor | 5496 acciones al azar (y 504 rechazadas antes de entrar) en 94 216 pasos, 79 min de mundo: 0 fallas, todo finito, libros en 0 |
@@ -1987,6 +1987,37 @@ de C o esperan a que una pieza use el motor.
 11. **Nombres nuevos en la API** (suman, no cambian los de §4): `M.fuente`, `M.ambiente`, `M.agitar`, `M.mano`,
     `M.peligroEn`, `M.umbralesPeligro`, `M.darPasos`, `M.armar`. Las «consultas» de un módulo (`masa_g`, `peligroEn`)
     son una parte nueva de la interfaz núcleo–módulo; sigue en la versión 1 porque solo agrega.
+
+### 19.1 Ambiente: dónde está el laboratorio
+
+El punto de ebullición no es una constante: sale de la presión, y la presión sale de la altitud.
+
+- **Altitud → presión:** modelo de atmósfera de la NASA (Glenn Research Center, «Earth Atmosphere Model», tropósfera):
+  T = 15.04 − 0.00649 h (°C) y p = 101.29 × [(T + 273.1) / 288.08]^5.256 (kPa), h en metros. Página abierta y leída el
+  16 dic: `grc.nasa.gov/www/k-12/airplane/atmosmet.html`. Es la atmósfera «de libro»: el clima del día la mueve cerca
+  de ±1 kPa (±0.3 °C en la ebullición). Una presión medida con barómetro manda: se da con `presion_kPa`.
+- **Presión → ebullición:** Antoine del NIST al revés (§1.4), el mismo tramo que usa el térmico.
+- **Por omisión: Tizapán, Álvaro Obregón, CDMX, ≈ 2300 m → 76.7 kPa → el agua hierve a 92.4 °C.** Los 2300 m los dio
+  Gato; ninguna fuente abierta da la altitud de Tizapán (INEGI da 2309 m a la localidad «Álvaro Obregón», de la que
+  forma parte; la diferencia mueve la ebullición 0.03 °C). Queda marcado «verificar» en la tabla.
+- **Tabla de lugares** (`kit/ollin/datos/lugares.json`, viaja con la página, sin internet): las 16 alcaldías de la
+  CDMX, las 31 capitales de los estados y 30 ciudades más. Altitud: INEGI, Censo 2020, resultados por localidad
+  (ITER), columna ALTITUD (la del punto de referencia de la localidad, no el promedio de la ciudad). Las alcaldías
+  traen además el intervalo de toda la demarcación (INEGI, Compendio 2010): Álvaro Obregón va de 2200 a 3700 m, así
+  que dentro de una misma alcaldía la ebullición cambia hasta 5 °C. **Puerto Vallarta quedó fuera del selector:**
+  el archivo de INEGI le da 101 m y es una ciudad costera («verificar»).
+- **Selector «¿Dónde estás?»** (`kit/ollin/donde.js` y `donde.css`): lista agrupada, «Otra altitud…», temperatura del
+  salón y la lectura «aquí el agua hierve a …». Avisa a la página con `alCambiar`, y la página llama
+  `M.ambiente({ altitud_m, temperatura_C })`: se puede cambiar a media práctica.
+- **«Usar mi ubicación» es opcional.** Solo se lee la altitud que da el aparato (`coords.altitude`); latitud y longitud
+  no se usan. **Nada se guarda y nada se envía** (la suite de la página lo comprueba: ni almacenamiento ni peticiones
+  nuevas). Si el aparato no da la altitud (pasa en muchas computadoras) se pide elegir la ciudad. Límite declarado:
+  la altitud del GPS se mide contra el elipsoide, no contra el nivel del mar; la diferencia en México es de pocas
+  decenas de metros (**verificar** el valor), unos 0.1 °C. El botón no aparece si la página no se abre por https.
+- **Temperatura ambiente:** la del salón entra por el mismo selector (22 °C de prueba) y es la del aire para
+  enfriar, evaporar y radiar. La humedad sigue siendo de calibración (0.4 de prueba).
+- **Página de prueba:** `interactivos/ollin/` (no es una pieza): el selector conectado a un vaso con agua sobre una
+  parrilla. Suite: `probar-ollin-pagina.mjs` (Chrome, con `turno.mjs`).
 
 **Falta de la fase 1** (no se hizo en este encargo)
 

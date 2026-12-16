@@ -1,0 +1,17 @@
+/* Kit · Ollin · «¿Dónde estás?» (donde.js). Usa las variables de kit/tema.css; trae respaldo por si la página no las tiene. */
+.ollin-donde { display: grid; gap: 10px; font: 500 15px/1.4 var(--ui, system-ui, sans-serif); color: var(--tinta, #1c2333); max-width: 100%; min-width: 0; }
+.ollin-donde__titulo { font-weight: 700; font-size: 16px; }
+.ollin-donde__lista, .ollin-donde__numero, .ollin-donde__ubicacion {
+  font: inherit; color: inherit; min-height: 44px; box-sizing: border-box; border-radius: 10px;
+  border: 1px solid var(--linea, rgba(28, 35, 51, .2)); background: var(--papel, #fffdf8); padding: 8px 12px;
+}
+.ollin-donde__lista { width: 100%; min-width: 0; }
+.ollin-donde__fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ollin-donde__fila[hidden], .ollin-donde__aviso[hidden] { display: none; }
+.ollin-donde__numero { width: 7.5em; text-align: right; }
+.ollin-donde__ubicacion { justify-self: start; font-weight: 600; cursor: pointer; background: var(--anil-suave, #e3e8f2); }
+.ollin-donde__ubicacion:disabled { opacity: .6; cursor: default; }
+.ollin-donde__lectura { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--anil-suave, #e3e8f2); }
+.ollin-donde__privacidad { margin: 0; font-size: 13px; color: var(--tinta-2, #525a6b); }
+.ollin-donde__aviso { margin: 0; font-size: 14px; color: var(--coral-osc, #8a2632); }
+.ollin-donde :focus-visible { outline: 3px solid var(--anil, #24365e); outline-offset: 2px; }

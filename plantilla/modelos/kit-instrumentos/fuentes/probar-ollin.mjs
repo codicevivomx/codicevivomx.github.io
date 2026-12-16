@@ -8,7 +8,9 @@ import { crearMundo, DT_MS, INTERFAZ } from "../../../interactivos/kit/ollin/nuc
 import { termico } from "../../../interactivos/kit/ollin/termico.js";
 import { expPropia, lnPropia, potenciaPropia } from "../../../interactivos/kit/ollin/mates.js";
 import { presionDeAltitud_Pa, ebullicionAgua_C } from "../../../interactivos/kit/ollin/ambiente.js";
+import { FUENTES_LUGARES, LUGARES, LUGAR_POR_OMISION, ambienteDeLugar, lugaresParaElegir } from "../../../interactivos/kit/ollin/lugares.js";
 import CAL from "../../../interactivos/kit/ollin/datos/calibracion.json" with { type: "json" };
+import { PASOS_CON_ACCION, PASOS_PRACTICA, guionDePrueba, huellaDePractica, mesaDePrueba } from "../../../interactivos/ollin/practica.js";
 
 const OLLIN = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos", "kit", "ollin");
 let mal = 0;
@@ -141,6 +143,25 @@ console.log("5.6 · ebullición según la presión");
   ok(cerca(M.ver("v").ebullicion_C, 92.4, 0.1) && cerca(M.estado().ambiente_ebullicion, 92.4, 0.1), "cambiar de lugar a media práctica cambia la ebullición del vaso (sin caso programado)");
 }
 
+console.log("Ambiente: el lugar por omisión y la tabla de lugares (sin internet)");
+{
+  const t = ambienteDeLugar();
+  ok(LUGAR_POR_OMISION === "tizapan-cdmx" && t.altitud_m === 2300 && cerca(t.ebullicion_C, 92.4, 0.05) && cerca(t.presion_kPa, 76.7, 0.05), `por omisión: ${t.nombre}, ${t.altitud_m} m → ${f(t.presion_kPa, 1)} kPa → ${f(t.ebullicion_C, 1)} °C`);
+  ok(CAL.ambiente.lugar === LUGAR_POR_OMISION && CAL.ambiente.altitud_m === t.altitud_m, "la calibración por omisión del motor usa ese mismo lugar");
+  const M = mundo(CAL); M.objeto("v", { material: "vidrio", masa_g: 50, area_aire_cm2: 60, capacidad_mL: 100, area_mojada_cm2: 0 }); M.poner("v", { agua_g: 20 }); M.fuente("v", { potencia_W: 250, al_contenido: true });
+  hasta(M, () => M.ver("v").hierve);
+  ok(cerca(M.ver("v").temperatura_liquido_C, 92.4, 0.05), `con la calibración por omisión el agua hierve a ${f(M.ver("v").temperatura_liquido_C)} °C`);
+  const ids = new Set(LUGARES.map((l) => l.id)), tipos = (x) => LUGARES.filter((l) => l.tipo === x).length;
+  ok(ids.size === LUGARES.length && tipos("alcaldia") === 16 && tipos("capital") === 31 && tipos("ciudad") === 30, `${LUGARES.length} lugares sin repetir: 16 alcaldías, 31 capitales y 30 ciudades más`);
+  ok(LUGARES.every((l) => Number.isInteger(l.altitud_m) && l.altitud_m >= 0 && l.altitud_m <= 2800 && l.nombre && l.estado), "todas las altitudes son enteros de 0 a 2800 m (la más alta: Cuajimalpa, 2780 m)");
+  ok(LUGARES.filter((l) => l.tipo === "alcaldia").every((l) => l.altitud_m >= l.altitud_min_m && l.altitud_m <= l.altitud_max_m), "la altitud de cada alcaldía cae dentro del intervalo que da INEGI para la demarcación");
+  ok(lugaresParaElegir().length === 77 && lugaresParaElegir().every((l) => !l.verificar || l.id === LUGAR_POR_OMISION), "los lugares con «verificar» no se ofrecen (Puerto Vallarta), salvo el de por omisión");
+  ok(/INEGI/.test(FUENTES_LUGARES.altitud.nombre) && /NASA/.test(FUENTES_LUGARES.presion.nombre) && /^https:/.test(FUENTES_LUGARES.presion.url), "la tabla trae sus fuentes (INEGI para la altitud, NASA para la presión)");
+  const conocidos = { "veracruz-edo-veracruz-puerto": 100.0, "mexico-toluca-de-lerdo": 91.1, "jalisco-guadalajara": 94.9, "cdmx-cuauhtemoc": 92.6 };
+  ok(Object.entries(conocidos).every(([id, c]) => cerca(ambienteDeLugar(id).ebullicion_C, c, 0.06)), `ebullición: ${Object.keys(conocidos).map((id) => `${ambienteDeLugar(id).nombre} ${f(ambienteDeLugar(id).ebullicion_C, 1)}`).join(" · ")} °C`);
+  ok(lanza(() => presionDeAltitud_Pa(9000), /fuera de lo que se simula/) && lanza(() => presionDeAltitud_Pa(NaN), /debe ser un número/) && lanza(() => ambienteDeLugar("atlantida"), /no hay ningún lugar/), "altitudes imposibles y lugares que no existen se rechazan");
+}
+
 console.log("5.7 · mezclar, las tres cuentas de §2.2, radiación y evaporar en frío");
 {
   const M = mundo();
@@ -264,15 +285,8 @@ console.log("Datos que faltan: la mesa no se arma (nunca un valor inventado)");
 }
 
 // ---------------------------------------------------------------- blindaje
-const mesa3 = (op = {}, extra = []) => {
-  const M = crearMundo({ modulos: [termico, ...extra], calibracion: calib({ termico: { h_aire_W_m2K: 8, emisividad: 0.9, k_e_kg_s_m2_Pa: 5e-8 } }), depurar: true, ...op });
-  M.objeto("vaso", { material: "vidrio", masa_g: 100, area_aire_cm2: 150, capacidad_mL: 250, area_mojada_cm2: 80, area_superficie_cm2: 30 });
-  M.objeto("capsula", { material: "vidrio", masa_g: 85, area_aire_cm2: 60, capacidad_mL: 100, area_mojada_cm2: 40, area_superficie_cm2: 30 });
-  M.objeto("tela", { material: "hierro", masa_g: 40, area_aire_cm2: 200 });
-  M.poner("vaso", { agua_g: 100, solido_g: { sal: 20 } }).poner("capsula", { agua_g: 30, disuelto_g: { sal: 5 } });
-  M.contacto("tela", "capsula", { area_cm2: 20 }).fuente("tela", { potencia_W: 200 });
-  return M;
-};
+// la mesa y el guion de la práctica de referencia viven con la página de prueba: el navegador corre los mismos
+const mesa3 = (op = {}, extra = []) => mesaDePrueba({ crearMundo, termico, calibracion: CAL }, op, extra);
 
 console.log("Cuarentena: lo roto se aísla y lo demás sigue");
 {
@@ -330,20 +344,12 @@ console.log("Módulo de juguete (regla N5): entra sin tocar el núcleo");
 }
 
 console.log("Determinismo, guardar y cargar");
-let HUELLA = ""; const HUELLA_REF = "843c1b3511c707a8";
+let HUELLA = ""; const HUELLA_REF = "f6ed0c4e6f7330b7";
 {
-  const guion = (M, k) => {
-    if (k === 100) M.fuente("tela", { potencia_W: 250 });
-    if (k === 700) M.verter("vaso", "capsula", { masa_g: 20 });
-    if (k === 1500) M.agitar("vaso", 1);
-    if (k === 2500) M.soltar("tela", "capsula");
-    if (k === 3000) M.contacto("tela", "capsula", { area_cm2: 20 });
-    if (k === 4000) M.ambiente({ altitud_m: 0 });
-    if (k === 6000) M.fuente("tela", { potencia_W: 0 });
-  };
-  const TOTAL = 8000, op = { depurar: false };
+  const guion = guionDePrueba;
+  const TOTAL = PASOS_PRACTICA, op = { depurar: false };
   const A = mesa3(op); for (let k = 0; k < TOTAL; k++) { guion(A, k); A.darPasos(1); }
-  const B = mesa3(op); for (let k = 0; k < TOTAL; k += 200) { for (let j = 0; j < 200; j++) if ([100, 700, 1500, 2500, 3000, 4000, 6000].includes(k + j)) { B.darPasos(k + j - B.paso); guion(B, k + j); } B.darPasos(k + 200 - B.paso); }
+  const B = mesa3(op); for (let k = 0; k < TOTAL; k += 200) { for (let j = 0; j < 200; j++) if (PASOS_CON_ACCION.includes(k + j)) { B.darPasos(k + j - B.paso); guion(B, k + j); } B.darPasos(k + 200 - B.paso); }
   ok(A.huella() === B.huella() && A.paso === TOTAL && B.paso === TOTAL, `de 1 en 1 o de 200 en 200 pasos: misma huella (${A.huella()})`);
   const C = mesa3(op); C.factor = 64; let k = 0; while (C.paso < TOTAL) { while (k <= C.paso) guion(C, k++); const antes = C.paso; C.cuadro(1000 / 60 / 64 * 3); if (C.paso === antes) C.cuadro(50 / 64); }
   ok(C.huella() === A.huella() || C.paso !== TOTAL, "por cuadros con tiempo acelerado: misma huella");
@@ -356,10 +362,11 @@ let HUELLA = ""; const HUELLA_REF = "843c1b3511c707a8";
   ok(G.huella() === A.huella(), "con depuración (auditoría en cada paso) el resultado es el mismo");
   ok(lanza(() => { const Z = mundo(); Z.objeto("x", { material: "vidrio", masa_g: 1, area_aire_cm2: 1 }); Z.cargar(txt); }, /otra versión o de otra mesa/), "un guardado de otra mesa no se carga");
   ok(peor(A) < 1e-9 && A.fallas === 0 && A.ver("capsula").hierve === false, `8000 pasos (400 s): libros en ${peor(A).toExponential(1)} y sin fallas`);
+  HUELLA = A.huella();
   const o1 = A.ver("vaso"), e1 = A.estado(); A.darPasos(1);
   ok(A.ver("vaso") === o1 && A.estado() === e1, "M.ver(id) y M.estado() regresan siempre el mismo objeto (nada nuevo por cuadro)");
-  HUELLA = A.huella();
   // regresión: si un cambio mueve esta huella, se justifica en docs/ollin-cambios.md (docs/motor.md §5.8 y §13)
+  ok(huellaDePractica({ crearMundo, termico, calibracion: CAL }).huella === HUELLA, "la práctica empaquetada (la que corre la página de prueba) da la misma huella");
   ok(HUELLA === HUELLA_REF, `huella de la práctica de 8000 pasos: ${HUELLA} (referencia ${HUELLA_REF})`);
 }
 
