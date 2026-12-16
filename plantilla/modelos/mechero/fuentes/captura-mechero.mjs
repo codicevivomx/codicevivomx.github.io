@@ -1084,10 +1084,10 @@ if (va("seguro")) { pasoVisto = "grupo seguro";
   await reinicia(PRACT); await w(800);
   await bajar(await P("sonda:0.0")); await w(200);
   const mu = []; for (let i = 0; i < 20; i++) { mu.push([(await M("mano()")).peligro, await M("calorMano()")]); await w(150); }
-  anota("peligro: con la mano junto a la flama, la mano está roja todo el tiempo (20 muestras en 3 s)", mu.length === 20 && mu.every(([r, c]) => r && c >= 60), { rojas: mu.filter(([r]) => r).length, calor: mu.map(([, c]) => c).slice(0, 6), aviso: await aviso(), agarre: await M("agarreMundo()"), boca: await M("boca()"), mano: (await M("mano()")).visible });
+  anota("peligro: con la mano junto a la flama, la mano está roja todo el tiempo (20 muestras en 3 s)", mu.length === 20 && mu.every(([r, c]) => r && c >= 49), { rojas: mu.filter(([r]) => r).length, calor: mu.map(([, c]) => c).slice(0, 6), aviso: await aviso(), agarre: await M("agarreMundo()"), boca: await M("boca()"), mano: (await M("mano()")).visible });
   await foto("cel-peligro-rojo.png");
   await subir(); await w(1200);
-  anota("peligro: al soltar, la mano se va de la flama y deja de estar roja", !(await M("mano()")).visible && !(await M("mano()")).peligro && (await M("calorMano()")) < 60, { calor: await M("calorMano()"), visible: (await M("mano()")).visible, roja: (await M("mano()")).peligro });
+  anota("peligro: al soltar, la mano se va de la flama y deja de estar roja", !(await M("mano()")).visible && !(await M("mano()")).peligro && (await M("calorMano()")) < 44, { calor: await M("calorMano()"), visible: (await M("mano()")).visible, roja: (await M("mano()")).peligro });
   { const b = await M("boca()"); anota("peligro: el aire quema arriba de la boca y no a un lado de ella (ahí se acerca el cerillo)", (await M(`aireEn(${JSON.stringify([b[0], b[1] + 0.06, b[2]])})`)) > 60 && (await M(`aireEn(${JSON.stringify([b[0] + 0.03, b[1], b[2]])})`)) < 30 && (await M(`aireEn(${JSON.stringify([b[0] + 0.09, b[1] + 0.06, b[2]])})`)) < 30); }
 }
 

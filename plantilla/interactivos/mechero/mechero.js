@@ -423,11 +423,13 @@ function aireEn(p) {
 // por su cuenta y con su reloj (junto a la flama, una vez cada 2.5 s y 1.5 s de rojo: a ratos se apagaba). Ahora, cada
 // cuadro, decidirPeligro() pregunta a cuánto está lo que la mano tiene cerca (o la punta de lo que lleva) y esta tabla
 // dice desde cuántos grados eso es peligroso. Nadie más pinta la mano de rojo.
-const PELIGROSO = {            // °C (los tres: verificar)
-  mano: 60,                    // la piel se quema en segundos
+const PELIGROSO = {            // °C (papel y madera: verificar)
+  mano: 49,                    // la piel se quema (Gato, 16 dic: docs/referencias/calor.md, que sube A; con Ollin saldrá de ahí)
   pinza_madera: 250,           // la madera se chamusca: en la flama solo va el fondo del tubo
   papel: 230,                  // el papel se enciende (≈ 233 °C)
 };                             // las pinzas de crisol, el alambre y el cerillo aguantan la flama: no están en la tabla
+const AVISO_MANO = 44;          // °C: desde aquí avisa (todavía sin rojo); misma referencia
+let tAvisoCalor = 0;
 const SALPICA_C = 100;         // lo que alcanza a la mano de golpe (agua que brinca, vidrio o metal caliente que tocó)
 let manoOcupada = false, tFoco = 0, calorMano = 20, tAvisoPunta = 0, cuadrosRojos = 0;
 const foco = (ms = 1500) => { tFoco = Math.max(tFoco, performance.now() + ms); };
@@ -444,6 +446,7 @@ function decidirPeligro() {
   const p = MANO.puntoAgarre(); if (!p) return;
   calorMano = calorCercaDe(p);
   let rojo = calorMano >= PELIGROSO.mano;
+  if (!rojo && calorMano >= AVISO_MANO && performance.now() - tAvisoCalor > 5000) { tAvisoCalor = performance.now(); aviso("Aquí ya se siente caliente: no acerques más la mano.", 3500); }
   const h = PR?.id ? PR.herramienta() : null;                // la punta de lo que la mano lleva
   if (h && calorEn(h.p) >= PELIGROSO[h.que]) { rojo = true; if (performance.now() - tAvisoPunta > 5000) { tAvisoPunta = performance.now(); aviso(h.texto, 5000); } }
   if (rojo) { MANO.peligro(600); cuadrosRojos++; }   // 0.6 s: aguanta cuadros lentos sin parpadear
@@ -1018,7 +1021,7 @@ function conectarToques() {
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId }; return; }
     // 16 dic (técnica segura): el alambre no se toma encima de la flama; se baja desde la nuez de su pinza, a un lado
     if (h.control === "sonda" && alambreSobreFlama(ev)) {
-      if (E.encendido || E.sonda_c > 60) peligro(TEXTO_ALAMBRE, sonda.localToWorld(new THREE.Vector3(0.02, 0.004, 0)));
+      if (E.encendido || E.sonda_c >= PELIGROSO.mano) peligro(TEXTO_ALAMBRE, sonda.localToWorld(new THREE.Vector3(0.02, 0.004, 0)));
       else aviso("El alambre se baja desde la pinza del soporte, a un lado de la flama: toma la nuez de la varilla y bájala.", 3500);
       gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, aviso: true }; return;
     }

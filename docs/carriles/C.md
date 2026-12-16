@@ -1845,7 +1845,8 @@ así cada Guíame pide solo lo nuevo. Datos con fuente al final de esta sección
 2. **Peligro en rojo.** Un solo lugar: `decidirPeligro()` en `mechero.js`, cada cuadro. Mide a cuánto está lo que la
    mano tiene cerca (`aireEn`, lo caliente de la práctica con `PR.calorCerca`, y lo que la alcanzó de golpe con
    `foco()`) o la punta de lo que lleva (`PR.herramienta`), y la tabla `PELIGROSO` dice desde cuántos grados es
-   peligroso (mano 60 °C, pinza de madera 250 °C, papel 230 °C: los tres **verificar**). Nadie más llama a
+   peligroso (mano 49 °C con aviso desde 44 °C —Gato, 16 dic: `docs/referencias/calor.md`, que sube A—; pinza de madera
+   250 °C y papel 230 °C: **verificar**). Nadie más llama a
    `MANO.peligro()`. Antes, junto a la flama el rojo duraba 1.5 s y se renovaba cada 2.5 s: a ratos se apagaba.
    Segunda causa (la prueba la sacó): con el dedo quieto en el alambre sobre la flama, un cuadro lento vencía el reloj del
    rojo y la mano se deshacía con el dedo todavía ahí. Ahora la mano se queda —y roja— mientras el dedo siga donde quema
