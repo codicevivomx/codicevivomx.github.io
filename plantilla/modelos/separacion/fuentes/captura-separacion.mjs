@@ -290,6 +290,7 @@ const ACCIONES = [
   ["tela", () => arrastrarA("tela", "tela_tripie", 18)],
   ["capsula_tripie", () => arrastrarA("capsula", "tela_tripie", 20)],
   ["pasar", () => verterTodo("vaso_filtrado", "filtrado_mL", (s) => s.capsula_mL > 53)],
+  ["sacar", () => D.sacar()],                             // 16 dic: el cerillo del mechero (sacarlo y rasparlo en la lija)
   ["cerillo", () => D.raspar("cerillo")],
   ["boca", async () => { await w(500); return arrastrarA("cerillo", "boca", 16); }],
   ["gas", () => girarLlave(110)],                        // hasta el tope
@@ -616,6 +617,44 @@ if (va("manos")) {
   await reinicia({ jinete_10: 1, sal_inicial_g: 10, arena_inicial_g: 10 });
   anota("Guíame: antes de echar el agua, la mano aprieta la piseta sola una vez", await hastaQue(async () => (await S("guia()")).id === "agua" && (await H()).demo, 5000), { guia: await S("guia()"), mano: await H() });
   await w(1500); await foto("mano-demo-piseta.png");
+  await evalua("__separacion.abrirGuia(false)");
+  // ---- 16 dic: una postura por objeto y el cerillo del mechero (mechero/cerillo.js), con las dos manos
+  const HI = () => S("manoIzq()");
+  await reinicia({}); await vista("brazos");
+  { const p = await PC("pesa_100"); await D.baja(0, p.x, p.y); await w(40); for (let k = 1; k <= 6; k++) { await D.mueve(0, p.x + 6 * k, p.y); await w(40); } await w(350);
+    const h = await H(); anota("mano: la pesa de la balanza se pellizca", h.visible && h.pose === "pellizcar", h); await D.sube(400); }
+  await reinicia({}); await vista("collarin");
+  { await D.girarAlrededor("aire", "collarin", 40, { pasos: 8 }); const h = await H(); anota("mano: el collarín se gira con los dedos (pose «girar»)", h.pose === "girar", h); }
+  await reinicia({ tela: "tripie", capsula: "tripie" }); await vista("pinzas");
+  { const p = await PC("pinzas"); await D.baja(0, p.x, p.y); await w(40); for (let k = 1; k <= 6; k++) { await D.mueve(0, p.x, p.y - 6 * k); await w(40); } await w(350);
+    const h = await H(); anota("mano: las pinzas para crisol se toman con los dedos en los aros (pose «aros»)", h.visible && h.pose === "aros", h); await foto("mano-pinzas.png"); await D.sube(400); }
+  await reinicia({ tela: "tripie", capsula: "tripie" }); await C("c.C.temperatura = 95"); await vista("tripie");
+  { await tocarC("capsula"); const h = await H(); anota("mano: tocar la cápsula caliente la pone roja", h.peligro && (await E("capsula")) === "rota", h); await foto("mano-roja.png"); }
+  await w(1600); await reinicia({}); await vista("mechero");
+  anota("cerillo: guardado en su cajón, la caja en la mesa", (await E("cerillo")) === "guardado" && !(await ST()).cerillo_afuera);
+  await D.sacar();
+  { const h = await H(), i = await HI();
+    anota("cerillo: jalarlo lo saca del cajón; la izquierda sostiene la caja y la derecha lo toma (pose «cerillo»)", (await ST()).cerillo_afuera && (await E("cerillo")) === "guardado" && i.visible && i.pose === "apretar" && h.pose === "cerillo", { h: { visible: h.visible, pose: h.pose }, i: { visible: i.visible, pose: i.pose }, r: await S("raspar()") });
+    anota("cerillo: ya afuera, la cámara se acerca a la lija", (await S("vista()")) === "raspar", { vista: await S("vista()") }); }
+  await foto("cerillo-afuera.png");
+  await D.raspar("cerillo", { ms: 1100, pasos: 22 });
+  anota("cerillo: raspado despacio no prende (y lo dice)", (await E("cerillo")) === "guardado" && /despacio/.test(await aviso()), { aviso: await aviso(), r: await S("raspar()") });
+  { const l = await P("lija"), h = await P("cabeza"), t0 = Date.now() / 1000;      // rápido, pero arriba de la lija
+    await D.baja(0, h.x, h.y); await w(40);
+    for (let k = 1; k <= 8; k++) { await D.mueve(0, h.x + (l.fuera.x - h.x) * k / 8, h.y + (l.fuera.y - h.y) * k / 8, t0 + 0.7 * k / 8); await w(60); }
+    for (let k = 1; k <= 6; k++) { await D.mueve(0, l.fuera.x + (l.fueraA.x - l.fuera.x) * k / 6, l.fuera.y + (l.fueraA.y - l.fuera.y) * k / 6, t0 + 0.73 + 0.07 * k / 6); await w(12); }
+    await D.sube(500);
+    anota("cerillo: un jalón rápido fuera de la lija no prende (y lo dice)", (await E("cerillo")) === "guardado" && /lija/.test(await aviso()), { aviso: await aviso(), r: await S("raspar()") }); }
+  await D.raspar("cerillo");
+  anota("cerillo: un jalón rápido sobre la lija lo prende, como en el mechero", (await E("cerillo")) !== "guardado", { cerillo: await E("cerillo"), r: await S("raspar()") });
+  await foto("cerillo-prendido.png");
+  // la mano enseña el gesto en los pasos del Guíame (sacar el cerillo; una pieza con su postura)
+  await reinicia({}); await evalua("__separacion.abrirGuia(true)"); await w(1200);
+  for (const id of ["sacar", "gas"]) {
+    await evalua(`__separacion.irPaso(${ACCIONES.findIndex(([d]) => d === id)})`);
+    anota(`Guíame «${id}»: la mano hace sola el gesto una vez`, await hastaQue(async () => (await S("demos()")).includes(id), 5000), { demos: await S("demos()"), guia: await S("guia()") });
+    await w(900); await foto(`mano-demo-${id}.png`);
+  }
   await evalua("__separacion.abrirGuia(false)");
 }
 

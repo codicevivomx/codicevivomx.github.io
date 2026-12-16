@@ -35,7 +35,8 @@ import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 import { crearQuemador, INICIAL as MECHERO0, LLAVE_0, CALOR, TIBIO } from "../mechero/quemador.js";
-import { crearInclinar, crearGiro, crearRaspar, crearPellizco, crearFino } from "../kit/gestos.js";
+import { crearCerillo } from "../mechero/cerillo.js";   // el cerillo del mechero: sacarlo, rasparlo en la lija, las dos manos (16 dic)
+import { crearInclinar, crearGiro, crearPellizco, crearFino } from "../kit/gestos.js";
 import { elegirToque } from "../kit/toques.js";
 import { crearManos } from "../manos/manos.js";   // el gesto copia el movimiento real de la mano (12 dic)
 instalarAvisos("separacion");
@@ -121,10 +122,11 @@ function carga() {
   if (E.en_platillo === "la_capsula") return CAPSULA_G + (cC ? cC.costra() + cC.volumen : 0);
   return 0;
 }
+let CERILLO = null;
 function estado() {
   const lectura = E.jinete_500 + E.jinete_100 + E.jinete_10, c = carga(), des = c - lectura;
   const vacia = E.masa_vacia, final = E.masa_final, rec = E.sal_inicial_g > 0 ? ((final - vacia) / E.sal_inicial_g) * 100 : 0;
-  return { ...E, gas: gasF(), lectura, carga: c, desequilibrio: des, en_cero: Math.abs(des) <= 0.05,
+  return { ...E, cerillo_afuera: CERILLO?.CER.fase === "afuera", gas: gasF(), lectura, carga: c, desequilibrio: des, en_cero: Math.abs(des) <= 0.05,
     tallo_toca: E.altura_anillo >= TALLO[0] && E.altura_anillo <= TALLO[1],
     mezcla_mL: cA?.volumen || 0, papel_mL: cP?.volumen || 0, papel_nivel_mL: nivelPapel(), goteo_mL: Math.max(0, (cP?.volumen || 0) - retenido()), filtrado_mL: cB?.volumen || 0, capsula_mL: cC?.volumen || 0,
     capsula_c: cC?.temperatura ?? 20, costra_g: cC?.costra() || 0, sal_recuperada: final - vacia, recuperacion: rec };
@@ -439,6 +441,8 @@ function prepararFuego(gs) {
   MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => !E.conocer && !REC.activo });
   for (const n of ["mechero_flama_azul", "mechero_flama_cono", "mechero_flama_amarilla"]) partes[n].visible = false;
   MQ.reiniciar(E); sincronizarMechero();
+  CERILLO.iniciar();
+  { const c = partes.mechero_caja_cerillos.getWorldPosition(V3()); VISTAS.raspar = [[c.x + 0.035, c.y + 0.05, c.z + 0.015], [0.25, 0.35, 1], 0.1, 0.11]; }   // la caja en alto, de cerca (como en el mechero)
   colocarTodo();
 }
 const invisible = new THREE.MeshBasicMaterial({ visible: false });
@@ -472,13 +476,53 @@ function centroPlatillo() { return partes.balanza_platillo.getWorldPosition(pPla
 // la mano holograma (manos/manos.js, 15 dic): aprieta la piseta y se cierra más mientras más fuerte se aprieta; brilla
 // cuando sale agua y destella al llegar a 50 mL o al pegar el papel. En el Guíame la aprieta sola una vez antes que el alumno.
 const MANO = crearManos({ escena, renderer, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), url: CAL.nivel === "ligera" ? "../manos/mano.glb" : "../manos/mano2.glb", particulas: CAL.nivel === "ligera" ? 50 : 120 });
+// la izquierda (la misma malla en espejo) sostiene la caja de cerillos mientras la derecha saca y raspa
+const MANO_IZQ = crearManos({ escena, renderer, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), url: CAL.nivel === "ligera" ? "../manos/mano.glb" : "../manos/mano2.glb", particulas: CAL.nivel === "ligera" ? 50 : 120, lado: "izq" });
 let demoVisto = "", logroAntes = false;
+const DEMOS_HECHOS = [];     // (pruebas) los pasos en los que la mano ya hizo su demostración
+// una postura por objeto (16 dic, como en el mechero y la balanza): los vasos y la probeta se toman a mano llena; la cuchara,
+// los papeles, el agitador, las pesas y la tela se pellizcan; la llave y el collarín se giran; las pinzas, con los dedos en
+// los aros; el cerillo, por la cola (cerillo.js). Lo que quema pone la mano roja.
+const mundoDe = (o, x = 0, y = 0, z = 0) => o.localToWorld(V3(x, y, z));
+function qPinzas() {
+  const o = raices.pinzas; o.updateMatrixWorld(true);
+  const x = V3(1, 0, 0).transformDirection(o.matrixWorld), y = V3(0, 1, 0).transformDirection(o.matrixWorld), z = V3(0, 0, 1).transformDirection(o.matrixWorld);
+  return MANO.orientarEje(camara, z, x.negate().addScaledVector(y, 0.3), y);   // como tijeras: la palma abajo y los dedos hacia las puntas
+}
+function posturaDe(g) {
+  const c = g.control;
+  if (g.inclina === "A" || g.inclina === "B" || g.contraluz) return ["apretar", mundoDe(g.inclina === "A" ? raices.vasoA : raices.vasoB, 0, 0.05, 0)];
+  if (g.inclina === "probeta") return ["apretar", mundoDe(raices.probeta, 0, 0.1, 0)];
+  if (g.inclina === "cuchara") return ["pellizcar", mundoDe(pz.cuchara)];
+  if (g.inclina === "papel") return ["pellizcar", mundoDe(pz.papel_pesar, 0.022, 0.002, 0.022)];
+  if (g.giro) return ["girar", partes[g.giro === "gas" ? "mechero_llave_palanca" : "mechero_collarin"].getWorldPosition(V3()), THREE.MathUtils.degToRad(g.giro === "gas" ? E.llave : E.collarin)];
+  if (PESAS[c]) return ["pellizcar", partes[PESAS[c].nodo].getWorldPosition(V3()).add(V3(0, 0.012, 0))];
+  if (g.pell || g.lleva || c === "pinzas") return ["aros", mundoDe(raices.pinzas, -0.06, 0.005, 0), 0, qPinzas];
+  if (c === "agitador") return ["pellizcar", mundoDe(raices.agitador, 0, 0.15, 0)];
+  if (c === "anillo") return ["apretar", mundoDe(partes.soporte_anillo, 0.03, 0, 0.11)];
+  if (c === "papel_filtro") return ["pellizcar", pz.papel_filtro.getWorldPosition(V3()).add(V3(0, 0.01, 0))];
+  if (g.tela) return ["pellizcar", arrastre?.punto?.clone() || centroTela()];
+  if (g.mano) return ["apretar", centroCapsula()];
+  return null;
+}
+let tRoja = 0;
+function manoRoja(punto) {           // tocó algo que quema: la mano aparece roja ahí y suelta
+  if (!MANO.encendida) return;
+  MANO.mostrar("pellizcar"); MANO.colocar(punto, MANO.orientar(camara)); MANO.peligro(1200); tRoja = performance.now() + 1400;
+}
+function manoGesto() {
+  const g = gesto, c = MQ && !MQ.cayendo() ? CERILLO.mano() : null;
+  if (c) { MANO.mostrar("cerillo"); MANO.intensidad(c.int); MANO.colocar(c.punto.clone(), CERILLO.qCerillo()); return; }
+  const p = g && !g.conocer && !g.cer && (g.movio || g.pell) ? posturaDe(g) : null;
+  if (!p) { if (MANO.visible && performance.now() > tRoja) MANO.soltar(); return; }
+  MANO.mostrar(p[0]); MANO.intensidad(0.7); MANO.colocar(p[1], p[3] ? p[3]() : MANO.orientar(camara, p[2] || 0));
+}
 function manoPiseta(tp, Ip) {
   const logro = (E.agua_probeta >= 49.5 && E.agua_probeta <= 50.5) || E.papel_mojado;
   if (logro && !logroAntes) MANO.destello();
   logroAntes = logro;
   if (MANO.enDemo()) return;
-  if (!tp) { if (MANO.visible) MANO.soltar(); return; }
+  if (!tp) { manoGesto(); return; }
   // quieto sobre la boca sin apretar: la mano aprieta y afloja (así se descubre el gesto)
   MANO.mostrar("apretar", posePiseta.espera > 0.7 ? 0.55 + 0.45 * Math.abs(Math.sin(performance.now() / 260)) : 0.55 + 0.45 * posePiseta.u);
   MANO.intensidad(Ip.flujo > 0 ? 0.55 + 0.45 * Math.min(1, Ip.flujo * 3) : 0.25);
@@ -500,8 +544,19 @@ function demoDelPaso() {
   const clave = guiaActual ? guiaActual.id + ":" + guiaActual.control : "";
   if (clave === demoVisto) return;
   demoVisto = clave;
-  if (guiaActual?.control === "piseta" && !gesto && !REC.activo) MANO.demo(demoPiseta());
+  if (gesto || REC.activo || !guiaActual) { if (guiaActual) demoVisto = ""; return; }   // con el dedo puesto, la enseña al soltar
+  const d = guiaActual.control === "piseta" ? demoPiseta() : CERILLO.demos[{ sacar: "sacar", cerillo: "raspar" }[guiaActual.id]]?.() || demoPieza();
+  if (d && MANO.encendida) { MANO.demo(d); DEMOS_HECHOS.push(guiaActual.id); }
 }
+// la mano va a la pieza del paso con su postura y hace el ademán una vez (no cambia nada): tomarla y moverla un poco
+function demoPieza() {
+  const p = posturaDe({ control: guiaActual.control, movio: true, ...DEMO_GESTO[guiaActual.control] });
+  if (!p) return null;
+  const de = p[1].clone(), sube = p[0] === "girar" ? 0 : 0.03;
+  return { pose: p[0], ms: 1700, cuadro: (k) => MANO.colocar(de.clone().add(V3(0, sube * Math.sin(k * Math.PI), 0)), p[3] ? p[3]() : MANO.orientar(camara, (p[2] || 0) + (p[0] === "girar" ? suave(k) * Math.PI / 2 : 0))) };
+}
+const DEMO_GESTO = { vaso_mezcla: { inclina: "A" }, vaso_filtrado: { inclina: "B" }, probeta: { inclina: "probeta" }, frasco_sal: { inclina: "cuchara" }, frasco_arena: { inclina: "cuchara" },
+  papel_pesar: { inclina: "papel" }, gas: { giro: "gas" }, aire: { giro: "aire" }, tela: { tela: true }, capsula: { pell: true } };
 function tipEmbudo() { return V3(LUGAR.soporte.x, E.altura_anillo - EMBUDO_ANILLO, 0); }
 // agitador de guía: de la orilla del papel (punta) hacia arriba, a la derecha; el pico del vaso se apoya en él
 const DIR_GUIA = V3(0.45, 1, 0).normalize();
@@ -668,6 +723,7 @@ function alEntrarError(e) {
 function capsulaQuema() { const c = cC?.temperatura ?? 20; if (c >= CALOR.aviso && c < CALOR.quema) aviso(TIBIO, 3200); return c >= CALOR.quema; }
 function romperCapsula(por) {
   pulso(por);
+  if (por === "e_mano") manoRoja(centroCapsula());   // la tocó caliente: la mano roja la suelta
   E.capsula = "rota"; E.pinzas = "mesa"; arrastre = null;
   pz.rota.position.set(raices.capsula.position.x, 0, raices.capsula.position.z);
   if (cC) { cC.partes = {}; cC.disuelto = {}; cC.cristales = {}; cC.solidos = {}; }
@@ -877,7 +933,7 @@ function empezarDe(arr) {
     cA.agregar("agua", 50); cA.disuelto.sal = 10; cA.solidos.arena = 10;
   }
   pz.charco.visible = false;
-  MQ?.reiniciar(E); sincronizarMechero();
+  CERILLO?.reiniciar(); MQ?.reiniciar(E); sincronizarMechero();
   ERRORES?.reiniciar();
 }
 function sincronizarMechero() { if (MQ) for (const k of Object.keys(MECHERO0)) E[k] = MQ.Q[k]; }
@@ -931,7 +987,7 @@ const VISTA_PASO = {
   pesa10: "brazos", sal: "frascos", vaciar_sal: "agua_vaso", arena: "frascos", vaciar_arena: "agua_vaso", agua: "probeta", vaciar_agua: "agua_vaso",
   agitar: "vaso", clasificar: "vaso", doblar: "papel", asentar: "asentar", mojar: "filtro", anillo: "soporte", guia: "verter", verter: "verter",
   esperar: "soporte", revisar: "soporte", pesa_cero: "brazos", capsula_platillo: "azulejo", pesa100: "brazos", pesa10b: "brazos", masa1: "brazos",
-  tela: "tela", capsula_tripie: "platillo_tela", pasar: "evaporar", cerillo: "mechero", boca: "mechero", gas: "llave", azul: "collarin", hervir: "capsula",
+  tela: "tela", capsula_tripie: "platillo_tela", pasar: "evaporar", sacar: "raspar", cerillo: "raspar", boca: "mechero", gas: "llave", azul: "collarin", hervir: "capsula",
   bajar: "llave", apagar: "llave", secar: "capsula", pinzas: "pinzas", apretar: "capsula", azulejo: "llevar", enfriar: "azulejo", capsula_platillo2: "azulejo",
   pesa100c: "brazos", pesa10c: "brazos", masa2: "brazos", tirar: "residuos",
 };
@@ -999,6 +1055,9 @@ function zonaLibre() {
 // ---------------------------------------------------------------- toques en el 3D
 const rc = new THREE.Raycaster(), pt = new THREE.Vector2();
 function rayo(ev) { const r = renderer.domElement.getBoundingClientRect(); pt.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); rc.setFromCamera(pt, camara); }
+CERILLO = crearCerillo({ partes, escena, camara, E, MQ: () => MQ, MANO: () => MANO, aPantalla, rayo, rc, aviso, tocoAlgo,
+  quiereCaja: () => (guiaActual?.id === "sacar" || guiaActual?.id === "cerillo") && !REC.activo,
+  alQuedarAfuera: () => { if (vistaNormal !== "raspar" && !REC.activo) irA("raspar"); } });
 function parteEn(ev) { rayo(ev); const h = rc.intersectObjects(tocables, false).find((x) => x.object.visible !== false && visibleArriba(x.object)); return h ? parteDe(h.object) : null; }
 const visibleArriba = (o) => { for (let p = o; p; p = p.parent) if (p.visible === false) return false; return true; };
 // el vidrio deja pasar el dedo hacia lo que está justo detrás (el agitador dentro del vaso, el tallo del embudo)
@@ -1048,7 +1107,7 @@ let gesto = null, ULTIMO = null;          // ULTIMO: el último gesto soltado (p
 // ---- gestos reales (kit/gestos.js): cada acción con el movimiento de la mano
 //  inclinar: la cuchara (del frasco al papel), la piseta (a la probeta; se aprieta hacia abajo), la probeta y los dos vasos
 //  giro: la llave del gas (en el plano de la mesa) y el collarín · raspar: el cerillo · pellizcar: las pinzas · fino: la probeta
-let GI = null, GIROS = null, RASPA = null, PELL = null, FINO = null, CAMINOS = {}, SENTIDOS = {}, agarre0 = null, llevaPell = false;
+let GI = null, GIROS = null, PELL = null, FINO = null, CAMINOS = {}, SENTIDOS = {}, agarre0 = null, llevaPell = false;
 const QUIERE = { papel_pesar: "papel", frasco_sal: "cuchara", frasco_arena: "cuchara", piseta: "piseta", probeta: "probeta", vaso_mezcla: "A", vaso_filtrado: "B" };
 const centroCapsula = () => raices.capsula.position.clone().setY(raices.capsula.position.y + 0.02);
 function prepararGestos() {
@@ -1090,13 +1149,6 @@ function prepararGestos() {
     aire: crearGiro({ centro: () => aPantalla(partes.mechero_collarin.getWorldPosition(V3())), min: 0, max: 90, ganancia: 0.5, sentido: -1,
       valor: () => MQ.Q.collarin, poner: (v) => MQ.ponerAire(v), muesca: 15 }),
   };
-  RASPA = crearRaspar({ vMin: 0.55, largo: 26,
-    alRaspar: () => { MQ.encenderCerillo(); tocoAlgo(); },
-    alFallar: (motivo) => {
-      if (E.cerillo !== "guardado" || E.encendido) return;
-      if (motivo === "lento") { sonarObjeto("mechero/cerillo", 0.3); aviso("Muy despacio: así no prende. Raspa el cerillo de un jalón rápido.", 3200); }
-      else aviso("Raspa el cerillo: desliza el dedo rápido sobre la caja.", 3200);
-    } });
   PELL = crearPellizco({ flojo: 0.25, firme: 0.7, resbala: 70,
     alAgarrar: (nivel) => {
       E.pinzas = "en_capsula"; E.agarre_flojo = nivel === "flojo"; agarre0 = { ...PELL.centro }; llevaPell = false; sonarObjeto("separacion/pinzas");
@@ -1120,7 +1172,7 @@ function prepararGestos() {
 function soltarGestos() {
   for (const I of Object.values(GI || {})) I.soltar();
   for (const G of Object.values(GIROS || {})) G.soltar();
-  if (RASPA) RASPA.activo = false;
+  CERILLO.cancelar();
   PELL?.cancelar();
 }
 // ¿se puede tomar para llevar e inclinar? (avisa por qué no)
@@ -1187,7 +1239,9 @@ function conectarToques() {
     if (gesto && ev.pointerId !== gesto.id && performance.now() - (gesto.tUlt || gesto.t0 || 0) > 1500) { if (gesto.mech) MQ.soltar(); soltarGestos(); gesto = null; arrastre = null; controles.enabled = true; }
     if (gesto) return;
     tocoAlgo();
-    let h = E.conocer || !sinNada() ? null : bajoElDedo(ev);
+    let h = E.conocer || !sinNada() ? null : CERILLO.toma(ev) ? { control: "cerillo" } : bajoElDedo(ev);
+    // con el cerillo afuera, el dedo sobre la caja o la lija (sin tomar el cerillo) no raspa: solo gira la vista (como en el mechero)
+    if (h?.control === "cerillo" && CERILLO.CER.fase === "afuera" && E.cerillo === "guardado" && !CERILLO.toma(ev)) h = null;
     // con las pinzas en el borde, toda la zona de la cápsula es para pellizcar (ahí caen los dos dedos)
     if (!E.conocer && sinNada() && E.pinzas === "junto" && !(h && ["gas", "aire", "cerillo"].includes(h.control)) && cercaDe(ev, centroCapsula(), 80)) h = { control: "capsula", nombre: "capsula_cuerpo", punto: centroCapsula() };
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, t0: performance.now() }; return; }
@@ -1196,7 +1250,7 @@ function conectarToques() {
     if (PESAS[c]) { gesto.eje = ejeDePesa(c); gesto.val = E[PESAS[c].v]; E.agarrado = c; }
     if (QUIERE[c]) gesto.quiere = QUIERE[c];            // se toma al empezar a arrastrar (un toque solo no lo levanta)
     if (c === "capsula" && E.pinzas === "junto") { gesto.pell = true; PELL.cancelar(); PELL.dedo(ev); }
-    if (c === "cerillo" && E.cerillo === "guardado") { gesto.raspa = true; RASPA.tomar(ev); }
+    if (c === "cerillo" && E.cerillo === "guardado" && !E.encendido && !MQ.cayendo()) CERILLO.empezar(gesto, ev);
     if (c === "gas" || c === "aire") { gesto.giro = c; GIROS[c].tomar(ev); }
     if (c === "papel_filtro" && !E.papel_en_embudo) Object.assign(gesto, { dobla: E.dobleces < 3 ? "doblar" : "llevar", px: ev.clientX, py: ev.clientY });
     if (c === "vaso_filtrado" && E.capsula !== "tripie" && cB.volumen >= 0.5) { gesto.contraluz = true; delete gesto.quiere; }
@@ -1220,7 +1274,7 @@ function conectarToques() {
     gesto.tUlt = performance.now();
     if (gesto.dobla === "doblar") { gesto.px = ev.clientX; gesto.py = ev.clientY; if (gesto.dedo2) { abrirCono(gesto); return; } }
     if (gesto.conocer) return;
-    if (gesto.raspa) RASPA.mover(ev);
+    if (gesto.cer) { CERILLO.mover(gesto, ev); return; }
     if (!gesto.movio && Math.hypot(ev.clientX - gesto.x0, ev.clientY - gesto.y0) > 6) {
       gesto.movio = true;
       if (gesto.quiere && puedeMano(gesto.quiere, gesto.control)) tomarMano(gesto.quiere, ev, gesto.control);
@@ -1274,7 +1328,7 @@ function conectarToques() {
     ULTIMO = { control: g.control || null, conocer: !!g.conocer, movio: !!g.movio, dx: Math.round(ev.clientX - g.x0), dy: Math.round(ev.clientY - g.y0) };
     if (g.inclina) { GI[g.inclina].soltar(); tocoAlgo(); }
     if (g.giro) { GIROS[g.giro].soltar(); if (g.giro === "gas") MQ.asentarLlave(); }
-    if (g.raspa) RASPA.soltar();
+    if (g.cer) { if (g.mech) MQ.soltar(); CERILLO.soltar(g, ev); tocoAlgo(); return; }
     if (g.mech) MQ.soltar();
     if (PESAS[g.control]) { moverPesa(g.control, E[PESAS[g.control].v], true); E.agarrado = "nada"; }
     E.revolviendo = false;
@@ -1614,7 +1668,11 @@ function cuadro(t) {
     if (L && fisica(dt, t)) sucio = true;
     if (E.encendido) { tQuieto += dt; if (tQuieto > SOLO_S) { tQuieto = 0; pulso("e_solo"); } } else tQuieto = 0;
   }
+  if (MQ && CERILLO.paso(dt)) sucio = true;
+  if (CERILLO.pasoChispa(dt)) sucio = true;
+  if (MQ) CERILLO.izquierda(MANO_IZQ);
   if (MANO.paso(dt)) sucio = true;
+  if (MANO_IZQ.paso(dt)) sucio = true;
   if (papelVuela) { if (t - papelVuela.t0 > 700) papelVuela = null; sucio = true; }
   if (viaje) {
     const k = Math.min(1, (t - viaje.t0) / viaje.dur), e = suave(k);
@@ -1706,7 +1764,7 @@ function iniciar() {
       cambio();
     }).catch((e) => { aviso("No se pudo cargar el mechero: recarga la página."); reportar(e, "separacion"); });
     bienvenida({ clave: "separacion-bienvenida-v1", pieza: "un frasco, la piseta o el papel filtro" });
-    if (MANO.encendida) setTimeout(() => MANO.cargar(), 800);   // después del arranque: no pesa en él
+    if (MANO.encendida) setTimeout(() => { MANO.cargar(); MANO_IZQ.cargar(); }, 800);   // después del arranque: no pesa en él
   }).catch((e) => { $("cargando").textContent = "No se pudo cargar la mesa."; reportar(e, "separacion"); });
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { reportar(err, "separacion"); sucio = true; } });
 }
@@ -1717,9 +1775,9 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && E.e
 $("empezar").addEventListener("click", iniciar);
 document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
 $("a-manos").checked = MANO.encendida;
-$("a-manos").addEventListener("change", (ev) => { MANO.encender(ev.target.checked); if (ev.target.checked) MANO.cargar(); cambio(); });
+$("a-manos").addEventListener("change", (ev) => { for (const m of [MANO, MANO_IZQ]) { m.encender(ev.target.checked); if (ev.target.checked) m.cargar(); } cambio(); });
 $("a-manos-estilo").value = MANO.estilo;   // ronda 2: Suave · Cristal · Holograma (se guarda en el teléfono)
-$("a-manos-estilo").addEventListener("change", (ev) => { MANO.ponerEstilo(ev.target.value); cambio(); });
+$("a-manos-estilo").addEventListener("change", (ev) => { MANO.ponerEstilo(ev.target.value); MANO_IZQ.ponerEstilo(ev.target.value); cambio(); });
 // controles alternativos (cerrados): lo mismo que con la mano en el 3D
 $("a-p10-menos").addEventListener("click", () => moverPesa("pesa_10", E.jinete_10 - 0.1, true));
 $("a-p10-mas").addEventListener("click", () => moverPesa("pesa_10", E.jinete_10 + 0.1, true));
@@ -1745,7 +1803,7 @@ $("a-verter").addEventListener("click", () => {
   AUTO = { m: de, hasta: Math.max(0, (de === "A" ? cA : cB).volumen - 10) };
 });
 $("a-capsula").addEventListener("click", () => { if (E.pinzas === "en_capsula") { E.capsula = "azulejo"; E.pinzas = "mesa"; tocoAlgo(); } else if (E.pinzas === "junto") { E.pinzas = "en_capsula"; E.agarre_flojo = false; tocoAlgo(); } else tocarCapsula(); });
-$("a-cerillo").addEventListener("click", () => { if (E.cerillo === "guardado") MQ?.encenderCerillo(); else MQ?.acercarCerillo(); tocoAlgo(); });
+$("a-cerillo").addEventListener("click", () => { if (E.cerillo === "guardado") CERILLO.rasparCerillo(); else MQ?.acercarCerillo(); tocoAlgo(); });
 $("a-gas").addEventListener("click", () => { MQ?.gas(); tocoAlgo(); });
 $("a-aire").addEventListener("click", () => { MQ?.aire(); tocoAlgo(); });
 $("a-pinzas").addEventListener("click", () => { if (E.capsula !== "rota") { E.pinzas = "en_capsula"; E.agarre_flojo = false; tocoAlgo(); } });
@@ -1804,6 +1862,7 @@ window.__separacion = {
   pantallaControl(c) { camara.updateMatrixWorld(); const f = PUNTO[c]; if (!f) return null; return this.puntoQue(aPantalla(f()), (h) => h.control === c); },
   pantalla(que) {
     camara.updateMatrixWorld();
+    { const pc = CERILLO.pantalla(que); if (pc) return pc; }
     if (que === "boca") return aPantalla(MQ.puntoBoca().clone());
     if (que === "llave_eje") return aPantalla(partes.mechero_llave_palanca.getWorldPosition(V3()));
     // la punta del mango de la llave a cierto ángulo (grados en el plano de la mesa, como quemador.js); sin ángulo: donde está
@@ -1853,12 +1912,12 @@ window.__separacion = {
   ejePesa(c) { camara.updateMatrixWorld(); const e = ejeDePesa(c), l2 = e.ux * e.ux + e.uy * e.uy || 1; return { dx: e.ux / l2, dy: e.uy / l2, max: PESAS[c].max, v: E[PESAS[c].v] }; },
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
   // gestos (kit/gestos.js): poses de lo que la mano lleva, el camino en pantalla de cada cosa y el estado de cada gesto
-  mano: () => MANO.estado(),
+  vista: () => vistaNormal, mano: () => MANO.estado(), manoIzq: () => MANO_IZQ.estado(), chispas: () => CERILLO.cuenta().chispas, demos: () => [...DEMOS_HECHOS],
   manos: () => ({ A: { ...poseA }, B: { ...poseB }, probeta: { ...poseProbeta }, cuchara: { ...poseCuchara }, piseta: { ...posePiseta }, papel: { ...posePapel }, contraluz, auto: AUTO && { ...AUTO } }),
   camino(m) { camara.updateMatrixWorld(); const I = GI[m]; return { ...CAMINOS[m](), sentido: SENTIDOS[m] ?? 0, fase: I.fase, k: I.k, u: I.u, flujo: I.flujo, golpe: I.golpe }; },
   pellizco: () => ({ activo: PELL.activo, apriete: +PELL.apriete.toFixed(2), agarre: PELL.agarre, dedos: PELL.ids().length }),
   fino: () => ({ visible: FINO.visible(), cerca: FINO.cerca, factor: +FINO.factor().toFixed(2), caja: FINO.visible() ? (({ x, y, width, height }) => ({ x, y, width, height }))(FINO.el.getBoundingClientRect()) : null }),
-  raspar: () => ({ hecho: RASPA.hecho, vMax: +RASPA.vMax.toFixed(2) }), giros: () => ({ gas: { tope: GIROS.gas.tope, girado: Math.round(GIROS.gas.girado) }, aire: { tope: GIROS.aire.tope, girado: Math.round(GIROS.aire.girado) } }),
+  raspar: () => ({ hecho: CERILLO.RASPA.hecho, vMax: +CERILLO.RASPA.vMax.toFixed(2), vLija: +CERILLO.RASPA.vLija.toFixed(2), fase: CERILLO.CER.fase }), giros: () => ({ gas: { tope: GIROS.gas.tope, girado: Math.round(GIROS.gas.girado) }, aire: { tope: GIROS.aire.tope, girado: Math.round(GIROS.aire.girado) } }),
   vibraciones: () => (window.__vibraciones || []).length,
   ultimoGesto: () => ULTIMO,
   gesto: () => gesto && { control: gesto.control || null, conocer: !!gesto.conocer, id: gesto.id },

@@ -76,6 +76,7 @@
     { "id": "llave", "unidad": "grados", "inicial": 0, "nota": "del mechero (quemador.js)" },
     { "id": "collarin", "unidad": "grados", "inicial": 0 },
     { "id": "cerillo", "inicial": "guardado", "valores": ["guardado", "encendido_lejos", "encendido_en_la_boca"] },
+    { "id": "cerillo_afuera", "inicial": false, "nota": "el cerillo ya salió del cajón, listo para rasparlo (mechero/cerillo.js)" },
     { "id": "encendido", "inicial": false },
     { "id": "tipo_de_flama", "inicial": "apagada", "valores": ["apagada", "luminosa", "azul", "calada", "sopla"] }
   ],
@@ -129,7 +130,7 @@
     { "id": "capsula", "nodo": "capsula_cuerpo", "gesto": "arrastrar (fría): al platillo, a la tela del tripié o al azulejo · con las pinzas en el borde: pellizcar con dos dedos y llevarla" },
     { "id": "tela", "nodo": "tripie_tela", "gesto": "arrastrar y dejarla centrada sobre el tripié" },
     { "id": "pinzas", "nodo": "pinzas_brazo_a", "gesto": "arrastrar hasta la cápsula · apretar: cerrar dos dedos sobre la cápsula (con poca presión, se resbala)" },
-    { "id": "cerillo", "nodo": "mechero_caja_cerillos", "gesto": "raspar: deslizar rápido sobre la caja (lento no prende) · arrastrarlo a la boca" },
+    { "id": "cerillo", "nodo": "mechero_caja_cerillos", "gesto": "sacar: jalar el cerillo fuera del cajón (la otra mano sostiene la caja) · raspar: deslizar la cabeza rápido sobre la lija (lento o fuera de la lija no prende) · arrastrarlo a la boca" },
     { "id": "gas", "nodo": "mechero_llave_palanca", "gesto": "giro circular alrededor de su eje, con topes" },
     { "id": "aire", "nodo": "mechero_collarin", "gesto": "giro circular alrededor del tubo, con topes" }
   ],
@@ -159,7 +160,8 @@
     { "id": "tela", "titulo": "La tela al tripié", "texto": "Lleva la tela de alambre y déjala centrada sobre el tripié.", "control": "tela", "se_cumple": "tela == tripie" },
     { "id": "capsula_tripie", "titulo": "Cápsula sobre la tela", "texto": "Lleva la cápsula del platillo al centro de la tela.", "control": "capsula", "se_cumple": "capsula == tripie o capsula_mL > 0" },
     { "id": "pasar", "titulo": "Filtrado a la cápsula", "texto": "Arrastra el vaso del filtrado hasta la cápsula.", "control": "vaso_filtrado", "textos": [{ "si": "capsula_mL > 50", "texto": "Ya casi llega a dos tercios de la cápsula: endereza el vaso." }, { "si": "vertiendo", "texto": "Desliza el dedo de lado para inclinarlo: el filtrado cae en la cápsula por el pico. Despacio." }], "se_cumple": "filtrado_mL < 1 y capsula_mL > 0" },
-    { "id": "cerillo", "titulo": "Raspar un cerillo", "texto": "Raspa un cerillo: desliza el dedo rápido sobre la caja de cerillos, junto al tripié. Despacio no prende.", "control": "cerillo", "se_cumple": "cerillo != guardado o encendido" },
+    { "id": "sacar", "titulo": "Saca un cerillo", "texto": "Tu otra mano ya sostiene la caja de cerillos, junto al tripié. Jala un cerillo con el dedo hacia afuera del cajón, a lo largo de la caja.", "control": "cerillo", "se_cumple": "cerillo_afuera o cerillo != guardado o encendido" },
+    { "id": "cerillo", "titulo": "Ráspalo en la lija", "texto": "Desliza la cabeza del cerillo de un jalón rápido sobre la lija, el costado oscuro de la caja. Despacio o fuera de la lija no prende.", "control": "cerillo", "se_cumple": "cerillo != guardado o encendido" },
     { "id": "boca", "titulo": "Cerillo a la boca", "texto": "Arrastra el cerillo encendido hasta la boca del tubo del mechero, abajo de la tela.", "control": "cerillo", "se_cumple": "cerillo == encendido_en_la_boca o encendido" },
     { "id": "gas", "titulo": "Abrir el gas", "texto": "Gira la palanca roja de la llave: da la vuelta con el dedo alrededor de su eje hasta el tope, en línea con la manguera. Prende una flama amarilla.", "control": "gas", "se_cumple": "encendido y llave >= 60" },
     { "id": "azul", "titulo": "Flama azul", "texto": "Gira el collarín, el anillo de abajo del tubo: da la vuelta con el dedo alrededor de él, hacia la derecha, hasta que la flama sea azul.", "control": "aire", "se_cumple": "tipo_de_flama == azul o capsula_mL < 15" },

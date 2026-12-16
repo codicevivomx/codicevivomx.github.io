@@ -240,3 +240,10 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   Suite 231 ok en 360/390/412/PC. Página de prueba: `plantilla/interactivos/balanza/prueba-gato.html`.
 - Falta: prueba de Gato en celular; datos «verificar» (600 °C del crisol, 15° de la altura). Detalle en
   `docs/carriles/C.md` (encargo del 16 dic, parte 2). La balanza de dos platillos queda como instrumento aparte.
+
+## Estado al 16 dic (carril C: separación con el cerillo del mechero y manos)
+
+- Separación: el cerillo se saca y se raspa igual que en el mechero (una sola copia: `interactivos/mechero/cerillo.js`),
+  postura de la mano por objeto y la mano enseña el gesto en cada paso. Guíame de 45 pasos completo a 360/390/412.
+  Página de prueba: `plantilla/interactivos/separacion/prueba-gato.html`.
+- Falta: prueba de Gato en celular. Detalle en `docs/carriles/C.md` (encargo del 16 dic, parte 3).

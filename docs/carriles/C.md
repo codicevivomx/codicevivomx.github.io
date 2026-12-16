@@ -1895,6 +1895,30 @@ así cada Guíame pide solo lo nuevo. Datos con fuente al final de esta sección
 - **Sin verificar:** nada probado con un dedo real en un celular; el panel «Controles alternativos» de la lectura de
   cerca se ve cortado a la derecha en la captura de 412 px (no revisé si ya pasaba antes).
 
+### Parte 3 · separación: el cerillo del mechero y manos en decantar, filtrar y evaporar
+
+- **Una sola copia del raspado:** `interactivos/mechero/cerillo.js` (`crearCerillo`) lleva sacar el cerillo de la caja,
+  rasparlo en la lija (velocidad, chispas, trazos), las dos manos y sus demostraciones. Lo usan `mechero.js` (que bajó
+  de 1518 a 1336 líneas, sin cambio de comportamiento) y `separacion.js` (se quitó su raspado simple, `crearRaspar`).
+- **Separación, Guíame de 44 a 45 pasos:** paso nuevo «Saca un cerillo» antes de «Ráspalo en la lija»; variable
+  `cerillo_afuera`; vista «raspar» (la cámara se acerca a la caja; la izquierda la sostiene). Despacio o fuera de la lija
+  no prende; con el jalón rápido sí. Alternativo: «Raspar un cerillo».
+- **Postura por objeto** (`posturaDe`): vasos, probeta, anillo y cápsula a mano llena; cuchara, papel, pesas, agitador,
+  papel filtro y tela pellizcados; llave y collarín girando; pinzas por los aros. Tomar la cápsula caliente con el dedo:
+  mano roja (mismo `CALOR` de `quemador.js`).
+- **La mano enseña el gesto** una vez en cada paso del Guíame (`demoDelPaso`, `demoPieza`); la piseta conserva la suya.
+- **Causas encontradas:** al reducir lo que `mechero.js` toma del módulo dejé fuera `qCerillo` (dos usos de la mano):
+  `node --check` y el armado no lo ven; lo encontró la suite del mechero («qCerillo is not defined» en el paso «sacar»).
+  Dos pruebas de `captura-gestos.mjs` estaban viejas: la cuchara de golpe deja 3.4 g en el papel (15 % se tira, ronda 2)
+  y un toque a la caja ahora pide sacar el cerillo.
+- **Semáforo (error mío):** la marca de `turno.mjs` debe coincidir con el proceso propio (`captura-separacion`). Con
+  otra marca el semáforo ve mi suite como «otro carril» y la mata a los 8 s: perdí dos esperas así (12:10 y 14:07).
+- **Suite:** `captura-separacion.mjs` 113 ok, 0 fallas (85 sin el Guíame + Guíame de 45 pasos a 360, 390 y 412);
+  `captura-gestos.mjs` 46 ok y las 2 viejas corregidas (su grupo repetido: 10 ok); `captura-mechero.mjs` completa tras
+  el módulo: 342 ok, 0 fallas, en tres tandas. Cada tanda con su turno, la más larga de 19 min.
+- **Página de prueba:** `plantilla/interactivos/separacion/prueba-gato.html`.
+- **Sin verificar:** nada probado con un dedo real en un celular.
+
 ## Pedidos
 - **C → A · `CAM.verTodo` puede pedir una mira fuera de la caja de la pieza (PC, tarjeta de Guíame alta):** el mismo
   kit la regresa en `revisar()` (`controles.target.clamp`) y quien reajusta «Ver todo» entra en un ciclo. En el mechero lo

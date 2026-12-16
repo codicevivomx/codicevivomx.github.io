@@ -22,6 +22,7 @@ import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 import { crearQuemador, INICIAL as MECHERO0, texturaSuave, LLAVE_0, CALOR } from "./quemador.js";
+import { crearCerillo } from "./cerillo.js";
 import { crearGiro } from "../kit/gestos.js";
 import { candidatosDe, ordenarToques } from "../kit/toques.js";
 import { crearManos } from "../manos/manos.js";
@@ -252,9 +253,7 @@ function prepararModelo(g) {
   MARCA_CONO.rotation.x = Math.PI / 2; MARCA_CONO.visible = false; MARCA_CONO.raycast = () => {}; MARCA_CONO.renderOrder = 3; escena.add(MARCA_CONO);
   MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => !E.conocer && !REC.activo,
     rodear: (p) => { const d = rodear(p); if (d && performance.now() - tAvisoMano > 2500) { tAvisoMano = performance.now(); peligro(TEXTO_MANO); } return d; } });
-  const caja = partes.mechero_caja_cerillos; caja.updateMatrixWorld(true);
-  CER.casa = caja.position.clone(); CER.cab0 = caja.worldToLocal(MQ.cabezaMundo());
-  CER.q0 = caja.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(partes.mechero_cerillo.getWorldQuaternion(new THREE.Quaternion()));
+  CERILLO.iniciar();
 }
 
 // ---------------------------------------------------------------- el alambre en la flama (zonas: datos.json; la curva es ilustrativa)
@@ -674,7 +673,7 @@ function empezarDe(arr) {
   clearTimeout(tAviso); $("aviso").hidden = true;   // empezar de nuevo: el aviso de antes ya no aplica (y su × se quedaba con el siguiente toque)
   tCono = tAmarilla = tQuieto = 0;
   if (grieta) { grieta.visible = false; cambioManguera = null; partes.mechero_manguera.position.copy(mangueraCasa); }
-  CER.fase = null; CER.s = 0; CER.k = 0; CER.puesto = false; if (CER.casa) partes.mechero_caja_cerillos.position.copy(CER.casa);
+  CERILLO.reiniciar();
   MQ?.reiniciar(E); sincronizarMechero();
   if (PR?.id) { PR.reiniciar(Object.fromEntries(Object.entries(a).filter(([k]) => k in PR.Q))); Object.assign(E, PR.Q); }
   ERRORES?.reiniciar();
@@ -826,175 +825,14 @@ function bajoElDedo(ev) {
 function aPantalla(v) { const r = renderer.domElement.getBoundingClientRect(), q = v.clone().project(camara); return { x: r.left + (q.x + 1) / 2 * r.width, y: r.top + (1 - q.y) / 2 * r.height }; }
 function pxPorMm() { const b = MQ.puntoBoca(), a = aPantalla(b), c = aPantalla(b.clone().add(new THREE.Vector3(0, 0.1, 0))); return Math.max(0.2, Math.hypot(c.x - a.x, c.y - a.y) / 100); }
 function tocoAlgo() { tQuieto = 0; cambio(); }
-// raspar el cerillo: si falta prepararse, la consecuencia (y no se enciende)
-function rasparCerillo(enMano = false) {
-  const s = estado();
-  if (!(s.persona_lista && s.mesa_lista)) { pulso("sin_proteccion"); return false; }
-  const ok = MQ.encenderCerillo({ enMano });
-  if (ok) setTimeout(() => chispa(true), enMano ? 0 : 300);   // cuando la cabeza pasa por la lija
-  if (ok && !REC.activo) irA("cerillo");   // la cámara se acerca: la caja y la boca del tubo
-  return ok;
-}
+// el cerillo (sacarlo, rasparlo, las dos manos): mechero/cerillo.js, el mismo de la separación
+const CERILLO = crearCerillo({ partes, escena, camara, E, MQ: () => MQ, MANO: () => MANO, aPantalla, rayo, rc, aviso, tocoAlgo,
+  puede: () => { const s = estado(); if (!(s.persona_lista && s.mesa_lista)) { pulso("sin_proteccion"); return false; } return true; },
+  alPrender: () => { if (!REC.activo) irA("cerillo"); },   // la cámara se acerca: la caja y la boca del tubo
+  quiereCaja: () => (guiaActual?.id === "sacar" || guiaActual?.id === "cerillo") && !REC.activo,
+  alQuedarAfuera: () => { if (vistaNormal !== "raspar" && !REC.activo) irA("raspar"); } });
+const { CER, RASPA, rasparCerillo, qCerillo } = CERILLO;
 let gesto = null;
-// el cerillo se raspa (18:25, Gato: «prende sin raspar»). Antes contaba todo lo frotado en el gesto y prendía con cualquier
-// tramo rápido, aunque fuera lejos de la lija; y tocar a 60 px de la lija ya empezaba el raspado. Ahora, como la mano: se
-// toma el cerillo (el dedo sobre él), la cabeza sigue a la mano y solo cuenta lo que la cabeza recorre SOBRE la lija y
-// rápido: LIJA_PX (o el 30 % del largo de la lija en pantalla) en los últimos VENTANA ms, a VMIN o más. Frotar
-// despacio no se guarda para un jalón después; tocar la lija sin tomar el cerillo no hace nada.
-const LIJA_PX = 30, VENTANA = 150;   // 30 px ≈ 2 cm de lija a 360 px (un raspón real: 2–4 cm)
-const largoLija = (L) => Math.max(LIJA_PX, 0.3 * Math.hypot(L.b.x - L.a.x, L.b.y - L.a.y));
-const RASPA = { hecho: false, vMax: 0, vLija: 0, dLija: 0, dLento: 0, activo: false, tr: [], off: { x: 0, y: 0 } };
-const horaEv = (ev) => (ev?.timeStamp > 0 ? ev.timeStamp : performance.now());
-function tomarRaspar(ev) {
-  const h = aPantalla(MQ.cabezaMundo());
-  Object.assign(RASPA, { hecho: false, vMax: 0, vLija: 0, dLija: 0, dLento: 0, activo: true, tr: [], off: { x: h.x - ev.clientX, y: h.y - ev.clientY }, u: [ev.clientX, ev.clientY, horaEv(ev)], primero: true });
-}
-function pasoRaspar(ev) {            // un movimiento del dedo: ¿la cabeza pasó rápido sobre la lija?
-  if (!RASPA.activo || RASPA.hecho) return;
-  const t = horaEv(ev), [x0, y0, t0] = RASPA.u, x = ev.clientX, y = ev.clientY, d = Math.hypot(x - x0, y - y0);
-  // si el dedo venía quieto desde que bajó, el primer movimiento cupo en el último cuadro (a lo más 50 ms)
-  const dt = Math.max(1, RASPA.primero ? Math.min(t - t0, 50) : t - t0); RASPA.primero = false; RASPA.u = [x, y, t];
-  if (d < 0.5) return;
-  const L = lijaPantalla(), q = sobreLija(L, (x0 + x) / 2 + RASPA.off.x, (y0 + y) / 2 + RASPA.off.y), en = q.dentro && q.d <= L.media;
-  RASPA.tr.push([t - dt, t, d, en]); while (RASPA.tr.length && t - RASPA.tr[0][1] > VENTANA) RASPA.tr.shift();
-  if (en) { CER.sobre += d; RASPA.dLento += d; }   // todo lo frotado sobre la lija, a cualquier velocidad (solo para el aviso)
-  // el trazo en curso: los últimos tramos seguidos sin pausa (lo que se acercó despacio antes del jalón no cuenta)
-  let i = RASPA.tr.length; while (i > 0 && RASPA.tr[i - 1][2] / Math.max(1, RASPA.tr[i - 1][1] - RASPA.tr[i - 1][0]) >= VMIN * 0.5) i--;
-  const run = RASPA.tr.slice(i); if (!run.length) return;
-  const dRun = run.reduce((a, s) => a + s[2], 0), v = dRun / Math.max(1, t - run[0][0]), dL = run.reduce((a, s) => a + (s[3] ? s[2] : 0), 0);
-  if (dRun >= 8) RASPA.vMax = Math.max(RASPA.vMax, v);
-  if (dL >= 8) { RASPA.vLija = Math.max(RASPA.vLija, v); RASPA.dLija = Math.max(RASPA.dLija, dL); }
-  if (dL >= largoLija(L) && v >= VMIN) {
-    RASPA.hecho = true; vibrar(22);
-    if (rasparCerillo(true)) { MANO.destello(); CER.fase = null; } else { CER.fase = null; CER.s = 0; }
-    tocoAlgo();
-  }
-}
-function soltarRaspar() {
-  if (!RASPA.activo) return;
-  RASPA.activo = false;
-  if (RASPA.hecho || E.cerillo !== "guardado" || E.encendido) return;
-  // casi: la cabeza rozó la lija con algo de velocidad: una chispa sin prender y la mano enseña el trazo
-  if (RASPA.dLija >= largoLija(lijaPantalla()) * 0.5 && RASPA.vLija >= VMIN * CASI) { chispa(); MANO.demo(DEMOS_PASO.cerillo()); aviso("¡Casi! Salió una chispa: hazlo un poco más rápido.", 3200); return; }
-  if (RASPA.dLija >= 8) { vibrar([4, 40, 4]); aviso("Muy despacio: así no prende. Raspa el cerillo de un jalón rápido sobre la lija.", 3200); return; }
-  // un trazo lento de punta a punta nunca entra al «trazo en curso»: lo frotado despacio también dice «Muy despacio»
-  if (RASPA.vMax < VMIN && RASPA.dLento >= 8) { vibrar([4, 40, 4]); aviso("Muy despacio: así no prende. Raspa el cerillo de un jalón rápido sobre la lija.", 3200); return; }
-  aviso(RASPA.vMax >= VMIN ? "Fuera de la lija no prende: pasa la cabeza del cerillo rápido sobre el costado oscuro de la caja." : "Raspa el cerillo: pasa su cabeza rápido sobre la lija, el costado oscuro de la caja.", 3200);
-}
-// ---------------------------------------------------------------- el cerillo con las dos manos (ronda 2; docs/carriles/C.md)
-// La izquierda levanta la caja y la sostiene; la derecha jala un cerillo apagado fuera del cajón (a lo largo de la caja) y
-// lo raspa sobre la lija del costado que se ve: prende solo si el jalón es rápido Y la cabeza pasó por la lija. Prendido,
-// la izquierda baja la caja a la mesa y la suelta. Todo en el sistema de la caja: no importa que suba o baje.
-const CER = { fase: null /* null | "sacando" | "afuera" */, s: 0, k: 0, sobre: 0, cab: null, lado: 1, puesto: false, casa: null, cab0: null, q0: null };
-const SACAR = 0.035, SUBE = 0.05;   // m: lo que se jala para que salga del cajón · lo que la izquierda levanta la caja
-const APARTA = new THREE.Vector3(0.035, SUBE, 0.015);   // 12:40 (Gato): en alto quedaba delante de la base del mechero
-// raspar (12:40, Gato: con un trazo natural no prendía). La lija es una franja en pantalla de al menos 40 px (aunque se vea
-// más delgada) y cuenta cualquier trazo rápido que la cruce, en cualquier dirección. VMIN: verificar con trazos reales de
-// dedo en el cel (?trazos=1 los muestra y guarda en el teléfono); 0.45 px/ms provisional.
-const BANDA = 20, VMIN = 0.45, CASI = 0.6;
-const LIJA = { x: 0.026, y0: 0.001, y1: 0.014, z: 0.0185 };   // la lija en la caja (52 × 36 × 15 mm; mechero.py)
-const qRaspar = new THREE.Quaternion();
-function ladoLija() { const c = partes.mechero_caja_cerillos; c.updateMatrixWorld(true); return Math.sign(c.worldToLocal(camara.position.clone()).z) || 1; }
-function cabezaEnLija(ev) {          // el dedo sobre el plano del costado con lija → la cabeza del cerillo, en la caja
-  const c = partes.mechero_caja_cerillos; c.updateMatrixWorld(true);
-  const n = new THREE.Vector3(0, 0, CER.lado).transformDirection(c.matrixWorld), p0 = c.localToWorld(new THREE.Vector3(0, 0.0075, CER.lado * LIJA.z));
-  rayo(ev); plano.setFromNormalAndCoplanarPoint(n, p0);
-  return rc.ray.intersectPlane(plano, golpe) ? c.worldToLocal(golpe.clone()) : null;
-}
-const enLija = (v) => Math.abs(v.x) <= LIJA.x && v.y >= LIJA.y0 && v.y <= LIJA.y1;
-function empezarCerillo(g, ev) {
-  g.cer = true;
-  if (CER.fase === "afuera") { entrarRaspar(ev); return; }
-  CER.fase = "sacando"; CER.s = 0;
-  const c = partes.mechero_caja_cerillos, a = aPantalla(c.localToWorld(CER.cab0.clone())), b = aPantalla(c.localToWorld(CER.cab0.clone().add(new THREE.Vector3(0.04, 0, 0))));
-  const L = Math.hypot(b.x - a.x, b.y - a.y) || 1; g.dir = { x: (b.x - a.x) / L, y: (b.y - a.y) / L, ppm: L / 0.04 };
-}
-function entrarRaspar(ev) { CER.fase = "afuera"; CER.lado = ladoLija(); CER.sobre = 0; tomarRaspar(ev); }
-function moverCerillo(g, ev) {
-  if (CER.fase === "sacando") {
-    CER.s = Math.min(0.04, Math.max(0, ((ev.clientX - g.x0) * g.dir.x + (ev.clientY - g.y0) * g.dir.y) / g.dir.ppm));
-    // afuera: el jalón que lo sacó no lo raspa (18:25); la mano lo vuelve a tomar y lo pasa por la lija en otro trazo
-    if (CER.s >= SACAR) { vibrar(10); sonarObjeto("mechero/cerillo", 0.25); CER.fase = "afuera"; CER.lado = ladoLija(); CER.cab = null; g.sacado = true; }
-    tocoAlgo(); return;
-  }
-  if (CER.fase === "afuera" && !g.sacado) { for (const e of ev.getCoalescedEvents?.()?.length > 1 ? ev.getCoalescedEvents() : [ev]) { moverRaspar(e); pasoRaspar(e); if (RASPA.hecho) break; } tocoAlgo(); }
-}
-// la lija en pantalla: de punta a punta y su media altura (al menos BANDA px a cada lado de la línea)
-function lijaPantalla() {
-  const l = CER.lado, z = l * (LIJA.z + 0.001), a = aPantalla(enCaja(LIJA.x, 0.0075, z)), b = aPantalla(enCaja(-LIJA.x, 0.0075, z)), c = aPantalla(enCaja(0, LIJA.y1, z)), d = aPantalla(enCaja(0, 0.0075, z));
-  return { a, b, media: Math.max(BANDA, Math.hypot(c.x - d.x, c.y - d.y)) };
-}
-function sobreLija(L, x, y) {        // { t 0…1 a lo largo, d px a la línea }; se vale 10 px más allá de cada punta
-  const dx = L.b.x - L.a.x, dy = L.b.y - L.a.y, n = Math.hypot(dx, dy) || 1, u = ((x - L.a.x) * dx + (y - L.a.y) * dy) / n;
-  const t = Math.max(-10, Math.min(n + 10, u)) / n;
-  return { t: Math.max(0, Math.min(1, t)), d: Math.hypot(x - L.a.x - dx * t, y - L.a.y - dy * t), dentro: u >= -10 && u <= n + 10 };
-}
-function moverRaspar(ev) {           // la cabeza va donde la lleva la mano (el dedo más lo que había del dedo a la cabeza)
-  const x = ev.clientX + RASPA.off.x, y = ev.clientY + RASPA.off.y, L = lijaPantalla(), q = sobreLija(L, x, y);
-  if (q.dentro && q.d <= L.media) CER.cab = new THREE.Vector3(LIJA.x * (1 - 2 * q.t), 0.0075, CER.lado * (LIJA.z + 0.001));   // la cabeza roza la lija
-  else { const v = cabezaEnLija({ clientX: x, clientY: y }); if (v) { v.z = CER.lado * (LIJA.z + 0.004); CER.cab = v; } }
-}
-// chispa sin prender: unos puntos naranjas que saltan de la cabeza y se apagan (0.3 s)
-const CHISPA = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(30), 3)),
-  new THREE.PointsMaterial({ color: "#ffb347", size: 4, sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-CHISPA.visible = false; CHISPA.frustumCulled = false; let tChispa = 0, chispas = 0;
-// prende = true (17 dic, física visible): al prender también saltan chispas (el fósforo de la lija con el clorato de la
-// cabeza: U. de Bristol); esas no cuentan como «casi»
-let chispasPrende = 0;
-function chispa(prende = false) {
-  const p = MQ.cabezaMundo(), a = CHISPA.geometry.attributes.position;
-  for (let i = 0; i < 10; i++) a.setXYZ(i, p.x + (Math.random() - 0.5) * 0.012, p.y + Math.random() * 0.01, p.z + (Math.random() - 0.5) * 0.012);
-  a.needsUpdate = true; if (!CHISPA.parent) escena.add(CHISPA); CHISPA.visible = true; tChispa = 0.3; vibrar(6);
-  if (prende) chispasPrende++; else { chispas++; sonarObjeto("mechero/cerillo", 0.12); }
-}
-// trazos reales para calibrar VMIN (?trazos=1): se guardan en el teléfono y se ven en una tira
-const TRAZOS = /[?&]trazos=1\b/.test(location.search);
-function anotarTrazo(prendio) {
-  if (!TRAZOS) return;
-  let l = []; try { l = JSON.parse(localStorage.getItem("cv-trazos") || "[]"); } catch { /* vacío */ }
-  l.unshift({ v: +RASPA.vLija.toFixed(2), lija: Math.round(CER.sobre), prendio }); l = l.slice(0, 20);
-  try { localStorage.setItem("cv-trazos", JSON.stringify(l)); } catch { /* sin almacenamiento */ }
-  let el = document.getElementById("trazos"); if (!el) { el = document.createElement("pre"); el.id = "trazos"; Object.assign(el.style, { position: "fixed", left: "8px", top: "8px", zIndex: 50, margin: 0, padding: "6px 8px", font: "11px/1.3 monospace", background: "rgba(255,255,255,.9)", borderRadius: "8px", pointerEvents: "none" }); document.body.appendChild(el); }
-  el.textContent = "px/ms en la lija  px  prendió\n" + l.map((t) => `${t.v.toFixed(2).padStart(5)}  ${String(t.lija).padStart(4)}  ${t.prendio ? "sí" : "no"}`).join("\n");
-}
-// con el cerillo afuera, raspar empieza tomándolo: el dedo sobre el cerillo (cabeza a cola, 36 px de holgura para el dedo).
-// 18:25: antes bastaba tocar cerca de la lija, y un toque ahí ya contaba como raspar.
-function tomaElCerillo(ev) {
-  if (CER.fase !== "afuera" || E.cerillo !== "guardado") return false;
-  const c = partes.mechero_cerillo, a = aPantalla(MQ.cabezaMundo()), b = aPantalla(c.localToWorld(new THREE.Vector3(-0.0225, 0, 0)));
-  const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((ev.clientX - a.x) * dx + (ev.clientY - a.y) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(ev.clientX - a.x - dx * t, ev.clientY - a.y - dy * t) < 36;
-}
-function soltarCerillo(g, ev) {
-  if (CER.fase === "sacando") {
-    if (Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) < 6) aviso("Saca un cerillo: jálalo con el dedo hacia afuera de la caja.", 3000);
-    CER.fase = null; CER.s = 0;               // a medio camino regresa al cajón
-  } else if (CER.fase === "afuera") {
-    if (!g.sacado) { soltarRaspar(); anotarTrazo(E.cerillo !== "guardado"); }   // se queda en la mano, listo para otro jalón
-    if (vistaNormal !== "raspar" && !REC.activo && E.cerillo === "guardado") irA("raspar");   // ya afuera: de cerca, para ver la lija
-  }
-}
-// cada cuadro: la caja sube/baja con la izquierda y el cerillo apagado va donde lo tiene la derecha
-function pasoCerillo(dt) {
-  if (!CER.casa) return false;
-  const caja = partes.mechero_caja_cerillos, guardado = E.cerillo === "guardado" && !MQ.cayendo();
-  const quiere = guardado && !E.encendido && (CER.fase || ((guiaActual?.id === "sacar" || guiaActual?.id === "cerillo") && !REC.activo)) ? 1 : 0;
-  document.body.classList.toggle("raspando", CER.fase === "afuera");   // raspando, el aviso entero deja pasar el trazo (su × caía sobre la lija)
-  const k0 = CER.k; CER.k += (quiere - CER.k) * Math.min(1, dt * 7); if (Math.abs(CER.k - quiere) < 0.004) CER.k = quiere;
-  if (CER.k !== k0) caja.position.copy(CER.casa).addScaledVector(APARTA, suave(CER.k));   // sube y se aparta del mechero (nunca delante de la base)
-  if (!guardado) { CER.puesto = false; return CER.k !== k0; }
-  if (CER.k > 0 || CER.fase) {
-    caja.updateMatrixWorld(true); const qc = caja.getWorldQuaternion(new THREE.Quaternion());
-    if (CER.fase === "afuera") {
-      const cab = CER.cab || new THREE.Vector3(LIJA.x * 0.7, 0.0075, CER.lado * (LIJA.z + 0.001));
-      qRaspar.setFromUnitVectors(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-0.4, -0.3, -CER.lado).normalize());   // la cabeza contra la lija; la cola hacia el dedo
-      MQ.ponerCerillo(caja.localToWorld(cab.clone()), qc.multiply(qRaspar));
-    } else MQ.ponerCerillo(caja.localToWorld(CER.cab0.clone().add(vM.set(CER.s, CER.s * 0.25, 0))), qc.multiply(CER.q0));
-    const nuevo = CER.k !== k0 || !CER.puesto || !!gesto?.cer; CER.puesto = true; return nuevo;
-  }
-  if (CER.puesto) { MQ.guardarCerillo(); CER.puesto = false; return true; }   // la caja ya está en la mesa: el cerillo, en su lugar
-  return CER.k !== k0;
-}
 // la llave y el collarín se giran (kit/gestos.js, como en la separación): el dedo da vuelta alrededor de su eje; los topes se
 // sienten. La llave se mide en el plano de la mesa (vale desde cualquier vista); el collarín, alrededor del tubo en pantalla.
 const plano = new THREE.Plane(), golpe = new THREE.Vector3();
@@ -1017,7 +855,7 @@ function conectarToques() {
     if (gesto) return;
     tocoAlgo(); MANO.cortarDemo(); MANO_IZQ.cortarDemo(); MANO.dedo(ev.clientX, ev.clientY);
     // con el cerillo afuera, el dedo sobre la caja o la lija (sin tomar el cerillo) no raspa: solo gira la vista
-    const h = E.conocer ? null : tomaElCerillo(ev) ? { control: "cerillo" } : CER.fase === "afuera" && E.cerillo === "guardado" ? null : bajoElDedo(ev);
+    const h = E.conocer ? null : CERILLO.toma(ev) ? { control: "cerillo" } : CER.fase === "afuera" && E.cerillo === "guardado" ? null : bajoElDedo(ev);
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId }; return; }
     // 16 dic (técnica segura): el alambre no se toma encima de la flama; se baja desde la nuez de su pinza, a un lado
     if (h.control === "sonda" && alambreSobreFlama(ev)) {
@@ -1035,7 +873,7 @@ function conectarToques() {
     gesto = { ...h, x0: ev.clientX, y0: ev.clientY, ux: ev.clientX, uy: ev.clientY, id: ev.pointerId, movio: false, mm0: E.sonda_mm, ppm: h.control === "sonda" ? pxPorMm() : 1 };
     if (GIROS[h.control]) { gesto.giro = h.control; GIROS[h.control].tomar(ev); }
     if (h.control === "cerillo" && E.cerillo !== "guardado") gesto.mech = MQ.empezar(h.control, ev);
-    if (h.control === "cerillo" && E.cerillo === "guardado" && !E.encendido && !MQ.cayendo()) empezarCerillo(gesto, ev);
+    if (h.control === "cerillo" && E.cerillo === "guardado" && !E.encendido && !MQ.cayendo()) CERILLO.empezar(gesto, ev);
     if (h.control === "manguera" && !empezarManguera(gesto, ev)) { gesto = null; return; }
     controles.enabled = false;
     try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ }
@@ -1044,7 +882,7 @@ function conectarToques() {
   el.addEventListener("pointermove", (ev) => {
     if (!gesto || gesto.conocer || ev.pointerId !== gesto.id) return;
     MANO.dedo(ev.clientX, ev.clientY); gesto.ux = ev.clientX; gesto.uy = ev.clientY;
-    if (gesto.cer) { moverCerillo(gesto, ev); return; }
+    if (gesto.cer) { CERILLO.mover(gesto, ev); return; }
     if (gesto.pr) { PR.mover(ev); tocoAlgo(); return; }
     if (!gesto.movio && Math.hypot(ev.clientX - gesto.x0, ev.clientY - gesto.y0) > 6) gesto.movio = true;
     if (!gesto.movio) return;
@@ -1060,7 +898,7 @@ function conectarToques() {
     if (g.aviso) return;                                  // ya se dijo cómo (o el peligro)
     if (g.mech) MQ.soltar();
     if (g.giro) { GIROS[g.giro].soltar(); if (g.giro === "gas") MQ.asentarLlave(); }
-    if (g.cer) { soltarCerillo(g, ev); tocoAlgo(); return; }
+    if (g.cer) { CERILLO.soltar(g, ev); tocoAlgo(); return; }
     if (g.control === "manguera") { DOBLA.meta = 0; soltarManguera(g, ev); tocoAlgo(); return; }
     if (g.movio || Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) return;
     if (g.conocer) { const p = parteEn(ev); if (p && E.conocer) ficha(p); return; }
@@ -1069,7 +907,7 @@ function conectarToques() {
     tocoAlgo();
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { DOBLA.meta = 0; MANO.dedo(null); if (gesto && ev.pointerId === gesto.id) { if (gesto.pr) PR.cancelar(); if (gesto.jala) partes.mechero_manguera.position.copy(gesto.p0); if (gesto.mech) MQ.soltar(); if (gesto.giro) GIROS[gesto.giro].soltar(); if (gesto.cer) { RASPA.activo = false; if (CER.fase === "sacando") { CER.fase = null; CER.s = 0; } } gesto = null; controles.enabled = true; cambio(); } });
+  el.addEventListener("pointercancel", (ev) => { DOBLA.meta = 0; MANO.dedo(null); if (gesto && ev.pointerId === gesto.id) { if (gesto.pr) PR.cancelar(); if (gesto.jala) partes.mechero_manguera.position.copy(gesto.p0); if (gesto.mech) MQ.soltar(); if (gesto.giro) GIROS[gesto.giro].soltar(); if (gesto.cer) CERILLO.cancelar(); gesto = null; controles.enabled = true; cambio(); } });
 }
 
 // ---------------------------------------------------------------- la mano holograma (manos/manos.js)
@@ -1085,23 +923,9 @@ function dedoEn(x, y, por) { rayo({ clientX: x, clientY: y }); plano.setFromNorm
 let demoVisto = "", flamaAntes = "apagada";
 const DEMOS_HECHOS = [];     // (pruebas) los pasos en los que la mano ya hizo su demostración
 const centro = (n) => partes[n].getWorldPosition(new THREE.Vector3());
-const enCaja = (x, y, z) => partes.mechero_caja_cerillos.localToWorld(new THREE.Vector3(x, y, z));
-// 18 dic, una postura por objeto (Gato: «la mano toma cada cosa como en la vida real»). El cerillo va atravesado entre
-// las yemas del pulgar, el índice y el medio, tomado por la cola; la muñeca queda del lado de afuera de la flama
-const MUNECA = new THREE.Vector3(0.3, -0.12, 0.95).normalize(), ARRIBA = new THREE.Vector3(0, 1, 0);
-function qCerillo() {
-  // la muñeca llega siempre del lado del alumno y de abajo (MUNECA, fija): con la dirección radial a la boca, al pasar junto
-  // al tubo la mano brincaba de un lado al otro, y con el cerillo apuntando a la boca salía por la izquierda (18 dic)
-  const m = MQ.cabezaMundo().sub(partes.mechero_cerillo.localToWorld(new THREE.Vector3(-0.0225, 0, 0))).normalize();
-  const e = m.clone().cross(MUNECA); if (e.lengthSq() < 0.01) e.copy(m).cross(ARRIBA);   // las yemas aprietan de lado: ni a lo largo del palito ni de la muñeca
-  return MANO.orientarEje(camara, e.normalize(), MUNECA, ARRIBA, m);
-}
 // las pinzas de crisol (dedos en los aros) y la pinza de madera (el puño en el mango): practicas.js dice cómo está la pieza
 const qPostura = (m) => { const o = PR.postura(m.post); return MANO.orientarEje(camara, o.eje, o.desde, o.dorso); };
-const DEMOS_PASO = {
-  sacar: () => ({ pose: "cerillo", ms: 1600, cuadro: (k) => { const p = enCaja(CER.cab0.x - 0.0325 + 0.04 * suave(k), CER.cab0.y + 0.01 * suave(k), CER.cab0.z); MANO.colocar(p, qCerillo(p)); } }),
-  cerillo: () => { const l = ladoLija(); return { pose: "cerillo", ms: 1400, cuadro: (k) => { const p = enCaja(0.035 - 0.04 * suave(Math.min(1, k * 1.6)), 0.019, l * 0.057); MANO.colocar(p, qCerillo(p)); } }; },   // la cola, con la cabeza sobre la lija
-};
+const DEMOS_PASO = { sacar: CERILLO.demos.sacar, cerillo: CERILLO.demos.raspar };
 const DEMOS = {
   // el cerillo llega a la boca desde un costado (la mano queda afuera de la columna de la flama, la muñeca abajo y afuera)
   cerillo: () => { const a = partes.mechero_caja_cerillos.localToWorld(new THREE.Vector3(0, 0.02, 0)), b = MQ.puntoBoca().clone(), lado = desdeAfuera(a).setY(0).normalize();
@@ -1146,11 +970,8 @@ function seguirMano() {
   const g = gesto;
   let pose = null, punto = null, giro = 0, int = 0.5, desde = null, m = null;
   if (MQ.cayendo()) pose = null;                                    // se le cayó: la mano ya lo soltó
-  else if (g?.cer || CER.fase || E.cerillo !== "guardado") {
-    pose = "cerillo"; punto = partes.mechero_cerillo.localToWorld(vM.set(-0.015, 0, 0)); desde = desdeAfuera(punto);   // por la cola
-    int = E.cerillo !== "guardado" ? 1 - Math.min(1, MQ.cabezaMundo().distanceTo(MQ.puntoBoca()) / 0.15)
-      : CER.fase === "afuera" ? Math.min(1, RASPA.vMax / 0.55) * (CER.sobre > 0 ? 1 : 0.5) : 0.3 + 0.7 * CER.s / SACAR;
-  } else if (g?.control === "manguera" && !g.jala && g.kAhora != null) {
+  else if ((m = CERILLO.mano())) { pose = "cerillo"; punto = m.punto.clone(); int = m.int; m = null; }   // por la cola (cerillo.js)
+  else if (g?.control === "manguera" && !g.jala && g.kAhora != null) {
     pose = "recorrer"; punto = enEje(g.eje3, g.kAhora).add(vArriba);
     int = E.manguera_agrietada && !grieta.visible ? 1 - Math.min(1, Math.abs(g.kAhora - g.kg) * 4) : 0.5;
   } else if (g?.control === "sonda") {
@@ -1174,10 +995,7 @@ const tPeligroVivo = () => MANO.estado().peligro;
 function seguirIzquierda() {
   const iz = PR?.id && !MANO.enDemo() ? PR.manoIzq() : null;
   if (iz) { MANO_IZQ.mostrar(iz.pose); MANO_IZQ.intensidad(0.4); MANO_IZQ.colocar(iz.punto, MANO_IZQ.orientarDesde(camara, iz.desde)); return; }
-  if (CER.k > 0.05 && !MANO.enDemo()) {
-    MANO_IZQ.mostrar("apretar"); MANO_IZQ.intensidad(0.4);
-    MANO_IZQ.colocar(enCaja(-0.021, 0.0075, 0), MANO_IZQ.orientar(camara, -1.2));   // la toma por el extremo izquierdo
-  } else if (MANO_IZQ.visible && CER.k <= 0.05) MANO_IZQ.soltar();                   // la caja ya está en la mesa: la suelta
+  CERILLO.izquierda(MANO_IZQ);
 }
 
 // ---------------------------------------------------------------- UI y ciclo
@@ -1215,7 +1033,7 @@ function cuadro(t) {
     if (E.quemadura && !E.toco_caliente) E.toco_caliente = true;
     if (sesion) anotarEncendido();
   }
-  if (MQ && pasoCerillo(dt)) sucio = true;
+  if (MQ && CERILLO.paso(dt)) sucio = true;
   if (MQ && fisicaVisible(dt)) sucio = true;
   if (PR?.id) {   // prácticas 2 y 3: la cápsula y el tubo (enfriar corre 12× en su paso, como el mechero)
     const rapido = guiaActual?.id === "c_enfriar" ? ENFRIAR_RAPIDO : 1;
@@ -1223,7 +1041,7 @@ function cuadro(t) {
     Object.assign(E, PR.Q);
   }
   if (MQ) { const q = E.quemadura; if (q && !quemAntes) peligro(null, MQ.puntoBoca().clone().add(new THREE.Vector3(0.012, -0.04, 0.012))); quemAntes = q; }   // tocó el tubo caliente: la mano roja
-  if (tChispa > 0) { tChispa -= dt; CHISPA.material.opacity = Math.max(0, tChispa / 0.3); CHISPA.position.y += dt * 0.02; if (tChispa <= 0) { CHISPA.visible = false; CHISPA.position.y = 0; } sucio = true; }
+  if (CERILLO.pasoChispa(dt)) sucio = true;
   if (MQ) { seguirMano(); seguirIzquierda(); decidirPeligro(); }
   if (MANO.paso(dt)) sucio = true;
   if (MANO_IZQ.paso(dt)) sucio = true;
@@ -1412,9 +1230,7 @@ window.__mechero = {
     camara.updateMatrixWorld();
     const en = (n, v = [0, 0, 0]) => partes[n].localToWorld(new THREE.Vector3(...v));
     // ronda 2: la cabeza del cerillo y hacia dónde sale del cajón; la lija que se ve, de punta a punta
-    if (que === "sacar") { const c = partes.mechero_caja_cerillos, a = aPantalla(c.localToWorld(CER.cab0.clone())), b = aPantalla(c.localToWorld(CER.cab0.clone().add(new THREE.Vector3(SACAR + 0.004, 0, 0)))); return { x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y }; }
-    if (que === "lija") { const l = ladoLija(), z = l * (LIJA.z + 0.001); return { de: aPantalla(enCaja(LIJA.x * 0.85, 0.0075, z)), a: aPantalla(enCaja(-LIJA.x * 0.85, 0.0075, z)), fuera: aPantalla(enCaja(LIJA.x * 0.85, 0.035, z)), fueraA: aPantalla(enCaja(-LIJA.x * 0.85, 0.035, z)) }; }
-    if (que === "cabeza") return aPantalla(MQ.cabezaMundo());
+    { const pc = CERILLO.pantalla(que); if (pc) return pc; }
     if (que === "caja") return this.puntoQue(aPantalla(en("mechero_caja_cerillos", [0, 0.008, 0])), (h) => h.control === "cerillo");
     if (que === "cerillo") return this.puntoQue(aPantalla(MQ.cabezaMundo()), (h) => h.control === "cerillo");
     if (que === "palanca") return this.puntoQue(aPantalla(en("mechero_llave_palanca", [0.02, 0.004, 0])), (h) => h.control === "gas");
@@ -1490,7 +1306,7 @@ window.__mechero = {
     let mx = 0; a.forEach((v, i) => v.forEach((c, j) => { mx = Math.max(mx, Math.abs(c - b[i][j])); })); cambio(); return { mx, n: pts.length, temblando: TEMBLOR.hay() };
   },
   fisica: () => ({ temblor: TEMBLOR.activo, flama: TEMBLOR.fuente("flama").fuerza, alambre: TEMBLOR.fuente("alambre").fuerza, brilloAlambre: brilloAlambre.visible ? +brilloAlambre.material.opacity.toFixed(3) : 0,
-    colorAlambre: "#" + brilloAlambre.material.color.getHexString(), humo: HUMO.vivas, humoOscuro: HUMO_OSCURO.vivas, vapor: VAPOR.vivas, carbon: carbon?.visible ? +carbon.scale.x.toFixed(4) : 0, chispasPrende,
+    colorAlambre: "#" + brilloAlambre.material.color.getHexString(), humo: HUMO.vivas, humoOscuro: HUMO_OSCURO.vivas, vapor: VAPOR.vivas, carbon: carbon?.visible ? +carbon.scale.x.toFixed(4) : 0, chispasPrende: CERILLO.cuenta().chispasPrende,
     cerillo: MQ.cerilloEstado().quemado, pr: PR?.fisica?.() || null }),
   sondaA: (mm) => { moverSonda(mm); cambio(); },
   humoMax: () => [HUMO.max, VAPOR.max],
@@ -1510,7 +1326,7 @@ window.__mechero = {
   enCalor: (p) => enCalor(new THREE.Vector3(...p)), calorMano: () => Math.round(calorMano), cuadrosRojos: () => cuadrosRojos, aireEn: (p) => Math.round(aireEn(new THREE.Vector3(...p))), agarreMundo: () => MANO.puntoAgarre()?.toArray(), boca: () => MQ.puntoBoca().toArray(),
   pxPorMm, bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }), vista: () => vistaNormal,
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo, mq: () => MQ,
-  cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, gesto: () => gesto && { ...gesto, mech: !!gesto.mech }, mano: () => MANO.estado(), manoIzq: () => MANO_IZQ.estado(), chispas: () => chispas, cerilloFuera: () => +MQ.cabezaMundo().distanceTo(partes.mechero_caja_cerillos.getWorldPosition(new THREE.Vector3())).toFixed(4), cajaYBase: () => { const c = new THREE.Box3().setFromObject(partes.mechero_caja_cerillos), b = new THREE.Box3().setFromObject(partes.mechero_base), cc = c.getCenter(new THREE.Vector3()), bc = b.getCenter(new THREE.Vector3()); return { sep: +(Math.hypot(cc.x - bc.x, cc.z - bc.z) - (b.max.x - b.min.x) / 2 - Math.hypot(c.max.x - c.min.x, c.max.z - c.min.z) / 2).toFixed(4), y: +c.min.y.toFixed(4), toca: c.intersectsBox(b) }; }, cer: () => ({ fase: CER.fase, s: +CER.s.toFixed(4), k: +CER.k.toFixed(3), sobre: Math.round(CER.sobre) }),
+  cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, gesto: () => gesto && { ...gesto, mech: !!gesto.mech }, mano: () => MANO.estado(), manoIzq: () => MANO_IZQ.estado(), chispas: () => CERILLO.cuenta().chispas, cerilloFuera: () => +MQ.cabezaMundo().distanceTo(partes.mechero_caja_cerillos.getWorldPosition(new THREE.Vector3())).toFixed(4), cajaYBase: () => { const c = new THREE.Box3().setFromObject(partes.mechero_caja_cerillos), b = new THREE.Box3().setFromObject(partes.mechero_base), cc = c.getCenter(new THREE.Vector3()), bc = b.getCenter(new THREE.Vector3()); return { sep: +(Math.hypot(cc.x - bc.x, cc.z - bc.z) - (b.max.x - b.min.x) / 2 - Math.hypot(c.max.x - c.min.x, c.max.z - c.min.z) / 2).toFixed(4), y: +c.min.y.toFixed(4), toca: c.intersectsBox(b) }; }, cer: () => ({ fase: CER.fase, s: +CER.s.toFixed(4), k: +CER.k.toFixed(3), sobre: Math.round(CER.sobre) }),
   agarrePantalla: (izq) => { const p = (izq ? MANO_IZQ : MANO).puntoAgarre(); return p && aPantalla(p); }, estiloManos: (e) => { MANO.ponerEstilo(e); MANO_IZQ.ponerEstilo(e); cambio(); return MANO.estilo; },
   mechero: () => ({ alto: MQ.puntoBoca().y - new THREE.Box3().setFromObject(partes.mechero_base).min.y }),   /* de la mesa a la boca del tubo */
   demoMano: (c) => MANO.demo(DEMOS[c]()), doblez: () => ({ fuerza: DOBLA.fuerza, grietaY: grieta.getWorldPosition(new THREE.Vector3()).y }), raspa: () => ({ hecho: RASPA.hecho, vMax: RASPA.vMax, vLija: RASPA.vLija, dLija: RASPA.dLija, activo: RASPA.activo }), cortadas: () => CAM.cortadas({ evitar: EVITAR }),

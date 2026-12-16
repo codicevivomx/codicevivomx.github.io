@@ -130,7 +130,7 @@ if (va("cuchara")) {
     // de golpe: se vacía toda
     pos = await D.llevar("cuchara", "frasco_sal"); const g0 = await E("papel_g");
     if (pos) { await D.golpe("cuchara", pos, 100); await w(300); }
-    anota("cuchara · inclinarla de golpe la vacía toda de una vez (4 g)", Math.abs((await E("papel_g")) - g0 - 4) < 0.05 && (await E("cuchara_g")) === 0, { antes: +g0.toFixed(2), despues: +(await E("papel_g")).toFixed(2) });
+    anota("cuchara · inclinarla de golpe la vacía toda de una vez (4 g: 3.4 al papel, el 15 % se tira)", Math.abs((await E("papel_g")) - g0 - 3.4) < 0.05 && (await E("cuchara_g")) === 0, { antes: +g0.toFixed(2), despues: +(await E("papel_g")).toFixed(2) });
     await D.sube(600);
     // con cuidado hasta 10 g: la última cucharada apenas inclinada, y enderezar cuando el fiel sube a la raya
     for (let k = 0; k < 6 && (await E("papel_g")) < 9.9; k++) {
@@ -248,7 +248,7 @@ if (va("cerillo")) {
   await reinicia({ tela: "tripie", capsula: "tripie" }); await vista("mechero");
   await grabar("gesto-6-raspar-cerillo", async () => {
     { const p = await PC("cerillo"); await D.baja(0, p.x, p.y); await w(60); await D.sube(); }
-    anota("cerillo · un toque ya no lo prende: pide rasparlo", (await E("cerillo")) === "guardado" && /Raspa/.test(await aviso()), { aviso: await aviso() });
+    anota("cerillo · un toque ya no lo prende: pide sacarlo de la caja", (await E("cerillo")) === "guardado" && /Saca/.test(await aviso()), { aviso: await aviso() });
     await D.raspar("cerillo", { px: 70, ms: 1100, pasos: 22 });
     anota("cerillo · raspar lento no funciona (y avisa)", (await E("cerillo")) === "guardado" && /despacio/.test(await aviso()), { aviso: await aviso(), r: await S("raspar()") });
     await w(600);
