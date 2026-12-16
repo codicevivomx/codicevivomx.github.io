@@ -23,7 +23,11 @@
 //       objetos: por defecto mallas(); dir: desde dónde se mira (por defecto, desde donde está la cámara);
 //       evitar: selectores de más que no deben tapar (p. ej. ["#alternativos"]). La página la usa en su «Ver todo»:
 //         volver: () => viajar(CAM.verTodo({ dir: [1, 0.9, 1] }))
-//     cortadas({ objetos, evitar }) → nombres de las piezas cortadas por la orilla o tapadas por un panel (pruebas) }
+//     cortadas({ objetos, evitar }) → nombres de las piezas cortadas por la orilla o tapadas por un panel (pruebas),
+//     conMano(M): la pieza usa kit/maitl.js. Los dedos que la mano atiende (hay algo en ella, o cayeron sobre uno de sus
+//       objetos) no pasan por el agarre de cosas chicas ni por la selección con doble toque de aquí: son de la mano }
+// orbitar(camara, controles, dAz, dPolar, escala): girar y acercar alrededor del punto que se mira, con los topes de los
+//   controles. Lo usa la mano para mover la cámara con dos dedos mientras sostiene algo (los dedos no pasan por OrbitControls).
 import * as THREE from "three";
 import { contorno, materialRealce } from "./npr.js";
 
@@ -84,7 +88,7 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
 
   const rc = new THREE.Raycaster(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
   const C = { rescates: 0, dobles: 0, encuadres: 0, agarres: 0, selecciones: 0 };
-  let enGesto = false, tRev = 0, malas = 0, tCaja = -1e9, viaje = null;
+  let enGesto = false, tRev = 0, malas = 0, tCaja = -1e9, viaje = null, mano = null;
   controles.zoomToCursor = true;
   // paneo: clic derecho o Shift con el mouse; con el dedo no (el segundo dedo solo acerca). Fase de captura: corre antes
   // que el pointerdown de OrbitControls en el mismo lienzo.
@@ -168,6 +172,7 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     const mouse = ev.pointerType === "mouse";
     if (ultimo && t - ultimo.t < 380 && Math.hypot(ev.clientX - ultimo.x, ev.clientY - ultimo.y) < 36) {
       ultimo = null;
+      if (mano?.ocupada()) return;                                       // con algo en la mano, el doble toque es suyo (soltar)
       // se decide al terminar el evento: la página suelta su propio gesto en este mismo pointerup
       if (!mouse && sel) { soltarSel(); return; }                        // otro doble toque suelta lo seleccionado
       if (!mouse && agarra(ev.clientX, ev.clientY)) { seleccionar(ev.clientX, ev.clientY); return; }
@@ -227,6 +232,7 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     if (!deDedo(ev)) return;
     abajoT.add(ev.pointerId);
     if (ev.target !== lienzo) return;
+    if (mano?.atiende(ev)) return;                      // kit/maitl.js: ese dedo es de la mano
     if (abajoT.size > 1) {                              // segundo dedo: es de la cámara (dedos.js)
       // si el primero aún no arrastraba es un pellizco (bajan casi juntos): la pieza lo suelta y la cámara lo recibe donde está
       if (G && !G.espera && !G.movio) enviar("pointercancel", G.ev0, G.ev0.clientX + G.dx, G.ev0.clientY + G.dy);
@@ -378,7 +384,19 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
 
   limites();
   return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b }), medirMarco, verTodo, cortadas,
-    mallas, objetoDe, objetoEn, pantallaDe, ir, viajando: () => !!viaje, seleccion: () => sel?.o.name ?? null, soltarSeleccion: soltarSel });
+    mallas, objetoDe, objetoEn, pantallaDe, ir, viajando: () => !!viaje, seleccion: () => sel?.o.name ?? null, soltarSeleccion: soltarSel,
+    conMano: (m) => { mano = m; } });
+}
+
+const esfera = new THREE.Spherical(), brazo = new THREE.Vector3();
+export function orbitar(camara, controles, dAz = 0, dPolar = 0, escala = 1) {
+  if (![dAz, dPolar, escala].every(Number.isFinite) || escala <= 0) return;
+  esfera.setFromVector3(brazo.copy(camara.position).sub(controles.target));
+  esfera.theta += dAz;
+  esfera.phi = Math.min(Math.min(controles.maxPolarAngle ?? Math.PI, Math.PI - 0.01), Math.max(Math.max(controles.minPolarAngle ?? 0, 0.01), esfera.phi + dPolar));
+  esfera.radius = Math.min(controles.maxDistance ?? Infinity, Math.max(controles.minDistance ?? 0, esfera.radius * escala));
+  camara.position.copy(controles.target).add(brazo.setFromSpherical(esfera));
+  camara.lookAt(controles.target);
 }
 
 // la inercia del dedo (OrbitControls con amortiguación) sigue empujando la cámara después de un viaje o de «Ver todo»:
