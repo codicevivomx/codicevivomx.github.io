@@ -351,8 +351,13 @@ const banda_oriente = recorta(recorta(teno, -1, 0, -700), 0, -1, 1100);
 const tlaRec = rectPol(P("lugar_tlatelolco_zona"), 400, 400, ORI);
 const plaza = E.find((e) => e.id === "tlatelolco_plaza"), plazaPol = rectPol(plaza.posicion, plaza.medidas.largo_ex, plaza.medidas.ancho_ny, ORI);
 const fCasas = [f("VG1990", "p. 48 (cita a Calnek 1974): áreas residenciales «con superficies que iban desde los 100 a los 500 metros cuadrados; cada área estaba ocupada por una o varias casitas en su interior que raras veces daban a la calle ya que por lo general, tenían la fachada hacia el patio»; construcciones «formadas de una sola pieza»"), f("SM1999", "p. 147-148: «Most of the commoner houses in Tenochtitlan were small structures arranged in walled compounds»"), f("HC1520", "p. 143: calles «la mitad de tierra, y por la otra mitad es agua, por la cual andan en sus canoas»"), f("CF1997", "p. 11: canales de 0.40 a 2.20 m, promedio 1.10 m; 15 E-O y 9 S-N"), f("INAH_243", "cuartos de una casa junto a un canal, de 1.8 a 2.5 m de largo"), f("VG1990", "p. 22 del PDF: «si en verdad los techos planos predominaban en el centro de la ciudad, la construcción debe haber sido de relativa buena calidad»; las «casas de azotea» eran construcciones sólidas; «en las zonas lejanas al centro lo usual serían los jacales», con techos de paja"), fPuente, f("GL1978", "p. 19 (Conquistador Anónimo): salen «por la parte de agua en sus barquillas y canoas, que son de un madero cóncavo, si bien hay algunas tan grandes que cómodamente caben dentro cinco personas»")];
-const patronCasa = { lote: [17, 17], manzana: [4, 2], entre_manzanas_u: { calle: 3, canal: 1.1 }, entre_manzanas_v: { calle: 3, canal: 1.1 }, contenido: "casa", casa: { crujia: 2.5, alto: 3, patio: true, retiro: 0.5, crujias: [2, 3, 4], barda: { alto: 1.8, ancho: 0.3 } }, puentes: { grueso: 0.3 }, canoas_cada: 30, personas_cada: 10, orientacion_grados: ORI, z: SOBRE_LAGO, partes_sin_fuente: ["calles", "puentes", "canoas", "personas"] };
-const sinCasa = ["lado del solar (17 × 17 m = 289 m², dentro de los 100-500 m² de la fuente)", "manzanas de 4 × 2 solares", "ancho de la calle (3 m): la fuente dice mitad tierra y mitad agua, sin medida (calles en gris)", "crujía (2.5 m, de los cuartos de 1.8-2.5 m) y alto (3 m, un nivel)", "orientación de la retícula (la del Templo Mayor)", "techos planos (azoteas) en todas las casas: la fuente pone jacales con techo de paja lejos del centro (no se modelan)", "cada solar con 2, 3 o 4 crujías al azar y barda de 1.8 m (la fuente dice «walled compounds», sin medida)", "puentes de vigas donde la calle cruza el canal: del ancho de la calle (en gris)", "una canoa cada 30 tramos de canal y una persona cada 10 tramos de calle (en gris)"];
+// Canales hundidos: el canal corta la isla y su agua queda al nivel del lago (z_agua), 1 m abajo de la calle.
+// Jacales: lejos del centro, casas de una pieza con techo de paja a dos aguas en lugar de azotea (VG1990). De «desde» a
+// «todos_desde» metros del Templo Mayor crece la parte de solares con jacales (sorteo con semilla fija).
+const HUNDIDO = { z_agua: 0.03 };
+const JACALES = { centro: [0, 0], desde: 500, todos_desde: 1300, por_solar: [1, 2, 3], frente: 5, fondo: 3.5, muro: 2, cumbrera: 3.8, alero: 0.35 };
+const patronCasa = { lote: [17, 17], manzana: [4, 2], entre_manzanas_u: { calle: 3, canal: 1.1 }, entre_manzanas_v: { calle: 3, canal: 1.1 }, canal_hundido: HUNDIDO, contenido: "casa", casa: { crujia: 2.5, alto: 3, patio: true, retiro: 0.5, crujias: [2, 3, 4], barda: { alto: 1.8, ancho: 0.3 }, jacales: JACALES }, puentes: { grueso: 0.3 }, canoas_cada: 30, personas_cada: 10, orientacion_grados: ORI, z: SOBRE_LAGO, partes_sin_fuente: ["calles", "puentes", "canoas", "personas", "jacales"] };
+const sinCasa = ["lado del solar (17 × 17 m = 289 m², dentro de los 100-500 m² de la fuente)", "manzanas de 4 × 2 solares", "ancho de la calle (3 m): la fuente dice mitad tierra y mitad agua, sin medida (calles en gris)", "crujía (2.5 m, de los cuartos de 1.8-2.5 m) y alto (3 m, un nivel)", "orientación de la retícula (la del Templo Mayor)", "jacales (en gris): la fuente pone techos planos en el centro y jacales con techo de paja lejos de él, sin decir a qué distancia ni cómo eran; aquí, de 500 a 1 300 m del Templo Mayor crece la parte de solares con jacales (1 a 3 por solar, de 5 × 3.5 m, muro de 2 m y techo a dos aguas hasta 3.8 m)", "hondo de los canales: la fuente da su ancho, no su hondo; el agua va al nivel del lago, 1 m abajo de la calle", "cada solar con 2, 3 o 4 crujías al azar y barda de 1.8 m (la fuente dice «walled compounds», sin medida)", "puentes de vigas donde la calle cruza el canal: del ancho de la calle (en gris)", "una canoa cada 30 tramos de canal y una persona cada 10 tramos de calle (en gris)"];
 const excluyeTeno = { poligonos: [recintoMas, nobles, palMoc, palAxa, banda_sur, banda_oriente, ate], lineas: calzadas };
 el({ id: "barrio_casas_tenochtitlan", nombre: "Barrios de casas, calles y canales (Tenochtitlan)", tipo: "casa", forma: "patrón urbano",
   medidas: { zona: teno, excluir: excluyeTeno, ...patronCasa }, posicion: [0, 0, 0], orientacion_grados: ORI, certeza: "baja", fuente: fCasas, medidas_sin_fuente: sinCasa,
@@ -361,7 +366,7 @@ el({ id: "barrio_casas_tlatelolco", nombre: "Barrios de casas, calles y canales 
   medidas: { zona: tlat, excluir: { poligonos: [tlaRec, plazaPol], lineas: calzadas }, ...patronCasa }, posicion: [0, 0, 0], orientacion_grados: ORI, certeza: "baja",
   fuente: [...fCasas, f("INAH_170", "en el borde norte de Tlatelolco, «canales de diferentes dimensiones -que varían entre 1 y 8 metros de ancho-»")], medidas_sin_fuente: sinCasa });
 el({ id: "barrio_nobles", nombre: "Casas de nobles junto al recinto", tipo: "casa", forma: "patrón urbano",
-  medidas: { zona: nobles, excluir: { poligonos: [recintoMas, palMoc, palAxa], lineas: calzadas }, lote: [40, 40], manzana: [2, 2], entre_manzanas_u: { calle: 5, canal: 2 }, entre_manzanas_v: { calle: 5, canal: 2 }, contenido: "casa", casa: { crujia: 6, alto: 4, patio: true, retiro: 1 }, orientacion_grados: ORI, z: SOBRE_LAGO },
+  medidas: { zona: nobles, excluir: { poligonos: [recintoMas, palMoc, palAxa], lineas: calzadas }, lote: [40, 40], manzana: [2, 2], entre_manzanas_u: { calle: 5, canal: 2 }, entre_manzanas_v: { calle: 5, canal: 2 }, canal_hundido: HUNDIDO, contenido: "casa", casa: { crujia: 6, alto: 4, patio: true, retiro: 1 }, orientacion_grados: ORI, z: SOBRE_LAGO },
   posicion: [0, 0, 0], orientacion_grados: ORI, certeza: "baja", sin_fuente: true,
   fuente: [f("SL1992", "p. 27: hacia el centro, casas de «cal y canto» que «estaban constituidas por varias dependencias en torno a un patio» (sin medidas)")],
   medidas_sin_fuente: ["todo: solar de 40 m, crujía de 6 m, alto de 4 m, franja de 220 m alrededor del recinto"], nota: "Existen por la fuente; ni tamaño ni lugar: van en gris." });
@@ -531,9 +536,46 @@ const lugares = [
   { id: "lago", nombre: "El lago y el albarradón", camara: { pos: [ORILLA_OTE[0] - 7, ORILLA_OTE[1] - 48, 5], mira: [ORILLA_OTE[0] + 28, ORILLA_OTE[1] + 60, 0], lente_mm: 28 } },
   { id: "palacio", nombre: "Casas Nuevas de Moctezuma", camara: { pos: [-150, -190, SOBRE_LAGO + 70], mira: [30, -330, SOBRE_LAGO + 2], lente_mm: 28 } },
   { id: "iztapalapa", nombre: "Calzada de Iztapalapa", camara: { pos: [-100, -440, SOBRE_LAGO + 18], mira: [-66, -190, SOBRE_LAGO + 3], lente_mm: 24 } },
-].map((l) => ({ ...l, desde: "7-aerea-diagonal", cuadros: 90, camara: { ...l.camara, pos: l.camara.pos.map(r1), mira: l.camara.mira.map(r1), sensor_mm: 36, resolucion: [1920, 1080] } }));
+].map((l) => ({ ...l, camara: { ...l.camara, pos: l.camara.pos.map(r1), mira: l.camara.mira.map(r1), sensor_mm: 36, resolucion: [1920, 1080] } }));
 const vuelos = { carpeta: "lugares", cuadros_por_segundo: 30, resolucion: [1280, 720],
-  nota: "La cámara viaja de la vista «desde» a la cámara de cada lugar con arranque y frenado suaves (posición, mira y lente). La vista de llegada se guarda completa (4 imágenes) en referencias/lugares/<id>/; los cuadros del vuelo, solo en color, en vuelos-cuadros/<id>/ (no se suben: de ahí salen los videos de la página)." };
+  nota: "Vista cercana de cada lugar, completa (4 imágenes), en referencias/lugares/<id>/. Los vuelos van de una parada del viaje a la siguiente (datos.json → viaje): sus cuadros, solo en color, quedan en vuelos-cuadros/<id de la parada de llegada>/ (no se suben: de ahí salen los videos de la página)." };
+// ---------- El viaje de la página (formato de tarjetas): paradas en orden, cada una con su cámara, el vuelo desde la
+// parada anterior y los puntos de sus etiquetas. «punto» es un lugar de la maqueta en metros: maqueta.py lo proyecta con
+// la cámara de la parada y deja su lugar en la imagen en referencias/viaje/etiquetas.json. Los encuadres y qué se
+// etiqueta son elección del encargo, no datos; los nombres salen de los elementos (cada uno con su fuente o en gris).
+const tm = (x, y, z) => [...rotP([x, y], ROT_TM).map(r1), r1(z)];                // punto en el marco del Templo Mayor (x al oriente del templo)
+const camDe = (id) => camaras.find((c) => c.id === id), lugDe = (id) => lugares.find((l) => l.id === id).camara;
+const medio = (pol) => [r1(pol.reduce((a, q) => a + q[0], 0) / pol.length), r1(pol.reduce((a, q) => a + q[1], 0) / pol.length)];
+const tl = (d, lado, z) => [...enTlac(d, lado).map(r1), z];
+const pasosViaje = [
+  { id: "ciudad", imagen: "aerea", camara: camDe("7-aerea-diagonal"), etiquetas: [
+    { id: "templo_mayor", punto: tm(8, 0, 58) }, { id: "recinto_sagrado", punto: [-215, -150, ZR] }, { id: "calzada_tlacopan", punto: [...alLargo(tlacopan, 200).map(r1), SOBRE_LAGO] },
+    { id: "chinampas", punto: [900, 260, 0.5] }, { id: "lago", punto: [1600, 0, 0] }] },
+  { id: "recinto", imagen: "lugar-recinto", camara: lugDe("recinto"), etiquetas: [
+    { id: "templo_mayor", punto: tm(8, 0, 58) }, { id: "tzompantli", punto: [-131.3, 0, ZR + 5.7] }, { id: "juego_pelota", punto: [-206.6, -35.9, ZR + 3] }, { id: "templo_ehecatl", punto: [-202.7, 4.4, ZR + 6] }] },
+  { id: "templo", imagen: "lugar-templo", camara: lugDe("templo"), etiquetas: [
+    { id: "capilla_tlaloc", punto: tm(14, 12, 59) }, { id: "capilla_huitzilopochtli", punto: tm(14, -12, 59) }, { id: "escalinata", punto: tm(-34, -8, 22) }] },
+  { id: "frente", imagen: "templo", camara: camDe("4-frente-templo-mayor"), etiquetas: [
+    { id: "escalinata", punto: tm(-36, 8, 16) }, { id: "cuerpos", punto: tm(-36, -30, 13) }, { id: "plataforma", punto: tm(-56, -20, ZR + 1.1) }] },
+  { id: "palacio", imagen: "lugar-palacio", camara: lugDe("palacio"), etiquetas: [
+    { id: "palacio_moctezuma", punto: [...medio(palMoc), SOBRE_LAGO + 6.3] }, { id: "calzada_iztapalapa", punto: [...alLargo(iztapalapa, 110).map(r1), SOBRE_LAGO] }] },
+  { id: "iztapalapa", imagen: "lugar-iztapalapa", camara: lugDe("iztapalapa"), etiquetas: [
+    { id: "calzada_iztapalapa", punto: [...alLargo(iztapalapa, 150).map(r1), SOBRE_LAGO] }, { id: "puerta_sur", punto: [r1(puerta.sur[0]), r1(puerta.sur[1]), ZR + 1.5] }, { id: "templo_mayor", punto: tm(8, 0, 58) }] },
+  { id: "calzada", imagen: "lugar-calzada", camara: lugDe("calzada"), etiquetas: [
+    { id: "puente", punto: tl(PUENTE1, -4, SOBRE_LAGO + 0.4) }, { id: "calzada_tlacopan", punto: tl(PUENTE1 - 38, -3, SOBRE_LAGO) }] },
+  { id: "acueducto", imagen: "lugar-acueducto", camara: lugDe("acueducto"), etiquetas: [
+    { id: "canos", punto: tl(350 - 3, -9, SOBRE_LAGO + 2.6) }, { id: "calzada_tlacopan", punto: tl(350 - 22, 0, SOBRE_LAGO) }] },
+  { id: "chinampas", imagen: "lugar-chinampas", camara: lugDe("chinampas"), etiquetas: [
+    { id: "chinampas", punto: [918, 218, 0.5] }, { id: "lago", punto: [1120, 420, 0] }] },
+  { id: "lago", imagen: "lugar-lago", camara: lugDe("lago"), etiquetas: [
+    { id: "canoas", punto: [ORILLA_OTE[0] + 14, ORILLA_OTE[1] + 16, 0.4] }, { id: "lago", punto: [ORILLA_OTE[0] + 260, ORILLA_OTE[1] + 700, 0] }] },
+];
+const viaje = { carpeta: "viaje", pasos: pasosViaje.map((p, i) => {
+  if (!i) return p;
+  const a = pasosViaje[i - 1].camara.pos, b = p.camara.pos, d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  // el vuelo desde la parada anterior: si es largo dura 4 s y la cámara sube en arco para pasar por encima de la ciudad
+  return { ...p, vuelo: { desde: pasosViaje[i - 1].id, cuadros: d > 800 ? 120 : 90, arco_m: r1(Math.min(150, Math.max(0, 0.15 * d - 10))), distancia_m: Math.round(d) } };
+}), nota: "Paradas del viaje de la página, en orden. «imagen» es el nombre de la vista fija en la página; «vuelo» va de la parada anterior a esta (arranque y frenado suaves; «arco_m» es cuánto sube la cámara a medio camino)." };
 const planta = { centro: [-370, 180], ancho_m: 8600, altura: 3000, resolucion: [3840, 2160], nota: "vista cenital ortográfica; abarca las dos islas completas (y de −2021 a 2382 m) y la regla de 100 m abajo a la izquierda" };
 const etapas = { orden: ["I", "II", "III", "IVa", "IVb", "V", "VI", "VII"], carpeta: "etapas",
   camara: { ...etapasCam, sensor_mm: 36, resolucion: [1920, 1080] },
@@ -547,7 +589,7 @@ const datos = {
   fuentes: FUENTES,
   elementos: E,
   figuras: FIG,
-  camaras, recorridos, lugares, vuelos, planta, corte, etapas,
+  camaras, recorridos, lugares, vuelos, viaje, planta, corte, etapas,
   comprobaciones: {
     isla_area_km2: Math.round((area(teno) + area(tlat)) / 1e4) / 100, isla_perimetro_m: Math.round(perim(contornoIsla)),
     recinto_lados_m: lados,

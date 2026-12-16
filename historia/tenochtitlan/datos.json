@@ -8014,7 +8014,8 @@
     "ancho de la calle (3 m): la fuente dice mitad tierra y mitad agua, sin medida (calles en gris)",
     "crujía (2.5 m, de los cuartos de 1.8-2.5 m) y alto (3 m, un nivel)",
     "orientación de la retícula (la del Templo Mayor)",
-    "techos planos (azoteas) en todas las casas: la fuente pone jacales con techo de paja lejos del centro (no se modelan)",
+    "jacales (en gris): la fuente pone techos planos en el centro y jacales con techo de paja lejos de él, sin decir a qué distancia ni cómo eran; aquí, de 500 a 1 300 m del Templo Mayor crece la parte de solares con jacales (1 a 3 por solar, de 5 × 3.5 m, muro de 2 m y techo a dos aguas hasta 3.8 m)",
+    "hondo de los canales: la fuente da su ancho, no su hondo; el agua va al nivel del lago, 1 m abajo de la calle",
     "cada solar con 2, 3 o 4 crujías al azar y barda de 1.8 m (la fuente dice «walled compounds», sin medida)",
     "puentes de vigas donde la calle cruza el canal: del ancho de la calle (en gris)",
     "una canoa cada 30 tramos de canal y una persona cada 10 tramos de calle (en gris)"
@@ -8422,6 +8423,9 @@
      "calle": 3,
      "canal": 1.1
     },
+    "canal_hundido": {
+     "z_agua": 0.03
+    },
     "contenido": "casa",
     "casa": {
      "crujia": 2.5,
@@ -8436,6 +8440,24 @@
      "barda": {
       "alto": 1.8,
       "ancho": 0.3
+     },
+     "jacales": {
+      "centro": [
+       0,
+       0
+      ],
+      "desde": 500,
+      "todos_desde": 1300,
+      "por_solar": [
+       1,
+       2,
+       3
+      ],
+      "frente": 5,
+      "fondo": 3.5,
+      "muro": 2,
+      "cumbrera": 3.8,
+      "alero": 0.35
      }
     },
     "puentes": {
@@ -8449,7 +8471,8 @@
      "calles",
      "puentes",
      "canoas",
-     "personas"
+     "personas",
+     "jacales"
     ]
    },
    "posicion": [
@@ -8503,7 +8526,8 @@
     "ancho de la calle (3 m): la fuente dice mitad tierra y mitad agua, sin medida (calles en gris)",
     "crujía (2.5 m, de los cuartos de 1.8-2.5 m) y alto (3 m, un nivel)",
     "orientación de la retícula (la del Templo Mayor)",
-    "techos planos (azoteas) en todas las casas: la fuente pone jacales con techo de paja lejos del centro (no se modelan)",
+    "jacales (en gris): la fuente pone techos planos en el centro y jacales con techo de paja lejos de él, sin decir a qué distancia ni cómo eran; aquí, de 500 a 1 300 m del Templo Mayor crece la parte de solares con jacales (1 a 3 por solar, de 5 × 3.5 m, muro de 2 m y techo a dos aguas hasta 3.8 m)",
+    "hondo de los canales: la fuente da su ancho, no su hondo; el agua va al nivel del lago, 1 m abajo de la calle",
     "cada solar con 2, 3 o 4 crujías al azar y barda de 1.8 m (la fuente dice «walled compounds», sin medida)",
     "puentes de vigas donde la calle cruza el canal: del ancho de la calle (en gris)",
     "una canoa cada 30 tramos de canal y una persona cada 10 tramos de calle (en gris)"
@@ -8745,6 +8769,9 @@
      "calle": 3,
      "canal": 1.1
     },
+    "canal_hundido": {
+     "z_agua": 0.03
+    },
     "contenido": "casa",
     "casa": {
      "crujia": 2.5,
@@ -8759,6 +8786,24 @@
      "barda": {
       "alto": 1.8,
       "ancho": 0.3
+     },
+     "jacales": {
+      "centro": [
+       0,
+       0
+      ],
+      "desde": 500,
+      "todos_desde": 1300,
+      "por_solar": [
+       1,
+       2,
+       3
+      ],
+      "frente": 5,
+      "fondo": 3.5,
+      "muro": 2,
+      "cumbrera": 3.8,
+      "alero": 0.35
      }
     },
     "puentes": {
@@ -8772,7 +8817,8 @@
      "calles",
      "puentes",
      "canoas",
-     "personas"
+     "personas",
+     "jacales"
     ]
    },
    "posicion": [
@@ -9084,6 +9130,9 @@
     "entre_manzanas_v": {
      "calle": 5,
      "canal": 2
+    },
+    "canal_hundido": {
+     "z_agua": 0.03
     },
     "contenido": "casa",
     "casa": {
@@ -16240,9 +16289,7 @@
      1920,
      1080
     ]
-   },
-   "desde": "7-aerea-diagonal",
-   "cuadros": 90
+   }
   },
   {
    "id": "recinto",
@@ -16264,9 +16311,7 @@
      1920,
      1080
     ]
-   },
-   "desde": "7-aerea-diagonal",
-   "cuadros": 90
+   }
   },
   {
    "id": "calzada",
@@ -16288,9 +16333,7 @@
      1920,
      1080
     ]
-   },
-   "desde": "7-aerea-diagonal",
-   "cuadros": 90
+   }
   },
   {
    "id": "acueducto",
@@ -16312,9 +16355,7 @@
      1920,
      1080
     ]
-   },
-   "desde": "7-aerea-diagonal",
-   "cuadros": 90
+   }
   },
   {
    "id": "chinampas",
@@ -16336,9 +16377,7 @@
      1920,
      1080
     ]
-   },
-   "desde": "7-aerea-diagonal",
-   "cuadros": 90
+   }
   },
   {
    "id": "lago",
@@ -16360,9 +16399,7 @@
      1920,
      1080
     ]
-   },
-   "desde": "7-aerea-diagonal",
-   "cuadros": 90
+   }
   },
   {
    "id": "palacio",
@@ -16384,9 +16421,7 @@
      1920,
      1080
     ]
-   },
-   "desde": "7-aerea-diagonal",
-   "cuadros": 90
+   }
   },
   {
    "id": "iztapalapa",
@@ -16408,9 +16443,7 @@
      1920,
      1080
     ]
-   },
-   "desde": "7-aerea-diagonal",
-   "cuadros": 90
+   }
   }
  ],
  "vuelos": {
@@ -16420,7 +16453,537 @@
    1280,
    720
   ],
-  "nota": "La cámara viaja de la vista «desde» a la cámara de cada lugar con arranque y frenado suaves (posición, mira y lente). La vista de llegada se guarda completa (4 imágenes) en referencias/lugares/<id>/; los cuadros del vuelo, solo en color, en vuelos-cuadros/<id>/ (no se suben: de ahí salen los videos de la página)."
+  "nota": "Vista cercana de cada lugar, completa (4 imágenes), en referencias/lugares/<id>/. Los vuelos van de una parada del viaje a la siguiente (datos.json → viaje): sus cuadros, solo en color, quedan en vuelos-cuadros/<id de la parada de llegada>/ (no se suben: de ahí salen los videos de la página)."
+ },
+ "viaje": {
+  "carpeta": "viaje",
+  "pasos": [
+   {
+    "id": "ciudad",
+    "imagen": "aerea",
+    "camara": {
+     "id": "7-aerea-diagonal",
+     "nombre": "Aérea en diagonal sobre el recinto",
+     "pos": [
+      -329.3,
+      -302.9,
+      401.3
+     ],
+     "mira": [
+      -46.5,
+      -20.1,
+      1.3
+     ],
+     "lente_mm": 14,
+     "nota": "400 m sobre el recinto y 45° hacia abajo (400 m de distancia horizontal), desde el suroeste, centrada en el centro del recinto; lente de 14 mm para que entren el Templo Mayor, los palacios, la ciudad y el lago al fondo",
+     "sensor_mm": 36,
+     "resolucion": [
+      1920,
+      1080
+     ]
+    },
+    "etiquetas": [
+     {
+      "id": "templo_mayor",
+      "punto": [
+       8,
+       -0.8,
+       58
+      ]
+     },
+     {
+      "id": "recinto_sagrado",
+      "punto": [
+       -215,
+       -150,
+       1.3
+      ]
+     },
+     {
+      "id": "calzada_tlacopan",
+      "punto": [
+       -444.7,
+       77.4,
+       1
+      ]
+     },
+     {
+      "id": "chinampas",
+      "punto": [
+       900,
+       260,
+       0.5
+      ]
+     },
+     {
+      "id": "lago",
+      "punto": [
+       1600,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "id": "recinto",
+    "imagen": "lugar-recinto",
+    "camara": {
+     "pos": [
+      -360,
+      -150,
+      96.3
+     ],
+     "mira": [
+      -130,
+      0,
+      3.3
+     ],
+     "lente_mm": 28,
+     "sensor_mm": 36,
+     "resolucion": [
+      1920,
+      1080
+     ]
+    },
+    "etiquetas": [
+     {
+      "id": "templo_mayor",
+      "punto": [
+       8,
+       -0.8,
+       58
+      ]
+     },
+     {
+      "id": "tzompantli",
+      "punto": [
+       -131.3,
+       0,
+       7
+      ]
+     },
+     {
+      "id": "juego_pelota",
+      "punto": [
+       -206.6,
+       -35.9,
+       4.3
+      ]
+     },
+     {
+      "id": "templo_ehecatl",
+      "punto": [
+       -202.7,
+       4.4,
+       7.3
+      ]
+     }
+    ],
+    "vuelo": {
+     "desde": "ciudad",
+     "cuadros": 90,
+     "arco_m": 41.4,
+     "distancia_m": 343
+    }
+   },
+   {
+    "id": "templo",
+    "imagen": "lugar-templo",
+    "camara": {
+     "pos": [
+      -161,
+      -104.8,
+      76.3
+     ],
+     "mira": [
+      -6,
+      0.6,
+      23.3
+     ],
+     "lente_mm": 35,
+     "sensor_mm": 36,
+     "resolucion": [
+      1920,
+      1080
+     ]
+    },
+    "etiquetas": [
+     {
+      "id": "capilla_tlaloc",
+      "punto": [
+       15.1,
+       10.6,
+       59
+      ]
+     },
+     {
+      "id": "capilla_huitzilopochtli",
+      "punto": [
+       12.8,
+       -13.3,
+       59
+      ]
+     },
+     {
+      "id": "escalinata",
+      "punto": [
+       -34.6,
+       -4.6,
+       22
+      ]
+     }
+    ],
+    "vuelo": {
+     "desde": "recinto",
+     "cuadros": 90,
+     "arco_m": 20.8,
+     "distancia_m": 205
+    }
+   },
+   {
+    "id": "frente",
+    "imagen": "templo",
+    "camara": {
+     "id": "4-frente-templo-mayor",
+     "nombre": "Frente al Templo Mayor",
+     "pos": [
+      -117.4,
+      11.5,
+      2.9
+     ],
+     "mira": [
+      0,
+      0,
+      22.3
+     ],
+     "lente_mm": 24,
+     "nota": "1.6 m, a 118 m del centro sobre el eje del templo (gira 5.6°); la escalinata doble y las capillas completas. En la fase 1c se acercó de 150 a 118 m y la lente pasó de 35 a 24 mm: con sus postes, el tzompantli (a 131 m) tapaba el templo",
+     "sensor_mm": 36,
+     "resolucion": [
+      1920,
+      1080
+     ]
+    },
+    "etiquetas": [
+     {
+      "id": "escalinata",
+      "punto": [
+       -35,
+       11.5,
+       16
+      ]
+     },
+     {
+      "id": "cuerpos",
+      "punto": [
+       -38.8,
+       -26.3,
+       13
+      ]
+     },
+     {
+      "id": "plataforma",
+      "punto": [
+       -57.7,
+       -14.4,
+       2.4
+      ]
+     }
+    ],
+    "vuelo": {
+     "desde": "templo",
+     "cuadros": 90,
+     "arco_m": 11.6,
+     "distancia_m": 144
+    }
+   },
+   {
+    "id": "palacio",
+    "imagen": "lugar-palacio",
+    "camara": {
+     "pos": [
+      -150,
+      -190,
+      71
+     ],
+     "mira": [
+      30,
+      -330,
+      3
+     ],
+     "lente_mm": 28,
+     "sensor_mm": 36,
+     "resolucion": [
+      1920,
+      1080
+     ]
+    },
+    "etiquetas": [
+     {
+      "id": "palacio_moctezuma",
+      "punto": [
+       30.6,
+       -327.8,
+       7.3
+      ]
+     },
+     {
+      "id": "calzada_iztapalapa",
+      "punto": [
+       -76.2,
+       -311,
+       1
+      ]
+     }
+    ],
+    "vuelo": {
+     "desde": "frente",
+     "cuadros": 90,
+     "arco_m": 22.3,
+     "distancia_m": 215
+    }
+   },
+   {
+    "id": "iztapalapa",
+    "imagen": "lugar-iztapalapa",
+    "camara": {
+     "pos": [
+      -100,
+      -440,
+      19
+     ],
+     "mira": [
+      -66,
+      -190,
+      4
+     ],
+     "lente_mm": 24,
+     "sensor_mm": 36,
+     "resolucion": [
+      1920,
+      1080
+     ]
+    },
+    "etiquetas": [
+     {
+      "id": "calzada_iztapalapa",
+      "punto": [
+       -78.8,
+       -350.9,
+       1
+      ]
+     },
+     {
+      "id": "puerta_sur",
+      "punto": [
+       -69.1,
+       -201.2,
+       2.8
+      ]
+     },
+     {
+      "id": "templo_mayor",
+      "punto": [
+       8,
+       -0.8,
+       58
+      ]
+     }
+    ],
+    "vuelo": {
+     "desde": "palacio",
+     "cuadros": 90,
+     "arco_m": 29,
+     "distancia_m": 260
+    }
+   },
+   {
+    "id": "calzada",
+    "imagen": "lugar-calzada",
+    "camara": {
+     "pos": [
+      -1428.3,
+      491.9,
+      12
+     ],
+     "mira": [
+      -1351.1,
+      487.9,
+      1
+     ],
+     "lente_mm": 28,
+     "sensor_mm": 36,
+     "resolucion": [
+      1920,
+      1080
+     ]
+    },
+    "etiquetas": [
+     {
+      "id": "puente",
+      "punto": [
+       -1377.6,
+       502,
+       1.4
+      ]
+     },
+     {
+      "id": "calzada_tlacopan",
+      "punto": [
+       -1343.4,
+       485.5,
+       1
+      ]
+     }
+    ],
+    "vuelo": {
+     "desde": "iztapalapa",
+     "cuadros": 120,
+     "arco_m": 150,
+     "distancia_m": 1623
+    }
+   },
+   {
+    "id": "acueducto",
+    "imagen": "lugar-acueducto",
+    "camara": {
+     "pos": [
+      -586.6,
+      164.3,
+      14
+     ],
+     "mira": [
+      -573.3,
+      145.1,
+      2
+     ],
+     "lente_mm": 28,
+     "sensor_mm": 36,
+     "resolucion": [
+      1920,
+      1080
+     ]
+    },
+    "etiquetas": [
+     {
+      "id": "canos",
+      "punto": [
+       -575.1,
+       145.9,
+       3.6
+      ]
+     },
+     {
+      "id": "calzada_tlacopan",
+      "punto": [
+       -561.5,
+       129.9,
+       1
+      ]
+     }
+    ],
+    "vuelo": {
+     "desde": "calzada",
+     "cuadros": 120,
+     "arco_m": 125.5,
+     "distancia_m": 903
+    }
+   },
+   {
+    "id": "chinampas",
+    "imagen": "lugar-chinampas",
+    "camara": {
+     "pos": [
+      840,
+      140,
+      28
+     ],
+     "mira": [
+      930,
+      230,
+      0
+     ],
+     "lente_mm": 24,
+     "sensor_mm": 36,
+     "resolucion": [
+      1920,
+      1080
+     ]
+    },
+    "etiquetas": [
+     {
+      "id": "chinampas",
+      "punto": [
+       918,
+       218,
+       0.5
+      ]
+     },
+     {
+      "id": "lago",
+      "punto": [
+       1120,
+       420,
+       0
+      ]
+     }
+    ],
+    "vuelo": {
+     "desde": "acueducto",
+     "cuadros": 120,
+     "arco_m": 150,
+     "distancia_m": 1427
+    }
+   },
+   {
+    "id": "lago",
+    "imagen": "lugar-lago",
+    "camara": {
+     "pos": [
+      1068,
+      12,
+      5
+     ],
+     "mira": [
+      1103,
+      120,
+      0
+     ],
+     "lente_mm": 28,
+     "sensor_mm": 36,
+     "resolucion": [
+      1920,
+      1080
+     ]
+    },
+    "etiquetas": [
+     {
+      "id": "canoas",
+      "punto": [
+       1089,
+       76,
+       0.4
+      ]
+     },
+     {
+      "id": "lago",
+      "punto": [
+       1335,
+       760,
+       0
+      ]
+     }
+    ],
+    "vuelo": {
+     "desde": "chinampas",
+     "cuadros": 90,
+     "arco_m": 29.4,
+     "distancia_m": 262
+    }
+   }
+  ],
+  "nota": "Paradas del viaje de la página, en orden. «imagen» es el nombre de la vista fija en la página; «vuelo» va de la parada anterior a esta (arranque y frenado suaves; «arco_m» es cuánto sube la cámara a medio camino)."
  },
  "planta": {
   "centro": [

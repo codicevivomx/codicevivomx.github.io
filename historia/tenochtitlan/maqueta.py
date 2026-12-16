@@ -163,6 +163,7 @@ def hacer(e):
             z1 = m["z"] + m.get("alto", 0) if m.get("alto") else m["z"]
             if t == "acueducto" and m["z"] > 0: z0 = m["z"]
             if e["id"] == "coatepantli": z0 = m["z"]
+            if t == "calzada": z1 += 0.02   # 2 cm sobre la isla: al mismo nivel, la isla (ya cortada por los canales) se le encimaba a manchas
         G = m.get("gradas", 1)   # gradas: franjas cada vez más angostas, una sobre otra
         for linea in m.get("lineas") or [m["linea"]]:
             for g in range(G):
@@ -521,6 +522,43 @@ def mallas_cajas(nombre, col, tipo, gris, cx, cy, lx, ly, z0, z1, rot, extra=Non
     for k, v_ in (extra or {}).items(): ob[k] = v_
     return ob
 
+def mallas_techos(nombre, col, tipo, gris, cx, cy, lx, ly, z0, z1, rot, alero=0.0, extra=None):
+    """Muchos techos a dos aguas en una sola malla: la cumbrera corre a lo largo de lx, a la altura z1; el alero sale del muro."""
+    cx, cy, lx, ly = (np.asarray(a, dtype=np.float64) for a in (cx, cy, lx, ly)); n = len(cx)
+    me = bpy.data.meshes.new(nombre)
+    if n:
+        rr = np.radians(np.broadcast_to(np.asarray(rot, dtype=np.float64), (n,))); c, s = np.cos(rr)[:, None], np.sin(rr)[:, None]
+        hx, hy = (lx / 2 + alero)[:, None], (ly / 2 + alero)[:, None]
+        u = hx * np.array([-1, 1, 1, -1, -1, 1]); v = hy * np.array([-1, -1, 1, 1, 0, 0])
+        Z = np.concatenate([np.full((n, 4), 1.0) * np.broadcast_to(np.asarray(z0, dtype=np.float64), (n,))[:, None], np.full((n, 2), float(z1))], 1)
+        V = np.stack([cx[:, None] + u * c - v * s, cy[:, None] + u * s + v * c, Z], -1).reshape(-1, 3)
+        caras = [(0, 1, 5, 4), (2, 3, 4, 5), (3, 0, 4), (1, 2, 5), (3, 2, 1, 0)]   # dos aguas, dos hastiales y la base
+        F = np.concatenate([np.array(f)[None] + 6 * np.arange(n)[:, None] for f in caras], 1).reshape(-1)
+        tot = np.tile(np.array([len(f) for f in caras], dtype=np.int32), n)
+        me.vertices.add(len(V)); me.vertices.foreach_set("co", V.astype(np.float32).ravel())
+        me.loops.add(len(F)); me.loops.foreach_set("vertex_index", F.astype(np.int32))
+        me.polygons.add(len(tot))
+        me.polygons.foreach_set("loop_start", (np.cumsum(tot) - tot).astype(np.int32)); me.polygons.foreach_set("loop_total", tot)
+        me.update(); me.validate()
+    ob = bpy.data.objects.new(nombre, me); col.objects.link(ob)
+    ob["tipo"] = tipo; ob["gris"] = bool(gris)
+    for k, v_ in (extra or {}).items(): ob[k] = v_
+    return ob
+
+CORTES_CANAL = []   # por barrio: (x, y, lx, ly, rot) de cada corrida de canal hundido; se cortan de la isla después de armar todo
+
+def unir_tramos(a, b, la, lb):
+    """Une en corridas los tramos contiguos. a: coordenada fija (se agrupa por ella); b: centro a lo largo; la: ancho;
+    lb: largo. Devuelve (a, b, la, lb) de cada corrida."""
+    orden = np.lexsort((b, np.round(a, 3))); a, b, la, lb = a[orden], b[orden], la[orden], lb[orden]
+    sal = []; i = 0; n = len(a)
+    while i < n:
+        ini, fin = b[i] - lb[i] / 2, b[i] + lb[i] / 2; j = i + 1
+        while j < n and abs(a[j] - a[i]) < 1e-3 and abs((b[j] - lb[j] / 2) - fin) < 1e-3:
+            fin = b[j] + lb[j] / 2; j += 1
+        sal.append((a[i], (ini + fin) / 2, la[i], fin - ini)); i = j
+    return np.array(sal, dtype=np.float64).reshape(-1, 4).T
+
 def dentro(px, py, pol):   # punto en polígono (rayos), vectorizado
     pol = np.asarray(pol, dtype=np.float64); x0, y0 = pol[:, 0], pol[:, 1]; x1, y1 = np.roll(x0, -1), np.roll(y0, -1)
     r = np.zeros(px.shape, dtype=bool)
@@ -568,6 +606,24 @@ def patron_urbano(e, extra):
     if m["contenido"] == "casa":
         k = m["casa"]; cr, al, ret = k["crujia"], k["alto"], k.get("retiro", 0)
         wu, wv = lu - 2 * ret, lv - 2 * ret
+        todos_u, todos_v = u, v   # la barda, las calles y los canales son de todos los solares
+        jc = k.get("jacales")
+        if jc and len(u):   # lejos del centro, jacales en lugar de casas de azotea
+            x, y = a_mundo(u, v); d = np.hypot(x - jc["centro"][0], y - jc["centro"][1])
+            rng = np.random.default_rng(1521 + len(u))
+            es = rng.random(len(u)) < np.clip((d - jc["desde"]) / (jc["todos_desde"] - jc["desde"]), 0, 1)
+            uj, vj = u[es], v[es]; u, v = u[~es], v[~es]
+            cuantos = rng.choice(jc["por_solar"], size=len(uj))
+            lugar = np.argsort(rng.random((len(uj), 4)), axis=1)   # en qué cuarto del solar va cada jacal
+            ju, jv, jr = [], [], []
+            for j in range(max(jc["por_solar"])):
+                sel = cuantos > j; q = lugar[sel, j]
+                ju.append(uj[sel] + np.where(q % 2 == 0, -1, 1) * wu / 4); jv.append(vj[sel] + np.where(q < 2, -1, 1) * wv / 4)
+                jr.append(rot + 90.0 * rng.integers(0, 2, size=int(sel.sum())))
+            ju, jv, jr = np.concatenate(ju), np.concatenate(jv), np.concatenate(jr)
+            x, y = a_mundo(ju, jv); nj = len(ju)
+            obs.append(mallas_cajas(e["id"] + "_jacales", COL, "casa", gris_de("jacales"), x, y, np.full(nj, jc["frente"]), np.full(nj, jc["fondo"]), z, z + jc["muro"], jr, {**extra, "parte": "jacales"}))
+            obs.append(mallas_techos(e["id"] + "_jacales_techo", COL, "casa", gris_de("jacales"), x, y, np.full(nj, jc["frente"]), np.full(nj, jc["fondo"]), z + jc["muro"], z + jc["cumbrera"], jr, jc["alero"], {**extra, "parte": "jacales"}))
         if k.get("patio", True):   # crujías alrededor de un patio: norte, sur (enteras), oriente y poniente
             cu = np.concatenate([u, u, u + wu / 2 - cr / 2, u - wu / 2 + cr / 2])
             cv = np.concatenate([v + wv / 2 - cr / 2, v - wv / 2 + cr / 2, v, v])
@@ -581,13 +637,16 @@ def patron_urbano(e, extra):
                 cu, cv, lx, ly = cu[deja], cv[deja], lx[deja], ly[deja]
             bd = k.get("barda")
             if bd:   # barda del solar
+                u, v, u_, v_ = todos_u, todos_v, u, v
                 b = bd["ancho"]; x, y = a_mundo(np.concatenate([u, u, u + wu / 2 - b / 2, u - wu / 2 + b / 2]), np.concatenate([v + wv / 2 - b / 2, v - wv / 2 + b / 2, v, v]))
                 obs.append(mallas_cajas(e["id"] + "_bardas", COL, "casa", gris_de("casas"), x, y, np.concatenate([np.full(len(u), wu)] * 2 + [np.full(len(u), b)] * 2),
                                         np.concatenate([np.full(len(u), b)] * 2 + [np.full(len(u), wv)] * 2), z, z + bd["alto"], rot, {**extra, "parte": "bardas"}))
+                u, v = u_, v_
         else:
             cu, cv, lx, ly = u, v, np.full(len(u), wu), np.full(len(u), wv)
         x, y = a_mundo(cu, cv)
         obs.append(mallas_cajas(e["id"], COL, "casa", gris_de("casas"), x, y, lx, ly, z, z + al, rot, extra))
+        u, v = todos_u, todos_v
     else:   # chinampas: tiras a lo largo de v, separadas por canalitos; casa opcional en el extremo norte
         k = m["chinampa"]; A, cw, al = k["ancho"], k["canal"], k["alto"]
         casa = k.get("casa"); fondo = casa["fondo"] if casa else 0
@@ -628,8 +687,17 @@ def patron_urbano(e, extra):
             if not len(pu): continue
             x, y = a_mundo(pu, pv); ok = libre(x, y, m)
             dz = 0.03 if tipo_ == "canal" else 0.02
+            za, zb = z, z + dz
+            if tipo_ == "canal" and m.get("canal_hundido"):   # el canal corta la isla: su agua queda al nivel del lago
+                za, zb = FONDO, m["canal_hundido"]["z_agua"]; dz = zb - z
+                # lo que se corta de la isla: corridas largas que no se tocan entre sí (los canales E-O paran 2 cm antes
+                # del canal N-S al que llegan), para que el corte sea un sólido limpio
+                ns = ok & (ply > plx); eo = ok & ~(ply > plx)
+                a1, b1, la1, lb1 = unir_tramos(pu[ns], pv[ns], plx[ns], ply[ns]); x1, y1 = a_mundo(a1, b1)
+                a2, b2, la2, lb2 = unir_tramos(pv[eo], pu[eo], ply[eo], plx[eo]); x2, y2 = a_mundo(b2, a2)
+                CORTES_CANAL.append((np.concatenate([x1, x2]), np.concatenate([y1, y2]), np.concatenate([la1, lb2 - 0.04]), np.concatenate([lb1, la2]), rot))
             obs.append(mallas_cajas(e["id"] + "_" + tipo_ + "s", COL, tipo_, gris_de(tipo_ + "s"),
-                                    x[ok], y[ok], plx[ok], ply[ok], z, z + dz, rot, {**extra, "parte": tipo_ + "s"}))
+                                    x[ok], y[ok], plx[ok], ply[ok], za, zb, rot, {**extra, "parte": tipo_ + "s"}))
             cada = m.get("canoas_cada" if tipo_ == "canal" else "personas_cada")
             if cada:   # canoas en los canales y gente en las calles, una cada tantos tramos
                 sel = np.flatnonzero(ok)[::cada]
@@ -667,6 +735,23 @@ def hueco_en_isla(zona_id):
 for e in D["elementos"]:   # zonas de chinampas: agua con camellones, se quitan de la isla
     if e["forma"] == "patrón" and e["tipo"] == "chinampa" or e["forma"] == "patrón urbano" and e["medidas"]["contenido"] == "chinampa":
         hueco_en_isla(e["id"])
+
+# Canales hundidos: las corridas de canal de cada barrio se cortan de la isla (un corte por barrio). El agua del canal
+# ya está puesta, al nivel del lago.
+for c in CORTES_CANAL:
+    t_ = time.time()
+    cort = mallas_cajas("corte_canales", COL, "canal", False, c[0], c[1], c[2], c[3], FONDO - 1, 50, c[4])
+    COL.objects.unlink(cort)
+    for isla in [OBJ[e["id"]] for e in D["elementos"] if e["tipo"] == "isla" and e["id"] in OBJ]:
+        antes = len(isla.data.polygons)
+        mod = isla.modifiers.new("canales", "BOOLEAN"); mod.operation = "DIFFERENCE"; mod.object = cort
+        try: mod.solver = "MANIFOLD"   # el rápido (Blender 4.5 o más nuevo); si no está, el exacto
+        except TypeError: mod.solver = "EXACT"
+        with bpy.context.temp_override(object=isla, active_object=isla):
+            bpy.ops.object.modifier_apply(modifier="canales")
+        print("CANALES", isla.name, "caras %d -> %d" % (antes, len(isla.data.polygons)))
+    print("CANALES hundidos: %d corridas cortadas de la isla en %.1f s" % (len(cort.data.polygons) // 6, time.time() - t_))
+    bpy.data.objects.remove(cort)
 
 # ---------------- Guías: regla de 100 m y flecha al norte (colección aparte) ----------------
 pl = D["planta"]
@@ -851,18 +936,22 @@ def poner_recorrido(r):
 
 REC = {r["id"]: poner_recorrido(r) for r in D["recorridos"]}
 
-# ---------------- Lugares: vista cercana y vuelo hasta ella (datos.json → lugares, vuelos) ----------------
-# La cámara viaja en línea recta de la vista «desde» a la cámara del lugar, con arranque y frenado suaves; la mira y la
-# lente cambian al mismo paso. Lleva una clave por cuadro (no depende de las curvas de Blender).
+# ---------------- Lugares (vista cercana) y viaje: vuelo de cada parada a la siguiente (datos.json → lugares, viaje) ----------------
+# La cámara viaja de la cámara de una parada a la de la siguiente, con arranque y frenado suaves; la mira y la lente
+# cambian al mismo paso y, en los vuelos largos, sube en arco («arco_m»). Lleva una clave por cuadro (no depende de las
+# curvas de Blender).
 LUG = {l["id"]: poner_camara({"id": "lugar-" + l["id"], **l["camara"]}) for l in D.get("lugares", [])}
-def poner_vuelo(l):
-    a, b, n = next(c for c in D["camaras"] if c["id"] == l["desde"]), l["camara"], l["cuadros"]
-    ob = bpy.data.objects.new("vuelo-" + l["id"], datos_camara("vuelo-" + l["id"], a["lente_mm"], a["sensor_mm"], a["pos"][2]))
+PASOS = D.get("viaje", {}).get("pasos", [])
+VIA = {p["id"]: poner_camara({**p["camara"], "id": "viaje-" + p["id"]}) for p in PASOS}
+def poner_vuelo(p):
+    a, b, n = next(q for q in PASOS if q["id"] == p["vuelo"]["desde"])["camara"], p["camara"], p["vuelo"]["cuadros"]
+    ob = bpy.data.objects.new("vuelo-" + p["id"], datos_camara("vuelo-" + p["id"], a["lente_mm"], a["sensor_mm"], a["pos"][2]))
     CAMS.objects.link(ob); ob.rotation_mode = "QUATERNION"
     q_ant = None
     for k in range(n):
         t = k / (n - 1); s = t * t * t * (t * (6 * t - 15) + 10)   # 0 → 1 con velocidad y aceleración cero en los extremos
         pos = Vector(a["pos"]).lerp(Vector(b["pos"]), s); mira = Vector(a["mira"]).lerp(Vector(b["mira"]), s)
+        pos.z += p["vuelo"].get("arco_m", 0) * math.sin(math.pi * s) ** 2
         q = mirar(pos, mira)
         if q_ant is not None and q_ant.dot(q) < 0: q.negate()
         q_ant = q
@@ -872,7 +961,7 @@ def poner_vuelo(l):
         ob.keyframe_insert("location", frame=k + 1); ob.keyframe_insert("rotation_quaternion", frame=k + 1)
         ob.data.keyframe_insert("lens", frame=k + 1); ob.data.keyframe_insert("clip_start", frame=k + 1)
     return ob
-VUELO = {l["id"]: poner_vuelo(l) for l in D.get("lugares", [])}
+VUELO = {p["id"]: poner_vuelo(p) for p in PASOS if p.get("vuelo")}
 
 # ---------------- Templo Mayor en corte (datos.json → corte) ----------------
 # Un plano vertical N-S por el centro del templo (gira con él) quita la mitad poniente. Cada etapa interior se
@@ -1071,17 +1160,38 @@ vu_ = D.get("vuelos", {})
 for l in D.get("lugares", []):
     if quiere("lugares") or quiere("lugar-" + l["id"]):
         render_vista(LUG[l["id"]], "%s/%s" % (vu_["carpeta"], l["id"]), {"vista": l["nombre"], "pos": l["camara"]["pos"], "mira": l["camara"]["mira"], "lente_mm": l["camara"]["lente_mm"]})
-    if quiere("vuelos") or quiere("vuelo-" + l["id"]):
-        t_ = time.time()
-        carpeta = os.path.join(AQUI, "vuelos-cuadros", l["id"]); os.makedirs(carpeta, exist_ok=True)
-        ESC.camera = VUELO[l["id"]]; ESC.render.resolution_x, ESC.render.resolution_y = vu_["resolucion"]
+for p in PASOS:   # el vuelo que llega a cada parada del viaje (la primera no tiene)
+    if p.get("vuelo") and (quiere("vuelos") or quiere("vuelo-" + p["id"])):
+        t_ = time.time(); n_ = p["vuelo"]["cuadros"]
+        carpeta = os.path.join(AQUI, "vuelos-cuadros", p["id"]); os.makedirs(carpeta, exist_ok=True)
+        for viejo in os.listdir(carpeta):   # cuadros de un vuelo anterior más largo: fuera (la carpeta no se sube)
+            if viejo.endswith(".png") and int(viejo[:3]) > n_: os.remove(os.path.join(carpeta, viejo))
+        ESC.camera = VUELO[p["id"]]; ESC.render.resolution_x, ESC.render.resolution_y = vu_["resolucion"]
         ajustes("color")
-        for k in range(1, l["cuadros"] + 1):
+        for k in range(1, n_ + 1):
             ESC.frame_set(k); ESC.render.filepath = os.path.join(carpeta, "%03d.png" % k)
             bpy.ops.render.render(write_still=True)
-        TIEMPOS["vuelo-" + l["id"]] = round(time.time() - t_, 1)
-        print("VUELO", l["id"], l["cuadros"], "cuadros en %.1f s" % (time.time() - t_))
+        TIEMPOS["vuelo-" + p["id"]] = round(time.time() - t_, 1)
+        print("VUELO", p["id"], n_, "cuadros en %.1f s" % (time.time() - t_))
 ESC.frame_set(1); ESC.render.resolution_x, ESC.render.resolution_y = 1920, 1080
+
+# Etiquetas del viaje: cada punto (metros) proyectado con la cámara de su parada → lugar en la imagen (0-1 desde arriba
+# a la izquierda). «dentro»: cae en el cuadro; «tapado»: algo lo cubre desde la cámara a más de 15 m del punto (más cerca es la cara visible de la misma pieza, en el mismo lugar de la imagen); «delante_m»: cuánto antes pega el rayo; «toca»: qué pieza se ve ahí.
+if PASOS and (quiere("etiquetas") or quiere("vuelos")):
+    from bpy_extras.object_utils import world_to_camera_view
+    bpy.context.view_layer.update(); dg_ = bpy.context.evaluated_depsgraph_get()
+    sale = {"nota": "Generado por maqueta.py (--solo=etiquetas): lugar en la imagen de cada punto de datos.json → viaje, proyectado con la cámara de su parada. x, y de 0 a 1 desde arriba a la izquierda.", "pasos": []}
+    for p in PASOS:
+        cam = VIA[p["id"]]; o = cam.matrix_world.translation; ets = []
+        for et in p["etiquetas"]:
+            P_ = Vector(et["punto"]); v = world_to_camera_view(ESC, cam, P_); d = P_ - o
+            hit, loc, _n, _i, ob_, _m = ESC.ray_cast(dg_, o, d.normalized())
+            ets.append({"id": et["id"], "x": round(v.x, 4), "y": round(1 - v.y, 4), "dentro": bool(v.z > 0 and 0.02 < v.x < 0.98 and 0.03 < v.y < 0.97),
+                        "tapado": bool(hit and (loc - o).length < d.length - 15), "delante_m": round(d.length - (loc - o).length, 1) if hit else 0, "toca": ob_.name if hit else "", "distancia_m": round(d.length, 1)})
+            print("ETIQUETA", p["id"], ets[-1])
+        sale["pasos"].append({"id": p["id"], "etiquetas": ets})
+    os.makedirs(os.path.join(REF, D["viaje"]["carpeta"]), exist_ok=True)
+    json.dump(sale, open(os.path.join(REF, D["viaje"]["carpeta"], "etiquetas.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 # Planta con la regla de 100 m
 if quiere("planta"):

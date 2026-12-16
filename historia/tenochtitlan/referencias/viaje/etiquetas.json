@@ -1,0 +1,335 @@
+{
+ "nota": "Generado por maqueta.py (--solo=etiquetas): lugar en la imagen de cada punto de datos.json → viaje, proyectado con la cámara de su parada. x, y de 0 a 1 desde arriba a la izquierda.",
+ "pasos": [
+  {
+   "id": "ciudad",
+   "etiquetas": [
+    {
+     "id": "templo_mayor",
+     "x": 0.5172,
+     "y": 0.4054,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": -7.4,
+     "toca": "corte_templo_mayor_capillas",
+     "distancia_m": 568.2
+    },
+    {
+     "id": "recinto_sagrado",
+     "x": 0.4745,
+     "y": 0.7477,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 0.0,
+     "toca": "recinto_sagrado",
+     "distancia_m": 443.2
+    },
+    {
+     "id": "calzada_tlacopan",
+     "x": 0.1719,
+     "y": 0.7505,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 0.0,
+     "toca": "calzada_tlacopan",
+     "distancia_m": 564.1
+    },
+    {
+     "id": "chinampas",
+     "x": 0.6554,
+     "y": 0.1408,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": -0.2,
+     "toca": "barrio_chinampas_oriente",
+     "distancia_m": 1410.2
+    },
+    {
+     "id": "lago",
+     "x": 0.8195,
+     "y": 0.0889,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": -0.0,
+     "toca": "lago",
+     "distancia_m": 1993.7
+    }
+   ]
+  },
+  {
+   "id": "recinto",
+   "etiquetas": [
+    {
+     "id": "templo_mayor",
+     "x": 0.6551,
+     "y": 0.1783,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": -9.4,
+     "toca": "templo_mayor_capillas",
+     "distancia_m": 398.9
+    },
+    {
+     "id": "tzompantli",
+     "x": 0.4981,
+     "y": 0.4848,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 0.0,
+     "toca": "tzompantli_postes",
+     "distancia_m": 287.7
+    },
+    {
+     "id": "juego_pelota",
+     "x": 0.4564,
+     "y": 0.6705,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": -6.6,
+     "toca": "juego_pelota",
+     "distancia_m": 212.2
+    },
+    {
+     "id": "templo_ehecatl",
+     "x": 0.3553,
+     "y": 0.5888,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 0.0,
+     "toca": "templo_ehecatl",
+     "distancia_m": 237.7
+    }
+   ]
+  },
+  {
+   "id": "templo",
+   "etiquetas": [
+    {
+     "id": "capilla_tlaloc",
+     "x": 0.5169,
+     "y": 0.1612,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 7.4,
+     "toca": "templo_mayor_capillas",
+     "distancia_m": 211.3
+    },
+    {
+     "id": "capilla_huitzilopochtli",
+     "x": 0.6114,
+     "y": 0.1727,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 7.0,
+     "toca": "templo_mayor_capillas",
+     "distancia_m": 197.2
+    },
+    {
+     "id": "escalinata",
+     "x": 0.4324,
+     "y": 0.5864,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 5.9,
+     "toca": "templo_mayor_escalinata",
+     "distancia_m": 170.2
+    }
+   ]
+  },
+  {
+   "id": "frente",
+   "etiquetas": [
+    {
+     "id": "escalinata",
+     "x": 0.4355,
+     "y": 0.5054,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 7.5,
+     "toca": "templo_mayor_escalinata",
+     "distancia_m": 83.4
+    },
+    {
+     "id": "cuerpos",
+     "x": 0.7422,
+     "y": 0.5478,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 6.2,
+     "toca": "templo_mayor",
+     "distancia_m": 87.8
+    },
+    {
+     "id": "plataforma",
+     "x": 0.718,
+     "y": 0.7048,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 0.0,
+     "toca": "templo_mayor_plataforma",
+     "distancia_m": 65.1
+    }
+   ]
+  },
+  {
+   "id": "palacio",
+   "etiquetas": [
+    {
+     "id": "palacio_moctezuma",
+     "x": 0.4931,
+     "y": 0.4773,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": -22.2,
+     "toca": "palacio_moctezuma",
+     "distancia_m": 235.9
+    },
+    {
+     "id": "calzada_iztapalapa",
+     "x": 0.7656,
+     "y": 0.7747,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 0.0,
+     "toca": "calzada_iztapalapa",
+     "distancia_m": 158.1
+    }
+   ]
+  },
+  {
+   "id": "iztapalapa",
+   "etiquetas": [
+    {
+     "id": "calzada_iztapalapa",
+     "x": 0.5652,
+     "y": 0.6617,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 0.1,
+     "toca": "calzada_iztapalapa",
+     "distancia_m": 93.3
+    },
+    {
+     "id": "puerta_sur",
+     "x": 0.4957,
+     "y": 0.5092,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": -22.3,
+     "toca": "recinto_sagrado",
+     "distancia_m": 241.3
+    },
+    {
+     "id": "templo_mayor",
+     "x": 0.5714,
+     "y": 0.3259,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": -4.4,
+     "toca": "templo_mayor_capillas",
+     "distancia_m": 454.0
+    }
+   ]
+  },
+  {
+   "id": "calzada",
+   "etiquetas": [
+    {
+     "id": "puente",
+     "x": 0.3066,
+     "y": 0.5929,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": -1.5,
+     "toca": "puentes_tlacopan",
+     "distancia_m": 52.8
+    },
+    {
+     "id": "calzada_tlacopan",
+     "x": 0.5181,
+     "y": 0.4823,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 0.2,
+     "toca": "calzada_tlacopan",
+     "distancia_m": 85.8
+    }
+   ]
+  },
+  {
+   "id": "acueducto",
+   "etiquetas": [
+    {
+     "id": "canos",
+     "x": 0.5331,
+     "y": 0.4624,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": -2.5,
+     "toca": "acueducto_tlacopan",
+     "distancia_m": 24.1
+    },
+    {
+     "id": "calzada_tlacopan",
+     "x": 0.4815,
+     "y": 0.2509,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 0.1,
+     "toca": "calzada_tlacopan",
+     "distancia_m": 44.5
+    }
+   ]
+  },
+  {
+   "id": "chinampas",
+   "etiquetas": [
+    {
+     "id": "chinampas",
+     "x": 0.5,
+     "y": 0.5329,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": -2.1,
+     "toca": "lago",
+     "distancia_m": 113.7
+    },
+    {
+     "id": "lago",
+     "x": 0.5,
+     "y": 0.3258,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 0.0,
+     "toca": "lago",
+     "distancia_m": 397.0
+    }
+   ]
+  },
+  {
+   "id": "lago",
+   "etiquetas": [
+    {
+     "id": "canoas",
+     "x": 0.5028,
+     "y": 0.5334,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": -5.9,
+     "toca": "lago",
+     "distancia_m": 67.5
+    },
+    {
+     "id": "lago",
+     "x": 0.5229,
+     "y": 0.4478,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 0.0,
+     "toca": "lago",
+     "distancia_m": 794.2
+    }
+   ]
+  }
+ ]
+}

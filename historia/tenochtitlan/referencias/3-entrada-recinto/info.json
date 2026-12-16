@@ -13,7 +13,7 @@
  "lente_mm": 28,
  "profundidad": {
   "rango_m": [
-   5.26,
+   5.2,
    1104.0
   ],
   "medida": "distancia sobre el eje de la cámara (Z de vista)",
