@@ -49,6 +49,12 @@ const leerEstilo = () => { try { const e = localStorage.getItem(CLAVE_ESTILO); r
 export const ESTILOS = {
   suave: { azul: "#cfe4ff", claro: "#ffffff", fresP: 0.9, fres: 0.35, base: 0.13, inter: 0, halo: 0.10, esc: 0, escV: 0, resp: 0.35, gan: 0.9, aditiva: true, dibuja: false, desvanece: 0.6, chispas: 0, chispasV: 1, chispasVida: 0.9 },
   cristal: { azul: "#dbe7ef", claro: "#ffffff", fresP: 5, fres: 0.55, base: 0.2, inter: 0, halo: 0, esc: 0, escV: 0, resp: 0, gan: 0.85, aditiva: false, dibuja: false, desvanece: 0.3, chispas: 12, chispasV: 0.35, chispasVida: 1.6 },
+  // rediseño (propuestas para que Gato elija en manos/variantes.html): solo borde fresnel, sin pliegues (liso: el borde
+  // se calcula con normales alisadas; solido: no se transparentan los dedos de atrás), se desvanecen antes de la muñeca
+  // (muneca: de dónde a dónde, en metros desde la muñeca) y la intensidad depende de la cercanía (kmin: lo que queda lejos)
+  contorno: { azul: "#1b78e6", claro: "#7fc0ff", fresP: 2.4, fres: 1.9, base: 0, inter: 0, halo: 0, esc: 0, escV: 0, resp: 0, gan: 1, aditiva: false, dibuja: false, desvanece: 0.3, chispas: 0, chispasV: 1, chispasVida: 0.9, liso: 1, solido: true, muneca: [0.0, 0.07], kmin: 0.12 },
+  bruma: { azul: "#6fb2ff", claro: "#d9ecff", fresP: 1.2, fres: 0.85, base: 0.1, inter: 0, halo: 0.3, esc: 0, escV: 0, resp: 0, gan: 1, aditiva: false, dibuja: false, desvanece: 0.45, chispas: 0, chispasV: 1, chispasVida: 0.9, liso: 1, solido: true, muneca: [0.01, 0.1], kmin: 0.15 },
+  vidrio: { azul: "#23408e", claro: "#9db8ff", fresP: 1.8, fres: 1.3, base: 0.09, inter: 0, halo: 0, esc: 0, escV: 0, resp: 0, gan: 1, aditiva: false, dibuja: false, desvanece: 0.3, chispas: 0, chispasV: 1, chispasVida: 0.9, liso: 1, solido: true, muneca: [0.0, 0.08], kmin: 0.18 },
   holograma: { azul: "#3fb6ff", claro: "#d6f3ff", fresP: 3, fres: 1.5, base: 0.02, inter: 0.12, halo: 0.25, esc: 0.9, escV: 6, resp: 0, gan: 0.5, aditiva: true, dibuja: true, desvanece: 0.25, chispas: 1, chispasV: 1, chispasVida: 0.9 },
 };
 const leerEncendida = () => { try { if (/[?&]manos=0\b/.test(location.search)) return false; return localStorage.getItem(CLAVE) !== "0"; } catch { return true; } };
@@ -60,6 +66,9 @@ const VERT = /* glsl */`
 varying vec3 vN; varying vec3 vPV; varying vec3 vLoc;
 void main() {
   #include <beginnormal_vertex>
+  #ifdef LISO
+  objectNormal = normalize(mix(objectNormal, normalS, uLiso));   // sin pliegues: el borde sale de la forma grande
+  #endif
   #include <morphnormal_vertex>
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
@@ -74,10 +83,10 @@ void main() {
   #endif
   vPV = mv.xyz;
   gl_Position = projectionMatrix * mv;
-}`.replace("#include <common>", "#include <common>\nuniform mat4 uMano;");
+}`.replace("#include <common>", "#include <common>\nuniform mat4 uMano;\n#ifdef LISO\nattribute vec3 normalS; uniform float uLiso;\n#endif");
 const FRAG = /* glsl */`
-uniform float uT, uInt, uAparece, uDestello, uVida, uParpadeo, uHueco, uFresP, uFres, uBase, uInter, uHalo, uEsc, uEscV, uResp, uGan;
-uniform vec2 uDedo; uniform vec3 uAzul, uClaro;
+uniform float uT, uInt, uAparece, uDestello, uVida, uParpadeo, uHueco, uFresP, uFres, uBase, uInter, uHalo, uEsc, uEscV, uResp, uGan, uKmin;
+uniform vec2 uDedo, uMun; uniform vec3 uAzul, uClaro;
 varying vec3 vN; varying vec3 vPV; varying vec3 vLoc;
 void main() {
   float ndv = abs(dot(normalize(vN), normalize(-vPV)));
@@ -99,12 +108,13 @@ void main() {
   float frente = uAparece * 0.30 - 0.07;                                              // se dibuja de la muñeca a las puntas
   float dib = smoothstep(frente, frente - 0.015, vLoc.y);
   float borde = smoothstep(0.012, 0.0, abs(vLoc.y - frente)) * (1.0 - step(0.999, uAparece));
-  float k = (0.45 + 0.55 * uInt + uDestello) * mix(1.0, 0.25 + 0.75 * step(0.5, fract(uT * 14.0)), uParpadeo);
+  float k = (uKmin + (1.0 - uKmin) * uInt + uDestello) * mix(1.0, 0.25 + 0.75 * step(0.5, fract(uT * 14.0)), uParpadeo);
   #ifdef HALO
   float a = uHalo * pow(ndv, 2.5) * k * dib * uVida * uGan * resp;                      // brillo suave alrededor (cara de atrás de la cáscara)
   #else
   float a = (uBase + inter + uFres * f + 0.22 * esc + borde) * k * dib * uVida * uGan * resp * aa;
   #endif
+  if (uMun.y > uMun.x) a *= smoothstep(uMun.x, uMun.y, vLoc.y + 0.07);            // se desvanece antes de la muñeca (la muñeca está en y = −0.07)
   a *= smoothstep(uHueco * 0.6, uHueco, distance(gl_FragCoord.xy, uDedo));         // nunca tapa el dedo
   vec3 c = mix(uAzul, uClaro, clamp(f * 0.6 + uDestello + borde, 0.0, 1.0)) * (0.7 + 0.8 * uInt);
   gl_FragColor = vec4(min(c, vec3(1.0)), clamp(a, 0.0, 1.0));                         // aditiva: el alfa también suma (lienzo transparente)
@@ -113,13 +123,15 @@ void main() {
 export function crearManos({ escena, renderer, cargador, url, particulas = 120, escala = 1, lado = "der" } = {}) {
   const U = {
     uT: { value: 0 }, uInt: { value: 0.5 }, uAparece: { value: 0 }, uDestello: { value: 0 }, uVida: { value: 1 }, uParpadeo: { value: 0 },
-    uHueco: { value: 0 }, uFresP: { value: 2 }, uFres: { value: 0.9 }, uBase: { value: 0.03 }, uInter: { value: 0 }, uHalo: { value: 0 }, uEsc: { value: 1 }, uEscV: { value: 1.5 }, uResp: { value: 0 }, uGan: { value: 1 }, uDedo: { value: new THREE.Vector2(-1e4, -1e4) }, uMano: { value: new THREE.Matrix4() },
+    uHueco: { value: 0 }, uFresP: { value: 2 }, uFres: { value: 0.9 }, uBase: { value: 0.03 }, uInter: { value: 0 }, uHalo: { value: 0 }, uEsc: { value: 1 }, uEscV: { value: 1.5 }, uResp: { value: 0 }, uGan: { value: 1 }, uKmin: { value: 0.45 }, uLiso: { value: 0 }, uMun: { value: new THREE.Vector2(0, 0) }, uDedo: { value: new THREE.Vector2(-1e4, -1e4) }, uMano: { value: new THREE.Matrix4() },
     uAzul: { value: new THREE.Color("#3fb6ff") }, uClaro: { value: new THREE.Color("#d6f3ff") },
   };
   const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false,
     blending: THREE.AdditiveBlending, side: THREE.FrontSide });
   const matH = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false,
     blending: THREE.AdditiveBlending, side: THREE.BackSide, defines: { HALO: "" } });
+  // «solido»: primero la mano escribe solo su profundidad; así el borde de un dedo no se ve a través de otro
+  const matD = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: true, colorWrite: false, side: THREE.FrontSide });
   const raiz = new THREE.Group(); raiz.name = "mano_holograma"; raiz.visible = false; raiz.scale.set(lado === "izq" ? -escala : escala, escala, escala);   // izquierda: en espejo (three voltea las caras solo)
   const M = { lista: false, visible: false, encendida: leerEncendida(), poseActual: null, cargar, mostrar, pose, colocar, intensidad,
     destello, parpadeo, dedo, soltar, demo, cortarDemo, paso, encender, agarre, orientar, orientarDesde, orientarEje, peligro, raiz, enDemo: () => !!dem, estilo: leerEstilo(), ponerEstilo,
@@ -135,7 +147,7 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
       pos: raiz.position.toArray(), estilo: M.estilo, lado, uVida: +U.uVida.value.toFixed(2), chispasN: nChispas,
       largo: M.lista ? +largo().toFixed(3) : 0, peligro: tPeligro > 0, color: "#" + U.uAzul.value.getHexString() }) };
   let tPeligro = 0;
-  let malla = null, nodo = null, halo = null, esq = null, cargando = null, quiere = null, fase = "oculta", tFase = 0, metaInt = 0.5, tParpadeo = 0, dem = null, tDest = -1, pegar = true, nChispas = 0;
+  let malla = null, nodo = null, halo = null, fondo = null, esq = null, cargando = null, quiere = null, fase = "oculta", tFase = 0, metaInt = 0.5, tParpadeo = 0, dem = null, tDest = -1, pegar = true, nChispas = 0;
   const metaP = new THREE.Vector3(), metaQ = new THREE.Quaternion();
   // largo de la mano en el mundo (muñeca a la punta del medio): 19 cm en una mano adulta
   // (la malla viene cuantizada: se mide en el sistema de la mano, como el escáner, y se pasa a metros con la escala)
@@ -148,8 +160,10 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
     const e = ESTILOS[nombre] || ESTILOS.holograma; M.estilo = ESTILOS[nombre] ? nombre : "holograma";
     try { localStorage.setItem(CLAVE_ESTILO, M.estilo); } catch { /* sin almacenamiento */ }
     U.uAzul.value.set(e.azul); U.uClaro.value.set(e.claro);
+    U.uKmin.value = e.kmin ?? 0.45; U.uLiso.value = e.liso || 0; U.uMun.value.set(...(e.muneca || [0, 0]));
+    if (fondo) fondo.visible = !!e.solido;
     for (const [u, k] of [["uFresP", "fresP"], ["uFres", "fres"], ["uBase", "base"], ["uInter", "inter"], ["uHalo", "halo"], ["uEsc", "esc"], ["uEscV", "escV"], ["uResp", "resp"], ["uGan", "gan"]]) U[u].value = e[k];
-    mat.blending = e.aditiva ? THREE.AdditiveBlending : THREE.NormalBlending; mat.needsUpdate = true;
+    mat.blending = matH.blending = e.aditiva ? THREE.AdditiveBlending : THREE.NormalBlending; mat.needsUpdate = matH.needsUpdate = true;
     if (halo) halo.visible = e.halo > 0;
     matP.color.set(e.aditiva ? "#7fd4ff" : "#eef6ff");
   }
@@ -183,8 +197,21 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
     const tabla = {};
     for (const [n, t] of Object.entries(poses)) { tabla[n] = {}; for (const [h, q] of Object.entries(t)) tabla[n][h] = new THREE.Quaternion(...q); pesos[n] = 0; metas[n] = 0; }
     esq = { huesos, tabla };
+    alisar(malla.geometry); for (const m of [mat, matH, matD]) { m.defines = { ...m.defines, LISO: "" }; m.needsUpdate = true; }
     halo = malla.clone(); halo.material = matH; halo.renderOrder = 19; halo.frustumCulled = false; halo.visible = ESTILOS[M.estilo].halo > 0;
-    malla.parent.add(halo);
+    fondo = malla.clone(); fondo.material = matD; fondo.renderOrder = 18; fondo.frustumCulled = false; fondo.visible = !!ESTILOS[M.estilo].solido;
+    malla.parent.add(halo, fondo);
+  }
+  // normales alisadas (atributo normalS): cada vértice promedia la de sus vecinos varias veces; se borran pliegues y arrugas
+  function alisar(geo, pasadas = 14) {
+    const n = geo.attributes.normal, N = n.count, ix = geo.index.array, a = new Float32Array(N * 3), b = new Float32Array(N * 3), v = new THREE.Vector3();
+    for (let k = 0; k < N; k++) { v.fromBufferAttribute(n, k).normalize(); a[k * 3] = v.x; a[k * 3 + 1] = v.y; a[k * 3 + 2] = v.z; }
+    for (let p = 0; p < pasadas; p++) {
+      b.set(a);
+      for (let t = 0; t < ix.length; t += 3) for (let i = 0; i < 3; i++) { const u = ix[t + i] * 3, w = ix[t + (i + 1) % 3] * 3; for (let c = 0; c < 3; c++) { b[u + c] += a[w + c]; b[w + c] += a[u + c]; } }
+      for (let k = 0; k < N * 3; k += 3) { const l = Math.hypot(b[k], b[k + 1], b[k + 2]) || 1; a[k] = b[k] / l; a[k + 1] = b[k + 1] / l; a[k + 2] = b[k + 2] / l; }
+    }
+    geo.setAttribute("normalS", new THREE.BufferAttribute(a, 3));
   }
   const qM = new THREE.Quaternion();
   function posarEsqueleto() {

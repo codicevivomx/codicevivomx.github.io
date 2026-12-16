@@ -1954,6 +1954,26 @@ así cada Guíame pide solo lo nuevo. Datos con fuente al final de esta sección
 
 Cada tanda con su turno del semáforo; la más larga duró 19 min.
 
+## Encargo (16 dic, tarde) · bisect del dinamómetro, pedidos de la balanza y rediseño de manos
+
+### Parte 3 · rediseño de manos: tres variantes para que Gato elija
+
+- **Página de prueba:** `plantilla/interactivos/manos/variantes.html`. La mano de hoy y tres propuestas, lado a lado,
+  sobre un vaso claro y una pieza oscura. Control «Qué tan cerca estás del lugar correcto» (0 a 100 %), cuatro posturas,
+  fondo oscuro, dar vuelta y peligro (rojo). «Usar en las piezas» guarda la variante en el aparato (`cv-manos-estilo`) y
+  las piezas la usan al abrirlas; no cambia lo que ve nadie más.
+- **Las tres** (estilos nuevos en `ESTILOS` de `manos.js`; los tres de antes no cambian): **A · Contorno** (línea azul
+  en el borde, nada adentro), **B · Bruma** (borde ancho y suave, relleno leve y halo), **C · Tinta** (añil del Códice,
+  relleno leve). Ninguna suma luz (mezcla normal): se leen igual en fondo claro, que es el de las piezas.
+- **Fresnel sin pliegues:** el borde se calcula con normales alisadas (`alisar`, 14 pasadas al cargar la mano 2) y la
+  mano escribe antes su profundidad (`solido`), así no se ve el borde de un dedo a través de otro.
+- **Antes de la muñeca:** la opacidad baja a cero de la palma hacia la muñeca (`muneca`); ya no se ve el corte.
+- **Cercanía:** `MANO.intensidad(0…1)` ya existía; en las variantes lo lejano queda casi invisible (`kmin` 0.12 a 0.18,
+  antes 0.45). **Falta** (cuando Gato elija): que cada pieza mande la cercanía real al lugar correcto; hoy mandan
+  valores fijos en casi todos los gestos.
+- **Comprobado:** los seis estilos cargan sin errores con la mano 1 (ligera) y la mano 2 en `manos/vista.html`.
+  **Sin correr:** las suites de las piezas con el `manos.js` nuevo (esperan turno del semáforo).
+
 ## Pedidos
 - **C → A · pellizcar sobre un panel agranda la página (punto 3 del mono):** de acuerdo en resolverlo una vez en el
   kit. Sugerencia: `touch-action: pan-x pan-y` en la carcasa (`.escena`, paneles y tarjetas de `demo.css`), que deja
