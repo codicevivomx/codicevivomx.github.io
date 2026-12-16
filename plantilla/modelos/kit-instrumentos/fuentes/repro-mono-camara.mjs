@@ -14,7 +14,7 @@ for (const p of PIEZAS) {
     if (b) { await toca("touchStart", [b]); await A.w(50); await toca("touchEnd", []); }
     await hasta(`!!window.${g} && (${g}.listo ? ${g}.listo() : true) && (!document.getElementById("cargando") || document.getElementById("cargando").hidden)`);
     await A.w(1500);
-    const lee = () => A.evalua(`(() => { const g = ${g}, c = g.cam(), C = g.camaraKit ? g.camaraKit() : g.CAM; return JSON.stringify({ cam: c.slice(0, 3), t: c.length > 3 ? c.slice(3) : g.objetivo ? g.objetivo().map((v) => +v.toFixed(4)) : null, dentro: C ? C.dentro() : null, pegada: C ? C.pegada() : null, rescates: C ? C.rescates : null, zoom: visualViewport.scale }); })()`);
+    const lee = () => A.evalua(`(() => { const g = ${g}, c = g.cam(), C = g.camaraKit ? g.camaraKit() : g.CAM; return JSON.stringify({ cam: c.slice(0, 3), t: c.length > 3 ? c.slice(3) : g.objetivo ? g.objetivo().map((v) => +v.toFixed(4)) : null, suelo: C && C.suelo ? +C.suelo().toFixed(4) : null, bajo: C && C.bajoLaMesa ? C.bajoLaMesa() : null, dentro: C ? C.dentro() : null, pegada: C ? C.pegada() : null, rescates: C ? C.rescates : null, zoom: visualViewport.scale }); })()`);
     console.log(p, "inicio  ", await lee());
     // un punto del lienzo, abajo, donde el dedo llega al lienzo
     const pt = await A.evalua(`(() => { const c = document.querySelector("#lienzo canvas") || document.querySelector("canvas"); for (const y of [600, 560, 520, 480, 440, 400]) for (const x of [180, 120, 240]) { if (document.elementFromPoint(x - 30, y) === c && document.elementFromPoint(x + 30, y) === c) return { x, y }; } return null; })()`);

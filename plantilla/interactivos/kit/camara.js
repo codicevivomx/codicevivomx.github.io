@@ -2,7 +2,7 @@
 //  · límites: no se aleja más de lo que hace falta para ver todo (ni se acerca más que `minDistance` de la página) y el
 //    punto que mira nunca sale de la caja del instrumento (por si la página deja desplazar);
 //  · doble toque (o doble clic) en un lugar libre → vista completa;
-//  · rescate: si al soltar la cámara quedó dentro de una pieza o pegada a ella, regresa sola a la vista completa;
+//  · rescate: si al soltar la cámara quedó dentro de una pieza, pegada a ella o bajo la mesa, regresa sola a la vista completa;
 //  · navegación (13 dic, todas las piezas): la rueda y el pellizco acercan hacia el punto bajo el cursor / entre los dedos
 //    (zoomToCursor); en PC, arrastrar con clic derecho o con Shift desplaza la vista (en cel no: dos dedos solo acercan);
 //    doble clic sobre un objeto lo encuadra (sobre un lugar libre, vista completa). El punto que se mira nunca sale de la
@@ -89,7 +89,7 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
 
   const rc = new THREE.Raycaster(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
   const C = { rescates: 0, dobles: 0, encuadres: 0, agarres: 0, selecciones: 0 };
-  let enGesto = false, tRev = 0, malas = 0, tCaja = -1e9, viaje = null, mano = null;
+  let enGesto = false, tRev = 0, malas = 0, tCaja = -1e9, viaje = null, mano = null, suelo = -Infinity;
   controles.zoomToCursor = true;
   // paneo: clic derecho o Shift con el mouse; con el dedo no (el segundo dedo solo acerca). Fase de captura: corre antes
   // que el pointerdown de OrbitControls en el mismo lienzo.
@@ -144,15 +144,19 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     if (viaje) { pasoViaje(t); return; }
     // acercar al cursor y desplazar mueven el punto que se mira: nunca sale de la caja de toda la pieza (holgura del 10 %).
     // Siempre, no solo con activo(): mientras se arrastra, la página suele tener un gesto abierto (activo() da falso).
-    if (t - tCaja > 2000) { tCaja = t; caja.makeEmpty(); for (const m of mallas()) caja.expandByObject(m); if (!caja.isEmpty()) caja.expandByScalar(caja.getSize(v).length() * 0.1); }
+    // Hacia abajo no hay holgura (16 dic): con ella, pellizcar cerca de la orilla de abajo bajaba el punto que se mira
+    // por debajo de la mesa y la cámara se iba tras él: pantalla vacía y ningún rescate (lo halló probar-mono.mjs).
+    if (t - tCaja > 2000) { tCaja = t; caja.makeEmpty(); for (const m of mallas()) caja.expandByObject(m); if (!caja.isEmpty()) { suelo = caja.min.y; caja.expandByScalar(caja.getSize(v).length() * 0.1); caja.min.y = suelo; } else suelo = -Infinity; }
     if (!caja.isEmpty()) controles.target.clamp(caja.min, caja.max);
     if (enGesto || !activo() || t - tRev < 220) return;
     tRev = t;
     if (pos.distanceToSquared(camara.position) < 1e-10 && !malas) return;      // quieta y ya revisada
     pos.copy(camara.position);
     const lista = mallas();
-    if (dentro(lista) || pegada(lista)) { if (++malas >= 2) { malas = 0; C.rescates++; volver(); } } else malas = 0;
+    if (bajoLaMesa() || dentro(lista) || pegada(lista)) { if (++malas >= 2) { malas = 0; C.rescates++; volver(); } } else malas = 0;
   }
+  // bajo la mesa: la cámara quedó más abajo que lo más bajo de toda la pieza (desde ahí no se ve nada: las mallas son de una cara)
+  const bajoLaMesa = () => camara.position.y < suelo - 1e-4;
   controles.addEventListener("start", () => { enGesto = true; viaje = null; });
   controles.addEventListener("end", () => { enGesto = false; pos.set(1e9, 0, 0); });
 
@@ -384,7 +388,7 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   }
 
   limites();
-  return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b }), medirMarco, verTodo, cortadas,
+  return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, bajoLaMesa, suelo: () => suelo, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b }), medirMarco, verTodo, cortadas,
     mallas, objetoDe, objetoEn, pantallaDe, ir, viajando: () => !!viaje, seleccion: () => sel?.o.name ?? null, soltarSeleccion: soltarSel,
     conMano: (m) => { mano = m; } });
 }
