@@ -846,6 +846,29 @@ def poner_recorrido(r):
 
 REC = {r["id"]: poner_recorrido(r) for r in D["recorridos"]}
 
+# ---------------- Lugares: vista cercana y vuelo hasta ella (datos.json → lugares, vuelos) ----------------
+# La cámara viaja en línea recta de la vista «desde» a la cámara del lugar, con arranque y frenado suaves; la mira y la
+# lente cambian al mismo paso. Lleva una clave por cuadro (no depende de las curvas de Blender).
+LUG = {l["id"]: poner_camara({"id": "lugar-" + l["id"], **l["camara"]}) for l in D.get("lugares", [])}
+def poner_vuelo(l):
+    a, b, n = next(c for c in D["camaras"] if c["id"] == l["desde"]), l["camara"], l["cuadros"]
+    ob = bpy.data.objects.new("vuelo-" + l["id"], datos_camara("vuelo-" + l["id"], a["lente_mm"], a["sensor_mm"], a["pos"][2]))
+    CAMS.objects.link(ob); ob.rotation_mode = "QUATERNION"
+    q_ant = None
+    for k in range(n):
+        t = k / (n - 1); s = t * t * t * (t * (6 * t - 15) + 10)   # 0 → 1 con velocidad y aceleración cero en los extremos
+        pos = Vector(a["pos"]).lerp(Vector(b["pos"]), s); mira = Vector(a["mira"]).lerp(Vector(b["mira"]), s)
+        q = mirar(pos, mira)
+        if q_ant is not None and q_ant.dot(q) < 0: q.negate()
+        q_ant = q
+        ob.location = pos; ob.rotation_quaternion = q
+        ob.data.lens = a["lente_mm"] * (b["lente_mm"] / a["lente_mm"]) ** s
+        ob.data.clip_start = max(0.3, pos.z / 50)
+        ob.keyframe_insert("location", frame=k + 1); ob.keyframe_insert("rotation_quaternion", frame=k + 1)
+        ob.data.keyframe_insert("lens", frame=k + 1); ob.data.keyframe_insert("clip_start", frame=k + 1)
+    return ob
+VUELO = {l["id"]: poner_vuelo(l) for l in D.get("lugares", [])}
+
 # ---------------- Templo Mayor en corte (datos.json → corte) ----------------
 # Un plano vertical N-S por el centro del templo (gira con él) quita la mitad poniente. Cada etapa interior se
 # corta «desfase_por_etapa_m» más al poniente que la que la cubre, para que asome su contorno. El corte se hace
@@ -1035,6 +1058,25 @@ if quiere("etapas"):
         render_vista(ETAPAS_CAM, "%s/%d-%s" % (et_["carpeta"], i + 1, n), {"vista": "Templo Mayor, etapa " + n, "etapa": n, "nombre": e_["nombre"], "sin_fuente": e_["sin_fuente"],
                      "pos": et_["camara"]["pos"], "mira": et_["camara"]["mira"], "lente_mm": et_["camara"]["lente_mm"]})
     con_etapa(None)
+
+# Lugares: la vista de llegada completa (referencias/lugares/<id>/) y los cuadros del vuelo, solo en color
+# (vuelos-cuadros/<id>/NNN.png, no se suben: pagina/fuentes/construir.mjs hace con ellos los videos de la página).
+#   --solo=lugares   las vistas de llegada      --solo=vuelos   todos los vuelos      --solo=vuelo-<id>   uno
+vu_ = D.get("vuelos", {})
+for l in D.get("lugares", []):
+    if quiere("lugares") or quiere("lugar-" + l["id"]):
+        render_vista(LUG[l["id"]], "%s/%s" % (vu_["carpeta"], l["id"]), {"vista": l["nombre"], "pos": l["camara"]["pos"], "mira": l["camara"]["mira"], "lente_mm": l["camara"]["lente_mm"]})
+    if quiere("vuelos") or quiere("vuelo-" + l["id"]):
+        t_ = time.time()
+        carpeta = os.path.join(AQUI, "vuelos-cuadros", l["id"]); os.makedirs(carpeta, exist_ok=True)
+        ESC.camera = VUELO[l["id"]]; ESC.render.resolution_x, ESC.render.resolution_y = vu_["resolucion"]
+        ajustes("color")
+        for k in range(1, l["cuadros"] + 1):
+            ESC.frame_set(k); ESC.render.filepath = os.path.join(carpeta, "%03d.png" % k)
+            bpy.ops.render.render(write_still=True)
+        TIEMPOS["vuelo-" + l["id"]] = round(time.time() - t_, 1)
+        print("VUELO", l["id"], l["cuadros"], "cuadros en %.1f s" % (time.time() - t_))
+ESC.frame_set(1); ESC.render.resolution_x, ESC.render.resolution_y = 1920, 1080
 
 # Planta con la regla de 100 m
 if quiere("planta"):

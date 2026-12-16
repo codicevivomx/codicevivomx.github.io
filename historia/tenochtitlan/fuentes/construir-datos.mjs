@@ -456,6 +456,7 @@ const xo = sobre(tramoTlalpan, 800);          // a 800 m de Xoloc (la entrada a 
 const xoMira = sobre(tramoTlalpan, 0);
 // vista 5: en la orilla poniente de la plaza, sobre el pasillo E-O de puestos más cercano al templo
 // (retícula de tlatelolco_puestos: pasillos E-O centrados en v = 10·k + 2 en coordenadas giradas)
+const etapasCam = { pos: [...rotP([-150, -120], ROT_TM).map(r1), ZR + 75], mira: [...rotP([-6, 0], ROT_TM).map(r1), ZR + 22], lente_mm: 35 };   // también es la llegada del vuelo al Templo Mayor
 const camMercado = (() => {
   const loc = (q) => rotP(q, -ORI), mun = (q) => rotP(q, ORI).map(r1);
   const t = loc(P("lugar_tlatelolco_zona")), pz = loc(plaza.posicion);
@@ -482,9 +483,28 @@ const recorridos = [
   { id: "d-aerea-diagonal-a-templo", nombre: "De la aérea en diagonal al frente del Templo Mayor (muestra de enero)", desde: "7-aerea-diagonal", hasta: "4-frente-templo-mayor", cuadros: 240, paso: [[-260, -120, 120], [-200, 0, 25]] },
   { id: "c-entrada-a-templo", nombre: "De la entrada al frente del Templo Mayor", desde: "3-entrada-recinto", hasta: "4-frente-templo-mayor", cuadros: 180, paso: [[...rotP([-215, 26], ROT_TM).map(r1), altoTop + 1.6], [...rotP([-125, 24], ROT_TM).map(r1), altoTop + 1.6]] },   // rodea por el norte el templo de Ehécatl y el tzompantli
 ];
+// ---------- Lugares a los que vuela la cámara (encargo del 15 dic): de la vista 7 a una vista cercana de cada lugar
+// Cada cámara de llegada es un encuadre elegido (sin fuente: es un punto de vista, no un dato). «cuadros» a 30 por segundo.
+const dirTlac = (() => { const [a, b] = tlacopan, L = dist(a, b); return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; })();   // de la ciudad a tierra firme
+const nTlac = [-dirTlac[1], dirTlac[0]];                                    // hacia el sur de la calzada
+const enTlac = (d, lado = 0) => [tlacopan[0][0] + dirTlac[0] * d + nTlac[0] * lado, tlacopan[0][1] + dirTlac[1] * d + nTlac[1] * lado];
+const PUENTE1 = cortTlac[0];                                                // la primera cortadura con puente (metros desde la puerta)
+const ORILLA_OTE = [1075, 60];                                              // en el lago, junto a la orilla oriente de la isla
+const lugares = [
+  { id: "templo", nombre: "Templo Mayor", camara: { ...etapasCam } },
+  { id: "recinto", nombre: "Recinto sagrado", camara: { pos: [-360, -150, ZR + 95], mira: [-130, 0, ZR + 2], lente_mm: 28 } },
+  { id: "calzada", nombre: "Calzada de Tlacopan", camara: { pos: [...enTlac(PUENTE1 + 42, 26), SOBRE_LAGO + 11], mira: [...enTlac(PUENTE1 - 30, -2), SOBRE_LAGO], lente_mm: 28 } },
+  { id: "acueducto", nombre: "Acueducto de Chapultepec", camara: { pos: [...enTlac(350 + 15, -21), SOBRE_LAGO + 13], mira: [...enTlac(350 - 5, -9), SOBRE_LAGO + 1], lente_mm: 28 } },
+  { id: "chinampas", nombre: "Chinampas", camara: { pos: [840, 140, 28], mira: [930, 230, 0], lente_mm: 24 } },
+  { id: "lago", nombre: "El lago y el albarradón", camara: { pos: [ORILLA_OTE[0] - 7, ORILLA_OTE[1] - 48, 5], mira: [ORILLA_OTE[0] + 28, ORILLA_OTE[1] + 60, 0], lente_mm: 28 } },
+  { id: "palacio", nombre: "Casas Nuevas de Moctezuma", camara: { pos: [-150, -190, SOBRE_LAGO + 70], mira: [30, -330, SOBRE_LAGO + 2], lente_mm: 28 } },
+  { id: "iztapalapa", nombre: "Calzada de Iztapalapa", camara: { pos: [-100, -440, SOBRE_LAGO + 18], mira: [-66, -190, SOBRE_LAGO + 3], lente_mm: 24 } },
+].map((l) => ({ ...l, desde: "7-aerea-diagonal", cuadros: 90, camara: { ...l.camara, pos: l.camara.pos.map(r1), mira: l.camara.mira.map(r1), sensor_mm: 36, resolucion: [1920, 1080] } }));
+const vuelos = { carpeta: "lugares", cuadros_por_segundo: 30, resolucion: [1280, 720],
+  nota: "La cámara viaja de la vista «desde» a la cámara de cada lugar con arranque y frenado suaves (posición, mira y lente). La vista de llegada se guarda completa (4 imágenes) en referencias/lugares/<id>/; los cuadros del vuelo, solo en color, en vuelos-cuadros/<id>/ (no se suben: de ahí salen los videos de la página)." };
 const planta = { centro: [-370, 180], ancho_m: 8600, altura: 3000, resolucion: [3840, 2160], nota: "vista cenital ortográfica; abarca las dos islas completas (y de −2021 a 2382 m) y la regla de 100 m abajo a la izquierda" };
 const etapas = { orden: ["I", "II", "III", "IVa", "IVb", "V", "VI", "VII"], carpeta: "etapas",
-  camara: { pos: [...rotP([-150, -120], ROT_TM).map(r1), ZR + 75], mira: [...rotP([-6, 0], ROT_TM).map(r1), ZR + 22], lente_mm: 35, sensor_mm: 36, resolucion: [1920, 1080] },
+  camara: { ...etapasCam, sensor_mm: 36, resolucion: [1920, 1080] },
   nota: "Cuadros clave del Templo Mayor creciendo: la misma cámara (desde el suroeste, a 75 m de alto) y en cada cuadro solo la etapa que toca; lo demás es la ciudad de 1519. Solo la planta de la VI y la VII, el alto de la VII y la plataforma de la IVb tienen medida con fuente: las demás etapas son esquema en gris." };
 const corte = { elemento: "templo_mayor", plano: "vertical norte-sur por el centro del templo (gira con él)", quita: "poniente", desfase_por_etapa_m: 0.25, nota: "Cada etapa interior se corta 0.25 m más al poniente que la que la cubre, para que se vea su contorno en el corte." };
 
@@ -495,7 +515,7 @@ const datos = {
   fuentes: FUENTES,
   elementos: E,
   figuras: FIG,
-  camaras, recorridos, planta, corte, etapas,
+  camaras, recorridos, lugares, vuelos, planta, corte, etapas,
   comprobaciones: {
     isla_area_km2: Math.round((area(teno) + area(tlat)) / 1e4) / 100, isla_perimetro_m: Math.round(perim(contornoIsla)),
     recinto_lados_m: lados,

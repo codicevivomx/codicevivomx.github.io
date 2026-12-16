@@ -1,6 +1,8 @@
 // Tenochtitlan, 1519 — arma la página desde contenido.json (textos, puntos y fuentes) y fuentes.json (bibliografía).
 // Sin dependencias. Las imágenes van en img/<nombre>-960.webp (cel) e img/<nombre>-1920.webp (PC): cambiarlas por las
 // pintadas no toca este archivo. El efecto 3D de la parada 2 vive en relieve.js y se carga al acercarse a ella.
+// Parada 1: al tocar un lugar la cámara vuela hasta él (video corto, sin sonido, que se pide en ese momento); con
+// «reducir movimiento», ahorro de datos o si el video falla, la vista cercana entra con disolvencia (imagen fija).
 
 const aviso = () => { const a = document.getElementById("aviso"); if (a) a.hidden = false; };
 addEventListener("error", aviso);
@@ -50,13 +52,14 @@ function parada(e, n, total, cel) {
 }
 const marca = (C) => (C.etiqueta.provisional ? crea("span", { class: "marca", text: C.etiqueta.marca }) : null);
 
-// ---------- Paradas 1 y 3: puntos que se tocan ----------
+// ---------- Paradas 1 y 3: puntos que se tocan (en la 1, además, la cámara vuela al lugar) ----------
 function paradaPuntos(C, e, n, total) {
   const { sec, cuerpo } = parada(e, n, total, e.id === "llegada" ? "5 / 4" : "4 / 3");
   const lienzo = crea("div", { class: "lienzo" }, foto(e.imagen, e.alt, n > 1));
   const tarjeta = crea("div", { class: "tarjeta lado", "aria-live": "polite" });
   const cuenta = crea("p", { class: "cuenta" });
   const vistos = new Set();
+  const vuelo = e.vuelo ? vuelos(e, lienzo) : null;
   const botones = e.puntos.map((p, i) => {
     const b = crea("button", { class: "punto", type: "button", "aria-pressed": "false", "aria-label": `Punto ${i + 1}: ${p.nombre}`, "data-punto": p.id, text: String(i + 1) });
     b.style.left = (p.x / 19.2) + "%"; b.style.top = (p.y / 10.8) + "%";
@@ -64,10 +67,18 @@ function paradaPuntos(C, e, n, total) {
     lienzo.append(b);
     return b;
   });
+  // la lista de lugares: los mismos números que los puntos
+  const enLista = vuelo ? e.puntos.map((p, i) => {
+    const b = crea("button", { class: "lugar", type: "button", "aria-pressed": "false", "data-lugar": p.id }, crea("span", { class: "num", "aria-hidden": "true", text: String(i + 1) }), p.nombre);
+    b.addEventListener("click", () => elegir(i));
+    return b;
+  }) : [];
   function elegir(i) {
     const p = e.puntos[i];
     botones.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
-    vistos.add(i); botones[i].classList.add("visto");
+    enLista.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+    vistos.add(i); botones[i].classList.add("visto"); enLista[i]?.classList.add("visto");
+    vuelo?.ir(p);
     tarjeta.replaceChildren(
       crea("h3", {}, crea("span", { class: "num", "aria-hidden": "true", text: String(i + 1) }), p.nombre),
       crea("p", { class: "dato", text: p.texto }), citas(p.fuentes));
@@ -77,8 +88,90 @@ function paradaPuntos(C, e, n, total) {
   tarjeta.append(crea("p", { class: "vacio", text: `${e.instruccion} Hay ${e.puntos.length}.` }),
     C.etiqueta.provisional ? crea("p", { class: "vacio dato", text: C.etiqueta.gris }) : null);
   pintaCuenta();
-  cuerpo.append(crea("div", { class: "escenario" }, lienzo, marca(C)), crea("p", { class: "pie-imagen", text: e.pie }), tarjeta, cuenta);
+  const escenario = crea("div", { class: "escenario" }, lienzo, marca(C));
+  const pie = crea("p", { class: "pie-imagen", text: e.pie });
+  cuerpo.append(escenario, pie);
+  if (vuelo) {
+    vuelo.montar(escenario, pie);
+    cuerpo.append(crea("ul", { class: "lugares", "aria-label": e.vuelo.lista }, ...enLista.map((b) => crea("li", {}, b))));
+  }
+  cuerpo.append(tarjeta, cuenta);
   return sec;
+}
+
+// ---------- El vuelo de la parada 1 ----------
+// Capas dentro del lienzo, de abajo arriba: la vista general, el video del vuelo, la vista cercana (fija) y los puntos.
+// vuelos/<id>-ida-<ancho>.mp4 empieza en la vista general y acaba en la cercana; <id>-vuelta-… es el mismo al revés.
+function vuelos(e, lienzo) {
+  const video = crea("video", { class: "capa-vuelo", playsinline: true, preload: "none", "aria-hidden": "true", tabindex: "-1", disablepictureinpicture: true });
+  video.muted = true; video.defaultMuted = true;
+  const cerca = crea("img", { class: "capa-vuelo", alt: "", width: 1920, height: 1080, decoding: "async", draggable: "false" });
+  const volver = crea("button", { class: "volver", type: "button", hidden: true }, crea("span", { "aria-hidden": "true", text: "↩ " }), e.vuelo.volver);
+  const estado = crea("p", { class: "estado-vuelo", "aria-live": "polite", hidden: true });
+  lienzo.append(video, cerca);
+  let escenario = null, pie = null, actual = null, turno = 0;
+  const sinVideo = () => QUIETO.matches || navigator.connection?.saveData === true || !video.canPlayType || !video.canPlayType('video/mp4; codecs="avc1.42E01E"');
+  // el pie de la imagen dice qué se está viendo: la vista general o la cercana del lugar
+  const pon = (vista, id, nombre) => { escenario.dataset.vista = vista; escenario.dataset.lugar = id || ""; if (pie && vista !== "vuelo") pie.textContent = nombre ? e.vuelo.llegada + nombre + "." : e.pie; };
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // reproduce un video de principio a fin; resuelve true si llegó al final y false si no se pudo (red, formato, tiempo)
+  let soltar = null;   // corta el video anterior si se pide otro antes de que acabe
+  function reproducir(src, alEmpezar) {
+    soltar?.();
+    return new Promise((listo) => {
+      let fin = false;
+      let tope = setTimeout(() => acabar(false), 10000);   // tope para empezar: con red lenta, mejor la imagen fija que esperar más
+      function acabar(ok) {
+        if (fin) return; fin = true; clearTimeout(tope); soltar = null;
+        for (const [t, f] of oyentes) video.removeEventListener(t, f);
+        listo(ok);
+      }
+      soltar = () => acabar(false);
+      const oyentes = [["ended", () => acabar(true)], ["error", () => acabar(false)],
+        ["playing", () => { clearTimeout(tope); tope = setTimeout(() => acabar(false), 9000); estado.hidden = true; video.classList.add("ver"); alEmpezar?.(); }]];
+      for (const [t, f] of oyentes) video.addEventListener(t, f);
+      video.src = src; video.load();
+      const p = video.play();
+      if (p) p.catch(() => acabar(false));
+    });
+  }
+  async function llegar(p, t) {
+    cerca.alt = e.vuelo.llegada + p.nombre;
+    cerca.src = `img/lugar-${p.id}-${CEL.matches ? 960 : 1920}.webp`;
+    try { await cerca.decode(); } catch { /* si la imagen no llega, se queda el último cuadro del video */ }
+    if (t !== turno) return;
+    cerca.classList.add("ver"); estado.hidden = true;
+    volver.hidden = false; pon("lugar", p.id, p.nombre);
+  }
+  async function ir(p) {
+    if (!escenario || (actual && actual.id === p.id)) return;
+    const t = ++turno, venia = actual;
+    actual = p; volver.hidden = true; pon("vuelo", p.id);
+    // en cel la lista queda debajo de la imagen: que el vuelo se vea
+    const r = escenario.getBoundingClientRect();
+    if (r.top < 48 || r.bottom > innerHeight) escenario.scrollIntoView({ block: "center", behavior: QUIETO.matches ? "auto" : "smooth" });
+    if (sinVideo()) { if (venia) { cerca.classList.remove("ver"); await espera(260); if (t !== turno) return; } return llegar(p, t); }
+    estado.textContent = e.vuelo.cargando; estado.hidden = false;
+    if (!venia) video.classList.remove("ver");
+    await reproducir(`vuelos/${p.id}-ida-${CEL.matches ? 960 : 1280}.mp4`, () => cerca.classList.remove("ver"));
+    if (t !== turno) return;
+    await llegar(p, t);
+  }
+  async function regresar() {
+    if (!actual) return;
+    const t = ++turno, p = actual;
+    actual = null; volver.hidden = true; pon("vuelo", "");
+    if (!sinVideo()) {
+      await reproducir(`vuelos/${p.id}-vuelta-${CEL.matches ? 960 : 1280}.mp4`, () => cerca.classList.remove("ver"));
+      if (t !== turno) return;
+    }
+    cerca.classList.remove("ver"); video.classList.remove("ver"); estado.hidden = true;
+    pon("general", "");
+  }
+  volver.addEventListener("click", regresar);
+  addEventListener("keydown", (ev) => { if (ev.key === "Escape" && actual) regresar(); });
+  return { ir, montar(esc, pieImagen) { escenario = esc; pie = pieImagen; esc.classList.add("vuela"); esc.append(volver, estado); pon("general", ""); } };
 }
 
 // Botones junto a un deslizador: responden al soltar el dedo y no solo al «click». En Chrome, el primer toque después de

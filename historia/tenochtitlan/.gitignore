@@ -1,2 +1,5 @@
 *.blend1
 maqueta.blend
+vuelos-cuadros/
+# los vuelos de la página son videos cortos y ligeros (sin sonido): sí se suben
+!pagina/vuelos/*.mp4

@@ -1,12 +1,16 @@
 // construir.mjs — arma lo que la página «Tenochtitlan, 1519» carga: imágenes WebP para cel (960) y PC (1920), mapas de
-// profundidad para el efecto 3D, el mapa de etapas del corte y fuentes.json. Necesita ffmpeg en el PATH (sin más dependencias).
+// profundidad para el efecto 3D, el mapa de etapas del corte, los videos de los vuelos de la parada 1 y fuentes.json.
+// Necesita ffmpeg en el PATH (sin más dependencias).
 //     node historia/tenochtitlan/pagina/fuentes/construir.mjs
 //
 // Imágenes pintadas (después): pon la imagen de 1920 × 1080, con la misma cámara, en fuentes/pintadas/<nombre>.png
-// (aerea.png, templo.png, corte.png) y corre este script: salen con el mismo nombre y tamaño y el código no se toca.
+// (aerea.png, templo.png, corte.png, zocalo-1519.png, lugar-<id>.png) y corre este script: salen con el mismo nombre y
+// tamaño y el código no se toca.
+// Videos de los vuelos: salen de historia/tenochtitlan/vuelos-cuadros/<id>/NNN.png, que escribe maqueta.py
+// (--solo=vuelos) y no se suben. Si esa carpeta no está, los videos que ya hay en vuelos/ se quedan como están.
 // Los mapas de profundidad y el de etapas siempre salen de la maqueta (referencias/), porque dependen de la cámara.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,7 +20,9 @@ const W = 1920, H = 1080;
 const ff = (args, entrada) => execFileSync("ffmpeg", ["-v", "error", "-y", ...args], { input: entrada, maxBuffer: 1 << 28 });
 
 // nombre en la página → vista de la maqueta
-const VISTAS = { aerea: "7-aerea-diagonal", templo: "4-frente-templo-mayor", corte: "4-frente-templo-mayor-corte" };
+const DATOS = JSON.parse(readFileSync(join(TEN, "datos.json"), "utf8"));
+const VISTAS = { aerea: "7-aerea-diagonal", templo: "4-frente-templo-mayor", corte: "4-frente-templo-mayor-corte",
+  ...Object.fromEntries(DATOS.lugares.map((l) => ["lugar-" + l.id, DATOS.vuelos.carpeta + "/" + l.id])) };   // vista de llegada de cada vuelo
 const CALIDAD = 82, CALIDAD_FOTO = 66;   // las maquetas son colores planos; la foto pesa más
 
 // ---------- 1. Color: WebP en dos tamaños ----------
@@ -39,6 +45,30 @@ for (const [nombre, vista] of Object.entries(VISTAS)) {
 }
 // foto de hoy (CC BY-SA 2.0, ver contenido.json → credito): se recorta a 16:9 (se quita arriba y abajo por igual)
 webp(join(AQUI, "originales", "zocalo.jpg"), "zocalo", "crop=iw:iw*9/16,", CALIDAD_FOTO);
+
+// ---------- 1b. Vuelos de la parada 1: video de ida y de vuelta (el mismo al revés), para cel (960) y PC (1280) ----------
+// H.264 sin sonido, con el índice al principio para que empiece a verse mientras baja. Los pide la página al tocar un lugar.
+{
+  const VUELOS = join(PAG, "vuelos"), CUADROS = join(TEN, "vuelos-cuadros"); mkdirSync(VUELOS, { recursive: true });
+  console.log("vuelos");
+  let total = 0, hechos = 0;
+  for (const l of DATOS.lugares) {
+    const carpeta = join(CUADROS, l.id), hay = existsSync(carpeta) ? readdirSync(carpeta).filter((f) => /^\d{3}\.png$/.test(f)).length : 0;
+    if (hay !== l.cuadros) { console.log(`  ${l.id}: sin cuadros en vuelos-cuadros/ (${hay} de ${l.cuadros}); se deja el video que haya`); continue; }
+    for (const [ancho, crf] of [[960, 27], [1280, 26]]) for (const sentido of ["ida", "vuelta"]) {
+      const salida = join(VUELOS, `${l.id}-${sentido}-${ancho}.mp4`);
+      ff(["-framerate", String(DATOS.vuelos.cuadros_por_segundo), "-i", join(carpeta, "%03d.png"),
+        "-vf", `${sentido === "vuelta" ? "reverse," : ""}scale=${ancho}:-2:flags=lanczos:out_color_matrix=bt709,format=yuv420p`,
+        "-c:v", "libx264", "-profile:v", "main", "-preset", "veryslow", "-crf", String(crf), "-g", "30",
+        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-movflags", "+faststart", "-an", salida]);
+      total += statSync(salida).size; hechos++;
+    }
+    console.log(`  ${l.id}: ida-960 ${(statSync(join(VUELOS, l.id + "-ida-960.mp4")).size / 1024).toFixed(0)} KB · ida-1280 ${(statSync(join(VUELOS, l.id + "-ida-1280.mp4")).size / 1024).toFixed(0)} KB`);
+  }
+  if (hechos) console.log(`  ${hechos} videos, ${(total / 1048576).toFixed(1)} MB en total`);
+  const faltan = DATOS.lugares.flatMap((l) => [960, 1280].flatMap((a) => ["ida", "vuelta"].map((s) => `${l.id}-${s}-${a}.mp4`))).filter((f) => !existsSync(join(VUELOS, f)));
+  if (faltan.length) console.log("  AVISO: faltan videos (la página mostrará la vista fija): " + faltan.join(", "));
+}
 
 // ---------- 2. Profundidad: PNG de 16 bits de la maqueta → cercanía de 8 bits (255 = lo más cerca, 0 = cielo) ----------
 function leerProfundidad(vista) {
@@ -108,6 +138,9 @@ for (const nombre of ["aerea", "templo"]) {
     CF1997: "Carballal y Flores 1997", AM184: "Barrera Rodríguez 2024", SL1992: "Lombardo 1992", BR2018: "Barrera Rodríguez 2018",
     LL1993: "López Luján 1993", MZ1989: "Mazari y otros 1989", LLA2011: "López Luján y López Austin 2011", INAH_PN: "INAH, Palacio Nacional",
     HP2016: "Hernández Pons 2016" };
+  // los lugares de la parada 1 son los de datos.json → lugares (cada uno con su vuelo y su vista de llegada)
+  const lug = C.escenas.find((e) => e.vuelo)?.puntos.map((p) => p.id) || [], enDatos = D.lugares.map((l) => l.id);
+  if (lug.some((id) => !enDatos.includes(id))) throw new Error("contenido.json tiene lugares sin vuelo en datos.json: " + lug.filter((id) => !enDatos.includes(id)).join(", "));
   const sinCorto = claves.filter((c) => !CORTO[c]);
   if (sinCorto.length) throw new Error("falta el nombre corto (CORTO) de: " + sinCorto.join(", "));
   const salida = Object.fromEntries(claves.map((c) => { const f = D.fuentes[c]; return [c, { corto: CORTO[c], autor: f.autor, obra: f.obra, anio: f.anio, paginas: f.paginas, url: f.url }]; }));

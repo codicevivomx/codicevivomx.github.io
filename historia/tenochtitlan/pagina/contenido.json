@@ -24,8 +24,10 @@
       "id": "llegada",
       "titulo": "Una ciudad sobre el lago",
       "guia": "¿Dónde estaba la ciudad?",
-      "instruccion": "Toca los puntos de la imagen.",
+      "instruccion": "Toca un lugar de la lista o un punto de la imagen: la cámara vuela hasta él.",
       "imagen": "aerea",
+      "vuelo": { "lista": "Lugares", "volver": "Volver a la vista general", "cargando": "Preparando el vuelo…", "llegada": "Vista cercana de la maqueta: ",
+        "nota": "Cada lugar tiene su video de ida y de vuelta en vuelos/<id>-ida|vuelta-960|1280.mp4 y su vista de llegada en img/lugar-<id>-960|1920.webp (los arma fuentes/construir.mjs). El id del punto es el del lugar en datos.json → lugares." },
       "alt": "Maqueta de Tenochtitlan vista desde el aire: el recinto sagrado al centro, barrios de casas alrededor, chinampas y el lago al fondo.",
       "pie": "Vista de la maqueta desde 400 m de altura, mirando al noreste.",
       "puntos": [
@@ -46,7 +48,13 @@
           "fuentes": [["AM184", "p. 46-55"], ["SL1992", "p. 27"]] },
         { "id": "lago", "x": 1290, "y": 95, "nombre": "El lago y el albarradón",
           "texto": "La ciudad se construyó dentro del lago. Más al oriente, fuera de esta vista, un dique de unos 16 km y cerca de 7 m de ancho lo dividía en dos: el albarradón de Nezahualcóyotl.",
-          "fuentes": [["GL1978", "p. 19-24"], ["CF1997", "p. 10"]] }
+          "fuentes": [["GL1978", "p. 19-24"], ["CF1997", "p. 10"]] },
+        { "id": "palacio", "x": 1540, "y": 700, "nombre": "Casas Nuevas de Moctezuma",
+          "texto": "El palacio de Moctezuma estaba junto al lado sur del recinto, donde hoy está el Palacio Nacional. Sus patios y cuartos van en gris: su forma no está en las fuentes consultadas.",
+          "fuentes": [["INAH_PN", ""], ["HP2016", "fig. 2"], ["BR2025", "p. 10"]] },
+        { "id": "iztapalapa", "x": 1290, "y": 830, "nombre": "Calzada de Iztapalapa",
+          "texto": "Un camino de unos 20 m de ancho que venía del sur, sobre el lago, y llegaba a la puerta sur del recinto. Casi a la salida de la ciudad tenía un corte: Xoloc. Su trazo dentro de la ciudad es supuesto: aquí va en línea recta.",
+          "fuentes": [["CF1997", "p. 6-7"], ["GL1978", "p. 22"]] }
       ]
     },
     {

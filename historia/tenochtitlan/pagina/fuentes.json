@@ -65,6 +65,22 @@
    "paginas": "27 (octubre de 1992)",
    "url": "https://www.revistadelauniversidad.mx"
   },
+  "INAH_PN": {
+   "corto": "INAH, Palacio Nacional",
+   "autor": "INAH",
+   "obra": "«Ventanas arqueológicas del Palacio Nacional», INAH Lugares",
+   "anio": "sin fecha en la página (consulta 14 dic 2026)",
+   "paginas": "-",
+   "url": "https://lugares.inah.gob.mx/en/node/4763"
+  },
+  "HP2016": {
+   "corto": "Hernández Pons 2016",
+   "autor": "Elsa Hernández Pons",
+   "obra": "«Si las paredes hablaran…», Boletín de Monumentos Históricos, 3a época, 37",
+   "anio": 2016,
+   "paginas": "152-161 (pie de la fig. 2)",
+   "url": "https://revistas.inah.gob.mx/index.php/boletinmonumentos"
+  },
   "BR2018": {
    "corto": "Barrera Rodríguez 2018",
    "autor": "Raúl Barrera Rodríguez",
@@ -88,22 +104,6 @@
    "anio": 1989,
    "paginas": "145-182 (p. 165, 181)",
    "url": "https://nahuatl.historicas.unam.mx/index.php/ecn/article/view/78324"
-  },
-  "INAH_PN": {
-   "corto": "INAH, Palacio Nacional",
-   "autor": "INAH",
-   "obra": "«Ventanas arqueológicas del Palacio Nacional», INAH Lugares",
-   "anio": "sin fecha en la página (consulta 14 dic 2026)",
-   "paginas": "-",
-   "url": "https://lugares.inah.gob.mx/en/node/4763"
-  },
-  "HP2016": {
-   "corto": "Hernández Pons 2016",
-   "autor": "Elsa Hernández Pons",
-   "obra": "«Si las paredes hablaran…», Boletín de Monumentos Históricos, 3a época, 37",
-   "anio": 2016,
-   "paginas": "152-161 (pie de la fig. 2)",
-   "url": "https://revistas.inah.gob.mx/index.php/boletinmonumentos"
   }
  }
 }

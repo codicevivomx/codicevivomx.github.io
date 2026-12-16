@@ -68,6 +68,23 @@ h1 { margin-top: 8px; font: 600 clamp(31px, 9.6vw, 76px)/1.02 var(--titulos); le
   @keyframes late { 0% { transform: scale(1); opacity: .7; } 70%, 100% { transform: scale(1.55); opacity: 0; } }
 }
 
+/* parada 1: la cámara vuela al lugar. Capas: vista general < video < vista cercana < puntos */
+.capa-vuelo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.capa-vuelo.ver { opacity: 1; }
+.vuela .punto { transition: opacity .25s; }
+.vuela:not([data-vista="general"]) .punto { opacity: 0; pointer-events: none; }
+.volver { position: absolute; right: 8px; top: 8px; z-index: 4; min-height: var(--toque); padding: 0 16px; border: 0; border-radius: 999px; background: var(--ocre); color: var(--ocre-tinta);
+  font-weight: 700; cursor: pointer; touch-action: manipulation; box-shadow: 0 2px 10px rgba(0, 0, 0, .4); }
+.estado-vuelo { position: absolute; left: 50%; top: 50%; z-index: 4; transform: translate(-50%, -50%); padding: 4px 12px; border-radius: 999px; background: rgba(15, 17, 20, .8); color: #fff; font-size: 13px; white-space: nowrap; pointer-events: none; }
+.lugares { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px var(--margen) 0; }
+.lugar { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--toque); padding: 4px 10px 4px 6px; border: 1px solid var(--linea); border-radius: 12px; background: var(--panel);
+  font-size: 14px; line-height: 1.2; text-align: left; cursor: pointer; touch-action: manipulation; }
+.lugar .num { flex: none; background: transparent; border: 2px solid var(--texto-2); color: var(--texto); }
+.lugar.visto .num { border-color: var(--ocre); }
+.lugar[aria-pressed="true"] { border-color: var(--ocre); }
+.lugar[aria-pressed="true"] .num { background: var(--ocre); border-color: var(--ocre); color: var(--ocre-tinta); }
+@media (prefers-reduced-motion: reduce) { .capa-vuelo, .cuadro { transition: none !important; } }
+
 /* tarjeta del dato */
 .tarjeta { margin: 14px var(--margen) 0; padding: 16px; border: 1px solid var(--linea); border-radius: 12px; background: var(--panel); min-height: 208px; }
 .tarjeta h3 { display: flex; align-items: center; gap: 10px; font: 600 17px/1.2 var(--titulos); letter-spacing: -.04em; }
@@ -144,7 +161,9 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 3px s
   .lienzo { width: 100%; }
   .lado { grid-column: 2; grid-row: 1 / span 4; }
   .cuerpo > :not(.lado) { grid-column: 1; }
-  .tarjeta, .hechos, .cuenta { margin-left: 0; margin-right: 0; }
+  .tarjeta, .hechos, .cuenta, .lugares { margin-left: 0; margin-right: 0; }
+  .lugares { grid-template-columns: repeat(4, 1fr); }
+  .linea { padding: 0; }
   .tarjeta, .hechos { margin-top: 0; }
   .pie-imagen, .mando, .estado { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
 }
