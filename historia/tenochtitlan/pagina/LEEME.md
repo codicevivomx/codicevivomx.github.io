@@ -15,8 +15,6 @@ Tiene cuatro partes: **1** el viaje (tarjetas que se deslizan y cámara que viaj
 | `pagina.js`, `estilos.css` | Código. |
 | `pruebas/probar-pagina.mjs` | Prueba y capturas (`docs/historia/capturas/`). |
 
-`relieve.js`, `img/aerea-profundidad.webp` e `img/templo-profundidad.webp` eran del efecto 3D de la parada «Baja al
-Templo Mayor», que el viaje reemplazó: la página ya no los carga.
 
 ## El viaje (parte 1)
 
