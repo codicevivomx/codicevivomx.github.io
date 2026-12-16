@@ -172,6 +172,81 @@ console.log("== 6 · condición rota: avisa y espera");
   ok(N.mano?.id === "tubo" && N.revisar().length === 0, "si la página falla en lo que le toca, la mano no truena ni suelta");
 }
 
+console.log("== 8 · revisión de B (docs/revision-maitl.md): sin brincos, cancelar limpio, zonas parejas, un objeto por lugar");
+{
+  // riesgo 1: llevarlo bajo y cruzar el mechero (14 cm). Antes subía 12 cm en un cuadro
+  const { N } = mesa({ zonas: () => [] }); N.tomar("tubo"); N.altura(0.03); correr(N, 2); N.llevar(0.2, -0.05);   // sin zonas: la flama lo acomodaría a su altura
+  let maxDy = 0, maxD = 0, dentro = 0, cruzo = false, arriba = 0;
+  for (let i = 0; i < 240; i++) {
+    const a = { ...N.objeto("tubo") }; N.paso(1 / 60); const o = N.objeto("tubo");
+    maxDy = Math.max(maxDy, Math.abs(o.y - a.y)); maxD = Math.max(maxD, Math.hypot(o.x - a.x, o.z - a.z));
+    if (o.y < N.apoyo(o.x, o.z).y - 1e-9) dentro++;
+    if (Math.hypot(o.x, o.z) <= 0.02) { cruzo = true; arriba = Math.max(arriba, o.y); }
+  }
+  const o = N.objeto("tubo");
+  ok(maxDy <= 0.5 / 60 + 1e-9, `al cruzar el mechero a baja altura no brinca: lo más que sube en un cuadro es ${(maxDy * 100).toFixed(2)} cm (velocidad de mano: 0.83)`);
+  ok(dentro === 0 && cruzo && arriba >= 0.14 - 1e-9, "no lo atraviesa: se detiene en la orilla, sube y cruza por arriba de la boca");
+  ok(maxD <= 1.2 / 60 + 1e-9 && cerca(o.x, 0.2) && cerca(o.z, -0.05) && cerca(o.y, 0.03), "y llega a donde iba, de vuelta a su altura (3 cm)");
+  // un obstáculo delgado que cabe entre dos cuadros tampoco se salta
+  const POSTE = { id: "poste", x: 0, y: 0.3, z: 0.05, radio: 0.004, acepta: () => false };
+  const { N: N2 } = mesa({ superficies: () => [POSTE, AZULEJO, GRADILLA] }); N2.tomar("tubo"); N2.altura(0.05); correr(N2, 2); N2.llevar(0.1, 0.05);
+  let brinco = 0, metido = 0;
+  for (let i = 0; i < 60; i++) { const y = N2.objeto("tubo").y; N2.paso(1 / 20); const q = N2.objeto("tubo"); brinco = Math.max(brinco, Math.abs(q.y - y)); if (q.y < N2.apoyo(q.x, q.z).y - 1e-9) metido++; }
+  ok(brinco <= 0.5 / 20 + 1e-9 && metido === 0 && cerca(N2.objeto("tubo").x, 0.1), "un poste de 8 mm no se salta entre dos cuadros lentos (20 por segundo)");
+}
+{
+  // riesgo 3: reiniciar con algo en la mano
+  const { N, ev } = mesa(); N.tomar("tubo"); correr(N, 1); N.llevar(0.1, 0.1); correr(N, 1);
+  const n0 = ev.length;
+  ok(N.cancelar({ x: -0.2, y: 0.02, z: 0.05, sobre: "gradilla" }) === "tubo" && N.mano === null, "cancelar() vacía la mano");
+  const o = N.objeto("tubo");
+  ok(o.estado === "quieto" && cerca(o.x, -0.2) && cerca(o.y, 0.02) && o.sobre === "gradilla", "y el objeto queda quieto donde dijo la página");
+  correr(N, 2);
+  ok(ev.length === n0 && N.sueltas === 0 && N.puestas === 0, "sin avisos: ni soltar, ni caer, ni poner, y no cuenta como soltada");
+  ok(N.cancelar() === null && N.revisar().length === 0, "cancelar sin nada en la mano no hace nada");
+  N.tomar("tubo"); correr(N, 1); N.llevar(0, 0); correr(N, 3);
+  ok(N.mano.zona === "flama", "(dentro de la flama)");
+  N.cancelar(); const q = N.objeto("tubo");
+  ok(q.estado === "quieto" && cerca(q.y, 0.14) && q.sobre === "mechero" && ev.at(-1)[0] === "salir" && !ev.slice(n0).some((e) => ["soltar", "caer", "poner"].includes(e[0])), "sin destino queda apoyado en lo que tiene abajo; si estaba en una zona, solo llega su «salir»");
+  ok(N.colocar("tubo", { x: -0.2, y: 0.02, z: 0.05, sobre: "gradilla" }) && N.tomar("tubo"), "después se puede colocar y volver a tomar");
+}
+{
+  // punto 4: avisos de zona parejos
+  const Z2 = { id: "z2", x: 0.05, y: 0.19, z: 0, radio: 0.025, tol: 0.02 };
+  const pares = (ev) => { let n = 0, malo = 0; for (const e of ev) { if (e[0] === "entrar") n++; if (e[0] === "salir") { n--; if (n < 0) malo++; } if (n > 1) malo++; } return { n, malo }; };
+  const a = mesa(); a.N.tomar("tubo"); a.N.altura(0.3); correr(a.N, 2); a.N.llevar(0, 0); correr(a.N, 3);
+  ok(a.N.mano.alineada === "flama" && a.N.mano.zona === null, "(alineado sin entrar)");
+  a.N.soltar(); correr(a.N, 2);
+  ok(!a.ev.some((e) => e[0] === "salir"), "soltar estando solo alineado no manda «salir» (nunca hubo «entrar»)");
+  const b = mesa(); b.N.tomar("tubo"); correr(b.N, 1); b.N.llevar(0, 0); correr(b.N, 3); b.N.soltar(); correr(b.N, 2);
+  ok(b.ev.filter((e) => e[0] === "entrar").length === 1 && b.ev.filter((e) => e[0] === "salir").length === 1, "soltar dentro de la zona: un «entrar» y un solo «salir»");
+  const c = mesa({ zonas: () => [FLAMA, Z2], superficies: () => [AZULEJO, GRADILLA] }); c.N.tomar("tubo"); correr(c.N, 1); c.N.llevar(0, 0); correr(c.N, 3); c.N.llevar(0.05, 0); correr(c.N, 3);
+  const zs = c.ev.filter((e) => e[0] === "entrar" || e[0] === "salir").map((e) => `${e[0]} ${e[2]}`).join(", ");
+  ok(zs === "entrar flama, salir flama, entrar z2", `de una zona a otra pegada: sale de la primera y entra en la segunda (${zs})`);
+  ok([a, b, c].every((m) => pares(m.ev).malo === 0), "nunca un «salir» sin su «entrar», ni dos zonas abiertas a la vez");
+}
+{
+  // punto 5: una superficie, un objeto
+  const DOS = { id: "charola", x: 0.2, y: 0.008, z: 0.05, radio: 0.05 };
+  const { N, ev } = mesa({ superficies: () => [MECHERO, DOS, GRADILLA] });
+  N.colocar("capsula", { x: 0.2, y: 0.008, z: 0.05, sobre: "charola" });
+  N.tomar("tubo"); N.llevar(0.2, 0.05); correr(N, 2); N.altura(0); correr(N, 2);
+  ok(N.mano?.id === "tubo" && ev.some((e) => e[0] === "negar" && e[2] === "ocupado"), "donde ya hay otra cosa no se deja: la mano avisa «ocupado» y lo sigue teniendo");
+  const m2 = mesa({ superficies: () => [MECHERO, { ...DOS, varios: true, centra: false }, GRADILLA] });
+  m2.N.colocar("capsula", { x: 0.2, y: 0.008, z: 0.05, sobre: "charola" });
+  m2.N.tomar("tubo"); m2.N.llevar(0.23, 0.05); correr(m2.N, 2); m2.N.altura(0); correr(m2.N, 2);
+  ok(m2.N.mano === null && m2.N.objeto("tubo").sobre === "charola", "una superficie con varios: true sí recibe más de uno");
+}
+{
+  // punto 6: al ponerlo se va al centro deslizándose, no de un brinco
+  const { N } = mesa(); N.tomar("tubo"); correr(N, 1); N.llevar(-0.175, 0.06); correr(N, 2); N.altura(0);
+  let maxD = 0, puesto = -1;
+  for (let i = 0; i < 180; i++) { const a = { ...N.objeto("tubo") }; N.paso(1 / 60); const o = N.objeto("tubo"); maxD = Math.max(maxD, Math.hypot(o.x - a.x, o.z - a.z)); if (puesto < 0 && !N.mano) puesto = i; }
+  const o = N.objeto("tubo");
+  ok(puesto >= 0 && cerca(o.x, -0.2) && cerca(o.z, 0.05) && !o.asienta, "puesto a 2.7 cm del centro de la gradilla, termina en su centro");
+  ok(maxD <= 1.2 / 60 + 1e-9, `sin brinco: lo más que avanza en un cuadro son ${(maxD * 100).toFixed(1)} cm (paso de mano: 2.0)`);
+}
+
 // ---------------------------------------------------------------- el mono
 const GESTOS = +(process.argv[2] || 60000), SEMILLA = +(process.argv[3] || 20261215);
 console.log(`== 7 · mono: ${GESTOS} gestos al azar (semilla ${SEMILLA})`);
@@ -184,18 +259,30 @@ console.log(`== 7 · mono: ${GESTOS} gestos al azar (semilla ${SEMILLA})`);
   const rayoAzar = () => (azar() < 0.03 ? uno([null, undefined, {}, { o: [1], d: "no" }, 7]) : { o: [num(), azar() < 0.9 ? entre(0.2, 1.5) : num(), num()], d: [num(), azar() < 0.9 ? entre(-1, -0.01) : num(), num()] });
   let tirar = false;
   const falla = () => { if (tirar && azar() < 0.05) throw new Error("la página falló"); };
+  // zonas parejas (nunca «salir» sin «entrar», nunca dos abiertas) y sin brincos con algo en la mano
+  let abierta = false, zonasMal = 0, entradas = 0, brincos = 0, cancelas = 0;
   const { N } = mesa({
     condicion: (o) => { falla(); return azar() < 0.2 ? uno(["muy_abajo", "inclinado", "", null, 5]) : null; },
     puede: () => { falla(); return azar() < 0.9 ? true : "caliente"; },
     plano: () => { falla(); return azar() < 0.9 ? entre(0, 0.4) : uno(RAROS); },
-    alTomar: falla, alPoner: falla, alSoltar: falla, alCaer: falla, alAvisar: falla, alCorregir: falla, alNegar: falla, alEntrar: falla, alSalir: falla });
+    alTomar: falla, alPoner: falla, alSoltar: falla, alCaer: falla, alAvisar: falla, alCorregir: falla, alNegar: falla,
+    alEntrar: () => { entradas++; if (abierta) zonasMal++; abierta = true; falla(); }, alSalir: () => { if (!abierta) zonasMal++; abierta = false; falla(); } });
   tirar = true;
+  const pasoN = N.paso;
+  N.paso = (dt) => {
+    const id = N.mano?.id, a = id ? { ...N.objeto(id) } : null, r = pasoN(dt);
+    if (a && N.mano?.id === id) {
+      const o = N.objeto(id), t = typeof dt === "number" && Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0;
+      if (Math.abs(o.y - a.y) > 0.5 * t + 1e-9 || Math.hypot(o.x - a.x, o.z - a.z) > 1.2 * t + 1e-9) brincos++;
+    }
+    return r;
+  };
   const w = console.warn; console.warn = () => {};
   const cuenta = {}, fallas = [];
   let solas = 0, tomas = 0, truenos = 0;
   for (let k = 0; k < GESTOS && fallas.length < 5; k++) {
     const antes = N.mano?.id ?? null, pAntes = N.puestas, sAntes = N.sueltas;
-    const g = uno(["tomar", "tomar", "apuntar", "mover", "mover", "mover", "mover", "desapuntar", "llevar", "altura", "altura", "altura_abajo", "soltar", "paso", "paso", "paso", "paso", "paso_largo", "colocar", "poner_bien"]);
+    const g = uno(["tomar", "tomar", "apuntar", "mover", "mover", "mover", "mover", "desapuntar", "llevar", "altura", "altura", "altura_abajo", "soltar", "paso", "paso", "paso", "paso", "paso_largo", "colocar", "poner_bien", "cancelar", "a_la_flama"]);
     cuenta[g] = (cuenta[g] || 0) + 1;
     let pidioSoltar = false, pidioPoner = false;
     try {
@@ -210,17 +297,20 @@ console.log(`== 7 · mono: ${GESTOS} gestos al azar (semilla ${SEMILLA})`);
       else if (g === "paso") N.paso(azar() < 0.9 ? entre(0.001, 0.05) : num());
       else if (g === "paso_largo") for (let i = 0; i < 40; i++) N.paso(1 / 30);
       else if (g === "poner_bien") { const d = N.mano?.id === "tubo" ? GRADILLA : AZULEJO; N.llevar(d.x + entre(-0.01, 0.01), d.z + entre(-0.01, 0.01)); for (let i = 0; i < 60; i++) N.paso(1 / 30); N.altura(0); for (let i = 0; i < 60; i++) N.paso(1 / 30); }
-      else if (g === "colocar") N.colocar(uno(["capsula", "tubo"]), { x: entre(-0.3, 0.3), y: 0, z: entre(-0.2, 0.2) });
+      else if (g === "colocar") { const x = entre(-0.3, 0.3), z = entre(-0.2, 0.2); N.colocar(uno(["capsula", "tubo"]), { x, y: N.apoyo(x, z).y, z }); }
+      else if (g === "a_la_flama") { N.llevar(FLAMA.x + entre(-0.04, 0.04), FLAMA.z + entre(-0.04, 0.04)); N.altura(FLAMA.y + entre(-0.04, 0.04)); for (let i = 0; i < 60; i++) N.paso(1 / 30); }
+      else if (g === "cancelar") { if (N.cancelar(azar() < 0.5 ? undefined : { x: num(), y: num(), z: num() })) cancelas++; }
     } catch (err) { truenos++; fallas.push(`gesto ${k} (${g}) tronó: ${err.message}`); }
     const despues = N.mano?.id ?? null;
     if (antes && despues !== antes) {
       // solo dos salidas legítimas: el gesto de soltar, o haberlo puesto en una superficie válida (lo bajaron hasta tocarla)
       const puesto = N.puestas > pAntes, o = N.objeto(antes);
       if (pidioSoltar && (N.sueltas > sAntes || puesto)) { /* bien */ }
+      else if (g === "cancelar" && N.sueltas === sAntes && !puesto && o.estado === "quieto") { /* la página vació la mano: bien */ }
       else if (puesto && o.estado === "quieto" && N.valida(o, N.apoyo(o.x, o.z).sup)) { /* quedó puesto en un lugar válido: bien */ }
       else { solas++; fallas.push(`gesto ${k} (${g}): «${antes}» salió de la mano sin soltar ni ponerlo`); }
     }
-    if (g !== "altura_abajo" && g !== "poner_bien" && g !== "soltar" && !g.startsWith("paso") && antes && despues !== antes && !fallas.length) fallas.push(`gesto ${k} (${g}) cambió la mano`);
+    if (g !== "altura_abajo" && g !== "poner_bien" && g !== "soltar" && g !== "cancelar" && !g.startsWith("paso") && antes && despues !== antes && !fallas.length) fallas.push(`gesto ${k} (${g}) cambió la mano`);
     void pidioPoner;
     const r = N.revisar(); if (r.length) fallas.push(`gesto ${k} (${g}): ${r.join("; ")}`);
   }
@@ -231,7 +321,9 @@ console.log(`== 7 · mono: ${GESTOS} gestos al azar (semilla ${SEMILLA})`);
   ok(truenos === 0, `nada tronó en ${GESTOS} gestos (con números raros y con la página fallando 1 de cada 20 veces)`);
   ok(solas === 0, "nada se soltó solo");
   ok(fallas.length === 0, "posiciones siempre válidas: números de verdad, dentro de la mesa, un solo objeto en la mano");
-  ok(tomas > 100 && N.puestas > 20 && N.sueltas > 100, "el mono sí tomó, puso y soltó cosas (la prueba no pasó de vacía)");
+  ok(brincos === 0, `con algo en la mano, ningún cuadro lo movió más que la velocidad de mano (brincos: ${brincos})`);
+  ok(zonasMal === 0, `avisos de zona parejos en ${entradas} entradas (disparejos: ${zonasMal})`);
+  ok(tomas > 100 && N.puestas > 20 && N.sueltas > 100 && cancelas > 100 && entradas > 20, `el mono sí tomó, puso, soltó y canceló cosas (la prueba no pasó de vacía; canceladas ${cancelas})`);
 }
 console.log(mal ? `FALLARON ${mal}` : "TODO BIEN");
 process.exit(mal ? 1 : 0);

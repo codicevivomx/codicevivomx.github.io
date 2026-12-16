@@ -15,6 +15,9 @@
 //  · Sombra en la mesa y línea vertical: dónde está y qué tan alto. Aro en cada zona: tenue, ámbar cuando el objeto
 //    está encima o debajo, y brillante cuando además está a su altura. El aro no jala el objeto.
 //  · Si se rompe una condición, el objeto tiembla, el cel vibra y la mano espera: no lo suelta ni lo regresa.
+//  · Un gesto nunca se queda abierto (revisión de B, 16 dic): se cierra si la ventana pierde el foco, si la pestaña se
+//    oculta, si el navegador le quita el puntero al lienzo o si el mouse vuelve sin botón apretado (se soltó fuera de
+//    la ventana). Con mouse la mano pide la captura del puntero. Cerrar el gesto no suelta lo que hay en la mano.
 //
 //   const M = crearMano({ camara, lienzo, controles, escena, contenedor, camaraKit: CAM, cambio,
 //     objetos: [{ id: "tubo", nodo, base }],     // nodo: Object3D que se mueve; su huella y su base salen de la caja de
@@ -29,6 +32,8 @@
 //   M.cuadro(dt) cada cuadro (dt en segundos) → true si algo se movió · M.sostiene() → id o null
 //   M.tomar(id) · M.llevar(x, z) · M.altura(h) · M.soltar()      (controles alternativos y gestos propios de la página)
 //   M.sincronizar(id) (la página movió el nodo) · M.estado() · M.pantalla(id) · M.nucleo · M.quitar()
+//   M.cancelar(donde?): vacía la mano sin soltar ni caer (reinicio, cambio de modo) y cierra el gesto abierto; el objeto
+//   queda en `donde` ({ x, y, z, sobre }) o apoyado en lo que tiene abajo · M.cerrarGesto()
 import * as THREE from "three";
 import { crearAgarre } from "./maitl-nucleo.js";
 import { orbitar } from "./camara.js";
@@ -272,6 +277,15 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   let g = null, ultimo = null;                        // g: el gesto abierto · ultimo: el toque anterior sobre el objeto (doble toque)
   const corta = (ev) => { ev.stopImmediatePropagation(); if (ev.cancelable) ev.preventDefault(); };
   const medio = () => { const [a, b] = [...P.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }; };
+  // cerrar el gesto abierto sin que cuente como toque ni suelte nada. Lo tomado sigue en la mano
+  function cerrarGesto() {
+    pidAltura = null;
+    if (!g) { P.clear(); return false; }
+    const era = g; g = null; P.clear(); ultimo = null;
+    if (era.tipo === "camara") controles?.dispatchEvent({ type: "end" });
+    if (era.tipo === "lleva") N.desapuntar();
+    cambio(); return true;
+  }
   function aCamara() {
     if (g?.tipo === "lleva") N.desapuntar();
     g = { tipo: "camara", m: P.size >= 2 ? medio() : null };
@@ -284,6 +298,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   }
   function abajo(ev) {
     if (ev.target !== lienzo) return;
+    if (g && P.has(ev.pointerId)) cerrarGesto();      // este puntero ya era mío y vuelve a bajar: su «arriba» se perdió
     // la flecha no recibe dedos por sí misma (el navegador le pasaría también los que caen cerca): cuenta su rectángulo exacto
     const enFlecha = !!N.mano && !flecha.hidden && flecha.style.visibility !== "hidden" && (() => { const q = flecha.getBoundingClientRect(); return ev.clientX >= q.left && ev.clientX <= q.right && ev.clientY >= q.top && ev.clientY <= q.bottom; })();
     if (g) {
@@ -321,6 +336,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   function mover(ev) {
     if (!g || !P.has(ev.pointerId)) return;
     corta(ev);
+    if (ev.pointerType === "mouse" && ev.buttons === 0) { cerrarGesto(); return; }   // el botón se soltó fuera de la ventana
     const antes = P.get(ev.pointerId), x = ev.clientX, y = ev.clientY;
     if (g.tipo === "camara") {
       if (g.mouse) { P.set(ev.pointerId, { x, y }); girar(x - antes.x, y - antes.y, 1); return; }
@@ -371,10 +387,15 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     else ultimo = { t, x, y };
   }
   const menu = (ev) => { if (N.mano && ev.target === lienzo) ev.preventDefault(); };
+  // con mouse, el lienzo se queda con el puntero mientras dure el gesto: el «arriba» llega aunque se suelte fuera
+  const abajoC = (ev) => { abajo(ev); if (g && ev.pointerType === "mouse" && P.has(ev.pointerId)) { try { lienzo.setPointerCapture(ev.pointerId); } catch { /* punteros sintéticos */ } } };
+  const alPerder = (ev) => { if (ev.pointerId === pidAltura) pidAltura = null; if (g && P.has(ev.pointerId)) cerrarGesto(); };
+  const alOcultar = () => { if (document.hidden) cerrarGesto(); };
+  const alBlur = (ev) => { if (ev.target === window) cerrarGesto(); };   // la ventana, no un botón que pierde el foco
   /** @type {[string, any][]} */
-  const EVS = [["pointerdown", abajo], ["pointermove", mover], ["pointerup", arriba], ["pointercancel", arriba]];
+  const EVS = [["pointerdown", abajoC], ["pointermove", mover], ["pointerup", arriba], ["pointercancel", arriba], ["lostpointercapture", alPerder], ["blur", alBlur]];
   for (const [t, f] of EVS) addEventListener(t, f, true);
-  lienzo.addEventListener("contextmenu", menu);
+  lienzo.addEventListener("contextmenu", menu); document.addEventListener("visibilitychange", alOcultar);
 
   // ---- cada cuadro: el núcleo avanza y los nodos lo siguen
   function colocarNodo(o) {
@@ -390,7 +411,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   }
   function cuadro(dt) {
     const movio = N.paso(dt);
-    for (const o of OBJ.values()) if (N.objeto(o.id).estado !== "quieto" || o.sucio) { colocarNodo(o); o.sucio = N.objeto(o.id).estado !== "quieto"; }
+    for (const o of OBJ.values()) { const n = N.objeto(o.id), vivo = n.estado !== "quieto" || !!n.asienta; if (vivo || o.sucio) { colocarNodo(o); o.sucio = vivo; } }
     pintarAyudas(dt); pintarControles();
     return movio || !!N.mano;
   }
@@ -407,6 +428,8 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     llevar: (x, z) => { const r = N.llevar(x, z); cambio(); return r; },
     altura: (h) => { const r = N.altura(h); cambio(); return r; },
     soltar: () => { const r = N.soltar(); cambio(); return r; },
+    cancelar(donde) { cerrarGesto(); ultimo = null; temblor.t = -9; const id = N.cancelar(donde); if (id) OBJ.get(id).sucio = true; cambio(); return id; },
+    cerrarGesto,
     // la página movió el nodo por su cuenta (una animación, un reinicio): la mano lo vuelve a medir donde quedó
     sincronizar(id) {
       const o = OBJ.get(id); if (!o || N.mano?.id === id) return false;
@@ -421,7 +444,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     elementos: { flecha, perilla, riel, boton },
     quitar() {
       for (const [t, f] of EVS) removeEventListener(t, f, true);
-      lienzo.removeEventListener("contextmenu", menu); boton.removeEventListener("click", alSoltarBoton);
+      lienzo.removeEventListener("contextmenu", menu); document.removeEventListener("visibilitychange", alOcultar); boton.removeEventListener("click", alSoltarBoton);
       perilla.remove(); flecha.remove(); if (propio) boton.remove(); ayudas.removeFromParent();
     },
   };

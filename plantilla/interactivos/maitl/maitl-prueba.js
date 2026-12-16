@@ -185,5 +185,5 @@ window.__maitl = {
   ponerCam: (v) => { movida = typeof v !== "string"; ponerCamara(v); return true; },
   giro: (id) => (id === "capsula" ? capsula : tubo).rotation.z,
   pantallaDe: (p) => M.pantallaDe(p), zona: (id) => ({ flama: [0, FLAMA_Y, 0], azulejo: [AZULEJO.x, AZULEJO.y, AZULEJO.z], gradilla: [GRADILLA.x, GRADILLA.y, GRADILLA.z] })[id],
-  reiniciar() { if (M.nucleo.mano) { M.soltar(); for (let i = 0; i < 120; i++) M.cuadro(1 / 30); } for (const id of ["capsula", "tubo"]) { E.calor[id] = 0; E.hecha[id] = false; reponer(id); } E.avisos.length = 0; E.puestas.length = 0; E.rotas = 0; E.caidas = 0; pinzas.visible = false; tareas(); return true; },
+  reiniciar() { M.cancelar(); for (const id of ["capsula", "tubo"]) { E.calor[id] = 0; E.hecha[id] = false; reponer(id); } E.avisos.length = 0; E.puestas.length = 0; E.rotas = 0; E.caidas = 0; pinzas.visible = false; tareas(); return true; },
 };
