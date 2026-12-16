@@ -108,24 +108,24 @@ const E = { calor: { capsula: 0, tubo: 0 }, hecha: { capsula: false, tubo: false
 const NOMBRE = { capsula: "la cápsula", tubo: "el tubo" };
 const caliente = (id) => E.calor[id] >= 1;
 const TEXTO = {
-  muy_abajo: "Muy abajo: ahí chocas con el mechero. Súbelo con la perilla.",
+  muy_abajo: "Muy abajo: ahí chocas con el mechero. Súbelo con la flecha.",
   aqui_no: (id) => (id === "capsula" ? (caliente(id) ? "Aquí no: la cápsula caliente va en el azulejo." : "Aquí no se deja la cápsula.") : "Aquí no: el tubo va en su gradilla."),
   mano_ocupada: "Ya tienes algo en la mano. Déjalo primero.",
 };
 let pistaFija = null;
 function pista(texto, aviso = false, ms = 0) { const p = $("pista"); p.textContent = texto; p.classList.toggle("aviso", aviso); pistaFija = ms ? performance.now() + ms : null; }
 const M = crearMano({
-  camara, lienzo: renderer.domElement, controles, escena, contenedor: $("escena"), camaraKit: CAM,
+  camara, lienzo: renderer.domElement, controles, escena, contenedor: $("escena"), camaraKit: CAM, alternativos: $("mandos"),
   objetos: [{ id: "capsula", nodo: capsula, base: tazon }, { id: "tubo", nodo: tubo, base: cuerpo }],
   mesa: { y: 0, acepta: (o) => o.id === "capsula" && !caliente("capsula") }, limites: { x: MESA.x, z: MESA.z, yMax: 0.34 },
   superficies: () => [{ id: "mechero", x: 0, y: BOCA, z: 0, radio: 0.014, acepta: () => false }, { id: "base_mechero", x: 0, y: 0.016, z: 0, radio: 0.042, acepta: () => false },
     { ...AZULEJO, acepta: (o) => o.id === "capsula", centra: false }, { ...GRADILLA, acepta: (o) => o.id === "tubo" }],
-  zonas: () => [{ id: "flama", x: 0, y: FLAMA_Y, z: 0, radio: 0.024, tol: 0.016 },
+  zonas: () => [{ id: "flama", x: 0, y: FLAMA_Y, z: 0, radio: 0.024, tol: 0.016, cerca: 0.021 },   // cerca: sin caer en «muy abajo»
     { id: "azulejo", x: AZULEJO.x, y: AZULEJO.y, z: AZULEJO.z, radio: 0.045, tol: 0.012, acepta: (o) => o.id === "capsula" && E.calor.capsula > 0 },
     { id: "gradilla", x: GRADILLA.x, y: GRADILLA.y, z: GRADILLA.z, radio: GRADILLA.radio, tol: 0.012, acepta: (o) => o.id === "tubo" && E.calor.tubo > 0 }],
   plano: () => FLAMA_Y,
   condicion: (o, e) => (e.alineada === "flama" && o.y < FLAMA_Y - 0.022 ? "muy_abajo" : null),
-  alTomar: (o) => { if (o.id === "capsula") pinzas.visible = true; pista("Un dedo lo mueve. Dos dedos mueven la cámara. La perilla de la derecha sube y baja."); },
+  alTomar: (o) => { if (o.id === "capsula") pinzas.visible = true; pista("Un dedo lo mueve. Dos dedos mueven la cámara. La flecha junto al objeto lo sube y lo baja."); },
   alPoner: (o, s) => {
     if (o.id === "capsula") pinzas.visible = false;
     E.puestas.push([o.id, s?.id ?? "mesa"]);
@@ -153,9 +153,9 @@ function textoQuieto() {
   const m = M.nucleo.mano;
   if (!m) return E.hecha.capsula && E.hecha.tubo ? "Terminaste las dos. Puedes repetirlas." : "Toca la cápsula o el tubo para tomarlo.";
   if (m.aviso) return TEXTO[m.aviso] || m.aviso;
-  if (m.zona === "flama") return caliente(m.id) ? `Ya está caliente. Llévalo ${m.id === "capsula" ? "al azulejo" : "a la gradilla"} y bájalo con la perilla.` : `Calentando: ${Math.ceil((1 - E.calor[m.id]) * 4)} s`;
-  if (m.alineada === "flama") return "Está sobre la flama. Ajusta la altura hasta que el aro brille.";
-  if (m.alineada) return "Está encima. Bájalo con la perilla hasta que toque.";
+  if (m.zona === "flama") return caliente(m.id) ? `Ya está caliente. Llévalo ${m.id === "capsula" ? "al azulejo" : "a la gradilla"} y bájalo con la flecha.` : `Calentando: ${Math.ceil((1 - E.calor[m.id]) * 4)} s`;
+  if (m.alineada === "flama") return "Está sobre la flama. Afina la altura con la flecha hasta que el aro brille.";
+  if (m.alineada) return "Está encima. Bájalo con la flecha hasta que toque.";
   return caliente(m.id) ? `Llévalo ${m.id === "capsula" ? "al azulejo" : "a la gradilla"}. Para soltarlo en el aire: doble toque sobre él o «Soltar».` : "Llévalo a la flama: sigue la sombra y la línea. Un dedo lo mueve, dos mueven la cámara.";
 }
 
