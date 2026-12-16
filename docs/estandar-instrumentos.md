@@ -570,9 +570,19 @@ y el movimiento cambiaba con el ángulo de la cámara. Toda pieza donde algo se 
   sigue ese punto a paso de mano (1.2 m/s): con la cámara casi al ras no brinca.
 - **Ayudas de profundidad.** Sombra sobre lo que hay debajo y línea vertical hasta ella. Un aro por zona (`zonas`):
   tenue de lejos, ámbar cuando el objeto está encima o debajo, y brillante cuando además está a su altura. **El aro
-  no jala ni acomoda nada**: el alumno hace todo el movimiento.
-- **La altura va aparte.** Al tomarlo, el objeto sube al plano de trabajo de la tarea (`plano(obj)`). La perilla
-  «Altura» de la orilla derecha (48 px de ancho; flechas del teclado) sube y baja; sus rayas marcan la altura de cada zona.
+  no jala en horizontal**: llevarlo hasta ahí es del alumno.
+- **La altura va aparte: una flecha pegada al objeto** (Gato, 16 dic: la perilla de la orilla tapaba pantalla y se
+  sentía ajena al objeto). Al tomarlo, el objeto sube al plano de trabajo de la tarea (`plano(obj)`). Mientras se
+  sostiene lleva al lado una flecha vertical (44 × 68 px, del lado donde no estorba su pinza); arrastrarla lo sube y lo
+  baja pegado al dedo (flechas del teclado sobre ella). Un segundo dedo durante ese gesto es de la cámara.
+- **Altura de tarea.** Al llegar sobre una zona (alinearse con ella moviendo la mano) el objeto se acomoda **cerca** de
+  su altura: a `cerca` m de ella (por omisión su tolerancia + 8 mm; `cerca: false` lo apaga). Queda en ámbar, no
+  brillante, y nunca se pone solo en una superficie: el último tramo lo afina el alumno con la flecha, cuya punta
+  ámbar dice hacia dónde. Si ya venía cerca, no se mueve; tomar algo que ya está en su zona no lo acomoda.
+- **La perilla «Altura» vive solo en «Controles alternativos»**: `alternativos: elemento` es el panel de la página
+  donde va; sin él no hay perilla. Nunca suelta en pantalla.
+- **Una corrección fina no es un toque:** el gesto que movió el objeto (aunque sean 4 px) no cuenta para el doble toque
+  de soltar.
 - **Condición rota: avisa y espera.** Si `condicion(obj, …)` regresa un motivo, el objeto tiembla en la mano, el cel
   vibra y la página recibe `alAvisar`. No se suelta ni vuelve a su lugar: se corrige con el mismo gesto (`alCorregir`).
   Bajarlo donde no se puede dejar da el aviso `aqui_no`.

@@ -24,7 +24,10 @@ Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien e
   llama `M.tomar("capsula")`; abrir los dedos ya no la suelta: se baja al azulejo o se usa «Soltar»), y en el mechero y las
   prácticas del tubo, el tubo de ensayo y el alambre. La página da `objetos`, `superficies`, `zonas`, `plano(obj)` y
   `condicion`; quita su propio «si no cumple, regresa a su lugar». A no tocó sus piezas (solo se rearmaron por
-  `kit/camara.js`). Esperen a que Gato pruebe la página en su cel antes de migrar.
+  `kit/camara.js`). ~~Esperen a que Gato pruebe la página en su cel antes de migrar.~~ **16 dic:** Gato la probó (el
+  agarre ya no se suelta) y pidió cambiar la perilla por una flecha pegada al objeto, más altura de tarea; ya está en el
+  kit. Al migrar: pasen `alternativos: <panel de «Controles alternativos»>` (ahí va la perilla; fuera de ahí no hay) y
+  en cada zona, si hace falta, `cerca` (a cuánto de su altura se acomoda al llegar). Falta el visto bueno de Gato a la flecha.
 
 - **A C · motor de simulación (15 dic, decisión de Gato; solo diseño):** `docs/motor.md`. Mechero y separación pasan
   de guion de pasos a un motor del kit (**Ollin**, `kit/ollin/`, dueño A; versión 2 del documento, con módulos). Todavía no hay código ni nada que cambiar: Gato
@@ -836,7 +839,7 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
 ## Notas para retomar — A (Maitl: sistema de agarre del kit; 15 dic)
 
 - **Qué es:** `kit/maitl-nucleo.js` (lógica sin 3D: corre en node) y `kit/maitl.js` (`crearMano`: dedos, cámara con dos
-  dedos, sombra, línea, aro, perilla «Altura» y botón «Soltar»). Reglas en estándar §17.11; dueño en `docs/arquitectura.md`.
+  dedos, sombra, línea, aro, flecha de altura pegada al objeto y botón «Soltar»; la perilla «Altura» solo en «Controles alternativos»). Reglas en estándar §17.11; dueño en `docs/arquitectura.md`.
 - **`kit/camara.js`:** `CAM.conMano(M)` (los dedos que la mano atiende no pasan por el agarre de cosas chicas ni por la
   selección con doble toque) y `orbitar()` (girar y acercar con los topes de los controles). Se rearmaron todas las piezas.
 - **Página de prueba:** `interactivos/maitl/` (figuras simples hechas en la página, no modelos; sin armado). Ganchos en
@@ -844,7 +847,17 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
 - **Pruebas:** `probar-maitl-nucleo.mjs` (node, segundos) y `probar-maitl.mjs` (Chrome, unos 13 min por los dos monos;
   `MONO=600` para una pasada corta). Correr con `turno.mjs "probar-maitl" "node …/probar-maitl.mjs"`.
 - **Decidido sin preguntar:**
-  - La altura va en una perilla al lado y no en «arrastre vertical con dos dedos», porque dos dedos ya son la cámara.
+  - (15 dic) La altura iba en una perilla en la orilla. **Gato la probó en su cel el 16 dic: el agarre ya no se suelta,
+    pero la perilla tapa pantalla y se siente ajena.** Cambio del 16 dic: flecha vertical pegada al objeto (arrastrarla
+    sube y baja, el objeto va con el dedo), altura de tarea (al llegar sobre una zona se acomoda cerca de su altura) y
+    la perilla solo dentro de «Controles alternativos» (`alternativos: elemento`).
+  - «Cerca» quedó fuera de la tolerancia (tolerancia + 8 mm, aro ámbar): el último tramo lo hace el alumno con la
+    flecha, y sobre una superficie nunca se pone solo. Es un número por zona (`cerca`); la página de prueba usa 2.1 cm
+    en la flama para no caer en «muy abajo». Si Gato lo quiere ya dentro, es bajar ese número.
+  - La flecha no recibe dedos como elemento (`pointer-events: none`): se decide por su rectángulo exacto. Chrome le
+    pasaba toques que caían a ~8 px de ella y un arrastre para mover el objeto terminaba bajándolo.
+  - Con la cámara muy de arriba la altura casi no se ve: ahí un px de dedo vale a lo más 1.7 veces lo que de frente.
+  - Un gesto que movió el objeto no cuenta como toque (dos correcciones finas seguidas sobre el objeto lo soltaban).
   - Con algo en la mano, un dedo en cualquier parte lo mueve (no solo sobre el objeto); la cámara queda en dos dedos.
   - Soltar en el aire deja caer el objeto y la página decide la consecuencia (en la prueba se rompe y sale otro).
   - El objeto sigue al dedo a 1.2 m/s como máximo: con la cámara casi al ras no brinca, pero ahí el fondo es poco preciso.
