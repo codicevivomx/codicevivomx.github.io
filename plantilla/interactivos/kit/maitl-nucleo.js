@@ -8,8 +8,12 @@
 //  3. El movimiento se calcula en la mesa: el dedo es un rayo y se corta con el plano de trabajo (horizontal, a la
 //     altura de la mano). El objeto sigue ese punto con la velocidad de una mano; no hay brincos con la cámara rasante.
 //  4. Zonas (sobre la flama, en el azulejo): se sabe si el objeto está alineado (en planta) y si está dentro (además a
-//     la altura). Solo avisa: no jala ni acomoda el objeto.
+//     la altura). En horizontal solo avisa: no jala el objeto.
 //  5. La altura es aparte: plano de trabajo por tarea (plano(obj)) y altura(h) para subir y bajar.
+//     Altura de tarea (Gato, 16 dic): al llegar sobre una zona (alinearse con ella moviendo la mano), la mano se
+//     acomoda CERCA de su altura: a `cerca` m de ella (por omisión, su tolerancia + 8 mm: el aro queda ámbar, no
+//     brillante). Lo que falta lo afina el alumno con altura(h). Si ya estaba cerca, no se mueve. Tomar algo que ya
+//     está en su zona no lo acomoda: solo cuenta llegar.
 //  6. Condición rota: la mano avisa (alAvisar) y espera; el objeto sigue en la mano y se puede corregir.
 //
 //   const N = crearAgarre({
@@ -17,7 +21,7 @@
 //     mesa: { y: 0, valida: true },                           // valida: se puede dejar sobre la mesa (o acepta(obj))
 //     limites: { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 },
 //     superficies: () => [{ id, x, y, z, radio, acepta?(obj), centra? }],   // dónde se apoya algo (acepta: se puede dejar)
-//     zonas: () => [{ id, x, y, z, radio, tol, acepta?(obj) }],             // tol: ± m de altura
+//     zonas: () => [{ id, x, y, z, radio, tol, cerca?, acepta?(obj) }],     // tol: ± m de altura · cerca: a cuánto se acomoda al llegar (false: no se acomoda)
 //     plano: (obj) => 0.12,                                   // altura de trabajo de la tarea de hoy
 //     puede: (obj) => true | "motivo",                        // si hoy se puede tomar (caliente sin pinzas → motivo)
 //     condicion: (obj, { zona, alineada, altura }) => null | "motivo",
@@ -84,7 +88,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     o.estado = "mano"; o.sobre = null; o.vy = 0;
     const ap = apoyo(o.x, o.z), h = llamar(plano, o);
     N.mano = { id, tx: o.x, tz: o.z, meta: limitar(fin(h) ? h : o.y, Math.max(ap.y, o.y), Math.max(limites.yMax, o.y)), ancla: null, rayo: null,
-      pone: false, aviso: null, negado: null, zona: null, alineada: null, desde: N.t };
+      pone: false, aviso: null, negado: null, zona: null, alineada: zonaDe(o).alineada, acomodos: 0, desde: N.t };
     llamar(alTomar, o);
     return true;
   }
@@ -113,9 +117,20 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     const m = N.mano; if (!m || !fin(h)) return false;
     // se mide contra lo que hay bajo el punto al que va la mano (puede ir en camino); paso() no la deja bajar de lo que tenga debajo
     m.pone = h <= apoyo(m.tx, m.tz).y + 1e-6;
+    fijarMeta(m, h);
+    return true;
+  }
+  function fijarMeta(m, h) {
     m.meta = limitar(h, mesa.y, limites.yMax);
     if (m.ancla && m.rayo) { const c = corte(m.rayo, m.meta); if (c) m.ancla = { dx: m.tx - c.x, dz: m.tz - c.z }; }   // el dedo sigue donde está: sin brinco
-    return true;
+  }
+  // altura de tarea: al llegar sobre una zona, la mano queda cerca de su altura (nunca dentro de lo que hay debajo)
+  function acomodar(m, o, z) {
+    if (z.cerca === false) return;
+    const c = fin(z.cerca) && z.cerca >= 0 ? z.cerca : (z.tol ?? 0.015) + 0.008, piso = apoyo(z.x, z.z).y;
+    const h = limitar(m.meta, Math.max(z.y - c, piso), Math.max(z.y + c, piso));
+    if (Math.abs(h - m.meta) < 1e-9) return;
+    m.pone = false; m.acomodos++; fijarMeta(m, h);
   }
   function poner(o, sup) {
     if (sup && sup.centra !== false) { o.x = sup.x; o.z = sup.z; }
@@ -174,6 +189,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     if (z.alineada !== m.alineada || z.zona !== m.zona) {
       const antes = m.zona, antesA = m.alineada;
       m.alineada = z.alineada; m.zona = z.zona;
+      if (z.alineada && z.alineada !== antesA) acomodar(m, o, z.z);
       if (z.zona && z.zona !== antes) llamar(alEntrar, o, z.z);
       else if (antes && !z.zona) llamar(alSalir, o, antes, antesA);
     }
@@ -194,7 +210,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   }
   function estado() {
     const m = N.mano;
-    return { mano: m ? { id: m.id, tx: m.tx, tz: m.tz, meta: m.meta, apuntando: !!m.ancla, aviso: m.aviso, negado: m.negado?.motivo ?? null, zona: m.zona, alineada: m.alineada } : null,
+    return { mano: m ? { id: m.id, tx: m.tx, tz: m.tz, meta: m.meta, apuntando: !!m.ancla, aviso: m.aviso, negado: m.negado?.motivo ?? null, zona: m.zona, alineada: m.alineada, acomodos: m.acomodos } : null,
       objetos: [...O.values()].map((o) => ({ id: o.id, x: o.x, y: o.y, z: o.z, estado: o.estado, sobre: o.sobre })), sueltas: N.sueltas, puestas: N.puestas };
   }
   // lo que nunca debe pasar (la prueba del «mono» lo revisa después de cada gesto): regresa la lista de lo que está mal

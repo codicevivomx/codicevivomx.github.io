@@ -6,8 +6,11 @@
 //  · Con algo en la mano, UN dedo en cualquier parte del lienzo lo mueve sobre la mesa: el objeto conserva su distancia
 //    al dedo (no hace falta taparlo) y se mueve igual desde cualquier ángulo, porque el dedo se mide en el plano de trabajo.
 //  · DOS dedos mueven la cámara (girar y acercar) sin soltar. Con mouse: botón derecho gira; la rueda acerca.
-//  · La altura va aparte: la perilla «Altura» de la orilla (o las flechas del teclado sobre ella). Bajarlo hasta tocar
-//    una superficie válida lo deja ahí.
+//  · La altura va aparte (Gato, 16 dic): una flecha vertical pegada al objeto mientras se sostiene. Arrastrarla sube y
+//    baja el objeto, que va con el dedo (o las flechas del teclado sobre ella). Bajarlo hasta tocar una superficie
+//    válida lo deja ahí. Al llegar sobre una zona la mano se acomoda cerca de su altura (maitl-nucleo.js): la flecha
+//    solo afina, y su punta ámbar dice hacia dónde. La perilla «Altura» vive solo en «Controles alternativos»
+//    (`alternativos`: el elemento de la página donde va; sin él no hay perilla).
 //  · Soltar: doble toque sobre el objeto o el botón «Soltar». En el aire, se cae (la página decide qué le pasa).
 //  · Sombra en la mesa y línea vertical: dónde está y qué tan alto. Aro en cada zona: tenue, ámbar cuando el objeto
 //    está encima o debajo, y brillante cuando además está a su altura. El aro no jala el objeto.
@@ -21,6 +24,7 @@
 //     pasa: (ev) => bool,          // con algo en la mano: bajo el dedo hay un control de la página (la llave del gas): es suyo
 //     activo: () => bool,          // la mano responde (no en «Conocer», no durante un viaje de cámara)
 //     boton: elemento,             // opcional: el «Soltar» de la página; si no, la mano pone el suyo
+//     alternativos: elemento,      // opcional: el panel de «Controles alternativos» donde va la perilla «Altura»
 //     alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir });
 //   M.cuadro(dt) cada cuadro (dt en segundos) → true si algo se movió · M.sostiene() → id o null
 //   M.tomar(id) · M.llevar(x, z) · M.altura(h) · M.soltar()      (controles alternativos y gestos propios de la página)
@@ -31,11 +35,19 @@ import { orbitar } from "./camara.js";
 import { vibrar } from "./sonido.js";
 
 const CSS = `
-.maitl-altura { position: absolute; right: calc(8px + env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); z-index: 5;
-  width: 56px; display: flex; flex-direction: column; align-items: center; gap: 4px; user-select: none; -webkit-user-select: none; touch-action: none; }
-.maitl-altura[hidden], .maitl-soltar[hidden] { display: none; }
+.maitl-altura { position: relative; margin: 0 auto; width: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px; user-select: none; -webkit-user-select: none; touch-action: none; }
+.maitl-flecha[hidden], .maitl-soltar[hidden] { display: none; }
+.maitl-altura.sin-mano { opacity: .45; }
 .maitl-altura span { font: 600 12px/1.2 system-ui, sans-serif; color: var(--tinta-2, #3a4256); background: var(--papel, rgba(251, 248, 241, .9)); padding: 2px 6px; border-radius: 8px; }
-.maitl-riel { position: relative; width: 48px; height: min(220px, 34vh); border-radius: 24px; background: var(--papel, rgba(251, 248, 241, .92));
+.maitl-flecha { position: absolute; left: 0; top: 0; z-index: 5; width: 44px; height: 68px; margin: 0; padding: 0; border: 0; background: none; pointer-events: none;
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; outline-offset: 2px; will-change: transform; }
+.maitl-flecha svg { position: absolute; left: 8px; top: 2px; width: 28px; height: 64px; overflow: visible; filter: drop-shadow(0 1px 3px rgba(20, 26, 40, .35)); pointer-events: none; }
+.maitl-flecha .fondo { fill: var(--papel, rgba(251, 248, 241, .92)); stroke: rgba(36, 54, 94, .35); stroke-width: 1.5; }
+.maitl-flecha .punta, .maitl-flecha .asta { fill: var(--anil, #24365e); }
+.maitl-flecha.sube .arriba, .maitl-flecha.baja .abajo { fill: #e0a23a; }
+.maitl-flecha.dentro .fondo { stroke: #f2c230; stroke-width: 2.5; }
+.maitl-flecha.activa .fondo { fill: #fff; stroke: var(--anil, #24365e); stroke-width: 2; }
+.maitl-riel { position: relative; width: 48px; height: min(170px, 30vh); border-radius: 24px; background: var(--papel, rgba(251, 248, 241, .92));
   border: 1.5px solid rgba(36, 54, 94, .28); box-shadow: 0 2px 10px rgba(20, 26, 40, .16); cursor: ns-resize; outline-offset: 3px; }
 .maitl-riel::before { content: ""; position: absolute; left: 50%; top: 26px; bottom: 26px; width: 4px; margin-left: -2px; border-radius: 2px; background: rgba(36, 54, 94, .22); }
 .maitl-marca { position: absolute; left: 6px; right: 6px; height: 3px; margin-top: -1.5px; border-radius: 2px; background: rgba(36, 54, 94, .3); pointer-events: none; }
@@ -51,7 +63,7 @@ const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function crearMano({ camara, lienzo, controles, escena, contenedor, camaraKit = null, cambio = () => {}, objetos = [], mesa = { y: 0, valida: true },
   limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 }, superficies = () => [], zonas = () => [], plano, puede, condicion,
-  pasa = () => false, activo = () => true, boton = null, umbral = 8, fino = 4, margenPx = 16,
+  pasa = () => false, activo = () => true, boton = null, alternativos = null, umbral = 8, fino = 4, margenPx = 16,
   alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir } = {}) {
   const rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
   // ---- los objetos: su base (el punto que lleva la mano) y su huella salen de la caja del nodo
@@ -85,6 +97,26 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     const r = lienzo.getBoundingClientRect(); v.set(p[0], p[1], p[2]).project(camara);
     return v.z > 1 ? null : { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
   }
+  // la caja de un nodo vista en la ventana: { x0, y0, x1, y1 } en px, o null si algo de ella queda detrás de la cámara
+  function silueta(nodo) {
+    caja.setFromObject(nodo); if (caja.isEmpty()) return null;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i < 8; i++) {
+      const q = pantallaDe([i & 1 ? caja.max.x : caja.min.x, i & 2 ? caja.max.y : caja.min.y, i & 4 ? caja.max.z : caja.min.z]);
+      if (!q) return null;
+      x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
+    }
+    return { x0, y0, x1, y1 };
+  }
+  // cuántos metros de altura son un px de dedo a la distancia de p: así el objeto sube y baja pegado al dedo. Con la
+  // cámara muy de arriba la altura casi no se ve en pantalla: ahí el paso se topa (un px nunca vale más de 1.7 veces lo que de frente)
+  function metrosPorPx(p) {
+    const al = lienzo.clientHeight || 1; camara.getWorldDirection(w);
+    const inclin = Math.max(0.6, Math.hypot(w.x, w.z)), zoom = camara.zoom || 1;
+    if (camara.isOrthographicCamera) return (camara.top - camara.bottom) / zoom / al / inclin;
+    const d = Math.max(0.05, v.set(p[0], p[1], p[2]).sub(camara.position).dot(w));
+    return 2 * d * Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2) / zoom / al / inclin;
+  }
   const centro = (id) => { const o = OBJ.get(id), n = N.objeto(id); return [n.x, n.y + o.alto / 2, n.z]; };
   // el objeto bajo el dedo: lo que toca el rayo; si no, el de silueta más cercana a `margenPx` (los objetos son chicos en el cel)
   function objetoEn(x, y, solo = null) {
@@ -94,15 +126,8 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     if (h) { const o = lista.find((q) => { for (let n = h.object; n; n = n.parent) if (n === q.nodo) return true; return false; }); if (o) return o.id; }
     let mejor = null, d0 = Infinity;
     for (const o of lista) {
-      caja.setFromObject(o.nodo); if (caja.isEmpty()) continue;
-      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, atras = false;
-      for (let i = 0; i < 8; i++) {
-        const q = pantallaDe([i & 1 ? caja.max.x : caja.min.x, i & 2 ? caja.max.y : caja.min.y, i & 4 ? caja.max.z : caja.min.z]);
-        if (!q) { atras = true; break; }
-        x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
-      }
-      if (atras) continue;
-      const dx = Math.max(x0 - x, 0, x - x1), dy = Math.max(y0 - y, 0, y - y1), d = Math.hypot(dx, dy);
+      const q = silueta(o.nodo); if (!q) continue;
+      const dx = Math.max(q.x0 - x, 0, x - q.x1), dy = Math.max(q.y0 - y, 0, y - q.y1), d = Math.hypot(dx, dy);
       if (d <= margenPx && d < d0) { d0 = d; mejor = o.id; }
     }
     return mejor;
@@ -161,12 +186,16 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     for (const [id, a] of AROS) if (!vivos.has(id)) { a.aro.visible = a.halo.visible = false; a.estado = null; }
   }
 
-  // ---- los dos controles: la perilla de altura y «Soltar»
+  // ---- los controles: la flecha de altura pegada al objeto, «Soltar» y la perilla de «Controles alternativos»
   if (typeof document !== "undefined" && !document.getElementById("maitl-css")) { const s = document.createElement("style"); s.id = "maitl-css"; s.textContent = CSS; document.head.appendChild(s); }
-  const perilla = document.createElement("div"); perilla.className = "maitl-altura"; perilla.hidden = true;
+  const flecha = document.createElement("div"); flecha.className = "maitl-flecha"; flecha.hidden = true; flecha.tabIndex = 0;
+  flecha.setAttribute("role", "slider"); flecha.setAttribute("aria-orientation", "vertical"); flecha.setAttribute("aria-label", "Altura: arrastra para subir o bajar");
+  flecha.innerHTML = `<svg viewBox="0 0 28 64" aria-hidden="true"><rect class="fondo" x="1" y="1" width="26" height="62" rx="13"/><path class="punta arriba" d="M14 7 L22 19 H6 Z"/><rect class="asta" x="12" y="19" width="4" height="26" rx="1"/><path class="punta abajo" d="M14 57 L22 45 H6 Z"/></svg>`;
+  contenedor?.appendChild(flecha);
+  const perilla = document.createElement("div"); perilla.className = "maitl-altura sin-mano";
   perilla.innerHTML = `<span>Altura</span><div class="maitl-riel" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Altura de la mano"><div class="maitl-dedo"></div></div><span class="maitl-cm" aria-hidden="true"></span>`;
   const riel = perilla.querySelector(".maitl-riel"), dedo = perilla.querySelector(".maitl-dedo"), cm = perilla.querySelector(".maitl-cm");
-  contenedor?.appendChild(perilla);
+  alternativos?.appendChild(perilla);
   const propio = !boton;
   if (propio) { boton = document.createElement("button"); boton.type = "button"; boton.className = "boton maitl-soltar"; boton.textContent = "Soltar"; contenedor?.appendChild(boton); }
   boton.hidden = true;
@@ -187,16 +216,45 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   };
   riel.addEventListener("pointerdown", altAbajo); riel.addEventListener("pointermove", altMover);
   riel.addEventListener("pointerup", altArriba); riel.addEventListener("pointercancel", altArriba); riel.addEventListener("keydown", altTecla);
+  flecha.addEventListener("keydown", altTecla);
+  // la flecha va pegada a la silueta del objeto (la de su `base`), del lado donde no estorba su herramienta (la pinza)
+  // y donde cabe en el lienzo; no cambia de lado mientras se arrastra
+  const FL = { w: 44, h: 68, sep: 2, lado: 1 };
+  function pintarFlecha(m, n) {
+    const o = OBJ.get(m.id), b = silueta(o.base || o.nodo), t = o.base ? silueta(o.nodo) : b;
+    if (!b || !t) { flecha.style.visibility = "hidden"; return; }
+    const r = lienzo.getBoundingClientRect(), c = (contenedor || lienzo).getBoundingClientRect();
+    if (g?.tipo !== "altura") {
+      const cabe = (l) => (l > 0 ? b.x1 + FL.sep + FL.w <= r.right - 2 : b.x0 - FL.sep - FL.w >= r.left + 2);
+      const estorbo = (l) => (l > 0 ? t.x1 - b.x1 : b.x0 - t.x0);
+      let lado = FL.lado;
+      if (estorbo(-lado) < estorbo(lado) - 10) lado = -lado;
+      if (!cabe(lado) && cabe(-lado)) lado = -lado;
+      FL.lado = lado;
+    }
+    const x = limitar(FL.lado > 0 ? b.x1 + FL.sep : b.x0 - FL.sep - FL.w, r.left + 2, r.right - FL.w - 2);
+    const y = limitar((b.y0 + b.y1) / 2 - FL.h / 2, r.top + 2, r.bottom - FL.h - 2);
+    flecha.style.visibility = ""; flecha.style.transform = `translate(${(x - c.left).toFixed(1)}px, ${(y - c.top).toFixed(1)}px)`;
+    let clase = "maitl-flecha";
+    if (g?.tipo === "altura") clase += " activa";
+    if (m.zona) clase += " dentro";
+    else if (m.alineada) { const z = (() => { try { return (zonas() || []).find((q) => q.id === m.alineada); } catch { return null; } })(); if (z) clase += n.y < z.y ? " sube" : " baja"; }
+    if (flecha.className !== clase) flecha.className = clase;
+  }
   const marcas = new Map();
   function pintarControles() {
     const m = N.mano;
-    if (perilla.hidden === !!m) { perilla.hidden = !m; boton.hidden = !m; }
+    if (flecha.hidden === !!m) { flecha.hidden = !m; boton.hidden = !m; perilla.classList.toggle("sin-mano", !m); riel.setAttribute("aria-disabled", String(!m)); }
     if (!m) return;
     const n = N.objeto(m.id);
-    dedo.style.top = `${yDe(n.y).toFixed(1)}px`;
+    pintarFlecha(m, n);
     const texto = `${((n.y - mesa.y) * 100).toFixed(0)} cm`;
-    if (cm.textContent !== texto) { cm.textContent = texto; riel.setAttribute("aria-valuetext", `${texto} sobre la mesa`); riel.setAttribute("aria-valuenow", ((n.y - mesa.y) * 100).toFixed(0)); }
-    riel.setAttribute("aria-valuemin", "0"); riel.setAttribute("aria-valuemax", ((limites.yMax - mesa.y) * 100).toFixed(0));
+    if (cm.textContent !== texto) {
+      cm.textContent = texto;
+      for (const el of [riel, flecha]) { el.setAttribute("aria-valuetext", `${texto} sobre la mesa`); el.setAttribute("aria-valuenow", ((n.y - mesa.y) * 100).toFixed(0)); el.setAttribute("aria-valuemin", "0"); el.setAttribute("aria-valuemax", ((limites.yMax - mesa.y) * 100).toFixed(0)); }
+    }
+    if (!perilla.isConnected) return;
+    dedo.style.top = `${yDe(n.y).toFixed(1)}px`;
     // una raya por zona, a su altura: se prende cuando el objeto está encima o debajo de ella
     const vivas = new Set();
     for (const [id, a] of AROS) {
@@ -226,6 +284,8 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   }
   function abajo(ev) {
     if (ev.target !== lienzo) return;
+    // la flecha no recibe dedos por sí misma (el navegador le pasaría también los que caen cerca): cuenta su rectángulo exacto
+    const enFlecha = !!N.mano && !flecha.hidden && flecha.style.visibility !== "hidden" && (() => { const q = flecha.getBoundingClientRect(); return ev.clientX >= q.left && ev.clientX <= q.right && ev.clientY >= q.top && ev.clientY <= q.bottom; })();
     if (g) {
       // otro dedo con un gesto mío abierto: los dos son de la cámara (y lo tomado sigue en la mano)
       if (P.size && !P.has(ev.pointerId) && ev.pointerType !== "mouse") {
@@ -239,6 +299,13 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     if (N.mano) {
       if (ev.pointerType === "mouse" && ev.button === 2) { corta(ev); P.set(ev.pointerId, { x, y }); g = { tipo: "camara", m: null, mouse: true }; controles?.dispatchEvent({ type: "start" }); return; }
       if (ev.pointerType === "mouse" && ev.button !== 0) return;
+      if (enFlecha) {
+        // la flecha: el dedo sube y baja el objeto. `h` es la altura que pide el dedo; puede pasarse 1 cm de lo que hay
+        // debajo, para que un temblor al tocar la superficie no cancele el «ponerlo»
+        corta(ev); P.set(ev.pointerId, { x, y });
+        g = { tipo: "altura", pid: ev.pointerId, x0: x, y0: y, t0: t, movio: true, h: Math.max(N.mano.meta, N.apoyo(N.mano.tx, N.mano.tz).y) };
+        cambio(); return;
+      }
       let suyo = false; try { suyo = !!pasa(ev); } catch { /* la página falló: el dedo es de la mano */ }
       if (suyo) return;
       corta(ev); P.set(ev.pointerId, { x, y });
@@ -266,6 +333,12 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     }
     P.set(ev.pointerId, { x, y });
     if (ev.pointerId !== g.pid) return;
+    if (g.tipo === "altura") {
+      if (!N.mano) return;                            // ya lo dejó en su lugar: el resto del gesto no hace nada
+      const piso = N.apoyo(N.mano.tx, N.mano.tz).y;
+      g.h = limitar(g.h + (antes.y - y) * metrosPorPx(centro(N.mano.id)), piso - 0.01, limites.yMax);
+      N.altura(g.h); cambio(); return;
+    }
     const lejos = Math.hypot(x - g.x0, y - g.y0);
     if (g.tipo === "pend" && lejos >= umbral) {
       g.movio = g.anda = true;
@@ -289,7 +362,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     }
     if (ev.pointerId !== g.pid) return;
     const x0 = g; g = null; P.clear();
-    const toque = !x0.movio && ev.type === "pointerup" && t - x0.t0 < 350;
+    const toque = !x0.movio && !x0.anda && ev.type === "pointerup" && t - x0.t0 < 350;   // un gesto que movió el objeto (corrección fina) no es un toque
     if (x0.tipo === "pend") { if (ev.type === "pointerup") { N.tomar(x0.obj); cambio(); } return; }
     N.desapuntar();
     if (!toque || !x0.sobre) { ultimo = null; return; }
@@ -342,13 +415,13 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
       cambio(); return true;
     },
     pantalla: (id) => (OBJ.has(id) ? pantallaDe(centro(id)) : null),
-    estado: () => ({ ...N.estado(), gesto: g?.tipo ?? null, perilla: !perilla.hidden, boton: !boton.hidden,
+    estado: () => ({ ...N.estado(), gesto: g?.tipo ?? null, flecha: !flecha.hidden, perilla: perilla.isConnected && !!N.mano, boton: !boton.hidden,
       aros: Object.fromEntries([...AROS].filter(([, a]) => a.estado).map(([id, a]) => [id, a.estado])), sombra: sombra.visible ? sombra.position.toArray() : null }),
-    elementos: { perilla, riel, boton },
+    elementos: { flecha, perilla, riel, boton },
     quitar() {
       for (const [t, f] of EVS) removeEventListener(t, f, true);
       lienzo.removeEventListener("contextmenu", menu); boton.removeEventListener("click", alSoltarBoton);
-      perilla.remove(); if (propio) boton.remove(); ayudas.removeFromParent();
+      perilla.remove(); flecha.remove(); if (propio) boton.remove(); ayudas.removeFromParent();
     },
   };
   camaraKit?.conMano?.(M);
