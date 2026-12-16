@@ -11,6 +11,16 @@
   2.9
  ],
  "lente_mm": 28,
+ "no_inventar": [
+  "Nada europeo ni posterior a 1519: caballos, ruedas, carretas, velas de barco, vidrio, hierro, tejas, arcos de medio punto, letreros o escritura.",
+  "Cada mancha magenta de guia.png es una persona y solo eso: ni más ni menos personas de las que hay, y ninguna convertida en bulto, poste o estatua.",
+  "Lo gris de guia.png («sin_fuente») no tiene forma conocida: píntalo sobrio, sin relieves, esculturas ni adornos inventados.",
+  "No muevas ni agregues edificios, calles, canales ni horizonte: los bordes de bordes.png mandan.",
+  "Relieves, mascarones o serpientes en el muro del recinto: su forma no tiene fuente (gris).",
+  "Un portón con arco o dintel decorado.",
+  "Otro techo para el templo redondo (Ehécatl): es cónico, como en la maqueta.",
+  "Fuego, humo o braseros que no están."
+ ],
  "profundidad": {
   "rango_m": [
    5.2,

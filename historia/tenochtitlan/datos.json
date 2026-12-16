@@ -10348,11 +10348,14 @@
   {
    "sin_fuente": true,
    "medidas_sin_fuente": [
-    "todo: puestos de 4 × 3 m en filas, pasillos de 4 m; no hay fuente arqueológica del trazo"
+    "todo el trazo: puestos de 4 × 3 m en filas, pasillos de 4 m; no hay fuente arqueológica",
+    "que el puesto sea un petate tendido en el suelo (3.2 × 2.2 m) con el vendedor sentado detrás: supuesto. Antes eran cajas de 2.2 m de alto y se leían como edificios",
+    "forma y tamaño de la mercancía. Con cita de que se vendía: ollas (loza), maíz en grano y esteras. Sin fuente abierta: mantas dobladas, cacao y cestos",
+    "qué género va en cada pasillo (se repiten en orden: ollas, maíz, esteras, mantas, cacao, cestos)"
    ],
    "id": "tlatelolco_puestos",
    "nombre": "Puestos del mercado, en calles por género",
-   "tipo": "casa",
+   "tipo": "puesto",
    "forma": "patrón urbano",
    "medidas": {
     "zona": [
@@ -10392,9 +10395,18 @@
     "contenido": "casa",
     "casa": {
      "crujia": 1,
-     "alto": 2.2,
+     "alto": 0.03,
      "patio": false,
-     "retiro": 0.4
+     "retiro": 0.4,
+     "tipo": "puesto",
+     "generos": [
+      "olla",
+      "maiz",
+      "estera",
+      "mantas",
+      "cacao",
+      "cesto"
+     ]
     },
     "orientacion_grados": -5.6,
     "z": 1.2
@@ -10410,9 +10422,17 @@
     {
      "clave": "HC1520",
      "dato": "p. 146: «Cada género de mercaduría se vende en su calle, sin que entremetan otra mercaduría ninguna»"
+    },
+    {
+     "clave": "HC1520",
+     "dato": "p. 145: «esteras de muchas maneras para camas, y otras más delgadas para asiento»; «muchas maneras de filado de algodon de todas colores en sus madejicas»"
+    },
+    {
+     "clave": "HC1520",
+     "dato": "p. 146: «Venden mucha loza, en gran manera muy buena; venden muchas vasijas de tinajas grandes y pequeñas, jarros, ollas»; «Venden maíz en grano y en pan»"
     }
    ],
-   "nota": "Las calles por género tienen fuente (crónica); la cuadrícula no: va en gris."
+   "nota": "Las calles por género tienen fuente (crónica); la cuadrícula, los petates y la forma de la mercancía no: todo va en gris."
   },
   {
    "sin_fuente": true,
@@ -16639,125 +16659,92 @@
   {
    "sin_fuente": true,
    "medidas_sin_fuente": [
-    "estatura (1.6 m): la del encargo, sin fuente",
-    "cuántas son y dónde están (azar con semilla fija)",
-    "postura (comerciante)"
+    "forma y tamaño (formas simples de cajas)",
+    "cuántos son y dónde están"
    ],
-   "id": "comerciantes_cercanas",
-   "nombre": "Comerciantes sentados ante su mercancía, en el mercado de Tlatelolco",
-   "tipo": "persona",
+   "id": "metates_cercanas",
+   "nombre": "Metate con su mano, en el patio de la casa",
+   "tipo": "objeto",
    "forma": "figuras",
    "medidas": {
-    "clase": "comerciante",
-    "cuantas": 18,
+    "clase": "metate",
+    "cuantas": 1,
     "puntos": [
      [
-      -914.9,
-      1828.2,
-      1.2,
-      84.4
+      -300.1,
+      -416.6,
+      1,
+      194.4
+     ]
+    ]
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": 0,
+   "certeza": "baja",
+   "fuente": [],
+   "nota": "Objeto del tema en la casa con patio, en gris. Sin fuente abierta de que estuviera ahí ni de su forma: verificar antes de darlo por dato."
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "forma y tamaño (formas simples de cajas)",
+    "cuántos son y dónde están"
+   ],
+   "id": "comales_cercanas",
+   "nombre": "Comal sobre tres piedras, en el patio de la casa",
+   "tipo": "objeto",
+   "forma": "figuras",
+   "medidas": {
+    "clase": "comal",
+    "cuantas": 1,
+    "puntos": [
+     [
+      -301,
+      -415.3,
+      1,
+      -65.6
+     ]
+    ]
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": 0,
+   "certeza": "baja",
+   "fuente": [],
+   "nota": "Objeto del tema en la casa con patio, en gris. Sin fuente abierta de que estuviera ahí ni de su forma: verificar antes de darlo por dato."
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "forma y tamaño (formas simples de cajas)",
+    "cuántos son y dónde están"
+   ],
+   "id": "ollas_cercanas",
+   "nombre": "Ollas en el patio de la casa",
+   "tipo": "mercancia",
+   "forma": "figuras",
+   "medidas": {
+    "clase": "olla",
+    "cuantas": 2,
+    "puntos": [
+     [
+      -297.8,
+      -414.6,
+      1,
+      0
      ],
      [
-      -911.2,
-      1831.5,
-      1.2,
-      -95.6
-     ],
-     [
-      -908.1,
-      1827.5,
-      1.2,
-      84.4
-     ],
-     [
-      -904.4,
-      1830.9,
-      1.2,
-      -95.6
-     ],
-     [
-      -901.4,
-      1826.8,
-      1.2,
-      84.4
-     ],
-     [
-      -897.6,
-      1830.2,
-      1.2,
-      -95.6
-     ],
-     [
-      -894.6,
-      1826.2,
-      1.2,
-      84.4
-     ],
-     [
-      -890.9,
-      1829.5,
-      1.2,
-      -95.6
-     ],
-     [
-      -887.8,
-      1825.5,
-      1.2,
-      84.4
-     ],
-     [
-      -884.1,
-      1828.9,
-      1.2,
-      -95.6
-     ],
-     [
-      -881.1,
-      1824.9,
-      1.2,
-      84.4
-     ],
-     [
-      -877.3,
-      1828.2,
-      1.2,
-      -95.6
-     ],
-     [
-      -874.3,
-      1824.2,
-      1.2,
-      84.4
-     ],
-     [
-      -870.6,
-      1827.5,
-      1.2,
-      -95.6
-     ],
-     [
-      -867.5,
-      1823.5,
-      1.2,
-      84.4
-     ],
-     [
-      -863.8,
-      1826.9,
-      1.2,
-      -95.6
-     ],
-     [
-      -860.8,
-      1822.9,
-      1.2,
-      84.4
-     ],
-     [
-      -857,
-      1826.2,
-      1.2,
-      -95.6
+      -297.3,
+      -415.1,
+      1,
+      30
      ]
     ]
    },
@@ -16771,10 +16758,79 @@
    "fuente": [
     {
      "clave": "HC1520",
-     "dato": "p. 143-144: una plaza «toda cercada de portales alrededor, donde hay cotidianamente arriba de sesenta mil ánimas comprando y vendiendo»"
+     "dato": "p. 146: «Venden mucha loza, en gran manera muy buena; venden muchas vasijas de tinajas grandes y pequeñas, jarros, ollas»"
     }
    ],
-   "nota": "Para las paradas cercanas (datos.json → cercanas): figuras simples con postura, en gris, para que al pintar la escala ya esté puesta."
+   "nota": "La cita es del mercado (se vendían); que estén en este patio es supuesto. En gris."
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "forma y tamaño (formas simples de cajas)",
+    "cuántos son y dónde están"
+   ],
+   "id": "cestos_cercanas",
+   "nombre": "Cesto en el patio de la casa",
+   "tipo": "mercancia",
+   "forma": "figuras",
+   "medidas": {
+    "clase": "cesto",
+    "cuantas": 1,
+    "puntos": [
+     [
+      -303.5,
+      -414.4,
+      1,
+      0
+     ]
+    ]
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": 0,
+   "certeza": "baja",
+   "fuente": [],
+   "nota": "Objeto del tema en la casa con patio, en gris. Sin fuente abierta de que estuviera ahí ni de su forma: verificar antes de darlo por dato."
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "forma y tamaño (formas simples de cajas)",
+    "cuántos son y dónde están"
+   ],
+   "id": "petates_cercanas",
+   "nombre": "Petate tendido en el patio de la casa",
+   "tipo": "puesto",
+   "forma": "figuras",
+   "medidas": {
+    "clase": "petate",
+    "cuantas": 1,
+    "puntos": [
+     [
+      -298.5,
+      -419.1,
+      1,
+      -5.6
+     ]
+    ]
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": 0,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "HC1520",
+     "dato": "p. 145: «esteras de muchas maneras para camas, y otras más delgadas para asiento y para esterar salas y cámaras»"
+    }
+   ],
+   "nota": "La cita es del mercado (se vendían); que esté en este patio es supuesto. En gris."
   },
   {
    "sin_fuente": true,
@@ -16792,16 +16848,22 @@
     "cuantas": 14,
     "puntos": [
      [
-      -912.7,
-      1830,
+      -913.2,
+      1830.4,
       1.2,
       174.4
      ],
      [
-      -909.3,
-      1829.2,
+      -909.8,
+      1828.9,
       1.2,
       -5.6
+     ],
+     [
+      -902.8,
+      1829.1,
+      1.2,
+      174.4
      ],
      [
       -1388.3,
@@ -16834,20 +16896,20 @@
       155.7
      ],
      [
-      -318.3,
-      -425.2,
+      -318.8,
+      -425.1,
       1,
       -5.6
      ],
      [
-      -304.4,
-      -426.4,
+      -308.3,
+      -426,
       1,
       -5.6
      ],
      [
-      -295.5,
-      -428.1,
+      -297.5,
+      -427.9,
       1,
       174.4
      ],
@@ -16858,22 +16920,16 @@
       84.4
      ],
      [
-      -167.9,
-      -41.8,
+      -123.9,
+      -29,
       1.3,
-      284.4
+      334.4
      ],
      [
-      -155.7,
-      -41,
+      -127.8,
+      -33.2,
       1.3,
-      94.4
-     ],
-     [
-      -152.6,
-      -29.3,
-      1.3,
-      104.4
+      154.4
      ]
     ]
    },
@@ -16904,19 +16960,43 @@
    "forma": "figuras",
    "medidas": {
     "clase": "persona",
-    "cuantas": 8,
+    "cuantas": 14,
     "puntos": [
      [
-      -911.2,
-      1830.4,
+      -914.9,
+      1828.7,
+      1.2,
+      84.4
+     ],
+     [
+      -914.1,
+      1828.4,
+      1.2,
+      94.4
+     ],
+     [
+      -911.6,
+      1831.1,
       1.2,
       -95.6
      ],
      [
-      -906.3,
-      1828.5,
+      -907.2,
+      1830.5,
+      1.2,
+      -85.6
+     ],
+     [
+      -905.9,
+      1827.8,
       1.2,
       84.4
+     ],
+     [
+      -898.7,
+      1829.3,
+      1.2,
+      -95.6
      ],
      [
       -1387.6,
@@ -16925,10 +17005,16 @@
       335.7
      ],
      [
-      -312.4,
-      -426.7,
+      -315.9,
+      -426.4,
       1,
       174.4
+     ],
+     [
+      -315.2,
+      -426.8,
+      1,
+      164.4
      ],
      [
       -303,
@@ -16937,22 +17023,28 @@
       24.4
      ],
      [
-      -161.7,
-      -50.5,
+      -120.9,
+      -34.6,
       1.3,
-      104.4
+      154.4
      ],
      [
-      -163.1,
-      -49.1,
+      -122.1,
+      -33.7,
       1.3,
-      114.4
+      144.4
      ],
      [
-      -176.1,
-      -33,
+      -134.3,
+      -27.5,
       1.3,
-      194.4
+      154.4
+     ],
+     [
+      -139.9,
+      -22.5,
+      1.3,
+      334.4
      ]
     ]
    },
@@ -16993,8 +17085,8 @@
       245.7
      ],
      [
-      -309.3,
-      -425.3,
+      -312.8,
+      -425,
       1,
       -95.6
      ],
@@ -17005,16 +17097,16 @@
       194.4
      ],
      [
-      -300.5,
-      -415.1,
+      -301.3,
+      -414.6,
       1,
       -65.6
      ],
      [
-      -173.6,
-      -49.3,
+      -125.7,
+      -26.4,
       1.3,
-      54.4
+      244.4
      ]
     ]
    },
@@ -17079,14 +17171,14 @@
       65.7
      ],
      [
-      -316.6,
-      -427.8,
+      -318,
+      -427.7,
       0.01,
       -5.6
      ],
      [
-      -301.6,
-      -429.3,
+      -303.6,
+      -429.1,
       0.01,
       174.4
      ],
@@ -17160,6 +17252,12 @@
    "resolucion": [
     1920,
     1080
+   ],
+   "no_inventar": [
+    "Montañas o volcanes al fondo: la maqueta no tiene relieve; solo lago y cielo.",
+    "Una isla redonda o amurallada: el contorno es el de la máscara.",
+    "Más calzadas, puentes o islas de las que hay.",
+    "Barcos grandes o de vela: solo canoas."
    ]
   },
   {
@@ -17181,6 +17279,12 @@
    "resolucion": [
     1920,
     1080
+   ],
+   "no_inventar": [
+    "Barandales, postes, antorchas o estatuas a los lados de la calzada.",
+    "Empedrado con dibujos: la calzada es lisa.",
+    "Torres, cúpulas o murallas en la ciudad del fondo.",
+    "Gente o animales que no están en la guía."
    ]
   },
   {
@@ -17202,6 +17306,12 @@
    "resolucion": [
     1920,
     1080
+   ],
+   "no_inventar": [
+    "Relieves, mascarones o serpientes en el muro del recinto: su forma no tiene fuente (gris).",
+    "Un portón con arco o dintel decorado.",
+    "Otro techo para el templo redondo (Ehécatl): es cónico, como en la maqueta.",
+    "Fuego, humo o braseros que no están."
    ]
   },
   {
@@ -17223,6 +17333,13 @@
    "resolucion": [
     1920,
     1080
+   ],
+   "no_inventar": [
+    "Más de dos adoratorios o más de dos escaleras.",
+    "Cambiar los colores de los adoratorios: el de la izquierda (Tláloc) es blanco con franjas azules; el de la derecha (Huitzilopochtli), rojo.",
+    "Esculturas, cráneos, banderas o braseros en escaleras y terrazas: solo hay cuatro cabezas de serpiente al pie.",
+    "Sangre o escenas de sacrificio.",
+    "Vegetación o piedra rota sobre el templo: no es una ruina."
    ]
   },
   {
@@ -17239,11 +17356,17 @@
     21
    ],
    "lente_mm": 28,
-   "nota": "1.6 m en la orilla poniente de la plaza (gris), en el pasillo de puestos más cercano al eje del templo, mirando al oriente",
+   "nota": "1.6 m en la orilla poniente de la plaza (gris), en el pasillo de puestos más cercano al eje del templo, mirando al oriente. El templo doble del fondo es el Templo Mayor de Tlatelolco (tlatelolco_templo, a 275 m), no el de Tenochtitlan, que queda a 2 km y a 58° a la derecha, fuera del cuadro (duda 36)",
    "sensor_mm": 36,
    "resolucion": [
     1920,
     1080
+   ],
+   "no_inventar": [
+    "Edificios, casetas, toldos o mesas donde hay petates: cada puesto es un petate en el suelo.",
+    "Monedas, balanzas, animales de carga o frutas de otros continentes (plátano, naranja, trigo).",
+    "Pintar el templo del fondo con los colores del de Tenochtitlan: es el Templo Mayor de Tlatelolco y sus adoratorios van sobrios (forma sin fuente).",
+    "Convertir la mercancía (amarillo en la guía) en personas, o al revés."
    ]
   },
   {
@@ -17265,6 +17388,12 @@
    "resolucion": [
     1920,
     1080
+   ],
+   "no_inventar": [
+    "Montañas detrás del lago.",
+    "Jardines, fuentes o plazas que no están.",
+    "Calles curvas: la retícula es recta.",
+    "Casas de varios pisos en los barrios."
    ]
   },
   {
@@ -17286,6 +17415,12 @@
    "resolucion": [
     1920,
     1080
+   ],
+   "no_inventar": [
+    "Convertir los árboles (cajas altas; verde en la guía) en torres o edificios.",
+    "Palmeras o selva: son árboles de orilla (ahuejotes) y cultivos bajos.",
+    "Casas sobre pilotes, muelles o cercas.",
+    "Velas o remos de dos palas en las canoas."
    ]
   },
   {
@@ -17308,6 +17443,11 @@
    "resolucion": [
     1920,
     1080
+   ],
+   "no_inventar": [
+    "Cualquier edificio de hoy (catedral, palacio, asta bandera): es el mismo encuadre de la foto, pero en 1519.",
+    "Montañas con nieve inventadas al fondo.",
+    "Calles con trazo de hoy."
    ]
   }
  ],
@@ -17584,7 +17724,13 @@
      1080
     ]
    },
-   "nota": "a 1.5 m del suelo, en el pasillo de la vista 5"
+   "nota": "a 1.5 m del suelo, en el pasillo de la vista 5",
+   "no_inventar": [
+    "Edificios, casetas, toldos o mesas: los puestos son petates en el suelo con el vendedor sentado detrás.",
+    "Otra mercancía que la de la guía (ollas, montones de grano, esteras enrolladas, mantas, cestos).",
+    "Monedas, balanzas o animales de carga.",
+    "Dar al templo del fondo los colores del de Tenochtitlan: es el de Tlatelolco."
+   ]
   },
   {
    "id": "chinampas-agua",
@@ -17607,7 +17753,13 @@
      1080
     ]
    },
-   "nota": "a 1.1 m sobre el agua, en el canal principal de la zona de chinampas (el de la vista 6), mirando al oriente"
+   "nota": "a 1.1 m sobre el agua, en el canal principal de la zona de chinampas (el de la vista 6), mirando al oriente",
+   "no_inventar": [
+    "Convertir los árboles (cajas altas; verde en la guía) en torres o edificios.",
+    "Palmeras o selva: ahuejotes y cultivos bajos.",
+    "Quitar el remo o al remero de pie, o poner velas.",
+    "Casas sobre pilotes o muelles."
+   ]
   },
   {
    "id": "puente",
@@ -17619,8 +17771,8 @@
      2.6
     ],
     "mira": [
-     -1342.8,
-     482,
+     -1344.5,
+     478.3,
      2.2
     ],
     "lente_mm": 24,
@@ -17630,44 +17782,85 @@
      1080
     ]
    },
-   "nota": "a 1.6 m sobre la calzada, 17 m afuera del primer puente, mirando hacia la ciudad (del lado contrario a los caños del acueducto)"
+   "nota": "a 1.6 m sobre la calzada, 17 m afuera del primer puente, mirando hacia la ciudad (del lado contrario a los caños del acueducto)",
+   "no_inventar": [
+    "Barandales o arcos de piedra: el puente son vigas de madera sobre la cortadura.",
+    "Convertir el muro largo en muralla con almenas: son los dos caños del acueducto.",
+    "Caballos o carretas en la calzada.",
+    "Quitar la carga a los cargadores (amarillo en la guía)."
+   ]
   },
   {
    "id": "canal",
    "nombre": "Un canal de barrio con canoas",
    "camara": {
     "pos": [
-     -325.5,
-     -426.7,
-     2.5
+     -325.4,
+     -425.7,
+     2.6
     ],
     "mira": [
      -265.7,
-     -432.2,
-     1.2
+     -431.8,
+     1.4
     ],
-    "lente_mm": 24,
+    "lente_mm": 35,
     "sensor_mm": 36,
     "resolucion": [
      1920,
      1080
     ]
    },
-   "nota": "sobre un canal este-oeste del barrio de casas, a 1.5 m sobre la calle (2.5 m sobre el agua), mirando al oriente; a unos 540 m del Templo Mayor"
+   "nota": "lente de 35 mm y cámara al centro de la calle para que las bardas de los lados no llenen el cuadro; junto a un canal este-oeste del barrio de casas, a 1.5 m sobre la calle (2.5 m sobre el agua), mirando al oriente; a unos 540 m del Templo Mayor",
+   "no_inventar": [
+    "Ventanas con vidrio, balcones, tejas o segundo piso: casas de un piso con azotea plana.",
+    "Puentes de arco sobre el canal.",
+    "Góndolas o lanchas: son canoas de un tronco con su remero de pie.",
+    "Macetas, faroles o toldos en la calle."
+   ]
   },
   {
    "id": "casa",
    "nombre": "Una casa de adobe con patio",
    "camara": {
     "pos": [
-     -307.8,
-     -435.6,
-     9
+     -307.1,
+     -433.7,
+     8.5
     ],
     "mira": [
      -300.9,
      -416.2,
      2
+    ],
+    "lente_mm": 27,
+    "sensor_mm": 36,
+    "resolucion": [
+     1920,
+     1080
+    ]
+   },
+   "nota": "desde 7.5 m de altura, sobre la calle, hacia el patio del segundo solar de la manzana; a unos 540 m del Templo Mayor",
+   "no_inventar": [
+    "Tejas, chimeneas, ventanas o puertas con herrajes: muros lisos, azotea plana y vanos de puerta.",
+    "Muebles: mesas, sillas o camas altas. Se trabaja en el suelo: metate, comal sobre tres piedras, ollas, cesto y petate.",
+    "Animales de corral europeos (gallinas, cerdos, caballos).",
+    "Convertir el metate o el comal (cian en la guía) en otra cosa."
+   ]
+  },
+  {
+   "id": "juego-tzompantli",
+   "nombre": "El tzompantli y el juego de pelota, desde la plaza",
+   "camara": {
+    "pos": [
+     -116,
+     -34.9,
+     2.9
+    ],
+    "mira": [
+     -200.2,
+     7.6,
+     4.3
     ],
     "lente_mm": 24,
     "sensor_mm": 36,
@@ -17676,30 +17869,13 @@
      1080
     ]
    },
-   "nota": "desde 8 m de altura, sobre el canal, hacia el patio del segundo solar de la manzana; a unos 540 m del Templo Mayor"
-  },
-  {
-   "id": "juego-tzompantli",
-   "nombre": "El tzompantli y el juego de pelota, desde la plaza",
-   "camara": {
-    "pos": [
-     -156.9,
-     -63,
-     2.9
-    ],
-    "mira": [
-     -187.7,
-     12.4,
-     4.3
-    ],
-    "lente_mm": 20,
-    "sensor_mm": 36,
-    "resolucion": [
-     1920,
-     1080
-    ]
-   },
-   "nota": "a 1.6 m, en la plaza, al sur del tzompantli, mirando al noroeste: el juego de pelota a la izquierda, el templo de Ehécatl al fondo y el tzompantli a la derecha"
+   "nota": "a 1.6 m, en la plaza, al suroriente del tzompantli, mirando al poniente. Se alejó del juego de pelota: de cerca su muro (liso, sin detalle con fuente) llenaba medio cuadro. Se ven el juego de pelota a la izquierda, el templo de Ehécatl al fondo y el tzompantli a la derecha",
+   "no_inventar": [
+    "Cráneos en primer plano o sangre: el tzompantli se ve de lejos, como postes con varas.",
+    "Aros, marcadores o gradas con público en el juego de pelota: no tienen fuente en la maqueta.",
+    "Relieves o pintura en los muros grises.",
+    "Más templos de los que hay."
+   ]
   }
  ],
  "vuelos": {
@@ -17736,6 +17912,12 @@
      "resolucion": [
       1920,
       1080
+     ],
+     "no_inventar": [
+      "Montañas detrás del lago.",
+      "Jardines, fuentes o plazas que no están.",
+      "Calles curvas: la retícula es recta.",
+      "Casas de varios pisos en los barrios."
      ]
     },
     "etiquetas": [
@@ -17919,6 +18101,13 @@
      "resolucion": [
       1920,
       1080
+     ],
+     "no_inventar": [
+      "Más de dos adoratorios o más de dos escaleras.",
+      "Cambiar los colores de los adoratorios: el de la izquierda (Tláloc) es blanco con franjas azules; el de la derecha (Huitzilopochtli), rojo.",
+      "Esculturas, cráneos, banderas o braseros en escaleras y terrazas: solo hay cuatro cabezas de serpiente al pie.",
+      "Sangre o escenas de sacrificio.",
+      "Vegetación o piedra rota sobre el templo: no es una ruina."
      ]
     },
     "etiquetas": [
@@ -18292,6 +18481,15 @@
    ]
   },
   "nota": "Cuadros clave del Templo Mayor creciendo: la misma cámara (desde el suroeste, a 75 m de alto) y en cada cuadro solo la etapa que toca; lo demás es la ciudad de 1519. Solo la planta de la VI y la VII, el alto de la VII y la plataforma de la IVb tienen medida con fuente: las demás etapas son esquema en gris."
+ },
+ "anti_ia": {
+  "comun": [
+   "Nada europeo ni posterior a 1519: caballos, ruedas, carretas, velas de barco, vidrio, hierro, tejas, arcos de medio punto, letreros o escritura.",
+   "Cada mancha magenta de guia.png es una persona y solo eso: ni más ni menos personas de las que hay, y ninguna convertida en bulto, poste o estatua.",
+   "Lo gris de guia.png («sin_fuente») no tiene forma conocida: píntalo sobrio, sin relieves, esculturas ni adornos inventados.",
+   "No muevas ni agregues edificios, calles, canales ni horizonte: los bordes de bordes.png mandan."
+  ],
+  "nota": "Por vista: camaras[].no_inventar y cercanas[].no_inventar. Sale en referencias/anti-ia.md (fuentes/tabla.mjs)."
  },
  "comprobaciones": {
   "isla_area_km2": 9.17,

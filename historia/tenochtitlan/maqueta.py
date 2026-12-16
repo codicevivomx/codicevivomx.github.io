@@ -40,6 +40,10 @@ PALETA = {
     "pintura_azul": (58, 104, 168),
     "estuco":       (240, 236, 226),
     "hueco":        (96, 96, 96),     # puertas: gris oscuro (existen; su tamaño no tiene fuente)
+    # objetos del tema (pasada anti-IA): casi todos van en gris, porque su forma no tiene fuente
+    "mercancia":  (176, 120, 60),
+    "puesto":     (214, 190, 120),
+    "objeto":     (130, 120, 110),
 }
 GRIS = (150, 150, 150)
 CIELO = (222, 228, 232)
@@ -51,7 +55,33 @@ MASCARA = {
     "persona": (255, 255, 255), "canoa": (128, 0, 0), "arbol": (0, 255, 128), "puente": (128, 128, 128), "cultivo": (192, 255, 0),
     "pintura_roja": (255, 0, 0), "pintura_azul": (255, 0, 0), "estuco": (255, 0, 0),   # en la máscara son «templo»
     "hueco": (0, 255, 0),   # en la máscara, «casa»
+    "mercancia": (255, 0, 128), "puesto": (0, 128, 255), "objeto": (128, 128, 255),
 }
+# guia.png: un color plano por CLASE de cosa, para que quien pinte (una IA) no confunda una persona con una caja.
+# No lleva sombra ni gris: una persona es magenta tenga o no fuente su forma. «sin_fuente» es solo para construcciones.
+GUIA = {
+    "persona":    ((255, 0, 255),   "Una persona (de pie, sentada, cargando o remando). Nunca es una caja, un poste ni una estatua."),
+    "puesto":     ((255, 128, 0),   "Petate tendido en el suelo donde se vende. No es un edificio ni una mesa."),
+    "mercancia":  ((255, 255, 0),   "Mercancía o carga: ollas, cestos, montones de grano, mantas dobladas, esteras enrolladas, bultos."),
+    "objeto":     ((0, 255, 255),   "Utensilio: metate, comal sobre tres piedras o remo."),
+    "canoa":      ((128, 0, 0),     "Canoa de un solo tronco."),
+    "agua":       ((0, 0, 255),     "Agua: lago o canal."),
+    "vegetacion": ((0, 160, 0),     "Vegetación: chinampa, cultivo o árbol (en la maqueta los árboles son cajas altas: son árboles, no torres)."),
+    "muro":       ((255, 255, 255), "Construcción con fuente: templo, plataforma, casa, acueducto."),
+    "puerta":     ((64, 64, 64),    "Vano de puerta."),
+    "suelo":      ((150, 100, 50),  "Suelo: isla, plaza, calle, calzada, orilla o dique."),
+    "madera":     ((96, 56, 16),    "Vigas de madera de un puente."),
+    "sin_fuente": ((128, 128, 128), "Construcción cuya forma no tiene fuente: píntala sobria, sin relieves, esculturas ni adornos."),
+    "cielo":      ((190, 220, 255), "Cielo."),
+}
+GUIA_DE = {"agua": "agua", "canal": "agua", "orilla": "suelo", "isla": "suelo", "calzada": "suelo", "calle": "suelo", "dique": "suelo",
+           "templo": "muro", "plataforma": "muro", "casa": "muro", "acueducto": "muro", "pintura_roja": "muro", "pintura_azul": "muro", "estuco": "muro",
+           "hueco": "puerta", "chinampa": "vegetacion", "arbol": "vegetacion", "cultivo": "vegetacion", "persona": "persona", "canoa": "canoa",
+           "puente": "madera", "mercancia": "mercancia", "puesto": "puesto", "objeto": "objeto"}
+def guia_de(ob):
+    c = GUIA_DE.get(ob.get("tipo"), "sin_fuente")
+    if c == "muro" and ob.dimensions.z < 0.6: return "suelo"   # una plataforma baja (plaza, banqueta) es piso, no muro
+    return "sin_fuente" if c == "muro" and ob.get("gris") else c
 GRIS_ETAPAS = [(110, 110, 110), (125, 125, 125), (140, 140, 140), (155, 155, 155), (170, 170, 170), (185, 185, 185), (200, 200, 200)]
 
 def lin(c):  # sRGB 0-255 → lineal 0-1
@@ -427,44 +457,88 @@ def piramide(e, extra):
     return obs
 
 # ---------------- Figuras para la escala humana (medidas en datos.json → figuras) ----------------
+# Formas simples de los objetos del tema (todo cajas; un octágono son dos cajas, una girada 45°).
+# Cada parte: (dx, dy, lx, ly, z0, z1[, giro°]) en el marco de la pieza (x al frente).
+def _oct(dx, dy, d, z0, z1): return [(dx, dy, d * 0.92, d * 0.92, z0, z1), (dx, dy, d * 0.92, d * 0.92, z0, z1, 45)]
+def _monton(dx, dy, d, z0, alto): return _oct(dx, dy, d, z0, z0 + alto * 0.4) + _oct(dx, dy, d * 0.68, z0 + alto * 0.4, z0 + alto * 0.75) + _oct(dx, dy, d * 0.34, z0 + alto * 0.75, z0 + alto)
+FORMAS = {
+    "olla":   _oct(0, 0, 0.36, 0, 0.26) + _oct(0, 0, 0.2, 0.26, 0.33) + _oct(0, 0, 0.27, 0.33, 0.36),            # panza, cuello y boca
+    "maiz":   _monton(0, 0, 0.7, 0, 0.3),                                                                        # montón de grano
+    "cacao":  _oct(0, 0, 0.44, 0, 0.3) + _oct(0, 0, 0.5, 0.3, 0.33) + _monton(0, 0, 0.4, 0.33, 0.12),            # cesto colmado
+    "cesto":  _oct(0, 0, 0.42, 0, 0.34) + _oct(0, 0, 0.48, 0.34, 0.38),                                          # cesto con su borde
+    "mantas": [(0, 0, 0.62, 0.46, 0, 0.06), (0.01, 0.01, 0.58, 0.44, 0.06, 0.12), (0, -0.01, 0.62, 0.46, 0.12, 0.18), (0.01, 0, 0.58, 0.44, 0.18, 0.24), (0, 0, 0.62, 0.46, 0.24, 0.3)],   # mantas dobladas, apiladas
+    "estera": [(0, -0.2, 1.3, 0.18, 0, 0.18), (0, 0.0, 1.3, 0.18, 0, 0.18), (0, 0.2, 1.3, 0.18, 0, 0.18), (0, -0.1, 1.3, 0.18, 0.18, 0.36), (0, 0.1, 1.3, 0.18, 0.18, 0.36)],               # esteras (petates) enrolladas
+    "petate": [(0, 0, 1.8, 1.2, 0, 0.03)],                                                                        # petate tendido
+    # metate: losa inclinada (dos escalones) sobre tres patas, con su mano encima
+    "metate": [(-0.2, 0, 0.08, 0.26, 0, 0.13), (0.2, 0.1, 0.07, 0.07, 0, 0.08), (0.2, -0.1, 0.07, 0.07, 0, 0.08), (-0.13, 0, 0.28, 0.32, 0.12, 0.19), (0.14, 0, 0.28, 0.32, 0.08, 0.15), (-0.02, 0, 0.08, 0.38, 0.19, 0.25)],
+    # comal: disco sobre tres piedras
+    "comal":  [(0.22, 0, 0.16, 0.16, 0, 0.17), (-0.11, 0.19, 0.16, 0.16, 0, 0.17), (-0.11, -0.19, 0.16, 0.16, 0, 0.17)] + _oct(0, 0, 0.66, 0.17, 0.2),
+}
+TIPO_FORMA = {"petate": "puesto", "metate": "objeto", "comal": "objeto"}   # las demás son «mercancia»
+
+def repetir(nombre, tipo, gris, X, Y, Z, R, partes, extra):
+    """Las mismas partes repetidas en cada punto (X, Y, Z, rumbo R°), en una sola malla."""
+    X, Y, Z, R = (np.asarray(a, dtype=np.float64) for a in (X, Y, Z, R))
+    cr, sr = np.cos(np.radians(R)), np.sin(np.radians(R))
+    return mallas_cajas(nombre, COL, tipo, gris,
+                        np.concatenate([X + p[0] * cr - p[1] * sr for p in partes]), np.concatenate([Y + p[0] * sr + p[1] * cr for p in partes]),
+                        np.concatenate([np.full(len(X), p[2]) for p in partes]), np.concatenate([np.full(len(X), p[3]) for p in partes]),
+                        np.concatenate([Z + p[4] for p in partes]), np.concatenate([Z + p[5] for p in partes]),
+                        np.concatenate([R + (p[6] if len(p) > 6 else 0) for p in partes]), extra)
+
 def figuras(nombre, clase, pts, gris, extra):
-    """pts: [x, y, z, rumbo°]. persona: piernas, torso y cabeza; cargador: inclinado hacia adelante, con su carga a la
-    espalda; sentado: en el suelo; comerciante: sentado ante su petate con bultos; canoa: casco con puntas y dos personas
-    sentadas; remero: canoa con un remero de pie en la popa, con su remo, y un bulto adelante. Todo en cajas."""
+    """pts: [x, y, z, rumbo°]. Figuras de cajas, pero con cuerpo: dos piernas, torso, brazos, cuello y cabeza.
+    persona: de pie; cargador: inclinado, con la carga a la espalda; sentado: en el suelo; comerciante: sentado ante su
+    petate con mercancía; canoa: casco con puntas, dos personas sentadas y un remo; remero: canoa con un remero de pie en
+    la popa, su remo y un bulto. Cada cosa sale con su tipo (persona, canoa, mercancia, puesto, objeto) para la guía.
+    Las demás clases son objetos sueltos de FORMAS (olla, cesto, metate…)."""
     F = D["figuras"]; pts = np.asarray(pts, dtype=np.float64).reshape(-1, 4)
     X, Y, Z, R = pts.T
-    cr, sr = np.cos(np.radians(R)), np.sin(np.radians(R))
-    def cajas(nom, tipo, partes):   # partes: (dx, dy, lx, ly, z0, z1) en el marco de la figura (x al frente)
-        k = len(partes)
-        return mallas_cajas(nom, COL, tipo, gris,
-                            np.concatenate([X + p[0] * cr - p[1] * sr for p in partes]), np.concatenate([Y + p[0] * sr + p[1] * cr for p in partes]),
-                            np.concatenate([np.full(len(X), p[2]) for p in partes]), np.concatenate([np.full(len(X), p[3]) for p in partes]),
-                            np.concatenate([Z + p[4] for p in partes]), np.concatenate([Z + p[5] for p in partes]), np.tile(R, k), {**extra, "clase": clase})
+    ex = {**extra, "clase": clase}
+    cajas = lambda nom, tipo, partes: repetir(nom, tipo, gris, X, Y, Z, R, partes, ex)
+    if clase in FORMAS: return [cajas(nombre, TIPO_FORMA.get(clase, "mercancia"), FORMAS[clase])]
     p = F["persona"]; h, a, fo, cab = p["alto"], p["ancho"], p["fondo"], p["cabeza"]
-    def persona(dx=0, dy=0, dz=0, k=1.0):
-        return [(dx, dy, fo, a * 0.7, dz, dz + 0.5 * h * k), (dx, dy, fo, a, dz + 0.5 * h * k, dz + (h - cab - 0.04) * k), (dx, dy, cab, cab, dz + (h - cab) * k, dz + h * k)]
+    br = a * 0.4 + 0.075   # a qué distancia del eje va cada brazo
+    def persona(dx=0, dy=0, dz=0):
+        return [(dx, dy - a * 0.2, fo * 0.8, a * 0.3, dz, dz + 0.48 * h), (dx, dy + a * 0.2, fo * 0.8, a * 0.3, dz, dz + 0.48 * h),      # piernas
+                (dx, dy, fo, a * 0.8, dz + 0.48 * h, dz + h - cab - 0.08),                                                            # torso
+                (dx, dy - br, 0.11, 0.11, dz + 0.45 * h, dz + h - cab - 0.1), (dx, dy + br, 0.11, 0.11, dz + 0.45 * h, dz + h - cab - 0.1),   # brazos
+                (dx, dy, 0.1, 0.1, dz + h - cab - 0.08, dz + h - cab), (dx, dy, cab, cab, dz + h - cab, dz + h)]                       # cuello y cabeza
     if clase == "persona": return [cajas(nombre, "persona", persona())]
-    if clase == "cargador":   # postura: el cuerpo se va hacia adelante por tramos (piernas, cintura, pecho, cabeza) y la carga queda sobre la espalda
+    if clase == "cargador":   # el cuerpo se va hacia adelante por tramos y la carga queda sobre la espalda, con los brazos al frente
         c = F["carga"]; i = 0.13
-        cuerpo = [(0, 0, fo, a * 0.7, 0, 0.5 * h), (i, 0, fo, a, 0.5 * h, 0.66 * h), (2 * i, 0, fo, a, 0.66 * h, h - cab - 0.1), (3.2 * i, 0, cab, cab, h - cab - 0.14, h - 0.14)]
-        return [cajas(nombre, "persona", cuerpo + [(i - (fo + c["fondo"]) / 2, 0, c["fondo"], c["ancho"], c["a_la_altura"], c["a_la_altura"] + c["alto"])])]
-    def sentado(dx=0, dy=0, dz=0):   # sentado en el suelo: piernas dobladas al frente, torso y cabeza
-        return [(dx + 0.2, dy, 0.5, a, dz, dz + 0.2), (dx, dy, fo, a, dz, dz + 0.74), (dx + 0.02, dy, cab, cab, dz + 0.78, dz + 0.78 + cab)]
+        cuerpo = [(0, -a * 0.2, fo * 0.8, a * 0.3, 0, 0.48 * h), (0, a * 0.2, fo * 0.8, a * 0.3, 0, 0.48 * h),
+                  (i, 0, fo, a * 0.8, 0.48 * h, 0.66 * h), (2 * i, 0, fo, a * 0.8, 0.66 * h, h - cab - 0.12),
+                  (2 * i + 0.14, -br, 0.3, 0.1, 0.6 * h, 0.6 * h + 0.1), (2 * i + 0.14, br, 0.3, 0.1, 0.6 * h, 0.6 * h + 0.1),
+                  (2.9 * i, 0, 0.1, 0.1, h - cab - 0.2, h - cab - 0.12), (3.2 * i, 0, cab, cab, h - cab - 0.14, h - 0.14)]
+        carga = [(i - (fo + c["fondo"]) / 2, 0, c["fondo"], c["ancho"], c["a_la_altura"], c["a_la_altura"] + c["alto"])]
+        return [cajas(nombre, "persona", cuerpo), cajas(nombre + "_carga", "mercancia", carga)]
+    def sentado(dx=0, dy=0, dz=0):   # sentado en el suelo: piernas al frente, torso, antebrazos sobre las piernas, cuello y cabeza
+        return [(dx + 0.27, dy - 0.11, 0.5, 0.15, dz, dz + 0.15), (dx + 0.27, dy + 0.11, 0.5, 0.15, dz, dz + 0.15),
+                (dx, dy, fo, a * 0.8, dz, dz + 0.62),
+                (dx + 0.14, dy - br, 0.32, 0.1, dz + 0.3, dz + 0.4), (dx + 0.14, dy + br, 0.32, 0.1, dz + 0.3, dz + 0.4),
+                (dx, dy, 0.1, 0.1, dz + 0.62, dz + 0.7), (dx + 0.02, dy, cab, cab, dz + 0.7, dz + 0.7 + cab)]
     if clase == "sentado": return [cajas(nombre, "persona", sentado())]
     if clase == "comerciante":   # sentado ante su petate, con tres bultos de mercancía
-        puesto = [(0.95, 0, 0.9, 1.0, 0, 0.03), (0.72, -0.27, 0.28, 0.28, 0.03, 0.26), (1.0, 0.22, 0.34, 0.34, 0.03, 0.2), (1.22, -0.15, 0.24, 0.24, 0.03, 0.34)]
-        return [cajas(nombre, "persona", sentado()), cajas(nombre + "_puesto", "casa", puesto)]
+        mov = lambda partes, dx, dy: [(q[0] + dx, q[1] + dy, *q[2:]) for q in partes]
+        sube = lambda partes: [(q[0], q[1], q[2], q[3], q[4] + 0.03, q[5] + 0.03, *q[6:]) for q in partes]
+        return [cajas(nombre, "persona", sentado()), cajas(nombre + "_puesto", "puesto", [(1.0, 0, 0.9, 1.1, 0, 0.03)]),
+                cajas(nombre + "_mercancia", "mercancia", sube(mov(FORMAS["olla"], 0.8, -0.3) + mov(FORMAS["cesto"], 1.05, 0.25) + mov(FORMAS["olla"], 1.25, -0.2)))]
     c = F["canoa"]; L, w, hc, pu = c["largo"], c["ancho"], c["alto"], c["punta"]
     casco = [(0, 0, L - 2 * pu, w, -0.12, hc - 0.12), (L / 2 - pu / 2, 0, pu, w * 0.5, -0.05, hc - 0.05), (-L / 2 + pu / 2, 0, pu, w * 0.5, -0.05, hc - 0.05)]
+    if clase == "remero":   # de pie en la popa, un poco inclinado, con los brazos hacia el remo; adelante, un bulto
+        xr = -L / 2 + pu + 0.45; yr = -(w / 2 + 0.12)
+        gente = [(xr, -a * 0.2, fo * 0.8, a * 0.3, 0.02, 0.02 + 0.48 * h), (xr, a * 0.2, fo * 0.8, a * 0.3, 0.02, 0.02 + 0.48 * h),
+                 (xr + 0.08, 0, fo, a * 0.8, 0.02 + 0.48 * h, 0.02 + h - cab - 0.1),
+                 (xr + 0.2, -br - 0.04, 0.3, 0.1, 0.62 * h, 0.62 * h + 0.1), (xr + 0.2, br - 0.3, 0.1, 0.36, 0.72 * h, 0.72 * h + 0.1),
+                 (xr + 0.14, 0, 0.1, 0.1, 0.02 + h - cab - 0.1, 0.02 + h - cab - 0.03), (xr + 0.18, 0, cab, cab, 0.02 + h - cab - 0.04, 0.02 + h - 0.04)]
+        remo = [(xr + 0.3, yr, 0.06, 0.06, -0.35, 1.45), (xr + 0.3, yr, 0.08, 0.2, -0.6, -0.35)]
+        return [cajas(nombre, "canoa", casco), cajas(nombre + "_gente", "persona", gente), cajas(nombre + "_remo", "objeto", remo),
+                cajas(nombre + "_carga", "mercancia", [(L / 4, 0, 0.7, w * 0.7, 0.02, 0.42)])]
     gente = []
-    if clase == "remero":   # de pie en la popa, un poco inclinado, con el remo a un lado; adelante, un bulto
-        xr = -L / 2 + pu + 0.45
-        gente = [(xr, 0, fo, a * 0.7, 0.02, 0.02 + 0.5 * h), (xr + 0.1, 0, fo, a, 0.02 + 0.5 * h, 0.02 + h - cab - 0.06), (xr + 0.2, 0, cab, cab, 0.02 + h - cab - 0.04, 0.02 + h - 0.04)]
-        remo = [(xr + 0.3, -(w / 2 + 0.12), 0.06, 0.06, -0.35, 1.45), (xr + 0.3, -(w / 2 + 0.12), 0.08, 0.2, -0.6, -0.35)]
-        bulto = [(L / 4, 0, 0.7, w * 0.7, 0.02, 0.42)]
-        return [cajas(nombre, "canoa", casco + remo + bulto), cajas(nombre + "_gente", "persona", gente)]
-    for i in range(c["personas"]): gente += persona(-L / 4 + i * L / 2 / max(1, c["personas"] - 1), 0, 0.05, 0.6)
-    return [cajas(nombre, "canoa", casco), cajas(nombre + "_gente", "persona", gente)]
+    for i in range(c["personas"]): gente += sentado(-L / 4 + i * L / 2 / max(1, c["personas"] - 1) - 0.2, 0, 0.05)
+    remo = [(0.1, w / 2 + 0.1, 1.5, 0.07, hc - 0.02, hc + 0.03), (0.95, w / 2 + 0.1, 0.4, 0.18, hc - 0.02, hc + 0.02)]   # remo tendido en la borda
+    return [cajas(nombre, "canoa", casco), cajas(nombre + "_gente", "persona", gente), cajas(nombre + "_remo", "objeto", remo)]
 
 def rejilla(zona):
     xs = [p[0] for p in zona]; ys = [p[1] for p in zona]
@@ -704,7 +778,20 @@ def patron_urbano(e, extra):
         else:
             cu, cv, lx, ly = u, v, np.full(len(u), wu), np.full(len(u), wv)
         x, y = a_mundo(cu, cv)
-        obs.append(mallas_cajas(e["id"], COL, "casa", gris_de("casas"), x, y, lx, ly, z, z + al, rot, extra))
+        obs.append(mallas_cajas(e["id"], COL, k.get("tipo", "casa"), gris_de("casas"), x, y, lx, ly, z, z + al, rot, extra))
+        gen = k.get("generos")
+        if gen and len(u):   # puestos del mercado: sobre cada petate, mercancía del género de su pasillo y su vendedor sentado
+            bv_ = np.floor((v - av) / Pv); kv_ = np.floor(((v - av) - bv_ * Pv) / lv)     # fila de la manzana: 0 da al pasillo de abajo (−v)
+            pasillo = (bv_ + kv_).astype(int); cara = np.where(kv_ < 0.5, -1.0, 1.0)    # hacia dónde mira el puesto (en v)
+            rumbo = rot + 90.0 * cara
+            for gi, g in enumerate(gen):
+                s_ = (pasillo % len(gen)) == gi
+                if not s_.any(): continue
+                for j, du_ in enumerate((-wu * 0.3, 0.0, wu * 0.3)):
+                    xg, yg = a_mundo(u[s_] + du_, v[s_] + cara[s_] * (wv * 0.18 + 0.12 * (j % 2)))
+                    obs.append(repetir("%s_%s_%d" % (e["id"], g, j), TIPO_FORMA.get(g, "mercancia"), True, xg, yg, np.full(len(xg), z + al), rumbo[s_], FORMAS[g], {**extra, "parte": "mercancia", "genero": g}))
+            xv, yv = a_mundo(u, v - cara * (wv / 2 - 0.4))
+            obs += figuras(e["id"] + "_vendedores", "sentado", np.stack([xv, yv, np.full(len(xv), z + al), rumbo], 1), True, {**extra, "parte": "vendedores"})
         u, v = todos_u, todos_v
     else:   # chinampas: tiras a lo largo de v, separadas por canalitos; casa opcional en el extremo norte
         k = m["chinampa"]; A, cw, al = k["ancho"], k["canal"], k["alto"]
@@ -893,6 +980,8 @@ def pintar(modo):
             m = material(clave, lambda ob=ob: mat_color(ob))
         elif modo == "mascara":
             m = material(("mascara", ob.get("tipo")), lambda ob=ob: emision("m_" + ob["tipo"], lin(MASCARA.get(ob["tipo"], (255, 255, 255)))))
+        elif modo == "guia":
+            g_ = guia_de(ob); m = material(("guia", g_), lambda g_=g_: emision("g_" + g_, lin(GUIA[g_][0])))
         elif modo == "profundidad":
             m = material(("prof",), mat_profundidad)
         elif modo == "normales":
@@ -1090,12 +1179,24 @@ if "--sin-renders" in ARGS:
 #   bordes.png       líneas negras sobre blanco, sacadas de la imagen: cambio de tipo (máscara), quiebre de normal (> ~25°)
 #                    o salto/arista en la profundidad (Freestyle tardaba más de 8 min por vista con la ciudad llena)
 #   mascara.png      un color por tipo (MASCARA), cielo negro
+#   guia.png         un color plano por clase de cosa (GUIA): persona, puesto, mercancía, objeto, canoa, agua, vegetación,
+#                    construcción con fuente, puerta, suelo, madera, construcción sin fuente y cielo. Leyenda: referencias/leyenda.json
 # =====================================================================================
 import numpy as np, struct, zlib
 REF = os.path.join(AQUI, "referencias")
 VL = ESC.view_layers[0]
 SOLO = [a.split("=", 1)[1].split(",") for a in ARGS if a.startswith("--solo=")]
 SOLO = SOLO[0] if SOLO else None   # para pruebas: --solo=1-aerea-oeste,planta
+
+# leyenda de mascara.png y guia.png (la lee revisar-pintada.py y va al prompt de quien pinte)
+_masc = {}
+for _t, _c in MASCARA.items(): _masc.setdefault("%d,%d,%d" % _c, _t)
+os.makedirs(REF, exist_ok=True)
+json.dump({"nota": "Generado por maqueta.py. mascara.png: un color por tipo (cielo negro). guia.png: un color plano por clase de cosa, sin sombra.",
+           "mascara": {"0,0,0": "cielo", **_masc},
+           "guia": {k: {"color": list(v[0]), "que_es": v[1]} for k, v in GUIA.items()},
+           "guia_de_cada_tipo": {**GUIA_DE, "(construcción en gris)": "sin_fuente"}},
+          open(os.path.join(REF, "leyenda.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 def png16(ruta, gris):   # PNG gris de 16 bits (sin dependencias)
     h, w = gris.shape
@@ -1107,7 +1208,7 @@ def png16(ruta, gris):   # PNG gris de 16 bits (sin dependencias)
                 + trozo(b"IDAT", zlib.compress(filas.tobytes(), 6)) + trozo(b"IEND", b""))
 
 def ajustes(modo):
-    exacto = modo in ("mascara", "profundidad", "normales")
+    exacto = modo in ("mascara", "guia", "profundidad", "normales")
     ESC.eevee.taa_render_samples = 1 if exacto else 16
     ESC.render.filter_size = 0.0 if exacto else 1.5
     ESC.render.use_freestyle = False
@@ -1116,7 +1217,7 @@ def ajustes(modo):
         fmt.file_format = "OPEN_EXR"; fmt.color_depth = "32"; fmt.color_mode = "RGB"
     else:
         fmt.file_format = "PNG"; fmt.color_depth = "8"; fmt.color_mode = "RGB"
-    cielo({"color": lin(CIELO), "bordes": (1, 1, 1, 1)}.get(modo, (0, 0, 0, 1)))
+    cielo({"color": lin(CIELO), "bordes": (1, 1, 1, 1), "guia": lin(GUIA["cielo"][0])}.get(modo, (0, 0, 0, 1)))
     pintar(modo)
 
 def png8(ruta, gris):   # PNG gris de 8 bits (sin dependencias)
@@ -1161,7 +1262,7 @@ def _render_vista(cam, carpeta, info, cuadro=1, res=(1920, 1080)):
     os.makedirs(os.path.join(REF, carpeta), exist_ok=True)
     ESC.camera = cam; ESC.frame_set(cuadro)
     ESC.render.resolution_x, ESC.render.resolution_y = res
-    for modo in ("color", "mascara", "profundidad", "normales"):
+    for modo in ("color", "mascara", "guia", "profundidad", "normales"):
         ajustes(modo)
         ruta = os.path.join(REF, carpeta, modo + (".exr" if modo in ("profundidad", "normales") else ".png"))
         ESC.render.filepath = ruta
@@ -1187,7 +1288,7 @@ def quiere(nombre): return SOLO is None or nombre in SOLO
 
 # Parte 3 · las seis vistas
 for c in D["camaras"]:
-    if quiere(c["id"]): render_vista(CAM[c["id"]], c["id"], {"vista": c["nombre"], "pos": c["pos"], "mira": c["mira"], "lente_mm": c["lente_mm"]})
+    if quiere(c["id"]): render_vista(CAM[c["id"]], c["id"], {"vista": c["nombre"], "pos": c["pos"], "mira": c["mira"], "lente_mm": c["lente_mm"], "no_inventar": D["anti_ia"]["comun"] + (c.get("no_inventar") or [])})
 
 # Parte 4 · cuadro inicial y final de cada recorrido
 for r in D["recorridos"]:
@@ -1223,7 +1324,7 @@ for l in D.get("lugares", []):
 #   --solo=cercanas   todas      --solo=cercana-<id>   una
 for c in D.get("cercanas", []):
     if quiere("cercanas") or quiere("cercana-" + c["id"]):
-        render_vista(poner_camara({"id": "cercana-" + c["id"], **c["camara"]}), "cercanas/" + c["id"], {"vista": c["nombre"], "pos": c["camara"]["pos"], "mira": c["camara"]["mira"], "lente_mm": c["camara"]["lente_mm"]})
+        render_vista(poner_camara({"id": "cercana-" + c["id"], **c["camara"]}), "cercanas/" + c["id"], {"vista": c["nombre"], "pos": c["camara"]["pos"], "mira": c["camara"]["mira"], "lente_mm": c["camara"]["lente_mm"], "no_inventar": D["anti_ia"]["comun"] + (c.get("no_inventar") or [])})
 for p in PASOS:   # el vuelo que llega a cada parada del viaje (la primera no tiene)
     if p.get("vuelo") and (quiere("vuelos") or quiere("vuelo-" + p["id"])):
         t_ = time.time(); n_ = p["vuelo"]["cuadros"]

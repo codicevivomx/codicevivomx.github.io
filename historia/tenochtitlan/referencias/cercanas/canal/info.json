@@ -1,20 +1,30 @@
 {
  "vista": "Un canal de barrio con canoas",
  "pos": [
-  -325.5,
-  -426.7,
-  2.5
+  -325.4,
+  -425.7,
+  2.6
  ],
  "mira": [
   -265.7,
-  -432.2,
-  1.2
+  -431.8,
+  1.4
  ],
- "lente_mm": 24,
+ "lente_mm": 35,
+ "no_inventar": [
+  "Nada europeo ni posterior a 1519: caballos, ruedas, carretas, velas de barco, vidrio, hierro, tejas, arcos de medio punto, letreros o escritura.",
+  "Cada mancha magenta de guia.png es una persona y solo eso: ni más ni menos personas de las que hay, y ninguna convertida en bulto, poste o estatua.",
+  "Lo gris de guia.png («sin_fuente») no tiene forma conocida: píntalo sobrio, sin relieves, esculturas ni adornos inventados.",
+  "No muevas ni agregues edificios, calles, canales ni horizonte: los bordes de bordes.png mandan.",
+  "Ventanas con vidrio, balcones, tejas o segundo piso: casas de un piso con azotea plana.",
+  "Puentes de arco sobre el canal.",
+  "Góndolas o lanchas: son canoas de un tronco con su remero de pie.",
+  "Macetas, faroles o toldos en la calle."
+ ],
  "profundidad": {
   "rango_m": [
-   1.71,
-   273.25
+   4.39,
+   274.0
   ],
   "medida": "distancia sobre el eje de la cámara (Z de vista)",
   "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",

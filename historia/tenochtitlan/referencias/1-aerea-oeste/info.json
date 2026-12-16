@@ -11,6 +11,16 @@
   0
  ],
  "lente_mm": 18,
+ "no_inventar": [
+  "Nada europeo ni posterior a 1519: caballos, ruedas, carretas, velas de barco, vidrio, hierro, tejas, arcos de medio punto, letreros o escritura.",
+  "Cada mancha magenta de guia.png es una persona y solo eso: ni más ni menos personas de las que hay, y ninguna convertida en bulto, poste o estatua.",
+  "Lo gris de guia.png («sin_fuente») no tiene forma conocida: píntalo sobrio, sin relieves, esculturas ni adornos inventados.",
+  "No muevas ni agregues edificios, calles, canales ni horizonte: los bordes de bordes.png mandan.",
+  "Montañas o volcanes al fondo: la maqueta no tiene relieve; solo lago y cielo.",
+  "Una isla redonda o amurallada: el contorno es el de la máscara.",
+  "Más calzadas, puentes o islas de las que hay.",
+  "Barcos grandes o de vela: solo canoas."
+ ],
  "profundidad": {
   "rango_m": [
    968.5,

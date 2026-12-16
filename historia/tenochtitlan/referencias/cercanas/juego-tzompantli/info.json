@@ -1,20 +1,30 @@
 {
  "vista": "El tzompantli y el juego de pelota, desde la plaza",
  "pos": [
-  -156.9,
-  -63,
+  -116,
+  -34.9,
   2.9
  ],
  "mira": [
-  -187.7,
-  12.4,
+  -200.2,
+  7.6,
   4.3
  ],
- "lente_mm": 20,
+ "lente_mm": 24,
+ "no_inventar": [
+  "Nada europeo ni posterior a 1519: caballos, ruedas, carretas, velas de barco, vidrio, hierro, tejas, arcos de medio punto, letreros o escritura.",
+  "Cada mancha magenta de guia.png es una persona y solo eso: ni más ni menos personas de las que hay, y ninguna convertida en bulto, poste o estatua.",
+  "Lo gris de guia.png («sin_fuente») no tiene forma conocida: píntalo sobrio, sin relieves, esculturas ni adornos inventados.",
+  "No muevas ni agregues edificios, calles, canales ni horizonte: los bordes de bordes.png mandan.",
+  "Cráneos en primer plano o sangre: el tzompantli se ve de lejos, como postes con varas.",
+  "Aros, marcadores o gradas con público en el juego de pelota: no tienen fuente en la maqueta.",
+  "Relieves o pintura en los muros grises.",
+  "Más templos de los que hay."
+ ],
  "profundidad": {
   "rango_m": [
-   3.27,
-   1922.0
+   3.93,
+   315.0
   ],
   "medida": "distancia sobre el eje de la cámara (Z de vista)",
   "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",

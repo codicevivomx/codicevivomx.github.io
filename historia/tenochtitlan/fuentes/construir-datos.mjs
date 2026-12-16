@@ -413,11 +413,17 @@ el({ id: "tlatelolco_recinto", nombre: "Recinto ceremonial de Tlatelolco", tipo:
 el({ id: "tlatelolco_portales", nombre: "Portales alrededor de la plaza del mercado", tipo: "plataforma", forma: "polilínea con ancho",
   medidas: { linea: [...plazaPol, plazaPol[0]], ancho: 6, alto: 4, z: SOBRE_LAGO + 0.2 }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja", sin_fuente: true,
   fuente: [f("HC1520", "p. 143-144: plaza «tan grande como dos veces la ciudad de Salamanca, toda cercada de portales alrededor»")], medidas_sin_fuente: ["ancho (6 m) y alto (4 m)", "lugar y tamaño de la plaza"] });
-el({ id: "tlatelolco_puestos", nombre: "Puestos del mercado, en calles por género", tipo: "casa", forma: "patrón urbano",
-  medidas: { zona: rectPol(plaza.posicion, plaza.medidas.largo_ex - 16, plaza.medidas.ancho_ny - 16, ORI), lote: [4, 3], manzana: [10, 2], entre_manzanas_u: { calle: 4, canal: 0 }, entre_manzanas_v: { calle: 4, canal: 0 }, contenido: "casa", casa: { crujia: 1, alto: 2.2, patio: false, retiro: 0.4 }, orientacion_grados: ORI, z: SOBRE_LAGO + 0.2 },
+el({ id: "tlatelolco_puestos", nombre: "Puestos del mercado, en calles por género", tipo: "puesto", forma: "patrón urbano",
+  medidas: { zona: rectPol(plaza.posicion, plaza.medidas.largo_ex - 16, plaza.medidas.ancho_ny - 16, ORI), lote: [4, 3], manzana: [10, 2], entre_manzanas_u: { calle: 4, canal: 0 }, entre_manzanas_v: { calle: 4, canal: 0 }, contenido: "casa", casa: { crujia: 1, alto: 0.03, patio: false, retiro: 0.4, tipo: "puesto", generos: ["olla", "maiz", "estera", "mantas", "cacao", "cesto"] }, orientacion_grados: ORI, z: SOBRE_LAGO + 0.2 },
   posicion: [0, 0, 0], orientacion_grados: ORI, certeza: "baja", sin_fuente: true,
-  fuente: [f("HC1520", "p. 146: «Cada género de mercaduría se vende en su calle, sin que entremetan otra mercaduría ninguna»")],
-  medidas_sin_fuente: ["todo: puestos de 4 × 3 m en filas, pasillos de 4 m; no hay fuente arqueológica del trazo"], nota: "Las calles por género tienen fuente (crónica); la cuadrícula no: va en gris." });
+  fuente: [f("HC1520", "p. 146: «Cada género de mercaduría se vende en su calle, sin que entremetan otra mercaduría ninguna»"),
+    f("HC1520", "p. 145: «esteras de muchas maneras para camas, y otras más delgadas para asiento»; «muchas maneras de filado de algodon de todas colores en sus madejicas»"),
+    f("HC1520", "p. 146: «Venden mucha loza, en gran manera muy buena; venden muchas vasijas de tinajas grandes y pequeñas, jarros, ollas»; «Venden maíz en grano y en pan»")],
+  medidas_sin_fuente: ["todo el trazo: puestos de 4 × 3 m en filas, pasillos de 4 m; no hay fuente arqueológica",
+    "que el puesto sea un petate tendido en el suelo (3.2 × 2.2 m) con el vendedor sentado detrás: supuesto. Antes eran cajas de 2.2 m de alto y se leían como edificios",
+    "forma y tamaño de la mercancía. Con cita de que se vendía: ollas (loza), maíz en grano y esteras. Sin fuente abierta: mantas dobladas, cacao y cestos",
+    "qué género va en cada pasillo (se repiten en orden: ollas, maíz, esteras, mantas, cacao, cestos)"],
+  nota: "Las calles por género tienen fuente (crónica); la cuadrícula, los petates y la forma de la mercancía no: todo va en gris." });
 
 // ---------- Escala humana (fase 1c): personas, cargadores y canoas, en figuras simples
 const FIG = {
@@ -431,7 +437,10 @@ const ZR = SOBRE_LAGO + 0.3;
 const sinGente = ["estatura (1.6 m): la del encargo, sin fuente", "cuántas son y dónde están (azar con semilla fija)"];
 const fGanapan = f("HC1520", "p. 145: «Hay hombres como los que llaman en Castilla ganapanes, para traer cargas»");
 const fCanoa = f("GL1978", "p. 19 (Conquistador Anónimo): «barquillas y canoas, que son de un madero cóncavo, si bien hay algunas tan grandes que cómodamente caben dentro cinco personas»; p. 21: al oriente «la comunicación con Tetzcoco se hacía por medio de canoas»");
-const figuras = (id, nombre, clase, puntos, fuente, extra = {}) => el({ id, nombre, tipo: clase === "canoa" || clase === "remero" ? "canoa" : "persona", forma: "figuras", medidas: { clase, cuantas: puntos.length, puntos }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja", sin_fuente: true, fuente,
+const OBJETOS = { olla: "mercancia", maiz: "mercancia", cacao: "mercancia", cesto: "mercancia", mantas: "mercancia", estera: "mercancia", petate: "puesto", metate: "objeto", comal: "objeto" };
+const figuras = (id, nombre, clase, puntos, fuente, extra = {}) => OBJETOS[clase] ? el({ id, nombre, tipo: OBJETOS[clase], forma: "figuras", medidas: { clase, cuantas: puntos.length, puntos }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja", sin_fuente: true, fuente,
+  medidas_sin_fuente: ["forma y tamaño (formas simples de cajas)", "cuántos son y dónde están"], nota: "Objeto del tema, en gris: para que al pintar no haya que inventarlo.", ...extra })
+  : el({ id, nombre, tipo: clase === "canoa" || clase === "remero" ? "canoa" : "persona", forma: "figuras", medidas: { clase, cuantas: puntos.length, puntos }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja", sin_fuente: true, fuente,
   medidas_sin_fuente: clase === "canoa" || clase === "remero" ? ["tamaño de la canoa (5 × 0.7 m)", "cuántas son y dónde están", ...(clase === "remero" ? ["postura del remero (de pie en la popa) y su remo"] : [])] : [...sinGente, ...(clase === "persona" ? [] : ["postura (" + clase + ")"])], nota: "Para dar la escala: figuras simples en gris.", ...extra });
 // frente al Templo Mayor (vista 4): en la plaza, en la plataforma, en la escalinata y en la cima
 const TMm = E.find((e) => e.id === "templo_mayor").medidas;
@@ -507,7 +516,7 @@ const CAM = {
   "2-calzada-iztapalapa": { nombre: "A pie sobre la calzada de Iztapalapa", pos: [xo[0], xo[1], SOBRE_LAGO + 1.6], mira: [xoMira[0], xoMira[1], SOBRE_LAGO + 1.6], lente_mm: 35, nota: "1.6 m sobre la calzada, a 800 m de la cortadura de Xoloc (entrada a la ciudad, Gurría 1978 p. 22) medidos sobre la calzada, mirando hacia ella (al norte)" },
   "3-entrada-recinto": { nombre: "Entrada al recinto sagrado por el poniente", pos: [puerta.poniente[0] - 25, puerta.poniente[1], altoTop + 1.6], mira: [puerta.poniente[0] + 300, puerta.poniente[1], altoTop + 1.6], lente_mm: 28, nota: "1.6 m, mirando al oriente" },
   "4-frente-templo-mayor": { nombre: "Frente al Templo Mayor", pos: [-165 * Math.cos(ROT_TM * Math.PI / 180), -165 * Math.sin(ROT_TM * Math.PI / 180), altoTop + 32], mira: [0, 0, altoTop + 30], lente_mm: 32, nota: "a 32 m de altura y 165 m del centro sobre el eje del templo (gira 5.6°): la escalinata doble y los dos adoratorios completos. En la maqueta final la cámara subió (antes iba a 1.6 m y 118 m): desde el suelo el borde de la cima tapaba los adoratorios. Ya no es una vista a pie" },
-  "5-mercado-tlatelolco": { nombre: "Mercado de Tlatelolco", pos: [...camMercado.pos, SOBRE_LAGO + 0.2 + 1.6], mira: [...camMercado.mira, SOBRE_LAGO + 20], lente_mm: 28, nota: "1.6 m en la orilla poniente de la plaza (gris), en el pasillo de puestos más cercano al eje del templo, mirando al oriente" },
+  "5-mercado-tlatelolco": { nombre: "Mercado de Tlatelolco", pos: [...camMercado.pos, SOBRE_LAGO + 0.2 + 1.6], mira: [...camMercado.mira, SOBRE_LAGO + 20], lente_mm: 28, nota: "1.6 m en la orilla poniente de la plaza (gris), en el pasillo de puestos más cercano al eje del templo, mirando al oriente. El templo doble del fondo es el Templo Mayor de Tlatelolco (tlatelolco_templo, a 275 m), no el de Tenochtitlan, que queda a 2 km y a 58° a la derecha, fuera del cuadro (duda 36)" },
   "7-aerea-diagonal": { nombre: "Aérea en diagonal sobre el recinto", pos: [cRec[0] - ALTO_DIAG * Math.cos(AZ_DIAG * Math.PI / 180), cRec[1] - ALTO_DIAG * Math.sin(AZ_DIAG * Math.PI / 180), altoTop + ALTO_DIAG], mira: [...cRec, altoTop], lente_mm: 14, nota: "400 m sobre el recinto y 45° hacia abajo (400 m de distancia horizontal), desde el suroeste, centrada en el centro del recinto; lente de 14 mm para que entren el Templo Mayor, los palacios, la ciudad y el lago al fondo" },
   "6-chinampas-canoa": { nombre: "Chinampas desde una canoa", pos: [bot[0] - 185, bot[1], 1.0], mira: [bot[0] + 190, bot[1], 0.6], lente_mm: 35, nota: "1 m sobre el agua, en el canal principal E-O de la zona, mirando al oriente" },
 };
@@ -515,7 +524,29 @@ const CAM = {
 const fotoZ = JSON.parse(readFileSync(join(AQUI, "camara-zocalo.json"), "utf8"));
 CAM["8-zocalo-foto"] = { nombre: "El encuadre de la foto de hoy del Zócalo", pos: [fotoZ.pos_sobre_el_suelo[0], fotoZ.pos_sobre_el_suelo[1], SOBRE_LAGO + fotoZ.pos_sobre_el_suelo[2]], mira: [fotoZ.mira_en_el_suelo[0], fotoZ.mira_en_el_suelo[1], SOBRE_LAGO], lente_mm: fotoZ.lente_mm, alabeo_grados: fotoZ.alabeo_grados,
   nota: `calcada de la foto «Zócalo, Ciudad de México» (Comisión Mexicana de Filmaciones, 2017) con ${fotoZ.puntos.length} puntos de OpenStreetMap: ${fotoZ.pos_sobre_el_suelo[2]} m sobre el suelo, al suroeste de la plaza, mirando al noreste. Aproximada: error medio de ${fotoZ.error_medio_px} px (${fotoZ.error_medio_pct_del_ancho} % del ancho); ver fuentes/camara-zocalo.json` };
-const camaras = Object.entries(CAM).map(([id, c]) => ({ id, ...c, pos: c.pos.map(r1), mira: c.mira.map(r1), sensor_mm: 36, resolucion: [1920, 1080] }));
+// Pasada anti-IA: por vista, lo que una IA que pinte sobre la maqueta podría inventar (va al prompt como «no agregues»).
+// No son datos nuevos: dicen lo que la maqueta NO tiene. Lo común a todas va en ANTI_IA_COMUN.
+const ANTI_IA_COMUN = ["Nada europeo ni posterior a 1519: caballos, ruedas, carretas, velas de barco, vidrio, hierro, tejas, arcos de medio punto, letreros o escritura.",
+  "Cada mancha magenta de guia.png es una persona y solo eso: ni más ni menos personas de las que hay, y ninguna convertida en bulto, poste o estatua.",
+  "Lo gris de guia.png («sin_fuente») no tiene forma conocida: píntalo sobrio, sin relieves, esculturas ni adornos inventados.",
+  "No muevas ni agregues edificios, calles, canales ni horizonte: los bordes de bordes.png mandan."];
+const ANTI_IA = {
+  "1-aerea-oeste": ["Montañas o volcanes al fondo: la maqueta no tiene relieve; solo lago y cielo.", "Una isla redonda o amurallada: el contorno es el de la máscara.", "Más calzadas, puentes o islas de las que hay.", "Barcos grandes o de vela: solo canoas."],
+  "2-calzada-iztapalapa": ["Barandales, postes, antorchas o estatuas a los lados de la calzada.", "Empedrado con dibujos: la calzada es lisa.", "Torres, cúpulas o murallas en la ciudad del fondo.", "Gente o animales que no están en la guía."],
+  "3-entrada-recinto": ["Relieves, mascarones o serpientes en el muro del recinto: su forma no tiene fuente (gris).", "Un portón con arco o dintel decorado.", "Otro techo para el templo redondo (Ehécatl): es cónico, como en la maqueta.", "Fuego, humo o braseros que no están."],
+  "4-frente-templo-mayor": ["Más de dos adoratorios o más de dos escaleras.", "Cambiar los colores de los adoratorios: el de la izquierda (Tláloc) es blanco con franjas azules; el de la derecha (Huitzilopochtli), rojo.", "Esculturas, cráneos, banderas o braseros en escaleras y terrazas: solo hay cuatro cabezas de serpiente al pie.", "Sangre o escenas de sacrificio.", "Vegetación o piedra rota sobre el templo: no es una ruina."],
+  "5-mercado-tlatelolco": ["Edificios, casetas, toldos o mesas donde hay petates: cada puesto es un petate en el suelo.", "Monedas, balanzas, animales de carga o frutas de otros continentes (plátano, naranja, trigo).", "Pintar el templo del fondo con los colores del de Tenochtitlan: es el Templo Mayor de Tlatelolco y sus adoratorios van sobrios (forma sin fuente).", "Convertir la mercancía (amarillo en la guía) en personas, o al revés."],
+  "7-aerea-diagonal": ["Montañas detrás del lago.", "Jardines, fuentes o plazas que no están.", "Calles curvas: la retícula es recta.", "Casas de varios pisos en los barrios."],
+  "6-chinampas-canoa": ["Convertir los árboles (cajas altas; verde en la guía) en torres o edificios.", "Palmeras o selva: son árboles de orilla (ahuejotes) y cultivos bajos.", "Casas sobre pilotes, muelles o cercas.", "Velas o remos de dos palas en las canoas."],
+  "8-zocalo-foto": ["Cualquier edificio de hoy (catedral, palacio, asta bandera): es el mismo encuadre de la foto, pero en 1519.", "Montañas con nieve inventadas al fondo.", "Calles con trazo de hoy."],
+  "cercana-mercado": ["Edificios, casetas, toldos o mesas: los puestos son petates en el suelo con el vendedor sentado detrás.", "Otra mercancía que la de la guía (ollas, montones de grano, esteras enrolladas, mantas, cestos).", "Monedas, balanzas o animales de carga.", "Dar al templo del fondo los colores del de Tenochtitlan: es el de Tlatelolco."],
+  "cercana-chinampas-agua": ["Convertir los árboles (cajas altas; verde en la guía) en torres o edificios.", "Palmeras o selva: ahuejotes y cultivos bajos.", "Quitar el remo o al remero de pie, o poner velas.", "Casas sobre pilotes o muelles."],
+  "cercana-puente": ["Barandales o arcos de piedra: el puente son vigas de madera sobre la cortadura.", "Convertir el muro largo en muralla con almenas: son los dos caños del acueducto.", "Caballos o carretas en la calzada.", "Quitar la carga a los cargadores (amarillo en la guía)."],
+  "cercana-canal": ["Ventanas con vidrio, balcones, tejas o segundo piso: casas de un piso con azotea plana.", "Puentes de arco sobre el canal.", "Góndolas o lanchas: son canoas de un tronco con su remero de pie.", "Macetas, faroles o toldos en la calle."],
+  "cercana-juego-tzompantli": ["Cráneos en primer plano o sangre: el tzompantli se ve de lejos, como postes con varas.", "Aros, marcadores o gradas con público en el juego de pelota: no tienen fuente en la maqueta.", "Relieves o pintura en los muros grises.", "Más templos de los que hay."],
+  "cercana-casa": ["Tejas, chimeneas, ventanas o puertas con herrajes: muros lisos, azotea plana y vanos de puerta.", "Muebles: mesas, sillas o camas altas. Se trabaja en el suelo: metate, comal sobre tres piedras, ollas, cesto y petate.", "Animales de corral europeos (gallinas, cerdos, caballos).", "Convertir el metate o el comal (cian en la guía) en otra cosa."],
+};
+const camaras = Object.entries(CAM).map(([id, c]) => ({ id, ...c, pos: c.pos.map(r1), mira: c.mira.map(r1), sensor_mm: 36, resolucion: [1920, 1080], no_inventar: ANTI_IA[id] }));
 const recorridos = [
   { id: "a-aerea-a-calzada", nombre: "De la aérea a la llegada por la calzada", desde: "1-aerea-oeste", hasta: "2-calzada-iztapalapa", cuadros: 240, paso: [[xAerea + 1200, -2500, 150], [xo[0], xo[1] - 600, 30]] },
   { id: "b-calzada-a-recinto", nombre: "De la calzada a la entrada del recinto sagrado", desde: "2-calzada-iztapalapa", hasta: "3-entrada-recinto", cuadros: 240, paso: [[puerta.sur[0] - 200, puerta.sur[1] - 300, 30]] },
@@ -564,17 +595,17 @@ const ORILLA_OTE = [1075, 60];                                              // e
 // ---------- Paradas cercanas (maqueta final): vistas a la altura de la gente para pintar, con figuras con postura ----------
 const cercanas = [];
 {
-  const z0 = SOBRE_LAGO, fig = { persona: [], cargador: [], comerciante: [], sentado: [], remero: [] };
+  const z0 = SOBRE_LAGO, fig = { persona: [], cargador: [], comerciante: [], sentado: [], remero: [], olla: [], cesto: [], petate: [], metate: [], comal: [] };
   const pon = (clase, p, z, rb) => fig[clase].push([r1(p[0]), r1(p[1]), r2(z), r1(rb)]);
-  const cam = (id, nombre, pos, mira, lente_mm, nota) => cercanas.push({ id, nombre, camara: { pos: pos.map(r1), mira: mira.map(r1), lente_mm, sensor_mm: 36, resolucion: [1920, 1080] }, nota });
+  const cam = (id, nombre, pos, mira, lente_mm, nota) => cercanas.push({ id, nombre, camara: { pos: pos.map(r1), mira: mira.map(r1), lente_mm, sensor_mm: 36, resolucion: [1920, 1080] }, nota, no_inventar: ANTI_IA["cercana-" + id] });
   const grados = (u) => Math.atan2(u[1], u[0]) * 180 / Math.PI;
   { // 1 · mercado de Tlatelolco: comerciantes sentados ante su petate a los dos lados de un pasillo
     const a = camMercado.pos, b = camMercado.mira, L = dist(a, b), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-u[1], u[0]], rb = grados(u), zM = z0 + 0.2;
     const en = (t, o) => [a[0] + u[0] * t + n[0] * o, a[1] + u[1] * t + n[1] * o];
     cam("mercado", "Mercado de Tlatelolco: un pasillo de puestos", [...en(3, 0.5), zM + 1.5], [...en(40, 0), zM + 1.1], 24, "a 1.5 m del suelo, en el pasillo de la vista 5");
-    for (let i = 0; i < 18; i++) { const lado = i % 2 ? 1 : -1; pon("comerciante", en(7 + i * 3.4, lado * 1.85), zM, rb + (lado > 0 ? -90 : 90)); }
-    for (const [t, o, g] of [[9, 0.2, 180], [12.5, -0.3, 0]]) pon("cargador", en(t, o), zM, rb + g);
-    pon("persona", en(10.5, 0.75), zM, rb - 90); pon("persona", en(15.5, -0.7), zM, rb + 90);
+    // los vendedores y su mercancía ya vienen con los puestos (tlatelolco_puestos); aquí, quien compra y quien carga, cerca de la cámara
+    for (const [t, o, g] of [[8.5, 0.5, 180], [12, -0.6, 0], [19, 0.3, 180]]) pon("cargador", en(t, o), zM, rb + g);
+    for (const [t, o, g] of [[7, -1.3, 90], [7.8, -1.5, 100], [10, 1.4, -90], [14.5, 1.2, -80], [16, -1.3, 90], [23, 0.9, -90]]) pon("persona", en(t, o), zM, rb + g);
   }
   { // 2 · chinampas a ras de agua: desde el canal principal, con remeros
     cam("chinampas-agua", "Chinampas a ras de agua, desde el canal", [bot[0] - 172, bot[1] + 0.3, 1.1], [bot[0] + 60, bot[1], 0.9], 28, "a 1.1 m sobre el agua, en el canal principal de la zona de chinampas (el de la vista 6), mirando al oriente");
@@ -582,7 +613,7 @@ const cercanas = [];
   }
   { // 3 · calzada de Tlacopan con su puente de vigas: cargadores cruzando y remeros por la cortadura
     const rb = grados(dirTlac);
-    cam("puente", "Calzada de Tlacopan: el primer puente de vigas", [...enTlac(PUENTE1 + 17, 5), z0 + 1.6], [...enTlac(PUENTE1 - 40, 0), z0 + 1.2], 24, "a 1.6 m sobre la calzada, 17 m afuera del primer puente, mirando hacia la ciudad (del lado contrario a los caños del acueducto)");
+    cam("puente", "Calzada de Tlacopan: el primer puente de vigas", [...enTlac(PUENTE1 + 17, 5), z0 + 1.6], [...enTlac(PUENTE1 - 40, 4), z0 + 1.2], 24, "a 1.6 m sobre la calzada, 17 m afuera del primer puente, mirando hacia la ciudad (del lado contrario a los caños del acueducto)");
     for (const [d, o, g] of [[9, 2, 180], [1.5, 4, 180], [-2, -1, 0], [-9, 5, 180], [-13, 0, 0]]) pon("cargador", enTlac(PUENTE1 + d, o), z0 + (Math.abs(d) < CORT.largo / 2 + 0.5 ? 0.1 : 0), rb + g);
     pon("persona", enTlac(PUENTE1 + 6, 7), z0, rb + 180); pon("sentado", enTlac(PUENTE1 + 10, 9.5), z0, rb + 90);
     for (const [o, d, g] of [[16, 0.8, 90], [25, -1.2, -90]]) pon("remero", enTlac(PUENTE1 + d, o), 0, rb + g);
@@ -593,22 +624,32 @@ const cercanas = [];
     const mundo = (u, v) => rotP([u, v], B.orientacion_grados), enUV = (p) => rotP(p, -B.orientacion_grados);
     const q = enUV([-330, -430]), bu = Math.floor(q[0] / Pu), bv = Math.round(q[1] / Pv);
     const vCanal = bv * Pv + B.entre_manzanas_v.canal / 2, vCalle = bv * Pv + B.entre_manzanas_v.canal + B.entre_manzanas_v.calle / 2, u0 = bu * Pu + au + 2;   // canal y calle E-O al sur de la manzana
-    cam("canal", "Un canal de barrio con canoas", [...mundo(u0, vCanal + 0.2), z0 + 1.5], [...mundo(u0 + 60, vCanal + 0.6), z0 + 0.2], 24, "sobre un canal este-oeste del barrio de casas, a 1.5 m sobre la calle (2.5 m sobre el agua), mirando al oriente; a unos 540 m del Templo Mayor");
-    for (const [du, g] of [[9, 0], [24, 180], [43, 0]]) pon("remero", mundo(u0 + du, vCanal), 0.03 - 0.02, B.orientacion_grados + g);
-    for (const [du, dv, g, c] of [[7, 0.4, 0, "cargador"], [13, -0.6, 180, "persona"], [21, 0.5, 0, "cargador"], [30, -0.3, 180, "cargador"], [16, 1.1, -90, "sentado"]]) pon(c, mundo(u0 + du, vCalle + dv), z0, B.orientacion_grados + g);
+    cam("canal", "Un canal de barrio con canoas", [...mundo(u0, vCanal + (vCalle - vCanal) * 0.6), z0 + 1.6], [...mundo(u0 + 60, vCanal + (vCalle - vCanal) * 0.5), z0 + 0.4], 35, "lente de 35 mm y cámara al centro de la calle para que las bardas de los lados no llenen el cuadro; junto a un canal este-oeste del barrio de casas, a 1.5 m sobre la calle (2.5 m sobre el agua), mirando al oriente; a unos 540 m del Templo Mayor");
+    for (const [du, g] of [[7.5, 0], [22, 180], [43, 0]]) pon("remero", mundo(u0 + du, vCanal), 0.03 - 0.02, B.orientacion_grados + g);
+    for (const [du, dv, g, c] of [[6.5, 0.4, 0, "cargador"], [9.5, -0.6, 180, "persona"], [10.3, -0.9, 170, "persona"], [17, 0.5, 0, "cargador"], [28, -0.3, 180, "cargador"], [12.5, 1.1, -90, "sentado"]]) pon(c, mundo(u0 + du, vCalle + dv), z0, B.orientacion_grados + g);
     // la casa: el segundo solar de la manzana al norte de esa calle
     const uL = bu * Pu + au + 1.5 * lu, vL = bv * Pv + av + 0.5 * lv;
-    cam("casa", "Una casa de adobe con patio", [...mundo(uL - 5, vL - 19), z0 + 8], [...mundo(uL, vL + 1), z0 + 1], 24, "desde 8 m de altura, sobre el canal, hacia el patio del segundo solar de la manzana; a unos 540 m del Templo Mayor");
-    pon("sentado", mundo(uL + 1.5, vL + 1), z0, B.orientacion_grados + 200); pon("sentado", mundo(uL + 0.2, vL + 2.2), z0, B.orientacion_grados - 60);
+    cam("casa", "Una casa de adobe con patio", [...mundo(uL - 4.5, vL - 17), z0 + 7.5], [...mundo(uL, vL + 1), z0 + 1], 27, "desde 7.5 m de altura, sobre la calle, hacia el patio del segundo solar de la manzana; a unos 540 m del Templo Mayor");
+    pon("sentado", mundo(uL + 1.5, vL + 1), z0, B.orientacion_grados + 200); pon("sentado", mundo(uL - 0.6, vL + 2.6), z0, B.orientacion_grados - 60);
+    // objetos del tema: quien muele tiene su metate enfrente; la otra persona, el comal sobre tres piedras; ollas, cesto y petate junto a los muros
+    pon("metate", mundo(uL + 0.75, vL + 0.73), z0, B.orientacion_grados + 200); pon("comal", mundo(uL - 0.2, vL + 1.9), z0, B.orientacion_grados - 60);
+    pon("olla", mundo(uL + 2.9, vL + 2.9), z0, 0); pon("olla", mundo(uL + 3.4, vL + 2.5), z0, 30); pon("cesto", mundo(uL - 2.8, vL + 2.6), z0, 0); pon("petate", mundo(uL + 2.6, vL - 1.6), z0, B.orientacion_grados);
     pon("persona", mundo(uL - 2, vL - 0.5), z0, B.orientacion_grados + 30); pon("cargador", mundo(uL - 0.5, vL - 3.2), z0, B.orientacion_grados + 90);
   }
   { // 5 · juego de pelota y tzompantli, desde la plaza
-    cam("juego-tzompantli", "El tzompantli y el juego de pelota, desde la plaza", [...rotP([-150, -78], ROT_TM), ZR + 1.6], [...rotP([-188, -6], ROT_TM), ZR + 3], 20, "a 1.6 m, en la plaza, al sur del tzompantli, mirando al noroeste: el juego de pelota a la izquierda, el templo de Ehécatl al fondo y el tzompantli a la derecha");
-    for (const [x, y, g, c] of [[-156, -66, 110, "persona"], [-157.5, -64.8, 120, "persona"], [-163, -58, 290, "cargador"], [-151, -56, 100, "cargador"], [-168, -66, 60, "sentado"], [-172, -50, 200, "persona"], [-149, -44, 110, "cargador"]]) pon(c, rotP([x, y], ROT_TM), ZR, ROT_TM + g);
+    cam("juego-tzompantli", "El tzompantli y el juego de pelota, desde la plaza", [...rotP([-112, -46], ROT_TM), ZR + 1.6], [...rotP([-200, -12], ROT_TM), ZR + 3], 24, "a 1.6 m, en la plaza, al suroriente del tzompantli, mirando al poniente. Se alejó del juego de pelota: de cerca su muro (liso, sin detalle con fuente) llenaba medio cuadro. Se ven el juego de pelota a la izquierda, el templo de Ehécatl al fondo y el tzompantli a la derecha");
+    for (const [x, y, g, c] of [[-117, -46.2, 160, "persona"], [-118.2, -45.5, 150, "persona"], [-120.5, -41, 340, "cargador"], [-124, -45.5, 160, "cargador"], [-122.5, -38.5, 250, "sentado"], [-131, -40.5, 160, "persona"], [-137, -36, 340, "persona"]]) pon(c, rotP([x, y], ROT_TM), ZR, ROT_TM + g);
   }
   const donde = { nota: "Para las paradas cercanas (datos.json → cercanas): figuras simples con postura, en gris, para que al pintar la escala ya esté puesta." };
   const fMerc = f("HC1520", "p. 143-144: una plaza «toda cercada de portales alrededor, donde hay cotidianamente arriba de sesenta mil ánimas comprando y vendiendo»");
-  figuras("comerciantes_cercanas", "Comerciantes sentados ante su mercancía, en el mercado de Tlatelolco", "comerciante", fig.comerciante, [fMerc], donde);
+  if (fig.comerciante.length) figuras("comerciantes_cercanas", "Comerciantes sentados ante su mercancía, en el mercado de Tlatelolco", "comerciante", fig.comerciante, [fMerc], donde);
+  const fLoza = f("HC1520", "p. 146: «Venden mucha loza, en gran manera muy buena; venden muchas vasijas de tinajas grandes y pequeñas, jarros, ollas»"), fEstera = f("HC1520", "p. 145: «esteras de muchas maneras para camas, y otras más delgadas para asiento y para esterar salas y cámaras»");
+  const sinF = { nota: "Objeto del tema en la casa con patio, en gris. Sin fuente abierta de que estuviera ahí ni de su forma: verificar antes de darlo por dato." };
+  figuras("metates_cercanas", "Metate con su mano, en el patio de la casa", "metate", fig.metate, [], sinF);
+  figuras("comales_cercanas", "Comal sobre tres piedras, en el patio de la casa", "comal", fig.comal, [], sinF);
+  figuras("ollas_cercanas", "Ollas en el patio de la casa", "olla", fig.olla, [fLoza], { nota: "La cita es del mercado (se vendían); que estén en este patio es supuesto. En gris." });
+  figuras("cestos_cercanas", "Cesto en el patio de la casa", "cesto", fig.cesto, [], sinF);
+  figuras("petates_cercanas", "Petate tendido en el patio de la casa", "petate", fig.petate, [fEstera], { nota: "La cita es del mercado (se vendían); que esté en este patio es supuesto. En gris." });
   figuras("cargadores_cercanas", "Cargadores (tamemes) en las paradas cercanas", "cargador", fig.cargador, [fGanapan], donde);
   figuras("gente_cercanas", "Personas de pie en las paradas cercanas", "persona", fig.persona, [fMerc], donde);
   figuras("sentados_cercanas", "Personas sentadas en las paradas cercanas", "sentado", fig.sentado, [fMerc], donde);
@@ -677,6 +718,7 @@ const datos = {
   elementos: E,
   figuras: FIG,
   camaras, recorridos, lugares, cercanas, vuelos, viaje, planta, corte, etapas,
+  anti_ia: { comun: ANTI_IA_COMUN, nota: "Por vista: camaras[].no_inventar y cercanas[].no_inventar. Sale en referencias/anti-ia.md (fuentes/tabla.mjs)." },
   comprobaciones: {
     isla_area_km2: Math.round((area(teno) + area(tlat)) / 1e4) / 100, isla_perimetro_m: Math.round(perim(contornoIsla)),
     recinto_lados_m: lados,

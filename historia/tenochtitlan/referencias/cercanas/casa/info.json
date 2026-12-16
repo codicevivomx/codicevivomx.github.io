@@ -1,20 +1,30 @@
 {
  "vista": "Una casa de adobe con patio",
  "pos": [
-  -307.8,
-  -435.6,
-  9
+  -307.1,
+  -433.7,
+  8.5
  ],
  "mira": [
   -300.9,
   -416.2,
   2
  ],
- "lente_mm": 24,
+ "lente_mm": 27,
+ "no_inventar": [
+  "Nada europeo ni posterior a 1519: caballos, ruedas, carretas, velas de barco, vidrio, hierro, tejas, arcos de medio punto, letreros o escritura.",
+  "Cada mancha magenta de guia.png es una persona y solo eso: ni más ni menos personas de las que hay, y ninguna convertida en bulto, poste o estatua.",
+  "Lo gris de guia.png («sin_fuente») no tiene forma conocida: píntalo sobrio, sin relieves, esculturas ni adornos inventados.",
+  "No muevas ni agregues edificios, calles, canales ni horizonte: los bordes de bordes.png mandan.",
+  "Tejas, chimeneas, ventanas o puertas con herrajes: muros lisos, azotea plana y vanos de puerta.",
+  "Muebles: mesas, sillas o camas altas. Se trabaja en el suelo: metate, comal sobre tres piedras, ollas, cesto y petate.",
+  "Animales de corral europeos (gallinas, cerdos, caballos).",
+  "Convertir el metate o el comal (cian en la guía) en otra cosa."
+ ],
  "profundidad": {
   "rango_m": [
-   6.93,
-   7368.0
+   9.34,
+   7848.0
   ],
   "medida": "distancia sobre el eje de la cámara (Z de vista)",
   "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",
