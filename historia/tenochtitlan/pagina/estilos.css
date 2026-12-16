@@ -85,6 +85,24 @@ h1 { margin-top: 8px; font: 600 clamp(31px, 9.6vw, 76px)/1.02 var(--titulos); le
 .lugar[aria-pressed="true"] .num { background: var(--ocre); border-color: var(--ocre); color: var(--ocre-tinta); }
 @media (prefers-reduced-motion: reduce) { .capa-vuelo, .cuadro { transition: none !important; } }
 
+/* parada 4: el templo crece */
+.cuadro { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
+.cuadro.ver { opacity: 1; }
+.linea { display: flex; gap: 0; margin: 12px 0 0; padding: 0 var(--margen); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.linea::-webkit-scrollbar { display: none; }
+.linea li { flex: 1 0 40px; }
+.hito { position: relative; display: grid; justify-items: center; gap: 2px; width: 100%; min-width: 40px; min-height: 56px; padding: 22px 0 4px; border: 0; background: none; cursor: pointer; touch-action: manipulation; color: var(--texto-2); }
+.hito::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 3px; background: rgba(255, 255, 255, .28); }
+li:first-child > .hito::before { left: 50%; } li:last-child > .hito::before { right: 50%; }
+.hito::after { content: ""; position: absolute; left: 50%; top: 2px; width: 16px; height: 16px; margin-left: -8px; border: 3px solid var(--fondo); border-radius: 50%; background: rgba(255, 255, 255, .5); box-shadow: 0 0 0 1px rgba(255, 255, 255, .5); }
+.hito.pasada::before, .hito[aria-pressed="true"]::before { background: var(--ocre); }
+.hito.pasada::after { background: var(--ocre); box-shadow: 0 0 0 1px var(--ocre); }
+.hito[aria-pressed="true"]::after { background: var(--ocre); box-shadow: 0 0 0 2px var(--ocre); transform: scale(1.25); }
+.hito b { font: 600 14px/1 var(--titulos); letter-spacing: -.04em; color: var(--texto); }
+.hito span { font-size: 12px; line-height: 1; }
+.hito[aria-pressed="true"] b { color: var(--ocre); }
+.mando.centro { justify-content: center; }
+
 /* tarjeta del dato */
 .tarjeta { margin: 14px var(--margen) 0; padding: 16px; border: 1px solid var(--linea); border-radius: 12px; background: var(--panel); min-height: 208px; }
 .tarjeta h3 { display: flex; align-items: center; gap: 10px; font: 600 17px/1.2 var(--titulos); letter-spacing: -.04em; }

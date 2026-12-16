@@ -174,6 +174,61 @@ function vuelos(e, lienzo) {
   return { ir, montar(esc, pieImagen) { escenario = esc; pie = pieImagen; esc.classList.add("vuela"); esc.append(volver, estado); pon("general", ""); } };
 }
 
+// ---------- Parada 4: el templo crece (línea de tiempo con los 8 cuadros de la maqueta) ----------
+function paradaCrecio(C, e, n, total) {
+  const { sec, cuerpo } = parada(e, n, total, "4 / 3");
+  const etapas = [...C.escenas.find((x) => x.id === e.de).etapas].reverse();   // de la I a la VII
+  const lienzo = crea("div", { class: "lienzo" });
+  // un cuadro por etapa, uno sobre otro: se ven los de la etapa elegida hacia atrás; se piden al acercarse a la parada
+  const cuadros = etapas.map((q, i) => crea("img", { class: "cuadro", alt: i ? "" : e.alt, width: 1920, height: 1080, decoding: "async", draggable: "false" }));
+  lienzo.append(...cuadros);
+  const escenario = crea("div", { class: "escenario crece", role: "group", "aria-label": e.alt }, lienzo, marca(C));
+  const tarjeta = crea("div", { class: "tarjeta lado", "aria-live": "polite" });
+  const menos = crea("button", { class: "ir", type: "button", "aria-label": "Etapa anterior", text: "‹" });
+  const mas = crea("button", { class: "ir", type: "button", "aria-label": "Etapa siguiente", text: "›" });
+  const boton = crea("button", { class: "accion", type: "button", text: e.boton });
+  const marcas = etapas.map((q, i) => {
+    const b = crea("button", { class: "hito", type: "button", "aria-pressed": "false", "aria-label": `Etapa ${q.id}, ${q.fecha}`, "data-etapa": q.id },
+      crea("b", { text: q.id }), crea("span", { text: q.fecha.split("-")[0] }));
+    b.addEventListener("click", () => { parar(); poner(i); });
+    return b;
+  });
+  const linea = crea("ol", { class: "linea", "aria-label": e.control }, ...marcas.map((b) => crea("li", {}, b)));
+  let s = 0, reloj = 0;
+  function poner(i) {
+    s = Math.min(etapas.length - 1, Math.max(0, i));
+    const q = etapas[s];
+    cuadros.forEach((c, j) => c.classList.toggle("ver", j <= s));
+    marcas.forEach((b, j) => { b.setAttribute("aria-pressed", String(j === s)); b.classList.toggle("pasada", j < s); });
+    if (linea.scrollWidth > linea.clientWidth) linea.scrollTo({ left: marcas[s].parentElement.offsetLeft - linea.clientWidth / 2 + marcas[s].offsetWidth / 2, behavior: QUIETO.matches ? "auto" : "smooth" });
+    escenario.dataset.etapa = q.id;
+    menos.disabled = s === 0; mas.disabled = s === etapas.length - 1;
+    tarjeta.replaceChildren(
+      crea("h3", { text: `Etapa ${q.id} · ${q.fecha}` }),
+      crea("span", { class: "rasgo" + (q.medidas === "sin medidas" ? "" : " si"), text: q.medidas }),
+      crea("p", { class: "dato", text: q.medidas === "sin medidas" ? e.esquema : q.texto }), citas(q.fuentes));
+  }
+  function parar() { clearInterval(reloj); reloj = 0; boton.textContent = e.boton; escenario.dataset.crece = ""; }
+  function crecer() {
+    if (reloj) return parar();
+    if (s === etapas.length - 1) poner(0);
+    boton.textContent = e.pausa; escenario.dataset.crece = "1";
+    reloj = setInterval(() => { poner(s + 1); if (s === etapas.length - 1) parar(); }, QUIETO.matches ? 1600 : 1100);
+  }
+  alTocar(boton, crecer);
+  alTocar(menos, () => { parar(); poner(s - 1); });
+  alTocar(mas, () => { parar(); poner(s + 1); });
+  new IntersectionObserver((entradas, ojo) => {
+    if (!entradas.some((x) => x.isIntersecting)) return;
+    ojo.disconnect();
+    let faltan = cuadros.length;
+    cuadros.forEach((c, i) => { c.addEventListener("load", () => { if (!--faltan) escenario.dataset.cuadros = "listos"; }, { once: true }); c.src = archivo("etapa-" + (i + 1)); });
+  }, { rootMargin: "900px 0px" }).observe(escenario);
+  cuerpo.append(escenario, crea("p", { class: "pie-imagen", text: e.pie }), linea, crea("div", { class: "mando centro" }, menos, boton, mas), tarjeta);
+  poner(0);
+  return sec;
+}
+
 // Botones junto a un deslizador: responden al soltar el dedo y no solo al «click». En Chrome, el primer toque después de
 // arrastrar un deslizador puede llegar sin «click» (visto en la prueba con toques); el teclado y el mouse siguen por «click».
 function alTocar(boton, hacer) {
@@ -357,7 +412,7 @@ async function inicio() {
   document.getElementById("etiqueta").hidden = false;
   pon("pregunta", C.pregunta); pon("entrada", C.entrada);
 
-  const hacer = { llegada: paradaPuntos, frente: paradaPuntos, recorrido: paradaRecorrido, corte: paradaCorte, hoy: paradaHoy };
+  const hacer = { llegada: paradaPuntos, frente: paradaPuntos, recorrido: paradaRecorrido, crecio: paradaCrecio, corte: paradaCorte, hoy: paradaHoy };
   const paradas = document.getElementById("paradas"), indice = document.getElementById("indice"), total = C.escenas.length;
   C.escenas.forEach((e, i) => {
     paradas.append(hacer[e.id](C, e, i + 1, total));

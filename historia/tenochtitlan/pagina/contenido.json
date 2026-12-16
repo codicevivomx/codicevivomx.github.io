@@ -2,7 +2,7 @@
   "nota": "Todo lo que la página dice. Cada dato lleva su fuente (clave de historia/tenochtitlan/datos.json → fuentes, y página). Solo entra lo que está en docs/historia/tenochtitlan-fuentes.md; lo que no tiene fuente no se dice. Puntos: x, y en píxeles de la imagen de 1920 × 1080.",
   "titulo": "Tenochtitlan, 1519",
   "pregunta": "¿Cómo era la ciudad que encontraron los españoles en 1519, y cómo lo sabemos?",
-  "entrada": "Recorre la ciudad en cinco paradas. Cada dato dice de dónde sale.",
+  "entrada": "Recorre la ciudad en seis paradas. Cada dato dice de dónde sale.",
   "etiqueta": {
     "provisional": true,
     "texto": "Recreación basada en estudios del INAH, la UNAM y otras fuentes. Imágenes provisionales de maqueta.",
@@ -98,6 +98,20 @@
           "texto": "Sobre una plataforma se levantaba una pirámide de cuatro cuerpos, uno encima de otro. Cuánto se metía cada cuerpo no está publicado: en la maqueta es un supuesto.",
           "fuentes": [["LL2019", "p. 206"]] }
       ]
+    },
+    {
+      "id": "crecio",
+      "titulo": "Así creció el Templo Mayor",
+      "guia": "¿Siempre fue tan grande?",
+      "instruccion": "Toca una etapa de la línea de tiempo o «Ver crecer».",
+      "de": "corte",
+      "alt": "Maqueta del Templo Mayor visto desde el suroeste. En cada etapa el templo es más grande que en la anterior.",
+      "pie": "La misma vista de la maqueta en las ocho etapas; alrededor, la ciudad de 1519. Las fases y sus fechas son de López Luján (2019, figura 1).",
+      "control": "Etapas del Templo Mayor, de la más antigua a la última",
+      "boton": "Ver crecer",
+      "pausa": "Pausa",
+      "esquema": "De esta etapa se conoce la fecha, pero no hay medidas publicadas en las fuentes consultadas: su tamaño en la imagen es un esquema.",
+      "nota": "Las etapas, sus fechas, textos y fuentes salen de la parada «corte» (de la I a la VII). Imágenes: img/etapa-1…8."
     },
     {
       "id": "corte",
