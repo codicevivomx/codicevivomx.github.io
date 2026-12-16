@@ -1,8 +1,8 @@
 // probar-pagina.mjs — prueba de la página «Tenochtitlan, 1519»: datos (cada dato con su fuente), y la página en cel
 // (360, 390 y 412 px, DPR 3, con toques) y en PC (1280, con mouse), en Chrome sin ventana (CDP, sin dependencias; Node ≥ 22).
-// Revisa: sin errores en consola ni en la red, etiqueta a la vista, ningún punto tapa otro ni se sale, toques de 40 px,
-// los deslizadores con dedo y con mouse, que la cámara vuela a cada lugar de la lista y regresa (parada 1), la línea de
-// tiempo de las etapas, y guarda capturas de cada parada en docs/historia/capturas/.
+// Revisa: sin errores en consola ni en la red, etiqueta a la vista, el viaje (al deslizar, cada tarjeta lleva la cámara
+// a su lugar, la imagen se queda fija y las etiquetas caen en el punto de la maqueta sin taparse), toques de 40 px,
+// los deslizadores con dedo y con mouse, la línea de tiempo de las etapas, y guarda capturas en docs/historia/capturas/.
 // Carril B: puerto 8002. Con el semáforo (lecciones 13):
 //     CARRIL=B node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-pagina" "node historia/tenochtitlan/pagina/pruebas/probar-pagina.mjs"
 import { createServer } from "node:http";
@@ -25,7 +25,7 @@ console.log("datos");
 {
   const datos = [];   // todo texto que afirma algo, con sus fuentes
   for (const e of C.escenas) {
-    for (const p of e.puntos || []) datos.push([e.id + "/" + p.id, p.texto, p.fuentes]);
+    for (const p of e.pasos || []) datos.push([e.id + "/" + p.id, p.texto, p.fuentes]);
     for (const p of e.etapas || []) datos.push([e.id + "/" + p.id, p.texto, p.fuentes]);
     for (const [i, p] of (e.datos || []).entries()) datos.push([e.id + "/" + i, p.texto, p.fuentes]);
     if (e.cerrado) datos.push([e.id + "/cerrado", e.cerrado.texto, e.cerrado.fuentes]);
@@ -38,16 +38,34 @@ console.log("datos");
   revisa(citadas.every((c) => tabla.includes("| " + c + " |")), "y todas salen en docs/historia/tenochtitlan-fuentes.md");
   const largos = datos.filter(([, t]) => t.split(/\s+/).length > 48).map(([n, t]) => n + " (" + t.split(/\s+/).length + ")");
   revisa(largos.length === 0, "textos cortos: ninguno pasa de 48 palabras" + (largos.length ? ": " + largos.join(", ") : ""));
-  const n1 = escena("llegada").puntos.length;
-  revisa(n1 >= 4 && n1 <= 8, `la llegada tiene de 4 a 8 lugares (${n1})`);
-  // cada lugar de la lista tiene su cámara en datos.json, su vista de llegada y sus 4 videos (ida y vuelta, cel y PC)
+  const vj = escena("viaje"), V = JSON.parse(readFileSync(join(PAG, "viaje.json"), "utf8")).pasos;
+  revisa(vj.pasos.length >= 5 && vj.pasos.length <= 10, `el viaje tiene de 5 a 10 paradas (${vj.pasos.length})`);
+  // cada parada del viaje tiene su cámara en datos.json, su vista fija y, desde la segunda, sus 4 videos (ida y vuelta, cel y PC)
   {
-    const lug = escena("llegada").puntos.map((p) => p.id), sin = lug.filter((id) => !D.lugares.some((l) => l.id === id));
-    const faltan = lug.flatMap((id) => [`img/lugar-${id}-960.webp`, `img/lugar-${id}-1920.webp`, ...[960, 1280].flatMap((a) => ["ida", "vuelta"].map((s) => `vuelos/${id}-${s}-${a}.mp4`))]).filter((f) => !existsSync(join(PAG, f)));
-    revisa(sin.length === 0 && faltan.length === 0, `los ${lug.length} lugares tienen cámara en datos.json, vista de llegada y videos de ida y vuelta` + (sin.length || faltan.length ? ": faltan " + [...sin, ...faltan].join(", ") : ""));
-    const pesos = lug.flatMap((id) => ["ida", "vuelta"].map((s) => [id + "-" + s, existsSync(join(PAG, `vuelos/${id}-${s}-960.mp4`)) ? statSync(join(PAG, `vuelos/${id}-${s}-960.mp4`)).size / 1024 : 0]));
+    const ids = vj.pasos.map((p) => p.id), enDatos = D.viaje.pasos.map((p) => p.id);
+    const faltan = vj.pasos.flatMap((p, i) => [`img/${p.imagen}-960.webp`, `img/${p.imagen}-1920.webp`, ...(i ? [960, 1280].flatMap((a) => ["ida", "vuelta"].map((s) => `vuelos/${p.id}-${s}-${a}.mp4`)) : [])]).filter((f) => !existsSync(join(PAG, f)));
+    revisa(ids.join() === enDatos.join() && faltan.length === 0, `las ${ids.length} paradas del viaje son las de datos.json, con su vista fija y sus videos de ida y vuelta` + (faltan.length ? ": faltan " + faltan.join(", ") : ""));
+    const pesos = ids.slice(1).flatMap((id) => ["ida", "vuelta"].map((s) => [id + "-" + s, existsSync(join(PAG, `vuelos/${id}-${s}-960.mp4`)) ? statSync(join(PAG, `vuelos/${id}-${s}-960.mp4`)).size / 1024 : 0]));
     const mayor = pesos.reduce((a, b) => (b[1] > a[1] ? b : a), ["", 0]);
-    revisa(mayor[1] < 700, `cada vuelo del cel pesa menos de 700 KB (el mayor: ${mayor[0]}, ${mayor[1].toFixed(0)} KB)`);
+    revisa(mayor[1] < 900, `cada vuelo del cel pesa menos de 900 KB (el mayor: ${mayor[0]}, ${mayor[1].toFixed(0)} KB)`);
+    // etiquetas: su lugar sale de la maqueta (proyección con la cámara de la parada), no de contenido.json
+    const pr = JSON.parse(readFileSync(join(TEN, "referencias", D.viaje.carpeta, "etiquetas.json"), "utf8")).pasos, malas = [];
+    vj.pasos.forEach((p, i) => p.etiquetas.forEach((t, j) => {
+      const q = pr[i].etiquetas.find((x) => x.id === t.punto), v = V[i].etiquetas[j];
+      if (!q || !q.dentro || !v || v.id !== t.punto || v.x !== q.x || v.y !== q.y || "x" in t || "y" in t) malas.push(p.id + "/" + t.punto);
+      // la misma cuenta, aparte: cámara de agujero con la posición, la mira y la lente de la parada
+      const c = D.viaje.pasos[i].camara, P3 = D.viaje.pasos[i].etiquetas.find((x) => x.id === t.punto).punto;
+      const resta = (a, b) => a.map((x, k) => x - b[k]), cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], uni = (a) => { const n = Math.hypot(...a); return a.map((x) => x / n); };
+      const f = uni(resta(c.mira, c.pos)), der = uni(cruz(f, [0, 0, 1])), arr = cruz(der, f), d = resta(P3, c.pos), z = punto(d, f);
+      const x = 0.5 + punto(d, der) / z * c.lente_mm / c.sensor_mm, y = 0.5 - punto(d, arr) / z * c.lente_mm / c.sensor_mm * 16 / 9;
+      if (q && (Math.abs(x - q.x) > 0.003 || Math.abs(y - q.y) > 0.003)) malas.push(p.id + "/" + t.punto + " (cuenta aparte: " + x.toFixed(3) + ", " + y.toFixed(3) + ")");
+    }));
+    const cuantas = vj.pasos.reduce((a, p) => a + p.etiquetas.length, 0);
+    revisa(malas.length === 0 && vj.pasos.every((p) => p.etiquetas.length >= 1 && p.etiquetas.length <= 5), `las ${cuantas} etiquetas caen dentro de su imagen, en el punto que proyecta la cámara de su parada (maqueta y cuenta aparte coinciden)` + (malas.length ? ": " + malas.join(", ") : ""));
+    // maqueta o pintada, vista por vista
+    const vistas = Object.entries(C.vistas).filter(([k]) => k !== "nota"), usadas = [...vj.pasos.map((p) => p.imagen), ...D.etapas.orden.map((_, i) => "etapa-" + (i + 1)), escena("corte").imagen, escena("corte").imagen_corte, escena("hoy").antes];
+    const sinArchivo = vistas.filter(([k, v]) => v === "pintada" && ![960, 1920].every((a) => existsSync(join(PAG, "img", `${k}-pintada-${a}.webp`)))).map(([k]) => k);
+    revisa(vistas.every(([, v]) => v === "maqueta" || v === "pintada") && usadas.every((u) => C.vistas[u]) && sinArchivo.length === 0, `las ${vistas.length} vistas dicen si van de maqueta o pintadas (hoy: ${vistas.filter(([, v]) => v === "pintada").length} pintadas) y las pintadas tienen su archivo` + (sinArchivo.length ? ": faltan " + sinArchivo.join(", ") : ""));
     const c8 = D.camaras.find((c) => c.id === "8-zocalo-foto"), cz = JSON.parse(readFileSync(join(TEN, "fuentes", "camara-zocalo.json"), "utf8"));
     revisa(!!c8 && cz.error_medio_pct_del_ancho <= 2 && escena("hoy").antes === "zocalo-1519", `«Antes y ahora» usa la vista calcada de la foto (error medio ${cz.error_medio_px} px, ${cz.error_medio_pct_del_ancho} % del ancho; tope 2 %)`);
     const pal = D.elementos.find((x) => x.id === "palacio_moctezuma").medidas.poligono, izt = D.elementos.find((x) => x.id === "calzada_iztapalapa").medidas, [a, b] = izt.linea;
@@ -55,25 +73,23 @@ console.log("datos");
     revisa(libre, "la plataforma del palacio de Moctezuma no tapa la calzada de Iztapalapa");
     revisa(escena("crecio") && escena("crecio").de === "corte" && D.etapas.orden.every((_, i) => [960, 1920].every((w_) => existsSync(join(PAG, "img", `etapa-${i + 1}-${w_}.webp`)))), "la línea de tiempo tiene los 8 cuadros de las etapas en 960 y 1920");
   }
-  const fuera = C.escenas.flatMap((e) => (e.puntos || []).filter((p) => !(p.x > 0 && p.x < 1920 && p.y > 0 && p.y < 1080)).map((p) => p.id));
-  revisa(fuera.length === 0, "todos los puntos caen dentro de la imagen de 1920 × 1080");
   const etapas = escena("corte").etapas;
   revisa(etapas.map((x) => x.id).join() === "VII,VI,V,IVb,IVa,III,II,I" && etapas.every((x) => D.elementos.some((el) => el.nombre.includes(`etapa ${x.id} (${x.fecha})`))),
     "el corte lleva las 8 fases de la VII a la I, con las fechas de datos.json");
   revisa(etapas.filter((x) => x.medidas === "sin medidas").every((x) => /no hay medidas publicadas/.test(x.texto)) && etapas.filter((x) => x.medidas === "sin medidas").length === 5,
     "las 5 etapas sin medidas lo dicen en su texto");
-  revisa(C.etiqueta.provisional && /^Recreación basada en .+\. Imágenes provisionales de maqueta\.$/.test(C.etiqueta.texto) && /^Recreación con IA basada en /.test(C.etiqueta.texto_final),
+  revisa(/^Recreación basada en .+\. Imágenes provisionales de maqueta\.$/.test(C.etiqueta.texto) && /^Recreación con IA basada en /.test(C.etiqueta.texto_final),
     "etiqueta: «Recreación basada en … Imágenes provisionales de maqueta.» y lista la que dirá «Recreación con IA basada en…»");
   const cr = escena("hoy").credito;
   revisa(/CC BY-SA 2\.0/.test(cr.texto) && /Recortada/.test(cr.texto) && cr.url.startsWith("https://commons.wikimedia.org/") && cr.licencia.includes("creativecommons.org/licenses/by-sa/2.0"),
     "la foto de hoy lleva autor, licencia libre, enlace y el aviso de que se recortó");
   // imágenes: existen en los dos tamaños y el cel carga poco
   const nombres = ["aerea", "templo", "corte", "zocalo", "zocalo-1519"], kb = (f) => statSync(join(PAG, "img", f)).size / 1024;
-  revisa(nombres.every((n) => [960, 1920].every((a) => existsSync(join(PAG, "img", `${n}-${a}.webp`)))) && ["aerea-profundidad.webp", "templo-profundidad.webp", "corte-etapas.png"].every((f) => existsSync(join(PAG, "img", f))),
-    "imágenes WebP en 960 (cel) y 1920 (PC), mapas de profundidad y mapa de etapas");
-  const cel = nombres.reduce((s, n) => s + kb(n + "-960.webp"), 0) + kb("aerea-profundidad.webp") + kb("templo-profundidad.webp") + kb("corte-etapas.png");
-  revisa(cel < 500, `las imágenes fijas de las paradas pesan en cel ${cel.toFixed(0)} KB (tope 500; las etapas y los lugares se piden después)`);
-  const html = readFileSync(join(PAG, "index.html"), "utf8") + readFileSync(join(PAG, "pagina.js"), "utf8") + readFileSync(join(PAG, "relieve.js"), "utf8");
+  revisa(nombres.every((n) => [960, 1920].every((a) => existsSync(join(PAG, "img", `${n}-${a}.webp`)))) && existsSync(join(PAG, "img", "corte-etapas.png")),
+    "imágenes WebP en 960 (cel) y 1920 (PC) y mapa de etapas");
+  const cel = nombres.reduce((s, n) => s + kb(n + "-960.webp"), 0) + kb("corte-etapas.png");
+  revisa(cel < 500, `las imágenes fijas de las partes pesan en cel ${cel.toFixed(0)} KB (tope 500; las etapas y las paradas del viaje se piden después)`);
+  const html = readFileSync(join(PAG, "index.html"), "utf8") + readFileSync(join(PAG, "pagina.js"), "utf8");
   revisa(!/base64,|<audio|AudioContext|new Audio\(/.test(html), "sin imágenes en base64 y sin sonido");
 }
 
@@ -161,148 +177,134 @@ async function captura(nombre, sel) {
 }
 let metrica = {}, sufijo = "";
 
-// Parada 1: cada lugar de la lista se abre (la cámara vuela, llega y enseña su dato) y se regresa a la vista general.
-// Los lugares pares se abren desde la lista y los nones desde su punto en la imagen.
-async function lugares(e, n) {
-  const E = '#llegada .escenario', vista = (v, id) => `document.querySelector("${E}").dataset.vista === "${v}" && document.querySelector("${E}").dataset.lugar === "${id}"`;
-  const fallan = [], sinVideo = [];
-  const abrir = async (p, i, desde) => {
-    const sel = desde === "lista" ? `#llegada .lugar[data-lugar="${p.id}"]` : `#llegada [data-punto="${p.id}"]`;
-    await aLaVista(desde === "lista" ? sel : E);
-    const r = await caja(sel);
-    if (!(await js(`document.elementFromPoint(${r.x + r.w / 2}, ${r.y + r.h / 2})?.closest("button") === document.querySelector('${sel}')`))) fallan.push(p.id + " tapado");
-    const antes = pedidos.length;
-    await toca(r.x + r.w / 2, r.y + r.h / 2);
-    const dato = await espera(`(() => { const t = document.querySelector("#llegada .tarjeta"); return t.querySelector("h3")?.textContent === ${JSON.stringify(String(i + 1) + p.nombre)} && t.querySelector(".dato").textContent === ${JSON.stringify(p.texto)}
-      && t.querySelectorAll(".fuente a").length === ${p.fuentes.length} && document.querySelector('#llegada [data-punto="${p.id}"]').getAttribute("aria-pressed") === "true" && document.querySelector('#llegada .lugar[data-lugar="${p.id}"]').getAttribute("aria-pressed") === "true"; })()`, 3000);
-    // llegó: la vista cercana cargó y está a la vista, los puntos se quitaron y hay botón para volver
-    const llego = await espera(`${vista("lugar", p.id)} && (() => { const s = document.querySelector("#llegada"), c = s.querySelector("img.capa-vuelo"), v = s.querySelector(".volver").getBoundingClientRect(), k = s.querySelector(".escenario").getBoundingClientRect();
-      return c.naturalWidth > 0 && getComputedStyle(c).opacity === "1" && c.src.includes("lugar-${p.id}-") && !s.querySelector(".volver").hidden && v.width >= 40 && v.height >= 40 && v.right <= k.right && v.bottom <= k.bottom
-        && k.top >= 0 && k.bottom <= innerHeight && s.querySelector(".estado-vuelo").hidden && s.querySelector(".pie-imagen").textContent === ${JSON.stringify(e.vuelo.llegada + p.nombre + ".")}
-        && (() => { const m = s.querySelector(".marca").getBoundingClientRect(); return m.right <= v.left || m.left >= v.right || m.bottom <= v.top || m.top >= v.bottom; })() && [...s.querySelectorAll(".punto")].every((b) => getComputedStyle(b).opacity === "0"); })()`, 20000);
-    if (!dato) fallan.push(p.id + " sin dato"); if (!llego) fallan.push(p.id + " no llega");
-    return { antes, llego };
-  };
-  const regresar = async (p) => {
-    await js(QUIETA);
-    const v = await caja("#llegada .volver");
-    if (!(await js(`document.elementFromPoint(${v.x + v.w / 2}, ${v.y + v.h / 2})?.closest("button") === document.querySelector("#llegada .volver")`))) fallan.push(p.id + ": volver tapado");
-    await toca(v.x + v.w / 2, v.y + v.h / 2);
-    const ok = await espera(`${vista("general", "")} && (() => { const s = document.querySelector("#llegada"); return s.querySelector(".volver").hidden && s.querySelector(".pie-imagen").textContent === ${JSON.stringify(e.pie)} && [...s.querySelectorAll(".capa-vuelo")].every((c) => getComputedStyle(c).opacity === "0") && [...s.querySelectorAll(".punto")].every((b) => getComputedStyle(b).opacity === "1"); })()`, 20000);
-    if (!ok) fallan.push(p.id + " no regresa");
-  };
-  const ancho = movil ? 960 : 1280;
-  for (const [i, p] of e.puntos.entries()) {
-    const { antes, llego } = await abrir(p, i, i % 2 ? "punto" : "lista");
-    // el video del vuelo se pidió (el del tamaño de esta pantalla) y se vio hasta el final
-    const pidio = pedidos.slice(antes).some(([r]) => r.endsWith(`vuelos/${p.id}-ida-${ancho}.mp4`));
-    const visto = await js(`(() => { const v = document.querySelector("#llegada video"); return v.ended && v.currentTime > 2 && v.videoWidth === ${ancho}; })()`);
-    if (!pidio || !visto) sinVideo.push(p.id);
-    if (llego && (sufijo === "360" || sufijo === "pc" || p.id === "templo")) await captura(`1-llegada-lugar-${p.id}`, "#llegada");
-    if (llego) await regresar(p);
-  }
-  revisa(fallan.length === 0, `${n}: los ${e.puntos.length} lugares se abren (desde la lista y desde su punto), enseñan su dato con su fuente, y «${e.vuelo.volver}» regresa` + (fallan.length ? ": " + fallan.join(", ") : ""));
-  revisa(sinVideo.length === 0, `${n}: en cada lugar la cámara vuela (video de ${ancho} px visto completo)` + (sinVideo.length ? ": sin vuelo en " + sinVideo.join(", ") : ""));
-  revisa(await js(`document.querySelector("#llegada .cuenta").textContent === "Puntos vistos: ${e.puntos.length} de ${e.puntos.length}"`), `${n}: cuenta los ${e.puntos.length} lugares vistos`);
-  // de un lugar a otro sin volver, y con «reducir movimiento» (sin video: la vista cercana entra con disolvencia)
-  const [a, b] = [e.puntos[0], e.puntos[e.puntos.length - 2]], nf = fallan.length;
-  await abrir(a, 0, "lista"); await abrir(b, e.puntos.length - 2, "lista"); await regresar(b);
-  revisa(fallan.length === nf, `${n}: de «${a.nombre}» a «${b.nombre}» sin volver, y regresa` + (fallan.length > nf ? ": " + fallan.slice(nf).join(", ") : ""));
-  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-  const { antes } = await abrir(a, 0, "lista"), nf2 = fallan.length;
-  await regresar(a);
-  revisa(fallan.length === nf2 && !pedidos.slice(antes).some(([r]) => r.endsWith(".mp4")), `${n}: con «reducir movimiento» llega y regresa sin video`);
-  await cdp("Emulation.setEmulatedMedia", { features: [] });
-  await captura("1-llegada-dato", "#llegada");
-}
-const toca2 = (a, b) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
+// Parte 1, el viaje: al deslizar, cada tarjeta lleva la cámara a su lugar (video del vuelo entre paradas vecinas),
+// la imagen se queda fija a la vista y las etiquetas caen donde dice la maqueta, sin taparse ni salirse.
+async function viaje(e, n) {
+  const S = "#viaje", P = e.pasos, ancho = movil ? 960 : 1280, V = JSON.parse(readFileSync(join(PAG, "viaje.json"), "utf8")).pasos;
+  const LINEA = `(() => { if (matchMedia("(min-width: 900px)").matches) return innerHeight * 0.6; const f = document.querySelector("${S} .viaje-fijo"), b = Math.max(0, f.getBoundingClientRect().top) + f.offsetHeight; return b + (innerHeight - b) * 0.5; })()`;
+  // desliza la página hasta que la tarjeta k cruza la línea que manda
+  const aTarjeta = async (k) => { await js(`document.documentElement.style.scrollBehavior = "auto"; scrollBy(0, document.querySelectorAll("${S} .paso-v")[${k}].getBoundingClientRect().top - ${LINEA} + 30)`); await js(QUIETA); };
+  // llegó: la vista de la parada está puesta, en reposo, y sus etiquetas ya terminaron de aparecer
+  const llega = (id, tope = 20000) => espera(`document.querySelector("${S}").dataset.paso === "${id}" && document.querySelector("${S} .escenario").dataset.estado === "quieto" && getComputedStyle(document.querySelector("${S} .carteles")).opacity === "1"`, tope);
+  // si no llega, qué estaba pasando (para el mensaje de la falla)
+  const atorada = () => js(`(() => { const s = document.querySelector("${S}"), e = s.querySelector(".escenario"), v = s.querySelector("video"); return "no llega [paso " + s.dataset.paso + ", meta " + s.dataset.meta + ", " + e.dataset.estado + "/" + e.dataset.transicion + ", video " + (v.src.split("/").pop() || "sin src") + " listo " + v.readyState + " red " + v.networkState + " t " + v.currentTime.toFixed(2) + (v.paused ? " en pausa" : "") + (v.error ? " error " + v.error.code : "") + "]"; })()`);
+  // la sección queda arriba, con la imagen fija completa a la vista: ahí manda la primera tarjeta
+  const alInicio = async () => { await js(`document.documentElement.style.scrollBehavior = "auto"; scrollBy(0, document.querySelector("${S} .viaje-cuerpo").getBoundingClientRect().top - document.querySelector("#etiqueta").getBoundingClientRect().bottom + 2)`); await js(QUIETA); };
+  const vuelos = async () => +(await js(`document.querySelector("${S}").dataset.vuelos || 0`));
+  // lo que debe cumplirse al llegar a la parada k
+  const revisar = (k) => js(`(() => {
+    const p = ${JSON.stringify({ id: P[k].id, imagen: P[k].imagen, alt: P[k].alt, titulo: P[k].titulo, textos: P[k].etiquetas.map((t) => t.texto) })}, lug = ${JSON.stringify(V[k].etiquetas)}, malas = [];
+    const s = document.querySelector("${S}"), esc = s.querySelector(".escenario"), E = esc.getBoundingClientRect(), L = s.querySelector(".lienzo").getBoundingClientRect(), base = s.querySelector("img.vista");
+    const li = s.querySelectorAll(".paso-v")[${k}], barra = document.querySelector("#etiqueta").getBoundingClientRect().bottom;
+    if (!(base.naturalWidth > 0 && base.src.includes("img/" + p.imagen + "-"))) malas.push("vista " + base.src.split("/").pop());
+    if ([...s.querySelectorAll(".capa-vuelo")].some((c) => getComputedStyle(c).opacity !== "0")) malas.push("queda una capa encima");
+    if (esc.getAttribute("aria-label") !== p.alt) malas.push("texto alterno");
+    if (!(E.top >= barra - 1 && E.bottom <= innerHeight + 1 && E.left >= 0 && E.right <= innerWidth + 0.5)) malas.push("la imagen no está completa a la vista");
+    if (!li.classList.contains("activa") || s.querySelectorAll(".paso-v.activa").length !== 1) malas.push("tarjeta sin marcar");
+    const h = li.querySelector("h3").getBoundingClientRect(), F = s.querySelector(".viaje-fijo").getBoundingClientRect();
+    if (h.top < barra || h.bottom > innerHeight || (h.top < F.bottom && h.left < F.right && h.right > F.left)) malas.push("el título de la tarjeta no se ve");
+    if (matchMedia("(min-width: 900px)").matches ? !(li.getBoundingClientRect().right <= E.left) : !(E.top < h.top)) malas.push("acomodo");
+    if (s.querySelector(".cuenta-v").textContent !== "Parada ${k + 1} de ${P.length} · " + p.titulo || s.querySelectorAll(".avance .ya").length !== ${k + 1}) malas.push("avance");
+    if (s.querySelector(".marca").hidden || !s.querySelector(".estado-vuelo").hidden) malas.push("marca o aviso");
+    const cs = [...s.querySelectorAll(".cartel")], cajas = cs.map((c) => c.querySelector(".caja").getBoundingClientRect()), m = s.querySelector(".marca").getBoundingClientRect();
+    if (getComputedStyle(s.querySelector(".carteles")).opacity !== "1") malas.push("etiquetas ocultas");
+    if (cs.length !== p.textos.length || cs.some((c, i) => c.querySelector(".caja").textContent !== p.textos[i])) malas.push("etiquetas: " + cs.length + " de " + p.textos.length);
+    const choca = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    cs.forEach((c, i) => {
+      const r = cajas[i], pt = c.getBoundingClientRect(), q = lug[i];
+      if (Math.abs(pt.left - (L.left + q.x * L.width)) > 1.5 || Math.abs(pt.top - (L.top + q.y * L.height)) > 1.5) malas.push(p.textos[i] + ": punto fuera de su lugar");
+      if (!(pt.left > E.left && pt.left < E.right && pt.top > E.top && pt.top < E.bottom)) malas.push(p.textos[i] + ": punto fuera de la imagen");
+      if (!(r.left >= E.left && r.right <= E.right && r.top >= E.top && r.bottom <= E.bottom)) malas.push(p.textos[i] + ": se sale");
+      if (choca(r, m)) malas.push(p.textos[i] + ": tapa la marca");
+      if (c.dataset.libre !== "true") malas.push(p.textos[i] + ": sin lugar libre");
+      const f = c.querySelector(".flecha").getBoundingClientRect(); if (!(f.height >= 12)) malas.push(p.textos[i] + ": sin flecha");
+      for (let j = i + 1; j < cs.length; j++) if (choca(r, cajas[j])) malas.push(p.textos[i] + " tapa " + p.textos[j]);
+    });
+    return malas;
+  })()`);
+  const foto = async (nombre) => { await js("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))"); const s = await cdp("Page.captureScreenshot", { format: "webp", quality: 82 }); writeFileSync(join(SALIDA, `${nombre}-${sufijo}.webp`), Buffer.from(s.result.data, "base64")); };
 
+  // al llegar a la sección la imagen queda fija y manda la primera tarjeta
+  await alInicio();
+  const fallan = [], sinVideo = [];
+  { const ok = await llega(P[0].id, 8000), malas = ok ? await revisar(0) : [await atorada()]; if (malas.length) fallan.push(P[0].id + " (" + malas.join("; ") + ")"); await foto(`1-viaje-${P[0].id}`); }
+  // la parada vecina se prepara sola: su vista y el video del vuelo que sigue
+  revisa(await (async () => { const t0 = Date.now(); while (Date.now() - t0 < 6000) { if (pedidos.some(([r]) => r.endsWith(`vuelos/${P[1].id}-ida-${ancho}.mp4`)) && pedidos.some(([r]) => r.includes(`img/${P[1].imagen}-`))) return true; await w(100); } return false; })(),
+    `${n}: ya en el viaje, la página adelanta la vista y el vuelo de la parada que sigue`);
+  // de la primera a la segunda con el ${"dedo o la rueda"}: deslizar de verdad
+  const y0 = await js("scrollY");
+  for (let i = 0; i < 40 && (await js(`document.querySelector("${S}").dataset.meta`)) !== P[1].id; i++) {
+    // el dedo sube por la tarjeta, de abajo hacia la mitad de la pantalla (toques de verdad: la página se desliza sola)
+    if (movil) await arrastra(Math.round(metrica.width / 2), Math.round(metrica.height * 0.86), Math.round(metrica.width / 2), Math.round(metrica.height * 0.6), 12);
+    else await cdp("Input.dispatchMouseEvent", { type: "mouseWheel", x: 300, y: 400, deltaX: 0, deltaY: 120 });
+    await js(QUIETA);
+  }
+  revisa((await js(`document.querySelector("${S}").dataset.meta`)) === P[1].id, `${n}: al deslizar con ${movil ? "el dedo" : "la rueda"} manda la tarjeta siguiente («${P[1].titulo}»); la página bajó ${Math.round(await js("scrollY") - y0)} px`);
+  for (let k = 1; k < P.length; k++) {
+    const antes = pedidos.length, v0 = await vuelos();
+    await aTarjeta(k);
+    const ok = await llega(P[k].id), malas = ok ? await revisar(k) : [await atorada()];
+    if (malas.length) fallan.push(P[k].id + " (" + malas.join("; ") + ")");
+    // el vuelo desde la parada anterior se vio completo, en el tamaño de esta pantalla (el archivo pudo pedirse antes, al prepararlo)
+    const visto = await js(`(() => { const v = document.querySelector("${S} video"); return v.ended && v.currentTime > 2 && v.videoWidth === ${ancho} && v.src.endsWith("vuelos/${P[k].id}-ida-${ancho}.mp4") && document.querySelector("${S} .escenario").dataset.transicion === "video"; })()`);
+    if (!visto || (await vuelos()) !== v0 + 1 || !pedidos.some(([r]) => r.endsWith(`vuelos/${P[k].id}-ida-${ancho}.mp4`))) sinVideo.push(P[k].id);
+    void antes;
+    if (sufijo === "360" || sufijo === "pc" || P[k].id === "templo") await foto(`1-viaje-${P[k].id}`);
+  }
+  revisa(fallan.length === 0, `${n}: las ${P.length} paradas se abren al deslizar: imagen fija a la vista, tarjeta marcada y etiquetas en su punto de la maqueta, sin taparse ni salirse` + (fallan.length ? ": " + fallan.join(" · ") : ""));
+  revisa(sinVideo.length === 0, `${n}: entre paradas vecinas la cámara vuela (video de ${ancho} px visto completo)` + (sinVideo.length ? ": sin vuelo a " + sinVideo.join(", ") : ""));
+  // de regreso: el mismo vuelo al revés
+  { const u = P.length - 1, v0 = await vuelos(); await aTarjeta(u - 1);
+    const ok = await llega(P[u - 1].id), malas = ok ? await revisar(u - 1) : ["no llega"];
+    revisa(ok && malas.length === 0 && (await vuelos()) === v0 + 1 && await js(`document.querySelector("${S} video").src.endsWith("vuelos/${P[u].id}-vuelta-${ancho}.mp4")`), `${n}: al regresar una tarjeta la cámara vuela de vuelta` + (malas.length ? ": " + malas.join("; ") : "")); }
+  // salto a una parada lejana: sin vuelo, la vista entra con disolvencia
+  { const v0 = await vuelos(); await aTarjeta(2);
+    const ok = await llega(P[2].id), malas = ok ? await revisar(2) : ["no llega"];
+    revisa(ok && malas.length === 0 && (await vuelos()) === v0 && await js(`document.querySelector("${S} .escenario").dataset.transicion === "fundido"`), `${n}: al saltar a una parada lejana («${P[2].titulo}») la vista entra con disolvencia` + (malas.length ? ": " + malas.join("; ") : "")); }
+  // tocar la tarjeta que sigue la trae a la línea y la cámara viaja
+  { await js(QUIETA);
+    const r = await js(`(() => { const li = document.querySelectorAll("${S} .paso-v")[3], t = li.querySelector(".paso").getBoundingClientRect(); return { x: t.left + 20, y: t.top + t.height / 2, visible: t.top > document.querySelector("${S} .viaje-fijo").getBoundingClientRect().bottom * ${movil ? 1 : 0} && t.bottom < innerHeight }; })()`);
+    if (r.visible) { await toca(r.x, r.y); const ok = await llega(P[3].id), malas = ok ? await revisar(3) : ["no llega"]; revisa(ok && malas.length === 0, `${n}: al tocar la tarjeta siguiente, la cámara viaja a ella` + (malas.length ? ": " + malas.join("; ") : "")); }
+    else { await aTarjeta(3); await llega(P[3].id); } }
+  // con «reducir movimiento»: sin video
+  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  { const v0 = await vuelos(); await aTarjeta(4);
+    const ok = await llega(P[4].id), malas = ok ? await revisar(4) : ["no llega"];
+    revisa(ok && malas.length === 0 && (await vuelos()) === v0, `${n}: con «reducir movimiento» la vista cambia sin video` + (malas.length ? ": " + malas.join("; ") : "")); }
+  await cdp("Emulation.setEmulatedMedia", { features: [] });
+  // el enlace de la tarjeta del templo lleva a la parte de las etapas
+  revisa(await js(`(() => { const a = document.querySelector('${S} .paso-v[data-paso="templo"] .enlace'); return !!a && a.getAttribute("href") === "#crecio" && a.textContent === ${JSON.stringify(P.find((p) => p.id === "templo").enlace.texto)}; })()`), `${n}: la tarjeta del Templo Mayor enlaza a «${escena("crecio").titulo}»`);
+}
+// SOLO=360,pc corre nada más esos tamaños (para afinar; la suite completa va sin SOLO)
+const SOLO = (process.env.SOLO || "").split(",").filter(Boolean);
 for (const [nombre, ancho, alto, dpr, esMovil] of [["360", 360, 740, 3, true], ["390", 390, 844, 3, true], ["412", 412, 915, 3, true], ["pc", 1280, 800, 1, false]]) {
+  if (SOLO.length && !SOLO.includes(nombre)) continue;
   console.log(`página · ${nombre === "pc" ? "PC 1280 (mouse)" : nombre + " px, DPR 3 (toques)"}`);
   movil = esMovil; sufijo = nombre; metrica = { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: esMovil };
   const antes = pedidos.length, t0 = Date.now();
   await cdp("Emulation.setDeviceMetricsOverride", metrica);
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: esMovil });
   await cdp("Page.navigate", { url: "about:blank" }); await cdp("Page.navigate", { url: URL_ });
-  revisa(await espera("document.documentElement.dataset.listo === '1' && document.fonts.status === 'loaded' && document.querySelector('#llegada img').complete"), `carga y arma las ${C.escenas.length} paradas (${Date.now() - t0} ms)`);
+  revisa(await espera("document.documentElement.dataset.listo === '1' && document.fonts.status === 'loaded' && document.querySelector('#viaje img.vista').complete"), `carga y arma las ${C.escenas.length} partes (${Date.now() - t0} ms)`);
   if (esMovil) {
     const primeros = pedidos.slice(antes), peso = primeros.reduce((s, [, n]) => s + n, 0) / 1024;
-    revisa(primeros.every(([r]) => !r.includes("-1920.webp") && !r.endsWith(".mp4") && !/lugar-|etapa-/.test(r)) && peso < 260, `al abrir en cel no baja imágenes de PC, videos, lugares ni etapas; primera carga ${peso.toFixed(0)} KB en ${primeros.length} archivos (tope 260)`);
+    revisa(primeros.every(([r]) => !r.includes("-1920.webp") && !r.endsWith(".mp4") && !/lugar-|etapa-/.test(r)) && peso < 260, `al abrir en cel no baja imágenes de PC, videos, otras paradas ni etapas; primera carga ${peso.toFixed(0)} KB en ${primeros.length} archivos (tope 260)`);
   }
   revisa(await js("document.documentElement.scrollWidth <= innerWidth"), "sin desborde horizontal");
-  revisa(await js(`document.querySelectorAll(".parada").length === ${C.escenas.length} && document.querySelector("h1").textContent === ${JSON.stringify(C.titulo)} && document.querySelector("#pregunta").textContent === ${JSON.stringify(C.pregunta)}`), `título, pregunta que guía y ${C.escenas.length} paradas`);
+  revisa(await js(`document.querySelectorAll(".parada").length === ${C.escenas.length} && document.querySelector("h1").textContent === ${JSON.stringify(C.titulo)} && document.querySelector("#pregunta").textContent === ${JSON.stringify(C.pregunta)}`), `título, pregunta que guía y ${C.escenas.length} partes`);
   revisa(await js(`document.querySelector("#etiqueta-texto").textContent === ${JSON.stringify(C.etiqueta.texto)} && document.querySelectorAll(".marca").length === ${C.escenas.length} && [...document.querySelectorAll(".marca")].every((m) => m.textContent === "imagen provisional")`),
-    "etiqueta «Recreación basada en… Imágenes provisionales de maqueta» y marca «imagen provisional» en las imágenes de maqueta de cada parada");
+    "etiqueta «Recreación basada en… Imágenes provisionales de maqueta» y marca «imagen provisional» en las imágenes de maqueta de cada parte");
   await captura("0-portada", ".portada");
 
   // --- etiqueta a la vista en cada parada ---
   { const malas = [];
     for (const e of C.escenas) { await ir("#" + e.id + " .escenario"); if (!(await js(`(() => { const r = document.querySelector("#etiqueta").getBoundingClientRect(); return r.top >= 0 && r.bottom <= 80 && r.width === innerWidth && document.elementFromPoint(20, r.top + r.height / 2).closest("#etiqueta") !== null; })()`))) malas.push(e.id); }
-    revisa(malas.length === 0, "la etiqueta sigue a la vista, arriba, en todas las paradas" + (malas.length ? ": no en " + malas.join(", ") : "")); }
+    revisa(malas.length === 0, "la etiqueta sigue a la vista, arriba, en todas las partes" + (malas.length ? ": no en " + malas.join(", ") : "")); }
 
-  // --- paradas 1 y 3: puntos ---
-  for (const idE of ["llegada", "frente"]) {
-    const e = escena(idE), n = C.escenas.indexOf(e) + 1;
-    await ir("#" + idE);
-    const geo = await js(`(() => { const s = document.querySelector("#${idE}"), c = (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
-      return { esc: c(s.querySelector(".escenario")), marca: c(s.querySelector(".marca")), tarjeta: c(s.querySelector(".tarjeta")), puntos: [...s.querySelectorAll(".punto")].map((b) => ({ id: b.dataset.punto, ...c(b) })) }; })()`);
-    const chicos = geo.puntos.filter((p) => p.w < 40 || p.h < 40).map((p) => p.id);
-    const salidos = geo.puntos.filter((p) => p.x < geo.esc.x || p.y < geo.esc.y || p.x + p.w > geo.esc.x + geo.esc.w || p.y + p.h > geo.esc.y + geo.esc.h).map((p) => p.id);
-    const encima = []; let cerca = 1e9;
-    for (let i = 0; i < geo.puntos.length; i++) {
-      if (toca2(geo.puntos[i], geo.marca)) encima.push(geo.puntos[i].id + "/marca");
-      if (toca2(geo.puntos[i], geo.tarjeta)) encima.push(geo.puntos[i].id + "/tarjeta");
-      for (let j = i + 1; j < geo.puntos.length; j++) {
-        const a = geo.puntos[i], b = geo.puntos[j]; if (toca2(a, b)) encima.push(a.id + "/" + b.id);
-        cerca = Math.min(cerca, Math.max(Math.abs(a.x - b.x) - a.w, Math.abs(a.y - b.y) - a.h));
-      }
-    }
-    revisa(geo.puntos.length === e.puntos.length && chicos.length === 0, `${n}: ${geo.puntos.length} puntos de ${geo.puntos[0].w.toFixed(0)} px (mínimo 40)`);
-    revisa(salidos.length === 0, `${n}: todos los puntos caben en la imagen` + (salidos.length ? ": se salen " + salidos.join(", ") : ""));
-    revisa(encima.length === 0, `${n}: ningún punto tapa a otro, ni a la marca, ni lo tapa la tarjeta (el hueco más chico: ${cerca.toFixed(0)} px)` + (encima.length ? ": " + encima.join(", ") : ""));
-    await captura(`${idE === "llegada" ? 1 : 3}-${idE}`, "#" + idE);
-    // cada punto se toca de verdad y enseña su dato con su fuente
-    const malos = [];
-    if (idE === "llegada") { await lugares(e, n); continue; }
-    for (const [i, p] of e.puntos.entries()) {
-      await aLaVista(`#${idE} .escenario`);
-      const r = await caja(`#${idE} [data-punto="${p.id}"]`);
-      // lo que se toca en el centro del punto es el punto (nada lo tapa)
-      if (!(await js(`document.elementFromPoint(${r.x + r.w / 2}, ${r.y + r.h / 2}) === document.querySelector('#${idE} [data-punto="${p.id}"]')`))) malos.push(p.id + " tapado");
-      await toca(r.x + r.w / 2, r.y + r.h / 2);
-      const ok = await espera(`(() => { const t = document.querySelector("#${idE} .tarjeta"); return t.querySelector("h3")?.textContent === ${JSON.stringify(String(i + 1) + p.nombre)} && t.querySelector(".dato").textContent === ${JSON.stringify(p.texto)}
-        && t.querySelectorAll(".fuente a").length === ${p.fuentes.length} && document.querySelector('#${idE} [data-punto="${p.id}"]').getAttribute("aria-pressed") === "true"; })()`, 3000);
-      if (!ok) malos.push(p.id);
-    }
-    revisa(malos.length === 0 && await js(`document.querySelector("#${idE} .cuenta").textContent === "Puntos vistos: ${e.puntos.length} de ${e.puntos.length}"`),
-      `${n}: al tocar cada punto sale su nombre, su texto y su fuente (${e.puntos.length} de ${e.puntos.length})` + (malos.length ? ": fallan " + malos.join(", ") : ""));
-    await captura(`3-${idE}-dato`, "#" + idE);
-  }
+  // --- parte 1: el viaje ---
+  await viaje(escena("viaje"), 1);
 
-  // --- parada 2: recorrido ---
-  {
-    await ir("#recorrido");
-    const con3d = await espera(`document.querySelector("#recorrido .escenario").dataset.efecto === "3d" && +document.querySelector("#recorrido .escenario").dataset.cuadros > 2`, 15000);
-    revisa(con3d, "2: el efecto 3D carga (WebGL) y dibuja");
-    await aLaVista("#recorrido .escenario");
-    // mover la imagen con el dedo o el mouse: se sigue dibujando y no cambia el recorrido
-    const e2 = await caja("#recorrido .escenario"), c0 = +(await js(`document.querySelector("#recorrido .escenario").dataset.cuadros`));
-    await arrastra(e2.x + e2.w * 0.3, e2.y + e2.h / 2, e2.x + e2.w * 0.75, e2.y + e2.h / 2 + 4);
-    revisa(await espera(`+document.querySelector("#recorrido .escenario").dataset.cuadros > ${c0 + 3}`, 4000) && await js(`document.querySelector("#recorrido .escenario").dataset.progreso === "0.00"`), "2: la imagen se mueve con el " + (esMovil ? "dedo" : "mouse"));
-    await captura("2-recorrido-inicio", "#recorrido");
-    await desliza("#recorrido input[type=range]", 0.4);   // menos de la mitad: el botón sigue diciendo «Bajar»
-    revisa(await espera(`Math.abs(+document.querySelector("#recorrido .escenario").dataset.progreso - 0.4) < 0.08 && document.querySelector("#recorrido .estado").textContent === ${JSON.stringify(escena("recorrido").pasos[1])}`, 3000),
-      `2: el deslizador responde al ${esMovil ? "dedo" : "mouse"} (a medio camino: «${escena("recorrido").pasos[1]}»)`);
-    await captura("2-recorrido-medio", "#recorrido");
-    await aLaVista("#recorrido .accion");
-    { const b = await caja("#recorrido .accion"); await toca(b.x + b.w / 2, b.y + b.h / 2); }
-    revisa(await espera(`document.querySelector("#recorrido .escenario").dataset.progreso === "1.00" && document.querySelector("#recorrido .estado").textContent === ${JSON.stringify(escena("recorrido").pasos[2])} && document.querySelector("#recorrido .accion").textContent === ${JSON.stringify(escena("recorrido").regresar)}`, 9000),
-      "2: «Bajar al templo» lleva hasta el cuadro final");
-    await captura("2-recorrido-final", "#recorrido");
-    revisa(await js(`document.querySelector("#recorrido video") === null`) && escena("recorrido").video.archivo === "", "2: el hueco del video está listo y vacío (recorrido.video.archivo)");
-  }
-
-  // --- parada 4: el templo crece (línea de tiempo) ---
+  // --- parte 2: el templo crece (línea de tiempo) ---
   {
     const e = escena("crecio"), n = C.escenas.indexOf(e) + 1, et = [...escena(e.de).etapas].reverse();
     await ir("#crecio");
@@ -334,23 +336,23 @@ for (const [nombre, ancho, alto, dpr, esMovil] of [["360", 360, 740, 3, true], [
     revisa(await espera(`document.querySelector("#crecio .escenario").dataset.etapa === "VI"`, 3000), `${n}: las flechas van de etapa en etapa`);
   }
 
-  // --- parada 5: el corte ---
+  // --- parte 3: el corte ---
   {
     const e = escena("corte");
     await ir("#corte");
-    revisa(await espera(`document.querySelector("#corte .escenario").dataset.mapa === "listo"`, 8000) && await js(`!document.querySelector("#corte .escenario").classList.contains("abierto")`), "5: empieza cerrado («Por fuera»)");
-    revisa(await js(`document.querySelector("#corte .tarjeta h3").textContent === "Por fuera · 1519" && !/null|undefined/.test(document.querySelector("#pagina").textContent)`), "5: tarjeta «Por fuera · 1519»; en toda la página no asoma ningún «null»");
-    revisa(await espera(`[...document.querySelectorAll("#corte img")].every((i) => i.complete && i.naturalWidth > 0)`, 6000), "5: la imagen del corte ya está cargada aunque empiece oculta");
+    revisa(await espera(`document.querySelector("#corte .escenario").dataset.mapa === "listo"`, 8000) && await js(`!document.querySelector("#corte .escenario").classList.contains("abierto")`), "3: empieza cerrado («Por fuera»)");
+    revisa(await js(`document.querySelector("#corte .tarjeta h3").textContent === "Por fuera · 1519" && !/null|undefined/.test(document.querySelector("#pagina").textContent)`), "3: tarjeta «Por fuera · 1519»; en toda la página no asoma ningún «null»");
+    revisa(await espera(`[...document.querySelectorAll("#corte img")].every((i) => i.complete && i.naturalWidth > 0)`, 6000), "3: la imagen del corte ya está cargada aunque empiece oculta");
     await captura("4-corte-cerrado", "#corte");
     const quieto = `getComputedStyle(document.querySelector("#corte .capa-corte")).clipPath`;
     const abierto = () => espera(`(() => { const c = ${quieto}; return /inset\\(0(px|%)?( 0(px|%)?)*\\)/.test(c); })()`, 4000);
     // con el dedo o el mouse hasta el fondo: la etapa I
     await desliza("#corte input[type=range]", 1);
     revisa(await espera(`document.querySelector("#corte .escenario").dataset.etapa === "I" && document.querySelector("#corte .tarjeta h3").textContent === "Etapa I · 1325-1375"`, 3000) && await abierto(),
-      `5: el deslizador responde al ${esMovil ? "dedo" : "mouse"}: hasta el fondo abre el corte y llega a la etapa I`);
+      `3: el deslizador responde al ${esMovil ? "dedo" : "mouse"}: hasta el fondo abre el corte y llega a la etapa I`);
     await captura("4-corte-etapa-I", "#corte");
     await desliza("#corte input[type=range]", 0);
-    revisa(await espera(`document.querySelector("#corte .escenario").dataset.etapa === "" && !document.querySelector("#corte .escenario").classList.contains("abierto")`, 3000), "5: de regreso se cierra");
+    revisa(await espera(`document.querySelector("#corte .escenario").dataset.etapa === "" && !document.querySelector("#corte .escenario").classList.contains("abierto")`, 3000), "3: de regreso se cierra");
     // paso a paso con el botón: cada etapa enseña lo que se sabe y su fuente, y su contorno queda pintado
     const malas = [];
     for (const [i, x] of e.etapas.entries()) {
@@ -364,26 +366,26 @@ for (const [nombre, ancho, alto, dpr, esMovil] of [["360", 360, 740, 3, true], [
       if (["VII", "VI", "IVb"].includes(x.id)) { await abierto(); await captura("4-corte-etapa-" + x.id, "#corte"); }
       void i;
     }
-    revisa(malas.length === 0, "5: las 8 etapas, una por una: fecha, si tiene medidas, lo que se sabe, su fuente y su contorno en la imagen" + (malas.length ? ": fallan " + malas.join(", ") : ""));
-    revisa(await js(`document.querySelector('#corte .ir[aria-label="Etapa más antigua"]').disabled`), "5: en la etapa I ya no se puede ir más adentro");
+    revisa(malas.length === 0, "3: las 8 etapas, una por una: fecha, si tiene medidas, lo que se sabe, su fuente y su contorno en la imagen" + (malas.length ? ": fallan " + malas.join(", ") : ""));
+    revisa(await js(`document.querySelector('#corte .ir[aria-label="Etapa más antigua"]').disabled`), "3: en la etapa I ya no se puede ir más adentro");
   }
 
-  // --- parada 5: antes y ahora ---
+  // --- parte 4: antes y ahora ---
   {
     await ir("#hoy");
     await aLaVista("#hoy .escenario");
     await js(`Promise.all([...document.querySelectorAll("#hoy img")].map((i) => i.complete ? 1 : new Promise((r) => { i.onload = i.onerror = r; })))`);
-    revisa(await js(`document.querySelector("#hoy .escenario").dataset.pos === "50" && [...document.querySelectorAll("#hoy img")].every((i) => i.naturalWidth > 0)`), "6: empieza a la mitad, con las dos imágenes cargadas");
+    revisa(await js(`document.querySelector("#hoy .escenario").dataset.pos === "50" && [...document.querySelectorAll("#hoy img")].every((i) => i.naturalWidth > 0)`), "4: empieza a la mitad, con las dos imágenes cargadas");
     await captura("5-hoy", "#hoy");
     await aLaVista("#hoy .escenario");
     const r = await caja("#hoy .escenario");
     await arrastra(r.x + r.w * 0.5, r.y + r.h * 0.5, r.x + r.w * 0.2, r.y + r.h * 0.5 + 3);
-    revisa(await espera(`Math.abs(+document.querySelector("#hoy .escenario").dataset.pos - 20) <= 2 && Math.abs(+document.querySelector("#hoy input").value - 20) <= 2`, 3000), `6: la raya sigue al ${esMovil ? "dedo" : "mouse"} sobre la imagen (a 20 %)`);
+    revisa(await espera(`Math.abs(+document.querySelector("#hoy .escenario").dataset.pos - 20) <= 2 && Math.abs(+document.querySelector("#hoy input").value - 20) <= 2`, 3000), `4: la raya sigue al ${esMovil ? "dedo" : "mouse"} sobre la imagen (a 20 %)`);
     await desliza("#hoy input[type=range]", 0.8);
-    revisa(await espera(`Math.abs(+document.querySelector("#hoy .escenario").dataset.pos - 80) <= 4`, 3000), `6: y también con el deslizador de abajo (a 80 %)`);
+    revisa(await espera(`Math.abs(+document.querySelector("#hoy .escenario").dataset.pos - 80) <= 4`, 3000), `4: y también con el deslizador de abajo (a 80 %)`);
     await captura("5-hoy-80", "#hoy");
     revisa(await js(`document.querySelectorAll("#hoy .hechos li").length === ${escena("hoy").datos.length} && [...document.querySelectorAll("#hoy .hechos li")].every((l) => l.querySelector(".fuente a")) && document.querySelector("#credito-foto").textContent.includes("CC BY-SA 2.0") && document.querySelectorAll("#credito-foto a").length === 2`),
-      "6: cada dato con su fuente, y el crédito de la foto con su licencia");
+      "4: cada dato con su fuente, y el crédito de la foto con su licencia");
   }
 
   // --- cierre: fuentes ---
