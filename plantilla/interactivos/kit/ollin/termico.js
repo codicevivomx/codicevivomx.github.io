@@ -45,7 +45,7 @@ export const termico = {
     agitacion: { unidad: "0–1", inicial: 0, min: 0, max: 1 }, mezcla_sin_datos: { unidad: "0/1", inicial: 0, min: 0, max: 1 },
     llave: { unidad: "grados", inicial: 0, min: 0, max: 360 }, collarin: { unidad: "grados", inicial: 0, min: 0, max: 360 },
     encendida: { unidad: "0/1", inicial: 0, min: 0, max: 1 }, tipo_flama: { unidad: "0–4", inicial: 0, min: 0, max: 4 }, util_W: { unidad: "W", inicial: 0, min: 0, max: 1e6 },
-    sostiene: { unidad: "índice", inicial: -1, min: -1, max: 1e6 }, mano_K: { unidad: "K", inicial: T_REF + 20, min: T_MIN, max: T_MAX }, mano_nivel: { unidad: "0/1/2", inicial: 0, min: 0, max: 2 },
+    sostiene: { unidad: "índice", inicial: -1, min: -1, max: 1e6 }, mano_K: { unidad: "K", inicial: T_REF + 20, min: T_MIN, max: T_MAX }, mano_nivel: { unidad: "0/1/2", inicial: 0, min: 0, max: 2 }, mano_causa: { unidad: "índice", inicial: -1, min: -1, max: 1e6 },
   },
   derivadas: { temperatura: { unidad: "K", min: T_MIN, max: T_MAX, lectura: "°C" } },
   subpasos: 1,
@@ -58,8 +58,8 @@ export const termico = {
     se_satura: { umbral: true, entra: "lo disuelto llega al máximo", sale: "baja de 98 % del máximo" },
     caliente: { umbral: true, entra: "sube de caliente_C.entra", sale: "baja de caliente_C.sale", evento_salida: "se_enfria" },
     se_enciende: {}, se_apaga: {},
-    peligro_aviso: { umbral: true, entra: "la mano está cerca de algo a más de peligro.aviso_C", sale: "baja de aviso_C − histeresis_C" },
-    peligro_rojo: { umbral: true, atencion: true, entra: "más de peligro.rojo_C", sale: "baja de rojo_C − histeresis_C", evento_salida: "peligro_pasa" },
+    peligro_aviso: { umbral: true, entra: "lo más caliente cerca de la mano llega a peligro.aviso_C (o baja de rojo a aviso)", sale: "baja de aviso_C − histeresis_C", evento_salida: "peligro_pasa" },
+    peligro_rojo: { umbral: true, atencion: true, entra: "llega a peligro.rojo_C", sale: "baja de rojo_C − histeresis_C" },
   },
   limites: [
     { que: "Un cuerpo, una sola temperatura", deja_de_valer: "cuerpo largo o grueso calentado de un lado", hace: "la pieza lo parte en tramos" },
@@ -377,7 +377,7 @@ export const termico = {
       o.gas_suelto_g = null;                                                                               // falta el gasto del mechero («verificar»)
       o.zona_caliente_C = tf === 2 ? m.zonaAzul_K - T_REF : null;                                         // flama amarilla: «verificar»
     } else if (i === m.iMano) {
-      o.temperatura_C = e[m.o_mano_K + i] - T_REF; o.nivel = NIVELES[e[m.o_mano_nivel + i]]; o.sostiene = e[m.o_sostiene + i] >= 0 ? ctx.entidades[e[m.o_sostiene + i]].id : null;
+      o.temperatura_C = e[m.o_mano_K + i] - T_REF; o.nivel = NIVELES[e[m.o_mano_nivel + i]]; o.causa = e[m.o_mano_causa + i] >= 0 ? ctx.entidades[e[m.o_mano_causa + i]].id : null; o.sostiene = e[m.o_sostiene + i] >= 0 ? ctx.entidades[e[m.o_sostiene + i]].id : null;
     } else if (i === m.iAmb) {
       o.temperatura_C = e[m.xAmb] - T_REF; o.presion_kPa = e[m.xAmb + 1] * 1e-3; o.humedad = e[m.xAmb + 2]; o.corriente = e[m.xAmb + 3]; o.ebullicion_agua_C = ebullicionAgua_K(ctx, e[m.xAmb + 1]) - T_REF;
     }
@@ -404,7 +404,7 @@ export const termico = {
         plano(`${id}_tipo_de_flama`, (e) => TIPOS[e[m.o_tipo_flama + i]]); plano(`${id}_llave`, (e) => e[m.o_llave + i]); plano(`${id}_collarin`, (e) => e[m.o_collarin + i]);
       }
     }
-    plano("mano_temperatura", (e) => e[m.o_mano_K + m.iMano] - T_REF); plano("mano_peligro", (e) => NIVELES[e[m.o_mano_nivel + m.iMano]]);
+    plano("mano_temperatura", (e) => e[m.o_mano_K + m.iMano] - T_REF); plano("mano_peligro", (e) => NIVELES[e[m.o_mano_nivel + m.iMano]]); plano("mano_causa", (e) => (e[m.o_mano_causa + m.iMano] >= 0 ? ctx.entidades[e[m.o_mano_causa + m.iMano]].id : ""));
     plano("ambiente_temperatura", (e) => e[m.xAmb] - T_REF); plano("ambiente_presion_kPa", (e) => e[m.xAmb + 1] * 1e-3);
     plano("ambiente_ebullicion", (e) => ebullicionAgua_K(ctx, e[m.xAmb + 1]) - T_REF);
   },
@@ -669,25 +669,26 @@ function repartirFlamas(m, e) {
 }
 /**
  * La temperatura más alta cerca de la mano: lo que sostiene, los cuerpos a menos de `radio_m` y la zona de una flama
- * prendida. Con histeresis: «aviso» y «rojo» entran al pasar su umbral y salen al bajar de él menos `histeresis_C`.
+ * prendida. Con histéresis: «aviso» y «rojo» entran al llegar a su umbral y salen al bajar de él menos `histeresis_C`.
+ * Cada cambio de nivel avisa una vez: peligro_aviso, peligro_rojo o peligro_pasa (ya no hay peligro).
  * @param {any} ctx @param {Float64Array} e
  */
 function peligro(ctx, e) {
-  const m = ctx.mio, i = m.iMano, p = m.pel; let T = e[m.xAmb];
-  const s = e[m.o_sostiene + i]; if (s >= 0 && !e[ctx.oCuar + s] && e[m.o_temperatura_K + s] > T) T = e[m.o_temperatura_K + s];
+  const m = ctx.mio, i = m.iMano, p = m.pel; let T = e[m.xAmb], causa = -1;
+  const s = e[m.o_sostiene + i]; if (s >= 0 && !e[ctx.oCuar + s] && e[m.o_temperatura_K + s] > T) { T = e[m.o_temperatura_K + s]; causa = s; }
   if (e[m.o_con_pos + i]) {
     const x = e[m.o_pos_x + i], y = e[m.o_pos_y + i], z = e[m.o_pos_z + i], r2 = p.radio_m * p.radio_m;
     for (let j = 0; j < m.N; j++) {
-      if (m.tipo[j] === 0 && e[m.o_con_pos + j] && !e[ctx.oCuar + j]) { const dx = e[m.o_pos_x + j] - x, dy = e[m.o_pos_y + j] - y, dz = e[m.o_pos_z + j] - z; if (dx * dx + dy * dy + dz * dz <= r2 && e[m.o_temperatura_K + j] > T) T = e[m.o_temperatura_K + j]; }
-      else if (m.tipo[j] === 3) { const t = e[m.o_tipo_flama + j]; if ((t === 1 || t === 2) && m.zonaAzul_K > T && cercania(m, e, j, x, y, z) > 0) T = m.zonaAzul_K; }
+      if (m.tipo[j] === 0 && e[m.o_con_pos + j] && !e[ctx.oCuar + j]) { const dx = e[m.o_pos_x + j] - x, dy = e[m.o_pos_y + j] - y, dz = e[m.o_pos_z + j] - z; if (dx * dx + dy * dy + dz * dz <= r2 && e[m.o_temperatura_K + j] > T) { T = e[m.o_temperatura_K + j]; causa = j; } }
+      else if (m.tipo[j] === 3) { const t = e[m.o_tipo_flama + j]; if ((t === 1 || t === 2) && m.zonaAzul_K > T && cercania(m, e, j, x, y, z) > 0) { T = m.zonaAzul_K; causa = j; } }
     }
   }
-  e[m.o_mano_K + i] = T;
+  e[m.o_mano_K + i] = T; e[m.o_mano_causa + i] = causa;
   const tC = T - T_REF, antes = e[m.o_mano_nivel + i];
   const nivel = tC >= p.rojo_C || (antes === 2 && tC >= p.rojo_C - p.histeresis_C) ? 2 : tC >= p.aviso_C || (antes >= 1 && tC >= p.aviso_C - p.histeresis_C) ? 1 : 0;
   if (nivel !== antes) {
     e[m.o_mano_nivel + i] = nivel;
-    if (nivel === 2) ctx.emitir(m.evs.peligro_rojo, i, tC); else if (nivel === 1 && antes === 0) ctx.emitir(m.evs.peligro_aviso, i, tC); else if (nivel === 0) ctx.emitir(m.evs.peligro_pasa, i, tC);
+    ctx.emitir(nivel === 2 ? m.evs.peligro_rojo : nivel === 1 ? m.evs.peligro_aviso : m.evs.peligro_pasa, i, tC);      // el evento dice el nivel nuevo; el dato, la temperatura
   }
 }
 /** Presión del ambiente en Pa: la medida (presion_kPa) manda; si no, sale de la altitud. Sin ninguna, el mundo no se arma. @param {any} a */

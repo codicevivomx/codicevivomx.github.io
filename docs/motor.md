@@ -1957,7 +1957,7 @@ de C o esperan a que una pieza use el motor.
 | Las tres cuentas de §2.2 | 43.32 y 42.75 · 34.09 y 30.42 · 938.10 y 22.06 °C; 0 J de diferencia |
 | Convergencia (Δt 50, 25 y 12.5 ms) | error 0.00307 · 0.00153 · 0.00077 °C: baja a la mitad |
 | Conservación | energía y masa: error relativo 0 en todas las corridas (tope 1 × 10⁻⁹) |
-| Determinismo | misma huella de 1 en 1 paso, de 200 en 200, por cuadros acelerados, con y sin depuración, y tras guardar y cargar. Huella de regresión de la práctica de 8000 pasos: `f6ed0c4e6f7330b7` |
+| Determinismo | misma huella de 1 en 1 paso, de 200 en 200, por cuadros acelerados, con y sin depuración, y tras guardar y cargar. Huella de regresión de la práctica de 8000 pasos: `abf6b92eaafb2997` |
 | Cuarentena | un cuerpo que se sale de rango sale solo, con asiento; un NaN saca al recipiente con su contenido y el libro se vuelve a anclar; lo demás sigue |
 | Módulo de juguete (N5) | entra con su libro, campo, evento y acción sin tocar el núcleo; si lanza un error o escribe en casilla ajena (N2) se apaga solo y el térmico da los mismos bits |
 | Mono del motor | 5496 acciones al azar (y 504 rechazadas antes de entrar) en 94 216 pasos, 79 min de mundo: 0 fallas, todo finito, libros en 0 |
@@ -2018,6 +2018,21 @@ El punto de ebullición no es una constante: sale de la presión, y la presión 
   enfriar, evaporar y radiar. La humedad sigue siendo de calibración (0.4 de prueba).
 - **Página de prueba:** `interactivos/ollin/` (no es una pieza): el selector conectado a un vaso con agua sobre una
   parrilla. Suite: `probar-ollin-pagina.mjs` (Chrome, con `turno.mjs`).
+
+### 19.2 Peligro: la temperatura cerca de la mano
+
+Interfaz para que Tlamatini avise antes de una quemadura. Documento propio, para quien la use:
+**`docs/ollin-peligro.md`**. En corto:
+
+- La página dice dónde está la mano y qué sostiene: `M.mano([x, y, z], { sostiene: id })`.
+- Ollin calcula la temperatura más alta cerca (lo que sostiene, lo que está a menos de 5 cm, la zona de una flama
+  encendida) y da un nivel: **aviso desde 44 °C, rojo desde 49 °C**, con 2 °C de histéresis.
+- Se lee con `M.ver("mano")`, `M.estado().mano_peligro`, los eventos `peligro_aviso`, `peligro_rojo` y
+  `peligro_pasa`, y `M.peligroEn(id o punto)` para preguntar antes de tocar.
+- Los umbrales son de `calibracion.json` (`peligro`). 44 y 49 °C los dio Gato en el encargo; su fuente queda
+  pendiente del fichero de referencias (`docs/referencias/calor.md`). Radio e histéresis: de prueba.
+- **No se conectó ninguna pieza** (lo hace C); la suite comprueba que ningún archivo fuera de `kit/ollin/` y de la
+  página de prueba carga el motor.
 
 **Falta de la fase 1** (no se hizo en este encargo)
 

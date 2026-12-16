@@ -74,6 +74,12 @@ Por omisión: Tizapán, CDMX, ≈ 2300 m → 92.4 °C. `D.valor()` da `{ id, nom
 temperatura_C, origen }`. Sin el selector, el mundo usa el lugar de `calibracion.json` (el mismo Tizapán).
 Ejemplo completo: `plantilla/interactivos/ollin/`.
 
+## Peligro para la mano
+
+Dile a Ollin dónde está la mano (`M.mano([x, y, z], { sostiene: id })`) y lee `M.ver("mano").nivel`
+(`ninguno`, `aviso` desde 44 °C, `rojo` desde 49 °C) o escucha `peligro_aviso`, `peligro_rojo` y `peligro_pasa`.
+Para preguntar antes de tocar: `M.peligroEn("capsula")`. Todo el detalle: [ollin-peligro.md](ollin-peligro.md).
+
 ## Reglas
 
 1. Tu página solo escribe lo que hace la mano. Nada de `temperatura +=` ni cronómetros de «a los 6 s hierve».

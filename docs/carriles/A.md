@@ -872,7 +872,7 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
   `datos/calibracion.json` (de prueba). Suite: `node plantilla/modelos/kit-instrumentos/fuentes/probar-ollin.mjs` (node,
   segundos, sin semáforo; en la CI cuando cambia `kit/ollin/`). Qué se construyó, en qué se apartó del diseño y qué
   falta: `docs/motor.md` §19. Guía para C: `docs/ollin-piezas.md`. Validación: `docs/validacion-ollin.md`.
-- La huella de regresión (`f6ed0c4e6f7330b7`) está fija en la suite: si un cambio la mueve, se justifica.
+- La huella de regresión (`abf6b92eaafb2997`) está fija en la suite: si un cambio la mueve, se justifica.
 - Medida del cel de Gato (p95 2.6 µs, huella `28b32edbe1c94950`) anotada en `docs/motor.md` §11.3 y `docs/rendimiento.md`.
   Falta marca y modelo del cel.
 - **No se hizo** (no era del encargo o toca piezas de C): `mezcla.js` → mundo, `fenomenos.js`, `grafica.js`, Guíame con
@@ -882,3 +882,9 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
   salón, «Usar mi ubicación» opcional: solo la altitud, sin guardar ni enviar). Página de prueba `interactivos/ollin/`
   (sin armado, como la de Maitl). Suite: `turno.mjs "probar-ollin-pagina" "node …/probar-ollin-pagina.mjs"` (Chrome,
   menos de un minuto). Detalle y fuentes: `docs/motor.md` §19.1.
+- **Parte 4 · peligro:** `M.mano(pos, { sostiene })`, `M.ver("mano")` (`temperatura_C`, `nivel`, `causa`), eventos
+  `peligro_aviso` / `peligro_rojo` / `peligro_pasa`, `M.peligroEn(id o punto)` y `M.umbralesPeligro()`. Umbrales en
+  `calibracion.json` (44 y 49 °C, de Gato). Documento para Tlamatini: `docs/ollin-peligro.md`. Ninguna pieza conectada.
+- **A C · conectar la mano (cuando migren una pieza a Ollin):** una línea por evento de Maitl: al mover,
+  `M.mano([x, y, z], { sostiene: id })`; al soltar, `{ sostiene: null }`. Con eso Tlamatini ya recibe los avisos.
+  Guía: `docs/ollin-peligro.md` y `docs/ollin-piezas.md`.

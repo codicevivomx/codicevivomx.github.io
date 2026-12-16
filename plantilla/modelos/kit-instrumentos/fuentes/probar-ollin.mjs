@@ -272,6 +272,62 @@ console.log("Flama por zonas continuas");
   ok(lanza(() => M.flama("otra", {}), /no hay ninguna entidad|no es una flama/) && lanza(() => M.objeto("tarde", {}), /ya está armada/), "una flama o un objeto nuevos se declaran antes del primer paso");
 }
 
+console.log("Peligro: la temperatura cerca de la mano (interfaz para Tlamatini)");
+{
+  const hacer = () => {
+    const M = mundo(calib({ ambiente: { temperatura_C: 22 } }));
+    M.objeto("capsula", { material: "vidrio", masa_g: 85, area_aire_cm2: 60 }).objeto("pinza", { material: "madera", masa_g: 15, area_aire_cm2: 40 });
+    M.flama("mechero", { boca_m: [0.3, 0.14, 0] }).mover("capsula", [0, 0.05, 0]).mover("pinza", [0.2, 0.05, 0]);
+    return M;
+  };
+  const M = hacer(), ev = [];
+  for (const n of ["peligro_aviso", "peligro_rojo", "peligro_pasa"]) M.cuando(n, "mano", (e) => ev.push([n, e.dato, M.t_s]));
+  const u = M.umbralesPeligro();
+  ok(u.aviso_C === 44 && u.rojo_C === 49 && u.histeresis_C === 2 && u.radio_m === 0.05, `umbrales: aviso ${u.aviso_C} °C, rojo ${u.rojo_C} °C, histéresis ${u.histeresis_C} °C, radio ${u.radio_m * 100} cm`);
+  M.darPasos(1);
+  ok(M.ver("mano").nivel === "ninguno" && cerca(M.ver("mano").temperatura_C, 22, 1e-9) && M.estado().mano_peligro === "ninguno", "sin mano en la mesa: temperatura del aire, sin peligro");
+  // la mano sostiene la cápsula mientras se calienta despacio (5 W sobre 71.4 J/K: 0.07 °C por segundo)
+  M.mano([0, 0.05, 0], { sostiene: "capsula" }); M.fuente("capsula", { potencia_W: 5 });
+  hasta(M, () => M.ver("capsula").temperatura_C >= 55, 2000);
+  const T = (n) => ev.find((x) => x[0] === n)?.[1];
+  ok(ev.length === 2 && ev[0][0] === "peligro_aviso" && ev[1][0] === "peligro_rojo", `al calentarse lo que sostiene: ${ev.map((x) => `${x[0]} a ${f(x[1])} °C`).join(", ")}`);
+  ok(T("peligro_aviso") >= 44 && T("peligro_aviso") < 44.01 && T("peligro_rojo") >= 49 && T("peligro_rojo") < 49.01, "el aviso llega al cruzar 44 °C y el rojo al cruzar 49 °C (en el mismo paso, no después)");
+  const m = M.ver("mano");
+  ok(m.nivel === "rojo" && m.causa === "capsula" && m.sostiene === "capsula" && cerca(m.temperatura_C, M.ver("capsula").temperatura_C, 1e-9) && M.estado().mano_peligro === "rojo" && M.estado().mano_causa === "capsula", `M.ver("mano"): nivel ${m.nivel}, ${f(m.temperatura_C)} °C, causa «${m.causa}»`);
+  // se enfría: baja con histéresis (rojo → aviso bajo 47 °C; aviso → nada bajo 42 °C), un evento por cambio
+  ev.length = 0; M.fuente("capsula", { potencia_W: -5 });
+  hasta(M, () => M.ver("capsula").temperatura_C <= 40, 4000);
+  ok(ev.length === 2 && ev[0][0] === "peligro_aviso" && ev[0][1] < 47 && ev[0][1] > 46.99 && ev[1][0] === "peligro_pasa" && ev[1][1] < 42 && ev[1][1] > 41.99, `al enfriarse: ${ev.map((x) => `${x[0]} a ${f(x[1])} °C`).join(", ")} (con histéresis: no parpadea en el umbral)`);
+  const C = mundo(calib({ ambiente: { temperatura_C: 22 } }));
+  C.objeto("capsula", { material: "vidrio", masa_g: 85, area_aire_cm2: 60, temperatura_C: 180 }).objeto("pinza", { material: "madera", masa_g: 15, area_aire_cm2: 40 });
+  C.flama("mechero", { boca_m: [0.3, 0.14, 0] }).mover("capsula", [0, 0.05, 0]).mover("pinza", [0.2, 0.05, 0]);
+  C.mano([0.04, 0.05, 0]); C.darPasos(1);
+  ok(C.ver("mano").nivel === "rojo" && C.ver("mano").causa === "capsula" && C.ver("mano").sostiene === null, "la mano a 4 cm de una cápsula a 180 °C, sin tocarla: rojo");
+  C.mano([0.06, 0.05, 0]); C.darPasos(1);
+  ok(C.ver("mano").nivel === "ninguno" && C.ver("mano").causa === null, "a 6 cm (fuera del radio de 5 cm): sin peligro");
+  C.mano([0.2, 0.05, 0], { sostiene: "pinza" }); C.darPasos(1);
+  ok(C.ver("mano").nivel === "ninguno", "sostener la pinza fría lejos de la cápsula: sin peligro");
+  // la flama: la mano entra a la zona caliente
+  C.flama("mechero", { llave_grados: 90, collarin_grados: 45, encendida: true }); C.mano([0.3, 0.2, 0], { sostiene: null }); C.darPasos(1);
+  ok(C.ver("mano").nivel === "rojo" && C.ver("mano").causa === "mechero" && C.ver("mano").temperatura_C >= 1200, `la mano sobre la flama: rojo (${f(C.ver("mano").temperatura_C, 0)} °C, causa «mechero»)`);
+  C.flama("mechero", { encendida: false }); C.darPasos(1);
+  ok(C.ver("mano").nivel === "ninguno", "flama apagada: ya no hay peligro ahí");
+  // preguntar sin mover la mano: ¿qué tan caliente está ese lugar o ese objeto?
+  const q1 = C.peligroEn("capsula"), q2 = C.peligroEn([0.02, 0.05, 0]), q3 = C.peligroEn([0.2, 0.3, 0.2]), q4 = C.peligroEn([0.08, 0.05, 0], 0.1);
+  ok(q1.nivel === "rojo" && q1.causa === "capsula" && q2.nivel === "rojo" && q2.causa === "capsula" && q3.nivel === "ninguno" && q3.causa === "ambiente" && q4.nivel === "rojo", `M.peligroEn(id o punto): cápsula ${f(q1.temperatura_C, 0)} °C «${q1.nivel}»; lejos «${q3.nivel}»; con otro radio «${q4.nivel}»`);
+  ok(C.ver("mano").nivel === "ninguno" && C.bitacora().every((a) => a.acc !== "peligroEn"), "preguntar no mueve la mano ni entra a la bitácora");
+  const G = mundo(calib({ ambiente: { temperatura_C: 22 }, peligro: { aviso_C: 40, rojo_C: 60 } }));
+  G.objeto("x", { material: "vidrio", masa_g: 50, area_aire_cm2: 10, temperatura_C: 45 }); G.mano(null, { sostiene: "x" }); G.darPasos(1);
+  ok(G.ver("mano").nivel === "aviso" && G.umbralesPeligro().rojo_C === 60, "los umbrales salen de la calibración (no están escritos en el código)");
+  ok(peor(C) < 1e-9 && C.fallas === 0 && M.fallas === 0, "la mano no mueve energía: los libros siguen en cero");
+  // «No conectes piezas»: ninguna pieza ni otro archivo del kit carga el motor todavía
+  const { readdirSync, statSync } = await import("node:fs");
+  const INTER = join(OLLIN, "..", ".."), usan = [];
+  const ver = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) { if (!/[\\/](vendor|armado|sonidos)$/.test(p) && p !== OLLIN && p !== join(INTER, "ollin")) ver(p); } else if (/\.(js|mjs|html)$/.test(n) && /ollin\//.test(readFileSync(p, "utf8"))) usan.push(p.slice(INTER.length + 1)); } };
+  ver(INTER);
+  ok(usan.length === 0, `ninguna pieza está conectada a Ollin todavía (${usan.join(", ") || "ninguna"}): eso lo hace C`);
+}
+
 console.log("Datos que faltan: la mesa no se arma (nunca un valor inventado)");
 {
   ok(lanza(() => { const M = mundo(); M.objeto("c", { material: "porcelana", masa_g: 85, area_aire_cm2: 60 }); M.armar(); }, /falta un dato: porcelana\.calor_especifico/), "porcelana sin calor específico con fuente → no se arma");
@@ -344,7 +400,7 @@ console.log("Módulo de juguete (regla N5): entra sin tocar el núcleo");
 }
 
 console.log("Determinismo, guardar y cargar");
-let HUELLA = ""; const HUELLA_REF = "f6ed0c4e6f7330b7";
+let HUELLA = ""; const HUELLA_REF = "abf6b92eaafb2997";
 {
   const guion = guionDePrueba;
   const TOTAL = PASOS_PRACTICA, op = { depurar: false };
