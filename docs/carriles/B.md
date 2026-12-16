@@ -895,3 +895,21 @@ Todo sale de `historia/tenochtitlan/datos.json` (lo arma `fuentes/construir-dato
 - **Etapas:** `referencias/etapas/<n>-<etapa>/` (8 cuadros, misma cámara) y `pagina/img/etapa-1…8-960/1920.webp`. **La página todavía no los muestra**: falta decidir dónde van. Las etapas I a V son esquema; su alto ahora sube parejo hasta los 36 m de la VI.
 - **Tiempos:** armado 4 s; cada vista (4 imágenes) 2.5 s; el script completo de cero, con 24 vistas, planta y hoja de contacto: 66 s.
 - **Página:** imágenes regeneradas, puntos de la parada 3 recolocados, texto del recinto corregido (plataforma, no muro) y «118 m». Suite en verde a 360, 390, 412 y PC (149 comprobaciones); capturas nuevas. No medido en un celular real.
+
+## Historia · Encargo B · Cámara que vuela, encuadre del Zócalo y etapas (15 dic 2026, noche)
+
+Rama `historia/tenochtitlan`, un commit por parte, sin push ni PR. Detalle para quien siga: `historia/tenochtitlan/pagina/LEEME.md`.
+
+- **1 · Cámara que vuela (parada 1).** Lista de 8 lugares bajo la imagen (los mismos números que los puntos). Al tocar uno, la cámara viaja 3 s de la vista aérea a una vista cercana y aparece «Volver a la vista general» (también con Esc).
+  - **Decisión: el vuelo es un video corto de la maqueta, no 3D en vivo.** La maqueta tiene 1.65 millones de caras; en vivo no cabe en el presupuesto del cel (lección 4) y el video se ve igual en cualquier teléfono. Blender mueve la cámara (posición, mira y lente, con arranque y frenado suaves) y `pagina/fuentes/construir.mjs` arma 4 videos por lugar (ida y vuelta, 960 para cel y 1280 para PC; H.264 sin sonido).
+  - Pesan de 270 a 520 KB cada uno en cel y se piden al tocar: la primera carga sigue en 215 KB. En el repo son 32 videos, 15.5 MB (`.gitignore` de la carpeta deja pasar `pagina/vuelos/*.mp4`).
+  - Con «reducir movimiento», ahorro de datos o si el video no llega en 10 s, la vista cercana entra con disolvencia (imagen fija).
+  - Lugares nuevos en la lista: Casas Nuevas de Moctezuma y calzada de Iztapalapa (textos con fuente: INAH, Hernández Pons 2016, Barrera 2025, Carballal y Flores 1997, Gurría 1978).
+- **2 · Encuadre de la foto del Zócalo.** `fuentes/camara-zocalo.mjs` calca la cámara con 9 puntos de OpenStreetMap marcados a ojo en la foto: 155 m sobre el suelo, al suroeste, lente de 34 mm; **error medio 20 px (1.1 % del ancho)**. Es la vista `8-zocalo-foto` y la usa «Antes y ahora». Aproximada: no es una medición.
+- **3 · Etapas.** Parada nueva (la 4 de 6), «Así creció el Templo Mayor»: línea de tiempo con las 8 etapas, flechas y «Ver crecer». Usa las fechas, textos y fuentes del corte; en las 5 etapas sin medidas dice que el tamaño es un esquema.
+- **4 · Palacio recortado.** El lado poniente de la plataforma queda a 2 m de la orilla de la calzada de Iztapalapa (unos 12 m menos); los patios, en gris, son tres por fila. Duda 25 de la tabla de fuentes.
+- **5 · Detalle donde llega la cámara** (todo en gris salvo el agua): puentes de vigas (440 vigas en 12 puentes), 60 figuras más (gente y cargadores junto al primer puente de Tlacopan y en la calzada de Iztapalapa; canoas en la cortadura y en la orilla oriente), copa en dos tramos en los ahuejotes y agua azul en el caño lleno del acueducto. Duda 27.
+- **6 · Pruebas.** La suite abre cada lugar desde la lista o desde su punto, espera a que el vuelo termine, revisa el dato y regresa; también de un lugar a otro sin volver y con «reducir movimiento». En verde a 360, 390, 412 (toques) y PC. Tarda unos 7 min.
+- **Tiempos de render:** el script completo de cero, 281 s (antes 66 s): 85 s las 36 vistas y 192 s los 8 vuelos (90 cuadros cada uno, 24 s por vuelo). Sin vuelos: `--solo=` con las vistas que se quieran.
+- **No medido:** celular real (que el video arranque solo en iPhone y Android, y cuánto tarda con datos móviles). En la prueba el video corre en Chrome sin ventana.
+- **Pendiente:** canales hundidos y jacales (vienen de la fase 1c); el vuelo es de maqueta aunque después se pinten las vistas (haría falta video pintado); enlazar la página desde la Biblioteca cuando Gato la apruebe.
