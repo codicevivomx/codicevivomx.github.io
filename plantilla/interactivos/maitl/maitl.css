@@ -1,0 +1,15 @@
+/* Página de prueba de Maitl (kit/maitl.js). Lo común viene de kit/demo.css y kit/tema.css. */
+html, body, #app { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+.maitl .barra { right: 16px; }
+.maitl .barra h1 { font-size: 20px; margin: 0; }
+.maitl .vistas { top: calc(var(--arriba) + 76px); overflow-x: auto; }
+.maitl .tareas { position: absolute; left: 12px; right: 12px; top: calc(var(--arriba) + 126px); margin: 0; padding: 6px 12px; list-style: none;
+  background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; font-size: 13px; line-height: 1.3; color: var(--tinta-2); pointer-events: none; }
+.maitl .tareas li { padding-left: 22px; position: relative; margin: 2px 0; }
+.maitl .tareas li::before { content: ""; position: absolute; left: 0; top: 2px; width: 13px; height: 13px; border-radius: 4px; border: 1.5px solid var(--tinta-3); }
+.maitl .tareas li.medio::before { background: linear-gradient(90deg, #e0a23a 50%, transparent 50%); border-color: #e0a23a; }
+.maitl .tareas li.hecha { color: var(--tinta); font-weight: 600; }
+.maitl .tareas li.hecha::before { background: var(--anil); border-color: var(--anil); }
+.maitl .pista { bottom: calc(var(--abajo) + 84px); font-size: 15px; line-height: 1.35; color: var(--tinta); font-weight: 600;
+  background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; padding: 8px 12px; left: 12px; right: 12px; }
+.maitl .pista.aviso { background: var(--coral-suave); border-color: var(--coral); color: var(--coral-osc, var(--coral)); }
