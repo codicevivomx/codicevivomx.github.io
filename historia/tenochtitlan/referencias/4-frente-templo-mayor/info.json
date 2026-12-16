@@ -1,20 +1,20 @@
 {
  "vista": "Frente al Templo Mayor",
  "pos": [
-  -117.4,
-  11.5,
-  2.9
+  -164.2,
+  16.1,
+  33.3
  ],
  "mira": [
   0,
   0,
-  22.3
+  31.3
  ],
- "lente_mm": 24,
+ "lente_mm": 32,
  "profundidad": {
   "rango_m": [
-   6.31,
-   896.0
+   93.19,
+   10952.0
   ],
   "medida": "distancia sobre el eje de la cámara (Z de vista)",
   "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",

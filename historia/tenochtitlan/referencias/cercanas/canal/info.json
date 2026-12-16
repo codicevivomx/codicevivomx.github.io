@@ -1,0 +1,27 @@
+{
+ "vista": "Un canal de barrio con canoas",
+ "pos": [
+  -325.5,
+  -426.7,
+  2.5
+ ],
+ "mira": [
+  -265.7,
+  -432.2,
+  1.2
+ ],
+ "lente_mm": 24,
+ "profundidad": {
+  "rango_m": [
+   1.71,
+   273.25
+  ],
+  "medida": "distancia sobre el eje de la cámara (Z de vista)",
+  "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",
+  "codigo": "valor = 1 + (max - d) / (max - min) · 65534; 65535 = más cerca, 1 = más lejos, 0 = cielo"
+ },
+ "resolucion": [
+  1920,
+  1080
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "vista": "Mercado de Tlatelolco: un pasillo de puestos",
+ "pos": [
+  -918.7,
+  1830.9,
+  2.7
+ ],
+ "mira": [
+  -881.9,
+  1826.8,
+  2.3
+ ],
+ "lente_mm": 24,
+ "profundidad": {
+  "rango_m": [
+   3.42,
+   291.5
+  ],
+  "medida": "distancia sobre el eje de la cámara (Z de vista)",
+  "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",
+  "codigo": "valor = 1 + (max - d) / (max - min) · 65534; 65535 = más cerca, 1 = más lejos, 0 = cielo"
+ },
+ "resolucion": [
+  1920,
+  1080
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "vista": "Calzada de Tlacopan: el primer puente de vigas",
+ "pos": [
+  -1396.8,
+  500.8,
+  2.6
+ ],
+ "mira": [
+  -1342.8,
+  482,
+  2.2
+ ],
+ "lente_mm": 24,
+ "profundidad": {
+  "rango_m": [
+   3.69,
+   2804.0
+  ],
+  "medida": "distancia sobre el eje de la cámara (Z de vista)",
+  "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",
+  "codigo": "valor = 1 + (max - d) / (max - min) · 65534; 65535 = más cerca, 1 = más lejos, 0 = cielo"
+ },
+ "resolucion": [
+  1920,
+  1080
+ ]
+}

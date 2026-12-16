@@ -69,7 +69,8 @@ const FUENTES = {
   INAH_JP: { autor: "Raúl Barrera Rodríguez (PAU-INAH)", obra: "«Juego de pelota», INAH Lugares", anio: "sin fecha en la página", paginas: "-", url: "https://lugares.inah.gob.mx/es/node/5909", tipo: "INAH" },
   INAH_470: { autor: "INAH", obra: "Boletín 470 (2022): juego de pelota del recinto", anio: 2022, paginas: "-", url: "https://www.inah.gob.mx/boletines", tipo: "INAH" },
   HP2016: { autor: "Elsa Hernández Pons", obra: "«Si las paredes hablaran…», Boletín de Monumentos Históricos, 3a época, 37", anio: 2016, paginas: "152-161 (pie de la fig. 2)", url: "https://revistas.inah.gob.mx/index.php/boletinmonumentos", tipo: "INAH (revista)" },
-  LL2017: { autor: "Leonardo López Luján", obra: "Al pie del Templo Mayor de Tenochtitlan, t. I (capítulo del autor)", anio: 2017, paginas: "p. 43 aprox.", url: "https://www.mesoweb.com/es/articulos/sub/Al_pie_del_Templo_Mayor.pdf", tipo: "Proyecto Templo Mayor" },
+  MO_NUR: { autor: "María Pilar Moya Olmedo", obra: "«El testigo menos sobornable de la historia…» (los dibujos de México-Tenochtitlan en el siglo XVI), 15 Congreso Internacional de Expresión Gráfica Arquitectónica, Universidad de Las Palmas de Gran Canaria", anio: "sin fecha en el PDF", paginas: "p. 2 del PDF", url: "https://15ega.ulpgc.es/files/libro/seccion01/0166_MOYA%20OLMEDO.pdf", tipo: "estudio académico" },
+  LL2017: { autor: "Leonardo López Luján", obra: "Al pie del Templo Mayor de Tenochtitlan, t. I (capítulo del autor)", anio: 2017, paginas: "p. 43 y 57-66", url: "https://www.mesoweb.com/es/articulos/sub/Al_pie_del_Templo_Mayor.pdf", tipo: "Proyecto Templo Mayor" },
   OSM: { autor: "Colaboradores de OpenStreetMap (ODbL)", obra: "Calles, edificios y lugares de hoy, para ubicar lo que las fuentes describen con calles (fuentes/geo.mjs)", anio: "consulta 14 dic 2026", paginas: "-", url: "https://www.openstreetmap.org", tipo: "geometría de hoy (no es fuente histórica)" },
 };
 const f = (clave, dato) => ({ clave, dato });
@@ -151,7 +152,7 @@ const ROT_TM = -(95 + 36 / 60 - 90); // azimut del eje E-O de las etapas tardía
 // detalle de una pirámide doble a escala k (1 = etapa VII): escalinata con peldaños y alfardas, capillas con puerta, techo y almenas
 const detalleTM = (k) => ({
   escalinata: { ancho_total: r2(34 * k), salida: r2(9 * k), separacion: r2(2 * k), lado: "poniente", peralte: 0.4, alfarda_ancho: r2(2 * k), alfarda_sobre: r2(0.5 * k) },
-  capillas: { sur: "Huitzilopochtli", norte: "Tláloc", frente: r2(14 * k), fondo: r2(14 * k), atras: r2(2 * k), alto: r2(6 * k), muro: r2(1.2 * k), puerta_ancho: r2(4 * k), puerta_alto: r2(4 * k), cornisa: r2(0.5 * k), techo_alto: r2(7 * k), almenas: { alto: r2(1.2 * k), ancho: r2(1 * k), cada: r2(2 * k) } } });
+  capillas: { sur: "Huitzilopochtli", norte: "Tláloc", color: { sur: "rojo", norte: "blanco (estuco) con franjas verticales azules", franja_ancho: r2(1 * k), franja_cada: r2(2 * k) }, frente: r2(14 * k), fondo: r2(14 * k), atras: r2(2 * k), alto: r2(6 * k), muro: r2(1.2 * k), puerta_ancho: r2(4 * k), puerta_alto: r2(4 * k), cornisa: r2(0.5 * k), techo_alto: r2(7 * k), almenas: { alto: r2(1.2 * k), ancho: r2(1 * k), cada: r2(2 * k) } } });
 const sinDetalle = ["escalinata: ancho (34 m), salida (9 m), separación (2 m), peralte de los peldaños (0.4 m) y alfardas (2 m de ancho): en gris", "capillas: planta (14 × 14 m), muros (6 m), puerta, techo (7 m) y almenas (1.2 m): en gris"];
 const fTM = [f("LL2019", "p. 206: a la llegada de los europeos medía «exactamente 78 metros en su base de norte a sur y 83.6 metros de este a oeste», con unos 45 m de altura; plataforma cuadrangular, pirámide de cuatro cuerpos superpuestos y dos capillas: al sur Huitzilopochtli, al norte Tláloc; doble escalinata en la fachada poniente"), f("SP2000", "tabla 1 (p. S12) y p. S16: azimut este-oeste de las etapas tardías 95°36' ± 30'; norte-sur 6°40' ± 30'"), f("BR2018", "otra medida de la última ampliación: 84 m norte-sur, 77 m este-oeste, unos 45 m de alto (no se usa: ver dudas)")];
 el({ id: "templo_mayor", nombre: "Templo Mayor, etapa VII (1502-1520)", tipo: "templo", forma: "pirámide escalonada", etapa: "VII",
@@ -226,9 +227,31 @@ el({ id: "calmecac", nombre: "Calmécac (probable)", tipo: "plataforma", forma: 
   sin_fuente: true, medidas_sin_fuente: ["tamaño: se usó el área excavada (34 × 21 m), no es el edificio", "alto (1.2 m)", "aposentos: su tamaño (2.5 × 3 m) tiene fuente; cuántos eran, su alto (3 m) y que formen dos filas con un patio en medio, no", "almenas: su alto (más de 2 m) tiene fuente; cuántas y dónde, no", "escalinata al sur: ancho y salida"], nota: "Lugar con fuente; tamaño del edificio no: va en gris." });
 el({ id: "casa_aguilas", nombre: "Casa de las Águilas", tipo: "plataforma", forma: "planta en L",
   medidas: { largo_ex: 52, ancho_ny: 32, ala: 12, alto: 2, z: SOBRE_LAGO + 0.3, alas: "norte (a lo largo, E-O) y oriente (N-S)" },
-  posicion: [...rotP([0, 39 + 8 + 16], ROT_TM).map(r1), SOBRE_LAGO + 0.3], orientacion_grados: r1(ROT_TM * 10) / 10, certeza: "media",
+  posicion: [...rotP([0, 39 + 30 + 16], ROT_TM).map(r1), SOBRE_LAGO + 0.3], orientacion_grados: r1(ROT_TM * 10) / 10, certeza: "media",
   fuente: [f("CA2000", "p. 63: «tiene una planta en forma de L, y mide 52 m de este a oeste y unos 32 m de norte a sur. Cuenta con dos escalinatas de acceso en su extremo occidental, una orientada al sur y la otra al oeste»; «a unos cuantos metros al norte del Templo Mayor»; la última plataforma tiene «forma de letra L recostada»")],
-  medidas_sin_fuente: ["ancho de cada ala (12 m)", "alto (2 m)", "distancia al Templo Mayor (8 m) y lugar este-oeste (centrada con él)"] });
+  medidas_sin_fuente: ["ancho de cada ala (12 m)", "alto (2 m)", "distancia al Templo Mayor (30 m, para que quepa entre los dos la fila de los edificios A, B y C: LL1993 p. 79-81 dice que su eje largo corre paralelo a ellos) y lugar este-oeste (centrada con él)"] });
+
+// Templos menores junto al Templo Mayor. Con fuente: que existían y dónde estaban unos respecto de otros. Sin fuente
+// abierta: sus medidas y la distancia exacta. Van en gris.
+{
+  const z = SOBRE_LAGO + 0.3, ori = r1(ROT_TM * 10) / 10, enTM = (x, y) => [...rotP([x, y], ROT_TM).map(r1), z];
+  const fPatio = f("LL1993", "p. 79: «El Edificio A se encuentra en el patio norte, junto a los edificios B y C; con ellos forma un eje paralelo a la fachada norte del Templo Mayor. Los tres tienen una disposición longitudinal de oriente a poniente»");
+  const sinMedida = (lado) => ["planta (" + lado + ") y alto: sin medida en la fuente abierta", "distancia al Templo Mayor y orden de los tres en la fila (de oriente a poniente: A, B, C)"];
+  el({ id: "edificio_a", nombre: "Edificio A (basamento con dos escalinatas, patio norte)", tipo: "plataforma", forma: "caja", medidas: { largo_ex: 14, ancho_ny: 8, alto: 2, z }, posicion: enTM(18, 39 + 15), orientacion_grados: ori, certeza: "baja",
+    fuente: [fPatio, f("LL1993", "p. 79: «un basamento que arranca sobre un pequeño zócalo», con «dos escalinatas orientadas, respectivamente, al este y al oeste»")], sin_fuente: true, medidas_sin_fuente: sinMedida("14 × 8 m"), nota: "Existencia y lugar relativo con fuente; tamaño no: en gris." });
+  el({ id: "edificio_b", nombre: "Edificio B (altar tzompantli, patio norte)", tipo: "plataforma", forma: "caja", medidas: { largo_ex: 8, ancho_ny: 7, alto: 1.8, z }, posicion: enTM(-4, 39 + 15), orientacion_grados: ori, certeza: "baja",
+    fuente: [fPatio, f("LL1993", "p. 80: basamento con escalinata al poniente; sus lados norte, este y sur «fueron ornados con más de 240 clavos de tezontle estucado que representan cráneos humanos, razón por la cual también se denomina a este edificio \"altar tzompantli\"»")], sin_fuente: true, medidas_sin_fuente: sinMedida("8 × 7 m"), nota: "Existencia y lugar relativo con fuente; tamaño no: en gris. Los cráneos de piedra no se modelan." });
+  const fRojo = f("LL1993", "p. 80: «El Edificio C ocupa una posición simétrica al Edificio F, este último conocido también como \"Templo Rojo\". Ambas estructuras tienen dimensiones y formas casi idénticas»: basamento del adoratorio y un atrio, con escalinata al oriente; nota 64: en los dos «predomina el color rojo»");
+  for (const [id, nombre, y] of [["templo_rojo_norte", "Templo Rojo Norte (Edificio C)", 39 + 15], ["templo_rojo_sur", "Templo Rojo Sur (Edificio F)", -(39 + 15)]])
+    el({ id, nombre, tipo: "plataforma", forma: "caja", medidas: { largo_ex: 12, ancho_ny: 8, alto: 2.5, z }, posicion: enTM(-26, y), orientacion_grados: ori, certeza: "baja",
+      fuente: id.endsWith("norte") ? [fPatio, fRojo] : [fRojo], sin_fuente: true, medidas_sin_fuente: ["planta (12 × 8 m) y alto (2.5 m): sin medida en la fuente abierta", "distancia al Templo Mayor y lugar este-oeste" + (id.endsWith("sur") ? " (se puso simétrico al del norte, como dice la fuente)" : "")], nota: "Existencia, simetría y color rojo con fuente; tamaño no: en gris (por eso no va en rojo)." });
+  // Cuauhxicalco: plataforma circular al pie del templo, sobre el eje de la mitad sur
+  const R = 16.44 / 2, cx = -85, cy = -78 / 4;
+  el({ id: "cuauhxicalco", nombre: "Cuauhxicalco (plataforma circular al pie del Templo Mayor)", tipo: "plataforma", forma: "polígono",
+    medidas: { poligono: Array.from({ length: 32 }, (_, i) => rotP([cx + R * Math.cos(i * Math.PI / 16), cy + R * Math.sin(i * Math.PI / 16)], ROT_TM).map(r2)), z, alto: 2.37, diametro: 16.44 }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja",
+    fuente: [f("LL2017", "p. 60: plataforma «erigida a los pies del Templo Mayor» en 1440-1481; «el centro de tal plataforma está perfectamente alineada con el eje de la mitad sur de la pirámide doble»; «es de planta circular y mide 16.44 m de diámetro por al menos 2.37 m de altura»; con una escalinata en su flanco poniente; al construirse la Etapa V su parte de arriba fue demolida y quedó bajo el piso"), f("LL2017", "p. 62-66: los Primeros memoriales de Sahagún dibujan el Cuauhxicalco entre el Templo Mayor y el Tzompantli; Durán: «un mentidero alto que estaba en medio del patio»")],
+    sin_fuente: true, medidas_sin_fuente: ["medidas: son las de la plataforma excavada (1440-1481), que en 1519 ya estaba enterrada; de la que había en 1519 la fuente da el lugar (entre el templo y el tzompantli), no el tamaño", "distancia al Templo Mayor (centro a 85 m del centro del templo)", "la escalinata poniente no se modela"], nota: "Lugar con fuente (eje de la mitad sur, entre el templo y el tzompantli); tamaño de 1519 no: en gris." });
+}
 
 // Palacios
 const pn = geo.contornos.palacio_nacional, scjn = geo.contornos.suprema_corte;
@@ -355,8 +378,9 @@ const fCasas = [f("VG1990", "p. 48 (cita a Calnek 1974): áreas residenciales «
 // Jacales: lejos del centro, casas de una pieza con techo de paja a dos aguas en lugar de azotea (VG1990). De «desde» a
 // «todos_desde» metros del Templo Mayor crece la parte de solares con jacales (sorteo con semilla fija).
 const HUNDIDO = { z_agua: 0.03 };
+const PUERTA = { ancho: 0.9, alto: 1.7 };   // puerta de cada crujía hacia el patio (medidas sin fuente: gris oscuro)
 const JACALES = { centro: [0, 0], desde: 500, todos_desde: 1300, por_solar: [1, 2, 3], frente: 5, fondo: 3.5, muro: 2, cumbrera: 3.8, alero: 0.35 };
-const patronCasa = { lote: [17, 17], manzana: [4, 2], entre_manzanas_u: { calle: 3, canal: 1.1 }, entre_manzanas_v: { calle: 3, canal: 1.1 }, canal_hundido: HUNDIDO, contenido: "casa", casa: { crujia: 2.5, alto: 3, patio: true, retiro: 0.5, crujias: [2, 3, 4], barda: { alto: 1.8, ancho: 0.3 }, jacales: JACALES }, puentes: { grueso: 0.3 }, canoas_cada: 30, personas_cada: 10, orientacion_grados: ORI, z: SOBRE_LAGO, partes_sin_fuente: ["calles", "puentes", "canoas", "personas", "jacales"] };
+const patronCasa = { lote: [17, 17], manzana: [4, 2], entre_manzanas_u: { calle: 3, canal: 1.1 }, entre_manzanas_v: { calle: 3, canal: 1.1 }, canal_hundido: HUNDIDO, contenido: "casa", casa: { crujia: 2.5, alto: 3, patio: true, retiro: 0.5, puerta: PUERTA, crujias: [2, 3, 4], barda: { alto: 1.8, ancho: 0.3 }, jacales: JACALES }, puentes: { grueso: 0.3 }, canoas_cada: 30, personas_cada: 10, orientacion_grados: ORI, z: SOBRE_LAGO, partes_sin_fuente: ["calles", "puentes", "canoas", "personas", "jacales"] };
 const sinCasa = ["lado del solar (17 × 17 m = 289 m², dentro de los 100-500 m² de la fuente)", "manzanas de 4 × 2 solares", "ancho de la calle (3 m): la fuente dice mitad tierra y mitad agua, sin medida (calles en gris)", "crujía (2.5 m, de los cuartos de 1.8-2.5 m) y alto (3 m, un nivel)", "orientación de la retícula (la del Templo Mayor)", "jacales (en gris): la fuente pone techos planos en el centro y jacales con techo de paja lejos de él, sin decir a qué distancia ni cómo eran; aquí, de 500 a 1 300 m del Templo Mayor crece la parte de solares con jacales (1 a 3 por solar, de 5 × 3.5 m, muro de 2 m y techo a dos aguas hasta 3.8 m)", "hondo de los canales: la fuente da su ancho, no su hondo; el agua va al nivel del lago, 1 m abajo de la calle", "cada solar con 2, 3 o 4 crujías al azar y barda de 1.8 m (la fuente dice «walled compounds», sin medida)", "puentes de vigas donde la calle cruza el canal: del ancho de la calle (en gris)", "una canoa cada 30 tramos de canal y una persona cada 10 tramos de calle (en gris)"];
 const excluyeTeno = { poligonos: [recintoMas, nobles, palMoc, palAxa, banda_sur, banda_oriente, ate], lineas: calzadas };
 el({ id: "barrio_casas_tenochtitlan", nombre: "Barrios de casas, calles y canales (Tenochtitlan)", tipo: "casa", forma: "patrón urbano",
@@ -407,8 +431,8 @@ const ZR = SOBRE_LAGO + 0.3;
 const sinGente = ["estatura (1.6 m): la del encargo, sin fuente", "cuántas son y dónde están (azar con semilla fija)"];
 const fGanapan = f("HC1520", "p. 145: «Hay hombres como los que llaman en Castilla ganapanes, para traer cargas»");
 const fCanoa = f("GL1978", "p. 19 (Conquistador Anónimo): «barquillas y canoas, que son de un madero cóncavo, si bien hay algunas tan grandes que cómodamente caben dentro cinco personas»; p. 21: al oriente «la comunicación con Tetzcoco se hacía por medio de canoas»");
-const figuras = (id, nombre, clase, puntos, fuente, extra = {}) => el({ id, nombre, tipo: clase === "canoa" ? "canoa" : "persona", forma: "figuras", medidas: { clase, cuantas: puntos.length, puntos }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja", sin_fuente: true, fuente,
-  medidas_sin_fuente: clase === "canoa" ? ["tamaño de la canoa (5 × 0.7 m, con 2 personas)", "cuántas son y dónde están (azar con semilla fija)"] : sinGente, nota: "Para dar la escala: figuras simples en gris.", ...extra });
+const figuras = (id, nombre, clase, puntos, fuente, extra = {}) => el({ id, nombre, tipo: clase === "canoa" || clase === "remero" ? "canoa" : "persona", forma: "figuras", medidas: { clase, cuantas: puntos.length, puntos }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja", sin_fuente: true, fuente,
+  medidas_sin_fuente: clase === "canoa" || clase === "remero" ? ["tamaño de la canoa (5 × 0.7 m)", "cuántas son y dónde están", ...(clase === "remero" ? ["postura del remero (de pie en la popa) y su remo"] : [])] : [...sinGente, ...(clase === "persona" ? [] : ["postura (" + clase + ")"])], nota: "Para dar la escala: figuras simples en gris.", ...extra });
 // frente al Templo Mayor (vista 4): en la plaza, en la plataforma, en la escalinata y en la cima
 const TMm = E.find((e) => e.id === "templo_mayor").medidas;
 const tmL = (x, y, z, rb = 0) => { const q = rotP([x, y], ROT_TM); return [r2(q[0]), r2(q[1]), r2(z), r1(ROT_TM + rb)]; };
@@ -425,7 +449,7 @@ figuras("templo_mayor_gente", "Personas en la plataforma, la escalinata y la cim
     ...[[-20, -3], [3, 8], [3.5, 12.5], [4, -9], [2.5, -13]].map(([x, y]) => tmL(x, y, ZR + TMm.alto))],
   [f("HC1520", "p. 148: la torre mayor «tiene cincuenta escalones para subir al cuerpo de la torre»; las capillas son de «los ídolos»")], { etapa: "VII" });
 { // sueltas en el recinto
-  const obst = [[[0, 0], 78], [P("lugar_guatemala_16"), 26], [E.find((e) => e.id === "juego_pelota").posicion, 33], [P("lugar_guatemala_24"), 23], [E.find((e) => e.id === "calmecac").posicion, 23], [E.find((e) => e.id === "casa_aguilas").posicion, 33]];
+  const obst = [[[0, 0], 78], [P("lugar_guatemala_16"), 26], [E.find((e) => e.id === "juego_pelota").posicion, 33], [P("lugar_guatemala_24"), 23], [E.find((e) => e.id === "calmecac").posicion, 23], [E.find((e) => e.id === "casa_aguilas").posicion, 33], ...["edificio_a", "edificio_b", "templo_rojo_norte", "templo_rojo_sur"].map((id) => [E.find((e) => e.id === id).posicion, 11])];
   const b = caja(rec), dentroRec = crece(rec, -18), pts = [];
   for (let n = 0; pts.length < 220 && n < 20000; n++) { const p = [b[0][0] + az() * (b[2][0] - b[0][0]), b[0][1] + az() * (b[2][1] - b[0][1])]; const q = rotP(p, -ROT_TM); if (q[0] > -128 && q[0] < -55 && Math.abs(q[1]) < 48) continue;   // la plaza frente al templo: ahí van las figuras puestas a mano
     if (enPol(p, dentroRec) && obst.every(([c, r]) => dist(p, c) > r)) pts.push([r1(p[0]), r1(p[1]), ZR, Math.round(az() * 360)]); }
@@ -479,10 +503,10 @@ const camMercado = (() => {
 const cRec = [r1(rec.reduce((a, q) => a + q[0], 0) / 4), r1(rec.reduce((a, q) => a + q[1], 0) / 4)];
 const ALTO_DIAG = 400, AZ_DIAG = 45; // grados desde el este: la cámara está al suroeste
 const CAM = {
-  "1-aerea-oeste": { nombre: "Aérea desde el oeste", pos: [xAerea, yAerea, 250], mira: [-370, yAerea, 0], lente_mm: 16, nota: "a 250 m de altura y 1.5 km al poniente de la orilla de la isla (medido sobre y = 180), mirando al centro de las dos islas" },
+  "1-aerea-oeste": { nombre: "Aérea desde el oeste", pos: [xAerea, yAerea, 800], mira: [-370, yAerea, 0], lente_mm: 18, nota: "a 800 m de altura y 1.5 km al poniente de la orilla de la isla (medido sobre y = 180), mirando al centro de las dos islas. En la maqueta final subió de 250 a 800 m: desde tan bajo la isla se veía como una raya y su contorno no se leía (la versión pintada de prueba la sacó redonda)" },
   "2-calzada-iztapalapa": { nombre: "A pie sobre la calzada de Iztapalapa", pos: [xo[0], xo[1], SOBRE_LAGO + 1.6], mira: [xoMira[0], xoMira[1], SOBRE_LAGO + 1.6], lente_mm: 35, nota: "1.6 m sobre la calzada, a 800 m de la cortadura de Xoloc (entrada a la ciudad, Gurría 1978 p. 22) medidos sobre la calzada, mirando hacia ella (al norte)" },
   "3-entrada-recinto": { nombre: "Entrada al recinto sagrado por el poniente", pos: [puerta.poniente[0] - 25, puerta.poniente[1], altoTop + 1.6], mira: [puerta.poniente[0] + 300, puerta.poniente[1], altoTop + 1.6], lente_mm: 28, nota: "1.6 m, mirando al oriente" },
-  "4-frente-templo-mayor": { nombre: "Frente al Templo Mayor", pos: [-118 * Math.cos(ROT_TM * Math.PI / 180), -118 * Math.sin(ROT_TM * Math.PI / 180), altoTop + 1.6], mira: [0, 0, altoTop + 21], lente_mm: 24, nota: "1.6 m, a 118 m del centro sobre el eje del templo (gira 5.6°); la escalinata doble y las capillas completas. En la fase 1c se acercó de 150 a 118 m y la lente pasó de 35 a 24 mm: con sus postes, el tzompantli (a 131 m) tapaba el templo" },
+  "4-frente-templo-mayor": { nombre: "Frente al Templo Mayor", pos: [-165 * Math.cos(ROT_TM * Math.PI / 180), -165 * Math.sin(ROT_TM * Math.PI / 180), altoTop + 32], mira: [0, 0, altoTop + 30], lente_mm: 32, nota: "a 32 m de altura y 165 m del centro sobre el eje del templo (gira 5.6°): la escalinata doble y los dos adoratorios completos. En la maqueta final la cámara subió (antes iba a 1.6 m y 118 m): desde el suelo el borde de la cima tapaba los adoratorios. Ya no es una vista a pie" },
   "5-mercado-tlatelolco": { nombre: "Mercado de Tlatelolco", pos: [...camMercado.pos, SOBRE_LAGO + 0.2 + 1.6], mira: [...camMercado.mira, SOBRE_LAGO + 20], lente_mm: 28, nota: "1.6 m en la orilla poniente de la plaza (gris), en el pasillo de puestos más cercano al eje del templo, mirando al oriente" },
   "7-aerea-diagonal": { nombre: "Aérea en diagonal sobre el recinto", pos: [cRec[0] - ALTO_DIAG * Math.cos(AZ_DIAG * Math.PI / 180), cRec[1] - ALTO_DIAG * Math.sin(AZ_DIAG * Math.PI / 180), altoTop + ALTO_DIAG], mira: [...cRec, altoTop], lente_mm: 14, nota: "400 m sobre el recinto y 45° hacia abajo (400 m de distancia horizontal), desde el suroeste, centrada en el centro del recinto; lente de 14 mm para que entren el Templo Mayor, los palacios, la ciudad y el lago al fondo" },
   "6-chinampas-canoa": { nombre: "Chinampas desde una canoa", pos: [bot[0] - 185, bot[1], 1.0], mira: [bot[0] + 190, bot[1], 0.6], lente_mm: 35, nota: "1 m sobre el agua, en el canal principal E-O de la zona, mirando al oriente" },
@@ -525,7 +549,70 @@ const ORILLA_OTE = [1075, 60];                                              // e
   const donde = { nota: "Para dar la escala donde llega la cámara de los vuelos (datos.json → lugares): figuras simples en gris." };
   figuras("gente_lugares", "Caminantes junto al primer puente de la calzada de Tlacopan y en la calzada de Iztapalapa, junto al palacio", "persona", gente, [f("HC1520", "p. 143: la ciudad «tiene cuatro entradas, todas de calzada hecha á mano»")], donde);
   figuras("cargadores_lugares", "Cargadores (tamemes) en esos mismos tramos de las calzadas", "cargador", carg, [fGanapan], donde);
+  { // mercado de Tlatelolco (vista 5): gente y cargadores en el pasillo que mira la cámara
+    const a = camMercado.pos, b = camMercado.mira, L = dist(a, b), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], rb = Math.atan2(u[1], u[0]) * 180 / Math.PI, gm = [], cm = [];
+    for (let i = 0; i < 26; i++) { const t = 14 + i * 4.2 + az2() * 2.5, o = -0.45 + az2() * 0.9; (az2() < 0.4 ? cm : gm).push([r1(a[0] + u[0] * t - u[1] * o), r1(a[1] + u[1] * t + u[0] * o), r2(SOBRE_LAGO + 0.2), r1(rb + (az2() < 0.5 ? 180 : 0))]); }
+    const fMerc = f("HC1520", "p. 143-144: una plaza «toda cercada de portales alrededor, donde hay cotidianamente arriba de sesenta mil ánimas comprando y vendiendo»");
+    figuras("gente_mercado", "Gente en un pasillo del mercado de Tlatelolco", "persona", gm, [fMerc], { nota: "Para dar la escala en la vista 5: figuras simples en gris." });
+    figuras("cargadores_mercado", "Cargadores (tamemes) en ese pasillo del mercado", "cargador", cm, [fGanapan], { nota: "Para dar la escala en la vista 5: figuras simples en gris." });
+  }
+  // chinampas de la orilla oriente (parada «Chinampas» del viaje): canoas en el canal que mira la cámara y en el lago abierto
+  figuras("canoas_chinampas", "Canoas entre las chinampas de la orilla oriente y en el lago, frente a ellas", "canoa",
+    [[918, 218, 0, 45], [1118, 418, 0, 20], [1131, 436, 0, 200], [1104, 441, 0, 110], [1142, 409, 0, 310]], [fCanoa], { nota: "Para dar la escala donde llega la cámara de las chinampas: figuras simples en gris." });
   figuras("canoas_lugares", "Canoas junto al primer puente de la calzada de Tlacopan y en el lago, junto a la orilla oriente", "canoa", canoas, [fCanoa, f("HC1520", "p. 143: en las aberturas de las calzadas «atraviesa el agua de las unas á las otras»")], donde);
+}
+// ---------- Paradas cercanas (maqueta final): vistas a la altura de la gente para pintar, con figuras con postura ----------
+const cercanas = [];
+{
+  const z0 = SOBRE_LAGO, fig = { persona: [], cargador: [], comerciante: [], sentado: [], remero: [] };
+  const pon = (clase, p, z, rb) => fig[clase].push([r1(p[0]), r1(p[1]), r2(z), r1(rb)]);
+  const cam = (id, nombre, pos, mira, lente_mm, nota) => cercanas.push({ id, nombre, camara: { pos: pos.map(r1), mira: mira.map(r1), lente_mm, sensor_mm: 36, resolucion: [1920, 1080] }, nota });
+  const grados = (u) => Math.atan2(u[1], u[0]) * 180 / Math.PI;
+  { // 1 · mercado de Tlatelolco: comerciantes sentados ante su petate a los dos lados de un pasillo
+    const a = camMercado.pos, b = camMercado.mira, L = dist(a, b), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-u[1], u[0]], rb = grados(u), zM = z0 + 0.2;
+    const en = (t, o) => [a[0] + u[0] * t + n[0] * o, a[1] + u[1] * t + n[1] * o];
+    cam("mercado", "Mercado de Tlatelolco: un pasillo de puestos", [...en(3, 0.5), zM + 1.5], [...en(40, 0), zM + 1.1], 24, "a 1.5 m del suelo, en el pasillo de la vista 5");
+    for (let i = 0; i < 18; i++) { const lado = i % 2 ? 1 : -1; pon("comerciante", en(7 + i * 3.4, lado * 1.85), zM, rb + (lado > 0 ? -90 : 90)); }
+    for (const [t, o, g] of [[9, 0.2, 180], [12.5, -0.3, 0]]) pon("cargador", en(t, o), zM, rb + g);
+    pon("persona", en(10.5, 0.75), zM, rb - 90); pon("persona", en(15.5, -0.7), zM, rb + 90);
+  }
+  { // 2 · chinampas a ras de agua: desde el canal principal, con remeros
+    cam("chinampas-agua", "Chinampas a ras de agua, desde el canal", [bot[0] - 172, bot[1] + 0.3, 1.1], [bot[0] + 60, bot[1], 0.9], 28, "a 1.1 m sobre el agua, en el canal principal de la zona de chinampas (el de la vista 6), mirando al oriente");
+    for (const [dx, dy, g] of [[-161, -0.8, 0], [-118, 0.9, 180], [-66, -0.9, 0]]) pon("remero", [bot[0] + dx, bot[1] + dy], 0, g);
+  }
+  { // 3 · calzada de Tlacopan con su puente de vigas: cargadores cruzando y remeros por la cortadura
+    const rb = grados(dirTlac);
+    cam("puente", "Calzada de Tlacopan: el primer puente de vigas", [...enTlac(PUENTE1 + 17, 5), z0 + 1.6], [...enTlac(PUENTE1 - 40, 0), z0 + 1.2], 24, "a 1.6 m sobre la calzada, 17 m afuera del primer puente, mirando hacia la ciudad (del lado contrario a los caños del acueducto)");
+    for (const [d, o, g] of [[9, 2, 180], [1.5, 4, 180], [-2, -1, 0], [-9, 5, 180], [-13, 0, 0]]) pon("cargador", enTlac(PUENTE1 + d, o), z0 + (Math.abs(d) < CORT.largo / 2 + 0.5 ? 0.1 : 0), rb + g);
+    pon("persona", enTlac(PUENTE1 + 6, 7), z0, rb + 180); pon("sentado", enTlac(PUENTE1 + 10, 9.5), z0, rb + 90);
+    for (const [o, d, g] of [[16, 0.8, 90], [25, -1.2, -90]]) pon("remero", enTlac(PUENTE1 + d, o), 0, rb + g);
+  }
+  { // 4 y 6 · un canal de barrio con canoas y una casa con patio, en el barrio de casas de Tenochtitlan (retícula de maqueta.py)
+    const B = E.find((e) => e.id === "barrio_casas_tenochtitlan").medidas, [lu, lv] = B.lote, [nu, nv] = B.manzana;
+    const au = B.entre_manzanas_u.calle + B.entre_manzanas_u.canal, av = B.entre_manzanas_v.calle + B.entre_manzanas_v.canal, Pu = nu * lu + au, Pv = nv * lv + av;
+    const mundo = (u, v) => rotP([u, v], B.orientacion_grados), enUV = (p) => rotP(p, -B.orientacion_grados);
+    const q = enUV([-330, -430]), bu = Math.floor(q[0] / Pu), bv = Math.round(q[1] / Pv);
+    const vCanal = bv * Pv + B.entre_manzanas_v.canal / 2, vCalle = bv * Pv + B.entre_manzanas_v.canal + B.entre_manzanas_v.calle / 2, u0 = bu * Pu + au + 2;   // canal y calle E-O al sur de la manzana
+    cam("canal", "Un canal de barrio con canoas", [...mundo(u0, vCanal + 0.2), z0 + 1.5], [...mundo(u0 + 60, vCanal + 0.6), z0 + 0.2], 24, "sobre un canal este-oeste del barrio de casas, a 1.5 m sobre la calle (2.5 m sobre el agua), mirando al oriente; a unos 540 m del Templo Mayor");
+    for (const [du, g] of [[9, 0], [24, 180], [43, 0]]) pon("remero", mundo(u0 + du, vCanal), 0.03 - 0.02, B.orientacion_grados + g);
+    for (const [du, dv, g, c] of [[7, 0.4, 0, "cargador"], [13, -0.6, 180, "persona"], [21, 0.5, 0, "cargador"], [30, -0.3, 180, "cargador"], [16, 1.1, -90, "sentado"]]) pon(c, mundo(u0 + du, vCalle + dv), z0, B.orientacion_grados + g);
+    // la casa: el segundo solar de la manzana al norte de esa calle
+    const uL = bu * Pu + au + 1.5 * lu, vL = bv * Pv + av + 0.5 * lv;
+    cam("casa", "Una casa de adobe con patio", [...mundo(uL - 5, vL - 19), z0 + 8], [...mundo(uL, vL + 1), z0 + 1], 24, "desde 8 m de altura, sobre el canal, hacia el patio del segundo solar de la manzana; a unos 540 m del Templo Mayor");
+    pon("sentado", mundo(uL + 1.5, vL + 1), z0, B.orientacion_grados + 200); pon("sentado", mundo(uL + 0.2, vL + 2.2), z0, B.orientacion_grados - 60);
+    pon("persona", mundo(uL - 2, vL - 0.5), z0, B.orientacion_grados + 30); pon("cargador", mundo(uL - 0.5, vL - 3.2), z0, B.orientacion_grados + 90);
+  }
+  { // 5 · juego de pelota y tzompantli, desde la plaza
+    cam("juego-tzompantli", "El tzompantli y el juego de pelota, desde la plaza", [...rotP([-150, -78], ROT_TM), ZR + 1.6], [...rotP([-188, -6], ROT_TM), ZR + 3], 20, "a 1.6 m, en la plaza, al sur del tzompantli, mirando al noroeste: el juego de pelota a la izquierda, el templo de Ehécatl al fondo y el tzompantli a la derecha");
+    for (const [x, y, g, c] of [[-156, -66, 110, "persona"], [-157.5, -64.8, 120, "persona"], [-163, -58, 290, "cargador"], [-151, -56, 100, "cargador"], [-168, -66, 60, "sentado"], [-172, -50, 200, "persona"], [-149, -44, 110, "cargador"]]) pon(c, rotP([x, y], ROT_TM), ZR, ROT_TM + g);
+  }
+  const donde = { nota: "Para las paradas cercanas (datos.json → cercanas): figuras simples con postura, en gris, para que al pintar la escala ya esté puesta." };
+  const fMerc = f("HC1520", "p. 143-144: una plaza «toda cercada de portales alrededor, donde hay cotidianamente arriba de sesenta mil ánimas comprando y vendiendo»");
+  figuras("comerciantes_cercanas", "Comerciantes sentados ante su mercancía, en el mercado de Tlatelolco", "comerciante", fig.comerciante, [fMerc], donde);
+  figuras("cargadores_cercanas", "Cargadores (tamemes) en las paradas cercanas", "cargador", fig.cargador, [fGanapan], donde);
+  figuras("gente_cercanas", "Personas de pie en las paradas cercanas", "persona", fig.persona, [fMerc], donde);
+  figuras("sentados_cercanas", "Personas sentadas en las paradas cercanas", "sentado", fig.sentado, [fMerc], donde);
+  figuras("remeros_cercanas", "Canoas con remero en las paradas cercanas", "remero", fig.remero, [fCanoa, f("HC1520", "p. 143: el agua de las calles, «por la cual andan en sus canoas»")], donde);
 }
 const lugares = [
   { id: "templo", nombre: "Templo Mayor", camara: { ...etapasCam } },
@@ -556,7 +643,7 @@ const pasosViaje = [
   { id: "templo", imagen: "lugar-templo", camara: lugDe("templo"), etiquetas: [
     { id: "capilla_tlaloc", punto: tm(14, 12, 59) }, { id: "capilla_huitzilopochtli", punto: tm(14, -12, 59) }, { id: "escalinata", punto: tm(-34, -8, 22) }] },
   { id: "frente", imagen: "templo", camara: camDe("4-frente-templo-mayor"), etiquetas: [
-    { id: "escalinata", punto: tm(-36, 8, 16) }, { id: "cuerpos", punto: tm(-36, -30, 13) }, { id: "plataforma", punto: tm(-56, -20, ZR + 1.1) }] },
+    { id: "escalinata", punto: tm(-36, 8, 16) }, { id: "capilla_tlaloc", punto: tm(14, 12, 59) }, { id: "capilla_huitzilopochtli", punto: tm(14, -12, 59) }] },
   { id: "palacio", imagen: "lugar-palacio", camara: lugDe("palacio"), etiquetas: [
     { id: "palacio_moctezuma", punto: [...medio(palMoc), SOBRE_LAGO + 6.3] }, { id: "calzada_iztapalapa", punto: [...alLargo(iztapalapa, 110).map(r1), SOBRE_LAGO] }] },
   { id: "iztapalapa", imagen: "lugar-iztapalapa", camara: lugDe("iztapalapa"), etiquetas: [
@@ -589,7 +676,7 @@ const datos = {
   fuentes: FUENTES,
   elementos: E,
   figuras: FIG,
-  camaras, recorridos, lugares, vuelos, viaje, planta, corte, etapas,
+  camaras, recorridos, lugares, cercanas, vuelos, viaje, planta, corte, etapas,
   comprobaciones: {
     isla_area_km2: Math.round((area(teno) + area(tlat)) / 1e4) / 100, isla_perimetro_m: Math.round(perim(contornoIsla)),
     recinto_lados_m: lados,

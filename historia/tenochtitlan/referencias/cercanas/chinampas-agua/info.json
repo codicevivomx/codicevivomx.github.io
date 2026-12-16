@@ -1,0 +1,27 @@
+{
+ "vista": "Chinampas a ras de agua, desde el canal",
+ "pos": [
+  -100.6,
+  -1787.5,
+  1.1
+ ],
+ "mira": [
+  131.4,
+  -1787.8,
+  0.9
+ ],
+ "lente_mm": 28,
+ "profundidad": {
+  "rango_m": [
+   3.04,
+   4034.0
+  ],
+  "medida": "distancia sobre el eje de la cámara (Z de vista)",
+  "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",
+  "codigo": "valor = 1 + (max - d) / (max - min) · 65534; 65535 = más cerca, 1 = más lejos, 0 = cielo"
+ },
+ "resolucion": [
+  1920,
+  1080
+ ]
+}

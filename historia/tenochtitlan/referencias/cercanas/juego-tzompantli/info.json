@@ -1,0 +1,27 @@
+{
+ "vista": "El tzompantli y el juego de pelota, desde la plaza",
+ "pos": [
+  -156.9,
+  -63,
+  2.9
+ ],
+ "mira": [
+  -187.7,
+  12.4,
+  4.3
+ ],
+ "lente_mm": 20,
+ "profundidad": {
+  "rango_m": [
+   3.27,
+   1922.0
+  ],
+  "medida": "distancia sobre el eje de la cámara (Z de vista)",
+  "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",
+  "codigo": "valor = 1 + (max - d) / (max - min) · 65534; 65535 = más cerca, 1 = más lejos, 0 = cielo"
+ },
+ "resolucion": [
+  1920,
+  1080
+ ]
+}

@@ -35,6 +35,11 @@ PALETA = {
     "arbol":      (70, 110, 60),
     "puente":     (140, 105, 70),
     "cultivo":    (140, 170, 90),
+    # pintura de las capillas del Templo Mayor (color con fuente; la forma de las capillas sigue sin medida)
+    "pintura_roja": (170, 52, 40),
+    "pintura_azul": (58, 104, 168),
+    "estuco":       (240, 236, 226),
+    "hueco":        (96, 96, 96),     # puertas: gris oscuro (existen; su tamaño no tiene fuente)
 }
 GRIS = (150, 150, 150)
 CIELO = (222, 228, 232)
@@ -44,6 +49,8 @@ MASCARA = {
     "templo": (255, 0, 0), "plataforma": (255, 0, 255), "casa": (0, 255, 0), "canal": (0, 255, 255),
     "chinampa": (0, 128, 0), "acueducto": (128, 0, 255), "dique": (128, 64, 0), "calle": (255, 192, 128),
     "persona": (255, 255, 255), "canoa": (128, 0, 0), "arbol": (0, 255, 128), "puente": (128, 128, 128), "cultivo": (192, 255, 0),
+    "pintura_roja": (255, 0, 0), "pintura_azul": (255, 0, 0), "estuco": (255, 0, 0),   # en la máscara son «templo»
+    "hueco": (0, 255, 0),   # en la máscara, «casa»
 }
 GRIS_ETAPAS = [(110, 110, 110), (125, 125, 125), (140, 140, 140), (155, 155, 155), (170, 170, 170), (185, 185, 185), (200, 200, 200)]
 
@@ -389,12 +396,41 @@ def piramide(e, extra):
                 x = cx - (no - 1) * al["cada"] / 2 + i * al["cada"]
                 for yq in (ya, yb - g): caja_P(bm, P, x - g, x + g, yq, yq + g, zt2, zt2 + al["alto"])
         obs.append(objeto(e["id"] + "_capillas", bm, COL, "templo", True, ex("capillas")))
+        col_ = ca.get("color") if e["id"] == "templo_mayor" and w else None
+        if col_:   # color de las capillas (etapa VII): la del sur roja; la del norte, estuco blanco con franjas verticales azules.
+            # Láminas de 5 cm pegadas por fuera a muros y techo; cornisa y almenas se quedan en gris.
+            g = 0.05; co = ca["cornisa"]; pa, ph = ca["puerta_ancho"], ca["puerta_alto"]
+            for sy, tipo_, lado in ((-1, "pintura_roja", "sur"), (1, "estuco", "norte")):
+                cx, cy = tx / 2 - Fo / 2 - ca.get("atras", 2), sy * ty / 4
+                xa, xb, ya, yb = cx - Fo / 2, cx + Fo / 2, cy - F / 2, cy + F / 2
+                zt = cima + A + co; zt2 = zt + ca["techo_alto"]
+                caras = [(xb, xb + g, ya, yb, cima, cima + A), (xa, xb, ya - g, ya, cima, cima + A), (xa, xb, yb, yb + g, cima, cima + A),
+                         (xa - g, xa, ya, cy - pa / 2, cima, cima + A), (xa - g, xa, cy + pa / 2, yb, cima, cima + A), (xa - g, xa, cy - pa / 2, cy + pa / 2, cima + ph, cima + A),
+                         (xa - g, xb + g, ya - g, yb + g, zt + 0.02, zt2 - 0.02)]
+                bm = bmesh.new()
+                for c_ in caras: caja_P(bm, P, *c_)
+                obs.append(objeto(e["id"] + "_capilla_" + lado + "_color", bm, COL, tipo_, False, ex("color de la capilla " + lado)))
+                if lado == "norte":
+                    bm = bmesh.new(); fa, fc = col_["franja_ancho"], col_["franja_cada"]
+                    for z0_, z1_ in ((cima, cima + A), (zt + 0.02, zt2 - 0.02)):
+                        k_ = 0
+                        while ya + 0.5 + k_ * fc + fa <= yb - 0.3:   # caras poniente y oriente
+                            y0_ = ya + 0.5 + k_ * fc; k_ += 1
+                            if z0_ == cima and abs((y0_ + fa / 2) - cy) < pa / 2 + fa / 2: caja_P(bm, P, xa - 2 * g, xa - g, y0_, y0_ + fa, cima + ph, z1_)
+                            else: caja_P(bm, P, xa - 2 * g, xa - g, y0_, y0_ + fa, z0_, z1_)
+                            caja_P(bm, P, xb + g, xb + 2 * g, y0_, y0_ + fa, z0_, z1_)
+                        k_ = 0
+                        while xa + 0.5 + k_ * fc + fa <= xb - 0.3:   # costados norte y sur
+                            x0_ = xa + 0.5 + k_ * fc; k_ += 1
+                            caja_P(bm, P, x0_, x0_ + fa, ya - 2 * g, ya - g, z0_, z1_); caja_P(bm, P, x0_, x0_ + fa, yb + g, yb + 2 * g, z0_, z1_)
+                    obs.append(objeto(e["id"] + "_capilla_norte_franjas", bm, COL, "pintura_azul", False, ex("franjas azules de la capilla norte")))
     return obs
 
 # ---------------- Figuras para la escala humana (medidas en datos.json → figuras) ----------------
 def figuras(nombre, clase, pts, gris, extra):
-    """pts: [x, y, z, rumbo°]. persona: piernas, torso y cabeza; cargador: persona con su carga a la espalda;
-    canoa: casco con puntas y dos personas sentadas. Todo en cajas."""
+    """pts: [x, y, z, rumbo°]. persona: piernas, torso y cabeza; cargador: inclinado hacia adelante, con su carga a la
+    espalda; sentado: en el suelo; comerciante: sentado ante su petate con bultos; canoa: casco con puntas y dos personas
+    sentadas; remero: canoa con un remero de pie en la popa, con su remo, y un bulto adelante. Todo en cajas."""
     F = D["figuras"]; pts = np.asarray(pts, dtype=np.float64).reshape(-1, 4)
     X, Y, Z, R = pts.T
     cr, sr = np.cos(np.radians(R)), np.sin(np.radians(R))
@@ -408,12 +444,25 @@ def figuras(nombre, clase, pts, gris, extra):
     def persona(dx=0, dy=0, dz=0, k=1.0):
         return [(dx, dy, fo, a * 0.7, dz, dz + 0.5 * h * k), (dx, dy, fo, a, dz + 0.5 * h * k, dz + (h - cab - 0.04) * k), (dx, dy, cab, cab, dz + (h - cab) * k, dz + h * k)]
     if clase == "persona": return [cajas(nombre, "persona", persona())]
-    if clase == "cargador":
-        c = F["carga"]
-        return [cajas(nombre, "persona", persona() + [(-(fo + c["fondo"]) / 2, 0, c["fondo"], c["ancho"], c["a_la_altura"], c["a_la_altura"] + c["alto"])])]
+    if clase == "cargador":   # postura: el cuerpo se va hacia adelante por tramos (piernas, cintura, pecho, cabeza) y la carga queda sobre la espalda
+        c = F["carga"]; i = 0.13
+        cuerpo = [(0, 0, fo, a * 0.7, 0, 0.5 * h), (i, 0, fo, a, 0.5 * h, 0.66 * h), (2 * i, 0, fo, a, 0.66 * h, h - cab - 0.1), (3.2 * i, 0, cab, cab, h - cab - 0.14, h - 0.14)]
+        return [cajas(nombre, "persona", cuerpo + [(i - (fo + c["fondo"]) / 2, 0, c["fondo"], c["ancho"], c["a_la_altura"], c["a_la_altura"] + c["alto"])])]
+    def sentado(dx=0, dy=0, dz=0):   # sentado en el suelo: piernas dobladas al frente, torso y cabeza
+        return [(dx + 0.2, dy, 0.5, a, dz, dz + 0.2), (dx, dy, fo, a, dz, dz + 0.74), (dx + 0.02, dy, cab, cab, dz + 0.78, dz + 0.78 + cab)]
+    if clase == "sentado": return [cajas(nombre, "persona", sentado())]
+    if clase == "comerciante":   # sentado ante su petate, con tres bultos de mercancía
+        puesto = [(0.95, 0, 0.9, 1.0, 0, 0.03), (0.72, -0.27, 0.28, 0.28, 0.03, 0.26), (1.0, 0.22, 0.34, 0.34, 0.03, 0.2), (1.22, -0.15, 0.24, 0.24, 0.03, 0.34)]
+        return [cajas(nombre, "persona", sentado()), cajas(nombre + "_puesto", "casa", puesto)]
     c = F["canoa"]; L, w, hc, pu = c["largo"], c["ancho"], c["alto"], c["punta"]
     casco = [(0, 0, L - 2 * pu, w, -0.12, hc - 0.12), (L / 2 - pu / 2, 0, pu, w * 0.5, -0.05, hc - 0.05), (-L / 2 + pu / 2, 0, pu, w * 0.5, -0.05, hc - 0.05)]
     gente = []
+    if clase == "remero":   # de pie en la popa, un poco inclinado, con el remo a un lado; adelante, un bulto
+        xr = -L / 2 + pu + 0.45
+        gente = [(xr, 0, fo, a * 0.7, 0.02, 0.02 + 0.5 * h), (xr + 0.1, 0, fo, a, 0.02 + 0.5 * h, 0.02 + h - cab - 0.06), (xr + 0.2, 0, cab, cab, 0.02 + h - cab - 0.04, 0.02 + h - 0.04)]
+        remo = [(xr + 0.3, -(w / 2 + 0.12), 0.06, 0.06, -0.35, 1.45), (xr + 0.3, -(w / 2 + 0.12), 0.08, 0.2, -0.6, -0.35)]
+        bulto = [(L / 4, 0, 0.7, w * 0.7, 0.02, 0.42)]
+        return [cajas(nombre, "canoa", casco + remo + bulto), cajas(nombre + "_gente", "persona", gente)]
     for i in range(c["personas"]): gente += persona(-L / 4 + i * L / 2 / max(1, c["personas"] - 1), 0, 0.05, 0.6)
     return [cajas(nombre, "canoa", casco), cajas(nombre + "_gente", "persona", gente)]
 
@@ -635,6 +684,16 @@ def patron_urbano(e, extra):
                 orden = np.argsort(np.argsort(rng.random((len(u), 4)), axis=1), axis=1)   # lugar de cada crujía en el sorteo
                 deja = (orden < cuantas[:, None]).T.ravel()                                  # mismo orden que cu: norte, sur, oriente, poniente
                 cu, cv, lx, ly = cu[deja], cv[deja], lx[deja], ly[deja]
+            pt = k.get("puerta")
+            if pt:   # una puerta por crujía, en la cara que da al patio (gris oscuro: su tamaño no tiene fuente)
+                esEO = lx < ly
+                # la cara al patio: en norte/sur, hacia el centro del solar en v; en oriente/poniente, en u
+                cen_u = np.concatenate([u, u, u, u]); cen_v = np.concatenate([v, v, v, v])
+                if k.get("crujias"): cen_u, cen_v = cen_u[deja], cen_v[deja]
+                su_ = np.sign(cen_u - cu); sv_ = np.sign(cen_v - cv)
+                pu_ = np.where(esEO, cu + su_ * (cr / 2 + 0.03), cu); pv_ = np.where(esEO, cv, cv + sv_ * (cr / 2 + 0.03))
+                x, y = a_mundo(pu_, pv_)
+                obs.append(mallas_cajas(e["id"] + "_puertas", COL, "hueco", False, x, y, np.where(esEO, 0.08, pt["ancho"]), np.where(esEO, pt["ancho"], 0.08), z, z + pt["alto"], rot, {**extra, "parte": "puertas"}))
             bd = k.get("barda")
             if bd:   # barda del solar
                 u, v, u_, v_ = todos_u, todos_v, u, v
@@ -1160,6 +1219,11 @@ vu_ = D.get("vuelos", {})
 for l in D.get("lugares", []):
     if quiere("lugares") or quiere("lugar-" + l["id"]):
         render_vista(LUG[l["id"]], "%s/%s" % (vu_["carpeta"], l["id"]), {"vista": l["nombre"], "pos": l["camara"]["pos"], "mira": l["camara"]["mira"], "lente_mm": l["camara"]["lente_mm"]})
+# Paradas cercanas (datos.json → cercanas): vistas a la altura de la gente, con figuras con postura, para pintar.
+#   --solo=cercanas   todas      --solo=cercana-<id>   una
+for c in D.get("cercanas", []):
+    if quiere("cercanas") or quiere("cercana-" + c["id"]):
+        render_vista(poner_camara({"id": "cercana-" + c["id"], **c["camara"]}), "cercanas/" + c["id"], {"vista": c["nombre"], "pos": c["camara"]["pos"], "mira": c["camara"]["mira"], "lente_mm": c["camara"]["lente_mm"]})
 for p in PASOS:   # el vuelo que llega a cada parada del viaje (la primera no tiene)
     if p.get("vuelo") and (quiere("vuelos") or quiere("vuelo-" + p["id"])):
         t_ = time.time(); n_ = p["vuelo"]["cuadros"]
