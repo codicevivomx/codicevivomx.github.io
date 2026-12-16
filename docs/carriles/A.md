@@ -894,6 +894,11 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
   piezas. Detalle: `docs/arquitectura.md`, «Calidad del kit».
 - **A C · tipos y linter:** sus piezas no entran todavía (solo el kit). Si quieren sumarlas, es agregar la carpeta a
   `tsconfig.json` (`include`) y a `eslint.config.js` (`files`).
+- **Parte 1 · referencias de calor (hecha el 16 dic, cuando Gato dio el fichero):** copia en `docs/referencias/calor.md`
+  y cada valor como fila de `probar-referencias-calor.mjs` (node; va con las suites de Ollin): 25 ok, 0 MAL, 19 PEND
+  (valores que todavía no viven en el código; cada uno dice dónde entra). Hallazgos al final del propio fichero: el
+  «5.4×» es de 0 a 100 °C (de 20 a 92 da 7.5) y el vidrio del tubo sube a ≈ 430 °C con agua por el `h_pelicula` de
+  prueba (medición T1).
 - **Suites tras la parte 5 (18 afectadas, con turno):** 13 pasaron a la primera. Clasifica (53), separación (19) y
   `probar-camara` (1) fallaron en la corrida larga y **pasaron completas al repetirlas solas** (87 de 87, 51 de 51,
   TODO BIEN), igual que con el código anterior: fue la carga de la máquina (esa noche corrían Blender y otros carriles),

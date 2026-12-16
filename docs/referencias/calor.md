@@ -1,0 +1,153 @@
+# Fichero de referencias · calor y mechero (15 dic 2026)
+
+Para calibrar **Ollin** (calor) y **Tlahcuilo** (cómo se ve lo caliente). Cada valor tiene su fuente, un margen y la prueba automática que lo verifica. Regla: ningún número de física entra al código sin una fila aquí, o marcado «ilustrativo» con la razón.
+
+Estado: ✓ el código actual coincide · ⚠ hay que corregir · ? falta un dato
+
+## 1. Flama del mechero (gas LP: propano/butano)
+
+| Dato | Valor de referencia | Margen | Código hoy | Prueba |
+|---|---|---|---|---|
+| Dentro del cono interior (gas sin quemar) | 300–350 °C | ±50 | 300–360 ✓ | sonda en el cono → 250–400 °C |
+| Punto más caliente: justo arriba de la punta del cono azul | 1200–1500 °C (las fuentes difieren) | — | 1300 ✓ | sonda ahí → 1200–1500 °C y es el máximo de toda la flama |
+| Tope teórico de la flama de propano o butano con aire | ≈ 1970 °C (adiabática, nunca se alcanza) | — | — | ninguna zona > 1970 |
+| Flama amarilla (collarín cerrado) | más fría que la azul, pero pico ≈ 2000 K ≈ 1700 °C; el amarillo es hollín incandescente | — | 520 ⚠ | flama amarilla: más fría que la azul pero > 1000 °C en su zona caliente; tizna |
+| Por qué es amarilla | partículas de hollín incandescentes; produce CO; al abrir el aire, menos hollín → azul | — | ✓ (tizna) | cerrar collarín → hollín > 0; abrir → 0 |
+| Potencia de un mechero de LP escolar | 1342–7300 BTU/h ≈ 0.4–2.1 kW | — | ? | calentar 8 mL de agua de 20 °C a hervir: tiempo coherente con ~0.5 kW y pérdidas |
+| Temperatura de ignición del gas | propano 493–604 °C, butano 482–538 °C | — | — | el cerillo (> 600 °C) prende el gas; un alambre a 400 °C no |
+| Distancia segura | objetos inflamables a más de 30 cm | — | — | Tlamatini avisa si un papel está a < 30 cm |
+
+## 2. Metal al rojo (alambre, puntas de las pinzas)
+
+**Escala de color** (Chapman / Stirling, acero; sirve para cualquier metal porque es radiación de cuerpo negro):
+
+| °C | Color |
+|---|---|
+| < 525 | no brilla (punto de Draper: todo sólido empieza a verse rojo a ≈ 525 °C) |
+| 525 | rojo apenas visible |
+| 700 | rojo opaco |
+| 800 | rojo cereza opaco |
+| 900 | rojo cereza pleno |
+| 1000 | rojo cereza claro |
+| 1100 | naranja intenso |
+| 1200 | naranja claro |
+| 1300+ | blanco |
+
+- Código hoy: `brilloCalor` usa esta escala ✓. La bandera `alambre_rojo` salta a 900 °C: está bien como «rojo vivo», pero el brillo debe empezar a 525.
+- Prueba de Tlahcuilo: a 500 °C brillo = 0; a 550 °C brillo > 0; a 900 °C cereza; a 1200 °C naranja (foto de referencia por cada fila).
+
+**Alambre de nicrom (Ni 80 / Cr 20)**:
+- densidad ≈ 8.3–8.4 g/cm³;
+- calor específico 0.44–0.46 J/(g·°C) a 20 °C, sube a ≈ 0.63 a 800 °C;
+- emisividad oxidado ≈ 0.88 (lo que hace que se enfríe rápido por radiación);
+- temperatura máxima de uso ≈ 1200 °C; funde ≈ 1380–1400 °C.
+- Prueba de Ollin: un alambre delgado llega al rojo en segundos y se enfría en segundos fuera de la flama (enfriamiento dominado por radiación arriba de ~500 °C). El código usa constantes de 1.1 s (calentar) y 2.2 s (enfriar): ilustrativo, verificar contra el cálculo con estos datos.
+
+## 3. Vidrio del tubo de ensayo (borosilicato 3.3, ISO 3585)
+
+| Dato | Valor | Para qué |
+|---|---|---|
+| Choque térmico máximo | 160 °C de diferencia (muestra de 3.2 mm) | agua fría sobre tubo caliente → se estrella si la diferencia pasa de ~160 °C |
+| Uso repetido en flama | hasta ≈ 230 °C (Corning) | rango normal de la práctica |
+| Uso corto máximo | ≈ 500 °C | arriba de esto, el tubo vacío en la flama es un error |
+| Punto de transformación | ≈ 525 °C | empieza a deformarse con el tiempo |
+| Punto de reblandecimiento | ≈ 820–825 °C | se dobla (esto sí deforma el tubo: solo con un error grave) |
+| Densidad | 2.23 g/cm³ | masa del tubo |
+
+- Prueba: calentar el tubo con agua nunca lo deforma (el agua lo mantiene a ≈ 92 °C); tubo vacío en la flama > X s → aviso de error; tubo a 300 °C + agua fría → se estrella.
+
+## 4. Cápsula de porcelana
+
+- Aguanta hasta ≈ 1150 °C (porcelana vidriada de laboratorio): en la flama azul nunca se rompe por temperatura.
+- El fabricante recomienda calentar y enfriar sin cambios bruscos: ponerla caliente sobre algo frío o mojado es un error que vale enseñar.
+- Hollín: en la flama amarilla se ennegrece. El código usa 6 s (`T_HOLLIN`, ilustrativo; la fuente previa dice ≈ 1 min). ? Buscar un video de referencia para fijar el tiempo real.
+
+## 5. Agua
+
+| Dato | Valor |
+|---|---|
+| Calor específico | 4.18 J/(g·°C) |
+| Calor para evaporarla | 2257 J/g |
+| Punto de ebullición vs altitud | 1524 m → 94.7 °C · 1905 m → 93.4 · 2210 m → 92.4 · 2286 m → 92.1 · 2438 m → 91.6 |
+
+- Ciudad de México está a 2240 m → ≈ 92.3 °C. La escuela del piloto está en Tizapán San Ángel, Álvaro Obregón (CDMX). La alcaldía va de 2200 a 3700 m; Tizapán está en la parte baja, ≈ 2300 m (estimado, confirmar en un mapa de elevación) → **≈ 92 °C**. El termómetro usa 93 °C ⚠.
+- **Decisión (Gato, 15 dic): la altitud se calibra según el lugar**, no se fija en el código. Ollin tiene un parámetro de ambiente (altitud, temperatura ambiente) y calcula la ebullición con la presión del aire. Valor por defecto: la escuela del piloto (≈ 2300 m).
+  - Selector «¿Dónde estás?»: lista de ciudades y alcaldías con su altitud (tabla dentro de la página, funciona sin internet) o escribir la altitud.
+  - «Usar mi ubicación» opcional: se calcula en el aparato; nunca se guarda ni se envía (alumnos menores de edad).
+  - Bonus para enseñar (presión atmosférica, programa de la SEP): mover la altitud y ver cómo cambia el punto de ebullición (Veracruz ≈ 100 °C, CDMX ≈ 92 °C).
+- Prueba de Ollin: 8 mL de agua no pasan del punto de ebullición mientras quede agua; la energía para evaporarla toda es ≈ 5.4× la de calentarla de 20 a 92 °C.
+
+## 6. Piel y mano (aviso de peligro, Tlamatini)
+
+| Temperatura de contacto | Qué pasa |
+|---|---|
+| < 43 °C | sin daño |
+| 43–49 °C | dolor; daño solo con mucho tiempo (44 °C sostenidos 6 h) |
+| 47.5–48.5 °C | ardor (primera sensación de dolor por calor prolongado) |
+| > 49 °C | límite de daño en el tejido (NASA) |
+| ≥ 52 °C | quemadura en menos de 1 min |
+| arriba de 44 °C | cada grado de más reduce ~a la mitad el tiempo hasta el daño (hasta ~51 °C) |
+
+- Decisión (16 dic): **aviso a 44 °C** y **peligro (mano roja / quemadura al tocar) a 49 °C**, para mano y para tocar objetos. Hoy vive en `mechero/quemador.js` (`CALOR = { quema: 49, aviso: 44 }`); pasará a Ollin. Los metales queman más rápido que el vidrio o la porcelana a la misma temperatura (conducen más).
+- Prueba: mano a menos de X cm de un objeto > 49 °C → rojo siempre, en todas las piezas (una sola regla en Tlamatini, leyendo la temperatura de Ollin).
+
+## Pendientes (?)
+1. Altitud exacta de la escuela (Tizapán, ≈ 2300 m estimado): confirmar en un mapa de elevación.
+2. Tiempo real de ennegrecimiento de la cápsula en flama amarilla (video).
+3. Tiempo real de un mechero escolar para hervir ~8 mL en tubo de ensayo (video).
+4. Distancia de la mano a la flama que ya es peligrosa (radiación), para el aviso sin contacto.
+
+## Fuentes
+- Flinn Scientific, demostración de temperaturas del mechero: https://www.flinnsci.com/api/library/Download/8da5921ef5fd46c890be345ff2c06292
+- Flinn Scientific, uso del mechero: https://www.flinnsci.com/globalassets/flinn-scientific/all-free-pdfs/dc10512.pdf
+- Flinn, mecheros (máx. 1560 °C): https://www.flinnsci.com/bunsen-burners/
+- ASU, seguridad del mechero (1200 °C, 30 cm): https://www.asu.edu/ehs/documents/bunsen-burner-safety-tips.pdf
+- Wikipedia, Flame (flama amarilla ≈ 2000 K, hollín): https://en.wikipedia.org/wiki/Flame
+- Wikipedia, Gas burner (temperaturas e ignición de gases): https://en.wikipedia.org/wiki/Gas_burner
+- McMaster-Carr, mechero de propano 7300 BTU/h: https://www.mcmaster.com/product/1558N2/
+- Wikipedia, Red heat (escala Chapman/Stirling): https://en.wikipedia.org/wiki/Red_heat
+- Wikipedia, Draper point: https://en.wikipedia.org/wiki/Draper_point
+- Ficha Nichrome 80: https://www.mikrocontroller.net/attachment/659182/Nichrome_80.pdf
+- Kanthal Nikrothal (calor específico vs temperatura, emisividad): https://kanthal.com/en/products/material-datasheets/wire/resistance-heating-wire-and-resistance-wire/nikrothal-70
+- SCHOTT BORO-8330 (borosilicato 3.3): https://media.schott.com/api/public/content/5d5a211762454c27b390611d94c4a70a
+- Corning PYREX (choque térmico 160 °C, 230 °C): https://www.corning.com/pyrex
+- Eisco, tubos de ensayo borosilicato: https://www.avantorsciences.com/us/en/product/33234151/eisco-light-wall-glass-test-tubes
+- Fisherbrand, crisoles de porcelana (1150 °C): https://www.fishersci.com/shop/products/fisherbrand-high-form-porcelain-crucibles-8/p-4018215
+- Engineering ToolBox, ebullición vs altitud: https://www.engineeringtoolbox.com/boiling-points-water-altitude-d_1344.html
+- IEEE (ASTM C1055), superficies calientes y quemaduras: https://ewh.ieee.org/r4/chicago/pstc/content/Accessible-hot-surfaces-and-burn-hazards.pdf
+- NASA, temperatura al tacto: https://nasa.gov/wp-content/uploads/2023/03/touch-temperature-technical-brief-ochmo.pdf
+
+---
+
+## Notas del carril A al volverlo pruebas (16 dic 2026)
+
+Lo de arriba es la copia tal cual del fichero. Cada valor es una fila de
+`plantilla/modelos/kit-instrumentos/fuentes/probar-referencias-calor.mjs` (node, sin navegador:
+`node plantilla/modelos/kit-instrumentos/fuentes/probar-referencias-calor.mjs`). Cada fila sale **ok**, **MAL** o
+**PEND** (el valor todavía no vive en Ollin ni en el kit: no hay qué medir). Hoy: **25 ok · 0 MAL · 19 PEND**.
+
+**Probado (ok):** flama azul 1200–1500 °C y ninguna zona sobre 1970 °C (datos); la amarilla calienta menos que la azul;
+potencia útil dentro de 0.4–2.1 kW; calor específico y de vaporización del agua (±1 %); los cinco puntos de ebullición
+contra altitud, Ciudad de México, el nivel del mar y la escuela del piloto (±0.5 °C); 8 mL de agua no pasan de la
+ebullición mientras queda agua; evaporar 8 g pide al menos su calor latente; el tubo con agua no llega a deformarse;
+umbrales de la mano 44 y 49 °C exactos, y el aviso y el rojo llegan al cruzarlos.
+
+**Márgenes que puso A porque el fichero no los trae:** ebullición ±0.5 °C (lo que se lee en un termómetro escolar; el
+cálculo de Ollin queda unos 0.3 °C arriba de la tabla de Engineering ToolBox en todos los puntos); agua ±1 %.
+
+**Hallazgos para corregir en el fichero o decidir:**
+
+1. **«≈ 5.4×» (§5) no corresponde al tramo que dice.** Evaporar entre calentar da 5.4 de 0 a 100 °C
+   (2257 / (4.18 × 100)); de 20 a 92 °C da **7.5** (2257 / (4.18 × 72)). La prueba verifica las dos cuentas.
+2. **El vidrio del tubo sube a ≈ 430 °C con agua adentro** en Ollin con la calibración de prueba (250 W sobre 12 cm²
+   mojados con `h_pelicula_W_m2K` = 500). No llega a deformarse (525 °C), pero pasa del «uso repetido» de 230 °C y no es
+   creíble: el fichero dice que el agua lo mantiene a ≈ 92 °C. Es de la calibración, no del modelo: se fija con la
+   medición T1 (`docs/motor.md` §10). Queda como PEND visible en la prueba.
+3. **Valores «Código hoy» del mechero (`brilloCalor`, `T_HOLLIN`, 520 °C de la flama amarilla, 93 °C del termómetro,
+   `CALOR` de `quemador.js`)** viven en piezas de C: A no los probó ni los tocó. Entran aquí cuando esas piezas migren a
+   Ollin.
+
+**Pendientes (PEND) y dónde entran:** cono interior, flama amarilla, hollín, ignición y 30 cm (mechero migrado y
+Tlamatini); escala de color (Tlahcuilo); nicrom (falta su calor específico en `datos/termico.json`: hay que abrir la
+ficha de Kanthal, lección 10); choque térmico, reblandecimiento y porcelana (el daño no se simula en la fase 1); los
+cuatro «?» del fichero.
