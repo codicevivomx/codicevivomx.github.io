@@ -1813,7 +1813,63 @@ así cada Guíame pide solo lo nuevo. Datos con fuente al final de esta sección
 - Falta: «tocarlo antes quema» de las puntas (la cápsula, el alambre y el tubo ya lo tienen), temblor sobre el cañón del
   mechero, sonidos nuevos (siguen los de antes) y fotos o videos de referencia libres.
 
+## Encargo (18 dic) · mechero: errores de la prueba de Gato
+
+**Gestos reales, antes de programar (lección 14):**
+- **Pinzas de crisol.** Se toman como tijeras: el pulgar entra en un aro y el dedo medio (con el anular junto) en el otro;
+  el índice va estirado sobre el brazo, cerca del perno, y guía la punta. La palma queda hacia abajo y los dedos apuntan a
+  las puntas. Se abren y cierran separando pulgar y medio. Se mira la punta, no la mano. Mal hecho (tomarlas por los
+  brazos, cerca del perno): no cierran con fuerza y la cápsula se resbala.
+- **Pinza de madera del tubo.** El tubo va en la quijada, cerca de la boca (el cuello). La mano toma el extremo del mango
+  con el puño cerrado, el pulgar hacia el tubo y el dorso arriba; la muñeca gira para inclinar el tubo. Mal hecho (apretar
+  junto al resorte): la quijada se abre y el tubo se cae.
+- **Cerillo.** Va atravesado entre las yemas del pulgar, el índice y el medio, tomado por la cola; la cabeza queda libre y
+  lejos de los dedos. La muñeca queda del lado de afuera de la flama. Mal hecho (tomarlo cerca de la cabeza): quema.
+- **Mano junto a la flama.** El aire sube a cientos de grados encima de la boca; a un lado de la boca no quema (por ahí
+  se acerca el cerillo). La mano real se retira sola al sentir el calor: en la pieza se pone roja mientras esté ahí.
+
+**Qué quedó y causas encontradas:**
+1. **«Cannot read properties of undefined (reading 'userData')».** Causa: `elegir("combustion")` pide la cápsula y las
+   pinzas a la vez; en cuanto llegaba la cápsula ya estaba en `raices` y el ciclo (`paso`, `colocar`) usaba
+   `raices.pinzas.userData` sin tener las pinzas. En el cel casi siempre llegaban juntas; en la PC de Gato, no.
+   Reproducido retrasando 1.5 s `pinzas.glb` (grupo `carrera`: 4 fallas antes del arreglo). Arreglo de raíz: los modelos
+   de una práctica se publican juntos, cuando ya llegaron todos (`traidos` → `raices`).
+   Los tres Guíame (mechero, combustión y tubo) ahora se recorren completos también en PC (1552 × 762, con ratón):
+   `TAMANOS` en la suite.
+   **Segundo error de PC, encontrado por esa prueba:** en Guíame de las prácticas la cámara no paraba. Con la tarjeta arriba a
+   la izquierda, «Ver todo» pedía una mira debajo de la mesa; `kit/camara.js` no deja que la mira salga de la caja de la
+   pieza y la regresaba; el reajuste la volvía a pedir cada 0.6 s. El clic que caía en el viaje no agarraba las pinzas.
+   Arreglo: `alcanzable()` recorre la pose entera (cámara y mira) para que la mira quede dentro de esa caja.
+   Además, con ratón no se atinaba al hueco de los aros ni al de la pinza de madera: zonas de toque invisibles en ambos.
+   De paso: al cambiar de práctica se quedaban en la mesa el tubo y la pinza de madera de la anterior (ya se quitan).
+2. **Peligro en rojo.** Un solo lugar: `decidirPeligro()` en `mechero.js`, cada cuadro. Mide a cuánto está lo que la
+   mano tiene cerca (`aireEn`, lo caliente de la práctica con `PR.calorCerca`, y lo que la alcanzó de golpe con
+   `foco()`) o la punta de lo que lleva (`PR.herramienta`), y la tabla `PELIGROSO` dice desde cuántos grados es
+   peligroso (mano 60 °C, pinza de madera 250 °C, papel 230 °C: los tres **verificar**). Nadie más llama a
+   `MANO.peligro()`. Antes, junto a la flama el rojo duraba 1.5 s y se renovaba cada 2.5 s: a ratos se apagaba.
+   Segunda causa (la prueba la sacó): con el dedo quieto en el alambre sobre la flama, un cuadro lento vencía el reloj del
+   rojo y la mano se deshacía con el dedo todavía ahí. Ahora la mano se queda —y roja— mientras el dedo siga donde quema
+   y se va al soltar. Prueba (grupo `seguro`): 20 de 20 muestras rojas en 3 s; al soltar, ni roja ni visible.
+   Con la flama prendida la mano solo llega junto a ella por el alambre: el cerillo ya se guardó y los aros de las pinzas
+   quedan 10 cm hacia el alumno (ahí el aire no quema y la mano no se pone roja: correcto).
+3. **Aire caliente.** El corrimiento bajó de 2.5 a 1.1 px (en un cel de 900 px de alto) y lo que se sostiene (tubo, pinza
+   de madera, cápsula, pinzas, cerillo, alambre) no se deforma: su silueta se pinta aparte (`TEMBLOR.firme`, capa 1, a
+   media resolución) y el temblor no corre sus pixeles ni trae pixeles suyos a los de junto.
+4. **Una postura por objeto.** `mano.py`: posturas `aros`, `mango` y `cerillo` (mano 1 con shape keys y mano 2 con
+   huesos), cada una con su punto de agarre y su eje (`cv_<pose>_eje`). `manos.js`: `orientarEje` acomoda la mano a la
+   pieza (no a la cámara). El punto de agarre de las pinzas pasó del hueco entre los brazos al punto medio de los aros.
+5. **Celular.** La franja libre de la escena ahora descuenta el texto de ayuda y la fila de botones de abajo
+   (`franjaLibre`): «Ver todo» acomoda el mechero y la caja de cerillos en lo que queda.
+6. **Agarre del kit.** El carril A no lo ha subido a main (15 dic, 21:30): queda pendiente; ver «Pedidos».
+
 ## Pedidos
+- **C → A · `CAM.verTodo` puede pedir una mira fuera de la caja de la pieza (PC, tarjeta de Guíame alta):** el mismo
+  kit la regresa en `revisar()` (`controles.target.clamp`) y quien reajusta «Ver todo» entra en un ciclo. En el mechero lo
+  resuelvo con `alcanzable()`; sugiero que `verTodo` devuelva ya la pose recorrida. Separación y termómetro usan el mismo
+  reajuste: no lo vi en ellos, pero no los probé a 1552 × 762.
+- **C ← A · agarre del kit (encargo de Gato, 18 dic):** cuando esté en main, conecto el mechero a él y quito lo propio
+  (`PR.mano()`, `PR.postura()`, `qCerillo` y `seguirMano` en `mechero.js`). Lo que el kit necesita de la mano: postura
+  por objeto (`aros`, `mango`, `cerillo`), su punto de agarre y su eje; ya están en `manos/mano*.glb`.
 - **C → A · `kit/condicion.js` lee una variable que no existe como su propio nombre (verdadero):** un error con
   `cuando` de una variable que la página aún no tiene se cuenta solo (mechero, 16 dic). Sugiero que el kit avise en la consola
   (o la lea como falso) cuando falta la variable.

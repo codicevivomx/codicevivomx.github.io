@@ -223,3 +223,12 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   burbujitas, vapor y vidrio empañado en el tubo. Todo sale de la temperatura de cada objeto y se enfría. En ligera, sin
   temblor y con la mitad de partículas. Capturas en `docs/pulido/fisica/`.
 - Falta: los datos marcados «verificar» y fotos o videos de referencia libres (`docs/carriles/C.md`, encargo del 17 dic).
+
+## Estado al 18 dic (carril C: mechero, errores de la prueba de Gato)
+- Mechero: las prácticas ya no truenan si un modelo llega tarde (grupo `carrera`); los tres Guíame se recorren completos
+  a 360, 390 y 412 px y en PC (1552 × 762, con ratón). En PC la cámara ya no oscila en el Guíame de las prácticas.
+- Peligro en rojo: lo decide un solo lugar (`decidirPeligro` + tabla `PELIGROSO`, valores «verificar»).
+- Aire caliente a menos de la mitad; lo que se sostiene no se deforma (`TEMBLOR.firme`).
+- Mano: una postura por objeto (`aros`, `mango`, `cerillo`) en `manos/mano*.glb`; capturas en `docs/pulido/posturas/`.
+- Celular: el texto de ayuda y los botones de abajo cuentan en la franja libre.
+- Falta: conectar el mechero al agarre del kit cuando A lo suba (ver «Pedidos» en `docs/carriles/C.md`).
