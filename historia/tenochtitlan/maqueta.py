@@ -9,7 +9,7 @@
 #   blender -b -P maqueta.py -- --solo=7-aerea-diagonal,4-frente-templo-mayor,corte,etapas   solo esos renders
 import bpy, bmesh, json, math, os, sys, time
 T0 = time.time()
-from mathutils import Vector, Matrix
+from mathutils import Vector, Matrix, Quaternion
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(os.path.join(AQUI, "datos.json"), encoding="utf-8"))
@@ -814,7 +814,9 @@ def datos_camara(nombre, lente, sensor, alto):
 def poner_camara(c):
     ob = bpy.data.objects.new(c["id"], datos_camara(c["id"], c["lente_mm"], c["sensor_mm"], c["pos"][2]))
     CAMS.objects.link(ob)
-    ob.location = c["pos"]; ob.rotation_mode = "QUATERNION"; ob.rotation_quaternion = mirar(c["pos"], c["mira"])
+    ob.location = c["pos"]; ob.rotation_mode = "QUATERNION"
+    # «alabeo_grados»: giro sobre el eje de la vista (solo la vista calcada de la foto del Zócalo lo usa)
+    ob.rotation_quaternion = mirar(c["pos"], c["mira"]) @ Quaternion((0, 0, 1), math.radians(c.get("alabeo_grados", 0)))
     return ob
 
 CAM = {c["id"]: poner_camara(c) for c in D["camaras"]}

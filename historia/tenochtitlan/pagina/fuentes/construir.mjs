@@ -22,6 +22,7 @@ const ff = (args, entrada) => execFileSync("ffmpeg", ["-v", "error", "-y", ...ar
 // nombre en la página → vista de la maqueta
 const DATOS = JSON.parse(readFileSync(join(TEN, "datos.json"), "utf8"));
 const VISTAS = { aerea: "7-aerea-diagonal", templo: "4-frente-templo-mayor", corte: "4-frente-templo-mayor-corte",
+  "zocalo-1519": "8-zocalo-foto",                                                   // el encuadre de la foto de hoy (parada «Antes y ahora»)
   ...Object.fromEntries(DATOS.lugares.map((l) => ["lugar-" + l.id, DATOS.vuelos.carpeta + "/" + l.id])) };   // vista de llegada de cada vuelo
 const CALIDAD = 82, CALIDAD_FOTO = 66;   // las maquetas son colores planos; la foto pesa más
 

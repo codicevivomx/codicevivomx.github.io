@@ -476,6 +476,10 @@ const CAM = {
   "7-aerea-diagonal": { nombre: "Aérea en diagonal sobre el recinto", pos: [cRec[0] - ALTO_DIAG * Math.cos(AZ_DIAG * Math.PI / 180), cRec[1] - ALTO_DIAG * Math.sin(AZ_DIAG * Math.PI / 180), altoTop + ALTO_DIAG], mira: [...cRec, altoTop], lente_mm: 14, nota: "400 m sobre el recinto y 45° hacia abajo (400 m de distancia horizontal), desde el suroeste, centrada en el centro del recinto; lente de 14 mm para que entren el Templo Mayor, los palacios, la ciudad y el lago al fondo" },
   "6-chinampas-canoa": { nombre: "Chinampas desde una canoa", pos: [bot[0] - 185, bot[1], 1.0], mira: [bot[0] + 190, bot[1], 0.6], lente_mm: 35, nota: "1 m sobre el agua, en el canal principal E-O de la zona, mirando al oriente" },
 };
+// vista 8: el encuadre de la foto de hoy del Zócalo (fuentes/camara-zocalo.mjs la calca de la foto; aproximada)
+const fotoZ = JSON.parse(readFileSync(join(AQUI, "camara-zocalo.json"), "utf8"));
+CAM["8-zocalo-foto"] = { nombre: "El encuadre de la foto de hoy del Zócalo", pos: [fotoZ.pos_sobre_el_suelo[0], fotoZ.pos_sobre_el_suelo[1], SOBRE_LAGO + fotoZ.pos_sobre_el_suelo[2]], mira: [fotoZ.mira_en_el_suelo[0], fotoZ.mira_en_el_suelo[1], SOBRE_LAGO], lente_mm: fotoZ.lente_mm, alabeo_grados: fotoZ.alabeo_grados,
+  nota: `calcada de la foto «Zócalo, Ciudad de México» (Comisión Mexicana de Filmaciones, 2017) con ${fotoZ.puntos.length} puntos de OpenStreetMap: ${fotoZ.pos_sobre_el_suelo[2]} m sobre el suelo, al suroeste de la plaza, mirando al noreste. Aproximada: error medio de ${fotoZ.error_medio_px} px (${fotoZ.error_medio_pct_del_ancho} % del ancho); ver fuentes/camara-zocalo.json` };
 const camaras = Object.entries(CAM).map(([id, c]) => ({ id, ...c, pos: c.pos.map(r1), mira: c.mira.map(r1), sensor_mm: 36, resolucion: [1920, 1080] }));
 const recorridos = [
   { id: "a-aerea-a-calzada", nombre: "De la aérea a la llegada por la calzada", desde: "1-aerea-oeste", hasta: "2-calzada-iztapalapa", cuadros: 240, paso: [[xAerea + 1200, -2500, 150], [xo[0], xo[1] - 600, 30]] },
