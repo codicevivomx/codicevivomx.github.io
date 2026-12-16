@@ -263,7 +263,13 @@ for (let i = 0; i < tlalpan.length; i++) { const a = tramoTlalpan[tramoTlalpan.l
 tramoTlalpan.push(xolotl);
 const CORT = { largo: 8, cada: 350 };   // cortaduras: sin medida en las fuentes
 const fPuente = f("HC1520", "p. 143: en las aberturas por donde cruza el agua «hay sus puentes de muy anchas y muy grandes vigas juntas y recias y bien labradas; y tales, que por muchas dellas pueden pasar diez de caballo juntos á la par»");
-const puentePieza = (l, d, ancho) => ({ c: alLargo(l, d).map(r1), lx: CORT.largo + 1, ly: ancho, z0: SOBRE_LAGO - 0.5, z1: SOBRE_LAGO + 0.1, rot: r1(rumbo(l, d)) });
+// Cada puente son vigas juntas a lo largo del camino (Cortés: «muy anchas y muy grandes vigas juntas y recias y bien labradas»).
+// El ancho de la viga y el hueco entre vigas son supuestos: se ven de cerca, cuando la cámara vuela a la calzada.
+const VIGA = { ancho: 0.45, hueco: 0.1, grueso: 0.35 };
+const puentePieza = (l, d, ancho) => {
+  const c = alLargo(l, d), rb = rumbo(l, d), n = rotP([0, 1], rb), paso = VIGA.ancho + VIGA.hueco, cuantas = Math.floor((ancho + VIGA.hueco) / paso);
+  return Array.from({ length: cuantas }, (_, i) => { const o = (i - (cuantas - 1) / 2) * paso; return { c: [r2(c[0] + n[0] * o), r2(c[1] + n[1] * o)], lx: CORT.largo + 1, ly: VIGA.ancho, z0: r2(SOBRE_LAGO + 0.1 - VIGA.grueso), z1: SOBRE_LAGO + 0.1, rot: r1(rb) }; });
+};
 const iztapalapa = [puerta.sur, ...saa.filter((p) => p[1] > xoloc[1] + 5 && p[1] < puerta.sur[1] - 5).sort((a, b) => b[1] - a[1]), ...tramoTlalpan, P("lugar_mexicaltzingo")];
 const dXoloc = largo(iztapalapa.slice(0, iztapalapa.indexOf(xoloc) + 1));
 const fCal = (c) => f("CF1997", `p. 6-7: «${c}»`);
@@ -272,8 +278,8 @@ el({ id: "calzada_iztapalapa", nombre: "Calzada de Iztapalapa", tipo: "calzada",
   fuente: [fCal("IZTAPALAPA aproximadamente 20 metros [amplitud] · 1.6 metros [espesor total] · límite del Lago de Texcoco · norte-sur"), f("GL1978", "p. 22: entroncaba con la puerta sur del recinto; cortadura de Xoloc casi a la salida de la ciudad (San Antón, junto a San Antonio Abad); a media legua (2 500 m) de Xoloc, el fuerte de Xólotl, donde se bifurcaba a Mexicaltzingo e Iztapalapa y a Coyoacán"), f("JM2020", "b.1.1: la cruz de la calzada al sur de la ermita de San Antonio Abad (mapa de Uppsala); el límite de Moyotlan llega a la calzada de San Antonio Abad"), f("OSM", "trazo de hoy de Calzada San Antonio Abad y Calzada de Tlalpan; Mexicaltzingo")],
   medidas_sin_fuente: ["tramo de la puerta sur del recinto a San Antonio Abad (recta)", "tramo de Xólotl a Mexicaltzingo (recta)", "altura sobre el lago", "largo de la cortadura de Xoloc (8 m)"],
   nota: "No se modela el ramal a Coyoacán (no lo pide el encargo)." });
-el({ id: "corte_xoloc", nombre: "Puente de madera sobre la cortadura de Xoloc", tipo: "puente", forma: "piezas", medidas: { piezas: [puentePieza(iztapalapa, dXoloc, 20)], largo: CORT.largo + 1, ancho: 20, z: SOBRE_LAGO }, posicion: [...xoloc, SOBRE_LAGO], orientacion_grados: 0, certeza: "baja",
-  fuente: [f("GL1978", "p. 22: «Casi a la salida de la ciudad presentaba una cortadura, que se llamaba Xoloc o Xoluco»"), fPuente], sin_fuente: true, medidas_sin_fuente: ["largo de la cortadura y del puente (8 m)", "ancho del puente (el de la calzada)", "lugar exacto (cruce de San Antonio Abad y Chimalpopoca)"], nota: "Existe por la fuente; medidas no: puente en gris." });
+el({ id: "corte_xoloc", nombre: "Puente de madera sobre la cortadura de Xoloc", tipo: "puente", forma: "piezas", medidas: { piezas: puentePieza(iztapalapa, dXoloc, 20), vigas: VIGA, largo: CORT.largo + 1, ancho: 20, z: SOBRE_LAGO }, posicion: [...xoloc, SOBRE_LAGO], orientacion_grados: 0, certeza: "baja",
+  fuente: [f("GL1978", "p. 22: «Casi a la salida de la ciudad presentaba una cortadura, que se llamaba Xoloc o Xoluco»"), fPuente], sin_fuente: true, medidas_sin_fuente: ["largo de la cortadura y del puente (8 m)", "ancho del puente (el de la calzada)", "vigas de 0.45 m con 0.1 m de hueco y 0.35 m de grueso", "lugar exacto (cruce de San Antonio Abad y Chimalpopoca)"], nota: "Existe por la fuente; medidas no: puente en gris." });
 el({ id: "fuerte_xolotl", nombre: "Fuerte de Xólotl (bifurcación)", tipo: "plataforma", forma: "caja", medidas: { largo: 30, ancho: 30, alto: 4, z: SOBRE_LAGO }, posicion: [...xolotl, SOBRE_LAGO], orientacion_grados: 0, certeza: "baja",
   fuente: [f("GL1978", "p. 22: «A media legua (dos mil quinientos metros) de la acequia de Xoloc hacia el sur, se llegaba al fuerte de Xolotl»")], sin_fuente: true, medidas_sin_fuente: ["forma y medidas"], nota: "Lugar con fuente; forma no: gris." });
 const tlacopan = [puerta.poniente, P("lugar_popotla")];
@@ -282,8 +288,8 @@ const cortTlac = []; for (let d = CORT.cada / 2; d < largo(tlacopan) - 30; d += 
 el({ id: "calzada_tlacopan", nombre: "Calzada de Tlacopan", tipo: "calzada", forma: "polilínea con ancho", medidas: { linea: tlacopan, lineas: abrir(tlacopan, cortTlac, CORT.largo), puntas_rectas: true, cortaduras: { centros_m: cortTlac, largo: CORT.largo }, ancho: 22, z: SOBRE_LAGO, largo_m: Math.round(largo(tlacopan)) }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "media",
   fuente: [fCal("TACUBA aproximadamente 22 metros [amplitud] · sureste-noroeste"), f("GL1978", "p. 21: «Se iniciaba en una de las puertas del Recinto Sagrado, llamada Quauhquiauac o Puerta del Aguila» y «terminaba en Popotlan, con una extensión de media legua, o sea de dos mil cien a dos mil quinientos metros. De trecho en trecho presentaba cortaduras, sobre las cuales estaban instalados puentes»"), f("OSM", "Popotla")],
   medidas_sin_fuente: ["trazo (recta de la puerta poniente a Popotla)", "lugar de la puerta (mitad del lado poniente)", "cortaduras: la fuente no dice cuántas ni dónde; se puso una de 8 m cada 350 m sobre el agua", "altura sobre el lago"] });
-el({ id: "puentes_tlacopan", nombre: "Puentes de madera sobre las cortaduras de la calzada de Tlacopan", tipo: "puente", forma: "piezas", medidas: { piezas: cortTlac.map((d) => puentePieza(tlacopan, d, 22)), largo: CORT.largo + 1, ancho: 22, z: SOBRE_LAGO }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja",
-  fuente: [f("GL1978", "p. 21: «De trecho en trecho presentaba cortaduras, sobre las cuales estaban instalados puentes»"), fPuente], sin_fuente: true, medidas_sin_fuente: ["cuántos (uno cada 350 m sobre el agua) y dónde", "largo (8 m) y ancho (el de la calzada)"], nota: "Existen por la fuente; número, lugar y medidas no: en gris." });
+el({ id: "puentes_tlacopan", nombre: "Puentes de madera sobre las cortaduras de la calzada de Tlacopan", tipo: "puente", forma: "piezas", medidas: { piezas: cortTlac.flatMap((d) => puentePieza(tlacopan, d, 22)), vigas: VIGA, largo: CORT.largo + 1, ancho: 22, z: SOBRE_LAGO }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja",
+  fuente: [f("GL1978", "p. 21: «De trecho en trecho presentaba cortaduras, sobre las cuales estaban instalados puentes»"), fPuente], sin_fuente: true, medidas_sin_fuente: ["cuántos (uno cada 350 m sobre el agua) y dónde", "largo (8 m) y ancho (el de la calzada)", "vigas de 0.45 m con 0.1 m de hueco y 0.35 m de grueso"], nota: "Existen por la fuente; número, lugar y medidas no: en gris." });
 const tepeyac = [puerta.norte, P("lugar_basilica")];
 el({ id: "calzada_tepeyac", nombre: "Calzada del Tepeyac", tipo: "calzada", forma: "polilínea con ancho", medidas: { linea: tepeyac, ancho: 10.5, z: SOBRE_LAGO, largo_m: Math.round(largo(tepeyac)) }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "media",
   fuente: [fCal("TEPEYACAC 10 a 11 metros [amplitud] · 1.8 metros [espesor total] · límite del Lago de Texcoco · norte-sur"), f("GL1978", "p. 21-22: partía de la puerta norte del recinto (Acatliyacapan); «Tenía una extensión de dos leguas, o sea entre cuatro o cinco kilómetros. Terminaba en Tepeyacac o Tepeaquilla, hoy el Santuario de la Virgen de Guadalupe»"), f("OSM", "Basílica de Guadalupe")],
@@ -315,7 +321,7 @@ el({ id: "acueducto_tlacopan", nombre: "Acueducto de Chapultepec (los dos caños
 // Zona tipo de casas y canales; zona de chinampas
 const bot = P("lugar_boturini_258");
 const SURCO = { por_tira: 3, ancho: 0.4, alto: 0.15 };
-const ARBOL = { alto: 8, copa: 1, tronco: 0.25, tronco_alto: 2 };
+const ARBOL = { alto: 8, copa: 1, copa_base: 1.8, copa_base_hasta: 0.5, tronco: 0.25, tronco_alto: 2 };   // copa en dos tramos: ancha abajo y angosta arriba (el ahuejote es un sauce delgado y alto)
 const fSurco = f("INAH_CHIN", "las parcelas «las cercaban con piedras y se plantaban estacas de ahuejote que también ayudaban a contener dichas piedras y el núcleo de las chinampas»; canales «más pequeños de alrededor de 10 cm, que eran usados a manera de surcos sobre las chinampas»; «La mayoría estuvieron destinadas al cultivo»");
 const sinSurco = ["surcos: 3 camellones de cultivo a lo largo de cada tira (la fuente da surcos de unos 10 cm, no cuántos ni su rumbo)", "ahuejotes: la fuente dice estacas de ahuejote en la orilla; que hayan crecido como árboles, su alto (8 m) y cada cuánto: en gris"];
 el({ id: "zona_chinampas", nombre: "Zona de chinampas (Ateponazco, colonia Tránsito)", tipo: "chinampa", forma: "patrón",
@@ -494,6 +500,28 @@ const nTlac = [-dirTlac[1], dirTlac[0]];                                    // h
 const enTlac = (d, lado = 0) => [tlacopan[0][0] + dirTlac[0] * d + nTlac[0] * lado, tlacopan[0][1] + dirTlac[1] * d + nTlac[1] * lado];
 const PUENTE1 = cortTlac[0];                                                // la primera cortadura con puente (metros desde la puerta)
 const ORILLA_OTE = [1075, 60];                                              // en el lago, junto a la orilla oriente de la isla
+// Más vida donde llega la cámara (parte 5 del encargo): gente y cargadores en las calzadas y canoas junto al puente y a la
+// orilla. En gris, como las demás figuras; azar con otra semilla para no mover las que ya estaban.
+{
+  const az2 = azar(1520), gente = [], carg = [], canoas = [], rbT = Math.atan2(dirTlac[1], dirTlac[0]) * 180 / Math.PI;
+  for (let i = 0; i < 20; i++) {   // calzada de Tlacopan, 80 m a cada lado del primer puente; al norte van los caños: se dejan libres
+    const d = PUENTE1 - 80 + az2() * 160, p = enTlac(d, -5 + az2() * 14), enPuente = Math.abs(d - PUENTE1) < CORT.largo / 2 + 0.5;
+    (az2() < 0.6 ? carg : gente).push([r1(p[0]), r1(p[1]), r2(SOBRE_LAGO + (enPuente ? 0.1 : 0)), r1(rbT + (az2() < 0.5 ? 180 : 0))]);
+  }
+  for (const [lado, desv] of [[19, -1.5], [34, 1], [-22, 0.5], [-40, -1]]) { const p = enTlac(PUENTE1 + desv, lado); canoas.push([r1(p[0]), r1(p[1]), 0, r1(rbT + 90 + (lado > 0 ? 0 : 180))]); }   // cruzan por la cortadura
+  for (let i = 0; i < 20; i++) {   // calzada de Iztapalapa, de la puerta sur del recinto al fin del palacio
+    const d = 12 + az2() * 270, p = alLargo(iztapalapa, d), rb = rumbo(iztapalapa, d), n = rotP([0, 1], rb), o = -8 + az2() * 16;
+    (az2() < 0.5 ? carg : gente).push([r1(p[0] + n[0] * o), r1(p[1] + n[1] * o), r2(SOBRE_LAGO + 0.02), r1(rb + (az2() < 0.5 ? 180 : 0))]);
+  }
+  for (let n = 0; canoas.length < 4 + 16 && n < 2000; n++) {   // en el lago, junto a la orilla oriente
+    const p = [ORILLA_OTE[0] + az2() * 90, ORILLA_OTE[1] - 30 + az2() * 150];
+    if (enAgua(p) && canoas.slice(4).every((c) => dist(c, p) > 9)) canoas.push([r1(p[0]), r1(p[1]), 0, Math.round(az2() * 360)]);
+  }
+  const donde = { nota: "Para dar la escala donde llega la cámara de los vuelos (datos.json → lugares): figuras simples en gris." };
+  figuras("gente_lugares", "Caminantes junto al primer puente de la calzada de Tlacopan y en la calzada de Iztapalapa, junto al palacio", "persona", gente, [f("HC1520", "p. 143: la ciudad «tiene cuatro entradas, todas de calzada hecha á mano»")], donde);
+  figuras("cargadores_lugares", "Cargadores (tamemes) en esos mismos tramos de las calzadas", "cargador", carg, [fGanapan], donde);
+  figuras("canoas_lugares", "Canoas junto al primer puente de la calzada de Tlacopan y en el lago, junto a la orilla oriente", "canoa", canoas, [fCanoa, f("HC1520", "p. 143: en las aberturas de las calzadas «atraviesa el agua de las unas á las otras»")], donde);
+}
 const lugares = [
   { id: "templo", nombre: "Templo Mayor", camara: { ...etapasCam } },
   { id: "recinto", nombre: "Recinto sagrado", camara: { pos: [-360, -150, ZR + 95], mira: [-130, 0, ZR + 2], lente_mm: 28 } },

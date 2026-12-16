@@ -182,7 +182,7 @@ def hacer(e):
             for sm in (-1, 1): franja(bm, m["linea"], mu, z0, z0 + h, dc + sm * (w - mu) / 2, True)
             franja(bm, m["linea"], w - 2 * mu, z0, z0 + 0.3, dc, True)
             if lado == 1: franja(bma, m["linea"], w - 2 * mu, z0 + 0.3, z0 + m["agua_alto"], dc, True)
-        return [objeto(e["id"], bm, COL, t, gris, extra), objeto(e["id"] + "_agua", bma, COL, "canal", gris, {**extra, "parte": "agua"})]
+        return [objeto(e["id"], bm, COL, t, gris, extra), objeto(e["id"] + "_agua", bma, COL, "canal", False, {**extra, "parte": "agua"})]   # el agua sí tiene fuente (Cortés: un caño lleno y otro vacío): va en su color
     if forma == "figuras":
         return figuras(e["id"], m["clase"], m["puntos"], gris, {**extra, "etapa": e.get("etapa", "")})
     if forma == "caja":
@@ -452,9 +452,12 @@ def surcos_y_arboles(nombre, k, cu, cv, largo_v, A, alto, rot, extra, gris_arbol
         sel = np.arange(len(cu)) % ar["cada_tiras"] == 0
         U = cu[sel]; V = cv[sel] - largo_v[sel] / 2 + ar["copa"] / 2
         x, y = U * c - V * s, U * s + V * c; n = len(x)
-        obs.append(mallas_cajas(nombre + "_arboles", COL, "arbol", gris_arbol, np.concatenate([x, x]), np.concatenate([y, y]),
-                                np.concatenate([np.full(n, ar["tronco"]), np.full(n, ar["copa"])]), np.concatenate([np.full(n, ar["tronco"]), np.full(n, ar["copa"])]),
-                                np.concatenate([np.full(n, alto), np.full(n, alto + ar["tronco_alto"])]), np.concatenate([np.full(n, alto + ar["tronco_alto"]), np.full(n, alto + ar["alto"])]), rot, {**extra, "parte": "ahuejotes"}))
+        # tronco y copa; con «copa_base» la copa va en dos tramos (ancha abajo, angosta arriba)
+        zc = alto + ar["tronco_alto"]; zm = zc + (ar["alto"] - ar["tronco_alto"]) * ar.get("copa_base_hasta", 0); cb = ar.get("copa_base", ar["copa"])
+        tramos = [(ar["tronco"], alto, zc), (cb, zc, zm), (ar["copa"], zm, alto + ar["alto"])] if zm > zc else [(ar["tronco"], alto, zc), (ar["copa"], zc, alto + ar["alto"])]
+        k_ = len(tramos); lado_ = np.concatenate([np.full(n, t_[0]) for t_ in tramos])
+        obs.append(mallas_cajas(nombre + "_arboles", COL, "arbol", gris_arbol, np.tile(x, k_), np.tile(y, k_), lado_, lado_,
+                                np.concatenate([np.full(n, t_[1]) for t_ in tramos]), np.concatenate([np.full(n, t_[2]) for t_ in tramos]), rot, {**extra, "parte": "ahuejotes"}))
     return obs
 
 def patron_chinampas(e, extra):
