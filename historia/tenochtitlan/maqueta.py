@@ -549,11 +549,12 @@ def patron_urbano(e, extra):
     au, av = su["calle"] + su["canal"], sv["calle"] + sv["canal"]
     Pu, Pv = nu * lu + au, nv * lv + av
     zona = np.asarray(m["zona"]); U = zona[:, 0] * c + zona[:, 1] * s; Vv = -zona[:, 0] * s + zona[:, 1] * c
+    ou = m.get("origen_u", 0.0) % Pu; U = U - ou   # «origen_u»: la retícula se cuenta desde ahí (si no, desde 0)
     iu = np.arange(math.floor(U.min() / Pu) - 1, math.ceil(U.max() / Pu) + 1)
     iv = np.arange(math.floor(Vv.min() / Pv) - 1, math.ceil(Vv.max() / Pv) + 1)
     # lotes
     BU, BV, KU, KV = np.meshgrid(iu, iv, np.arange(nu), np.arange(nv), indexing="ij")
-    u = (BU * Pu + au + (KU + 0.5) * lu).ravel(); v = (BV * Pv + av + (KV + 0.5) * lv).ravel()
+    u = (BU * Pu + au + (KU + 0.5) * lu).ravel() + ou; v = (BV * Pv + av + (KV + 0.5) * lv).ravel()
     ok = np.ones(u.shape, dtype=bool)
     for du_, dv_ in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5), (0, 0)):
         x, y = a_mundo(u + du_ * lu, v + dv_ * lv); ok &= libre(x, y, m)
@@ -605,10 +606,10 @@ def patron_urbano(e, extra):
             obs += figuras(e["id"] + "_canoas", "canoa", np.stack([x, y, np.zeros(len(x)), np.full(len(x), rot + 90.0)], 1), True, {**extra, "parte": "canoas"})
     # franjas entre manzanas (calle y canal), en trozos que se quedan solo donde hay lugar
     if m["contenido"] == "casa":
-        bloques = set(zip(np.floor((u - au) / Pu).astype(int), np.floor((v - av) / Pv).astype(int)))
+        bloques = set(zip(np.floor((u - ou - au) / Pu).astype(int), np.floor((v - av) / Pv).astype(int)))
         piezas = {"calle": ([], [], [], []), "canal": ([], [], [], [])}
         for bu, bv in bloques:
-            u0, v0 = bu * Pu, bv * Pv
+            u0, v0 = bu * Pu + ou, bv * Pv
             # franja N-S al poniente de la manzana: [canal][calle]; franja E-O al sur: [canal][calle]
             for tipo_, ancho_, desde in (("canal", su["canal"], 0), ("calle", su["calle"], su["canal"])):
                 if ancho_ > 0:
@@ -635,7 +636,7 @@ def patron_urbano(e, extra):
         pu = m.get("puentes")
         if pu and su["canal"] > 0 and sv["calle"] > 0:   # puente de vigas donde la calle E-O cruza el canal N-S
             bl = np.array(sorted(bloques), dtype=np.float64)
-            x, y = a_mundo(bl[:, 0] * Pu + su["canal"] / 2, bl[:, 1] * Pv + sv["canal"] + sv["calle"] / 2); ok = libre(x, y, m)
+            x, y = a_mundo(bl[:, 0] * Pu + ou + su["canal"] / 2, bl[:, 1] * Pv + sv["canal"] + sv["calle"] / 2); ok = libre(x, y, m)
             obs.append(mallas_cajas(e["id"] + "_puentes", COL, "puente", gris_de("puentes"), x[ok], y[ok], np.full(int(ok.sum()), su["canal"] + 0.8), np.full(int(ok.sum()), sv["calle"]),
                                     z + 0.03, z + pu["grueso"], rot, {**extra, "parte": "puentes"}))
     print("BARRIO", e["id"], len(u), "lotes;", ", ".join("%s %d" % (o.name[len(e["id"]):] or "base", len(o.data.polygons) // 6) for o in obs))

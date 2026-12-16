@@ -236,7 +236,7 @@ const caja = (pts) => { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1
 el({ id: "palacio_moctezuma", nombre: "Casas Nuevas de Moctezuma (palacio)", tipo: "plataforma", forma: "polígono",
   medidas: { poligono: caja([...pn, ...scjn]), alto: 0.3, z: SOBRE_LAGO }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "media",
   fuente: [f("HP2016", "pie de la fig. 2: perímetro de las Casas Nuevas: al norte Moneda, al sur Corregidora, al oriente Correo Mayor, al poniente la Plaza de la Constitución; «la extensión original era hasta la actual calle de Venustiano Carranza»"), f("INAH_PN", "el área que hoy ocupa el Palacio Nacional, «extending to the current building of the Supreme Court of Justice of the Nation, was home to the New Houses of the tlatoani Moctezuma Xocoyotzin»"), f("OSM", "contornos de hoy del Palacio Nacional y de la Suprema Corte")],
-  medidas_sin_fuente: ["forma (caja que abarca los dos edificios de hoy, que ocupan esas manzanas)", "alto de la plataforma (0.3 m)"], nota: "Plataforma con lugar y límites con fuente; sus patios y crujías van aparte, en gris." });
+  medidas_sin_fuente: ["forma (caja que abarca los dos edificios de hoy, que ocupan esas manzanas)", "lado poniente: recortado a 2 m de la orilla de la calzada de Iztapalapa, para que la calzada se vea (el tramo recto de la calzada no tiene fuente y cae sobre la fachada de hoy del Palacio Nacional)", "alto de la plataforma (0.3 m)"], nota: "Plataforma con lugar y límites con fuente; sus patios y crujías van aparte, en gris." });
 el({ id: "palacio_axayacatl", nombre: "Casas viejas de Axayácatl (palacio)", tipo: "plataforma", forma: "polígono",
   medidas: { poligono: geo.contornos.monte_de_piedad, alto: 0.3, z: SOBRE_LAGO }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja",
   fuente: [f("AIA2020", "losas de basalto de un patio del palacio de Axayácatl halladas por el INAH bajo el Nacional Monte de Piedad"), f("OSM", "contorno de hoy del Nacional Monte de Piedad")],
@@ -329,7 +329,15 @@ const ORI = r1(ROT_TM * 10) / 10;
 const calzadas = [{ linea: iztapalapa, ancho: 20 + 8 }, { linea: tlacopan, ancho: 22 + 30 }, { linea: tepeyac, ancho: 10.5 + 8 }, { linea: [...cortes].sort((a, b) => a[0] - b[0]), ancho: 6 + 8 }];
 const recintoMas = crece(rec, 8);
 const nobles = crece(rec, 220);
-const palMoc = caja([...pn, ...scjn]), palAxa = geo.contornos.monte_de_piedad;
+// El lado poniente del palacio se recorta a HOLGURA_PAL metros de la orilla oriente de la calzada de Iztapalapa (encargo del 15 dic):
+// la caja de los edificios de hoy la tapaba. La calzada sale de la puerta sur del recinto en línea recta (supuesto).
+const HOLGURA_PAL = 2;
+const palMoc = (() => {
+  const c = caja([...pn, ...scjn]), [a, b] = iztapalapa, xCalz = (y) => a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0]) + 20 / 2 + HOLGURA_PAL;
+  return [[r1(xCalz(c[0][1])), c[0][1]], c[1], c[2], [r1(xCalz(c[3][1])), c[3][1]]];
+})();
+E.find((e) => e.id === "palacio_moctezuma").medidas.poligono = palMoc;
+const palAxa = geo.contornos.monte_de_piedad;
 const ate = E.find((e) => e.id === "zona_chinampas").medidas.zona;
 // barrios de chinampas: orilla sur (y < −1100) y orilla oriente (x > 700) de Tenochtitlan (anchos sin fuente)
 const banda_sur = recorta(teno, 0, 1, -1100);
@@ -359,9 +367,9 @@ for (const [id, nom, zona] of [["barrio_chinampas_sur", "Barrio de chinampas, or
 
 // Palacios: patios con crujías (forma interior sin fuente: gris)
 for (const [id, nom, zona, fu] of [["palacio_moctezuma_patios", "Casas Nuevas de Moctezuma: patios y crujías", palMoc, f("HP2016", "pie de la fig. 2: perímetro de las Casas Nuevas: al norte Moneda, al sur Corregidora, al oriente Correo Mayor, al poniente la Plaza de la Constitución; llegaba hasta Venustiano Carranza")], ["palacio_axayacatl_patios", "Casas Viejas de Axayácatl: patio y crujías", palAxa, f("AIA2020", "piso de lajas de basalto, «probablemente, un patio» del palacio, bajo el Monte de Piedad")]])
-  el({ id, nombre: nom, tipo: "casa", forma: "patrón urbano", medidas: { zona, lote: [id.includes("axayacatl") ? 30 : 60, id.includes("axayacatl") ? 30 : 60], manzana: [1, 1], entre_manzanas_u: { calle: 0, canal: 0 }, entre_manzanas_v: { calle: 0, canal: 0 }, contenido: "casa", casa: { crujia: id.includes("axayacatl") ? 8 : 12, alto: 6, patio: true, retiro: 0 }, orientacion_grados: 0, z: SOBRE_LAGO + 0.3 },
+  el({ id, nombre: nom, tipo: "casa", forma: "patrón urbano", medidas: { zona, lote: [id.includes("axayacatl") ? 30 : 60, id.includes("axayacatl") ? 30 : 60], manzana: [1, 1], entre_manzanas_u: { calle: 0, canal: 0 }, entre_manzanas_v: { calle: 0, canal: 0 }, ...(id.includes("moctezuma") ? { origen_u: r1(Math.max(...zona.map((p) => p[0]))) } : {}), contenido: "casa", casa: { crujia: id.includes("axayacatl") ? 8 : 12, alto: 6, patio: true, retiro: 0 }, orientacion_grados: 0, z: SOBRE_LAGO + 0.3 },
     posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja", sin_fuente: true, fuente: [fu],
-    medidas_sin_fuente: ["patios de 60 m (30 m en Axayácatl) con crujías de 12 m (8 m) y 6 m de alto (supuesto)"], nota: "El lugar tiene fuente; los patios no: van en gris." });
+    medidas_sin_fuente: ["patios de 60 m (30 m en Axayácatl) con crujías de 12 m (8 m) y 6 m de alto (supuesto)", "en las Casas Nuevas los patios se cuentan desde el lado oriente (Correo Mayor) y son tres por fila: el lado poniente quedó recortado para dejar ver la calzada"], nota: "El lugar tiene fuente; los patios no: van en gris." });
 
 // Tlatelolco: recinto, portales y puestos del mercado
 el({ id: "tlatelolco_recinto", nombre: "Recinto ceremonial de Tlatelolco", tipo: "plataforma", forma: "caja", medidas: { largo_ex: 400, ancho_ny: 400, alto: 0.3, z: SOBRE_LAGO },
