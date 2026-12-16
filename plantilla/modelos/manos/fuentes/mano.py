@@ -1,5 +1,5 @@
-"""Mano holograma del taller (carril C, 15 dic): una sola mano derecha ligera con 4 poses como shape keys
-(pellizcar, recorrer, girar, apretar). La base es la mano relajada. No lleva material: la página la pinta con el
+"""Mano holograma del taller (carril C, 15 dic): una sola mano derecha ligera con 7 poses como shape keys
+(pellizcar, recorrer, girar, apretar y, por objeto del mechero, aros, mango y cerillo). La base es la mano relajada. No lleva material: la página la pinta con el
 shader de holograma de interactivos/manos/manos.js (bordes azules, líneas de escáner).
 
 Sistema de la mano (glTF, Y arriba): muñeca en el origen, dedos hacia +Y, palma hacia −Z, pulgar hacia +X.
@@ -186,6 +186,37 @@ print("PULGAR apretar error mm", round(e * 1000, 2))
 _, _, pz = mano(POSES["apretar"]); agarres["apretar"] = ((pz["indice"] + pz["medio"]) / 2 + pz["pulgar"]) / 2
 _, _, pz = mano(POSES["recorrer"]); agarres["recorrer"] = (pz["indice"] + pz["medio"]) / 2
 
+# ---- 18 dic (Gato: «la mano toma cada cosa como en la vida real»): una postura por objeto del mechero
+# aros: las pinzas de crisol se toman como tijeras: el pulgar entra en un aro y el medio (con el anular junto) en el otro;
+# el índice va estirado sobre el brazo, cerca del perno, y guía la punta. El agarre es el punto medio entre los dos aros;
+# la página alinea el eje pulgar→medio con la línea de los aros (manos.js, orientarEjes).
+POSES["aros"] = dict(indice=(20, 18, 10), medio=(52, 62, 26), anular=(58, 66, 30), menique=(68, 72, 35), pulgar=(0, (0, 0, 0)))
+_, _, pz = mano(POSES["aros"])
+POSES["aros"]["pulgar"], e = resolver_pulgar(POSES["aros"], pz["medio"] + Vector((0.044, -0.010, 0.0)), 30)
+print("PULGAR aros error mm", round(e * 1000, 2))
+ejes = {}   # por postura de objeto: el eje de la mano (su sistema) que la página alinea con la pieza (cv_<pose>_eje)
+_, _, pz = mano(POSES["aros"]); ejes["aros"] = (pz["pulgar"] - pz["medio"]).normalized()   # del aro del medio al del pulgar
+agarres["aros"] = (pz["medio"] + pz["pulgar"]) / 2 + Vector((0, 0, 0.010))   # el plano de los aros: 1 cm arriba de las yemas
+# mango: la pinza de madera del tubo se toma por el extremo del mango con el puño cerrado (los cuatro dedos lo rodean y
+# el pulgar cierra por encima), lejos del resorte: apretar la pinza junto a la quijada la abre y el tubo se cae.
+# El mango cruza la palma (a lo largo del eje X de la mano); el agarre es el centro del hueco del puño.
+POSES["mango"] = dict(indice=(62, 86, 48), medio=(65, 88, 50), anular=(68, 90, 52), menique=(72, 90, 54), pulgar=(0, (0, 0, 0)))
+ptsI, _, _ = dedo("indice", POSES["mango"]["indice"])
+POSES["mango"]["pulgar"], e = resolver_pulgar(POSES["mango"], ptsI[2] + Vector((0.004, -0.002, -0.012)), 70)
+print("PULGAR mango error mm", round(e * 1000, 2))
+ptsM, _, _ = dedo("medio", POSES["mango"]["medio"])
+agarres["mango"] = (ptsM[0] + ptsM[1] + ptsM[2] + ptsM[3]) / 4 + PALMA_N * 0.004
+ptsQ, _, _ = dedo("menique", POSES["mango"]["menique"])
+ejes["mango"] = ((ptsI[1] + ptsI[2]) / 2 - (ptsQ[1] + ptsQ[2]) / 2).normalized()   # el mango: del meñique al índice
+# cerillo: el palito entre las yemas del pulgar, el índice y el medio (pinza de tres dedos), tomado por la cola
+POSES["cerillo"] = dict(indice=(50, 50, 26), medio=(54, 54, 28), anular=(70, 86, 46), menique=(74, 88, 48), pulgar=(0, (0, 0, 0)))
+_, _, pz = mano(POSES["cerillo"])
+POSES["cerillo"]["pulgar"], e = resolver_pulgar(POSES["cerillo"], (pz["indice"] + pz["medio"]) / 2 + Vector((0.0, -0.004, -0.004)))
+print("PULGAR cerillo error mm", round(e * 1000, 2))
+_, _, pz = mano(POSES["cerillo"]); ejes["cerillo"] = ((pz["indice"] + pz["medio"]) / 2 - pz["pulgar"]).normalized()   # hacia dónde aprietan las yemas (el palito va atravesado)
+agarres["cerillo"] = ((pz["indice"] + pz["medio"]) / 2 + pz["pulgar"]) / 2
+NOMBRES = ("pellizcar", "recorrer", "girar", "apretar", "aros", "mango", "cerillo")
+
 # ---- malla con shape keys (mismo orden de vértices en todas las poses)
 def exportar():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -199,12 +230,14 @@ def exportar():
     bpy.context.scene.collection.objects.link(ob)
     for p in me.polygons: p.use_smooth = True
     ob.shape_key_add(name="base")
-    for nombre in ("pellizcar", "recorrer", "girar", "apretar"):
+    for nombre in NOMBRES:
         vs, _, _ = mano(POSES[nombre])
         sk = ob.shape_key_add(name=nombre)
         for i, v in enumerate(vs): sk.data[i].co = aB(v)
     for nombre, p in agarres.items():
         ob[f"cv_{nombre}"] = [round(p.x, 5), round(p.y, 5), round(p.z, 5)]
+    for nombre, p in ejes.items():
+        ob[f"cv_{nombre}_eje"] = [round(p.x, 5), round(p.y, 5), round(p.z, 5)]
     print("CUENTA vertices", len(v0), "caras", len(caras))
     bpy.ops.object.select_all(action="DESELECT"); ob.select_set(True); bpy.context.view_layer.objects.active = ob
     bpy.ops.export_scene.gltf(filepath=SALIDA, export_format="GLB", use_selection=True, export_morph=True, export_morph_normal=True,

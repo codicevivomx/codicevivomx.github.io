@@ -277,7 +277,7 @@ mod = ob.modifiers.new("esqueleto", "ARMATURE"); mod.object = arm
 
 # poses: giro de cada hueso en el sistema de la mano (q · giro_reposo = giro de la pose)
 poses = {}
-for nombre in ("pellizcar", "recorrer", "girar", "apretar"):
+for nombre in M0.NOMBRES:
     C = cadenas(M0.POSES[nombre]); tabla = {}
     for n, (pts, dirs, k, *_r) in C.items():
         _, dr, kr, *_ = REPOSO[n]
@@ -294,6 +294,8 @@ for nombre in ("pellizcar", "recorrer", "girar", "apretar"):
 ob["poses"] = poses
 for nombre, p in M0.agarres.items():
     ob[f"cv_{nombre}"] = [round(p.x, 5), round(p.y, 5), round(p.z, 5)]
+for nombre, p in M0.ejes.items():
+    ob[f"cv_{nombre}_eje"] = [round(p.x, 5), round(p.y, 5), round(p.z, 5)]
 
 bpy.ops.object.select_all(action="DESELECT"); ob.select_set(True); arm.select_set(True); bpy.context.view_layer.objects.active = arm
 bpy.ops.export_scene.gltf(filepath=SALIDA, export_format="GLB", use_selection=True, export_skins=True, export_animations=False,

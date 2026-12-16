@@ -69,6 +69,12 @@
     padding: 8px 44px 8px 12px; font-size: 13px; line-height: 1.25; }
 }
 
+/* 18 dic (Gato, en su cel): el texto de ayuda quedaba encima del mechero. La escena ya no se mete bajo él (franjaLibre en
+   mechero.js) y lleva fondo de papel para leerse sobre la mesa. */
+@media (max-aspect-ratio: 1/1) {
+  .mechero .pista { left: 12px; right: 12px; padding: 6px 10px; border-radius: 12px; background: color-mix(in srgb, var(--papel) 88%, transparent); }
+}
+
 /* 16 dic: elegir la práctica (encender, combustión, tubo de ensayo); es de la lección, no del instrumento */
 .practica-sel { display: inline-flex; align-items: center; gap: .35em; font-size: .8rem; }
 .practica-sel select { font: inherit; max-width: 12.5em; padding: .2em .3em; border-radius: .5em; border: 1px solid currentColor; background: transparent; color: inherit; }

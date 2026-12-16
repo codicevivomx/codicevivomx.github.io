@@ -2,7 +2,7 @@
 // captura-termometro.mjs: celular vertical (412 × 915, táctil) y compu (1280 × 720); Guíame a 360/390/412 con DPR 3.
 //     node plantilla/modelos/mechero/fuentes/captura-mechero.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\mechero-capturas)
-// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | sonda | errores | guia | conocer | prueba | manos | ronda2 | ancho | flama | caja | raspar8 | prende | zonas | alambre | contorno | extras | practicas | seguro | combustion | tubo | guia2
+// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | sonda | errores | guia | conocer | prueba | manos | ronda2 | ancho | flama | caja | raspar8 | prende | zonas | alambre | contorno | extras | carrera | practicas | posturas | seguro | combustion | tubo | guia2
 // Revisa: copias idénticas, arranque sin errores, toques reales en el 3D (prepararse, manguera, cerillo y arrastre a la
 // boca, palanca, collarín, alambre), el alambre en la flama (cono, punto caliente, hollín), cada error con su consecuencia y
 // su conteo, Guíame completa con el archivo de datos y el revisor de blindaje, Conocer, Ponte a prueba con los 4 retos y
@@ -30,7 +30,7 @@ const srv = createServer((q, r) => {
   const f = join(SITIO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
-setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, +(process.env.TOPE_MS || 1500000));
+setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, +(process.env.TOPE_MS || 2700000));
 
 const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
   "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"]);
@@ -116,6 +116,9 @@ const M = (expr) => evalua(`JSON.stringify(__mechero.${expr})`).then((t) => (t =
 const E = (campo) => M(`E.${campo}`);
 const errores = async (e) => (await M("sesion()")).errores[e] || 0;
 async function hastaQue(f, ms = 8000) { for (let t = 0; t < ms; t += 100) { if (await f()) return true; await w(100); } return false; }
+// los Guíame (el del mechero y los de las dos prácticas) se recorren completos, con toques reales, en los tres anchos de
+// celular y en PC (18 dic: 1552 × 762, la pantalla donde a Gato le tronó «Combustión»); ANCHO=412 corre uno solo
+const TAMANOS = [[360, 800, true], [390, 844, true], [412, 915, true], [1552, 762, false]].filter(([a]) => !process.env.ANCHO || +process.env.ANCHO === a);
 const res = [];
 const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok, ...extra }); console.log(ok ? "ok " : "FALLA", prueba, Object.keys(extra).length ? JSON.stringify(extra) : ""); };
 const vista = async (n) => { await evalua(`__mechero.irA("${n}", true)`); await w(900); };
@@ -332,10 +335,10 @@ if (va("errores")) {
 }
 
 // ---------------------------------------------------------------- Guíame a 360/390/412 con DPR 3 y el revisor
-if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filter(([a]) => !process.env.ANCHO || +process.env.ANCHO === a)) {
+if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
   const R = crearRevisor({ cdp, evalua, gancho: "__mechero", campos: [] });
   const anotaG = (t, ok, x) => anota(`${t} [${AN} × ${AL} @3]`, ok, x), fotoG = AN === 412 ? foto : (a) => foto(a.replace(/^cel-/, `cel${AN}-`));
-  await abrir(AN, AL, true, undefined, 3);
+  await abrir(AN, AL, MOV, undefined, MOV ? 3 : 1);
   await evalua("__mechero.abrirGuia(true)"); await w(1200);
   const paso = () => M("guia()");
   anotaG("Guíame arranca apagado y sin prepararse", (await paso()).id === "listo" && !(await E("listo_bata")), await paso());
@@ -497,7 +500,7 @@ if (va("manos")) {
   anota("mano: se carga después del arranque (no en él)", await hastaQue(async () => (await H()).lista, 8000), await H());
   const d0 = (await H()).destellos; { await sacarYRaspar(); }
   const h1 = await H();
-  anota("mano: al raspar aparece pellizcando el cerillo y destella al prender", h1.visible && h1.pose === "pellizcar" && (await E("cerillo")) === "encendido_lejos" && h1.destellos > d0, h1);
+  anota("mano: al raspar aparece con el cerillo entre las yemas y destella al prender", h1.visible && h1.pose === "cerillo" && (await E("cerillo")) === "encendido_lejos" && h1.destellos > d0, h1);
   await w(700); await foto("mano-cerillo.png");
   // llevarlo a la boca sin soltar: brilla más mientras más cerca
   const k = await P("cerillo"), b = await P("boca");
@@ -507,7 +510,7 @@ if (va("manos")) {
   anota("mano: nunca tapa el dedo (hueco en el punto del dedo)", lejos.hueco > 0 && lejos.dedo[0] > 0, { dedo: lejos.dedo, hueco: lejos.hueco });
   for (let i = 7; i <= 12; i++) { await puntero("mover", k.x + (b.x - k.x) * i / 12, k.y + (b.y - k.y) * i / 12); await w(40); }
   await w(400); const cerca = await H();
-  anota("mano: el azul crece al acercar el cerillo a la boca", cerca.visible && cerca.pose === "pellizcar" && cerca.meta > lejos.meta + 0.2, { lejos: lejos.meta, cerca: cerca.meta });
+  anota("mano: el azul crece al acercar el cerillo a la boca", cerca.visible && cerca.pose === "cerillo" && cerca.meta > lejos.meta + 0.2, { lejos: lejos.meta, cerca: cerca.meta });
   await foto("mano-cerillo-boca.png");
   // soltarlo lejos de la boca: la mano lo suelta (chispas) y el cerillo cae a la mesa y se apaga
   await puntero("mover", k.x, k.y - 60); await w(60); await puntero("arriba", k.x, k.y - 60); await w(120);
@@ -897,6 +900,18 @@ if (va("extras")) {
 }
 
 // ---------------------------------------------------------------- prácticas nuevas (16 dic): arranque de cada una
+// 18 dic (prueba de Gato en PC, 1552 × 762: «Cannot read properties of undefined (reading 'userData')» al abrir «Combustión»):
+// la cápsula llegaba antes que las pinzas y el ciclo ya las usaba. Aquí un modelo de cada práctica llega 1.5 s tarde.
+if (va("carrera")) for (const [AN, AL, MOV] of [[1552, 762, false], [412, 915, true]]) {
+  await abrir(AN, AL, MOV);
+  await evalua(`(() => { const f = window.fetch; window.fetch = (u, ...a) => (/pinzas\.glb|tubo-ensayo\.glb/.test(String(u)) ? new Promise((r) => setTimeout(r, 1500)).then(() => f(u, ...a)) : f(u, ...a)); })()`);
+  for (const id of ["combustion", "tubo"]) {
+    await evalua(`(__mechero.practica("${id}"), true)`);
+    const llego = await hastaQue(async () => !!(await P(id === "combustion" ? "pinzas" : "pinza").catch(() => null)), 9000);
+    await w(600);
+    anota(`práctica «${id}» con un modelo que llega tarde: no truena y termina de cargar [${AN} × ${AL}]`, llego && !(await evalua("(window.__errores || []).length")) && !consola.some((c) => /ERROR/.test(c)), { llego, errores: await evalua("JSON.stringify(window.__errores || [])"), consola: consola.slice(0, 3) });
+  }
+}
 if (va("practicas")) {
   await cel();
   for (const id of ["combustion", "tubo"]) {
@@ -1024,6 +1039,13 @@ if (va("fisica")) {
   await ponerTubo({ tubo_c: 97 }); await w(2500); const t97 = (await F()).pr; await fotoF("tubo-vapor-y-vidrio-empanado");
   anota("física: a 60 °C, burbujitas pegadas al fondo y la pared, sin vapor todavía", t60.pegadas > 0 && !t60.subiendo && f60.vapor === 0, { ...t60, vapor: f60.vapor });
   anota("física: cerca de hervir suben burbujas, sale vapor por la boca y el vidrio de arriba se empaña", t97.subiendo && (await F()).vapor > 3 && t97.vaho > 0.05 && t97.vahoVisible, { t97, vapor: (await F()).vapor });
+  // 18 dic (Gato: «el aire caliente deforma el tubo: se ve doblado»): con el aire temblando, lo que se sostiene sale igual
+  // que sin temblor (9 puntos a lo largo del tubo y 3 de su pinza)
+  { const a = await P("tubo_fondo"), b = await P("tubo_agarre"), c = await P("pinza"), pts = [];
+    for (let i = 0; i <= 8; i++) pts.push([a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8]);
+    for (let i = 1; i <= 3; i++) pts.push([b.x + (c.x - b.x) * i / 3, b.y + (c.y - b.y) * i / 3]);
+    const r = await M(`firmeIgual(${JSON.stringify(pts)})`);
+    anota("física: el aire caliente no deforma lo que se sostiene (el tubo y su pinza salen idénticos con temblor)", r.temblando && r.mx <= 3, r); }
   await ponerTubo({ tubo_c: 30, tubo_vaho: 0.6 }); await w(600); const s1 = (await F()).pr; await w(3000); const s2 = (await F()).pr;
   anota("física: frío, el vapor se acaba y el vidrio se seca poco a poco", s2.vaho < s1.vaho && s2.vaho > 0 && (await F()).vapor === 0 && s2.pegadas === 0, { s1: s1.vaho, s2: s2.vaho });
 }
@@ -1054,6 +1076,51 @@ if (va("seguro")) { pasoVisto = "grupo seguro";
   await subir();
   anota("técnica segura: con el dedo pasando por encima de la flama, la mano del cerillo rodea la columna caliente (nunca entra)", v2.dentro === 0, v2);
   await foto("cel-seguro.png");
+  // 18 dic (Gato: «la mano a veces no se pone roja cerca de la flama»): un solo lugar lo decide con la temperatura junto a
+  // la mano. Los aros de las pinzas (donde va la mano) sobre la flama: roja TODO el tiempo que esté ahí; al alejarla, no
+  // con la flama prendida, la mano llega junto a ella al tomar el alambre por encima (el cerillo ya se guardó y los aros
+  // de las pinzas quedan 10 cm hacia el alumno, lejos del calor). El dedo se queda ahí 3 s: roja todo ese tiempo; al
+  // soltar, la mano se va (no se queda roja sobre la flama)
+  await reinicia(PRACT); await w(800);
+  await bajar(await P("sonda:0.0")); await w(200);
+  const mu = []; for (let i = 0; i < 20; i++) { mu.push([(await M("mano()")).peligro, await M("calorMano()")]); await w(150); }
+  anota("peligro: con la mano junto a la flama, la mano está roja todo el tiempo (20 muestras en 3 s)", mu.length === 20 && mu.every(([r, c]) => r && c >= 60), { rojas: mu.filter(([r]) => r).length, calor: mu.map(([, c]) => c).slice(0, 6), aviso: await aviso(), agarre: await M("agarreMundo()"), boca: await M("boca()"), mano: (await M("mano()")).visible });
+  await foto("cel-peligro-rojo.png");
+  await subir(); await w(1200);
+  anota("peligro: al soltar, la mano se va de la flama y deja de estar roja", !(await M("mano()")).visible && !(await M("mano()")).peligro && (await M("calorMano()")) < 60, { calor: await M("calorMano()"), visible: (await M("mano()")).visible, roja: (await M("mano()")).peligro });
+  { const b = await M("boca()"); anota("peligro: el aire quema arriba de la boca y no a un lado de ella (ahí se acerca el cerillo)", (await M(`aireEn(${JSON.stringify([b[0], b[1] + 0.06, b[2]])})`)) > 60 && (await M(`aireEn(${JSON.stringify([b[0] + 0.03, b[1], b[2]])})`)) < 30 && (await M(`aireEn(${JSON.stringify([b[0] + 0.09, b[1] + 0.06, b[2]])})`)) < 30); }
+}
+
+// ---------------------------------------------------------------- 18 dic: una postura por objeto (la mano toma cada cosa como en la vida real)
+if (va("posturas")) {
+  const DOCS = join(AQUI, "..", "..", "..", "..", "docs", "pulido", "posturas"); mkdirSync(DOCS, { recursive: true });
+  const fotoP = async (n) => { const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 85, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: 0.75 } }); writeFileSync(join(DOCS, n + ".webp"), Buffer.from(r.result.data, "base64")); };
+  await abrir(412, 915, true, "?captura=1&calidad=media", 3);   // mano 2 (huesos); al final, la mano 1 en calidad ligera
+  // pinzas de crisol: el pulgar en un aro y el medio en el otro
+  await practica("combustion"); await reinicia(PRACT); await w(600);
+  await bajar(await M("pr().aros()")); await llevar({ x: dedo.x - 12, y: dedo.y - 20 }, 6); await w(900);
+  { const m = await M("mano()"), ar = await M("pr().aros3d()"), d = [await M(`manoA(${JSON.stringify(ar[0])})`), await M(`manoA(${JSON.stringify(ar[1])})`)], ag = await M("agarreMundo()"), en = await M("pr().manoEn()");
+    anota("postura «aros»: al tomar las pinzas de crisol, la mano mete los dedos en los dos aros", m.pose === "aros" && d.every((x) => x < 0.012) && Math.hypot(ag[0] - en[0], ag[1] - en[1], ag[2] - en[2]) < 0.012, { pose: m.pose, aAros_mm: d.map((x) => Math.round(x * 1000)), agarre: ag, en, aros: ar, h: await M("manoHuesos()"), post: await M("postura('pinzas')") }); }
+  await evalua("__mechero.irA('completa', true)"); await fotoP("pinzas-de-crisol-dedos-en-los-aros"); await subir();
+  // pinza de madera: el puño en el extremo del mango, lejos del resorte
+  await practica("tubo"); await reinicia(PRACT); await w(600);
+  await bajar(await P("pinza")); await llevar({ x: dedo.x + 6, y: dedo.y - 14 }, 6); await w(900);
+  { const m = await M("mano()"), z = await M("pr().pinza3d()"), dm = await M(`manoA(${JSON.stringify(z.mango)})`), dq = await M(`manoA(${JSON.stringify(z.quijada)})`);
+    anota("postura «mango»: la pinza de madera se toma con el puño en el extremo del mango, lejos del resorte", m.pose === "mango" && dm < 0.012 && dq > 0.08, { pose: m.pose, alMango_mm: Math.round(dm * 1000), aLaQuijada_mm: Math.round(dq * 1000), z, ag: await M("agarreMundo()"), h: await M("manoHuesos()"), post: await M("postura('pinza')") }); }
+  await fotoP("pinza-de-madera-puno-en-el-mango"); await subir();
+  // cerillo: entre las yemas, por la cola; la cabeza libre
+  await practica("encender").catch(() => {}); await reinicia({ ...LISTO }); await w(500);
+  await sacarYRaspar(); await w(400);
+  await bajar(await P("cerillo")); await llevar({ x: dedo.x - 10, y: dedo.y - 30 }, 6); await w(900);
+  { const m = await M("mano()"), c = await M("cerillo3d()"), da = await M(`manoA(${JSON.stringify(c.agarre)})`), dc = await M(`manoA(${JSON.stringify(c.cabeza)})`);
+    anota("postura «cerillo»: el cerillo va entre las yemas, tomado por la cola, con la cabeza libre", m.pose === "cerillo" && da < 0.01 && dc > 0.015, { pose: m.pose, alPalito_mm: Math.round(da * 1000), aLaCabeza_mm: Math.round(dc * 1000), c, ag: await M("agarreMundo()"), h: await M("manoHuesos()"), mano: m }); }
+  await fotoP("cerillo-entre-los-dedos"); await subir();
+  // calidad ligera (mano 1, shape keys): las mismas tres posturas
+  await abrir(412, 915, true, "?captura=1&calidad=ligera", 3); await practica("combustion"); await reinicia(PRACT); await w(600);
+  await bajar(await M("pr().aros()")); await llevar({ x: dedo.x - 12, y: dedo.y - 20 }, 6); await w(900);
+  { const m = await M("mano()"), ar = await M("pr().aros3d()"), d = [await M(`manoA(${JSON.stringify(ar[0])})`), await M(`manoA(${JSON.stringify(ar[1])})`)];
+    anota("postura «aros» en calidad ligera (mano 1): también entra en los dos aros", m.pose === "aros" && d.every((x) => x < 0.014), { pose: m.pose, aAros_mm: d.map((x) => Math.round(x * 1000)) }); }
+  await subir();
 }
 
 if (va("combustion")) { pasoVisto = "grupo combustion";
@@ -1167,12 +1234,12 @@ if (va("tubo")) { pasoVisto = "grupo tubo";
 // ---------------------------------------------------------------- Guíame de las prácticas 2 y 3 a 360/390/412 con DPR 3
 // (lecciones 1: completo con toques reales en los tres anchos; cada paso con la pieza a la vista, la flecha encima y la
 // demostración de la mano cuando el dedo está libre; el revisor de blindaje en cada paso)
-if (va("guia2")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filter(([a]) => !process.env.ANCHO || +process.env.ANCHO === a)) {
+if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
   for (const id of ["combustion", "tubo"]) {
     if (fueraDePantalla.length) anota("antes del Guíame: el dedo nunca sale de la pantalla (grupos seguro, combustión y tubo)", false, fueraDePantalla.splice(0).slice(0, 6));
     const R = crearRevisor({ cdp, evalua, gancho: "__mechero", campos: [] });
     const anotaG = (t, ok, x) => anota(`${id}: ${t} [${AN} × ${AL} @3]`, ok, x), fotoG = (n) => foto(`cel${AN === 412 ? "" : AN}-guia-${id}-${n}.png`);
-    await abrir(AN, AL, true, undefined, 3);
+    await abrir(AN, AL, MOV, undefined, MOV ? 3 : 1);
     await evalua(`__mechero.practica("${id}")`); await w(1500);
     await evalua("__mechero.abrirGuia(true)"); await w(1500);
     const paso = () => M("guia()").then((g) => { pasoVisto = g?.id; return g; }), Q = (k) => M(`pr().Q.${k}`);
@@ -1247,7 +1314,8 @@ if (va("guia2")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].fil
         await hastaQueQuede("pinza_meta", await P("gradilla_hueco:110"), 16); await subir();
         await revisar("t_regresar", { demo: true });
         const tf = await P("tubo_fondo"), c = await P("pinza_meta"), a0 = (tf.x >= c.x ? 1 : -1) * (await Q("tubo_inclinacion"));
-        await bajar(tf); for (let k = 1; k <= 12; k++) await llevar(await M(`pr().puntoFondo(${a0 - a0 * k / 12})`), 2, 30); await w(400); await subir();
+        const bajoTf = await M(`bajo(${tf.x}, ${tf.y})`); await bajar(tf); const gTf = await M("pr().gesto()"); for (let k = 1; k <= 12; k++) await llevar(await M(`pr().puntoFondo(${a0 - a0 * k / 12})`), 2, 30); await w(400); await subir();
+        if (Math.abs(await Q("tubo_inclinacion")) > 8) anotaG("diagnóstico: el tubo no se enderezó", false, { tf, bajoTf, gTf, a0, inc: await Q("tubo_inclinacion"), aviso: await aviso() });
         await bajar(await P("pinza")); await hastaQueQuede("pinza_meta", await P("gradilla_hueco"), 16); await subir();
       }
     }

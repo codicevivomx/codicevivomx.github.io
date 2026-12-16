@@ -3,7 +3,7 @@
 // guarda su temperatura (o lo que haga falta) como estado en su módulo, y esto lee ese número cada cuadro.
 //
 //   brilloCalor(T, color) → k (0 apagado … 1 pleno) y deja en `color` el color de incandescencia (escala Chapman/Stirling)
-//   crearTemblor(renderer) → { fuente(id), pintar(escena, camara), activo, hay() }
+//   crearTemblor(renderer) → { fuente(id), firme(objeto), pintar(escena, camara), activo, hay() }
 //       el aire que tiembla sobre lo caliente: pintar() reemplaza a renderer.render. Sin nada caliente pinta directo; con algo
 //       caliente pinta la escena en una textura, la pasa a la pantalla y vuelve a pintar SOLO dentro de unas columnas
 //       verticales (una por fuente) con un corrimiento ondulado. fuente(id).poner({ base, alto, ancho, fuerza })
@@ -34,7 +34,7 @@ varying vec2 vUv;
 void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 // la columna: el corrimiento crece al subir (la pluma sube lisa y luego se rompe) y se apaga en las orillas y arriba
 const FRAG_T = /* glsl */`
-uniform sampler2D uTex; uniform vec2 uRes; uniform float uT, uFuerza;
+uniform sampler2D uTex, uFirme; uniform vec2 uRes; uniform float uT, uFuerza;
 varying vec2 vUv;
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
@@ -43,7 +43,11 @@ void main() {
   float a = uFuerza * lado * lado * alto;
   float y = vUv.y * 9.0 - uT * 5.5;
   vec2 d = vec2(sin(y * 2.3 + vUv.x * 7.0) + 0.6 * sin(y * 5.1 - vUv.x * 3.0), 0.5 * cos(y * 3.7 + vUv.x * 5.0));
-  gl_FragColor = texture2D(uTex, uv + d * a * 2.5 * (uRes.y / 900.0) / uRes);   // ≈ 2.5 px en un cel de 900 px de alto
+  // 18 dic (Gato: «demasiado fuerte, el tubo se ve doblado»): ≈ 1.1 px en un cel de 900 px de alto (antes 2.5), y lo que se
+  // sostiene no se deforma: ni sus pixeles se corren ni se traen pixeles suyos a los de junto (uFirme: su silueta)
+  vec2 o = d * a * 1.1 * (uRes.y / 900.0) / uRes;
+  float firme = max(texture2D(uFirme, uv).r, texture2D(uFirme, uv + o).r);
+  gl_FragColor = texture2D(uTex, uv + o * (1.0 - smoothstep(0.0, 0.5, firme)));
 }`;
 // pasar la textura a la pantalla tal cual (ya guarda sRGB, como la pantalla)
 const FRAG_COPIA = /* glsl */`
@@ -51,7 +55,10 @@ uniform sampler2D uTex; varying vec2 vUv;
 void main() { gl_FragColor = texture2D(uTex, vUv); }`;
 export function crearTemblor(renderer) {
   const escenaT = new THREE.Scene(), fuentes = new Map(), tam = new THREE.Vector2(), vT = new THREE.Vector3();
-  let rt = null, t0 = performance.now();
+  let rt = null, rtF = null, t0 = performance.now();
+  // la silueta de lo que se sostiene (capa 1), a media resolución; sin nada firme, una textura negra
+  const CAPA_FIRME = 1, matFirme = new THREE.MeshBasicMaterial({ color: 0xffffff }), nada = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); nada.needsUpdate = true;
+  let hayFirmes = false;
   const geo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   const copia = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
     fragmentShader: FRAG_COPIA, depthTest: false, depthWrite: false, blending: THREE.NoBlending, uniforms: { uTex: { value: null } } }));
@@ -61,7 +68,7 @@ export function crearTemblor(renderer) {
     fuente(id) {
       if (fuentes.has(id)) return fuentes.get(id);
       const mat = new THREE.ShaderMaterial({ vertexShader: VERT_T, fragmentShader: FRAG_T, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
-        uniforms: { uTex: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uT: { value: 0 }, uFuerza: { value: 0 } } });
+        uniforms: { uTex: { value: null }, uFirme: { value: nada }, uRes: { value: new THREE.Vector2(1, 1) }, uT: { value: 0 }, uFuerza: { value: 0 } } });
       const m = new THREE.Mesh(geo, mat); m.visible = false; m.frustumCulled = false; m.name = "temblor_" + id; escenaT.add(m);
       const f = {
         malla: m,
@@ -75,6 +82,9 @@ export function crearTemblor(renderer) {
       };
       fuentes.set(id, f); return f;
     },
+    // lo que la mano sostiene (tubo, pinzas, cápsula, cerillo, alambre): el aire caliente no lo deforma. Se llama cuando
+    // el objeto ya tiene sus contornos; las zonas de toque invisibles no cuentan
+    firme(raiz) { raiz?.traverse((o) => { if (o.isMesh && o.material?.visible !== false) { o.layers.enable(CAPA_FIRME); hayFirmes = true; } }); },
     hay() { if (!T.activo) return false; for (const f of fuentes.values()) if (f.malla.visible) return true; return false; },
     // en lugar de renderer.render(escena, camara); devuelve true si pintó el temblor (hay que seguir pintando cuadros)
     pintar(escena, camara, forzar = false) {
@@ -92,11 +102,21 @@ export function crearTemblor(renderer) {
       const tex = rt.texture; copia.material.uniforms.uTex.value = tex;
       renderer.render(escenaC, camara);   // limpia y pasa la escena a la pantalla
       if (!T.hay()) return false;
+      let firme = nada;
+      if (hayFirmes) {
+        const ax = Math.ceil(tam.x / 2), ay = Math.ceil(tam.y / 2);
+        if (!rtF || rtF.width !== ax || rtF.height !== ay) { rtF?.dispose(); rtF = new THREE.WebGLRenderTarget(ax, ay); }
+        const fondo = escena.background, om = escena.overrideMaterial, capas = camara.layers.mask;
+        escena.background = null; escena.overrideMaterial = matFirme; camara.layers.set(CAPA_FIRME);
+        renderer.setRenderTarget(rtF); renderer.clear(); renderer.render(escena, camara); renderer.setRenderTarget(null);
+        escena.background = fondo; escena.overrideMaterial = om; camara.layers.mask = capas;
+        firme = rtF.texture;
+      }
       const t = (performance.now() - t0) / 1000;
       camara.getWorldPosition(vT);
       for (const f of fuentes.values()) {
         if (!f.malla.visible) continue;
-        const u = f.malla.material.uniforms; u.uTex.value = tex; u.uRes.value.copy(tam); u.uT.value = t;
+        const u = f.malla.material.uniforms; u.uTex.value = tex; u.uFirme.value = firme; u.uRes.value.copy(tam); u.uT.value = t;
         f.malla.rotation.set(0, Math.atan2(vT.x - f.malla.position.x, vT.z - f.malla.position.z), 0);   // da la cara a quien mira
       }
       const auto = renderer.autoClear; renderer.autoClear = false;

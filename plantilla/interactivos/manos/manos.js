@@ -3,10 +3,10 @@
 // de la muñeca a las puntas (0.25 s); al soltar se deshace en partículas azules que suben y se apagan. Acompaña al
 // gesto del alumno (no lo hace por él): la página la pone en la pieza que se está moviendo y le dice qué tan bien va.
 //
-// Modelo: plantilla/modelos/manos/fuentes/mano.py → manos/mano.glb (16 KB): una mano derecha con 4 poses (shape keys)
+// Modelo: plantilla/modelos/manos/fuentes/mano.py → manos/mano.glb (25 KB): una mano derecha con 7 poses (shape keys: pellizcar, recorrer, girar, apretar y, por objeto, aros de las pinzas de crisol, mango de la pinza de madera y cerillo)
 // y, por pose, el punto de agarre (extras cv_<pose>, en el sistema de la mano: muñeca en el origen, dedos hacia +Y,
 // palma hacia −Z, pulgar hacia +X).
-// Mano 2 (encargo «calidad de la mano»): modelos/manos/fuentes/mano2.py → manos/mano2.glb (71 KB, 6 500 vértices, uñas,
+// Mano 2 (encargo «calidad de la mano»): modelos/manos/fuentes/mano2.py → manos/mano2.glb (74 KB, 6 500 vértices, uñas,
 // nudillos y pliegues) con esqueleto de 16 huesos; sus poses van en los extras (poses.<pose>.<hueso> = giro en el sistema
 // de la mano) y aquí se mezclan con los mismos pesos suavizados (transición suave). La página usa mano2.glb y, en calidad
 // «ligera», la mano 1 (mano.glb, morphs). Holograma: borde fresnel sin pixelado, halo (la piel inflada 2.2 mm, de
@@ -22,6 +22,7 @@
 //   MANO.orientar(camara, giro) → quaternion: llega de abajo a la derecha de la pantalla; giro (rad) la rota de frente
 //   MANO.orientarDesde(camara, desde, giro) → quaternion: la muñeca hacia `desde` (mundo, del agarre a la muñeca) y el dorso
 //                                          hacia quien mira; así la mano llega de un costado, nunca por encima de la flama (16 dic)
+//   MANO.orientarEje(camara, eje, desde, dorso, lado) → quaternion: la mano acomodada a la pieza (posturas por objeto: aros, mango, cerillo)
 //   MANO.peligro(ms) · la mano se pone roja `ms` (algo peligroso; el porqué lo dice el aviso de la página)
 //   MANO.dedo(clientX, clientY | null)     // nunca tapa el punto donde está el dedo: ahí se vuelve transparente
 //   MANO.soltar()                          // se deshace en partículas
@@ -121,11 +122,14 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
     blending: THREE.AdditiveBlending, side: THREE.BackSide, defines: { HALO: "" } });
   const raiz = new THREE.Group(); raiz.name = "mano_holograma"; raiz.visible = false; raiz.scale.set(lado === "izq" ? -escala : escala, escala, escala);   // izquierda: en espejo (three voltea las caras solo)
   const M = { lista: false, visible: false, encendida: leerEncendida(), poseActual: null, cargar, mostrar, pose, colocar, intensidad,
-    destello, parpadeo, dedo, soltar, demo, cortarDemo, paso, encender, agarre, orientar, orientarDesde, peligro, raiz, enDemo: () => !!dem, estilo: leerEstilo(), ponerEstilo,
+    destello, parpadeo, dedo, soltar, demo, cortarDemo, paso, encender, agarre, orientar, orientarDesde, orientarEje, peligro, raiz, enDemo: () => !!dem, estilo: leerEstilo(), ponerEstilo,
     puntoAgarre: () => (M.lista ? agarre().clone().multiply(raiz.scale).applyQuaternion(raiz.quaternion).add(raiz.position) : null),
     // para pruebas: lo que se ve de la mano; puntos(n): vértices de la piel en el mundo, en la pose actual (uno de cada n)
     puntos: (n = 25) => { if (!malla) return []; malla.updateMatrixWorld(true); const p = malla.geometry.attributes.position, l = [];
-      for (let k = 0; k < p.count; k += n) l.push((malla.isSkinnedMesh ? malla.getVertexPosition(k, new THREE.Vector3()) : new THREE.Vector3().fromBufferAttribute(p, k)).applyMatrix4(malla.matrixWorld)); return l; },
+      for (let k = 0; k < p.count; k += n) l.push(malla.getVertexPosition(k, new THREE.Vector3()).applyMatrix4(malla.matrixWorld)); return l; },   // con huesos o con shape keys (18 dic: la mano 1 salía en su pose base)
+    // para pruebas de las posturas: dónde quedó cada hueso (mano 2) y hacia dónde apuntan el pulgar, los dedos y el dorso
+    huesos: () => ({ ...(esq ? Object.fromEntries(esq.huesos.map((h) => [h.nombre, h.b.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(4))])) : {}),
+      ejes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((e) => new THREE.Vector3(...e).applyQuaternion(raiz.quaternion).toArray().map((v) => +v.toFixed(2))), eje: ejesPose[M.poseActual]?.toArray() }),
     estado: () => ({ lista: M.lista, visible: M.visible, encendida: M.encendida, pose: M.poseActual, peso: +(metas[M.poseActual] || 0).toFixed(2), fase, demo: !!dem, int: +U.uInt.value.toFixed(2),
       meta: metaInt, destello: +U.uDestello.value.toFixed(2), destellos, parpadeo: U.uParpadeo.value, chispas: chispas.visible, dedo: U.uDedo.value.toArray(), hueco: U.uHueco.value,
       pos: raiz.position.toArray(), estilo: M.estilo, lado, uVida: +U.uVida.value.toFixed(2), chispasN: nChispas,
@@ -149,14 +153,14 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
     if (halo) halo.visible = e.halo > 0;
     matP.color.set(e.aditiva ? "#7fd4ff" : "#eef6ff");
   }
-  const agarres = {}, pesos = {}, metas = {};
+  const agarres = {}, ejesPose = {}, pesos = {}, metas = {};
 
   function cargar() {
     if (cargando) return cargando;
     cargando = new Promise((ok) => cargador.load(url, (g) => {
       g.scene.traverse((o) => { if (o.isMesh) malla = o; if (o.name === "mano") nodo = o; });
       if (!malla) { ok(false); return; }
-      for (const [k, v] of Object.entries(nodo?.userData || {})) if (k.startsWith("cv_")) agarres[k.slice(3)] = new THREE.Vector3(...v);
+      for (const [k, v] of Object.entries(nodo?.userData || {})) if (k.startsWith("cv_")) (k.endsWith("_eje") ? ejesPose : agarres)[k.slice(3).replace(/_eje$/, "")] = new THREE.Vector3(...v);
       malla.material = mat; malla.frustumCulled = false; malla.renderOrder = 20;
       for (const n of Object.keys(malla.morphTargetDictionary || {})) { pesos[n] = 0; metas[n] = 0; }
       if (malla.isSkinnedMesh && nodo?.userData?.poses) esqueleto(g.scene, nodo.userData.poses);
@@ -197,6 +201,7 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
     }
   }
   function pose(nombre, peso = 1) {
+    if (M.lista && !(nombre in metas)) nombre = { aros: "pellizcar", cerillo: "pellizcar", mango: "apretar" }[nombre] || nombre;   // un modelo viejo en caché sin las posturas por objeto
     M.poseActual = nombre;
     for (const n of Object.keys(metas)) metas[n] = n === nombre ? peso : 0;
   }
@@ -234,6 +239,30 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
     if (z.lengthSq() < 1e-6) z.set(0, 1, 0).addScaledVector(y, -y.y);
     z.normalize(); if (giro) z.applyAxisAngle(y, giro);
     return qO.setFromRotationMatrix(mO.makeBasis(y.clone().cross(z), y, z));
+  }
+  // una postura por objeto (18 dic): la mano se acomoda a la pieza, no a la cámara.
+  // El eje de la postura (extras cv_<pose>_eje: de un aro al otro, el mango que cruza el puño, hacia dónde aprietan las
+  // yemas) queda EXACTO sobre `eje` (mundo); la muñeca, lo más hacia `desde`; de los dos sentidos del eje se toma el que
+  // deja el dorso más hacia `dorso`. Sin eje en el modelo (caché viejo), como orientarDesde.
+  const mH = new THREE.Matrix4(), mW = new THREE.Matrix4(), ABAJO = new THREE.Vector3(0, -1, 0), qA = new THREE.Quaternion();
+  const marco = (m, a, b) => { eX.copy(a).normalize(); eY.copy(b).addScaledVector(eX, -b.dot(eX)).normalize(); return m.makeBasis(eX, eY, eZ.crossVectors(eX, eY)); };
+  // Con `lado` (el cerillo: el palito atravesado entre las yemas): el eje va fijo y lo que se prueba en los dos sentidos
+  // es el lado del pulgar sobre `lado`.
+  const LADO = new THREE.Vector3(1, 0, 0), vB = new THREE.Vector3();
+  function orientarEje(camara, eje, desde, dorso, lado = null) {
+    const eh = ejesPose[M.poseActual]; if (!eh || !desde) return orientarDesde(camara, desde || eje);
+    marco(mH, eh, lado ? LADO : ABAJO).transpose();
+    let mejor = -2;
+    // con `lado` (el cerillo: eje = hacia dónde aprietan las yemas, lado = el palito) la muñeca sale de esos dos: se prueban
+    // los cuatro sentidos y gana el que deja la muñeca hacia `desde`; entre los dos que quedan, el del dorso hacia `dorso`
+    // (18 dic: solo con el dorso, que casi no cambia entre ellos, la mano brincaba de lado a media carrera)
+    for (const s of [1, -1]) for (const se of lado ? [1, -1] : [s]) {
+      qA.setFromRotationMatrix(marco(mW, vB.copy(eje).multiplyScalar(se), lado ? vA.copy(lado).multiplyScalar(s) : desde).multiply(mH));
+      let k = eZ.set(0, 0, 1).applyQuaternion(qA).dot(dorso || eY.setFromMatrixColumn(camara.matrixWorld, 2));
+      if (lado) k = k * 0.1 + eZ.copy(ABAJO).applyQuaternion(qA).dot(desde);
+      if (k > mejor) { mejor = k; qO.copy(qA); }
+    }
+    return qO;
   }
   const ROJO = new THREE.Color("#ff3b30"), ROJO_CLARO = new THREE.Color("#ffd2cc");
   function peligro(ms = 1500) { tPeligro = ms / 1000; U.uAzul.value.copy(ROJO); U.uClaro.value.copy(ROJO_CLARO); }

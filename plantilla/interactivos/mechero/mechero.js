@@ -104,7 +104,7 @@ function verTodo() {
   const o = { dir: DIR_TODO, evitar: EVITAR, margen: 0.85 }; if (PR?.id) o.objetos = [...todosTocables().filter((m) => !PR.tocables.includes(m)), ...PR.marco()];
   // prácticas: lo que se mueve (pinzas, cápsula, tubo) no decide el encuadre —al moverlo (o en la demo) la cámara viajaba bajo el
   // dedo, 17 dic—; deciden las marcas fijas: dónde reposa cada cosa y dónde quedan aros y mango al usarlos
-  const p = CAM?.verTodo(o);   // 0.85: ≥ 30 px de orilla, donde la flecha del kit ya no se recorre
+  const p = alcanzable(CAM?.verTodo(o));   // 0.85: ≥ 30 px de orilla, donde la flecha del kit ya no se recorre
   const M = CAM?.marco?.(); if (!p || !M || !(M.b > M.a)) return p;
   const r = renderer.domElement.getBoundingClientRect(); let a = M.a, b = M.b;
   for (const sel of EVITAR) for (const el of document.querySelectorAll(sel)) {
@@ -117,7 +117,19 @@ function verTodo() {
   const arriba = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 1);
   const ppm = (p.t.clone().addScaledVector(arriba, 0.01).project(c).y - p.t.clone().project(c).y) / 2 * r.height / 0.01;
   const m = ppm > 0 ? -dpx / ppm : 0;
-  return { p: p.p.clone().addScaledVector(arriba, m), t: p.t.clone().addScaledVector(arriba, m), d: p.d };
+  return alcanzable({ p: p.p.clone().addScaledVector(arriba, m), t: p.t.clone().addScaledVector(arriba, m), d: p.d });
+}
+// 18 dic (PC, 1552 × 762, Guíame de las prácticas): kit/camara.js no deja que la mira salga de la caja de la pieza; con la
+// tarjeta arriba a la izquierda «Ver todo» pedía una mira debajo de la mesa, el kit la regresaba y el reajuste la volvía a
+// pedir cada 0.6 s: la cámara no paraba y el clic caía en el viaje (no agarraba las pinzas). Aquí la pose se recorre entera
+// (cámara y mira, sin cambiar la dirección) para que la mira quede dentro de esa caja. Pedido a A en docs/carriles/C.md.
+const cajaMira = new THREE.Box3(), vMira = new THREE.Vector3();
+function alcanzable(p) {
+  if (!p) return p;
+  cajaMira.makeEmpty(); for (const m of todosTocables()) cajaMira.expandByObject(m); if (cajaMira.isEmpty()) return p;
+  cajaMira.expandByScalar(cajaMira.getSize(vMira).length() * 0.08);       // el kit: 10 %; aquí un poco menos, para no rozar su tope
+  const d = cajaMira.clampPoint(p.t, vMira).sub(p.t); if (d.lengthSq() < 1e-10) return p;
+  return { ...p, p: p.p.clone().add(d), t: p.t.clone().add(d) };
 }
 const otraPose = (p) => !!p && (Math.abs(p.p.distanceTo(p.t) / camara.position.distanceTo(controles.target) - 1) > 0.04 || p.t.distanceTo(controles.target) > 0.02);
 let tAjusteTodo = 0;
@@ -345,11 +357,14 @@ function rectPuntos(l, r) {          // rectángulo en pantalla de unos puntos d
 function franjaLibre() {
   const r = renderer.domElement.getBoundingClientRect(); let a = 0, b = r.height;
   const pasos = $("pasos"), min = pasos?.classList.contains("minimizada");
+  // 18 dic (Gato, en su cel): el texto de ayuda quedaba encima del mechero y los botones de abajo tapaban la caja de
+  // cerillos: la pista y la fila de botones también cuentan (en PC los botones van en el panel de la derecha: no tapan)
   const els = [$("vistas"), document.querySelector(".barra"), !pasos?.hidden && !min && pasos, document.querySelector(".zona-conocer"),
+    $("pista"), document.querySelector(".acciones"),
     ...document.querySelectorAll("#preparar > summary, #alternativos > summary")].filter(Boolean);
   for (const el of els) {
     if (el.closest("[hidden]")) continue;
-    const q = el.getBoundingClientRect(); if (!q.height || !q.width || q.bottom <= r.top || q.top >= r.bottom) continue;
+    const q = el.getBoundingClientRect(); if (!q.height || !q.width || q.bottom <= r.top || q.top >= r.bottom || q.left >= r.right || q.right <= r.left) continue;
     if ((q.top + q.bottom) / 2 < r.top + r.height / 2) a = Math.max(a, q.bottom - r.top + 6); else b = Math.min(b, q.top - r.top - 6);
   }
   return { a, b: Math.max(b, a + 80), r };
@@ -395,13 +410,51 @@ function calorEn(p, r = 0.014) {
   const t = temperaturaZona((p.y - b.y) * 1000);
   return t <= 30 ? 0 : t * (1 - 0.4 * d / ancho);
 }
+// el aire junto a p (°C): la columna que sube de la boca y una orilla angosta donde baja a la temperatura del cuarto. A un
+// lado de la boca no quema (ahí se acerca el cerillo); arriba de la flama sigue a cientos de grados (verificar cuántos)
+function aireEn(p) {
+  if (!MQ || !E.encendido) return 20;
+  const b = MQ.puntoBoca(), h = p.y - b.y; if (h < 0.01 || h > CALOR_H) return 20;
+  const d = Math.hypot(p.x - b.x, p.z - b.z), eje = Math.max(temperaturaZona(h * 1000), 150);
+  return 20 + (eje - 20) * (d <= CALOR_R ? 1 : Math.exp(-(d - CALOR_R) / 0.004));
+}
+// ---------------------------------------------------------------- peligro (18 dic): UN solo lugar decide el rojo
+// Gato: «la mano a veces no se pone roja cerca de la flama, pero sí con salpicaduras». Cada caso llamaba a MANO.peligro()
+// por su cuenta y con su reloj (junto a la flama, una vez cada 2.5 s y 1.5 s de rojo: a ratos se apagaba). Ahora, cada
+// cuadro, decidirPeligro() pregunta a cuánto está lo que la mano tiene cerca (o la punta de lo que lleva) y esta tabla
+// dice desde cuántos grados eso es peligroso. Nadie más pinta la mano de rojo.
+const PELIGROSO = {            // °C (los tres: verificar)
+  mano: 60,                    // la piel se quema en segundos
+  pinza_madera: 250,           // la madera se chamusca: en la flama solo va el fondo del tubo
+  papel: 230,                  // el papel se enciende (≈ 233 °C)
+};                             // las pinzas de crisol, el alambre y el cerillo aguantan la flama: no están en la tabla
+const SALPICA_C = 100;         // lo que alcanza a la mano de golpe (agua que brinca, vidrio o metal caliente que tocó)
+let manoOcupada = false, tFoco = 0, calorMano = 20, tAvisoPunta = 0, cuadrosRojos = 0;
+const foco = (ms = 1500) => { tFoco = Math.max(tFoco, performance.now() + ms); };
+function calorCercaDe(p) {     // °C de lo más caliente junto a p (mundo)
+  let c = aireEn(p);
+  if (performance.now() < tFoco) c = Math.max(c, SALPICA_C);
+  if (PR?.id) c = Math.max(c, PR.calorCerca(p));
+  return c;
+}
+function decidirPeligro() {
+  calorMano = 20;
+  if (!MANO.visible || MANO.enDemo()) return;
+  if (!gesto && !manoOcupada) return;                          // ya soltó: la mano se va (roja se quedaría sobre la flama para siempre)
+  const p = MANO.puntoAgarre(); if (!p) return;
+  calorMano = calorCercaDe(p);
+  let rojo = calorMano >= PELIGROSO.mano;
+  const h = PR?.id ? PR.herramienta() : null;                // la punta de lo que la mano lleva
+  if (h && calorEn(h.p) >= PELIGROSO[h.que]) { rojo = true; if (performance.now() - tAvisoPunta > 5000) { tAvisoPunta = performance.now(); aviso(h.texto, 5000); } }
+  if (rojo) { MANO.peligro(600); cuadrosRojos++; }   // 0.6 s: aguanta cuadros lentos sin parpadear
+}
 let tPeligro = 0;
 const TEXTO_MANO = "¡Por encima de la flama no! Ahí sube aire a cientos de grados y quema aunque no toques el fuego: la mano se queda a un lado.";
 const TEXTO_ALAMBRE = "¡Cuidado! Esa parte del alambre está encima de la flama y quema. El alambre se baja desde la pinza del soporte, a un lado de la flama.";
 // algo peligroso: la mano se pone roja (aparece donde pasó, si no estaba) y el aviso dice por qué
 function peligro(texto, punto) {
   if (!MANO.visible && punto && MANO.encendida) { MANO.mostrar("pellizcar"); MANO.colocar(punto, MANO.orientarDesde(camara, desdeAfuera(punto))); clearTimeout(tPeligro); tPeligro = setTimeout(() => { if (!gesto) MANO.soltar(); }, 1400); }
-  MANO.peligro(1500); vibrar([20, 30, 20]);
+  foco(); decidirPeligro(); vibrar([20, 30, 20]);
   if (texto) aviso(texto, 6500);
   if (texto === TEXTO_MANO || texto === TEXTO_ALAMBRE) pulso("mano_en_flama");
   cambio();
@@ -1030,15 +1083,27 @@ let demoVisto = "", flamaAntes = "apagada";
 const DEMOS_HECHOS = [];     // (pruebas) los pasos en los que la mano ya hizo su demostración
 const centro = (n) => partes[n].getWorldPosition(new THREE.Vector3());
 const enCaja = (x, y, z) => partes.mechero_caja_cerillos.localToWorld(new THREE.Vector3(x, y, z));
+// 18 dic, una postura por objeto (Gato: «la mano toma cada cosa como en la vida real»). El cerillo va atravesado entre
+// las yemas del pulgar, el índice y el medio, tomado por la cola; la muñeca queda del lado de afuera de la flama
+const MUNECA = new THREE.Vector3(0.3, -0.12, 0.95).normalize(), ARRIBA = new THREE.Vector3(0, 1, 0);
+function qCerillo() {
+  // la muñeca llega siempre del lado del alumno y de abajo (MUNECA, fija): con la dirección radial a la boca, al pasar junto
+  // al tubo la mano brincaba de un lado al otro, y con el cerillo apuntando a la boca salía por la izquierda (18 dic)
+  const m = MQ.cabezaMundo().sub(partes.mechero_cerillo.localToWorld(new THREE.Vector3(-0.0225, 0, 0))).normalize();
+  const e = m.clone().cross(MUNECA); if (e.lengthSq() < 0.01) e.copy(m).cross(ARRIBA);   // las yemas aprietan de lado: ni a lo largo del palito ni de la muñeca
+  return MANO.orientarEje(camara, e.normalize(), MUNECA, ARRIBA, m);
+}
+// las pinzas de crisol (dedos en los aros) y la pinza de madera (el puño en el mango): practicas.js dice cómo está la pieza
+const qPostura = (m) => { const o = PR.postura(m.post); return MANO.orientarEje(camara, o.eje, o.desde, o.dorso); };
 const DEMOS_PASO = {
-  sacar: () => ({ pose: "pellizcar", ms: 1600, cuadro: (k) => MANO.colocar(enCaja(CER.cab0.x - 0.0325 + 0.04 * suave(k), CER.cab0.y + 0.01 * suave(k), CER.cab0.z), MANO.orientar(camara)) }),
-  cerillo: () => { const l = ladoLija(); return { pose: "pellizcar", ms: 1400, cuadro: (k) => MANO.colocar(enCaja(0.035 - 0.04 * suave(Math.min(1, k * 1.6)), 0.019, l * 0.057), MANO.orientar(camara)) }; },   // la cola, con la cabeza sobre la lija
+  sacar: () => ({ pose: "cerillo", ms: 1600, cuadro: (k) => { const p = enCaja(CER.cab0.x - 0.0325 + 0.04 * suave(k), CER.cab0.y + 0.01 * suave(k), CER.cab0.z); MANO.colocar(p, qCerillo(p)); } }),
+  cerillo: () => { const l = ladoLija(); return { pose: "cerillo", ms: 1400, cuadro: (k) => { const p = enCaja(0.035 - 0.04 * suave(Math.min(1, k * 1.6)), 0.019, l * 0.057); MANO.colocar(p, qCerillo(p)); } }; },   // la cola, con la cabeza sobre la lija
 };
 const DEMOS = {
   // el cerillo llega a la boca desde un costado (la mano queda afuera de la columna de la flama, la muñeca abajo y afuera)
   cerillo: () => { const a = partes.mechero_caja_cerillos.localToWorld(new THREE.Vector3(0, 0.02, 0)), b = MQ.puntoBoca().clone(), lado = desdeAfuera(a).setY(0).normalize();
     const fin = b.clone().addScaledVector(lado, 0.032).add(new THREE.Vector3(0, -0.012, 0));
-    return { pose: "pellizcar", ms: 1800, cuadro: (k) => { const p = a.clone().lerp(fin, suave(k)); MANO.colocar(p, MANO.orientarDesde(camara, desdeAfuera(p))); } }; },
+    return { pose: "cerillo", ms: 1800, cuadro: (k) => { const p = a.clone().lerp(fin, suave(k)); MANO.colocar(p, qCerillo(p)); } }; },
   manguera: () => { const e = ejeManguera3d(); return { pose: "recorrer", ms: 2000, cuadro: (k) => MANO.colocar(enEje(e, 0.15 + 0.8 * suave(k)).add(vArriba), MANO.orientar(camara)) }; },
   gas: () => ({ pose: "girar", ms: 1500, cuadro: (k) => MANO.colocar(centro("mechero_llave_palanca"), MANO.orientar(camara, suave(k) * Math.PI / 2)) }),
   // el alambre: la mano toma la pinza y lo baja hasta justo arriba de la punta del cono (la pieza no se mueve: solo enseña)
@@ -1064,7 +1129,7 @@ function demoPractica(id) {
     return { pose: x.pose, ms: x.ms, cuadro: (k) => {
       const [k0, k1] = x.tramo || [0, 1], kk = Math.min(1, Math.max(0, (k - k0) / (k1 - k0)));
       const u = x.vaiven ? 0.5 - 0.5 * Math.cos(k * Math.PI * 2 * x.vaiven) : suave(kk);
-      x.mover?.(k); MANO.colocar(x.pos ? x.pos(k) : x.de.clone().lerp(x.a, u), MANO.orientarDesde(camara, x.desde));
+      x.mover?.(k); MANO.colocar(x.pos ? x.pos(k) : x.de.clone().lerp(x.a, u), x.post ? qPostura(x) : MANO.orientarDesde(camara, x.desde));
       if (k >= 1) x.fin?.(); sucio = true; } }; };
 }
 // la nuez de la pinza del alambre, en la varilla del soporte: su cara del lado del alumno (de ahí se toma)
@@ -1079,7 +1144,7 @@ function seguirMano() {
   let pose = null, punto = null, giro = 0, int = 0.5, desde = null, m = null;
   if (MQ.cayendo()) pose = null;                                    // se le cayó: la mano ya lo soltó
   else if (g?.cer || CER.fase || E.cerillo !== "guardado") {
-    pose = "pellizcar"; punto = partes.mechero_cerillo.localToWorld(vM.set(-0.01, 0, 0)); desde = desdeAfuera(punto);
+    pose = "cerillo"; punto = partes.mechero_cerillo.localToWorld(vM.set(-0.015, 0, 0)); desde = desdeAfuera(punto);   // por la cola
     int = E.cerillo !== "guardado" ? 1 - Math.min(1, MQ.cabezaMundo().distanceTo(MQ.puntoBoca()) / 0.15)
       : CER.fase === "afuera" ? Math.min(1, RASPA.vMax / 0.55) * (CER.sobre > 0 ? 1 : 0.5) : 0.3 + 0.7 * CER.s / SACAR;
   } else if (g?.control === "manguera" && !g.jala && g.kAhora != null) {
@@ -1093,11 +1158,14 @@ function seguirMano() {
     giro = THREE.MathUtils.degToRad(g.giro === "gas" ? E.llave : E.collarin);
     int = E.encendido ? MQ.calor() : 0.3;
   } else if (PR?.id && (m = PR.mano())) { pose = m.pose; punto = m.punto; desde = m.desde; int = m.int; }
-  if (!pose) { if (MANO.visible && !tPeligroVivo()) MANO.soltar(); return; }
+  manoOcupada = !!pose;
+  // gesto.aviso: el dedo sigue donde quema (el alambre sobre la flama): la mano se queda —y roja— hasta que lo quite; con
+  // solo el reloj del rojo, un cuadro lento lo vencía y la mano se deshacía con el dedo todavía ahí (18 dic)
+  if (!pose) { if (MANO.visible && !tPeligroVivo() && !gesto?.aviso) MANO.soltar(); return; }
   // última guarda: el agarre nunca queda en la columna caliente (lo que se lleva ya la rodea; esto cubre lo demás)
   const d = rodear(punto);
   if (d) { punto = punto.clone().add(d); if (gesto && !gesto.conocer && performance.now() - tAvisoMano > 2500) { tAvisoMano = performance.now(); peligro(TEXTO_MANO); } }   // solo si el dedo la lleva ahí (16 dic: al prender, la flama aparecía junto a la mano quieta del cerillo y contaba error)
-  MANO.mostrar(pose); MANO.intensidad(int); MANO.colocar(punto, desde ? MANO.orientarDesde(camara, desde, giro) : MANO.orientar(camara, giro));
+  MANO.mostrar(pose); MANO.intensidad(int); MANO.colocar(punto, pose === "cerillo" ? qCerillo(punto) : m?.post ? qPostura(m) : desde ? MANO.orientarDesde(camara, desde, giro) : MANO.orientar(camara, giro));
 }
 const tPeligroVivo = () => MANO.estado().peligro;
 function seguirIzquierda() {
@@ -1153,7 +1221,7 @@ function cuadro(t) {
   }
   if (MQ) { const q = E.quemadura; if (q && !quemAntes) peligro(null, MQ.puntoBoca().clone().add(new THREE.Vector3(0.012, -0.04, 0.012))); quemAntes = q; }   // tocó el tubo caliente: la mano roja
   if (tChispa > 0) { tChispa -= dt; CHISPA.material.opacity = Math.max(0, tChispa / 0.3); CHISPA.position.y += dt * 0.02; if (tChispa <= 0) { CHISPA.visible = false; CHISPA.position.y = 0; } sucio = true; }
-  if (MQ) { seguirMano(); seguirIzquierda(); }
+  if (MQ) { seguirMano(); seguirIzquierda(); decidirPeligro(); }
   if (MANO.paso(dt)) sucio = true;
   if (MANO_IZQ.paso(dt)) sucio = true;
   if (grieta && doblarManguera(dt)) sucio = true;
@@ -1231,7 +1299,8 @@ function iniciar() {
     const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     return new Promise((ok, mal) => cargador.parse(buf, "", (g) => ok(g.scene), mal)).then((g) => {
       prepararModelo(g);
-      PR = crearPracticas({ escena, camara, cargador, MQ, aviso, cambio, peligro, rodear, aPantalla, rayo, rc, materialNPR, contorno, sonarObjeto, roce, vibrar, MANO, MANO_IZQ, calorEn, TEMBLOR, VAPOR, HUMO_OSCURO, brilloCalor,
+      TEMBLOR.firme(sonda); TEMBLOR.firme(partes.mechero_cerillo);   // el aire caliente no deforma lo que se sostiene (18 dic)
+      PR = crearPracticas({ escena, camara, cargador, MQ, aviso, cambio, peligro, foco, rodear, aPantalla, rayo, rc, materialNPR, contorno, sonarObjeto, roce, vibrar, MANO, MANO_IZQ, calorEn, TEMBLOR, VAPOR, HUMO_OSCURO, brilloCalor,
         contornoRealce: (o) => contorno(o, 0.0017, matRealcePr ||= materialRealce()) });
       prepararKit();
       empezarDe(null);
@@ -1411,6 +1480,12 @@ window.__mechero = {
   // el camino con temblor (escena en una textura y a la pantalla) da los mismos píxeles que renderer.render (81 puntos)
   igualConTemblor: () => { const gl = renderer.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, leer = () => { const o = []; for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) { const px = new Uint8Array(4); gl.readPixels(W * i / 10 | 0, H * j / 10 | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); o.push(...px); } return o; };
     renderer.render(escena, camara); const a = leer(); const T0 = TEMBLOR.activo; TEMBLOR.activo = false; TEMBLOR.pintar(escena, camara, true); TEMBLOR.activo = T0; const b = leer(); let mx = 0, suma = 0; a.forEach((v, i) => { const d = Math.abs(v - b[i]); mx = Math.max(mx, d); suma += d; }); return { mx, medio: +(suma / a.length).toFixed(2) }; },
+  firmeIgual: (pts) => {
+    const gl = renderer.getContext(), px = new Uint8Array(4), k = renderer.domElement.width / renderer.domElement.getBoundingClientRect().width, H = renderer.domElement.height;
+    const leer = () => pts.map(([x, y]) => { gl.readPixels(Math.round(x * k), H - 1 - Math.round(y * k), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return [px[0], px[1], px[2]]; });
+    renderer.render(escena, camara); const a = leer(); TEMBLOR.pintar(escena, camara); const b = leer();
+    let mx = 0; a.forEach((v, i) => v.forEach((c, j) => { mx = Math.max(mx, Math.abs(c - b[i][j])); })); cambio(); return { mx, n: pts.length, temblando: TEMBLOR.hay() };
+  },
   fisica: () => ({ temblor: TEMBLOR.activo, flama: TEMBLOR.fuente("flama").fuerza, alambre: TEMBLOR.fuente("alambre").fuerza, brilloAlambre: brilloAlambre.visible ? +brilloAlambre.material.opacity.toFixed(3) : 0,
     colorAlambre: "#" + brilloAlambre.material.color.getHexString(), humo: HUMO.vivas, humoOscuro: HUMO_OSCURO.vivas, vapor: VAPOR.vivas, carbon: carbon?.visible ? +carbon.scale.x.toFixed(4) : 0, chispasPrende,
     cerillo: MQ.cerilloEstado().quemado, pr: PR?.fisica?.() || null }),
@@ -1425,7 +1500,11 @@ window.__mechero = {
   mirar: (p, t) => { orbitado = true; ponerCamara({ p: new THREE.Vector3(...p), t: new THREE.Vector3(...t) }); cambio(); },     // (pruebas) la cámara en p mirando a t
   tapaMano: (x, y, r = 12) => MANO.visible && MANO.puntos(6).some((p) => { const q = aPantalla(p); return Math.hypot(q.x - x, q.y - y) < r; }),
   practica: (id) => elegirPractica(id), pr: () => PR, nuez: () => aPantalla(nuezMundo()), alambreSobreFlama: (x, y) => alambreSobreFlama({ clientX: x, clientY: y }),
-  enCalor: (p) => enCalor(new THREE.Vector3(...p)), agarreMundo: () => MANO.puntoAgarre()?.toArray(), boca: () => MQ.puntoBoca().toArray(),
+  // a cuántos metros queda la piel de la mano del punto p (pruebas de las posturas por objeto)
+  manoA: (p) => { const q = new THREE.Vector3(...p); return +Math.min(...MANO.puntos(2).map((v) => v.distanceTo(q))).toFixed(4); },
+  manoHuesos: () => MANO.huesos(), postura: (q) => { const o = PR.postura(q); return { eje: o.eje.toArray(), desde: o.desde.toArray(), dorso: o.dorso.toArray() }; },
+  cerillo3d: () => ({ cola: partes.mechero_cerillo.localToWorld(new THREE.Vector3(-0.0225, 0, 0)).toArray(), cabeza: MQ.cabezaMundo().toArray(), agarre: partes.mechero_cerillo.localToWorld(new THREE.Vector3(-0.015, 0, 0)).toArray() }),
+  enCalor: (p) => enCalor(new THREE.Vector3(...p)), calorMano: () => Math.round(calorMano), cuadrosRojos: () => cuadrosRojos, aireEn: (p) => Math.round(aireEn(new THREE.Vector3(...p))), agarreMundo: () => MANO.puntoAgarre()?.toArray(), boca: () => MQ.puntoBoca().toArray(),
   pxPorMm, bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }), vista: () => vistaNormal,
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo, mq: () => MQ,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, gesto: () => gesto && { ...gesto, mech: !!gesto.mech }, mano: () => MANO.estado(), manoIzq: () => MANO_IZQ.estado(), chispas: () => chispas, cerilloFuera: () => +MQ.cabezaMundo().distanceTo(partes.mechero_caja_cerillos.getWorldPosition(new THREE.Vector3())).toFixed(4), cajaYBase: () => { const c = new THREE.Box3().setFromObject(partes.mechero_caja_cerillos), b = new THREE.Box3().setFromObject(partes.mechero_base), cc = c.getCenter(new THREE.Vector3()), bc = b.getCenter(new THREE.Vector3()); return { sep: +(Math.hypot(cc.x - bc.x, cc.z - bc.z) - (b.max.x - b.min.x) / 2 - Math.hypot(c.max.x - c.min.x, c.max.z - c.min.z) / 2).toFixed(4), y: +c.min.y.toFixed(4), toca: c.intersectsBox(b) }; }, cer: () => ({ fase: CER.fase, s: +CER.s.toFixed(4), k: +CER.k.toFixed(3), sobre: Math.round(CER.sobre) }),
