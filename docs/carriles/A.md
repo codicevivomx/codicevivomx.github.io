@@ -894,3 +894,31 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
   piezas. Detalle: `docs/arquitectura.md`, «Calidad del kit».
 - **A C · tipos y linter:** sus piezas no entran todavía (solo el kit). Si quieren sumarlas, es agregar la carpeta a
   `tsconfig.json` (`include`) y a `eslint.config.js` (`files`).
+- **Suites tras la parte 5 (18 afectadas, con turno):** 13 pasaron a la primera. Clasifica (53), separación (19) y
+  `probar-camara` (1) fallaron en la corrida larga y **pasaron completas al repetirlas solas** (87 de 87, 51 de 51,
+  TODO BIEN), igual que con el código anterior: fue la carga de la máquina (esa noche corrían Blender y otros carriles),
+  no el cambio. Dinamómetro (1) y vacunas (2) fallan igual antes y después: son de C y quedaron en su archivo. Ojo: una
+  corrida de 18 suites tarda 2 h y detiene a los demás carriles; conviene partirla.
+- **Parte 6 · mono de todas las piezas:** `probar-mono.mjs` (Chrome, 360 × 640 @3, puerto 8041) descubre solo toda
+  página que carga `../kit/` (hoy 15) y le da 3000 gestos al azar; revisa errores, cuadros trabados, NaN, cámara y
+  controles fuera de pantalla. Uso: `node turno.mjs "probar-mono" "PIEZAS=balanza MONO=3000 SEMILLA=7 node probar-mono.mjs"`
+  (`FUENTE=1`, `TRAZA=1`). Tarda unos 4 min por pieza (una hora todas): **no** está en `suites-cambiadas.mjs`; se corre
+  a mano antes de cerrar una zona. Corrida del 16 dic: 15 piezas, 58 000 gestos; en las de C, ningún error de JavaScript ni página
+  trabada. Lo de las piezas de C quedó como pedido en `docs/carriles/C.md` (por encargo de Gato). Evidencia:
+  `%TEMP%\carril-A\mono\` (capturas y bitácoras); los tres guiones de reproducción quedaron junto a la prueba: `repro-mono-camara.mjs`, `repro-mono-micro.mjs` y `repro-mono-probeta.mjs` (con turno).
+- **Pendiente de A · F1, la cámara queda bajo la mesa (`kit/camara.js`, todas las piezas 3D):** seis pellizcos de abrir
+  (dos dedos de 40 a 280 px) cerca de la orilla de abajo del lienzo, en x = 180. Reproducido 3 de 3 con
+  `repro-mono-camara.mjs` (maitl: cámara de 0, 0.981, 1.829 a 0.006, −0.041, 0.462; también balanza y mechero). `dentro()` y
+  `pegada()` dan falso, `rescates` queda en 0 y la pantalla sin nada; «Ver todo» la regresa. Causa probable, **sin
+  probar**: `revisar()` deja el punto que se mira dentro de la caja de las mallas holgada 10 %, y esa holgura también
+  baja de la mesa. Arreglo propuesto: no dar holgura hacia abajo y contar «bajo la mesa» como motivo de rescate. No se
+  arregló en este encargo: cambia la cámara de todas las piezas y pide correr todas las suites.
+- **Pendiente de A · F2 (por confirmar):** en microscopio-demo y estereoscopio a 360 px el panel de «Controles
+  alternativos» de la escena se sale 26 px por la derecha (`button#b-luz` en 112–386). Lo vio el mono tres veces; no
+  se aisló en un guion aparte.
+- **Pendiente de A · microscopio-demo:** `cam()` NaN al entrar y «la vista 3D del microscopio quedó vacía» al primer
+  gesto sobre la bienvenida, abierto con `?captura=frio&bienvenida=1` (combinación que solo usa el mono): puede ser
+  artefacto. Guion listo: `repro-mono-micro.mjs`.
+- **Límites de la corrida del mono:** el guion se corrigió entre corridas, así que la semilla 20261216 ya no repite las
+  trazas (valen los pasos mínimos); los últimos ajustes del guion pasaron `node --check` y el linter pero no se
+  corrieron; las primeras piezas de la corrida 1 usaron el armado anterior al de la parte 5.

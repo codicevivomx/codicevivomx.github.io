@@ -1194,3 +1194,54 @@ suben (`*.mp4` está en `.gitignore`). `captura-separacion.mjs` usa los mismos d
   cerillo» al día. Es el único gesto nuevo fuera de la separación; si Gato prefiere el toque, se regresa en 3 líneas.
 - **Ya fallaba antes (sin relación con la cámara):** prensa a 360 px, paso «aparatos»: la tarjeta de Guíame baja 7 px
   más allá de la mitad del lienzo (sale igual con la prensa sin este cambio).
+
+## Pendientes anotados por A · prueba del «mono» en todas las piezas del kit (16 dic)
+
+Los escribió el carril A por encargo expreso de Gato (encargo A del 16 dic, parte 6: «reporta cada falla que encuentres
+en piezas de C como pedido en docs/carriles/C.md, sin arreglarla tú»). A no tocó páginas ni modelos de C.
+
+**La prueba:** `plantilla/modelos/kit-instrumentos/fuentes/probar-mono.mjs`: miles de gestos al azar por pieza (toques,
+dobles, largos, arrastres de 1 a 3 dedos, pellizcos, cancelaciones a medias, texto en los campos) a 360 × 640 con DPR 3,
+y tras cada gesto revisa que nada truene, se trabe o salga de pantalla. Para repetir una pieza:
+`node turno.mjs "probar-mono" "PIEZAS=probeta MONO=3000 node probar-mono.mjs"` (con `FUENTE=1` los errores salen con
+nombre y línea; `TRAZA=1` imprime cada gesto). Capturas y bitácoras de esta corrida: `%TEMP%\carril-A\mono\`.
+
+**Resultado en piezas de C (≈ 3000 gestos cada una, semilla 20261216):** balanza, clasifica, dinamómetro,
+prensa-jeringas, sala-sonidos, mechero, ph, termómetro, separación, vacunas y probeta: **ningún error de JavaScript, ningún
+aviso de error y ninguna página trabada**. Lo que sí salió:
+
+1. **Probeta · la cámara da NaN (por confirmar la causa).** En las dos corridas, en el gesto 247: tras «Volver a Usar»,
+   con la lectura de cerca encima, un giro de dos dedos (231,225 y 274,351 → 256,222 y 249,354) deja `cam()` y
+   `objetivo()` del gancho en NaN durante 177 revisiones seguidas; después se recupera sola y el 3D se ve bien. No hay
+   error en consola. Salió igual dos veces, pero el guion que lo aísla (`plantilla/modelos/kit-instrumentos/fuentes/repro-mono-probeta.mjs`) no
+   alcanzó turno del semáforo: **verificar** con él antes de buscar la causa. Captura: `mono-probeta-e247-nan.png`.
+2. **Separación a 360 px · la lista de pasos de Guíame se encima.** Con la lista de los 44 pasos abierta, el letrero
+   «BRAZOS 0 + 0 + 0.00 g» y «Controles alternativos» quedan encima de la lista (tapan los pasos 31 a 42) y la tarjeta
+   tapa media fila de abajo («Ponte a prueba» sale cortado). Es de diseño, no un error del código. Captura:
+   `mono-separacion-e3289-inservible.png`.
+3. **Todas las piezas · pellizcar sobre un panel agranda toda la página.** Dos dedos sobre la bienvenida, «Ponte a
+   prueba», una respuesta, la tabla o un botón (no sobre el lienzo 3D) hacen el zoom del navegador y los controles fijos
+   se salen de pantalla hasta que el alumno des-pellizca. Pasó 63 veces en clasifica, 32 en dinamómetro y 25 en balanza.
+   Medido en Chrome con toques por CDP; **verificar en un cel real** antes de cambiar nada. Si se confirma, lo natural es
+   resolverlo una vez en el kit (lo vería A): díganlo aquí y no lo arreglen pieza por pieza.
+4. **Separación y termómetro · «tras el mono, arrastrar ya no gira la cámara» (probablemente NO es falla).** El mono
+   terminó con el Guíame abierto (separación) o con la lectura de cerca y sus controles alternativos abiertos
+   (termómetro) y no supo cerrarlos; con eso encima el arrastre no llega al lienzo. Se anota solo para que no
+   sorprenda si lo repiten.
+
+**Además, al correr las suites de las piezas tras la parte 5 (16 dic) salieron tres fallas que ya estaban antes de los
+cambios de A** (salen igual con el código anterior, commit bfcc7c0, y al repetirlas):
+
+5. **Dinamómetro a 360 px · `captura-dinamometro.mjs`:** «la tarjeta de Guíame no pasa de la mitad del lienzo en ningún
+   paso» falla en el paso «razon»: la tarjeta baja a 417 px y la mitad está en 400.
+6. **Vacunas a 360 y 390 px · `captura-vacunas.mjs`:** «paso 8 «vacunar» — flecha y contorno visibles» falla en los dos
+   anchos: hay contorno pero no flecha (`"flecha": false`) en «Sube «Vacunados» a 50 % o más».
+
+**No es de C (lo ve A, está en `docs/carriles/A.md`):** con seis pellizcos de abrir cerca de la orilla de abajo del lienzo
+la cámara del kit queda bajo la mesa y la pantalla sin nada (salió en maitl, mechero, ph, termómetro y balanza; «Ver
+todo» la regresa). Es de `kit/camara.js`, toca a todas las piezas 3D y no hay que arreglarlo en las páginas.
+
+**Qué no cubre el mono (para no leer de más el «ningún error»):** no apunta a perillas ni objetos del 3D (les pega por
+azar), pasa buena parte del tiempo dentro de paneles, en vacunas estuvo casi siempre dentro del iframe del microscopio,
+y solo revisa la cámara donde la pieza da el gancho `cam()` (clasifica, vacunas y sala-sonidos no lo tienen). Corre con
+GPU por software: los tiempos no valen como medida.
