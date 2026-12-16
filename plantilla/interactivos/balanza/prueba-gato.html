@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Balanza · página de prueba (16 dic)</title>
+<style>
+  body { margin: 0 auto; max-width: 720px; padding: 20px 16px 60px; font: 16px/1.45 system-ui, sans-serif; color: #1c1b19; background: #faf7f0; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 20px; color: #5b574f; }
+  a.abrir { display: inline-block; margin: 0 0 20px; padding: 12px 18px; border-radius: 12px; background: #1c1b19; color: #fff; font-weight: 600; text-decoration: none; }
+  ol { padding: 0; list-style: none; counter-reset: n; }
+  li { counter-increment: n; margin: 0 0 14px; padding: 14px 14px 12px; border: 1px solid #ddd6c8; border-radius: 14px; background: #fff; }
+  li h2 { font-size: 17px; margin: 0 0 6px; }
+  li h2::before { content: counter(n) ". "; }
+  li p { margin: 4px 0; }
+  li b { color: #23408e; }
+  label { display: flex; gap: 10px; align-items: center; margin-top: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
+  input[type=checkbox] { width: 22px; height: 22px; }
+  small { color: #5b574f; }
+</style>
+</head>
+<body>
+<h1>Balanza · página de prueba</h1>
+<p class="sub">Encargo C, parte 2: la balanza de triple brazo con técnica real. Cada punto dice qué hacer y qué debe pasar. Las marcas se guardan en este aparato.</p>
+<a class="abrir" href="index.html" target="_blank" rel="noopener">Abrir la balanza</a>
+<ol id="lista">
+  <li><h2>Cero con el tornillo, platillo limpio</h2>
+    <p><b>Haz:</b> abre «Guíame» en «Pesar un sólido». En el paso del paño, toca el platillo; luego frótalo con el dedo, de ida y vuelta. Después gira el tornillo de cero.</p>
+    <p><b>Debe pasar:</b> un toque no limpia (avisa que se frota); con tres pasadas el paño sigue al dedo, la mancha se va y queda limpio. Al girar el tornillo sale la mano con los dedos girando.</p></li>
+  <li><h2>La mano toma cada cosa a su modo</h2>
+    <p><b>Haz:</b> arrastra una pesa, la piedra, una moneda y la balanza (de la base, guardada).</p>
+    <p><b>Debe pasar:</b> las pesas y las monedas se pellizcan desde arriba; la piedra se toma a mano llena; la balanza se carga con las dos manos por la base. En cada paso de «Guíame» la mano hace sola el gesto una vez.</p></li>
+  <li><h2>De la pesa grande a la chica</h2>
+    <p><b>Haz:</b> con la piedra en el platillo, mueve primero la pesa de 10 g.</p>
+    <p><b>Debe pasar:</b> avisa que se empieza por la grande y lo cuenta como error. Empezando por la de 500 g y la de 100 g no dice nada.</p></li>
+  <li><h2>Ojos a la altura del fiel</h2>
+    <p><b>Haz:</b> con algo equilibrado, toca «Escribir la masa» viendo la balanza desde arriba. Luego arrastra hacia arriba en un espacio vacío hasta ver el fiel de frente y responde otra vez.</p>
+    <p><b>Debe pasar:</b> desde arriba no acepta la respuesta (el fiel se ve corrido); a su altura, o en la lectura de cerca, sí.</p></li>
+  <li><h2>No recargarse en la mesa</h2>
+    <p><b>Haz:</b> deja el dedo quieto sobre la mesa, junto a la balanza, un par de segundos.</p>
+    <p><b>Debe pasar:</b> el fiel brinca y no se detiene mientras el dedo siga ahí; al quitarlo se vuelve a parar.</p></li>
+  <li><h2>Nada caliente</h2>
+    <p><b>Haz:</b> elige la práctica «Pesar algo que estuvo al fuego». Intenta llevar el crisol al platillo de inmediato; luego espera.</p>
+    <p><b>Debe pasar:</b> al principio el crisol se ve al rojo y el aire tiembla encima; si lo tocas, la mano se pone roja y no lo toma. Ya sin temblor todavía avisa que se siente caliente; unos segundos después se deja llevar y pesar.</p></li>
+  <li><h2>Pesar un polvo (por diferencia)</h2>
+    <p><b>Haz:</b> elige «Pesar un polvo» y sigue «Guíame» hasta el final.</p>
+    <p><b>Debe pasar:</b> vidrio de reloj al platillo, se pesa vacío, luego con la sal, y se escribe la resta (25 g). Si escribes lo que marcan los brazos sin restar, no pasa. Al final: pesas en cero y platillo limpio.</p></li>
+  <li><h2>Ponte a prueba</h2>
+    <p><b>Haz:</b> abre «Ponte a prueba», contesta y haz los retos.</p>
+    <p><b>Debe pasar:</b> hay preguntas de paralaje, recargarse y el crisol; el reto «el crisol» se puede lograr; el de «pesar sal» sale en nivel prepa (abre la balanza con <code>?nivel=prepa</code> al final de la dirección).</p></li>
+  <li><h2>Sin manos</h2>
+    <p><b>Haz:</b> toca los brazos para leerlos de cerca, abre «Controles alternativos» y apaga «Manos holograma».</p>
+    <p><b>Debe pasar:</b> todo funciona igual, sin la mano. El botón «Pasar el paño» limpia el platillo sin frotar.</p></li>
+</ol>
+<p><small>La balanza de dos platillos con pesas queda para después, como instrumento aparte.</small></p>
+<script>
+// una casilla por punto; se guarda en el teléfono
+document.querySelectorAll("#lista li").forEach((li, i) => {
+  const l = document.createElement("label"), c = document.createElement("input"); c.type = "checkbox";
+  const k = "cv-prueba-balanza-16dic-" + i; try { c.checked = localStorage.getItem(k) === "1"; } catch {}
+  c.addEventListener("change", () => { try { localStorage.setItem(k, c.checked ? "1" : "0"); } catch {} });
+  l.append(c, "Ya lo probé y está bien"); li.append(l);
+});
+</script>
+</body>
+</html>

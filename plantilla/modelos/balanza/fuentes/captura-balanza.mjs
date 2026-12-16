@@ -4,7 +4,7 @@
 //     (por defecto %TEMP%\carril-C\balanza-capturas; al repo van en webp a la mitad: fuentes/capturas-pagina/)
 // env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ y microscopio-demo/ (por defecto plantilla/interactivos/).
 //      La página /balanza/ siempre se sirve desde el repo; lo demás, desde SITIO.
-//      SOLO=grupo[,grupo]: arranque | toques | fisica | errores | guia | lectura | conocer | prueba | visibles | extras
+//      SOLO=grupo[,grupo]: arranque | toques | fisica | errores | guia | lectura | conocer | prueba | visibles | tecnica | extras
 // Revisa: arranque sin errores, toques reales en el 3D (pesas, perilla, muestras, platillo; la cámara no gira con el dedo
 // en un control), el fiel (equilibrio, oscilación, topes), cada error con su consecuencia y su conteo, Guíame completa con
 // el archivo de datos, la lectura de cerca con los controles alternativos del kit, Conocer, Ponte a prueba, retos y evidencia.
@@ -98,6 +98,17 @@ const pon = (o) => evalua(`(Object.assign(__balanza.E, ${JSON.stringify(o)}), __
 const vista = async (n) => { await evalua(`__balanza.irA("${n}", true)`); await w(900); };
 async function quieto(ms = 6000) { await w(350); for (let t = 0; t < ms; t += 150) { if (await B("quieto()")) return true; await w(150); } return false; }
 const pesas = (a, b, c) => evalua(`(__balanza.moverPesa("mover_500", ${a}, true), __balanza.moverPesa("mover_100", ${b}, true), __balanza.moverPesa("mover_10", ${c}, true), true)`);
+// 16 dic (técnica real): ojos a la altura del fiel, frotar con el paño y sostener el dedo
+const aAltura = async () => { await evalua("__balanza.ponerCam([0.2, 0.13, 0.75], [0.203, 0.108, 0.02])"); await w(250); };
+async function frotar(x, y, idas = 5, a = 30) {
+  await puntero("abajo", x, y); await w(50);
+  let de = x;
+  for (let i = 0; i < idas; i++) { const hasta = x + (i % 2 ? -a : a); for (let k = 1; k <= 6; k++) { await puntero("mover", de + (hasta - de) * k / 6, y); await w(25); } de = hasta; }
+  await puntero("arriba", de, y); await w(600);
+}
+const libre = () => evalua("(() => { const r = document.getElementById('lienzo').getBoundingClientRect(); for (let y = r.top + r.height * 0.45; y < r.bottom - 40; y += 16) for (let x = r.left + 24; x < r.right - 24; x += 16) { const el = document.elementFromPoint(x, y); if (el?.tagName === 'CANVAS' && !__balanza.nodoEn(x, y)) return [x, y]; } return null; })()");
+// «agáchate»: arrastrar hacia arriba en un espacio vacío hasta ver el fiel de frente (como lo pide el paso «altura»)
+async function agacharse() { for (let k = 0; k < 4 && !(await S("a_la_altura")); k++) { const l = await libre(); if (!l) return false; await arrastrar(l[0], l[1], 0, -Math.min(220, l[1] - 70), 14); } return S("a_la_altura"); }
 const aviso = () => evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent");
 
 // ---------------------------------------------------------------- los datos de la página son los del carril
@@ -179,8 +190,11 @@ if (va("toques")) {
     await vista("platillo");
     const pp = await enPantalla("poner_muestra");
     await foto("cel-platillo-con-polvo.png");
-    await toque(pp.x, pp.y); await w(900);
-    anota("3D: tocar el platillo vacío pasa el paño", (await E("platillo_limpio")) === true, { bajo: await B(`nodoEn(${pp.x}, ${pp.y})`) });
+    await toque(pp.x, pp.y); await w(300);
+    anota("realismo «limpiar»: un toque al platillo no lo limpia (avisa que se frota)", (await E("platillo_limpio")) === false && /Frota/.test(await aviso()), { aviso: await aviso() });
+    const camF = await cam();
+    await frotar(pp.x, pp.y);
+    anota("3D: frotar el platillo de ida y vuelta con el paño lo limpia (y no gira la cámara)", (await E("platillo_limpio")) === true && camF === (await cam()), { bajo: await B(`nodoEn(${pp.x}, ${pp.y})`), pasadas: await B("pasadas()") });
     await vista("completa");
     const v = await B('pantallaMuestra("vidrio_reloj")');
     const bajo = await B(`nodoEn(${v.x}, ${v.y})`);
@@ -246,7 +260,10 @@ if (va("errores")) {
   const acepto = await evalua("__balanza.responder('10.3')");
   anota("error «leer_moviendose»: no acepta la respuesta con el fiel oscilando", acepto === false && (await errores("leer_moviendose")) === 1);
   await quieto();
-  anota("con el fiel quieto sí la acepta", (await evalua("__balanza.responder('10,3')")) === true && /Bien/.test(await aviso()), { aviso: await aviso() });
+  { const e0 = await errores("paralaje"), r = await evalua("__balanza.responder('10.3')"), nota = await evalua("document.getElementById('respuesta-nota').textContent");
+    anota("error «paralaje»: con el fiel quieto pero visto desde arriba no acepta la respuesta", r === false && (await errores("paralaje")) === e0 + 1 && /altura/.test(nota), { r, e0, e: await errores("paralaje"), nota, altura: await S("a_la_altura") }); }
+  await aAltura();
+  anota("con el fiel quieto y los ojos a su altura sí la acepta", (await evalua("__balanza.responder('10,3')")) === true && /Bien/.test(await aviso()), { aviso: await aviso() });
   await evalua("__balanza.quitarMuestra()"); await pesas(0, 0, 0); await evalua("__balanza.limpiarPlatillo()"); await w(800);
   // pesa fuera de su muesca (sin encaje automático, como en los retos)
   await pon({ encaje: false }); await evalua('__balanza.moverPesa("mover_100", 34, true)'); await w(400);
@@ -275,7 +292,8 @@ if (va("errores")) {
   anota("3D: llevarla de la base (despacio) la deja en la mesa, sin brinco del fiel", (await E("cargada")) === "en_mesa" && !/despacio/.test(await aviso()), { bajo: await B(`nodoEn(${b2.x}, ${b2.y})`), cargada: await E("cargada"), aviso: await aviso() });
   await pon({ cargada: "guardada", lugar: 1 }); await vista("guardada"); await quieto();
   { const b = await B('pantallaControl("cargar")'), m = await B("pantallaMesa()"), v0 = Math.abs(await E("vel"));
-    await puntero("abajo", b.x, b.y); await w(60); for (const k of [0.1, 0.5, 1]) await puntero("mover", b.x + (m.x - b.x) * k, b.y + (m.y - b.y) * k); await puntero("arriba", m.x, m.y); await w(700);   // de un jalón, sin pausas
+    const t0 = Date.now() / 1000, ev = (tipo, k, ms) => cdp("Input.dispatchTouchEvent", { type: tipo, timestamp: t0 + ms / 1000, touchPoints: tipo === "touchEnd" ? [] : [{ x: b.x + (m.x - b.x) * k, y: b.y + (m.y - b.y) * k }] });
+    await ev("touchStart", 0, 0); await w(60); await ev("touchMove", 0.1, 60); await ev("touchMove", 0.5, 85); await ev("touchMove", 1, 110); await ev("touchEnd", 1, 115); await w(700);   // con la hora del dedo: el Chrome de pruebas reparte los eventos más lento que un dedo   // de un jalón, sin pausas
     anota("realismo «mesa»: bajarla de golpe la deja en la mesa pero el fiel brinca y avisa", (await E("cargada")) === "en_mesa" && /despacio/.test(await aviso()), { cargada: await E("cargada"), aviso: await aviso(), v0, bajada: await B("bajada()"), d: Math.hypot(m.x - b.x, m.y - b.y) }); }
 }
 
@@ -310,12 +328,13 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
   const acciones = [
     ["cargar", "mesa", async () => { const b = await B('pantallaControl("cargar")'), m = await B("pantallaMesa()"); await arrastrar(b.x, b.y, m.x - b.x, m.y - b.y, 16); }],   // llevarla de la base (14 dic)
     ["mesa", "limpio", () => w(2200)],
-    ["limpio", "ceros", async () => { const p = await B('pantallaControl("poner_muestra")'); await toque(p.x, p.y); await foto("cel-guiame-pano.png"); }],
+    ["limpio", "ceros", async () => { const p = await B('pantallaControl("poner_muestra")'); await frotar(p.x, p.y); await foto("cel-guiame-pano.png"); }],
     ["ceros", "ajustar", () => pesas(0, 0, 0)],
     ["ajustar", "poner", () => pon({ cero: 0 })],
     ["poner", "p100", async () => { const m = await B('pantallaMuestra("piedra")'), pl = await B("pantallaPlatillo()"); await arrastrar(m.x, m.y, pl.x - m.x, pl.y - m.y, 16); }],   // con el dedo, de la mesa al platillo   // «p500» se marca solo: la piedra pesa menos de 100 g
     ["p100", "p10", () => pesas(0, 80, 0)],
-    ["p10", "cerca", () => pesas(0, 80, 6.4)],
+    ["p10", "altura", () => pesas(0, 80, 6.4)],
+    ["altura", "cerca", async () => { await quieto(); const ok = await agacharse(); await foto("cel-guiame-altura.png"); if (!ok) anota("Guíame «altura»: arrastrar hacia arriba en un espacio vacío baja la vista a la altura del fiel", false, { cam: await B("cam()") }); }],
     ["cerca", "leer", async () => { await quieto(); const p = await B('pantallaControl("balanza_brazo")'); await toque(p.x, p.y); await w(600); }],   // con el dedo, en los brazos
     ["leer", "quitar", async () => { await evalua("[...document.querySelectorAll('#paso-acciones button')][0].click()"); await w(300); await foto("cel-guiame-respuesta.png"); await evalua("document.getElementById('respuesta-valor').value = '86.4'; document.getElementById('respuesta-ok').click()"); await w(400); await evalua("__balanza.cerrarOcular()"); await w(600); }],
     ["quitar", "guardar", async () => { const p = await B('pantallaMuestra("piedra")'); await arrastrar(p.x, p.y, 0, 160, 14); }],   // con el dedo, del platillo a la mesa
@@ -332,15 +351,15 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
     if (de === "ajustar") anota("Guíame resalta el control del paso (perilla de cero)", antes.control === "girar_cero", antes);
     if (de === "p10") { await w(600); anota("«en_cero durante 1 s» no se cumple antes de equilibrar", (await paso()).id === "p10"); await foto("cel-guiame-p10.png"); }
     if (R && de === "leer") { await w(900); await R.revisar("paso «leer», lectura de cerca"); await foto("cel-guiame-lectura.png"); }
-    if (de !== "mesa") await revisarVista(de);
+    if (de !== "mesa" && de !== "altura") await revisarVista(de);   // «altura» no se toca: se mira
     await f();
     let ok = a ? await esperar(a, 7000) : (await paso()).paso === (await paso()).de;
     for (let t = 0; !a && !ok && t < 40; t++) { await w(100); const p = await paso(); ok = p.paso === p.de; }   // el último paso: con la PC cargada la animación tarda
     if (R) await R.revisar(`paso «${de}»`);
     if (!ok) { todo = false; anota(`Guíame: paso «${de}»`, false, await paso()); break; }
   }
-  anota("Guíame completa con el archivo de datos (15 de 15)", todo && (await paso()).paso === 15, await paso());
-  anota("pasos contados en la evidencia", (await B("sesion()")).pasos === 15, { pasos: (await B("sesion()")).pasos });
+  anota("Guíame completa con el archivo de datos (16 de 16)", todo && (await paso()).paso === 16, await paso());
+  anota("pasos contados en la evidencia", (await B("sesion()")).pasos === 16, { pasos: (await B("sesion()")).pasos });
   anota("Guíame: en cada paso se ve lo que hay que tocar y la flecha está encima", vistaOk.length >= 10 && vistaOk.every(Boolean), { revisados: vistaOk.length });
   await foto("cel-guiame-listo.png");
   if (R) { const r = R.resumen(); anotaG(`blindaje ${AN} × ${AL} @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 11 && r.campos >= 1, r); await evalua("localStorage.clear()"); }
@@ -446,7 +465,7 @@ if (va("prueba")) {
   await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Empezar reto/.test(b.textContent))?.click()"); await w(900);
   anota("reto 1 (moneda) activo, sin encaje automático", (await evalua("__balanza.prueba().reto.activo")) && (await B("reto()")) === "moneda" && (await E("encaje")) === false);
   await foto("cel-reto.png");
-  await evalua('__balanza.ponerMuestra("moneda_10")'); await pesas(0, 10, 0.3); await quieto();
+  await evalua('__balanza.ponerMuestra("moneda_10")'); await pesas(0, 10, 0.3); await quieto(); await aAltura();
   await evalua("__balanza.responder('10.3')"); await w(500);
   const retos1 = (await B("sesion()")).retos;
   anota("reto de la moneda logrado al responder 10.3 g", retos1.length === 1 && retos1[0].ok === true, { retos1 });
@@ -455,19 +474,34 @@ if (va("prueba")) {
   await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Repetir reto/.test(b.textContent))?.click()"); await w(900);
   anota("reto 2 empieza con el cero corrido y las pesas movidas", (await E("cero")) === 0.8 && (await S("lectura")) === 36.2 && (await evalua("__balanza.prueba().reto.activo")));
   // se salta el ajuste del cero: pesa la piedra con el cero corrido → no lo logra, y dice por qué
-  await pesas(0, 0, 0); await evalua('__balanza.ponerMuestra("piedra")'); await pesas(0, 80, 7.2); await quieto();
+  await pesas(0, 0, 0); await evalua('__balanza.ponerMuestra("piedra")'); await pesas(0, 80, 7.2); await quieto(); await aAltura();
   await evalua("__balanza.responder('87.2')"); await w(500);
   const retos2 = (await B("sesion()")).retos;
   anota("reto «desajustada» sin ajustar el cero: no se logra y dice qué faltó", retos2.length === 2 && retos2[1].ok === false && /cero/.test(await evalua("document.getElementById('prueba-cuerpo').textContent")), { texto: await evalua("document.querySelector('#prueba-cuerpo .prueba-explica').textContent") });
   await foto("cel-reto-fallado.png");
   await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Repetir reto/.test(b.textContent))?.click()"); await w(900);
-  await pesas(0, 0, 0); await pon({ cero: 0 }); await evalua('__balanza.ponerMuestra("piedra")'); await pesas(0, 80, 6.4); await quieto();
+  await pesas(0, 0, 0); await pon({ cero: 0 }); await evalua('__balanza.ponerMuestra("piedra")'); await pesas(0, 80, 6.4); await quieto(); await aAltura();
   await evalua("__balanza.responder('86.4')"); await w(500);
   anota("reto «desajustada» bien hecho: logrado", (await B("sesion()")).retos.at(-1).ok === true);
+  // 16 dic: retos «sal» (por diferencia, con el vidrio) y «crisol» (esperar a que se enfríe)
+  anota("al lograrlo, el siguiente reto de secundaria es «crisol» («sal» es de prepa)", (await B("reto()")) === "crisol", { reto: await B("reto()") });
+  await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Repetir reto/.test(b.textContent))?.click()"); await w(900);
+  anota("reto «crisol» empieza con el crisol al rojo, enfriándose", (await E("crisol_c")) > 400 && (await E("crisol_enfria")) === true && (await evalua("__balanza.prueba().reto.activo")), { c: await E("crisol_c") });
+  await pon({ crisol_c: 30 }); await evalua('__balanza.ponerMuestra("crisol_caliente")'); await pesas(0, 30, 2.5); await quieto(); await aAltura();
+  await evalua("__balanza.responder('32.5')"); await w(500);
+  anota("reto «crisol»: ya frío, logrado", (await B("sesion()")).retos.at(-1).ok === true, { reto: (await B("sesion()")).retos.at(-1) });
+  const nRespuestas = (await B("sesion()")).respuestas.length;
   await evalua("__balanza.prueba().abrir(false)"); await evalua("__balanza.abrirResumen(true)"); await w(400);
   await foto("cel-resumen.png");
   const txt = await evalua("document.getElementById('resumen-lista').textContent");
-  anota("resumen con los errores del archivo de datos y las respuestas", /Pesar sin ajustar el cero/.test(txt) && /Respuestas escritas/.test(txt) && /3 \/ 2/.test(txt), { txt: txt.slice(0, 400) });
+  anota("resumen con los errores del archivo de datos y las respuestas", /Pesar sin ajustar el cero/.test(txt) && /Respuestas escritas/.test(txt) && new RegExp(`${nRespuestas} / `).test(txt), { txt: txt.slice(0, 400), nRespuestas });
+  // nivel prepa: el reto «sal» (por diferencia, con el vidrio de reloj)
+  await abrir(412, 915, true, "?captura=1&nivel=prepa");
+  await evalua("__balanza.prueba().abrir(true)"); await w(400); await evalua('__balanza.ponerReto("sal")'); await empezar();
+  anota("reto «sal» (prepa) activo", (await B("reto()")) === "sal" && (await evalua("__balanza.prueba().reto.activo")), { reto: await B("reto()") });
+  await evalua('(__balanza.ponerRecipiente(true), __balanza.ponerMuestra("sal"), true)'); await pesas(0, 40, 3.4); await quieto(); await aAltura();
+  await evalua("__balanza.responder('25')"); await w(500);
+  anota("reto «sal»: en el vidrio de reloj y restando 18.4 g, logrado", (await B("sesion()")).retos.at(-1)?.ok === true, { reto: (await B("sesion()")).retos.at(-1) });
 }
 
 // ---------------------------------------------------------------- cada muestra se ve en el platillo (cel 360/390/412)
@@ -508,6 +542,147 @@ if (va("visibles")) {
       await foto(`cel-${id}-en-el-platillo.png`);
     }
   }
+}
+
+// ---------------------------------------------------------------- técnica real de la triple brazo (16 dic), en 360/390/412 y PC
+if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, true], [412, 915, true], [1280, 720, false]]) {
+  const anota = (t, ok, x) => anotaG(`${t} [${AN} × ${AL}]`, ok, x), foto = (a) => fotoG(`tec${AN}-${a}`);
+  const hastaQue = async (f, ms = 5000) => { for (let t = 0; t < ms; t += 150) { if (await f()) return true; await w(150); } return false; };
+  const H = () => B("mano()");
+  const soltarTodo = async () => { await puntero("arriba", 5, 5); await w(300); };
+  const Q = "?captura=1&calidad=media";          // el Chrome de pruebas dibuja por software (calidad ligera, sin temblor del aire)
+  await abrir(AN, AL, CEL, Q); await vista("completa");
+  anota("manos holograma: cargan después del arranque", await hastaQue(async () => (await H()).lista, 9000), await H());
+  // ---- ojos a la altura del fiel
+  anota("desde la vista normal (de arriba) no se está a la altura del fiel", (await S("a_la_altura")) === false);
+  anota("«agacharse»: arrastrar hacia arriba en un espacio vacío deja los ojos a la altura del fiel", await agacharse(), { cam: await B("cam()") });
+  await foto("altura.png");
+  // ---- posturas por objeto: la mano acompaña al dedo
+  await vista("brazos");
+  { const p = await B('pantallaControl("mover_100")');
+    await puntero("abajo", p.x, p.y); await w(60); for (let k = 1; k <= 6; k++) { await puntero("mover", p.x + 8 * k, p.y); await w(40); } await w(350);
+    const h = await H(), d = await B(`manoA(__balanza.mundoDe("balanza_jinete_100g"))`);
+    anota("mano: la pesa se pellizca (la mano va sobre la pesa que se arrastra)", h.visible && h.pose === "pellizcar" && d !== null && d < 0.05, { h, d });
+    await foto("mano-pesa.png"); await soltarTodo(); await pesas(0, 0, 0); }
+  await vista("cero");
+  { const c = await B('pantallaControl("girar_cero")');
+    await puntero("abajo", c.x, c.y + 4); await w(50);
+    for (let k = 1; k <= 4; k++) { await puntero("mover", c.x, c.y + 9 * k); await w(28); }
+    for (let k = 1; k <= 8; k++) { const a = (90 + 180 * k / 8) * Math.PI / 180; await puntero("mover", c.x + 36 * Math.cos(a), c.y + 36 * Math.sin(a)); await w(28); } await w(350);
+    const h = await H();
+    anota("mano: el tornillo de cero se gira con los dedos (pose «girar»)", h.visible && h.pose === "girar", h);
+    await soltarTodo(); await pon({ cero: 0 }); }
+  await vista("completa");
+  { const m = await B('pantallaMuestra("piedra")'), pl = await B("pantallaPlatillo()");
+    await puntero("abajo", m.x, m.y); await w(60); for (let k = 1; k <= 8; k++) { await puntero("mover", m.x + (pl.x - m.x) * k / 16, m.y + (pl.y - m.y) * k / 16); await w(35); } await w(350);
+    const h = await H();
+    anota("mano: la piedra se toma a mano llena (pose «apretar»)", h.visible && h.pose === "apretar", h);
+    await foto("mano-piedra.png"); await puntero("arriba", m.x, m.y); await w(700); await evalua("__balanza.quitarMuestra()"); await pon({ platillo_limpio: true }); }
+  // ---- de la pesa grande a la chica
+  await evalua('__balanza.ponerMuestra("piedra")'); await vista("brazos");
+  { const e0 = await errores("orden_pesas"), p = await B('pantallaControl("mover_10")');
+    await arrastrar(p.x, p.y, 60, 0);
+    anota("error «orden_pesas»: mover la pesa de 10 g antes que la de 100 g se cuenta y avisa", (await errores("orden_pesas")) === e0 + 1 && (await E("jinete_10")) > 0, { j10: await E("jinete_10"), aviso: await aviso() });
+    await pesas(0, 0, 0); await pon({ orden_mal: false });
+    const p1 = await B('pantallaControl("mover_100")');
+    await arrastrar(p1.x, p1.y, 40, 0);
+    anota("de la grande a la chica: mover primero la de 100 g no es error", (await errores("orden_pesas")) === e0 + 1 && (await E("jinete_100")) > 0, { j100: await E("jinete_100") }); }
+  await pesas(0, 80, 6.4); await quieto();
+  // ---- no recargarse en la mesa
+  await vista("completa");
+  { let l = null;                                 // un punto de la mesa, junto a la balanza, sin nada encima
+    for (const p of [[-0.3, 0, 0.27], [0.3, 0, 0.28], [0, 0, 0.3], [-0.38, 0, 0.12], [0.38, 0, 0.12]]) {
+      const q = await B(`pantallaDe(${JSON.stringify(p)})`);
+      if (await evalua(`document.elementFromPoint(${q.x}, ${q.y})?.tagName === 'CANVAS' && !__balanza.nodoEn(${q.x}, ${q.y})`)) { l = [q.x, q.y]; break; }
+    }
+    if (!l) { anota("hay un punto libre de la mesa junto a la balanza", false); l = await libre(); }
+    const e0 = await errores("recargarse");
+    await puntero("abajo", l[0], l[1]); await w(1100);
+    const rec = await E("recargado");
+    await w(1500);
+    anota("error «recargarse»: un dedo quieto en la mesa hace brincar el fiel y no lo deja parar", rec === true && (await errores("recargarse")) === e0 + 1 && (await E("fiel_quieto")) === false, { l, rec, quieto: await E("fiel_quieto") });
+    await foto("recargarse.png");
+    await puntero("arriba", l[0], l[1]); await w(300);
+    anota("al quitar la mano de la mesa el fiel se vuelve a detener", (await E("recargado")) === false && (await quieto(8000))); }
+  await evalua("__balanza.quitarMuestra()"); await pesas(0, 0, 0); await pon({ platillo_limpio: true });
+  // ---- nada caliente: el crisol recién salido del fuego
+  await pon({ crisol_c: 600, crisol_enfria: false }); await vista("completa"); await w(500);
+  anota("física visible: el aire tiembla sobre el crisol caliente y se ve al rojo", (await B("temblor()")) === true && (await B("brasa()")) === true, { temblor: await B("temblor()"), brasa: await B("brasa()") });
+  await foto("crisol-caliente.png");
+  { const c = await B('pantallaMuestra("crisol_caliente")'), pl = await B("pantallaPlatillo()"), e0 = await errores("tocar_caliente");
+    await puntero("abajo", c.x, c.y); await w(60); for (let k = 1; k <= 5; k++) { await puntero("mover", c.x + (pl.x - c.x) * k / 12, c.y + (pl.y - c.y) * k / 12); await w(35); } await w(250);
+    const h = await H();
+    for (let k = 6; k <= 12; k++) { await puntero("mover", c.x + (pl.x - c.x) * k / 12, c.y + (pl.y - c.y) * k / 12); await w(30); } await puntero("arriba", pl.x, pl.y); await w(500);
+    anota("error «tocar_caliente»: a 600 °C no se deja tomar, la mano se pone roja y se cuenta", (await E("muestra")) === "ninguna" && (await errores("tocar_caliente")) === e0 + 1 && h.peligro, { h, muestra: await E("muestra"), e0, e: await errores("tocar_caliente") });
+    await foto("crisol-quema.png");
+    anota("tocarlo lo deja enfriándose (ya no está al fuego)", (await E("crisol_enfria")) === true);
+    await w(1700); await pon({ crisol_c: 46, crisol_enfria: false }); await w(200);
+    const c2 = await B('pantallaMuestra("crisol_caliente")');
+    await toque(c2.x, c2.y);
+    anota("entre 44 y 49 °C avisa que sigue caliente, sin quemadura", /Todavía se siente caliente/.test(await aviso()) && (await errores("tocar_caliente")) === e0 + 1, { aviso: await aviso(), c: await E("crisol_c") });
+    anota("a 46 °C el aire ya no tiembla ni se ve al rojo, pero pesarlo todavía mueve el fiel", (await B("brasa()")) === false && (await S("caliente")) === false && (await S("crisol_frio")) === false);
+    await pon({ crisol_c: 80, crisol_enfria: true }); const t0 = Date.now();
+    anota("se enfría solo: de 80 °C baja de 44 °C en menos de 15 s", (await hastaQue(async () => (await E("crisol_c")) < 44, 15000)) && (await S("crisol_frio")), { ms: Date.now() - t0, c: await E("crisol_c") }); }
+  // ---- práctica «Pesar un polvo» (por diferencia), con Guíame y la mano que enseña
+  const paso = () => B("guia()");
+  let orden = [];
+  const llega = (id, ms = 7000) => hastaQue(async () => { const p = await paso(); return p.paso >= orden.indexOf(id); }, ms);
+  const sinViaje = async () => { for (let t = 0; t < 40 && (await B("viajando()")); t++) await w(100); await w(300); };
+  const escribir = async (v) => { await evalua("[...document.querySelectorAll('#paso-acciones button')][0].click()"); await w(300); await evalua(`document.getElementById('respuesta-valor').value = '${v}'; document.getElementById('respuesta-ok').click()`); await w(500); };
+  const llevar = async (id) => { for (let t = 0; t < 40 && (await B("viajando()")); t++) await w(100); await w(300); const m = await B(`pantallaMuestra("${id}")`), pl = await B("pantallaPlatillo()"); await arrastrar(m.x, m.y, pl.x - m.x, pl.y - m.y, 16); };
+  const sacar = async (id) => { for (let t = 0; t < 40 && (await B("viajando()")); t++) await w(100); await w(300); const p = await B(`pantallaMuestra("${id}")`); await arrastrar(p.x, p.y, 0, 160, 14); };
+  const frotarPlatillo = async () => { for (let t = 0; t < 40 && (await B("viajando()")); t++) await w(100); await w(400); const p = await B('pantallaControl("poner_muestra")'); await frotar(p.x, p.y); };
+  await evalua("localStorage.clear()"); await abrir(AN, AL, CEL, Q);
+  await evalua('document.getElementById("practica").value = "polvo"; document.getElementById("practica").dispatchEvent(new Event("change"))'); await evalua("__balanza.abrirGuia(true)"); await w(1500);
+  anota("práctica «polvo»: empieza en la mesa, limpia y en cero, en el paso del vidrio de reloj", (await B("practica()")) === "polvo" && (await E("cargada")) === "en_mesa" && (await S("en_cero")) && (await paso()).id === "vidrio" && (await paso()).de === 10, await paso());
+  anota("mano que enseña: en el paso hace sola el gesto (llevar el vidrio)", await hastaQue(async () => (await B("demos()")).includes("vidrio"), 4000), { demos: await B("demos()") });
+  await foto("polvo-1.png");
+  let bien = true; orden = (await B("L.datos.practicas.polvo.guia")).map((x) => x.id);
+  const sigue = async (id, f) => { if (!bien) return; await f(); bien = await llega(id); if (!bien) anota(`práctica: debía llegar a «${id}»`, false, await paso()); };
+  await w(2000);
+  await sigue("pv", () => llevar("vidrio_reloj"));
+  await sigue("altura", async () => { await pesas(0, 10, 8.4); await quieto(); });
+  await sigue("leer_v", async () => { await sinViaje(); await quieto(); if (!(await agacharse())) anota("práctica «polvo»: en el paso «altura» se puede bajar la vista con el dedo", false, { cam: await B("cam()") }); });
+  if (bien) { await sinViaje(); anota("ya a la altura del fiel, el paso de leer no mueve la cámara", (await S("a_la_altura")) === true); }
+  await sigue("sal", () => escribir("18.4"));
+  await sigue("ps", () => llevar("sal"));
+  await sigue("restar", async () => { await pesas(0, 40, 3.4); await quieto(); });
+  if (bien) { await sinViaje(); const e0 = await errores("paralaje"); await escribir("25");
+    anota("práctica «polvo»: en la segunda pesada, responder viendo desde arriba no pasa (paralaje)", (await paso()).id === "restar" && (await errores("paralaje")) === e0 + 1 && /altura/.test(await evalua("document.getElementById('respuesta-nota').textContent")));
+    await evalua("__balanza.abrirRespuesta(false)"); await aAltura(); }
+  if (bien) { await escribir("43.4"); anota("práctica «polvo»: escribir lo que marcan los brazos sin restar el vidrio no pasa", (await paso()).id === "restar" && /réstale/.test(await aviso()), { aviso: await aviso() }); }
+  await sigue("quitar", () => escribir("25"));
+  await sigue("guardar", async () => { await sacar("sal"); await sacar("vidrio_reloj"); });
+  // la sal fue en el vidrio: el platillo sigue limpio y el último paso se cumple solo al poner las pesas en cero
+  if (bien) { await pesas(0, 0, 0); bien = await hastaQue(async () => { const p = await paso(); return p.paso === p.de; }, 6000); }
+  anota("práctica «Pesar un polvo» completa con Guíame (10 de 10), sin regar la sal", bien && (await errores("directo_al_platillo")) === 0, await paso());
+  await foto("polvo-listo.png");
+  // ---- práctica «Pesar algo que estuvo al fuego»
+  await evalua("__balanza.abrirGuia(false)"); await evalua("__balanza.elegirPractica('caliente')"); await evalua("__balanza.abrirGuia(true)"); await w(1500);
+  anota("práctica «caliente»: empieza con el crisol al rojo en el paso de esperar", (await paso()).id === "esperar" && (await E("crisol_c")) > 400 && (await paso()).de === 8, { p: await paso(), c: await E("crisol_c") });
+  await foto("caliente-1.png");
+  bien = true; orden = (await B("L.datos.practicas.caliente.guia")).map((x) => x.id);
+  { const e0 = await errores("tocar_caliente");
+    await llevar("crisol_caliente");
+    anota("práctica «caliente»: llevarlo antes de tiempo quema y no avanza", (await errores("tocar_caliente")) === e0 + 1 && (await paso()).id === "esperar" && (await E("muestra")) === "ninguna"); }
+  await sigue("crisol", async () => { await w(1700); await pon({ crisol_c: 60 }); });   // el resto de la espera (≈ 5 s) corre de verdad
+  await sigue("pc", () => llevar("crisol_caliente"));
+  await sigue("altura", async () => { await pesas(0, 30, 2.5); await quieto(); });
+  await sigue("leer", async () => { await sinViaje(); await quieto(); await agacharse(); });
+  await sigue("quitar", async () => { await sinViaje(); await escribir("32.5"); });
+  await sigue("guardar", () => sacar("crisol_caliente"));
+  await sigue("limpiar", () => pesas(0, 0, 0));
+  if (bien) { await pon({ platillo_limpio: false }); await frotarPlatillo(); bien = await hastaQue(async () => { const p = await paso(); return p.paso === p.de; }, 6000); }
+  anota("práctica «Pesar algo que estuvo al fuego» completa con Guíame (8 de 8), sin pesarlo caliente", bien && (await errores("caliente")) === 0, await paso());
+  await foto("caliente-listo.png");
+  // ---- sin manos: el interruptor las apaga y todo sigue igual
+  await evalua("document.getElementById('a-manos').click()"); await w(200);
+  await evalua("__balanza.abrirGuia(false)"); await vista("brazos");
+  { const p = await B('pantallaControl("mover_100")');
+    await puntero("abajo", p.x, p.y); await w(60); for (let k = 1; k <= 6; k++) { await puntero("mover", p.x + 8 * k, p.y); await w(40); } await w(300);
+    anota("«Manos holograma» apagado: no sale la mano y la pesa se mueve igual", !(await H()).visible && (await E("agarrado")) === "mover_100", await H());
+    await soltarTodo(); }
+  await evalua("localStorage.clear()");
 }
 
 // ---------------------------------------------------------------- compu: mouse y rueda

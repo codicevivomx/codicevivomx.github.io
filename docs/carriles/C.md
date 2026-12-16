@@ -1863,6 +1863,38 @@ así cada Guíame pide solo lo nuevo. Datos con fuente al final de esta sección
    (`franjaLibre`): «Ver todo» acomoda el mechero y la caja de cerillos en lo que queda.
 6. **Agarre del kit.** El carril A no lo ha subido a main (15 dic, 21:30): queda pendiente; ver «Pedidos».
 
+## Encargo (16 dic) · Balanza y separación al nivel del mechero
+
+### Parte 2 · balanza de triple brazo con técnica real (camino A; la de dos platillos con pesas queda como instrumento aparte)
+
+- **Cero y platillo limpio:** el platillo vacío se limpia frotando con el paño (`crearFrotar` del kit, 3 pasadas de ida y
+  vuelta; el paño sigue al dedo y la mancha se desvanece). Un toque ya no limpia: avisa que se frota. Alternativo: «Pasar
+  el paño» en «Controles alternativos».
+- **De la pesa grande a la chica:** al soltar una pesa chica (arriba de cero) sin que las grandes estén en su muesca se
+  cuenta el error `orden_pesas`. La flecha del Guíame ya señalaba la que sigue.
+- **Ojos a la altura del fiel:** variable `a_la_altura` (cámara a 15° o menos de la altura del fiel y de frente, o la
+  lectura de cerca). Paso nuevo «altura» en el Guíame (arrastrar hacia arriba en un espacio vacío); responder viendo desde
+  arriba no se acepta y cuenta `paralaje`. 15° es criterio mío: verificar.
+- **No recargarse:** un dedo quieto 0.7 s sobre la mesa junto a la balanza hace brincar el fiel y no lo deja parar
+  (`recargarse`); al quitarlo se detiene.
+- **Nada caliente:** el crisol tiene temperatura (`crisol_c`, 600 °C de ejemplo: verificar) y se enfría solo desde que
+  se toca o se pone. Usa `CALOR` y `TIBIO` de `mechero/quemador.js`: desde 49 °C no se deja tomar (mano roja,
+  `tocar_caliente`), de 44 a 49 °C avisa, y abajo de 44 °C ya no mueve el fiel. Física visible: el fondo al rojo arriba
+  de 525 °C y el aire que tiembla encima (`crearTemblor` de `mechero/fisica.js`; en calidad ligera no se pinta).
+- **Manos holograma** (`interactivos/manos/`): una postura por objeto con las poses que ya existen (pesas, monedas,
+  vidrio y crisol se pellizcan; el tornillo se gira; piedra y botella a mano llena; el paño con la palma; la base con las
+  dos manos). En cada paso del Guíame la mano hace sola el gesto una vez. Interruptor y estilo en «Controles alternativos».
+- **Prácticas** (`practicas` en balanza.json, selector arriba): «Pesar un sólido» (la de siempre, 16 pasos), «Pesar un
+  polvo» (por diferencia con el vidrio de reloj, 10 pasos) y «Pesar algo que estuvo al fuego» (8 pasos). Retos nuevos:
+  «el crisol» (secundaria) y «pesar sal» (prepa); 3 preguntas nuevas.
+- **Causas encontradas con las capturas:** la botella de 1 L, al frente, tapaba el fiel visto a su altura → su lugar pasó
+  atrás a la derecha (`muestras.js`). El aviso «todavía caliente» lo pisaba el de «llévala con el dedo» → se queda el
+  primero. La prueba «bajarla de golpe» dependía de la velocidad de la máquina → ahora manda la hora del dedo.
+- **Suite:** `captura-balanza.mjs` 231 ok, 0 fallas; grupo nuevo `tecnica` en 360, 390, 412 y PC; Guíame en 360/390/412.
+- **Página de prueba:** `plantilla/interactivos/balanza/prueba-gato.html`.
+- **Sin verificar:** nada probado con un dedo real en un celular; el panel «Controles alternativos» de la lectura de
+  cerca se ve cortado a la derecha en la captura de 412 px (no revisé si ya pasaba antes).
+
 ## Pedidos
 - **C → A · `CAM.verTodo` puede pedir una mira fuera de la caja de la pieza (PC, tarjeta de Guíame alta):** el mismo
   kit la regresa en `revisar()` (`controles.target.clamp`) y quien reajusta «Ver todo» entra en un ciclo. En el mechero lo

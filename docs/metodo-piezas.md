@@ -232,3 +232,11 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - Mano: una postura por objeto (`aros`, `mango`, `cerillo`) en `manos/mano*.glb`; capturas en `docs/pulido/posturas/`.
 - Celular: el texto de ayuda y los botones de abajo cuentan en la franja libre.
 - Falta: conectar el mechero al agarre del kit cuando A lo suba (ver «Pedidos» en `docs/carriles/C.md`).
+
+## Estado al 16 dic (carril C: balanza con técnica real)
+
+- Balanza de triple brazo al nivel del mechero: limpiar frotando, de la pesa grande a la chica, ojos a la altura del
+  fiel, no recargarse, nada caliente (mismo límite que el mechero), manos holograma y tres prácticas con Guíame.
+  Suite 231 ok en 360/390/412/PC. Página de prueba: `plantilla/interactivos/balanza/prueba-gato.html`.
+- Falta: prueba de Gato en celular; datos «verificar» (600 °C del crisol, 15° de la altura). Detalle en
+  `docs/carriles/C.md` (encargo del 16 dic, parte 2). La balanza de dos platillos queda como instrumento aparte.
