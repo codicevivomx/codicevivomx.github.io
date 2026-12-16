@@ -187,7 +187,7 @@
    "autor": "Hernán Cortés",
    "obra": "Segunda Carta de Relación (1520), ed. México 1870",
    "anio": 1520,
-   "paginas": "143-147",
+   "paginas": "143-152",
    "url": "https://es.wikisource.org/wiki/P%C3%A1gina:13_Cartas_del_Famoso_Conquistador_Hern%C3%A1n_Cort%C3%A9s.pdf/154",
    "tipo": "crónica (descripción, no medida)"
   },
@@ -666,13 +666,13 @@
   {
    "sin_fuente": true,
    "medidas_sin_fuente": [
-    "ancho",
-    "alto",
-    "lugar de las cuatro puertas (a la mitad de cada lado)",
-    "ancho de las puertas (10 m)"
+    "ancho (12 m) y alto (1.5 m) de la plataforma",
+    "gradas (3 por cara, en lugar de escalinatas con alfardas por tramos)",
+    "lugar de los cuatro accesos (a la mitad de cada lado) y su ancho (10 m)",
+    "largo de los lados: se dejó el trazo por calles (335-436 m); LLA2011 estima 460 × 430 m"
    ],
    "id": "coatepantli",
-   "nombre": "Muro del recinto (coatepantli)",
+   "nombre": "Límite del recinto sagrado: plataforma perimetral con cuatro accesos (el «coatepantli» de la tradición)",
    "tipo": "plataforma",
    "forma": "polilínea con ancho",
    "medidas": {
@@ -683,13 +683,13 @@
        -201.1
       ],
       [
-       -75.5,
+       -80,
        -201.2
       ]
      ],
      [
       [
-       -62.6,
+       -58.1,
        -201.3
       ],
       [
@@ -703,14 +703,14 @@
        -201.4
       ],
       [
-       168.5,
-       -41.8
+       167.9,
+       -46.3
       ]
      ],
      [
       [
-       170.3,
-       -29
+       170.9,
+       -24.5
       ],
       [
        191.6,
@@ -723,14 +723,14 @@
        130.6
       ],
       [
-       -17.6,
-       160.1
+       -13.1,
+       159.5
       ]
      ],
      [
       [
-       -30.4,
-       162
+       -34.9,
+       162.6
       ],
       [
        -239.6,
@@ -743,14 +743,14 @@
        191.5
       ],
       [
-       -261.7,
-       1.7
+       -261.2,
+       6.1
       ]
      ],
      [
       [
-       -263.2,
-       -11.3
+       -263.7,
+       -15.7
       ],
       [
        -285.3,
@@ -758,8 +758,10 @@
       ]
      ]
     ],
-    "ancho": 3,
-    "alto": 3,
+    "ancho": 12,
+    "alto": 1.5,
+    "gradas": 3,
+    "huella": 1.2,
     "ancho_puerta": 10,
     "z": 1.3
    },
@@ -772,19 +774,30 @@
    "certeza": "baja",
    "fuente": [
     {
+     "clave": "LLA2011",
+     "dato": "p. 66 (p. 4 del PDF): «el límite perimetral del recinto no era un paramento vertical decorado con serpientes, como versa la creencia generalizada, sino una ancha plataforma similar a la de la Ciudadela de Teotihuacan, aunque de mucho menor altura»; sus fachadas tienen «una sucesión de alfardas y escalinatas»; se entraba subiendo y bajando sus escalinatas «o bien atravesar por los accesos ubicados en los lugares donde la plataforma se interrumpía»; tramos N-S de «unos 460 m» y E-O de «cerca de 430 metros»"
+    },
+    {
+     "clave": "LLA2011",
+     "dato": "p. 68 (p. 6 del PDF): el Plano de 1524 «muestra lo que parece ser una plataforma perimetral interrumpida por cuatro accesos»; Durán dice que el patio tenía cuatro entradas; Cortés, que era un «muro muy alto»"
+    },
+    {
      "clave": "GL1978",
      "dato": "p. 23: «un recinto circunscrito por una tapia llamada coatepantli, con cuatro accesos»"
     }
    ],
-   "nota": "Existe por la fuente, pero sus medidas no: va en gris."
+   "nota": "Sin almenas ni serpientes: LLA2011 explica que el muro almenado con serpientes (acuarelas y maqueta de Marquina) viene de un error de Solís; las cabezas de serpiente están en la plataforma del Templo Mayor. Medidas sin fuente: va en gris."
   },
   {
    "sin_fuente": false,
    "medidas_sin_fuente": [
     "retroceso de cada cuerpo (7 % del lado)",
-    "escalinata: ancho, salida y separación (va en gris)",
-    "capillas: medidas (van en gris)",
-    "altura de la plataforma"
+    "escalinata: ancho (34 m), salida (9 m), separación (2 m), peralte de los peldaños (0.4 m) y alfardas (2 m de ancho): en gris",
+    "capillas: planta (14 × 14 m), muros (6 m), puerta, techo (7 m) y almenas (1.2 m): en gris",
+    "plataforma de la etapa VII (la fuente dice que existía): alto (1.1 m, el de la IVb), frente poniente (16 m), pasillos (2.4 m) y sus 4 gradas: en gris",
+    "cabezas de serpiente: las 4 al pie de las alfardas tienen fuente para la etapa VII; su tamaño es el de las cabezas de la IVb",
+    "serpientes de la plataforma y las 4 cabezas laterales y de atrás: medidas y lugar de la etapa IVb, puestas en la VII (en gris)",
+    "número de peldaños: sale del peralte supuesto"
    ],
    "id": "templo_mayor",
    "nombre": "Templo Mayor, etapa VII (1502-1520)",
@@ -800,16 +813,51 @@
     "z": 1.3,
     "escalinata": {
      "ancho_total": 34,
-     "salida": 14,
+     "salida": 9,
      "separacion": 2,
-     "lado": "poniente"
+     "lado": "poniente",
+     "peralte": 0.4,
+     "alfarda_ancho": 2,
+     "alfarda_sobre": 0.5
     },
     "capillas": {
      "sur": "Huitzilopochtli",
      "norte": "Tláloc",
      "frente": 14,
      "fondo": 14,
-     "alto": 8
+     "atras": 2,
+     "alto": 6,
+     "muro": 1.2,
+     "puerta_ancho": 4,
+     "puerta_alto": 4,
+     "cornisa": 0.5,
+     "techo_alto": 7,
+     "almenas": {
+      "alto": 1.2,
+      "ancho": 1,
+      "cada": 2
+     }
+    },
+    "plataforma": {
+     "alto": 1.1,
+     "frente_poniente": 16,
+     "pasillo": 2.4,
+     "gradas": 4,
+     "huella": 0.35,
+     "escalinata_largo": 44
+    },
+    "cabezas": {
+     "ancho": 0.85,
+     "largo": 1.05,
+     "alto": 0.7,
+     "al_pie_de_alfardas": 4,
+     "laterales_y_posterior": 4
+    },
+    "serpientes_plataforma": {
+     "cuerpo_largo": 6.6,
+     "cuerpo_ancho": 0.6,
+     "cuerpo_alto": 0.6,
+     "cabeza_central": true
     }
    },
    "posicion": [
@@ -831,6 +879,18 @@
     {
      "clave": "BR2018",
      "dato": "otra medida de la última ampliación: 84 m norte-sur, 77 m este-oeste, unos 45 m de alto (no se usa: ver dudas)"
+    },
+    {
+     "clave": "LL2019",
+     "dato": "p. 206 (p. 7 del PDF): las capillas se alcanzaban «by a double staircase on the western façade, flanked by large snake heads carved in basalt»; p. 210 (p. 11 del PDF): «the four large serpent heads at the foot of the staircases' balustrades and the coarse stones embedded in the successive bodies of the pyramid»; tabla de p. 220 (p. 14 del PDF): «Merlons» (almenas) en lo alto de las dos capillas; «Four superimposed bodies: rough flanks»; «Apetlac (West platform)»; «Great undulating blue snake / ochre snake» y «Central axis: Large blue/ochre snake head»"
+    },
+    {
+     "clave": "LLA2011",
+     "dato": "p. 66-67 (p. 4 del PDF), etapa IVb: las cabezas al pie de las alfardas miden de 68 × 84 × 98 a 72 × 85 × 113 cm; las serpientes de la plataforma tienen cuerpos de 58 × 62 × 663 y 63 × 66 × 541 cm, con una cabeza central de 66 × 78 × 107 cm; otras cuatro cabezas «en las fachadas laterales y la fachada posterior»; plataforma de 8.6 m al poniente y 1.10 m de alto"
+    },
+    {
+     "clave": "HC1520",
+     "dato": "p. 148: «Hay bien cuarenta torres muy altas y bien obradas, que la mayor tiene cincuenta escalones para subir al cuerpo de la torre» (no se usa para contar peldaños)"
     }
    ],
    "nota": "Origen del sistema (0,0,0) en su centro por definición del encargo. OSM pone el centro de la zona arqueológica ~25 m al suroeste: ver dudas."
@@ -838,7 +898,7 @@
   {
    "sin_fuente": true,
    "medidas_sin_fuente": [
-    "todas las medidas (esquema: cada etapa dentro de la siguiente)"
+    "todas las medidas (esquema: cada etapa dentro de la siguiente, con escalinata y capillas como las de la VII a escala)"
    ],
    "id": "templo_mayor_etapa_I",
    "nombre": "Templo Mayor, etapa I (1325-1375)",
@@ -854,11 +914,38 @@
    "medidas": {
     "base_ex": 18.4,
     "base_ny": 17.2,
-    "alto": 13.5,
+    "alto": 5.1,
     "cuerpos": 4,
     "retroceso_por_cuerpo": 0.07,
     "z": 1.3,
-    "escala_esquema": 0.22
+    "escala_esquema": 0.22,
+    "escalinata": {
+     "ancho_total": 7.48,
+     "salida": 1.98,
+     "separacion": 0.44,
+     "lado": "poniente",
+     "peralte": 0.4,
+     "alfarda_ancho": 0.44,
+     "alfarda_sobre": 0.11
+    },
+    "capillas": {
+     "sur": "Huitzilopochtli",
+     "norte": "Tláloc",
+     "frente": 3.08,
+     "fondo": 3.08,
+     "atras": 0.44,
+     "alto": 1.32,
+     "muro": 0.26,
+     "puerta_ancho": 0.88,
+     "puerta_alto": 0.88,
+     "cornisa": 0.11,
+     "techo_alto": 1.54,
+     "almenas": {
+      "alto": 0.26,
+      "ancho": 0.22,
+      "cada": 0.44
+     }
+    }
    },
    "certeza": "baja",
    "fuente": [
@@ -876,7 +963,7 @@
   {
    "sin_fuente": true,
    "medidas_sin_fuente": [
-    "todas las medidas (esquema: cada etapa dentro de la siguiente)"
+    "todas las medidas (esquema: cada etapa dentro de la siguiente, con escalinata y capillas como las de la VII a escala)"
    ],
    "id": "templo_mayor_etapa_II",
    "nombre": "Templo Mayor, etapa II (1375-1427)",
@@ -892,11 +979,38 @@
    "medidas": {
     "base_ex": 27.6,
     "base_ny": 25.7,
-    "alto": 18.5,
+    "alto": 10.3,
     "cuerpos": 4,
     "retroceso_por_cuerpo": 0.07,
     "z": 1.3,
-    "escala_esquema": 0.33
+    "escala_esquema": 0.33,
+    "escalinata": {
+     "ancho_total": 11.22,
+     "salida": 2.97,
+     "separacion": 0.66,
+     "lado": "poniente",
+     "peralte": 0.4,
+     "alfarda_ancho": 0.66,
+     "alfarda_sobre": 0.17
+    },
+    "capillas": {
+     "sur": "Huitzilopochtli",
+     "norte": "Tláloc",
+     "frente": 4.62,
+     "fondo": 4.62,
+     "atras": 0.66,
+     "alto": 1.98,
+     "muro": 0.4,
+     "puerta_ancho": 1.32,
+     "puerta_alto": 1.32,
+     "cornisa": 0.17,
+     "techo_alto": 2.31,
+     "almenas": {
+      "alto": 0.4,
+      "ancho": 0.33,
+      "cada": 0.66
+     }
+    }
    },
    "certeza": "baja",
    "fuente": [
@@ -914,7 +1028,7 @@
   {
    "sin_fuente": true,
    "medidas_sin_fuente": [
-    "todas las medidas (esquema: cada etapa dentro de la siguiente)"
+    "todas las medidas (esquema: cada etapa dentro de la siguiente, con escalinata y capillas como las de la VII a escala)"
    ],
    "id": "templo_mayor_etapa_III",
    "nombre": "Templo Mayor, etapa III (1427-1440)",
@@ -930,11 +1044,38 @@
    "medidas": {
     "base_ex": 36.8,
     "base_ny": 34.3,
-    "alto": 23.4,
+    "alto": 15.4,
     "cuerpos": 4,
     "retroceso_por_cuerpo": 0.07,
     "z": 1.3,
-    "escala_esquema": 0.44
+    "escala_esquema": 0.44,
+    "escalinata": {
+     "ancho_total": 14.96,
+     "salida": 3.96,
+     "separacion": 0.88,
+     "lado": "poniente",
+     "peralte": 0.4,
+     "alfarda_ancho": 0.88,
+     "alfarda_sobre": 0.22
+    },
+    "capillas": {
+     "sur": "Huitzilopochtli",
+     "norte": "Tláloc",
+     "frente": 6.16,
+     "fondo": 6.16,
+     "atras": 0.88,
+     "alto": 2.64,
+     "muro": 0.53,
+     "puerta_ancho": 1.76,
+     "puerta_alto": 1.76,
+     "cornisa": 0.22,
+     "techo_alto": 3.08,
+     "almenas": {
+      "alto": 0.53,
+      "ancho": 0.44,
+      "cada": 0.88
+     }
+    }
    },
    "certeza": "baja",
    "fuente": [
@@ -952,7 +1093,7 @@
   {
    "sin_fuente": true,
    "medidas_sin_fuente": [
-    "todas las medidas (esquema: cada etapa dentro de la siguiente)"
+    "todas las medidas (esquema: cada etapa dentro de la siguiente, con escalinata y capillas como las de la VII a escala)"
    ],
    "id": "templo_mayor_etapa_IVa",
    "nombre": "Templo Mayor, etapa IVa (1440-1469)",
@@ -968,11 +1109,38 @@
    "medidas": {
     "base_ex": 46,
     "base_ny": 42.9,
-    "alto": 28.4,
+    "alto": 20.6,
     "cuerpos": 4,
     "retroceso_por_cuerpo": 0.07,
     "z": 1.3,
-    "escala_esquema": 0.55
+    "escala_esquema": 0.55,
+    "escalinata": {
+     "ancho_total": 18.7,
+     "salida": 4.95,
+     "separacion": 1.1,
+     "lado": "poniente",
+     "peralte": 0.4,
+     "alfarda_ancho": 1.1,
+     "alfarda_sobre": 0.28
+    },
+    "capillas": {
+     "sur": "Huitzilopochtli",
+     "norte": "Tláloc",
+     "frente": 7.7,
+     "fondo": 7.7,
+     "atras": 1.1,
+     "alto": 3.3,
+     "muro": 0.66,
+     "puerta_ancho": 2.2,
+     "puerta_alto": 2.2,
+     "cornisa": 0.28,
+     "techo_alto": 3.85,
+     "almenas": {
+      "alto": 0.66,
+      "ancho": 0.55,
+      "cada": 1.1
+     }
+    }
    },
    "certeza": "baja",
    "fuente": [
@@ -991,7 +1159,8 @@
    "sin_fuente": true,
    "medidas_sin_fuente": [
     "base (50.5 × 55 m): deducida, lo que queda dentro de los pasillos de la plataforma",
-    "alto, cuerpos y retroceso (esquema)"
+    "alto, cuerpos y retroceso (esquema)",
+    "escalinata y capillas: las de la VII a escala (esquema)"
    ],
    "id": "templo_mayor_etapa_IVb",
    "nombre": "Templo Mayor, etapa IVb (1469-1481)",
@@ -1007,10 +1176,37 @@
    "medidas": {
     "base_ex": 50.5,
     "base_ny": 55,
-    "alto": 33.3,
+    "alto": 25.7,
     "cuerpos": 4,
     "retroceso_por_cuerpo": 0.07,
-    "z": 2.4000000000000004
+    "z": 2.4000000000000004,
+    "escalinata": {
+     "ancho_total": 24.14,
+     "salida": 6.39,
+     "separacion": 1.42,
+     "lado": "poniente",
+     "peralte": 0.4,
+     "alfarda_ancho": 1.42,
+     "alfarda_sobre": 0.36
+    },
+    "capillas": {
+     "sur": "Huitzilopochtli",
+     "norte": "Tláloc",
+     "frente": 9.94,
+     "fondo": 9.94,
+     "atras": 1.42,
+     "alto": 4.26,
+     "muro": 0.85,
+     "puerta_ancho": 2.84,
+     "puerta_alto": 2.84,
+     "cornisa": 0.36,
+     "techo_alto": 4.97,
+     "almenas": {
+      "alto": 0.85,
+      "ancho": 0.71,
+      "cada": 1.42
+     }
+    }
    },
    "certeza": "baja",
    "fuente": [
@@ -1028,7 +1224,7 @@
   {
    "sin_fuente": true,
    "medidas_sin_fuente": [
-    "todas las medidas (esquema: cada etapa dentro de la siguiente)"
+    "todas las medidas (esquema: cada etapa dentro de la siguiente, con escalinata y capillas como las de la VII a escala)"
    ],
    "id": "templo_mayor_etapa_V",
    "nombre": "Templo Mayor, etapa V (1481-1486)",
@@ -1044,11 +1240,38 @@
    "medidas": {
     "base_ex": 64.4,
     "base_ny": 60.1,
-    "alto": 38.3,
+    "alto": 30.9,
     "cuerpos": 4,
     "retroceso_por_cuerpo": 0.07,
     "z": 1.3,
-    "escala_esquema": 0.77
+    "escala_esquema": 0.77,
+    "escalinata": {
+     "ancho_total": 26.18,
+     "salida": 6.93,
+     "separacion": 1.54,
+     "lado": "poniente",
+     "peralte": 0.4,
+     "alfarda_ancho": 1.54,
+     "alfarda_sobre": 0.39
+    },
+    "capillas": {
+     "sur": "Huitzilopochtli",
+     "norte": "Tláloc",
+     "frente": 10.78,
+     "fondo": 10.78,
+     "atras": 1.54,
+     "alto": 4.62,
+     "muro": 0.92,
+     "puerta_ancho": 3.08,
+     "puerta_alto": 3.08,
+     "cornisa": 0.39,
+     "techo_alto": 5.39,
+     "almenas": {
+      "alto": 0.92,
+      "ancho": 0.77,
+      "cada": 1.54
+     }
+    }
    },
    "certeza": "baja",
    "fuente": [
@@ -1068,7 +1291,8 @@
    "medidas_sin_fuente": [
     "0.4 m menos por lado que la VII, solo para que sus caras no se encimen en el render",
     "alto (36 m): supuesto de un modelo de ingeniería, no medida; ese estudio cuenta seis etapas",
-    "cuerpos y retroceso (los de la VII)"
+    "cuerpos y retroceso (los de la VII)",
+    "escalinata y capillas: las de la VII (en gris)"
    ],
    "id": "templo_mayor_etapa_VI",
    "nombre": "Templo Mayor, etapa VI (1486-1502)",
@@ -1087,7 +1311,34 @@
     "alto": 36,
     "cuerpos": 4,
     "retroceso_por_cuerpo": 0.07,
-    "z": 1.3
+    "z": 1.3,
+    "escalinata": {
+     "ancho_total": 33.66,
+     "salida": 8.91,
+     "separacion": 1.98,
+     "lado": "poniente",
+     "peralte": 0.4,
+     "alfarda_ancho": 1.98,
+     "alfarda_sobre": 0.5
+    },
+    "capillas": {
+     "sur": "Huitzilopochtli",
+     "norte": "Tláloc",
+     "frente": 13.86,
+     "fondo": 13.86,
+     "atras": 1.98,
+     "alto": 5.94,
+     "muro": 1.19,
+     "puerta_ancho": 3.96,
+     "puerta_alto": 3.96,
+     "cornisa": 0.5,
+     "techo_alto": 6.93,
+     "almenas": {
+      "alto": 1.19,
+      "ancho": 0.99,
+      "cada": 1.98
+     }
+    }
    },
    "certeza": "media",
    "fuente": [
@@ -1159,6 +1410,8 @@
   {
    "sin_fuente": false,
    "medidas_sin_fuente": [
+    "templo circular de arriba (12 m de diámetro, 6 m de alto), su techo cónico (7 m) y su puerta: en gris; la fuente solo dice que el templo era circular",
+    "escalinata de la fachada oriente (14 m de ancho, 5 m de salida, con alfardas): en gris",
     "fondo este-oeste («Its west-east dimensions are unknown»)",
     "alto",
     "que el círculo vaya atrás (al poniente)",
@@ -1175,7 +1428,19 @@
     "fondo_ex": 20,
     "alto": 6,
     "z": 1.3,
-    "fachada": "oriente"
+    "fachada": "oriente",
+    "templo_circular": {
+     "diametro": 12,
+     "alto": 6,
+     "techo_conico_alto": 7,
+     "puerta_ancho": 2.5,
+     "puerta_alto": 3
+    },
+    "escalinata": {
+     "ancho": 14,
+     "salida": 5,
+     "alfarda_ancho": 1.5
+    }
    },
    "posicion": [
     -202.7,
@@ -1194,6 +1459,10 @@
      "dato": "«un basamento que aún conserva los restos de dos cuerpos arquitectónicos»"
     },
     {
+     "clave": "INAH_EHE",
+     "dato": "Matos: «the circular shape of the temple and its serpent-mouth-shaped entrance»; entre lo hallado, «a biznaga-shaped battlement»"
+    },
+    {
      "clave": "OSM",
      "dato": "dirección Guatemala 16"
     }
@@ -1204,7 +1473,8 @@
    "medidas_sin_fuente": [
     "lugar este-oeste (centrado con el templo de Ehécatl)",
     "ancho del callejón y largo de los cabezales",
-    "alto de los muros"
+    "alto de los muros",
+    "muro que cierra los cabezales (1.5 m de ancho): en gris"
    ],
    "id": "juego_pelota",
    "nombre": "Juego de pelota (teotlachco)",
@@ -1216,6 +1486,7 @@
     "ancho_callejon": 10,
     "largo_cabezal": 8,
     "alto_muros": 3,
+    "muro_exterior": 1.5,
     "z": 1.3
    },
    "posicion": [
@@ -1245,7 +1516,8 @@
    "sin_fuente": false,
    "medidas_sin_fuente": [
     "se tomó el punto medio (38 × 13 m)",
-    "la torre de cráneos encima (no se modela)"
+    "postes: grueso (25 cm) y separación (80 cm) con fuente; su alto (5 m), que sea una sola fila a lo largo y las 6 varas: en gris",
+    "la torre de cráneos (no se modela)"
    ],
    "id": "tzompantli",
    "nombre": "Huei Tzompantli",
@@ -1255,7 +1527,15 @@
     "largo_ny": 38,
     "ancho_ex": 13,
     "alto": 0.7,
-    "z": 1.3
+    "z": 1.3,
+    "postes": {
+     "diametro": 0.25,
+     "cada": 0.8,
+     "alto": 5,
+     "filas": 1,
+     "varas": 6,
+     "vara_grueso": 0.08
+    }
    },
    "posicion": [
     -131.3,
@@ -1270,6 +1550,10 @@
      "dato": "«between 36 and 40 m long and 12 or 14 m wide»; «a low platform with a north-south orientation, approximately 70 cm high»; en República de Guatemala 24"
     },
     {
+     "clave": "INAH_TZ",
+     "dato": "en el piso de estuco hay «circular holes 25 cm in diameter arranged in lines every 80 cm, where the wooden posts or beams that supported the rods with the skulls» se colocaban"
+    },
+    {
      "clave": "OSM",
      "dato": "dirección Guatemala 24 (entre 22 y 26)"
     }
@@ -1279,7 +1563,10 @@
    "sin_fuente": true,
    "medidas_sin_fuente": [
     "tamaño: se usó el área excavada (34 × 21 m), no es el edificio",
-    "alto (1.2 m)"
+    "alto (1.2 m)",
+    "aposentos: su tamaño (2.5 × 3 m) tiene fuente; cuántos eran, su alto (3 m) y que formen dos filas con un patio en medio, no",
+    "almenas: su alto (más de 2 m) tiene fuente; cuántas y dónde, no",
+    "escalinata al sur: ancho y salida"
    ],
    "id": "calmecac",
    "nombre": "Calmécac (probable)",
@@ -1290,7 +1577,24 @@
     "ancho_ny": 21,
     "alto": 1.2,
     "z": 1.3,
-    "fachada": "sur"
+    "fachada": "sur",
+    "aposentos": {
+     "frente": 3,
+     "fondo": 2.5,
+     "alto": 3,
+     "filas": 2,
+     "patio": 8
+    },
+    "almenas": {
+     "alto": 2.2,
+     "ancho": 1.2,
+     "grueso": 0.4,
+     "cada": 3
+    },
+    "escalinata": {
+     "ancho": 12,
+     "salida": 2
+    }
    },
    "posicion": [
     -162.6,
@@ -1303,6 +1607,10 @@
     {
      "clave": "AM93",
      "dato": "p. 18-25: bajo el Centro Cultural de España (Guatemala 18 / Donceles 97), «hacia la esquina noroeste del cuadrángulo»; superficie excavada «de 34 por 21 m»; cuartos de «dos y medio por tres metros» sobre «una plataforma con escalinata en su fachada principal, que daba al sur»"
+    },
+    {
+     "clave": "AM93",
+     "dato": "pie de foto: «Almenas de más de 2 m de altura con forma de caracol seccionado»; «Probablemente, las almenas formaron parte de la decoración superior del edificio»"
     },
     {
      "clave": "OSM",
@@ -1489,16 +1797,30 @@
     "z": 1.3,
     "escalinata": {
      "ancho_total": 34,
-     "salida": 14,
+     "salida": 9,
      "separacion": 2,
-     "lado": "poniente"
+     "lado": "poniente",
+     "peralte": 0.4,
+     "alfarda_ancho": 2,
+     "alfarda_sobre": 0.5
     },
     "capillas": {
-     "sur": "",
-     "norte": "",
+     "sur": "Huitzilopochtli",
+     "norte": "Tláloc",
      "frente": 14,
      "fondo": 14,
-     "alto": 8
+     "atras": 2,
+     "alto": 6,
+     "muro": 1.2,
+     "puerta_ancho": 4,
+     "puerta_alto": 4,
+     "cornisa": 0.5,
+     "techo_alto": 7,
+     "almenas": {
+      "alto": 1.2,
+      "ancho": 1,
+      "cada": 2
+     }
     }
    },
    "posicion": [
@@ -1563,7 +1885,8 @@
    "medidas_sin_fuente": [
     "tramo de la puerta sur del recinto a San Antonio Abad (recta)",
     "tramo de Xólotl a Mexicaltzingo (recta)",
-    "altura sobre el lago"
+    "altura sobre el lago",
+    "largo de la cortadura de Xoloc (8 m)"
    ],
    "id": "calzada_iztapalapa",
    "nombre": "Calzada de Iztapalapa",
@@ -1668,6 +1991,119 @@
       -8637.7
      ]
     ],
+    "lineas": [
+     [
+      [
+       -69.1,
+       -201.2
+      ],
+      [
+       -138.2,
+       -1270.3
+      ],
+      [
+       -48.6,
+       -1274
+      ],
+      [
+       -149.2,
+       -1276.9
+      ],
+      [
+       -74.4,
+       -1277.2
+      ],
+      [
+       -152.1,
+       -1281.9
+      ],
+      [
+       -238.1,
+       -1379.9
+      ],
+      [
+       -264.5,
+       -1402.1
+      ],
+      [
+       -259.9,
+       -1412.7
+      ]
+     ],
+     [
+      [
+       -258.9,
+       -1420.4
+      ],
+      [
+       -555.1,
+       -3495.3
+      ],
+      [
+       -534.1,
+       -3496.7
+      ],
+      [
+       -558.9,
+       -3521.2
+      ],
+      [
+       -537.7,
+       -3522.5
+      ],
+      [
+       -559.7,
+       -3527.1
+      ],
+      [
+       -549.2,
+       -3607.1
+      ],
+      [
+       -574.6,
+       -3622.1
+      ],
+      [
+       -554.4,
+       -3642.7
+      ],
+      [
+       -584.5,
+       -3685.5
+      ],
+      [
+       -562.7,
+       -3698.8
+      ],
+      [
+       -567,
+       -3727.5
+      ],
+      [
+       -592.1,
+       -3733.5
+      ],
+      [
+       -568.7,
+       -3739.2
+      ],
+      [
+       -572.6,
+       -3741.5
+      ],
+      [
+       1205.6,
+       -8637.7
+      ]
+     ]
+    ],
+    "puntas_rectas": true,
+    "cortaduras": {
+     "centros_m": [
+      1595
+     ],
+     "largo": 8
+    },
     "ancho": 20,
     "z": 1,
     "largo_m": 9304
@@ -1702,18 +2138,31 @@
   {
    "sin_fuente": true,
    "medidas_sin_fuente": [
-    "largo del puente",
+    "largo de la cortadura y del puente (8 m)",
+    "ancho del puente (el de la calzada)",
     "lugar exacto (cruce de San Antonio Abad y Chimalpopoca)"
    ],
    "id": "corte_xoloc",
-   "nombre": "Cortadura y puente de Xoloc",
-   "tipo": "calzada",
-   "forma": "caja",
+   "nombre": "Puente de madera sobre la cortadura de Xoloc",
+   "tipo": "puente",
+   "forma": "piezas",
    "medidas": {
-    "largo": 10,
+    "piezas": [
+     {
+      "c": [
+       -258.3,
+       -1416.4
+      ],
+      "lx": 9,
+      "ly": 20,
+      "z0": 0.5,
+      "z1": 1.1,
+      "rot": -82.3
+     }
+    ],
+    "largo": 9,
     "ancho": 20,
-    "alto": 0.4,
-    "z": 1.2
+    "z": 1
    },
    "posicion": [
     -258.3,
@@ -1726,6 +2175,10 @@
     {
      "clave": "GL1978",
      "dato": "p. 22: «Casi a la salida de la ciudad presentaba una cortadura, que se llamaba Xoloc o Xoluco»"
+    },
+    {
+     "clave": "HC1520",
+     "dato": "p. 143: en las aberturas por donde cruza el agua «hay sus puentes de muy anchas y muy grandes vigas juntas y recias y bien labradas; y tales, que por muchas dellas pueden pasar diez de caballo juntos á la par»"
     }
    ],
    "nota": "Existe por la fuente; medidas no: puente en gris."
@@ -1765,7 +2218,7 @@
    "medidas_sin_fuente": [
     "trazo (recta de la puerta poniente a Popotla)",
     "lugar de la puerta (mitad del lado poniente)",
-    "cortaduras: la fuente no dice cuántas ni dónde (no se modelan)",
+    "cortaduras: la fuente no dice cuántas ni dónde; se puso una de 8 m cada 350 m sobre el agua",
     "altura sobre el lago"
    ],
    "id": "calzada_tlacopan",
@@ -1783,6 +2236,145 @@
       1968.2
      ]
     ],
+    "lineas": [
+     [
+      [
+       -262.4,
+       -4.8
+      ],
+      [
+       -1375.6,
+       496.7
+      ]
+     ],
+     [
+      [
+       -1382.9,
+       500
+      ],
+      [
+       -1694.7,
+       640.5
+      ]
+     ],
+     [
+      [
+       -1702,
+       643.8
+      ],
+      [
+       -2013.9,
+       784.3
+      ]
+     ],
+     [
+      [
+       -2021.1,
+       787.6
+      ],
+      [
+       -2333,
+       928
+      ]
+     ],
+     [
+      [
+       -2340.3,
+       931.3
+      ],
+      [
+       -2652.1,
+       1071.8
+      ]
+     ],
+     [
+      [
+       -2659.4,
+       1075.1
+      ],
+      [
+       -2971.2,
+       1215.6
+      ]
+     ],
+     [
+      [
+       -2978.5,
+       1218.9
+      ],
+      [
+       -3290.3,
+       1359.4
+      ]
+     ],
+     [
+      [
+       -3297.6,
+       1362.6
+      ],
+      [
+       -3609.4,
+       1503.1
+      ]
+     ],
+     [
+      [
+       -3616.7,
+       1506.4
+      ],
+      [
+       -3928.5,
+       1646.9
+      ]
+     ],
+     [
+      [
+       -3935.8,
+       1650.2
+      ],
+      [
+       -4247.6,
+       1790.7
+      ]
+     ],
+     [
+      [
+       -4254.9,
+       1793.9
+      ],
+      [
+       -4566.7,
+       1934.4
+      ]
+     ],
+     [
+      [
+       -4574,
+       1937.7
+      ],
+      [
+       -4641.7,
+       1968.2
+      ]
+     ]
+    ],
+    "puntas_rectas": true,
+    "cortaduras": {
+     "centros_m": [
+      1225,
+      1575,
+      1925,
+      2275,
+      2625,
+      2975,
+      3325,
+      3675,
+      4025,
+      4375,
+      4725
+     ],
+     "largo": 8
+    },
     "ancho": 22,
     "z": 1,
     "largo_m": 4803
@@ -1808,6 +2400,163 @@
      "dato": "Popotla"
     }
    ]
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "cuántos (uno cada 350 m sobre el agua) y dónde",
+    "largo (8 m) y ancho (el de la calzada)"
+   ],
+   "id": "puentes_tlacopan",
+   "nombre": "Puentes de madera sobre las cortaduras de la calzada de Tlacopan",
+   "tipo": "puente",
+   "forma": "piezas",
+   "medidas": {
+    "piezas": [
+     {
+      "c": [
+       -1379.3,
+       498.4
+      ],
+      "lx": 9,
+      "ly": 22,
+      "z0": 0.5,
+      "z1": 1.1,
+      "rot": 155.7
+     },
+     {
+      "c": [
+       -1698.4,
+       642.2
+      ],
+      "lx": 9,
+      "ly": 22,
+      "z0": 0.5,
+      "z1": 1.1,
+      "rot": 155.7
+     },
+     {
+      "c": [
+       -2017.5,
+       785.9
+      ],
+      "lx": 9,
+      "ly": 22,
+      "z0": 0.5,
+      "z1": 1.1,
+      "rot": 155.7
+     },
+     {
+      "c": [
+       -2336.6,
+       929.7
+      ],
+      "lx": 9,
+      "ly": 22,
+      "z0": 0.5,
+      "z1": 1.1,
+      "rot": 155.7
+     },
+     {
+      "c": [
+       -2655.7,
+       1073.5
+      ],
+      "lx": 9,
+      "ly": 22,
+      "z0": 0.5,
+      "z1": 1.1,
+      "rot": 155.7
+     },
+     {
+      "c": [
+       -2974.8,
+       1217.2
+      ],
+      "lx": 9,
+      "ly": 22,
+      "z0": 0.5,
+      "z1": 1.1,
+      "rot": 155.7
+     },
+     {
+      "c": [
+       -3293.9,
+       1361
+      ],
+      "lx": 9,
+      "ly": 22,
+      "z0": 0.5,
+      "z1": 1.1,
+      "rot": 155.7
+     },
+     {
+      "c": [
+       -3613,
+       1504.8
+      ],
+      "lx": 9,
+      "ly": 22,
+      "z0": 0.5,
+      "z1": 1.1,
+      "rot": 155.7
+     },
+     {
+      "c": [
+       -3932.2,
+       1648.5
+      ],
+      "lx": 9,
+      "ly": 22,
+      "z0": 0.5,
+      "z1": 1.1,
+      "rot": 155.7
+     },
+     {
+      "c": [
+       -4251.3,
+       1792.3
+      ],
+      "lx": 9,
+      "ly": 22,
+      "z0": 0.5,
+      "z1": 1.1,
+      "rot": 155.7
+     },
+     {
+      "c": [
+       -4570.4,
+       1936.1
+      ],
+      "lx": 9,
+      "ly": 22,
+      "z0": 0.5,
+      "z1": 1.1,
+      "rot": 155.7
+     }
+    ],
+    "largo": 9,
+    "ancho": 22,
+    "z": 1
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": 0,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "GL1978",
+     "dato": "p. 21: «De trecho en trecho presentaba cortaduras, sobre las cuales estaban instalados puentes»"
+    },
+    {
+     "clave": "HC1520",
+     "dato": "p. 143: en las aberturas por donde cruza el agua «hay sus puentes de muy anchas y muy grandes vigas juntas y recias y bien labradas; y tales, que por muchas dellas pueden pasar diez de caballo juntos á la par»"
+    }
+   ],
+   "nota": "Existen por la fuente; número, lugar y medidas no: en gris."
   },
   {
    "sin_fuente": false,
@@ -1961,12 +2710,59 @@
   {
    "sin_fuente": true,
    "medidas_sin_fuente": [
-    "ancho, alto, lado de la calzada y llegada"
+    "equivalencia en metros: «dos pasos» ≈ 1.4 m y «casi un estado» ≈ 1.6 m (supuesto)",
+    "grueso de los muros (0.25 m) y separación entre los caños (0.3 m)",
+    "lugar sobre el terraplén (al centro)"
+   ],
+   "id": "acueducto_chapultepec_canos",
+   "nombre": "Acueducto de Chapultepec: los dos caños sobre el terraplén",
+   "tipo": "acueducto",
+   "forma": "caños",
+   "medidas": {
+    "linea": [
+     [
+      -5268.6,
+      -1670.4
+     ],
+     [
+      -2565.4,
+      1032.8
+     ]
+    ],
+    "cano_ancho": 1.4,
+    "cano_alto": 1.6,
+    "muro": 0.25,
+    "separacion": 0.3,
+    "agua_alto": 1.2,
+    "z": 2,
+    "desplazamiento": 0
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": 0,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "HC1520",
+     "dato": "p. 152: por una calzada entran dos caños de argamasa, «tan anchos como dos pasos cada uno», «altos casi como un estado»; por uno «viene un golpe de agua dulce muy buena, del gordor de un cuerpo de hombre» y el otro va vacío para cuando limpian el primero; en las cortaduras el agua pasa «por unas canales tan gruesas como un buey, que son de la longura de las dichas puentes»"
+    }
+   ],
+   "nota": "Dos caños, uno con agua y otro vacío (Cortés); medidas en metros supuestas: en gris."
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "equivalencia en metros: «dos pasos» ≈ 1.4 m y «casi un estado» ≈ 1.6 m (supuesto)",
+    "grueso de los muros (0.25 m) y separación entre los caños (0.3 m)",
+    "lado de la calzada y llegada"
    ],
    "id": "acueducto_tlacopan",
-   "nombre": "Acueducto de Chapultepec (tramo junto a la calzada de Tlacopan)",
+   "nombre": "Acueducto de Chapultepec (los dos caños, sobre la calzada de Tlacopan)",
    "tipo": "acueducto",
-   "forma": "polilínea con ancho",
+   "forma": "caños",
    "medidas": {
     "linea": [
      [
@@ -1978,10 +2774,13 @@
       -4.8
      ]
     ],
-    "ancho": 2,
-    "alto": 1.5,
+    "cano_ancho": 1.4,
+    "cano_alto": 1.6,
+    "muro": 0.25,
+    "separacion": 0.3,
+    "agua_alto": 1.2,
     "z": 1,
-    "desplazamiento": 13
+    "desplazamiento": 9
    },
    "posicion": [
     0,
@@ -1994,6 +2793,10 @@
     {
      "clave": "GL1978",
      "dato": "p. 19-20: el caño corre por la calzada hasta el centro"
+    },
+    {
+     "clave": "HC1520",
+     "dato": "p. 152: por una calzada entran dos caños de argamasa, «tan anchos como dos pasos cada uno», «altos casi como un estado»; por uno «viene un golpe de agua dulce muy buena, del gordor de un cuerpo de hombre» y el otro va vacío para cuando limpian el primero; en las cortaduras el agua pasa «por unas canales tan gruesas como un buey, que son de la longura de las dichas puentes»"
     }
    ],
    "nota": "Existe por la fuente; medidas no: gris."
@@ -2001,6 +2804,8 @@
   {
    "sin_fuente": false,
    "medidas_sin_fuente": [
+    "surcos: 3 camellones de cultivo a lo largo de cada tira (la fuente da surcos de unos 10 cm, no cuántos ni su rumbo)",
+    "ahuejotes: la fuente dice estacas de ahuejote en la orilla; que hayan crecido como árboles, su alto (8 m) y cada cuánto: en gris",
     "se tomó el punto medio (16 × 2.25 m)",
     "alto sobre el agua (0.45 m)",
     "ancho del canal principal E-O (4 m)",
@@ -2038,7 +2843,19 @@
      "ancho": 4
     },
     "orientacion": "cuadros alternados N-S y E-O (cada cuadro: largo + canal)",
-    "z": 0
+    "z": 0,
+    "surcos": {
+     "por_tira": 3,
+     "ancho": 0.4,
+     "alto": 0.15
+    },
+    "arboles": {
+     "alto": 8,
+     "copa": 1,
+     "tronco": 0.25,
+     "tronco_alto": 2,
+     "cada_tiras": 2
+    }
    },
    "posicion": [
     0,
@@ -2061,6 +2878,10 @@
      "dato": "canal promedio 1.10 m"
     },
     {
+     "clave": "INAH_CHIN",
+     "dato": "las parcelas «las cercaban con piedras y se plantaban estacas de ahuejote que también ayudaban a contener dichas piedras y el núcleo de las chinampas»; canales «más pequeños de alrededor de 10 cm, que eran usados a manera de surcos sobre las chinampas»; «La mayoría estuvieron destinadas al cultivo»"
+    },
+    {
      "clave": "OSM",
      "dato": "Lorenzo Boturini 258"
     }
@@ -2073,7 +2894,11 @@
     "manzanas de 4 × 2 solares",
     "ancho de la calle (3 m): la fuente dice mitad tierra y mitad agua, sin medida (calles en gris)",
     "crujía (2.5 m, de los cuartos de 1.8-2.5 m) y alto (3 m, un nivel)",
-    "orientación de la retícula (la del Templo Mayor)"
+    "orientación de la retícula (la del Templo Mayor)",
+    "techos planos (azoteas) en todas las casas: la fuente pone jacales con techo de paja lejos del centro (no se modelan)",
+    "cada solar con 2, 3 o 4 crujías al azar y barda de 1.8 m (la fuente dice «walled compounds», sin medida)",
+    "puentes de vigas donde la calle cruza el canal: del ancho de la calle (en gris)",
+    "una canoa cada 30 tramos de canal y una persona cada 10 tramos de calle (en gris)"
    ],
    "id": "barrio_casas_tenochtitlan",
    "nombre": "Barrios de casas, calles y canales (Tenochtitlan)",
@@ -2483,12 +3308,29 @@
      "crujia": 2.5,
      "alto": 3,
      "patio": true,
-     "retiro": 0.5
+     "retiro": 0.5,
+     "crujias": [
+      2,
+      3,
+      4
+     ],
+     "barda": {
+      "alto": 1.8,
+      "ancho": 0.3
+     }
     },
+    "puentes": {
+     "grueso": 0.3
+    },
+    "canoas_cada": 30,
+    "personas_cada": 10,
     "orientacion_grados": -5.6,
     "z": 1,
     "partes_sin_fuente": [
-     "calles"
+     "calles",
+     "puentes",
+     "canoas",
+     "personas"
     ]
    },
    "posicion": [
@@ -2518,6 +3360,18 @@
     {
      "clave": "INAH_243",
      "dato": "cuartos de una casa junto a un canal, de 1.8 a 2.5 m de largo"
+    },
+    {
+     "clave": "VG1990",
+     "dato": "p. 22 del PDF: «si en verdad los techos planos predominaban en el centro de la ciudad, la construcción debe haber sido de relativa buena calidad»; las «casas de azotea» eran construcciones sólidas; «en las zonas lejanas al centro lo usual serían los jacales», con techos de paja"
+    },
+    {
+     "clave": "HC1520",
+     "dato": "p. 143: en las aberturas por donde cruza el agua «hay sus puentes de muy anchas y muy grandes vigas juntas y recias y bien labradas; y tales, que por muchas dellas pueden pasar diez de caballo juntos á la par»"
+    },
+    {
+     "clave": "GL1978",
+     "dato": "p. 19 (Conquistador Anónimo): salen «por la parte de agua en sus barquillas y canoas, que son de un madero cóncavo, si bien hay algunas tan grandes que cómodamente caben dentro cinco personas»"
     }
    ],
    "nota": "Casas de un nivel alrededor de un patio, en solares; entre manzanas, calle de tierra junto a un canal."
@@ -2529,7 +3383,11 @@
     "manzanas de 4 × 2 solares",
     "ancho de la calle (3 m): la fuente dice mitad tierra y mitad agua, sin medida (calles en gris)",
     "crujía (2.5 m, de los cuartos de 1.8-2.5 m) y alto (3 m, un nivel)",
-    "orientación de la retícula (la del Templo Mayor)"
+    "orientación de la retícula (la del Templo Mayor)",
+    "techos planos (azoteas) en todas las casas: la fuente pone jacales con techo de paja lejos del centro (no se modelan)",
+    "cada solar con 2, 3 o 4 crujías al azar y barda de 1.8 m (la fuente dice «walled compounds», sin medida)",
+    "puentes de vigas donde la calle cruza el canal: del ancho de la calle (en gris)",
+    "una canoa cada 30 tramos de canal y una persona cada 10 tramos de calle (en gris)"
    ],
    "id": "barrio_casas_tlatelolco",
    "nombre": "Barrios de casas, calles y canales (Tlatelolco)",
@@ -2773,12 +3631,29 @@
      "crujia": 2.5,
      "alto": 3,
      "patio": true,
-     "retiro": 0.5
+     "retiro": 0.5,
+     "crujias": [
+      2,
+      3,
+      4
+     ],
+     "barda": {
+      "alto": 1.8,
+      "ancho": 0.3
+     }
     },
+    "puentes": {
+     "grueso": 0.3
+    },
+    "canoas_cada": 30,
+    "personas_cada": 10,
     "orientacion_grados": -5.6,
     "z": 1,
     "partes_sin_fuente": [
-     "calles"
+     "calles",
+     "puentes",
+     "canoas",
+     "personas"
     ]
    },
    "posicion": [
@@ -2808,6 +3683,18 @@
     {
      "clave": "INAH_243",
      "dato": "cuartos de una casa junto a un canal, de 1.8 a 2.5 m de largo"
+    },
+    {
+     "clave": "VG1990",
+     "dato": "p. 22 del PDF: «si en verdad los techos planos predominaban en el centro de la ciudad, la construcción debe haber sido de relativa buena calidad»; las «casas de azotea» eran construcciones sólidas; «en las zonas lejanas al centro lo usual serían los jacales», con techos de paja"
+    },
+    {
+     "clave": "HC1520",
+     "dato": "p. 143: en las aberturas por donde cruza el agua «hay sus puentes de muy anchas y muy grandes vigas juntas y recias y bien labradas; y tales, que por muchas dellas pueden pasar diez de caballo juntos á la par»"
+    },
+    {
+     "clave": "GL1978",
+     "dato": "p. 19 (Conquistador Anónimo): salen «por la parte de agua en sus barquillas y canoas, que son de un madero cóncavo, si bien hay algunas tan grandes que cómodamente caben dentro cinco personas»"
     },
     {
      "clave": "INAH_170",
@@ -3107,6 +3994,9 @@
   {
    "sin_fuente": false,
    "medidas_sin_fuente": [
+    "surcos: 3 camellones de cultivo a lo largo de cada tira (la fuente da surcos de unos 10 cm, no cuántos ni su rumbo)",
+    "ahuejotes: la fuente dice estacas de ahuejote en la orilla; que hayan crecido como árboles, su alto (8 m) y cada cuánto: en gris",
+    "una canoa cada 12 solares, en el canal de 4 m (en gris)",
     "que estén en la orilla sur (y < −1100) y oriente (x > 700): el encargo; la fuente solo dice «hacia las orillas»",
     "tiras de 16 m (punto medio de 6-26) × 2.25 m, 5 por solar",
     "canal entre grupos (4 m)",
@@ -3333,13 +4223,28 @@
       "frente": 6,
       "fondo_casa": 4,
       "alto": 3
+     },
+     "surcos": {
+      "por_tira": 3,
+      "ancho": 0.4,
+      "alto": 0.15
+     },
+     "arboles": {
+      "alto": 8,
+      "copa": 1,
+      "tronco": 0.25,
+      "tronco_alto": 2,
+      "cada_tiras": 3
      }
     },
+    "canoas_cada": 12,
     "orientacion_grados": -5.6,
     "z": 1,
     "partes_sin_fuente": [
      "casas",
-     "solares"
+     "solares",
+     "arboles",
+     "canoas"
     ]
    },
    "posicion": [
@@ -3361,12 +4266,19 @@
     {
      "clave": "CF1997",
      "dato": "canal promedio 1.10 m"
+    },
+    {
+     "clave": "INAH_CHIN",
+     "dato": "las parcelas «las cercaban con piedras y se plantaban estacas de ahuejote que también ayudaban a contener dichas piedras y el núcleo de las chinampas»; canales «más pequeños de alrededor de 10 cm, que eran usados a manera de surcos sobre las chinampas»; «La mayoría estuvieron destinadas al cultivo»"
     }
    ]
   },
   {
    "sin_fuente": false,
    "medidas_sin_fuente": [
+    "surcos: 3 camellones de cultivo a lo largo de cada tira (la fuente da surcos de unos 10 cm, no cuántos ni su rumbo)",
+    "ahuejotes: la fuente dice estacas de ahuejote en la orilla; que hayan crecido como árboles, su alto (8 m) y cada cuánto: en gris",
+    "una canoa cada 12 solares, en el canal de 4 m (en gris)",
     "que estén en la orilla sur (y < −1100) y oriente (x > 700): el encargo; la fuente solo dice «hacia las orillas»",
     "tiras de 16 m (punto medio de 6-26) × 2.25 m, 5 por solar",
     "canal entre grupos (4 m)",
@@ -3597,13 +4509,28 @@
       "frente": 6,
       "fondo_casa": 4,
       "alto": 3
+     },
+     "surcos": {
+      "por_tira": 3,
+      "ancho": 0.4,
+      "alto": 0.15
+     },
+     "arboles": {
+      "alto": 8,
+      "copa": 1,
+      "tronco": 0.25,
+      "tronco_alto": 2,
+      "cada_tiras": 3
      }
     },
+    "canoas_cada": 12,
     "orientacion_grados": -5.6,
     "z": 1,
     "partes_sin_fuente": [
      "casas",
-     "solares"
+     "solares",
+     "arboles",
+     "canoas"
     ]
    },
    "posicion": [
@@ -3625,6 +4552,10 @@
     {
      "clave": "CF1997",
      "dato": "canal promedio 1.10 m"
+    },
+    {
+     "clave": "INAH_CHIN",
+     "dato": "las parcelas «las cercaban con piedras y se plantaban estacas de ahuejote que también ayudaban a contener dichas piedras y el núcleo de las chinampas»; canales «más pequeños de alrededor de 10 cm, que eran usados a manera de surcos sobre las chinampas»; «La mayoría estuvieron destinadas al cultivo»"
     }
    ]
   },
@@ -3936,8 +4867,5531 @@
     }
    ],
    "nota": "Las calles por género tienen fuente (crónica); la cuadrícula no: va en gris."
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "estatura (1.6 m): la del encargo, sin fuente",
+    "cuántas son y dónde están (azar con semilla fija)"
+   ],
+   "id": "gente_plaza_templo",
+   "nombre": "Personas en la plaza, frente al Templo Mayor",
+   "tipo": "persona",
+   "forma": "figuras",
+   "medidas": {
+    "clase": "persona",
+    "cuantas": 11,
+    "puntos": [
+     [
+      -85.18,
+      2.32,
+      1.3,
+      -5.6
+     ],
+     [
+      -84.05,
+      3.62,
+      1.3,
+      -5.6
+     ],
+     [
+      -76.75,
+      16.57,
+      1.3,
+      -5.6
+     ],
+     [
+      -72.83,
+      -4.92,
+      1.3,
+      -5.6
+     ],
+     [
+      -69.37,
+      9.82,
+      1.3,
+      -5.6
+     ],
+     [
+      -68.25,
+      11.01,
+      1.3,
+      -5.6
+     ],
+     [
+      -62.33,
+      20.18,
+      1.3,
+      -5.6
+     ],
+     [
+      -64.16,
+      -8.78,
+      1.3,
+      -5.6
+     ],
+     [
+      -60.41,
+      3.91,
+      1.3,
+      -5.6
+     ],
+     [
+      -94.47,
+      20.32,
+      1.3,
+      -5.6
+     ],
+     [
+      -93.34,
+      21.61,
+      1.3,
+      -5.6
+     ]
+    ]
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": 0,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "HC1520",
+     "dato": "p. 148: dentro del circuito del templo hay «muy gentiles aposentos... donde se aposentan los religiosos que allí están»"
+    }
+   ],
+   "nota": "Para dar la escala: figuras simples en gris."
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "estatura (1.6 m): la del encargo, sin fuente",
+    "cuántas son y dónde están (azar con semilla fija)"
+   ],
+   "id": "templo_mayor_gente",
+   "nombre": "Personas en la plataforma, la escalinata y la cima del Templo Mayor",
+   "tipo": "persona",
+   "forma": "figuras",
+   "medidas": {
+    "clase": "persona",
+    "cuantas": 19,
+    "puntos": [
+     [
+      -54.72,
+      -4.68,
+      2.4,
+      -5.6
+     ],
+     [
+      -51.97,
+      13.13,
+      2.4,
+      -5.6
+     ],
+     [
+      -50.85,
+      14.23,
+      2.4,
+      -5.6
+     ],
+     [
+      -55.33,
+      4.42,
+      2.4,
+      -5.6
+     ],
+     [
+      -48.89,
+      10.82,
+      4.4,
+      -5.6
+     ],
+     [
+      -45.14,
+      11.96,
+      10.38,
+      -5.6
+     ],
+     [
+      -44.75,
+      13.43,
+      10.78,
+      -5.6
+     ],
+     [
+      -38.74,
+      15.35,
+      20.36,
+      -5.6
+     ],
+     [
+      -30.68,
+      11.05,
+      34.33,
+      -5.6
+     ],
+     [
+      -49.06,
+      -3.23,
+      6.39,
+      -5.6
+     ],
+     [
+      -43.33,
+      -1.78,
+      15.57,
+      -5.6
+     ],
+     [
+      -43.58,
+      -6.78,
+      15.97,
+      -5.6
+     ],
+     [
+      -37.19,
+      -5.9,
+      26.35,
+      -5.6
+     ],
+     [
+      -27.33,
+      -4.35,
+      42.31,
+      -5.6
+     ],
+     [
+      -20.2,
+      -1.03,
+      46.3,
+      -5.6
+     ],
+     [
+      3.77,
+      7.67,
+      46.3,
+      -5.6
+     ],
+     [
+      4.7,
+      12.1,
+      46.3,
+      -5.6
+     ],
+     [
+      3.1,
+      -9.35,
+      46.3,
+      -5.6
+     ],
+     [
+      1.22,
+      -13.18,
+      46.3,
+      -5.6
+     ]
+    ]
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": 0,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "HC1520",
+     "dato": "p. 148: la torre mayor «tiene cincuenta escalones para subir al cuerpo de la torre»; las capillas son de «los ídolos»"
+    }
+   ],
+   "nota": "Para dar la escala: figuras simples en gris.",
+   "etapa": "VII"
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "estatura (1.6 m): la del encargo, sin fuente",
+    "cuántas son y dónde están (azar con semilla fija)"
+   ],
+   "id": "gente_recinto",
+   "nombre": "Personas en el recinto sagrado",
+   "tipo": "persona",
+   "forma": "figuras",
+   "medidas": {
+    "clase": "persona",
+    "cuantas": 220,
+    "puntos": [
+     [
+      -50,
+      137.1,
+      1.3,
+      52
+     ],
+     [
+      -231.6,
+      -114.6,
+      1.3,
+      6
+     ],
+     [
+      87.7,
+      -117.2,
+      1.3,
+      315
+     ],
+     [
+      -17.3,
+      -90.6,
+      1.3,
+      356
+     ],
+     [
+      -101.4,
+      82.8,
+      1.3,
+      210
+     ],
+     [
+      -136.1,
+      83.9,
+      1.3,
+      162
+     ],
+     [
+      -163.5,
+      87.7,
+      1.3,
+      36
+     ],
+     [
+      49.4,
+      109.7,
+      1.3,
+      161
+     ],
+     [
+      -236.6,
+      -182.8,
+      1.3,
+      212
+     ],
+     [
+      -214.7,
+      74,
+      1.3,
+      168
+     ],
+     [
+      91.9,
+      -147.9,
+      1.3,
+      30
+     ],
+     [
+      114.1,
+      -97.9,
+      1.3,
+      8
+     ],
+     [
+      123.8,
+      -26.9,
+      1.3,
+      319
+     ],
+     [
+      -188.3,
+      145.7,
+      1.3,
+      148
+     ],
+     [
+      -48.3,
+      -184.4,
+      1.3,
+      9
+     ],
+     [
+      -113.8,
+      -83.6,
+      1.3,
+      85
+     ],
+     [
+      -194.7,
+      95.6,
+      1.3,
+      298
+     ],
+     [
+      -174.5,
+      -183.9,
+      1.3,
+      108
+     ],
+     [
+      -156,
+      -137.9,
+      1.3,
+      38
+     ],
+     [
+      83.4,
+      -146.8,
+      1.3,
+      268
+     ],
+     [
+      -72,
+      -94.2,
+      1.3,
+      133
+     ],
+     [
+      137.2,
+      82.4,
+      1.3,
+      11
+     ],
+     [
+      -225.7,
+      -7.9,
+      1.3,
+      242
+     ],
+     [
+      72.8,
+      -128.3,
+      1.3,
+      221
+     ],
+     [
+      -179.9,
+      -147.3,
+      1.3,
+      51
+     ],
+     [
+      -229.4,
+      7.2,
+      1.3,
+      120
+     ],
+     [
+      -70.8,
+      102.7,
+      1.3,
+      12
+     ],
+     [
+      -199,
+      51.1,
+      1.3,
+      302
+     ],
+     [
+      -228.9,
+      10.6,
+      1.3,
+      318
+     ],
+     [
+      33.2,
+      106.8,
+      1.3,
+      245
+     ],
+     [
+      119.1,
+      -152.9,
+      1.3,
+      234
+     ],
+     [
+      116,
+      -70.2,
+      1.3,
+      157
+     ],
+     [
+      -219,
+      149.5,
+      1.3,
+      73
+     ],
+     [
+      -240.5,
+      -121.4,
+      1.3,
+      252
+     ],
+     [
+      -111.8,
+      -89.3,
+      1.3,
+      219
+     ],
+     [
+      69.4,
+      -135.3,
+      1.3,
+      302
+     ],
+     [
+      -137.4,
+      -77.5,
+      1.3,
+      168
+     ],
+     [
+      -80.5,
+      -138.7,
+      1.3,
+      77
+     ],
+     [
+      -240.7,
+      -87.2,
+      1.3,
+      231
+     ],
+     [
+      136,
+      -120.3,
+      1.3,
+      278
+     ],
+     [
+      114.6,
+      99.2,
+      1.3,
+      347
+     ],
+     [
+      42.5,
+      -136.5,
+      1.3,
+      123
+     ],
+     [
+      -41.7,
+      -134.5,
+      1.3,
+      261
+     ],
+     [
+      70.3,
+      56.2,
+      1.3,
+      143
+     ],
+     [
+      -136.9,
+      126.4,
+      1.3,
+      165
+     ],
+     [
+      -200.1,
+      59.7,
+      1.3,
+      157
+     ],
+     [
+      -117.8,
+      -167.6,
+      1.3,
+      301
+     ],
+     [
+      94.5,
+      59.8,
+      1.3,
+      68
+     ],
+     [
+      115.4,
+      22.4,
+      1.3,
+      235
+     ],
+     [
+      -186.2,
+      168.4,
+      1.3,
+      153
+     ],
+     [
+      94.2,
+      64,
+      1.3,
+      75
+     ],
+     [
+      -45.8,
+      -179.4,
+      1.3,
+      169
+     ],
+     [
+      -17.8,
+      139.7,
+      1.3,
+      220
+     ],
+     [
+      -173.8,
+      160.5,
+      1.3,
+      258
+     ],
+     [
+      -133.9,
+      -101.6,
+      1.3,
+      282
+     ],
+     [
+      -63.1,
+      90.8,
+      1.3,
+      311
+     ],
+     [
+      -14.9,
+      -106.4,
+      1.3,
+      254
+     ],
+     [
+      -210.1,
+      49.4,
+      1.3,
+      204
+     ],
+     [
+      141,
+      -118.1,
+      1.3,
+      294
+     ],
+     [
+      -165.9,
+      121.8,
+      1.3,
+      359
+     ],
+     [
+      72.6,
+      -90.2,
+      1.3,
+      97
+     ],
+     [
+      -73.8,
+      152.6,
+      1.3,
+      269
+     ],
+     [
+      -132.7,
+      105,
+      1.3,
+      256
+     ],
+     [
+      69.3,
+      89.8,
+      1.3,
+      123
+     ],
+     [
+      30.3,
+      -127.9,
+      1.3,
+      212
+     ],
+     [
+      101.3,
+      -39.8,
+      1.3,
+      58
+     ],
+     [
+      97.1,
+      99,
+      1.3,
+      239
+     ],
+     [
+      -219.1,
+      155.3,
+      1.3,
+      239
+     ],
+     [
+      -110.9,
+      132.4,
+      1.3,
+      159
+     ],
+     [
+      -75.6,
+      -105.4,
+      1.3,
+      149
+     ],
+     [
+      146.5,
+      -25.3,
+      1.3,
+      135
+     ],
+     [
+      -147.7,
+      -43,
+      1.3,
+      185
+     ],
+     [
+      -134,
+      91.4,
+      1.3,
+      95
+     ],
+     [
+      136.8,
+      -116.7,
+      1.3,
+      53
+     ],
+     [
+      -3,
+      -139.1,
+      1.3,
+      118
+     ],
+     [
+      -98,
+      -61.6,
+      1.3,
+      82
+     ],
+     [
+      -196.2,
+      -86.7,
+      1.3,
+      68
+     ],
+     [
+      29.4,
+      -96.8,
+      1.3,
+      288
+     ],
+     [
+      -215.7,
+      57,
+      1.3,
+      268
+     ],
+     [
+      20.7,
+      112.2,
+      1.3,
+      304
+     ],
+     [
+      167,
+      103.6,
+      1.3,
+      2
+     ],
+     [
+      75.5,
+      -122.2,
+      1.3,
+      304
+     ],
+     [
+      53.1,
+      -162.6,
+      1.3,
+      78
+     ],
+     [
+      114.9,
+      35,
+      1.3,
+      181
+     ],
+     [
+      -135.5,
+      -113.3,
+      1.3,
+      121
+     ],
+     [
+      116.2,
+      -94.1,
+      1.3,
+      19
+     ],
+     [
+      -116,
+      -119.7,
+      1.3,
+      343
+     ],
+     [
+      51.6,
+      -127.8,
+      1.3,
+      144
+     ],
+     [
+      -219.1,
+      -150.3,
+      1.3,
+      230
+     ],
+     [
+      47.6,
+      -69.5,
+      1.3,
+      214
+     ],
+     [
+      -5.1,
+      -138.7,
+      1.3,
+      314
+     ],
+     [
+      -255.6,
+      -142.1,
+      1.3,
+      30
+     ],
+     [
+      93.1,
+      65.8,
+      1.3,
+      85
+     ],
+     [
+      -158.1,
+      -116.2,
+      1.3,
+      253
+     ],
+     [
+      -122.5,
+      66,
+      1.3,
+      276
+     ],
+     [
+      -192.2,
+      54.5,
+      1.3,
+      82
+     ],
+     [
+      -56.1,
+      -183.6,
+      1.3,
+      321
+     ],
+     [
+      -182.8,
+      87,
+      1.3,
+      98
+     ],
+     [
+      -194.7,
+      96.4,
+      1.3,
+      133
+     ],
+     [
+      114.9,
+      -7.1,
+      1.3,
+      322
+     ],
+     [
+      -252.1,
+      -181,
+      1.3,
+      290
+     ],
+     [
+      -195.3,
+      114.1,
+      1.3,
+      274
+     ],
+     [
+      -14.7,
+      112.1,
+      1.3,
+      231
+     ],
+     [
+      117.4,
+      -89.2,
+      1.3,
+      219
+     ],
+     [
+      14.3,
+      96.3,
+      1.3,
+      296
+     ],
+     [
+      -44.5,
+      122.6,
+      1.3,
+      184
+     ],
+     [
+      -164.1,
+      -106.8,
+      1.3,
+      22
+     ],
+     [
+      26.6,
+      -161.4,
+      1.3,
+      8
+     ],
+     [
+      -233.5,
+      31.3,
+      1.3,
+      342
+     ],
+     [
+      -174.9,
+      -154,
+      1.3,
+      33
+     ],
+     [
+      73.7,
+      31.5,
+      1.3,
+      281
+     ],
+     [
+      109.7,
+      60.6,
+      1.3,
+      40
+     ],
+     [
+      39.1,
+      -80.9,
+      1.3,
+      52
+     ],
+     [
+      -110.9,
+      -168.6,
+      1.3,
+      2
+     ],
+     [
+      -103.9,
+      103.8,
+      1.3,
+      171
+     ],
+     [
+      94.8,
+      54.3,
+      1.3,
+      211
+     ],
+     [
+      -26.7,
+      -145.3,
+      1.3,
+      306
+     ],
+     [
+      -164.4,
+      -62.7,
+      1.3,
+      350
+     ],
+     [
+      -59.8,
+      77.7,
+      1.3,
+      175
+     ],
+     [
+      -213.5,
+      76.7,
+      1.3,
+      351
+     ],
+     [
+      -216.2,
+      165.6,
+      1.3,
+      225
+     ],
+     [
+      -66.4,
+      141.5,
+      1.3,
+      158
+     ],
+     [
+      -135.5,
+      111.5,
+      1.3,
+      152
+     ],
+     [
+      -217.8,
+      39.3,
+      1.3,
+      238
+     ],
+     [
+      68,
+      -111.1,
+      1.3,
+      131
+     ],
+     [
+      -148.5,
+      -18.9,
+      1.3,
+      299
+     ],
+     [
+      -156.8,
+      -50.8,
+      1.3,
+      43
+     ],
+     [
+      19.1,
+      -79,
+      1.3,
+      318
+     ],
+     [
+      -59.1,
+      -149.3,
+      1.3,
+      225
+     ],
+     [
+      -130.6,
+      -65,
+      1.3,
+      140
+     ],
+     [
+      -19.3,
+      -106.9,
+      1.3,
+      158
+     ],
+     [
+      -180.2,
+      142.5,
+      1.3,
+      341
+     ],
+     [
+      -176.8,
+      -13.3,
+      1.3,
+      317
+     ],
+     [
+      -134.2,
+      33.4,
+      1.3,
+      353
+     ],
+     [
+      -250.9,
+      -59.6,
+      1.3,
+      353
+     ],
+     [
+      87,
+      96.5,
+      1.3,
+      25
+     ],
+     [
+      -171.8,
+      -109.3,
+      1.3,
+      17
+     ],
+     [
+      -102.3,
+      155.7,
+      1.3,
+      109
+     ],
+     [
+      35.1,
+      128.4,
+      1.3,
+      102
+     ],
+     [
+      -79.6,
+      -164.9,
+      1.3,
+      170
+     ],
+     [
+      -157.8,
+      -181.6,
+      1.3,
+      171
+     ],
+     [
+      94.8,
+      -185.3,
+      1.3,
+      71
+     ],
+     [
+      112.2,
+      -156.1,
+      1.3,
+      260
+     ],
+     [
+      -13.9,
+      -144.9,
+      1.3,
+      16
+     ],
+     [
+      -104.6,
+      -49.1,
+      1.3,
+      347
+     ],
+     [
+      -133.5,
+      156.1,
+      1.3,
+      296
+     ],
+     [
+      122.2,
+      76.7,
+      1.3,
+      158
+     ],
+     [
+      -165.4,
+      19.1,
+      1.3,
+      231
+     ],
+     [
+      -156.8,
+      3.2,
+      1.3,
+      351
+     ],
+     [
+      -237.8,
+      -83.3,
+      1.3,
+      204
+     ],
+     [
+      84.4,
+      124,
+      1.3,
+      58
+     ],
+     [
+      -76.1,
+      -55.2,
+      1.3,
+      305
+     ],
+     [
+      -224.3,
+      72.9,
+      1.3,
+      321
+     ],
+     [
+      -236.3,
+      -168.2,
+      1.3,
+      282
+     ],
+     [
+      -185.7,
+      -149.2,
+      1.3,
+      317
+     ],
+     [
+      -88.4,
+      98.3,
+      1.3,
+      349
+     ],
+     [
+      2.4,
+      -123,
+      1.3,
+      293
+     ],
+     [
+      -198.2,
+      -90.8,
+      1.3,
+      158
+     ],
+     [
+      -121.9,
+      94.5,
+      1.3,
+      42
+     ],
+     [
+      -222.3,
+      74.9,
+      1.3,
+      229
+     ],
+     [
+      18,
+      -150.1,
+      1.3,
+      105
+     ],
+     [
+      147.6,
+      66.3,
+      1.3,
+      128
+     ],
+     [
+      -148.4,
+      81,
+      1.3,
+      127
+     ],
+     [
+      86.5,
+      -67.8,
+      1.3,
+      32
+     ],
+     [
+      84,
+      -23.5,
+      1.3,
+      116
+     ],
+     [
+      77.6,
+      93.3,
+      1.3,
+      272
+     ],
+     [
+      -33,
+      129.9,
+      1.3,
+      325
+     ],
+     [
+      158.7,
+      67.6,
+      1.3,
+      144
+     ],
+     [
+      -152.2,
+      -42.9,
+      1.3,
+      284
+     ],
+     [
+      127.3,
+      -24.4,
+      1.3,
+      234
+     ],
+     [
+      52.6,
+      -58.1,
+      1.3,
+      352
+     ],
+     [
+      -184.3,
+      -184.8,
+      1.3,
+      260
+     ],
+     [
+      -121.8,
+      111.4,
+      1.3,
+      62
+     ],
+     [
+      -212.4,
+      -94.8,
+      1.3,
+      72
+     ],
+     [
+      -196.8,
+      -118.3,
+      1.3,
+      135
+     ],
+     [
+      -230.4,
+      12.4,
+      1.3,
+      72
+     ],
+     [
+      13.4,
+      -110.8,
+      1.3,
+      217
+     ],
+     [
+      -186.2,
+      -91.3,
+      1.3,
+      314
+     ],
+     [
+      12.3,
+      130.1,
+      1.3,
+      94
+     ],
+     [
+      -148.7,
+      -164.2,
+      1.3,
+      17
+     ],
+     [
+      -87.2,
+      -128,
+      1.3,
+      204
+     ],
+     [
+      -222.7,
+      -80.5,
+      1.3,
+      310
+     ],
+     [
+      -91.1,
+      133.1,
+      1.3,
+      43
+     ],
+     [
+      105.7,
+      -0.2,
+      1.3,
+      139
+     ],
+     [
+      27.3,
+      -103.7,
+      1.3,
+      245
+     ],
+     [
+      143.8,
+      19.7,
+      1.3,
+      28
+     ],
+     [
+      116.8,
+      -93.8,
+      1.3,
+      321
+     ],
+     [
+      -123.9,
+      100.6,
+      1.3,
+      138
+     ],
+     [
+      118.9,
+      -11.4,
+      1.3,
+      227
+     ],
+     [
+      -115.4,
+      -87.3,
+      1.3,
+      24
+     ],
+     [
+      -73.6,
+      -185.7,
+      1.3,
+      80
+     ],
+     [
+      -198.6,
+      107.5,
+      1.3,
+      278
+     ],
+     [
+      -97,
+      -103,
+      1.3,
+      236
+     ],
+     [
+      -230.7,
+      65,
+      1.3,
+      16
+     ],
+     [
+      -69.6,
+      122.5,
+      1.3,
+      66
+     ],
+     [
+      76.5,
+      -135.5,
+      1.3,
+      61
+     ],
+     [
+      -208.2,
+      90.8,
+      1.3,
+      93
+     ],
+     [
+      17.5,
+      95.7,
+      1.3,
+      71
+     ],
+     [
+      -229.1,
+      -116,
+      1.3,
+      149
+     ],
+     [
+      -44.2,
+      -88.5,
+      1.3,
+      318
+     ],
+     [
+      -232.5,
+      -76.6,
+      1.3,
+      13
+     ],
+     [
+      -145.8,
+      -125.7,
+      1.3,
+      316
+     ],
+     [
+      66.1,
+      97.5,
+      1.3,
+      277
+     ],
+     [
+      128.3,
+      -69,
+      1.3,
+      123
+     ],
+     [
+      11.3,
+      98.5,
+      1.3,
+      319
+     ],
+     [
+      -156.7,
+      108.6,
+      1.3,
+      161
+     ],
+     [
+      -37,
+      -102.6,
+      1.3,
+      79
+     ],
+     [
+      -60.6,
+      150.4,
+      1.3,
+      334
+     ],
+     [
+      -83.2,
+      -97.4,
+      1.3,
+      137
+     ],
+     [
+      151.9,
+      37,
+      1.3,
+      187
+     ],
+     [
+      0.3,
+      108.7,
+      1.3,
+      321
+     ],
+     [
+      84.9,
+      60.3,
+      1.3,
+      51
+     ],
+     [
+      77.5,
+      -64.1,
+      1.3,
+      52
+     ],
+     [
+      -92.8,
+      -182.8,
+      1.3,
+      99
+     ],
+     [
+      88.1,
+      -169,
+      1.3,
+      145
+     ],
+     [
+      -155.7,
+      -189.2,
+      1.3,
+      79
+     ],
+     [
+      -99.2,
+      -60.1,
+      1.3,
+      88
+     ],
+     [
+      127.9,
+      100.9,
+      1.3,
+      245
+     ],
+     [
+      -180.2,
+      19.4,
+      1.3,
+      253
+     ],
+     [
+      -113.6,
+      -62.4,
+      1.3,
+      54
+     ]
+    ]
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": 0,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "HC1520",
+     "dato": "p. 148: en el circuito del templo «se aposentan los religiosos que allí están»"
+    }
+   ],
+   "nota": "Para dar la escala: figuras simples en gris."
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "estatura (1.6 m): la del encargo, sin fuente",
+    "cuántas son y dónde están (azar con semilla fija)"
+   ],
+   "id": "cargadores_calzadas",
+   "nombre": "Cargadores (tamemes) en las calzadas",
+   "tipo": "persona",
+   "forma": "figuras",
+   "medidas": {
+    "clase": "cargador",
+    "cuantas": 210,
+    "puntos": [
+     [
+      -76.6,
+      -241.1,
+      1.02,
+      86.3
+     ],
+     [
+      -77.8,
+      -377.2,
+      1.02,
+      86.3
+     ],
+     [
+      -85.7,
+      -421.8,
+      1.02,
+      -93.7
+     ],
+     [
+      -83.7,
+      -477.4,
+      1.02,
+      86.3
+     ],
+     [
+      -93.9,
+      -603.8,
+      1.02,
+      86.3
+     ],
+     [
+      -103.9,
+      -761,
+      1.02,
+      -93.7
+     ],
+     [
+      -114.2,
+      -932.6,
+      1.02,
+      -93.7
+     ],
+     [
+      -121,
+      -1102.6,
+      1.02,
+      -93.7
+     ],
+     [
+      -135,
+      -1255.4,
+      1.02,
+      -93.7
+     ],
+     [
+      -82.9,
+      -1274.7,
+      1.02,
+      1.7
+     ],
+     [
+      -138.6,
+      -1281.4,
+      1.02,
+      179.8
+     ],
+     [
+      -139.8,
+      -1280.3,
+      1.02,
+      -176.5
+     ],
+     [
+      -197.6,
+      -1342.8,
+      1.02,
+      48.7
+     ],
+     [
+      -253,
+      -1402.7,
+      1.02,
+      40.1
+     ],
+     [
+      -265.2,
+      -1470,
+      1,
+      -98.1
+     ],
+     [
+      -276.9,
+      -1558.8,
+      1,
+      -98.1
+     ],
+     [
+      -297.4,
+      -1698.2,
+      1,
+      81.9
+     ],
+     [
+      -309.1,
+      -1735.6,
+      1,
+      -98.1
+     ],
+     [
+      -304.6,
+      -1790.7,
+      1,
+      -98.1
+     ],
+     [
+      -315.3,
+      -1835.5,
+      1,
+      81.9
+     ],
+     [
+      -334,
+      -1894.1,
+      1,
+      -98.1
+     ],
+     [
+      -327.1,
+      -1945.9,
+      1,
+      81.9
+     ],
+     [
+      -336,
+      -1990.6,
+      1,
+      81.9
+     ],
+     [
+      -344.2,
+      -2026.4,
+      1,
+      81.9
+     ],
+     [
+      -386.5,
+      -2265.4,
+      1,
+      -98.1
+     ],
+     [
+      -386.5,
+      -2318.5,
+      1,
+      81.9
+     ],
+     [
+      -399.6,
+      -2358.1,
+      1,
+      81.9
+     ],
+     [
+      -428.7,
+      -2565.8,
+      1,
+      -98.1
+     ],
+     [
+      -438.4,
+      -2691.9,
+      1,
+      -98.1
+     ],
+     [
+      -439.7,
+      -2728,
+      1,
+      -98.1
+     ],
+     [
+      -459.7,
+      -2845.4,
+      1,
+      -98.1
+     ],
+     [
+      -477.2,
+      -2917.6,
+      1,
+      -98.1
+     ],
+     [
+      -488.2,
+      -3003.3,
+      1,
+      81.9
+     ],
+     [
+      -488.5,
+      -3078.8,
+      1,
+      -98.1
+     ],
+     [
+      -502,
+      -3131.4,
+      1,
+      81.9
+     ],
+     [
+      -515.4,
+      -3187.7,
+      1,
+      -98.1
+     ],
+     [
+      -521,
+      -3272,
+      1,
+      -98.1
+     ],
+     [
+      -537.4,
+      -3529,
+      1,
+      -168.2
+     ],
+     [
+      -553.4,
+      -3592.8,
+      1,
+      -82.5
+     ],
+     [
+      -563,
+      -3633.5,
+      1,
+      -45.6
+     ],
+     [
+      -556.6,
+      -3795.4,
+      1,
+      110
+     ],
+     [
+      -532.8,
+      -3848.3,
+      1,
+      -70
+     ],
+     [
+      -510.2,
+      -3921.8,
+      1,
+      110
+     ],
+     [
+      -453.4,
+      -4057.2,
+      1,
+      110
+     ],
+     [
+      -448.2,
+      -4101.9,
+      1,
+      110
+     ],
+     [
+      -387.6,
+      -4274.1,
+      1,
+      110
+     ],
+     [
+      -352.1,
+      -4336.8,
+      1,
+      -70
+     ],
+     [
+      -337.9,
+      -4403.8,
+      1,
+      -70
+     ],
+     [
+      -314.5,
+      -4461.9,
+      1,
+      -70
+     ],
+     [
+      -271.8,
+      -4578.9,
+      1,
+      110
+     ],
+     [
+      -243,
+      -4657.3,
+      1,
+      -70
+     ],
+     [
+      -205.3,
+      -4741.8,
+      1,
+      110
+     ],
+     [
+      -175.8,
+      -4825.2,
+      1,
+      -70
+     ],
+     [
+      -154.6,
+      -4872.9,
+      1,
+      110
+     ],
+     [
+      -118.6,
+      -4968.4,
+      1,
+      110
+     ],
+     [
+      -108.7,
+      -5029.7,
+      1,
+      110
+     ],
+     [
+      -28.5,
+      -5224.2,
+      1,
+      110
+     ],
+     [
+      20.1,
+      -5386.5,
+      1,
+      110
+     ],
+     [
+      42.5,
+      -5429.2,
+      1,
+      -70
+     ],
+     [
+      62.2,
+      -5470.9,
+      1,
+      -70
+     ],
+     [
+      116.9,
+      -5622.5,
+      1,
+      110
+     ],
+     [
+      162.8,
+      -5766,
+      1,
+      110
+     ],
+     [
+      207.7,
+      -5886.9,
+      1,
+      110
+     ],
+     [
+      237.1,
+      -5976.1,
+      1,
+      110
+     ],
+     [
+      314.5,
+      -6185.5,
+      1,
+      -70
+     ],
+     [
+      359.1,
+      -6289.1,
+      1,
+      -70
+     ],
+     [
+      435.1,
+      -6502.9,
+      1,
+      -70
+     ],
+     [
+      459.2,
+      -6569.5,
+      1,
+      110
+     ],
+     [
+      470.7,
+      -6618.1,
+      1,
+      -70
+     ],
+     [
+      522.2,
+      -6760.6,
+      1,
+      -70
+     ],
+     [
+      549.4,
+      -6810.3,
+      1,
+      -70
+     ],
+     [
+      557.9,
+      -6858,
+      1,
+      110
+     ],
+     [
+      583.6,
+      -6906.9,
+      1,
+      -70
+     ],
+     [
+      617.6,
+      -7019.5,
+      1,
+      -70
+     ],
+     [
+      641.1,
+      -7097.6,
+      1,
+      110
+     ],
+     [
+      675.7,
+      -7177.9,
+      1,
+      110
+     ],
+     [
+      708.4,
+      -7255,
+      1,
+      110
+     ],
+     [
+      727.6,
+      -7344.3,
+      1,
+      110
+     ],
+     [
+      766.4,
+      -7425.6,
+      1,
+      110
+     ],
+     [
+      843.6,
+      -7625.9,
+      1,
+      -70
+     ],
+     [
+      861.1,
+      -7678.2,
+      1,
+      110
+     ],
+     [
+      911.4,
+      -7816.7,
+      1,
+      -70
+     ],
+     [
+      940.6,
+      -7928.4,
+      1,
+      110
+     ],
+     [
+      974.1,
+      -7990.2,
+      1,
+      -70
+     ],
+     [
+      991,
+      -8026.8,
+      1,
+      110
+     ],
+     [
+      1007.3,
+      -8086,
+      1,
+      -70
+     ],
+     [
+      1053.4,
+      -8202.8,
+      1,
+      110
+     ],
+     [
+      1064.8,
+      -8249.2,
+      1,
+      -70
+     ],
+     [
+      1094.6,
+      -8309.8,
+      1,
+      110
+     ],
+     [
+      1118.3,
+      -8402,
+      1,
+      -70
+     ],
+     [
+      1155.6,
+      -8482.7,
+      1,
+      110
+     ],
+     [
+      1193.1,
+      -8622.9,
+      1,
+      -70
+     ],
+     [
+      -286.1,
+      0.5,
+      1.02,
+      335.7
+     ],
+     [
+      -344.4,
+      36.6,
+      1.02,
+      155.7
+     ],
+     [
+      -404.2,
+      60.2,
+      1.02,
+      155.7
+     ],
+     [
+      -450.1,
+      89.6,
+      1.02,
+      155.7
+     ],
+     [
+      -520.7,
+      107.4,
+      1.02,
+      335.7
+     ],
+     [
+      -586.9,
+      146.4,
+      1.02,
+      335.7
+     ],
+     [
+      -639.5,
+      164,
+      1.02,
+      155.7
+     ],
+     [
+      -692.6,
+      188.2,
+      1.02,
+      155.7
+     ],
+     [
+      -756.2,
+      227.1,
+      1.02,
+      335.7
+     ],
+     [
+      -841.3,
+      259.3,
+      1.02,
+      155.7
+     ],
+     [
+      -919.3,
+      296.9,
+      1.02,
+      155.7
+     ],
+     [
+      -985,
+      320.7,
+      1.02,
+      335.7
+     ],
+     [
+      -1029.6,
+      347.7,
+      1.02,
+      155.7
+     ],
+     [
+      -1116.4,
+      381.5,
+      1.02,
+      155.7
+     ],
+     [
+      -1179.3,
+      416.9,
+      1.02,
+      155.7
+     ],
+     [
+      -1254.4,
+      439.7,
+      1.02,
+      335.7
+     ],
+     [
+      -1303,
+      467.6,
+      1.02,
+      335.7
+     ],
+     [
+      -1421.9,
+      518.1,
+      1,
+      155.7
+     ],
+     [
+      -1498.7,
+      548.9,
+      1,
+      335.7
+     ],
+     [
+      -1555.2,
+      584.8,
+      1,
+      155.7
+     ],
+     [
+      -1605.5,
+      596.8,
+      1,
+      155.7
+     ],
+     [
+      -1680.5,
+      639.1,
+      1,
+      155.7
+     ],
+     [
+      -1717.6,
+      648.8,
+      1,
+      335.7
+     ],
+     [
+      -1841.9,
+      702.2,
+      1,
+      155.7
+     ],
+     [
+      -1919.7,
+      749.1,
+      1,
+      155.7
+     ],
+     [
+      -1994.7,
+      782.8,
+      1,
+      155.7
+     ],
+     [
+      -2099.4,
+      820.3,
+      1,
+      155.7
+     ],
+     [
+      -2207.5,
+      878.1,
+      1,
+      335.7
+     ],
+     [
+      -2275.2,
+      904,
+      1,
+      155.7
+     ],
+     [
+      -2335.2,
+      928.6,
+      1,
+      155.7
+     ],
+     [
+      -2369.5,
+      950.7,
+      1,
+      155.7
+     ],
+     [
+      -2496.8,
+      1010.8,
+      1,
+      155.7
+     ],
+     [
+      -2695,
+      1099.2,
+      1,
+      155.7
+     ],
+     [
+      -2744.2,
+      1113,
+      1,
+      335.7
+     ],
+     [
+      -2827.1,
+      1148.7,
+      1,
+      335.7
+     ],
+     [
+      -2872.3,
+      1179.5,
+      1,
+      335.7
+     ],
+     [
+      -3191.9,
+      1319.8,
+      1,
+      335.7
+     ],
+     [
+      -3325.1,
+      1374.5,
+      1,
+      335.7
+     ],
+     [
+      -3462.1,
+      1437.3,
+      1,
+      335.7
+     ],
+     [
+      -3525.2,
+      1472.6,
+      1,
+      335.7
+     ],
+     [
+      -3567.5,
+      1487.1,
+      1,
+      155.7
+     ],
+     [
+      -3634.7,
+      1517.7,
+      1,
+      155.7
+     ],
+     [
+      -3674.2,
+      1542,
+      1,
+      335.7
+     ],
+     [
+      -3753.4,
+      1577.6,
+      1,
+      155.7
+     ],
+     [
+      -3830,
+      1607.3,
+      1,
+      335.7
+     ],
+     [
+      -4146,
+      1747,
+      1,
+      335.7
+     ],
+     [
+      -4206.1,
+      1778.9,
+      1,
+      155.7
+     ],
+     [
+      -4250.2,
+      1791.3,
+      1,
+      155.7
+     ],
+     [
+      -4312.7,
+      1819.8,
+      1,
+      335.7
+     ],
+     [
+      -4399.7,
+      1856.2,
+      1,
+      155.7
+     ],
+     [
+      -4479.5,
+      1904.8,
+      1,
+      335.7
+     ],
+     [
+      -4621.1,
+      1967.3,
+      1,
+      335.7
+     ],
+     [
+      -14.2,
+      191.1,
+      1.02,
+      75
+     ],
+     [
+      2,
+      269.7,
+      1.02,
+      75
+     ],
+     [
+      28.5,
+      355.2,
+      1.02,
+      75
+     ],
+     [
+      66,
+      497.1,
+      1.02,
+      255
+     ],
+     [
+      81.1,
+      541.7,
+      1.02,
+      75
+     ],
+     [
+      88.6,
+      581,
+      1.02,
+      75
+     ],
+     [
+      129.2,
+      720.2,
+      1.02,
+      255
+     ],
+     [
+      145.6,
+      803,
+      1.02,
+      255
+     ],
+     [
+      157.1,
+      839.6,
+      1.02,
+      75
+     ],
+     [
+      182.8,
+      941.4,
+      1.02,
+      255
+     ],
+     [
+      197,
+      991.5,
+      1.02,
+      255
+     ],
+     [
+      211.9,
+      1034.8,
+      1.02,
+      75
+     ],
+     [
+      273.3,
+      1269.5,
+      1.02,
+      255
+     ],
+     [
+      286.6,
+      1322,
+      1.02,
+      255
+     ],
+     [
+      298.4,
+      1358.8,
+      1.02,
+      75
+     ],
+     [
+      314,
+      1421.5,
+      1.02,
+      255
+     ],
+     [
+      323.4,
+      1460.3,
+      1.02,
+      75
+     ],
+     [
+      332.3,
+      1499,
+      1.02,
+      75
+     ],
+     [
+      354.2,
+      1562.4,
+      1.02,
+      75
+     ],
+     [
+      403.6,
+      1763.1,
+      1,
+      75
+     ],
+     [
+      422.9,
+      1813.3,
+      1,
+      255
+     ],
+     [
+      440.9,
+      1900.3,
+      1,
+      75
+     ],
+     [
+      497,
+      2103.6,
+      1,
+      255
+     ],
+     [
+      534.3,
+      2249.4,
+      1,
+      255
+     ],
+     [
+      560.4,
+      2339.3,
+      1,
+      75
+     ],
+     [
+      571.6,
+      2373.6,
+      1,
+      255
+     ],
+     [
+      601.2,
+      2485.3,
+      1,
+      255
+     ],
+     [
+      621.9,
+      2561.1,
+      1,
+      75
+     ],
+     [
+      640.5,
+      2629.1,
+      1,
+      75
+     ],
+     [
+      660.5,
+      2706.1,
+      1,
+      255
+     ],
+     [
+      678.6,
+      2765.2,
+      1,
+      255
+     ],
+     [
+      695.6,
+      2842.9,
+      1,
+      75
+     ],
+     [
+      719.5,
+      2921.5,
+      1,
+      75
+     ],
+     [
+      739.8,
+      3011.2,
+      1,
+      75
+     ],
+     [
+      761.6,
+      3080.8,
+      1,
+      255
+     ],
+     [
+      772.4,
+      3126.9,
+      1,
+      75
+     ],
+     [
+      789.7,
+      3197.9,
+      1,
+      255
+     ],
+     [
+      827.2,
+      3319.4,
+      1,
+      255
+     ],
+     [
+      845.6,
+      3407.4,
+      1,
+      255
+     ],
+     [
+      877.6,
+      3522,
+      1,
+      75
+     ],
+     [
+      892.4,
+      3565.6,
+      1,
+      255
+     ],
+     [
+      897,
+      3602,
+      1,
+      255
+     ],
+     [
+      907.3,
+      3638.1,
+      1,
+      75
+     ],
+     [
+      918.9,
+      3674.2,
+      1,
+      255
+     ],
+     [
+      939.1,
+      3743.9,
+      1,
+      255
+     ],
+     [
+      946.6,
+      3783.5,
+      1,
+      255
+     ],
+     [
+      991.9,
+      3945.5,
+      1,
+      75
+     ],
+     [
+      1005.2,
+      4001.2,
+      1,
+      75
+     ],
+     [
+      1031.2,
+      4084.4,
+      1,
+      255
+     ],
+     [
+      1054.4,
+      4188.2,
+      1,
+      255
+     ],
+     [
+      1069.1,
+      4235.7,
+      1,
+      255
+     ],
+     [
+      1091.7,
+      4315.7,
+      1,
+      75
+     ],
+     [
+      1125.4,
+      4448,
+      1,
+      75
+     ],
+     [
+      1151.6,
+      4534,
+      1,
+      75
+     ],
+     [
+      1170.8,
+      4607,
+      1,
+      255
+     ],
+     [
+      1178.8,
+      4644.6,
+      1,
+      75
+     ],
+     [
+      1192.6,
+      4702.8,
+      1,
+      75
+     ],
+     [
+      1235.7,
+      4862.2,
+      1,
+      75
+     ],
+     [
+      1258,
+      4942.2,
+      1,
+      75
+     ],
+     [
+      1275.9,
+      5001.3,
+      1,
+      255
+     ],
+     [
+      1294.7,
+      5064.9,
+      1,
+      255
+     ],
+     [
+      1303.5,
+      5101.7,
+      1,
+      255
+     ],
+     [
+      1311.6,
+      5144.6,
+      1,
+      75
+     ],
+     [
+      1351,
+      5280.2,
+      1,
+      75
+     ],
+     [
+      1364.9,
+      5329.7,
+      1,
+      255
+     ],
+     [
+      1399.4,
+      5469,
+      1,
+      255
+     ]
+    ]
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": 0,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "HC1520",
+     "dato": "p. 145: «Hay hombres como los que llaman en Castilla ganapanes, para traer cargas»"
+    }
+   ],
+   "nota": "Para dar la escala: figuras simples en gris."
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "estatura (1.6 m): la del encargo, sin fuente",
+    "cuántas son y dónde están (azar con semilla fija)"
+   ],
+   "id": "gente_calzadas",
+   "nombre": "Caminantes en las calzadas",
+   "tipo": "persona",
+   "forma": "figuras",
+   "medidas": {
+    "clase": "persona",
+    "cuantas": 91,
+    "puntos": [
+     [
+      -80.5,
+      -287.5,
+      1.02,
+      86.3
+     ],
+     [
+      -98.4,
+      -538.6,
+      1.02,
+      86.3
+     ],
+     [
+      -93.4,
+      -697.5,
+      1.02,
+      -93.7
+     ],
+     [
+      -113.4,
+      -826.7,
+      1.02,
+      86.3
+     ],
+     [
+      -110.2,
+      -887.2,
+      1.02,
+      -93.7
+     ],
+     [
+      -118,
+      -983.9,
+      1.02,
+      -93.7
+     ],
+     [
+      -125.7,
+      -1065.5,
+      1.02,
+      -93.7
+     ],
+     [
+      -139.2,
+      -1195.2,
+      1.02,
+      86.3
+     ],
+     [
+      -79.6,
+      -1272.8,
+      1.02,
+      -2.4
+     ],
+     [
+      -99.4,
+      -1270.7,
+      1.02,
+      -0.2
+     ],
+     [
+      -253.5,
+      -1429.4,
+      1,
+      -98.1
+     ],
+     [
+      -286,
+      -1614.8,
+      1,
+      81.9
+     ],
+     [
+      -361.1,
+      -2091.3,
+      1,
+      81.9
+     ],
+     [
+      -362.9,
+      -2169.1,
+      1,
+      -98.1
+     ],
+     [
+      -367.9,
+      -2215.7,
+      1,
+      -98.1
+     ],
+     [
+      -408.3,
+      -2447.7,
+      1,
+      81.9
+     ],
+     [
+      -417.4,
+      -2498.5,
+      1,
+      81.9
+     ],
+     [
+      -434.6,
+      -2644.6,
+      1,
+      81.9
+     ],
+     [
+      -457.4,
+      -2807.5,
+      1,
+      -98.1
+     ],
+     [
+      -526.8,
+      -3338.1,
+      1,
+      81.9
+     ],
+     [
+      -542.6,
+      -3384.2,
+      1,
+      81.9
+     ],
+     [
+      -551.9,
+      -3420.5,
+      1,
+      -98.1
+     ],
+     [
+      -555.6,
+      -3495.6,
+      1,
+      -54.1
+     ],
+     [
+      -557,
+      -3545,
+      1,
+      -82.5
+     ],
+     [
+      -567.3,
+      -3697.3,
+      1,
+      148.6
+     ],
+     [
+      -579.5,
+      -3728.8,
+      1,
+      166.3
+     ],
+     [
+      -478.6,
+      -3978.8,
+      1,
+      110
+     ],
+     [
+      -417.2,
+      -4187,
+      1,
+      110
+     ],
+     [
+      -287.5,
+      -4507.3,
+      1,
+      110
+     ],
+     [
+      -146.5,
+      -4918.7,
+      1,
+      -70
+     ],
+     [
+      -72.2,
+      -5110.4,
+      1,
+      -70
+     ],
+     [
+      -61.1,
+      -5150.4,
+      1,
+      110
+     ],
+     [
+      -7.3,
+      -5311.8,
+      1,
+      -70
+     ],
+     [
+      86.8,
+      -5534.5,
+      1,
+      110
+     ],
+     [
+      150.2,
+      -5710.8,
+      1,
+      110
+     ],
+     [
+      184.2,
+      -5819.5,
+      1,
+      -70
+     ],
+     [
+      253.1,
+      -6037.9,
+      1,
+      110
+     ],
+     [
+      281.5,
+      -6108.5,
+      1,
+      110
+     ],
+     [
+      333.7,
+      -6231.1,
+      1,
+      -70
+     ],
+     [
+      374.5,
+      -6342.9,
+      1,
+      -70
+     ],
+     [
+      389,
+      -6408.1,
+      1,
+      -70
+     ],
+     [
+      414.7,
+      -6437.3,
+      1,
+      -70
+     ],
+     [
+      504.8,
+      -6686.4,
+      1,
+      110
+     ],
+     [
+      611.3,
+      -6980.4,
+      1,
+      110
+     ],
+     [
+      775,
+      -7470.4,
+      1,
+      -70
+     ],
+     [
+      802.1,
+      -7505.8,
+      1,
+      -70
+     ],
+     [
+      827.6,
+      -7583.5,
+      1,
+      -70
+     ],
+     [
+      881.5,
+      -7744.4,
+      1,
+      110
+     ],
+     [
+      915.2,
+      -7852.6,
+      1,
+      110
+     ],
+     [
+      1017.8,
+      -8142.4,
+      1,
+      110
+     ],
+     [
+      1174.1,
+      -8563.6,
+      1,
+      -70
+     ],
+     [
+      -1341.6,
+      478.4,
+      1,
+      335.7
+     ],
+     [
+      -1790.2,
+      683.1,
+      1,
+      155.7
+     ],
+     [
+      -1963.4,
+      761.8,
+      1,
+      155.7
+     ],
+     [
+      -2030.2,
+      798.5,
+      1,
+      335.7
+     ],
+     [
+      -2145.7,
+      845.4,
+      1,
+      335.7
+     ],
+     [
+      -2435.2,
+      977.5,
+      1,
+      155.7
+     ],
+     [
+      -2580.4,
+      1039.3,
+      1,
+      155.7
+     ],
+     [
+      -2665.7,
+      1077.2,
+      1,
+      155.7
+     ],
+     [
+      -2928.5,
+      1204.6,
+      1,
+      155.7
+     ],
+     [
+      -3016.2,
+      1237,
+      1,
+      335.7
+     ],
+     [
+      -3087.9,
+      1263.1,
+      1,
+      155.7
+     ],
+     [
+      -3141.3,
+      1292.4,
+      1,
+      155.7
+     ],
+     [
+      -3248.2,
+      1348.8,
+      1,
+      155.7
+     ],
+     [
+      -3385.8,
+      1403.1,
+      1,
+      335.7
+     ],
+     [
+      -3895.7,
+      1631.6,
+      1,
+      335.7
+     ],
+     [
+      -3942.2,
+      1658.4,
+      1,
+      335.7
+     ],
+     [
+      -3989.1,
+      1679.7,
+      1,
+      155.7
+     ],
+     [
+      -4075.8,
+      1718.2,
+      1,
+      155.7
+     ],
+     [
+      -4349.5,
+      1843.4,
+      1,
+      155.7
+     ],
+     [
+      -4560.5,
+      1929.6,
+      1,
+      335.7
+     ],
+     [
+      46.4,
+      415.3,
+      1.02,
+      75
+     ],
+     [
+      102.5,
+      640.9,
+      1.02,
+      75
+     ],
+     [
+      177.2,
+      902.2,
+      1.02,
+      255
+     ],
+     [
+      228.6,
+      1100.4,
+      1.02,
+      255
+     ],
+     [
+      250,
+      1190.9,
+      1.02,
+      255
+     ],
+     [
+      366.7,
+      1607.1,
+      1.02,
+      75
+     ],
+     [
+      385.2,
+      1685.7,
+      1,
+      255
+     ],
+     [
+      451.5,
+      1943.9,
+      1,
+      75
+     ],
+     [
+      475,
+      2023,
+      1,
+      75
+     ],
+     [
+      518.4,
+      2172.6,
+      1,
+      255
+     ],
+     [
+      586,
+      2440.7,
+      1,
+      75
+     ],
+     [
+      811.2,
+      3266.2,
+      1,
+      75
+     ],
+     [
+      862.7,
+      3460.5,
+      1,
+      75
+     ],
+     [
+      959.1,
+      3826.5,
+      1,
+      75
+     ],
+     [
+      982.8,
+      3900.7,
+      1,
+      255
+     ],
+     [
+      1040.7,
+      4119.3,
+      1,
+      75
+     ],
+     [
+      1111.3,
+      4386.2,
+      1,
+      75
+     ],
+     [
+      1218.9,
+      4781.2,
+      1,
+      255
+     ],
+     [
+      1337.6,
+      5236,
+      1,
+      255
+     ],
+     [
+      1376.2,
+      5378.3,
+      1,
+      75
+     ]
+    ]
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": 0,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "HC1520",
+     "dato": "p. 143: la ciudad «tiene cuatro entradas, todas de calzada hecha á mano»"
+    }
+   ],
+   "nota": "Para dar la escala: figuras simples en gris."
+  },
+  {
+   "sin_fuente": true,
+   "medidas_sin_fuente": [
+    "tamaño de la canoa (5 × 0.7 m, con 2 personas)",
+    "cuántas son y dónde están (azar con semilla fija)"
+   ],
+   "id": "canoas_lago",
+   "nombre": "Canoas en el lago, en el canal de Tezontlalli y en el canal de las chinampas",
+   "tipo": "canoa",
+   "forma": "figuras",
+   "medidas": {
+    "clase": "canoa",
+    "cuantas": 334,
+    "puntos": [
+     [
+      1589.2,
+      -370.8,
+      0,
+      27
+     ],
+     [
+      889.8,
+      -2553.2,
+      0,
+      314
+     ],
+     [
+      -2244,
+      -586.8,
+      0,
+      99
+     ],
+     [
+      72.8,
+      3152.6,
+      0,
+      65
+     ],
+     [
+      -801.8,
+      3127.6,
+      0,
+      123
+     ],
+     [
+      1254.3,
+      2570.1,
+      0,
+      146
+     ],
+     [
+      25.8,
+      -2523.8,
+      0,
+      248
+     ],
+     [
+      1066.7,
+      903.4,
+      0,
+      116
+     ],
+     [
+      -1986.6,
+      1429.2,
+      0,
+      78
+     ],
+     [
+      1207.6,
+      116.7,
+      0,
+      311
+     ],
+     [
+      -1441.7,
+      2301.9,
+      0,
+      226
+     ],
+     [
+      -2317.8,
+      2049.5,
+      0,
+      11
+     ],
+     [
+      -159.8,
+      3196.8,
+      0,
+      279
+     ],
+     [
+      -920,
+      2482.9,
+      0,
+      105
+     ],
+     [
+      1100,
+      51.7,
+      0,
+      4
+     ],
+     [
+      1745,
+      -2201,
+      0,
+      72
+     ],
+     [
+      -2498.2,
+      -2905,
+      0,
+      222
+     ],
+     [
+      1513.9,
+      -2592.8,
+      0,
+      2
+     ],
+     [
+      -1495.1,
+      2677.2,
+      0,
+      116
+     ],
+     [
+      1184.8,
+      -1775.5,
+      0,
+      13
+     ],
+     [
+      1585,
+      -1686.3,
+      0,
+      345
+     ],
+     [
+      -1415,
+      2819,
+      0,
+      65
+     ],
+     [
+      -133.5,
+      3078.9,
+      0,
+      54
+     ],
+     [
+      -2391.6,
+      2431.4,
+      0,
+      272
+     ],
+     [
+      -2579.3,
+      -1570.8,
+      0,
+      175
+     ],
+     [
+      -1646.4,
+      2000.6,
+      0,
+      167
+     ],
+     [
+      -2274.2,
+      1716.7,
+      0,
+      198
+     ],
+     [
+      952.9,
+      904.5,
+      0,
+      195
+     ],
+     [
+      -2202.7,
+      -1785.6,
+      0,
+      47
+     ],
+     [
+      -2504.9,
+      2572.3,
+      0,
+      50
+     ],
+     [
+      1749.6,
+      -1656.4,
+      0,
+      200
+     ],
+     [
+      -2589.6,
+      322.1,
+      0,
+      290
+     ],
+     [
+      -2710.6,
+      -315.6,
+      0,
+      279
+     ],
+     [
+      -2751.4,
+      2890.7,
+      0,
+      112
+     ],
+     [
+      -1684.4,
+      -2405.8,
+      0,
+      300
+     ],
+     [
+      -2125.8,
+      1324.4,
+      0,
+      42
+     ],
+     [
+      -2809.6,
+      -1910.9,
+      0,
+      187
+     ],
+     [
+      538.3,
+      -2867.7,
+      0,
+      235
+     ],
+     [
+      1469.3,
+      3117.3,
+      0,
+      53
+     ],
+     [
+      -889.8,
+      -1960.1,
+      0,
+      88
+     ],
+     [
+      -2262.4,
+      662.3,
+      0,
+      14
+     ],
+     [
+      -2714.8,
+      1557.4,
+      0,
+      252
+     ],
+     [
+      273.8,
+      -2227.8,
+      0,
+      215
+     ],
+     [
+      1614.9,
+      -1044.2,
+      0,
+      320
+     ],
+     [
+      1777.7,
+      2729.9,
+      0,
+      131
+     ],
+     [
+      72.6,
+      -2760.3,
+      0,
+      238
+     ],
+     [
+      -1947.1,
+      -1683.5,
+      0,
+      130
+     ],
+     [
+      -393.2,
+      -2544.7,
+      0,
+      336
+     ],
+     [
+      1816,
+      -2780.1,
+      0,
+      219
+     ],
+     [
+      -2740.6,
+      -2447.9,
+      0,
+      106
+     ],
+     [
+      1621,
+      -2075.6,
+      0,
+      75
+     ],
+     [
+      -1609.4,
+      1545.8,
+      0,
+      88
+     ],
+     [
+      1837.1,
+      -2070.1,
+      0,
+      210
+     ],
+     [
+      1403.4,
+      2036.1,
+      0,
+      250
+     ],
+     [
+      -2693.2,
+      1339.9,
+      0,
+      125
+     ],
+     [
+      -998.2,
+      -2322.8,
+      0,
+      154
+     ],
+     [
+      -1061.3,
+      1733.4,
+      0,
+      327
+     ],
+     [
+      679,
+      2963.5,
+      0,
+      233
+     ],
+     [
+      -1650.6,
+      2482.2,
+      0,
+      278
+     ],
+     [
+      -1674.3,
+      -1460.5,
+      0,
+      135
+     ],
+     [
+      -1865.6,
+      1727.6,
+      0,
+      348
+     ],
+     [
+      -312.4,
+      3165.9,
+      0,
+      115
+     ],
+     [
+      1397.2,
+      2143.8,
+      0,
+      217
+     ],
+     [
+      -1631.7,
+      2557.7,
+      0,
+      8
+     ],
+     [
+      860.6,
+      1247.9,
+      0,
+      219
+     ],
+     [
+      -254.9,
+      2865.3,
+      0,
+      226
+     ],
+     [
+      1836.4,
+      -1838.3,
+      0,
+      80
+     ],
+     [
+      -2726.3,
+      -1521.8,
+      0,
+      306
+     ],
+     [
+      -2576.8,
+      -2425.6,
+      0,
+      307
+     ],
+     [
+      -1212.5,
+      1289.9,
+      0,
+      76
+     ],
+     [
+      -2129.6,
+      144.2,
+      0,
+      87
+     ],
+     [
+      1544.4,
+      -2854.7,
+      0,
+      304
+     ],
+     [
+      1990.3,
+      2682.8,
+      0,
+      104
+     ],
+     [
+      -1718.1,
+      -2484.6,
+      0,
+      59
+     ],
+     [
+      -2577.4,
+      -354.3,
+      0,
+      20
+     ],
+     [
+      -2172.7,
+      2539.2,
+      0,
+      50
+     ],
+     [
+      1826.2,
+      479.8,
+      0,
+      60
+     ],
+     [
+      1418.2,
+      -1356.4,
+      0,
+      240
+     ],
+     [
+      -1901.8,
+      1784,
+      0,
+      143
+     ],
+     [
+      816.5,
+      1156.7,
+      0,
+      208
+     ],
+     [
+      894.8,
+      2510.4,
+      0,
+      208
+     ],
+     [
+      -2415.4,
+      -875.5,
+      0,
+      199
+     ],
+     [
+      -595.3,
+      -1773.3,
+      0,
+      226
+     ],
+     [
+      1009.3,
+      905.6,
+      0,
+      242
+     ],
+     [
+      1083,
+      977.8,
+      0,
+      319
+     ],
+     [
+      256.9,
+      -2745.6,
+      0,
+      190
+     ],
+     [
+      -1207.1,
+      -2733.5,
+      0,
+      86
+     ],
+     [
+      2028.9,
+      -608.9,
+      0,
+      139
+     ],
+     [
+      631,
+      2109.7,
+      0,
+      57
+     ],
+     [
+      -2659.4,
+      -1303.2,
+      0,
+      233
+     ],
+     [
+      -1596.6,
+      2401.2,
+      0,
+      79
+     ],
+     [
+      -2379.3,
+      -1250.6,
+      0,
+      114
+     ],
+     [
+      713.8,
+      -2199.6,
+      0,
+      94
+     ],
+     [
+      1286.1,
+      -2738.8,
+      0,
+      135
+     ],
+     [
+      1290,
+      -975.5,
+      0,
+      18
+     ],
+     [
+      -2884.6,
+      627.1,
+      0,
+      29
+     ],
+     [
+      -2168.7,
+      -1841.8,
+      0,
+      39
+     ],
+     [
+      -2205.1,
+      1462.5,
+      0,
+      320
+     ],
+     [
+      1865.6,
+      -1123.3,
+      0,
+      347
+     ],
+     [
+      1289.7,
+      -469,
+      0,
+      277
+     ],
+     [
+      -142,
+      -2789,
+      0,
+      253
+     ],
+     [
+      246.7,
+      -2843.6,
+      0,
+      249
+     ],
+     [
+      308.8,
+      -2825.1,
+      0,
+      274
+     ],
+     [
+      1621.7,
+      -1246.1,
+      0,
+      174
+     ],
+     [
+      -2057.4,
+      -1583.1,
+      0,
+      252
+     ],
+     [
+      1374.4,
+      -567.4,
+      0,
+      242
+     ],
+     [
+      -1262.9,
+      1929.9,
+      0,
+      214
+     ],
+     [
+      -1551.9,
+      1237.9,
+      0,
+      49
+     ],
+     [
+      -1095.8,
+      2614,
+      0,
+      125
+     ],
+     [
+      2108.7,
+      2852,
+      0,
+      320
+     ],
+     [
+      -893,
+      -1816.1,
+      0,
+      98
+     ],
+     [
+      1228.5,
+      121.4,
+      0,
+      12
+     ],
+     [
+      -2444.3,
+      1674.5,
+      0,
+      31
+     ],
+     [
+      -1404.6,
+      -2818.8,
+      0,
+      180
+     ],
+     [
+      2065.8,
+      581.5,
+      0,
+      197
+     ],
+     [
+      -1079.5,
+      2080,
+      0,
+      50
+     ],
+     [
+      1588.8,
+      -22,
+      0,
+      203
+     ],
+     [
+      -1024,
+      2699.9,
+      0,
+      284
+     ],
+     [
+      1652.2,
+      -1896.4,
+      0,
+      341
+     ],
+     [
+      1248.9,
+      -1863.3,
+      0,
+      106
+     ],
+     [
+      -776.7,
+      -2272.5,
+      0,
+      355
+     ],
+     [
+      -2784,
+      1606.5,
+      0,
+      253
+     ],
+     [
+      -350,
+      -2628.8,
+      0,
+      147
+     ],
+     [
+      -1793,
+      2723.9,
+      0,
+      302
+     ],
+     [
+      497.8,
+      3157.4,
+      0,
+      302
+     ],
+     [
+      -1734.6,
+      -2236.4,
+      0,
+      207
+     ],
+     [
+      -1465.9,
+      3010.5,
+      0,
+      244
+     ],
+     [
+      718.7,
+      2546.5,
+      0,
+      352
+     ],
+     [
+      -1246.4,
+      3256.6,
+      0,
+      212
+     ],
+     [
+      1657.8,
+      1470.9,
+      0,
+      343
+     ],
+     [
+      1521.2,
+      561.5,
+      0,
+      194
+     ],
+     [
+      1815.9,
+      2487.5,
+      0,
+      317
+     ],
+     [
+      -1391.6,
+      -2508.6,
+      0,
+      294
+     ],
+     [
+      -1025.8,
+      2174.8,
+      0,
+      81
+     ],
+     [
+      838.1,
+      -2088.2,
+      0,
+      320
+     ],
+     [
+      355.4,
+      -2240.6,
+      0,
+      240
+     ],
+     [
+      1583.7,
+      -1900.9,
+      0,
+      92
+     ],
+     [
+      -461.9,
+      -1973.7,
+      0,
+      215
+     ],
+     [
+      1649.1,
+      700.4,
+      0,
+      249
+     ],
+     [
+      -887.5,
+      -2139.5,
+      0,
+      250
+     ],
+     [
+      -1135,
+      1971,
+      0,
+      141
+     ],
+     [
+      -2873.1,
+      2637.8,
+      0,
+      312
+     ],
+     [
+      971.5,
+      3154.8,
+      0,
+      207
+     ],
+     [
+      32.9,
+      -1952,
+      0,
+      86
+     ],
+     [
+      -1851.6,
+      1066.8,
+      0,
+      203
+     ],
+     [
+      -2038.7,
+      -1740.8,
+      0,
+      77
+     ],
+     [
+      -2308,
+      597.3,
+      0,
+      198
+     ],
+     [
+      -1325.4,
+      3154.1,
+      0,
+      160
+     ],
+     [
+      -1310.7,
+      2426.9,
+      0,
+      282
+     ],
+     [
+      -716.6,
+      -1866.2,
+      0,
+      254
+     ],
+     [
+      -1714.8,
+      -1918,
+      0,
+      106
+     ],
+     [
+      -912.4,
+      -1865,
+      0,
+      56
+     ],
+     [
+      -2268.7,
+      -2589.7,
+      0,
+      126
+     ],
+     [
+      1100.6,
+      131.7,
+      0,
+      191
+     ],
+     [
+      -1729.7,
+      1103.8,
+      0,
+      187
+     ],
+     [
+      1812.2,
+      651.4,
+      0,
+      39
+     ],
+     [
+      -64.5,
+      2357.1,
+      0,
+      164
+     ],
+     [
+      -68.2,
+      -1980.5,
+      0,
+      9
+     ],
+     [
+      -1977.2,
+      2489.7,
+      0,
+      159
+     ],
+     [
+      -698.8,
+      -1461.5,
+      0,
+      157
+     ],
+     [
+      1248.7,
+      285.2,
+      0,
+      310
+     ],
+     [
+      -2493.3,
+      2715.7,
+      0,
+      293
+     ],
+     [
+      1038.7,
+      -2366.6,
+      0,
+      11
+     ],
+     [
+      2179.1,
+      -1463.9,
+      0,
+      149
+     ],
+     [
+      -124.3,
+      -2366,
+      0,
+      233
+     ],
+     [
+      -2940.4,
+      1965.1,
+      0,
+      194
+     ],
+     [
+      -493.6,
+      2387,
+      0,
+      146
+     ],
+     [
+      291.8,
+      -2034.6,
+      0,
+      265
+     ],
+     [
+      -1765.8,
+      -1461.2,
+      0,
+      96
+     ],
+     [
+      -1788.5,
+      -2570.3,
+      0,
+      161
+     ],
+     [
+      -1985,
+      -226.2,
+      0,
+      161
+     ],
+     [
+      -2556.9,
+      -2694.5,
+      0,
+      94
+     ],
+     [
+      -2597,
+      3183.9,
+      0,
+      254
+     ],
+     [
+      -1659.1,
+      2022.5,
+      0,
+      102
+     ],
+     [
+      -350.2,
+      -1447.7,
+      0,
+      83
+     ],
+     [
+      383,
+      3173.5,
+      0,
+      137
+     ],
+     [
+      1458.8,
+      1978.7,
+      0,
+      49
+     ],
+     [
+      -367.2,
+      2642.8,
+      0,
+      238
+     ],
+     [
+      -1945.8,
+      314.9,
+      0,
+      219
+     ],
+     [
+      -2075.9,
+      -1918.2,
+      0,
+      133
+     ],
+     [
+      -1390.9,
+      -1756,
+      0,
+      58
+     ],
+     [
+      -1177.3,
+      -2611.5,
+      0,
+      138
+     ],
+     [
+      36.7,
+      2863,
+      0,
+      77
+     ],
+     [
+      -2056.5,
+      2455.2,
+      0,
+      179
+     ],
+     [
+      -2441.2,
+      -480.6,
+      0,
+      163
+     ],
+     [
+      -2708.5,
+      -485.4,
+      0,
+      265
+     ],
+     [
+      -2772.1,
+      1003.9,
+      0,
+      42
+     ],
+     [
+      -119.3,
+      -2366.1,
+      0,
+      347
+     ],
+     [
+      1174.1,
+      -128.5,
+      0,
+      277
+     ],
+     [
+      -2811,
+      -2318,
+      0,
+      158
+     ],
+     [
+      -2554.6,
+      1710.5,
+      0,
+      165
+     ],
+     [
+      -486.2,
+      -1630.1,
+      0,
+      57
+     ],
+     [
+      -2403.6,
+      247.5,
+      0,
+      306
+     ],
+     [
+      1103.1,
+      1621.1,
+      0,
+      242
+     ],
+     [
+      730,
+      2771.5,
+      0,
+      130
+     ],
+     [
+      1859.9,
+      1955.1,
+      0,
+      125
+     ],
+     [
+      -122.3,
+      -2215.3,
+      0,
+      87
+     ],
+     [
+      -2599.6,
+      -1537.3,
+      0,
+      307
+     ],
+     [
+      -1042.4,
+      -1349.8,
+      0,
+      337
+     ],
+     [
+      -959.4,
+      -1391.1,
+      0,
+      358
+     ],
+     [
+      -2316.7,
+      222.7,
+      0,
+      294
+     ],
+     [
+      -1409.9,
+      -1768.7,
+      0,
+      109
+     ],
+     [
+      -2490.3,
+      -2191.3,
+      0,
+      130
+     ],
+     [
+      1533.5,
+      -231.8,
+      0,
+      297
+     ],
+     [
+      -775.3,
+      -1660.3,
+      0,
+      201
+     ],
+     [
+      -2283.6,
+      -2800.2,
+      0,
+      250
+     ],
+     [
+      -2320.2,
+      -2825.8,
+      0,
+      322
+     ],
+     [
+      -2333.6,
+      -243.9,
+      0,
+      26
+     ],
+     [
+      920.5,
+      -2084,
+      0,
+      258
+     ],
+     [
+      -1128.8,
+      -1773.5,
+      0,
+      67
+     ],
+     [
+      2026.2,
+      -2314.5,
+      0,
+      178
+     ],
+     [
+      -1559.7,
+      3255.1,
+      0,
+      139
+     ],
+     [
+      -1928.6,
+      2112.1,
+      0,
+      210
+     ],
+     [
+      1191.6,
+      -2881.8,
+      0,
+      351
+     ],
+     [
+      1621.1,
+      -672.1,
+      0,
+      344
+     ],
+     [
+      336.7,
+      3187,
+      0,
+      183
+     ],
+     [
+      751.4,
+      2807.9,
+      0,
+      74
+     ],
+     [
+      -1579.2,
+      -2272.5,
+      0,
+      236
+     ],
+     [
+      -1571.5,
+      -1143.4,
+      0,
+      157
+     ],
+     [
+      -2247.8,
+      549.2,
+      0,
+      274
+     ],
+     [
+      -1371.8,
+      -2755.5,
+      0,
+      90
+     ],
+     [
+      -767.1,
+      -2083.4,
+      0,
+      173
+     ],
+     [
+      2000.8,
+      2716.5,
+      0,
+      316
+     ],
+     [
+      -2063,
+      2108.8,
+      0,
+      339
+     ],
+     [
+      1805.3,
+      3218.6,
+      0,
+      253
+     ],
+     [
+      972.8,
+      1066.9,
+      0,
+      228
+     ],
+     [
+      -627.9,
+      -2079.3,
+      0,
+      274
+     ],
+     [
+      -2063.5,
+      233.9,
+      0,
+      101
+     ],
+     [
+      2078.4,
+      2357.6,
+      0,
+      96
+     ],
+     [
+      -781.2,
+      3127.5,
+      0,
+      120
+     ],
+     [
+      -2108.2,
+      -2489.1,
+      0,
+      18
+     ],
+     [
+      -1548,
+      2734.9,
+      0,
+      234
+     ],
+     [
+      -74.3,
+      2670.5,
+      0,
+      210
+     ],
+     [
+      -2191.3,
+      -1305.7,
+      0,
+      10
+     ],
+     [
+      -2599.7,
+      3172.5,
+      0,
+      147
+     ],
+     [
+      2104.7,
+      -1718.4,
+      0,
+      296
+     ],
+     [
+      -492.5,
+      -1806.3,
+      0,
+      290
+     ],
+     [
+      297,
+      2712.5,
+      0,
+      335
+     ],
+     [
+      -2541.2,
+      768,
+      0,
+      108
+     ],
+     [
+      -2161.9,
+      1001,
+      0,
+      29
+     ],
+     [
+      771.9,
+      3258.5,
+      0,
+      267
+     ],
+     [
+      -595.3,
+      -1627.3,
+      0,
+      92
+     ],
+     [
+      -2243.2,
+      1156.2,
+      0,
+      148
+     ],
+     [
+      -2602.9,
+      -2646.1,
+      0,
+      307
+     ],
+     [
+      904.3,
+      2816.9,
+      0,
+      241
+     ],
+     [
+      -1202.6,
+      1536.6,
+      0,
+      200
+     ],
+     [
+      -415.6,
+      -1949.9,
+      0,
+      174
+     ],
+     [
+      1458.7,
+      -2086.7,
+      0,
+      135
+     ],
+     [
+      -2066.5,
+      -1621,
+      0,
+      160
+     ],
+     [
+      -1053.4,
+      -2219.7,
+      0,
+      340
+     ],
+     [
+      -1457.3,
+      1247.4,
+      0,
+      136
+     ],
+     [
+      2137.7,
+      374.2,
+      0,
+      141
+     ],
+     [
+      -2041.1,
+      2830.5,
+      0,
+      334
+     ],
+     [
+      -2589.2,
+      809.1,
+      0,
+      310
+     ],
+     [
+      1385.3,
+      3253.7,
+      0,
+      303
+     ],
+     [
+      2010.5,
+      931.2,
+      0,
+      138
+     ],
+     [
+      -2838.8,
+      -455,
+      0,
+      233
+     ],
+     [
+      -2420.9,
+      202,
+      0,
+      338
+     ],
+     [
+      -2225.9,
+      -1986.7,
+      0,
+      254
+     ],
+     [
+      -1735.2,
+      2866.5,
+      0,
+      184
+     ],
+     [
+      -2339.9,
+      1728.1,
+      0,
+      52
+     ],
+     [
+      392.2,
+      1619.7,
+      0,
+      49
+     ],
+     [
+      -2206.8,
+      -490.1,
+      0,
+      233
+     ],
+     [
+      -1283.6,
+      2779.3,
+      0,
+      219
+     ],
+     [
+      974.5,
+      -2466.7,
+      0,
+      109
+     ],
+     [
+      285.7,
+      2448.4,
+      0,
+      205
+     ],
+     [
+      1876,
+      1100.5,
+      0,
+      167
+     ],
+     [
+      -2654.8,
+      -2794.8,
+      0,
+      257
+     ],
+     [
+      2153.9,
+      -668.5,
+      0,
+      43
+     ],
+     [
+      813.8,
+      1297.8,
+      0,
+      85
+     ],
+     [
+      -1979.8,
+      232.7,
+      0,
+      256
+     ],
+     [
+      1926,
+      2470.1,
+      0,
+      177
+     ],
+     [
+      -611,
+      -2640.3,
+      0,
+      85
+     ],
+     [
+      2011.2,
+      1918.7,
+      0,
+      214
+     ],
+     [
+      -923.8,
+      -2339.7,
+      0,
+      293
+     ],
+     [
+      -2364.5,
+      3091.6,
+      0,
+      329
+     ],
+     [
+      -917.1,
+      -1704.6,
+      0,
+      91
+     ],
+     [
+      -2194.4,
+      -1244.4,
+      0,
+      130
+     ],
+     [
+      -1002.6,
+      2823.9,
+      0,
+      277
+     ],
+     [
+      -937,
+      -1677.8,
+      0,
+      8
+     ],
+     [
+      625.8,
+      1319.3,
+      0,
+      287
+     ],
+     [
+      1233.4,
+      1313.2,
+      0,
+      47
+     ],
+     [
+      256.2,
+      2586.3,
+      0,
+      326
+     ],
+     [
+      -1397.3,
+      2937.9,
+      0,
+      326
+     ],
+     [
+      -751.4,
+      -1783.7,
+      0,
+      151
+     ],
+     [
+      1496.2,
+      -1150.7,
+      0,
+      47
+     ],
+     [
+      993.2,
+      2642.9,
+      0,
+      232
+     ],
+     [
+      1246.6,
+      2303.2,
+      0,
+      16
+     ],
+     [
+      1462.6,
+      2405.6,
+      0,
+      285
+     ],
+     [
+      1980.5,
+      -1287.4,
+      0,
+      131
+     ],
+     [
+      1541.1,
+      1321.5,
+      0,
+      198
+     ],
+     [
+      1121.1,
+      712.4,
+      0,
+      204
+     ],
+     [
+      910.3,
+      -2422.4,
+      0,
+      116
+     ],
+     [
+      46.1,
+      -2886.1,
+      0,
+      163
+     ],
+     [
+      -571.8,
+      3015.4,
+      0,
+      1
+     ],
+     [
+      1296.6,
+      -118.4,
+      0,
+      37
+     ],
+     [
+      -2873.8,
+      2691.7,
+      0,
+      158
+     ],
+     [
+      633.4,
+      -2095.7,
+      0,
+      35
+     ],
+     [
+      -786.3,
+      2863,
+      0,
+      224
+     ],
+     [
+      2073.5,
+      1729.5,
+      0,
+      64
+     ],
+     [
+      -1686.6,
+      766.2,
+      0,
+      226
+     ],
+     [
+      85.1,
+      2508.5,
+      0,
+      119
+     ],
+     [
+      1641.5,
+      1173.9,
+      0,
+      39
+     ],
+     [
+      1400.3,
+      -2843.3,
+      0,
+      2
+     ],
+     [
+      -2632.7,
+      -761.8,
+      0,
+      303
+     ],
+     [
+      1936.5,
+      520.5,
+      0,
+      116
+     ],
+     [
+      2076,
+      -2375.6,
+      0,
+      15
+     ],
+     [
+      -2824.2,
+      -758.9,
+      0,
+      325
+     ],
+     [
+      1501,
+      10,
+      0,
+      296
+     ],
+     [
+      364.1,
+      2320.2,
+      0,
+      346
+     ],
+     [
+      529.5,
+      -2675.6,
+      0,
+      93
+     ],
+     [
+      1666.1,
+      -2903.4,
+      0,
+      265
+     ],
+     [
+      -2911.4,
+      1006.2,
+      0,
+      2
+     ],
+     [
+      -1154.8,
+      2800.7,
+      0,
+      174
+     ],
+     [
+      1500,
+      17.9,
+      0,
+      279
+     ],
+     [
+      -2008.8,
+      -439.9,
+      0,
+      151
+     ],
+     [
+      2146.7,
+      -446.3,
+      0,
+      242
+     ],
+     [
+      -2117.8,
+      -2136,
+      0,
+      9
+     ],
+     [
+      -548.8,
+      2960,
+      0,
+      260
+     ],
+     [
+      -2345.4,
+      -891.7,
+      0,
+      39
+     ],
+     [
+      -1096.7,
+      991.1,
+      0.06,
+      -4.5
+     ],
+     [
+      -824,
+      969.6,
+      0.06,
+      175.5
+     ],
+     [
+      -529.4,
+      946.3,
+      0.06,
+      -4.5
+     ],
+     [
+      -273.2,
+      926.1,
+      0.06,
+      175.5
+     ],
+     [
+      -40.5,
+      907.7,
+      0.06,
+      -4.5
+     ],
+     [
+      214.2,
+      887.6,
+      0.06,
+      175.5
+     ],
+     [
+      506.9,
+      864.5,
+      0.06,
+      -4.5
+     ],
+     [
+      696.4,
+      849.5,
+      0.06,
+      175.5
+     ],
+     [
+      -77.5,
+      -1788.7,
+      0,
+      0
+     ],
+     [
+      -23.1,
+      -1786.9,
+      0,
+      180
+     ],
+     [
+      34.6,
+      -1788.7,
+      0,
+      0
+     ],
+     [
+      87,
+      -1786.9,
+      0,
+      180
+     ],
+     [
+      149.8,
+      -1788.7,
+      0,
+      0
+     ],
+     [
+      203.3,
+      -1786.9,
+      0,
+      180
+     ]
+    ]
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": 0,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "GL1978",
+     "dato": "p. 19 (Conquistador Anónimo): «barquillas y canoas, que son de un madero cóncavo, si bien hay algunas tan grandes que cómodamente caben dentro cinco personas»; p. 21: al oriente «la comunicación con Tetzcoco se hacía por medio de canoas»"
+    },
+    {
+     "clave": "HC1520",
+     "dato": "p. 143: el agua de las calles, «por la cual andan en sus canoas»; p. 152: «Traen á vender el agua por canoas por todas las calles»"
+    }
+   ],
+   "nota": "Para dar la escala: figuras simples en gris."
   }
  ],
+ "figuras": {
+  "persona": {
+   "alto": 1.6,
+   "ancho": 0.45,
+   "fondo": 0.25,
+   "cabeza": 0.22
+  },
+  "carga": {
+   "ancho": 0.5,
+   "fondo": 0.4,
+   "alto": 0.6,
+   "a_la_altura": 0.8
+  },
+  "canoa": {
+   "largo": 5,
+   "ancho": 0.7,
+   "alto": 0.4,
+   "punta": 0.7,
+   "personas": 2
+  },
+  "nota": "Estatura de 1.6 m: la pide el encargo (sin fuente). Canoa: «de un madero cóncavo», sin medida en la fuente. Todo en gris."
+ },
  "camaras": [
   {
    "id": "1-aerea-oeste",
@@ -4006,17 +10460,17 @@
    "id": "4-frente-templo-mayor",
    "nombre": "Frente al Templo Mayor",
    "pos": [
-    -149.3,
-    14.6,
+    -117.4,
+    11.5,
     2.9
    ],
    "mira": [
     0,
     0,
-    27.3
+    22.3
    ],
-   "lente_mm": 35,
-   "nota": "1.6 m, a 150 m del centro sobre el eje del templo (gira 5.6°); la escalinata doble completa",
+   "lente_mm": 24,
+   "nota": "1.6 m, a 118 m del centro sobre el eje del templo (gira 5.6°); la escalinata doble y las capillas completas. En la fase 1c se acercó de 150 a 118 m y la lente pasó de 35 a 24 mm: con sus postes, el tzompantli (a 131 m) tapaba el templo",
    "sensor_mm": 36,
    "resolucion": [
     1920,
@@ -4146,7 +10600,18 @@
    "desde": "3-entrada-recinto",
    "hasta": "4-frente-templo-mayor",
    "cuadros": 180,
-   "paso": []
+   "paso": [
+    [
+     -211.4,
+     46.9,
+     2.9000000000000004
+    ],
+    [
+     -122.1,
+     36.1,
+     2.9000000000000004
+    ]
+   ]
   }
  ],
  "planta": {
@@ -4168,6 +10633,38 @@
   "quita": "poniente",
   "desfase_por_etapa_m": 0.25,
   "nota": "Cada etapa interior se corta 0.25 m más al poniente que la que la cubre, para que se vea su contorno en el corte."
+ },
+ "etapas": {
+  "orden": [
+   "I",
+   "II",
+   "III",
+   "IVa",
+   "IVb",
+   "V",
+   "VI",
+   "VII"
+  ],
+  "carpeta": "etapas",
+  "camara": {
+   "pos": [
+    -161,
+    -104.8,
+    76.3
+   ],
+   "mira": [
+    -6,
+    0.6,
+    23.3
+   ],
+   "lente_mm": 35,
+   "sensor_mm": 36,
+   "resolucion": [
+    1920,
+    1080
+   ]
+  },
+  "nota": "Cuadros clave del Templo Mayor creciendo: la misma cámara (desde el suroeste, a 75 m de alto) y en cada cuadro solo la etapa que toca; lo demás es la ciudad de 1519. Solo la planta de la VI y la VII, el alto de la VII y la plataforma de la IVb tienen medida con fuente: las demás etapas son esquema en gris."
  },
  "comprobaciones": {
   "isla_area_km2": 9.17,

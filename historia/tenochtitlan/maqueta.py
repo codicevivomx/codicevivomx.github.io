@@ -2,8 +2,13 @@
 #   blender -b -P maqueta.py                 arma la maqueta, guarda maqueta.blend y hace todos los renders
 #   blender -b -P maqueta.py -- --sin-renders   solo arma y guarda
 # Lee datos.json (única fuente de verdad): aquí no hay ninguna medida del lugar escrita a mano.
-# Lo marcado «sin_fuente» va en gris. Figuras simples, sin texturas, un color plano por tipo.
-import bpy, bmesh, json, math, os, sys
+# Lo marcado «sin_fuente» va en gris. Figuras simples, sin texturas, un color por tipo.
+# Fase 1c: detalle (peldaños, alfardas, capillas, cabezas de serpiente, puentes, caños, surcos, árboles) y
+# escala humana (personas, cargadores, canoas). En color.png las caras se aclaran u oscurecen según hacia
+# dónde miran (sin sombras arrojadas) para que el detalle se lea; las caras de arriba llevan el color exacto.
+#   blender -b -P maqueta.py -- --solo=7-aerea-diagonal,4-frente-templo-mayor,corte,etapas   solo esos renders
+import bpy, bmesh, json, math, os, sys, time
+T0 = time.time()
 from mathutils import Vector, Matrix
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -25,6 +30,11 @@ PALETA = {
     "acueducto":  (120, 110, 150),
     "dique":      (120, 96, 72),
     "calle":      (178, 156, 118),
+    "persona":    (120, 72, 48),
+    "canoa":      (110, 80, 50),
+    "arbol":      (70, 110, 60),
+    "puente":     (140, 105, 70),
+    "cultivo":    (140, 170, 90),
 }
 GRIS = (150, 150, 150)
 CIELO = (222, 228, 232)
@@ -33,6 +43,7 @@ MASCARA = {
     "agua": (0, 0, 255), "orilla": (128, 128, 0), "isla": (255, 255, 0), "calzada": (255, 128, 0),
     "templo": (255, 0, 0), "plataforma": (255, 0, 255), "casa": (0, 255, 0), "canal": (0, 255, 255),
     "chinampa": (0, 128, 0), "acueducto": (128, 0, 255), "dique": (128, 64, 0), "calle": (255, 192, 128),
+    "persona": (255, 255, 255), "canoa": (128, 0, 0), "arbol": (0, 255, 128), "puente": (128, 128, 128), "cultivo": (192, 255, 0),
 }
 GRIS_ETAPAS = [(110, 110, 110), (125, 125, 125), (140, 140, 140), (155, 155, 155), (170, 170, 170), (185, 185, 185), (200, 200, 200)]
 
@@ -52,6 +63,7 @@ GUIAS = bpy.data.collections.new("Guias"); ESC.collection.children.link(GUIAS)
 
 def objeto(nombre, bm, col, tipo, gris=False, extra=None):
     me = bpy.data.meshes.new(nombre)
+    if len(bm.faces) > 3: bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])   # normales hacia afuera (el color depende de ellas)
     bm.normal_update(); bm.to_mesh(me); bm.free()
     ob = bpy.data.objects.new(nombre, me)
     col.objects.link(ob)
@@ -83,16 +95,38 @@ def caja_local(bm, cx, cy, lx, ly, z0, z1, pos=(0, 0), rot=0):
     esq = [(cx - lx / 2, cy - ly / 2), (cx + lx / 2, cy - ly / 2), (cx + lx / 2, cy + ly / 2), (cx - lx / 2, cy + ly / 2)]
     prisma(bm, [transformar(p, pos, rot) for p in esq], z0, z1)
 
-def franja(bm, linea, ancho, z0, z1, desplazamiento=0):
+def franja(bm, linea, ancho, z0, z1, desplazamiento=0, rectas=False):
     # una caja por tramo, alargada medio ancho en cada punta para cerrar las esquinas
-    for a, b in zip(linea[:-1], linea[1:]):
+    # (rectas=True: las dos puntas de la línea quedan al ras, para dejar huecos exactos)
+    n = len(linea) - 1
+    for i, (a, b) in enumerate(zip(linea[:-1], linea[1:])):
         dx, dy = b[0] - a[0], b[1] - a[1]
         L = math.hypot(dx, dy)
         if L < 0.01: continue
         ux, uy = dx / L, dy / L
+        ea = 0 if (rectas and i == 0) else ancho / 2
+        eb = 0 if (rectas and i == n - 1) else ancho / 2
         nx, ny = -uy * desplazamiento, ux * desplazamiento
-        cx, cy = (a[0] + b[0]) / 2 + nx, (a[1] + b[1]) / 2 + ny
-        caja_local(bm, 0, 0, L + ancho, ancho, z0, z1, (cx, cy), math.degrees(math.atan2(dy, dx)))
+        cx, cy = (a[0] + b[0]) / 2 + nx + ux * (eb - ea) / 2, (a[1] + b[1]) / 2 + ny + uy * (eb - ea) / 2
+        caja_local(bm, 0, 0, L + ea + eb, ancho, z0, z1, (cx, cy), math.degrees(math.atan2(dy, dx)))
+
+def caja_P(bm, P, xa, xb, ya, yb, za, zb):
+    # caja entre dos esquinas, en el marco que da P(x, y, z) → punto del mundo
+    v = [bm.verts.new(P(x, y, z_)) for z_ in (za, zb) for (x, y) in ((xa, ya), (xb, ya), (xb, yb), (xa, yb))]
+    for f in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)): bm.faces.new([v[i] for i in f])
+
+def escalera(bm, bma, P, xa, xb, yc, ancho, za, zb, peralte, wa=0, so=0):
+    """Peldaños de xa (pie) a xb (arriba), centrados en yc, en bm; alfardas de ancho «wa» a los lados, en bma."""
+    H = zb - za; N = max(1, round(H / peralte)); dx, dz = (xb - xa) / N, H / N
+    for i in range(N):
+        x_ = xa + i * dx
+        caja_P(bm, P, min(x_, xb), max(x_, xb), yc - ancho / 2 + wa, yc + ancho / 2 - wa, za + i * dz, za + (i + 1) * dz)
+    if wa:
+        for sa in (-1, 1):
+            ya = yc + sa * (ancho / 2 - wa / 2)
+            cuna(bma, [P(xa, ya - wa / 2, za), P(xb, ya - wa / 2, za), P(xb, ya + wa / 2, za), P(xa, ya + wa / 2, za)],
+                      [P(xa, ya - wa / 2, za + so), P(xb, ya - wa / 2, zb + so), P(xb, ya + wa / 2, zb + so), P(xa, ya + wa / 2, za + so)])
+    return N
 
 def cuna(bm, pts_abajo, pts_arriba):
     # rampa: 4 puntos abajo (z bajo) y 4 arriba; caras por índice
@@ -129,15 +163,67 @@ def hacer(e):
             z1 = m["z"] + m.get("alto", 0) if m.get("alto") else m["z"]
             if t == "acueducto" and m["z"] > 0: z0 = m["z"]
             if e["id"] == "coatepantli": z0 = m["z"]
+        G = m.get("gradas", 1)   # gradas: franjas cada vez más angostas, una sobre otra
         for linea in m.get("lineas") or [m["linea"]]:
-            franja(bm, linea, m["ancho"], z0, z1, m.get("desplazamiento", 0))
+            for g in range(G):
+                franja(bm, linea, m["ancho"] - 2 * g * m.get("huella", 0), z0 if g == 0 else z0 + (z1 - z0) * g / G, z0 + (z1 - z0) * (g + 1) / G,
+                       m.get("desplazamiento", 0), m.get("puntas_rectas", False))
         return [objeto(e["id"], bm, COL, t, gris, extra)]
+    if forma == "piezas":   # cajas sueltas (puentes)
+        pz = m["piezas"]
+        return [mallas_cajas(e["id"], COL, t, gris, [p["c"][0] for p in pz], [p["c"][1] for p in pz], [p["lx"] for p in pz], [p["ly"] for p in pz],
+                             [p["z0"] for p in pz], [p["z1"] for p in pz], [p["rot"] for p in pz], extra)]
+    if forma == "caños":    # dos caños de argamasa lado a lado; uno lleva agua
+        bm, bma = bmesh.new(), bmesh.new()
+        w, h, mu, sep = m["cano_ancho"], m["cano_alto"], m["muro"], m["separacion"]
+        z0 = m["z"]; d0 = m.get("desplazamiento", 0)
+        for lado in (-1, 1):
+            dc = d0 + lado * (w + sep) / 2
+            for sm in (-1, 1): franja(bm, m["linea"], mu, z0, z0 + h, dc + sm * (w - mu) / 2, True)
+            franja(bm, m["linea"], w - 2 * mu, z0, z0 + 0.3, dc, True)
+            if lado == 1: franja(bma, m["linea"], w - 2 * mu, z0 + 0.3, z0 + m["agua_alto"], dc, True)
+        return [objeto(e["id"], bm, COL, t, gris, extra), objeto(e["id"] + "_agua", bma, COL, "canal", gris, {**extra, "parte": "agua"})]
+    if forma == "figuras":
+        return figuras(e["id"], m["clase"], m["puntos"], gris, {**extra, "etapa": e.get("etapa", "")})
     if forma == "caja":
         bm = bmesh.new()
         lx = m.get("ancho_ex") or m.get("largo_ex") or m.get("ancho")
         ly = m.get("largo_ny") or m.get("ancho_ny") or m.get("largo")
         caja_local(bm, 0, 0, lx, ly, m["z"], m["z"] + m["alto"], pos, rot)
-        return [objeto(e["id"], bm, COL, t, gris, extra)]
+        obs = [objeto(e["id"], bm, COL, t, gris, extra)]
+        P = lambda x, y, zz: (*transformar((x, y), pos, rot), zz)
+        zt = m["z"] + m["alto"]
+        po = m.get("postes")
+        if po:   # tzompantli: postes en línea a lo largo y varas entre ellos (alto sin fuente: gris)
+            bm = bmesh.new(); d = po["diametro"]; n = int((ly - 2) // po["cada"]) + 1
+            for fila in range(po["filas"]):
+                xf = (fila - (po["filas"] - 1) / 2) * 3
+                for i in range(n):
+                    y = -(n - 1) * po["cada"] / 2 + i * po["cada"]
+                    caja_P(bm, P, xf - d / 2, xf + d / 2, y - d / 2, y + d / 2, zt, zt + po["alto"])
+                for k in range(po["varas"]):
+                    zv = zt + po["alto"] * (k + 1.5) / (po["varas"] + 1)
+                    caja_P(bm, P, xf - po["vara_grueso"] / 2, xf + po["vara_grueso"] / 2, -(n - 1) * po["cada"] / 2, (n - 1) * po["cada"] / 2, zv, zv + po["vara_grueso"])
+            obs.append(objeto(e["id"] + "_postes", bm, COL, t, True, {**extra, "parte": "postes y varas"}))
+        ap = m.get("aposentos")
+        if ap:   # calmécac: filas de aposentos, almenas arriba y escalinata al sur (todo en gris)
+            bm = bmesh.new(); n = int((lx - 2) // ap["frente"])
+            yN = ly / 2 - 0.5 - ap["fondo"] / 2
+            for fila in range(ap["filas"]):
+                yc = yN - fila * (ap["fondo"] + ap["patio"])
+                for i in range(n):
+                    xc = -(n - 1) * ap["frente"] / 2 + i * ap["frente"]
+                    caja_P(bm, P, xc - ap["frente"] / 2 + 0.1, xc + ap["frente"] / 2 - 0.1, yc - ap["fondo"] / 2, yc + ap["fondo"] / 2, zt, zt + ap["alto"])
+                al = m.get("almenas")
+                if al:
+                    na = int((lx - 2) // al["cada"])
+                    for i in range(na):
+                        xc = -(na - 1) * al["cada"] / 2 + i * al["cada"]
+                        caja_P(bm, P, xc - al["ancho"] / 2, xc + al["ancho"] / 2, yc - ap["fondo"] / 2, yc - ap["fondo"] / 2 + al["grueso"], zt + ap["alto"], zt + ap["alto"] + al["alto"])
+            es = m.get("escalinata")
+            if es: escalera(bm, bm, lambda x, y, zz: P(y, x, zz), -ly / 2 - es["salida"], -ly / 2, 0, es["ancho"], m["z"], zt, 0.3)
+            obs.append(objeto(e["id"] + "_aposentos", bm, COL, t, True, {**extra, "parte": "aposentos, almenas y escalinata"}))
+        return obs
     if forma == "pirámide escalonada":
         return piramide(e, extra)
     if forma == "plataforma con adosamiento circular":
@@ -150,7 +236,26 @@ def hacer(e):
         cx, cy = transformar((-m["fondo_ex"] / 2, 0), pos, rot)
         r = m["diametro_circular"] / 2
         prisma(bm, [(cx + r * math.cos(a * math.pi / 24), cy + r * math.sin(a * math.pi / 24)) for a in range(48)], m["z"], m["z"] + m["alto"])
-        return [objeto(e["id"], bm, COL, t, gris, extra)]
+        obs = [objeto(e["id"], bm, COL, t, gris, extra)]
+        P = lambda x, y, zz: (*transformar((x, y), pos, rot), zz)
+        tc, zt = m.get("templo_circular"), m["z"] + m["alto"]
+        if tc:   # templo circular arriba, con techo cónico y puerta al oriente (medidas sin fuente: gris)
+            bm = bmesh.new(); r = tc["diametro"] / 2; S = 32
+            ang = [2 * math.pi * a / S for a in range(S)]
+            prisma(bm, [(cx + r * math.cos(a), cy + r * math.sin(a)) for a in ang], zt, zt + tc["alto"])
+            punta = bm.verts.new((cx, cy, zt + tc["alto"] + tc["techo_conico_alto"]))
+            alero = [bm.verts.new((cx + 1.12 * r * math.cos(a), cy + 1.12 * r * math.sin(a), zt + tc["alto"])) for a in ang]
+            for i in range(S): bm.faces.new((alero[i], alero[(i + 1) % S], punta))
+            bm.faces.new(alero[::-1])
+            xl = -m["fondo_ex"] / 2
+            caja_P(bm, P, xl + r - 0.3, xl + r + 0.6, -tc["puerta_ancho"] / 2 - 0.4, tc["puerta_ancho"] / 2 + 0.4, zt, zt + tc["puerta_alto"] + 0.4)
+            obs.append(objeto(e["id"] + "_templo", bm, COL, t, True, {**extra, "parte": "templo circular y techo"}))
+        es = m.get("escalinata")
+        if es:   # escalinata con alfardas en la fachada oriente
+            bm = bmesh.new()
+            escalera(bm, bm, P, m["fondo_ex"] / 2 + es["salida"], m["fondo_ex"] * (1 - 0.1 * (n - 1)) / 2, 0, es["ancho"], m["z"], zt, 0.3, es["alfarda_ancho"], 0.3)
+            obs.append(objeto(e["id"] + "_escalinata", bm, COL, t, True, {**extra, "parte": "escalinata"}))
+        return obs
     if forma == "cancha en I":
         bm = bmesh.new()
         largo, ancho, callejon, cab = m["largo_ex"], m["ancho_ny"], m["ancho_callejon"], m["largo_cabezal"]
@@ -162,7 +267,16 @@ def hacer(e):
         anchob = (ancho - callejon) / 2
         for sy in (-1, 1):
             caja_local(bm, 0, sy * (callejon / 2 + anchob / 2), largo - 2 * cab, anchob, m["z"], m["z"] + m["alto_muros"], pos, rot)
-        return [objeto(e["id"], bm, COL, t, gris, extra)]
+        obs = [objeto(e["id"], bm, COL, t, gris, extra)]
+        mw = m.get("muro_exterior")
+        if mw:   # muro que cierra los dos cabezales: así el hueco de la cancha se lee como una I (sin fuente: gris)
+            bm = bmesh.new()
+            for sx in (-1, 1):
+                caja_local(bm, sx * (largo / 2 + mw / 2), 0, mw, ancho + 2 * mw, m["z"], m["z"] + m["alto_muros"], pos, rot)
+                for sy in (-1, 1):
+                    caja_local(bm, sx * (largo / 2 - cab / 2), sy * (ancho / 2 + mw / 2), cab, mw, m["z"], m["z"] + m["alto_muros"], pos, rot)
+            obs.append(objeto(e["id"] + "_muros", bm, COL, t, True, {**extra, "parte": "muros de los cabezales"}))
+        return obs
     if forma == "planta en L":   # ala norte a todo lo largo (E-O) y ala oriente (N-S) debajo de ella
         bm = bmesh.new()
         L_, A_, w = m["largo_ex"], m["ancho_ny"], m["ala"]
@@ -191,34 +305,116 @@ def piramide(e, extra):
     m, pos, rot = e["medidas"], e["posicion"], e["orientacion_grados"]
     n, r = m["cuerpos"], m["retroceso_por_cuerpo"]
     h = m["alto"] / n
-    z = m["z"]
+    z = m["z"]; et = e.get("etapa", "")
+    ex = lambda parte: {**extra, "parte": parte, "etapa": et}
+    P = lambda x, y, zz: (*transformar((x, y), pos, rot), zz)
     obs = []
     bm = bmesh.new()
     for k in range(n):
         f = 1 - 2 * r * k
         caja_local(bm, 0, 0, m["base_ex"] * f, m["base_ny"] * f, z + k * h, z + (k + 1) * h, pos, rot)
-    obs.append(objeto(e["id"], bm, COL, "templo", e["sin_fuente"], {**extra, "etapa": e.get("etapa", "")}))
+    obs.append(objeto(e["id"], bm, COL, "templo", e["sin_fuente"], {**extra, "etapa": et}))
     ftop = 1 - 2 * r * (n - 1)
     tx, ty = m["base_ex"] * ftop, m["base_ny"] * ftop
+    bx, by, cima = m["base_ex"], m["base_ny"], z + m["alto"]
+    pl = m.get("plataforma")
+    zb = z + (pl["alto"] if pl else 0)   # donde arranca la escalinata
+    if pl:   # plataforma alrededor de la base: ancha al poniente, pasillos en los otros lados, gradas al frente (gris)
+        bm = bmesh.new(); wp, wq, hu, G = pl["frente_poniente"], pl["pasillo"], pl["huella"], pl["gradas"]
+        caja_P(bm, P, -bx / 2 - wp, -bx / 2, -by / 2 - wq, by / 2 + wq, z, zb)
+        caja_P(bm, P, bx / 2, bx / 2 + wq, -by / 2 - wq, by / 2 + wq, z, zb)
+        for sy in (-1, 1): caja_P(bm, P, -bx / 2, bx / 2, sy * by / 2, sy * (by / 2 + wq), z, zb)
+        xw = -bx / 2 - wp
+        for g in range(1, G):
+            caja_P(bm, P, xw - g * hu, xw - (g - 1) * hu, -pl["escalinata_largo"] / 2, pl["escalinata_largo"] / 2, z, z + pl["alto"] * (G - g) / G)
+        obs.append(objeto(e["id"] + "_plataforma", bm, COL, "plataforma", True, ex("plataforma")))
     es = m.get("escalinata")
-    if es:  # doble escalinata en la fachada poniente: sus medidas no tienen fuente (gris)
-        bm = bmesh.new()
+    if es:  # doble escalinata en la fachada poniente, con peldaños y alfardas: sus medidas no tienen fuente (gris)
+        bm, bma = bmesh.new(), bmesh.new()
         wr = (es["ancho_total"] - es["separacion"]) / 2
-        x0, x1 = -m["base_ex"] / 2 - es["salida"], -tx / 2
+        x0, x1 = -bx / 2 - es["salida"], -tx / 2
+        wa = es.get("alfarda_ancho", 0)
         for sy in (-1, 1):
-            yc = sy * (es["separacion"] / 2 + wr / 2)
-            y0, y1 = yc - wr / 2, yc + wr / 2
-            P = lambda x, y, zz: (*transformar((x, y), pos, rot), zz)
-            cuna(bm, [P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z)],
-                     [P(x0, y0, z), P(x1, y0, z + m["alto"]), P(x1, y1, z + m["alto"]), P(x0, y1, z)])
-        obs.append(objeto(e["id"] + "_escalinata", bm, COL, "templo", True, {**extra, "parte": "escalinata", "etapa": e.get("etapa", "")}))
+            N = escalera(bm, bma, P, x0, x1, sy * (es["separacion"] / 2 + wr / 2), wr, zb, cima, es.get("peralte") or (cima - zb), wa, es.get("alfarda_sobre", 0))
+        obs.append(objeto(e["id"] + "_escalinata", bm, COL, "templo", True, {**ex("escalinata"), "peldanos": N, "z_pie": zb, "peralte_real": (cima - zb) / N}))
+        if wa: obs.append(objeto(e["id"] + "_alfardas", bma, COL, "templo", True, ex("alfardas")))
+        cb = m.get("cabezas")
+        if cb:   # cabezas de serpiente al pie de las cuatro alfardas (fuente para la etapa VII; tamaño de las de la IVb)
+            bm = bmesh.new()
+            for sy in (-1, 1):
+                yc = sy * (es["separacion"] / 2 + wr / 2)
+                for sa in (-1, 1):
+                    ya = yc + sa * (wr / 2 - wa / 2)
+                    caja_P(bm, P, x0 - cb["largo"], x0, ya - cb["ancho"] / 2, ya + cb["ancho"] / 2, zb, zb + cb["alto"])
+            obs.append(objeto(e["id"] + "_cabezas", bm, COL, "templo", e["sin_fuente"], ex("cabezas de serpiente al pie de las alfardas")))
+            # las de los costados y de atrás, y las serpientes de la plataforma: lugar y medidas de la etapa IVb (gris)
+            bm = bmesh.new(); a2, l2, hc = cb["ancho"] / 2, cb["largo"], cb["alto"]
+            for sy in (-1, 1):
+                caja_P(bm, P, -a2, a2, sy * by / 2, sy * (by / 2 + l2), zb, zb + hc)
+                caja_P(bm, P, bx / 2, bx / 2 + l2, sy * by / 4 - a2, sy * by / 4 + a2, zb, zb + hc)
+            sp = m.get("serpientes_plataforma")
+            if sp and pl:
+                xs = -bx / 2 - pl["frente_poniente"] + 1.2; yi = pl["escalinata_largo"] / 2 + 1
+                for sy in (-1, 1):
+                    caja_P(bm, P, xs - sp["cuerpo_ancho"] / 2, xs + sp["cuerpo_ancho"] / 2, sy * (yi + l2), sy * (yi + l2 + sp["cuerpo_largo"]), zb, zb + sp["cuerpo_alto"])
+                    caja_P(bm, P, xs - a2, xs + a2, sy * yi, sy * (yi + l2), zb, zb + hc)
+                if sp.get("cabeza_central"): caja_P(bm, P, xs - l2 / 2, xs + l2 / 2, -a2, a2, zb, zb + hc)
+            obs.append(objeto(e["id"] + "_serpientes", bm, COL, "templo", True, ex("serpientes de la plataforma y cabezas laterales")))
     ca = m.get("capillas")
-    if ca:  # dos capillas: sur Huitzilopochtli, norte Tláloc (medidas sin fuente: gris)
+    if ca:  # dos capillas: sur Huitzilopochtli, norte Tláloc; muros con puerta al poniente, cornisa, techo alto y almenas (gris)
         bm = bmesh.new()
+        F, Fo, A, w = ca["frente"], ca["fondo"], ca["alto"], ca.get("muro")
         for sy in (-1, 1):
-            caja_local(bm, tx / 2 - ca["fondo"] / 2 - 2, sy * ty / 4, ca["fondo"], ca["frente"], z + m["alto"], z + m["alto"] + ca["alto"], pos, rot)
-        obs.append(objeto(e["id"] + "_capillas", bm, COL, "templo", True, {**extra, "parte": "capillas", "etapa": e.get("etapa", "")}))
+            cx, cy = tx / 2 - Fo / 2 - ca.get("atras", 2), sy * ty / 4
+            if not w:
+                caja_local(bm, cx, cy, Fo, F, cima, cima + A, pos, rot); continue
+            pa, ph, co = ca["puerta_ancho"], ca["puerta_alto"], ca["cornisa"]
+            xa, xb, ya, yb = cx - Fo / 2, cx + Fo / 2, cy - F / 2, cy + F / 2
+            caja_P(bm, P, xb - w, xb, ya, yb, cima, cima + A)                       # muro de atrás (oriente)
+            caja_P(bm, P, xa, xb - w, ya, ya + w, cima, cima + A)                   # costados
+            caja_P(bm, P, xa, xb - w, yb - w, yb, cima, cima + A)
+            caja_P(bm, P, xa, xa + w, ya + w, cy - pa / 2, cima, cima + A)          # jambas
+            caja_P(bm, P, xa, xa + w, cy + pa / 2, yb - w, cima, cima + A)
+            caja_P(bm, P, xa, xa + w, cy - pa / 2, cy + pa / 2, cima + ph, cima + A)  # dintel
+            caja_P(bm, P, xa - co, xb + co, ya - co, yb + co, cima + A, cima + A + co)   # cornisa
+            zt = cima + A + co; zt2 = zt + ca["techo_alto"]
+            caja_P(bm, P, xa, xb, ya, yb, zt, zt2)                                   # techo
+            al = ca["almenas"]; g = al["ancho"] / 2
+            nf = max(1, int((F - al["ancho"]) // al["cada"]) + 1); no = max(1, int((Fo - al["ancho"]) // al["cada"]) + 1)
+            for i in range(nf):
+                y = cy - (nf - 1) * al["cada"] / 2 + i * al["cada"]
+                for xq in (xa, xb - g): caja_P(bm, P, xq, xq + g, y - g, y + g, zt2, zt2 + al["alto"])
+            for i in range(1, no - 1):
+                x = cx - (no - 1) * al["cada"] / 2 + i * al["cada"]
+                for yq in (ya, yb - g): caja_P(bm, P, x - g, x + g, yq, yq + g, zt2, zt2 + al["alto"])
+        obs.append(objeto(e["id"] + "_capillas", bm, COL, "templo", True, ex("capillas")))
     return obs
+
+# ---------------- Figuras para la escala humana (medidas en datos.json → figuras) ----------------
+def figuras(nombre, clase, pts, gris, extra):
+    """pts: [x, y, z, rumbo°]. persona: piernas, torso y cabeza; cargador: persona con su carga a la espalda;
+    canoa: casco con puntas y dos personas sentadas. Todo en cajas."""
+    F = D["figuras"]; pts = np.asarray(pts, dtype=np.float64).reshape(-1, 4)
+    X, Y, Z, R = pts.T
+    cr, sr = np.cos(np.radians(R)), np.sin(np.radians(R))
+    def cajas(nom, tipo, partes):   # partes: (dx, dy, lx, ly, z0, z1) en el marco de la figura (x al frente)
+        k = len(partes)
+        return mallas_cajas(nom, COL, tipo, gris,
+                            np.concatenate([X + p[0] * cr - p[1] * sr for p in partes]), np.concatenate([Y + p[0] * sr + p[1] * cr for p in partes]),
+                            np.concatenate([np.full(len(X), p[2]) for p in partes]), np.concatenate([np.full(len(X), p[3]) for p in partes]),
+                            np.concatenate([Z + p[4] for p in partes]), np.concatenate([Z + p[5] for p in partes]), np.tile(R, k), {**extra, "clase": clase})
+    p = F["persona"]; h, a, fo, cab = p["alto"], p["ancho"], p["fondo"], p["cabeza"]
+    def persona(dx=0, dy=0, dz=0, k=1.0):
+        return [(dx, dy, fo, a * 0.7, dz, dz + 0.5 * h * k), (dx, dy, fo, a, dz + 0.5 * h * k, dz + (h - cab - 0.04) * k), (dx, dy, cab, cab, dz + (h - cab) * k, dz + h * k)]
+    if clase == "persona": return [cajas(nombre, "persona", persona())]
+    if clase == "cargador":
+        c = F["carga"]
+        return [cajas(nombre, "persona", persona() + [(-(fo + c["fondo"]) / 2, 0, c["fondo"], c["ancho"], c["a_la_altura"], c["a_la_altura"] + c["alto"])])]
+    c = F["canoa"]; L, w, hc, pu = c["largo"], c["ancho"], c["alto"], c["punta"]
+    casco = [(0, 0, L - 2 * pu, w, -0.12, hc - 0.12), (L / 2 - pu / 2, 0, pu, w * 0.5, -0.05, hc - 0.05), (-L / 2 + pu / 2, 0, pu, w * 0.5, -0.05, hc - 0.05)]
+    gente = []
+    for i in range(c["personas"]): gente += persona(-L / 4 + i * L / 2 / max(1, c["personas"] - 1), 0, 0.05, 0.6)
+    return [cajas(nombre, "canoa", casco), cajas(nombre + "_gente", "persona", gente)]
 
 def rejilla(zona):
     xs = [p[0] for p in zona]; ys = [p[1] for p in zona]
@@ -241,6 +437,26 @@ def patron_casas(e, extra):
     return [objeto(e["id"], bm_c, COL, "casa", e["sin_fuente"], extra),
             objeto(e["id"] + "_canales", bm_k, COL, "canal", False, {**extra, "parte": "canales"})]
 
+def surcos_y_arboles(nombre, k, cu, cv, largo_v, A, alto, rot, extra, gris_arbol=True):
+    """Sobre tiras de chinampa (centros cu, cv en el marco girado «rot»; largo a lo largo de v): camellones de
+    cultivo a lo largo de cada tira y un ahuejote en la punta de una de cada «cada_tiras»."""
+    c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot)); obs = []
+    cu, cv, largo_v = np.asarray(cu, dtype=np.float64), np.asarray(cv, dtype=np.float64), np.asarray(largo_v, dtype=np.float64)
+    su = k.get("surcos")
+    if su and len(cu):
+        n = su["por_tira"]; off = (np.arange(n) - (n - 1) / 2) * (A / n)
+        U = (cu[:, None] + off[None]).ravel(); V = np.repeat(cv, n); LV = np.repeat(largo_v - 0.6, n)
+        obs.append(mallas_cajas(nombre + "_surcos", COL, "cultivo", False, U * c - V * s, U * s + V * c, np.full(len(U), su["ancho"]), LV, alto, alto + su["alto"], rot, {**extra, "parte": "surcos"}))
+    ar = k.get("arboles")
+    if ar and len(cu):
+        sel = np.arange(len(cu)) % ar["cada_tiras"] == 0
+        U = cu[sel]; V = cv[sel] - largo_v[sel] / 2 + ar["copa"] / 2
+        x, y = U * c - V * s, U * s + V * c; n = len(x)
+        obs.append(mallas_cajas(nombre + "_arboles", COL, "arbol", gris_arbol, np.concatenate([x, x]), np.concatenate([y, y]),
+                                np.concatenate([np.full(n, ar["tronco"]), np.full(n, ar["copa"])]), np.concatenate([np.full(n, ar["tronco"]), np.full(n, ar["copa"])]),
+                                np.concatenate([np.full(n, alto), np.full(n, alto + ar["tronco_alto"])]), np.concatenate([np.full(n, alto + ar["tronco_alto"]), np.full(n, alto + ar["alto"])]), rot, {**extra, "parte": "ahuejotes"}))
+    return obs
+
 def patron_chinampas(e, extra):
     m = e["medidas"]
     x0, y0, x1, y1 = rejilla(m["zona"])
@@ -251,6 +467,7 @@ def patron_chinampas(e, extra):
     bm = bmesh.new()
     nx, ny = int((x1 - x0) // cuadro), int((y1 - y0) // cuadro)
     tiras = int(cuadro // (A + cw))
+    eo, ns = [], []   # tiras E-O y N-S (centros), para los surcos y los árboles
     for i in range(nx):
         for j in range(ny):
             qx, qy = x0 + i * cuadro, y0 + j * cuadro
@@ -258,10 +475,15 @@ def patron_chinampas(e, extra):
             for k in range(tiras):
                 off = cw / 2 + k * (A + cw) + A / 2
                 if (i + j) % 2 == 0:   # tiras E-O
-                    caja_local(bm, qx + cuadro / 2, qy + off, L, A, FONDO, m["z"] + m["alto"])
+                    caja_local(bm, qx + cuadro / 2, qy + off, L, A, FONDO, m["z"] + m["alto"]); eo.append((qx + cuadro / 2, qy + off))
                 else:                  # tiras N-S
-                    caja_local(bm, qx + off, qy + cuadro / 2, A, L, FONDO, m["z"] + m["alto"])
-    return [objeto(e["id"], bm, COL, "chinampa", e["sin_fuente"], extra)]
+                    caja_local(bm, qx + off, qy + cuadro / 2, A, L, FONDO, m["z"] + m["alto"]); ns.append((qx + off, qy + cuadro / 2))
+    obs = [objeto(e["id"], bm, COL, "chinampa", e["sin_fuente"], extra)]
+    al = m["z"] + m["alto"]
+    if ns: obs += surcos_y_arboles(e["id"] + "_ns", m, [p[0] for p in ns], [p[1] for p in ns], np.full(len(ns), L), A, al, 0, extra)
+    if eo:   # las E-O: el mismo constructor en un marco girado 90° (u = y, v = −x)
+        obs += surcos_y_arboles(e["id"] + "_eo", m, [p[1] for p in eo], [-p[0] for p in eo], np.full(len(eo), L), A, al, 90, extra)
+    return obs
 
 # ---------------- Barrios: patrón urbano repetido sobre un polígono (vectorizado con numpy) ----------------
 # Retícula girada «orientacion_grados» con origen en el centro del Templo Mayor (todas las zonas comparten
@@ -275,7 +497,8 @@ def mallas_cajas(nombre, col, tipo, gris, cx, cy, lx, ly, z0, z1, rot, extra=Non
     n = len(cx)
     me = bpy.data.meshes.new(nombre)
     if n:
-        c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+        rr = np.radians(np.broadcast_to(np.asarray(rot, dtype=np.float64), (n,)))   # un giro para todas o uno por caja
+        c, s = np.cos(rr)[:, None], np.sin(rr)[:, None]
         du = np.array([-.5, .5, .5, -.5]); dv = np.array([-.5, -.5, .5, .5])
         u, v = lx[:, None] * du, ly[:, None] * dv
         X, Y = cx[:, None] + u * c - v * s, cy[:, None] + u * s + v * c
@@ -346,6 +569,17 @@ def patron_urbano(e, extra):
             cv = np.concatenate([v + wv / 2 - cr / 2, v - wv / 2 + cr / 2, v, v])
             lx = np.concatenate([np.full(len(u), wu)] * 2 + [np.full(len(u), cr)] * 2)
             ly = np.concatenate([np.full(len(u), cr)] * 2 + [np.full(len(u), wv - 2 * cr)] * 2)
+            if k.get("crujias"):   # cada solar con 2, 3 o 4 crujías, al azar con semilla fija
+                rng = np.random.default_rng(1519 + len(u))
+                cuantas = rng.choice(k["crujias"], size=len(u))
+                orden = np.argsort(np.argsort(rng.random((len(u), 4)), axis=1), axis=1)   # lugar de cada crujía en el sorteo
+                deja = (orden < cuantas[:, None]).T.ravel()                                  # mismo orden que cu: norte, sur, oriente, poniente
+                cu, cv, lx, ly = cu[deja], cv[deja], lx[deja], ly[deja]
+            bd = k.get("barda")
+            if bd:   # barda del solar
+                b = bd["ancho"]; x, y = a_mundo(np.concatenate([u, u, u + wu / 2 - b / 2, u - wu / 2 + b / 2]), np.concatenate([v + wv / 2 - b / 2, v - wv / 2 + b / 2, v, v]))
+                obs.append(mallas_cajas(e["id"] + "_bardas", COL, "casa", gris_de("casas"), x, y, np.concatenate([np.full(len(u), wu)] * 2 + [np.full(len(u), b)] * 2),
+                                        np.concatenate([np.full(len(u), b)] * 2 + [np.full(len(u), wv)] * 2), z, z + bd["alto"], rot, {**extra, "parte": "bardas"}))
         else:
             cu, cv, lx, ly = u, v, np.full(len(u), wu), np.full(len(u), wv)
         x, y = a_mundo(cu, cv)
@@ -363,6 +597,12 @@ def patron_urbano(e, extra):
             obs.append(mallas_cajas(e["id"] + "_solar", COL, "isla", gris_de("solares"), x, y, np.full(len(u), lu), np.full(len(u), fondo), FONDO, z, rot, {**extra, "parte": "solar"}))
             x, y = a_mundo(u, v + lv / 2 - fondo / 2)
             obs.append(mallas_cajas(e["id"] + "_casas", COL, "casa", gris_de("casas"), x, y, np.full(len(u), casa["frente"]), np.full(len(u), casa["fondo_casa"]), z, z + casa["alto"], rot, {**extra, "parte": "casas"}))
+        obs += surcos_y_arboles(e["id"], k, cu, cv, np.full(len(cu), lv - fondo - cw), A, al, rot, extra)
+        cada = m.get("canoas_cada")
+        if cada and au > 0 and len(u):   # canoas en el canal entre grupos de chinampas
+            sel = np.arange(len(u)) % cada == 0
+            x, y = a_mundo(u[sel] - lu / 2 - au / 2, v[sel])
+            obs += figuras(e["id"] + "_canoas", "canoa", np.stack([x, y, np.zeros(len(x)), np.full(len(x), rot + 90.0)], 1), True, {**extra, "parte": "canoas"})
     # franjas entre manzanas (calle y canal), en trozos que se quedan solo donde hay lugar
     if m["contenido"] == "casa":
         bloques = set(zip(np.floor((u - au) / Pu).astype(int), np.floor((v - av) / Pv).astype(int)))
@@ -386,7 +626,19 @@ def patron_urbano(e, extra):
             dz = 0.03 if tipo_ == "canal" else 0.02
             obs.append(mallas_cajas(e["id"] + "_" + tipo_ + "s", COL, tipo_, gris_de(tipo_ + "s"),
                                     x[ok], y[ok], plx[ok], ply[ok], z, z + dz, rot, {**extra, "parte": tipo_ + "s"}))
-    print("BARRIO", e["id"], len(u), "lotes")
+            cada = m.get("canoas_cada" if tipo_ == "canal" else "personas_cada")
+            if cada:   # canoas en los canales y gente en las calles, una cada tantos tramos
+                sel = np.flatnonzero(ok)[::cada]
+                giro = np.where(ply[sel] > plx[sel], 90.0, 0.0) + rot + (np.arange(len(sel)) % 2) * 180.0
+                pts = np.stack([x[sel], y[sel], np.full(len(sel), z + dz), giro], 1)
+                obs += figuras(e["id"] + ("_canoas" if tipo_ == "canal" else "_gente"), "canoa" if tipo_ == "canal" else "persona", pts, True, {**extra, "parte": "canoas" if tipo_ == "canal" else "personas"})
+        pu = m.get("puentes")
+        if pu and su["canal"] > 0 and sv["calle"] > 0:   # puente de vigas donde la calle E-O cruza el canal N-S
+            bl = np.array(sorted(bloques), dtype=np.float64)
+            x, y = a_mundo(bl[:, 0] * Pu + su["canal"] / 2, bl[:, 1] * Pv + sv["canal"] + sv["calle"] / 2); ok = libre(x, y, m)
+            obs.append(mallas_cajas(e["id"] + "_puentes", COL, "puente", gris_de("puentes"), x[ok], y[ok], np.full(int(ok.sum()), su["canal"] + 0.8), np.full(int(ok.sum()), sv["calle"]),
+                                    z + 0.03, z + pu["grueso"], rot, {**extra, "parte": "puentes"}))
+    print("BARRIO", e["id"], len(u), "lotes;", ", ".join("%s %d" % (o.name[len(e["id"]):] or "base", len(o.data.polygons) // 6) for o in obs))
     return obs
 
 # la altura de la isla (para láminas de canal encima)
@@ -434,6 +686,32 @@ def emision(nombre, rgba):
     out = nt.nodes.new("ShaderNodeOutputMaterial"); nt.links.new(em.outputs[0], out.inputs["Surface"])
     return m
 
+LUZ = Vector((-0.5, -0.35, 0.8)).normalized()   # desde arriba y el suroeste: solo aclara u oscurece cada cara
+def emision_sombreada(nombre, rgba):
+    """Color por cara = color · (0.78 + 0.28 · normal·LUZ), con tope 1: las caras de arriba llevan el color exacto;
+    las verticales bajan entre 8 % (poniente) y 36 % (oriente). No hay sombras arrojadas."""
+    m = bpy.data.materials.new(nombre); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    geo_ = nt.nodes.new("ShaderNodeNewGeometry")
+    dot = nt.nodes.new("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"; dot.inputs[1].default_value = LUZ
+    f = nt.nodes.new("ShaderNodeMath"); f.operation = "MULTIPLY_ADD"; f.inputs[1].default_value = 0.28; f.inputs[2].default_value = 0.78; f.use_clamp = True
+    esc = nt.nodes.new("ShaderNodeVectorMath"); esc.operation = "SCALE"; esc.inputs[0].default_value = rgba[:3]
+    em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 1
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(geo_.outputs["Normal"], dot.inputs[0]); nt.links.new(dot.outputs["Value"], f.inputs[0])
+    nt.links.new(f.outputs[0], esc.inputs["Scale"]); nt.links.new(esc.outputs[0], em.inputs["Color"]); nt.links.new(em.outputs[0], out.inputs["Surface"])
+    return m
+
+def por_peldano(nt, ob):
+    """Nodo que vale 1 en los peldaños nones y 0 en los pares (por la altura): sirve para que se distingan."""
+    geo_ = nt.nodes.new("ShaderNodeNewGeometry"); sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    a = nt.nodes.new("ShaderNodeMath"); a.operation = "MULTIPLY_ADD"
+    a.inputs[1].default_value = 1 / (2 * ob["peralte_real"]); a.inputs[2].default_value = -(ob["z_pie"] + 0.01) / (2 * ob["peralte_real"])
+    fr = nt.nodes.new("ShaderNodeMath"); fr.operation = "FRACT"
+    gt = nt.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = 0.5
+    nt.links.new(geo_.outputs["Position"], sep.inputs[0]); nt.links.new(sep.outputs["Z"], a.inputs[0]); nt.links.new(a.outputs[0], fr.inputs[0]); nt.links.new(fr.outputs[0], gt.inputs[0])
+    return gt
+
 def mat_color(ob):
     if ob.get("tipo") == "guia": return emision("guia", lin((20, 20, 20)))
     if ob.get("gris"):
@@ -442,7 +720,15 @@ def mat_color(ob):
         c = GRIS_ETAPAS[orden.index(et)] if et in orden else GRIS
     else:
         c = PALETA[ob["tipo"]]
-    return emision("c_" + ob["tipo"] + ("_gris" if ob.get("gris") else ""), lin(c))
+    m = emision_sombreada("c_" + ob["tipo"] + ("_gris" if ob.get("gris") else ""), lin(c))
+    if ob.get("peldanos"):   # peldaños: uno sí y uno no, 12 % más oscuro (desde abajo solo se ven los peraltes)
+        nt = m.node_tree; gt = por_peldano(nt, ob)
+        f = next(n for n in nt.nodes if n.type == "MATH" and n.operation == "MULTIPLY_ADD" and n.use_clamp)
+        esc = next(n for n in nt.nodes if n.type == "VECT_MATH" and n.operation == "SCALE")
+        k = nt.nodes.new("ShaderNodeMath"); k.operation = "MULTIPLY_ADD"; k.inputs[1].default_value = -0.12; k.inputs[2].default_value = 1
+        mul = nt.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"
+        nt.links.new(gt.outputs[0], k.inputs[0]); nt.links.new(f.outputs[0], mul.inputs[0]); nt.links.new(k.outputs[0], mul.inputs[1]); nt.links.new(mul.outputs[0], esc.inputs["Scale"])
+    return m
 
 MATS = {}
 def material(clave, fn):
@@ -455,19 +741,19 @@ def pintar(modo):
         if ob.type != "MESH": continue
         if modo == "color":
             et = ob.get("etapa", "")
-            clave = ("color", ob.get("tipo"), bool(ob.get("gris")), et if ob.get("gris") else "")
+            clave = ("color", ob.get("tipo"), bool(ob.get("gris")), et if ob.get("gris") else "", ob.name if ob.get("peldanos") else "")
             m = material(clave, lambda ob=ob: mat_color(ob))
         elif modo == "mascara":
             m = material(("mascara", ob.get("tipo")), lambda ob=ob: emision("m_" + ob["tipo"], lin(MASCARA.get(ob["tipo"], (255, 255, 255)))))
         elif modo == "profundidad":
             m = material(("prof",), mat_profundidad)
         elif modo == "normales":
-            m = material(("normales",), mat_normales)
+            m = material(("normales", ob.name if ob.get("peldanos") else ""), lambda ob=ob: mat_normales(ob))
         else:
             m = material(("blanco",), lambda: emision("blanco", (1, 1, 1, 1)))
         ob.data.materials.clear(); ob.data.materials.append(m)
 
-def mat_normales():   # normal de mundo → color 0.5 + 0.5·n (para sacar bordes de quiebre)
+def mat_normales(ob=None):   # normal de mundo → color 0.5 + 0.5·n (para sacar bordes de quiebre)
     m = bpy.data.materials.new("normales"); m.use_nodes = True
     nt = m.node_tree; nt.nodes.clear()
     geo_ = nt.nodes.new("ShaderNodeNewGeometry")
@@ -476,6 +762,12 @@ def mat_normales():   # normal de mundo → color 0.5 + 0.5·n (para sacar borde
     em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 1
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(geo_.outputs["Normal"], vm.inputs[0]); nt.links.new(vm.outputs[0], em.inputs["Color"]); nt.links.new(em.outputs[0], out.inputs["Surface"])
+    if ob is not None and ob.get("peldanos"):
+        # escalinata: en los peldaños nones se escribe la normal «hacia arriba» para que bordes.png marque una
+        # línea por peldaño aunque desde abajo solo se vean los peraltes (todos con la misma normal)
+        gt = por_peldano(nt, ob); mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "VECTOR"
+        mix.inputs["A"].default_value = (0.5, 0.5, 0.5); mix.inputs["B"].default_value = (0.5, 0.5, 1.0)
+        nt.links.new(vm.outputs[0], mix.inputs["A"]); nt.links.new(gt.outputs[0], mix.inputs["Factor"]); nt.links.new(mix.outputs["Result"], em.inputs["Color"])
     return m
 
 def mat_profundidad():
@@ -563,8 +855,12 @@ CORTE.hide_render = True
 ct = D["corte"]
 tm = next(e for e in D["elementos"] if e["id"] == ct["elemento"])
 ORDEN_ETAPAS = ["I", "II", "III", "IVa", "IVb", "V", "VI", "VII"]   # VII = la última, la que vieron los españoles
+# Las etapas I a VI quedan dentro de la VII: en los renders normales se apagan (solo se ven en el corte y en los
+# cuadros de etapas). En el corte, de las etapas interiores solo entra la pirámide (y la plataforma de la IVb).
+INTERIORES = {o.name for o in COL.objects if o.name.startswith(ct["elemento"]) and (o.get("etapa") or "VII") != "VII"}
+for n_ in INTERIORES: COL.objects[n_].hide_render = True
 def poner_corte():
-    piezas = [o for o in COL.objects if o.name.startswith(ct["elemento"])]
+    piezas = [o for o in COL.objects if o.name.startswith(ct["elemento"]) and not (o.name in INTERIORES and o.get("parte"))]
     r = math.radians(tm["orientacion_grados"]); n = Vector((math.cos(r), math.sin(r), 0))   # hacia el oriente del templo
     for o in piezas:
         k = len(ORDEN_ETAPAS) - 1 - ORDEN_ETAPAS.index(o.get("etapa") or "VII")   # 0 = exterior
@@ -578,8 +874,15 @@ def poner_corte():
     return piezas
 PIEZAS_CORTE = poner_corte()
 def con_corte(si):
-    for o in PIEZAS_CORTE: o.hide_render = si
+    for o in PIEZAS_CORTE: o.hide_render = si or o.name in INTERIORES
     CORTE.hide_render = not si
+
+# ---------------- Cuadros clave de las etapas del Templo Mayor (datos.json → etapas) ----------------
+ETAPAS_CAM = poner_camara({"id": "etapas", **D["etapas"]["camara"]})
+def con_etapa(n):   # deja a la vista solo la etapa «n» del Templo Mayor (None: como estaba)
+    for o in COL.objects:
+        if o.name.startswith(ct["elemento"]):
+            o.hide_render = (o.name in INTERIORES) if n is None else (o.get("etapa") or "VII") != n
 
 # ---------------- Planta (cenital ortográfica) ----------------
 pd_ = bpy.data.cameras.new("planta"); pd_.type = "ORTHO"; pd_.ortho_scale = pl["ancho_m"]; pd_.clip_start = 1; pd_.clip_end = pl["altura"] + 100
@@ -598,7 +901,7 @@ GUIAS.hide_render = True   # apagadas en los renders finales; solo se encienden 
 
 # ---------------- Guardar ----------------
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(AQUI, "maqueta.blend"), compress=True)
-print("MAQUETA", len(COL.objects), "objetos")
+print("MAQUETA", len(COL.objects), "objetos;", sum(len(o.data.polygons) for o in COL.objects if o.type == "MESH"), "caras; armado en %.1f s" % (time.time() - T0))
 
 if "--sin-renders" in ARGS:
     sys.exit(0)
@@ -671,7 +974,13 @@ def bordes(prof, normales, mascara):
     e[0, :] = e[-1, :] = False; e[:, 0] = e[:, -1] = False
     return np.where(e, 0, 255).astype(np.uint8)
 
+TIEMPOS = {}
 def render_vista(cam, carpeta, info, cuadro=1, res=(1920, 1080)):
+    t_ = time.time()
+    _render_vista(cam, carpeta, info, cuadro, res)
+    TIEMPOS[carpeta] = round(time.time() - t_, 1)
+
+def _render_vista(cam, carpeta, info, cuadro=1, res=(1920, 1080)):
     os.makedirs(os.path.join(REF, carpeta), exist_ok=True)
     ESC.camera = cam; ESC.frame_set(cuadro)
     ESC.render.resolution_x, ESC.render.resolution_y = res
@@ -716,6 +1025,16 @@ if quiere("corte"):
     render_vista(CAM[c4["id"]], c4["id"] + "-corte", {"vista": c4["nombre"] + ", Templo Mayor en corte N-S", "corte": ct})
     con_corte(False)
 
+# Fase 1c · cuadros clave del Templo Mayor creciendo, etapa por etapa (referencias/etapas/<n>-<etapa>/)
+if quiere("etapas"):
+    et_ = D["etapas"]
+    for i, n in enumerate(et_["orden"]):
+        con_etapa(n)
+        e_ = next(e for e in D["elementos"] if e["tipo"] == "templo" and e.get("etapa") == n and e["id"].startswith(ct["elemento"]))
+        render_vista(ETAPAS_CAM, "%s/%d-%s" % (et_["carpeta"], i + 1, n), {"vista": "Templo Mayor, etapa " + n, "etapa": n, "nombre": e_["nombre"], "sin_fuente": e_["sin_fuente"],
+                     "pos": et_["camara"]["pos"], "mira": et_["camara"]["mira"], "lente_mm": et_["camara"]["lente_mm"]})
+    con_etapa(None)
+
 # Planta con la regla de 100 m
 if quiere("planta"):
     GUIAS.hide_render = False
@@ -753,4 +1072,5 @@ if quiere("contacto"):
     H.render.image_settings.file_format = "PNG"
     bpy.ops.render.render(write_still=True, scene=H.name)
     print("RENDER contacto")
-print("RENDERS LISTOS")
+print("TIEMPOS", json.dumps(TIEMPOS))
+print("RENDERS LISTOS en %.1f s (todo el script: %.1f s)" % (sum(TIEMPOS.values()), time.time() - T0))
