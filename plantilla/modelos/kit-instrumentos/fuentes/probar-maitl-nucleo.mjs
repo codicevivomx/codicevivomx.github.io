@@ -98,7 +98,43 @@ console.log("== 4 · zonas: alineado y dentro");
   N.llevar(0.1, 0); correr(N, 2);
   ok(N.mano.zona === null && N.mano.alineada === null && ev.some((e) => e[0] === "salir"), "al sacarlo, sale de la zona");
   const o = N.objeto("tubo");
-  ok(cerca(o.x, 0.1) && cerca(o.y, 0.19), "la zona no jala ni acomoda el objeto: está donde lo puso la mano");
+  ok(cerca(o.x, 0.1) && cerca(o.y, 0.19), "al salir, la zona no lo regresa ni lo mueve: está donde lo puso la mano");
+}
+
+console.log("== 4b · altura de tarea: al llegar sobre una zona se acomoda cerca de su altura; en horizontal no jala");
+{
+  const EN_GRADILLA = { id: "gradilla", x: -0.2, y: 0.02, z: 0.05, radio: 0.03, tol: 0.012 };
+  const { N, ev } = mesa({ zonas: () => [FLAMA, EN_GRADILLA] });
+  N.tomar("tubo"); correr(N, 2);
+  ok(cerca(N.objeto("tubo").y, 0.19) && N.mano.acomodos === 0, "tomarlo en su zona (la gradilla) no lo acomoda: sube al plano de trabajo");
+  N.altura(0.3); correr(N, 2); N.llevar(0.015, 0.01); correr(N, 3);
+  let o = N.objeto("tubo");
+  ok(cerca(o.y, 0.19 + 0.028) && N.mano.acomodos === 1, `desde arriba (30 cm) queda cerca de la flama: ${(o.y * 100).toFixed(1)} cm (su altura es 19 ± 2)`);
+  ok(N.mano.alineada === "flama" && N.mano.zona === null && !ev.some((e) => e[0] === "entrar" && e[2] === "flama"), "cerca, no dentro: falta afinar (el aro no brilla solo)");
+  ok(cerca(o.x, 0.015) && cerca(o.z, 0.01), "en horizontal no jaló: quedó donde lo puso la mano, no en el centro");
+  N.altura(o.y - 0.01); correr(N, 1);
+  ok(N.mano.zona === "flama", "afinar 1 cm lo deja dentro");
+  correr(N, 5);
+  ok(cerca(N.objeto("tubo").y, 0.208) && N.mano.acomodos === 1, "después de afinar no lo vuelve a acomodar");
+  N.llevar(-0.2, 0.05); correr(N, 3); o = N.objeto("tubo");
+  ok(N.mano?.id === "tubo" && cerca(o.y, 0.02 + 0.02) && N.mano.alineada === "gradilla", `de vuelta sobre la gradilla baja solo hasta cerca (${(o.y * 100).toFixed(1)} cm) y sigue en la mano: no se pone solo`);
+  N.altura(0); correr(N, 2);
+  ok(N.mano === null && N.objeto("tubo").sobre === "gradilla", "el último tramo lo baja el alumno y ahí se deja");
+}
+{
+  const { N } = mesa(); N.tomar("tubo"); correr(N, 2); N.llevar(0, 0); correr(N, 3);
+  ok(cerca(N.objeto("tubo").y, 0.19) && N.mano.acomodos === 0 && N.mano.zona === "flama", "si ya venía a buena altura no se mueve");
+  N.llevar(0.2, 0); correr(N, 2); N.altura(0.05); correr(N, 2); N.llevar(0, 0); correr(N, 3);
+  ok(cerca(N.objeto("tubo").y, 0.19 - 0.028), `desde abajo sube hasta cerca (${(N.objeto("tubo").y * 100).toFixed(1)} cm)`);
+}
+{
+  const { N } = mesa({ zonas: () => [{ ...FLAMA, cerca: false }] }); N.tomar("tubo"); N.altura(0.3); correr(N, 2); N.llevar(0, 0); correr(N, 3);
+  ok(cerca(N.objeto("tubo").y, 0.3), "una zona con cerca: false no acomoda");
+  const { N: N2 } = mesa({ zonas: () => [{ ...FLAMA, y: 0.1, cerca: 0.01 }] }); N2.tomar("tubo"); N2.altura(0.3); correr(N2, 2);
+  N2.apuntar(rayo(CAMS.frente, [-0.2, 0.3, 0.05])); N2.mover(rayo(CAMS.frente, [0, 0.3, 0])); correr(N2, 3);
+  const o = N2.objeto("tubo");
+  ok(o.y >= 0.14 - 1e-9 && N2.revisar().length === 0, `nunca lo mete en lo que hay debajo (zona a 10 cm dentro del mechero: queda en ${(o.y * 100).toFixed(1)} cm)`);
+  ok(cerca(o.x, 0) && cerca(o.z, 0), "acomodarse con el dedo abajo no lo hace brincar en planta");
 }
 
 console.log("== 5 · altura aparte");
