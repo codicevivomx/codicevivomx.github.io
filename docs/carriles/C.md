@@ -1239,7 +1239,7 @@ cambios de A** (salen igual con el código anterior, commit bfcc7c0, y al repeti
 
 **No es de C (lo ve A, está en `docs/carriles/A.md`):** con seis pellizcos de abrir cerca de la orilla de abajo del lienzo
 la cámara del kit queda bajo la mesa y la pantalla sin nada (salió en maitl, mechero, ph, termómetro y balanza; «Ver
-todo» la regresa). Es de `kit/camara.js`, toca a todas las piezas 3D y no hay que arreglarlo en las páginas.
+todo» la regresa). Es de `kit/camara.js`, toca a todas las piezas 3D y no hay que arreglarlo en las páginas. **Arreglado por A el 16 dic (commit 44a9983); las piezas quedaron rearmadas.**
 
 **Qué no cubre el mono (para no leer de más el «ningún error»):** no apunta a perillas ni objetos del 3D (les pega por
 azar), pasa buena parte del tiempo dentro de paneles, en vacunas estuvo casi siempre dentro del iframe del microscopio,

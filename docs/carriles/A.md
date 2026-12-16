@@ -911,19 +911,35 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
   a mano antes de cerrar una zona. Corrida del 16 dic: 15 piezas, 58 000 gestos; en las de C, ningún error de JavaScript ni página
   trabada. Lo de las piezas de C quedó como pedido en `docs/carriles/C.md` (por encargo de Gato). Evidencia:
   `%TEMP%\carril-A\mono\` (capturas y bitácoras); los tres guiones de reproducción quedaron junto a la prueba: `repro-mono-camara.mjs`, `repro-mono-micro.mjs` y `repro-mono-probeta.mjs` (con turno).
-- **Pendiente de A · F1, la cámara queda bajo la mesa (`kit/camara.js`, todas las piezas 3D):** seis pellizcos de abrir
+- **✅ Arreglado el 16 dic (commit 44a9983; ver «Cámara bajo la mesa» abajo).** Antes: **F1, la cámara queda bajo la mesa (`kit/camara.js`, todas las piezas 3D):** seis pellizcos de abrir
   (dos dedos de 40 a 280 px) cerca de la orilla de abajo del lienzo, en x = 180. Reproducido 3 de 3 con
   `repro-mono-camara.mjs` (maitl: cámara de 0, 0.981, 1.829 a 0.006, −0.041, 0.462; también balanza y mechero). `dentro()` y
   `pegada()` dan falso, `rescates` queda en 0 y la pantalla sin nada; «Ver todo» la regresa. Causa probable, **sin
   probar**: `revisar()` deja el punto que se mira dentro de la caja de las mallas holgada 10 %, y esa holgura también
   baja de la mesa. Arreglo propuesto: no dar holgura hacia abajo y contar «bajo la mesa» como motivo de rescate. No se
   arregló en este encargo: cambia la cámara de todas las piezas y pide correr todas las suites.
-- **Pendiente de A · F2 (por confirmar):** en microscopio-demo y estereoscopio a 360 px el panel de «Controles
+- **✅ Confirmado y arreglado el 16 dic (commit c71918d; ver «Controles alternativos» abajo).** Antes: **F2:** en microscopio-demo y estereoscopio a 360 px el panel de «Controles
   alternativos» de la escena se sale 26 px por la derecha (`button#b-luz` en 112–386). Lo vio el mono tres veces; no
   se aisló en un guion aparte.
 - **Pendiente de A · microscopio-demo:** `cam()` NaN al entrar y «la vista 3D del microscopio quedó vacía» al primer
   gesto sobre la bienvenida, abierto con `?captura=frio&bienvenida=1` (combinación que solo usa el mono): puede ser
   artefacto. Guion listo: `repro-mono-micro.mjs`.
+- **Cámara bajo la mesa (arreglo, 16 dic, OK de Gato):** en `kit/camara.js` la caja que limita el punto que se mira ya no
+  tiene holgura hacia abajo (`suelo` = lo más bajo de las mallas) y `bajoLaMesa()` cuenta como motivo de rescate junto
+  con `dentro()` y `pegada()`. Ganchos nuevos para pruebas: `CAM.suelo()` y `CAM.bajoLaMesa()`. Con el mismo guion
+  (`repro-mono-camara.mjs`): maitl queda en y = +0.007 m (antes −0.041), balanza +0.008 (antes −0.041), mechero −0.004
+  con el suelo en −0.008 (antes −0.070). Regresión en `probar-camara.mjs` (paso 6, cuatro piezas).
+  **Lo que queda:** tras esos pellizcos la cámara termina a ras de la mesa, mirando casi horizontal: se ve la mesa y
+  parte de las piezas, no la pantalla vacía, pero no es buena vista y no hay rescate (no está «bajo»). Propuesta, sin
+  hacer: contar «a ras de mesa» (menos de ~5 % de la diagonal sobre el suelo) como rescate; hay que revisar antes que
+  ninguna vista de Guíame use una pose así de baja, porque el rescate la desharía.
+- **«Controles alternativos» (arreglo, 16 dic):** medido con la prueba nueva `probar-alternativos.mjs` (3 piezas × 3
+  anchos × 2 vistas). Había dos defectos en `kit/demo.css`: (1) el panel de la escena (`.alt-mesa`, microscopio y
+  estereoscopio) se anclaba a la izquierda de su botón con 300 px de ancho: se salía 39 px a 360 y 16 px a 390; ahora se
+  mide contra la barra `.acciones` (12 px de margen) y queda pegado arriba de ella; (2) la columna de `.mandos` crecía
+  con lo que traía: en el microscopio a 360 px la cuarta perilla y «Prender luz» quedaban cortadas 17 px, y en la balanza
+  a 412 px la nota y «Pesas a cero» 19 px; ahora es `minmax(0, 1fr)`. Cambio visible: el panel de la escena abre desde
+  la orilla izquierda de la barra y no desde su botón. No toqué CSS de las piezas.
 - **Límites de la corrida del mono:** el guion se corrigió entre corridas, así que la semilla 20261216 ya no repite las
   trazas (valen los pasos mínimos); los últimos ajustes del guion pasaron `node --check` y el linter pero no se
   corrieron; las primeras piezas de la corrida 1 usaron el armado anterior al de la parte 5.
