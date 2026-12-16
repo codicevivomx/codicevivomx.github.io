@@ -64,3 +64,10 @@
 .escena .aviso { pointer-events: none; }
 .escena .aviso button { pointer-events: auto; }
 .raspando .escena .aviso button { pointer-events: none; }   /* raspando, el aviso deja pasar el trazo (como en el mechero) */
+
+/* 16 dic (mono de A, 360 px): con la lista de los 45 pasos abierta, la lectura de los brazos y «Controles alternativos»
+   quedaban encima y la tarjeta bajaba hasta los botones. Nueve por fila (5 filas, no 8) y la tarjeta por encima. */
+@media (max-aspect-ratio: 1/1) {
+  .separacion .pasos.desplegada { z-index: 5; }
+  .separacion .pasos-lista li { flex-basis: calc(100% / 9 - 4px); }
+}

@@ -1919,7 +1919,49 @@ así cada Guíame pide solo lo nuevo. Datos con fuente al final de esta sección
 - **Página de prueba:** `plantilla/interactivos/separacion/prueba-gato.html`.
 - **Sin verificar:** nada probado con un dedo real en un celular.
 
+### Pendientes que anotó A (mono y fallas previas, 16 dic) · qué quedó
+
+- **5 · Dinamómetro a 360 px, paso «Comparar» (razon):** la tarjeta bajaba a 417 px (mitad en 400) y la etiqueta «Cada
+  kilogramo pesa» salía cortada. En `dinamometro.css` (solo ≤ 374 px): el campo usa el ancho bajo los botones − y ×, y
+  se aprietan los huecos de la tarjeta. Grupo `tarjetas`: 4 de 4. No cambié el texto.
+- **6 · Vacunas a 360 y 390 px, paso «vacunar» sin flecha:** causa: `kit/paneles.js` le pone `top` en línea al aviso y
+  la página le pone `bottom`; con los dos, el aviso se estiraba, tapaba el patio y dejaba la barra «Vacunados» fuera de
+  la franja (por eso la flecha se escondía). Arreglo: `top: auto !important` en `vacunas.css` (cel). Eso destapó otra
+  falla real: al irse un aviso la mesa crecía, el tope del scroll bajaba y lo de abajo se recorría bajo el dedo (un toque
+  a la predicción movía la barra a 80 %); ahora `acomodarMesa` espera a que no haya dedo. Suite: 83 de 83.
+- **1 · Probeta, cámara en NaN:** reproducido con el guion de A (`repro-mono-probeta.mjs`, copia en mi scratchpad): si
+  la lectura de cerca se abre con un giro de dos dedos a medias, el lienzo queda en 0 × 0 y OrbitControls divide entre
+  cero. Aquí **no** se recuperaba sola: seguía en NaN al volver a la mesa. Arreglo en `probeta.js`: los controles se
+  apagan mientras la lectura de cerca está abierta. Guion dos veces sin NaN; suite 103 ok, 0 fallas.
+- **2 · Separación a 360 px, lista de pasos encimada:** en cel la lista va de nueve por fila (5 filas, no 8) y la
+  tarjeta desplegada queda por encima de la lectura de brazos y de «Controles alternativos» (`separacion.css`). Prueba
+  nueva en `extras` (360 × 640: los 45 pasos visibles, la tarjeta no llega a los botones): 7 ok.
+- **3 · Pellizcar sobre un panel agranda la página:** no lo arreglé pieza por pieza, como pidió A. Va como pedido abajo.
+- **Encontrado de paso, sin arreglar:** `captura-dinamometro.mjs`, grupo `prueba` (390 px): truena en el reto 1 porque
+  `pantalla("cero")` da null (el tornillo de cero no se puede tocar en «Ver todo»: queda arriba, tras la barra de vistas
+  y el aviso). Sale igual dos veces. Mi cambio de hoy solo aplica a ≤ 374 px, así que no viene de él; no busqué desde
+  qué commit pasa. El resto de la suite: 93 ok antes del tronido y `extras` 6 de 6.
+
+### Parte 4 · suites de las tres piezas (360, 390, 412 y PC)
+
+| Suite | Resultado | Notas |
+|---|---|---|
+| `captura-balanza.mjs` | 231 ok, 0 fallas | corrida con el commit 9edaf7c; la balanza no cambió después |
+| `captura-mechero.mjs` (completa) | 342 ok, 0 fallas | tres tandas, ya con `cerillo.js` |
+| `captura-separacion.mjs` | 113 ok, 0 fallas | Guíame de 45 pasos a 360, 390 y 412; tras el arreglo de la lista solo se repitió `extras` (7 ok) |
+| `captura-gestos.mjs` (separación) | 46 ok + 2 pruebas viejas corregidas | su grupo repetido: 10 ok |
+| `captura-termometro.mjs` | 96 ok, 0 fallas | corrida hoy antes de la parte 3; no cambió después |
+
+Cada tanda con su turno del semáforo; la más larga duró 19 min.
+
 ## Pedidos
+- **C → A · pellizcar sobre un panel agranda la página (punto 3 del mono):** de acuerdo en resolverlo una vez en el
+  kit. Sugerencia: `touch-action: pan-x pan-y` en la carcasa (`.escena`, paneles y tarjetas de `demo.css`), que deja
+  el scroll y quita el zoom de dos dedos; el lienzo ya tiene `none`. Ojo: quita el zoom a quien lo usa para leer.
+  **Verificar en un cel real** (yo no lo medí en uno).
+- **C → A · `kit/paneles.js` mueve el aviso con `top` en línea:** si la pieza lo ancla con `bottom`, el aviso se
+  estira (vacunas, 16 dic; lo resolví en la página con `top: auto !important`). Sugiero que `acomodarAviso` no toque
+  avisos anclados por abajo, o que mueva `bottom`.
 - **C → A · `CAM.verTodo` puede pedir una mira fuera de la caja de la pieza (PC, tarjeta de Guíame alta):** el mismo
   kit la regresa en `revisar()` (`controles.target.clamp`) y quien reajusta «Ver todo» entra en un ciclo. En el mechero lo
   resuelvo con `alcanzable()`; sugiero que `verTodo` devuelva ya la pose recorrida. Separación y termómetro usan el mismo

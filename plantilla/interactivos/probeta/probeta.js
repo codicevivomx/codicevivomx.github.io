@@ -792,7 +792,7 @@ function conectarToques() {
   });
   const soltar = (ev) => {
     if (!gesto || ev.pointerId !== gesto.id) return;
-    const g = gesto; gesto = null; controles.enabled = true;
+    const g = gesto; gesto = null; controles.enabled = E.modo !== "ocular";
     if (g.control === "verter") sostenerVaso(false);
     if (g.control === "gotero") goteroSoltar();
     if (arrastre) {                                // ¿lo soltó en la boca de la probeta?
@@ -877,12 +877,13 @@ function abrirOcular() {
   if (E.conocer) modoConocer(false);
   RES?.quitar();
   $("escena").hidden = true; $("ocular").hidden = false;
+  if (controles) controles.enabled = false;         // con el lienzo oculto (0 × 0) un giro de dos dedos a medias dividía entre cero: cámara en NaN
   cambio();
 }
 function cerrarOcular() {
   if (E.modo !== "ocular") return;
   E.modo = "normal"; E.de_cerca = false; limpiarAvisos(); tCerrar = 0;
-  $("ocular").hidden = true; $("escena").hidden = false;
+  $("ocular").hidden = true; $("escena").hidden = false; if (controles) controles.enabled = true;
   ajustar(); cambio();
 }
 // en la lectura de cerca la tarjeta de Guíame no se ve: el campo para escribir del paso va bajo la pista

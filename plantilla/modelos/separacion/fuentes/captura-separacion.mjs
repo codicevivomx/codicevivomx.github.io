@@ -659,6 +659,16 @@ if (va("manos")) {
 }
 
 if (va("extras")) {
+  // 16 dic (mono de A): a 360 × 640 la lista de pasos abierta no queda tapada ni baja hasta los botones
+  await abrir(360, 640, true); await reinicia({}); await evalua("__separacion.abrirGuia(true)"); await w(600);
+  await evalua("document.getElementById('pasos-barra').click()"); await w(600);
+  const tapados = JSON.parse(await evalua(`JSON.stringify((() => { const ac = document.querySelector('.acciones').getBoundingClientRect(), c = document.getElementById('pasos').getBoundingClientRect();
+    const t = [...document.querySelectorAll('#pasos-lista li')].filter((li) => { const r = li.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !e || !li.contains(e); }).length;
+    return { n: document.querySelectorAll('#pasos-lista li').length, tapados: t, tarjeta: Math.round(c.bottom), botones: Math.round(ac.top) }; })())`));
+  anota("360 × 640: la lista de pasos abierta se ve completa (nada encima) y no baja hasta los botones", tapados.n === 45 && tapados.tapados === 0 && tapados.tarjeta <= tapados.botones, tapados);
+  await foto("cel360-lista-pasos.webp");
+  await evalua("__separacion.abrirGuia(false)");
+
   await abrir(1280, 720, false);
   await reinicia({});
   await evalua("document.getElementById('alternativos').open = true"); await w(200);

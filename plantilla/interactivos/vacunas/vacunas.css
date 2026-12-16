@@ -114,7 +114,8 @@
   .vacunas .escena .aviso { left: 28px; right: auto; width: min(520px, calc(100vw - 420px)); top: 16px; }
 }
 @media (max-aspect-ratio: 1/1) {
-  .vacunas .escena .aviso { top: auto; left: 12px; right: 12px; bottom: 96px; }
+  /* top con !important: kit/paneles.js le pone `top` en línea al aviso y, con el `bottom` de acomodarMesa, se estiraba y tapaba el patio */
+  .vacunas .escena .aviso { top: auto !important; left: 12px; right: 12px; bottom: 96px; }
 }
 
 /* Guíame (10 dic): el texto del paso cambia con lo que sigue (un paso, una acción); con dos renglones fijos la tarjeta no

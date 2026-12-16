@@ -404,6 +404,8 @@ function acomodarMesa() {
     const b = document.querySelector(".barra").getBoundingClientRect();
     $("mesa").style.top = `${b.bottom - re.top + 52}px`; $("mesa").style.bottom = "16px"; $("aviso").style.bottom = ""; return;
   }
+  // con el dedo abajo la mesa no cambia de alto: al irse un aviso crecía, el tope del scroll bajaba y lo de abajo se recorría bajo el dedo
+  if (dedoAbajo || performance.now() - soltoEn < 400) { clearTimeout(acomodarMesa.t); acomodarMesa.t = setTimeout(() => { acomodarMesa(); colocarSenal(); }, 150); return; }
   const av = $("aviso"); av.style.bottom = `${re.bottom - ac.top + 8}px`;
   let top = v.bottom - re.top + 8;
   if (!p.hidden && !p.classList.contains("minimizada")) top = Math.max(top, p.getBoundingClientRect().bottom - re.top + 56);
