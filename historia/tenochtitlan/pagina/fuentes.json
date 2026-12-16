@@ -30,7 +30,7 @@
    "autor": "Leonardo López Luján",
    "obra": "Al pie del Templo Mayor de Tenochtitlan, t. I (capítulo del autor)",
    "anio": 2017,
-   "paginas": "p. 43 aprox.",
+   "paginas": "p. 43 y 57-66",
    "url": "https://www.mesoweb.com/es/articulos/sub/Al_pie_del_Templo_Mayor.pdf"
   },
   "BR2025": {
@@ -56,6 +56,14 @@
    "anio": 2018,
    "paginas": "32-35",
    "url": "https://arqueologiamexicana.mx/mexico-antiguo/templo-mayor-vestigios-prehispanicos"
+  },
+  "LL1993": {
+   "corto": "López Luján 1993",
+   "autor": "Leonardo López Luján",
+   "obra": "Las ofrendas del Templo Mayor de Tenochtitlan, INAH",
+   "anio": 1993,
+   "paginas": "71-72",
+   "url": "https://www.mesoweb.com/es/articulos/sub/Ofrendas.pdf"
   },
   "INAH_PN": {
    "corto": "INAH, Palacio Nacional",
@@ -96,14 +104,6 @@
    "anio": 1520,
    "paginas": "143-152",
    "url": "https://es.wikisource.org/wiki/P%C3%A1gina:13_Cartas_del_Famoso_Conquistador_Hern%C3%A1n_Cort%C3%A9s.pdf/154"
-  },
-  "LL1993": {
-   "corto": "López Luján 1993",
-   "autor": "Leonardo López Luján",
-   "obra": "Las ofrendas del Templo Mayor de Tenochtitlan, INAH",
-   "anio": 1993,
-   "paginas": "71-72",
-   "url": "https://www.mesoweb.com/es/articulos/sub/Ofrendas.pdf"
   },
   "MZ1989": {
    "corto": "Mazari y otros 1989",
