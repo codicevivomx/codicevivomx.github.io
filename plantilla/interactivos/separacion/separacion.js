@@ -34,7 +34,7 @@ import { indiceSustancias, crearContenido } from "../kit/mezcla.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
-import { crearQuemador, INICIAL as MECHERO0, LLAVE_0 } from "../mechero/quemador.js";
+import { crearQuemador, INICIAL as MECHERO0, LLAVE_0, CALOR, TIBIO } from "../mechero/quemador.js";
 import { crearInclinar, crearGiro, crearRaspar, crearPellizco, crearFino } from "../kit/gestos.js";
 import { elegirToque } from "../kit/toques.js";
 import { crearManos } from "../manos/manos.js";   // el gesto copia el movimiento real de la mano (12 dic)
@@ -664,6 +664,8 @@ function alEntrarError(e) {
   if (e.id === "con_la_mano" || e.id === "agarre_flojo") { $("escena").classList.add("rota"); setTimeout(() => $("escena").classList.remove("rota"), 1300); }
   sonar.tope(0.4); vibrar(30);
 }
+// tocar la cápsula con la mano: desde CALOR.quema quema (true); desde CALOR.aviso solo avisa
+function capsulaQuema() { const c = cC?.temperatura ?? 20; if (c >= CALOR.aviso && c < CALOR.quema) aviso(TIBIO, 3200); return c >= CALOR.quema; }
 function romperCapsula(por) {
   pulso(por);
   E.capsula = "rota"; E.pinzas = "mesa"; arrastre = null;
@@ -765,7 +767,7 @@ function tocarTela() {
 function tocarCapsula() {
   if (E.capsula === "rota" || E.pinzas === "en_capsula") return;
   if (E.pinzas === "junto") { aviso("Las pinzas ya están en el borde: pon dos dedos sobre la cápsula y ciérralos para apretarlas.", 3600); return; }
-  if ((cC?.temperatura ?? 20) > 45) { romperCapsula("e_mano"); return; }
+  if (capsulaQuema()) { romperCapsula("e_mano"); return; }
   if (E.capsula === "azulejo" || E.capsula === "mesa") {
     if (E.en_platillo !== "nada") { aviso("El platillo está ocupado: vacía primero el papel."); return; }
     E.capsula = "platillo"; E.en_platillo = "la_capsula"; E.fiel_quieto = false; sonarObjeto("separacion/capsula"); tocoAlgo(); return;
@@ -775,7 +777,7 @@ function tocarCapsula() {
     if (E.tela !== "tripie") { ladearCapsula(); tocoAlgo(); return; }
     E.capsula = "tripie"; sonarObjeto("separacion/capsula"); tocoAlgo(); return;
   }
-  if (E.capsula === "tripie") aviso("Para moverla de la tela, tómala con las pinzas.", 2600);
+  if (E.capsula === "tripie" && (cC?.temperatura ?? 20) < CALOR.aviso) aviso("Para moverla de la tela, tómala con las pinzas.", 2600);
 }
 function ladearCapsula() {
   pulso("e_sin_tela"); E.capsula = "ladeada";
@@ -1246,7 +1248,7 @@ function conectarToques() {
     } else if (gesto.dobla === "llevar") {
       const p = puntoFrente(ev, bocaEmbudo()); if (p) { arrastre = { control: c, punto: p }; pz.papel_filtro.position.copy(p); } tocoAlgo();
     } else if (gesto.mano) {
-      if ((cC?.temperatura ?? 20) > 45) { gesto.mano = false; romperCapsula("e_mano"); return; }
+      if (capsulaQuema()) { gesto.mano = false; romperCapsula("e_mano"); return; }
       const p = puntoEnPlano(ev, 0.08); if (p) arrastre = { control: "capsula", punto: p }; tocoAlgo();
     } else if (gesto.tela) {
       const p = puntoEnPlano(ev, TELA_Y); if (p) arrastre = { control: "tela", punto: p }; tocoAlgo();
@@ -1312,7 +1314,7 @@ function conectarToques() {
     else if (c === "embudo") { if (!E.papel_en_embudo) aviso(E.dobleces < 3 ? "Primero dobla el papel filtro en cuatro y ábrelo en cono." : "Lleva el cono de papel hasta el embudo y suéltalo adentro.", 3200); }
     else if (c === "piseta") { if (E.papel_en_embudo) aviso("Lleva la piseta sobre el papel y apriétala poco: unas gotas lo pegan al embudo.", 3200); else tocarPiseta(); }
     else if (c === "tela") { if (E.tela !== "tripie") aviso("Lleva la tela de alambre y déjala centrada sobre el tripié.", 3000); }
-    else if (c === "capsula") { if ((E.pinzas === "junto" || E.capsula === "tripie" || E.capsula === "rota" || (cC?.temperatura ?? 20) > 45)) tocarCapsula(); else aviso(E.capsula === "platillo" ? "Lleva la cápsula del platillo al centro de la tela." : "Lleva la cápsula hasta el centro del platillo.", 3000); }
+    else if (c === "capsula") { if ((E.pinzas === "junto" || E.capsula === "tripie" || E.capsula === "rota" || (cC?.temperatura ?? 20) >= CALOR.quema)) tocarCapsula(); else aviso(E.capsula === "platillo" ? "Lleva la cápsula del platillo al centro de la tela." : "Lleva la cápsula hasta el centro del platillo.", 3000); }
     else if (c === "vaso_filtrado" && E.capsula !== "tripie" && cB.volumen >= 0.5) aviso("Levanta el vaso frente a la luz: arrástralo hacia arriba.", 3000);
     else if (c === "frasco_sal" || c === "frasco_arena") aviso(`Arrastra la cuchara desde el frasco de la ${c.slice(7)} hasta el papel del platillo.`, 3200);
     else if (c === "vaso_mezcla" || c === "vaso_filtrado") { if (c === "vaso_mezcla" ? empezarVerterA() : empezarVerterB()) aviso(c === "vaso_mezcla" ? "Arrastra el vaso hasta el embudo y, ahí, desliza el dedo de lado para inclinarlo." : "Arrastra el vaso hasta la cápsula y, ahí, desliza el dedo de lado para inclinarlo.", 3600); }

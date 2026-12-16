@@ -415,7 +415,9 @@ if (va("errores")) {
   await arrastrarA("capsula", "tela_tripie", 20);
   anota("7 · cápsula al tripié sin la tela: se ladea, se tira y se cuenta", (await errores("sin_tela")) === 1 && (await E("capsula")) === "ladeada" && await avisa(/tela/), { aviso: await aviso(), capsula: await E("capsula") });
   await w(1800);
-  // 8 · la cápsula caliente con la mano
+  // 8 · la cápsula caliente con la mano (16 dic: quema desde 49 °C, avisa desde 44 °C)
+  await reinicia({ tela: "tripie", capsula: "tripie" }); await vista("tripie"); await C("c.C.temperatura = 48"); await tocarC("capsula");
+  anota("8 · tocar la cápsula a 48 °C: avisa que sigue caliente, no se rompe y no se cuenta", (await errores("con_la_mano")) === 0 && (await E("capsula")) === "tripie" && await avisa(/Todavía se siente caliente/), { aviso: await aviso(), capsula: await E("capsula") });
   await reinicia({ tela: "tripie", capsula: "tripie" }); await C("c.C.temperatura = 95"); await vista("tripie");
   await tocarC("capsula");
   anota("8 · tocar la cápsula caliente con la mano: se rompe, la práctica se detiene y se cuenta", (await errores("con_la_mano")) === 1 && (await E("capsula")) === "rota" && await avisa(/Quema/), { aviso: await aviso() });

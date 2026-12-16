@@ -21,7 +21,7 @@ import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
-import { crearQuemador, INICIAL as MECHERO0, texturaSuave, LLAVE_0 } from "./quemador.js";
+import { crearQuemador, INICIAL as MECHERO0, texturaSuave, LLAVE_0, CALOR } from "./quemador.js";
 import { crearGiro } from "../kit/gestos.js";
 import { candidatosDe, ordenarToques } from "../kit/toques.js";
 import { crearManos } from "../manos/manos.js";
@@ -424,11 +424,11 @@ function aireEn(p) {
 // cuadro, decidirPeligro() pregunta a cuánto está lo que la mano tiene cerca (o la punta de lo que lleva) y esta tabla
 // dice desde cuántos grados eso es peligroso. Nadie más pinta la mano de rojo.
 const PELIGROSO = {            // °C (papel y madera: verificar)
-  mano: 49,                    // la piel se quema (Gato, 16 dic: docs/referencias/calor.md, que sube A; con Ollin saldrá de ahí)
+  mano: CALOR.quema,           // la piel se quema (quemador.js · docs/referencias/calor.md)
   pinza_madera: 250,           // la madera se chamusca: en la flama solo va el fondo del tubo
   papel: 230,                  // el papel se enciende (≈ 233 °C)
 };                             // las pinzas de crisol, el alambre y el cerillo aguantan la flama: no están en la tabla
-const AVISO_MANO = 44;          // °C: desde aquí avisa (todavía sin rojo); misma referencia
+const AVISO_MANO = CALOR.aviso; // °C: desde aquí avisa (todavía sin rojo); misma referencia
 let tAvisoCalor = 0;
 const SALPICA_C = 100;         // lo que alcanza a la mano de golpe (agua que brinca, vidrio o metal caliente que tocó)
 let manoOcupada = false, tFoco = 0, calorMano = 20, tAvisoPunta = 0, cuadrosRojos = 0;

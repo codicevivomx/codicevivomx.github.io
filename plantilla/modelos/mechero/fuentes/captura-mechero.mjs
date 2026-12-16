@@ -1168,6 +1168,11 @@ if (va("combustion")) { pasoVisto = "grupo combustion";
   await subir();
   anota("error: frotar el papel en la cápsula caliente → no limpia, mano roja y se cuenta", (await errores("limpiar_caliente")) >= 1 && (await Q("capsula_hollin")) > 0.5, { e: (await M("sesion()")).errores, h: await Q("capsula_hollin") });
   // fría (el tiempo pasa): frotar de ida y vuelta la limpia; un toque no
+  // 16 dic: entre el aviso de 44 y la quemadura de 49 tocarla solo avisa (se prueba a 48 y a 80 porque se va enfriando)
+  { const antes = await errores("capsula_caliente_mano"), cc = await P("capsula");
+    await w(2600); await evalua("__mechero.pr().Q.capsula_c = 48"); await bajar(cc); await llevar({ x: cc.x + 30, y: cc.y }, 4); await subir(); const a47 = await aviso(), e47 = await errores("capsula_caliente_mano");
+    await w(2600); await evalua("__mechero.pr().Q.capsula_c = 80"); const c2 = await P("capsula"); await bajar(c2); await llevar({ x: c2.x + 30, y: c2.y }, 4); await subir();
+    anota("tomar la cápsula a 48 °C solo avisa; a 80 °C quema y se cuenta", /Todavía se siente caliente/.test(a47) && e47 === antes && (await errores("capsula_caliente_mano")) === antes + 1, { a47, antes, e47, e49: await errores("capsula_caliente_mano"), aviso: await aviso(), c: await Q("capsula_c"), cc, c2: await P("capsula"), Q: await Q("capsula") }); }
   await evalua("__mechero.pr().Q.capsula_c = 22"); await w(300);
   const h3 = await Q("capsula_hollin"); const pp2 = await P("papel"); await toque(pp2.x, pp2.y);
   anota("combustión: un toque en el papel no limpia", (await Q("capsula_hollin")) === h3, { h3, h: await Q("capsula_hollin") });

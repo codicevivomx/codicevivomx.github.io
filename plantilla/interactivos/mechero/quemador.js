@@ -28,6 +28,9 @@ declararSonidos("mechero", {
   rugido: { continuo: true, gan: 0.9, tono: 170 },
 });
 
+// °C · un solo lugar para mechero y separación (Gato, 16 dic: docs/referencias/calor.md, que sube A; con Ollin saldrá de ahí)
+export const CALOR = { quema: 49, aviso: 44 };   // la piel se quema desde 49 °C; desde 44 °C ya se siente caliente y se avisa
+export const TIBIO = "Todavía se siente caliente: espera a que se enfríe un poco más.";
 export const LLAVE_0 = 8;           // ° de la palanca sin gas (verificar con la llave de la escuela)
 const VIDA_CERILLO = 18;            // s que arde un cerillo de madera (verificar con los de la escuela)
 const MARCA = 1.5;                  // s que dura una bandera de evento

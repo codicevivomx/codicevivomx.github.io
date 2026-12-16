@@ -13,10 +13,11 @@
 import * as THREE from "three";
 import { crearFrotar } from "../kit/gestos.js";
 import { texturaGotas } from "./fisica.js";
+import { CALOR, TIBIO } from "./quemador.js";
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
-const TOCAR_C = 45;                    // °C: arriba de esto quema al tocarlo (el mismo límite que la separación; verificar)
+const TOCAR_C = CALOR.quema;           // °C: desde aquí quema al tocarlo; desde CALOR.aviso se avisa (igual que la mano y que la separación)
 const T_HOLLIN = 6;                    // s de flama amarilla para que la cápsula quede negra (ilustrativo; xaktly: ≈ 1 min, verificar)
 // el agua se calienta ≈ 7 °C/s en la flama azul: de 20 a 100 °C en ≈ 12 s de vaivén (ilustrativo, más rápido que en el
 // laboratorio, donde tarda alrededor de un minuto: verificar)
@@ -325,11 +326,12 @@ export function crearPracticas(ctx) {
     if (control === "gradilla") { aviso(Q.pinza === "en_tubo" ? "La gradilla se queda en la mesa: lleva el tubo con la pinza." : "Toma el tubo con la pinza de madera: llévala al tubo, cerca de la boca.", 3000); return false; }
     if (control === "capsula" && Q.pinzas !== "en_capsula") {
       // con los dedos: caliente quema; fría, se dice cómo (para la flama va con pinzas)
-      if (Q.capsula_c > TOCAR_C) { pulso("capsula_caliente_mano"); avisoPeligro("¡Quema! La porcelana sigue caliente aunque no se vea roja. Muévela con las pinzas o espera a que se enfríe.", capPos.clone().setY(capPos.y + 0.03)); return false; }
-      if (Q.papel !== "mano") aviso("Para ponerla en la flama, tómala con las pinzas: lleva sus puntas al borde de la cápsula.", 3200);
+      if (Q.capsula_c >= TOCAR_C) { pulso("capsula_caliente_mano"); avisoPeligro("¡Quema! La porcelana sigue caliente aunque no se vea roja. Muévela con las pinzas o espera a que se enfríe.", capPos.clone().setY(capPos.y + 0.03)); return false; }
+      if (Q.capsula_c >= CALOR.aviso) aviso(TIBIO, 3200);
+      else if (Q.papel !== "mano") aviso("Para ponerla en la flama, tómala con las pinzas: lleva sus puntas al borde de la cápsula.", 3200);
       return false;
     }
-    if (control === "tubo" && Q.pinza !== "en_tubo") { aviso(Q.tubo_c > TOCAR_C ? "¡Quema! El tubo caliente se toma con la pinza de madera." : "Toma el tubo con la pinza de madera: llévala al tubo, cerca de la boca.", 3200); if (Q.tubo_c > TOCAR_C) avisoPeligro("¡Quema! El tubo caliente se toma con la pinza de madera.", bocaTubo()); return false; }
+    if (control === "tubo" && Q.pinza !== "en_tubo") { aviso(Q.tubo_c >= TOCAR_C ? "¡Quema! El tubo caliente se toma con la pinza de madera." : Q.tubo_c >= CALOR.aviso ? TIBIO : "Toma el tubo con la pinza de madera: llévala al tubo, cerca de la boca.", 3200); if (Q.tubo_c >= TOCAR_C) avisoPeligro("¡Quema! El tubo caliente se toma con la pinza de madera.", bocaTubo()); return false; }
     g = { control, x0: ev.clientX, y0: ev.clientY, movio: false };
     if (control === "pinzas" || control === "capsula") {
       if (Q.pinzas === "en_capsula") { g.lleva = "capsula"; g.por = LUGAR.azulejo; const p = enPlanoLlevar(ev, g.por); g.off = p ? capPos.clone().sub(p) : V3(); Q.capsula = "pinzas"; }
@@ -451,7 +453,7 @@ export function crearPracticas(ctx) {
     const Q = P.Q;
     if (g?.lleva !== "papel") return;
     if (Math.hypot(papelPos.x - capPos.x, papelPos.z - capPos.z) > 0.055 || Q.capsula === "pinzas") return;   // la vuelta de cada pasada cae en la orilla
-    if (Q.capsula_c > TOCAR_C) { pulso("limpiar_caliente"); avisoPeligro(TEXTO.limpiar_caliente, capPos.clone().setY(capPos.y + 0.03)); return; }
+    if (Q.capsula_c >= TOCAR_C) { pulso("limpiar_caliente"); avisoPeligro(TEXTO.limpiar_caliente, capPos.clone().setY(capPos.y + 0.03)); return; }
     if (Q.capsula_hollin <= 0) return;
     Q.capsula_hollin = Math.max(0, Q.capsula_hollin - 0.2); mancha.material.opacity = Math.min(0.85, mancha.material.opacity + 0.12);
     sonarObjeto("mechero/papel", 0.7); if (Q.capsula_hollin === 0) { MANO.destello(); aviso("¡Limpia! El hollín es carbono: se quita frotando.", 3000); }
@@ -582,7 +584,7 @@ export function crearPracticas(ctx) {
   function mano() {
     const Q = P.Q;
     if (P.id === "combustion" && raices.pinzas) {
-      if (g?.lleva === "papel") return { pose: "recorrer", punto: papelPos.clone().setY(papelPos.y + 0.006), desde: V3(0.1, 0.6, 1), int: Q.capsula_c > TOCAR_C ? 0.2 : 0.4 + 0.6 * (1 - Q.capsula_hollin) };
+      if (g?.lleva === "papel") return { pose: "recorrer", punto: papelPos.clone().setY(papelPos.y + 0.006), desde: V3(0.1, 0.6, 1), int: Q.capsula_c >= TOCAR_C ? 0.2 : 0.4 + 0.6 * (1 - Q.capsula_hollin) };
       if (g?.lleva === "pinzas" || Q.pinzas === "en_capsula") return { pose: "aros", post: "pinzas", punto: pinzasMangoMundo(), desde: MANGO.clone().setY(-0.25), int: Q.capsula_en_flama ? 1 : 0.5 };
     }
     if (P.id === "tubo" && partes.tubo_pinza) {
