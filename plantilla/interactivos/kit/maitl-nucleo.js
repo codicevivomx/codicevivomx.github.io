@@ -36,7 +36,7 @@ const G = 9.81;
 export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 },
   superficies = () => [], zonas = () => [], plano = () => 0.12, puede = () => true, condicion = () => null,
   velocidad = 1.2, velocidadY = 0.5, cerca = 0.012, rasante = 0.02,
-  alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir } = {}) {
+  alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir } = /** @type {Record<string, any>} */ ({})) {
   const O = new Map();
   for (const o of objetos) O.set(o.id, { id: o.id, x: o.x || 0, y: o.y ?? mesa.y, z: o.z || 0, radio: o.radio ?? 0.02, estado: "quieto", vy: 0, sobre: o.sobre ?? null, desde: 0 });
   const N = { mano: null, t: 0, sueltas: 0, puestas: 0, tomar, apuntar, mover, desapuntar, llevar, altura, soltar, paso, apoyo, colocar, estado, revisar,
@@ -202,7 +202,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     return movio || !!m.aviso || !!m.negado;
   }
   // la página acomoda un objeto que no está en la mano (reinicio, animaciones propias)
-  function colocar(id, { x, y, z, sobre = null } = {}) {
+  function colocar(id, { x, y, z, sobre = null } = /** @type {Record<string, any>} */ ({})) {
     const o = O.get(id); if (!o || o.estado === "mano") return false;
     if (fin(x)) o.x = x; if (fin(y)) o.y = y; if (fin(z)) o.z = z;
     o.estado = "quieto"; o.vy = 0; o.sobre = sobre;

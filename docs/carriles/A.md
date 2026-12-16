@@ -888,3 +888,9 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
 - **A C · conectar la mano (cuando migren una pieza a Ollin):** una línea por evento de Maitl: al mover,
   `M.mano([x, y, z], { sostiene: id })`; al soltar, `{ sostiene: null }`. Con eso Tlamatini ya recibe los avisos.
   Guía: `docs/ollin-peligro.md` y `docs/ollin-piezas.md`.
+- **Parte 5 · calidad:** `npm run tipos` (tsc --checkJs: todo el kit en modo normal, `kit/ollin/` en estricto) y
+  `npm run lint` (ESLint) entran a la CI. Salieron 160 avisos de tipos y 85 del linter; ninguno era una falla que viera
+  el alumno: anotaciones que faltaban, imports sin usar y una variable muerta (`c0` en `gestos.js`). Se rearmaron las
+  piezas. Detalle: `docs/arquitectura.md`, «Calidad del kit».
+- **A C · tipos y linter:** sus piezas no entran todavía (solo el kit). Si quieren sumarlas, es agregar la carpeta a
+  `tsconfig.json` (`include`) y a `eslint.config.js` (`files`).

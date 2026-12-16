@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "strict": true, "noImplicitAny": true },
+  "include": ["tipos/*.d.ts", "plantilla/interactivos/kit/ollin/*.js", "plantilla/interactivos/ollin/*.js"],
+  "exclude": ["plantilla/interactivos/kit/ollin/prototipo/**"]
+}

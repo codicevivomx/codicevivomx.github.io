@@ -236,7 +236,7 @@ function materialOculto(m) {                            // no se dibuja; conserv
   if (!o) { o = new THREE.MeshBasicMaterial({ visible: false, side: m.side }); o.name = m.name; o.userData = m.userData; ocultos.set(m, o); }
   return o;
 }
-export function juntar(raiz, { cuerpoDe = () => null, sinJuntar = () => false } = {}) {
+export function juntar(raiz, { cuerpoDe = () => null, sinJuntar = () => false } = /** @type {Record<string, any>} */ ({})) {
   raiz.updateMatrixWorld(true);
   const grupos = new Map();
   raiz.traverse((o) => {

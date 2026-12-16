@@ -90,5 +90,5 @@ export function mosaico(dir, alCambio) {
 
 export function kbMosaicos() {
   return Math.round(performance.getEntriesByType("resource").filter((e) => e.name.includes("/mosaicos/"))
-    .reduce((s, e) => s + (e.transferSize || e.encodedBodySize || 0), 0) / 1024);
+    .reduce((s, /** @type {any} */ e) => s + (e.transferSize || e.encodedBodySize || 0), 0) / 1024);
 }

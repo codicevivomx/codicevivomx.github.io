@@ -9,9 +9,8 @@
 //   · nada se atora: cada gesto cambia lo que debe cambiar.
 // Con el semáforo: node turno.mjs "revision-uso" "node revision-uso.mjs micro && node revision-uso.mjs estereo"
 import "./armado-al-dia.mjs";
-import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdirSync, mkdtempSync, readFile, writeFileSync } from "node:fs";
+import { mkdirSync, readFile, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -220,7 +219,7 @@ try {
     await momento("diafragma en el ocular", { espera: [["el diafragma se mueve desde el ocular", await E("diafragma") !== v0]] });
     for (const meta of [1, 2]) {
       await hasta(`!${H}.viajando()`, 4000).catch(() => {});      // la cámara del mini 3D sigue a la pista: se toca cuando ya llegó
-      const r0 = await E("rev"); p = await pc("revolver"); const en = await ev(`${H}.controlEn(${p.x}, ${p.y})`); await ev(`(window.__registro = [], 1)`); await toque(p.x, p.y, 300); await hasta(`${H}.E.rev !== ${r0} && Math.abs(${H}.E.revVis - ${H}.E.rev) < 0.01`, 5000).catch(() => {});
+      const r0 = await E("rev"); p = await pc("revolver"); await ev(`${H}.controlEn(${p.x}, ${p.y})`); await ev(`(window.__registro = [], 1)`); await toque(p.x, p.y, 300); await hasta(`${H}.E.rev !== ${r0} && Math.abs(${H}.E.revVis - ${H}.E.rev) < 0.01`, 5000).catch(() => {});
       // con la página quieta, Chrome sin ventana a veces entrega el touchEnd más de 700 ms después del touchStart (la página
       // está desocupada: se midió con el perfilador) y el toque cuenta como toque largo; en ese caso se repite una vez
       if (await E("rev") === r0) { console.log(`     (toque repetido: el arnés lo entregó en ${await ev(`window.__registro?.[0]?.ms`)} ms)`); await toque(p.x, p.y, 300); await hasta(`${H}.E.rev !== ${r0} && Math.abs(${H}.E.revVis - ${H}.E.rev) < 0.01`, 5000).catch(() => {}); }

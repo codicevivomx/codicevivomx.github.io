@@ -49,7 +49,7 @@ function contextoDePrueba() {
   } catch { return null; }
 }
 // nivel de partida, sin cuadros todavía
-export function detectar({ gl, nav = globalThis.navigator || {} } = {}) {
+export function detectar({ gl, nav = globalThis.navigator || {} } = /** @type {Record<string, any>} */ ({})) {
   const gpu = tarjeta(gl), mem = nav.deviceMemory, nucleos = nav.hardwareConcurrency || 4, ahorro = !!nav.connection?.saveData;
   let nivel = "alta", razon = "equipo con memoria y tarjeta suficientes";
   if (SOFTWARE.test(gpu)) { nivel = "ligera"; razon = `dibujo por software (${gpu})`; }
@@ -59,7 +59,7 @@ export function detectar({ gl, nav = globalThis.navigator || {} } = {}) {
   return { nivel, razon, gpu, mem: mem ?? null, nucleos };
 }
 
-export function crearCalidad({ renderer, alCambiar, buscar = globalThis.location?.search || "" } = {}) {
+export function crearCalidad({ renderer, alCambiar, buscar = globalThis.location?.search || "" } = /** @type {Record<string, any>} */ ({})) {
   const pedida = new URLSearchParams(buscar).get("calidad");
   const forzada = NIVELES.includes(pedida) ? pedida : null;
   const det = detectar({ gl: renderer?.getContext?.() || contextoDePrueba() });

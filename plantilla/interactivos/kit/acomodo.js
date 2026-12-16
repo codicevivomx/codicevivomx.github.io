@@ -6,7 +6,7 @@
 // → { [id]: { x, y, lugar } | null }. Si aun con los lugares alternos dos chocan, se devuelven solo las que mandan
 // (regla de Gato, 12 dic: «si chocan, se muestra solo la de la pieza tocada o la del paso»).
 const choca = (a, b, m) => a.x0 < b.x1 + m && a.x1 > b.x0 - m && a.y0 < b.y1 + m && a.y1 > b.y0 - m;
-export function acomodar(cajas, { zona, primero = [], sep = 4, margen = 3, lugares = null } = {}) {
+export function acomodar(cajas, { zona, primero = [], sep = 4, margen = 3, lugares = null } = /** @type {Record<string, any>} */ ({})) {
   const Z = zona || { x0: -Infinity, y0: -Infinity, x1: Infinity, y1: Infinity };
   const manda = (c) => primero.includes(c.id);
   const orden = [...cajas].sort((a, b) => (manda(b) - manda(a)) || a.x - b.x || a.y - b.y);

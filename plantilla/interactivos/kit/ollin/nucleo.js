@@ -34,7 +34,7 @@ const EVCAP = 8192;
  * @property {Record<string, object>} [derivadas]
  * @property {number} [subpasos]
  * @property {Record<string, any>} [datos]
- * @property {Record<string, { definir?: Function, preparar: Function, aplicar: Function }>} [acciones]
+ * @property {Record<string, { definir?: (def: any, ...args: any[]) => void, preparar: (ctx: any, ...args: any[]) => number[], aplicar: (ctx: any, e: Float64Array, v: number[]) => void }>} [acciones]
  * @property {Record<string, { umbral?: boolean, atencion?: boolean, entra?: string, sale?: string, evento_salida?: string }>} [eventos]
  * @property {(def: any) => void} [entidades]
  * @property {(ctx: any) => void} armar

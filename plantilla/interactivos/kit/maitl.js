@@ -64,7 +64,7 @@ const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 export function crearMano({ camara, lienzo, controles, escena, contenedor, camaraKit = null, cambio = () => {}, objetos = [], mesa = { y: 0, valida: true },
   limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 }, superficies = () => [], zonas = () => [], plano, puede, condicion,
   pasa = () => false, activo = () => true, boton = null, alternativos = null, umbral = 8, fino = 4, margenPx = 16,
-  alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir } = {}) {
+  alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir } = /** @type {Record<string, any>} */ ({})) {
   const rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
   // ---- los objetos: su base (el punto que lleva la mano) y su huella salen de la caja del nodo
   const OBJ = new Map();
@@ -194,7 +194,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   contenedor?.appendChild(flecha);
   const perilla = document.createElement("div"); perilla.className = "maitl-altura sin-mano";
   perilla.innerHTML = `<span>Altura</span><div class="maitl-riel" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Altura de la mano"><div class="maitl-dedo"></div></div><span class="maitl-cm" aria-hidden="true"></span>`;
-  const riel = perilla.querySelector(".maitl-riel"), dedo = perilla.querySelector(".maitl-dedo"), cm = perilla.querySelector(".maitl-cm");
+  const riel = perilla.querySelector(".maitl-riel"), dedo = /** @type {HTMLElement} */ (perilla.querySelector(".maitl-dedo")), cm = perilla.querySelector(".maitl-cm");
   alternativos?.appendChild(perilla);
   const propio = !boton;
   if (propio) { boton = document.createElement("button"); boton.type = "button"; boton.className = "boton maitl-soltar"; boton.textContent = "Soltar"; contenedor?.appendChild(boton); }
@@ -371,6 +371,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     else ultimo = { t, x, y };
   }
   const menu = (ev) => { if (N.mano && ev.target === lienzo) ev.preventDefault(); };
+  /** @type {[string, any][]} */
   const EVS = [["pointerdown", abajo], ["pointermove", mover], ["pointerup", arriba], ["pointercancel", arriba]];
   for (const [t, f] of EVS) addEventListener(t, f, true);
   lienzo.addEventListener("contextmenu", menu);

@@ -16,7 +16,7 @@ export function ponerVolumen(v) {
   volumen = Math.min(1, Math.max(0, v));
   try { localStorage.setItem(CLAVE_VOL, String(volumen)); } catch { /* sin almacenamiento */ }
   if (salida) salida.gain.setTargetAtTime(curva(volumen), ctx.currentTime, 0.03);
-  const r = document.getElementById("volumen"); if (r && +r.value !== Math.round(volumen * 100)) r.value = Math.round(volumen * 100);
+  const r = /** @type {HTMLInputElement | null} */ (document.getElementById("volumen")); if (r && +r.value !== Math.round(volumen * 100)) r.value = String(Math.round(volumen * 100));
 }
 
 export const sonidoActivo = () => activo;
@@ -95,7 +95,7 @@ function leerElecciones() {
   let local = {};
   try { local = JSON.parse(localStorage.getItem(CLAVE_SALA) || "{}") || {}; } catch { /* sin almacenamiento */ }
   return fetch(new URL("elecciones.json", BASE)).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
-    .then((j) => { elecciones = { ...(j.elecciones || {}), ...local }; });
+    .then((/** @type {any} */ j) => { elecciones = { ...(j.elecciones || {}), ...local }; });
 }
 let pedidas = false, pElecciones = null;
 function bajar(n) {
@@ -422,6 +422,7 @@ function actualizarZumbido() {
 export const zumbando = () => !!zumbido;
 
 // vibración corta (si el aparato la tiene); nunca truena
+/** @param {number | number[]} [ms] */
 export function vibrar(ms = 10) {
   (window.__vibraciones ||= []).push(ms);
   try { navigator.vibrate?.(ms); } catch { /* sin vibración */ }
@@ -467,7 +468,7 @@ function crearVolumen() {
     if (activo && panelAbierto) { abrirPanel(false); return; }
     setTimeout(() => abrirPanel(activo), 0);
   }, true);
-  addEventListener("pointerdown", (ev) => { if (panelAbierto && !p.contains(ev.target) && !b.contains(ev.target)) abrirPanel(false); }, true);
+  addEventListener("pointerdown", (ev) => { const o = /** @type {Node} */ (ev.target); if (panelAbierto && !p.contains(o) && !b.contains(o)) abrirPanel(false); }, true);
   addEventListener("keydown", (ev) => { if (ev.key === "Escape" && panelAbierto) abrirPanel(false); });
   new MutationObserver(mostrarVolumen).observe(b, { attributes: true, attributeFilter: ["hidden", "data-activo"] });
   addEventListener("resize", mostrarVolumen);

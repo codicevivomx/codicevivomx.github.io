@@ -192,7 +192,7 @@ console.log(`== 7 · mono: ${GESTOS} gestos al azar (semilla ${SEMILLA})`);
   tirar = true;
   const w = console.warn; console.warn = () => {};
   const cuenta = {}, fallas = [];
-  let solas = 0, tomas = 0, puestas0 = 0, truenos = 0;
+  let solas = 0, tomas = 0, truenos = 0;
   for (let k = 0; k < GESTOS && fallas.length < 5; k++) {
     const antes = N.mano?.id ?? null, pAntes = N.puestas, sAntes = N.sueltas;
     const g = uno(["tomar", "tomar", "apuntar", "mover", "mover", "mover", "mover", "desapuntar", "llevar", "altura", "altura", "altura_abajo", "soltar", "paso", "paso", "paso", "paso", "paso_largo", "colocar", "poner_bien"]);
@@ -217,7 +217,7 @@ console.log(`== 7 · mono: ${GESTOS} gestos al azar (semilla ${SEMILLA})`);
       // solo dos salidas legítimas: el gesto de soltar, o haberlo puesto en una superficie válida (lo bajaron hasta tocarla)
       const puesto = N.puestas > pAntes, o = N.objeto(antes);
       if (pidioSoltar && (N.sueltas > sAntes || puesto)) { /* bien */ }
-      else if (puesto && o.estado === "quieto" && N.valida(o, N.apoyo(o.x, o.z).sup)) puestas0++;
+      else if (puesto && o.estado === "quieto" && N.valida(o, N.apoyo(o.x, o.z).sup)) { /* quedó puesto en un lugar válido: bien */ }
       else { solas++; fallas.push(`gesto ${k} (${g}): «${antes}» salió de la mano sin soltar ni ponerlo`); }
     }
     if (g !== "altura_abajo" && g !== "poner_bien" && g !== "soltar" && !g.startsWith("paso") && antes && despues !== antes && !fallas.length) fallas.push(`gesto ${k} (${g}) cambió la mano`);
