@@ -1,8 +1,10 @@
 # Ollin · motor de física de Amoxtli (diseño, versión 3)
 
-**Ollin** (náhuatl: movimiento, cambio). **Estado:** diseño para aprobación de Gato (versión 3, 15 dic).
-**No hay código del motor todavía.** El único código es el prototipo de rendimiento (`kit/ollin/prototipo/`, §11.3):
-código de medición que se tira, no el motor. En este documento `kit/` es `plantilla/interactivos/kit/`.
+**Ollin** (náhuatl: movimiento, cambio). **Estado:** Gato aprobó la versión 3 el 16 dic. **La fase 1 ya tiene
+código: núcleo y módulo térmico** (`kit/ollin/nucleo.js`, `termico.js`, `mates.js`, `ambiente.js`, `datos/`), con su
+suite (`probar-ollin.mjs`). Qué quedó construido, en qué se apartó de este diseño y qué falta: **§19**. Ninguna pieza
+lo usa todavía (eso es de C, fases 2 a 4). El prototipo de rendimiento (`kit/ollin/prototipo/`, §11.3) sigue siendo
+código de medición aparte. En este documento `kit/` es `plantilla/interactivos/kit/`.
 
 **Qué cambió en la versión 3.** B hizo una revisión independiente (`docs/revision-ollin.md`, rama
 `biblioteca/catalogo`). Rehízo las cuentas, abrió las fuentes y encontró cinco errores de fondo. Esta versión aplica
@@ -54,6 +56,7 @@ Dos clases de números, que nunca se mezclan:
 | 16 | Ollin en una página (para quien hace piezas) | nuevo |
 | 17 | Respuesta a la revisión de B | nuevo |
 | 18 | Pendientes (los cambios opcionales) | nuevo |
+| 19 | Fase 1 construida: qué hay, diferencias con el diseño y qué falta | nuevo (16 dic) |
 
 ---
 
@@ -1501,6 +1504,27 @@ No se propone «térmico cada 2 pasos»: duplica el error del método (§2.2) pa
 por paso en la PC y de 19 a 20 µs con CPU ×6** (percentil 95: 21 a 22) para la mesa de la separación. Los números completos están en
 `kit/ollin/prototipo/resultados.json` y en `docs/rendimiento.md`.
 
+**Medida en el cel de Gato (16 dic).** Gato abrió `kit/ollin/prototipo/medir.html` en su cel. Dio **p95 de 2.6 µs
+por paso** y la huella **`28b32edbe1c94950`**. Junto a lo medido en la PC (mesa (a), percentil 95):
+
+| Dónde | p95, µs por paso | Huella |
+|---|---|---|
+| **Cel de Gato** | **2.6** | `28b32edbe1c94950` |
+| node 24 (PC) | 2.72 (medida 1) · 2.86 (medida 2) | la misma |
+| Chrome 159 (PC) | 2.60 · 3.00 | la misma |
+| Chrome con CPU ×6 (PC) | 22.0 · 21.0 | la misma |
+| Firefox 148 (PC, reloj de 1 ms) | 6 · 4 | la misma |
+
+- **El cel de Gato va igual que la PC sin freno** (2.6 contra 2.6 a 3.0 µs) y unas 8 veces más rápido que «Chrome con
+  CPU ×6». El freno ×6 era una alarma demasiado pesimista para ese cel.
+- **Renglón 1 del criterio, juzgado en el cel real como proponía la propuesta (1): pasa** (2.6 contra un tope de 20).
+  A 2.6 µs caben unos 380 pasos en 1 ms de cuadro: el tiempo acelerado ×150 (50 pasos por cuadro) usa 0.13 ms.
+- **Misma huella en un cuarto motor y en otro aparato:** el estado final de 100 000 pasos es idéntico, bit a bit, en
+  el cel y en la PC. Las funciones matemáticas propias cumplen lo que prometían.
+- **Falta anotar:** marca, modelo, memoria y navegador del cel (lección 4; el dato vale «con nombre»), la mediana y el
+  peor bloque, y la mesa (b). **No es el cel más débil que usarán los alumnos:** el tope se fija con ese, cuando se
+  tenga. Safari sigue sin medir.
+
 ### 11.4 Rendimiento vigilado siempre
 
 El prototipo es una foto. Para que el costo no se degrade sin que nadie lo vea:
@@ -1895,8 +1919,8 @@ abrir) queda anotada en §5.8. C5 es el cambio 31.
 
 **Otros pendientes que deja la versión 3**
 
-- **Medir en un cel real** (lección 4): abrir `kit/ollin/prototipo/medir.html` en el cel más débil que se tenga y
-  anotar marca y modelo en `docs/rendimiento.md`. CPU ×6 en una PC no es un cel barato.
+- **Medir en un cel real** (lección 4): **hecho en el cel de Gato el 16 dic** (p95 2.6 µs, misma huella; §11.3).
+  Falta repetirlo en el cel más débil que se tenga y anotar marca y modelo en `docs/rendimiento.md`.
 - **Safari:** no se midió (no hay dónde en esta PC). Es el motor de todos los iPhone.
 - Copiar los coeficientes de IAPWS-IF97 con el PDF a la vista y comprobar sus tres valores de la tabla 35.
 - Confirmar en el PDF la tabla 13 de la NOM-016-CRE-2016.
@@ -1904,3 +1928,72 @@ abrir) queda anotada en §5.8. C5 es el cambio 31.
 - Los «verificar» que ya venían: gasto del mechero, porcelana, nicromo, latón, flama amarilla, temperatura del rojo,
   autoignición del butano, masas atómicas de Fe y Cu, ley de Boyle, fórmula del péndulo, K_a del cítrico, pH del vinagre.
 - Emisividades y coeficientes de película con fuente (hoy 0.9, 8 y 500 de prueba).
+
+---
+
+## 19. Fase 1 construida (16 dic)
+
+Encargo de Gato del 16 dic: núcleo y módulo térmico. Son los puntos 1 y 2 de la fase 1 de §6. Los puntos 3 a 6
+(`mezcla.js`, `fenomenos.js`, `grafica.js`, Guíame, reglas en `revisar-duenos.mjs`) **no se hicieron**: tocan piezas
+de C o esperan a que una pieza use el motor.
+
+**Archivos** (en `kit/ollin/`)
+
+| Archivo | Qué es |
+|---|---|
+| `nucleo.js` | el núcleo, sin física (regla N1, comprobada en la suite): estado en un solo arreglo con doble búfer, libros con asientos y suma compensada, paso como transacción, invariantes, cuarentena, tiempo en pasos enteros, acciones con número de paso, eventos, vista plana, guardar y cargar, huella |
+| `termico.js` | módulo térmico 1.0.0: entalpía como estado, Euler implícito con Cholesky, ebullición con calor latente y presión, lo disuelto sube el punto de ebullición, evaporación, disolución y cristalización, secado, flama por zonas continuas, peligro para la mano (§19.2) |
+| `mates.js` | exponencial, logaritmo y potencia propios (fdlibm); huella FNV-1a |
+| `ambiente.js` | de la altitud a la presión y al punto de ebullición del agua (§19.1) |
+| `datos/termico.json` | tablas de §1.4 con fuente; lo que no tiene fuente va sin valor y con «verificar» |
+| `datos/calibracion.json` | calibración **de prueba** (nada medido en la escuela todavía) |
+| `probar-ollin.mjs` (en `modelos/kit-instrumentos/fuentes/`) | la suite: node, sin Chrome ni semáforo; entra a la CI |
+
+**Resultado de la suite** (node 24, PC de Gato)
+
+| Qué | Resultado |
+|---|---|
+| Cuentas a mano de §5.1 a §5.7 | todas dentro de su tolerancia: 13.40 s · 90.25 s · 18.75 s · 103.29 °C · 27.78 g · 4.601 g · 10.000000000 g · 5.75 s y 34.15 s · 49.4334 °C · 332.75 s · 100.0 y 92.83 °C · 50.000000 °C · 602.1 W/m² · 2418.4 kJ/kg |
+| Las tres cuentas de §2.2 | 43.32 y 42.75 · 34.09 y 30.42 · 938.10 y 22.06 °C; 0 J de diferencia |
+| Convergencia (Δt 50, 25 y 12.5 ms) | error 0.00307 · 0.00153 · 0.00077 °C: baja a la mitad |
+| Conservación | energía y masa: error relativo 0 en todas las corridas (tope 1 × 10⁻⁹) |
+| Determinismo | misma huella de 1 en 1 paso, de 200 en 200, por cuadros acelerados, con y sin depuración, y tras guardar y cargar. Huella de regresión de la práctica de 8000 pasos: `843c1b3511c707a8` |
+| Cuarentena | un cuerpo que se sale de rango sale solo, con asiento; un NaN saca al recipiente con su contenido y el libro se vuelve a anclar; lo demás sigue |
+| Módulo de juguete (N5) | entra con su libro, campo, evento y acción sin tocar el núcleo; si lanza un error o escribe en casilla ajena (N2) se apaga solo y el térmico da los mismos bits |
+| Mono del motor | 5496 acciones al azar (y 504 rechazadas antes de entrar) en 94 216 pasos, 79 min de mundo: 0 fallas, todo finito, libros en 0 |
+| Costo de un paso, mesa de 10 entidades | mediana 5.5 µs · p95 10 µs en node (informativo; tope de la suite: 2.5 ms) |
+
+**En qué se apartó del diseño** (decidido sin preguntar; se puede cambiar)
+
+1. **Los objetos y las flamas se declaran antes del primer paso.** El arreglo de estado se reserva una sola vez; un
+   objeto nuevo a media práctica lanzaría un error claro. Lo que entra y sale de la mesa se declara desde el inicio y
+   se «guarda» con `M.mover(id, null)`.
+2. **Recipiente y contenido son dos cuerpos**; el contenido se llama `<id>:contenido` por dentro. La pieza solo usa el
+   id del recipiente. Todo recipiente necesita `area_mojada_cm2` (lo que el líquido toca de pared): sin él no se arma.
+3. **La flama entrega `potencia_util_W` × llave × cercanía**, no η × gasto × calor de combustión: el gasto del mechero
+   sigue «verificar». Por lo mismo no hay gas suelto ni llamarada (`gas_suelto_g` es `null`).
+4. **Todavía no se simula** (declarado en `limites` del módulo): hervor violento (§2.7), hollín, daño por temperatura,
+   capa del fondo, hielo, `suspendido`. `M.ver()` regresa `hollin_mg: null` y `daño: "ninguno"`.
+5. **Solubilidad de la sal: solo el punto con fuente** (36.0 g por 100 g a 25 °C), constante con la temperatura. El de
+   agua hirviendo (40.1, «verificar») está en la tabla como pendiente y no se usa.
+6. **Presión de vapor del agua:** Antoine del NIST por tramos (344 a 373 K para hervir; Stull para evaporar en frío).
+   IAPWS-IF97 sigue pendiente. Por eso la presión del ambiente se acepta solo de 50 a 110 kPa.
+7. **La potencia a un exponente no entero es exp(y × ln x)** con las funciones propias, no la de fdlibm completa.
+   Las potencias enteras salen por multiplicación. Solo la usa la fórmula de la altitud.
+8. **Los datos entran con `import … with { type: "json" }`.** Lo soportan Chrome 123, Firefox 138 y Safari 17.2 en
+   adelante; el armado (esbuild) lo resuelve para todos. Si una pieza se abre con `?fuente` en un navegador viejo, no carga.
+9. **Mezcla de líquidos** (agua con alcohol): se simula con la cuenta ideal y `M.ver()` lo marca en `no_se_simula`.
+10. **Las pruebas «de propiedades» no usan fast-check:** el mono de la suite es propio y con semilla fija.
+11. **Nombres nuevos en la API** (suman, no cambian los de §4): `M.fuente`, `M.ambiente`, `M.agitar`, `M.mano`,
+    `M.peligroEn`, `M.umbralesPeligro`, `M.darPasos`, `M.armar`. Las «consultas» de un módulo (`masa_g`, `peligroEn`)
+    son una parte nueva de la interfaz núcleo–módulo; sigue en la versión 1 porque solo agrega.
+
+**Falta de la fase 1** (no se hizo en este encargo)
+
+- El inspector `?ollin=1` (§15), `M.balanceTexto`, `kit/grafica.js`, `kit/fenomenos.js`.
+- `generar-doc-ollin.mjs` (la referencia generada del código). `docs/ollin-piezas.md` se escribió a mano.
+- Las reglas M1–M3 y N1–N4 en `revisar-duenos.mjs` (hoy N1 y N2 se comprueban en la suite del motor).
+- Medir el motor real (no el prototipo) en Chrome, Firefox y el cel; cero reservas de memoria comprobado (§11.4).
+- La partición en islas (§11.3, propuesta 3): hoy se resuelve la mesa entera.
+- Los datos «verificar» que impiden armar mesas reales: **calor específico de la porcelana** (la cápsula), tela de
+  asbesto, latón, nicromo y azúcar.

@@ -865,3 +865,15 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
 - **Falta:** probar en el cel de Gato (todo se probó con toques sintéticos de Chrome); Safari de iPhone (sin vibración);
   migrar las piezas de C (pedido arriba); el objeto no choca con otros al moverse de lado (solo no baja de lo que tiene debajo).
 
+
+## Notas para retomar — A (Ollin fase 1 y calidad del kit; encargo del 16 dic)
+
+- **Parte 2 · núcleo y térmico:** `kit/ollin/nucleo.js`, `termico.js`, `mates.js`, `ambiente.js`, `datos/termico.json`,
+  `datos/calibracion.json` (de prueba). Suite: `node plantilla/modelos/kit-instrumentos/fuentes/probar-ollin.mjs` (node,
+  segundos, sin semáforo; en la CI cuando cambia `kit/ollin/`). Qué se construyó, en qué se apartó del diseño y qué
+  falta: `docs/motor.md` §19. Guía para C: `docs/ollin-piezas.md`. Validación: `docs/validacion-ollin.md`.
+- La huella de regresión (`843c1b3511c707a8`) está fija en la suite: si un cambio la mueve, se justifica.
+- Medida del cel de Gato (p95 2.6 µs, huella `28b32edbe1c94950`) anotada en `docs/motor.md` §11.3 y `docs/rendimiento.md`.
+  Falta marca y modelo del cel.
+- **No se hizo** (no era del encargo o toca piezas de C): `mezcla.js` → mundo, `fenomenos.js`, `grafica.js`, Guíame con
+  `M.estado()`, inspector `?ollin=1`, reglas M/N en `revisar-duenos.mjs`.

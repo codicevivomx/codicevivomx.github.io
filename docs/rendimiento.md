@@ -308,3 +308,13 @@ PC: Ryzen 7 5700X. node 24.22, Chrome 159 sin ventana, Firefox 148. **Sin cel re
 - `Math.exp` no da lo mismo en Chrome 159 que en Firefox 148 y node 24 (19 367 de 200 001 puntos distintos).
 - Ningún paso de más de 1 ms en node (peor: 0.23 ms en la medida 1, 0.04 en la 2). Doble búfer: 2 % del paso. Suma compensada: de 3 a 11 % con ×6.
 - Propuesta: fijar el tope con un cel real (falta medirlo con `medir.html`); islas para la mesa grande.
+
+### Cel de Gato y motor real (16 dic)
+
+| Qué | Dónde | Resultado |
+|---|---|---|
+| Prototipo, mesa (a), `medir.html` | **cel de Gato** (marca, modelo y navegador: falta anotarlos) | **p95 2.6 µs por paso**; huella `28b32edbe1c94950`, la misma que en node, Chrome y Firefox |
+| Motor real (`kit/ollin/nucleo.js` + `termico.js` 1.0.0), mesa de 10 entidades | node 24, PC de Gato | mediana 5.5 µs · p95 10 µs (dentro de `probar-ollin.mjs`; incluye evaporación, disolución, eventos y la vista) |
+
+El cel de Gato va como la PC sin freno; «Chrome con CPU ×6» resultó unas 8 veces más lento que ese cel. Falta medir el
+motor real en navegadores y en un cel débil.

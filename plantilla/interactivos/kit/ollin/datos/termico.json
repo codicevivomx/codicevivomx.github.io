@@ -1,0 +1,68 @@
+{
+  "version": "1.0.0",
+  "fecha": "2026-12-16",
+  "nota": "Tabla del módulo térmico de Ollin. Cada valor trae su fuente (claves en «fuentes», las mismas de docs/motor.md §1.4). Un dato sin fuente abierta va con «verificar»: si además no tiene valor (null), la mesa que lo necesite no se arma. Unidades SI salvo que el nombre diga otra cosa.",
+  "fuentes": {
+    "N": "NIST Chemistry WebBook (webbook.nist.gov): agua ID=C7732185, etanol ID=C64175, cloruro de sodio ID=C7647145",
+    "O": "OpenStax, University Physics Volume 2 (CC BY), cap. 1: tablas 1.3, 1.4 y 1.5",
+    "O1": "OpenStax, University Physics Volume 1 (CC BY), tabla 14.2",
+    "P": "PubChem (PUG-View): etanol CID 702, cloruro de sodio CID 5234, sacarosa CID 5988",
+    "F": "Flinn Scientific, citada en plantilla/modelos/mechero/datos.json (fuente S1)",
+    "A": "Arizona State University, citada en plantilla/modelos/mechero/datos.json (fuente S2)"
+  },
+  "sustancias": {
+    "agua": {
+      "c_liquido": { "valor": 4186, "unidad": "J/(kg·K)", "fuente": "O t. 1.3" },
+      "c_vapor": { "valor": 2020, "unidad": "J/(kg·K)", "fuente": "O t. 1.3" },
+      "calor_vaporizacion": { "valor": 2256000, "unidad": "J/kg", "fuente": "O t. 1.4" },
+      "ebullicion_normal_K": { "valor": 373.15, "unidad": "K", "fuente": "O t. 1.4 (100.0 °C)" },
+      "masa_molar_kg_mol": { "valor": 0.0180153, "unidad": "kg/mol", "fuente": "N (encabezado de la página del agua)", "verificar": "valor de libro; confirmar con la página a la vista" },
+      "densidad_kg_m3": { "valor": 998.2, "unidad": "kg/m³", "fuente": "O1 t. 14.2 (20 °C)" },
+      "antoine_ebullicion": { "valor": [5.08354, 1663.125, -45.622], "unidad": "log10 P(bar) = A − B/(T(K) + C)", "fuente": "N (Bridgeman y Aldrich, 1964), 344 a 373 K" },
+      "antoine": { "valor": [4.6543, 1435.264, -64.848], "unidad": "log10 P(bar) = A − B/(T(K) + C)", "fuente": "N (Stull, 1947), 255.9 a 373 K; para evaporar sin hervir" }
+    },
+    "etanol": {
+      "c_liquido": { "valor": 2450, "unidad": "J/(kg·K)", "fuente": "O t. 1.3" },
+      "calor_vaporizacion": { "valor": 854000, "unidad": "J/kg", "fuente": "O t. 1.4" },
+      "ebullicion_normal_K": { "valor": 351.45, "unidad": "K", "fuente": "O t. 1.4 (78.3 °C)" },
+      "masa_molar_kg_mol": { "valor": 0.04607, "unidad": "kg/mol", "fuente": "P" },
+      "densidad_kg_m3": { "valor": 789.3, "unidad": "kg/m³", "fuente": "P (CRC, 95.ª ed.), 20 °C" },
+      "antoine": { "valor": [5.24677, 1598.673, -46.424], "unidad": "log10 P(bar) = A − B/(T(K) + C)", "fuente": "N (Ambrose y Sprake, 1970), 292.77 a 366.63 K" }
+    },
+    "sal": {
+      "c_solido": { "valor": 864, "unidad": "J/(kg·K)", "fuente": "N (Shomate, Chase 1998): 50.50 J/(mol·K) a 298 K entre 58.44 g/mol" },
+      "masa_molar_kg_mol": { "valor": 0.05844, "unidad": "kg/mol", "fuente": "P" },
+      "iones": { "valor": 2, "fuente": "NaCl → Na⁺ + Cl⁻" },
+      "densidad_kg_m3": { "valor": 2170, "unidad": "kg/m³", "fuente": "P (CRC, 94.ª ed.), 25 °C" },
+      "solubilidad_g_100g": { "valor": [[25, 36.0]], "unidad": "[°C, g por 100 g de agua]", "fuente": "P (CRC, 94.ª ed.)" },
+      "solubilidad_caliente_pendiente": { "valor": null, "candidato": [100, 40.1], "fuente": "P (Merck Index, 2013): 1 g en 2.6 mL de agua hirviendo", "verificar": "supone que los mL se miden en caliente; cuando se confirme (T7) entra como segundo punto de solubilidad_g_100g" }
+    },
+    "azucar": {
+      "c_solido": { "valor": null, "verificar": "calor específico de la sacarosa: sin fuente abierta" },
+      "masa_molar_kg_mol": { "valor": 0.3423, "unidad": "kg/mol", "fuente": "P", "verificar": "valor de libro; confirmar con la página a la vista" },
+      "iones": { "valor": 1, "fuente": "no se disocia" },
+      "solubilidad_g_100g": { "valor": [[25, 200.6]], "unidad": "[°C, g por 100 g de agua]", "fuente": "P (ICSC): 200 g por 100 mL a 25 °C" }
+    },
+    "arena": {
+      "c_solido": { "valor": 840, "unidad": "J/(kg·K)", "fuente": "O t. 1.3 («concreto, granito»: aproximación)" },
+      "densidad_kg_m3": { "valor": 2600, "unidad": "kg/m³", "verificar": "sin fuente abierta (igual que en sustancias.json)" }
+    }
+  },
+  "materiales": {
+    "vidrio": { "calor_especifico": { "valor": 840, "unidad": "J/(kg·K)", "fuente": "O t. 1.3" } },
+    "borosilicato": { "calor_especifico": { "valor": 840, "unidad": "J/(kg·K)", "fuente": "O t. 1.3 (vidrio genérico)", "verificar": "la ficha de DURAN solo trae gráfica" } },
+    "cobre": { "calor_especifico": { "valor": 387, "unidad": "J/(kg·K)", "fuente": "O t. 1.3" } },
+    "hierro": { "calor_especifico": { "valor": 452, "unidad": "J/(kg·K)", "fuente": "O t. 1.3 (hierro, acero)" } },
+    "aluminio": { "calor_especifico": { "valor": 900, "unidad": "J/(kg·K)", "fuente": "O t. 1.3" } },
+    "madera": { "calor_especifico": { "valor": 1700, "unidad": "J/(kg·K)", "fuente": "O t. 1.3" } },
+    "porcelana": { "calor_especifico": { "valor": null, "verificar": "sin fuente abierta" } },
+    "acero_inoxidable": { "calor_especifico": { "valor": null, "verificar": "sin fuente abierta" } },
+    "nicromo": { "calor_especifico": { "valor": null, "verificar": "sin fuente abierta" } },
+    "laton": { "calor_especifico": { "valor": null, "verificar": "sin fuente abierta" } },
+    "tela_asbesto": { "calor_especifico": { "valor": null, "verificar": "sin fuente abierta" } }
+  },
+  "flama": {
+    "azul_punta_C": { "valor_min": 1200, "valor_max": 1500, "unidad": "°C", "fuente": "A («about 1200 °C») y F (1500 °C)" },
+    "amarilla_C": { "valor": null, "verificar": "no se encontró" }
+  }
+}

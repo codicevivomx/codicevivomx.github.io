@@ -52,10 +52,19 @@ kit · C4 topes solo al crear los controles o en `viajar()` · C5 con «Ver todo
 `viajar()` llama antes a `CAM.limites()` · S1 ninguna pieza crea su `AudioContext`. Revisa los `.js` de las piezas que
 importan el kit (las láminas y la prensa hidráulica 2D no lo usan y quedan fuera).
 
+## Ollin, el motor de física (16 dic)
+
+- **Dueño: A.** Vive en `plantilla/interactivos/kit/ollin/`: `nucleo.js` (sin física), `termico.js`, `mates.js`,
+  `ambiente.js`, `datos/`. Diseño en `docs/motor.md`; guía para piezas en `docs/ollin-piezas.md`.
+- **Un solo dueño del calor:** cuando una pieza use Ollin, su página solo escribe lo que hace la mano (`M.poner`,
+  `M.mover`, `M.flama`…) y solo lee (`M.ver`, `M.estado`, `M.cuando`). Ninguna pieza calcula temperaturas ni tiempos de hervor.
+- **Hoy ninguna pieza lo usa.** Conectar el mechero y la separación es de C (motor.md §6, fases 2 y 3).
+- **Suite:** `probar-ollin.mjs` (node, sin Chrome ni semáforo). Corre en la CI cuando cambia `kit/ollin/`.
+
 ## Integración continua (`.github/workflows/revisar.yml`)
 
 - **Cada push:** `npm ci`, `npm run armar:revisar`, `npm run revisar:duenos` y las suites de lo que cambió
-  (`suites-cambiadas.mjs`: la pieza que cambió → su suite; el kit o three → las del kit).
+  (`suites-cambiadas.mjs`: la pieza que cambió → su suite; el kit o three → las del kit; `kit/ollin/` → `probar-ollin.mjs`).
 - **Cada PR a main:** lo mismo y **todas** las suites.
 - Corre en Windows, como la PC de Gato. En GitHub no hay semáforo: la máquina es solo para eso. En la PC se sigue usando
   `turno.mjs` (lecciones, regla 13).
