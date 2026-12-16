@@ -32,6 +32,11 @@ for (const [nombre, vista] of Object.entries(VISTAS)) {
   const pintada = join(AQUI, "pintadas", nombre + ".png");
   webp(existsSync(pintada) ? pintada : join(REF, vista, "color.png"), nombre);
 }
+// cuadros clave del Templo Mayor creciendo (fase 1c): etapa-1 (I) … etapa-8 (VII); la página todavía no los usa
+{
+  const D = JSON.parse(readFileSync(join(TEN, "datos.json"), "utf8"));
+  D.etapas.orden.forEach((n, i) => webp(join(REF, D.etapas.carpeta, `${i + 1}-${n}`, "color.png"), `etapa-${i + 1}`));
+}
 // foto de hoy (CC BY-SA 2.0, ver contenido.json → credito): se recorta a 16:9 (se quita arriba y abajo por igual)
 webp(join(AQUI, "originales", "zocalo.jpg"), "zocalo", "crop=iw:iw*9/16,", CALIDAD_FOTO);
 

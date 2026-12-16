@@ -879,3 +879,19 @@ maqueta como imágenes provisionales. Se trajo `origin/main` (choque solo en est
 - **Pendientes que propongo:** 1) cámara nueva calcada de la foto del Zócalo, para que «Antes y ahora» coincida;
   2) recortar la plataforma del palacio de Moctezuma para que se vea la calzada de Iztapalapa; 3) enlazar la página
   desde la Biblioteca cuando Gato la apruebe (hoy solo abre por su URL).
+
+## Historia · Fase 1c · Maqueta detallada (15 dic 2026)
+
+Todo sale de `historia/tenochtitlan/datos.json` (lo arma `fuentes/construir-datos.mjs`); la tabla y las dudas 6 y 18 a 24 están en `docs/historia/tenochtitlan-fuentes.md`. Sin fuente = gris.
+
+- **Templo Mayor (VII):** 4 cuerpos, plataforma, doble escalinata con 110 peldaños y alfardas, 4 cabezas de serpiente al pie (fuente: López Luján 2019; tamaño de las de la IVb), serpientes de la plataforma, dos capillas con puerta, cornisa, techo y almenas. Medidas de escalinata, capillas y plataforma: gris.
+- **Recinto:** templo circular de Ehécatl con techo cónico, juego de pelota cerrado en I, postes del tzompantli (25 cm cada 80 cm, INAH), calmécac con aposentos y almenas (AM 93).
+- **Decisión · coatepantli:** el encargo pedía muro con almenas. López Luján y López Austin (2011) dicen que el límite era una plataforma ancha y baja con accesos y que el muro almenado con serpientes es un error que viene de Solís. Se modeló la plataforma con cuatro accesos, **sin almenas**, en gris.
+- **Ciudad:** casas de 2 a 4 crujías con barda, puentes de vigas, 11 cortaduras con puente en Tlacopan y la de Xoloc (número y largo supuestos), acueducto con dos caños (Cortés; metros supuestos). Los canales siguen al ras del suelo (no hundidos) y no hay jacales con techo de paja: pendiente.
+- **Escala:** personas de 1.6 m (el encargo), cargadores y canoas, en gris, con azar de semilla fija. En la vista aérea una persona mide 2 px: la escala se nota en la vista 4 y en las etapas.
+- **Chinampas:** 3 camellones por tira y ahuejotes en la orilla (INAH habla de estacas de ahuejote: como árboles van en gris).
+- **Decisión · vista 4:** pasó de 150 m y 35 mm a 118 m y 24 mm, porque el tzompantli con postes tapaba el templo. Desde ahí las capillas no se ven. El recorrido c ahora rodea Ehécatl y el tzompantli.
+- **Decisión · color.png:** ya no es plano: cada cara se aclara u oscurece según hacia dónde mira (sin sombras) y los peldaños van alternados, para que el detalle se lea. La máscara sigue exacta, con 5 tipos nuevos (persona, canoa, árbol, puente, cultivo).
+- **Etapas:** `referencias/etapas/<n>-<etapa>/` (8 cuadros, misma cámara) y `pagina/img/etapa-1…8-960/1920.webp`. **La página todavía no los muestra**: falta decidir dónde van. Las etapas I a V son esquema; su alto ahora sube parejo hasta los 36 m de la VI.
+- **Tiempos:** armado 4 s; cada vista (4 imágenes) 2.5 s; el script completo de cero, con 24 vistas, planta y hoja de contacto: 66 s.
+- **Página:** imágenes regeneradas, puntos de la parada 3 recolocados, texto del recinto corregido (plataforma, no muro) y «118 m». Suite en verde a 360, 390, 412 y PC (149 comprobaciones); capturas nuevas. No medido en un celular real.

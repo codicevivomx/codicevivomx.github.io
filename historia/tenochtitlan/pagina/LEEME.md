@@ -41,3 +41,8 @@ lugar del efecto 3D.
 
 `fuentes/originales/zocalo.jpg`: «Zócalo, Ciudad de México», Comisión Mexicana de Filmaciones, 13 de febrero de 2017,
 CC BY-SA 2.0, de Wikimedia Commons. La página la muestra recortada a 16:9, con su crédito y su licencia.
+
+## Cuadros de las etapas (fase 1c)
+
+`fuentes/construir.mjs` también saca `img/etapa-1-960.webp` … `img/etapa-8-1920.webp` (etapa I a VII, misma cámara) desde
+`referencias/etapas/`. La página todavía no los muestra.

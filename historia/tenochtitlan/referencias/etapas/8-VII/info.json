@@ -1,0 +1,30 @@
+{
+ "vista": "Templo Mayor, etapa VII",
+ "etapa": "VII",
+ "nombre": "Templo Mayor, etapa VII (1502-1520)",
+ "sin_fuente": false,
+ "pos": [
+  -161,
+  -104.8,
+  76.3
+ ],
+ "mira": [
+  -6,
+  0.6,
+  23.3
+ ],
+ "lente_mm": 35,
+ "profundidad": {
+  "rango_m": [
+   136.25,
+   14352.0
+  ],
+  "medida": "distancia sobre el eje de la cámara (Z de vista)",
+  "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",
+  "codigo": "valor = 1 + (max - d) / (max - min) · 65534; 65535 = más cerca, 1 = más lejos, 0 = cielo"
+ },
+ "resolucion": [
+  1920,
+  1080
+ ]
+}
