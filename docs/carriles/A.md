@@ -18,6 +18,14 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien escribe solo en su archivo).
 
+- **A C · Maitl, el agarre del kit (15 dic, encargo de Gato; prioridad sobre Ollin):** `kit/maitl.js` (estándar §17.11;
+  página de prueba `interactivos/maitl/`). Lo que se lleva con la mano en sus piezas pasa a `crearMano`: en la
+  separación, la cápsula caliente con pinzas (el pellizco de `gestos.js` sigue siendo el gesto de tomar: al quedar firme
+  llama `M.tomar("capsula")`; abrir los dedos ya no la suelta: se baja al azulejo o se usa «Soltar»), y en el mechero y las
+  prácticas del tubo, el tubo de ensayo y el alambre. La página da `objetos`, `superficies`, `zonas`, `plano(obj)` y
+  `condicion`; quita su propio «si no cumple, regresa a su lugar». A no tocó sus piezas (solo se rearmaron por
+  `kit/camara.js`). Esperen a que Gato pruebe la página en su cel antes de migrar.
+
 - **A C · motor de simulación (15 dic, decisión de Gato; solo diseño):** `docs/motor.md`. Mechero y separación pasan
   de guion de pasos a un motor del kit (**Ollin**, `kit/ollin/`, dueño A; versión 2 del documento, con módulos). Todavía no hay código ni nada que cambiar: Gato
   revisa primero. Léanlo y anoten en su carril lo que no cuadre con sus piezas (umbrales de `quemador.js`,
@@ -824,3 +832,23 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
 - Falta: medir en el cel de Gato (`medir.html`) y en Safari; coeficientes de IAPWS-IF97 (PDF sin leer); tabla 13 de
   la NOM en PDF; coeficientes de actividad agua–etanol. Fuentes abiertas hoy por A: OpenStax Chemistry 2e apéndice G
   (H₂O gas −241.82), NIST agua (Antoine de Stull), OpenStax UP1 §14.1 (tablas 14.1 y 14.2).
+
+## Notas para retomar — A (Maitl: sistema de agarre del kit; 15 dic)
+
+- **Qué es:** `kit/maitl-nucleo.js` (lógica sin 3D: corre en node) y `kit/maitl.js` (`crearMano`: dedos, cámara con dos
+  dedos, sombra, línea, aro, perilla «Altura» y botón «Soltar»). Reglas en estándar §17.11; dueño en `docs/arquitectura.md`.
+- **`kit/camara.js`:** `CAM.conMano(M)` (los dedos que la mano atiende no pasan por el agarre de cosas chicas ni por la
+  selección con doble toque) y `orbitar()` (girar y acercar con los topes de los controles). Se rearmaron todas las piezas.
+- **Página de prueba:** `interactivos/maitl/` (figuras simples hechas en la página, no modelos; sin armado). Ganchos en
+  `window.__maitl`. Valores de la prueba, no medidos: boca del mechero a 14.5 cm, zona de la flama a 18.5 cm ± 1.6 cm, 4 s para calentar.
+- **Pruebas:** `probar-maitl-nucleo.mjs` (node, segundos) y `probar-maitl.mjs` (Chrome, unos 13 min por los dos monos;
+  `MONO=600` para una pasada corta). Correr con `turno.mjs "probar-maitl" "node …/probar-maitl.mjs"`.
+- **Decidido sin preguntar:**
+  - La altura va en una perilla al lado y no en «arrastre vertical con dos dedos», porque dos dedos ya son la cámara.
+  - Con algo en la mano, un dedo en cualquier parte lo mueve (no solo sobre el objeto); la cámara queda en dos dedos.
+  - Soltar en el aire deja caer el objeto y la página decide la consecuencia (en la prueba se rompe y sale otro).
+  - El objeto sigue al dedo a 1.2 m/s como máximo: con la cámara casi al ras no brinca, pero ahí el fondo es poco preciso.
+  - El dedo manda desde los 4 px con algo en la mano (para corregir de a poquito); un toque aguanta 8 px de temblor.
+- **Falta:** probar en el cel de Gato (todo se probó con toques sintéticos de Chrome); Safari de iPhone (sin vibración);
+  migrar las piezas de C (pedido arriba); el objeto no choca con otros al moverse de lado (solo no baja de lo que tiene debajo).
+
