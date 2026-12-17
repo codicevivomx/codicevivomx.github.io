@@ -18,7 +18,13 @@ Gravedad: **A** el alumno queda atorado o ve algo falso · **M** se nota y se re
 
 | Semilla | Pantalla | Piezas | Eventos | Duración | Resultado |
 |---|---|---|---|---|---|
-| 1 | 360 × 640 | 15 (todas) | 45 538 | 54 min | 4 piezas con falla: microscopio-demo (bug 1), vacunas (bug 2), balanza y separación (nota 1) |
+| 1 | 360 × 640 | 15 (todas) | 45 538 | 54 min | microscopio-demo (bug 1), vacunas (bug 2), balanza y separación (nota 1) |
+| 2 | 390 × 844 | 15 | 16 272 | 21 min | balanza (nota 1), ph (bug 5), vacunas (bug 2) |
+| 3 | 412 × 915 | 15 | 15 244 | 26 min | balanza (nota 1), microscopio-demo (bug 4), vacunas (bug 3) |
+| 4 | pc (1280 × 800, dedos) | 15 | 15 244 | 28 min | microscopio-demo (bug 4 y nota 1), ollin (nota 3), vacunas (bugs 2 y 3) |
+| 5 | 360 × 640 | 15 | 15 788 | 23 min | balanza y microscopio-demo (nota 1) |
+
+Desde la semilla 2, 1000 eventos por pieza (no 3000): así cada tanda de las 15 piezas cabe en menos de 30 min de semáforo.
 
 ## Bugs
 
@@ -42,6 +48,30 @@ Gravedad: **A** el alumno queda atorado o ve algo falso · **M** se nota y se re
   contornos. Repetir con la misma semilla; si sale otra vez en el mismo evento, medir en un cel real antes de tocar nada.
   Es de vacunas (C) por el iframe y del microscopio (A) por lo que corre dentro.
 
+### 3 · [M · pedido a C] Vacunas: un pellizco sobre el 3D agranda la página entera
+
+- **Semilla 3 · 412 × 915 · evento 341** (zoom × 1.93) y **semilla 4 · pc · evento 223** (× 5.00).
+- **Pasos:** dos dedos que bajan sobre el lienzo 3D (en el iframe del microscopio o en la escena) y se separan.
+- **Qué pasa:** en vez de mover la cámara, el navegador hace zoom de toda la página; los controles fijos se salen de
+  pantalla hasta que el alumno des-pellizca. Distinto de la nota 2: aquí los dedos estaban **sobre el lienzo**, donde el
+  pellizco sí debe ser de la cámara. Sospecha, sin comprobar: al lienzo (o al iframe) le falta `touch-action: none`
+  en vacunas, o lo pierde al cambiar de vista. Pedido a C, con la semilla para repetirlo.
+
+### 4 · [por confirmar] Microscopio: cuadros de varios segundos (8.7 s a 412 px, 3.8 s en pc)
+
+- **Semilla 3 · 412 × 915 · evento 247**, luego «requestAnimationFrame no corrió en 2.5 s» (e799) y «el navegador dejó
+  de aceptar toques» (e963). **Semilla 4 · pc · evento 385**: un cuadro de 3.8 s.
+- **Pasos (semilla 3):** tocar «Dibujo» (`o-estilo`) en el ocular, abrir «Controles alternativos», doble toque, tres
+  dedos y un arrastre lento.
+- Resultado de repetirlo con la misma semilla: ver abajo («Repeticiones»).
+
+### 5 · [por confirmar] pH: un toque ya no llega a la página
+
+- **Semilla 2 · 390 × 844 · evento 1003**: «tras el mono un toque en 195,422 ya no llega a la página (ningún
+  pointerdown)», y luego el arrastre tampoco mueve la cámara.
+- **Pasos:** cerrar «Ponte a prueba», tocar «Guíame» y luego «Tabla», y unos dedos escalonados de la barra hacia
+  arriba. Puede ser el caso de la nota 1 (la tabla abierta encima del lienzo); se repite para saberlo.
+
 ## Notas (no son bugs)
 
 1. **Balanza y separación «inservible» al final (semilla 1, 360):** el mono terminó con un panel encima del lienzo (el
@@ -49,3 +79,8 @@ Gravedad: **A** el alumno queda atorado o ve algo falso · **M** se nota y se re
    `docs/carriles/C.md` (punto 4 de los pedidos del mono). El mono debería cerrar paneles antes de esa revisión final.
 2. **Zoom del navegador al pellizcar sobre un panel:** 34 veces en balanza, 60 en clasifica, 27 en el mechero y 17 en
    separación. Mismo caso que el punto 3 de C.md: verificar en un cel real.
+3. **Ollin en pc, «un toque ya no llega a la página» (semilla 4, evento 1003):** el mono tocó «Usar mi ubicación»
+   varias veces y el Chrome de prueba abre el aviso de permiso de ubicación, que se queda con los toques. No es de la
+   página. Detalle aparte (B): si el alumno ignora ese aviso, el botón se queda en «Buscando la altitud…» para siempre,
+   porque el `timeout: 15000` de `getCurrentPosition` empieza a contar hasta que da permiso. Propuesta, sin hacer:
+   un tope propio de 20 s que regrese el botón.
