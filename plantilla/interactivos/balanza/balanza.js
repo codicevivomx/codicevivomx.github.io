@@ -419,19 +419,26 @@ function limpiarPlatillo(animar = true) {
 // cargarla: de la base va y viene de su lugar; del platillo o del brazo (guardada) se ladea y se desajusta
 let carga3d = null, llevaBase = null, bajada = 0;   // bajada: px/ms del dedo al soltarla en la mesa (pruebas)
 // 14 dic (lista de realismo): a la mesa se lleva tomada de la base (arrastrar) y se baja despacio; de golpe, el fiel brinca
+// 17 dic (Gato, M10): guardarla también es arrastrarla tomada de la base, ahora de la mesa a su lugar; un toque ya no la guarda
 function empezarLlevarBase(g) {
-  const en = (l) => aPantalla(new THREE.Vector3(0, 0.02, LUGAR * l));
-  llevaBase = { de: en(1), a: en(0), muestras: [] }; g.base = true;
+  const en = (l) => aPantalla(new THREE.Vector3(0, 0.02, LUGAR * l)), desde = enMesa() ? 0 : 1;
+  if (!desde) { const s = estado(); if (s.carga > 0 || s.lectura > 0) { aviso("Antes de guardarla quita lo del platillo y regresa las tres pesas a cero."); return; } }
+  llevaBase = { de: en(desde), a: en(1 - desde), desde, muestras: [] }; g.base = true;
 }
 function moverLlevarBase(ev) {
   const { de, a, muestras } = llevaBase, dx = a.x - de.x, dy = a.y - de.y, l = Math.hypot(dx, dy) || 1, l2 = l * Math.max(l, 60);
   const k = limitar(((ev.clientX - gesto.x0) * dx + (ev.clientY - gesto.y0) * dy) / l2, 0, 1);
-  E.lugar = 1 - k; E.cargada = "bien"; muestras.push([ev.timeStamp || performance.now(), ev.clientX, ev.clientY]);
+  E.lugar = llevaBase.desde ? 1 - k : k; E.cargada = "bien"; muestras.push([ev.timeStamp || performance.now(), ev.clientX, ev.clientY]);
   while (muestras.length > 2 && muestras.at(-1)[0] - muestras[0][0] > 90) muestras.shift();
   cambio();
 }
 function soltarLlevarBase(g) {
-  const { muestras } = llevaBase; llevaBase = null;
+  const { muestras, desde } = llevaBase; llevaBase = null;
+  if (!desde) {                                    // guardarla: hasta su lugar, al fondo; a medio camino regresa a la mesa
+    if (!g.movio) { aviso("Para guardarla, arrástrala tomada de la base hasta su lugar, al fondo de la mesa.", 3000); return; }
+    if (E.lugar < 0.88) { carga3d = { t0: performance.now(), dur: 500, de: E.lugar, a: 0 }; aviso("Llévala hasta su lugar, al fondo de la mesa, y déjala ahí.", 2600); return; }
+    E.lugar = 1; E.cargada = "guardada"; irA("guardada"); sonarObjeto("balanza/base", 0.4); vibrar(12); cambio(); return;
+  }
   if (!g.movio) { aviso("Llévala tomada de la base: arrástrala hasta la mesa.", 3000); return; }
   if (E.lugar > 0.12) { carga3d = { t0: performance.now(), dur: 500, de: E.lugar, a: 1 }; E.cargada = "bien"; aviso("Llévala hasta la mesa, al frente, y bájala ahí.", 2600); return; }
   const [t0, x0, y0] = muestras[0], [t1, x1, y1] = muestras.at(-1), v = Math.hypot(x1 - x0, y1 - y0) / Math.max(16, t1 - t0);
@@ -831,7 +838,7 @@ function bajoElDedo(ev) {
   const paso = guiaActual ? Object.keys(CONTROL_DE_NODO).filter((n) => CONTROL_DE_NODO[n] === guiaActual.control) : null;
   if (guiaActual?.control === "poner_muestra") paso.push(...Object.keys(objetos).map((k) => "m:" + k));   // poner y quitar se hacen con la muestra
   const por = {}, tapan = [];
-  for (const o of tocables) {   // el brazo y la base tapan, salvo en el paso que los pide (guardarla: tocar la base)
+  for (const o of tocables) {   // el brazo y la base tapan, salvo en el paso que los pide (guardarla: arrastrar la base)
     const n = nodoDe(o); if (!n) continue;
     if (FONDO.has(n) && !paso?.includes(n)) tapan.push(o); else (por[n] ||= { id: n, nodos: [], zonas: [] }).nodos.push(o);
   }
@@ -881,7 +888,7 @@ function conectarToques() {
     if (PESAS[gesto.control] && enMesa()) { gesto.eje = ejeDePesa(gesto.control); gesto.val = E[PESAS[gesto.control].v]; E.agarrado = gesto.control; E.orden_mal = false; }
     else if (gesto.control === "poner_muestra" && enMesa() && E.muestra === "ninguna" && !E.recipiente) { gesto.frota = true; FROTA.tomar(ev); }   // el platillo vacío se frota con el paño
     else if (gesto.control === "girar_cero" && enMesa()) { E.agarrado = "girar_cero"; ceroGiro = E.cero; GIRO_CERO.tomar(ev); }
-    else if (gesto.control === "cargar" && E.cargada === "guardada" && !carga3d) empezarLlevarBase(gesto);
+    else if (gesto.control === "cargar" && (E.cargada === "guardada" || enMesa()) && !carga3d) empezarLlevarBase(gesto);
     controles.enabled = false;
     try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ }
     cambio();
@@ -979,8 +986,9 @@ function demoPesa(c, aCero = false) {
 const demoPano = () => { const c = centroPlatillo().clone(); return { pose: "recorrer", ms: 1900, cuadro: (k) => MANO.colocar(new THREE.Vector3(c.x + 0.04 * Math.sin(k * Math.PI * PASADAS), c.y + 0.008, c.z), MANO.orientar(camara)) }; };
 const demoCero = () => ({ pose: "girar", ms: 1600, cuadro: (k) => MANO.colocar(mundo("balanza_tornillo_cero"), MANO.orientar(camara, suave(k) * Math.PI)) });
 const demoBase = () => ({ pose: "apretar", ms: 1900, cuadro: (k) => MANO.colocar(ladoBase(1).add(new THREE.Vector3(0, 0, -LUGAR * E.lugar * suave(k))), MANO.orientar(camara)) });
+const demoGuardar = () => ({ pose: "apretar", ms: 1900, cuadro: (k) => MANO.colocar(ladoBase(1).add(new THREE.Vector3(0, 0, LUGAR * (1 - E.lugar) * suave(k))), MANO.orientar(camara)) });
 const DEMOS_PASO = {
-  cargar: demoBase, mesa: demoBase, limpio: demoPano, limpiar: demoPano, ajustar: demoCero, cero: demoCero,
+  guardarla: demoGuardar, cargar: demoBase, mesa: demoBase, limpio: demoPano, limpiar: demoPano, ajustar: demoCero, cero: demoCero,
   ceros: () => demoPesa(pesaQueFalta(), true), guardar: () => demoPesa(pesaQueFalta(), true), pesas: () => demoPesa(pesaQueFalta(), true),
   p500: () => demoPesa("mover_500"), p100: () => demoPesa("mover_100"), p10: () => demoPesa("mover_10"),
   pv: () => demoPesa(pesaQueSigue()), ps: () => demoPesa(pesaQueSigue()), pc: () => demoPesa(pesaQueSigue()),
@@ -1004,7 +1012,7 @@ function tocarControl(g) {
     return;
   }
   if (!enMesa()) { if (!carga3d) cargar(g.control === "cargar"); return; }
-  if (g.control === "cargar") cargar(true);
+  if (g.control === "cargar") aviso("Para guardarla, arrástrala tomada de la base hasta su lugar, al fondo de la mesa.", 3000);   // M10: un toque ya no la guarda
   else if (g.control === "poner_muestra") { if (E.muestra !== "ninguna" || E.recipiente) aviso("Arrastra lo que está en el platillo de regreso a la mesa.", 3000); else aviso("Frota el platillo con el paño: desliza el dedo de ida y vuelta sobre él.", 3200); }
   else if (g.control === "balanza_brazo") abrirOcular();   // tocar los brazos: se leen de cerca
 }
@@ -1311,6 +1319,7 @@ window.__balanza = {
   pantallaMuestra(id) { camara.updateMatrixWorld(); return objetos[id] ? this.puntoQue(aPantalla(objetos[id].position.clone().setY(objetos[id].position.y + (id === "botella_1l" ? 0.1 : 0.004))), (h) => h.muestra === id) : null; },
   pantallaPlatillo() { camara.updateMatrixWorld(); return aPantalla(centroPlatillo()); },
   bajada: () => bajada,
+  pantallaLugar() { camara.updateMatrixWorld(); return aPantalla(new THREE.Vector3(0, 0.02, LUGAR)); },   // adonde se guarda
   pantallaMesa() { camara.updateMatrixWorld(); return aPantalla(new THREE.Vector3(0, 0.02, 0)); },   // adonde se lleva la balanza guardada
   // ¿se ve la muestra en el platillo? apoyo (mm sobre la cara del platillo o del vidrio), radio, tamaño y escala; y en
   // pantalla, con rayos por una rejilla de 2 px sobre su caja: `silueta` (px² que ocuparía sola) y `vista` (px² donde

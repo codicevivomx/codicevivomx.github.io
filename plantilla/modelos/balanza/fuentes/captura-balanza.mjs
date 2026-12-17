@@ -275,8 +275,13 @@ if (va("errores")) {
   // cargarla: de la base va a su lugar; del platillo se ladea
   await vista("completa");
   const base = await B('pantallaControl("cargar")');
-  await toque(base.x, base.y); await w(2600);
-  anota("3D: tocar la base (vacía y en ceros) la guarda", (await E("cargada")) === "guardada", { bajo: await B(`nodoEn(${base.x}, ${base.y})`), cargada: await E("cargada") });
+  // 17 dic (Gato, M10): un toque en la base ya no la guarda (es fácil tocarla sin querer); se guarda arrastrándola
+  await toque(base.x, base.y); await w(900);
+  anota("3D: un toque en la base no la guarda (avisa que se arrastra)", (await E("cargada")) === "en_mesa" && /arrástrala/.test(await aviso()), { bajo: await B(`nodoEn(${base.x}, ${base.y})`), cargada: await E("cargada") });
+  { const l = await B("pantallaLugar()"); await arrastrar(base.x, base.y, (l.x - base.x) * 0.4, (l.y - base.y) * 0.4, 8); await w(900); }
+  anota("3D: soltarla a medio camino la regresa a la mesa", (await E("cargada")) === "en_mesa", { cargada: await E("cargada"), lugar: await E("lugar") });
+  { const b = await B('pantallaControl("cargar")'), l = await B("pantallaLugar()"); await arrastrar(b.x, b.y, l.x - b.x, l.y - b.y, 16); await w(1200); }
+  anota("3D: arrastrar la base (vacía y en ceros) hasta su lugar la guarda", (await E("cargada")) === "guardada", { cargada: await E("cargada"), lugar: await E("lugar") });
   await foto("cel-guardada.png");
   const pl = await B("pantallaPlatillo()");
   await toque(pl.x, pl.y); await w(500);
@@ -340,7 +345,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
     ["quitar", "guardar", async () => { const p = await B('pantallaMuestra("piedra")'); await arrastrar(p.x, p.y, 0, 160, 14); }],   // con el dedo, del platillo a la mesa
     ["guardar", "limpiar", () => pesas(0, 0, 0)],
     ["limpiar", "guardarla", () => evalua("__balanza.limpiarPlatillo()")],
-    ["guardarla", null, async () => { await w(900); const b = await B('pantallaControl("cargar")'); await toque(b.x, b.y); await w(2400); }],
+    ["guardarla", null, async () => { await w(900); const b = await B('pantallaControl("cargar")'), l = await B("pantallaLugar()"); await arrastrar(b.x, b.y, l.x - b.x, l.y - b.y, 16); await w(1500); }],
   ];
   let todo = true;
   ids = acciones.map(([de]) => de);

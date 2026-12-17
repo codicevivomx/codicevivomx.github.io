@@ -75,7 +75,7 @@
       ],
       "inicial": "en_mesa",
       "nota": "guardada: en su lugar, a un lado de la mesa de trabajo; bien: la llevan de la base con las dos manos (dura lo que tarda el traslado); mal: la tomaron del platillo o del brazo",
-      "lo_cambia": "tocar la base la levanta bien y la lleva (de guardada a en_mesa, o de regreso); tocar el platillo o el brazo mientras está guardada la levanta mal"
+      "lo_cambia": "arrastrar de la base la levanta bien y la lleva (de guardada a en_mesa, o de regreso; un toque no la mueve); tocar el platillo o el brazo mientras está guardada la levanta mal"
     },
     {
       "id": "muestra",
@@ -441,7 +441,7 @@
       "id": "cargar",
       "nodo": "balanza_base",
       "variable": "cargada",
-      "gesto": "arrastrar de la base hasta la mesa y bajarla despacio (de golpe, el fiel brinca) · tocar la base en la mesa la guarda",
+      "gesto": "arrastrar de la base hasta la mesa y bajarla despacio (de golpe, el fiel brinca) · arrastrarla de la base hasta su lugar, al fondo, la guarda (un toque no)",
       "alternativo": "botón «Cargar de la base»"
     }
   ],
@@ -647,7 +647,7 @@
       {
         "id": "guardarla",
         "titulo": "Guardarla",
-        "texto": "Toca la base para cargarla y guardarla en un lugar seco, sin nada encima del platillo.",
+        "texto": "Arrástrala tomada de la base hasta su lugar seco, al fondo de la mesa, sin nada encima del platillo.",
         "apunta": "balanza_base",
         "se_cumple": "carga == 0 y cargada == guardada"
       }
