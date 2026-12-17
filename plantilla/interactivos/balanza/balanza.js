@@ -1097,6 +1097,8 @@ function cuadro(t) {
     if (k >= 1) { viaje = null; quitarInercia(controles); }
     sucio = true;
   } else if (E.modo === "normal" && controles?.update()) sucio = true;
+  // la cámara nunca baja de la mesa (mono, 17 dic: en Conocer, con la mira baja y el ángulo máximo, quedó en y = −0.004)
+  if (camara.position.y < 0.01) { camara.position.y = 0.01; camara.lookAt(controles.target); sucio = true; }
   if (carga3d) {
     const k = Math.min(1, (t - carga3d.t0) / carga3d.dur);
     E.lugar = carga3d.de + (carga3d.a - carga3d.de) * suave(k);

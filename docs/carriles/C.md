@@ -2055,3 +2055,21 @@ Cada tanda con su turno del semáforo; la más larga duró 19 min.
   en cuanto el kit lo corrija, se quita.
 - **C → A · mover `interactivos/manos/` al kit:** `manos.js` es reutilizable (solo pide escena, renderer, cargador y
   url); vive fuera de `kit/` porque el kit es de A. Al moverlo, mechero y separación solo cambian el import.
+
+## Noche del 16 al 17 dic (encargo de noche)
+
+Commits: `8fe8170` (bitácora de bugs y revisión de los choques de A), `1bb9e6c` (balanza: 3 pedidos y encaje tras reto), `de43efd` (cerillo: #2, #3, #4 de A), `1dc64d1` (dinamómetro: aviso del reto), `a36788e` (mechero, separación y termómetro: collarín,
+sonidos, llave del gas, cerillo afuera, pinzas y platillo, cámara con el dedo puesto, llave del termómetro, columna cortada).
+
+| Suite | Resultado | Notas |
+|---|---|---|
+| `captura-mechero.mjs` (completa, 3 tandas) | 346 ok, 0 fallas | con `a36788e` |
+| `captura-separacion.mjs` sin Guíame | 86 ok, 0 fallas | con `a36788e` y el `manos.js` nuevo |
+| `captura-separacion.mjs` `guia` | 23 ok, 1 falla | recuperación 100.1 % a 412 px: la prueba no daba margen a las dos lecturas de ±0.05 g; corregida (≤ 101 %) |
+| `captura-gestos.mjs` | 19 ok, 0 fallas | `pinzas,collarin,llave,cerillo`, con la prueba nueva de la cápsula del platillo |
+| `captura-termometro.mjs` (completa) | 97 ok, 0 fallas | con la prueba nueva de la llave casi cerrada |
+| `captura-dinamometro.mjs` | 7 de 7 (`prueba`) + 96 de 96 (resto) | el tronido del reto 1 era el aviso «¡Reto!» encima de la tuerca del cero: ya no sale si la tarjeta del reto trae el texto |
+| `captura-balanza.mjs` | 126 ok (resto) + 135 ok (`tecnica,errores` repetidos), 0 fallas | las 2 fallas de la primera corrida eran de pruebas mías; corregidas |
+| `captura-mechero.mjs` `prende` | 15 ok, 0 fallas | con los arreglos #2, #3 y #4 de la revisión de A |
+
+Turno: desde las 23:38 uso el `turno.mjs` de A (fila justa) encima del mío, sin commit (A lo fusiona).
