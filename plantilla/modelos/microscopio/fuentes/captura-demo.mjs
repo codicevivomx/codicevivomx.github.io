@@ -566,6 +566,19 @@ if (va("urgente")) {
     res.push({ prueba: `carro al límite (${m})`, carro_mm: [await evalua("+(__demo.E.carroX*1000).toFixed(2)"), await evalua("+(__demo.E.carroY*1000).toFixed(2)")], texto: t, ok: !t.includes("Solo se ve vidrio") });
     if (m === "mejilla") await foto("cel-carro-limite-mejilla.png");
   }
+  // 17 dic (mono, semilla 1 a 360 px): cerrar el ocular con el dedo todavía sobre el campo y seguir arrastrando dejaba
+  // el carro en NaN (el campo mide 0 px: fov / 0) y de ahí la cámara; la vista 3D quedaba vacía
+  {
+    await abrir(360, 640, true, "index.html?captura=ocular&m=cebolla&k=1");
+    const c = await centroDe("#campo");
+    await puntero("abajo", c.x, c.y); await puntero("mover", c.x + 10, c.y + 6); await w(60);
+    await evalua("document.getElementById('o-volver').click()"); await w(400);
+    for (let k = 1; k <= 6; k++) { await puntero("mover", c.x + 10 + 12 * k, c.y + 6 - 9 * k); await w(30); }
+    await puntero("arriba", c.x + 82, c.y - 48); await w(900);
+    const e = JSON.parse(await evalua("JSON.stringify({ cx: __demo.E.carroX, cy: __demo.E.carroY, cam: __demo.camara(), modo: __demo.E.modo })"));
+    res.push({ prueba: "cerrar el ocular a medio arrastre: el carro y la cámara siguen con números (sin NaN)", ...e,
+      ok: Number.isFinite(e.cx) && Number.isFinite(e.cy) && e.cam.every((v) => Number.isFinite(v)) && e.modo === "normal" });
+  }
   // «Centrar muestra» y cambio de laminilla
   const b = await centroDe("#o-centrar"); await toque(b.x, b.y);
   res.push({ prueba: "botón Centrar muestra", ok: Math.abs(await evalua("__demo.E.carroX")) < 0.002 && Math.abs(await evalua("__demo.E.carroY")) < 0.002 });
