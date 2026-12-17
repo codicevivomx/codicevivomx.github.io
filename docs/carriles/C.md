@@ -1956,6 +1956,20 @@ Cada tanda con su turno del semáforo; la más larga duró 19 min.
 
 ## Encargo (16 dic, tarde) · bisect del dinamómetro, pedidos de la balanza y rediseño de manos
 
+### Parte 2 · pedidos de Gato de la balanza (16 dic; los pasó el coordinador y Gato confirmó la lectura)
+
+1. **Perilla del cero con tope:** ±1.5 g (unas 5 vueltas por lado). Al llegar se siente y avisa; no gira en vacío.
+2. **«Ajustar el cero»:** la cámara encuadra la perilla y el fiel juntos.
+3. **Paso de la pesa de 10 g:** aviso «ya casi» cuando el fiel se acerca a la raya.
+
+**Cómo quedó (programado el 16 dic; falta correrlo: espera turno del semáforo):**
+- Tope: la perilla ya paraba en ±1.5 g y el kit vibra al llegar; faltaba decirlo. Al seguir girando en el tope sale «La
+  perilla llegó a su tope…» una vez por gesto (`balanza.js`, junto a `GIRO_CERO.mover`).
+- Encuadre: vista nueva «ajuste» (`CAM.verTodo` con la perilla y el fiel); la usa el paso `ajustar` en `VISTA_PASO`.
+- «Ya casi»: en el paso `p10`, al mover la pesa de 10 g con el desequilibrio entre 0.05 y 0.5 g; se rearma al alejarse
+  más de 1 g (`yaCasi`). El 0.5 g es criterio mío: verificar con Gato.
+- Pruebas nuevas en el grupo `tecnica` de `captura-balanza.mjs` (tope, encuadre, «ya casi»), sin correr todavía.
+
 ### Parte 3 · rediseño de manos: tres variantes para que Gato elija
 
 - **Página de prueba:** `plantilla/interactivos/manos/variantes.html`. La mano de hoy y tres propuestas, lado a lado,
