@@ -23,6 +23,10 @@ declararSonidos("mechero", {
   collarin: { archivo: "mechero/sonidos/collarin", continuo: true, gan: 0.45 },
   "llave-gas": { continuo: true, gan: 0.35, tono: 700 },          // sin archivo propio: collarin.mp3 es del collarín
   gas: { archivo: "mechero/sonidos/gas", continuo: true, gan: 0.6 },
+  // Gato (16 dic): sacar el cerillo sonaba a cerillo prendiéndose y el tope de la llave al interruptor del microscopio.
+  // Cada uno con su objeto (sin archivo todavía: suena el respaldo hasta que la sala de sonidos elija)
+  "caja-cerillos": { respaldo: "trinquete", gan: 0.5 },
+  "llave-tope": { respaldo: "tope", gan: 0.5 },
   flama: { archivo: "flama", continuo: true, gan: 1.44 },
   // 18:25: con aire la flama zumba/ruge (ruido grave sintetizado hasta que la sala de sonidos le dé un archivo)
   rugido: { continuo: true, gan: 0.9, tono: 170 },
@@ -157,7 +161,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     if (Math.abs(v - a) < 1e-3) return;
     Q.llave = v;
     if (sonido) roceMovido("mechero/llave-gas", v - a, 120);
-    if ((v === 0 || v === 90) && a !== v) { sonar.interruptor(); vibrar(10); }
+    if ((v === 0 || v === 90) && a !== v) { sonarObjeto("mechero/llave-tope", 0.5); vibrar(10); }
     cambio();
   }
   // el collarín se gira siempre, también con la flama prendida (es el paso normal); solo el cañón quema (13 dic)
@@ -395,7 +399,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     encenderCerillo, acercarCerillo, ponerCerillo, guardarCerillo, gas: gasA, aire: aireA, mechero, puntoBoca, cabezaMundo,
     // girar con el dedo desde la página (kit/gestos.js): llevan la llave o el collarín a un ángulo y cortan la animación del toque
     ponerLlave: (v) => { animLlave = null; ponerLlave(v); }, ponerAire: (v) => { animAire = null; ponerAire(v); },
-    asentarLlave: () => { if (Q.llave > 0 && Q.llave < LLAVE_0) ponerLlave(0); },   // al soltar la palanca casi cerrada, cae a 0
+    asentarLlave: () => { if (Q.llave > 0 && Q.llave < LLAVE_0) ponerLlave(0); else if (Q.llave > 87 && Q.llave < 90) ponerLlave(90); },   // al soltar la palanca casi cerrada cae a 0; casi abierta, a su tope
     // (física visible, 17 dic) el cerillo: si arde, cuánto se ha quemado (0…1, de su vida) y dónde está la cabeza
     cerilloEstado: () => ({ prendido: Q.cerillo !== "guardado" && flamaCerillo.visible, quemado: Q.cerillo === "guardado" ? 0 : Math.min(1, Math.max(0, 1 - vidaCerillo / VIDA_CERILLO)), cabeza: cabezaMundo() }),
     calor: () => (Q.tipo_de_flama === "azul" ? 1 : Q.tipo_de_flama === "luminosa" ? 0.35 : Q.tipo_de_flama === "sopla" ? 0.5 : Q.tipo_de_flama === "calada" ? 0.1 : 0),

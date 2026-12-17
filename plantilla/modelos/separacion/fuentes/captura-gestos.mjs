@@ -288,10 +288,10 @@ if (va("llave")) {
 if (va("collarin")) {
   await reinicia({ llave: 90, collarin: 0, encendido: true, tela: "tripie", capsula: "tripie" }); await vista("collarin");
   await grabar("gesto-8-collarin", async () => {
-    await D.girarAlrededor("aire", "collarin", 100); const c1 = await E("collarin");
+    await D.girarAlrededor("aire", "collarin", 50); const c1 = await E("collarin");
     await foto("gesto-8-collarin");
-    anota("collarín · girar el dedo alrededor del tubo lo abre (100° de dedo ≈ 50°) y la flama pasa a azul", c1 > 35 && c1 < 65 && (await E("tipo_de_flama")) === "azul", { collarin: c1, flama: await E("tipo_de_flama") });
-    await D.girarAlrededor("aire", "collarin", 170);
+    anota("collarín · girar el dedo alrededor del tubo lo abre (50° de dedo = 50°) y la flama pasa a azul", c1 > 35 && c1 < 65 && (await E("tipo_de_flama")) === "azul", { collarin: c1, flama: await E("tipo_de_flama") });
+    await D.girarAlrededor("aire", "collarin", 90);
     anota("collarín · tope al abrir del todo (90°)", (await E("collarin")) === 90 && (await S("giros()")).aire.tope === "max", { collarin: await E("collarin") });
     await D.girarAlrededor("aire", "collarin", -200);
     anota("collarín · girando al revés cierra hasta su tope (0°)", (await E("collarin")) === 0, { collarin: await E("collarin") });
@@ -321,6 +321,15 @@ if (va("pinzas")) {
   });
   anota("pinzas · abrir los dedos sobre el azulejo la suelta ahí, entera", (await E("capsula")) === "azulejo" && (await E("pinzas")) === "mesa" && (await errores("agarre_flojo")) === 0 && (await errores("con_la_mano")) === 0, { capsula: await E("capsula"), pinzas: await E("pinzas") });
   await foto("gesto-9-pinzas-azulejo");
+  // caza de bugs (16 dic): tomada del platillo con las pinzas deja de pesar; soltada en un lugar no válido regresa al platillo (no al tripié)
+  { await reinicia({ tela: "tripie", capsula: "platillo", en_platillo: "la_capsula", pinzas: "junto" }); await vista("completa");
+    const c = await P("centro_capsula"); let ag = await D.pellizcar(c, { d0: 100, d1: 50 });
+    ag = await D.llevarPellizco(ag, { x: c.x + 30, y: c.y - 90 }, { pasos: 12 });
+    const enMano = { capsula: await E("capsula"), platillo: await E("en_platillo") };
+    await D.abrir(ag, 120); await w(300);
+    const alSoltar = { capsula: await E("capsula"), platillo: await E("en_platillo") };
+    anota("pinzas · tomada del platillo deja de pesar, y soltada en el aire regresa al platillo (no al tripié)", enMano.capsula === "pinzas" && enMano.platillo === "nada" && alSoltar.capsula !== "tripie" && (alSoltar.capsula === "platillo") === (alSoltar.platillo === "la_capsula"), { enMano, alSoltar });
+    await evalua("document.getElementById('aviso-cerrar')?.click()"); }
   // poca presión: agarre flojo, y al llevarla se resbala
   await reinicia({ tela: "tripie", capsula: "tripie", pinzas: "junto" }); await vista("llevar");
   await grabar("gesto-9-pinzas-flojas", async () => {
