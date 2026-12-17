@@ -5,12 +5,11 @@
 //    («vidrio · golpe suave», «metal · girar», «cerillo · raspar»); cada sonido del banco (kit/sonidos/banco.js) lleva
 //    las mismas dos etiquetas. El motor elige el mejor de forma fija: mismo catálogo + mismos vetos → mismo sonido.
 //      · solo entran los sonidos con la MISMA acción (nunca se cruza un golpe con un giro);
-//      · gana el material igual (4) sobre el de la misma familia (2); el sonido grabado para ese mismo objeto
-//        (su «origen» coincide con el del evento) suma 3;
-//      · el empate lo rompe un número fijo sacado del nombre del evento y del archivo (hash por cita, «rendezvous»):
-//        agregar o quitar OTROS sonidos no mueve la elección de un evento salvo que el nuevo le gane;
-//      · dos vueltas para no reciclar (regla de Gato del 12 dic): primero eligen los eventos que tienen sonidos de su
-//        propio objeto; después los demás, evitando los ya tomados mientras quede otro con la misma puntuación;
+//      · gana el material igual (4) sobre el de la misma familia (2);
+//      · el empate lo rompe un número fijo sacado de «material|acción|archivo» (hash por cita, «rendezvous»): agregar
+//        o quitar OTROS sonidos no mueve la elección salvo que el nuevo le gane;
+//      · la elección depende SOLO de las etiquetas (Gato, 17 dic: se retira la regla del 12 dic «cada objeto su sonido,
+//        sin reciclar»): «vidrio · golpe suave» suena igual en todos los instrumentos;
 //      · un archivo vetado no se elige nunca (vetos del repo, kit/sonidos/vetos.js, y los del aparato en ajustes).
 //
 // 2. MEZCLAR (docs/sonido.md §3.4): decide si un sonido suena o no, y lo anota en el registro (anillo de 500).
@@ -66,8 +65,6 @@ export function etiqueta(e) {
   return { material, accion };
 }
 export const claseDe = (accion) => ACCIONES[accion]?.clase || "efecto";
-/** «microscopio/macro.gira» → «microscopio/macro» (el objeto que hace el ruido) */
-export const origenDe = (evento) => evento.split(".")[0];
 
 // FNV-1a de 32 bits: el mismo número en node y en cualquier navegador
 export function hash(s) {
@@ -76,49 +73,46 @@ export function hash(s) {
   return h >>> 0;
 }
 
-/** Puntuación de un sonido para un evento (−1 = no sirve). */
+/** Puntuación de un sonido para unas etiquetas (−1 = no sirve). */
 export function puntos(ev, s) {
   if (s.accion !== ev.accion) return -1;
-  let p = s.material === ev.material ? 4 : MATERIALES[s.material] === MATERIALES[ev.material] ? 2 : 0;
-  if (s.origen && s.origen === ev.origen) p += 3;
-  return p;
+  return s.material === ev.material ? 4 : MATERIALES[s.material] === MATERIALES[ev.material] ? 2 : 0;
 }
 
 /**
- * Elige un sonido para cada evento.
- * @param {Record<string, string | {material: string, accion: string, origen?: string}>} eventos  evento → etiqueta
- * @param {Array<{archivo: string, material: string, accion: string, origen?: string}>} banco
+ * El mejor sonido para unas etiquetas, o null si no hay ninguno con esa acción.
+ * @param {{material: string, accion: string}} t
+ * @param {Array<{archivo: string, material: string, accion: string}>} lista  el banco sin lo vetado
+ */
+export function mejorPara(t, lista) {
+  let gana = null, gp = -1, gh = -1;
+  for (const s of lista) {
+    const p = puntos(t, s);
+    if (p < 0) continue;
+    const h = hash(t.material + "|" + t.accion + "|" + s.archivo);
+    if (p > gp || (p === gp && h > gh)) { gana = s; gp = p; gh = h; }
+  }
+  return gana ? { s: gana, p: gp } : null;
+}
+
+/**
+ * Elige un sonido para cada evento: el de sus etiquetas (eventos con las mismas etiquetas suenan igual).
+ * @param {Record<string, string | {material: string, accion: string}>} eventos  evento → etiqueta
+ * @param {Array<{archivo: string, material: string, accion: string}>} banco
  * @param {Iterable<string>} [vetos]  archivos que no se eligen
  * @returns {Record<string, {archivo: string, material: string, accion: string, clase: string, puntos: number, comparte: boolean} | null>}
  */
 export function elegir(eventos, banco, vetos = []) {
   const vetado = new Set(vetos);
   const lista = banco.filter((s) => !vetado.has(s.archivo));
-  const evs = Object.keys(eventos).sort().map((nombre) => {
-    const d = eventos[nombre], t = etiqueta(d);
-    return { nombre, ...t, origen: (typeof d === "object" && d.origen) || origenDe(nombre) };
-  });
-  const tomados = new Set(), out = {};
-  const mejor = (ev, evitar) => {
-    let gana = null, gp = -1, gh = -1, ganaLibre = null, lp = -1, lh = -1;
-    for (const s of lista) {
-      const p = puntos(ev, s);
-      if (p < 0) continue;
-      const h = hash(ev.nombre + "|" + s.archivo);
-      if (p > gp || (p === gp && h > gh)) { gana = s; gp = p; gh = h; }
-      if (!evitar.has(s.archivo) && (p > lp || (p === lp && h > lh))) { ganaLibre = s; lp = p; lh = h; }
-    }
-    if (ganaLibre && lp === gp) return [ganaLibre, lp];     // uno libre igual de bueno: no se recicla
-    return [gana, gp];
-  };
-  const propios = evs.filter((ev) => lista.some((s) => s.origen === ev.origen && s.accion === ev.accion));
-  const ajenos = evs.filter((ev) => !propios.includes(ev));
-  for (const vuelta of [propios, ajenos]) for (const ev of vuelta) {
-    const [s, p] = mejor(ev, tomados);
-    if (!s) { out[ev.nombre] = null; continue; }
-    out[ev.nombre] = { archivo: s.archivo, material: ev.material, accion: ev.accion, clase: claseDe(ev.accion), puntos: p, comparte: tomados.has(s.archivo) };
-    tomados.add(s.archivo);
+  /** @type {Record<string, any>} */
+  const out = {}, cuenta = {};
+  for (const nombre of Object.keys(eventos).sort()) {
+    const t = etiqueta(eventos[nombre]), m = mejorPara(t, lista);
+    out[nombre] = m ? { archivo: m.s.archivo, material: t.material, accion: t.accion, clase: claseDe(t.accion), puntos: m.p, comparte: false } : null;
+    if (m) cuenta[m.s.archivo] = (cuenta[m.s.archivo] || 0) + 1;
   }
+  for (const e of Object.values(out)) if (e) e.comparte = cuenta[e.archivo] > 1;
   return out;
 }
 

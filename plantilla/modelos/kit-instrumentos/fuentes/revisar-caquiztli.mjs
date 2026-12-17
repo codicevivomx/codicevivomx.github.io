@@ -9,8 +9,8 @@
 //   · un archivo del banco no existe;
 //   · una pieza toca (S.suena / S.mueve) un evento que no declaró;
 //   · las reglas de la mezcla no se cumplen (4 efectos a la vez, repeticiones, cola de avisos, apagado).
-// AVISA de eventos declarados que ninguna pieza toca, de eventos que comparten archivo (misma acción) y de eventos que
-// se quedarían sin sonido si se vetara el suyo.
+// AVISA de eventos declarados que ninguna pieza toca y de eventos que se quedarían sin sonido si se vetara el suyo.
+// Informa (sin fallar) qué eventos suenan igual: mismas etiquetas → mismo sonido, en todas las piezas (Gato, 17 dic).
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -57,7 +57,7 @@ for (const [ev, e] of Object.entries(E)) {
 }
 const porArch = {};
 for (const [ev, e] of Object.entries(E)) if (e) (porArch[e.archivo] ||= []).push(ev);
-for (const [a, l] of Object.entries(porArch)) if (l.length > 1) avisos.push(`comparten ${a} (misma acción): ${l.join(", ")}`);
+const iguales = Object.entries(porArch).filter(([, l]) => l.length > 1);   // permitido (Gato, 17 dic): mismas etiquetas, mismo sonido
 // 5. las piezas solo tocan lo que declararon
 function archivos(dir, out = []) {
   for (const n of readdirSync(dir)) {
@@ -114,6 +114,7 @@ for (const ev of Object.keys(EVENTOS)) if (!tocados.has(ev)) avisos.push(`«${ev
 const usados = Object.values(E).filter(Boolean).length;
 console.log(`Caquiztli: ${Object.keys(EVENTOS).length} eventos, ${usados} con sonido, banco de ${BANCO.length}, ${VETOS.length} vetos.`);
 for (const [ev, e] of Object.entries(E)) console.log(`  ${ev.padEnd(36)} ${(e?.accion || "").padEnd(12)} → ${e ? e.archivo.replace("sala-sonidos/candidatos/", "") + (e.comparte ? "  (compartido)" : "") : "—"}`);
+for (const [a, l] of iguales) console.log(`  suenan igual (mismas etiquetas): ${l.join(", ")} → ${a.replace("sala-sonidos/candidatos/", "")}`);
 for (const a of avisos) console.log("AVISO: " + a);
 if (fallas.length) { console.error(`\nFALLA (${fallas.length}):\n  ` + fallas.join("\n  ")); process.exit(1); }
 console.log(`\nTODO BIEN (${ok} revisiones)`);

@@ -13,7 +13,7 @@ sonido del banco lleva las mismas dos etiquetas; el motor elige el mejor de form
 |---|---|
 | `kit/caquiztli-nucleo.js` | vocabulario (14 materiales en 5 familias, 24 acciones con clase y prioridad), la elección y la mezcla. Sin DOM: lo usan el navegador y la CI |
 | `kit/caquiztli.js` | `crearSonido({ pieza })` → `S.suena(hecho, { fuerza })`, `S.mueve(hecho, delta, rapido)`, `S.registro()`; `vetarEnAparato(lista)`. Debajo sigue `kit/sonido.js` |
-| `kit/sonidos/eventos.js` | **la única declaración**: `"microscopio/pinza.cierra": "metal · golpe"`. Opcional `origen` si el sonido es de otro objeto de la sala |
+| `kit/sonidos/eventos.js` | **la única declaración**: `"microscopio/pinza.cierra": "metal · golpe"` |
 | `kit/sonidos/banco.js` | GENERADO por `hacer-banco-sonidos.mjs` desde la sala (`candidatos.json`) y el catálogo viejo; las etiquetas de cada objeto de la sala están en ese script (`ETIQUETAS`) |
 | `kit/sonidos/vetos.js` | archivos que Gato vetó para todos. Los de un solo aparato: `kit/ajustes.js` (`sonidosVetados`) |
 | `fuentes/revisar-caquiztli.mjs` | la revisión de la CI (`npm run revisar:sonido`, en `revisar.yml`) |
@@ -21,12 +21,12 @@ sonido del banco lleva las mismas dos etiquetas; el motor elige el mejor de form
 **Cómo elige** (`elegir` en el núcleo):
 1. Solo entran sonidos con la **misma acción**: un golpe nunca suena con un archivo de giro (cruce imposible por
    construcción, y la CI lo revisa igual).
-2. Puntos: material igual 4, misma familia 2; el sonido buscado para ese mismo objeto (su `origen`) suma 3.
-3. Empate: un número fijo sacado de `evento|archivo` (FNV-1a, «hash por cita»): mismo catálogo y mismos vetos → mismo
-   sonido, en node y en cualquier navegador; barajar el banco no cambia nada.
-4. Sin reciclar (regla del 12 dic): primero eligen los eventos con sonidos de su propio objeto; los demás evitan lo ya
-   tomado mientras quede otro con la misma puntuación.
-5. Lo vetado no entra; el siguiente mejor con las mismas etiquetas toma su lugar.
+2. Puntos: material igual 4, misma familia 2.
+3. Empate: un número fijo sacado de `material|acción|archivo` (FNV-1a, «hash por cita»): mismos vetos → mismo sonido,
+   en node y en cualquier navegador; barajar el banco no cambia nada.
+4. **Mismas etiquetas, mismo sonido** (Gato, 17 dic: se retira la regla del 12 dic «cada objeto su sonido, sin
+   reciclar»): «vidrio · golpe suave» suena igual en todos los instrumentos. La revisión lo informa, no falla.
+5. Lo vetado no entra; el siguiente mejor con las mismas etiquetas toma su lugar (en todos los eventos que lo usaban).
 
 Fuera del banco quedan los genéricos reciclados (`kit/sonidos/clic`, `vidrio`, `interruptor`, `agua`): un archivo para
 objetos de distinta acción no puede garantizar que no se cruce.
@@ -40,7 +40,7 @@ empezar. Todo queda en el registro (anillo de 500, `window.__caquiztli.registro(
 **La CI falla si:** un evento se queda sin sonido; un archivo suena para eventos de distinta acción (también tras vetar
 cualquiera de los elegidos); la elección cambia al correrla otra vez o al barajar el banco; `banco.js` no está al día con
 la sala; una pieza toca un evento que no declaró; o las reglas de la mezcla fallan. Avisa de eventos declarados que
-nadie toca y de eventos que comparten archivo (misma acción).
+nadie toca; informa cuáles suenan igual.
 
 **Qué falta de §3** (no entra en este encargo): continuos que siguen a Ollin (§3.3, `S.cuadro`), `revisarSonido` por
 paso de Guíame (§3.5), la sala por evento (ahora la sala sirve para escuchar y vetar).

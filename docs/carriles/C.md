@@ -1265,8 +1265,8 @@ Ejemplo que corre: `microscopio-demo/demo.js` y `estereoscopio/estereo.js` (comm
 Caquiztli y ajustes.js»). Manual corto en `docs/sonido.md` §0. Cuando pases cada pieza (una por commit):
 
 1. **Sonido.** Agrega sus eventos a `kit/sonidos/eventos.js` como `"mechero/cerillo.raspa": "cerillo · raspar"`
-   (material y acción del vocabulario de `kit/caquiztli-nucleo.js`; si el sonido es de otro objeto de la sala,
-   `{ material, accion, origen: "mechero/cerillo" }`). En la pieza: `const S = crearSonido({ pieza: "mechero" })`;
+   (material y acción del vocabulario de `kit/caquiztli-nucleo.js`; mismas etiquetas = mismo sonido en todas las
+   piezas, decisión de Gato del 17 dic). En la pieza: `const S = crearSonido({ pieza: "mechero" })`;
    cada `sonarObjeto("p/x")` → `S.suena("x.hecho")`; cada `roceMovido("p/x", d, r)` → `S.mueve("x.hecho", d, r)`;
    cada `sonar.*` genérico → su evento; quita `declararSonidos`. **No escribas archivos:** el motor elige. Corre
    `npm run revisar:sonido` (falla si un evento se queda sin sonido o si un archivo se cruza entre acciones).

@@ -1021,3 +1021,10 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
   `cv-manos-estilo`. Prueba en node en la CI (`npm run revisar:ajustes`). `kit/calidad.js` usa la calidad del aparato
   si el enlace no trae `?calidad=`.
 - Pedidos a C para pasar sus piezas: `docs/carriles/C.md` (17 dic).
+
+### Para C · el núcleo de Caquiztli está listo (17 dic): ya puedes migrar tus eventos
+
+Gato retiró la regla del 12 dic («cada objeto su sonido, sin reciclar»): el motor elige **solo por material · acción**,
+así que «vidrio · golpe suave» suena igual en la probeta, la balanza y el microscopio. Pasos y ejemplo en
+`docs/carriles/C.md` («Pedidos de A a C · 17 dic · sonido») y `docs/sonido.md` §0. Si una acción tuya no está en el
+vocabulario o no tiene sonidos en el banco, avísame: se agrega al núcleo o a la sala, no a la pieza.
