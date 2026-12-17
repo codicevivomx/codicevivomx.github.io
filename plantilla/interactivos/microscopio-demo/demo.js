@@ -618,6 +618,8 @@ const AGARRE = [0.0006, 0.0002, 0, 0];     // m: zona en la que el macro se qued
 
 // el carro no deja salir la muestra: el punto del tejido bajo el centro del campo se queda dentro del trozo
 function limitarCarro() {
+  if (!Number.isFinite(E.carroX)) E.carroX = 0;                       // un número roto no se queda en el carro
+  if (!Number.isFinite(E.carroY)) E.carroY = 0;
   const m = muestra(E.muestra), cg = Math.cos(m.giro), sg = Math.sin(m.giro);
   const wx = -E.carroX * 1e6, wy = -E.carroY * 1e6;                 // punto de la muestra (girada) bajo el centro
   let qx = wx * cg + wy * sg, qy = -wx * sg + wy * cg;               // en el marco de la muestra
@@ -1657,7 +1659,11 @@ function conectarCampoGrande() {
   });
   el.addEventListener("pointermove", (ev) => {
     if (!ant || ev.pointerId !== dedo) return;
-    const um = OBJ[objActual()].fov / el.getBoundingClientRect().width;
+    // 17 dic (mono, semilla 1 a 360 px): el ocular se cerró con el dedo todavía abajo; el campo mide 0 px y fov / 0 = ∞,
+    // 0 × ∞ = NaN en el carro y de ahí a la cámara. Sin campo a la vista, el arrastre ya no es de la laminilla
+    const ancho = el.getBoundingClientRect().width;
+    if (!(ancho > 0)) { ant = null; dedo = null; return; }
+    const um = OBJ[objActual()].fov / ancho;
     E.carroX = limitar(E.carroX - (ev.clientX - ant[0]) * um * 1e-6, -CARRO_X, CARRO_X);
     E.carroY = limitar(E.carroY - (ev.clientY - ant[1]) * um * 1e-6, -CARRO_Y, CARRO_Y);
     limitarCarro();
