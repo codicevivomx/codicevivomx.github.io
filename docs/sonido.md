@@ -1,0 +1,193 @@
+# Caquiztli · el motor de sonido (diseño; no está construido)
+
+Sexto motor del kit, junto a Ollin (física), Maitl (agarre), la cámara, Guíame y Tlamatini. *Caquiztli*: «sonido» en
+náhuatl. Este documento es solo el diseño (encargo del 16 dic por la noche). **Nada de lo que dice «Caquiztli» existe
+todavía**; lo que sí existe hoy se describe en §1 y se dice dónde está.
+
+Fuente del diseño: el texto del encargo (cuatro reglas, §2). No encontré un plan aparte en `Descargas\amoxtli-docs`
+(busqué «Caquiztli», «sexto motor» y «sala de sonidos»): si existe con otro nombre, hay que cotejarlo con esto.
+
+## 1. Qué hay hoy y por qué no alcanza
+
+Hoy el sonido vive en `kit/sonido.js` y cada pieza lo llama a mano:
+
+| Qué existe | Dónde | Cómo se usa |
+|---|---|---|
+| Salida única con limitador, volumen recordado | `kit/sonido.js` | automático |
+| Sonido por objeto | `sonarObjeto("pieza/objeto", fuerza)` + `kit/sonidos/catalogo.json` | la pieza lo llama donde quiere |
+| Roce de mandos continuos | `roce()`, `roceMovido()` | la pieza le pasa la velocidad |
+| Bucles (flama, hervor) | `bucle(nombre, on, vol)` | la pieza decide cuándo prende y apaga |
+| Lo que Gato elige | `interactivos/sala-sonidos/` → `kit/sonidos/elecciones.json` (hoy vacío) | manda sobre el catálogo |
+| Revisión | `revisar-sonidos.mjs` | falla si dos objetos comparten archivo o falta crédito |
+
+Problemas que esto deja:
+
+1. **La pieza decide cuándo suena.** El mismo hecho («la pinza cierra») suena en tres lugares del código del
+   microscopio; si se agrega un cuarto camino, se olvida el sonido o suena dos veces.
+2. **El catálogo es por objeto, no por lo que pasó.** «mechero/cerillo» suena igual al sacarlo, al rasparlo sin prender
+   y al prender (cambiando solo el volumen).
+3. **Los continuos los lleva la pieza.** El hervor de separación suena cuando la página dice, no cuando Ollin dice que
+   hierve: pueden no coincidir (hierve en la gráfica y no se oye, o al revés).
+4. **Nada revisa que los sonidos no se encimen.** El limitador evita que truene, pero dos avisos a la vez se oyen como
+   ruido, y ninguna suite lo ve.
+
+## 2. Las cuatro reglas del encargo
+
+1. Las piezas **declaran eventos con nombre**; no eligen archivo ni deciden volumen.
+2. **Un solo catálogo** evento → sonido, y el sonido lo elige Gato en la sala de sonidos.
+3. Los **sonidos continuos** (flama, hervor) salen del **estado de Ollin**, no de la pieza.
+4. La **suite registra los eventos por paso** y falla si un sonido **se cruza** con otro.
+
+## 3. Diseño
+
+### 3.1 Eventos con nombre
+
+Un evento es algo que pasó y que se oiría en la mesa real. Nombre: `pieza/cosa.hecho`, en minúsculas y sin acentos.
+
+```
+mechero/cerillo.sale        mechero/cerillo.raspa        mechero/cerillo.prende
+microscopio/pinza.cierra    microscopio/revolver.encaja  balanza/pesa.asienta
+kit/aviso.error             kit/paso.hecho               maitl/objeto.cae
+```
+
+La pieza solo hace esto, en el único lugar donde el hecho ocurre (donde cambia el estado, no donde se dibuja):
+
+```js
+const S = crearSonido({ pieza: "mechero", eventos: ["cerillo.sale", "cerillo.raspa", "cerillo.prende", "llave.tope"] });
+S.suena("cerillo.prende");                    // pasó
+S.suena("llave.tope", { fuerza: 0.4 });       // fuerza 0…1: qué tan fuerte fue el golpe (opcional)
+```
+
+- `eventos` es la **declaración**: lo que la pieza puede emitir. Emitir uno no declarado es un error en pruebas y un
+  silencio en producción (nunca truena).
+- La pieza **no** pasa archivo, volumen, tono ni duración: eso es del catálogo.
+- Los motores emiten los suyos sin que la pieza intervenga: Maitl (`maitl/objeto.toma`, `.pone`, `.cae`,
+  `maitl/control.suelta`), Ollin (§3.3), Guíame (`kit/paso.hecho`), los avisos (`kit/aviso.error`).
+- `vibrar()` se queda donde está: la vibración es del gesto (la mano), no del catálogo. Queda abierta la pregunta de si
+  un evento debe poder traer su vibración (§6).
+
+### 3.2 El catálogo: evento → sonido
+
+Un archivo, `kit/sonidos/eventos.json`, que reemplaza a `catalogo.json` y absorbe `elecciones.json`:
+
+```json
+{
+  "mechero/cerillo.prende": { "sonido": "cerillo-prende-2", "gan": 0.8, "clase": "efecto", "elegido": "2026-12-20" },
+  "mechero/cerillo.raspa":  { "sonido": "lija-corta",       "gan": 0.5, "clase": "efecto", "varia": 0.06 },
+  "kit/aviso.error":        { "sonido": "aviso-suave",      "gan": 0.7, "clase": "aviso" },
+  "ollin/hierve":           { "sonido": "hervor",           "clase": "continuo", "de": "burbujeo", "curva": [0, 0.15, 1, 0.9] },
+  "balanza/pesa.asienta":   { "sonido": null, "pendiente": "falta grabarlo" }
+}
+```
+
+- `sonido`: archivo de `kit/sonidos/` (o `<pieza>/sonidos/`), sin extensión. `null` = todavía no hay: no suena y la
+  revisión lo lista como pendiente (no falla, salvo con `--estricto`).
+- `elegido`: la fecha en que **Gato** lo eligió en la sala. Sin `elegido`, el sonido es provisional (lo puso un carril).
+  Regla: **ningún carril cambia un sonido con `elegido`**; se propone en la sala y Gato decide.
+- `clase` decide cómo convive con los demás (§3.4): `efecto`, `aviso`, `continuo`, `voz`.
+- La regla de hoy se conserva: dos eventos distintos no comparten archivo, salvo que el catálogo diga
+  `"igual_que": "otro/evento"` (el mismo hecho en dos piezas: el cerillo del mechero y el de separación).
+- La **sala de sonidos** cambia de «objeto → candidato» a «evento → candidato»: lista los eventos declarados por cada
+  pieza, deja oír cada candidato **en su contexto** (reproduce el paso de la práctica que lo dispara, no el archivo
+  suelto) y descarga `eventos.json` completo. Lo que Gato eligió ahí es lo único que entra con `elegido`.
+
+### 3.3 Los continuos salen del estado de Ollin
+
+Un sonido continuo no se «prende»: **sigue a un número** del estado, cuadro a cuadro.
+
+```json
+"ollin/flama":  { "sonido": "flama-gas", "clase": "continuo", "de": "potencia_W",  "curva": [0, 0, 1200, 1], "tono": [0, 0.9, 1200, 1.1] },
+"ollin/hierve": { "sonido": "hervor",    "clase": "continuo", "de": "burbujeo",    "curva": [0, 0.15, 1, 0.9] },
+"ollin/gas":    { "sonido": "siseo-gas", "clase": "continuo", "de": "gas_suelto",  "curva": [0, 0, 1, 0.6] }
+```
+
+- `de` es un campo de la **vista** que Ollin ya publica para cada objeto (`M.ver(id)`); `curva` convierte su valor
+  en volumen, y `tono` (opcional) en velocidad de reproducción.
+- Caquiztli lee la vista una vez por cuadro, igual que el dibujo. Así lo que se oye y lo que
+  se ve son el mismo número: si la flama se ve azul y fuerte, se oye fuerte; si Ollin dice que dejó de hervir (con su
+  histéresis de 1 s, `docs/motor.md` §4.3), el hervor se va en ese momento, no cuando la página se acuerde.
+- Entrada y salida con rampa (150 ms por omisión) para que no haga clic; volumen 0 sostenido 2 s → el nodo se apaga.
+- Reloj acelerado (×4, ×16): los continuos **no** se aceleran; por arriba de ×4 bajan a la mitad y los efectos de un
+  solo golpe se agrupan (uno por tipo cada 250 ms de reloj real). Si no, evaporar a ×16 es una ráfaga.
+- Pausa, pestaña oculta o pieza en «Conocer»: todos los continuos a 0 con rampa.
+- **Lo que Ollin tiene que dar y hoy no da** (pedido a Ollin, no se hace aquí): `burbujeo` 0…1 (hoy hay la bandera
+  `hierve`; falta la intensidad, que sale de los watts que se van a vapor), `gas_suelto` 0…1 y `potencia_W` en la
+  vista del quemador. Mientras no existan, la curva se alimenta de lo que haya (`hierve` → 0 o 1).
+- Los eventos de Ollin de una sola vez (`se_agrieta`, `proyecta`, `ebullicion_violenta`, `alambre_rojo`) pasan por el
+  mismo camino que los de la pieza: Caquiztli se suscribe a `M.eventos()` y los busca como `ollin/<evento>`.
+
+### 3.4 Qué pasa cuando dos sonidos coinciden
+
+Esto es lo que hoy nadie decide. La regla va por `clase`:
+
+| Clase | Qué es | A la vez | Si llega otro |
+|---|---|---|---|
+| `continuo` | flama, hervor, gas, roce | uno por fuente | se mezclan; bajan 6 dB mientras suena un `aviso` o `voz` |
+| `efecto` | un golpe, un clic, una gota | hasta 4 | el mismo evento no se repite en menos de su `cada` (120 ms por omisión) |
+| `aviso` | error, logro, paso hecho | **uno** | el nuevo espera a que acabe el anterior (cola de 2; el tercero se descarta y se anota) |
+| `voz` | narración (cuando exista) | **una** | la nueva corta a la anterior con rampa de 80 ms |
+
+**Cruce** (lo que la suite castiga): dos sonidos de clase `aviso` o `voz` sonando a la vez, o el mismo `efecto` dos
+veces dentro de su `cada`. Que un efecto suene sobre un continuo **no** es cruce: así suena una mesa.
+
+### 3.5 El registro y la suite
+
+Caquiztli lleva una bitácora en memoria (anillo de 500 entradas), encendida siempre y barata:
+
+```js
+S.registro() → [{ t: 12.34, evento: "mechero/cerillo.prende", clase: "efecto", sonido: "cerillo-prende-2",
+                  dura: 0.42, paso: "cerillo", sono: true, motivo: null }, …]
+// motivo si no sonó: "apagado" | "sin_sonido" | "repetido" | "cola_llena" | "no_declarado"
+```
+
+- `t` es el reloj de la práctica (el de Ollin), no el de la pared: la bitácora es **determinista** y se puede comparar
+  entre corridas aunque el sonido esté apagado (en las suites no hay audio: se registra lo que **habría** sonado, con
+  la duración que el catálogo guarda de cada archivo).
+- `paso` es el paso de Guíame vigente cuando ocurrió.
+
+Qué revisa la suite de cada pieza, con una función común `revisarSonido(registro, guion)`:
+
+1. **Por paso, los eventos esperados.** El guion de la pieza dice qué debe oírse en cada paso
+   (`{ paso: "cerillo", espera: ["mechero/cerillo.sale", "mechero/cerillo.prende"], nunca: ["kit/aviso.error"] }`).
+   Falla si falta uno, y dice cuál y en qué paso.
+2. **Ningún cruce** (§3.4): falla con los dos eventos, sus tiempos y el paso.
+3. **Ningún evento no declarado** y ninguno declarado que jamás se emitió en toda la suite (sonido muerto).
+4. **Continuos coherentes:** en cada muestra del registro, el volumen del continuo es el que la curva da para el valor
+   de Ollin en ese instante (tolerancia 5 %). Atrapa el «hierve pero no se oye».
+5. **Nada suena con el sonido apagado** ni en «Conocer» (el registro lo marca con `motivo: "apagado"`).
+
+`revisar-sonidos.mjs` (sin navegador) se queda con lo estático: archivos que existen, créditos CC0, eventos sin sonido,
+eventos declarados por una pieza que no están en el catálogo, y `elegido` sin tocar por nadie que no sea Gato (compara
+contra `main`).
+
+## 4. Interfaz propuesta (resumen)
+
+```js
+// kit/caquiztli.js  (kit/sonido.js queda debajo: es quien de verdad toca el AudioContext)
+crearSonido({ pieza, eventos, ollin?, guiame? }) → S
+S.suena(evento, { fuerza? })     // pasó algo
+S.cuadro(dt)                     // una vez por cuadro: sigue los continuos de Ollin
+S.registro() · S.vaciarRegistro()
+S.callar(on)                     // pausa, «Conocer», pestaña oculta
+S.quitar()
+```
+
+Reglas de la casa que se heredan: arranca apagado; ninguna información depende solo del sonido; una sola salida con
+limitador; nada truena si falta un archivo, un evento o el AudioContext.
+
+## 5. Cómo se llegaría (cuando se apruebe; nada de esto está hecho)
+
+1. `kit/caquiztli.js` + `eventos.json` generado desde `catalogo.json` (cada `pieza/objeto` → `pieza/objeto.suena`, sin
+   cambiar un solo sonido). Prueba en node del registro y de las reglas de cruce.
+2. Una pieza piloto: **mechero** (tiene efectos, avisos y dos continuos). Su suite estrena `revisarSonido`.
+3. Los campos que faltan en la vista de Ollin (§3.3) y los continuos del mechero y de separación.
+4. La sala de sonidos por evento y en contexto. Gato elige; entra `elegido`.
+5. Las demás piezas, una por commit; al final `sonarObjeto` y `bucle` dejan de exportarse a las piezas.
+
+## 6. Preguntas abiertas para Gato
+
+1. ¿Un evento puede traer su vibración en el catálogo, o la vibración sigue siendo solo del gesto?
+2. Con el reloj acelerado, ¿prefieres continuos más bajos (lo propuesto) o silencio total arriba de ×4?
+3. ¿La cola de avisos (esperar al anterior) te suena bien, o un error debe cortar a un «paso hecho»?
+4. ¿Los sonidos de Maitl (tomar, poner, caer) son uno por material del objeto (vidrio, porcelana, metal) o uno solo?
+   Por material pide que cada objeto declare de qué es; Ollin ya lo sabe para los que tienen física.
