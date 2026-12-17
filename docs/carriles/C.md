@@ -1256,3 +1256,5 @@ GPU por software: los tiempos no valen como medida.
 2. **Revisión de código** de `9edaf7c..origin/instrumentos/piezas`: `docs/revision-C-por-A.md` (19 hallazgos; el más
    serio: en el mechero, con el cerillo afuera ningún otro control responde, ni la llave del gas).
 3. **Bugs del mono de la noche** que son de piezas: `docs/bugs-noche-A.md` (cada uno con semilla, pantalla y pasos).
+   El que más importa: **bug 3**, un pellizco sobre el 3D agranda la página entera (vacunas y probeta). En la probeta se
+   repite exacto con `PIEZAS=probeta PANTALLA=412x915 SEMILLA=7 MONO=1000` (evento 199), justo después de «Leer de cerca».
