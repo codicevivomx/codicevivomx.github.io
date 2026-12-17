@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Recinto sagrado en 3D · prueba de concepto · Códice Vivo</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0F1114">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="prueba-3d.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "../../../assets/js/vendor/three-r187/three.module.min.js",
+      "three/addons/": "../../../assets/js/vendor/three-r187/addons/"
+  } }
+  </script>
+</head>
+<body>
+  <p class="etiqueta">Prueba de concepto · Recreación con IA proyectada sobre la maqueta. No es parte de la muestra.</p>
+  <main>
+    <canvas id="lienzo" aria-label="Recinto sagrado de Tenochtitlan en 3D: se puede girar y recorrer."></canvas>
+    <p class="estado" id="estado" role="status">Cargando el modelo…</p>
+    <div class="tablero">
+      <div class="fila" role="group" aria-label="Cámara">
+        <button type="button" id="b-orbita" aria-pressed="true">Órbita libre</button>
+        <button type="button" id="b-recorrido" aria-pressed="false">Recorrido</button>
+        <button type="button" id="b-falta" aria-pressed="false">Marcar lo sin pintar</button>
+      </div>
+      <div class="fila" id="vistas" role="group" aria-label="Ver desde una vista pintada"></div>
+      <p class="lectura" id="lectura" aria-live="off"></p>
+    </div>
+  </main>
+  <noscript><p class="aviso">Esta prueba necesita JavaScript y WebGL.</p></noscript>
+  <script type="module" src="prueba-3d.js"></script>
+</body>
+</html>

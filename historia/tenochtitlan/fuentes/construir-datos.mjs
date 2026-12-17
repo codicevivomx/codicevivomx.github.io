@@ -683,6 +683,9 @@ const pasosViaje = [
     { id: "templo_mayor", punto: tm(8, 0, 58) }, { id: "tzompantli", punto: [-131.3, 0, ZR + 5.7] }, { id: "juego_pelota", punto: [-206.6, -35.9, ZR + 3] }, { id: "templo_ehecatl", punto: [-202.7, 4.4, ZR + 6] }] },
   { id: "templo", imagen: "lugar-templo", camara: lugDe("templo"), etiquetas: [
     { id: "capilla_tlaloc", punto: tm(14, 12, 59) }, { id: "capilla_huitzilopochtli", punto: tm(14, -12, 59) }, { id: "escalinata", punto: tm(-34, -8, 22) }] },
+  // la entrada poniente a ras de suelo (cámara 3): de aquí sale el vuelo pintado hacia el frente del templo (recorrido c)
+  { id: "entrada", imagen: "entrada", camara: camDe("3-entrada-recinto"), etiquetas: [
+    { id: "templo_ehecatl", punto: [-202.7, 4.4, ZR + 9] }, { id: "templo_mayor", punto: tm(14, 0, 60) }] },
   { id: "frente", imagen: "templo", camara: camDe("4-frente-templo-mayor"), etiquetas: [
     { id: "escalinata", punto: tm(-36, 8, 16) }, { id: "capilla_tlaloc", punto: tm(14, 12, 59) }, { id: "capilla_huitzilopochtli", punto: tm(14, -12, 59) }] },
   { id: "palacio", imagen: "lugar-palacio", camara: lugDe("palacio"), etiquetas: [

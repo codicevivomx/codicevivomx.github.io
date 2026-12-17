@@ -4,6 +4,11 @@
 // Parte 1, el viaje: la imagen se queda fija y las tarjetas se deslizan; al cambiar de tarjeta la cámara vuela a ese
 // lugar (video corto, sin sonido, que se pide en ese momento) y aparecen las etiquetas, cuyo lugar calcula la maqueta
 // (viaje.json). Con «reducir movimiento», ahorro de datos o si el video falla, la vista entra con disolvencia.
+// Entre dos paradas pintadas no hay video de maqueta: la cámara se acerca hacia donde queda la parada siguiente, con
+// relieve (lo cercano se mueve más: img/<vista>-relieve.png), y cruza suave a su vista. Si la parada trae video pintado
+// («vuelo_pintado» en contenido.json) se usa ese. En reposo la vista pintada tiene un paralaje leve.
+// Modo clase (botón «Modo clase» o «?clase»): una parada por pantalla, letra grande, para proyectar; se avanza con las
+// flechas, Re Pág y Av Pág (control de presentaciones) o los botones.
 
 const aviso = () => { const a = document.getElementById("aviso"); if (a) a.hidden = false; };
 addEventListener("error", aviso);
@@ -12,6 +17,7 @@ addEventListener("unhandledrejection", aviso);
 const CEL = matchMedia("(max-width: 700px)");
 const ANCHO = matchMedia("(min-width: 900px)");   // desde aquí el viaje va en dos columnas: tarjetas a la izquierda, imagen fija a la derecha
 const QUIETO = matchMedia("(prefers-reduced-motion: reduce)");
+const CLASE = () => document.documentElement.classList.contains("clase");
 
 function crea(etiqueta, atributos = {}, ...hijos) {
   const e = document.createElement(etiqueta);
@@ -27,13 +33,17 @@ let VISTAS = {};
 const pintada = (nombre) => VISTAS[nombre] === "pintada";
 const deVista = (nombre) => nombre + (pintada(nombre) ? "-pintada" : "");
 const archivo = (nombre) => `img/${deVista(nombre)}-${CEL.matches ? 960 : 1920}.webp`;
+// el texto alterno de una vista pintada no dice «Maqueta»
+const altDe = (alt, nombre) => (pintada(nombre) ? alt.replace(/^Maqueta (del?) /, "Recreación $1 ") : alt);
 
 // <picture>: 960 px en cel, 1920 en PC. «perezosa»: true = se pide al acercarse; false = la primera de la página (con
 // prioridad); "ya" = se pide al armar la página (para imágenes que empiezan ocultas: una perezosa oculta nunca se pide)
-function foto(nombre, alt, perezosa = true) {
+// «deMaqueta»: true = siempre la de maqueta (el corte se abre sobre la maqueta aunque la vista de fuera esté pintada)
+function foto(nombre, alt, perezosa = true, deMaqueta = false) {
+  const n = deMaqueta ? nombre : deVista(nombre);
   return crea("picture", {},
-    crea("source", { media: CEL.media, srcset: `img/${deVista(nombre)}-960.webp` }),
-    crea("img", { src: `img/${deVista(nombre)}-1920.webp`, width: 1920, height: 1080, alt, decoding: "async", loading: perezosa === true ? "lazy" : "eager", fetchpriority: perezosa === false ? "high" : null, draggable: "false" }));
+    crea("source", { media: CEL.media, srcset: `img/${n}-960.webp` }),
+    crea("img", { src: `img/${n}-1920.webp`, width: 1920, height: 1080, alt, decoding: "async", loading: perezosa === true ? "lazy" : "eager", fetchpriority: perezosa === false ? "high" : null, draggable: "false" }));
 }
 
 let F = {};
@@ -59,23 +69,94 @@ function parada(C, e, n, total, cel) {
 // la marca «imagen provisional» va solo donde alguna de las vistas que se ven sigue siendo de maqueta
 const marca = (C, ...nombres) => (nombres.some((v) => !pintada(v)) ? crea("span", { class: "marca", text: C.etiqueta.marca }) : null);
 
+// ---------- Relieve 2.5D: dibuja una vista (o el cruce entre dos) desplazando cada punto según su profundidad ----------
+// «z» = [x, y, cuánto]: la imagen se acerca hacia el punto (x, y), y lo cercano crece más que lo lejano. «d» = [dx, dy]:
+// corrimiento leve (paralaje). Devuelve null si no hay WebGL: entonces la página usa la disolvencia de siempre.
+function relieve(lienzo) {
+  let gl = null;
+  try { gl = lienzo.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" }); } catch {}
+  if (!gl) return null;
+  const arma = (tipo, codigo) => { const o = gl.createShader(tipo); gl.shaderSource(o, codigo); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; };
+  const v = arma(gl.VERTEX_SHADER, "attribute vec2 p; varying vec2 v; void main() { v = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }");
+  const f = arma(gl.FRAGMENT_SHADER, `precision mediump float; varying vec2 v;
+    uniform sampler2D A, RA, B, RB; uniform vec3 za, zb; uniform vec2 da, db; uniform float mezcla;
+    vec4 toma(sampler2D t, sampler2D r, vec3 z, vec2 d) {
+      vec2 u = v;
+      for (int i = 0; i < 3; i++) { float h = texture2D(r, u).r; u = z.xy + (v - z.xy) / (1. + z.z * (.55 + .9 * h)) + d * (h - .3); }
+      return texture2D(t, clamp(u, 0., 1.));
+    }
+    void main() { vec4 a = toma(A, RA, za, da); gl_FragColor = mezcla <= 0. ? a : mix(a, toma(B, RB, zb, db), mezcla); }`);
+  if (!v || !f) return null;
+  const prog = gl.createProgram(); gl.attachShader(prog, v); gl.attachShader(prog, f); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const lugar = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(lugar); gl.vertexAttribPointer(lugar, 2, gl.FLOAT, false, 0, 0);
+  const U = Object.fromEntries(["A", "RA", "B", "RB", "za", "zb", "da", "db", "mezcla"].map((n) => [n, gl.getUniformLocation(prog, n)]));
+  ["A", "RA", "B", "RB"].forEach((n, i) => gl.uniform1i(U[n], i));
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  const vistas = new Map();   // nombre → { color, alto: texturas } o una promesa mientras cargan
+  let vivo = true;
+  lienzo.addEventListener("webglcontextlost", (ev) => { ev.preventDefault(); vivo = false; vistas.clear(); });
+  const textura = (img) => {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    for (const [k, q] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, q);
+    return t;
+  };
+  const baja = (src) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
+  return {
+    vivo: () => vivo,
+    tiene: (nombre) => vivo && vistas.has(nombre) && !(vistas.get(nombre) instanceof Promise),
+    // baja la vista y su relieve y las sube a la tarjeta de video; resuelve false si algo falla o tarda más que «tope»
+    carga(nombre, tope = 5000) {
+      if (!vivo) return Promise.resolve(false);
+      if (!vistas.has(nombre)) {
+        const p = Promise.all([baja(archivo(nombre)), baja(`img/${nombre}-relieve.png`)]).then(([c, r]) => {
+          if (!vivo) return false;
+          vistas.set(nombre, { color: textura(c), alto: textura(r) }); return true;
+        }).catch(() => { vistas.delete(nombre); return false; });
+        vistas.set(nombre, p);
+      }
+      const q = vistas.get(nombre);
+      return q instanceof Promise ? Promise.race([q, new Promise((r) => setTimeout(() => r(false), tope))]) : Promise.resolve(true);
+    },
+    // se quedan solo las vistas de la lista (la que se ve y sus vecinas): un cel no guarda once imágenes en la tarjeta
+    conserva(nombres) { for (const [n, t] of vistas) if (!nombres.includes(n) && !(t instanceof Promise)) { gl.deleteTexture(t.color); gl.deleteTexture(t.alto); vistas.delete(n); } },
+    pinta(a, za, da, b, zb, db, mezcla) {
+      const A = vistas.get(a), B = b ? vistas.get(b) : A;
+      if (!vivo || !A || A instanceof Promise || !B || B instanceof Promise) return false;
+      const W = Math.round(Math.min(lienzo.clientWidth * Math.min(devicePixelRatio || 1, 2), CEL.matches ? 960 : 1920)), H = Math.round(W * 9 / 16);
+      if (lienzo.width !== W || lienzo.height !== H) { lienzo.width = W; lienzo.height = H; }
+      gl.viewport(0, 0, W, H);
+      [A.color, A.alto, B.color, B.alto].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
+      gl.uniform3f(U.za, za[0], 1 - za[1], za[2]); gl.uniform3f(U.zb, zb[0], 1 - zb[1], zb[2]);
+      gl.uniform2f(U.da, da[0], -da[1]); gl.uniform2f(U.db, db[0], -db[1]); gl.uniform1f(U.mezcla, b ? mezcla : 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      return true;
+    },
+  };
+}
+
 // ---------- Parte 1: el viaje. La imagen se queda fija, las tarjetas se deslizan y la cámara viaja ----------
 // Capas del lienzo, de abajo arriba: la vista de la parada (fija), el video del vuelo, la vista que entra con
 // disolvencia y las etiquetas. vuelos/<id>-ida-<ancho>.mp4 va de la parada anterior a la parada <id>; «vuelta» es el
 // mismo al revés. Entre paradas vecinas la cámara vuela (video); si se salta a otra, o con «reducir movimiento»,
-// ahorro de datos, una vista pintada o un video que no llega, la vista entra con disolvencia.
+// ahorro de datos o un video que no llega, la vista entra con disolvencia. Entre paradas pintadas: video pintado si lo
+// hay; si no, acercamiento guiado con relieve (capa «relieve», entre la vista fija y el video).
 // El lugar de cada etiqueta sale de la maqueta (viaje.json): aquí solo se decide hacia dónde abre su caja.
 function paradaViaje(C, e, n, total, V) {
   const { sec, cuerpo } = parada(C, e, n, total, "16 / 9");
   sec.classList.add("viaje"); cuerpo.className = "viaje-cuerpo";
-  const P = e.pasos, lugarDe = Object.fromEntries(V.pasos.map((p) => [p.id, p.etiquetas]));
+  const P = e.pasos, lugarDe = Object.fromEntries(V.pasos.map((p) => [p.id, p.etiquetas])), rumbo = Object.fromEntries(V.pasos.map((p) => [p.id, p]));
   const capa = (clase, alt) => crea("img", { class: clase, alt, width: 1920, height: 1080, decoding: "async", draggable: "false" });
   const base = capa("vista", ""), entra = capa("capa-vuelo", "");
   base.setAttribute("fetchpriority", "high");
   const video = crea("video", { class: "capa-vuelo", playsinline: true, preload: "none", "aria-hidden": "true", tabindex: "-1", disablepictureinpicture: true });
   video.muted = true; video.defaultMuted = true;
   const carteles = crea("div", { class: "carteles", "aria-hidden": "true" });
-  const lienzo = crea("div", { class: "lienzo" }, base, video, entra, carteles);
+  const tela = crea("canvas", { class: "relieve", "aria-hidden": "true" });
+  const lienzo = crea("div", { class: "lienzo" }, base, tela, video, entra, carteles);
   const sello = crea("span", { class: "marca", text: C.etiqueta.marca });
   const estado = crea("p", { class: "estado-vuelo", hidden: true, text: e.cargando });
   const escenario = crea("div", { class: "escenario", role: "img" }, lienzo, sello, estado);
@@ -85,19 +166,82 @@ function paradaViaje(C, e, n, total, V) {
   const tarjetas = P.map((p, i) => crea("li", { class: "paso-v", "data-paso": p.id },
     crea("article", { class: "tarjeta" },
       crea("p", { class: "paso", text: `${C.rotulos.parada} ${i + 1} de ${P.length}` }), crea("h3", { text: p.titulo }),
-      crea("p", { class: "dato", text: p.texto }), citas(p.fuentes),
+      crea("p", { class: "dato", text: (pintada(p.imagen) && p.texto_pintada) || p.texto }), citas(p.fuentes),
       p.enlace ? crea("a", { class: "enlace", href: "#" + p.enlace.a, text: p.enlace.texto }) : null)));
   cuerpo.append(fijo, crea("ol", { class: "viaje-pasos" }, ...tarjetas));
 
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   const lista_ = (img, ms) => Promise.race([img.decode().catch(() => {}), espera(ms)]);   // imagen decodificada, o el tope
   const sinVideo = () => QUIETO.matches || navigator.connection?.saveData === true || !video.canPlayType || !video.canPlayType('video/mp4; codecs="avc1.42E01E"');
-  const delVuelo = (i, j) => `vuelos/${P[Math.max(i, j)].id}-${j > i ? "ida" : "vuelta"}-${CEL.matches ? 960 : 1280}.mp4`;
+  // hay video entre dos paradas vecinas si las dos son de maqueta, o si las dos están pintadas y la de llegada trae video pintado
+  const dePintadas = (i, j) => pintada(P[i].imagen) && pintada(P[j].imagen);
+  const hayVuelo = (i, j) => Math.abs(i - j) === 1 && (dePintadas(i, j) ? !!P[Math.max(i, j)].vuelo_pintado : !pintada(P[i].imagen) && !pintada(P[j].imagen));
+  const delVuelo = (i, j) => `vuelos/${P[Math.max(i, j)].id}-${j > i ? "ida" : "vuelta"}${dePintadas(i, j) ? "-pintada" : ""}-${CEL.matches ? 960 : 1280}.mp4`;
+
+  // ---- relieve: paralaje leve en reposo y acercamiento guiado entre paradas pintadas ----
+  let rel; const R = () => (rel === undefined ? (rel = relieve(tela)) : rel);   // se arma hasta que hace falta
+  const conRelieve = (i) => pintada(P[i].imagen) && !QUIETO.matches && navigator.connection?.saveData !== true;
+  let aLaVista = false, apunta = [0, 0], enReposo = -1, cuadroR = 0, ultimo = 0;
+  new IntersectionObserver((x) => { aLaVista = x.some((q) => q.isIntersecting); if (aLaVista && enReposo >= 0) descansar(enReposo); }).observe(escenario);
+  escenario.addEventListener("pointermove", (ev) => { if (ev.pointerType !== "mouse") return; const r = escenario.getBoundingClientRect(); apunta = [(ev.clientX - r.left) / r.width - 0.5, (ev.clientY - r.top) / r.height - 0.5]; });
+  escenario.addEventListener("pointerleave", () => { apunta = [0, 0]; });
+  let mira = [0, 0];
+  function mecer() {
+    if (cuadroR) return;
+    cuadroR = requestAnimationFrame((t) => {
+      cuadroR = 0;
+      const i = enReposo;
+      if (i < 0 || !aLaVista || document.hidden || !conRelieve(i) || escenario.dataset.estado !== "quieto" || !R()?.tiene(P[i].imagen)) { if (i >= 0 && !conRelieve(i)) apagar(); return; }
+      if (t - ultimo > 30) {   // unos 30 cuadros por segundo bastan para un vaivén lento
+        ultimo = t;
+        mira = [mira[0] + (apunta[0] - mira[0]) * 0.06, mira[1] + (apunta[1] - mira[1]) * 0.06];
+        const d = [Math.sin(t / 4300) * 0.0035 - mira[0] * 0.012, Math.cos(t / 5700) * 0.002 - mira[1] * 0.008];
+        if (R().pinta(P[i].imagen, [0.5, 0.5, 0], d)) { tela.classList.add("ver"); escenario.dataset.relieve = P[i].id; }
+      }
+      mecer();
+    });
+  }
+  function apagar() { tela.classList.remove("ver"); delete escenario.dataset.relieve; }
+  // deja la parada i en reposo con relieve (cuando sus texturas estén); mientras tanto se ve la imagen fija
+  async function descansar(i) {
+    enReposo = i;
+    if (!conRelieve(i)) return apagar();
+    if (!aLaVista && !tela.classList.contains("ver")) return;   // nada se baja ni se arma hasta que la imagen del viaje está a la vista
+    if (!R()) return apagar();
+    if (!R().tiene(P[i].imagen)) apagar();
+    R().conserva([i - 1, i, i + 1].filter((k) => P[k]).map((k) => P[k].imagen));
+    if (await R().carga(P[i].imagen, 8000) && enReposo === i) mecer();
+  }
+  addEventListener("visibilitychange", mecer);
+  QUIETO.addEventListener?.("change", () => { if (QUIETO.matches) apagar(); else mecer(); });
+  // acercamiento guiado de la parada «de» a la parada «i» (vecinas, las dos pintadas): hacia adelante la vista se acerca
+  // al punto donde queda la parada siguiente y cruza a su vista; hacia atrás, lo mismo al revés
+  const suave = (u) => u * u * (3 - 2 * u), tramo = (a, b, u) => suave(Math.min(1, Math.max(0, (u - a) / (b - a))));
+  async function acercar(de, i, t) {
+    const r = R(); if (!r) return false;
+    const [a, b] = await Promise.all([r.carga(P[de].imagen, 4000), r.carga(P[i].imagen, 4000)]);
+    if (!a || !b || t !== turno) return false;
+    const adelante = i > de, lejos = P[adelante ? de : i], pt = rumbo[lejos.id]?.sig || { x: 0.5, y: 0.5 };   // la vista que se acerca es siempre la de la parada anterior
+    const dura = 1700, t0 = performance.now(), jala = [(pt.x - 0.5) * 0.05, (pt.y - 0.5) * 0.05];
+    enReposo = -1; tela.classList.add("ver"); escenario.dataset.relieve = "vuelo";
+    return new Promise((listo) => {
+      const paso = (ahora) => {
+        if (t !== turno) return listo(false);
+        const u = Math.min(1, (ahora - t0) / dura), e_ = suave(u);
+        const ok = adelante
+          ? r.pinta(P[de].imagen, [pt.x, pt.y, e_ * 0.9], [0, 0], P[i].imagen, [0.5, 0.5, 0], [jala[0] * (1 - e_), jala[1] * (1 - e_)], tramo(0.4, 1, u))
+          : r.pinta(P[de].imagen, [0.5, 0.5, 0], [jala[0] * e_, jala[1] * e_], P[i].imagen, [pt.x, pt.y, (1 - e_) * 0.9], [0, 0], tramo(0, 0.6, u));
+        if (!ok) return listo(false);
+        if (u < 1) requestAnimationFrame(paso); else listo(true);
+      };
+      requestAnimationFrame(paso);
+    });
+  }
   let mostrado = -1, meta = 0, turno = 0, reloj = 0, soltar = null;
 
   // ---- etiquetas con flecha: el punto viene de la maqueta; la caja abre hacia donde cabe sin tapar otra ----
   function acomodar() {
-    const R = escenario.getBoundingClientRect(), L = lienzo.getBoundingClientRect(), largo = CEL.matches ? 22 : 38;
+    const R = escenario.getBoundingClientRect(), L = lienzo.getBoundingClientRect(), largo = CLASE() ? Math.max(CEL.matches ? 22 : 38, R.width * 0.034) : CEL.matches ? 22 : 38;
     const cs = [...carteles.children], fijos = [];
     if (!sello.hidden) { const m = sello.getBoundingClientRect(); fijos.push([m.left - R.left, m.top - R.top, m.right - R.left, m.bottom - R.top]); }
     const pts = cs.map((c) => [L.left - R.left + c.dataset.x * L.width, L.top - R.top + c.dataset.y * L.height]);
@@ -159,10 +303,11 @@ function paradaViaje(C, e, n, total, V) {
   }
   function llegar(i, como) {
     mostrado = i; const p = P[i];
-    escenario.setAttribute("aria-label", p.alt);
+    escenario.setAttribute("aria-label", altDe(p.alt, p.imagen));
     sello.hidden = pintada(p.imagen);
     rotular(i);
     escenario.dataset.estado = "quieto"; escenario.dataset.transicion = como; sec.dataset.paso = p.id;
+    descansar(i);
     setTimeout(preparar, 700);
   }
   // Lo que sigue empieza a bajar: la vista de las paradas vecinas y, si la red lo permite, el video del vuelo siguiente.
@@ -173,7 +318,8 @@ function paradaViaje(C, e, n, total, V) {
     if (i < 0 || preparadas.has(i) || escenario.dataset.estado !== "quieto" || r.top < 0 || r.bottom > innerHeight) return;
     preparadas.add(i);
     for (const k of [i + 1, i - 1]) if (P[k]) new Image().src = archivo(P[k].imagen);
-    if (P[i + 1] && !sinVideo() && !pintada(P[i + 1].imagen) && !pintada(P[i].imagen) && !/2g/.test(navigator.connection?.effectiveType || "")) fetch(delVuelo(i, i + 1)).catch(() => {});
+    if (P[i + 1] && !sinVideo() && hayVuelo(i, i + 1) && !/2g/.test(navigator.connection?.effectiveType || "")) fetch(delVuelo(i, i + 1)).catch(() => {});
+    else if (P[i + 1] && conRelieve(i) && conRelieve(i + 1) && !/2g/.test(navigator.connection?.effectiveType || "")) R()?.carga(P[i + 1].imagen);
   }
   // reproduce un video de principio a fin; resuelve true si llegó al final y false si no se pudo (red, formato, tiempo)
   function reproducir(src, alEmpezar) {
@@ -188,7 +334,7 @@ function paradaViaje(C, e, n, total, V) {
       }
       soltar = () => acabar(false);
       const oyentes = [["ended", () => acabar(true)], ["error", () => acabar(false)],
-        ["playing", () => { clearTimeout(tope); tope = setTimeout(() => acabar(false), 9000); estado.hidden = true; video.classList.add("ver"); alEmpezar?.(); }]];
+        ["playing", () => { clearTimeout(tope); tope = setTimeout(() => acabar(false), 12000); estado.hidden = true; video.classList.add("ver"); alEmpezar?.(); }]];
       for (const [t, f] of oyentes) video.addEventListener(t, f);
       video.src = src; video.load();
       const p = video.play();
@@ -205,28 +351,41 @@ function paradaViaje(C, e, n, total, V) {
     base.src = entra.src;
     await lista_(base, 1500);
     if (t !== turno) return false;
-    video.classList.remove("ver"); entra.classList.add("ya"); entra.classList.remove("ver"); void entra.offsetWidth; entra.classList.remove("ya");
+    apagar(); video.classList.remove("ver"); entra.classList.add("ya"); entra.classList.remove("ver"); void entra.offsetWidth; entra.classList.remove("ya");
     return true;
   }
   async function viajar(i) {
-    const enReposo = escenario.dataset.estado === "quieto";
-    if (i === mostrado && enReposo) return;
+    const quieta = escenario.dataset.estado === "quieto";
+    if (i === mostrado && quieta) return;
     const t = ++turno, de = mostrado;
     soltar?.(); escenario.dataset.estado = "vuelo";
     const destino = archivo(P[i].imagen);
-    if (enReposo && Math.abs(i - de) === 1 && !sinVideo() && !pintada(P[i].imagen) && !pintada(P[de].imagen)) {
+    const vecinas = quieta && de >= 0 && Math.abs(i - de) === 1;
+    if (vecinas && !sinVideo() && hayVuelo(de, i)) {
       const lento = setTimeout(() => { if (t === turno) estado.hidden = false; }, 700);
       // el video empieza en la vista que se ve y acaba en la de llegada: debajo de él se cambia la vista fija
       const ok = await reproducir(delVuelo(de, i), () => setTimeout(() => { if (t === turno) base.src = destino; }, 160));
       clearTimeout(lento); estado.hidden = true;
       if (t !== turno) return;
       if (ok) {
+        sec.dataset.vuelos = String(+(sec.dataset.vuelos || 0) + 1);
+        // el último cuadro de un video pintado no es idéntico a la vista pintada: se cruza con disolvencia
+        if (dePintadas(de, i)) { if (await fundir(i, t)) llegar(i, "video"); return; }
         if (!base.src.endsWith(destino)) base.src = destino;
         await lista_(base, 1500);
         if (t !== turno) return;
-        video.classList.remove("ver"); sec.dataset.vuelos = String(+(sec.dataset.vuelos || 0) + 1);
+        apagar(); video.classList.remove("ver");
         return llegar(i, "video");
       }
+    } else if (vecinas && conRelieve(i) && conRelieve(de)) {
+      if (await acercar(de, i, t)) {
+        base.src = destino;
+        await lista_(base, 1500);
+        if (t !== turno) return;
+        sec.dataset.acercamientos = String(+(sec.dataset.acercamientos || 0) + 1);
+        return llegar(i, "acercamiento");   // la capa de relieve sigue encima, ya con la vista de llegada: sin salto
+      }
+      if (t !== turno) return;
     }
     if (await fundir(i, t)) llegar(i, "fundido");
   }
@@ -235,6 +394,7 @@ function paradaViaje(C, e, n, total, V) {
     if (cuadro) return;
     cuadro = requestAnimationFrame(() => {
       cuadro = 0;
+      if (CLASE()) return;   // en modo clase no manda el deslizamiento: mandan las flechas
       const y = linea(); let i = 0;
       tarjetas.forEach((li, k) => { if (li.getBoundingClientRect().top <= y) i = k; });
       if (i === meta) return preparar();
@@ -255,6 +415,12 @@ function paradaViaje(C, e, n, total, V) {
   marcar(0); escenario.dataset.estado = "vuelo";
   const lista = () => { if (mostrado < 0) llegar(0, "inicio"); };
   base.decode().then(lista, lista);
+  // modo clase: cada parada es una pantalla
+  sec.pasos = P.length; sec.actual = () => meta;
+  sec.poner = (k) => { meta = k; marcar(k); clearTimeout(reloj); viajar(k); };
+  sec.titulo = (k) => `${C.rotulos.parada} ${k + 1} de ${P.length}`;
+  // al salir del modo clase, la tarjeta de la parada en que se quedó vuelve a la línea
+  sec.alSalir = () => { scrollTo({ top: scrollY + tarjetas[meta].getBoundingClientRect().top - linea() + 28, behavior: "auto" }); };
   return sec;
 }
 
@@ -311,6 +477,8 @@ function paradaCrecio(C, e, n, total) {
   }, { rootMargin: "900px 0px" }).observe(escenario);
   cuerpo.append(escenario, crea("p", { class: "pie-imagen", text: e.pie }), linea, crea("div", { class: "mando centro" }, menos, boton, mas), tarjeta);
   poner(0);
+  sec.pasos = etapas.length; sec.actual = () => s; sec.poner = (k) => { parar(); poner(k); };
+  sec.titulo = (k) => `Etapa ${etapas[k].id}`;
   return sec;
 }
 
@@ -331,8 +499,10 @@ function paradaCorte(C, e, n, total) {
   const A = 960, B = 540;
   const velo = crea("canvas", { width: A, height: B, "aria-hidden": "true" });
   const capa = crea("div", { class: "capa-corte" }, foto(e.imagen_corte, "", "ya"), velo);
-  const lienzo = crea("div", { class: "lienzo" }, foto(e.imagen, e.alt, true), capa);
-  const escenario = crea("div", { class: "escenario" }, lienzo, marca(C, e.imagen, e.imagen_corte));
+  // el corte es de maqueta: mientras lo sea, la vista de fuera también, para que al abrirlo no cambie el dibujo
+  const deMaqueta = !pintada(e.imagen_corte);
+  const lienzo = crea("div", { class: "lienzo" }, foto(e.imagen, e.alt, true, deMaqueta), capa);
+  const escenario = crea("div", { class: "escenario" }, lienzo, deMaqueta ? crea("span", { class: "marca", text: C.etiqueta.marca }) : marca(C, e.imagen, e.imagen_corte));
   const tarjeta = crea("div", { class: "tarjeta lado", "aria-live": "polite" });
   const posiciones = [e.cerrado, ...e.etapas];
   const control = crea("input", { type: "range", min: 0, max: e.etapas.length, step: 1, value: 0, "aria-label": e.control });
@@ -386,6 +556,8 @@ function paradaCorte(C, e, n, total) {
   alTocar(mas, () => poner(Math.min(e.etapas.length, +control.value + 1)));
   cuerpo.append(escenario, crea("p", { class: "pie-imagen", text: e.pie }), crea("div", { class: "mando" }, menos, control, mas), tarjeta);
   poner(0);
+  sec.pasos = posiciones.length; sec.actual = () => +control.value; sec.poner = (k) => poner(k);
+  sec.titulo = (k) => (k ? `Etapa ${e.etapas[k - 1].id}` : e.cerrado.nombre);
   return sec;
 }
 
@@ -394,7 +566,7 @@ function paradaHoy(C, e, n, total) {
   const { sec, cuerpo } = parada(C, e, n, total, "4 / 3");
   const escenario = crea("div", { class: "escenario compara" },
     crea("div", { class: "lienzo" }, foto(e.ahora, e.alt_ahora, true)),
-    crea("div", { class: "capa-antes" }, crea("div", { class: "lienzo" }, foto(e.antes, e.alt_antes, true)), marca(C, e.antes)),
+    crea("div", { class: "capa-antes" }, crea("div", { class: "lienzo" }, foto(e.antes, altDe(e.alt_antes, e.antes), true)), marca(C, e.antes)),
     crea("span", { class: "raya", "aria-hidden": "true" }),
     crea("span", { class: "rotulo a", text: e.rotulo_antes }), crea("span", { class: "rotulo b", text: e.rotulo_ahora }));
   const control = crea("input", { type: "range", min: 0, max: 100, step: 1, value: 50, "aria-label": e.control });
@@ -412,9 +584,88 @@ function paradaHoy(C, e, n, total) {
   escenario.addEventListener("pointermove", (ev) => { if (agarrado) mover(ev); });
   for (const fin of ["pointerup", "pointercancel"]) escenario.addEventListener(fin, () => { agarrado = false; });
   const hechos = crea("ul", { class: "hechos lado" }, ...e.datos.map((d) => crea("li", {}, crea("p", { text: d.texto }), citas(d.fuentes))));
-  cuerpo.append(escenario, crea("div", { class: "mando" }, control), crea("p", { class: "pie-imagen", text: e.pie }), hechos);
+  cuerpo.append(escenario, crea("div", { class: "mando" }, control), crea("p", { class: "pie-imagen", text: (pintada(e.antes) && e.pie_pintada) || e.pie }), hechos);
   poner(50);
+  // modo clase: mitad y mitad, todo 1519, todo hoy
+  const vistasClase = [[50, C.clase.mitad], [100, C.clase.antes], [0, C.clase.ahora]];
+  let enClase = 0;
+  sec.pasos = vistasClase.length; sec.actual = () => enClase; sec.poner = (k) => { enClase = k; poner(vistasClase[k][0]); };
+  sec.titulo = (k) => vistasClase[k][1];
   return sec;
+}
+
+// ---------- Modo clase: para proyectar. Una parada por pantalla; avanzan las flechas, Re Pág y Av Pág, la barra y los botones ----------
+// Cada parte dice cuántas pantallas tiene («pasos»), en cuál va («actual») y cómo ponerla («poner»). Un control de
+// presentaciones manda Av Pág y Re Pág (algunos, flechas); «b» o «.» oscurecen la pantalla, como en un pase de diapositivas.
+function modoClase(C, partes, alCambiar) {
+  const T = C.clase, raiz = document.documentElement;
+  const boton = (clase, rotulo, signo) => crea("button", { class: clase, type: "button", "aria-label": rotulo }, signo ? crea("b", { "aria-hidden": "true", text: signo }) : null, crea("span", { text: rotulo }));
+  const entrar = crea("button", { class: "boton-clase", type: "button", text: T.boton });
+  document.querySelector(".portada").append(crea("div", { class: "clase-entrada" }, entrar, crea("p", { text: T.ayuda })));
+  const atras = boton("ant", T.anterior, "‹"), sigue = boton("sig", T.siguiente, "›"), completa = boton("completa", T.completa, "⛶"), salir = boton("salir", T.salir, "✕");
+  const cuenta = crea("p", { class: "cuenta-clase", "aria-live": "polite" });
+  const barra = crea("div", { class: "clase-barra", role: "toolbar", "aria-label": T.boton }, atras, cuenta, sigue, completa, salir);
+  const negro = crea("div", { class: "clase-negro", hidden: true });
+  document.body.append(barra, negro);
+  if (!document.fullscreenEnabled) completa.hidden = true;
+  let s = 0;
+  const total = partes.reduce((a, p) => a + p.pasos, 0), antes = (j) => partes.slice(0, j).reduce((a, p) => a + p.pasos, 0);
+  function mostrar(j, k) {
+    s = j;
+    partes.forEach((p, i) => p.classList.toggle("en-clase", i === j));
+    alCambiar(); dispatchEvent(new Event("resize"));   // cambió el acomodo: las etiquetas se vuelven a acomodar
+    partes[j].poner(k);
+    cuenta.textContent = `${C.rotulos.parte} ${j + 1} de ${partes.length} · ${partes[j].titulo(k)}`;
+    atras.disabled = j === 0 && k === 0; sigue.disabled = j === partes.length - 1 && k === partes[j].pasos - 1;
+    raiz.dataset.clase = `${antes(j) + k + 1}/${total}`;
+    partes[j].scrollTop = 0;
+  }
+  function mover(d) {
+    let j = s, k = partes[s].actual() + d;
+    if (k < 0) { if (!j) return; j--; k = partes[j].pasos - 1; }
+    else if (k >= partes[j].pasos) { if (j === partes.length - 1) return; j++; k = 0; }
+    mostrar(j, k);
+  }
+  function abrir() {
+    // empieza en la parte que se está viendo
+    let j = 0; partes.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * 0.5) j = i; });
+    raiz.classList.add("clase");
+    mostrar(j, partes[j].actual());
+    sigue.focus({ preventScroll: true });
+  }
+  function cerrar() {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    raiz.classList.remove("clase"); delete raiz.dataset.clase; negro.hidden = true;
+    partes.forEach((p) => p.classList.remove("en-clase"));
+    alCambiar(); dispatchEvent(new Event("resize"));
+    partes[s].scrollIntoView(); partes[s].alSalir?.();
+    entrar.focus({ preventScroll: true });
+  }
+  const pantalla = () => { if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); else raiz.requestFullscreen?.().catch(() => {}); };
+  addEventListener("fullscreenchange", () => { const si = !!document.fullscreenElement, r = si ? T.salir_completa : T.completa; completa.setAttribute("aria-label", r); completa.lastChild.textContent = r; alCambiar(); dispatchEvent(new Event("resize")); });
+  entrar.addEventListener("click", () => { abrir(); raiz.requestFullscreen?.().catch(() => {}); });
+  atras.addEventListener("click", () => mover(-1)); sigue.addEventListener("click", () => mover(1));
+  completa.addEventListener("click", pantalla); salir.addEventListener("click", cerrar);
+  negro.addEventListener("click", () => { negro.hidden = true; });
+  addEventListener("keydown", (ev) => {
+    if (!CLASE() || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    if (!negro.hidden) { negro.hidden = true; ev.preventDefault(); return; }
+    const t = ev.target, enBoton = t.closest?.("button, a, input, select, textarea"), enControl = t.matches?.('input[type="range"]');
+    const hace = (f) => { ev.preventDefault(); f(); };
+    switch (ev.key) {
+      case "ArrowRight": case "ArrowDown": if (enControl) return; return hace(() => mover(1));
+      case "PageDown": return hace(() => mover(1));
+      case " ": case "Enter": if (enBoton) return; return hace(() => mover(1));
+      case "ArrowLeft": case "ArrowUp": if (enControl) return; return hace(() => mover(-1));
+      case "PageUp": case "Backspace": return hace(() => mover(-1));
+      case "Home": if (enControl) return; return hace(() => mostrar(0, 0));
+      case "End": if (enControl) return; return hace(() => mostrar(partes.length - 1, partes[partes.length - 1].pasos - 1));
+      case "f": case "F": return hace(pantalla);
+      case "b": case "B": case ".": return hace(() => { negro.hidden = false; });
+      case "Escape": if (!document.fullscreenElement) return hace(cerrar);
+    }
+  });
+  if (new URLSearchParams(location.search).has("clase")) abrir();
 }
 
 // ---------- Arranque ----------
@@ -422,11 +673,11 @@ async function inicio() {
   const lee = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error(f + " " + r.status); return r.json(); };
   const [C, bib, V] = await Promise.all([lee("contenido.json"), lee("fuentes.json"), lee("viaje.json")]);
   F = bib.fuentes; VISTAS = C.vistas;
-  const provisional = Object.entries(C.vistas).some(([k, v]) => k !== "nota" && v !== "pintada");
+  const lasVistas = Object.entries(C.vistas).filter(([k]) => k !== "nota"), pintadas = lasVistas.filter(([, v]) => v === "pintada").length;
   // alto de la barra fija de arriba: la imagen del viaje se queda pegada justo debajo
   const barra = document.getElementById("etiqueta"), mideBarra = () => document.documentElement.style.setProperty("--barra", barra.offsetHeight + "px");
   const pon = (id, texto) => { document.getElementById(id).textContent = texto; };
-  pon("etiqueta-texto", provisional ? C.etiqueta.texto : C.etiqueta.texto_final);
+  pon("etiqueta-texto", pintadas === 0 ? C.etiqueta.texto : pintadas === lasVistas.length ? C.etiqueta.texto_final : C.etiqueta.texto_mixto);
   barra.hidden = false; mideBarra(); addEventListener("resize", mideBarra);
   pon("pregunta", C.pregunta); pon("entrada", C.entrada);
 
@@ -456,6 +707,7 @@ async function inicio() {
     crea("p", { text: C.sep.apoyo }),
     crea("p", {}, `${C.sep.documento}, pp. ${C.sep.paginas}. `, crea("a", { href: C.sep.url, target: "_blank", rel: "noopener", text: "Abrir el programa" })));
 
+  modoClase(C, [...paradas.children], mideBarra);
   document.getElementById("pagina").removeAttribute("aria-busy");
   document.documentElement.dataset.listo = "1";
   if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();

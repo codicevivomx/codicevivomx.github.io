@@ -2,19 +2,26 @@
   "nota": "Todo lo que la página dice. Cada dato lleva su fuente (clave de historia/tenochtitlan/datos.json → fuentes, y página). Solo entra lo que está en docs/historia/tenochtitlan-fuentes.md; lo que no tiene fuente no se dice. Las etiquetas de la imagen no llevan coordenadas aquí: salen de la maqueta (viaje.json).",
   "titulo": "Tenochtitlan, 1519",
   "pregunta": "¿Cómo era la ciudad que encontraron los españoles en 1519, y cómo lo sabemos?",
-  "entrada": "Viaja por la ciudad en diez paradas. Después mira cómo creció el Templo Mayor, ábrelo y compara el lugar con el Zócalo de hoy. Cada dato dice de dónde sale.",
+  "entrada": "Viaja por la ciudad en once paradas. Después mira cómo creció el Templo Mayor, ábrelo y compara el lugar con el Zócalo de hoy. Cada dato dice de dónde sale.",
   "rotulos": { "parte": "Parte", "parada": "Parada" },
+  "clase": {
+    "nota": "Modo clase: para proyectar. Una parada por pantalla, letra grande; se avanza con las flechas, Re Pág y Av Pág (control de presentaciones), la barra espaciadora o los botones. También se abre con «?clase» al final de la dirección.",
+    "boton": "Modo clase", "ayuda": "Para proyectar: una parada por pantalla. Avanza con las flechas o con tu control de presentaciones.",
+    "anterior": "Anterior", "siguiente": "Siguiente", "completa": "Pantalla completa", "salir_completa": "Salir de pantalla completa", "salir": "Salir del modo clase",
+    "antes": "Todo 1519", "mitad": "Mitad y mitad", "ahora": "Todo hoy"
+  },
   "vistas": {
     "nota": "Maqueta o pintada, vista por vista. Cuando llegue la imagen pintada de una vista: 1) ponla en fuentes/pintadas/<nombre>.png (1920 × 1080, misma cámara que referencias/…/color.png), 2) cambia aquí «maqueta» por «pintada» y 3) corre fuentes/construir.mjs. La página usa entonces img/<nombre>-pintada-960|1920.webp y quita la marca «imagen provisional» de esa vista. Para regresar a la maqueta basta volver a escribir «maqueta».",
-    "aerea": "maqueta", "lugar-recinto": "maqueta", "lugar-templo": "maqueta", "templo": "maqueta", "lugar-palacio": "maqueta", "lugar-iztapalapa": "maqueta",
-    "lugar-calzada": "maqueta", "lugar-acueducto": "maqueta", "lugar-chinampas": "maqueta", "lugar-lago": "maqueta",
+    "aerea": "pintada", "lugar-recinto": "pintada", "lugar-templo": "pintada", "entrada": "pintada", "templo": "pintada", "lugar-palacio": "pintada", "lugar-iztapalapa": "pintada",
+    "lugar-calzada": "pintada", "lugar-acueducto": "pintada", "lugar-chinampas": "pintada", "lugar-lago": "pintada",
     "etapa-1": "maqueta", "etapa-2": "maqueta", "etapa-3": "maqueta", "etapa-4": "maqueta", "etapa-5": "maqueta", "etapa-6": "maqueta", "etapa-7": "maqueta", "etapa-8": "maqueta",
-    "corte": "maqueta", "zocalo-1519": "maqueta"
+    "corte": "maqueta", "zocalo-1519": "pintada"
   },
   "etiqueta": {
     "provisional": true,
     "texto": "Recreación basada en estudios del INAH, la UNAM y otras fuentes. Imágenes provisionales de maqueta.",
     "texto_final": "Recreación con IA basada en estudios del INAH, la UNAM y otras fuentes.",
+    "texto_mixto": "Recreación con IA basada en estudios del INAH, la UNAM y otras fuentes. Las etapas y el corte del templo son de maqueta.",
     "marca": "imagen provisional",
     "gris": "Lo gris en la maqueta existió, pero su forma o su tamaño no tienen medida publicada."
   },
@@ -35,6 +42,7 @@
       "instruccion": "Desliza hacia arriba: en cada tarjeta la cámara viaja a otro lugar.",
       "cargando": "Preparando el vuelo…",
       "pie": "Vista de la maqueta: ",
+      "pintadas": "Con una vista pintada, «texto_pintada» sustituye a «texto» (lo gris de la maqueta no se ve en la pintada: ahí se dice «supuesto») y el texto alterno dice «Recreación» en lugar de «Maqueta». «vuelo_pintado»: hay video pintado desde la parada anterior (vuelos/<id>-ida|vuelta-pintada-960|1280.mp4); sin él, entre paradas pintadas la página hace un acercamiento guiado con relieve (img/<vista>-relieve.png).",
       "nota": "Formato de tarjetas: la imagen se queda fija y la cámara viaja al cambiar de tarjeta. Las paradas, en este orden, son las de datos.json → viaje (mismo «id»). «imagen» es la vista fija (ver «vistas», arriba). El vuelo de una parada a la siguiente está en vuelos/<id de la de llegada>-ida|vuelta-960|1280.mp4. Cada etiqueta señala un «punto» de esa parada en datos.json: su lugar en la imagen lo calcula la maqueta (viaje.json, generado), no se escribe aquí.",
       "pasos": [
         { "id": "ciudad", "imagen": "aerea", "titulo": "Una ciudad sobre el lago",
@@ -53,7 +61,12 @@
           "fuentes": [["LL2019", "p. 206"], ["BR2018", "p. 32-35"]],
           "enlace": { "a": "crecio", "texto": "Ver cómo creció" },
           "etiquetas": [{ "punto": "capilla_tlaloc", "texto": "Tláloc" }, { "punto": "capilla_huitzilopochtli", "texto": "Huitzilopochtli" }, { "punto": "escalinata", "texto": "Escalinata doble" }] },
-        { "id": "frente", "imagen": "templo", "titulo": "El Templo Mayor, de frente",
+        { "id": "entrada", "imagen": "entrada", "titulo": "La entrada al recinto",
+          "alt": "Maqueta de la entrada poniente del recinto sagrado, a la altura de una persona: al frente un templo redondo con techo cónico y, detrás, el Templo Mayor.",
+          "texto": "Al recinto se entraba por cuatro accesos, donde se interrumpía la plataforma que lo rodeaba; su lugar exacto es un supuesto. Frente al Templo Mayor estaba el templo redondo de Ehécatl-Quetzalcóatl. Su techo es un supuesto: la fuente solo dice que era circular.",
+          "fuentes": [["LLA2011", "p. 66 y 68"], ["INAH_EHE", ""]],
+          "etiquetas": [{ "punto": "templo_ehecatl", "texto": "Templo de Ehécatl" }, { "punto": "templo_mayor", "texto": "Templo Mayor" }] },
+        { "id": "frente", "imagen": "templo", "vuelo_pintado": true, "titulo": "El Templo Mayor, de frente",
           "alt": "Maqueta del Templo Mayor visto de frente y desde lo alto: una escalinata doble al centro y, arriba, dos adoratorios: el del norte blanco con franjas azules y el del sur rojo.",
           "texto": "De frente, mirando al oriente: dos escaleras juntas, con cabezas de serpiente al pie, y cuatro cuerpos sobre una plataforma. Arriba, los dos adoratorios, con los colores usuales en los templos dobles: Tláloc, blanco con franjas azules; Huitzilopochtli, rojo. La forma de los adoratorios es un supuesto.",
           "fuentes": [["LL2019", "p. 206"], ["LL1993", "p. 68-69"]],
@@ -61,6 +74,7 @@
         { "id": "palacio", "imagen": "lugar-palacio", "titulo": "Casas Nuevas de Moctezuma",
           "alt": "Maqueta del palacio de Moctezuma visto desde el noroeste: una plataforma con patios, junto a la calzada de Iztapalapa.",
           "texto": "El palacio de Moctezuma estaba junto al lado sur del recinto, donde hoy está el Palacio Nacional. Sus patios y cuartos van en gris: su forma no está en las fuentes consultadas.",
+          "texto_pintada": "El palacio de Moctezuma estaba junto al lado sur del recinto, donde hoy está el Palacio Nacional. Sus patios y cuartos son un supuesto: su forma no está en las fuentes consultadas.",
           "fuentes": [["INAH_PN", ""], ["HP2016", "fig. 2"], ["BR2025", "p. 10"]],
           "etiquetas": [{ "punto": "palacio_moctezuma", "texto": "Casas Nuevas de Moctezuma" }, { "punto": "calzada_iztapalapa", "texto": "Calzada de Iztapalapa" }] },
         { "id": "iztapalapa", "imagen": "lugar-iztapalapa", "titulo": "Calzada de Iztapalapa",
@@ -71,11 +85,13 @@
         { "id": "calzada", "imagen": "lugar-calzada", "titulo": "Calzada de Tlacopan",
           "alt": "Maqueta de la calzada de Tlacopan sobre el lago: un corte con un puente de vigas, gente caminando y canoas que cruzan.",
           "texto": "Un camino sobre el lago, de unos 22 m de ancho. Salía de una puerta del recinto y llegaba a Popotlan. Tenía cortes con puentes. Cuántos eran y cuánto medían no está en las fuentes consultadas: los puentes van en gris.",
+          "texto_pintada": "Un camino sobre el lago, de unos 22 m de ancho. Salía de una puerta del recinto y llegaba a Popotlan. Tenía cortes con puentes. Cuántos eran y cuánto medían no está en las fuentes consultadas: el puente de la imagen es un supuesto.",
           "fuentes": [["CF1997", "p. 6-7"], ["GL1978", "p. 21-22"]],
           "etiquetas": [{ "punto": "puente", "texto": "Puente de vigas" }, { "punto": "calzada_tlacopan", "texto": "Calzada de Tlacopan" }] },
         { "id": "acueducto", "imagen": "lugar-acueducto", "titulo": "Acueducto de Chapultepec",
           "alt": "Maqueta del acueducto junto a la calzada de Tlacopan: dos caños paralelos, uno con agua y otro vacío.",
           "texto": "Traía agua desde Chapultepec. El caño corría junto a la calzada hasta el centro de la ciudad. El Conquistador Anónimo escribió que era «más grueso que el cuerpo de un hombre». En la maqueta va en gris: este tramo no tiene medidas publicadas.",
+          "texto_pintada": "Traía agua desde Chapultepec. El caño corría junto a la calzada hasta el centro de la ciudad. El Conquistador Anónimo escribió que era «más grueso que el cuerpo de un hombre». Su forma en la imagen es un supuesto: este tramo no tiene medidas publicadas.",
           "fuentes": [["GL1978", "p. 19-21"]],
           "etiquetas": [{ "punto": "canos", "texto": "Los dos caños" }, { "punto": "calzada_tlacopan", "texto": "Calzada de Tlacopan" }] },
         { "id": "chinampas", "imagen": "lugar-chinampas", "titulo": "Las chinampas",
@@ -86,6 +102,7 @@
         { "id": "lago", "imagen": "lugar-lago", "titulo": "En canoa",
           "alt": "Maqueta del lago junto a la orilla oriente de la isla: canoas con dos personas cada una.",
           "texto": "Por el lago y la ciudad se andaba en canoa. Hernán Cortés escribió en 1520 que las calles eran la mitad de tierra y la otra mitad de agua, «por la cual andan en sus canoas». Las canoas de la maqueta van en gris: no tienen medida publicada.",
+          "texto_pintada": "Por el lago y la ciudad se andaba en canoa. Hernán Cortés escribió en 1520 que las calles eran la mitad de tierra y la otra mitad de agua, «por la cual andan en sus canoas». Las canoas de la imagen son un supuesto: no tienen medida publicada.",
           "fuentes": [["HC1520", "p. 143"]],
           "etiquetas": [{ "punto": "canoas", "texto": "Canoas" }, { "punto": "lago", "texto": "El lago" }] }
       ]
@@ -157,6 +174,7 @@
       "alt_antes": "Maqueta de Tenochtitlan vista desde el mismo lugar que la foto: la esquina suroeste del recinto sagrado al centro y los palacios a los lados.",
       "alt_ahora": "Foto aérea del Zócalo de la Ciudad de México: la Catedral a la izquierda, la plaza al centro y el Palacio Nacional a la derecha.",
       "pie": "La maqueta se ve desde el mismo punto que la foto: unos 155 m de alto, al suroeste de la plaza. El encuadre es aproximado: se calcó de la foto con nueve puntos de hoy.",
+      "pie_pintada": "La recreación se ve desde el mismo punto que la foto: unos 155 m de alto, al suroeste de la plaza. El encuadre es aproximado: se calcó de la foto con nueve puntos de hoy.",
       "control": "Comparar 1519 y hoy",
       "datos": [
         { "texto": "El lado sur del recinto sagrado llegaba a la fachada de la Catedral y a la parte norte del Palacio Nacional.", "fuentes": [["BR2025", "p. 10"]] },
