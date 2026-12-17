@@ -8,7 +8,8 @@
     "armar:revisar": "node plantilla/modelos/kit-instrumentos/fuentes/armar.mjs --revisar",
     "revisar:duenos": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-duenos.mjs",
     "tipos": "tsc -p tsconfig.json && tsc -p tsconfig.estricto.json",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "revisar:sonido": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-caquiztli.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

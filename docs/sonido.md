@@ -1,8 +1,53 @@
-# Caquiztli · el motor de sonido (diseño; no está construido)
+# Caquiztli · el motor de sonido
 
 Sexto motor del kit, junto a Ollin (física), Maitl (agarre), la cámara, Guíame y Tlamatini. *Caquiztli*: «sonido» en
-náhuatl. Este documento es solo el diseño (encargo del 16 dic por la noche). **Nada de lo que dice «Caquiztli» existe
-todavía**; lo que sí existe hoy se describe en §1 y se dice dónde está.
+náhuatl. §1–§6 son el diseño del 16 dic; §0 es lo que se construyó el 17 dic, con un cambio de Gato que manda sobre el
+diseño donde choquen.
+
+## 0. Lo construido (17 dic) · el motor elige, Gato solo veta
+
+Cambio de Gato sobre §3.2: **nadie elige archivos**. Cada evento declara de qué es y qué pasa (material · acción); cada
+sonido del banco lleva las mismas dos etiquetas; el motor elige el mejor de forma fija.
+
+| Archivo | Qué es |
+|---|---|
+| `kit/caquiztli-nucleo.js` | vocabulario (14 materiales en 5 familias, 24 acciones con clase y prioridad), la elección y la mezcla. Sin DOM: lo usan el navegador y la CI |
+| `kit/caquiztli.js` | `crearSonido({ pieza })` → `S.suena(hecho, { fuerza })`, `S.mueve(hecho, delta, rapido)`, `S.registro()`; `vetarEnAparato(lista)`. Debajo sigue `kit/sonido.js` |
+| `kit/sonidos/eventos.js` | **la única declaración**: `"microscopio/pinza.cierra": "metal · golpe"`. Opcional `origen` si el sonido es de otro objeto de la sala |
+| `kit/sonidos/banco.js` | GENERADO por `hacer-banco-sonidos.mjs` desde la sala (`candidatos.json`) y el catálogo viejo; las etiquetas de cada objeto de la sala están en ese script (`ETIQUETAS`) |
+| `kit/sonidos/vetos.js` | archivos que Gato vetó para todos. Los de un solo aparato: `kit/ajustes.js` (`sonidosVetados`) |
+| `fuentes/revisar-caquiztli.mjs` | la revisión de la CI (`npm run revisar:sonido`, en `revisar.yml`) |
+
+**Cómo elige** (`elegir` en el núcleo):
+1. Solo entran sonidos con la **misma acción**: un golpe nunca suena con un archivo de giro (cruce imposible por
+   construcción, y la CI lo revisa igual).
+2. Puntos: material igual 4, misma familia 2; el sonido buscado para ese mismo objeto (su `origen`) suma 3.
+3. Empate: un número fijo sacado de `evento|archivo` (FNV-1a, «hash por cita»): mismo catálogo y mismos vetos → mismo
+   sonido, en node y en cualquier navegador; barajar el banco no cambia nada.
+4. Sin reciclar (regla del 12 dic): primero eligen los eventos con sonidos de su propio objeto; los demás evitan lo ya
+   tomado mientras quede otro con la misma puntuación.
+5. Lo vetado no entra; el siguiente mejor con las mismas etiquetas toma su lugar.
+
+Fuera del banco quedan los genéricos reciclados (`kit/sonidos/clic`, `vidrio`, `interruptor`, `agua`): un archivo para
+objetos de distinta acción no puede garantizar que no se cruce.
+
+**Mezcla** (§3.4, en el núcleo): volumen parejo (misma ganancia para todos; `sonido.js` ya iguala cada archivo por su
+RMS), tono ±2 % en los golpes, hasta 4 efectos a la vez (uno de mayor prioridad corta al más débil; uno menor no
+entra), el mismo efecto no se repite antes de su `cada`, avisos uno a la vez con cola de 2, continuos anotados al
+empezar. Todo queda en el registro (anillo de 500, `window.__caquiztli.registro()`), con `motivo` si no sonó:
+`apagado`, `sin_sonido`, `repetido`, `lleno`, `cortado`, `espera`, `cola_llena`, `no_declarado`.
+
+**La CI falla si:** un evento se queda sin sonido; un archivo suena para eventos de distinta acción (también tras vetar
+cualquiera de los elegidos); la elección cambia al correrla otra vez o al barajar el banco; `banco.js` no está al día con
+la sala; una pieza toca un evento que no declaró; o las reglas de la mezcla fallan. Avisa de eventos declarados que
+nadie toca y de eventos que comparten archivo (misma acción).
+
+**Qué falta de §3** (no entra en este encargo): continuos que siguen a Ollin (§3.3, `S.cuadro`), `revisarSonido` por
+paso de Guíame (§3.5), la sala por evento (ahora la sala sirve para escuchar y vetar).
+
+**Para C** (pasar una pieza): agregar sus eventos a `kit/sonidos/eventos.js`; `const S = crearSonido({ pieza })`;
+cambiar cada `sonarObjeto("p/x")` por `S.suena("x.hecho")` y cada `roceMovido("p/x", d, r)` por
+`S.mueve("x.hecho", d, r)`; quitar su `declararSonidos`; `npm run revisar:sonido`. Ejemplo: microscopio y estereoscopio.
 
 Fuente del diseño: el texto del encargo (cuatro reglas, §2). No encontré un plan aparte en `Descargas\amoxtli-docs`
 (busqué «Caquiztli», «sexto motor» y «sala de sonidos»): si existe con otro nombre, hay que cotejarlo con esto.

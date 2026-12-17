@@ -1,5 +1,5 @@
 # Integración continua de Códice Vivo (docs/arquitectura.md, «Integración continua»).
-# En cada push: armado al día, un dueño por sistema, tipos y linter del kit, y las suites de lo que cambió.
+# En cada push: armado al día, un dueño por sistema, el motor de sonido (Caquiztli), tipos y linter del kit, y las suites de lo que cambió.
 # En cada PR a main: lo mismo y TODAS las suites. Si algo falla, el PR sale con ❌ (y con la regla de main no se puede unir).
 # Windows, como la PC de Gato: las suites abren Chrome en C:/Program Files/Google/Chrome (ya viene en la máquina de GitHub)
 # y el armado se compara con los mismos finales de línea.
@@ -29,6 +29,7 @@ jobs:
       - run: npm ci
       - run: npm run armar:revisar
       - run: npm run revisar:duenos
+      - run: npm run revisar:sonido
       - run: npm run tipos
       - run: npm run lint
 
