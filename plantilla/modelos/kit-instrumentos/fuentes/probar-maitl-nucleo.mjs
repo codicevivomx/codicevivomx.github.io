@@ -486,5 +486,54 @@ console.log(`== 10 · mono con choques: ${GESTOS / 2} gestos al azar en la mesa 
   ok(brincos === 0, `ni brincó: ningún cuadro lo movió más que la velocidad de mano (${brincos})`);
   ok(tomas > 100 && encima > 100 && cayo > 100, `el mono sí tomó cosas (${tomas}), las soltó encima de otras (${encima}) y hubo objetos apoyados en otros (${cayo} revisiones)`);
 }
+console.log("== 11 · controles fijos: se agarran sin cargarlos y se sueltan solos si el dedo se aleja (17 dic)");
+{
+  const PAL = { id: "palanca", x: 0.1, y: 0.05, z: 0, radio: 0.02 }, COL = { id: "collarin", x: 0, y: 0.03, z: 0, radio: 0.015, suelta: 0.5 };
+  const ev = []; let lista = [PAL, COL];
+  const N = crearAgarre({ objetos: [{ id: "tubo", x: -0.2, y: 0, z: 0.05, radio: 0.01 }], mesa: { y: 0, valida: true }, fijos: () => lista,
+    alTomarControl: (c) => ev.push(["toma", c.id]), alSoltarControl: (c, m) => ev.push(["suelta", c.id, m]) });
+  // el dedo visto desde enfrente (la cámara en z = 1, mirando hacia −z): pasa a `d` metros del centro del control, de lado
+  const dedo = (c, d, arriba = 0) => ({ o: [c.x + d, c.y + arriba, 1], d: [0, 0, -1] });
+  ok(N.estado().postura === "neutra" && N.estado().control === null, "al empezar la mano está en postura neutra");
+  ok(N.tomarControl("palanca") && N.control.id === "palanca" && N.estado().postura === "control", "tomarControl: agarra la palanca (postura «control»)");
+  ok(cerca(N.distanciaAlRayo(PAL, dedo(PAL, 0.03)), 0.03), "la distancia del dedo al control se mide del centro al rayo (3 cm)");
+  ok(N.dedoEnControl(dedo(PAL, 0.01)) && N.dedoEnControl(dedo(PAL, 0.039)) && N.control, "el dedo dentro del control, o a menos de un radio de su orilla, lo sigue agarrando");
+  ok(N.dedoEnControl(dedo(PAL, 0, 0.039)) && N.control, "igual hacia arriba (la distancia es en cualquier dirección)");
+  ok(!N.dedoEnControl(dedo(PAL, 0.041)) && N.control === null, "a más de un radio de la orilla se suelta solo");
+  ok(JSON.stringify(ev) === '[["toma","palanca"],["suelta","palanca","alejado"]]' && N.alejados === 1, "avisa una vez: alTomarControl y alSoltarControl con el motivo «alejado»");
+  ok(N.estado().postura === "neutra", "y la mano vuelve a la postura neutra");
+  ok(!N.dedoEnControl(dedo(PAL, 0)) && ev.length === 2, "aunque el dedo regrese, ya no lo agarra (hay que volver a tocarlo) ni avisa otra vez");
+  // `suelta` propio: el collarín suelta a medio radio de su orilla
+  N.tomarControl("collarin");
+  ok(N.dedoEnControl(dedo(COL, 0.022)) && !N.dedoEnControl(dedo(COL, 0.023)), "cada control puede fijar su margen (`suelta: 0.5` → medio radio)");
+  // soltar con el dedo, y motivos
+  ev.length = 0; N.tomarControl("palanca"); N.soltarControl();
+  ok(JSON.stringify(ev) === '[["toma","palanca"],["suelta","palanca","dedo"]]' && !N.soltarControl(), "soltarControl(): motivo «dedo»; sin nada agarrado no avisa");
+  // una sola mano: con algo cargado no se agarra un control; tomar algo suelta el control
+  ev.length = 0; N.tomarControl("palanca"); ok(N.tomar("tubo") && N.control === null && N.mano.id === "tubo" && ev[1]?.[2] === "dedo", "tomar un objeto suelta el control (una sola mano)");
+  ok(!N.tomarControl("palanca") && N.estado().postura === "carga", "con algo en la mano no se agarra un control (postura «carga»)");
+  N.cancelar(); ev.length = 0; N.tomarControl("palanca"); N.cancelar();
+  ok(N.control === null && ev[1]?.[2] === "cancelado" && N.estado().postura === "neutra", "cancelar() también suelta el control, con el motivo «cancelado»");
+  // casos raros: control que no existe, datos rotos, la página lo quita a medio gesto, rayo roto
+  ok(!N.tomarControl("no_existe") && N.control === null, "un control que no existe no se agarra");
+  lista = [{ id: "rota", x: NaN, y: 0, z: 0, radio: 0.02 }, { id: "sin_radio", x: 0, y: 0, z: 0 }]; ok(!N.tomarControl("rota") && !N.tomarControl("sin_radio"), "ni uno con datos rotos");
+  lista = [PAL]; ev.length = 0; N.tomarControl("palanca"); lista = [];
+  ok(!N.dedoEnControl(dedo(PAL, 0)) && N.control === null && ev[1]?.[2] === "cancelado", "si la página quita el control a medio gesto, se suelta («cancelado»)");
+  lista = [PAL]; N.tomarControl("palanca"); ok(!N.dedoEnControl(null) && N.control === null, "un rayo roto cuenta como alejado (no se queda agarrado)");
+  lista = () => { throw new Error("falla de la página"); }; const N2 = crearAgarre({ fijos: () => { throw new Error("falla"); } });
+  const w0 = console.warn; console.warn = () => {}; ok(!N2.tomarControl("palanca") && N2.revisar().length === 0, "si `fijos` truena, no tumba a nadie"); console.warn = w0;
+  // mono: toma, mueve el dedo al azar y revisa la regla en cada paso
+  lista = [PAL, COL]; let az = 99; const azar = () => (az = (az * 1664525 + 1013904223) >>> 0) / 4294967296;
+  let malos = 0, alej = 0, tomas = 0;
+  for (let i = 0; i < 20000; i++) {
+    const c = azar() < 0.5 ? PAL : COL, lim = c.radio * (1 + (c.suelta ?? 1));
+    if (!N.control) { if (azar() < 0.2) { N.tomar("tubo"); if (N.tomarControl(c.id)) malos++; N.cancelar(); } N.tomarControl(c.id); tomas++; continue; }
+    const k = [PAL, COL].find((q) => q.id === N.control.id), l2 = k.radio * (1 + (k.suelta ?? 1)), d = azar() * l2 * 1.4, sigue = N.dedoEnControl(dedo(k, d));
+    if (sigue !== (d <= l2)) malos++; if (!sigue) alej++;
+    if (N.revisar().length) malos++;
+    void lim;
+  }
+  ok(malos === 0 && alej > 1000 && tomas > 1000, `mono: en 20000 pasos la regla se cumple siempre (${alej} veces se alejó, ${tomas} tomas, ${malos} fallas)`);
+}
 console.log(mal ? `FALLARON ${mal}` : "TODO BIEN");
 process.exit(mal ? 1 : 0);

@@ -99,6 +99,33 @@ try {
   o0 = await obj("tubo");
   await toca("touchStart", [s]); for (let k = 1; k <= 6; k++) { await toca("touchMove", [{ x: s.x + 10 * k, y: s.y }]); await A.w(16); } await toca("touchEnd", []); await quieto();
   ok((await obj("tubo")).x > o0.x + 0.01 && await mano() === "tubo", "al volver, el dedo sigue sirviendo");
+  console.log("== control fijo (el collarín): se suelta solo si el dedo se aleja más de un radio");
+  await reiniciar();
+  const col = await ev(`(() => { const f = ${P}.fijo(); return { x: f.px.x, y: f.px.y, r: f.r }; })()`);
+  const ctl = async () => JSON.parse(await ev(`JSON.stringify({ g: ${P}.M.gesto(), e: ${P}.M.estado().control, p: ${P}.M.estado().postura, aire: ${P}.E.aire, ev: ${P}.E.controles, cam: ${P}.cam() })`));
+  ok(col.r > 6, `(el collarín mide ${col.r.toFixed(1)} px de radio en pantalla)`);
+  const c0 = await ctl();
+  await toca("touchStart", [col]); let c1 = await ctl();
+  ok(c1.g === "control" && c1.e === "collarin" && c1.p === "control" && JSON.stringify(c1.ev) === '[["toma","collarin"]]', "el dedo sobre el collarín lo agarra (gesto «control», postura «control»)");
+  await toca("touchMove", [{ x: col.x + col.r * 0.9, y: col.y }]); await toca("touchMove", [{ x: col.x + col.r * 1.8, y: col.y }]); await A.w(80); c1 = await ctl();
+  ok(c1.g === "control" && c1.aire > 0, `deslizar dentro de un radio de su orilla lo gira (aire ${c1.aire.toFixed(3)})`);
+  await toca("touchMove", [{ x: col.x + col.r * 2.3, y: col.y }]); await A.w(80); let c2 = await ctl();   // el navegador entrega el movimiento en el siguiente cuadro
+  ok(c2.g === "nada" && c2.e === null && c2.p === "neutra" && JSON.stringify(c2.ev.at(-1)) === '["suelta","collarin","alejado"]', "a más de un radio de la orilla se suelta solo, con el dedo todavía abajo, y la mano vuelve a la postura neutra");
+  for (let k = 1; k <= 6; k++) { await toca("touchMove", [{ x: col.x + col.r * 2.3 + 12 * k, y: col.y - 6 * k }]); await A.w(16); }
+  await toca("touchMove", [col]); const c3 = await ctl();
+  ok(c3.aire === c2.aire && JSON.stringify(c3.cam) === JSON.stringify(c0.cam) && c3.ev.length === 2 && c3.e === null, "lo que falta de ese gesto ya no gira el collarín ni mueve la cámara, aunque el dedo regrese");
+  await toca("touchEnd", []); await quieto();
+  ok(await gesto() === null && (await ctl()).ev.length === 2, "al levantar el dedo el gesto se cierra, sin más avisos");
+  await toca("touchStart", [col]); await toca("touchMove", [{ x: col.x + 4, y: col.y }]); await toca("touchEnd", []); c2 = await ctl();
+  ok(c2.g === null && c2.p === "neutra" && JSON.stringify(c2.ev.at(-1)) === '["suelta","collarin","dedo"]', "tocarlo otra vez lo vuelve a agarrar; al levantar el dedo se suelta con el motivo «dedo»");
+  await toca("touchStart", [col]); await toca("touchStart", [col, { x: col.x + 90, y: col.y + 60 }]); c2 = await ctl();
+  ok(c2.g === "camara" && c2.e === null && JSON.stringify(c2.ev.at(-1)) === '["suelta","collarin","camara"]', "un segundo dedo lo suelta: los dos dedos son de la cámara");
+  await toca("touchEnd", []); await quieto();
+  await toca("touchStart", [col]); await ev(`(${P}.M.cancelar(), true)`); c2 = await ctl(); await toca("touchEnd", []);
+  ok(c2.g === null && c2.e === null && JSON.stringify(c2.ev.at(-1)) === '["suelta","collarin","cancelado"]', "cancelar() a medio agarre lo suelta («cancelado»)");
+  p = await pantalla("tubo"); await toca("touchStart", [p]); await A.w(50); await toca("touchEnd", []); await hasta(`${P}.M.sostiene() === "tubo"`, 2000); await quieto();
+  const n0 = (await ctl()).ev.length; await toca("touchStart", [col]); await toca("touchMove", [{ x: col.x + 6, y: col.y }]); c2 = await ctl(); await toca("touchEnd", []); await quieto();
+  ok(c2.e === null && c2.ev.length === n0 && c2.p === "carga", "con el tubo en la mano, el dedo sobre el collarín no lo agarra (una sola mano)");
   const errs = await ev("JSON.stringify(window.__errores||[])"); ok(errs === "[]", `sin errores (${errs})`);
   const cons = A.consola.filter((l) => !/favicon/.test(l)); ok(cons.length === 0, `consola limpia${cons.length ? ": " + cons.slice(0, 3).join(" | ") : ""}`);
 } finally { A.cerrar(); }
