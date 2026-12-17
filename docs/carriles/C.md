@@ -1988,6 +1988,28 @@ Cada tanda con su turno del semáforo; la más larga duró 19 min.
 - **Comprobado:** los seis estilos cargan sin errores con la mano 1 (ligera) y la mano 2 en `manos/vista.html`.
   **Sin correr:** las suites de las piezas con el `manos.js` nuevo (esperan turno del semáforo).
 
+## Encargo (16 dic, noche) · pedidos de Gato del mechero (lo probó en su cel; los pasó el coordinador)
+
+1. **Collarín:** girarlo es tedioso por el límite de movimiento. Que una vuelta del dedo lo gire más y se pueda girar
+   seguido sin soltar; de cerrado a abierto en uno o dos gestos.
+2. **Sonidos cruzados:** al sacar el cerillo suena a cerillo encendiéndose y al terminar de abrir la llave del gas suena
+   algo del microscopio. Corregirlos y agregar una prueba que registre qué suena en cada paso del Guíame.
+3. **No tocar:** la mano que se queda pegada a la palanca (va en Maitl, de A; llega con la migración).
+
+**Cómo quedó (programado el 16 dic; falta correrlo: espera turno del semáforo):**
+- **Collarín** (`mechero.js` y `separacion.js`): el dedo y el collarín giran igual (antes el collarín giraba la mitad):
+  un cuarto de vuelta lo abre del todo. El giro ya era continuo; junto al eje (22 px, antes 14) el dedo no cuenta, para
+  que no brinque y apague la flama. Ojo: la flama azul queda en 54° de dedo (antes 108°); si a Gato le resulta brusco, se
+  baja la ganancia a 0.75.
+- **Sacar el cerillo** (`cerillo.js`): sonaba `mechero/cerillo` (el de encender). Ahora `mechero/caja-cerillos`.
+- **Tope de la llave** (`quemador.js`): sonaba `sonar.interruptor()`, el clic genérico de interruptor (el del
+  microscopio). Ahora `mechero/llave-tope`. Los dos objetos nuevos no tienen archivo: suena un respaldo sintetizado
+  (un diente y un golpe sordo) hasta que Gato elija en la sala de sonidos.
+- **Prueba** (`captura-mechero.mjs`, grupo `guia`, a 412 px): prende el sonido, guarda lo que el kit registra en cada
+  paso y falla si suena algo que no es de ese paso o falta lo que debe sonar (tablas `SUYOS` y `DEBE`).
+- **Siguen con respaldo prestado** (no los cambié; la prueba los deja pasar en su paso): la manguera suena a vidrio, el
+  alambre y las casillas de «Prepárate» al clic de interruptor. Se quitan cuando la sala les dé archivo.
+
 ## Pedidos
 - **C → A · pellizcar sobre un panel agranda la página (punto 3 del mono):** de acuerdo en resolverlo una vez en el
   kit. Sugerencia: `touch-action: pan-x pan-y` en la carcasa (`.escena`, paneles y tarjetas de `demo.css`), que deja
