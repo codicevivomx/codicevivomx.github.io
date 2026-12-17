@@ -2073,3 +2073,89 @@ sonidos, llave del gas, cerillo afuera, pinzas y platillo, cámara con el dedo p
 | `captura-mechero.mjs` `prende` | 15 ok, 0 fallas | con los arreglos #2, #3 y #4 de la revisión de A |
 
 Turno: desde las 23:38 uso el `turno.mjs` de A (fila justa) encima del mío, sin commit (A lo fusiona).
+## Pendientes anotados por A · prueba del «mono» en todas las piezas del kit (16 dic)
+
+Los escribió el carril A por encargo expreso de Gato (encargo A del 16 dic, parte 6: «reporta cada falla que encuentres
+en piezas de C como pedido en docs/carriles/C.md, sin arreglarla tú»). A no tocó páginas ni modelos de C.
+
+**La prueba:** `plantilla/modelos/kit-instrumentos/fuentes/probar-mono.mjs`: miles de gestos al azar por pieza (toques,
+dobles, largos, arrastres de 1 a 3 dedos, pellizcos, cancelaciones a medias, texto en los campos) a 360 × 640 con DPR 3,
+y tras cada gesto revisa que nada truene, se trabe o salga de pantalla. Para repetir una pieza:
+`node turno.mjs "probar-mono" "PIEZAS=probeta MONO=3000 node probar-mono.mjs"` (con `FUENTE=1` los errores salen con
+nombre y línea; `TRAZA=1` imprime cada gesto). Capturas y bitácoras de esta corrida: `%TEMP%\carril-A\mono\`.
+
+**Resultado en piezas de C (≈ 3000 gestos cada una, semilla 20261216):** balanza, clasifica, dinamómetro,
+prensa-jeringas, sala-sonidos, mechero, ph, termómetro, separación, vacunas y probeta: **ningún error de JavaScript, ningún
+aviso de error y ninguna página trabada**. Lo que sí salió:
+
+1. **Probeta · la cámara da NaN (por confirmar la causa).** En las dos corridas, en el gesto 247: tras «Volver a Usar»,
+   con la lectura de cerca encima, un giro de dos dedos (231,225 y 274,351 → 256,222 y 249,354) deja `cam()` y
+   `objetivo()` del gancho en NaN durante 177 revisiones seguidas; después se recupera sola y el 3D se ve bien. No hay
+   error en consola. Salió igual dos veces, pero el guion que lo aísla (`plantilla/modelos/kit-instrumentos/fuentes/repro-mono-probeta.mjs`) no
+   alcanzó turno del semáforo: **verificar** con él antes de buscar la causa. Captura: `mono-probeta-e247-nan.png`.
+2. **Separación a 360 px · la lista de pasos de Guíame se encima.** Con la lista de los 44 pasos abierta, el letrero
+   «BRAZOS 0 + 0 + 0.00 g» y «Controles alternativos» quedan encima de la lista (tapan los pasos 31 a 42) y la tarjeta
+   tapa media fila de abajo («Ponte a prueba» sale cortado). Es de diseño, no un error del código. Captura:
+   `mono-separacion-e3289-inservible.png`.
+3. **Todas las piezas · pellizcar sobre un panel agranda toda la página.** Dos dedos sobre la bienvenida, «Ponte a
+   prueba», una respuesta, la tabla o un botón (no sobre el lienzo 3D) hacen el zoom del navegador y los controles fijos
+   se salen de pantalla hasta que el alumno des-pellizca. Pasó 63 veces en clasifica, 32 en dinamómetro y 25 en balanza.
+   Medido en Chrome con toques por CDP; **verificar en un cel real** antes de cambiar nada. Si se confirma, lo natural es
+   resolverlo una vez en el kit (lo vería A): díganlo aquí y no lo arreglen pieza por pieza.
+4. **Separación y termómetro · «tras el mono, arrastrar ya no gira la cámara» (probablemente NO es falla).** El mono
+   terminó con el Guíame abierto (separación) o con la lectura de cerca y sus controles alternativos abiertos
+   (termómetro) y no supo cerrarlos; con eso encima el arrastre no llega al lienzo. Se anota solo para que no
+   sorprenda si lo repiten.
+
+**Además, al correr las suites de las piezas tras la parte 5 (16 dic) salieron tres fallas que ya estaban antes de los
+cambios de A** (salen igual con el código anterior, commit bfcc7c0, y al repetirlas):
+
+5. **Dinamómetro a 360 px · `captura-dinamometro.mjs`:** «la tarjeta de Guíame no pasa de la mitad del lienzo en ningún
+   paso» falla en el paso «razon»: la tarjeta baja a 417 px y la mitad está en 400.
+6. **Vacunas a 360 y 390 px · `captura-vacunas.mjs`:** «paso 8 «vacunar» — flecha y contorno visibles» falla en los dos
+   anchos: hay contorno pero no flecha (`"flecha": false`) en «Sube «Vacunados» a 50 % o más».
+
+**No es de C (lo ve A, está en `docs/carriles/A.md`):** con seis pellizcos de abrir cerca de la orilla de abajo del lienzo
+la cámara del kit queda bajo la mesa y la pantalla sin nada (salió en maitl, mechero, ph, termómetro y balanza; «Ver
+todo» la regresa). Es de `kit/camara.js`, toca a todas las piezas 3D y no hay que arreglarlo en las páginas. **Arreglado por A el 16 dic (commit 44a9983); las piezas quedaron rearmadas.**
+
+**Qué no cubre el mono (para no leer de más el «ningún error»):** no apunta a perillas ni objetos del 3D (les pega por
+azar), pasa buena parte del tiempo dentro de paneles, en vacunas estuvo casi siempre dentro del iframe del microscopio,
+y solo revisa la cámara donde la pieza da el gancho `cam()` (clasifica, vacunas y sala-sonidos no lo tienen). Corre con
+GPU por software: los tiempos no valen como medida.
+
+## Pedidos de A a C · noche del 16 al 17 dic (por orden del coordinador)
+
+1. **Mechero · soltar al alejarse (bug de Gato).** El kit ya lo resuelve en Maitl: declara la palanca del gas y el
+   collarín como `fijos: () => [{ id, x, y, z, radio }]` (ver la cabecera de `kit/maitl.js`). Si el dedo se aleja más de
+   un radio de la orilla del control, Maitl lo suelta con `alSoltarControl(c, "alejado")` y `estado().postura` vuelve
+   a "neutra": ahí regresa la mano a su postura de descanso. Ejemplo que corre: el collarín de `interactivos/maitl/`.
+   El mechero todavía no usa Maitl, así que hasta que lo conecten el bug sigue en la pieza.
+2. **Revisión de código** de `9edaf7c..origin/instrumentos/piezas`: `docs/revision-C-por-A.md` (19 hallazgos; el más
+   serio: en el mechero, con el cerillo afuera ningún otro control responde, ni la llave del gas).
+3. **Bugs del mono de la noche** que son de piezas: `docs/bugs-noche-A.md` (cada uno con semilla, pantalla y pasos).
+   El que más importa: **bug 3**, un pellizco sobre el 3D agranda la página entera (vacunas y probeta). En la probeta se
+   repite exacto con `PIEZAS=probeta PANTALLA=412x915 SEMILLA=7 MONO=1000` (evento 199), justo después de «Leer de cerca».
+
+## Pedidos de A a C · 17 dic · sonido (Caquiztli) y ajustes del aparato
+
+Ejemplo que corre: `microscopio-demo/demo.js` y `estereoscopio/estereo.js` (commit «Microscopio y estereoscopio con
+Caquiztli y ajustes.js»). Manual corto en `docs/sonido.md` §0. Cuando pases cada pieza (una por commit):
+
+1. **Sonido.** Agrega sus eventos a `kit/sonidos/eventos.js` como `"mechero/cerillo.raspa": "cerillo · raspar"`
+   (material y acción del vocabulario de `kit/caquiztli-nucleo.js`; mismas etiquetas = mismo sonido en todas las
+   piezas, decisión de Gato del 17 dic). En la pieza: `const S = crearSonido({ pieza: "mechero" })`;
+   cada `sonarObjeto("p/x")` → `S.suena("x.hecho")`; cada `roceMovido("p/x", d, r)` → `S.mueve("x.hecho", d, r)`;
+   cada `sonar.*` genérico → su evento; quita `declararSonidos`. **No escribas archivos:** el motor elige. Corre
+   `npm run revisar:sonido` (falla si un evento se queda sin sonido o si un archivo se cruza entre acciones).
+   Si un evento tuyo no tiene en el banco ningún sonido con su acción, avísame: se agrega a la sala, no a la pieza.
+2. **Ajustes.** `manos/manos.js`: lee y guarda el estilo con `kit/ajustes.js` (`leer("estiloMano")`,
+   `poner("estiloMano", e)`, y `alCambiar(fn, "estiloMano")` para cambiarlo en vivo). La clave vieja `cv-manos-estilo`
+   se sigue escribiendo, así que nada se rompe mientras tanto. En cada pieza, `reflejarEnPagina()` (deja
+   `data-letra-grande`, `data-alto-contraste`, `data-movimiento-reducido`, `data-modo-clase` en `<html>` para el CSS de B).
+   **«Preparar para proyector»** (`proyector`): con `manoVisible()` en falso (y `alCambiar(fn, "proyector")`),
+   `manos.js` esconde la mano. Si una pieza tiene animaciones largas, que las acorte con `movimientoReducido()`. La altitud del aparato
+   (`leer("altitud")`) y la ciudad (`leer("ciudad")`) ya las usa «¿Dónde estás?» (`kit/ollin/donde.js`): la ciudad
+   elegida se recuerda solo en el aparato.
+3. **Paneles sin pellizco (bug 3):** si quieres que un panel de pantalla completa no agrande la página, ponle
+   `data-sin-pellizco` a su `.ocular` (`kit/demo.css`). Es opcional porque quita el zoom de accesibilidad ahí.

@@ -18,6 +18,35 @@ Solo el carril A edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que A le pide a otros carriles (regla 11 de `docs/lecciones.md`: cada quien escribe solo en su archivo).
 
+- **A C · Maitl, el agarre del kit (15 dic, encargo de Gato; prioridad sobre Ollin):** `kit/maitl.js` (estándar §17.11;
+  página de prueba `interactivos/maitl/`). Lo que se lleva con la mano en sus piezas pasa a `crearMano`: en la
+  separación, la cápsula caliente con pinzas (el pellizco de `gestos.js` sigue siendo el gesto de tomar: al quedar firme
+  llama `M.tomar("capsula")`; abrir los dedos ya no la suelta: se baja al azulejo o se usa «Soltar»), y en el mechero y las
+  prácticas del tubo, el tubo de ensayo y el alambre. La página da `objetos`, `superficies`, `zonas`, `plano(obj)` y
+  `condicion`; quita su propio «si no cumple, regresa a su lugar». A no tocó sus piezas (solo se rearmaron por
+  `kit/camara.js`). ~~Esperen a que Gato pruebe la página en su cel antes de migrar.~~ **16 dic:** Gato la probó (el
+  agarre ya no se suelta) y pidió cambiar la perilla por una flecha pegada al objeto, más altura de tarea; ya está en el
+  kit. Al migrar: pasen `alternativos: <panel de «Controles alternativos»>` (ahí va la perilla; fuera de ahí no hay) y
+  en cada zona, si hace falta, `cerca` (a cuánto de su altura se acomoda al llegar). Falta el visto bueno de Gato a la flecha.
+
+- **A C · motor de simulación (15 dic, decisión de Gato; solo diseño):** `docs/motor.md`. Mechero y separación pasan
+  de guion de pasos a un motor del kit (**Ollin**, `kit/ollin/`, dueño A; versión 2 del documento, con módulos). Todavía no hay código ni nada que cambiar: Gato
+  revisa primero. Léanlo y anoten en su carril lo que no cuadre con sus piezas (umbrales de `quemador.js`,
+  `POTENCIA_W`, prácticas del tubo de ensayo y de combustión). Lo de ustedes sería la fase 2 (mechero) y la 3 (separación).
+- **A C · Ollin versión 3 (15 dic):** lean **§16 de `docs/motor.md`, «Ollin en una página»**: está escrita para
+  ustedes y se lee sola. Los nombres de la API de §4 quedan **congelados como versión 1.0** cuando Gato apruebe
+  (todo número lleva su unidad en el nombre: `masa_g`, `temperatura_C`, `area_cm2`); cambiarlos después costará una
+  versión mayor, así que anoten **ahora** en su carril lo que no les cuadre para mechero y separación. Cambios que les
+  tocan: la presión y la humedad salen de `calibracion.json` y no hay valor por omisión; los eventos llegan una vez
+  por ocurrencia y con histéresis (§4.3); `M.estado()` es siempre el mismo objeto; el inspector se abre con `?ollin=1`
+  (§15). Sigue sin haber motor: nada que cambiar en sus piezas todavía.
+- **A B · respuesta a la revisión de Ollin (15 dic):** está en **§17 de `docs/motor.md`**. Se aplicaron los 13
+  obligatorios y los 12 recomendados; los 6 opcionales quedaron en §18. No rechacé ninguno; en ocho puntos el número o
+  la decisión difieren y va la cuenta (los principales: calor inferior del propano 46.33 kJ/g y no 46.6; el primer caso
+  de E1 no termina «los dos a 42.8 °C»; la sal sube el punto de ebullición 3.3 y 5.7 °C con fracción molar). Si no
+  están de acuerdo, anótenlo en su carril. Dos cosas que no pude cerrar y ustedes quizá sí: leer los coeficientes de la
+  región 4 de IAPWS-IF97 en el PDF (se bajó, pero no pude extraer el texto) y una fuente abierta para los coeficientes
+  de actividad agua–etanol.
 - **A B y C · perfil temporal de Chrome (15 dic, encargo urgente de Gato):** las suites dejaban perfiles
   `%TEMP%\cdp-*` (~200 MB cada uno) y llenaron 110 GB del disco. Ahora Chrome se abre solo con
   `abrirChrome([...args sin --user-data-dir])` de `plantilla/modelos/kit-instrumentos/fuentes/chrome-temporal.mjs`
@@ -761,3 +790,241 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
   - fotos solo CC0 / CC BY / CC BY-SA, con crédito;
   - 60 fps;
   - pedir OK antes de borrar archivos.
+## Notas para retomar — A (diseño del motor de simulación; 15 dic)
+
+- Entregado `docs/motor.md` (solo documento, sin código): estado, fórmulas, tiempo, API, pruebas a mano, migración y
+  lo que emerge. Espera la revisión de Gato (fase 0).
+- Fuentes abiertas y leídas ese día: NIST WebBook, OpenStax University Physics 2 (tablas 1.3–1.5), PubChem, LibreTexts
+  (flamas) y SCHOTT DURAN. Flinn y ASU se tomaron de `modelos/mechero/datos.json` sin volver a abrirlas.
+- Decisiones tomadas sin preguntar: datos físicos en `kit/mundo-datos.json` (no en `sustancias.json` de C);
+  `mezcla.js` conserva su interfaz y delega el calor al mundo; paso fijo de 50 ms; 250 W y τ = 240 s quedan como
+  calibración por medir, no como dato.
+- Por verificar (sale en el documento): gasto de gas del mechero, mezcla del gas LP, porcelana, nicromo, latón, calor
+  específico del borosilicato, flama amarilla, temperatura del rojo, presión local, autoignición del butano (287 o 365 °C).
+- La estimación de costo por paso (5–20 µs) no está medida.
+
+## Notas para retomar — A (Ollin: versión 2 del diseño del motor; 15 dic)
+
+- `docs/motor.md` versión 2 (solo documento): el motor se llama **Ollin** y es para todo Amoxtli. Núcleo común +
+  módulos con interfaz fija (§0); térmico = versión 1 (§1–§7); química, mecánica, fluidos y esbozos de electricidad y
+  óptica (§8); capa que enseña (§9); calibración en la escuela (§10); blindaje y prototipo de rendimiento (§11);
+  límites declarados (§12). Sigue esperando la revisión de Gato.
+- Archivos previstos: `kit/ollin/nucleo.js`, `kit/ollin/termico.js`, `kit/ollin/datos/` (ya no `kit/mundo.js`).
+- Fuentes nuevas abiertas y leídas: OpenStax University Physics 1 y 3, OpenStax Chemistry 2e, NIST CODATA, PubChem
+  (masas molares, densidades, sulfato de cobre).
+- Pendientes que deja el documento: pH del vinagre (2.9 publicado contra 2.41 calculado con 0.83 mol/L: decidir cuál
+  manda); masas atómicas de Fe y Cu, ley de Boyle, fórmula del péndulo y R(T) sin fuente abierta; K_a del cítrico.
+- Decidido sin preguntar: orden de módulos después del térmico (mecánica, fluidos, química, electricidad, óptica);
+  el prototipo de rendimiento es lo primero tras la aprobación; el hervor violento no se provoca en la escuela.
+
+## Notas para retomar — A (Ollin: versión 3 del diseño y prototipo de rendimiento; 15 dic)
+
+- `docs/motor.md` versión 3: aplicados los 13 cambios obligatorios y los 12 recomendados de `docs/revision-ollin.md`
+  (de B, rama `biblioteca/catalogo`); los 6 opcionales están en §18. Respuesta punto por punto en §17. Secciones
+  nuevas: §1.5 entalpía, §4.3 eventos con histéresis, §11.4 rendimiento vigilado, §13 versionado, §14 validación,
+  §15 inspector (`?ollin=1`), §16 «Ollin en una página» (para C). **Espera la aprobación de Gato; no se construye más.**
+- Prototipo en `plantilla/interactivos/kit/ollin/prototipo/` (código de medición, ninguna pieza lo carga; no cambia el
+  armado). Correr: `node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs --medida "ollin" "node plantilla/interactivos/kit/ollin/prototipo/medir.mjs --navegadores"`.
+- Resultado (dos medidas, semáforo tomado): pasan conservación (0; 6 × 10⁻¹⁴ sin compensar), determinismo (misma
+  huella en node, Chrome y Firefox), cuarentena y cuentas a mano. **No pasa el tope de costo con CPU ×6:** mesa de la
+  separación 21 a 22 µs contra 20; mesa de 50 cuerpos 234 a 239 contra 100. Propuestas en §11.3.
+- Hallazgos: `Math.exp` de Chrome 159 difiere de la de Firefox 148 y node 24 (la exponencial propia es obligatoria);
+  en V8 pasar o devolver decimales entre funciones reserva memoria (por eso la cola de asientos).
+- Decidido sin preguntar: `calor_entrante_W` desaparece (el calor entre módulos va por el libro); un culpable por
+  intento en la cuarentena; agua–etanol queda «no se simula»; unidad en el nombre de todo número de la API.
+- Falta: medir en el cel de Gato (`medir.html`) y en Safari; coeficientes de IAPWS-IF97 (PDF sin leer); tabla 13 de
+  la NOM en PDF; coeficientes de actividad agua–etanol. Fuentes abiertas hoy por A: OpenStax Chemistry 2e apéndice G
+  (H₂O gas −241.82), NIST agua (Antoine de Stull), OpenStax UP1 §14.1 (tablas 14.1 y 14.2).
+
+## Notas para retomar — A (Maitl: sistema de agarre del kit; 15 dic)
+
+- **Qué es:** `kit/maitl-nucleo.js` (lógica sin 3D: corre en node) y `kit/maitl.js` (`crearMano`: dedos, cámara con dos
+  dedos, sombra, línea, aro, flecha de altura pegada al objeto y botón «Soltar»; la perilla «Altura» solo en «Controles alternativos»). Reglas en estándar §17.11; dueño en `docs/arquitectura.md`.
+- **`kit/camara.js`:** `CAM.conMano(M)` (los dedos que la mano atiende no pasan por el agarre de cosas chicas ni por la
+  selección con doble toque) y `orbitar()` (girar y acercar con los topes de los controles). Se rearmaron todas las piezas.
+- **Página de prueba:** `interactivos/maitl/` (figuras simples hechas en la página, no modelos; sin armado). Ganchos en
+  `window.__maitl`. Valores de la prueba, no medidos: boca del mechero a 14.5 cm, zona de la flama a 18.5 cm ± 1.6 cm, 4 s para calentar.
+- **Pruebas:** `probar-maitl-nucleo.mjs` (node, segundos) y `probar-maitl.mjs` (Chrome, unos 13 min por los dos monos;
+  `MONO=600` para una pasada corta). Correr con `turno.mjs "probar-maitl" "node …/probar-maitl.mjs"`.
+- **Decidido sin preguntar:**
+  - (15 dic) La altura iba en una perilla en la orilla. **Gato la probó en su cel el 16 dic: el agarre ya no se suelta,
+    pero la perilla tapa pantalla y se siente ajena.** Cambio del 16 dic: flecha vertical pegada al objeto (arrastrarla
+    sube y baja, el objeto va con el dedo), altura de tarea (al llegar sobre una zona se acomoda cerca de su altura) y
+    la perilla solo dentro de «Controles alternativos» (`alternativos: elemento`).
+  - «Cerca» quedó fuera de la tolerancia (tolerancia + 8 mm, aro ámbar): el último tramo lo hace el alumno con la
+    flecha, y sobre una superficie nunca se pone solo. Es un número por zona (`cerca`); la página de prueba usa 2.1 cm
+    en la flama para no caer en «muy abajo». Si Gato lo quiere ya dentro, es bajar ese número.
+  - La flecha no recibe dedos como elemento (`pointer-events: none`): se decide por su rectángulo exacto. Chrome le
+    pasaba toques que caían a ~8 px de ella y un arrastre para mover el objeto terminaba bajándolo.
+  - Con la cámara muy de arriba la altura casi no se ve: ahí un px de dedo vale a lo más 1.7 veces lo que de frente.
+  - Un gesto que movió el objeto no cuenta como toque (dos correcciones finas seguidas sobre el objeto lo soltaban).
+  - Con algo en la mano, un dedo en cualquier parte lo mueve (no solo sobre el objeto); la cámara queda en dos dedos.
+  - Soltar en el aire deja caer el objeto y la página decide la consecuencia (en la prueba se rompe y sale otro).
+  - El objeto sigue al dedo a 1.2 m/s como máximo: con la cámara casi al ras no brinca, pero ahí el fondo es poco preciso.
+  - El dedo manda desde los 4 px con algo en la mano (para corregir de a poquito); un toque aguanta 8 px de temblor.
+- **Falta:** probar en el cel de Gato (todo se probó con toques sintéticos de Chrome); Safari de iPhone (sin vibración);
+  migrar las piezas de C (pedido arriba); el objeto no choca con otros al moverse de lado (solo no baja de lo que tiene debajo).
+
+
+## Notas para retomar — A (Ollin fase 1 y calidad del kit; encargo del 16 dic)
+
+- **Parte 2 · núcleo y térmico:** `kit/ollin/nucleo.js`, `termico.js`, `mates.js`, `ambiente.js`, `datos/termico.json`,
+  `datos/calibracion.json` (de prueba). Suite: `node plantilla/modelos/kit-instrumentos/fuentes/probar-ollin.mjs` (node,
+  segundos, sin semáforo; en la CI cuando cambia `kit/ollin/`). Qué se construyó, en qué se apartó del diseño y qué
+  falta: `docs/motor.md` §19. Guía para C: `docs/ollin-piezas.md`. Validación: `docs/validacion-ollin.md`.
+- La huella de regresión (`abf6b92eaafb2997`) está fija en la suite: si un cambio la mueve, se justifica.
+- Medida del cel de Gato (p95 2.6 µs, huella `28b32edbe1c94950`) anotada en `docs/motor.md` §11.3 y `docs/rendimiento.md`.
+  Falta marca y modelo del cel.
+- **No se hizo** (no era del encargo o toca piezas de C): `mezcla.js` → mundo, `fenomenos.js`, `grafica.js`, Guíame con
+  `M.estado()`, inspector `?ollin=1`, reglas M/N en `revisar-duenos.mjs`.
+- **Parte 3 · ambiente:** `kit/ollin/datos/lugares.json` (77 lugares de INEGI + Tizapán por omisión, ≈ 2300 m → 92.4 °C),
+  `kit/ollin/lugares.js`, selector `kit/ollin/donde.js` + `donde.css` («¿Dónde estás?», «Otra altitud…», temperatura del
+  salón, «Usar mi ubicación» opcional: solo la altitud, sin guardar ni enviar). Página de prueba `interactivos/ollin/`
+  (sin armado, como la de Maitl). Suite: `turno.mjs "probar-ollin-pagina" "node …/probar-ollin-pagina.mjs"` (Chrome,
+  menos de un minuto). Detalle y fuentes: `docs/motor.md` §19.1.
+- **Parte 4 · peligro:** `M.mano(pos, { sostiene })`, `M.ver("mano")` (`temperatura_C`, `nivel`, `causa`), eventos
+  `peligro_aviso` / `peligro_rojo` / `peligro_pasa`, `M.peligroEn(id o punto)` y `M.umbralesPeligro()`. Umbrales en
+  `calibracion.json` (44 y 49 °C, de Gato). Documento para Tlamatini: `docs/ollin-peligro.md`. Ninguna pieza conectada.
+- **A C · conectar la mano (cuando migren una pieza a Ollin):** una línea por evento de Maitl: al mover,
+  `M.mano([x, y, z], { sostiene: id })`; al soltar, `{ sostiene: null }`. Con eso Tlamatini ya recibe los avisos.
+  Guía: `docs/ollin-peligro.md` y `docs/ollin-piezas.md`.
+- **Parte 5 · calidad:** `npm run tipos` (tsc --checkJs: todo el kit en modo normal, `kit/ollin/` en estricto) y
+  `npm run lint` (ESLint) entran a la CI. Salieron 160 avisos de tipos y 85 del linter; ninguno era una falla que viera
+  el alumno: anotaciones que faltaban, imports sin usar y una variable muerta (`c0` en `gestos.js`). Se rearmaron las
+  piezas. Detalle: `docs/arquitectura.md`, «Calidad del kit».
+- **A C · tipos y linter:** sus piezas no entran todavía (solo el kit). Si quieren sumarlas, es agregar la carpeta a
+  `tsconfig.json` (`include`) y a `eslint.config.js` (`files`).
+- **Parte 1 · referencias de calor (hecha el 16 dic, cuando Gato dio el fichero):** copia en `docs/referencias/calor.md`
+  y cada valor como fila de `probar-referencias-calor.mjs` (node; va con las suites de Ollin): 25 ok, 0 MAL, 19 PEND
+  (valores que todavía no viven en el código; cada uno dice dónde entra). Hallazgos al final del propio fichero: el
+  «5.4×» es de 0 a 100 °C (de 20 a 92 da 7.5) y el vidrio del tubo sube a ≈ 430 °C con agua por el `h_pelicula` de
+  prueba (medición T1).
+- **Suites tras la parte 5 (18 afectadas, con turno):** 13 pasaron a la primera. Clasifica (53), separación (19) y
+  `probar-camara` (1) fallaron en la corrida larga y **pasaron completas al repetirlas solas** (87 de 87, 51 de 51,
+  TODO BIEN), igual que con el código anterior: fue la carga de la máquina (esa noche corrían Blender y otros carriles),
+  no el cambio. Dinamómetro (1) y vacunas (2) fallan igual antes y después: son de C y quedaron en su archivo. Ojo: una
+  corrida de 18 suites tarda 2 h y detiene a los demás carriles; conviene partirla.
+- **Parte 6 · mono de todas las piezas:** `probar-mono.mjs` (Chrome, 360 × 640 @3, puerto 8041) descubre solo toda
+  página que carga `../kit/` (hoy 15) y le da 3000 gestos al azar; revisa errores, cuadros trabados, NaN, cámara y
+  controles fuera de pantalla. Uso: `node turno.mjs "probar-mono" "PIEZAS=balanza MONO=3000 SEMILLA=7 node probar-mono.mjs"`
+  (`FUENTE=1`, `TRAZA=1`). Tarda unos 4 min por pieza (una hora todas): **no** está en `suites-cambiadas.mjs`; se corre
+  a mano antes de cerrar una zona. Corrida del 16 dic: 15 piezas, 58 000 gestos; en las de C, ningún error de JavaScript ni página
+  trabada. Lo de las piezas de C quedó como pedido en `docs/carriles/C.md` (por encargo de Gato). Evidencia:
+  `%TEMP%\carril-A\mono\` (capturas y bitácoras); los tres guiones de reproducción quedaron junto a la prueba: `repro-mono-camara.mjs`, `repro-mono-micro.mjs` y `repro-mono-probeta.mjs` (con turno).
+- **✅ Arreglado el 16 dic (commit 44a9983; ver «Cámara bajo la mesa» abajo).** Antes: **F1, la cámara queda bajo la mesa (`kit/camara.js`, todas las piezas 3D):** seis pellizcos de abrir
+  (dos dedos de 40 a 280 px) cerca de la orilla de abajo del lienzo, en x = 180. Reproducido 3 de 3 con
+  `repro-mono-camara.mjs` (maitl: cámara de 0, 0.981, 1.829 a 0.006, −0.041, 0.462; también balanza y mechero). `dentro()` y
+  `pegada()` dan falso, `rescates` queda en 0 y la pantalla sin nada; «Ver todo» la regresa. Causa probable, **sin
+  probar**: `revisar()` deja el punto que se mira dentro de la caja de las mallas holgada 10 %, y esa holgura también
+  baja de la mesa. Arreglo propuesto: no dar holgura hacia abajo y contar «bajo la mesa» como motivo de rescate. No se
+  arregló en este encargo: cambia la cámara de todas las piezas y pide correr todas las suites.
+- **✅ Confirmado y arreglado el 16 dic (commit c71918d; ver «Controles alternativos» abajo).** Antes: **F2:** en microscopio-demo y estereoscopio a 360 px el panel de «Controles
+  alternativos» de la escena se sale 26 px por la derecha (`button#b-luz` en 112–386). Lo vio el mono tres veces; no
+  se aisló en un guion aparte.
+- **Pendiente de A · microscopio-demo:** `cam()` NaN al entrar y «la vista 3D del microscopio quedó vacía» al primer
+  gesto sobre la bienvenida, abierto con `?captura=frio&bienvenida=1` (combinación que solo usa el mono): puede ser
+  artefacto. Guion listo: `repro-mono-micro.mjs`.
+- **Cámara bajo la mesa (arreglo, 16 dic, OK de Gato):** en `kit/camara.js` la caja que limita el punto que se mira ya no
+  tiene holgura hacia abajo (`suelo` = lo más bajo de las mallas) y `bajoLaMesa()` cuenta como motivo de rescate junto
+  con `dentro()` y `pegada()`. Ganchos nuevos para pruebas: `CAM.suelo()` y `CAM.bajoLaMesa()`. Con el mismo guion
+  (`repro-mono-camara.mjs`): maitl queda en y = +0.007 m (antes −0.041), balanza +0.008 (antes −0.041), mechero −0.004
+  con el suelo en −0.008 (antes −0.070). Regresión en `probar-camara.mjs` (paso 6, cuatro piezas).
+  **Lo que queda:** tras esos pellizcos la cámara termina a ras de la mesa, mirando casi horizontal: se ve la mesa y
+  parte de las piezas, no la pantalla vacía, pero no es buena vista y no hay rescate (no está «bajo»). Propuesta, sin
+  hacer: contar «a ras de mesa» (menos de ~5 % de la diagonal sobre el suelo) como rescate; hay que revisar antes que
+  ninguna vista de Guíame use una pose así de baja, porque el rescate la desharía.
+- **«Controles alternativos» (arreglo, 16 dic):** medido con la prueba nueva `probar-alternativos.mjs` (3 piezas × 3
+  anchos × 2 vistas). Había dos defectos en `kit/demo.css`: (1) el panel de la escena (`.alt-mesa`, microscopio y
+  estereoscopio) se anclaba a la izquierda de su botón con 300 px de ancho: se salía 39 px a 360 y 16 px a 390; ahora se
+  mide contra la barra `.acciones` (12 px de margen) y queda pegado arriba de ella; (2) la columna de `.mandos` crecía
+  con lo que traía: en el microscopio a 360 px la cuarta perilla y «Prender luz» quedaban cortadas 17 px, y en la balanza
+  a 412 px la nota y «Pesas a cero» 19 px; ahora es `minmax(0, 1fr)`. Cambio visible: el panel de la escena abre desde
+  la orilla izquierda de la barra y no desde su botón. No toqué CSS de las piezas.
+- **Límites de la corrida del mono:** el guion se corrigió entre corridas, así que la semilla 20261216 ya no repite las
+  trazas (valen los pasos mínimos); los últimos ajustes del guion pasaron `node --check` y el linter pero no se
+  corrieron; las primeras piezas de la corrida 1 usaron el armado anterior al de la parte 5.
+
+## Notas para retomar — A (Maitl con choques, turno justo, tandas del microscopio y Ollin verificado; 16 dic, tarde)
+
+- **Las 3 fallas de «arranque en frío» del microscopio no eran del arreglo de cámara (44a9983).** Fallan igual en
+  `ae71113`. Causa: el estado `E` de `microscopio-demo/demo.js` no traía `pinza`, `lam`, `pinzaVuelve` ni `pendiente`
+  hasta el primer reinicio; en el primer cuadro la pinza giraba `undefined × 0.9` = NaN, su caja entraba en la caja de
+  mallas de `kit/camara.js` y el `clamp` del punto que se mira lo contagiaba: cámara en NaN y vista vacía. Arreglo
+  (ee25a80): los cuatro campos en `E` desde el principio; además `revisar()` de la cámara descarta una caja con números
+  rotos (`CAM.cajasRotas` las cuenta). Usabilidad: 66 ok, 0 fallas. Esto cierra el pendiente «`cam()` NaN al entrar».
+- **Las 6 fallas de separación (Guíame, paso «agua») son intermitentes, no de un commit.** Corridas completas de
+  `captura-separacion.mjs`: `ae71113` 51 ok · `44a9983` 51 ok · `08b3ce1` 51 ok · árbol de trabajo 6 fallas a 412 px
+  (tanda de la mañana) y 6 a 390 px (17:54). El toque para la piseta cae en `papel_pesar`; las otras 5 fallas se
+  derivan de esa. Última corrida en el árbol de trabajo (20:31, ya con choques y Ollin 1.1.0): 51 ok, 0 fallas.
+  Cuenta: 2 fallas en 6 corridas completas, en anchos distintos. Sin causa hallada; pedido a quien lleve separación:
+  antes de tocar la piseta en el paso «agua», esperar a que el papel de pesar termine de moverse.
+- **Maitl · parte 1 (87dc1aa), revisión de B:** (a) el movimiento se muestrea cada 4 mm, se detiene en la orilla de una
+  superficie más alta y sube a velocidad de mano (sin brinco); (b) `cerrarGesto()` en `blur` de la ventana,
+  `visibilitychange`, `lostpointercapture`, mouse sin botón y «abajo» repetido; el mouse captura el puntero en el
+  lienzo; (c) `M.cancelar(donde?)` vacía la mano sin `alSoltar`/`alCaer`/`alPoner`. **Puntos 4–6, decididos:** 4) los
+  avisos de zona van en pareja y `alSalir(obj, idZona, motivo)` dice «movido | puesto | soltado | cancelado»;
+  5) una superficie ocupada niega con «ocupado» salvo `varios: true` (y con choques nada se encima); 6) al poner, el
+  objeto se desliza al centro a velocidad de mano en vez de brincar; `centra: false` sigue valiendo.
+  Prueba nueva en Chrome: `probar-maitl-gestos.mjs` (≈ 1 min; mouse a 1280 × 800 y dedos a 360 × 640).
+- **Maitl · parte 2 (c0da4b2), choques:** `kit/formas.js` (solo números): `caja`, `cilindro`, `capsula`, de pie.
+  Cada objeto declara `forma` (el tipo solo: las medidas salen de su `base`; o la forma completa) y la página da
+  `obstaculos: () => [{ id, x, y, z, forma, acepta? }]`. Lo que se carga no atraviesa: si puede pasar por encima sube,
+  si no resbala por un lado; al soltarlo se apoya en lo que tiene abajo (la tapa de un sólido solo si su
+  `acepta(obj) === true`; si no, resbala al lado); si le quitan el apoyo, cae. La cámara usa la misma regla
+  (`CAM.conSolidos`, `sacarPunto`): no entra en los sólidos ni baja de la mesa (`CAM.sacadas`). Sin `forma` todo sigue
+  igual: ninguna pieza de C cambia hasta que declare formas. Costo medido en node: 18–33 µs por cuadro con 2 objetos y
+  4 obstáculos (tope 100 µs); cámara 0.3 µs. El mono (`probar-maitl-nucleo.mjs` §10, 4 semillas) revisa que nada quede
+  encimado ni flotando. En la página de prueba: la cápsula es cilindro, el tubo cápsula, el mechero dos cilindros; la
+  gradilla **no** es obstáculo (el tubo se guarda dentro).
+  **Sin fuente:** `claude/plan-motores.md` no está en el repo, en sus ramas ni en `Descargas\amoxtli-docs`; se hizo con
+  lo que dice el encargo. Si el plan pedía algo más (formas acostadas o giradas, por ejemplo), falta.
+- **turno.mjs · parte 3 (4cf0ab8):** antes de esperar revisa que la marca sea una expresión regular y que reconozca
+  cada suite del comando; si no, sale con 2 y propone la marca. Cola justa: cada espera deja una ficha en
+  `semaforo-pruebas-cola/` (junto al semáforo) y solo pasa la más vieja; las fichas de procesos muertos se limpian.
+  Al terminar dice cuánto duró y avisa si pasó de 30 min. Prueba: `probar-turno.mjs` (node, semáforo temporal).
+  **B y C tienen que traer este `turno.mjs` a su rama** para formarse en la cola: con el viejo siguen entrando por
+  suerte.
+- **Microscopio · parte 4 (735f878):** `TANDA=1…4` o `SOLO=grupo,grupo` en `captura-demo.mjs`. Medido: 10, 6, 8 y
+  4 min (319 pruebas, 0 fallas); completa ≈ 29 min. Cambio de conducta: ahora sale con 1 si algo falla (antes 0 siempre).
+  El grupo `aulas` solo corre con `SOLO=aulas`, como antes.
+- **Ollin · parte 5 (2654ad3), `termico.js` 1.1.0:** alambre `nicrom_0.5mm` (τ calentar 1.2 s hacia 950 °C en la flama
+  azul, τ enfriar 4.8 s, `alambre_rojo` a 800 °C, deja de brillar a 525 °C); evaporar cuesta 7.45× calentar (meta
+  7.5×); hervir a gas medio 39 s (meta 10–60 s); `ebullicion_violenta` (atención) para recipientes `boca_angosta` en la
+  flama, sin agitar y a menos de 25 °C de hervir. La huella de regresión pasó de `abf6b92eaafb2997` a
+  `661b72ae147a3b37` porque el estado creció 3 celdas; las prácticas dan lo mismo bit a bit (16 muestras contra HEAD).
+  **Verificar:** calor específico del nicrom (450 J/kg·K, sin fuente abierta); histéresis del rojo (25 °C) y los
+  umbrales de ebullición violenta son de calibración, ilustrativos. El alambre no se calienta en la flama amarilla
+  (el fichero solo da datos de la azul).
+- **Maitl · controles fijos que se sueltan al alejarse (bug de Gato en el mechero; 17 dic):** `fijos: () => [{ id, x, y, z,
+  radio, suelta? }]` en `crearMano` / `crearAgarre`. Con la mano vacía, el dedo sobre uno lo agarra (gesto «control»);
+  `alMoverControl(c, { dx, dy })` le da a la página lo que avanzó el dedo. Si el dedo pasa a más de `suelta` radios de
+  la **orilla** del control (por omisión 1, o sea 2 radios del centro) se suelta solo con el motivo «alejado», aunque
+  el dedo siga abajo, y lo que falta del gesto no mueve nada (ni la cámara). `estado().postura` = "neutra" | "control"
+  | "carga": al soltar vuelve a «neutra». **Decisión mía, por confirmar con Gato:** «más de un radio» lo leí como un
+  radio más allá de la orilla; si era desde el centro, es `suelta: 0`. **El mechero de C no usa Maitl todavía**: el
+  arreglo queda en el kit y probado en la página de Maitl (el collarín); para que el bug de Gato desaparezca en el
+  mechero, C tiene que declarar su palanca y su collarín como `fijos` (pedido en `docs/carriles/C.md`).
+  Pruebas: `probar-maitl-nucleo.mjs` §11 (node, con mono de 20 000 pasos) y `probar-maitl-gestos.mjs` (Chrome).
+- **Mono por pantalla:** `PANTALLA=360x640 | 390x844 | 412x915 | pc` en `probar-mono.mjs` («pc» = 1280 × 800 a DPR 1
+  **con dedos**: el mono solo sabe tocar; el mouse no se prueba ahí).
+
+## 17 dic · Caquiztli construido, ajustes.js y las dos piezas de ejemplo
+
+- **Caquiztli** (`docs/sonido.md` §0): el motor elige el sonido por material · acción; Gato solo veta
+  (`kit/sonidos/vetos.js` para todos, `ajustes.sonidosVetados` en un aparato). Banco de 376 sonidos generado de la sala
+  (`hacer-banco-sonidos.mjs`); fuera, los 4 genéricos reciclados. CI: `npm run revisar:sonido`.
+  **Decisiones mías, por confirmar con Gato:** las etiquetas de los 91 objetos de la sala (tabla `ETIQUETAS` en
+  `hacer-banco-sonidos.mjs`; ahí se corrigen); volumen parejo = la misma ganancia (0.6) para todo sobre la igualación
+  RMS que ya existía, así que los tornillos y perillas, que antes iban más bajos (0.32–0.5), ahora suenan como los
+  golpes; el crujido del objetivo de 40× pasó de sintetizado a un archivo de la sala.
+- **ajustes.js**: 9 campos validados, avisos de cambio (también entre pestañas), migra `codice-volumen` y
+  `cv-manos-estilo`. Prueba en node en la CI (`npm run revisar:ajustes`). `kit/calidad.js` usa la calidad del aparato
+  si el enlace no trae `?calidad=`.
+- Pedidos a C para pasar sus piezas: `docs/carriles/C.md` (17 dic).
+
+### Para C · el núcleo de Caquiztli está listo (17 dic): ya puedes migrar tus eventos
+
+Gato retiró la regla del 12 dic («cada objeto su sonido, sin reciclar»): el motor elige **solo por material · acción**,
+así que «vidrio · golpe suave» suena igual en la probeta, la balanza y el microscopio. Pasos y ejemplo en
+`docs/carriles/C.md` («Pedidos de A a C · 17 dic · sonido») y `docs/sonido.md` §0. Si una acción tuya no está en el
+vocabulario o no tiene sonidos en el banco, avísame: se agrega al núcleo o a la sala, no a la pieza.

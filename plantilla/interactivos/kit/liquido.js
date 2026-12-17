@@ -271,7 +271,7 @@ export function crearChorro(escena) {
 // nodo: la gota del modelo (`embudo_gota`, `gotero_gota`), quieta en la punta. Se repite: crece en la punta (crecer s),
 // cae hasta `hasta` (y en las coordenadas de su padre) y desaparece; alLlegar() al tocar. ritmo(): segundos entre gotas
 // (puede cambiar: el embudo gotea más rápido con más líquido; null = no gotea). Para una sola gota: soltar().
-export function crearGota(nodo, { hasta, crecer = 0.35, ritmo = () => null, alLlegar } = {}) {
+export function crearGota(nodo, { hasta, crecer = 0.35, ritmo = () => null, alLlegar } = /** @type {Record<string, any>} */ ({})) {
   const y0 = nodo.position.y, s0 = nodo.scale.clone();
   let fase = "espera", t = 0, v = 0, espera = 0, una = false;
   nodo.visible = false;

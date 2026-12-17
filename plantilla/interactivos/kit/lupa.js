@@ -62,6 +62,7 @@ export function crearLupa({ contenedor, titulo = "", etiqueta = titulo, min = 0,
   const alMoverDedo = (ev) => { if (!arr || ev.pointerId !== arr.pid || !geo) return; const d = (ev.clientX - arr.x0) / geo.ppu; mover(arrastre === "escala" ? arr.v0 - d : arr.v0 + d, false); };
   const fin = (ev) => { if (!arr || ev.pointerId !== arr.pid) return; arr = null; mover(valor(), true); };
   const tecla = (e) => { const s = e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : 0; if (!s) return; e.preventDefault(); mover(valor() + s * pasoTecla, true); };
+  /** @type {[string, any][]} */
   const EVS = alMover ? [["pointerdown", abajo], ["pointermove", alMoverDedo], ["pointerup", fin], ["pointercancel", fin], ["keydown", tecla]] : [];
   for (const [t, f] of EVS) el.addEventListener(t, f);
   const alTamano = () => pintar();

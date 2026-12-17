@@ -9,7 +9,7 @@
 import * as THREE from "three";
 
 // oscilador amortiguado hacia `objetivo` (x'' = −ω²(x − objetivo) − 2ζω x'), con topes que frenan y avisan
-export function crearResorte({ frecuencia = 1, amortiguamiento = 0.2, x = 0, min = -Infinity, max = Infinity, alTope } = {}) {
+export function crearResorte({ frecuencia = 1, amortiguamiento = 0.2, x = 0, min = -Infinity, max = Infinity, alTope } = /** @type {Record<string, any>} */ ({})) {
   let pegado = false;                             // recargado contra un tope: no vuelve a avisar hasta que se despegue
   const R = {
     x, v: 0, objetivo: x,

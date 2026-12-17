@@ -1,0 +1,40 @@
+{
+  "version": "prueba-1 (2026-12-16)",
+  "nota": "Calibración DE PRUEBA de Ollin: ningún valor de «termico» está medido todavía en la escuela (docs/motor.md §10). Sirve para armar mesas y pruebas; las piezas reales usarán la calibración medida. Los comentarios de cada valor van en «notas».",
+  "ambiente": { "lugar": "tizapan-cdmx", "altitud_m": 2300, "temperatura_C": 22, "humedad": 0.4, "corriente": 0 },
+  "termico": {
+    "potencia_util_W": 250,
+    "h_aire_W_m2K": 8,
+    "emisividad": 0.9,
+    "h_pelicula_W_m2K": 500,
+    "h_seco_W_m2K": 50,
+    "k_e_kg_s_m2_Pa": 5e-8,
+    "k_d_1_s": 0.05,
+    "contacto_W_m2K": { "apoyado": 100, "pinza": 50 },
+    "caliente_C": { "entra": 50, "sale": 45 },
+    "casi_seco_mL": { "entra": 2, "sale": 5 },
+    "ebullicion_violenta": { "margen_C": 25, "histeresis_C": 2, "agitacion_min": 0.2 },
+    "flama": {
+      "aire_primario_max": 1, "lambda_1": 0.3, "lambda_2": 0.8, "gas_poco": 0.3, "factor_amarilla": 0.6,
+      "llave_max_grados": 90, "collarin_max_grados": 90,
+      "zona": { "radio_m": 0.03, "alto_min_m": 0.02, "alto_max_m": 0.12, "franja_m": 0.01 }
+    }
+  },
+  "peligro": { "aviso_C": 44, "rojo_C": 49, "histeresis_C": 2, "radio_m": 0.05 },
+  "notas": {
+    "ambiente.altitud_m": "Tizapán, Álvaro Obregón, CDMX ≈ 2300 m (dato de Gato; INEGI da 2309 m a la localidad «Álvaro Obregón»). Con la atmósfera estándar: 76.7 kPa y el agua hierve a 92.4 °C.",
+    "ambiente.temperatura_C": "de prueba; lo pone el alumno o la medición T9",
+    "ambiente.humedad": "de prueba; medición T9",
+    "termico.potencia_util_W": "250 W: el valor de hoy en separacion.js, «verificar» (medición T1/T8)",
+    "termico.h_aire_W_m2K": "8: valor típico sin fuente abierta, «verificar» (T3)",
+    "termico.emisividad": "0.9 de prueba, «verificar»",
+    "termico.h_pelicula_W_m2K": "500 de prueba, «verificar» (T1 con dos termómetros)",
+    "termico.h_seco_W_m2K": "50 de prueba: costra seca contra la pared",
+    "termico.k_e_kg_s_m2_Pa": "5e-8 de prueba (T3 destapado menos tapado)",
+    "termico.k_d_1_s": "0.05 de prueba (qué tan rápido se disuelve)",
+    "termico.contacto_W_m2K": "de prueba",
+    "termico.ebullicion_violenta": "ilustrativo (no es física, es cuándo avisar): el aviso para Tlamatini entra cuando al líquido quieto de un recipiente de boca angosta le faltan 25 °C para hervir (unos 10 s antes, a medio gas); moverlo (agitar ≥ 0.2) lo quita. docs/referencias/calor.md §5",
+    "termico.flama": "umbrales y zona de prueba; al migrar el mechero se copian los de quemador.js (docs/motor.md §6, riesgo 1)",
+    "peligro": "44 °C (aviso) y 49 °C (rojo): los dio Gato en el encargo del 16 dic; la fuente va en docs/referencias/calor.md. Histéresis y radio: de prueba."
+  }
+}

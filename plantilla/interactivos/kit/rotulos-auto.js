@@ -26,10 +26,10 @@ export function instalarRotulos({ cada = 120 } = {}) {
     if (!cont || cont.hidden || !cont.getClientRects().length) return;
     const z = cont.getBoundingClientRect(), cajas = [], els = new Map();
     let k = 0;
-    for (const el of cont.querySelectorAll(".rotulo")) {
+    for (const el of /** @type {NodeListOf<HTMLElement>} */ (cont.querySelectorAll(".rotulo"))) {
       if (el.hidden || el.style.display === "none") { el.classList.remove("kit-encimado"); continue; }
       const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
-      const dx = el.__kx || 0, dy = el.__ky || 0, id = "r" + k++;       // su lugar propio: sin lo que el kit ya lo corrió
+      const dx = /** @type {any} */ (el).__kx || 0, dy = /** @type {any} */ (el).__ky || 0, id = "r" + k++;       // su lugar propio: sin lo que el kit ya lo corrió
       cajas.push({ id, x: r.left - dx + r.width / 2, y: r.top - dy, w: r.width, h: r.height });
       els.set(id, el);
     }

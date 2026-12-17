@@ -12,7 +12,7 @@
 //       viene con Git, para un certificado de un solo uso en la carpeta temporal; por defecto HTTP/1.1, el caso peor)
 //     CORRIDAS=3 (cada pieza y calidad se mide 3 veces; cuenta la mediana) · CASCADA=1 (cada archivo: cuándo se pidió y cuándo llegó)
 // Antes de correrla: ningún otro carril con suites corriendo (lección 3); las medidas con la PC ocupada no valen.
-import { spawn, execFileSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { createServer } from "node:http";
 import { createSecureServer } from "node:http2";
 import { readFile, mkdtempSync, writeFileSync, readFileSync } from "node:fs";

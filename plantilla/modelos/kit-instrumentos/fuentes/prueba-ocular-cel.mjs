@@ -8,9 +8,8 @@
 //   · Guíame acerca la cámara a la pieza del paso y «Ver todo» regresa al encuadre de todos los controles.
 // Con el semáforo: node turno.mjs "prueba-ocular-cel" "node prueba-ocular-cel.mjs micro && node prueba-ocular-cel.mjs estereo"
 import "./armado-al-dia.mjs";
-import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { readFile, mkdtempSync, writeFileSync } from "node:fs";
+import { readFile, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -129,7 +128,7 @@ try {
     await quieto();
     const lim = JSON.parse(await ev(`JSON.stringify((() => { const b = document.querySelector("#lienzo-o").getBoundingClientRect(); const out = {}; for (const c of ${JSON.stringify(M ? ["macro", "revolver", "interruptor"] : ["enfoque", "selector", "interruptor_arriba"])}) { const p = ${H}.pantallaControl(c); out[c] = !!p && p.x >= b.left - 4 && p.x <= b.right + 4 && p.y >= b.top - 4 && p.y <= b.bottom + 4; } return out; })())`));
     ok(`${et} tras girar mucho, las piezas siguen en el cuadro`, Object.values(lim).every(Boolean), JSON.stringify(lim));
-    const v2 = JSON.parse(await ev(`JSON.stringify((() => { const b = document.querySelector("#lienzo-o").getBoundingClientRect(); for (const fy of [0.5, 0.3, 0.7]) for (const fx of [0.5, 0.3, 0.7, 0.15, 0.85]) { const x = b.left + b.width * fx, y = b.top + b.height * fy; if (document.elementFromPoint(x, y)?.tagName === "CANVAS" && !${M ? `${H}.controlEn(x, y)` : `${H}.nodoEn(x, y)`}) return { x, y }; } return null; })())`));
+    JSON.parse(await ev(`JSON.stringify((() => { const b = document.querySelector("#lienzo-o").getBoundingClientRect(); for (const fy of [0.5, 0.3, 0.7]) for (const fx of [0.5, 0.3, 0.7, 0.15, 0.85]) { const x = b.left + b.width * fx, y = b.top + b.height * fy; if (document.elementFromPoint(x, y)?.tagName === "CANVAS" && !${M ? `${H}.controlEn(x, y)` : `${H}.nodoEn(x, y)`}) return { x, y }; } return null; })())`));
     const centro = { x: ancho / 2, y: (med.lienzo[1] + med.lienzo[3]) / 2 };
     for (let k = 0; k < 4; k++) await pellizco({ x: centro.x - 30, y: centro.y }, { x: centro.x + 30, y: centro.y }, { abre: 60 });   // abrir = acercar
     await quieto();

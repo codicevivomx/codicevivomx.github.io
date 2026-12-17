@@ -8,9 +8,8 @@
 //    mesa.html (varios modelos en una mesa, arrastrar a un destino, lupa 2D, arrastre y flecha 2D, encuadre con la tarjeta) y
 //    tiempo.html (sostener para verter, reloj acelerado y clic fantasma con toques reales) y
 //    pulido.html (12 dic: toques con prioridad y zona de 40 px, rescate de piezas, un panel a la vez, etiquetas, «Ver todo»).
-import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFile, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFile, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

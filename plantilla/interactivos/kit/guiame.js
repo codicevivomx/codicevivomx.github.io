@@ -49,7 +49,7 @@ export function crearGuiame({ pasos, sesion, listo, alListo, alCambiarPaso, resp
     $("pasos-pastilla").textContent = fin ? "¡Listo!" : `Paso ${n} · ${pasos[G.paso].titulo}`;
     alCambiarPaso?.(G.paso);
     document.querySelectorAll("#pasos-lista li").forEach((li, k) => {
-      li.dataset.estado = k < G.paso ? "hecho" : k === G.paso ? "actual" : "";
+      /** @type {HTMLElement} */ (li).dataset.estado = k < G.paso ? "hecho" : k === G.paso ? "actual" : "";
       li.setAttribute("aria-label", `${k + 1}. ${pasos[k].titulo}${k < G.paso ? " (hecho)" : ""}`);
     });
   }
