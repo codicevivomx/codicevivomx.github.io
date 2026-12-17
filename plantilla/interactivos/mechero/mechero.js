@@ -845,7 +845,7 @@ const angLlave = (ev) => {
 const GIROS = {
   // la palanca de cuarto de vuelta cae en su tope a menos de 3°: el dedo dejaba la llave en 1° (flama viva) y los giros cortos ya no la movían
   gas: crearGiro({ angulo: angLlave, min: 0, max: 90, valor: () => MQ.Q.llave, poner: (v) => MQ.ponerLlave(v < 3 ? 0 : v > 87 ? 90 : v), muesca: 15 }),
-  aire: crearGiro({ centro: () => aPantalla(partes.mechero_collarin.getWorldPosition(new THREE.Vector3())), min: 0, max: 90, ganancia: 0.5, sentido: -1,
+  aire: crearGiro({ centro: () => aPantalla(partes.mechero_collarin.getWorldPosition(new THREE.Vector3())), min: 0, max: 90, ganancia: 1, sentido: -1, zonaMuerta: 22,   // Gato (16 dic, en su cel): un cuarto de vuelta del dedo lo abre todo; junto al eje (22 px) no cuenta, para que no brinque
     valor: () => MQ.Q.collarin, poner: (v) => MQ.ponerAire(v), muesca: 15 }),
 };
 const PISTA_GIRO = { gas: "Gira la palanca con el dedo, dando la vuelta alrededor de su eje.", aire: "Gira el collarín: da la vuelta con el dedo alrededor del tubo." };

@@ -1146,7 +1146,7 @@ function prepararGestos() {
   GIROS = {
     gas: crearGiro({ angulo: angLlave, min: 0, max: 90, valor: () => MQ.Q.llave, poner: (v) => MQ.ponerLlave(v), muesca: 15 }),
     // el collarín: media vuelta del dedo alrededor del tubo lo abre del todo (visto de frente, hacia la derecha abre)
-    aire: crearGiro({ centro: () => aPantalla(partes.mechero_collarin.getWorldPosition(V3())), min: 0, max: 90, ganancia: 0.5, sentido: -1,
+    aire: crearGiro({ centro: () => aPantalla(partes.mechero_collarin.getWorldPosition(V3())), min: 0, max: 90, ganancia: 1, sentido: -1, zonaMuerta: 22,
       valor: () => MQ.Q.collarin, poner: (v) => MQ.ponerAire(v), muesca: 15 }),
   };
   PELL = crearPellizco({ flojo: 0.25, firme: 0.7, resbala: 70,

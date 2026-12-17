@@ -288,10 +288,10 @@ if (va("llave")) {
 if (va("collarin")) {
   await reinicia({ llave: 90, collarin: 0, encendido: true, tela: "tripie", capsula: "tripie" }); await vista("collarin");
   await grabar("gesto-8-collarin", async () => {
-    await D.girarAlrededor("aire", "collarin", 100); const c1 = await E("collarin");
+    await D.girarAlrededor("aire", "collarin", 50); const c1 = await E("collarin");
     await foto("gesto-8-collarin");
-    anota("collarín · girar el dedo alrededor del tubo lo abre (100° de dedo ≈ 50°) y la flama pasa a azul", c1 > 35 && c1 < 65 && (await E("tipo_de_flama")) === "azul", { collarin: c1, flama: await E("tipo_de_flama") });
-    await D.girarAlrededor("aire", "collarin", 170);
+    anota("collarín · girar el dedo alrededor del tubo lo abre (50° de dedo = 50°) y la flama pasa a azul", c1 > 35 && c1 < 65 && (await E("tipo_de_flama")) === "azul", { collarin: c1, flama: await E("tipo_de_flama") });
+    await D.girarAlrededor("aire", "collarin", 90);
     anota("collarín · tope al abrir del todo (90°)", (await E("collarin")) === 90 && (await S("giros()")).aire.tope === "max", { collarin: await E("collarin") });
     await D.girarAlrededor("aire", "collarin", -200);
     anota("collarín · girando al revés cierra hasta su tope (0°)", (await E("collarin")) === 0, { collarin: await E("collarin") });

@@ -23,6 +23,10 @@ declararSonidos("mechero", {
   collarin: { archivo: "mechero/sonidos/collarin", continuo: true, gan: 0.45 },
   "llave-gas": { continuo: true, gan: 0.35, tono: 700 },          // sin archivo propio: collarin.mp3 es del collarín
   gas: { archivo: "mechero/sonidos/gas", continuo: true, gan: 0.6 },
+  // Gato (16 dic): sacar el cerillo sonaba a cerillo prendiéndose y el tope de la llave al interruptor del microscopio.
+  // Cada uno con su objeto (sin archivo todavía: suena el respaldo hasta que la sala de sonidos elija)
+  "caja-cerillos": { respaldo: "trinquete", gan: 0.5 },
+  "llave-tope": { respaldo: "tope", gan: 0.5 },
   flama: { archivo: "flama", continuo: true, gan: 1.44 },
   // 18:25: con aire la flama zumba/ruge (ruido grave sintetizado hasta que la sala de sonidos le dé un archivo)
   rugido: { continuo: true, gan: 0.9, tono: 170 },
@@ -157,7 +161,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     if (Math.abs(v - a) < 1e-3) return;
     Q.llave = v;
     if (sonido) roceMovido("mechero/llave-gas", v - a, 120);
-    if ((v === 0 || v === 90) && a !== v) { sonar.interruptor(); vibrar(10); }
+    if ((v === 0 || v === 90) && a !== v) { sonarObjeto("mechero/llave-tope", 0.5); vibrar(10); }
     cambio();
   }
   // el collarín se gira siempre, también con la flama prendida (es el paso normal); solo el cañón quema (13 dic)

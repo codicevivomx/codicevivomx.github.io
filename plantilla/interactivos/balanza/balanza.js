@@ -141,6 +141,7 @@ const VISTAS = {
   fiel: { t: [0.203, 0.108, 0.02], d: [0.25, 0.2, 1], tam: 0.05 },
   platillo: { t: [-0.14, 0.15, 0.01], d: [-0.2, 0.85, 1], tam: 0.105 },
   cero: { t: [-0.176, 0.108, 0.0], d: [-0.35, 0.4, 1], tam: 0.05 },
+  ajuste: { t: [0.013, 0.108, 0.01], d: [0.05, 0.35, 1], tam: 0.21 },                 // la perilla de cero (izquierda) y el fiel (derecha) juntos
   guardada: { t: [0.01, 0.06, -0.14], d: [0.3, 0.7, 1], tam: 0.4 },
 };
 if (CAPTURA === "portada") Object.assign(VISTAS.completa, { tam: 0.26, t: [0.01, 0.075, 0.03] });
@@ -155,6 +156,8 @@ function poseVista(n) {
     // también cabe lo que se pone en el platillo: el espacio de la muestra más alta (la botella de 1 L, 254 mm)
     if (!espacioPlatillo) { espacioPlatillo = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.26, 0.17), new THREE.MeshBasicMaterial({ visible: false })); espacioPlatillo.position.y = 0.13; espacioPlatillo.raycast = () => {}; partes.balanza_platillo.add(espacioPlatillo); }
     const p = CAM.verTodo({ objetos: [...tocables, ...Object.values(objetos), espacioPlatillo], dir: VISTAS.completa.d, evitar: ["#b-laminilla", "#aviso"] }); if (p) return p; }
+  if (n === "ajuste" && CAM && renderer.domElement.clientWidth && renderer.domElement.clientHeight) {   // lo más cerca en que caben los dos, en la franja libre
+    const p = CAM.verTodo({ objetos: [partes.balanza_tornillo_cero, partes.balanza_fiel], dir: VISTAS.ajuste.d, evitar: ["#aviso"] }); if (p) return p; }
   const v = VISTAS[n], t = new THREE.Vector3(...v.t);
   return { p: t.clone().addScaledVector(new THREE.Vector3(...v.d).normalize(), distPara(camara.aspect < 1 && v.cel || v.tam)), t };
 }
@@ -349,6 +352,14 @@ function moverPesa(c, g, soltar = false) {
   if (p.muesca && !soltar && Math.round(v / p.paso) !== Math.round(E[p.v] / p.paso)) { sonarObjeto("balanza/pesa-muesca", 0.4); vibrar(6); }   // brinca de diente en diente
   if (!soltar) roceMovido("balanza/pesa-desliza", v - E[p.v], p.max / 2);
   E[p.v] = v; tocoAlgo();
+  if (c === "mover_10" && guiaActual?.id === "p10") yaCasi();
+}
+// paso de la pesa de 10 g (Gato, 16 dic): «ya casi» cuando el fiel se acerca a la raya; una vez por acercamiento
+let casiDicho = false;
+function yaCasi() {
+  const d = Math.abs(estado().desequilibrio);
+  if (d > 1) casiDicho = false;
+  else if (d <= 0.5 && d > 0.05 && !casiDicho) { casiDicho = true; aviso("Ya casi: el fiel está llegando a la raya. Mueve la pesa muy poquito."); }
 }
 function pasoPesa(c, d) { const p = PESAS[c]; moverPesa(c, redondo(E[p.v], p.paso) + d * (p.muesca ? p.paso : 0.1), true); revisarOrden(c); }
 function moverCero(d) {
@@ -732,7 +743,7 @@ function guiaDelPaso(s) {
 function pesaQueFalta() { return ["mover_500", "mover_100", "mover_10"].find((c) => E[PESAS[c].v] > 0) || "mover_10"; }
 // Guíame (estándar §3, 10 dic): al cambiar de paso la cámara va a la vista de la pieza que hay que tocar (solo al cambiar:
 // después el alumno gira como quiera) y la flecha cae sobre esa pieza; tocar una muestra señala la muestra, no el platillo
-const VISTA_PASO = { mesa: "completa", limpio: "platillo", ceros: "brazos", ajustar: "completa", poner: "completa", p500: "brazos",
+const VISTA_PASO = { mesa: "completa", limpio: "platillo", ceros: "brazos", ajustar: "ajuste", poner: "completa", p500: "brazos",
   p100: "brazos", p10: "brazos", cerca: "brazos", leer: "brazos", quitar: "completa", guardar: "brazos", pesas: "brazos", limpiar: "platillo", guardarla: "completa",
   // «altura» se queda en «completa»: agacharse lo hace el alumno (revisar es buscar), la cámara no lo hace por él
   altura: "completa", vidrio: "completa", pv: "brazos", leer_v: "brazos", sal: "completa", ps: "brazos", restar: "brazos", esperar: "completa", crisol: "completa", pc: "brazos" };
@@ -887,7 +898,8 @@ function conectarToques() {
     }
     if (!gesto.movio) return;
     if (gesto.eje) { gesto.val = limitar(gesto.val + FINOS[gesto.control].arrastre((dx * gesto.eje.ux + dy * gesto.eje.uy) * PESAS[gesto.control].max), 0, PESAS[gesto.control].max); moverPesa(gesto.control, gesto.val); }
-    else if (gesto.control === "girar_cero") GIRO_CERO.mover(ev);
+    else if (gesto.control === "girar_cero") { GIRO_CERO.mover(ev);
+      if (GIRO_CERO.tope && GIRO_CERO.girado > 45 && !gesto.topeDicho) { gesto.topeDicho = true; aviso("La perilla llegó a su tope: hacia ese lado ya no da más. Gírala hacia el otro lado."); } }
     else if (gesto.base) moverLlevarBase(ev);
     else if (gesto.frota) { FROTA.mover(ev); rayo(ev); planoArrastre.setFromNormalAndCoplanarPoint(ARRIBA, centroPlatillo()); gesto.pf = rc.ray.intersectPlane(planoArrastre, new THREE.Vector3()); cambio(); }
     else if (arrastre) { rayo(ev); if (rc.ray.intersectPlane(planoArrastre, pArr)) { objetos[arrastre.id].position.copy(pArr).setY(Math.max(0.004, pArr.y)); cambio(); } }

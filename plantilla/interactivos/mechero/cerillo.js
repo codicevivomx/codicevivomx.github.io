@@ -100,7 +100,7 @@ export function crearCerillo({ partes, escena, camara, E, MQ, MANO, aPantalla, r
     if (CER.fase === "sacando") {
       CER.s = Math.min(0.04, Math.max(0, ((ev.clientX - g.x0) * g.dir.x + (ev.clientY - g.y0) * g.dir.y) / g.dir.ppm));
       // afuera: el jalón que lo sacó no lo raspa (18:25); la mano lo vuelve a tomar y lo pasa por la lija en otro trazo
-      if (CER.s >= SACAR) { vibrar(10); sonarObjeto("mechero/cerillo", 0.25); CER.fase = "afuera"; CER.lado = ladoLija(); CER.cab = null; g.sacado = true; }
+      if (CER.s >= SACAR) { vibrar(10); sonarObjeto("mechero/caja-cerillos", 0.4); CER.fase = "afuera"; CER.lado = ladoLija(); CER.cab = null; g.sacado = true; }
       tocoAlgo(); return;
     }
     if (CER.fase === "afuera" && !g.sacado) { for (const e of ev.getCoalescedEvents?.()?.length > 1 ? ev.getCoalescedEvents() : [ev]) { moverRaspar(e); pasoRaspar(e); if (RASPA.hecho) break; } tocoAlgo(); }

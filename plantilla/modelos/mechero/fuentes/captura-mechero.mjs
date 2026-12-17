@@ -190,7 +190,7 @@ async function girarCollarin(grados, { radio = 36, pasos = 12 } = {}) {
   await puntero("arriba", en(90 - grados).x, en(90 - grados).y); await w(450);
 }
 // de a poco, mirando la flama (pasarse de aire la apaga), como el alumno
-const aireAzul = async () => { for (let k = 0; k < 10 && (await E("tipo_de_flama")) !== "azul"; k++) await girarCollarin(24); return (await E("tipo_de_flama")) === "azul"; };
+const aireAzul = async () => { for (let k = 0; k < 10 && (await E("tipo_de_flama")) !== "azul"; k++) await girarCollarin(12); return (await E("tipo_de_flama")) === "azul"; };
 const aireCerrado = async () => { for (let k = 0; k < 4 && (await E("collarin")) > 5; k++) await girarCollarin(-220, { pasos: 18 }); return (await E("collarin")) <= 5; };
 // el alambre a cierta altura (mm sobre la boca), arrastrando las pinzas arriba o abajo
 async function alambreA(mm) {
@@ -312,7 +312,7 @@ if (va("errores")) {
   anota("mucho aire con mucho gas: sopla, se apaga y se cuenta", await hastaQue(async () => (await errores("sopla")) === 1, 6000));
   // 13 dic: el collarín se gira siempre (ajustarlo con la flama prendida es el paso normal); solo el cañón quema
   await reinicia({ ...LISTO, llave: 90, collarin: 20, encendido: true, tubo_caliente: true }); await w(300);
-  await girarCollarin(24);
+  await girarCollarin(12);
   anota("con el tubo caliente el collarín se gira y no quema", (await E("collarin")) > 20 && (await errores("tocar_caliente")) === 0 && !(await E("quemadura")), { collarin: await E("collarin"), aviso: await aviso() });
   const cn = await P("canon"); await toque(cn.x, cn.y);
   anota("tocar el cañón caliente: quema y se cuenta", (await errores("tocar_caliente")) === 1 && /Quema/.test(await aviso()), { bajo: await M(`bajo(${cn.x}, ${cn.y})`) });
@@ -397,6 +397,8 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
     ["enfriar", "cerrar", () => hastaQue(async () => !(await E("tubo_caliente")), 20000)],
     ["cerrar", null, async () => { await aireCerrado(); await w(600); }],
   ];
+  const sonidos = {};
+  if (AN === 412) { await evalua("document.getElementById('b-sonido').click()"); await w(300); }
   let todo = true;
   for (const [de, a, f] of acciones) {
     const antes = await paso();
@@ -406,7 +408,9 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
     await revisarVista(de);
     await quieta5(de);
     const mano0 = await errores("mano_sobre_flama");
+    await evalua("window.__sonidos = []");
     await f();
+    sonidos[de] = [...new Set(await evalua("window.__sonidos || []"))];
     if ((await errores("mano_sobre_flama")) > mano0) anotaG(`Guíame «${de}»: la mano no pasa por encima de la flama`, false, { aviso: await aviso(), agarre: await M("agarreMundo()"), boca: await M("boca()") });
     // «enfriar» se marca solo si el tubo ya está frío al apagar (nunca pedir lo ya hecho)
     if (a === "enfriar") { await esperar("cerrar", 1500); if ((await paso()).id === "cerrar") { acciones.splice(acciones.findIndex((x) => x[0] === "enfriar"), 1); continue; } }
@@ -421,6 +425,19 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
   await quieta5("fin");
   anotaG("Guíame: la cámara se queda quieta 5 s sin tocar nada en cada paso", quietas.length >= 9 && quietas.every(Boolean), { revisados: quietas.length, mal: quietas.filter((x) => !x).length });
   await fotoG("cel-guiame-listo.png");
+  // Gato (16 dic, sonidos cruzados): en cada paso solo suena lo suyo. SUYOS: lo que puede sonar; DEBE: lo que tiene que
+  // sonar. Lo de la flama y el gas (bucles) acompaña a cualquier paso con el mechero prendido.
+  if (AN === 412) {
+    const FLAMA = ["roce:mechero/flama", "roce:mechero/rugido", "roce:mechero/gas", "mechero/gas", "mechero/encendido"], CERILLO = ["mechero/caja-cerillos", "trinquete", "mechero/cerillo"];
+    const SUYOS = { listo: ["interruptor"], manguera: ["mechero/manguera", "vidrio"], sacar: ["mechero/caja-cerillos", "trinquete"], cerillo: CERILLO, boca: CERILLO,
+      gas: [...CERILLO, ...FLAMA, "roce:mechero/llave-gas", "mechero/llave-tope", "tope"], azul: [...FLAMA, "roce:mechero/collarin"],
+      caliente: [...FLAMA, "mechero/sonda", "interruptor"], apagar: [...FLAMA, "mechero/sonda", "interruptor", "roce:mechero/llave-gas", "mechero/llave-tope", "tope"],
+      enfriar: [], cerrar: ["roce:mechero/collarin"] };
+    const DEBE = { sacar: ["mechero/caja-cerillos"], cerillo: ["mechero/cerillo"], gas: ["mechero/llave-tope", "mechero/encendido"], apagar: ["mechero/llave-tope"] };
+    const ajenos = Object.entries(sonidos).flatMap(([p, l]) => l.filter((x) => !/^bucle:/.test(x) && !(SUYOS[p] || []).includes(x)).map((x) => `${p}: ${x}`));
+    const faltan = Object.entries(DEBE).flatMap(([p, l]) => l.filter((x) => sonidos[p] && !sonidos[p].includes(x)).map((x) => `${p}: ${x}`));
+    anotaG("Guíame: en cada paso suena lo suyo (ningún sonido de otro objeto ni de otra pieza)", todo && !ajenos.length && !faltan.length, { ajenos, faltan, sonidos });
+  }
   const r = R.resumen();
   anota(`blindaje ${AN} × ${AL} @3: en todo el Guíame la vista 3D no queda vacía y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 8, r);
 }
@@ -685,6 +702,16 @@ if (va("flama2")) {
   anota("flama nueva: muy abierto, sopla (se despega)", (await E("tipo_de_flama")) === "sopla", { tipo: await E("tipo_de_flama") });
 }
 if (va("flama")) {
+  // Gato (16 dic): el collarín va de cerrado a abierto en un gesto (un cuarto de vuelta del dedo) y regresa sin soltar
+  { await cel(); await reinicia(LISTO); await vista("collarin");
+    const p = await P("collarin"), o = await P("collarin_eje"), en = (a) => ({ x: o.x + 36 * Math.cos(a * Math.PI / 180), y: o.y + 36 * Math.sin(a * Math.PI / 180) });
+    await puntero("abajo", p.x, p.y); await w(50);
+    for (let k = 1; k <= 4; k++) { await puntero("mover", p.x + (en(90).x - p.x) * k / 4, p.y + (en(90).y - p.y) * k / 4); await w(28); }
+    for (let k = 1; k <= 12; k++) { const q = en(90 - 95 * k / 12); await puntero("mover", q.x, q.y); await w(28); }
+    const abierto = await E("collarin");
+    for (let k = 1; k <= 12; k++) { const q = en(-5 + 100 * k / 12); await puntero("mover", q.x, q.y); await w(28); }
+    const cerrado = await E("collarin"); await puntero("arriba", en(95).x, en(95).y); await w(300);
+    anota("collarín: un cuarto de vuelta del dedo lo abre del todo y, sin soltar, de regreso lo cierra", abierto >= 85 && cerrado <= 5, { abierto, cerrado }); }
   await cel(); await reinicia(LISTO); await evalua("__mechero.mq().mechero(true)"); await evalua("__mechero.mq().ponerAire(14)"); await w(300); await vista("collarin");
   const o = await P("collarin_eje"), p = await P("collarin");
   await puntero("abajo", p.x, p.y); await w(40);
@@ -698,7 +725,7 @@ if (va("flama")) {
   // el paso 8 del Guíame, sin tocar nada: la flama sigue
   await reinicia(LISTO); await evalua("__mechero.abrirGuia(true)"); await w(1200); await prepararse(); await recorrer(0, 1); await w(800);
   await sacarYRaspar(); await w(900); { const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16); }
-  await llaveA(85, 90); await w(800); await girarCollarin(30); await w(10000);
+  await llaveA(85, 90); await w(800); await girarCollarin(15); await w(10000);
   anota("Guíame paso 8 (llave abierta, aire bajo): 10 s sin tocar nada, la flama sigue", (await M("guia()")).id === "azul" && (await E("encendido")), { paso: (await M("guia()")).id, aire: Math.round(await E("collarin")), enc: await E("encendido") });
   await evalua("__mechero.abrirGuia(false)"); await w(300);
 }

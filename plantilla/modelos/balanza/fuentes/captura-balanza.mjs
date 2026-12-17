@@ -572,6 +572,39 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
     const h = await H();
     anota("mano: el tornillo de cero se gira con los dedos (pose «girar»)", h.visible && h.pose === "girar", h);
     await soltarTodo(); await pon({ cero: 0 }); }
+  // pedidos de Gato (16 dic): la perilla que llega al tope lo dice; en «Ajustar el cero» se ven la perilla y el fiel juntos
+  { let dijo = "", cero = null;
+    for (const sentido of [1, -1]) {
+      await pon({ cero: 1.5 }); await evalua("document.getElementById('aviso').hidden = true"); await vista("cero");
+      const c = await B('pantallaControl("girar_cero")');
+      await puntero("abajo", c.x, c.y + 4); await w(50);
+      for (let k = 1; k <= 4; k++) { await puntero("mover", c.x, c.y + 9 * k); await w(28); }
+      for (let k = 1; k <= 10; k++) { const g = (90 + sentido * 200 * k / 10) * Math.PI / 180; await puntero("mover", c.x + 36 * Math.cos(g), c.y + 36 * Math.sin(g)); await w(28); } await w(200);
+      dijo = await aviso(); cero = await E("cero"); await soltarTodo();
+      if (/tope/.test(dijo)) break;
+    }
+    anota("perilla de cero: al seguir girando en el tope avisa que ya no da más (y no pasa de 1.5 g)", /tope/.test(dijo) && cero === 1.5, { dijo, cero });
+    await pon({ cero: 0 }); }
+  { await evalua("__balanza.abrirGuia(true)"); await w(800);
+    await pon({ cargada: "en_mesa", platillo_limpio: true, cero: 0.6 }); await pesas(0, 0, 0);
+    for (let k = 0; k < 16; k++) { await evalua(`__balanza.irPaso(${k})`); await w(250); if ((await B("guia()")).id === "ajustar") break; } await w(1800);
+    const m = JSON.parse(await evalua(`JSON.stringify((() => { const b = __balanza, r = document.querySelector('#lienzo canvas').getBoundingClientRect(), t = document.getElementById('pasos').getBoundingClientRect(), ac = document.querySelector('.acciones').getBoundingClientRect();
+      const libre = (p) => !!p && p.x > r.left + 8 && p.x < r.right - 8 && p.y > r.top + 8 && p.y < Math.min(r.bottom, ac.top) - 8 && !(p.x > t.left && p.x < t.right && p.y > t.top && p.y < t.bottom);
+      const per = b.pantallaControl("girar_cero"), fiel = b.pantallaDe([0.203, 0.108, 0.02]);
+      return { paso: b.guia()?.id, vista: b.vista(), per, fiel, perOk: libre(per), fielOk: libre(fiel), separados: per && fiel ? Math.round(Math.abs(fiel.x - per.x)) : 0, ancho: Math.round(r.width) }; })())`));
+    anota("paso «Ajustar el cero»: la perilla y el fiel se ven juntos, libres de la tarjeta y los botones", m.paso === "ajustar" && m.vista === "ajuste" && m.perOk && m.fielOk && (!CEL || m.separados > m.ancho * 0.5), m);
+    await foto("ajuste.png");
+    // paso de la pesa de 10 g: «ya casi» cuando el fiel se acerca a la raya (lejos no dice nada)
+    await pon({ cero: 0 }); await evalua('__balanza.ponerMuestra("piedra")'); await w(300);
+    const carga = (await B("estado()")).carga, c500 = Math.floor(carga / 100) * 100, c100 = Math.floor((carga - c500) / 10) * 10, resto = +(carga - c500 - c100).toFixed(1);
+    await pesas(c500, c100, 0);
+    for (let k = 0; k < 16; k++) { await evalua(`__balanza.irPaso(${k})`); await w(250); if ((await B("guia()")).id === "p10") break; }
+    await evalua("document.getElementById('aviso').hidden = true");
+    const lejosV = resto > 2 ? resto - 2 : resto + 2;
+    await evalua(`__balanza.moverPesa("mover_10", ${lejosV})`); await w(200); const lejos = await aviso();
+    await evalua(`__balanza.moverPesa("mover_10", ${+(resto - 0.3).toFixed(1)})`); await w(200); const casi = await aviso();
+    anota("pesa de 10 g: «ya casi» al acercarse el fiel a la raya, y lejos no", (await B("guia()")).id === "p10" && /Ya casi/.test(casi) && !/Ya casi/.test(lejos), { carga, resto, lejos, casi });
+    await evalua("__balanza.abrirGuia(false)"); await pon({ cero: 0 }); await vista("completa"); }
   await vista("completa");
   { const m = await B('pantallaMuestra("piedra")'), pl = await B("pantallaPlatillo()");
     await puntero("abajo", m.x, m.y); await w(60); for (let k = 1; k <= 8; k++) { await puntero("mover", m.x + (pl.x - m.x) * k / 16, m.y + (pl.y - m.y) * k / 16); await w(35); } await w(350);
