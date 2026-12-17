@@ -976,3 +976,9 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
   sin pintar); mejor cámara nueva a 110 m desde el nororiente (43 % de lo que falta). 179 fps en PC (RTX 3060 Ti).
   Abierto: el Templo Mayor sale mal (pistas en su LEEME).
 - **Semáforo**: uso el `turno.mjs` nuevo de A (cola justa), encima del mío y sin commit, como pidió el coordinador.
+
+## 17 dic, mañana (encargo de antes de las 14:00)
+
+- Sonido: revisión de `docs/sonido.md` de A con el cambio de Gato (el motor elige por material y acción; Gato solo veta) en `docs/revision-sonido-por-B.md`. Pregunta abierta: ¿se retira la regla del 12 dic «cada objeto su sonido, sin reciclar»?
+- Ajustes: diseño en `docs/ajustes.md` y boceto en `biblioteca/ajustes-boceto.html` (`?vista=cel|pc|proyector`, `?ajustes`, `?autor`). Cinco preguntas para Gato en §8. A hace `kit/ajustes.js`; B, la pantalla.
+- Prueba 3D: el defecto del Templo Mayor era gltfpack `-vt 14` (sin textura en el material, la escala de las coordenadas de textura se perdía) → `-vtf`. Además: sin caras encimadas y con las ocultas fuera del atlas. Las 5 vistas nuevas para pintar: `prueba-3d/vistas-nuevas.json` y `referencias/nuevas/`.
