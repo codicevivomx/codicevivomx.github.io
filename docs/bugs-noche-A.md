@@ -24,6 +24,7 @@ Gravedad: **A** el alumno queda atorado o ve algo falso · **M** se nota y se re
 | 4 | pc (1280 × 800, dedos) | 15 | 15 244 | 28 min | microscopio-demo (bug 4 y nota 1), ollin (nota 3), vacunas (bugs 2 y 3) |
 | 5 | 360 × 640 | 15 | 15 788 | 23 min | balanza y microscopio-demo (nota 1) |
 | 6 | 390 × 844 | 15 | 16 275 | 20 min | microscopio-demo (bug 4), vacunas (bug 3), termómetro (nota 1), maitl (nota 4), estereoscopio (no se repite) |
+| 7 | 412 × 915 | 15 | 15 244 | 21 min | microscopio-demo (bug 4), probeta (bug 3), clasifica (bug 6) |
 
 Desde la semilla 2, 1000 eventos por pieza (no 3000): así cada tanda de las 15 piezas cabe en menos de 30 min de semáforo.
 
@@ -51,7 +52,7 @@ Desde la semilla 2, 1000 eventos por pieza (no 3000): así cada tanda de las 15 
 - **Repetido exacto** (semilla 3, 412 px, 1000 eventos): otra vez un cuadro largo (2.4 s) **dentro del iframe**, en otro
   evento. Es el mismo costo del microscopio del bug 4, no algo propio de vacunas.
 
-### 3 · [M · pedido a C, no se repite exacto] Vacunas: un pellizco sobre el 3D agranda la página entera
+### 3 · [M · por investigar, quizá del kit] Vacunas y probeta: un pellizco sobre el 3D agranda la página entera
 
 - **Semilla 3 · 412 × 915 · evento 341** (zoom × 1.93) y **semilla 4 · pc · evento 223** (× 5.00).
 - **Pasos:** dos dedos que bajan sobre el lienzo 3D (en el iframe del microscopio o en la escena) y se separan.
@@ -62,6 +63,14 @@ Desde la semilla 2, 1000 eventos por pieza (no 3000): así cada tanda de las 15 
 - **Repetido exacto** (semilla 3, 412 px, 1000 eventos): esta vez no hubo zoom (salió el cuadro largo del bug 4 antes).
   Salió en tres rondas de seis (semillas 3, 4 y 6); depende del momento en que llegan los dedos. Es el bug de pieza
   que más se repite esta noche.
+- **También en la probeta** (semilla 7, 412 px, evento 199, × 2.73): «2 dedos» que empiezan sobre el lienzo, uno de ellos
+  en la orilla derecha (x = 410 de 412), y se mueven por separado. El lienzo del kit sí tiene `touch-action: none`
+  (`kit/demo.css`, `.lienzo`), así que no es tan simple como «falta la regla». Sospechas, sin comprobar: un dedo que
+  cae en los 2 px de orilla toca la página y no el lienzo, o el gesto previo «dedos escalonados» deja al navegador
+  decidiendo el zoom. No es un arreglo claro ni pequeño: queda para de día, con un cel real.
+- **En la probeta se repite exacto** (mismo evento 199, mismo × 2.73). Es el caso bueno para investigarlo:
+  `PIEZAS=probeta PANTALLA=412x915 SEMILLA=7 MONO=1000`. Antes del pellizco el mono tocó «Leer de cerca» (`#b-ocular`):
+  vale revisar qué hay de verdad bajo (386, 731) y (410, 736) con la lectura de cerca abierta. Pedido a C.
 
 ### 4 · [M · reproducible aquí, por medir en cel] Microscopio: cuadros de varios segundos (8.7 s a 412 px, 3.8 s en pc)
 
@@ -85,6 +94,13 @@ Desde la semilla 2, 1000 eventos por pieza (no 3000): así cada tanda de las 15 
 - **Pasos:** cerrar «Ponte a prueba», tocar «Guíame» y luego «Tabla», y unos dedos escalonados de la barra hacia
   arriba. Puede ser el caso de la nota 1 (la tabla abierta encima del lienzo).
 - **Repetido exacto** (semilla 2, 390 px, 1000 eventos): pasa. Fue pasajero; se deja anotado por si vuelve.
+
+### 6 · [no se repite] Clasifica: tras «La reina pone huevos» un toque ya no llega a la página
+
+- **Semilla 7 · 412 × 915 · evento 1006**: después de tocar «Cerrar Ponte a prueba», un doble toque, un toque largo
+  arriba, dedos escalonados con cancelación y un arrastre desde «La reina pone huevos», el toque final de revisión en
+  206,458 no produce ningún `pointerdown`.
+- **Repetido exacto** (semilla 7, 412 px, 1000 eventos): pasa. Fue pasajero.
 
 ## Notas (no son bugs)
 
