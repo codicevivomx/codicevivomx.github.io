@@ -47,22 +47,22 @@ ok(m.abierto, "cel: no abrió"); ok(!m.fuera.length, "cel: fuera del panel " + m
 ok(m.renglones.join() === "Letra,Contraste,Movimiento", "cel: renglones de «Ver» " + m.renglones);
 await foto("cel");
 await js(`document.querySelector('[data-k=letraGrande] .cv-aj-renglon').click(); document.querySelector('[data-k=letraGrande] [data-v=true]').click()`); await w(150);
-ok(await js(`document.documentElement.hasAttribute("data-ajuste-letra-grande")`), "letra grande no llegó a <html>");
+ok(await js(`document.documentElement.dataset.letraGrande === "si"`), "letra grande no llegó a <html>");
 ok((await guardado()).letraGrande === true, "letra grande no se guardó");
 await js(`document.querySelector('.cv-aj-pestanas [data-g=laboratorio]').click()`); await w(150);
 m = await medida(); ok(m.renglones.join() === "¿Dónde estás?", "cel: renglones de «Laboratorio» " + m.renglones);
-const nLug = await js(`document.querySelectorAll('[data-k=altitud] option').length`); ok(nLug > 10, "pocos lugares en la lista: " + nLug + " (¿cargó ollin/lugares.js?)");
-await js(`(()=>{document.querySelector('[data-k=altitud] .cv-aj-renglon').click();const s=document.querySelector('[data-k=altitud] select');const o=[...s.options].find(o=>/Toluca/.test(o.text));s.value=o.value;s.dispatchEvent(new Event("change",{bubbles:true}))})()`); await w(150);
-const alt = (await guardado()).altitud; ok(typeof alt === "number" && alt > 2500, "la ciudad no se guardó como altitud: " + alt);
-ok(/Toluca/.test(await js(`document.querySelector('[data-k=altitud] .cv-aj-valor').textContent`)), "no muestra la ciudad recordada");
+const nLug = await js(`document.querySelectorAll('[data-k=ciudad] option').length`); ok(nLug > 10, "pocos lugares en la lista: " + nLug + " (¿cargó ollin/lugares.js?)");
+await js(`(()=>{document.querySelector('[data-k=ciudad] .cv-aj-renglon').click();const s=document.querySelector('[data-k=ciudad] select');const o=[...s.options].find(o=>/Toluca/.test(o.text));s.value=o.value;s.dispatchEvent(new Event("change",{bubbles:true}))})()`); await w(150);
+const ciu = (await guardado()).ciudad; ok(typeof ciu === "string" && /toluca/i.test(ciu), "la ciudad no se guardó: " + ciu);
+ok(/Toluca/.test(await js(`document.querySelector('[data-k=ciudad] .cv-aj-valor').textContent`)), "no muestra la ciudad recordada");
 await js(`document.querySelector('.cv-aj-avanzadas summary').click()`); await w(100);
 await js(`document.querySelector('[data-k=calidad] .cv-aj-renglon').click(); document.querySelector('[data-k=calidad] [data-v=ligera]').click()`); await w(150);
 ok((await guardado()).calidad === "ligera", "calidad forzada no se guardó");
 await foto("cel-laboratorio");
 // recordado al recargar (solo en el aparato)
 await cdp("Page.reload"); await w(900);
-ok(await js(`document.documentElement.hasAttribute("data-ajuste-letra-grande")`), "letra grande no sobrevivió a recargar");
-ok(/Toluca/.test(await js(`(document.querySelector('.cv-aj-pestanas [data-g=laboratorio]').click(), document.querySelector('[data-k=altitud] .cv-aj-valor').textContent)`)), "la ciudad no sobrevivió a recargar");
+ok(await js(`document.documentElement.dataset.letraGrande === "si"`), "letra grande no sobrevivió a recargar");
+ok(/Toluca/.test(await js(`(document.querySelector('.cv-aj-pestanas [data-g=laboratorio]').click(), document.querySelector('[data-k=ciudad] .cv-aj-valor').textContent)`)), "la ciudad no sobrevivió a recargar");
 
 // 2. computadora: panel lateral, todo a la vista; teclado: Esc, «,», flechas
 await ir(1440, 900, "?autor", "localStorage.clear()");
@@ -76,21 +76,21 @@ await tecla("Escape"); await w(300); ok(await js(`document.querySelector(".cv-aj
 await tecla(","); await w(300); ok(!(await js(`document.querySelector(".cv-aj").hidden`)), "«,» no abrió");
 await js(`document.querySelector('[data-k=reducirMovimiento] .cv-aj-renglon').focus()`);
 await tecla("ArrowRight"); await w(100); ok((await guardado()).reducirMovimiento === "si", "→ no cambió el movimiento: " + (await guardado()).reducirMovimiento);
-ok(await js(`document.documentElement.hasAttribute("data-ajuste-movimiento-reducido")`), "movimiento reducido no llegó a <html>");
+ok(await js(`document.documentElement.dataset.movimientoReducido === "si"`), "movimiento reducido no llegó a <html>");
 await tecla("ArrowDown"); ok(/Estilo de mano/.test(await js(`document.activeElement.textContent`)), "↓ no pasó al siguiente renglón: " + await js(`document.activeElement.textContent`));
 await tecla("ArrowRight"); await w(100); const estilo = (await guardado()).estiloMano; ok(estilo && estilo !== "holograma", "→ no cambió el estilo de mano");
 
 // 3. «Preparar para proyector» y modo clase (1920): panel al centro y letra grande
 await ir(1920, 1080, "", "localStorage.clear()");
 await js(`document.querySelector('.cv-aj-preparar').click()`); await w(400);
-let g = await guardado(); ok(g.modoClase === true && g.letraGrande === true && g.altoContraste === true, "preparar no aplicó el paquete " + JSON.stringify(g));
-const quitaMano = await js(`document.documentElement.hasAttribute("data-ajuste-sin-mano")`);
+let g = await guardado(); ok(g.modoClase === true && g.letraGrande === true && g.altoContraste === true && g.proyector === true, "preparar no aplicó el paquete " + JSON.stringify(g));
+const quitaMano = await js(`document.documentElement.dataset.proyector === "si"`); ok(quitaMano, "preparar no quitó la mano (data-proyector)");
 m = await medida(); console.log("proyector", JSON.stringify(m), "quita la mano:", quitaMano);
 ok(parseFloat(m.letra) >= 26, "proyector: letra de " + m.letra);
 ok(m.ancho < 1400 && m.ancho > 1000, "proyector: el panel no está al centro " + m.ancho);
 await foto("proyector");
 await js(`document.querySelector('.cv-aj-preparar').click()`); await w(300);
-g = await guardado(); ok(!g.modoClase && !g.letraGrande && !g.altoContraste, "deshacer no regresó " + JSON.stringify(g));
+g = await guardado(); ok(!g.modoClase && !g.letraGrande && !g.altoContraste && !g.proyector, "deshacer no regresó " + JSON.stringify(g));
 await js(`document.querySelector('.cv-aj-restablecer').click()`); await w(200);
 console.log(JSON.stringify({ quitaMano, fallas, consola }, null, 1));
 ch.kill?.(); srv.close(); process.exit(fallas.length || consola.some((c) => !/sin almacenamiento/.test(c)) ? 1 : 0);

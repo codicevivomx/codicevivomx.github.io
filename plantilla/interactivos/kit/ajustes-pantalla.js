@@ -1,7 +1,8 @@
 // Kit · la pantalla de Ajustes (diseño: docs/ajustes.md; boceto: biblioteca/ajustes-boceto.html). Un solo lugar para
 // todo lo que el aparato recuerda; el almacén es kit/ajustes.js (de A): aquí solo se dibuja y se escribe en él.
-// No toca codice.css: trae su propia hoja (ajustes-pantalla.css) y, para que las piezas reaccionen sin JavaScript,
-// marca <html> con data-ajuste-* (las piezas que prefieran JS usan ajustes.alCambiar).
+// No toca codice.css: trae su propia hoja (ajustes-pantalla.css). Lo visual llega a <html> con ajustes.reflejarEnPagina()
+// de A (data-letra-grande, data-alto-contraste, data-movimiento-reducido, data-modo-clase, data-proyector = si | no);
+// las piezas que prefieran JS usan ajustes.alCambiar.
 //
 //   import { crearAjustes } from "../kit/ajustes-pantalla.js";
 //   const A = crearAjustes({ boton: document.querySelector("#barra") });   // pone el botón «⚙ Ajustes» ahí
@@ -10,7 +11,7 @@
 //
 // Decisiones de Gato (17 dic): «Forzar calidad» va en Avanzadas; la ciudad se recuerda solo en el aparato (se guarda la
 // altitud; la ubicación nunca); los estilos de mano viven aquí; «Preparar para proyector» quita la mano.
-// Lo que el almacén aún no tiene (ocultarMano, colores) se muestra solo cuando exista en ajustes.ESQUEMA: pedido a A.
+// Cada renglón sale solo si su clave existe en ajustes.ESQUEMA (p. ej. «colores», aún no está: pedido a A).
 import * as ajustes from "./ajustes.js";
 
 const TXT = {
@@ -22,7 +23,7 @@ const TXT = {
   ubicacion: "Usar mi ubicación", buscando: "Buscando la altitud…", sinAltitud: "Tu aparato no dio la altitud: elige tu ciudad.",
   vetos: (n) => `Sala de vetos (autor) · ${n} vetado${n === 1 ? "" : "s"}`,
 };
-const ESTILOS_MANO = { suave: "Suave", cristal: "Cristal", holograma: "Holograma", ninguna: "Sin mano" };
+const ESTILOS_MANO = { suave: "Suave", cristal: "Cristal", holograma: "Holograma" };
 // la lista de §2 de docs/ajustes.md, en el orden en que se ve; cada renglón solo sale si su clave existe en el almacén
 const RENGLONES = [
   { g: "ver", k: "letraGrande", nombre: "Letra", tipo: "si-no", si: "Grande", no: "Normal" },
@@ -32,10 +33,10 @@ const RENGLONES = [
   { g: "ver", k: "reducirMovimiento", nombre: "Movimiento", tipo: "lista", textos: { auto: "Como mi aparato", si: "Reducido", no: "Completo" },
     nota: "Reducido: disolvencias en vez de vuelos. La física no cambia." },
   { g: "mano", k: "estiloMano", nombre: "Estilo de mano", tipo: "lista", textos: ESTILOS_MANO },
-  { g: "mano", k: "ocultarMano", nombre: "Mano", tipo: "si-no", si: "Escondida", no: "Visible", nota: "Escondida: solo el punto de agarre (útil en proyector)." },
+  { g: "mano", k: "proyector", nombre: "Mano en pantalla", tipo: "si-no", si: "Escondida", no: "Visible", nota: "Escondida: la mano no tapa en el proyector. «Preparar para proyector» la esconde." },
   { g: "mano", k: "volumen", nombre: "Volumen", tipo: "volumen" },
   { g: "mano", k: "sonidosVetados", nombre: "Vetos", tipo: "vetos", soloAutor: true },
-  { g: "laboratorio", k: "altitud", nombre: "¿Dónde estás?", tipo: "lugar" },
+  { g: "laboratorio", k: "ciudad", nombre: "¿Dónde estás?", tipo: "lugar" },
   { g: "laboratorio", k: "calidad", nombre: "Calidad", tipo: "lista", avanzada: true, textos: { auto: "Automática", ligera: "Ligera", media: "Media", alta: "Alta" },
     nota: "Automática: la pieza baja lo que se ve si el aparato no puede, nunca lo que se hace. Forzar un nivel lo deja quieto." },
   { g: "clase", k: "modoClase", nombre: "Modo clase", tipo: "si-no", si: "Encendido", no: "Apagado",
@@ -46,15 +47,10 @@ const acepta = (k, v) => existe(k) && ajustes.ESQUEMA[k].valida(v);
 const valoresDe = (r) => (r.textos ? Object.keys(r.textos).filter((v) => acepta(r.k, v)) : r.tipo === "si-no" ? [true, false] : []);
 
 // ---------- lo visual llega a <html> (las piezas y codice.css, cuando Gato lo apruebe, responden a esto) ----------
+const reflejadas = new WeakSet();
 export function aplicarAlDocumento(raiz = document.documentElement) {
-  const t = ajustes.todos();
-  raiz.toggleAttribute("data-ajuste-letra-grande", !!t.letraGrande);
-  raiz.toggleAttribute("data-ajuste-alto-contraste", !!t.altoContraste);
-  raiz.toggleAttribute("data-ajuste-movimiento-reducido", ajustes.movimientoReducido());
-  raiz.toggleAttribute("data-ajuste-clase", !!t.modoClase);
-  raiz.toggleAttribute("data-ajuste-sin-mano", !!t.ocultarMano || t.estiloMano === "ninguna");
-  raiz.dataset.ajusteMano = t.estiloMano;
-  if (t.colores) raiz.dataset.ajusteColores = t.colores; else delete raiz.dataset.ajusteColores;
+  if (reflejadas.has(raiz)) return;
+  reflejadas.add(raiz); ajustes.reflejarEnPagina(raiz);   // A lo mantiene al día (cambios aquí, en otra pestaña y del sistema)
 }
 
 // lugares: la tabla de Ollin si está (sin internet); si no, una lista corta para que la pantalla no se quede vacía
@@ -117,10 +113,10 @@ export function crearAjustes(op = {}) {
       valor = v === 0 ? "Sin sonido" : Math.round(v * 100) + " %";
       control = `<input type="range" min="0" max="1" step="0.05" value="${v}" aria-label="Volumen" data-vol>${op.alSonar ? `<button type="button" class="cv-aj-chico" data-probar>${TXT.probar}</button>` : ""}`;
     } else if (r.tipo === "lugar") {
-      const l = v === null ? null : lugares.find((x) => x.altitud === v);
-      valor = v === null ? "El de cada práctica" : l ? `${l.nombre} · ${v} m` : `${v} m`;
-      control = `<select aria-label="Ciudad o alcaldía"><option value="">El de cada práctica</option>${lugares.map((x) => `<option value="${x.altitud}"${x.altitud === v && l?.id === x.id ? " selected" : ""}>${x.nombre} (${x.altitud} m)</option>`).join("")}<option value="otra"${v !== null && !l ? " selected" : ""}>Otra altitud…</option></select>
-        <label class="cv-aj-otra"${v !== null && !l ? "" : " hidden"}>Altitud (metros sobre el nivel del mar) <input type="number" inputmode="numeric" min="-100" max="5000" step="1" value="${v ?? ""}" data-altitud></label>
+      const alt = ajustes.leer("altitud"), l = v === null ? null : lugares.find((x) => x.id === v), otra = v === null && alt !== null;
+      valor = l ? `${l.nombre} · ${l.altitud} m` : otra ? `${alt} m` : "El de cada práctica";
+      control = `<select aria-label="Ciudad o alcaldía"><option value="">El de cada práctica</option>${lugares.map((x) => `<option value="${x.id}"${x.id === v ? " selected" : ""}>${x.nombre} (${x.altitud} m)</option>`).join("")}<option value="otra"${otra ? " selected" : ""}>Otra altitud…</option></select>
+        <label class="cv-aj-otra"${otra ? "" : " hidden"}>Altitud (metros sobre el nivel del mar) <input type="number" inputmode="numeric" min="-100" max="5000" step="1" value="${alt ?? ""}" data-altitud></label>
         <button type="button" class="cv-aj-chico" data-ubicacion>${TXT.ubicacion}</button><p class="cv-aj-nota">${TXT.privacidad}</p>`;
     } else if (r.tipo === "vetos") {
       valor = TXT.vetos(v.length);
@@ -168,9 +164,9 @@ export function crearAjustes(op = {}) {
     const t = /** @type {HTMLInputElement} */ (e.target);
     if (t.matches("select")) {
       if (t.value === "otra") { t.parentElement.querySelector(".cv-aj-otra").hidden = false; t.parentElement.querySelector("[data-altitud]").focus(); return; }
-      ajustes.poner("altitud", t.value === "" ? null : +t.value);
+      ajustes.ponerVarios({ ciudad: t.value === "" ? null : t.value, altitud: null });   // la ciudad manda; la altitud a mano se borra
     }
-    if (t.matches("[data-altitud]") && t.value !== "") ajustes.poner("altitud", Math.round(+t.value));
+    if (t.matches("[data-altitud]") && t.value !== "") ajustes.ponerVarios({ ciudad: null, altitud: Math.round(+t.value) });
   });
   lista.addEventListener("input", (e) => { const t = /** @type {HTMLInputElement} */ (e.target); if (t.matches("[data-vol]")) ajustes.poner("volumen", +t.value); });
   function ubicacion(b) {
@@ -180,15 +176,14 @@ export function crearAjustes(op = {}) {
       const h = p.coords.altitude;   // solo la altitud; latitud y longitud no se leen ni se guardan
       if (h == null || !lugares.length) { b.textContent = TXT.sinAltitud; return; }
       const cerca = lugares.reduce((a, x) => (Math.abs(x.altitud - h) < Math.abs(a.altitud - h) ? x : a));
-      ajustes.poner("altitud", cerca.altitud);
+      ajustes.ponerVarios({ ciudad: cerca.id, altitud: null });   // se guarda la ciudad elegida, nunca la ubicación
     }, () => { b.textContent = TXT.sinAltitud; }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
   }
   for (const t of panel.querySelectorAll(".cv-aj-pestanas button")) t.addEventListener("click", () => { grupoCel = t.dataset.g; pintar(); });
   panel.querySelector(".cv-aj-preparar").addEventListener("click", () => {
     if (antesDeProyector) { ajustes.ponerVarios(antesDeProyector); antesDeProyector = null; }
     else {
-      const paquete = { modoClase: true, letraGrande: true, altoContraste: true };
-      if (existe("ocultarMano")) paquete.ocultarMano = true; else if (acepta("estiloMano", "ninguna")) paquete.estiloMano = "ninguna";
+      const paquete = { modoClase: true, letraGrande: true, altoContraste: true, proyector: true };   // proyector: quita la mano
       antesDeProyector = Object.fromEntries(Object.keys(paquete).map((k) => [k, ajustes.leer(k)]));
       ajustes.ponerVarios(paquete);
     }
@@ -197,9 +192,7 @@ export function crearAjustes(op = {}) {
   panel.querySelector(".cv-aj-restablecer").addEventListener("click", () => { antesDeProyector = null; ajustes.restablecer(); });
   panel.querySelector(".cv-aj-listo").addEventListener("click", () => cerrar());
   velo.addEventListener("click", () => cerrar());
-  const quitarOyente = ajustes.alCambiar(() => { aplicarAlDocumento(); if (!panel.hidden) pintar(); });
-  const mq = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
-  const alSistema = () => aplicarAlDocumento(); mq?.addEventListener?.("change", alSistema);
+  const quitarOyente = ajustes.alCambiar(() => { if (!panel.hidden) pintar(); });
 
   function teclas(e) {
     const abierto = !panel.hidden;
@@ -241,7 +234,7 @@ export function crearAjustes(op = {}) {
     (devolverFoco instanceof HTMLElement ? devolverFoco : boton).focus?.({ preventScroll: true });
     panel.dispatchEvent(new CustomEvent("cv-ajustes-cerrado", { bubbles: true }));
   }
-  function quitar() { quitarOyente(); mq?.removeEventListener?.("change", alSistema); document.removeEventListener("keydown", teclas); boton.remove(); velo.remove(); panel.remove(); }
+  function quitar() { quitarOyente(); document.removeEventListener("keydown", teclas); boton.remove(); velo.remove(); panel.remove(); }
   if (q.has("ajustes")) abrir(q.get("ajustes") || undefined);
   return { abrir, cerrar, quitar, panel, boton };
 }
