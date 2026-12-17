@@ -636,7 +636,13 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
     anota("error «recargarse»: un dedo quieto en la mesa hace brincar el fiel y no lo deja parar", rec === true && (await errores("recargarse")) === e0 + 1 && (await E("fiel_quieto")) === false, { l, rec, quieto: await E("fiel_quieto") });
     await foto("recargarse.png");
     await puntero("arriba", l[0], l[1]); await w(300);
-    anota("al quitar la mano de la mesa el fiel se vuelve a detener", (await E("recargado")) === false && (await quieto(8000))); }
+    anota("al quitar la mano de la mesa el fiel se vuelve a detener", (await E("recargado")) === false && (await quieto(8000)));
+    // caza de bugs (17 dic): el dedo ancla de un pellizco no es «recargarse» (con dos dedos no cuenta el error)
+    if (MOVIL) { const e1 = await errores("recargarse");
+      await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: l[0], y: l[1], id: 1 }] }); await w(150);
+      await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: l[0], y: l[1], id: 1 }, { x: l[0] + 60, y: l[1] - 80, id: 2 }] }); await w(1100);
+      const rec2 = await E("recargado"); await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await w(400);
+      anota("un pellizco (dos dedos) no cuenta como recargarse en la mesa", rec2 === false && (await errores("recargarse")) === e1, { rec2 }); } }
   await evalua("__balanza.quitarMuestra()"); await pesas(0, 0, 0); await pon({ platillo_limpio: true });
   // ---- nada caliente: el crisol recién salido del fuego
   await pon({ crisol_c: 600, crisol_enfria: false }); await vista("completa"); await w(500);

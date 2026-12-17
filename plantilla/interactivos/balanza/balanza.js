@@ -725,6 +725,7 @@ function abrirResumen(v = true) {
   $("resumen-ok").focus();
 }
 function abrirGuia(v = true) {
+  if (v && E.conocer) modoConocer(false);              // un panel a la vez (como el dinamómetro): en cel, empezarDe apagaba E.conocer sin la interfaz y el kit lo volvía a prender
   clearTimeout(tListo); tListo = 0;
   limpiarAvisos();
   GUIAME.reiniciar(v);
@@ -871,6 +872,7 @@ for (const [c, marca, menor] of [["mover_500", 100, 100], ["mover_100", 10, 10],
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
+    if (gesto?.tRec && ev.pointerId !== gesto.id) { clearTimeout(gesto.tRec); gesto.tRec = 0; }   // un segundo dedo (pellizco, giro): el primero no se está recargando
     if (E.modo !== "normal" || gesto) return;
     MANO.cortarDemo(); MANO_IZQ.cortarDemo(); MANO.dedo(ev.clientX, ev.clientY);
     const h = E.conocer ? null : bajoElDedo(ev);
