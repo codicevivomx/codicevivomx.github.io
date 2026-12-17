@@ -273,4 +273,6 @@ html.clase .clase-negro { position: fixed; inset: 0; z-index: 60; display: block
   html.clase .parada:not(.viaje) .escenario { width: min(100%, calc((var(--alto) - var(--u) * 6.2) * 16 / 9)); }
   html.clase .tarjeta, html.clase .hechos { margin-top: 0; }
   html.clase .lado { grid-column: 2; grid-row: 1 / span 4; }
+  /* «Antes y ahora» tiene tres piezas a la izquierda: con cuatro filas, la cuarta (vacía) alargaba el bloque */
+  html.clase #hoy .lado { grid-row: 1 / span 3; }
 }

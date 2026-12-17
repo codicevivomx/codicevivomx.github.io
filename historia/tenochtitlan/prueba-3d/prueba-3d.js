@@ -89,10 +89,12 @@ async function inicio() {
   const carga = new GLTFLoader(); carga.setMeshoptDecoder(MeshoptDecoder);
   const [modelo, suelo, edificios, fSuelo, fEdificios] = await Promise.all([carga.loadAsync("recinto.glb"), textura("suelo.webp"), textura("edificios.webp"), textura("suelo-falta.png", false), textura("edificios-falta.png", false)]);
   const mats = { suelo: material(suelo, fSuelo), edificios: material(edificios, fEdificios) };
-  modelo.scene.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map((m) => mats[m.name] || m) : mats[o.material.name] || o.material; });
+  const puestos = [];
+  modelo.scene.traverse((o) => { if (!o.isMesh) return; const pon = (m) => { puestos.push(m.name + (mats[m.name] ? "" : " (sin textura)")); return mats[m.name] || m; }; o.material = Array.isArray(o.material) ? o.material.map(pon) : pon(o.material); });
+  document.documentElement.dataset.materiales = puestos.join(", ");
   escena.add(modelo.scene);
   // más allá de la orilla: un plano con el tono medio del suelo, para que el recinto no flote
-  const llano = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshBasicMaterial({ color: new THREE.Color(...R.color_medio_suelo.map((c) => c / 255)).convertSRGBToLinear() }));
+  const llano = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(...R.color_medio_suelo.map((c) => c / 255), THREE.SRGBColorSpace) }));
   llano.rotation.x = -Math.PI / 2; llano.position.y = R.z_suelo - 0.08; escena.add(llano);
   armarRecorrido();
   const NOMBRES = { "lugar-recinto": "El recinto", "lugar-templo": "El templo, desde el suroeste", templo: "El templo, de frente", aerea: "Desde el aire", "zocalo-1519": "Desde el Zócalo", "vuelo-inicio": "La entrada" };

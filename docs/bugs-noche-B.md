@@ -26,7 +26,7 @@ Estado: **arreglado** (y probado), **arreglado sin probar** o **abierto**.
 - Pasaba: la primera parada se revisaba con la sección del viaje a media pantalla. Era la prueba, no la página: al
   volver a la parada 1 la prueba ahora sube hasta el inicio del viaje, como haría un alumno.
 
-### 4. Cel: al deslizar con el dedo, la página se pasa de largo · arreglado sin probar
+### 4. Cel: al deslizar con el dedo, la página se pasa de largo · arreglado
 - Pasos: 360, 390 o 412, bajar al viaje y deslizar con el dedo de la parada 1 a la 2.
 - Pasaba: la página bajaba unos 11 000 px sin que la tarjeta 2 llegara a mandar. Consecuencias que salían en la
   prueba: sin acercamiento guiado a «El recinto sagrado», y a 390 el dedo acababa sobre el deslizador del corte y lo
@@ -34,26 +34,39 @@ Estado: **arreglado** (y probado), **arreglado sin probar** o **abierto**.
 - Causa probable: el paralaje en reposo (WebGL en cada cuadro) ocupaba el hilo principal mientras la página se
   deslizaba. En un cel con GPU pesa menos que en Chrome sin ventana, pero gasta batería igual.
 - Arreglo: el vaivén se detiene mientras la página se desliza y vuelve 400 ms después. La prueba ahora anota a qué
-  tarjeta llega tras cada arrastre, para ver si queda algo.
+  tarjeta llega tras cada arrastre. Probado a 360, 390 y 412 (00:08): con un arrastre manda la tarjeta 2.
 
-### 5. Cel: al abrir la página se bajaba el relieve de la primera parada · arreglado sin probar
+### 5. Cel: al abrir la página se bajaba el relieve de la primera parada · arreglado
 - Pasos: 390 o 412, abrir la página sin deslizar.
 - Pasaba: la imagen del viaje asoma bajo la portada y con eso ya se pedían la vista pintada de PC y el relieve
   (la prueba pide que al abrir en cel no se baje nada de eso).
 - Arreglo: el relieve se arma solo con la imagen al menos al 85 % a la vista.
 
-### 6. Modo clase en cel: contador cortado y etiquetas que chocan · arreglado sin probar
+### 6. Modo clase en cel: contador cortado y etiquetas que chocan · arreglado
 - Pasos: 360 px, «Modo clase», parada 1.
 - Pasaba: «Parte 1 de 4 · Parada 1 de 11» no cabía junto a los botones; las cinco etiquetas de la vista aérea, con la
   letra de proyector, se tapaban entre sí.
 - Arreglo: en pantallas de menos de 600 px el contador dice solo «Parada 1 de 11» y las etiquetas conservan su
   tamaño normal (las grandes quedan para pantallas anchas).
 
-### 7. Modo clase, «Antes y ahora» no cabe a 1280 ni a 1920 · abierto
+### 7. Modo clase, «Antes y ahora» no cabe a 1280 ni a 1920 · arreglado
 - Pasos: 1280 × 800 o 1920 × 1080, «Modo clase», ir a la parte 4.
 - Pasaba: la parte mide unos 100 px (1280) o 165 px (1920) más que la pantalla y se desliza. A la vista todo cabe
   (imagen, deslizador, pie y los tres datos), pero el bloque del cuerpo es más alto que lo que contiene.
-- Sin causa todavía: la prueba ahora reporta la altura de cada pieza para encontrarla en la próxima corrida.
+- Causa: en la rejilla de dos columnas, la columna de los datos ocupaba cuatro filas y aquí solo hay tres piezas a la
+  izquierda; la cuarta fila, vacía, crecía (la prueba ya reporta la altura de cada pieza: «cuerpo 96-826» con la más
+  baja en 662).
+- Arreglo: en modo clase, en «Antes y ahora» la columna de los datos ocupa tres filas. Probado a 1280 y 1920 (01:29).
+
+## Corridas
+
+| Hora | Anchos | Resultado |
+|---|---|---|
+| 20:58 | 1280 | 9 fallas (1, 2, 3 y sus consecuencias) |
+| 21:37 | 1280 | 1 falla (7) |
+| 23:44 | los 5 | 13 fallas (4, 5, 6, 7) |
+| 00:08 | los 5 | 2 fallas (7, a 1280 y 1920); cel en verde |
+| 01:29 | 1280 y 1920 | **todo bien** |
 
 ## Revisado sin problemas
 - Las once vistas pintadas cargan en 960 y 1920; las etiquetas caen en su punto, sin taparse ni salirse, a 1280 y
