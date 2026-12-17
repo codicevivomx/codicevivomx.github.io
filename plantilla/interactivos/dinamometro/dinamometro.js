@@ -498,7 +498,8 @@ function prepararKit() {
   };
   const retos = L.retos.filter((r) => r.condiciones.length && r.condiciones.every((c) => c.f)).map((r) => retoDeDatos(r, {
     empezar: () => { if (GUIAME.G.activa) abrirGuia(false); irA("completa"); cambio(); },
-    alEmpezar: (x) => { aviso(`¡Reto! ${x.datos.texto}`); mostrarCampoReto(); cambio(); },
+    // si el reto pide escribir, su tarjeta ya trae el texto: el aviso lo repetía y en cel tapaba la tuerca del cero 4.5 s
+    alEmpezar: (x) => { if (!x.datos.pide) aviso(`¡Reto! ${x.datos.texto}`); mostrarCampoReto(); cambio(); },
     bien: BIEN[r.id] || "¡Reto logrado!",
     fueraDeTiempo: "Se acabó el tiempo. Recuerda: cero antes de colgar, disco quieto y la escala de la izquierda (N).",
   }));

@@ -590,7 +590,7 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
     for (let k = 0; k < 16; k++) { await evalua(`__balanza.irPaso(${k})`); await w(250); if ((await B("guia()")).id === "ajustar") break; } await w(1800);
     const m = JSON.parse(await evalua(`JSON.stringify((() => { const b = __balanza, r = document.querySelector('#lienzo canvas').getBoundingClientRect(), t = document.getElementById('pasos').getBoundingClientRect(), ac = document.querySelector('.acciones').getBoundingClientRect();
       const libre = (p) => !!p && p.x > r.left + 8 && p.x < r.right - 8 && p.y > r.top + 8 && p.y < Math.min(r.bottom, ac.top) - 8 && !(p.x > t.left && p.x < t.right && p.y > t.top && p.y < t.bottom);
-      const per = b.pantallaControl("girar_cero"), fiel = b.pantallaFiel();
+      const per = b.pantallaControl("girar_cero"), fiel = b.pantallaDe(b.mundoDe("balanza_fiel"));
       return { paso: b.guia()?.id, vista: b.vista(), per, fiel, perOk: libre(per), fielOk: libre(fiel), separados: per && fiel ? Math.round(Math.abs(fiel.x - per.x)) : 0, ancho: Math.round(r.width) }; })())`));
     anota("paso «Ajustar el cero»: la perilla y el fiel se ven juntos, libres de la tarjeta y los botones", m.paso === "ajustar" && m.vista === "ajuste" && m.perOk && m.fielOk && (!CEL || m.separados > m.ancho * 0.5), m);
     await foto("ajuste.png");

@@ -774,6 +774,20 @@ if (va("raspar8")) {
 if (va("prende")) {
   await abrir(360, 800, true, "?captura=1", 3);
   const apagado = async () => (await E("cerillo")) === "guardado";
+  // revisión de A (16 dic). #4: reiniciar a media «Raspar un cerillo» (su chispa sale 300 ms después) no deja chispa ni cuenta viva
+  { await reinicia(LISTO); await evalua("__mechero.rasparCerillo()"); await w(60); await reinicia(LISTO); await w(700);
+    const f = await M("fisica()"); anota("reiniciar a medio raspado no deja la chispa pendiente (ni contadores vivos)", f.chispasPrende === 0 && (await apagado()), { chispasPrende: f.chispasPrende }); }
+  // #3: un solo tramo largo que empieza en la lija y sigue de largo (su punto medio queda fuera) también cuenta y prende
+  { await reinicia(LISTO); await vista("raspar"); await sacar(); await w(300);
+    const l = await P("lija"), h = await P("cabeza"), fin = { x: l.a.x + (l.a.x - l.de.x) * 1.5, y: l.a.y + (l.a.y - l.de.y) * 1.5 };
+    await trazo([...recta(h, l.de, 0, 700, 8), [fin.x, fin.y, 730 + 175]]); await w(300);
+    anota("raspón de un solo tramo largo que cruza la lija prende (aunque su punto medio quede fuera)", !(await apagado()), { cer: await M("cer()"), aviso: await aviso(), largo: Math.round(Math.hypot(fin.x - l.de.x, fin.y - l.de.y)) }); }
+  // #2: en pantalla grande (lija larga) un raspón de 64 px a 0.6 px/ms prende: el largo pedido ya no crece con la pantalla
+  { await abrir(1280, 720, false); await reinicia(LISTO); await vista("raspar"); await sacar(); await w(300);
+    const l = await P("lija"), h = await P("cabeza"), L = Math.hypot(l.a.x - l.de.x, l.a.y - l.de.y), k = Math.min(1, 64 / L), fin = { x: l.de.x + (l.a.x - l.de.x) * k, y: l.de.y + (l.a.y - l.de.y) * k };
+    await trazo([...recta(h, l.de, 0, 700, 8), ...recta(l.de, fin, 730, 730 + 105, 6).slice(1)]); await w(300);
+    anota("pantalla grande: un raspón de 64 px rápido sobre la lija prende", !(await apagado()), { lija_px: Math.round(L), cer: await M("cer()"), aviso: await aviso() });
+    await abrir(360, 800, true, "?captura=1", 3); }
   // 1. sacarlo de un jalón rápido (y seguir de largo): sale, pero no prende
   await reinicia(LISTO); await vista("raspar");
   { const p = await P("sacar"); await trazo(recta(p, { x: p.x + p.dx * 2.2, y: p.y + p.dy * 2.2 }, 0, 90, 10));

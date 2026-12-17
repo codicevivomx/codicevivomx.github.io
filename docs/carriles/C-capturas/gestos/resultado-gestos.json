@@ -1,7 +1,7 @@
 {
-  "fecha": "2026-12-17T02:54:29.999Z",
+  "fecha": "2026-12-17T03:18:44.899Z",
   "pantalla": "360 × 800 @3",
-  "ok": 11,
+  "ok": 19,
   "fallas": 0,
   "res": [
     {
@@ -76,6 +76,84 @@
       "prueba": "collarín · girando al revés cierra hasta su tope (0°)",
       "ok": true,
       "collarin": 0
+    },
+    {
+      "prueba": "pinzas · arrastrarlas a la cápsula las deja abiertas en el borde (todavía no la sujetan)",
+      "ok": true,
+      "pinzas": "junto"
+    },
+    {
+      "prueba": "pinzas · un solo dedo no aprieta (y la cápsula caliente no se rompe: dice cómo)",
+      "ok": true,
+      "aviso": "Las pinzas ya están en el borde: pon dos dedos sobre la cápsula y ciérralos para apretarlas."
+    },
+    {
+      "prueba": "pinzas · cerrar dos dedos sobre la cápsula la toma firme (clic: vibra)",
+      "ok": true,
+      "pz": {
+        "activo": true,
+        "apriete": 1,
+        "agarre": "firme",
+        "dedos": 2
+      }
+    },
+    {
+      "prueba": "pinzas · con los dedos cerrados la cápsula viaja con ellos",
+      "ok": true,
+      "capsula": "pinzas"
+    },
+    {
+      "prueba": "pinzas · abrir los dedos sobre el azulejo la suelta ahí, entera",
+      "ok": true,
+      "capsula": "azulejo",
+      "pinzas": "mesa"
+    },
+    {
+      "prueba": "pinzas · tomada del platillo deja de pesar, y soltada en el aire regresa al platillo (no al tripié)",
+      "ok": true,
+      "enMano": {
+        "capsula": "pinzas",
+        "platillo": "nada"
+      },
+      "alSoltar": {
+        "capsula": "platillo",
+        "platillo": "la_capsula"
+      }
+    },
+    {
+      "prueba": "pinzas · con poca presión el agarre queda flojo (y avisa)",
+      "ok": true,
+      "pz": {
+        "activo": true,
+        "apriete": 0.44,
+        "agarre": "flojo",
+        "dedos": 2
+      },
+      "aviso": "Agarre flojo: cierra más los dedos antes de moverla."
+    },
+    {
+      "prueba": "pinzas · flojas, al llevarla la cápsula se resbala, se rompe y se cuenta",
+      "ok": true,
+      "capsula": "rota",
+      "aviso": "No apretaste bien las pinzas: la cápsula resbaló y se rompió. Empieza otra vez con Guíame.",
+      "errores": {
+        "no_disolvio": 0,
+        "rebasar_el_papel": 0,
+        "papel_roto": 0,
+        "salpicar": 0,
+        "evaporar_turbio": 0,
+        "flama_alta_al_final": 0,
+        "sin_tela": 0,
+        "con_la_mano": 0,
+        "agarre_flojo": 1,
+        "llena_de_mas": 0,
+        "pesar_caliente": 0,
+        "dejar_solo": 0,
+        "cuchara_de_golpe": 0,
+        "arena_al_lavabo": 0,
+        "gas_antes": 0,
+        "tocar_caliente": 0
+      }
     },
     {
       "prueba": "sin errores en la consola",

@@ -157,7 +157,7 @@ function poseVista(n) {
     if (!espacioPlatillo) { espacioPlatillo = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.26, 0.17), new THREE.MeshBasicMaterial({ visible: false })); espacioPlatillo.position.y = 0.13; espacioPlatillo.raycast = () => {}; partes.balanza_platillo.add(espacioPlatillo); }
     const p = CAM.verTodo({ objetos: [...tocables, ...Object.values(objetos), espacioPlatillo], dir: VISTAS.completa.d, evitar: ["#b-laminilla", "#aviso"] }); if (p) return p; }
   if (n === "ajuste" && CAM && renderer.domElement.clientWidth && renderer.domElement.clientHeight) {   // lo más cerca en que caben los dos, en la franja libre
-    const p = CAM.verTodo({ objetos: [partes.balanza_tornillo_cero, partes.balanza_fiel], dir: VISTAS.ajuste.d, evitar: ["#aviso"] }); if (p) return p; }
+    const p = CAM.verTodo({ objetos: [partes.balanza_tornillo_cero, partes.balanza_fiel], dir: VISTAS.ajuste.d, margen: 0.84, evitar: ["#aviso"] }); if (p) return p; }
   const v = VISTAS[n], t = new THREE.Vector3(...v.t);
   return { p: t.clone().addScaledVector(new THREE.Vector3(...v.d).normalize(), distPara(camara.aspect < 1 && v.cel || v.tam)), t };
 }
@@ -345,7 +345,7 @@ function moverPesa(c, g, soltar = false) {
   if (!p.muesca) v = redondo(v, p.paso);
   else if (soltar) {                              // al soltar cae a la muesca; sin encaje (retos) solo si quedó cerca
     const cerca = redondo(v, p.paso);
-    if (E.encaje || !PRUEBA?.reto.activo || Math.abs(v - cerca) <= p.paso * 0.3) { v = cerca; sonarObjeto("balanza/pesa-muesca"); vibrar(10); }
+    if (E.encaje || Math.abs(v - cerca) <= p.paso * 0.3) { v = cerca; sonarObjeto("balanza/pesa-muesca"); vibrar(10); }
   }
   v = +v.toFixed(4);
   if (v === E[p.v]) return;
@@ -695,6 +695,8 @@ function prepararKit() {
     preguntas: L.preguntas, sesion, abrirResumen, vibrar, reto: retoObj,
     perfecto: "¡Perfecto! Ahora demuéstralo con la balanza.", repaso: "Repasa con «Conocer las partes» o sigue con el reto práctico.",
   });
+  // al terminar un reto (también por tiempo) las pesas vuelven a caer solas a la muesca: se quedaban sin encaje en uso libre
+  new MutationObserver(() => { if ($("reto-reloj").hidden && !E.encaje) { E.encaje = true; cambio(); } }).observe($("reto-reloj"), { attributes: true, attributeFilter: ["hidden"] });
 }
 function ponerReto(i) {
   RETO = RETOS[i % RETOS.length]; RETO.i = i % RETOS.length;

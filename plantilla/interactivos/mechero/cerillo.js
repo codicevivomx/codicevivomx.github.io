@@ -13,12 +13,12 @@ import { vibrar, sonarObjeto } from "../kit/sonido.js";
 const suave = (k) => k * k * (3 - 2 * k);
 export function crearCerillo({ partes, escena, camara, E, MQ, MANO, aPantalla, rayo, rc, aviso, tocoAlgo, puede = () => true, alPrender, quiereCaja = () => false, alQuedarAfuera }) {
   const plano = new THREE.Plane(), golpe = new THREE.Vector3(), vM = new THREE.Vector3();
-  let enGesto = false;
+  let enGesto = false, tPrende = 0;
   // raspar el cerillo: si falta prepararse, la consecuencia (y no se enciende)
   function rasparCerillo(enMano = false) {
     if (!puede()) return false;
     const ok = MQ().encenderCerillo({ enMano });
-    if (ok) setTimeout(() => chispa(true), enMano ? 0 : 300);   // cuando la cabeza pasa por la lija
+    if (ok) tPrende = setTimeout(() => chispa(true), enMano ? 0 : 300);   // cuando la cabeza pasa por la lija
     if (ok) alPrender?.();
     return ok;
   }
@@ -28,7 +28,9 @@ export function crearCerillo({ partes, escena, camara, E, MQ, MANO, aPantalla, r
   // rápido: LIJA_PX (o el 30 % del largo de la lija en pantalla) en los últimos VENTANA ms, a VMIN o más. Frotar
   // despacio no se guarda para un jalón después; tocar la lija sin tomar el cerillo no hace nada.
   const LIJA_PX = 30, VENTANA = 150;   // 30 px ≈ 2 cm de lija a 360 px (un raspón real: 2–4 cm)
-  const largoLija = (L) => Math.max(LIJA_PX, 0.3 * Math.hypot(L.b.x - L.a.x, L.b.y - L.a.y));
+  // tope de 60 px (revisión de A, #2): en VENTANA ms a VMIN caben 67 px; con la lija grande en pantalla (PC, tableta) pedía
+  // un trazo más rápido que VMIN y decía «¡Casi!» a un raspón bueno
+  const largoLija = (L) => Math.min(60, Math.max(LIJA_PX, 0.3 * Math.hypot(L.b.x - L.a.x, L.b.y - L.a.y)));
   const RASPA = { hecho: false, vMax: 0, vLija: 0, dLija: 0, dLento: 0, activo: false, tr: [], off: { x: 0, y: 0 } };
   const horaEv = (ev) => (ev?.timeStamp > 0 ? ev.timeStamp : performance.now());
   function tomarRaspar(ev) {
@@ -41,9 +43,15 @@ export function crearCerillo({ partes, escena, camara, E, MQ, MANO, aPantalla, r
     // si el dedo venía quieto desde que bajó, el primer movimiento cupo en el último cuadro (a lo más 50 ms)
     const dt = Math.max(1, RASPA.primero ? Math.min(t - t0, 50) : t - t0); RASPA.primero = false; RASPA.u = [x, y, t];
     if (d < 0.5) return;
-    const L = lijaPantalla(), q = sobreLija(L, (x0 + x) / 2 + RASPA.off.x, (y0 + y) / 2 + RASPA.off.y), en = q.dentro && q.d <= L.media;
-    RASPA.tr.push([t - dt, t, d, en]); while (RASPA.tr.length && t - RASPA.tr[0][1] > VENTANA) RASPA.tr.shift();
-    if (en) { CER.sobre += d; RASPA.dLento += d; }   // todo lo frotado sobre la lija, a cualquier velocidad (solo para el aviso)
+    // el tramo se parte en pedazos de ~10 px (revisión de A, #3): un tramo largo (Safari sin eventos intermedios, cuadro
+    // atrasado) cruzaba la lija con su punto medio afuera y no contaba
+    const L = lijaPantalla(), n = Math.max(1, Math.ceil(d / 10));
+    for (let k = 0; k < n; k++) {
+      const m = (k + 0.5) / n, q = sobreLija(L, x0 + (x - x0) * m + RASPA.off.x, y0 + (y - y0) * m + RASPA.off.y), en = q.dentro && q.d <= L.media;
+      RASPA.tr.push([t - dt + dt * k / n, t - dt + dt * (k + 1) / n, d / n, en]);
+      if (en) { CER.sobre += d / n; RASPA.dLento += d / n; }   // todo lo frotado sobre la lija, a cualquier velocidad (solo para el aviso)
+    }
+    while (RASPA.tr.length && t - RASPA.tr[0][1] > VENTANA) RASPA.tr.shift();
     // el trazo en curso: los últimos tramos seguidos sin pausa (lo que se acercó despacio antes del jalón no cuenta)
     let i = RASPA.tr.length; while (i > 0 && RASPA.tr[i - 1][2] / Math.max(1, RASPA.tr[i - 1][1] - RASPA.tr[i - 1][0]) >= VMIN * 0.5) i--;
     const run = RASPA.tr.slice(i); if (!run.length) return;
@@ -221,7 +229,10 @@ export function crearCerillo({ partes, escena, camara, E, MQ, MANO, aPantalla, r
     CER.casa = caja.position.clone(); CER.cab0 = caja.worldToLocal(MQ().cabezaMundo());
     CER.q0 = caja.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(partes.mechero_cerillo.getWorldQuaternion(new THREE.Quaternion()));
   }
-  function reiniciar() { CER.fase = null; CER.s = 0; CER.k = 0; CER.puesto = false; enGesto = false; if (CER.casa) partes.mechero_caja_cerillos.position.copy(CER.casa); }
+  function reiniciar() { CER.fase = null; CER.s = 0; CER.k = 0; CER.puesto = false; enGesto = false;
+    // (revisión de A, #4) nada queda vivo: ni el raspado, ni la chispa pendiente de «Raspar un cerillo», ni los contadores
+    clearTimeout(tPrende); RASPA.activo = false; CER.cab = null; CER.sobre = 0; CHISPA.visible = false; tChispa = 0; chispas = 0; chispasPrende = 0;
+    if (CER.casa) partes.mechero_caja_cerillos.position.copy(CER.casa); }
   function cancelar() { enGesto = false; RASPA.activo = false; if (CER.fase === "sacando") { CER.fase = null; CER.s = 0; } }
   // (pruebas) de dónde a dónde va el dedo: sacar el cerillo, la lija que se ve y la cabeza
   function pantalla(que) {

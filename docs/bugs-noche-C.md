@@ -8,11 +8,11 @@ arreglar) o `por lectura` (sale de leer el código; falta verlo en un cel). Los 
 
 | # | Pieza | Qué pasa | Pasos | Ancho | Estado |
 |---|---|---|---|---|---|
-| A1 | Separación | Tomar la cápsula del platillo con las pinzas no vacía el platillo: la balanza sigue marcando la cápsula «fantasma» y el paso «Cápsula fría al platillo» puede cumplirse solo. Además, soltarla en un lugar no válido la manda al tripié aunque venga del platillo o del azulejo. | Cápsula al platillo → acercar las pinzas → pellizcar y llevarla → soltar en la mesa | todos | por lectura (`separacion.js` 1163, 1214-1218, 1311, 1384) |
-| A2 | Separación | La cámara viaja con el dedo puesto cuando el paso se cumple a medio gesto (en el mechero ya se evitó el 16 dic con `if (gesto) return`). | Guíame → «Abrir el gas»: al pasar de 60° la cámara se va mientras giras | todos | por lectura (`encuadrarPaso`) |
-| A3 | Mechero | La llave del gas no sale de sus topes si se gira despacio: cada movimiento de menos de 3° se regresa al tope (`ponerLlave(v < 3 ? 0 : v > 87 ? 90 : v)`). Se siente como llave trabada. | Tomar la palanca cerrada y girarla muy despacio | todos | por lectura (`mechero.js` GIROS.gas) |
-| A4 | Termómetro | Al soltar la llave del gas casi cerrada (menos de 8°) ya no hay flama pero la llave no vale 0: los pasos «Apagar» y «Sacar» no se cumplen, y tocarla para «terminar de cerrar» la abre a 90°. | Guíame hasta «Apagar» → cerrar la llave arrastrando y soltar en cuanto se apaga | todos | por lectura (`termometro.js` soltar no llama `asentarLlave`) |
-| A5 | Dinamómetro | Reto 1 en cel: el aviso «¡Reto! …» (4.5 s) queda encima de la tuerca del cero y del tubo: no se pueden tocar hasta que se va. Es lo que truena el grupo `prueba` de la suite a 390 px (`pantalla("cero")` da null). | Ponte a prueba → contestar → empieza el reto 1 → tocar la tuerca del cero de inmediato | 390 (y 360/412 por revisar) | por lectura; el bisect lo confirma o lo corrige |
+| A1 | Separación | Tomar la cápsula del platillo con las pinzas no vacía el platillo: la balanza sigue marcando la cápsula «fantasma» y el paso «Cápsula fría al platillo» puede cumplirse solo. Además, soltarla en un lugar no válido la manda al tripié aunque venga del platillo o del azulejo. | Cápsula al platillo → acercar las pinzas → pellizcar y llevarla → soltar en la mesa | todos | **arreglado** (`a36788e`; prueba en `captura-gestos`, grupo `pinzas`) |
+| A2 | Separación | La cámara viaja con el dedo puesto cuando el paso se cumple a medio gesto (en el mechero ya se evitó el 16 dic con `if (gesto) return`). | Guíame → «Abrir el gas»: al pasar de 60° la cámara se va mientras giras | todos | **arreglado** (`a36788e`, misma guarda que el mechero; sin prueba propia) |
+| A3 | Mechero | La llave del gas no sale de sus topes si se gira despacio: cada movimiento de menos de 3° se regresa al tope (`ponerLlave(v < 3 ? 0 : v > 87 ? 90 : v)`). Se siente como llave trabada. | Tomar la palanca cerrada y girarla muy despacio | todos | **arreglado** (`a36788e`; prueba en `flama`: girada en pasos de 1.3° sale del tope) |
+| A4 | Termómetro | Al soltar la llave del gas casi cerrada (menos de 8°) ya no hay flama pero la llave no vale 0: los pasos «Apagar» y «Sacar» no se cumplen, y tocarla para «terminar de cerrar» la abre a 90°. | Guíame hasta «Apagar» → cerrar la llave arrastrando y soltar en cuanto se apaga | todos | **arreglado** (`a36788e`; prueba en `toques`) |
+| A5 | Dinamómetro | Reto 1 en cel: el aviso «¡Reto! …» (4.5 s) queda encima de la tuerca del cero y del tubo: no se pueden tocar hasta que se va. Es lo que truena el grupo `prueba` de la suite a 390 px (`pantalla("cero")` da null). | Ponte a prueba → contestar → empieza el reto 1 → tocar la tuerca del cero de inmediato | 390 (y 360/412 por revisar) | **confirmado** con la captura `cel-reto-1` y arreglado (el aviso ya no sale si la tarjeta del reto trae el texto); la suite lo verifica en `prueba` |
 
 ## Gravedad media
 
@@ -20,13 +20,13 @@ arreglar) o `por lectura` (sale de leer el código; falta verlo en un cel). Los 
 |---|---|---|---|---|---|
 | M1 | Separación | La física corre solo cuando ya cargó el módulo del mechero (`fisica` dentro de `if (MQ)`): con red lenta nada se mueve al principio. | Abrir con red lenta y pesar de inmediato | todos | por lectura |
 | M2 | Separación | `tTela`, `tBrinco`, `hirvio` y `E.brinco` no se reinician al reempezar. | Hervir hasta que brinque → «Empezar de nuevo» | todos | por lectura |
-| M3 | Mechero | Con el cerillo afuera se anulan todos los controles (en separación solo el cerillo): no puedes abrir el gas con el cerillo en la mano si lo tomó otro dedo. | Sacar el cerillo y, sin soltarlo, girar la llave con otro dedo | cel | por lectura |
+| M3 | Mechero | Con el cerillo afuera se anulan todos los controles (en separación solo el cerillo): no puedes abrir el gas con el cerillo en la mano (A lo marcó grave: abres el gas, sacas el cerillo, no prende y ya no puedes cerrar el gas). | Abrir el gas → sacar el cerillo → querer cerrar la llave | todos | **arreglado** (`a36788e`; prueba en `flama`) |
 | M4 | Separación | La pesa de 10 g exige ±0.05 g (≈ ±2 px de dedo). | Paso de la pesa de 10 g | 360 | por lectura |
 | M5 | Separación | La flecha queda sobre la cápsula caliente en los pasos de espera; con la cápsula rota mueren también gas y aire. | Guíame → «Enfriar»; romper la cápsula y querer apagar | todos | por lectura |
 | M6 | Separación | No se puede volver a pellizcar sin levantar los dos dedos. | Pellizcar flojo → abrir y cerrar los dedos sin soltar | cel | por lectura |
 | M7 | Balanza | Pasar de «Conocer» a «Guíame» en cel deja Conocer encendido y la tarjeta encogida (`empezarDe` apaga `E.conocer` sin avisar a la interfaz). | Conocer → Guíame | 390 | por lectura |
-| M8 | Balanza | Si un reto se acaba por tiempo, las pesas ya no encajan en sus muescas en uso libre (`E.encaje` se queda en `false`). | Reto «moneda» → dejar correr el reloj → mover la pesa de 100 g | todos | por lectura |
-| M9 | Termómetro | La columna cortada del reto «columna» se queda al terminar el reto: todas las lecturas libres salen con +4 °C. | Reto «columna» → terminar → medir libre | todos | por lectura |
+| M8 | Balanza | Si un reto se acaba por tiempo, las pesas ya no encajan en sus muescas en uso libre (`E.encaje` se queda en `false`). | Reto «moneda» → dejar correr el reloj → mover la pesa de 100 g | todos | arreglado en el código (sin prueba propia; va con el commit de la balanza) |
+| M9 | Termómetro | La columna cortada del reto «columna» se queda al terminar el reto: todas las lecturas libres salen con +4 °C. | Reto «columna» → terminar → medir libre | todos | arreglado en el código (`a36788e`, sin prueba propia) |
 | M10 | Balanza | Un toque en la base la guarda (traerla es un arrastre) y el siguiente toque en el brazo cuenta el error «mal cargada». | Estado inicial → tocar la base → tocar el brazo | todos | por lectura |
 | M11 | Balanza | «Recargarse» se dispara con un dedo quieto 0.7 s en cualquier espacio libre (también el dedo ancla de un pellizco): rompe los retos que piden cero errores de cuidado. | Reto «moneda» → dejar un dedo quieto en el fondo 1 s | cel | por lectura |
 | M12 | Balanza | La pesa de 10 g casi no se puede equilibrar desde «Ver todo» (ventana de ±1 a 2 px). El «ya casi» de hoy ayuda, no lo resuelve. | Guíame con la piedra en «Ver todo» | 360 | por lectura |
@@ -65,3 +65,21 @@ Los que dicen «falta archivo» necesitan grabación o síntesis nueva: no los c
 ## Mono de A (≥ 20 semillas por pieza)
 
 Pendiente de correr: los resultados se anotan aquí.
+
+## De la revisión de A a mi código (`docs/revision-C-por-A.md` en `origin/demo/microscopio`)
+
+Arreglados esta noche, cada uno con su prueba: **#1** (cerillo afuera: los demás controles responden, `a36788e`),
+**#4** (`reiniciar()` del cerillo), **#2** y **#3** (el raspón). Estado de estos tres últimos: ver la tabla de suites
+en `docs/carriles/C.md`.
+
+Para después (media y baja; el número es el de A):
+
+- **#10 (M)** Dos manos cargan y alisan el `.glb` dos veces en el hilo principal a los 800 ms: medir `alisar()` en un cel lento y, si pasa de ~30 ms, compartir la geometría o alisar al exportar.
+- **#15 (M, por ver en pantalla)** `matD` (estilos con `solido`) escribe profundidad también donde la mano ya se desvaneció: puede recortar la otra mano, las chispas o un rótulo con una orilla invisible. Mirar las dos manos cruzadas en `manos/variantes.html`; si se nota, `discard` con alfa casi cero.
+- **#5** `CER.lado` solo se actualiza al tomar el cerillo: al girar la vista al otro lado de la caja se dibuja contra la cara que ya no se ve (solo visual).
+- **#6** `MQ.cayendo()` sin `?.` en separación y mechero. **#7** `empezarCerillo` usa `CER.cab0` sin revisar que `iniciar()` ya corrió. **#8** `qCerillo(p)` recibe un argumento que no usa.
+- **#9** Probeta: confirmar que `pointercancel` también deja los controles apagados con la lectura de cerca abierta.
+- **#11** Basura por cuadro en `pasoCerillo` (1 `Quaternion` y 3-4 `Vector3` nuevos mientras la caja está en alto). **#14** `classList.toggle("raspando")` en cada cuadro.
+- **#12** `DEMOS_HECHOS` crece sin tope (separación). **#13** `crearCerillo` y `crearManos` no tienen `quitar()`.
+- **#16** `alisar()` supone geometría con índice y promedia por índice, no por posición (posible línea fina en costuras de UV).
+- **#17** Segundo dedo durante el raspado: `cancelar()` no llama `soltarRaspar()` (sin aviso ni registro en `?trazos=1`). **#18** «Raspar un cerillo» de alternativos en separación se salta `puede`. **#19** Vacunas: `acomodarMesa` se reprograma cada 150 ms aunque la página esté oculta.
