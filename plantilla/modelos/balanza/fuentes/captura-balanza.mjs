@@ -308,7 +308,7 @@ if (va("errores")) {
 // negro (captura de pantalla) y que no salió ningún aviso de error; luego, como siempre, en 412 × 915.
 const anotaG = anota, fotoG = foto;
 // 10 dic: los tres anchos (360, 390 y 412) con DPR 3 y el revisor en los tres; las fotos sin prefijo son las de 412.
-if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
+if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filter(([a]) => !process.env.ANCHO || process.env.ANCHO.split(",").includes(String(a)))) {
   const R = crearRevisor({ cdp, evalua, gancho: "__balanza" });
   const anota = (t, ok, x) => anotaG(`${t} [${AN} × ${AL} @3]`, ok, x), foto = AN === 412 ? fotoG : (a) => fotoG(a.replace(/^cel-/, `cel${AN}-`));
   await abrir(AN, AL, true, undefined, 3);
@@ -550,7 +550,7 @@ if (va("visibles")) {
 }
 
 // ---------------------------------------------------------------- técnica real de la triple brazo (16 dic), en 360/390/412 y PC
-if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, true], [412, 915, true], [1280, 720, false]]) {
+if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, true], [412, 915, true], [1280, 720, false]].filter(([a]) => !process.env.ANCHO || process.env.ANCHO.split(",").includes(String(a)))) {   // ANCHO=412,1280: solo esos (la suite tiene tope de 15 min)
   const anota = (t, ok, x) => anotaG(`${t} [${AN} × ${AL}]`, ok, x), foto = (a) => fotoG(`tec${AN}-${a}`);
   const hastaQue = async (f, ms = 5000) => { for (let t = 0; t < ms; t += 150) { if (await f()) return true; await w(150); } return false; };
   const H = () => B("mano()");
