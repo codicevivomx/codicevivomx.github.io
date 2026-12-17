@@ -943,3 +943,53 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
 - **Límites de la corrida del mono:** el guion se corrigió entre corridas, así que la semilla 20261216 ya no repite las
   trazas (valen los pasos mínimos); los últimos ajustes del guion pasaron `node --check` y el linter pero no se
   corrieron; las primeras piezas de la corrida 1 usaron el armado anterior al de la parte 5.
+
+## Notas para retomar — A (Maitl con choques, turno justo, tandas del microscopio y Ollin verificado; 16 dic, tarde)
+
+- **Las 3 fallas de «arranque en frío» del microscopio no eran del arreglo de cámara (44a9983).** Fallan igual en
+  `ae71113`. Causa: el estado `E` de `microscopio-demo/demo.js` no traía `pinza`, `lam`, `pinzaVuelve` ni `pendiente`
+  hasta el primer reinicio; en el primer cuadro la pinza giraba `undefined × 0.9` = NaN, su caja entraba en la caja de
+  mallas de `kit/camara.js` y el `clamp` del punto que se mira lo contagiaba: cámara en NaN y vista vacía. Arreglo
+  (ee25a80): los cuatro campos en `E` desde el principio; además `revisar()` de la cámara descarta una caja con números
+  rotos (`CAM.cajasRotas` las cuenta). Usabilidad: 66 ok, 0 fallas. Esto cierra el pendiente «`cam()` NaN al entrar».
+- **Las 6 fallas de separación (Guíame, paso «agua») son intermitentes, no de un commit.** Corridas completas de
+  `captura-separacion.mjs`: `ae71113` 51 ok · `44a9983` 51 ok · `08b3ce1` 51 ok · árbol de trabajo 6 fallas a 412 px
+  (tanda de la mañana) y 6 a 390 px (17:54). El toque para la piseta cae en `papel_pesar`; las otras 5 fallas se
+  derivan de esa. Ver el resultado de la última corrida en el aviso a Gato de este encargo.
+- **Maitl · parte 1 (87dc1aa), revisión de B:** (a) el movimiento se muestrea cada 4 mm, se detiene en la orilla de una
+  superficie más alta y sube a velocidad de mano (sin brinco); (b) `cerrarGesto()` en `blur` de la ventana,
+  `visibilitychange`, `lostpointercapture`, mouse sin botón y «abajo» repetido; el mouse captura el puntero en el
+  lienzo; (c) `M.cancelar(donde?)` vacía la mano sin `alSoltar`/`alCaer`/`alPoner`. **Puntos 4–6, decididos:** 4) los
+  avisos de zona van en pareja y `alSalir(obj, idZona, motivo)` dice «movido | puesto | soltado | cancelado»;
+  5) una superficie ocupada niega con «ocupado» salvo `varios: true` (y con choques nada se encima); 6) al poner, el
+  objeto se desliza al centro a velocidad de mano en vez de brincar; `centra: false` sigue valiendo.
+  Prueba nueva en Chrome: `probar-maitl-gestos.mjs` (≈ 1 min; mouse a 1280 × 800 y dedos a 360 × 640).
+- **Maitl · parte 2 (c0da4b2), choques:** `kit/formas.js` (solo números): `caja`, `cilindro`, `capsula`, de pie.
+  Cada objeto declara `forma` (el tipo solo: las medidas salen de su `base`; o la forma completa) y la página da
+  `obstaculos: () => [{ id, x, y, z, forma, acepta? }]`. Lo que se carga no atraviesa: si puede pasar por encima sube,
+  si no resbala por un lado; al soltarlo se apoya en lo que tiene abajo (la tapa de un sólido solo si su
+  `acepta(obj) === true`; si no, resbala al lado); si le quitan el apoyo, cae. La cámara usa la misma regla
+  (`CAM.conSolidos`, `sacarPunto`): no entra en los sólidos ni baja de la mesa (`CAM.sacadas`). Sin `forma` todo sigue
+  igual: ninguna pieza de C cambia hasta que declare formas. Costo medido en node: 18–33 µs por cuadro con 2 objetos y
+  4 obstáculos (tope 100 µs); cámara 0.3 µs. El mono (`probar-maitl-nucleo.mjs` §10, 4 semillas) revisa que nada quede
+  encimado ni flotando. En la página de prueba: la cápsula es cilindro, el tubo cápsula, el mechero dos cilindros; la
+  gradilla **no** es obstáculo (el tubo se guarda dentro).
+  **Sin fuente:** `claude/plan-motores.md` no está en el repo, en sus ramas ni en `Descargas\amoxtli-docs`; se hizo con
+  lo que dice el encargo. Si el plan pedía algo más (formas acostadas o giradas, por ejemplo), falta.
+- **turno.mjs · parte 3 (4cf0ab8):** antes de esperar revisa que la marca sea una expresión regular y que reconozca
+  cada suite del comando; si no, sale con 2 y propone la marca. Cola justa: cada espera deja una ficha en
+  `semaforo-pruebas-cola/` (junto al semáforo) y solo pasa la más vieja; las fichas de procesos muertos se limpian.
+  Al terminar dice cuánto duró y avisa si pasó de 30 min. Prueba: `probar-turno.mjs` (node, semáforo temporal).
+  **B y C tienen que traer este `turno.mjs` a su rama** para formarse en la cola: con el viejo siguen entrando por
+  suerte.
+- **Microscopio · parte 4 (735f878):** `TANDA=1…4` o `SOLO=grupo,grupo` en `captura-demo.mjs`. Medido: 10, 6, 8 y
+  4 min (319 pruebas, 0 fallas); completa ≈ 29 min. Cambio de conducta: ahora sale con 1 si algo falla (antes 0 siempre).
+  El grupo `aulas` solo corre con `SOLO=aulas`, como antes.
+- **Ollin · parte 5 (2654ad3), `termico.js` 1.1.0:** alambre `nicrom_0.5mm` (τ calentar 1.2 s hacia 950 °C en la flama
+  azul, τ enfriar 4.8 s, `alambre_rojo` a 800 °C, deja de brillar a 525 °C); evaporar cuesta 7.45× calentar (meta
+  7.5×); hervir a gas medio 39 s (meta 10–60 s); `ebullicion_violenta` (atención) para recipientes `boca_angosta` en la
+  flama, sin agitar y a menos de 25 °C de hervir. La huella de regresión pasó de `abf6b92eaafb2997` a
+  `661b72ae147a3b37` porque el estado creció 3 celdas; las prácticas dan lo mismo bit a bit (16 muestras contra HEAD).
+  **Verificar:** calor específico del nicrom (450 J/kg·K, sin fuente abierta); histéresis del rojo (25 °C) y los
+  umbrales de ebullición violenta son de calibración, ilustrativos. El alambre no se calienta en la flama amarilla
+  (el fichero solo da datos de la azul).
