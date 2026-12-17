@@ -53,6 +53,14 @@
 //  · Un objeto con forma que se queda sin apoyo (le quitaron lo de abajo) cae.
 //  · revisar() marca lo que quede encimado (metido en otra cosa) o flotando.
 //  Un objeto sin `forma` se comporta como antes (solo superficies). Costo medido: probar-maitl-nucleo.mjs (< 0.1 ms).
+// Controles fijos (17 dic; bug de Gato en el mechero) · lo que se agarra sin cargarlo: palanca, collarín, perilla.
+//     fijos: () => [{ id: "palanca", x, y, z, radio: 0.02, suelta?: 1 }]      // radio en metros, alrededor de su centro
+//  · N.tomarControl(id) lo agarra (con la mano vacía); N.dedoEnControl(rayo) en cada movimiento del dedo: si el dedo
+//    pasa a más de `suelta` radios de la ORILLA del control (por omisión 1: a más de 2 radios de su centro), se suelta
+//    solo con el motivo «alejado». N.soltarControl(motivo) lo suelta (por omisión «dedo»). N.control = { id, … } o null.
+//  · Avisos: alTomarControl(control) · alSoltarControl(control, motivo: "dedo" | "alejado" | "camara" | "cancelado").
+//  · estado().postura dice cómo va la mano: "neutra" (vacía), "control" o "carga". Al soltar un control siempre vuelve
+//    a "neutra": la página (o el kit de manos) lee eso para regresar la mano a su postura de descanso.
 //   rayo: { o: [x, y, z], d: [x, y, z] } (el dedo visto desde la cámara) · N.mano · N.objeto(id) · N.estado() · N.revisar()
 import { solido, sobreHuella, tocan } from "./formas.js";
 const fin = (v) => typeof v === "number" && Number.isFinite(v);
@@ -60,14 +68,14 @@ const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 const G = 9.81;
 
 export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 },
-  superficies = () => [], zonas = () => [], obstaculos = () => [], plano = () => 0.12, puede = () => true, condicion = () => null,
+  superficies = () => [], zonas = () => [], obstaculos = () => [], fijos = () => [], plano = () => 0.12, puede = () => true, condicion = () => null,
   velocidad = 1.2, velocidadY = 0.5, cerca = 0.012, rasante = 0.02,
-  alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir } = /** @type {Record<string, any>} */ ({})) {
+  alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alTomarControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
   const O = new Map();
   for (const o of objetos) O.set(o.id, { id: o.id, x: o.x || 0, y: o.y ?? mesa.y, z: o.z || 0, radio: o.radio ?? 0.02, estado: "quieto", vy: 0, sobre: o.sobre ?? null, desde: 0,
     f: o.forma ? solido({ id: o.id, forma: o.forma }) : null });
   const NADA = /** @type {any[]} */ ([]);
-  const N = { mano: null, t: 0, sueltas: 0, puestas: 0, tomar, apuntar, mover, desapuntar, llevar, altura, soltar, cancelar, paso, apoyo, colocar, estado, revisar,
+  const N = { mano: null, control: null, alejados: 0, tomarControl, dedoEnControl, soltarControl, distanciaAlRayo, t: 0, sueltas: 0, puestas: 0, tomar, apuntar, mover, desapuntar, llevar, altura, soltar, cancelar, paso, apoyo, colocar, estado, revisar,
     soporte: (id) => { const o = O.get(id); if (!o) return null; const a = soporte(o, o.x, o.z, o.y, lista(superficies), solidos(o)); return { y: a.y, sup: a.sup }; }, solidos: (sin) => solidos(sin ? O.get(sin) : null).slice(),
     objeto: (id) => O.get(id) || null, objetos: () => [...O.values()], zonaDe, valida };
   // lo que da la página puede fallar: nunca debe tumbar a la mano
@@ -209,9 +217,45 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   }
   const enX = (v) => limitar(v, limites.x[0], limites.x[1]), enZ = (v) => limitar(v, limites.z[0], limites.z[1]);
 
+  // ---- controles fijos: se agarran sin cargarlos y se sueltan solos si el dedo se aleja
+  // la distancia (m) del centro de un control al rayo del dedo; Infinity si el rayo no sirve
+  function distanciaAlRayo(c, r) {
+    if (!c || !r || !r.o || !r.d) return Infinity;
+    const dx = r.d[0], dy = r.d[1], dz = r.d[2], n2 = dx * dx + dy * dy + dz * dz;
+    const px = c.x - r.o[0], py = c.y - r.o[1], pz = c.z - r.o[2];
+    if (!(n2 > 1e-12) || !fin(px + py + pz)) return Infinity;
+    const t = Math.max(0, (px * dx + py * dy + pz * dz) / n2);              // detrás de la cámara no cuenta: se mide al ojo
+    return Math.hypot(px - dx * t, py - dy * t, pz - dz * t);
+  }
+  const controlDe = (id) => { for (const c of lista(fijos)) if (c && c.id === id && fin(c.x) && fin(c.y) && fin(c.z) && c.radio > 0) return c; return null; };
+  function tomarControl(id) {
+    if (N.mano) return false;                                               // con algo cargado no se agarra un control
+    const c = controlDe(id); if (!c) return false;
+    if (N.control) { if (N.control.id === id) return true; soltarControl("dedo"); }
+    N.control = { id, desde: N.t, lejos: 0 };
+    llamar(alTomarControl, c);
+    return true;
+  }
+  // el dedo se movió: ¿sigue en el control? Regresa true si lo sigue agarrando
+  function dedoEnControl(r) {
+    const k = N.control; if (!k) return false;
+    const c = controlDe(k.id);
+    if (!c) { soltarControl("cancelado"); return false; }                    // la página lo quitó
+    const d = distanciaAlRayo(c, r); k.lejos = d / c.radio;
+    if (d > c.radio * (1 + (fin(c.suelta) && c.suelta >= 0 ? c.suelta : 1))) { N.alejados++; soltarControl("alejado"); return false; }
+    return true;
+  }
+  function soltarControl(motivo = "dedo") {
+    const k = N.control; if (!k) return false;
+    N.control = null;
+    llamar(alSoltarControl, controlDe(k.id) || { id: k.id }, motivo);
+    return true;
+  }
+
   function tomar(id) {
     const o = O.get(id);
     if (!o || o.estado !== "quieto") return false;
+    if (N.control) soltarControl("dedo");             // una mano: tomar algo suelta el control
     if (N.mano) { llamar(alNegar, o, "mano_ocupada"); return false; }
     const p = llamar(puede, o);
     if (p !== true && p !== undefined) { llamar(alNegar, o, typeof p === "string" ? p : "no_se_puede"); return false; }
@@ -285,6 +329,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   // vaciar la mano sin efectos (reinicio, cambio de modo): ni soltar ni caer ni poner. El objeto queda quieto en
   // `donde` ({ x, y, z, sobre }) o, sin él, apoyado en lo que tiene abajo. Regresa el id de lo que tenía, o null
   function cancelar(donde) {
+    soltarControl("cancelado");
     const m = N.mano; if (!m) return null;
     const o = O.get(m.id); N.mano = null;
     if (m.zona) llamar(alSalir, o, m.zona, "cancelado");
@@ -408,7 +453,8 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   function estado() {
     const m = N.mano;
     return { mano: m ? { id: m.id, tx: m.tx, tz: m.tz, meta: m.meta, apuntando: !!m.ancla, aviso: m.aviso, negado: m.negado?.motivo ?? null, zona: m.zona, alineada: m.alineada, acomodos: m.acomodos } : null,
-      objetos: [...O.values()].map((o) => ({ id: o.id, x: o.x, y: o.y, z: o.z, estado: o.estado, sobre: o.sobre })), sueltas: N.sueltas, puestas: N.puestas };
+      objetos: [...O.values()].map((o) => ({ id: o.id, x: o.x, y: o.y, z: o.z, estado: o.estado, sobre: o.sobre })), sueltas: N.sueltas, puestas: N.puestas,
+      control: N.control ? N.control.id : null, postura: m ? "carga" : N.control ? "control" : "neutra" };
   }
   // lo que nunca debe pasar (la prueba del «mono» lo revisa después de cada gesto): regresa la lista de lo que está mal
   function revisar() {
@@ -430,6 +476,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
       if (o.y - reposo(o, o.y, sups, S).y > 1e-3) mal.push(`${o.id}: flota`);
     }
     if (enMano > 1) mal.push("dos objetos en la mano");
+    if (N.control && N.mano) mal.push(`agarra el control «${N.control.id}» y carga «${N.mano.id}» a la vez`);
     if (N.mano && O.get(N.mano.id)?.estado !== "mano") mal.push("la mano tiene algo que no está «en mano»");
     if (N.mano && ![N.mano.tx, N.mano.tz, N.mano.meta].every(fin)) mal.push("la mano apunta a algo que no es número");
     return mal;

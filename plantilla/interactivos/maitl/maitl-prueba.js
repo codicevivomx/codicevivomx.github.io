@@ -38,7 +38,7 @@ const tocables = [];
   const collarin = conContorno(malla(new THREE.CylinderGeometry(0.0095, 0.0095, 0.018, 20).translate(0, 0.034, 0), mat("maitl_collarin", "8E8F94")));
   const flama = malla(new THREE.ConeGeometry(0.011, 0.075, 20).translate(0, BOCA + 0.0375, 0), new THREE.MeshBasicMaterial({ color: 0x4f8fe8, transparent: true, opacity: 0.45, depthWrite: false }));
   const dardo = malla(new THREE.ConeGeometry(0.0055, 0.032, 16).translate(0, BOCA + 0.016, 0), new THREE.MeshBasicMaterial({ color: 0x9fd6ff, transparent: true, opacity: 0.8, depthWrite: false }));
-  flama.name = "flama"; flama.raycast = dardo.raycast = () => {};
+  collarin.name = "collarin"; flama.name = "flama"; flama.raycast = dardo.raycast = () => {};
   mechero.add(base, tubo, collarin, flama, dardo); escena.add(mechero); tocables.push(base, tubo, collarin);
   const azulejo = conContorno(malla(new THREE.BoxGeometry(0.11, AZULEJO.y, 0.11).translate(0, AZULEJO.y / 2, 0), mat("maitl_azulejo", "FFFAEE")), 0.0008);
   azulejo.name = "azulejo"; azulejo.position.set(AZULEJO.x, 0, AZULEJO.z); escena.add(azulejo); tocables.push(azulejo);
@@ -104,7 +104,9 @@ ponerCamara("completa");
 $("vistas").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) { movida = false; ponerCamara(b.dataset.vista); } });
 
 // ---------------------------------------------------------------- la mano
-const E = { calor: { capsula: 0, tubo: 0 }, hecha: { capsula: false, tubo: false }, rotas: 0, avisos: [], caidas: 0, puestas: [] };
+const E = { calor: { capsula: 0, tubo: 0 }, hecha: { capsula: false, tubo: false }, rotas: 0, avisos: [], caidas: 0, puestas: [], aire: 0, controles: [] };
+// el collarín del mechero: un control fijo (se agarra sin cargarlo; se suelta solo si el dedo se aleja)
+const COLLARIN = { id: "collarin", x: 0, y: 0.034, z: 0, radio: 0.018 };
 const NOMBRE = { capsula: "la cápsula", tubo: "el tubo" };
 const caliente = (id) => E.calor[id] >= 1;
 const TEXTO = {
@@ -117,6 +119,10 @@ function pista(texto, aviso = false, ms = 0) { const p = $("pista"); p.textConte
 const M = crearMano({
   camara, lienzo: renderer.domElement, controles, escena, contenedor: $("escena"), camaraKit: CAM, alternativos: $("mandos"),
   objetos: [{ id: "capsula", nodo: capsula, base: tazon, forma: "cilindro" }, { id: "tubo", nodo: tubo, base: cuerpo, forma: "capsula" }],
+  fijos: () => [COLLARIN],
+  alTomarControl: (c) => { E.controles.push(["toma", c.id]); pista("Desliza de lado para girar el collarín."); },
+  alMoverControl: (c, d) => { E.aire = Math.min(1, Math.max(0, E.aire + d.dx / 120)); escena.getObjectByName("collarin").rotation.y = E.aire * Math.PI; },
+  alSoltarControl: (c, m) => { E.controles.push(["suelta", c.id, m]); pista(m === "alejado" ? "Soltaste el collarín: el dedo se alejó." : "Toca la cápsula o el tubo para tomarlo."); },
   // choques: lo fijo declara su forma como dato. La gradilla no: el tubo se guarda DENTRO de ella
   obstaculos: () => [{ id: "mechero_base", x: 0, y: 0, z: 0, forma: { tipo: "cilindro", radio: 0.042, alto: 0.016 } },
     { id: "mechero_tubo", x: 0, y: 0, z: 0, forma: { tipo: "cilindro", radio: 0.0095, alto: BOCA } }],
@@ -188,5 +194,7 @@ window.__maitl = {
   ponerCam: (v) => { movida = typeof v !== "string"; ponerCamara(v); return true; },
   giro: (id) => (id === "capsula" ? capsula : tubo).rotation.z,
   pantallaDe: (p) => M.pantallaDe(p), zona: (id) => ({ flama: [0, FLAMA_Y, 0], azulejo: [AZULEJO.x, AZULEJO.y, AZULEJO.z], gradilla: [GRADILLA.x, GRADILLA.y, GRADILLA.z] })[id],
-  reiniciar() { M.cancelar(); for (const id of ["capsula", "tubo"]) { E.calor[id] = 0; E.hecha[id] = false; reponer(id); } E.avisos.length = 0; E.puestas.length = 0; E.rotas = 0; E.caidas = 0; pinzas.visible = false; tareas(); return true; },
+  // el control fijo y cuánto mide en pantalla (su radio llevado al lado derecho de la cámara)
+  fijo: () => { const c = M.pantallaDe([COLLARIN.x, COLLARIN.y, COLLARIN.z]), d = new THREE.Vector3().setFromMatrixColumn(camara.matrixWorld, 0).multiplyScalar(COLLARIN.radio), b = M.pantallaDe([COLLARIN.x + d.x, COLLARIN.y + d.y, COLLARIN.z + d.z]); return { ...COLLARIN, px: c, r: Math.hypot(b.x - c.x, b.y - c.y) }; },
+  reiniciar() { M.cancelar(); E.aire = 0; E.controles.length = 0; escena.getObjectByName("collarin").rotation.y = 0; for (const id of ["capsula", "tubo"]) { E.calor[id] = 0; E.hecha[id] = false; reponer(id); } E.avisos.length = 0; E.puestas.length = 0; E.rotas = 0; E.caidas = 0; pinzas.visible = false; tareas(); return true; },
 };

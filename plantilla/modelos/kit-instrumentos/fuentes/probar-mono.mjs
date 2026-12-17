@@ -11,6 +11,7 @@
 //            secuencia de una pieza: la misma SEMILLA + PIEZAS + MONO repite los mismos gestos
 //   PIEZAS   lista separada por comas (por omisión, todas)
 //   FUENTE=1 carga el código fuente (?fuente) en vez del armado: los errores salen con nombres y líneas de verdad
+//   PANTALLA 360x640 (por omisión), 390x844, 412x915 o pc (1280 × 800 con dedos)
 //   TRAZA=1  imprime cada gesto
 //
 // Qué hace el mono: toques, dobles toques, toques largos, arrastres de 1, 2 y 3 dedos (pellizco, giro, desliz), dedos que
@@ -38,7 +39,10 @@ const RAIZ = process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), ".
 const SALIDA = process.argv[3] || join(tmpdir(), "carril-A", "mono");
 const MONO = +(process.env.MONO || 3000), SEMILLA = +(process.env.SEMILLA || 20261216), PUERTO = +(process.env.PUERTO || 8041);
 const FUENTE = !!process.env.FUENTE, TRAZA = !!process.env.TRAZA;
-const W = 360, H = 640;
+// PANTALLA=360x640 (por omisión) | 390x844 | 412x915 | pc (1280 × 800 a DPR 1, con dedos: una pantalla táctil grande)
+const PANTALLA = (process.env.PANTALLA || "360x640").toLowerCase();
+const [W, H] = PANTALLA === "pc" ? [1280, 800] : PANTALLA.split("x").map(Number), DPR = PANTALLA === "pc" ? 1 : 3;
+if (!(W >= 300 && H >= 300)) { console.error(`PANTALLA=${PANTALLA} no sirve: usa 360x640, 390x844, 412x915 o pc`); process.exit(2); }
 
 // lo propio de cada pieza (lo demás se descubre): carril dueño, dirección, controles vedados y revisión extra del estado
 const PROPIO = {
@@ -415,7 +419,7 @@ async function probarPieza(nombre) {
   // ---- abrir la pieza y pasar la portada como el alumno (con el dedo en «Empezar»)
   async function entrar(primera) {
     const q = [P.url ? P.url.replace(/^\?/, "") : "", FUENTE ? "fuente" : ""].filter(Boolean).join("&");
-    await A.abrir(`${nombre}/index.html${q ? "?" + q : ""}`, { ancho: W, alto: H, dpr: 3, listo: `document.readyState === "complete" && !!window.__mono` });
+    await A.abrir(`${nombre}/index.html${q ? "?" + q : ""}`, { ancho: W, alto: H, dpr: DPR, listo: `document.readyState === "complete" && !!window.__mono` });
     const b = await ev(`(() => { const b = document.getElementById("empezar"); if (!b || b.hidden || !b.offsetParent) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, arr: r.top, aba: r.bottom, izq: r.left, der: r.right }; })()`);
     if (b) {
       if (primera) {
@@ -523,10 +527,10 @@ const todas = descubrir();
 const pedidas = process.env.PIEZAS ? process.env.PIEZAS.split(",").map((s) => s.trim()).filter(Boolean) : todas;
 const faltan = pedidas.filter((p) => !todas.includes(p));
 if (faltan.length) { console.error(`No son piezas del kit: ${faltan.join(", ")}. Las que hay: ${todas.join(", ")}`); process.exit(2); }
-console.log(`Mono: ${pedidas.length} piezas (${pedidas.join(", ")}) · ${MONO} eventos por pieza · semilla ${SEMILLA} · ${W} × ${H} @3 · capturas en ${SALIDA}`);
+console.log(`Mono: ${pedidas.length} piezas (${pedidas.join(", ")}) · ${MONO} eventos por pieza · semilla ${SEMILLA} · ${W} × ${H} @${DPR} · capturas en ${SALIDA}`);
 const T0 = Date.now(), resultados = [];
 for (const p of pedidas) resultados.push(await probarPieza(p));
-try { writeFileSync(join(SALIDA, `mono-resultado-${SEMILLA}${process.env.PIEZAS ? "-" + pedidas.join("+").slice(0, 60) : ""}.json`), JSON.stringify(resultados, null, 1)); } catch { /* solo es una copia para leer después */ }
+try { writeFileSync(join(SALIDA, `mono-resultado-${SEMILLA}-${W}x${H}${process.env.PIEZAS ? "-" + pedidas.join("+").slice(0, 60) : ""}.json`), JSON.stringify(resultados, null, 1)); } catch { /* solo es una copia para leer después */ }
 const malas = resultados.filter((r) => r.fallas.length);
 console.log(`\n== Resumen: ${resultados.length} piezas, ${resultados.reduce((a, r) => a + r.eventos, 0)} eventos, ${Math.round((Date.now() - T0) / 60000)} min`);
 for (const r of resultados) console.log(`  ${r.fallas.length ? "FALLA" : "ok   "} ${r.pieza} (${r.carril}) · ${r.eventos} eventos${r.fallas.length ? " · " + r.fallas.map((f) => `[${f.tipo}] e${f.evento}`).join(", ") : ""}`);
