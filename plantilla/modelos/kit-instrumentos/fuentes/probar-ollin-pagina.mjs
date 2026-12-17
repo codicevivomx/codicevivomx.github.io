@@ -59,8 +59,12 @@ try {
     ok(await hasta(`!document.querySelector(".ollin-donde__ubicacion").disabled`, 20000), "el botón «Usar mi ubicación» contesta y se vuelve a habilitar");
     ok((await aviso()).length > 0 || (await ev(`__ollin.donde.valor().origen`)) === "ubicacion", `resultado del botón: «${await aviso()}»`);
   } else ok(true, "sin geolocalización en este contexto: el botón no se muestra");
-  const despues = await recursos(), guardado = await ev(`({ local: localStorage.length, sesion: sessionStorage.length, galletas: document.cookie })`);
-  ok(guardado.local === 0 && guardado.sesion === 0 && guardado.galletas === "", "no se guardó nada en el aparato (ni localStorage, ni sessionStorage, ni cookies)");
+  const despues = await recursos(), guardado = await ev(`({ claves: Object.keys(localStorage).sort(), ajustes: JSON.parse(localStorage.getItem("codice-ajustes") || "{}"), sesion: sessionStorage.length, galletas: document.cookie })`);
+  // 17 dic (Gato): la ciudad elegida se recuerda SOLO en el aparato (kit/ajustes.js); la ubicación nunca se guarda
+  const PERMITIDAS = ["codice-ajustes", "codice-volumen", "cv-manos-estilo"];
+  ok(guardado.claves.every((k) => PERMITIDAS.includes(k)) && guardado.sesion === 0 && guardado.galletas === "", `en el aparato solo quedan los ajustes (${guardado.claves.join(", ") || "nada"}); nada en sessionStorage ni cookies`);
+  ok(!/lat|lon|coord|precis|accura/i.test(JSON.stringify(guardado.ajustes)), "la ubicación no se guarda: en los ajustes no hay latitud, longitud ni coordenadas");
+  ok(guardado.ajustes.altitud === 1500 && guardado.ajustes.ciudad === null, `se recuerda la altitud escrita a mano (1500 m), no la que dio la ubicación (${JSON.stringify({ ciudad: guardado.ajustes.ciudad, altitud: guardado.ajustes.altitud })})`);
   ok(despues.length === antes.length && despues.every((u) => u.startsWith("http://localhost:")), `no se envió nada: ${despues.length} archivos, todos de la propia página, ninguno nuevo al elegir lugar o usar la ubicación`);
 
   console.log("4. El agua hierve a la temperatura del lugar");
