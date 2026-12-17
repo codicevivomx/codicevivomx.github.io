@@ -102,6 +102,9 @@ const E = {
   laminilla: true,            // la laminilla está sobre la platina (Guíame la quita al final)
   mancha: false,              // huella del dedo en la lente: imagen con una mancha borrosa hasta limpiarla
   aceite: false,              // gota de aceite de inmersión sobre la laminilla (para el 100×); se va al quitar la laminilla
+  // desde el primer cuadro (16 dic): sin ellos, al arrancar en frío la pinza giraba «NaN», su caja contagiaba al punto
+  // que mira la cámara y la vista 3D quedaba vacía (lo cazó «arranque en frío» de la suite)
+  pinza: 0, pinzaVuelve: false, lam: 0, pendiente: null,
 };
 const INICIAL = { luz: false, intensidad: 0.3, diafragma: 0.5, rev: 0, revVis: 0, revVel: 0, revT: 0, revInicio: 0, platina: -0.01, micro: 0,
   carroX: 0, carroY: 0, arrastrandoRev: false, macroCrudo: -0.01, revClic: true, laminilla: true, mancha: false,
