@@ -76,6 +76,20 @@ Los que dicen «falta archivo» necesitan grabación o síntesis nueva: no los c
 | 6 | cámara bajo la mesa (MO2) | ok | ok | lectura de cerca (MO3) | ok |
 | 7 | ok | ok | ok | ok | ok |
 | 8 | ok | ok | ok | ok | ok |
+| 9 | ok | MO3 | ok | ok | ok |
+| 10 | MO4 (el punto «libre» cae en la tarjeta de Guíame) | MO3 | ok | ok | ok |
+| 11 | ok | ok | ok | ok | ok |
+| 12 | MO4 (tarjeta de Guíame) | ok | ok | ok | ok |
+| 13 | ok | MO3 | ok | ok | ok |
+| 14 | ok | ok | ok | MO5 | MO5 |
+| 15 | ok | MO3 | ok | ok | ok |
+| 16 | ok | ok | MO4 (el punto «libre» cae en la lista de pasos) | ok | ok |
+| 17 | ok | ok | ok | ok | ok |
+| 18 | ok | ok | ok | ok | MO7 |
+| 19 | ok | ok | MO4 (lista de pasos) | MO3 | ok |
+| 20 | MO6 | ok | ok | ok | ok |
+
+**Total:** 20 semillas × 5 piezas = 100 corridas de 1000 eventos. Fallas reales encontradas y arregladas: MO1 (paneles encimados, mechero) y MO2 (cámara bajo la mesa, las cinco piezas). Lo demás: MO3, MO4 y MO5 son del mono (revisión final); MO6 es del kit (pedido a A); MO7 no se reproduce.
 
 Con el tope de cámara: mechero semilla 6 y separación semilla 2 pasan (antes fallaban).
 
@@ -86,7 +100,9 @@ Hallazgos del mono:
 - **MO3 (sin arreglo, probable falso positivo):** al final de la semilla 1 la balanza quedó en la lectura de cerca («Leer los brazos»), que ocupa toda la pantalla, y el mono no encontró lienzo libre. Es el diseño (tiene «Volver a la balanza»); lo marco para que A decida si el mono debe cerrar ese modo antes de revisar.
 - **MO3 también en el termómetro** (semilla 2): termina en la lectura de cerca a pantalla completa.
 - **MO4 (mechero, probable falso positivo del mono):** con «Prepárate» abierto (solo), el punto «libre» que elige el mono cae sobre la lista; el panel se cierra tocando su chip.
-- **MO5 (separación, en estudio):** con el lienzo libre y sin paneles, ningún arrastre gira la cámara al final de las semillas 2 y 3 (14 intentos). Descartados: el gesto de la página (`gesto: null`) y los controles de órbita (activos, 0 punteros, estado −1). Con el tope de cámara la semilla 2 ya pasa; la 5 sigue. En las dos corridas de la semilla 5 la cámara quedó en la misma pose (0.18, 0.81, −0.03), que apunta al rescate de `kit/camara.js` (`revisar` → `dentro()/pegada()` → `volver()`): si el arrastre de prueba termina pegado a una pieza alta (el soporte universal), la regresa a la misma pose y el mono ve «nada se movió». **Para A** (el kit es suyo): reproducir con `PIEZAS=separacion SEMILLA=5 MONO=1000` y contar `camaraKit().rescates` antes y después de la revisión final.
+- **MO5 (separación, termómetro y dinamómetro: falso positivo del mono, por lectura del mono):** **Causa:** `__mono.retrato()` compara solo `cam()` (posición redondeada a 5 decimales). Con la cámara en vertical sobre la mesa (separación semilla 5: 0.18, 0.81, −0.03; dinamómetro semilla 14: −0.01, 1.04, 0.03), girar con un arrastre horizontal cambia el azimut y la vista sí gira, pero la posición se mueve menos de 1e-5 (radio r·sen φ con φ ≈ 0) y el mono cree que no se movió. **Pedido a A:** que `retrato()` incluya hacia dónde mira la cámara (cuaternión o azimut). Lo de abajo es el camino que seguí: con el lienzo libre y sin paneles, ningún arrastre gira la cámara al final de las semillas 2 y 3 (14 intentos). Descartados: el gesto de la página (`gesto: null`) y los controles de órbita (activos, 0 punteros, estado −1). Con el tope de cámara la semilla 2 ya pasa; la 5 sigue. En las dos corridas de la semilla 5 la cámara quedó en la misma pose (0.18, 0.81, −0.03), que apunta al rescate de `kit/camara.js` (`revisar` → `dentro()/pegada()` → `volver()`): si el arrastre de prueba termina pegado a una pieza alta (el soporte universal), la regresa a la misma pose y el mono ve «nada se movió». **Para A** (el kit es suyo): reproducir con `PIEZAS=separacion SEMILLA=5 MONO=1000` y contar `camaraKit().rescates` antes y después de la revisión final.
+- **MO6 (B, kit, mechero semilla 20):** un pellizco con un dedo en el encabezado (sobre el lienzo, donde `touch-action` no es `none`) agrandó la página entera (zoom × 1.09). **Pedido a A:** `touch-action: none` (o `pan-y`) en la barra de arriba de `kit/demo.css`, o `user-scalable=no` si Gato lo acepta. Al repetir la semilla no salió el zoom (depende del tiempo).
+- **MO7 (en estudio, dinamómetro semilla 18):** al final, un toque en el centro del lienzo libre (modo Conocer, sin paneles) no produjo ningún `pointerdown`, y los arrastres tampoco. Justo antes hubo un toque cancelado (`touchCancel`) a medias: puede ser del emulador táctil de Chrome y no de la pieza. Repetida la misma semilla: **TODO BIEN** (no se reproduce: lo más probable es el emulador o el tiempo, no la pieza).
 - **Nota (navegador, no de la pieza):** el pellizco del mono agranda la página entera (zoom del navegador) varias veces por pieza, y un deslizamiento desde la orilla regresa a la página anterior.
 
 ## De la revisión de A a mi código (`docs/revision-C-por-A.md` en `origin/demo/microscopio`)
