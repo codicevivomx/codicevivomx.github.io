@@ -748,6 +748,7 @@ function modoConocer(v = !E.conocer) {
   $("b-conocer").setAttribute("aria-pressed", String(v));
   $("conocer-banda").hidden = !v;
   $("pista").hidden = v || GUIAME?.G.activa;
+  if (v) { $("preparar").open = false; $("alternativos").open = false; }   // un panel a la vez (mono, 17 dic)
   if (!v) { salirRecorrido(false); $("ficha").hidden = true; RES?.quitar(); fichaActual = null; }
   cambio();
 }
@@ -1055,6 +1056,8 @@ function cuadro(t) {
     if (k >= 1) { viaje = null; quitarInercia(controles); }
     sucio = true;
   } else if (controles?.update()) sucio = true;
+  // la cámara nunca baja de la mesa (mono de A, 17 dic: con dos y tres dedos llegó a quedar abajo de la mesa)
+  if (camara.position.y < 0.01) { camara.position.y = 0.01; camara.lookAt(controles.target); sucio = true; }
   // «Ver todo» se vuelve a ajustar si cambió la franja libre (se abrió Guíame, giró el cel, salió la pista)
   if (!viaje && !gesto && vistaNormal === "completa" && !orbitado && !REC.activo && t - tAjusteTodo > 600) {   // cambió la franja libre
     tAjusteTodo = t;
@@ -1084,7 +1087,7 @@ function cuadro(t) {
   for (const [c, r] of [...Object.entries(realces), ...Object.entries(PR?.realces || {})]) { const ver = guiaActual?.control === c; for (const m of r.mallas) m.visible = ver; }
   SENAL?.apuntar(guiaActual && realceDe(guiaActual.control) && !REC.activo ? mallasFlecha(guiaActual) : null);
   $("preparar").classList.toggle("guiada", guiaActual?.control === "preparar");
-  if (guiaActual?.control === "preparar" && !$("preparar").open) $("preparar").open = true;
+  if (guiaActual?.control === "preparar" && !$("preparar").open && !$("alternativos").open) $("preparar").open = true;
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() ? 1 : 0;
   camara.updateMatrixWorld();
@@ -1149,6 +1152,8 @@ document.querySelectorAll("#preparar [data-listo]").forEach((b) => b.addEventLis
   const k = b.dataset.listo; E[k] = !E[k]; sonar.interruptor(); vibrar(8); pintarPreparar(); tocoAlgo();
   if (LISTA.every((x) => E[x])) setTimeout(() => { $("preparar").open = false; cambio(); }, 600);
 }));
+// un panel a la vez: «Prepárate», «Controles alternativos» y Conocer (mono, 17 dic: uno encima del otro tapaban el lienzo y los botones)
+for (const [a, b] of [["preparar", "alternativos"], ["alternativos", "preparar"]]) $(a).addEventListener("toggle", () => { if (!$(a).open) return; if ($(b).open) $(b).open = false; if (E.conocer) modoConocer(false); });
 // controles alternativos (cerrados): lo mismo que con la mano en el 3D
 $("a-manos").checked = MANO.encendida;
 $("a-manos").addEventListener("change", (ev) => { for (const m of [MANO, MANO_IZQ]) { m.encender(ev.target.checked); if (ev.target.checked) m.cargar(); } cambio(); });

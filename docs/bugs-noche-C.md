@@ -12,7 +12,7 @@ arreglar) o `por lectura` (sale de leer el código; falta verlo en un cel). Los 
 | A2 | Separación | La cámara viaja con el dedo puesto cuando el paso se cumple a medio gesto (en el mechero ya se evitó el 16 dic con `if (gesto) return`). | Guíame → «Abrir el gas»: al pasar de 60° la cámara se va mientras giras | todos | **arreglado** (`a36788e`, misma guarda que el mechero; sin prueba propia) |
 | A3 | Mechero | La llave del gas no sale de sus topes si se gira despacio: cada movimiento de menos de 3° se regresa al tope (`ponerLlave(v < 3 ? 0 : v > 87 ? 90 : v)`). Se siente como llave trabada. | Tomar la palanca cerrada y girarla muy despacio | todos | **arreglado** (`a36788e`; prueba en `flama`: girada en pasos de 1.3° sale del tope) |
 | A4 | Termómetro | Al soltar la llave del gas casi cerrada (menos de 8°) ya no hay flama pero la llave no vale 0: los pasos «Apagar» y «Sacar» no se cumplen, y tocarla para «terminar de cerrar» la abre a 90°. | Guíame hasta «Apagar» → cerrar la llave arrastrando y soltar en cuanto se apaga | todos | **arreglado** (`a36788e`; prueba en `toques`) |
-| A5 | Dinamómetro | Reto 1 en cel: el aviso «¡Reto! …» (4.5 s) queda encima de la tuerca del cero y del tubo: no se pueden tocar hasta que se va. Es lo que truena el grupo `prueba` de la suite a 390 px (`pantalla("cero")` da null). | Ponte a prueba → contestar → empieza el reto 1 → tocar la tuerca del cero de inmediato | 390 (y 360/412 por revisar) | **confirmado** con la captura `cel-reto-1` y arreglado (el aviso ya no sale si la tarjeta del reto trae el texto); la suite lo verifica en `prueba` |
+| A5 | Dinamómetro | Reto 1 en cel: el aviso «¡Reto! …» (4.5 s) queda encima de la tuerca del cero y del tubo: no se pueden tocar hasta que se va. Es lo que truena el grupo `prueba` de la suite a 390 px (`pantalla("cero")` da null). | Ponte a prueba → contestar → empieza el reto 1 → tocar la tuerca del cero de inmediato | 390 (y 360/412 por revisar) | **arreglado** (`1dc64d1`; `prueba` 7 de 7), confirmado con la captura `cel-reto-1`: (el aviso ya no sale si la tarjeta del reto trae el texto); la suite lo verifica en `prueba` |
 
 ## Gravedad media
 
@@ -25,7 +25,7 @@ arreglar) o `por lectura` (sale de leer el código; falta verlo en un cel). Los 
 | M5 | Separación | La flecha queda sobre la cápsula caliente en los pasos de espera; con la cápsula rota mueren también gas y aire. | Guíame → «Enfriar»; romper la cápsula y querer apagar | todos | por lectura |
 | M6 | Separación | No se puede volver a pellizcar sin levantar los dos dedos. | Pellizcar flojo → abrir y cerrar los dedos sin soltar | cel | por lectura |
 | M7 | Balanza | Pasar de «Conocer» a «Guíame» en cel deja Conocer encendido y la tarjeta encogida (`empezarDe` apaga `E.conocer` sin avisar a la interfaz). | Conocer → Guíame | 390 | por lectura |
-| M8 | Balanza | Si un reto se acaba por tiempo, las pesas ya no encajan en sus muescas en uso libre (`E.encaje` se queda en `false`). | Reto «moneda» → dejar correr el reloj → mover la pesa de 100 g | todos | arreglado en el código (sin prueba propia; va con el commit de la balanza) |
+| M8 | Balanza | Si un reto se acaba por tiempo, las pesas ya no encajan en sus muescas en uso libre (`E.encaje` se queda en `false`). | Reto «moneda» → dejar correr el reloj → mover la pesa de 100 g | todos | **arreglado** (`1bb9e6c`; al ocultarse el reloj del reto vuelve el encaje) |
 | M9 | Termómetro | La columna cortada del reto «columna» se queda al terminar el reto: todas las lecturas libres salen con +4 °C. | Reto «columna» → terminar → medir libre | todos | arreglado en el código (`a36788e`, sin prueba propia) |
 | M10 | Balanza | Un toque en la base la guarda (traerla es un arrastre) y el siguiente toque en el brazo cuenta el error «mal cargada». | Estado inicial → tocar la base → tocar el brazo | todos | por lectura |
 | M11 | Balanza | «Recargarse» se dispara con un dedo quieto 0.7 s en cualquier espacio libre (también el dedo ancla de un pellizco): rompe los retos que piden cero errores de cuidado. | Reto «moneda» → dejar un dedo quieto en el fondo 1 s | cel | por lectura |
@@ -64,13 +64,30 @@ Los que dicen «falta archivo» necesitan grabación o síntesis nueva: no los c
 
 ## Mono de A (≥ 20 semillas por pieza)
 
-Pendiente de correr: los resultados se anotan aquí.
+1000 eventos por pieza y semilla, 360 × 640 @3; una semilla en las cinco piezas tarda ≈ 9 min (tandas de 3 semillas).
+
+| Semilla | Mechero | Balanza | Separación | Termómetro | Dinamómetro |
+|---|---|---|---|---|---|
+| 1 | FALLA → arreglado | FALLA → arreglado | ok | ok | ok |
+| 2 | `[inservible]` con «Prepárate» abierto (MO4) | lectura de cerca (MO3) | `[inservible]` (MO5) | lectura de cerca (MO3) | ok |
+| 3 | ok | ok | `[inservible]` (MO5) | ok | ok |
+| 4 | ok | lectura de cerca (MO3) | ok | ok | ok |
+
+Hallazgos del mono:
+
+- **MO1 (M, mechero, 360 px, confirmado):** «Prepárate» y «Controles alternativos» se abrían a la vez, uno encima del otro, y tapaban todo el lienzo. Pasos: abrir «Prepárate» → abrir «Controles alternativos». Al repetir la semilla salió la misma clase de falla con «Prepárate» encima de la tarjeta de Conocer. Arreglo: un panel a la vez («Prepárate», «Controles alternativos» y Conocer; el Guíame no reabre «Prepárate» con otro abierto); dos pruebas en `extras`.
+- **MO2 (M, balanza, 360 px, confirmado):** en Conocer (ficha «Platillo»), girando con dos dedos, la cámara bajó de la mesa (y = −0.004 m) y se veía el modelo por debajo. Arreglo: la cámara nunca baja de 1 cm sobre la mesa; verificado con la misma semilla (ya no sale `[camara]`).
+- **MO3 (sin arreglo, probable falso positivo):** al final de la semilla 1 la balanza quedó en la lectura de cerca («Leer los brazos»), que ocupa toda la pantalla, y el mono no encontró lienzo libre. Es el diseño (tiene «Volver a la balanza»); lo marco para que A decida si el mono debe cerrar ese modo antes de revisar.
+- **MO3 también en el termómetro** (semilla 2): termina en la lectura de cerca a pantalla completa.
+- **MO4 (mechero, probable falso positivo del mono):** con «Prepárate» abierto (solo), el punto «libre» que elige el mono cae sobre la lista; el panel se cierra tocando su chip.
+- **MO5 (separación, en estudio):** con el lienzo libre y sin paneles, ningún arrastre gira la cámara al final de las semillas 2 y 3 (14 intentos). Sospecha: un gesto de 2-3 dedos que se queda abierto (`gesto` vivo con `controles.enabled = false`). Se repite con diagnóstico del gesto.
+- **Nota (navegador, no de la pieza):** el pellizco del mono agranda la página entera (zoom del navegador) varias veces por pieza, y un deslizamiento desde la orilla regresa a la página anterior.
 
 ## De la revisión de A a mi código (`docs/revision-C-por-A.md` en `origin/demo/microscopio`)
 
 Arreglados esta noche, cada uno con su prueba: **#1** (cerillo afuera: los demás controles responden, `a36788e`),
 **#4** (`reiniciar()` del cerillo), **#2** y **#3** (el raspón). Estado de estos tres últimos: ver la tabla de suites
-en `docs/carriles/C.md`.
+en `docs/carriles/C.md`: los tres en `de43efd`, con prueba en el grupo `prende` (15 ok).
 
 Para después (media y baja; el número es el de A):
 
