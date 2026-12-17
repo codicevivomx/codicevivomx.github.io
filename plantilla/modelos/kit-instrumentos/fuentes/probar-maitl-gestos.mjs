@@ -58,7 +58,8 @@ try {
   ok((await obj("tubo")).x > o1.x + 0.01 && await gesto() === null, "después el mouse sigue sirviendo: el siguiente arrastre mueve el tubo");
   // el navegador le quita el puntero al lienzo
   await raton("mousePressed", s); await raton("mouseMoved", { x: s.x + 20, y: s.y });
-  await ev(`(document.querySelector("canvas").releasePointerCapture(1), true)`); await A.w(80);
+  // (el navegador avisa «lostpointercapture» al procesar el siguiente evento del puntero, no al soltar la captura)
+  await ev(`(document.querySelector("canvas").releasePointerCapture(1), true)`); await raton("mouseMoved", { x: s.x + 24, y: s.y }); await A.w(80);
   ok(await gesto() === null && await mano() === "tubo", "el lienzo pierde la captura del puntero (lostpointercapture): el gesto se cierra");
   await raton("mouseReleased", { x: s.x + 20, y: s.y }, 0); await quieto();
   // un «abajo» del mismo puntero con el gesto todavía abierto (se perdió su «arriba»)

@@ -32,6 +32,11 @@
 //   M.cuadro(dt) cada cuadro (dt en segundos) → true si algo se movió · M.sostiene() → id o null
 //   M.tomar(id) · M.llevar(x, z) · M.altura(h) · M.soltar()      (controles alternativos y gestos propios de la página)
 //   M.sincronizar(id) (la página movió el nodo) · M.estado() · M.pantalla(id) · M.nucleo · M.quitar()
+//   Choques (16 dic; kit/formas.js): cada objeto puede declarar su `forma` ("caja" | "cilindro" | "capsula": las medidas
+//   salen de la caja de su `base`; o la forma completa { tipo, radio, alto } / { tipo, ancho, alto, fondo }) y la página
+//   da los `obstaculos: () => [{ id, x, y, z, forma, acepta? }]` (lo fijo: mechero, soporte). Lo que se carga no los
+//   atraviesa y al soltarlo se apoya en lo que tiene abajo; con `camaraKit`, la cámara tampoco entra en ellos ni baja
+//   de la mesa. Sin `forma` todo sigue como antes.
 //   M.cancelar(donde?): vacía la mano sin soltar ni caer (reinicio, cambio de modo) y cierra el gesto abierto; el objeto
 //   queda en `donde` ({ x, y, z, sobre }) o apoyado en lo que tiene abajo · M.cerrarGesto()
 import * as THREE from "three";
@@ -67,7 +72,7 @@ const CSS = `
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function crearMano({ camara, lienzo, controles, escena, contenedor, camaraKit = null, cambio = () => {}, objetos = [], mesa = { y: 0, valida: true },
-  limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 }, superficies = () => [], zonas = () => [], plano, puede, condicion,
+  limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 }, superficies = () => [], zonas = () => [], obstaculos = () => [], plano, puede, condicion,
   pasa = () => false, activo = () => true, boton = null, alternativos = null, umbral = 8, fino = 4, margenPx = 16,
   alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir } = /** @type {Record<string, any>} */ ({})) {
   const rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
@@ -77,13 +82,15 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     o.nodo.updateWorldMatrix(true, true); caja.setFromObject(o.base || o.nodo);
     const p = o.nodo.getWorldPosition(new THREE.Vector3()), c = caja.getCenter(new THREE.Vector3());
     return { x: c.x, y: caja.min.y, z: c.z, radio: o.radio ?? Math.max(caja.max.x - caja.min.x, caja.max.z - caja.min.z) / 2, alto: caja.max.y - caja.min.y,
-      desfase: p.sub(new THREE.Vector3(c.x, caja.min.y, c.z)) };
+      ancho: caja.max.x - caja.min.x, fondo: caja.max.z - caja.min.z, desfase: p.sub(new THREE.Vector3(c.x, caja.min.y, c.z)) };
   }
-  for (const o of objetos) { const m = medir(o); OBJ.set(o.id, { ...o, ...m, giro0: o.nodo.rotation.z }); }
+  // la forma para chocar: completa, o solo el tipo (sus medidas salen de la caja medida)
+  const formaDe = (f, m) => (!f ? null : typeof f !== "string" ? f : f === "caja" ? { tipo: f, ancho: m.ancho, alto: m.alto, fondo: m.fondo } : { tipo: f, radio: m.radio, alto: m.alto });
+  for (const o of objetos) { const m = medir(o); OBJ.set(o.id, { ...o, ...m, forma: formaDe(o.forma, m), giro0: o.nodo.rotation.z }); }
   const temblor = { t: -9, fuerza: 0 };
   const sacudir = (fuerza = 1, patron = [25, 45, 25]) => { temblor.t = N.t; temblor.fuerza = fuerza; vibrar(patron); cambio(); };
   const N = crearAgarre({
-    objetos: [...OBJ.values()].map((o) => ({ id: o.id, x: o.x, y: o.y, z: o.z, radio: o.radio })), mesa, limites, superficies, zonas,
+    objetos: [...OBJ.values()].map((o) => ({ id: o.id, x: o.x, y: o.y, z: o.z, radio: o.radio, forma: o.forma })), mesa, limites, superficies, zonas, obstaculos,
     plano: plano || (() => mesa.y + 0.12), puede, condicion,
     alTomar: (o) => { vibrar(12); ultimo = null; alTomar?.(o); },
     alPoner: (o, s) => { vibrar(15); alPoner?.(o, s); },
@@ -170,7 +177,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     sombra.visible = linea.visible = punto.visible = ver;
     const vivos = new Set();
     if (ver) {
-      const o = OBJ.get(n.id), ap = N.apoyo(n.x, n.z), h = Math.max(0, n.y - ap.y);
+      const o = OBJ.get(n.id), ap = o.forma ? N.soporte(n.id) : N.apoyo(n.x, n.z), h = Math.max(0, n.y - ap.y);
       sombra.position.set(n.x, ap.y + 0.0009, n.z); sombra.scale.setScalar(o.radio * (1 + h * 1.2));
       matSombra.opacity = 0.34 - 0.18 * Math.min(1, h / 0.3);
       punto.position.set(n.x, ap.y + 0.0012, n.z);
@@ -286,6 +293,8 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     if (era.tipo === "lleva") N.desapuntar();
     cambio(); return true;
   }
+  // lo que la mano tiene abajo (a donde va): la mesa, una superficie o, con formas, la tapa de un sólido
+  const pisoMano = () => Math.max(N.apoyo(N.mano.tx, N.mano.tz).y, OBJ.get(N.mano.id).forma ? N.soporte(N.mano.id).y : -Infinity);
   function aCamara() {
     if (g?.tipo === "lleva") N.desapuntar();
     g = { tipo: "camara", m: P.size >= 2 ? medio() : null };
@@ -318,7 +327,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
         // la flecha: el dedo sube y baja el objeto. `h` es la altura que pide el dedo; puede pasarse 1 cm de lo que hay
         // debajo, para que un temblor al tocar la superficie no cancele el «ponerlo»
         corta(ev); P.set(ev.pointerId, { x, y });
-        g = { tipo: "altura", pid: ev.pointerId, x0: x, y0: y, t0: t, movio: true, h: Math.max(N.mano.meta, N.apoyo(N.mano.tx, N.mano.tz).y) };
+        g = { tipo: "altura", pid: ev.pointerId, x0: x, y0: y, t0: t, movio: true, h: Math.max(N.mano.meta, pisoMano()) };
         cambio(); return;
       }
       let suyo = false; try { suyo = !!pasa(ev); } catch { /* la página falló: el dedo es de la mano */ }
@@ -351,7 +360,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     if (ev.pointerId !== g.pid) return;
     if (g.tipo === "altura") {
       if (!N.mano) return;                            // ya lo dejó en su lugar: el resto del gesto no hace nada
-      const piso = N.apoyo(N.mano.tx, N.mano.tz).y;
+      const piso = pisoMano();
       g.h = limitar(g.h + (antes.y - y) * metrosPorPx(centro(N.mano.id)), piso - 0.01, limites.yMax);
       N.altura(g.h); cambio(); return;
     }
@@ -449,5 +458,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     },
   };
   camaraKit?.conMano?.(M);
+  // la misma regla para la cámara: con formas declaradas no entra en los sólidos ni baja de la mesa
+  if ([...OBJ.values()].some((o) => o.forma) || (() => { try { return (obstaculos() || []).length > 0; } catch { return false; } })()) camaraKit?.conSolidos?.(() => N.solidos(), mesa.y);
   return M;
 }

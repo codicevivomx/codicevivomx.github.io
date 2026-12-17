@@ -2,6 +2,7 @@
 // Sin navegador: es solo la lógica. La parte con dedos de verdad es probar-maitl.mjs.
 // uso: node probar-maitl-nucleo.mjs [gestos del mono = 60000] [semilla = 20261215]
 import { crearAgarre } from "../../../interactivos/kit/maitl-nucleo.js";
+import { sacarPunto, solido, tocan } from "../../../interactivos/kit/formas.js";
 let mal = 0;
 const ok = (c, t) => { if (!c) { mal++; console.log("  MAL", t); } else console.log("  ok ", t); };
 const cerca = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol;
@@ -247,6 +248,121 @@ console.log("== 8 · revisión de B (docs/revision-maitl.md): sin brincos, cance
   ok(maxD <= 1.2 / 60 + 1e-9, `sin brinco: lo más que avanza en un cuadro son ${(maxD * 100).toFixed(1)} cm (paso de mano: 2.0)`);
 }
 
+console.log("== 9 · choques por forma (kit/formas.js): no atraviesa, se apoya en lo que tiene abajo, nada encimado ni flotando");
+// la mesa con formas: mechero (cilindro), un poste más alto que el tope de altura (caja), un aro a 20 cm (caja delgada,
+// se pasa por abajo), el azulejo (caja) y tres objetos: tubo (cápsula), cápsula de porcelana y vaso (cilindros)
+const F_MECHERO = { id: "mechero", x: 0, y: 0, z: 0, forma: { tipo: "cilindro", radio: 0.02, alto: 0.14 } };
+const F_POSTE = { id: "poste", x: -0.05, y: 0, z: -0.15, forma: { tipo: "caja", ancho: 0.02, alto: 0.5, fondo: 0.02 } };
+const F_ARO = { id: "aro", x: -0.1, y: 0.2, z: 0.15, forma: { tipo: "caja", ancho: 0.08, alto: 0.01, fondo: 0.08 } };
+const F_AZULEJO = { id: "azulejo_s", x: 0.2, y: 0, z: 0.05, forma: { tipo: "caja", ancho: 0.1, alto: 0.008, fondo: 0.1 } };
+const F_BASE = { id: "base", x: 0.3, y: 0, z: -0.15, forma: { tipo: "caja", ancho: 0.08, alto: 0.02, fondo: 0.08 }, acepta: () => true };
+const OBST = [F_MECHERO, F_POSTE, F_ARO, F_AZULEJO, F_BASE];
+function mesaF(extra = {}) {
+  const ev = [];
+  const N = crearAgarre({
+    objetos: [{ id: "capsula", x: 0.2, y: 0.008, z: 0.05, radio: 0.035, sobre: "azulejo", forma: { tipo: "cilindro", radio: 0.035, alto: 0.03 } },
+      { id: "tubo", x: -0.2, y: 0.02, z: 0.05, radio: 0.008, sobre: "gradilla", forma: { tipo: "capsula", radio: 0.008, alto: 0.15 } },
+      { id: "vaso", x: 0.1, y: 0, z: 0.15, radio: 0.03, sobre: "mesa", forma: { tipo: "cilindro", radio: 0.03, alto: 0.08 } }],
+    mesa: { y: 0, valida: true }, limites: { x: [-0.4, 0.4], z: [-0.25, 0.25], yMax: 0.35 },
+    superficies: () => [AZULEJO, GRADILLA], obstaculos: () => OBST, zonas: () => [], plano: () => 0.19,
+    alTomar: (o) => ev.push(["tomar", o.id]), alPoner: (o, s) => ev.push(["poner", o.id, s?.id ?? "mesa"]), alSoltar: (o, d) => ev.push(["soltar", o.id, d.altura]),
+    alCaer: (o, d) => ev.push(["caer", o.id, d.sup?.id ?? "mesa", d.valida, d.altura]), alNegar: (o, m) => ev.push(["negar", o.id, m]), ...extra });
+  return { N, ev };
+}
+// ¿lo que hay en la mano (o el objeto `id`) está metido en algún sólido?
+const metido = (N, id) => { const o = N.objeto(id); return N.solidos(id).filter((s) => tocan(o.f, o.x, o.y, o.z, s)).map((s) => s.id); };
+// corre y regresa lo peor que pasó: en qué se metió y cuánto subió en un cuadro
+function vigilar(N, id, s = 3, dt = 1 / 60) {
+  const r = { metido: new Set(), maxDy: 0, maxD: 0, maxY: -Infinity };
+  for (let t = 0; t < s; t += dt) { const a = { ...N.objeto(id) }; N.paso(dt); const o = N.objeto(id); for (const q of metido(N, id)) r.metido.add(q); r.maxDy = Math.max(r.maxDy, Math.abs(o.y - a.y)); r.maxD = Math.max(r.maxD, Math.hypot(o.x - a.x, o.z - a.z)); r.maxY = Math.max(r.maxY, o.y); }
+  return r;
+}
+{
+  // las formas solas
+  const caja = solido({ id: "c", x: 0, y: 0, z: 0, forma: { tipo: "caja", ancho: 0.1, alto: 0.05, fondo: 0.06 } });
+  const cil = solido({ forma: { tipo: "cilindro", radio: 0.02, alto: 0.1 } }), cap = solido({ forma: { tipo: "capsula", radio: 0.008, alto: 0.15 } });
+  ok(tocan(cil, 0.069, 0, 0, caja) && !tocan(cil, 0.071, 0, 0, caja), "cilindro contra caja: a 1 mm de meterse todavía no choca; 1 mm adentro, sí");
+  ok(!tocan(cil, 0, 0.05, 0, caja) && tocan(cil, 0, 0.049, 0, caja), "apoyado encima no choca (rozarse no cuenta); 1 mm más abajo, sí");
+  ok(tocan(cap, 0.0575, 0, 0, caja) && !tocan(cap, 0.0585, 0, 0, caja) && !tocan(cap, 0.0575, 0.0495, 0, caja), "cápsula: su parte recta choca a su radio; la punta redonda es más delgada y pasa más cerca");
+  ok(solido({ forma: { tipo: "esfera", alto: 1 } }) === null && solido(null) === null && solido({ forma: { tipo: "caja", ancho: NaN, alto: 1, fondo: 1 } }) === null, "una forma que no sirve (tipo raro, números rotos) se ignora, no truena");
+  // la misma regla para la cámara: una bolita que sale de los sólidos y queda arriba de la mesa
+  const p = [0.3, -0.2, 0.1]; ok(sacarPunto(p, 0.015, [caja], 0) && cerca(p[1], 0.015) && cerca(p[0], 0.3), "la cámara bajo la mesa sale arriba de ella (a su radio), sin moverse de lado");
+  const q = [0.02, 0.03, 0]; ok(sacarPunto(q, 0.015, [caja], 0) && cerca(q[1], 0.065) && !sacarPunto(q, 0.015, [caja], 0), "dentro de una caja sale por el camino más corto (aquí, arriba) y ahí se queda quieta");
+  const l = [0.049, 0.02, 0.0]; sacarPunto(l, 0.01, [solido({ x: 0, y: 0, z: 0, forma: { tipo: "caja", ancho: 0.1, alto: 0.3, fondo: 0.06 } })], 0);
+  ok(cerca(l[0], 0.06) && cerca(l[1], 0.02), "junto a una pared alta sale de lado");
+  ok(!sacarPunto([0.5, 0.3, 0.5], 0.015, [caja, cil, cap], 0), "lejos de todo no se mueve");
+}
+{
+  // no atraviesa: el tubo a 5 cm de altura cruza por donde está el mechero (14 cm)
+  const { N } = mesaF(); N.tomar("tubo"); N.altura(0.05); correr(N, 2); N.llevar(0.1, -0.02);
+  ok(N.objeto("tubo").y > 0.049 && N.objeto("tubo").y < 0.051, "(el tubo va a 5 cm)");
+  N.llevar(0.2, -0.05); N.colocar("capsula", { x: 0.3, y: 0, z: 0.2, sobre: "mesa" });
+  N.llevar(-0.2, 0.05); correr(N, 2); N.llevar(0.2, -0.05);
+  const r = vigilar(N, "tubo", 4), o = N.objeto("tubo");
+  ok(r.metido.size === 0, `al cruzar el mechero no se mete en él en ningún cuadro${r.metido.size ? " (" + [...r.metido] + ")" : ""}`);
+  ok(r.maxDy <= 0.5 / 60 + 1e-9 && r.maxY >= 0.14 - 1e-9 && cerca(o.x, 0.2) && cerca(o.z, -0.05) && cerca(o.y, 0.05), `se detiene en su orilla, sube a velocidad de mano (${(r.maxDy * 100).toFixed(2)} cm por cuadro), cruza por arriba y llega`);
+}
+{
+  // lo que no se puede librar por arriba (un poste de 50 cm, tope 35): no lo atraviesa, resbala por su lado y sigue
+  const { N } = mesaF(); N.tomar("tubo"); N.altura(0.05); N.llevar(-0.2, -0.15); correr(N, 2); N.llevar(0.1, -0.15);
+  const r = vigilar(N, "tubo", 3), o = N.objeto("tubo");
+  ok(r.metido.size === 0 && r.maxY <= 0.05 + 1e-9 && o.x <= -0.05 - 0.01 - 0.008 + 1e-4 && o.x > -0.08, `de frente contra el poste: se queda pegado a su cara (x ${(o.x * 100).toFixed(1)} cm), no sube ni lo atraviesa`);
+  N.llevar(0.1, -0.1); const r2 = vigilar(N, "tubo", 3), o2 = N.objeto("tubo");
+  ok(r2.metido.size === 0 && cerca(o2.x, 0.1) && cerca(o2.z, -0.1), "en diagonal resbala por su cara hasta librarlo y llega a donde iba");
+}
+{
+  // algo arriba: el aro a 20 cm. Por abajo se pasa; subir debajo de él topa
+  const { N } = mesaF(); N.tomar("tubo"); N.altura(0.04); correr(N, 2); N.llevar(-0.1, 0.15);
+  const r = vigilar(N, "tubo", 3);
+  ok(r.metido.size === 0 && cerca(N.objeto("tubo").x, -0.1) && cerca(N.objeto("tubo").y, 0.04), "bajo el aro (a 20 cm) el tubo de 15 cm pasa a 4 cm de altura");
+  N.altura(0.3); const r2 = vigilar(N, "tubo", 3);
+  ok(r2.metido.size === 0 && cerca(N.objeto("tubo").y, 0.05), `subirlo debajo del aro topa con él: queda a ${(N.objeto("tubo").y * 100).toFixed(1)} cm (su punta toca el aro)`);
+}
+{
+  // se apoya en lo que tiene abajo
+  const { N, ev } = mesaF(); N.tomar("capsula"); N.altura(0.2); N.llevar(0.1, 0.15); correr(N, 3);
+  N.soltar(); correr(N, 2);
+  let c = N.objeto("capsula");
+  ok(c.estado === "quieto" && cerca(c.y, 0.08) && c.sobre === "vaso" && ev.at(-1)[0] === "caer" && ev.at(-1)[2] === "vaso" && ev.at(-1)[3] === false, "soltada sobre el vaso cae y queda encima de él (8 cm), no dentro; la página sabe que no era su lugar");
+  ok(N.revisar().length === 0 && metido(N, "capsula").length === 0, "y nada queda encimado ni flotando");
+  // le quitan lo de abajo: cae
+  N.tomar("vaso"); N.llevar(-0.1, -0.05); correr(N, 3); c = N.objeto("capsula");
+  ok(c.estado === "quieto" && cerca(c.y, 0) && c.sobre === "mesa" && ev.filter((e) => e[0] === "caer" && e[1] === "capsula").length === 2, "al llevarse el vaso de abajo, la cápsula cae a la mesa (no se queda flotando)");
+  ok(N.revisar().length === 0, "y sigue todo en orden");
+  // bajarla hasta tocar un sólido: ahí no se deja, salvo que el sólido lo acepte
+  N.cancelar(); N.colocar("vaso", { x: 0.1, y: 0, z: 0.15, sobre: "mesa" });
+  N.tomar("capsula"); N.llevar(0.1, 0.15); correr(N, 2); N.altura(0); correr(N, 2);
+  ok(N.mano?.id === "capsula" && cerca(N.objeto("capsula").y, 0.08) && ev.some((e) => e[0] === "negar" && e[2] === "aqui_no"), "bajarla sobre el vaso: no baja de su tapa, la mano avisa y la sigue teniendo");
+  N.llevar(0.3, -0.15); correr(N, 2); N.altura(0); correr(N, 2);
+  ok(N.mano === null && N.objeto("capsula").sobre === "base" && cerca(N.objeto("capsula").y, 0.02), "sobre un sólido que sí acepta (acepta: () => true) se deja, apoyada en su tapa");
+  // dos objetos no caben en el mismo lugar (punto 5 de la revisión de B)
+  N.tomar("tubo"); N.altura(0.01); N.llevar(0.3, -0.15); const r = vigilar(N, "tubo", 3);
+  ok(r.metido.size === 0, "llevar el tubo a donde está la cápsula: nunca quedan uno dentro del otro");
+  N.soltar(); correr(N, 2);
+  ok(N.revisar().length === 0, `soltado ahí queda apoyado encima (sobre «${N.objeto("tubo").sobre}»), sin encimarse`);
+}
+{
+  // si la página deja algo metido en lo que se carga, no lo atora: sale
+  const { N } = mesaF(); N.tomar("tubo"); N.altura(0.05); N.llevar(0, 0.1); correr(N, 2);
+  N.colocar("vaso", { x: 0.005, y: 0, z: 0.1, sobre: "mesa" });
+  ok(metido(N, "tubo").includes("vaso"), "(la página puso el vaso encima del tubo)");
+  N.llevar(0.2, -0.1); correr(N, 3);
+  ok(cerca(N.objeto("tubo").x, 0.2) && metido(N, "tubo").length === 0, "el tubo no se queda atorado: sale y sigue");
+}
+{
+  // costo: una mesa cargada (12 obstáculos, 3 objetos) con la mano yendo de un lado a otro
+  const muchos = []; for (let i = 0; i < 12; i++) muchos.push({ id: "o" + i, x: -0.35 + (i % 6) * 0.14, y: 0, z: i < 6 ? -0.12 : 0.12, forma: i % 3 === 0 ? { tipo: "caja", ancho: 0.04, alto: 0.05 + 0.02 * i, fondo: 0.04 } : { tipo: i % 3 === 1 ? "cilindro" : "capsula", radio: 0.02, alto: 0.06 + 0.02 * i } });
+  const { N } = mesaF({ obstaculos: () => muchos, superficies: () => [] }); N.tomar("tubo"); N.altura(0.03);
+  let s = 7; const az = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+  for (let i = 0; i < 3000; i++) { if (i % 30 === 0) N.llevar(-0.4 + 0.8 * az(), -0.25 + 0.5 * az()); N.paso(1 / 60); }   // calentar
+  const tandas = [];
+  for (let k = 0; k < 7; k++) { const t0 = performance.now(); for (let i = 0; i < 6000; i++) { if (i % 30 === 0) N.llevar(-0.4 + 0.8 * az(), -0.25 + 0.5 * az()); N.paso(1 / 60); } tandas.push((performance.now() - t0) / 6000); }
+  tandas.sort((a, b) => a - b); const ms = tandas[3];
+  ok(ms < 0.1, `costo por cuadro con algo en la mano entre 12 obstáculos y 2 objetos: ${(ms * 1000).toFixed(1)} µs (mediana de 7 tandas de 6000 cuadros; tope 100 µs = 0.1 ms)`);
+  const cam = [0, 0, 0], sol = N.solidos(); const t1 = performance.now(); for (let i = 0; i < 20000; i++) { cam[0] = -0.4 + 0.8 * az(); cam[1] = -0.05 + 0.3 * az(); cam[2] = -0.25 + 0.5 * az(); sacarPunto(cam, 0.015, sol, 0); }
+  ok((performance.now() - t1) / 20000 < 0.02, `la cámara contra los mismos sólidos: ${((performance.now() - t1) / 20).toFixed(1)} µs por cuadro`);
+}
+
 // ---------------------------------------------------------------- el mono
 const GESTOS = +(process.argv[2] || 60000), SEMILLA = +(process.argv[3] || 20261215);
 console.log(`== 7 · mono: ${GESTOS} gestos al azar (semilla ${SEMILLA})`);
@@ -324,6 +440,51 @@ console.log(`== 7 · mono: ${GESTOS} gestos al azar (semilla ${SEMILLA})`);
   ok(brincos === 0, `con algo en la mano, ningún cuadro lo movió más que la velocidad de mano (brincos: ${brincos})`);
   ok(zonasMal === 0, `avisos de zona parejos en ${entradas} entradas (disparejos: ${zonasMal})`);
   ok(tomas > 100 && N.puestas > 20 && N.sueltas > 100 && cancelas > 100 && entradas > 20, `el mono sí tomó, puso, soltó y canceló cosas (la prueba no pasó de vacía; canceladas ${cancelas})`);
+}
+console.log(`== 10 · mono con choques: ${GESTOS / 2} gestos al azar en la mesa con formas`);
+{
+  let s = (SEMILLA ^ 0x5bd1e995) >>> 0;
+  const azar = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const entre = (a, b) => a + (b - a) * azar(), uno = (l) => l[Math.floor(azar() * l.length)];
+  const IDS = ["capsula", "tubo", "vaso"];
+  let tirar = false; const falla = () => { if (tirar && azar() < 0.05) throw new Error("la página falló"); };
+  const { N } = mesaF({ plano: () => entre(0, 0.4), alTomar: falla, alPoner: falla, alSoltar: falla, alCaer: falla, alNegar: falla });
+  tirar = true;
+  const w = console.warn; console.warn = () => {};
+  const fallas = []; let entra = 0, brincos = 0, tomas = 0, encima = 0, cayo = 0, previo = "";
+  // un cuadro vigilado: lo que se carga no ENTRA en nada que estuviera quieto y libre antes del cuadro, y no brinca
+  const pasoV = (dt) => {
+    const id = N.mano?.id; if (!id) { N.paso(dt); return; }
+    const a = { ...N.objeto(id) }, antes = new Map(N.solidos(id).map((q) => [q.id, [q.x, q.y, q.z, tocan(a.f, a.x, a.y, a.z, q)]]));
+    N.paso(dt);
+    if (N.mano?.id !== id) return;
+    const o = N.objeto(id);
+    for (const q of N.solidos(id)) { const p = antes.get(q.id); if (p && !p[3] && p[0] === q.x && p[1] === q.y && p[2] === q.z && tocan(o.f, o.x, o.y, o.z, q)) { entra++; if (fallas.length < 5) fallas.push(`«${id}» entró en «${q.id}»`); } }
+    if (Math.abs(o.y - a.y) > 0.5 * dt + 1e-9 || Math.hypot(o.x - a.x, o.z - a.z) > 1.2 * dt * Math.SQRT2 + 1e-9) brincos++;
+  };
+  for (let k = 0; k < GESTOS / 2 && fallas.length < 5; k++) {
+    const g = uno(["tomar", "tomar", "llevar", "llevar", "llevar", "altura", "altura", "altura_abajo", "soltar", "pasos", "pasos", "pasos", "encima", "cancelar", "mover"]);
+    try {
+      if (g === "tomar") { if (N.tomar(uno(IDS))) tomas++; }
+      else if (g === "llevar") N.llevar(entre(-0.45, 0.45), entre(-0.3, 0.3));
+      else if (g === "altura") N.altura(entre(0, 0.4));
+      else if (g === "altura_abajo") { N.altura(0); for (let i = 0; i < 60; i++) pasoV(1 / 30); }
+      else if (g === "soltar") { N.soltar(); for (let i = 0; i < 40; i++) pasoV(1 / 30); }
+      else if (g === "pasos") for (let i = 0; i < 20; i++) pasoV(entre(0.004, 0.05));
+      else if (g === "cancelar") N.cancelar();
+      else if (g === "mover") { N.apuntar(rayo(CAMS.frente, [entre(-0.3, 0.3), 0.2, entre(-0.2, 0.2)])); N.mover(rayo(CAMS.frente, [entre(-0.3, 0.3), 0.2, entre(-0.2, 0.2)])); N.desapuntar(); }
+      else if (g === "encima" && N.mano) { const q = N.objeto(uno(IDS.filter((i) => i !== N.mano.id))); N.altura(0.3); N.llevar(q.x + entre(-0.02, 0.02), q.z + entre(-0.02, 0.02)); for (let i = 0; i < 60; i++) pasoV(1 / 30); N.soltar(); for (let i = 0; i < 40; i++) pasoV(1 / 30); encima++; }
+    } catch (err) { fallas.push(`gesto ${k} (${g}) tronó: ${err.message}`); }
+    const r = N.revisar(); if (r.length) fallas.push(`gesto ${k} (${g}): ${r.join("; ")}${fallas.length ? "" : " · antes: " + previo + " · ahora: " + JSON.stringify(N.estado().objetos.map((o) => [o.id, +o.x.toFixed(3), +o.y.toFixed(3), +o.z.toFixed(3), o.estado, o.sobre]))}`);
+    previo = JSON.stringify(N.estado().objetos.map((o) => [o.id, +o.x.toFixed(3), +o.y.toFixed(3), +o.z.toFixed(3), o.estado, o.sobre])) + " mano " + (N.mano?.id ?? "-");
+    if (N.objetos().some((o) => o.estado === "quieto" && IDS.some((i) => N.objeto(i).sobre === o.id))) cayo++;
+  }
+  console.warn = w;
+  for (const f of fallas) console.log("    ·", f);
+  ok(fallas.length === 0, "después de cada gesto: nada encimado, nada flotando, posiciones válidas (revisar() limpio)");
+  ok(entra === 0, `lo que se carga nunca entró en un obstáculo ni en otro objeto (${entra})`);
+  ok(brincos === 0, `ni brincó: ningún cuadro lo movió más que la velocidad de mano (${brincos})`);
+  ok(tomas > 100 && encima > 100 && cayo > 100, `el mono sí tomó cosas (${tomas}), las soltó encima de otras (${encima}) y hubo objetos apoyados en otros (${cayo} revisiones)`);
 }
 console.log(mal ? `FALLARON ${mal}` : "TODO BIEN");
 process.exit(mal ? 1 : 0);

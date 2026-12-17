@@ -116,7 +116,10 @@ let pistaFija = null;
 function pista(texto, aviso = false, ms = 0) { const p = $("pista"); p.textContent = texto; p.classList.toggle("aviso", aviso); pistaFija = ms ? performance.now() + ms : null; }
 const M = crearMano({
   camara, lienzo: renderer.domElement, controles, escena, contenedor: $("escena"), camaraKit: CAM, alternativos: $("mandos"),
-  objetos: [{ id: "capsula", nodo: capsula, base: tazon }, { id: "tubo", nodo: tubo, base: cuerpo }],
+  objetos: [{ id: "capsula", nodo: capsula, base: tazon, forma: "cilindro" }, { id: "tubo", nodo: tubo, base: cuerpo, forma: "capsula" }],
+  // choques: lo fijo declara su forma como dato. La gradilla no: el tubo se guarda DENTRO de ella
+  obstaculos: () => [{ id: "mechero_base", x: 0, y: 0, z: 0, forma: { tipo: "cilindro", radio: 0.042, alto: 0.016 } },
+    { id: "mechero_tubo", x: 0, y: 0, z: 0, forma: { tipo: "cilindro", radio: 0.0095, alto: BOCA } }],
   mesa: { y: 0, acepta: (o) => o.id === "capsula" && !caliente("capsula") }, limites: { x: MESA.x, z: MESA.z, yMax: 0.34 },
   superficies: () => [{ id: "mechero", x: 0, y: BOCA, z: 0, radio: 0.014, acepta: () => false }, { id: "base_mechero", x: 0, y: 0.016, z: 0, radio: 0.042, acepta: () => false },
     { ...AZULEJO, acepta: (o) => o.id === "capsula", centra: false }, { ...GRADILLA, acepta: (o) => o.id === "tubo" }],

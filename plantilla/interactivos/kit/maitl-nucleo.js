@@ -41,19 +41,34 @@
 //     alTomar, alPoner(obj, sup), alSoltar(obj, { altura }), alCaer(obj, { altura, sup, valida }),
 //     alAvisar(obj, motivo), alCorregir(obj, motivo), alNegar(obj, motivo), alEntrar(obj, zona), alSalir(obj, idZona) });
 //   N.tomar(id) · N.apuntar(rayo) · N.mover(rayo) · N.desapuntar() · N.llevar(x, z) · N.altura(h) · N.soltar() · N.paso(dt)
-//   N.cancelar(donde?) · N.colocar(id, donde)
+//   N.cancelar(donde?) · N.colocar(id, donde) · N.soporte(id) · N.solidos(sinEste?)
+//
+// Choques (idea de Gato, 16 dic) · cada cosa declara su forma como dato (kit/formas.js: caja, cilindro o cápsula):
+//     objetos: [{ id: "tubo", …, forma: { tipo: "capsula", radio: 0.008, alto: 0.15 } }]
+//     obstaculos: () => [{ id: "mechero", x, y, z, forma: { tipo: "cilindro", radio: 0.02, alto: 0.14 }, acepta?(obj) }]
+//  · Lo que se carga no atraviesa nada: ni obstáculos ni otros objetos con forma. Si lo que estorba se puede librar por
+//    arriba, el objeto se detiene en su orilla, sube y cruza (como con las superficies); si no, resbala por su lado.
+//  · Al soltarlo (o al bajarlo) se apoya en lo que tiene abajo: la mesa, una superficie o la tapa de un sólido. Sobre
+//    un sólido solo se DEJA (ponerlo) si su `acepta(obj)` regresa true; soltado ahí, cae y queda encima.
+//  · Un objeto con forma que se queda sin apoyo (le quitaron lo de abajo) cae.
+//  · revisar() marca lo que quede encimado (metido en otra cosa) o flotando.
+//  Un objeto sin `forma` se comporta como antes (solo superficies). Costo medido: probar-maitl-nucleo.mjs (< 0.1 ms).
 //   rayo: { o: [x, y, z], d: [x, y, z] } (el dedo visto desde la cámara) · N.mano · N.objeto(id) · N.estado() · N.revisar()
+import { solido, sobreHuella, tocan } from "./formas.js";
 const fin = (v) => typeof v === "number" && Number.isFinite(v);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 const G = 9.81;
 
 export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 },
-  superficies = () => [], zonas = () => [], plano = () => 0.12, puede = () => true, condicion = () => null,
+  superficies = () => [], zonas = () => [], obstaculos = () => [], plano = () => 0.12, puede = () => true, condicion = () => null,
   velocidad = 1.2, velocidadY = 0.5, cerca = 0.012, rasante = 0.02,
   alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir } = /** @type {Record<string, any>} */ ({})) {
   const O = new Map();
-  for (const o of objetos) O.set(o.id, { id: o.id, x: o.x || 0, y: o.y ?? mesa.y, z: o.z || 0, radio: o.radio ?? 0.02, estado: "quieto", vy: 0, sobre: o.sobre ?? null, desde: 0 });
+  for (const o of objetos) O.set(o.id, { id: o.id, x: o.x || 0, y: o.y ?? mesa.y, z: o.z || 0, radio: o.radio ?? 0.02, estado: "quieto", vy: 0, sobre: o.sobre ?? null, desde: 0,
+    f: o.forma ? solido({ id: o.id, forma: o.forma }) : null });
+  const NADA = /** @type {any[]} */ ([]);
   const N = { mano: null, t: 0, sueltas: 0, puestas: 0, tomar, apuntar, mover, desapuntar, llevar, altura, soltar, cancelar, paso, apoyo, colocar, estado, revisar,
+    soporte: (id) => { const o = O.get(id); if (!o) return null; const a = soporte(o, o.x, o.z, o.y, lista(superficies), solidos(o)); return { y: a.y, sup: a.sup }; }, solidos: (sin) => solidos(sin ? O.get(sin) : null).slice(),
     objeto: (id) => O.get(id) || null, objetos: () => [...O.values()], zonaDe, valida };
   // lo que da la página puede fallar: nunca debe tumbar a la mano
   const llamar = (f, ...a) => { try { return f?.(...a); } catch (err) { console.warn("maitl:", err); return undefined; } };
@@ -75,7 +90,102 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     for (const q of O.values()) if (q !== o && q.estado === "quieto" && q.sobre === sup.id) return true;
     return false;
   }
-  function valida(o, sup) { return sup ? !ocupada(o, sup) && acepta(sup, o) : (typeof mesa.acepta === "function" ? llamar(mesa.acepta, o) !== false : mesa.valida !== false); }
+  function valida(o, sup) {
+    if (sup && sup.solido) return typeof sup.acepta === "function" && llamar(sup.acepta, o) === true;   // la tapa de un sólido: solo si lo dice
+    return sup ? !ocupada(o, sup) && acepta(sup, o) : (typeof mesa.acepta === "function" ? llamar(mesa.acepta, o) !== false : mesa.valida !== false);
+  }
+  // ---- choques: los sólidos de la mesa (obstáculos de la página y objetos quietos con forma), sin `sin`
+  const POZO = [], SOLS = [];
+  function solidos(sin) {
+    let n = 0; SOLS.length = 0;
+    for (const d of lista(obstaculos)) { const s = solido(d, POZO[n] || (POZO[n] = {})); if (s) { s.pasa = false; SOLS.push(s); n++; } }
+    for (const q of O.values()) if (q !== sin && q.f && q.estado === "quieto") { q.f.x = q.x; q.f.y = q.y; q.f.z = q.z; q.f.pasa = false; SOLS.push(q.f); }
+    return SOLS;
+  }
+  // lo que estorba a `o` puesto en (x, y, z): la altura de su tapa (para librarlo por arriba), o −∞ si cabe.
+  // Una superficie más alta que la base también estorba (hay que subir antes de cruzar su orilla)
+  function estorbo(o, x, y, z, sups, S) {
+    let tope = -Infinity;
+    const ya = apoyo(x, z, sups).y; if (ya > y + 1e-9) tope = ya;
+    if (o.f) for (let i = 0; i < S.length; i++) { const s = S[i]; if (!s.pasa && tocan(o.f, x, y, z, s) && s.y + s.alto > tope) tope = s.y + s.alto; }
+    return tope;
+  }
+  // lo más alto que `o` tiene abajo estando en (x, z) con la base a la altura y: la mesa, una superficie o la tapa de
+  // un sólido que pisa su huella. Lo que está más arriba que su base no es apoyo
+  const SOP = { y: 0, sup: /** @type {any} */ (null) };
+  function soporte(o, x, z, y, sups, S) {
+    const ap = apoyo(x, z, sups); SOP.y = ap.y; SOP.sup = ap.sup;
+    if (o.f) for (let i = 0; i < S.length; i++) {
+      const s = S[i], tapa = s.y + s.alto;
+      if (tapa > SOP.y && tapa <= y + 1e-6 && sobreHuella(o.f, x, z, s)) { SOP.y = tapa; SOP.sup = tapaDe(s, tapa); }
+    }
+    return SOP;
+  }
+  // un sólido visto como lugar de apoyo, a la altura y
+  function tapaDe(s, y) {
+    const t = s.tapa || (s.tapa = { solido: true, centra: false });
+    t.id = s.id; t.x = s.x; t.y = y; t.z = s.z; t.radio = s.r; t.acepta = s.de && s.de.acepta;
+    return t;
+  }
+  const primero = (o, y, S) => { for (let i = 0; i < S.length; i++) if (tocan(o.f, o.x, y, o.z, S[i])) return S[i]; return null; };
+  // dónde queda `o` si se deja caer derecho desde la altura y: sobre lo que tiene abajo; y si al bajar su parte ancha
+  // topa con algo que su punta había librado (una cápsula junto a una orilla), ahí se queda, recargado en eso
+  const REP = { y: 0, sup: /** @type {any} */ (null) };
+  function reposo(o, y, sups, S) {
+    const y0 = porEncima(o, y, S), ap = soporte(o, o.x, o.z, y0, sups, S);
+    REP.y = ap.y; REP.sup = ap.sup;
+    if (o.f && y0 > ap.y && primero(o, ap.y, S)) {
+      let a = y0, b = ap.y;
+      for (let k = 0; k < 18; k++) { const q = (a + b) / 2; if (primero(o, q, S)) b = q; else a = q; }
+      REP.y = a; REP.sup = tapaDe(primero(o, b, S), a);
+    }
+    return REP;
+  }
+  // lo que descansaba sobre un objeto que ya no está quieto (lo tomaron, cayó) cae también, y lo que tenía encima
+  function sinApoyo() {
+    for (let hubo = true; hubo;) {
+      hubo = false;
+      for (const q of O.values()) {
+        if (q.estado !== "quieto" || !q.f || !q.sobre) continue;
+        const b = O.get(q.sobre); if (b && b.estado !== "quieto") { q.estado = "cae"; q.vy = 0; q.desde = 0; q.sobre = null; hubo = true; }
+      }
+    }
+  }
+  // si `o` (con la base en y) tiene metido algún sólido, la altura de la tapa más alta de ellos; si no, y. Así lo que
+  // quedó dentro de otra cosa (cayeron juntos, la página lo puso ahí) termina encima de ella, nunca dentro
+  function porEncima(o, y, S) {
+    let r = y;
+    // se repite: encima de lo que lo tenía metido puede haber otra cosa (una pila)
+    if (o.f) for (let v = 0; v < 6; v++) {
+      const y0 = r;
+      for (let i = 0; i < S.length; i++) if (tocan(o.f, o.x, y0, o.z, S[i]) && S[i].y + S[i].alto > r) r = S[i].y + S[i].alto;
+      if (r === y0) break;
+    }
+    return r;
+  }
+  // lo más bajo que `o` tiene arriba: hasta ahí puede subir su base (menos su alto)
+  function techo(o, x, z, y, S) {
+    let t = Infinity;
+    if (o.f) for (let i = 0; i < S.length; i++) { const s = S[i]; if (s.y >= y + o.f.alto - 1e-6 && s.y < t && sobreHuella(o.f, x, z, s)) t = s.y; }
+    return t;
+  }
+  // avanzar de (x0, z0) hacia (x1, z1) a la altura y, revisando cada 4 mm: regresa cuánto del tramo queda libre (0 a 1)
+  // y deja en TOPE la altura de lo que estorbó
+  let TOPE = -Infinity;
+  function avance(o, x0, z0, x1, z1, y, sups, S) {
+    const largo = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(largo / 0.004));
+    TOPE = -Infinity;
+    for (let i = 1; i <= n; i++) {
+      const t = estorbo(o, x0 + (x1 - x0) * i / n, y, z0 + (z1 - z0) * i / n, sups, S);
+      if (t > -Infinity) {
+        TOPE = t;
+        let a = (i - 1) / n, b = i / n;
+        for (let k = 0; k < 8; k++) { const q = (a + b) / 2; if (estorbo(o, x0 + (x1 - x0) * q, y, z0 + (z1 - z0) * q, sups, S) > -Infinity) b = q; else a = q; }
+        return a;
+      }
+    }
+    return 1;
+  }
   // la zona más cercana que acepta al objeto: alineada (en planta) y dentro (además, a la altura)
   function zonaDe(o) {
     let mejor = null, d0 = Infinity;
@@ -106,6 +216,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     const p = llamar(puede, o);
     if (p !== true && p !== undefined) { llamar(alNegar, o, typeof p === "string" ? p : "no_se_puede"); return false; }
     o.estado = "mano"; o.sobre = null; o.vy = 0; o.asienta = null;
+    if (o.f) sinApoyo();                              // lo que estaba apoyado en él cae desde ya (no espera al siguiente cuadro)
     const ap = apoyo(o.x, o.z), h = llamar(plano, o);
     N.mano = { id, tx: o.x, tz: o.z, meta: limitar(fin(h) ? h : o.y, Math.max(ap.y, o.y), Math.max(limites.yMax, o.y)), ancla: null, rayo: null,
       pone: false, aviso: null, negado: null, zona: null, alineada: zonaDe(o).alineada, acomodos: 0, desde: N.t };
@@ -136,7 +247,8 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   function altura(h) {
     const m = N.mano; if (!m || !fin(h)) return false;
     // se mide contra lo que hay bajo el punto al que va la mano (puede ir en camino); paso() no la deja bajar de lo que tenga debajo
-    m.pone = h <= apoyo(m.tx, m.tz).y + 1e-6;
+    const o = O.get(m.id);
+    m.pone = h <= soporte(o, m.tx, m.tz, o.y, lista(superficies), solidos(o)).y + 1e-6;
     fijarMeta(m, h);
     return true;
   }
@@ -162,11 +274,11 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   // el gesto de soltar: pegado a una superficie válida, se deja ahí; si no, cae (y la página decide qué le pasa)
   function soltar() {
     const m = N.mano; if (!m) return false;
-    const o = O.get(m.id), ap = apoyo(o.x, o.z), h = o.y - ap.y;
+    const o = O.get(m.id), ap = reposo(o, o.y, lista(superficies), solidos(o)), h = o.y - ap.y;
     if (m.aviso) { const a = m.aviso; m.aviso = null; llamar(alCorregir, o, a, "soltado"); }
     if (m.zona) llamar(alSalir, o, m.zona, "soltado");
     if (h <= cerca && valida(o, ap.sup)) { poner(o, ap.sup); return true; }
-    o.estado = "cae"; o.vy = 0; o.desde = h; N.mano = null; N.sueltas++;
+    o.estado = "cae"; o.vy = 0; o.desde = Math.max(0, h); N.mano = null; N.sueltas++;
     llamar(alSoltar, o, { altura: h });
     return true;
   }
@@ -181,7 +293,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
       if (fin(donde.x)) o.x = enX(donde.x); if (fin(donde.z)) o.z = enZ(donde.z);
       if (fin(donde.y)) o.y = limitar(donde.y, mesa.y, Math.max(limites.yMax, mesa.y));
       o.sobre = donde.sobre ?? null;
-    } else { const ap = apoyo(o.x, o.z); o.y = ap.y; o.sobre = ap.sup ? ap.sup.id : "mesa"; }
+    } else { const ap = reposo(o, o.y, lista(superficies), solidos(o)); o.y = ap.y; o.sobre = ap.sup ? ap.sup.id : "mesa"; }
     return o.id;
   }
   function negar(m, o, motivo) {
@@ -201,10 +313,22 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
         if (!(ad > aa)) { o.x = o.asienta.x; o.z = o.asienta.z; o.asienta = null; } else { o.x += ax / ad * aa; o.z += az / ad * aa; }
         continue;
       }
+      if (o.estado === "quieto" && o.f && o.sobre !== null && o.sobre !== undefined) {
+        // se quedó sin apoyo (le quitaron lo de abajo): cae
+        const ap = reposo(o, o.y, sups, solidos(o));
+        if (o.y - ap.y > 1e-4) { o.estado = "cae"; o.vy = 0; o.desde = o.y - ap.y; o.sobre = null; movio = true; sinApoyo(); }
+        continue;
+      }
       if (o.estado !== "cae") continue;
       movio = true;
+      const yAntes = o.y;
       o.vy -= G * dt; o.y += o.vy * dt;
-      const ap = apoyo(o.x, o.z);
+      let ap;
+      if (o.f) {
+        // cae sobre lo que tenía abajo al empezar el cuadro. Si otro objeto que caía junto con él ya se asentó y lo
+        // tiene metido, queda encima de ese (no dentro)
+        ap = reposo(o, yAntes, sups, solidos(o));
+      } else ap = apoyo(o.x, o.z, sups);
       if (o.y <= ap.y) {
         o.y = ap.y; o.vy = 0; o.estado = "quieto"; o.sobre = ap.sup ? ap.sup.id : "mesa";
         llamar(alCaer, o, { altura: o.desde, sup: ap.sup || null, valida: valida(o, ap.sup) });
@@ -214,35 +338,48 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     const o = O.get(m.id);
     // en planta: hacia donde apunta el dedo, a la velocidad de una mano
     const dx = m.tx - o.x, dz = m.tz - o.z, d = Math.hypot(dx, dz), av = velocidad * dt;
+    const S = o.f ? solidos(o) : NADA, alto = o.f ? o.f.alto : 0;
+    // si algo quedó metido en el objeto (la página lo movió ahí, o cayó donde iba la mano), eso no lo atora: se le deja
+    // salir, y la mano lo saca por arriba a su velocidad (no puede dejarlo ahí dentro)
+    let yRef = o.y;
+    if (o.f) for (let i = 0; i < S.length; i++) if (tocan(o.f, o.x, o.y, o.z, S[i])) { S[i].pasa = true; if (S[i].y + S[i].alto > yRef) yRef = S[i].y + S[i].alto; }
     let sube = -Infinity;                             // lo que hay que librar antes de seguir
     if (d > 1e-7) {
       movio = true;
       const f = d <= av ? 1 : av / d, x0 = o.x, z0 = o.z, x1 = d <= av ? m.tx : x0 + dx * f, z1 = d <= av ? m.tz : z0 + dz * f;
-      // sin brincos de altura: el tramo se revisa cada 4 mm; si algo en él es más alto que la mano, el objeto llega
-      // hasta su orilla y ahí sube (a velocidad de mano) antes de cruzar
-      const largo = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(largo / 0.004));
-      let libre = 1;
-      for (let i = 1; i <= n; i++) {
-        const y = apoyo(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, sups).y;
-        if (y > o.y + 1e-9) {
-          sube = y;
-          let a = (i - 1) / n, b = i / n;
-          for (let k = 0; k < 8; k++) { const t = (a + b) / 2; if (apoyo(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, sups).y > o.y + 1e-9) b = t; else a = t; }
-          libre = a; break;
+      // sin brincos ni atravesar: el tramo se revisa cada 4 mm; si algo estorba (una superficie más alta que la mano,
+      // un sólido), el objeto llega hasta su orilla
+      const libre = avance(o, x0, z0, x1, z1, o.y, sups, S);
+      o.x = x0 + (x1 - x0) * libre; o.z = z0 + (z1 - z0) * libre;
+      if (libre < 1) {
+        // si se puede librar por arriba (cabe bajo el tope de altura y no hay nada encima), sube a velocidad de mano y
+        // cruza; si no, resbala por su lado con lo que quedaba del paso (primero en x, luego en z)
+        if (!o.f || (TOPE <= Math.max(limites.yMax, o.y) + 1e-9 && TOPE + alto <= techo(o, o.x, o.z, o.y, S) + 1e-9)) sube = TOPE;
+        else {
+          const rx = x1 - o.x, rz = z1 - o.z;
+          if (Math.abs(rx) > 1e-7) o.x += rx * avance(o, o.x, o.z, o.x + rx, o.z, o.y, sups, S);
+          if (Math.abs(rz) > 1e-7) o.z += rz * avance(o, o.x, o.z, o.x, o.z + rz, o.y, sups, S);
         }
       }
-      o.x = x0 + (x1 - x0) * libre; o.z = z0 + (z1 - z0) * libre;
     }
-    // en altura: hacia el plano de trabajo, nunca por debajo de lo que hay debajo
-    const ap = apoyo(o.x, o.z, sups), meta = limitar(Math.max(m.meta, ap.y, sube), ap.y, Math.max(limites.yMax, ap.y, sube));
-    if (o.y < ap.y) { o.y = ap.y; movio = true; }     // solo si la página movió una superficie hasta quedar bajo el objeto
+    // en altura: hacia el plano de trabajo, nunca por debajo de lo que tiene abajo ni metiéndose en lo que tiene arriba
+    const ap = soporte(o, o.x, o.z, yRef > o.y ? porEncima(o, o.y, S) : o.y, sups, S), hasta = techo(o, o.x, o.z, o.y, S) - alto;
+    let meta = limitar(Math.max(m.meta, ap.y, sube), ap.y, Math.max(limites.yMax, ap.y, sube)), topo = false;
+    if (meta > hasta) meta = hasta < o.y ? o.y : hasta;
+    if (o.y < ap.y && !(ap.sup && ap.sup.solido)) { o.y = ap.y; movio = true; }     // solo si la página movió una superficie hasta quedar bajo el objeto
     const dy = meta - o.y, avY = velocidadY * dt;
-    if (Math.abs(dy) > 1e-7) { movio = true; o.y = Math.abs(dy) <= avY ? meta : o.y + Math.sign(dy) * avY; }
+    if (Math.abs(dy) > 1e-7) {
+      let ny = Math.abs(dy) <= avY ? meta : o.y + Math.sign(dy) * avY;
+      // la parte ancha de una cápsula puede topar con algo que su punta libró: ahí ya no baja (ni sube) más
+      if (o.f && !(ny > o.y && yRef > o.y)) for (let i = 0; i < S.length; i++) if (!S[i].pasa && tocan(o.f, o.x, ny, o.z, S[i])) { ny = o.y; topo = true; break; }
+      if (ny !== o.y) { movio = true; o.y = ny; }
+    }
     // lo bajó hasta tocar: se deja si aquí se puede; si no, la mano avisa y lo sigue teniendo
-    if (m.pone && d <= 1e-7 && o.y - ap.y <= 1e-7) {
+    if (m.pone && d <= 1e-7 && (o.y - ap.y <= 1e-7 || topo)) {
       m.pone = false;
-      if (valida(o, ap.sup)) { if (m.aviso) llamar(alCorregir, o, m.aviso, "puesto"); if (m.zona) llamar(alSalir, o, m.zona, "puesto"); poner(o, ap.sup); return true; }
-      negar(m, o, ocupada(o, ap.sup) ? "ocupado" : "aqui_no");
+      if (o.y < ap.y - 1e-7) negar(m, o, "aqui_no");   // está metido en algo: primero sale
+      else if (!topo && valida(o, ap.sup)) { if (m.aviso) llamar(alCorregir, o, m.aviso, "puesto"); if (m.zona) llamar(alSalir, o, m.zona, "puesto"); poner(o, ap.sup); return true; }
+      else negar(m, o, !topo && ocupada(o, ap.sup) ? "ocupado" : "aqui_no");
     }
     if (m.negado && N.t - m.negado.t > 1.2) m.negado = null;
     const z = zonaDe(o);
@@ -283,6 +420,14 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
       if (o.y < mesa.y - 1e-9) mal.push(`${o.id}: debajo de la mesa`);
       if (o.estado === "mano") { enMano++; if (!N.mano || N.mano.id !== o.id) mal.push(`${o.id}: dice «mano» y la mano no lo tiene`); }
       if (!["quieto", "mano", "cae"].includes(o.estado)) mal.push(`${o.id}: estado «${o.estado}»`);
+    }
+    // choques: nada con forma queda metido en otra cosa ni flotando (lo que la página acomoda con sobre: null es suyo)
+    const sups = lista(superficies);
+    for (const o of O.values()) {
+      if (!o.f || o.estado !== "quieto" || o.asienta || o.sobre === null || o.sobre === undefined || ![o.x, o.y, o.z].every(fin)) continue;
+      const S = solidos(o);
+      for (let i = 0; i < S.length; i++) if (tocan(o.f, o.x, o.y, o.z, S[i])) mal.push(`${o.id}: encimado con ${S[i].id}`);
+      if (o.y - reposo(o, o.y, sups, S).y > 1e-3) mal.push(`${o.id}: flota`);
     }
     if (enMano > 1) mal.push("dos objetos en la mano");
     if (N.mano && O.get(N.mano.id)?.estado !== "mano") mal.push("la mano tiene algo que no está «en mano»");

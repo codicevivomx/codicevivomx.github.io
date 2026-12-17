@@ -296,7 +296,9 @@ try {
   n = 0; rotos = []; let tomas = 0, antes = null;
   while (n < MONO / 2 && rotos.length < 3) {
     const tipo = azar();
-    if (tipo < 0.3) { const q = azar() < 0.5 ? await pantalla(azar() < 0.5 ? "tubo" : "capsula") : { x: entre(2, 358), y: entre(2, 638) }; const veces = azar() < 0.4 ? 2 : 1; for (let i = 0; i < veces; i++) { await toca("touchStart", [q]); await toca("touchEnd", []); n += 2; } }
+    if (tipo < 0.3) { const cual = azar() < 0.5 ? "tubo" : "capsula"; let q = azar() < 0.5 ? await pantalla(cual) : { x: entre(2, 358), y: entre(2, 638) };
+      if (!q) q = { x: entre(2, 358), y: entre(2, 638) };   // el objeto quedó detrás de la cámara (el mono la acercó y lo subió): no hay dónde tocarlo
+      const veces = azar() < 0.4 ? 2 : 1; for (let i = 0; i < veces; i++) { await toca("touchStart", [q]); await toca("touchEnd", []); n += 2; } }
     else {
       const dedos = azar() < 0.6 ? 1 : azar() < 0.8 ? 2 : 3, pts = Array.from({ length: dedos }, (_, i) => ({ x: entre(2, 358), y: entre(2, 638), id: i }));
       await toca("touchStart", pts); const pasos = 1 + Math.floor(azar() * 6);
