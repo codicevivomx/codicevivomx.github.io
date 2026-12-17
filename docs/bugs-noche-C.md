@@ -18,20 +18,19 @@ arreglar) o `por lectura` (sale de leer el código; falta verlo en un cel). Los 
 
 | # | Pieza | Qué pasa | Pasos | Ancho | Estado |
 |---|---|---|---|---|---|
-| M1 | Separación | La física corre solo cuando ya cargó el módulo del mechero (`fisica` dentro de `if (MQ)`): con red lenta nada se mueve al principio. | Abrir con red lenta y pesar de inmediato | todos | por lectura |
-| M2 | Separación | `tTela`, `tBrinco`, `hirvio` y `E.brinco` no se reinician al reempezar. | Hervir hasta que brinque → «Empezar de nuevo» | todos | por lectura |
+| M1 | Separación | La física corre solo cuando ya cargó el módulo del mechero (`fisica` dentro de `if (MQ)`): con red lenta nada se mueve al principio. | Abrir con red lenta y pesar de inmediato | todos | **arreglado** (`c48c9de`; la física corre aunque no haya cargado el mechero; sin prueba propia, suites verdes) |
+| M2 | Separación | `tTela`, `tBrinco`, `hirvio` y `E.brinco` no se reinician al reempezar. | Hervir hasta que brinque → «Empezar de nuevo» | todos | **arreglado** (`c48c9de`; `empezarDe` reinicia `tBrinco`, `tTela`, `hirvio`, `tPesarCaliente` y `E.brinco`; sin prueba propia) |
 | M3 | Mechero | Con el cerillo afuera se anulan todos los controles (en separación solo el cerillo): no puedes abrir el gas con el cerillo en la mano (A lo marcó grave: abres el gas, sacas el cerillo, no prende y ya no puedes cerrar el gas). | Abrir el gas → sacar el cerillo → querer cerrar la llave | todos | **arreglado** (`a36788e`; prueba en `flama`) |
-| M4 | Separación | La pesa de 10 g exige ±0.05 g (≈ ±2 px de dedo). | Paso de la pesa de 10 g | 360 | por lectura |
-| M5 | Separación | La flecha queda sobre la cápsula caliente en los pasos de espera; con la cápsula rota mueren también gas y aire. | Guíame → «Enfriar»; romper la cápsula y querer apagar | todos | por lectura |
-| M6 | Separación | No se puede volver a pellizcar sin levantar los dos dedos. | Pellizcar flojo → abrir y cerrar los dedos sin soltar | cel | por lectura |
-| M7 | Balanza | Pasar de «Conocer» a «Guíame» en cel deja Conocer encendido y la tarjeta encogida (`empezarDe` apaga `E.conocer` sin avisar a la interfaz). | Conocer → Guíame | 390 | por lectura |
+| M4 | Separación | La pesa de 10 g exige ±0.05 g (≈ ±2 px de dedo). | Paso de la pesa de 10 g | 360 | **decisión: no se cambia** (mismo criterio que M12: frenar la pesa en el equilibrio revelaría la respuesta; Guíame acerca la vista) |
+| M5 | Separación | La flecha queda sobre la cápsula caliente en los pasos de espera; con la cápsula rota mueren también gas y aire. | Guíame → «Enfriar»; romper la cápsula y querer apagar | todos | **arreglado** (`c48c9de`; sin flecha en esperar/hervir/secar/enfriar; gas y aire vivos con la cápsula rota; dos pruebas) |
+| M6 | Separación | No se puede volver a pellizcar sin levantar los dos dedos. | Pellizcar flojo → abrir y cerrar los dedos sin soltar | cel | **no era falla** (el kit ya re-agarra sin levantar los dedos; prueba nueva «9a … el segundo cierre agarra firme», `c48c9de`) |
+| M7 | Balanza | Pasar de «Conocer» a «Guíame» en cel deja Conocer encendido y la tarjeta encogida (`empezarDe` apaga `E.conocer` sin avisar a la interfaz). | Conocer → Guíame | 390 | **arreglado** (abrir Guíame cierra Conocer; commit de balanza) |
 | M8 | Balanza | Si un reto se acaba por tiempo, las pesas ya no encajan en sus muescas en uso libre (`E.encaje` se queda en `false`). | Reto «moneda» → dejar correr el reloj → mover la pesa de 100 g | todos | **arreglado** (`1bb9e6c`; al ocultarse el reloj del reto vuelve el encaje) |
 | M9 | Termómetro | La columna cortada del reto «columna» se queda al terminar el reto: todas las lecturas libres salen con +4 °C. | Reto «columna» → terminar → medir libre | todos | arreglado en el código (`a36788e`, sin prueba propia) |
-| M10 | Balanza | Un toque en la base la guarda (traerla es un arrastre) y el siguiente toque en el brazo cuenta el error «mal cargada». | Estado inicial → tocar la base → tocar el brazo | todos | por lectura |
-| M11 | Balanza | «Recargarse» se dispara con un dedo quieto 0.7 s en cualquier espacio libre (también el dedo ancla de un pellizco): rompe los retos que piden cero errores de cuidado. | Reto «moneda» → dejar un dedo quieto en el fondo 1 s | cel | por lectura |
-| M12 | Balanza | La pesa de 10 g casi no se puede equilibrar desde «Ver todo» (ventana de ±1 a 2 px). El «ya casi» de hoy ayuda, no lo resuelve. | Guíame con la piedra en «Ver todo» | 360 | por lectura |
-| M13 | Dinamómetro | La zona del gancho queda sobre la argolla del objeto colgado: al querer descolgarlo se jala el resorte y se sobrecarga (error contado). | Colgar el hierro → arrastrar desde la argolla hacia la mesa | cel | por lectura |
-
+| M10 | Balanza | Un toque en la base la guarda (traerla es un arrastre) y el siguiente toque en el brazo cuenta el error «mal cargada». | Estado inicial → tocar la base → tocar el brazo | todos | **decisión para Gato** (es el diseño que prueba la suite: tocar la base la guarda; no se cambia sin su OK) |
+| M11 | Balanza | «Recargarse» se dispara con un dedo quieto 0.7 s en cualquier espacio libre (también el dedo ancla de un pellizco): rompe los retos que piden cero errores de cuidado. | Reto «moneda» → dejar un dedo quieto en el fondo 1 s | cel | **arreglado** (un segundo dedo cancela el «recargarse»; prueba «un pellizco (dos dedos) no cuenta…»; commit de balanza) |
+| M12 | Balanza | La pesa de 10 g casi no se puede equilibrar desde «Ver todo» (ventana de ±1 a 2 px). El «ya casi» de hoy ayuda, no lo resuelve. | Guíame con la piedra en «Ver todo» | 360 | **decisión: no se cambia** (frenarla en el equilibrio revelaría la respuesta; hay «ya casi» y Guíame acerca a «brazos») |
+| M13 | Dinamómetro | La zona del gancho queda sobre la argolla del objeto colgado: al querer descolgarlo se jala el resorte y se sobrecarga (error contado). | Colgar el hierro → arrastrar desde la argolla hacia la mesa | cel | **arreglado** (`4de0396`; hacia un lado o arriba descuelga, hacia abajo jala; prueba en `toques`) |
 ## Gravedad baja
 
 - **Mechero/separación:** tocar el tubo teletransporta el cerillo a la boca; tocar la caja mientras cae el cerillo prende otro sin raspar (`quemador.js` 240-244).
@@ -122,3 +121,21 @@ Para después (media y baja; el número es el de A):
 - **#12** `DEMOS_HECHOS` crece sin tope (separación). **#13** `crearCerillo` y `crearManos` no tienen `quitar()`.
 - **#16** `alisar()` supone geometría con índice y promedia por índice, no por posición (posible línea fina en costuras de UV).
 - **#17** Segundo dedo durante el raspado: `cancelar()` no llama `soltarRaspar()` (sin aviso ni registro en `?trazos=1`). **#18** «Raspar un cerillo» de alternativos en separación se salta `puede`. **#19** Vacunas: `acomodarMesa` se reprograma cada 150 ms aunque la página esté oculta.
+
+## Zoom de la página en probeta y vacunas (bug 3 de A) · 17 dic
+
+Repetido con el mono de A más un diagnóstico que imprime qué hay bajo cada dedo y su `touch-action`.
+
+- **Probeta** (`PIEZAS=probeta PANTALLA=412x915 SEMILLA=7 MONO=1000`): se repite exacto (evento 199, × 2.73). El gesto
+  anterior (e181–188) ya hizo zoom con el panel «Leer de cerca» (`#ocular`) abierto, y el pellizco 199 empieza sobre ese
+  panel. El fondo del panel es del kit (`.ocular`, `touch-action: auto`); el lienzo 3D sí tiene `none`. El mono decide
+  «todos los dedos sobre el lienzo» **después** del gesto, cuando el panel ya se cerró: la falla está mal atribuida.
+  **No es de la pieza.** Para A: (1) en el mono, guardar `__mono.en()` al bajar los dedos, no al terminar; (2) si se
+  quiere que ningún pellizco agrande la página en los paneles de pantalla completa, `.ocular { touch-action: pan-y }`
+  en `kit/demo.css` (es del kit; ojo: también quita el zoom de accesibilidad en ese panel).
+- **Vacunas** (semilla 3 a 412 px, evento 543; semilla 4 en pc, evento 223): se repiten los dos. Vacunas no tiene 3D:
+  `M.lienzoEl()` cae al canvas visible más grande, que es `canvas#patio`, un dibujo fijo (`role="img"`) dentro de la mesa
+  que se desplaza. Pellizcar ahí agranda la página igual que pellizcar el texto de al lado; la foto del microscopio
+  (que sí se pellizca) ya tiene `touch-action: none`. **No es de la pieza:** el mono no debería contar como «lienzo 3D»
+  un canvas cuando la pieza no tiene `#lienzo`. Semilla 4 en pc dio además «el navegador dejó de aceptar toques»
+  (evento 664), sin investigar (en la ronda de A no salió).
