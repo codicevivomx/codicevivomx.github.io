@@ -724,6 +724,8 @@ function conectarToques() {
     const dx = ev.clientX - gesto.x0, dy = ev.clientY - gesto.y0;
     if (!gesto.movio && Math.hypot(dx, dy) > 8) {
       gesto.movio = true;
+      // M13: con algo colgado, la zona del gancho tapa la argolla: hacia un lado o arriba se lleva el objeto; hacia abajo se jala
+      if (gesto.control === "gancho" && E.colgado !== "nada" && dy < Math.abs(dx)) { gesto.control = "obj"; gesto.id = E.colgado; }
       if (gesto.control === "obj") {
         const o = OB[gesto.id];
         gesto.modo = "mover";
