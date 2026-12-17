@@ -34,7 +34,7 @@ revisa(soloVol.length === 1, "el oyente de una sola clave oye solo esa");
 const cambio = A.ponerVarios({ letraGrande: true, altoContraste: true, modoClase: true });
 revisa(cambio.length === 3, "ponerVarios cambia varias");
 const g = JSON.parse(mem.get("codice-ajustes"));
-revisa(g.v === 1 && g.letraGrande === true && g.altitud === 2240 && Object.keys(g).length === 10, "se guarda todo junto con versión");
+revisa(g.v === 1 && g.letraGrande === true && g.altitud === 2240 && Object.keys(g).length === 1 + Object.keys(A.ESQUEMA).length, "se guarda todo junto con versión");
 revisa(mem.get("codice-volumen") === "0.8" && mem.get("cv-manos-estilo") === "cristal", "sigue escribiendo las claves viejas");
 A._recargar();
 revisa(A.leer("letraGrande") === true && A.leer("volumen") === 0.8, "sobrevive a recargar");
@@ -47,6 +47,14 @@ revisa(A.leer("calidad") === "alta" && A.leer("volumen") === 0.8, "lo inválido 
 revisa(A.poner("reducirMovimiento", "si") && A.movimientoReducido() === true, "reducir movimiento: sí");
 A.poner("reducirMovimiento", "auto");
 revisa(A.movimientoReducido() === false, "reducir movimiento: auto sin sistema = no");
+revisa(A.manoVisible() === true && A.poner("proyector", true) && A.manoVisible() === false, "«Preparar para proyector» quita la mano");
+revisa(A.poner("ciudad", "cdmx-coyoacan") && A.leer("ciudad") === "cdmx-coyoacan" && A.poner("ciudad", "Calle Falsa 123") === false, "ciudad: solo un id de la tabla de lugares");
+revisa(A.ESQUEMA.calidad.avanzado === true && Object.values(A.ESQUEMA).every((r) => typeof r.grupo === "string"), "cada campo dice su grupo; forzar calidad va en Avanzadas");
+{
+  const { readFileSync } = await import("node:fs");
+  const fuente = readFileSync(new URL("../../../interactivos/kit/ajustes.js", import.meta.url), "utf8").replace(/\/\/.*$/gm, "");
+  revisa(!/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|import\s*\()/.test(fuente), "ajustes.js no usa red: nada sale del aparato");
+}
 A.restablecer();
 revisa(JSON.stringify(A.todos()) === JSON.stringify(Object.fromEntries(Object.entries(A.ESQUEMA).map(([k, r]) => [k, r.omision]))), "restablecer todo");
 quitar();

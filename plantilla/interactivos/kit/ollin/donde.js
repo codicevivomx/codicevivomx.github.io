@@ -1,13 +1,16 @@
 // Kit · Ollin · «¿Dónde estás?»: el alumno dice dónde está su laboratorio y la página calcula a qué temperatura hierve
 // ahí el agua. Sin three. Todo se calcula en el aparato:
 //   · la lista de ciudades y alcaldías viaja con la página (datos/lugares.json): no hace falta internet;
-//   · «Usar mi ubicación» es opcional. Solo se lee la ALTITUD que da el aparato; latitud y longitud no se usan. Nada se
-//     guarda (ni en el aparato) y nada se envía. Si el aparato no da la altitud, se pide elegir la ciudad.
+//   · «Usar mi ubicación» es opcional. Solo se lee la ALTITUD que da el aparato; latitud y longitud no se usan. Lo que da
+//     la ubicación no se guarda (ni en el aparato) y nada se envía. Si el aparato no da la altitud, se pide la ciudad.
+//   · 17 dic: la ciudad elegida en la lista (o la altitud escrita a mano) se recuerda SOLO en el aparato (kit/ajustes.js:
+//     ciudad y altitud) y la próxima práctica empieza ahí. Nunca se manda a ningún lado.
 // Uso:
 //   const D = crearDonde(caja, { alCambiar: (a) => M.ambiente({ altitud_m: a.altitud_m, temperatura_C: a.temperatura_C }) });
 //   D.valor() → { id, nombre, altitud_m, presion_kPa, ebullicion_C, temperatura_C, origen: "tabla" | "altitud" | "ubicacion" }
 import { ALTITUD_MAX_M, ALTITUD_MIN_M, ambienteDeAltitud } from "./ambiente.js";
-import { LUGAR_POR_OMISION, ambienteDeLugar, lugaresParaElegir } from "./lugares.js";
+import { LUGAR_POR_OMISION, LUGARES, ambienteDeLugar, lugaresParaElegir } from "./lugares.js";
+import * as ajustes from "../ajustes.js";
 
 const GRUPOS = [["escuela", "Mi escuela"], ["alcaldia", "Ciudad de México"], ["capital", "Capitales de los estados"], ["ciudad", "Otras ciudades"]];
 export const TEXTOS = {
@@ -94,11 +97,17 @@ export function crearDonde(caja, op = {}) {
     try { geo.getCurrentPosition(conPosicion, sinPosicion, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }); } catch { sinPosicion(); }
   }
 
-  lista.addEventListener("change", () => { if (lista.value === "otra") { filaAlt.hidden = false; altitud.value = String(v.altitud_m); altitud.focus(); ponerAltitud(v.altitud_m); } else elegir(lista.value); });
-  altitud.addEventListener("change", () => { ponerAltitud(altitud.value === "" ? NaN : Number(altitud.value)); });
+  // lo que el alumno elige se recuerda en el aparato (la ubicación no: solo la ciudad de la lista o la altitud escrita)
+  const recordar = () => { if (v.origen === "tabla") ajustes.ponerVarios({ ciudad: v.id, altitud: null }); else if (v.origen === "altitud") ajustes.ponerVarios({ ciudad: null, altitud: v.altitud_m }); };
+  lista.addEventListener("change", () => { if (lista.value === "otra") { filaAlt.hidden = false; altitud.value = String(v.altitud_m); altitud.focus(); ponerAltitud(v.altitud_m); } else elegir(lista.value); recordar(); });
+  altitud.addEventListener("change", () => { ponerAltitud(altitud.value === "" ? NaN : Number(altitud.value)); recordar(); });
   temp.addEventListener("change", () => { const t = Number(temp.value); if (temp.value !== "" && t >= 0 && t <= 45) { v.temperatura_C = t; pintar(); } else temp.value = String(v.temperatura_C); });
   boton.addEventListener("click", usarUbicacion);
-  elegir(op.lugar || LUGAR_POR_OMISION);
+  const ciudad = ajustes.leer("ciudad"), alt = ajustes.leer("altitud");
+  if (op.lugar) elegir(op.lugar);
+  else if (ciudad && LUGARES.some((l) => l.id === ciudad)) elegir(ciudad);
+  else if (alt !== null) ponerAltitud(alt);
+  else elegir(LUGAR_POR_OMISION);
 
   return { elemento: raiz, valor: () => ({ ...v }), elegir, ponerAltitud, usarUbicacion, conPosicion, sinPosicion };
 }

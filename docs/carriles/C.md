@@ -1275,5 +1275,9 @@ Caquiztli y ajustes.js»). Manual corto en `docs/sonido.md` §0. Cuando pases ca
    `poner("estiloMano", e)`, y `alCambiar(fn, "estiloMano")` para cambiarlo en vivo). La clave vieja `cv-manos-estilo`
    se sigue escribiendo, así que nada se rompe mientras tanto. En cada pieza, `reflejarEnPagina()` (deja
    `data-letra-grande`, `data-alto-contraste`, `data-movimiento-reducido`, `data-modo-clase` en `<html>` para el CSS de B).
-   Si una pieza tiene animaciones largas, que las acorte con `movimientoReducido()`. La altitud del aparato
-   (`leer("altitud")`, `null` = la del lugar de la práctica) es para las piezas con Ollin.
+   **«Preparar para proyector»** (`proyector`): con `manoVisible()` en falso (y `alCambiar(fn, "proyector")`),
+   `manos.js` esconde la mano. Si una pieza tiene animaciones largas, que las acorte con `movimientoReducido()`. La altitud del aparato
+   (`leer("altitud")`) y la ciudad (`leer("ciudad")`) ya las usa «¿Dónde estás?» (`kit/ollin/donde.js`): la ciudad
+   elegida se recuerda solo en el aparato.
+3. **Paneles sin pellizco (bug 3):** si quieres que un panel de pantalla completa no agrande la página, ponle
+   `data-sin-pellizco` a su `.ocular` (`kit/demo.css`). Es opcional porque quita el zoom de accesibilidad ahí.
