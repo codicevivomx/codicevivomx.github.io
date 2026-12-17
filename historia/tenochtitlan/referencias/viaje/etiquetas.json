@@ -137,6 +137,31 @@
    ]
   },
   {
+   "id": "entrada",
+   "etiquetas": [
+    {
+     "id": "templo_ehecatl",
+     "x": 0.4155,
+     "y": 0.3792,
+     "dentro": true,
+     "tapado": true,
+     "delante_m": 15.5,
+     "toca": "templo_ehecatl_templo",
+     "distancia_m": 85.5
+    },
+    {
+     "id": "templo_mayor",
+     "x": 0.4912,
+     "y": 0.238,
+     "dentro": true,
+     "tapado": false,
+     "delante_m": 0,
+     "toca": "",
+     "distancia_m": 306.7
+    }
+   ]
+  },
+  {
    "id": "frente",
    "etiquetas": [
     {

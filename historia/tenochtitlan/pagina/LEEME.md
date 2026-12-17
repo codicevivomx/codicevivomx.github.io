@@ -12,6 +12,7 @@ Tiene cuatro partes: **1** el viaje (tarjetas que se deslizan y cámara que viaj
 | `fuentes.json` | Bibliografía de las fuentes citadas. Lo genera `fuentes/construir.mjs`: no se edita a mano. |
 | `img/` | Imágenes que carga la página. Las genera `fuentes/construir.mjs`. |
 | `vuelos/` | Videos cortos (3 o 4 s, sin sonido) de la cámara volando de una parada del viaje a la siguiente, de ida y de vuelta, para cel (960) y PC (1280). Los genera `fuentes/construir.mjs`. |
+| `img/<vista>-relieve.png` | Relieve de cada parada del viaje (384 × 216, gris: blanco = cerca). Sale de la profundidad de la maqueta; lo usa el acercamiento guiado y el paralaje. |
 | `pagina.js`, `estilos.css` | Código. |
 | `pruebas/probar-pagina.mjs` | Prueba y capturas (`docs/historia/capturas/`). |
 
@@ -42,6 +43,46 @@ Para cambiar un encuadre, mover una etiqueta o agregar una parada:
    etiqueta cae fuera de la imagen y avisa si su punto queda tapado.
 4. Si la parada o la etiqueta es nueva, agrégala (con texto y fuente) en `contenido.json` y corre la prueba.
 
+## Estado (16 dic 2026, noche): el viaje y «Antes y ahora» van pintados
+
+Pintadas: las once paradas del viaje (`aerea`, `lugar-*`, `entrada`, `templo`) y `zocalo-1519`. Las etapas y el corte
+siguen de maqueta; por eso la etiqueta de arriba dice «Recreación con IA… Las etapas y el corte del templo son de
+maqueta» (`contenido.json` → `etiqueta.texto_mixto`) y el corte se abre sobre la vista de maqueta, no sobre la pintada.
+
+- **Originales.** Las pintadas llegan de 2688 × 1520: se escalan a 1920 de ancho y se recortan a 1920 × 1080
+  (`ffmpeg -i x.png -vf "scale=1920:-2:flags=lanczos,crop=1920:1080"`). Van en `fuentes/pintadas/`, que **no se sube**
+  (pesan 3 MB cada una): si no están, `construir.mjs` deja las `img/*-pintada-*.webp` que ya hay.
+- **Textos.** Lo gris de la maqueta no se ve en la pintada. Una parada pintada usa `texto_pintada` si lo tiene (dice
+  «supuesto» donde la maqueta decía «gris») y su texto alterno dice «Recreación» en lugar de «Maqueta».
+- **Entre paradas pintadas: acercamiento guiado.** No hay video: la vista se acerca hacia donde queda la parada
+  siguiente (`viaje.json` → `sig`: la «mira» de la cámara siguiente proyectada en esta imagen), con relieve (lo cercano
+  crece más que lo lejano), y cruza suave a la vista siguiente. De regreso, lo mismo al revés. En reposo la vista tiene
+  un paralaje leve (vaivén lento; en PC sigue un poco al mouse). Es una capa WebGL (`canvas.relieve`) sobre la imagen
+  fija: sin WebGL, con «reducir movimiento» o con ahorro de datos no se usa y la vista entra con disolvencia.
+- **Vuelo pintado.** La parada `frente` tiene `"vuelo_pintado": true`: entre «La entrada al recinto» y «El Templo
+  Mayor, de frente» se ve el video pintado (`vuelos/frente-ida|vuelta-pintada-960|1280.mp4`). El original va en
+  `fuentes/pintadas/vuelos/frente-960|1280.mp4` (no se sube); la vuelta es el mismo al revés. Al terminar, cruza con
+  disolvencia a la vista pintada (el último cuadro no es idéntico).
+
+## Modo clase (para proyectar)
+
+Botón «Modo clase» en la portada, o `?clase` al final de la dirección. Una parada por pantalla (31: 11 del viaje, 8
+etapas, 9 del corte y 3 de «Antes y ahora»), imagen lo más grande que quepa y texto a un lado con letra grande
+(crece con la pantalla: unos 21 px a 1280 y 30 px a 1920) y alto contraste.
+
+| Tecla | Hace |
+|---|---|
+| → ↓ Av Pág, barra espaciadora, Intro | siguiente |
+| ← ↑ Re Pág, Retroceso | anterior |
+| Inicio, Fin | primera y última pantalla |
+| F | pantalla completa |
+| B o . | oscurece la pantalla (otra tecla la devuelve) |
+| Esc | sale del modo clase (si está en pantalla completa, primero sale de ella) |
+
+Un control de presentaciones manda Av Pág y Re Pág (algunos, flechas; el botón de «pantalla negra» manda B o un
+punto). El botón de la portada pide además pantalla completa; con `?clase` hay que tocar «Pantalla completa», porque
+el navegador solo la permite después de un toque. Los rótulos están en `contenido.json` → `clase`.
+
 ## Cambiar maqueta por pintada, vista por vista
 
 Las pintadas deben medir **1920 × 1080** y tener **la misma cámara** que el render de la maqueta
@@ -52,6 +93,7 @@ Las pintadas deben medir **1920 × 1080** y tener **la misma cámara** que el re
    | Nombre | Vista de la maqueta | Dónde se ve |
    |---|---|---|
    | `aerea.png` | `7-aerea-diagonal` | viaje, parada 1 |
+| `entrada.png` | `3-entrada-recinto` | viaje, «La entrada al recinto» (es el primer cuadro del vuelo pintado) |
    | `lugar-<id>.png` | `lugares/<id>` | viaje (recinto, templo, palacio, iztapalapa, calzada, acueducto, chinampas, lago) |
    | `templo.png` | `4-frente-templo-mayor` | viaje, «Al pie del Templo Mayor», y el corte cerrado |
    | `etapa-<1…8>.png` | `etapas/<n>-<etapa>` | línea de tiempo |
@@ -69,11 +111,11 @@ vistas estén pintadas, la etiqueta de arriba pasa a «Recreación con IA basada
 
 Dos cosas a saber:
 
-- **Los vuelos son de la maqueta.** Si una de las dos paradas de un vuelo está pintada, la página no pone ese video:
-  la vista entra con disolvencia. Para tener vuelo pintado hace falta el video pintado, con el mismo nombre y tamaño,
-  y quitar esa condición en `pagina.js` (`viajar`).
-- `index.html` adelanta `img/aerea-960.webp` (la primera imagen en cel). Si `aerea` pasa a pintada, cambia ahí el
-  nombre a `aerea-pintada-960.webp`.
+- **Los vuelos de video son de la maqueta** y solo se usan entre dos paradas de maqueta. Entre dos pintadas hay
+  acercamiento guiado, o video pintado si la parada trae `vuelo_pintado` (ver «Estado», arriba). Entre una pintada y
+  una de maqueta, disolvencia.
+- `index.html` adelanta la primera imagen en cel: hoy `img/aerea-pintada-960.webp`. Si `aerea` vuelve a maqueta,
+  cambia ahí el nombre a `aerea-960.webp`.
 
 ## La foto de hoy
 

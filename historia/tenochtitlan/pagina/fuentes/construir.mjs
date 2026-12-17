@@ -11,7 +11,7 @@
 // (--solo=vuelos) y no se suben. Si esa carpeta no está, los videos que ya hay en vuelos/ se quedan como están.
 // El mapa de etapas y viaje.json siempre salen de la maqueta (referencias/), porque dependen de la cámara.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -22,10 +22,10 @@ const ff = (args, entrada) => execFileSync("ffmpeg", ["-v", "error", "-y", ...ar
 
 // nombre en la página → vista de la maqueta
 const DATOS = JSON.parse(readFileSync(join(TEN, "datos.json"), "utf8"));
-const VISTAS = { aerea: "7-aerea-diagonal", templo: "4-frente-templo-mayor", corte: "4-frente-templo-mayor-corte",
+const VISTAS = { aerea: "7-aerea-diagonal", entrada: "3-entrada-recinto", templo: "4-frente-templo-mayor", corte: "4-frente-templo-mayor-corte",
   "zocalo-1519": "8-zocalo-foto",                                                   // el encuadre de la foto de hoy (parada «Antes y ahora»)
   ...Object.fromEntries(DATOS.lugares.map((l) => ["lugar-" + l.id, DATOS.vuelos.carpeta + "/" + l.id])) };   // vista de llegada de cada vuelo
-const CALIDAD = 82, CALIDAD_FOTO = 66;   // las maquetas son colores planos; la foto pesa más
+const CALIDAD = 82, CALIDAD_FOTO = 66, CALIDAD_PINTADA = 74;   // las maquetas son colores planos; la foto pesa más
 const C = JSON.parse(readFileSync(join(PAG, "contenido.json"), "utf8"));
 DATOS.etapas.orden.forEach((n, i) => { VISTAS["etapa-" + (i + 1)] = `${DATOS.etapas.carpeta}/${i + 1}-${n}`; });   // cuadros clave del Templo Mayor creciendo: etapa-1 (I) … etapa-8 (VII)
 
@@ -45,8 +45,11 @@ console.log("color");
 for (const [nombre, vista] of Object.entries(VISTAS)) {
   webp(join(REF, vista, "color.png"), nombre);
   const pintada = join(AQUI, "pintadas", nombre + ".png");
-  if (existsSync(pintada)) webp(pintada, nombre + "-pintada");
-  else if (C.vistas[nombre] === "pintada") throw new Error(`contenido.json dice que «${nombre}» va pintada, pero falta fuentes/pintadas/${nombre}.png`);
+  // la pintada original no se sube (pesa): si no está aquí, se queda la imagen que ya haya en img/
+  const yaHecha = [960, 1920].every((a) => existsSync(join(IMG, `${nombre}-pintada-${a}.webp`)));
+  if (existsSync(pintada)) webp(pintada, nombre + "-pintada", "", CALIDAD_PINTADA);
+  else if (C.vistas[nombre] === "pintada" && !yaHecha) throw new Error(`contenido.json dice que «${nombre}» va pintada, pero falta fuentes/pintadas/${nombre}.png y no hay img/${nombre}-pintada-…webp`);
+  else if (yaHecha) console.log(`  ${nombre}-pintada: sin original en fuentes/pintadas/; se deja la que hay`);
 }
 // foto de hoy (CC BY-SA 2.0, ver contenido.json → credito): se recorta a 16:9 (se quita arriba y abajo por igual)
 webp(join(AQUI, "originales", "zocalo.jpg"), "zocalo", "crop=iw:iw*9/16,", CALIDAD_FOTO);
@@ -75,6 +78,21 @@ webp(join(AQUI, "originales", "zocalo.jpg"), "zocalo", "crop=iw:iw*9/16,", CALID
   if (hechos) console.log(`  ${hechos} videos, ${(total / 1048576).toFixed(1)} MB en total`);
   const faltan = conVuelo.flatMap((l) => [960, 1280].flatMap((a) => ["ida", "vuelta"].map((s) => `${l.id}-${s}-${a}.mp4`))).filter((f) => !existsSync(join(VUELOS, f)));
   if (faltan.length) console.log("  AVISO: faltan videos (la página mostrará la vista fija): " + faltan.join(", "));
+}
+
+// ---------- 1c. Vuelos pintados: fuentes/pintadas/vuelos/<id>-<960|1280>.mp4 va de la parada anterior a la parada <id> ----------
+// La ida se copia tal cual; la vuelta es el mismo video al revés. Salen vuelos/<id>-ida|vuelta-pintada-<ancho>.mp4.
+// Los originales no se suben: si no están, se quedan los videos que ya haya.
+{
+  const ORIGEN = join(AQUI, "pintadas", "vuelos"), VUELOS = join(PAG, "vuelos");
+  const viaje = C.escenas.find((e) => e.id === "viaje");
+  for (const p of viaje.pasos.filter((q) => q.vuelo_pintado)) for (const ancho of [960, 1280]) {
+    const origen = join(ORIGEN, `${p.id}-${ancho}.mp4`), ida = join(VUELOS, `${p.id}-ida-pintada-${ancho}.mp4`), vuelta = join(VUELOS, `${p.id}-vuelta-pintada-${ancho}.mp4`);
+    if (!existsSync(origen)) { if (!existsSync(ida) || !existsSync(vuelta)) throw new Error(`la parada «${p.id}» pide vuelo pintado y falta ${origen}`); console.log(`  vuelo pintado ${p.id}-${ancho}: sin original; se deja el que hay`); continue; }
+    copyFileSync(origen, ida);
+    ff(["-i", origen, "-vf", "reverse,format=yuv420p", "-c:v", "libx264", "-profile:v", "main", "-preset", "veryslow", "-crf", ancho === 960 ? "25" : "24", "-g", "30", "-movflags", "+faststart", "-an", vuelta]);
+    console.log(`  vuelo pintado ${p.id}: ida-${ancho} ${(statSync(ida).size / 1024).toFixed(0)} KB · vuelta-${ancho} ${(statSync(vuelta).size / 1024).toFixed(0)} KB`);
+  }
 }
 
 // ---------- 2. Profundidad de la maqueta (PNG de 16 bits), para separar las etapas en el corte ----------
@@ -124,6 +142,37 @@ function leerProfundidad(vista) {
   if (porEtapa.slice(1).some((n) => n < 500)) throw new Error("alguna etapa casi no tiene píxeles en el corte");
 }
 
+// ---------- 3b. Relieve de cada parada del viaje: img/<vista>-relieve.png (384 × 216, gris: blanco = cerca, negro = lejos o cielo) ----------
+// Sale de la profundidad de la maqueta (misma cámara que la pintada). La página lo usa para el acercamiento guiado entre
+// paradas pintadas y el paralaje leve en reposo: lo cercano se mueve más que lo lejano.
+{
+  const A = 384, B = 216, paso = W / A;
+  console.log("relieve");
+  for (const nombre of new Set(DATOS.viaje.pasos.map((p) => p.imagen))) {
+    const p = leerProfundidad(VISTAS[nombre]), d = new Float32Array(A * B), orden = [];
+    for (let y = 0; y < B; y++) for (let x = 0; x < A; x++) {
+      let cerca = 0;                                         // lo más cercano del bloque de 5 × 5 (así un poste delgado no se pierde)
+      for (let j = 0; j < paso; j++) for (let i = 0; i < paso; i++) { const m = p.metros((y * paso + j) * W + x * paso + i); if (m && (!cerca || m < cerca)) cerca = m; }
+      d[y * A + x] = cerca; if (cerca) orden.push(cerca);
+    }
+    orden.sort((a, b) => a - b);
+    const cercano = orden[Math.floor(orden.length * 0.02)] || 1;
+    let v = Float32Array.from(d, (m) => (m ? Math.min(1, cercano / m) : 0));
+    for (let vuelta = 0; vuelta < 2; vuelta++) {             // se suaviza: sin escalones, la imagen no se rasga al moverse
+      const s = new Float32Array(A * B);
+      for (let y = 0; y < B; y++) for (let x = 0; x < A; x++) {
+        let suma = 0, n = 0;
+        for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const xx = x + i, yy = y + j; if (xx >= 0 && xx < A && yy >= 0 && yy < B) { suma += v[yy * A + xx]; n++; } }
+        s[y * A + x] = suma / n;
+      }
+      v = s;
+    }
+    const salida = join(IMG, `${nombre}-relieve.png`);
+    ff(["-f", "rawvideo", "-pix_fmt", "gray", "-s", `${A}x${B}`, "-i", "-", "-compression_level", "100", salida], Buffer.from(Uint8Array.from(v, (q) => Math.round(q * 255))));
+    console.log(`  ${nombre}-relieve.png  ${(statSync(salida).size / 1024).toFixed(1)} KB`);
+  }
+}
+
 // ---------- 4. viaje.json: dónde va cada etiqueta en la imagen de su parada ----------
 // El lugar (x, y de 0 a 1) lo proyecta maqueta.py con la cámara de cada parada (referencias/viaje/etiquetas.json);
 // aquí solo se pasa a la página lo que contenido.json usa, y se revisa que cada etiqueta caiga dentro de la imagen.
@@ -131,10 +180,20 @@ function leerProfundidad(vista) {
   const E = JSON.parse(readFileSync(join(REF, DATOS.viaje.carpeta, "etiquetas.json"), "utf8"));
   const viaje = C.escenas.find((e) => e.id === "viaje"), ids = viaje.pasos.map((p) => p.id), enDatos = DATOS.viaje.pasos.map((p) => p.id);
   if (ids.join() !== enDatos.join()) throw new Error("las paradas del viaje no coinciden. contenido.json: " + ids.join(", ") + " · datos.json: " + enDatos.join(", "));
+  // hacia dónde queda la parada vecina en la imagen de esta (su «mira» proyectada con esta cámara): ahí apunta el
+  // acercamiento guiado. Si queda fuera del cuadro o detrás de la cámara, se toma el borde por ese lado.
+  const resta = (a, b) => a.map((x, k) => x - b[k]), cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], uni = (a) => { const n = Math.hypot(...a); return a.map((x) => x / n); };
+  const hacia = (de, a) => {
+    if (!a) return null;
+    const c = de.camara, f = uni(resta(c.mira, c.pos)), der = uni(cruz(f, [0, 0, 1])), arr = cruz(der, f), v = resta(a.camara.mira, c.pos);
+    const z = Math.max(punto(v, f), 0.05 * Math.hypot(...v)), k = c.lente_mm / c.sensor_mm;
+    const x = 0.5 + punto(v, der) / z * k, y = 0.5 - punto(v, arr) / z * k * 16 / 9, lim = (q) => Math.min(0.85, Math.max(0.15, q));
+    return { x: +lim(x).toFixed(3), y: +lim(y).toFixed(3) };
+  };
   const pasos = viaje.pasos.map((p) => {
     const d = DATOS.viaje.pasos.find((q) => q.id === p.id), pr = E.pasos.find((q) => q.id === p.id).etiquetas;
     if (d.imagen !== p.imagen) throw new Error(`la parada «${p.id}» usa la imagen «${p.imagen}» y su cámara es la de «${d.imagen}»`);
-    return { id: p.id, etiquetas: p.etiquetas.map((t) => {
+    return { id: p.id, sig: hacia(d, DATOS.viaje.pasos[enDatos.indexOf(p.id) + 1]), ant: hacia(d, DATOS.viaje.pasos[enDatos.indexOf(p.id) - 1]), etiquetas: p.etiquetas.map((t) => {
       const q = pr.find((x) => x.id === t.punto);
       if (!q) throw new Error(`la etiqueta «${t.texto}» de «${p.id}» señala el punto «${t.punto}», que no está en datos.json → viaje`);
       if (!q.dentro) throw new Error(`la etiqueta «${t.texto}» de «${p.id}» cae fuera de la imagen (x ${q.x}, y ${q.y})`);
@@ -142,7 +201,7 @@ function leerProfundidad(vista) {
       return { id: t.punto, x: q.x, y: q.y };
     }) };
   });
-  writeFileSync(join(PAG, "viaje.json"), JSON.stringify({ nota: "Generado por fuentes/construir.mjs desde referencias/viaje/etiquetas.json (maqueta.py): no se edita a mano. x, y: lugar de cada etiqueta en la imagen de su parada, de 0 a 1 desde arriba a la izquierda.", pasos }) + "\n");
+  writeFileSync(join(PAG, "viaje.json"), JSON.stringify({ nota: "Generado por fuentes/construir.mjs desde referencias/viaje/etiquetas.json (maqueta.py): no se edita a mano. x, y: lugar de cada etiqueta en la imagen de su parada, de 0 a 1 desde arriba a la izquierda. sig, ant: hacia dónde queda en esa imagen la parada siguiente y la anterior (para el acercamiento guiado).", pasos }) + "\n");
   console.log(`viaje.json  ${pasos.length} paradas, ${pasos.reduce((a, p) => a + p.etiquetas.length, 0)} etiquetas`);
 }
 
@@ -158,7 +217,7 @@ function leerProfundidad(vista) {
   const CORTO = { LL2019: "López Luján 2019", GL1978: "Gurría Lacroix 1978", LL2017: "López Luján 2017", BR2025: "Barrera Rodríguez 2025",
     CF1997: "Carballal y Flores 1997", AM184: "Barrera Rodríguez 2024", SL1992: "Lombardo 1992", BR2018: "Barrera Rodríguez 2018",
     LL1993: "López Luján 1993", MZ1989: "Mazari y otros 1989", LLA2011: "López Luján y López Austin 2011", INAH_PN: "INAH, Palacio Nacional",
-    HP2016: "Hernández Pons 2016", HC1520: "Cortés 1520" };
+    HP2016: "Hernández Pons 2016", HC1520: "Cortés 1520", INAH_EHE: "INAH, templo de Ehécatl" };
   const sinCorto = claves.filter((c) => !CORTO[c]);
   if (sinCorto.length) throw new Error("falta el nombre corto (CORTO) de: " + sinCorto.join(", "));
   const salida = Object.fromEntries(claves.map((c) => { const f = D.fuentes[c]; return [c, { corto: CORTO[c], autor: f.autor, obra: f.obra, anio: f.anio, paginas: f.paginas, url: f.url }]; }));

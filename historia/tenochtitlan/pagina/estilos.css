@@ -200,3 +200,79 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 3px s
   .paso-v:last-child { min-height: calc(100vh - var(--barra, 49px)); }
 }
 @media (max-width: 700px) { .cabeza { padding-left: var(--margen); padding-right: var(--margen); } }
+
+/* ---- relieve: capa WebGL entre la vista fija y el video (paralaje en reposo y acercamiento guiado) ---- */
+.lienzo canvas.relieve { opacity: 0; pointer-events: none; }
+.lienzo canvas.relieve.ver { opacity: 1; }
+
+/* ---- modo clase: para proyectar. Una parada por pantalla, letra grande y alto contraste ---- */
+.clase-entrada { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 16px; }
+.clase-entrada p { flex: 1 1 220px; color: var(--texto-2); font-size: 14px; }
+.boton-clase { flex: none; min-height: var(--toque); padding: 0 18px; border: 1px solid var(--ocre); border-radius: 999px; background: none; color: var(--texto); font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.clase-barra, .clase-negro { display: none; }
+html.clase { --u: clamp(16px, 1.1vw + .8vh, 32px); --pie: calc(var(--u) * 2.3 + 18px); --lado: clamp(300px, 31vw, 640px); scroll-behavior: auto; }
+html.clase body { overflow: hidden; }
+html.clase .portada, html.clase .cierre, html.clase .pie, html.clase .saltar, html.clase .parada { display: none; }
+html.clase .etiqueta { position: fixed; left: 0; right: 0; font-size: clamp(12px, calc(var(--u) * .6), 19px); color: var(--texto); }
+html.clase .parada.en-clase { display: block; position: fixed; left: 0; right: 0; top: var(--barra, 49px); bottom: var(--pie); width: auto; max-width: none; margin: 0;
+  padding: calc(var(--u) * .5) max(calc(var(--u) * .9), env(safe-area-inset-right)) calc(var(--u) * .5) max(calc(var(--u) * .9), env(safe-area-inset-left)); overflow: hidden auto; }
+html.clase .cabeza { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(var(--u) * .7); padding: 0 0 calc(var(--u) * .45); }
+html.clase .cabeza .paso { font-size: calc(var(--u) * .62); color: var(--texto); }
+html.clase .cabeza .paso .num { display: none; }
+html.clase .cabeza h2 { margin: 0; font-size: calc(var(--u) * 1.25); }
+html.clase .cabeza .instruccion, html.clase .avance, html.clase .cuenta-v, html.clase .enlace { display: none; }
+html.clase .cuerpo, html.clase .viaje-cuerpo { padding: 0; }
+html.clase .viaje-fijo { position: static; height: auto; padding: 0; }
+html.clase .escenario { border-radius: 8px; }
+html.clase .viaje .escenario { max-height: none; }
+html.clase .paso-v { display: none; min-height: 0; padding: 0; cursor: auto; }
+html.clase .paso-v.activa { display: block; }
+html.clase .tarjeta { min-height: 0; margin-top: calc(var(--u) * .6); padding: calc(var(--u) * .85); border: 2px solid var(--ocre); background: #14171B; font-size: var(--u); line-height: 1.42; opacity: 1; }
+html.clase .tarjeta h3 { font-size: calc(var(--u) * 1.12); }
+html.clase .tarjeta .dato { margin-top: .6em; color: #fff; }
+html.clase .paso-v .paso, html.clase .tarjeta .rasgo { font-size: calc(var(--u) * .68); }
+html.clase .fuente { margin-top: .9em; padding-top: .6em; font-size: calc(var(--u) * .62); color: var(--texto); }
+html.clase .fuente a { display: inline-block; margin-right: .9em; padding: .2em 0; }
+html.clase .pie-imagen { font-size: calc(var(--u) * .58); color: var(--texto); }
+html.clase .hechos { margin-top: calc(var(--u) * .6); }
+html.clase .hechos { gap: calc(var(--u) * .4); }
+html.clase .hechos li { padding: calc(var(--u) * .5) calc(var(--u) * .7); border: 2px solid var(--linea); background: #14171B; font-size: var(--u); line-height: 1.32; color: #fff; }
+html.clase .hechos .fuente { margin-top: .4em; padding-top: .3em; }
+html.clase .hito b { font-size: calc(var(--u) * .8); } html.clase .hito span { font-size: calc(var(--u) * .62); color: var(--texto); }
+html.clase .hito { padding-top: 26px; gap: 4px; }
+html.clase .rotulo { font-size: calc(var(--u) * .8); padding: .15em .6em; }
+html.clase .marca { font-size: calc(var(--u) * .5); }
+/* las etiquetas crecen solo en pantallas anchas: en un cel, más grandes chocan entre sí */
+@media (min-width: 600px) {
+  html.clase .cartel .caja { padding: .18em .6em; border: 2px solid #fff; background: #0B0D10; font-size: calc(var(--u) * .86); }
+  html.clase .cartel .flecha { left: -2px; width: 4px; }
+}
+html.clase .clase-barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; display: flex; align-items: center; gap: calc(var(--u) * .4); height: var(--pie);
+  padding: 0 max(calc(var(--u) * .9), env(safe-area-inset-right)) env(safe-area-inset-bottom) max(calc(var(--u) * .9), env(safe-area-inset-left)); border-top: 1px solid var(--linea); background: var(--panel); font-size: calc(var(--u) * .7); }
+.clase-barra button { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .45em; min-width: var(--toque); min-height: max(var(--toque), calc(var(--u) * 1.7)); padding: 0 1em; border: 1px solid rgba(255, 255, 255, .45); border-radius: 999px; background: var(--fondo); color: #fff; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.clase-barra button b { font-size: 1.3em; line-height: 1; }
+.clase-barra button:disabled { opacity: .35; cursor: default; }
+.clase-barra .sig { border-color: var(--ocre); background: var(--ocre); color: var(--ocre-tinta); }
+.clase-barra .sig span { order: -1; }
+.cuenta-clase { flex: 1; min-width: 0; overflow: hidden; color: #fff; font-weight: 600; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+html.clase .clase-negro { position: fixed; inset: 0; z-index: 60; display: block; background: #000; }
+@media (max-width: 899px) {
+  .clase-barra button { padding: 0; } .clase-barra button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html.clase .parada.en-clase { padding-left: 0; padding-right: 0; }
+  html.clase .cabeza, html.clase .viaje-pasos { padding-left: var(--margen); padding-right: var(--margen); }
+  html.clase .escenario { border-radius: 0; }
+}
+/* pantalla ancha (proyector, PC): imagen a la izquierda, lo más grande que quepa, y el texto a la derecha */
+@media (min-width: 900px) {
+  html.clase { --alto: calc(100vh - var(--barra, 49px) - var(--pie) - var(--u) * 3.4); }
+  html.clase .viaje-cuerpo, html.clase .cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) var(--lado); column-gap: calc(var(--u) * .9); align-items: start; }
+  html.clase .viaje-fijo { grid-column: 1; grid-row: 1; display: block; }
+  html.clase .viaje-pasos { grid-column: 2; grid-row: 1; padding: 0; }
+  html.clase .paso-v:first-child { padding-top: 0; } html.clase .paso-v:last-child { min-height: 0; }
+  html.clase .escenario { width: min(100%, calc(var(--alto) * 16 / 9)); margin: 0 auto; }
+  html.clase .parada:not(.viaje) .escenario { width: min(100%, calc((var(--alto) - var(--u) * 6.2) * 16 / 9)); }
+  html.clase .tarjeta, html.clase .hechos { margin-top: 0; }
+  html.clase .lado { grid-column: 2; grid-row: 1 / span 4; }
+  /* «Antes y ahora» tiene tres piezas a la izquierda: con cuatro filas, la cuarta (vacía) alargaba el bloque */
+  html.clase #hoy .lado { grid-row: 1 / span 3; }
+}

@@ -18080,6 +18080,61 @@
     }
    },
    {
+    "id": "entrada",
+    "imagen": "entrada",
+    "camara": {
+     "id": "3-entrada-recinto",
+     "nombre": "Entrada al recinto sagrado por el poniente",
+     "pos": [
+      -287.4,
+      -4.8,
+      2.9
+     ],
+     "mira": [
+      37.6,
+      -4.8,
+      2.9
+     ],
+     "lente_mm": 28,
+     "nota": "1.6 m, mirando al oriente",
+     "sensor_mm": 36,
+     "resolucion": [
+      1920,
+      1080
+     ],
+     "no_inventar": [
+      "Relieves, mascarones o serpientes en el muro del recinto: su forma no tiene fuente (gris).",
+      "Un portón con arco o dintel decorado.",
+      "Otro techo para el templo redondo (Ehécatl): es cónico, como en la maqueta.",
+      "Fuego, humo o braseros que no están."
+     ]
+    },
+    "etiquetas": [
+     {
+      "id": "templo_ehecatl",
+      "punto": [
+       -202.7,
+       4.4,
+       10.3
+      ]
+     },
+     {
+      "id": "templo_mayor",
+      "punto": [
+       13.9,
+       -1.4,
+       60
+      ]
+     }
+    ],
+    "vuelo": {
+     "desde": "templo",
+     "cuadros": 90,
+     "arco_m": 16.6,
+     "distancia_m": 177
+    }
+   },
+   {
     "id": "frente",
     "imagen": "templo",
     "camara": {
@@ -18137,10 +18192,10 @@
      }
     ],
     "vuelo": {
-     "desde": "templo",
+     "desde": "entrada",
      "cuadros": 90,
      "arco_m": 9.3,
-     "distancia_m": 128
+     "distancia_m": 129
     }
    },
    {
