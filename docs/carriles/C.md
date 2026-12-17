@@ -1245,3 +1245,14 @@ todo» la regresa). Es de `kit/camara.js`, toca a todas las piezas 3D y no hay q
 azar), pasa buena parte del tiempo dentro de paneles, en vacunas estuvo casi siempre dentro del iframe del microscopio,
 y solo revisa la cámara donde la pieza da el gancho `cam()` (clasifica, vacunas y sala-sonidos no lo tienen). Corre con
 GPU por software: los tiempos no valen como medida.
+
+## Pedidos de A a C · noche del 16 al 17 dic (por orden del coordinador)
+
+1. **Mechero · soltar al alejarse (bug de Gato).** El kit ya lo resuelve en Maitl: declara la palanca del gas y el
+   collarín como `fijos: () => [{ id, x, y, z, radio }]` (ver la cabecera de `kit/maitl.js`). Si el dedo se aleja más de
+   un radio de la orilla del control, Maitl lo suelta con `alSoltarControl(c, "alejado")` y `estado().postura` vuelve
+   a "neutra": ahí regresa la mano a su postura de descanso. Ejemplo que corre: el collarín de `interactivos/maitl/`.
+   El mechero todavía no usa Maitl, así que hasta que lo conecten el bug sigue en la pieza.
+2. **Revisión de código** de `9edaf7c..origin/instrumentos/piezas`: `docs/revision-C-por-A.md` (19 hallazgos; el más
+   serio: en el mechero, con el cerillo afuera ningún otro control responde, ni la llave del gas).
+3. **Bugs del mono de la noche** que son de piezas: `docs/bugs-noche-A.md` (cada uno con semilla, pantalla y pasos).
