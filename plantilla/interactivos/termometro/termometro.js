@@ -669,6 +669,8 @@ function prepararKit() {
     preguntas: L.preguntas, sesion, abrirResumen, vibrar, reto: retoObj,
     perfecto: "¡Perfecto! Ahora demuéstralo con el termómetro.", repaso: "Repasa con «Conocer las partes» o sigue con el reto práctico.",
   });
+  // al terminar el reto «columna» el termómetro vuelve a estar entero (se quedaba cortado: +4 °C en todo lo que seguía)
+  new MutationObserver(() => { if ($("reto-reloj").hidden && E.columna_cortada) { E.columna_cortada = false; cambio(); } }).observe($("reto-reloj"), { attributes: true, attributeFilter: ["hidden"] });
 }
 function elegir(o) {
   E.respuesta = o;
@@ -870,7 +872,7 @@ function conectarToques() {
     if (!gesto || ev.pointerId !== gesto.id) return;
     const g = gesto; gesto = null; controles.enabled = true;
     const tenia = E.dedo_en_bulbo; E.dedo_en_bulbo = false; cambio();
-    if (g.mech) MQ.soltar();
+    if (g.mech) { MQ.soltar(); MQ.asentarLlave(); }   // la llave casi cerrada cae a 0 (si no, «apagar» no se cumplía)
     if (g.movio || Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) return;
     if (g.conocer) { const p = parteEn(ev); if (p && E.conocer) ficha(p); return; }
     if (tenia && performance.now() - g.t0 > 450) return;   // dedo sostenido en el bulbo: no era un toque

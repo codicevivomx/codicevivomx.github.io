@@ -158,8 +158,8 @@ async function encender() {
 }
 // 13 dic (kit/gestos.js): la llave y el collarín se giran. La palanca: el dedo da vuelta alrededor de su eje en el plano de
 // la mesa (como captura-separacion.mjs); girar hacia la izquierda (grados negativos en la mesa) cierra
-async function girarLlave(grados) {
-  const p = await P("llave_punta"), n = 14;
+async function girarLlave(grados, n = 14) {
+  const p = await P("llave_punta");
   await puntero("abajo", p.x, p.y); await w(30);
   let q = p;
   // el dedo se detiene en la orilla del vidrio (a 360 px la palanca cerrada queda junto al borde derecho)
@@ -429,7 +429,7 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
   // sonar. Lo de la flama y el gas (bucles) acompaña a cualquier paso con el mechero prendido.
   if (AN === 412) {
     const FLAMA = ["roce:mechero/flama", "roce:mechero/rugido", "roce:mechero/gas", "mechero/gas", "mechero/encendido"], CERILLO = ["mechero/caja-cerillos", "trinquete", "mechero/cerillo"];
-    const SUYOS = { listo: ["interruptor"], manguera: ["mechero/manguera", "vidrio"], sacar: ["mechero/caja-cerillos", "trinquete"], cerillo: CERILLO, boca: CERILLO,
+    const SUYOS = { listo: ["interruptor"], manguera: ["mechero/manguera", "roce:mechero/manguera", "vidrio"], sacar: ["mechero/caja-cerillos", "trinquete"], cerillo: CERILLO, boca: CERILLO,
       gas: [...CERILLO, ...FLAMA, "roce:mechero/llave-gas", "mechero/llave-tope", "tope"], azul: [...FLAMA, "roce:mechero/collarin"],
       caliente: [...FLAMA, "mechero/sonda", "interruptor"], apagar: [...FLAMA, "mechero/sonda", "interruptor", "roce:mechero/llave-gas", "mechero/llave-tope", "tope"],
       enfriar: [], cerrar: ["roce:mechero/collarin"] };
@@ -702,6 +702,12 @@ if (va("flama2")) {
   anota("flama nueva: muy abierto, sopla (se despega)", (await E("tipo_de_flama")) === "sopla", { tipo: await E("tipo_de_flama") });
 }
 if (va("flama")) {
+  // caza de bugs (16 dic): la llave girada despacio (pasos de ~1.3° de dedo) sale de su tope; antes cada paso de menos de 3° se regresaba
+  { await cel(); await reinicia(LISTO); await girarLlave(60, 45);
+    anota("llave del gas: girada despacio sale del tope (no se traba)", (await E("llave")) > 30, { llave: await E("llave") }); }
+  // con el cerillo afuera (sin prender) los demás controles siguen respondiendo: se puede cerrar el gas
+  { await reinicia(LISTO); await llaveA(85, 90); await sacar(); await vista("completa"); const f0 = (await M("cer()")).fase; await llaveA(0, 0);
+    anota("cerillo afuera: la llave del gas sigue respondiendo (se puede cerrar)", f0 === "afuera" && (await E("llave")) === 0, { fase: f0, llave: await E("llave") }); await reinicia(LISTO); }
   // Gato (16 dic): el collarín va de cerrado a abierto en un gesto (un cuarto de vuelta del dedo) y regresa sin soltar
   { await cel(); await reinicia(LISTO); await vista("collarin");
     const p = await P("collarin"), o = await P("collarin_eje"), en = (a) => ({ x: o.x + 36 * Math.cos(a * Math.PI / 180), y: o.y + 36 * Math.sin(a * Math.PI / 180) });

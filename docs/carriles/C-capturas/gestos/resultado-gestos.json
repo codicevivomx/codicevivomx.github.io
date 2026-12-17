@@ -1,43 +1,9 @@
 {
-  "fecha": "2026-12-16T21:24:53.564Z",
+  "fecha": "2026-12-17T02:54:29.999Z",
   "pantalla": "360 × 800 @3",
-  "ok": 10,
+  "ok": 11,
   "fallas": 0,
   "res": [
-    {
-      "prueba": "cuchara · el dedo quieto sobre el frasco ya no echa nada (adiós al dedo sostenido)",
-      "ok": true,
-      "g": 0,
-      "aviso": "Arrastra la cuchara desde el frasco de la sal hasta el papel del platillo."
-    },
-    {
-      "prueba": "cuchara · arrastrar del frasco al papel: la cuchara llega cargada y se asienta (vibra)",
-      "ok": true,
-      "cuchara": "sobre_papel",
-      "g": 4
-    },
-    {
-      "prueba": "cuchara · inclinada cae sal según el ángulo (poco < mucho) y al enderezar deja de caer",
-      "ok": true,
-      "poco": 0.28,
-      "mucho": 2.02,
-      "derecha": 0
-    },
-    {
-      "prueba": "cuchara · al soltarla regresa al frasco",
-      "ok": true
-    },
-    {
-      "prueba": "cuchara · inclinarla de golpe la vacía toda de una vez (4 g: 3.4 al papel, el 15 % se tira)",
-      "ok": true,
-      "antes": 4,
-      "despues": 7.4
-    },
-    {
-      "prueba": "cuchara · con cuidado se llega a 10 g (entre 9.9 y 10.1) y el fiel queda en la raya",
-      "ok": true,
-      "g": 9.96
-    },
     {
       "prueba": "cerillo · un toque ya no lo prende: pide sacarlo de la caja",
       "ok": true,
@@ -64,6 +30,52 @@
         "vLija": 0.48,
         "fase": null
       }
+    },
+    {
+      "prueba": "llave · un toque ya no la abre: pide girarla",
+      "ok": true,
+      "aviso": "Gira la palanca con el dedo, dando la vuelta alrededor de su eje."
+    },
+    {
+      "prueba": "llave · gira con el dedo en círculo (≈ 45° de dedo = 45° de llave)",
+      "ok": true,
+      "medio": 46.25336264829582
+    },
+    {
+      "prueba": "llave · tope al abrir: no pasa de 90° aunque el dedo siga, y se siente (vibra)",
+      "ok": true,
+      "tope": 90,
+      "g": {
+        "gas": {
+          "tope": "max",
+          "girado": 108
+        },
+        "aire": {
+          "tope": null,
+          "girado": 0
+        }
+      }
+    },
+    {
+      "prueba": "llave · de regreso responde enseguida y tiene tope al cerrar (0°)",
+      "ok": true,
+      "llave": 0
+    },
+    {
+      "prueba": "collarín · girar el dedo alrededor del tubo lo abre (50° de dedo = 50°) y la flama pasa a azul",
+      "ok": true,
+      "collarin": 50.00000214834108,
+      "flama": "azul"
+    },
+    {
+      "prueba": "collarín · tope al abrir del todo (90°)",
+      "ok": true,
+      "collarin": 90
+    },
+    {
+      "prueba": "collarín · girando al revés cierra hasta su tope (0°)",
+      "ok": true,
+      "collarin": 0
     },
     {
       "prueba": "sin errores en la consola",

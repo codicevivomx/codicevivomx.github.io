@@ -843,8 +843,8 @@ const angLlave = (ev) => {
   return rc.ray.intersectPlane(plano, golpe) ? Math.atan2(golpe.z - piv.z, golpe.x - piv.x) * 180 / Math.PI : null;
 };
 const GIROS = {
-  // la palanca de cuarto de vuelta cae en su tope a menos de 3°: el dedo dejaba la llave en 1° (flama viva) y los giros cortos ya no la movían
-  gas: crearGiro({ angulo: angLlave, min: 0, max: 90, valor: () => MQ.Q.llave, poner: (v) => MQ.ponerLlave(v < 3 ? 0 : v > 87 ? 90 : v), muesca: 15 }),
+  // la palanca cae en su tope al SOLTAR (asentarLlave): redondear en cada movimiento la trababa al girar despacio (pasos de menos de 3°)
+  gas: crearGiro({ angulo: angLlave, min: 0, max: 90, valor: () => MQ.Q.llave, poner: (v) => MQ.ponerLlave(v), muesca: 15 }),
   aire: crearGiro({ centro: () => aPantalla(partes.mechero_collarin.getWorldPosition(new THREE.Vector3())), min: 0, max: 90, ganancia: 1, sentido: -1, zonaMuerta: 22,   // Gato (16 dic, en su cel): un cuarto de vuelta del dedo lo abre todo; junto al eje (22 px) no cuenta, para que no brinque
     valor: () => MQ.Q.collarin, poner: (v) => MQ.ponerAire(v), muesca: 15 }),
 };
@@ -855,7 +855,8 @@ function conectarToques() {
     if (gesto) return;
     tocoAlgo(); MANO.cortarDemo(); MANO_IZQ.cortarDemo(); MANO.dedo(ev.clientX, ev.clientY);
     // con el cerillo afuera, el dedo sobre la caja o la lija (sin tomar el cerillo) no raspa: solo gira la vista
-    const h = E.conocer ? null : CERILLO.toma(ev) ? { control: "cerillo" } : CER.fase === "afuera" && E.cerillo === "guardado" ? null : bajoElDedo(ev);
+    let h = E.conocer ? null : CERILLO.toma(ev) ? { control: "cerillo" } : bajoElDedo(ev);
+    if (h?.control === "cerillo" && CER.fase === "afuera" && E.cerillo === "guardado" && !CERILLO.toma(ev)) h = null;   // lo demás (gas, collarín, manguera) sigue respondiendo
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId }; return; }
     // 16 dic (técnica segura): el alambre no se toma encima de la flama; se baja desde la nuez de su pinza, a un lado
     if (h.control === "sonda" && alambreSobreFlama(ev)) {

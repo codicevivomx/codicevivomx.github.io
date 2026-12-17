@@ -991,10 +991,25 @@ const VISTA_PASO = {
   bajar: "llave", apagar: "llave", secar: "capsula", pinzas: "pinzas", apretar: "capsula", azulejo: "llevar", enfriar: "azulejo", capsula_platillo2: "azulejo",
   pesa100c: "brazos", pesa10c: "brazos", masa2: "brazos", tirar: "residuos",
 };
+// con las pinzas la cápsula sale de donde estaba (si era el platillo, deja de pesar) y, si se suelta en un lugar no
+// válido, regresa a ese mismo lugar (antes iba siempre al tripié y el platillo seguía marcándola)
+let capsulaDe = "tripie";
+function tomarConPinzas() {
+  if (E.capsula === "pinzas") return;
+  capsulaDe = E.capsula;
+  if (E.capsula === "platillo") { E.en_platillo = "nada"; E.fiel_quieto = false; }
+  E.capsula = "pinzas";
+}
+function regresarCapsula() {
+  if (E.capsula !== "pinzas") return;
+  E.capsula = capsulaDe;
+  if (capsulaDe === "platillo") { E.en_platillo = "la_capsula"; E.fiel_quieto = false; }
+}
 let encuadreDe = "";
 function encuadrarPaso() {
   const id = guiaActual?.id || "", clave = guiaActual ? `${GUIAME.G.paso}:${id}` : "";
   if (clave === encuadreDe) return;
+  if (gesto) return;      // con el dedo puesto la cámara no viaja (como en el mechero): encuadra al soltar
   encuadreDe = clave;
   if (!id || REC.activo || !VISTA_PASO[id]) return;
   irA(VISTA_PASO[id]);
@@ -1160,7 +1175,7 @@ function prepararGestos() {
       if (!llevaPell && Math.hypot(c.x - agarre0.x, c.y - agarre0.y) < 12) return;      // apretar no la mueve: hay que llevarla
       llevaPell = true;
       const p = puntoEnPlano({ clientX: c.x, clientY: c.y }, 0.08);
-      if (p) { arrastre = { control: "capsula", punto: p }; E.capsula = "pinzas"; }
+      if (p) { arrastre = { control: "capsula", punto: p }; tomarConPinzas(); }
       tocoAlgo();
     },
     alResbalar: () => romperCapsula("e_flojo"),
@@ -1211,11 +1226,11 @@ const anguloDe = (pose, u) => { const a0 = pose.a0 ?? 1.2; return u <= 0.3 ? a0 
 function dejarCapsula(ev, pellizco = false) {
   const p = arrastre?.punto; arrastre = null;
   if (E.capsula === "rota") return;
-  if (!p) { if (E.capsula === "pinzas") E.capsula = "tripie"; if (pellizco) E.pinzas = "junto"; tocoAlgo(); return; }
+  if (!p) { regresarCapsula(); if (pellizco) E.pinzas = "junto"; tocoAlgo(); return; }
   if (cercaDe(ev, V3(LUGAR.azulejo.x, 0.01, LUGAR.azulejo.z), 70)) { E.capsula = "azulejo"; E.pinzas = "mesa"; sonarObjeto("separacion/capsula"); }
   else if (cercaDe(ev, centroPlatillo(), 70) && E.en_platillo === "nada") { E.capsula = "platillo"; E.en_platillo = "la_capsula"; E.pinzas = "mesa"; E.fiel_quieto = false; sonarObjeto("separacion/capsula"); }
   else if (cercaDe(ev, V3(LUGAR.tripie.x, TELA_Y, LUGAR.tripie.z), 60) && E.tela === "tripie") { E.capsula = "tripie"; E.pinzas = "mesa"; }
-  else { E.capsula = "tripie"; if (pellizco) E.pinzas = "junto"; aviso("Suéltala sobre el azulejo blanco: ahí se enfría.", 2600); }
+  else { regresarCapsula(); if (pellizco) E.pinzas = "junto"; aviso("Suéltala sobre el azulejo blanco: ahí se enfría.", 2600); }
   E.agarre_flojo = false;
   tocoAlgo();
 }
@@ -1308,7 +1323,7 @@ function conectarToques() {
       const p = puntoEnPlano(ev, TELA_Y); if (p) arrastre = { control: "tela", punto: p }; tocoAlgo();
     } else if (gesto.contraluz) { verContraluz(gesto, ev); tocoAlgo();
     } else if (gesto.lleva) {
-      const p = puntoEnPlano(ev, 0.08); if (p) { arrastre = { control: "capsula", punto: p }; E.capsula = "pinzas"; }
+      const p = puntoEnPlano(ev, 0.08); if (p) { arrastre = { control: "capsula", punto: p }; tomarConPinzas(); }
       tocoAlgo();
     }
     if (gesto.mech) { MQ.mover(ev); tocoAlgo(); }
@@ -1381,7 +1396,7 @@ function conectarToques() {
   el.addEventListener("pointercancel", (ev) => {
     if (!gesto || (ev.pointerId !== gesto.id && !(gesto.pell && PELL.ids().includes(ev.pointerId)))) return;
     if (gesto.mech) MQ.soltar();
-    if (E.capsula === "pinzas") E.capsula = "tripie";
+    regresarCapsula();
     if (E.pinzas === "en_capsula" && gesto.pell) E.pinzas = "junto";
     contraluz = 0; soltarGestos(); gesto = null; arrastre = null; controles.enabled = true; cambio();
   });

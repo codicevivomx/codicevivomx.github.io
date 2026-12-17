@@ -345,7 +345,7 @@ function moverPesa(c, g, soltar = false) {
   if (!p.muesca) v = redondo(v, p.paso);
   else if (soltar) {                              // al soltar cae a la muesca; sin encaje (retos) solo si quedó cerca
     const cerca = redondo(v, p.paso);
-    if (E.encaje || Math.abs(v - cerca) <= p.paso * 0.3) { v = cerca; sonarObjeto("balanza/pesa-muesca"); vibrar(10); }
+    if (E.encaje || !PRUEBA?.reto.activo || Math.abs(v - cerca) <= p.paso * 0.3) { v = cerca; sonarObjeto("balanza/pesa-muesca"); vibrar(10); }
   }
   v = +v.toFixed(4);
   if (v === E[p.v]) return;
