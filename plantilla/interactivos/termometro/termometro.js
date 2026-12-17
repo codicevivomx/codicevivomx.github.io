@@ -1015,6 +1015,8 @@ function cuadro(t) {
     if (k >= 1) { viaje = null; quitarInercia(controles); }
     sucio = true;
   } else if (E.modo === "normal" && controles?.update()) sucio = true;
+  // la cámara nunca baja de la mesa (mono de A, 17 dic: con dos y tres dedos llegó a quedar abajo de la mesa)
+  if (camara.position.y < 0.01) { camara.position.y = 0.01; camara.lookAt(controles.target); sucio = true; }
   if (traslado || rodar) sucio = true;
   if (L && fisica(dt, t)) sucio = true;
   if (!sucio) return;

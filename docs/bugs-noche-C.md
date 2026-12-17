@@ -69,12 +69,24 @@ Los que dicen «falta archivo» necesitan grabación o síntesis nueva: no los c
 | Semilla | Mechero | Balanza | Separación | Termómetro | Dinamómetro |
 |---|---|---|---|---|---|
 | 1 | FALLA → arreglado | FALLA → arreglado | ok | ok | ok |
+| 2 | `[inservible]` con «Prepárate» abierto (MO4) | lectura de cerca (MO3) | `[inservible]` (MO5) | lectura de cerca (MO3) | ok |
+| 3 | ok | ok | `[inservible]` (MO5) | ok | ok |
+| 4 | ok | lectura de cerca (MO3) | ok | ok | ok |
+| 5 | MO4 | ok | cámara bajo la mesa (MO2) + MO5 | ok | ok |
+| 6 | cámara bajo la mesa (MO2) | ok | ok | lectura de cerca (MO3) | ok |
+| 7 | ok | ok | ok | ok | ok |
+| 8 | ok | ok | ok | ok | ok |
+
+Con el tope de cámara: mechero semilla 6 y separación semilla 2 pasan (antes fallaban).
 
 Hallazgos del mono:
 
 - **MO1 (M, mechero, 360 px, confirmado):** «Prepárate» y «Controles alternativos» se abrían a la vez, uno encima del otro, y tapaban todo el lienzo. Pasos: abrir «Prepárate» → abrir «Controles alternativos». Al repetir la semilla salió la misma clase de falla con «Prepárate» encima de la tarjeta de Conocer. Arreglo: un panel a la vez («Prepárate», «Controles alternativos» y Conocer; el Guíame no reabre «Prepárate» con otro abierto); dos pruebas en `extras`.
-- **MO2 (M, balanza, 360 px, confirmado):** en Conocer (ficha «Platillo»), girando con dos dedos, la cámara bajó de la mesa (y = −0.004 m) y se veía el modelo por debajo. Arreglo: la cámara nunca baja de 1 cm sobre la mesa; verificado con la misma semilla (ya no sale `[camara]`).
+- **MO2 (M, balanza, mechero y separación, 360 px, confirmado):** en Conocer (ficha «Platillo»), girando con dos dedos, la cámara bajó de la mesa (y = −0.004 m) y se veía el modelo por debajo. Arreglo: la cámara nunca baja de 1 cm sobre la mesa, en las cinco piezas (en mechero y separación salió con las semillas 5 y 6, hasta y = −0.128 m tras gestos de 2 y 3 dedos); en la balanza verificado con la misma semilla.
 - **MO3 (sin arreglo, probable falso positivo):** al final de la semilla 1 la balanza quedó en la lectura de cerca («Leer los brazos»), que ocupa toda la pantalla, y el mono no encontró lienzo libre. Es el diseño (tiene «Volver a la balanza»); lo marco para que A decida si el mono debe cerrar ese modo antes de revisar.
+- **MO3 también en el termómetro** (semilla 2): termina en la lectura de cerca a pantalla completa.
+- **MO4 (mechero, probable falso positivo del mono):** con «Prepárate» abierto (solo), el punto «libre» que elige el mono cae sobre la lista; el panel se cierra tocando su chip.
+- **MO5 (separación, en estudio):** con el lienzo libre y sin paneles, ningún arrastre gira la cámara al final de las semillas 2 y 3 (14 intentos). Descartados: el gesto de la página (`gesto: null`) y los controles de órbita (activos, 0 punteros, estado −1). Con el tope de cámara la semilla 2 ya pasa; la 5 sigue. En las dos corridas de la semilla 5 la cámara quedó en la misma pose (0.18, 0.81, −0.03), que apunta al rescate de `kit/camara.js` (`revisar` → `dentro()/pegada()` → `volver()`): si el arrastre de prueba termina pegado a una pieza alta (el soporte universal), la regresa a la misma pose y el mono ve «nada se movió». **Para A** (el kit es suyo): reproducir con `PIEZAS=separacion SEMILLA=5 MONO=1000` y contar `camaraKit().rescates` antes y después de la revisión final.
 - **Nota (navegador, no de la pieza):** el pellizco del mono agranda la página entera (zoom del navegador) varias veces por pieza, y un deslizamiento desde la orilla regresa a la página anterior.
 
 ## De la revisión de A a mi código (`docs/revision-C-por-A.md` en `origin/demo/microscopio`)
