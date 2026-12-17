@@ -9,7 +9,8 @@
     "revisar:duenos": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-duenos.mjs",
     "tipos": "tsc -p tsconfig.json && tsc -p tsconfig.estricto.json",
     "lint": "eslint .",
-    "revisar:sonido": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-caquiztli.mjs"
+    "revisar:sonido": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-caquiztli.mjs",
+    "revisar:ajustes": "node plantilla/modelos/kit-instrumentos/fuentes/probar-ajustes.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
