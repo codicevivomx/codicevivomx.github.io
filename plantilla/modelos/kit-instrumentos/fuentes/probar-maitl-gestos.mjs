@@ -107,9 +107,9 @@ try {
   const c0 = await ctl();
   await toca("touchStart", [col]); let c1 = await ctl();
   ok(c1.g === "control" && c1.e === "collarin" && c1.p === "control" && JSON.stringify(c1.ev) === '[["toma","collarin"]]', "el dedo sobre el collarín lo agarra (gesto «control», postura «control»)");
-  await toca("touchMove", [{ x: col.x + col.r * 0.9, y: col.y }]); await toca("touchMove", [{ x: col.x + col.r * 1.8, y: col.y }]); c1 = await ctl();
+  await toca("touchMove", [{ x: col.x + col.r * 0.9, y: col.y }]); await toca("touchMove", [{ x: col.x + col.r * 1.8, y: col.y }]); await A.w(80); c1 = await ctl();
   ok(c1.g === "control" && c1.aire > 0, `deslizar dentro de un radio de su orilla lo gira (aire ${c1.aire.toFixed(3)})`);
-  await toca("touchMove", [{ x: col.x + col.r * 2.3, y: col.y }]); let c2 = await ctl();
+  await toca("touchMove", [{ x: col.x + col.r * 2.3, y: col.y }]); await A.w(80); let c2 = await ctl();   // el navegador entrega el movimiento en el siguiente cuadro
   ok(c2.g === "nada" && c2.e === null && c2.p === "neutra" && JSON.stringify(c2.ev.at(-1)) === '["suelta","collarin","alejado"]', "a más de un radio de la orilla se suelta solo, con el dedo todavía abajo, y la mano vuelve a la postura neutra");
   for (let k = 1; k <= 6; k++) { await toca("touchMove", [{ x: col.x + col.r * 2.3 + 12 * k, y: col.y - 6 * k }]); await A.w(16); }
   await toca("touchMove", [col]); const c3 = await ctl();

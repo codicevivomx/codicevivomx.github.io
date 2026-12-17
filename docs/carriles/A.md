@@ -955,7 +955,9 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
 - **Las 6 fallas de separación (Guíame, paso «agua») son intermitentes, no de un commit.** Corridas completas de
   `captura-separacion.mjs`: `ae71113` 51 ok · `44a9983` 51 ok · `08b3ce1` 51 ok · árbol de trabajo 6 fallas a 412 px
   (tanda de la mañana) y 6 a 390 px (17:54). El toque para la piseta cae en `papel_pesar`; las otras 5 fallas se
-  derivan de esa. Ver el resultado de la última corrida en el aviso a Gato de este encargo.
+  derivan de esa. Última corrida en el árbol de trabajo (20:31, ya con choques y Ollin 1.1.0): 51 ok, 0 fallas.
+  Cuenta: 2 fallas en 6 corridas completas, en anchos distintos. Sin causa hallada; pedido a quien lleve separación:
+  antes de tocar la piseta en el paso «agua», esperar a que el papel de pesar termine de moverse.
 - **Maitl · parte 1 (87dc1aa), revisión de B:** (a) el movimiento se muestrea cada 4 mm, se detiene en la orilla de una
   superficie más alta y sube a velocidad de mano (sin brinco); (b) `cerrarGesto()` en `blur` de la ventana,
   `visibilitychange`, `lostpointercapture`, mouse sin botón y «abajo» repetido; el mouse captura el puntero en el
@@ -993,3 +995,15 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
   **Verificar:** calor específico del nicrom (450 J/kg·K, sin fuente abierta); histéresis del rojo (25 °C) y los
   umbrales de ebullición violenta son de calibración, ilustrativos. El alambre no se calienta en la flama amarilla
   (el fichero solo da datos de la azul).
+- **Maitl · controles fijos que se sueltan al alejarse (bug de Gato en el mechero; 17 dic):** `fijos: () => [{ id, x, y, z,
+  radio, suelta? }]` en `crearMano` / `crearAgarre`. Con la mano vacía, el dedo sobre uno lo agarra (gesto «control»);
+  `alMoverControl(c, { dx, dy })` le da a la página lo que avanzó el dedo. Si el dedo pasa a más de `suelta` radios de
+  la **orilla** del control (por omisión 1, o sea 2 radios del centro) se suelta solo con el motivo «alejado», aunque
+  el dedo siga abajo, y lo que falta del gesto no mueve nada (ni la cámara). `estado().postura` = "neutra" | "control"
+  | "carga": al soltar vuelve a «neutra». **Decisión mía, por confirmar con Gato:** «más de un radio» lo leí como un
+  radio más allá de la orilla; si era desde el centro, es `suelta: 0`. **El mechero de C no usa Maitl todavía**: el
+  arreglo queda en el kit y probado en la página de Maitl (el collarín); para que el bug de Gato desaparezca en el
+  mechero, C tiene que declarar su palanca y su collarín como `fijos` (pedido en `docs/carriles/C.md`).
+  Pruebas: `probar-maitl-nucleo.mjs` §11 (node, con mono de 20 000 pasos) y `probar-maitl-gestos.mjs` (Chrome).
+- **Mono por pantalla:** `PANTALLA=360x640 | 390x844 | 412x915 | pc` en `probar-mono.mjs` («pc» = 1280 × 800 a DPR 1
+  **con dedos**: el mono solo sabe tocar; el mouse no se prueba ahí).
