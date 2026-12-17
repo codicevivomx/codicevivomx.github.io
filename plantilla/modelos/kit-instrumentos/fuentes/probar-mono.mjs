@@ -487,6 +487,11 @@ async function probarPieza(nombre) {
               await toca("touchStart", [s]); for (let k = 1; k <= 10; k++) { await toca("touchMove", [{ x: s.x + 9 * k, y: s.y }]); await A.w(16); } await toca("touchEnd", []);
               await A.w(250);
               if ((await ev("__mono.retrato()")) !== a) { giro = true; break; }
+              // 17 dic: lo que hay en la mano puede estar en el tope de la mesa (una esquina) y el arrastre lo empuja hacia
+              // afuera: no moverse es lo correcto. De regreso sí se mueve (maitl, semilla 6 a 390 px)
+              await toca("touchStart", [{ x: s.x + 90, y: s.y }]); for (let k = 1; k <= 10; k++) { await toca("touchMove", [{ x: s.x + 90 - 9 * k, y: s.y }]); await A.w(16); } await toca("touchEnd", []);
+              await A.w(250);
+              if ((await ev("__mono.retrato()")) !== a) { giro = true; break; }
               detalle = `arrastre ${xy(s)} → ${xy({ x: s.x + 90, y: s.y })}${s.libre ? "" : " (el gancho dice que ahí hay una pieza)"}`;
             }
             if (giro) break;
@@ -495,7 +500,12 @@ async function probarPieza(nombre) {
             const c = l.find((x) => !/vista=completa/.test(x.d)) || l[0];
             await toca("touchStart", [c]); await A.w(40); await toca("touchEnd", []); await A.w(500); await hasta("__mono.quieta()", 5000);
           }
-          if (!giro) { const c = await ev("__mono.camara()").catch(() => ({})); await falla("inservible", `tras el mono, arrastrar un lugar libre del lienzo ya no mueve nada: ni la cámara ni lo que hay en la mano (${detalle || "no hubo un punto libre del lienzo que tocar"}; modo ${c.modo}; capa ${c.capa})`); }
+          if (!giro) {
+            const c = await ev("__mono.camara()").catch(() => ({}));
+            // si la pieza usa Maitl (kit/maitl.js): el gesto abierto y lo que tiene la mano, para saber si se quedó atorada
+            const m = await ev(`(() => { const g = __mono.gancho(), M = g && (g.M || g.mano); if (!M || typeof M.gesto !== "function") return ""; const e = M.estado(); const o = e.mano && (e.objetos || []).find((q) => q.id === e.mano.id); return JSON.stringify({ gesto: M.gesto(), mano: e.mano && e.mano.id, meta: e.mano ? [e.mano.tx, e.mano.meta, e.mano.tz].map((v) => +v.toFixed(3)) : null, en: o ? [o.x, o.y, o.z].map((v) => +v.toFixed(3)) : null, aviso: e.mano && e.mano.aviso, negado: e.mano && e.mano.negado, control: e.control ?? null, postura: e.postura ?? null, controles: g.controles ? { enabled: g.controles.enabled } : undefined }); })()`).catch(() => "");
+            await falla("inservible", `tras el mono, arrastrar un lugar libre del lienzo ya no mueve nada: ni la cámara ni lo que hay en la mano (${detalle || "no hubo un punto libre del lienzo que tocar"}; modo ${c.modo}; capa ${c.capa}${m ? "; maitl " + m : ""})`);
+          }
         }
         const r = await revisa();
         if (r && r.vivo === ficha) { /* ya anotó lo que hubiera */ }

@@ -23,6 +23,7 @@ Gravedad: **A** el alumno queda atorado o ve algo falso · **M** se nota y se re
 | 3 | 412 × 915 | 15 | 15 244 | 26 min | balanza (nota 1), microscopio-demo (bug 4), vacunas (bug 3) |
 | 4 | pc (1280 × 800, dedos) | 15 | 15 244 | 28 min | microscopio-demo (bug 4 y nota 1), ollin (nota 3), vacunas (bugs 2 y 3) |
 | 5 | 360 × 640 | 15 | 15 788 | 23 min | balanza y microscopio-demo (nota 1) |
+| 6 | 390 × 844 | 15 | 16 275 | 20 min | microscopio-demo (bug 4), vacunas (bug 3), termómetro (nota 1), maitl (nota 4), estereoscopio (no se repite) |
 
 Desde la semilla 2, 1000 eventos por pieza (no 3000): así cada tanda de las 15 piezas cabe en menos de 30 min de semáforo.
 
@@ -59,7 +60,8 @@ Desde la semilla 2, 1000 eventos por pieza (no 3000): así cada tanda de las 15 
   pellizco sí debe ser de la cámara. Sospecha, sin comprobar: al lienzo (o al iframe) le falta `touch-action: none`
   en vacunas, o lo pierde al cambiar de vista. Pedido a C, con la semilla para repetirlo.
 - **Repetido exacto** (semilla 3, 412 px, 1000 eventos): esta vez no hubo zoom (salió el cuadro largo del bug 4 antes).
-  Salió en dos corridas de cuatro (semillas 3 y 4); depende del momento en que llegan los dedos.
+  Salió en tres rondas de seis (semillas 3, 4 y 6); depende del momento en que llegan los dedos. Es el bug de pieza
+  que más se repite esta noche.
 
 ### 4 · [M · reproducible aquí, por medir en cel] Microscopio: cuadros de varios segundos (8.7 s a 412 px, 3.8 s en pc)
 
@@ -96,3 +98,7 @@ Desde la semilla 2, 1000 eventos por pieza (no 3000): así cada tanda de las 15 
    página. Detalle aparte (B): si el alumno ignora ese aviso, el botón se queda en «Buscando la altitud…» para siempre,
    porque el `timeout: 15000` de `getCurrentPosition` empieza a contar hasta que da permiso. Propuesta, sin hacer:
    un tope propio de 20 s que regrese el botón.
+4. **Maitl «inservible» (semilla 6, 390 px; se repite exacto):** el mono dejó el tubo en la mano y en la **esquina** de
+   la mesa (x = 0.22, z = −0.20: los dos topes), y su revisión final arrastraba hacia afuera. Que no se mueva es lo
+   correcto. El mono ahora prueba también el arrastre de regreso (`probar-mono.mjs`) y reporta el estado de la mano de
+   Maitl cuando falla esta revisión. El estereoscopio de esa ronda pasa al repetirlo exacto.
