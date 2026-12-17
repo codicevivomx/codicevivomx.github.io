@@ -105,6 +105,9 @@ html.entrando .escena { pointer-events: none; }
 .velo { position: absolute; inset: 0; background: #000; opacity: 1; pointer-events: none; }
 .vineta { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, transparent 58%, rgba(0, 0, 0, .55) 80%, #000 100%); }
+/* opcional (pedido de C, 17 dic, bug 3 del mono): un pellizco en el fondo de un panel de pantalla completa no agranda la
+   página. Se pide por pieza con <div class="ocular" data-sin-pellizco>; quita también el zoom de accesibilidad en ese panel. */
+.ocular[data-sin-pellizco] { touch-action: pan-y; }
 .ocular-info { margin: 0; font-size: 15px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; color: #eeece6; }
 
 .o-zona-mandos { position: relative; flex: 1 1 auto; min-height: 0; margin: 0 10px var(--abajo); border-radius: 20px; overflow: hidden;

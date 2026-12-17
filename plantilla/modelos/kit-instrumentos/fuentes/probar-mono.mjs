@@ -159,17 +159,20 @@ function enPagina() {
     }
     return out.sort((a, b) => b.libre - a.libre).slice(0, 6);
   };
+  // «lienzo» es solo el 3D de la pieza (#lienzo, o el canvas que pinta three.js): un canvas 2D fijo (el patio de vacunas,
+  // role="img") se pellizca como cualquier dibujo de la página y no cuenta (pedido de C, 17 dic)
+  M.es3d = (t) => !!t && t.tagName === "CANVAS" && (t.matches("#lienzo canvas") || t.hasAttribute("data-engine"));
   // en qué capa está el centro de la pantalla (para saber por dónde anduvo el mono)
   M.capa = () => {
     const t = document.elementFromPoint(innerWidth / 2, innerHeight / 2); if (!t) return "(nada)";
-    if (t.tagName === "CANVAS" && t === M.lienzoEl()) return "lienzo";
+    if (t.tagName === "CANVAS" && M.es3d(t)) return "lienzo";
     if (t.tagName === "IFRAME") return "iframe#" + t.id;
     const s = t.closest('[role="dialog"][id], section[id], article[id], details[id], nav[id], main[id]');
     return s ? s.id : t.tagName.toLowerCase();
   };
   M.en = (x, y) => {
     const t = document.elementFromPoint(x, y); if (!t) return "(nada)";
-    if (t.tagName === "CANVAS") return t === M.lienzoEl() ? "lienzo" : "canvas#" + t.id;
+    if (t.tagName === "CANVAS") return M.es3d(t) ? "lienzo" : "canvas#" + t.id;
     const s = t.closest('button, summary, [role="dialog"][id], section[id], article[id], details[id], nav, header, [id]');
     return s ? M.desc(s).replace(/«.*/, "") : t.tagName.toLowerCase();
   };
@@ -273,7 +276,7 @@ async function probarPieza(nombre) {
   const ev = (e, tope = 15000) => conTope(A.evalua(e), tope, e.slice(0, 60));
   const hasta = async (expr, tope = 8000) => { const t = Date.now(); while (Date.now() - t < tope) { if (await ev(expr).catch(() => false)) return true; await A.w(80); } return false; };
   const bitacora = [], veda = [...(P.veda || [])], ficha = `${Date.now().toString(36)}-${nombre}`;
-  let n = 0, vedadas = [], lienzo = null, muerta = false, consolaVista = 0, ultimoControl = null, inicio = [], alEntrar = false, base = { nan: new Set(), fuera: new Set() };
+  let n = 0, vedadas = [], lienzo = null, muerta = false, consolaVista = 0, ultimoControl = null, inicio = [], inicioDonde = [], alEntrar = false, base = { nan: new Set(), fuera: new Set() };
   const nota = (t) => { if (!R.notas.includes(t) && R.notas.length < 30) R.notas.push(t); };
   async function falla(tipo, msg, extra = {}) {
     const clave = `${tipo}: ${msg}`.replace(/\d+(\.\d+)?/g, "#").slice(0, 200), ya = R.fallas.find((f) => f.clave === clave);
@@ -307,11 +310,11 @@ async function probarPieza(nombre) {
   async function gesto(salir) {
     const t = azar();
     if (salir) {                                     // lleva rato en el mismo panel: toca uno de sus botones de salida, como haría cualquiera
-      inicio = []; const l = (await refrescar()).filter((c) => SALIDAS.test(c.d));
+      inicio = []; inicioDonde = []; const l = (await refrescar()).filter((c) => SALIDAS.test(c.d));
       if (l.length) { const c = elige(l); await toca("touchStart", [c]); await A.w(entero(20, 70)); await toca("touchEnd", []); ultimoControl = c.d; R.controles.add(c.d); return `toque en ${c.d} ${xy(c)} (para salir del panel)`; }
     }
     if (t < 0.17) {                                  // toque sobre un control visible (botón, panel, tarjeta…)
-      inicio = []; const l = await refrescar(); if (!l.length) { const q = punto(); await toca("touchStart", [q]); await toca("touchEnd", []); return `toque ${xy(q)} (no hay controles)`; }
+      inicio = []; inicioDonde = []; const l = await refrescar(); if (!l.length) { const q = punto(); await toca("touchStart", [q]); await toca("touchEnd", []); return `toque ${xy(q)} (no hay controles)`; }
       const c = elige(l), q = acota({ x: c.x + entre(-1, 1) * Math.min(c.w, 60) / 4, y: c.y + entre(-1, 1) * Math.min(c.h, 60) / 4 });
       await toca("touchStart", [q]); await A.w(entero(20, 70)); await toca("touchEnd", []);
       ultimoControl = c.d; R.controles.add(c.d);
@@ -320,13 +323,13 @@ async function probarPieza(nombre) {
       return s;
     }
     if (t < 0.24) {                                  // arrastre que empieza en un control (deslizadores, perillas, tarjetas)
-      inicio = []; const l = await refrescar(), c = l.length ? elige(l) : null, q = c ? { x: c.x, y: c.y } : punto(), a = xy(q), pasos = entero(2, 8);
+      inicio = []; inicioDonde = []; const l = await refrescar(), c = l.length ? elige(l) : null, q = c ? { x: c.x, y: c.y } : punto(), a = xy(q), pasos = entero(2, 8);
       await toca("touchStart", [q]); const lento = azar() < 0.5;
       for (let k = 0; k < pasos; k++) { mueve(q, 90); await toca("touchMove", [q]); if (lento) await A.w(16); }
       if (c) { R.controles.add(c.d); ultimoControl = c.d; }
       return `arrastre desde ${c ? c.d : "un punto"} ${a} → ${xy(q)} en ${pasos} pasos` + await fin([q]);
     }
-    ultimoControl = null; inicio = [];
+    ultimoControl = null; inicio = []; inicioDonde = [];
     if (t < 0.33) { const q = punto(); await toca("touchStart", [q]); await A.w(entero(0, 60)); await toca("touchEnd", []); return `toque ${xy(q)}`; }
     if (t < 0.40) { const q = punto(), ms = entero(40, 140); for (let i = 0; i < 2; i++) { await toca("touchStart", [{ x: q.x + i, y: q.y }]); await toca("touchEnd", []); if (!i) await A.w(ms); } return `doble toque ${xy(q)} (${ms} ms)`; }
     if (t < 0.44) { const q = punto(), ms = entero(350, 750); await toca("touchStart", [q]); await A.w(ms); if (azar() < 0.4) { mueve(q, 12); await toca("touchMove", [q]); } await toca("touchEnd", []); return `toque largo ${xy(q)} (${ms} ms)`; }
@@ -340,7 +343,7 @@ async function probarPieza(nombre) {
       const c = punto(), modo = elige(["pellizco", "giro", "desliz", "azar"]), pasos = entero(2, 8);
       let d = entre(30, 200), ang = entre(0, 6.283);
       const pon = () => [acota({ x: c.x - Math.cos(ang) * d / 2, y: c.y - Math.sin(ang) * d / 2, id: 0 }), acota({ x: c.x + Math.cos(ang) * d / 2, y: c.y + Math.sin(ang) * d / 2, id: 1 })];
-      let pts = pon(); const a = pts.map(xy).join(" y "), d0 = d; inicio = pts.map((q) => ({ x: q.x, y: q.y }));
+      let pts = pon(); const a = pts.map(xy).join(" y "), d0 = d; inicio = pts.map((q) => ({ x: q.x, y: q.y })); await anotarInicio();
       if (azar() < 0.5) await toca("touchStart", pts); else { await toca("touchStart", pts.slice(0, 1)); await A.w(entero(0, 40)); await toca("touchStart", pts); }
       for (let k = 0; k < pasos; k++) {
         if (modo === "pellizco") d = Math.max(12, d + entre(-70, 70)); else if (modo === "giro") ang += entre(-0.6, 0.6); else if (modo === "desliz") { mueve(c, 60); } else { for (const q of pts) mueve(q); }
@@ -350,13 +353,13 @@ async function probarPieza(nombre) {
       return `2 dedos (${modo}) ${a} → ${pts.map(xy).join(" y ")}${modo === "pellizco" ? ` (separación ${d0.toFixed(0)} → ${d.toFixed(0)} px)` : ""} en ${pasos} pasos` + await fin(pts);
     }
     if (t < 0.95) {                                  // tres dedos
-      const pts = [0, 1, 2].map((id) => ({ ...punto(), id })), a = pts.map(xy).join(" · "), pasos = entero(1, 6); inicio = pts.map((q) => ({ x: q.x, y: q.y }));
+      const pts = [0, 1, 2].map((id) => ({ ...punto(), id })), a = pts.map(xy).join(" · "), pasos = entero(1, 6); inicio = pts.map((q) => ({ x: q.x, y: q.y })); await anotarInicio();
       if (azar() < 0.5) await toca("touchStart", pts); else for (let i = 1; i <= 3; i++) await toca("touchStart", pts.slice(0, i));
       for (let k = 0; k < pasos; k++) { for (const q of pts) mueve(q); await toca("touchMove", pts); }
       return `3 dedos ${a} → ${pts.map(xy).join(" · ")} en ${pasos} pasos` + await fin(pts);
     }
     // dedos escalonados: baja uno y arrastra, baja otro, sube el primero y el segundo sigue
-    const p0 = { ...punto(), id: 0 }, p1 = { ...punto(), id: 1 }, a = `${xy(p0)} y luego ${xy(p1)}`; inicio = [p0, p1].map((q) => ({ x: q.x, y: q.y }));
+    const p0 = { ...punto(), id: 0 }, p1 = { ...punto(), id: 1 }, a = `${xy(p0)} y luego ${xy(p1)}`; inicio = [p0, p1].map((q) => ({ x: q.x, y: q.y })); await anotarInicio();
     await toca("touchStart", [p0]); mueve(p0); await toca("touchMove", [p0]);
     await toca("touchStart", [p0, p1]); mueve(p0); mueve(p1); await toca("touchMove", [p0, p1]);
     await toca("touchEnd", [p1]); mueve(p1); await toca("touchMove", [p1]); mueve(p1); await toca("touchMove", [p1]);
@@ -369,6 +372,8 @@ async function probarPieza(nombre) {
     for (const l of nuevas) { if (RUIDO.test(l)) continue; if (/^(ERROR |error: |HTTP |RED )/.test(l)) malas.push(l.replace(/\s+/g, " ").slice(0, 400)); else nota("consola · " + l.replace(/\s+/g, " ").slice(0, 200)); }
     return malas;
   }
+  // qué hay bajo cada dedo en el momento de bajarlos (pedido de C, 17 dic); se usa si el gesto agrandó la página
+  async function anotarInicio() { inicioDonde = inicio.length ? await ev(`${JSON.stringify(inicio)}.map((p) => __mono.en(p.x, p.y))`).catch(() => []) : []; }
   async function revisa() {
     let r; try { r = await ev(`__mono.revisa(${JSON.stringify(P.extra || "")})`, 15000); } catch (e) { muerta = true; await falla("trabada", `la página dejó de contestar (${e.message})`); return null; }
     if (r.vivo !== ficha) return r;                 // se recargó o navegó: lo resuelve quien llama
@@ -385,7 +390,7 @@ async function probarPieza(nombre) {
     if (Math.abs(r.zoom - 1) > 0.02) {              // el pellizco agrandó la PÁGINA (zoom del navegador): los controles fijos ya no caben
       await conTope(A.cdp("Emulation.setPageScaleFactor", { pageScaleFactor: 1 }), 8000, "zoom"); await A.w(120);
       const z = await ev("window.visualViewport ? visualViewport.scale : 1").catch(() => 1);
-      const donde = inicio.length ? await ev(`${JSON.stringify(inicio)}.map((p) => __mono.en(p.x, p.y))`).catch(() => []) : [];
+      const donde = inicioDonde;                  // lo que había bajo los dedos cuando bajaron (no ahora: el panel pudo cerrarse)
       const k = donde.length ? [...new Set(donde)].sort().join(" + ") : "(gesto de un dedo)";
       R.zooms[k] = (R.zooms[k] || 0) + 1;
       if (donde.length && donde.every((d) => d === "lienzo")) await falla("zoom", `un pellizco con todos los dedos sobre el lienzo 3D agrandó la página entera (zoom del navegador × ${r.zoom.toFixed(2)}) en vez de mover la cámara`, { capa: r.capa });
