@@ -182,7 +182,11 @@ function paradaViaje(C, e, n, total, V) {
   let rel; const R = () => (rel === undefined ? (rel = relieve(tela)) : rel);   // se arma hasta que hace falta
   const conRelieve = (i) => pintada(P[i].imagen) && !QUIETO.matches && navigator.connection?.saveData !== true;
   let aLaVista = false, apunta = [0, 0], enReposo = -1, cuadroR = 0, ultimo = 0;
-  new IntersectionObserver((x) => { aLaVista = x.some((q) => q.isIntersecting); if (aLaVista && enReposo >= 0) descansar(enReposo); }).observe(escenario);
+  // el relieve se arma con la imagen casi completa a la vista (al abrir la página en cel solo asoma: ahí no se baja nada)
+  new IntersectionObserver((x) => { const q = x[x.length - 1]; aLaVista = q.isIntersecting && q.intersectionRatio >= 0.85; if (aLaVista && enReposo >= 0) descansar(enReposo); }, { threshold: [0, 0.85, 1] }).observe(escenario);
+  // mientras la página se desliza, el vaivén se detiene: el dedo manda y el hilo principal queda libre
+  let deslizando = 0;
+  addEventListener("scroll", () => { clearTimeout(deslizando); deslizando = setTimeout(() => { deslizando = 0; mecer(); }, 400); }, { passive: true });
   escenario.addEventListener("pointermove", (ev) => { if (ev.pointerType !== "mouse") return; const r = escenario.getBoundingClientRect(); apunta = [(ev.clientX - r.left) / r.width - 0.5, (ev.clientY - r.top) / r.height - 0.5]; });
   escenario.addEventListener("pointerleave", () => { apunta = [0, 0]; });
   let mira = [0, 0];
@@ -191,7 +195,7 @@ function paradaViaje(C, e, n, total, V) {
     cuadroR = requestAnimationFrame((t) => {
       cuadroR = 0;
       const i = enReposo;
-      if (i < 0 || !aLaVista || document.hidden || !conRelieve(i) || escenario.dataset.estado !== "quieto" || !R()?.tiene(P[i].imagen)) { if (i >= 0 && !conRelieve(i)) apagar(); return; }
+      if (i < 0 || !aLaVista || deslizando || document.hidden || !conRelieve(i) || escenario.dataset.estado !== "quieto" || !R()?.tiene(P[i].imagen)) { if (i >= 0 && !conRelieve(i)) apagar(); return; }
       if (t - ultimo > 30) {   // unos 30 cuadros por segundo bastan para un vaivén lento
         ultimo = t;
         mira = [mira[0] + (apunta[0] - mira[0]) * 0.06, mira[1] + (apunta[1] - mira[1]) * 0.06];
@@ -615,7 +619,7 @@ function modoClase(C, partes, alCambiar) {
     partes.forEach((p, i) => p.classList.toggle("en-clase", i === j));
     alCambiar(); dispatchEvent(new Event("resize"));   // cambió el acomodo: las etiquetas se vuelven a acomodar
     partes[j].poner(k);
-    cuenta.textContent = `${C.rotulos.parte} ${j + 1} de ${partes.length} · ${partes[j].titulo(k)}`;
+    cuenta.textContent = innerWidth < 600 ? partes[j].titulo(k) : `${C.rotulos.parte} ${j + 1} de ${partes.length} · ${partes[j].titulo(k)}`;
     atras.disabled = j === 0 && k === 0; sigue.disabled = j === partes.length - 1 && k === partes[j].pasos - 1;
     raiz.dataset.clase = `${antes(j) + k + 1}/${total}`;
     partes[j].scrollTop = 0;

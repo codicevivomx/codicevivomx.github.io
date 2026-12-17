@@ -250,14 +250,15 @@ async function viaje(e, n) {
   revisa(await (async () => { const t0 = Date.now(); while (Date.now() - t0 < 6000) { if (pedidos.some(([r]) => r.endsWith(sigue)) && pedidos.some(([r]) => r.includes(`img/${deVista(P[1].imagen)}-`))) return true; await w(100); } return false; })(),
     `${n}: ya en el viaje, la página adelanta la vista de la parada que sigue y su ${hayVuelo(0, 1) ? "vuelo" : "relieve"}`); }
   // de la primera a la segunda con el ${"dedo o la rueda"}: deslizar de verdad
-  const y0 = await js("scrollY");
+  const y0 = await js("scrollY"), rastro = [];
   for (let i = 0; i < 40 && (await js(`document.querySelector("${S}").dataset.meta`)) !== P[1].id; i++) {
+    if (i) rastro.push(await js(`document.querySelector("${S}").dataset.meta + "@" + Math.round(scrollY)`));
     // el dedo sube por la tarjeta, de abajo hacia la mitad de la pantalla (toques de verdad: la página se desliza sola)
     if (movil) await arrastra(Math.round(metrica.width / 2), Math.round(metrica.height * 0.86), Math.round(metrica.width / 2), Math.round(metrica.height * 0.6), 12);
     else await cdp("Input.dispatchMouseEvent", { type: "mouseWheel", x: 300, y: 400, deltaX: 0, deltaY: 120 });
     await js(QUIETA);
   }
-  revisa((await js(`document.querySelector("${S}").dataset.meta`)) === P[1].id, `${n}: al deslizar con ${movil ? "el dedo" : "la rueda"} manda la tarjeta siguiente («${P[1].titulo}»); la página bajó ${Math.round(await js("scrollY") - y0)} px`);
+  revisa((await js(`document.querySelector("${S}").dataset.meta`)) === P[1].id, `${n}: al deslizar con ${movil ? "el dedo" : "la rueda"} manda la tarjeta siguiente («${P[1].titulo}»); la página bajó ${Math.round(await js("scrollY") - y0)} px` + (rastro.length > 3 ? " (tras cada arrastre: " + rastro.slice(0, 8).join(", ") + ")" : ""));
   for (let k = 1; k < P.length; k++) {
     const antes = pedidos.length, v0 = await vuelos(), a0 = await acercamientos();
     await aTarjeta(k);
@@ -327,8 +328,8 @@ async function clase(nombre, ancho) {
     if (!tj || !tj.checkVisibility()) m.push("sin texto");
     else if (ancha) {
       const t = tj.getBoundingClientRect();
-      if (sec.scrollHeight > sec.clientHeight + 1) { let peor = null, fondo = 0; for (const e of sec.querySelectorAll("*")) { const b = e.getBoundingClientRect().bottom; if (e.checkVisibility() && b > fondo) { fondo = b; peor = e; } }
-        m.push("no cabe en la pantalla (" + sec.scrollHeight + " de " + sec.clientHeight + " px; lo más bajo: " + (peor ? peor.tagName + "." + peor.className + " a " + Math.round(fondo) : "?") + ")"); }
+      if (sec.scrollHeight > sec.clientHeight + 1) { const hijos = [...sec.querySelectorAll(".cabeza, .cuerpo, .cuerpo > *")].map((e) => (e.className || e.tagName).split(" ")[0] + " " + Math.round(e.getBoundingClientRect().top) + "-" + Math.round(e.getBoundingClientRect().bottom));
+        m.push("no cabe en la pantalla (" + sec.scrollHeight + " de " + sec.clientHeight + " px; " + hijos.join(", ") + ")"); }
       if (esc.bottom > pie.top + 1 || t.bottom > pie.top + 1 || t.right > innerWidth + 0.5 || t.top < barra.bottom - 1) m.push("imagen o texto cortados");
     }
     for (const e of sec.querySelectorAll(".tarjeta, .hechos li, h2, h3, .pie-imagen, .hito")) if (e.checkVisibility() && e.scrollWidth > e.clientWidth + 1) m.push("texto que se sale: " + e.textContent.slice(0, 24));

@@ -207,7 +207,7 @@ REP = {"atlas": {"suelo": atlas(0, "suelo"), "edificios": atlas(1, "edificios")}
 # ---------- 5. Cuánto quedó sin pintar: puntos repartidos por área ----------
 t1 = time.time()
 rng = np.random.default_rng(1519)
-NP = 300_000
+NP = 150_000
 elige = rng.choice(nt, NP, p=area / area.sum())
 r1, r2 = np.sqrt(rng.random(NP, dtype=np.float32)), rng.random(NP, dtype=np.float32)
 Q = (1 - r1)[:, None] * P3[elige, 0] + (r1 * (1 - r2))[:, None] * P3[elige, 1] + (r1 * r2)[:, None] * P3[elige, 2]
