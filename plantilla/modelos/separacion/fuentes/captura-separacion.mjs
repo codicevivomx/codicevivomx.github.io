@@ -350,13 +350,14 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     for (let t = 0; t < ms; t += 250) { await w(250); const c = await S("cam()"); mx = Math.max(mx, Math.hypot(c[0] - c0[0], c[1] - c0[1], c[2] - c0[2])); if (await S("viajando()")) viajes++; }
     if (mx >= 0.0005 || viajes) inquietas.push({ n, movio_m: +mx.toFixed(4), viajes });
   };
-  let todo = true, vistos = 0, quietos = 0;
+  let todo = true, vistos = 0, quietos = 0; const conFlecha = [];
   for (let k = 0; k < ACCIONES.length; k++) {
     const [de, f] = ACCIONES[k], sig = ACCIONES[k + 1]?.[0] ?? null;
     const antes = await paso();
     if (antes.id !== de && pasado(antes, de)) continue;           // ya se cumplía: se marcó solo
     if (antes.id !== de) { todo = false; anotaG(`Guíame: debía estar en «${de}»`, false, antes); break; }
     if (!SIN_FLECHA.has(de)) { await revisarVista(de); vistos++; }
+    else if (["esperar", "hervir", "secar", "enfriar"].includes(de)) { const v = await S("aLaVista()"); if (v && v.flecha !== null) { conFlecha.push(de); anotaG(`Guíame: en el paso de esperar «${de}» no hay flecha que invite a tocar`, false, v); } }   // 17 dic (M5)
     await camaraQuieta();
     // 13 dic: al apretar las pinzas la cámara se acerca a la cápsula (antes quedaba la vista de toda la mesa y no cabían dos dedos)
     if (de === "apretar") { const c = await P("centro_capsula"), q = await P("borde"), r = Math.hypot(q.x - c.x, q.y - c.y); anotaG("paso «Apretar las pinzas»: la cámara se acerca a la cápsula", r >= 45, { radio_px: Math.round(r) }); }
@@ -370,6 +371,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
   const n = await S("L.guiame.length");
   anotaG(`Guíame completo con el archivo de datos (${n} de ${n})`, todo && (await paso()).paso === n, await paso());
   anotaG(`en cada paso de tocar, la pieza se ve y la flecha cae en ella (${vistos} pasos)`, todo && !vistaMal.length, { vistaMal });
+  anotaG("en los pasos de esperar no hay flecha", todo && !conFlecha.length, { conFlecha });
   if (AN === 360) anotaG(`la cámara se queda quieta sin tocar nada en cada paso (${quietos} pasos)`, quietos >= 40 && !inquietas.length, { inquietas });
   anotaG("pasos contados en la evidencia, sin errores", (await S("sesion()")).pasos === n && Object.values((await S("sesion()")).errores).every((v) => !v), { s: await S("sesion()") });
   anotaG("recupera entre 90 y 100 % de la sal", (await ST()).recuperacion >= 90 && (await ST()).recuperacion <= 101, {   /* dos lecturas de ±0.05 g sobre 10 g pueden dar hasta +1 % (salió 100.1 a 412 px) */ rec: (await ST()).recuperacion });
@@ -423,6 +425,23 @@ if (va("errores")) {
   await tocarC("capsula");
   anota("8 · tocar la cápsula caliente con la mano: se rompe, la práctica se detiene y se cuenta", (await errores("con_la_mano")) === 1 && (await E("capsula")) === "rota" && await avisa(/Quema/), { aviso: await aviso() });
   await foto("cel-error-rota.png");
+  // 17 dic (M5): con la cápsula rota la llave del gas sigue respondiendo (antes nada respondía y no se podía cerrar el gas)
+  await vista("llave"); await girarLlave(40);
+  anota("8 · con la cápsula rota, la llave del gas sigue respondiendo", (await E("llave")) > 15 && (await E("capsula")) === "rota", { llave: await E("llave") });
+  // 17 dic (M6): pellizcar flojo, abrir y volver a cerrar sin levantar los dedos: el segundo cierre agarra firme
+  await reinicia({ tela: "tripie", capsula: "tripie" }); await vista("pinzas");
+  await arrastrarA("pinzas", "borde", 18); await vista("llevar");
+  {
+    const c = await P("centro_capsula"), dos = (d) => D.mueven([[0, c.x - d / 2, c.y], [1, c.x + d / 2, c.y + 2]]);
+    await D.pellizcar(c, { d0: 100, d1: 80 });
+    const flojo = (await E("pinzas")) === "en_capsula" && (await E("agarre_flojo"));
+    for (const d of [88, 96, 104]) { await dos(d); await w(50); }
+    const abrio = (await E("pinzas")) === "junto";
+    for (let d = 96; d >= 48; d -= 8) { await dos(d); await w(40); }
+    await w(120); const firme = (await E("pinzas")) === "en_capsula" && !(await E("agarre_flojo")), pell = await S("pellizco()");
+    await D.sube(500);
+    anota("9a · pellizcar flojo, abrir y volver a cerrar sin levantar los dedos: el segundo cierre agarra firme", flojo && abrio && firme, { flojo, abrio, firme, pell });
+  }
   // 9 · las pinzas mal puestas
   await reinicia({ tela: "tripie", capsula: "tripie" }); await vista("pinzas");
   await arrastrarA("pinzas", "borde", 18); await vista("llevar");

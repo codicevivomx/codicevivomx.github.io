@@ -731,6 +731,8 @@ function romperCapsula(por) {
 }
 
 // ---------------------------------------------------------------- acciones (con el dedo o con «Controles alternativos»)
+// M5: en los pasos de esperar no hay nada que tocar; la flecha sobre la cápsula caliente invitaba a quemarse
+const PASOS_ESPERA = new Set(["esperar", "hervir", "secar", "enfriar"]);
 function sinNada() { return !E.conocer && !REC.activo && E.capsula !== "rota"; }
 function moverPesa(c, v, soltar = false) {
   const p = PESAS[c];
@@ -928,6 +930,7 @@ function empezarDe(arr) {
   nuevosContenidos();
   poseA = { k: 0, giro: 0 }; poseB = { k: 0, giro: 0 }; poseProbeta = { k: 0, giro: 0 }; poseCuchara = { k: 0, u: 0, g: 0, cual: null }; posePiseta = { k: 0, u: 0 }; posePapel = { k: 0, u: 0 }; contraluz = 0;
   arrastre = null; papelVuela = null; tQuieto = 0; AUTO = null; soltarGestos();
+  tBrinco = 0; tTela = 0; tPesarCaliente = false; hirvio = false; E.brinco = false;   // M2: lo caliente de la corrida anterior no sigue vivo
   if (mezcla_lista) {                                // reto: la mezcla ya está hecha y disuelta
     Object.assign(E, { sal_inicial_g: 10, arena_inicial_g: 10, agua_mL: 50, mezcla_ok: true });
     cA.agregar("agua", 50); cA.disuelto.sal = 10; cA.solidos.arena = 10;
@@ -1255,6 +1258,7 @@ function conectarToques() {
     if (gesto) return;
     tocoAlgo();
     let h = E.conocer || !sinNada() ? null : CERILLO.toma(ev) ? { control: "cerillo" } : bajoElDedo(ev);
+    if (!h && E.capsula === "rota" && !E.conocer && !REC.activo) { const g2 = bajoElDedo(ev); if (g2 && ["gas", "aire"].includes(g2.control)) h = g2; }   // M5: con la cápsula rota aún se puede cerrar el gas
     // con el cerillo afuera, el dedo sobre la caja o la lija (sin tomar el cerillo) no raspa: solo gira la vista (como en el mechero)
     if (h?.control === "cerillo" && CERILLO.CER.fase === "afuera" && E.cerillo === "guardado" && !CERILLO.toma(ev)) h = null;
     // con las pinzas en el borde, toda la zona de la cápsula es para pellizcar (ahí caen los dos dedos)
@@ -1677,10 +1681,9 @@ function cuadro(t) {
   CUADROS++;
   const dt = Math.min(100, t - (tAnt || t)) / 1000; tAnt = t;
   if (CAM) CAM.revisar(t);
+  if (MQ) { if (MQ.paso(dt)) sucio = true; sincronizarMechero(); }
+  if (L && fisica(dt, t)) sucio = true;      // la balanza, la piseta y el filtro no esperan a que cargue el mechero (antes iba dentro de «if (MQ)»)
   if (MQ) {
-    if (MQ.paso(dt)) sucio = true;
-    sincronizarMechero();
-    if (L && fisica(dt, t)) sucio = true;
     if (E.encendido) { tQuieto += dt; if (tQuieto > SOLO_S) { tQuieto = 0; pulso("e_solo"); } } else tQuieto = 0;
   }
   if (MQ && CERILLO.paso(dt)) sucio = true;
@@ -1721,7 +1724,7 @@ function cuadro(t) {
   sincronizarUI(s);
   MQ?.dibujar(t);
   for (const [c, r] of Object.entries(realces)) { const ms = guiaActual?.control === c ? new Set(mallasFlecha(c)) : null; for (const m of r.mallas) m.visible = !!ms?.has(m); }
-  SENAL?.apuntar(guiaActual && realces[guiaActual.control] && !REC.activo ? mallasFlecha(guiaActual.control) : null);
+  SENAL?.apuntar(guiaActual && realces[guiaActual.control] && !REC.activo && !PASOS_ESPERA.has(guiaActual.id) ? mallasFlecha(guiaActual.control) : null);
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() ? 1 : 0;
   camara.updateMatrixWorld();
