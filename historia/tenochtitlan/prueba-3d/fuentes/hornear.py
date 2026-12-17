@@ -33,7 +33,10 @@ bm = bmesh.new()
 capa_ob = bm.faces.layers.int.new("objeto")
 nombres = []
 x0, y0, x1, y1 = CAJA
-for ob in bpy.data.collections["Maqueta"].all_objects:
+# las cáscaras de color (pintura encimada a unos centímetros de la pieza) van al final: al quitar caras encimadas (abajo)
+# se queda la pieza de abajo y se va la cáscara, que para proyectar es la misma forma
+def es_cascara(ob): return (ob.get("tipo") or "").startswith("pintura") or ob.get("tipo") == "estuco" or ob.name.endswith(("_color", "_franjas"))
+for ob in sorted(bpy.data.collections["Maqueta"].all_objects, key=lambda o: (es_cascara(o), o.name)):
     if ob.type != "MESH" or ob.hide_render or ob.get("tipo") in FUERA: continue
     esquinas = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
     if max(c.x for c in esquinas) < x0 or min(c.x for c in esquinas) > x1 or max(c.y for c in esquinas) < y0 or min(c.y for c in esquinas) > y1: continue
@@ -59,14 +62,53 @@ bm.normal_update(); bm.faces.ensure_lookup_table()
 capa_ob = bm.faces.layers.int["objeto"]
 print("tras el recorte: caras", len(bm.faces), "área %.0f m²" % sum(f.calc_area() for f in bm.faces))
 
+# caras encimadas: si una cara coincide (centro y tres puntos a menos de 12 cm, paralela) con una de un objeto anterior,
+# se quita. Dos capas en el mismo lugar se pelean al dibujar (rayas) y gastan atlas dos veces.
+def puntos_de(f):
+    c = f.calc_center_median(); return [c] + [c.lerp(v.co, 0.8) for v in f.verts]
+quitar = []; hechas = []
+for k in range(len(nombres)):
+    mias = [f for f in bm.faces if f[capa_ob] == k]
+    if hechas:
+        arbol_previo = BVHTree.FromPolygons([v.co.copy() for f in hechas for v in f.verts], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(hechas))])
+        for f in mias:
+            ok = True
+            for p in puntos_de(f):
+                r = arbol_previo.find_nearest(p, 0.12)
+                if r[0] is None or abs(r[1].dot(f.normal)) < 0.9: ok = False; break
+            if ok: quitar.append(f)
+    fuera = set(quitar); hechas += [f for f in mias if f not in fuera]
+encimadas = {}
+for f in quitar: encimadas[nombres[f[capa_ob]]] = encimadas.get(nombres[f[capa_ob]], 0) + 1
+area_quitada = sum(f.calc_area() for f in quitar)
+bmesh.ops.delete(bm, geom=quitar, context="FACES"); bm.faces.ensure_lookup_table()
+print("caras encimadas quitadas", len(quitar), "(%.0f m²)" % area_quitada, encimadas)
+
+# caras que nadie ve: desde ningún punto de la cara sale un rayo al cielo (los mismos 12 rumbos de la medida, abajo).
+# Van a un tercer material de color liso; así el atlas de edificios se gasta solo en lo que se puede ver.
+RUMBOS = [Vector((math.cos(math.radians(a)) * math.cos(math.radians(e)), math.sin(math.radians(a)) * math.cos(math.radians(e)), math.sin(math.radians(e)))) for e, n, a0 in ((8, 6, 0), (35, 4, 20), (70, 2, 45)) for a in [a0 + 360 / n * i for i in range(n)]]
+arbol_todo = BVHTree.FromBMesh(bm)
+import random as _r; _r.seed(1519)
+def se_ve(f):
+    vs = [v.co for v in f.verts]; n = f.normal
+    ps = puntos_de(f) + [vs[0] + (vs[1] - vs[0]) * a + (vs[2] - vs[0]) * b for a, b in ((x, y) for x, y in ((_r.random(), _r.random()) for _ in range(min(24, int(f.calc_area() / 6)))) if x + y <= 1)]
+    for p in ps:
+        o = p + n * 0.06
+        for d in RUMBOS:
+            if d.dot(n) > 0.05 and arbol_todo.ray_cast(o, d, 2500)[0] is None: return True
+    return False
+bm.faces.index_update()
+oculta = {f.index for f in bm.faces if not se_ve(f)}
+print("caras que nadie ve", len(oculta), "(%.0f m²)" % sum(f.calc_area() for f in bm.faces if f.index in oculta))
+
 # dos materiales: suelo (caras grandes y horizontales, mirando arriba) y edificios
 me = bpy.data.meshes.new("recinto");
-for f in bm.faces: f.material_index = 0 if (f.normal.z > 0.98 and f.calc_area() > 150) else 1
+for f in bm.faces: f.material_index = 2 if f.index in oculta else 0 if (f.normal.z > 0.98 and f.calc_area() > 150) else 1
 bm.to_mesh(me)
 ob_de_cara = np.array([f[capa_ob] for f in bm.faces], dtype=np.int32)
 bm.free()
 ob = bpy.data.objects.new("recinto", me); bpy.context.scene.collection.objects.link(ob)
-for n in ("suelo", "edificios"): me.materials.append(bpy.data.materials.new(n))
+for n in ("suelo", "edificios", "oculto"): me.materials.append(bpy.data.materials.new(n))
 
 # ---------- 2. Coordenadas de textura: un atlas por material ----------
 for o in bpy.context.selected_objects: o.select_set(False)
@@ -286,7 +328,9 @@ print("cámaras sugeridas", json.dumps(sugeridas, ensure_ascii=False), "· %.1f 
 # ---------- 7. Salida ----------
 REP["color_medio_suelo"] = REP["atlas"]["suelo"]["color_medio"]
 REP["z_suelo"] = round(float(np.percentile(vco[:, 2], 5)), 2)
-REP["malla"] = {"triangulos": int(nt), "objetos": len(nombres), "caja_m": CAJA, "textura": TEX}
+REP["malla"] = {"triangulos": int(nt), "objetos": len(nombres), "caja_m": CAJA, "textura": TEX, "caras_encimadas_quitadas": len(quitar), "encimadas_por_pieza": encimadas,
+               "m2_encimados_quitados": round(area_quitada), "m2_ocultos": round(float(area[mat == 2].sum())), "triangulos_ocultos": int((mat == 2).sum())}
+REP["color_oculto"] = REP["atlas"]["edificios"]["color_medio"]
 REP["vistas"] = [v["id"] for v in VISTAS]
 json.dump(REP, open(os.path.join(TRABAJO, "reporte.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 for o in bpy.context.selected_objects: o.select_set(False)

@@ -18,11 +18,12 @@ de cada vista pesan menos, porque ahí la pintada no coincide al punto con la ma
 | Archivo | Qué es |
 |---|---|
 | `index.html`, `prueba-3d.js`, `prueba-3d.css` | La página: órbita libre, recorrido por las seis cámaras, «ver desde» cada vista, marcar en rojo lo sin pintar y cuadros por segundo. Usa three r187 del repo (`assets/js/vendor/three-r187/`). |
-| `recinto.glb` | La malla (10 835 triángulos), comprimida con meshopt (gltfpack 1.3.0, con `-kv`: sin él quita las coordenadas de textura): 141 KB. |
-| `suelo.webp`, `edificios.webp` | Las texturas horneadas, de 4096 × 4096: el suelo y los techos grandes (825 KB) y lo demás (573 KB). Van aparte para que el templo no pierda detalle frente a la plaza. |
+| `recinto.glb` | La malla (8 930 triángulos, sin caras encimadas), comprimida con meshopt (gltfpack 1.3.0, con `-kv -vtf`: coordenadas de textura conservadas y en flotante; ver «El defecto del Templo Mayor»): 89 KB. Tres materiales: `suelo`, `edificios` y `oculto` (caras que nadie ve, color liso). |
+| `suelo.webp`, `edificios.webp` | Las texturas horneadas, de 4096 × 4096: el suelo y los techos grandes (650 KB) y lo demás (677 KB). Van aparte para que el templo no pierda detalle frente a la plaza. |
 | `*-falta.png` | Dónde no pintó ninguna vista (para «Marcar lo sin pintar»). |
 | `reporte.json` | La medida de lo sin pintar y las cámaras sugeridas (abajo). |
 | `vistas.json` | Las cámaras proyectadas. |
+| `vistas-nuevas.json` | Las cinco cámaras que convendría pintar (abajo). |
 | `fuentes/preparar.mjs` → `fuentes/hornear.py` → `fuentes/armar.mjs` | Cómo se hace (abajo). |
 | `fuentes/probar-3d.mjs` | Mide los cuadros por segundo con la GPU de la máquina. |
 
@@ -40,56 +41,77 @@ node historia/tenochtitlan/prueba-3d/fuentes/armar.mjs "$T"               # WebP
 
 `TEXTURA=2048` antes de `preparar.mjs` hace texturas de 2048 (cuatro veces menos peso, la mitad de detalle).
 
-## Resultado (17 dic 2026)
+## Resultado (17 dic 2026, segunda horneada: 10:00 a 10:30)
 
-**Sin pintar: 11.4 % de la superficie que se puede ver desde fuera** (43 000 de 376 000 m²). «Se puede ver desde fuera»
+**Sin pintar: 11.8 % de la superficie que se puede ver desde fuera** (44 300 de 374 200 m²). «Se puede ver desde fuera»
 quiere decir que desde ese punto sale al cielo al menos uno de 12 rayos; se midió con 150 000 puntos repartidos por área.
+(La primera horneada, a las 02:00, dio 11.4 %: la diferencia es la superficie duplicada que ya no se cuenta, abajo.)
 
 El promedio esconde lo importante: casi todo lo visible es plaza y techos, y eso está pintado. Las paredes, no:
 
 | Lado al que mira la cara | Visible | Sin pintar |
 |---|---|---|
-| arriba (plaza, techos, plataformas) | 312 500 m² | 3.6 % |
-| poniente | 15 300 m² | 6.6 % |
-| sur | 17 700 m² | 2.8 % |
-| **norte** | 16 300 m² | **97.7 %** |
-| **oriente** | 14 200 m² | **99.7 %** |
+| arriba (plaza, techos, plataformas) | 311 200 m² | 4.0 % |
+| poniente | 14 600 m² | 6.2 % |
+| sur | 17 300 m² | 2.5 % |
+| **norte** | 16 200 m² | **97.4 %** |
+| **oriente** | 14 900 m² | **99.7 %** |
 
-Las seis vistas miran desde el poniente y el sur: los costados norte y oriente de todo (el Templo Mayor incluido, 49 %
+Las seis vistas miran desde el poniente y el sur: los costados norte y oriente de todo (el Templo Mayor incluido, 50 %
 sin pintar) no los ve ninguna. Además, el 16 % de lo pintado lo ve una sola vista, así que no hay con qué difuminar.
 
-**Desde dónde convendría pintar más** (elegidas de una en una entre 48 cámaras de prueba, cada una sobre lo que dejan
-las anteriores):
+**Las cinco vistas que convendría pintar** están en `vistas-nuevas.json` (cámara, qué cubre y qué no inventar) y la
+maqueta desde cada una, lista para pintar encima, en `referencias/nuevas/<id>/` (color, guía, bordes, máscara y
+profundidad, como las otras vistas; `maqueta.py -- --solo=ninguna --sin-guardar --extra=prueba-3d/vistas-nuevas.json`).
+Elegidas de una en una entre 48 cámaras de prueba, cada una sobre lo que dejan las anteriores; todas con lente de 28 mm y
+mirando al centro del recinto (−46.5, −4.5, 8):
 
-1. Alrededor del recinto, a 110 m de alto, **desde el nororiente** (pos 282.6, 185.5, 110 → mira −46.5, −4.5, 8; lente
-   28 mm): cubre el **43 %** de lo sin pintar.
-2. A 110 m, desde el norte: otro 7 %.
-3. A 110 m, desde el suroriente: 4 %.
-4. A 110 m, desde el norponiente: 2 %.
-5. A 40 m, desde el sur: 2 %.
+| # | id | Desde | Cubre de lo sin pintar |
+|---|---|---|---|
+| 1 | `n1-nororiente-110` | nororiente, 110 m de alto (282.6, 185.5) | **41 %** |
+| 2 | `n2-norte-110` | norte, 110 m (−46.5, 375.5) | 6 % |
+| 3 | `n3-suroriente-110` | suroriente, 110 m (282.6, −194.5) | 4 % |
+| 4 | `n4-norponiente-110` | norponiente, 110 m (−236.5, 324.6) | 2 % |
+| 5 | `n5-sur-40` | sur, 40 m (−46.5, −334.5) | 2 % |
 
-Con esas cinco quedaría sin pintar el 4.8 % de lo visible. El resto son rincones entre muros y patios.
+Con esas cinco quedaría sin pintar el 5.3 % de lo visible. El resto son rincones entre muros y patios. Si solo se pinta
+una, que sea la 1.
 
-**Cuadros por segundo (PC, 17 dic, 02:42):** 179 de media y 175 en el 1 % más lento, a 1920 × 1080, en 20 s de
-recorrido (peor cuadro: 28 ms, al subir las texturas). Chrome con la GPU de la máquina (NVIDIA RTX 3060 Ti, Direct3D 11),
-sin ventana, así que no está atado a los 60 Hz de una pantalla. Carga en 1.2 s desde disco; baja 2.7 MB con three.js.
-10 837 triángulos y 3 llamadas de dibujo: el peso está en las texturas, no en la malla. En un cel o en una laptop sin
-tarjeta de video no se midió.
+**Cuadros por segundo (PC, 17 dic, 10:30):** 180 de media y 175 en el 1 % más lento, a 1920 × 1080, en 20 s de
+recorrido (peor cuadro: 11 ms). Chrome con la GPU de la máquina (NVIDIA RTX 3060 Ti, Direct3D 11), sin ventana, así que
+no está atado a los 60 Hz de una pantalla. Carga en 1 s desde disco; baja 2.5 MB con three.js. 8 930 triángulos y 4
+llamadas de dibujo: el peso está en las texturas, no en la malla. En un cel o en una laptop sin tarjeta de video no se
+midió.
+
+## El defecto del Templo Mayor (resuelto el 17 dic)
+
+En la primera horneada, el templo visto desde la cámara de su propia pintada salía beige, con las escalinatas rayadas y
+sin el azul ni el rojo de las capillas. Eran tres cosas, de mayor a menor:
+
+1. **Las coordenadas de textura se leían corridas.** `gltfpack -vt 14` las guarda como enteros y deja la escala para
+   volver a 0–1 en `KHR_texture_transform` de la textura del material; estos materiales no traen textura (la página
+   pone las suyas), así que la escala se perdía y cada punto leía otro lugar del atlas. En la plaza, grande y pareja, no
+   se notaba; en las capillas, chicas y de color, sí. Arreglo: `-vtf` (coordenadas en flotante) en `armar.mjs`; el
+   modelo pesa 89 KB igual. Se comprobó rastreando rayos desde la cámara: la proyección ya daba el azul y el rojo
+   correctos; el error estaba después.
+2. **Caras encimadas.** La maqueta pinta las capillas con cáscaras de color a unos centímetros de la pieza (`*_color`,
+   `*_franjas`) y la escalinata se enciman en parte con las alfardas: al dibujar se pelean (rayas) y gastaban atlas dos
+   veces. `hornear.py` ahora quita la cara que coincide (centro y tres puntos a menos de 12 cm, paralela) con una de una
+   pieza anterior, dejando las cáscaras al final: 1 907 caras, 203 000 m² (también en Ehécatl, el calmécac, el tzompantli
+   y la isla bajo la plaza).
+3. **Atlas gastado en lo que nadie ve.** Las caras desde las que no sale ningún rayo al cielo (3 372; 598 000 m²: fondos,
+   contactos, interiores) van a un tercer material de color liso, `oculto`. El atlas de edificios pasó de 0.35 a
+   **0.155 m por punto** y lo pintado de 13 % a **65 %** de sus puntos.
+
+Lo que sigue sin remedio desde estas seis vistas: la mitad baja de las capillas queda detrás del borde de la plataforma
+de arriba desde todas (de 13 a 46 m delante), y la espalda del templo no la ve ninguna (vista nueva 1).
 
 ## Lo que se nota al verla (capturas `docs/historia/capturas/prueba-3d-*.webp`)
 
-- La plaza, los patios y las plataformas se ven bien: la textura cae en su lugar desde cualquier ángulo.
+- Desde las cámaras de las pintadas se ve casi igual que la pintada: plaza, plataformas, el Templo Mayor con sus
+  capillas, Ehécatl y el Coatepantli.
 - La gente de las pintadas queda pintada en el suelo, como manchas planas: las figuras de la maqueta no se proyectan
-  (en cada pintada están en otro lugar).
-- **El Templo Mayor sale mal.** Visto desde la cámara del frente (la misma de la pintada `templo`) debería verse casi
-  igual que la pintada, y no: las escalinatas salen rayadas y la capilla de Huitzilopochtli, gris (sin pintar).
-  Parte de la causa es geométrica: desde esa cámara, a 33 m de alto, la mitad baja de las capillas queda detrás del
-  borde de la plataforma de arriba, y lo mismo pasa (de 13 a 46 m delante) desde las otras cinco vistas. Que salga gris
-  también lo que sí se ve de frente **no lo resolví**: las normales están bien (0 invertidas de 4 183 caras) y la
-  profundidad coincide con la maqueta. Pistas: las capillas llevan una segunda cáscara de color encimada
-  (`templo_mayor_capilla_sur_color`) que se pelea con la de abajo; y el atlas de «edificios» reparte 4096 × 4096 entre
-  762 000 m², casi todo caras que no se ven (0.35 m por punto: una fachada de capilla queda en unos 34 × 17 puntos).
-  Siguiente paso: hornear solo lo visible y con más resolución para el templo, y quitar las cáscaras duplicadas.
+  (en cada pintada están en otro lugar). Se nota al girar.
 - Donde una pintada inventó algo que la maqueta no tiene (o al revés), la pintura cae sobre otra forma y se ve corrida.
   Pasa sobre todo en las orillas de los edificios vistos de lado.
 - Lo que nadie pintó toma el color de lo pintado más cercano, y donde no hay nada cerca, un tono medio apagado.

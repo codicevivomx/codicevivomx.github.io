@@ -7,6 +7,8 @@
 # escala humana (personas, cargadores, canoas). En color.png las caras se aclaran u oscurecen según hacia
 # dónde miran (sin sombras arrojadas) para que el detalle se lea; las caras de arriba llevan el color exacto.
 #   blender -b -P maqueta.py -- --solo=7-aerea-diagonal,4-frente-templo-mayor,corte,etapas   solo esos renders
+#   blender -b -P maqueta.py -- --solo=ninguna --sin-guardar --extra=prueba-3d/vistas-nuevas.json
+#       cámaras de una lista (las que propone la prueba 3D para pintar más) → referencias/nuevas/<id>/
 import bpy, bmesh, json, math, os, sys, time
 T0 = time.time()
 from mathutils import Vector, Matrix, Quaternion
@@ -1166,7 +1168,8 @@ rotulo("N", gx - 42, gy + 90, 40, GUIAS)
 GUIAS.hide_render = True   # apagadas en los renders finales; solo se encienden para planta.png
 
 # ---------------- Guardar ----------------
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(AQUI, "maqueta.blend"), compress=True)
+if "--sin-guardar" not in ARGS:   # --sin-guardar: para renders sueltos (p. ej. --extra) sin reescribir maqueta.blend
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(AQUI, "maqueta.blend"), compress=True)
 print("MAQUETA", len(COL.objects), "objetos;", sum(len(o.data.polygons) for o in COL.objects if o.type == "MESH"), "caras; armado en %.1f s" % (time.time() - T0))
 
 if "--sin-renders" in ARGS:
@@ -1325,6 +1328,12 @@ for l in D.get("lugares", []):
 for c in D.get("cercanas", []):
     if quiere("cercanas") or quiere("cercana-" + c["id"]):
         render_vista(poner_camara({"id": "cercana-" + c["id"], **c["camara"]}), "cercanas/" + c["id"], {"vista": c["nombre"], "pos": c["camara"]["pos"], "mira": c["camara"]["mira"], "lente_mm": c["camara"]["lente_mm"], "no_inventar": D["anti_ia"]["comun"] + (c.get("no_inventar") or [])})
+# Vistas extra: --extra=<json: {"vistas": [{id, nombre, pos, mira, lente_mm, no_inventar}]}> → referencias/nuevas/<id>/ (mismos cinco archivos)
+for a_ in ARGS:
+    if a_.startswith("--extra="):
+        for c in json.load(open(os.path.join(AQUI, a_.split("=", 1)[1]), encoding="utf-8"))["vistas"]:
+            render_vista(poner_camara({"sensor_mm": 36, **c}), "nuevas/" + c["id"], {"vista": c["nombre"], "pos": c["pos"], "mira": c["mira"], "lente_mm": c["lente_mm"], "no_inventar": D["anti_ia"]["comun"] + (c.get("no_inventar") or [])})
+
 for p in PASOS:   # el vuelo que llega a cada parada del viaje (la primera no tiene)
     if p.get("vuelo") and (quiere("vuelos") or quiere("vuelo-" + p["id"])):
         t_ = time.time(); n_ = p["vuelo"]["cuadros"]

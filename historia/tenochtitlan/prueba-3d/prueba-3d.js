@@ -88,7 +88,7 @@ async function inicio() {
   VISTAS = V.vistas;
   const carga = new GLTFLoader(); carga.setMeshoptDecoder(MeshoptDecoder);
   const [modelo, suelo, edificios, fSuelo, fEdificios] = await Promise.all([carga.loadAsync("recinto.glb"), textura("suelo.webp"), textura("edificios.webp"), textura("suelo-falta.png", false), textura("edificios-falta.png", false)]);
-  const mats = { suelo: material(suelo, fSuelo), edificios: material(edificios, fEdificios) };
+  const mats = { suelo: material(suelo, fSuelo), edificios: material(edificios, fEdificios), oculto: new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(...(R.color_oculto || R.color_medio_suelo).map((c) => c / 255), THREE.SRGBColorSpace), fog: true }) };   // caras que no se ven desde fuera: color liso
   const puestos = [];
   modelo.scene.traverse((o) => { if (!o.isMesh) return; const pon = (m) => { puestos.push(m.name + (mats[m.name] ? "" : " (sin textura)")); return mats[m.name] || m; }; o.material = Array.isArray(o.material) ? o.material.map(pon) : pon(o.material); });
   document.documentElement.dataset.materiales = puestos.join(", ");
