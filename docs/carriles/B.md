@@ -962,3 +962,17 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
 6. **`historia/tenochtitlan/revisar-pintada.py`.** Corre con Blender (no hay Python suelto): `blender -b -P historia/tenochtitlan/revisar-pintada.py -- <pintada> <vista>`. Da por tipo «bordes respetados», «interior limpio» y coincidencia, y guarda `<pintada>-revision.png` con lo apartado en rojo. No hace render (no necesita semáforo). Referencia: el `color.png` de la propia maqueta da ~91 %; la vista 4 pintada de prueba (hecha con la cámara vieja) dio 67 %. Es ayuda para revisar a ojo, no juez.
 7. **Lista por vista** de lo que la IA podría inventar: `historia/tenochtitlan/referencias/anti-ia.md` (sale de `datos.json`; va también en el `info.json` de cada vista, en `no_inventar`).
 - **Pruebas (16 dic, 14:25–14:38, una tanda con semáforo):** render completo sin errores (351 s, ya con `guia.png` en cada vista), 28 etiquetas dentro y sin tapar, suite de la página en verde a 360, 390, 412 y PC (163 revisiones). Pendiente de ojo de Gato: en `canal` las bardas de los lados siguen ocupando buena parte del cuadro (la calle es angosta); no pedí otro render por orden del coordinador.
+
+## Noche del 16 al 17 dic: pintadas en la página, modo clase, prueba 3D y caza de bugs
+
+- **Página** (`3dd50b9`): las once vistas pintadas y «Antes y ahora» pintada; etapas y corte siguen de maqueta.
+  Parada nueva «La entrada al recinto» (cámara 3) con el vuelo pintado hacia el frente. Entre paradas pintadas,
+  acercamiento guiado con relieve 2.5D (`img/<vista>-relieve.png`) y paralaje leve en reposo; «reducir movimiento» =
+  disolvencia. Modo clase para proyector (botón o `?clase`; flechas, Re Pág/Av Pág, F, B, Esc). Detalle en
+  `historia/tenochtitlan/pagina/LEEME.md`. Suite a 360, 390, 412, 1280 y 1920, con modo clase y «reducir movimiento»:
+  verde (cel 00:08; 1280 y 1920 01:29).
+- **Bugs**: siete, con pasos, en `docs/bugs-noche-B.md`; todos arreglados y probados.
+- **Prueba 3D** (`5eacb38`, `historia/tenochtitlan/prueba-3d/`): 11.4 % de lo visible sin pintar (norte y oriente casi
+  sin pintar); mejor cámara nueva a 110 m desde el nororiente (43 % de lo que falta). 179 fps en PC (RTX 3060 Ti).
+  Abierto: el Templo Mayor sale mal (pistas en su LEEME).
+- **Semáforo**: uso el `turno.mjs` nuevo de A (cola justa), encima del mío y sin commit, como pidió el coordinador.
