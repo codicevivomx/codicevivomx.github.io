@@ -1,0 +1,86 @@
+/* Kit · pantalla de Ajustes (kit/ajustes-pantalla.js). Hoja propia: no toca codice.css. Toma los colores de la pieza
+   si los define (--cv-aj-*), si no usa los de la biblioteca. En cel es una hoja que sube; en computadora, un panel a la
+   derecha; en modo clase (proyector), un panel al centro con la letra a escala de proyector. */
+.cv-aj, .cv-aj-boton{
+  --aj-fondo: var(--cv-aj-fondo, #FFFCF6); --aj-texto: var(--cv-aj-texto, #2E2117); --aj-suave: var(--cv-aj-suave, #6B5845);
+  --aj-borde: var(--cv-aj-borde, #CDBEA5); --aj-renglon: var(--cv-aj-renglon, #F6F1E6); --aj-acento: var(--cv-aj-acento, #2F6F73);
+  --aj-sobre: var(--cv-aj-sobre-acento, #FFFFFF); --aj-u: 16px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  .cv-aj, .cv-aj-boton{ --aj-fondo: var(--cv-aj-fondo, #211912); --aj-texto: var(--cv-aj-texto, #EFE4CF); --aj-suave: var(--cv-aj-suave, #B6A385);
+    --aj-borde: var(--cv-aj-borde, #4D3D2C); --aj-renglon: var(--cv-aj-renglon, #17120D); --aj-acento: var(--cv-aj-acento, #7FB3B0); --aj-sobre: var(--cv-aj-sobre-acento, #17120D); }
+}
+html[data-ajuste-letra-grande] .cv-aj{ --aj-u: 20px; }
+html[data-ajuste-alto-contraste] .cv-aj, html[data-ajuste-alto-contraste] .cv-aj-boton{ --aj-fondo:#fff; --aj-texto:#000; --aj-suave:#1d1d1d; --aj-borde:#000; --aj-renglon:#fff; --aj-acento:#00474B; --aj-sobre:#fff; }
+html[data-ajuste-clase] .cv-aj{ --aj-u: clamp(18px, 1.15vw + .6vh, 34px); --aj-fondo:#000; --aj-texto:#fff; --aj-suave:#e6e6e6; --aj-borde:#fff; --aj-renglon:#000; --aj-acento:#7FE0D8; --aj-sobre:#000; }
+
+.cv-aj-boton{ display:inline-flex; align-items:center; gap:.4em; min-height:44px; padding:.4em .95em; border-radius:999px; cursor:pointer;
+  border:1px solid var(--aj-borde); background:var(--aj-fondo); color:var(--aj-texto); font-size:15px; font-weight:600; }
+.cv-aj-boton:focus-visible{ outline:3px solid var(--aj-acento); outline-offset:2px; }
+
+.cv-aj-velo{ position:fixed; inset:0; z-index:9998; background:rgba(20,14,10,.38); }
+.cv-aj{ position:fixed; z-index:9999; display:flex; flex-direction:column; background:var(--aj-fondo); color:var(--aj-texto);
+  font-size:var(--aj-u); line-height:1.4; box-shadow:0 10px 40px rgba(0,0,0,.3); transition:transform .22s ease, opacity .22s ease; }
+.cv-aj[hidden], .cv-aj-velo[hidden]{ display:none; }
+html[data-ajuste-movimiento-reducido] .cv-aj{ transition:none; }
+
+/* cel: hoja que sube; se ve arriba la pieza que cambia */
+.cv-aj{ inset:auto 0 0 0; height:88vh; height:88dvh; border-radius:18px 18px 0 0; transform:translateY(100%); }
+.cv-aj.abierto{ transform:none; }
+.cv-aj-asa{ width:44px; height:5px; border-radius:3px; background:var(--aj-borde); margin:8px auto 0; flex:none; }
+/* computadora: panel a la derecha */
+@media (min-width:900px){
+  .cv-aj{ inset:0 0 0 auto; width:min(440px, 92vw); height:auto; border-radius:0; transform:translateX(100%); }
+  .cv-aj-asa{ display:none; }
+}
+/* modo clase (proyector): al centro, dos tercios; se maneja con flechas o el control de presentaciones */
+html[data-ajuste-clase] .cv-aj{ inset:6vh 16vw; width:auto; height:auto; border-radius:16px; border:3px solid var(--aj-borde); transform:scale(.97); opacity:0; }
+html[data-ajuste-clase] .cv-aj.abierto{ transform:none; opacity:1; }
+html[data-ajuste-clase] .cv-aj-asa{ display:none; }
+
+.cv-aj-cabeza{ display:flex; align-items:center; gap:.6em; padding:.7em 1em .5em; flex:none; }
+.cv-aj-cabeza h2{ flex:1; margin:0; font:500 1.5em/1.05 "EB Garamond", Georgia, serif; }
+.cv-aj-cabeza small{ display:block; margin-top:.25em; font:400 .55em/1.3 system-ui, sans-serif; color:var(--aj-suave); }
+.cv-aj button, .cv-aj select, .cv-aj input{ font:inherit; color:inherit; }
+.cv-aj-listo{ min-height:44px; padding:.35em 1em; border-radius:999px; border:0; background:var(--aj-acento); color:var(--aj-sobre)!important; font-weight:600; cursor:pointer; }
+.cv-aj-cuerpo{ flex:1; overflow:auto; overscroll-behavior:contain; padding:0 1em 1em; }
+.cv-aj-preparar{ width:100%; min-height:48px; margin:.2em 0 .6em; border-radius:999px; border:1px solid var(--aj-borde); background:var(--aj-renglon); cursor:pointer; font-weight:600; }
+.cv-aj-preparar[aria-pressed=true]{ background:var(--aj-acento); color:var(--aj-sobre)!important; border-color:var(--aj-acento); }
+.cv-aj-pestanas{ display:flex; gap:.3em; position:sticky; top:0; z-index:1; background:var(--aj-fondo); padding:.2em 0 .4em; }
+.cv-aj-pestanas button{ flex:1; min-height:44px; border:0; border-bottom:3px solid transparent; background:none; color:var(--aj-suave)!important; cursor:pointer; font-size:.9em; }
+.cv-aj-pestanas button[aria-selected=true]{ color:var(--aj-texto)!important; border-color:var(--aj-acento); font-weight:600; }
+/* en cel, una pestaña a la vez y sin el grupo «Clase» (ni «Preparar para proyector») */
+@media (max-width:899px){
+  .cv-aj-lista[data-g] .cv-aj-grupo{ display:none; }
+  .cv-aj-lista[data-g=ver] .cv-aj-grupo[data-g=ver], .cv-aj-lista[data-g=mano] .cv-aj-grupo[data-g=mano],
+  .cv-aj-lista[data-g=laboratorio] .cv-aj-grupo[data-g=laboratorio]{ display:block; }
+  .cv-aj-grupo h3{ display:none; }
+  html:not([data-ajuste-clase]) .cv-aj-preparar{ display:none; }
+}
+@media (min-width:900px){ .cv-aj-pestanas{ display:none; } }
+html[data-ajuste-clase] .cv-aj-pestanas{ display:none; }
+html[data-ajuste-clase] .cv-aj-lista[data-g] .cv-aj-grupo{ display:block; }
+.cv-aj-grupo h3{ margin:1em 0 .4em; font:600 .72em/1 system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--aj-suave); }
+.cv-aj-renglon{ width:100%; display:flex; align-items:center; gap:.6em; min-height:56px; margin:.3em 0; padding:.4em .8em; text-align:left; cursor:pointer;
+  background:var(--aj-renglon); border:1px solid var(--aj-borde); border-radius:12px; }
+html[data-ajuste-alto-contraste] .cv-aj-renglon, html[data-ajuste-clase] .cv-aj-renglon{ border-width:2px; }
+.cv-aj-nombre{ flex:1; font-weight:600; }
+.cv-aj-valor{ color:var(--aj-suave); font-size:.9em; text-align:right; }
+.cv-aj-opciones{ display:none; padding:.3em .1em .8em; }
+.cv-aj-ajuste.abierto .cv-aj-opciones{ display:block; }
+.cv-aj-seg{ display:flex; flex-wrap:wrap; gap:.35em; }
+.cv-aj-seg button{ flex:1 1 auto; min-height:44px; padding:.3em .8em; border-radius:10px; border:1px solid var(--aj-borde); background:var(--aj-fondo); cursor:pointer; }
+.cv-aj-seg button[aria-pressed=true]{ background:var(--aj-acento); border-color:var(--aj-acento); color:var(--aj-sobre)!important; font-weight:600; }
+.cv-aj input[type=range]{ width:100%; min-height:44px; accent-color:var(--aj-acento); }
+.cv-aj select, .cv-aj input[type=number]{ width:100%; min-height:44px; padding:0 .6em; border-radius:10px; border:1px solid var(--aj-borde); background:var(--aj-fondo); }
+.cv-aj-otra{ display:block; margin-top:.5em; font-size:.88em; }
+.cv-aj-otra[hidden]{ display:none; }
+.cv-aj-chico{ display:inline-flex; align-items:center; min-height:44px; margin-top:.5em; padding:.3em .9em; border-radius:999px; border:1px solid var(--aj-borde); background:var(--aj-renglon); cursor:pointer; color:inherit; text-decoration:none; }
+.cv-aj-nota{ margin:.5em .1em 0; font-size:.82em; color:var(--aj-suave); }
+.cv-aj-avanzadas{ margin:.4em 0; }
+.cv-aj-avanzadas summary{ min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--aj-suave); font-size:.9em; }
+.cv-aj-pie{ flex:none; padding:.7em 1em; border-top:1px solid var(--aj-borde); display:flex; }
+.cv-aj-restablecer{ flex:1; min-height:48px; border-radius:999px; border:1px solid var(--aj-borde); background:var(--aj-fondo); cursor:pointer; }
+.cv-aj :focus-visible{ outline:3px solid var(--aj-acento); outline-offset:2px; }
+html[data-ajuste-clase] .cv-aj :focus-visible{ outline-width:5px; }
