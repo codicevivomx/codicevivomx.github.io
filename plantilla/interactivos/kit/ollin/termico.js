@@ -8,8 +8,14 @@
 //     T_eb sale de la presión del ambiente y de lo disuelto (fracción molar del agua), no es una constante.
 //   · Radiación siempre encendida (linealizada con la T del inicio del paso), evaporación de superficie, disolución y
 //     cristalización, secado con su asiento, flama por zonas continuas y «temperatura cerca de la mano» (peligro).
-// Lo que esta versión todavía NO simula (queda dicho en `limites` y en docs/motor.md §18): hervor violento (§2.7),
-// hollín, daño por temperatura (grietas, quemado), gas suelto y llamarada, y el gasto real de gas (falta el dato).
+//   · Alambre delgado (1.1.0; docs/referencias/calor.md §2, aprobado por Gato el 16 dic): un objeto con `alambre:
+//     "nicrom_0.5mm"` no recibe watts de la flama: se acerca a su temperatura máxima en la flama azul con τ calentar y
+//     al ambiente con τ enfriar (los dos de la tabla). Bandera y evento «alambre_rojo» al llegar a rojo_C (800 °C).
+//   · Aviso de ebullición violenta (1.1.0; §5 del mismo fichero): un recipiente de boca angosta (`boca_angosta: true`)
+//     con líquido quieto, en la flama y cerca de hervir, emite «ebullicion_violenta» para que Tlamatini pida apuntar
+//     la boca lejos y mover el tubo. Es el AVISO del riesgo: la proyección misma no se simula.
+// Lo que esta versión todavía NO simula (queda dicho en `limites` y en docs/motor.md §18): la proyección del hervor
+// violento (§2.7), hollín, daño por temperatura (grietas, quemado), gas suelto y llamarada, y el gasto real de gas.
 import datos from "./datos/termico.json" with { type: "json" };
 import { presionDeAltitud_Pa } from "./ambiente.js";
 
@@ -26,7 +32,7 @@ const noNeg = (/** @type {any} */ v, /** @type {string} */ que) => { if (num(v, 
 
 /** @type {import("./nucleo.js").Modulo} */
 export const termico = {
-  id: "termico", version: "1.0.0", interfaz: 1, requiere: [],
+  id: "termico", version: "1.1.0", interfaz: 1, requiere: [],
   libros: {
     energia: { unidad: "J" },
     masa: { unidad: "kg", porSustancia: SUST, partes: PARTES, noNegativa: true },
@@ -45,6 +51,7 @@ export const termico = {
     agitacion: { unidad: "0–1", inicial: 0, min: 0, max: 1 }, mezcla_sin_datos: { unidad: "0/1", inicial: 0, min: 0, max: 1 },
     llave: { unidad: "grados", inicial: 0, min: 0, max: 360 }, collarin: { unidad: "grados", inicial: 0, min: 0, max: 360 },
     encendida: { unidad: "0/1", inicial: 0, min: 0, max: 1 }, tipo_flama: { unidad: "0–4", inicial: 0, min: 0, max: 4 }, util_W: { unidad: "W", inicial: 0, min: 0, max: 1e6 },
+    cerca_azul: { unidad: "0–1", inicial: 0, min: 0, max: 1 }, rojo: { unidad: "0/1", inicial: 0, min: 0, max: 1 }, riesgo_violenta: { unidad: "0/1", inicial: 0, min: 0, max: 1 },
     sostiene: { unidad: "índice", inicial: -1, min: -1, max: 1e6 }, mano_K: { unidad: "K", inicial: T_REF + 20, min: T_MIN, max: T_MAX }, mano_nivel: { unidad: "0/1/2", inicial: 0, min: 0, max: 2 }, mano_causa: { unidad: "índice", inicial: -1, min: -1, max: 1e6 },
   },
   derivadas: { temperatura: { unidad: "K", min: T_MIN, max: T_MAX, lectura: "°C" } },
@@ -60,10 +67,13 @@ export const termico = {
     se_enciende: {}, se_apaga: {},
     peligro_aviso: { umbral: true, entra: "lo más caliente cerca de la mano llega a peligro.aviso_C (o baja de rojo a aviso)", sale: "baja de aviso_C − histeresis_C", evento_salida: "peligro_pasa" },
     peligro_rojo: { umbral: true, atencion: true, entra: "llega a peligro.rojo_C", sale: "baja de rojo_C − histeresis_C" },
+    alambre_rojo: { umbral: true, entra: "el alambre llega a su rojo_C (tabla «alambres»: 800 °C, rojo cereza opaco)", sale: "baja de rojo_C − histeresis_rojo_C", evento_salida: "alambre_deja_el_rojo" },
+    ebullicion_violenta: { umbral: true, atencion: true, entra: "recipiente de boca angosta en la flama, líquido quieto y a menos de ebullicion_violenta.margen_C de hervir", sale: "se retira de la flama, se agita, se seca o se enfría margen_C + histeresis_C", evento_salida: "ebullicion_violenta_pasa" },
   },
   limites: [
     { que: "Un cuerpo, una sola temperatura", deja_de_valer: "cuerpo largo o grueso calentado de un lado", hace: "la pieza lo parte en tramos" },
-    { que: "El líquido es una sola temperatura", deja_de_valer: "líquido quieto calentado solo del fondo (hervor violento, §2.7)", hace: "todavía no se simula: no hay evento «proyecta»" },
+    { que: "El líquido es una sola temperatura", deja_de_valer: "líquido quieto calentado solo del fondo (hervor violento, §2.7)", hace: "la proyección no se simula (no hay evento «proyecta»); sí se avisa el riesgo con «ebullicion_violenta»" },
+    { que: "El alambre delgado sigue una exponencial de calibración", deja_de_valer: "otra flama que la azul de 1300 °C, otro grosor, alambre a medias dentro de la flama", hace: "solo calienta en la flama azul; cada grosor es una fila de la tabla «alambres»; se aleja ≤ 27 °C del modelo completo" },
     { que: "Método de primer orden (Euler implícito)", deja_de_valer: "algo cambia más rápido que el paso de 50 ms", hace: "llega al mismo final y conserva la energía; el camino se suaviza" },
     { que: "La flama es una zona con potencia de calibración", deja_de_valer: "viento, varias flamas sobre un mismo cuerpo", hace: "cada cuerpo recibe de una sola flama; el viento no se simula" },
     { que: "Potencia de la flama sin gasto de gas", deja_de_valer: "se quiere saber cuánto gas se gasta o cuánto gas suelto hay", hace: "no se simula: falta el gasto del mechero («verificar»)" },
@@ -92,6 +102,8 @@ export const termico = {
     const m = ctx.mio = {
       N, KMAX, iAmb: ctx.indice("ambiente"), iEst: ctx.indice("estante"), iFue: ctx.indice("fuente"), iMano: ctx.indice("mano"),
       tipo: new Uint8Array(N), de: i32(N), cont: i32(N), Cf: f64(N), Ga: f64(N), eA: f64(N), Asup: f64(N), Amoj: f64(N), flamas: /** @type {number[]} */ ([]),
+      // alambre delgado (τ de la tabla) y recipientes de boca angosta
+      tauCal: f64(N), TmaxK: f64(N), rojoK: f64(N), histRojo: f64(N), brillaK: f64(N), Gw: f64(N), Gf: f64(N), angosta: new Uint8Array(N), viol: /** @type {any} */ (null),
       // sustancias
       cl: f64(NS), cs: f64(NS), cv: f64(NS), Lv: f64(NS), Tn: f64(NS), Mm: f64(NS), iones: f64(NS), rho: f64(NS), volatil: new Uint8Array(NS), soluto: new Uint8Array(NS),
       antE: f64(NS * 3), antV: f64(NS * 3), sol: /** @type {number[][][]} */ ([]),
@@ -130,6 +142,16 @@ export const termico = {
         if (!(masa > 0)) throw new Error(`Ollin: «${x.id}» necesita masa_g mayor que cero`);
         m.Cf[i] = masa * c; m.Ga[i] = (p.h_aire_W_m2K === undefined ? hAire : noNeg(p.h_aire_W_m2K, `${x.id}.h_aire_W_m2K`)) * area;
         m.eA[i] = (p.emisividad === undefined ? emis : noNeg(p.emisividad, `${x.id}.emisividad`)) * area;
+        if (p.alambre !== undefined) {
+          const a = (/** @type {string} */ prop) => noNeg(ctx.dato("alambres", p.alambre, prop), `alambres.${p.alambre}.${prop}`);
+          const tc = a("tau_calentar_s"), te = a("tau_enfriar_s"); if (!(tc > 0) || !(te > 0)) throw new Error(`Ollin: los tiempos del alambre «${p.alambre}» deben ser mayores que cero`);
+          m.tauCal[i] = tc; m.TmaxK[i] = T_REF + a("maximo_en_flama_C"); m.rojoK[i] = T_REF + a("rojo_C"); m.histRojo[i] = a("histeresis_rojo_C"); m.brillaK[i] = T_REF + a("deja_de_brillar_C");
+          m.Ga[i] = m.Cf[i] / te; m.eA[i] = 0;                                  // aire y radiación van juntos en τ enfriar
+        }
+        if (p.boca_angosta) {
+          m.angosta[i] = 1;
+          if (!m.viol) { const v = ctx.cal("termico.ebullicion_violenta"); m.viol = { margen: noNeg(v.margen_C, "termico.ebullicion_violenta.margen_C"), hist: noNeg(v.histeresis_C, "termico.ebullicion_violenta.histeresis_C"), agita: noNeg(v.agitacion_min, "termico.ebullicion_violenta.agitacion_min") }; }
+        }
       }
       m.cuAire[i] = ctx.cuenta("energia", i, 0, m.iAmb, 0, "al aire"); m.cuRad[i] = ctx.cuenta("energia", i, 0, m.iAmb, 0, "radiación");
       m.cuFuente[i] = ctx.cuenta("energia", m.iFue, 0, i, 0, "fuente de calor");
@@ -155,7 +177,7 @@ export const termico = {
     }
     m.xK = ctx.extras(KMAX * 3); m.xAmb = ctx.extras(4);
     for (const k of Object.keys(termico.campos || {})) m["o_" + k] = ctx.campo(k);
-    m.evs = {}; for (const k of ["hierve", "deja_de_hervir", "se_seca", "casi_seco", "cristaliza", "se_satura", "caliente", "se_enfria", "se_enciende", "se_apaga", "peligro_aviso", "peligro_rojo", "peligro_pasa"]) m.evs[k] = ctx.evento(k);
+    m.evs = {}; for (const k of ["hierve", "deja_de_hervir", "se_seca", "casi_seco", "cristaliza", "se_satura", "caliente", "se_enfria", "se_enciende", "se_apaga", "peligro_aviso", "peligro_rojo", "peligro_pasa", "alambre_rojo", "alambre_deja_el_rojo", "ebullicion_violenta", "ebullicion_violenta_pasa"]) m.evs[k] = ctx.evento(k);
   },
 
   iniciar(ctx, e) {
@@ -180,12 +202,12 @@ export const termico = {
 
   paso(ctx, e, dt) {
     const m = ctx.mio, N = m.N, cq = ctx.colaCu, qq = ctx.colaQ, mat = ctx.mat, idt = 1 / dt, oCuar = ctx.oCuar;
-    const { A, b, x, T, C, Gr, Gi, src, act, fijo, teb, md, tipo, de, casE, casM, Cf, Ga, eA } = m;
+    const { A, b, x, T, C, Gr, Gi, src, act, fijo, teb, md, tipo, de, casE, casM, Cf, Ga, eA, Gw, Gf } = m;
     const Ta = e[m.xAmb], P = e[m.xAmb + 1], hum = e[m.xAmb + 2], corr = 1 + e[m.xAmb + 3];
     let nq = 0;
     // 1. capacidad y temperatura de cada nodo, derivadas de su entalpía y de lo que contiene
     for (let i = 0; i < N; i++) {
-      act[i] = 0; Gr[i] = 0; Gi[i] = 0; src[i] = 0;
+      act[i] = 0; Gr[i] = 0; Gi[i] = 0; src[i] = 0; Gw[i] = 0; Gf[i] = 0;
       if (tipo[i] > 1 || e[oCuar + i]) continue;
       let c = Cf[i], mliq = 0;
       if (tipo[i] === 1) {
@@ -204,6 +226,9 @@ export const termico = {
       T[i] = t; act[i] = 1;
       Gr[i] = SIGMA * eA[i] * (t * t + Ta * Ta) * (t + Ta);                     // radiación siempre encendida, linealizada
       src[i] = e[m.o_potencia_W + i] + e[m.o_flama_W + i];
+      Gw[i] = Ga[i];
+      // alambre delgado: en la flama azul va hacia su máximo con τ calentar; fuera, al ambiente con τ enfriar
+      if (m.tauCal[i] > 0) { const cf = e[m.o_cerca_azul + i]; Gw[i] = (1 - cf) * Ga[i]; Gf[i] = cf * c / m.tauCal[i]; }
       if (tipo[i] !== 1) continue;
       Gi[i] = (mliq > M_MIN ? m.hPel : m.hSeco) * m.Amoj[i];                    // pared del recipiente ↔ contenido
       if (!(mliq > M_MIN)) { e[m.o_hirviendo + i] = 0; teb[i] = 0; continue; }
@@ -224,7 +249,7 @@ export const termico = {
       for (let i = 0; i < N; i++) {
         fijo[i] = !act[i] || e[m.o_hirviendo + i] ? 1 : 0;
         if (fijo[i]) { A[i * N + i] = 1; b[i] = act[i] ? teb[i] : 0; }
-        else { const g = Ga[i] + Gr[i]; A[i * N + i] = C[i] * idt + g; b[i] = C[i] * idt * T[i] + g * Ta + src[i]; }
+        else { const g = Gw[i] + Gr[i]; A[i * N + i] = C[i] * idt + g + Gf[i]; b[i] = C[i] * idt * T[i] + g * Ta + src[i] + Gf[i] * m.TmaxK[i]; }
       }
       for (let i = 0; i < N; i++) { const g = Gi[i]; if (g > 0 && act[i] && act[de[i]]) enlazar(A, b, fijo, teb, N, de[i], i, g); }
       for (let k = 0; k < m.KMAX; k++) {
@@ -257,7 +282,8 @@ export const termico = {
     for (let i = 0; i < N; i++) {
       if (!act[i]) continue;
       const d = x[i] - Ta;
-      if (Ga[i] !== 0) { cq[nq] = m.cuAire[i]; qq[nq++] = Ga[i] * d * dt; }
+      if (Gw[i] !== 0) { cq[nq] = m.cuAire[i]; qq[nq++] = Gw[i] * d * dt; }
+      if (Gf[i] !== 0) { cq[nq] = m.cuFlama.get(e[m.o_flama_de + i] * N + i); qq[nq++] = Gf[i] * (m.TmaxK[i] - x[i]) * dt; }
       if (Gr[i] !== 0) { cq[nq] = m.cuRad[i]; qq[nq++] = Gr[i] * d * dt; }
       const p = e[m.o_potencia_W + i]; if (p !== 0) { cq[nq] = m.cuFuente[i]; qq[nq++] = p * dt; }
       const f = e[m.o_flama_W + i]; if (f !== 0) { cq[nq] = m.cuFlama.get(e[m.o_flama_de + i] * N + i); qq[nq++] = f * dt; }
@@ -346,6 +372,17 @@ export const termico = {
       const tC = e[m.o_temperatura_K + i] - T_REF;
       if (!e[m.o_caliente + i]) { if (tC > m.cal.entra) { e[m.o_caliente + i] = 1; ctx.emitir(m.evs.caliente, i, tC); } }
       else if (tC < m.cal.sale) { e[m.o_caliente + i] = 0; ctx.emitir(m.evs.se_enfria, i, tC); }
+      if (m.rojoK[i] > 0) {                                                     // bandera del alambre al rojo, con histéresis
+        const t = e[m.o_temperatura_K + i];
+        if (!e[m.o_rojo + i]) { if (t >= m.rojoK[i]) { e[m.o_rojo + i] = 1; ctx.emitir(m.evs.alambre_rojo, i, tC); } }
+        else if (t < m.rojoK[i] - m.histRojo[i]) { e[m.o_rojo + i] = 0; ctx.emitir(m.evs.alambre_deja_el_rojo, i, tC); }
+      }
+      const c = m.cont[i];
+      if (c >= 0 && m.angosta[i]) {                                             // aviso de ebullición violenta (el riesgo, no la proyección)
+        const antes = e[m.o_riesgo_violenta + c], tl = e[m.o_temperatura_K + c], te = e[m.o_ebullicion_K + c];
+        const hay = !e[m.o_seco + c] && !e[oCuar + c] && te > 0 && e[m.o_flama_W + i] > 0 && e[m.o_agitacion + c] < m.viol.agita && tl >= te - m.viol.margen - (antes ? m.viol.hist : 0) ? 1 : 0;
+        if (hay !== antes) { e[m.o_riesgo_violenta + c] = hay; ctx.emitir(hay ? m.evs.ebullicion_violenta : m.evs.ebullicion_violenta_pasa, i, tl - T_REF); }
+      }
     }
     peligro(ctx, e);
   },
@@ -356,7 +393,9 @@ export const termico = {
     if (t === 0) {
       o.temperatura_C = e[m.o_temperatura_K + i] - T_REF; o.caliente = e[m.o_caliente + i] === 1; o.cercania_flama = e[m.o_cercania + i];
       o.calor_de_flama_W = e[m.o_flama_W + i]; o.hollin_mg = null; o.daño = "ninguno";                   // hollín y daño: todavía no se simulan
+      if (m.rojoK[i] > 0) { o.alambre_rojo = e[m.o_rojo + i] === 1; o.brilla = e[m.o_temperatura_K + i] >= m.brillaK[i]; o.en_flama_azul = e[m.o_cerca_azul + i]; }
       const c = m.cont[i];
+      if (c >= 0 && m.angosta[i]) o.riesgo_ebullicion_violenta = e[m.o_riesgo_violenta + c] === 1;
       if (c >= 0) {
         let liq = 0, vol = 0, cris = 0;
         o.disuelto_g = o.disuelto_g || {}; o.solido_g = o.solido_g || {}; o.liquidos_g = o.liquidos_g || {};
@@ -391,7 +430,9 @@ export const termico = {
       const id = ctx.entidades[i].id, t = m.tipo[i];
       if (t === 0) {
         plano(`${id}_temperatura`, (e) => e[m.o_temperatura_K + i] - T_REF); plano(`${id}_caliente`, (e) => e[m.o_caliente + i] === 1);
+        if (m.rojoK[i] > 0) plano(`${id}_alambre_rojo`, (e) => e[m.o_rojo + i] === 1);
         const c = m.cont[i];
+        if (c >= 0 && m.angosta[i]) plano(`${id}_riesgo_ebullicion_violenta`, (e) => e[m.o_riesgo_violenta + c] === 1);
         if (c >= 0) {
           plano(`${id}_hierve`, (e) => e[m.o_hierve + c] === 1);
           plano(`${id}_liquido_g`, (e) => { let s = 0; for (let k = 0; k < NS; k++) s += e[m.casM[k * 3] + c]; return s * 1e3; });
@@ -653,13 +694,15 @@ function cercania(m, e, f, x, y, z) {
  */
 function repartirFlamas(m, e) {
   const N = m.N, ord = m.ord; let n = 0;
-  for (let i = 0; i < N; i++) { if (m.tipo[i] !== 0) continue; e[m.o_flama_W + i] = 0; e[m.o_flama_de + i] = -1; e[m.o_cercania + i] = 0; if (e[m.o_con_pos + i]) ord[n++] = i; }
+  for (let i = 0; i < N; i++) { if (m.tipo[i] !== 0) continue; e[m.o_flama_W + i] = 0; e[m.o_flama_de + i] = -1; e[m.o_cercania + i] = 0; e[m.o_cerca_azul + i] = 0; if (e[m.o_con_pos + i]) ord[n++] = i; }
   for (let a = 1; a < n; a++) { const v = ord[a]; let b = a - 1; while (b >= 0 && e[m.o_pos_y + ord[b]] > e[m.o_pos_y + v]) { ord[b + 1] = ord[b]; b--; } ord[b + 1] = v; }
   for (const f of m.flamas) {
     const util = e[m.o_util_W + f]; let queda = 1;
     for (let a = 0; a < n; a++) {
       const i = ord[a], c = cercania(m, e, f, e[m.o_pos_x + i], e[m.o_pos_y + i], e[m.o_pos_z + i]);
       if (c > e[m.o_cercania + i]) e[m.o_cercania + i] = c;
+      // un alambre delgado no toma watts ni hace sombra: solo cuenta qué tan dentro está de una flama azul
+      if (m.tauCal[i] > 0) { if (e[m.o_tipo_flama + f] === 2 && c > e[m.o_cerca_azul + i]) { e[m.o_cerca_azul + i] = c; e[m.o_flama_de + i] = f; } continue; }
       if (!(c > 0) || !(util > 0) || !(queda > 0)) continue;
       const w = util * c * queda;
       if (w > e[m.o_flama_W + i]) { e[m.o_flama_W + i] = w; e[m.o_flama_de + i] = f; }

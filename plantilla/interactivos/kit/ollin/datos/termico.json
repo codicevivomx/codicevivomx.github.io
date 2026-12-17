@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "fecha": "2026-12-16",
   "nota": "Tabla del módulo térmico de Ollin. Cada valor trae su fuente (claves en «fuentes», las mismas de docs/motor.md §1.4). Un dato sin fuente abierta va con «verificar»: si además no tiene valor (null), la mesa que lo necesite no se arma. Unidades SI salvo que el nombre diga otra cosa.",
   "fuentes": {
@@ -8,7 +8,8 @@
     "O1": "OpenStax, University Physics Volume 1 (CC BY), tabla 14.2",
     "P": "PubChem (PUG-View): etanol CID 702, cloruro de sodio CID 5234, sacarosa CID 5988",
     "F": "Flinn Scientific, citada en plantilla/modelos/mechero/datos.json (fuente S1)",
-    "A": "Arizona State University, citada en plantilla/modelos/mechero/datos.json (fuente S2)"
+    "A": "Arizona State University, citada en plantilla/modelos/mechero/datos.json (fuente S2)",
+    "R": "docs/referencias/calor.md (fichero de referencias de calor). §2, alambre de nicrom: verificado con Claude Science el 16 dic 2026 (modelo de bloque único; script calculos_lab.py) y aprobado por Gato; fichas Nichrome 80 y Kanthal Nikrothal citadas ahí"
   },
   "sustancias": {
     "agua": {
@@ -57,9 +58,20 @@
     "madera": { "calor_especifico": { "valor": 1700, "unidad": "J/(kg·K)", "fuente": "O t. 1.3" } },
     "porcelana": { "calor_especifico": { "valor": null, "verificar": "sin fuente abierta" } },
     "acero_inoxidable": { "calor_especifico": { "valor": null, "verificar": "sin fuente abierta" } },
-    "nicromo": { "calor_especifico": { "valor": null, "verificar": "sin fuente abierta" } },
+    "nicromo": { "calor_especifico": { "valor": 450, "unidad": "J/(kg·K)", "fuente": "R §2 (0.44–0.46 J/(g·°C) a 20 °C; sube a ≈ 0.63 a 800 °C)", "verificar": "valor tomado del fichero; el carril A no abrió la ficha de Kanthal. No cambia los tiempos del alambre (salen de τ), solo cuánta energía guarda" } },
     "laton": { "calor_especifico": { "valor": null, "verificar": "sin fuente abierta" } },
     "tela_asbesto": { "calor_especifico": { "valor": null, "verificar": "sin fuente abierta" } }
+  },
+  "alambres": {
+    "nicrom_0.5mm": {
+      "diametro_mm": { "valor": 0.5, "unidad": "mm", "fuente": "R §2 (aprobado por Gato, 16 dic)" },
+      "tau_calentar_s": { "valor": 1.2, "unidad": "s", "fuente": "R §2: hacia la temperatura máxima en la flama azul (modelo completo: 1.0–1.3 s)" },
+      "maximo_en_flama_C": { "valor": 950, "unidad": "°C", "fuente": "R §2: 862–955 °C en flama de 1300 °C con gases de 1.5 a 6 m/s" },
+      "tau_enfriar_s": { "valor": 4.8, "unidad": "s", "fuente": "R §2: hacia el ambiente (modelo completo: 4.5–5.2 s)" },
+      "rojo_C": { "valor": 800, "unidad": "°C", "fuente": "R §2: bandera alambre_rojo, rojo cereza opaco (aprobado por Gato, 16 dic; antes 900)" },
+      "deja_de_brillar_C": { "valor": 525, "unidad": "°C", "fuente": "R §2: punto de Draper" },
+      "histeresis_rojo_C": { "valor": 25, "unidad": "°C", "ilustrativo": "sin fuente: solo evita que la bandera parpadee justo en 800 °C" }
+    }
   },
   "flama": {
     "azul_punta_C": { "valor_min": 1200, "valor_max": 1500, "unidad": "°C", "fuente": "A («about 1200 °C») y F (1500 °C)" },

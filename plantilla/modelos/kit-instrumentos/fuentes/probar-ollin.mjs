@@ -400,7 +400,7 @@ console.log("Módulo de juguete (regla N5): entra sin tocar el núcleo");
 }
 
 console.log("Determinismo, guardar y cargar");
-let HUELLA = ""; const HUELLA_REF = "abf6b92eaafb2997";
+let HUELLA = ""; const HUELLA_REF = "661b72ae147a3b37";
 {
   const guion = guionDePrueba;
   const TOTAL = PASOS_PRACTICA, op = { depurar: false };

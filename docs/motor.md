@@ -1942,7 +1942,7 @@ de C o esperan a que una pieza use el motor.
 | Archivo | Qué es |
 |---|---|
 | `nucleo.js` | el núcleo, sin física (regla N1, comprobada en la suite): estado en un solo arreglo con doble búfer, libros con asientos y suma compensada, paso como transacción, invariantes, cuarentena, tiempo en pasos enteros, acciones con número de paso, eventos, vista plana, guardar y cargar, huella |
-| `termico.js` | módulo térmico 1.0.0: entalpía como estado, Euler implícito con Cholesky, ebullición con calor latente y presión, lo disuelto sube el punto de ebullición, evaporación, disolución y cristalización, secado, flama por zonas continuas, peligro para la mano (§19.2) |
+| `termico.js` | módulo térmico 1.1.0 (desde el 16 dic: alambre delgado, bandera `alambre_rojo` y aviso `ebullicion_violenta`; docs/ollin-cambios.md): entalpía como estado, Euler implícito con Cholesky, ebullición con calor latente y presión, lo disuelto sube el punto de ebullición, evaporación, disolución y cristalización, secado, flama por zonas continuas, peligro para la mano (§19.2) |
 | `mates.js` | exponencial, logaritmo y potencia propios (fdlibm); huella FNV-1a |
 | `ambiente.js` | de la altitud a la presión y al punto de ebullición del agua (§19.1) |
 | `datos/termico.json` | tablas de §1.4 con fuente; lo que no tiene fuente va sin valor y con «verificar» |
