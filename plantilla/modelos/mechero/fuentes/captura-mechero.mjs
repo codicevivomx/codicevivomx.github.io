@@ -932,6 +932,16 @@ if (va("contorno")) {
 }
 
 if (va("extras")) {
+  // mono (17 dic): «Prepárate» y «Controles alternativos» no quedan abiertos a la vez (uno encima del otro tapaban el lienzo)
+  { await cel(); await reinicia({}); await evalua("document.querySelector('#preparar > summary').click()"); await w(200); await evalua("document.querySelector('#alternativos > summary').click()"); await w(200);
+    const ab = JSON.parse(await evalua("JSON.stringify([document.getElementById('preparar').open, document.getElementById('alternativos').open])"));
+    anota("«Prepárate» y «Controles alternativos» no quedan abiertos a la vez", ab[1] && !ab[0], { preparar: ab[0], alternativos: ab[1] });
+    await evalua("document.getElementById('b-conocer').click()"); await w(200);
+    const c1 = JSON.parse(await evalua("JSON.stringify([__mechero.E.conocer, document.getElementById('alternativos').open])"));
+    await evalua("document.querySelector('#preparar > summary').click()"); await w(200);
+    const c2 = JSON.parse(await evalua("JSON.stringify([__mechero.E.conocer, document.getElementById('preparar').open])"));
+    anota("un panel a la vez: Conocer cierra los paneles y abrir «Prepárate» sale de Conocer", c1[0] && !c1[1] && !c2[0] && c2[1], { c1, c2 });
+    await evalua("document.getElementById('preparar').open = false"); }
   await abrir(1280, 720, false);
   await vista("completa");
   await reinicia(LISTO);
