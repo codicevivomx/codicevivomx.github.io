@@ -55,6 +55,7 @@ revisa(A.ESQUEMA.calidad.avanzado === true && Object.values(A.ESQUEMA).every((r)
   const fuente = readFileSync(new URL("../../../interactivos/kit/ajustes.js", import.meta.url), "utf8").replace(/\/\/.*$/gm, "");
   revisa(!/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|import\s*\()/.test(fuente), "ajustes.js no usa red: nada sale del aparato");
 }
+revisa(A.leer("colores") === "normal" && A.poner("colores", "rojo-verde") && A.poner("colores", "morado") === false && A.leer("colores") === "rojo-verde", "colores: normal | rojo-verde | azul-amarillo (pedido de B)");
 A.restablecer();
 revisa(JSON.stringify(A.todos()) === JSON.stringify(Object.fromEntries(Object.entries(A.ESQUEMA).map(([k, r]) => [k, r.omision]))), "restablecer todo");
 quitar();

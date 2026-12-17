@@ -38,6 +38,7 @@ export const ESQUEMA = {
   altitud: { grupo: "lugar", omision: null, valida: (v) => v === null || (typeof v === "number" && v >= -100 && v <= 5000), texto: "null (la de la ciudad) o metros de −100 a 5000 escritos a mano" },
   letraGrande: { grupo: "vista", omision: false, valida: booleano, texto: "true | false" },
   altoContraste: { grupo: "vista", omision: false, valida: booleano, texto: "true | false" },
+  colores: { grupo: "vista", omision: "normal", valida: lista("normal", "rojo-verde", "azul-amarillo"), texto: "normal | rojo-verde | azul-amarillo (qué colores se confunden; los que son contenido, como el pH o la flama, no cambian)" },
   reducirMovimiento: { grupo: "vista", omision: "auto", valida: lista("auto", "si", "no"), texto: "auto (el del sistema) | si | no" },
   modoClase: { grupo: "clase", omision: false, valida: booleano, texto: "true | false" },
 };
@@ -148,7 +149,8 @@ if (typeof window !== "undefined" && window.addEventListener) {
 
 /**
  * Deja los ajustes de vista en <html> para que el CSS reaccione sin JavaScript (los estilos los diseña B):
- * data-letra-grande, data-alto-contraste, data-movimiento-reducido, data-modo-clase y data-proyector = "si" | "no". Se mantiene al día.
+ * data-letra-grande, data-alto-contraste, data-movimiento-reducido, data-modo-clase y data-proyector = "si" | "no";
+ * data-colores = normal | rojo-verde | azul-amarillo. Se mantiene al día.
  * @param {HTMLElement} [el]
  */
 export function reflejarEnPagina(el = globalThis.document?.documentElement) {
@@ -156,12 +158,13 @@ export function reflejarEnPagina(el = globalThis.document?.documentElement) {
   const poner = () => {
     el.dataset.letraGrande = valores.letraGrande ? "si" : "no";
     el.dataset.altoContraste = valores.altoContraste ? "si" : "no";
+    el.dataset.colores = valores.colores;
     el.dataset.movimientoReducido = movimientoReducido() ? "si" : "no";
     el.dataset.modoClase = valores.modoClase ? "si" : "no";
     el.dataset.proyector = valores.proyector ? "si" : "no";
   };
   poner();
-  const quitar = alCambiar((c) => { if (["letraGrande", "altoContraste", "reducirMovimiento", "modoClase", "proyector"].includes(c.clave)) poner(); });
+  const quitar = alCambiar((c) => { if (["letraGrande", "altoContraste", "colores", "reducirMovimiento", "modoClase", "proyector"].includes(c.clave)) poner(); });
   try { globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").addEventListener("change", poner); } catch { /* sin matchMedia */ }
   return quitar;
 }
