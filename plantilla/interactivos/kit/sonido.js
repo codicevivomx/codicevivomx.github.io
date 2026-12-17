@@ -7,17 +7,23 @@
 // 2.5 kHz y paso bajo de 5 kHz) y un compresor-limitador; cada sonido real se iguala por su volumen medido al bajarlo
 // (RMS máximo en ventanas de 30 ms); ningún sonido se repite en ráfaga (intervalo mínimo por sonido y ≤ 8 a la vez);
 // control de volumen junto al botón de sonido, empieza en 60 % y se recuerda.
+// 17 dic: el volumen se guarda en kit/ajustes.js (almacén del aparato); si otra pestaña o la pantalla de ajustes lo
+// cambia, aquí se oye al momento.
+import * as ajustes from "./ajustes.js";
 let ctx = null, maestro = null, salida = null, ruido = null, zumbido = null, activo = false, luzPrendida = false;
-const CLAVE_VOL = "codice-volumen";
-let volumen = (() => { try { const v = parseFloat(localStorage.getItem(CLAVE_VOL)); return v >= 0 && v <= 1 ? v : 0.6; } catch { return 0.6; } })();
+let volumen = ajustes.leer("volumen");
 export const volumenActual = () => volumen;
 const curva = (v) => v * v * 1.1;                      // el oído oye el volumen en escala logarítmica: 60 % ≈ −9 dB
-export function ponerVolumen(v) {
+function aplicarVolumen(v) {
   volumen = Math.min(1, Math.max(0, v));
-  try { localStorage.setItem(CLAVE_VOL, String(volumen)); } catch { /* sin almacenamiento */ }
   if (salida) salida.gain.setTargetAtTime(curva(volumen), ctx.currentTime, 0.03);
   const r = /** @type {HTMLInputElement | null} */ (document.getElementById("volumen")); if (r && +r.value !== Math.round(volumen * 100)) r.value = String(Math.round(volumen * 100));
 }
+export function ponerVolumen(v) {
+  aplicarVolumen(v);
+  ajustes.poner("volumen", volumen);
+}
+ajustes.alCambiar((c) => aplicarVolumen(c.valor), "volumen");
 
 export const sonidoActivo = () => activo;
 

@@ -17,12 +17,16 @@ import { elegir, crearMezcla, etiqueta, ACCIONES } from "./caquiztli-nucleo.js";
 import { EVENTOS } from "./sonidos/eventos.js";
 import { BANCO } from "./sonidos/banco.js";
 import { VETOS } from "./sonidos/vetos.js";
+import * as ajustes from "./ajustes.js";
 
 const GAN = 0.6, VARIA = 0.04;
 // mientras el archivo baja (o si falta), el sintetizado de kit/sonido.js que más se le parece
 const RESPALDO = { clic: "interruptor", golpe: "tope", "golpe suave": "tope", gotear: "gota", crujir: "crujido" };
 const reloj = () => performance.now() / 1000;
-let vetosAparato = [], eleccion = {};
+/** @type {string[]} */
+let vetosAparato = [];
+/** @type {ReturnType<typeof elegir>} */
+let eleccion = {};
 const piezas = new Map();                                  // pieza → S (para volver a declarar si cambian los vetos)
 const mezcla = crearMezcla({ reloj, encendido: sonidoActivo });
 
@@ -91,5 +95,9 @@ export function crearSonido({ pieza }) {
   S._declarar();
   return S;
 }
+
+// los vetos de este aparato (kit/ajustes.js): al cargar y cada vez que cambian
+vetarEnAparato(ajustes.leer("sonidosVetados"));
+ajustes.alCambiar((c) => vetarEnAparato(c.valor), "sonidosVetados");
 
 /** @type {any} */ (window).__caquiztli = { registro: mezcla.registro, vaciar: mezcla.vaciar, eleccion: eleccionActual };

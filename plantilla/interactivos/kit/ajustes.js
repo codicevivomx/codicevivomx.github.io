@@ -132,5 +132,24 @@ if (typeof window !== "undefined" && window.addEventListener) {
   });
 }
 
+/**
+ * Deja los ajustes de vista en <html> para que el CSS reaccione sin JavaScript (los estilos los diseña B):
+ * data-letra-grande, data-alto-contraste, data-movimiento-reducido y data-modo-clase = "si" | "no". Se mantiene al día.
+ * @param {HTMLElement} [el]
+ */
+export function reflejarEnPagina(el = globalThis.document?.documentElement) {
+  if (!el) return () => {};
+  const poner = () => {
+    el.dataset.letraGrande = valores.letraGrande ? "si" : "no";
+    el.dataset.altoContraste = valores.altoContraste ? "si" : "no";
+    el.dataset.movimientoReducido = movimientoReducido() ? "si" : "no";
+    el.dataset.modoClase = valores.modoClase ? "si" : "no";
+  };
+  poner();
+  const quitar = alCambiar((c) => { if (["letraGrande", "altoContraste", "reducirMovimiento", "modoClase"].includes(c.clave)) poner(); });
+  try { globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").addEventListener("change", poner); } catch { /* sin matchMedia */ }
+  return quitar;
+}
+
 /** Solo para pruebas: vuelve a leer el almacenamiento (como si la página recargara). */
 export function _recargar() { valores = cargar(); }

@@ -18,6 +18,7 @@
 // máximo sigue dando todo el detalle de la foto).
 // Qué NUNCA se toca: perillas y controles, física, sonidos, Guíame, errores con consecuencia, zoom de fotos reales.
 import { ajustarMosaico } from "./mosaico.js";
+import { leer as leerAjuste } from "./ajustes.js";
 
 export const NIVELES = ["ligera", "media", "alta"];
 export const PARAMETROS = {
@@ -60,12 +61,14 @@ export function detectar({ gl, nav = globalThis.navigator || {} } = /** @type {R
 }
 
 export function crearCalidad({ renderer, alCambiar, buscar = globalThis.location?.search || "" } = /** @type {Record<string, any>} */ ({})) {
-  const pedida = new URLSearchParams(buscar).get("calidad");
+  // el enlace manda; si no trae ?calidad=, la que se eligió en los ajustes del aparato (kit/ajustes.js; «auto» = detectar).
+  // Se lee al abrir la práctica: cambiarla a media sesión aplica la próxima vez (el antialias se decide al crear el renderer).
+  const pedida = new URLSearchParams(buscar).get("calidad") || leerAjuste("calidad");
   const forzada = NIVELES.includes(pedida) ? pedida : null;
   const det = detectar({ gl: renderer?.getContext?.() || contextoDePrueba() });
   const Q = {
     nivel: forzada || det.nivel, forzada: !!forzada, deteccion: det,
-    historia: [{ nivel: forzada || det.nivel, razon: forzada ? "?calidad= en el enlace" : det.razon, t: 0 }],
+    historia: [{ nivel: forzada || det.nivel, razon: forzada ? (new URLSearchParams(buscar).get("calidad") ? "?calidad= en el enlace" : "ajustes del aparato") : det.razon, t: 0 }],
     get p() { return PARAMETROS[Q.nivel]; },
     dpr(base = globalThis.devicePixelRatio || 1) { return Math.min(base, PARAMETROS[Q.nivel].dpr); },
     dprCampo(base = globalThis.devicePixelRatio || 1) { return Math.min(base, PARAMETROS[Q.nivel].dprCampo); },

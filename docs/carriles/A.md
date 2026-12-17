@@ -1007,3 +1007,17 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
   Pruebas: `probar-maitl-nucleo.mjs` §11 (node, con mono de 20 000 pasos) y `probar-maitl-gestos.mjs` (Chrome).
 - **Mono por pantalla:** `PANTALLA=360x640 | 390x844 | 412x915 | pc` en `probar-mono.mjs` («pc» = 1280 × 800 a DPR 1
   **con dedos**: el mono solo sabe tocar; el mouse no se prueba ahí).
+
+## 17 dic · Caquiztli construido, ajustes.js y las dos piezas de ejemplo
+
+- **Caquiztli** (`docs/sonido.md` §0): el motor elige el sonido por material · acción; Gato solo veta
+  (`kit/sonidos/vetos.js` para todos, `ajustes.sonidosVetados` en un aparato). Banco de 376 sonidos generado de la sala
+  (`hacer-banco-sonidos.mjs`); fuera, los 4 genéricos reciclados. CI: `npm run revisar:sonido`.
+  **Decisiones mías, por confirmar con Gato:** las etiquetas de los 91 objetos de la sala (tabla `ETIQUETAS` en
+  `hacer-banco-sonidos.mjs`; ahí se corrigen); volumen parejo = la misma ganancia (0.6) para todo sobre la igualación
+  RMS que ya existía, así que los tornillos y perillas, que antes iban más bajos (0.32–0.5), ahora suenan como los
+  golpes; el crujido del objetivo de 40× pasó de sintetizado a un archivo de la sala.
+- **ajustes.js**: 9 campos validados, avisos de cambio (también entre pestañas), migra `codice-volumen` y
+  `cv-manos-estilo`. Prueba en node en la CI (`npm run revisar:ajustes`). `kit/calidad.js` usa la calidad del aparato
+  si el enlace no trae `?calidad=`.
+- Pedidos a C para pasar sus piezas: `docs/carriles/C.md` (17 dic).

@@ -255,7 +255,7 @@ await evalua("__demo.aviso(''); window.__sonidos = []");
 await arrastrarMano("laminilla", 1); await w(300);
 res.push({ prueba: "mano: con la pinza cerrada la laminilla no se mueve", lam: await evalua("__demo.E.lam"), ok: (await evalua("__demo.E.lam")) === 0 && (await evalua("__demo.E.laminilla")) === true });
 await arrastrarMano("pinza", 0.5); await w(700);
-res.push({ prueba: "mano: la pinza a medias regresa sola con clic", pinza: await evalua("__demo.E.pinza"), sonidos: await evalua("JSON.stringify(window.__sonidos)"), ok: (await evalua("__demo.E.pinza")) === 0 && (await evalua("(window.__sonidos || []).includes('microscopio/pinza') || !window.__sonidoActivo")) !== false });
+res.push({ prueba: "mano: la pinza a medias regresa sola con clic", pinza: await evalua("__demo.E.pinza"), sonidos: await evalua("JSON.stringify(window.__sonidos)"), ok: (await evalua("__demo.E.pinza")) === 0 && (await evalua("(window.__sonidos || []).includes('microscopio/pinza.cierra') || !window.__sonidoActivo")) !== false });
 await arrastrarMano("pinza", 1.6); await w(700);
 res.push({ prueba: "mano: la pinza hasta su tope se queda abierta", pinza: await evalua("__demo.E.pinza"), guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.E.pinza")) === 1 && (await evalua("__demo.guia()")) === "laminilla" });
 await foto("cel-mano-pinza-abierta.png");
@@ -804,26 +804,26 @@ if (va("usabilidad")) {
   res.push({ prueba: "sonido: al tocar → «Silenciar» y zumbido del LED (luz ya prendida)", ...(await btn()), sonidos: await sonidos(), ok: (await btn()).label === "Silenciar" && (await sonidos()).includes("zumbido") });
   await foto("cel-sonido-activo.png");
   await probar("interruptor", "toque", "E.luz"); await probar("interruptor", "toque", "E.luz");
-  res.push({ prueba: "sonido: clic del interruptor", ok: (await sonidos()).filter((x) => x === "microscopio/interruptor").length === 2 });
+  res.push({ prueba: "sonido: clic del interruptor", ok: (await sonidos()).filter((x) => x === "microscopio/interruptor.cambia").length === 2 });
   await evalua("window.__vibraciones = []");
   await evalua("__demo.irA('revolver', true)"); await w(300); await probar("revolver", "toque", "E.rev"); await w(1200);
-  res.push({ prueba: "sonido + vibración: clic al encajar el revólver", sonidos: (await sonidos()).slice(-3), vibr: await evalua("JSON.stringify(window.__vibraciones)"), ok: (await sonidos()).includes("microscopio/revolver") && (await evalua("window.__vibraciones.length")) >= 1 });
+  res.push({ prueba: "sonido + vibración: clic al encajar el revólver", sonidos: (await sonidos()).slice(-3), vibr: await evalua("JSON.stringify(window.__vibraciones)"), ok: (await sonidos()).includes("microscopio/revolver.encaja") && (await evalua("window.__vibraciones.length")) >= 1 });
   await evalua("__demo.E.rev = 4; __demo.E.revVis = 4; __demo.E.platina = -0.01; window.__vibraciones = []");     // 4× otra vez
   await evalua("__demo.irA('tornillos', true)"); await w(300);
-  const n0 = (await sonidos()).filter((x) => x === "roce:microscopio/macro").length;
+  const n0 = (await sonidos()).filter((x) => x === "roce:microscopio/macro.gira").length;
   await probar("macro", [0, -60], "E.platina");
-  res.push({ prueba: "sonido: el macro suena de corrido al girar (roce, no clics)", roces: (await sonidos()).filter((x) => x === "roce:microscopio/macro").length - n0, clics: (await sonidos()).filter((x) => x === "microscopio/macro").length, ok: (await sonidos()).filter((x) => x === "roce:microscopio/macro").length - n0 >= 1 && !(await sonidos()).includes("microscopio/macro") });
+  res.push({ prueba: "sonido: el macro suena de corrido al girar (roce, no clics)", roces: (await sonidos()).filter((x) => x === "roce:microscopio/macro.gira").length - n0, clics: (await sonidos()).filter((x) => x === "microscopio/macro.gira").length, ok: (await sonidos()).filter((x) => x === "roce:microscopio/macro.gira").length - n0 >= 1 && !(await sonidos()).includes("microscopio/macro") });
   const pmac = await puntoDe("macro"), tope0 = await evalua("__demo.sesion().errores.tope || 0");
   await arrastrar(pmac.x, pmac.y, 0, 400, 16, 600);                         // bajar hasta el tope de abajo (y seguir girando)
   res.push({ prueba: "resumen: forzar el tornillo en el tope cuenta un error", tope: (await evalua("__demo.sesion().errores.tope || 0")) - tope0,
     ok: (await evalua("__demo.sesion().errores.tope || 0")) - tope0 >= 1 });
   res.push({ prueba: "vibración: tope del tornillo", platina: await evalua("__demo.E.platina"), vibr: await evalua("JSON.stringify(window.__vibraciones)"), ok: (await evalua("__demo.E.platina")) === -0.02 && (await evalua("window.__vibraciones.length")) >= 1 });
   await tocarSel("#b-laminilla"); await w(200); await tocarSel("#cajon [data-muestra=hoja]"); await evalua("__demo.cambioRapido()"); await w(300);
-  res.push({ prueba: "sonido: vidrio al cambiar laminilla", ok: (await sonidos()).includes("microscopio/laminilla") });
+  res.push({ prueba: "sonido: vidrio al cambiar laminilla", ok: (await sonidos()).includes("microscopio/laminilla.toca") });
   await evalua("__demo.E.rev = 6; __demo.E.revVis = 6; __demo.E.platina = 0; __demo.E.micro = 0; __demo.E.macroCrudo = 0");    // 40× enfocado
   await evalua("__demo.irA('tornillos', true)"); await w(400);
   const pm2 = await puntoDe("macro"); await arrastrar(pm2.x, pm2.y, 0, -60, 6, 500);
-  res.push({ prueba: "sonido: crujido al chocar con 40× (+ aviso en pantalla)", aviso: await evalua("document.getElementById('aviso').textContent"), ok: (await sonidos()).includes("crujido") && !(await evalua("document.getElementById('aviso').hidden")) });
+  res.push({ prueba: "sonido: crujido al chocar con 40× (+ aviso en pantalla)", aviso: await evalua("document.getElementById('aviso').textContent"), ok: (await sonidos()).includes("microscopio/objetivo.cruje") && !(await evalua("document.getElementById('aviso').hidden")) });
   await foto("cel-choque-40x.png");
   await tocarSel("#b-sonido"); await w(300);                               // con sonido: abre el panelito (volumen y «Silenciar»)
   res.push({ prueba: "sonido: tocar «Sonido» con sonido abre el volumen (no apaga)", ...(await btn()), ok: (await btn()).label === "Silenciar"

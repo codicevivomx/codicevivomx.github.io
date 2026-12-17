@@ -1258,3 +1258,22 @@ GPU por software: los tiempos no valen como medida.
 3. **Bugs del mono de la noche** que son de piezas: `docs/bugs-noche-A.md` (cada uno con semilla, pantalla y pasos).
    El que más importa: **bug 3**, un pellizco sobre el 3D agranda la página entera (vacunas y probeta). En la probeta se
    repite exacto con `PIEZAS=probeta PANTALLA=412x915 SEMILLA=7 MONO=1000` (evento 199), justo después de «Leer de cerca».
+
+## Pedidos de A a C · 17 dic · sonido (Caquiztli) y ajustes del aparato
+
+Ejemplo que corre: `microscopio-demo/demo.js` y `estereoscopio/estereo.js` (commit «Microscopio y estereoscopio con
+Caquiztli y ajustes.js»). Manual corto en `docs/sonido.md` §0. Cuando pases cada pieza (una por commit):
+
+1. **Sonido.** Agrega sus eventos a `kit/sonidos/eventos.js` como `"mechero/cerillo.raspa": "cerillo · raspar"`
+   (material y acción del vocabulario de `kit/caquiztli-nucleo.js`; si el sonido es de otro objeto de la sala,
+   `{ material, accion, origen: "mechero/cerillo" }`). En la pieza: `const S = crearSonido({ pieza: "mechero" })`;
+   cada `sonarObjeto("p/x")` → `S.suena("x.hecho")`; cada `roceMovido("p/x", d, r)` → `S.mueve("x.hecho", d, r)`;
+   cada `sonar.*` genérico → su evento; quita `declararSonidos`. **No escribas archivos:** el motor elige. Corre
+   `npm run revisar:sonido` (falla si un evento se queda sin sonido o si un archivo se cruza entre acciones).
+   Si un evento tuyo no tiene en el banco ningún sonido con su acción, avísame: se agrega a la sala, no a la pieza.
+2. **Ajustes.** `manos/manos.js`: lee y guarda el estilo con `kit/ajustes.js` (`leer("estiloMano")`,
+   `poner("estiloMano", e)`, y `alCambiar(fn, "estiloMano")` para cambiarlo en vivo). La clave vieja `cv-manos-estilo`
+   se sigue escribiendo, así que nada se rompe mientras tanto. En cada pieza, `reflejarEnPagina()` (deja
+   `data-letra-grande`, `data-alto-contraste`, `data-movimiento-reducido`, `data-modo-clase` en `<html>` para el CSS de B).
+   Si una pieza tiene animaciones largas, que las acorte con `movimientoReducido()`. La altitud del aparato
+   (`leer("altitud")`, `null` = la del lugar de la práctica) es para las piezas con Ollin.
