@@ -39,7 +39,7 @@ Desde la semilla 2, 1000 eventos por pieza (no 3000): así cada tanda de las 15 
 - **Arreglo** (`microscopio-demo/demo.js`): sin campo a la vista, el arrastre termina; `limitarCarro()` regresa a 0
   cualquier número roto. **Prueba:** `captura-demo.mjs`, grupo `urgente`, «cerrar el ocular a medio arrastre…».
 
-### 2 · [B · sin arreglar, dudoso] Vacunas: un cuadro de 2.7 s dentro del microscopio del iframe
+### 2 · [→ bug 4] Vacunas: un cuadro de 2.7 s dentro del microscopio del iframe
 
 - **Semilla 1 · 360 × 640 · vacunas · evento 1919.** «un cuadro tardó 2734 ms», dentro del iframe `micro-marco`.
 - **Pasos (los últimos del mono):** «Volver al microscopio», vista «Platina», abrir y cerrar «Controles alternativos»,
@@ -47,8 +47,10 @@ Desde la semilla 2, 1000 eventos por pieza (no 3000): así cada tanda de las 15 
 - **Por qué dudoso:** las corridas usan GPU por software, y en un cambio de vista el microscopio arma texturas y
   contornos. Repetir con la misma semilla; si sale otra vez en el mismo evento, medir en un cel real antes de tocar nada.
   Es de vacunas (C) por el iframe y del microscopio (A) por lo que corre dentro.
+- **Repetido exacto** (semilla 3, 412 px, 1000 eventos): otra vez un cuadro largo (2.4 s) **dentro del iframe**, en otro
+  evento. Es el mismo costo del microscopio del bug 4, no algo propio de vacunas.
 
-### 3 · [M · pedido a C] Vacunas: un pellizco sobre el 3D agranda la página entera
+### 3 · [M · pedido a C, no se repite exacto] Vacunas: un pellizco sobre el 3D agranda la página entera
 
 - **Semilla 3 · 412 × 915 · evento 341** (zoom × 1.93) y **semilla 4 · pc · evento 223** (× 5.00).
 - **Pasos:** dos dedos que bajan sobre el lienzo 3D (en el iframe del microscopio o en la escena) y se separan.
@@ -56,21 +58,31 @@ Desde la semilla 2, 1000 eventos por pieza (no 3000): así cada tanda de las 15 
   pantalla hasta que el alumno des-pellizca. Distinto de la nota 2: aquí los dedos estaban **sobre el lienzo**, donde el
   pellizco sí debe ser de la cámara. Sospecha, sin comprobar: al lienzo (o al iframe) le falta `touch-action: none`
   en vacunas, o lo pierde al cambiar de vista. Pedido a C, con la semilla para repetirlo.
+- **Repetido exacto** (semilla 3, 412 px, 1000 eventos): esta vez no hubo zoom (salió el cuadro largo del bug 4 antes).
+  Salió en dos corridas de cuatro (semillas 3 y 4); depende del momento en que llegan los dedos.
 
-### 4 · [por confirmar] Microscopio: cuadros de varios segundos (8.7 s a 412 px, 3.8 s en pc)
+### 4 · [M · reproducible aquí, por medir en cel] Microscopio: cuadros de varios segundos (8.7 s a 412 px, 3.8 s en pc)
 
 - **Semilla 3 · 412 × 915 · evento 247**, luego «requestAnimationFrame no corrió en 2.5 s» (e799) y «el navegador dejó
   de aceptar toques» (e963). **Semilla 4 · pc · evento 385**: un cuadro de 3.8 s.
 - **Pasos (semilla 3):** tocar «Dibujo» (`o-estilo`) en el ocular, abrir «Controles alternativos», doble toque, tres
   dedos y un arrastre lento.
-- Resultado de repetirlo con la misma semilla: ver abajo («Repeticiones»).
+- **Repetido** (semilla 3, 412 px, ahora con 3000 eventos, así que es otra secuencia): otra vez, un cuadro de 4.5 s en el
+  evento 860 y 8 cuadros de más de 2 s en la corrida, todos con el ocular abierto a 40× tras mover macro, diafragma y
+  revólver. **Es reproducible en este Chrome**; lo que falta saber es si pasa en un cel real, porque aquí la GPU es
+  por software y el ocular a 412 px y DPR 3 pinta un campo de unos 1200 px. Siguiente paso (de día, sin mono): medir
+  con `?captura=ocular&k=2` cuánto tarda un cuadro del ocular a 40× en el cel de Gato; si pasa de 100 ms, el
+  costo está en pintar el campo y se arregla ahí.
+- **Repetido exacto** (semilla 3, 412 px, 1000 eventos): un cuadro de 3.5 s en el evento 878 (antes, 247). El momento
+  cambia, el costo no: no es un gesto, es lo que pesa pintar.
 
-### 5 · [por confirmar] pH: un toque ya no llega a la página
+### 5 · [no se repite] pH: un toque ya no llega a la página
 
 - **Semilla 2 · 390 × 844 · evento 1003**: «tras el mono un toque en 195,422 ya no llega a la página (ningún
   pointerdown)», y luego el arrastre tampoco mueve la cámara.
 - **Pasos:** cerrar «Ponte a prueba», tocar «Guíame» y luego «Tabla», y unos dedos escalonados de la barra hacia
-  arriba. Puede ser el caso de la nota 1 (la tabla abierta encima del lienzo); se repite para saberlo.
+  arriba. Puede ser el caso de la nota 1 (la tabla abierta encima del lienzo).
+- **Repetido exacto** (semilla 2, 390 px, 1000 eventos): pasa. Fue pasajero; se deja anotado por si vuelve.
 
 ## Notas (no son bugs)
 
