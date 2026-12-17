@@ -665,6 +665,7 @@ function armarGuia() {
 function empezarDe(arr) {
   carga3d = null;
   Object.assign(E, { ...INICIAL, ...arr, modo: E.modo, lugar: arr.cargada === "guardada" ? 1 : 0, suma: false, crisol_enfria: practica === "caliente" });
+  casiDicho = false;                               // el «ya casi» se vuelve a decir en cada práctica
   for (const e of ERRORES) e.activo = false;
 }
 function elegirPractica(id) {
