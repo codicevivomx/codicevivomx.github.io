@@ -298,7 +298,7 @@ async function viaje(e, n) {
   { const v0 = await vuelos(), a0 = await acercamientos(), malas = [];
     // todas las paradas, una por una y de regreso a la primera: siempre con disolvencia, sin video, sin acercamiento y sin relieve
     for (const k of [4, ...P.map((_, i) => i).filter((i) => i > 4), 0]) {
-      await aTarjeta(k);
+      if (k) await aTarjeta(k); else { await aTarjeta(0); await alInicio(); }
       const ok = await llega(P[k].id), m = ok ? await revisar(k) : ["no llega"];
       if (ok && !(await js(`document.querySelector("${S} .escenario").dataset.transicion === "fundido" && !document.querySelector("${S} canvas.relieve").classList.contains("ver")`))) m.push("no fue disolvencia o quedó el relieve");
       if (m.length) malas.push(P[k].id + " (" + m.join("; ") + ")");
@@ -327,7 +327,8 @@ async function clase(nombre, ancho) {
     if (!tj || !tj.checkVisibility()) m.push("sin texto");
     else if (ancha) {
       const t = tj.getBoundingClientRect();
-      if (sec.scrollHeight > sec.clientHeight + 1) m.push("no cabe en la pantalla (" + sec.scrollHeight + " de " + sec.clientHeight + " px)");
+      if (sec.scrollHeight > sec.clientHeight + 1) { let peor = null, fondo = 0; for (const e of sec.querySelectorAll("*")) { const b = e.getBoundingClientRect().bottom; if (e.checkVisibility() && b > fondo) { fondo = b; peor = e; } }
+        m.push("no cabe en la pantalla (" + sec.scrollHeight + " de " + sec.clientHeight + " px; lo más bajo: " + (peor ? peor.tagName + "." + peor.className + " a " + Math.round(fondo) : "?") + ")"); }
       if (esc.bottom > pie.top + 1 || t.bottom > pie.top + 1 || t.right > innerWidth + 0.5 || t.top < barra.bottom - 1) m.push("imagen o texto cortados");
     }
     for (const e of sec.querySelectorAll(".tarjeta, .hechos li, h2, h3, .pie-imagen, .hito")) if (e.checkVisibility() && e.scrollWidth > e.clientWidth + 1) m.push("texto que se sale: " + e.textContent.slice(0, 24));

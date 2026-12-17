@@ -123,7 +123,7 @@ function relieve(lienzo) {
     },
     // se quedan solo las vistas de la lista (la que se ve y sus vecinas): un cel no guarda once imágenes en la tarjeta
     conserva(nombres) { for (const [n, t] of vistas) if (!nombres.includes(n) && !(t instanceof Promise)) { gl.deleteTexture(t.color); gl.deleteTexture(t.alto); vistas.delete(n); } },
-    pinta(a, za, da, b, zb, db, mezcla) {
+    pinta(a, za, da, b, zb = za, db = da, mezcla = 0) {
       const A = vistas.get(a), B = b ? vistas.get(b) : A;
       if (!vivo || !A || A instanceof Promise || !B || B instanceof Promise) return false;
       const W = Math.round(Math.min(lienzo.clientWidth * Math.min(devicePixelRatio || 1, 2), CEL.matches ? 960 : 1920)), H = Math.round(W * 9 / 16);

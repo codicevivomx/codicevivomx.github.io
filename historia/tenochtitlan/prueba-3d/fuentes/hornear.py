@@ -201,7 +201,7 @@ def atlas(mi, nombre):
     falta.reshape(TEX, TEX)[::-1].tofile(os.path.join(TRABAJO, nombre + "-falta.gray"))
     por_vista = {VISTAS[k]["id"]: round(float((de == k).sum()) / max(1, len(idx)) * 100, 1) for k in range(len(VISTAS))}
     print("atlas", nombre, "pintado %.1f %% de sus puntos · por vista" % (pintado.mean() * 100), por_vista, "· %.1f s" % (time.time() - t1))
-    return {"puntos": int(len(idx)), "metros_por_punto": round(metros_por_punto, 3), "pintado_pct_de_puntos": round(float(pintado.mean()) * 100, 1), "por_vista_pct": por_vista}
+    return {"color_medio": [round(float(c)) for c in medio], "puntos": int(len(idx)), "metros_por_punto": round(metros_por_punto, 3), "pintado_pct_de_puntos": round(float(pintado.mean()) * 100, 1), "por_vista_pct": por_vista}
 REP = {"atlas": {"suelo": atlas(0, "suelo"), "edificios": atlas(1, "edificios")}}
 
 # ---------- 5. Cuánto quedó sin pintar: puntos repartidos por área ----------
@@ -284,6 +284,8 @@ REP["quedaria_sin_pintar_pct_de_lo_visible"] = round(float(queda.sum()) / max(1,
 print("cámaras sugeridas", json.dumps(sugeridas, ensure_ascii=False), "· %.1f s" % (time.time() - t1))
 
 # ---------- 7. Salida ----------
+REP["color_medio_suelo"] = REP["atlas"]["suelo"]["color_medio"]
+REP["z_suelo"] = round(float(np.percentile(vco[:, 2], 5)), 2)
 REP["malla"] = {"triangulos": int(nt), "objetos": len(nombres), "caja_m": CAJA, "textura": TEX}
 REP["vistas"] = [v["id"] for v in VISTAS]
 json.dump(REP, open(os.path.join(TRABAJO, "reporte.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
