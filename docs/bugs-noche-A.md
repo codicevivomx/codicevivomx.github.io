@@ -25,6 +25,11 @@ Gravedad: **A** el alumno queda atorado o ve algo falso · **M** se nota y se re
 | 5 | 360 × 640 | 15 | 15 788 | 23 min | balanza y microscopio-demo (nota 1) |
 | 6 | 390 × 844 | 15 | 16 275 | 20 min | microscopio-demo (bug 4), vacunas (bug 3), termómetro (nota 1), maitl (nota 4), estereoscopio (no se repite) |
 | 7 | 412 × 915 | 15 | 15 244 | 21 min | microscopio-demo (bug 4), probeta (bug 3), clasifica (bug 6) |
+| 8 | pc | 15 | 16 976 | 24 min | probeta y vacunas (bug 3), vacunas (bug 4), microscopio-demo y separación (nota 5), termómetro (nota 1) |
+
+**Total de la noche:** 8 rondas (una semilla por ronda; 360 px ×2, 390 ×2, 412 ×2, pc ×2) más 9 repeticiones exactas.
+Son 8 semillas por pieza, no las 20 pedidas: cada ronda ocupa ~22 min de semáforo y los tres carriles se turnaron
+toda la noche. Las semillas 9 en adelante siguen pendientes.
 
 Desde la semilla 2, 1000 eventos por pieza (no 3000): así cada tanda de las 15 piezas cabe en menos de 30 min de semáforo.
 
@@ -118,3 +123,7 @@ Desde la semilla 2, 1000 eventos por pieza (no 3000): así cada tanda de las 15 
    la mesa (x = 0.22, z = −0.20: los dos topes), y su revisión final arrastraba hacia afuera. Que no se mueva es lo
    correcto. El mono ahora prueba también el arrastre de regreso (`probar-mono.mjs`) y reporta el estado de la mano de
    Maitl cuando falla esta revisión. El estereoscopio de esa ronda pasa al repetirlo exacto.
+5. **«Un toque ya no llega a la página», solo en pc** (Ollin en la ronda 4, microscopio y separación en la 8): no se
+   repitió exacto en Ollin, y solo pasa con la emulación de dedos a 1280 × 800. Lo más probable es que sea del modo
+   «pc» del mono (toques emulados en una pantalla de escritorio), no de las piezas. Hay que revisarlo en el mono antes
+   de creerle a esas fallas.
