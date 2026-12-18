@@ -28,7 +28,8 @@
   "255,224,192": "patio",
   "255,64,64": "altar",
   "64,192,64": "temazcal",
-  "192,192,64": "embarcadero"
+  "192,192,64": "embarcadero",
+  "64,0,128": "relieve"
  },
  "guia": {
   "persona": {
@@ -135,6 +136,14 @@
    ],
    "que_es": "Construcción cuya forma no tiene fuente: píntala sobria, sin relieves, esculturas ni adornos."
   },
+  "relieve": {
+   "color": [
+    96,
+    128,
+    96
+   ],
+   "que_es": "Sierra o volcán, del modelo de elevación (INEGI y SRTM): respeta su silueta; no agregues ni quites picos, ni subas montañas."
+  },
   "cielo": {
    "color": [
     190,
@@ -176,6 +185,7 @@
   "altar": "muro",
   "temazcal": "muro",
   "embarcadero": "suelo",
+  "relieve": "relieve",
   "(construcción en gris)": "sin_fuente"
  }
 }

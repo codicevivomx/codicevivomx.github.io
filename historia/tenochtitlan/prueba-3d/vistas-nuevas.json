@@ -3,7 +3,7 @@
   "vistas": [
     { "id": "n1-nororiente-110", "nombre": "El recinto desde el nororiente, a 110 m", "pos": [282.6, 185.5, 110], "mira": [-46.5, -4.5, 8], "lente_mm": 28, "cubre_pct": 40.8,
       "que_cubre": "Las caras norte y oriente de todo el recinto, que hoy no ve ninguna pintada: la espalda del Templo Mayor y de sus capillas, el costado oriente del Coatepantli, el calmécac y los palacios del norte.",
-      "no_inventar": ["Escalinatas, puertas o adornos en la espalda (oriente) del Templo Mayor: la maqueta manda; si no hay escalinata, no se pinta.", "Montañas o volcanes al oriente: la maqueta no tiene relieve; detrás está el lago.", "Más edificios dentro del recinto de los que hay en la máscara."] },
+      "no_inventar": ["Escalinatas, puertas o adornos en la espalda (oriente) del Templo Mayor: la maqueta manda; si no hay escalinata, no se pinta.", "Montañas o volcanes que no estén en la guía: el relieve (clase «relieve») es el del modelo de elevación (INEGI y SRTM); no se agregan ni se suben picos.", "Más edificios dentro del recinto de los que hay en la máscara."] },
     { "id": "n2-norte-110", "nombre": "El recinto desde el norte, a 110 m", "pos": [-46.5, 375.5, 110], "mira": [-46.5, -4.5, 8], "lente_mm": 28, "cubre_pct": 6.4,
       "que_cubre": "Las fachadas norte del recinto y de los palacios del lado de Tlatelolco; el costado norte del Templo Mayor (la capilla de Tláloc).",
       "no_inventar": ["Una calzada o un templo grande al norte dentro del cuadro que no estén en la máscara.", "Murallas con almenas en el Coatepantli: su forma no tiene fuente (gris)."] },

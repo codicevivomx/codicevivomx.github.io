@@ -16,7 +16,10 @@
   "Cada mancha magenta de guia.png es una persona y solo eso: ni más ni menos personas de las que hay, y ninguna convertida en bulto, poste o estatua.",
   "Lo gris de guia.png («sin_fuente») no tiene forma conocida: píntalo sobrio, sin relieves, esculturas ni adornos inventados.",
   "No muevas ni agregues edificios, calles, canales ni horizonte: los bordes de bordes.png mandan.",
-  "Montañas o sierra detrás del lago.",
+  "Nada de chimeneas, balcones ni ventanas con vidrio en las casas.",
+  "Las calles son de tierra apisonada: nada de pavimento, banquetas ni guarniciones.",
+  "Las cajas verdes altas y angostas son árboles (en las chinampas, ahuejotes: sauces altos y delgados), no torres ni pilares.",
+  "Montañas o volcanes que no estén en la guía: el relieve (clase «relieve») es el del modelo de elevación (INEGI y SRTM); no se agregan ni se suben picos.",
   "Calles curvas: la retícula es recta.",
   "Casas de varios pisos."
  ],

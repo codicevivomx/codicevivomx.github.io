@@ -54,12 +54,14 @@ PALETA = {
     "altar":      (226, 206, 176),
     "temazcal":   (184, 150, 116),
     "embarcadero": (156, 146, 128),
+    "relieve":    (128, 136, 120),    # sierras y volcanes (supuesto: verde grisáceo de lejanía; la forma es del modelo de elevación)
 }
 GRIS = (150, 150, 150)
 # Color supuesto (arquitectura.md, «Color supuesto»): la forma sigue sin fuente (guía «sin_fuente»), pero el color.png y el
 # 3D usan este color en vez del gris. (prefijo del nombre, tipos, tipo de PALETA o None = el de su propio tipo)
 COLOR_SUPUESTO = [
     ("", ["arbol"], None),                                                     # árboles y ahuejotes: copa verde
+    ("", ["calle"], None),                                                     # calles: tierra apisonada (revisión de A, B3)
     ("palacio_", ["casa"], "azotea"),                                          # palacios: muros encalados
     ("palacio_", ["plataforma", "cimiento", "patio"], None),
     ("barrio_nobles", ["casa"], "azotea"),                                     # casas de nobles: cal y canto
@@ -81,7 +83,7 @@ MASCARA = {
     "hueco": (0, 255, 0),   # en la máscara, «casa»
     "mercancia": (255, 0, 128), "puesto": (0, 128, 255), "objeto": (128, 128, 255),
     "techo_paja": (255, 200, 120), "azotea": (192, 0, 192), "cimiento": (96, 96, 0), "patio": (255, 224, 192),
-    "altar": (255, 64, 64), "temazcal": (64, 192, 64), "embarcadero": (192, 192, 64),
+    "altar": (255, 64, 64), "temazcal": (64, 192, 64), "embarcadero": (192, 192, 64), "relieve": (64, 0, 128),
 }
 # guia.png: un color plano por CLASE de cosa, para que quien pinte (una IA) no confunda una persona con una caja.
 # No lleva sombra ni gris: una persona es magenta tenga o no fuente su forma. «sin_fuente» es solo para construcciones.
@@ -99,13 +101,14 @@ GUIA = {
     "madera":     ((96, 56, 16),    "Vigas de madera: de un puente o las que asoman bajo una azotea."),
     "techo_paja": ((255, 170, 200),  "Techo de paja (zacate) a dos o cuatro aguas, sobre una casa de adobe. Es paja: no tejas, ni madera, ni lámina."),
     "sin_fuente": ((128, 128, 128), "Construcción cuya forma no tiene fuente: píntala sobria, sin relieves, esculturas ni adornos."),
+    "relieve":    ((96, 128, 96),   "Sierra o volcán, del modelo de elevación (INEGI y SRTM): respeta su silueta; no agregues ni quites picos, ni subas montañas."),
     "cielo":      ((190, 220, 255), "Cielo."),
 }
 GUIA_DE = {"agua": "agua", "canal": "agua", "orilla": "suelo", "isla": "suelo", "calzada": "suelo", "calle": "suelo", "dique": "suelo",
            "templo": "muro", "plataforma": "muro", "casa": "muro", "acueducto": "muro", "pintura_roja": "muro", "pintura_azul": "muro", "estuco": "muro",
            "hueco": "puerta", "chinampa": "vegetacion", "arbol": "vegetacion", "cultivo": "vegetacion", "persona": "persona", "canoa": "canoa",
            "puente": "madera", "mercancia": "mercancia", "puesto": "puesto", "objeto": "objeto",
-           "techo_paja": "techo_paja", "azotea": "muro", "cimiento": "muro", "patio": "suelo", "altar": "muro", "temazcal": "muro", "embarcadero": "suelo"}
+           "techo_paja": "techo_paja", "azotea": "muro", "cimiento": "muro", "patio": "suelo", "altar": "muro", "temazcal": "muro", "embarcadero": "suelo", "relieve": "relieve"}
 def guia_de(ob):
     c = GUIA_DE.get(ob.get("tipo"), "sin_fuente")
     if c == "muro" and ob.dimensions.z < 0.6: return "suelo"   # una plataforma baja (plaza, banqueta) es piso, no muro
@@ -1392,6 +1395,34 @@ for c in CORTES_CANAL:
     print("CANALES hundidos: %d corridas cortadas de la isla en %.1f s" % (len(cort.data.polygons) // 6, time.time() - t_))
     bpy.data.objects.remove(cort)
 
+# ---------------- Relieve: sierras y volcanes de la Cuenca (relieve/relieve.png, de fuentes/relieve.mjs; INEGI y SRTM) ----------------
+# Rejilla de 250 m. Se baja el nivel del lago (relieve.json → nivel_lago_msnm) y lo que queda a menos de 15 m (el fondo del
+# valle, hoy ciudad) no se dibuja dentro del rectángulo del lago de la maqueta: ahí mandan lago, orilla e isla. Sombreado suave: sin aristas de rejilla en
+# bordes.png. No va en profundidad.png (cuenta como cielo), para no perder precisión en la ciudad.
+def hacer_relieve():
+    RJ = json.load(open(os.path.join(AQUI, "relieve", "relieve.json"), encoding="utf-8"))
+    img = bpy.data.images.load(os.path.join(AQUI, "relieve", "relieve.png")); img.colorspace_settings.name = "Non-Color"
+    W, H = RJ["ancho"], RJ["alto"]
+    Zm = np.array(img.pixels[:], dtype=np.float64).reshape(H, W, -1)[::-1, :, 0] * 65535 - RJ["nivel_lago_msnm"]; bpy.data.images.remove(img)
+    print("RELIEVE máximo %.0f m sobre el lago (el Popocatépetl, %d msnm en el modelo)" % (Zm.max(), RJ["picos"][0]["msnm_modelo"]))
+    I_, J_ = np.meshgrid(np.arange(W), np.arange(H)); X = RJ["x0"] + I_ * RJ["paso_m"]; Y = RJ["y1"] - J_ * RJ["paso_m"]
+    V = np.stack([X.ravel(), Y.ravel(), np.maximum(Zm, -5).ravel()], 1)
+    k = (J_[:-1, :-1] * W + I_[:-1, :-1]).ravel()
+    Q = np.stack([k, k + W, k + W + 1, k + 1], 1)
+    lag = np.array(next(e for e in D["elementos"] if e["tipo"] == "agua")["medidas"]["poligono"]); lx0, ly0 = lag.min(0); lx1, ly1 = lag.max(0)
+    cx_, cy_ = V[Q, 0].mean(1), V[Q, 1].mean(1); fuera = (cx_ < lx0) | (cx_ > lx1) | (cy_ < ly0) | (cy_ > ly1)
+    Q = Q[(Zm.ravel()[Q] >= 15).any(1) | fuera]   # un cuadro se queda si alguna esquina sube 15 m o más, o si está fuera del lago
+    me = bpy.data.meshes.new("relieve"); me.from_pydata(V.tolist(), [], Q.tolist())
+    me.validate(); me.update()
+    me.shade_smooth() if hasattr(me, "shade_smooth") else me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+    ob = bpy.data.objects.new("relieve", me); COL.objects.link(ob); ob["tipo"] = "relieve"; ob["gris"] = False
+    ob["fuente"] = RJ["fuente"]; ob["licencia"] = RJ["datos_y_licencia"]
+    import bmesh as _bm   # quita los vértices sueltos (los del fondo del valle)
+    b = _bm.new(); b.from_mesh(me); _bm.ops.delete(b, geom=[v for v in b.verts if not v.link_faces], context="VERTS"); b.to_mesh(me); b.free()
+    print("RELIEVE", len(me.polygons), "cuadros")
+    return ob
+OBJ["relieve"] = hacer_relieve()
+
 # ---------------- Guías: regla de 100 m y flecha al norte (colección aparte) ----------------
 pl = D["planta"]
 gx = pl["centro"][0] - pl["ancho_m"] / 2 + 150
@@ -1470,6 +1501,7 @@ def pintar(modo):
     """modo: color | mascara | profundidad | bordes"""
     for ob in list(COL.objects) + list(GUIAS.objects) + (list(CORTE.objects) if "CORTE" in globals() else []):
         if ob.type != "MESH": continue
+        if ob.get("tipo") == "relieve": ob.hide_render = modo == "profundidad"   # cuenta como cielo en la profundidad
         if modo == "color":
             et = ob.get("etapa", "")
             clave = ("color", ob.get("tipo"), bool(ob.get("gris")), et if ob.get("gris") else "", ob.name if ob.get("peldanos") else "", color_supuesto(ob.name, ob.get("tipo")) if ob.get("gris") else None)
@@ -1540,7 +1572,7 @@ def datos_camara(nombre, lente, sensor, alto):
     cd = bpy.data.cameras.new(nombre)
     cd.lens, cd.sensor_width, cd.sensor_fit = lente, sensor, "HORIZONTAL"
     cd.clip_start = max(0.3, alto / 50)   # cerca de 0 solo a pie: menos parpadeo de caras a lo lejos
-    cd.clip_end = 30000
+    cd.clip_end = 120000   # el Popocatépetl está a 70 km
     return cd
 
 def poner_camara(c):
@@ -1601,7 +1633,7 @@ def poner_vuelo(p):
         q_ant = q
         ob.location = pos; ob.rotation_quaternion = q
         ob.data.lens = a["lente_mm"] * (b["lente_mm"] / a["lente_mm"]) ** s
-        ob.data.clip_start = max(0.3, pos.z / 50)
+        ob.data.clip_start = max(0.3, pos.z / 50); ob.data.clip_end = 120000
         ob.keyframe_insert("location", frame=k + 1); ob.keyframe_insert("rotation_quaternion", frame=k + 1)
         ob.data.keyframe_insert("lens", frame=k + 1); ob.data.keyframe_insert("clip_start", frame=k + 1)
     return ob

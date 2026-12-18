@@ -10,10 +10,13 @@ Después de pintar: `revisar-pintada.py` compara la pintada con `bordes.png` y `
 - Cada mancha magenta de guia.png es una persona y solo eso: ni más ni menos personas de las que hay, y ninguna convertida en bulto, poste o estatua.
 - Lo gris de guia.png («sin_fuente») no tiene forma conocida: píntalo sobrio, sin relieves, esculturas ni adornos inventados.
 - No muevas ni agregues edificios, calles, canales ni horizonte: los bordes de bordes.png mandan.
+- Nada de chimeneas, balcones ni ventanas con vidrio en las casas.
+- Las calles son de tierra apisonada: nada de pavimento, banquetas ni guarniciones.
+- Las cajas verdes altas y angostas son árboles (en las chinampas, ahuejotes: sauces altos y delgados), no torres ni pilares.
 
 ## Aérea desde el oeste (`referencias/1-aerea-oeste/`)
 
-- Montañas o volcanes al fondo: la maqueta no tiene relieve; solo lago y cielo.
+- Montañas o volcanes que no estén en la guía: el relieve (clase «relieve») es el del modelo de elevación (INEGI y SRTM); no se agregan ni se suben picos.
 - Una isla redonda o amurallada: el contorno es el de la máscara.
 - Más calzadas, puentes o islas de las que hay.
 - Barcos grandes o de vela: solo canoas.
@@ -49,7 +52,7 @@ Después de pintar: `revisar-pintada.py` compara la pintada con `bordes.png` y `
 
 ## Aérea en diagonal sobre el recinto (`referencias/7-aerea-diagonal/`)
 
-- Montañas detrás del lago.
+- Montañas o volcanes que no estén en la guía: el relieve (clase «relieve») es el del modelo de elevación (INEGI y SRTM); no se agregan ni se suben picos.
 - Jardines, fuentes o plazas que no están.
 - Calles curvas: la retícula es recta.
 - Casas de varios pisos en los barrios.
@@ -64,7 +67,7 @@ Después de pintar: `revisar-pintada.py` compara la pintada con `bordes.png` y `
 ## El encuadre de la foto de hoy del Zócalo (`referencias/8-zocalo-foto/`)
 
 - Cualquier edificio de hoy (catedral, palacio, asta bandera): es el mismo encuadre de la foto, pero en 1519.
-- Montañas con nieve inventadas al fondo.
+- Montañas o volcanes que no estén en la guía: el relieve (clase «relieve») es el del modelo de elevación (INEGI y SRTM); no se agregan ni se suben picos.
 - Calles con trazo de hoy.
 
 ## Mercado de Tlatelolco: un pasillo de puestos (`referencias/cercanas/mercado/`)

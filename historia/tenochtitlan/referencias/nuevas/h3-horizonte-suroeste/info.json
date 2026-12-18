@@ -1,0 +1,39 @@
+{
+ "vista": "Horizonte al suroeste: el Ajusco y la sierra del sur",
+ "pos": [
+  0,
+  0,
+  150
+ ],
+ "mira": [
+  -7071,
+  -7071,
+  1465
+ ],
+ "lente_mm": 18,
+ "no_inventar": [
+  "Nada europeo ni posterior a 1519: caballos, ruedas, carretas, velas de barco, vidrio, hierro, tejas, arcos de medio punto, letreros o escritura.",
+  "Cada mancha magenta de guia.png es una persona y solo eso: ni más ni menos personas de las que hay, y ninguna convertida en bulto, poste o estatua.",
+  "Lo gris de guia.png («sin_fuente») no tiene forma conocida: píntalo sobrio, sin relieves, esculturas ni adornos inventados.",
+  "No muevas ni agregues edificios, calles, canales ni horizonte: los bordes de bordes.png mandan.",
+  "Nada de chimeneas, balcones ni ventanas con vidrio en las casas.",
+  "Las calles son de tierra apisonada: nada de pavimento, banquetas ni guarniciones.",
+  "Las cajas verdes altas y angostas son árboles (en las chinampas, ahuejotes: sauces altos y delgados), no torres ni pilares.",
+  "Montañas o volcanes que no estén en la guía: el relieve (clase «relieve») es el del modelo de elevación (INEGI y SRTM); no se agregan ni se suben picos.",
+  "Nieve solo en las cumbres del Iztaccíhuatl y el Popocatépetl (supuesto, como propone la revisión de A: en noviembre suelen tenerla); en ninguna otra sierra.",
+  "Ciudades, pueblos o caminos en las laderas."
+ ],
+ "profundidad": {
+  "rango_m": [
+   334.25,
+   15576.0
+  ],
+  "medida": "distancia sobre el eje de la cámara (Z de vista)",
+  "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",
+  "codigo": "valor = 1 + (max - d) / (max - min) · 65534; 65535 = más cerca, 1 = más lejos, 0 = cielo"
+ },
+ "resolucion": [
+  1920,
+  1080
+ ]
+}

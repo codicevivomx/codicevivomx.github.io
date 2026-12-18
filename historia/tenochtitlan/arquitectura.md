@@ -176,7 +176,25 @@ sin fuente y la guía (`guia.png`) la sigue marcando «sin_fuente» para que la 
 |---|---|---|
 | Muros de palacios (`palacio_*`) y casas de nobles (`barrio_nobles`, `barrios_detalle_nobles`) | el de la azotea encalada (232, 224, 204) | Hacia el centro las casas eran de «cal y canto» (SL1992, p. 27). **Supuesto:** que los palacios y las casas de nobles llevaran el mismo aplanado de cal; ninguna fuente de la lista lo dice del palacio (Cortés no describe sus materiales, HC1520, p. 155). |
 | Plataformas, cimientos, patios, azoteas y altares de esos mismos conjuntos | el de su tipo | Supuesto: el mismo color que esas partes tienen en las casas con fuente. |
+| Calles (`*_calles`) | tierra apisonada (178, 156, 118), el color del tipo `calle` | **Supuesto** (revisión de A, B3): en gris se pintaban como asfalto. |
 | Árboles de patio y de huerta, ahuejotes | verde de copa (70, 110, 60) | El ahuejote está en INAH_CHIN (estacas en la orilla de las chinampas, página web sin paginar), sin color. **Supuesto:** el verde de su follaje. |
+
+## Relieve del horizonte (sierras y volcanes)
+
+No es una construcción, pero sale en las guías y en el 3D:
+
+- **De dónde:** Terrain Tiles en AWS (Mapzen/Tilezen, formato terrarium, zoom 10, unos 145 m por píxel), https://registry.opendata.aws/terrain-tiles/. Según la tabla de fuentes de Tilezen (docs/data-sources.md, zoom 10), en México los datos de tierra son del **relieve continental de INEGI (2016)**; en general, de **SRTM** (USGS).
+- **Licencia:**
+  - INEGI: licencia de libre uso de la información del INEGI.
+  - SRTM: dominio público (USGS pide dar crédito).
+  - Atribución que pide Tilezen: «Mapzen»; «Mexico terrain data source: INEGI, Continental relief, 2016»; «SRTM terrain data courtesy of the U.S. Geological Survey» (https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+- **Cómo se hizo:** `fuentes/relieve.mjs` lo pasa a una rejilla de 250 m en metros de la maqueta, de la sierra de las Cruces al Popocatépetl (115 × 95 km), en `relieve/relieve.png` (16 bits, metros sobre el nivel del mar) y `relieve/relieve.json`.
+- **Comprobación:** en el modelo, el Popocatépetl llega a 5 370 m, el Iztaccíhuatl a 5 180 y el Ajusco a 3 863. La rejilla suaviza las cimas: las alturas oficiales son unas decenas de metros más.
+- **Supuestos:**
+  - el lago a 2 240 m (la maqueta pone el agua en 0);
+  - dentro del rectángulo del lago de la maqueta no se dibuja lo que queda a menos de 15 m sobre el lago (el fondo del valle, hoy ciudad);
+  - el color, verde grisáceo con bruma hacia lo lejos;
+  - el relieve es el de hoy, sin quitar presas, minas ni cortes de carretera (a 250 m casi no se notan).
 
 ## Vida en los patios (para la guía)
 
