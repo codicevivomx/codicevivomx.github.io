@@ -1810,7 +1810,7 @@ $("a-papel").addEventListener("click", () => {
   else tocarPapelPesar();
 });
 $("a-piseta").addEventListener("click", () => { if (E.papel_en_embudo) tocarPiseta(); else if (empezarPiseta()) { E.agua_probeta = Math.min(100, E.agua_probeta + (E.agua_probeta < 44 ? 10 : 1)); tocoAlgo(); } });
-$("a-probeta").addEventListener("click", () => { if (SOBRA_AGUA()) { E.agua_probeta = 50; SON.suena("probeta.tira", { fuerza: 0.4 }); aviso("Tiraste a la tarja el agua de más.", 2200); tocoAlgo(); } else if (poseProbeta.k === 0 && puedeProbeta()) { AUTO = { m: "probeta" }; sonar.servir?.(); tocoAlgo(); } });
+$("a-probeta").addEventListener("click", () => { if (SOBRA_AGUA()) { E.agua_probeta = 50; SON.suena("probeta.tira", { fuerza: 0.4 }); aviso("Tiraste a la tarja el agua de más.", 2200); tocoAlgo(); } else if (poseProbeta.k === 0 && puedeProbeta()) { AUTO = { m: "probeta" }; SON.suena("agua.vierte", { fuerza: 0.35 }); tocoAlgo(); } });
 $("a-agitar").addEventListener("click", () => { agitar(400); setTimeout(() => { E.revolviendo = false; cambio(); }, 300); });
 $("a-doblar").addEventListener("click", () => (E.dobleces < 3 ? tocarPapelFiltro() : tocarEmbudo()));
 $("a-anillo").addEventListener("click", () => { E.altura_anillo = 0.19; tocoAlgo(); });

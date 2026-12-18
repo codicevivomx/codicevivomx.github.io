@@ -431,13 +431,13 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
     // 17 dic · Caquiztli: se anotan los eventos (pieza/cosa.hecho); RESP: los sintetizados de respaldo mientras baja el archivo
     const RESP = ["tope", "interruptor", "gota", "crujido"];
     const FLAMA = ["roce:mechero/flama", "roce:mechero/rugido", "roce:mechero/gas", "mechero/fuga.sisea", "roce:mechero/fuga.sisea", "mechero/flama.enciende", "mechero/flama.llamarada", "mechero/flama.cala"];
-    const CERILLO = ["mechero/cerillo.sale", "mechero/cerillo.raspa", "mechero/cerillo.prende", "mechero/cerillo.cae", ...RESP];
+    const CERILLO = ["roce:mechero/cerillo.sale", "mechero/cerillo.raspa", "mechero/cerillo.prende", "mechero/cerillo.cae", ...RESP];
     const SUYOS = { listo: ["mechero/preparar.marca", ...RESP], manguera: ["mechero/manguera.revisa", "mechero/manguera.conecta", "mechero/manguera.saca", "roce:mechero/manguera.desliza", ...RESP],
-      sacar: ["mechero/cerillo.sale", ...RESP], cerillo: CERILLO, boca: CERILLO,
+      sacar: ["roce:mechero/cerillo.sale", ...RESP], cerillo: CERILLO, boca: CERILLO,
       gas: [...CERILLO, ...FLAMA, "roce:mechero/llave.gira", "mechero/llave.tope"], azul: [...FLAMA, "roce:mechero/collarin.gira", "mechero/collarin.tope", ...RESP],
       caliente: [...FLAMA, "mechero/sonda.mueve", ...RESP], apagar: [...FLAMA, "mechero/sonda.mueve", "roce:mechero/llave.gira", "mechero/llave.tope", ...RESP],
       enfriar: [], cerrar: ["roce:mechero/collarin.gira", "mechero/collarin.tope", ...RESP] };
-    const DEBE = { sacar: ["mechero/cerillo.sale"], cerillo: ["mechero/cerillo.prende"], gas: ["mechero/llave.tope", "mechero/flama.enciende"], apagar: ["mechero/llave.tope"] };
+    const DEBE = { sacar: ["roce:mechero/cerillo.sale"], cerillo: ["mechero/cerillo.prende"], gas: ["mechero/llave.tope", "mechero/flama.enciende"], apagar: ["mechero/llave.tope"] };
     const ajenos = Object.entries(sonidos).flatMap(([p, l]) => l.filter((x) => !/^bucle:/.test(x) && !(SUYOS[p] || []).includes(x)).map((x) => `${p}: ${x}`));
     const faltan = Object.entries(DEBE).flatMap(([p, l]) => l.filter((x) => sonidos[p] && !sonidos[p].includes(x)).map((x) => `${p}: ${x}`));
     anotaG("Guíame: en cada paso suena lo suyo (ningún sonido de otro objeto ni de otra pieza)", todo && !ajenos.length && !faltan.length, { ajenos, faltan, sonidos });
