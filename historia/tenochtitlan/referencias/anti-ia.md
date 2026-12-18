@@ -12,6 +12,8 @@ Después de pintar: `revisar-pintada.py` compara la pintada con `bordes.png` y `
 - No muevas ni agregues edificios, calles, canales ni horizonte: los bordes de bordes.png mandan.
 - Nada de chimeneas, balcones ni ventanas con vidrio en las casas.
 - Las calles son de tierra apisonada: nada de pavimento, banquetas ni guarniciones.
+- Los dos caños del acueducto son de argamasa (uno con agua): no son un camino, una carretera ni una muralla.
+- Las escalinatas del Templo Mayor van estucadas como el cuerpo del templo: nada de piedra gris oscura.
 - Las cajas verdes altas y angostas son árboles (en las chinampas, ahuejotes: sauces altos y delgados), no torres ni pilares.
 
 ## Aérea desde el oeste (`referencias/1-aerea-oeste/`)

@@ -54,6 +54,7 @@ PALETA = {
     "altar":      (226, 206, 176),
     "temazcal":   (184, 150, 116),
     "embarcadero": (156, 146, 128),
+    "cerro":      (128, 136, 120),    # cerro cercano (Chapultepec): el color del relieve (supuesto)
     "relieve":    (128, 136, 120),    # sierras y volcanes (supuesto: verde grisáceo de lejanía; la forma es del modelo de elevación)
 }
 GRIS = (150, 150, 150)
@@ -67,10 +68,12 @@ COLOR_SUPUESTO = [
     ("barrio_nobles", ["casa"], "azotea"),                                     # casas de nobles: cal y canto
     ("barrios_detalle_nobles", ["casa"], "azotea"),
     ("barrios_detalle_nobles", ["azotea", "cimiento", "patio", "altar", "temazcal", "techo_paja"], None),
+    ("acueducto_", ["acueducto"], "azotea"),                                   # caños de argamasa (Cortés): blanco de cal (revisión de A, B4)
+    ("*_escalinata", ["templo"], None),                                       # escalinatas estucadas como el cuerpo del templo (revisión de A, B8)
 ]
 def color_supuesto(nombre, tipo):
     for pre, tipos, c in COLOR_SUPUESTO:
-        if nombre.startswith(pre) and tipo in tipos: return PALETA[c or tipo]
+        if (nombre.endswith(pre[1:]) if pre.startswith("*") else nombre.startswith(pre)) and tipo in tipos: return PALETA[c or tipo]
     return None
 CIELO = (222, 228, 232)
 # mascara.png: un color por tipo, muy distintos entre sí (para pintar por zonas); cielo negro.
@@ -84,6 +87,7 @@ MASCARA = {
     "mercancia": (255, 0, 128), "puesto": (0, 128, 255), "objeto": (128, 128, 255),
     "techo_paja": (255, 200, 120), "azotea": (192, 0, 192), "cimiento": (96, 96, 0), "patio": (255, 224, 192),
     "altar": (255, 64, 64), "temazcal": (64, 192, 64), "embarcadero": (192, 192, 64), "relieve": (64, 0, 128),
+    "cerro": (64, 0, 128),   # en la máscara, «relieve»
 }
 # guia.png: un color plano por CLASE de cosa, para que quien pinte (una IA) no confunda una persona con una caja.
 # No lleva sombra ni gris: una persona es magenta tenga o no fuente su forma. «sin_fuente» es solo para construcciones.
@@ -108,7 +112,7 @@ GUIA_DE = {"agua": "agua", "canal": "agua", "orilla": "suelo", "isla": "suelo", 
            "templo": "muro", "plataforma": "muro", "casa": "muro", "acueducto": "muro", "pintura_roja": "muro", "pintura_azul": "muro", "estuco": "muro",
            "hueco": "puerta", "chinampa": "vegetacion", "arbol": "vegetacion", "cultivo": "vegetacion", "persona": "persona", "canoa": "canoa",
            "puente": "madera", "mercancia": "mercancia", "puesto": "puesto", "objeto": "objeto",
-           "techo_paja": "techo_paja", "azotea": "muro", "cimiento": "muro", "patio": "suelo", "altar": "muro", "temazcal": "muro", "embarcadero": "suelo", "relieve": "relieve"}
+           "techo_paja": "techo_paja", "azotea": "muro", "cimiento": "muro", "patio": "suelo", "altar": "muro", "temazcal": "muro", "embarcadero": "suelo", "relieve": "relieve", "cerro": "relieve"}
 def guia_de(ob):
     c = GUIA_DE.get(ob.get("tipo"), "sin_fuente")
     if c == "muro" and ob.dimensions.z < 0.6: return "suelo"   # una plataforma baja (plaza, banqueta) es piso, no muro
@@ -252,6 +256,19 @@ def hacer(e):
             franja(bm, m["linea"], w - 2 * mu, z0, z0 + 0.3, dc, True)
             if lado == 1: franja(bma, m["linea"], w - 2 * mu, z0 + 0.3, z0 + m["agua_alto"], dc, True)
         return [objeto(e["id"], bm, COL, t, gris, extra), objeto(e["id"] + "_agua", bma, COL, "canal", False, {**extra, "parte": "agua"})]   # el agua sí tiene fuente (Cortés: un caño lleno y otro vacío): va en su color
+    if forma == "cerro":    # domo bajo (coseno): anillos de 16 pasos y 24 rumbos, base al nivel del suelo
+        bm = bmesh.new(); cx, cy = m["centro"]; R_, H = m["radio"], m["alto"]; N, A = 16, 24
+        cima = bm.verts.new((cx, cy, m["z"] + H)); anillos = []
+        for i in range(1, N + 1):
+            r = R_ * i / N; z = m["z"] + H * 0.5 * (1 + math.cos(math.pi * i / N))
+            anillos.append([bm.verts.new((cx + r * math.cos(2 * math.pi * k / A), cy + r * math.sin(2 * math.pi * k / A), z)) for k in range(A)])
+        for k in range(A): bm.faces.new((cima, anillos[0][k], anillos[0][(k + 1) % A]))
+        for i in range(N - 1):
+            a, b = anillos[i], anillos[i + 1]
+            for k in range(A): bm.faces.new((a[k], b[k], b[(k + 1) % A], a[(k + 1) % A]))
+        ob = objeto(e["id"], bm, COL, t, gris, extra)
+        for pg in ob.data.polygons: pg.use_smooth = True
+        return [ob]
     if forma == "figuras":
         return figuras(e["id"], m["clase"], m["puntos"], gris, {**extra, "etapa": e.get("etapa", "")})
     if forma == "caja":

@@ -186,6 +186,7 @@
   "temazcal": "muro",
   "embarcadero": "suelo",
   "relieve": "relieve",
+  "cerro": "relieve",
   "(construcción en gris)": "sin_fuente"
  }
 }

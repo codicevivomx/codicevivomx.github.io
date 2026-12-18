@@ -60,6 +60,7 @@ const FUENTES = {
   VG1990: { autor: "Ana Rita Valero de García Lascurain", obra: "«Los indios en Tenochtitlan, la ciudad imperial mexica», Anuario de Estudios Americanos 47", anio: 1990, paginas: "p. 48 del PDF (cita a Calnek 1974)", url: "https://estudiosamericanos.revistas.csic.es/index.php/estudiosamericanos/article/download/778/773/774", tipo: "revisada por pares" },
   SL1992: { autor: "Sonia Lombardo de Ruiz", obra: "«La arquitectura: intento de reconstrucción de una imagen», Revista de la Universidad de México", anio: 1992, paginas: "27 (octubre de 1992)", url: "https://www.revistadelauniversidad.mx", tipo: "académica" },
   SM1999: { autor: "Michael E. Smith, Cynthia Heath-Smith y Lisa Montiel", obra: "«Excavations of Aztec Urban Houses at Yautepec, Mexico», Latin American Antiquity 10 (2)", anio: 1999, paginas: "145-149 (p. impresa = p. del PDF + 132)", url: "https://www.latinamericanstudies.org/aztecs/aztec-houses.pdf", tipo: "revisada por pares" },
+  HC1522: { autor: "Hernán Cortés", obra: "Tercera Carta de Relación (1522), ed. México 1870 (la misma que HC1520)", anio: 1522, paginas: "338 y 341 (p. impresa; índice del PDF = p. + 11)", url: "https://es.wikisource.org/wiki/P%C3%A1gina:13_Cartas_del_Famoso_Conquistador_Hern%C3%A1n_Cort%C3%A9s.pdf/352", tipo: "crónica (descripción, no medida)" },
   HC1520: { autor: "Hernán Cortés", obra: "Segunda Carta de Relación (1520), ed. México 1870", anio: 1520, paginas: "143-157 y 192 (p. impresa; índice del PDF = p. + 11)", url: "https://es.wikisource.org/wiki/P%C3%A1gina:13_Cartas_del_Famoso_Conquistador_Hern%C3%A1n_Cort%C3%A9s.pdf/154", tipo: "crónica (descripción, no medida)" },
   INAH_170: { autor: "INAH", obra: "Boletín 170 (25 de marzo de 2024): canales y embarcadero en el borde norte de Tlatelolco", anio: 2024, paginas: "p. 2 del PDF", url: "https://www.inah.gob.mx/images/boletines/2024/170/Boletin%20170.pdf", tipo: "INAH" },
   VA2021: { autor: "Víctor Esperón Calleja (DSA-INAH)", obra: "«Hallazgo de un temazcal prehispánico en el barrio de la Merced», Ventana Arqueológica, 1.ª época, núm. 2", anio: 2021, paginas: "4-5", url: "https://revistas.inah.gob.mx/index.php/ventana/article/download/17348/18578/37040", tipo: "INAH (revista)" },
@@ -335,6 +336,13 @@ const union = [r1(ch[0] + t * dir[0]), r1(ch[1] + t * dir[1])];
 el({ id: "acueducto_chapultepec", nombre: "Acueducto de Chapultepec (sobre su terraplén)", tipo: "acueducto", forma: "polilínea con ancho", medidas: { linea: [ch, union], ancho: 12, alto: 2, z: 0, largo_m: Math.round(dist(ch, union)) }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja",
   fuente: [fCal("CHAPULTEPEC aproximadamente 12 metros [amplitud] · noreste-suroeste"), f("GL1978", "p. 21: «Casi simultáneamente se hizo el terraplén, sobre el cual corría el acueducto de Chapultepec»; p. 19-20 (Conquistador Anónimo): el caño viene por la calzada «más grueso que el cuerpo de un hombre» hasta el centro de la población"), f("OSM", "cerro de Chapultepec")],
   medidas_sin_fuente: ["rumbo exacto (45°) y punto donde se une a la calzada de Tlacopan", "alto (2 m)"] });
+// cerro de Chapultepec (revisión de A, A2): el relieve de 250 m no lo distingue de las lomas; un cerro bajo y simple al
+// suroeste del nacimiento del acueducto, que nace al pie de una colina (GL1978). Forma y alto: supuesto.
+const cerroCh = [r1(ch[0] - 260 * dir[0]), r1(ch[1] - 260 * dir[1])];
+el({ id: "cerro_chapultepec", nombre: "Cerro de Chapultepec", tipo: "cerro", forma: "cerro", medidas: { centro: cerroCh, radio: 260, alto: 45, z: 0 }, posicion: [...cerroCh, 0], orientacion_grados: 0, certeza: "baja",
+  fuente: [f("GL1978", "p. 19-20: el acueducto nace al pie de una colina (Chapultepec)"), f("OSM", "lugar del cerro")],
+  sin_fuente: false, medidas_sin_fuente: ["forma (domo redondo de 520 m) y alto (45 m sobre el llano): supuesto; el relieve de INEGI de 250 m lo deja a unos 30 m y pegado a las lomas", "color: el del relieve (supuesto)"],
+  nota: "Cerro con lugar de fuente; forma y alto supuestos. Clase «relieve» en la guía." });
 const CANO = { cano_ancho: 1.4, cano_alto: 1.6, muro: 0.25, separacion: 0.3, agua_alto: 1.2 };
 const fCano = f("HC1520", "p. 152: por una calzada entran dos caños de argamasa, «tan anchos como dos pasos cada uno», «altos casi como un estado»; por uno «viene un golpe de agua dulce muy buena, del gordor de un cuerpo de hombre» y el otro va vacío para cuando limpian el primero; en las cortaduras el agua pasa «por unas canales tan gruesas como un buey, que son de la longura de las dichas puentes»");
 const sinCano = ["equivalencia en metros: «dos pasos» ≈ 1.4 m y «casi un estado» ≈ 1.6 m (supuesto)", "grueso de los muros (0.25 m) y separación entre los caños (0.3 m)"];
@@ -432,14 +440,15 @@ el({ id: "barrios_detalle", nombre: "Barrios con detalle (toda la ciudad)", tipo
     paja: { muro: [2.0, 2.4], alero: 0.45, pendiente: [0.85, 1.3], a_cuatro_aguas: 0.5 },
     azotea: { muro: [2.6, 3.1], losa: 0.25, vuelo: 0.12, pretil: { alto: 0.35, ancho: 0.2 } },
     // azoteas al centro, paja hacia la orilla: parte de casas de azotea según la distancia al templo mayor más cercano
-    // (Tenochtitlan o Tlatelolco): 80 % hasta 300 m, baja en línea recta a 5 % a 1 300 m (donde el patrón ya pone solo jacales).
-    azotea_parte: { centros: [[0, 0], P("lugar_tlatelolco_zona")], toda_hasta: 300, ninguna_desde: 1300, maximo: 0.8, minimo: 0.05 },
+    // (Tenochtitlan o Tlatelolco): 80 % hasta 300 m, baja en línea recta a 25 % a 1 300 m y sigue en 25 % (revisión de A, A7:
+    // Cortés pelea calle por calle contra gente en las azoteas de toda la ciudad, HC1522). Las chinampas siguen con jacal.
+    azotea_parte: { centros: [[0, 0], P("lugar_tlatelolco_zona")], toda_hasta: 300, ninguna_desde: 1300, maximo: 0.8, minimo: 0.25 },
     cercado: { alto: [1.5, 2.1], ancho: 0.3, entrada: 1.4, retiro: [0.3, 2.2], doble: 0.12 },
     hueco: { parte: 0.07, huerta: 0.6 },   // solar sin casas: huerta (cultivo) o tierra con un árbol
     patio: { alto: 0.05, recorte: [0.4, 2.5] },   // piso del patio en dos rectángulos que no llenan el cercado
     puerta: { ancho: 0.9, alto: 1.7 },
-    altar_patio: { lado: 1.1, alto: 0.9, parte: 0.3 },
-    temazcal: { largo: 5, ancho: 2.98, alto: 1.5, boveda: 0.5, hornillo: { lado: 0.9, alto: 1.0 }, parte: 0.2 },
+    altar_patio: { lado: 1.1, alto: 0.9, parte: 0.15 },
+    temazcal: { largo: 5, ancho: 2.98, alto: 1.5, boveda: 0.5, hornillo: { lado: 0.9, alto: 1.0 }, parte: 0.08 },
     nobles: { plataforma: 0.4, crujia: [5, 7], alto: [3.6, 4.4], arboles: [2, 4], sin_crujia: 0.25 },
     // un templo de barrio por celda de 450 m (la manzana de casas más cerca del centro de la celda)
     templo_barrio: { celda: 450, cuerpos: [[16, 2.5], [11, 2.0]], escalera: 3.5, adoratorio: [6, 5, 2.6] },
@@ -461,6 +470,7 @@ el({ id: "barrios_detalle", nombre: "Barrios con detalle (toda la ciudad)", tipo
     f("SM1999", "p. 145 (Yautepec): cimientos de piedra de dos hileras, «average width of 60 cm», con adobe encima; tabla 1: casas comunes de 16, 40 y 58 m²; p. 146: plataformas bajas de «40 cm in height»; p. 147: «Flat pole-and-beam roofs and peaked straw roofs are both mentioned»; p. 149: casas no de élite, «mean size (26 m2)»"),
     f("SL1992", "p. 27: hacia el centro, casas de «cal y canto» con «varias dependencias en torno a un patio»; hacia las orillas, casas «construidas dentro de las chinampas»"),
     f("HC1520", "p. 147: «muchas mezquitas ó casas de sus ídolos, de muy hermosos edificios, por las colaciones y barrios della»; p. 151-152: casas de los señores con «muy gentiles verjeles de flores […] así en los aposentamientos altos como bajos»; p. 192: «las paredes de unas azoteas»"),
+    f("HC1522", "p. 338: en la calle «habia infinitos dellos peleando con mucho corazon desde las azoteas»; p. 341: «dejamos puesto fuego á las más y mejores casas de aquella calle, porque cuando otra vez entrásemos, dende las azoteas no nos hiciesen daño»"),
     f("VA2021", "p. 4-5: temazcal de Temazcaltitlan (La Merced) «de planta rectangular, de 5 m de largo por 2.98 m de ancho, aproximadamente, con una orientación norte-sur», de tierra compacta o adobes con tezontle, «recubierto con una capa de estuco»; p. 5: hornillo «por fuera de la habitación», al norte"),
     f("INAH_170", "p. 2 del PDF: en Tlatelolco, canales «que varían entre 1 y 8 metros de ancho» y un embarcadero «de 4.8 metros por 3.1 metros», de piedras careadas, con «una escalinata para descender al cuerpo de agua»"),
     f("CF1997", "p. 11: canales de 0.40 a 2.20 m, promedio 1.10 m"),
@@ -470,7 +480,7 @@ el({ id: "barrios_detalle", nombre: "Barrios con detalle (toda la ciudad)", tipo
     "cuántas casas por solar (1 a 3) y dónde van dentro del cercado; frente y fondo de cada una al azar dentro de 12-32 m² (las fuentes dan 16-58 m² y media de 26 m², en Yautepec)",
     "alto de los muros (2.0-2.4 m con paja, 2.6-3.1 m con azotea), alero, pendiente de la paja y si es a dos o a cuatro aguas",
     "pretil y losa de las azoteas",
-    "a qué distancia del templo mayor más cercano cambian las azoteas por paja: 80 % hasta 300 m, 5 % desde 1 300 m y en línea recta entre ambos (la fuente solo dice centro y orillas; 1 300 m es donde el patrón de la ciudad ya pone solo jacales)",
+    "cuántas casas son de azotea según la distancia al templo mayor más cercano: 80 % hasta 300 m, 25 % desde 1 300 m y en línea recta entre ambos (las fuentes dicen centro y orillas, sin cifra; el piso de 25 % sale de que Cortés encuentra azoteas en las calles de toda la ciudad, HC1522)",
     "variedad: tamaño, giro y separación de las casas, tamaño de los cercados, cercados dobles, solares vacíos y patios recortados (la fuente da 100 a 500 m² por solar y una o varias casitas)",
     "vida en los patios: cuánta gente, ollas, metates, comales y leña, y dónde (su lugar es supuesto)",
     "ahuejotes: en 18 % de las orillas de las tiras, separados de 4 a 11 m, de 5.5 a 11 m de alto (la fuente dice estacas de ahuejote en la orilla, sin medidas)",
@@ -478,8 +488,8 @@ el({ id: "barrios_detalle", nombre: "Barrios con detalle (toda la ciudad)", tipo
     "un templo de barrio por celda de 450 m (Cortés dice que los había en los barrios, no cuántos)",
     "chinampas: dónde va el jacal, su giro y si son uno, dos o ninguno",
     "alto y entrada del cercado",
-    "altares de patio, su tamaño y cuántos (ninguna fuente abierta da medidas)",
-    "alto y bóveda del temazcal (la fuente da planta de 5 × 2.98 m) y tamaño del hornillo; cuántos solares tienen uno",
+    "altares de patio, su tamaño y cuántos (15 % de los solares; ninguna fuente abierta da medidas)",
+    "alto y bóveda del temazcal (la fuente da planta de 5 × 2.98 m) y tamaño del hornillo; cuántos solares tienen uno (8 %; antes 20 %, bajado por la revisión de A, A11)",
     "templo de barrio: existe por Cortés (p. 147), pero su tamaño y su lugar no tienen fuente (gris)",
     "embarcaderos: tamaño del de Tlatelolco; que haya uno al final de cada calle en la orilla de las chinampas es supuesto",
     "casas de nobles: plataforma, crujías, alto y árboles del patio (sin medidas en la fuente)",
@@ -613,6 +623,8 @@ const ANTI_IA_COMUN = ["Nada europeo ni posterior a 1519: caballos, ruedas, carr
   "No muevas ni agregues edificios, calles, canales ni horizonte: los bordes de bordes.png mandan.",
   "Nada de chimeneas, balcones ni ventanas con vidrio en las casas.",
   "Las calles son de tierra apisonada: nada de pavimento, banquetas ni guarniciones.",
+  "Los dos caños del acueducto son de argamasa (uno con agua): no son un camino, una carretera ni una muralla.",
+  "Las escalinatas del Templo Mayor van estucadas como el cuerpo del templo: nada de piedra gris oscura.",
   "Las cajas verdes altas y angostas son árboles (en las chinampas, ahuejotes: sauces altos y delgados), no torres ni pilares."];
 const ANTI_IA = {
   "1-aerea-oeste": ["Montañas o volcanes que no estén en la guía: el relieve (clase «relieve») es el del modelo de elevación (INEGI y SRTM); no se agregan ni se suben picos.", "Una isla redonda o amurallada: el contorno es el de la máscara.", "Más calzadas, puentes o islas de las que hay.", "Barcos grandes o de vela: solo canoas."],

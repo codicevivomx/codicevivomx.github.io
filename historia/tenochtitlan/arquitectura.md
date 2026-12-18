@@ -46,7 +46,7 @@ Es la regla de `maqueta.py` (forma «barrio con detalle», elemento `barrios_det
     - 12 % de los solares tienen dos cercados angostos.
     - 7 % están vacíos: huerta o tierra con un árbol.
   - El patio es irregular: un piso recortado al azar en cada lado, más el paso desde la entrada.
-  - Hay un altar en 30 % de los solares (gris) y un temazcal en 20 %.
+  - Hay un altar en 15 % de los solares (gris) y un temazcal en 8 % (supuestos; antes 30 y 20 %, bajados por la revisión de A, A11: con 20 370 solares salían unos 4 000 temazcales).
   - Hay un sorteo por solar con semilla fija ([1519, barrio, manzana, solar]). Así ninguna manzana se repite, y una manzana sale igual se arme la zona de prueba o la ciudad entera.
 
 ## 3 · Casa de azotea de cal y canto (más cerca del centro)
@@ -62,10 +62,11 @@ Es la regla de `maqueta.py` (forma «barrio con detalle», elemento `barrios_det
     | Distancia | Casas de azotea | Casas de paja |
     |---|---|---|
     | hasta 300 m | 80 % | 20 % |
-    | 800 m | 43 % | 57 % |
-    | 1 300 m o más | 5 % | 95 % |
+    | 800 m | 53 % | 47 % |
+    | 1 300 m o más | 25 % | 75 % |
 
-    Entre 300 y 1 300 m baja en línea recta. Las fuentes solo dicen que había más azoteas al centro y jacales lejos (VG1990, p. 22 del PDF; SL1992, p. 27), sin números. Se escogió 1 300 m porque es donde el patrón de la ciudad (`patronCasa.jacales`) ya pone solo jacales.
+    Entre 300 y 1 300 m baja en línea recta. Las fuentes solo dicen que había más azoteas al centro y jacales lejos (VG1990, p. 22 del PDF; SL1992, p. 27), sin números.
+  - El piso de 25 % (antes 5 %) sale de la revisión de A (A7): en la tercera carta, Cortés pelea calle por calle contra gente en las azoteas, lejos del centro. En la calle «habia infinitos dellos peleando con mucho corazon desde las azoteas» (HC1522, p. 338), y «dejamos puesto fuego á las más y mejores casas de aquella calle, porque cuando otra vez entrásemos, dende las azoteas no nos hiciesen daño» (HC1522, p. 341). La cifra sigue siendo supuesto. Las chinampas siguen con jacal (§9).
 - **En la maqueta:**
   - `casa_suelta(..., azotea=True)`.
   - Los solares de nobles (`barrio_nobles`) tienen cuatro crujías con entrada a la calle, dos puertas por crujía al patio y árboles en el patio.
@@ -102,6 +103,7 @@ Es la regla de `maqueta.py` (forma «barrio con detalle», elemento `barrios_det
   - Supuesto del altar de patio: 1.1 × 1.1 × 0.9 m.
   - Todo en gris.
 - **Dónde:** uno por barrio, según Cortés; el lugar es supuesto (en la zona de prueba, la manzana más cerca de x 600, y −30).
+  - En toda la ciudad van 39, uno por celda de 450 m: **el número sale de la celda, no de la ciudad** (revisión de A, A9). Caso (1956, «Los barrios antiguos de Tenochtitlan y Tlatelolco») ubica los barrios con nombre y cada calpulli tenía su templo; ubicarlos así queda pendiente.
 - **Sin verificar:** el momoztli (altar de cruce de calles) y los adoratorios de barrio con medidas del INAH. Hay placas en Tlatelolco que hablan de un «momoztli o altar de barrio», pero no son fuente académica.
 
 ## 7 · Temazcal
@@ -137,7 +139,7 @@ Es la regla de `maqueta.py` (forma «barrio con detalle», elemento `barrios_det
     - se mueven hasta 4 m a lo largo de la orilla y hasta 1.5 m hacia adentro;
     - giran hasta 15°;
     - en 25 % de los solares son dos jacales y en 10 % ninguno.
-  - Hay un temazcal en 20 % de los solares y un árbol en la mitad.
+  - Hay un temazcal en 8 % de los solares y un árbol en la mitad.
   - **Ahuejotes** en la orilla de las tiras (la fuente: estacas de ahuejote en la orilla, INAH_CHIN). Supuesto: en 18 % de las orillas, separados de 4 a 11 m, de 5.5 a 11 m de alto. Forma supuesta; el color es supuesto (ver «Color supuesto»).
   - Hay canoas o remeros en el canal de 4 m.
 
@@ -153,6 +155,8 @@ Es la regla de `maqueta.py` (forma «barrio con detalle», elemento `barrios_det
   | Tepeyac | 10 a 11 m | 1.8 m |
 
   - Tlacopan medía media legua (de 2 100 a 2 500 m), «de trecho en trecho presentaba cortaduras, sobre las cuales estaban instalados puentes» (GL1978, p. 21).
+  - **Duda (revisión de A, A4):** en la maqueta, la recta de la puerta poniente del recinto a Popotla (lugar de OSM) mide 4.8 km, el doble de la media legua. Lo más probable es que la media legua de Gurría sea solo el tramo sobre el agua, de la orilla de la isla a tierra firme; no está verificado con Cortés ni con CF1997. Se deja la recta a Popotla.
+  - **Duda (revisión de A, A10):** CF1997 da unos 20 m de ancho a la de Iztapalapa (arqueología). A recuerda que Cortés la describe mucho más angosta en la segunda carta; la cita no está verificada. Se deja CF1997.
   - Cortadura de Xoloc, «casi a la salida de la ciudad» (GL1978, p. 22).
 - **Dónde:** de las puertas del recinto a Iztapalapa (sur), Tlacopan (poniente) y Tepeyac (norte) (GL1978, p. 21-22).
 - **En la maqueta:** `calzada_*`, `corte_xoloc` y `puentes_tlacopan`. El número, el lugar y las vigas de los puentes van en gris.
@@ -164,7 +168,10 @@ Es la regla de `maqueta.py` (forma «barrio con detalle», elemento `barrios_det
   - Terraplén de Chapultepec: unos 12 m de ancho, rumbo noreste-suroeste (CF1997, p. 6-7).
   - Supuesto, en gris: los caños en metros («dos pasos» ≈ 1.4 m, «casi un estado» ≈ 1.6 m).
 - **Dónde:** de Chapultepec a la ciudad, sobre el terraplén que se une a la calzada de Tlacopan (GL1978, p. 21).
-- **En la maqueta:** `acueducto_chapultepec` y `acueducto_chapultepec_canos`, sin cambios.
+- **En la maqueta:** `acueducto_chapultepec` y `acueducto_chapultepec_canos`.
+  - Los caños van en blanco de cal como supuesto (revisión de A, B4: en gris se leían como carretera). La regla común anti-IA dice que son caños de argamasa, no un camino.
+  - **Cerro de Chapultepec** (`cerro_chapultepec`, revisión de A, A2): el acueducto nace al pie de una colina (GL1978, p. 19-20). El relieve de INEGI de 250 m no lo distingue: lo deja a unos 30 m sobre el lago y pegado a las lomas del poniente. Supuesto: un domo redondo de 520 m de ancho y 45 m de alto, 260 m al suroeste del nacimiento del acueducto. Va con el color y la clase del relieve.
+  - El Tepeyac y el cerro de la Estrella sí salen en el relieve: unos 180 m sobre el lago, junto al Tepeyac (sierra de Guadalupe), y 185 m en la Estrella.
 
 ## Color supuesto (palacios, casas de nobles y árboles)
 
@@ -177,6 +184,8 @@ sin fuente y la guía (`guia.png`) la sigue marcando «sin_fuente» para que la 
 | Muros de palacios (`palacio_*`) y casas de nobles (`barrio_nobles`, `barrios_detalle_nobles`) | el de la azotea encalada (232, 224, 204) | Hacia el centro las casas eran de «cal y canto» (SL1992, p. 27). **Supuesto:** que los palacios y las casas de nobles llevaran el mismo aplanado de cal; ninguna fuente de la lista lo dice del palacio (Cortés no describe sus materiales, HC1520, p. 155). |
 | Plataformas, cimientos, patios, azoteas y altares de esos mismos conjuntos | el de su tipo | Supuesto: el mismo color que esas partes tienen en las casas con fuente. |
 | Calles (`*_calles`) | tierra apisonada (178, 156, 118), el color del tipo `calle` | **Supuesto** (revisión de A, B3): en gris se pintaban como asfalto. |
+| Caños del acueducto (`acueducto_*`) | blanco de cal, el de la azotea | Cortés dice que eran «de argamasa» (HC1520, p. 152), sin color. **Supuesto** (revisión de A, B4): en gris se leían como carretera. |
+| Escalinatas de los templos (`*_escalinata`) | el del cuerpo del templo | **Supuesto** (revisión de A, B8): iban estucadas como el resto. Las medidas siguen sin fuente. |
 | Árboles de patio y de huerta, ahuejotes | verde de copa (70, 110, 60) | El ahuejote está en INAH_CHIN (estacas en la orilla de las chinampas, página web sin paginar), sin color. **Supuesto:** el verde de su follaje. |
 
 ## Relieve del horizonte (sierras y volcanes)

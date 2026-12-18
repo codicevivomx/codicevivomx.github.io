@@ -51,7 +51,7 @@ siguiente vuelo:
 |---|---|---|---|
 | **Cerca** (< 300 m de la cámara) | paradas y vuelo bajo | la maqueta como hoy, sin gente ni objetos sueltos (van pintados), caras encimadas y ocultas fuera (lo de la prueba) | ≤ 60 000 triángulos por mosaico |
 | **Medio** (300 m a 1.5 km) | vuelos | cada manzana es **una caja** con el techo y las bardas horneados en la textura; las chinampas, un plano con los surcos pintados; los templos, su pirámide sin peldaños | ≤ 4 000 por mosaico |
-| **Lejos** (> 1.5 km) | horizonte | el suelo de la isla en un solo plano pintado, con la silueta de los templos grandes; lago, calzadas y albarradón como planos y cintas | ≤ 1 000 en total |
+| **Lejos** (> 1.5 km) | horizonte | el suelo de la isla en un solo plano pintado, con la silueta de los templos grandes; lago, calzadas y albarradón como planos y cintas | ≤ 5 000 en total (antes 1 000; revisión de A, D5) |
 
 - **Iztapalapa, la calzada y el acueducto:** son cintas largas. Cerca de la parada llevan su forma (pretiles, puentes,
   caños); fuera de ella, una cinta texturizada.

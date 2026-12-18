@@ -183,6 +183,14 @@
    "url": "https://www.latinamericanstudies.org/aztecs/aztec-houses.pdf",
    "tipo": "revisada por pares"
   },
+  "HC1522": {
+   "autor": "Hernán Cortés",
+   "obra": "Tercera Carta de Relación (1522), ed. México 1870 (la misma que HC1520)",
+   "anio": 1522,
+   "paginas": "338 y 341 (p. impresa; índice del PDF = p. + 11)",
+   "url": "https://es.wikisource.org/wiki/P%C3%A1gina:13_Cartas_del_Famoso_Conquistador_Hern%C3%A1n_Cort%C3%A9s.pdf/352",
+   "tipo": "crónica (descripción, no medida)"
+  },
   "HC1520": {
    "autor": "Hernán Cortés",
    "obra": "Segunda Carta de Relación (1520), ed. México 1870",
@@ -8204,6 +8212,44 @@
    ]
   },
   {
+   "sin_fuente": false,
+   "medidas_sin_fuente": [
+    "forma (domo redondo de 520 m) y alto (45 m sobre el llano): supuesto; el relieve de INEGI de 250 m lo deja a unos 30 m y pegado a las lomas",
+    "color: el del relieve (supuesto)"
+   ],
+   "id": "cerro_chapultepec",
+   "nombre": "Cerro de Chapultepec",
+   "tipo": "cerro",
+   "forma": "cerro",
+   "medidas": {
+    "centro": [
+     -5452.4,
+     -1854.2
+    ],
+    "radio": 260,
+    "alto": 45,
+    "z": 0
+   },
+   "posicion": [
+    -5452.4,
+    -1854.2,
+    0
+   ],
+   "orientacion_grados": 0,
+   "certeza": "baja",
+   "fuente": [
+    {
+     "clave": "GL1978",
+     "dato": "p. 19-20: el acueducto nace al pie de una colina (Chapultepec)"
+    },
+    {
+     "clave": "OSM",
+     "dato": "lugar del cerro"
+    }
+   ],
+   "nota": "Cerro con lugar de fuente; forma y alto supuestos. Clase «relieve» en la guía."
+  },
+  {
    "sin_fuente": true,
    "medidas_sin_fuente": [
     "equivalencia en metros: «dos pasos» ≈ 1.4 m y «casi un estado» ≈ 1.6 m (supuesto)",
@@ -10286,7 +10332,7 @@
     "cuántas casas por solar (1 a 3) y dónde van dentro del cercado; frente y fondo de cada una al azar dentro de 12-32 m² (las fuentes dan 16-58 m² y media de 26 m², en Yautepec)",
     "alto de los muros (2.0-2.4 m con paja, 2.6-3.1 m con azotea), alero, pendiente de la paja y si es a dos o a cuatro aguas",
     "pretil y losa de las azoteas",
-    "a qué distancia del templo mayor más cercano cambian las azoteas por paja: 80 % hasta 300 m, 5 % desde 1 300 m y en línea recta entre ambos (la fuente solo dice centro y orillas; 1 300 m es donde el patrón de la ciudad ya pone solo jacales)",
+    "cuántas casas son de azotea según la distancia al templo mayor más cercano: 80 % hasta 300 m, 25 % desde 1 300 m y en línea recta entre ambos (las fuentes dicen centro y orillas, sin cifra; el piso de 25 % sale de que Cortés encuentra azoteas en las calles de toda la ciudad, HC1522)",
     "variedad: tamaño, giro y separación de las casas, tamaño de los cercados, cercados dobles, solares vacíos y patios recortados (la fuente da 100 a 500 m² por solar y una o varias casitas)",
     "vida en los patios: cuánta gente, ollas, metates, comales y leña, y dónde (su lugar es supuesto)",
     "ahuejotes: en 18 % de las orillas de las tiras, separados de 4 a 11 m, de 5.5 a 11 m de alto (la fuente dice estacas de ahuejote en la orilla, sin medidas)",
@@ -10294,8 +10340,8 @@
     "un templo de barrio por celda de 450 m (Cortés dice que los había en los barrios, no cuántos)",
     "chinampas: dónde va el jacal, su giro y si son uno, dos o ninguno",
     "alto y entrada del cercado",
-    "altares de patio, su tamaño y cuántos (ninguna fuente abierta da medidas)",
-    "alto y bóveda del temazcal (la fuente da planta de 5 × 2.98 m) y tamaño del hornillo; cuántos solares tienen uno",
+    "altares de patio, su tamaño y cuántos (15 % de los solares; ninguna fuente abierta da medidas)",
+    "alto y bóveda del temazcal (la fuente da planta de 5 × 2.98 m) y tamaño del hornillo; cuántos solares tienen uno (8 %; antes 20 %, bajado por la revisión de A, A11)",
     "templo de barrio: existe por Cortés (p. 147), pero su tamaño y su lugar no tienen fuente (gris)",
     "embarcaderos: tamaño del de Tlatelolco; que haya uno al final de cada calle en la orilla de las chinampas es supuesto",
     "casas de nobles: plataforma, crujías, alto y árboles del patio (sin medidas en la fuente)"
@@ -10424,7 +10470,7 @@
      "toda_hasta": 300,
      "ninguna_desde": 1300,
      "maximo": 0.8,
-     "minimo": 0.05
+     "minimo": 0.25
     },
     "cercado": {
      "alto": [
@@ -10457,7 +10503,7 @@
     "altar_patio": {
      "lado": 1.1,
      "alto": 0.9,
-     "parte": 0.3
+     "parte": 0.15
     },
     "temazcal": {
      "largo": 5,
@@ -10468,7 +10514,7 @@
       "lado": 0.9,
       "alto": 1
      },
-     "parte": 0.2
+     "parte": 0.08
     },
     "nobles": {
      "plataforma": 0.4,
@@ -10605,6 +10651,10 @@
     {
      "clave": "HC1520",
      "dato": "p. 147: «muchas mezquitas ó casas de sus ídolos, de muy hermosos edificios, por las colaciones y barrios della»; p. 151-152: casas de los señores con «muy gentiles verjeles de flores […] así en los aposentamientos altos como bajos»; p. 192: «las paredes de unas azoteas»"
+    },
+    {
+     "clave": "HC1522",
+     "dato": "p. 338: en la calle «habia infinitos dellos peleando con mucho corazon desde las azoteas»; p. 341: «dejamos puesto fuego á las más y mejores casas de aquella calle, porque cuando otra vez entrásemos, dende las azoteas no nos hiciesen daño»"
     },
     {
      "clave": "VA2021",
@@ -18914,6 +18964,8 @@
    "No muevas ni agregues edificios, calles, canales ni horizonte: los bordes de bordes.png mandan.",
    "Nada de chimeneas, balcones ni ventanas con vidrio en las casas.",
    "Las calles son de tierra apisonada: nada de pavimento, banquetas ni guarniciones.",
+   "Los dos caños del acueducto son de argamasa (uno con agua): no son un camino, una carretera ni una muralla.",
+   "Las escalinatas del Templo Mayor van estucadas como el cuerpo del templo: nada de piedra gris oscura.",
    "Las cajas verdes altas y angostas son árboles (en las chinampas, ahuejotes: sauces altos y delgados), no torres ni pilares."
   ],
   "nota": "Por vista: camaras[].no_inventar y cercanas[].no_inventar. Sale en referencias/anti-ia.md (fuentes/tabla.mjs)."
