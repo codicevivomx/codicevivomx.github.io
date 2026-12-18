@@ -203,10 +203,12 @@ No tienen mesa 3D, así que la estación de limpieza y el bote no aplican.
 - **Clasifica:** la tarjeta de la euglena llega a mitad de la práctica (`clasifica.js:488`). Propuesta: que esté desde el inicio, volteada en un sobre de «casos difíciles», y se saque en el paso «caso».
 - **Vacunas:** usa el microscopio de A en una capa (`vacunas.js:141-151`). De dónde salen la laminilla, el cubreobjetos, el gotero y el papel seda se audita en la pieza de A.
 
-### Decisiones para Gato
+### Decisiones de Gato (18 dic)
 
-1. **Mesa común (tabla de arriba):** ¿una sola disposición en todas las piezas, o cada pieza decide?
-2. **«Empezar de nuevo»:** ¿puede seguir acomodando todo de golpe? Propongo que sí, y que sea lo único que acomoda solo.
-3. **Objetos soltados lejos:** ¿se quedan donde caen (más real) o regresan solos al quedarse quietos un tiempo?
-4. **Prepárate (lentes y bata):** ¿arrastrarlos al cuerpo o dejarlos como casillas?
-5. **Cerillo usado:** ¿al bote, o a un vaso con agua como en muchos laboratorios escolares?
+1. **Mesa común:** la misma disposición en todas las piezas (la tabla de «Mesa común»).
+2. **«Empezar de nuevo»** es lo único que acomoda todo de golpe.
+3. **Lo que se suelta se queda donde cae.** Solo si cae fuera de la mesa o fuera de vista regresa a su lugar, con un aviso.
+4. **Lentes y bata** se arrastran al cuerpo con el gesto de ponérselos (ya no son casillas de la tarjeta).
+5. **El cerillo usado** va a un vaso con agua y después al bote. El vaso con agua va en la zona de desecho, junto al bote.
+
+Todavía no se construye nada de esta sección.
