@@ -1,5 +1,7 @@
 # Maqueta de Tenochtitlan · revisión antes de congelar (maqueta-final-v3)
 
+Ronda 2 (18 dic): rendimiento del 3D, variedad en lo medio, color supuesto, relieve y respuesta a la revisión de A.
+
 Para el chat que revisa y para Gato. **No se ha pintado nada ni se ha gastado ningún crédito.** La etiqueta
 `maqueta-final-v3` la pone el coordinador cuando Gato apruebe.
 
@@ -22,7 +24,7 @@ guías para pintar (esas están en `referencias/`).
 
 | # | Pide | Estado | Dónde |
 |---|---|---|---|
-| 1 | Cobertura: 11 paradas, ciudad completa, lago, mosaicos de 500 m con 3 niveles | hecho; los tres niveles pasan del presupuesto (ver «flojo») | `prueba-3d/fuentes/mosaicos.py`, `prueba-3d/ciudad/` |
+| 1 | Cobertura: 11 paradas, ciudad completa, lago, mosaicos de 500 m con 3 niveles | hecho; lo cercano en nodos de 125 m (ronda 2, cifras abajo) | `prueba-3d/fuentes/mosaicos.py`, `prueba-3d/ciudad/` |
 | 2 | Cada construcción con fuente y página; lo supuesto marcado | hecho | `arquitectura.md` y `datos.json → medidas_sin_fuente / partes_sin_fuente` |
 | 3a | Variedad: casas, cercados, huecos, patios; semilla fija | hecho (semilla 1519 por barrio, manzana y solar) | `maqueta.py → barrio_detalle` |
 | 3b | Más azotea al centro, más paja a la orilla, con proporción y fuente | hecho: 80 % hasta 300 m de un templo mayor → 5 % desde 1 300 m (supuesto con VG1990 y SL1992) | `arquitectura.md` §3 |
@@ -43,91 +45,124 @@ guías para pintar (esas están en `referencias/`).
 | Templos de barrio | — | 39 |
 | Tiempo de armado | — | 19 s |
 
-## Recorrido 3D (medido en la PC)
+## Recorrido 3D (medido en la PC, ronda 2)
 
-Medido el 18 dic con `prueba-3d/fuentes/probar-ciudad.mjs`: Chrome con la GPU (RTX 3060 Ti), 1920 × 1080 a 1×,
-recorrido completo por las 11 paradas (55 s). Detalle en `revision/3d/medida.json`; capturas en `revision/3d/`.
+Medido el 18 dic (15:04) con `prueba-3d/fuentes/probar-ciudad.mjs`, recorrido completo por las 11 paradas (55 s), en
+tres pasadas. Detalle en `revision/3d/medida.json`; capturas en `revision/3d/`.
 
-| Nivel | Mosaicos | Triángulos | Máximo por mosaico | Presupuesto (`RECORRIDO.md`) | Peso (meshopt) |
-|---|---|---|---|---|---|
-| Cerca (< 300 m de una parada) | 17 | 2 552 560 | 288 376 | ≤ 60 000 por mosaico: **5× arriba** | 7.8 MB (máx. 846 KB) |
-| Medio | 133 | 53 857 | 5 336 | ≤ 4 000 por mosaico: **1.3× arriba** | 483 KB |
-| Lejos | 133 | 2 632 | 182 | ≤ 1 000 en total: **2.6× arriba** | 233 KB |
-| Fondo (lago y orilla) | 1 | 38 | — | — | 2 KB |
-| **Total** | 284 archivos | | | | **8.8 MB** (63 MB sin comprimir) |
+**Qué cambió desde la ronda 1** (commit `9c4f821`):
 
-| Medida en la PC | Resultado | Meta |
-|---|---|---|
-| fps de media | **145** | 30 en cel |
-| fps del 1 % más lento | **26** (tirones al cargar un mosaico cercano) | — |
-| Triángulos visibles a la vez (máximo) | 882 962 | ≤ 150 000 |
-| Llamadas de dibujo (máximo) | 45 | ≤ 30 |
-| Primera carga (hasta ver la parada 1) | 2.2 s, 1.9 MB | — |
-| Descargado en todo el recorrido | 10.9 MB | — |
+- Lo cercano va en nodos de 125 m que se prenden por distancia: 250 m en «alta», 180 en «media» y 110 en «ligera»
+  (la versión Lite de `kit/calidad.js`).
+- Se quitaron las caras que miran hacia abajo, las vigas de 14 cm y los costados de los surcos.
+- Cada archivo de nodos se dibuja con un solo `BatchedMesh` (una llamada).
+- Medio y lejos de toda la ciudad van en dos archivos compartidos.
+- Carga anticipada de las dos paradas siguientes y meshopt en 2 hilos.
+- El relieve se dibuja en una pasada aparte, hasta 160 km. Las luces son más fuertes (D8 de A).
 
-En la PC va sobrado. En un cel no aguantaría lo cercano tal como está (ver «flojo»).
+**Peso de los niveles:**
+
+| Nivel | Archivos | Triángulos | Máximo por archivo | Peso (meshopt) |
+|---|---|---|---|---|
+| Cerca (nodos de 125 m) | 17 | 2 036 420 (antes 2 552 560) | 215 529 | 7.4 MB (máx. 738 KB) |
+| Medio (un techo por solar) | 1 compartido | 92 683 (antes 53 857) | 5 958 por mosaico | 424 KB |
+| Lejos | 1 compartido | 2 632 | — | 81 KB |
+| Relieve (sierra y volcanes) | 1 | 21 198 | — | 57 KB |
+| Fondo (lago y orilla) | 1 | 38 | — | 2 KB |
+| **Total que usa la página** | **21** | | | **8.0 MB** |
+
+**Medidas:**
+
+| Medida | PC «alta» (1920 × 1080) | Tamaño de cel, Lite, con tarjeta | Cel Lite **sin tarjeta** (SwiftShader) | Meta |
+|---|---|---|---|---|
+| fps de media | 180 (tope del navegador) | 179 | **31** (34 en otra corrida) | 30 en cel · 20 sin tarjeta |
+| fps del 1 % más lento | 141 | 137 | 17 (20) | — |
+| Cuadros de más de 50 ms | 0 | 2 | 52 (12) | — |
+| Triángulos visibles (máximo) | 178 135 | 114 952 | 102 819 | ≤ 150 000 |
+| Llamadas de dibujo (máximo) | 16 | 14 | 14 | ≤ 30 |
+| Primera carga | 0.77 s | 1.25 s | 1.05 s | — |
+| Descargado en todo el recorrido | 9.1 MB | 8.3 MB | 8.3 MB | — |
+
+Antes: 882 962 triángulos visibles, 45 llamadas, 145 fps de media y 26 en el 1 % más lento. A midió 9 fps sin tarjeta
+con la versión anterior; ahora son 31.
 
 ## Vistas a pintar y su costo (Higgsfield 2k = 1.75 créditos)
 
-Regla de Gato: se pinta **una sola vez, al final, encima de la maqueta aprobada**. Como la maqueta cambió, las 11
-pintadas de las paradas que ya existen quedan viejas y se vuelven a pintar sobre las guías nuevas.
+Regla de Gato: se pinta **una sola vez, al final, encima de la maqueta aprobada**. Las 11 pintadas de las paradas
+que ya existen quedan viejas y se vuelven a pintar sobre las guías nuevas.
 
 | # | Vista | Guía (en `referencias/`) | Créditos |
 |---|---|---|---|
-| 1 | Parada ciudad | `7-aerea-diagonal/` | 1.75 |
-| 2 | Parada recinto | `lugares/recinto/` | 1.75 |
-| 3 | Parada templo | `lugares/templo/` | 1.75 |
-| 4 | Parada entrada | `3-entrada-recinto/` | 1.75 |
-| 5 | Parada frente | `4-frente-templo-mayor/` | 1.75 |
-| 6 | Parada palacio | `lugares/palacio/` | 1.75 |
-| 7 | Parada iztapalapa | `lugares/iztapalapa/` | 1.75 |
-| 8 | Parada calzada | `lugares/calzada/` | 1.75 |
-| 9 | Parada acueducto | `lugares/acueducto/` | 1.75 |
-| 10 | Parada chinampas | `lugares/chinampas/` | 1.75 |
-| 11 | Parada lago | `lugares/lago/` | 1.75 |
+| 1–11 | Las 11 paradas (ciudad, recinto, templo, entrada, frente, palacio, iztapalapa, calzada, acueducto, chinampas, lago) | `7-aerea-diagonal/`, `3-entrada-recinto/`, `4-frente-templo-mayor/` y `lugares/<parada>/` | 19.25 |
 | 12–16 | Recinto: caras norte y oriente | `nuevas/n1-nororiente-110` … `n5-sur-40` | 8.75 |
-| 17 | Ciudad poniente desde lo alto | `nuevas/c6-ciudad-poniente-300/` | 1.75 |
-| 18 | Ciudad oriente desde lo alto | `nuevas/c7-ciudad-oriente-300/` | 1.75 |
-| 19 | Sur de la isla (palacio y calzada de Iztapalapa) | `nuevas/c8-sur-isla-alto/` | 1.75 |
-| 20 | Calzada de Tlacopan a media altura | `nuevas/c9-calzada-tlacopan-60/` | 1.75 |
-| 21 | Chinampas del oriente a media altura | `nuevas/c10-chinampas-oriente-70/` | 1.75 |
-| 22 | Horizonte: sierra y volcanes (cilindro del fondo) | sin guía: no hay relieve en la maqueta | 1.75 |
-| | **Base: 22 vistas** | | **38.5** |
-| | Con margen para repetir las que salgan mal (×1.5) | | **≈ 58** |
+| 17–21 | Ciudad poniente y oriente, sur de la isla, calzada de Tlacopan, chinampas del oriente | `nuevas/c6` … `c10` | 8.75 |
+| 22–25 | **Horizonte** en cuatro rumbos (noreste, sureste, suroeste, noroeste), desde 150 m sobre el Templo Mayor | `nuevas/h1-horizonte-noreste` … `h4-horizonte-noroeste` | 7 |
+| | **Base: 25 vistas** | | **43.75** |
+| | Con margen para repetir las que salgan mal (×1.5) | | **≈ 66** |
 
 - Cada guía trae `color.png`, `guia.png`, `mascara.png`, `bordes.png` (blanco sobre negro), `profundidad.png` e
   `info.json` con lo que no se debe inventar.
-- Orden sugerido (de `prueba-3d/RECORRIDO.md`): primero la 1 y la 22 para probar la cadena de color y el horizonte;
-  luego las paradas y de la 17 a la 21; al final, de la 12 a la 16.
-- La zona de prueba (`nuevas/zona-prueba-oriente/`) no cuenta: es una prueba de estilo que se puede saltar.
+- El horizonte ya tiene guía: la sierra y los volcanes salen del modelo de elevación (clase «relieve»). La franja
+  de montaña ocupa poco alto del cuadro (≈ 5 %). Si se quiere más resolución en ella, se pueden hacer 8 vistas más
+  angostas en lugar de 4 (+7 créditos).
+- Orden sugerido: primero la 1 y la h2 (volcanes) para probar la cadena de color y el horizonte; luego las paradas y
+  de la 17 a la 25; al final, de la 12 a la 16.
+
+## Respuesta a la revisión de A (`docs/revision-maqueta-por-A.md`)
+
+| # | Qué marcó A | Estado | Dónde |
+|---|---|---|---|
+| A1 / C1 | Sin cerros ni volcanes; la aérea los prohibía | **hecho**: relieve de INEGI 2016 y SRTM (Terrain Tiles, 250 m); regla nueva «montañas solo las de la guía»; guías h1–h4 | `fuentes/relieve.mjs`, `relieve/relieve.json`, `arquitectura.md` «Relieve del horizonte» (`1437eb1`) |
+| A2 | Chapultepec, Tepeyac, cerro de la Estrella | pendiente: revisar que el relieve los traiga a la escala de la parada acueducto | — |
+| A3 | Lado del recinto de 335 m | pendiente | — |
+| A4 | Calzada de Tlacopan 4.8 km contra «media legua» | pendiente (nota en §10) | — |
+| A5 | Retícula pareja en toda la isla | pendiente | — |
+| A6 | Chinampas al poniente y al norte | pendiente | — |
+| A7 | Azotea al 5 % lejos del centro | pendiente | — |
+| A8 | Recinto casi vacío | pendiente | — |
+| A9 | 39 templos por celda | pendiente (nota en §6) | — |
+| A10 | Ancho de la calzada de Iztapalapa | pendiente (nota en §10) | — |
+| A11 | Temazcal en 20 % de los solares | pendiente | — |
+| B1 / B2 | Ahuejotes y árboles en gris | **hecho**: verde de copa como supuesto; regla «las cajas verdes altas son árboles» | `maqueta.py → COLOR_SUPUESTO`, `arquitectura.md` «Color supuesto» (`f770557`, `1437eb1`) |
+| B3 | Calles grises | **hecho**: tierra apisonada como supuesto; «nada de pavimento» en la regla común | `1437eb1` |
+| B4 | Caños del acueducto como carretera | pendiente | — |
+| B5 | Palacios y casas de nobles en gris | **hecho**: muros encalados (SL1992 p. 27 para el centro; supuesto en palacios) | `f770557` |
+| B6 | Ciudad color barro | pendiente | — |
+| B7 | Tejas, chimeneas, balcones | **hecho** en la regla común | `1437eb1` |
+| B8 | Escalinatas del Templo Mayor en gris | pendiente | — |
+| C4 | Pueblos de la orilla | pendiente | — |
+| D1 | Doble cara | pendiente: hay planos (agua, patios) que se verían huecos por abajo; falta revisarlos | — |
+| D2 | Lo cerca con el mosaico entero | **hecho**: nodos de 125 m con radio por calidad | `9c4f821` |
+| D3 | Decodificar en el hilo principal | **hecho**: 2 hilos y carga anticipada | `9c4f821` |
+| D4 | Lambert | se deja hasta que haya pintura (como propone A) | — |
+| D5 | Presupuesto de lejos | pendiente (cambiar a ≤ 5 000 en `RECORRIDO.md`) | — |
+| D6 | Sacar `ciudad/` del índice | **no se hizo**: el encargo dice «lo ya subido se queda» y «sin borrar». Hoy está en `.gitignore` y con `skip-worktree`. Lo decide Gato | `6b0ab32` |
+| D7 | Medir en un cel de verdad | pendiente: lo hace Gato con `ciudad.html?medir` | — |
+| D8 | 3D muy oscuro | **hecho**: cielo 1.9, sol 1.3 | `9c4f821` |
 
 ## Lo que creo que todavía está flojo
 
 **De la maqueta**
 
-1. **Palacios en gris.** El palacio de Moctezuma y los de los nobles salen en gris («sin fuente» de color): falta
-   anotar en `arquitectura.md` el color del aplanado y de los techos con su fuente, o marcarlo como supuesto.
-2. **Árboles y ahuejotes son cubos grises** en la guía de color. La IA los lee por la clase de `guia.png`, pero en el
-   recorrido 3D sin pintar se ven como bloques.
-3. **Adoratorio de barrio sin medidas con fuente.** Los 39 templos de barrio usan medidas supuestas (anotadas como
-   supuesto). Si el revisor tiene una fuente, conviene cambiarlas antes de congelar.
-4. **La proporción azotea/paja es un supuesto** con dos fuentes que la apoyan en lo general (VG1990, SL1992), no
-   con una cifra. Está marcada así en `arquitectura.md` §3.
-5. **No hay relieve**: sierra y volcanes no existen en la maqueta; el horizonte será un cilindro pintado (vista 22,
-   sin guía de bordes).
-6. **Fotos de la página vieja.** `pagina/img/` se hizo con la maqueta anterior; no se rehízo porque se va a repintar
-   todo al final.
+1. **Adoratorio de barrio sin medidas con fuente.** Los 39 templos de barrio usan medidas supuestas, anotadas como
+   supuesto.
+2. **La proporción azotea/paja es un supuesto** con dos fuentes que la apoyan en lo general (VG1990, SL1992), no con
+   una cifra (y A pide subir el piso, A7).
+3. **El color de palacios, árboles y calles es supuesto**, anotado en `arquitectura.md` «Color supuesto»; la guía los
+   sigue marcando como forma sin fuente.
+4. **El relieve es de hoy** (INEGI 2016, rejilla de 250 m): las sierras no cambian en 500 años, pero el nivel del
+   lago (2 240 m) es un supuesto y las orillas bajas pueden no coincidir con las de 1519.
+5. **Fotos de la página vieja.** `pagina/img/` se hizo con la maqueta anterior; se repinta todo al final.
 
 **Del recorrido 3D**
 
-7. **Los tres niveles pasan del presupuesto de `RECORRIDO.md`** (cifras arriba). Lo cercano lleva toda la geometría de
-   la maqueta: falta simplificar (fusionar bardas y casas de un solar, quitar caras ocultas) o bajar el radio.
-8. **Peso en el repo público:** `prueba-3d/ciudad/` son 8.8 MB en 284 archivos. Se suben para que el chat revisor pueda abrir
-   `ciudad.html`; cada vez que se regenere suma otro tanto al historial. Si se prefiere, se pasa a `.gitignore` y se
-   regenera con la receta de `prueba-3d/LEEME.md`.
-9. **El nivel medio se ve como cajas parejas** (una por manzana): desde la parada «ciudad» (700 m) se pierde la variedad
-   de casas y patios. Falta hornear techos y bardas en una textura por mosaico, como pide `RECORRIDO.md`.
-10. **Tirones al cargar lo cercano** (1 % más lento: 26 fps): conviene cargarlo durante la parada anterior.
-11. **Sin texturas:** el 3D usa solo el color plano por vértice. Las pintadas se proyectan después de aprobar.
-12. **No se midió en un cel de verdad**, solo en la PC con tarjeta.
-13. **Gente, ollas y canoas no van en el 3D** (son clases de la guía para pintar, no geometría del recorrido).
+6. **Sin tarjeta, el 1 % más lento baja a 17–20 fps** y hay tirones al prender nodos (12 a 52 por recorrido, según la
+   corrida). Con tarjeta, aun en tamaño de cel, va al tope.
+7. **No se midió en un cel de verdad** (D7).
+8. **Lo cercano sigue pesando 7.4 MB** de los 8.0 MB: se descarga por partes (solo las paradas que vienen), pero un
+   recorrido completo baja todo.
+9. **Sin texturas:** el 3D usa solo el color plano por vértice. Las pintadas se proyectan después de aprobar.
+10. **Gente, ollas y canoas no van en el 3D** (son clases de la guía para pintar).
+11. **En la carpeta local `prueba-3d/ciudad/` quedan 266 archivos de una armada anterior** (un medio y un lejos por
+    mosaico) que la página ya no usa. No se borraron (regla «sin borrar»); no se suben porque la carpeta está en
+    `.gitignore`.

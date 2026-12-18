@@ -989,3 +989,13 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
   con todas las referencias regeneradas (`615bebd`), recorrido 3D por mosaicos medido en la PC (`f623b17`).
 - Entrega: `docs/maqueta-revision.md` (renders antes/después, 22 vistas a pintar = 38.5 créditos, ≈ 58 con margen, y lo
   que sigue flojo). La etiqueta `maqueta-final-v3` la pone el coordinador.
+
+### 18 dic · maqueta ronda 2 (lo flojo + revisión de A)
+
+- `prueba-3d/ciudad/` en `.gitignore`, con la receta en el LEEME (`6b0ab32`). Color supuesto para palacios, nobles,
+  árboles y calles (`f770557`). Relieve de INEGI 2016 y SRTM, más las guías del horizonte h1–h4 (`1437eb1`).
+  3D en nodos de 125 m con calidad Lite, lo medio con variedad y carga anticipada (`9c4f821`).
+- 3D: 178 k / 115 k / 103 k triángulos visibles (PC / cel Lite / cel sin tarjeta), 14–16 llamadas, 180 / 179 / 31 fps,
+  8.0 MB.
+- `docs/maqueta-revision.md`: cifras nuevas, 25 vistas (43.75 créditos, ≈ 66 con margen) y la respuesta a A punto por
+  punto. Sigue lo pendiente de A.
