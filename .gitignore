@@ -41,3 +41,6 @@ plantilla/modelos/taller/fuentes/.viento/
 
 # salida de plantilla/modelos/microscopio/fuentes/medir-ocular.mjs (mediciones locales)
 medicion.json
+
+# recorrido 3D de la ciudad: se regenera con historia/tenochtitlan/prueba-3d/LEEME.md (lo ya subido se queda)
+historia/tenochtitlan/prueba-3d/ciudad/

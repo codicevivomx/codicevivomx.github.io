@@ -126,7 +126,7 @@ para probar los vuelos entre las 11 paradas antes de gastar créditos.
 | Archivo | Qué es |
 |---|---|
 | `ciudad.html`, `ciudad.js` | La página: las 11 paradas como botones, «Recorrido» (vuela por todas: arco de altura, 2.5 s + 1 s por cada 300 m), nivel por mosaico según la distancia a la cámara; lo cercano se suelta a más de 600 m. `?medir` deja los fps en `data-fps`. |
-| `ciudad/` | 284 `.glb` (meshopt, gltfpack 1.3.0 `-cc -vp 14`) y `mosaicos.json` (triángulos y KB por mosaico y nivel). |
+| `ciudad/` | **No se sube** (en `.gitignore` desde el 18 dic; la versión del commit `f623b17` se queda en el repo): se regenera con la receta de abajo. 284 `.glb` (meshopt, gltfpack 1.3.0 `-cc -vp 14`) y `mosaicos.json` (triángulos y KB por mosaico y nivel). |
 | `fuentes/mosaicos.py` | Corta la maqueta en Blender: **cerca** (solo mosaicos a menos de 300 m de una parada) con la geometría completa sin gente ni objetos sueltos; **medio**, una caja por manzana con el color mezclado de paja y azotea, placas de chinampa, templos y calzadas; **lejos**, la isla y las chinampas como planos y las calzadas como cintas; `fondo.glb`, lago y orilla. |
 | `fuentes/armar-mosaicos.mjs` | Comprime cada mosaico y suma los pesos. |
 | `fuentes/probar-ciudad.mjs` | Mide fps con la GPU (1920 × 1080) durante el recorrido y guarda capturas en `../revision/3d/`. |
@@ -142,3 +142,7 @@ node historia/tenochtitlan/prueba-3d/fuentes/probar-ciudad.mjs
 ```
 
 Las cifras medidas y lo que falta están en `docs/maqueta-revision.md`.
+
+Los 285 archivos de `ciudad/` que ya están en el repo quedan marcados en cada copia con
+`git ls-files -z historia/tenochtitlan/prueba-3d/ciudad | xargs -0 git update-index --skip-worktree`, para que al
+regenerarlos no se suban por error.
