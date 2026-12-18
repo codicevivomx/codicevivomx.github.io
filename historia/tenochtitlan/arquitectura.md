@@ -1,0 +1,176 @@
+# Catálogo de arquitectura de Tenochtitlan (noviembre de 1519)
+
+Las once construcciones que tiene que llevar la maqueta, cada una con:
+
+- materiales
+- techo
+- medidas
+- dónde se ubicaba
+- fuente con página
+
+Sirve para la zona de prueba de `maqueta.py` (forma «barrio con detalle», elemento `zona_prueba_oriente` de `datos.json`) y, si Gato la aprueba, para toda la ciudad. Las claves de fuente son las de `datos.json → fuentes`, donde están el título completo y la liga.
+
+**Cómo leerlo**
+
+- **Medida directa:** la fuente da el número.
+- **Supuesto:** el número es nuestro. Va en `medidas_sin_fuente` y, cuando es la forma entera, el elemento se pinta en gris.
+- Las páginas son las del impreso, salvo que diga «p. del PDF».
+- En Cortés (HC1520, ed. México 1870, en Wikisource), el índice del PDF es la página impresa + 11.
+- En Smith 1999 (SM1999), la página impresa es la del PDF + 132.
+
+**Ojo:** varias medidas de casas salen de Yautepec (Morelos), no de la isla. Smith y sus coautores dicen que en Tenochtitlan las casas eran pequeñas, «like those in Morelos» (SM1999, p. 148). Se usan con esa advertencia.
+
+## 1 · Casa de adobe con techo de paja (macehualtin)
+
+- **Materiales:** muros de adobe sobre un cimiento de piedra de dos hileras, de 0.60 m de ancho en promedio. Se encontraron restos de adobe disuelto junto a los muros (SM1999, p. 145, Yautepec).
+- **Techo:** de paja, a dos o cuatro aguas. Sahagún menciona techos de paja en punta y techos planos de vigas (SM1999, p. 147). La Relación de Totolapan (1579) dice: «The houses are built of adobe bricks, covered with straw roofs. Some have flat roofs» (SM1999, p. 147). Lejos del centro, «lo usual serían los jacales», con techo de paja (VG1990, p. 22 del PDF).
+- **Medidas:** una sola pieza. Las casas comunes medían 16, 40 y 58 m² (SM1999, tabla 1, p. 145), con una media de 26 m² (SM1999, p. 149). Las casas sobre plataforma baja tenían unos 0.40 m de alto (SM1999, p. 146).
+  - Supuesto: de 4 a 7.5 m de frente y de 3 a 4.2 m de fondo, con muro de 2.0 a 2.4 m.
+- **Dónde:** en toda la isla, cada vez más hacia las orillas (VG1990, p. 22 del PDF).
+- **En la maqueta:** `casa_suelta(..., azotea=False)`. Tiene cimiento, muro, puerta hacia el patio y techo de paja a dos o a cuatro aguas al azar.
+
+## 2 · Conjunto cercado: varias casas techadas alrededor de un patio
+
+- **Materiales:** muro bajo de adobe alrededor del solar. Adentro, casas sueltas de una pieza y patio de tierra apisonada.
+- **Techo:** el de cada casa, de paja o de azotea.
+- **Medidas:** cada solar tenía «superficies que iban desde los 100 a los 500 metros cuadrados; cada área estaba ocupada por una o varias casitas en su interior que raras veces daban a la calle ya que por lo general, tenían la fachada hacia el patio»; las construcciones estaban «formadas de una sola pieza» (VG1990, p. 48 del PDF, citando a Calnek 1974). «Most of the commoner houses in Tenochtitlan were small structures arranged in walled compounds» (SM1999, p. 147).
+  - Supuesto: solar de 17 × 17 m (289 m²), barda de 1.8 m y entrada de 1.4 m hacia la calle.
+- **Dónde:** en los barrios de casas, en manzanas entre calles de tierra y canales (HC1520, p. 143).
+- **En la maqueta:**
+  - Cada solar lleva de 1 a 3 casas en los lados que no dan a la calle, nunca en el de la calle.
+  - El patio tiene piso.
+  - Hay un altar en 30 % de los solares (gris) y un temazcal en 20 %.
+  - Un sorteo con semilla fija decide el frente, el fondo, la altura y el tipo de techo de cada casa.
+
+## 3 · Casa de azotea de cal y canto (más cerca del centro)
+
+- **Materiales:** muros de piedra y adobe encalados. Hacia el centro, las casas eran de «cal y canto» y «estaban constituidas por varias dependencias en torno a un patio» (SL1992, p. 27).
+- **Techo:** plano (azotea), de vigas, con losa y pretil. «Si en verdad los techos planos predominaban en el centro de la ciudad, la construcción debe haber sido de relativa buena calidad» (VG1990, p. 22 del PDF). Cortés confirma que había azoteas en la ciudad: «las paredes de unas azoteas» (HC1520, p. 192). Las de los señores tenían «muy gentiles verjeles de flores […] así en los aposentamientos altos como bajos» (HC1520, p. 151-152).
+- **Medidas:** sin medida en las fuentes.
+  - Supuesto: el mismo tamaño que la casa común, con muro de 2.6 a 3.1 m, losa de 0.25 m y pretil de 0.35 m.
+  - En los solares de nobles, crujías de 5 a 7 m de fondo y 3.6 a 4.4 m de alto, sobre una plataforma de 0.4 m. Todo en gris.
+- **Dónde:** cuanto más cerca del centro, más azoteas (VG1990, p. 22 del PDF; SL1992, p. 27). La fuente no dice a qué distancia.
+  - Supuesto: 85 % de azoteas hasta 300 m del Templo Mayor, que bajan a 10 % a 900 m.
+- **En la maqueta:**
+  - `casa_suelta(..., azotea=True)`.
+  - Los solares de nobles (`barrio_nobles`) tienen cuatro crujías con entrada a la calle, dos puertas por crujía al patio y árboles en el patio.
+
+## 4 · Palacio
+
+- **Materiales y techo:** Cortés no describe los materiales de las casas de Moctezuma: dice que no puede describirlas (HC1520, p. 155). De otra casa del señor dice: «Tenia una casa poco menos buena que esta, donde tenia un muy hermoso jardín con ciertos miradores […] En esta casa tenia diez estanques de agua» (HC1520, p. 156). En la casa de las aves de rapiña había «un gran patio losado de muy gentiles losas, todo él hecho á manera de un juego de ajedrez» (HC1520, p. 157).
+- **Medidas:** el perímetro de las Casas Nuevas tiene fuente:
+  - al norte, Moneda;
+  - al sur, Corregidora;
+  - al oriente, Correo Mayor;
+  - al poniente, la Plaza de la Constitución.
+  - «La extensión original era hasta la actual calle de Venustiano Carranza» (HP2016, pie de la fig. 2, p. 152-161).
+  - Se extendía hasta el edificio de la Suprema Corte (INAH_PN, página web sin paginar).
+  - Patios y crujías: sin medida.
+- **Dónde:** al sur del recinto, bajo el Palacio Nacional.
+- **En la maqueta:** `palacio_moctezuma` (plataforma con límites con fuente) y `palacio_moctezuma_patios`, en gris. La zona de prueba no lo toca.
+- **Sin verificar:** el plano del palacio en el Códice Mendoza (f. 69r). No se encontró una fuente académica abierta con página.
+
+## 5 · Templo (Templo Mayor)
+
+- **Materiales:** núcleo de relleno con piedras gruesas en los cuerpos, cabezas de serpiente de basalto al pie de las alfardas (LL2019, p. 206 y 210) y estuco pintado.
+- **Techo:** dos capillas con almenas (LL2019, tabla de la p. 220): Huitzilopochtli al sur y Tláloc al norte.
+- **Medidas:** medía «exactamente 78 metros en su base de norte a sur y 83.6 metros de este a oeste», con unos 45 m de alto, en cuatro cuerpos superpuestos, con doble escalinata al poniente (LL2019, p. 206).
+  - Otra medida: 84 × 77 m (BR2018, p. 32-35).
+- **Dónde:** al centro del recinto, de 500 m por lado (BR2025, p. 10; GL1978, p. 23).
+- **En la maqueta:** `templo_mayor`, sin cambios.
+
+## 6 · Adoratorio (templo de barrio y altar de patio)
+
+- **Materiales y techo:** sin fuente abierta que los describa. Cortés: «Hay en esta gran ciudad muchas mezquitas ó casas de sus ídolos, de muy hermosos edificios, por las colaciones y barrios della» (HC1520, p. 147). Confirma que había templos en los barrios, pero no da medidas.
+- **Medidas:** sin medida.
+  - Supuesto del templo de barrio: dos cuerpos de 16 × 16 × 2.5 m y 11 × 11 × 2 m, escalinata al poniente y un adoratorio de 6 × 5 × 2.6 m con techo de paja, sobre una plaza que ocupa una manzana.
+  - Supuesto del altar de patio: 1.1 × 1.1 × 0.9 m.
+  - Todo en gris.
+- **Dónde:** uno por barrio, según Cortés; el lugar es supuesto (en la zona de prueba, la manzana más cerca de x 600, y −30).
+- **Sin verificar:** el momoztli (altar de cruce de calles) y los adoratorios de barrio con medidas del INAH. Hay placas en Tlatelolco que hablan de un «momoztli o altar de barrio», pero no son fuente académica.
+
+## 7 · Temazcal
+
+- **Materiales:** «de planta rectangular, de 5 m de largo por 2.98 m de ancho, aproximadamente, con una orientación norte-sur, constituido por un núcleo de tierra compacta o adobes con pequeñas […] piedras de tezontle, recubierto con una capa de estuco» (VA2021, p. 4-5).
+- **Techo y forma:** adentro, «la banqueta oeste» y un ducto de desagüe; la pared sur «tenía una laja a manera de dintel» (VA2021, p. 5). El hornillo estaba «en la parte norte del temazcal, pero por fuera de la habitación» (VA2021, p. 5). La bóveda no tiene descripción en la fuente.
+- **Medidas:** 5 × 2.98 m de planta (medida directa).
+  - Supuesto: alto de 1.5 m, bóveda baja de 0.5 m y hornillo de 0.9 × 0.9 × 1.0 m.
+- **Dónde:** se halló en Talavera 24, La Merced, en el antiguo barrio de Temazcaltitlan, parcialidad de Teopan (VA2021, p. 4). En la maqueta va dentro de los solares, junto a la barda de la calle.
+- **Sin verificar:** la forma según Sahagún y el artículo «El temazcal arqueológico» (Arqueología Mexicana 74).
+
+## 8 · Canal con embarcadero
+
+- **Materiales:** muros de piedras careadas y escalinata. El embarcadero de Tlatelolco mide «4.8 metros por 3.1 metros», con «piedras careadas de mayor tamaño que constituyen los muros y una escalinata para descender al cuerpo de agua» (INAH_170, p. 2 del PDF). En Chapultepec hay un posible muelle de «40 pilotes de madera» (INAH_718, p. 2-3 del PDF), fuera de la isla.
+- **Medidas:**
+  - Canales de la ciudad: de 0.40 a 2.20 m, con 1.10 m de promedio (CF1997, p. 11).
+  - Canales de Tlatelolco: de 1 a 8 m (INAH_170, p. 2 del PDF).
+  - Embarcadero: 4.8 × 3.1 m (medida directa).
+- **Dónde:** calles «la mitad de tierra, y por la otra mitad es agua, por la cual andan en sus canoas» (HC1520, p. 143). El embarcadero de la fuente está en Eje 2 Norte y Lerdo de Tejada (Tlatelolco).
+  - Supuesto: uno al final de cada calle este-oeste, en la orilla de las chinampas. Va en gris.
+- **En la maqueta:** el muelle es un bloque de piedra con cuatro escalones que baja al agua, con dos canoas amarradas.
+
+## 9 · Chinampa
+
+- **Materiales:** tierra de relleno contenida con piedras y estacas de ahuejote: «las cercaban con piedras y se plantaban estacas de ahuejote que también ayudaban a contener dichas piedras y el núcleo de las chinampas». Arriba había surcos de unos 10 cm (INAH_CHIN, página web sin paginar).
+- **Techo:** la casa de la chinampa es un jacal de paja (casa 1). Hacia las orillas había casas «construidas dentro de las chinampas» (SL1992, p. 27).
+- **Medidas:** «oscilan entre los 6 y los 26 m de longitud, 2 a 2.50 m de ancho y una altura máxima de 90 cm», en cuadretes alternados norte-sur y este-oeste (AM184, p. 46-55; la página exacta dentro del artículo no está anotada). Otras chinampas miden de 26 a 36 m por 2 a 8 m (INAH_CHIN).
+- **Dónde:**
+  - Ateponazco, en Lorenzo Boturini 258 (col. Tránsito), dentro de la isla (AM184).
+  - Hacia las orillas (SL1992, p. 27).
+- **En la maqueta:**
+  - En la zona de prueba, cada solar de chinampa lleva un jacal con techo de paja en lugar de la caja gris.
+  - Hay un temazcal en 20 % de los solares y un árbol en la mitad.
+  - Hay canoas o remeros en el canal de 4 m.
+
+## 10 · Calzada con cortes y puentes
+
+- **Materiales:** terraplén de tierra y piedra. En las aberturas por donde cruza el agua «hay sus puentes de muy anchas y muy grandes vigas juntas y recias y bien labradas; y tales, que por muchas dellas pueden pasar diez de caballo juntos á la par» (HC1520, p. 143).
+- **Medidas** (CF1997, p. 6-7):
+
+  | Calzada | Ancho | Espesor |
+  |---|---|---|
+  | Iztapalapa | unos 20 m | 1.6 m en total |
+  | Tacuba | unos 22 m | sin dato |
+  | Tepeyac | 10 a 11 m | 1.8 m |
+
+  - Tlacopan medía media legua (de 2 100 a 2 500 m), «de trecho en trecho presentaba cortaduras, sobre las cuales estaban instalados puentes» (GL1978, p. 21).
+  - Cortadura de Xoloc, «casi a la salida de la ciudad» (GL1978, p. 22).
+- **Dónde:** de las puertas del recinto a Iztapalapa (sur), Tlacopan (poniente) y Tepeyac (norte) (GL1978, p. 21-22).
+- **En la maqueta:** `calzada_*`, `corte_xoloc` y `puentes_tlacopan`. El número, el lugar y las vigas de los puentes van en gris.
+
+## 11 · Acueducto
+
+- **Materiales:** dos caños de argamasa sobre la calzada. Por uno viene el agua y el otro va vacío para cuando limpian el primero. Los caños son «tan anchos como dos pasos cada uno» y «altos casi como un estado». En las cortaduras, el agua pasa «por unas canales tan gruesas como un buey» (HC1520, p. 152). El caño viene por la calzada «más grueso que el cuerpo de un hombre» (GL1978, p. 19-20, Conquistador Anónimo).
+- **Medidas:**
+  - Terraplén de Chapultepec: unos 12 m de ancho, rumbo noreste-suroeste (CF1997, p. 6-7).
+  - Supuesto, en gris: los caños en metros («dos pasos» ≈ 1.4 m, «casi un estado» ≈ 1.6 m).
+- **Dónde:** de Chapultepec a la ciudad, sobre el terraplén que se une a la calzada de Tlacopan (GL1978, p. 21).
+- **En la maqueta:** `acueducto_chapultepec` y `acueducto_chapultepec_canos`, sin cambios.
+
+## Lo que se probó en la maqueta (zona de prueba)
+
+**Zona:** lo que ve la cámara `zona-prueba-oriente`, desde el oriente a 45 m de altura, hasta las casas de los nobles junto al recinto. Tiene 538 solares de casas comunes, 28 de nobles y 46 de chinampas.
+
+**Cómo se arma:** en las manzanas cuyo centro cae en la zona, `barrio_detalle()` quita el contenido de los solares del patrón (casas, bardas, puertas y jacales) y pone lo de este catálogo. No cambian:
+
+- las calles, los canales, los puentes ni las canoas de los barrios;
+- el sorteo del resto de la ciudad.
+
+**Comandos**
+
+- Guías para pintar:
+
+  ```
+  blender -b -P maqueta.py -- --solo=ninguna --sin-guardar --extra=zona-prueba/vista.json
+  ```
+
+  Las deja en `referencias/nuevas/zona-prueba-oriente/`.
+- Render con aspecto pintado: `zona-prueba/pintado.py` (ver `zona-prueba/LEEME.md`).
+
+**Tipos nuevos de la guía:**
+
+- `techo_paja`: rosa en `guia.png`.
+- `azotea`, `cimiento`, `altar` y `temazcal`: se pintan como muro.
+- `patio` y `embarcadero`: se pintan como suelo.
+
+**Pendiente si Gato lo aprueba:** aplicar `barrio_detalle()` a toda la ciudad. Hoy son 2.14 millones de caras y la zona agrega unas 150 mil. En el 3D va con detalle por distancia (`prueba-3d/RECORRIDO.md`).
