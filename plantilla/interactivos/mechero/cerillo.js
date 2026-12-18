@@ -8,7 +8,9 @@
 //   puntero: C.toma(ev) (¿el dedo cayó sobre el cerillo que está afuera?) · C.empezar(g, ev) · C.mover(g, ev) · C.soltar(g, ev) · C.cancelar()
 //   manos: C.mano() → { punto, int } | null (la derecha, pose «cerillo», con C.qCerillo()) · C.izquierda(MANO_IZQ) · C.demos.sacar / .raspar
 import * as THREE from "three";
-import { vibrar, sonarObjeto } from "../kit/sonido.js";
+import { vibrar } from "../kit/sonido.js";
+import { crearSonido } from "../kit/caquiztli.js";
+const S = crearSonido({ pieza: "mechero" });   // el cerillo es del mechero también en la separación y el termómetro
 
 const suave = (k) => k * k * (3 - 2 * k);
 export function crearCerillo({ partes, escena, camara, E, MQ, MANO, aPantalla, rayo, rc, aviso, tocoAlgo, puede = () => true, alPrender, quiereCaja = () => false, alQuedarAfuera }) {
@@ -108,7 +110,7 @@ export function crearCerillo({ partes, escena, camara, E, MQ, MANO, aPantalla, r
     if (CER.fase === "sacando") {
       CER.s = Math.min(0.04, Math.max(0, ((ev.clientX - g.x0) * g.dir.x + (ev.clientY - g.y0) * g.dir.y) / g.dir.ppm));
       // afuera: el jalón que lo sacó no lo raspa (18:25); la mano lo vuelve a tomar y lo pasa por la lija en otro trazo
-      if (CER.s >= SACAR) { vibrar(10); sonarObjeto("mechero/caja-cerillos", 0.4); CER.fase = "afuera"; CER.lado = ladoLija(); CER.cab = null; g.sacado = true; }
+      if (CER.s >= SACAR) { vibrar(10); S.suena("cerillo.sale", { fuerza: 0.4 }); CER.fase = "afuera"; CER.lado = ladoLija(); CER.cab = null; g.sacado = true; }
       tocoAlgo(); return;
     }
     if (CER.fase === "afuera" && !g.sacado) { for (const e of ev.getCoalescedEvents?.()?.length > 1 ? ev.getCoalescedEvents() : [ev]) { moverRaspar(e); pasoRaspar(e); if (RASPA.hecho) break; } tocoAlgo(); }
@@ -139,7 +141,7 @@ export function crearCerillo({ partes, escena, camara, E, MQ, MANO, aPantalla, r
     const p = MQ().cabezaMundo(), a = CHISPA.geometry.attributes.position;
     for (let i = 0; i < 10; i++) a.setXYZ(i, p.x + (Math.random() - 0.5) * 0.012, p.y + Math.random() * 0.01, p.z + (Math.random() - 0.5) * 0.012);
     a.needsUpdate = true; if (!CHISPA.parent) escena.add(CHISPA); CHISPA.visible = true; tChispa = 0.3; vibrar(6);
-    if (prende) chispasPrende++; else { chispas++; sonarObjeto("mechero/cerillo", 0.12); }
+    if (prende) chispasPrende++; else { chispas++; S.suena("cerillo.raspa", { fuerza: 0.12 }); }
   }
   // trazos reales para calibrar VMIN (?trazos=1): se guardan en el teléfono y se ven en una tira
   const TRAZOS = /[?&]trazos=1\b/.test(location.search);

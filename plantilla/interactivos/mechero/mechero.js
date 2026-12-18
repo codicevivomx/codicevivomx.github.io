@@ -11,8 +11,12 @@ import { crearCamara, quitarInercia } from "../kit/camara.js";
 import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
-import { sonar, alternarSonido, sonidoActivo, vibrar, declararSonidos, sonarObjeto, roceMovido, roce } from "../kit/sonido.js";
-declararSonidos("mechero", { sonda: { respaldo: "interruptor" }, manguera: { respaldo: "vidrio" } });   // sin archivo: el respaldo suena hasta que la sala elija
+import { alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { crearSonido } from "../kit/caquiztli.js";
+import { reflejarEnPagina } from "../kit/ajustes.js";
+// 17 dic · Caquiztli: la pieza dice qué pasó y el motor elige el sonido (kit/sonidos/eventos.js); ajustes del aparato en <html>
+const S = crearSonido({ pieza: "mechero" });
+reflejarEnPagina();
 import { cargarDatos, leerDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
 import { crearGuiame } from "../kit/guiame.js";
@@ -29,8 +33,6 @@ import { crearManos } from "../manos/manos.js";
 import { crearPracticas, estado0 as estadoPracticas } from "./practicas.js";
 import { brilloCalor, crearTemblor, crearHumo } from "./fisica.js";
 // prácticas 2 y 3 (16 dic): objetos nuevos; sin archivo elegido suena el respaldo hasta que Gato oiga los candidatos de la sala
-declararSonidos("mechero", { capsula: { respaldo: "vidrio" }, "pinzas-crisol": { respaldo: "pinza" }, papel: { respaldo: "interruptor", continuo: true, tono: 1800 },
-  "tubo-ensayo": { respaldo: "vidrio" }, "pinza-madera": { respaldo: "pinza" }, borboteo: { respaldo: "tope", continuo: true, tono: 380 } });
 instalarAvisos("mechero");
 
 const $ = (id) => document.getElementById(id);
@@ -290,7 +292,7 @@ function pasoSonda(dt) {
 function moverSonda(mm, sonido = false) {
   const v = limitar(Math.round(mm), 0, SONDA_MAX);
   if (v === E.sonda_mm) return;
-  E.sonda_mm = v; if (sonido) sonarObjeto("mechero/sonda"); tocoAlgo();
+  E.sonda_mm = v; if (sonido) S.suena("sonda.mueve"); tocoAlgo();
 }
 function dibujarSonda() {
   const b = MQ.puntoBoca();
@@ -469,11 +471,11 @@ function tocarManguera(conDedo = false) {          // conDedo: ya la recorrió e
     if (!conDedo) { tAjusteTodo = performance.now() + 1500; viajar(poseVista("manguera"), 700); setTimeout(() => { if (vistaNormal === "completa") irA("completa"); }, 1700); }
     grieta.visible = E.manguera_agrietada;
     aviso(E.manguera_agrietada ? "¡Está agrietada! Por ahí se saldría el gas. Jálala para sacarla y mete una buena." : "Revisada de punta a punta: sin grietas, sin dobleces y bien metida en las dos puntas.", 4500);
-    sonarObjeto("mechero/manguera", 0.6); vibrar(8); cambio(); return;
+    S.suena("manguera.revisa", { fuerza: 0.6 }); vibrar(8); cambio(); return;
   }
   if (E.manguera_agrietada) {
     if (E.llave > 0) { aviso("Primero cierra la llave del gas: no se cambia una manguera con gas."); return; }
-    E.manguera_agrietada = false; grieta.visible = false; cambioManguera = null; partes.mechero_manguera.position.copy(mangueraCasa); sonarObjeto("mechero/manguera"); vibrar(12);
+    E.manguera_agrietada = false; grieta.visible = false; cambioManguera = null; partes.mechero_manguera.position.copy(mangueraCasa); S.suena("manguera.conecta"); vibrar(12);
     aviso("Manguera nueva, metida hasta el tope en las dos puntas.", 3500); cambio(); return;
   }
   aviso("La manguera está bien: sin grietas y bien metida.", 2500);
@@ -563,11 +565,11 @@ function moverManguera(g, ev) {
   if (s.d > 45) return;              // el dedo se salió de la manguera: lo ya recorrido sigue contando
   g.k0 = Math.min(g.k0, s.k); g.k1 = Math.max(g.k1, s.k); g.kAhora = s.k;
   DOBLA.punto.copy(enEje(g.eje3, s.k)); DOBLA.k = s.k; DOBLA.meta = 1;
-  roceMovido("mechero/manguera", Math.hypot(ev.clientX - g.lx, ev.clientY - g.ly), 300); g.lx = ev.clientX; g.ly = ev.clientY;
+  S.mueve("manguera.desliza", Math.hypot(ev.clientX - g.lx, ev.clientY - g.ly), 300); g.lx = ev.clientX; g.ly = ev.clientY;
   if (E.manguera_agrietada && !grieta.visible && g.kg >= g.k0 - 0.06 && g.kg <= g.k1 + 0.06) {
     grieta.visible = true; g.encontro = true; vibrar(20); MANO.parpadeo(); MANO.destello();
     aviso(E.llave > 0 ? "¡Aquí está agrietada y sisea: se escapa el gas!" : "¡Aquí está agrietada! Por ahí se saldría el gas.", 3000);
-    if (E.llave > 0) sonarObjeto("mechero/gas", 0.6);
+    if (E.llave > 0) S.suena("fuga.sisea", { fuerza: 0.6 });
   }
 }
 function soltarManguera(g, ev) {
@@ -576,7 +578,7 @@ function soltarManguera(g, ev) {
     const m = partes.mechero_manguera;
     if (!cambioManguera) {
       if (Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) < 50) { m.position.copy(g.p0); aviso("Jálala más: tiene que salir de las dos boquillas.", 2600); return; }
-      cambioManguera = "fuera"; grieta.visible = false; m.position.copy(g.p0).add(FUERA); sonarObjeto("mechero/manguera", 0.5); vibrar(10);
+      cambioManguera = "fuera"; grieta.visible = false; m.position.copy(g.p0).add(FUERA); S.suena("manguera.saca", { fuerza: 0.5 }); vibrar(10);
       aviso("Afuera. Ahora mete la nueva: arrástrala hasta las boquillas, hasta el tope.", 3500); return;
     }
     const c = aPantalla(m.parent.localToWorld(mangueraCasa.clone())), meta = aPantalla(m.parent.localToWorld(m.position.clone()));
@@ -606,7 +608,7 @@ function alEntrarError(e) {
   if (!YA_AVISA.has(e.id)) aviso(TEXTO_PROPIO[e.id] || e.consecuencia, 7000);
   if (e.id === "sin_proteccion") { $("escena").classList.add("chamusca"); setTimeout(() => $("escena").classList.remove("chamusca"), 900); }
   if (e.id === "solo") { orbitado = false; tAjusteTodo = performance.now() + 6000; viajar({ p: camara.position.clone().multiplyScalar(1.5), t: controles.target.clone() }, 1200); }
-  sonar.tope(0.35); vibrar(25);
+  S.suena("error.avisa", { fuerza: 0.35 }); vibrar(25);
 }
 let L = null, GUIAME = null, RES = null, PRUEBA = null, sesion = null, ERRORES = null, guiaActual = null, tListo = 0, GUIAS_LISTAS = 0, PR = null;
 const PRACTICA_CONTROLES = new Set(["capsula", "pinzas", "papel", "tubo", "pinza", "gradilla"]);
@@ -1125,7 +1127,7 @@ function iniciar() {
     return new Promise((ok, mal) => cargador.parse(buf, "", (g) => ok(g.scene), mal)).then((g) => {
       prepararModelo(g);
       TEMBLOR.firme(sonda); TEMBLOR.firme(partes.mechero_cerillo);   // el aire caliente no deforma lo que se sostiene (18 dic)
-      PR = crearPracticas({ escena, camara, cargador, MQ, aviso, cambio, peligro, foco, rodear, aPantalla, rayo, rc, materialNPR, contorno, sonarObjeto, roce, vibrar, MANO, MANO_IZQ, calorEn, TEMBLOR, VAPOR, HUMO_OSCURO, brilloCalor,
+      PR = crearPracticas({ escena, camara, cargador, MQ, aviso, cambio, peligro, foco, rodear, aPantalla, rayo, rc, materialNPR, contorno, vibrar, MANO, MANO_IZQ, calorEn, TEMBLOR, VAPOR, HUMO_OSCURO, brilloCalor,
         contornoRealce: (o) => contorno(o, 0.0017, matRealcePr ||= materialRealce()) });
       prepararKit();
       empezarDe(null);
@@ -1149,7 +1151,7 @@ $("empezar").addEventListener("click", iniciar);
 $("practica").addEventListener("change", (ev) => elegirPractica(ev.target.value));
 document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
 document.querySelectorAll("#preparar [data-listo]").forEach((b) => b.addEventListener("click", () => {
-  const k = b.dataset.listo; E[k] = !E[k]; sonar.interruptor(); vibrar(8); pintarPreparar(); tocoAlgo();
+  const k = b.dataset.listo; E[k] = !E[k]; S.suena("preparar.marca"); vibrar(8); pintarPreparar(); tocoAlgo();
   if (LISTA.every((x) => E[x])) setTimeout(() => { $("preparar").open = false; cambio(); }, 600);
 }));
 // un panel a la vez: «Prepárate», «Controles alternativos» y Conocer (mono, 17 dic: uno encima del otro tapaban el lienzo y los botones)

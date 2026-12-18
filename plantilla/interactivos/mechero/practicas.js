@@ -14,6 +14,8 @@ import * as THREE from "three";
 import { crearFrotar } from "../kit/gestos.js";
 import { texturaGotas } from "./fisica.js";
 import { CALOR, TIBIO } from "./quemador.js";
+import { crearSonido } from "../kit/caquiztli.js";
+const S = crearSonido({ pieza: "mechero" });
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -40,7 +42,7 @@ export function estado0() {
 }
 
 export function crearPracticas(ctx) {
-  const { escena, camara, cargador, MQ, aviso, cambio, peligro, foco, rodear, aPantalla, rayo, rc, materialNPR, contorno, sonarObjeto, roce, vibrar, MANO, MANO_IZQ, calorEn, TEMBLOR, VAPOR, brilloCalor } = ctx;
+  const { escena, camara, cargador, MQ, aviso, cambio, peligro, foco, rodear, aPantalla, rayo, rc, materialNPR, contorno, vibrar, MANO, MANO_IZQ, calorEn, TEMBLOR, VAPOR, brilloCalor } = ctx;
   const P = { id: null, tocables: [], realces: {}, listo: {}, Q: estado0() };
   const raices = {}, partes = {};
   let rapidez = 0; const fondoAntes = V3();
@@ -369,7 +371,7 @@ export function crearPracticas(ctx) {
       ponerPinzas(rodearPunto(p, () => pinzasMangoMundo())); abrirPinzas(ABRIR);   // la persona separa los aros al acercarlas
       if (p.distanceTo(V3().copy(LUGAR.azulejo).setY(0.006)) < 0.25 && (capBordeDe(p) < 0.018 || enPantallaCerca(p, capBorde(), 10)) && Q.capsula !== "pinzas") {
         // la persona real cierra las pinzas en el borde y, sin soltar, levanta: el mismo arrastre sigue llevando la cápsula
-        Q.pinzas = "en_capsula"; Q.capsula = "pinzas"; sonarObjeto("mechero/pinzas-crisol", 0.8); vibrar(12);
+        Q.pinzas = "en_capsula"; Q.capsula = "pinzas"; S.suena("pinzas-crisol.cierra", { fuerza: 0.8 }); vibrar(12);
         colocar(); g.lleva = "capsula"; g.por = LUGAR.azulejo; const q = enPlanoLlevar(ev, g.por); g.off = q ? capPos.clone().sub(q) : V3(); cambio();
       }
     } else if (g.lleva === "capsula") {
@@ -389,13 +391,13 @@ export function crearPracticas(ctx) {
       const p = enPlanoVertical(ev, meta); if (!p) return; p.add(g.offZ);
       const pz = partes.tubo_pinza; pz.position.copy(p); pz.quaternion.setFromRotationMatrix(mT.makeBasis(MANGO.clone(), V3(0, 1, 0), MANGO.clone().cross(V3(0, 1, 0))));
       // la pinza se cierra en el tubo y el mismo arrastre lo sube (la persona no suelta para volver a tomar)
-      if (p.distanceTo(meta) < 0.02) { Q.pinza = "en_tubo"; sonarObjeto("mechero/pinza-madera", 0.9); vibrar(12); colocar(); g.lleva = "tubo"; g.por = P.tuboCasa; const q = enPlanoLlevar(ev, g.por); g.off = q ? tuboFondo.clone().sub(q) : V3(); frotar.tomar(ev); cambio(); }
+      if (p.distanceTo(meta) < 0.02) { Q.pinza = "en_tubo"; S.suena("pinza-madera.cierra", { fuerza: 0.9 }); vibrar(12); colocar(); g.lleva = "tubo"; g.por = P.tuboCasa; const q = enPlanoLlevar(ev, g.por); g.off = q ? tuboFondo.clone().sub(q) : V3(); frotar.tomar(ev); cambio(); }
     } else if (g.lleva === "tubo") {
       const p = enPlanoLlevar(ev, g.por); if (!p) return; p.add(g.off); g.ultP = p.clone();     // p: a dónde va el fondo
       if (Q.tubo === "gradilla") {   // en la gradilla solo sube (sale por arriba)
         const sube = Math.max(0, p.y - P.tuboCasa.y);
         tuboFondo.copy(P.tuboCasa).setY(P.tuboCasa.y + sube);
-        if (sube > 0.085) { Q.tubo = "fuera"; sonarObjeto("mechero/tubo-ensayo", 0.5); }
+        if (sube > 0.085) { Q.tubo = "fuera"; S.suena("tubo.sale", { fuerza: 0.5 }); }
       } else {
         const b = MQ.puntoBoca(), fondo = p;
         if (Math.hypot(fondo.x - b.x, fondo.z - b.z) < 0.03) fondo.y = Math.max(fondo.y, b.y + 0.006);   // no entra en el tubo del mechero
@@ -427,9 +429,9 @@ export function crearPracticas(ctx) {
       const b = MQ.puntoBoca(), sobreFlama = Math.hypot(capPos.x - b.x, capPos.z - b.z) < 0.04 && capPos.y > b.y;
       if (!c.movio) { Q.capsula = "pinzas"; return; }                                  // la mano la sigue sosteniendo
       if (sobreFlama) {   // soltó las pinzas sobre la flama: la cápsula cae junto al mechero
-        pulso("soltar_en_flama"); Q.pinzas = "mesa"; Q.capsula = "mesa"; capPos.set(b.x + 0.07, 0, b.z + 0.05); sonarObjeto("mechero/capsula", 1); vibrar(40);
+        pulso("soltar_en_flama"); Q.pinzas = "mesa"; Q.capsula = "mesa"; capPos.set(b.x + 0.07, 0, b.z + 0.05); S.suena("capsula.cae"); vibrar(40);
         aviso(TEXTO.soltar_en_flama, 6000);
-      } else if (Math.hypot(capPos.x - LUGAR.azulejo.x, capPos.z - LUGAR.azulejo.z) < 0.06 && capPos.y < 0.08) { Q.capsula = "azulejo"; Q.pinzas = "mesa"; sonarObjeto("mechero/capsula", 0.5); }
+      } else if (Math.hypot(capPos.x - LUGAR.azulejo.x, capPos.z - LUGAR.azulejo.z) < 0.06 && capPos.y < 0.08) { Q.capsula = "azulejo"; Q.pinzas = "mesa"; S.suena("capsula.asienta", { fuerza: 0.5 }); }
       else Q.capsula = "pinzas";                                                         // en el aire: la mano la sigue sosteniendo
     }
     if (c.lleva === "papel") { Q.papel = "mesa"; }
@@ -437,7 +439,7 @@ export function crearPracticas(ctx) {
     if (c.lleva === "tubo" && Q.tubo === "fuera") {
       const casa = P.tuboCasa, ang = Math.acos(limitar(tuboEje.y, -1, 1)) * 180 / Math.PI;
       if (Math.hypot(tuboFondo.x - casa.x, tuboFondo.z - casa.z) < 0.03 && tuboFondo.y < casa.y + 0.13 && ang < 25) {
-        Q.tubo = "gradilla"; Q.pinza = "mesa"; sonarObjeto("mechero/tubo-ensayo", 0.6); sonarObjeto("mechero/pinza-madera", 0.5);
+        Q.tubo = "gradilla"; Q.pinza = "mesa"; S.suena("tubo.asienta", { fuerza: 0.6 }); S.suena("pinza-madera.suelta", { fuerza: 0.5 });
       }
     }
     if (c.lleva === "tubo" && Q.tubo === "gradilla" && tuboFondo.y > casaY() + 0.001) tuboFondo.y = casaY();
@@ -456,7 +458,7 @@ export function crearPracticas(ctx) {
     if (Q.capsula_c >= TOCAR_C) { pulso("limpiar_caliente"); avisoPeligro(TEXTO.limpiar_caliente, capPos.clone().setY(capPos.y + 0.03)); return; }
     if (Q.capsula_hollin <= 0) return;
     Q.capsula_hollin = Math.max(0, Q.capsula_hollin - 0.2); mancha.material.opacity = Math.min(0.85, mancha.material.opacity + 0.12);
-    sonarObjeto("mechero/papel", 0.7); if (Q.capsula_hollin === 0) { MANO.destello(); aviso("¡Limpia! El hollín es carbono: se quita frotando.", 3000); }
+    S.suena("capsula.limpia", { fuerza: 0.7 }); if (Q.capsula_hollin === 0) { MANO.destello(); aviso("¡Limpia! El hollín es carbono: se quita frotando.", 3000); }
     colocar(); cambio();
   }
 
@@ -475,7 +477,7 @@ export function crearPracticas(ctx) {
         Q.capsula_c += (Math.min(calor, 600) - Q.capsula_c) * (1 - Math.exp(-dt / 6));
         sucio = true;
       } else if (Q.capsula_c > 20.5) { Q.capsula_c += (20 - Q.capsula_c) * (1 - Math.exp(-dt * rapido / 40)); sucio = true; }
-      if (g?.lleva === "papel") roce?.("mechero/papel", Math.min(1, frotar.vel * 2));
+      if (g?.lleva === "papel") S.suena("capsula.limpia", { fuerza: Math.min(1, frotar.vel * 2) });
       // las puntas de acero, delgadas: el gas de la flama rodea la cápsula y sube por el borde donde la sujetan; se acercan al 85 % de ese calor (verificar cuánto)
       if (raices.pinzas.userData.medidas) {
         const meta = Q.pinzas === "en_capsula" && Q.capsula_en_flama ? Math.max(Q.capsula_c, calor * 0.85) : 20;
@@ -499,7 +501,7 @@ export function crearPracticas(ctx) {
       sobre = Q.tubo_en_flama && !moviendo ? sobre + dt : Math.max(0, sobre - dt * 2);
       if (sobre > 2.5 && Q.tubo_c > 70) {
         sobre = 0; Q.tubo_ml = Math.max(2, Q.tubo_ml - 2.5); Q.tubo_c = Math.max(60, Q.tubo_c - 8); brincar(); pulso("tubo_brinco");
-        sonarObjeto("mechero/borboteo", 1); vibrar([30, 40, 30]); avisoPeligro(TEXTO.tubo_quieto, bocaTubo());
+        S.suena("tubo.proyecta"); vibrar([30, 40, 30]); avisoPeligro(TEXTO.tubo_quieto, bocaTubo());
       }
       if (Q.tubo_c >= 98 && moviendo && !Q.tubo_hierve) { Q.tubo_hierve = true; MANO.destello(); }
       if (Q.tubo_c < 90) Q.tubo_hierve = false;
@@ -519,7 +521,7 @@ export function crearPracticas(ctx) {
         const a = burbujas.geometry.attributes.position, alto = 0.04 * Q.tubo_ml / AGUA_ML;
         for (let i = 0; i < a.count; i++) { burbujas.fase[i] = (burbujas.fase[i] + dt * (0.8 + i % 3 * 0.3)) % 1; const p = tuboFondo.clone().addScaledVector(tuboEje, 0.004 + alto * burbujas.fase[i]); a.setXYZ(i, p.x + Math.sin(i * 7.3) * 0.003, p.y, p.z + Math.cos(i * 5.1) * 0.003); }
         a.needsUpdate = true; sucio = true;
-        if (Q.tubo_hierve) roce?.("mechero/borboteo", 0.25);
+        if (Q.tubo_hierve) S.suena("tubo.hierve", { fuerza: 0.25 });
       }
       if (salpica.vivo > 0) {
         salpica.vivo -= dt; const a = salpica.geometry.attributes.position, v = salpica.vel;
