@@ -999,3 +999,6 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
   8.0 MB.
 - `docs/maqueta-revision.md`: cifras nuevas, 25 vistas (43.75 créditos, ≈ 66 con margen) y la respuesta a A punto por
   punto. Sigue lo pendiente de A.
+- Revisión de A, ronda 1 (`916815e`): A2 (cerro de Chapultepec supuesto), A7 (azoteas al 25 % con la tercera carta de
+  Cortés), A11, B4, B8 y D5 hechos; A3, A4, A9 y A10 anotados. Pendientes: A5, A6, A8, B6, C4, D1 y D7 (cel de Gato).
+  3D medido de nuevo: 169 k / 115 k / 114 k triángulos visibles, 180 / 179 / 35 fps, 8.1 MB.
