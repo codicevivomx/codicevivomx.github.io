@@ -1,7 +1,7 @@
 # PR de A · `demo/microscopio` → `main`
 
 Para Gato, antes de abrir el PR (A va primero en la fusión). **El PR no está abierto**: lo abres tú cuando lo pruebes.
-La rama trae 48 commits sobre `main` (`git log --oneline origin/main..origin/demo/microscopio`).
+La rama trae 52 commits sobre `main` (`git log --oneline origin/main..origin/demo/microscopio`).
 
 ## Qué trae
 
@@ -10,7 +10,9 @@ La rama trae 48 commits sobre `main` (`git log --oneline origin/main..origin/dem
 | **Maitl** (agarre) | Núcleo sin 3D y mano en el 3D: un dedo lleva, dos mueven la cámara sin soltar; flecha de altura; choques con formas simples; controles fijos que se sueltan al alejar el dedo (bug del mechero) | `kit/maitl-nucleo.js`, `kit/maitl.js`, `kit/formas.js`, página `interactivos/maitl/` |
 | **Ollin** (física) | Núcleo y módulo térmico; altitud y «¿Dónde estás?» sin internet; peligro cerca de la mano; valores verificados con su margen | `kit/ollin/`, `docs/motor.md`, página `interactivos/ollin/` |
 | **Caquiztli** (sonido) | El motor elige el sonido por material · acción; mismas etiquetas, mismo sonido; Gato solo veta; registro para las suites | `kit/caquiztli*.js`, `kit/sonidos/{eventos,banco,vetos}.js`, `docs/sonido.md` §0 |
-| **Ajustes del aparato** | Volumen, sonidos vetados, estilo de mano, «Preparar para proyector», calidad (Avanzadas), ciudad/altitud, letra grande, alto contraste, reducir movimiento, modo clase. Sin datos personales y sin red | `kit/ajustes.js` (la pantalla es de B) |
+| **Sonidos continuos** (18 dic) | `S.seguir(evento, fuente, {curva})` sigue un valor que cambia: un continuo sube y baja su volumen (hervor, flama), un efecto se repite al ritmo del valor (goteo). `deOllin(M, id, campo)` lee el valor de Ollin. Conectado: el vaso de Ollin hierve con sonido (`ollin/vaso.hierve`) | `kit/caquiztli.js`, `interactivos/ollin/ollin-prueba.js`, `docs/sonido.md` §0 |
+| **Sonido en cada paso de Guíame** (18 dic) | Cada renglón del registro lleva el paso vigente; `kit/sonidos/guiones.js` dice qué debe sonar (y qué nunca) en cada paso; `revisarSonido()` lo compara. Lo esperado puede llegar hasta 1.5 s después de cumplirse el paso (el clic del revólver llega al terminar de girar) | `kit/caquiztli-nucleo.js`, `kit/sonidos/guiones.js`, `captura-demo.mjs` |
+| **Ajustes del aparato** | Volumen, sonidos vetados, estilo de mano, calidad (Avanzadas), ciudad/altitud, letra grande, alto contraste, reducir movimiento, **colores** (normal, rojo-verde, azul-amarillo; la pide B) y **«Modo clase / Preparar para proyector»**, que ahora es un solo ajuste (`modoClase`, quita la mano; quien tenía guardado `proyector` pasa solo). Sin datos personales y sin red | `kit/ajustes.js` (la pantalla es de B) |
 | **Cámara** | Ya no queda bajo la mesa; «Controles alternativos» cabe a 360–412 px | `kit/camara.js` |
 | **Microscopio** | Arranque en frío sin NaN; cerrar el ocular a medio arrastre sin NaN; sonido por Caquiztli | `microscopio-demo/demo.js` |
 | **Estereoscopio** | Sonido por Caquiztli | `estereoscopio/estereo.js` |
@@ -29,8 +31,10 @@ La rama trae 48 commits sobre `main` (`git log --oneline origin/main..origin/dem
 5. **Maitl** (`interactivos/maitl/`): toma la cápsula, llévala, sube con la flecha, gira el collarín y aleja el dedo:
    debe soltarse.
 6. **Ollin** (`interactivos/ollin/`): elige otra ciudad en «¿Dónde estás?», recarga: debe seguir esa ciudad. La
-   ubicación del aparato no se guarda.
-7. **Pellizco** sobre el 3D: acerca la cámara, no agranda la página.
+   ubicación del aparato no se guarda. Prende el sonido y la parrilla: cuando el agua hierve se oye el hervor, y se
+   calla solo al apagar la parrilla y enfriarse.
+7. **Modo clase / proyector**: actívalo y la mano desaparece; desactívalo y vuelve.
+8. **Pellizco** sobre el 3D: acerca la cámara, no agranda la página.
 
 ## Riesgos
 
@@ -45,10 +49,14 @@ La rama trae 48 commits sobre `main` (`git log --oneline origin/main..origin/dem
   al prender el sonido.
 - **No medido en un cel real**: los cuadros lentos del ocular a 40× (bug 4 de la noche) y el pellizco sobre paneles
   (`data-sin-pellizco` es opcional y ninguna pieza lo usa aún).
+- **Nombres de B**: el boceto de la pantalla de Ajustes (`historia/tenochtitlan`) usa otros nombres de clave
+  (`letra`, `contraste`, `movimiento`, `mano`, `clase`…). Al conectar la pantalla hay que usar los de `kit/ajustes.js`.
+- **Continuos solo en Ollin**: la flama y el goteo tienen su receta en `docs/sonido.md`, pero ninguna pieza los usa
+  aún. Ollin no da la intensidad del burbujeo: el hervor suena a todo o nada.
 - **Conflictos con la rama de C**: los dos tocamos `docs/carriles/C.md`, el armado de las piezas y los archivos del
   kit que C usa. Si C fusiona antes, hay que volver a correr `npm run armar`.
 
-## Pruebas corridas (17 dic)
+## Pruebas corridas (17 y 18 dic)
 
 Ver el reporte final del carril A (tabla con suite, resultado y hora). Node: `revisar:sonido`, `revisar:ajustes`,
 `armar:revisar`, `revisar:duenos`, `tipos` y `lint` limpios.
@@ -61,6 +69,11 @@ Ver el reporte final del carril A (tabla con suite, resultado y hora). Node: `re
 | `probar-kit.mjs` | 176 ok, 0 fallas |
 | `probar-ollin-pagina.mjs` · `probar-ollin.mjs` (node) | TODO BIEN · TODO BIEN |
 | `probar-mono.mjs` probeta 412 semilla 7 · vacunas 412 semilla 3 | TODO BIEN (el zoom ya se atribuye al panel, no al 3D) |
+
+El 18 dic (después de lo nuevo): `revisar:sonido` 520 revisiones, `revisar:ajustes` 33, tipos, lint, `armar:revisar` y
+`revisar:duenos` limpios. En Chrome: `captura-demo.mjs` tanda 1 118 ok, 0 fallas (con la revisión del sonido por paso de Guíame);
+`probar-ollin-pagina.mjs` TODO BIEN (el hervor suena y se calla al enfriarse); `captura-estereo.mjs` 70 ok y
+`probar-sonido.mjs` 24 ok (01:09, antes de la gracia de 1.5 s, que no los toca).
 
 No corrí aquí las suites de las piezas de C (balanza, mechero, separación, termómetro, probeta, pH, dinamómetro,
 clasifica, vacunas): su armado cambió porque `kit/sonido.js` y `kit/calidad.js` traen `kit/ajustes.js`. Las corre la CI
