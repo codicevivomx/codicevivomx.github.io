@@ -25,7 +25,6 @@ const booleano = (/** @type {any} */ v) => typeof v === "boolean";
 /** @type {Record<string, Regla>} */
 export const ESQUEMA = {
   estiloMano: { grupo: "mano", omision: "holograma", valida: lista("suave", "cristal", "holograma"), texto: "suave | cristal | holograma" },
-  proyector: { grupo: "mano", omision: false, valida: booleano, texto: "true | false · «Preparar para proyector»: quita la mano de la pantalla" },
   volumen: { grupo: "sonido", omision: 0.6, valida: (v) => typeof v === "number" && v >= 0 && v <= 1, texto: "número de 0 a 1" },
   sonidosVetados: {
     grupo: "sonido", avanzado: true,
@@ -38,8 +37,11 @@ export const ESQUEMA = {
   altitud: { grupo: "lugar", omision: null, valida: (v) => v === null || (typeof v === "number" && v >= -100 && v <= 5000), texto: "null (la de la ciudad) o metros de −100 a 5000 escritos a mano" },
   letraGrande: { grupo: "vista", omision: false, valida: booleano, texto: "true | false" },
   altoContraste: { grupo: "vista", omision: false, valida: booleano, texto: "true | false" },
+  colores: { grupo: "vista", omision: "normal", valida: lista("normal", "rojo-verde", "azul-amarillo"), texto: "normal | rojo-verde | azul-amarillo (qué colores se confunden; los que son contenido, como el pH o la flama, no cambian)" },
   reducirMovimiento: { grupo: "vista", omision: "auto", valida: lista("auto", "si", "no"), texto: "auto (el del sistema) | si | no" },
-  modoClase: { grupo: "clase", omision: false, valida: booleano, texto: "true | false" },
+  // 17 dic (Gato, decisión por omisión): «Preparar para proyector» y «modo clase» son un solo ajuste. Entre otras
+  // cosas quita la mano de la pantalla (manoVisible()). Lo que se guardó como «proyector» se lee aquí.
+  modoClase: { grupo: "clase", omision: false, valida: booleano, texto: "true | false · «Modo clase / Preparar para proyector»: entre otras cosas quita la mano" },
 };
 /** @type {Record<string, string>} */
 const VIEJAS = { volumen: "codice-volumen", estiloMano: "cv-manos-estilo" };
@@ -57,6 +59,7 @@ function cargar() {
   try { guardado = JSON.parse(s?.getItem(CLAVE) || "{}") || {}; } catch { guardado = {}; }
   for (const [k, r] of Object.entries(ESQUEMA)) {
     let v = guardado[k];
+    if (k === "modoClase" && v === undefined && guardado.proyector !== undefined) v = guardado.proyector;   // la clave vieja
     if ((v === undefined || !r.valida(v)) && VIEJAS[k] && s) {   // primera vez (o dañado): lo que hay en las claves viejas
       try { const x = s.getItem(VIEJAS[k]); if (x !== null) v = k === "volumen" ? parseFloat(x) : x; } catch { /* nada */ }
     }
@@ -125,8 +128,8 @@ export function alCambiar(fn, clave) {
   return () => oyentes.delete(o);
 }
 
-/** false con «Preparar para proyector»: las piezas con mano (manos/manos.js) la esconden. */
-export const manoVisible = () => !valores.proyector;
+/** false en modo clase («Preparar para proyector»): las piezas con mano (manos/manos.js) la esconden. */
+export const manoVisible = () => !valores.modoClase;
 
 /** true si hay que quitar animaciones: «si», o «auto» y el sistema lo pide. */
 export function movimientoReducido() {
@@ -148,7 +151,8 @@ if (typeof window !== "undefined" && window.addEventListener) {
 
 /**
  * Deja los ajustes de vista en <html> para que el CSS reaccione sin JavaScript (los estilos los diseña B):
- * data-letra-grande, data-alto-contraste, data-movimiento-reducido, data-modo-clase y data-proyector = "si" | "no". Se mantiene al día.
+ * data-letra-grande, data-alto-contraste, data-movimiento-reducido y data-modo-clase = "si" | "no";
+ * data-colores = normal | rojo-verde | azul-amarillo. Se mantiene al día.
  * @param {HTMLElement} [el]
  */
 export function reflejarEnPagina(el = globalThis.document?.documentElement) {
@@ -156,12 +160,12 @@ export function reflejarEnPagina(el = globalThis.document?.documentElement) {
   const poner = () => {
     el.dataset.letraGrande = valores.letraGrande ? "si" : "no";
     el.dataset.altoContraste = valores.altoContraste ? "si" : "no";
+    el.dataset.colores = valores.colores;
     el.dataset.movimientoReducido = movimientoReducido() ? "si" : "no";
     el.dataset.modoClase = valores.modoClase ? "si" : "no";
-    el.dataset.proyector = valores.proyector ? "si" : "no";
   };
   poner();
-  const quitar = alCambiar((c) => { if (["letraGrande", "altoContraste", "reducirMovimiento", "modoClase", "proyector"].includes(c.clave)) poner(); });
+  const quitar = alCambiar((c) => { if (["letraGrande", "altoContraste", "colores", "reducirMovimiento", "modoClase"].includes(c.clave)) poner(); });
   try { globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").addEventListener("change", poner); } catch { /* sin matchMedia */ }
   return quitar;
 }

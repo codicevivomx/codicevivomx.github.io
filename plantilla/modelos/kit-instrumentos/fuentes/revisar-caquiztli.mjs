@@ -14,7 +14,8 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { elegir, cruces, etiqueta, crearMezcla, hash, MAX_EFECTOS } from "../../../interactivos/kit/caquiztli-nucleo.js";
+import { elegir, cruces, etiqueta, crearMezcla, hash, seguirValor, revisarSonido, MAX_EFECTOS } from "../../../interactivos/kit/caquiztli-nucleo.js";
+import { GUIONES } from "../../../interactivos/kit/sonidos/guiones.js";
 import { EVENTOS } from "../../../interactivos/kit/sonidos/eventos.js";
 import { BANCO } from "../../../interactivos/kit/sonidos/banco.js";
 import { VETOS } from "../../../interactivos/kit/sonidos/vetos.js";
@@ -73,7 +74,7 @@ for (const f of archivos(INTER)) {
   if (!t.includes("caquiztli.js")) continue;
   const piezas = [...t.matchAll(/crearSonido\(\{\s*pieza:\s*"([^"]+)"/g)].map((m) => m[1]);
   if (piezas.length !== 1) { fallas.push(`${relative(INTER, f)}: importa caquiztli.js pero no crea su sonido con una sola pieza literal`); continue; }
-  for (const m of t.matchAll(/\.(suena|mueve)\(\s*"([^"]+)"/g)) {
+  for (const m of t.matchAll(/\.(suena|mueve|seguir)\(\s*"([^"]+)"/g)) {
     const ev = piezas[0] + "/" + m[2];
     tocados.add(ev);
     revisa(!!EVENTOS[ev], `${relative(INTER, f)}: toca «${ev}», que no está en kit/sonidos/eventos.js`);
@@ -109,6 +110,43 @@ for (const ev of Object.keys(EVENTOS)) if (!tocados.has(ev)) avisos.push(`«${ev
   revisa(g("p/b.x").motivo === "apagado", "mezcla: con el sonido apagado nada suena y se anota «apagado»");
   revisa(M.pedir("p/c.x", { sonido: null, accion: "golpe" }).motivo === "sin_sonido", "mezcla: sin archivo se anota «sin_sonido»");
   revisa(M.pedir("p/d.x", { sonido: null, accion: "golpe", declarado: false }).motivo === "no_declarado", "mezcla: lo no declarado se anota");
+}
+
+// 7. continuos que siguen a un número, guiones por paso y la revisión por paso
+for (const [p, g] of Object.entries(GUIONES)) for (const e of [...(g.siempreNunca || []), ...g.pasos.flatMap((x) => [...(x.espera || []), ...(x.nunca || [])])]) revisa(!!EVENTOS[e], `guiones.js (${p}): «${e}» no está declarado en eventos.js`);
+{
+  let t = 0, on = true, paso = "uno";
+  const M = crearMezcla({ reloj: () => t, encendido: () => on });
+  M.ponerPaso(() => paso);
+  const n = (v) => M.nivel("p/hierve.x", { sonido: "x/h", accion: "burbujear", nivel: v });
+  revisa(n(0) === 0 && M.registro().length === 0, "continuo seguido: en 0 no suena ni se anota");
+  t = 1; revisa(n(0.5) === 0.5, "continuo seguido: entra con su nivel");
+  t = 1.02; n(0.7); n(0.9);
+  let reg = M.registro();
+  revisa(reg.length === 1 && reg[0].nivel === 0.5 && reg[0].paso === "uno", `continuo seguido: se anota una vez al entrar, con su nivel y su paso (${JSON.stringify(reg)})`);
+  paso = "dos"; t = 2; n(0);
+  reg = M.registro();
+  revisa(reg.length === 2 && reg[1].motivo === "termina" && reg[1].paso === "dos", "continuo seguido: se anota al terminar");
+  on = false; t = 3; revisa(n(1) === 0 && M.registro().at(-1).motivo === "apagado", "continuo seguido con el sonido apagado: no suena y se anota «apagado»");
+  const est = { acum: 0 }; let golpes = 0;
+  for (let i = 0; i < 60; i++) golpes += seguirValor(est, 2, 1 / 60, [0, 0, 10, 10], "efecto").golpes;
+  revisa(golpes === 2, `goteo: 2 gotas por segundo durante 1 s dan 2 golpes (dio ${golpes})`);
+  revisa(seguirValor({ acum: 0 }, 600, 0.016, [0, 0, 1200, 1], "continuo").nivel === 0.5, "curva: 600 W en [0, 1200] dan nivel 0.5");
+  revisa(seguirValor({ acum: 0 }, 1e9, 10, [0, 0, 1, 50], "efecto").golpes <= 4, "goteo: una pausa larga no suelta una ráfaga");
+  {
+    let tt = 0, pp = "gira";
+    const G2 = crearMezcla({ reloj: () => tt, encendido: () => true });
+    G2.ponerPaso(() => pp); G2.marcarPaso();
+    tt = 0.1; pp = "enfoca"; G2.marcarPaso();
+    tt = 1.0; G2.pedir("p/clic.x", { sonido: "x/c", accion: "clic" });     // el clic llega 0.9 s después de cumplirse «gira»
+    tt = 3.0; G2.pedir("p/tarde.x", { sonido: "x/t", accion: "clic" });    // 2.9 s después: ya no cuenta para «gira»
+    const fg = revisarSonido(G2.registro(), [{ paso: "gira", espera: ["p/clic.x"] }, { paso: "gira", espera: ["p/tarde.x"] }, { paso: "gira", nunca: ["p/clic.x"] }]);
+    revisa(fg.length === 1 && fg[0].includes("p/tarde.x"), `gracia: lo esperado cuenta hasta ${1.5} s después de cumplirse el paso, no más; «nunca» no se extiende (${JSON.stringify(fg)})`);
+  }
+  const R = [{ t: 0, evento: "p/a.x", paso: "uno", sono: false, motivo: "apagado" }, { t: 1, evento: "p/c.x", paso: "dos", sono: true, motivo: null }];
+  const G = [{ paso: "uno", espera: ["p/a.x"] }, { paso: "dos", espera: ["p/b.x"], nunca: ["p/c.x"] }, { paso: "tres", espera: ["p/d.x"] }];
+  const fr = revisarSonido(R, G, { pasos: ["uno", "dos"], siempreNunca: ["p/c.x"] });
+  revisa(fr.length === 3 && fr.some((x) => x.includes("faltó «p/b.x»")) && fr.some((x) => x.includes("sonó «p/c.x»")) && !fr.some((x) => x.includes("tres")), `revisarSonido: falta, sobra, nunca y solo los pasos recorridos (${JSON.stringify(fr)})`);
 }
 
 const usados = Object.values(E).filter(Boolean).length;

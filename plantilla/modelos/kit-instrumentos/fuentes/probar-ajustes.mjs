@@ -47,7 +47,12 @@ revisa(A.leer("calidad") === "alta" && A.leer("volumen") === 0.8, "lo inválido 
 revisa(A.poner("reducirMovimiento", "si") && A.movimientoReducido() === true, "reducir movimiento: sí");
 A.poner("reducirMovimiento", "auto");
 revisa(A.movimientoReducido() === false, "reducir movimiento: auto sin sistema = no");
-revisa(A.manoVisible() === true && A.poner("proyector", true) && A.manoVisible() === false, "«Preparar para proyector» quita la mano");
+A.poner("modoClase", false);
+revisa(A.manoVisible() === true && A.poner("modoClase", true) && A.manoVisible() === false, "modo clase («Preparar para proyector», un solo ajuste) quita la mano");
+revisa(!("proyector" in A.ESQUEMA), "«proyector» ya no es un ajuste aparte");
+mem.set("codice-ajustes", JSON.stringify({ v: 1, proyector: true }));
+A._recargar();
+revisa(A.leer("modoClase") === true, "lo guardado como «proyector» pasa a modo clase");
 revisa(A.poner("ciudad", "cdmx-coyoacan") && A.leer("ciudad") === "cdmx-coyoacan" && A.poner("ciudad", "Calle Falsa 123") === false, "ciudad: solo un id de la tabla de lugares");
 revisa(A.ESQUEMA.calidad.avanzado === true && Object.values(A.ESQUEMA).every((r) => typeof r.grupo === "string"), "cada campo dice su grupo; forzar calidad va en Avanzadas");
 {
@@ -55,6 +60,7 @@ revisa(A.ESQUEMA.calidad.avanzado === true && Object.values(A.ESQUEMA).every((r)
   const fuente = readFileSync(new URL("../../../interactivos/kit/ajustes.js", import.meta.url), "utf8").replace(/\/\/.*$/gm, "");
   revisa(!/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|import\s*\()/.test(fuente), "ajustes.js no usa red: nada sale del aparato");
 }
+revisa(A.leer("colores") === "normal" && A.poner("colores", "rojo-verde") && A.poner("colores", "morado") === false && A.leer("colores") === "rojo-verde", "colores: normal | rojo-verde | azul-amarillo (pedido de B)");
 A.restablecer();
 revisa(JSON.stringify(A.todos()) === JSON.stringify(Object.fromEntries(Object.entries(A.ESQUEMA).map(([k, r]) => [k, r.omision]))), "restablecer todo");
 quitar();

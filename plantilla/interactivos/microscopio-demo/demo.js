@@ -40,7 +40,8 @@ import { reflejarEnPagina } from "../kit/ajustes.js";
 // 17 dic · Caquiztli (docs/sonido.md §0): la pieza dice qué pasó y el motor elige el sonido por material y acción
 // (los eventos y sus etiquetas están en kit/sonidos/eventos.js; aquí no se nombra ningún archivo). El volumen y los
 // sonidos vetados salen de kit/ajustes.js, igual que letra grande, alto contraste, movimiento y modo clase (en <html>).
-const S = crearSonido({ pieza: "microscopio" });
+// paso: el título del paso de Guíame vigente, para que el registro diga qué sonó en cada paso (kit/sonidos/guiones.js)
+const S = crearSonido({ pieza: "microscopio", paso: () => (GUIA.activa ? PASOS[GUIA.paso]?.titulo ?? "¡Listo!" : null) });
 reflejarEnPagina();
 
 const $ = (id) => document.getElementById(id);

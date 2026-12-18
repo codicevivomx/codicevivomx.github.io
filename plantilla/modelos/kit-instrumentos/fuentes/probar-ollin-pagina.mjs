@@ -75,6 +75,17 @@ try {
   ok(v.hierve && Math.abs(v.T - v.eb) < 1e-6 && Math.abs(v.eb - 92.4) < 0.1 && v.fallas === 0, `en Tizapán hierve a ${v.T.toFixed(2)} °C a los ${(v.t / 60).toFixed(1)} min de mundo (no a 100)`);
   ok(/92\.4 °C/.test(await ev(`document.querySelector("#mensaje").textContent`)) && /92\.4 °C/.test(await ev(`document.querySelector("#l-agua").textContent`)), `la página lo dice: «${await ev(`document.querySelector("#mensaje").textContent`)}»`);
   await A.foto("ollin-hierve.png");
+  // 18 dic · Caquiztli: el hervor sigue al «hierve» de Ollin (sin audio en la suite: se anota lo que habría sonado)
+  {
+    await A.w(300);
+    const reg = await ev(`window.__caquiztli.registro().filter((r) => r.evento === "ollin/vaso.hierve")`);
+    ok(reg.length >= 1 && reg[0].motivo === "apagado" && reg[0].nivel === 1, `sonido: el hervor entra cuando Ollin dice que hierve (${JSON.stringify(reg.slice(0, 2))})`);
+    await tocar("#parrilla");
+    for (let k = 0; k < 6 && (await ev(`__ollin.mundo().ver("vaso").hierve`)); k++) { await tocar("#adelantar"); await hasta(`!__ollin.mundo().adelantando`, 15000); }
+    await A.w(400);
+    const fin = await ev(`window.__caquiztli.registro().filter((r) => r.evento === "ollin/vaso.hierve").at(-1)`);
+    ok(fin && fin.motivo === "termina", `sonido: al apagar la parrilla y dejar de hervir, el hervor termina (${JSON.stringify(fin)})`);
+  }
 
   console.log("5. Cabe en el cel");
   const cabe = await ev(`(() => { const w = innerWidth; const fuera = [...document.querySelectorAll("#app *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < -0.5 || r.right > w + 0.5); }).map((e) => e.tagName + "." + e.className);

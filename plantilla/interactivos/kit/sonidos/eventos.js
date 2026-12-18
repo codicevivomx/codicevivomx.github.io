@@ -126,4 +126,6 @@ export const EVENTOS = {
   "dinamometro/pesa.diente": "metal · clic",
   "dinamometro/error.avisa": "pantalla · aviso",
   "dinamometro/respuesta.bien": "pantalla · tocar",
+  // ollin (página de prueba de A): continuo que sigue al estado de Ollin
+  "ollin/vaso.hierve": "agua · burbujear",
 };

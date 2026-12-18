@@ -16,6 +16,8 @@ sonido del banco lleva las mismas dos etiquetas; el motor elige el mejor de form
 | `kit/sonidos/eventos.js` | **la única declaración**: `"microscopio/pinza.cierra": "metal · golpe"` |
 | `kit/sonidos/banco.js` | GENERADO por `hacer-banco-sonidos.mjs` desde la sala (`candidatos.json`) y el catálogo viejo; las etiquetas de cada objeto de la sala están en ese script (`ETIQUETAS`) |
 | `kit/sonidos/vetos.js` | archivos que Gato vetó para todos. Los de un solo aparato: `kit/ajustes.js` (`sonidosVetados`) |
+| `kit/sonidos/guiones.js` | qué debe oírse en cada paso de Guíame, por pieza |
+| `kit/caquiztli.d.ts` | sus tipos para el modo estricto (Ollin): si cambia la interfaz, se cambia ahí también |
 | `fuentes/revisar-caquiztli.mjs` | la revisión de la CI (`npm run revisar:sonido`, en `revisar.yml`) |
 
 **Cómo elige** (`elegir` en el núcleo):
@@ -42,8 +44,30 @@ cualquiera de los elegidos); la elección cambia al correrla otra vez o al baraj
 la sala; una pieza toca un evento que no declaró; o las reglas de la mezcla fallan. Avisa de eventos declarados que
 nadie toca; informa cuáles suenan igual.
 
-**Qué falta de §3** (no entra en este encargo): continuos que siguen a Ollin (§3.3, `S.cuadro`), `revisarSonido` por
-paso de Guíame (§3.5), la sala por evento (ahora la sala sirve para escuchar y vetar).
+**Continuos que siguen a Ollin** (18 dic, §3.3). El sonido sale del mismo número que el dibujo:
+
+```js
+S.seguir("vaso.hierve", deOllin(M, "vaso", "hierve"));                                   // hervor: 0/1 de Ollin
+S.seguir("quemador.arde", deOllin(M, "quemador", "util_W"), { curva: [0, 0, 1200, 1] });   // flama: watts → nivel
+S.seguir("bureta.gotea", () => gotasPorSegundo, { curva: [0, 0, 5, 5] });                  // goteo: golpes por segundo
+```
+
+- Continuo (girar, deslizar, burbujear, sisear, arder…): la curva `[x0, y0, x1, y1]` da el nivel 0…1; suena en bucle
+  con ese volumen y se anota solo al entrar (con su nivel) y al salir (`termina`).
+- Efecto (gotear, burbuja…): la curva da golpes por segundo; un acumulado fijo los reparte cuadro a cuadro (mismo
+  número, mismos golpes) y una pausa larga no suelta ráfaga (tope de 4 por cuadro).
+- Un solo `requestAnimationFrame` para todos; pestaña oculta o `callar(true)`: todo a 0. Ejemplo que corre: la página
+  de Ollin (`interactivos/ollin/`, el hervor del vaso).
+- Falta de Ollin (no es de Caquiztli): la intensidad del burbujeo y el gas suelto; mientras, se sigue a `hierve` (0/1).
+
+**Sonido por paso de Guíame** (§3.5). `crearSonido({ pieza, paso: () => título del paso })`: cada renglón del registro
+lleva su paso. `kit/sonidos/guiones.js` dice qué debe oírse en cada paso (`espera`, `nunca`, `siempreNunca`) y
+`revisarSonido(registro, guion, { pasos })` (núcleo) da las fallas con evento y paso. Lo que habría sonado con el sonido
+apagado cuenta como sonado (las suites van sin audio). Ejemplo: grupo `guia` de `captura-demo.mjs` (6 pasos del
+microscopio recorridos con el dedo). La CI revisa que los eventos de los guiones estén declarados.
+
+**Qué falta de §3:** la sala por evento (ahora la sala sirve para escuchar y vetar) y el reloj acelerado de Ollin
+(los continuos no bajan a la mitad arriba de ×4).
 
 **Para C** (pasar una pieza): agregar sus eventos a `kit/sonidos/eventos.js`; `const S = crearSonido({ pieza })`;
 cambiar cada `sonarObjeto("p/x")` por `S.suena("x.hecho")` y cada `roceMovido("p/x", d, r)` por
