@@ -408,9 +408,9 @@ for (const [id, nom, zona, fu] of [["palacio_moctezuma_patios", "Casas Nuevas de
     posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja", sin_fuente: true, fuente: [fu],
     medidas_sin_fuente: ["patios de 60 m (30 m en Axayácatl) con crujías de 12 m (8 m) y 6 m de alto (supuesto)", "en las Casas Nuevas los patios se cuentan desde el lado oriente (Correo Mayor) y son tres por fila: el lado poniente quedó recortado para dejar ver la calzada"], nota: "El lugar tiene fuente; los patios no: van en gris." });
 
-// ---------- Zona de prueba con detalle (encargo del 17 dic): barrio al oriente del recinto, con canal y chinampas.
-// Es lo que ve la cámara «zona-prueba-oriente» hasta las casas de los nobles (un trapecio en el suelo). En las manzanas
-// cuyo centro cae aquí, maqueta.py quita el contenido de los solares del patrón y pone cercados con casas sueltas,
+// ---------- Barrios con detalle: se probó el 17-18 dic en una zona al oriente del recinto (lo que ve la cámara
+// «zona-prueba-oriente», hoy solo una vista) y el 18 dic se aplicó a toda la ciudad (encargo de Gato). En las manzanas
+// cuyo centro cae en la zona (toda la ciudad), maqueta.py quita el contenido de los solares del patrón y pone cercados con casas sueltas,
 // techos, patios, adoratorios, temazcales y embarcaderos (historia/tenochtitlan/arquitectura.md). Calles, canales,
 // puentes y el sorteo del resto de la ciudad no cambian.
 const CAM_ZONA = { pos: [860, -120, 45], mira: [520, 0, 2], lente_mm: 28 };
@@ -419,9 +419,11 @@ const zonaPrueba = (() => {
   const t = Math.tan(Math.atan(18 / CAM_ZONA.lente_mm)) , p = (d, s) => { const w = (t * d + 25) * s; return [r1(cx + ux * d - uy * w), r1(cy + uy * d + ux * w)]; };
   return [p(-10, -1), p(640, -1), p(640, 1), p(-10, 1)];
 })();
-el({ id: "zona_prueba_oriente", nombre: "Zona de prueba: barrio al oriente del recinto, con canal y chinampas", tipo: "casa", forma: "barrio con detalle",
+el({ id: "barrios_detalle", nombre: "Barrios con detalle (toda la ciudad)", tipo: "casa", forma: "barrio con detalle",
   medidas: {
-    zona: zonaPrueba, barrios: ["barrio_nobles", "barrio_casas_tenochtitlan", "barrio_chinampas_oriente"], semilla: 1519,
+    // toda la ciudad: un cuadro que cubre las dos islas y las chinampas (zona_prueba: el trapecio donde se probó)
+    zona: [[-4000, -4000], [4000, -4000], [4000, 4000], [-4000, 4000]], zona_prueba: zonaPrueba,
+    barrios: ["barrio_nobles", "barrio_casas_tenochtitlan", "barrio_casas_tlatelolco", "barrio_chinampas_oriente", "barrio_chinampas_sur"], semilla: 1519,
     // Pasada de realismo (18 dic): un sorteo por manzana con semilla fija ([semilla, barrio, manzana]), así que la misma
     // manzana sale igual se arme la zona o la ciudad entera, y no hay dos manzanas iguales.
     // casa común de una pieza (16-58 m², media 26 m²): frente × fondo; muro de adobe sobre cimiento de piedra de 0.6 m
@@ -441,7 +443,7 @@ el({ id: "zona_prueba_oriente", nombre: "Zona de prueba: barrio al oriente del r
     nobles: { plataforma: 0.4, crujia: [5, 7], alto: [3.6, 4.4], arboles: [2, 4], sin_crujia: 0.25 },
     // un templo de barrio por celda de 450 m (la manzana de casas más cerca del centro de la celda)
     templo_barrio: { celda: 450, cuerpos: [[16, 2.5], [11, 2.0]], escalera: 3.5, adoratorio: [6, 5, 2.6] },
-    embarcadero: { largo: 4.8, ancho: 3.1, escalones: 4, orilla_x: 700, canoas: 2 },
+    embarcadero: { largo: 4.8, ancho: 3.1, escalones: 4, canoas: 2 },
     // chinampas: el jacal se mueve, gira y a veces son dos o ninguno; ahuejotes en la orilla de las tiras, con
     // separación y alto variables (la fuente: estacas de ahuejote en la orilla de la chinampa, INAH_CHIN)
     chinampa: { mover: [4, 2.5], giro: 15, dos: 0.25, ninguna: 0.1, ahuejotes: { orilla: 0.18, separacion: [4, 11], alto: [5.5, 11] } },
@@ -464,7 +466,7 @@ el({ id: "zona_prueba_oriente", nombre: "Zona de prueba: barrio al oriente del r
     f("CF1997", "p. 11: canales de 0.40 a 2.20 m, promedio 1.10 m"),
   ],
   medidas_sin_fuente: [
-    "dónde está la zona: la elige la cámara de prueba (al oriente del recinto)",
+    "la zona de prueba la eligió una cámara al oriente del recinto; hoy el detalle va en toda la ciudad",
     "cuántas casas por solar (1 a 3) y dónde van dentro del cercado; frente y fondo de cada una al azar dentro de 12-32 m² (las fuentes dan 16-58 m² y media de 26 m², en Yautepec)",
     "alto de los muros (2.0-2.4 m con paja, 2.6-3.1 m con azotea), alero, pendiente de la paja y si es a dos o a cuatro aguas",
     "pretil y losa de las azoteas",
@@ -483,7 +485,7 @@ el({ id: "zona_prueba_oriente", nombre: "Zona de prueba: barrio al oriente del r
     "casas de nobles: plataforma, crujías, alto y árboles del patio (sin medidas en la fuente)",
   ],
   partes_sin_fuente: ["altares", "templo_barrio", "embarcaderos", "nobles", "arboles", "canoas", "personas", "vida", "ahuejotes"],
-  nota: "Prueba para mejorar la maqueta antes de pintar: si Gato la aprueba, el mismo constructor se aplica a toda la ciudad." });
+  nota: "Se probó en la zona oriente (zona_prueba) y se aplicó a toda la ciudad el 18 dic, antes de pintar." });
 
 // Tlatelolco: recinto, portales y puestos del mercado
 el({ id: "tlatelolco_recinto", nombre: "Recinto ceremonial de Tlatelolco", tipo: "plataforma", forma: "caja", medidas: { largo_ex: 400, ancho_ny: 400, alto: 0.3, z: SOBRE_LAGO },

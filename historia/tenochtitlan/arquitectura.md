@@ -8,7 +8,7 @@ Las once construcciones que tiene que llevar la maqueta, cada una con:
 - dónde se ubicaba
 - fuente con página
 
-Sirve para la zona de prueba de `maqueta.py` (forma «barrio con detalle», elemento `zona_prueba_oriente` de `datos.json`) y, si Gato la aprueba, para toda la ciudad. Las claves de fuente son las de `datos.json → fuentes`, donde están el título completo y la liga.
+Es la regla de `maqueta.py` (forma «barrio con detalle», elemento `barrios_detalle` de `datos.json`) para toda la ciudad. Se probó primero en una zona al oriente del recinto. Las claves de fuente son las de `datos.json → fuentes`, donde están el título completo y la liga.
 
 **Cómo leerlo**
 
@@ -224,4 +224,4 @@ A menos de 300 m de la cámara de una parada (`datos.json → viaje`, el nivel �
 - `azotea`, `cimiento`, `altar` y `temazcal`: se pintan como muro.
 - `patio` y `embarcadero`: se pintan como suelo.
 
-**Pendiente si Gato lo aprueba:** aplicar `barrio_detalle()` a toda la ciudad, con detalle por distancia en el 3D (`prueba-3d/RECORRIDO.md`). Antes de hacerlo, medir cuántas caras agrega.
+**Aplicado a toda la ciudad (18 dic):** el elemento se llama ahora `barrios_detalle` y su zona cubre las dos islas y las chinampas: 20 338 solares (Tenochtitlan, Tlatelolco, nobles y chinampas del oriente y del sur), 39 templos de barrio y 2 108 solares con detalle cercano. La maqueta pasa de 2.2 a 6.65 millones de caras y se arma en 19 s. El trapecio de la prueba queda en `zona_prueba` y su vista sigue en `zona-prueba/`.

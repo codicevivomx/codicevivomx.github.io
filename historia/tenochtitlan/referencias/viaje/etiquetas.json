@@ -324,9 +324,9 @@
      "x": 0.5,
      "y": 0.3258,
      "dentro": true,
-     "tapado": false,
-     "delante_m": 3.7,
-     "toca": "canoas_chinampas",
+     "tapado": true,
+     "delante_m": 146.6,
+     "toca": "barrios_detalle_ahuejotes",
      "distancia_m": 397.0
     }
    ]

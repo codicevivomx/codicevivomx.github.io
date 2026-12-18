@@ -10282,7 +10282,7 @@
   {
    "sin_fuente": false,
    "medidas_sin_fuente": [
-    "dónde está la zona: la elige la cámara de prueba (al oriente del recinto)",
+    "la zona de prueba la eligió una cámara al oriente del recinto; hoy el detalle va en toda la ciudad",
     "cuántas casas por solar (1 a 3) y dónde van dentro del cercado; frente y fondo de cada una al azar dentro de 12-32 m² (las fuentes dan 16-58 m² y media de 26 m², en Yautepec)",
     "alto de los muros (2.0-2.4 m con paja, 2.6-3.1 m con azotea), alero, pendiente de la paja y si es a dos o a cuatro aguas",
     "pretil y losa de las azoteas",
@@ -10300,12 +10300,30 @@
     "embarcaderos: tamaño del de Tlatelolco; que haya uno al final de cada calle en la orilla de las chinampas es supuesto",
     "casas de nobles: plataforma, crujías, alto y árboles del patio (sin medidas en la fuente)"
    ],
-   "id": "zona_prueba_oriente",
-   "nombre": "Zona de prueba: barrio al oriente del recinto, con canal y chinampas",
+   "id": "barrios_detalle",
+   "nombre": "Barrios con detalle (toda la ciudad)",
    "tipo": "casa",
    "forma": "barrio con detalle",
    "medidas": {
     "zona": [
+     [
+      -4000,
+      -4000
+     ],
+     [
+      4000,
+      -4000
+     ],
+     [
+      4000,
+      4000
+     ],
+     [
+      -4000,
+      4000
+     ]
+    ],
+    "zona_prueba": [
      [
       875.6,
       -105.8
@@ -10326,7 +10344,9 @@
     "barrios": [
      "barrio_nobles",
      "barrio_casas_tenochtitlan",
-     "barrio_chinampas_oriente"
+     "barrio_casas_tlatelolco",
+     "barrio_chinampas_oriente",
+     "barrio_chinampas_sur"
     ],
     "semilla": 1519,
     "casa": {
@@ -10489,7 +10509,6 @@
      "largo": 4.8,
      "ancho": 3.1,
      "escalones": 4,
-     "orilla_x": 700,
      "canoas": 2
     },
     "chinampa": {
@@ -10611,7 +10630,7 @@
     "vida",
     "ahuejotes"
    ],
-   "nota": "Prueba para mejorar la maqueta antes de pintar: si Gato la aprueba, el mismo constructor se aplica a toda la ciudad."
+   "nota": "Se probó en la zona oriente (zona_prueba) y se aplicó a toda la ciudad el 18 dic, antes de pintar."
   },
   {
    "sin_fuente": true,

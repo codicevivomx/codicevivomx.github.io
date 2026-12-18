@@ -22,8 +22,8 @@
  ],
  "profundidad": {
   "rango_m": [
-   220.5,
-   1280.0
+   216.5,
+   1281.0
   ],
   "medida": "distancia sobre el eje de la cámara (Z de vista)",
   "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",

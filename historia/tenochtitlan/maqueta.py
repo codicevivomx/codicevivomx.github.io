@@ -1147,7 +1147,8 @@ def solar_hueco(P, rng, M, u, v, w, z, arboles, R):
 
 def templos_de_barrio(R, m, celda):
     """Manzanas (bu, bv) que llevan templo de barrio: por cada celda de «celda» m del mundo, la manzana completa
-    (todos sus solares en el barrio) más cerca del centro de la celda, si está a menos de 0.35 celda.
+    (todos sus solares en el barrio) más cerca de un punto de la celda movido al azar (semilla fija por celda, para que
+    no salgan en cuadrícula), si está a menos de 0.35 celda.
     Usa todos los solares del barrio, no solo los de la zona: así no cambia con el tamaño de la zona."""
     bu = np.floor((R["u"] - R["ou"]) / R["Pu"]).astype(int); bv = np.floor(R["v"] / R["Pv"]).astype(int)
     llaves, cuenta = np.unique(np.stack([bu, bv], 1), axis=0, return_counts=True)
@@ -1156,7 +1157,8 @@ def templos_de_barrio(R, m, celda):
     cx, cy = R["a_mundo"](llaves[:, 0] * R["Pu"] + R["ou"] + R["Pu"] / 2, llaves[:, 1] * R["Pv"] + R["Pv"] / 2)
     ix, iy = np.floor(cx / celda), np.floor(cy / celda); sal = set()
     for c in set(zip(ix.tolist(), iy.tolist())):
-        s_ = (ix == c[0]) & (iy == c[1]); d = np.hypot(cx[s_] - (c[0] + .5) * celda, cy[s_] - (c[1] + .5) * celda)
+        rc = np.random.default_rng([1519, int(c[0]) + 1000, int(c[1]) + 1000]); px_, py_ = (c[0] + rc.uniform(.2, .8)) * celda, (c[1] + rc.uniform(.2, .8)) * celda
+        s_ = (ix == c[0]) & (iy == c[1]); d = np.hypot(cx[s_] - px_, cy[s_] - py_)
         j = int(np.argmin(d))
         if d[j] < 0.35 * celda: sal.add(tuple(int(q) for q in llaves[s_][j]))
     return sal
