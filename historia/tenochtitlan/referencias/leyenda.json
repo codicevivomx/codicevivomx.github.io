@@ -21,7 +21,14 @@
   "192,255,0": "cultivo",
   "255,0,128": "mercancia",
   "0,128,255": "puesto",
-  "128,128,255": "objeto"
+  "128,128,255": "objeto",
+  "255,200,120": "techo_paja",
+  "192,0,192": "azotea",
+  "96,96,0": "cimiento",
+  "255,224,192": "patio",
+  "255,64,64": "altar",
+  "64,192,64": "temazcal",
+  "192,192,64": "embarcadero"
  },
  "guia": {
   "persona": {
@@ -112,6 +119,14 @@
    ],
    "que_es": "Vigas de madera de un puente."
   },
+  "techo_paja": {
+   "color": [
+    255,
+    170,
+    200
+   ],
+   "que_es": "Techo de paja (zacate) a dos o cuatro aguas, sobre una casa de adobe. Es paja: no tejas, ni madera, ni lámina."
+  },
   "sin_fuente": {
    "color": [
     128,
@@ -154,6 +169,13 @@
   "mercancia": "mercancia",
   "puesto": "puesto",
   "objeto": "objeto",
+  "techo_paja": "techo_paja",
+  "azotea": "muro",
+  "cimiento": "muro",
+  "patio": "suelo",
+  "altar": "muro",
+  "temazcal": "muro",
+  "embarcadero": "suelo",
   "(construcción en gris)": "sin_fuente"
  }
 }

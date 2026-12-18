@@ -179,7 +179,7 @@
    "autor": "Michael E. Smith, Cynthia Heath-Smith y Lisa Montiel",
    "obra": "«Excavations of Aztec Urban Houses at Yautepec, Mexico», Latin American Antiquity 10 (2)",
    "anio": 1999,
-   "paginas": "147-148",
+   "paginas": "145-149 (p. impresa = p. del PDF + 132)",
    "url": "https://www.latinamericanstudies.org/aztecs/aztec-houses.pdf",
    "tipo": "revisada por pares"
   },
@@ -187,16 +187,32 @@
    "autor": "Hernán Cortés",
    "obra": "Segunda Carta de Relación (1520), ed. México 1870",
    "anio": 1520,
-   "paginas": "143-152",
+   "paginas": "143-157 y 192 (p. impresa; índice del PDF = p. + 11)",
    "url": "https://es.wikisource.org/wiki/P%C3%A1gina:13_Cartas_del_Famoso_Conquistador_Hern%C3%A1n_Cort%C3%A9s.pdf/154",
    "tipo": "crónica (descripción, no medida)"
   },
   "INAH_170": {
    "autor": "INAH",
-   "obra": "Boletín 170 (25 de marzo de 2024): canales en el borde norte de Tlatelolco",
+   "obra": "Boletín 170 (25 de marzo de 2024): canales y embarcadero en el borde norte de Tlatelolco",
    "anio": 2024,
-   "paginas": "-",
-   "url": "https://www.inah.gob.mx/boletines",
+   "paginas": "p. 2 del PDF",
+   "url": "https://www.inah.gob.mx/images/boletines/2024/170/Boletin%20170.pdf",
+   "tipo": "INAH"
+  },
+  "VA2021": {
+   "autor": "Víctor Esperón Calleja (DSA-INAH)",
+   "obra": "«Hallazgo de un temazcal prehispánico en el barrio de la Merced», Ventana Arqueológica, 1.ª época, núm. 2",
+   "anio": 2021,
+   "paginas": "4-5",
+   "url": "https://revistas.inah.gob.mx/index.php/ventana/article/download/17348/18578/37040",
+   "tipo": "INAH (revista)"
+  },
+  "INAH_718": {
+   "autor": "INAH",
+   "obra": "Boletín 718 (26 de noviembre de 2024): muelle y canal bajo la avenida Chapultepec",
+   "anio": 2024,
+   "paginas": "2-3 del PDF",
+   "url": "https://www.inah.gob.mx/images/boletines/2024/718/Boletin%20718.pdf",
    "tipo": "INAH"
   },
   "INAH_243": {
@@ -10262,6 +10278,252 @@
     }
    ],
    "nota": "El lugar tiene fuente; los patios no: van en gris."
+  },
+  {
+   "sin_fuente": false,
+   "medidas_sin_fuente": [
+    "dónde está la zona: la elige la cámara de prueba (al oriente del recinto)",
+    "cuántas casas por solar (1 a 3) y dónde van dentro del cercado; frente y fondo de cada una al azar dentro de 12-32 m² (las fuentes dan 16-58 m² y media de 26 m², en Yautepec)",
+    "alto de los muros (2.0-2.4 m con paja, 2.6-3.1 m con azotea), alero, pendiente de la paja y si es a dos o a cuatro aguas",
+    "pretil y losa de las azoteas",
+    "a qué distancia del Templo Mayor cambian las azoteas por jacales (la fuente solo dice centro y orillas)",
+    "alto y entrada del cercado",
+    "altares de patio, su tamaño y cuántos (ninguna fuente abierta da medidas)",
+    "alto y bóveda del temazcal (la fuente da planta de 5 × 2.98 m) y tamaño del hornillo; cuántos solares tienen uno",
+    "templo de barrio: existe por Cortés (p. 147), pero su tamaño y su lugar no tienen fuente (gris)",
+    "embarcaderos: tamaño del de Tlatelolco; que haya uno al final de cada calle en la orilla de las chinampas es supuesto",
+    "casas de nobles: plataforma, crujías, alto y árboles del patio (sin medidas en la fuente)"
+   ],
+   "id": "zona_prueba_oriente",
+   "nombre": "Zona de prueba: barrio al oriente del recinto, con canal y chinampas",
+   "tipo": "casa",
+   "forma": "barrio con detalle",
+   "medidas": {
+    "zona": [
+     [
+      875.6,
+      -105.8
+     ],
+     [
+      401.7,
+      504.6
+     ],
+     [
+      111.2,
+      -318.5
+     ],
+     [
+      863.2,
+      -140.8
+     ]
+    ],
+    "barrios": [
+     "barrio_nobles",
+     "barrio_casas_tenochtitlan",
+     "barrio_chinampas_oriente"
+    ],
+    "semilla": 1519,
+    "casa": {
+     "frente": [
+      4,
+      7.5
+     ],
+     "fondo": [
+      3,
+      4.2
+     ],
+     "por_solar": [
+      1,
+      2,
+      3
+     ],
+     "pesos": [
+      0.15,
+      0.5,
+      0.35
+     ],
+     "cimiento": {
+      "ancho": 0.6,
+      "alto": 0.4
+     }
+    },
+    "paja": {
+     "muro": [
+      2,
+      2.4
+     ],
+     "alero": 0.45,
+     "pendiente": [
+      1,
+      1.3
+     ],
+     "a_cuatro_aguas": 0.5
+    },
+    "azotea": {
+     "muro": [
+      2.6,
+      3.1
+     ],
+     "losa": 0.25,
+     "vuelo": 0.12,
+     "pretil": {
+      "alto": 0.35,
+      "ancho": 0.2
+     }
+    },
+    "azotea_parte": {
+     "centro": [
+      0,
+      0
+     ],
+     "toda_hasta": 300,
+     "ninguna_desde": 900,
+     "maximo": 0.85,
+     "minimo": 0.1
+    },
+    "cercado": {
+     "alto": 1.8,
+     "ancho": 0.3,
+     "entrada": 1.4,
+     "retiro": 0.5
+    },
+    "patio": {
+     "alto": 0.05
+    },
+    "puerta": {
+     "ancho": 0.9,
+     "alto": 1.7
+    },
+    "altar_patio": {
+     "lado": 1.1,
+     "alto": 0.9,
+     "parte": 0.3
+    },
+    "temazcal": {
+     "largo": 5,
+     "ancho": 2.98,
+     "alto": 1.5,
+     "boveda": 0.5,
+     "hornillo": {
+      "lado": 0.9,
+      "alto": 1
+     },
+     "parte": 0.2
+    },
+    "nobles": {
+     "plataforma": 0.4,
+     "crujia": [
+      5,
+      7
+     ],
+     "alto": [
+      3.6,
+      4.4
+     ],
+     "arboles": [
+      2,
+      4
+     ]
+    },
+    "templo_barrio": {
+     "cerca_de": [
+      600,
+      -30
+     ],
+     "cuerpos": [
+      [
+       16,
+       2.5
+      ],
+      [
+       11,
+       2
+      ]
+     ],
+     "escalera": 3.5,
+     "adoratorio": [
+      6,
+      5,
+      2.6
+     ]
+    },
+    "embarcadero": {
+     "largo": 4.8,
+     "ancho": 3.1,
+     "escalones": 4,
+     "orilla_x": 700,
+     "canoas": 2
+    },
+    "gente_patio": 0.25
+   },
+   "posicion": [
+    0,
+    0,
+    0
+   ],
+   "orientacion_grados": -5.6,
+   "certeza": "baja",
+   "camara": {
+    "pos": [
+     860,
+     -120,
+     45
+    ],
+    "mira": [
+     520,
+     0,
+     2
+    ],
+    "lente_mm": 28
+   },
+   "fuente": [
+    {
+     "clave": "VG1990",
+     "dato": "p. 48 (cita a Calnek 1974): «cada área estaba ocupada por una o varias casitas en su interior que raras veces daban a la calle ya que por lo general, tenían la fachada hacia el patio»; construcciones «formadas de una sola pieza»"
+    },
+    {
+     "clave": "VG1990",
+     "dato": "p. 22 del PDF: techos planos en el centro de la ciudad; «en las zonas lejanas al centro lo usual serían los jacales», con techos de paja"
+    },
+    {
+     "clave": "SM1999",
+     "dato": "p. 147: en Tenochtitlan (Calnek) «Most of the commoner houses in Tenochtitlan were small structures arranged in walled compounds»; p. 148: «In the imperial capital Tenochtitlan, houses were small»"
+    },
+    {
+     "clave": "SM1999",
+     "dato": "p. 145 (Yautepec): cimientos de piedra de dos hileras, «average width of 60 cm», con adobe encima; tabla 1: casas comunes de 16, 40 y 58 m²; p. 146: plataformas bajas de «40 cm in height»; p. 147: «Flat pole-and-beam roofs and peaked straw roofs are both mentioned»; p. 149: casas no de élite, «mean size (26 m2)»"
+    },
+    {
+     "clave": "SL1992",
+     "dato": "p. 27: hacia el centro, casas de «cal y canto» con «varias dependencias en torno a un patio»; hacia las orillas, casas «construidas dentro de las chinampas»"
+    },
+    {
+     "clave": "HC1520",
+     "dato": "p. 147: «muchas mezquitas ó casas de sus ídolos, de muy hermosos edificios, por las colaciones y barrios della»; p. 151-152: casas de los señores con «muy gentiles verjeles de flores […] así en los aposentamientos altos como bajos»; p. 192: «las paredes de unas azoteas»"
+    },
+    {
+     "clave": "VA2021",
+     "dato": "p. 4-5: temazcal de Temazcaltitlan (La Merced) «de planta rectangular, de 5 m de largo por 2.98 m de ancho, aproximadamente, con una orientación norte-sur», de tierra compacta o adobes con tezontle, «recubierto con una capa de estuco»; p. 5: hornillo «por fuera de la habitación», al norte"
+    },
+    {
+     "clave": "INAH_170",
+     "dato": "p. 2 del PDF: en Tlatelolco, canales «que varían entre 1 y 8 metros de ancho» y un embarcadero «de 4.8 metros por 3.1 metros», de piedras careadas, con «una escalinata para descender al cuerpo de agua»"
+    },
+    {
+     "clave": "CF1997",
+     "dato": "p. 11: canales de 0.40 a 2.20 m, promedio 1.10 m"
+    }
+   ],
+   "partes_sin_fuente": [
+    "altares",
+    "templo_barrio",
+    "embarcaderos",
+    "nobles",
+    "arboles",
+    "canoas",
+    "personas"
+   ],
+   "nota": "Prueba para mejorar la maqueta antes de pintar: si Gato la aprueba, el mismo constructor se aplica a toda la ciudad."
   },
   {
    "sin_fuente": true,

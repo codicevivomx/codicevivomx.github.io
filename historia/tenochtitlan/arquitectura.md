@@ -173,4 +173,4 @@ Sirve para la zona de prueba de `maqueta.py` (forma «barrio con detalle», elem
 - `azotea`, `cimiento`, `altar` y `temazcal`: se pintan como muro.
 - `patio` y `embarcadero`: se pintan como suelo.
 
-**Pendiente si Gato lo aprueba:** aplicar `barrio_detalle()` a toda la ciudad. Hoy son 2.14 millones de caras y la zona agrega unas 150 mil. En el 3D va con detalle por distancia (`prueba-3d/RECORRIDO.md`).
+**Pendiente si Gato lo aprueba:** aplicar `barrio_detalle()` a toda la ciudad, con detalle por distancia en el 3D (`prueba-3d/RECORRIDO.md`). Antes de hacerlo, medir cuántas caras agrega.
