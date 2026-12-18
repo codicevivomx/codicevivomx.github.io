@@ -982,3 +982,10 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
 - Sonido: revisión de `docs/sonido.md` de A con el cambio de Gato (el motor elige por material y acción; Gato solo veta) en `docs/revision-sonido-por-B.md`. Pregunta abierta: ¿se retira la regla del 12 dic «cada objeto su sonido, sin reciclar»?
 - Ajustes: diseño en `docs/ajustes.md` y boceto en `biblioteca/ajustes-boceto.html` (`?vista=cel|pc|proyector`, `?ajustes`, `?autor`). Cinco preguntas para Gato en §8. A hace `kit/ajustes.js`; B, la pantalla.
 - Prueba 3D: el defecto del Templo Mayor era gltfpack `-vt 14` (sin textura en el material, la escala de las coordenadas de textura se perdía) → `-vtf`. Además: sin caras encimadas y con las ocultas fuera del atlas. Las 5 vistas nuevas para pintar: `prueba-3d/vistas-nuevas.json` y `referencias/nuevas/`.
+
+## 18 dic: maqueta completa para revisión (sin pintar, sin créditos)
+
+- Realismo en la zona de prueba (`9d1a222`), bordes.png en blanco sobre negro (`7960731`), detalle en toda la ciudad
+  con todas las referencias regeneradas (`615bebd`), recorrido 3D por mosaicos medido en la PC (`f623b17`).
+- Entrega: `docs/maqueta-revision.md` (renders antes/después, 22 vistas a pintar = 38.5 créditos, ≈ 58 con margen, y lo
+  que sigue flojo). La etiqueta `maqueta-final-v3` la pone el coordinador.

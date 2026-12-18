@@ -224,4 +224,4 @@ A menos de 300 m de la cámara de una parada (`datos.json → viaje`, el nivel �
 - `azotea`, `cimiento`, `altar` y `temazcal`: se pintan como muro.
 - `patio` y `embarcadero`: se pintan como suelo.
 
-**Aplicado a toda la ciudad (18 dic):** el elemento se llama ahora `barrios_detalle` y su zona cubre las dos islas y las chinampas: 20 338 solares (Tenochtitlan, Tlatelolco, nobles y chinampas del oriente y del sur), 39 templos de barrio y 2 108 solares con detalle cercano. La maqueta pasa de 2.2 a 6.65 millones de caras y se arma en 19 s. El trapecio de la prueba queda en `zona_prueba` y su vista sigue en `zona-prueba/`.
+**Aplicado a toda la ciudad (18 dic):** el elemento se llama ahora `barrios_detalle` y su zona cubre las dos islas y las chinampas: 20 370 solares (Tenochtitlan, Tlatelolco, nobles y chinampas del oriente y del sur), 39 templos de barrio y 2 108 solares con detalle cercano. La maqueta pasa de 2.2 a 6.65 millones de caras y se arma en 19 s. El trapecio de la prueba queda en `zona_prueba` y su vista sigue en `zona-prueba/`.

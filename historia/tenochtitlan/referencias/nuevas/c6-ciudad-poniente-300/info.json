@@ -1,0 +1,36 @@
+{
+ "vista": "La ciudad hacia el poniente, desde 300 m sobre el recinto",
+ "pos": [
+  150,
+  0,
+  300
+ ],
+ "mira": [
+  -900,
+  80,
+  0
+ ],
+ "lente_mm": 24,
+ "no_inventar": [
+  "Nada europeo ni posterior a 1519: caballos, ruedas, carretas, velas de barco, vidrio, hierro, tejas, arcos de medio punto, letreros o escritura.",
+  "Cada mancha magenta de guia.png es una persona y solo eso: ni más ni menos personas de las que hay, y ninguna convertida en bulto, poste o estatua.",
+  "Lo gris de guia.png («sin_fuente») no tiene forma conocida: píntalo sobrio, sin relieves, esculturas ni adornos inventados.",
+  "No muevas ni agregues edificios, calles, canales ni horizonte: los bordes de bordes.png mandan.",
+  "Montañas o sierra detrás del lago: el fondo lo pinta otra vista.",
+  "Calles curvas: la retícula es recta.",
+  "Casas de varios pisos."
+ ],
+ "profundidad": {
+  "rango_m": [
+   420.75,
+   12368.0
+  ],
+  "medida": "distancia sobre el eje de la cámara (Z de vista)",
+  "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",
+  "codigo": "valor = 1 + (max - d) / (max - min) · 65534; 65535 = más cerca, 1 = más lejos, 0 = cielo"
+ },
+ "resolucion": [
+  1920,
+  1080
+ ]
+}

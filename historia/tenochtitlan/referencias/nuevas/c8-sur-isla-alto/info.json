@@ -1,0 +1,35 @@
+{
+ "vista": "El sur de la isla: palacio y calzada de Iztapalapa, desde 260 m",
+ "pos": [
+  0,
+  -1300,
+  260
+ ],
+ "mira": [
+  -30,
+  -350,
+  0
+ ],
+ "lente_mm": 24,
+ "no_inventar": [
+  "Nada europeo ni posterior a 1519: caballos, ruedas, carretas, velas de barco, vidrio, hierro, tejas, arcos de medio punto, letreros o escritura.",
+  "Cada mancha magenta de guia.png es una persona y solo eso: ni más ni menos personas de las que hay, y ninguna convertida en bulto, poste o estatua.",
+  "Lo gris de guia.png («sin_fuente») no tiene forma conocida: píntalo sobrio, sin relieves, esculturas ni adornos inventados.",
+  "No muevas ni agregues edificios, calles, canales ni horizonte: los bordes de bordes.png mandan.",
+  "Otro palacio o patios con jardines que no están.",
+  "Puentes de piedra en la calzada: son de vigas."
+ ],
+ "profundidad": {
+  "rango_m": [
+   378.25,
+   11216.0
+  ],
+  "medida": "distancia sobre el eje de la cámara (Z de vista)",
+  "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",
+  "codigo": "valor = 1 + (max - d) / (max - min) · 65534; 65535 = más cerca, 1 = más lejos, 0 = cielo"
+ },
+ "resolucion": [
+  1920,
+  1080
+ ]
+}
