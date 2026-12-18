@@ -2,11 +2,14 @@
 # más un fondo común (lago y orilla de tierra firme). Sin pintar todavía: cada vértice lleva el color plano de su tipo
 # (el de color.png; gris = sin fuente). Cuando Higgsfield pinte, la pintura se proyecta sobre estas mismas mallas.
 #
-#   cerca  (< 300 m de la cámara)  la maqueta tal cual, sin gente ni objetos sueltos ni caras de abajo que nadie ve.
-#                                   Solo en los mosaicos a menos de 300 m de la cámara de alguna de las 11 paradas.
-#   medio  (300 m a 1.5 km)         cada manzana es una caja (muro abajo, techo arriba: paja o azotea según la parte de
-#                                   azoteas de su distancia); cada manzana de chinampas, una placa verde; la isla sin
-#                                   cortes de canal; templos, plataformas, calzadas y acueducto como están.
+#   cerca  (nodos de 125 m)        la maqueta tal cual, sin gente ni objetos sueltos, sin caras hacia abajo, sin las vigas
+#                                   bajo las azoteas y con los surcos solo por arriba. Solo en los mosaicos a menos de
+#                                   300 m de la cámara de alguna de las 11 paradas; ciudad.js cambia nodo por nodo.
+#   medio  (hasta 1.5 km)           cada manzana es una caja con el piso de los patios arriba y, encima, un techo por solar
+#                                   (altura, tamaño, giro y tono propios; paja o azotea según la parte de azoteas de su
+#                                   distancia; 7 % sin techo: huerta o hueco); cada tira de chinampa, su verde; la isla
+#                                   sin cortes de canal; templos, plataformas, calzadas y acueducto como están. En los
+#                                   mosaicos con parada también va en nodos de 125 m.
 #   lejos  (> 1.5 km)               la isla en un plano con el tono de los techos, una placa por barrio de chinampas,
 #                                   calzadas y acueducto, y una caja por cada edificio de más de 3 m.
 #
@@ -26,7 +29,11 @@ LADO = 500.0; R_CERCA = 300.0
 # la paleta de color.png, leída de maqueta.py (sin ejecutarlo)
 _arbol = ast.parse(open(os.path.join(TEN, "maqueta.py"), encoding="utf-8").read())
 def _const(nombre): return next(ast.literal_eval(n.value) for n in _arbol.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == nombre)
-PALETA, GRIS = _const("PALETA"), _const("GRIS")
+PALETA, GRIS, COLOR_SUPUESTO = _const("PALETA"), _const("GRIS"), _const("COLOR_SUPUESTO")
+def color_supuesto(nombre, tipo):   # la misma regla que maqueta.py
+    for pre, tipos, c in COLOR_SUPUESTO:
+        if nombre.startswith(pre) and tipo in tipos: return PALETA[c or tipo]
+    return None
 VIDA = {"persona", "mercancia", "objeto", "puesto", "canoa"}   # van pintados, no en 3D (RECORRIDO.md)
 FONDO_T = {"agua", "orilla"}                                  # el fondo común
 SOLO_CERCA = {"cultivo", "arbol", "calle", "puente", "hueco"}   # surcos, árboles, callecitas, puentes y vanos: en «medio» no se distinguen
@@ -36,43 +43,57 @@ PARADAS = np.array([p["camara"]["pos"][:2] for p in D["viaje"]["pasos"]], dtype=
 
 def a_gltf(P): return np.stack([P[:, 0], P[:, 2], -P[:, 1]], 1)   # maqueta (X este, Y norte, Z arriba) → glTF (Y arriba)
 
-def escribir_glb(ruta, P, C, I):
-    """GLB mínimo: una malla, POSITION (float32), COLOR_0 (RGBA uint8 normalizado) e índices uint32."""
-    P = a_gltf(np.asarray(P, dtype=np.float64)).astype(np.float32); C = np.asarray(C, dtype=np.uint8); I = np.asarray(I, dtype=np.uint32).ravel()
-    bp, bc, bi = P.tobytes(), C.tobytes(), I.tobytes()
+def escribir_glb(ruta, grupos):
+    """GLB mínimo: un nodo con su malla por grupo (nombre, P, C, I); POSITION (float32), COLOR_0 (RGBA uint8
+    normalizado) e índices uint32. Un solo material para todos."""
     pad = lambda b: b + b"\0" * ((4 - len(b) % 4) % 4)
-    bp, bc, bi = pad(bp), pad(bc), pad(bi); o1 = len(bp); o2 = o1 + len(bc)
-    js = {"asset": {"version": "2.0", "generator": "maqueta Tenochtitlan · mosaicos.py"}, "scene": 0, "scenes": [{"nodes": [0]}],
-          "nodes": [{"mesh": 0, "name": os.path.basename(ruta)[:-4]}],
-          "materials": [{"name": "maqueta", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0, "roughnessFactor": 1}}],
-          "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "COLOR_0": 1}, "indices": 2, "material": 0}]}],
-          "buffers": [{"byteLength": o2 + len(bi)}],
-          "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": len(bp), "target": 34962}, {"buffer": 0, "byteOffset": o1, "byteLength": len(bc), "target": 34962},
-                          {"buffer": 0, "byteOffset": o2, "byteLength": len(bi), "target": 34963}],
-          "accessors": [{"bufferView": 0, "componentType": 5126, "count": len(P), "type": "VEC3", "min": P.min(0).tolist(), "max": P.max(0).tolist()},
-                        {"bufferView": 1, "componentType": 5121, "normalized": True, "count": len(C), "type": "VEC4"},
-                        {"bufferView": 2, "componentType": 5125, "count": len(I), "type": "SCALAR"}]}
+    cuerpo = b""; vistas, acc, nodos, mallas = [], [], [], []
+    def vista(b, objetivo):
+        nonlocal cuerpo
+        vistas.append({"buffer": 0, "byteOffset": len(cuerpo), "byteLength": len(b), "target": objetivo}); cuerpo += pad(b); return len(vistas) - 1
+    for nombre, P, C, I in grupos:
+        P = a_gltf(np.asarray(P, dtype=np.float64)).astype(np.float32); C = np.asarray(C, dtype=np.uint8); I = np.asarray(I, dtype=np.uint32).ravel()
+        a0 = len(acc)
+        acc.append({"bufferView": vista(P.tobytes(), 34962), "componentType": 5126, "count": len(P), "type": "VEC3", "min": P.min(0).tolist(), "max": P.max(0).tolist()})
+        acc.append({"bufferView": vista(C.tobytes(), 34962), "componentType": 5121, "normalized": True, "count": len(C), "type": "VEC4"})
+        acc.append({"bufferView": vista(I.tobytes(), 34963), "componentType": 5125, "count": len(I), "type": "SCALAR"})
+        mallas.append({"primitives": [{"attributes": {"POSITION": a0, "COLOR_0": a0 + 1}, "indices": a0 + 2, "material": 0}]})
+        nodos.append({"mesh": len(mallas) - 1, "name": nombre})
+    js = {"asset": {"version": "2.0", "generator": "maqueta Tenochtitlan · mosaicos.py"}, "scene": 0, "scenes": [{"nodes": list(range(len(nodos)))}],
+          "nodes": nodos, "materials": [{"name": "maqueta", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0, "roughnessFactor": 1}}],
+          "meshes": mallas, "buffers": [{"byteLength": len(cuerpo)}], "bufferViews": vistas, "accessors": acc}
     jb = json.dumps(js, separators=(",", ":")).encode(); jb += b" " * ((4 - len(jb) % 4) % 4)
-    cuerpo = bp + bc + bi
     with open(ruta, "wb") as f:
         f.write(struct.pack("<III", 0x46546C67, 2, 12 + 8 + len(jb) + 8 + len(cuerpo)))
         f.write(struct.pack("<II", len(jb), 0x4E4F534A) + jb + struct.pack("<II", len(cuerpo), 0x004E4942) + cuerpo)
 
+SUB = 125.0   # en los mosaicos con parada, «cerca» y «medio» van en nodos de 125 m: la página decide nodo por nodo
 class Lote:
-    """Acumula triángulos (posiciones del mundo, color por vértice) de un mosaico y nivel."""
-    def __init__(s): s.P, s.C, s.I, s.n = [], [], [], 0
-    def agrega(s, P, I, C):
+    """Acumula triángulos (posiciones del mundo, color por vértice) de un mosaico y nivel. Lo de «base» (suelo, calzadas,
+    plataformas: lo que se recorta al cuadro) va en el nodo «suelo»; lo demás, en nodos de SUB m por su centro."""
+    def __init__(s): s.P, s.C, s.I, s.B, s.n = [], [], [], [], 0
+    def agrega(s, P, I, C, base=False):
         if not len(I): return
-        s.P.append(P); s.C.append(C); s.I.append(I + s.n); s.n += len(P)
+        s.P.append(P); s.C.append(C); s.I.append(I + s.n); s.B.append(np.full(len(I), base)); s.n += len(P)
     def tris(s): return sum(len(i) for i in s.I)
-    def guardar(s, ruta):
-        escribir_glb(ruta, np.concatenate(s.P), np.concatenate(s.C), np.concatenate(s.I)); return s.tris()
+    def guardar(s, ruta, partir):
+        P, C, I, B = np.concatenate(s.P), np.concatenate(s.C), np.concatenate(s.I), np.concatenate(s.B)
+        if not partir:
+            escribir_glb(ruta, [("todo", P, C, I)]); return s.tris(), ["todo"]
+        cen = P[I].mean(1); SX, SY = np.floor(cen[:, 0] / SUB).astype(int), np.floor(cen[:, 1] / SUB).astype(int)
+        clave = np.where(B, -10**6, SX * 10000 + SY); grupos = []
+        for k in np.unique(clave):
+            sel = clave == k; u, inv = np.unique(I[sel].ravel(), return_inverse=True)
+            nombre = "suelo" if k == -10**6 else "s_%d_%d" % (SX[sel][0], SY[sel][0])
+            grupos.append((nombre, P[u], C[u], inv.reshape(-1, 3)))
+        escribir_glb(ruta, grupos); return s.tris(), [g_[0] for g_ in grupos]
 
 LOTES = {}
+POR_TIPO = {}   # triángulos de «cerca» por tipo (para ver qué pesa)
 def lote(ix, iy, nivel): return LOTES.setdefault((ix, iy, nivel), Lote())
 
 def color_de(ob):
-    c = GRIS if ob.get("gris") else PALETA.get(ob.get("tipo"), GRIS)
+    c = (color_supuesto(ob.name, ob.get("tipo")) or GRIS) if ob.get("gris") else PALETA.get(ob.get("tipo"), GRIS)
     return np.array([*c, 255], dtype=np.uint8)
 
 # ---------------- mallas de la maqueta (evaluadas: con los cortes de canal ya aplicados) ----------------
@@ -100,10 +121,15 @@ def triangulos_simples(V, ls, lt, vi, sel):
     return np.concatenate(out) if out else np.zeros((0, 3), dtype=np.int64)
 
 def no_se_ve(V, ls, lt, vi):
-    """Caras de abajo pegadas al suelo (normal hacia abajo y a menos de 1.5 m): nadie las ve."""
+    """Caras hacia abajo: la cámara del recorrido nunca baja de los techos (la más baja va a 14 m), nadie las ve."""
     a, b, c = V[vi[ls]], V[vi[ls + 1]], V[vi[ls + 2]]
     n = np.cross(b - a, c - a); nz = n[:, 2] / np.maximum(np.linalg.norm(n, axis=1), 1e-12)
-    return (nz < -0.9) & (a[:, 2] < 1.5)
+    return nz < -0.9
+
+def solo_arriba(V, ls, vi):
+    """Caras que miran hacia arriba: en los surcos (10 cm de alto) los lados no se ven ni de cerca."""
+    a, b, c = V[vi[ls]], V[vi[ls + 1]], V[vi[ls + 2]]
+    n = np.cross(b - a, c - a); return n[:, 2] / np.maximum(np.linalg.norm(n, axis=1), 1e-12) > 0.5
 
 def compactar(V, T):
     u, inv = np.unique(T.ravel(), return_inverse=True)
@@ -132,11 +158,12 @@ def rect_dist(ix, iy, p):   # distancia de puntos p (n, 2) al cuadro
 
 def es_cerca(ix, iy): return bool((rect_dist(ix, iy, PARADAS) < R_CERCA).any())
 
-objs = [o for o in bpy.data.collections["Maqueta"].objects if o.type == "MESH" and not o.hide_render and o.get("tipo")]
+objs = [o for o in bpy.data.collections["Maqueta"].objects if o.type == "MESH" and o.get("tipo") and o.get("tipo") != "relieve" and not o.hide_render]   # el relieve va aparte (relieve.glb)
 fondo = Lote(); cuenta_obj = {"vida_fuera": 0}
 for ob in objs:
     tipo = ob["tipo"]
     if tipo in VIDA: cuenta_obj["vida_fuera"] += 1; continue
+    if tipo == "puente" and ob.name.startswith("barrios_detalle"): cuenta_obj["vigas_fuera"] = cuenta_obj.get("vigas_fuera", 0) + 1; continue   # vigas de 14 cm bajo las azoteas: en 3D no se distinguen
     V, ls, lt, vi = malla(ob)
     if not len(ls): continue
     col = color_de(ob); simple = bool((lt <= 4).all())
@@ -156,9 +183,11 @@ for ob in objs:
             for nv_ in niveles:
                 if nv_ == "cerca" and not es_cerca(ix, iy): continue
                 Vr, Tr = recortar(ob, ix * LADO, iy * LADO, (ix + 1) * LADO, (iy + 1) * LADO)
-                if len(Tr): lote(ix, iy, nv_).agrega(Vr, Tr, np.repeat(col[None], len(Vr), 0))
+                if len(Tr): lote(ix, iy, nv_).agrega(Vr, Tr, np.repeat(col[None], len(Vr), 0), base=True)
+                if len(Tr) and nv_ == "cerca": POR_TIPO[tipo] = POR_TIPO.get(tipo, 0) + len(Tr)
         continue
     ve = ~no_se_ve(V, ls, lt, vi)
+    if tipo == "cultivo": ve &= solo_arriba(V, ls, vi)
     IX, IY = np.floor(cen[:, 0] / LADO).astype(int), np.floor(cen[:, 1] / LADO).astype(int)
     for (ix, iy) in set(zip(IX[ve].tolist(), IY[ve].tolist())):
         sel = ve & (IX == ix) & (IY == iy)
@@ -166,6 +195,8 @@ for ob in objs:
         for nv_ in niveles:
             if nv_ == "cerca" and not es_cerca(ix, iy): continue
             lote(ix, iy, nv_).agrega(V2, T2, C2)
+            if nv_ == "cerca": POR_TIPO[ob.name.split(".")[0].rstrip("0123456789_")[:34] + "|" + tipo] = POR_TIPO.get(ob.name.split(".")[0].rstrip("0123456789_")[:34] + "|" + tipo, 0) + len(T2)
+print("POR_TIPO", json.dumps(sorted(POR_TIPO.items(), key=lambda x: -x[1])[:30]))
 print("MOSAICOS mallas en %.1f s" % (time.time() - T0))
 
 # ---------------- medio y lejos: manzanas en caja, chinampas en placa, isla sin cortes ----------------
@@ -213,19 +244,45 @@ def parte_azotea(x, y):
     dc = min(math.hypot(x - c[0], y - c[1]) for c in AP["centros"])
     return AP["maximo"] - (AP["maximo"] - AP["minimo"]) * min(1, max(0, (dc - AP["toda_hasta"]) / (AP["ninguna_desde"] - AP["toda_hasta"])))
 mezcla = lambda a, b, t: tuple(int(round(a[i] * (1 - t) + b[i] * t)) for i in range(3))
-for e in D["elementos"]:
+TAPA_T = np.array([[0, 1, 2], [0, 2, 3]])
+def tapa(cx, cy, lx, ly, z, rot, col):
+    """Un techo plano (2 triángulos): en «medio» cada solar es una tapa sobre la caja de su manzana."""
+    r_ = math.radians(rot); c, s = math.cos(r_), math.sin(r_); du = np.array([-.5, .5, .5, -.5]) * lx; dv = np.array([-.5, -.5, .5, .5]) * ly
+    return np.stack([cx + du * c - dv * s, cy + du * s + dv * c, np.full(4, z)], 1), TAPA_T.copy(), np.array([[*col, 255]] * 4, dtype=np.uint8)
+def tono(col, f): return tuple(int(max(0, min(255, round(v * f)))) for v in col)
+MV = (DET or {}).get("medidas", {}).get("medio", {"alto": [0.15, 1.3], "frente": [0.55, 0.95], "fondo": [0.35, 0.75], "giro": 6, "tono": 0.07, "hueco": 0.07})
+for ie, e in enumerate(D["elementos"]):
     if e.get("forma") != "patrón urbano" or not e["id"].startswith("barrio_"): continue
     m = e["medidas"]; u, v, BU, BV, a_mundo, rot = lotes(m); lu, lv = m["lote"]
-    for (bu, bv) in set(zip(BU.tolist(), BV.tolist())):
+    for (bu, bv) in sorted(set(zip(BU.tolist(), BV.tolist()))):
         s_ = (BU == bu) & (BV == bv); u0, u1, v0, v1 = u[s_].min() - lu / 2, u[s_].max() + lu / 2, v[s_].min() - lv / 2, v[s_].max() + lv / 2
         cx, cy = a_mundo((u0 + u1) / 2, (v0 + v1) / 2); ix, iy = int(math.floor(cx / LADO)), int(math.floor(cy / LADO))
         if m["contenido"] == "chinampa":
-            Vb, Tb, Cb = caja(cx, cy, u1 - u0 - 1, v1 - v0 - 1, -0.5, m["chinampa"]["alto"], rot, PALETA["chinampa"], PALETA["cultivo"])
+            Vb, Tb, Cb = caja(cx, cy, u1 - u0 - 1, v1 - v0 - 1, -0.5, m["chinampa"]["alto"], rot, PALETA["chinampa"], PALETA["chinampa"])
             lote(ix, iy, "medio").agrega(Vb, Tb, Cb)
+            for k_, (uu, vv) in enumerate(zip(u[s_], v[s_])):   # cada tira con su cultivo: verde de distinto tono
+                rng = np.random.default_rng([1519, ie, bu + 100000, bv + 100000, k_])
+                x_, y_ = a_mundo(uu, vv); Vt, Tt, Ct = tapa(x_, y_, lu * rng.uniform(.7, .92), lv * .92, m["chinampa"]["alto"] + .05, rot, tono(PALETA["cultivo"], rng.uniform(.82, 1.1)))
+                lote(ix, iy, "medio").agrega(Vt, Tt, Ct)
         else:
-            z = m["z"]; techo = mezcla(PALETA["techo_paja"], PALETA["azotea"], parte_azotea(cx, cy)) if "nobles" not in e["id"] else PALETA["azotea"]
-            Vb, Tb, Cb = caja(cx, cy, u1 - u0 - 1.5, v1 - v0 - 1.5, z, z + (3.6 if "nobles" in e["id"] else 2.6), rot, PALETA["casa"], techo)
+            # la manzana es una caja con el piso de los patios arriba; cada solar, un techo de altura, tamaño, giro y
+            # color propios (paja o azotea según la parte de azoteas de su distancia), o nada si es hueco o huerta
+            z = m["z"]; nob = "nobles" in e["id"]; zt = z + (3.0 if nob else 2.0)
+            Vb, Tb, Cb = caja(cx, cy, u1 - u0 - 1.5, v1 - v0 - 1.5, z, zt, rot, PALETA["casa"], PALETA["patio"])
             lote(ix, iy, "medio").agrega(Vb, Tb, Cb)
+            for k_, (uu, vv) in enumerate(zip(u[s_], v[s_])):
+                rng = np.random.default_rng([1519, ie, bu + 100000, bv + 100000, k_]); x_, y_ = a_mundo(uu, vv)
+                if rng.random() < MV["hueco"]:
+                    if rng.random() < .6:
+                        Vt, Tt, Ct = tapa(x_, y_, lu * .7, lv * .7, zt + .05, rot, tono(PALETA["cultivo"], rng.uniform(.85, 1.05))); lote(ix, iy, "medio").agrega(Vt, Tt, Ct)
+                    continue
+                az = nob or rng.random() < parte_azotea(x_, y_)
+                fu, fv = lu * rng.uniform(*MV["frente"]), lv * rng.uniform(*MV["fondo"])
+                lado = 1 if rng.random() < .5 else -1; vv2 = vv + lado * (lv - fv) / 2 * rng.uniform(.6, 1); uu2 = uu + (lu - fu) / 2 * rng.uniform(-1, 1)
+                x2, y2 = a_mundo(uu2, vv2)
+                Vt, Tt, Ct = tapa(x2, y2, fu, fv, zt + rng.uniform(*MV["alto"]), rot + rng.uniform(-MV["giro"], MV["giro"]),
+                                  tono(PALETA["azotea" if az else "techo_paja"], 1 + rng.uniform(-MV["tono"], MV["tono"])))
+                lote(ix, iy, "medio").agrega(Vt, Tt, Ct)
 # la isla sin cortes de canal (de datos.json), recortada a cada cuadro. En «lejos» lleva el tono de los techos (paja y
 # azotea revueltos) y las chinampas son una placa por barrio: así cabe en unos pocos triángulos por cuadro.
 TECHOS = mezcla(PALETA["techo_paja"], PALETA["azotea"], 0.4); TONO_LEJOS = mezcla(PALETA["casa"], TECHOS, 0.6)
@@ -237,7 +294,7 @@ def plano(nombre, pol, z, col_medio, col_lejos, niveles):
     for (ix, iy) in cuadros_de(min(xs), min(ys), max(xs), max(ys)):
         Vr, Tr = recortar(ob, ix * LADO, iy * LADO, (ix + 1) * LADO, (iy + 1) * LADO)
         if not len(Tr): continue
-        for nv_ in niveles: lote(ix, iy, nv_).agrega(Vr, Tr, np.repeat(np.array([*(col_medio if nv_ == "medio" else col_lejos), 255], dtype=np.uint8)[None], len(Vr), 0))
+        for nv_ in niveles: lote(ix, iy, nv_).agrega(Vr, Tr, np.repeat(np.array([*(col_medio if nv_ == "medio" else col_lejos), 255], dtype=np.uint8)[None], len(Vr), 0), base=True)
 for e in D["elementos"]:
     if e.get("forma") == "patrón urbano" and e["medidas"].get("contenido") == "chinampa" and e["id"].startswith("barrio_"):
         plano("chin_" + e["id"], e["medidas"]["zona"], e["medidas"]["chinampa"]["alto"], PALETA["chinampa"], PALETA["chinampa"], ("lejos",))
@@ -260,17 +317,51 @@ for ob in objs:
         Vb, Tb, Cb = caja(cx, cy, x1 - x0, y1 - y0, z0, z1, 0.0, tuple(col[:3]), tuple(col[:3]))
         lote(int(math.floor(cx / LADO)), int(math.floor(cy / LADO)), "lejos").agrega(Vb, Tb, Cb)
 
+# ---------------- relieve: sierras y volcanes (relieve/relieve.png, INEGI y SRTM), rejilla de 1 km, en su propio archivo ----------------
+# ciudad.js lo dibuja en una pasada aparte (otro plano lejano: llega a 120 km) y sin la niebla de la ciudad; la bruma de
+# lejanía va en el color (de PALETA["relieve"] hacia el cielo, hasta 60 % a 90 km).
+def relieve_glb(ruta, cada=4):
+    RJ = json.load(open(os.path.join(TEN, "relieve", "relieve.json"), encoding="utf-8"))
+    img = bpy.data.images.load(os.path.join(TEN, "relieve", "relieve.png")); img.colorspace_settings.name = "Non-Color"
+    W, H = RJ["ancho"], RJ["alto"]
+    Zm = np.array(img.pixels[:], dtype=np.float64).reshape(H, W, -1)[::-1, :, 0] * 65535 - RJ["nivel_lago_msnm"]; bpy.data.images.remove(img)
+    Zm = Zm[::cada, ::cada]; h, w = Zm.shape; paso = RJ["paso_m"] * cada
+    I_, J_ = np.meshgrid(np.arange(w), np.arange(h)); X = RJ["x0"] + I_ * paso; Y = RJ["y1"] - J_ * paso
+    V = np.stack([X.ravel(), Y.ravel(), np.maximum(Zm, -5).ravel()], 1)
+    k = (J_[:-1, :-1] * w + I_[:-1, :-1]).ravel(); Q = np.stack([k, k + w, k + w + 1, k + 1], 1)
+    lag = np.array(next(e for e in D["elementos"] if e["tipo"] == "agua")["medidas"]["poligono"]); lx0, ly0 = lag.min(0); lx1, ly1 = lag.max(0)
+    cx_, cy_ = V[Q, 0].mean(1), V[Q, 1].mean(1); fuera = (cx_ < lx0) | (cx_ > lx1) | (cy_ < ly0) | (cy_ > ly1)
+    Q = Q[(Zm.ravel()[Q] >= 15).any(1) | fuera]
+    T = np.concatenate([Q[:, [0, 1, 2]], Q[:, [0, 2, 3]]])   # hacia arriba: sur → oriente → norte es antihorario visto desde arriba
+    V2, T2 = compactar(V, T)
+    cielo = np.array(_const("CIELO"), dtype=np.float64); base_ = np.array(PALETA["relieve"], dtype=np.float64)
+    f = np.clip(np.hypot(V2[:, 0], V2[:, 1]) / 90000, 0, 1)[:, None] * 0.6
+    C = np.concatenate([np.round(base_ * (1 - f) + cielo * f), np.full((len(V2), 1), 255)], 1).astype(np.uint8)
+    escribir_glb(ruta, [("relieve", V2, C, T2)])
+    return {"archivo": os.path.basename(ruta), "tris": int(len(T2)), "paso_m": paso, "fuente": RJ["fuente"], "licencia": RJ["datos_y_licencia"]}
+
 # ---------------- guardar ----------------
 indice = {"nota": "Generado por prueba-3d/fuentes/mosaicos.py. Cuadros de %d m; «cerca» solo a menos de %d m de una parada. Triángulos por archivo." % (LADO, R_CERCA),
-          "lado_m": LADO, "radio_cerca_m": R_CERCA, "medio_hasta_m": 1500, "fondo": {"archivo": "fondo.glb", "tris": fondo.guardar(os.path.join(SAL, "fondo.glb"))}, "mosaicos": []}
-por = {}
+          "lado_m": LADO, "sub_m": SUB, "radio_cerca_m": R_CERCA, "medio_hasta_m": 1500, "fondo": {"archivo": "fondo.glb", "tris": fondo.guardar(os.path.join(SAL, "fondo.glb"), False)[0]}, "relieve": relieve_glb(os.path.join(SAL, "relieve.glb")), "mosaicos": []}
+# Archivos compartidos: «lejos» de todos los mosaicos y «medio» de los que no tienen parada van en un solo archivo cada uno
+# (lejos.glb, medio.glb), con un nodo por mosaico: la página los carga al empezar y los dibuja en una llamada (BatchedMesh).
+# Los mosaicos con parada llevan su «cerca» y su «medio» en archivos propios, en nodos de 125 m.
+por, COMP = {}, {"medio": [], "lejos": []}
 for (ix, iy, nv_), L in sorted(LOTES.items()):
     if not L.I: continue
-    nombre = "m_%d_%d_%s.glb" % (ix, iy, nv_); t = L.guardar(os.path.join(SAL, nombre))
-    por.setdefault((ix, iy), {"ix": ix, "iy": iy, "niveles": {}})["niveles"][nv_] = {"archivo": nombre, "tris": t}
+    d_ = por.setdefault((ix, iy), {"ix": ix, "iy": iy, "niveles": {}})
+    if nv_ == "lejos" or (nv_ == "medio" and not es_cerca(ix, iy)):
+        P_, C_, I_ = np.concatenate(L.P), np.concatenate(L.C), np.concatenate(L.I); nodo = "m_%d_%d" % (ix, iy)
+        COMP[nv_].append((nodo, P_, C_, I_)); d_["niveles"][nv_] = {"archivo": nv_ + ".glb", "nodo": nodo, "tris": L.tris()}; continue
+    nombre = "m_%d_%d_%s.glb" % (ix, iy, nv_)
+    t, nodos = L.guardar(os.path.join(SAL, nombre), True)
+    d_["niveles"][nv_] = {"archivo": nombre, "tris": t, "nodos": nodos}
+    d_["paradas"] = [i for i in range(len(PARADAS)) if rect_dist(ix, iy, PARADAS[i:i + 1])[0] < R_CERCA]
+for nv_, grupos in COMP.items(): escribir_glb(os.path.join(SAL, nv_ + ".glb"), grupos)
+indice["compartidos"] = [nv_ + ".glb" for nv_ in COMP]
 indice["mosaicos"] = list(por.values())
 for nv_ in ("cerca", "medio", "lejos"):
     ts = [m["niveles"][nv_]["tris"] for m in indice["mosaicos"] if nv_ in m["niveles"]]
     indice["total_" + nv_] = {"mosaicos": len(ts), "tris": int(sum(ts)), "max_tris": int(max(ts)) if ts else 0}
 json.dump(indice, open(os.path.join(SAL, "mosaicos.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print("MOSAICOS", json.dumps({k: v for k, v in indice.items() if k.startswith("total") or k == "fondo"}), cuenta_obj, "en %.1f s" % (time.time() - T0))
+print("MOSAICOS", json.dumps({k: v for k, v in indice.items() if k.startswith("total") or k in ("fondo", "relieve")}), cuenta_obj, "en %.1f s" % (time.time() - T0))
