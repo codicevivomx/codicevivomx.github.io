@@ -280,6 +280,24 @@ console.log("Flama por zonas continuas");
   ok(lanza(() => M.flama("otra", {}), /no hay ninguna entidad|no es una flama/) && lanza(() => M.objeto("tarde", {}), /ya está armada/), "una flama o un objeto nuevos se declaran antes del primer paso");
 }
 
+console.log("Gas del mechero (18 dic): gasto según la llave y gas suelto");
+{
+  const M = mundo(), G = CAL.termico.flama.gasto_max_g_s, TAU = CAL.termico.flama.gas_ventila_s;
+  M.flama("mechero", { boca_m: [0, 0.14, 0] }); M.darPasos(1);
+  ok(M.ver("mechero").gas_g_s === 0 && M.ver("mechero").gas_sale === 0 && M.ver("mechero").gas_suelto_g === 0, "llave cerrada: no sale gas");
+  M.flama("mechero", { llave_grados: 45, collarin_grados: 45 }); M.darPasos(1);
+  ok(cerca(M.ver("mechero").gas_g_s, G / 2, 1e-12) && cerca(M.ver("mechero").gas_sale, 0.5, 1e-12), `media llave: la mitad del gasto (${f(M.ver("mechero").gas_g_s * 1e3, 1)} mg/s)`);
+  M.flama("mechero", { llave_grados: 90 }); M.darPasos(200);                                 // 10 s sin prender: se junta y se dispersa
+  const lleno = G * TAU;                                                                       // donde se equilibra: gasto × τ
+  ok(cerca(M.ver("mechero").gas_suelto_g, lleno, lleno * 0.1), `sin flama el gas se junta hasta gasto × τ (${f(M.ver("mechero").gas_suelto_g * 1e3, 1)} mg; ${f(lleno * 1e3, 1)} mg)`);
+  M.flama("mechero", { encendida: true }); M.darPasos(200);
+  ok(M.ver("mechero").tipo_de_flama === "azul" && M.ver("mechero").gas_suelto_g < lleno * 0.1 && M.ver("mechero").gas_sale === 1, "prendido: el gas arde, ya no se junta y lo suelto se dispersa (el siseo sigue: gas_sale 1)");
+  M.flama("mechero", { llave_grados: 0 }); M.darPasos(1);
+  ok(M.ver("mechero").gas_g_s === 0 && !M.ver("mechero").encendida, "al cerrar la llave deja de salir gas y la flama se apaga");
+  const sin = structuredClone(CAL); delete sin.termico.flama.gasto_max_g_s; const M2 = mundo(sin); M2.flama("q", {}); M2.darPasos(1);
+  ok(M2.ver("q").gas_g_s === null && M2.ver("q").gas_suelto_g === null, "una calibración sin gasto_max_g_s no inventa el gas: se lee null");
+}
+
 console.log("Peligro: la temperatura cerca de la mano (interfaz para Tlamatini)");
 {
   const hacer = () => {
@@ -408,7 +426,7 @@ console.log("Módulo de juguete (regla N5): entra sin tocar el núcleo");
 }
 
 console.log("Determinismo, guardar y cargar");
-let HUELLA = ""; const HUELLA_REF = "661b72ae147a3b37";
+let HUELLA = ""; const HUELLA_REF = "8d4d99ae92d2c877";
 {
   const guion = guionDePrueba;
   const TOTAL = PASOS_PRACTICA, op = { depurar: false };

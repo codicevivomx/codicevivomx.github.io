@@ -59,7 +59,18 @@ S.seguir("bureta.gotea", () => gotasPorSegundo, { curva: [0, 0, 5, 5] });       
 - Un solo `requestAnimationFrame` para todos; pestaña oculta o `callar(true)`: todo a 0. Ejemplo que corre: la página
   de Ollin (`interactivos/ollin/`, el hervor del vaso).
 - Ollin ya da `burbujeo` (18 dic): qué tan fuerte hierve, 0–1, del vapor que sale (1 = 0.2 g/s, `BURBUJEO_G_S` en
-  `kit/ollin/termico.js`; es una escala para el sonido, no física medida). Falta el gas suelto.
+  `kit/ollin/termico.js`; es una escala para el sonido, no física medida).
+- Ollin ya da el gas del mechero (18 dic, térmico 1.2.0), en la vista del quemador: `gas_sale` 0–1 (lo que sale por la
+  boca según la llave, prendido o no), `gas_g_s` y `gas_suelto_g` (lo que no ardió, junto a la boca). Recetas para C:
+
+  ```js
+  S.seguir("gas.sisea", deOllin(M, "mechero", "gas_sale"));                                  // siseo de la boquilla
+  S.seguir("flama.arde", deOllin(M, "mechero", "potencia_W"), { curva: [0, 0, 250, 1] });     // flama (potencia útil)
+  S.seguir("gas.suelto", deOllin(M, "mechero", "gas_suelto_g"), { curva: [0, 0, 0.09, 1] });  // olor/peligro: gas sin arder
+  ```
+
+  El rugido de la flama azul es la misma potencia con `tipo_de_flama === "azul"`. El gasto máximo es de calibración
+  («verificar», medición T8).
 
 **Sonido por paso de Guíame** (§3.5). `crearSonido({ pieza, paso: () => título del paso })`: cada renglón del registro
 lleva su paso. `kit/sonidos/guiones.js` dice qué debe oírse en cada paso (`espera`, `nunca`, `siempreNunca`) y
@@ -180,8 +191,8 @@ Un sonido continuo no se «prende»: **sigue a un número** del estado, cuadro a
 - Reloj acelerado (×4, ×16): los continuos **no** se aceleran; por arriba de ×4 bajan a la mitad y los efectos de un
   solo golpe se agrupan (uno por tipo cada 250 ms de reloj real). Si no, evaporar a ×16 es una ráfaga.
 - Pausa, pestaña oculta o pieza en «Conocer»: todos los continuos a 0 con rampa.
-- **Lo que Ollin tiene que dar y hoy no da** (pedido a Ollin, no se hace aquí): `gas_suelto` 0…1. (`burbujeo` ya
-  existe desde el 18 dic y `potencia_W` está en la vista del quemador.)
+- Lo que se pedía a Ollin ya está (18 dic): `burbujeo` del contenido, y `gas_sale`, `gas_g_s` y `gas_suelto_g` del
+  quemador; `potencia_W` ya estaba.
 - Los eventos de Ollin de una sola vez (`se_agrieta`, `proyecta`, `ebullicion_violenta`, `alambre_rojo`) pasan por el
   mismo camino que los de la pieza: Caquiztli se suscribe a `M.eventos()` y los busca como `ollin/<evento>`.
 

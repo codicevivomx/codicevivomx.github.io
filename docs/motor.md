@@ -638,7 +638,7 @@ M.cuadro(msReales);      M.factor = 8;      M.adelantar(300);      M.pausar();  
 
 // consultar (unidades de laboratorio, dichas en el nombre)
 M.ver("capsula") → { temperatura_C, liquido_g, liquido_mL, disuelto_g: { sal }, cristales_g, hierve, evapora_g_s, burbujeo, seco, hollin_mg, daño }
-M.ver("mechero") → { tipo_de_flama, color, potencia_W, gas_suelto_g, zona_caliente_C }
+M.ver("mechero") → { tipo_de_flama, color, potencia_W, gas_g_s, gas_sale, gas_suelto_g, zona_caliente_C }
 M.masa_g("capsula")      // cuerpo + contenido: lo que marca la balanza
 M.estado()               // vista plana para el Guíame: SIEMPRE el mismo objeto, actualizado; no se crea nada por cuadro
 M.guardar() → texto  ·  M.cargar(texto)
@@ -1971,7 +1971,9 @@ de C o esperan a que una pieza use el motor.
 2. **Recipiente y contenido son dos cuerpos**; el contenido se llama `<id>:contenido` por dentro. La pieza solo usa el
    id del recipiente. Todo recipiente necesita `area_mojada_cm2` (lo que el líquido toca de pared): sin él no se arma.
 3. **La flama entrega `potencia_util_W` × llave × cercanía**, no η × gasto × calor de combustión: el gasto del mechero
-   sigue «verificar». Por lo mismo no hay gas suelto ni llamarada (`gas_suelto_g` es `null`).
+   sigue «verificar». Desde el 18 dic (térmico 1.2.0) sí hay **gas**: `gas_g_s` = `gasto_max_g_s` × llave / 90 (de
+   calibración, 0.0216 g/s = 1 kW de propano, «verificar» T8), `gas_sale` 0–1 y `gas_suelto_g`: lo que sale sin arder
+   se junta junto a la boca y se dispersa con τ = `gas_ventila_s` (4 s, supuesto). Llamarada, todavía no.
 4. **Todavía no se simula** (declarado en `limites` del módulo): hervor violento (§2.7), hollín, daño por temperatura,
    capa del fondo, hielo, `suspendido`. `M.ver()` regresa `hollin_mg: null` y `daño: "ninguno"`.
 5. **Solubilidad de la sal: solo el punto con fuente** (36.0 g por 100 g a 25 °C), constante con la temperatura. El de
