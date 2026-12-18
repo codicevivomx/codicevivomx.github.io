@@ -27,4 +27,6 @@ export const EVENTOS = {
   "estereoscopio/interruptor.cambia": "hule · clic",
   "estereoscopio/placa.asienta": "plastico · golpe suave",
   "estereoscopio/pinzas.cierra": "metal · golpe",
+  // ollin (página de prueba de A): continuo que sigue al estado de Ollin
+  "ollin/vaso.hierve": "agua · burbujear",
 };

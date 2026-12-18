@@ -54,7 +54,11 @@ export const ACCIONES = {
   sisear: { clase: "continuo", prioridad: 2, cada: 0 },
   arder: { clase: "continuo", prioridad: 1, cada: 0 },
 };
-export const MAX_EFECTOS = 4, COLA_AVISOS = 2, ANILLO = 500;
+export const MAX_EFECTOS = 4, COLA_AVISOS = 2, ANILLO = 500, UMBRAL_NIVEL = 0.02;
+// gracia: un paso de Guíame se marca en cuanto el estado lo cumple y el sonido de ese hecho puede llegar un poco después
+// (el revólver: el paso se cumple al soltar y el clic suena cuando el objetivo llega, hasta 1.4 s). Un renglón guarda
+// también los pasos que estuvieron vigentes en los últimos GRACIA_S segundos (`recientes`).
+export const GRACIA_S = 1.5;
 
 const sinAcentos = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
 /** «vidrio · golpe suave» (o { material, accion }) → { material, accion }; truena si no es del vocabulario. */
@@ -133,11 +137,20 @@ export function cruces(eleccion) {
  * @param {{ reloj: () => number, encendido?: () => boolean }} o
  */
 export function crearMezcla({ reloj, encendido = () => true }) {
-  /** @type {Array<{t: number, evento: string, clase: string, sonido: string | null, sono: boolean, motivo: string | null, fin?: number}>} */
+  /** @type {Array<{t: number, evento: string, clase: string, sonido: string | null, sono: boolean, motivo: string | null, paso?: string | null, recientes?: string[], nivel?: number}>} */
   let registro = [];
-  const efectos = [], ultimo = {}, cola = [], continuos = {};
-  let aviso = null;
-  const anotar = (r) => { registro.push(r); if (registro.length > ANILLO) registro.splice(0, registro.length - ANILLO); return r; };
+  const efectos = [], ultimo = {}, cola = [], continuos = {}, siguiendo = {};
+  let aviso = null, pasoDe = () => null;
+  const vistos = new Map();                            // paso → último instante en que estuvo vigente
+  const pasoAhora = () => { let p = null; try { p = pasoDe() ?? null; } catch { /* Guíame todavía no existe */ } if (p !== null) vistos.set(p, reloj()); return p; };
+  // cada renglón lleva el paso de Guíame vigente (docs/sonido.md §3.5): así la suite revisa qué sonó en cada paso
+  const anotar = (r) => {
+    const p = pasoAhora();
+    r.paso = p;
+    const rec = [...vistos].filter(([q, t]) => q !== p && r.t - t <= GRACIA_S).map(([q]) => q);
+    if (rec.length) r.recientes = rec;
+    registro.push(r); if (registro.length > ANILLO) registro.splice(0, registro.length - ANILLO); return r;
+  };
   const limpiar = (t) => {
     for (let i = efectos.length - 1; i >= 0; i--) if (efectos[i].fin <= t) efectos.splice(i, 1);
     while (aviso && aviso.fin <= t) { aviso = null; const sig = cola.shift(); if (sig) { aviso = { ...sig, fin: Math.max(t, sig.desde) + sig.dura }; anotar({ t, evento: sig.evento, clase: "aviso", sonido: sig.sonido, sono: true, motivo: "en_cola" }); sig.alSonar?.(); } }
@@ -182,8 +195,72 @@ export function crearMezcla({ reloj, encendido = () => true }) {
       return anotar(r);
     },
     /** cuántos suenan ahora (para las pruebas) */
+    /**
+     * Un continuo que SIGUE a un número (docs/sonido.md §3.3: el hervor, la flama, el siseo salen del estado de Ollin):
+     * cada cuadro se le da su nivel 0…1. Se anota al entrar (con su nivel) y al salir (motivo «termina»); entre tanto,
+     * nada (no llena el registro). Devuelve el nivel con el que hay que tocarlo (0 = callado).
+     * @param {string} evento @param {{ sonido: string | null, accion: string, nivel: number }} o
+     */
+    nivel(evento, { sonido, accion, nivel }) {
+      const t = reloj(), n = Number.isFinite(nivel) ? Math.min(1, Math.max(0, nivel)) : 0, antes = siguiendo[evento] || 0;
+      const clase = ACCIONES[accion]?.clase || "continuo", suena = n > UMBRAL_NIVEL;
+      siguiendo[evento] = suena ? n : 0;
+      if (suena && !antes) {
+        const r = { t, evento, clase, sonido, sono: false, motivo: /** @type {string | null} */ (null), nivel: +n.toFixed(3) };
+        if (!sonido) r.motivo = "sin_sonido"; else if (!encendido()) r.motivo = "apagado"; else r.sono = true;
+        anotar(r);
+      } else if (!suena && antes) anotar({ t, evento, clase, sonido, sono: false, motivo: "termina", nivel: 0 });
+      return suena && sonido && encendido() ? n : 0;
+    },
+    /** el paso de Guíame vigente (una función: la pieza la da en crearSonido) */
+    ponerPaso(fn) { pasoDe = typeof fn === "function" ? fn : () => null; },
+    /** mira el paso vigente (la pieza lo llama seguido, p. ej. cada 100 ms, para saber cuándo cambió) */
+    marcarPaso() { pasoAhora(); },
     sonando() { limpiar(reloj()); return { efectos: efectos.length, aviso: aviso?.evento || null, cola: cola.length }; },
     registro: () => registro.slice(),
     vaciar() { registro = []; },
   };
+}
+
+/**
+ * Convierte el número que se sigue en lo que suena (docs/sonido.md §3.3). `curva`: [x0, y0, x1, y1] (lineal y con tope
+ * en las puntas). Para un continuo, y es el nivel 0…1; para un efecto (el goteo), y son golpes por segundo y el
+ * acumulado reparte los golpes cuadro a cuadro de forma fija (mismos números, mismos golpes).
+ * @param {{ acum: number }} estado @param {number} valor @param {number} dt segundos @param {number[]} curva @param {string} clase
+ * @returns {{ nivel: number, golpes: number }}
+ */
+export function seguirValor(estado, valor, dt, curva, clase) {
+  const [x0, y0, x1, y1] = curva, v = Number.isFinite(valor) ? valor : 0;
+  const k = x1 === x0 ? (v >= x1 ? 1 : 0) : Math.min(1, Math.max(0, (v - x0) / (x1 - x0)));
+  const y = y0 + (y1 - y0) * k;
+  if (clase === "continuo") return { nivel: Math.min(1, Math.max(0, y)), golpes: 0 };
+  if (!(y > 0) || !(dt > 0)) { estado.acum = 0; return { nivel: 0, golpes: 0 }; }
+  estado.acum += Math.min(y * dt, 4);                  // tope: una pausa larga no suelta una ráfaga
+  const g = Math.floor(estado.acum + 1e-9);           // 2 gotas/s × 60 cuadros de 1/60 s suman 1.999…: son 2
+  estado.acum = Math.max(0, estado.acum - g);
+  return { nivel: 0, golpes: g };
+}
+
+/**
+ * La revisión del sonido por paso de Guíame (docs/sonido.md §3.5). Cuenta como «sonó» lo que sonó o lo que habría
+ * sonado con el sonido apagado (las suites corren sin audio).
+ * @param {Array<{t: number, evento: string, paso?: string | null, recientes?: string[], sono: boolean, motivo: string | null}>} registro
+ * @param {Array<{paso: string, espera?: string[], nunca?: string[]}>} guion
+ * @param {{ pasos?: string[], siempreNunca?: string[] }} [op]  pasos: solo esos se revisan (los que la suite recorrió);
+ *   siempreNunca: eventos que no deben sonar en NINGÚN paso
+ * @returns {string[]} fallas, cada una dice el evento y el paso
+ */
+export function revisarSonido(registro, guion, op = {}) {
+  const fallas = [], sono = (r) => r.sono || r.motivo === "apagado";
+  for (const g of guion) {
+    if (op.pasos && !op.pasos.includes(g.paso)) continue;
+    const del = registro.filter((r) => r.paso === g.paso && sono(r)).map((r) => r.evento);
+    // lo esperado puede llegar hasta GRACIA_S después de que el paso se cumplió; lo prohibido cuenta solo dentro del paso
+    const conGracia = registro.filter((r) => (r.paso === g.paso || r.recientes?.includes(g.paso)) && sono(r)).map((r) => r.evento);
+    for (const e of g.espera || []) if (!conGracia.includes(e)) fallas.push(`paso «${g.paso}»: faltó «${e}» (sonó: ${[...new Set(del)].join(", ") || "nada"})`);
+    for (const e of g.nunca || []) if (del.includes(e)) fallas.push(`paso «${g.paso}»: sonó «${e}», que no debe sonar ahí`);
+  }
+  for (const e of op.siempreNunca || []) for (const r of registro) if (r.evento === e && sono(r)) fallas.push(`«${e}» sonó (paso «${r.paso ?? "fuera de Guíame"}», t = ${r.t.toFixed(2)} s) y no debe sonar nunca en este recorrido`);
+  for (const r of registro) if (r.motivo === "no_declarado") fallas.push(`«${r.evento}» no está declarado (paso «${r.paso ?? "fuera de Guíame"}»)`);
+  return fallas;
 }

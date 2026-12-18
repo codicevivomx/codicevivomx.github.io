@@ -3,6 +3,8 @@
 // en http://localhost:PUERTO (8001, carril A), toma capturas y prueba con toques reales cada control del 3D (arrastre o toque), revisando
 // que el estado cambie y que la cámara NO gire mientras el dedo está en un control.
 //     node plantilla/modelos/microscopio/fuentes/captura-demo.mjs <carpeta de salida>
+import { revisarSonido } from "../../../interactivos/kit/caquiztli-nucleo.js";
+import { GUIONES } from "../../../interactivos/kit/sonidos/guiones.js";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdirSync, mkdtempSync, readFile, writeFileSync } from "node:fs";
@@ -240,6 +242,13 @@ for (let k = 0; k < 8 && (await evalua("__demo.paso()")) === 6; k++) {
   await arrastrar(pm.x, pm.y, 0, dy, Math.max(4, Math.round(Math.abs(dy) / 12)), 400); await w(400);
 }
 res.push({ prueba: "guíame: «Enfoca a 10×» se cumple girando el tornillo chico con el dedo", paso: await evalua("__demo.paso()"), guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.paso()")) === 7 });
+// 18 dic · Caquiztli: lo que sonó (o habría sonado: la suite va sin audio) en cada paso recorrido con el dedo
+{
+  const reg = JSON.parse(await evalua("JSON.stringify(window.__caquiztli.registro())"));
+  const G = GUIONES.microscopio, pasos = ["Prende la luz", "Sube la platina", "Enfoca", "Diafragma", "Objetivo 10×", "Enfoca a 10×"];
+  const f = revisarSonido(reg, G.pasos, { pasos, siempreNunca: G.siempreNunca });
+  res.push({ prueba: "sonido por paso de Guíame: cada paso recorrido suena lo suyo y nada choca (kit/sonidos/guiones.js)", fallas: f, renglones: reg.filter((r) => r.paso).length, ok: f.length === 0 });
+}
 // B. cuidar al terminar: bajar platina, 4×, quitar laminilla, limpiar (el dedo deja mancha), bajar la luz y apagar
 await evalua("(() => { __demo.E.platina = __demo.E.macroCrudo = -0.01; __demo.E.micro = 0; __demo.cambio(); })()"); await w(400);
 await pasoGuia("platina abajo → regresa a 4×");

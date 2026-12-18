@@ -5,12 +5,16 @@ import { termico } from "../kit/ollin/termico.js";
 import { crearDonde } from "../kit/ollin/donde.js";
 import calibracion from "../kit/ollin/datos/calibracion.json" with { type: "json" };
 import { huellaDePractica } from "./practica.js";
+import { crearSonido, deOllin } from "../kit/caquiztli.js";
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const POTENCIA_W = 250;                                   // de prueba (calibración sin medir)
 /** @type {any} */ let M = null;
 let encendida = false, hirvio = false;
 /** @type {any} */ let lugar = null;
+// 18 dic · Caquiztli: el hervor sale del MISMO número que la página dice («hierve» de Ollin), cuadro a cuadro
+const S = crearSonido({ pieza: "ollin" });
+S.seguir("vaso.hierve", deOllin({ ver: (id) => M?.ver(id) }, "vaso", "hierve"));
 
 function mesa() {
   M = crearMundo({ modulos: [termico], calibracion, semilla: 1 });
