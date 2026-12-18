@@ -82,7 +82,7 @@ Es la regla de `maqueta.py` (forma «barrio con detalle», elemento `barrios_det
   - Se extendía hasta el edificio de la Suprema Corte (INAH_PN, página web sin paginar).
   - Patios y crujías: sin medida.
 - **Dónde:** al sur del recinto, bajo el Palacio Nacional.
-- **En la maqueta:** `palacio_moctezuma` (plataforma con límites con fuente) y `palacio_moctezuma_patios`, en gris. La zona de prueba no lo toca.
+- **En la maqueta:** `palacio_moctezuma` (plataforma con límites con fuente) y `palacio_moctezuma_patios`: la forma sin fuente (guía «sin_fuente»), el color supuesto (ver «Color supuesto»). La zona de prueba no lo toca.
 - **Sin verificar:** el plano del palacio en el Códice Mendoza (f. 69r). No se encontró una fuente académica abierta con página.
 
 ## 5 · Templo (Templo Mayor)
@@ -138,7 +138,7 @@ Es la regla de `maqueta.py` (forma «barrio con detalle», elemento `barrios_det
     - giran hasta 15°;
     - en 25 % de los solares son dos jacales y en 10 % ninguno.
   - Hay un temazcal en 20 % de los solares y un árbol en la mitad.
-  - **Ahuejotes** en la orilla de las tiras (la fuente: estacas de ahuejote en la orilla, INAH_CHIN). Supuesto: en 18 % de las orillas, separados de 4 a 11 m, de 5.5 a 11 m de alto. Van en gris.
+  - **Ahuejotes** en la orilla de las tiras (la fuente: estacas de ahuejote en la orilla, INAH_CHIN). Supuesto: en 18 % de las orillas, separados de 4 a 11 m, de 5.5 a 11 m de alto. Forma supuesta; el color es supuesto (ver «Color supuesto»).
   - Hay canoas o remeros en el canal de 4 m.
 
 ## 10 · Calzada con cortes y puentes
@@ -165,6 +165,18 @@ Es la regla de `maqueta.py` (forma «barrio con detalle», elemento `barrios_det
   - Supuesto, en gris: los caños en metros («dos pasos» ≈ 1.4 m, «casi un estado» ≈ 1.6 m).
 - **Dónde:** de Chapultepec a la ciudad, sobre el terraplén que se une a la calzada de Tlacopan (GL1978, p. 21).
 - **En la maqueta:** `acueducto_chapultepec` y `acueducto_chapultepec_canos`, sin cambios.
+
+## Color supuesto (palacios, casas de nobles y árboles)
+
+Antes salían en gris (gris = forma sin fuente), y en el recorrido 3D se veían como bloques sin color. La forma sigue
+sin fuente y la guía (`guia.png`) la sigue marcando «sin_fuente» para que la IA no invente relieves. Pero en
+`color.png` y en el 3D llevan este color (`maqueta.py → COLOR_SUPUESTO`):
+
+| Qué | Color | De dónde |
+|---|---|---|
+| Muros de palacios (`palacio_*`) y casas de nobles (`barrio_nobles`, `barrios_detalle_nobles`) | el de la azotea encalada (232, 224, 204) | Hacia el centro las casas eran de «cal y canto» (SL1992, p. 27). **Supuesto:** que los palacios y las casas de nobles llevaran el mismo aplanado de cal; ninguna fuente de la lista lo dice del palacio (Cortés no describe sus materiales, HC1520, p. 155). |
+| Plataformas, cimientos, patios, azoteas y altares de esos mismos conjuntos | el de su tipo | Supuesto: el mismo color que esas partes tienen en las casas con fuente. |
+| Árboles de patio y de huerta, ahuejotes | verde de copa (70, 110, 60) | El ahuejote está en INAH_CHIN (estacas en la orilla de las chinampas, página web sin paginar), sin color. **Supuesto:** el verde de su follaje. |
 
 ## Vida en los patios (para la guía)
 

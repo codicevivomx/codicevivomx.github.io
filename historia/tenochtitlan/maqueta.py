@@ -56,6 +56,20 @@ PALETA = {
     "embarcadero": (156, 146, 128),
 }
 GRIS = (150, 150, 150)
+# Color supuesto (arquitectura.md, «Color supuesto»): la forma sigue sin fuente (guía «sin_fuente»), pero el color.png y el
+# 3D usan este color en vez del gris. (prefijo del nombre, tipos, tipo de PALETA o None = el de su propio tipo)
+COLOR_SUPUESTO = [
+    ("", ["arbol"], None),                                                     # árboles y ahuejotes: copa verde
+    ("palacio_", ["casa"], "azotea"),                                          # palacios: muros encalados
+    ("palacio_", ["plataforma", "cimiento", "patio"], None),
+    ("barrio_nobles", ["casa"], "azotea"),                                     # casas de nobles: cal y canto
+    ("barrios_detalle_nobles", ["casa"], "azotea"),
+    ("barrios_detalle_nobles", ["azotea", "cimiento", "patio", "altar", "temazcal", "techo_paja"], None),
+]
+def color_supuesto(nombre, tipo):
+    for pre, tipos, c in COLOR_SUPUESTO:
+        if nombre.startswith(pre) and tipo in tipos: return PALETA[c or tipo]
+    return None
 CIELO = (222, 228, 232)
 # mascara.png: un color por tipo, muy distintos entre sí (para pintar por zonas); cielo negro.
 MASCARA = {
@@ -1428,13 +1442,16 @@ def por_peldano(nt, ob):
 
 def mat_color(ob):
     if ob.get("tipo") == "guia": return emision("guia", lin((20, 20, 20)))
-    if ob.get("gris"):
+    cs = color_supuesto(ob.name, ob.get("tipo")) if ob.get("gris") else None
+    if cs:
+        c = cs
+    elif ob.get("gris"):
         et = ob.get("etapa", "")
         orden = ["I", "II", "III", "IVa", "IVb", "V", "VI"]
         c = GRIS_ETAPAS[orden.index(et)] if et in orden else GRIS
     else:
         c = PALETA[ob["tipo"]]
-    m = emision_sombreada("c_" + ob["tipo"] + ("_gris" if ob.get("gris") else ""), lin(c))
+    m = emision_sombreada("c_" + ob["tipo"] + ("_gris" if ob.get("gris") and not cs else ""), lin(c))
     if ob.get("peldanos"):   # peldaños: uno sí y uno no, 12 % más oscuro (desde abajo solo se ven los peraltes)
         nt = m.node_tree; gt = por_peldano(nt, ob)
         f = next(n for n in nt.nodes if n.type == "MATH" and n.operation == "MULTIPLY_ADD" and n.use_clamp)
@@ -1455,7 +1472,7 @@ def pintar(modo):
         if ob.type != "MESH": continue
         if modo == "color":
             et = ob.get("etapa", "")
-            clave = ("color", ob.get("tipo"), bool(ob.get("gris")), et if ob.get("gris") else "", ob.name if ob.get("peldanos") else "")
+            clave = ("color", ob.get("tipo"), bool(ob.get("gris")), et if ob.get("gris") else "", ob.name if ob.get("peldanos") else "", color_supuesto(ob.name, ob.get("tipo")) if ob.get("gris") else None)
             m = material(clave, lambda ob=ob: mat_color(ob))
         elif modo == "mascara":
             m = material(("mascara", ob.get("tipo")), lambda ob=ob: emision("m_" + ob["tipo"], lin(MASCARA.get(ob["tipo"], (255, 255, 255)))))
