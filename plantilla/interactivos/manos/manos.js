@@ -29,7 +29,7 @@
 //   MANO.demo({ pose, ms, cuadro(k) })     // la mano hace sola la acción una vez (Guíame); cuadro(k) la coloca, k 0…1
 //   MANO.paso(dt) en el ciclo → true si hay que dibujar · MANO.encendida / MANO.encender(v) (interruptor de «Calidad»)
 //   crearManos({ …, lado: "izq" })        // la mano izquierda: la misma malla en espejo
-//   MANO.ponerEstilo("suave" | "cristal" | "holograma") (se guarda en el teléfono: localStorage cv-manos-estilo)
+//   MANO.ponerEstilo("suave" | "cristal" | "holograma") (se guarda con kit/ajustes.js, estiloMano; con «Preparar para proyector» la mano no sale)
 //
 // Ronda 2 (Gato, en su cel): la mano sigue al dedo con posición y giro suavizados (≈ 40 ms, colocar() da la meta);
 // mide 19 cm como una mano adulta (el modelo ya está en metros: escala 1); el destello es un pulso lento, no un flash.
@@ -37,10 +37,10 @@
 // Lo que nunca hace: tapar el dedo, cambiar el estado de la pieza, usar la fuerza del toque.
 // shortcut: vive en interactivos/manos/ porque kit/ es del carril A; pedido a A en docs/carriles/C.md para moverla al kit.
 import * as THREE from "three";
+import { leer, poner, alCambiar, manoVisible } from "../kit/ajustes.js";   // estilo y «Preparar para proyector» del aparato (17 dic)
 
 const CLAVE = "cv-manos";            // localStorage: "0" apagada
-const CLAVE_ESTILO = "cv-manos-estilo";
-const leerEstilo = () => { try { const e = localStorage.getItem(CLAVE_ESTILO); return ESTILOS[e] ? e : "holograma"; } catch { return "holograma"; } };
+const leerEstilo = () => { const e = leer("estiloMano"); return ESTILOS[e] ? e : "holograma"; };   // ajustes.js sigue escribiendo cv-manos-estilo
 // los tres estilos que Gato elige en «Controles alternativos → Calidad → Estilo de manos»
 //   suave: blanco azulado muy claro, casi sin borde, brillo difuso, respira (opacidad sube y baja cada 3 s), sin escáner;
 //          aparece y se va desvaneciéndose en 0.6 s (sin chispas)
@@ -158,7 +158,7 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
   };
   function ponerEstilo(nombre) {
     const e = ESTILOS[nombre] || ESTILOS.holograma; M.estilo = ESTILOS[nombre] ? nombre : "holograma";
-    try { localStorage.setItem(CLAVE_ESTILO, M.estilo); } catch { /* sin almacenamiento */ }
+    poner("estiloMano", M.estilo);
     U.uAzul.value.set(e.azul); U.uClaro.value.set(e.claro);
     U.uKmin.value = e.kmin ?? 0.45; U.uLiso.value = e.liso || 0; U.uMun.value.set(...(e.muneca || [0, 0]));
     if (fondo) fondo.visible = !!e.solido;
@@ -233,7 +233,7 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
     for (const n of Object.keys(metas)) metas[n] = n === nombre ? peso : 0;
   }
   function mostrar(nombre, peso = 1) {
-    if (!M.encendida) return;
+    if (!M.encendida || !manoVisible()) return;
     if (!M.lista) { quiere = { pose: nombre, peso }; cargar(); return; }
     pose(nombre, peso);
     if (fase === "oculta" || fase === "deshace") {
@@ -327,14 +327,15 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
   }
   // ---- la mano hace sola la acción una vez (Guíame)
   function demo({ pose: p, ms = 1800, cuadro }) {
-    if (!M.encendida) return;
+    if (!M.encendida || !manoVisible()) return;
     dem = { t: 0, ms, cuadro }; mostrar(p);
   }
   function cortarDemo() { if (dem) { dem = null; soltar(); } }
   function encender(v) {
     M.encendida = !!v; try { localStorage.setItem(CLAVE, v ? "1" : "0"); } catch { /* sin almacenamiento */ }
-    if (!v) { dem = null; fase = "oculta"; raiz.visible = false; M.visible = false; chispas.visible = false; vidaP = 0; }
+    if (!v) esconder();
   }
+  function esconder() { dem = null; fase = "oculta"; raiz.visible = false; M.visible = false; chispas.visible = false; vidaP = 0; }
   function paso(dt) {
     let sucio = false;
     if (tPeligro > 0 && (tPeligro -= dt) <= 0) { sucio = true; const e = ESTILOS[M.estilo]; U.uAzul.value.set(e.azul); U.uClaro.value.set(e.claro); }
@@ -376,5 +377,7 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
     return true;
   }
   ponerEstilo(M.estilo);
+  alCambiar(({ valor }) => { if (valor !== M.estilo) ponerEstilo(valor); }, "estiloMano");   // cambiado en otra pestaña o en los ajustes
+  alCambiar(() => { if (!manoVisible()) esconder(); }, "proyector");               // «Preparar para proyector»: la mano se va
   return M;
 }

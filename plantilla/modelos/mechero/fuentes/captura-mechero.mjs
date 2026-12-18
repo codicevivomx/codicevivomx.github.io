@@ -664,6 +664,13 @@ if (va("ronda2")) {
     const h = await H();
     anota(`estilo «${e}»: se guarda y al irse deja ${chispas ? chispas + "+ chispas" : "solo un desvanecido"}`, h.estilo === e && (await evalua("localStorage.getItem('cv-manos-estilo')")) === e && (chispas ? h.chispasN >= chispas : h.chispasN === 0), { estilo: h.estilo, fase: h.fase, chispasN: h.chispasN, uVida: h.uVida });
   }
+  // 17 dic (ajustes.js): con «Preparar para proyector» la mano no sale; al quitarlo vuelve (el cambio llega como de otra pestaña)
+  const proy = (v) => evalua(`(() => { const k = 'codice-ajustes', o = JSON.parse(localStorage.getItem(k) || '{}'); o.proyector = ${v}; localStorage.setItem(k, JSON.stringify(o)); window.dispatchEvent(new StorageEvent('storage', { key: k })); return true; })()`);
+  await reinicia(LISTO); await vista("raspar"); await proy(true); await w(200); await sacar();
+  { const l = await P("lija"); await puntero("abajo", l.de.x, l.de.y); await w(50); await puntero("mover", (l.de.x + l.a.x) / 2, (l.de.y + l.a.y) / 2); await w(700);
+    const h = await H(); await puntero("arriba", (l.de.x + l.a.x) / 2, (l.de.y + l.a.y) / 2);
+    await proy(false); await w(200);
+    anota("«Preparar para proyector»: la mano no sale mientras está puesto", !h.visible && (await H()).encendida, { visible: h.visible, fase: h.fase }); }
 }
 
 // ---------------------------------------------------------------- bugs de Gato en su cel (12:40)
