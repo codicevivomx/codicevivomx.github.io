@@ -11,7 +11,7 @@ sonido del banco lleva las mismas dos etiquetas; el motor elige el mejor de form
 
 | Archivo | Qué es |
 |---|---|
-| `kit/caquiztli-nucleo.js` | vocabulario (14 materiales en 5 familias, 24 acciones con clase y prioridad), la elección y la mezcla. Sin DOM: lo usan el navegador y la CI |
+| `kit/caquiztli-nucleo.js` | vocabulario (14 materiales en 5 familias, 25 acciones con clase y prioridad; «apagar» desde el 18 dic, para `cerillo.apaga` y `flama.apaga` de C: la sala aún no tiene sonido para ella y `revisar:sonido` lo avisa), la elección y la mezcla. Sin DOM: lo usan el navegador y la CI |
 | `kit/caquiztli.js` | `crearSonido({ pieza })` → `S.suena(hecho, { fuerza })`, `S.mueve(hecho, delta, rapido)`, `S.registro()`; `vetarEnAparato(lista)`. Debajo sigue `kit/sonido.js` |
 | `kit/sonidos/eventos.js` | **la única declaración**: `"microscopio/pinza.cierra": "metal · golpe"` |
 | `kit/sonidos/banco.js` | GENERADO por `hacer-banco-sonidos.mjs` desde la sala (`candidatos.json`) y el catálogo viejo; las etiquetas de cada objeto de la sala están en ese script (`ETIQUETAS`) |
