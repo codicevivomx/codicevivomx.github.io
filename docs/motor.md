@@ -637,7 +637,7 @@ M.verter("vaso", "capsula", { masa_g: 20 });                       // conserva m
 M.cuadro(msReales);      M.factor = 8;      M.adelantar(300);      M.pausar();      M.paso  // entero;  M.t_s = paso × 0.05
 
 // consultar (unidades de laboratorio, dichas en el nombre)
-M.ver("capsula") → { temperatura_C, liquido_g, liquido_mL, disuelto_g: { sal }, cristales_g, hierve, evapora_g_s, seco, hollin_mg, daño }
+M.ver("capsula") → { temperatura_C, liquido_g, liquido_mL, disuelto_g: { sal }, cristales_g, hierve, evapora_g_s, burbujeo, seco, hollin_mg, daño }
 M.ver("mechero") → { tipo_de_flama, color, potencia_W, gas_suelto_g, zona_caliente_C }
 M.masa_g("capsula")      // cuerpo + contenido: lo que marca la balanza
 M.estado()               // vista plana para el Guíame: SIEMPRE el mismo objeto, actualizado; no se crea nada por cuadro
@@ -675,7 +675,7 @@ automática le baja partículas y resolución, nunca el fenómeno (lección 4).
 | Brillo del metal (rojo → naranja → amarillo) | `temperatura` del cuerpo | de 0 en T_rojo (**verificar**) a 1 en la zona caliente; color por temperatura |
 | Aire que tiembla | watts que el cuerpo cede al aire | sobre todo cuerpo caliente, haya flama o no: el tubo recién apagado también |
 | Vapor | `evapora_g_s` | cantidad ∝ gasto de vapor; nace en la superficie del líquido |
-| Burbujas | fracción del calor que se va en hervir; `capa_fondo` | pocas y chicas antes de hervir, del fondo; a borbotones al hervir |
+| Burbujas (y el sonido del hervor) | `burbujeo` 0–1 (18 dic: vapor que sale ÷ `BURBUJEO_G_S` = 0.2 g/s; 0 sin hervir); `capa_fondo` | pocas y chicas antes de hervir, del fondo; a borbotones al hervir. La escala no es física medida |
 | Empañado | hay vapor y un vidrio cercano más frío que el punto de rocío | se quita al calentarse el vidrio |
 | Humo | `se_quema` (papel, azúcar, madera), flama amarilla | — |
 | Hollín | `hollin_mg` del cuerpo | mancha negra que crece; se borra si el motor lo quema |

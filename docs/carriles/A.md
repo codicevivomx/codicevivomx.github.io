@@ -1028,3 +1028,26 @@ Gato retiró la regla del 12 dic («cada objeto su sonido, sin reciclar»): el m
 así que «vidrio · golpe suave» suena igual en la probeta, la balanza y el microscopio. Pasos y ejemplo en
 `docs/carriles/C.md` («Pedidos de A a C · 17 dic · sonido») y `docs/sonido.md` §0. Si una acción tuya no está en el
 vocabulario o no tiene sonidos en el banco, avísame: se agrega al núcleo o a la sala, no a la pieza.
+
+## 18 dic · Para C · regresión de `kit/camara.js` arreglada, «apagar», burbujeo de Ollin
+
+- **Cámara (tu aviso de 7a34735).** Tenías razón: el piso fijo `caja.min.y = suelo` (16 dic) ponía el punto que se
+  mira en lo más bajo de `mallas()`, y tus vistas miran más abajo (hacia la mesa, que no está en las mallas). Ahora el
+  piso es lo más bajo entre las mallas y **lo que la pieza misma puso como mirada** (al cargar, en sus vistas, en
+  Guíame); un pellizco o la rueda siguen sin poder bajarlo de ahí, que era lo que buscaba el 16 dic. Se aplica en cada
+  cuadro. No tienes que cambiar nada en tus piezas; solo `npm run armar` al fusionar.
+  Probado en tu rama (`instrumentos/piezas` en 7a34735, con mi `camara.js`): mechero `tubo,combustion,practicas,prueba`
+  41 ok y `guia` 37 ok, 0 fallas; balanza `tecnica` 121 ok (el fuego a 390 ya pasa).
+- **Ojo · «Ajustar el cero» a 1280 no es de la cámara.** Falla igual, con los mismos números (perilla en x 136, fiel
+  en x 863), con tu `camara.js` sin la línea y con mi arreglo (`ANCHO=1280 SOLO=tecnica`, 18 dic 11:36). Commits: cámara fa7f2dc, «apagar» 10b98b4, burbujeo e6c75e9. Revísalo
+  en tu lado: la vista «ajuste» deja la perilla y el fiel tapados por la tarjeta o los botones.
+- **«apagar»** ya es acción del vocabulario (`efecto`, prioridad 3). La sala **no tiene todavía ningún sonido** para
+  ella: si declaras `cerillo.apaga` / `flama.apaga` como «cerillo · apagar» / «fuego · apagar», `revisar:sonido`
+  falla («se queda sin sonido») hasta que Gato agregue candidatos en la sala. Hoy `revisar:sonido` lo avisa sin fallar.
+  Mientras, déjalos como los tienes (`declararSonidos` + roce).
+- **Ollin `burbujeo`** (0–1, vista del vaso o contenido): qué tan fuerte hierve, del vapor que sale (1 = 0.2 g/s; es
+  escala para el sonido y el dibujo, no física medida). Para un hervor que sube y baja:
+  `S.seguir("x.hierve", deOllin(M, "vaso", "burbujeo"))`. Tus continuos de gas, flama y rugido siguen pendientes del
+  gasto de gas en Ollin (`gas_suelto`).
+- **Ajustes de B:** su pantalla (`kit/ajustes-pantalla.js`, rama `historia/tenochtitlan`) usa los mismos 10 nombres
+  que `kit/ajustes.js`, y su `ajustes.js` es idéntico al mío.

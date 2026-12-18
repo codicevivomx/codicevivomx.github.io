@@ -9,12 +9,12 @@
 //   · un archivo del banco no existe;
 //   · una pieza toca (S.suena / S.mueve) un evento que no declaró;
 //   · las reglas de la mezcla no se cumplen (4 efectos a la vez, repeticiones, cola de avisos, apagado).
-// AVISA de eventos declarados que ninguna pieza toca y de eventos que se quedarían sin sonido si se vetara el suyo.
+// AVISA de acciones del vocabulario sin ningún sonido en el banco (un evento con ellas fallaría), de eventos declarados que ninguna pieza toca y de eventos que se quedarían sin sonido si se vetara el suyo.
 // Informa (sin fallar) qué eventos suenan igual: mismas etiquetas → mismo sonido, en todas las piezas (Gato, 17 dic).
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { elegir, cruces, etiqueta, crearMezcla, hash, seguirValor, revisarSonido, MAX_EFECTOS } from "../../../interactivos/kit/caquiztli-nucleo.js";
+import { elegir, cruces, etiqueta, crearMezcla, hash, seguirValor, revisarSonido, MAX_EFECTOS, ACCIONES } from "../../../interactivos/kit/caquiztli-nucleo.js";
 import { GUIONES } from "../../../interactivos/kit/sonidos/guiones.js";
 import { EVENTOS } from "../../../interactivos/kit/sonidos/eventos.js";
 import { BANCO } from "../../../interactivos/kit/sonidos/banco.js";
@@ -41,6 +41,7 @@ for (const v of VETOS) revisa(BANCO.some((s) => s.archivo === v), `vetos.js nomb
 const E = elegir(EVENTOS, BANCO, VETOS);
 for (const ev of Object.keys(EVENTOS)) revisa(!!E[ev], `«${ev}» (${JSON.stringify(EVENTOS[ev])}) se queda sin sonido: no hay en el banco ninguno con esa acción`);
 for (const c of cruces(E)) fallas.push("cruce: " + c);
+for (const a of Object.keys(ACCIONES)) if (!BANCO.some((s) => s.accion === a)) avisos.push(`la acción «${a}» no tiene sonido en el banco: falta en la sala (un evento con ella fallaría aquí)`);
 ok++;
 // el detector sí detecta: un archivo para un golpe y un giro
 revisa(cruces({ "p/a.x": { archivo: "f", accion: "golpe" }, "p/b.y": { archivo: "f", accion: "girar" } }).length === 1, "cruces() no detecta un archivo con dos acciones");

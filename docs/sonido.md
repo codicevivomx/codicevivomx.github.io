@@ -11,7 +11,7 @@ sonido del banco lleva las mismas dos etiquetas; el motor elige el mejor de form
 
 | Archivo | Qué es |
 |---|---|
-| `kit/caquiztli-nucleo.js` | vocabulario (14 materiales en 5 familias, 24 acciones con clase y prioridad), la elección y la mezcla. Sin DOM: lo usan el navegador y la CI |
+| `kit/caquiztli-nucleo.js` | vocabulario (14 materiales en 5 familias, 25 acciones con clase y prioridad; «apagar» desde el 18 dic, para `cerillo.apaga` y `flama.apaga` de C: la sala aún no tiene sonido para ella y `revisar:sonido` lo avisa), la elección y la mezcla. Sin DOM: lo usan el navegador y la CI |
 | `kit/caquiztli.js` | `crearSonido({ pieza })` → `S.suena(hecho, { fuerza })`, `S.mueve(hecho, delta, rapido)`, `S.registro()`; `vetarEnAparato(lista)`. Debajo sigue `kit/sonido.js` |
 | `kit/sonidos/eventos.js` | **la única declaración**: `"microscopio/pinza.cierra": "metal · golpe"` |
 | `kit/sonidos/banco.js` | GENERADO por `hacer-banco-sonidos.mjs` desde la sala (`candidatos.json`) y el catálogo viejo; las etiquetas de cada objeto de la sala están en ese script (`ETIQUETAS`) |
@@ -47,7 +47,7 @@ nadie toca; informa cuáles suenan igual.
 **Continuos que siguen a Ollin** (18 dic, §3.3). El sonido sale del mismo número que el dibujo:
 
 ```js
-S.seguir("vaso.hierve", deOllin(M, "vaso", "hierve"));                                   // hervor: 0/1 de Ollin
+S.seguir("vaso.hierve", deOllin(M, "vaso", "burbujeo"));                                // hervor: qué tan fuerte hierve (0–1)
 S.seguir("quemador.arde", deOllin(M, "quemador", "util_W"), { curva: [0, 0, 1200, 1] });   // flama: watts → nivel
 S.seguir("bureta.gotea", () => gotasPorSegundo, { curva: [0, 0, 5, 5] });                  // goteo: golpes por segundo
 ```
@@ -58,7 +58,8 @@ S.seguir("bureta.gotea", () => gotasPorSegundo, { curva: [0, 0, 5, 5] });       
   número, mismos golpes) y una pausa larga no suelta ráfaga (tope de 4 por cuadro).
 - Un solo `requestAnimationFrame` para todos; pestaña oculta o `callar(true)`: todo a 0. Ejemplo que corre: la página
   de Ollin (`interactivos/ollin/`, el hervor del vaso).
-- Falta de Ollin (no es de Caquiztli): la intensidad del burbujeo y el gas suelto; mientras, se sigue a `hierve` (0/1).
+- Ollin ya da `burbujeo` (18 dic): qué tan fuerte hierve, 0–1, del vapor que sale (1 = 0.2 g/s, `BURBUJEO_G_S` en
+  `kit/ollin/termico.js`; es una escala para el sonido, no física medida). Falta el gas suelto.
 
 **Sonido por paso de Guíame** (§3.5). `crearSonido({ pieza, paso: () => título del paso })`: cada renglón del registro
 lleva su paso. `kit/sonidos/guiones.js` dice qué debe oírse en cada paso (`espera`, `nunca`, `siempreNunca`) y
@@ -179,9 +180,8 @@ Un sonido continuo no se «prende»: **sigue a un número** del estado, cuadro a
 - Reloj acelerado (×4, ×16): los continuos **no** se aceleran; por arriba de ×4 bajan a la mitad y los efectos de un
   solo golpe se agrupan (uno por tipo cada 250 ms de reloj real). Si no, evaporar a ×16 es una ráfaga.
 - Pausa, pestaña oculta o pieza en «Conocer»: todos los continuos a 0 con rampa.
-- **Lo que Ollin tiene que dar y hoy no da** (pedido a Ollin, no se hace aquí): `burbujeo` 0…1 (hoy hay la bandera
-  `hierve`; falta la intensidad, que sale de los watts que se van a vapor), `gas_suelto` 0…1 y `potencia_W` en la
-  vista del quemador. Mientras no existan, la curva se alimenta de lo que haya (`hierve` → 0 o 1).
+- **Lo que Ollin tiene que dar y hoy no da** (pedido a Ollin, no se hace aquí): `gas_suelto` 0…1. (`burbujeo` ya
+  existe desde el 18 dic y `potencia_W` está en la vista del quemador.)
 - Los eventos de Ollin de una sola vez (`se_agrieta`, `proyecta`, `ebullicion_violenta`, `alambre_rojo`) pasan por el
   mismo camino que los de la pieza: Caquiztli se suscribe a `M.eventos()` y los busca como `ollin/<evento>`.
 

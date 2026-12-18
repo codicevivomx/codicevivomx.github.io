@@ -35,6 +35,7 @@ export const ACCIONES = {
   tocar: { clase: "efecto", prioridad: 1, cada: 90 },
   raspar: { clase: "efecto", prioridad: 3, cada: 200 },
   encender: { clase: "efecto", prioridad: 4, cada: 300 },
+  apagar: { clase: "efecto", prioridad: 3, cada: 300 },          // 18 dic (C): cerillo.apaga, flama.apaga. La sala aún no tiene sonido
   gotear: { clase: "efecto", prioridad: 2, cada: 150 },
   burbuja: { clase: "efecto", prioridad: 1, cada: 120 },
   chapotear: { clase: "efecto", prioridad: 2, cada: 200 },

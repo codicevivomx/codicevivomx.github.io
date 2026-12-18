@@ -12,9 +12,9 @@ const POTENCIA_W = 250;                                   // de prueba (calibrac
 /** @type {any} */ let M = null;
 let encendida = false, hirvio = false;
 /** @type {any} */ let lugar = null;
-// 18 dic · Caquiztli: el hervor sale del MISMO número que la página dice («hierve» de Ollin), cuadro a cuadro
+// 18 dic · Caquiztli: el hervor sale de Ollin cuadro a cuadro: su volumen es el «burbujeo» del vaso (0–1, del vapor que sale)
 const S = crearSonido({ pieza: "ollin" });
-S.seguir("vaso.hierve", deOllin({ ver: (id) => M?.ver(id) }, "vaso", "hierve"));
+S.seguir("vaso.hierve", deOllin({ ver: (id) => M?.ver(id) }, "vaso", "burbujeo"));
 
 function mesa() {
   M = crearMundo({ modulos: [termico], calibracion, semilla: 1 });

@@ -20,6 +20,10 @@ import datos from "./datos/termico.json" with { type: "json" };
 import { presionDeAltitud_Pa } from "./ambiente.js";
 
 export const T_REF = 273.15, SIGMA = 5.67e-8, LN10 = 2.302585092994046;
+// burbujeo (18 dic, para el sonido y el dibujo): qué tan fuerte hierve, 0–1, del vapor que sale. No es física medida, es
+// una escala: 1 = BURBUJEO_G_S gramos de vapor por segundo (≈ 450 W que se van en hervir agua; hervor fuerte de un vaso
+// de laboratorio). Sin hervir es 0 aunque haya evaporación de superficie.
+export const BURBUJEO_G_S = 0.2;
 const M_MIN = 1e-6;                       // kg: con menos líquido el contenido se da por seco, con su asiento (§2.6)
 const T_MIN = 1, T_MAX = 5000;            // K: rango válido declarado
 const KMAX_POR = 4;                       // lugares para contactos: 4 por entidad
@@ -406,7 +410,8 @@ export const termico = {
         }
         o.liquido_g = liq * 1e3; o.liquido_mL = vol * 1e6; o.agua_g = e[m.casM[0] + c] * 1e3; o.cristales_g = cris * 1e3;
         o.temperatura_liquido_C = e[m.o_temperatura_K + c] - T_REF; o.ebullicion_C = liq > M_MIN ? e[m.o_ebullicion_K + c] - T_REF : null;
-        o.hierve = e[m.o_hierve + c] === 1; o.evapora_g_s = e[m.o_vapor_kg_s + c] * 1e3; o.seco = !(liq >= M_MIN); o.saturado = e[m.o_saturado + c] === 1;
+        o.hierve = e[m.o_hierve + c] === 1; o.evapora_g_s = e[m.o_vapor_kg_s + c] * 1e3;
+        o.burbujeo = o.hierve && e[m.o_hirviendo + c] ? Math.min(1, o.evapora_g_s / BURBUJEO_G_S) : 0; o.seco = !(liq >= M_MIN); o.saturado = e[m.o_saturado + c] === 1;
         o.casi_seco = e[m.o_casi_seco + c] === 2; o.no_se_simula = e[m.o_mezcla_sin_datos + c] === 1 ? "mezcla de líquidos sin coeficientes con fuente: la ebullición es solo una tendencia" : null;
       }
     } else if (t === 3) {
