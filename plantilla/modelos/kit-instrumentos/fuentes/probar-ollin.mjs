@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crearMundo, DT_MS, INTERFAZ } from "../../../interactivos/kit/ollin/nucleo.js";
-import { termico } from "../../../interactivos/kit/ollin/termico.js";
+import { termico, BURBUJEO_G_S } from "../../../interactivos/kit/ollin/termico.js";
 import { expPropia, lnPropia, potenciaPropia } from "../../../interactivos/kit/ollin/mates.js";
 import { presionDeAltitud_Pa, ebullicionAgua_C } from "../../../interactivos/kit/ollin/ambiente.js";
 import { FUENTES_LUGARES, LUGARES, LUGAR_POR_OMISION, ambienteDeLugar, lugaresParaElegir } from "../../../interactivos/kit/ollin/lugares.js";
@@ -151,6 +151,14 @@ console.log("Ambiente: el lugar por omisión y la tabla de lugares (sin internet
   const M = mundo(CAL); M.objeto("v", { material: "vidrio", masa_g: 50, area_aire_cm2: 60, capacidad_mL: 100, area_mojada_cm2: 0 }); M.poner("v", { agua_g: 20 }); M.fuente("v", { potencia_W: 250, al_contenido: true });
   hasta(M, () => M.ver("v").hierve);
   ok(cerca(M.ver("v").temperatura_liquido_C, 92.4, 0.05), `con la calibración por omisión el agua hierve a ${f(M.ver("v").temperatura_liquido_C)} °C`);
+  // 18 dic · burbujeo (0–1, para el sonido): sale del vapor; más watts → hierve más fuerte; sin fuente vuelve a 0
+  M.darPasos(40);
+  const b1 = M.ver("v").burbujeo, g1 = M.ver("v").evapora_g_s;
+  M.fuente("v", { potencia_W: 500, al_contenido: true }); M.darPasos(40);
+  const b2 = M.ver("v").burbujeo;
+  ok(b1 > 0 && b1 < 1 && cerca(b1, Math.min(1, g1 / BURBUJEO_G_S), 1e-9) && b2 > b1 * 1.5, `burbujeo: con 250 W ${f(b1, 2)}, con 500 W ${f(b2, 2)} (1 = ${BURBUJEO_G_S} g/s de vapor)`);
+  M.fuente("v", { potencia_W: 0, al_contenido: true }); hasta(M, () => !M.ver("v").hierve);
+  ok(M.ver("v").burbujeo === 0, "burbujeo: al dejar de hervir vuelve a 0");
   const ids = new Set(LUGARES.map((l) => l.id)), tipos = (x) => LUGARES.filter((l) => l.tipo === x).length;
   ok(ids.size === LUGARES.length && tipos("alcaldia") === 16 && tipos("capital") === 31 && tipos("ciudad") === 30, `${LUGARES.length} lugares sin repetir: 16 alcaldías, 31 capitales y 30 ciudades más`);
   ok(LUGARES.every((l) => Number.isInteger(l.altitud_m) && l.altitud_m >= 0 && l.altitud_m <= 2800 && l.nombre && l.estado), "todas las altitudes son enteros de 0 a 2800 m (la más alta: Cuajimalpa, 2780 m)");
