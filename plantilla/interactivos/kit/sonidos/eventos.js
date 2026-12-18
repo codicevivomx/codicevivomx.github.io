@@ -57,6 +57,10 @@ export const EVENTOS = {
   "mechero/tubo.proyecta": "agua · burbuja",
   "mechero/error.avisa": "pantalla · aviso",
   "mechero/preparar.marca": "pantalla · tocar",
+  // continuos con S.seguir (18 dic): el gas sin arder y la flama (con su rugido: un solo nivel); el alambre al rojo truena
+  "mechero/gas.sale": "gas · sisear",
+  "mechero/flama.arde": "fuego · arder",
+  "mechero/alambre.chasquea": "metal · clic",
   // separación de mezclas (C)
   "separacion/error.avisa": "pantalla · aviso",
   "separacion/pesa.encaja": "metal · clic",

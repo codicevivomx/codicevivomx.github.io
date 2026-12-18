@@ -13,19 +13,12 @@
 // flama_calada (demasiado aire con poco gas: arde dentro del tubo), flama_sopla (demasiado aire con mucho gas: se
 // despega y se apaga, el gas sigue), quemadura (tocar el tubo caliente).
 import * as THREE from "three";
-import { vibrar, declararSonidos, roce } from "../kit/sonido.js";
+import { vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { crearFlama } from "./flama.js";
 // 17 dic · Caquiztli (docs/sonido.md §0): el mechero dice qué pasó y el motor elige el sonido (kit/sonidos/eventos.js).
 // Aquí, y no en mechero.js, porque el termómetro y la separación también usan este mechero.
 const S = crearSonido({ pieza: "mechero" });
-// shortcut: gas, flama y rugido siguen el nivel de cada cuadro con roce(); Caquiztli todavía no tiene continuos de Ollin (§3.3): pasarlos cuando A los suba
-declararSonidos("mechero", {
-  gas: { archivo: "mechero/sonidos/gas", continuo: true, gan: 0.6 },
-  flama: { archivo: "flama", continuo: true, gan: 1.44 },
-  // 18:25: con aire la flama zumba/ruge (ruido grave sintetizado hasta que la sala de sonidos le dé un archivo)
-  rugido: { continuo: true, gan: 0.9, tono: 170 },
-});
 
 // °C · un solo lugar para mechero y separación (Gato, 16 dic: docs/referencias/calor.md, que sube A; con Ollin saldrá de ahí)
 export const CALOR = { quema: 49, aviso: 44 };   // la piel se quema desde 49 °C; desde 44 °C ya se siente caliente y se avisa
@@ -52,6 +45,11 @@ export { texturaSuave };
 // (null si no hace falta). El mechero lo da; el termómetro y la separación no.
 export function crearQuemador({ partes, escena, camara, lienzo, contenedor, aviso = () => {}, cambio = () => {}, activo = () => true, rodear = null }) {
   const Q = { ...INICIAL };
+  // 18 dic · continuos con S.seguir: paso() deja el nivel y el motor lo sigue. La flama y el rugido son un solo nivel
+  // (fuego · arder: un mismo sonido; dos continuos con el mismo archivo se pisan). Si paso() deja de correr, callan.
+  const son = { gas: 0, flama: 0, t: 0 }, vivo = () => performance.now() - son.t < 300;
+  S.seguir("gas.sale", () => (vivo() ? son.gas : 0));
+  S.seguir("flama.arde", () => (vivo() ? son.flama : 0));
   const marcas = {};                                    // bandera → segundos que le quedan
   const P = partes;
   let vidaCerillo = 0, tFlama = 0, tFrio = 1e9, tSopla = 0, tEncendido = -1, anim = null, caida = null, animLlave = null, animAire = null, avisoGas = false;
@@ -296,13 +294,13 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     if (cal !== Q.tubo_caliente) { Q.tubo_caliente = cal; mueve = true; }
     if (Q.encendido || Q.gas_suelto_s > 0 || llamaradaT >= 0 || anim || caida) mueve = true;
     // sonidos: el gas sisea si sale sin arder; la flama ruge más con aire
-    if (gs > 0 && !Q.encendido) roce("mechero/gas", 0.25 + 0.6 * gs);     // roce: suena mientras se llame cada cuadro
+    son.t = performance.now(); son.gas = gs > 0 && !Q.encendido ? 0.25 + 0.6 * gs : 0; son.flama = 0;
     // la flama suena suave sin aire (amarilla) y zumba más con el aire y el gas; despegada ruge
     const t = Q.tipo_de_flama, a = aire();
     if (t === "azul" || t === "luminosa" || t === "sopla") {
-      roce("mechero/flama", (0.3 + 0.45 * gs) * (1 - 0.55 * Math.min(1, a / 0.6)));
-      if (a > 0.12) roce("mechero/rugido", Math.min(1, (a - 0.12) / 0.7) * (0.35 + 0.65 * gs) * (t === "sopla" ? 1.25 : 1));
-    } else if (t === "calada") roce("mechero/flama", 0.38);
+      const ruge = a > 0.12 ? Math.min(1, (a - 0.12) / 0.7) * (0.35 + 0.65 * gs) * (t === "sopla" ? 1.25 : 1) : 0;
+      son.flama = Math.min(1, Math.max((0.3 + 0.45 * gs) * (1 - 0.55 * Math.min(1, a / 0.6)), ruge));
+    } else if (t === "calada") son.flama = 0.38;
     return mueve;
   }
 

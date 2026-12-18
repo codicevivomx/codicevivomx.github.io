@@ -430,7 +430,7 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
   if (AN === 412) {
     // 17 dic · Caquiztli: se anotan los eventos (pieza/cosa.hecho); RESP: los sintetizados de respaldo mientras baja el archivo
     const RESP = ["tope", "interruptor", "gota", "crujido"];
-    const FLAMA = ["roce:mechero/flama", "roce:mechero/rugido", "roce:mechero/gas", "mechero/fuga.sisea", "roce:mechero/fuga.sisea", "mechero/flama.enciende", "mechero/flama.llamarada", "mechero/flama.cala"];
+    const FLAMA = ["mechero/alambre.chasquea", "mechero/fuga.sisea", "roce:mechero/fuga.sisea", "mechero/flama.enciende", "mechero/flama.llamarada", "mechero/flama.cala"];
     const CERILLO = ["roce:mechero/cerillo.sale", "mechero/cerillo.raspa", "mechero/cerillo.prende", "mechero/cerillo.cae", ...RESP];
     const SUYOS = { listo: ["mechero/preparar.marca", ...RESP], manguera: ["mechero/manguera.revisa", "mechero/manguera.conecta", "mechero/manguera.saca", "roce:mechero/manguera.desliza", ...RESP],
       sacar: ["roce:mechero/cerillo.sale", ...RESP], cerillo: CERILLO, boca: CERILLO,
@@ -665,7 +665,7 @@ if (va("ronda2")) {
     anota(`estilo «${e}»: se guarda y al irse deja ${chispas ? chispas + "+ chispas" : "solo un desvanecido"}`, h.estilo === e && (await evalua("localStorage.getItem('cv-manos-estilo')")) === e && (chispas ? h.chispasN >= chispas : h.chispasN === 0), { estilo: h.estilo, fase: h.fase, chispasN: h.chispasN, uVida: h.uVida });
   }
   // 17 dic (ajustes.js): con «Preparar para proyector» la mano no sale; al quitarlo vuelve (el cambio llega como de otra pestaña)
-  const proy = (v) => evalua(`(() => { const k = 'codice-ajustes', o = JSON.parse(localStorage.getItem(k) || '{}'); o.proyector = ${v}; localStorage.setItem(k, JSON.stringify(o)); window.dispatchEvent(new StorageEvent('storage', { key: k })); return true; })()`);
+  const proy = (v) => evalua(`(() => { const k = 'codice-ajustes', o = JSON.parse(localStorage.getItem(k) || '{}'); o.modoClase = ${v}; localStorage.setItem(k, JSON.stringify(o)); window.dispatchEvent(new StorageEvent('storage', { key: k })); return true; })()`);
   await reinicia(LISTO); await vista("raspar"); await proy(true); await w(200); await sacar();
   { const l = await P("lija"); await puntero("abajo", l.de.x, l.de.y); await w(50); await puntero("mover", (l.de.x + l.a.x) / 2, (l.de.y + l.a.y) / 2); await w(700);
     const h = await H(); await puntero("arriba", (l.de.x + l.a.x) / 2, (l.de.y + l.a.y) / 2);

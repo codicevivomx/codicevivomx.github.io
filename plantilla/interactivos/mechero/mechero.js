@@ -16,6 +16,8 @@ import { crearSonido } from "../kit/caquiztli.js";
 import { reflejarEnPagina } from "../kit/ajustes.js";
 // 17 dic · Caquiztli: la pieza dice qué pasó y el motor elige el sonido (kit/sonidos/eventos.js); ajustes del aparato en <html>
 const S = crearSonido({ pieza: "mechero" });
+// 18 dic: el alambre al rojo se dilata y truena: un chasquido cada 2 s mientras está al rojo (efecto con S.seguir)
+S.seguir("alambre.chasquea", () => (E.alambre_rojo ? 1 : 0), { curva: [0, 0, 1, 0.5] });
 reflejarEnPagina();
 import { cargarDatos, leerDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
