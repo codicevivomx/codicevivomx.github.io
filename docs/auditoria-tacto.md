@@ -212,3 +212,189 @@ No tienen mesa 3D, así que la estación de limpieza y el bote no aplican.
 5. **El cerillo usado** va a un vaso con agua y después al bote. El vaso con agua va en la zona de desecho, junto al bote.
 
 Todavía no se construye nada de esta sección.
+
+## Tacto real · carril C y microscopio (auditoría, 18 dic; no se ha arreglado nada)
+
+Lista de revisión:
+- **a)** peso e inercia;
+- **b)** agarre por donde se agarra, con su postura de mano;
+- **c)** choques y apoyo;
+- **d)** controles con resistencia y topes;
+- **e)** encajes;
+- **f)** respuesta (sonido por material, vibración, temblor);
+- **g)** cuidado (vidrio golpeado, lo caliente solo con pinza).
+
+**Gravedad:**
+- **alta:** se nota en cada uso o rompe la ilusión;
+- **media:** se nota al fijarse;
+- **baja:** detalle.
+
+**Quién lo arregla:**
+- **Maitl:** agarre, choques, apoyo, inercia y encajes genéricos;
+- **Ollin:** física (masa, calor, rapidez del golpe);
+- **pieza:** un dato o código de la pieza.
+
+**Punto de partida:** ninguna de las 9 piezas ni el microscopio usa todavía Maitl ni Ollin. Cada una arrastra con `position.copy` sobre un plano, y por eso a, b y c fallan casi en todo: se arreglan al migrar a Maitl, no pieza por pieza. Probeta, pH, clasifica y vacunas siguen con el sonido viejo (`sonar.*`), no con Caquiztli. La mano (`manos.js`) solo está en el mechero, la separación y la balanza.
+
+### Mechero (y sus prácticas combustión y tubo)
+
+| Objeto | Qué falla | Grav. | Quién |
+|---|---|---|---|
+| cápsula | **c** soltada lejos se queda en el aire (`practicas.js:435`); solo topa con la boca del mechero y atraviesa la base y el azulejo (380) | alta | Maitl |
+| cápsula | **f g** `capsula.asienta` igual a cualquier rapidez, sin vibrar ni aviso si se azota la porcelana (434) | media | Ollin (rapidez) + pieza (aviso) |
+| pinzas de crisol | **c** al soltarlas brincan a su lugar (226) · **e** cierran a 1.8 cm en cualquier ángulo (372) | alta · media | Maitl · pieza |
+| pinza de madera | **c** brinca a su lugar (241, 438) · **e** cierra a 2 cm en cualquier ángulo (394) | alta · media | Maitl · pieza |
+| tubo de ensayo | **c** soltado fuera de la gradilla queda en el aire; atraviesa la gradilla y el cañón (403-404, 439-444) · **f** `tubo.asienta` sin vibrar | alta · baja | Maitl · pieza |
+| papel | **c** brinca a su lugar (227) | media | Maitl |
+| manguera de repuesto | **c** malla rígida que atraviesa la base (`mechero.js:559-564`) · **e** entra a 30 px sin alinear la boquilla (586-588) | media | Maitl · pieza |
+| alambre (nuez) | **d f** deslizador sin sonido, sin tope ni vibrar en sus extremos, sin tornillo (294-297, 896) | media | pieza |
+| llave y collarín | **d** muescas cada 15° y tope con sonido (bien), pero sin fricción; en el tope vibra dos veces (kit + `quemador.js:157/166`) | media · baja | kit `crearGiro` · pieza |
+| cerillo encendido | **c** atraviesa el cuerpo del mechero; solo rodea la flama (`quemador.js:203-211`) | media | Maitl |
+
+**Ya está bien:**
+- **Cerillo:** el raspado (rapidez mínima, chispas, vibrar, «muy despacio»), su caída y el encaje en la boca.
+- **Llave:** cae a su tope al soltarla.
+- **Manguera:** se hunde bajo el dedo.
+- **Posturas:** aros, puño en el mango, pellizco.
+- **Calor:** la mano roja; lo caliente no se toma con la mano.
+- **Tubo:** entra a la gradilla solo con un ángulo menor a 25°.
+
+### Separación de mezclas
+
+| Objeto | Qué falla | Grav. | Quién |
+|---|---|---|---|
+| vasos, probeta, piseta, cuchara, papel de pesar | **a c** van en un riel de→a (`crearInclinar`, `separacion.js:1130-1153`); un vaso lleno responde igual que la piseta (1607); al soltarlos regresan solos (1617, 1499) | alta | Maitl (+ Ollin: masa del contenido) |
+| vasos y probeta | **g** `asienta` igual siempre; sin aviso de vidrio golpeado | media | Ollin + pieza |
+| cápsula | **c** se lleva en un plano fijo a 8 cm y atraviesa vasos y soporte (1322-1327); soltada fuera, `regresarCapsula` la teletransporta (1003, 1233) · **f** asienta sin vibrar | alta · baja | Maitl · pieza |
+| pinzas de crisol | **c** soltadas lejos vuelven a su lugar (1369) · **e** «en el borde» hasta a 5.8 cm (1368) | alta · media | Maitl · pieza |
+| jinetes de la balanza | **d f** la muesca solo al soltar (737): ni clic ni vibrar por muesca mientras se arrastran; sin tope en los extremos; `pesa.encaja` sin vibrar | media | pieza |
+| anillo del soporte | **d** deslizador con topes, sin tornillo ni sonido o vibrar en el tope (1311) | media | pieza |
+| tela, papel filtro, agitador | **c e** encajan a 60-70 px; soltados lejos regresan con aviso (1353-1356, 608, 663) | media | Maitl |
+| frascos | **e** la cuchara entra sin destapar: no hay tapón | media | pieza |
+
+**Ya está bien:**
+- **Pellizco con dos dedos (`crearPellizco`):** el agarre firme o flojo; flojo, se resbala y se rompe.
+- **Fiel:** resorte que tiembla con la cápsula caliente.
+- **Verter:** de golpe, salpica.
+- **Cápsula caliente:** tomada con la mano se rompe.
+- **Papel filtro:** se dobla con dos dedos.
+- **Jinetes:** fuera de la muesca se ven levantados.
+
+### Termómetro
+
+| Objeto | Qué falla | Grav. | Quién |
+|---|---|---|---|
+| termómetro | **a b** no se arrastra: un toque lo pasa de pose (estuche → pinza → mano) con una animación (`termometro.js:528-535`, 369); no hay mano ni postura | alta | Maitl + pieza |
+| termómetro en la pinza | **d f** `pinza.diente` cada 5 mm sin vibrar (519); sin tope arriba | baja | pieza |
+| llave y collarín | **d** sin `crearGiro` (863): el collarín es lineal, sin muescas ni zona muerta (`quemador.js:202`) | media | pieza (usar el giro del mechero) |
+| cerillo | **b d** prende con un toque (`quemador.js:234`), sin sacarlo ni rasparlo | media | pieza (usar `cerillo.js`) |
+| vaso y agua | **e** el agua aparece al tocar (548-561); no hay de dónde verter | media | pieza |
+
+**Ya está bien:**
+- **Bulbo:** topa con el fondo, suena y vibra, y marca el error.
+- **Orilla:** si lo dejas ahí, rueda y cae.
+- **Calor:** el choque térmico; no se guarda caliente; el vaso vacío se estrella en la flama.
+
+### Balanza
+
+| Objeto | Qué falla | Grav. | Quién |
+|---|---|---|---|
+| muestras (piedra, monedas, sal, crisol, botella de 1 L) | **a c** siguen al dedo 1:1 (`balanza.js:917`): la botella de 1 L pesa lo mismo que una moneda, y atraviesan la balanza y entre sí | alta | Maitl + Ollin (masa) |
+| muestras al soltar | **c** fuera del platillo vuelven de golpe a su sitio (275, 931); poner otra hace saltar la primera (376) | alta | Maitl + pieza |
+| muestras | **e** el platillo acepta en un círculo amplio en pantalla (929-930) · **f** el mismo `muestra.pone` de metal para piedra, porcelana, sal y botella (379) · **b** postura por tabla; el crisol no tiene pose de pinzas (956) | media | Maitl · pieza · pieza |
+| crisol caliente | **g** muy caliente no se toma (mano roja, vibra; bien), pero tibio se toma con la mano y solo avisa (405); no hay pinzas de crisol | alta | pieza |
+| vidrio de reloj | **f g** se pone y se quita con un toque, sin rapidez ni aviso de vidrio golpeado (388) | media | pieza + Ollin |
+| base (traerla a la mesa) | **a** sigue al dedo 1:1 (452-453); la bajada brusca sí se detecta y avisa (445, bien) | media | Maitl |
+| perilla de cero | **d** topes ±1.5 con sonido y aviso, y vibrar cada 0.1 g (bien); le falta fricción | baja | kit `crearGiro` |
+
+**Ya está bien:**
+- **Pesas:** dientes con sonido y vibración, encaje al soltar y chuecas entre dos muescas.
+- **Fiel:** resorte con tope.
+- **Base:** la bajada brusca.
+- **Crisol:** muy caliente, bloqueado.
+
+### Dinamómetro
+
+| Objeto | Qué falla | Grav. | Quién |
+|---|---|---|---|
+| cilindros y pesa de 100 g | **a c** `position.copy` (745): el hierro y el aluminio se arrastran igual y atraviesan el soporte y la balanza · **b** la pieza no tiene mano ni agarre por la argolla | alta | Maitl |
+| ídem | **e** se cuelga en un radio de 46 px (771-777), sin pasar la argolla por el gancho · **f** `cuelga`, `platillo` y `mesa` suenan igual en aluminio, hierro y latón (261) · **c** tocarlo lo regresa a la mesa en arco (785, 340) | media | Maitl + pieza · pieza · pieza |
+| tuerca de cero | **d** clic y vibrar cada 0.2 mm (bien), pero en ±4 mm frena sin aviso, sonido ni vibrar (273); arrastre lineal, no `crearGiro` (741) | media | pieza |
+| pesas de la balanza | **d** dientes solo al soltar, no mientras se arrastran (301) | media | pieza |
+| gancho (jalar) | **f** forzado de más no tiembla; solo se deforma | baja | Maitl (temblor) |
+
+**Ya está bien:** los resortes con tope sonoro y vibración; jalado de más, el resorte se deforma.
+
+### Probeta
+
+| Objeto | Qué falla | Grav. | Quién |
+|---|---|---|---|
+| probeta (inclinar) | **a d** el ángulo sigue al dedo; suena un «trinquete» cada 15° que una probeta real no tiene (`probeta.js:493`); a 110° frena sin aviso (491) | alta | pieza (quitar el trinquete) + Maitl |
+| probeta | **b g** sin mano; ponerla de pie es un toque, sin rapidez ni aviso de golpe (496); solo se rompe si cae un sólido de golpe (537-540) | alta | Maitl + pieza |
+| vaso de precipitados | **a b** con el dedo encima sube y se inclina solo (322-327) | alta | pieza (`crearInclinar`) + Maitl |
+| protector | **b e** un toque lo teletransporta (502, 317-318); no hay que alinearlo ni deslizarlo | media | pieza |
+| gotero | **b c** viaja solo a la boca (515-518) y regresa solo (432); no se aprieta la perilla | media | pieza |
+| sólidos | **a c** `position.copy` (791); atraviesan el vidrio | media | Maitl |
+| todos | **f** sin Caquiztli y casi sin vibrar (428, 438, 541) | media | pieza (migrar a `crearSonido`) |
+
+**Ya está bien:** distingue entre resbalar y caer de golpe; al caer de golpe, el vidrio se agrieta.
+
+### pH
+
+| Objeto | Qué falla | Grav. | Quién |
+|---|---|---|---|
+| tira | **c** se arrastra plana a una altura fija de 2.5 cm y atraviesa frascos, vaso y envase (`ph.js:1006, 1013`); soltada fuera, vuela al azulejo (1058) | alta | Maitl · pieza |
+| tira | **b** se toma por cualquier punto (tocar la zona reactiva la mancha, bien) · **f** sin sonido al arrastrar; en la carta suena `sonar.pinza` (metal) en vez de papel (1120) | media | Maitl + pieza · pieza |
+| gotero de frasco | **b** sale solo al tocar el frasco (340-347) · **c** altura fija de 10 cm, atraviesa todo; soltado fuera regresa con aviso (1002, 1050) | alta · media | Maitl + pieza · Maitl |
+| tapa del envase | **b d e** se abre sola y se cierra con un toque (431, 441, 600); no se enrosca, no tiene tope ni hay que alinearla · **f** suena a metal | alta · baja | pieza (`crearGiro` con `alTope`) |
+| pipeta de plástico | **b c** secuencia automática (526, 538, 605); la gota aparece en la tira | alta | pieza |
+| frascos, vaso, envase, bote, carta | **a c** fijos: nada se levanta | media | pieza |
+
+**Ya está bien:** la tira en el frasco lo contamina y vibra; el gotero vibra al tocar.
+
+### Microscopio (de A; anotado aquí por el encargo)
+
+| Objeto | Qué falla | Grav. | Quién |
+|---|---|---|---|
+| tornillos macro y micro | **d** al soltarlos siguen girando (inercia τ≈90 ms, `demo.js:146, 1585, 1906`): uno real tiene fricción y se detiene al instante, sobre todo el micro; misma ganancia a cualquier velocidad | alta | pieza (quitarlos de `CON_INERCIA`) + kit (fricción) |
+| revólver | **d** gira libre mientras se arrastra (158): ni clic ni vibración en cada objetivo que pasa; solo suena al encajar (456-460) | alta | kit (`muesca` de `crearGiro`) |
+| carro X/Y, diafragma, perilla de luz | **d** topes sin sonido ni vibrar; también tienen inercia (146) | media | pieza |
+| pinza de la platina | **f g** `pinza.cierra` igual siempre (1936); la ficha dice «soltarla de golpe la puede romper» (62), pero no se mide (893-896) | media | pieza |
+| laminilla | **e** va en un riel sin holgura (143, 168, 393): nunca queda desalineada · **c** soltada a medio camino se va sola a un extremo (888-891) | media | Maitl + pieza |
+| laminilla del cajón | **c** al cambiarla, la nueva aparece a media animación (872-879): rompe «nada aparece de la nada» | alta | pieza |
+| frasco de aceite, papel para lentes | **b** un toque pone la gota (475-480); el papel es un botón (826, 920) | media | pieza |
+| objetivo contra la laminilla | **g** con 40× y 100× hay aviso, crujido y error (440-444, bien); con 10× o con la laminilla bajada rápido, nada (661, 850) | baja | pieza |
+
+**Ya está bien:**
+- **Sonido:** continuo por mando con `S.mueve`.
+- **Pinza de la platina:** con resorte.
+- **Laminilla:** tomarla por el centro deja huella; sigue al dedo, como lo ligero.
+- **Revólver:** encaja con rebote.
+- **Platina:** baja sola para no chocar.
+
+### Clasifica y vacunas (2D)
+
+Solo aplican c y f, con gravedad baja; las dos las arregla la pieza:
+- **c:** en clasifica, una tarjeta soltada fuera de un grupo desaparece de golpe (`clasifica.js:267, 270`). Debería regresar animada.
+- **f:** las tarjetas de papel suenan a metal (`sonar.pesa`: clasifica 174 y 241; vacunas 220 y 324).
+
+### Los 10 arreglos que más cambian la sensación (en orden)
+
+1. **Lo soltado se queda donde cae y se apoya** (Maitl). Hoy brinca a su lugar o se queda en el aire en casi todas las piezas: mechero, separación, balanza, dinamómetro, pH y probeta. También es la decisión 3 de Gato.
+2. **Nada atraviesa nada al llevarlo** (Maitl, con los sólidos de `formas.js`): cápsula, tubo, cerillo, muestras, cilindros y tira.
+3. **Peso que se siente** (Maitl + Ollin): la botella de 1 L, un vaso lleno o el hierro tardan en arrancar y frenar; la tira y la moneda siguen al dedo.
+4. **Cargar libre en vez de rieles y toques** (Maitl + pieza): los vasos, la probeta y la piseta de la separación; el termómetro (hoy un toque cambia su pose); el vaso de la probeta.
+5. **Mano y postura en todas las piezas** (Maitl): termómetro, dinamómetro, probeta, pH y microscopio no tienen mano.
+6. **Tornillos con fricción, sin inercia** (pieza + kit): el macro y el micro del microscopio se detienen al soltarlos; el revólver da un clic por objetivo.
+7. **Lo caliente solo con pinzas** (pieza): el crisol de la balanza, aunque esté tibio. Con las pinzas en la mesa, según la decisión 1 de Gato.
+8. **Encajes de milímetros y con orientación** (pieza, con las zonas de Maitl), en lugar de 30-70 px: pinzas en el borde, argolla en el gancho, manguera en la boquilla, tapa del envase de pH (enroscar con tope), protector de la probeta.
+9. **Respuesta por rapidez y material** (Ollin + pieza):
+   - el sonido de asentar según la rapidez;
+   - aviso de vidrio golpeado en vasos, probeta, vidrio de reloj y laminilla;
+   - material correcto: las muestras y las tarjetas no suenan a metal;
+   - pasar probeta, pH, clasifica y vacunas a Caquiztli.
+10. **Topes y muescas que se sienten mientras se arrastra** (pieza):
+    - los jinetes de la separación y las pesas del dinamómetro dan un clic por muesca mientras se arrastran, no solo al soltar;
+    - tope con sonido y vibración en la tuerca del dinamómetro, el anillo y la nuez del alambre;
+    - quitar el trinquete falso de la probeta;
+    - un solo vibrar por tope en la llave del mechero.
