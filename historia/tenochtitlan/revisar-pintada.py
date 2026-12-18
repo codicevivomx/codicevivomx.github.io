@@ -82,7 +82,7 @@ UMBRAL_MIN = float(OPC.get("umbral", 0.012))
 umbral = max(UMBRAL_MIN, float(np.percentile(G, 85)))
 E = G > umbral                 # borde de la pintada
 FUERTE = G > umbral * 2.0      # borde fuerte (para «inventado»)
-B = bordes[:, :, 0] < 0.5      # línea de la maqueta
+B = bordes[:, :, 0] > 0.5 if bordes[:, :, 0].mean() < 0.5 else bordes[:, :, 0] < 0.5   # línea de la maqueta (blanca sobre negro desde el 18 dic; las viejas, negras sobre blanco)
 cercaE = crecer(E, R1); lejosB = ~crecer(B, R2)
 falta = B & ~cercaE
 inventado = FUERTE & lejosB

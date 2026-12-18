@@ -1655,7 +1655,7 @@ if "--sin-renders" in ARGS:
 # Renders (partes 3 y 4): por vista, 4 tipos en referencias/<vista>/
 #   color.png        colores planos por tipo, sin sombras (gris = sin fuente)
 #   profundidad.png  16 bits gris; 65535 = lo más cercano, 1 = lo más lejano, 0 = cielo; rango en info.json
-#   bordes.png       líneas negras sobre blanco, sacadas de la imagen: cambio de tipo (máscara), quiebre de normal (> ~25°)
+#   bordes.png       líneas blancas sobre negro (como las espera quien pinta), sacadas de la imagen: cambio de tipo (máscara), quiebre de normal (> ~25°)
 #                    o salto/arista en la profundidad (Freestyle tardaba más de 8 min por vista con la ciudad llena)
 #   mascara.png      un color por tipo (MASCARA), cielo negro
 #   guia.png         un color plano por clase de cosa (GUIA): persona, puesto, mercancía, objeto, canoa, agua, vegetación,
@@ -1729,7 +1729,7 @@ def bordes(prof, normales, mascara):
         e |= (dot < 0.9) & hay & np.roll(hay, 1, axis=eje)
         e |= np.abs(mascara - np.roll(mascara, 1, axis=eje)).sum(-1) > 0.05
     e[0, :] = e[-1, :] = False; e[:, 0] = e[:, -1] = False
-    return np.where(e, 0, 255).astype(np.uint8)
+    return np.where(e, 255, 0).astype(np.uint8)   # línea blanca, fondo negro
 
 TIEMPOS = {}
 def render_vista(cam, carpeta, info, cuadro=1, res=(1920, 1080)):
