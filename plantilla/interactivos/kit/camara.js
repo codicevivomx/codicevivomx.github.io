@@ -91,9 +91,9 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   }
   function sinMarco() { M.a = 0; M.b = 0; M.t = -1e9; if (M.puesto) { camara.clearViewOffset(); M.puesto = false; } }
 
-  const rc = new THREE.Raycaster(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
+  const rc = new THREE.Raycaster(), v = new THREE.Vector3(), w = new THREE.Vector3(), bajo = new THREE.Vector3(), caja = new THREE.Box3();
   const C = { rescates: 0, sacadas: 0, cajasRotas: 0, dobles: 0, encuadres: 0, agarres: 0, selecciones: 0 };
-  let enGesto = false, tRev = 0, malas = 0, tCaja = -1e9, viaje = null, mano = null, suelo = -Infinity;
+  let enGesto = false, tRev = 0, malas = 0, tCaja = -1e9, viaje = null, mano = null, suelo = -Infinity, pisoVisto = Infinity, tGesto = -1e9;
   let solidosDe = null, pisoSolidos = -Infinity; const P3 = [0, 0, 0];
   controles.zoomToCursor = true;
   // paneo: clic derecho o Shift con el mouse; con el dedo no (el segundo dedo solo acerca). Fase de captura: corre antes
@@ -149,12 +149,17 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     if (viaje) { pasoViaje(t); return; }
     // acercar al cursor y desplazar mueven el punto que se mira: nunca sale de la caja de toda la pieza (holgura del 10 %).
     // Siempre, no solo con activo(): mientras se arrastra, la página suele tener un gesto abierto (activo() da falso).
-    // Hacia abajo no hay holgura (16 dic): con ella, pellizcar cerca de la orilla de abajo bajaba el punto que se mira
-    // por debajo de la mesa y la cámara se iba tras él: pantalla vacía y ningún rescate (lo halló probar-mono.mjs).
-    if (t - tCaja > 2000) { tCaja = t; caja.makeEmpty(); for (const m of mallas()) caja.expandByObject(m); if (!caja.isEmpty()) { suelo = caja.min.y; caja.expandByScalar(caja.getSize(v).length() * 0.1); caja.min.y = suelo; } else suelo = -Infinity; }
+    // Hacia abajo, un gesto no baja el punto que se mira de lo más bajo de las mallas (16 dic: pellizcar cerca de la
+    // orilla de abajo lo bajaba por debajo de la mesa y la cámara se iba tras él, sin rescate; lo halló probar-mono.mjs).
+    // Pero la pieza sí puede mirar más abajo (18 dic, regresión que halló C): la mesa no está en mallas() y las vistas del
+    // mechero y de la balanza miran hacia ella. El piso es lo más bajo entre las mallas y lo que la pieza puso por su
+    // cuenta (al cargar, en sus vistas, en Guíame): `pisoVisto` solo baja cuando no hubo gesto en el último 0.6 s.
+    if (!enGesto && t - tGesto > 600 && Number.isFinite(controles.target.y)) pisoVisto = Math.min(pisoVisto, controles.target.y);
+    if (t - tCaja > 2000) { tCaja = t; caja.makeEmpty(); for (const m of mallas()) caja.expandByObject(m); if (!caja.isEmpty()) { suelo = caja.min.y; caja.expandByScalar(caja.getSize(v).length() * 0.1); } else suelo = -Infinity; }
     // una malla con un número roto (NaN en su giro) no debe contagiar al punto que se mira: esa vuelta no hay caja
     if (!caja.isEmpty() && !(Number.isFinite(caja.min.lengthSq()) && Number.isFinite(caja.max.lengthSq()))) { caja.makeEmpty(); suelo = -Infinity; C.cajasRotas++; }
-    if (!caja.isEmpty()) controles.target.clamp(caja.min, caja.max);
+    // el piso se pone en cada cuadro (no cada 2 s con la caja): una vista nueva de la pieza vale desde su primer cuadro
+    if (!caja.isEmpty()) { bajo.copy(caja.min); bajo.y = Math.max(bajo.y, Math.min(suelo, pisoVisto)); controles.target.clamp(bajo, caja.max); }
     // con formas declaradas: la cámara no entra en ningún sólido ni baja de la mesa (también a medio gesto)
     if (solidosDe) {
       let l = null; try { l = solidosDe(); } catch { /* la página falló: este cuadro no se revisa */ }
@@ -172,8 +177,8 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   }
   // bajo la mesa: la cámara quedó más abajo que lo más bajo de toda la pieza (desde ahí no se ve nada: las mallas son de una cara)
   const bajoLaMesa = () => camara.position.y < suelo - 1e-4;
-  controles.addEventListener("start", () => { enGesto = true; viaje = null; });
-  controles.addEventListener("end", () => { enGesto = false; pos.set(1e9, 0, 0); });
+  controles.addEventListener("start", () => { enGesto = true; viaje = null; tGesto = performance.now(); });
+  controles.addEventListener("end", () => { enGesto = false; pos.set(1e9, 0, 0); tGesto = performance.now(); });
 
   // doble toque: dos toques cortos, cerca uno del otro, con un solo dedo y sin arrastrar
   const dedos = new Set();
