@@ -378,6 +378,6 @@ export function crearManos({ escena, renderer, cargador, url, particulas = 120, 
   }
   ponerEstilo(M.estilo);
   alCambiar(({ valor }) => { if (valor !== M.estilo) ponerEstilo(valor); }, "estiloMano");   // cambiado en otra pestaña o en los ajustes
-  alCambiar(() => { if (!manoVisible()) esconder(); }, "proyector");               // «Preparar para proyector»: la mano se va
+  alCambiar(() => { if (!manoVisible()) esconder(); }, "modoClase");               // «Preparar para proyector»: la mano se va
   return M;
 }
