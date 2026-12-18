@@ -1,7 +1,8 @@
 // Kit · la pantalla de Ajustes (diseño: docs/ajustes.md; boceto: biblioteca/ajustes-boceto.html). Un solo lugar para
 // todo lo que el aparato recuerda; el almacén es kit/ajustes.js (de A): aquí solo se dibuja y se escribe en él.
 // No toca codice.css: trae su propia hoja (ajustes-pantalla.css). Lo visual llega a <html> con ajustes.reflejarEnPagina()
-// de A (data-letra-grande, data-alto-contraste, data-movimiento-reducido, data-modo-clase, data-proyector = si | no);
+// de A (data-letra-grande, data-alto-contraste, data-movimiento-reducido, data-modo-clase = si | no; data-colores =
+// normal | rojo-verde | azul-amarillo);
 // las piezas que prefieran JS usan ajustes.alCambiar.
 //
 //   import { crearAjustes } from "../kit/ajustes-pantalla.js";
@@ -10,8 +11,9 @@
 //   Tecla «,» abre, Esc cierra; ?ajustes (o ?ajustes=ver|mano|laboratorio|clase) abre al cargar; ?autor muestra los vetos.
 //
 // Decisiones de Gato (17 dic): «Forzar calidad» va en Avanzadas; la ciudad se recuerda solo en el aparato (se guarda la
-// altitud; la ubicación nunca); los estilos de mano viven aquí; «Preparar para proyector» quita la mano.
-// Cada renglón sale solo si su clave existe en ajustes.ESQUEMA (p. ej. «colores», aún no está: pedido a A).
+// altitud; la ubicación nunca); los estilos de mano viven aquí; «Preparar para proyector» quita la mano. Desde el
+// 17 dic (A, dca6999 y 93d93d9) «Preparar para proyector» y «modo clase» son un solo ajuste (modoClase): él quita la mano.
+// Cada renglón sale solo si su clave existe en ajustes.ESQUEMA.
 import * as ajustes from "./ajustes.js";
 
 const TXT = {
@@ -33,14 +35,13 @@ const RENGLONES = [
   { g: "ver", k: "reducirMovimiento", nombre: "Movimiento", tipo: "lista", textos: { auto: "Como mi aparato", si: "Reducido", no: "Completo" },
     nota: "Reducido: disolvencias en vez de vuelos. La física no cambia." },
   { g: "mano", k: "estiloMano", nombre: "Estilo de mano", tipo: "lista", textos: ESTILOS_MANO },
-  { g: "mano", k: "proyector", nombre: "Mano en pantalla", tipo: "si-no", si: "Escondida", no: "Visible", nota: "Escondida: la mano no tapa en el proyector. «Preparar para proyector» la esconde." },
   { g: "mano", k: "volumen", nombre: "Volumen", tipo: "volumen" },
   { g: "mano", k: "sonidosVetados", nombre: "Vetos", tipo: "vetos", soloAutor: true },
   { g: "laboratorio", k: "ciudad", nombre: "¿Dónde estás?", tipo: "lugar" },
   { g: "laboratorio", k: "calidad", nombre: "Calidad", tipo: "lista", avanzada: true, textos: { auto: "Automática", ligera: "Ligera", media: "Media", alta: "Alta" },
     nota: "Automática: la pieza baja lo que se ve si el aparato no puede, nunca lo que se hace. Forzar un nivel lo deja quieto." },
   { g: "clase", k: "modoClase", nombre: "Modo clase", tipo: "si-no", si: "Encendido", no: "Apagado",
-    nota: "Pantalla completa, letra de proyector; flechas, Re Pág/Av Pág o control de presentaciones." },
+    nota: "Pantalla completa, letra de proyector y sin la mano en pantalla; flechas, Re Pág/Av Pág o control de presentaciones." },
 ];
 const existe = (k) => !!ajustes.ESQUEMA[k];
 const acepta = (k, v) => existe(k) && ajustes.ESQUEMA[k].valida(v);
@@ -183,7 +184,7 @@ export function crearAjustes(op = {}) {
   panel.querySelector(".cv-aj-preparar").addEventListener("click", () => {
     if (antesDeProyector) { ajustes.ponerVarios(antesDeProyector); antesDeProyector = null; }
     else {
-      const paquete = { modoClase: true, letraGrande: true, altoContraste: true, proyector: true };   // proyector: quita la mano
+      const paquete = { modoClase: true, letraGrande: true, altoContraste: true };   // modoClase también quita la mano
       antesDeProyector = Object.fromEntries(Object.keys(paquete).map((k) => [k, ajustes.leer(k)]));
       ajustes.ponerVarios(paquete);
     }

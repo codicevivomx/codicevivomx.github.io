@@ -44,7 +44,7 @@ const guardado = () => js(`JSON.parse(localStorage.getItem("codice-ajustes")||"{
 await ir(390, 844, "", "localStorage.clear()");
 let m = await medida(); console.log("cel", JSON.stringify(m));
 ok(m.abierto, "cel: no abrió"); ok(!m.fuera.length, "cel: fuera del panel " + m.fuera); ok(!m.chicos.length, "cel: botones de menos de 44 px " + m.chicos);
-ok(m.renglones.join() === "Letra,Contraste,Movimiento", "cel: renglones de «Ver» " + m.renglones);
+ok(m.renglones.join() === "Letra,Contraste,Colores,Movimiento", "cel: renglones de «Ver» " + m.renglones);
 await foto("cel");
 await js(`document.querySelector('[data-k=letraGrande] .cv-aj-renglon').click(); document.querySelector('[data-k=letraGrande] [data-v=true]').click()`); await w(150);
 ok(await js(`document.documentElement.dataset.letraGrande === "si"`), "letra grande no llegó a <html>");
@@ -80,17 +80,26 @@ ok(await js(`document.documentElement.dataset.movimientoReducido === "si"`), "mo
 await tecla("ArrowDown"); ok(/Estilo de mano/.test(await js(`document.activeElement.textContent`)), "↓ no pasó al siguiente renglón: " + await js(`document.activeElement.textContent`));
 await tecla("ArrowRight"); await w(100); const estilo = (await guardado()).estiloMano; ok(estilo && estilo !== "holograma", "→ no cambió el estilo de mano");
 
+// colores (clave de A): → cambia a rojo-verde, llega a <html> y cambia el color de aviso
+const bienAntes = await js(`getComputedStyle(document.documentElement).getPropertyValue("--cv-bien").trim()`);
+await js(`document.querySelector('[data-k=colores] .cv-aj-renglon').focus()`);
+await tecla("ArrowRight"); await w(100);
+ok((await guardado()).colores === "rojo-verde", "→ no cambió los colores: " + (await guardado()).colores);
+ok(await js(`document.documentElement.dataset.colores === "rojo-verde"`), "colores no llegó a <html>");
+const bienDespues = await js(`getComputedStyle(document.documentElement).getPropertyValue("--cv-bien").trim()`);
+ok(bienAntes && bienDespues && bienAntes !== bienDespues, "--cv-bien no cambió con rojo-verde: " + bienAntes + " → " + bienDespues);
+console.log("colores", bienAntes, "→", bienDespues);
 // 3. «Preparar para proyector» y modo clase (1920): panel al centro y letra grande
 await ir(1920, 1080, "", "localStorage.clear()");
 await js(`document.querySelector('.cv-aj-preparar').click()`); await w(400);
-let g = await guardado(); ok(g.modoClase === true && g.letraGrande === true && g.altoContraste === true && g.proyector === true, "preparar no aplicó el paquete " + JSON.stringify(g));
-const quitaMano = await js(`document.documentElement.dataset.proyector === "si"`); ok(quitaMano, "preparar no quitó la mano (data-proyector)");
+let g = await guardado(); ok(g.modoClase === true && g.letraGrande === true && g.altoContraste === true, "preparar no aplicó el paquete " + JSON.stringify(g));
+const quitaMano = await js(`document.documentElement.dataset.modoClase === "si"`); ok(quitaMano, "preparar no quitó la mano (modo clase)");
 m = await medida(); console.log("proyector", JSON.stringify(m), "quita la mano:", quitaMano);
 ok(parseFloat(m.letra) >= 26, "proyector: letra de " + m.letra);
 ok(m.ancho < 1400 && m.ancho > 1000, "proyector: el panel no está al centro " + m.ancho);
 await foto("proyector");
 await js(`document.querySelector('.cv-aj-preparar').click()`); await w(300);
-g = await guardado(); ok(!g.modoClase && !g.letraGrande && !g.altoContraste && !g.proyector, "deshacer no regresó " + JSON.stringify(g));
+g = await guardado(); ok(!g.modoClase && !g.letraGrande && !g.altoContraste, "deshacer no regresó " + JSON.stringify(g));
 await js(`document.querySelector('.cv-aj-restablecer').click()`); await w(200);
 console.log(JSON.stringify({ quitaMano, fallas, consola }, null, 1));
 ch.kill?.(); srv.close(); process.exit(fallas.length || consola.some((c) => !/sin almacenamiento/.test(c)) ? 1 : 0);

@@ -84,3 +84,11 @@ html[data-alto-contraste="si"] .cv-aj-renglon, html[data-modo-clase="si"] .cv-aj
 .cv-aj-restablecer{ flex:1; min-height:48px; border-radius:999px; border:1px solid var(--aj-borde); background:var(--aj-fondo); cursor:pointer; }
 .cv-aj :focus-visible{ outline:3px solid var(--aj-acento); outline-offset:2px; }
 html[data-modo-clase="si"] .cv-aj :focus-visible{ outline-width:5px; }
+
+/* Colores (ajuste «colores» de A → data-colores en <html>). Solo los colores que AVISAN (bien, error, cuidado, elegido)
+   cambian; lo que es contenido (el pH, la flama, una muestra) no. Las piezas usan var(--cv-bien), etc. Paleta de
+   Okabe e Ito: se distinguen con las dos formas comunes de daltonismo; además, el estado nunca va solo en el color. */
+html{ --cv-bien:#2E7D32; --cv-error:#C62828; --cv-cuidado:#B26A00; --cv-elegido:#1F5FA8; }
+html[data-colores="rojo-verde"]{ --cv-bien:#0072B2; --cv-error:#D55E00; --cv-cuidado:#A07000; --cv-elegido:#CC79A7; }
+html[data-colores="azul-amarillo"]{ --cv-bien:#007A5E; --cv-error:#C2185B; --cv-cuidado:#5E5E5E; --cv-elegido:#7A3E9D; }
+html[data-colores="rojo-verde"] .cv-aj, html[data-colores="azul-amarillo"] .cv-aj{ --aj-acento: var(--cv-elegido); }
