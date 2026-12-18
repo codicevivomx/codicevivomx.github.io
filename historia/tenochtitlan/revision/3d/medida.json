@@ -1,0 +1,22 @@
+{
+ "fecha": "2026-12-18T18:27:42.255Z",
+ "pantalla": "1920 × 1080 a 1×",
+ "listo": true,
+ "carga_ms": 2159,
+ "carga_kb": 1859,
+ "total_kb": 16980,
+ "capturas": [
+  "ciudad",
+  "entrada",
+  "chinampas"
+ ],
+ "fps_media": 145,
+ "fps_1pct": 26,
+ "cuadros": 7939,
+ "segundos": 55,
+ "tris_visibles_max": 882962,
+ "llamadas_max": 45,
+ "descargado_kb": 10871,
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti (0x00002489) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "errores": []
+}

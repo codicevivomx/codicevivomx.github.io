@@ -116,3 +116,29 @@ de arriba desde todas (de 13 a 46 m delante), y la espalda del templo no la ve n
   Pasa sobre todo en las orillas de los edificios vistos de lado.
 - Lo que nadie pintó toma el color de lo pintado más cercano, y donde no hay nada cerca, un tono medio apagado.
   «Marcar lo sin pintar» lo pone en rojo.
+
+## La ciudad completa en mosaicos (`ciudad.html`, 18 dic)
+
+Toda la maqueta (isla, calzadas, acueducto, chinampas, Iztapalapa y lago) partida en **mosaicos de 500 × 500 m** con
+los tres niveles de `RECORRIDO.md`, **en color plano por vértice, sin pintar** (los colores de `color.png`). Sirve
+para probar los vuelos entre las 11 paradas antes de gastar créditos.
+
+| Archivo | Qué es |
+|---|---|
+| `ciudad.html`, `ciudad.js` | La página: las 11 paradas como botones, «Recorrido» (vuela por todas: arco de altura, 2.5 s + 1 s por cada 300 m), nivel por mosaico según la distancia a la cámara; lo cercano se suelta a más de 600 m. `?medir` deja los fps en `data-fps`. |
+| `ciudad/` | 284 `.glb` (meshopt, gltfpack 1.3.0 `-cc -vp 14`) y `mosaicos.json` (triángulos y KB por mosaico y nivel). |
+| `fuentes/mosaicos.py` | Corta la maqueta en Blender: **cerca** (solo mosaicos a menos de 300 m de una parada) con la geometría completa sin gente ni objetos sueltos; **medio**, una caja por manzana con el color mezclado de paja y azotea, placas de chinampa, templos y calzadas; **lejos**, la isla y las chinampas como planos y las calzadas como cintas; `fondo.glb`, lago y orilla. |
+| `fuentes/armar-mosaicos.mjs` | Comprime cada mosaico y suma los pesos. |
+| `fuentes/probar-ciudad.mjs` | Mide fps con la GPU (1920 × 1080) durante el recorrido y guarda capturas en `../revision/3d/`. |
+| `vistas-ciudad.json` | Las cinco cámaras nuevas sobre la ciudad (c6 a c10); sus guías están en `../referencias/nuevas/`. |
+
+```sh
+T=<carpeta de trabajo fuera del repo>
+# Blender, con el semáforo (unos 20 s):
+blender -b historia/tenochtitlan/maqueta.blend -P historia/tenochtitlan/prueba-3d/fuentes/mosaicos.py -- "$T"
+node historia/tenochtitlan/prueba-3d/fuentes/armar-mosaicos.mjs "$T"     # unos 15 min (un gltfpack por archivo)
+# con el semáforo:
+node historia/tenochtitlan/prueba-3d/fuentes/probar-ciudad.mjs
+```
+
+Las cifras medidas y lo que falta están en `docs/maqueta-revision.md`.
