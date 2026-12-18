@@ -1,7 +1,7 @@
 # PR de A · `demo/microscopio` → `main`
 
 Para Gato, antes de abrir el PR (A va primero en la fusión). **El PR no está abierto**: lo abres tú cuando lo pruebes.
-La rama trae 52 commits sobre `main` (`git log --oneline origin/main..origin/demo/microscopio`).
+La rama trae 56 commits sobre `main` (`git log --oneline origin/main..origin/demo/microscopio`).
 
 ## Qué trae
 
@@ -13,7 +13,8 @@ La rama trae 52 commits sobre `main` (`git log --oneline origin/main..origin/dem
 | **Sonidos continuos** (18 dic) | `S.seguir(evento, fuente, {curva})` sigue un valor que cambia: un continuo sube y baja su volumen (hervor, flama), un efecto se repite al ritmo del valor (goteo). `deOllin(M, id, campo)` lee el valor de Ollin. Conectado: el vaso de Ollin hierve con sonido (`ollin/vaso.hierve`) | `kit/caquiztli.js`, `interactivos/ollin/ollin-prueba.js`, `docs/sonido.md` §0 |
 | **Sonido en cada paso de Guíame** (18 dic) | Cada renglón del registro lleva el paso vigente; `kit/sonidos/guiones.js` dice qué debe sonar (y qué nunca) en cada paso; `revisarSonido()` lo compara. Lo esperado puede llegar hasta 1.5 s después de cumplirse el paso (el clic del revólver llega al terminar de girar) | `kit/caquiztli-nucleo.js`, `kit/sonidos/guiones.js`, `captura-demo.mjs` |
 | **Ajustes del aparato** | Volumen, sonidos vetados, estilo de mano, calidad (Avanzadas), ciudad/altitud, letra grande, alto contraste, reducir movimiento, **colores** (normal, rojo-verde, azul-amarillo; la pide B) y **«Modo clase / Preparar para proyector»**, que ahora es un solo ajuste (`modoClase`, quita la mano; quien tenía guardado `proyector` pasa solo). Sin datos personales y sin red | `kit/ajustes.js` (la pantalla es de B) |
-| **Cámara** | Ya no queda bajo la mesa; «Controles alternativos» cabe a 360–412 px | `kit/camara.js` |
+| **Cámara** | Ya no queda bajo la mesa; «Controles alternativos» cabe a 360–412 px. **Arreglo del 18 dic** (regresión que halló C): el piso del punto que se mira ya no es lo más bajo de las mallas, sino lo más bajo entre las mallas y lo que la pieza misma puso como mirada; un pellizco o la rueda siguen sin poder bajarlo. Antes tumbaba 66 pruebas del mechero y 1 de la balanza | `kit/camara.js` |
+| **Vocabulario y Ollin** (18 dic) | Acción «apagar» para `cerillo.apaga` y `flama.apaga` de C (la sala aún no tiene sonido: `revisar:sonido` lo avisa). Ollin da `burbujeo` 0–1 (qué tan fuerte hierve, del vapor que sale) y el hervor lo sigue | `kit/caquiztli-nucleo.js`, `kit/ollin/termico.js` |
 | **Microscopio** | Arranque en frío sin NaN; cerrar el ocular a medio arrastre sin NaN; sonido por Caquiztli | `microscopio-demo/demo.js` |
 | **Estereoscopio** | Sonido por Caquiztli | `estereoscopio/estereo.js` |
 | **Pruebas y CI** | Mono para todas las piezas (`probar-mono.mjs`, `PANTALLA=`), suite del microscopio en 4 tandas, `turno.mjs` con cola justa, `revisar:sonido`, `revisar:ajustes`, `revisar:duenos`, tipos y linter | `.github/workflows/revisar.yml`, `plantilla/modelos/kit-instrumentos/fuentes/` |
@@ -49,10 +50,15 @@ La rama trae 52 commits sobre `main` (`git log --oneline origin/main..origin/dem
   al prender el sonido.
 - **No medido en un cel real**: los cuadros lentos del ocular a 40× (bug 4 de la noche) y el pellizco sobre paneles
   (`data-sin-pellizco` es opcional y ninguna pieza lo usa aún).
-- **Nombres de B**: el boceto de la pantalla de Ajustes (`historia/tenochtitlan`) usa otros nombres de clave
-  (`letra`, `contraste`, `movimiento`, `mano`, `clase`…). Al conectar la pantalla hay que usar los de `kit/ajustes.js`.
+- **Pantalla de Ajustes de B**: revisada el 18 dic. `kit/ajustes-pantalla.js` (`historia/tenochtitlan`) usa los mismos
+  10 nombres que `kit/ajustes.js` y su `ajustes.js` es idéntico; solo el boceto HTML viejo usaba otros nombres.
 - **Continuos solo en Ollin**: la flama y el goteo tienen su receta en `docs/sonido.md`, pero ninguna pieza los usa
-  aún. Ollin no da la intensidad del burbujeo: el hervor suena a todo o nada.
+  aún. El `burbujeo` de Ollin es una escala (1 = 0.2 g/s de vapor), no física medida: si el hervor suena
+  muy bajo o muy alto en el cel, se ajusta `BURBUJEO_G_S`.
+- **«apagar» sin sonido**: si C declara un evento con esa acción antes de que Gato agregue un sonido a la sala, la CI
+  falla.
+- **«Ajustar el cero» de la balanza a 1280** falla en la rama de C con y sin la línea de la cámara: no es del kit;
+  se lo pasé a C.
 - **Conflictos con la rama de C**: los dos tocamos `docs/carriles/C.md`, el armado de las piezas y los archivos del
   kit que C usa. Si C fusiona antes, hay que volver a correr `npm run armar`.
 
@@ -78,3 +84,10 @@ El 18 dic (después de lo nuevo): `revisar:sonido` 520 revisiones, `revisar:ajus
 No corrí aquí las suites de las piezas de C (balanza, mechero, separación, termómetro, probeta, pH, dinamómetro,
 clasifica, vacunas): su armado cambió porque `kit/sonido.js` y `kit/calidad.js` traen `kit/ajustes.js`. Las corre la CI
 al subir; si alguna falla, es lo primero que hay que ver.
+
+**18 dic, tarde (arreglo de la cámara, «apagar», burbujeo):** node limpio (`revisar:sonido` 520, `revisar:ajustes` 33,
+`probar-ollin` con el burbujeo, tipos, lint, `armar:revisar`, `revisar:duenos`). Chrome en mi rama: `probar-camara.mjs`
+TODO BIEN, `probar-ollin-pagina.mjs` TODO BIEN, `captura-estereo.mjs` 70 ok, `captura-demo.mjs` 4 tandas 118 + 90 + 106 + 7 ok, 0 fallas (la tanda 1 tuvo una vez un tropiezo de tiempo, 2965 ms
+en «selector en el ocular»; repetida, 1408 ms y sin fallas). Chrome en la rama
+de C (`instrumentos/piezas` en 7a34735) con mi `camara.js`: mechero `tubo,combustion,practicas,prueba` 41 ok y `guia`
+37 ok, 0 fallas; balanza `tecnica` 121 ok y 1 falla («Ajustar el cero» a 1280, que no es de la cámara).
