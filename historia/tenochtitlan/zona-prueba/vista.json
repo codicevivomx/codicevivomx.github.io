@@ -1,0 +1,14 @@
+{
+ "nota": "Vista de la zona de prueba (datos.json → zona_prueba_oriente → camara). maqueta.py --extra=zona-prueba/vista.json deja las guías para pintar en referencias/nuevas/zona-prueba-oriente/. Metros de la maqueta: X este, Y norte, Z arriba.",
+ "vistas": [
+  { "id": "zona-prueba-oriente", "nombre": "Barrio al oriente del recinto, con canal y chinampas, a 45 m", "pos": [860, -120, 45], "mira": [520, 0, 2], "lente_mm": 28,
+    "no_inventar": [
+      "Casas de un solo piso: ninguna de dos pisos, ni torres, ni balcones.",
+      "Lo rosa de guia.png es techo de paja (zacate) a dos o cuatro aguas: no son tejas ni techos de madera.",
+      "Las azoteas son planas, encaladas, con un pretil bajo: sin almenas ni adornos.",
+      "Cada cercado es un muro bajo de adobe con una sola entrada hacia la calle; las casas miran al patio, no a la calle.",
+      "Los embarcaderos son de piedra con escalones al agua: sin barcos de vela ni muelles de tablas.",
+      "Al fondo, el recinto y el Templo Mayor como están en la maqueta: no agregues pirámides."
+    ] }
+ ]
+}

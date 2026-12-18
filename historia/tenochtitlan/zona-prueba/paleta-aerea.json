@@ -1,0 +1,241 @@
+{
+ "nota": "Generado por zona-prueba/pintado.py. «aerea»: mediana del color pintado (sRGB) de cada tipo de la máscara en la vista aérea pintada, lejos de las orillas; «pixeles»: cuántos. «derivados»: tipos que la aérea no tiene y su regla.",
+ "aerea": {
+  "agua": [
+   102,
+   136,
+   158
+  ],
+  "isla": [
+   190,
+   156,
+   122
+  ],
+  "calzada": [
+   110,
+   103,
+   83
+  ],
+  "templo": [
+   210,
+   182,
+   153
+  ],
+  "plataforma": [
+   203,
+   166,
+   130
+  ],
+  "casa": [
+   178,
+   145,
+   111
+  ],
+  "calle": [
+   185,
+   158,
+   129
+  ],
+  "cultivo": [
+   106,
+   114,
+   74
+  ]
+ },
+ "pixeles": {
+  "agua": 193920,
+  "isla": 303067,
+  "calzada": 31813,
+  "templo": 10950,
+  "plataforma": 292355,
+  "casa": 280407,
+  "calle": 7550,
+  "cultivo": 544
+ },
+ "derivados": {
+  "techo_paja": {
+   "color": [
+    175,
+    144,
+    90
+   ],
+   "regla": "tono de paja (38°) con el valor del suelo de la aérea y algo más de saturación"
+  },
+  "azotea": {
+   "color": [
+    214,
+    186,
+    156
+   ],
+   "regla": "estuco del templo de la aérea"
+  },
+  "cimiento": {
+   "color": [
+    162,
+    133,
+    104
+   ],
+   "regla": "plataforma de la aérea, 20 % más oscura"
+  },
+  "patio": {
+   "color": [
+    196,
+    161,
+    126
+   ],
+   "regla": "suelo de la isla de la aérea"
+  },
+  "altar": {
+   "color": [
+    210,
+    182,
+    153
+   ],
+   "regla": "estuco del templo de la aérea"
+  },
+  "temazcal": {
+   "color": [
+    160,
+    130,
+    100
+   ],
+   "regla": "casa de la aérea, 10 % más oscura"
+  },
+  "embarcadero": {
+   "color": [
+    173,
+    141,
+    110
+   ],
+   "regla": "plataforma de la aérea, 15 % más oscura"
+  },
+  "hueco": {
+   "color": [
+    62,
+    51,
+    39
+   ],
+   "regla": "casa de la aérea, muy oscura"
+  },
+  "canal": {
+   "color": [
+    102,
+    136,
+    158
+   ],
+   "regla": "como «agua» de la aérea"
+  },
+  "chinampa": {
+   "color": [
+    106,
+    114,
+    74
+   ],
+   "regla": "como «cultivo» de la aérea"
+  },
+  "orilla": {
+   "color": [
+    190,
+    156,
+    122
+   ],
+   "regla": "como «isla» de la aérea"
+  },
+  "dique": {
+   "color": [
+    110,
+    103,
+    83
+   ],
+   "regla": "como «calzada» de la aérea"
+  },
+  "puente": {
+   "color": [
+    110,
+    103,
+    83
+   ],
+   "regla": "como «calzada» de la aérea"
+  },
+  "canoa": {
+   "color": [
+    110,
+    103,
+    83
+   ],
+   "regla": "como «calzada» de la aérea"
+  },
+  "persona": {
+   "color": [
+    178,
+    145,
+    111
+   ],
+   "regla": "como «casa» de la aérea"
+  },
+  "acueducto": {
+   "color": [
+    203,
+    166,
+    130
+   ],
+   "regla": "como «plataforma» de la aérea"
+  },
+  "mercancia": {
+   "color": [
+    178,
+    145,
+    111
+   ],
+   "regla": "como «casa» de la aérea"
+  },
+  "puesto": {
+   "color": [
+    178,
+    145,
+    111
+   ],
+   "regla": "como «casa» de la aérea"
+  },
+  "objeto": {
+   "color": [
+    178,
+    145,
+    111
+   ],
+   "regla": "como «casa» de la aérea"
+  },
+  "estuco": {
+   "color": [
+    210,
+    182,
+    153
+   ],
+   "regla": "como «templo» de la aérea"
+  },
+  "pintura_roja": {
+   "color": [
+    210,
+    182,
+    153
+   ],
+   "regla": "como «templo» de la aérea"
+  },
+  "pintura_azul": {
+   "color": [
+    210,
+    182,
+    153
+   ],
+   "regla": "como «templo» de la aérea"
+  },
+  "arbol": {
+   "color": [
+    78,
+    91,
+    56
+   ],
+   "regla": "verde de las chinampas de la aérea, 20 % más oscuro y algo más frío"
+  }
+ }
+}

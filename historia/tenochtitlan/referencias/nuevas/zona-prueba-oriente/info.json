@@ -1,0 +1,39 @@
+{
+ "vista": "Barrio al oriente del recinto, con canal y chinampas, a 45 m",
+ "pos": [
+  860,
+  -120,
+  45
+ ],
+ "mira": [
+  520,
+  0,
+  2
+ ],
+ "lente_mm": 28,
+ "no_inventar": [
+  "Nada europeo ni posterior a 1519: caballos, ruedas, carretas, velas de barco, vidrio, hierro, tejas, arcos de medio punto, letreros o escritura.",
+  "Cada mancha magenta de guia.png es una persona y solo eso: ni más ni menos personas de las que hay, y ninguna convertida en bulto, poste o estatua.",
+  "Lo gris de guia.png («sin_fuente») no tiene forma conocida: píntalo sobrio, sin relieves, esculturas ni adornos inventados.",
+  "No muevas ni agregues edificios, calles, canales ni horizonte: los bordes de bordes.png mandan.",
+  "Casas de un solo piso: ninguna de dos pisos, ni torres, ni balcones.",
+  "Lo rosa de guia.png es techo de paja (zacate) a dos o cuatro aguas: no son tejas ni techos de madera.",
+  "Las azoteas son planas, encaladas, con un pretil bajo: sin almenas ni adornos.",
+  "Cada cercado es un muro bajo de adobe con una sola entrada hacia la calle; las casas miran al patio, no a la calle.",
+  "Los embarcaderos son de piedra con escalones al agua: sin barcos de vela ni muelles de tablas.",
+  "Al fondo, el recinto y el Templo Mayor como están en la maqueta: no agregues pirámides."
+ ],
+ "profundidad": {
+  "rango_m": [
+   78.44,
+   14392.0
+  ],
+  "medida": "distancia sobre el eje de la cámara (Z de vista)",
+  "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",
+  "codigo": "valor = 1 + (max - d) / (max - min) · 65534; 65535 = más cerca, 1 = más lejos, 0 = cielo"
+ },
+ "resolucion": [
+  1920,
+  1080
+ ]
+}
