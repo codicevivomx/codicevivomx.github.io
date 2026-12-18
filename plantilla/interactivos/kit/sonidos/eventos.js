@@ -100,4 +100,18 @@ export const EVENTOS = {
   "balanza/base.recarga": "metal · golpe",
   "balanza/base.cruje": "metal · crujir",
   "balanza/pano.frota": "tela · frotar",
+  // termómetro (C; el mechero suena con «mechero/…»)
+  "termometro/agua.sirve": "agua · chapotear",
+  "termometro/agua.hierve": "agua · burbujear",
+  "termometro/agua.chasquea": "agua · burbuja",
+  "termometro/vaso.cambia": "vidrio · golpe suave",
+  "termometro/vaso.estrella": "vidrio · romper",
+  "termometro/termometro.asienta": "vidrio · golpe suave",
+  "termometro/termometro.sumerge": "agua · chapotear",
+  "termometro/termometro.fondo": "vidrio · golpe suave",
+  "termometro/termometro.estrella": "vidrio · romper",
+  "termometro/pinza.diente": "metal · clic",
+  "termometro/pinza.abajo": "metal · golpe",
+  "termometro/lectura.paralaje": "pantalla · aviso",
+  "termometro/minuto.marca": "pantalla · tocar",
 };

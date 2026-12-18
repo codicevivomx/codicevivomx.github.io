@@ -16,9 +16,12 @@ import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
-import { bucle, sonar, alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
-import { preparar, tocar as suena } from "../sonidos-piezas/sonidos.js";   // sonido propio (CC0): el vidrio delgado del termómetro contra el vaso
-preparar(["termometro"]);
+import { alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { crearSonido } from "../kit/caquiztli.js";
+import { reflejarEnPagina } from "../kit/ajustes.js";
+// 17 dic · Caquiztli: la pieza dice qué pasó y el motor elige el sonido (kit/sonidos/eventos.js); el mechero suena con «mechero/…»
+const S = crearSonido({ pieza: "termometro" });
+reflejarEnPagina();
 import { cargarDatos } from "../kit/datos.js";
 import { compilar } from "../kit/condicion.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
@@ -352,7 +355,7 @@ function pasoVaso(h) {
   if (E.tipo_de_flama === "luminosa" && E.volumen_del_vaso > 0 && !E.vaso_estrellado) { tHollin = Math.min(1, tHollin + h / 8); if (tHollin > 0.25) E.hollin = true; }
   if (hayFlama() && E.volumen_del_vaso <= 0 && !E.vaso_estrellado) {
     tVacio += h;
-    if (tVacio > 4) { E.vaso_estrellado = true; tVacio = 0; sonar.crujido(); vibrar(40); aviso("¡Crac! El vaso vacío se estrelló con la flama. Apaga el mechero y pon otro vaso en «Vaso»: el agua va antes de encender."); }
+    if (tVacio > 4) { E.vaso_estrellado = true; tVacio = 0; S.suena("vaso.estrella"); vibrar(40); aviso("¡Crac! El vaso vacío se estrelló con la flama. Apaga el mechero y pon otro vaso en «Vaso»: el agua va antes de encender."); }
   } else tVacio = 0;
 }
 
@@ -386,7 +389,7 @@ function actualizarModelo(t) {
     raizT.position.lerpVectors(traslado.de.p, pose.p, e);
     raizT.position.y += Math.sin(k * Math.PI) * 0.04;
     raizT.quaternion.slerpQuaternions(traslado.de.q, qTmp, e);
-    if (k >= 1) { traslado = null; sonar.pinza(); }
+    if (k >= 1) { traslado = null; S.suena("termometro.asienta"); }
   } else { raizT.position.copy(pose.p); raizT.quaternion.copy(qTmp); }
   mano.visible = E.sujeto === "mano" && !traslado;
   dedo.visible = E.dedo_en_bulbo;
@@ -463,7 +466,7 @@ function esperarMinuto() {
   if (!calentando() && E.minuto === 0) { aviso("Enciende el mechero: la tabla cuenta desde que se enciende."); return; }
   const m0 = Math.floor(E.minuto);
   pasoAgua(m0 + 1 - E.minuto); E.minuto = m0 + 1;
-  tocoAlgo(); sonar.interruptor();
+  tocoAlgo(); S.suena("minuto.marca");
 }
 
 // ---------------------------------------------------------------- avisos y errores (estándar §2 y §4: con consecuencia)
@@ -498,9 +501,9 @@ function revisarErrores(s, alResponder = false) {
     if (pasa && !e.activo) {
       if (e.cuenta) { sesion.error(e.id); E.errores_de_cuidado++; }
       if (!BLOQUEAN.includes(e.id) && !YA_AVISADOS.includes(e.id)) { aviso(TEXTO_ERROR[e.id]?.(s) || e.consecuencia); vibrar(30); }
-      if (e.id === "toca_el_fondo") suena("termometro");
-      if (e.id === "choque_termico") { E.estrellado = true; sonar.crujido(); }
-      if (e.id === "paralaje") { E.errores_de_paralaje++; E.ojosMeta = 0; sonar.pinza(); }
+      if (e.id === "toca_el_fondo") S.suena("termometro.fondo");
+      if (e.id === "choque_termico") { E.estrellado = true; S.suena("termometro.estrella"); }
+      if (e.id === "paralaje") { E.errores_de_paralaje++; E.ojosMeta = 0; S.suena("lectura.paralaje"); }
       cambio();
     }
     e.activo = pasa;
@@ -513,9 +516,11 @@ function moverAlto(mm, soltar = false) {
   if (E.sujeto !== "pinza") return;
   const v = +limitar(mm, 0, ALTO_MAX).toFixed(1);
   if (v === E.alto) return;
-  if (Math.floor(v / 5) !== Math.floor(E.alto / 5)) sonar.trinquete(0.3);
-  if (v === 0 && E.alto > 0) { suena("termometro", { gan: 0.8 }); vibrar(15); }
+  if (Math.floor(v / 5) !== Math.floor(E.alto / 5)) S.suena("pinza.diente", { fuerza: 0.3 });
+  if (v === 0 && E.alto > 0) { S.suena("pinza.abajo", { fuerza: 0.8 }); vibrar(15); }
+  const i0 = inmersion();
   E.alto = v; tocoAlgo();
+  if (i0 <= 0 && inmersion() > 0) S.suena("termometro.sumerge", { fuerza: 0.4 });   // el bulbo entra al agua
   if (soltar) cambio();
 }
 function sujetar() {                               // tocar el termómetro: estuche → pinza → mano → pinza; fuera del agua → estuche
@@ -539,13 +544,13 @@ function dejarEnOrilla() {
   rodar = { t0: performance.now() };
   cambio();
 }
-function terminarRodar() { rodar = null; sonar.crujido(); vibrar(40); cambio(); }
+function terminarRodar() { rodar = null; S.suena("termometro.estrella"); vibrar(40); cambio(); }
 function servir(mL = 50, temp = AGUA_LLAVE) {
   if (E.vaso_estrellado) { aviso("Está estrellado: no lo uses. Pon otro vaso en «Vaso»."); return; }
   if (E.volumen_del_vaso >= 250) { aviso("Ya tiene 250 mL: con más se derrama al hervir."); return; }
   const v = Math.min(250, E.volumen_del_vaso + mL), dentro = v - E.volumen_del_vaso;
   E.temperatura_del_agua = E.volumen_del_vaso > 0 ? (E.temperatura_del_agua * E.volumen_del_vaso + temp * dentro) / v : temp;
-  E.volumen_del_vaso = v; sonar.servir(); vibrar(8); tocoAlgo();
+  E.volumen_del_vaso = v; S.suena("agua.sirve"); vibrar(8); tocoAlgo();
 }
 function llenar(tipo) {                            // la lista «Vaso»: vaciar, o 200 mL de la llave, tibia o con hielo
   if (hayFlama()) { aviso("Apaga el mechero antes de cambiar el agua."); return; }
@@ -553,7 +558,7 @@ function llenar(tipo) {                            // la lista «Vaso»: vaciar,
   E.anotaciones = []; E.minAnotado = -1; E.minuto = 0; E.lecturas_anotadas = 0; E.lecturas_en_ebullicion = 0;
   if (tipo === "vaciar") { E.volumen_del_vaso = 0; E.hielo = 0; E.temperatura_del_agua = E.ambiente; }
   else { E.volumen_del_vaso = 200; E.temperatura_del_agua = TEMPS[tipo]; E.hielo = tipo === "hielo" ? 3 : 0; }
-  sonar.vidrio(); tocoAlgo();
+  S.suena("vaso.cambia"); tocoAlgo();
 }
 // «Controles alternativos» (y pruebas): encender completo (cerillo, gas y aire → azul) o apagar; con la mano se hace en el 3D
 function mechero(v = !E.encendido) { MQ.mechero(v); sincronizarMechero(); tocoAlgo(); }
@@ -1004,9 +1009,9 @@ let tAnt = 0;
 function cuadro(t) {
   const dt = Math.min(100, t - (tAnt || t)); tAnt = t;   // tope de 100 ms: en un celular lento (menos de 20 cuadros/s) el experimento no corre más despacio
   if (CAM && E.modo === "normal") CAM.revisar(t);
-  bucle("hervor", hirviendo(), 0.45);   // la flama y el gas los lleva el mechero (quemador.js)
+  if (hirviendo()) S.suena("agua.hierve", { fuerza: 0.45 });   // la flama y el gas los lleva el mechero (quemador.js)
   if (MQ && $("respuesta").hidden) { if (MQ.paso(dt / 1000)) sucio = true; sincronizarMechero(); }
-  if (calentando() && !hirviendo() && E.temperatura_del_agua > 75 && Math.random() < dt / 600) sonar.hervor();   // antes de hervir: chasquidos suaves
+  if (calentando() && !hirviendo() && E.temperatura_del_agua > 75 && Math.random() < dt / 600) S.suena("agua.chasquea", { fuerza: 0.5 });   // antes de hervir: chasquidos suaves
   if (viaje) {
     const k = Math.min(1, (t - viaje.t0) / viaje.dur), e = suave(k);
     camara.position.lerpVectors(viaje.p0, viaje.p1, e);
