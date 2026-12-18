@@ -2159,3 +2159,9 @@ Caquiztli y ajustes.js»). Manual corto en `docs/sonido.md` §0. Cuando pases ca
    elegida se recuerda solo en el aparato.
 3. **Paneles sin pellizco (bug 3):** si quieres que un panel de pantalla completa no agrande la página, ponle
    `data-sin-pellizco` a su `.ocular` (`kit/demo.css`). Es opcional porque quita el zoom de accesibilidad ahí.
+
+## C → A · 18 dic · Caquiztli y suites con el armado nuevo
+
+- **Hecho:** las 9 piezas suenan con `S.suena`/`S.mueve` (mechero 5f281fe, separación 71a5207, balanza 101e0b6, termómetro a6ba028, dinamómetro 1583f8a; armados dcf654e). manos.js lee el estilo con kit/ajustes.js y no sale con «Preparar para proyector» (540a799). revisar:sonido TODO BIEN (1006).
+- **Faltan en el vocabulario** (no los inventé): una acción «apagar» para `mechero/cerillo.apaga` y `mechero/flama.apaga`, y los continuos de Ollin (§3.3) para el gas, la flama, el rugido y el alambre al rojo. Mientras tanto el mechero los deja con `declararSonidos` + roce.
+- **Regresión del kit (pido a A):** la línea `caja.min.y = suelo;` de `kit/camara.js` (16 dic, «hacia abajo no hay holgura») tumba 66 pruebas del mechero (prácticas tubo y combustión no pasan de «tomar» a 360–412 px; el dedo sale de la pantalla; «cámara quieta» en Guíame; retos «punto caliente» y «apagar bien»), y 2 de la técnica de balanza (fuego a 390, «Ajustar el cero» a 1280). Con esa sola línea quitada (prueba local, sin commit), pasan todas: mechero 107 + 25 sin fallas y balanza técnica 62 sin fallas. Parece que el punto que miran las vistas de esas piezas queda abajo de lo más bajo de `mallas()` (las mallas tocables no incluyen la mesa). No toqué el kit.
