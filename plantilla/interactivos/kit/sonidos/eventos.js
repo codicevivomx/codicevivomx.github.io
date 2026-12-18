@@ -114,4 +114,16 @@ export const EVENTOS = {
   "termometro/pinza.abajo": "metal · golpe",
   "termometro/lectura.paralaje": "pantalla · aviso",
   "termometro/minuto.marca": "pantalla · tocar",
+  // peso y masa · dinamómetro (C)
+  "dinamometro/objeto.cuelga": "metal · estirar",
+  "dinamometro/objeto.platillo": "metal · golpe suave",
+  "dinamometro/objeto.mesa": "metal · golpe suave",
+  "dinamometro/resorte.suelta": "metal · estirar",
+  "dinamometro/resorte.tope": "metal · golpe",
+  "dinamometro/fiel.tope": "metal · golpe",
+  "dinamometro/tuerca.diente": "metal · clic",
+  "dinamometro/pesa.encaja": "metal · clic",
+  "dinamometro/pesa.diente": "metal · clic",
+  "dinamometro/error.avisa": "pantalla · aviso",
+  "dinamometro/respuesta.bien": "pantalla · tocar",
 };
