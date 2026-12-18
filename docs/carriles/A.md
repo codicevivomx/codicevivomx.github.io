@@ -1051,3 +1051,15 @@ vocabulario o no tiene sonidos en el banco, avísame: se agrega al núcleo o a l
   gasto de gas en Ollin (`gas_suelto`).
 - **Ajustes de B:** su pantalla (`kit/ajustes-pantalla.js`, rama `historia/tenochtitlan`) usa los mismos 10 nombres
   que `kit/ajustes.js`, y su `ajustes.js` es idéntico al mío.
+
+## 18 dic · Para B · revisión de la maqueta antes de `maqueta-final-v3`
+
+En `docs/revision-maqueta-por-A.md`, como lista problema · gravedad · cómo arreglarlo. No toqué tus archivos.
+
+- **Altas:**
+  - sin cerros ni volcanes, y la vista aérea lo prohíbe (A1, A2);
+  - ahuejotes y árboles en cubos grises (B1, B2);
+  - el 3D: material de doble cara y lo «cerca» con mosaicos enteros, donde 51 % de sus triángulos queda a más de 300 m de cualquier parada (D1, D2);
+  - falta medir en un cel (D7).
+- **Medido en mi copia:** sin tarjeta, en tamaño de cel, 9 → 11 fps con un solo lado y 2 hilos; el tope real es el
+  número de triángulos visibles (880 000 contra 150 000).
