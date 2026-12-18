@@ -75,14 +75,14 @@ GUIA = {
     "persona":    ((255, 0, 255),   "Una persona (de pie, sentada, cargando o remando). Nunca es una caja, un poste ni una estatua."),
     "puesto":     ((255, 128, 0),   "Petate tendido en el suelo donde se vende. No es un edificio ni una mesa."),
     "mercancia":  ((255, 255, 0),   "Mercancía o carga: ollas, cestos, montones de grano, mantas dobladas, esteras enrolladas, bultos."),
-    "objeto":     ((0, 255, 255),   "Utensilio: metate, comal sobre tres piedras o remo."),
+    "objeto":     ((0, 255, 255),   "Utensilio: metate, comal sobre tres piedras, remo o leña apilada."),
     "canoa":      ((128, 0, 0),     "Canoa de un solo tronco."),
     "agua":       ((0, 0, 255),     "Agua: lago o canal."),
     "vegetacion": ((0, 160, 0),     "Vegetación: chinampa, cultivo o árbol (en la maqueta los árboles son cajas altas: son árboles, no torres)."),
     "muro":       ((255, 255, 255), "Construcción con fuente: templo, plataforma, casa, acueducto."),
     "puerta":     ((64, 64, 64),    "Vano de puerta."),
     "suelo":      ((150, 100, 50),  "Suelo: isla, plaza, calle, calzada, orilla o dique."),
-    "madera":     ((96, 56, 16),    "Vigas de madera de un puente."),
+    "madera":     ((96, 56, 16),    "Vigas de madera: de un puente o las que asoman bajo una azotea."),
     "techo_paja": ((255, 170, 200),  "Techo de paja (zacate) a dos o cuatro aguas, sobre una casa de adobe. Es paja: no tejas, ni madera, ni lámina."),
     "sin_fuente": ((128, 128, 128), "Construcción cuya forma no tiene fuente: píntala sobria, sin relieves, esculturas ni adornos."),
     "cielo":      ((190, 220, 255), "Cielo."),
@@ -489,8 +489,10 @@ FORMAS = {
     "metate": [(-0.2, 0, 0.08, 0.26, 0, 0.13), (0.2, 0.1, 0.07, 0.07, 0, 0.08), (0.2, -0.1, 0.07, 0.07, 0, 0.08), (-0.13, 0, 0.28, 0.32, 0.12, 0.19), (0.14, 0, 0.28, 0.32, 0.08, 0.15), (-0.02, 0, 0.08, 0.38, 0.19, 0.25)],
     # comal: disco sobre tres piedras
     "comal":  [(0.22, 0, 0.16, 0.16, 0, 0.17), (-0.11, 0.19, 0.16, 0.16, 0, 0.17), (-0.11, -0.19, 0.16, 0.16, 0, 0.17)] + _oct(0, 0, 0.66, 0.17, 0.2),
+    # leña: palos apilados contra la barda (tres abajo, dos en medio, uno arriba)
+    "lena":   [(0, -0.2, 1.1, 0.12, 0, 0.12), (0.03, 0, 1.0, 0.12, 0, 0.12), (-0.02, 0.2, 1.1, 0.12, 0, 0.12), (0, -0.1, 1.05, 0.12, 0.12, 0.24), (0.02, 0.1, 0.95, 0.12, 0.12, 0.24), (0, 0, 1.0, 0.12, 0.24, 0.36)],
 }
-TIPO_FORMA = {"petate": "puesto", "metate": "objeto", "comal": "objeto"}   # las demás son «mercancia»
+TIPO_FORMA = {"petate": "puesto", "metate": "objeto", "comal": "objeto", "lena": "objeto"}   # las demás son «mercancia»
 
 def repetir(nombre, tipo, gris, X, Y, Z, R, partes, extra):
     """Las mismas partes repetidas en cada punto (X, Y, Z, rumbo R°), en una sola malla."""
@@ -951,96 +953,311 @@ def mallas_tejado(nombre, tipo, gris, cx, cy, lx, ly, z0, z1, cum, rot, extra=No
     return ob
 
 class Piezas:
-    """Junta cajas y techos (en coordenadas de la retícula u, v) por (tipo, parte) y al final los pasa al mundo."""
+    """Junta cajas y techos (en coordenadas de la retícula u, v) por (tipo, parte) y al final los pasa al mundo.
+    «a»: giro propio de la pieza en grados (se suma al de la retícula)."""
     def __init__(s): s.cajas, s.techos = {}, {}
-    def caja(s, tipo, parte, u, v, lu, lv, z0, z1):
-        s.cajas.setdefault((tipo, parte), []).append((u, v, lu, lv, z0, z1))
-    def techo(s, tipo, parte, u, v, lu, lv, z0, z1, cum, gira):   # gira: la cumbrera corre a lo largo de v
-        s.techos.setdefault((tipo, parte), []).append((u, v, lu, lv, z0, z1, cum, gira))
+    def caja(s, tipo, parte, u, v, lu, lv, z0, z1, a=0.0):
+        s.cajas.setdefault((tipo, parte), []).append((u, v, lu, lv, z0, z1, a))
+    def techo(s, tipo, parte, u, v, lu, lv, z0, z1, cum, gira, a=0.0):   # gira: la cumbrera corre a lo largo de v
+        s.techos.setdefault((tipo, parte), []).append((u, v, lu, lv, z0, z1, cum, gira, a))
     def mallas(s, nombre, R, gris_de, extra):
         obs = []
         for (tipo, parte), L in s.cajas.items():
             a = np.array(L, dtype=np.float64); x, y = R["a_mundo"](a[:, 0], a[:, 1])
-            obs.append(mallas_cajas("%s_%s_%s" % (nombre, parte, tipo), COL, tipo, gris_de(parte), x, y, a[:, 2], a[:, 3], a[:, 4], a[:, 5], R["rot"], {**extra, "parte": parte}))
+            obs.append(mallas_cajas("%s_%s_%s" % (nombre, parte, tipo), COL, tipo, gris_de(parte), x, y, a[:, 2], a[:, 3], a[:, 4], a[:, 5], R["rot"] + a[:, 6], {**extra, "parte": parte}))
         for (tipo, parte), L in s.techos.items():
             a = np.array(L, dtype=np.float64); x, y = R["a_mundo"](a[:, 0], a[:, 1]); g = a[:, 7] > 0.5
             lx = np.where(g, a[:, 3], a[:, 2]); ly = np.where(g, a[:, 2], a[:, 3])   # el largo del techo va con la cumbrera
-            obs.append(mallas_tejado("%s_%s_%s" % (nombre, parte, tipo), tipo, gris_de(parte), x, y, lx, ly, a[:, 4], a[:, 5], a[:, 6], R["rot"] + 90.0 * g, {**extra, "parte": parte}))
+            obs.append(mallas_tejado("%s_%s_%s" % (nombre, parte, tipo), tipo, gris_de(parte), x, y, lx, ly, a[:, 4], a[:, 5], a[:, 6], R["rot"] + 90.0 * g + a[:, 8], {**extra, "parte": parte}))
         return obs
 
-def casa_suelta(P, rng, M, u, v, frente, fondo, z, lado, azotea, parte="casas"):
+class Marco:
+    """Marco propio de una pieza girada «a» grados alrededor de (u, v): p(dx, dy) → (u, v) de la retícula."""
+    def __init__(s, u, v, a=0.0):
+        s.u, s.v, s.a = u, v, a; r = math.radians(a); s.c, s.s = math.cos(r), math.sin(r)
+    def p(s, dx, dy): return s.u + dx * s.c - dy * s.s, s.v + dx * s.s + dy * s.c
+
+def caja_m(P, F, tipo, parte, dx, dy, lx, ly, z0, z1):
+    u, v = F.p(dx, dy); P.caja(tipo, parte, u, v, lx, ly, z0, z1, F.a)
+
+def casa_suelta(P, rng, M, u, v, frente, fondo, z, lado, azotea, parte="casas", a=0.0, cerca=False):
     """Casa de una pieza con el frente (largo) a lo largo del lado del cercado y la puerta hacia el patio.
-    lado: hacia dónde queda el patio visto desde la casa: (du, dv) unitario."""
+    lado: hacia dónde queda el patio visto desde la casa: (du, dv) unitario. a: giro de la casa (grados).
+    cerca: muros con grosor, puerta abierta con dintel, escalón, alero grueso (paja) o vigas que asoman (azotea).
+    Devuelve dónde queda la puerta por fuera (u, v), para poner ahí la vida del patio."""
     du, dv = lado; a_lo_largo_u = dv != 0   # con el patio al norte o al sur, el frente corre a lo largo de u
     lu, lv = (frente, fondo) if a_lo_largo_u else (fondo, frente)
-    ci = M["casa"]["cimiento"]
-    P.caja("cimiento", parte, u, v, lu + 0.1, lv + 0.1, z, z + ci["alto"])
+    F = Marco(u, v, a); ci = M["casa"]["cimiento"]; C = M["cerca"]; pt = M["puerta"]
+    caja_m(P, F, "cimiento", parte, 0, 0, lu + 0.1, lv + 0.1, z, z + ci["alto"])
+    h = rng.uniform(*(M["azotea"] if azotea else M["paja"])["muro"])
+    od = rng.uniform(-0.25, 0.25) * (frente - 1.2)   # dónde va la puerta a lo largo del frente
+    if a_lo_largo_u: px, py, nx, ny = od, dv * lv / 2, 0, dv          # puerta en la cara y = ±lv/2, mirando a ±v
+    else: px, py, nx, ny = du * lu / 2, od, du, 0
+    if not cerca:
+        caja_m(P, F, "casa", parte, 0, 0, lu, lv, z, z + h)
+        caja_m(P, F, "hueco", parte, px + nx * 0.04, py + ny * 0.04, 0.08 if nx else pt["ancho"], pt["ancho"] if nx else 0.08, z, z + pt["alto"])
+    else:
+        t = C["muro"]; g = pt["ancho"]
+        for (sx, sy) in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            if sy: cx_, cy_, L_, along_x = 0.0, sy * (lv / 2 - t / 2), lu, True
+            else: cx_, cy_, L_, along_x = sx * (lu / 2 - t / 2), 0.0, lv - 2 * t, False
+            if (sx, sy) == (nx, ny):   # el muro de la puerta: dos tramos, el vano y el dintel
+                d0 = od if along_x else od
+                l1 = (d0 - g / 2) + L_ / 2; l2 = L_ / 2 - (d0 + g / 2)
+                for (c_, l_) in ((-L_ / 2 + l1 / 2, l1), (L_ / 2 - l2 / 2, l2)):
+                    if l_ > 0.05:
+                        if along_x: caja_m(P, F, "casa", parte, c_, cy_, l_, t, z, z + h)
+                        else: caja_m(P, F, "casa", parte, cx_, c_, t, l_, z, z + h)
+                if along_x: caja_m(P, F, "casa", parte, d0, cy_, g + 0.02, t, z + pt["alto"], z + h)
+                else: caja_m(P, F, "casa", parte, cx_, d0, t, g + 0.02, z + pt["alto"], z + h)
+            elif along_x: caja_m(P, F, "casa", parte, cx_, cy_, L_, t, z, z + h)
+            else: caja_m(P, F, "casa", parte, cx_, cy_, t, L_, z, z + h)
+        # adentro, oscuro: la sombra del cuarto que se ve por el vano (para la guía es «puerta»)
+        caja_m(P, F, "hueco", parte, px - nx * (t + 0.35), py - ny * (t + 0.35), 0.08 if nx else g + 0.3, g + 0.3 if nx else 0.08, z, z + pt["alto"])
+        e0, e1 = C["escalon"]   # escalón de piedra en la puerta, por fuera
+        caja_m(P, F, "cimiento", parte, px + nx * e0 / 2, py + ny * e0 / 2, e0 if nx else g + 0.5, g + 0.5 if nx else e0, z, z + e1)
     if azotea:
-        k = M["azotea"]; h = rng.uniform(*k["muro"]); P.caja("casa", parte, u, v, lu, lv, z, z + h)
-        w = k["vuelo"]; P.caja("azotea", parte, u, v, lu + 2 * w, lv + 2 * w, z + h, z + h + k["losa"])
+        k = M["azotea"]; w = k["vuelo"]; caja_m(P, F, "azotea", parte, 0, 0, lu + 2 * w, lv + 2 * w, z + h, z + h + k["losa"])
         pr = k["pretil"]; zt = z + h + k["losa"]; b = pr["ancho"]
         for (pu_, pv_, pl, pw) in ((0, (lv + 2 * w - b) / 2, lu + 2 * w, b), (0, -(lv + 2 * w - b) / 2, lu + 2 * w, b), ((lu + 2 * w - b) / 2, 0, b, lv + 2 * w - 2 * b), (-(lu + 2 * w - b) / 2, 0, b, lv + 2 * w - 2 * b)):
-            P.caja("azotea", parte, u + pu_, v + pv_, pl, pw, zt, zt + pr["alto"])
+            caja_m(P, F, "azotea", parte, pu_, pv_, pl, pw, zt, zt + pr["alto"])
+        if cerca:   # vigas (morillos) que asoman bajo la losa en los dos lados largos
+            vg = C["viga"]; largo_x = lu >= lv; L_ = lu if largo_x else lv; n_ = max(2, int(L_ / vg["cada"]))
+            for j in range(n_):
+                d = -L_ / 2 + (j + 0.5) * L_ / n_
+                for sgn in (-1, 1):
+                    if largo_x: caja_m(P, F, "puente", parte, d, sgn * (lv / 2 + vg["sale"] / 2 - 0.05), vg["lado"], vg["sale"] + 0.1, z + h - vg["lado"] - 0.02, z + h - 0.02)
+                    else: caja_m(P, F, "puente", parte, sgn * (lu / 2 + vg["sale"] / 2 - 0.05), d, vg["sale"] + 0.1, vg["lado"], z + h - vg["lado"] - 0.02, z + h - 0.02)
     else:
-        k = M["paja"]; h = rng.uniform(*k["muro"]); P.caja("casa", parte, u, v, lu, lv, z, z + h)
-        a = k["alero"]; corto = min(lu, lv) + 2 * a; largo = max(lu, lv) + 2 * a
+        k = M["paja"]; al = k["alero"]; corto = min(lu, lv) + 2 * al; largo = max(lu, lv) + 2 * al
         alto = corto / 2 * rng.uniform(*k["pendiente"])
         cum = largo / 2 if rng.random() > k["a_cuatro_aguas"] else max(0.3, largo / 2 - corto / 2 * 0.9)
-        P.techo("techo_paja", parte, u, v, lu + 2 * a, lv + 2 * a, z + h - 0.1, z + h + alto, cum, 1.0 if lv > lu else 0.0)
-    pt = M["puerta"]; dp = 0.04
-    if a_lo_largo_u: P.caja("hueco", parte, u + rng.uniform(-0.25, 0.25) * (frente - 1.2), v + dv * (lv / 2 + dp), pt["ancho"], 0.08, z, z + pt["alto"])
-    else: P.caja("hueco", parte, u + du * (lu / 2 + dp), v + rng.uniform(-0.25, 0.25) * (frente - 1.2), 0.08, pt["ancho"], z, z + pt["alto"])
+        z0 = z + h - 0.1; uu, vv = F.p(0, 0)
+        P.techo("techo_paja", parte, uu, vv, lu + 2 * al, lv + 2 * al, z0, z0 + alto, cum, 1.0 if lv > lu else 0.0, a)
+        if cerca:   # orilla gruesa de la paja: una banda bajo el alero, todo alrededor
+            e = 0.22; LU, LV = lu + 2 * al, lv + 2 * al
+            for (dx, dy, lx_, ly_) in ((0, LV / 2 - e / 2, LU, e), (0, -LV / 2 + e / 2, LU, e), (LU / 2 - e / 2, 0, e, LV - 2 * e), (-LU / 2 + e / 2, 0, e, LV - 2 * e)):
+                caja_m(P, F, "techo_paja", parte, dx, dy, lx_, ly_, z0 - 0.2, z0 + 0.02)
+    return F.p(px + nx * 1.1, py + ny * 1.1)
 
-def temazcal(P, rng, M, u, v, z, gira, hacia=1):
-    t = M["temazcal"]; L, A = t["largo"], t["ancho"]; lu, lv = (A, L) if gira else (L, A)
-    P.caja("temazcal", "temazcales", u, v, lu, lv, z, z + t["alto"])
-    P.techo("temazcal", "temazcales", u, v, lu + 0.1, lv + 0.1, z + t["alto"] - 0.05, z + t["alto"] + t["boveda"], (L + 0.1) / 2 - 0.4, 1.0 if gira else 0.0)
+def temazcal(P, rng, M, u, v, z, gira, hacia=1, a=0.0):
+    t = M["temazcal"]; L, A = t["largo"], t["ancho"]; lu, lv = (A, L) if gira else (L, A); F = Marco(u, v, a)
+    caja_m(P, F, "temazcal", "temazcales", 0, 0, lu, lv, z, z + t["alto"])
+    P.techo("temazcal", "temazcales", u, v, lu + 0.1, lv + 0.1, z + t["alto"] - 0.05, z + t["alto"] + t["boveda"], (L + 0.1) / 2 - 0.4, 1.0 if gira else 0.0, a)
     h = t["hornillo"]; off = hacia * (L / 2 + h["lado"] / 2)
-    if gira: P.caja("temazcal", "temazcales", u, v + off, h["lado"], h["lado"], z, z + h["alto"])
-    else: P.caja("temazcal", "temazcales", u + off, v, h["lado"], h["lado"], z, z + h["alto"])
+    if gira: caja_m(P, F, "temazcal", "temazcales", 0, off, h["lado"], h["lado"], z, z + h["alto"])
+    else: caja_m(P, F, "temazcal", "temazcales", off, 0, h["lado"], h["lado"], z, z + h["alto"])
+
+class Ocupado:
+    """Rectángulos ocupados dentro de un solar (u0, v0, u1, v1), para que casas, temazcal y altar no se encimen."""
+    def __init__(s, lim): s.lim = lim; s.r = []
+    def cabe(s, u0, v0, u1, v1, holgura=0.5):
+        a, b, c, d = s.lim
+        if u0 < a or v0 < b or u1 > c or v1 > d: return False
+        return all(u1 + holgura <= p[0] or p[2] + holgura <= u0 or v1 + holgura <= p[1] or p[3] + holgura <= v0 for p in s.r)
+    def pon(s, u0, v0, u1, v1): s.r.append((u0, v0, u1, v1))
+
+def extension(fr, fo, a, a_lo_largo_u):   # medio largo en u y en v de una casa girada «a» (su caja envolvente)
+    c, s_ = abs(math.cos(math.radians(a))), abs(math.sin(math.radians(a)))
+    lu, lv = (fr, fo) if a_lo_largo_u else (fo, fr)
+    return (lu * c + lv * s_) / 2 + 0.15, (lu * s_ + lv * c) / 2 + 0.15
+
+def solar_cercado(P, rng, M, u0, v0, u1, v1, z, calle, p_az, cerca, vida, n_max=None):
+    """Un cercado en el rectángulo (u0, v0)-(u1, v1) de la retícula, con la entrada en el lado «calle» (−1 sur, 1 norte),
+    casas sueltas alrededor de un patio irregular, temazcal, altar y vida (lista: (clase, u, v, z, rumbo relativo))."""
+    cc = M["cercado"]; b = cc["ancho"]; hc = rng.uniform(*cc["alto"]); g = cc["entrada"]
+    uc = (u0 + u1) / 2; W = u1 - u0; H = v1 - v0
+    ge = uc + rng.uniform(-(W / 2 - g - 0.6), W / 2 - g - 0.6)   # dónde va la entrada a lo largo del lado de la calle
+    vc_calle = v1 - b / 2 if calle > 0 else v0 + b / 2; vc_fondo = v0 + b / 2 if calle > 0 else v1 - b / 2
+    l1 = (ge - g / 2) - u0; l2 = u1 - (ge + g / 2)
+    P.caja("casa", "cercados", u0 + l1 / 2, vc_calle, l1, b, z, z + hc); P.caja("casa", "cercados", u1 - l2 / 2, vc_calle, l2, b, z, z + hc)
+    P.caja("casa", "cercados", uc, vc_fondo, W, b, z, z + hc)
+    P.caja("casa", "cercados", u0 + b / 2, (v0 + v1) / 2, b, H - 2 * b, z, z + hc); P.caja("casa", "cercados", u1 - b / 2, (v0 + v1) / 2, b, H - 2 * b, z, z + hc)
+    if cerca:   # jambas de la entrada, un poco más altas que la barda
+        for s_ in (-1, 1): P.caja("casa", "cercados", ge + s_ * (g / 2 + 0.22), vc_calle, 0.45, 0.45, z, z + hc + 0.25)
+    a_, b_, c_, d_ = u0 + b, v0 + b, u1 - b, v1 - b   # adentro
+    # patio irregular: un rectángulo recortado al azar en cada lado y el paso desde la entrada
+    rc = M["patio"]["recorte"]; pa = [a_ + rng.uniform(*rc), b_ + rng.uniform(*rc), c_ - rng.uniform(*rc), d_ - rng.uniform(*rc)]
+    zp = z + M["patio"]["alto"]
+    if pa[2] - pa[0] > 1 and pa[3] - pa[1] > 1: P.caja("patio", "patios", (pa[0] + pa[2]) / 2, (pa[1] + pa[3]) / 2, pa[2] - pa[0], pa[3] - pa[1], z, zp)
+    if calle > 0: P.caja("patio", "patios", ge, (pa[3] + d_) / 2, g + 0.4, max(0.2, d_ - pa[3]), z, zp)
+    else: P.caja("patio", "patios", ge, (b_ + pa[1]) / 2, g + 0.4, max(0.2, pa[1] - b_), z, zp)
+    O = Ocupado((a_, b_, c_, d_))
+    O.pon(ge - g / 2 - 0.3, d_ - 2.6 if calle > 0 else b_, ge + g / 2 + 0.3, d_ if calle > 0 else b_ + 2.6)   # el paso de la entrada queda libre
+    k = M["casa"]; n = int(rng.choice(k["por_solar"], p=k["pesos"]))
+    if n_max: n = min(n, n_max)
+    lados = [(0, -calle), (1, 0), (-1, 0)]; rng.shuffle(lados); lados.append((0, calle))   # al final, el lado de la calle (junto a la entrada)
+    puertas = []
+    for (du, dv) in lados:
+        if len(puertas) >= n: break
+        for intento in range(6):
+            fr = rng.uniform(*k["frente"]) * (1 - 0.12 * intento); fo = rng.uniform(*k["fondo"])
+            a = (rng.choice([-1, 1]) * rng.uniform(*k["giro"]["grados"])) if rng.random() < k["giro"]["parte"] else 0.0
+            sep = rng.uniform(0, k["despegada"]["hasta"]) if rng.random() < k["despegada"]["parte"] else 0.0
+            eu, ev = extension(fr, fo, a, dv != 0)
+            if dv:
+                cv_ = (d_ - ev - sep) if dv > 0 else (b_ + ev + sep); lim = (c_ - a_) / 2 - eu
+                if lim <= 0: continue
+                cu_ = (a_ + c_) / 2 + rng.uniform(-lim, lim)
+            else:
+                cu_ = (c_ - eu - sep) if du > 0 else (a_ + eu + sep); lim = (d_ - b_) / 2 - ev
+                if lim <= 0: continue
+                cv_ = (b_ + d_) / 2 + rng.uniform(-lim, lim)
+            if O.cabe(cu_ - eu, cv_ - ev, cu_ + eu, cv_ + ev):
+                O.pon(cu_ - eu, cv_ - ev, cu_ + eu, cv_ + ev)
+                puertas.append(casa_suelta(P, rng, M, cu_, cv_, fr, fo, z, (-du, -dv), rng.random() < p_az, "casas", a, cerca)); break
+    t = M["temazcal"]
+    if rng.random() < t["parte"]:   # en un rincón del lado de la calle, lejos de la entrada
+        lado_t = 1 if ge < uc else -1; tu = uc + lado_t * ((c_ - a_) / 2 - t["largo"] / 2 - 1.0); tv = (d_ - t["ancho"] / 2 - 0.2) if calle > 0 else (b_ + t["ancho"] / 2 + 0.2)
+        if O.cabe(tu - t["largo"] / 2 - 1.0, tv - t["ancho"] / 2, tu + t["largo"] / 2 + 1.0, tv + t["ancho"] / 2, 0.3):
+            O.pon(tu - t["largo"] / 2 - 1.0, tv - t["ancho"] / 2, tu + t["largo"] / 2 + 1.0, tv + t["ancho"] / 2); temazcal(P, rng, M, tu, tv, z, False, -lado_t)
+    def suelto(lado, holgura=0.3):   # un lugar libre en el patio para algo de «lado» × «lado»
+        for _ in range(8):
+            pu_, pv_ = rng.uniform(a_ + lado, c_ - lado), rng.uniform(b_ + lado, d_ - lado)
+            if O.cabe(pu_ - lado / 2, pv_ - lado / 2, pu_ + lado / 2, pv_ + lado / 2, holgura): O.pon(pu_ - lado / 2, pv_ - lado / 2, pu_ + lado / 2, pv_ + lado / 2); return pu_, pv_
+        return None
+    al = M["altar_patio"]
+    if rng.random() < al["parte"]:
+        q = suelto(al["lado"] + 0.6)
+        if q: P.caja("altar", "altares", q[0], q[1], al["lado"], al["lado"], z, z + al["alto"])
+    # vida del patio: metate y comal junto a una puerta, ollas y leña, gente
+    V = M["vida"]
+    if puertas:
+        pu_, pv_ = puertas[int(rng.integers(len(puertas)))]
+        if rng.random() < V["metate"]: vida.append(("metate", pu_, pv_, zp, rng.uniform(0, 360)))
+        if rng.random() < V["comal"]:
+            pu2, pv2 = puertas[int(rng.integers(len(puertas)))]; vida.append(("comal", pu2 + rng.uniform(-0.8, 0.8), pv2 + rng.uniform(-0.8, 0.8), zp, 0.0))
+    for _ in range(int(rng.integers(V["ollas"][0], V["ollas"][1] + 1))):
+        q = suelto(0.5, 0.1)
+        if q: vida.append(("olla", q[0], q[1], zp, 0.0))
+    if rng.random() < V["lena"]:   # leña apilada contra la barda del fondo
+        lu_ = rng.uniform(a_ + 1, c_ - 1); lv_ = (b_ + 0.35) if calle > 0 else (d_ - 0.35)
+        if O.cabe(lu_ - 0.6, lv_ - 0.3, lu_ + 0.6, lv_ + 0.3, 0.0): O.pon(lu_ - 0.6, lv_ - 0.3, lu_ + 0.6, lv_ + 0.3); vida.append(("lena", lu_, lv_, zp, 0.0))
+    if rng.random() < V["gente"]:
+        for _ in range(int(rng.integers(1, V["gente_max"] + 1))):
+            q = suelto(0.8, 0.2)
+            if q: vida.append(("sentado" if rng.random() < .55 else "persona", q[0], q[1], zp, 90.0 * int(rng.integers(0, 4)) + rng.uniform(-20, 20)))
+
+def solar_hueco(P, rng, M, u, v, w, z, arboles, R):
+    """Solar sin casas: huerta con camellones o tierra con un árbol."""
+    if rng.random() < M["hueco"]["huerta"]:
+        n_ = int(rng.integers(4, 8)); paso = (w - 2) / n_
+        for j in range(n_): P.caja("cultivo", "huertas", u - (w - 2) / 2 + (j + 0.5) * paso, v, paso * 0.55, w - 2.5, z, z + 0.2)
+    arboles.append(R["a_mundo"](u + rng.uniform(-w / 4, w / 4), v + rng.uniform(-w / 4, w / 4)))
+
+def templos_de_barrio(R, m, celda):
+    """Manzanas (bu, bv) que llevan templo de barrio: por cada celda de «celda» m del mundo, la manzana completa
+    (todos sus solares en el barrio) más cerca del centro de la celda, si está a menos de 0.35 celda.
+    Usa todos los solares del barrio, no solo los de la zona: así no cambia con el tamaño de la zona."""
+    bu = np.floor((R["u"] - R["ou"]) / R["Pu"]).astype(int); bv = np.floor(R["v"] / R["Pv"]).astype(int)
+    llaves, cuenta = np.unique(np.stack([bu, bv], 1), axis=0, return_counts=True)
+    llaves = llaves[cuenta == R["nu"] * R["nv"]]
+    if not len(llaves): return set()
+    cx, cy = R["a_mundo"](llaves[:, 0] * R["Pu"] + R["ou"] + R["Pu"] / 2, llaves[:, 1] * R["Pv"] + R["Pv"] / 2)
+    ix, iy = np.floor(cx / celda), np.floor(cy / celda); sal = set()
+    for c in set(zip(ix.tolist(), iy.tolist())):
+        s_ = (ix == c[0]) & (iy == c[1]); d = np.hypot(cx[s_] - (c[0] + .5) * celda, cy[s_] - (c[1] + .5) * celda)
+        j = int(np.argmin(d))
+        if d[j] < 0.35 * celda: sal.add(tuple(int(q) for q in llaves[s_][j]))
+    return sal
+
+def templo_barrio(P, M, R, bu, bv, z):
+    tb = M["templo_barrio"]; lu, lv = R["lu"], R["lv"]
+    u0 = bu * R["Pu"] + R["ou"] + R["au"]; v0 = bv * R["Pv"] + R["av"]
+    W, H = R["nu"] * lu, R["nv"] * lv; uc, vc = u0 + W / 2, v0 + H / 2
+    P.caja("patio", "templo_barrio", uc, vc, W, H, z, z + 0.15)                       # plaza
+    zb = z + 0.15; cuerpos = tb["cuerpos"]
+    for lado_, alto_ in cuerpos: P.caja("plataforma", "templo_barrio", uc, vc, lado_, lado_, zb, zb + alto_); zb += alto_
+    esc = tb["escalera"]; base = cuerpos[0][0]; npel = 10; huella = 0.45; hp = (zb - z - 0.15) / npel
+    for j in range(npel):   # escalinata al poniente, peldaño por peldaño
+        lj = huella * (npel - j); P.caja("plataforma", "templo_barrio", uc - base / 2 - lj / 2, vc, lj, esc, z + 0.15 + j * hp, z + 0.15 + (j + 1) * hp)
+    al, an, alt = tb["adoratorio"]; P.caja("casa", "templo_barrio", uc + 0.5, vc, an, al, zb, zb + alt)
+    P.caja("hueco", "templo_barrio", uc + 0.5 - an / 2 - 0.04, vc, 0.08, 1.2, zb, zb + 1.9)
+    P.techo("techo_paja", "templo_barrio", uc + 0.5, vc, an + 0.9, al + 0.9, zb + alt - 0.1, zb + alt + 2.6, max(0.3, (al + 0.9) / 2 - 1.0), 1.0)
+
+def ahuejotes_de_tiras(rng, M, m, R, u, v, z_tira, arboles_ch):
+    """Ahuejotes en la orilla de las tiras de un solar de chinampa: en algunas orillas, uno cada 3 a 9 m y de 5.5 a 11 m."""
+    k = m["chinampa"]; A, cw = k["ancho"], k["canal"]; fondo = k["casa"]["fondo"] if k.get("casa") else 0
+    ah = M["chinampa"]["ahuejotes"]; lu, lv = R["lu"], R["lv"]
+    n_t = max(1, int((lu + cw) // (A + cw))); Lc = lv - fondo - cw; vc = v - fondo / 2
+    for off in (np.arange(n_t) - (n_t - 1) / 2) * (A + cw):
+        for sgn in (-1, 1):
+            if rng.random() >= ah["orilla"]: continue
+            t = -Lc / 2 + rng.uniform(0.4, ah["separacion"][0])
+            while t < Lc / 2 - 0.3:
+                arboles_ch.append((*R["a_mundo"](u + off + sgn * (A / 2 - 0.2), vc + t), z_tira, rng.uniform(*ah["alto"])))
+                t += rng.uniform(*ah["separacion"])
+
+def embarcaderos(P, M, m, R, en, z, vida):
+    """Al final de cada calle E-O de las casas, si más allá hay agua o chinampas: muelle de piedra con escalones y canoas."""
+    em = M["embarcadero"]; sv_ = m["entre_manzanas_v"]; L, A, ne = em["largo"], em["ancho"], em["escalones"]
+    islas = [x["medidas"]["poligono"] for x in D["elementos"] if x["tipo"] == "isla"]
+    chin = [x["medidas"]["zona"] for x in D["elementos"] if x.get("forma") == "patrón urbano" and x["medidas"].get("contenido") == "chinampa"]
+    bu = np.floor((R["u"] - R["ou"]) / R["Pu"]).astype(int); bv = np.floor(R["v"] / R["Pv"]).astype(int)
+    for fila in np.unique(bv):
+        s_ = bv == fila; vs = fila * R["Pv"] + sv_["canal"] + sv_["calle"] / 2
+        for sgn, ue in ((1, R["u"][s_].max() + R["lu"] / 2), (-1, R["u"][s_].min() - R["lu"] / 2)):
+            xm, ym = R["a_mundo"](np.array([ue + sgn * 6.0]), np.array([vs]))
+            fuera = not any(dentro(xm, ym, pol)[0] for pol in islas) or any(dentro(xm, ym, pol)[0] for pol in chin)
+            xe, ye = R["a_mundo"](np.array([ue]), np.array([vs]))
+            if not fuera or not en(xe, ye)[0]: continue
+            for j in range(ne):   # muelle de piedra con escalinata que baja al agua, hacia afuera
+                paso = L / ne; zt = z - j * (z - 0.15) / ne
+                P.caja("embarcadero", "embarcaderos", ue + sgn * paso * (j + 0.5), vs, paso, A, -0.5, zt)
+            for j in range(em["canoas"]):
+                vida.append(("canoa" if j else "remero", ue + sgn * (L / 2 + 0.6), vs + (1 if j else -1) * (A / 2 + 0.55), 0.0, 0.0 if sgn > 0 else 180.0))
 
 def barrio_detalle(e):
-    M = e["medidas"]; zona = M["zona"]; rng = np.random.default_rng(M["semilla"])
+    M = e["medidas"]; zona = M["zona"]
     extra = {"id": e["id"], "certeza": e["certeza"]}; sinf = set(e.get("partes_sin_fuente", []))
     gris_de = lambda parte: parte in sinf
-    obs = []; personas = []; arboles = []
-    for bid in M["barrios"]:
+    C = M["cerca"]; camaras = np.array([p["camara"]["pos"][:2] for p in D.get("viaje", {}).get("pasos", [])], dtype=np.float64).reshape(-1, 2)
+    cerca_de = lambda x, y: bool(len(camaras)) and float(np.min(np.hypot(camaras[:, 0] - x, camaras[:, 1] - y))) < C["radio"]
+    ap = M["azotea_parte"]; centros = np.array(ap["centros"], dtype=np.float64)
+    def parte_azotea(x, y):
+        dc = float(np.min(np.hypot(centros[:, 0] - x, centros[:, 1] - y)))
+        return ap["maximo"] - (ap["maximo"] - ap["minimo"]) * min(1, max(0, (dc - ap["toda_hasta"]) / (ap["ninguna_desde"] - ap["toda_hasta"])))
+    obs = []; figs = []; arboles = []; arboles_ch = []; cuenta = {"cerca": 0, "lejos": 0, "huecos": 0, "dobles": 0, "templos": 0}
+    for ib, bid in enumerate(M["barrios"]):
         b = next(x for x in D["elementos"] if x["id"] == bid); m = b["medidas"]; R = reticula(m); z = m["z"]
         en = lambda x, y, R=R: manzana_en_zona(R, x, y, zona)
-        partes = [(bid + "_casas", 8)] if m["contenido"] == "chinampa" else [(bid, 8), (bid + "_puertas", 8), (bid + "_bardas", 8), (bid + "_jacales", 8), (bid + "_jacales_techo", 6)]
+        es_chin = m["contenido"] == "chinampa"
+        partes = [(bid + "_casas", 8), (bid + "_arboles", 8)] if es_chin else [(bid, 8), (bid + "_puertas", 8), (bid + "_bardas", 8), (bid + "_jacales", 8), (bid + "_jacales_techo", 6)]
         quitadas = {n: quitar_piezas(OBJ[n], k, en) for n, k in partes if n in OBJ}
         x, y = R["a_mundo"](R["u"], R["v"]); sel = en(x, y)
         U, V, KU, KV = R["u"][sel], R["v"][sel], R["ku"][sel], R["kv"][sel]
-        P = Piezas(); lu, lv = R["lu"], R["lv"]
-        # templo de barrio: la manzana de casas comunes más cerca del punto pedido
-        manzana_templo = None
-        if bid == "barrio_casas_tenochtitlan" and len(U):
-            tb = M["templo_barrio"]; d = np.hypot(x[sel] - tb["cerca_de"][0], y[sel] - tb["cerca_de"][1]); i0 = int(np.argmin(d))
-            manzana_templo = (math.floor((U[i0] - R["ou"]) / R["Pu"]), math.floor(V[i0] / R["Pv"]))
-            bu, bv = manzana_templo; u0 = bu * R["Pu"] + R["ou"] + R["au"]; v0 = bv * R["Pv"] + R["av"]
-            W, H = R["nu"] * lu, R["nv"] * lv; uc, vc = u0 + W / 2, v0 + H / 2
-            P.caja("patio", "templo_barrio", uc, vc, W, H, z, z + 0.15)                       # plaza
-            zb = z + 0.15; cuerpos = tb["cuerpos"]
-            for lado_, alto_ in cuerpos: P.caja("plataforma", "templo_barrio", uc, vc, lado_, lado_, zb, zb + alto_); zb += alto_
-            esc = tb["escalera"]; base = cuerpos[0][0]; npel = 10; huella = 0.45; hp = (zb - z - 0.15) / npel
-            for j in range(npel):   # escalinata al poniente, peldaño por peldaño
-                lj = huella * (npel - j); P.caja("plataforma", "templo_barrio", uc - base / 2 - lj / 2, vc, lj, esc, z + 0.15 + j * hp, z + 0.15 + (j + 1) * hp)
-            al, an, alt = tb["adoratorio"]; P.caja("casa", "templo_barrio", uc + 0.5, vc, an, al, zb, zb + alt)
-            P.caja("hueco", "templo_barrio", uc + 0.5 - an / 2 - 0.04, vc, 0.08, 1.2, zb, zb + 1.9)
-            P.techo("techo_paja", "templo_barrio", uc + 0.5, vc, an + 0.9, al + 0.9, zb + alt - 0.1, zb + alt + 2.6, max(0.3, (al + 0.9) / 2 - 1.0), 1.0)
+        P = Piezas(); lu, lv = R["lu"], R["lv"]; vida = []
+        BU = np.floor((U - R["ou"]) / R["Pu"]).astype(int); BV = np.floor(V / R["Pv"]).astype(int)
+        templos = templos_de_barrio(R, m, M["templo_barrio"]["celda"]) if bid.startswith("barrio_casas") else set()
+        hechas = set()
         for i in range(len(U)):
-            u, v = float(U[i]), float(V[i])
-            if manzana_templo and (math.floor((u - R["ou"]) / R["Pu"]), math.floor(v / R["Pv"])) == manzana_templo: continue
-            xw, yw = R["a_mundo"](u, v)
-            if m["contenido"] == "chinampa":   # jacal en el solar del extremo norte; a veces temazcal y una canoa en el canal
-                k = m["chinampa"]["casa"]; vs = v + lv / 2 - k["fondo"] / 2
-                fr, fo = rng.uniform(*M["casa"]["frente"]), rng.uniform(*M["casa"]["fondo"])
-                casa_suelta(P, rng, M, u + rng.uniform(-3, 3), vs + 0.5, fr, fo, z, (0, -1), False, "casas_chinampa")
-                if rng.random() < M["temazcal"]["parte"]: temazcal(P, rng, M, u + (5.5 if rng.random() < .5 else -5.5), vs, z, True)
-                if rng.random() < 0.5: arboles.append((u + rng.uniform(-6, 6), vs + rng.uniform(-3, 3)))
+            u, v = float(U[i]), float(V[i]); bu, bv = int(BU[i]), int(BV[i])
+            if (bu, bv) not in hechas:   # primera vez que se ve la manzana: templo y canoas del canal
+                hechas.add((bu, bv)); rm = np.random.default_rng([M["semilla"], ib, bu + 100000, bv + 100000, 7])
+                if (bu, bv) in templos: templo_barrio(P, M, R, bu, bv, z); cuenta["templos"] += 1
+                su = m["entre_manzanas_u"]
+                if not es_chin and su["canal"] > 0:
+                    za = m["canal_hundido"]["z_agua"] if m.get("canal_hundido") else z + 0.03
+                    for _ in range(int(rm.integers(M["vida"]["canoas_manzana"][0], M["vida"]["canoas_manzana"][1] + 1))):
+                        vida.append(("canoa" if rm.random() < .6 else "remero", bu * R["Pu"] + R["ou"] + su["canal"] / 2, bv * R["Pv"] + R["av"] + rm.uniform(2, R["nv"] * lv - 2), za, 90.0 + 180.0 * (rm.random() < .5)))
+            if (bu, bv) in templos: continue
+            rng = np.random.default_rng([M["semilla"], ib, bu + 100000, bv + 100000, int(KU[i]), int(KV[i])])   # un sorteo por solar: igual en la zona o en la ciudad
+            xw, yw = R["a_mundo"](u, v); cerca = cerca_de(xw, yw); cuenta["cerca" if cerca else "lejos"] += 1
+            if es_chin:   # jacal (o dos, o ninguno) en el solar del extremo norte, fuera de fila; temazcal, árbol, canoa
+                k = m["chinampa"]["casa"]; vs = v + lv / 2 - k["fondo"] / 2; ch = M["chinampa"]
+                r_ = rng.random(); n_ = 0 if r_ < ch["ninguna"] else (2 if r_ < ch["ninguna"] + ch["dos"] else 1)
+                us_ = [u + rng.uniform(-ch["mover"][0], ch["mover"][0])] if n_ == 1 else ([u - rng.uniform(3.5, 5), u + rng.uniform(3.5, 5)] if n_ == 2 else [])
+                for uu in us_:
+                    fr, fo = rng.uniform(*M["casa"]["frente"]), rng.uniform(*M["casa"]["fondo"])
+                    if n_ == 2: fr = min(fr, 5.5)
+                    d_ = casa_suelta(P, rng, M, uu, vs + rng.uniform(-ch["mover"][1], ch["mover"][1]) * 0.6, fr, fo, z, (0, -1), False, "casas_chinampa", rng.uniform(-ch["giro"], ch["giro"]), cerca)
+                    if rng.random() < M["vida"]["lena"] * 0.6: vida.append(("lena", d_[0] + rng.uniform(1.2, 2), d_[1], z, 0.0))
+                    if rng.random() < M["vida"]["gente"] * 0.6: vida.append(("persona", d_[0] + rng.uniform(-1, 1), d_[1] - 0.6, z, -90.0 + rng.uniform(-30, 30)))
+                if n_ < 2 and rng.random() < M["temazcal"]["parte"]: temazcal(P, rng, M, u + (6.0 if (not us_ or us_[0] < u) else -6.0), vs, z, True)
+                if rng.random() < 0.5: arboles.append(R["a_mundo"](u + rng.uniform(-6, 6), vs + rng.uniform(-3, 3)))
+                ahuejotes_de_tiras(rng, M, m, R, u, v, m["chinampa"]["alto"], arboles_ch)
                 if KU[i] == 0 and rng.random() < 0.6:
-                    cx_, cy_ = R["a_mundo"](u - lu / 2 - R["au"] / 2, v + rng.uniform(-lv / 3, lv / 3))
-                    personas.append(("remero" if rng.random() < .5 else "canoa", cx_, cy_, 0.0, R["rot"] + 90 + 180 * (rng.random() < .5)))
+                    vida.append(("remero" if rng.random() < .5 else "canoa", u - lu / 2 - R["au"] / 2, v + rng.uniform(-lv / 3, lv / 3), 0.0, 90.0 + 180.0 * (rng.random() < .5)))
                 continue
             if bid == "barrio_nobles":   # crujías de azotea sobre plataforma, alrededor del patio, con árboles
                 k = M["nobles"]; ret = m["casa"]["retiro"]; w = lu - 2 * ret; zp = z + k["plataforma"]
@@ -1048,11 +1265,18 @@ def barrio_detalle(e):
                 cr = rng.uniform(*k["crujia"])
                 calle = -1 if KV[i] == 0 else 1
                 for (lado_, du, dv) in (("n", 0, 1), ("s", 0, -1), ("e", 1, 0), ("o", -1, 0)):
+                    if dv != calle and rng.random() < k["sin_crujia"]:   # ese lado es jardín con su barda
+                        if dv: P.caja("casa", "nobles", u, v + dv * (w / 2 - 0.2), w, 0.4, zp, zp + 2.2)
+                        else: P.caja("casa", "nobles", u + du * (w / 2 - 0.2), v, 0.4, w, zp, zp + 2.2)
+                        for _ in range(2): arboles.append(R["a_mundo"](u + du * (w / 2 - 3) + rng.uniform(-4, 4) * (1 - abs(du)), v + dv * (w / 2 - 3) + rng.uniform(-4, 4) * (1 - abs(dv))))
+                        continue
                     h = rng.uniform(*k["alto"]); largo = w if dv else w - 2 * cr
                     pu_, pv_ = u + du * (w / 2 - cr / 2), v + dv * (w / 2 - cr / 2)
                     trozos = [(pu_, pv_, largo)]
                     if dv == calle:   # entrada al centro del lado que da a la calle
                         g = 4.0; l2 = (largo - g) / 2; trozos = [(pu_ - (g / 2 + l2 / 2), pv_, l2), (pu_ + (g / 2 + l2 / 2), pv_, l2)]
+                        if cerca:   # dos escalones para subir a la plataforma
+                            for j_ in range(2): P.caja("cimiento", "nobles", pu_, v + dv * (w / 2 + 0.3 + 0.35 * (1 - j_)), g, 0.35 * (j_ + 1) + 0.25, z, z + k["plataforma"] * (j_ + 1) / 2)
                     for (tu, tv, tl) in trozos:
                         lu_, lv_ = (tl, cr) if dv else (cr, tl)
                         P.caja("casa", "nobles", tu, tv, lu_, lv_, zp, zp + h)
@@ -1064,65 +1288,47 @@ def barrio_detalle(e):
                         P.caja("azotea", "nobles", tu, tv + (lv_ / 2), lu_ + 0.2, pr, zp + h + 0.25, zp + h + 0.6); P.caja("azotea", "nobles", tu, tv - (lv_ / 2), lu_ + 0.2, pr, zp + h + 0.25, zp + h + 0.6)
                         P.caja("azotea", "nobles", tu + (lu_ / 2), tv, pr, lv_, zp + h + 0.25, zp + h + 0.6); P.caja("azotea", "nobles", tu - (lu_ / 2), tv, pr, lv_, zp + h + 0.25, zp + h + 0.6)
                 for _ in range(int(rng.integers(k["arboles"][0], k["arboles"][1] + 1))):
-                    arboles.append((u + rng.uniform(-(w / 2 - cr - 2), w / 2 - cr - 2), v + rng.uniform(-(w / 2 - cr - 2), w / 2 - cr - 2)))
+                    arboles.append(R["a_mundo"](u + rng.uniform(-(w / 2 - cr - 2), w / 2 - cr - 2), v + rng.uniform(-(w / 2 - cr - 2), w / 2 - cr - 2)))
                 if rng.random() < 0.5: P.caja("altar", "altares", u, v, 1.4, 1.4, zp, zp + 1.0)
+                for _ in range(int(rng.integers(0, 4))): vida.append(("persona" if rng.random() < .6 else "sentado", u + rng.uniform(-4, 4), v + rng.uniform(-4, 4), zp + 0.05, rng.uniform(0, 360)))
                 continue
-            # casa común: cercado con entrada a la calle, patio y 1-3 casas sueltas en los otros lados
-            cc = M["cercado"]; w = lu - 2 * cc["retiro"]; b = cc["ancho"]; hi = w / 2 - b
+            # casa común: un cercado (a veces dos, a veces el solar vacío) con retiro distinto en cada lado
             calle = -1 if KV[i] == 0 else 1     # fila de abajo da a la calle del sur; la de arriba, a la del norte
-            g = cc["entrada"]; ge = rng.uniform(-hi + g, hi - g) * 0.6
-            for (du, dv) in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-                if dv == calle:   # con hueco de entrada
-                    l1 = (ge - g / 2) + w / 2; l2 = w / 2 - (ge + g / 2)
-                    P.caja("casa", "cercados", u - w / 2 + l1 / 2, v + dv * (w / 2 - b / 2), l1, b, z, z + cc["alto"])
-                    P.caja("casa", "cercados", u + w / 2 - l2 / 2, v + dv * (w / 2 - b / 2), l2, b, z, z + cc["alto"])
-                elif dv: P.caja("casa", "cercados", u, v + dv * (w / 2 - b / 2), w, b, z, z + cc["alto"])
-                else: P.caja("casa", "cercados", u + du * (w / 2 - b / 2), v, b, w - 2 * b, z, z + cc["alto"])
-            P.caja("patio", "patios", u, v, w - 2 * b, w - 2 * b, z, z + M["patio"]["alto"])
-            ap = M["azotea_parte"]; dc = math.hypot(xw - ap["centro"][0], yw - ap["centro"][1])
-            p_az = ap["maximo"] - (ap["maximo"] - ap["minimo"]) * min(1, max(0, (dc - ap["toda_hasta"]) / (ap["ninguna_desde"] - ap["toda_hasta"])))
-            n = int(rng.choice(M["casa"]["por_solar"], p=M["casa"]["pesos"]))
-            lados = [(0, -calle), (1, 0), (-1, 0)]; rng.shuffle(lados)
-            for (du, dv) in lados[:n]:
-                fo = rng.uniform(*M["casa"]["fondo"])
-                fr = rng.uniform(*M["casa"]["frente"]) if dv else min(rng.uniform(*M["casa"]["frente"]), 2 * (hi - 4.3))
-                lim = (hi - fr / 2) if dv else max(0.0, (hi - 4.3) - fr / 2)
-                t_ = rng.uniform(-lim, lim)
-                if dv: cu_, cv_ = u + t_, v + dv * (hi - fo / 2)
-                else: cu_, cv_ = u + du * (hi - fo / 2), v + t_
-                casa_suelta(P, rng, M, cu_, cv_, fr, fo, z, (-du, -dv), rng.random() < p_az)
-            if rng.random() < M["temazcal"]["parte"]:   # en un rincón del lado de la calle
-                lado_t = 1 if ge < 0 else -1; t = M["temazcal"]
-                temazcal(P, rng, M, u + lado_t * (hi - t["largo"] / 2 - 1.3), v + calle * (hi - t["ancho"] / 2 - 0.2), z, False, -lado_t)
-            if rng.random() < M["altar_patio"]["parte"]:
-                al = M["altar_patio"]; P.caja("altar", "altares", u + rng.uniform(-1.5, 1.5), v + rng.uniform(-1.5, 1.5), al["lado"], al["lado"], z, z + al["alto"])
-            if rng.random() < M["gente_patio"]:
-                px_, py_ = R["a_mundo"](u + rng.uniform(-2.5, 2.5), v + rng.uniform(-2.5, 2.5))
-                personas.append(("sentado" if rng.random() < .6 else "persona", px_, py_, z + M["patio"]["alto"], R["rot"] + 90 * int(rng.integers(0, 4))))
-        # embarcaderos: al final de cada calle E-O de las casas comunes, en la orilla de las chinampas (x = orilla_x)
-        if bid == "barrio_casas_tenochtitlan":
-            em = M["embarcadero"]; ox = em["orilla_x"]; sv_ = m["entre_manzanas_v"]
-            vs = np.arange(-60, 60) * R["Pv"] + sv_["canal"] + sv_["calle"] / 2
-            us = (ox + vs * R["s"]) / R["c"]; xe, ye = R["a_mundo"](us, vs)
-            ok = dentro(xe, ye, zona) & dentro(xe - 3, ye, next(x for x in D["elementos"] if x["id"] == "isla_tenochtitlan")["medidas"]["poligono"])
-            for u_e, v_e in zip(us[ok], vs[ok]):
-                L, A, ne = em["largo"], em["ancho"], em["escalones"]
-                for j in range(ne):   # muelle de piedra con escalinata que baja al agua, hacia el oriente
-                    paso = L / ne; zt = z - j * (z - 0.15) / ne
-                    P.caja("embarcadero", "embarcaderos", u_e + paso * (j + 0.5), v_e, paso, A, -0.5, zt)
-                for j in range(em["canoas"]):
-                    cx_, cy_ = R["a_mundo"](u_e + L / 2 + 0.6, v_e + (1 if j else -1) * (A / 2 + 0.55))
-                    personas.append(("canoa" if j else "remero", cx_, cy_, 0.0, R["rot"]))
+            if rng.random() < M["hueco"]["parte"]:
+                cuenta["huecos"] += 1; solar_hueco(P, rng, M, u, v, lu, z, arboles, R); continue
+            rt = M["cercado"]["retiro"]; r4 = [rng.uniform(*rt) for _ in range(4)]   # oeste, sur, este, norte
+            u0, v0, u1, v1 = u - lu / 2 + r4[0], v - lv / 2 + r4[1], u + lu / 2 - r4[2], v + lv / 2 - r4[3]
+            if calle > 0: v1 = v + lv / 2 - min(r4[3], 0.6)    # del lado de la calle, la barda casi en el límite
+            else: v0 = v - lv / 2 + min(r4[1], 0.6)
+            p_az = parte_azotea(xw, yw)
+            if rng.random() < M["cercado"]["doble"]:   # dos cercados angostos en el mismo solar
+                cuenta["dobles"] += 1; um = (u0 + u1) / 2 + rng.uniform(-1, 1)
+                solar_cercado(P, rng, M, u0, v0, um - 0.15, v1, z, calle, p_az, cerca, vida, 2)
+                solar_cercado(P, rng, M, um + 0.15, v0, u1, v1, z, calle, p_az, cerca, vida, 2)
+            else:
+                solar_cercado(P, rng, M, u0, v0, u1, v1, z, calle, p_az, cerca, vida)
+        if bid.startswith("barrio_casas"): embarcaderos(P, M, m, R, en, z, vida)
         obs += P.mallas(e["id"] + "_" + bid.replace("barrio_", ""), R, gris_de, extra)
+        for (cl, u_, v_, z_, r_) in vida:   # la vida va al mundo con el giro de la retícula
+            xw, yw = R["a_mundo"](u_, v_); figs.append((cl, xw, yw, z_, R["rot"] + r_))
         print("DETALLE", bid, len(U), "solares en la zona; quitadas:", quitadas)
-    if arboles:
+    print("DETALLE cuenta", cuenta)
+    if arboles:   # árboles de patio y de huerta (cajas: tronco y copa)
         a = np.array(arboles); n = len(a); bz = 1.0 + 0.45
         obs.append(mallas_cajas(e["id"] + "_arboles", COL, "arbol", gris_de("arboles"), np.tile(a[:, 0], 2), np.tile(a[:, 1], 2),
                                 np.concatenate([np.full(n, 0.3), np.full(n, 3.2)]), np.concatenate([np.full(n, 0.3), np.full(n, 3.2)]),
                                 np.concatenate([np.full(n, bz - 0.45), np.full(n, bz + 1.6)]), np.concatenate([np.full(n, bz + 1.8), np.full(n, bz + 5.0)]), 0.0, {**extra, "parte": "arboles"}))
-    for clase in ("sentado", "persona", "canoa", "remero"):
-        pts = [(p[1], p[2], p[3], p[4]) for p in personas if p[0] == clase]
-        if pts: obs += figuras("%s_%s" % (e["id"], clase), clase, pts, gris_de("canoas" if clase in ("canoa", "remero") else "personas"), {**extra, "parte": clase})
+    if arboles_ch:   # ahuejotes: tronco, copa ancha abajo y angosta arriba, todo escalado con el alto de cada uno
+        ar = next(x for x in D["elementos"] if x["id"] == "barrio_chinampas_oriente")["medidas"]["chinampa"]["arboles"]
+        a = np.array(arboles_ch); n = len(a); X, Y, Z0, Hh = a.T; f = Hh / ar["alto"]
+        zc = Z0 + ar["tronco_alto"] * f; zm = zc + (Hh - ar["tronco_alto"] * f) * ar.get("copa_base_hasta", 0.5)
+        lado = np.concatenate([np.full(n, ar["tronco"]), ar.get("copa_base", ar["copa"]) * np.sqrt(f), ar["copa"] * np.sqrt(f)])
+        obs.append(mallas_cajas(e["id"] + "_ahuejotes", COL, "arbol", gris_de("ahuejotes"), np.tile(X, 3), np.tile(Y, 3), lado, lado,
+                                np.concatenate([Z0, zc, zm]), np.concatenate([zc, zm, Z0 + Hh]), np.tile(np.mod(np.arange(n) * 37.0, 90.0), 3), {**extra, "parte": "ahuejotes"}))
+    for clase in sorted(set(f_[0] for f_ in figs)):
+        pts = [(p[1], p[2], p[3], p[4]) for p in figs if p[0] == clase]
+        parte = "canoas" if clase in ("canoa", "remero") else ("personas" if clase in ("sentado", "persona") else "vida")
+        obs += figuras("%s_%s" % (e["id"], clase), clase, pts, gris_de(parte), {**extra, "parte": parte})
     return obs
 
 # la altura de la isla (para láminas de canal encima)
@@ -1603,6 +1809,24 @@ for a_ in ARGS:
     if a_.startswith("--extra="):
         for c in json.load(open(os.path.join(AQUI, a_.split("=", 1)[1]), encoding="utf-8"))["vistas"]:
             render_vista(poner_camara({"sensor_mm": 36, **c}), "nuevas/" + c["id"], {"vista": c["nombre"], "pos": c["pos"], "mira": c["mira"], "lente_mm": c["lente_mm"], "no_inventar": D["anti_ia"]["comun"] + (c.get("no_inventar") or [])})
+
+# Revisión: --revision=<carpeta> → color de cada parada del viaje (NN-<id>.webp), la vista aérea completa y la zona de
+# prueba, a 1280 × 720, para comparar antes y después de un cambio de la maqueta (revision/LEEME.md).
+REVISION_EXTRA = [{"id": "aerea-completa", "pos": [300, -3300, 2600], "mira": [0, 150, 0], "lente_mm": 24},
+                  {"id": "zona-prueba-oriente", "pos": [860, -120, 45], "mira": [520, 0, 2], "lente_mm": 28},
+                  {"id": "zona-cerca", "pos": [712, 40, 16], "mira": [650, 75, 1], "lente_mm": 28},      # a 200 m de la cámara de «chinampas»: lleva el detalle cercano
+                  {"id": "zona-patios", "pos": [560, -60, 60], "mira": [520, -10, 1], "lente_mm": 28}]   # lejos de las paradas: forma simple
+for a_ in ARGS:
+    if a_.startswith("--revision="):
+        sal_ = os.path.join(AQUI, a_.split("=", 1)[1]); os.makedirs(sal_, exist_ok=True)
+        ajustes("color"); ESC.render.resolution_x, ESC.render.resolution_y = 1280, 720
+        lista_ = [("%02d-%s" % (i + 1, p["id"]), VIA[p["id"]]) for i, p in enumerate(PASOS)]
+        lista_ += [(c["id"], poner_camara({"sensor_mm": 36, **c, "id": "rev-" + c["id"]})) for c in REVISION_EXTRA]
+        fmt_ = ESC.render.image_settings; fmt_.file_format = "WEBP"; fmt_.quality = 80; fmt_.color_mode = "RGB"
+        for nom_, cam_ in lista_:
+            ESC.camera = cam_; ESC.frame_set(1); ESC.render.filepath = os.path.join(sal_, nom_ + ".webp")
+            bpy.ops.render.render(write_still=True); print("REVISION", nom_)
+        ESC.render.resolution_x, ESC.render.resolution_y = 1920, 1080
 
 for p in PASOS:   # el vuelo que llega a cada parada del viaje (la primera no tiene)
     if p.get("vuelo") and (quiere("vuelos") or quiere("vuelo-" + p["id"])):

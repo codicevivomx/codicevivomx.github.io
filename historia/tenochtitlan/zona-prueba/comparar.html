@@ -31,6 +31,11 @@
     <button data-v="guia">a) Guía por clases</button>
     <button data-v="bordes">a) Bordes</button>
     <button data-v="pintado">b) Render pintado (Blender)</button>
+    <button data-v="r_antes">Realismo: antes (pintado)</button>
+    <button data-v="r_cerca_antes">De cerca: antes</button>
+    <button data-v="r_cerca">De cerca: después</button>
+    <button data-v="r_patios_antes">Patios: antes</button>
+    <button data-v="r_patios">Patios: después</button>
   </div>
   <figure>
     <img id="vista" src="img/guia-color.webp" width="1920" height="1080" alt="">
@@ -43,7 +48,12 @@ const V = {
   color:   ["img/guia-color.webp", "La maqueta corregida, en sus colores planos: cercados con casas sueltas de una pieza, techos de paja, azoteas encaladas, patios, temazcales, templo de barrio y embarcaderos. Lo gris es lo que no tiene forma con fuente."],
   guia:    ["img/guia-guia.webp", "a) Guía para pintar con Higgsfield: un color por clase de cosa (rosa: techo de paja; blanco: muro; café: suelo; azul: agua; verde: vegetación; magenta: personas; gris: sin fuente). Junto con bordes y profundidad, en referencias/nuevas/zona-prueba-oriente/."],
   bordes:  ["img/guia-bordes.webp", "a) Bordes: los contornos que la pintura tiene que respetar."],
-  pintado: ["img/pintado-maqueta.webp", "b) Render de Blender con aspecto pintado y la paleta de la vista aérea (sin IA)."],
+  pintado: ["img/pintado-maqueta.webp", "b) Render de Blender con aspecto pintado y la paleta de la vista aérea (sin IA), después de la pasada de realismo del 18 dic: casas de distintos tamaños y giradas, cercados distintos, huertas, jacales fuera de fila y ahuejotes con separación y alto variables."],
+  r_antes: ["img/realismo-antes-pintado.webp", "Antes de la pasada de realismo (17 dic): jacales en fila en la orilla de las chinampas, un ahuejote cada tres tiras y casas casi iguales."],
+  r_cerca_antes: ["../revision/antes/zona-cerca.webp", "De cerca, antes: cajas macizas con una placa oscura de puerta."],
+  r_cerca: ["../revision/despues/zona-cerca.webp", "De cerca, después (a menos de 300 m de la parada «chinampas»): muros con grosor, puerta abierta con dintel y escalón, vigas bajo la azotea, alero grueso, huertas, gente y objetos en los patios."],
+  r_patios_antes: ["../revision/antes/zona-patios.webp", "Patios desde arriba, antes."],
+  r_patios: ["../revision/despues/zona-patios.webp", "Patios desde arriba, después (lejos de las paradas: forma simple): cercados de distintos tamaños, dobles o vacíos, casas giradas o despegadas de la barda, patios irregulares, ollas, metates, leña y gente."],
 };
 const img = document.getElementById("vista"), pie = document.getElementById("pie");
 function ver(k) {

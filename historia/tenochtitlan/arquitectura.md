@@ -36,11 +36,18 @@ Sirve para la zona de prueba de `maqueta.py` (forma «barrio con detalle», elem
 - **Medidas:** cada solar tenía «superficies que iban desde los 100 a los 500 metros cuadrados; cada área estaba ocupada por una o varias casitas en su interior que raras veces daban a la calle ya que por lo general, tenían la fachada hacia el patio»; las construcciones estaban «formadas de una sola pieza» (VG1990, p. 48 del PDF, citando a Calnek 1974). «Most of the commoner houses in Tenochtitlan were small structures arranged in walled compounds» (SM1999, p. 147).
   - Supuesto: solar de 17 × 17 m (289 m²), barda de 1.8 m y entrada de 1.4 m hacia la calle.
 - **Dónde:** en los barrios de casas, en manzanas entre calles de tierra y canales (HC1520, p. 143).
-- **En la maqueta:**
-  - Cada solar lleva de 1 a 3 casas en los lados que no dan a la calle, nunca en el de la calle.
-  - El patio tiene piso.
+- **En la maqueta** (regla de realismo del 18 dic; todo es supuesto salvo lo que dice la fuente de arriba):
+  - Cada solar lleva de 1 a 4 casas (pesos 10, 35, 35 y 20 %). Primero van en los lados que no dan a la calle; la cuarta, junto a la entrada.
+  - Las casas tienen distinto frente (3.5 a 8.5 m) y fondo (2.8 a 4.8 m).
+    - 30 % van giradas de 3 a 14°.
+    - 30 % van despegadas de la barda hasta 1.6 m.
+    - Ninguna se encima con otra ni tapa el paso de la entrada.
+  - El cercado tiene retiro distinto en cada lado (0.3 a 2.2 m) y barda de 1.5 a 2.1 m.
+    - 12 % de los solares tienen dos cercados angostos.
+    - 7 % están vacíos: huerta o tierra con un árbol.
+  - El patio es irregular: un piso recortado al azar en cada lado, más el paso desde la entrada.
   - Hay un altar en 30 % de los solares (gris) y un temazcal en 20 %.
-  - Un sorteo con semilla fija decide el frente, el fondo, la altura y el tipo de techo de cada casa.
+  - Hay un sorteo por solar con semilla fija ([1519, barrio, manzana, solar]). Así ninguna manzana se repite, y una manzana sale igual se arme la zona de prueba o la ciudad entera.
 
 ## 3 · Casa de azotea de cal y canto (más cerca del centro)
 
@@ -50,7 +57,15 @@ Sirve para la zona de prueba de `maqueta.py` (forma «barrio con detalle», elem
   - Supuesto: el mismo tamaño que la casa común, con muro de 2.6 a 3.1 m, losa de 0.25 m y pretil de 0.35 m.
   - En los solares de nobles, crujías de 5 a 7 m de fondo y 3.6 a 4.4 m de alto, sobre una plataforma de 0.4 m. Todo en gris.
 - **Dónde:** cuanto más cerca del centro, más azoteas (VG1990, p. 22 del PDF; SL1992, p. 27). La fuente no dice a qué distancia.
-  - Supuesto: 85 % de azoteas hasta 300 m del Templo Mayor, que bajan a 10 % a 900 m.
+  - Supuesto, la proporción: la distancia se mide al templo mayor más cercano (Tenochtitlan o Tlatelolco).
+
+    | Distancia | Casas de azotea | Casas de paja |
+    |---|---|---|
+    | hasta 300 m | 80 % | 20 % |
+    | 800 m | 43 % | 57 % |
+    | 1 300 m o más | 5 % | 95 % |
+
+    Entre 300 y 1 300 m baja en línea recta. Las fuentes solo dicen que había más azoteas al centro y jacales lejos (VG1990, p. 22 del PDF; SL1992, p. 27), sin números. Se escogió 1 300 m porque es donde el patrón de la ciudad (`patronCasa.jacales`) ya pone solo jacales.
 - **En la maqueta:**
   - `casa_suelta(..., azotea=True)`.
   - Los solares de nobles (`barrio_nobles`) tienen cuatro crujías con entrada a la calle, dos puertas por crujía al patio y árboles en el patio.
@@ -118,8 +133,12 @@ Sirve para la zona de prueba de `maqueta.py` (forma «barrio con detalle», elem
   - Ateponazco, en Lorenzo Boturini 258 (col. Tránsito), dentro de la isla (AM184).
   - Hacia las orillas (SL1992, p. 27).
 - **En la maqueta:**
-  - En la zona de prueba, cada solar de chinampa lleva un jacal con techo de paja en lugar de la caja gris.
+  - Cada solar de chinampa lleva un jacal con techo de paja en lugar de la caja gris. No van en fila:
+    - se mueven hasta 4 m a lo largo de la orilla y hasta 1.5 m hacia adentro;
+    - giran hasta 15°;
+    - en 25 % de los solares son dos jacales y en 10 % ninguno.
   - Hay un temazcal en 20 % de los solares y un árbol en la mitad.
+  - **Ahuejotes** en la orilla de las tiras (la fuente: estacas de ahuejote en la orilla, INAH_CHIN). Supuesto: en 18 % de las orillas, separados de 4 a 11 m, de 5.5 a 11 m de alto. Van en gris.
   - Hay canoas o remeros en el canal de 4 m.
 
 ## 10 · Calzada con cortes y puentes
@@ -146,6 +165,38 @@ Sirve para la zona de prueba de `maqueta.py` (forma «barrio con detalle», elem
   - Supuesto, en gris: los caños en metros («dos pasos» ≈ 1.4 m, «casi un estado» ≈ 1.6 m).
 - **Dónde:** de Chapultepec a la ciudad, sobre el terraplén que se une a la calzada de Tlacopan (GL1978, p. 21).
 - **En la maqueta:** `acueducto_chapultepec` y `acueducto_chapultepec_canos`, sin cambios.
+
+## Vida en los patios (para la guía)
+
+Se marca en `guia.png` para que quien pinte no invente dónde va. Todo es supuesto y va en gris en `color.png`.
+
+| Qué | Clase en la guía | Dónde | Cuánto |
+|---|---|---|---|
+| Personas (de pie o sentadas) | persona (magenta) | en el patio, lejos de las casas | 45 % de los solares, de 1 a 3 |
+| Ollas | mercancía (amarillo) | sueltas en el patio | de 0 a 3 por solar |
+| Metate | objeto (cian) | junto a una puerta | 55 % de los solares |
+| Comal sobre tres piedras | objeto | junto a una puerta | 35 % |
+| Leña apilada | objeto | contra la barda del fondo | 50 % |
+| Canoas y remeros | canoa (guinda) | en el canal de cada manzana | de 0 a 2 por manzana |
+
+## Detalle cercano (11 paradas del recorrido 3D)
+
+A menos de 300 m de la cámara de una parada (`datos.json → viaje`, el nivel «cerca» de `prueba-3d/RECORRIDO.md`), las casas llevan más forma. Lejos se quedan simples: una caja con su techo y una placa oscura de puerta.
+
+| Pieza | Cerca | Fuente |
+|---|---|---|
+| Muro | cuatro muros de 0.4 m de grueso | supuesto: cabe en el cimiento de 0.6 m (SM1999, p. 145) |
+| Puerta | vano abierto de 0.9 × 1.7 m con dintel y el cuarto oscuro detrás | tamaño supuesto |
+| Escalón | piedra de 0.45 × 0.2 m al pie de la puerta | supuesto |
+| Alero de paja | orilla gruesa de 0.22 m todo alrededor | supuesto |
+| Azotea | vigas (morillos) que asoman 0.35 m bajo la losa, cada 0.75 m | techo «de vigas»: SM1999, p. 147; medidas supuestas |
+| Cercado | jambas en la entrada | supuesto |
+| Nobles | dos escalones para subir a la plataforma de 0.4 m | plataforma: SM1999, p. 146 |
+
+## Templo de barrio y embarcaderos (regla para toda la ciudad)
+
+- **Templo de barrio:** uno por celda de 450 m. Va en la manzana completa de casas más cerca del centro de la celda. Cortés dice que los había por los barrios (HC1520, p. 147), no cuántos: supuesto, en gris.
+- **Embarcadero:** al final de cada calle este-oeste, si más allá hay agua o chinampas. Supuesto, en gris (medidas de INAH_170).
 
 ## Lo que se probó en la maqueta (zona de prueba)
 

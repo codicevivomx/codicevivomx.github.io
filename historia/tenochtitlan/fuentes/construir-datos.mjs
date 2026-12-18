@@ -422,21 +422,34 @@ const zonaPrueba = (() => {
 el({ id: "zona_prueba_oriente", nombre: "Zona de prueba: barrio al oriente del recinto, con canal y chinampas", tipo: "casa", forma: "barrio con detalle",
   medidas: {
     zona: zonaPrueba, barrios: ["barrio_nobles", "barrio_casas_tenochtitlan", "barrio_chinampas_oriente"], semilla: 1519,
+    // Pasada de realismo (18 dic): un sorteo por manzana con semilla fija ([semilla, barrio, manzana]), así que la misma
+    // manzana sale igual se arme la zona o la ciudad entera, y no hay dos manzanas iguales.
     // casa común de una pieza (16-58 m², media 26 m²): frente × fondo; muro de adobe sobre cimiento de piedra de 0.6 m
-    casa: { frente: [4, 7.5], fondo: [3, 4.2], por_solar: [1, 2, 3], pesos: [0.15, 0.5, 0.35], cimiento: { ancho: 0.6, alto: 0.4 } },
-    paja: { muro: [2.0, 2.4], alero: 0.45, pendiente: [1.0, 1.3], a_cuatro_aguas: 0.5 },
+    casa: { frente: [3.5, 8.5], fondo: [2.8, 4.8], por_solar: [1, 2, 3, 4], pesos: [0.1, 0.35, 0.35, 0.2], cimiento: { ancho: 0.6, alto: 0.4 },
+      giro: { parte: 0.3, grados: [3, 14] }, despegada: { parte: 0.3, hasta: 1.6 } },
+    paja: { muro: [2.0, 2.4], alero: 0.45, pendiente: [0.85, 1.3], a_cuatro_aguas: 0.5 },
     azotea: { muro: [2.6, 3.1], losa: 0.25, vuelo: 0.12, pretil: { alto: 0.35, ancho: 0.2 } },
-    // azoteas al centro, jacales hacia la orilla: parte de casas de azotea según la distancia al Templo Mayor
-    azotea_parte: { centro: [0, 0], toda_hasta: 300, ninguna_desde: 900, maximo: 0.85, minimo: 0.1 },
-    cercado: { alto: 1.8, ancho: 0.3, entrada: 1.4, retiro: 0.5 },
-    patio: { alto: 0.05 },
+    // azoteas al centro, paja hacia la orilla: parte de casas de azotea según la distancia al templo mayor más cercano
+    // (Tenochtitlan o Tlatelolco): 80 % hasta 300 m, baja en línea recta a 5 % a 1 300 m (donde el patrón ya pone solo jacales).
+    azotea_parte: { centros: [[0, 0], P("lugar_tlatelolco_zona")], toda_hasta: 300, ninguna_desde: 1300, maximo: 0.8, minimo: 0.05 },
+    cercado: { alto: [1.5, 2.1], ancho: 0.3, entrada: 1.4, retiro: [0.3, 2.2], doble: 0.12 },
+    hueco: { parte: 0.07, huerta: 0.6 },   // solar sin casas: huerta (cultivo) o tierra con un árbol
+    patio: { alto: 0.05, recorte: [0.4, 2.5] },   // piso del patio en dos rectángulos que no llenan el cercado
     puerta: { ancho: 0.9, alto: 1.7 },
     altar_patio: { lado: 1.1, alto: 0.9, parte: 0.3 },
     temazcal: { largo: 5, ancho: 2.98, alto: 1.5, boveda: 0.5, hornillo: { lado: 0.9, alto: 1.0 }, parte: 0.2 },
-    nobles: { plataforma: 0.4, crujia: [5, 7], alto: [3.6, 4.4], arboles: [2, 4] },
-    templo_barrio: { cerca_de: [600, -30], cuerpos: [[16, 2.5], [11, 2.0]], escalera: 3.5, adoratorio: [6, 5, 2.6] },
+    nobles: { plataforma: 0.4, crujia: [5, 7], alto: [3.6, 4.4], arboles: [2, 4], sin_crujia: 0.25 },
+    // un templo de barrio por celda de 450 m (la manzana de casas más cerca del centro de la celda)
+    templo_barrio: { celda: 450, cuerpos: [[16, 2.5], [11, 2.0]], escalera: 3.5, adoratorio: [6, 5, 2.6] },
     embarcadero: { largo: 4.8, ancho: 3.1, escalones: 4, orilla_x: 700, canoas: 2 },
-    gente_patio: 0.25,
+    // chinampas: el jacal se mueve, gira y a veces son dos o ninguno; ahuejotes en la orilla de las tiras, con
+    // separación y alto variables (la fuente: estacas de ahuejote en la orilla de la chinampa, INAH_CHIN)
+    chinampa: { mover: [4, 2.5], giro: 15, dos: 0.25, ninguna: 0.1, ahuejotes: { orilla: 0.18, separacion: [4, 11], alto: [5.5, 11] } },
+    // vida en los patios, marcada en la guía (persona; mercancía = ollas; objeto = metate, comal y leña)
+    vida: { gente: 0.45, gente_max: 3, ollas: [0, 3], metate: 0.55, comal: 0.35, lena: 0.5, canoas_manzana: [0, 2] },
+    // cerca de las 11 paradas (< 300 m de su cámara, como en prueba-3d/RECORRIDO.md): muros con grosor, puertas
+    // abiertas con dintel, aleros gruesos de paja, vigas que asoman bajo la azotea y escalón en la puerta
+    cerca: { radio: 300, muro: 0.4, dintel: 0.25, escalon: [0.45, 0.2], viga: { cada: 0.75, lado: 0.14, sale: 0.35 } },
   },
   posicion: [0, 0, 0], orientacion_grados: ORI, certeza: "baja", camara: CAM_ZONA,
   fuente: [
@@ -455,7 +468,13 @@ el({ id: "zona_prueba_oriente", nombre: "Zona de prueba: barrio al oriente del r
     "cuántas casas por solar (1 a 3) y dónde van dentro del cercado; frente y fondo de cada una al azar dentro de 12-32 m² (las fuentes dan 16-58 m² y media de 26 m², en Yautepec)",
     "alto de los muros (2.0-2.4 m con paja, 2.6-3.1 m con azotea), alero, pendiente de la paja y si es a dos o a cuatro aguas",
     "pretil y losa de las azoteas",
-    "a qué distancia del Templo Mayor cambian las azoteas por jacales (la fuente solo dice centro y orillas)",
+    "a qué distancia del templo mayor más cercano cambian las azoteas por paja: 80 % hasta 300 m, 5 % desde 1 300 m y en línea recta entre ambos (la fuente solo dice centro y orillas; 1 300 m es donde el patrón de la ciudad ya pone solo jacales)",
+    "variedad: tamaño, giro y separación de las casas, tamaño de los cercados, cercados dobles, solares vacíos y patios recortados (la fuente da 100 a 500 m² por solar y una o varias casitas)",
+    "vida en los patios: cuánta gente, ollas, metates, comales y leña, y dónde (su lugar es supuesto)",
+    "ahuejotes: en 18 % de las orillas de las tiras, separados de 4 a 11 m, de 5.5 a 11 m de alto (la fuente dice estacas de ahuejote en la orilla, sin medidas)",
+    "detalle cercano: grosor del muro (0.4 m, dentro del cimiento de 0.6 m), dintel, escalón y vigas de la azotea",
+    "un templo de barrio por celda de 450 m (Cortés dice que los había en los barrios, no cuántos)",
+    "chinampas: dónde va el jacal, su giro y si son uno, dos o ninguno",
     "alto y entrada del cercado",
     "altares de patio, su tamaño y cuántos (ninguna fuente abierta da medidas)",
     "alto y bóveda del temazcal (la fuente da planta de 5 × 2.98 m) y tamaño del hornillo; cuántos solares tienen uno",
@@ -463,7 +482,7 @@ el({ id: "zona_prueba_oriente", nombre: "Zona de prueba: barrio al oriente del r
     "embarcaderos: tamaño del de Tlatelolco; que haya uno al final de cada calle en la orilla de las chinampas es supuesto",
     "casas de nobles: plataforma, crujías, alto y árboles del patio (sin medidas en la fuente)",
   ],
-  partes_sin_fuente: ["altares", "templo_barrio", "embarcaderos", "nobles", "arboles", "canoas", "personas"],
+  partes_sin_fuente: ["altares", "templo_barrio", "embarcaderos", "nobles", "arboles", "canoas", "personas", "vida", "ahuejotes"],
   nota: "Prueba para mejorar la maqueta antes de pintar: si Gato la aprueba, el mismo constructor se aplica a toda la ciudad." });
 
 // Tlatelolco: recinto, portales y puestos del mercado

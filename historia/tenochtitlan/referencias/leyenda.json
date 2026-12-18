@@ -61,7 +61,7 @@
     255,
     255
    ],
-   "que_es": "Utensilio: metate, comal sobre tres piedras o remo."
+   "que_es": "Utensilio: metate, comal sobre tres piedras, remo o leña apilada."
   },
   "canoa": {
    "color": [
@@ -117,7 +117,7 @@
     56,
     16
    ],
-   "que_es": "Vigas de madera de un puente."
+   "que_es": "Vigas de madera: de un puente o las que asoman bajo una azotea."
   },
   "techo_paja": {
    "color": [

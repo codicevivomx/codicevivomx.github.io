@@ -19,6 +19,8 @@ En las manzanas cuyo centro cae en la zona se quitan las casas, bardas, puertas 
 
 No cambian las calles, los canales, los puentes ni el sorteo del resto de la ciudad.
 
+**Pasada de realismo (18 dic, regla para toda la ciudad):** casas de distintos tamaños, giradas o despegadas de la barda; cercados distintos, dobles o vacíos (huerta); patios irregulares; más azoteas al centro y más paja a las orillas; jacales fuera de fila y ahuejotes variables en las chinampas; personas, ollas, metates, comales, leña y canoas marcadas en la guía; y, a menos de 300 m de una parada del recorrido, muros con grosor, puertas abiertas, escalones, aleros y vigas. El detalle está en `../arquitectura.md` y las imágenes de antes y después en `comparar.html` y `../revision/`.
+
 **Gris:** lo que no tiene forma con fuente (templo del barrio, altares, embarcaderos, nobles, árboles, canoas y gente).
 
 ## Archivos
