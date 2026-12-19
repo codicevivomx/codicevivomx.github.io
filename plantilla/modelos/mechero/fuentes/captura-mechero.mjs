@@ -1037,10 +1037,11 @@ if (va("paso_pinzas")) {
   const fin = await M("pr().mangoMundo()");
   anota("pinzas: la mano lo demuestra y las pinzas viajan con ella, abiertas, hasta el borde de la cápsula", vio && abiertas > 0.05 && cerca < 25, { vio, abiertas, cerca });
   anota("pinzas: al terminar la demostración todo regresa (no cambia el estado)", (await Q("pinzas")) === "mesa" && Math.hypot(fin.x - inicio.x, fin.y - inicio.y, fin.z - inicio.z) < 0.001 && Math.abs(await M("pr().abiertas()")) < 1e-3, { pinzas: await Q("pinzas"), inicio, fin });
-  // la flecha apunta a los aros, no al hueco entre los brazos
+  // la flecha apunta a los aros, no al hueco entre los brazos. La flecha baja en vertical y queda ≈ 17 px arriba de los
+  // aros: se compara de lado (en línea recta el hueco queda a 16–18 px de la punta y la prueba salía a la suerte)
   await w(400);
   const fa = await M("flechaEnAncla()"), hueco = await P("pinzas");
-  anota("pinzas: la flecha apunta a los aros (lo que la mano agarra)", fa && fa.d < 45 && Math.hypot(fa.f.x - hueco.x, fa.f.y - hueco.y) > fa.d, { fa, hueco });
+  anota("pinzas: la flecha apunta a los aros (lo que la mano agarra)", fa && fa.d < 45 && Math.abs(fa.f.x - fa.p.x) < Math.abs(fa.f.x - hueco.x), { fa, hueco });
   await foto("cel-pinzas-flecha.png");
   // el gesto real: el dedo baja en el aro, las pinzas se abren al acercarlas y se cierran en el borde
   const aro = await M("pr().aros()");
