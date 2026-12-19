@@ -3,7 +3,7 @@
 Para Gato. Se fusiona **después de C**. Título sugerido: **«B · qué trae · 19 dic 2026»**. **El PR no está abierto**:
 lo abres tú cuando lo pruebes.
 
-- **Commits:** la rama trae 62 commits propios sobre `main` (`git log --oneline --no-merges origin/main..origin/historia/tenochtitlan`).
+- **Commits:** la rama trae 66 commits propios sobre `main` (con el de este documento) (`git log --oneline --no-merges origin/main..origin/historia/tenochtitlan`).
 - **Mezcla:** ya tiene mezclado `main` con el PR #75 de A.
 - **`kit/ajustes.js`:** es idéntico al de `main`.
 
@@ -11,17 +11,18 @@ lo abres tú cuando lo pruebes.
 
 | Tema | Qué es | Dónde |
 |---|---|---|
-| **Página «Tenochtitlan, 1519»** | Viaje al deslizar con 11 paradas pintadas. La cámara vuela entre paradas (video de la maqueta). Luego: «Así creció el Templo Mayor» (8 etapas), corte del templo y «Antes y ahora» (foto del Zócalo CC BY-SA 2.0). Las etiquetas con flecha se calculan desde la maqueta. Tiene modo clase para proyector (`?clase`, flechas, F, B, Esc). Cada dato lleva su fuente con clave y página; lo que no tiene fuente se dice en pantalla. No usa el kit de instrumentos. | `historia/tenochtitlan/pagina/` (receta en su `LEEME.md`) |
+| **Página «Tenochtitlan, 1519»** | Viaje al deslizar con 11 paradas pintadas. Entre paradas vecinas, la cámara se acerca con relieve 2.5D; en un tramo hay vuelo pintado (video). Luego: «Así creció el Templo Mayor» (8 etapas), corte del templo y «Antes y ahora» (foto del Zócalo CC BY-SA 2.0). Las etiquetas con flecha se calculan desde la maqueta. Tiene modo clase para proyector (`?clase`, flechas, F, B, Esc). Cada dato lleva su fuente con clave y página; lo que no tiene fuente se dice en pantalla. No usa el kit de instrumentos. | `historia/tenochtitlan/pagina/` (receta en su `LEEME.md`) |
 | **Boceto de hoja** | Estilo «hoja de libro» para comparar, sin tocar la página. Usa tres paradas reales y botones para elegir disposición, papel (crema, amate, blanco), color de títulos y tamaño de proyector. | `historia/tenochtitlan/boceto-hoja.html` |
 | **Pantalla de Ajustes** | Pantalla sobre el almacén `kit/ajustes.js` de A. Grupos Ver, Sonido y Laboratorio, más Avanzadas. Funciona en cel (pestañas), computadora y proyector. Incluye «Preparar para proyector» (con deshacer), «Restablecer todo», la tecla «,» para abrir y teclado o control de presentaciones. Guarda la ciudad, nunca la ubicación. Diseño en `docs/ajustes.md`; boceto viejo en `biblioteca/ajustes-boceto.html`. **Solo la usa su página de prueba**: ninguna pieza la abre todavía. | `kit/ajustes-pantalla.{js,css}`, `interactivos/ajustes/` |
-| **Maqueta de Tenochtitlan** (experimental) | Script de Blender que arma la ciudad de 1519 desde `datos.json`, con 6.7 millones de caras y 305 objetos. Saca las vistas que se pintan (`color`, `guia`, `bordes`, profundidad) y la lista anti-IA por vista. Lo que no tiene fuente va en gris o marcado como supuesto. Pasó dos rondas de revisión de A. **Sin la etiqueta `maqueta-final-v3`** (la pone el coordinador). | `historia/tenochtitlan/maqueta.py`, `datos.json`, `fuentes/`, `referencias/`, `docs/maqueta-revision.md` |
+| **Maqueta de Tenochtitlan** (experimental) | Script de Blender que arma la ciudad de 1519 desde `datos.json`, con 6.7 millones de caras y 305 objetos. Saca las vistas que se pintan (`color`, `guia`, `bordes`, profundidad) y la lista anti-IA por vista. Lo que no tiene fuente va en gris o marcado como supuesto. Pasó dos rondas de revisión de A. **Sin la etiqueta `maqueta-final-v3`** (la pone el coordinador). | `historia/tenochtitlan/maqueta.py`, `datos.json`, `fuentes/`, `docs/maqueta-revision.md` (las vistas que saca, `referencias/`, ya no van en el repo) |
 | **Recorrido 3D por mosaicos** (experimental) | La ciudad entera en three.js, en tres niveles de detalle por distancia (cerca, medio, lejos). Se descarga lo que hace falta, con calidad Lite en el cel. **Los modelos no van en el repo**: se regeneran con la receta del `LEEME` (Blender + gltfpack). | `historia/tenochtitlan/prueba-3d/` |
 | **Docs** | Tabla de fuentes y dudas de Tenochtitlan, bugs de la noche, revisión del sonido de A y de Maitl, inventario de limpieza y bitácora. | `docs/historia/`, `docs/bugs-noche-B.md`, `docs/revision-*-por-B.md`, `docs/revision-maitl.md`, `docs/carriles/B.md` |
 
 ## Qué probar (en tu cel, unos 15 min)
 
 1. **Página** (`historia/tenochtitlan/pagina/`): baja con el dedo por las 11 paradas.
-   - Entre paradas vecinas la cámara debe volar; si saltas varias, entra con disolvencia.
+   - Entre paradas vecinas la cámara se acerca a la siguiente (de la entrada al frente, vuela en video); si saltas
+     varias, entra con disolvencia.
    - Toca una tarjeta: debe traerla a su lugar.
    - Las etiquetas con flecha no deben taparse entre sí.
 2. **«Así creció»**: «Ver crecer» y las flechas. **Corte**: el deslizador recorre las 8 etapas. **Antes y ahora**: el
@@ -41,17 +42,10 @@ lo abres tú cuando lo pruebes.
 
 ## Riesgos
 
-- **Peso en el repo público:** la rama agrega unos 129 MB.
-
-  | Carpeta | MB |
-  |---|---|
-  | `referencias/` (las vistas para pintar: PNG grandes) | 83 |
-  | `pagina/` (imágenes y 44 videos de vuelo) | 25 |
-  | Capturas de las pruebas | 15 |
-
-  - Las referencias son material de trabajo, no del sitio. Antes de fusionar conviene decidir si se quedan en el repo
-    (regla «solo muestras») o salen a un lugar aparte.
-  - No las quité: no tengo permiso de borrar.
+- **Peso en el repo público:** la rama agrega ahora **45.9 MB** en 362 archivos (antes 129 MB).
+  - `referencias/` salió del índice el 19 dic (`a3aa685`, decisión de Gato): 329 archivos, 83.2 MB.
+  - Sigue en el disco de B, en el historial de la rama y respaldada entera en `Descargas\amoxtli-docs\respaldo-referencias`.
+  - Lo que queda y qué más propongo sacar está en «Qué más puede salir del repo», abajo.
 - **Imágenes pintadas con IA:** las 12 imágenes pintadas de la página salieron de la maqueta con Higgsfield.
   `revisar-pintada.py` ayuda a comparar, pero no es juez: la revisión final es de ojo.
 - **No medido en un cel real:**
@@ -79,10 +73,28 @@ lo abres tú cuando lo pruebes.
   - `docs/carriles/*`;
   - `.gitignore`;
   - `docs/inventario-limpieza.md`.
-- **Archivos que ya no se usan y no borré** (falta tu OK):
+- **Archivos viejos solo en el disco de B** (fuera del índice; no los borré, falta tu OK):
   - `pagina/relieve.js` y los mapas de profundidad viejos;
-  - las capturas `1-llegada-*`, `2-recorrido-*` y `3-frente-*`;
-  - los mosaicos viejos en la carpeta local `prueba-3d/ciudad/` (fuera del repo).
+  - los mosaicos viejos de `prueba-3d/ciudad/`.
+
+## Qué más puede salir del repo (propuesta; no saqué nada)
+
+Lo que la rama agrega hoy, 45.9 MB:
+
+| Qué | Archivos | MB | ¿Lo usa el sitio? | Propuesta |
+|---|---|---|---|---|
+| `docs/historia/capturas/` (capturas de la suite de la página) | 127 | 15.4 | No. La suite las rehace en cada corrida. | **Sale.** Que la suite las deje fuera del repo. |
+| `pagina/vuelos/` de maqueta (`<parada>-ida/vuelta-960/1280.mp4`) | 40 | 15.2 | **No, hoy no.** Las 11 paradas del viaje están pintadas y entre pintadas la página usa el relieve o el vuelo pintado. Solo vuelven a usarse si una vista regresa a «maqueta». | **Sale.** Se regeneran con `maqueta.py` + `pagina/fuentes/construir.mjs`. Hay que ajustar la suite, que hoy exige que existan. |
+| `revision/` (antes, después y 3D, para la revisión de A) | 34 | 1.7 | No. | **Sale después de la segunda revisión de A**, que todavía las necesita. |
+| `prueba-3d/` vieja (`index.html`, `prueba-3d.js`, `recinto.glb`, `edificios.webp`, `suelo.webp`, `*-falta.png`) | 7 | 1.5 | No. Es la prueba 3D del 16 dic, que reemplazó `ciudad.html`. | **Sale** (o se queda como muestra; decides tú). |
+| `zona-prueba/` (`comparar.html` y `img/`) | 8 | 1.5 | No. Es la comparación de la zona de prueba para pintar. | **Sale.** |
+| `pagina/fuentes/originales/zocalo.jpg` (foto original, CC BY-SA 2.0) | 1 | 1.1 | No. La página usa el WebP que sale de ella; el crédito y la licencia van en la página. | **Sale.** |
+| Imágenes de maqueta de las 12 vistas ya pintadas (`pagina/img/<vista>-960/1920.webp`) | 24 | 1.0 | No, salvo que se rechace una pintada. | **Se queda**: es el respaldo inmediato y pesa poco. |
+| Lo que sí usa la página: imágenes pintadas, relieves, etapas, corte, foto y vuelo pintado | ≈ 60 | ≈ 7 | Sí. | **Se queda.** |
+| Código, datos y docs (`maqueta.py`, `datos.json`, `fuentes/`, `docs/`, Ajustes, boceto) | ≈ 50 | ≈ 1.5 | Son la fuente. | **Se queda.** |
+
+**Si sale todo lo propuesto**, la rama agrega unos **9.6 MB** (sale 36.3 MB). En los dos casos de los vuelos y las
+capturas hay que tocar la suite de la página: es un commit aparte, cuando lo apruebes.
 
 ## Pruebas corridas (19 dic, después de mezclar `main`)
 
@@ -112,3 +124,7 @@ juegos y Discord abiertos en la PC; el 3D de la PC bajó a 97 fps en la primera.
 
 La página no cambió desde el 17 dic ni carga nada del kit. La tercera, sola, pasó entera. Si la CI la marca en rojo,
 primero repetirla.
+
+**Después de sacar `referencias/` (19 dic, 16:54).** Corrí `probar-pagina.mjs` en una copia limpia de la rama
+(`git worktree`, sin `referencias/`), como la vería la CI. Resultado: **TODO BIEN**, 240 revisiones. Sin
+`referencias/`, la revisión de las etiquetas compara la cuenta aparte con `viaje.json` en lugar de caerse.

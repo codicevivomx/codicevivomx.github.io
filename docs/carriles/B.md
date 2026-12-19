@@ -1020,3 +1020,13 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
 - `docs/pr-B.md`: qué trae, qué probar en el cel y riesgos (el mayor: unos 129 MB nuevos en el repo público, 83 de
   ellos de `referencias/`). Se fusiona después de C.
 - Segunda revisión de A de la maqueta: aún no llega (13:20).
+- `referencias/` fuera del índice (`a3aa685`, decisión de Gato). Respaldo verificado en
+  `Descargas\amoxtli-docs\respaldo-referencias`: 329 archivos, 83 222 715 bytes y mismos SHA-256. La rama agrega
+  ahora 45.9 MB. `docs/pr-B.md` propone sacar 36.3 MB más:
+  - capturas de la suite;
+  - 40 vuelos de maqueta que ya no se ven;
+  - `revision/`, después de A;
+  - la prueba 3D vieja;
+  - `zona-prueba/`;
+  - la foto original.
+- La suite de la página pasó en una copia limpia sin `referencias/`.
