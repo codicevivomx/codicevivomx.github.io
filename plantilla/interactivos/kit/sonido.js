@@ -430,6 +430,7 @@ export const zumbando = () => !!zumbido;
 // vibración corta (si el aparato la tiene); nunca truena
 /** @param {number | number[]} [ms] */
 export function vibrar(ms = 10) {
+  if (ajustes.leer("vibracion") === false) return;      // se apaga en Ajustes (Gato, 19 dic); encendida por omisión
   (window.__vibraciones ||= []).push(ms);
   try { navigator.vibrate?.(ms); } catch { /* sin vibración */ }
 }
