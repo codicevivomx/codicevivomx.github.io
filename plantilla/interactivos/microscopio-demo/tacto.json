@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "pieza": "microscopio-demo",
+  "nota": "Tacto del microscopio (docs/maitl-tacto.md). Etapa 1: solo sus controles; de aquí sale la fricción (1 = se detiene al soltarlo; un tornillo real no sigue girando solo). La laminilla, el aceite y el papel entran al inventario cuando el microscopio pase sus objetos a Maitl (fila 8 del orden de migración). min y max en las unidades del estado de demo.js (metros de platina y de carro; 0 a 1 en palancas y perillas). El tope alto del macro y del micro depende del objetivo: aquí va el mayor (4×).",
+  "inventario": [],
+  "objetos": {},
+  "controles": [
+    { "id": "macro", "tipo": "giro", "min": -0.02, "max": 0.004, "topes": "duros", "friccion": 1 },
+    { "id": "micro", "tipo": "giro", "min": -0.0003, "max": 0.0003, "topes": "duros", "friccion": 1 },
+    { "id": "revolver", "tipo": "giro", "topes": "sin", "muescas": { "cada": 1 }, "friccion": 1 },
+    { "id": "carroX", "tipo": "giro", "min": -0.025, "max": 0.025, "topes": "duros", "friccion": 1 },
+    { "id": "carroY", "tipo": "giro", "min": -0.015, "max": 0.015, "topes": "duros", "friccion": 1 },
+    { "id": "diafragma", "tipo": "palanca", "min": 0, "max": 1, "topes": "duros", "friccion": 1 },
+    { "id": "intensidad", "tipo": "giro", "min": 0, "max": 1, "topes": "duros", "friccion": 1 },
+    { "id": "pinza", "tipo": "palanca", "min": 0, "max": 1, "topes": "blandos", "friccion": 0, "nota": "tiene resorte: regresa sola" }
+  ]
+}
