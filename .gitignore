@@ -44,3 +44,6 @@ medicion.json
 
 # recorrido 3D de la ciudad: se regenera con historia/tenochtitlan/prueba-3d/LEEME.md (lo ya subido se queda)
 historia/tenochtitlan/prueba-3d/ciudad/
+# vistas de la maqueta para pintar (color, guía, bordes, profundidad): material de trabajo, no del sitio (decisión de Gato, 19 dic).
+# Respaldo en Descargas\amoxtli-docs\respaldo-referencias; se regeneran con maqueta.py. Lo ya subido sigue en el historial.
+historia/tenochtitlan/referencias/

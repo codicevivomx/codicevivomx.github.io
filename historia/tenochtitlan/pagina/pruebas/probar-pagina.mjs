@@ -60,9 +60,11 @@ console.log("datos");
     const mayor = pesos.reduce((a, b) => (b[1] > a[1] ? b : a), ["", 0]);
     revisa(mayor[1] < 900, `cada vuelo del cel pesa menos de 900 KB (el mayor: ${mayor[0]}, ${mayor[1].toFixed(0)} KB)`);
     // etiquetas: su lugar sale de la maqueta (proyección con la cámara de la parada), no de contenido.json
-    const pr = JSON.parse(readFileSync(join(TEN, "referencias", D.viaje.carpeta, "etiquetas.json"), "utf8")).pasos, malas = [];
+    // referencias/ es material de trabajo y no está en el repo (19 dic): sin ella, la cuenta aparte se compara con viaje.json
+    const rutaEt = join(TEN, "referencias", D.viaje.carpeta, "etiquetas.json"), conRef = existsSync(rutaEt);
+    const pr = conRef ? JSON.parse(readFileSync(rutaEt, "utf8")).pasos : null, malas = [];
     vj.pasos.forEach((p, i) => p.etiquetas.forEach((t, j) => {
-      const q = pr[i].etiquetas.find((x) => x.id === t.punto), v = V[i].etiquetas[j];
+      const v = V[i].etiquetas[j], q = pr ? pr[i].etiquetas.find((x) => x.id === t.punto) : v && v.id === t.punto ? { ...v, dentro: v.x >= 0 && v.x <= 1 && v.y >= 0 && v.y <= 1 } : null;
       if (!q || !q.dentro || !v || v.id !== t.punto || v.x !== q.x || v.y !== q.y || "x" in t || "y" in t) malas.push(p.id + "/" + t.punto);
       // la misma cuenta, aparte: cámara de agujero con la posición, la mira y la lente de la parada
       const c = D.viaje.pasos[i].camara, P3 = D.viaje.pasos[i].etiquetas.find((x) => x.id === t.punto).punto;
@@ -72,7 +74,7 @@ console.log("datos");
       if (q && (Math.abs(x - q.x) > 0.003 || Math.abs(y - q.y) > 0.003)) malas.push(p.id + "/" + t.punto + " (cuenta aparte: " + x.toFixed(3) + ", " + y.toFixed(3) + ")");
     }));
     const cuantas = vj.pasos.reduce((a, p) => a + p.etiquetas.length, 0);
-    revisa(malas.length === 0 && vj.pasos.every((p) => p.etiquetas.length >= 1 && p.etiquetas.length <= 5), `las ${cuantas} etiquetas caen dentro de su imagen, en el punto que proyecta la cámara de su parada (maqueta y cuenta aparte coinciden)` + (malas.length ? ": " + malas.join(", ") : ""));
+    revisa(malas.length === 0 && vj.pasos.every((p) => p.etiquetas.length >= 1 && p.etiquetas.length <= 5), `las ${cuantas} etiquetas caen dentro de su imagen, en el punto que proyecta la cámara de su parada (${conRef ? "maqueta" : "viaje.json (sin referencias/)"} y cuenta aparte coinciden)` + (malas.length ? ": " + malas.join(", ") : ""));
     // maqueta o pintada, vista por vista
     const vistas = Object.entries(C.vistas).filter(([k]) => k !== "nota"), usadas = [...vj.pasos.map((p) => p.imagen), ...D.etapas.orden.map((_, i) => "etapa-" + (i + 1)), escena("corte").imagen, escena("corte").imagen_corte, escena("hoy").antes];
     const sinArchivo = vistas.filter(([k, v]) => v === "pintada" && ![960, 1920].every((a) => existsSync(join(PAG, "img", `${k}-pintada-${a}.webp`)))).map(([k]) => k);
