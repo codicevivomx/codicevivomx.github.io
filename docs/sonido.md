@@ -69,6 +69,9 @@ S.seguir("bureta.gotea", () => gotasPorSegundo, { curva: [0, 0, 5, 5] });       
   S.seguir("gas.suelto", deOllin(M, "mechero", "gas_suelto_g"), { curva: [0, 0, 0.09, 1] });  // olor/peligro: gas sin arder
   ```
 
+  Llamarada (19 dic, térmico 1.3.0): `M.cuando("llamarada", "mechero", (e) => …)` llega una vez al prender con gas
+  suelto inflamable (`e.dato` = fracción de gas, 0.021 a 0.095); `M.ver("mechero").gas_inflamable` lo anticipa.
+
   El rugido de la flama azul es la misma potencia con `tipo_de_flama === "azul"`. El gasto máximo es de calibración
   («verificar», medición T8).
 

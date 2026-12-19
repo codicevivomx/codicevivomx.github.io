@@ -91,6 +91,6 @@ Para preguntar antes de tocar: `M.peligroEn("capsula")`. Todo el detalle: [ollin
 
 ## Lo que todavía no hay
 
-Hollín, daño por temperatura, hervor violento, gas suelto y llamarada, gasto de gas, hielo; el inspector `?ollin=1`,
+Hollín, daño por temperatura, hervor violento, hielo (el gas, el gas suelto y la llamarada ya están: térmico 1.2.0 y 1.3.0); el inspector `?ollin=1`,
 `balanceTexto`, `kit/grafica.js` y `kit/fenomenos.js`. Materiales sin dato (no se arman): porcelana, tela de asbesto,
 latón, nicromo, acero inoxidable. Azúcar: se puede disolver «en la tabla», pero no ponerse (falta su calor específico).
