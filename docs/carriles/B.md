@@ -1011,3 +1011,12 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
   180 / 179 / 38 fps, 8.6 MB.
 - ZIP para medir en el cel: `Downloads\amoxtli-docs\ciudad-3d.zip`. `docs/maqueta-revision.md` listo para la segunda
   revisión de A.
+
+### 19 dic · mezcla de main y PR de B
+
+- `origin/main` (PR #75 de A) mezclado sin choques; `kit/ajustes.js` era ya el mismo archivo. `npm run tipos` fallaba en
+  `kit/ajustes-pantalla.js` (16 avisos de tipos del DOM): anotaciones JSDoc, sin cambiar lo que hace (`ca6b44e`).
+  CI local limpia; página, Ajustes y 3D en verde (la página, a la tercera: las dos primeras con la PC cargada).
+- `docs/pr-B.md`: qué trae, qué probar en el cel y riesgos (el mayor: unos 129 MB nuevos en el repo público, 83 de
+  ellos de `referencias/`). Se fusiona después de C.
+- Segunda revisión de A de la maqueta: aún no llega (13:20).
