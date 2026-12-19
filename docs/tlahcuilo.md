@@ -1,6 +1,6 @@
 # Tlahcuilo · el motor que pinta (diseño, 19 dic 2026)
 
-Carril A. **Solo diseño: no se construye nada hasta que se fusione la rama de A y Gato lo apruebe.**
+Carril A. Diseño aprobado por Gato el 19 dic (decisiones en §9). **La construcción arranca la semana del 4 de enero.**
 
 Tlahcuilo («el que pinta y escribe» en náhuatl) es el dueño de **cómo se ve** una pieza 3D: materiales, contorno,
 niveles de calidad, carga y calidad automática. Completa la familia: Maitl es la mano, Ollin la física, Caquiztli el
@@ -37,13 +37,13 @@ metal en bandas, contorno de casco invertido), llevado hasta el detalle fino. Ci
 Notas:
 
 - **La tinta no es negra**: la propuesta es la tinta del códice (`--tinta`, #3A2716, el sepia oscuro de
-  `plantilla/codice/codice.css`). La confirma Gato (§9).
+  `plantilla/codice/codice.css`). Se usa esa mientras Gato no diga otra (§9).
 - **El pulso de la línea está fijo al objeto**: no «hierve» de un cuadro a otro. Con «reducir movimiento» se apaga.
 - **La luz bajo la platina obedece al estado real** en los tres niveles: la perilla de luz y el diafragma la cambian
   igual. Solo cambia qué tan rica se pinta.
-- **Los anillos y las marcas son contenido**, no adorno: el alumno aprende a leer el objetivo. Se usan el color y el
-  texto del microscopio de la escuela; el código de colores usual es 4× rojo, 10× amarillo, 40× azul claro y 100×
-  blanco, **verificar** contra el aparato real antes de pintarlo. Con el ajuste de colores para daltonismo los
+- **Los anillos y las marcas son contenido**, no adorno: el alumno aprende a leer el objetivo. Siguen el **código
+  internacional** (decisión de Gato, 19 dic): 4× rojo, 10× amarillo, 40× azul claro y 100× blanco con la marca «Oil».
+  Con el ajuste de colores para daltonismo los
   anillos no cambian (son contenido); la marca grabada es la segunda vía para leerlos.
 - **El detalle va en el material, no en triángulos** (estándar §16): moleteado, grabados y aristas no suman geometría
   en ligera ni en alta.
@@ -65,8 +65,8 @@ un escalón interno entre ligera y alta (misma pieza, más resolución), y `?cal
 Los números de alta y deluxe son **metas de diseño**: se fijan al medir en el cel de Gato y en la tableta del aula.
 Los de ligera son el presupuesto de hoy.
 
-El alumno no ve ningún selector (regla vigente). «Forzar calidad» sigue en Ajustes avanzados y gana la opción
-`deluxe`; eso toca la pantalla de Ajustes de B y se coordina antes.
+La opción `deluxe` va **dentro de «Calidad»** en Ajustes (decisión de Gato, 19 dic): es un valor más del ajuste
+`calidad` de `kit/ajustes.js` (auto, ligera, media, alta, deluxe), no un control aparte. Por omisión sigue en «auto».
 
 ## 4. Carga: instantánea en ligera, y sube sola
 
@@ -140,28 +140,32 @@ Es el `crearCalidad` de hoy, con más escalones y con Tlahcuilo haciendo el camb
 Qué se enseña: el microscopio de hoy con los cinco rasgos de §2 en deluxe, cargando en ligera y subiendo solo, y
 bajando sin perder el paso si el cel no puede. Las prácticas no cambian.
 
-| Semana (después de fusionar A y del OK de Gato) | Entrega |
+| Semana (la 1 es la del 4 de enero) | Entrega |
 |---|---|
 | 1 | Tlahcuilo con niveles, paquetes y cambio sin perder estado, probado con el modelo de hoy (sin arte nuevo) |
 | 2 | materiales de alta: 5 bandas, moleteado, anillos y grabados, luz bajo la platina |
 | 3 | deluxe: modelo con las mallas redondas, pasada de tinta, cono de luz |
 | 4 | medición en el cel de Gato, la PC y la tableta; ajustes; hoja de fidelidad y adelanto |
 
-Para llegar a finales de enero hay que arrancar a más tardar la semana del 4 de enero. Lo que puede retrasarlo:
+Arranca la semana del 4 de enero (decisión de Gato): la semana 4 cierra el 29 de enero. Lo que puede retrasarlo:
 
-1. **El modelo deluxe** (perillas y objetivos redondos, aristas horneadas) es trabajo de Blender. Falta decidir quién
-   lo hace (§9).
+1. **El modelo deluxe** (perillas y objetivos redondos, aristas horneadas) es trabajo de Blender y lo hace **C**
+   (decisión de Gato). A le entrega en la semana 1 la lista de nodos, pivotes y `cv_tipo` que el modelo debe respetar;
+   el modelo tiene que llegar al inicio de la semana 3.
 2. **La pasada de tinta** es lo más caro de deluxe. Si no da 50 cuadros en un cel bueno, deluxe usa las aristas
    horneadas de alta con trazo más grueso, y la tinta en pantalla queda solo para PC y pizarra.
-3. **Los datos de los objetivos** (colores y marcas reales) hay que verificarlos con el microscopio de la escuela.
-4. El microscopio comparte calendario con los controles de Maitl (`docs/maitl-tacto.md`, etapa 1): conviene que entren
+3. El microscopio comparte calendario con los controles de Maitl (`docs/maitl-tacto.md`, etapa 1): conviene que entren
    juntos al adelanto, porque tacto y pintura se notan a la vez.
 
-## 9. Para decidir (Gato)
+## 9. Decisiones de Gato (19 dic)
 
-1. **Color de la tinta**: ¿la `--tinta` del códice (#3A2716) u otro?
-2. **Tope de deluxe**: ¿se acepta 250 000 triángulos y dos pasadas en los aparatos que lo aguantan?
-3. **Quién hace el modelo deluxe** en Blender, y si las aristas horneadas salen del mismo archivo.
-4. **Objetivos**: confirmar colores de anillo y marcas con el microscopio real.
-5. **Opción `deluxe` en «Forzar calidad»** (pantalla de Ajustes de B).
-6. **Después del microscopio**: propuesta de orden: estereoscopio (comparte materiales), mechero y balanza.
+1. **Modelo deluxe en Blender**: lo hace C.
+2. **Objetivos**: código internacional de colores (rojo 4×, amarillo 10×, azul claro 40×, blanco 100× con «Oil»).
+3. **Opción `deluxe`**: dentro de «Calidad», en Ajustes.
+4. **Arranque**: la deluxe del microscopio empieza la semana del 4 de enero.
+
+Sin decisión todavía; se sigue con esto y se cambia si Gato dice otra cosa:
+
+- **Color de la tinta**: la `--tinta` del códice (#3A2716).
+- **Tope de deluxe**: 250 000 triángulos y dos pasadas, solo en los aparatos que lo aguantan; se confirma al medir.
+- **Después del microscopio**: estereoscopio (comparte materiales), mechero y balanza.
