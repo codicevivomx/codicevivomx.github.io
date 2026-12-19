@@ -6,7 +6,7 @@
 //   v.abrir("fotos/mosaicos/cebolla-4x")  ·  v.cerrar()  ·  v.estado() → { listo, zoom, max, dir }
 import { mosaico } from "./mosaico.js";
 
-export function visorMosaico(lienzo, { menos, mas, nivel, alCambiar } = {}) {
+export function visorMosaico(lienzo, { menos, mas, nivel, alCambiar } = /** @type {Record<string, any>} */ ({})) {
   const g = lienzo.getContext("2d");
   const V = { m: null, dir: "", zoom: 1, cx: 0.5, cy: 0.5, pedido: 0 };   // zoom 1 = la foto completa en el marco; (cx, cy) = centro visto (0–1)
   const dpr = () => Math.min(devicePixelRatio || 1, 2);

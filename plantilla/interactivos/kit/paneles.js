@@ -57,8 +57,8 @@ export function instalarPaneles() {
   // 12 dic: el botón de cerrar de un cajón (lista de muestras, foto, prueba, resumen) no se va con el scroll: en 360 × 640
   // la lista es más alta que la pantalla y, al bajar, ya no había con qué cerrar
   document.addEventListener("scroll", (e) => {
-    const p = e.target; if (!p || !p.classList || !p.classList.contains("cajon-panel")) return;
-    const x = p.querySelector(":scope > .cerrar"); if (x) x.style.top = `${p.scrollTop + 12}px`;
+    const p = /** @type {HTMLElement} */ (e.target); if (!p || !p.classList || !p.classList.contains("cajon-panel")) return;
+    const x = /** @type {HTMLElement | null} */ (p.querySelector(":scope > .cerrar")); if (x) x.style.top = `${p.scrollTop + 12}px`;
   }, true);
   const armar = () => {
     const pasos = $("pasos"), banda = $("conocer-banda"), ficha = $("ficha");
@@ -75,7 +75,7 @@ export function instalarPaneles() {
     // avisos: los que ya existen y los que la pieza agregue después
     const vigilar = (a) => { if (a.__paneles) return; a.__paneles = true; new MutationObserver(() => acomodarAviso(a)).observe(a, { attributes: true, attributeFilter: ["hidden"], childList: true, characterData: true, subtree: true }); acomodarAviso(a); };
     document.querySelectorAll(".aviso").forEach(vigilar);
-    new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches?.(".aviso")) vigilar(n); n.querySelectorAll?.(".aviso").forEach(vigilar); } })
+    new MutationObserver((ms) => { for (const m of ms) for (const n of /** @type {Iterable<any>} */ (m.addedNodes)) if (n.nodeType === 1) { if (n.matches?.(".aviso")) vigilar(n); n.querySelectorAll?.(".aviso").forEach(vigilar); } })
       .observe(document.body, { childList: true, subtree: true });
     addEventListener("resize", () => { revisar(); document.querySelectorAll(".aviso").forEach(acomodarAviso); });
     revisar();

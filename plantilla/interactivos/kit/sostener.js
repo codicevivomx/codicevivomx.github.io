@@ -13,7 +13,7 @@
 //   });
 //   // en cada cuadro: const k = S.cuadro(dt)  → 0…1 (inclinación suave) · S.vertiendo → true con k = 1 y sostenido
 //   S.soltar() (al cambiar de vista o reiniciar) · S.quitar()
-export function crearSostener({ lienzo, toca = () => true, boton = null, subir = 450, bajar = 450, puede = () => true, alCambiar } = {}) {
+export function crearSostener({ lienzo, toca = () => true, boton = null, subir = 450, bajar = 450, puede = () => true, alCambiar } = /** @type {Record<string, any>} */ ({})) {
   const S = { sostenido: false, k: 0, vertiendo: false, desde: null, cuadro, soltar, quitar };
   let dedo = null;
   const poner = (v, desde) => {

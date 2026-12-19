@@ -20,7 +20,7 @@ const LISTA = piezas.length ? piezas : ["microscopio-demo", "estereoscopio", "ba
 let faltan = 0, avisos = 0;
 for (const p of LISTA) {
   const html = join(RAIZ, p, "index.html"), h = readFileSync(html, "utf8");
-  const mapa = JSON.parse((h.match(/<script type="importmap">([\s\S]*?)<\/script>/) || [, "{}"])[1]).imports || {};
+  const mapa = JSON.parse((h.match(/<script type="importmap">([\s\S]*?)<\/script>/) || [null, "{}"])[1]).imports || {};
   const armada = (h.match(/<!-- armado:inicio entrada="([^"]+)"/) || [])[1];
   const entrada = armada || (h.match(/<script type="module" src="([^"]+)"/) || [])[1];
   if (!entrada) { console.log(p, ": sin módulo de entrada"); continue; }

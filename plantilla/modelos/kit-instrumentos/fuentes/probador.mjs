@@ -1,8 +1,6 @@
 // probador rápido: servidor + Chrome sin ventana (CDP). uso: import { arrancar } from "./probador.mjs"
-import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdirSync, mkdtempSync, readFile, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFile, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { abrirChrome } from "./chrome-temporal.mjs";
 export async function arrancar({ raiz, puerto = 8011, salida, gpu = false }) {

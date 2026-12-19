@@ -62,6 +62,27 @@ for (const [pag, g] of INS) {
       const dn = await est(); await A.w(2000); e = await est();
       ok(dn[c] && e.rescates > r0 && !e.dentro && !e.pegada && cerca(e.d, d0), `cámara ${c} (${dn[c]}) regresa sola (rescates ${r0} → ${e.rescates}; ${e.d.toFixed(3)} m)`);
     }
+    // 6. bajo la mesa (16 dic, lo halló probar-mono.mjs): seis pellizcos de abrir cerca de la orilla de abajo del lienzo
+    //    bajaban el punto que se mira por debajo de la mesa y la cámara se iba tras él, con la pantalla vacía y sin rescate
+    const mesa = async () => JSON.parse(await ev(`(() => { const C = ${g}.camaraKit(), c = ${g}.cam(); return JSON.stringify({ y: c[1], suelo: C.suelo(), bajo: C.bajoLaMesa(), rescates: C.rescates }); })()`));
+    await A.toque(e.bx, e.by, 1500);
+    const pt = JSON.parse(await ev(`(() => { const c = document.querySelector('canvas'); for (let y = innerHeight - 40; y > innerHeight / 2; y -= 40) for (const x of [innerWidth / 2, innerWidth / 3, innerWidth * 2 / 3]) {
+      if (document.elementFromPoint(x - 30, y) === c && document.elementFromPoint(x + 30, y) === c) return JSON.stringify([x, y]); } return 'null'; })()`));
+    ok(!!pt, "hay un lugar del lienzo cerca de la orilla de abajo para pellizcar");
+    if (pt) {
+      for (let k = 0; k < 6; k++) { await A.pellizco(pt[0], pt[1], 40, 280, 8); await A.w(400); }
+      await A.w(3500);
+      const m = await mesa(); e = await est();
+      ok(Number.isFinite(m.suelo) && m.y >= m.suelo && !m.bajo && !e.dentro && !e.pegada, `tras 6 pellizcos de abrir abajo la cámara no queda bajo la mesa (y = ${m.y.toFixed(3)} m; lo más bajo de la pieza ${m.suelo.toFixed(3)} m)`);
+      await A.foto(`perder-${pag}-5-abajo.png`);
+      // y si de todos modos algo la pone bajo la mesa, no se queda ahí: el punto que se mira sube a la mesa y la cámara
+      // con él (límite de inclinación de la página); si aun así quedara abajo, «bajo la mesa» cuenta como rescate
+      await ev(`${g}.ponerCam([0.1, ${m.suelo - 0.05}, 0.3], [0, ${m.suelo - 0.1}, 0])`);
+      await A.w(2500);
+      const m2 = await mesa();
+      ok(!m2.bajo && m2.y >= m2.suelo, `cámara puesta bajo la mesa no se queda ahí (y = ${m2.y.toFixed(3)} m; rescates ${m.rescates} → ${m2.rescates})`);
+      await A.toque(e.bx, e.by, 1500);
+    }
     await ev(`document.querySelector('#vistas').scrollLeft = 9999`); await A.w(300);
     ok((await est()).vis, "«Ver todo» sigue visible al recorrer las vistas");
     await A.foto(`perder-${pag}-4-final.png`);

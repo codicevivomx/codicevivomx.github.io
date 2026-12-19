@@ -105,6 +105,9 @@ html.entrando .escena { pointer-events: none; }
 .velo { position: absolute; inset: 0; background: #000; opacity: 1; pointer-events: none; }
 .vineta { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, transparent 58%, rgba(0, 0, 0, .55) 80%, #000 100%); }
+/* opcional (pedido de C, 17 dic, bug 3 del mono): un pellizco en el fondo de un panel de pantalla completa no agranda la
+   página. Se pide por pieza con <div class="ocular" data-sin-pellizco>; quita también el zoom de accesibilidad en ese panel. */
+.ocular[data-sin-pellizco] { touch-action: pan-y; }
 .ocular-info { margin: 0; font-size: 15px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; color: #eeece6; }
 
 .o-zona-mandos { position: relative; flex: 1 1 auto; min-height: 0; margin: 0 10px var(--abajo); border-radius: 20px; overflow: hidden;
@@ -155,7 +158,8 @@ html.entrando .escena { pointer-events: none; }
 .alternativos[open] .mandos { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); z-index: 5;
   max-height: 60vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, .55); }
 .mandos { margin-top: 8px; max-height: 46vh; overflow-y: auto; }
-.mandos { width: min(92vw, 420px); display: grid; gap: 10px; padding: 14px 16px; border-radius: 18px;
+/* 16 dic: una sola columna que no crece con lo que trae (antes la fila de perillas la ensanchaba y a 360 px se salía del panel) */
+.mandos { width: min(92vw, 420px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 16px; border-radius: 18px;
   background: rgba(23, 24, 28, .94); border: 1px solid rgba(255, 255, 255, .08); }
 .ocular-nota { margin: 0; font-size: 13px; color: #8f8b80; text-align: center; }
 
@@ -429,7 +433,7 @@ html.entrando .escena { pointer-events: none; }
 /* el panel de alternativos se abre hacia abajo, sobre el 3D: el campo queda a la vista mientras se giran las perillas */
 .alternativos[open] .mandos { top: calc(100% + 8px); bottom: auto; max-height: 52vh; }
 .mandos .consola { padding: 2px 0 0; }
-.mandos .perilla { color: #eeece6; }
+.mandos .perilla { color: #eeece6; min-width: 0; }
 .mandos .perilla .cuerpo { fill: rgba(255, 255, 255, .12); stroke: rgba(255, 255, 255, .18); }
 .mandos .perilla .marca, .mandos .perilla .moleteado { stroke: #8f8b80; }
 .mandos .perilla .indice { stroke: #fffdf8; }
@@ -629,13 +633,15 @@ html[data-tema="b"] .reto-op[data-res="bien"]::before { color: #6fcf97; }
 @media (min-aspect-ratio: 1/1) { .kit-lupa { left: auto; right: 24px; width: min(460px, 44vw); bottom: 96px; } }
 /* §15: en la barra solo va lo de la lección; lo que en la vida real es un control del instrumento (la luz) se hace en el
    3D y su botón vive en «Controles alternativos», que ocupa el mismo lugar de la barra y se abre hacia arriba */
-.acciones .alt-mesa { position: relative; display: flex; min-width: 0; color: var(--tinta); }
+/* 16 dic: el panel se mide contra la barra (.acciones), no contra su botón: abierto desde el botón se salía por la derecha
+   a 360 y 390 px (lo halló probar-mono.mjs; lo vigila probar-alternativos.mjs) */
+.acciones .alt-mesa { position: static; display: flex; min-width: 0; color: var(--tinta); }
 .acciones .alt-mesa > summary { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 4px 4px;
   border-radius: 14px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta-2); box-shadow: var(--sombra);
   font: 600 12.5px/1.15 var(--ui); text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
 .acciones .alt-mesa[open] > summary { background: var(--anil-suave); color: var(--anil); }
-.acciones .alt-mesa[open] .mandos { position: absolute; top: auto; bottom: calc(100% + 8px); left: 0; right: auto; transform: none; z-index: 6;
-  width: min(300px, calc(100vw - 24px)); max-height: none; margin: 0; padding: 12px; display: grid; gap: 10px; border-radius: 16px;
+.acciones .alt-mesa[open] .mandos { position: absolute; top: auto; bottom: calc(100% - 2px); left: 12px; right: auto; transform: none; z-index: 6;
+  width: min(300px, calc(100% - 24px)); max-height: none; margin: 0; padding: 12px; display: grid; gap: 10px; border-radius: 16px;
   background: var(--panel); color: var(--tinta); border: 1px solid var(--linea); box-shadow: 0 16px 40px rgba(35, 37, 43, .28); }
 .acciones .alt-mesa .alt-nota { margin: 0; font-size: 13.5px; line-height: 1.35; color: var(--tinta-2); }
 .acciones .alt-mesa:not([open]) .mandos { display: none; }

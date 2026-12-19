@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "allowJs": true, "checkJs": true, "noEmit": true,
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "strict": false, "resolveJsonModule": true, "skipLibCheck": true
+  },
+  "include": ["tipos/*.d.ts", "plantilla/interactivos/kit/**/*.js", "plantilla/interactivos/ollin/*.js"],
+  "exclude": ["plantilla/interactivos/kit/ollin/prototipo/**"]
+}

@@ -5,12 +5,12 @@
   const q = new URLSearchParams(location.search).get("estilo");
   const conSelector = q === "b" || q === "a";
   let t = (location.hash === "#b" || location.hash === "#a") ? location.hash.slice(1) : conSelector ? q : "a";
-  const marcar = () => document.querySelectorAll(".tema-sel button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tema === raiz.dataset.tema)));
+  const marcar = () => document.querySelectorAll(".tema-sel button").forEach((/** @type {any} */ b) => b.setAttribute("aria-pressed", String(b.dataset.tema === raiz.dataset.tema)));
   raiz.dataset.tema = t;
   if (conSelector) {
     raiz.dataset.selectorTema = "";
     document.addEventListener("click", (e) => {
-      const b = e.target.closest && e.target.closest(".tema-sel button");
+      const o = /** @type {any} */ (e.target), b = o.closest && o.closest(".tema-sel button");
       if (b) { raiz.dataset.tema = b.dataset.tema; marcar(); }
     });
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", marcar); else marcar();

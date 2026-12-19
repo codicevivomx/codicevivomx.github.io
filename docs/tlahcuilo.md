@@ -1,0 +1,167 @@
+# Tlahcuilo · el motor que pinta (diseño, 19 dic 2026)
+
+Carril A. **Solo diseño: no se construye nada hasta que se fusione la rama de A y Gato lo apruebe.**
+
+Tlahcuilo («el que pinta y escribe» en náhuatl) es el dueño de **cómo se ve** una pieza 3D: materiales, contorno,
+niveles de calidad, carga y calidad automática. Completa la familia: Maitl es la mano, Ollin la física, Caquiztli el
+sonido y Tlahcuilo la pintura.
+
+**Primer objetivo: el microscopio deluxe, como adelanto para finales de enero de 2027.**
+
+## 1. La regla
+
+**Los tres niveles cambian lo que se ve, nunca lo que se hace.** En ligera, alta y deluxe hay las mismas piezas, los
+mismos controles, el mismo tacto, la misma física, los mismos sonidos, el mismo Guíame y los mismos errores con
+consecuencia. Es la regla de Gato del 9 dic (estándar §16), ahora con un nivel más arriba.
+
+De ahí sale todo el diseño:
+
+- El estado de la práctica (lo que el alumno ya hizo) **no vive en lo que se pinta**. Vive en la página, en Ollin y en
+  Maitl. Por eso se puede cambiar de nivel a media práctica sin perder nada.
+- Los tres niveles comparten **el mismo esqueleto**: los mismos nodos con los mismos nombres y pivotes, y las mismas
+  formas de choque. Un nivel solo cambia la malla y el material que cuelgan de cada nodo.
+
+## 2. El estilo ilustrado (decisión de Gato)
+
+No es realismo. Es un dibujo técnico pintado que se mueve: lo que hoy hace `kit/npr.js` (3 tonos, sombra de color,
+metal en bandas, contorno de casco invertido), llevado hasta el detalle fino. Cinco rasgos:
+
+| Rasgo | Ligera | Alta | Deluxe |
+|---|---|---|---|
+| **Contorno de tinta** | silueta de las piezas grandes (casco invertido, como hoy) | silueta de todas + **aristas dibujadas** que ya vienen del modelo (líneas horneadas en Blender) | pasada de tinta en pantalla: silueta gruesa, aristas finas, línea que adelgaza con la distancia y un pulso de mano muy leve |
+| **Metal en bandas** | 3 bandas | 5 bandas y brillo dibujado | las bandas siguen el torneado de cada pieza (a lo largo de tubos y perillas) y se rompen con pincel en la orilla |
+| **Moleteado fino** | dos tonos planos | trama de rombos dibujada por el material, que se apaga de lejos para no hacer muaré | la trama además quiebra las bandas del metal y da destellos al girar la perilla |
+| **Anillos de color y marcas grabadas en los objetivos** | anillo de color (va en el color del vértice: no cuesta) y marca legible de cerca | grabado nítido a cualquier zoom (letras en un atlas de distancias), con su surco oscuro y su filo claro | el surco recoge la luz de borde y lleva pintura de relleno, como un objetivo real |
+| **Luz bajo la platina** | disco encendido y halo | la luz sale por la abertura del diafragma, baña el envés de la platina y hace brillar la laminilla | cono de luz dibujado con rayas, rebote cálido en las puntas de los objetivos y en el brazo, y resplandor suave |
+
+Notas:
+
+- **La tinta no es negra**: la propuesta es la tinta del códice (`--tinta`, #3A2716, el sepia oscuro de
+  `plantilla/codice/codice.css`). La confirma Gato (§9).
+- **El pulso de la línea está fijo al objeto**: no «hierve» de un cuadro a otro. Con «reducir movimiento» se apaga.
+- **La luz bajo la platina obedece al estado real** en los tres niveles: la perilla de luz y el diafragma la cambian
+  igual. Solo cambia qué tan rica se pinta.
+- **Los anillos y las marcas son contenido**, no adorno: el alumno aprende a leer el objetivo. Se usan el color y el
+  texto del microscopio de la escuela; el código de colores usual es 4× rojo, 10× amarillo, 40× azul claro y 100×
+  blanco, **verificar** contra el aparato real antes de pintarlo. Con el ajuste de colores para daltonismo los
+  anillos no cambian (son contenido); la marca grabada es la segunda vía para leerlos.
+- **El detalle va en el material, no en triángulos** (estándar §16): moleteado, grabados y aristas no suman geometría
+  en ligera ni en alta.
+
+## 3. Los tres niveles
+
+Hoy `kit/calidad.js` tiene ligera, media y alta. Pasan a ser **ligera, alta y deluxe**; la «media» de hoy queda como
+un escalón interno entre ligera y alta (misma pieza, más resolución), y `?calidad=media` sigue funcionando.
+
+| | Ligera | Alta | Deluxe |
+|---|---|---|---|
+| Para quién | cualquier cel, red lenta, el primer segundo de todos | cel de gama media en adelante | cel bueno, PC y pizarra del aula |
+| Qué baja | un GLB sin texturas (≤ 170 KB) | + paquete alta (≤ 250 KB): atlas de grabados, aristas horneadas, piezas de detalle | + paquete deluxe (≤ 600 KB): mallas más redondas en perillas y objetivos, pasada de tinta, cono de luz |
+| Triángulos por cuadro | ≤ 60 000 | ≤ 120 000 (el tope de hoy) | ≤ 250 000 (tope nuevo, por decidir) |
+| Resolución del lienzo | 1 a 1.5 | hasta 2 | hasta 2 (3 en PC) |
+| Pasadas | una | una | dos (escena + tinta y resplandor a media resolución) |
+| Meta de cuadros | ≥ 30 | ≥ 30 | ≥ 50 |
+
+Los números de alta y deluxe son **metas de diseño**: se fijan al medir en el cel de Gato y en la tableta del aula.
+Los de ligera son el presupuesto de hoy.
+
+El alumno no ve ningún selector (regla vigente). «Forzar calidad» sigue en Ajustes avanzados y gana la opción
+`deluxe`; eso toca la pantalla de Ajustes de B y se coordina antes.
+
+## 4. Carga: instantánea en ligera, y sube sola
+
+1. **Portada** (imagen): lo primero que se ve, como hoy.
+2. **Ligera**: un solo archivo con todo lo necesario para trabajar. La pieza ya se usa completa. Presupuesto de hoy:
+   menos de 5 s en 3G; meta con Tlahcuilo: 3.5 s (el microscopio está en 4.3 s).
+3. **Sube sola a alta**: mientras el alumno ya trabaja, se baja el paquete alta en segundo plano y sus materiales se
+   preparan sin detener el dibujo. Cuando todo está listo, el cambio entra **en un cuadro sin dedo en la pantalla** y
+   con una transición de 300 ms: no hay parpadeo ni tirón a medio gesto.
+4. **Sube a deluxe** igual, solo si el aparato pasa dos filtros: lo que dice el equipo (tarjeta de video, memoria, sin
+   ahorro de datos) y lo que se mide (en alta le sobra tiempo en cada cuadro durante 2 s seguidos).
+
+Reglas de la subida:
+
+- **Nunca se espera a un nivel alto para empezar.** Si el paquete no llega (sin red, datos agotados), la pieza se
+  queda en el nivel que tiene y funciona completa.
+- **Con ahorro de datos** no se baja ningún paquete por su cuenta.
+- **El techo se recuerda**: si un aparato tuvo que bajar, guarda su techo unos días y en la siguiente visita ya no
+  intenta el nivel que no aguantó.
+- **Los paquetes solo agregan o sustituyen mallas bajo el mismo nodo.** No traen nodos con función nueva. Un revisor
+  (`revisar-niveles.mjs`) comprueba que cada nodo y control de ligera existe en alta y en deluxe, con el mismo pivote.
+
+## 5. Calidad automática: baja sin perder estado
+
+Es el `crearCalidad` de hoy, con más escalones y con Tlahcuilo haciendo el cambio.
+
+- **Mide los cuadros reales** (mediana de 45 cuadros, como hoy). Si se pasa del tiempo, baja.
+- **Baja por escalones finos antes de cambiar de nivel**: primero el resplandor, luego la tinta a media resolución,
+  luego la resolución del lienzo; y solo entonces el nivel. Si los cuadros caen a menos de 12 por segundo, baja directo.
+- **Bajar es cambiar de material y de malla, no recargar.** La página no se entera: sus controles, Ollin, Maitl y el
+  Guíame siguen en el mismo paso.
+- **No vuelve a subir sola en la misma sesión** una vez que bajó por lentitud (regla vigente). La subida de §4 solo
+  ocurre al cargar, hasta el techo del aparato.
+- **Si el cel pierde el contexto gráfico** (pasa al cambiar de app con poca memoria), Tlahcuilo vuelve a armar la
+  escena en ligera con el estado intacto, en lugar de dejar la pantalla en negro.
+- **Con poca memoria**, suelta las texturas del nivel que ya no usa.
+- **Nunca se toca**: controles, física, sonidos, Guíame, errores con consecuencia y el zoom de las fotos reales.
+
+## 6. Cómo se arma por dentro
+
+| Archivo | Qué es |
+|---|---|
+| `kit/tlahcuilo.js` | el dueño: niveles, paquetes, subir y bajar, transición |
+| `kit/npr.js` | la biblioteca de materiales ilustrados (ya existe; crece con bandas torneadas, moleteado, grabado y luz bajo la platina) |
+| `kit/calidad.js` | queda como el medidor (detección y cuadros); mantiene su interfaz para las piezas que aún no migran |
+| `kit/tinta.js` | la pasada de tinta de deluxe |
+
+- **La pieza no crea materiales ni toca la resolución.** Declara, en los datos del modelo, de qué es cada parte
+  (`cv_tipo`: metal, moleteado, grabado, anillo, vidrio, hule, luz) y Tlahcuilo decide cómo se pinta en cada nivel.
+  Entra como regla de dueños en `revisar-duenos.mjs`.
+- **Un solo archivo de Blender por instrumento**, con tres colecciones (ligera, alta, deluxe). El exportador saca los
+  tres paquetes con los mismos nombres. Así no hay tres modelos que mantener a mano.
+- **La imagen fija** (portada y PDF) sale de una captura en deluxe hecha en el taller: el respaldo se ve tan bien
+  como el mejor nivel.
+- Corre en WebGL 2 con el three.js que ya trae el repo (r187). No depende de WebGPU.
+
+## 7. Cómo se prueba
+
+- **Estado idéntico**: se toma la huella del estado (página, Ollin, Maitl), se sube y se baja de nivel a media
+  práctica y a medio gesto del mono, y la huella no cambia.
+- **La suite del microscopio pasa en los tres niveles** (el mecanismo `CALIDAD=` ya existe).
+- **Mono con cambios de nivel al azar**: nada truena, nada se traba, ningún nodo se pierde.
+- **Pérdida de contexto forzada**: la pieza vuelve sola, en ligera y en el mismo paso.
+- **Presupuesto por nivel** en `medir-arranque.mjs`: arranque, cuadros, triángulos, llamadas y KB de cada paquete.
+- **`revisar-niveles.mjs`**: mismos nodos y pivotes en los tres paquetes.
+- **Hoja de fidelidad** con capturas de los tres niveles lado a lado, para que Gato apruebe el estilo.
+- **El dato que decide es el del cel real** (lección 4): el cel de Gato y la tableta del aula.
+
+## 8. Adelanto: el microscopio deluxe (finales de enero de 2027)
+
+Qué se enseña: el microscopio de hoy con los cinco rasgos de §2 en deluxe, cargando en ligera y subiendo solo, y
+bajando sin perder el paso si el cel no puede. Las prácticas no cambian.
+
+| Semana (después de fusionar A y del OK de Gato) | Entrega |
+|---|---|
+| 1 | Tlahcuilo con niveles, paquetes y cambio sin perder estado, probado con el modelo de hoy (sin arte nuevo) |
+| 2 | materiales de alta: 5 bandas, moleteado, anillos y grabados, luz bajo la platina |
+| 3 | deluxe: modelo con las mallas redondas, pasada de tinta, cono de luz |
+| 4 | medición en el cel de Gato, la PC y la tableta; ajustes; hoja de fidelidad y adelanto |
+
+Para llegar a finales de enero hay que arrancar a más tardar la semana del 4 de enero. Lo que puede retrasarlo:
+
+1. **El modelo deluxe** (perillas y objetivos redondos, aristas horneadas) es trabajo de Blender. Falta decidir quién
+   lo hace (§9).
+2. **La pasada de tinta** es lo más caro de deluxe. Si no da 50 cuadros en un cel bueno, deluxe usa las aristas
+   horneadas de alta con trazo más grueso, y la tinta en pantalla queda solo para PC y pizarra.
+3. **Los datos de los objetivos** (colores y marcas reales) hay que verificarlos con el microscopio de la escuela.
+4. El microscopio comparte calendario con los controles de Maitl (`docs/maitl-tacto.md`, etapa 1): conviene que entren
+   juntos al adelanto, porque tacto y pintura se notan a la vez.
+
+## 9. Para decidir (Gato)
+
+1. **Color de la tinta**: ¿la `--tinta` del códice (#3A2716) u otro?
+2. **Tope de deluxe**: ¿se acepta 250 000 triángulos y dos pasadas en los aparatos que lo aguantan?
+3. **Quién hace el modelo deluxe** en Blender, y si las aristas horneadas salen del mismo archivo.
+4. **Objetivos**: confirmar colores de anillo y marcas con el microscopio real.
+5. **Opción `deluxe` en «Forzar calidad»** (pantalla de Ajustes de B).
+6. **Después del microscopio**: propuesta de orden: estereoscopio (comparte materiales), mechero y balanza.

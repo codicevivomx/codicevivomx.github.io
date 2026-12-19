@@ -38,7 +38,7 @@ for (const p of lista) {
   const m = h.match(MARCA);
   if (!m) { console.error(`${p}: su index.html no trae el bloque «armado:inicio … armado:fin» (ver el encabezado de armar.mjs)`); process.exitCode = 1; continue; }
   const entrada = m[1], salida = join(carpeta, "armado");
-  const mapa = JSON.parse((h.match(/<script type="importmap">([\s\S]*?)<\/script>/) || [, "{}"])[1]).imports || {};
+  const mapa = JSON.parse((h.match(/<script type="importmap">([\s\S]*?)<\/script>/) || [null, "{}"])[1]).imports || {};
 
   const r = await build({
     absWorkingDir: join(RAIZ, "..", ".."),          // fijo: los nombres de las partes no dependen de dónde se corra
