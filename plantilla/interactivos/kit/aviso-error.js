@@ -52,7 +52,7 @@ export function instalarAvisos(nombre = "") {
   window.__avisosInstalados = true;
   // en captura: también llegan los errores de carga de <img>, <script> y <link> que están en la página (no burbujean)
   addEventListener("error", (e) => {
-    const el = e.target;
+    const el = /** @type {any} */ (e.target);
     if (el && el !== window && el.nodeType === 1) {
       const src = el.currentSrc || el.src || el.href || "";
       if (src) reportar(`no cargó ${String(src).split("/").pop().split("?")[0]}`, "carga");

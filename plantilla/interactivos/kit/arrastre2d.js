@@ -15,7 +15,7 @@ export function crearArrastre2D({ lienzo, objetos, destinos = () => [], alTomar,
   const local = (e) => { const r = lienzo.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   // distancia al borde de la figura (0 si está dentro); las cajas se miden desde su centro
   const lejos = (o, p, extra = 0) => (o.ancho ? Math.max(Math.abs(p.x - o.x) - o.ancho / 2, Math.abs(p.y - o.y) - o.alto / 2, 0) : Math.max(0, Math.hypot(p.x - o.x, p.y - o.y) - (o.radio || 0))) - extra;
-  function cercano(lista, p, filtro = () => true) {
+  function cercano(lista, p, /** @type {(o: any) => any} */ filtro = () => true) {
     let mejor = null, d0 = Infinity;
     for (const o of lista) {
       if (!filtro(o)) continue;

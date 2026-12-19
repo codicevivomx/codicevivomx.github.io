@@ -126,7 +126,7 @@ export function crearResaltado({ partes, parteDe, parteEn, camara, lienzo, escen
     const ox = r.left - e.left, oy = r.top - e.top;
     et.style.left = `${ox + lx}px`; et.style.top = `${oy + ly}px`;
     const l = ln.querySelector("line"), p = ln.querySelector("circle");
-    l.setAttribute("x1", lx); l.setAttribute("y1", ly); l.setAttribute("x2", o.dx); l.setAttribute("y2", o.dy);
+    l.setAttribute("x1", String(lx)); l.setAttribute("y1", String(ly)); l.setAttribute("x2", String(o.dx)); l.setAttribute("y2", String(o.dy));
     p.setAttribute("cx", o.dx); p.setAttribute("cy", o.dy);
   }
   return { seleccionar, quitar, colocar, caja, rectPantalla, material: matSel, actual: () => sel };

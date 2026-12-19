@@ -11,7 +11,7 @@ const res = [];
 const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok }); console.log(ok ? "ok " : "FALLA", prueba, JSON.stringify(extra)); };
 try {
   await A.abrir("microscopio-demo/index.html?captura=inicio&fuente", { ancho: 390, alto: 844, listo: "!!window.__demo" });
-  await A.evalua("localStorage.removeItem('codice-volumen')");
+  await A.evalua("localStorage.removeItem('codice-volumen'); localStorage.removeItem('codice-ajustes')");
   await A.abrir("microscopio-demo/index.html?captura=inicio&fuente", { ancho: 390, alto: 844, listo: "!!window.__demo" });
   await A.w(600);
   const vol = () => A.evalua(`JSON.stringify((() => { const r = document.getElementById("volumen"), p = r?.parentElement; return { hay: !!r, visible: !!p && !p.hidden && getComputedStyle(p).display !== "none", valor: r ? +r.value : null }; })())`).then(JSON.parse);
@@ -79,11 +79,11 @@ try {
   await A.foto("cel-volumen-ocular.png");
   await A.evalua(`document.getElementById("campo").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: ${enCampo[0]}, clientY: ${enCampo[1]} }))`); await A.w(200);
   anota("oculares: el panel sale al prender y se quita al tocar el campo", v.visible && !(await vol()).visible, v);
-  await A.evalua("localStorage.removeItem('codice-volumen')");
+  await A.evalua("localStorage.removeItem('codice-volumen'); localStorage.removeItem('codice-ajustes')");
   // ---- ronda 2 (13 dic): tomas, roce de corrido, elecciones y sala de sonidos
   const sala = JSON.parse(readFileSync(join(process.env.SITIO, "sala-sonidos", "candidatos.json"), "utf8"));
   const todos = Object.entries(sala.objetos).flatMap(([k, o]) => o.candidatos.filter((c) => !c.actual).map((c) => ({ k, gesto: o.gesto, ...c })));
-  const c4 = todos.find((c) => c.gesto === "golpe" && c.tomas === 4), cPinza = sala.objetos["microscopio/pinza"].candidatos.find((c) => !c.actual);
+  const c4 = todos.find((c) => c.gesto === "golpe" && c.tomas === 4);
   await A.abrir("microscopio-demo/index.html?captura=inicio&fuente", { ancho: 390, alto: 844, listo: "!!window.__demo" }); await A.w(400);
   await A.evalua("document.getElementById('b-sonido').click()"); await A.w(1200);
   await A.evalua(`(async () => { const m = await import('../kit/sonido.js'); window.__tomas = []; for (let i = 0; i < 8; i++) { await m.probarSonido(${JSON.stringify(c4.archivo)}); await new Promise((r) => setTimeout(r, 90)); } })()`);
@@ -91,17 +91,36 @@ try {
   const tomas = JSON.parse(await A.evalua("JSON.stringify(window.__tomas || [])"));
   anota("tomas: un golpe con 4 tomas nunca repite la misma dos veces seguidas", tomas.length === 8 && tomas.every((t, i) => !i || t !== tomas[i - 1]) && new Set(tomas).size >= 3, { archivo: c4.archivo, tomas: tomas.map((t) => t.split("#")[1]).join("") });
   // roce: muchas llamadas mientras el dedo se mueve = un solo sonido de corrido; al dejar de llamar se apaga solo
-  const r1 = JSON.parse(await A.evalua(`(async () => { const m = await import('../kit/sonido.js'); window.__sonidos = []; for (let i = 0; i < 20; i++) { m.roce("microscopio/macro", 0.3 + 0.03 * i); await new Promise((r) => setTimeout(r, 25)); }
-    const durante = m.rozando("microscopio/macro"), p = m.medirSalida(200), nivel = await p; await new Promise((r) => setTimeout(r, 500));
-    return JSON.stringify({ durante, nivel, despues: m.rozando("microscopio/macro"), veces: window.__sonidos.filter((x) => x === "roce:microscopio/macro").length, clics: window.__sonidos.filter((x) => x === "microscopio/macro").length }); })()`));
+  const r1 = JSON.parse(await A.evalua(`(async () => { const m = await import('../kit/sonido.js'); window.__sonidos = []; for (let i = 0; i < 20; i++) { m.roce("microscopio/macro.gira", 0.3 + 0.03 * i); await new Promise((r) => setTimeout(r, 25)); }
+    const durante = m.rozando("microscopio/macro.gira"), p = m.medirSalida(200), nivel = await p; await new Promise((r) => setTimeout(r, 500));
+    return JSON.stringify({ durante, nivel, despues: m.rozando("microscopio/macro.gira"), veces: window.__sonidos.filter((x) => x === "roce:microscopio/macro.gira").length, clics: window.__sonidos.filter((x) => x === "microscopio/macro.gira").length }); })()`));
   anota("roce: girar el macro suena de corrido (un solo sonido, sin clics) y se apaga al soltar", r1.durante > 0.5 && r1.despues === 0 && r1.veces === 1 && r1.clics === 0, r1);
-  // elección de la sala: lo guardado en el aparato manda sobre el archivo del catálogo
-  await A.evalua(`localStorage.setItem("codice-sonidos-elegidos", JSON.stringify({ "microscopio/pinza": ${JSON.stringify(cPinza.archivo)} }))`);
+  // ---- Caquiztli (17 dic): el motor elige; un veto del aparato (kit/ajustes.js) cambia la elección al momento
+  const reg = () => A.evalua("JSON.stringify(window.__caquiztli.registro())").then(JSON.parse);
+  const eleccion = () => A.evalua("JSON.stringify(window.__caquiztli.eleccion())").then(JSON.parse);
+  const e0 = await eleccion();
+  anota("Caquiztli: todos los eventos del microscopio tienen sonido", Object.entries(e0).filter(([k]) => k.startsWith("microscopio/")).every(([, v]) => v && v.archivo), e0);
+  await A.evalua("window.__caquiztli.vaciar(); document.getElementById('b-luz').click()"); await A.w(300);
+  let r = await reg();
+  anota("Caquiztli: la luz suena por su evento y queda en el registro", r.some((x) => x.evento === "microscopio/interruptor.cambia" && x.sono), r.slice(-4));
+  const pinza = e0["microscopio/pinza.cierra"].archivo;
+  await A.evalua(`(async () => { const a = await import('../kit/ajustes.js'); a.poner("sonidosVetados", [${JSON.stringify(pinza)}]); })()`); await A.w(200);
+  const e1 = await eleccion(), nueva = e1["microscopio/pinza.cierra"].archivo;
+  anota("veto en el aparato: la pinza cambia de sonido al momento, a otro golpe", nueva !== pinza && e1["microscopio/pinza.cierra"].accion === "golpe", { antes: pinza, despues: nueva });
+  for (let i = 0; i < 30 && !(await A.evalua(`(window.__sonidosReales || []).includes(${JSON.stringify(nueva)})`)); i++) await A.w(200);
+  anota("veto: la pieza baja el sonido nuevo", await A.evalua(`(window.__sonidosReales || []).includes(${JSON.stringify(nueva)})`), { nueva });
   await A.abrir("microscopio-demo/index.html?captura=inicio&fuente", { ancho: 390, alto: 844, listo: "!!window.__demo" }); await A.w(400);
-  await A.evalua("document.getElementById('b-sonido').click()");
-  for (let i = 0; i < 30 && !(await A.evalua(`(window.__sonidosReales || []).includes(${JSON.stringify(cPinza.archivo)})`)); i++) await A.w(200);
-  anota("elección: la pieza baja y usa el candidato elegido en la sala", await A.evalua(`(window.__sonidosReales || []).includes(${JSON.stringify(cPinza.archivo)})`), { elegido: cPinza.archivo });
-  await A.evalua("localStorage.removeItem('codice-sonidos-elegidos')");
+  anota("veto: se recuerda al volver a abrir", (await eleccion())["microscopio/pinza.cierra"].archivo === nueva);
+  // con el sonido apagado no suena, pero el registro dice qué habría sonado
+  await A.evalua("window.__caquiztli.vaciar(); document.getElementById('b-luz').click()"); await A.w(300);
+  r = await reg();
+  anota("apagado: nada suena y el registro lo anota como «apagado»", r.length >= 1 && r.every((x) => !x.sono && x.motivo === "apagado"), r);
+  // ajustes: el volumen puesto desde fuera (pantalla de ajustes, otra pestaña) llega al control; la vista se refleja en <html>
+  await A.evalua("document.getElementById('b-sonido').click()"); await A.w(300);
+  await A.evalua("(async () => { const a = await import('../kit/ajustes.js'); a.poner('volumen', 0.45); a.poner('letraGrande', true); })()"); await A.w(200);
+  const aj = JSON.parse(await A.evalua("JSON.stringify({ vol: document.getElementById('volumen')?.value, letra: document.documentElement.dataset.letraGrande, mov: document.documentElement.dataset.movimientoReducido })"));
+  anota("ajustes: el volumen puesto desde fuera mueve el control; letra grande queda en <html>", aj.vol === "45" && aj.letra === "si" && aj.mov === "no", aj);
+  await A.evalua("localStorage.removeItem('codice-ajustes'); localStorage.removeItem('codice-volumen')");
   // la sala a 360 px: todos los objetos, se oye, se elige, se guarda, nada se sale de la pantalla
   await A.abrir("sala-sonidos/index.html", { ancho: 360, alto: 640, dpr: 3, listo: "!!window.__sala" }); await A.w(500);
   const nObj = Object.keys(sala.objetos).length;

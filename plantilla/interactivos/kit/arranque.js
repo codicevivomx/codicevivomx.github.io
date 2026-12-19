@@ -42,7 +42,7 @@
   }
   var archivo = function (u) { return String(u || "").split("/").pop().split("?")[0]; };
   window.addEventListener("error", function (e) {
-    var el = e.target;
+    var el = /** @type {any} */ (e.target);
     if (el && el !== window && el.nodeType === 1) { var u = el.currentSrc || el.src || el.href; if (u) mostrar("carga: no cargó " + archivo(u)); return; }
     var m = e.message || (e.error && e.error.message) || "error";
     if (/ResizeObserver loop|^Script error\.?$/.test(m)) return;
@@ -68,7 +68,7 @@
     setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 220);
   }
   function ponerPrevia() {
-    var l = el("lienzo"), c = el("cargando"), img = document.querySelector("#portada img");
+    var l = el("lienzo"), c = el("cargando"), img = /** @type {HTMLImageElement | null} */ (document.querySelector("#portada img"));
     if (previa || !l || !c || c.hidden || !img || !window.MutationObserver) return;
     previa = document.createElement("div"); previa.className = "entrada-previa"; previa.setAttribute("aria-hidden", "true");
     var i = document.createElement("img"); i.alt = ""; i.src = img.currentSrc || img.src;
@@ -76,7 +76,7 @@
     new MutationObserver(function (m, o) { if (c.hidden) { o.disconnect(); quitarPrevia(); } }).observe(c, { attributes: true, attributeFilter: ["hidden"] });
   }
   document.addEventListener("click", function (e) {
-    var b = e.target && e.target.closest ? e.target.closest("#empezar") : null;
+    var o = /** @type {any} */ (e.target), b = o && o.closest ? o.closest("#empezar") : null;
     if (!b) return;
     if (window.__avisosInstalados) { setTimeout(ponerPrevia, 0); return; }   // el código ya llegó: él arranca; aquí solo la imagen de espera
     if (espera) return;
@@ -108,7 +108,7 @@
   // «Empezar», y el resto del texto va plegado en «Leer más» debajo del botón. Si aun así el botón no cabe entero, la
   // imagen se achica lo necesario. «Empezar» se ve completo sin desplazar desde 360 × 640.
   function portadaSinEstorbos() {
-    var t = document.querySelector(".portada-texto"), b = el("empezar"), img = document.querySelector(".portada img");
+    var t = document.querySelector(".portada-texto"), b = el("empezar"), img = /** @type {HTMLElement | null} */ (document.querySelector(".portada img"));
     if (!t || !b || b.parentNode !== t) return;
     var mas = t.querySelector(".portada-mas");
     if (window.innerWidth >= 600) {                          // tableta, compu, pizarra: todo a la vista, como siempre

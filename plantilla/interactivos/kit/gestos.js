@@ -43,7 +43,7 @@ const llamar = (f, ...a) => { try { return f?.(...a); } catch (err) { console.wa
 //   I.flujo  0…1 (0 abajo del umbral)          I.vel    u por segundo        I.golpe  true un momento tras el golpe
 //   I.fase   null | "llevar" | "inclinar"
 export function crearInclinar({ camino = null, recorrido = 120, eje = "x", sentido = 0, umbral = 0.25, golpe = 4, llegada = 0.9,
-  alLlegar, alVerter, alGolpe } = {}) {
+  alLlegar, alVerter, alGolpe } = /** @type {Record<string, any>} */ ({})) {
   const I = { k: 0, u: 0, vel: 0, flujo: 0, golpe: false, fase: null, tomar, mover, soltar, poner };
   let ancla = 0, cam = null, k0 = 0, p0 = null, muestras = [], vertia = false, tGolpe = 0, golpeado = false, sgn = 0, tramo = 0;
   const coord = (ev) => (eje === "y" ? ev.clientY : ev.clientX);
@@ -114,7 +114,7 @@ export function crearInclinar({ camino = null, recorrido = 120, eje = "x", senti
 //     valor: () => E.llave, poner: (v) => { … },
 //     muesca: 15, alTope(cual) });   // cual: "min" | "max"
 //   G.tomar(ev) · G.mover(ev) · G.soltar()      G.tope: null | "min" | "max"      G.girado: grados que dio el dedo
-export function crearGiro({ centro, angulo = null, min = 0, max = 90, ganancia = 1, sentido = 1, valor, poner, muesca = 15, zonaMuerta = 14, alTope } = {}) {
+export function crearGiro({ centro, angulo = null, min = 0, max = 90, ganancia = 1, sentido = 1, valor, poner, muesca = 15, zonaMuerta = 14, alTope } = /** @type {Record<string, any>} */ ({})) {
   const G = { tope: null, girado: 0, activo: false, tomar, mover, soltar };
   let a0 = null;
   function medir(ev) {
@@ -150,7 +150,7 @@ export function crearGiro({ centro, angulo = null, min = 0, max = 90, ganancia =
 //
 //   const R = crearRaspar({ vMin: 0.55, largo: 26, alRaspar(v) { … }, alFallar(motivo) { … } });
 //   R.tomar(ev) · R.mover(ev) · R.soltar(ev)      R.hecho: ya prendió en este jalón      R.vMax: px/ms
-export function crearRaspar({ vMin = 0.55, largo = 26, ventana = 120, alRaspar, alFallar } = {}) {
+export function crearRaspar({ vMin = 0.55, largo = 26, ventana = 120, alRaspar, alFallar } = /** @type {Record<string, any>} */ ({})) {
   const R = { hecho: false, vMax: 0, activo: false, tomar, mover, soltar };
   let pts = [], total = 0;
   function tomar(ev) { R.activo = true; R.hecho = false; R.vMax = 0; total = 0; pts = [[hora(ev), ev.clientX, ev.clientY]]; }
@@ -185,17 +185,17 @@ export function crearRaspar({ vMin = 0.55, largo = 26, ventana = 120, alRaspar, 
 //     alAgarrar(nivel), alCambiar(nivel), alMover({ x, y }), alResbalar(), alSoltar(nivel, { x, y }) });
 //   P.dedo(ev) al bajar cada dedo (devuelve true cuando ya hay dos) · P.mover(ev) · P.levantar(ev)
 //   P.activo (dos dedos) · P.apriete 0…1 · P.agarre: null | "flojo" | "firme" · P.centro { x, y }
-export function crearPellizco({ flojo = 0.25, firme = 0.7, resbala = 60, alAgarrar, alCambiar, alMover, alResbalar, alSoltar } = {}) {
+export function crearPellizco({ flojo = 0.25, firme = 0.7, resbala = 60, alAgarrar, alCambiar, alMover, alResbalar, alSoltar } = /** @type {Record<string, any>} */ ({})) {
   const P = { activo: false, apriete: 0, agarre: null, centro: { x: 0, y: 0 }, dedo, mover, levantar, cancelar, ids: () => [...dedos.keys()] };
   const dedos = new Map();
-  let d0 = 0, rec = 40, c0 = null, andado = 0, pend = 0;
+  let d0 = 0, rec = 40, andado = 0, pend = 0;
   const dist = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   const medio = () => { const [a, b] = [...dedos.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
   function dedo(ev) {
     if (dedos.size >= 2 && !dedos.has(ev.pointerId)) return false;
     dedos.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (dedos.size < 2) return false;
-    d0 = dist(); rec = limitar(d0 * 0.45, 28, 70); P.activo = true; P.apriete = 0; P.agarre = null; P.centro = medio(); c0 = null; andado = 0;
+    d0 = dist(); rec = limitar(d0 * 0.45, 28, 70); P.activo = true; P.apriete = 0; P.agarre = null; P.centro = medio(); andado = 0;
     return true;
   }
   function mover(ev) {
@@ -223,7 +223,7 @@ export function crearPellizco({ flojo = 0.25, firme = 0.7, resbala = 60, alAgarr
     else nivel = null;
     if (nivel !== antes) {
       P.agarre = nivel;
-      if (!antes && nivel) { c0 = c; andado = 0; vibrar(nivel === "firme" ? 15 : 5); llamar(alAgarrar, nivel); }
+      if (!antes && nivel) { andado = 0; vibrar(nivel === "firme" ? 15 : 5); llamar(alAgarrar, nivel); }
       else if (nivel === "firme") { vibrar(15); llamar(alCambiar, nivel); }
       else if (nivel === "flojo") { andado = 0; vibrar(5); llamar(alCambiar, nivel); }   // lo andado con agarre firme no cuenta para resbalar
       else { llamar(alSoltar, antes, c); }
@@ -261,7 +261,7 @@ export function crearPellizco({ flojo = 0.25, firme = 0.7, resbala = 60, alAgarr
 //   F.cerca · F.visible() · F.quitar()
 export function crearFino({ contenedor, marcas = [], radio = 5, factor = 0.2, menor = 1, mayor = 10, unidad = "", vertical = true, valor,
   etiqueta = "Lupa de la escala", tam = 108, ventana = radio * 2.2,
-  colores = { papel: "#fbf8f1", tinta: "#1c2333", marca: "#d9694f", liquido: "rgba(110, 178, 232, .55)", menisco: "#3f7fb8" } } = {}) {
+  colores = { papel: "#fbf8f1", tinta: "#1c2333", marca: "#d9694f", liquido: "rgba(110, 178, 232, .55)", menisco: "#3f7fb8" } } = /** @type {Record<string, any>} */ ({})) {
   const el = document.createElement("canvas");
   el.className = "kit-fino"; el.hidden = true;
   el.setAttribute("role", "img"); el.setAttribute("aria-label", etiqueta);

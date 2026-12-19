@@ -53,7 +53,7 @@ export function llenarResumen(dl, filas) {
 // Errores del archivo de datos (`L.errores`, con `f` ya compilada): cada uno se cuenta una vez por situación (cuando
 // empieza a cumplirse) y la evidencia lo guarda por `id`. alEntrar(e, s): aviso, sonido, consecuencia en la escena.
 // revisar(s) en cada cambio · reiniciar() al empezar Guíame o un reto · activos() ids que se cumplen ahora.
-export function vigilarErrores(errores, { sesion, alEntrar, alSalir } = {}) {
+export function vigilarErrores(errores, { sesion, alEntrar, alSalir } = /** @type {Record<string, any>} */ ({})) {
   const lista = errores.filter((e) => e.f).map((e) => ({ e, activo: false }));
   return {
     revisar(s) {

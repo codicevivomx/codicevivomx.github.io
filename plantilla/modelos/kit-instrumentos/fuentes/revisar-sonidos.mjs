@@ -54,7 +54,9 @@ const fuentes = (dir) => readdirSync(dir).filter((f) => f.endsWith(".js")).map((
 for (const p of piezas) {
   const dir = join(INTER, carpetaDe(p));
   if (!existsSync(dir)) { fallas.push(`el catálogo nombra la pieza «${p}» y no existe su carpeta`); continue; }
-  const js = fuentes(dir), m = js.match(new RegExp(`declararSonidos\\("${p}",\\s*\\{([\\s\\S]*?)\\n\\}\\);`));
+  const js = fuentes(dir);
+  if (js.includes("../kit/caquiztli.js")) continue;      // 17 dic: ya pasó a Caquiztli (lo revisa revisar-caquiztli.mjs)
+  const m = js.match(new RegExp(`declararSonidos\\("${p}",\\s*\\{([\\s\\S]*?)\\n\\}\\);`));
   if (!m) { fallas.push(`${p}: está en el catálogo pero no llama a declararSonidos("${p}", …)`); continue; }
   const dec = Object.fromEntries([...m[1].matchAll(/(\w+):\s*\{\s*archivo:\s*"([^"]+)"/g)].map((x) => [`${p}/${x[1]}`, x[2]]));
   for (const [obj, arch] of Object.entries(cat.objetos)) if (obj.startsWith(p + "/") && dec[obj] !== arch) fallas.push(`${obj}: el catálogo dice «${arch}» y la página declara «${dec[obj] ?? "nada"}»`);

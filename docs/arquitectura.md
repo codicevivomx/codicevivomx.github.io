@@ -11,6 +11,7 @@ del mechero hacía zoom y lo deshacía sin parar porque «Ver todo» de la pieza
 | **Cámara** | `camara.js` (`crearCamara`) | da sus mallas, `lejos()`, `volver()`, `activo()`, `libre(ev)`; mueve la cámara solo por su cauce: `ponerCamara()`, `viajar()` y el paso del viaje en el cuadro (y `ponerCam()` para pruebas) | proyección (`setViewOffset`, `fov`, `zoom`), navegación (`zoomToCursor`, paneo, botones del mouse, toques), topes fuera de crear los controles o de `viajar()` |
 | **Toques** | `toques.js` (`elegirToque`, `ordenarToques`, `crearRescate`) | dice qué hay bajo el dedo | decidir por su cuenta entre varias piezas encimadas |
 | **Gestos** | `gestos.js` (raspar, verter, pellizcar…) y `dedos.js` (dos dedos son de la cámara) | le pasa los eventos y lee el resultado | reconocer gestos a mano; agarrar un control con el segundo dedo |
+| **Agarre** (llevar un objeto con la mano) | `maitl.js` (`crearMano`; la lógica, en `maitl-nucleo.js`) | da objetos, superficies, zonas, el plano de trabajo y la condición; lee los avisos (estándar §17.11) | soltar el objeto por su cuenta, regresarlo a su lugar, mover la cámara con dos dedos ni pintar su sombra o su aro |
 | **Sonido** | `sonido.js` + `sonidos/catalogo.json` y `elecciones.json` | `declararSonidos(…)`, `sonarObjeto("<pieza>/<objeto>")` | crear su `AudioContext` ni reproducir archivos sueltos |
 | **Paneles** | `paneles.js` (un panel a la vez en el cel) | usa la carcasa común | abrir dos paneles a la vez ni tapar la barra de estado |
 | **Etiquetas** | `etiquetas.js` y `rotulos-auto.js` | pinta sus `<span class="rotulo">` en `#rotulos` | acomodar rótulos a mano |
@@ -51,10 +52,36 @@ kit · C4 topes solo al crear los controles o en `viajar()` · C5 con «Ver todo
 `viajar()` llama antes a `CAM.limites()` · S1 ninguna pieza crea su `AudioContext`. Revisa los `.js` de las piezas que
 importan el kit (las láminas y la prensa hidráulica 2D no lo usan y quedan fuera).
 
+## Ollin, el motor de física (16 dic)
+
+- **Dueño: A.** Vive en `plantilla/interactivos/kit/ollin/`: `nucleo.js` (sin física), `termico.js`, `mates.js`,
+  `ambiente.js`, `datos/`. Diseño en `docs/motor.md`; guía para piezas en `docs/ollin-piezas.md`.
+- **Un solo dueño del calor:** cuando una pieza use Ollin, su página solo escribe lo que hace la mano (`M.poner`,
+  `M.mover`, `M.flama`…) y solo lee (`M.ver`, `M.estado`, `M.cuando`). Ninguna pieza calcula temperaturas ni tiempos de hervor.
+- **Hoy ninguna pieza lo usa.** Conectar el mechero y la separación es de C (motor.md §6, fases 2 y 3).
+- **Suite:** `probar-ollin.mjs` (node, sin Chrome ni semáforo). Corre en la CI cuando cambia `kit/ollin/`.
+
+## Calidad del kit: tipos y linter (16 dic)
+
+- **`npm run tipos`** — TypeScript revisa el JavaScript del kit **sin cambiarlo de lenguaje** (`tsc --checkJs`, con
+  los tipos escritos en comentarios JSDoc). Dos pasadas: `tsconfig.json` (todo `kit/` y la página de prueba de Ollin,
+  modo normal) y `tsconfig.estricto.json` (`kit/ollin/`, modo estricto: ningún `any` implícito).
+  `tipos/three.d.ts` declara three como «cualquier cosa» (llega por importmap, sin tipos) y `tipos/globales.d.ts`
+  los ganchos `window.__…` de las suites.
+- **`npm run lint`** — ESLint (`eslint.config.js`) sobre el kit, sus páginas de prueba y sus herramientas
+  (`modelos/kit-instrumentos/fuentes/`). Reglas que encuentran fallas: variables sin definir o sin usar, `==`, `var`,
+  arreglos con huecos. Las de puro estilo están apagadas.
+- **Las dos corren en la CI** en cada push, junto al armado y los dueños. Si fallan, el push sale con ❌.
+- **Alcance:** lo del carril A. Las piezas (`interactivos/<pieza>/`) no entran: tienen dueño. Cuando C quiera sumarlas,
+  es agregar su carpeta a `include` y a `files`.
+- **Al escribir código del kit:** las opciones con valores por omisión se anotan
+  `} = /** @type {Record<string, any>} */ ({})`; lo que venga del DOM como `e.target` se anota con su tipo antes de usarlo.
+  Código nuevo de Ollin va en estricto: cada parámetro con su `@param`.
+
 ## Integración continua (`.github/workflows/revisar.yml`)
 
-- **Cada push:** `npm ci`, `npm run armar:revisar`, `npm run revisar:duenos` y las suites de lo que cambió
-  (`suites-cambiadas.mjs`: la pieza que cambió → su suite; el kit o three → las del kit).
+- **Cada push:** `npm ci`, `npm run armar:revisar`, `npm run revisar:duenos`, `npm run tipos`, `npm run lint` y las suites de lo que cambió
+  (`suites-cambiadas.mjs`: la pieza que cambió → su suite; el kit o three → las del kit; `kit/ollin/` → `probar-ollin.mjs`).
 - **Cada PR a main:** lo mismo y **todas** las suites.
 - Corre en Windows, como la PC de Gato. En GitHub no hay semáforo: la máquina es solo para eso. En la PC se sigue usando
   `turno.mjs` (lecciones, regla 13).

@@ -2,7 +2,7 @@
 //  · límites: no se aleja más de lo que hace falta para ver todo (ni se acerca más que `minDistance` de la página) y el
 //    punto que mira nunca sale de la caja del instrumento (por si la página deja desplazar);
 //  · doble toque (o doble clic) en un lugar libre → vista completa;
-//  · rescate: si al soltar la cámara quedó dentro de una pieza o pegada a ella, regresa sola a la vista completa;
+//  · rescate: si al soltar la cámara quedó dentro de una pieza, pegada a ella o bajo la mesa, regresa sola a la vista completa;
 //  · navegación (13 dic, todas las piezas): la rueda y el pellizco acercan hacia el punto bajo el cursor / entre los dedos
 //    (zoomToCursor); en PC, arrastrar con clic derecho o con Shift desplaza la vista (en cel no: dos dedos solo acercan);
 //    doble clic sobre un objeto lo encuadra (sobre un lugar libre, vista completa). El punto que se mira nunca sale de la
@@ -23,15 +23,24 @@
 //       objetos: por defecto mallas(); dir: desde dónde se mira (por defecto, desde donde está la cámara);
 //       evitar: selectores de más que no deben tapar (p. ej. ["#alternativos"]). La página la usa en su «Ver todo»:
 //         volver: () => viajar(CAM.verTodo({ dir: [1, 0.9, 1] }))
-//     cortadas({ objetos, evitar }) → nombres de las piezas cortadas por la orilla o tapadas por un panel (pruebas) }
+//     cortadas({ objetos, evitar }) → nombres de las piezas cortadas por la orilla o tapadas por un panel (pruebas),
+//     conMano(M): la pieza usa kit/maitl.js. Los dedos que la mano atiende (hay algo en ella, o cayeron sobre uno de sus
+//       objetos) no pasan por el agarre de cosas chicas ni por la selección con doble toque de aquí: son de la mano,
+//     conSolidos(f, pisoY): la misma regla de choques de la mano (kit/formas.js). f() da los sólidos de la mesa (formas
+//       declaradas como dato) y pisoY la altura de la mesa: la cámara es una bolita que no entra en ningún sólido ni
+//       baja de la mesa; si un gesto la mete, sale por el camino más corto en ese mismo cuadro (C.sacadas las cuenta) }
+// orbitar(camara, controles, dAz, dPolar, escala): girar y acercar alrededor del punto que se mira, con los topes de los
+//   controles. Lo usa la mano para mover la cámara con dos dedos mientras sostiene algo (los dedos no pasan por OrbitControls).
 import * as THREE from "three";
 import { contorno, materialRealce } from "./npr.js";
+import { sacarPunto } from "./formas.js";
 
 const DIRS = [new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0.35, 0).normalize(), new THREE.Vector3(-0.3, 0.4, 1).normalize()];
 
 const ARRIBA = ["#vistas", ".barra", "#pasos", "#b-sonido"], ABAJO = [".acciones", "#pista", ".zona-conocer", "#reto-reloj", "#kit-reto-campo", "#pasos"];
 const TARJETA = ["#pasos"];                         // lo que puede estar arriba o abajo: cuenta de UN solo lado (donde cae su centro)
 
+/** @param {Record<string, any>} opciones */
 export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, activo = () => true, libre = () => true, margen = 1.25, pegado = 0.028,
   marco = false, cambio = () => {} }) {
   // ---- encuadre en la franja libre: la cámara mira como si el lienzo midiera solo esa franja (setViewOffset)
@@ -82,9 +91,10 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   }
   function sinMarco() { M.a = 0; M.b = 0; M.t = -1e9; if (M.puesto) { camara.clearViewOffset(); M.puesto = false; } }
 
-  const rc = new THREE.Raycaster(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
-  const C = { rescates: 0, dobles: 0, encuadres: 0, agarres: 0, selecciones: 0 };
-  let enGesto = false, tRev = 0, malas = 0, tCaja = -1e9, viaje = null;
+  const rc = new THREE.Raycaster(), v = new THREE.Vector3(), w = new THREE.Vector3(), bajo = new THREE.Vector3(), caja = new THREE.Box3();
+  const C = { rescates: 0, sacadas: 0, cajasRotas: 0, dobles: 0, encuadres: 0, agarres: 0, selecciones: 0 };
+  let enGesto = false, tRev = 0, malas = 0, tCaja = -1e9, viaje = null, mano = null, suelo = -Infinity, pisoVisto = Infinity, tGesto = -1e9;
+  let solidosDe = null, pisoSolidos = -Infinity; const P3 = [0, 0, 0];
   controles.zoomToCursor = true;
   // paneo: clic derecho o Shift con el mouse; con el dedo no (el segundo dedo solo acerca). Fase de captura: corre antes
   // que el pointerdown de OrbitControls en el mismo lienzo.
@@ -139,17 +149,36 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     if (viaje) { pasoViaje(t); return; }
     // acercar al cursor y desplazar mueven el punto que se mira: nunca sale de la caja de toda la pieza (holgura del 10 %).
     // Siempre, no solo con activo(): mientras se arrastra, la página suele tener un gesto abierto (activo() da falso).
-    if (t - tCaja > 2000) { tCaja = t; caja.makeEmpty(); for (const m of mallas()) caja.expandByObject(m); if (!caja.isEmpty()) caja.expandByScalar(caja.getSize(v).length() * 0.1); }
-    if (!caja.isEmpty()) controles.target.clamp(caja.min, caja.max);
+    // Hacia abajo, un gesto no baja el punto que se mira de lo más bajo de las mallas (16 dic: pellizcar cerca de la
+    // orilla de abajo lo bajaba por debajo de la mesa y la cámara se iba tras él, sin rescate; lo halló probar-mono.mjs).
+    // Pero la pieza sí puede mirar más abajo (18 dic, regresión que halló C): la mesa no está en mallas() y las vistas del
+    // mechero y de la balanza miran hacia ella. El piso es lo más bajo entre las mallas y lo que la pieza puso por su
+    // cuenta (al cargar, en sus vistas, en Guíame): `pisoVisto` solo baja cuando no hubo gesto en el último 0.6 s.
+    if (!enGesto && t - tGesto > 600 && Number.isFinite(controles.target.y)) pisoVisto = Math.min(pisoVisto, controles.target.y);
+    if (t - tCaja > 2000) { tCaja = t; caja.makeEmpty(); for (const m of mallas()) caja.expandByObject(m); if (!caja.isEmpty()) { suelo = caja.min.y; caja.expandByScalar(caja.getSize(v).length() * 0.1); } else suelo = -Infinity; }
+    // una malla con un número roto (NaN en su giro) no debe contagiar al punto que se mira: esa vuelta no hay caja
+    if (!caja.isEmpty() && !(Number.isFinite(caja.min.lengthSq()) && Number.isFinite(caja.max.lengthSq()))) { caja.makeEmpty(); suelo = -Infinity; C.cajasRotas++; }
+    // el piso se pone en cada cuadro (no cada 2 s con la caja): una vista nueva de la pieza vale desde su primer cuadro
+    if (!caja.isEmpty()) { bajo.copy(caja.min); bajo.y = Math.max(bajo.y, Math.min(suelo, pisoVisto)); controles.target.clamp(bajo, caja.max); }
+    // con formas declaradas: la cámara no entra en ningún sólido ni baja de la mesa (también a medio gesto)
+    if (solidosDe) {
+      let l = null; try { l = solidosDe(); } catch { /* la página falló: este cuadro no se revisa */ }
+      if (Array.isArray(l)) {
+        P3[0] = camara.position.x; P3[1] = camara.position.y; P3[2] = camara.position.z;
+        if (sacarPunto(P3, Math.max(0.012, (camara.near || 0.01) * 1.5), l, pisoSolidos)) { camara.position.set(P3[0], P3[1], P3[2]); camara.lookAt(controles.target); C.sacadas++; cambio(); }
+      }
+    }
     if (enGesto || !activo() || t - tRev < 220) return;
     tRev = t;
     if (pos.distanceToSquared(camara.position) < 1e-10 && !malas) return;      // quieta y ya revisada
     pos.copy(camara.position);
     const lista = mallas();
-    if (dentro(lista) || pegada(lista)) { if (++malas >= 2) { malas = 0; C.rescates++; volver(); } } else malas = 0;
+    if (bajoLaMesa() || dentro(lista) || pegada(lista)) { if (++malas >= 2) { malas = 0; C.rescates++; volver(); } } else malas = 0;
   }
-  controles.addEventListener("start", () => { enGesto = true; viaje = null; });
-  controles.addEventListener("end", () => { enGesto = false; pos.set(1e9, 0, 0); });
+  // bajo la mesa: la cámara quedó más abajo que lo más bajo de toda la pieza (desde ahí no se ve nada: las mallas son de una cara)
+  const bajoLaMesa = () => camara.position.y < suelo - 1e-4;
+  controles.addEventListener("start", () => { enGesto = true; viaje = null; tGesto = performance.now(); });
+  controles.addEventListener("end", () => { enGesto = false; pos.set(1e9, 0, 0); tGesto = performance.now(); });
 
   // doble toque: dos toques cortos, cerca uno del otro, con un solo dedo y sin arrastrar
   const dedos = new Set();
@@ -168,6 +197,7 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     const mouse = ev.pointerType === "mouse";
     if (ultimo && t - ultimo.t < 380 && Math.hypot(ev.clientX - ultimo.x, ev.clientY - ultimo.y) < 36) {
       ultimo = null;
+      if (mano?.ocupada()) return;                                       // con algo en la mano, el doble toque es suyo (soltar)
       // se decide al terminar el evento: la página suelta su propio gesto en este mismo pointerup
       if (!mouse && sel) { soltarSel(); return; }                        // otro doble toque suelta lo seleccionado
       if (!mouse && agarra(ev.clientX, ev.clientY)) { seleccionar(ev.clientX, ev.clientY); return; }
@@ -227,6 +257,7 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     if (!deDedo(ev)) return;
     abajoT.add(ev.pointerId);
     if (ev.target !== lienzo) return;
+    if (mano?.atiende(ev)) return;                      // kit/maitl.js: ese dedo es de la mano
     if (abajoT.size > 1) {                              // segundo dedo: es de la cámara (dedos.js)
       // si el primero aún no arrastraba es un pellizco (bajan casi juntos): la pieza lo suelta y la cámara lo recibe donde está
       if (G && !G.espera && !G.movio) enviar("pointercancel", G.ev0, G.ev0.clientX + G.dx, G.ev0.clientY + G.dy);
@@ -377,8 +408,20 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   }
 
   limites();
-  return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b }), medirMarco, verTodo, cortadas,
-    mallas, objetoDe, objetoEn, pantallaDe, ir, viajando: () => !!viaje, seleccion: () => sel?.o.name ?? null, soltarSeleccion: soltarSel });
+  return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, bajoLaMesa, suelo: () => suelo, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b }), medirMarco, verTodo, cortadas,
+    mallas, objetoDe, objetoEn, pantallaDe, ir, viajando: () => !!viaje, seleccion: () => sel?.o.name ?? null, soltarSeleccion: soltarSel,
+    conMano: (m) => { mano = m; }, conSolidos: (f, pisoY) => { solidosDe = typeof f === "function" ? f : null; pisoSolidos = typeof pisoY === "number" ? pisoY : -Infinity; } });
+}
+
+const esfera = new THREE.Spherical(), brazo = new THREE.Vector3();
+export function orbitar(camara, controles, dAz = 0, dPolar = 0, escala = 1) {
+  if (![dAz, dPolar, escala].every(Number.isFinite) || escala <= 0) return;
+  esfera.setFromVector3(brazo.copy(camara.position).sub(controles.target));
+  esfera.theta += dAz;
+  esfera.phi = Math.min(Math.min(controles.maxPolarAngle ?? Math.PI, Math.PI - 0.01), Math.max(Math.max(controles.minPolarAngle ?? 0, 0.01), esfera.phi + dPolar));
+  esfera.radius = Math.min(controles.maxDistance ?? Infinity, Math.max(controles.minDistance ?? 0, esfera.radius * escala));
+  camara.position.copy(controles.target).add(brazo.setFromSpherical(esfera));
+  camara.lookAt(controles.target);
 }
 
 // la inercia del dedo (OrbitControls con amortiguación) sigue empujando la cámara después de un viaje o de «Ver todo»:

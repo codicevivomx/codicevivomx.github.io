@@ -27,12 +27,13 @@ export function botonP(texto, f, principal = false) {
 // reto: { titulo, texto, boton, limite (ms), aviso, empezar(reto), alEmpezar(reto), bien (texto o función(ms)), fueraDeTiempo,
 //   arranque?, condiciones?: [{ texto, f }] } · retos: varios de esos (en lugar de reto)
 // sesion: la de evidencia.js · abrirResumen(): abre el resumen de la sesión · perfecto: texto con todo bien
+/** @param {Record<string, any>} opciones */
 export function crearPrueba({ preguntas, reto: uno, retos: varios, sesion, abrirResumen, perfecto, repaso, vibrar = () => {}, aplicar, barajar = false, campo = null }) {
   const P = { i: 0, aciertos: 0 };
   const R = { activo: false, t0: 0, reloj: 0, i: 0 };
   const retos = varios?.length ? varios : uno ? [uno] : [];
   const actual = () => retos[R.i];
-  const reto = new Proxy({}, { get: (_, k) => actual()?.[k] });       // el reto de ahora (los textos pueden cambiar)
+  const reto = new Proxy(/** @type {Record<string, any>} */ ({}), { get: (_, k) => actual()?.[k] });       // el reto de ahora (los textos pueden cambiar)
 
   function abrir(v = true, vista = "preguntas") {
     $("prueba").hidden = !v;

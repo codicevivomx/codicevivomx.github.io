@@ -3,6 +3,8 @@
 // en http://localhost:PUERTO (8001, carril A), toma capturas y prueba con toques reales cada control del 3D (arrastre o toque), revisando
 // que el estado cambie y que la cámara NO gire mientras el dedo está en un control.
 //     node plantilla/modelos/microscopio/fuentes/captura-demo.mjs <carpeta de salida>
+import { revisarSonido } from "../../../interactivos/kit/caquiztli-nucleo.js";
+import { GUIONES } from "../../../interactivos/kit/sonidos/guiones.js";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdirSync, mkdtempSync, readFile, writeFileSync } from "node:fs";
@@ -126,8 +128,24 @@ async function probarPerilla(c, gesto, campo) {
 }
 const guiada = async () => evalua("document.querySelector('.perilla.guiado')?.dataset.control || null");
 const res = [];
+// ---- grupos y tandas. SOLO=<grupo>[,<grupo>…] corre solo esos grupos; TANDA=1…4 corre una tanda (ninguna pasa de
+// 30 min de semáforo: regla de Gato, 16 dic). Sin SOLO ni TANDA corre todo, como siempre (≈ 29 min).
+// Medido el 16 dic (319 pruebas): tanda 1 ≈ 10 min · 2 ≈ 6 min · 3 ≈ 8 min · 4 ≈ 4 min. Cada grupo imprime «TIEMPO <grupo>: N s»;
+// al final dice cuántas pasaron y sale con 1 si alguna falló (antes salía siempre con 0).
+//     for t in 1 2 3 4; do node turno.mjs "captura-demo" "TANDA=$t node …/captura-demo.mjs"; done
+const GRUPOS = ["base", "guia", "muestras", "estilo", "urgente", "revolver", "usabilidad", "alternativos", "recorrido", "prueba", "laminillas", "blindaje", "aulas"];
+const TANDAS = { 1: "base,guia,muestras,estilo", 2: "urgente,revolver,usabilidad,alternativos,recorrido,prueba", 3: "laminillas", 4: "blindaje" };
+const TANDA = process.env.TANDA || "";
+if (TANDA && !TANDAS[TANDA]) { console.log(`TANDA=${TANDA} no existe: van de 1 a ${Object.keys(TANDAS).length}`); process.exit(2); }
+const SOLO = (TANDA ? TANDAS[TANDA] : process.env.SOLO || "").split(",").map((s) => s.trim()).filter(Boolean);
+{ const raros = SOLO.filter((g) => !GRUPOS.includes(g)); if (raros.length) { console.log(`SOLO: no existe el grupo «${raros.join("», «")}». Grupos: ${GRUPOS.join(", ")}`); process.exit(2); } }
+// como antes de las tandas: con uno solo de estos grupos también corre la guía
+const CON_GUIA = !TANDA && SOLO.length === 1 && ["urgente", "revolver", "usabilidad", "alternativos", "recorrido", "prueba"].includes(SOLO[0]);
+let grupo = null, tGrupo = 0;
+const cierraGrupo = () => { if (grupo) console.log(`TIEMPO ${grupo}: ${((Date.now() - tGrupo) / 1000).toFixed(0)} s`); grupo = null; };
+const va = (g) => { cierraGrupo(); const si = g === "aulas" ? SOLO.includes(g) : !SOLO.length || SOLO.includes(g) || (g === "guia" && CON_GUIA); if (si) { grupo = g; tGrupo = Date.now(); } return si; };
 
-if (!process.env.SOLO) {
+if (va("base")) {
 // ---------------------------------------------------------------- capturas de la vista normal
 await vista(412, 915, true, "index.html", "cel-portada.png");
 await vista(412, 915, true, "index.html?captura=enfocado", "cel-inicio.png");
@@ -166,7 +184,7 @@ await vista(412, 915, true, "index.html?captura=ocular", "cel-ocular-enfocado.pn
 res.push({ prueba: "cel: enfocado sin resaltar", guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.guia()")) === null });
 
 }
-if (process.env.SOLO !== "muestras" && process.env.SOLO !== "laminillas" && process.env.SOLO !== "blindaje" && process.env.SOLO !== "aulas") {
+if (va("guia")) {
 // inercia: un arrastre rápido sigue moviendo la platina después de soltar
 await abrir(412, 915, true, "index.html?captura=ocular-lejos");
 {
@@ -224,6 +242,13 @@ for (let k = 0; k < 8 && (await evalua("__demo.paso()")) === 6; k++) {
   await arrastrar(pm.x, pm.y, 0, dy, Math.max(4, Math.round(Math.abs(dy) / 12)), 400); await w(400);
 }
 res.push({ prueba: "guíame: «Enfoca a 10×» se cumple girando el tornillo chico con el dedo", paso: await evalua("__demo.paso()"), guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.paso()")) === 7 });
+// 18 dic · Caquiztli: lo que sonó (o habría sonado: la suite va sin audio) en cada paso recorrido con el dedo
+{
+  const reg = JSON.parse(await evalua("JSON.stringify(window.__caquiztli.registro())"));
+  const G = GUIONES.microscopio, pasos = ["Prende la luz", "Sube la platina", "Enfoca", "Diafragma", "Objetivo 10×", "Enfoca a 10×"];
+  const f = revisarSonido(reg, G.pasos, { pasos, siempreNunca: G.siempreNunca });
+  res.push({ prueba: "sonido por paso de Guíame: cada paso recorrido suena lo suyo y nada choca (kit/sonidos/guiones.js)", fallas: f, renglones: reg.filter((r) => r.paso).length, ok: f.length === 0 });
+}
 // B. cuidar al terminar: bajar platina, 4×, quitar laminilla, limpiar (el dedo deja mancha), bajar la luz y apagar
 await evalua("(() => { __demo.E.platina = __demo.E.macroCrudo = -0.01; __demo.E.micro = 0; __demo.cambio(); })()"); await w(400);
 await pasoGuia("platina abajo → regresa a 4×");
@@ -239,7 +264,7 @@ await evalua("__demo.aviso(''); window.__sonidos = []");
 await arrastrarMano("laminilla", 1); await w(300);
 res.push({ prueba: "mano: con la pinza cerrada la laminilla no se mueve", lam: await evalua("__demo.E.lam"), ok: (await evalua("__demo.E.lam")) === 0 && (await evalua("__demo.E.laminilla")) === true });
 await arrastrarMano("pinza", 0.5); await w(700);
-res.push({ prueba: "mano: la pinza a medias regresa sola con clic", pinza: await evalua("__demo.E.pinza"), sonidos: await evalua("JSON.stringify(window.__sonidos)"), ok: (await evalua("__demo.E.pinza")) === 0 && (await evalua("(window.__sonidos || []).includes('microscopio/pinza') || !window.__sonidoActivo")) !== false });
+res.push({ prueba: "mano: la pinza a medias regresa sola con clic", pinza: await evalua("__demo.E.pinza"), sonidos: await evalua("JSON.stringify(window.__sonidos)"), ok: (await evalua("__demo.E.pinza")) === 0 && (await evalua("(window.__sonidos || []).includes('microscopio/pinza.cierra') || !window.__sonidoActivo")) !== false });
 await arrastrarMano("pinza", 1.6); await w(700);
 res.push({ prueba: "mano: la pinza hasta su tope se queda abierta", pinza: await evalua("__demo.E.pinza"), guia: await evalua("__demo.guia()"), ok: (await evalua("__demo.E.pinza")) === 1 && (await evalua("__demo.guia()")) === "laminilla" });
 await foto("cel-mano-pinza-abierta.png");
@@ -280,7 +305,7 @@ await evalua("document.getElementById(\"b-guia\").click()"); await w(600); await
 
 }
 // ---------------------------------------------------------------- cajón de laminillas: 3 muestras × 3 aumentos, selector real
-if (!process.env.SOLO || process.env.SOLO === "muestras") {
+if (va("muestras")) {
   MOVIL = true;
   for (const m of ["cebolla", "mejilla", "hoja", "raiz", "diatomeas"]) for (const k of [0, 1, 2]) {
     await vista(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}`, `cel-muestra-${m}-${[4, 10, 40][k]}x.png`);
@@ -532,13 +557,13 @@ if (!process.env.SOLO || process.env.SOLO === "muestras") {
     ok: tam.campo <= Math.round(tam.css * 2) + 1 && (tam.miniCss === 0 || tam.mini <= Math.round(tam.miniCss * Math.min(tam.dpr, 2) / 2) + 1) });
 }
 // estilo A (el B es el que queda por defecto): vista normal, ocular y cajón
-if (!process.env.SOLO) {
+if (va("estilo")) {
   await vista(412, 915, true, "index.html?captura=enfocado#a", "cel-estilo-a.png");
   await vista(412, 915, true, "index.html?captura=ocular&m=mejilla&k=1#a", "cel-estilo-a-ocular.png");
   await vista(1280, 720, false, "index.html?captura=enfocado&cajon=1#a", "pc-estilo-a-cajon.png");
 }
 // ---------------------------------------------------------------- arreglos urgentes: carro, centrar, agarre del foco, gestos cruzados
-if (!process.env.SOLO || process.env.SOLO === "urgente") {
+if (va("urgente")) {
   MOVIL = true;
   const centroDe = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
   for (const m of ["cebolla", "mejilla", "hoja"]) {
@@ -549,6 +574,19 @@ if (!process.env.SOLO || process.env.SOLO === "urgente") {
     const t = await evalua("document.getElementById(\"ocular-pista\").textContent");
     res.push({ prueba: `carro al límite (${m})`, carro_mm: [await evalua("+(__demo.E.carroX*1000).toFixed(2)"), await evalua("+(__demo.E.carroY*1000).toFixed(2)")], texto: t, ok: !t.includes("Solo se ve vidrio") });
     if (m === "mejilla") await foto("cel-carro-limite-mejilla.png");
+  }
+  // 17 dic (mono, semilla 1 a 360 px): cerrar el ocular con el dedo todavía sobre el campo y seguir arrastrando dejaba
+  // el carro en NaN (el campo mide 0 px: fov / 0) y de ahí la cámara; la vista 3D quedaba vacía
+  {
+    await abrir(360, 640, true, "index.html?captura=ocular&m=cebolla&k=1");
+    const c = await centroDe("#campo");
+    await puntero("abajo", c.x, c.y); await puntero("mover", c.x + 10, c.y + 6); await w(60);
+    await evalua("document.getElementById('o-volver').click()"); await w(400);
+    for (let k = 1; k <= 6; k++) { await puntero("mover", c.x + 10 + 12 * k, c.y + 6 - 9 * k); await w(30); }
+    await puntero("arriba", c.x + 82, c.y - 48); await w(900);
+    const e = JSON.parse(await evalua("JSON.stringify({ cx: __demo.E.carroX, cy: __demo.E.carroY, cam: __demo.camara(), modo: __demo.E.modo })"));
+    res.push({ prueba: "cerrar el ocular a medio arrastre: el carro y la cámara siguen con números (sin NaN)", ...e,
+      ok: Number.isFinite(e.cx) && Number.isFinite(e.cy) && e.cam.every((v) => Number.isFinite(v)) && e.modo === "normal" });
   }
   // «Centrar muestra» y cambio de laminilla
   const b = await centroDe("#o-centrar"); await toque(b.x, b.y);
@@ -579,7 +617,7 @@ if (!process.env.SOLO || process.env.SOLO === "urgente") {
 }
 // ---------------------------------------------------------------- revólver: laminilla mejilla → girar 5 veces rápido → hoja →
 // arrastrar el revólver y soltar a medias → abrir ocular → girar dentro del ocular (como en el Motorola). Sin errores ni negro.
-if (!process.env.SOLO || process.env.SOLO === "revolver") {
+if (va("revolver")) {
   MOVIL = true;
   consola.length = 0;
   const centroDe2 = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
@@ -618,7 +656,7 @@ if (!process.env.SOLO || process.env.SOLO === "revolver") {
   res.push({ prueba: "revólver: errores en consola", errores: [...new Set(consola)].slice(0, 6), ok: consola.filter((c) => c.startsWith("ERROR")).length === 0 });
 }
 // ---------------------------------------------------------------- usabilidad (4 dic): arranque fijo, Usar / Conocer, consola
-if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
+if (va("usabilidad")) {
   MOVIL = true;
   const centro = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
   const tocarSel = async (sel) => { await evalua(`document.querySelector(${JSON.stringify(sel)})?.scrollIntoView({ block: "nearest" })`); const c = await centro(sel); await toque(c.x, c.y); };   // el cajón es largo: se trae a la vista lo que se toca
@@ -775,26 +813,26 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   res.push({ prueba: "sonido: al tocar → «Silenciar» y zumbido del LED (luz ya prendida)", ...(await btn()), sonidos: await sonidos(), ok: (await btn()).label === "Silenciar" && (await sonidos()).includes("zumbido") });
   await foto("cel-sonido-activo.png");
   await probar("interruptor", "toque", "E.luz"); await probar("interruptor", "toque", "E.luz");
-  res.push({ prueba: "sonido: clic del interruptor", ok: (await sonidos()).filter((x) => x === "microscopio/interruptor").length === 2 });
+  res.push({ prueba: "sonido: clic del interruptor", ok: (await sonidos()).filter((x) => x === "microscopio/interruptor.cambia").length === 2 });
   await evalua("window.__vibraciones = []");
   await evalua("__demo.irA('revolver', true)"); await w(300); await probar("revolver", "toque", "E.rev"); await w(1200);
-  res.push({ prueba: "sonido + vibración: clic al encajar el revólver", sonidos: (await sonidos()).slice(-3), vibr: await evalua("JSON.stringify(window.__vibraciones)"), ok: (await sonidos()).includes("microscopio/revolver") && (await evalua("window.__vibraciones.length")) >= 1 });
+  res.push({ prueba: "sonido + vibración: clic al encajar el revólver", sonidos: (await sonidos()).slice(-3), vibr: await evalua("JSON.stringify(window.__vibraciones)"), ok: (await sonidos()).includes("microscopio/revolver.encaja") && (await evalua("window.__vibraciones.length")) >= 1 });
   await evalua("__demo.E.rev = 4; __demo.E.revVis = 4; __demo.E.platina = -0.01; window.__vibraciones = []");     // 4× otra vez
   await evalua("__demo.irA('tornillos', true)"); await w(300);
-  const n0 = (await sonidos()).filter((x) => x === "roce:microscopio/macro").length;
+  const n0 = (await sonidos()).filter((x) => x === "roce:microscopio/macro.gira").length;
   await probar("macro", [0, -60], "E.platina");
-  res.push({ prueba: "sonido: el macro suena de corrido al girar (roce, no clics)", roces: (await sonidos()).filter((x) => x === "roce:microscopio/macro").length - n0, clics: (await sonidos()).filter((x) => x === "microscopio/macro").length, ok: (await sonidos()).filter((x) => x === "roce:microscopio/macro").length - n0 >= 1 && !(await sonidos()).includes("microscopio/macro") });
+  res.push({ prueba: "sonido: el macro suena de corrido al girar (roce, no clics)", roces: (await sonidos()).filter((x) => x === "roce:microscopio/macro.gira").length - n0, clics: (await sonidos()).filter((x) => x === "microscopio/macro.gira").length, ok: (await sonidos()).filter((x) => x === "roce:microscopio/macro.gira").length - n0 >= 1 && !(await sonidos()).includes("microscopio/macro") });
   const pmac = await puntoDe("macro"), tope0 = await evalua("__demo.sesion().errores.tope || 0");
   await arrastrar(pmac.x, pmac.y, 0, 400, 16, 600);                         // bajar hasta el tope de abajo (y seguir girando)
   res.push({ prueba: "resumen: forzar el tornillo en el tope cuenta un error", tope: (await evalua("__demo.sesion().errores.tope || 0")) - tope0,
     ok: (await evalua("__demo.sesion().errores.tope || 0")) - tope0 >= 1 });
   res.push({ prueba: "vibración: tope del tornillo", platina: await evalua("__demo.E.platina"), vibr: await evalua("JSON.stringify(window.__vibraciones)"), ok: (await evalua("__demo.E.platina")) === -0.02 && (await evalua("window.__vibraciones.length")) >= 1 });
   await tocarSel("#b-laminilla"); await w(200); await tocarSel("#cajon [data-muestra=hoja]"); await evalua("__demo.cambioRapido()"); await w(300);
-  res.push({ prueba: "sonido: vidrio al cambiar laminilla", ok: (await sonidos()).includes("microscopio/laminilla") });
+  res.push({ prueba: "sonido: vidrio al cambiar laminilla", ok: (await sonidos()).includes("microscopio/laminilla.toca") });
   await evalua("__demo.E.rev = 6; __demo.E.revVis = 6; __demo.E.platina = 0; __demo.E.micro = 0; __demo.E.macroCrudo = 0");    // 40× enfocado
   await evalua("__demo.irA('tornillos', true)"); await w(400);
   const pm2 = await puntoDe("macro"); await arrastrar(pm2.x, pm2.y, 0, -60, 6, 500);
-  res.push({ prueba: "sonido: crujido al chocar con 40× (+ aviso en pantalla)", aviso: await evalua("document.getElementById('aviso').textContent"), ok: (await sonidos()).includes("crujido") && !(await evalua("document.getElementById('aviso').hidden")) });
+  res.push({ prueba: "sonido: crujido al chocar con 40× (+ aviso en pantalla)", aviso: await evalua("document.getElementById('aviso').textContent"), ok: (await sonidos()).includes("microscopio/objetivo.cruje") && !(await evalua("document.getElementById('aviso').hidden")) });
   await foto("cel-choque-40x.png");
   await tocarSel("#b-sonido"); await w(300);                               // con sonido: abre el panelito (volumen y «Silenciar»)
   res.push({ prueba: "sonido: tocar «Sonido» con sonido abre el volumen (no apaga)", ...(await btn()), ok: (await btn()).label === "Silenciar"
@@ -805,7 +843,7 @@ if (!process.env.SOLO || process.env.SOLO === "usabilidad") {
   res.push({ prueba: "sonido: botón visible en el ocular", ok: (await btn()).visible && JSON.parse(await evalua("JSON.stringify(document.getElementById('b-sonido').getBoundingClientRect().top >= 0)")) });
 }
 // ---------------------------------------------------------------- «Controles alternativos»: PC con mouse (clic, arrastre, rueda) y cel
-if (!process.env.SOLO || process.env.SOLO === "alternativos") {
+if (va("alternativos")) {
   const centroEl = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
   const panel = async () => JSON.parse(await evalua(`JSON.stringify((() => { const d = document.getElementById("alternativos"), b = d.querySelector(".mandos").getBoundingClientRect();
     const dentro = b.top >= 0 && b.left >= 0 && b.bottom <= innerHeight && b.right <= innerWidth;
@@ -836,7 +874,7 @@ if (!process.env.SOLO || process.env.SOLO === "alternativos") {
   }
 }
 // ---------------------------------------------------------------- Conocer: resaltado con etiqueta y recorrido de las 25 partes (13 dic: se sumó el frasco de aceite de inmersión)
-if (!process.env.SOLO || process.env.SOLO === "recorrido") {
+if (va("recorrido")) {
   const centroEl = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
   const tecla = async (key) => { for (const t of ["keyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type: t, key, code: key, windowsVirtualKeyCode: { ArrowRight: 39, ArrowLeft: 37, Escape: 27 }[key] }); };
   const quieto = async () => { for (let i = 0; i < 30 && (await evalua("__demo.viajando()")); i++) await w(150); await w(250); };
@@ -892,7 +930,7 @@ if (!process.env.SOLO || process.env.SOLO === "recorrido") {
   res.push({ prueba: "recorrido: errores en consola", ok: consola.filter((c) => c.startsWith("ERROR")).length === 0 });
 }
 // ---------------------------------------------------------------- C. Ponte a prueba (§6) y D. resumen de la sesión (§10)
-if (!process.env.SOLO || process.env.SOLO === "prueba") {
+if (va("prueba")) {
   MOVIL = true;
   await abrir(412, 915, true, "index.html?captura=inicio");
   await evalua("localStorage.removeItem('microscopio-sesion-v1')");
@@ -943,7 +981,7 @@ if (!process.env.SOLO || process.env.SOLO === "prueba") {
     ok: g0 === "pinza" && /pinza/.test(pista0) && puesta === true && (await evalua("__demo.E.pinza")) === 0 && /^Laminilla: /.test(await evalua("document.getElementById('b-laminilla').textContent")) });
   await foto("cel-mano-laminilla-puesta.png");
 }
-if (!process.env.SOLO || process.env.SOLO === "laminillas") {
+if (va("laminillas")) {
   // ---------------------------------------------------------------- laminillas: planos de enfoque, Señalar y guía (fase 1)
   const LAMS = ["cebolla", "mejilla", "hoja", "raiz", "diatomeas", "charco", "sangre", "yogur", "maguey"];   // fase 2: las 4 últimas
   const cuadro = () => evalua("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))");
@@ -1100,7 +1138,7 @@ if (!process.env.SOLO || process.env.SOLO === "laminillas") {
 // tarjeta de la guía) y se alcanza con el dedo; el gesto de ese paso mueve el control y la cámara no se mueve sola; de
 // «Sube la platina» a «Baja la platina» también por el ocular. Además: nada se sale de la pantalla y los botones miden
 // al menos 40 px (los controles del kit). Las capturas, «aula<ancho>x<alto>-…».
-if (process.env.SOLO === "aulas") {
+if (va("aulas")) {
   const PANTALLAS = [[768, 1024, 2, true], [1024, 768, 2, true], [1920, 1080, 1, false]];
   const prep = [
     "E.luz = false",
@@ -1199,7 +1237,7 @@ if (process.env.SOLO === "aulas") {
 // de ese paso) y, donde el alumno mira por el ocular, también ahí, se revisa (kit-instrumentos/fuentes/blindaje.mjs) que
 // la vista 3D no quedó vacía, que el ocular chico y el campo no quedaron en negro (captura de pantalla; solo cuando hay
 // luz suficiente) y que no salió ningún aviso de error. Luego Dibujo, Realista y Foto, y las 9 laminillas a 10×.
-if (!process.env.SOLO || process.env.SOLO === "blindaje") {
+if (va("blindaje")) {
   MOVIL = true;
   // 10 dic: en 360, 390 y 412 px con DPR 3; en el ocular, la pieza que pide el paso se ve y nada la tapa
   for (const [ANCHO, ALTO] of [[360, 800], [390, 844], [412, 915]]) {
@@ -1258,6 +1296,10 @@ if (!process.env.SOLO || process.env.SOLO === "blindaje") {
     ok: lams.length >= 9 && r2.fallas.length === 0 && r2.campos >= lams.length * 2 });
   await foto("cel390-laminillas-fin.png");
 }
+cierraGrupo();
 for (const r of res) console.log("PRUEBA", JSON.stringify(r));
 if (consola.length) console.log("consola:", [...new Set(consola)].join(" | "));
-ws.close(); ch.kill(); srv.close(); process.exit(0);
+// el resumen y el código de salida (16 dic): antes la suite salía 0 aunque hubiera pruebas con ok: false
+const fallas = res.filter((r) => r.ok === false);
+console.log(`${TANDA ? `tanda ${TANDA} de ${Object.keys(TANDAS).length} · ` : SOLO.length ? `solo ${SOLO.join(", ")} · ` : ""}${res.length - fallas.length} ok, ${fallas.length} fallas`);
+ws.close(); ch.kill(); srv.close(); process.exit(fallas.length ? 1 : 0);

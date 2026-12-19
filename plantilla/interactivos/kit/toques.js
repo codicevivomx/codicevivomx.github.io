@@ -105,6 +105,7 @@ export function dondeTocar({ camara, lienzo, piezas, id, tapan = [], paso = null
 // Si el centro de una pieza lleva `espera` ms fuera de los límites, o fuera de la pantalla con la cámara quieta en la
 // vista completa (`enVistaCompleta()`), regresa a su casa y se avisa (alRescatar(pieza, motivo)).
 // R.revisar(t) en cada cuadro (revisa cada `cada` ms) · R.rescatar(id) a mano · R.rescates
+/** @param {Record<string, any>} opciones */
 export function crearRescate({ piezas, limites, camara = null, lienzo = null, enVistaCompleta = () => false, ocupada = () => false, alRescatar, cada = 400, espera = 1500 }) {
   const desde = new Map(), w = new THREE.Vector3();
   let tRev = -1e9;

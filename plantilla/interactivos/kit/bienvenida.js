@@ -8,7 +8,7 @@ const DIBUJOS = {
   mover: '<svg class="kit-bienvenida-dibujo" viewBox="0 0 240 96" aria-hidden="true"><circle class="tenue" cx="120" cy="48" r="30"/><path class="tenue" d="M120 18v12M120 66v12M90 48h12M138 48h12"/><path d="M160 20a44 44 0 0 1 0 56M166 68l-7 9-9-6"/><path d="M118 52v-16a5 5 0 0 1 10 0v14l10 3c4 1 6 4 5 8l-3 13h-20l-9-14c-2-4 3-8 7-5z"/></svg>',
   guia: '<svg class="kit-bienvenida-dibujo" viewBox="0 0 240 96" aria-hidden="true"><rect class="tenue" x="40" y="14" width="160" height="44" rx="10"/><path class="tenue" d="M56 30h90M56 42h60"/><path d="M120 62v14M112 70l8 9 8-9"/><circle cx="120" cy="88" r="4"/></svg>',
 };
-export function bienvenida({ clave, tarjetas, pieza = "una perilla", alCerrar } = {}) {
+export function bienvenida({ clave, tarjetas, pieza = "una perilla", alCerrar } = /** @type {Record<string, any>} */ ({})) {
   const p = new URLSearchParams(location.search);
   const forzar = p.get("bienvenida") === "1";
   if (!forzar) {
@@ -36,7 +36,7 @@ export function bienvenida({ clave, tarjetas, pieza = "una perilla", alCerrar } 
     $("bienvenida-num").textContent = `${i + 1} de ${T.length}`;
     $("bienvenida-titulo").textContent = t.titulo; $("bienvenida-texto").textContent = t.texto;
     $("bienvenida-sig").textContent = i === T.length - 1 ? "Empezar" : "Siguiente";
-    $("bienvenida-saltar").hidden = i === T.length - 1;
+    /** @type {HTMLElement} */ ($("bienvenida-saltar")).hidden = i === T.length - 1;
   };
   const cerrar = (completa) => {
     caja.remove();
@@ -47,6 +47,6 @@ export function bienvenida({ clave, tarjetas, pieza = "una perilla", alCerrar } 
   $("bienvenida-saltar").addEventListener("click", () => cerrar(false));
   caja.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(false); });
   pinta();
-  $("bienvenida-sig").focus();
+  /** @type {HTMLElement} */ ($("bienvenida-sig")).focus();
   return { cerrar, el: caja };
 }
