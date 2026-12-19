@@ -68,12 +68,15 @@ COLOR_SUPUESTO = [
     ("barrio_nobles", ["casa"], "azotea"),                                     # casas de nobles: cal y canto
     ("barrios_detalle_nobles", ["casa"], "azotea"),
     ("barrios_detalle_nobles", ["azotea", "cimiento", "patio", "altar", "temazcal", "techo_paja"], None),
+    ("~_casas_azotea_", ["casa"], "azotea"),                                   # muros de las casas de azotea: encalados (revisión de A, B6)
     ("acueducto_", ["acueducto"], "azotea"),                                   # caños de argamasa (Cortés): blanco de cal (revisión de A, B4)
     ("*_escalinata", ["templo"], None),                                       # escalinatas estucadas como el cuerpo del templo (revisión de A, B8)
 ]
+def coincide(pre, nombre):   # «*fin»: termina en; «~parte»: contiene; si no, empieza con
+    return nombre.endswith(pre[1:]) if pre[:1] == "*" else (pre[1:] in nombre) if pre[:1] == "~" else nombre.startswith(pre)
 def color_supuesto(nombre, tipo):
     for pre, tipos, c in COLOR_SUPUESTO:
-        if (nombre.endswith(pre[1:]) if pre.startswith("*") else nombre.startswith(pre)) and tipo in tipos: return PALETA[c or tipo]
+        if coincide(pre, nombre) and tipo in tipos: return PALETA[c or tipo]
     return None
 CIELO = (222, 228, 232)
 # mascara.png: un color por tipo, muy distintos entre sí (para pintar por zonas); cielo negro.
@@ -256,6 +259,9 @@ def hacer(e):
             franja(bm, m["linea"], w - 2 * mu, z0, z0 + 0.3, dc, True)
             if lado == 1: franja(bma, m["linea"], w - 2 * mu, z0 + 0.3, z0 + m["agua_alto"], dc, True)
         return [objeto(e["id"], bm, COL, t, gris, extra), objeto(e["id"] + "_agua", bma, COL, "canal", False, {**extra, "parte": "agua"})]   # el agua sí tiene fuente (Cortés: un caño lleno y otro vacío): va en su color
+    if forma == "pueblo":   # casas sueltas en tierra firme: [x, y, frente, fondo, alto, giro]
+        a = np.array(m["casas"], dtype=np.float64)
+        return [mallas_cajas(e["id"], COL, t, gris, a[:, 0], a[:, 1], a[:, 2], a[:, 3], np.full(len(a), m["z"]), m["z"] + a[:, 4], a[:, 5], extra)]
     if forma == "cerro":    # domo bajo (coseno): anillos de 16 pasos y 24 rumbos, base al nivel del suelo
         bm = bmesh.new(); cx, cy = m["centro"]; R_, H = m["radio"], m["alto"]; N, A = 16, 24
         cima = bm.verts.new((cx, cy, m["z"] + H)); anillos = []
@@ -1139,7 +1145,8 @@ def solar_cercado(P, rng, M, u0, v0, u1, v1, z, calle, p_az, cerca, vida, n_max=
                 cv_ = (b_ + d_) / 2 + rng.uniform(-lim, lim)
             if O.cabe(cu_ - eu, cv_ - ev, cu_ + eu, cv_ + ev):
                 O.pon(cu_ - eu, cv_ - ev, cu_ + eu, cv_ + ev)
-                puertas.append(casa_suelta(P, rng, M, cu_, cv_, fr, fo, z, (-du, -dv), rng.random() < p_az, "casas", a, cerca)); break
+                az_ = rng.random() < p_az   # las casas de azotea van en su propia parte: sus muros, encalados (Color supuesto)
+                puertas.append(casa_suelta(P, rng, M, cu_, cv_, fr, fo, z, (-du, -dv), az_, "casas_azotea" if az_ else "casas", a, cerca)); break
     t = M["temazcal"]
     if rng.random() < t["parte"]:   # en un rincón del lado de la calle, lejos de la entrada
         lado_t = 1 if ge < uc else -1; tu = uc + lado_t * ((c_ - a_) / 2 - t["largo"] / 2 - 1.0); tv = (d_ - t["ancho"] / 2 - 0.2) if calle > 0 else (b_ + t["ancho"] / 2 + 0.2)
@@ -1699,6 +1706,37 @@ def con_etapa(n):   # deja a la vista solo la etapa «n» del Templo Mayor (None
 pd_ = bpy.data.cameras.new("planta"); pd_.type = "ORTHO"; pd_.ortho_scale = pl["ancho_m"]; pd_.clip_start = 1; pd_.clip_end = pl["altura"] + 100
 PLANTA = bpy.data.objects.new("planta", pd_); CAMS.objects.link(PLANTA)
 PLANTA.location = (pl["centro"][0], pl["centro"][1], pl["altura"])
+
+# ---------------- Retícula deformada lejos del centro (revisión de A, A5) ----------------
+import numpy as np
+def deformar_xy(x, y, DF, calzadas):
+    """Retícula deformada lejos del centro (revisión de A, A5): desplazamiento suave, 0 hasta «desde» m del templo mayor
+    más cercano, «amplitud» m desde «hasta» m, y 0 junto a las calzadas. x se mueve con y y y con x: las calles se tuercen
+    unos grados (supuesto). La misma función en maqueta.py y prueba-3d/fuentes/mosaicos.py."""
+    x = np.asarray(x, dtype=np.float64); y = np.asarray(y, dtype=np.float64)
+    r = np.min([np.hypot(x - c[0], y - c[1]) for c in DF["centros"]], axis=0)
+    paso = lambda t: (lambda q: q * q * (3 - 2 * q))(np.clip(t, 0, 1))
+    w = paso((r - DF["desde"]) / (DF["hasta"] - DF["desde"]))
+    dc = np.full(x.shape, 1e9)
+    for l in calzadas:
+        for (ax, ay), (bx, by) in zip(l[:-1], l[1:]):
+            dx, dy = bx - ax, by - ay; t = np.clip(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+            dc = np.minimum(dc, np.hypot(x - (ax + t * dx), y - (ay + t * dy)))
+    a0, a1 = DF["libre_calzada"]; w = w * paso((dc - a0) / (a1 - a0))
+    A, (L1, L2), (f1, f2) = DF["amplitud"], DF["onda"], DF["fase"]
+    return x + A * w * np.sin(2 * np.pi * y / L1 + f1), y + A * w * np.sin(2 * np.pi * x / L2 + f2)
+DET_ = next((x for x in D["elementos"] if x.get("forma") == "barrio con detalle"), None)
+DF_ = DET_ and DET_["medidas"].get("deformar")
+if DF_:
+    cal_ = [x["medidas"]["linea"] for x in D["elementos"] if x["tipo"] == "calzada" and "linea" in x["medidas"]]
+    hechas_ = set(); n_ = 0
+    for ob in list(COL.objects):
+        if ob.type != "MESH" or not (ob.name.startswith("barrio") or ob.name.startswith("isla_")) or ob.data.name in hechas_: continue
+        hechas_.add(ob.data.name); me = ob.data; co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
+        Mw = np.array(ob.matrix_world); W = co @ Mw[:3, :3].T + Mw[:3, 3]
+        W[:, 0], W[:, 1] = deformar_xy(W[:, 0], W[:, 1], DF_, cal_)
+        co = (W - Mw[:3, 3]) @ np.linalg.inv(Mw[:3, :3]).T; me.vertices.foreach_set("co", co.ravel()); me.update(); n_ += 1
+    print("DEFORMAR", n_, "mallas")
 
 # Rótulos de las guías (texto, en la colección de guías)
 def rotulo(texto, x, y, alto, col):

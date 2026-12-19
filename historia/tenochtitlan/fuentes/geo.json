@@ -367,6 +367,20 @@
    ],
    "nota": "esquina noroeste del predio del Centro Cultural de España (de la caja de Nominatim, 8 m hacia dentro)"
   },
+  "lugar_coyoacan": {
+   "p": [
+    -3327.6,
+    -9484.1
+   ],
+   "nota": "way 595946739 «Andador Jardín Plaza Hidalgo», Coyoacán (Nominatim)"
+  },
+  "lugar_tacuba": {
+   "p": [
+    -6239.7,
+    2242.8
+   ],
+   "nota": "relation 19401700 «Tacuba», colonia de Miguel Hidalgo (Nominatim, punto de la relación)"
+  },
   "lugar_boturini_258": {
    "p": [
     71.4,

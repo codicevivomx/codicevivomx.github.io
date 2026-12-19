@@ -20,6 +20,8 @@
   "Las calles son de tierra apisonada: nada de pavimento, banquetas ni guarniciones.",
   "Los dos caños del acueducto son de argamasa (uno con agua): no son un camino, una carretera ni una muralla.",
   "Las escalinatas del Templo Mayor van estucadas como el cuerpo del templo: nada de piedra gris oscura.",
+  "En el recinto sagrado, la plaza que no lleva edificio en la guía va vacía (piso de estuco): no agregues templos, altares ni esculturas. Los bloques grises chicos son adoratorios menores.",
+  "Los pueblos de la orilla son casas bajas de un piso, en gris: nada de iglesias, torres ni murallas.",
   "Las cajas verdes altas y angostas son árboles (en las chinampas, ahuejotes: sauces altos y delgados), no torres ni pilares.",
   "Montañas o volcanes que no estén en la guía: el relieve (clase «relieve») es el del modelo de elevación (INEGI y SRTM); no se agregan ni se suben picos.",
   "Nieve solo en las cumbres del Iztaccíhuatl y el Popocatépetl (supuesto, como propone la revisión de A: en noviembre suelen tenerla); en ninguna otra sierra.",

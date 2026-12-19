@@ -309,11 +309,17 @@ el({ id: "corte_xoloc", nombre: "Puente de madera sobre la cortadura de Xoloc", 
 el({ id: "fuerte_xolotl", nombre: "Fuerte de Xólotl (bifurcación)", tipo: "plataforma", forma: "caja", medidas: { largo: 30, ancho: 30, alto: 4, z: SOBRE_LAGO }, posicion: [...xolotl, SOBRE_LAGO], orientacion_grados: 0, certeza: "baja",
   fuente: [f("GL1978", "p. 22: «A media legua (dos mil quinientos metros) de la acequia de Xoloc hacia el sur, se llegaba al fuerte de Xolotl»")], sin_fuente: true, medidas_sin_fuente: ["forma y medidas"], nota: "Lugar con fuente; forma no: gris." });
 const tlacopan = [puerta.poniente, P("lugar_popotla")];
+// Orilla poniente (revisión de A, A4): GL1978 da media legua (2 100-2 500 m) a la calzada, pero de la puerta a Popotla (OSM)
+// hay 4.8 km. Se lee como el tramo sobre el agua: la orilla pasa a 2 300 m de donde la calzada sale de la isla y Popotla
+// queda en tierra firme (supuesto). El vértice de Popotla de la orilla se cambia por ese punto.
+let salidaTlac = 0; while (enPol(alLargo(tlacopan, salidaTlac + 1), teno)) salidaTlac += 1;
+const ORILLA_TLAC = alLargo(tlacopan, salidaTlac + 2300).map(r1);
+orilla[orilla.findIndex((q) => q === P("lugar_popotla") || (q[0] === P("lugar_popotla")[0] && q[1] === P("lugar_popotla")[1]))] = ORILLA_TLAC;
 const enAgua = (p) => !enPol(p, teno) && !enPol(p, tlat) && !enPol(p, orilla);
 const cortTlac = []; for (let d = CORT.cada / 2; d < largo(tlacopan) - 30; d += CORT.cada) if (enAgua(alLargo(tlacopan, d - 10)) && enAgua(alLargo(tlacopan, d + 10))) cortTlac.push(d);
 el({ id: "calzada_tlacopan", nombre: "Calzada de Tlacopan", tipo: "calzada", forma: "polilínea con ancho", medidas: { linea: tlacopan, lineas: abrir(tlacopan, cortTlac, CORT.largo), puntas_rectas: true, cortaduras: { centros_m: cortTlac, largo: CORT.largo }, ancho: 22, z: SOBRE_LAGO, largo_m: Math.round(largo(tlacopan)) }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "media",
   fuente: [fCal("TACUBA aproximadamente 22 metros [amplitud] · sureste-noroeste"), f("GL1978", "p. 21: «Se iniciaba en una de las puertas del Recinto Sagrado, llamada Quauhquiauac o Puerta del Aguila» y «terminaba en Popotlan, con una extensión de media legua, o sea de dos mil cien a dos mil quinientos metros. De trecho en trecho presentaba cortaduras, sobre las cuales estaban instalados puentes»"), f("OSM", "Popotla")],
-  medidas_sin_fuente: ["trazo (recta de la puerta poniente a Popotla)", "lugar de la puerta (mitad del lado poniente)", "cortaduras: la fuente no dice cuántas ni dónde; se puso una de 8 m cada 350 m sobre el agua", "altura sobre el lago"] });
+  medidas_sin_fuente: ["trazo (recta de la puerta poniente a Popotla)", "lugar de la puerta (mitad del lado poniente)", "cortaduras: la fuente no dice cuántas ni dónde; se puso una de 8 m cada 350 m sobre el agua", "altura sobre el lago", `largo: la recta de la puerta a Popotla mide ${Math.round(largo(tlacopan))} m; la media legua de la fuente se tomó como el tramo sobre el agua (2 300 m, de la orilla de la isla a la orilla poniente, que se movió a ese punto); ${Math.round(salidaTlac)} m van sobre la isla y los últimos ${Math.round(largo(tlacopan) - salidaTlac - 2300)} m, en tierra firme`] });
 el({ id: "puentes_tlacopan", nombre: "Puentes de madera sobre las cortaduras de la calzada de Tlacopan", tipo: "puente", forma: "piezas", medidas: { piezas: cortTlac.flatMap((d) => puentePieza(tlacopan, d, 22)), vigas: VIGA, largo: CORT.largo + 1, ancho: 22, z: SOBRE_LAGO }, posicion: [0, 0, 0], orientacion_grados: 0, certeza: "baja",
   fuente: [f("GL1978", "p. 21: «De trecho en trecho presentaba cortaduras, sobre las cuales estaban instalados puentes»"), fPuente], sin_fuente: true, medidas_sin_fuente: ["cuántos (uno cada 350 m sobre el agua) y dónde", "largo (8 m) y ancho (el de la calzada)", "vigas de 0.45 m con 0.1 m de hueco y 0.35 m de grueso"], nota: "Existen por la fuente; número, lugar y medidas no: en gris." });
 const tepeyac = [puerta.norte, P("lugar_basilica")];
@@ -381,6 +387,11 @@ const ate = E.find((e) => e.id === "zona_chinampas").medidas.zona;
 // barrios de chinampas: orilla sur (y < −1100) y orilla oriente (x > 700) de Tenochtitlan (anchos sin fuente)
 const banda_sur = recorta(teno, 0, 1, -1100);
 const banda_oriente = recorta(recorta(teno, -1, 0, -700), 0, -1, 1100);
+// revisión de A (A6): también en la orilla poniente de Tenochtitlan (Moyotlan, Cuepopan) y en la norte de Tlatelolco,
+// franjas de 300 m (A cita a Calnek 1972, «Settlement pattern and chinampa agriculture at Tenochtitlan»: chinampas en las orillas de toda la isla; sin verificar aquí. El ancho es supuesto)
+const xPon = Math.min(...teno.map((q) => q[0])) + 300, yNorTla = Math.max(...tlat.map((q) => q[1])) - 300;
+const banda_poniente = recorta(recorta(teno, 1, 0, xPon), 0, -1, 1100);
+const banda_norte_tla = recorta(tlat, 0, -1, -yNorTla);
 const tlaRec = rectPol(P("lugar_tlatelolco_zona"), 400, 400, ORI);
 const plaza = E.find((e) => e.id === "tlatelolco_plaza"), plazaPol = rectPol(plaza.posicion, plaza.medidas.largo_ex, plaza.medidas.ancho_ny, ORI);
 const fCasas = [f("VG1990", "p. 48 (cita a Calnek 1974): áreas residenciales «con superficies que iban desde los 100 a los 500 metros cuadrados; cada área estaba ocupada por una o varias casitas en su interior que raras veces daban a la calle ya que por lo general, tenían la fachada hacia el patio»; construcciones «formadas de una sola pieza»"), f("SM1999", "p. 147-148: «Most of the commoner houses in Tenochtitlan were small structures arranged in walled compounds»"), f("HC1520", "p. 143: calles «la mitad de tierra, y por la otra mitad es agua, por la cual andan en sus canoas»"), f("CF1997", "p. 11: canales de 0.40 a 2.20 m, promedio 1.10 m; 15 E-O y 9 S-N"), f("INAH_243", "cuartos de una casa junto a un canal, de 1.8 a 2.5 m de largo"), f("VG1990", "p. 22 del PDF: «si en verdad los techos planos predominaban en el centro de la ciudad, la construcción debe haber sido de relativa buena calidad»; las «casas de azotea» eran construcciones sólidas; «en las zonas lejanas al centro lo usual serían los jacales», con techos de paja"), fPuente, f("GL1978", "p. 19 (Conquistador Anónimo): salen «por la parte de agua en sus barquillas y canoas, que son de un madero cóncavo, si bien hay algunas tan grandes que cómodamente caben dentro cinco personas»")];
@@ -392,12 +403,12 @@ const PUERTA = { ancho: 0.9, alto: 1.7 };   // puerta de cada crujía hacia el p
 const JACALES = { centro: [0, 0], desde: 500, todos_desde: 1300, por_solar: [1, 2, 3], frente: 5, fondo: 3.5, muro: 2, cumbrera: 3.8, alero: 0.35 };
 const patronCasa = { lote: [17, 17], manzana: [4, 2], entre_manzanas_u: { calle: 3, canal: 1.1 }, entre_manzanas_v: { calle: 3, canal: 1.1 }, canal_hundido: HUNDIDO, contenido: "casa", casa: { crujia: 2.5, alto: 3, patio: true, retiro: 0.5, puerta: PUERTA, crujias: [2, 3, 4], barda: { alto: 1.8, ancho: 0.3 }, jacales: JACALES }, puentes: { grueso: 0.3 }, canoas_cada: 30, personas_cada: 10, orientacion_grados: ORI, z: SOBRE_LAGO, partes_sin_fuente: ["calles", "puentes", "canoas", "personas", "jacales"] };
 const sinCasa = ["lado del solar (17 × 17 m = 289 m², dentro de los 100-500 m² de la fuente)", "manzanas de 4 × 2 solares", "ancho de la calle (3 m): la fuente dice mitad tierra y mitad agua, sin medida (calles en gris)", "crujía (2.5 m, de los cuartos de 1.8-2.5 m) y alto (3 m, un nivel)", "orientación de la retícula (la del Templo Mayor)", "jacales (en gris): la fuente pone techos planos en el centro y jacales con techo de paja lejos de él, sin decir a qué distancia ni cómo eran; aquí, de 500 a 1 300 m del Templo Mayor crece la parte de solares con jacales (1 a 3 por solar, de 5 × 3.5 m, muro de 2 m y techo a dos aguas hasta 3.8 m)", "hondo de los canales: la fuente da su ancho, no su hondo; el agua va al nivel del lago, 1 m abajo de la calle", "cada solar con 2, 3 o 4 crujías al azar y barda de 1.8 m (la fuente dice «walled compounds», sin medida)", "puentes de vigas donde la calle cruza el canal: del ancho de la calle (en gris)", "una canoa cada 30 tramos de canal y una persona cada 10 tramos de calle (en gris)"];
-const excluyeTeno = { poligonos: [recintoMas, nobles, palMoc, palAxa, banda_sur, banda_oriente, ate], lineas: calzadas };
+const excluyeTeno = { poligonos: [recintoMas, nobles, palMoc, palAxa, banda_sur, banda_oriente, banda_poniente, ate], lineas: calzadas };
 el({ id: "barrio_casas_tenochtitlan", nombre: "Barrios de casas, calles y canales (Tenochtitlan)", tipo: "casa", forma: "patrón urbano",
   medidas: { zona: teno, excluir: excluyeTeno, ...patronCasa }, posicion: [0, 0, 0], orientacion_grados: ORI, certeza: "baja", fuente: fCasas, medidas_sin_fuente: sinCasa,
   nota: "Casas de un nivel alrededor de un patio, en solares; entre manzanas, calle de tierra junto a un canal." });
 el({ id: "barrio_casas_tlatelolco", nombre: "Barrios de casas, calles y canales (Tlatelolco)", tipo: "casa", forma: "patrón urbano",
-  medidas: { zona: tlat, excluir: { poligonos: [tlaRec, plazaPol], lineas: calzadas }, ...patronCasa }, posicion: [0, 0, 0], orientacion_grados: ORI, certeza: "baja",
+  medidas: { zona: tlat, excluir: { poligonos: [tlaRec, plazaPol, banda_norte_tla], lineas: calzadas }, ...patronCasa }, posicion: [0, 0, 0], orientacion_grados: ORI, certeza: "baja",
   fuente: [...fCasas, f("INAH_170", "en el borde norte de Tlatelolco, «canales de diferentes dimensiones -que varían entre 1 y 8 metros de ancho-»")], medidas_sin_fuente: sinCasa });
 el({ id: "barrio_nobles", nombre: "Casas de nobles junto al recinto", tipo: "casa", forma: "patrón urbano",
   medidas: { zona: nobles, excluir: { poligonos: [recintoMas, palMoc, palAxa], lineas: calzadas }, lote: [40, 40], manzana: [2, 2], entre_manzanas_u: { calle: 5, canal: 2 }, entre_manzanas_v: { calle: 5, canal: 2 }, canal_hundido: HUNDIDO, contenido: "casa", casa: { crujia: 6, alto: 4, patio: true, retiro: 1 }, orientacion_grados: ORI, z: SOBRE_LAGO },
@@ -406,8 +417,8 @@ el({ id: "barrio_nobles", nombre: "Casas de nobles junto al recinto", tipo: "cas
   medidas_sin_fuente: ["todo: solar de 40 m, crujía de 6 m, alto de 4 m, franja de 220 m alrededor del recinto"], nota: "Existen por la fuente; ni tamaño ni lugar: van en gris." });
 const patronChin = { lote: [16.75, 27.1], manzana: [4, 1], entre_manzanas_u: { calle: 0, canal: 4 }, entre_manzanas_v: { calle: 0, canal: 4 }, contenido: "chinampa", chinampa: { ancho: 2.25, canal: 1.1, alto: 0.45, casa: { fondo: 10, frente: 6, fondo_casa: 4, alto: 3 }, surcos: SURCO, arboles: { ...ARBOL, cada_tiras: 3 } }, canoas_cada: 12, orientacion_grados: ORI, z: SOBRE_LAGO, partes_sin_fuente: ["casas", "solares", "arboles", "canoas"] };
 const fChin = [f("SL1992", "p. 27: hacia las orillas, casas unifamiliares «construidas dentro de las chinampas»"), f("AM184", "chinampas de Ateponazco (dentro de la isla): 6 a 26 m de largo, 2 a 2.50 m de ancho, hasta 90 cm de alto; cuadretes alternados"), f("CF1997", "canal promedio 1.10 m"), fSurco];
-const sinChin = [...sinSurco, "una canoa cada 12 solares, en el canal de 4 m (en gris)", "que estén en la orilla sur (y < −1100) y oriente (x > 700): el encargo; la fuente solo dice «hacia las orillas»", "tiras de 16 m (punto medio de 6-26) × 2.25 m, 5 por solar", "canal entre grupos (4 m)", "solar y casa (10 m de fondo; casa de 6 × 4 × 3 m): en gris"];
-for (const [id, nom, zona] of [["barrio_chinampas_sur", "Barrio de chinampas, orilla sur", banda_sur], ["barrio_chinampas_oriente", "Barrio de chinampas, orilla oriente", banda_oriente]])
+const sinChin = [...sinSurco, "una canoa cada 12 solares, en el canal de 4 m (en gris)", "que estén en la orilla sur (y < −1100) y oriente (x > 700) (el encargo), y en franjas de 300 m en la poniente de Tenochtitlan y la norte de Tlatelolco (revisión de A, A6, que cita a Calnek 1972, sin verificar aquí): la fuente solo dice «hacia las orillas»", "tiras de 16 m (punto medio de 6-26) × 2.25 m, 5 por solar", "canal entre grupos (4 m)", "solar y casa (10 m de fondo; casa de 6 × 4 × 3 m): en gris"];
+for (const [id, nom, zona] of [["barrio_chinampas_sur", "Barrio de chinampas, orilla sur", banda_sur], ["barrio_chinampas_oriente", "Barrio de chinampas, orilla oriente", banda_oriente], ["barrio_chinampas_poniente", "Barrio de chinampas, orilla poniente (Moyotlan y Cuepopan)", banda_poniente], ["barrio_chinampas_norte", "Barrio de chinampas, orilla norte de Tlatelolco", banda_norte_tla]])
   el({ id, nombre: nom, tipo: "chinampa", forma: "patrón urbano", medidas: { zona, excluir: { poligonos: [ate], lineas: calzadas }, ...patronChin }, posicion: [0, 0, 0], orientacion_grados: ORI, certeza: "baja", fuente: fChin, medidas_sin_fuente: sinChin });
 
 // Palacios: patios con crujías (forma interior sin fuente: gris)
@@ -431,7 +442,7 @@ el({ id: "barrios_detalle", nombre: "Barrios con detalle (toda la ciudad)", tipo
   medidas: {
     // toda la ciudad: un cuadro que cubre las dos islas y las chinampas (zona_prueba: el trapecio donde se probó)
     zona: [[-4000, -4000], [4000, -4000], [4000, 4000], [-4000, 4000]], zona_prueba: zonaPrueba,
-    barrios: ["barrio_nobles", "barrio_casas_tenochtitlan", "barrio_casas_tlatelolco", "barrio_chinampas_oriente", "barrio_chinampas_sur"], semilla: 1519,
+    barrios: ["barrio_nobles", "barrio_casas_tenochtitlan", "barrio_casas_tlatelolco", "barrio_chinampas_oriente", "barrio_chinampas_sur", "barrio_chinampas_poniente", "barrio_chinampas_norte"], semilla: 1519,
     // Pasada de realismo (18 dic): un sorteo por manzana con semilla fija ([semilla, barrio, manzana]), así que la misma
     // manzana sale igual se arme la zona o la ciudad entera, y no hay dos manzanas iguales.
     // casa común de una pieza (16-58 m², media 26 m²): frente × fondo; muro de adobe sobre cimiento de piedra de 0.6 m
@@ -443,6 +454,9 @@ el({ id: "barrios_detalle", nombre: "Barrios con detalle (toda la ciudad)", tipo
     // (Tenochtitlan o Tlatelolco): 80 % hasta 300 m, baja en línea recta a 25 % a 1 300 m y sigue en 25 % (revisión de A, A7:
     // Cortés pelea calle por calle contra gente en las azoteas de toda la ciudad, HC1522). Las chinampas siguen con jacal.
     azotea_parte: { centros: [[0, 0], P("lugar_tlatelolco_zona")], toda_hasta: 300, ninguna_desde: 1300, maximo: 0.8, minimo: 0.25 },
+    // retícula deformada lejos del centro (revisión de A, A5): nada hasta 800 m del templo mayor más cercano, ±14 m desde
+    // 1 400 m (las calles se tuercen hasta unos 8°), nada junto a las calzadas. Supuesto; A cita a Calnek 1972.
+    deformar: { centros: [[0, 0], P("lugar_tlatelolco_zona")], desde: 800, hasta: 1400, amplitud: 14, onda: [620, 540], fase: [0.7, 2.1], libre_calzada: [30, 110] },
     cercado: { alto: [1.5, 2.1], ancho: 0.3, entrada: 1.4, retiro: [0.3, 2.2], doble: 0.12 },
     hueco: { parte: 0.07, huerta: 0.6 },   // solar sin casas: huerta (cultivo) o tierra con un árbol
     patio: { alto: 0.05, recorte: [0.4, 2.5] },   // piso del patio en dos rectángulos que no llenan el cercado
@@ -488,6 +502,7 @@ el({ id: "barrios_detalle", nombre: "Barrios con detalle (toda la ciudad)", tipo
     "un templo de barrio por celda de 450 m (Cortés dice que los había en los barrios, no cuántos)",
     "chinampas: dónde va el jacal, su giro y si son uno, dos o ninguno",
     "alto y entrada del cercado",
+    "retícula deformada lejos del centro: desde 800 m del templo mayor más cercano las calles, canales, manzanas y chinampas se tuercen poco a poco, hasta ±14 m de desplazamiento (unos 8°) a partir de 1 400 m, en ondas de 540-620 m; junto a las calzadas no se mueven (revisión de A, A5, que cita a Calnek 1972: hacia las orillas el trazo seguía chinampas y canales; sin verificar aquí)",
     "altares de patio, su tamaño y cuántos (15 % de los solares; ninguna fuente abierta da medidas)",
     "alto y bóveda del temazcal (la fuente da planta de 5 × 2.98 m) y tamaño del hornillo; cuántos solares tienen uno (8 %; antes 20 %, bajado por la revisión de A, A11)",
     "templo de barrio: existe por Cortés (p. 147), pero su tamaño y su lugar no tienen fuente (gris)",
@@ -548,8 +563,46 @@ figuras("templo_mayor_gente", "Personas en la plataforma, la escalinata y la cim
     ...[[4, 6], [19, 7.5], [20, 9], [44, 11.5], [79, 8]].map(([i, y]) => enPeldano(i, y)), ...[[9, -8], [32, -6], [33, -11], [59, -9.5], [99, -7]].map(([i, y]) => enPeldano(i, y)),
     ...[[-20, -3], [3, 8], [3.5, 12.5], [4, -9], [2.5, -13]].map(([x, y]) => tmL(x, y, ZR + TMm.alto))],
   [f("HC1520", "p. 148: la torre mayor «tiene cincuenta escalones para subir al cuerpo de la torre»; las capillas son de «los ídolos»")], { etapa: "VII" });
+// adoratorios menores del recinto (revisión de A, A8): Cortés cuenta «bien cuarenta torres» (HC1520, p. 148) y A cita el
+// apéndice del libro II de Sahagún (78 construcciones, sin verificar aquí). Se ponen 8, en gris, donde la plaza queda libre:
+// lejos de los edificios y de los pasos de cada puerta al Templo Mayor. Lugar y tamaño supuestos.
+const ADORATORIOS = [];
+{
+  const ocup = [[[0, 0], 70], [P("lugar_guatemala_16"), 34], [P("lugar_guatemala_24"), 30], [E.find((e) => e.id === "tzompantli").posicion, 32], [[-85, 0], 22],
+    ...["juego_pelota", "calmecac", "casa_aguilas"].map((id) => [E.find((e) => e.id === id).posicion, 42]), ...["edificio_a", "edificio_b", "templo_rojo_norte", "templo_rojo_sur"].map((id) => [E.find((e) => e.id === id).posicion, 22])];
+  const pasos = Object.values(puerta).map((q) => [q, [0, 0]]);
+  const aSeg = (q, [a, b]) => { const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(q[0] - a[0] - k * dx, q[1] - a[1] - k * dy); };
+  const adentro = crece(rec, -34), b = caja(rec), az2 = azar(2519);
+  for (let n = 0; ADORATORIOS.length < 8 && n < 5000; n++) {
+    const q = [r1(b[0][0] + az2() * (b[2][0] - b[0][0])), r1(b[0][1] + az2() * (b[2][1] - b[0][1]))];
+    if (enPol(q, adentro) && ocup.every(([c, r]) => dist(q, c) > r) && pasos.every((s) => aSeg(q, s) > 26) && ADORATORIOS.every((c) => dist(q, c) > 48)) ADORATORIOS.push(q);
+  }
+  ADORATORIOS.forEach((q, i) => el({ id: "adoratorio_recinto_" + (i + 1), nombre: "Adoratorio menor del recinto " + (i + 1), tipo: "templo", forma: "caja", medidas: { largo_ex: 14, ancho_ny: 14, alto: 4, z: SOBRE_LAGO + 0.3 }, posicion: [...q, SOBRE_LAGO + 0.3], orientacion_grados: ORI, certeza: "baja",
+    fuente: [f("HC1520", "p. 148: «Hay bien cuarenta torres muy altas y bien obradas» dentro del circuito del templo")], sin_fuente: true,
+    medidas_sin_fuente: ["lugar (donde la plaza queda libre, lejos de los edificios y de los pasos de las puertas)", "tamaño (14 × 14 × 4 m) y forma (una caja)", "cuántos: 8 de los «cuarenta»"], nota: "Existen por la fuente; ni lugar ni forma: van en gris." }));
+}
+// pueblos de la orilla (revisión de A, C4): una mancha baja de casas en tierra firme donde llegan las calzadas y en
+// Coyoacán, para que la orilla no se vea vacía desde la parada calzada y los vuelos. Todo en gris (forma y número supuestos).
+{
+  const calzL = E.filter((e) => e.tipo === "calzada" && e.medidas.linea).map((e) => e.medidas.linea);
+  const lejosCalz = (q) => calzL.every((l) => l.slice(1).every((b, i) => { const a = l[i], dx = b[0] - a[0], dy = b[1] - a[1], k = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(q[0] - a[0] - k * dx, q[1] - a[1] - k * dy) > 25; }));
+  const PUEBLOS = [["iztapalapa", "Iztapalapa", P("lugar_iztapalapa"), [f("GL1978", "p. 21-22: la calzada de Iztapalapa iba a Mexicaltzingo; p. 23: el albarradón llegaba a Iztapalapa")]],
+    ["tlacopan", "Tlacopan (Tacuba)", P("lugar_tacuba"), [f("GL1978", "p. 21: la calzada de Tlacopan terminaba en Popotlan")]],
+    ["tepeyac", "Tepeyacac", P("lugar_basilica"), [f("GL1978", "p. 21-22: la calzada de Tepeyacac llegaba al Santuario de Guadalupe")]],
+    ["coyoacan", "Coyoacán", P("lugar_coyoacan"), [f("OSM", "lugar (centro de Coyoacán)")]]];
+  PUEBLOS.forEach(([id, nom, c, fu], ip) => {
+    const r = azar(3519 + ip), casas = [];
+    for (let n = 0; casas.length < 55 && n < 3000; n++) {
+      const a = r() * 2 * Math.PI, d = 380 * Math.sqrt(r()), q = [c[0] + d * Math.cos(a), c[1] + d * Math.sin(a)];
+      if (enPol(q, orilla) && lejosCalz(q) && casas.every((h) => dist(h, q) > 14)) casas.push([r1(q[0]), r1(q[1]), r1(5 + r() * 5), r1(4 + r() * 3), r1(2.2 + r() * 0.8), Math.round(ORI + (r() - 0.5) * 30)]);
+    }
+    el({ id: "pueblo_" + id, nombre: "Pueblo de la orilla: " + nom, tipo: "casa", forma: "pueblo", medidas: { casas, z: SOBRE_LAGO }, posicion: [...c, SOBRE_LAGO], orientacion_grados: 0, certeza: "baja", fuente: fu, sin_fuente: true,
+      medidas_sin_fuente: ["número (55 casas en 380 m, solo en tierra firme), tamaño (5-10 × 4-7 m, 2.2-3 m de alto) y lugar de las casas", ...(id === "coyoacan" ? ["existencia en 1519: la pide la revisión de A; no hay cita verificada en la lista de fuentes"] : [])],
+      nota: "Mancha de casas para que la orilla no se vea vacía; nada de su forma tiene fuente: gris." });
+  });
+}
 { // sueltas en el recinto
-  const obst = [[[0, 0], 78], [P("lugar_guatemala_16"), 26], [E.find((e) => e.id === "juego_pelota").posicion, 33], [P("lugar_guatemala_24"), 23], [E.find((e) => e.id === "calmecac").posicion, 23], [E.find((e) => e.id === "casa_aguilas").posicion, 33], ...["edificio_a", "edificio_b", "templo_rojo_norte", "templo_rojo_sur"].map((id) => [E.find((e) => e.id === id).posicion, 11])];
+  const obst = [...ADORATORIOS.map((q) => [q, 13]), [[0, 0], 78], [P("lugar_guatemala_16"), 26], [E.find((e) => e.id === "juego_pelota").posicion, 33], [P("lugar_guatemala_24"), 23], [E.find((e) => e.id === "calmecac").posicion, 23], [E.find((e) => e.id === "casa_aguilas").posicion, 33], ...["edificio_a", "edificio_b", "templo_rojo_norte", "templo_rojo_sur"].map((id) => [E.find((e) => e.id === id).posicion, 11])];
   const b = caja(rec), dentroRec = crece(rec, -18), pts = [];
   for (let n = 0; pts.length < 220 && n < 20000; n++) { const p = [b[0][0] + az() * (b[2][0] - b[0][0]), b[0][1] + az() * (b[2][1] - b[0][1])]; const q = rotP(p, -ROT_TM); if (q[0] > -128 && q[0] < -55 && Math.abs(q[1]) < 48) continue;   // la plaza frente al templo: ahí van las figuras puestas a mano
     if (enPol(p, dentroRec) && obst.every(([c, r]) => dist(p, c) > r)) pts.push([r1(p[0]), r1(p[1]), ZR, Math.round(az() * 360)]); }
@@ -625,6 +678,8 @@ const ANTI_IA_COMUN = ["Nada europeo ni posterior a 1519: caballos, ruedas, carr
   "Las calles son de tierra apisonada: nada de pavimento, banquetas ni guarniciones.",
   "Los dos caños del acueducto son de argamasa (uno con agua): no son un camino, una carretera ni una muralla.",
   "Las escalinatas del Templo Mayor van estucadas como el cuerpo del templo: nada de piedra gris oscura.",
+  "En el recinto sagrado, la plaza que no lleva edificio en la guía va vacía (piso de estuco): no agregues templos, altares ni esculturas. Los bloques grises chicos son adoratorios menores.",
+  "Los pueblos de la orilla son casas bajas de un piso, en gris: nada de iglesias, torres ni murallas.",
   "Las cajas verdes altas y angostas son árboles (en las chinampas, ahuejotes: sauces altos y delgados), no torres ni pilares."];
 const ANTI_IA = {
   "1-aerea-oeste": ["Montañas o volcanes que no estén en la guía: el relieve (clase «relieve») es el del modelo de elevación (INEGI y SRTM); no se agregan ni se suben picos.", "Una isla redonda o amurallada: el contorno es el de la máscara.", "Más calzadas, puentes o islas de las que hay.", "Barcos grandes o de vela: solo canoas."],

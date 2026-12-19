@@ -93,6 +93,8 @@ Es la regla de `maqueta.py` (forma «barrio con detalle», elemento `barrios_det
 - **Medidas:** medía «exactamente 78 metros en su base de norte a sur y 83.6 metros de este a oeste», con unos 45 m de alto, en cuatro cuerpos superpuestos, con doble escalinata al poniente (LL2019, p. 206).
   - Otra medida: 84 × 77 m (BR2018, p. 32-35).
 - **Dónde:** al centro del recinto, de 500 m por lado (BR2025, p. 10; GL1978, p. 23).
+  - **Lados del recinto (revisión de A, A3):** en la maqueta miden 432, 335, 436 y 395 m. LLA2011 (p. 66) estima «unos 460 m» norte-sur y «cerca de 430» este-oeste. **Se quedan así**, y el porqué tiene fuente: las esquinas salen de las calles que BR2025 (p. 10) da como límites (González Obregón y San Ildefonso al norte, Correo Mayor y El Carmen al oriente, Brasil y Monte de Piedad al poniente, y al sur «la parte norte del Palacio Nacional»). El lado oriente es el corto porque el límite sur se tomó en Moneda, donde empieza el Palacio Nacional. Si se corriera al sur hasta los 460 m, la plataforma se metería en el palacio de Moctezuma, que la maqueta pone en todo el Palacio Nacional. Los 500 m de BR2025 y GL1978 son redondeo.
+  - **Adoratorios menores (revisión de A, A8):** Cortés cuenta «bien cuarenta torres muy altas y bien obradas» dentro del circuito del templo (HC1520, p. 148), y A cita el apéndice del libro II de Sahagún (78 construcciones; sin verificar aquí). Se agregaron 8 adoratorios en gris (`adoratorio_recinto_1` a `_8`), de 14 × 14 × 4 m, donde la plaza queda libre, lejos de los edificios y de los pasos de cada puerta al Templo Mayor. Lugar, tamaño y forma son supuestos. Una regla anti-IA dice que el resto de la plaza va vacío. No se encontró en línea una fuente abierta con el lugar del templo de Tezcatlipoca, del Coateocalli ni del de Cihuacóatl: quedan pendientes.
 - **En la maqueta:** `templo_mayor`, sin cambios.
 
 ## 6 · Adoratorio (templo de barrio y altar de patio)
@@ -130,6 +132,7 @@ Es la regla de `maqueta.py` (forma «barrio con detalle», elemento `barrios_det
 
 - **Materiales:** tierra de relleno contenida con piedras y estacas de ahuejote: «las cercaban con piedras y se plantaban estacas de ahuejote que también ayudaban a contener dichas piedras y el núcleo de las chinampas». Arriba había surcos de unos 10 cm (INAH_CHIN, página web sin paginar).
 - **Techo:** la casa de la chinampa es un jacal de paja (casa 1). Hacia las orillas había casas «construidas dentro de las chinampas» (SL1992, p. 27).
+- **Dónde (revisión de A, A6):** franjas en las orillas sur y oriente de Tenochtitlan, y desde el 19 dic también en la poniente (Moyotlan y Cuepopan, 300 m) y en la norte de Tlatelolco (300 m). A cita a Calnek 1972 («Settlement pattern and chinampa agriculture at Tenochtitlan», *American Antiquity* 37(1)), que pone chinampas alrededor de los barrios de toda la isla; no se verificó aquí. Los anchos son supuestos.
 - **Medidas:** «oscilan entre los 6 y los 26 m de longitud, 2 a 2.50 m de ancho y una altura máxima de 90 cm», en cuadretes alternados norte-sur y este-oeste (AM184, p. 46-55; la página exacta dentro del artículo no está anotada). Otras chinampas miden de 26 a 36 m por 2 a 8 m (INAH_CHIN).
 - **Dónde:**
   - Ateponazco, en Lorenzo Boturini 258 (col. Tránsito), dentro de la isla (AM184).
@@ -155,8 +158,8 @@ Es la regla de `maqueta.py` (forma «barrio con detalle», elemento `barrios_det
   | Tepeyac | 10 a 11 m | 1.8 m |
 
   - Tlacopan medía media legua (de 2 100 a 2 500 m), «de trecho en trecho presentaba cortaduras, sobre las cuales estaban instalados puentes» (GL1978, p. 21).
-  - **Duda (revisión de A, A4):** en la maqueta, la recta de la puerta poniente del recinto a Popotla (lugar de OSM) mide 4.8 km, el doble de la media legua. Lo más probable es que la media legua de Gurría sea solo el tramo sobre el agua, de la orilla de la isla a tierra firme; no está verificado con Cortés ni con CF1997. Se deja la recta a Popotla.
-  - **Duda (revisión de A, A10):** CF1997 da unos 20 m de ancho a la de Iztapalapa (arqueología). A recuerda que Cortés la describe mucho más angosta en la segunda carta; la cita no está verificada. Se deja CF1997.
+  - **Largo de la de Tlacopan (revisión de A, A4, corregido el 19 dic):** de la puerta poniente del recinto a Popotla (OSM) hay 4.8 km, y GL1978 (p. 21) da media legua. Popotla queda donde está, así que la media legua se toma como el tramo sobre el agua: 1.2 km van sobre la isla, 2.3 km sobre el agua y 1.3 km sobre tierra firme. Para eso la orilla poniente se movió: su vértice ya no es Popotla sino el punto de la calzada a 2.3 km de la isla (supuesto; no verificado con Cortés ni con CF1997).
+  - **Ancho de la de Iztapalapa (revisión de A, A10):** se deja el de CF1997 (unos 20 m, arqueología). La cita de Cortés que A recuerda («dos lanzas jinetas») no está verificada.
   - Cortadura de Xoloc, «casi a la salida de la ciudad» (GL1978, p. 22).
 - **Dónde:** de las puertas del recinto a Iztapalapa (sur), Tlacopan (poniente) y Tepeyac (norte) (GL1978, p. 21-22).
 - **En la maqueta:** `calzada_*`, `corte_xoloc` y `puentes_tlacopan`. El número, el lugar y las vigas de los puentes van en gris.
@@ -173,6 +176,17 @@ Es la regla de `maqueta.py` (forma «barrio con detalle», elemento `barrios_det
   - **Cerro de Chapultepec** (`cerro_chapultepec`, revisión de A, A2): el acueducto nace al pie de una colina (GL1978, p. 19-20). El relieve de INEGI de 250 m no lo distingue: lo deja a unos 30 m sobre el lago y pegado a las lomas del poniente. Supuesto: un domo redondo de 520 m de ancho y 45 m de alto, 260 m al suroeste del nacimiento del acueducto. Va con el color y la clase del relieve.
   - El Tepeyac y el cerro de la Estrella sí salen en el relieve: unos 180 m sobre el lago, junto al Tepeyac (sierra de Guadalupe), y 185 m en la Estrella.
 
+## Retícula deformada lejos del centro (revisión de A, A5)
+
+- Hasta 800 m del templo mayor más cercano (Tenochtitlan o Tlatelolco), la retícula es la del Templo Mayor (SP2000). Desde ahí, calles, canales, manzanas, chinampas y el suelo de la isla se mueven poco a poco, hasta ±14 m a partir de 1 400 m, en ondas de 540 a 620 m. Así las calles se tuercen hasta unos 8°. Junto a las calzadas (menos de 30 m, creciendo hasta 110 m) no se mueve nada.
+- **Supuesto.** A cita a Calnek 1972: hacia las orillas el trazo seguía chinampas y canales; no se verificó aquí. El mismo campo se aplica en `maqueta.py` (`deformar_xy`) y en el nivel medio del 3D (`mosaicos.py`).
+
+## Pueblos de la orilla (revisión de A, C4)
+
+- Iztapalapa, Tlacopan (Tacuba), Tepeyacac y Coyoacán llevan cada uno una mancha de 55 casas bajas en gris, en un radio de 380 m y solo en tierra firme (`pueblo_*`). Así la orilla no se ve vacía desde la parada calzada ni en los vuelos.
+- Los tres primeros existen por GL1978 (p. 21-23), donde llegan las calzadas y el albarradón. Coyoacán lo pide A, sin cita verificada en la lista. El lugar sale de OSM; el número, el tamaño y la forma de las casas son supuestos.
+- En el 3D van en los niveles medio y lejos.
+
 ## Color supuesto (palacios, casas de nobles y árboles)
 
 Antes salían en gris (gris = forma sin fuente), y en el recorrido 3D se veían como bloques sin color. La forma sigue
@@ -184,6 +198,7 @@ sin fuente y la guía (`guia.png`) la sigue marcando «sin_fuente» para que la 
 | Muros de palacios (`palacio_*`) y casas de nobles (`barrio_nobles`, `barrios_detalle_nobles`) | el de la azotea encalada (232, 224, 204) | Hacia el centro las casas eran de «cal y canto» (SL1992, p. 27). **Supuesto:** que los palacios y las casas de nobles llevaran el mismo aplanado de cal; ninguna fuente de la lista lo dice del palacio (Cortés no describe sus materiales, HC1520, p. 155). |
 | Plataformas, cimientos, patios, azoteas y altares de esos mismos conjuntos | el de su tipo | Supuesto: el mismo color que esas partes tienen en las casas con fuente. |
 | Calles (`*_calles`) | tierra apisonada (178, 156, 118), el color del tipo `calle` | **Supuesto** (revisión de A, B3): en gris se pintaban como asfalto. |
+| Muros de las casas de azotea en toda la ciudad (`*_casas_azotea_casa`) | el de la azotea encalada | Hacia el centro las casas eran de «cal y canto» (SL1992, p. 27), y la maqueta pone la azotea donde va la cal y canto (§3). **Supuesto** (revisión de A, B6): que esos muros fueran encalados; los jacales de paja siguen en color de adobe. |
 | Caños del acueducto (`acueducto_*`) | blanco de cal, el de la azotea | Cortés dice que eran «de argamasa» (HC1520, p. 152), sin color. **Supuesto** (revisión de A, B4): en gris se leían como carretera. |
 | Escalinatas de los templos (`*_escalinata`) | el del cuerpo del templo | **Supuesto** (revisión de A, B8): iban estucadas como el resto. Las medidas siguen sin fuente. |
 | Árboles de patio y de huerta, ahuejotes | verde de copa (70, 110, 60) | El ahuejote está en INAH_CHIN (estacas en la orilla de las chinampas, página web sin paginar), sin color. **Supuesto:** el verde de su follaje. |

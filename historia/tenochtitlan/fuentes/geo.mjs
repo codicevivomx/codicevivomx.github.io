@@ -123,6 +123,8 @@ const L = {
   san_antonio_abad_iglesia: [19.42186, -99.13321, "way «Iglesia de San Antonio Abad»"],
   cce: [19.43543, -99.13297, "way 1422209303 «Centro Cultural de España en México», República de Guatemala 18 (Nominatim); caja 19.43507-19.43583 N, 99.13276-99.13308 O"],
   cce_esquina_no: [19.43575, -99.13300, "esquina noroeste del predio del Centro Cultural de España (de la caja de Nominatim, 8 m hacia dentro)"],
+  coyoacan: [19.3494237, -99.1629868, "way 595946739 «Andador Jardín Plaza Hidalgo», Coyoacán (Nominatim)"],
+  tacuba: [19.4553604, -99.1907173, "relation 19401700 «Tacuba», colonia de Miguel Hidalgo (Nominatim, punto de la relación)"],
   boturini_258: [19.41895, -99.13062, "Calle Lorenzo Boturini 258 (Nominatim: Cinemex Portal Centro, antiguo predio de la Cooperativa Pascual)"],
 };
 for (const [k, v] of Object.entries(L)) if (v) pon("lugar_" + k, xy(v[0], v[1]), v[2]);

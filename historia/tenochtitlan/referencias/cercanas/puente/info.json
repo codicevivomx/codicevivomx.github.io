@@ -20,6 +20,8 @@
   "Las calles son de tierra apisonada: nada de pavimento, banquetas ni guarniciones.",
   "Los dos caños del acueducto son de argamasa (uno con agua): no son un camino, una carretera ni una muralla.",
   "Las escalinatas del Templo Mayor van estucadas como el cuerpo del templo: nada de piedra gris oscura.",
+  "En el recinto sagrado, la plaza que no lleva edificio en la guía va vacía (piso de estuco): no agregues templos, altares ni esculturas. Los bloques grises chicos son adoratorios menores.",
+  "Los pueblos de la orilla son casas bajas de un piso, en gris: nada de iglesias, torres ni murallas.",
   "Las cajas verdes altas y angostas son árboles (en las chinampas, ahuejotes: sauces altos y delgados), no torres ni pilares.",
   "Barandales o arcos de piedra: el puente son vigas de madera sobre la cortadura.",
   "Convertir el muro largo en muralla con almenas: son los dos caños del acueducto.",
@@ -29,7 +31,7 @@
  "profundidad": {
   "rango_m": [
    3.69,
-   2848.0
+   2754.0
   ],
   "medida": "distancia sobre el eje de la cámara (Z de vista)",
   "precision": "Eevee guarda la emisión en media coma flotante: el error es de ~1/2048 de la distancia (0.15 m a 300 m)",
