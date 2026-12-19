@@ -418,7 +418,10 @@ Reacciones: C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O · C₄H₁₀ + 6.5 O₂ �
 | > λ₂ con poco gas | calada (arde dentro del tubo) | — | el cañón se calienta desde dentro | no |
 | > λ₂ con mucho gas | sopla (se despega y se apaga) | — | — | sale gas sin quemar |
 
-  λ₁, λ₂ y k_h son de calibración. El gas sin quemar (gramos en el aire cerca de la boca) se integra con el gasto y se
+  λ₁, λ₂ y k_h son de calibración. Desde el 19 dic (térmico 1.4.0) los cortes son los mismos que usa la pieza del
+  mechero: λ₁ = 0.25, λ₂ = 0.85 y «poco gas» = menos de 0.4 de llave, «verificar». La flama que sopla dura
+  `sopla_apaga_s` (2.5 s) despegada de la boca antes de apagarse, y la calada entrega `factor_calada` (0.15) de la
+  potencia de la azul: Ollin decide el tipo de flama y la pieza solo lo dibuja. El gas sin quemar (gramos en el aire cerca de la boca) se integra con el gasto y se
   ventila con el tiempo; si llega una flama cuando la fracción está entre 2.1 % y 9.5 %: llamarada. Hoy eso es «más de
   3 s de gas suelto».
 - **Calor que llega a un cuerpo:** P = η × P_q. **η es continua con la posición**: cada zona (punta del cono, penacho,
@@ -638,7 +641,7 @@ M.cuadro(msReales);      M.factor = 8;      M.adelantar(300);      M.pausar();  
 
 // consultar (unidades de laboratorio, dichas en el nombre)
 M.ver("capsula") → { temperatura_C, liquido_g, liquido_mL, disuelto_g: { sal }, cristales_g, hierve, evapora_g_s, burbujeo, seco, hollin_mg, daño }
-M.ver("mechero") → { tipo_de_flama, color, potencia_W, gas_g_s, gas_sale, gas_suelto_g, gas_fraccion, gas_inflamable, zona_caliente_C }
+M.ver("mechero") → { tipo_de_flama, color, potencia_W, se_apaga_en_s, gas_g_s, gas_sale, gas_suelto_g, gas_fraccion, gas_inflamable, zona_caliente_C }
 M.masa_g("capsula")      // cuerpo + contenido: lo que marca la balanza
 M.estado()               // vista plana para el Guíame: SIEMPRE el mismo objeto, actualizado; no se crea nada por cuadro
 M.guardar() → texto  ·  M.cargar(texto)

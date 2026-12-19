@@ -72,6 +72,9 @@ S.seguir("bureta.gotea", () => gotasPorSegundo, { curva: [0, 0, 5, 5] });       
   Llamarada (19 dic, térmico 1.3.0): `M.cuando("llamarada", "mechero", (e) => …)` llega una vez al prender con gas
   suelto inflamable (`e.dato` = fracción de gas, 0.021 a 0.095); `M.ver("mechero").gas_inflamable` lo anticipa.
 
+  Calada y sopla (19 dic, térmico 1.4.0): ya no quedan mudas ni se cortan al momento. Con «calada» `potencia_W` es
+  baja (15 % de la azul) y con «sopla» es la mitad durante 2.5 s; `se_apaga_en_s` dice cuánto le queda a la que sopla.
+
   El rugido de la flama azul es la misma potencia con `tipo_de_flama === "azul"`. El gasto máximo es de calibración
   («verificar», medición T8).
 

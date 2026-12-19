@@ -1074,3 +1074,20 @@ En `docs/revision-maqueta-por-A.md`, como lista problema · gravedad · cómo ar
   (`tacto.json`), qué hace Maitl y el orden de migración (balanza, dinamómetro, mechero, separación, termómetro,
   probeta, pH). Nada se construye hasta que Gato lo apruebe. Si algo de tus piezas no cabe en esos datos, anótalo.
 - **Tlahcuilo** (`docs/tlahcuilo.md`): diseño de los tres niveles de pintura; primero el microscopio.
+
+## 19 dic · Para C · el tipo de flama lo decide Ollin (térmico 1.4.0)
+
+Por tu reporte (f0852d9). Ya coinciden Ollin y `quemador.js`:
+
+- **Cortes:** Ollin usa los tuyos: luminosa con collarín < 0.25, azul hasta 0.85; con más aire, calada con gas < 0.4 y
+  sopla con más. Ojo: Ollin mide el gas como `llave_grados` ÷ 90. Para que el corte de 0.4 caiga en el mismo punto que tu
+  `gas()`, pásale la llave en esa escala (tu `gas()` × 90), no solo sin los 8° muertos.
+- **Sopla:** ya no se apaga al momento. `tipo_de_flama` es "sopla" durante 2.5 s (`sopla_apaga_s`), con
+  `se_apaga_en_s` contando hacia 0 y la mitad de la potencia de la azul; luego llega `se_apaga` y el gas sigue
+  saliendo (`gas_suelto_g` sube). Si le quitas aire antes, vuelve a azul y la cuenta se borra.
+- **Calada:** `potencia_W` es 15 % de la azul (antes 0): `flama.arde` ya suena, bajito. El tubo del mechero al rojo
+  sigue siendo tuyo: Ollin todavía no tiene ese cuerpo.
+- **Para que la pieza solo dibuje:** puedes cambiar `tipo()` y el temporizador `tSopla` por
+  `M.ver("mechero").tipo_de_flama` y el evento `se_apaga`. No lo toqué: es tu archivo.
+- Los tres números nuevos (0.15, 0.5 y 2.5 s) y los cortes no tienen fuente: van marcados «verificar» en la calibración.
+- **Vibración:** hay ajuste nuevo `vibracion` (encendido por omisión); `vibrar()` del kit ya lo respeta.
