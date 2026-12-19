@@ -5,7 +5,9 @@
 // Actividad 2D con el kit (Guíame, Ponte a prueba, evidencia, sonidos, blindaje), como «Clasifica y discute».
 // Datos: vacunas.json (copia de plantilla/datos-instrumentos/vacunas.json).
 import { bienvenida } from "../kit/bienvenida.js";
-import { sonar, alternarSonido, vibrar } from "../kit/sonido.js";
+import { alternarSonido, vibrar } from "../kit/sonido.js";
+import { crearSonido } from "../kit/caquiztli.js";
+const SON = crearSonido({ pieza: "vacunas" });
 import { cargarDatos } from "../kit/datos.js";
 import { crearGuiame } from "../kit/guiame.js";
 import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
@@ -50,7 +52,7 @@ function pulso(v) { E[v] = true; clearTimeout(pulsos[v]); pulsos[v] = setTimeout
 function aviso(t, ms = AVISO_MS) { $("aviso-texto").textContent = t; $("aviso").hidden = false; clearTimeout(tAviso); tAviso = setTimeout(limpiarAvisos, ms); cambio(); }
 function limpiarAvisos() { $("aviso").hidden = true; cambio(); }
 function alEntrarError(e) { if (e.id !== "virus_microscopio") aviso(e.consecuencia, 7000);   // lo del virus ya lo dice la capa del microscopio y la nota al volver (un texto, no tres)
-  sonar.tope(0.4); vibrar(30); pintarPatio(); }
+  SON.suena("error.avisa", { fuerza: 0.4 }); vibrar(30); pintarPatio(); }
 
 // ---------------------------------------------------------------- 1 · agentes y microscopio
 function pintarAgentes() {
@@ -74,7 +76,7 @@ function pintarAgentes() {
 function abrirAgente(id) {
   agenteAbierto = agenteAbierto === id ? null : id;
   if (agenteAbierto) { E[`vio_${id}_ficha`] = true; sesion.anotar("agentes", { id }); }
-  sonar.vidrio(); vibrar(8); pintarAgentes(); cambio();
+  SON.suena("agente.abre"); vibrar(8); pintarAgentes(); cambio();
   if (agenteAbierto && !guiaActual) requestAnimationFrame(() => { const f = $("ficha-agente"), m = $("mesa"); m.scrollTop += f.getBoundingClientRect().top - m.getBoundingClientRect().top - 120; });
 }
 function pintarMicro() {
@@ -130,7 +132,7 @@ function vigilarMicro() {
       MICRO.logrado = true;
       if (que === "bacteria") { E.vio_bacteria = true; sesion.anotar("microscopio", { que: "bacteria" }); }
       else { E.intento_virus = true; sesion.anotar("microscopio", { que: "virus" }); pulso("busco_virus"); }
-      sonar.vidrio(); vibrar(12); cambio();
+      SON.suena("micro.encuentra"); vibrar(12); cambio();
     }
   }
   $("micro-pista").textContent = pistaMicro(s);
@@ -143,7 +145,7 @@ function abrirMicro(que) {
   $("micro-capa").hidden = false; $("micro-capa").classList.remove("logrado");
   $("micro-pista").textContent = "Cargando el microscopio…";
   clearInterval(MICRO.reloj); MICRO.reloj = setInterval(vigilarMicro, 400);
-  sonar.revolver(); vibrar(10); cambio();
+  SON.suena("micro.abre"); vibrar(10); cambio();
 }
 function cerrarMicro() {
   clearInterval(MICRO.reloj); MICRO.reloj = 0;
@@ -176,7 +178,7 @@ function verElectronico() {
   }
   micro = "virus"; VISOR?.cerrar?.();
   if (!E.vio_electronico) { E.vio_electronico = true; sesion.anotar("microscopio", { que: "electronico" }); }
-  sonar.revolver(); vibrar(10); pintarMicro(); cambio();
+  SON.suena("electronico.ve"); vibrar(10); pintarMicro(); cambio();
 }
 
 // ---------------------------------------------------------------- 2 · el brote
@@ -186,22 +188,22 @@ function ponerVacunados(v) {
   v = Math.max(0, Math.min(100, Math.round(v / 10) * 10));
   if (v === E.vacunados_pct) return;
   E.vacunados_pct = v; $("vac").value = String(v);
-  sonar.interruptor(); nuevoBrote(); cambio();
+  SON.suena("vacunados.cambia"); nuevoBrote(); cambio();
 }
 function predecir(p) {
   if (E.corriendo) return;
-  E.prediccion = p; sonar.interruptor(); vibrar(8); cambio();
+  E.prediccion = p; SON.suena("prediccion.elige"); vibrar(8); cambio();
 }
 function soltar() {
   if (E.corriendo) return;
   if (E.prediccion === "ninguna") { aviso("Primero predice: ¿pocos, como la mitad o casi todos?", 3500); return; }
   nuevoBrote(); E.corriendo = true; tGota = 0;
-  sonar.vidrio(); vibrar(12);
+  SON.suena("brote.suelta"); vibrar(12);
   let antes = cuenta(brote).enfermaron;
   const cuadro = () => {
     avanzar(brote, PASOS_CUADRO);
     const c = cuenta(brote);
-    if (c.enfermaron > antes && performance.now() - tGota > 140) { sonar.gota(0.75); tGota = performance.now(); }
+    if (c.enfermaron > antes && performance.now() - tGota > 140) { SON.suena("contagio.cuenta", { fuerza: 0.75 }); tGota = performance.now(); }
     antes = c.enfermaron;
     pintarPatio();
     if (brote.termino) { rafBrote = 0; terminar(); return; }
@@ -217,7 +219,7 @@ function terminar() {
     max_vac_corrida: Math.max(E.max_vac_corrida, E.vacunados_pct), detuvo: E.detuvo || c.pct <= DETENIDO_PCT,
     aciertos_prediccion: E.aciertos_prediccion + (acerto ? 1 : 0), prediccion: "ninguna" });
   sesion.anotar("corridas", { vac: E.vacunados_pct, pct: c.pct, bebes: c.bebes_enfermos, acerto });
-  sonar.pesa(); vibrar(10);
+  SON.suena("brote.termina"); vibrar(10);
   pintarCorridas(); pintarPatio();
   const que = c.pct <= DETENIDO_PCT ? "El brote se apagó solo" : `Se enfermó ${c.pct} % del patio`;
   aviso(`${que}${c.bebes_enfermos ? `, ${c.bebes_enfermos} de ${MODELO.bebes} bebés` : ", ningún bebé"}. Predijiste «${PRED[pred]}»: ${acerto ? "¡acertaste!" : "no fue así"}.`, 4500);
@@ -225,7 +227,7 @@ function terminar() {
 }
 function darAntibiotico() {
   sesion.anotar("antibiotico", { corriendo: E.corriendo });
-  sonar.servir?.(); pulso("antibiotico");                  // el brote sigue igual: no se toca el modelo
+  SON.suena("antibiotico.da"); pulso("antibiotico");                  // el brote sigue igual: no se toca el modelo
 }
 // el patio visto desde arriba: forma y color distintos para cada estado (no depende solo del color)
 function tamPatio() {
@@ -295,7 +297,7 @@ function pintarBalanza() {
   for (const x of TARJ.filter((x) => !puestas[x.id])) {
     const b = document.createElement("button"); b.type = "button"; b.className = "tarjeta"; b.dataset.id = x.id; b.setAttribute("aria-pressed", String(selTarjeta === x.id));
     b.append(Object.assign(document.createElement("span"), { className: "tarjeta-txt", textContent: x.texto }), Object.assign(document.createElement("small"), { textContent: `Fuente: ${x.fuente}${x.verificar ? " (verificar)" : ""}` }));
-    b.addEventListener("click", () => { selTarjeta = selTarjeta === x.id ? null : x.id; sonar.interruptor(); pintarBalanza(); cambio(); });
+    b.addEventListener("click", () => { selTarjeta = selTarjeta === x.id ? null : x.id; SON.suena("tarjeta.elige", { fuerza: 0.5 }); pintarBalanza(); cambio(); });
     t.append(b);
   }
   if (!t.children.length) t.append(Object.assign(document.createElement("p"), { className: "mesa-nota", textContent: "Todas las tarjetas están en la balanza." }));
@@ -321,14 +323,14 @@ function ponerEn(lado) {
   if (!selTarjeta) { aviso("Primero toca una tarjeta.", 2500); return; }
   const x = TARJ.find((q) => q.id === selTarjeta);
   sesion.anotar("balanza", { id: x.id, ok: x.lado === lado });
-  if (x.lado === lado) { puestas[x.id] = lado; E.tarjetas_bien = Object.keys(puestas).length; selTarjeta = null; sonar.pesa(); vibrar(10); }
+  if (x.lado === lado) { puestas[x.id] = lado; E.tarjetas_bien = Object.keys(puestas).length; selTarjeta = null; SON.suena("tarjeta.pone"); vibrar(10); }
   else { const id = selTarjeta; selTarjeta = null; pulso("tarjeta_mal"); requestAnimationFrame(() => document.querySelector(`.tarjeta[data-id="${id}"]`)?.classList.add("sacude")); }
   pintarBalanza(); cambio();
 }
 function concluir() {
   const n = $("conclusion").value.trim().length; if (n < 20) return;
   E.concluyo = true; sesion.anotar("conclusion", { caracteres: n });      // el texto no se guarda
-  sonar.pesa(); aviso("Anotada. Tu texto no se guarda ni se envía: compártelo en clase.", 4000); pintarBalanza(); cambio();
+  SON.suena("conclusion.anota"); aviso("Anotada. Tu texto no se guarda ni se envía: compártelo en clase.", 4000); pintarBalanza(); cambio();
 }
 
 // ---------------------------------------------------------------- vistas, pintado general y la flecha de Guíame
@@ -445,8 +447,8 @@ function responder(variable, v) {
   if (variable === "contraste") {
     const ops = L.guiame.find((p) => p.id === "contrastar").pide.opciones;
     sesion.anotar("contraste", { ok: v === ops[0] });
-    if (v !== ops[0]) { sonar.tope(0.3); return "No: los bebés son los más frágiles. Fíjate en quién los rodeaba."; }
-    E.contraste_ok = true; sonar.pesa();
+    if (v !== ops[0]) { SON.suena("respuesta.mal", { fuerza: 0.3 }); return "No: los bebés son los más frágiles. Fíjate en quién los rodeaba."; }
+    E.contraste_ok = true; SON.suena("respuesta.bien");
     aviso(`${hipotesis ? `Tu hipótesis: «${hipotesis}». ` : ""}Con casi todos vacunados (unos 95 de cada 100, dice la OMS), el virus no encuentra a quién pasar.`, 7000);
     cambio(); return true;
   }
@@ -552,7 +554,7 @@ function iniciar() {
 
 // botones
 $("empezar").addEventListener("click", iniciar);
-document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => { sonar.interruptor?.(); irA(b.dataset.vista); }));
+document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => { SON.suena("vista.cambia"); irA(b.dataset.vista); }));
 $("f-bacteria").addEventListener("click", () => abrirAgente("bacteria"));
 $("f-virus").addEventListener("click", () => abrirAgente("virus"));
 $("b-ver-bacteria").addEventListener("click", verBacteria);
