@@ -36,7 +36,7 @@ escena.fog = new THREE.Fog(0xdee4e8, 1500, 9000);
 escena.add(new THREE.HemisphereLight(0xffffff, 0x8a7458, 1.9));
 // luces más fuertes: con las de antes el Lambert de r187 salía casi negro (revisión de A, D8)
 const sol = new THREE.DirectionalLight(0xffffff, 1.3); sol.position.set(-0.5, 0.8, 0.35); escena.add(sol);
-const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
+const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.FrontSide });
 const camara = new THREE.PerspectiveCamera(50, 16 / 9, 0.5, 20000);
 const orbita = new OrbitControls(camara, lienzo);
 orbita.enableDamping = true; orbita.maxPolarAngle = Math.PI * 0.495; orbita.minDistance = 10; orbita.maxDistance = 20000;

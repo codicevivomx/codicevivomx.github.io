@@ -30,9 +30,11 @@ LADO = 500.0; R_CERCA = 300.0
 _arbol = ast.parse(open(os.path.join(TEN, "maqueta.py"), encoding="utf-8").read())
 def _const(nombre): return next(ast.literal_eval(n.value) for n in _arbol.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == nombre)
 PALETA, GRIS, COLOR_SUPUESTO = _const("PALETA"), _const("GRIS"), _const("COLOR_SUPUESTO")
-def color_supuesto(nombre, tipo):   # la misma regla que maqueta.py
+def coincide(pre, nombre):   # la misma regla que maqueta.py
+    return nombre.endswith(pre[1:]) if pre[:1] == "*" else (pre[1:] in nombre) if pre[:1] == "~" else nombre.startswith(pre)
+def color_supuesto(nombre, tipo):
     for pre, tipos, c in COLOR_SUPUESTO:
-        if nombre.startswith(pre) and tipo in tipos: return PALETA[c or tipo]
+        if coincide(pre, nombre) and tipo in tipos: return PALETA[c or tipo]
     return None
 VIDA = {"persona", "mercancia", "objeto", "puesto", "canoa"}   # van pintados, no en 3D (RECORRIDO.md)
 FONDO_T = {"agua", "orilla"}                                  # el fondo común
@@ -178,6 +180,7 @@ for ob in objs:
     span = np.maximum(np.maximum.reduceat(pv[:, 0], ls) - np.minimum.reduceat(pv[:, 0], ls), np.maximum.reduceat(pv[:, 1], ls) - np.minimum.reduceat(pv[:, 1], ls))
     grande = (span > 60).any() or not simple
     niveles = ["cerca"] if (es_barrio or tipo in SUELO_T or tipo in SOLO_CERCA) else ["cerca", "medio"]
+    if ob.name.startswith("pueblo_"): niveles = ["medio", "lejos"]   # pueblos de la orilla: se ven de lejos (revisión de A, C4)
     if grande:
         for (ix, iy) in cuadros_de(xs.min(), ys.min(), xs.max(), ys.max()):
             for nv_ in niveles:
@@ -250,6 +253,27 @@ def tapa(cx, cy, lx, ly, z, rot, col):
     r_ = math.radians(rot); c, s = math.cos(r_), math.sin(r_); du = np.array([-.5, .5, .5, -.5]) * lx; dv = np.array([-.5, -.5, .5, .5]) * ly
     return np.stack([cx + du * c - dv * s, cy + du * s + dv * c, np.full(4, z)], 1), TAPA_T.copy(), np.array([[*col, 255]] * 4, dtype=np.uint8)
 def tono(col, f): return tuple(int(max(0, min(255, round(v * f)))) for v in col)
+def deformar_xy(x, y, DF, calzadas):
+    """Retícula deformada lejos del centro (revisión de A, A5): desplazamiento suave, 0 hasta «desde» m del templo mayor
+    más cercano, «amplitud» m desde «hasta» m, y 0 junto a las calzadas. x se mueve con y y y con x: las calles se tuercen
+    unos grados (supuesto). La misma función en maqueta.py y prueba-3d/fuentes/mosaicos.py."""
+    x = np.asarray(x, dtype=np.float64); y = np.asarray(y, dtype=np.float64)
+    r = np.min([np.hypot(x - c[0], y - c[1]) for c in DF["centros"]], axis=0)
+    paso = lambda t: (lambda q: q * q * (3 - 2 * q))(np.clip(t, 0, 1))
+    w = paso((r - DF["desde"]) / (DF["hasta"] - DF["desde"]))
+    dc = np.full(x.shape, 1e9)
+    for l in calzadas:
+        for (ax, ay), (bx, by) in zip(l[:-1], l[1:]):
+            dx, dy = bx - ax, by - ay; t = np.clip(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+            dc = np.minimum(dc, np.hypot(x - (ax + t * dx), y - (ay + t * dy)))
+    a0, a1 = DF["libre_calzada"]; w = w * paso((dc - a0) / (a1 - a0))
+    A, (L1, L2), (f1, f2) = DF["amplitud"], DF["onda"], DF["fase"]
+    return x + A * w * np.sin(2 * np.pi * y / L1 + f1), y + A * w * np.sin(2 * np.pi * x / L2 + f2)
+DF = (DET or {}).get("medidas", {}).get("deformar")
+CALZ = [x["medidas"]["linea"] for x in D["elementos"] if x["tipo"] == "calzada" and "linea" in x["medidas"]]
+def agrega_medio(ix, iy, V, T, C):   # el nivel medio de los barrios, con la misma deformación que la maqueta
+    if DF: V = V.copy(); V[:, 0], V[:, 1] = deformar_xy(V[:, 0], V[:, 1], DF, CALZ)
+    lote(ix, iy, "medio").agrega(V, T, C)
 MV = (DET or {}).get("medidas", {}).get("medio", {"alto": [0.15, 1.3], "frente": [0.55, 0.95], "fondo": [0.35, 0.75], "giro": 6, "tono": 0.07, "hueco": 0.07})
 for ie, e in enumerate(D["elementos"]):
     if e.get("forma") != "patrón urbano" or not e["id"].startswith("barrio_"): continue
@@ -259,22 +283,22 @@ for ie, e in enumerate(D["elementos"]):
         cx, cy = a_mundo((u0 + u1) / 2, (v0 + v1) / 2); ix, iy = int(math.floor(cx / LADO)), int(math.floor(cy / LADO))
         if m["contenido"] == "chinampa":
             Vb, Tb, Cb = caja(cx, cy, u1 - u0 - 1, v1 - v0 - 1, -0.5, m["chinampa"]["alto"], rot, PALETA["chinampa"], PALETA["chinampa"])
-            lote(ix, iy, "medio").agrega(Vb, Tb, Cb)
+            agrega_medio(ix, iy, Vb, Tb, Cb)
             for k_, (uu, vv) in enumerate(zip(u[s_], v[s_])):   # cada tira con su cultivo: verde de distinto tono
                 rng = np.random.default_rng([1519, ie, bu + 100000, bv + 100000, k_])
                 x_, y_ = a_mundo(uu, vv); Vt, Tt, Ct = tapa(x_, y_, lu * rng.uniform(.7, .92), lv * .92, m["chinampa"]["alto"] + .05, rot, tono(PALETA["cultivo"], rng.uniform(.82, 1.1)))
-                lote(ix, iy, "medio").agrega(Vt, Tt, Ct)
+                agrega_medio(ix, iy, Vt, Tt, Ct)
         else:
             # la manzana es una caja con el piso de los patios arriba; cada solar, un techo de altura, tamaño, giro y
             # color propios (paja o azotea según la parte de azoteas de su distancia), o nada si es hueco o huerta
             z = m["z"]; nob = "nobles" in e["id"]; zt = z + (3.0 if nob else 2.0)
             Vb, Tb, Cb = caja(cx, cy, u1 - u0 - 1.5, v1 - v0 - 1.5, z, zt, rot, PALETA["casa"], PALETA["patio"])
-            lote(ix, iy, "medio").agrega(Vb, Tb, Cb)
+            agrega_medio(ix, iy, Vb, Tb, Cb)
             for k_, (uu, vv) in enumerate(zip(u[s_], v[s_])):
                 rng = np.random.default_rng([1519, ie, bu + 100000, bv + 100000, k_]); x_, y_ = a_mundo(uu, vv)
                 if rng.random() < MV["hueco"]:
                     if rng.random() < .6:
-                        Vt, Tt, Ct = tapa(x_, y_, lu * .7, lv * .7, zt + .05, rot, tono(PALETA["cultivo"], rng.uniform(.85, 1.05))); lote(ix, iy, "medio").agrega(Vt, Tt, Ct)
+                        Vt, Tt, Ct = tapa(x_, y_, lu * .7, lv * .7, zt + .05, rot, tono(PALETA["cultivo"], rng.uniform(.85, 1.05))); agrega_medio(ix, iy, Vt, Tt, Ct)
                     continue
                 az = nob or rng.random() < parte_azotea(x_, y_)
                 fu, fv = lu * rng.uniform(*MV["frente"]), lv * rng.uniform(*MV["fondo"])
@@ -282,7 +306,7 @@ for ie, e in enumerate(D["elementos"]):
                 x2, y2 = a_mundo(uu2, vv2)
                 Vt, Tt, Ct = tapa(x2, y2, fu, fv, zt + rng.uniform(*MV["alto"]), rot + rng.uniform(-MV["giro"], MV["giro"]),
                                   tono(PALETA["azotea" if az else "techo_paja"], 1 + rng.uniform(-MV["tono"], MV["tono"])))
-                lote(ix, iy, "medio").agrega(Vt, Tt, Ct)
+                agrega_medio(ix, iy, Vt, Tt, Ct)
 # la isla sin cortes de canal (de datos.json), recortada a cada cuadro. En «lejos» lleva el tono de los techos (paja y
 # azotea revueltos) y las chinampas son una placa por barrio: así cabe en unos pocos triángulos por cuadro.
 TECHOS = mezcla(PALETA["techo_paja"], PALETA["azotea"], 0.4); TONO_LEJOS = mezcla(PALETA["casa"], TECHOS, 0.6)
