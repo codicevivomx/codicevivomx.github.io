@@ -15,7 +15,11 @@
 //     con líquido quieto, en la flama y cerca de hervir, emite «ebullicion_violenta» para que Tlamatini pida apuntar
 //     la boca lejos y mover el tubo. Es el AVISO del riesgo: la proyección misma no se simula.
 // Lo que esta versión todavía NO simula (queda dicho en `limites` y en docs/motor.md §18): la proyección del hervor
-// violento (§2.7), hollín, daño por temperatura (grietas, quemado), gas suelto y llamarada, y el gasto real de gas.
+// violento (§2.7), hollín y daño por temperatura (grietas, quemado). El gasto de gas (1.2.0, 18 dic) sale
+// de la llave con un gasto máximo de CALIBRACIÓN («verificar»: medición T8); el gas que no arde se junta cerca de la boca
+// (`gas_suelto_g`) y se dispersa solo. Sin `flama.gasto_max_g_s` en la calibración, los campos de gas se leen null.
+// Llamarada (1.3.0, 19 dic): si al prender el gas suelto está entre los límites de inflamabilidad del propano (2.1 % a 9.5 %
+// en volumen, dentro de `flama.llamarada.volumen_L` junto a la boca), sale el evento «llamarada» y ese gas se quema.
 import datos from "./datos/termico.json" with { type: "json" };
 import { presionDeAltitud_Pa } from "./ambiente.js";
 
@@ -24,6 +28,7 @@ export const T_REF = 273.15, SIGMA = 5.67e-8, LN10 = 2.302585092994046;
 // una escala: 1 = BURBUJEO_G_S gramos de vapor por segundo (≈ 450 W que se van en hervir agua; hervor fuerte de un vaso
 // de laboratorio). Sin hervir es 0 aunque haya evaporación de superficie.
 export const BURBUJEO_G_S = 0.2;
+const R_GAS = 8.314462618, M_PROPANO_G_MOL = 44.097;   // J/(mol·K) y g/mol: densidad del gas LP (como propano) por gas ideal
 const M_MIN = 1e-6;                       // kg: con menos líquido el contenido se da por seco, con su asiento (§2.6)
 const T_MIN = 1, T_MAX = 5000;            // K: rango válido declarado
 const KMAX_POR = 4;                       // lugares para contactos: 4 por entidad
@@ -36,7 +41,7 @@ const noNeg = (/** @type {any} */ v, /** @type {string} */ que) => { if (num(v, 
 
 /** @type {import("./nucleo.js").Modulo} */
 export const termico = {
-  id: "termico", version: "1.1.0", interfaz: 1, requiere: [],
+  id: "termico", version: "1.3.0", interfaz: 1, requiere: [],
   libros: {
     energia: { unidad: "J" },
     masa: { unidad: "kg", porSustancia: SUST, partes: PARTES, noNegativa: true },
@@ -56,6 +61,7 @@ export const termico = {
     llave: { unidad: "grados", inicial: 0, min: 0, max: 360 }, collarin: { unidad: "grados", inicial: 0, min: 0, max: 360 },
     encendida: { unidad: "0/1", inicial: 0, min: 0, max: 1 }, tipo_flama: { unidad: "0–4", inicial: 0, min: 0, max: 4 }, util_W: { unidad: "W", inicial: 0, min: 0, max: 1e6 },
     cerca_azul: { unidad: "0–1", inicial: 0, min: 0, max: 1 }, rojo: { unidad: "0/1", inicial: 0, min: 0, max: 1 }, riesgo_violenta: { unidad: "0/1", inicial: 0, min: 0, max: 1 },
+    gas_g_s: { unidad: "g/s", inicial: 0, min: 0, max: 1e3 }, gas_suelto_g: { unidad: "g", inicial: 0, min: 0, max: 1e3 },
     sostiene: { unidad: "índice", inicial: -1, min: -1, max: 1e6 }, mano_K: { unidad: "K", inicial: T_REF + 20, min: T_MIN, max: T_MAX }, mano_nivel: { unidad: "0/1/2", inicial: 0, min: 0, max: 2 }, mano_causa: { unidad: "índice", inicial: -1, min: -1, max: 1e6 },
   },
   derivadas: { temperatura: { unidad: "K", min: T_MIN, max: T_MAX, lectura: "°C" } },
@@ -69,6 +75,7 @@ export const termico = {
     se_satura: { umbral: true, entra: "lo disuelto llega al máximo", sale: "baja de 98 % del máximo" },
     caliente: { umbral: true, entra: "sube de caliente_C.entra", sale: "baja de caliente_C.sale", evento_salida: "se_enfria" },
     se_enciende: {}, se_apaga: {},
+    llamarada: { atencion: true },
     peligro_aviso: { umbral: true, entra: "lo más caliente cerca de la mano llega a peligro.aviso_C (o baja de rojo a aviso)", sale: "baja de aviso_C − histeresis_C", evento_salida: "peligro_pasa" },
     peligro_rojo: { umbral: true, atencion: true, entra: "llega a peligro.rojo_C", sale: "baja de rojo_C − histeresis_C" },
     alambre_rojo: { umbral: true, entra: "el alambre llega a su rojo_C (tabla «alambres»: 800 °C, rojo cereza opaco)", sale: "baja de rojo_C − histeresis_rojo_C", evento_salida: "alambre_deja_el_rojo" },
@@ -80,7 +87,8 @@ export const termico = {
     { que: "El alambre delgado sigue una exponencial de calibración", deja_de_valer: "otra flama que la azul de 1300 °C, otro grosor, alambre a medias dentro de la flama", hace: "solo calienta en la flama azul; cada grosor es una fila de la tabla «alambres»; se aleja ≤ 27 °C del modelo completo" },
     { que: "Método de primer orden (Euler implícito)", deja_de_valer: "algo cambia más rápido que el paso de 50 ms", hace: "llega al mismo final y conserva la energía; el camino se suaviza" },
     { que: "La flama es una zona con potencia de calibración", deja_de_valer: "viento, varias flamas sobre un mismo cuerpo", hace: "cada cuerpo recibe de una sola flama; el viento no se simula" },
-    { que: "Potencia de la flama sin gasto de gas", deja_de_valer: "se quiere saber cuánto gas se gasta o cuánto gas suelto hay", hace: "no se simula: falta el gasto del mechero («verificar»)" },
+    { que: "Gasto de gas de calibración", deja_de_valer: "se quiere el gasto real del mechero de la escuela o su relación con la potencia útil", hace: "gas_g_s = gasto_max_g_s × llave / llave_max (lineal); gasto_max_g_s es de prueba, «verificar» (T8). La potencia útil sigue saliendo de potencia_util_W, no del gasto" },
+    { que: "Gas suelto como un solo número cerca de la boca", deja_de_valer: "importa dónde está el gas (corrientes, cuarto cerrado) o la llamarada", hace: "se junta lo que no arde y se dispersa con τ = gas_ventila_s. La llamarada es un evento al prender (fracción de gas en flama.llamarada.volumen_L, un supuesto, entre los límites del propano): no tiene tamaño, forma ni calor, y solo la prende la flama del propio quemador" },
     { que: "Convección al aire y películas con coeficiente constante", deja_de_valer: "corriente fuerte; líquido hirviendo o agitado", hace: "calibración; se declara" },
     { que: "Lo disuelto sube el punto de ebullición con la cuenta ideal", deja_de_valer: "salmuera concentrada (al saturar da +5.7 °C y lo medido es +8.3 °C)", hace: "se declara en la ficha" },
     { que: "Mezclas de líquidos con la cuenta ideal", deja_de_valer: "agua con alcohol (sin coeficientes de actividad con fuente)", hace: "marca «no_se_simula»: la ebullición es solo una tendencia" },
@@ -115,6 +123,8 @@ export const termico = {
       hPel: noNeg(t.h_pelicula_W_m2K, "termico.h_pelicula_W_m2K"), hSeco: noNeg(t.h_seco_W_m2K, "termico.h_seco_W_m2K"), ke: noNeg(t.k_e_kg_s_m2_Pa, "termico.k_e_kg_s_m2_Pa"), kd: noNeg(t.k_d_1_s, "termico.k_d_1_s"),
       util: noNeg(t.potencia_util_W, "termico.potencia_util_W"), fl: t.flama, cal: t.caliente_C, casi: t.casi_seco_mL, contacto: t.contacto_W_m2K, pel: ctx.cal("peligro"),
       zonaAzul_K: T_REF + datos.flama.azul_punta_C.valor_min,
+      gas: t.flama?.gasto_max_g_s === undefined ? null : { max: noNeg(t.flama.gasto_max_g_s, "termico.flama.gasto_max_g_s"), tau: noNeg(t.flama.gas_ventila_s, "termico.flama.gas_ventila_s") || 1,
+        vol_m3: t.flama.llamarada ? noNeg(t.flama.llamarada.volumen_L, "termico.flama.llamarada.volumen_L") * 1e-3 : 0, lie: t.flama.llamarada ? noNeg(t.flama.llamarada.limite_inferior, "termico.flama.llamarada.limite_inferior") : 0, lse: t.flama.llamarada ? noNeg(t.flama.llamarada.limite_superior, "termico.flama.llamarada.limite_superior") : 0 },
       // trabajo del paso: todo reservado aquí
       A: f64(N * N), b: f64(N), x: f64(N), T: f64(N), C: f64(N), Gr: f64(N), Gi: f64(N), src: f64(N), act: new Uint8Array(N), fijo: new Uint8Array(N), teb: f64(N), md: f64(N * NS), xs: f64(NS), ord: new Int32Array(N),
       cuAire: i32(N), cuRad: i32(N), cuFuente: i32(N), cuFlama: /** @type {Map<number, number>} */ (new Map()), cuPar: i32(N * N), cuInt: i32(N), cuSeco: i32(N),
@@ -181,7 +191,7 @@ export const termico = {
     }
     m.xK = ctx.extras(KMAX * 3); m.xAmb = ctx.extras(4);
     for (const k of Object.keys(termico.campos || {})) m["o_" + k] = ctx.campo(k);
-    m.evs = {}; for (const k of ["hierve", "deja_de_hervir", "se_seca", "casi_seco", "cristaliza", "se_satura", "caliente", "se_enfria", "se_enciende", "se_apaga", "peligro_aviso", "peligro_rojo", "peligro_pasa", "alambre_rojo", "alambre_deja_el_rojo", "ebullicion_violenta", "ebullicion_violenta_pasa"]) m.evs[k] = ctx.evento(k);
+    m.evs = {}; for (const k of ["hierve", "deja_de_hervir", "se_seca", "casi_seco", "cristaliza", "se_satura", "caliente", "se_enfria", "se_enciende", "se_apaga", "llamarada", "peligro_aviso", "peligro_rojo", "peligro_pasa", "alambre_rojo", "alambre_deja_el_rojo", "ebullicion_violenta", "ebullicion_violenta_pasa"]) m.evs[k] = ctx.evento(k);
   },
 
   iniciar(ctx, e) {
@@ -371,6 +381,15 @@ export const termico = {
     }
     // 6. la temperatura que se lee es siempre la derivada de la entalpía confirmada; «caliente» y la mano salen de ella
     derivarTodo(ctx, e);
+    // gas por la boca de cada quemador (docs/motor.md §2.1): gasto = gasto_max × llave / llave_max. Lo que no arde (sin
+    // flama, o la flama que sopla y se apaga) se junta cerca de la boca y se dispersa con τ; implícito, estable con Δt grande
+    if (m.gas) for (let i = 0; i < N; i++) {
+      if (tipo[i] !== 3 || e[oCuar + i]) continue;
+      const lv = e[m.o_llave + i] / m.fl.llave_max_grados, g = m.gas.max * (lv > 1 ? 1 : lv > 0 ? lv : 0), tf = e[m.o_tipo_flama + i];
+      const arde = e[m.o_encendida + i] === 1 && tf >= 1 && tf <= 3;
+      e[m.o_gas_g_s + i] = g;
+      e[m.o_gas_suelto_g + i] = (e[m.o_gas_suelto_g + i] + (arde ? 0 : g * dt)) / (1 + dt / m.gas.tau);
+    }
     for (let i = 0; i < N; i++) {
       if (tipo[i] !== 0 || e[oCuar + i]) continue;
       const tC = e[m.o_temperatura_K + i] - T_REF;
@@ -418,7 +437,10 @@ export const termico = {
       const tf = e[m.o_tipo_flama + i];
       o.tipo_de_flama = TIPOS[tf]; o.color = tf === 1 ? "amarilla" : tf === 2 ? "azul" : null; o.potencia_W = e[m.o_util_W + i];
       o.llave_grados = e[m.o_llave + i]; o.collarin_grados = e[m.o_collarin + i]; o.encendida = e[m.o_encendida + i] === 1;
-      o.gas_suelto_g = null;                                                                               // falta el gasto del mechero («verificar»)
+      // gas (18 dic): lo que sale por la boca y lo que se juntó sin arder. gas_sale 0–1 es el mismo gasto sobre el máximo
+      // (para el siseo); gasto_max es de calibración, «verificar» (T8)
+      o.gas_g_s = m.gas ? e[m.o_gas_g_s + i] : null; o.gas_sale = m.gas ? e[m.o_gas_g_s + i] / (m.gas.max || 1) : null; o.gas_suelto_g = m.gas ? e[m.o_gas_suelto_g + i] : null;
+      const fr = m.gas && m.gas.vol_m3 > 0 ? fraccionGas(m, e, i) : null; o.gas_fraccion = fr; o.gas_inflamable = fr === null ? null : fr >= m.gas.lie && fr <= m.gas.lse;
       o.zona_caliente_C = tf === 2 ? m.zonaAzul_K - T_REF : null;                                         // flama amarilla: «verificar»
     } else if (i === m.iMano) {
       o.temperatura_C = e[m.o_mano_K + i] - T_REF; o.nivel = NIVELES[e[m.o_mano_nivel + i]]; o.causa = e[m.o_mano_causa + i] >= 0 ? ctx.entidades[e[m.o_mano_causa + i]].id : null; o.sostiene = e[m.o_sostiene + i] >= 0 ? ctx.entidades[e[m.o_sostiene + i]].id : null;
@@ -597,7 +619,12 @@ export const termico = {
         } else if (!(gas > 0)) e[m.o_encendida + i] = 0;                          // sin gas no hay flama
         e[m.o_tipo_flama + i] = tipo;
         e[m.o_util_W + i] = tipo === 2 ? m.util * gas : tipo === 1 ? m.util * gas * f.factor_amarilla : 0;
-        if (tipo && !antes) ctx.emitir(m.evs.se_enciende, i, tipo); else if (!tipo && antes) ctx.emitir(m.evs.se_apaga, i, antes);
+        if (tipo && !antes) {
+          ctx.emitir(m.evs.se_enciende, i, tipo);
+          // llamarada: al llegar la flama, el gas que se juntó sin arder prende de golpe si su mezcla con el aire es inflamable
+          const fr = fraccionGas(m, e, i);
+          if (m.gas && m.gas.vol_m3 > 0 && fr >= m.gas.lie && fr <= m.gas.lse) { ctx.emitir(m.evs.llamarada, i, fr); e[m.o_gas_suelto_g + i] = 0; }
+        } else if (!tipo && antes) ctx.emitir(m.evs.se_apaga, i, antes);
         repartirFlamas(m, e);
       },
     },
@@ -739,6 +766,14 @@ function peligro(ctx, e) {
     ctx.emitir(nivel === 2 ? m.evs.peligro_rojo : nivel === 1 ? m.evs.peligro_aviso : m.evs.peligro_pasa, i, tC);      // el evento dice el nivel nuevo; el dato, la temperatura
   }
 }
+/** Fracción en volumen del gas suelto en el aire junto a la boca (0–1): gramos ÷ densidad del propano como gas ideal a la
+ * presión y temperatura del ambiente ÷ volumen de calibración. @param {any} m @param {Float64Array} e @param {number} i */
+function fraccionGas(m, e, i) {
+  if (!m.gas || !(m.gas.vol_m3 > 0)) return 0;
+  const f = (e[m.o_gas_suelto_g + i] * R_GAS * e[m.xAmb]) / (M_PROPANO_G_MOL * e[m.xAmb + 1] * m.gas.vol_m3);
+  return f > 1 ? 1 : f > 0 ? f : 0;
+}
+
 /** Presión del ambiente en Pa: la medida (presion_kPa) manda; si no, sale de la altitud. Sin ninguna, el mundo no se arma. @param {any} a */
 function presionAmbiente(a) {
   const P = a.presion_kPa !== undefined && a.presion_kPa !== null ? num(a.presion_kPa, "ambiente.presion_kPa") * 1e3 : a.altitud_m !== undefined && a.altitud_m !== null ? presionDeAltitud_Pa(num(a.altitud_m, "ambiente.altitud_m")) : NaN;

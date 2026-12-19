@@ -17,6 +17,9 @@
     "flama": {
       "aire_primario_max": 1, "lambda_1": 0.3, "lambda_2": 0.8, "gas_poco": 0.3, "factor_amarilla": 0.6,
       "llave_max_grados": 90, "collarin_max_grados": 90,
+      "gasto_max_g_s": 0.0216,
+      "gas_ventila_s": 4,
+      "llamarada": { "volumen_L": 1, "limite_inferior": 0.021, "limite_superior": 0.095 },
       "zona": { "radio_m": 0.03, "alto_min_m": 0.02, "alto_max_m": 0.12, "franja_m": 0.01 }
     }
   },
@@ -26,6 +29,9 @@
     "ambiente.temperatura_C": "de prueba; lo pone el alumno o la medición T9",
     "ambiente.humedad": "de prueba; medición T9",
     "termico.potencia_util_W": "250 W: el valor de hoy en separacion.js, «verificar» (medición T1/T8)",
+    "termico.flama.gasto_max_g_s": "0.0216 g/s de gas con la llave abierta: 1.0 kW de potencia química con propano (46.33 kJ/g, docs/motor.md §2.1), dentro de los 0.4–2.1 kW de un mechero escolar (docs/referencias/calor.md §1). De prueba, «verificar» (medición T8: pesar el tanque antes y después)",
+    "termico.flama.gas_ventila_s": "4 s: cuánto tarda en dispersarse el gas suelto junto a la boca en un salón sin corrientes. Supuesto de prueba, «verificar»",
+    "termico.flama.llamarada": "límites de inflamabilidad del propano en aire, 2.1 % a 9.5 % en volumen (docs/motor.md §2.1). volumen_L = 1: el litro de aire junto a la boca donde se reparte el gas suelto; supuesto de prueba, «verificar». Con la llave abierta y sin prender, el gas llega a 86 mg: 6.2 % en Tizapán y 4.7 % al nivel del mar (inflamable); con menos de un tercio de llave no llega al 2.1 %",
     "termico.h_aire_W_m2K": "8: valor típico sin fuente abierta, «verificar» (T3)",
     "termico.emisividad": "0.9 de prueba, «verificar»",
     "termico.h_pelicula_W_m2K": "500 de prueba, «verificar» (T1 con dos termómetros)",

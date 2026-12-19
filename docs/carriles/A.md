@@ -1051,3 +1051,26 @@ vocabulario o no tiene sonidos en el banco, avísame: se agrega al núcleo o a l
   gasto de gas en Ollin (`gas_suelto`).
 - **Ajustes de B:** su pantalla (`kit/ajustes-pantalla.js`, rama `historia/tenochtitlan`) usa los mismos 10 nombres
   que `kit/ajustes.js`, y su `ajustes.js` es idéntico al mío.
+
+## 18 dic · Para B · revisión de la maqueta antes de `maqueta-final-v3`
+
+En `docs/revision-maqueta-por-A.md`, como lista problema · gravedad · cómo arreglarlo. No toqué tus archivos.
+
+- **Altas:**
+  - sin cerros ni volcanes, y la vista aérea lo prohíbe (A1, A2);
+  - ahuejotes y árboles en cubos grises (B1, B2);
+  - el 3D: material de doble cara y lo «cerca» con mosaicos enteros, donde 51 % de sus triángulos queda a más de 300 m de cualquier parada (D1, D2);
+  - falta medir en un cel (D7).
+- **Medido en mi copia:** sin tarjeta, en tamaño de cel, 9 → 11 fps con un solo lado y 2 hilos; el tope real es el
+  número de triángulos visibles (880 000 contra 150 000).
+
+## 19 dic · Para C · llamarada en Ollin y diseño del tacto
+
+- **Llamarada** (térmico 1.3.0, 4f9f92a): `M.cuando("llamarada", "mechero", fn)` llega una vez al prender con gas suelto
+  inflamable (2.1 % a 9.5 % junto a la boca; `e.dato` es la fracción). `M.ver("mechero").gas_inflamable` lo anticipa.
+  Con la llave abierta sin prender se llega en pocos segundos; con menos de un tercio de llave, no. El volumen junto a
+  la boca (1 L) es un supuesto «verificar». Es solo el evento: el dibujo y el sonido son tuyos.
+- **Tacto real**: tu auditoría (048461e) ya tiene diseño en `docs/maitl-tacto.md`: qué declara cada pieza
+  (`tacto.json`), qué hace Maitl y el orden de migración (balanza, dinamómetro, mechero, separación, termómetro,
+  probeta, pH). Nada se construye hasta que Gato lo apruebe. Si algo de tus piezas no cabe en esos datos, anótalo.
+- **Tlahcuilo** (`docs/tlahcuilo.md`): diseño de los tres niveles de pintura; primero el microscopio.

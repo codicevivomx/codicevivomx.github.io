@@ -280,6 +280,49 @@ console.log("Flama por zonas continuas");
   ok(lanza(() => M.flama("otra", {}), /no hay ninguna entidad|no es una flama/) && lanza(() => M.objeto("tarde", {}), /ya está armada/), "una flama o un objeto nuevos se declaran antes del primer paso");
 }
 
+console.log("Gas del mechero (18 dic): gasto según la llave y gas suelto");
+{
+  const M = mundo(), G = CAL.termico.flama.gasto_max_g_s, TAU = CAL.termico.flama.gas_ventila_s;
+  M.flama("mechero", { boca_m: [0, 0.14, 0] }); M.darPasos(1);
+  ok(M.ver("mechero").gas_g_s === 0 && M.ver("mechero").gas_sale === 0 && M.ver("mechero").gas_suelto_g === 0, "llave cerrada: no sale gas");
+  M.flama("mechero", { llave_grados: 45, collarin_grados: 45 }); M.darPasos(1);
+  ok(cerca(M.ver("mechero").gas_g_s, G / 2, 1e-12) && cerca(M.ver("mechero").gas_sale, 0.5, 1e-12), `media llave: la mitad del gasto (${f(M.ver("mechero").gas_g_s * 1e3, 1)} mg/s)`);
+  M.flama("mechero", { llave_grados: 90 }); M.darPasos(200);                                 // 10 s sin prender: se junta y se dispersa
+  const lleno = G * TAU;                                                                       // donde se equilibra: gasto × τ
+  ok(cerca(M.ver("mechero").gas_suelto_g, lleno, lleno * 0.1), `sin flama el gas se junta hasta gasto × τ (${f(M.ver("mechero").gas_suelto_g * 1e3, 1)} mg; ${f(lleno * 1e3, 1)} mg)`);
+  M.flama("mechero", { encendida: true }); M.darPasos(200);
+  ok(M.ver("mechero").tipo_de_flama === "azul" && M.ver("mechero").gas_suelto_g < lleno * 0.1 && M.ver("mechero").gas_sale === 1, "prendido: el gas arde, ya no se junta y lo suelto se dispersa (el siseo sigue: gas_sale 1)");
+  M.flama("mechero", { llave_grados: 0 }); M.darPasos(1);
+  ok(M.ver("mechero").gas_g_s === 0 && !M.ver("mechero").encendida, "al cerrar la llave deja de salir gas y la flama se apaga");
+  const sin = structuredClone(CAL); delete sin.termico.flama.gasto_max_g_s; const M2 = mundo(sin); M2.flama("q", {}); M2.darPasos(1);
+  ok(M2.ver("q").gas_g_s === null && M2.ver("q").gas_suelto_g === null, "una calibración sin gasto_max_g_s no inventa el gas: se lee null");
+}
+
+console.log("Llamarada (19 dic): prender con gas suelto");
+{
+  const hacer = (/** @type {any} */ cal) => { const M = mundo(cal), ev = []; M.flama("mechero", { boca_m: [0, 0.14, 0] }); M.cuando("llamarada", "mechero", (/** @type {any} */ e) => ev.push(e.dato)); return { M, ev }; };
+  const L = CAL.termico.flama.llamarada;
+  let { M, ev } = hacer();
+  M.flama("mechero", { llave_grados: 90, collarin_grados: 45 }); M.darPasos(200);              // 10 s de gas sin prender
+  const antes = M.ver("mechero");
+  ok(antes.gas_inflamable === true && antes.gas_fraccion > L.limite_inferior && antes.gas_fraccion < L.limite_superior, `llave abierta 10 s sin prender: mezcla inflamable (${f(antes.gas_fraccion * 100, 1)} % de gas junto a la boca)`);
+  M.flama("mechero", { encendida: true }); M.darPasos(1);
+  ok(ev.length === 1 && cerca(ev[0], antes.gas_fraccion, 1e-12) && M.ver("mechero").tipo_de_flama === "azul", "al prender: una llamarada, con la fracción de gas como dato, y el mechero queda prendido");
+  ok(M.ver("mechero").gas_suelto_g === 0 && M.ver("mechero").gas_inflamable === false, "la llamarada quema el gas suelto");
+  M.flama("mechero", { encendida: false }); M.darPasos(2); M.flama("mechero", { encendida: true }); M.darPasos(1);
+  ok(ev.length === 1, "apagar y volver a prender enseguida no repite la llamarada");
+  ({ M, ev } = hacer());
+  M.flama("mechero", { llave_grados: 90, collarin_grados: 45, encendida: true }); M.darPasos(100);
+  ok(ev.length === 0, "prender al abrir la llave (lo correcto): sin llamarada");
+  ({ M, ev } = hacer());
+  M.flama("mechero", { llave_grados: 20, collarin_grados: 20 }); M.darPasos(400); const poco = M.ver("mechero");
+  M.flama("mechero", { encendida: true }); M.darPasos(1);
+  ok(poco.gas_inflamable === false && poco.gas_fraccion < L.limite_inferior && ev.length === 0, `llave apenas abierta: el gas no llega al límite inferior (${f(poco.gas_fraccion * 100, 1)} %) y no hay llamarada`);
+  const sin = structuredClone(CAL); delete sin.termico.flama.llamarada; ({ M, ev } = hacer(sin));
+  M.flama("mechero", { llave_grados: 90, collarin_grados: 45 }); M.darPasos(200); M.flama("mechero", { encendida: true }); M.darPasos(1);
+  ok(ev.length === 0 && M.ver("mechero").gas_fraccion === null && M.ver("mechero").gas_inflamable === null, "sin flama.llamarada en la calibración no hay llamarada y la fracción se lee null");
+}
+
 console.log("Peligro: la temperatura cerca de la mano (interfaz para Tlamatini)");
 {
   const hacer = () => {
@@ -408,7 +451,7 @@ console.log("Módulo de juguete (regla N5): entra sin tocar el núcleo");
 }
 
 console.log("Determinismo, guardar y cargar");
-let HUELLA = ""; const HUELLA_REF = "661b72ae147a3b37";
+let HUELLA = ""; const HUELLA_REF = "8d4d99ae92d2c877";
 {
   const guion = guionDePrueba;
   const TOTAL = PASOS_PRACTICA, op = { depurar: false };
