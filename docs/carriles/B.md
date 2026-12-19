@@ -1002,3 +1002,12 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
 - Revisión de A, ronda 1 (`916815e`): A2 (cerro de Chapultepec supuesto), A7 (azoteas al 25 % con la tercera carta de
   Cortés), A11, B4, B8 y D5 hechos; A3, A4, A9 y A10 anotados. Pendientes: A5, A6, A8, B6, C4, D1 y D7 (cel de Gato).
   3D medido de nuevo: 169 k / 115 k / 114 k triángulos visibles, 180 / 179 / 35 fps, 8.1 MB.
+
+### 19 dic · maqueta ronda 3 (pendientes de A)
+
+- D6: `ciudad/` fuera del índice (`82a4815`). Maqueta (`91966a8`): A5 retícula deformada, A6 chinampas poniente y norte,
+  A8 8 adoratorios menores, B6 muros encalados, C4 pueblos de la orilla, A4 orilla poniente movida y A3 explicado.
+  3D (`44fdc47`): una sola cara, medio deformado, pueblos en lejos; 169 k / 115 k / 103 k triángulos visibles,
+  180 / 179 / 38 fps, 8.6 MB.
+- ZIP para medir en el cel: `Downloads\amoxtli-docs\ciudad-3d.zip`. `docs/maqueta-revision.md` listo para la segunda
+  revisión de A.

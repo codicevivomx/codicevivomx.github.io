@@ -1,6 +1,6 @@
 # Maqueta de Tenochtitlan · revisión antes de congelar (maqueta-final-v3)
 
-Ronda 2 (18 dic): rendimiento del 3D, variedad en lo medio, color supuesto, relieve y respuesta a la revisión de A.
+Ronda 3 (19 dic): los 7 pendientes de la revisión de A, `ciudad/` fuera del índice y el ZIP del 3D para medir en el cel. **Lista para la segunda revisión de A.**
 
 Para el chat que revisa y para Gato. **No se ha pintado nada ni se ha gastado ningún crédito.** La etiqueta
 `maqueta-final-v3` la pone el coordinador cuando Gato apruebe.
@@ -39,52 +39,57 @@ guías para pintar (esas están en `referencias/`).
 
 | | Antes (17 dic) | Después |
 |---|---|---|
-| Caras de la escena de Blender | 2 198 060 | 6 651 137 |
+| Caras de la escena de Blender | 2 198 060 | 6 748 172 |
 | Solares con detalle | 604 (zona de prueba) | 20 370 (toda la ciudad) |
 | Solares con detalle cercano | — | 2 108 |
 | Templos de barrio | — | 39 |
+| Adoratorios menores del recinto | — | 8 (gris) |
+| Pueblos de la orilla | — | 4 × 55 casas (gris) |
 | Tiempo de armado | — | 19 s |
 
-## Recorrido 3D (medido en la PC, ronda 2)
+## Recorrido 3D (medido en la PC, ronda 3)
 
-Medido el 18 dic (15:35, después de la ronda 1 de la revisión de A) con `prueba-3d/fuentes/probar-ciudad.mjs`, recorrido completo por las 11 paradas (55 s), en
+Medido el 19 dic (01:58) con `prueba-3d/fuentes/probar-ciudad.mjs`, recorrido completo por las 11 paradas (55 s), en
 tres pasadas. Detalle en `revision/3d/medida.json`; capturas en `revision/3d/`.
 
-**Qué cambió desde la ronda 1** (commit `9c4f821`):
+**Qué cambió:**
 
-- Lo cercano va en nodos de 125 m que se prenden por distancia: 250 m en «alta», 180 en «media» y 110 en «ligera»
-  (la versión Lite de `kit/calidad.js`).
-- Se quitaron las caras que miran hacia abajo, las vigas de 14 cm y los costados de los surcos.
-- Cada archivo de nodos se dibuja con un solo `BatchedMesh` (una llamada).
-- Medio y lejos de toda la ciudad van en dos archivos compartidos.
-- Carga anticipada de las dos paradas siguientes y meshopt en 2 hilos.
-- El relieve se dibuja en una pasada aparte, hasta 160 km. Las luces son más fuertes (D8 de A).
+- Ronda 2 (`9c4f821`): lo cercano va en nodos de 125 m que se prenden por distancia (250 m en «alta», 180 en «media»,
+  110 en «ligera», la versión Lite). Se quitaron las caras hacia abajo, las vigas de 14 cm y los costados de los surcos.
+  Además: un `BatchedMesh` por archivo, medio y lejos compartidos, carga anticipada de las dos paradas siguientes,
+  meshopt en 2 hilos, relieve en una pasada aparte y luces más fuertes.
+- Ronda 3 (`44fdc47`): material de una sola cara (D1), sin huecos en las capturas. El nivel medio usa la misma retícula
+  deformada que la maqueta, y los pueblos de la orilla van en medio y lejos.
 
 **Peso de los niveles:**
 
 | Nivel | Archivos | Triángulos | Máximo por archivo | Peso (meshopt) |
 |---|---|---|---|---|
-| Cerca (nodos de 125 m) | 17 | 2 074 501 (antes 2 552 560) | 220 130 | 7.3 MB (máx. 749 KB) |
-| Medio (un techo por solar) | 1 compartido | 93 607 (antes 53 857) | 5 958 por mosaico | 429 KB |
-| Lejos | 1 compartido | 2 642 | — | 81 KB |
+| Cerca (nodos de 125 m) | 17 | 2 071 016 (ronda 1: 2 552 560) | 219 346 | 7.3 MB (máx. 749 KB) |
+| Medio (un techo por solar) | compartido + los de las paradas | 95 065 | 5 958 por mosaico | 0.9 MB |
+| Lejos (con los pueblos) | 1 compartido | 4 883 (tope 5 000) | — | 97 KB |
 | Relieve (sierra y volcanes) | 1 | 21 198 | — | 57 KB |
 | Fondo (lago y orilla) | 1 | 38 | — | 2 KB |
-| **Total que usa la página** | **21** | | | **8.1 MB** |
+| **Total que usa la página** | **38** | | | **8.6 MB** |
 
 **Medidas:**
 
 | Medida | PC «alta» (1920 × 1080) | Tamaño de cel, Lite, con tarjeta | Cel Lite **sin tarjeta** (SwiftShader) | Meta |
 |---|---|---|---|---|
-| fps de media | 180 (tope del navegador) | 179 | **35** (31-34 en otras corridas) | 30 en cel · 20 sin tarjeta |
-| fps del 1 % más lento | 139 | 137 | 21 (17-20) | — |
-| Cuadros de más de 50 ms | 0 | 2 | 14 (12-52) | — |
-| Triángulos visibles (máximo) | 169 114 | 114 639 | 114 427 | ≤ 150 000 |
+| fps de media | 180 (tope del navegador) | 179 | **38** | 30 en cel · 20 sin tarjeta |
+| fps del 1 % más lento | 175 | 175 | 23 | — |
+| Cuadros de más de 50 ms | 0 | 2 | 9 | — |
+| Triángulos visibles (máximo) | 168 953 | 114 605 | 103 049 | ≤ 150 000 |
 | Llamadas de dibujo (máximo) | 16 | 14 | 14 | ≤ 30 |
-| Primera carga | 0.78 s | 1.12 s | 0.89 s | — |
-| Descargado en todo el recorrido | 9.2 MB | 8.4 MB | 8.4 MB | — |
+| Primera carga | 0.68 s | 1.19 s | 0.63 s | — |
+| Descargado en todo el recorrido | 9.2 MB | 8.5 MB | 8.5 MB | — |
 
-Antes: 882 962 triángulos visibles, 45 llamadas, 145 fps de media y 26 en el 1 % más lento. A midió 9 fps sin tarjeta
-con la versión anterior; ahora son 31 a 35.
+Ronda 1: 882 962 triángulos visibles, 45 llamadas, 145 fps de media y 26 en el 1 % más lento. A midió 9 fps sin tarjeta.
+
+**Para medir en el cel (D7):** `C:\Users\Gato\Downloads\amoxtli-docs\ciudad-3d.zip` (4.4 MB, 57 archivos) trae
+`ciudad.html` con todo lo que carga, en las mismas rutas que en el repo: three r187, el kit de calidad, la fuente,
+`datos.json` y los 38 `.glb` en uso. Su `index.html` abre `ciudad.html?medir`, que deja los fps en `data-fps` del
+`<body>`. Necesita servirse por http (no abre como archivo suelto).
 
 ## Vistas a pintar y su costo (Higgsfield 2k = 1.75 créditos)
 
@@ -114,12 +119,12 @@ que ya existen quedan viejas y se vuelven a pintar sobre las guías nuevas.
 |---|---|---|---|
 | A1 / C1 | Sin cerros ni volcanes; la aérea los prohibía | **hecho**: relieve de INEGI 2016 y SRTM (Terrain Tiles, 250 m); regla nueva «montañas solo las de la guía»; guías h1–h4 | `fuentes/relieve.mjs`, `relieve/relieve.json`, `arquitectura.md` «Relieve del horizonte» (`1437eb1`) |
 | A2 | Chapultepec, Tepeyac, cerro de la Estrella | **hecho**: Tepeyac (≈ 180 m sobre el lago) y Estrella (≈ 185 m) salen en el relieve; Chapultepec no (≈ 30 m, pegado a las lomas): domo supuesto de 520 × 45 m al pie del acueducto, clase «relieve». Desde la parada acueducto no se ve: la cámara mira al sureste, hacia la ciudad | `arquitectura.md` §11 (`916815e`) |
-| A3 | Lado del recinto de 335 m | anotado: el lado de 335 m sale del trazo por calles y ya estaba en `medidas_sin_fuente` del recinto, con la cifra de LLA2011 (460 × 430 m). No se cambió | `datos.json → recinto_sagrado` |
-| A4 | Calzada de Tlacopan 4.8 km contra «media legua» | anotado como duda: la media legua sería el tramo sobre el agua; sin verificar con Cortés ni CF1997 | `arquitectura.md` §10 (`916815e`) |
-| A5 | Retícula pareja en toda la isla | pendiente | — |
-| A6 | Chinampas al poniente y al norte | pendiente | — |
+| A3 | Lado del recinto de 335 m | **se queda, con fuente**: las esquinas salen de las calles que BR2025 (p. 10) da como límites; correrlo al sur hasta los 460 m de LLA2011 lo metería en el palacio de Moctezuma (Palacio Nacional). Los 500 m de BR2025 y GL1978 son redondeo | `arquitectura.md` §5 (`91966a8`) |
+| A4 | Calzada de Tlacopan 4.8 km contra «media legua» | **corregido**: Popotla se queda (OSM) y la media legua de GL1978 se toma como el tramo sobre el agua. La orilla poniente se movió a 2.3 km de la isla sobre la calzada: 1.2 km van sobre la isla, 2.3 sobre el agua y 1.3 en tierra firme (supuesto) | `arquitectura.md` §10 (`91966a8`) |
+| A5 | Retícula pareja en toda la isla | **hecho**: desde 800 m del templo mayor más cercano, calles, canales, manzanas y chinampas se tuercen hasta ±14 m (unos 8°); junto a las calzadas no se mueven. Supuesto; Calnek 1972 lo cita A, sin verificar aquí | `arquitectura.md` «Retícula deformada» (`91966a8`) |
+| A6 | Chinampas al poniente y al norte | **hecho**: franjas de 300 m en la orilla poniente de Tenochtitlan y en la norte de Tlatelolco | `arquitectura.md` §9 (`91966a8`) |
 | A7 | Azotea al 5 % lejos del centro | **hecho**: piso de 25 % con la tercera carta (HC1522, p. 338 y 341: pelean desde las azoteas en las calles) | `arquitectura.md` §3 (`916815e`) |
-| A8 | Recinto casi vacío | pendiente | — |
+| A8 | Recinto casi vacío | **hecho en parte**: 8 adoratorios menores en gris donde la plaza queda libre (HC1520, p. 148: «bien cuarenta torres») y una regla anti-IA para la plaza vacía. Los templos con nombre (Tezcatlipoca, Coateocalli, Cihuacóatl) siguen pendientes: no se encontró en línea una fuente abierta con su lugar | `arquitectura.md` §5 (`91966a8`) |
 | A9 | 39 templos por celda | anotado: el número sale de la celda; ubicarlos por Caso 1956, pendiente | `arquitectura.md` §6 (`916815e`) |
 | A10 | Ancho de la calzada de Iztapalapa | anotado como duda (la cita de Cortés no está verificada); se deja CF1997 | `arquitectura.md` §10 (`916815e`) |
 | A11 | Temazcal en 20 % de los solares | **hecho**: temazcal 8 %, altar 15 % | `arquitectura.md` §2 y §9 (`916815e`) |
@@ -127,42 +132,44 @@ que ya existen quedan viejas y se vuelven a pintar sobre las guías nuevas.
 | B3 | Calles grises | **hecho**: tierra apisonada como supuesto; «nada de pavimento» en la regla común | `1437eb1` |
 | B4 | Caños del acueducto como carretera | **hecho**: caños en blanco de cal (supuesto) y regla anti-IA «no son un camino» | `916815e` |
 | B5 | Palacios y casas de nobles en gris | **hecho**: muros encalados (SL1992 p. 27 para el centro; supuesto en palacios) | `f770557` |
-| B6 | Ciudad color barro | pendiente | — |
+| B6 | Ciudad color barro | **hecho**: los muros de las casas de azotea van encalados en toda la ciudad (supuesto con SL1992 p. 27); los jacales siguen en adobe | «Color supuesto» (`91966a8`) |
 | B7 | Tejas, chimeneas, balcones | **hecho** en la regla común | `1437eb1` |
 | B8 | Escalinatas del Templo Mayor en gris | **hecho**: escalinatas del color del templo (supuesto) y regla anti-IA | `916815e` |
-| C4 | Pueblos de la orilla | pendiente | — |
-| D1 | Doble cara | pendiente: hay planos (agua, patios) que se verían huecos por abajo; falta revisarlos | — |
+| C4 | Pueblos de la orilla | **hecho**: Iztapalapa, Tlacopan, Tepeyacac y Coyoacán, 55 casas grises cada uno en tierra firme; en el 3D, en medio y lejos. Coyoacán sin cita verificada | `arquitectura.md` «Pueblos de la orilla» (`91966a8`, `44fdc47`) |
+| D1 | Doble cara | **hecho**: una sola cara; sin huecos en las capturas (las caras hacia abajo ya se quitaban) | `44fdc47` |
 | D2 | Lo cerca con el mosaico entero | **hecho**: nodos de 125 m con radio por calidad | `9c4f821` |
 | D3 | Decodificar en el hilo principal | **hecho**: 2 hilos y carga anticipada | `9c4f821` |
 | D4 | Lambert | se deja hasta que haya pintura (como propone A) | — |
 | D5 | Presupuesto de lejos | **hecho**: ≤ 5 000 | `RECORRIDO.md` (`916815e`) |
-| D6 | Sacar `ciudad/` del índice | **no se hizo**: el encargo dice «lo ya subido se queda» y «sin borrar». Hoy está en `.gitignore` y con `skip-worktree`. Lo decide Gato | `6b0ab32` |
-| D7 | Medir en un cel de verdad | pendiente: lo hace Gato con `ciudad.html?medir` | — |
+| D6 | Sacar `ciudad/` del índice | **hecho** (decisión de Gato): `git rm --cached`; siguen en el disco y en el historial, sin `skip-worktree` | `82a4815` |
+| D7 | Medir en un cel de verdad | **listo para medir**: ZIP en `Downloads\amoxtli-docs\ciudad-3d.zip` (ver arriba); la medida la hace Gato | — |
 | D8 | 3D muy oscuro | **hecho**: cielo 1.9, sol 1.3 | `9c4f821` |
 
 ## Lo que creo que todavía está flojo
 
 **De la maqueta**
 
-1. **Adoratorio de barrio sin medidas con fuente.** Los 39 templos de barrio usan medidas supuestas, anotadas como
-   supuesto.
-2. **La proporción azotea/paja es un supuesto** con dos fuentes que la apoyan en lo general (VG1990, SL1992), no con
-   una cifra (y A pide subir el piso, A7).
-3. **El color de palacios, árboles y calles es supuesto**, anotado en `arquitectura.md` «Color supuesto»; la guía los
-   sigue marcando como forma sin fuente.
-4. **El relieve es de hoy** (INEGI 2016, rejilla de 250 m): las sierras no cambian en 500 años, pero el nivel del
-   lago (2 240 m) es un supuesto y las orillas bajas pueden no coincidir con las de 1519.
-5. **Fotos de la página vieja.** `pagina/img/` se hizo con la maqueta anterior; se repinta todo al final.
+1. **Adoratorio de barrio sin medidas con fuente.** Los 39 templos de barrio usan medidas supuestas, y su número sale
+   de la celda de 450 m (A9). Ubicarlos por los barrios de Caso (1956) sigue pendiente.
+2. **Templos con nombre del recinto** (Tezcatlipoca, Coateocalli, Cihuacóatl): sin fuente abierta con su lugar. Los 8
+   adoratorios menores son supuestos.
+3. **Supuestos apoyados en una cita de A que no se verificó aquí:** la deformación de la retícula y las chinampas del
+   poniente y del norte (Calnek 1972), y Coyoacán.
+4. **La proporción azotea/paja es un supuesto**; el piso de 25 % se apoya en la tercera carta de Cortés (A7).
+5. **Color supuesto** de palacios, casas de azotea, árboles, calles, caños y escalinatas, anotado en `arquitectura.md`.
+6. **El relieve es de hoy** (INEGI 2016, rejilla de 250 m); el nivel del lago (2 240 m) y la orilla poniente movida
+   (A4) son supuestos.
+7. **La deformación tuerce un poco las casas** (hasta 1 o 2 m en una casa de 8 m) y mueve la orilla de la isla hasta
+   14 m respecto a la de `datos.json`; en el nivel medio del 3D la isla sigue sin deformar (no se nota a más de 1 km).
+8. **Fotos de la página vieja.** `pagina/img/` se hizo con la maqueta anterior; se repinta todo al final.
 
 **Del recorrido 3D**
 
-6. **Sin tarjeta, el 1 % más lento baja a 17–21 fps** y hay tirones al prender nodos (12 a 52 por recorrido, según la
+9. **Sin tarjeta, el 1 % más lento queda en 17–23 fps** y hay tirones al prender nodos (9 a 52 por recorrido, según la
    corrida). Con tarjeta, aun en tamaño de cel, va al tope.
-7. **No se midió en un cel de verdad** (D7).
-8. **Lo cercano sigue pesando 7.4 MB** de los 8.0 MB: se descarga por partes (solo las paradas que vienen), pero un
-   recorrido completo baja todo.
-9. **Sin texturas:** el 3D usa solo el color plano por vértice. Las pintadas se proyectan después de aprobar.
-10. **Gente, ollas y canoas no van en el 3D** (son clases de la guía para pintar).
-11. **En la carpeta local `prueba-3d/ciudad/` quedan 266 archivos de una armada anterior** (un medio y un lejos por
-    mosaico) que la página ya no usa. No se borraron (regla «sin borrar»); no se suben porque la carpeta está en
-    `.gitignore`.
+10. **No se midió en un cel de verdad** (D7: el ZIP está listo).
+11. **Lo cercano pesa 7.3 MB** de los 8.6 MB: se descarga por partes, pero un recorrido completo baja todo.
+12. **Sin texturas:** solo color plano por vértice. Las pintadas se proyectan después de aprobar.
+13. **Gente, ollas y canoas no van en el 3D** (son clases de la guía para pintar).
+14. **En la carpeta local `prueba-3d/ciudad/` quedan unos 270 archivos de armadas anteriores** que la página ya no usa;
+    no se borraron y no se suben.
