@@ -32,6 +32,11 @@
 //   M.cuadro(dt) cada cuadro (dt en segundos) → true si algo se movió · M.sostiene() → id o null
 //   M.tomar(id) · M.llevar(x, z) · M.altura(h) · M.soltar()      (controles alternativos y gestos propios de la página)
 //   M.sincronizar(id) (la página movió el nodo) · M.estado() · M.pantalla(id) · M.nucleo · M.quitar()
+//   Tacto real, etapa 1 (19 dic; docs/maitl-tacto.md): con `tacto: leerTacto(datos)` (kit/tacto.js) la forma, el peso y el
+//   material de cada objeto salen de su tacto.json, lo fijo declarado ahí estorba (obstáculos) y todo queda en el
+//   inventario: lo cargado pesa (sigue a la mano con retraso y se ladea al arrancar y frenar), lo soltado se queda
+//   donde cae y mover algo sin la mano es un teletransporte, salvo M.sincronizar(id, { motivo: "reinicio" | "rescate" })
+//   y M.cancelar(donde, { motivo }). `masa: (id) => gramos` contesta por los objetos que dicen masa: "pieza".
 //   Controles fijos (17 dic; bug de Gato en el mechero): `fijos: () => [{ id, x, y, z, radio, suelta? }]` son las cosas
 //   que se agarran sin cargarlas (palanca, collarín, perilla). Con la mano vacía, el dedo que cae sobre uno lo agarra
 //   (gesto «control»): alTomarControl(c), luego alMoverControl(c, { dx, dy, x, y }) con lo que avanzó el dedo en px, y
@@ -50,6 +55,8 @@ import * as THREE from "three";
 import { crearAgarre } from "./maitl-nucleo.js";
 import { orbitar } from "./camara.js";
 import { vibrar } from "./sonido.js";
+import { movimientoReducido } from "./ajustes.js";
+import { paraAgarre } from "./tacto.js";
 
 const CSS = `
 .maitl-altura { position: relative; margin: 0 auto; width: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px; user-select: none; -webkit-user-select: none; touch-action: none; }
@@ -80,7 +87,7 @@ const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function crearMano({ camara, lienzo, controles, escena, contenedor, camaraKit = null, cambio = () => {}, objetos = [], mesa = { y: 0, valida: true },
   limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 }, superficies = () => [], zonas = () => [], obstaculos = () => [], fijos = () => [], plano, puede, condicion,
-  pasa = () => false, activo = () => true, boton = null, alternativos = null, umbral = 8, fino = 4, margenPx = 16,
+  pasa = () => false, activo = () => true, boton = null, alternativos = null, umbral = 8, fino = 4, margenPx = 16, tacto = null, masa = null,
   alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alTomarControl, alMoverControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
   const rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
   // ---- los objetos: su base (el punto que lleva la mano) y su huella salen de la caja del nodo
@@ -93,16 +100,23 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   }
   // la forma para chocar: completa, o solo el tipo (sus medidas salen de la caja medida)
   const formaDe = (f, m) => (!f ? null : typeof f !== "string" ? f : f === "caja" ? { tipo: f, ancho: m.ancho, alto: m.alto, fondo: m.fondo } : { tipo: f, radio: m.radio, alto: m.alto });
-  for (const o of objetos) { const m = medir(o); OBJ.set(o.id, { ...o, ...m, forma: formaDe(o.forma, m), giro0: o.nodo.rotation.z }); }
+  // con tacto.json: forma, peso y material salen de los datos; lo fijo declarado estorba; todo es inventario
+  const TA = tacto ? paraAgarre(tacto, { masa: masa || undefined }) : null, deTacto = /** @type {Map<string, any>} */ (new Map((TA?.objetos || []).map((o) => [o.id, o])));
+  if (TA) for (const o of objetos) if (!deTacto.has(o.id)) throw new Error(`Maitl: «${o.id}» no está en el tacto.json de la pieza`);
+  for (const o of objetos) { const m = medir(o), t = deTacto.get(o.id); OBJ.set(o.id, { ...o, ...m, forma: t ? t.forma : formaDe(o.forma, m), giro0: o.nodo.rotation.z, giroX0: o.nodo.rotation.x }); }
+  const estorban = TA && TA.obstaculos.length ? () => { let l; try { l = obstaculos(); } catch { l = []; } return [...(Array.isArray(l) ? l : []), ...TA.obstaculos]; } : obstaculos;
+  // vibración de un contacto: más larga cuanto más rápido toca (8 a 30 ms; docs/maitl-tacto.md §3f)
+  const golpe = (rapidez) => Math.round(8 + 22 * Math.min(1, Math.max(0, rapidez || 0) / 1.5));
   const temblor = { t: -9, fuerza: 0 };
   const sacudir = (fuerza = 1, patron = [25, 45, 25]) => { temblor.t = N.t; temblor.fuerza = fuerza; vibrar(patron); cambio(); };
   const N = crearAgarre({
-    objetos: [...OBJ.values()].map((o) => ({ id: o.id, x: o.x, y: o.y, z: o.z, radio: o.radio, forma: o.forma })), mesa, limites, superficies, zonas, obstaculos, fijos,
+    objetos: [...OBJ.values()].map((o) => { const t = deTacto.get(o.id); return { id: o.id, x: o.x, y: o.y, z: o.z, radio: o.radio, forma: o.forma, ...(t ? { material: t.material, masa_g: t.masa_g, masa: t.masa, sobre: null } : null) }; }),
+    inventario: TA ? [...OBJ.keys()] : null, mesa, limites, superficies, zonas, obstaculos: estorban, fijos,
     plano: plano || (() => mesa.y + 0.12), puede, condicion,
     alTomarControl: (c) => { vibrar(10); alTomarControl?.(c); }, alSoltarControl: (c, m) => { if (m === "alejado") vibrar(8); alSoltarControl?.(c, m); },
     alTomar: (o) => { vibrar(12); ultimo = null; alTomar?.(o); },
-    alPoner: (o, s) => { vibrar(15); alPoner?.(o, s); },
-    alSoltar, alCaer: (o, d) => { vibrar(d.altura > 0.03 ? [30, 30, 60] : 10); alCaer?.(o, d); },
+    alPoner: (o, s, d) => { vibrar(TA ? golpe(d?.rapidez) : 15); alPoner?.(o, s, d); },
+    alSoltar, alCaer: (o, d) => { vibrar(TA ? golpe(d.rapidez) : d.altura > 0.03 ? [30, 30, 60] : 10); alCaer?.(o, d); },
     alAvisar: (o, m) => { sacudir(1); alAvisar?.(o, m); }, alCorregir,
     alNegar: (o, m) => { sacudir(0.7, [10, 30, 30]); alNegar?.(o, m); },
     alEntrar: (o, z) => { vibrar(8); alEntrar?.(o, z); }, alSalir });
@@ -448,7 +462,10 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     const tiembla = enMano && (N.mano.aviso || N.mano.negado || dt < 0.5);
     // tiembla en ráfagas mientras siga rota la condición: medio segundo sí, uno no
     const fase = tiembla ? (N.mano.aviso ? dt % 1.5 : dt) : 9;
-    o.nodo.rotation.z = o.giro0 + (fase < 0.5 ? Math.sin(fase * 70) * 0.07 * temblor.fuerza * (1 - fase / 0.5) : 0);
+    // inclinación de carga (el peso se ve): contra el arranque y el frenado; con «reducir movimiento» no se pinta
+    const lad = enMano && !movimientoReducido() ? n.ladeo : null;
+    o.nodo.rotation.x = o.giroX0 + (lad ? lad.x : 0);
+    o.nodo.rotation.z = o.giro0 + (lad ? lad.z : 0) + (fase < 0.5 ? Math.sin(fase * 70) * 0.07 * temblor.fuerza * (1 - fase / 0.5) : 0);
   }
   function cuadro(dt) {
     const movio = N.paso(dt);
@@ -470,14 +487,15 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     llevar: (x, z) => { const r = N.llevar(x, z); cambio(); return r; },
     altura: (h) => { const r = N.altura(h); cambio(); return r; },
     soltar: () => { const r = N.soltar(); cambio(); return r; },
-    cancelar(donde) { cerrarGesto(); ultimo = null; temblor.t = -9; const id = N.cancelar(donde); if (id) OBJ.get(id).sucio = true; cambio(); return id; },
+    cancelar(donde, por) { cerrarGesto(); ultimo = null; temblor.t = -9; const id = N.cancelar(donde, por); if (id) OBJ.get(id).sucio = true; cambio(); return id; },
     cerrarGesto,
     // la página movió el nodo por su cuenta (una animación, un reinicio): la mano lo vuelve a medir donde quedó
-    sincronizar(id) {
+    // Con tacto.json hay que decir por qué: { motivo: "reinicio" | "rescate" }; sin motivo queda como teletransporte
+    sincronizar(id, por) {
       const o = OBJ.get(id); if (!o || N.mano?.id === id) return false;
-      o.nodo.rotation.z = o.giro0; Object.assign(o, medir(o));
+      o.nodo.rotation.z = o.giro0; o.nodo.rotation.x = o.giroX0; Object.assign(o, medir(o));
       const ap = N.apoyo(o.x, o.z);
-      N.colocar(id, { x: limitar(o.x, limites.x[0], limites.x[1]), y: Math.max(o.y, mesa.y), z: limitar(o.z, limites.z[0], limites.z[1]), sobre: Math.abs(o.y - ap.y) < 0.003 ? (ap.sup ? ap.sup.id : "mesa") : null });
+      N.colocar(id, { x: limitar(o.x, limites.x[0], limites.x[1]), y: Math.max(o.y, mesa.y), z: limitar(o.z, limites.z[0], limites.z[1]), sobre: Math.abs(o.y - ap.y) < 0.003 ? (ap.sup ? ap.sup.id : "mesa") : null }, por);
       cambio(); return true;
     },
     pantalla: (id) => (OBJ.has(id) ? pantallaDe(centro(id)) : null),

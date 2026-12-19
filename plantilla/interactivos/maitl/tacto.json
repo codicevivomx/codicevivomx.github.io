@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "pieza": "maitl",
+  "nota": "Página de prueba de Maitl. Medidas en metros, masas en gramos. La pesa de 1 kg está para sentir el peso junto a la cápsula (85 g) y el tubo (25 g).",
+  "inventario": [
+    { "id": "capsula", "zona": "trabajo", "casa": [0.07, 0, 0.15] },
+    { "id": "tubo", "zona": "trabajo", "casa": [-0.13, 0.012, 0.07] },
+    { "id": "pesa", "zona": "trabajo", "casa": [0.15, 0, -0.13] }
+  ],
+  "objetos": {
+    "capsula": { "material": "porcelana", "masa_g": 85, "forma": { "tipo": "cilindro", "radio": 0.035, "alto": 0.024 } },
+    "tubo": { "material": "vidrio", "masa_g": 25, "forma": { "tipo": "capsula", "radio": 0.011, "alto": 0.15 } },
+    "pesa": { "material": "metal", "masa_g": 1000, "forma": { "tipo": "cilindro", "radio": 0.025, "alto": 0.06 } }
+  },
+  "fijos": [
+    { "id": "mechero_base", "material": "metal", "en": [0, 0, 0], "forma": { "tipo": "cilindro", "radio": 0.042, "alto": 0.016 } },
+    { "id": "mechero_tubo", "material": "metal", "en": [0, 0, 0], "forma": { "tipo": "cilindro", "radio": 0.0095, "alto": 0.145 } }
+  ],
+  "controles": [
+    { "id": "collarin", "tipo": "giro", "min": 0, "max": 1, "topes": "duros", "friccion": 1 }
+  ]
+}

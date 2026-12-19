@@ -2,6 +2,9 @@
 
 Carril A. Diseño aprobado por Gato el 19 dic (decisiones en §7). Se construye por etapas en la rama
 `motores/maitl-tacto`, con fusiones seguidas (no más de unos 15 commits sin pedir fusión).
+**Estado (19 dic): etapa 1 construida** (§4): `kit/tacto.js`, `kit/datos/materiales-tacto.json`, núcleo y mano; estrenada
+en la página de prueba (`interactivos/maitl/tacto.json`) y en los controles del microscopio
+(`microscopio-demo/tacto.json`). Lo que quedó fuera de la etapa 1 está al final de §4.
 Parte de la auditoría de C (`docs/auditoria-tacto.md`, rama `instrumentos/piezas`, 048461e) y de sus cinco decisiones de
 Gato del 18 dic.
 
@@ -220,6 +223,12 @@ entrega y se prueba sola en la página de prueba `interactivos/maitl/`, y se pid
 6. **Mesa común** (g): zonas, surtidores, sumideros y marcas de casa.
 
 La vibración (f) entra con cada etapa: cada aviso nuevo nace con su renglón en el catálogo.
+
+**Cómo quedó la etapa 1 (19 dic).** El esquema acepta ya `controles`, `encajes`, `reposo` y `agarres` para que las piezas
+los declaren desde hoy, pero Maitl solo usa: material, masa, forma (una sola primitiva), casa, fijos e inventario. De
+los controles solo se usa `friccion`, y la aplica la pieza (el microscopio: sus mandos ya no siguen girando al soltarlos).
+En el microscopio la laminilla todavía no es un objeto de Maitl (la pone y la quita la pinza de la pieza): entra con la
+etapa 4 (agarres). Por eso el mono de inventario y teletransportes corre en el núcleo y en la página de prueba.
 
 ## 5. Orden de migración de las piezas
 
