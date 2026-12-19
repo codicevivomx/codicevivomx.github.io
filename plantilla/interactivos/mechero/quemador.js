@@ -14,7 +14,10 @@
 // despega y se apaga, el gas sigue), quemadura (tocar el tubo caliente).
 import * as THREE from "three";
 import { vibrar } from "../kit/sonido.js";
-import { crearSonido } from "../kit/caquiztli.js";
+import { crearSonido, deOllin } from "../kit/caquiztli.js";
+import { crearMundo } from "../kit/ollin/nucleo.js";
+import { termico } from "../kit/ollin/termico.js";
+import calibracion from "../kit/ollin/datos/calibracion.json" with { type: "json" };
 import { crearFlama } from "./flama.js";
 // 17 dic · Caquiztli (docs/sonido.md §0): el mechero dice qué pasó y el motor elige el sonido (kit/sonidos/eventos.js).
 // Aquí, y no en mechero.js, porque el termómetro y la separación también usan este mechero.
@@ -45,11 +48,17 @@ export { texturaSuave };
 // (null si no hace falta). El mechero lo da; el termómetro y la separación no.
 export function crearQuemador({ partes, escena, camara, lienzo, contenedor, aviso = () => {}, cambio = () => {}, activo = () => true, rodear = null }) {
   const Q = { ...INICIAL };
-  // 18 dic · continuos con S.seguir: paso() deja el nivel y el motor lo sigue. La flama y el rugido son un solo nivel
-  // (fuego · arder: un mismo sonido; dos continuos con el mismo archivo se pisan). Si paso() deja de correr, callan.
-  const son = { gas: 0, flama: 0, t: 0 }, vivo = () => performance.now() - son.t < 300;
-  S.seguir("gas.sale", () => (vivo() ? son.gas : 0));
-  S.seguir("flama.arde", () => (vivo() ? son.flama : 0));
+  // 19 dic · los continuos siguen a Ollin (recetas de docs/sonido.md §0): paso() le pasa la llave, el collarín y si arde,
+  // y el sonido lee el quemador de Ollin. Solo para el sonido: la flama que se ve sigue saliendo de tipo() de aquí.
+  // El gas que sale y el gas suelto son un mismo sonido (gas · sisear; dos continuos con el mismo archivo se pisan): suena
+  // el mayor. La flama y su rugido, la potencia útil. Si paso() deja de correr, callan.
+  const OL = crearMundo({ modulos: [termico], calibracion, semilla: 1 });
+  OL.flama("mechero", { gas: "lp", llave_grados: 0, collarin_grados: 0, encendida: false });
+  let tOllin = 0;
+  const vivo = () => performance.now() - tOllin < 300, VER = { ver: (id) => (vivo() ? OL.ver(id) : null) };
+  const gasSale = deOllin(VER, "mechero", "gas_sale"), gasSuelto = deOllin(VER, "mechero", "gas_suelto_g");
+  S.seguir("gas.sale", () => Math.max(gasSale(), Math.min(1, gasSuelto() / 0.09)));
+  S.seguir("flama.arde", deOllin(VER, "mechero", "potencia_W"), { curva: [0, 0, 250, 1] });
   const marcas = {};                                    // bandera → segundos que le quedan
   const P = partes;
   let vidaCerillo = 0, tFlama = 0, tFrio = 1e9, tSopla = 0, tEncendido = -1, anim = null, caida = null, animLlave = null, animAire = null, avisoGas = false;
@@ -293,14 +302,9 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     const cal = Q.encendido ? tFlama >= 20 : tFlama >= 20 && tFrio <= 120;
     if (cal !== Q.tubo_caliente) { Q.tubo_caliente = cal; mueve = true; }
     if (Q.encendido || Q.gas_suelto_s > 0 || llamaradaT >= 0 || anim || caida) mueve = true;
-    // sonidos: el gas sisea si sale sin arder; la flama ruge más con aire
-    son.t = performance.now(); son.gas = gs > 0 && !Q.encendido ? 0.25 + 0.6 * gs : 0; son.flama = 0;
-    // la flama suena suave sin aire (amarilla) y zumba más con el aire y el gas; despegada ruge
-    const t = Q.tipo_de_flama, a = aire();
-    if (t === "azul" || t === "luminosa" || t === "sopla") {
-      const ruge = a > 0.12 ? Math.min(1, (a - 0.12) / 0.7) * (0.35 + 0.65 * gs) * (t === "sopla" ? 1.25 : 1) : 0;
-      son.flama = Math.min(1, Math.max((0.3 + 0.45 * gs) * (1 - 0.55 * Math.min(1, a / 0.6)), ruge));
-    } else if (t === "calada") son.flama = 0.38;
+    // sonidos: Ollin lleva el gas y la potencia de la flama (la llave ya sin los LLAVE_0 grados muertos)
+    OL.flama("mechero", { llave_grados: gs * 90, collarin_grados: Q.collarin, encendida: Q.encendido });
+    OL.cuadro(dt * 1000); tOllin = performance.now();
     return mueve;
   }
 
