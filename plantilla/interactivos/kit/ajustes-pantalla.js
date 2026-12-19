@@ -45,6 +45,7 @@ const RENGLONES = [
 ];
 const existe = (k) => !!ajustes.ESQUEMA[k];
 const acepta = (k, v) => existe(k) && ajustes.ESQUEMA[k].valida(v);
+/** @returns {any[]} */
 const valoresDe = (r) => (r.textos ? Object.keys(r.textos).filter((v) => acepta(r.k, v)) : r.tipo === "si-no" ? [true, false] : []);
 
 // ---------- lo visual llega a <html> (las piezas y codice.css, cuando Gato lo apruebe, responden a esto) ----------
@@ -99,7 +100,7 @@ export function crearAjustes(op = {}) {
     </div>
     <footer class="cv-aj-pie"><button type="button" class="cv-aj-restablecer">${TXT.restablecer}</button></footer>`;
   document.body.append(velo, panel);
-  const lista = panel.querySelector(".cv-aj-lista");
+  const lista = /** @type {HTMLElement} */ (panel.querySelector(".cv-aj-lista"));
 
   function renglon(r) {
     const v = ajustes.leer(r.k);
@@ -128,8 +129,8 @@ export function crearAjustes(op = {}) {
       <div class="cv-aj-opciones">${control}${r.nota ? `<p class="cv-aj-nota">${r.nota}</p>` : ""}</div></div>`;
   }
   function pintar() {
-    const abiertos = new Set([...lista.querySelectorAll(".cv-aj-ajuste.abierto")].map((e) => e.dataset.k));
-    const foco = document.activeElement?.closest?.(".cv-aj-ajuste")?.dataset.k;
+    const abiertos = new Set([...lista.querySelectorAll(".cv-aj-ajuste.abierto")].map((e) => /** @type {HTMLElement} */ (e).dataset.k));
+    const foco = /** @type {HTMLElement|null|undefined} */ (document.activeElement?.closest?.(".cv-aj-ajuste"))?.dataset.k;
     lista.innerHTML = Object.keys(TXT.grupos).map((g) => {
       const rs = RENGLONES.filter((r) => r.g === g && existe(r.k) && (!r.soloAutor || autor));
       const normales = rs.filter((r) => !r.avanzada), avanz = rs.filter((r) => r.avanzada);
@@ -138,11 +139,11 @@ export function crearAjustes(op = {}) {
         ${avanz.length ? `<details class="cv-aj-avanzadas"${avanz.some((r) => abiertos.has(r.k)) ? " open" : ""}><summary>${TXT.avanzadas}</summary>${avanz.map(renglon).join("")}</details>` : ""}</div>`;
     }).join("");
     for (const k of abiertos) abrirRenglon(k);
-    for (const t of panel.querySelectorAll(".cv-aj-pestanas button")) t.setAttribute("aria-selected", String(t.dataset.g === grupoCel));
+    for (const t of /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll(".cv-aj-pestanas button"))) t.setAttribute("aria-selected", String(t.dataset.g === grupoCel));
     lista.dataset.g = grupoCel;
     const p = panel.querySelector(".cv-aj-preparar");
     p.textContent = antesDeProyector ? TXT.deshacer : TXT.preparar; p.setAttribute("aria-pressed", String(!!antesDeProyector));
-    if (foco) lista.querySelector(`.cv-aj-ajuste[data-k="${foco}"] .cv-aj-renglon`)?.focus({ preventScroll: true });
+    if (foco) /** @type {HTMLElement|null} */ (lista.querySelector(`.cv-aj-ajuste[data-k="${foco}"] .cv-aj-renglon`))?.focus({ preventScroll: true });
   }
   function abrirRenglon(k, si = true) {
     const c = lista.querySelector(`.cv-aj-ajuste[data-k="${k}"]`); if (!c) return;
@@ -153,10 +154,10 @@ export function crearAjustes(op = {}) {
   // ---------- eventos ----------
   lista.addEventListener("click", (e) => {
     const t = /** @type {HTMLElement} */ (e.target);
-    const caja = t.closest(".cv-aj-ajuste"); if (!caja) return;
+    const caja = /** @type {HTMLElement|null} */ (t.closest(".cv-aj-ajuste")); if (!caja) return;
     const k = caja.dataset.k;
     if (t.closest(".cv-aj-renglon")) return abrirRenglon(k, !caja.classList.contains("abierto"));
-    const b = t.closest(".cv-aj-seg button");
+    const b = /** @type {HTMLElement|null} */ (t.closest(".cv-aj-seg button"));
     if (b) { const v = b.dataset.v; ajustes.poner(k, v === "true" ? true : v === "false" ? false : v); return; }
     if (t.matches("[data-probar]")) return op.alSonar?.();
     if (t.matches("[data-ubicacion]")) return ubicacion(t);
@@ -164,7 +165,7 @@ export function crearAjustes(op = {}) {
   lista.addEventListener("change", (e) => {
     const t = /** @type {HTMLInputElement} */ (e.target);
     if (t.matches("select")) {
-      if (t.value === "otra") { t.parentElement.querySelector(".cv-aj-otra").hidden = false; t.parentElement.querySelector("[data-altitud]").focus(); return; }
+      if (t.value === "otra") { /** @type {HTMLElement} */ (t.parentElement.querySelector(".cv-aj-otra")).hidden = false; /** @type {HTMLElement} */ (t.parentElement.querySelector("[data-altitud]")).focus(); return; }
       ajustes.ponerVarios({ ciudad: t.value === "" ? null : t.value, altitud: null });   // la ciudad manda; la altitud a mano se borra
     }
     if (t.matches("[data-altitud]") && t.value !== "") ajustes.ponerVarios({ ciudad: null, altitud: Math.round(+t.value) });
@@ -180,7 +181,7 @@ export function crearAjustes(op = {}) {
       ajustes.ponerVarios({ ciudad: cerca.id, altitud: null });   // se guarda la ciudad elegida, nunca la ubicación
     }, () => { b.textContent = TXT.sinAltitud; }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
   }
-  for (const t of panel.querySelectorAll(".cv-aj-pestanas button")) t.addEventListener("click", () => { grupoCel = t.dataset.g; pintar(); });
+  for (const t of /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll(".cv-aj-pestanas button"))) t.addEventListener("click", () => { grupoCel = t.dataset.g; pintar(); });
   panel.querySelector(".cv-aj-preparar").addEventListener("click", () => {
     if (antesDeProyector) { ajustes.ponerVarios(antesDeProyector); antesDeProyector = null; }
     else {
@@ -198,19 +199,19 @@ export function crearAjustes(op = {}) {
   function teclas(e) {
     const abierto = !panel.hidden;
     if (!abierto) {
-      if (e.key === "," && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable) { e.preventDefault(); abrir(); }
+      if (e.key === "," && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && !/** @type {HTMLElement|null} */ (document.activeElement)?.isContentEditable) { e.preventDefault(); abrir(); }
       return;
     }
     if (e.key === "Escape") { e.preventDefault(); cerrar(); return; }
     // con teclado o control de presentaciones: ↑↓ (Re Pág/Av Pág) por renglón, ←→ cambia el valor del renglón con foco
-    const visibles = [...panel.querySelectorAll(".cv-aj-preparar, .cv-aj-renglon, .cv-aj-listo, .cv-aj-restablecer")].filter((x) => (x.checkVisibility ? x.checkVisibility() : !!x.offsetParent));
-    const i = visibles.indexOf(document.activeElement);
+    const visibles = [.../** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll(".cv-aj-preparar, .cv-aj-renglon, .cv-aj-listo, .cv-aj-restablecer"))].filter((x) => (x.checkVisibility ? x.checkVisibility() : !!x.offsetParent));
+    const i = visibles.indexOf(/** @type {HTMLElement} */ (document.activeElement));
     if (["ArrowDown", "PageDown", "ArrowUp", "PageUp"].includes(e.key) && !/^(INPUT|SELECT)$/.test(document.activeElement?.tagName || "")) {
       e.preventDefault(); const d = e.key === "ArrowDown" || e.key === "PageDown" ? 1 : -1;
       const s = visibles[(i + d + visibles.length) % visibles.length]; s?.focus(); s?.scrollIntoView({ block: "nearest" });
     }
     if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && document.activeElement?.classList.contains("cv-aj-renglon")) {
-      const r = renglonDe(document.activeElement.closest(".cv-aj-ajuste").dataset.k), vs = r && valoresDe(r);
+      const r = renglonDe(/** @type {HTMLElement} */ (document.activeElement.closest(".cv-aj-ajuste")).dataset.k), vs = r && valoresDe(r);
       if (!vs?.length) return;
       e.preventDefault(); const j = vs.indexOf(ajustes.leer(r.k));
       ajustes.poner(r.k, vs[(j + (e.key === "ArrowRight" ? 1 : -1) + vs.length) % vs.length]);
@@ -224,7 +225,7 @@ export function crearAjustes(op = {}) {
     pintar(); velo.hidden = false; panel.hidden = false;
     requestAnimationFrame(() => panel.classList.add("abierto"));
     const objetivo = grupo && lista.querySelector(`.cv-aj-grupo[data-g="${grupo}"] .cv-aj-renglon`);
-    (objetivo || panel.querySelector(".cv-aj-renglon"))?.focus({ preventScroll: true });
+    /** @type {HTMLElement|null} */ (objetivo || panel.querySelector(".cv-aj-renglon"))?.focus({ preventScroll: true });
     objetivo?.scrollIntoView({ block: "nearest" });
     panel.dispatchEvent(new CustomEvent("cv-ajustes-abierto", { bubbles: true }));   // la pieza pausa (Ollin quieto, sonido callado)
   }
