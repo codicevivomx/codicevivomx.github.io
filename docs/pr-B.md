@@ -1,11 +1,53 @@
 # PR de B · `historia/tenochtitlan` → `main`
 
-Para Gato. Se fusiona **después de C**. Título sugerido: **«B · qué trae · 19 dic 2026»**. **El PR no está abierto**:
-lo abres tú cuando lo pruebes.
+## Estado (20 dic): primer PR fusionado; falta uno corto
 
-- **Commits:** la rama trae 69 commits propios sobre `main` (`git log --oneline --no-merges origin/main..origin/historia/tenochtitlan`).
-- **Mezcla:** ya tiene mezclado `main` con el PR #75 de A y el PR #76 de C (`133f5ca`, sin choques).
-- **`kit/ajustes.js`:** es idéntico al de `main`.
+- **PR #77 (fusionado el 20 dic, 00:04, en `711dfe1`):** todo lo de abajo, desde «Qué trae». Entró con 11.3 MB.
+- **PR nuevo, por abrir:** se abre con el título **«B · maqueta-final-v3 · 20 dic 2026»**. Trae 2 commits propios
+  sobre `main`, y `main` ya está mezclado en la rama (PR #77 a #82, sin choques).
+
+| Commit | Qué |
+|---|---|
+| `420856f` | **Maqueta, revisión de A ronda 3.** R1: el recinto ceremonial deja el gris y va en el crema del estuco del Templo Mayor (supuesto); los Templos Rojos van en rojo y los postes del tzompantli en madera. R2: los caños del acueducto son un cuerpo macizo de argamasa blanca con dos canales arriba, sobre un terraplén de tierra. Dos reglas anti-IA nuevas. |
+| `c08e1d9` | `revision/` fuera del repo (35 archivos). Respaldo verificado en `Descargas\amoxtli-docs\respaldo-referencias\otros`. |
+
+- **La etiqueta `maqueta-final-v3`** está en `420856f` y ya se subió. La maqueta queda congelada.
+- **Antes y después de las dos zonas** (recinto, entrada, acueducto, calzada y 3D): en
+  `Descargas\amoxtli-docs\maqueta-v3-antes-despues`, fuera del repo.
+- **Respaldo de las referencias de la v3:** `respaldo-referencias\maqueta-final-v3` (329 archivos, 83 206 339 bytes,
+  mismos SHA-256).
+- **Peso:** el PR nuevo no agrega archivos. Cambia 5 (`maqueta.py`, `datos.json`, `construir-datos.mjs`,
+  `arquitectura.md`, `.gitignore`) y **saca 1.65 MB de `main`** (`revision/`). Con eso, lo que la rama de B dejó
+  en `main` baja de 11.3 a **9.6 MB**.
+- **Qué probar:** nada en el cel; la página no cambia. Si quieres ver la maqueta, mira las 5 imágenes de antes y después.
+
+**Medidas de la v3:**
+
+- Maqueta: 6 748 148 caras y 305 objetos; el render completo, sin errores, tarda 1 038 s.
+- 3D: 38 archivos y 8.6 MB.
+
+| | PC | Cel Lite | Sin tarjeta |
+|---|---|---|---|
+| fps de media | 180 | 179 | 33 |
+| fps del 1 % más lento | 175 | 175 | 16 |
+| Triángulos visibles (máximo) | 169 k | 114 k | 118 k |
+
+**Riesgos del PR nuevo:**
+
+- El color del estuco del recinto es un **supuesto**. `arquitectura.md` §5 dice «estuco pintado», pero la página de
+  LL2019 que lo respalda está por verificar.
+- **Revisiones de la CI en node:** `armar:revisar`, `revisar:duenos`, `revisar:sonido` (1 336), `revisar:ajustes` (33) y
+  `lint` pasan. `tipos` falla en `kit/gestos.js:195`, que ya falla en `main` y no es de esta rama.
+- **Quedan bajas de A, sin hacer:**
+  - R3: los 39 templos de barrio en retícula;
+  - R4: desglosar `calzada_tlacopan_m`;
+  - R6: la pasada «sin tarjeta» con la CPU ×4.
+
+  Los templos con nombre del recinto siguen sin fuente abierta.
+
+---
+
+Lo que sigue es lo que trajo el **PR #77** (ya fusionado).
 
 ## Qué trae
 
@@ -14,7 +56,7 @@ lo abres tú cuando lo pruebes.
 | **Página «Tenochtitlan, 1519»** | Viaje al deslizar con 11 paradas pintadas. Entre paradas vecinas, la cámara se acerca con relieve 2.5D; en un tramo hay vuelo pintado (video). Luego: «Así creció el Templo Mayor» (8 etapas), corte del templo y «Antes y ahora» (foto del Zócalo CC BY-SA 2.0). Las etiquetas con flecha se calculan desde la maqueta. Tiene modo clase para proyector (`?clase`, flechas, F, B, Esc). Cada dato lleva su fuente con clave y página; lo que no tiene fuente se dice en pantalla. No usa el kit de instrumentos. | `historia/tenochtitlan/pagina/` (receta en su `LEEME.md`) |
 | **Boceto de hoja** | Estilo «hoja de libro» para comparar, sin tocar la página. Usa tres paradas reales y botones para elegir disposición, papel (crema, amate, blanco), color de títulos y tamaño de proyector. | `historia/tenochtitlan/boceto-hoja.html` |
 | **Pantalla de Ajustes** | Pantalla sobre el almacén `kit/ajustes.js` de A. Grupos Ver, Sonido y Laboratorio, más Avanzadas. Funciona en cel (pestañas), computadora y proyector. Incluye «Preparar para proyector» (con deshacer), «Restablecer todo», la tecla «,» para abrir y teclado o control de presentaciones. Guarda la ciudad, nunca la ubicación. Diseño en `docs/ajustes.md`; boceto viejo en `biblioteca/ajustes-boceto.html`. **Solo la usa su página de prueba**: ninguna pieza la abre todavía. | `kit/ajustes-pantalla.{js,css}`, `interactivos/ajustes/` |
-| **Maqueta de Tenochtitlan** (experimental) | Script de Blender que arma la ciudad de 1519 desde `datos.json`, con 6.7 millones de caras y 305 objetos. Saca las vistas que se pintan (`color`, `guia`, `bordes`, profundidad) y la lista anti-IA por vista. Lo que no tiene fuente va en gris o marcado como supuesto. Pasó dos rondas de revisión de A. **Sin la etiqueta `maqueta-final-v3`** (la pone el coordinador). | `historia/tenochtitlan/maqueta.py`, `datos.json`, `fuentes/`, `docs/maqueta-revision.md` (las vistas que saca, `referencias/`, ya no van en el repo) |
+| **Maqueta de Tenochtitlan** (experimental) | Script de Blender que arma la ciudad de 1519 desde `datos.json`, con 6.7 millones de caras y 305 objetos. Saca las vistas que se pintan (`color`, `guia`, `bordes`, profundidad) y la lista anti-IA por vista. Lo que no tiene fuente va en gris o marcado como supuesto. Pasó tres rondas de revisión de A. Congelada como **`maqueta-final-v3`** (20 dic). | `historia/tenochtitlan/maqueta.py`, `datos.json`, `fuentes/`, `docs/maqueta-revision.md` (las vistas que saca, `referencias/`, ya no van en el repo) |
 | **Recorrido 3D por mosaicos** (experimental) | La ciudad entera en three.js, en tres niveles de detalle por distancia (cerca, medio, lejos). Se descarga lo que hace falta, con calidad Lite en el cel. **Los modelos no van en el repo**: se regeneran con la receta del `LEEME` (Blender + gltfpack). | `historia/tenochtitlan/prueba-3d/` |
 | **Docs** | Tabla de fuentes y dudas de Tenochtitlan, bugs de la noche, revisión del sonido de A y de Maitl, inventario de limpieza y bitácora. | `docs/historia/`, `docs/bugs-noche-B.md`, `docs/revision-*-por-B.md`, `docs/revision-maitl.md`, `docs/carriles/B.md` |
 
@@ -93,7 +135,7 @@ lo abres tú cuando lo pruebes.
   prueba 3D vieja, con la receta de `prueba-3d/LEEME.md`.
 - **La suite de la página** ya no pide los vuelos de maqueta. Solo pide los videos de los tramos donde la página vuela:
   hoy, el vuelo pintado de la entrada al frente. Las capturas las sigue escribiendo, pero fuera del índice.
-- **`revision/` (1.7 MB) se queda** hasta la segunda revisión de A, que ya está pedida. Después sale.
+- **`revision/` (1.7 MB)** se quedó hasta la revisión de A y sale en el PR nuevo (`c08e1d9`).
 - **Imágenes de maqueta de las 12 vistas pintadas (1 MB):** se quedan, como respaldo por si se rechaza una pintada.
 
 **Peso final:** la rama agrega **11.3 MB en 174 archivos** (antes 129 MB):
@@ -104,7 +146,7 @@ lo abres tú cuando lo pruebes.
 | `revision/` | 1.7 |
 | Código, datos y docs | 1.3 |
 
-Cuando salga `revision/`, quedan **9.6 MB**.
+Con el PR nuevo, que saca `revision/`, quedan **9.6 MB**.
 
 ## Pruebas corridas (19 dic, después de mezclar `main`)
 
