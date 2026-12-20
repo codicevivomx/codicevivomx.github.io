@@ -612,6 +612,7 @@ def iris():
     sk = ob.shape_key_add(name="cerrado", from_mix=False)
     for d, co in zip(sk.data, ks):
         d.co = co
+    sk.value = 0.0                                # abierto por omisión; la página pone 1 − diafragma
     if me.polygons[0].normal.z > 0:
         reporte.append("iris: OJO, las laminillas miran hacia arriba")
     reporte.append(f"micro_iris: {N_LAM} laminillas, morph «cerrado» (agujero {IRIS_ABIERTO} → {IRIS_CERRADO} mm), "
