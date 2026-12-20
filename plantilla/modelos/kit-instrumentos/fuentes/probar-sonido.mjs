@@ -126,7 +126,8 @@ try {
   const nObj = Object.keys(sala.objetos).length;
   const s0 = JSON.parse(await A.evalua(`JSON.stringify({ objetos: document.querySelectorAll(".objeto").length, piezas: document.querySelectorAll("#piezas a").length, ancho: document.scrollingElement.scrollWidth,
     chicos: [...document.querySelectorAll("button, .pista")].filter((b) => b.offsetParent && (b.getBoundingClientRect().height < 40 || b.getBoundingClientRect().width < 40)).length, avance: document.getElementById("avance").textContent })`));
-  anota(`sala: ${nObj} objetos de 12 piezas, sin desbordar a 360 px y con botones de 40 px o más`, s0.objetos === nObj && s0.piezas === 12 && s0.ancho <= 360 && s0.chicos === 0, s0);
+  const nPiezas = new Set(Object.values(sala.objetos).map((o) => o.pieza)).size; // de candidatos.json: C agrega piezas (el mechero fue la 13)
+  anota(`sala: ${nObj} objetos de ${nPiezas} piezas, sin desbordar a 360 px y con botones de 40 px o más`, s0.objetos === nObj && s0.piezas === nPiezas && s0.ancho <= 360 && s0.chicos === 0, s0);
   await A.foto("cel-sala-sonidos.png");
   const centro = (sel) => A.evalua(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return JSON.stringify([r.left + r.width / 2, r.top + r.height / 2]); })()`).then(JSON.parse);
   const idGolpe = "o-" + c4.k.replace(/[^a-z0-9]+/gi, "-"), nCand = sala.objetos[c4.k].candidatos.findIndex((c) => c.archivo === c4.archivo) + 1;
