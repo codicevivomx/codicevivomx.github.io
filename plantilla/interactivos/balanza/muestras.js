@@ -92,7 +92,7 @@ export const FORMAS = {
   moneda_50c: { hacer: () => moneda(17, "plata", "plata"), casa: [0.044, 0.172], casaCel: [0.068, 0.172], corto: "50¢" },
   piedra: { hacer: piedra, casa: [0.092, 0.168], casaCel: [-0.04, 0.262], corto: "Piedra" },
   crisol_caliente: { hacer: crisol, casa: [0.15, 0.168], casaCel: [0.06, 0.262], corto: "Crisol caliente" },
-  botella_1l: { hacer: botella, casa: [0.31, 0.19], casaCel: [0.22, 0.37], corto: "Botella de 1 L" },
+  botella_1l: { hacer: botella, casa: [0.31, -0.12], casaCel: [0.3, -0.12], corto: "Botella de 1 L" },
 };
 
 // mancha de polvo sobre el platillo (se ve cuando no está limpio); `fuerte`: sal regada

@@ -45,3 +45,36 @@
 .escena:has(#pasos:not([hidden])) .preparar-lista { position: absolute; left: 0; bottom: calc(100% + 6px); margin: 0; }
 .escena:has(#pasos:not([hidden])) .m-alternativos[open] .mandos { top: auto; bottom: calc(100% + 6px); max-height: 52vh; overflow: auto; }
 .escena:has(#pasos:not([hidden])):has(#ficha:not([hidden])) :is(.preparar, .m-alternativos) { display: none; }   /* no encima de la ficha */
+/* «Calidad» (15 dic): el interruptor de las manos holograma */
+.m-calidad { display: flex; flex-direction: column; gap: 4px; padding: 4px; font: 12px/1.3 var(--ui); }
+.m-calidad label { display: flex; align-items: center; gap: 8px; min-height: 40px; font: 600 14px var(--ui); cursor: pointer; }
+.m-calidad input { width: 20px; height: 20px; accent-color: var(--anil); }
+.m-calidad select { min-height: 40px; padding: 0 8px; font: 600 14px var(--ui); border: 1px solid #c9c2b4; border-radius: 8px; background: #fff; }
+
+/* 12:40 (Gato, en su cel): cerrado, el panel seguía maquetado y salía ~150 px por la derecha: la página quedaba más ancha
+   que la pantalla y se desplazaba de lado. Cerrado no existe. */
+.m-alternativos:not([open]) .mandos { display: none; }
+
+/* 12:40 (Gato: «raspar no funciona»): tras un raspado fallido el aviso quedaba encima de la caja y se quedaba con el
+   siguiente trazo. El aviso deja pasar los toques a la escena; solo su botón de cerrar los recibe. */
+.escena .aviso { pointer-events: none; }
+.escena .aviso button { pointer-events: auto; }
+.raspando .escena .aviso button { pointer-events: none; }
+
+/* 18:25 (Gato: «los avisos y la mano tapan la acción»): en el cel el aviso va en la franja de arriba, entre el título y las
+   vistas (sobre la barra de estado mientras dura), nunca encima de la pieza que se usa. !important: kit/paneles.js lo
+   bajaba al primer hueco sin botones, que era el centro de la escena 3D (pedido a A en docs/carriles/C.md). */
+@media (max-aspect-ratio: 1/1) {
+  .escena .aviso { top: calc(var(--arriba) + 44px) !important; left: 12px; right: 12px; max-height: 80px; overflow: hidden;
+    padding: 8px 44px 8px 12px; font-size: 13px; line-height: 1.25; }
+}
+
+/* 18 dic (Gato, en su cel): el texto de ayuda quedaba encima del mechero. La escena ya no se mete bajo él (franjaLibre en
+   mechero.js) y lleva fondo de papel para leerse sobre la mesa. */
+@media (max-aspect-ratio: 1/1) {
+  .mechero .pista { left: 12px; right: 12px; padding: 6px 10px; border-radius: 12px; background: color-mix(in srgb, var(--papel) 88%, transparent); }
+}
+
+/* 16 dic: elegir la práctica (encender, combustión, tubo de ensayo); es de la lección, no del instrumento */
+.practica-sel { display: inline-flex; align-items: center; gap: .35em; font-size: .8rem; }
+.practica-sel select { font: inherit; max-width: 12.5em; padding: .2em .3em; border-radius: .5em; border: 1px solid currentColor; background: transparent; color: inherit; }

@@ -34,6 +34,8 @@ export const ETIQUETAS = {
   "mechero/gas": "gas · sisear", "mechero/cerillo": "cerillo · raspar", "mechero/encendido": "fuego · encender",
   "mechero/collarin": "metal · girar", "mechero/llave-gas": "metal · girar", "mechero/flama": "fuego · arder",
   "mechero/manguera": "hule · golpe suave", "mechero/sonda": "metal · golpe suave",
+  "mechero/capsula": "porcelana · golpe suave", "mechero/pinzas-crisol": "metal · golpe", "mechero/papel": "papel · frotar",
+  "mechero/tubo-ensayo": "vidrio · golpe suave", "mechero/pinza-madera": "madera · golpe", "mechero/borboteo": "agua · burbuja",   // C, 17 dic
   "probeta/vertido": "agua · verter", "probeta/gota": "agua · gotear", "probeta/derrame": "agua · derramar",
   "probeta/vidrio": "vidrio · golpe suave", "probeta/inclinar": "vidrio · deslizar", "probeta/protector": "plastico · golpe suave",
   "probeta/solido": "vidrio · golpe", "probeta/rotura": "vidrio · romper",

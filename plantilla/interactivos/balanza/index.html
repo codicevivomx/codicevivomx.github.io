@@ -44,6 +44,13 @@
       <h1>La balanza</h1>
       <p id="estado" class="estado" aria-live="polite">Platillo vacío · fiel en cero</p>
       <div class="barra-fila">
+        <label class="practica-sel">
+          <select id="practica" aria-label="Práctica">
+            <option value="solido">Pesar un sólido</option>
+            <option value="polvo">Pesar un polvo</option>
+            <option value="caliente">Pesar algo que estuvo al fuego</option>
+          </select>
+        </label>
         <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
         <button id="b-laminilla" class="laminilla-btn" type="button" aria-haspopup="dialog">Muestra: ninguna</button>
       </div>
@@ -126,7 +133,11 @@
         <div class="b-paso" data-control="mover_100"><button type="button" data-d="-1" aria-label="Pesa de 100 g: una muesca menos">−</button><span><b id="v-100">0</b> g<small>Pesa de 100 g</small></span><button type="button" data-d="1" aria-label="Pesa de 100 g: una muesca más">+</button></div>
       </div>
       <div id="consola" class="consola b-consola" role="group" aria-label="Pesa de 10 g y perilla de cero"></div>
-      <button id="o-limpiar" class="boton" type="button">Pesas a cero</button>
+      <div class="b-dos"><button id="o-limpiar" class="boton" type="button">Pesas a cero</button><button id="o-pano" class="boton" type="button">Pasar el paño</button></div>
+        <div class="m-calidad" role="group" aria-label="Manos">
+          <label><input id="a-manos" type="checkbox" checked> Manos holograma</label>
+          <label><span class="solo-lector">Estilo de manos</span><select id="a-manos-estilo"><option value="suave">Suave</option><option value="cristal">Cristal</option><option value="holograma">Holograma</option></select></label>
+        </div>
         </div>
       </details>
       <p id="o-aviso" class="aviso o-aviso" hidden role="alert"></p>

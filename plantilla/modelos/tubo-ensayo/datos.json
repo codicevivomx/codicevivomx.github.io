@@ -1,0 +1,47 @@
+{
+ "id": "tubo-ensayo",
+ "nombre": "Tubo de ensayo con pinza de madera y gradilla",
+ "consultado": "2026-12-16",
+ "modelo_de_referencia": {
+  "tubo": "Kimble Chase 65042-16150, tubo de ensayo con borde, borosilicato, 16 × 150 mm",
+  "pinza": "Eisco Labs CH0726A, pinza de madera para tubo de ensayo de 7.5 in (tipo pinza de ropa)",
+  "gradilla": "gradilla de madera genérica de 6 lugares (sin modelo leído: verificar)",
+  "nota_marca": "El modelo 3D no lleva marca ni logotipo."
+ },
+ "fuentes": {
+  "T1": { "nivel": "leido", "titulo": "Rapid, «Kimble Chase 65042-16150, test tube with rim, 16 x 150mm»", "url": "https://www.rapidonline.com/Catalogue/Product/52-1897",
+          "citas": ["16 x 150mm", "24ml", "Wall thickness between 0.8 to 1.0mm", "manufactured from borosilicate glass tubing"] },
+  "T2": { "nivel": "leido", "titulo": "Corning, PYREX 9820-16XX Culture Tube, Rimless", "url": "https://ecatalog.corning.com/life-sciences/b2b/KR/en/Glassware/Tubes,-Glass/PYREX%C2%AE-Culture-Tube,-Rimless/p/9820-16XX",
+          "citas": ["16 mm (approx.)", "Height: 150 mm", "20 mL (approx.)"] },
+  "P1": { "nivel": "leido", "titulo": "Eisco Labs, CH0726A «7.5\" Wooden Test Tube holder (Clothespin)»", "url": "https://www.eiscolabs.com/products/ch0726a",
+          "citas": ["This holder will accept 11-19mm dia tubes.", "Jaws open to 1.25\" wide.", "Made of wood and a metal spring."] },
+  "U1": { "nivel": "leido", "titulo": "UW–Madison, Heating a test tube with a Bunsen burner", "url": "https://www2.chem.wisc.edu/deptfiles/genchem/lab/labdocs/modules/bunsbur/burnheattube.htm",
+          "citas": ["Always ensure that the mouth of the test tube is pointed away from you and any other persons around you in the lab", "move the test tube around in the flame to heat the entire surface", "Try to heat the area near the liquid surface slightly more than the bottom of the tube.", "Bumping occurs when one localized area of the test tube wall becomes hotter than the rest of the tube"] },
+  "U2": { "nivel": "leido", "titulo": "Wikipedia, Test tube holder", "url": "https://en.wikipedia.org/wiki/Test_tube_holder",
+          "citas": ["the proper distance between the test tube holder and the top of the test tube is approximately 3 centimetres."] },
+  "F1": { "nivel": "leido", "titulo": "Flinn SN030 Bunsen burner and hot plate safety", "url": "https://www.flinnsci.com/globalassets/flinn-scientific/all-free-pdfs/sn030-bunsen-burner-and-hot-plate-safety.pdf",
+          "citas": ["make sure that the \"mouth\" of the test tube is not pointing at anybody (including yourself)!"] },
+  "M1": { "nivel": "leido", "titulo": "Manitoba, Science Safety, Appendix F", "url": "https://www.edu.gov.mb.ca/k12/docs/support/scisafe/appendixf.pdf",
+          "citas": ["large bubbles of steam erupting violently to the surface, causing splashing and spitting or, at worst, expulsion of contents"] }
+ },
+ "fotos": [
+  { "que": "pinza de madera y tubo sobre la flama", "url": "https://commons.wikimedia.org/wiki/File:Dank_Reagenzglasklammer_hat_man_Abstand_zur_Flamme.jpg", "autor": "B.Lachner", "licencia": "CC0 1.0" },
+  { "que": "tubo con líquido hirviendo y pinza de madera", "url": "https://commons.wikimedia.org/wiki/File:Vorsicht_beim_Erhitzen_von_Flüssigkeiten_im_Reagenzglas.jpg", "autor": "B.Lachner", "licencia": "CC0 1.0" },
+  { "que": "posturas bien y mal con la pinza", "url": "https://commons.wikimedia.org/wiki/File:Richtige_Haltung_mit_der_Reagenzglasklammer_beachten.jpg", "autor": "B.Lachner", "licencia": "CC0 1.0" }
+ ],
+ "modelo_3d": {
+  "tubo_diametro_exterior_m": { "valor": 0.016, "fuente": "T1" },
+  "tubo_largo_m": { "valor": 0.150, "fuente": "T1" },
+  "tubo_pared_m": { "valor": 0.0009, "fuente": "T1 (0.8 a 1.0 mm)" },
+  "tubo_capacidad_mL": { "valor": 24, "fuente": "T1" },
+  "tubo_borde_m": { "valor": 0.0007, "fuente": "verificar (el borde rebordeado no trae medida)" },
+  "agua_mL": { "valor": 8, "fuente": "verificar (un tercio de la capacidad; el tercio no se leyó en una fuente abierta)" },
+  "pinza_largo_m": { "valor": 0.1905, "fuente": "P1 (7.5 in)" },
+  "pinza_tubos_m": { "valor": [0.011, 0.019], "fuente": "P1" },
+  "pinza_apertura_m": { "valor": 0.03175, "fuente": "P1 (1.25 in)" },
+  "pinza_seccion_m": { "valor": [0.007, 0.009], "fuente": "verificar (grosor y alto de cada brazo, medidos en la foto)" },
+  "pinza_desde_la_boca_m": { "valor": 0.03, "fuente": "U2 (≈ 3 cm; otra guía dice 1 cm)" },
+  "gradilla_m": { "valor": [0.16, 0.05, 0.075], "fuente": "verificar" },
+  "angulo_al_calentar_grados": { "valor": 45, "fuente": "verificar (solo en resúmenes; U1 y la guía de Redlands dicen «inclinado», sin número)" }
+ }
+}

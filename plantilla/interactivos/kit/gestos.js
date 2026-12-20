@@ -10,6 +10,8 @@
 //   crearGiro      perillas, tornillos y llaves: el dedo da vuelta alrededor del eje; los topes se sienten
 //   crearRaspar    un deslizamiento rápido (cerillo); lento no funciona
 //   crearPellizco  tomar con pinzas cerrando dos dedos; con poca presión, se resbala
+//   crearFrotar    ir y venir con el dedo (frotar con papel, mover un tubo de lado a lado en la flama): cuenta las
+//                  pasadas (cada vuelta de sentido tras ≥ `minimo` px) y dice si el dedo se quedó quieto
 //   crearFino      cerca de una marca lo mismo que se arrastra avanza lento y sale una lupa sobre la escala
 //
 // Todos: tomar(ev) al bajar el dedo, mover(ev) al moverlo, soltar(ev) al levantarlo (o al cancelarse).
@@ -128,8 +130,12 @@ export function crearGiro({ centro, angulo = null, min = 0, max = 90, ganancia =
     const a = medir(ev);
     if (a === null) { a0 = null; return; }
     if (a0 === null) { a0 = a; return; }
-    const d = ((a - a0 + 540) % 360) - 180; a0 = a;
-    if (!d) return;
+    let d = ((a - a0 + 540) % 360) - 180; a0 = a;
+    // 12:40 (Gato, flama que se apagaba sola): junto al eje un solo movimiento (o varios que el cel junta) cambia el ángulo
+    // hasta 180° y el collarín brincaba de 59° a 90°. Un dedo no da media vuelta en un movimiento: más de 90° es ruido (no
+    // cuenta) y cada movimiento aporta a lo más 30°.
+    if (!d || Math.abs(d) > 90) return;
+    d = limitar(d, -30, 30);
     G.girado += Math.abs(d);
     const v0 = valor(), v = limitar(v0 + d * ganancia * sentido, min, max);
     const tope = v <= min ? "min" : v >= max ? "max" : null;
@@ -174,6 +180,40 @@ export function crearRaspar({ vMin = 0.55, largo = 26, ventana = 120, alRaspar, 
     if (!R.hecho) { const motivo = total >= largo * 0.5 ? "lento" : "corto"; if (motivo === "lento") vibrar([4, 40, 4]); llamar(alFallar, motivo, R.vMax); }
   }
   return R;
+}
+
+// ---------------------------------------------------------------- frotar (ir y venir)
+// Como la mano al frotar con un papel o al mover el tubo de lado a lado en la flama (16 dic): cada vez que el dedo cambia
+// de sentido después de recorrer al menos `minimo` px en el mismo sentido, es una pasada. El sentido se mide sobre la
+// dirección principal del movimiento (sirve de lado, arriba-abajo o en diagonal: no depende de la cámara).
+//
+//   const F = crearFrotar({ minimo: 14, alPasar(n) { … } });
+//   F.tomar(ev) · F.mover(ev) · F.soltar()
+//   F.pasadas   cuántas idas o vueltas         F.recorrido  px en total
+//   F.quieto    ms desde el último movimiento de ≥ 3 px (el dedo puede estar abajo y quieto)
+//   F.vel       px/ms en los últimos 300 ms
+export function crearFrotar({ minimo = 14, alPasar } = {}) {
+  const F = { activo: false, pasadas: 0, recorrido: 0, vel: 0, get quieto() { return F.activo ? ahora() - tMov : 0; }, tomar, mover, soltar };
+  let ult = null, eje = null, signo = 0, tramo = 0, tMov = 0, hist = [];
+  function tomar(ev) { F.activo = true; F.pasadas = 0; F.recorrido = 0; F.vel = 0; ult = { x: ev.clientX, y: ev.clientY }; eje = null; signo = 0; tramo = 0; tMov = hora(ev); hist = [[tMov, ev.clientX, ev.clientY]]; }
+  function mover(evento) { for (const ev of trozos(evento)) uno(ev); }
+  function uno(ev) {
+    if (!F.activo) return;
+    const dx = ev.clientX - ult.x, dy = ev.clientY - ult.y, d = Math.hypot(dx, dy), t = hora(ev);
+    if (d < 3) return;
+    tMov = t; F.recorrido += d; ult = { x: ev.clientX, y: ev.clientY };
+    hist.push([t, ev.clientX, ev.clientY]); while (hist.length > 2 && t - hist[0][0] > 300) hist.shift();
+    const h = hist[0]; F.vel = Math.hypot(ev.clientX - h[1], ev.clientY - h[2]) / Math.max(16, t - h[0]);
+    if (!eje) { eje = { x: dx / d, y: dy / d }; signo = 1; tramo = d; return; }
+    const p = dx * eje.x + dy * eje.y;
+    // la dirección principal se va ajustando (frotar en diagonal también vale)
+    const s = Math.sign(p) || signo;
+    if (s === signo) { tramo += Math.abs(p); const k = signo * 0.15; eje = { x: eje.x + dx / d * k, y: eje.y + dy / d * k }; const n = Math.hypot(eje.x, eje.y); eje.x /= n; eje.y /= n; return; }
+    if (tramo >= minimo) { F.pasadas++; vibrar(6); llamar(alPasar, F.pasadas); }
+    signo = s; tramo = Math.abs(p);
+  }
+  function soltar() { F.activo = false; }
+  return F;
 }
 
 // ---------------------------------------------------------------- pellizcar

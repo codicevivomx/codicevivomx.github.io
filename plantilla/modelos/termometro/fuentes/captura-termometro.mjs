@@ -197,6 +197,11 @@ if (va("toques")) {
     await foto("cel-mechero-encendido.png");
     const l2 = await T('pantalla("palanca")'); await toque(l2.x, l2.y); await w(900);
     anota("3D: otro toque a la llave cierra el gas y apaga", (await E("tipo_de_flama")) === "apagada" && (await E("llave")) === 0);
+    // caza de bugs (16 dic): soltada casi cerrada (menos de 8°) la llave cae a 0; si no, «apagar» no se cumplía
+    { await evalua("(__termometro.mq().ponerLlave(5), __termometro.cambio(), true)"); await w(200);
+      const q = await T('pantalla("palanca")'); await arrastrar(q.x, q.y, 8, 0, 4); await w(400);
+      const v = await E("llave"); anota("3D: la llave soltada casi cerrada cae a 0 (nunca queda entre 0 y 8°)", v === 0 || v >= 8, { llave: v });
+      await evalua("(__termometro.mq().ponerLlave(0), __termometro.cambio(), true)"); await w(200); }
     // error con consecuencia: abrir el gas y encender tarde → llamarada
     await evalua("__termometro.mq().aire(0)"); await w(600);
     const l3 = await T('pantalla("palanca")'); await toque(l3.x, l3.y);

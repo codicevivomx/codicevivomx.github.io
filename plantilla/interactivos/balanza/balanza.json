@@ -75,7 +75,7 @@
       ],
       "inicial": "en_mesa",
       "nota": "guardada: en su lugar, a un lado de la mesa de trabajo; bien: la llevan de la base con las dos manos (dura lo que tarda el traslado); mal: la tomaron del platillo o del brazo",
-      "lo_cambia": "tocar la base la levanta bien y la lleva (de guardada a en_mesa, o de regreso); tocar el platillo o el brazo mientras está guardada la levanta mal"
+      "lo_cambia": "arrastrar de la base la levanta bien y la lleva (de guardada a en_mesa, o de regreso; un toque no la mueve); tocar el platillo o el brazo mientras está guardada la levanta mal"
     },
     {
       "id": "muestra",
@@ -136,7 +136,39 @@
         true
       ],
       "inicial": false,
-      "lo_cambia": "lo pone la muestra elegida (caliente)"
+      "lo_cambia": "verdadero mientras el crisol está a 44 °C o más (crisol_c; el límite es CALOR.aviso de mechero/quemador.js, docs/referencias/calor.md)"
+    },
+    {
+      "id": "crisol_c",
+      "nombre": "Temperatura del crisol",
+      "unidad": "°C",
+      "min": 20,
+      "max": 600,
+      "inicial": 600,
+      "verificar": true,
+      "nota": "valor de ejemplo: recién salido del fuego, con el fondo todavía al rojo. Se enfría solo desde que alguien lo toca, lo pone en el platillo o empieza su práctica; desde 49 °C quema al tocarlo y desde 44 °C todavía mueve el fiel"
+    },
+    {
+      "id": "crisol_frio",
+      "nombre": "El crisol ya se puede tocar y pesar",
+      "tipo": "estado",
+      "valores": [
+        false,
+        true
+      ],
+      "inicial": false,
+      "lo_cambia": "verdadero cuando crisol_c baja de 44 °C"
+    },
+    {
+      "id": "toco_caliente",
+      "nombre": "Tocó el crisol caliente con la mano",
+      "tipo": "estado",
+      "valores": [
+        false,
+        true
+      ],
+      "inicial": false,
+      "lo_cambia": "pulso de 1.5 s al tocar el crisol a 49 °C o más"
     },
     {
       "id": "platillo_limpio",
@@ -194,6 +226,39 @@
       ],
       "inicial": false,
       "lo_cambia": "verdadero al abrir la lectura de cerca (tocar los brazos); falso al volver"
+    },
+    {
+      "id": "a_la_altura",
+      "nombre": "Mira el fiel con los ojos a su altura",
+      "tipo": "estado",
+      "valores": [
+        false,
+        true
+      ],
+      "inicial": false,
+      "lo_cambia": "verdadero con la cámara a menos de 15° de la altura del fiel y de frente, o en la lectura de cerca"
+    },
+    {
+      "id": "orden_mal",
+      "nombre": "Movió una pesa chica antes de dejar lista la grande",
+      "tipo": "estado",
+      "valores": [
+        false,
+        true
+      ],
+      "inicial": false,
+      "lo_cambia": "verdadero al soltar la pesa de 100 g sin que la de 500 g esté en su muesca, o la de 10 g sin que lo estén las otras dos; falso al tomar otra pesa o vaciar el platillo"
+    },
+    {
+      "id": "recargado",
+      "nombre": "Está recargado en la mesa",
+      "tipo": "estado",
+      "valores": [
+        false,
+        true
+      ],
+      "inicial": false,
+      "lo_cambia": "verdadero mientras un dedo se queda quieto sobre la mesa más de 0.7 s"
     },
     {
       "id": "respondio",
@@ -334,7 +399,7 @@
       "id": "mover_500",
       "nodo": "balanza_jinete_500g",
       "variable": "jinete_500",
-      "gesto": "deslizar",
+      "gesto": "deslizar (cerca de cada muesca avanza lento y sale una lupa)",
       "alternativo": "botones − / + (100 g)",
       "sonido": "clic de muesca",
       "vibra_ms": 10
@@ -343,7 +408,7 @@
       "id": "mover_100",
       "nodo": "balanza_jinete_100g",
       "variable": "jinete_100",
-      "gesto": "deslizar",
+      "gesto": "deslizar (cerca de cada muesca avanza lento y sale una lupa)",
       "alternativo": "botones − / + (10 g)",
       "sonido": "clic de muesca",
       "vibra_ms": 10
@@ -352,7 +417,7 @@
       "id": "mover_10",
       "nodo": "balanza_jinete_10g",
       "variable": "jinete_10",
-      "gesto": "deslizar",
+      "gesto": "deslizar (cerca de cada raya de 1 g avanza lento y sale una lupa)",
       "alternativo": "deslizador fino y botones − / + (0.1 g)",
       "sonido": "roce suave"
     },
@@ -360,7 +425,7 @@
       "id": "girar_cero",
       "nodo": "balanza_tornillo_cero",
       "variable": "cero",
-      "gesto": "girar",
+      "gesto": "girar: dar la vuelta con el dedo alrededor de la perilla (una vuelta = 0.3 g)",
       "alternativo": "perilla",
       "sonido": "rosca fina"
     },
@@ -368,15 +433,15 @@
       "id": "poner_muestra",
       "nodo": "balanza_platillo",
       "variable": "carga",
-      "gesto": "arrastrar la muestra al platillo (y quitarla)",
-      "alternativo": "lista de muestras",
+      "gesto": "arrastrar la muestra al platillo (y quitarla) · frotar el platillo vacío de ida y vuelta lo limpia con el paño",
+      "alternativo": "lista de muestras · botón «Pasar el paño»",
       "sonido": "golpe suave sobre metal"
     },
     {
       "id": "cargar",
       "nodo": "balanza_base",
       "variable": "cargada",
-      "gesto": "tocar las dos zonas de la base",
+      "gesto": "arrastrar de la base hasta la mesa y bajarla despacio (de golpe, el fiel brinca) · arrastrarla de la base hasta su lugar, al fondo, la guarda (un toque no)",
       "alternativo": "botón «Cargar de la base»"
     }
   ],
@@ -451,7 +516,7 @@
     {
       "id": "mesa",
       "titulo": "En la mesa",
-      "texto": "Déjala en una mesa plana y firme: al cargarla bien, llega sola.",
+      "texto": "Llévala tomada de la base hasta la mesa plana y bájala despacio.",
       "apunta": "balanza_base",
       "se_cumple": "cargada == en_mesa"
     },
@@ -472,7 +537,7 @@
     {
       "id": "poner",
       "titulo": "Poner el objeto",
-      "texto": "Toca una de las muestras que están en la mesa: pasa al centro del platillo. El fiel sube.",
+      "texto": "Lleva una muestra con el dedo hasta el centro del platillo y suéltala. El fiel sube.",
       "apunta": "balanza_platillo",
       "se_cumple": "carga > 0"
     },
@@ -498,6 +563,13 @@
       "se_cumple": "en_cero durante 1 s"
     },
     {
+      "id": "altura",
+      "titulo": "Ojos a la altura del fiel",
+      "texto": "Agáchate a la altura del fiel (la aguja de la punta del brazo): arrastra hacia arriba en un espacio vacío hasta verlo de frente. Desde arriba se ve corrido.",
+      "apunta": "balanza_fiel",
+      "se_cumple": "a_la_altura"
+    },
+    {
       "id": "cerca",
       "titulo": "Ver de cerca",
       "texto": "Toca los brazos para ver sus números de cerca.",
@@ -508,7 +580,12 @@
       "id": "leer",
       "titulo": "Leer la masa",
       "texto": "Suma lo que marca cada pesa (esa es la masa) y escríbela.",
-      "textos": [{ "si": "no de_cerca", "texto": "Suma lo que marca cada pesa en los brazos (esa es la masa) y escríbela." }],
+      "textos": [
+        {
+          "si": "no de_cerca",
+          "texto": "Suma lo que marca cada pesa en los brazos (esa es la masa) y escríbela."
+        }
+      ],
       "apunta": "balanza_brazo",
       "se_cumple": "respondio y respuesta == lectura (± 0.1 g)",
       "pide_respuesta": true
@@ -516,7 +593,7 @@
     {
       "id": "quitar",
       "titulo": "Quitar la muestra",
-      "texto": "Toca la muestra del platillo: regresa a la mesa.",
+      "texto": "Arrastra la muestra del platillo de regreso a la mesa.",
       "apunta": "balanza_platillo",
       "se_cumple": "carga == 0"
     },
@@ -533,14 +610,14 @@
       {
         "id": "cargar",
         "titulo": "Cargarla de la base",
-        "texto": "La balanza está guardada. Tócala de la base (la parte gruesa de abajo) para cargarla con las dos manos.",
+        "texto": "La balanza está guardada. Tómala de la base (la parte gruesa de abajo) y arrástrala hasta la mesa.",
         "apunta": "balanza_base",
         "se_cumple": "cargada == bien o cargada == en_mesa"
       },
       {
         "id": "limpio",
         "titulo": "Platillo limpio",
-        "texto": "Toca el platillo (el plato redondo de metal) para pasarle el paño: debe estar limpio y seco.",
+        "texto": "Frota el platillo (el plato redondo de metal) con el paño: desliza el dedo de ida y vuelta sobre él hasta dejarlo limpio y seco.",
         "apunta": "balanza_platillo",
         "se_cumple": "platillo_limpio"
       },
@@ -563,14 +640,14 @@
       {
         "id": "limpiar",
         "titulo": "Limpiar el platillo",
-        "texto": "Toca el platillo vacío para limpiarlo con el paño seco.",
+        "texto": "Frota el platillo vacío con el paño seco: desliza el dedo de ida y vuelta sobre él.",
         "apunta": "balanza_platillo",
         "se_cumple": "carga == 0 y platillo_limpio"
       },
       {
         "id": "guardarla",
         "titulo": "Guardarla",
-        "texto": "Toca la base para cargarla y guardarla en un lugar seco, sin nada encima del platillo.",
+        "texto": "Arrástrala tomada de la base hasta su lugar seco, al fondo de la mesa, sin nada encima del platillo.",
         "apunta": "balanza_base",
         "se_cumple": "carga == 0 y cargada == guardada"
       }
@@ -579,7 +656,9 @@
       "Los polvos y líquidos se pesan en un recipiente (vidrio de reloj, vaso o papel para pesar), nunca directo en el platillo.",
       "No peses objetos calientes: deja que se enfríen.",
       "No pongas más de 610 g.",
-      "No la aceites: las cuchillas trabajan en seco."
+      "No la aceites: las cuchillas trabajan en seco.",
+      "Lee el fiel con los ojos a su altura: desde arriba se ve corrido.",
+      "No te recargues en la mesa mientras pesas: el fiel se mueve."
     ],
     "fuentes": "Limpieza y no lubricar: manual OHAUS (F2). Recipiente, objetos calientes y cargarla de la base: buenas prácticas de laboratorio escolar (no están en el manual)."
   },
@@ -634,7 +713,7 @@
       "consecuencia": "El aire caliente mueve el brazo: el fiel tiembla y no se detiene; la lectura cambia sola.",
       "sonido": "siseo",
       "se_corrige": "Dejar enfriar el objeto y volver a pesar.",
-      "nota_cuando": "se pone un objeto marcado como caliente",
+      "nota_cuando": "se pone el crisol a 44 °C o más; se quita solo cuando se enfría",
       "etiqueta": "Pesar un objeto caliente"
     },
     {
@@ -653,6 +732,39 @@
       "se_corrige": "Ponerla en la mesa y volver a ajustar el cero.",
       "nota_cuando": "la toman del platillo o del brazo",
       "etiqueta": "Cargarla del platillo o del brazo"
+    },
+    {
+      "id": "orden_pesas",
+      "cuando": "orden_mal",
+      "consecuencia": "El fiel no llega a la raya o se queda en el tope: con la pesa chica no se alcanza lo que le toca a la grande.",
+      "se_corrige": "Empezar por la pesa de 500 g, luego la de 100 g y al final la de 10 g.",
+      "nota_cuando": "se suelta una pesa chica (arriba de cero) sin que las más grandes estén en su muesca",
+      "etiqueta": "Mover una pesa chica antes que la grande"
+    },
+    {
+      "id": "recargarse",
+      "cuando": "recargado",
+      "consecuencia": "La mesa se mueve, el fiel brinca y no se detiene mientras la mano siga ahí.",
+      "sonido": "golpe suave contra el tope",
+      "se_corrige": "Quitar la mano de la mesa y esperar a que el fiel se detenga.",
+      "nota_cuando": "un dedo se queda quieto sobre la mesa más de 0.7 s",
+      "etiqueta": "Recargarse en la mesa"
+    },
+    {
+      "id": "paralaje",
+      "cuando": "respondio y no a_la_altura",
+      "consecuencia": "La respuesta no se acepta: desde arriba el fiel se ve corrido de la raya.",
+      "se_corrige": "Bajar la vista a la altura del fiel (o leer de cerca) y volver a leer.",
+      "nota_cuando": "se da la respuesta mirando la balanza desde arriba",
+      "etiqueta": "Leer el fiel desde arriba"
+    },
+    {
+      "id": "tocar_caliente",
+      "cuando": "toco_caliente",
+      "consecuencia": "La mano se pone roja y suelta el crisol: quema aunque ya no se vea rojo.",
+      "se_corrige": "Esperar a que el aire deje de temblar encima del crisol.",
+      "nota_cuando": "se toca el crisol a 49 °C o más",
+      "etiqueta": "Tocar el crisol caliente"
     }
   ],
   "resultado": {
@@ -900,6 +1012,39 @@
         ],
         "correcta": 1,
         "porque": "Densidad = masa ÷ volumen = 86.4 ÷ 32 = 2.7 g/mL."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "¿Desde dónde se lee el fiel?",
+        "opciones": [
+          "Desde arriba",
+          "Con los ojos a su altura",
+          "Desde el lado del platillo"
+        ],
+        "correcta": 1,
+        "porque": "Desde arriba o desde abajo el fiel parece corrido de la raya: es el error de paralaje."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "Mientras pesas te recargas en la mesa. ¿Qué pasa?",
+        "opciones": [
+          "Nada",
+          "El fiel se mueve y la lectura cambia",
+          "La balanza marca más masa"
+        ],
+        "correcta": 1,
+        "porque": "La balanza siente cualquier empujón de la mesa: las manos van fuera mientras el fiel se detiene."
+      },
+      {
+        "nivel": "secundaria",
+        "pregunta": "Acabas de calentar un crisol. ¿Cuándo lo pesas?",
+        "opciones": [
+          "En cuanto sale del fuego",
+          "Cuando ya se enfrió",
+          "Da igual"
+        ],
+        "correcta": 1,
+        "porque": "Caliente quema y, además, el aire que sube sobre él mueve el platillo: la lectura no se detiene."
       }
     ],
     "retos": [
@@ -964,7 +1109,7 @@
       {
         "id": "sal",
         "nivel": "prepa",
-        "texto": "Pesa 25.0 g de sal sin ensuciar el platillo.",
+        "texto": "Pesa la sal sin ensuciar el platillo y escribe cuánta hay.",
         "condiciones": [
           {
             "texto": "Usar el vidrio de reloj",
@@ -981,7 +1126,37 @@
         ],
         "tiempo_s": 180,
         "titulo": "Reto: pesar sal",
-        "nota": "la página todavía no deja servir sal de a poco: la muestra «sal» trae 25 g fijos"
+        "arranque": {
+          "cero": 0
+        }
+      },
+      {
+        "id": "crisol",
+        "nivel": "secundaria",
+        "titulo": "Reto: el crisol",
+        "texto": "El crisol acaba de salir del fuego. Pésalo sin quemarte y sin que el calor mueva el fiel.",
+        "arranque": {
+          "cero": 0
+        },
+        "condiciones": [
+          {
+            "texto": "Pesar el crisol",
+            "se_cumple": "muestra == crisol_caliente"
+          },
+          {
+            "texto": "Sin tocarlo ni pesarlo caliente (sin errores de cuidado)",
+            "se_cumple": "errores_de_cuidado == 0"
+          },
+          {
+            "texto": "El fiel en cero al responder",
+            "se_cumple": "en_cero"
+          },
+          {
+            "texto": "La respuesta coincide con la masa (± 0.1 g)",
+            "se_cumple": "respuesta == masa_muestra (± 0.1 g)"
+          }
+        ],
+        "tiempo_s": 150
       },
       {
         "id": "densidad",
@@ -1052,11 +1227,168 @@
     "p500",
     "p100",
     "p10",
+    "altura",
     "cerca",
     "leer",
     "quitar",
     "guardar",
     "limpiar",
     "guardarla"
-  ]
+  ],
+  "practicas": {
+    "nota": "Encargo «Balanza al nivel del mechero»: cada práctica con su Guíame. Empiezan con la balanza ya en la mesa, limpia y en cero (cargarla y ajustarla es la práctica «Pesar un sólido»).",
+    "polvo": {
+      "titulo": "Pesar un polvo",
+      "arranque": {
+        "cargada": "en_mesa",
+        "cero": 0,
+        "platillo_limpio": true
+      },
+      "pista": "El polvo nunca va directo al platillo: pesa el vidrio de reloj, luego con la sal, y resta",
+      "listo": "Pesaste por diferencia: primero el vidrio de reloj vacío, luego con la sal, y restaste. El platillo quedó limpio.",
+      "guia": [
+        {
+          "id": "vidrio",
+          "titulo": "El vidrio de reloj",
+          "texto": "La sal no va directo al platillo. Lleva con el dedo el vidrio de reloj (el plato de vidrio de la mesa) hasta el centro del platillo.",
+          "apunta": "balanza_platillo",
+          "se_cumple": "recipiente"
+        },
+        {
+          "id": "pv",
+          "titulo": "Pesar el vidrio vacío",
+          "texto": "Equilibra de la pesa grande a la chica: la de 500 g, la de 100 g y al final la de 10 g, hasta que el fiel quede en la raya.",
+          "apunta": "balanza_jinete_10g",
+          "se_cumple": "recipiente y en_cero durante 1 s"
+        },
+        {
+          "id": "altura",
+          "titulo": "Ojos a la altura del fiel",
+          "texto": "Agáchate a la altura del fiel: arrastra hacia arriba en un espacio vacío hasta verlo de frente y confirma que está en la raya.",
+          "apunta": "balanza_fiel",
+          "se_cumple": "a_la_altura"
+        },
+        {
+          "id": "leer_v",
+          "titulo": "Anotar el vidrio",
+          "texto": "Suma lo que marcan las pesas en los brazos y escribe la masa del vidrio vacío.",
+          "apunta": "balanza_brazo",
+          "se_cumple": "respondio y respuesta == lectura (± 0.1 g)",
+          "pide_respuesta": true
+        },
+        {
+          "id": "sal",
+          "titulo": "La sal, en el vidrio",
+          "texto": "Lleva la sal con el dedo hasta el vidrio de reloj que está en el platillo.",
+          "apunta": "balanza_platillo",
+          "se_cumple": "recipiente y muestra == sal"
+        },
+        {
+          "id": "ps",
+          "titulo": "Pesar vidrio y sal",
+          "texto": "Equilibra otra vez, de la pesa grande a la chica, hasta que el fiel quede en la raya.",
+          "apunta": "balanza_jinete_10g",
+          "se_cumple": "muestra == sal y en_cero durante 1 s"
+        },
+        {
+          "id": "restar",
+          "titulo": "Restar el vidrio",
+          "texto": "Otra vez con los ojos a la altura del fiel: a lo que marcan los brazos réstale la masa del vidrio vacío y escribe cuánta sal hay.",
+          "apunta": "balanza_brazo",
+          "se_cumple": "respondio y respuesta == lectura − 18.4 (± 0.1 g)",
+          "pide_respuesta": true
+        },
+        {
+          "id": "quitar",
+          "titulo": "Vaciar el platillo",
+          "texto": "Arrastra la sal y el vidrio de reloj de regreso a la mesa.",
+          "apunta": "balanza_platillo",
+          "se_cumple": "carga == 0"
+        },
+        {
+          "id": "guardar",
+          "titulo": "Pesas a cero",
+          "texto": "Desliza las pesas de vuelta a su cero: la flecha señala la que falta.",
+          "apunta": "balanza_jinete_10g",
+          "se_cumple": "carga == 0 y lectura == 0"
+        },
+        {
+          "id": "limpiar",
+          "titulo": "Limpiar el platillo",
+          "texto": "Frota el platillo vacío con el paño seco: desliza el dedo de ida y vuelta sobre él.",
+          "apunta": "balanza_platillo",
+          "se_cumple": "carga == 0 y lectura == 0 y platillo_limpio"
+        }
+      ]
+    },
+    "caliente": {
+      "titulo": "Pesar algo que estuvo al fuego",
+      "arranque": {
+        "cargada": "en_mesa",
+        "cero": 0,
+        "platillo_limpio": true
+      },
+      "pista": "El crisol acaba de salir del fuego: no se toca ni se pesa hasta que se enfría",
+      "listo": "Esperaste a que el crisol se enfriara: caliente quema y, además, el aire que sube mueve el fiel.",
+      "guia": [
+        {
+          "id": "esperar",
+          "titulo": "Esperar a que se enfríe",
+          "texto": "El crisol acaba de salir del fuego: el aire tiembla encima de él. No lo toques ni lo peses: espera a que deje de temblar.",
+          "apunta": "balanza_platillo",
+          "se_cumple": "crisol_frio"
+        },
+        {
+          "id": "crisol",
+          "titulo": "Poner el crisol",
+          "texto": "Ya está frío. Llévalo con el dedo hasta el centro del platillo y suéltalo.",
+          "apunta": "balanza_platillo",
+          "se_cumple": "muestra == crisol_caliente"
+        },
+        {
+          "id": "pc",
+          "titulo": "Equilibrar",
+          "texto": "De la pesa grande a la chica: la de 500 g, la de 100 g y al final la de 10 g, hasta que el fiel quede en la raya.",
+          "apunta": "balanza_jinete_10g",
+          "se_cumple": "muestra == crisol_caliente y en_cero durante 1 s"
+        },
+        {
+          "id": "altura",
+          "titulo": "Ojos a la altura del fiel",
+          "texto": "Agáchate a la altura del fiel: arrastra hacia arriba en un espacio vacío hasta verlo de frente y confirma que está en la raya.",
+          "apunta": "balanza_fiel",
+          "se_cumple": "a_la_altura"
+        },
+        {
+          "id": "leer",
+          "titulo": "Leer la masa",
+          "texto": "Suma lo que marca cada pesa en los brazos (esa es la masa) y escríbela.",
+          "apunta": "balanza_brazo",
+          "se_cumple": "respondio y respuesta == lectura (± 0.1 g)",
+          "pide_respuesta": true
+        },
+        {
+          "id": "quitar",
+          "titulo": "Quitar el crisol",
+          "texto": "Arrastra el crisol del platillo de regreso a la mesa.",
+          "apunta": "balanza_platillo",
+          "se_cumple": "carga == 0"
+        },
+        {
+          "id": "guardar",
+          "titulo": "Pesas a cero",
+          "texto": "Desliza las pesas de vuelta a su cero: la flecha señala la que falta.",
+          "apunta": "balanza_jinete_10g",
+          "se_cumple": "carga == 0 y lectura == 0"
+        },
+        {
+          "id": "limpiar",
+          "titulo": "Limpiar el platillo",
+          "texto": "Frota el platillo vacío con el paño seco: desliza el dedo de ida y vuelta sobre él.",
+          "apunta": "balanza_platillo",
+          "se_cumple": "carga == 0 y lectura == 0 y platillo_limpio"
+        }
+      ]
+    }
+  }
 }

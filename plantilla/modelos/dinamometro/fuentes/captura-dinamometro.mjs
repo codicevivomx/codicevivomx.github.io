@@ -184,6 +184,11 @@ if (va("toques")) {
     const j = await E("jalon_N"); await foto("cel-jalando.png"); await puntero("arriba", p.x, p.y + 20); await w(500);
     anota("jalar el gancho hacia abajo estira el resorte; al soltar regresa", j > 0.1 && (await E("jalon_N")) === 0 && (await E("colgado")) === "aluminio", { j }); }
   await quieto();
+  // 17 dic (M13): con algo colgado, arrastrar desde la argolla hacia un lado lo descuelga (antes jalaba el resorte)
+  { const p = await P("gancho"); await puntero("abajo", p.x, p.y); for (let k = 1; k <= 12; k++) { await puntero("mover", p.x - k * 12, p.y - k * 3); await w(30); }
+    const j = await E("jalon_N"); await puntero("arriba", p.x - 144, p.y - 36); await w(700);
+    anota("con algo colgado, arrastrar desde la argolla hacia un lado lo descuelga y no jala el resorte", j === 0 && (await E("colgado")) === "nada" && (await errores("sobrecarga")) === 0, { j, colgado: await E("colgado") }); }
+  await evalua("__dinamometro.ponerEn('aluminio', 'gancho')"); await quieto();
   // la tuerca: arrastrar de lado
   await arrastrarDe("obj:aluminio", { x: 60, y: 760 });
   anota("arrastrar el aluminio hacia abajo lo descuelga y lo regresa a la mesa (no jala el resorte)", (await E("colgado")) === "nada" && (await E("cero_mm")) === 0 && (await errores("sobrecarga")) === 0);

@@ -44,6 +44,13 @@
       <h1>El mechero</h1>
       <p id="estado" class="estado" aria-live="polite">Apagado</p>
       <div class="barra-fila">
+        <label class="practica-sel">Práctica
+          <select id="practica" aria-label="Práctica">
+            <option value="encender">Encender</option>
+            <option value="combustion">Combustión completa e incompleta</option>
+            <option value="tubo">Calentar un tubo de ensayo</option>
+          </select>
+        </label>
         <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
       </div>
     </header>
@@ -79,6 +86,10 @@
           <button id="a-subir" type="button" aria-label="Subir el alambre 5 mm">▲</button>
           <span id="a-altura-txt">120 mm</span>
           <button id="a-bajar" type="button" aria-label="Bajar el alambre 5 mm">▼</button>
+        </div>
+        <div class="m-calidad" role="group" aria-label="Calidad"><b>Calidad</b>
+          <label><input id="a-manos" type="checkbox" checked> Manos holograma</label>
+          <label>Estilo de manos <select id="a-manos-estilo"><option value="suave">Suave</option><option value="cristal">Cristal</option><option value="holograma">Holograma</option></select></label>
         </div>
       </div>
     </details>

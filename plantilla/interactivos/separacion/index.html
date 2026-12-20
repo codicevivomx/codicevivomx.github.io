@@ -7,14 +7,10 @@
 <link rel="preload" as="image" href="portada.webp" fetchpriority="high">
 <link rel="preload" as="fetch" href="balanza.glb" crossorigin>
 <link rel="preload" as="fetch" href="probeta.glb" crossorigin>
-<link rel="preload" as="fetch" href="mechero.glb" crossorigin>
 <link rel="preload" as="fetch" href="vaso.glb" crossorigin>
 <link rel="preload" as="fetch" href="agitador.glb" crossorigin>
 <link rel="preload" as="fetch" href="embudo.glb" crossorigin>
 <link rel="preload" as="fetch" href="soporte.glb" crossorigin>
-<link rel="preload" as="fetch" href="capsula.glb" crossorigin>
-<link rel="preload" as="fetch" href="tripie.glb" crossorigin>
-<link rel="preload" as="fetch" href="pinzas.glb" crossorigin>
 <link rel="preload" as="fetch" href="separacion.json" crossorigin>
 <link rel="preload" as="fetch" href="sustancias.json" crossorigin>
 <title>Separación de mezclas · demo · Códice Vivo</title>
@@ -95,6 +91,10 @@
         <button id="a-aire" class="boton" type="button">Aire: abrir</button>
         <button id="a-pinzas" class="boton" type="button">Tomar con las pinzas</button>
         <button id="a-bote" class="boton" type="button">Papel al bote</button>
+        <div class="m-calidad" role="group" aria-label="Calidad"><b>Calidad</b>
+          <label><input id="a-manos" type="checkbox" checked> Manos holograma</label>
+          <label>Estilo de manos <select id="a-manos-estilo"><option value="suave">Suave</option><option value="cristal">Cristal</option><option value="holograma">Holograma</option></select></label>
+        </div>
       </div>
     </details>
     <div class="zona-conocer">

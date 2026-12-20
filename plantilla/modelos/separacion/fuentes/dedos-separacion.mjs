@@ -89,12 +89,23 @@ export function crearDedos({ cdp, S, PC, P, w }) {
       for (const f of [0.35, 0.7, 1]) { const q = y ? { x: pos.x, y: pos.y + s * px * f } : { x: pos.x + s * px * f, y: pos.y }; await D.mueve(0, q.x, q.y, t0 + 0.016 * n++); await w(14); }
       return y ? { x: pos.x, y: pos.y + s * px } : { x: pos.x + s * px, y: pos.y };
     },
-    // RASPAR: un jalón sobre la caja de cerillos (px en ms)
-    async raspar(c, { px = 70, ms = 70, pasos = 5 } = {}) {
-      const p = await PC(c); if (!p) return false;
+    // RASPAR (16 dic, el cerillo del mechero): sacar el cerillo del cajón y, tomándolo por la cabeza, llevarlo despacio al
+    // inicio de la lija y dar el jalón (la lija de punta a punta en `ms`), con la hora del dedo
+    async sacar() {
+      const p = await P("sacar"); if (!p) return false;
       await D.baja(0, p.x, p.y); await w(40);
+      for (let k = 1; k <= 10; k++) { await D.mueve(0, p.x + p.dx * 1.2 * k / 10, p.y + p.dy * 1.2 * k / 10); await w(30); }
+      await D.sube(700); return true;
+    },
+    async raspar(c, { ms = 70, pasos = 6 } = {}) {
+      if (!(await S("estado().cerillo_afuera")) && !(await D.sacar())) return false;
+      for (let t = 0; t < 30 && (await S("viajando()")); t++) await w(100);   // la cámara se acerca a la lija
+      await w(300);
+      const l = await P("lija"), h = await P("cabeza"); if (!l || !h) return false;
+      await D.baja(0, h.x, h.y); await w(40);
       const t0 = Date.now() / 1000;
-      for (let k = 1; k <= pasos; k++) { await D.mueve(0, p.x + px * k / pasos, p.y - px * 0.25 * k / pasos, t0 + ms / 1000 * k / pasos); await w(ms / pasos); }
+      for (let k = 1; k <= 8; k++) { await D.mueve(0, h.x + (l.de.x - h.x) * k / 8, h.y + (l.de.y - h.y) * k / 8, t0 + 0.7 * k / 8); await w(60); }
+      for (let k = 1; k <= pasos; k++) { await D.mueve(0, l.de.x + (l.a.x - l.de.x) * k / pasos, l.de.y + (l.a.y - l.de.y) * k / pasos, t0 + 0.73 + ms / 1000 * k / pasos); await w(Math.max(8, ms / pasos)); }
       await D.sube(500); return true;
     },
     // GIRO: el dedo cae en la pieza, sale a un radio y da la vuelta alrededor del centro (grados de dedo; + = hacia la derecha por abajo)

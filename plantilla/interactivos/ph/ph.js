@@ -17,9 +17,11 @@ import { crearCamara } from "../kit/camara.js";
 import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
-import { sonar, alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
-import { preparar, tocar as suena } from "../sonidos-piezas/sonidos.js";   // sonidos propios (CC0): la gota del gotero y la tira que sale del envase
-preparar(["gotero", "tira"]);
+import { alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { crearSonido } from "../kit/caquiztli.js";
+const SON = crearSonido({ pieza: "ph" });
+// la gota del gotero y la tira que sale del envase ya van por Caquiztli (antes, sonidos-piezas/sonidos.js)
+
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
 import { crearGuiame } from "../kit/guiame.js";
@@ -344,7 +346,7 @@ function sacarGotero(id, alterno = false) {           // tocar el frasco: su got
   }
   if (G.de && G.k < 1 && G.pose !== "cerrado") return;
   const sobre = E.tira === "seca" || (E.tira === "mojada" && TIRA.muestra && E.tira_de === id) ? "la_tira" : "el_vaso";
-  E.gotero_fuera = id; sonar.vidrio(); vibrar(6);
+  E.gotero_fuera = id; SON.suena("gotero.asienta"); vibrar(6);
   moverGotero(id, "fuera", sobre);
 }
 function regresarGotero(id = G.id, rapido = false) {
@@ -358,7 +360,7 @@ function regresarGotero(id = G.id, rapido = false) {
   else moverGotero(id, "cerrado");
   G.activo = false; G.pend = 0; G.gota = null;
   E.gotero_fuera = "nada"; E.gotero_sobre = "nada"; E.punta_toco = false; E.gotero_cambiado = false;
-  sonar.vidrio(); cambio();
+  SON.suena("gotero.asienta"); cambio();
 }
 function goteroApretar(t = performance.now()) {      // dedo en el gotero: la gota empieza a formarse
   if (!goteroListo()) return;
@@ -382,7 +384,7 @@ function goteroEnOtro(otro) {                        // el gotero se metió en o
   G.otro = otro; moverGotero(id, "otro", E.gotero_sobre, 500);
   setTimeout(() => {
     f.m.sumar(FR[id].m.clonar(), 0.3); f.contaminado = true; contar();
-    E.gotero_cambiado = true; sonar.vidrio(); cambio();
+    E.gotero_cambiado = true; SON.suena("gotero.asienta"); cambio();
     setTimeout(() => { if (G.id === id && G.pose === "otro") { E.gotero_cambiado = false; moverGotero(id, "cerrado"); E.gotero_fuera = "nada"; E.gotero_sobre = "nada"; } }, 2600);
   }, 520);
 }
@@ -400,12 +402,12 @@ function caeGota(id) {                               // del gotero de un frasco:
   const sobre = E.gotero_sobre, a = sobre === "la_tira" ? puntoTira() : new THREE.Vector3(de.x, sobreVaso(), de.z);
   soltarGota(id, de, a, () => {
     const gota = f.m.sacar(GOTA);
-    if (sobre === "la_tira") { mojarTira(id, 1, gota); suena("gotero"); }
+    if (sobre === "la_tira") { mojarTira(id, 1, gota); SON.suena("gota.cae"); }
     else {
       VC.m.sumar(gota, GOTA);
       if (id === "vinagre") E.vaso_vinagre_gotas++;
       else if (id === "bicarbonato") { E.vaso_bicarbonato_gotas++; E.gotas_desde_lectura++; }
-      suena("gotero", { gan: 0.7 });
+      SON.suena("gota.cae", { fuerza: 0.7 });
     }
     vibrar(4); E.respondio = false; cambio();
   }, colorDe(f.m));
@@ -428,7 +430,7 @@ function nuevaTira() {                               // el envase: sale una tira
     aviso(E.tira === "seca" ? "Ya hay una tira nueva en el azulejo: ponle una gota." : "Primero tira la usada al bote: arrástrala hasta el bote, al frente a la izquierda.");
     return;
   }
-  E.envase_cerrado = false; sonar.pinza();
+  E.envase_cerrado = false; SON.suena("envase.abre");
   Object.assign(TIRA, { muestra: null, hex: null, hex2: null, mancha: false, tMojada: 0, gotas: 0 });
   Object.assign(E, { tira: "seca", tira_de: "nada", gotas_en_la_tira: 0, tiempo_mojada_s: 0, ph_de_la_tira: 0, posicion_en_la_carta: 0, sumergio: false, tira_reusada: false, zona_tocada: false, respondio: false, respuesta: "nada" });
   E.fantasma = 0; E.escala = 0;
@@ -438,7 +440,7 @@ function nuevaTira() {                               // el envase: sale una tira
   moverTira("azulejo", 650, poseTira("envase"));
   cambio();
 }
-function cerrarEnvase() { if (E.envase_cerrado) return; E.envase_cerrado = true; sonar.pinza(); vibrar(6); cambio(); }
+function cerrarEnvase() { if (E.envase_cerrado) return; E.envase_cerrado = true; SON.suena("envase.cierra"); vibrar(6); cambio(); }
 function pintarMancha(m, hex) { m.uniforms.uSeco.value.set("#" + hex); m.userData.hex = hex; }
 // la gota cae en la tira: su color (el de la carta para su pH) avanza desde la punta; una segunda sustancia la mezcla
 function mojarTira(id, n = 1, gota = null) {
@@ -484,7 +486,7 @@ function tirarTira() {                               // al bote
   E.fantasma = 0; E.escala = 0; charco.visible = false;
   Object.assign(TIRA, { muestra: null, hex: null, hex2: null, mancha: false, gotas: 0 });
   if (G.id && E.gotero_sobre === "la_tira" && E.gotero_fuera !== "nada") moverGotero(G.id, "fuera", "el_vaso");
-  suena("tira"); cambio();
+  SON.suena("tira.sale"); cambio();
 }
 function sumergirTira(id) {                          // la tira al frasco: el tinte se suelta y lo contamina
   const f = FR[id];
@@ -498,7 +500,7 @@ function sumergirTira(id) {                          // la tira al frasco: el ti
       TIRA.hex2 = colorDePH(f.m.ph(), CARTA_C); mojar(matZona, puntoTira(), mezclarHex(TIRA.hex, TIRA.hex2, 0.5), { radio: ZONA_LARGO * 1.3, dur: 1.2 });
       actualizarLecturaTira();
     } else mojarTira(id, 2);
-    sonar.gota(0.3); vibrar(25);
+    SON.suena("tira.sumerge", { fuerza: 0.5 }); vibrar(25);
     setTimeout(() => { T.espera = false; moverTira("azulejo", 500); }, 700);
     cambio();
   }, 460);
@@ -532,12 +534,12 @@ function sigPipeta() {
     pipeta.updateMatrixWorld(true);
     const de = pipeta.localToWorld(new THREE.Vector3(0, -0.001, 0));
     P.fase = "gota";
-    soltarGota("pipeta", de, puntoTira(), () => { mojarTira("mezcla", 1, VC.m.sacar(GOTA)); suena("gotero"); vibrar(4); sigPipeta(); cambio(); }, colorDe(VC.m));
+    soltarGota("pipeta", de, puntoTira(), () => { mojarTira("mezcla", 1, VC.m.sacar(GOTA)); SON.suena("gota.cae"); vibrar(4); sigPipeta(); cambio(); }, colorDe(VC.m));
     return;
   }
   P.de = { p: pipeta.position.clone(), q: pipeta.quaternion.clone() }; P.a = posePipeta(sig); P.fase = sig; P.t0 = performance.now();
   P.dur = sig === "tira" ? 520 : sig === "casa" ? 420 : 300;
-  if (sig === "carga") sonar.gota(0.2);
+  if (sig === "carga") SON.suena("pipeta.carga", { fuerza: 0.3 });
   cambio();
 }
 
@@ -553,6 +555,7 @@ function aparienciaDe(m, tinte) {
 
 // ---------------------------------------------------------------- cada cuadro: lo que se mueve
 let tSonido = 0, tBurbuja = 0;
+SON.seguir("mezcla.burbujea", () => (performance.now() - tBurbuja < 300 ? 0.6 : 0));   // efervescencia: suena mientras se ven burbujas
 function actualizarModelo(t, dt) {
   if (!tiraNodo) return;
   const h = dt / 1000;
@@ -617,7 +620,7 @@ function actualizarModelo(t, dt) {
       burbujas.setMatrixAt(i, m4);
     }
     burbujas.instanceMatrix.needsUpdate = true;
-    if (t - tBurbuja > 280) { sonar.hervor(); tBurbuja = t; }
+    tBurbuja = performance.now();
   }
 }
 
@@ -666,7 +669,7 @@ const TEXTO_LECTURA = {
   clasificar_mal: (s) => `Tu tira marca ${s.ph_de_la_tira}: ${s.ph_de_la_tira < 7 ? "menos de 7 es ácido" : s.ph_de_la_tira > 7 ? "más de 7 es básico" : "el 7 es neutro"}. Mira la escala iluminada.`,
 };
 const ORDEN_LECTURA = ["leer_tarde", "color_equivocado", "clasificar_mal"];
-function alEntrarError(e, s) { aviso(TEXTO_ERROR[e.id]?.(s) || e.consecuencia, 6500); vibrar(30); sonar.tope(0.4); cambio(); }
+function alEntrarError(e, s) { aviso(TEXTO_ERROR[e.id]?.(s) || e.consecuencia, 6500); vibrar(30); SON.suena("error.avisa", { fuerza: 0.4 }); cambio(); }
 
 // anotar en la carta de cerca: ácido, neutro o básico (con el número del campo donde quedó la tira)
 function anotar(clas) {
@@ -674,14 +677,14 @@ function anotar(clas) {
   if (E.tira === "anotada") return "Esta tira ya está anotada. Tírala al bote y usa una nueva para la siguiente.";
   if (!(E.posicion_en_la_carta >= 1)) return "Primero arrastra la tira junto al color que más se le parece.";
   const reto = !!PRUEBA?.reto.activo, s = L.derivar({ ...estado(), respuesta: clas, respondio: true });
-  if (s.ph_de_la_tira === 0) { sonar.tope(0.4); return TIRA.mancha ? "La tira tiene la mancha del dedo: no se puede leer. Usa una nueva." : E.tira_reusada ? "La tira tiene dos sustancias: no coincide con ningún campo. Usa una nueva." : "La tira está empapada y corrida: no se puede leer. Usa una nueva con una sola gota."; }
+  if (s.ph_de_la_tira === 0) { SON.suena("error.avisa", { fuerza: 0.4 }); return TIRA.mancha ? "La tira tiene la mancha del dedo: no se puede leer. Usa una nueva." : E.tira_reusada ? "La tira tiene dos sustancias: no coincide con ningún campo. Usa una nueva." : "La tira está empapada y corrida: no se puede leer. Usa una nueva con una sola gota."; }
   const malos = ORDEN_LECTURA.map((id) => LECTURA.find((e) => e.id === id)).filter((e) => e && e.f(s));
   for (const e of malos) sesion.error(e.id);
   const real = TIRA.muestra.ph();
   sesion.anotar("lecturas", { sustancia: E.tira_de, leido: E.posicion_en_la_carta, real: +real.toFixed(2), dif: E.posicion_en_la_carta - phDeTira(real), clas, reto: reto ? PRUEBA.actual().id : null });
   if (malos.some((e) => e.id === "color_equivocado")) { E.fantasma = s.ph_de_la_tira; E.fantasmaHasta = performance.now() + 9000; }
   if (malos.some((e) => e.id === "clasificar_mal")) { E.escala = 1; E.escalaHasta = performance.now() + 7000; }
-  if (malos.length) { vibrar(30); sonar.tope(0.4); cambio(); return TEXTO_LECTURA[malos[0].id](s); }
+  if (malos.length) { vibrar(30); SON.suena("error.avisa", { fuerza: 0.4 }); cambio(); return TEXTO_LECTURA[malos[0].id](s); }
   if (E.posicion_en_la_carta !== s.ph_de_la_tira) { cambio(); return "Casi: compara con los campos de junto, ¿cuál se parece más?"; }
   // anotada
   E.respuesta = clas; E.respondio = true; E.tira = "anotada";
@@ -691,7 +694,7 @@ function anotar(clas) {
   const nombreClas = { acido: "ácido", neutro: "neutro", basico: "básico" }[clas];
   aviso(E.tira_de === "mezcla" ? (fila.ph === 7 ? `¡Marca 7: neutralizaste el vinagre! (${E.vaso_bicarbonato_gotas} gotas de bicarbonato)` : `Anotado: la mezcla marca ${fila.ph}, ${nombreClas}. ${fila.ph < 7 ? "Agrega más bicarbonato." : ""}`)
     : `Anotado: ${DEL[E.tira_de]} marca ${fila.ph}, ${nombreClas}.`, 3500);
-  sonar.revolver?.(); vibrar(10);
+  SON.suena("tabla.anota"); vibrar(10);
   if (reto) {
     const id = PRUEBA.actual().id;
     if (id === "neutralizar" && fila.ph >= 7 && E.tira_de === "mezcla") PRUEBA.revisar(estado(), { final: true });
@@ -1117,7 +1120,7 @@ function conectarCarta() {
 function ponerEnCarta(n) {
   if (E.tira === "anotada" || n === E.posicion_en_la_carta) return;
   E.posicion_en_la_carta = n; E.respondio = false; E.fantasma = 0;
-  if (n >= 1) sonar.pinza();
+  if (n >= 1) SON.suena("carta.marca", { fuerza: 0.6 });
   cambio();
 }
 function abrirCerca() {
@@ -1206,8 +1209,8 @@ function abrirCajon(v = true) {
     boton("gota-vaso", "Una gota del vaso chico", "En la tira, con el gotero de plástico.", medirVaso),
     boton("tirar", "Tirar la tira al bote", "Cada sustancia lleva una tira nueva.", tirarTira),
     boton("cerrar", "Cerrar el envase de tiras", E.envase_cerrado ? "Ya está cerrado." : "Que no les entre humedad.", cerrarEnvase),
-    boton("frascos", "Frascos nuevos", E.frascos_contaminados ? `${E.frascos_contaminados} contaminado(s): avisa a tu maestra o maestro.` : "Los cinco, limpios y llenos.", () => { for (const id of ORDEN) { FR[id].m.vaciar().agregar(id, FRASCO_ML); FR[id].contaminado = false; FR[id].tinte = null; } contar(); sonar.vidrio(); cambio(); }),
-    boton("lavar", "Lavar el vaso chico", "Lo deja vacío y limpio.", () => { VC.m.vaciar(); E.vaso_vinagre_gotas = 0; E.vaso_bicarbonato_gotas = 0; E.gotas_desde_lectura = 0; sonar.servir(); cambio(); }),
+    boton("frascos", "Frascos nuevos", E.frascos_contaminados ? `${E.frascos_contaminados} contaminado(s): avisa a tu maestra o maestro.` : "Los cinco, limpios y llenos.", () => { for (const id of ORDEN) { FR[id].m.vaciar().agregar(id, FRASCO_ML); FR[id].contaminado = false; FR[id].tinte = null; } contar(); SON.suena("frascos.repone"); cambio(); }),
+    boton("lavar", "Lavar el vaso chico", "Lo deja vacío y limpio.", () => { VC.m.vaciar(); E.vaso_vinagre_gotas = 0; E.vaso_bicarbonato_gotas = 0; E.gotas_desde_lectura = 0; SON.suena("vaso.lava", { fuerza: 0.6 }); cambio(); }),
   );
   $("cajon-cerrar").focus();
 }
