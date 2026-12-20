@@ -41,7 +41,7 @@ def plano(nombre, hx):
 
 def metal_bandas(nombre, hx, pos, gris):
     """Cromo ilustrado (docs/tlahcuilo.md, «Para A»): escalones duros según la z del reflejo, en el gris de cada parada
-    y teñidos con cv_hex; encima el brillo del sol en blanco. Las bandas siguen el torneado de cada pieza."""
+    y teñidos con cv_hex. Las bandas siguen el torneado de cada pieza."""
     m, nt = npr._nuevo(nombre)
     tc = nt.nodes.new("ShaderNodeTexCoord")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
@@ -58,14 +58,7 @@ def metal_bandas(nombre, hx, pos, gris):
         e.position = p
         e.color = (*[g * c for c in tinte], 1)
     nt.links.new(t, rampa.inputs[0])
-    gl = nt.nodes.new("ShaderNodeBsdfGlossy")
-    gl.inputs["Roughness"].default_value = 0.25
-    s2 = nt.nodes.new("ShaderNodeShaderToRGB")
-    nt.links.new(gl.outputs[0], s2.inputs[0])
-    bw = nt.nodes.new("ShaderNodeRGBToBW")
-    nt.links.new(s2.outputs["Color"], bw.inputs[0])
-    color = npr._mix(nt, rampa.outputs["Color"], (1.0, 1.0, 1.0), npr._escalon(nt, bw.outputs[0], 1.6, 0.03))
-    return npr._salida(m, color)
+    return npr._salida(m, rampa.outputs["Color"])      # sin brillo de sol: en el 4× y el 100× salía como punto blanco
 
 
 def transparentar(m, opacidad):
@@ -170,6 +163,29 @@ luz.sol_tarde(fuerza=4.5, desde=(-0.6, -1.0), elevacion=38)
 luz.cielo_frio(fondo=tuple(npr.lin(PAPEL)))
 sc.render.film_transparent = False
 
+
+def sin_sombra_proyectada(m):
+    """Copia del toon cuya luz sale solo de la normal y el sol (sin sombras de otras piezas): en el brazo, de cerca,
+    las sombras del condensador y del carro salían como manchas cafés de orilla borrosa."""
+    n = m.copy()
+    n.name = m.name + "_limpio"
+    nt = n.node_tree
+    sol = next(o for o in bpy.data.objects if o.type == "LIGHT" and o.data.type == "SUN")
+    hacia_sol = sol.matrix_world.to_3x3() @ Vector((0, 0, 1))
+    for bw in [x for x in nt.nodes if x.type == "RGBTOBW" and x.inputs[0].links
+               and x.inputs[0].links[0].from_node.type == "SHADERTORGB"]:
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        dot = nt.nodes.new("ShaderNodeVectorMath")
+        dot.operation = "DOT_PRODUCT"
+        nt.links.new(geo.outputs["Normal"], dot.inputs[0])
+        dot.inputs[1].default_value = hacia_sol
+        # como el Shader to RGB: sol (4.5 × coseno) + cielo (~0.9)
+        lum = npr._mat(nt, "MULTIPLY_ADD", npr._mat(nt, "MAXIMUM", dot.outputs["Value"], 0.0), 4.5, 0.9)
+        for ln in list(bw.outputs[0].links):
+            nt.links.new(lum, ln.to_socket)
+    return n
+
+
 # lo que no lleva arista fina: caras planas (moleteado y grabado) en su propio objeto, en la colección «sin_aristas»
 sin_aristas = bpy.data.collections.new("sin_aristas")
 sc.collection.children.link(sin_aristas)
@@ -265,6 +281,14 @@ def nodos(*nombres):
 
 
 TODO = nodos("microscopio")
+
+_limpio = {}
+for ob in nodos("micro_brazo"):
+    for s in ob.material_slots:
+        if s.material and s.material.name.startswith("crema"):
+            if s.material.name not in _limpio:
+                _limpio[s.material.name] = sin_sombra_proyectada(s.material)
+            s.material = _limpio[s.material.name]
 
 
 def cuadro(nombre, titulo, objs, direccion, margen=0.1, zoom=1.0, ocultar=()):
