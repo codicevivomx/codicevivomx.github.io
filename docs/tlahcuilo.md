@@ -164,11 +164,20 @@ Arranca la semana del 4 de enero (decisión de Gato): la semana 4 cierra el 29 d
 3. **Opción `deluxe`**: dentro de «Calidad», en Ajustes.
 4. **Arranque**: la deluxe del microscopio empieza la semana del 4 de enero.
 
-Sin decisión todavía; se sigue con esto y se cambia si Gato dice otra cosa:
+## 10. Decisiones de Gato (20 dic)
 
-- **Color de la tinta**: la `--tinta` del códice (#3A2716).
-- **Tope de deluxe**: 250 000 triángulos y dos pasadas, solo en los aparatos que lo aguantan; se confirma al medir.
-- **Después del microscopio**: estereoscopio (comparte materiales), mechero y balanza.
+1. **Tinta del contorno**: el sepia del códice, `--tinta` #3A2716. No negra.
+2. **Tope de deluxe**: 250 000 triángulos (dos pasadas, solo en los aparatos que lo aguantan). Se confirma midiendo en
+   el cel de Gato.
+3. **Alcance del piloto**: 2 unidades por tema, las tres piezas en deluxe:
+   - **Lo vivo de cerca** (Biología 1°): microscopio deluxe + estereoscopio (comparten materiales).
+   - **Separar mezclas** (Química 3°): separación, con la balanza y el mechero como herramientas.
+4. **Estándar «Vivirlo»** para la química: la mano causa todo, los sentidos coinciden, imperfección real, riesgo sin
+   gore con huella, cámara a la altura de los ojos, manos que reaccionan al calor y ojos (aire que ondula, deslumbre,
+   lentes). Está en `docs/vivirlo.md`, con el motor y la prueba automática de cada punto. A Tlahcuilo le toca la
+   pasada de pantalla de los ojos, el azar sembrado de la flama y anotar qué cuadro usa cada gesto.
+
+Orden de A (20 dic): Maitl etapa 1 fusionada → Tlahcuilo antes del 17 de enero, ya pensando en «Vivirlo».
 
 ## Para A · valores de material del microscopio deluxe (C, 19 dic)
 
