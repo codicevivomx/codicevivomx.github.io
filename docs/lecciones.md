@@ -94,6 +94,9 @@ Si una regla estorba, no se salta: se anota la duda en el archivo de carril y Ga
     - el lanzador `plantilla/modelos/kit-instrumentos/fuentes/turno.mjs` lo hace solo: espera el semáforo, lo toma,
       corre el comando y lo vacía al terminar (`--medida` escribe «A · medición pendiente» y cede si aparece otra
       suite; `CARRIL=B` o `C` para los otros carriles).
+    - **`C:\Users\Gato\Documents\pc-ocupada.txt`** (20 dic): mientras exista, Gato está usando la PC y no arranca
+      ninguna suite ni medición, aunque el semáforo esté libre. Lo que ya corre termina su tanda. Lo pone y lo quita
+      Gato (vacío o con una nota); `turno.mjs` lo respeta solo y lo dice en la espera. Sin turno.mjs, se revisa a mano.
 
 14. **Gestos como en la vida real** (regla de Gato, 14 dic, los tres carriles). Antes de diseñar o corregir cualquier
     interacción se describe cómo lo hace una persona real con sus manos: qué mano y qué dedos, en qué dirección, a qué
