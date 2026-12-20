@@ -274,10 +274,7 @@ def objeto(nombre, padre, mats, bm, marco=None):
     ob.parent = padre
     ob.matrix_parent_inverse = Matrix.Identity(4)
     ob.matrix_basis = marco if marco is not None else Matrix.Identity(4)
-    try:
-        me.set_sharpness_by_angle(angle=math.radians(40), keep_sharp_edges=True)
-    except AttributeError:
-        pass
+    me.set_sharp_from_angle(angle=math.radians(40))   # sin aristas duras, la orilla de la punta tuerce las normales (media luna)
     mol, filo = me.attributes.get("moleteado"), me.attributes.get("sharp_edge")
     if mol and filo:                              # las pirámides del moleteado comparten vértices: sin aristas duras
         en_mol = set()
@@ -870,7 +867,8 @@ reporte.append(f"anillo de tensión del macro: {tris(ob)} tri")
 
 
 # 11) frasco gotero de aceite de inmersión (30 mL, vidrio ámbar) con su tapa de rosca y su gotero de goma, para la
-# mesa: nodo micro_aceite en el mismo lugar donde hoy lo arma la página (ACEITE_POS de demo.js: 0.14, 0, −0.07 en el
+# mesa: nodo micro_aceite adelante a la izquierda (−0.13, 0, 0.13 en el glTF), fuera del microscopio en frente, lado y
+# 3/4 (a la derecha tapaba la base, el interruptor y el brazo en la vista de lado; ACEITE_POS de demo.js era 0.14, 0, −0.07 en el
 # glTF). Por dentro se ve la pipeta de vidrio. La gota no viene aquí: la pone el gotero en la práctica (aviso a A).
 def frasco_aceite():
     raiz = bpy.data.objects["microscopio"]
@@ -878,10 +876,10 @@ def frasco_aceite():
     bpy.context.scene.collection.objects.link(nodo)
     nodo.parent = raiz
     nodo.matrix_parent_inverse = Matrix.Identity(4)
-    nodo.location = (0.14, 0.07, 0.0)
+    nodo.location = (-0.13, -0.13, 0.0)
     ambar = material("vidrio_ambar", "vidrio", "9A5B1E", cv_opacidad=0.75)
     etiqueta = material("etiqueta_aceite", "toon", "FFF4D6")
-    franja = material("coral_aceite", "coral", "E8613C")
+    franja = material("coral_aceite", "coral", "E8613C", cv_parejo=1)   # rojo parejo, como el anillo del 4×
     mats = [ambar, etiqueta, franja, M_["negro_mate"], moleteado(M_["negro_mate"]), M_["hule_toon"],
             M_["vidrio_laminilla"], M_["grabado_negro"]]
     bm = bmesh.new()
