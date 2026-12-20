@@ -1,5 +1,5 @@
 {
-  "nota": "Sonidos del mechero (carril C, 9 dic). Todos son CC0 1.0 (dominio público: no piden crédito; se anota de todos modos), verificado en la página de cada sonido. Fuente: freesound.org, vista previa en MP3 de alta calidad. Cambios: recortados, a un canal, con filtro de graves y en MP3 de 72 kbps. Los reproduce ../sonidos.js con el mismo botón de sonido y volumen del kit (sin el sonido prendido no suenan). Pedido al carril A: pasarlos a kit/sonidos/ (ver docs/carriles/C.md, «Pedidos»).",
+  "nota": "Sonidos del mechero (carril C, 9 dic). Todos son CC0 1.0 (dominio público: no piden crédito; se anota de todos modos), verificado en la página de cada sonido. Fuente: freesound.org, vista previa en MP3 de alta calidad. Cambios: recortados, a un canal, con filtro de graves y en MP3 de 72 kbps. Los reproduce el kit (kit/sonido.js, declarados en quemador.js con declararSonidos). Pedido al carril A: pasarlos a kit/sonidos/ (ver docs/carriles/C.md, «Pedidos»).",
   "licencia": "CC0 1.0",
   "url_licencia": "https://creativecommons.org/publicdomain/zero/1.0/",
   "sonidos": {

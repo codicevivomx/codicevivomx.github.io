@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-12T22:49:08.263Z",
+  "fecha": "2026-12-14T20:14:19.366Z",
   "pantalla": "360 × 800 @3",
   "ok": 48,
   "fallas": 0,
@@ -19,8 +19,8 @@
     {
       "prueba": "cuchara · inclinada cae sal según el ángulo (poco < mucho) y al enderezar deja de caer",
       "ok": true,
-      "poco": 0.28,
-      "mucho": 1.95,
+      "poco": 0.29,
+      "mucho": 1.43,
       "derecha": 0
     },
     {
@@ -52,7 +52,7 @@
       "prueba": "piseta · sale más agua mientras más se aprieta",
       "ok": true,
       "poco": 2.1,
-      "mucho": 6.95
+      "mucho": 6.76
     },
     {
       "prueba": "probeta · modo fino: cerca de 50 mL sale la lupa sobre la escala, dentro de la pantalla y sin tapar la marca",
@@ -77,18 +77,18 @@
       "prueba": "probeta · modo fino: con el mismo apretón el agua sube mucho más lento",
       "ok": true,
       "factor": 0.12,
-      "lento": 0.83,
-      "antes": 6.95
+      "lento": 0.84,
+      "antes": 6.76
     },
     {
       "prueba": "probeta · se llega a 50 mL (entre 49.5 y 50.5) apretando apenas al final",
       "ok": true,
-      "mL": 50.26
+      "mL": 50.42
     },
     {
       "prueba": "piseta · apretarla de golpe echa un chorro de más (6 mL) y avisa",
       "ok": true,
-      "mL": 38.361865751634,
+      "mL": 38.47872549019606,
       "aviso": "La apretaste de golpe: salió un chorro de más."
     },
     {
@@ -105,7 +105,7 @@
       "prueba": "probeta · poco inclinada no sale; más inclinada el agua pasa al vaso (50 mL)",
       "ok": true,
       "sinSalir": true,
-      "vaso": 49.99999999999997
+      "vaso": 50.00000000000003
     },
     {
       "prueba": "probeta · al soltarla regresa sola a su lugar",
@@ -132,12 +132,12 @@
       "nada": true,
       "a42": 16.5,
       "quieto": 0,
-      "a60": 41
+      "a60": 41.4
     },
     {
       "prueba": "vaso · con cuidado no rebasa el papel ni salpica",
       "ok": true,
-      "nivel": 33.67931259444561
+      "nivel": 33.260643968814506
     },
     {
       "prueba": "vaso · inclinarlo de golpe derrama de más: rebasa el papel, el filtrado sale turbio y se cuenta",
@@ -151,8 +151,8 @@
     {
       "prueba": "filtrado · inclinando pasa todo a la cápsula por el pico, sin pasar de dos tercios",
       "ok": true,
-      "filtrado": 0.5231581263824309,
-      "capsula": 45.47684187361756
+      "filtrado": 0,
+      "capsula": 46.00000000000002
     },
     {
       "prueba": "cerillo · un toque ya no lo prende: pide rasparlo",
@@ -174,7 +174,7 @@
       "cerillo": "encendido_lejos",
       "r": {
         "hecho": true,
-        "vMax": 1.03
+        "vMax": 0.58
       }
     },
     {
@@ -296,13 +296,13 @@
     {
       "prueba": "alternativos · «Piseta» y «Probeta al vaso» miden y vacían el agua (la probeta va, se inclina y regresa sola)",
       "ok": true,
-      "vaso": 49.999999999999986,
+      "vaso": 50,
       "probeta": 0
     },
     {
       "prueba": "alternativos · «Verter 10 mL» lleva el vaso, vierte unos 10 mL y lo regresa",
       "ok": true,
-      "vertio": 11.1
+      "vertio": 11.2
     },
     {
       "prueba": "alternativos · cerillo y gas encienden el mechero",

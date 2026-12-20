@@ -1,6 +1,6 @@
 // GENERADO por plantilla/modelos/kit-instrumentos/fuentes/hacer-banco-sonidos.mjs: no se edita a mano.
 // Cada sonido que Caquiztli puede elegir (kit/caquiztli-nucleo.js): archivo (desde interactivos/, sin .mp3), material,
-// acción, origen (el objeto para el que se buscó) y peso en KB. 376 sonidos; fuera del banco, por reciclados
+// acción, origen (el objeto para el que se buscó) y peso en KB. 394 sonidos; fuera del banco, por reciclados
 // (un archivo para objetos de distinta etiqueta): 4. Compacto: [archivo, material, acción, origen, KB]; «~/» es
 // «sala-sonidos/candidatos/».
 /** @type {Array<[string, string, string, string, number]>} */
@@ -115,6 +115,12 @@ const C = [
   ["~/estereoscopio-tubos-c","plastico","deslizar","estereoscopio/tubos",20],
   ["~/estereoscopio-tubos-d","plastico","deslizar","estereoscopio/tubos",9],
   ["~/estereoscopio-tubos-e","plastico","deslizar","estereoscopio/tubos",20],
+  ["~/mechero-borboteo-b","agua","burbuja","mechero/borboteo",27.4],
+  ["~/mechero-borboteo-c","agua","burbuja","mechero/borboteo",27.4],
+  ["~/mechero-borboteo-d","agua","burbuja","mechero/borboteo",27.4],
+  ["~/mechero-capsula-b","porcelana","golpe suave","mechero/capsula",15.6],
+  ["~/mechero-capsula-c","porcelana","golpe suave","mechero/capsula",2.5],
+  ["~/mechero-capsula-d","porcelana","golpe suave","mechero/capsula",3.1],
   ["~/mechero-cerillo-b","cerillo","raspar","mechero/cerillo",2.5],
   ["~/mechero-cerillo-c","cerillo","raspar","mechero/cerillo",8.6],
   ["~/mechero-cerillo-d","cerillo","raspar","mechero/cerillo",4.3],
@@ -140,10 +146,22 @@ const C = [
   ["~/mechero-manguera-b","hule","golpe suave","mechero/manguera",9],
   ["~/mechero-manguera-c","hule","golpe suave","mechero/manguera",8.8],
   ["~/mechero-manguera-d","hule","golpe suave","mechero/manguera",11.9],
+  ["~/mechero-papel-b","papel","frotar","mechero/papel",20],
+  ["~/mechero-papel-c","papel","frotar","mechero/papel",20],
+  ["~/mechero-papel-d","papel","frotar","mechero/papel",13.9],
+  ["~/mechero-pinza-madera-b","madera","golpe","mechero/pinza-madera",7.2],
+  ["~/mechero-pinza-madera-c","madera","golpe","mechero/pinza-madera",7],
+  ["~/mechero-pinza-madera-d","madera","golpe","mechero/pinza-madera",3.5],
+  ["~/mechero-pinzas-crisol-b","metal","golpe","mechero/pinzas-crisol",2.7],
+  ["~/mechero-pinzas-crisol-c","metal","golpe","mechero/pinzas-crisol",7.8],
+  ["~/mechero-pinzas-crisol-d","metal","golpe","mechero/pinzas-crisol",8],
   ["~/mechero-sonda-b","metal","golpe suave","mechero/sonda",2.9],
   ["~/mechero-sonda-c","metal","golpe suave","mechero/sonda",9],
   ["~/mechero-sonda-d","metal","golpe suave","mechero/sonda",20.7],
   ["~/mechero-sonda-e","metal","golpe suave","mechero/sonda",12.9],
+  ["~/mechero-tubo-ensayo-b","vidrio","golpe suave","mechero/tubo-ensayo",2.9],
+  ["~/mechero-tubo-ensayo-c","vidrio","golpe suave","mechero/tubo-ensayo",3.5],
+  ["~/mechero-tubo-ensayo-d","vidrio","golpe suave","mechero/tubo-ensayo",3.9],
   ["~/microscopio-carro-b","metal","deslizar","microscopio/carro",20],
   ["~/microscopio-carro-c","metal","deslizar","microscopio/carro",19.8],
   ["~/microscopio-carro-d","metal","deslizar","microscopio/carro",13.9],

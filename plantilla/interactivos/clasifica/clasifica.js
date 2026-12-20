@@ -4,7 +4,9 @@
 // no hay modelo nuevo; las fotos son las del microscopio y el estereoscópico (más 4 nuevas) en el visor de mosaicos.
 // Datos: clasifica.json (copia de plantilla/datos-instrumentos/clasifica.json). Tarjetas pintadas: tarjetas/<id>.webp.
 import { bienvenida } from "../kit/bienvenida.js";
-import { sonar, alternarSonido, vibrar } from "../kit/sonido.js";
+import { alternarSonido, vibrar } from "../kit/sonido.js";
+import { crearSonido } from "../kit/caquiztli.js";
+const SON = crearSonido({ pieza: "clasifica" });
 import { cargarDatos } from "../kit/datos.js";
 import { crearGuiame } from "../kit/guiame.js";
 import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
@@ -94,7 +96,7 @@ const estado = () => ({ ...E });
 // ---------------------------------------------------------------- avisos y consecuencias
 function aviso(t, ms = AVISO_MS) { $("aviso-texto").textContent = t; $("aviso").hidden = false; clearTimeout(tAviso); tAviso = setTimeout(limpiarAvisos, ms); cambio(); }
 function limpiarAvisos() { $("aviso").hidden = true; cambio(); }
-function alEntrarError(e) { aviso(e.consecuencia, 7000); sonar.tope(0.4); vibrar(30); pintarTodo(); }
+function alEntrarError(e) { aviso(e.consecuencia, 7000); SON.suena("error.avisa", { fuerza: 0.4 }); vibrar(30); pintarTodo(); }
 
 // ---------------------------------------------------------------- tarjetas y ficha
 const nombreDe = (id) => POR[id].nombre;
@@ -130,7 +132,7 @@ function abrirFicha(id) {
   pintarPreguntas();
   $("ficha-org").hidden = false; $("v-tarjetas").hidden = true;
   $("mesa").scrollTop = 0;
-  sonar.vidrio(); cambio();
+  SON.suena("ficha.abre"); cambio();
 }
 function cerrarFicha() {
   fichaDe = null; VISOR?.cerrar?.();
@@ -144,7 +146,7 @@ function observar() {
   $("fo-lienzo").setAttribute("aria-label", `Foto real de ${o.nombre.toLowerCase()} con zoom: acerca con dos dedos o con + y −`);
   if (!observados.has(o.id)) { observados.add(o.id); sesion.anotar("observados", { id: o.id }); }
   if (o.id === "levadura") E.observo_levadura = true;
-  sonar.revolver(); recalcular(); pintarRejilla(); cambio();
+  SON.suena("foto.observa"); recalcular(); pintarRejilla(); cambio();
 }
 function pintarPreguntas() {
   const o = POR[fichaDe], caja = $("fo-preguntas"); caja.replaceChildren();
@@ -171,7 +173,7 @@ function contestar(f, k) {
   const o = POR[fichaDe], ok = k === 0;
   resp[o.id][f] = ok;
   sesion.anotar("fichas", { id: o.id, funcion: f, ok });
-  if (ok) { sonar.pesa(); vibrar(10); } else { sonar.tope(0.25); vibrar(20); }
+  if (ok) { SON.suena("respuesta.bien"); vibrar(10); } else { SON.suena("respuesta.mal", { fuerza: 0.25 }); vibrar(20); }
   recalcular(); pintarPreguntas(); pintarRejilla(); pintarGrupos(); cambio();
   if (FUNCIONES.every(([q]) => resp[o.id][q] === true)) aviso(`${o.nombre}: se nutre, se relaciona y se reproduce. ${rasgos(o)}.`, 4000);
 }
@@ -192,7 +194,7 @@ function chip(id) {
       t.append(m);
     }
   }
-  b.addEventListener("click", () => { if (arrastre?.movio) return; selCarta = selCarta === id ? null : id; sonar.interruptor?.(); pintarGrupos(); cambio(); });
+  b.addEventListener("click", () => { if (arrastre?.movio) return; selCarta = selCarta === id ? null : id; SON.suena("tarjeta.elige", { fuerza: 0.5 }); pintarGrupos(); cambio(); });
   b.addEventListener("pointerdown", (ev) => empezarArrastre(ev, id));
   return b;
 }
@@ -213,11 +215,11 @@ function pintarGrupos() {
     const crit = document.createElement("div"); crit.className = "criterio";
     const l1 = document.createElement("label"); l1.textContent = "Se nutre: ";
     const s1 = document.createElement("select"); s1.id = `crit-${c.n}-nutre`; opciones(s1, nutres, c.nutre);
-    s1.addEventListener("change", () => { c.nutre = s1.value; sonar.interruptor?.(); recalcular(); pintarGrupos(); cambio(); });
+    s1.addEventListener("change", () => { c.nutre = s1.value; SON.suena("criterio.cambia"); recalcular(); pintarGrupos(); cambio(); });
     l1.append(s1);
     const l2 = document.createElement("label"); l2.textContent = "Se reproduce: ";
     const s2 = document.createElement("select"); s2.id = `crit-${c.n}-repro`; opciones(s2, L.datos.criterios.reproduce, c.reproduce);
-    s2.addEventListener("change", () => { c.reproduce = s2.value; sonar.interruptor?.(); recalcular(); pintarGrupos(); cambio(); });
+    s2.addEventListener("change", () => { c.reproduce = s2.value; SON.suena("criterio.cambia"); recalcular(); pintarGrupos(); cambio(); });
     l2.append(s2);
     crit.append(l1, l2);
     const cu = document.createElement("div"); cu.className = "charola-cuerpo"; cu.dataset.charola = c.n;
@@ -238,7 +240,7 @@ function pintarGrupos() {
 function poner(id, donde) {
   if (!id) return;
   lugar[id] = donde; selCarta = null;
-  sonar.pesa(); vibrar(12);
+  SON.suena("tarjeta.pone"); vibrar(12);
   recalcular(); pintarGrupos(); pintarRejilla(); cambio();
 }
 // arrastrar una tarjeta de la fila (en vertical; en horizontal la fila se recorre)
@@ -313,7 +315,7 @@ function pintarArbol() {
     d.setAttribute("aria-label", r.hoja ? nombres[0] : `Rama con ${nombres.join(", ")}`);
     d.dataset.hojas = hojas(r).join(" ");
     d.append(dibujarArbol(r, { marcas }));
-    const tocar = () => { if (E.comparado) return; const k = selArbol.indexOf(i); if (k >= 0) selArbol.splice(k, 1); else { selArbol.push(i); if (selArbol.length > 2) selArbol.shift(); } sonar.interruptor?.(); pintarArbol(); cambio(); };
+    const tocar = () => { if (E.comparado) return; const k = selArbol.indexOf(i); if (k >= 0) selArbol.splice(k, 1); else { selArbol.push(i); if (selArbol.length > 2) selArbol.shift(); } SON.suena("rama.elige"); pintarArbol(); cambio(); };
     d.addEventListener("click", tocar);
     d.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tocar(); } });
     b.append(d);
@@ -342,21 +344,21 @@ function unir() {
   if (selArbol.length !== 2) return;
   const [a, b] = [...selArbol].sort((x, y) => x - y), nodo = { hijos: [bosque[a], bosque[b]] };
   bosque.splice(b, 1); bosque.splice(a, 1, nodo); selArbol = [a];
-  sonar.revolver(); vibrar(10);
+  SON.suena("arbol.une"); vibrar(10);
   recalcular(); pintarArbol(); cambio();
   selArbol = []; pintarArbol();
 }
 function separar() {
   const i = selArbol[0], n = bosque[i]; if (!n || n.hoja) return;
   bosque.splice(i, 1, ...n.hijos); selArbol = [];
-  sonar.vidrio(); recalcular(); pintarArbol(); cambio();
+  SON.suena("arbol.separa"); recalcular(); pintarArbol(); cambio();
 }
 function comparar() {
   if (!E.arbol_completo) return;
   E.comparado = true; recalcular();
   const r = aciertos();
   sesion.anotar("arbol", { aciertos: r.n, prediccion: E.prediccion });
-  sonar.pesa(); aviso(`${r.n} de 12 con su pariente más cercano bien.`, 4000);
+  SON.suena("arbol.compara"); aviso(`${r.n} de 12 con su pariente más cercano bien.`, 4000);
   pintarArbol(); cambio();
 }
 
@@ -487,7 +489,7 @@ function llegaEuglena() {
   if (E.euglena_llego) return;
   E.euglena_llego = true;
   aviso("Llegó un caso difícil: la euglena. Está en «Grupos», en la fila de tarjetas sin grupo.", 6000);
-  sonar.vidrio(); pintarTodo(); cambio();
+  SON.suena("euglena.llega"); pintarTodo(); cambio();
 }
 function responder(variable, v) {
   if (variable === "prediccion") {
@@ -498,8 +500,8 @@ function responder(variable, v) {
   }
   if (variable === "respuesta_limites") {
     const ops = L.guiame.find((p) => p.id === "limites").pide.opciones;
-    if (v !== ops[0]) { sonar.tope(0.3); return "No exactamente: la euglena no está mal estudiada ni es cosa del color; es que ningún criterio la describe completa."; }
-    E.respuesta_limites = 1; sonar.pesa(); cambio(); return true;
+    if (v !== ops[0]) { SON.suena("respuesta.mal", { fuerza: 0.3 }); return "No exactamente: la euglena no está mal estudiada ni es cosa del color; es que ningún criterio la describe completa."; }
+    E.respuesta_limites = 1; SON.suena("respuesta.bien"); cambio(); return true;
   }
   return true;
 }
@@ -593,7 +595,7 @@ function iniciar() {
 
 // botones
 $("empezar").addEventListener("click", iniciar);
-document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => { sonar.interruptor?.(); irA(b.dataset.vista); }));
+document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => { SON.suena("vista.cambia"); irA(b.dataset.vista); }));
 $("fo-cerrar").addEventListener("click", () => { cerrarFicha(); pintarRejilla(); cambio(); });
 $("fo-observar").addEventListener("click", observar);
 $("b-otro-grupo").addEventListener("click", () => { if (charolas.length < MAX_CHAROLAS) charolas.push(nuevaCharola(charolas.length + 1)); pintarGrupos(); cambio(); });

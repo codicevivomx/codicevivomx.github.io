@@ -1,5 +1,5 @@
 // Sonidos propios de las piezas del carril C: cada objeto con el suyo, CC0 (creditos.json en esta carpeta).
-// Mismo trato que mechero/sonidos.js: el kit (kit/sonido.js) no se toca; estos suenan por su lado pero obedecen
+// Mismo trato que tenía mechero/sonidos.js (ya borrado, 14 dic): el kit (kit/sonido.js) no se toca; estos suenan por su lado pero obedecen
 // al mismo botón de sonido (sonidoActivo) y al mismo volumen (volumenActual), con la misma salida suave: agudos
 // −8 dB desde 2.5 kHz, paso bajo de 5 kHz y compresor. Igualados por su volumen medido.
 // Cada pieza pide solo los suyos: preparar(["embolo", "burbuja"]). Si un archivo falta o el navegador no lo lee,
