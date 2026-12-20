@@ -339,6 +339,34 @@ _negrita = "C:/Windows/Fonts/arialbd.ttf"
 FUENTE = bpy.data.fonts.load(_negrita) if os.path.exists(_negrita) else None
 
 # ---------------------------------------------------------------- 2. objetivos
+def radio_lente(me, c, a):
+    """Radio de la lente frontal del modelo de detalle (desde su centro)."""
+    li = [m.name for m in me.materials].index("lente")
+    return max(((me.vertices[i].co - c) - (me.vertices[i].co - c).dot(a) * a).length
+               for p in me.polygons if p.material_index == li for i in p.vertices)
+
+
+def con_lente(perf, r_l):
+    """Un anillo más en la cara de enfrente, al radio de la lente: la lente queda como disco aparte."""
+    if perf[0][1] < 1e-7 and len(perf) > 1 and abs(perf[1][0] - perf[0][0]) < 0.05 * MM and perf[1][1] > r_l + 0.05 * MM:
+        return [perf[0], (perf[0][0], r_l)] + perf[1:]
+    return perf
+
+
+def lente_al_centro(me, caras, c, a, r_l):
+    """La lente frontal: el disco centrado de radio r_l en la punta (antes salía media luna, por la cara vieja más
+    cercana); el resto de esa cara, cromo."""
+    mats = [m.name for m in me.materials]
+    li, ci = mats.index("lente"), mats.index("cromo_objetivos")
+    for f in caras:
+        d = f.calc_center_median() - c
+        h = d.dot(a)
+        if abs(h) < 0.3 * MM and (d - h * a).length < r_l:
+            f.material_index = li
+        elif f.material_index == li:
+            f.material_index = ci
+
+
 def retractil(nodo, viejo, perf, hn, c, a, u, v):
     """Punta retráctil (40× y 100×): cono y lente frontal en su propio nodo, con una manga que entra en el cañón; el
     resorte, aparte, entre la manga y el hombro del cañón. Los dos con el eje +Z de Blender (+Y en el glTF) a lo largo
@@ -357,6 +385,7 @@ def retractil(nodo, viejo, perf, hn, c, a, u, v):
     bm.faces.layers.int.new("moleteado")
     caras = tornear(bm, perf_p, 96, c, u, v, a)
     material_desde_viejo(bm, caras, me, ("grabado", "banda"))
+    lente_al_centro(me, caras, c, a, radio_lente(me, c, a))
     for f in caras:
         f.smooth = True
     objeto(nodo + "_punta", viejo.parent, me.materials, bm, Matrix.Translation(c) @ giro)
@@ -398,13 +427,15 @@ for nodo, (aumento, na, tubo) in OBJETIVOS.items():
     u = lado.normalized()
     v = a.cross(u)
     b_lo, b_hi = min(hb) - 0.35 * MM, max(hb) + 0.35 * MM
-    perf = cortar(perfil(me, c, a), [b_lo, b_hi])
+    r_l = radio_lente(me, c, a)
+    perf = con_lente(cortar(perfil(me, c, a), [b_lo, b_hi]), r_l)
     bm = bmesh.new()
     bm.faces.layers.int.new("moleteado")          # la capa antes de las caras (crearla después las invalida)
     hn = PUNTA.get(nodo, 0) * MM
     cuerpo = [(hn, r_en(perf, hn))] + [p for p in perf if p[0] > hn + 1e-7] if hn else perf
     caras = tornear(bm, cuerpo, 96, c, u, v, a)
     material_desde_viejo(bm, caras, me, ("grabado", "banda"))
+    lente_al_centro(me, caras, c, a, r_l)
     for f in caras:                               # anillo de color, ancho (1.2 mm)
         f.smooth = True
         if b_lo - 1e-6 < (f.calc_center_median() - c).dot(a) < b_hi + 1e-6 and (f.calc_center_median() - c).length > 8 * MM:
@@ -703,7 +734,11 @@ M_["led"]["cv_hex"] = "EEF4FF"
 # 5b) portafiltros: aro bajo el iris con el filtro azul, que se abre de lado girando en su perno (nodo
 # micro_portafiltros, hijo del condensador, origen en el perno, eje +Z de Blender = +Y del glTF; abre con +1.6 rad,
 # hacia atrás, donde no hay nada abajo que se vea a través del filtro)
-filtro = material("filtro_azul", "vidrio", "2D6CC6", cv_opacidad=0.9)
+# FILTRO_OPACO: Gato decide. Con False (hoy) el filtro es vidrio azul y deja ver, oscuro, lo que tiene detrás (como
+# el real); con True es un disco azul opaco, sin la media luna del condensador encimado.
+FILTRO_OPACO = False
+filtro = (material("filtro_azul", "toon", "2D6CC6") if FILTRO_OPACO
+          else material("filtro_azul", "vidrio", "2D6CC6", cv_opacidad=0.9))
 PERNO = Vector((-13.08, 13.08, 0)) * MM
 
 
@@ -832,6 +867,46 @@ moletear(bm, [(h * MM, r * MM) for h, r in anillo], 23.4 * MM, 25.0 * MM, 0.7 * 
 ob = objeto("anillo_tension", br, [M_["metal_carro"], moleteado(M_["metal_carro"])], bm)
 mac["cv_tension"] = 0.5
 reporte.append(f"anillo de tensión del macro: {tris(ob)} tri")
+
+
+# 11) frasco gotero de aceite de inmersión (30 mL, vidrio ámbar) con su tapa de rosca y su gotero de goma, para la
+# mesa: nodo micro_aceite en el mismo lugar donde hoy lo arma la página (ACEITE_POS de demo.js: 0.14, 0, −0.07 en el
+# glTF). Por dentro se ve la pipeta de vidrio. La gota no viene aquí: la pone el gotero en la práctica (aviso a A).
+def frasco_aceite():
+    raiz = bpy.data.objects["microscopio"]
+    nodo = bpy.data.objects.new("micro_aceite", None)
+    bpy.context.scene.collection.objects.link(nodo)
+    nodo.parent = raiz
+    nodo.matrix_parent_inverse = Matrix.Identity(4)
+    nodo.location = (0.14, 0.07, 0.0)
+    ambar = material("vidrio_ambar", "vidrio", "9A5B1E", cv_opacidad=0.75)
+    etiqueta = material("etiqueta_aceite", "toon", "FFF4D6")
+    franja = material("coral_aceite", "coral", "E8613C")
+    mats = [ambar, etiqueta, franja, M_["negro_mate"], moleteado(M_["negro_mate"]), M_["hule_toon"],
+            M_["vidrio_laminilla"], M_["grabado_negro"]]
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    tapa = [(43.5, 7.6), (43.5, 9.6), (54.4, 9.6), (55.0, 9.0), (55.0, 6.0)]
+    piezas_torneadas(bm, [
+        (0, [(0.0, 0.0), (0.0, 14.5), (0.4, 15.6), (2.0, 16.0), (30.0, 16.0), (31.5, 15.4), (34.5, 13.0), (37.0, 9.0),
+             (38.0, 8.0), (43.5, 7.6)]),                                                     # frasco
+        (1, [(8.0, 16.25), (25.0, 16.25)]),                                                  # etiqueta
+        (2, [(20.5, 16.3), (23.0, 16.3)]),                                                   # franja
+        (3, tapa),
+        (5, [(55.0, 6.0), (56.0, 6.4), (59.0, 6.7), (66.0, 6.4), (70.0, 5.4), (72.5, 3.6), (74.0, 1.2), (74.3, 0.0)]),
+        (6, [(5.0, 0.0), (5.5, 1.2), (8.0, 2.2), (43.5, 2.2)]),                              # pipeta
+    ], 48, Z0, X_, Y_, Z_)
+    moletear(bm, [(h * MM, r * MM) for h, r in tapa], 44.5 * MM, 53.6 * MM, 0.9 * MM, Z0, X_, Y_, Z_, 4, alto=0.5)
+    nt = 0
+    for cuerpo, alto, h in (("ACEITE DE", 2.6, 16.2), ("INMERSIÓN", 2.6, 12.9), ("n = 1.515 · 30 mL", 1.5, 9.8)):
+        nt += texto_en_cilindro(bm, cuerpo, alto * MM, Z0, Vector((0, -1, 0)), Vector((1, 0, 0)), Z_, h * MM,
+                                16.32 * MM, 7)
+    ob = objeto("frasco_aceite", nodo, mats, bm)
+    reporte.append(f"micro_aceite: frasco gotero de 30 mL con tapa, gotero y etiqueta ({nt} tri de letras), "
+                   f"{tris(ob)} tri")
+
+
+frasco_aceite()
 
 
 # ---------------------------------------------------------------- 4. revisar: mismos nodos, pivotes y materiales
