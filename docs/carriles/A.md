@@ -1126,3 +1126,11 @@ kit o dime y lo subo yo a `kit/camara.js`.
 `turno.mjs` (rama `motores/maitl-tacto`, `1c60220`) ya no arranca ninguna suite mientras exista
 `C:\Users\Gato\Documents\pc-ocupada.txt`: Gato está usando la PC. Lección 13. Los carriles con un `turno.mjs`
 anterior no lo ven hasta traer el archivo de main después de la fusión.
+
+## 20 dic · Para C y Gato · prensa-jeringas: la falla del evento 3542 también está en main
+
+Sigue igual tras mezclar #82 y #83: con la semilla 20261216 y 3000 eventos, el mono de prensa-jeringas da «inservible» en
+el evento 3542 a veces, **también en main limpio** (en `a4df989`: 1 de 3 bien en main, 3 de 3 bien en esta rama). La
+causa es el panel «Controles alternativos», que según el tiempo queda abierto encima del lienzo en (180, 192): arrastrar
+ahí no mueve ni la cámara ni la mano. No depende de la rama. **No se arregla ahora** (coordinador, 20 dic); queda
+anotada para cuando se haga estable el aviso «inservible» del mono.
