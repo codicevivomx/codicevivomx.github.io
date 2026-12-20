@@ -6,8 +6,8 @@ llevan arista de tinta (si no, se vuelven una mancha); su silueta sí.
 
     blender -b <microscopio-deluxe.blend> -P hoja-deluxe.py -- <salida.webp> [ancho de cada cuadro, 720] [cuadros: taller,luz,…]
 
-Catorce cuadros (CUADROS; el tercer argumento escoge cuáles): frente, lado, 3/4 del taller, revólver y objetivos; macro
-y micro con el anillo de tensión, carro, objetivos 4× y 100× y ocular de cerca (para leer el grabado); tope de la
+Dieciséis cuadros (CUADROS; el tercer argumento escoge cuáles): frente, lado, 3/4 del taller, revólver y objetivos; macro
+y micro con el anillo de tensión, carro, los cuatro objetivos y el ocular de cerca (para leer el grabado); tope de la
 platina, zona de la luz, iris con el portafiltros abierto y la laminilla con cebolla y con frotis de mejilla.
 """
 import math
@@ -100,7 +100,8 @@ for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
             elif tipo == "led":
                 n = plano(m.name + "_npr", hx)
             elif tipo == "vidrio":
-                n = npr.material_toon(m.name + "_npr", hex_base=hx, papel=0.0, temblor=0.015)
+                n = npr.material_toon(m.name + "_npr", hex_base=hx, papel=0.0, temblor=0.015, giro_sombra=0.0,
+                                      sat_sombra=1.0, borde=0.0)      # vidrio teñido: su tono parejo, sin ir a rosa
             elif m.get("cv_parejo"):                 # anillo de color: el mismo tono en luz y sombra (sin ir a rosa)
                 n = npr.material_toon(m.name + "_npr", hex_base=hx, papel=float(m.get("cv_grano", 0.0)),
                                       temblor=float(m.get("cv_temblor", 0.09)), giro_sombra=0.0, sat_sombra=1.0,
@@ -124,7 +125,9 @@ sin_aristas = bpy.data.collections.new("sin_aristas")
 sc.collection.children.link(sin_aristas)
 for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
     mol = ob.data.attributes.get("moleteado")
-    planas = [p.index for p in ob.data.polygons if mol and mol.data[p.index].value]
+    grabado = {i for i, s_ in enumerate(ob.material_slots) if s_.material and s_.material.name.startswith("grabado")}
+    # el grabado del modelo de detalle tampoco lleva tinta (sus letras se volvían café sobre negro)
+    planas = [p.index for p in ob.data.polygons if (mol and mol.data[p.index].value) or p.material_index in grabado]
     if not planas:
         continue
     for i in planas:                               # como las pintará Tlahcuilo (flatShading con cv_moleteado)
@@ -252,11 +255,11 @@ def cuadro(nombre, titulo, objs, direccion, margen=0.1, zoom=1.0, ocultar=()):
     return ruta
 
 
-def de_cerca(nodo, titulo):
-    """Un objetivo de frente a su grabado (cv_grabado_dir del armado), sin la platina."""
+def de_cerca(nodo, titulo, tapan=()):
+    """Una pieza de frente a su grabado (cv_grabado_dir del armado), sin la platina ni lo que la tape."""
     ob = next(o for o in nodos(nodo) if "cv_grabado_dir" in o)
     d = (ob.matrix_world.to_3x3() @ Vector(ob["cv_grabado_dir"])).normalized()
-    return cuadro(nodo, titulo, nodos(nodo), d, margen=0.12, ocultar=nodos("micro_platina"))
+    return cuadro(nodo, titulo, nodos(nodo), d, margen=0.12, ocultar=nodos("micro_platina", *tapan))
 
 
 def menos(*nombres):
@@ -292,7 +295,7 @@ def con_muestra(cual, *a, **k):
 
 def con_portafiltros_abierto(hacer, *a, **k):
     pf = bpy.data.objects["micro_portafiltros"]
-    pf.rotation_euler.z = -1.6
+    pf.rotation_euler.z = 1.6
     r = hacer(*a, **k)
     pf.rotation_euler.z = 0.0
     return r
@@ -314,9 +317,11 @@ CUADROS = {
     "carro": lambda: cuadro("carro", "Perillas del carro", nodos("micro_carro_perilla_x", "micro_carro_perilla_y"),
                             (0.9, -0.8, 0.3), margen=0.5),
     "4x": lambda: de_cerca("micro_objetivo_4x", "Objetivo 4× de cerca"),
+    "10x": lambda: de_cerca("micro_objetivo_10x", "Objetivo 10× de cerca"),
+    "40x": lambda: de_cerca("micro_objetivo_40x", "Objetivo 40× de cerca (sin brazo)", ("micro_brazo",)),
     "100x": lambda: de_cerca("micro_objetivo_100x", "Objetivo 100× de cerca"),
     "ocular": lambda: de_cerca("micro_ocular", "Ocular de cerca"),
-    "tope": lambda: cuadro("tope", "Tope de altura de la platina", TOPE, (1, -0.25, 0.15), margen=2.2),
+    "tope": lambda: cuadro("tope", "Tope de altura de la platina", TOPE, (1, 0.45, 0.25), margen=1.6),
     "luz": lambda: cuadro("luz", "Zona de la luz (sin platina)", nodos("micro_condensador", "micro_luz_led"),
                           (0.6, -1, 0.35), margen=0.08, ocultar=PLATINA + nodos("micro_carro")),
     "iris": lambda: con_portafiltros_abierto(con_iris, 0.55, "iris", "Iris y portafiltros abierto (desde abajo)",
