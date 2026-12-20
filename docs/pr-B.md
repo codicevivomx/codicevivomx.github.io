@@ -3,7 +3,7 @@
 ## Estado (20 dic): primer PR fusionado; falta uno corto
 
 - **PR #77 (fusionado el 20 dic, 00:04, en `711dfe1`):** todo lo de abajo, desde «Qué trae». Entró con 11.3 MB.
-- **PR nuevo, por abrir:** se abre con el título **«B · maqueta-final-v3 · 20 dic 2026»**. Trae 2 commits propios
+- **PR nuevo, por abrir:** se abre con el título **«B · maqueta-final-v3 · 20 dic 2026»**. Trae 4 commits propios (los dos de la tabla y dos de este documento)
   sobre `main`, y `main` ya está mezclado en la rama (PR #77 a #82, sin choques).
 
 | Commit | Qué |
