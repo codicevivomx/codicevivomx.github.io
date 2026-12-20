@@ -163,7 +163,10 @@ async function arrastra(x0, y0, x1, y1, pasos = 8) {
   const en = (k) => [x0 + (x1 - x0) * k / pasos, y0 + (y1 - y0) * k / pasos];
   if (movil) {
     await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y: y0 }] });
-    for (let k = 1; k <= pasos; k++) { const [x, y] = en(k); await cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] }); }
+    // ritmo de un dedo (un movimiento por cuadro) y quieto un momento antes de soltar: sin eso, la velocidad al soltar
+    // dependía de qué tan ocupada estaba la PC y a veces la página salía disparada varias paradas (19 dic)
+    for (let k = 1; k <= pasos; k++) { const [x, y] = en(k); await cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] }); await w(16); }
+    await w(120);
     await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   } else {
     await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: x0, y: y0 });
