@@ -1,0 +1,45 @@
+{
+ "nota": "Relieve de la Cuenca de México para el horizonte de la maqueta (fuentes/relieve.mjs). relieve.png: gris de 16 bits, valor = metros sobre el nivel del mar; fila 0 al norte, columna 0 al poniente; cada píxel, un punto de la rejilla.",
+ "fuente": "Terrain Tiles en AWS (Mapzen/Tilezen, formato terrarium, zoom 10), https://registry.opendata.aws/terrain-tiles/",
+ "datos_y_licencia": "En México (en tierra, zoom 10) los datos son del relieve continental de INEGI (2016), con la licencia de libre uso de la información del INEGI; donde no hay, SRTM (USGS, dominio público; USGS pide dar crédito). Atribución que pide Tilezen: «Mapzen»; «Mexico terrain data source: INEGI, Continental relief, 2016»; «SRTM terrain data courtesy of the U.S. Geological Survey». Ver https://github.com/tilezen/joerd/blob/master/docs/attribution.md y docs/data-sources.md",
+ "bajado": "2026-12-18",
+ "origen": {
+  "lat": 19.4351,
+  "lon": -99.1313
+ },
+ "x0": -50000,
+ "y1": 40000,
+ "paso_m": 250,
+ "ancho": 461,
+ "alto": 381,
+ "z_min": 1290,
+ "z_max": 5328,
+ "nivel_lago_msnm": 2240,
+ "nivel_lago_nota": "Supuesto: el lago de Texcoco en 1519, a unos 2 240 m (la maqueta pone el agua en z = 0). El relieve se baja esa altura y lo que queda a menos de 15 m (el fondo del valle, hoy ciudad) no se dibuja: ahí manda la maqueta.",
+ "picos": [
+  {
+   "nombre": "Popocatépetl",
+   "x": 52875,
+   "y": -45674,
+   "msnm_modelo": 5370
+  },
+  {
+   "nombre": "Iztaccíhuatl",
+   "x": 51363,
+   "y": -28361,
+   "msnm_modelo": 5180
+  },
+  {
+   "nombre": "Ajusco",
+   "x": -13400,
+   "y": -25106,
+   "msnm_modelo": 3863
+  },
+  {
+   "nombre": "Cerro de la Estrella",
+   "x": 4484,
+   "y": -10372,
+   "msnm_modelo": 2394
+  }
+ ]
+}

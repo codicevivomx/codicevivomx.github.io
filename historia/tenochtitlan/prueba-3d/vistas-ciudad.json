@@ -1,0 +1,15 @@
+{
+ "nota": "Las cinco vistas de ciudad que propone RECORRIDO.md (e, de la 6 a la 10) para que la pintura cubra los vuelos entre paradas. Cada una se encima al menos 15 % con otra (cadena de color). maqueta.py --extra=prueba-3d/vistas-ciudad.json deja sus guías en referencias/nuevas/<id>/. El horizonte (sierra y volcanes) va en prueba-3d/vistas-horizonte.json. Metros de la maqueta: X este, Y norte, Z arriba.",
+ "vistas": [
+  { "id": "c6-ciudad-poniente-300", "nombre": "La ciudad hacia el poniente, desde 300 m sobre el recinto", "pos": [150, 0, 300], "mira": [-900, 80, 0], "lente_mm": 24,
+    "no_inventar": ["Montañas o volcanes que no estén en la guía: el relieve (clase «relieve») es el del modelo de elevación (INEGI y SRTM); no se agregan ni se suben picos.", "Calles curvas: la retícula es recta.", "Casas de varios pisos."] },
+  { "id": "c7-ciudad-oriente-300", "nombre": "La ciudad hacia el oriente y el lago, desde 300 m sobre el recinto", "pos": [-150, 0, 300], "mira": [900, 80, 0], "lente_mm": 24,
+    "no_inventar": ["Montañas o volcanes que no estén en la guía: el relieve (clase «relieve») es el del modelo de elevación (INEGI y SRTM); no se agregan ni se suben picos.", "Calles curvas: la retícula es recta.", "Casas de varios pisos."] },
+  { "id": "c8-sur-isla-alto", "nombre": "El sur de la isla: palacio y calzada de Iztapalapa, desde 260 m", "pos": [0, -1300, 260], "mira": [-30, -350, 0], "lente_mm": 24,
+    "no_inventar": ["Otro palacio o patios con jardines que no están.", "Puentes de piedra en la calzada: son de vigas."] },
+  { "id": "c9-calzada-tlacopan-60", "nombre": "La calzada de Tlacopan desde la isla hacia el poniente, a 60 m", "pos": [-520, 140, 60], "mira": [-1400, 470, 0], "lente_mm": 28,
+    "no_inventar": ["Barandales o puentes de piedra.", "Casas sobre la calzada."] },
+  { "id": "c10-chinampas-oriente-70", "nombre": "Las chinampas del oriente hacia el lago, a 70 m", "pos": [700, 0, 70], "mira": [1250, 150, 0], "lente_mm": 28,
+    "no_inventar": ["Palmeras o un bosque: los ahuejotes son sauces delgados en la orilla de las chinampas.", "Muelles de tablas o barcos de vela."] }
+ ]
+}

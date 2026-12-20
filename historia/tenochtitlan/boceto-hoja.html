@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Boceto de hoja · Tenochtitlan, 1519</title>
+<!-- BOCETO del estilo «hoja» (pedido de Gato, 17 dic). No toca la página actual (pagina/): lee sus textos, etiquetas y
+     fuentes (pagina/contenido.json, viaje.json, fuentes.json) e imágenes pintadas, y las acomoda como una hoja de libro.
+     Botones arriba para comparar: disposición, papel, color de títulos y tamaño de proyector. -->
+<style>
+@font-face{font-family:"EB Garamond";font-weight:400 600;font-display:swap;src:url(../../plantilla/codice/fuentes/eb-garamond.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400;font-display:swap;src:url(../../plantilla/codice/fuentes/eb-garamond-italica.woff2) format("woff2")}
+@font-face{font-family:"Fraunces";font-weight:300 700;font-display:swap;src:url(../../assets/fuentes/fraunces-es.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:100 900;font-display:swap;src:url(../../assets/fuentes/hanken-grotesk-latin.woff2) format("woff2")}
+
+/* ---------- papel, tinta y títulos (se cambian con los botones) ---------- */
+:root{
+  --papel:#F4ECDC; --tinta:#16120E; --tinta-2:#4A3F33; --filete:#CDBB9C;
+  --titulo:#9E1B1B;                                   /* carmín de códice */
+  --texto: clamp(17px, .55vw + 13px, 21px);           /* libro, en pantalla */
+  --inter: 1.58; --medida: 34em;
+  --sans:"Hanken Grotesk",system-ui,sans-serif;
+}
+html[data-papel=blanco]{--papel:#FFFFFF;--filete:#D8D2C8;--tinta-2:#3F3A34}
+html[data-titulo=ocre]{--titulo:#9A6414}            /* ocre oscuro: el ocre claro no da contraste sobre crema */
+html[data-tam=proyector]{--texto:clamp(22px, 1.5vw + 2px, 32px);--inter:1.45;--tinta:#000;--tinta-2:#2A221A;--medida:28em}
+html[data-tam=proyector][data-titulo=carmin]{--titulo:#8A0F0F}
+html[data-tam=proyector][data-titulo=ocre]{--titulo:#74470C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--tinta);font:400 var(--texto)/var(--inter) "EB Garamond",Georgia,serif;
+  font-variant-numeric:oldstyle-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html[data-tam=proyector] body{font-weight:500;font-variant-numeric:lining-nums}
+
+/* amate: fibras largas y manchas, muy suaves, encima de todo y sin estorbar los toques */
+.amate{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:0;mix-blend-mode:multiply}
+html[data-papel=amate] .amate{opacity:1}
+html[data-papel=amate]{--papel:#EEE0C6;--filete:#C4AC86}
+
+/* ---------- barra del boceto ---------- */
+.mando{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 14px;
+  background:#2B2420;color:#F4ECDC;font:500 13px/1.2 var(--sans)}
+.mando b{font:600 14px var(--sans);margin-right:4px}
+.mando .g{display:inline-flex;gap:4px;align-items:center}
+.mando .g>span{opacity:.75;margin-right:2px}
+.mando button{font:inherit;min-height:32px;padding:4px 10px;border-radius:7px;border:1px solid #6A5A4C;background:transparent;color:inherit;cursor:pointer}
+.mando button[aria-pressed=true]{background:#F4ECDC;color:#2B2420;border-color:#F4ECDC}
+.mando .esconder{margin-left:auto}
+html.sin-mando .mando{display:none}
+.volver-mando{display:none;position:fixed;right:10px;bottom:10px;z-index:61;font:500 13px var(--sans);padding:6px 10px;border-radius:7px;border:1px solid var(--filete);background:var(--papel);color:var(--tinta);cursor:pointer}
+html.sin-mando .volver-mando{display:block}
+
+/* ---------- la hoja ---------- */
+.libro{max-width:1680px;margin:0 auto;padding:clamp(18px,3vw,56px) clamp(16px,3.2vw,64px) 80px}
+.portada{max-width:var(--medida);margin:0 0 clamp(28px,4vw,64px)}
+.portada .serie{font:600 .72em/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-2)}
+h1,h2{font-family:"Fraunces",var(--serif,Georgia),serif;font-optical-sizing:auto;color:var(--titulo);font-weight:420;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(2.2em,4vw,3.4em);line-height:1.02;margin:.25em 0 .3em}
+h2{font-size:clamp(1.55em,2.2vw,2.3em);line-height:1.06;margin:0 0 .45em}
+.pregunta{font-style:italic;color:var(--tinta-2);font-size:1.12em;margin:0}
+.hoja{display:grid;gap:clamp(18px,2.6vw,48px);padding:clamp(26px,4vw,72px) 0;border-top:1px solid var(--filete);position:relative}
+.num{font:600 .7em/1 var(--sans);letter-spacing:.14em;color:var(--titulo);text-transform:uppercase;margin:0 0 .9em}
+.texto p{margin:0 0 .8em;hyphens:auto;text-align:left;max-width:var(--medida)}
+.texto h2 + p::first-letter{font-family:"Fraunces",serif;color:var(--titulo);float:left;font-size:3.05em;line-height:.8;padding:.06em .08em 0 0;font-weight:500}
+sup.ref{font:600 .62em/0 var(--sans);color:var(--titulo);padding-left:.08em}
+sup.ref a{color:inherit;text-decoration:none}
+.notas{font-size:.8em;line-height:1.38;color:var(--tinta-2);margin:1.2em 0 0;padding:.7em 0 0;border-top:1px solid var(--filete);max-width:var(--medida);list-style:none}
+.notas::before{content:"";display:block;width:3.5em;border-top:1px solid var(--tinta-2);margin:-0.7em 0 .7em}
+.notas{border-top:0}
+.notas li{margin:0 0 .35em;padding-left:1.4em;text-indent:-1.4em}
+.notas li b{font:600 .85em var(--sans);color:var(--titulo);display:inline-block;width:1.4em;text-indent:0}
+.notas a{color:inherit}
+html[data-tam=proyector] .notas{font-size:.72em}
+
+figure{margin:0;position:relative}
+.marco{position:relative;border-radius:2px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 30px -12px rgba(40,25,10,.35)}
+.marco img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+figcaption{font-style:italic;font-size:.82em;color:var(--tinta-2);margin-top:.5em;max-width:var(--medida)}
+.eti{position:absolute;transform:translate(-50%,-100%);margin-top:-10px;font:600 clamp(11px,.85vw,15px)/1.1 var(--sans);color:#16120E;
+  background:rgba(250,245,234,.94);padding:.3em .55em;border-radius:4px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.eti::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:10px;background:rgba(250,245,234,.94);box-shadow:0 0 2px rgba(0,0,0,.5)}
+html[data-tam=proyector] .eti{font-size:clamp(14px,1.15vw,24px)}
+/* cerca de las orillas, la etiqueta se ancla hacia dentro */
+.eti.abajo{transform:translate(-50%,0);margin-top:10px}.eti.abajo::after{top:auto;bottom:100%}
+.eti.izq{transform:translate(-14px,-100%)}.eti.izq.abajo{transform:translate(-14px,0)}.eti.izq::after{left:14px}
+.eti.der{transform:translate(calc(-100% + 14px),-100%)}.eti.der.abajo{transform:translate(calc(-100% + 14px),0)}.eti.der::after{left:auto;right:14px}
+.eti i{display:none;font-style:normal}
+.eti.sep-izq{transform:translate(calc(-100% + 14px),-100%)}.eti.sep-izq::after{left:auto;right:14px}
+.eti.sep-der{transform:translate(-14px,-100%)}.eti.sep-der::after{left:14px}
+.lista-cel{display:none;list-style:none;margin:.6em 0 0;padding:0;font:500 .82em/1.3 var(--sans);color:var(--tinta-2);gap:.3em .9em;flex-wrap:wrap}
+.lista-cel b{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--titulo);color:#fff;font-size:.8em;margin-right:.3em}
+/* en cel no caben los nombres: número sobre la imagen y la lista debajo */
+@media (max-width:599px){
+  .eti{padding:0;width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;background:var(--titulo);color:#fff;transform:translate(-50%,-50%)!important;margin:0!important}
+  .eti::after{display:none}.eti span{display:none}.eti i{display:block;font-size:12px}
+  .lista-cel{display:flex}
+  .mando{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}
+}
+html.cel .eti{padding:0;width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;background:var(--titulo);color:#fff;transform:translate(-50%,-50%)!important;margin:0!important}
+html.cel .eti::after,html.cel .eti span{display:none}html.cel .eti i{display:block;font-size:12px}html.cel .lista-cel{display:flex}
+.lista-eti{display:none}
+
+/* --- cel (y por omisión): vertical, imagen arriba y texto abajo --- */
+.hoja{grid-template-columns:1fr;grid-template-areas:"img" "texto"}
+.hoja figure{grid-area:img}.hoja .texto{grid-area:texto}
+
+/* --- horizontal: texto a la izquierda, imagen a la DERECHA (pegada mientras se lee) --- */
+@media (min-width:900px) and (orientation:landscape),(min-width:1100px){
+  html[data-disp=derecha] .hoja{grid-template-columns:minmax(18em,.85fr) 1.45fr;grid-template-areas:"texto img";align-items:start}
+  html[data-disp=derecha] .hoja figure{position:sticky;top:64px}
+  /* --- imagen al CENTRO y el texto alrededor: título y relato a la izquierda, lo que se ve y las notas a la derecha --- */
+  html[data-disp=centro] .hoja{grid-template-columns:minmax(14em,.7fr) 1.6fr minmax(12em,.55fr);grid-template-areas:"texto img lado";align-items:center}
+  html[data-disp=centro] .hoja .lado{grid-area:lado;display:block}
+  html[data-disp=centro] .hoja .texto .notas{display:none}
+  html[data-disp=centro] .lista-eti{display:block}
+  html[data-disp=centro] .texto h2 + p::first-letter{font-size:2.6em}
+}
+.lado{display:none}
+.lado h3{font:600 .7em/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--titulo);margin:0 0 .6em}
+.lista-eti{list-style:none;margin:0 0 1.4em;padding:0;font-size:.92em}
+.lista-eti li{padding:.25em 0;border-bottom:1px dotted var(--filete)}
+
+/* proyector: la imagen manda, márgenes mínimos */
+html[data-tam=proyector] .libro{max-width:none;padding-inline:clamp(16px,2.2vw,48px)}
+html[data-tam=proyector] .marco{box-shadow:none}
+
+/* cel simulado (para mirar en la PC) */
+html.cel .libro{max-width:400px;border-inline:1px dashed var(--filete)}
+html.cel .hoja{grid-template-columns:1fr!important;grid-template-areas:"img" "texto"!important}
+html.cel .hoja figure{position:static!important}
+html.cel .hoja .lado{display:none!important}
+html.cel .hoja .texto .notas{display:block!important}
+html.cel{--texto:18px}
+
+.medida{font:500 12px/1.4 var(--sans);color:var(--tinta-2);margin-top:2em;border-top:1px solid var(--filete);padding-top:1em}
+@media print{.mando,.volver-mando,.amate{display:none}}
+</style>
+</head>
+<body>
+<!-- textura de amate: fibras horizontales y verticales cruzadas (como la corteza batida) y manchas suaves; generada aquí, sin imagen -->
+<svg class="amate" aria-hidden="true" width="100%" height="100%">
+  <filter id="fibra" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.008 0.22" numOctaves="3" seed="7" result="h"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.25 0.01" numOctaves="2" seed="3" result="v"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="11" result="m"/>
+    <feBlend in="h" in2="v" mode="multiply" result="hv"/>
+    <feBlend in="hv" in2="m" mode="multiply" result="t"/>
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 .55  0 0 0 0 .40  0 0 0 0 .22  -1.1 0 0 0 .62"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#fibra)" opacity=".38"/>
+</svg>
+
+<div class="mando" role="group" aria-label="Controles del boceto">
+  <b>Boceto de hoja</b>
+  <span class="g"><span>Disposición</span><button data-k="disp" data-v="derecha" aria-pressed="true">Imagen a la derecha</button><button data-k="disp" data-v="centro" aria-pressed="false">Imagen al centro</button></span>
+  <span class="g"><span>Papel</span><button data-k="papel" data-v="crema" aria-pressed="true">Crema</button><button data-k="papel" data-v="amate" aria-pressed="false">Amate</button><button data-k="papel" data-v="blanco" aria-pressed="false">Blanco</button></span>
+  <span class="g"><span>Títulos</span><button data-k="titulo" data-v="carmin" aria-pressed="true">Carmín</button><button data-k="titulo" data-v="ocre" aria-pressed="false">Ocre</button></span>
+  <span class="g"><span>Tamaño</span><button data-k="tam" data-v="normal" aria-pressed="true">Pantalla</button><button data-k="tam" data-v="proyector" aria-pressed="false">Proyector a 3 m</button></span>
+  <span class="g"><button data-k="cel" data-v="si" aria-pressed="false">Ver como cel</button></span>
+  <button class="esconder" type="button" id="esconder">Esconder barra</button>
+</div>
+<button class="volver-mando" type="button" id="volver">Mostrar barra del boceto</button>
+
+<main class="libro">
+  <header class="portada">
+    <p class="serie">Historia · Códice Vivo</p>
+    <h1 id="titulo">Tenochtitlan, 1519</h1>
+    <p class="pregunta" id="pregunta"></p>
+  </header>
+  <div id="hojas"></div>
+  <p class="medida" id="medida"></p>
+</main>
+
+<script type="module">
+const PAG = "pagina/";
+const PARADAS = ["ciudad", "entrada", "frente"];          // tres paradas reales del viaje
+const [C, V, F] = await Promise.all(["contenido.json", "viaje.json", "fuentes.json"].map((f) => fetch(PAG + f).then((r) => r.json())));
+const viaje = C.escenas.find((e) => e.id === "viaje");
+document.getElementById("pregunta").textContent = C.pregunta;
+const pintada = (img) => C.vistas[img] === "pintada";
+let n = 0;
+const hojas = document.getElementById("hojas");
+PARADAS.forEach((id, i) => {
+  const p = viaje.pasos.find((x) => x.id === id), pos = V.pasos.find((x) => x.id === id);
+  const texto = (pintada(p.imagen) && p.texto_pintada) || p.texto;
+  // notas al pie: un número por fuente, al final del párrafo (las fuentes son de la parada, no de una frase)
+  const notas = p.fuentes.map(([k, pag]) => ({ n: ++n, f: F.fuentes[k], pag }));
+  const refs = `<sup class="ref">${notas.map((x) => `<a href="#nota-${x.n}" aria-label="nota ${x.n}">${x.n}</a>`).join(",")}</sup>`;
+  const frases = texto.split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑ¿])/);
+  const mitad = Math.ceil(frases.length / 2);
+  const parr = frases.length > 2 ? [frases.slice(0, mitad).join(" "), frases.slice(mitad).join(" ")] : [texto];
+  const notaHTML = `<ol class="notas">${notas.map((x) => `<li id="nota-${x.n}"><b>${x.n}</b>${x.f.autor}, <i>${x.f.obra.replace(/^«|»$/g, "")}</i>, ${x.f.anio}${x.pag ? ", " + x.pag : ""}.${x.f.url ? ` <a href="${x.f.url}">En línea</a>.` : ""}</li>`).join("")}</ol>`;
+  const etis = (p.etiquetas || []).map((e) => { const q = pos?.etiquetas.find((t) => t.id === e.punto); return q ? { ...e, x: q.x, y: q.y } : null; }).filter(Boolean);
+  const src = `${PAG}img/${p.imagen}${pintada(p.imagen) ? "-pintada" : ""}`;
+  const h = document.createElement("article"); h.className = "hoja"; h.id = id;
+  h.innerHTML = `
+    <div class="texto">
+      <p class="num">Parada ${["uno", "dos", "tres"][i]} de tres</p>
+      <h2>${p.titulo}</h2>
+      ${parr.map((t, j) => `<p>${t}${j === parr.length - 1 ? refs : ""}</p>`).join("")}
+      ${notaHTML}
+    </div>
+    <figure>
+      <div class="marco">
+        <img src="${src}-960.webp" srcset="${src}-960.webp 960w, ${src}-1920.webp 1920w" sizes="(min-width:900px) 62vw, 100vw" alt="${p.alt}" ${i ? 'loading="lazy"' : ""} width="1920" height="1080">
+        ${etis.map((e, j) => `<span class="eti${e.y < 0.14 ? " abajo" : ""}${e.x < 0.14 ? " izq" : e.x > 0.86 ? " der" : ""}" style="left:${(e.x * 100).toFixed(2)}%;top:${(e.y * 100).toFixed(2)}%"><i>${j + 1}</i><span>${e.texto}</span></span>`).join("")}
+      </div>
+      <ol class="lista-cel">${etis.map((e, j) => `<li><b>${j + 1}</b>${e.texto}</li>`).join("")}</ol>
+      <figcaption>${pintada(p.imagen) ? "Recreación con IA basada en estudios del INAH, la UNAM y otras fuentes." : "Vista de la maqueta."}</figcaption>
+    </figure>
+    <aside class="lado">
+      <h3>En la imagen</h3>
+      <ul class="lista-eti">${etis.map((e) => `<li>${e.texto}</li>`).join("")}</ul>
+      <h3>Fuentes</h3>
+      ${notaHTML}
+    </aside>`;
+  hojas.append(h);
+});
+
+// botones del boceto (se recuerdan en la dirección: ?disp=centro&papel=amate…, para mandar una variante por enlace)
+const q = new URLSearchParams(location.search), raiz = document.documentElement;
+const estado = { disp: "derecha", papel: "crema", titulo: "carmin", tam: "normal", cel: "no" };
+for (const k of Object.keys(estado)) if (q.get(k)) estado[k] = q.get(k);
+function aplicar() {
+  for (const [k, v] of Object.entries(estado)) raiz.dataset[k] = v;
+  raiz.classList.toggle("cel", estado.cel === "si");
+  for (const b of document.querySelectorAll(".mando [data-k]")) b.setAttribute("aria-pressed", String(estado[b.dataset.k] === b.dataset.v));
+  history.replaceState(null, "", "?" + new URLSearchParams(Object.entries(estado).filter(([k, v]) => v !== { disp: "derecha", papel: "crema", titulo: "carmin", tam: "normal", cel: "no" }[k])));
+  medir();
+}
+for (const b of document.querySelectorAll(".mando [data-k]")) b.onclick = () => {
+  estado[b.dataset.k] = b.dataset.k === "cel" ? (estado.cel === "si" ? "no" : "si") : b.dataset.v; aplicar();
+};
+document.getElementById("esconder").onclick = () => raiz.classList.add("sin-mando");
+document.getElementById("volver").onclick = () => raiz.classList.remove("sin-mando");
+// la medida a la vista: tamaño de letra y contraste de texto y títulos contra el papel
+function lum(hex) { const c = hex.match(/\w\w/g).map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+const hex = (rgb) => "#" + rgb.match(/\d+/g).slice(0, 3).map((x) => (+x).toString(16).padStart(2, "0")).join("");
+const contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return ((x + 0.05) / (y + 0.05)).toFixed(1); };
+// dos etiquetas que chocan (p. ej. Tláloc y Huitzilopochtli con letra de proyector): cada una se ancla hacia su lado
+function separar() {
+  for (const m of document.querySelectorAll(".marco")) {
+    const es = [...m.querySelectorAll(".eti")];
+    for (const e of es) e.classList.remove("sep-izq", "sep-der");
+    for (let a = 0; a < es.length; a++) for (let b = a + 1; b < es.length; b++) {
+      const ra = es[a].getBoundingClientRect(), rb = es[b].getBoundingClientRect();
+      if (ra.right > rb.left && rb.right > ra.left && ra.bottom > rb.top && rb.bottom > ra.top) {
+        const [i, d] = ra.left + ra.right < rb.left + rb.right ? [es[a], es[b]] : [es[b], es[a]];
+        i.classList.add("sep-izq"); d.classList.add("sep-der");
+      }
+    }
+  }
+}
+function medir() {
+  separar();
+  const cs = getComputedStyle(document.body), papel = cs.getPropertyValue("--papel").trim();
+  const p = document.querySelector(".texto h2 + p"), h = document.querySelector("h2"); if (!p) return;
+  document.getElementById("medida").textContent = `Ahora: texto de ${parseFloat(getComputedStyle(p).fontSize).toFixed(0)} px, títulos de ${parseFloat(getComputedStyle(h).fontSize).toFixed(0)} px · contraste del texto ${contraste(hex(getComputedStyle(p).color), papel)}:1 y de los títulos ${contraste(hex(getComputedStyle(h).color), papel)}:1 sobre el papel (${papel}). Para leer a 3 m en un proyector de 2 m de ancho, el texto debe medir al menos 24 px a 1920 de ancho y el contraste pasar de 7:1 (el proyector lo baja).`;
+}
+addEventListener("resize", medir); document.fonts?.ready.then(medir);
+aplicar();
+document.documentElement.dataset.listo = "1";
+</script>
+</body>
+</html>

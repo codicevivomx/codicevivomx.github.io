@@ -1,0 +1,140 @@
+{
+ "nota": "Generado por fuentes/camara-zocalo.mjs: cámara que mejor calca la foto de hoy del Zócalo (recortada a 16:9). Aproximada: puntos marcados a ojo.",
+ "foto": "pagina/fuentes/originales/zocalo.jpg (Comisión Mexicana de Filmaciones, 2017, CC BY-SA 2.0), recortada a 1920 × 1080 por el centro",
+ "pos_sobre_el_suelo": [
+  -466.1,
+  -500.7,
+  155.2
+ ],
+ "mira_en_el_suelo": [
+  -233.3,
+  -240.5,
+  0
+ ],
+ "rumbo_grados_desde_el_este": 48.2,
+ "inclinacion_grados": -24,
+ "alabeo_grados": -1.4,
+ "lente_mm": 33.8,
+ "sensor_mm": 36,
+ "error_medio_px": 20,
+ "error_medio_pct_del_ancho": 1.1,
+ "puntos": [
+  {
+   "punto": "asta bandera (base); nodo man_made=flagpole",
+   "lugar_m": [
+    -210.3,
+    -261.5,
+    0
+   ],
+   "foto_px": [
+    1130,
+    549
+   ],
+   "error_px": 26
+  },
+  {
+   "punto": "cruce NE de los ejes de la calle Plaza de la Constitución",
+   "lugar_m": [
+    -95.6,
+    -204.7,
+    0
+   ],
+   "foto_px": [
+    1235,
+    357
+   ],
+   "error_px": 10
+  },
+  {
+   "punto": "cruce SE de los ejes de la calle",
+   "lugar_m": [
+    -114.1,
+    -356.7,
+    0
+   ],
+   "foto_px": [
+    1765,
+    530
+   ],
+   "error_px": 7
+  },
+  {
+   "punto": "cruce SO de los ejes de la calle",
+   "lugar_m": [
+    -293.3,
+    -331.6,
+    0
+   ],
+   "foto_px": [
+    1055,
+    820
+   ],
+   "error_px": 14
+  },
+  {
+   "punto": "cruce NO de los ejes de la calle",
+   "lugar_m": [
+    -285.2,
+    -178.9,
+    0
+   ],
+   "foto_px": [
+    621,
+    508
+   ],
+   "error_px": 35
+  },
+  {
+   "punto": "Catedral, esquina SO (suelo); vía 862873648",
+   "lugar_m": [
+    -224.9,
+    -141.6,
+    0
+   ],
+   "foto_px": [
+    700,
+    412
+   ],
+   "error_px": 21
+  },
+  {
+   "punto": "Palacio Nacional, esquina NO (suelo); contorno de geo.json",
+   "lugar_m": [
+    -65,
+    -175,
+    0
+   ],
+   "foto_px": [
+    1237,
+    315
+   ],
+   "error_px": 6
+  },
+  {
+   "punto": "Catedral, punta de la torre poniente (altura aproximada)",
+   "lugar_m": [
+    -218,
+    -136,
+    65
+   ],
+   "foto_px": [
+    685,
+    166
+   ],
+   "error_px": 28
+  },
+  {
+   "punto": "Catedral, punta de la torre oriente (altura aproximada)",
+   "lugar_m": [
+    -170,
+    -143,
+    65
+   ],
+   "foto_px": [
+    865,
+    130
+   ],
+   "error_px": 15
+  }
+ ]
+}

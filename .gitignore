@@ -41,3 +41,21 @@ plantilla/modelos/taller/fuentes/.viento/
 
 # salida de plantilla/modelos/microscopio/fuentes/medir-ocular.mjs (mediciones locales)
 medicion.json
+
+# recorrido 3D de la ciudad: se regenera con historia/tenochtitlan/prueba-3d/LEEME.md (lo ya subido se queda)
+historia/tenochtitlan/prueba-3d/ciudad/
+# vistas de la maqueta para pintar (color, guía, bordes, profundidad): material de trabajo, no del sitio (decisión de Gato, 19 dic).
+# Respaldo en Descargas\amoxtli-docs\respaldo-referencias; se regeneran con maqueta.py. Lo ya subido sigue en el historial.
+historia/tenochtitlan/referencias/
+# no los usa el sitio (decisión de Gato, 19 dic; respaldo en Descargas\amoxtli-docs\respaldo-referencias\otros):
+# capturas de la prueba de la página (las rehace en cada corrida), la prueba 3D vieja (la reemplazó ciudad.html),
+# la comparación de la zona de prueba y la foto original del Zócalo (la página usa el WebP que sale de ella)
+docs/historia/capturas/
+historia/tenochtitlan/prueba-3d/index.html
+historia/tenochtitlan/prueba-3d/prueba-3d.js
+historia/tenochtitlan/prueba-3d/recinto.glb
+historia/tenochtitlan/prueba-3d/edificios.webp
+historia/tenochtitlan/prueba-3d/suelo.webp
+historia/tenochtitlan/prueba-3d/*-falta.png
+historia/tenochtitlan/zona-prueba/
+historia/tenochtitlan/pagina/fuentes/originales/

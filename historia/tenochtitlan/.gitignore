@@ -1,0 +1,10 @@
+*.blend1
+maqueta.blend
+vuelos-cuadros/
+# de los vuelos de la página solo se suben los pintados: los de maqueta entre vistas ya pintadas no se ven
+# (decisión de Gato, 19 dic; se rehacen con pagina/fuentes/construir.mjs y hay respaldo en Descargas\amoxtli-docs\respaldo-referencias\otros)
+!pagina/vuelos/*-pintada-*.mp4
+# las pintadas originales (PNG de 1920 x 1080) y el video pintado pesan: no se suben; la pagina usa lo que construir.mjs deja en img/ y vuelos/
+pagina/fuentes/pintadas/
+# escena armada para el render pintado de la zona de prueba (se regenera con maqueta.py --guardar=zona-prueba/zona.blend)
+zona-prueba/zona.blend

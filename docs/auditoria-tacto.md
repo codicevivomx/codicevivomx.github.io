@@ -203,6 +203,24 @@ No tienen mesa 3D, así que la estación de limpieza y el bote no aplican.
 - **Clasifica:** la tarjeta de la euglena llega a mitad de la práctica (`clasifica.js:488`). Propuesta: que esté desde el inicio, volteada en un sobre de «casos difíciles», y se saque en el paso «caso».
 - **Vacunas:** usa el microscopio de A en una capa (`vacunas.js:141-151`). De dónde salen la laminilla, el cubreobjetos, el gotero y el papel seda se audita en la pieza de A.
 
+### Microscopio (inventario de mesa, 20 dic; según el equipo de la ficha de referencia)
+
+El microscopio es de A; este es el inventario de la pieza, para que nada aparezca de la nada. Hoy la página solo
+tiene el frasco de aceite (`microscopio-demo/demo.js:306-314`) y la laminilla ya puesta.
+
+| Objeto | Dónde está al empezar | Gesto real | A dónde regresa | ¿Modelado? |
+|---|---|---|---|---|
+| **Funda** (cubierta de vinil contra el polvo) | puesta sobre el microscopio | jalarla hacia arriba y doblarla | doblada en la zona de protección; se vuelve a poner al terminar | no |
+| **Laminillas preparadas** (cebolla con lugol, frotis de mejilla con azul de metileno) | en su caja, zona de trabajo | tomar una por las orillas, sin tocar el cubreobjetos | a su ranura en la caja | sí, en el deluxe (`micro_laminilla`, una muestra por material) |
+| **Aceite de inmersión** (frasco gotero de 30 mL, vidrio ámbar, tapa de rosca con gotero de goma) | consumibles, junto a la base, del lado del interruptor | desenroscar la tapa y sacar el gotero; con el revólver a medio camino entre 40× y 100×, apretar la goma para una gota sobre el cubreobjetos; regresar el gotero y enroscar | su lugar | sí: en la página (`crearAceite`) y en el deluxe (`micro_aceite`, 20 dic) |
+| **Filtro azul** | en el portafiltros, bajo el condensador | abrir el portafiltros de lado y poner o quitar el filtro | el portafiltros o su sobre | sí, en el deluxe (`micro_portafiltros`) |
+| **Papel seda para lentes** | zona de limpieza | limpiar el ocular y los objetivos en círculos (el de 100× al terminar, para quitar el aceite) | al bote | no |
+| **Paño** (franela) | zona de limpieza | limpiar la platina y la base | doblado a su lugar | no |
+
+Al terminar: aceite limpio del 100×, revólver en 4×, platina abajo, luz apagada, cable enrollado y funda puesta.
+Funda, papel seda y paño no se modelaron en esta tanda: el presupuesto del deluxe sí alcanza (quedan ≈ 135 k
+triángulos y 144 KB), pero son objetos de la mesa y no del microscopio, y necesitan su lugar en la página (A).
+
 ### Decisiones de Gato (18 dic)
 
 1. **Mesa común:** la misma disposición en todas las piezas (la tabla de «Mesa común»).
