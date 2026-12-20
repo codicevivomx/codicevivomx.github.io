@@ -13,6 +13,7 @@ cv_hex, cv_gris): el .glb deluxe entra en la página sin cambiarle nada. revisar
     (exportar-deluxe.sh lo corre y comprime con gltfpack)
 """
 import math
+import os
 import sys
 
 import bmesh
@@ -44,6 +45,15 @@ MOLETEADO = {
     "micro_perilla_luz": ((1, 0, 0), [(1.2, 7.3)], 0.8),
     "micro_revolver": ((0, 0, 1), [(2.4, 7.0)], 1.1),
 }
+# bandas de cromo (docs/tlahcuilo.md, «Para A»): t = (z del reflejo en el mundo + 1) / 2, escalones SIN degradado.
+# Abajo el suelo, en el horizonte una línea casi negra y pegado arriba el blanco brillante; luego el cielo.
+BANDAS = {
+    "cromo_objetivos": ([0.0, 0.40, 0.50, 0.56, 0.66, 0.76, 0.88], [0.30, 0.10, 1.00, 0.22, 0.90, 0.35, 0.80]),
+    "metal_pintado": ([0.0, 0.42, 0.51, 0.58, 0.70, 0.82], [0.32, 0.14, 0.95, 0.28, 0.80, 0.45]),
+    "metal_carro": ([0.0, 0.44, 0.52, 0.60, 0.74], [0.22, 0.09, 0.78, 0.20, 0.55]),
+}
+GRANO, TEMBLOR = 0.25, 0.015                     # papel limpio: grano muy leve y orilla de pincel casi quieta
+CRESTA = {"2B2D33": "8D919B"}                     # moleteado sobre negro: tono de las crestas, para que se lea
 
 
 # ---------------------------------------------------------------- ayuda
@@ -199,6 +209,8 @@ def texto_en_cilindro(bm, cuerpo, alto, c, u, v, a, h_centro, r, mat):
     cu.align_y = "CENTER"
     cu.resolution_u = 2
     cu.fill_mode = "FRONT"
+    if FUENTE:
+        cu.font = FUENTE
     ob = bpy.data.objects.new("t", cu)
     bpy.context.scene.collection.objects.link(ob)
     bpy.context.view_layer.update()
@@ -275,6 +287,8 @@ def moleteado(base):
         m = base.copy()
         m.name = nombre
         m["cv_moleteado"] = 1
+        if base.get("cv_hex") in CRESTA:          # negro: las crestas un tono más claro (como lee el del revólver)
+            m["cv_hex"] = CRESTA[base["cv_hex"]]
     return m
 
 
@@ -295,7 +309,15 @@ for o in bpy.data.objects:                        # malla en el espacio de su no
 for o in bpy.data.objects:
     if o.type == "MESH":
         o.data.shade_smooth()
+for m in bpy.data.materials:                      # lo que Tlahcuilo necesita para pintar cada material
+    if m.name in BANDAS:
+        m["cv_bandas_pos"], m["cv_bandas_gris"] = BANDAS[m.name]
+    elif m.get("cv_tipo") in ("toon", "coral"):
+        m["cv_grano"], m["cv_temblor"] = GRANO, TEMBLOR
 reporte = []
+# grabado en negrita (se lee mejor de cerca); si no está, la fuente de Blender
+_negrita = "C:/Windows/Fonts/arialbd.ttf"
+FUENTE = bpy.data.fonts.load(_negrita) if os.path.exists(_negrita) else None
 
 # ---------------------------------------------------------------- 2. objetivos
 for nodo, (aumento, na, tubo) in OBJETIVOS.items():
@@ -325,17 +347,23 @@ for nodo, (aumento, na, tubo) in OBJETIVOS.items():
         if b_lo - 1e-6 < (f.calc_center_median() - c).dot(a) < b_hi + 1e-6 and (f.calc_center_median() - c).length > 8 * MM:
             f.material_index = banda
     # grabado: tres renglones arriba del anillo, mirando al mismo lado que el de detalle
-    r_txt = r_en(perf, b_hi + 4 * MM)
-    h = b_hi + 1.1 * MM
+    # grande y legible: el aumento domina; los tres renglones llenan el tramo ancho del cañón sobre el anillo
+    r_txt = r_en(perf, b_hi + 3 * MM)
+    h = b_hi + 0.8 * MM
+    techo = min((ph for ph, pr in perf if ph > h and pr < r_txt - 0.3 * MM), default=h + 9 * MM) - 0.5 * MM
+    renglones = [(na, 2.3), (aumento, 3.8), (tubo, 1.7)]
+    k = min(1.0, (techo - h) / (sum(t for _, t in renglones) * 1.08 * MM))
     nt = 0
-    for cuerpo, alto in ((na, 1.25 * MM), (aumento, 2.1 * MM), (tubo, 1.05 * MM)):
-        h += alto * 0.62
+    for cuerpo, alto in renglones:
+        alto *= k * MM
+        h += alto * 0.54
         nt += texto_en_cilindro(bm, cuerpo, alto, c, u, v, a, h, r_txt + 0.05 * MM, negro)
-        h += alto * 0.62
+        h += alto * 0.54
     viejo_nombre = viejo.name
     ob = nuevo_objeto(viejo_nombre + "_dlx", viejo, bm)
     bpy.data.objects.remove(viejo)
     ob.name = viejo_nombre
+    ob["cv_grabado_dir"] = list(u)                # hacia dónde mira el grabado (espacio del nodo): la hoja lo encuadra
     reporte.append(f"{nodo}: torneado 96 lados, anillo {(b_hi - b_lo) / MM:.1f} mm, grabado «{aumento} · {na} · {tubo}» "
                    f"({nt} tri), {tris(ob)} tri")
 
