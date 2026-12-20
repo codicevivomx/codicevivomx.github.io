@@ -2213,3 +2213,31 @@ Materiales y extras nuevos (para Tlahcuilo / `kit/npr.js`):
 Cuidado al cargarlo: el cubreobjetos (0.17 mm) sube la cara de arriba de la laminilla en el centro a **1.37 mm** del
 nodo; la `gotaAceite` de la página está en y 0.0012 y quedaría dentro del cubreobjetos: subirla a 0.0014. Las orillas
 tocables (x ±0.031) no cambian. Presupuesto: 106.9 k triángulos, 422 KB.
+
+## C → A · 20 dic · detalles del microscopio deluxe (`piezas/laminilla`)
+
+Siguen los 26 nodos con sus pivotes. **Nodo nuevo:** `micro_portafiltros` (hijo de `micro_condensador`, con el
+origen en el perno): es el aro del iris con el filtro azul y se abre de lado con `rotation.y = −1.6`.
+
+Lo que te toca:
+1. **Puntero del ocular:** la flechita que se ve al mirar por el ocular (para señalar en clase) es de la vista del
+   ocular (tuya). En el modelo no hay nada que cambiar.
+2. **Tope de la platina** (dato para Maitl): `micro_platina` trae en sus extras `cv_tope_alto: 0.004` y
+   `cv_tope_bajo: −0.02` (m desde donde está en el modelo). El 0.004 coincide con el `max` del 4× en `OBJ` de
+   la página. Se ve como tornillo con contratuerca en una oreja de la platina, que topa con una ceja del brazo (lado
+   derecho). Al bajar la platina más de ≈ 18 mm, la oreja roza el cubo del macro.
+3. **Anillo de tensión del macro** (dato de fricción para Maitl): `micro_tornillo_macro` trae `cv_tension: 0.5`
+   (0 suelto, 1 duro). El anillo está del lado izquierdo, entre el brazo y la perilla, y no se mueve.
+4. **Muestras:** la laminilla trae las dos muestras en la misma malla, cada una con su material:
+   - `muestra_cebolla`;
+   - `muestra_mejilla` y `muestra_mejilla_puntos`.
+
+   La página debe enseñar solo la de la práctica (`material.visible`). Ya no está el material `muestra` con
+   `cv_hex_azul`.
+5. **`cv_opacidad`** (0–1) en los vidrios (`vidrio_laminilla` 0.12, `vidrio_canto` 0.75, `filtro_azul` 0.8) y en
+   las muestras. Hoy `kit/npr.js` solo lo lee en `liquido`; en `vidrio` usa 0.32 fijo, así que la laminilla se
+   seguiría viendo azulada.
+6. **LED blanco frío:** el `led` del modelo es `EEF4FF`, pero la página lo pinta con `LED_ON`/`LED_OFF` de
+   `kit/npr.js`, y el halo de `demo.js:296` es `0xfff1c0` (amarillo). Hay que pasarlos a un blanco un poco frío.
+
+Presupuesto: 114.9 k triángulos, 456 KB.
