@@ -1698,7 +1698,7 @@ function cuadro(t) {
     sucio = true;
   } else if (controles?.update()) sucio = true;
   // la cámara nunca baja de la mesa (mono de A, 17 dic: con dos y tres dedos llegó a quedar abajo de la mesa)
-  if (camara.position.y < 0.01) { camara.position.y = 0.01; camara.lookAt(controles.target); sucio = true; }
+  if (camara.position.y < 0.01) { ponerCamara({ p: camara.position.clone().setY(0.01), t: controles.target }); sucio = true; }
   // «Ver todo» se vuelve a ajustar si cambió la franja libre (se abrió Guíame, giró el cel, salió la pista)
   if (!viaje && !gesto && vistaNormal === "completa" && !orbitado && !REC.activo && t - tAjusteTodo > 600) {
     tAjusteTodo = t;

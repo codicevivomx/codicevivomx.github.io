@@ -2166,3 +2166,129 @@ Caquiztli y ajustes.js»). Manual corto en `docs/sonido.md` §0. Cuando pases ca
 - **Hecho:** las 9 piezas suenan con `S.suena`/`S.mueve` (mechero 5f281fe, separación 71a5207, balanza 101e0b6, termómetro a6ba028, dinamómetro 1583f8a; armados dcf654e). manos.js lee el estilo con kit/ajustes.js y no sale con «Preparar para proyector» (540a799). revisar:sonido TODO BIEN (1006).
 - **Faltan en el vocabulario** (no los inventé): una acción «apagar» para `mechero/cerillo.apaga` y `mechero/flama.apaga`, y los continuos de Ollin (§3.3) para el gas, la flama, el rugido y el alambre al rojo. Mientras tanto el mechero los deja con `declararSonidos` + roce.
 - **Regresión del kit (pido a A):** la línea `caja.min.y = suelo;` de `kit/camara.js` (16 dic, «hacia abajo no hay holgura») tumba 66 pruebas del mechero (prácticas tubo y combustión no pasan de «tomar» a 360–412 px; el dedo sale de la pantalla; «cámara quieta» en Guíame; retos «punto caliente» y «apagar bien»), y 2 de la técnica de balanza (fuego a 390, «Ajustar el cero» a 1280). Con esa sola línea quitada (prueba local, sin commit), pasan todas: mechero 107 + 25 sin fallas y balanza técnica 62 sin fallas. Parece que el punto que miran las vistas de esas piezas queda abajo de lo más bajo de `mallas()` (las mallas tocables no incluyen la mesa). No toqué el kit.
+
+## C → A · 19 dic · el mono en probeta y termómetro (`docs/pr-maitl-tacto.md`)
+
+**Probeta (NaN de cámara en e247): ya estaba arreglada; tu «main limpio» era anterior al arreglo.** La causa era un
+giro de dos dedos que seguía con la lectura de cerca abierta (lienzo oculto, 0 × 0: OrbitControls dividía entre cero).
+El arreglo (`controles.enabled = false` al abrir el ocular) es `af9344a` del 16 dic y entró a main con el PR #76;
+f996197 no lo traía. El `[error]` de e813 (PointerEvent con `clientX` no finito) es consecuencia del mismo NaN.
+Repetido sobre main de hoy (a4df989): `PIEZAS=probeta SEMILLA=20261216 MONO=3000` → **ok**, 3016 eventos, sin fallas.
+
+**Termómetro («inservible»): es medición del mono; no cambié la pieza.** Con la misma semilla sale en tres formas
+distintas, las tres del lado de la prueba:
+
+| Corrida | Dónde quedó | Por qué falla el mono |
+|---|---|---|
+| A, 16 dic (1.ª) | modo normal, capa `alternativos` | al cerrar capas elige el primer candidato de `SALIDAS`, que casi siempre es un `summary`: abre y cierra «Controles alternativos» las 14 vueltas |
+| A, 16 dic (2.ª) | modo ocular, capa `o-alternativos` | lo mismo: `#o-alternativos` va antes que «Volver al montaje» en el DOM, así que nunca sale del ocular (ahí no hay lienzo) |
+| C, 19 dic, main a4df989 | modo normal, capa lienzo; arrastre 180,320 → 270,320 | la cámara quedó en el cenit (ángulo polar ≈ 0; captura `mono-termometro-e3535-inservible.png`, mesa vista desde arriba y girada). Ahí un arrastre horizontal **sí gira la vista**, pero solo cambia la orientación: la posición se mueve menos de 1e-5 m y `retrato()` compara `cam()` redondeada a 5 decimales |
+
+Propuesta para `probar-mono.mjs` (es tuyo, no lo toqué):
+1. En `M.retrato()`, sumar la orientación de la cámara (p. ej. `camara.quaternion` o la dirección de vista) además
+   de `cam()`; o, si la cámara está en el cenit, probar con un arrastre vertical.
+2. Al cerrar capas, preferir `volver|cerrar|«×»` sobre `summary`, y no tocar dos veces seguidas el mismo `summary`.
+
+La «cámara bajo la mesa» de e1964 (16 dic) no salió hoy. Todas las piezas del kit dejan `minPolarAngle` en 0, así que
+el cenit es alcanzable en todas; si prefieres que el kit lo impida (p. ej. `minPolarAngle: 0.05`), dímelo y lo pongo en
+las mías.
+
+## C → A · 20 dic · microscopio deluxe: nodos nuevos y lo que Tlahcuilo y Maitl necesitan (`piezas/deluxe-microscopio`)
+
+Los 26 nodos `micro_*` y sus pivotes no cambian (`revisar()` del armado). **Nodos nuevos (5):**
+
+| Nodo | Padre | Para qué |
+|---|---|---|
+| `micro_objetivo_40x_punta`, `micro_objetivo_100x_punta` | su objetivo | punta retráctil (cono y lente frontal). Su eje +Y local (glTF) va a lo largo del objetivo, hacia arriba. **Tacto (Maitl):** al tocar la laminilla, la punta se hunde moviendo `position` en +Y local hasta **1.5 mm (0.0015)** antes de que se rompa la laminilla. La manga entra en el cañón: no se abre hueco |
+| `micro_objetivo_40x_resorte`, `micro_objetivo_100x_resorte` | su objetivo | resorte dentro del cañón; origen en su extremo de arriba. Para que acompañe a la punta: `scale.y = (5.5 − hundido_mm) / 5.5` |
+| `micro_iris` | `micro_condensador` | laminillas del iris con un morph target «cerrado» (peso 0 = abierto). La página: `morphTargetInfluences[0] = 1 − E.diafragma` (o la curva que prefieras); el guion lo usa en el paso 7. La palanca sigue en `micro_diafragma_palanca` |
+
+Materiales y extras nuevos (para Tlahcuilo / `kit/npr.js`):
+- `cv_parejo: 1` en `banda_*`: el anillo de color sin giro de tono en la sombra ni luz de borde (el rojo se iba a rosa).
+- `negro_mate_moleteado` ahora es `cv_tipo: metal` con las bandas de `metal_carro` (crestas del macro, el micro, la perilla de luz y el tornillo del condensador): así se lee como el carro.
+- `vidrio_lente` (lente del foco) y `vidrio_canto` (canto verde de la laminilla): `vidrio`.
+- `esmerilado` (toon) y `muestra` (toon, `cv_hex` lugol para cebolla; `cv_hex_azul` azul de metileno para mejilla: la página escoge según la práctica).
+- La lente de arriba del condensador sigue siendo `led` (se enciende con la luz, como antes).
+
+Cuidado al cargarlo: el cubreobjetos (0.17 mm) sube la cara de arriba de la laminilla en el centro a **1.37 mm** del
+nodo; la `gotaAceite` de la página está en y 0.0012 y quedaría dentro del cubreobjetos: subirla a 0.0014. Las orillas
+tocables (x ±0.031) no cambian. Presupuesto: 106.9 k triángulos, 422 KB.
+
+## C → A · 20 dic · detalles del microscopio deluxe (`piezas/laminilla`)
+
+Siguen los 26 nodos con sus pivotes. **Nodo nuevo:** `micro_portafiltros` (hijo de `micro_condensador`, con el
+origen en el perno): es el aro del iris con el filtro azul y se abre de lado con `rotation.y = −1.6`.
+
+Lo que te toca:
+1. **Puntero del ocular:** la flechita que se ve al mirar por el ocular (para señalar en clase) es de la vista del
+   ocular (tuya). En el modelo no hay nada que cambiar.
+2. **Tope de la platina** (dato para Maitl): `micro_platina` trae en sus extras `cv_tope_alto: 0.004` y
+   `cv_tope_bajo: −0.02` (m desde donde está en el modelo). El 0.004 coincide con el `max` del 4× en `OBJ` de
+   la página. Se ve como tornillo con contratuerca en una oreja de la platina, que topa con una ceja del brazo (lado
+   derecho). Al bajar la platina más de ≈ 18 mm, la oreja roza el cubo del macro.
+3. **Anillo de tensión del macro** (dato de fricción para Maitl): `micro_tornillo_macro` trae `cv_tension: 0.5`
+   (0 suelto, 1 duro). El anillo está del lado izquierdo, entre el brazo y la perilla, y no se mueve.
+4. **Muestras:** la laminilla trae las dos muestras en la misma malla, cada una con su material:
+   - `muestra_cebolla`;
+   - `muestra_mejilla` y `muestra_mejilla_puntos`.
+
+   La página debe enseñar solo la de la práctica (`material.visible`). Ya no está el material `muestra` con
+   `cv_hex_azul`.
+5. **`cv_opacidad`** (0–1) en los vidrios (`vidrio_laminilla` 0.12, `vidrio_canto` 0.75, `filtro_azul` 0.8) y en
+   las muestras. Hoy `kit/npr.js` solo lo lee en `liquido`; en `vidrio` usa 0.32 fijo, así que la laminilla se
+   seguiría viendo azulada.
+6. **LED blanco frío:** el `led` del modelo es `EEF4FF`, pero la página lo pinta con `LED_ON`/`LED_OFF` de
+   `kit/npr.js`, y el halo de `demo.js:296` es `0xfff1c0` (amarillo). Hay que pasarlos a un blanco un poco frío.
+
+Presupuesto: 114.9 k triángulos, 456 KB.
+
+## C → A · 20 dic · acabado del microscopio deluxe (`piezas/deluxe-acabado`)
+
+Cambios que tocan lo que te avisé en `piezas/laminilla`:
+- **`micro_portafiltros` ahora abre con `rotation.y = +1.6`** (hacia atrás), ya no con −1.6. Hacia la izquierda, el
+  filtro quedaba bajo la perilla del condensador y se veía a través de ella.
+- **`muestra_cebolla` ahora es `cv_tipo: vidrio`** (membrana translúcida, `cv_opacidad` 0.7). Con la opacidad fija
+  de 0.32 que hoy usa la página para el vidrio se vería muy tenue: otra razón para leer `cv_opacidad`.
+- **Grabados:** el «WF10×/18» del ocular y la marca de la base son material `grabado_*` (plano). Si Tlahcuilo les
+  pone contorno de tinta, las letras se pierden: van sin aristas, como el moleteado.
+
+Los nodos y pivotes no cambian. El tope de la platina se rehízo; sus extras (`cv_tope_alto`, `cv_tope_bajo`) siguen
+igual.
+
+## C → A · 20 dic · vidrio, lentes y frasco de aceite del deluxe (`piezas/deluxe-vidrio`)
+
+**Frasco de aceite:** el deluxe trae el nodo nuevo `micro_aceite` (vacío con la malla `frasco_aceite`). Es un frasco
+gotero de 30 mL de vidrio ámbar, con tapa de rosca moleteada, gotero de goma, pipeta por dentro y etiqueta «ACEITE DE
+INMERSIÓN · n = 1.515 · 30 mL». Está en el mismo lugar que `ACEITE_POS` (0.14, 0, −0.07): cuando cargues el deluxe,
+`crearAceite()` sobra (deja solo la gota). Materiales nuevos: `vidrio_ambar` (vidrio, `cv_opacidad` 0.75),
+`etiqueta_aceite` (toon) y `coral_aceite` (coral).
+
+**La gota nunca aparece sola; se pone con el gotero** (para Maitl):
+1. Enfocar a 40×. Girar el revólver **a medio camino** entre 40× y 100×, para dejar libre el centro.
+2. Tomar el frasco, desenroscar la tapa y sacar el gotero. Apretar la goma: cae **una gota sobre el cubreobjetos**,
+   en el centro de la luz. Regresar el gotero y enroscar.
+3. Girar el revólver al 100× hasta que la punta **toque la gota**.
+4. Enfocar **solo con el micrométrico**: el macro con el 100× rompe la laminilla, y la punta retráctil se hunde antes.
+5. Al terminar, **limpiar el 100× con papel seda** (y la laminilla); el papel va al bote.
+
+Lo demás:
+- **Lente frontal** de los cuatro objetivos: ahora es un disco centrado del radio real; antes era una media luna
+  descentrada.
+- **`FILTRO_OPACO`** (en `armar-deluxe.py`) está preparado sin aplicar; lo decide Gato.
+- En la hoja, el vidrio transmite teñido con su color (`cv_hex`) y solo una capa leve se pinta encima. Para la página
+  sugiero lo mismo: el color de lo de atrás multiplicado por el tinte, más reflejos, en vez de mezclar con 0.32.
+
+## C → A · 20 dic · detalles del deluxe (`piezas/deluxe-detalles`)
+
+- **El frasco de aceite se movió.** `micro_aceite` ahora está adelante a la izquierda de la base, en (−0.13, 0, 0.13)
+  del glTF. A la derecha, en la vista de lado, tapaba la base, el interruptor y el brazo. `ACEITE_POS` de `demo.js`
+  (0.14, 0, −0.07) ya no coincide: cuando cargues el deluxe, usa el nodo tal como viene y quita `crearAceite()`.
+- **Franja de la etiqueta** (`coral_aceite`): lleva `cv_parejo` 1, igual que los anillos de los objetivos. Es rojo
+  parejo, sin girar a rosa en la sombra.
+- **Metal sin punto de sol:** Gato pidió que el metal brille solo en bandas. En el 4× y el 100× el brillo del sol salía
+  como un punto blanco redondo. Si Tlahcuilo le pone ese brillo a `cv_bandas_*`, conviene quitarlo.
+- **Aristas duras:** solo las puntas retráctiles del 40× y el 100× traen aristas duras a 40°; con ellas desapareció
+  la media luna oscura de la punta vista de lado. La llamada vieja no existe en Blender 5.2 y se saltaba sin avisar.
+  En el resto del modelo, el cromo saca sus bandas de las normales suaves.
+- **Brazo y base:** en la hoja se pintan sin sombras proyectadas, porque de cerca salían como manchas cafés. En la
+  página no cambia nada.
