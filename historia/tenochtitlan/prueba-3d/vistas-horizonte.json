@@ -1,0 +1,86 @@
+{
+ "nota": "El horizonte de todos los vuelos: cuatro vistas de 90° (lente 18 mm) desde 150 m sobre el Templo Mayor (más abajo, sus adoratorios tapan el sureste), que juntas dan la vuelta completa para el cilindro del fondo (RECORRIDO.md). El relieve es el de relieve/relieve.json (INEGI y SRTM). maqueta.py --extra=prueba-3d/vistas-horizonte.json deja sus guías en referencias/nuevas/<id>/. Metros de la maqueta: X este, Y norte, Z arriba.",
+ "vistas": [
+  {
+   "id": "h1-horizonte-noreste",
+   "nombre": "Horizonte al noreste: el lago de Texcoco y la sierra al fondo",
+   "pos": [
+    0,
+    0,
+    150
+   ],
+   "mira": [
+    7071,
+    7071,
+    1465
+   ],
+   "lente_mm": 18,
+   "no_inventar": [
+    "Montañas o volcanes que no estén en la guía: el relieve (clase «relieve») es el del modelo de elevación (INEGI y SRTM); no se agregan ni se suben picos.",
+    "Nieve solo en las cumbres del Iztaccíhuatl y el Popocatépetl (supuesto, como propone la revisión de A: en noviembre suelen tenerla); en ninguna otra sierra.",
+    "Ciudades, pueblos o caminos en las laderas."
+   ]
+  },
+  {
+   "id": "h2-horizonte-sureste",
+   "nombre": "Horizonte al sureste: el Iztaccíhuatl y el Popocatépetl",
+   "pos": [
+    0,
+    0,
+    150
+   ],
+   "mira": [
+    7071,
+    -7071,
+    1465
+   ],
+   "lente_mm": 18,
+   "no_inventar": [
+    "Montañas o volcanes que no estén en la guía: el relieve (clase «relieve») es el del modelo de elevación (INEGI y SRTM); no se agregan ni se suben picos.",
+    "Nieve solo en las cumbres del Iztaccíhuatl y el Popocatépetl (supuesto, como propone la revisión de A: en noviembre suelen tenerla); en ninguna otra sierra.",
+    "Ciudades, pueblos o caminos en las laderas.",
+    "Humo o fumarola del Popocatépetl: solo si Gato la aprueba."
+   ]
+  },
+  {
+   "id": "h3-horizonte-suroeste",
+   "nombre": "Horizonte al suroeste: el Ajusco y la sierra del sur",
+   "pos": [
+    0,
+    0,
+    150
+   ],
+   "mira": [
+    -7071,
+    -7071,
+    1465
+   ],
+   "lente_mm": 18,
+   "no_inventar": [
+    "Montañas o volcanes que no estén en la guía: el relieve (clase «relieve») es el del modelo de elevación (INEGI y SRTM); no se agregan ni se suben picos.",
+    "Nieve solo en las cumbres del Iztaccíhuatl y el Popocatépetl (supuesto, como propone la revisión de A: en noviembre suelen tenerla); en ninguna otra sierra.",
+    "Ciudades, pueblos o caminos en las laderas."
+   ]
+  },
+  {
+   "id": "h4-horizonte-noroeste",
+   "nombre": "Horizonte al noroeste: la sierra de las Cruces y la de Guadalupe",
+   "pos": [
+    0,
+    0,
+    150
+   ],
+   "mira": [
+    -7071,
+    7071,
+    1465
+   ],
+   "lente_mm": 18,
+   "no_inventar": [
+    "Montañas o volcanes que no estén en la guía: el relieve (clase «relieve») es el del modelo de elevación (INEGI y SRTM); no se agregan ni se suben picos.",
+    "Nieve solo en las cumbres del Iztaccíhuatl y el Popocatépetl (supuesto, como propone la revisión de A: en noviembre suelen tenerla); en ninguna otra sierra.",
+    "Ciudades, pueblos o caminos en las laderas."
+   ]
+  }
+ ]
+}

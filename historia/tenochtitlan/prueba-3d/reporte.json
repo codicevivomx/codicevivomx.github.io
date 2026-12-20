@@ -1,0 +1,298 @@
+{
+ "atlas": {
+  "suelo": {
+   "color_medio": [
+    199,
+    158,
+    132
+   ],
+   "puntos": 10983912,
+   "metros_por_punto": 0.242,
+   "pintado_pct_de_puntos": 90.1,
+   "por_vista_pct": {
+    "lugar-recinto": 11.9,
+    "lugar-templo": 8.5,
+    "templo": 0.7,
+    "aerea": 68.4,
+    "zocalo-1519": 0.7,
+    "vuelo-inicio": 0.0
+   }
+  },
+  "edificios": {
+   "color_medio": [
+    182,
+    159,
+    140
+   ],
+   "puntos": 4929843,
+   "metros_por_punto": 0.155,
+   "pintado_pct_de_puntos": 65.2,
+   "por_vista_pct": {
+    "lugar-recinto": 5.5,
+    "lugar-templo": 9.9,
+    "templo": 4.5,
+    "aerea": 34.9,
+    "zocalo-1519": 9.9,
+    "vuelo-inicio": 0.5
+   }
+  }
+ },
+ "medida": {
+  "puntos": 150000,
+  "m2_por_punto": 9.044,
+  "superficie_total_m2": 1356618,
+  "superficie_visible_m2": 374210,
+  "sin_pintar_m2": 44307,
+  "sin_pintar_pct_de_lo_visible": 11.8,
+  "visto_por_una_sola_vista_pct": 15.9,
+  "por_lado": {
+   "arriba": {
+    "visible_m2": 311226,
+    "sin_pintar_m2": 12336,
+    "sin_pintar_pct": 4.0
+   },
+   "norte": {
+    "visible_m2": 16243,
+    "sin_pintar_m2": 15827,
+    "sin_pintar_pct": 97.4
+   },
+   "oriente": {
+    "visible_m2": 14850,
+    "sin_pintar_m2": 14805,
+    "sin_pintar_pct": 99.7
+   },
+   "poniente": {
+    "visible_m2": 14597,
+    "sin_pintar_m2": 904,
+    "sin_pintar_pct": 6.2
+   },
+   "sur": {
+    "visible_m2": 17292,
+    "sin_pintar_m2": 434,
+    "sin_pintar_pct": 2.5
+   }
+  },
+  "piezas_con_mas_sin_pintar": [
+   {
+    "pieza": "barrio_nobles",
+    "visible_m2": 53740,
+    "sin_pintar_m2": 14923,
+    "sin_pintar_pct": 27.8
+   },
+   {
+    "pieza": "templo_mayor",
+    "visible_m2": 15547,
+    "sin_pintar_m2": 7697,
+    "sin_pintar_pct": 49.5
+   },
+   {
+    "pieza": "lago",
+    "visible_m2": 18803,
+    "sin_pintar_m2": 3581,
+    "sin_pintar_pct": 19.0
+   },
+   {
+    "pieza": "recinto_sagrado",
+    "visible_m2": 133907,
+    "sin_pintar_m2": 3310,
+    "sin_pintar_pct": 2.5
+   },
+   {
+    "pieza": "coatepantli",
+    "visible_m2": 24084,
+    "sin_pintar_m2": 2478,
+    "sin_pintar_pct": 10.3
+   },
+   {
+    "pieza": "palacio_moctezuma_patios",
+    "visible_m2": 8890,
+    "sin_pintar_m2": 2261,
+    "sin_pintar_pct": 25.4
+   },
+   {
+    "pieza": "isla_tenochtitlan",
+    "visible_m2": 75365,
+    "sin_pintar_m2": 2107,
+    "sin_pintar_pct": 2.8
+   },
+   {
+    "pieza": "palacio_moctezuma",
+    "visible_m2": 7199,
+    "sin_pintar_m2": 1601,
+    "sin_pintar_pct": 22.2
+   },
+   {
+    "pieza": "templo_mayor_capillas",
+    "visible_m2": 2225,
+    "sin_pintar_m2": 1040,
+    "sin_pintar_pct": 46.7
+   },
+   {
+    "pieza": "palacio_axayacatl_patios",
+    "visible_m2": 1827,
+    "sin_pintar_m2": 633,
+    "sin_pintar_pct": 34.7
+   },
+   {
+    "pieza": "barrio_nobles_canals",
+    "visible_m2": 3364,
+    "sin_pintar_m2": 624,
+    "sin_pintar_pct": 18.5
+   },
+   {
+    "pieza": "templo_mayor_plataforma",
+    "visible_m2": 2162,
+    "sin_pintar_m2": 615,
+    "sin_pintar_pct": 28.5
+   }
+  ],
+  "nota": "«visible»: desde el punto sale al cielo al menos un rayo de 12 (elevaciones de 8°, 35° y 70°). «sin pintar»: ninguna de las vistas pintadas lo ve de frente (coseno > 0.12) y sin nada delante, según la profundidad de la maqueta."
+ },
+ "camaras_sugeridas": [
+  {
+   "nombre": "alrededor del recinto, a 110 m de alto, desde el nororiente",
+   "pos": [
+    282.6,
+    185.5,
+    110
+   ],
+   "mira": [
+    -46.5,
+    -4.5,
+    8.0
+   ],
+   "lente_mm": 28,
+   "sensor_mm": 36,
+   "cubre_m2": 18061,
+   "cubre_pct_de_lo_sin_pintar": 40.8
+  },
+  {
+   "nombre": "alrededor del recinto, a 110 m de alto, desde el norte",
+   "pos": [
+    -46.5,
+    375.5,
+    110
+   ],
+   "mira": [
+    -46.5,
+    -4.5,
+    8.0
+   ],
+   "lente_mm": 28,
+   "sensor_mm": 36,
+   "cubre_m2": 2849,
+   "cubre_pct_de_lo_sin_pintar": 6.4
+  },
+  {
+   "nombre": "alrededor del recinto, a 110 m de alto, desde el suroriente",
+   "pos": [
+    282.6,
+    -194.5,
+    110
+   ],
+   "mira": [
+    -46.5,
+    -4.5,
+    8.0
+   ],
+   "lente_mm": 28,
+   "sensor_mm": 36,
+   "cubre_m2": 1926,
+   "cubre_pct_de_lo_sin_pintar": 4.3
+  },
+  {
+   "nombre": "alrededor del recinto, a 110 m de alto, desde el norponiente",
+   "pos": [
+    -236.5,
+    324.6,
+    110
+   ],
+   "mira": [
+    -46.5,
+    -4.5,
+    8.0
+   ],
+   "lente_mm": 28,
+   "sensor_mm": 36,
+   "cubre_m2": 868,
+   "cubre_pct_de_lo_sin_pintar": 2.0
+  },
+  {
+   "nombre": "alrededor del recinto, a 40 m de alto, desde el sur",
+   "pos": [
+    -46.5,
+    -334.5,
+    40
+   ],
+   "mira": [
+    -46.5,
+    -4.5,
+    8.0
+   ],
+   "lente_mm": 28,
+   "sensor_mm": 36,
+   "cubre_m2": 769,
+   "cubre_pct_de_lo_sin_pintar": 1.7
+  }
+ ],
+ "quedaria_sin_pintar_pct_de_lo_visible": 5.3,
+ "color_medio_suelo": [
+  199,
+  158,
+  132
+ ],
+ "z_suelo": 0.03,
+ "malla": {
+  "triangulos": 8928,
+  "objetos": 52,
+  "caja_m": [
+   -330,
+   -246,
+   237,
+   237
+  ],
+  "textura": 4096,
+  "caras_encimadas_quitadas": 1907,
+  "encimadas_por_pieza": {
+   "acueducto_tlacopan_agua": 4,
+   "calmecac_aposentos": 48,
+   "isla_tenochtitlan": 45,
+   "palacio_axayacatl": 2,
+   "palacio_axayacatl_patios": 8,
+   "palacio_moctezuma": 2,
+   "palacio_moctezuma_patios": 20,
+   "recinto_sagrado": 2,
+   "templo_ehecatl": 48,
+   "templo_ehecatl_escalinata": 26,
+   "templo_ehecatl_templo": 32,
+   "templo_mayor": 2,
+   "templo_mayor_capillas": 20,
+   "templo_mayor_escalinata": 992,
+   "templo_mayor_plataforma": 22,
+   "templo_mayor_serpientes": 26,
+   "templo_rojo_norte": 2,
+   "templo_rojo_sur": 2,
+   "tzompantli": 2,
+   "tzompantli_postes": 90,
+   "templo_mayor_capilla_norte_color": 62,
+   "templo_mayor_capilla_norte_franjas": 388,
+   "templo_mayor_capilla_sur_color": 62
+  },
+  "m2_encimados_quitados": 203432,
+  "m2_ocultos": 598028,
+  "triangulos_ocultos": 3372
+ },
+ "color_oculto": [
+  182,
+  159,
+  140
+ ],
+ "vistas": [
+  "lugar-recinto",
+  "lugar-templo",
+  "templo",
+  "aerea",
+  "zocalo-1519",
+  "vuelo-inicio"
+ ]
+}

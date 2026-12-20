@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ajustes · boceto · Códice Vivo</title>
+<!-- BOCETO de la pantalla de Ajustes (docs/ajustes.md). No guarda nada ni toca las piezas reales: todo es de mentira y
+     vive en esta página. Sirve para ver y discutir cómo se ve en cel, computadora y proyector. -->
+<style>
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 600;font-display:swap;src:url(../plantilla/codice/fuentes/eb-garamond.woff2) format("woff2")}
+:root{
+  --bg:#F6F1E6;--sup:#FFFCF6;--texto:#2E2117;--suave:#77634F;--borde:#E5DACA;--borde-fuerte:#CDBEA5;--acento:#2F6F73;--sobre-acento:#fff;
+  --serif:"EB Garamond",Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#E9E2D4;color:var(--texto);font:16px/1.45 var(--sans)}
+.mando{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:12px 16px;background:#33283A;color:#F4EBD6}
+.mando b{font-family:var(--serif);font-weight:500;font-size:1.15rem}
+.mando .seg button{color:#F4EBD6;border-color:#6B5A72;background:transparent}
+.mando .seg button[aria-pressed=true]{background:#F4EBD6;color:#33283A}
+.mando small{opacity:.8}
+.lienzo{display:grid;place-items:center;padding:20px 12px 40px}
+
+/* ---------- el marco: cel, computadora o proyector ---------- */
+.marco{position:relative;overflow:hidden;container-type:inline-size;background:var(--bg);color:var(--texto);
+  --base:16px;--escala:1;font-size:calc(var(--base) * var(--escala))}
+[data-vista=cel] .marco{width:390px;height:800px;border-radius:36px;border:10px solid #221a1f;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+[data-vista=pc] .marco{width:min(1280px,100%);aspect-ratio:16/9;border-radius:10px;border:8px solid #2a2a2a;border-bottom-width:26px}
+[data-vista=proyector] .marco{width:min(1600px,100%);aspect-ratio:16/9;--base:clamp(16px,1.55cqw,32px);border-radius:4px;box-shadow:0 0 0 14px #111}
+[data-vista=proyector] .lienzo{background:#111}
+
+/* ajustes que se aplican a todo lo de adentro (lo mismo que haría kit/ajustes.js en <html>) */
+.marco[data-letra=grande]{--escala:1.25}.marco[data-letra=muy-grande]{--escala:1.5}
+.marco{--bien:#2F7D5B;--mal:#A5352A;--peligro:#C0611A;--prendido:#2F6F73}
+.marco[data-colores=rojo-verde]{--bien:#0072B2;--mal:#D55E00;--peligro:#B8860B;--prendido:#6A3D9A}
+.marco[data-colores=azul-amarillo]{--bien:#007A5E;--mal:#CC3311;--peligro:#9E1F63;--prendido:#33337A}
+.marco[data-contraste=alto]{--bg:#FFFFFF;--sup:#FFFFFF;--texto:#000;--suave:#1E1E1E;--borde:#000;--borde-fuerte:#000;--acento:#004E52}
+.marco[data-contraste=alto] .escena{background:#fff}
+.marco[data-contraste=alto] .seg button,.marco[data-contraste=alto] .renglon,.marco[data-contraste=alto] .boton{border-width:2px}
+[data-vista=proyector] .marco[data-contraste=alto]{--bg:#000;--sup:#000;--texto:#fff;--suave:#E8E8E8;--borde:#fff;--borde-fuerte:#fff;--acento:#7FE0D8;--sobre-acento:#000}
+[data-vista=proyector] .marco[data-contraste=alto] .escena{background:#000}
+
+/* ---------- la pieza de mentira ---------- */
+.barra{position:absolute;inset:0 0 auto 0;display:flex;align-items:center;gap:.6em;padding:.7em 1em;z-index:2;background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom:1px solid var(--borde)}
+.barra h1{font:500 1.25em/1.1 var(--serif);margin:0;flex:1}
+.boton{font:inherit;font-size:.95em;min-height:44px;padding:.45em .9em;border-radius:999px;border:1px solid var(--borde-fuerte);background:var(--sup);color:var(--texto);cursor:pointer}
+.boton.ajustes{display:inline-flex;gap:.4em;align-items:center;font-weight:600}
+.boton.principal{background:var(--acento);color:var(--sobre-acento);border-color:var(--acento)}
+.escena{position:absolute;inset:0;padding:5em 1.2em 1em;background:
+  radial-gradient(circle at 30% 20%,rgba(255,255,255,.6),transparent 60%),linear-gradient(#EFE6D4,#E4D7C0);display:grid;
+  grid-template-columns:1fr;align-content:start;gap:1em}
+[data-vista=pc] .escena,[data-vista=proyector] .escena{grid-template-columns:1.3fr 1fr;padding:5em 2em 2em}
+.mesa{position:relative;min-height:13em;border-radius:14px;background:color-mix(in srgb,var(--sup) 70%,transparent);border:1px solid var(--borde)}
+.mechero{position:absolute;left:50%;bottom:1.2em;width:3.2em;height:7.5em;margin-left:-1.6em;border-radius:.6em .6em .3em .3em;background:linear-gradient(90deg,#8d8f93,#d6d7da 45%,#7a7c80)}
+.flama{position:absolute;left:50%;bottom:8.6em;width:1.8em;height:3.6em;margin-left:-.9em;border-radius:50% 50% 45% 45%/70% 70% 30% 30%;
+  background:radial-gradient(ellipse at 50% 80%,#bfe6ff,#3d8bff 55%,transparent 72%);animation:flama .18s infinite alternate}
+@keyframes flama{to{transform:scaleY(1.08) translateX(1px)}}
+.marco[data-movimiento=reducido] .flama{animation:none}
+.etiqueta{position:absolute;padding:.25em .6em;border-radius:6px;background:var(--sup);border:1px solid var(--borde-fuerte);font-size:.85em}
+.marco[data-contraste=alto] .etiqueta{border:2px solid var(--texto)}
+.mano{position:absolute;right:16%;bottom:2.2em;width:3.6em;height:3.6em;transition:transform .2s}
+.marco[data-zurdo] .mano{right:auto;left:16%;transform:scaleX(-1)}
+.mano svg{width:100%;height:100%;overflow:visible}
+.mano path{fill:#E8B98F;stroke:#7A4E2C;stroke-width:3}
+.marco[data-mano=contorno] .mano path{fill:none;stroke:var(--texto);stroke-width:4}
+.marco[data-mano=holograma] .mano path{fill:rgba(90,220,255,.28);stroke:#3CCBF0;stroke-width:3;filter:drop-shadow(0 0 6px #3CCBF0)}
+.marco[data-mano=punto] .mano path{display:none}
+.mano i{display:none;position:absolute;left:30%;top:12%;width:.9em;height:.9em;border-radius:50%;background:var(--acento);box-shadow:0 0 0 .3em color-mix(in srgb,var(--acento) 30%,transparent)}
+.marco[data-mano=punto] .mano i{display:block}
+.estados{display:flex;flex-wrap:wrap;gap:.5em}
+.estado{display:inline-flex;gap:.35em;align-items:center;padding:.3em .7em;border-radius:999px;color:#fff;font-weight:600;font-size:.9em}
+.estado.bien{background:var(--bien)}.estado.mal{background:var(--mal)}.estado.peligro{background:var(--peligro)}.estado.prendido{background:var(--prendido)}
+.lado{display:grid;gap:.8em;align-content:start}
+.tarjeta{background:var(--sup);border:1px solid var(--borde);border-radius:12px;padding:.9em 1em}
+.tarjeta h2{font:500 1.15em/1.2 var(--serif);margin:0 0 .3em}
+.tarjeta p{margin:.2em 0}
+.lectura{font:600 1.6em/1 var(--serif)}
+.vuelo{height:4.5em;border-radius:10px;overflow:hidden;position:relative;background:linear-gradient(90deg,#c9b893,#8fae9c,#6f8fae)}
+.vuelo span{position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);transform:translateX(-100%)}
+.vuelo.va span{animation:vuelo 1.2s ease-in-out}
+.marco[data-movimiento=reducido] .vuelo.va span{animation:funde 1.2s ease-in-out}
+@keyframes vuelo{to{transform:translateX(100%)}}
+@keyframes funde{0%{transform:none;opacity:0}50%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+
+/* ---------- el panel de Ajustes ---------- */
+.velo{position:absolute;inset:0;z-index:5;background:rgba(20,14,10,.35);opacity:0;pointer-events:none;transition:opacity .2s}
+.panel{position:absolute;z-index:6;background:var(--sup);color:var(--texto);display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.25);transition:transform .25s ease}
+.marco[data-movimiento=reducido] .panel{transition:opacity .2s;}
+.abierto .velo{opacity:1;pointer-events:auto}
+[data-vista=cel] .panel{inset:auto 0 0 0;height:88%;border-radius:18px 18px 0 0;transform:translateY(105%)}
+[data-vista=pc] .panel{inset:0 0 0 auto;width:420px;transform:translateX(105%)}
+.panel[hidden]{display:none}
+[data-vista=pc] .marco[data-zurdo] .panel{inset:0 auto 0 0}
+[data-vista=pc] .marco[data-zurdo] .panel{transform:translateX(-105%)}
+[data-vista=proyector] .panel{left:17%;right:17%;top:6%;bottom:6%;border-radius:16px;transform:scale(.96);opacity:0;pointer-events:none;border:3px solid var(--texto)}
+.abierto .panel{transform:none!important;opacity:1!important;pointer-events:auto!important}
+.cabeza{display:flex;align-items:center;gap:.6em;padding:.8em 1em .4em}
+.cabeza h2{font:500 1.5em/1 var(--serif);margin:0;flex:1}
+.cabeza small{display:block;font:400 .62em/1.3 var(--sans);color:var(--suave);margin-top:.2em}
+[data-vista=cel] .asa{width:44px;height:5px;border-radius:3px;background:var(--borde-fuerte);margin:8px auto 0}
+.asa{display:none}[data-vista=cel] .asa{display:block}
+.pestanas{display:none;gap:.3em;padding:0 0 .5em;position:sticky;top:0;z-index:1;background:var(--sup)}
+[data-vista=cel] .pestanas{display:flex}
+.pestanas button{flex:1;font:inherit;font-size:.85em;min-height:40px;border:0;border-bottom:3px solid transparent;background:none;color:var(--suave);cursor:pointer}
+.pestanas button[aria-selected=true]{color:var(--texto);border-color:var(--acento);font-weight:600}
+.muestra{margin:0 0 .6em;padding:.6em .8em;border:1px dashed var(--borde-fuerte);border-radius:10px;font-size:.92em;display:grid;gap:.4em}
+.cuerpo{overflow:auto;padding:0 1em 1em;flex:1;overscroll-behavior:contain}
+.grupo h3{font:600 .78em/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--suave);margin:1.1em 0 .4em}
+[data-vista=cel] .grupo:not(.visible){display:none}
+[data-vista=cel] .grupo.g-clase{display:none}
+[data-vista=proyector] .muestra{display:none}
+.renglon{width:100%;display:flex;align-items:center;gap:.6em;min-height:56px;padding:.4em .8em;margin:.3em 0;font:inherit;text-align:left;background:var(--bg);color:var(--texto);border:1px solid var(--borde);border-radius:12px;cursor:pointer}
+.renglon .nombre{flex:1;font-weight:600}
+.renglon .valor{color:var(--suave);font-size:.92em;text-align:right}
+.renglon .origen{display:block;font-size:.78em;opacity:.85}
+.renglon:focus-visible,.seg button:focus-visible,.boton:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+[data-vista=proyector] .renglon:focus-visible{outline-width:5px;box-shadow:0 0 0 .5em color-mix(in srgb,var(--acento) 25%,transparent)}
+.opciones{display:none;padding:.4em .2em .8em}
+.ajuste.abierto .opciones{display:block}
+.seg{display:flex;flex-wrap:wrap;gap:.35em}
+.seg button{font:inherit;font-size:.9em;min-height:44px;padding:.35em .8em;border-radius:10px;border:1px solid var(--borde-fuerte);background:var(--sup);color:var(--texto);cursor:pointer;flex:1 1 auto}
+.seg button[aria-pressed=true]{background:var(--acento);border-color:var(--acento);color:var(--sobre-acento);font-weight:600}
+.nota{font-size:.82em;color:var(--suave);margin:.5em .1em 0}
+input[type=range]{width:100%;accent-color:var(--acento);min-height:44px}
+select{font:inherit;min-height:44px;width:100%;border-radius:10px;border:1px solid var(--borde-fuerte);background:var(--sup);color:var(--texto);padding:0 .6em}
+.interruptor{display:flex;align-items:center;gap:.6em;margin:.2em 0 .5em;font-size:.9em}
+.interruptor input{width:1.3em;height:1.3em;accent-color:var(--acento)}
+.pie{display:flex;flex-wrap:wrap;gap:.5em;padding:.7em 1em;border-top:1px solid var(--borde)}
+.pie .boton{flex:1 1 auto}
+.preparar{margin:.2em 1em .4em;display:none}
+[data-vista=proyector] .preparar,[data-vista=pc] .preparar{display:block}
+.preparar .boton{width:100%;font-size:1.05em}
+.qr{display:none;gap:1em;align-items:center;margin:.6em 0;padding:.8em;border:1px solid var(--borde);border-radius:12px;background:var(--bg)}
+.qr.ver{display:flex}
+.qr .cuadro{width:7em;height:7em;display:grid;grid-template-columns:repeat(21,1fr);background:#fff;padding:.3em;flex:none}
+.qr .cuadro i{background:#000}.qr .cuadro i.b{background:#fff}
+.qr code{font-size:.78em;word-break:break-all}
+.oculta{display:none!important}
+.aviso-boceto{position:absolute;right:.6em;bottom:.5em;z-index:1;font-size:.72em;color:var(--suave)}
+</style>
+</head>
+<body data-vista="cel">
+<div class="mando" role="group" aria-label="Controles del boceto">
+  <b>Boceto de Ajustes</b>
+  <span class="seg" id="vistas">
+    <button type="button" data-v="cel" aria-pressed="true">Cel</button>
+    <button type="button" data-v="pc" aria-pressed="false">Computadora</button>
+    <button type="button" data-v="proyector" aria-pressed="false">Proyector</button>
+  </span>
+  <small>Diseño en docs/ajustes.md · no guarda nada · tecla «,» abre, Esc cierra</small>
+</div>
+
+<div class="lienzo">
+<div class="marco" id="marco" data-letra="normal" data-contraste="normal" data-colores="normal" data-movimiento="completo" data-mano="pintada">
+  <div class="barra">
+    <h1>Mechero de Bunsen</h1>
+    <button type="button" class="boton ajustes" id="abrir" aria-haspopup="dialog" aria-controls="panel"><span aria-hidden="true">⚙</span> Ajustes</button>
+  </div>
+
+  <div class="escena" aria-hidden="false">
+    <div class="mesa">
+      <div class="mechero"></div><div class="flama"></div>
+      <span class="etiqueta" style="left:8%;top:12%">Llave del gas</span>
+      <span class="etiqueta" style="right:6%;top:12%">Collarín del aire</span>
+      <div class="mano" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M18 58 C10 48 8 40 10 32 L14 20 C15 16 20 17 19 21 L18 29 L20 10 C21 5 27 6 26 11 L25 27 L28 6 C29 1 35 2 34 7 L32 27 L36 10 C37 6 43 7 42 12 L39 30 L44 24 C47 20 52 24 49 28 L40 44 C37 50 34 54 32 58 Z"/></svg><i></i></div>
+    </div>
+    <div class="lado">
+      <div class="tarjeta">
+        <h2>Calentar el agua</h2>
+        <p>Abre el gas y acerca el cerillo. El agua hierve a <b id="hierve">92.6 °C</b> en <span id="lugar-txt">Ciudad de México</span>.</p>
+      </div>
+      <div class="tarjeta">
+        <div class="estados">
+          <span class="estado bien">✓ Bien</span><span class="estado mal">✕ Error</span><span class="estado peligro">⚠ Peligro</span><span class="estado prendido">● Prendido</span>
+        </div>
+      </div>
+      <div class="tarjeta">
+        <p class="lectura">Temperatura: 64 °C</p>
+        <div class="vuelo" id="vuelo"><span></span></div>
+        <p><button type="button" class="boton" id="b-vuelo">Ir a la siguiente parada</button></p>
+      </div>
+    </div>
+    <span class="aviso-boceto">boceto: la pieza es de mentira</span>
+  </div>
+
+  <div class="velo" id="velo"></div>
+  <section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="p-titulo" hidden>
+    <div class="asa" aria-hidden="true"></div>
+    <div class="cabeza">
+      <h2 id="p-titulo">Ajustes<small>Ajustes de este aparato · nada sale de aquí</small></h2>
+      <button type="button" class="boton principal" id="listo">Listo</button>
+    </div>
+    <div class="preparar"><button type="button" class="boton" id="preparar" aria-pressed="false">▣ Preparar para proyector</button></div>
+    <div class="cuerpo">
+      <label class="interruptor"><input type="checkbox" id="sesion"> Solo por esta clase (al cerrar, el aparato vuelve a como estaba)</label>
+      <div class="pestanas" role="tablist">
+        <button type="button" role="tab" data-g="ver" aria-selected="true">Ver</button>
+        <button type="button" role="tab" data-g="mano" aria-selected="false">Mano y sonido</button>
+        <button type="button" role="tab" data-g="lab" aria-selected="false">Laboratorio</button>
+      </div>
+      <div class="muestra" aria-hidden="true">
+        <span>Así se lee el texto de las piezas.</span>
+        <span class="estados"><span class="estado bien">✓</span><span class="estado mal">✕</span><span class="estado peligro">⚠</span><span class="estado prendido">●</span></span>
+      </div>
+      <div id="cuerpo"></div>
+    </div>
+    <div class="pie">
+      <button type="button" class="boton" id="compartir">Compartir con el grupo</button>
+      <button type="button" class="boton" id="restablecer">Restablecer todo</button>
+    </div>
+  </section>
+</div>
+</div>
+
+<script>
+// ---------- el esquema (en lo real lo da kit/ajustes.js → ajustes.esquema) ----------
+const ESQUEMA = [
+  { grupo: "ver", titulo: "Ver", ajustes: [
+    { id: "letra", nombre: "Letra", valores: [["normal", "Normal"], ["grande", "Grande"], ["muy-grande", "Muy grande"]], omision: "normal" },
+    { id: "contraste", nombre: "Contraste", valores: [["aparato", "Como mi aparato"], ["normal", "Normal"], ["alto", "Alto"]], omision: "aparato" },
+    { id: "colores", nombre: "Colores", valores: [["normal", "Normal"], ["rojo-verde", "Rojo y verde se confunden"], ["azul-amarillo", "Azul y amarillo se confunden"]], omision: "normal",
+      nota: "Cada estado lleva además su forma (✓ ✕ ⚠ ●). Los colores que son contenido (pH, flama) no cambian: se agrega la lectura en texto." },
+    { id: "movimiento", nombre: "Movimiento", valores: [["aparato", "Como mi aparato"], ["reducido", "Reducido"], ["completo", "Completo"]], omision: "aparato",
+      nota: "Reducido: disolvencias en vez de vuelos, sin paralaje. La física no cambia." },
+  ] },
+  { grupo: "mano", titulo: "Mano y sonido", ajustes: [
+    { id: "mano", nombre: "Estilo de mano", valores: [["pintada", "Pintada"], ["contorno", "Contorno"], ["holograma", "Holograma"], ["punto", "Solo un punto"]], omision: "pintada" },
+    { id: "lado", nombre: "Mano con la que agarras", valores: [["derecha", "Derecha"], ["izquierda", "Izquierda"]], omision: "derecha" },
+    { id: "sonido", nombre: "Sonido", valores: [["apagado", "Apagado"], ["encendido", "Encendido"]], omision: "apagado", volumen: true },
+    { id: "suena", nombre: "Qué suena", valores: [["todo", "Todo"], ["avisos", "Solo avisos"], ["mesa", "Solo la mesa"]], omision: "todo",
+      nota: "En el salón, «Solo avisos» evita que 30 cels suenen a la vez." },
+    { id: "vibra", nombre: "Vibración", valores: [["si", "Sí"], ["no", "No"]], omision: "si" },
+    { id: "vetos", nombre: "Sala de vetos (autor)", autor: true, enlace: "Abre la sala: oír lo que eligió el motor y vetar." },
+  ] },
+  { grupo: "lab", titulo: "Laboratorio", ajustes: [
+    { id: "donde", nombre: "¿Dónde estás?", lugares: true, omision: "cdmx" },
+    { id: "calidad", nombre: "Calidad", valores: [["auto", "Automática"], ["ligera", "Ligera"], ["media", "Media"], ["alta", "Alta"]], omision: "auto", avanzado: true,
+      nota: "Automática: la pieza baja lo que se ve si el aparato no puede, nunca lo que se hace." },
+  ] },
+  { grupo: "clase", titulo: "Clase", ajustes: [
+    { id: "clase", nombre: "Modo clase", valores: [["no", "Apagado"], ["si", "Encendido"]], omision: "no",
+      nota: "Pantalla completa, letra de proyector, flechas, Re Pág/Av Pág y control de presentaciones; B = pantalla negra." },
+  ] },
+];
+const LUGARES = [["cdmx", "Ciudad de México", 2240], ["toluca", "Toluca", 2660], ["puebla", "Puebla", 2135], ["guadalajara", "Guadalajara", 1566],
+  ["monterrey", "Monterrey", 540], ["merida", "Mérida", 9], ["veracruz", "Veracruz", 10]];
+// sistema (en lo real: matchMedia de prefers-contrast / prefers-reduced-motion)
+const APARATO = { contraste: matchMedia("(prefers-contrast: more)").matches ? "alto" : "normal",
+  movimiento: matchMedia("(prefers-reduced-motion: reduce)").matches ? "reducido" : "completo" };
+const AUTOR = new URLSearchParams(location.search).has("autor");
+
+const $ = (id) => document.getElementById(id);
+const marco = $("marco"), panel = $("panel"), cuerpo = $("cuerpo");   // la lista; la zona que se desplaza es .cuerpo
+const omisiones = () => Object.fromEntries(ESQUEMA.flatMap((g) => g.ajustes).filter((a) => a.omision).map((a) => [a.id, a.omision]));
+let A = { ...omisiones(), volumen: 0.6 }, antesDeProyector = null, avanzado = false;
+const vista = () => document.body.dataset.vista;
+
+// ---------- aplicar (lo que haría el almacén sobre <html>) ----------
+function ebullicion(h) {                       // presión por altitud y Clausius-Clapeyron: suficiente para un boceto
+  const P = 101.325 * Math.pow(1 - 2.25577e-5 * h, 5.25588);
+  return 1 / (1 / 373.15 - 8.314 * Math.log(P / 101.325) / 40660) - 273.15;
+}
+function aplicar() {
+  const r = (k) => (A[k] === "aparato" ? APARATO[k] : A[k]);
+  marco.dataset.letra = A.letra; marco.dataset.contraste = r("contraste"); marco.dataset.colores = A.colores;
+  marco.dataset.movimiento = r("movimiento"); marco.dataset.mano = A.mano;
+  marco.toggleAttribute("data-zurdo", A.lado === "izquierda");
+  const l = LUGARES.find((x) => x[0] === A.donde) || LUGARES[0];
+  $("hierve").textContent = ebullicion(l[2]).toFixed(1) + " °C"; $("lugar-txt").textContent = l[1];
+  pintarValores();
+}
+const etiqueta = (a) => {
+  if (a.lugares) { const l = LUGARES.find((x) => x[0] === A.donde); return l[1] + " · " + l[2] + " m"; }
+  if (a.id === "calidad" && A.calidad === "auto") return "Automática · ahora media";
+  if (a.id === "sonido") return A.sonido === "encendido" ? "Encendido · " + Math.round(A.volumen * 100) + " %" : "Apagado";
+  const v = a.valores?.find((x) => x[0] === A[a.id]); return v ? v[1] : "";
+};
+const origen = (a) => (A[a.id] === "aparato" ? "ahora: " + ({ normal: "normal", alto: "alto", completo: "completo", reducido: "reducido" })[APARATO[a.id]] : "");
+
+// ---------- dibujar el panel desde el esquema ----------
+function dibujar() {
+  cuerpo.innerHTML = "";
+  for (const g of ESQUEMA) {
+    const sec = document.createElement("div"); sec.className = "grupo g-" + g.grupo + (g.grupo === "ver" ? " visible" : ""); sec.dataset.g = g.grupo;
+    sec.innerHTML = `<h3>${g.titulo}</h3>`;
+    for (const a of g.ajustes) {
+      if (a.autor && !AUTOR) continue;
+      const caja = document.createElement("div"); caja.className = "ajuste"; caja.dataset.id = a.id;
+      caja.innerHTML = `<button type="button" class="renglon" aria-expanded="false"><span class="nombre">${a.nombre}</span><span class="valor"></span></button><div class="opciones"></div>`;
+      const op = caja.querySelector(".opciones");
+      if (a.valores && !(a.avanzado && !avanzado)) {
+        const seg = document.createElement("div"); seg.className = "seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", a.nombre);
+        for (const [v, t] of a.valores) {
+          const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.dataset.v = v;
+          b.onclick = () => poner(a.id, v); seg.append(b);
+        }
+        op.append(seg);
+      }
+      if (a.avanzado && !avanzado) op.insertAdjacentHTML("beforeend", `<p class="nota">El nivel cambia solo. <button type="button" class="boton" data-avanzado>Mostrar opciones avanzadas</button></p>`);
+      if (a.volumen) op.insertAdjacentHTML("beforeend", `<label class="nota">Volumen <input type="range" min="0" max="1" step="0.05" value="${A.volumen}" data-vol></label><button type="button" class="boton" data-probar>Probar sonido</button>`);
+      if (a.lugares) {
+        op.insertAdjacentHTML("beforeend", `<select aria-label="Ciudad">${LUGARES.map(([id, n, h]) => `<option value="${id}">${n} (${h} m)</option>`).join("")}</select>
+          <p class="nota">Se recuerda la ciudad que elegiste, solo en este aparato. Tu ubicación no se guarda ni se envía.</p>
+          <button type="button" class="boton" data-ubicacion>Usar mi ubicación</button>`);
+      }
+      if (a.enlace) op.insertAdjacentHTML("beforeend", `<p class="nota">${a.enlace}</p>`);
+      if (a.nota) op.insertAdjacentHTML("beforeend", `<p class="nota">${a.nota}</p>`);
+      sec.append(caja);
+    }
+    cuerpo.append(sec);
+  }
+  cuerpo.insertAdjacentHTML("beforeend", `<div class="qr" id="qr" aria-live="polite"><div class="cuadro" id="qr-cuadro" aria-hidden="true"></div>
+    <div><b>Para los cels del grupo</b><p class="nota">Lleva la ciudad, «qué suena», los colores y la letra. No lleva lo del proyector.</p><code id="qr-enlace"></code><p class="nota">(boceto: el cuadro no es un QR real)</p></div></div>`);
+  pintarValores();
+}
+function pintarValores() {
+  for (const caja of cuerpo.querySelectorAll(".ajuste")) {
+    const a = ESQUEMA.flatMap((g) => g.ajustes).find((x) => x.id === caja.dataset.id);
+    const o = origen(a);
+    caja.querySelector(".valor").innerHTML = etiqueta(a) + (o ? `<span class="origen">${o}</span>` : "");
+    for (const b of caja.querySelectorAll(".seg button")) b.setAttribute("aria-pressed", String(b.dataset.v === A[a.id]));
+    const s = caja.querySelector("select"); if (s) s.value = A.donde;
+  }
+  $("preparar").setAttribute("aria-pressed", String(!!antesDeProyector));
+  $("preparar").textContent = antesDeProyector ? "▣ Deshacer «Preparar para proyector»" : "▣ Preparar para proyector";
+  if ($("qr")?.classList.contains("ver")) pintarQR();
+}
+function poner(k, v) { A[k] = v; aplicar(); }
+
+// ---------- eventos del panel ----------
+cuerpo.addEventListener("click", (e) => {
+  const r = e.target.closest(".renglon");
+  if (r) { const c = r.parentElement, ab = !c.classList.contains("abierto"); c.classList.toggle("abierto", ab); r.setAttribute("aria-expanded", String(ab)); return; }
+  if (e.target.matches("[data-avanzado]")) { avanzado = true; dibujar(); abrirAjuste("calidad"); return; }
+  if (e.target.matches("[data-probar]")) return pitido();
+  if (e.target.matches("[data-ubicacion]")) { poner("donde", "cdmx"); e.target.textContent = "Listo: la ciudad más parecida en altitud (boceto)"; }
+});
+cuerpo.addEventListener("input", (e) => {
+  if (e.target.matches("[data-vol]")) { A.volumen = +e.target.value; if (A.sonido === "apagado") A.sonido = "encendido"; pintarValores(); }
+  if (e.target.matches("select")) poner("donde", e.target.value);
+});
+function abrirAjuste(id) { const c = cuerpo.querySelector(`.ajuste[data-id="${id}"]`); if (c) { c.classList.add("abierto"); c.querySelector(".renglon").setAttribute("aria-expanded", "true"); } }
+for (const t of document.querySelectorAll(".pestanas button")) t.onclick = () => {
+  for (const x of document.querySelectorAll(".pestanas button")) x.setAttribute("aria-selected", String(x === t));
+  for (const g of cuerpo.querySelectorAll(".grupo")) g.classList.toggle("visible", g.dataset.g === t.dataset.g);
+};
+$("preparar").onclick = () => {
+  if (antesDeProyector) { A = { ...antesDeProyector }; antesDeProyector = null; }
+  else { antesDeProyector = { ...A }; Object.assign(A, { clase: "si", letra: "grande", contraste: "alto", mano: "punto", suena: "avisos", vibra: "no" }); }
+  aplicar();
+};
+$("restablecer").onclick = () => { A = { ...omisiones(), volumen: 0.6 }; antesDeProyector = null; aplicar(); };
+$("compartir").onclick = () => { const q = $("qr"); q.classList.toggle("ver"); if (q.classList.contains("ver")) { pintarQR(); q.scrollIntoView({ block: "nearest" }); } };
+function enlaceGrupo() { return location.origin + "/biblioteca/?aj=" + ["donde", "suena", "colores", "letra"].map((k) => k + "." + A[k]).join("~"); }
+function pintarQR() {                          // un cuadro determinista que cambia con el enlace; en lo real, un QR de verdad
+  const t = enlaceGrupo(); $("qr-enlace").textContent = t;
+  let h = 2166136261; const c = $("qr-cuadro"); c.innerHTML = "";
+  for (let i = 0; i < 441; i++) {
+    h ^= t.charCodeAt(i % t.length) + i; h = Math.imul(h, 16777619) >>> 0;
+    const x = i % 21, y = (i / 21) | 0, esquina = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+    const anillo = esquina && (Math.max(Math.abs((x % 14) - 3), Math.abs((y % 14) - 3)) !== 2);
+    const el = document.createElement("i"); if (esquina ? !anillo : h & 1) el.className = "b"; c.append(el);
+  }
+}
+let ctx;
+function pitido() {
+  if (A.sonido === "apagado") { A.sonido = "encendido"; pintarValores(); }
+  ctx ||= new AudioContext(); const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.value = 660; g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.2 * A.volumen + 0.0001, ctx.currentTime + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25); o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.3);
+  if (A.vibra === "si") navigator.vibrate?.(15);
+}
+
+// ---------- abrir y cerrar; teclado ----------
+let guardadoAntesDeSesion = null;
+function abrir() {
+  panel.hidden = false; requestAnimationFrame(() => marco.classList.add("abierto"));
+  guardadoAntesDeSesion = { ...A };
+  (cuerpo.querySelector(".grupo.visible .renglon, .grupo .renglon"))?.focus({ preventScroll: true });
+}
+function cerrar() {
+  marco.classList.remove("abierto");
+  if ($("sesion").checked && guardadoAntesDeSesion) { /* en lo real: al cerrar la pestaña, no al cerrar el panel */ }
+  setTimeout(() => { if (!marco.classList.contains("abierto")) panel.hidden = true; }, 260);
+  $("abrir").focus({ preventScroll: true });
+}
+$("abrir").onclick = abrir; $("listo").onclick = cerrar; $("velo").onclick = cerrar;
+document.addEventListener("keydown", (e) => {
+  const abierto = marco.classList.contains("abierto");
+  if (e.key === "," && !abierto && !e.target.matches("input,select")) { e.preventDefault(); abrir(); return; }
+  if (!abierto) return;
+  if (e.key === "Escape") { e.preventDefault(); cerrar(); return; }
+  // en proyector (y en cualquier vista, con teclado): ↑↓ por renglón, ←→ cambia el valor, Enter despliega
+  const renglones = [...panel.querySelectorAll(".renglon, #preparar, #listo")].filter((r) => r.offsetParent);
+  const i = renglones.indexOf(document.activeElement);
+  if (["ArrowDown", "PageDown", "ArrowUp", "PageUp"].includes(e.key)) {
+    e.preventDefault(); const d = e.key === "ArrowDown" || e.key === "PageDown" ? 1 : -1;
+    renglones[(i + d + renglones.length) % renglones.length]?.focus(); renglones[(i + d + renglones.length) % renglones.length]?.scrollIntoView({ block: "nearest" });
+  }
+  if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && document.activeElement?.classList.contains("renglon")) {
+    const a = ESQUEMA.flatMap((g) => g.ajustes).find((x) => x.id === document.activeElement.parentElement.dataset.id);
+    const vals = a?.valores?.map((v) => v[0]) || (a?.lugares ? LUGARES.map((l) => l[0]) : null);
+    if (!vals || (a.avanzado && !avanzado)) return;
+    e.preventDefault(); const k = a.lugares ? "donde" : a.id, j = vals.indexOf(A[k]);
+    poner(k, vals[(j + (e.key === "ArrowRight" ? 1 : -1) + vals.length) % vals.length]);
+  }
+});
+$("b-vuelo").onclick = () => { const v = $("vuelo"); v.classList.remove("va"); void v.offsetWidth; v.classList.add("va"); };
+
+// ---------- vista del boceto ----------
+for (const b of document.querySelectorAll("#vistas button")) b.onclick = () => {
+  document.body.dataset.vista = b.dataset.v;
+  for (const x of document.querySelectorAll("#vistas button")) x.setAttribute("aria-pressed", String(x === b));
+};
+const q = new URLSearchParams(location.search);
+if (["cel", "pc", "proyector"].includes(q.get("vista"))) document.querySelector(`#vistas [data-v="${q.get("vista")}"]`).click();
+dibujar(); aplicar();
+if (q.has("ajustes")) abrir();
+</script>
+</body>
+</html>

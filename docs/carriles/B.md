@@ -649,6 +649,125 @@ Decisiones (revisar con Gato):
 - Solo cambiaron números fijos en las pruebas (clase, mapa, alineación, dgest, captura). Catálogo: 35 204 bytes.
 - Semáforo tomado 22:45 y vaciado al terminar. En verde: clase, mapa, alineacion, dgest, captura, piloto, muestrario.
 
+## Historia · Tenochtitlan en noviembre de 1519, fase 1 (14 dic, rama `historia/tenochtitlan`)
+
+### Parte 1 · Datos
+- `historia/tenochtitlan/datos.json` (única fuente de verdad, 32 elementos) lo arma `fuentes/construir-datos.mjs`
+  desde las fuentes y `fuentes/geo.json`; `fuentes/geo.mjs` ubica con OpenStreetMap (Overpass del espejo de mail.ru:
+  overpass-api.de bloqueó la IP) lo que las fuentes describen con calles de hoy. `fuentes/tabla.mjs` escribe
+  `docs/historia/tenochtitlan-fuentes.md` (tabla con fuente y certeza, comprobaciones y 17 dudas abiertas).
+- Fuentes abiertas y leídas (texto extraído con pdftotext): López Luján (Proyecto Templo Mayor), Barrera 2018 y 2024
+  (Arqueología Mexicana), Barrera 2025 (Km Cero), Šprajc 2000, Gurría Lacroix 1978 (UNAM), Carballal y Flores 1997,
+  Jiménez Martínez 2020 (revisado por pares), Rojas Rabiela 1992, fichas de INAH Lugares y boletín 267 del INAH.
+- **Decisiones sin Gato:** Templo Mayor con 78 × 83.6 × 45 m (López Luján) y no 84 × 77 (Barrera 2018); giro de
+  −5.6° (Šprajc, etapas tardías); isla con los límites de Jiménez Martínez 2020 (9.17 km², la fuente 9.448);
+  altura de 1 m sobre el lago para todo lo construido (sin fuente, marcado en cada elemento); «sin_fuente» se usa
+  cuando falta la forma o el lugar; si solo falta un número, va en «medidas_sin_fuente» y el elemento no va en gris;
+  tipo nuevo «orilla» para la tierra firme (no estaba en la lista).
+
+### Parte 2 · Maqueta (`historia/tenochtitlan/maqueta.py`)
+- Se corre con `blender -b -P maqueta.py` (Blender 5.2.3). Lee `datos.json` y no escribe medidas a mano. Con `-- --sin-renders` solo guarda `maqueta.blend`, que tiene 37 objetos.
+- Paleta: un color plano por tipo, anotado en `PALETA` dentro del script. Lo que tiene `sin_fuente` va en gris 150. Las etapas del Templo Mayor van en grises de 110 a 200. La máscara usa colores saturados por tipo (`MASCARA`).
+- Formas:
+  - pirámide escalonada: cuerpos con retroceso, escalinata doble en cuña y capillas;
+  - polilínea con ancho: una caja por tramo;
+  - polígono: prisma.
+- Casas y chinampas se dibujan como patrón dentro de su zona. Las chinampas van en cuadros alternos N-S/E-O, con un canal principal E-O. El hueco del agua bajo las chinampas se hace con un booleano en la isla.
+- Las guías (regla de 100 m y flecha al norte) van en la colección «Guias», que se apaga en todo render menos en `planta`.
+- Lo revisé con vistas cenitales de prueba: la isla y las calzadas, el recinto con el Templo Mayor girado −5.6° y las chinampas.
+
+### Parte 3 · Cámaras y renders (`blender -b -P maqueta.py`, ~2 min, sin errores)
+- Hay seis cámaras con posición, mira y lente en `datos.json`. Cada vista tiene en `referencias/<vista>/` sus cuatro renders y un `info.json`:
+  - `color`: emisión plana, sin sombras;
+  - `mascara`: un color por tipo, con 1 muestra y filtro 0 para que los colores salgan exactos (sin tramado);
+  - `profundidad`: Z de vista guardada en EXR y pasada a PNG gris de 16 bits; 65535 es lo más cerca, 1 lo más lejos y 0 el cielo. El rango en metros va en `info.json`. Eevee guarda en media precisión: el error es de unos 1/2048 de la distancia;
+  - `bordes`: Freestyle negro sobre blanco.
+- `contacto.png` muestra las seis vistas con su nombre. `planta.png` es cenital ortográfica a 3840×2160 (2.24 m por píxel), con la regla de 100 m y el norte. Abarca las dos islas.
+- Correcciones al revisar los renders:
+  - la cámara 4 estaba 29 m fuera del eje del templo por un signo; ahora se calcula con el giro de 5.6°;
+  - la aérea se acercó a la orilla poniente (−4500, 180, 600) porque desde −8200 la isla se perdía;
+  - el coatepantli no tenía puertas y la vista 3 chocaba con el muro. Ahora tiene un vano de 10 m a la mitad de cada lado, con las «cuatro puertas» de Gurría 1978. Su lugar y su ancho van en `medidas_sin_fuente`.
+- La planta contra las fuentes:
+
+| Medida | Maqueta | Fuente | ¿Coincide? |
+|---|---|---|---|
+| Superficie de la isla | 9.17 km² | Jiménez 2020: 9.448 km² | sí (−3 %) |
+| Perímetro de la isla | 13.1 km | Jiménez 2022: 13.3 km | sí |
+| Templo Mayor | 83.6 × 78 m | López Luján | sí (por construcción) |
+| Albarradón | 15.6 km | Carballal y Flores 1997: 16 km | sí |
+| Lados del recinto | 335 a 436 m | Gurría 1978 y Barrera 2025: «unos 500 m» | **no** |
+| Calzada de Tlacopan, puerta a Popotla | 4.8 km | Gurría: 2.1 a 2.5 km (de la orilla de la isla) | **no** |
+| Calzada de Tepeyac | 5.5 km | Gurría: 4 a 5 km | casi |
+
+  Sobre el recinto: las calles que dan las fuentes miden menos de 500 m, así que su «unos 500 m» es redondeo; se dibuja con las calles. Sobre Tlacopan: Gurría mide solo el tramo sobre el agua.
+- Semáforo: tomé «B · 08:27» para los renders. Al terminar decía «C · 08:33»: C lo tomó mientras yo renderizaba. Lo vacié sin fijarme y lo devolví a «C · 08:33» en segundos.
+
+### Parte 4 · Recorridos y corte
+- Recorridos en `datos.json` (`recorridos`):
+  - a, de la aérea a la calzada (240 cuadros);
+  - b, de la calzada a la entrada del recinto (240);
+  - c, de la entrada al frente del templo (180).
+- En `maqueta.blend` cada uno es una cámara animada, `recorrido-<id>`. Pasa por los puntos «paso» y reparte los cuadros según la distancia; la mira y la lente se interpolan.
+- El cuadro inicial y el final van en `referencias/recorrido-<id>/{inicio,final}/` con los mismos 4 tipos. Sus rangos de profundidad son iguales a los de las vistas de salida y llegada, lo que confirma que empiezan y acaban en ellas.
+- Templo Mayor en corte:
+  - Las etapas I, II, III, IVa, IVb, V y VI van una dentro de otra, cada una con su fecha de López Luján 2020, fig. 1.
+  - Ninguna tiene medidas publicadas en las fuentes que abrí, así que todas van en gris (`sin_fuente`), en tonos de 110 a 200, con escala de esquema 0.22 + 0.11·i de la VII. Solo la VII (la que vieron los españoles) tiene medidas con fuente.
+  - El corte es un plano N-S que gira con el templo y quita la mitad poniente. Cada etapa interior se corta 0.25 m más al poniente para que asome su contorno.
+  - Se hace con bisección más tapa sobre copias en la colección «Corte». Probé primero un booleano EXACT, pero borraba los cuerpos apilados.
+- La vista 4 sin corte es `referencias/4-frente-templo-mayor/`; con corte, `referencias/4-frente-templo-mayor-corte/`.
+- Pendiente para la fase 2: buscar las medidas de cada etapa en los informes del Proyecto Templo Mayor (Matos Moctezuma; López Luján) para sacarlas del gris.
+- El código de las partes 3 y 4 vive en el mismo `maqueta.py`, así que entró completo en el commit de la parte 3. Este commit lleva los renders de la parte 4 y estas notas.
+
+## Historia · Tenochtitlan, fase 1b: llenar la ciudad (14 dic, rama `historia/tenochtitlan`)
+Fuentes: tres agentes buscaron en paralelo (etapas del Templo Mayor, edificios del recinto, trazo urbano y mercado). Cada cita que entró la verifiqué yo en el PDF descargado (`pdftotext`). Las páginas web (INAH Lugares, Arqueología Mexicana en línea) las leyeron los agentes y van con su URL.
+
+### (1) Barrios: forma «patrón urbano» (`maqueta.py`, con numpy; arma unos 22 000 lotes en 8 s)
+- Retícula girada como el Templo Mayor (−5.6°) con origen en su centro, la misma para todas las zonas. La orientación no tiene fuente.
+- Manzanas de lotes separadas por una franja de calle y otra de canal. Un lote entra si sus cuatro esquinas caen en la zona y fuera de lo excluido: recinto + 8 m, palacios, calzadas con margen, canal de Tezontlalli y las otras zonas.
+- Casas comunes, en Tenochtitlan y Tlatelolco:
+  - solar de 17 × 17 m (289 m²), dentro de los 100 a 500 m² de Valero 1990, que cita a Calnek 1974;
+  - cuartos de una pieza alrededor de un patio, de crujía 2.5 m (INAH 243: cuartos de 1.8 a 2.5 m) y 3 m de alto;
+  - calle de 3 m + canal de 1.1 m (Carballal y Flores 1997; Cortés: «la mitad de tierra, y por la otra mitad es agua»).
+  - El ancho de la calle no tiene fuente: calles en gris.
+- Casas nobles: franja de 220 m alrededor del recinto, solares de 40 m con patio. Solo hay fuente de que existían (Lombardo 1992): todo en gris.
+- Chinampas en las orillas sur (y < −1100) y oriente (x > 700):
+  - tiras de 16 × 2.25 m y canal de 1.1 m (Ateponazco, Arqueología Mexicana 184);
+  - un solar con casa al norte de cada lote, en gris (Lombardo: casas «construidas dentro de las chinampas»);
+  - la isla se recorta con booleano en esas franjas.
+  - Los anchos de las franjas no tienen fuente (solo «hacia las orillas»). Calnek 1972 y 1976 son de paga y no se pudieron abrir.
+### (2) Recinto
+- Juego de pelota: su costado norte va a 6.45 m al sur del templo de Ehécatl (INAH Lugares 5909), así que ya tiene color.
+- Calmécac: el lugar sí tiene fuente (esquina noroeste del Centro Cultural de España, Arqueología Mexicana 93, punto de Nominatim). El tamaño del edificio no: va en gris.
+- Casa de las Águilas: planta en L de 52 × 32 m (Barba y López Luján 2000), puesta 8 m al norte del templo. El ancho de las alas no tiene fuente.
+- Palacio de Moctezuma: plataforma con límites con fuente (Hernández Pons 2016, INAH). Los patios de 60 m y sus crujías van en gris.
+- Palacio de Axayácatl: todo en gris, con patios de 30 m.
+### (3) Tlatelolco
+- Recinto de 400 m por lado (INAH 360). Su lugar no tiene fuente: va en gris.
+- Portales alrededor de la plaza («toda cercada de portales», Cortés): en gris.
+- Puestos de 4 × 3 m en filas con pasillos de 4 m. Cortés da la idea, «cada género… en su calle», pero no hay fuente arqueológica del trazo: van en gris.
+### (4) Cámaras
+- Aérea: 250 m de alto, 1.5 km al poniente de la orilla de la isla, medido sobre y = 180.
+- Calzada: a 800 m de Xoloc (la entrada a la ciudad), medidos sobre la calzada, mirando hacia Xoloc.
+- Canoa: en el canal principal E-O de Ateponazco, con chinampas a los dos lados y las casas de los solares al fondo.
+- Mercado: en el pasillo E-O de puestos más cercano al eje del templo, porque en el primer intento la cámara quedó entre puestos.
+### (5) Templo Mayor
+- López Luján, *The Aztecs*: el año es **2019** (créditos de Hirmer, ISBN 978-3-7774-3378-3, exposición del 12 de octubre de 2019; Open Library). La cita va en la p. 206; el capítulo abarca las pp. 203-223.
+- Etapa VI: misma planta que la VII (López Luján 1993, p. 72: la VII crece «únicamente hacia arriba»), 0.4 m menos por lado para que no se encimen las caras. Su alto de 36 m sale de un modelo de ingeniería (Mazari et al. 1989), no de una medida. Ya tiene color.
+- Plataforma IVb: 59.83 × 8.6 × 1.10 m más pasillos de 2.4, 2.4 y 1.8 m (López Luján y López Austin, Arqueología Mexicana 111). Ya tiene color.
+- Pirámide IVb: base deducida de esa plataforma (50.5 × 55 m); el alto no tiene fuente: gris.
+- Etapas I, II, III, IVa y V: no hay metros publicados en lo que se pudo abrir; siguen en gris. No se pudo leer la fig. 10 de Mazari (es un escaneo) ni Matos 1981.
+### Otros
+- Bordes: Freestyle tardaba más de 8 min por vista con la ciudad llena. Ahora salen de la imagen: cambio de máscara, quiebre de normal (un render de normales que no se guarda) o salto/arista en la inversa de la profundidad. Todos los renders tardan 36 s.
+- `maqueta.blend` pesa 21 MB: salió de git (`.gitignore`) y se regenera con el script.
+- Los commits no van uno por parte: las cinco partes tocan los mismos dos archivos (`construir-datos.mjs` y `maqueta.py`). Van datos y código en un commit, y los renders en otro.
+
+### Muestra de enero (3 escenas)
+1. `referencias/7-aerea-diagonal/`: cámara nueva a 400 m sobre el recinto, 45° hacia abajo (400 m de distancia horizontal), desde el suroeste, mirando al centro del recinto. Lente de 14 mm para que entren el templo, los palacios, la ciudad y el lago al fondo (al noreste).
+2. `referencias/4-frente-templo-mayor/`.
+3. `referencias/4-frente-templo-mayor-corte/`.
+- Recorrido `recorrido-d-aerea-diagonal-a-templo/` (de la 1 a la 2, 240 cuadros, cuadro inicial y final), con pasos a (−260, −120, 120) y (−200, 0, 25).
+- `contacto.png` sigue con las seis vistas de la fase 1, que no cambian.
+
 ## Piloto: mechero y separación en lugar de termómetro y probeta (14 dic, encargo de Gato)
 
 - **`piloto/piloto.json`:** salen termómetro y probeta; entran mechero (qui-10, procesos 1 y 3; 10 preguntas, 7 errores de
@@ -658,3 +777,267 @@ Decisiones (revisar con Gato):
   uso en clase y procesos de la SEP). Las de mechero y separación ya existían en `clase.json`.
 - **`pruebas/piloto.mjs`:** la lista del piloto y las «Ponte a prueba» revisadas, al día. En verde piloto y dgest.
 - **`docs/piloto.md`:** sin pendientes. Capturas nuevas: `piloto-pc` y `piloto-cel`.
+
+## Historia · Página «Tenochtitlan, 1519» (15 dic, rama `historia/tenochtitlan`, sin Gato)
+
+Encargo: página interactiva en `historia/tenochtitlan/pagina/` (muestra de historia para enero), con los renders de la
+maqueta como imágenes provisionales. Se trajo `origin/main` (choque solo en este archivo: se quedaron las dos secciones).
+
+### Parte 0 · Diseño (antes de programar)
+
+- **Contenido SEP** (leído en el PDF del programa, `pdftotext`): SEP, *Programa Sintético de la Fase 6*, 2024, campo
+  Ética, Naturaleza y Sociedades, **Historia, 1.er grado**, contenido «Los albores de la humanidad: los pueblos antiguos
+  del mundo y su devenir» (pp. 82-84). Proceso (p. 84): «Reconstruye aspectos de la vida cotidiana en los ámbitos de la
+  economía, la cultura, la sociedad y la política de los pueblos de Mesoamérica». De apoyo, 2.º grado, «La conformación
+  de las metrópolis y los sistemas de dominación» (p. 86): «Problematiza sobre los factores políticos, económicos,
+  culturales, tecnológicos, militares y religiosos que predominaban en los pueblos indígenas en el momento de su
+  enfrentamiento con los españoles».
+- **Pregunta que guía la visita:** «¿Cómo era la ciudad que encontraron los españoles en 1519, y cómo lo sabemos?».
+  Cada parada contesta un pedazo: 1) ¿dónde estaba?, 2) ¿cómo se veía al acercarse?, 3) ¿qué había en el centro?,
+  4) ¿cómo creció el templo?, 5) ¿qué hay hoy ahí? El cierre («¿Cómo lo sabemos?») lista las fuentes con su enlace.
+- **Recorrido** (una página que se baja con el dedo; cada parada: imagen, control y tarjeta del dato **debajo** de la
+  imagen, para que nada tape los puntos):
+  1. *Una ciudad sobre el lago* (vista 7): 6 puntos que se tocan.
+  2. *Baja al Templo Mayor*: efecto 3D con el mapa de profundidad (dedo, mouse o inclinar el cel) y deslizador que lleva
+     del cuadro inicial al final del recorrido `d`. Hueco del video: `recorrido.video.archivo` en `contenido.json`.
+  3. *Frente al Templo Mayor* (vista 4): 5 puntos.
+  4. *¿Cómo era por dentro?*: un deslizador de 9 posiciones: «por fuera» y luego las 8 fases de la VII a la I. Al pasar
+     de 0 a 1 se abre el corte; cada posición resalta su etapa y muestra lo que se sabe de ella.
+  5. *Antes y ahora*: deslizador entre el recinto (vista 7) y una foto aérea del Zócalo.
+- **Reglas de los datos:** todo sale de `docs/historia/tenochtitlan-fuentes.md`; cada texto lleva clave y página. Lo
+  que la tabla marca «sin fuente» se dice así en pantalla («sin medidas», «supuesto», «en gris»). Todo el texto vive en
+  `pagina/contenido.json`; una prueba revisa que cada clave citada exista en `datos.json`.
+- **Decisiones sin Gato:**
+  - **Albarradón y calzada de Iztapalapa no se ven en la vista 7**: el albarradón queda fuera de cuadro (se cuenta en el
+    punto «El lago»); la calzada de Iztapalapa queda tapada por la plataforma del palacio de Moctezuma (la caja de la
+    plataforma va de x −94 a 126 y la calzada sale por x −69). Se muestra la de Tlacopan. **Pendiente de la maqueta:**
+    recortar esa plataforma para que la calzada se vea.
+  - **Las capillas no se ven desde la vista 4** (las tapa la escalinata): los puntos de Tláloc y Huitzilopochtli van
+    arriba de cada escalera y el texto lo dice; se ven en el corte.
+  - **No se dice** lo que no está en la tabla: de qué eran dioses Tláloc y Huitzilopochtli, qué tlatoani hizo cada
+    etapa, para qué servían las chinampas, agua dulce o salada, ni el mes de la llegada.
+  - En el corte, la etapa VI tiene el mismo color que la VII: las etapas se separan con el mapa de profundidad (cada
+    una está 0.25 m más cerca de la cámara; comprobado: 8 planos de 148.20 a 149.95 m).
+  - **Foto de hoy:** «Zócalo, Ciudad de México», Comisión Mexicana de Filmaciones, 13 feb 2017, **CC BY-SA 2.0**
+    (Wikimedia Commons, revisada por FlickreviewR; licencia leída en la ficha del archivo). Mira al noreste como la
+    vista 7, pero no desde el mismo punto: se dice en pantalla. Se recorta a 16:9 (se avisa: «Recortada»).
+  - Etiqueta: «Recreación basada en estudios del INAH, la UNAM y otras fuentes. Imágenes provisionales de maqueta.»
+    (`etiqueta.texto`); al llegar las pintadas se cambia `etiqueta.provisional` a `false` y sale `texto_final`.
+  - La página no usa el kit de instrumentos (no es un instrumento): lleva su propio aviso de error y respaldo sin WebGL.
+
+**Cada dato que se muestra y su fuente** (claves de `tenochtitlan-fuentes.md`):
+
+| Parada | Dato que se muestra | Fuente |
+|---|---|---|
+| 1 · Templo Mayor | Una pirámide de unos 45 m de alto, con dos capillas arriba. En la parada 2 bajas a verla de cerca. | LL2019 p. 206 |
+| 1 · Recinto sagrado | Una gran plaza cercada por un muro, el coatepantli, con cuatro accesos. Las fuentes no coinciden en su tamaño: de unos 340 por 360 m a unos 500 m por lado. | GL1978 p. 23; LL2017 p. 43; BR2025 p. 10 |
+| 1 · Calzada de Tlacopan | Un camino sobre el lago, de unos 22 m de ancho. Salía de una puerta del recinto y llegaba a Popotlan. Tenía cortes con puentes. La línea delgada del fondo es otra calzada: la del Tepeyac. | CF1997 p. 6-7; GL1978 p. 21-22 |
+| 1 · Acueducto de Chapultepec | Traía agua desde Chapultepec. El caño corría junto a la calzada hasta el centro de la ciudad. El Conquistador Anónimo escribió que era «más grueso que el cuerpo de un hombre». En la maqueta va en gris: este tramo no tiene medidas publicadas. | GL1978 p. 19-21 |
+| 1 · Chinampas | Tiras de tierra largas y angostas, rodeadas de canales. Las excavadas en Ateponazco miden de 6 a 26 m de largo y de 2 a 2.5 m de ancho. Su lugar en esta orilla es supuesto: la fuente solo dice «hacia las orillas». | AM184 p. 46-55; SL1992 p. 27 |
+| 1 · El lago y el albarradón | La ciudad se construyó dentro del lago. Más al oriente, fuera de esta vista, un dique de unos 16 km y cerca de 7 m de ancho lo dividía en dos: el albarradón de Nezahualcóyotl. | GL1978 p. 19-24; CF1997 p. 10 |
+| 2 · recorrido | A 400 m de altura, sobre el recinto sagrado. / Bajando hacia la plaza… / De pie, a 150 m del centro del templo. (posiciones de las cámaras 7 y 4 de la maqueta) | datos.json → camaras |
+| 3 · Capilla de Tláloc | Arriba, del lado norte, estaba la capilla de Tláloc. Desde aquí abajo no se ve: la tapa la escalinata. Sus medidas no están en las fuentes consultadas. | LL2019 p. 206 |
+| 3 · Capilla de Huitzilopochtli | Arriba, del lado sur, estaba la capilla de Huitzilopochtli. Tampoco se ve desde aquí. La verás en la parada 4, al abrir el templo. | LL2019 p. 206 |
+| 3 · Escalinata doble | Dos escaleras juntas en la fachada que mira al poniente. Su ancho no está en las fuentes consultadas: por eso en la maqueta va en gris. | LL2019 p. 206 |
+| 3 · Sus medidas | Base: 78 m de norte a sur y 83.6 m de este a oeste. Altura: unos 45 m. Otra medición arqueológica da 84 m por 77 m. | LL2019 p. 206; BR2018 p. 32-35 |
+| 3 · Cuatro cuerpos | Sobre una plataforma se levantaba una pirámide de cuatro cuerpos, uno encima de otro. Cuánto se metía cada cuerpo no está publicado: en la maqueta es un supuesto. | LL2019 p. 206 |
+| 4 · Por fuera | Así se veía. Pero adentro había templos más antiguos: cada ampliación se construyó sobre la anterior. Desliza para verlos. | LL2019 fig. 1; LL1993 p. 72 |
+| 4 · etapa VII (1502-1520, con medidas) | La última. Es la que vieron los españoles: 78 por 83.6 m de base y unos 45 m de alto. Arriba, las dos capillas. | LL2019 fig. 1 y p. 206 |
+| 4 · etapa VI (1486-1502, altura supuesta) | Aquí el templo alcanzó su mayor tamaño hacia los lados; la etapa VII solo creció hacia arriba. Su altura, 36 m, sale de un cálculo de ingeniería, no de una medición. | LL1993 p. 72; MZ1989 p. 165 y 181 |
+| 4 · etapa V (1481-1486, sin medidas) | Se conoce su fecha, pero no hay medidas publicadas en las fuentes consultadas. Su tamaño en la imagen es un esquema. | LL2019 fig. 1; LL1993 p. 71-72 |
+| 4 · etapa IVb (1469-1481, plataforma medida) | Se midió su plataforma: el frente tiene 59.83 m de largo, 8.6 m de ancho y 1.10 m de alto, con una escalinata de solo cuatro peldaños. La altura de la pirámide no tiene fuente. | LLA2011 p. 66-67; LL2019 fig. 1 |
+| 4 · etapa IVa (1440-1469, sin medidas) | Se conoce su fecha, pero no hay medidas publicadas en las fuentes consultadas. Su tamaño en la imagen es un esquema. | LL2019 fig. 1; LL1993 p. 71-72 |
+| 4 · etapa III (1427-1440, sin medidas) | Se conoce su fecha, pero no hay medidas publicadas en las fuentes consultadas. Su tamaño en la imagen es un esquema. | LL2019 fig. 1; LL1993 p. 71-72 |
+| 4 · etapa II (1375-1427, sin medidas) | Se conoce su fecha, pero no hay medidas publicadas en las fuentes consultadas. Su tamaño en la imagen es un esquema. | LL2019 fig. 1; LL1993 p. 71-72 |
+| 4 · etapa I (1325-1375, sin medidas) | La más antigua, en el centro. Solo se han visto partes de ella y no hay medidas publicadas. Su tamaño en la imagen es un esquema. | LL2019 fig. 1; LL1993 p. 71-72 |
+| 5 · antes y ahora | El lado sur del recinto sagrado llegaba a la fachada de la Catedral y a la parte norte del Palacio Nacional. | BR2025 p. 10 |
+| 5 · antes y ahora | Donde hoy está el Palacio Nacional estaban las Casas Nuevas de Moctezuma. | INAH_PN; HP2016 fig. 2 |
+| 5 · antes y ahora | La plaza de hoy quedaba fuera del recinto: era el límite poniente de ese palacio. | HP2016 fig. 2 |
+
+### Partes 1 a 3 · Página, calidad y pruebas (15 dic)
+
+- **Dónde:** `historia/tenochtitlan/pagina/` (`index.html`, `estilos.css`, `pagina.js`, `relieve.js`, `contenido.json`,
+  `fuentes.json`, `img/`). Cómo cambiar las imágenes por las pintadas y dónde va el video: `pagina/LEEME.md`.
+- **Imágenes:** `fuentes/construir.mjs` (node + ffmpeg) saca de `referencias/` los WebP de 960 (cel) y 1920 (PC), los
+  mapas de profundidad de 8 bits para el efecto 3D y `corte-etapas.png` (un tono por etapa, sacado de la profundidad).
+  Las pintadas van en `fuentes/pintadas/<nombre>.png` y salen con el mismo nombre; el código no se toca.
+- **Parada 2:** WebGL propio (sin three.js): la imagen se mueve con el dedo, el mouse o la inclinación del cel, y se
+  mece sola si nadie la toca (no con «reducir movimiento»). Sin WebGL quedan las dos imágenes con disolvencia.
+- **Calidad medida en la prueba:** primera carga en cel 177 KB en 10 archivos (todas las imágenes del cel: 211 KB);
+  consola y red sin errores ni advertencias; todo lo que se toca mide 40 px o más (puntos de 44); la etiqueta queda
+  fija arriba en las 5 paradas; sin sonido; textos de 48 palabras o menos.
+- **Pruebas** (`pagina/pruebas/probar-pagina.mjs`, con `abrirChrome` y el semáforo por `turno.mjs`): en verde a 360,
+  390 y 412 px (DPR 3, toques) y PC 1280 (mouse). Revisa que ningún punto tape a otro ni a la marca (hueco mínimo
+  15 px a 360), toca cada punto, arrastra los tres deslizadores con dedo y con mouse y recorre las 8 etapas.
+  64 capturas en `docs/historia/capturas/` (`<parada>-<estado>-<360|390|412|pc>.webp`).
+- **Errores que la prueba encontró y se corrigieron:** la imagen del corte no cargaba (empieza recortada a cero y era
+  de carga perezosa); un «null» en la tarjeta «Por fuera»; el punto del Templo Mayor tapaba el templo (se movió a un
+  lado); en Chrome con toques simulados, el primer toque a un botón después de arrastrar un deslizador llega sin
+  «click»: los botones junto a deslizadores ahora responden al soltar el dedo.
+- **No medido:** celular real (carga, fluidez del efecto 3D, inclinación; en iPhone la inclinación pide permiso al
+  primer toque sobre la imagen). El toque perdido de arriba solo se vio con toques simulados.
+- **Pendientes que propongo:** 1) cámara nueva calcada de la foto del Zócalo, para que «Antes y ahora» coincida;
+  2) recortar la plataforma del palacio de Moctezuma para que se vea la calzada de Iztapalapa; 3) enlazar la página
+  desde la Biblioteca cuando Gato la apruebe (hoy solo abre por su URL).
+
+## Historia · Fase 1c · Maqueta detallada (15 dic 2026)
+
+Todo sale de `historia/tenochtitlan/datos.json` (lo arma `fuentes/construir-datos.mjs`); la tabla y las dudas 6 y 18 a 24 están en `docs/historia/tenochtitlan-fuentes.md`. Sin fuente = gris.
+
+- **Templo Mayor (VII):** 4 cuerpos, plataforma, doble escalinata con 110 peldaños y alfardas, 4 cabezas de serpiente al pie (fuente: López Luján 2019; tamaño de las de la IVb), serpientes de la plataforma, dos capillas con puerta, cornisa, techo y almenas. Medidas de escalinata, capillas y plataforma: gris.
+- **Recinto:** templo circular de Ehécatl con techo cónico, juego de pelota cerrado en I, postes del tzompantli (25 cm cada 80 cm, INAH), calmécac con aposentos y almenas (AM 93).
+- **Decisión · coatepantli:** el encargo pedía muro con almenas. López Luján y López Austin (2011) dicen que el límite era una plataforma ancha y baja con accesos y que el muro almenado con serpientes es un error que viene de Solís. Se modeló la plataforma con cuatro accesos, **sin almenas**, en gris.
+- **Ciudad:** casas de 2 a 4 crujías con barda, puentes de vigas, 11 cortaduras con puente en Tlacopan y la de Xoloc (número y largo supuestos), acueducto con dos caños (Cortés; metros supuestos). Los canales siguen al ras del suelo (no hundidos) y no hay jacales con techo de paja: pendiente.
+- **Escala:** personas de 1.6 m (el encargo), cargadores y canoas, en gris, con azar de semilla fija. En la vista aérea una persona mide 2 px: la escala se nota en la vista 4 y en las etapas.
+- **Chinampas:** 3 camellones por tira y ahuejotes en la orilla (INAH habla de estacas de ahuejote: como árboles van en gris).
+- **Decisión · vista 4:** pasó de 150 m y 35 mm a 118 m y 24 mm, porque el tzompantli con postes tapaba el templo. Desde ahí las capillas no se ven. El recorrido c ahora rodea Ehécatl y el tzompantli.
+- **Decisión · color.png:** ya no es plano: cada cara se aclara u oscurece según hacia dónde mira (sin sombras) y los peldaños van alternados, para que el detalle se lea. La máscara sigue exacta, con 5 tipos nuevos (persona, canoa, árbol, puente, cultivo).
+- **Etapas:** `referencias/etapas/<n>-<etapa>/` (8 cuadros, misma cámara) y `pagina/img/etapa-1…8-960/1920.webp`. **La página todavía no los muestra**: falta decidir dónde van. Las etapas I a V son esquema; su alto ahora sube parejo hasta los 36 m de la VI.
+- **Tiempos:** armado 4 s; cada vista (4 imágenes) 2.5 s; el script completo de cero, con 24 vistas, planta y hoja de contacto: 66 s.
+- **Página:** imágenes regeneradas, puntos de la parada 3 recolocados, texto del recinto corregido (plataforma, no muro) y «118 m». Suite en verde a 360, 390, 412 y PC (149 comprobaciones); capturas nuevas. No medido en un celular real.
+
+## Historia · Encargo B · Cámara que vuela, encuadre del Zócalo y etapas (15 dic 2026, noche)
+
+Rama `historia/tenochtitlan`, un commit por parte, sin push ni PR. Detalle para quien siga: `historia/tenochtitlan/pagina/LEEME.md`.
+
+- **1 · Cámara que vuela (parada 1).** Lista de 8 lugares bajo la imagen (los mismos números que los puntos). Al tocar uno, la cámara viaja 3 s de la vista aérea a una vista cercana y aparece «Volver a la vista general» (también con Esc).
+  - **Decisión: el vuelo es un video corto de la maqueta, no 3D en vivo.** La maqueta tiene 1.65 millones de caras; en vivo no cabe en el presupuesto del cel (lección 4) y el video se ve igual en cualquier teléfono. Blender mueve la cámara (posición, mira y lente, con arranque y frenado suaves) y `pagina/fuentes/construir.mjs` arma 4 videos por lugar (ida y vuelta, 960 para cel y 1280 para PC; H.264 sin sonido).
+  - Pesan de 270 a 520 KB cada uno en cel y se piden al tocar: la primera carga sigue en 215 KB. En el repo son 32 videos, 15.5 MB (`.gitignore` de la carpeta deja pasar `pagina/vuelos/*.mp4`).
+  - Con «reducir movimiento», ahorro de datos o si el video no llega en 10 s, la vista cercana entra con disolvencia (imagen fija).
+  - Lugares nuevos en la lista: Casas Nuevas de Moctezuma y calzada de Iztapalapa (textos con fuente: INAH, Hernández Pons 2016, Barrera 2025, Carballal y Flores 1997, Gurría 1978).
+- **2 · Encuadre de la foto del Zócalo.** `fuentes/camara-zocalo.mjs` calca la cámara con 9 puntos de OpenStreetMap marcados a ojo en la foto: 155 m sobre el suelo, al suroeste, lente de 34 mm; **error medio 20 px (1.1 % del ancho)**. Es la vista `8-zocalo-foto` y la usa «Antes y ahora». Aproximada: no es una medición.
+- **3 · Etapas.** Parada nueva (la 4 de 6), «Así creció el Templo Mayor»: línea de tiempo con las 8 etapas, flechas y «Ver crecer». Usa las fechas, textos y fuentes del corte; en las 5 etapas sin medidas dice que el tamaño es un esquema.
+- **4 · Palacio recortado.** El lado poniente de la plataforma queda a 2 m de la orilla de la calzada de Iztapalapa (unos 12 m menos); los patios, en gris, son tres por fila. Duda 25 de la tabla de fuentes.
+- **5 · Detalle donde llega la cámara** (todo en gris salvo el agua): puentes de vigas (440 vigas en 12 puentes), 60 figuras más (gente y cargadores junto al primer puente de Tlacopan y en la calzada de Iztapalapa; canoas en la cortadura y en la orilla oriente), copa en dos tramos en los ahuejotes y agua azul en el caño lleno del acueducto. Duda 27.
+- **6 · Pruebas.** La suite abre cada lugar desde la lista o desde su punto, espera a que el vuelo termine, revisa el dato y regresa; también de un lugar a otro sin volver y con «reducir movimiento». En verde a 360, 390, 412 (toques) y PC. Tarda unos 7 min.
+- **Tiempos de render:** el script completo de cero, 281 s (antes 66 s): 85 s las 36 vistas y 192 s los 8 vuelos (90 cuadros cada uno, 24 s por vuelo). Sin vuelos: `--solo=` con las vistas que se quieran.
+- **No medido:** celular real (que el video arranque solo en iPhone y Android, y cuánto tarda con datos móviles). En la prueba el video corre en Chrome sin ventana.
+- **Pendiente:** canales hundidos y jacales (vienen de la fase 1c); el vuelo es de maqueta aunque después se pinten las vistas (haría falta video pintado); enlazar la página desde la Biblioteca cuando Gato la apruebe.
+
+## Historia · Encargo C · Viaje al deslizar («scrollytelling»), canales hundidos y jacales (16 dic 2026)
+
+Rama `historia/tenochtitlan`. Boceto aprobado por Gato (artifact de claude.ai): se tomó **el acomodo** (imagen fija y tarjetas que se deslizan, etiquetas con flecha, barras de avance, «Parada n de N»), no su paleta crema ni sus textos: la página sigue con los colores y letras de la Biblioteca, y los textos son los que ya tenían fuente (el boceto trae datos sin fuente; lección 9).
+
+- **1 · Maqueta: canales hundidos y jacales** (los pendientes de la fase 1c).
+  - Canales: en los barrios de casas y en el de nobles el canal ya no es una lámina encima del suelo: su agua queda al nivel del lago (z 0.03 m) y el suelo de la isla se corta. Las piezas de canal se unen en corridas (2 373 en total) y se cortan de la isla con un booleano por barrio (solver «manifold»): **2 s en total**. El primer intento (booleano exacto con 14 mil cajas encimadas) corrió 6 min sin acabar y lo detuve.
+  - El corte dejó la isla y las calzadas al mismo nivel y se encimaban a manchas: la calzada va ahora 2 cm arriba.
+  - Jacales: en los solares de los barrios de casas, de 500 m del centro hacia afuera (todos desde 1 300 m), 1 a 3 jacales de 5 × 3.5 m con techo de dos aguas, **en gris**: no hay medida publicada (duda 28 de la tabla de fuentes).
+- **2 · El viaje.** La parte 1 de la página («Un viaje por la ciudad») sustituye a las tres primeras (llegada, recorrido y frente): 10 paradas (ciudad, recinto, Templo Mayor, frente del templo, palacio de Moctezuma, calzada de Iztapalapa, calzada de Tlacopan, acueducto, chinampas, lago). La página queda en 4 partes: viaje, «Así creció», corte y «Antes y ahora».
+  - En PC (900 px o más): tarjetas a la izquierda y la imagen fija a la derecha. En cel: imagen fija arriba y tarjetas abajo. Manda la tarjeta que cruza una línea de la pantalla; tocar una tarjeta la trae a esa línea.
+  - Entre paradas vecinas la cámara vuela (video de la maqueta, de la vista anterior a la siguiente; los vuelos largos, de más de 800 m, suben en arco y duran 4 s en vez de 3). Si se saltan paradas, con «reducir movimiento», ahorro de datos o si el video no arranca en 4 s: disolvencia. 36 videos, 13.4 MB en el repo; en cel pesan de 140 a 530 KB y se piden hasta que la imagen está a la vista.
+  - **Etiquetas con flecha calculadas desde la maqueta:** cada etiqueta es un punto en metros (`datos.json → viaje`); `maqueta.py --solo=etiquetas` lo proyecta con la cámara de su parada y lanza un rayo para ver qué pieza se ve ahí (`referencias/viaje/etiquetas.json` → `pagina/viaje.json`). La página solo decide hacia dónde abre la caja para no tapar otra. La suite repite la cuenta por su lado (cámara estenopeica) y exige que coincida a 0.3 % de la imagen. Duda 29.
+- **3 · Maqueta → pintada, por vista.** `contenido.json → vistas` dice de cada imagen si es «maqueta» o «pintada». Para cambiar una: dejar el PNG pintado en `pagina/fuentes/pintadas/<nombre>.png`, poner «pintada» y correr `node pagina/fuentes/construir.mjs`. La pintada pierde la marca «imagen provisional» y, como el vuelo sigue siendo de maqueta, entra con disolvencia. Detalle en `pagina/LEEME.md`. No encontré `claude/historia-tenochtitlan.md` (la receta de Higgsfield) en ninguna rama: no me hizo falta, pero no la revisé.
+- **Tiempos de render:** todo el script, 592 s (antes 281 s): 9 vuelos, 430 s (90 o 120 cuadros, unos 0.47 s por cuadro). Solo etiquetas: `--solo=etiquetas`, 12 s de armado.
+- **Ya no se usan** (no los borré; falta el OK de Gato): `pagina/relieve.js`, `pagina/img/aerea-profundidad.webp`, `pagina/img/templo-profundidad.webp` y las capturas viejas `docs/historia/capturas/1-llegada-*`, `2-recorrido-*`, `3-frente-*`.
+- **No medido:** celular real (que el video arranque solo al deslizar en iPhone y Android). En la prueba corre en Chrome sin ventana.
+- **Cola:** el render de prueba esperó 3.5 h el turno (tanda larga del carril A) y cada corrida de la suite, cerca de 50 min.
+
+## Historia · Maqueta final v1 (16 dic 2026, puntos b a h de `historia-tenochtitlan.md`)
+
+Los documentos de Claude estaban en `Descargas\amoxtli-docs` (no en el repo). Las 7 vistas pintadas de prueba **no** entraron a la página. Detalle y citas: dudas 30 a 34 de `docs/historia/tenochtitlan-fuentes.md`.
+
+- **b · Vista 4.** La cámara subió a 32 m y se alejó a 165 m (lente de 32 mm): se ven los dos adoratorios completos. Ya no es una vista a pie.
+- **c · Vista 1 e isla.** El contorno no cambió: sale de los cruces de calles de Jiménez 2020 y coincide con su superficie (−3 %) y su perímetro (−1 %). El plano de Núremberg dibuja la ciudad redonda, pero es una imagen idealizada (Moya Olmedo), no un levantamiento. Relieve: ninguna fuente abierta da alturas; sigue plana. Lo que cambió es la cámara, de 250 a 800 m de altura: desde tan bajo la isla era una raya y por eso la pintada salió redonda. No abrí a Mundy (1998) ni a Matos (2001).
+- **d · Recinto.** Ya estaban coatepantli, tzompantli, juego de pelota, calmécac, Ehécatl y Casa de las Águilas. Nuevos, en gris (existencia y lugar relativo con fuente; medidas no): edificios A y B, Templo Rojo Norte y Sur (López Luján 1993, p. 79-80) y el Cuauhxicalco (López Luján 2017: 16.44 m de diámetro la plataforma excavada, que en 1519 ya estaba enterrada; de la de 1519 solo hay el lugar). La Casa de las Águilas pasó de 8 a 30 m del templo para que quepa la fila del patio norte. **No agregados** por falta de fuente abierta con lugar: Tezcatlipoca, Templo del Sol y los edificios D, G y H a N.
+- **e · Color de los adoratorios.** Huitzilopochtli rojo; Tláloc blanco con franjas verticales azules. Fuente: López Luján 1993, p. 68-69, que lo da como rasgo de los templos dobles («podía estar decorado con…»), no como medición del Templo Mayor de 1519. El ancho de las franjas no tiene fuente. Son los únicos colores de la maqueta sobre una forma sin medida (las capillas siguen sin medidas).
+- **f · Albarradón y acueducto.** Ya estaban completos (15.6 km; de Chapultepec a la puerta poniente del recinto): sin cambio. El quiebre del tramo norte del albarradón (Carballal y Flores) sigue sin modelar.
+- **g · Figuras.** 26 personas y cargadores en un pasillo del mercado (vista 5) y 5 canoas en las chinampas de la orilla oriente. Las demás vistas cercanas ya tenían.
+- **h · Etiqueta** `maqueta-final-v1` y renders nuevos de todas las vistas, vuelos y etiquetas.
+- **Paradas cercanas (pedido posterior de Gato, mismo día).** Seis vistas a la altura de la gente, para pintar: `datos.json → cercanas`, renders en `historia/tenochtitlan/referencias/cercanas/<id>/` (`--solo=cercanas`): `mercado`, `chinampas-agua`, `puente`, `canal`, `juego-tzompantli` y `casa`. No están en la página.
+  - Figuras con postura, en gris y de cajas: cargador inclinado con la carga a la espalda (ahora todos los de la maqueta), comerciante sentado ante su petate con bultos (18 en el pasillo del mercado), persona sentada y canoa con remero de pie y remo. Con fuente: que había cargadores, mercado y canoas (Cortés); sin fuente: postura, petate, remo y cuántos.
+  - Detalle nuevo: una puerta por crujía hacia el patio en todas las casas (0.9 × 1.7 m, gris oscuro). Los puestos del mercado siguen siendo cajas: no hay fuente de su forma. Duda 35.
+  - El documento `historia-tenochtitlan.md` de Descargas no traía más detalle de estas paradas que el mensaje (su fecha es anterior): los encuadres los elegí yo.
+- **Página:** la parada 4 del viaje usa la vista 4, que ya no es a pie: pasó a «El Templo Mayor, de frente», con los adoratorios y sus colores (texto con fuente, López Luján 1993) y etiquetas «Escalinata doble», «Tláloc» y «Huitzilopochtli».
+- **Pruebas (16 dic, 13:28–13:41, una tanda con semáforo):** render completo sin errores (328 s), las 28 etiquetas dentro del cuadro y sin tapar; suite de la página en verde a 360, 390, 412 y PC (163 revisiones). En la parada cercana `juego-tzompantli` el juego de pelota se ve como un muro de lado (así se ve desde la plaza); si se quiere la cancha, hay que subir la cámara.
+
+## Historia · Maqueta final v2: pasada anti-IA (16 dic 2026, encargo del coordinador)
+
+Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA malinterprete la maqueta. Detalle y citas: dudas 36 a 40 de `docs/historia/tenochtitlan-fuentes.md`.
+
+1. **Render guía.** Cada vista tiene `guia.png` además de `color.png`: un color plano por clase de cosa (persona, puesto, mercancía, objeto, canoa, agua, vegetación, construcción con fuente, puerta, suelo, madera, construcción sin fuente, cielo). Leyenda: `historia/tenochtitlan/referencias/leyenda.json`. Una persona es magenta siempre; «sin fuente» en la guía es solo para construcciones.
+2. **Objetos del tema.** Casa: metate, comal sobre tres piedras, ollas, cesto y petate. Mercado: cada puesto es un petate con su vendedor sentado y mercancía del género de su pasillo (ollas, maíz, esteras, mantas, cacao, cestos). Canoas: remo. Todo en gris. Con cita (Cortés, p. 145-146): loza, maíz y esteras. **Sin fuente abierta:** mantas, cacao, cestos, metate, comal y remo (no pude abrir a Bernal Díaz en Wikisource): verificar.
+3. **Figuras.** Siguen de cajas y de 1.6 m, pero con dos piernas, torso, brazos, cuello y cabeza; en las cercanas quedaron a 4–12 m de la cámara. La carga, el remo y el bulto son piezas aparte.
+4. **Muros vacíos.** Los puestos del mercado eran cajas de 2.2 m que llenaban la vista 5: ahora son petates. Encuadres nuevos en `juego-tzompantli`, `canal`, `casa` y `puente`.
+5. **Vista 5.** El templo del fondo es el **Templo Mayor de Tlatelolco** (a 275 m, en el eje de la cámara); el de Tenochtitlan queda a 2 km y fuera del cuadro. Fuente: INAH Lugares, Tlatelolco («identical in size, orientation and architecture…»). Va sin los colores rojo y azul.
+6. **`historia/tenochtitlan/revisar-pintada.py`.** Corre con Blender (no hay Python suelto): `blender -b -P historia/tenochtitlan/revisar-pintada.py -- <pintada> <vista>`. Da por tipo «bordes respetados», «interior limpio» y coincidencia, y guarda `<pintada>-revision.png` con lo apartado en rojo. No hace render (no necesita semáforo). Referencia: el `color.png` de la propia maqueta da ~91 %; la vista 4 pintada de prueba (hecha con la cámara vieja) dio 67 %. Es ayuda para revisar a ojo, no juez.
+7. **Lista por vista** de lo que la IA podría inventar: `historia/tenochtitlan/referencias/anti-ia.md` (sale de `datos.json`; va también en el `info.json` de cada vista, en `no_inventar`).
+- **Pruebas (16 dic, 14:25–14:38, una tanda con semáforo):** render completo sin errores (351 s, ya con `guia.png` en cada vista), 28 etiquetas dentro y sin tapar, suite de la página en verde a 360, 390, 412 y PC (163 revisiones). Pendiente de ojo de Gato: en `canal` las bardas de los lados siguen ocupando buena parte del cuadro (la calle es angosta); no pedí otro render por orden del coordinador.
+
+## Noche del 16 al 17 dic: pintadas en la página, modo clase, prueba 3D y caza de bugs
+
+- **Página** (`3dd50b9`): las once vistas pintadas y «Antes y ahora» pintada; etapas y corte siguen de maqueta.
+  Parada nueva «La entrada al recinto» (cámara 3) con el vuelo pintado hacia el frente. Entre paradas pintadas,
+  acercamiento guiado con relieve 2.5D (`img/<vista>-relieve.png`) y paralaje leve en reposo; «reducir movimiento» =
+  disolvencia. Modo clase para proyector (botón o `?clase`; flechas, Re Pág/Av Pág, F, B, Esc). Detalle en
+  `historia/tenochtitlan/pagina/LEEME.md`. Suite a 360, 390, 412, 1280 y 1920, con modo clase y «reducir movimiento»:
+  verde (cel 00:08; 1280 y 1920 01:29).
+- **Bugs**: siete, con pasos, en `docs/bugs-noche-B.md`; todos arreglados y probados.
+- **Prueba 3D** (`5eacb38`, `historia/tenochtitlan/prueba-3d/`): 11.4 % de lo visible sin pintar (norte y oriente casi
+  sin pintar); mejor cámara nueva a 110 m desde el nororiente (43 % de lo que falta). 179 fps en PC (RTX 3060 Ti).
+  Abierto: el Templo Mayor sale mal (pistas en su LEEME).
+- **Semáforo**: uso el `turno.mjs` nuevo de A (cola justa), encima del mío y sin commit, como pidió el coordinador.
+
+## 17 dic, mañana (encargo de antes de las 14:00)
+
+- Sonido: revisión de `docs/sonido.md` de A con el cambio de Gato (el motor elige por material y acción; Gato solo veta) en `docs/revision-sonido-por-B.md`. Pregunta abierta: ¿se retira la regla del 12 dic «cada objeto su sonido, sin reciclar»?
+- Ajustes: diseño en `docs/ajustes.md` y boceto en `biblioteca/ajustes-boceto.html` (`?vista=cel|pc|proyector`, `?ajustes`, `?autor`). Cinco preguntas para Gato en §8. A hace `kit/ajustes.js`; B, la pantalla.
+- Prueba 3D: el defecto del Templo Mayor era gltfpack `-vt 14` (sin textura en el material, la escala de las coordenadas de textura se perdía) → `-vtf`. Además: sin caras encimadas y con las ocultas fuera del atlas. Las 5 vistas nuevas para pintar: `prueba-3d/vistas-nuevas.json` y `referencias/nuevas/`.
+
+## 18 dic: maqueta completa para revisión (sin pintar, sin créditos)
+
+- Realismo en la zona de prueba (`9d1a222`), bordes.png en blanco sobre negro (`7960731`), detalle en toda la ciudad
+  con todas las referencias regeneradas (`615bebd`), recorrido 3D por mosaicos medido en la PC (`f623b17`).
+- Entrega: `docs/maqueta-revision.md` (renders antes/después, 22 vistas a pintar = 38.5 créditos, ≈ 58 con margen, y lo
+  que sigue flojo). La etiqueta `maqueta-final-v3` la pone el coordinador.
+
+### 18 dic · maqueta ronda 2 (lo flojo + revisión de A)
+
+- `prueba-3d/ciudad/` en `.gitignore`, con la receta en el LEEME (`6b0ab32`). Color supuesto para palacios, nobles,
+  árboles y calles (`f770557`). Relieve de INEGI 2016 y SRTM, más las guías del horizonte h1–h4 (`1437eb1`).
+  3D en nodos de 125 m con calidad Lite, lo medio con variedad y carga anticipada (`9c4f821`).
+- 3D: 178 k / 115 k / 103 k triángulos visibles (PC / cel Lite / cel sin tarjeta), 14–16 llamadas, 180 / 179 / 31 fps,
+  8.0 MB.
+- `docs/maqueta-revision.md`: cifras nuevas, 25 vistas (43.75 créditos, ≈ 66 con margen) y la respuesta a A punto por
+  punto. Sigue lo pendiente de A.
+- Revisión de A, ronda 1 (`916815e`): A2 (cerro de Chapultepec supuesto), A7 (azoteas al 25 % con la tercera carta de
+  Cortés), A11, B4, B8 y D5 hechos; A3, A4, A9 y A10 anotados. Pendientes: A5, A6, A8, B6, C4, D1 y D7 (cel de Gato).
+  3D medido de nuevo: 169 k / 115 k / 114 k triángulos visibles, 180 / 179 / 35 fps, 8.1 MB.
+
+### 19 dic · maqueta ronda 3 (pendientes de A)
+
+- D6: `ciudad/` fuera del índice (`82a4815`). Maqueta (`91966a8`): A5 retícula deformada, A6 chinampas poniente y norte,
+  A8 8 adoratorios menores, B6 muros encalados, C4 pueblos de la orilla, A4 orilla poniente movida y A3 explicado.
+  3D (`44fdc47`): una sola cara, medio deformado, pueblos en lejos; 169 k / 115 k / 103 k triángulos visibles,
+  180 / 179 / 38 fps, 8.6 MB.
+- ZIP para medir en el cel: `Downloads\amoxtli-docs\ciudad-3d.zip`. `docs/maqueta-revision.md` listo para la segunda
+  revisión de A.
+
+### 19 dic · mezcla de main y PR de B
+
+- `origin/main` (PR #75 de A) mezclado sin choques; `kit/ajustes.js` era ya el mismo archivo. `npm run tipos` fallaba en
+  `kit/ajustes-pantalla.js` (16 avisos de tipos del DOM): anotaciones JSDoc, sin cambiar lo que hace (`ca6b44e`).
+  CI local limpia; página, Ajustes y 3D en verde (la página, a la tercera: las dos primeras con la PC cargada).
+- `docs/pr-B.md`: qué trae, qué probar en el cel y riesgos (el mayor: unos 129 MB nuevos en el repo público, 83 de
+  ellos de `referencias/`). Se fusiona después de C.
+- Segunda revisión de A de la maqueta: aún no llega (13:20).
+- `referencias/` fuera del índice (`a3aa685`, decisión de Gato). Respaldo verificado en
+  `Descargas\amoxtli-docs\respaldo-referencias`: 329 archivos, 83 222 715 bytes y mismos SHA-256. La rama agrega
+  ahora 45.9 MB. `docs/pr-B.md` propone sacar 36.3 MB más:
+  - capturas de la suite;
+  - 40 vuelos de maqueta que ya no se ven;
+  - `revision/`, después de A;
+  - la prueba 3D vieja;
+  - `zona-prueba/`;
+  - la foto original.
+- La suite de la página pasó en una copia limpia sin `referencias/`.
+- Fusión de `main` con el PR #76 de C (`133f5ca`).
+- Fuera del índice, 188 archivos y 34.7 MB (`eabbd78`; respaldo verificado en `respaldo-referencias\otros`):
+  - capturas de la prueba de la página;
+  - 40 vuelos de maqueta;
+  - prueba 3D vieja;
+  - `zona-prueba/`;
+  - foto original.
+- Peso final: la rama agrega 11.3 MB (9.6 MB cuando salga `revision/`).
+- La prueba de la página solo pide los vuelos que se usan, y el dedo simulado lleva ritmo (`5fe35af`). En la copia
+  limpia pasó en verde dos veces.
+- Fallas que trae `main`, sin relación con esta rama: `revisar:duenos` (termómetro de C) y `tipos` (`kit/gestos.js`).

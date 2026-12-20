@@ -1,0 +1,20 @@
+{
+  "nota": "Las cinco vistas que convendría pintar para la prueba 3D del recinto. Las eligió hornear.py (17 dic) de una en una entre 48 cámaras de prueba, cada una sobre lo que dejaban sin pintar las anteriores. «cubre_pct»: qué parte de lo que hoy queda sin pintar (11.8 % de lo visible) cubriría. Con las cinco quedaría 5.3 %. Metros de la maqueta: X este, Y norte, Z arriba. Los renders de la maqueta (color, guía, bordes, máscara y profundidad) para pintar encima están en referencias/nuevas/<id>/ (maqueta.py --extra).",
+  "vistas": [
+    { "id": "n1-nororiente-110", "nombre": "El recinto desde el nororiente, a 110 m", "pos": [282.6, 185.5, 110], "mira": [-46.5, -4.5, 8], "lente_mm": 28, "cubre_pct": 40.8,
+      "que_cubre": "Las caras norte y oriente de todo el recinto, que hoy no ve ninguna pintada: la espalda del Templo Mayor y de sus capillas, el costado oriente del Coatepantli, el calmécac y los palacios del norte.",
+      "no_inventar": ["Escalinatas, puertas o adornos en la espalda (oriente) del Templo Mayor: la maqueta manda; si no hay escalinata, no se pinta.", "Montañas o volcanes que no estén en la guía: el relieve (clase «relieve») es el del modelo de elevación (INEGI y SRTM); no se agregan ni se suben picos.", "Más edificios dentro del recinto de los que hay en la máscara."] },
+    { "id": "n2-norte-110", "nombre": "El recinto desde el norte, a 110 m", "pos": [-46.5, 375.5, 110], "mira": [-46.5, -4.5, 8], "lente_mm": 28, "cubre_pct": 6.4,
+      "que_cubre": "Las fachadas norte del recinto y de los palacios del lado de Tlatelolco; el costado norte del Templo Mayor (la capilla de Tláloc).",
+      "no_inventar": ["Una calzada o un templo grande al norte dentro del cuadro que no estén en la máscara.", "Murallas con almenas en el Coatepantli: su forma no tiene fuente (gris)."] },
+    { "id": "n3-suroriente-110", "nombre": "El recinto desde el suroriente, a 110 m", "pos": [282.6, -194.5, 110], "mira": [-46.5, -4.5, 8], "lente_mm": 28, "cubre_pct": 4.3,
+      "que_cubre": "Las caras oriente del sur del recinto y del palacio de Moctezuma.",
+      "no_inventar": ["Embarcaderos, barcos o puentes al oriente que no estén en la guía: solo canoas.", "Jardines o árboles dentro del palacio que no estén en la guía."] },
+    { "id": "n4-norponiente-110", "nombre": "El recinto desde el norponiente, a 110 m", "pos": [-236.5, 324.6, 110], "mira": [-46.5, -4.5, 8], "lente_mm": 28, "cubre_pct": 2.0,
+      "que_cubre": "El rincón norponiente: el barrio de los nobles y la esquina del Coatepantli.",
+      "no_inventar": ["Casas de dos pisos o con techos de dos aguas: las casas son de azotea, como en la maqueta."] },
+    { "id": "n5-sur-40", "nombre": "El recinto desde el sur, a 40 m", "pos": [-46.5, -334.5, 40], "mira": [-46.5, -4.5, 8], "lente_mm": 28, "cubre_pct": 1.7,
+      "que_cubre": "Las caras sur, más de cerca: el muro sur del recinto y los patios del palacio de Moctezuma.",
+      "no_inventar": ["Relieves o mascarones en el muro del recinto: su forma no tiene fuente (gris).", "Gente que no está en la guía."] }
+  ]
+}
