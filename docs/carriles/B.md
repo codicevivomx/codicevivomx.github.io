@@ -1030,3 +1030,14 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
   - `zona-prueba/`;
   - la foto original.
 - La suite de la página pasó en una copia limpia sin `referencias/`.
+- Fusión de `main` con el PR #76 de C (`133f5ca`).
+- Fuera del índice, 188 archivos y 34.7 MB (`eabbd78`; respaldo verificado en `respaldo-referencias\otros`):
+  - capturas de la prueba de la página;
+  - 40 vuelos de maqueta;
+  - prueba 3D vieja;
+  - `zona-prueba/`;
+  - foto original.
+- Peso final: la rama agrega 11.3 MB (9.6 MB cuando salga `revision/`).
+- La prueba de la página solo pide los vuelos que se usan, y el dedo simulado lleva ritmo (`5fe35af`). En la copia
+  limpia pasó en verde dos veces.
+- Fallas que trae `main`, sin relación con esta rama: `revisar:duenos` (termómetro de C) y `tipos` (`kit/gestos.js`).

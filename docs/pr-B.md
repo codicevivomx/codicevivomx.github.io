@@ -3,8 +3,8 @@
 Para Gato. Se fusiona **después de C**. Título sugerido: **«B · qué trae · 19 dic 2026»**. **El PR no está abierto**:
 lo abres tú cuando lo pruebes.
 
-- **Commits:** la rama trae 66 commits propios sobre `main` (con el de este documento) (`git log --oneline --no-merges origin/main..origin/historia/tenochtitlan`).
-- **Mezcla:** ya tiene mezclado `main` con el PR #75 de A.
+- **Commits:** la rama trae 69 commits propios sobre `main` (`git log --oneline --no-merges origin/main..origin/historia/tenochtitlan`).
+- **Mezcla:** ya tiene mezclado `main` con el PR #75 de A y el PR #76 de C (`133f5ca`, sin choques).
 - **`kit/ajustes.js`:** es idéntico al de `main`.
 
 ## Qué trae
@@ -42,10 +42,7 @@ lo abres tú cuando lo pruebes.
 
 ## Riesgos
 
-- **Peso en el repo público:** la rama agrega ahora **45.9 MB** en 362 archivos (antes 129 MB).
-  - `referencias/` salió del índice el 19 dic (`a3aa685`, decisión de Gato): 329 archivos, 83.2 MB.
-  - Sigue en el disco de B, en el historial de la rama y respaldada entera en `Descargas\amoxtli-docs\respaldo-referencias`.
-  - Lo que queda y qué más propongo sacar está en «Qué más puede salir del repo», abajo.
+- **Peso en el repo público:** la rama agrega ahora **11.3 MB** (antes 129 MB). Qué salió: «Qué salió del repo», abajo.
 - **Imágenes pintadas con IA:** las 12 imágenes pintadas de la página salieron de la maqueta con Higgsfield.
   `revisar-pintada.py` ayuda a comparar, pero no es juez: la revisión final es de ojo.
 - **No medido en un cel real:**
@@ -77,24 +74,37 @@ lo abres tú cuando lo pruebes.
   - `pagina/relieve.js` y los mapas de profundidad viejos;
   - los mosaicos viejos de `prueba-3d/ciudad/`.
 
-## Qué más puede salir del repo (propuesta; no saqué nada)
+## Qué salió del repo (decisión de Gato, 19 dic)
 
-Lo que la rama agrega hoy, 45.9 MB:
+| Qué | Archivos | MB | Commit |
+|---|---|---|---|
+| `referencias/` (las vistas de la maqueta para pintar) | 329 | 83.2 | `a3aa685` |
+| Capturas de la suite de la página (`docs/historia/capturas/`) | 127 | 15.4 | `eabbd78` |
+| 40 vuelos de maqueta (`pagina/vuelos/<parada>-ida/vuelta-960/1280.mp4`) que ya no se ven | 40 | 15.2 | `eabbd78` |
+| Prueba 3D vieja (`index.html`, `prueba-3d.js`, `recinto.glb`, `edificios.webp`, `suelo.webp`, `*-falta.png`) | 7 | 1.5 | `eabbd78` |
+| `zona-prueba/` | 13 | 1.5 | `eabbd78` |
+| Foto original del Zócalo (`pagina/fuentes/originales/`) | 1 | 1.1 | `eabbd78` |
 
-| Qué | Archivos | MB | ¿Lo usa el sitio? | Propuesta |
-|---|---|---|---|---|
-| `docs/historia/capturas/` (capturas de la suite de la página) | 127 | 15.4 | No. La suite las rehace en cada corrida. | **Sale.** Que la suite las deje fuera del repo. |
-| `pagina/vuelos/` de maqueta (`<parada>-ida/vuelta-960/1280.mp4`) | 40 | 15.2 | **No, hoy no.** Las 11 paradas del viaje están pintadas y entre pintadas la página usa el relieve o el vuelo pintado. Solo vuelven a usarse si una vista regresa a «maqueta». | **Sale.** Se regeneran con `maqueta.py` + `pagina/fuentes/construir.mjs`. Hay que ajustar la suite, que hoy exige que existan. |
-| `revision/` (antes, después y 3D, para la revisión de A) | 34 | 1.7 | No. | **Sale después de la segunda revisión de A**, que todavía las necesita. |
-| `prueba-3d/` vieja (`index.html`, `prueba-3d.js`, `recinto.glb`, `edificios.webp`, `suelo.webp`, `*-falta.png`) | 7 | 1.5 | No. Es la prueba 3D del 16 dic, que reemplazó `ciudad.html`. | **Sale** (o se queda como muestra; decides tú). |
-| `zona-prueba/` (`comparar.html` y `img/`) | 8 | 1.5 | No. Es la comparación de la zona de prueba para pintar. | **Sale.** |
-| `pagina/fuentes/originales/zocalo.jpg` (foto original, CC BY-SA 2.0) | 1 | 1.1 | No. La página usa el WebP que sale de ella; el crédito y la licencia van en la página. | **Sale.** |
-| Imágenes de maqueta de las 12 vistas ya pintadas (`pagina/img/<vista>-960/1920.webp`) | 24 | 1.0 | No, salvo que se rechace una pintada. | **Se queda**: es el respaldo inmediato y pesa poco. |
-| Lo que sí usa la página: imágenes pintadas, relieves, etapas, corte, foto y vuelo pintado | ≈ 60 | ≈ 7 | Sí. | **Se queda.** |
-| Código, datos y docs (`maqueta.py`, `datos.json`, `fuentes/`, `docs/`, Ajustes, boceto) | ≈ 50 | ≈ 1.5 | Son la fuente. | **Se queda.** |
+- **Dónde quedan:** en el disco de B, en el historial de la rama y en `.gitignore`, así que no vuelven a entrar.
+- **Respaldo:** entero y verificado archivo por archivo con SHA-256, en `Descargas\amoxtli-docs\respaldo-referencias\`:
+  - `referencias/`: 329 archivos, 83 222 715 bytes;
+  - lo demás, en `otros\` con la misma ruta del repo: 188 archivos, 34 668 445 bytes.
+- **Cómo se rehacen:** los vuelos de maqueta, con `pagina/fuentes/construir.mjs` si una vista vuelve a «maqueta»; la
+  prueba 3D vieja, con la receta de `prueba-3d/LEEME.md`.
+- **La suite de la página** ya no pide los vuelos de maqueta. Solo pide los videos de los tramos donde la página vuela:
+  hoy, el vuelo pintado de la entrada al frente. Las capturas las sigue escribiendo, pero fuera del índice.
+- **`revision/` (1.7 MB) se queda** hasta la segunda revisión de A, que ya está pedida. Después sale.
+- **Imágenes de maqueta de las 12 vistas pintadas (1 MB):** se quedan, como respaldo por si se rechaza una pintada.
 
-**Si sale todo lo propuesto**, la rama agrega unos **9.6 MB** (sale 36.3 MB). En los dos casos de los vuelos y las
-capturas hay que tocar la suite de la página: es un commit aparte, cuando lo apruebes.
+**Peso final:** la rama agrega **11.3 MB en 174 archivos** (antes 129 MB):
+
+| Qué | MB |
+|---|---|
+| La página (imágenes, relieves, etapas, corte, foto y los 4 videos del vuelo pintado) | 8.3 |
+| `revision/` | 1.7 |
+| Código, datos y docs | 1.3 |
+
+Cuando salga `revision/`, quedan **9.6 MB**.
 
 ## Pruebas corridas (19 dic, después de mezclar `main`)
 
@@ -113,18 +123,28 @@ Lo mismo que corre la CI, en node: `armar:revisar` (todo al día), `revisar:duen
 | Tamaño de cel, Lite | 179 / 175 | 106 k | 14 | 8.5 MB |
 | Cel Lite sin tarjeta | 39 / 26 | 114 k | 14 | 8.5 MB |
 
-**Ojo: la suite de la página es sensible a una PC cargada.** Las dos primeras corridas (11:50 y 12:33) se hicieron con
-juegos y Discord abiertos en la PC; el 3D de la PC bajó a 97 fps en la primera.
+**El arrastre con el dedo fallaba a veces, y ya no** (`5fe35af`). En 3 de 5 corridas, un solo arrastre saltaba
+varias paradas: la prueba mandaba los movimientos tan rápido como respondía Chrome, así que la velocidad al soltar
+dependía de qué tan ocupada estaba la PC. Ahora el dedo simulado lleva ritmo (16 ms entre movimientos) y se queda quieto
+120 ms antes de soltar.
 
-- **Primera corrida:** se cayó en el modo clase.
-- **Segunda:** falló en 3 revisiones de tiempos, a 390 px y en PC:
-  - con el dedo, un solo arrastre saltó dos paradas;
-  - un acercamiento no se alcanzó a ver;
-  - la revisión de la etiqueta.
+**Prueba final (19 dic, 23:26), en una copia limpia de la rama** (`git worktree`, como la vería la CI): sin
+`referencias/`, sin capturas en el índice y sin los vuelos de maqueta. Dos corridas seguidas: **TODO BIEN, 240
+revisiones cada una**.
 
-La página no cambió desde el 17 dic ni carga nada del kit. La tercera, sola, pasó entera. Si la CI la marca en rojo,
-primero repetirla.
+- La suite pide solo los videos del tramo donde la página vuela (el vuelo pintado; el mayor pesa 560 KB en cel).
+- Sin `referencias/`, compara la posición de las etiquetas con `viaje.json`.
 
-**Después de sacar `referencias/` (19 dic, 16:54).** Corrí `probar-pagina.mjs` en una copia limpia de la rama
-(`git worktree`, sin `referencias/`), como la vería la CI. Resultado: **TODO BIEN**, 240 revisiones. Sin
-`referencias/`, la revisión de las etiquetas compara la cuenta aparte con `viaje.json` en lugar de caerse.
+**Después de mezclar el PR #76 de C** (`133f5ca`), las revisiones de la CI en node quedaron así:
+
+| Revisión | Resultado |
+|---|---|
+| `armar:revisar` | limpio |
+| `revisar:sonido` | limpio (1 336 revisiones) |
+| `revisar:ajustes` | limpio (33) |
+| `lint` | limpio |
+| `revisar:duenos` | **falla en `main`**: `termometro/termometro.js:1024`, de C |
+| `tipos` | **falla en `main`**: `kit/gestos.js:195` |
+
+Los archivos de las dos fallas son idénticos a los de `main`: no son de esta rama y ya fallan en `main`. Hay que
+pedírselo a C (y a A, por el kit).
