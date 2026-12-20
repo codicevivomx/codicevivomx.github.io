@@ -2254,3 +2254,26 @@ Cambios que tocan lo que te avisé en `piezas/laminilla`:
 
 Los nodos y pivotes no cambian. El tope de la platina se rehízo; sus extras (`cv_tope_alto`, `cv_tope_bajo`) siguen
 igual.
+
+## C → A · 20 dic · vidrio, lentes y frasco de aceite del deluxe (`piezas/deluxe-vidrio`)
+
+**Frasco de aceite:** el deluxe trae el nodo nuevo `micro_aceite` (vacío con la malla `frasco_aceite`). Es un frasco
+gotero de 30 mL de vidrio ámbar, con tapa de rosca moleteada, gotero de goma, pipeta por dentro y etiqueta «ACEITE DE
+INMERSIÓN · n = 1.515 · 30 mL». Está en el mismo lugar que `ACEITE_POS` (0.14, 0, −0.07): cuando cargues el deluxe,
+`crearAceite()` sobra (deja solo la gota). Materiales nuevos: `vidrio_ambar` (vidrio, `cv_opacidad` 0.75),
+`etiqueta_aceite` (toon) y `coral_aceite` (coral).
+
+**La gota nunca aparece sola; se pone con el gotero** (para Maitl):
+1. Enfocar a 40×. Girar el revólver **a medio camino** entre 40× y 100×, para dejar libre el centro.
+2. Tomar el frasco, desenroscar la tapa y sacar el gotero. Apretar la goma: cae **una gota sobre el cubreobjetos**,
+   en el centro de la luz. Regresar el gotero y enroscar.
+3. Girar el revólver al 100× hasta que la punta **toque la gota**.
+4. Enfocar **solo con el micrométrico**: el macro con el 100× rompe la laminilla, y la punta retráctil se hunde antes.
+5. Al terminar, **limpiar el 100× con papel seda** (y la laminilla); el papel va al bote.
+
+Lo demás:
+- **Lente frontal** de los cuatro objetivos: ahora es un disco centrado del radio real; antes era una media luna
+  descentrada.
+- **`FILTRO_OPACO`** (en `armar-deluxe.py`) está preparado sin aplicar; lo decide Gato.
+- En la hoja, el vidrio transmite teñido con su color (`cv_hex`) y solo una capa leve se pinta encima. Para la página
+  sugiero lo mismo: el color de lo de atrás multiplicado por el tinte, más reflejos, en vez de mezclar con 0.32.

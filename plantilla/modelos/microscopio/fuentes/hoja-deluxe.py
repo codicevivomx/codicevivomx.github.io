@@ -6,9 +6,9 @@ llevan arista de tinta (si no, se vuelven una mancha); su silueta sí.
 
     blender -b <microscopio-deluxe.blend> -P hoja-deluxe.py -- <salida.webp> [ancho de cada cuadro, 720] [cuadros: taller,luz,…]
 
-Dieciséis cuadros (CUADROS; el tercer argumento escoge cuáles): frente, lado, 3/4 del taller, revólver y objetivos; macro
-y micro con el anillo de tensión, carro, los cuatro objetivos y el ocular de cerca (para leer el grabado); tope de la
-platina, zona de la luz, iris con el portafiltros abierto y la laminilla con cebolla y con frotis de mejilla.
+Dieciocho cuadros (CUADROS; el tercer argumento escoge cuáles): frente, lado, 3/4 del taller, revólver y objetivos; macro
+y micro con el anillo de tensión, carro, los cuatro objetivos, sus puntas desde abajo y el ocular de cerca (para leer el grabado); tope de la
+platina, zona de la luz, iris con el portafiltros abierto y la laminilla con cebolla y con frotis de mejilla, y el frasco de aceite.
 """
 import math
 import os
@@ -85,6 +85,54 @@ def transparentar(m, opacidad):
     return m
 
 
+def vidrio_hoja(m, hx, opacidad):
+    """Vidrio de verdad en la hoja: lo de atrás pasa teñido con el color del vidrio (sobre negro se ve casi negro; con
+    luz atrás, del color del vidrio), una capa de su tono (opacidad² × 0.6: casi nada en el vidrio claro, más en el canto y en lo teñido) y encima solo sus brillos: el reflejo
+    del sol y las orillas rasantes. Sin caras de atrás (no se apilan capas lechosas)."""
+    nt = m.node_tree
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    em = out.inputs["Surface"].links[0].from_node
+    col = em.inputs["Color"].links[0].from_socket
+    gl = nt.nodes.new("ShaderNodeBsdfGlossy")
+    gl.inputs["Roughness"].default_value = 0.08
+    s2 = nt.nodes.new("ShaderNodeShaderToRGB")
+    nt.links.new(gl.outputs[0], s2.inputs[0])
+    bw = nt.nodes.new("ShaderNodeRGBToBW")
+    nt.links.new(s2.outputs["Color"], bw.inputs[0])
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.3
+    brillo = npr._mat(nt, "MAXIMUM", npr._escalon(nt, bw.outputs[0], 0.95, 0.04),
+                      npr._mat(nt, "MULTIPLY", npr._escalon(nt, lw.outputs["Facing"], 0.8, 0.06), 0.55))
+    # reflejo de la ventana en las caras de arriba: dos franjas en diagonal (coordenadas del objeto), como se pinta
+    # el vidrio plano
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    so = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Object"], so.inputs[0])
+    sn = nt.nodes.new("ShaderNodeSeparateXYZ")
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    nt.links.new(geo.outputs["Normal"], sn.inputs[0])
+    t = npr._mat(nt, "MULTIPLY_ADD", so.outputs["X"], 0.7, so.outputs["Y"])           # metros, en diagonal
+    franja = lambda a_, b_: npr._mat(nt, "MULTIPLY", npr._escalon(nt, t, a_, 0.0006),
+                                     npr._mat(nt, "SUBTRACT", 1.0, npr._escalon(nt, t, b_, 0.0006)))
+    reflejo = npr._mat(nt, "MULTIPLY", npr._mat(nt, "ADD", franja(-0.004, 0.0015), franja(0.004, 0.0055)),
+                       npr._mat(nt, "MULTIPLY", npr._escalon(nt, sn.outputs["Z"], 0.6, 0.1), 0.45))
+    brillo = npr._mat(nt, "MAXIMUM", brillo, reflejo)
+    nt.links.new(npr._mix(nt, col, (1.0, 1.0, 1.0), brillo), em.inputs["Color"])
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    tr.inputs["Color"].default_value = (*npr.lin(hx), 1)
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(npr._mat(nt, "MAXIMUM", opacidad * opacidad * 0.6, brillo), mix.inputs[0])
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    m.use_backface_culling = True
+    try:
+        m.surface_render_method = "BLENDED"
+    except AttributeError:
+        m.blend_method = "BLEND"
+    return m
+
+
 hechos = {}
 for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
     for s in ob.material_slots:
@@ -109,8 +157,10 @@ for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
             else:                                    # papel limpio: grano y temblor de cv_grano / cv_temblor
                 n = npr.material_toon(m.name + "_npr", hex_base=hx, papel=float(m.get("cv_grano", 0.0)),
                                       temblor=float(m.get("cv_temblor", 0.09)))
-            if tipo == "vidrio" or "cv_opacidad" in m:
-                transparentar(n, float(m.get("cv_opacidad", 0.45)))
+            if tipo == "vidrio":
+                vidrio_hoja(n, hx, float(m.get("cv_opacidad", 0.45)))
+            elif "cv_opacidad" in m:
+                transparentar(n, float(m["cv_opacidad"]))
             hechos[m.name] = n
         s.material = hechos[m.name]
 
@@ -320,6 +370,10 @@ CUADROS = {
     "10x": lambda: de_cerca("micro_objetivo_10x", "Objetivo 10× de cerca"),
     "40x": lambda: de_cerca("micro_objetivo_40x", "Objetivo 40× de cerca (sin brazo)", ("micro_brazo",)),
     "100x": lambda: de_cerca("micro_objetivo_100x", "Objetivo 100× de cerca"),
+    "puntas": lambda: cuadro("puntas", "Puntas de los objetivos (desde abajo)", nodos("micro_revolver"), (0.1, -0.2, -1),
+                             margen=0.06, ocultar=menos("micro_revolver")),
+    "aceite": lambda: cuadro("aceite", "Aceite de inmersión (frasco gotero)", nodos("micro_aceite"), (0.35, -1, 0.3),
+                             margen=0.25),
     "ocular": lambda: de_cerca("micro_ocular", "Ocular de cerca"),
     "tope": lambda: cuadro("tope", "Tope de altura de la platina", TOPE, (1, 0.45, 0.25), margen=1.6),
     "luz": lambda: cuadro("luz", "Zona de la luz (sin platina)", nodos("micro_condensador", "micro_luz_led"),
