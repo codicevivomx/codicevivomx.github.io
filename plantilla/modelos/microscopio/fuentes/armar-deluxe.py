@@ -258,7 +258,7 @@ def nuevo_objeto(nombre, viejo_ob, bm):
     return objeto(nombre, viejo_ob.parent, viejo_ob.data.materials, bm)
 
 
-def objeto(nombre, padre, mats, bm, marco=None):
+def objeto(nombre, padre, mats, bm, marco=None, duras=False):
     """Malla nueva bajo el nodo padre; bm en el espacio del padre. Con marco, el objeto es su propio nodo con ese
     marco (pivote y eje) y la malla se pasa a su espacio."""
     me = bpy.data.meshes.new(nombre)
@@ -274,7 +274,8 @@ def objeto(nombre, padre, mats, bm, marco=None):
     ob.parent = padre
     ob.matrix_parent_inverse = Matrix.Identity(4)
     ob.matrix_basis = marco if marco is not None else Matrix.Identity(4)
-    me.set_sharp_from_angle(angle=math.radians(40))   # sin aristas duras, la orilla de la punta tuerce las normales (media luna)
+    if duras:                                     # solo las puntas: en el resto, las bandas de cromo salen de las normales suaves
+        me.set_sharp_from_angle(angle=math.radians(40))   # sin aristas duras, la orilla de la punta tuerce las normales (media luna)
     mol, filo = me.attributes.get("moleteado"), me.attributes.get("sharp_edge")
     if mol and filo:                              # las pirámides del moleteado comparten vértices: sin aristas duras
         en_mol = set()
@@ -385,7 +386,7 @@ def retractil(nodo, viejo, perf, hn, c, a, u, v):
     lente_al_centro(me, caras, c, a, radio_lente(me, c, a))
     for f in caras:
         f.smooth = True
-    objeto(nodo + "_punta", viejo.parent, me.materials, bm, Matrix.Translation(c) @ giro)
+    objeto(nodo + "_punta", viejo.parent, me.materials, bm, Matrix.Translation(c) @ giro, duras=True)
     # resorte: hélice de alambre de 0.3 mm, 5 vueltas, de la manga (abajo) al hombro del cañón (arriba)
     largo, R, rw, vueltas, seg, lados = 5.5 * MM, manga - 1.2 * MM, 0.3 * MM, 5, 16, 6
     bm = bmesh.new()
