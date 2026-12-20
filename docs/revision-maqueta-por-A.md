@@ -197,3 +197,22 @@ rama, con `probar-ciudad.mjs` y una pasada más con la CPU frenada ×4. Recorrid
 **Qué dice:** el peor caso pasó de 9 a 35 fps, y el 1 % más lento queda justo en la meta de `RECORRIDO.md` (20 fps).
 Lo que queda son los tirones al prender nodos (17 por recorrido con la CPU frenada), que es el punto 9 de B. R6 queda
 cerrado del lado de la medida; solo sugiero que la pasada `sin` de B use la CPU ×4.
+
+## Ronda 4 · R1 y R2 en la v3 congelada (20 dic)
+
+Vistas las 5 comparaciones de antes y después de B (`Descargas\amoxtli-docs\maqueta-v3-antes-despues\`, fuera del
+repo).
+
+| | Veredicto | Lo que se ve |
+|---|---|---|
+| **R1** · recinto en estuco crema | **Bien** | El gris desapareció del recinto: plataforma y alfardas del Templo Mayor, coatepantli, Ehécatl, juego de pelota, adoratorios y edificios A y B van en crema. Los Templos Rojos se leen en rojo y el tzompantli en madera. Desde la entrada (04) y en el 3D, Ehécatl ya no parece de concreto |
+| **R2** · acueducto como muro macizo con dos canales | **Aceptable; el cambio cercano es modesto, como dice B** | De cerca (09, cerca) se lee un cuerpo blanco con dos canales y agua en uno, ya no cuatro carriles. A media distancia el canal seco aún parece una franja más: falta que se vea la cara lateral del muro (su sombra o un tono más oscuro) y que el fondo del canal seco sea más oscuro que su borde |
+
+Nuevo, bajo, para la siguiente versión (no frena nada):
+
+- **R7** (baja): con todo el recinto en crema sobre la plaza crema, las plataformas bajas pierden su orilla vista desde
+  lejos (02, después). Un tono un poco más oscuro en las caras verticales las separa del piso.
+- **R8** (baja): el puente de vigas de la calzada (08) y las personas siguen en el gris «sin fuente». Si ya hay fuente,
+  van en madera; si no, se quedan así a propósito.
+
+La v3 se puede quedar congelada: R2 cumple lo que se pidió, y lo que le falta es de lectura a media distancia.
