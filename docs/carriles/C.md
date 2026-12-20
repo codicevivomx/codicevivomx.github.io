@@ -2287,8 +2287,8 @@ Lo demás:
   parejo, sin girar a rosa en la sombra.
 - **Metal sin punto de sol:** Gato pidió que el metal brille solo en bandas. En el 4× y el 100× el brillo del sol salía
   como un punto blanco redondo. Si Tlahcuilo le pone ese brillo a `cv_bandas_*`, conviene quitarlo.
-- **Aristas duras:** las mallas nuevas del deluxe ya traen aristas duras a 40°. La llamada vieja no existe en Blender
-  5.2 y se saltaba sin avisar. Con ellas desapareció la media luna oscura del 40× visto de lado. El GLB pasó de 489 a
-  520 KB y los triángulos no cambiaron.
-- **Brazo:** en la hoja se pinta sin sombras proyectadas, porque de cerca salían como manchas cafés. En la página no
-  cambia nada.
+- **Aristas duras:** solo las puntas retráctiles del 40× y el 100× traen aristas duras a 40°; con ellas desapareció
+  la media luna oscura de la punta vista de lado. La llamada vieja no existe en Blender 5.2 y se saltaba sin avisar.
+  En el resto del modelo, el cromo saca sus bandas de las normales suaves.
+- **Brazo y base:** en la hoja se pintan sin sombras proyectadas, porque de cerca salían como manchas cafés. En la
+  página no cambia nada.
