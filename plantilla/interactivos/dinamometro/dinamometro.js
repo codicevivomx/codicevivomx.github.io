@@ -907,7 +907,7 @@ function cuadro(t) {
     sucio = true;
   } else if (E.modo === "normal" && controles?.update()) sucio = true;
   // la cámara nunca baja de la mesa (mono de A, 17 dic: con dos y tres dedos llegó a quedar abajo de la mesa)
-  if (camara.position.y < 0.01) { camara.position.y = 0.01; camara.lookAt(controles.target); sucio = true; }
+  if (camara.position.y < 0.01) { ponerCamara({ p: camara.position.clone().setY(0.01), t: controles.target }); sucio = true; }
   if (L && (moviendose() || CONSECUENCIA.escala > t || CONSECUENCIA.cero > t || CONSECUENCIA.jinetes > t)) sucio = true;
   if (!sucio) return;
   sucio = false;

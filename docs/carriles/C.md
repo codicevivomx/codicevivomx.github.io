@@ -2166,3 +2166,50 @@ Caquiztli y ajustes.js»). Manual corto en `docs/sonido.md` §0. Cuando pases ca
 - **Hecho:** las 9 piezas suenan con `S.suena`/`S.mueve` (mechero 5f281fe, separación 71a5207, balanza 101e0b6, termómetro a6ba028, dinamómetro 1583f8a; armados dcf654e). manos.js lee el estilo con kit/ajustes.js y no sale con «Preparar para proyector» (540a799). revisar:sonido TODO BIEN (1006).
 - **Faltan en el vocabulario** (no los inventé): una acción «apagar» para `mechero/cerillo.apaga` y `mechero/flama.apaga`, y los continuos de Ollin (§3.3) para el gas, la flama, el rugido y el alambre al rojo. Mientras tanto el mechero los deja con `declararSonidos` + roce.
 - **Regresión del kit (pido a A):** la línea `caja.min.y = suelo;` de `kit/camara.js` (16 dic, «hacia abajo no hay holgura») tumba 66 pruebas del mechero (prácticas tubo y combustión no pasan de «tomar» a 360–412 px; el dedo sale de la pantalla; «cámara quieta» en Guíame; retos «punto caliente» y «apagar bien»), y 2 de la técnica de balanza (fuego a 390, «Ajustar el cero» a 1280). Con esa sola línea quitada (prueba local, sin commit), pasan todas: mechero 107 + 25 sin fallas y balanza técnica 62 sin fallas. Parece que el punto que miran las vistas de esas piezas queda abajo de lo más bajo de `mallas()` (las mallas tocables no incluyen la mesa). No toqué el kit.
+
+## C → A · 19 dic · el mono en probeta y termómetro (`docs/pr-maitl-tacto.md`)
+
+**Probeta (NaN de cámara en e247): ya estaba arreglada; tu «main limpio» era anterior al arreglo.** La causa era un
+giro de dos dedos que seguía con la lectura de cerca abierta (lienzo oculto, 0 × 0: OrbitControls dividía entre cero).
+El arreglo (`controles.enabled = false` al abrir el ocular) es `af9344a` del 16 dic y entró a main con el PR #76;
+f996197 no lo traía. El `[error]` de e813 (PointerEvent con `clientX` no finito) es consecuencia del mismo NaN.
+Repetido sobre main de hoy (a4df989): `PIEZAS=probeta SEMILLA=20261216 MONO=3000` → **ok**, 3016 eventos, sin fallas.
+
+**Termómetro («inservible»): es medición del mono; no cambié la pieza.** Con la misma semilla sale en tres formas
+distintas, las tres del lado de la prueba:
+
+| Corrida | Dónde quedó | Por qué falla el mono |
+|---|---|---|
+| A, 16 dic (1.ª) | modo normal, capa `alternativos` | al cerrar capas elige el primer candidato de `SALIDAS`, que casi siempre es un `summary`: abre y cierra «Controles alternativos» las 14 vueltas |
+| A, 16 dic (2.ª) | modo ocular, capa `o-alternativos` | lo mismo: `#o-alternativos` va antes que «Volver al montaje» en el DOM, así que nunca sale del ocular (ahí no hay lienzo) |
+| C, 19 dic, main a4df989 | modo normal, capa lienzo; arrastre 180,320 → 270,320 | la cámara quedó en el cenit (ángulo polar ≈ 0; captura `mono-termometro-e3535-inservible.png`, mesa vista desde arriba y girada). Ahí un arrastre horizontal **sí gira la vista**, pero solo cambia la orientación: la posición se mueve menos de 1e-5 m y `retrato()` compara `cam()` redondeada a 5 decimales |
+
+Propuesta para `probar-mono.mjs` (es tuyo, no lo toqué):
+1. En `M.retrato()`, sumar la orientación de la cámara (p. ej. `camara.quaternion` o la dirección de vista) además
+   de `cam()`; o, si la cámara está en el cenit, probar con un arrastre vertical.
+2. Al cerrar capas, preferir `volver|cerrar|«×»` sobre `summary`, y no tocar dos veces seguidas el mismo `summary`.
+
+La «cámara bajo la mesa» de e1964 (16 dic) no salió hoy. Todas las piezas del kit dejan `minPolarAngle` en 0, así que
+el cenit es alcanzable en todas; si prefieres que el kit lo impida (p. ej. `minPolarAngle: 0.05`), dímelo y lo pongo en
+las mías.
+
+## C → A · 20 dic · microscopio deluxe: nodos nuevos y lo que Tlahcuilo y Maitl necesitan (`piezas/deluxe-microscopio`)
+
+Los 26 nodos `micro_*` y sus pivotes no cambian (`revisar()` del armado). **Nodos nuevos (5):**
+
+| Nodo | Padre | Para qué |
+|---|---|---|
+| `micro_objetivo_40x_punta`, `micro_objetivo_100x_punta` | su objetivo | punta retráctil (cono y lente frontal). Su eje +Y local (glTF) va a lo largo del objetivo, hacia arriba. **Tacto (Maitl):** al tocar la laminilla, la punta se hunde moviendo `position` en +Y local hasta **1.5 mm (0.0015)** antes de que se rompa la laminilla. La manga entra en el cañón: no se abre hueco |
+| `micro_objetivo_40x_resorte`, `micro_objetivo_100x_resorte` | su objetivo | resorte dentro del cañón; origen en su extremo de arriba. Para que acompañe a la punta: `scale.y = (5.5 − hundido_mm) / 5.5` |
+| `micro_iris` | `micro_condensador` | laminillas del iris con un morph target «cerrado» (peso 0 = abierto). La página: `morphTargetInfluences[0] = 1 − E.diafragma` (o la curva que prefieras); el guion lo usa en el paso 7. La palanca sigue en `micro_diafragma_palanca` |
+
+Materiales y extras nuevos (para Tlahcuilo / `kit/npr.js`):
+- `cv_parejo: 1` en `banda_*`: el anillo de color sin giro de tono en la sombra ni luz de borde (el rojo se iba a rosa).
+- `negro_mate_moleteado` ahora es `cv_tipo: metal` con las bandas de `metal_carro` (crestas del macro, el micro, la perilla de luz y el tornillo del condensador): así se lee como el carro.
+- `vidrio_lente` (lente del foco) y `vidrio_canto` (canto verde de la laminilla): `vidrio`.
+- `esmerilado` (toon) y `muestra` (toon, `cv_hex` lugol para cebolla; `cv_hex_azul` azul de metileno para mejilla: la página escoge según la práctica).
+- La lente de arriba del condensador sigue siendo `led` (se enciende con la luz, como antes).
+
+Cuidado al cargarlo: el cubreobjetos (0.17 mm) sube la cara de arriba de la laminilla en el centro a **1.37 mm** del
+nodo; la `gotaAceite` de la página está en y 0.0012 y quedaría dentro del cubreobjetos: subirla a 0.0014. Las orillas
+tocables (x ±0.031) no cambian. Presupuesto: 106.9 k triángulos, 422 KB.

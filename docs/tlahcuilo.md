@@ -165,3 +165,41 @@ Para llegar a finales de enero hay que arrancar a más tardar la semana del 4 de
 4. **Objetivos**: confirmar colores de anillo y marcas con el microscopio real.
 5. **Opción `deluxe` en «Forzar calidad»** (pantalla de Ajustes de B).
 6. **Después del microscopio**: propuesta de orden: estereoscopio (comparte materiales), mechero y balanza.
+
+## Para A · valores de material del microscopio deluxe (C, 19 dic)
+
+El modelo deluxe (`plantilla/modelos/microscopio/microscopio-deluxe.glb`, lo arma `fuentes/exportar-deluxe.sh`) trae
+en los extras de cada material lo que Tlahcuilo necesita para pintarlo como la hoja aprobada
+(`docs/fidelidad/microscopio-deluxe-hoja.webp`). La página de hoy ignora los extras nuevos y lo pinta como siempre.
+La hoja los lee de los mismos extras (`fuentes/hoja-deluxe.py`): esa es la referencia de cómo se ven.
+
+**Metal: bandas de cromo marcadas** (blanco brillante junto a gris oscuro). Escalones duros, sin degradado, según la
+altura del reflejo: `t = (R.y del reflejo en el mundo + 1) / 2` (en three.js, Y arriba). En `t` igual a cada
+`cv_bandas_pos[i]` empieza el gris `cv_bandas_gris[i]` (0–1), teñido con `cv_hex` normalizado a su canal más alto.
+Encima, el brillo del sol en blanco (especular recortado, como el `uMetal` de hoy). Las bandas siguen solas el
+torneado de cada pieza.
+
+| Material | Dónde | `cv_bandas_pos` | `cv_bandas_gris` |
+|---|---|---|---|
+| `cromo_objetivos` | objetivos y cremallera | 0, 0.40, 0.50, 0.56, 0.66, 0.76, 0.88 | 0.30, 0.10, 1.00, 0.22, 0.90, 0.35, 0.80 |
+| `metal_pintado` | revólver | 0, 0.42, 0.51, 0.58, 0.70, 0.82 | 0.32, 0.14, 0.95, 0.28, 0.80, 0.45 |
+| `metal_carro` | carro, pinza, perillas del carro, guía | 0, 0.44, 0.52, 0.60, 0.74 | 0.22, 0.09, 0.78, 0.20, 0.55 |
+
+Los números salen de la hoja, no de la referencia de video de Gato (no la tengo): ajústalos al compararla. Con cámara
+alta casi todo refleja cielo (`t` > 0.5), por eso arriba hay más alternancias.
+
+**Moleteado** (`cv_moleteado: 1`, en las copias `<material>_moleteado`): pintarlo facetado (`flatShading: true`); el
+.glb comparte vértices para no pesar (con normales por cara pesaba 846 KB, hoy 366 KB). Sin tinta propia: la silueta
+la da la perilla de abajo (si la tinta dibuja cada pirámide, queda una mancha oscura). Sobre negro, las crestas van
+un tono más claro: `negro_mate_moleteado` trae `cv_hex` 8D919B (la pieza es 2B2D33), para que se lea igual que el del
+revólver.
+
+**Toon y coral: papel limpio.** `cv_grano: 0.25` (grano fino muy leve, sin manchas grandes que parezcan suciedad) y
+`cv_temblor: 0.015` (orilla de pincel casi quieta; con 0.09 la base crema salía manchada).
+
+**Grabado** (`grabado_negro`, texto en negrita sobre el cañón): plano, sin tinta. `cv_grabado_dir` en cada objetivo
+dice hacia dónde mira el texto (espacio del nodo), por si una vista de cerca quiere ponerlo de frente.
+
+Presupuesto: 94 000 triángulos y 366 KB tras gltfpack (tope deluxe: 250 000 y 600 KB). Mismos 26 nodos `micro_*` con
+los mismos pivotes y padres que `microscopio-detalle.glb`; materiales nuevos: las tres copias `_moleteado`; ya no se
+usa `surco_revolver` (el moleteado reemplaza las muescas del revólver).
