@@ -390,7 +390,8 @@ console.log("Peligro: la temperatura cerca de la mano (interfaz para Tlamatini)"
   ver(INTER);
   // 19 dic: C conectó el quemador del mechero (PR #76; por ahora solo para el sonido). Una pieza nueva conectada se anota
   // aquí a propósito, para que A revise que pasa sus datos por la calibración y no escribe números propios.
-  const CONECTADAS = ["mechero/quemador.js"], norm = (p) => p.replace(/\\/g, "/");
+  // 20 dic: la pantalla de Ajustes de B (y su prueba) lee ollin/lugares.js para la lista de ciudades; no simula nada.
+  const CONECTADAS = ["mechero/quemador.js", "kit/ajustes-pantalla.js", "ajustes/pruebas/probar-ajustes-pantalla.mjs"], norm = (p) => p.replace(/\\/g, "/");
   const nuevas = usan.map(norm).filter((p) => !CONECTADAS.includes(p));
   ok(nuevas.length === 0, `piezas conectadas a Ollin: ${usan.map(norm).join(", ") || "ninguna"}; sin anotar aquí: ${nuevas.join(", ") || "ninguna"}`);
 }
