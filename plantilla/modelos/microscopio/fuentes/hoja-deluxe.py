@@ -6,7 +6,8 @@ llevan arista de tinta (si no, se vuelven una mancha); su silueta sí.
 
     blender -b <microscopio-deluxe.blend> -P hoja-deluxe.py -- <salida.webp> [ancho de cada cuadro, 720]
 
-Seis cuadros: frente, lado, 3/4 del taller; detalle del revólver y los objetivos, del macro y el micro, y del carro.
+Ocho cuadros: frente, lado, 3/4 del taller, revólver y objetivos; macro y micro, carro, y los objetivos 4× y 100× de
+cerca (para leer el grabado).
 """
 import math
 import os
@@ -37,6 +38,35 @@ def plano(nombre, hx):
     return npr._salida(m, rgb.outputs[0])
 
 
+def metal_bandas(nombre, hx, pos, gris):
+    """Cromo ilustrado (docs/tlahcuilo.md, «Para A»): escalones duros según la z del reflejo, en el gris de cada parada
+    y teñidos con cv_hex; encima el brillo del sol en blanco. Las bandas siguen el torneado de cada pieza."""
+    m, nt = npr._nuevo(nombre)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Reflection"], sep.inputs[0])
+    t = npr._mat(nt, "MULTIPLY_ADD", sep.outputs["Z"], 0.5, 0.5)
+    rampa = nt.nodes.new("ShaderNodeValToRGB")
+    rampa.color_ramp.interpolation = "CONSTANT"
+    el = rampa.color_ramp.elements
+    while len(el) < len(pos):
+        el.new(0.99)
+    tinte = npr.lin(hx)
+    tinte = [c / max(tinte) for c in tinte]
+    for e, p, g in zip(el, pos, gris):
+        e.position = p
+        e.color = (*[g * c for c in tinte], 1)
+    nt.links.new(t, rampa.inputs[0])
+    gl = nt.nodes.new("ShaderNodeBsdfGlossy")
+    gl.inputs["Roughness"].default_value = 0.25
+    s2 = nt.nodes.new("ShaderNodeShaderToRGB")
+    nt.links.new(gl.outputs[0], s2.inputs[0])
+    bw = nt.nodes.new("ShaderNodeRGBToBW")
+    nt.links.new(s2.outputs["Color"], bw.inputs[0])
+    color = npr._mix(nt, rampa.outputs["Color"], (1.0, 1.0, 1.0), npr._escalon(nt, bw.outputs[0], 1.6, 0.03))
+    return npr._salida(m, color)
+
+
 hechos = {}
 for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
     for s in ob.material_slots:
@@ -45,12 +75,15 @@ for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
             continue
         if m.name not in hechos:
             tipo, hx, gris = m.get("cv_tipo", "toon"), m.get("cv_hex", "BBBBBB"), float(m.get("cv_gris", 0) or 0)
-            if tipo == "metal":
+            if tipo == "metal" and "cv_bandas_pos" in m:
+                n = metal_bandas(m.name + "_npr", hx, list(m["cv_bandas_pos"]), list(m["cv_bandas_gris"]))
+            elif tipo == "metal":
                 n = npr.material_metal_pintado(m.name + "_npr", gris=max(0.3, gris))
             elif tipo == "led":
                 n = plano(m.name + "_npr", hx)
-            else:
-                n = npr.material_toon(m.name + "_npr", hex_base=hx, papel=0.4 if tipo in ("toon", "coral") else 0.0)
+            else:                                    # papel limpio: grano y temblor de cv_grano / cv_temblor
+                n = npr.material_toon(m.name + "_npr", hex_base=hx, papel=float(m.get("cv_grano", 0.0)),
+                                      temblor=float(m.get("cv_temblor", 0.09)))
             hechos[m.name] = n
         s.material = hechos[m.name]
 
@@ -87,8 +120,6 @@ for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
                 c.objects.unlink(o)
             sin_aristas.objects.link(o)
 
-rotulos = bpy.data.collections.new("rotulos")
-sc.collection.children.link(rotulos)
 
 sc.render.use_freestyle = True
 sc.render.line_thickness_mode = "ABSOLUTE"
@@ -118,7 +149,8 @@ def juego(nombre, grosor, tipos, excluir):
     return ls
 
 
-juego("silueta", 2.6, ("select_silhouette", "select_border", "select_external_contour"), rotulos)
+# el moleteado y el grabado sin tinta (sus pirámides la volvían una mancha oscura): la silueta la da la perilla de abajo
+juego("silueta", 2.6, ("select_silhouette", "select_border", "select_external_contour"), sin_aristas)
 juego("aristas", 0.9, ("select_crease",), sin_aristas)
 
 # ---------------------------------------------------------------- cámara y cuadros
@@ -131,14 +163,14 @@ sc.render.resolution_x, sc.render.resolution_y = ANCHO, ALTO
 mat_rotulo = plano("rotulo", TINTA)
 cu = bpy.data.curves.new("rotulo", "FONT")
 rot = bpy.data.objects.new("rotulo", cu)
-rotulos.objects.link(rot)
+sin_aristas.objects.link(rot)
 rot.data.materials.append(mat_rotulo)
 rot.parent = cam
 me_f = bpy.data.meshes.new("fondo_rotulo")
 me_f.from_pydata([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], [], [(0, 1, 2, 3)])
 me_f.materials.append(plano("fondo_rotulo", PAPEL))
 fondo_rot = bpy.data.objects.new("fondo_rotulo", me_f)
-rotulos.objects.link(fondo_rot)
+sin_aristas.objects.link(fondo_rot)
 fondo_rot.parent = cam
 
 
@@ -194,6 +226,13 @@ def cuadro(nombre, titulo, objs, direccion, margen=0.1, zoom=1.0, ocultar=()):
     return ruta
 
 
+def de_cerca(nodo, titulo):
+    """Un objetivo de frente a su grabado (cv_grabado_dir del armado), sin la platina."""
+    ob = nodos(nodo)[0]
+    d = (ob.matrix_world.to_3x3() @ Vector(ob["cv_grabado_dir"])).normalized()
+    return cuadro(nodo, titulo, [ob], d, margen=0.12, ocultar=nodos("micro_platina"))
+
+
 rutas = [
     cuadro("frente", "Frente", TODO, (0, -1, 0.12)),
     cuadro("lado", "Lado", TODO, (1, 0, 0.12)),
@@ -201,22 +240,25 @@ rutas = [
     # en los detalles se quita lo que tapa (la platina bajo el revólver, el carro frente al macro)
     cuadro("revolver", "Revólver y objetivos (sin platina)", nodos("micro_revolver"), (0.35, -1, -0.28), margen=0.02,
            zoom=1.15, ocultar=nodos("micro_platina")),
-    cuadro("perillas", "Macro y micro", nodos("micro_tornillo_macro", "micro_tornillo_micro"), (-0.6, -1, 0.15),
+    cuadro("perillas", "Macro y micro", nodos("micro_tornillo_macro", "micro_tornillo_micro"), (-0.3, -1, 0.12),
            margen=0.05),
     cuadro("carro", "Perillas del carro", nodos("micro_carro_perilla_x", "micro_carro_perilla_y"), (0.9, -0.8, 0.3),
            margen=0.5),
+    de_cerca("micro_objetivo_4x", "Objetivo 4× de cerca"),
+    de_cerca("micro_objetivo_100x", "Objetivo 100× de cerca"),
 ]
 
 # ---------------------------------------------------------------- pegar en 3 × 2 sobre papel
 imgs = [bpy.data.images.load(r) for r in rutas]
 arr = [np.array(i.pixels[:], np.float32).reshape(ALTO, ANCHO, 4) for i in imgs]
 sep = ANCHO // 30
-W, H = ANCHO * 3 + sep * 4, ALTO * 2 + sep * 3
+COL = 4
+W, H = ANCHO * COL + sep * (COL + 1), ALTO * 2 + sep * 3
 fondo = [*[c / 255 for c in bytes.fromhex(PAPEL)], 1.0]
 out = np.empty((H, W, 4), np.float32)
 out[:] = fondo
 for k, a in enumerate(arr):
-    fila, col = divmod(k, 3)
+    fila, col = divmod(k, COL)
     y0 = H - sep - (fila + 1) * ALTO - fila * sep         # las imágenes de Blender van de abajo arriba
     x0 = sep + col * (ANCHO + sep)
     out[y0:y0 + ALTO, x0:x0 + ANCHO] = a
