@@ -2241,3 +2241,16 @@ Lo que te toca:
    `kit/npr.js`, y el halo de `demo.js:296` es `0xfff1c0` (amarillo). Hay que pasarlos a un blanco un poco frío.
 
 Presupuesto: 114.9 k triángulos, 456 KB.
+
+## C → A · 20 dic · acabado del microscopio deluxe (`piezas/deluxe-acabado`)
+
+Cambios que tocan lo que te avisé en `piezas/laminilla`:
+- **`micro_portafiltros` ahora abre con `rotation.y = +1.6`** (hacia atrás), ya no con −1.6. Hacia la izquierda, el
+  filtro quedaba bajo la perilla del condensador y se veía a través de ella.
+- **`muestra_cebolla` ahora es `cv_tipo: vidrio`** (membrana translúcida, `cv_opacidad` 0.7). Con la opacidad fija
+  de 0.32 que hoy usa la página para el vidrio se vería muy tenue: otra razón para leer `cv_opacidad`.
+- **Grabados:** el «WF10×/18» del ocular y la marca de la base son material `grabado_*` (plano). Si Tlahcuilo les
+  pone contorno de tinta, las letras se pierden: van sin aristas, como el moleteado.
+
+Los nodos y pivotes no cambian. El tope de la platina se rehízo; sus extras (`cv_tope_alto`, `cv_tope_bajo`) siguen
+igual.
