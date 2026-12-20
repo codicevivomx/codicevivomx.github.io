@@ -388,7 +388,11 @@ console.log("Peligro: la temperatura cerca de la mano (interfaz para Tlamatini)"
   const INTER = join(OLLIN, "..", ".."), usan = [];
   const ver = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) { if (!/[\\/](vendor|armado|sonidos)$/.test(p) && p !== OLLIN && p !== join(INTER, "ollin")) ver(p); } else if (/\.(js|mjs|html)$/.test(n) && /ollin\//.test(readFileSync(p, "utf8"))) usan.push(p.slice(INTER.length + 1)); } };
   ver(INTER);
-  ok(usan.length === 0, `ninguna pieza está conectada a Ollin todavía (${usan.join(", ") || "ninguna"}): eso lo hace C`);
+  // 19 dic: C conectó el quemador del mechero (PR #76; por ahora solo para el sonido). Una pieza nueva conectada se anota
+  // aquí a propósito, para que A revise que pasa sus datos por la calibración y no escribe números propios.
+  const CONECTADAS = ["mechero/quemador.js"], norm = (p) => p.replace(/\\/g, "/");
+  const nuevas = usan.map(norm).filter((p) => !CONECTADAS.includes(p));
+  ok(nuevas.length === 0, `piezas conectadas a Ollin: ${usan.map(norm).join(", ") || "ninguna"}; sin anotar aquí: ${nuevas.join(", ") || "ninguna"}`);
 }
 
 console.log("Datos que faltan: la mesa no se arma (nunca un valor inventado)");
