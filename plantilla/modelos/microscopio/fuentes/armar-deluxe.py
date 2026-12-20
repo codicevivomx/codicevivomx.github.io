@@ -623,13 +623,14 @@ iris()
 
 # 5) laminilla real: 75 × 25 × 1, vidrio casi sin color con el canto verdoso, extremo esmerilado, cubreobjetos
 # 22 × 22 × 0.17 y dos muestras en la misma malla (la página enseña la de la práctica con material.visible):
-#   cebolla: un pedacito de epidermis delgada teñido con lugol (ámbar intenso), con una esquina doblada;
+#   cebolla: un pedacito de epidermis, membrana delgadísima y translúcida teñida con lugol (ámbar), con una esquina
+#   doblada (donde hay dos capas se ve más oscura);
 #   mejilla: frotis, capa delgada y extendida casi transparente con puntitos azules (azul de metileno).
 # cv_opacidad (0–1): cuánto tapa cada material (hoy la página lo lee solo en «liquido»; aviso a A).
 M_["vidrio_laminilla"]["cv_hex"], M_["vidrio_laminilla"]["cv_opacidad"] = "F3F7F5", 0.12
 canto = material("vidrio_canto", "vidrio", "4E9C74", cv_opacidad=0.75)
 esmerilado = material("esmerilado", "toon", "F3F1EA")
-cebolla = material("muestra_cebolla", "toon", "B4650C", cv_opacidad=0.82)
+cebolla = material("muestra_cebolla", "vidrio", "C88F00", cv_opacidad=0.7)   # membrana translúcida
 mejilla = material("muestra_mejilla", "toon", "BCD3EE", cv_opacidad=0.3)
 puntos = material("muestra_mejilla_puntos", "toon", "1F4FA8")
 
@@ -700,8 +701,9 @@ rehacer("micro_laminilla", [M_["vidrio_laminilla"], canto, esmerilado, cebolla, 
 M_["led"]["cv_hex"] = "EEF4FF"
 
 # 5b) portafiltros: aro bajo el iris con el filtro azul, que se abre de lado girando en su perno (nodo
-# micro_portafiltros, hijo del condensador, origen en el perno, eje +Z de Blender = +Y del glTF; abre con −1.6 rad)
-filtro = material("filtro_azul", "vidrio", "2D6CC6", cv_opacidad=0.8)
+# micro_portafiltros, hijo del condensador, origen en el perno, eje +Z de Blender = +Y del glTF; abre con +1.6 rad,
+# hacia atrás, donde no hay nada abajo que se vea a través del filtro)
+filtro = material("filtro_azul", "vidrio", "2D6CC6", cv_opacidad=0.9)
 PERNO = Vector((-13.08, 13.08, 0)) * MM
 
 
@@ -746,6 +748,27 @@ ob.name = nombre_oc
 ob["cv_grabado_dir"] = list(u)
 reporte.append(f"micro_ocular: grabado «10×» ({nt} tri)")
 
+# 6b) marca «Amoxtli» al frente de la base: la del modelo de detalle (17 mm, crema sobre crema) se leía como mancha;
+# va de 46 mm de ancho en tinta café oscuro, para leerse en la vista de frente
+base = malla_de("micro_base")[0]
+me = base.data
+mats = [m.name for m in me.materials]
+bm = bmesh.new()
+bm.from_mesh(me)
+capa = bm.faces.layers.int.get("moleteado") or bm.faces.layers.int.new("moleteado")
+vieja = mats.index("grabado_crema")
+bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index == vieja], context="FACES")
+marca = material("grabado_marca", "plano", "4A3524")
+R_PLANO = 10.0                                   # radio enorme: el texto envuelto queda plano sobre el frente
+nt = texto_en_cilindro(bm, "Amoxtli", 10.0 * MM, Vector((0, -80.15 * MM + R_PLANO, 0)), Vector((0, -1, 0)),
+                       Vector((1, 0, 0)), Vector((0, 0, 1)), 13.5 * MM, R_PLANO, len(mats))
+nombre_b = base.name
+ob = nuevo_objeto(nombre_b + "_dlx", base, bm)
+ob.data.materials.append(marca)
+bpy.data.objects.remove(base)
+ob.name = nombre_b
+reporte.append(f"micro_base: marca «Amoxtli» de 10 mm de alto ({nt} tri)")
+
 # 9) tope de altura de la platina (lado derecho, junto al brazo): tornillo con contratuerca en una oreja de la platina
 # que topa con una ceja del brazo 4 mm arriba. cv_tope_alto en el nodo de la platina: cuánto sube (m) desde donde
 # está en el modelo; coincide con el «max» del 4× de la página.
@@ -753,28 +776,43 @@ TOPE = 4.0
 pl, br = bpy.data.objects["micro_platina"], bpy.data.objects["micro_brazo"]
 
 
-def bloque(bm, x0, x1, y0, y1, z0, z1, mi, M=Matrix.Identity(4)):
-    vs = [bm.verts.new(M @ Vector((x * MM, y * MM, z * MM))) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
-    for idx in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
-        bm.faces.new([vs[i] for i in idx]).material_index = mi
+def prisma(bm, pts, z0, z1, mi, M=Matrix.Identity(4)):
+    """Sólido de planta pts (mm, en orden contrario al reloj visto desde arriba) entre z0 y z1 (mm)."""
+    ab = [bm.verts.new(M @ Vector((x * MM, y * MM, z0 * MM))) for x, y in pts]
+    ar = [bm.verts.new(M @ Vector((x * MM, y * MM, z1 * MM))) for x, y in pts]
+    bm.faces.new(list(reversed(ab))).material_index = mi
+    bm.faces.new(ar).material_index = mi
+    n = len(pts)
+    for i in range(n):
+        bm.faces.new((ab[i], ab[(i + 1) % n], ar[(i + 1) % n], ar[i])).material_index = mi
 
 
 def tope():
+    """Oreja en L de una pieza, metida 2 mm en el costado del bloque de la platina; tornillo vertical con cabeza
+    moleteada abajo, contratuerca hexagonal arriba y punta a 4 mm de la ceja, que entra 1.5 mm en el costado del brazo
+    y lleva dos tornillos de fijación. Todo arriba de la perilla del macro, para que se vea de lado."""
     inv = pl.matrix_world.inverted()             # piezas de la platina: del mundo a su nodo
     bm = bmesh.new()
     bm.faces.layers.int.new("moleteado")
-    bloque(bm, 14.0, 22.0, 62.0, 65.5, 96.0, 99.0, 0, inv)                     # oreja en L desde el bloque
-    bloque(bm, 17.3, 22.0, 65.5, 76.0, 96.0, 99.0, 0, inv)
-    ce = inv @ Vector((19.6 * MM, 73.0 * MM, 92.0 * MM))
+    prisma(bm, [(14.0, 58.0), (22.0, 58.0), (22.0, 76.0), (17.4, 76.0), (17.4, 63.0), (14.0, 63.0)], 103.0, 106.0, 0, inv)
+    ce = inv @ Vector((19.7 * MM, 72.0 * MM, 99.0 * MM))
     u_, v_, a_ = marco((0, 0, 1))
-    cabeza = [(0.0, 0.0), (0.0, 2.6), (0.3, 3.0), (2.7, 3.0), (3.0, 2.6), (3.0, 1.2)]
-    piezas_torneadas(bm, [(1, cabeza), (0, [(3.0, 1.2), (8.5, 1.2), (8.5, 0.0)])], 32, ce, u_, v_, a_)
+    cabeza = [(0.0, 0.0), (0.0, 2.8), (0.3, 3.2), (2.7, 3.2), (3.0, 2.8), (3.0, 1.4)]
+    piezas_torneadas(bm, [(1, cabeza), (0, [(3.0, 1.4), (TOPE + 6.5, 1.4), (TOPE + 6.8, 1.0), (TOPE + 6.8, 0.0)])],
+                     32, ce, u_, v_, a_)
     moletear(bm, [(h * MM, r * MM) for h, r in cabeza], 0.4 * MM, 2.6 * MM, 0.6 * MM, ce, u_, v_, a_, 2, alto=0.6)
-    piezas_torneadas(bm, [(0, [(7.0, 0.0), (7.0, 2.6), (8.0, 2.6), (8.0, 0.0)])], 6, ce, u_, v_, a_)   # contratuerca
+    piezas_torneadas(bm, [(0, [(7.0, 0.0), (7.0, 2.9), (8.3, 2.9), (8.3, 0.0)])], 6, ce, u_, v_, a_)   # contratuerca
     ob = objeto("tope_platina", pl, [M_["metal_carro"], M_["negro_mate"], moleteado(M_["negro_mate"])], bm)
+    # ceja: punta del tornillo en z 99 + TOPE + 6.8 = 109.8 → ceja 4 mm arriba
+    z0 = 99.0 + TOPE + 6.8 + TOPE
     bm = bmesh.new()
     bm.faces.layers.int.new("moleteado")
-    bloque(bm, 17.0, 22.5, 69.0, 77.0, 100.5 + TOPE, 103.5 + TOPE, 0)           # ceja del brazo
+    # escuadra: placa de plano contra el costado del brazo (entra en él) y la ceja que sale de su orilla de abajo
+    prisma(bm, [(15.4, 70.0), (18.2, 70.0), (18.2, 88.0), (15.4, 88.0)], z0, z0 + 12.0, 0)
+    prisma(bm, [(18.2, 70.0), (23.0, 70.0), (23.0, 78.0), (18.2, 78.0)], z0, z0 + 3.0, 0)
+    for y in (76.0, 84.0):                       # dos tornillos que la sujetan al brazo, con la cabeza hacia fuera
+        piezas_torneadas(bm, [(0, [(0.0, 0.0), (0.0, 1.7), (0.6, 1.4), (1.0, 0.0)])], 12,
+                         Vector((18.2 * MM, y * MM, (z0 + 7.5) * MM)), *marco((1, 0, 0)))
     ob2 = objeto("tope_brazo", br, [M_["metal_carro"]], bm)
     pl["cv_tope_alto"], pl["cv_tope_bajo"] = TOPE * MM, -0.02
     reporte.append(f"tope de la platina: {TOPE} mm, {tris(ob) + tris(ob2)} tri")
