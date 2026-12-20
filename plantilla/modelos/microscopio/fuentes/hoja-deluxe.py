@@ -281,9 +281,10 @@ def nodos(*nombres):
 
 
 TODO = nodos("microscopio")
+ACEITE = nodos("micro_aceite")
 
 _limpio = {}
-for ob in nodos("micro_brazo"):
+for ob in nodos("micro_brazo", "micro_base"):
     for s in ob.material_slots:
         if s.material and s.material.name.startswith("crema"):
             if s.material.name not in _limpio:
@@ -292,6 +293,8 @@ for ob in nodos("micro_brazo"):
 
 
 def cuadro(nombre, titulo, objs, direccion, margen=0.1, zoom=1.0, ocultar=()):
+    if not set(ACEITE) <= set(objs):                       # el frasco sale solo en las vistas completas y en su cuadro
+        ocultar = tuple(ocultar) + tuple(ACEITE)
     d = Vector(direccion).normalized()
     cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
     pts = []
