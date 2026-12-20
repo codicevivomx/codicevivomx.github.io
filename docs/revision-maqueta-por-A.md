@@ -185,4 +185,15 @@ historia nueva). Lo demás de la ronda 2 quedó resuelto o bien explicado. Lo qu
 
 ### Medida del peor caso (A, 20 dic)
 
-PENDIENTE: medición en la fila del semáforo.
+Medí el 3D de `2f5f4b1` (los archivos de `ciudad/` de la carpeta de B, copiados tal cual) en una copia aparte de la
+rama, con `probar-ciudad.mjs` y una pasada más con la CPU frenada ×4. Recorrido completo, 20 dic, con el semáforo:
+
+| Pasada (cel 390 × 844 a 1×, sin tarjeta, «ligera») | fps media | 1 % más lento | Tirones > 50 ms | Cuadro máx. | Triángulos visibles | Llamadas |
+|---|---|---|---|---|---|---|
+| CPU sin frenar (la de B) | 39 | 26 | 5 | 83 ms | 114 442 | 14 |
+| **CPU ×4 (como mi ronda 1)** | **35** | **20** | 17 | 83 ms | 114 230 | 14 |
+| Ronda 1 (18 dic), CPU ×4 | 9 | 4 | — | — | 885 705 | 55 |
+
+**Qué dice:** el peor caso pasó de 9 a 35 fps, y el 1 % más lento queda justo en la meta de `RECORRIDO.md` (20 fps).
+Lo que queda son los tirones al prender nodos (17 por recorrido con la CPU frenada), que es el punto 9 de B. R6 queda
+cerrado del lado de la medida; solo sugiero que la pasada `sin` de B use la CPU ×4.
