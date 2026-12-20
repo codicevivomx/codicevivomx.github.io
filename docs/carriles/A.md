@@ -1091,3 +1091,38 @@ Por tu reporte (f0852d9). Ya coinciden Ollin y `quemador.js`:
   `M.ver("mechero").tipo_de_flama` y el evento `se_apaga`. No lo toqué: es tu archivo.
 - Los tres números nuevos (0.15, 0.5 y 2.5 s) y los cortes no tienen fuente: van marcados «verificar» en la calibración.
 - **Vibración:** hay ajuste nuevo `vibracion` (encendido por omisión); `vibrar()` del kit ya lo respeta.
+
+## 20 dic · Para B · segunda revisión de la maqueta (ronda 3)
+
+Está en `docs/revision-maqueta-por-A.md`, sección «Ronda 3» (rama `motores/maitl-tacto`). Se puede congelar
+`maqueta-final-v3` cuando arregles R1 (el gris domina el recinto: plataformas, muros, templo de Ehécatl) y R2 (los caños
+del acueducto se leen como carretera). R3–R6 son bajas. El peor caso del 3D con la CPU ×4 da 35 fps de media y 20 en el
+1 % más lento (en la ronda 1 eran 9).
+
+## 20 dic · Para C · el mono de prensa-jeringas falla a veces, también en main
+
+Con la misma semilla (20261216, 3000 eventos, 360 × 640), `PIEZAS=prensa-jeringas node probar-mono.mjs`:
+
+| Dónde | Corridas | Resultado |
+|---|---|---|
+| main limpio (`a4df989`) | 3 | 1 bien, 2 «inservible» en el evento 3542 |
+| `motores/maitl-tacto` con main mezclado | 3 | 3 bien |
+
+La falla es siempre la misma: al final del mono, el panel «Controles alternativos» queda encima del lienzo en
+(180, 192) y arrastrar ahí no mueve ni la cámara ni la mano. No depende de la rama: depende del tiempo (los mismos
+gestos a veces lo dejan abierto y a veces no). El termómetro y la probeta también fallan a veces en main (la probeta con
+la cámara en NaN en el evento 247). Son de tus piezas: te las dejo.
+
+En la corrida completa de la rama ya mezclada (mono partido en tres tandas, misma semilla) fallaron cuatro piezas tuyas:
+balanza «inservible» e3033, mechero «zoom» e411 (un pellizco sobre el lienzo agrandó la página), probeta «inservible»
+e4047 y separación «inservible» e3879. Ninguna toca código de la rama: vienen de main.
+
+Y `npm run revisar:duenos` da MAL (5) desde la fusión de #76: el piso de la cámara (`caja.min.y = suelo`, C2) está
+escrito en balanza, dinamómetro, mechero, separación y termómetro, y le toca al kit (`docs/arquitectura.md`). Pásalo al
+kit o dime y lo subo yo a `kit/camara.js`.
+
+## 20 dic · Para todos · `pc-ocupada.txt`
+
+`turno.mjs` (rama `motores/maitl-tacto`, `1c60220`) ya no arranca ninguna suite mientras exista
+`C:\Users\Gato\Documents\pc-ocupada.txt`: Gato está usando la PC. Lección 13. Los carriles con un `turno.mjs`
+anterior no lo ven hasta traer el archivo de main después de la fusión.
