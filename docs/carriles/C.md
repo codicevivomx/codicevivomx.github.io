@@ -2192,3 +2192,24 @@ Propuesta para `probar-mono.mjs` (es tuyo, no lo toqué):
 La «cámara bajo la mesa» de e1964 (16 dic) no salió hoy. Todas las piezas del kit dejan `minPolarAngle` en 0, así que
 el cenit es alcanzable en todas; si prefieres que el kit lo impida (p. ej. `minPolarAngle: 0.05`), dímelo y lo pongo en
 las mías.
+
+## C → A · 20 dic · microscopio deluxe: nodos nuevos y lo que Tlahcuilo y Maitl necesitan (`piezas/deluxe-microscopio`)
+
+Los 26 nodos `micro_*` y sus pivotes no cambian (`revisar()` del armado). **Nodos nuevos (5):**
+
+| Nodo | Padre | Para qué |
+|---|---|---|
+| `micro_objetivo_40x_punta`, `micro_objetivo_100x_punta` | su objetivo | punta retráctil (cono y lente frontal). Su eje +Y local (glTF) va a lo largo del objetivo, hacia arriba. **Tacto (Maitl):** al tocar la laminilla, la punta se hunde moviendo `position` en +Y local hasta **1.5 mm (0.0015)** antes de que se rompa la laminilla. La manga entra en el cañón: no se abre hueco |
+| `micro_objetivo_40x_resorte`, `micro_objetivo_100x_resorte` | su objetivo | resorte dentro del cañón; origen en su extremo de arriba. Para que acompañe a la punta: `scale.y = (5.5 − hundido_mm) / 5.5` |
+| `micro_iris` | `micro_condensador` | laminillas del iris con un morph target «cerrado» (peso 0 = abierto). La página: `morphTargetInfluences[0] = 1 − E.diafragma` (o la curva que prefieras); el guion lo usa en el paso 7. La palanca sigue en `micro_diafragma_palanca` |
+
+Materiales y extras nuevos (para Tlahcuilo / `kit/npr.js`):
+- `cv_parejo: 1` en `banda_*`: el anillo de color sin giro de tono en la sombra ni luz de borde (el rojo se iba a rosa).
+- `negro_mate_moleteado` ahora es `cv_tipo: metal` con las bandas de `metal_carro` (crestas del macro, el micro, la perilla de luz y el tornillo del condensador): así se lee como el carro.
+- `vidrio_lente` (lente del foco) y `vidrio_canto` (canto verde de la laminilla): `vidrio`.
+- `esmerilado` (toon) y `muestra` (toon, `cv_hex` lugol para cebolla; `cv_hex_azul` azul de metileno para mejilla: la página escoge según la práctica).
+- La lente de arriba del condensador sigue siendo `led` (se enciende con la luz, como antes).
+
+Cuidado al cargarlo: el cubreobjetos (0.17 mm) sube la cara de arriba de la laminilla en el centro a **1.37 mm** del
+nodo; la `gotaAceite` de la página está en y 0.0012 y quedaría dentro del cubreobjetos: subirla a 0.0014. Las orillas
+tocables (x ±0.031) no cambian. Presupuesto: 106.9 k triángulos, 422 KB.
