@@ -1041,3 +1041,16 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
 - La prueba de la página solo pide los vuelos que se usan, y el dedo simulado lleva ritmo (`5fe35af`). En la copia
   limpia pasó en verde dos veces.
 - Fallas que trae `main`, sin relación con esta rama: `revisar:duenos` (termómetro de C) y `tipos` (`kit/gestos.js`).
+
+### 20 dic · maqueta-final-v3
+
+- R1 y R2 de la ronda 3 de A (`420856f`):
+  - el recinto pasa al crema del estuco (supuesto); los Templos Rojos van en rojo y el tzompantli en madera;
+  - los caños del acueducto son un cuerpo macizo de argamasa blanca con dos canales arriba, sobre un terraplén de tierra.
+- Medidas: 6 748 148 caras; 3D en 180 / 179 / 33 fps.
+- Etiqueta `maqueta-final-v3` en `420856f`, subida.
+- `revision/` fuera del repo (`c08e1d9`). Respaldos verificados: `revision/` en `otros\`; las referencias de la v3 en
+  `respaldo-referencias\maqueta-final-v3`.
+- El PR #77 de B ya estaba fusionado (20 dic, 00:04). Mezclé `main` en la rama y `docs/pr-B.md` describe el PR nuevo, de
+  2 commits, que saca 1.65 MB de `main`.
+- `tipos` falla en `kit/gestos.js` de `main`; no es de esta rama.

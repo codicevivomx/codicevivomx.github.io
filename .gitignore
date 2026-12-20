@@ -59,3 +59,5 @@ historia/tenochtitlan/prueba-3d/suelo.webp
 historia/tenochtitlan/prueba-3d/*-falta.png
 historia/tenochtitlan/zona-prueba/
 historia/tenochtitlan/pagina/fuentes/originales/
+# renders de revisión de la maqueta (antes/después y 3D): salieron al congelar maqueta-final-v3 (20 dic); respaldo en respaldo-referencias\otros
+historia/tenochtitlan/revision/

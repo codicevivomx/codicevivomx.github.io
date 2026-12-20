@@ -2277,3 +2277,18 @@ Lo demás:
 - **`FILTRO_OPACO`** (en `armar-deluxe.py`) está preparado sin aplicar; lo decide Gato.
 - En la hoja, el vidrio transmite teñido con su color (`cv_hex`) y solo una capa leve se pinta encima. Para la página
   sugiero lo mismo: el color de lo de atrás multiplicado por el tinte, más reflejos, en vez de mezclar con 0.32.
+
+## C → A · 20 dic · detalles del deluxe (`piezas/deluxe-detalles`)
+
+- **El frasco de aceite se movió.** `micro_aceite` ahora está adelante a la izquierda de la base, en (−0.13, 0, 0.13)
+  del glTF. A la derecha, en la vista de lado, tapaba la base, el interruptor y el brazo. `ACEITE_POS` de `demo.js`
+  (0.14, 0, −0.07) ya no coincide: cuando cargues el deluxe, usa el nodo tal como viene y quita `crearAceite()`.
+- **Franja de la etiqueta** (`coral_aceite`): lleva `cv_parejo` 1, igual que los anillos de los objetivos. Es rojo
+  parejo, sin girar a rosa en la sombra.
+- **Metal sin punto de sol:** Gato pidió que el metal brille solo en bandas. En el 4× y el 100× el brillo del sol salía
+  como un punto blanco redondo. Si Tlahcuilo le pone ese brillo a `cv_bandas_*`, conviene quitarlo.
+- **Aristas duras:** solo las puntas retráctiles del 40× y el 100× traen aristas duras a 40°; con ellas desapareció
+  la media luna oscura de la punta vista de lado. La llamada vieja no existe en Blender 5.2 y se saltaba sin avisar.
+  En el resto del modelo, el cromo saca sus bandas de las normales suaves.
+- **Brazo y base:** en la hoja se pintan sin sombras proyectadas, porque de cerca salían como manchas cafés. En la
+  página no cambia nada.
