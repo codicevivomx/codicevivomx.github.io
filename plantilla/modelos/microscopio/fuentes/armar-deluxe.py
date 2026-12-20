@@ -52,8 +52,12 @@ BANDAS = {
     "metal_pintado": ([0.0, 0.42, 0.51, 0.58, 0.70, 0.82], [0.32, 0.14, 0.95, 0.28, 0.80, 0.45]),
     "metal_carro": ([0.0, 0.44, 0.52, 0.60, 0.74], [0.22, 0.09, 0.78, 0.20, 0.55]),
 }
+# objetivos retráctiles: la punta (cono y manga de la lente frontal) se separa a esta altura sobre la lente, en mm
+PUNTA = {"micro_objetivo_40x": 17.0, "micro_objetivo_100x": 17.5}
+RECORRIDO = 1.5                                   # lo que la punta se hunde en el cañón (mm)
 GRANO, TEMBLOR = 0.25, 0.015                     # papel limpio: grano muy leve y orilla de pincel casi quieta
-CRESTA = {"2B2D33": "8D919B"}                     # moleteado sobre negro: tono de las crestas, para que se lea
+CRESTA = {"2B2D33": "A9ADB6"}                     # moleteado sobre negro: tono de las crestas, para que se lea
+ALTO_ROMBO = {"micro_tornillo_macro": 0.85, "micro_tornillo_micro": 0.85}   # rombos más hondos: facetas que contrastan
 
 
 # ---------------------------------------------------------------- ayuda
@@ -251,17 +255,25 @@ def material_desde_viejo(bm, caras, viejo, excluir):
 
 
 def nuevo_objeto(nombre, viejo_ob, bm):
+    return objeto(nombre, viejo_ob.parent, viejo_ob.data.materials, bm)
+
+
+def objeto(nombre, padre, mats, bm, marco=None):
+    """Malla nueva bajo el nodo padre; bm en el espacio del padre. Con marco, el objeto es su propio nodo con ese
+    marco (pivote y eje) y la malla se pasa a su espacio."""
     me = bpy.data.meshes.new(nombre)
-    for m in viejo_ob.data.materials:
+    for m in mats:
         me.materials.append(m)
     bm.normal_update()
     bm.to_mesh(me)
     bm.free()
+    if marco is not None:
+        me.transform(marco.inverted())
     ob = bpy.data.objects.new(nombre, me)
     bpy.context.scene.collection.objects.link(ob)
-    ob.parent = viejo_ob.parent
+    ob.parent = padre
     ob.matrix_parent_inverse = Matrix.Identity(4)
-    ob.matrix_basis = Matrix.Identity(4)
+    ob.matrix_basis = marco if marco is not None else Matrix.Identity(4)
     try:
         me.set_sharpness_by_angle(angle=math.radians(40), keep_sharp_edges=True)
     except AttributeError:
@@ -287,8 +299,13 @@ def moleteado(base):
         m = base.copy()
         m.name = nombre
         m["cv_moleteado"] = 1
-        if base.get("cv_hex") in CRESTA:          # negro: las crestas un tono más claro (como lee el del revólver)
+        if base.get("cv_hex") in CRESTA:          # negro: crestas de metal en bandas, como las perillas del carro
             m["cv_hex"] = CRESTA[base["cv_hex"]]
+            m["cv_tipo"], m["cv_gris"] = "metal", 0.3
+            m["cv_bandas_pos"], m["cv_bandas_gris"] = BANDAS["metal_carro"]
+            for k in ("cv_grano", "cv_temblor"):
+                if k in m:
+                    del m[k]
     return m
 
 
@@ -314,12 +331,56 @@ for m in bpy.data.materials:                      # lo que Tlahcuilo necesita pa
         m["cv_bandas_pos"], m["cv_bandas_gris"] = BANDAS[m.name]
     elif m.get("cv_tipo") in ("toon", "coral"):
         m["cv_grano"], m["cv_temblor"] = GRANO, TEMBLOR
+    if m.name.startswith("banda"):                # anillo de color parejo: sin giro de tono en la sombra ni luz de borde
+        m["cv_parejo"] = 1
 reporte = []
 # grabado en negrita (se lee mejor de cerca); si no está, la fuente de Blender
 _negrita = "C:/Windows/Fonts/arialbd.ttf"
 FUENTE = bpy.data.fonts.load(_negrita) if os.path.exists(_negrita) else None
 
 # ---------------------------------------------------------------- 2. objetivos
+def retractil(nodo, viejo, perf, hn, c, a, u, v):
+    """Punta retráctil (40× y 100×): cono y lente frontal en su propio nodo, con una manga que entra en el cañón; el
+    resorte, aparte, entre la manga y el hombro del cañón. Los dos con el eje +Z de Blender (+Y en el glTF) a lo largo
+    del objetivo, hacia arriba: la punta se hunde moviéndose en +Y local; el resorte se aplasta escalando su Y local
+    (su origen es el extremo de arriba)."""
+    me = viejo.data
+    giro = a.to_track_quat("Z", "Y").to_matrix().to_4x4()
+    rh = r_en(perf, hn)
+    manga = rh - 0.16 * MM                        # holgura con el agujero del cañón
+    tope = hn + (RECORRIDO + 2.0) * MM
+    perf_p = [p for p in perf if p[0] <= hn + 1e-7]
+    if perf_p[-1][0] < hn - 1e-7:
+        perf_p.append((hn, rh))
+    perf_p += [(hn, manga), (tope, manga), (tope, 0.0)]
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    caras = tornear(bm, perf_p, 96, c, u, v, a)
+    material_desde_viejo(bm, caras, me, ("grabado", "banda"))
+    for f in caras:
+        f.smooth = True
+    objeto(nodo + "_punta", viejo.parent, me.materials, bm, Matrix.Translation(c) @ giro)
+    # resorte: hélice de alambre de 0.3 mm, 5 vueltas, de la manga (abajo) al hombro del cañón (arriba)
+    largo, R, rw, vueltas, seg, lados = 5.5 * MM, manga - 1.2 * MM, 0.3 * MM, 5, 16, 6
+    bm = bmesh.new()
+    anillos = []
+    for k in range(vueltas * seg + 1):
+        t = 2 * math.pi * k / seg
+        p = Vector((R * math.cos(t), R * math.sin(t), -largo * k / (vueltas * seg)))
+        tg = Vector((-R * math.sin(t), R * math.cos(t), -largo / (vueltas * 2 * math.pi))).normalized()
+        n_ = Vector((math.cos(t), math.sin(t), 0))
+        b_ = tg.cross(n_)
+        anillos.append([bm.verts.new(p + (n_ * math.cos(f) + b_ * math.sin(f)) * rw)
+                        for f in (2 * math.pi * j / lados for j in range(lados))])
+    for A_, B_ in zip(anillos, anillos[1:]):
+        for j in range(lados):
+            bm.faces.new((A_[j], A_[(j + 1) % lados], B_[(j + 1) % lados], B_[j])).smooth = True
+    marco_r = Matrix.Translation(c + a * (tope + largo)) @ giro
+    bm.transform(marco_r)                         # objeto() la regresa a su marco
+    objeto(nodo + "_resorte", viejo.parent, [bpy.data.materials["metal_carro"]], bm, marco_r)
+    reporte.append(f"{nodo}: punta retráctil ({RECORRIDO} mm) y resorte ({vueltas} vueltas) en nodos aparte")
+
+
 for nodo, (aumento, na, tubo) in OBJETIVOS.items():
     viejo = malla_de(nodo)[0]
     me = viejo.data
@@ -340,7 +401,9 @@ for nodo, (aumento, na, tubo) in OBJETIVOS.items():
     perf = cortar(perfil(me, c, a), [b_lo, b_hi])
     bm = bmesh.new()
     bm.faces.layers.int.new("moleteado")          # la capa antes de las caras (crearla después las invalida)
-    caras = tornear(bm, perf, 96, c, u, v, a)
+    hn = PUNTA.get(nodo, 0) * MM
+    cuerpo = [(hn, r_en(perf, hn))] + [p for p in perf if p[0] > hn + 1e-7] if hn else perf
+    caras = tornear(bm, cuerpo, 96, c, u, v, a)
     material_desde_viejo(bm, caras, me, ("grabado", "banda"))
     for f in caras:                               # anillo de color, ancho (1.2 mm)
         f.smooth = True
@@ -359,6 +422,8 @@ for nodo, (aumento, na, tubo) in OBJETIVOS.items():
         h += alto * 0.54
         nt += texto_en_cilindro(bm, cuerpo, alto, c, u, v, a, h, r_txt + 0.05 * MM, negro)
         h += alto * 0.54
+    if hn:
+        retractil(nodo, viejo, perf, hn, c, a, u, v)
     viejo_nombre = viejo.name
     ob = nuevo_objeto(viejo_nombre + "_dlx", viejo, bm)
     bpy.data.objects.remove(viejo)
@@ -390,7 +455,7 @@ for nodo, (eje, tramos, paso) in MOLETEADO.items():
     bm.faces.layers.int.get("moleteado") or bm.faces.layers.int.new("moleteado")   # antes de crear caras nuevas
     nm = 0
     for h0, h1 in tramos:
-        nm += len(moletear(bm, perf, h0 * MM, h1 * MM, paso * MM, c, u, v, a, mat))
+        nm += len(moletear(bm, perf, h0 * MM, h1 * MM, paso * MM, c, u, v, a, mat, alto=ALTO_ROMBO.get(nodo, 0.42)))
     viejo_nombre = viejo.name
     ob = nuevo_objeto(viejo_nombre + "_dlx", viejo, bm)
     ob.data.materials.append(moleteado(me.materials[0]))
@@ -398,6 +463,197 @@ for nodo, (eje, tramos, paso) in MOLETEADO.items():
     ob.name = viejo_nombre
     reporte.append(f"{nodo}: moleteado de {paso} mm ({nm} tri){', torneado 128 lados' if nodo == 'micro_revolver' else ''}, "
                    f"{tris(ob)} tri")
+
+
+# ---------------------------------------------------------------- 3b. zona de la luz y laminilla (piezas nuevas)
+def material(nombre, tipo, hx, **extra):
+    m = bpy.data.materials.get(nombre) or bpy.data.materials.new(nombre)
+    m["cv_tipo"], m["cv_hex"], m["cv_gris"] = tipo, hx, 0
+    if tipo == "toon":
+        m["cv_grano"], m["cv_temblor"] = GRANO, TEMBLOR
+    for k, x in extra.items():
+        m[k] = x
+    m.diffuse_color = (*[int(hx[i:i + 2], 16) / 255 for i in (0, 2, 4)], 1)
+    return m
+
+
+def piezas_torneadas(bm, piezas, lados, c, u, v, a):
+    """piezas: [(índice de material, perfil en mm)], cada una con sus caras lisas."""
+    for mi, pf in piezas:
+        for f in tornear(bm, [(h * MM, r * MM) for h, r in pf], lados, c, u, v, a):
+            f.material_index = mi
+            f.smooth = True
+
+
+def rehacer(nodo, mats, construir):
+    """Cambia la malla de un nodo por una nueva (mismo nodo y pivote)."""
+    viejo = malla_de(nodo)[0]
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    construir(bm)
+    nombre = viejo.name
+    padre = viejo.parent
+    bpy.data.objects.remove(viejo)
+    ob = objeto(nombre, padre, mats, bm)
+    reporte.append(f"{nodo}: rehecho, {tris(ob)} tri")
+    return ob
+
+
+M_ = {m.name: m for m in bpy.data.materials}
+vidrio_lente = material("vidrio_lente", "vidrio", "E4F1F8")
+Z0, X_, Y_, Z_ = Vector(), Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+
+
+# a) fuente: foco LED en un reflector, bajo una lente de vidrio abombada, con anillo portafiltros (asiento del filtro)
+def luz_led(bm):
+    piezas_torneadas(bm, [
+        (0, [(-2.5, 19.0), (0.8, 19.0), (1.2, 18.6), (1.2, 18.2)]),                          # caja negra
+        (2, [(1.2, 18.2), (3.4, 18.2), (3.8, 17.8), (3.8, 16.6), (2.6, 16.6), (2.6, 15.0), (1.4, 14.4),
+             (-0.6, 5.0)]),                                                                    # portafiltros y reflector
+        (1, [(-0.6, 5.0), (-0.2, 4.6), (0.6, 3.2), (1.0, 0.0)]),                              # foco LED
+        (3, [(1.6, 14.4), (2.6, 13.0), (3.6, 10.0), (4.3, 6.0), (4.6, 0.0)]),                 # lente
+    ], 96, Z0, X_, Y_, Z_)
+
+
+rehacer("micro_luz_led", [M_["negro_mate"], M_["led"], M_["metal_carro"], vidrio_lente], luz_led)
+
+# b) condensador Abbe: lente arriba (material led: se enciende con la luz), cuerpo con dos anillos, caja del iris a la
+# altura de la palanca (−19.7 mm), portafiltros abajo y tornillo elevador moleteado a la izquierda.
+# c) iris: 8 laminillas con la forma «cerrado» (morph target) que cierra el agujero; la palanca sigue en su nodo.
+IRIS_H, IRIS_ABIERTO, IRIS_CERRADO, N_LAM = -19.6, 9.9, 1.0, 8
+
+
+def condensador(bm):
+    piezas_torneadas(bm, [
+        (1, [(1.6, 0.0), (1.45, 3.5), (1.0, 6.5), (0.45, 8.8), (0.2, 10.1)]),                # lente de arriba
+        (2, [(0.2, 10.1), (0.6, 10.5), (0.6, 13.0), (0.0, 13.6)]),
+        (0, [(0.0, 13.6), (0.0, 16.0), (-0.8, 16.8), (-5.4, 16.8)]),
+        (2, [(-5.4, 16.8), (-5.4, 17.3), (-6.6, 17.3), (-6.6, 16.8)]),                       # anillos
+        (0, [(-6.6, 16.8), (-11.0, 16.8)]),
+        (2, [(-11.0, 16.8), (-11.0, 17.3), (-12.0, 17.3), (-12.0, 16.8)]),
+        (0, [(-12.0, 16.8), (-13.0, 16.4), (-14.6, 16.4)]),
+        (3, [(-14.6, 16.4), (-14.6, 18.2), (-15.2, 18.8), (-24.0, 18.8), (-24.6, 18.0), (-24.6, 14.6)]),  # iris
+        (2, [(-24.6, 14.6), (-27.4, 14.6), (-27.6, 14.0), (-27.6, 9.6), (-26.0, 9.6)]),      # portafiltros
+        (0, [(-26.0, 9.6), (-18.2, 9.6)]),
+        (4, [(-18.2, 9.6), (-18.8, 6.0), (-19.1, 0.0)]),                                      # lente de abajo
+    ], 96, Z0, X_, Y_, Z_)
+    # tornillo elevador: eje hacia −x a 8.5 mm bajo la lente
+    ce, (ue, ve, ae) = Vector((0, 0, -8.5 * MM)), marco((-1, 0, 0))
+    piezas_torneadas(bm, [(2, [(16.0, 1.7), (21.0, 1.7)])], 24, ce, ue, ve, ae)
+    perilla = [(21.0, 1.7), (21.0, 3.6), (21.5, 4.0), (26.5, 4.0), (27.0, 3.6), (27.0, 0.0)]
+    piezas_torneadas(bm, [(0, perilla)], 48, ce, ue, ve, ae)
+    moletear(bm, [(h * MM, r * MM) for h, r in perilla], 21.7 * MM, 26.3 * MM, 0.8 * MM, ce, ue, ve, ae, 5, alto=0.6)
+
+
+cond = rehacer("micro_condensador", [M_["negro_mate"], M_["led"], M_["metal_carro"], M_["negro_gastado"], M_["lente"],
+                                     moleteado(M_["negro_mate"])], condensador)
+
+
+def laminillas_iris():
+    """Cada laminilla: medialuna; cerrada = la misma girada sobre su perno hasta tapar el centro."""
+    def giro(p, piv, b):
+        d = p - piv
+        return piv + Vector((d.x * math.cos(b) - d.y * math.sin(b), d.x * math.sin(b) + d.y * math.cos(b)))
+
+    def dist0(pts):                                # distancia del centro al polígono (0 si lo cubre)
+        dm, dentro = 1e9, False
+        for p, q in zip(pts, pts[1:] + pts[:1]):
+            e = q - p
+            t = max(0.0, min(1.0, -p.dot(e) / e.length_squared))
+            dm = min(dm, (p + e * t).length)
+            if (p.y > 0) != (q.y > 0) and 0 < p.x + (q.x - p.x) * -p.y / (q.y - p.y):
+                dentro = not dentro
+        return 0.0 if dentro else dm
+
+    seg, abre, r_out = 8, math.radians(70), 13.0
+    cerradas, abiertas = [], []
+    for i in range(N_LAM):                         # abierta: medialuna escondida en el anillo, bajo la pared
+        f0 = 2 * math.pi * i / N_LAM
+        en = lambda r, t: Vector((r * math.cos(t), r * math.sin(t)))
+        borde = [en(IRIS_ABIERTO, f0 + abre * k / seg) for k in range(seg + 1)]
+        pts = borde + [en(r_out, f0 + abre * k / seg) for k in reversed(range(seg + 1))]
+        piv = en(r_out + 0.6, f0 + abre * 0.94)   # perno cerca de un extremo; la punta barre hacia el centro
+        sg = 1 if dist0([giro(p, piv, 0.1) for p in pts]) < dist0([giro(p, piv, -0.1) for p in pts]) else -1
+        lo, hi = 0.0, 1.6
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if dist0([giro(p, piv, sg * mid) for p in pts]) > IRIS_CERRADO else (lo, mid)
+        cerrada = [giro(p, piv, sg * hi) for p in pts]
+        assert dist0(cerrada) <= IRIS_CERRADO + 0.05, "la laminilla no cierra"
+        abiertas.append(pts)
+        cerradas.append(cerrada)
+    return cerradas, abiertas, seg
+
+
+def iris():
+    cerradas, abiertas, seg = laminillas_iris()
+    rmax = max(p.length for ps in cerradas + abiertas for p in ps)
+    assert rmax < 18.2, f"las laminillas salen de la caja del iris: {rmax:.1f} mm"
+    me = bpy.data.meshes.new("iris")
+    vs, fs, ks = [], [], []
+    for i, (pc, pa) in enumerate(zip(cerradas, abiertas)):
+        o = len(vs)
+        for j, (p, q) in enumerate(zip(pa, pc)):
+            k = j if j <= seg else 2 * seg + 1 - j          # posición a lo largo: teja que se monta en la siguiente
+            z = (IRIS_H + 0.35 * k / seg - 0.05 * (j > seg)) * MM
+            vs.append((p.x * MM, p.y * MM, z))
+            ks.append((q.x * MM, q.y * MM, z))
+        for j in range(seg):
+            fs.append((o + j, o + j + 1, o + 2 * seg - j, o + 2 * seg + 1 - j))    # normal hacia abajo
+    me.from_pydata(vs, [], fs)
+    me.materials.append(M_["negro_gastado"])
+    for p in me.polygons:
+        p.use_smooth = False
+    ob = bpy.data.objects.new("micro_iris", me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.parent = cond.parent
+    ob.matrix_parent_inverse = Matrix.Identity(4)
+    ob.shape_key_add(name="abierto")
+    sk = ob.shape_key_add(name="cerrado", from_mix=False)
+    for d, co in zip(sk.data, ks):
+        d.co = co
+    if me.polygons[0].normal.z > 0:
+        reporte.append("iris: OJO, las laminillas miran hacia arriba")
+    reporte.append(f"micro_iris: {N_LAM} laminillas, morph «cerrado» (agujero {IRIS_ABIERTO} → {IRIS_CERRADO} mm), "
+                   f"{len(fs) * 2} tri")
+
+
+iris()
+
+# 5) laminilla real: 75 × 25 × 1, orillas verdosas de canto, extremo esmerilado, cubreobjetos 22 × 22 × 0.17 y la
+# muestra teñida (cv_hex: lugol para cebolla; cv_hex_azul: azul de metileno para mejilla)
+canto = material("vidrio_canto", "vidrio", "7FB89A")
+esmerilado = material("esmerilado", "toon", "F3F1EA")
+muestra = material("muestra", "toon", "E0A21C", cv_hex_azul="2F5FB8")
+
+
+def caja(bm, x0, x1, y0, y1, z0, z1, m_cara, m_canto):
+    v = [bm.verts.new((x * MM, y * MM, z * MM)) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
+    for idx, mi in (((0, 2, 3, 1), m_cara), ((4, 5, 7, 6), m_cara), ((0, 1, 5, 4), m_canto), ((2, 6, 7, 3), m_canto),
+                    ((0, 4, 6, 2), m_canto), ((1, 3, 7, 5), m_canto)):
+        bm.faces.new([v[i] for i in idx]).material_index = mi
+
+
+def laminilla(bm):
+    caja(bm, -37.5, 37.5, -12.5, 12.5, 0.2, 1.2, 0, 1)
+    caja(bm, -11.0, 11.0, -11.0, 11.0, 1.2, 1.37, 0, 1)                       # cubreobjetos
+    for x0, x1, y0, y1 in ((-37.5, 37.5, -12.5, -11.9), (-37.5, 37.5, 11.9, 12.5), (-37.5, -36.9, -11.9, 11.9),
+                           (36.9, 37.5, -11.9, 11.9)):                         # el verde del canto, visto desde arriba
+        e = [bm.verts.new((x * MM, y * MM, 1.203 * MM)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+        bm.faces.new(e).material_index = 1
+    e = [bm.verts.new((x * MM, y * MM, 1.205 * MM)) for x, y in ((18, -12.5), (37.5, -12.5), (37.5, 12.5), (18, 12.5))]
+    bm.faces.new(e).material_index = 2                                         # esmerilado para la etiqueta
+    c0 = bm.verts.new((0, 0, 1.204 * MM))
+    borde = []
+    for k in range(40):
+        t = 2 * math.pi * k / 40
+        r = 6.5 * (1 + 0.16 * math.sin(3 * t + 0.4) + 0.08 * math.sin(7 * t + 1.3))
+        borde.append(bm.verts.new((r * math.cos(t) * MM, r * math.sin(t) * 0.8 * MM, 1.204 * MM)))
+    for p, q in zip(borde, borde[1:] + borde[:1]):
+        bm.faces.new((c0, p, q)).material_index = 3                            # mancha teñida
+
+
+rehacer("micro_laminilla", [M_["vidrio_laminilla"], canto, esmerilado, muestra], laminilla)
 
 
 # ---------------------------------------------------------------- 4. revisar: mismos nodos, pivotes y materiales
