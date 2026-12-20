@@ -6,8 +6,8 @@ llevan arista de tinta (si no, se vuelven una mancha); su silueta sí.
 
     blender -b <microscopio-deluxe.blend> -P hoja-deluxe.py -- <salida.webp> [ancho de cada cuadro, 720]
 
-Ocho cuadros: frente, lado, 3/4 del taller, revólver y objetivos; macro y micro, carro, y los objetivos 4× y 100× de
-cerca (para leer el grabado).
+Doce cuadros: frente, lado, 3/4 del taller, revólver y objetivos; macro y micro, carro, los objetivos 4× y 100× de
+cerca (para leer el grabado); la zona de la luz, el iris cerrándose y la laminilla con sus dos tinciones.
 """
 import math
 import os
@@ -67,6 +67,24 @@ def metal_bandas(nombre, hx, pos, gris):
     return npr._salida(m, color)
 
 
+def vidrio(nombre, hx):
+    """Vidrio: el toon claro, mitad transparente (la tinta dibuja sus orillas)."""
+    m = npr.material_toon(nombre, hex_base=hx, papel=0.0, temblor=0.015)
+    nt = m.node_tree
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    src = out.inputs["Surface"].links[0].from_socket
+    mix, tr = nt.nodes.new("ShaderNodeMixShader"), nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix.inputs[0].default_value = 0.55
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(src, mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    try:
+        m.surface_render_method = "BLENDED"
+    except AttributeError:
+        m.blend_method = "BLEND"
+    return m
+
+
 hechos = {}
 for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
     for s in ob.material_slots:
@@ -81,6 +99,12 @@ for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
                 n = npr.material_metal_pintado(m.name + "_npr", gris=max(0.3, gris))
             elif tipo == "led":
                 n = plano(m.name + "_npr", hx)
+            elif tipo == "vidrio":
+                n = vidrio(m.name + "_npr", hx)
+            elif m.get("cv_parejo"):                 # anillo de color: el mismo tono en luz y sombra (sin ir a rosa)
+                n = npr.material_toon(m.name + "_npr", hex_base=hx, papel=float(m.get("cv_grano", 0.0)),
+                                      temblor=float(m.get("cv_temblor", 0.09)), giro_sombra=0.0, sat_sombra=1.0,
+                                      sombra=0.62, luz=1.05, borde=0.0)
             else:                                    # papel limpio: grano y temblor de cv_grano / cv_temblor
                 n = npr.material_toon(m.name + "_npr", hex_base=hx, papel=float(m.get("cv_grano", 0.0)),
                                       temblor=float(m.get("cv_temblor", 0.09)))
@@ -228,9 +252,43 @@ def cuadro(nombre, titulo, objs, direccion, margen=0.1, zoom=1.0, ocultar=()):
 
 def de_cerca(nodo, titulo):
     """Un objetivo de frente a su grabado (cv_grabado_dir del armado), sin la platina."""
-    ob = nodos(nodo)[0]
+    ob = next(o for o in nodos(nodo) if "cv_grabado_dir" in o)
     d = (ob.matrix_world.to_3x3() @ Vector(ob["cv_grabado_dir"])).normalized()
-    return cuadro(nodo, titulo, [ob], d, margen=0.12, ocultar=nodos("micro_platina"))
+    return cuadro(nodo, titulo, nodos(nodo), d, margen=0.12, ocultar=nodos("micro_platina"))
+
+
+def menos(*nombres):
+    """Todo menos lo que cuelga de esos nodos."""
+    dentro = set(nodos(*nombres))
+    return [o for o in TODO if o not in dentro]
+
+
+def con_iris(valor, *a, **k):
+    """Un cuadro con las laminillas del iris a medio cerrar (morph «cerrado»)."""
+    kb = bpy.data.objects["micro_iris"].data.shape_keys.key_blocks["cerrado"]
+    kb.value = valor
+    r = cuadro(*a, **k)
+    kb.value = 0.0
+    return r
+
+
+def con_tincion(*a, **k):
+    """Un cuadro con la muestra en azul de metileno (cv_hex_azul) en vez de lugol."""
+    ob = nodos("micro_laminilla")
+    slots = [s for o in ob for s in o.material_slots if s.material and s.material.name.startswith("muestra")]
+    viejo = slots[0].material
+    azul = npr.material_toon("muestra_azul_npr", hex_base=bpy.data.materials["muestra"]["cv_hex_azul"], papel=GRANO_M,
+                             temblor=0.015)
+    for s in slots:
+        s.material = azul
+    r = cuadro(*a, **k)
+    for s in slots:
+        s.material = viejo
+    return r
+
+
+GRANO_M = float(bpy.data.materials["muestra"].get("cv_grano", 0.25))
+PLATINA = [o for o in TODO if o.parent and o.parent.name == "micro_platina"]   # solo su placa, no lo que cuelga
 
 
 rutas = [
@@ -246,14 +304,23 @@ rutas = [
            margen=0.5),
     de_cerca("micro_objetivo_4x", "Objetivo 4× de cerca"),
     de_cerca("micro_objetivo_100x", "Objetivo 100× de cerca"),
+    cuadro("luz", "Zona de la luz (sin platina)", nodos("micro_condensador", "micro_luz_led"), (0.6, -1, 0.35),
+           margen=0.08, ocultar=PLATINA + nodos("micro_carro")),
+    con_iris(0.55, "iris", "Iris cerrándose (desde abajo)", nodos("micro_condensador"), (0.15, -0.25, -1), margen=0.1,
+             ocultar=menos("micro_condensador")),
+    cuadro("laminilla", "Laminilla · cebolla con lugol", nodos("micro_laminilla"), (0.3, -0.6, 1), margen=0.06,
+           ocultar=menos("micro_platina")),
+    con_tincion("laminilla_azul", "Laminilla · mejilla con azul de metileno", nodos("micro_laminilla"), (-0.3, -0.6, 1),
+                margen=0.06, ocultar=menos("micro_platina")),
 ]
 
-# ---------------------------------------------------------------- pegar en 3 × 2 sobre papel
+# ---------------------------------------------------------------- pegar en la rejilla (4 columnas) sobre papel
 imgs = [bpy.data.images.load(r) for r in rutas]
 arr = [np.array(i.pixels[:], np.float32).reshape(ALTO, ANCHO, 4) for i in imgs]
 sep = ANCHO // 30
 COL = 4
-W, H = ANCHO * COL + sep * (COL + 1), ALTO * 2 + sep * 3
+FILAS = -(-len(arr) // COL)
+W, H = ANCHO * COL + sep * (COL + 1), ALTO * FILAS + sep * (FILAS + 1)
 fondo = [*[c / 255 for c in bytes.fromhex(PAPEL)], 1.0]
 out = np.empty((H, W, 4), np.float32)
 out[:] = fondo
