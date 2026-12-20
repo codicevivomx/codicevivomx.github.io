@@ -1,5 +1,7 @@
 # Prueba de concepto · el recinto sagrado en 3D con las vistas pintadas
 
+> **19 dic (decisión de Gato):** esta prueba vieja (`index.html`, `prueba-3d.js`, `recinto.glb`, `edificios.webp`, `suelo.webp`, `*-falta.png`) ya no va en el repo: la reemplazó `ciudad.html` (recorrido por mosaicos, más abajo). Se rehace con `fuentes/preparar.mjs` → `hornear.py` → `armar.mjs`; respaldo en `Descargas\amoxtli-docs\respaldo-referencias\otros\`.
+
 **No es parte de la muestra.** Sirve para decidir si vale la pena un recorrido 3D en vivo hecho con las imágenes
 pintadas proyectadas sobre la maqueta. Se abre con `index.html` (necesita servidor, como la página de historia).
 

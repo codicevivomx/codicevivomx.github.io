@@ -49,14 +49,18 @@ console.log("datos");
   // cada parada del viaje tiene su cámara en datos.json, su vista fija y, desde la segunda, sus 4 videos (ida y vuelta, cel y PC)
   {
     const ids = vj.pasos.map((p) => p.id), enDatos = D.viaje.pasos.map((p) => p.id);
-    const faltan = vj.pasos.flatMap((p, i) => [`img/${p.imagen}-960.webp`, `img/${p.imagen}-1920.webp`, ...(i ? [960, 1280].flatMap((a) => ["ida", "vuelta"].map((s) => `vuelos/${p.id}-${s}-${a}.mp4`)) : [])]).filter((f) => !existsSync(join(PAG, f)));
-    revisa(ids.join() === enDatos.join() && faltan.length === 0, `las ${ids.length} paradas del viaje son las de datos.json, con su vista fija y sus videos de ida y vuelta` + (faltan.length ? ": faltan " + faltan.join(", ") : ""));
+    // videos: solo los de los tramos donde la página vuela (19 dic: los vuelos de maqueta entre pintadas ya no van en el repo;
+    // si una vista vuelve a «maqueta», construir.mjs los rehace y esta revisión los vuelve a pedir)
+    const vuelo = (i, s_, a) => `vuelos/${PV[i].id}-${s_}${dePintadas(i - 1, i) ? "-pintada" : ""}-${a}.mp4`;
+    const tramos = vj.pasos.map((p, i) => i).filter((i) => i && hayVuelo(i - 1, i));
+    const faltan = vj.pasos.flatMap((p, i) => [`img/${p.imagen}-960.webp`, `img/${p.imagen}-1920.webp`, ...(tramos.includes(i) ? [960, 1280].flatMap((a) => ["ida", "vuelta"].map((s_) => vuelo(i, s_, a))) : [])]).filter((f) => !existsSync(join(PAG, f)));
+    revisa(ids.join() === enDatos.join() && faltan.length === 0, `las ${ids.length} paradas del viaje son las de datos.json, con su vista fija y los videos de los ${tramos.length} tramos donde vuela` + (faltan.length ? ": faltan " + faltan.join(", ") : ""));
     // entre paradas pintadas: video pintado donde lo hay y, para el acercamiento guiado, el relieve de cada vista
     { const fp = vj.pasos.flatMap((p, i) => [`img/${p.imagen}-relieve.png`, ...(p.vuelo_pintado ? [960, 1280].flatMap((a) => ["ida", "vuelta"].map((s_) => `vuelos/${p.id}-${s_}-pintada-${a}.mp4`)) : [])]).filter((f_) => !existsSync(join(PAG, f_)));
       const sinTexto = vj.pasos.filter((p) => pintada(p.imagen) && /gris|maqueta/i.test(p.texto_pintada || p.texto)).map((p) => p.id);
       revisa(fp.length === 0, `cada parada tiene su relieve y ${vj.pasos.filter((p) => p.vuelo_pintado).length} trae video pintado de ida y vuelta` + (fp.length ? ": faltan " + fp.join(", ") : ""));
       revisa(sinTexto.length === 0, "ninguna parada pintada habla de «gris» ni de «maqueta» (en la pintada no se ve)" + (sinTexto.length ? ": " + sinTexto.join(", ") : "")); }
-    const pesos = ids.slice(1).flatMap((id) => ["ida", "vuelta"].map((s) => [id + "-" + s, existsSync(join(PAG, `vuelos/${id}-${s}-960.mp4`)) ? statSync(join(PAG, `vuelos/${id}-${s}-960.mp4`)).size / 1024 : 0]));
+    const pesos = tramos.flatMap((i) => ["ida", "vuelta"].map((s_) => [vuelo(i, s_, 960), existsSync(join(PAG, vuelo(i, s_, 960))) ? statSync(join(PAG, vuelo(i, s_, 960))).size / 1024 : 0]));
     const mayor = pesos.reduce((a, b) => (b[1] > a[1] ? b : a), ["", 0]);
     revisa(mayor[1] < 900, `cada vuelo del cel pesa menos de 900 KB (el mayor: ${mayor[0]}, ${mayor[1].toFixed(0)} KB)`);
     // etiquetas: su lugar sale de la maqueta (proyección con la cámara de la parada), no de contenido.json

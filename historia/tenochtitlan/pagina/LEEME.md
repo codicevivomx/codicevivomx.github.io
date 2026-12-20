@@ -2,6 +2,8 @@
 
 Muestra de historia. Se abre con `index.html` (necesita servidor: `python -m http.server` o GitHub Pages).
 
+> **19 dic (decisión de Gato):** en el repo solo van los vuelos pintados (`vuelos/*-pintada-*.mp4`). Los de maqueta, que hoy no se ven porque las 11 paradas del viaje están pintadas, se quedan fuera (`.gitignore`); `fuentes/construir.mjs` los rehace si una vista vuelve a «maqueta», y la prueba solo pide los de los tramos donde la página vuela. La foto original del Zócalo (`fuentes/originales/`) tampoco se sube. Respaldo: `Descargas\amoxtli-docs\respaldo-referencias\otros\`.
+
 Tiene cuatro partes: **1** el viaje (tarjetas que se deslizan y cámara que viaja), **2** así creció el Templo Mayor
 (línea de tiempo), **3** el templo por dentro (corte) y **4** antes y ahora (el Zócalo).
 
