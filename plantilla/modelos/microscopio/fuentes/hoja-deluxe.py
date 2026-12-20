@@ -4,10 +4,11 @@ Estilo ilustrado de Tlahcuilo en Eevee: materiales de kit/npr.py (3 tonos pintad
 dibujado) y tinta del códice (#3A2716) con Freestyle: silueta gruesa, aristas finas. El moleteado y el grabado no
 llevan arista de tinta (si no, se vuelven una mancha); su silueta sí.
 
-    blender -b <microscopio-deluxe.blend> -P hoja-deluxe.py -- <salida.webp> [ancho de cada cuadro, 720]
+    blender -b <microscopio-deluxe.blend> -P hoja-deluxe.py -- <salida.webp> [ancho de cada cuadro, 720] [cuadros: taller,luz,…]
 
-Doce cuadros: frente, lado, 3/4 del taller, revólver y objetivos; macro y micro, carro, los objetivos 4× y 100× de
-cerca (para leer el grabado); la zona de la luz, el iris cerrándose y la laminilla con sus dos tinciones.
+Catorce cuadros (CUADROS; el tercer argumento escoge cuáles): frente, lado, 3/4 del taller, revólver y objetivos; macro
+y micro con el anillo de tensión, carro, objetivos 4× y 100× y ocular de cerca (para leer el grabado); tope de la
+platina, zona de la luz, iris con el portafiltros abierto y la laminilla con cebolla y con frotis de mejilla.
 """
 import math
 import os
@@ -67,16 +68,15 @@ def metal_bandas(nombre, hx, pos, gris):
     return npr._salida(m, color)
 
 
-def vidrio(nombre, hx):
-    """Vidrio: el toon claro, mitad transparente (la tinta dibuja sus orillas)."""
-    m = npr.material_toon(nombre, hex_base=hx, papel=0.0, temblor=0.015)
+def transparentar(m, opacidad):
+    """El material tapa solo «opacidad» (0–1): el resto deja ver lo de atrás (la tinta dibuja sus orillas)."""
     nt = m.node_tree
     out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
     src = out.inputs["Surface"].links[0].from_socket
     mix, tr = nt.nodes.new("ShaderNodeMixShader"), nt.nodes.new("ShaderNodeBsdfTransparent")
-    mix.inputs[0].default_value = 0.55
-    nt.links.new(tr.outputs[0], mix.inputs[1])
-    nt.links.new(src, mix.inputs[2])
+    mix.inputs[0].default_value = 1.0 - opacidad
+    nt.links.new(src, mix.inputs[1])
+    nt.links.new(tr.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], out.inputs["Surface"])
     try:
         m.surface_render_method = "BLENDED"
@@ -100,7 +100,7 @@ for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
             elif tipo == "led":
                 n = plano(m.name + "_npr", hx)
             elif tipo == "vidrio":
-                n = vidrio(m.name + "_npr", hx)
+                n = npr.material_toon(m.name + "_npr", hex_base=hx, papel=0.0, temblor=0.015)
             elif m.get("cv_parejo"):                 # anillo de color: el mismo tono en luz y sombra (sin ir a rosa)
                 n = npr.material_toon(m.name + "_npr", hex_base=hx, papel=float(m.get("cv_grano", 0.0)),
                                       temblor=float(m.get("cv_temblor", 0.09)), giro_sombra=0.0, sat_sombra=1.0,
@@ -108,6 +108,8 @@ for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
             else:                                    # papel limpio: grano y temblor de cv_grano / cv_temblor
                 n = npr.material_toon(m.name + "_npr", hex_base=hx, papel=float(m.get("cv_grano", 0.0)),
                                       temblor=float(m.get("cv_temblor", 0.09)))
+            if tipo == "vidrio" or "cv_opacidad" in m:
+                transparentar(n, float(m.get("cv_opacidad", 0.45)))
             hechos[m.name] = n
         s.material = hechos[m.name]
 
@@ -272,47 +274,61 @@ def con_iris(valor, *a, **k):
     return r
 
 
-def con_tincion(*a, **k):
-    """Un cuadro con la muestra en azul de metileno (cv_hex_azul) en vez de lugol."""
-    ob = nodos("micro_laminilla")
-    slots = [s for o in ob for s in o.material_slots if s.material and s.material.name.startswith("muestra")]
-    viejo = slots[0].material
-    azul = npr.material_toon("muestra_azul_npr", hex_base=bpy.data.materials["muestra"]["cv_hex_azul"], papel=GRANO_M,
-                             temblor=0.015)
-    for s in slots:
-        s.material = azul
+INVISIBLE = transparentar(plano("invisible", PAPEL), 0.0)
+
+
+def con_muestra(cual, *a, **k):
+    """Un cuadro con una sola muestra en la laminilla (cebolla o mejilla): la otra se esconde."""
+    slots = [s_ for o in nodos("micro_laminilla") for s_ in o.material_slots
+             if s_.material and s_.material.name.startswith("muestra_") and not s_.material.name.startswith("muestra_" + cual)]
+    viejos = [s_.material for s_ in slots]
+    for s_ in slots:
+        s_.material = INVISIBLE
     r = cuadro(*a, **k)
-    for s in slots:
-        s.material = viejo
+    for s_, m in zip(slots, viejos):
+        s_.material = m
     return r
 
 
-GRANO_M = float(bpy.data.materials["muestra"].get("cv_grano", 0.25))
+def con_portafiltros_abierto(hacer, *a, **k):
+    pf = bpy.data.objects["micro_portafiltros"]
+    pf.rotation_euler.z = -1.6
+    r = hacer(*a, **k)
+    pf.rotation_euler.z = 0.0
+    return r
+
 PLATINA = [o for o in TODO if o.parent and o.parent.name == "micro_platina"]   # solo su placa, no lo que cuelga
 
 
-rutas = [
-    cuadro("frente", "Frente", TODO, (0, -1, 0.12)),
-    cuadro("lado", "Lado", TODO, (1, 0, 0.12)),
-    cuadro("taller", "3/4 (cámara del taller)", TODO, (1, -1, 0.95)),
-    # en los detalles se quita lo que tapa (la platina bajo el revólver, el carro frente al macro)
-    cuadro("revolver", "Revólver y objetivos (sin platina)", nodos("micro_revolver"), (0.35, -1, -0.28), margen=0.02,
-           zoom=1.15, ocultar=nodos("micro_platina")),
-    cuadro("perillas", "Macro y micro", nodos("micro_tornillo_macro", "micro_tornillo_micro"), (-0.3, -1, 0.12),
-           margen=0.05),
-    cuadro("carro", "Perillas del carro", nodos("micro_carro_perilla_x", "micro_carro_perilla_y"), (0.9, -0.8, 0.3),
-           margen=0.5),
-    de_cerca("micro_objetivo_4x", "Objetivo 4× de cerca"),
-    de_cerca("micro_objetivo_100x", "Objetivo 100× de cerca"),
-    cuadro("luz", "Zona de la luz (sin platina)", nodos("micro_condensador", "micro_luz_led"), (0.6, -1, 0.35),
-           margen=0.08, ocultar=PLATINA + nodos("micro_carro")),
-    con_iris(0.55, "iris", "Iris cerrándose (desde abajo)", nodos("micro_condensador"), (0.15, -0.25, -1), margen=0.1,
-             ocultar=menos("micro_condensador")),
-    cuadro("laminilla", "Laminilla · cebolla con lugol", nodos("micro_laminilla"), (0.3, -0.6, 1), margen=0.06,
-           ocultar=menos("micro_platina")),
-    con_tincion("laminilla_azul", "Laminilla · mejilla con azul de metileno", nodos("micro_laminilla"), (-0.3, -0.6, 1),
-                margen=0.06, ocultar=menos("micro_platina")),
-]
+# en los detalles se quita lo que tapa (la platina bajo el revólver, el carro frente al macro)
+LAMINILLA = dict(margen=0.06, ocultar=menos("micro_platina"))
+TOPE = [bpy.data.objects["tope_platina"], bpy.data.objects["tope_brazo"]]
+CUADROS = {
+    "frente": lambda: cuadro("frente", "Frente", TODO, (0, -1, 0.12)),
+    "lado": lambda: cuadro("lado", "Lado", TODO, (1, 0, 0.12)),
+    "taller": lambda: cuadro("taller", "3/4 (cámara del taller)", TODO, (1, -1, 0.95)),
+    "revolver": lambda: cuadro("revolver", "Revólver y objetivos (sin platina)", nodos("micro_revolver"),
+                               (0.35, -1, -0.28), margen=0.02, zoom=1.15, ocultar=nodos("micro_platina")),
+    "perillas": lambda: cuadro("perillas", "Macro y micro, con el anillo de tensión",
+                               nodos("micro_tornillo_macro", "micro_tornillo_micro"), (-0.3, -1, 0.12), margen=0.05),
+    "carro": lambda: cuadro("carro", "Perillas del carro", nodos("micro_carro_perilla_x", "micro_carro_perilla_y"),
+                            (0.9, -0.8, 0.3), margen=0.5),
+    "4x": lambda: de_cerca("micro_objetivo_4x", "Objetivo 4× de cerca"),
+    "100x": lambda: de_cerca("micro_objetivo_100x", "Objetivo 100× de cerca"),
+    "ocular": lambda: de_cerca("micro_ocular", "Ocular de cerca"),
+    "tope": lambda: cuadro("tope", "Tope de altura de la platina", TOPE, (1, -0.25, 0.15), margen=2.2),
+    "luz": lambda: cuadro("luz", "Zona de la luz (sin platina)", nodos("micro_condensador", "micro_luz_led"),
+                          (0.6, -1, 0.35), margen=0.08, ocultar=PLATINA + nodos("micro_carro")),
+    "iris": lambda: con_portafiltros_abierto(con_iris, 0.55, "iris", "Iris y portafiltros abierto (desde abajo)",
+                                             nodos("micro_condensador"), (0.15, -0.25, -1), margen=0.25,
+                                             ocultar=menos("micro_condensador")),
+    "laminilla": lambda: con_muestra("cebolla", "laminilla", "Laminilla · cebolla con lugol", nodos("micro_laminilla"),
+                                     (0.3, -0.6, 1), **LAMINILLA),
+    "laminilla_azul": lambda: con_muestra("mejilla", "laminilla_azul", "Laminilla · frotis de mejilla con azul de metileno",
+                                          nodos("micro_laminilla"), (-0.3, -0.6, 1), **LAMINILLA),
+}
+SOLO = ARGS[2].split(",") if len(ARGS) > 2 else list(CUADROS)
+rutas = [f() for k, f in CUADROS.items() if k in SOLO]
 
 # ---------------------------------------------------------------- pegar en la rejilla (4 columnas) sobre papel
 imgs = [bpy.data.images.load(r) for r in rutas]
