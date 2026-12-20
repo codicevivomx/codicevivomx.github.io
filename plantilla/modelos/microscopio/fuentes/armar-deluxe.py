@@ -621,11 +621,17 @@ def iris():
 
 iris()
 
-# 5) laminilla real: 75 × 25 × 1, orillas verdosas de canto, extremo esmerilado, cubreobjetos 22 × 22 × 0.17 y la
-# muestra teñida (cv_hex: lugol para cebolla; cv_hex_azul: azul de metileno para mejilla)
-canto = material("vidrio_canto", "vidrio", "7FB89A")
+# 5) laminilla real: 75 × 25 × 1, vidrio casi sin color con el canto verdoso, extremo esmerilado, cubreobjetos
+# 22 × 22 × 0.17 y dos muestras en la misma malla (la página enseña la de la práctica con material.visible):
+#   cebolla: un pedacito de epidermis delgada teñido con lugol (ámbar intenso), con una esquina doblada;
+#   mejilla: frotis, capa delgada y extendida casi transparente con puntitos azules (azul de metileno).
+# cv_opacidad (0–1): cuánto tapa cada material (hoy la página lo lee solo en «liquido»; aviso a A).
+M_["vidrio_laminilla"]["cv_hex"], M_["vidrio_laminilla"]["cv_opacidad"] = "F3F7F5", 0.12
+canto = material("vidrio_canto", "vidrio", "4E9C74", cv_opacidad=0.75)
 esmerilado = material("esmerilado", "toon", "F3F1EA")
-muestra = material("muestra", "toon", "E0A21C", cv_hex_azul="2F5FB8")
+cebolla = material("muestra_cebolla", "toon", "B4650C", cv_opacidad=0.82)
+mejilla = material("muestra_mejilla", "toon", "BCD3EE", cv_opacidad=0.3)
+puntos = material("muestra_mejilla_puntos", "toon", "1F4FA8")
 
 
 def caja(bm, x0, x1, y0, y1, z0, z1, m_cara, m_canto):
@@ -635,7 +641,16 @@ def caja(bm, x0, x1, y0, y1, z0, z1, m_cara, m_canto):
         bm.faces.new([v[i] for i in idx]).material_index = mi
 
 
+def abanico(bm, centro, borde, z, mi):
+    """Polígono en abanico desde el centro (puntos en mm, z en mm)."""
+    c0 = bm.verts.new((centro[0] * MM, centro[1] * MM, z * MM))
+    vs = [bm.verts.new((x * MM, y * MM, z * MM)) for x, y in borde]
+    for p, q in zip(vs, vs[1:] + vs[:1]):
+        bm.faces.new((c0, p, q)).material_index = mi
+
+
 def laminilla(bm):
+    rnd = np.random.default_rng(20261220)
     caja(bm, -37.5, 37.5, -12.5, 12.5, 0.2, 1.2, 0, 1)
     caja(bm, -11.0, 11.0, -11.0, 11.0, 1.2, 1.37, 0, 1)                       # cubreobjetos
     for x0, x1, y0, y1 in ((-37.5, 37.5, -12.5, -11.9), (-37.5, 37.5, 11.9, 12.5), (-37.5, -36.9, -11.9, 11.9),
@@ -644,17 +659,141 @@ def laminilla(bm):
         bm.faces.new(e).material_index = 1
     e = [bm.verts.new((x * MM, y * MM, 1.205 * MM)) for x, y in ((18, -12.5), (37.5, -12.5), (37.5, 12.5), (18, 12.5))]
     bm.faces.new(e).material_index = 2                                         # esmerilado para la etiqueta
-    c0 = bm.verts.new((0, 0, 1.204 * MM))
+    # cebolla: rectángulo de 9 × 6.5 mm de orillas rasgadas, girado 12°, y una esquina doblada encima
+    g = math.radians(12)
+    rot = lambda x, y: (x * math.cos(g) - y * math.sin(g), x * math.sin(g) + y * math.cos(g))
+    esq = [(-4.5, -3.25), (4.5, -3.25), (4.5, 3.25), (-4.5, 3.25)]
     borde = []
-    for k in range(40):
-        t = 2 * math.pi * k / 40
-        r = 6.5 * (1 + 0.16 * math.sin(3 * t + 0.4) + 0.08 * math.sin(7 * t + 1.3))
-        borde.append(bm.verts.new((r * math.cos(t) * MM, r * math.sin(t) * 0.8 * MM, 1.204 * MM)))
-    for p, q in zip(borde, borde[1:] + borde[:1]):
-        bm.faces.new((c0, p, q)).material_index = 3                            # mancha teñida
+    for (x0, y0), (x1, y1) in zip(esq, esq[1:] + esq[:1]):
+        n = max(3, round(math.hypot(x1 - x0, y1 - y0)))
+        nx, ny = (y1 - y0), -(x1 - x0)
+        ln = math.hypot(nx, ny)
+        for k in range(n):
+            t, j = k / n, (rnd.random() - 0.5) * 0.5 if k else 0.0
+            borde.append(rot(x0 + (x1 - x0) * t + nx / ln * j, y0 + (y1 - y0) * t + ny / ln * j))
+    abanico(bm, (0, 0), borde, 1.2045, 3)
+    abanico(bm, rot(3.3, 2.1), [rot(4.4, 3.2), rot(2.0, 3.2), rot(4.4, 0.9)], 1.2075, 3)   # esquina doblada
+    # mejilla: frotis alargado de 19 × 6 mm, orillas deshilachadas, con células (puntos) repartidas
+    g2 = math.radians(-8)
+    rot2 = lambda x, y: (x * math.cos(g2) - y * math.sin(g2), x * math.sin(g2) + y * math.cos(g2))
+    borde = []
+    for k in range(48):
+        t = 2 * math.pi * k / 48
+        f = 1 + 0.10 * math.sin(5 * t + 0.7) + 0.06 * (rnd.random() - 0.5)
+        borde.append(rot2(9.5 * math.cos(t) * f, 3.0 * math.sin(t) * f * (1 + 0.25 * math.cos(t))))
+    abanico(bm, (0, 0), borde, 1.2035, 4)
+    for _ in range(70):
+        while True:
+            x, y = rnd.uniform(-1, 1), rnd.uniform(-1, 1)
+            if x * x + y * y < 0.8:
+                break
+        cx, cy = rot2(x * 9.5, y * 3.0)
+        r = rnd.uniform(0.18, 0.38)
+        abanico(bm, (cx, cy), [(cx + r * math.cos(2 * math.pi * k / 6), cy + r * math.sin(2 * math.pi * k / 6))
+                               for k in range(6)], 1.2045, 5)
 
 
-rehacer("micro_laminilla", [M_["vidrio_laminilla"], canto, esmerilado, muestra], laminilla)
+rehacer("micro_laminilla", [M_["vidrio_laminilla"], canto, esmerilado, cebolla, mejilla, puntos], laminilla)
+
+# 4) foco LED blanco un poco frío (el amarillo es de halógeno); el material led es también la lente de arriba del
+# condensador. La página lo pinta con LED_ON / LED_OFF del kit (aviso a A).
+M_["led"]["cv_hex"] = "EEF4FF"
+
+# 5b) portafiltros: aro bajo el iris con el filtro azul, que se abre de lado girando en su perno (nodo
+# micro_portafiltros, hijo del condensador, origen en el perno, eje +Z de Blender = +Y del glTF; abre con −1.6 rad)
+filtro = material("filtro_azul", "vidrio", "2D6CC6", cv_opacidad=0.8)
+PERNO = Vector((-13.08, 13.08, 0)) * MM
+
+
+def portafiltros():
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    piezas_torneadas(bm, [(0, [(-28.4, 13.0), (-28.4, 16.0), (-30.0, 16.0), (-30.0, 13.0), (-28.4, 13.0)])],
+                     64, Z0, X_, Y_, Z_)
+    piezas_torneadas(bm, [(1, [(-29.2, 0.0), (-29.2, 13.0)])], 64, Z0, X_, Y_, Z_)          # filtro
+    d = PERNO.normalized()
+    w = Vector((-d.y, d.x, 0))
+    pts = [d * 15.5 * MM + w * 2 * MM, d * 18.5 * MM + w * 2 * MM, d * 18.5 * MM - w * 2 * MM, d * 15.5 * MM - w * 2 * MM]
+    vs = [bm.verts.new(p + Vector((0, 0, z * MM))) for z in (-28.6, -29.8) for p in pts]
+    for idx in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
+        bm.faces.new([vs[i] for i in idx]).material_index = 0                 # brazo del aro
+    ce, (ue, ve, ae) = Vector((PERNO.x, PERNO.y, -30.4 * MM)), marco((0, 0, 1))
+    piezas_torneadas(bm, [(0, [(0.0, 0.0), (0.0, 1.6), (5.8, 1.6), (5.8, 0.0)])], 16, ce, ue, ve, ae)   # perno
+    ob = objeto("micro_portafiltros", cond.parent, [M_["metal_carro"], filtro], bm, Matrix.Translation(PERNO))
+    reporte.append(f"micro_portafiltros: aro con filtro azul en su perno, {tris(ob)} tri")
+
+
+portafiltros()
+
+# 6) grabado del ocular: «10×» grande en el collar negro, del lado que ve la cámara del taller («WF10×/18» ya va
+# grabado en el tubo desde el modelo de detalle)
+oc = malla_de("micro_ocular")[0]
+me = oc.data
+c, a = eje_de_lente(me)
+d = Vector((1, -1, 0.95)).normalized()
+u = (d - d.dot(a) * a).normalized()
+v = a.cross(u)
+bm = bmesh.new()
+bm.from_mesh(me)
+bm.faces.layers.int.get("moleteado") or bm.faces.layers.int.new("moleteado")
+blanco = len(me.materials)
+nt = texto_en_cilindro(bm, "10×", 4.2 * MM, c, u, v, a, -5.6 * MM, 14.27 * MM, blanco)
+nombre_oc = oc.name
+ob = nuevo_objeto(nombre_oc + "_dlx", oc, bm)
+ob.data.materials.append(M_["grabado_blanco"])
+bpy.data.objects.remove(oc)
+ob.name = nombre_oc
+ob["cv_grabado_dir"] = list(u)
+reporte.append(f"micro_ocular: grabado «10×» ({nt} tri)")
+
+# 9) tope de altura de la platina (lado derecho, junto al brazo): tornillo con contratuerca en una oreja de la platina
+# que topa con una ceja del brazo 4 mm arriba. cv_tope_alto en el nodo de la platina: cuánto sube (m) desde donde
+# está en el modelo; coincide con el «max» del 4× de la página.
+TOPE = 4.0
+pl, br = bpy.data.objects["micro_platina"], bpy.data.objects["micro_brazo"]
+
+
+def bloque(bm, x0, x1, y0, y1, z0, z1, mi, M=Matrix.Identity(4)):
+    vs = [bm.verts.new(M @ Vector((x * MM, y * MM, z * MM))) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
+    for idx in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
+        bm.faces.new([vs[i] for i in idx]).material_index = mi
+
+
+def tope():
+    inv = pl.matrix_world.inverted()             # piezas de la platina: del mundo a su nodo
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    bloque(bm, 14.0, 22.0, 62.0, 65.5, 96.0, 99.0, 0, inv)                     # oreja en L desde el bloque
+    bloque(bm, 17.3, 22.0, 65.5, 76.0, 96.0, 99.0, 0, inv)
+    ce = inv @ Vector((19.6 * MM, 73.0 * MM, 92.0 * MM))
+    u_, v_, a_ = marco((0, 0, 1))
+    cabeza = [(0.0, 0.0), (0.0, 2.6), (0.3, 3.0), (2.7, 3.0), (3.0, 2.6), (3.0, 1.2)]
+    piezas_torneadas(bm, [(1, cabeza), (0, [(3.0, 1.2), (8.5, 1.2), (8.5, 0.0)])], 32, ce, u_, v_, a_)
+    moletear(bm, [(h * MM, r * MM) for h, r in cabeza], 0.4 * MM, 2.6 * MM, 0.6 * MM, ce, u_, v_, a_, 2, alto=0.6)
+    piezas_torneadas(bm, [(0, [(7.0, 0.0), (7.0, 2.6), (8.0, 2.6), (8.0, 0.0)])], 6, ce, u_, v_, a_)   # contratuerca
+    ob = objeto("tope_platina", pl, [M_["metal_carro"], M_["negro_mate"], moleteado(M_["negro_mate"])], bm)
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    bloque(bm, 17.0, 22.5, 69.0, 77.0, 100.5 + TOPE, 103.5 + TOPE, 0)           # ceja del brazo
+    ob2 = objeto("tope_brazo", br, [M_["metal_carro"]], bm)
+    pl["cv_tope_alto"], pl["cv_tope_bajo"] = TOPE * MM, -0.02
+    reporte.append(f"tope de la platina: {TOPE} mm, {tris(ob) + tris(ob2)} tri")
+
+
+tope()
+
+# 10) anillo de ajuste de tensión del macrométrico (lado izquierdo, entre el brazo y la perilla); cv_tension (0 suelto,
+# 1 duro) en el nodo del macro: el dato de fricción para Maitl
+mac = bpy.data.objects["micro_tornillo_macro"]
+bm = bmesh.new()
+bm.faces.layers.int.new("moleteado")
+ce, (ue, ve, ae) = mac.matrix_world.translation.copy(), marco((-1, 0, 0))
+anillo = [(23.0, 22.6), (23.0, 24.6), (23.3, 24.9), (25.1, 24.9), (25.4, 24.6), (25.4, 22.6)]
+piezas_torneadas(bm, [(0, anillo)], 96, ce, ue, ve, ae)
+moletear(bm, [(h * MM, r * MM) for h, r in anillo], 23.4 * MM, 25.0 * MM, 0.7 * MM, ce, ue, ve, ae, 1, alto=0.6)
+ob = objeto("anillo_tension", br, [M_["metal_carro"], moleteado(M_["metal_carro"])], bm)
+mac["cv_tension"] = 0.5
+reporte.append(f"anillo de tensión del macro: {tris(ob)} tri")
 
 
 # ---------------------------------------------------------------- 4. revisar: mismos nodos, pivotes y materiales
