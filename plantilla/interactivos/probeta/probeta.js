@@ -17,7 +17,9 @@ import { crearCamara } from "../kit/camara.js";
 import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
-import { sonar, alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { crearSonido } from "../kit/caquiztli.js";
+const SON = crearSonido({ pieza: "probeta" });
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
 import { crearGuiame } from "../kit/guiame.js";
@@ -348,7 +350,7 @@ function actualizarModelo(t, dt) {
 
       const enTina = r.fin && Math.abs(r.fin.x - TINA.x) < TINA.ancho / 2 && Math.abs(r.fin.z - TINA.z) < TINA.fondo / 2;
       if (!enTina) { E.derramado = true; E.charco = true; }
-      if (t - tSonido > 120) { sonar.verter(0.6); tSonido = t; }
+      if (t - tSonido > 120) { SON.suena("agua.vierte", { fuerza: 0.6 }); tSonido = t; }
     }
   } else chorroProbeta.ocultar();
   // el gotero
@@ -386,7 +388,7 @@ function actualizarModelo(t, dt) {
     if (animSolido && k >= 1) {
       const fin = animSolido.tipo; animSolido = null;
       if (fin === "sale") animSolido = { tipo: "casa", t0: t + 500, dur: 700, de: g.position.clone() };
-      if (fin === "resbala" || fin === "cae") sonar.gota(0.15);
+      if (fin === "resbala" || fin === "cae") SON.suena("gota.cae", { fuerza: 0.15 });
     }
   }
 }
@@ -411,7 +413,7 @@ function fisica(dt, t) {
   if (E.vertiendo) {
     const q = Math.min(E.vaso, (tVerterSeg() < 1 ? VERTER_SUAVE : VERTER_CHORRO) * h);
     E.agua += q; E.vaso -= q;
-    if (t - tSonido > 120) { sonar.verter(tVerterSeg() < 1 ? 0.3 : 0.8); tSonido = t; }
+    if (t - tSonido > 120) { SON.suena("agua.vierte", { fuerza: tVerterSeg() < 1 ? 0.3 : 0.8 }); tSonido = t; }
   }
   if (sostenVaso || (vasoK > 0 && vasoK < 1)) mueve = true;
   // el gotero: gotas mientras el dedo siga (cada vez más seguidas), una sola con un toque; o saca agua
@@ -425,7 +427,7 @@ function fisica(dt, t) {
   }
   if (G.cayendo) {
     G.cayendo.k = Math.min(1, (t - G.cayendo.t0) / G.cayendo.dur);
-    if (G.cayendo.k >= 1) { G.cayendo = null; E.agua += GOTA; sonar.gota(0.6); vibrar(4); tocoAlgo(); }
+    if (G.cayendo.k >= 1) { G.cayendo = null; E.agua += GOTA; SON.suena("gota.cae", { fuerza: 0.6 }); vibrar(4); tocoAlgo(); }
     mueve = true;
   }
   if (G.sacando && goteroListo() && G.pose === "dentro" && E.agua > 0) { E.agua = Math.max(0, E.agua - SACAR * h); mueve = true; }
@@ -435,7 +437,7 @@ function fisica(dt, t) {
   E.sumergido = calcSumergido();
   if (dePie() && nivel() > DERRAME) {
     E.agua = Math.max(0, DERRAME - E.sumergido); E.sumergido = calcSumergido();
-    if (!E.derramado) { sonar.vertido(); vibrar(30); }
+    if (!E.derramado) { SON.suena("agua.derrama"); vibrar(30); }
     E.derramado = true; E.charco = true;
   }
   // estrellada: el agua se sale poco a poco
@@ -445,7 +447,7 @@ function fisica(dt, t) {
     const g = solidos[E.solido_elegido];
     E.solido = 0; E.de_golpe = false; E.sumergido = 0;
     animSolido = { tipo: "sale", t0: t, dur: 600, de: g.position.clone() };
-    sonar.vidrio();
+    SON.suena("solido.sale");
   }
   if (animSolido) mueve = true;
   // vacía, de pie y fuera de un reto: la mesa se seca
@@ -490,16 +492,16 @@ function tocoAlgo() { E.respondio = false; cambio(); }
 function inclinar(grados) {
   const v = Math.round(limitar(grados, 0, 110) * 10) / 10;
   if (v === E.inclinacion) return;
-  if (Math.floor(v / 15) !== Math.floor(E.inclinacion / 15)) sonar.trinquete(0.2);
+  if (Math.floor(v / 15) !== Math.floor(E.inclinacion / 15)) SON.suena("probeta.inclina", { fuerza: 0.4 });
   E.inclinacion = v < 2 ? 0 : v; tocoAlgo();
 }
-function ponerDePie() { if (E.inclinacion > 0) { E.inclinacion = 0; sonar.vidrio(); vibrar(10); tocoAlgo(); } }
+function ponerDePie() { if (E.inclinacion > 0) { E.inclinacion = 0; SON.suena("probeta.asienta"); vibrar(10); tocoAlgo(); } }
 function revisar() {
   E.revisada = true; tocoAlgo();
   aviso(E.rota ? "Está estrellada: no la uses. Pide otra en «Material» y avisa a tu maestra o maestro." : "Revisada: el vidrio está entero, sin grietas ni despostilladas.");
 }
 function protector() {
-  E.protector = E.protector === "puesto" ? "quitado" : "puesto"; sonar.pinza(); tocoAlgo();
+  E.protector = E.protector === "puesto" ? "quitado" : "puesto"; SON.suena("protector.cambia"); tocoAlgo();
   if (E.protector === "quitado") aviso("Sin el anillo de plástico, si la probeta se cae pega el vidrio. Tócalo para regresarlo.");
 }
 function sostenerVaso(v) {
@@ -510,7 +512,7 @@ function sostenerVaso(v) {
 }
 function verterYa(mL) {                            // controles alternativos: el vaso sirve de una vez
   if (!dePie()) { aviso("Ponla de pie para verter."); return; }
-  const q = Math.min(E.vaso, mL); E.agua += q; E.vaso -= q; sonar.servir(); tocoAlgo();
+  const q = Math.min(E.vaso, mL); E.agua += q; E.vaso -= q; SON.suena("agua.vierte", { fuerza: 0.6 }); tocoAlgo();
 }
 function goteroEmpezar(t = performance.now()) {    // dedo en el gotero: va a la boca y suelta gotas
   if (!dePie()) { aviso("Ponla de pie para agregar gotas."); return false; }
@@ -525,7 +527,7 @@ function goteroSacar(v) {                          // gotero dentro del agua: sa
 function goteroSoltar() { G.activo = false; G.tSuelto = performance.now(); if (G.sacando) goteroSacar(false); cambio(); }
 function unaGota(signo) {                          // controles alternativos
   if (signo > 0) { if (goteroEmpezar()) G.activo = false; }
-  else { E.agua = Math.max(0, E.agua - GOTA); sonar.gota(0.8); tocoAlgo(); }
+  else { E.agua = Math.max(0, E.agua - GOTA); SON.suena("gota.cae", { fuerza: 0.8 }); tocoAlgo(); }
   G.tSuelto = performance.now();
 }
 function meterSolido(de = null) {                  // el sólido llega a la boca: resbala si está inclinada; si no, cae de golpe
@@ -537,9 +539,9 @@ function meterSolido(de = null) {                  // el sólido llega a la boca
   if (golpe) {
     E.de_golpe = true;
     E.agua = Math.max(0, E.agua - Math.min(2, E.agua));        // salpica
-    if (E.solido_elegido !== "canicas") { E.rota = true; setTimeout(() => sonar.crujido(), 230); }
-    sonar.vidrio(); vibrar(40);
-  } else { sonar.vidrio(); aviso("Resbaló por la pared, despacio. Ahora ponla de pie para leer.", 3000); }
+    if (E.solido_elegido !== "canicas") { E.rota = true; setTimeout(() => SON.suena("probeta.rompe"), 230); }
+    SON.suena("solido.golpea"); vibrar(40);
+  } else { SON.suena("solido.resbala", { fuerza: 0.5 }); aviso("Resbaló por la pared, despacio. Ahora ponla de pie para leer.", 3000); }
   tocoAlgo();
 }
 function moverOjos(d) { E.ojosMeta = null; E.ojos = limitar(Math.round((E.ojos + d) * 10) / 10, -120, 120); tocoAlgo(); }
@@ -554,7 +556,7 @@ function responder(texto) {
   const correcto = E.pregunta === "volumen" ? s.volumen_del_solido : s.nivel;
   sesion.anotar("respuestas", { dif: +(v - correcto).toFixed(2), ojos: Math.round(E.ojos), pregunta: E.pregunta, reto: reto ? PRUEBA.actual().id : null });
   // consecuencias: los ojos bajan solos, las dos líneas en la curva, la flecha al gotero
-  if (malos.some((e) => e.id === "paralaje")) { E.ojosMeta = 0; sonar.tope(0.4); }
+  if (malos.some((e) => e.id === "paralaje")) { E.ojosMeta = 0; SON.suena("error.avisa", { fuerza: 0.4 }); }
   if (malos.some((e) => e.id === "orilla_del_menisco")) E.orilla = performance.now() + 8000;
   if (malos.some((e) => e.id === "contestar_pasado")) E.pistaGotero = performance.now() + 7000;
   if (reto) {                                      // en un reto la respuesta es final: se revisa contra sus condiciones
@@ -792,7 +794,7 @@ function conectarToques() {
   });
   const soltar = (ev) => {
     if (!gesto || ev.pointerId !== gesto.id) return;
-    const g = gesto; gesto = null; controles.enabled = true;
+    const g = gesto; gesto = null; controles.enabled = E.modo !== "ocular";
     if (g.control === "verter") sostenerVaso(false);
     if (g.control === "gotero") goteroSoltar();
     if (arrastre) {                                // ¿lo soltó en la boca de la probeta?
@@ -877,12 +879,13 @@ function abrirOcular() {
   if (E.conocer) modoConocer(false);
   RES?.quitar();
   $("escena").hidden = true; $("ocular").hidden = false;
+  if (controles) controles.enabled = false;         // con el lienzo oculto (0 × 0) un giro de dos dedos a medias dividía entre cero: cámara en NaN
   cambio();
 }
 function cerrarOcular() {
   if (E.modo !== "ocular") return;
   E.modo = "normal"; E.de_cerca = false; limpiarAvisos(); tCerrar = 0;
-  $("ocular").hidden = true; $("escena").hidden = false;
+  $("ocular").hidden = true; $("escena").hidden = false; if (controles) controles.enabled = true;
   ajustar(); cambio();
 }
 // en la lectura de cerca la tarjeta de Guíame no se ve: el campo para escribir del paso va bajo la pista
@@ -910,9 +913,9 @@ function abrirCajon(v = true) {
   const elegir = (id) => () => { if (E.solido > 0) { aviso("Primero vacía la probeta: el sólido está dentro."); return; } E.solido_elegido = id; tocoAlgo(); };
   $("cajon-lista").replaceChildren(
     ...["piedra", "canicas", "tornillo"].map((id) => boton(id, SOLIDOS[id].nombre, `${SOLIDOS[id].nota_corta}`, E.solido_elegido === id, elegir(id))),
-    boton("vaso", "Llenar el vaso (200 mL)", `Ahora tiene ${Math.round(E.vaso)} mL.`, false, () => { E.vaso = 200; sonar.servir(); tocoAlgo(); }),
+    boton("vaso", "Llenar el vaso (200 mL)", `Ahora tiene ${Math.round(E.vaso)} mL.`, false, () => { E.vaso = 200; SON.suena("agua.vierte", { fuerza: 0.6 }); tocoAlgo(); }),
     boton("otra", "Otra probeta", E.rota ? "Esta se estrelló: avisa a tu maestra o maestro y usa otra." : "Vacía, de pie y revisada.", false,
-      () => { Object.assign(E, { agua: 0, solido: 0, sumergido: 0, rota: false, inclinacion: 0, derramado: false, charco: false, de_golpe: false, protector: "puesto" }); animSolido = null; sonar.vidrio(); tocoAlgo(); }),
+      () => { Object.assign(E, { agua: 0, solido: 0, sumergido: 0, rota: false, inclinacion: 0, derramado: false, charco: false, de_golpe: false, protector: "puesto" }); animSolido = null; SON.suena("probeta.asienta"); tocoAlgo(); }),
   );
   $("cajon-cerrar").focus();
 }

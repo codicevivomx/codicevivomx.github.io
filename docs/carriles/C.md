@@ -1195,6 +1195,884 @@ suben (`*.mp4` está en `.gitignore`). `captura-separacion.mjs` usa los mismos d
 - **Ya fallaba antes (sin relación con la cámara):** prensa a 360 px, paso «aparatos»: la tarjeta de Guíame baja 7 px
   más allá de la mitad del lienzo (sale igual con la prensa sin este cambio).
 
+## Encargo (13 dic) · Gestos en el piloto (mechero y balanza), kit de toques y «Ver todo», bug del paso 7
+- **Bug del paso 7 del mechero** (causa raíz en `mechero/quemador.js`, compartido con termómetro y separación): con
+  `tubo_caliente` (20 s de flama) `ponerAire`, `aire()` y `empezar("aire")` llamaban a `quemarse()` y el collarín no se
+  movía: el Guíame se quedaba sin salida en «flama azul». Ahora el collarín se gira siempre; solo el cañón quema.
+  Textos de `mechero.json` al día (las dos copias). **Regresión:** Guíame a 412 espera 30 s con la flama y abre el
+  collarín girando hasta flama azul, sin quemadura; y en «errores», collarín caliente se gira / cañón caliente quema.
+- **Mechero:** la llave y el collarín con `crearGiro` (como la separación); un toque solo da la pista. Toque con
+  `elegirToque` (el cuerpo del mechero tapa). «Ver todo» con `CAM.verTodo` (sin `encuadre-piezas`), margen 0.85.
+- **Balanza:** perilla de cero con giro (una vuelta del dedo = 0.3 g), las tres pesas con `crearFino` cerca de cada
+  muesca / raya de 1 g (lupa), toque con `elegirToque` (brazo y base tapan salvo en su paso), «Ver todo» con
+  `CAM.verTodo` dejando el espacio de la botella de 1 L sobre el platillo y evitando `#b-laminilla` y `#aviso`.
+- **Separación:** «Ver todo» con `CAM.verTodo`; `elegirToque` donde el dedo no cae en pieza (las reglas propias de
+  toque directo se quedan); «Apretar las pinzas» va a la vista de la cápsula (prueba: radio ≥ 45 px).
+- **`crearRescate` no se adoptó:** en las tres piezas todo lo suelto se recoloca desde el estado cada cuadro y el
+  cerillo ya regresa solo a la mano (`quemador.js`, a más de 20 cm). Prueba nueva del cerillo perdido.
+- **Zona de 40 px:** llega con `elegirToque` (`MIN_PX`); no había un 28 en el código de C.
+- **Sonidos (`declararSonidos`):** en main no había pedido de A sobre «la sala»; se hizo el 14 dic (abajo).
+- `encuadre-piezas/encuadre.js` sigue: la prensa lo usa.
+- **Suites:** mechero 81/81, balanza 115/115, termómetro 96/96 (usa `quemador.js`), separación 70/70 en partes (arranque 15,
+  Guíame 360/390/412 9+9+9, resto 28); a 412 el paso «agua» falló una vez (el toque de la piseta cayó en el papel) y pasó al
+  repetir: intermitente, sin aislar.
+
+## Encargo (14 dic) · Sonidos de la sala y lista de realismo
+- **Sonidos (pedido de A, 13 dic):** mechero, balanza y separación declaran sus objetos con `declararSonidos` y suenan
+  con `sonarObjeto` / `roce` / `roceMovido` (claves de `sala-sonidos/candidatos.json`). Lo de quemador (cerillo,
+  encendido, collarín, llave del gas, gas, flama) se declara en `quemador.js`, así suena igual en termómetro y separación.
+  Decisiones: sin elección suena lo de antes (el archivo propio o el `respaldo` de `sonar`); los objetos que la sala marca
+  `continuo` (collarín, llave, pesa que corre, tornillo del cero, gas, flama, polvo, agitador, verter, hervor) van con
+  `continuo: true`; sin grabación continua el kit sintetiza el roce (cambia el «tic» de antes por un roce suave).
+  `mechero/sonidos.js` ya no lo usa nadie (no lo borré). Quedan con genérico: el clic de la llave en su tope, la tarjeta
+  «Prepárate» y la llegada de piseta, probeta y vasos (no son objetos de la sala). No entran al catálogo (es de A).
+- **Arreglo (salió al traer main):** la palanca del gas se quedaba en 1–12° al cerrarla (casi cerrada apunta a la cámara:
+  40° mueven la punta 5 px, menos que la zona muerta) y la flama seguía viva. Ahora cae en su tope a menos de 3°; la
+  prueba barre de más sin salir del lienzo y deja de medir la cámara cuando «enfriar» acaba solo. Mechero 80/80 +
+  Guíame 28/28, balanza 115/115, termómetro 96/96, separación solo arranque 7/7 (no corrí su Guíame).
+
+### Realismo: pasos del Guíame que hoy son un toque y en la realidad son un movimiento (SOLO LISTA, sin programar)
+Reglas: acción real, no toque · revisar es buscar · el objeto reacciona · nada de usos extra en esta ronda.
+
+**Mechero**
+| Paso | Antes | Gesto propuesto | Después |
+|---|---|---|---|
+| 2 manguera | Toca la manguera para revisarla de punta a punta: sin grietas y bien metida. | Recorrer: deslizar el dedo a lo largo de la manguera, de la llave al mechero (cuenta lo recorrido, no el toque). | Recorre la manguera con el dedo, de la llave al mechero: busca grietas y revisa que entre hasta el tope en las dos puntas. |
+| 2b cambiarla | (si está agrietada) Tócala otra vez para cambiarla por una buena. | Jalar: arrastrar la manguera vieja fuera de la boquilla y llevar la nueva hasta meterla. | Jala la manguera agrietada para sacarla y mete la nueva hasta el tope en las dos boquillas. |
+
+**Balanza**
+| Paso | Antes | Gesto propuesto | Después |
+|---|---|---|---|
+| 1 mesa | Déjala en una mesa plana y firme: al cargarla bien, llega sola. | Llevar: arrastrar desde la base hasta la mesa y soltar despacio (si se suelta rápido, golpea: el fiel se mueve). | Llévala tomada de la base hasta la mesa plana y bájala despacio. |
+| 4 poner | Toca una de las muestras que están en la mesa: pasa al centro del platillo. El fiel sube. | Llevar: arrastrar la muestra hasta el centro del platillo y soltarla; lejos del centro, se acomoda mal. | Lleva una muestra con el dedo hasta el centro del platillo y suéltala. El fiel sube. |
+| 10 quitar | Toca la muestra del platillo: regresa a la mesa. | Llevar: arrastrarla del platillo a la mesa. | Arrastra la muestra del platillo de regreso a la mesa. |
+
+**Separación**
+| Paso | Antes | Gesto propuesto | Después |
+|---|---|---|---|
+| 3 vaciar_sal | Toca el papel con la sal: la vacías en el vaso de la mezcla. | Llevar e inclinar (`crearInclinar`, como la cuchara): el papel al vaso y ladearlo; de golpe se tira fuera. | Lleva el papel con la sal hasta el vaso de la mezcla y ládealo despacio para vaciarla. |
+| 5 vaciar_arena | Toca el papel con la arena: la vacías en el mismo vaso. | El mismo de la sal. | Lleva el papel con la arena hasta el mismo vaso y ládealo despacio. |
+| 10 doblar | Toca el papel filtro, junto al soporte: se dobla a la mitad. | Doblar: deslizar el dedo de una orilla a la opuesta (mitad), otra vez (cuarto) y abrir en cono con dos dedos que se separan. | Dobla el papel filtro: desliza el dedo de una orilla a la otra para doblarlo a la mitad y otra vez en cuatro; luego ábrelo en cono separando dos dedos. |
+| 11 asentar | Toca el embudo, en el anillo del soporte: el cono de papel entra en él. | Llevar: arrastrar el cono hasta el embudo y soltarlo dentro. | Lleva el cono de papel hasta el embudo y suéltalo adentro. |
+| 12 mojar | Toca la piseta: unas gotas de agua pegan el papel al embudo. | Apretar: el mismo de la probeta (llevar la piseta y deslizar hacia abajo); de golpe, chorro que rompe el papel. | Lleva la piseta sobre el papel y apriétala poco: unas gotas lo pegan al embudo. |
+| 14 guia | Toca el agitador: lo sacas de la mezcla y lo apoyas en el pico del vaso, con la punta sobre el papel. | Llevar: arrastrar el agitador del vaso al pico. | Saca el agitador de la mezcla y llévalo al pico del vaso, con la punta sobre el papel. |
+| 19 capsula_platillo | Toca la cápsula vacía: pasa al platillo de la balanza. El fiel sube. | Llevar: arrastrarla al centro del platillo. | Lleva la cápsula vacía hasta el centro del platillo. El fiel sube. |
+| 23 tela | Toca la tela de alambre, en la mesa: va sobre el triángulo del tripié. | Llevar: arrastrar la tela y soltarla centrada sobre el tripié. | Lleva la tela de alambre y déjala centrada sobre el tripié. |
+| 24 capsula_tripie | Toca la cápsula: va del platillo al centro de la tela. | Llevar: del platillo al centro de la tela (fría se puede con la mano). | Lleva la cápsula del platillo al centro de la tela. |
+| 38 capsula_platillo2 | Toca la cápsula fría: pasa al platillo de la balanza. | Llevar: del azulejo al platillo (caliente quema, como hoy). | Lleva la cápsula fría del azulejo al centro del platillo. |
+| 44 tirar | (ya es arrastrar) | — | — |
+
+**«Revisar» que podría esconder algo que se encuentra (solo con lo que ya existe en el estado):**
+- Mechero, paso 2: la grieta (`manguera_agrietada`) no se ve hasta que el dedo pasa sobre ella; al pasar, se abre y
+  sisea si hay gas. Si el dedo no llega a la punta, no cuenta como revisada.
+- Separación, paso 17 «revisar»: el filtrado turbio (`filtrado_turbio`) solo se nota con el vaso levantado frente a la
+  luz: arrastrar el vaso hacia arriba lo pone a contraluz y ahí se ve la nube. El papel roto (`papel_roto`) se encuentra
+  al mirar el cono por arriba.
+- Balanza (sin paso «revisar» en el Guíame; ojo, sería agregar uno): el polvo del platillo (`platillo_limpio`) solo se
+  ve de cerca. Queda anotado, no propuesto para esta ronda.
+
+**Objetos que deberían reaccionar físicamente:**
+- Balanza: el platillo baja y oscila al soltar la muestra (hoy solo se mueve el fiel); la balanza se cimbra si se baja
+  rápido a la mesa.
+- Separación: el platillo oscila con el papel, la cuchara y la cápsula; la tela se hunde un poco con la cápsula; el
+  papel mojado se pega y se oscurece; el agitador tintinea y empuja la arena; el vaso choca con el agitador al verter.
+- Mechero: la manguera se dobla al recorrerla y sigue al mechero; la flama se mueve con el aire del collarín (ya).
+
+## Encargo (14 dic, ronda 3) · La lista de realismo, programada
+Cada paso de la lista de arriba ya es el movimiento real; un toque solo avisa el gesto. Los «Controles alternativos»
+siguen llamando a las mismas acciones (`tocarManguera`, `tocarPapelPesar`, `tocarPapelFiltro`, `tocarEmbudo`,
+`tocarCapsula`, …), así que no cambian. Textos del Guíame (y `gesto` de cada control) cambiados en las dos copias del
+JSON (`datos-instrumentos/` y la de la página), con el texto «después» de la lista.
+- **Mechero:** recorrer la manguera con el dedo (cuenta el tramo recorrido sobre su eje en pantalla, 9 puntos porque es
+  curva; ≥ 80 % la revisa). La grieta (junto al mechero) sale al pasar el dedo y sisea si hay gas. Agrietada: jalarla
+  (≥ 50 px) la saca y luego se lleva la nueva hasta las boquillas. Decisión: 80 % y no 100 % porque en la punta de la
+  llave el dedo agarra la palanca.
+- **Balanza:** a la mesa se lleva arrastrando desde la base; soltarla a medio camino la regresa; bajarla rápido
+  (> 0.8 px/ms al soltar) la deja pero el fiel brinca y avisa «bájala despacio». Muestras y vidrio de reloj: solo
+  arrastrando (ya existía); el toque avisa. Tocar el platillo vacío sigue pasando el paño.
+- **Separación:** papel de pesar con `crearInclinar` (llevar al vaso y ladear; de golpe se tira fuera y no cuenta hasta
+  enderezarlo); doblar = deslizar de orilla a orilla (dos veces) y abrir en cono con dos dedos que se separan; el cono se
+  lleva al embudo; la piseta, con el papel puesto, va sobre el papel (de golpe rompe el papel: `e_roto`); el agitador se
+  saca del vaso y se lleva al pico; cápsula fría, tela: arrastrar (sin tela se ladea, como antes). Vistas por paso:
+  vaciar sal/arena «agua_vaso» y dos vistas nuevas, «asentar» y «platillo_tela» (a 360 px el cono quedaba bajo «Controles
+  alternativos» y la cápsula en la orilla): se ven origen y destino.
+- **Revisar es buscar:** mechero (la grieta), separación «revisar»: la nube del filtrado turbio solo se ve con el vaso
+  levantado a contraluz (arrastrarlo hacia arriba). Papel roto: ya se ve en el cono; no programé nada.
+- **Reaccionan:** la balanza al bajarla de golpe (fiel), la tela se hunde 1.5 mm con la cápsula, la manguera sigue al
+  dedo al jalarla. Quedan sin programar: el agitador que tintinea, el vaso que choca al verter, el papel mojado que se
+  oscurece, la manguera que se dobla al recorrerla (piden material o modelo nuevo).
+- **Pruebas de regresión por paso:** separación, grupo nuevo `SOLO=realismo` (toque no lo hace / gesto sí / lo que sale
+  mal); balanza en `toques` y `errores`; mechero en `toques` y `errores`. El Guíame de las tres usa los gestos.
+- `mechero/sonidos.js` borrado (nadie lo importaba).
+- Suites completas: mechero 86/86, balanza 120/120, separación 80/80 (con `realismo` 26/26). Termómetro no se corrió
+  (no cambió nada suyo).
+
+## Encargo (15 dic) · Manos holograma (mechero y piseta) y manguera con detalle
+- **Mano:** `plantilla/modelos/manos/fuentes/mano.py` (Blender, por código) → `interactivos/manos/mano.glb`, 16 KB: una mano
+  derecha de 470 vértices con 4 poses (shape keys: pellizcar, recorrer, girar, apretar) y el punto de agarre de cada
+  pose en extras (`cv_<pose>`). Módulo `interactivos/manos/manos.js` (`crearManos`): fresnel aditivo, líneas de escáner,
+  se dibuja de la muñeca a las puntas en 0.25 s, se deshace en chispas (120; 50 en calidad ligera), hueco de 36 px
+  donde está el dedo (en el shader), `demo()` para el Guíame, `orientar(camara, giro)`.
+- **Decisiones sin preguntar:** (1) no hay menú «Calidad» para el alumno (el kit decide solo), así que el interruptor
+  va en «Controles alternativos» bajo un título «Calidad» (casilla «Manos holograma», se guarda en `localStorage`
+  `cv-manos`; `?manos=0` la apaga). (2) El módulo vive en `interactivos/manos/` y no en `kit/` (es de A): pedido abajo.
+  (3) La mano se carga 0.8 s después de «listo»: el arranque no cambia. (4) Soltar el cerillo justo después de
+  rasparlo no lo tira (la mano lo sigue sosteniendo arriba de la caja); soltarlo mientras se lleva y lejos de la boca
+  sí: cae a la mesa, se apaga, avisa y vuelve a la caja (`quemador.js`, vale también en termómetro y separación).
+  (5) Intensidad: raspado (vMax / vMín), distancia del cerillo a la boca, flama (`MQ.calor()`), agua saliendo
+  (`flujo`), cercanía a la grieta. Nunca la fuerza del toque. (6) La mano llega de abajo a la derecha de la pantalla
+  con el dorso al frente; con el giro rota de frente.
+- **Manguera (parte 2):** `hacer_manguera()` nueva: curva Hermite con tangente de la oliva en las puntas (sin quiebre
+  donde acaba la boquilla), remuestreada a arco igual; estrías de 0.28 mm cada 4 mm (lisa en los 3 mm del corte);
+  abrazadera de tornillo sinfín en cada boquilla; la grieta es el nodo `mechero_manguera_grieta` (hendidura oscura,
+  borde irregular, dos labios de hule levantados), oculto por defecto: sustituye al toro coral que ponía la página.
+  Al recorrerla, el hule baja hasta 2.5 mm bajo el dedo (campana de ~2 cm, cero en las boquillas) y la grieta baja con él.
+
+## Encargo · Manos holograma, ronda 2 (prueba de Gato en su cel)
+
+### Cómo lo hace una persona real (regla de gestos: se copia al 100 %)
+**Encender un cerillo de caja (cajetilla de cajón, lija en los dos costados largos).**
+- **Mano izquierda:** toma la caja con el pulgar arriba y los otros cuatro dedos abajo, por el extremo izquierdo, y la
+  levanta de la mesa a la altura del pecho (unos 5 cm sobre la mesa en la escala de la pieza). El cajón queda abierto
+  hacia la derecha y un costado con lija mira a la mano derecha. La caja no se mueve mientras se raspa: la izquierda
+  la sostiene firme.
+- **Mano derecha, sacar:** pellizca un cerillo por la cola entre el pulgar y el índice y lo jala hacia afuera del cajón,
+  a lo largo de la caja (hacia la derecha), despacio (no hay prisa). Sin sacarlo del todo no se puede raspar.
+- **Mano derecha, raspar:** apoya la cabeza del cerillo en la lija con el palito inclinado hacia ella y la desliza de un
+  jalón corto y rápido (≈ 3–5 cm en menos de 0.2 s) **a lo largo de la lija**, alejándose del cuerpo. Mira la cabeza
+  del cerillo y la lija. Presión: firme pero sin quebrar el palito (aquí no se mide: el dedo no da fuerza).
+- **Si lo hace mal:** despacio → la cabeza se gasta y no prende; fuera de la lija (sobre el cartón o en el aire) → no
+  prende; sin sacarlo del cajón → no hay cómo rasparlo. Nunca prende de un toque.
+- **Después:** con el cerillo prendido en la derecha, la izquierda deja la caja en la mesa (lejos del mechero) y la suelta;
+  la derecha lleva el cerillo, sin soltarlo, a la boca del tubo. La vista se abre para ver la caja y el tubo.
+- **Qué ve el alumno:** la cámara se acerca a la caja (vista «Raspar»); al prender se aleja a la vista «Cerillo» (caja y boca).
+
+**La mano sigue al dedo.** El dedo del alumno es la punta de los dedos de la mano: mientras arrastra, la mano va donde va
+el dedo en cada momento (la palanca y el collarín se toman por donde el dedo los toca, no por el eje), sin saltos: la
+posición y el giro se suavizan en ≈ 40 ms. Tamaño real: mano adulta de 19 cm (muñeca a punta del medio) junto al
+mechero de 15 cm.
+
+### Lo que en la vida real se hace con dos manos (lista para la siguiente ronda; en esta solo el cerillo)
+**Mechero**
+- Meter la manguera en la boquilla (cambiarla): una mano sostiene el mechero por la base, la otra empuja la manguera
+  girándola un poco hasta el tope.
+- Girar el collarín con el mechero encendido: una mano sujeta la base para que no se ladee; la otra gira el collarín
+  (con el tubo caliente, solo el collarín).
+- Abrir la llave del gas con el cerillo ya en la boca: la derecha sostiene el cerillo en la boca y la izquierda abre la
+  palanca (hoy es un solo dedo: el cerillo queda solo en la boca).
+- Meter el alambre (sonda) en la flama: una mano lo sostiene con pinzas, la otra apoya el codo o la base.
+
+**Separación**
+- Verter la mezcla al embudo: una mano inclina el vaso, la otra sostiene el agitador contra el pico (agitador guía).
+- Leer la probeta: una mano la sostiene por la base sobre la mesa a la altura de los ojos; la otra vierte con el vaso.
+- Pesar con papel: una mano sostiene la cuchara y la otra golpea suave el mango para que caiga poco polvo.
+- Doblar el papel filtro: las dos manos (sostener la orilla y doblar); abrir el cono con dos dedos de una mano mientras la
+  otra lo sostiene.
+- Piseta: una mano aprieta la piseta y la otra sostiene el embudo o el vaso que recibe.
+- Pinzas con la cápsula caliente: una mano con las pinzas, la otra sostiene el azulejo o la tela.
+- Tapar y agitar (si se agita la mezcla en el vaso): una mano sostiene el vaso, la otra mueve el agitador.
+
+
+### Qué quedó (ronda 2)
+- **Bug urgente del contorno (ee05720):** al recorrer la manguera el realce rojo se estiraba hasta arriba de la pantalla.
+  Causa: la manguera viene cuantizada (enteros de 16 bits); el doblez escribía ahí, el entero se desbordaba y el vértice
+  saltaba ~1 m. La malla visible (junta, en flotantes) se veía bien; el contorno comparte la geometría de la original.
+  Ahora la posición pasa a flotantes antes del primer doblez. Prueba `SOLO=contorno`: antes 1022 mm, ahora 2.4 mm.
+- **La mano sigue al dedo** (`manos.js`): `colocar()` da la meta y `paso()` lleva posición y giro hacia ella (≈ 40 ms);
+  al aparecer y en la demo va directo. Palanca y collarín: la mano toma la pieza donde está el dedo (plano de frente a la
+  cámara por el eje), no en el eje. **Escala:** el modelo ya estaba en metros: mano 18.4 cm (muñeca a punta del medio,
+  medida vértice por vértice), mechero 13.7 cm (mesa a la boca).
+- **Cerillo a dos manos (mechero):** `crearManos({ lado: "izq" })` es la misma malla en espejo. Pasos del Guíame nuevos:
+  «Saca un cerillo» (`cerillo_afuera`) y «Ráspalo en la lija» (un paso, una acción); 12 pasos. Vista «Raspar» (de cerca, sin
+  botón). La izquierda levanta la caja 5 cm al llegar a esos pasos (o al tocar el cerillo) y la baja y suelta al prender.
+  Sacar = jalar ≥ 35 mm a lo largo de la caja; raspar = `crearRaspar` (rápido) **y** ≥ 14 px con la cabeza sobre la lija del
+  costado que se ve (plano de la lija, 52 × 13 mm). Prende en la mano (`encenderCerillo({ enMano: true })`, sin animación)
+  y la cámara se aleja a «Cerillo». El botón de «Controles alternativos» sigue prendiendo con animación, que ahora pasa por
+  la lija (`quemador.js`, vale en termómetro y separación).
+- **Estilos** (`manos.js` → `ESTILOS`): Suave, Cristal, Holograma (este a la mitad y escáner 1.5 en vez de 4); destello =
+  pulso de 0.9 s a 0.35. Selector «Estilo de manos» en «Controles alternativos → Calidad» (mechero y separación),
+  `localStorage` `cv-manos-estilo`. Capturas: `docs/pulido/manos/estilo-{suave,cristal,holograma}.webp`, `ronda2-*.webp`.
+
+- **Arreglo heredado de 95b7c45 (salió al correr el termómetro):** la grieta de la manguera es un nodo del modelo que solo
+  ocultaba el mechero: en la separación (con el modelo nuevo) se veía siempre. Ahora la oculta `quemador.js` al arrancar
+  (vale en las tres páginas) y el termómetro recibe la copia nueva de `mechero.glb` (su suite revisa que sean idénticas).
+
+### Decisiones tomadas sin preguntar (ronda 2)
+- Estilo por defecto: **Holograma** (el que Gato ya probó); Suave y Cristal se eligen.
+- Con el cerillo afuera, la caja en alto queda frente al mechero y se quedaba con el toque: un dedo a menos de 60 px de la
+  lija o 48 px de la cabeza es para raspar. Al soltar tras sacarlo, la cámara va a «Raspar» (en «Ver todo» la lija mide
+  38 px: un jalón rápido no alcanza 0.55 px/ms).
+- Soltar a medio sacar regresa el cerillo al cajón; soltar ya afuera lo deja en la mano (se raspa con otro jalón).
+- La prueba «se recuerda al volver a abrir» no se puede hacer con recarga (la suite borra `localStorage` en cada carga): se
+  revisa que el estilo quede guardado en el teléfono y que la página lo lea al arrancar.
+
+### Riesgos para Gato
+- A escala real la mano se ve **muy grande** en primer plano (sale hacia la cámara desde abajo, como la de uno): tapa buena
+  parte de la escena aunque deja libre el punto del dedo. Si estorba, se acorta lo que se ve del antebrazo o se aleja.
+- En las capturas (swiftshader, fondo claro) los tres estilos se distinguen poco: hay que verlos en el cel.
+
+## Encargo · Bugs de la prueba de Gato (mechero, 12:40) y calidad de la mano
+
+### Cómo lo hace una persona real (regla de gestos)
+**Raspar un cerillo.** La izquierda sostiene la caja quieta, con un costado de lija hacia la derecha. La derecha tiene el
+cerillo pellizcado entre pulgar e índice (el medio lo apoya por abajo), cerca de la cola. Apoya la cabeza contra la lija
+con el palito inclinado ~30–45° y da **un trazo rápido y corto** (2–4 cm, en ~0.1–0.2 s) a lo largo de la lija. La
+dirección no es fija: hacia afuera (alejándose del cuerpo, lo más seguro), hacia uno mismo, de una punta a otra o en
+diagonal sobre la lija; lo que importa es que la cabeza **pase rozando la lija rápido**. Mira la cabeza. Si va despacio, la
+cabeza se gasta y a veces suelta una **chispa sin prender**; entonces se repite más rápido. Fuera de la lija (cartón o
+aire) no pasa nada. Presión firme (aquí no se mide).
+**Girar el collarín.** Con el pulgar y el índice se toma el anillo moleteado y se gira un poco (un cuarto de vuelta lo abre
+del todo), mirando la flama; o con la yema se empuja su costado. Es un giro corto y controlado: **nunca brinca** de cerrado
+a abierto. Si se abre de más la flama se despega y se apaga (error real), pero eso pasa porque la mano giró de más, no
+porque el anillo saltó.
+**Dejar la caja.** Prendido el cerillo, la izquierda baja la caja a la mesa **a un lado, lejos del mechero** (nunca encima
+de la base ni junto al tubo) y la suelta; el cerillo prendido se queda en la derecha, fuera de la caja.
+
+### Parte 1 · causas encontradas
+- **(a) Página más ancha:** con «Controles alternativos» cerrado, su panel (`.mandos`, 331 px) seguía maquetado y salía
+  ~150 px por la derecha (de 185 a 516 en 360 px). En el Chrome de prueba no crea desplazamiento, pero sí en el navegador
+  de Gato al abrir y cerrar el panel (para apagar las manos hay que abrirlo). Arreglo: cerrado, el panel no se maqueta
+  (`display: none`), en mechero, separación y prensa. Pedido a A para `.alternativos` del kit.
+- **(b) La flama se apaga sola:** reproducido: `crearGiro` (kit/gestos.js) aceptaba cualquier salto de ángulo en un
+  movimiento; si el dedo (o varios movimientos que el cel junta en uno) pasa junto al eje, el ángulo brinca hasta 180° y el
+  collarín pasa de 59° a 90°: la flama «sopla» y a los 2.5 s se apaga con el gas saliendo. El aviso de «demasiado aire»
+  quedaba tapado 2 s después por «Se oye el gas salir». Lo mismo podía pasar con la palanca (gas a 0 y de regreso).
+  Arreglo: `crearGiro` ignora saltos de más de 90° en un movimiento y limita cada paso a 30°; con el gas saliendo, el
+  aviso de «demasiado aire» ya no se pisa. **(c) no era la causa de (b)**: la caja nunca tocó la flama ni el aire del tubo.
+- **(c) Caja sobre el mechero:** la izquierda subía la caja hacia el centro (frente al tubo) y al prender no la apartaba.
+  Ahora sube y se aparta a un lado (3.5 cm a la derecha, 1.5 cm al frente) y al prender la baja a la mesa ahí; el cerillo
+  sale de la caja en la derecha. Prueba: sin cruce entre la caja y la base, en todo el gesto.
+- **(d) Raspar natural no prendía** (varias causas):
+  1. La franja de la lija medía de 6 a 10 px en 360. Ahora mide al menos 40 px (20 por lado), con 10 px más allá de cada
+     punta.
+  2. Solo valía un trazo a lo largo y con cierta dirección. Ahora vale cualquier dirección o ángulo que pase la cabeza
+     por la franja rápido: se mide el tramo dentro de la franja, no el trazo entero.
+  3. Tras fallar, `acomodarAviso` bajaba el aviso encima de la lija y el siguiente trazo lo tocaba a él. Ahora el
+     cuerpo del aviso deja pasar los toques.
+  4. Al empezar de nuevo (reto, Guíame), el aviso viejo se quedaba con su «×» encima de la escena y se comía el
+     primer toque. Ahora `empezarDe` lo cierra. Esto también rompía «recorrer la manguera».
+
+  Si el trazo fue casi bueno (pasó por la lija al 60 % o más de la velocidad), sale una chispa sin prender y la mano
+  enseña el trazo. La velocidad mínima (`VMIN` = 0.45 px/ms) es provisional: **verificar** con trazos reales. Para
+  calibrarla, abrir `?trazos=1` en el cel, raspar unas 10 veces normal y unas 5 despacio, y mandarme la tabla
+  (px/ms, px en la lija, si prendió). Aquí solo hay eventos simulados.
+
+### Parte 2 · mano nueva (decisiones)
+- **Modelo:** `modelos/manos/fuentes/mano2.py` usa las mismas proporciones, poses y agarres de `mano.py` (que ahora se
+  importa sin exportar).
+  - **Cómo se arma:** cuerpos de alta resolución → remesh de vóxeles de 0.6 mm (una sola piel) → 30 pasadas de suavizado
+    → uñas (placa de 0.5 mm con su pliegue), pliegues de las falanges y arrugas del dorso como desplazamiento → decimado
+    a 6 501 vértices.
+  - **Tenar e hipotenar:** son relieves del mismo perfil de la palma, porque como cuerpos pegados dejaban un escalón.
+    El metacarpiano del pulgar se ensancha hacia la palma.
+  - **Peso:** 71 KB con meshopt (`mano2.glb`).
+- **Esqueleto:** 16 huesos (palma, más 3 por dedo y 3 en el pulgar).
+  - **Pesos:** calculados a lo largo de cada dedo; lejos del eje del dedo, la piel es de la palma (si no, la membrana
+    del pulgar se rasgaba).
+  - **Poses:** no van como animación. Van como giros por hueso en los extras, y `manos.js` los mezcla con los mismos
+    pesos suavizados (transición suave). La mano 1 sigue con sus morphs.
+  - **Límite:** al pellizcar queda un pliegue chico en la membrana del pulgar (casi no se ve en holograma).
+- **Holograma:**
+  - Borde fresnel que se apaga en el último tramo (sin pixelado, haya o no antialias). Probé `fwidth(ndv)` y apagaba
+    los pliegues interiores.
+  - Halo: la piel inflada 2.2 mm, de espaldas, con brillo suave solo alrededor de la mano.
+  - Interior degradado: más hacia los bordes y las puntas de los dedos.
+  - Escáner: líneas de ≈1 px cada 6 mm que bajan a 6 mm/s; se apagan cuando quedarían más juntas que los pixeles.
+  - Suave y Cristal usan el mismo modelo; Cristal va sin halo.
+- **Rendimiento:** la calidad «ligera» (dibujo por software, poca memoria, tarjeta débil) usa la mano 1.
+  - En swiftshader (CPU), con la mano llenando una pantalla de 390 px: mano 1 = 8 ms por cuadro, mano 2 = 26 ms
+    (5.5 ms son del halo). Con la CPU 6× más lenta: 10 y 30 ms.
+  - En la GPU de un cel, 13 000 triángulos con esqueleto son poca carga, pero **verificar** los 30 cps en el cel
+    barato (`manos/vista.html?una=base&medir=1`).
+  - Si la calidad baja a «ligera» con la página abierta, la mano ya cargada no cambia.
+  - La mano 1 (ligera) conserva el shader de la ronda 2 (define `SIMPLE`). Con el shader nuevo bajaba de 27 a 18 cps
+    en swiftshader; con `SIMPLE` volvió a 27–28.
+  - La prueba «no baja de 30 cps» (swiftshader) falla hoy también con el código anterior: la máquina va más lenta
+    (sin mano mide de 19 a 34 cps, según la corrida). Es ambiental; volver a correrla con la máquina libre.
+  - Con `CALIDAD=media` en swiftshader la mano 2 baja la página de 12 a 4 cps, y a ese ritmo fallan dos pruebas de
+    tiempo (soltar y «al irse deja chispas»: esperan 120 ms y no alcanza a dibujarse un cuadro). Separación con la
+    mano 2: 7/7.
+- **Visor:** `interactivos/manos/vista.html` muestra las dos manos en las 5 poses (`?estilo`, `?fondo=claro`, `?una=pose`,
+  `?medir=1`). Capturas `docs/pulido/manos/mano2-*.webp`.
+- **Disco lleno (14 dic):** las suites `captura-*.mjs` crean un perfil de Chrome `cdp-*` por corrida y no lo borran.
+  Llegaron a 1 595 carpetas y 101 GB en Temp; se borraron con OK de Gato. Las de mechero y separación ya borran su perfil; para las demás, ver pedido a A.
+
+## Encargo · Bugs de la prueba de Gato (mechero, 18:25), flama nueva y realismo ronda 2
+(`docs/arquitectura.md` no existe en el repo ni en main: no se pudo leer.)
+
+### Cómo lo hace una persona real (regla de gestos: se copia al 100 %)
+**Raspar un cerillo.** Primero lo saca del cajón y **lo vuelve a tomar** entre pulgar e índice, cerca de la cola: el jalón
+que lo saca no lo raspa. Apoya la cabeza en una punta de la lija y da **un solo trazo rápido** de 2–4 cm que pasa la cabeza
+**por encima de la lija**. Lo que cuenta es la cabeza sobre la lija, rápido. Frotar despacio no «carga» nada: la cabeza se
+gasta y no prende. Un jalón rápido en el aire o sobre el cartón tampoco prende. Tocar la lija con el dedo no es raspar.
+**El alambre en la flama.** La mano toma la pinza de madera por el mango y baja el alambre en vertical, despacio, mirando
+la flama, hasta que queda **justo arriba de la punta del cono azul claro de adentro**: ahí se pone al rojo. La otra mano
+no toca nada; el collarín no se toca mientras se mueve el alambre.
+**Girar el collarín.** Se toma con pulgar e índice **tocándolo**, nunca «cerca de él»; un dedo que baja junto al tubo no
+lo gira.
+**Avisos y mano.** Quien enseña habla desde arriba, sin poner la mano encima de lo que hace el alumno. La mano del alumno se
+ve, pero no tapa la caja ni la lija: en la vista «Raspar» ocupa a lo más un tercio de la pantalla.
+
+### Parte 1 · causas y arreglos
+- **(a) Prendía sin raspar.** Reproducido (`SOLO=prende`): `CER.sobre` acumulaba todo lo frotado sobre la lija durante el
+  gesto y `crearRaspar` prendía con cualquier tramo rápido. Frotar despacio y luego un jalón rápido **lejos** de la lija lo
+  prendía. Además `cercaDeLaLija` empezaba el raspado con tocar a 60 px de la lija (sin tomar el cerillo).
+  - **Arreglo (`mechero.js`):** sacarlo no lo raspa. Raspar empieza **tomando el cerillo** (el dedo sobre él: 36 px de
+    holgura). La cabeza sigue a la mano, y solo cuenta lo que **la cabeza** recorre sobre la lija en el trazo en curso, sin
+    pausas: al menos 30 px (o el 30 % de la lija en pantalla) a 0.45 px/ms o más. Tocar la caja o la lija sin tomar el
+    cerillo no hace nada. El trazo lento da «Muy despacio»; el rápido fuera, «Fuera de la lija no prende».
+  - **Demos de la mano:** ninguna deja el cerillo prendido (las 4 demos y la del Guíame; la mano nunca cambia el estado).
+  - **Calibración:** `?trazos=1` ahora anota la velocidad de la cabeza **sobre la lija**. Velocidad mínima = verificar,
+    como antes.
+- **(b) Paso 9 (alambre).** Reproducido (`SOLO=zonas`): en el cel la tarjeta del Guíame está **arriba** (y 202–354 a 360
+  px) y la vista «flama» dejaba el alambre (a 170 mm) justo debajo de ella. La flecha iba al centro de pinza, resorte,
+  nuez y alambre juntos.
+  - **Arreglo:** la vista «flama» encuadra de la boca hasta donde está el alambre, dentro de la franja que no tapa nada
+    (abajo de la tarjeta y las vistas, arriba de los chips y botones; `franjaLibre`/`enFranja`). La flecha va solo al
+    alambre. Un anillo azul claro tenue marca la altura de la punta del cono (en el paso 9 y al mover el alambre, con
+    flama azul). La mano toma la pinza y enseña el gesto una vez.
+- **(c) El aire bajó solo.** Reproducido (`SOLO=alambre`): junto al alambre o su soporte, en «Ver todo», la zona mínima
+  del kit (`kit/toques.js`: 20 px alrededor de una pieza chica) le da el dedo al collarín **sin tocarlo**. El dedo que baja
+  (para bajar el alambre) da vuelta alrededor del collarín: el aire pasó de 55° a 90° en la prueba.
+  - **Mitigación en la pieza:** en el paso del alambre (y mientras se arrastra), el collarín y la llave solo se agarran
+    tocándolos de verdad. Pedido a A abajo.
+- **(d) Avisos y mano.** Reproducido (`SOLO=zonas`): `acomodarAviso` (kit) bajaba el aviso a y ≈ 446, encima de la caja,
+  y en «Raspar» la mano ocupaba el 45 % de la pantalla.
+  - **Arreglo:** en el cel (vertical) el aviso va en la franja de arriba, entre el título y las vistas (encima de la
+    barra de estado mientras dura); `!important` porque el kit lo movía.
+  - La vista «Raspar» se alejó (0.075 → 0.1 m): la mano ocupa ≤ 1/3 y la lija sigue con su franja de 40 px.
+- **Pruebas nuevas:** `prende` (11), `zonas` (3 anchos × 7), `alambre` (reproducción y arreglo de (c)).
+  - `rejilla(paso)` dice qué agarra el dedo en cada punto (`*` = por zona).
+  - La suite borra su perfil de Chrome también si truena.
+
+### Parte 2 · cómo se ve una flama real de mechero (antes de dibujarla)
+- **Collarín cerrado (sin aire):** flama **amarilla** luminosa, alta (≈ 15 cm con la llave abierta), angosta, con la punta
+  que ondula y se mueve con cualquier corriente. Tiene orilla suave, no zigzag; abajo, junto a la boca, una franja azul
+  muy delgada. Ilumina la mesa y tizna lo que se le acerca. Casi no suena: un soplido suave.
+- **Abriendo el collarín:** el amarillo se recorre hacia arriba y se apaga poco a poco; crece un **manto azul** casi
+  transparente (se ve más en la orilla que en el centro). Se acorta y deja de ondular; aparece dentro un **cono azul
+  claro**, cada vez más marcado y con filo. No hay salto: es continuo.
+- **Abierto (flama azul):** ≈ 6 cm, firme, casi no parpadea; el cono interior de ≈ 2.7 cm, la parte más caliente justo
+  arriba de su punta. Suena un **zumbido** parejo (ruge).
+- **Demasiado aire:** ruge fuerte, tiembla, se **separa de la boca** (queda flotando un poco arriba) y se apaga.
+- **La llave** cambia el tamaño: con poco gas la flama es chiquita (de la misma forma); la palanca no da gas en sus primeros
+  grados y solo se ve cruzada cerrada (en 0).
+- **Arreglo (`flama.js`, nuevo):** la flama es un plano que mira a la cámara con un shader transparente (`depthWrite` en
+  falso): manto azul con orilla, lengua amarilla que sube con el aire, cono interior con filo, ruido para la orilla y un
+  parpadeo que baja con el aire. Todo depende de una sola mezcla continua (`smoothstep` del aire); la llave escala alto y
+  ancho; «sopla» la despega de la boca. La usan la flama del mechero, la calada (en la esprea) y la del cerillo.
+  Las flamas del GLB quedan ocultas. Sonido: el soplido baja y el **rugido** (ruido filtrado, `kit/sonido.js`) sube con el aire.
+
+### Parte 3 · realismo ronda 2 (cómo lo hace una persona real)
+- **Sal o arena de más:** con la cuchara se recoge la sobra del papel y se regresa al frasco. Nunca «toca para quitar».
+- **Agua de más:** se lleva la probeta a la tarja y se inclina hasta que baja a 50 mL.
+- **Inclinar y verter:** se inclina igual desde cualquier lado; volcar la cuchara de golpe sí se puede, pero se tira de más
+  y cuenta como error.
+- **Piseta (paso 6):** se apunta sobre la boca y se **aprieta**; si te quedas quieto, la mano te enseña a apretar.
+- **Llave:** cuarto de vuelta; los primeros 8° no dejan pasar gas (verificar) y al soltarla ahí cae a 0.
+
+### Parte 3 · qué quedó
+- **Sal o arena de más:** el toque al papel solo dice cómo. La cuchara sale vacía del frasco y va al papel; al ladearla
+  recoge lo que sobra (≤ 0.4 g) y, al volver, avisa «Regresaste X g». «Controles alternativos» regresa una pizca.
+- **Agua de más:** el toque solo dice cómo. Con más de 50.5 mL, la probeta va a la tarja (no al vaso); ladeada, tira el
+  agua poco a poco (de golpe, hasta 8 mL) y avisa al llegar a 50.
+- **Cualquier ángulo:** la probeta y los vasos se inclinan hacia cualquier lado (`SENTIDOS` = 0). La cuchara de golpe
+  sí vacía, tira el 15 % fuera y cuenta el error nuevo `cuchara_de_golpe`.
+- **Llave:** sin gas los primeros 8° (`LLAVE_0`, verificar); flama = 0.12 + 0.88 × gas (a 20°, 39 px contra 148 abierta);
+  al soltar la palanca bajo 8° cae a 0. En mechero, separación y los dos JSON del mechero (`gas` la calcula la página).
+- **Paso 6 (piseta):** quieta sobre la boca 0.7 s, la mano aprieta y afloja y el aviso dice «Ahora apriétala…». Si se
+  suelta ahí, la piseta se queda 6 s y la mano enseña el gesto una vez.
+- **Arranque (pedido de A):** la mesa se arma en dos etapas. Mechero, tripié, cápsula y pinzas (225 KB) se piden
+  **después** del «listo», en cuanto la mesa ya se puede usar (no se usan hasta el paso 10). Antes del «listo» bajan
+  ≈ 200 KB de GLB. Quité sus 4 precargas del index (`revisar-precargas` avisará de esos .glb: es a propósito).
+- **Medido** (`medir-arranque`, ligera, 3G): arranque 6.5 → **5.8 s** (tope 5: aún fuera), GLB antes del «listo» 377 → **196 KB**
+  (dentro). Lo que falta es red: el JS armado (256 KB) acaba de llegar a los 4.9 s, junto con la portada y los 6 GLB. Para
+  bajar de 5 s: diferir también embudo y soporte (56 KB) o partir el JS. Queda para la siguiente ronda.
+- **Pruebas:** separación completa 94/94 (con `ronda2` 11/11); mechero `llave` 5/5 y `errores` ok; termómetro 96/96 con la flama y la llave nuevas.
+- **Pendiente:** el cerillo de la **separación** todavía usa el raspado viejo (`crearRaspar`: un jalón rápido sobre la
+  caja). Hay que pasarle el de la Parte 1 (tomar el cerillo y pasar la cabeza por la lija).
+
+## Encargo (16 dic) · Manos con técnica segura y dos prácticas nuevas del mechero (prueba de la estructura)
+(`docs/arquitectura.md` no está en main: se leyó de `demo/microscopio`.)
+
+### Parte 0 · Diseño antes de programar
+Las dos prácticas viven en la página del mechero (`interactivos/mechero/`), en un módulo nuevo `practicas.js`; se eligen
+en la barra («Práctica»). Empiezan con el mechero ya encendido y preparado (encender ya es la práctica 1 y su Guíame);
+así cada Guíame pide solo lo nuevo. Datos con fuente al final de esta sección; lo que no se leyó dice «verificar».
+
+**Práctica 2 · Combustión completa e incompleta**
+- **Pregunta que solo se responde haciéndola:** ¿por qué la flama amarilla ensucia lo que toca y la azul no? Al poner la
+  misma cápsula fría en las dos flamas, el hollín (carbono) solo aparece con la amarilla: al gas le faltó oxígeno.
+- **SEP:** qui-10 «Las reacciones químicas…» (Química 3.°, p. 71), proceso 1 (reconoce reacciones por sus manifestaciones:
+  color de flama y hollín) y proceso 3 (energía: la combustión completa desprende más calor). Apoyo de nivel prepa
+  (`niveles.prepa`: combustión completa e incompleta).
+- **Guíame (un paso, una acción):** 1 Lleva las pinzas al borde de la cápsula (se cierran sobre él) · 2 Pon la cápsula en
+  la flama azul y cuenta hasta cinco · 3 Déjala en el azulejo y mírala · 4 Cierra el collarín: flama amarilla · 5 Toma otra
+  vez la cápsula con las pinzas · 6 Ponla en la flama amarilla unos segundos · 7 Déjala en el azulejo y mírala · 8 ¿Por qué
+  la amarilla dejó hollín? (respuesta en la tarjeta) · 9 Espera a que la cápsula se enfríe · 10 Limpia el hollín: frota el
+  papel sobre la cápsula · 11 Apaga: cierra la llave.
+- **La persona real:**
+  - *Tomar la cápsula con pinzas:* mano derecha, las pinzas de crisol tomadas por los mangos como tijeras (pulgar en un
+    brazo, índice y medio en el otro), llega **por un costado** al borde de la cápsula, abre un poco y cierra las puntas
+    estriadas sobre el borde. Mira las puntas. Si toma la cápsula con los dedos cuando está caliente: se quema.
+  - *Ponerla en la flama:* la levanta despacio con las pinzas horizontales y el brazo de lado; la cápsula entra por
+    arriba de la flama, el brazo y la mano quedan fuera de la columna de aire caliente, nunca encima. La sostiene quieta
+    unos segundos (5–10 s) mirando el fondo. Si suelta las pinzas sobre la flama: la cápsula cae sobre el mechero.
+  - *Dejarla en el azulejo:* la baja con las pinzas sobre el azulejo blanco (no sobre la mesa ni el papel) y abre.
+  - *Limpiar:* espera a que se enfríe (porcelana caliente quema aunque no se vea roja); toma la cápsula fría con la
+    izquierda y frota el hollín con un papel doblado, de ida y vuelta, con presión (3–6 pasadas), mirando el fondo.
+    Si frota caliente: se quema. Un toque no limpia.
+- **Errores y lo que se ve:** soltar sobre la flama → la cápsula cae, se despostilla y suena; frotar caliente → la mano
+  roja y el aviso de quemadura; tomar la cápsula caliente con los dedos → lo mismo; mano o pinzas por encima de la flama →
+  la mano rodea, se pone roja y el aviso dice por qué.
+- **Objetos nuevos:** pinzas para crisol (ya existen: Eisco CH0729B, `modelos/pinzas/`), cápsula de porcelana (ya existe:
+  Eisco CH0071C, `modelos/capsula/`), azulejo blanco (el de la separación) y una toalla de papel interdoblada (código,
+  como el alambre; verificar medidas).
+- **Datos:** hollín = carbono de la combustión incompleta (fuente al final); tiempo para que se vea: **verificar** (aquí
+  crece hasta negro en ≈ 6 s de flama amarilla, ilustrativo); temperatura a la que se puede tocar: 45 °C (el mismo
+  límite que la separación, verificar); enfriado de la porcelana: curva ilustrativa (verificar).
+
+**Práctica 3 · Calentar un tubo de ensayo**
+- **Pregunta:** ¿por qué el agua brinca fuera del tubo si calientas solo el fondo y sin mover, y cómo se evita? Solo se
+  ve calentando: quieto, el fondo se sobrecalienta y forma una burbuja grande que avienta el líquido; moviéndolo, el calor
+  se reparte y hierve tranquilo.
+- **SEP:** qui-10, proceso 3 (el agua absorbe la energía de la combustión y cambia de estado; manejo seguro del calor).
+- **Guíame:** 1 Toma el tubo con la pinza de madera: llévala al tubo, cerca de la boca · 2 Sácalo de la gradilla: súbelo ·
+  3 Inclínalo: lleva el fondo hacia la flama hasta unos 45°, con la boca hacia la pared · 4 Lleva el fondo del tubo a la
+  flama · 5 Muévelo de lado a lado en la flama hasta que hierva · 6 Regrésalo a la gradilla · 7 Apaga: cierra la llave.
+- **La persona real:**
+  - *Tomar con la pinza:* mano derecha aprieta los mangos de la pinza de madera (se abre la boca), la pone en el tubo a
+    unos 2–3 cm de la boca y suelta: el resorte la cierra. La pinza queda de lado, el mango apuntando hacia uno.
+  - *Inclinar:* con la muñeca, el tubo queda a unos 45°; la boca apunta a la pared o a donde no hay nadie, **nunca a sí
+    mismo ni a un compañero**. Mira la boca y el líquido.
+  - *Calentar:* el fondo (la parte con líquido) entra a la flama azul, por arriba del cono; la mano queda lejos y de lado
+    (la pinza mide ≈ 18 cm, verificar). Mueve el tubo de lado a lado sin parar (y agita un poco). Nunca lo deja quieto con
+    la flama en un solo punto.
+  - *Si lo hace mal:* quieto en el fondo → a los pocos segundos de estar caliente, el agua **brinca** y salpica por la
+    boca (error y peligro: la mano roja); con la boca hacia la cámara (una persona) → aviso de peligro y mano roja; casi
+    vertical → el aviso pide inclinarlo.
+- **Errores:** `tubo_quieto` (salpica), `boca_hacia_alguien`, `tubo_sin_inclinar` (aviso), `mano_sobre_flama` (Parte 1).
+- **Objetos nuevos (modelo Blender nuevo `modelos/tubo-ensayo/`):** tubo de ensayo de borosilicato con borde (verificar
+  modelo y medidas), pinza de madera para tubo con resorte de alambre (verificar modelo y medidas), gradilla de madera
+  (verificar). Fotos de referencia: abajo, cuando se leyeron.
+- **Datos:** ángulo ≈ 45°, boca lejos de personas, mover de lado a lado, llenar a lo más 1/3: fuente al final. El agua
+  del tubo: 1/3 de su capacidad. Ritmo de calentamiento y momento del brinco: ilustrativos (verificar).
+
+**Parte 1 · Manos con técnica segura (el mechero)**
+- *El alambre:* la mano derecha toma **la nuez de la pinza del soporte** (en la varilla, a 12 cm de la flama) con
+  pulgar e índice, **de lado**, y la baja despacio por la varilla; nunca toma el alambre ni la pinza encima de la flama.
+  Tocar el alambre encima de la flama → la mano roja y el aviso «se mueve desde la pinza del soporte».
+- *El cerillo:* se acerca a la boca **desde un costado**, horizontal, con la mano fuera de la columna de la flama; la
+  muñeca queda abajo y afuera.
+- *Ningún agarre por encima de la flama:* la mano se orienta desde un lado (la muñeca hacia afuera de la flama, del lado
+  del alumno). Si el dedo del alumno pasa por encima de la flama encendida, la mano y lo que lleva **rodean** la columna
+  caliente (se quedan en su orilla), la mano se pone **roja** y el aviso dice por qué («arriba de la flama sube aire a
+  cientos de grados»). Columna caliente: radio 3.5 cm y hasta 20 cm sobre la boca (verificar).
+- *Mano roja:* cualquier peligro (quemadura, salpicadura, boca hacia alguien, mano sobre la flama) la pinta de rojo
+  1.5 s con el aviso que explica por qué.
+
+### Fuentes de la Parte 0 (leídas por un agente; las citas, en `modelos/tubo-ensayo/datos.json`)
+- **Hollín y cápsula:** xaktly, https://xaktly.com/LabBurner.html: «holding a clean white ceramic evaporating dish or
+  crucible over the top of the flame (in the yellow area)… Black soot will accumulate on the white surface»; «Soot like
+  that can be burned back off by holding the ceramic in a well-adjusted (hot) flame». Flinn DC10512 (combustión
+  incompleta → carbono). Esperar a que enfríe: Flinn SN030.
+- **Tubo:** UW–Madison (boca lejos de personas, mover el tubo), Flinn SN030, Manitoba Appendix F (el brinco: «large bubbles
+  of steam erupting violently»), Wikipedia «Test tube holder» (la pinza a ≈ 3 cm de la boca), Kimble 65042-16150
+  (16 × 150 mm, 24 mL), Eisco CH0726A (pinza de madera 7.5", tubos de 11–19 mm). Fotos de referencia: CC0 de Commons.
+- **Verificar (sin fuente):** tiempo del hollín (xaktly dice ≈ 1 min, paráfrasis; aquí 6 s), limpiar con papel, el 45°
+  (solo en resúmenes), llenar a 1/3, ritmo de calentamiento (aquí ≈ 7 °C/s), momento del brinco, 45 °C para tocar,
+  columna caliente (3.5 cm de radio y 20 cm de alto), medidas de la pinza, el borde del tubo y la gradilla.
+
+### Qué quedó (16 dic)
+- **Parte 1:** la mano toma el alambre por la nuez del soporte, de lado (`orientarDesde` en `manos.js`); el cerillo llega
+  de costado y la mano rodea la columna caliente (`rodear` en `quemador.js` y `mechero.js`); tomar el alambre encima de
+  la flama → mano roja (`MANO.peligro`), aviso con el porqué y error `mano_sobre_flama`.
+- **Partes 2 y 3** (`interactivos/mechero/practicas.js`, «Práctica» en la barra; modelos y sonidos se piden al elegirla):
+  todo con gestos; un toque solo dice cómo. Pinzas por el mango → las puntas al borde → se cierran y, sin soltar, se lleva
+  la cápsula; azul = limpia (6 s quema el hollín), amarilla = el hollín crece y se ve en la pared de afuera; soltar sobre
+  la flama = cae. Papel: frotar de ida y vuelta (`kit/gestos.js` → `crearFrotar`, el kit cuenta las pasadas). Tubo: la
+  pinza se cierra cerca de la boca y el mismo arrastre lo saca; el dedo lleva el fondo a un lado (inclinar); quieto en la
+  flama → brinca y salpica; con vaivén → hierve; la boca hacia quien mira (al rodearlo con la vista) → aviso y mano roja.
+- **Guíame** de cada práctica con su demostración de la mano en cada gesto nuevo; completo con toques reales a 360, 390 y
+  412 @3 (`SOLO=guia2`). Pruebas: `seguro`, `combustion`, `tubo`, `practicas` en `captura-mechero.mjs`.
+- **Arranque:** 4.3 s (ligera), 4.5 s (media y alta), +13 KB; los modelos nuevos no cargan al abrir.
+
+### Causas encontradas (cada una con su prueba)
+- El contorno se recorría a sí mismo (agregaba hijos mientras recorría): pila desbordada al elegir la práctica.
+- Variables que no existían: `condicion.js` lee un nombre que falta como texto (verdadero) y los 5 errores nuevos se
+  contaban solos al elegir la práctica → el estado de las prácticas va en la página desde el inicio (prueba «elegirla no
+  cuenta ningún error»).
+- Las pinzas y la pinza de madera saltaban bajo el dedo (las puntas al dedo): ahora se toman por el mango.
+- Lo que se lleva a la flama iba en el plano de frente a la cámara: en pantalla «en la flama», en 3D adelante o atrás.
+  Ahora va en el plano vertical de la flama y su lugar (azulejo o gradilla).
+- La cámara se reencuadraba al cambiar de paso con algo en la mano: el tubo salía de la flama. Con el dedo puesto la cámara
+  no se mueve; la demostración del paso espera a que suelte (antes se perdía).
+- Inclinar con una esfera: visto desde arriba, «derecho» quedaba del lado de atrás y no se podía enderezar. Ahora se
+  inclina en el plano de frente (la boca a un lado); la boca hacia la persona sale al rodear el tubo con la vista.
+- El hollín no se veía (debajo) y salía en rayas (perfil con la pared de adentro): envolvente de afuera, 3 % más ancha.
+- Suite completa: el Guíame de «encender» contaba `mano_sobre_flama` (la prueba tomaba el alambre junto a la flama y la mano
+  del cerillo pasaba sobre la boca con el gas abierto y sin flama). La columna caliente empieza 1 cm arriba de la boca y la
+  mano solo se pone roja con un gesto en curso; las pruebas toman el alambre por la nuez (prueba: `guia` cuenta el error por paso).
+- La suite completa pasa de 25 min: la corro en dos mitades (`SOLO=…`); el tope global se ajusta con `TOPE_MS`.
+- Con la máquina cargada, la prueba del hollín fallaba: acercar la cápsula tardaba y la espera fija lo llenaba antes de medir. Ahora mide al llegar y 1 s después.
+
+### Hoja lado a lado (§15): `modelos/tubo-ensayo/capturas/lado-a-lado.webp` — mi calificación 4 · 3 · 4
+- Coinciden: la pinza de madera tipo pinza de ropa con resorte de alambre, tomada a ≈ 3 cm de la boca; el tubo de 16 ×
+  150 mm; la postura (tubo inclinado, la boca a un lado, nunca hacia una persona) es la de la foto «bien».
+- Diferencias: en la portada el vidrio sale gris azulado y casi opaco (en la página sí es transparente); la gradilla no
+  sale en las fotos (diseño de gradilla de madera de 6 huecos, verificar).
+
+### Decisiones tomadas sin preguntar
+- Las prácticas 2 y 3 empiezan con el mechero prendido y preparado (encender es la práctica 1).
+- Mangos hacia la derecha del alumno (hacia la cámara se veían cortos y la mano tapaba la cápsula y el tubo).
+- Papel, azulejo y vaivén hechos en código; el tubo, la pinza y la gradilla en Blender (`modelos/tubo-ensayo/`).
+- Ritmos ilustrativos (hollín 6 s, agua ≈ 7 °C/s) para que la práctica quepa en un minuto; quedan en «verificar».
+- Sonidos: declarados con respaldo; Gato elige entre los 3 candidatos de la sala (ninguno entra sin oírlo).
+
+## Encargo (17 dic) · Paso de las pinzas y «física visible»
+
+### Parte 1 · cómo toma una persona real las pinzas para crisol (regla de gestos)
+- **Qué mira:** los aros de los mangos (las pinzas Eisco tienen un aro en cada mango); la cápsula está en el azulejo.
+- **Mano y dedos:** la derecha mete el pulgar en un aro y el índice o el medio en el otro, como unas tijeras. La
+  izquierda no hace nada (o detiene el azulejo).
+- **Movimiento:** separa los aros (las puntas se abren unos 3 cm), lleva las puntas al borde de la cápsula, por el lado
+  más cercano a ella, a la altura del borde. Junta los aros: las puntas muerden el borde. Sin soltar, levanta despacio
+  (la cápsula pesa unos 40 g y se ladea si se toma muy cerca de la punta).
+- **Velocidad y fuerza:** lenta al acercar (1–2 s), firme al cerrar; si aprieta poco, la cápsula resbala.
+- **Si lo hace mal:** toma la cápsula con los dedos (si está caliente, quema); cierra las pinzas lejos del borde y no la
+  agarra; abre los aros sobre la flama y la cápsula cae.
+- **En la pieza:** la flecha apunta al aro (lo que se agarra), no al hueco entre los brazos. La mano holograma lo enseña
+  una vez: llega a los aros, las pinzas se abren y viajan con ella hasta el borde, se cierran. El texto nombra lo que se
+  ve: «toma las pinzas por los aros». Lo mismo en cada paso nuevo: la flecha va a lo que la mano agarra (aros de las pinzas,
+  mango de la pinza de madera, fondo del tubo para inclinarlo) y el texto nombra esa parte.
+
+### Parte 1 · qué quedó y causas encontradas (cada una con su prueba)
+- La flecha va a lo que la mano agarra: el aro de las pinzas (antes al centro de toda la pieza, que es el hueco entre los
+  brazos), el mango de la pinza de madera y la mitad de abajo del tubo para inclinarlo (`PR.flecha`; prueba: en cada paso
+  del Guíame la punta de la flecha queda a < 45 px del ancla).
+- La demostración mueve lo que la mano lleva: las pinzas se abren, viajan con la mano hasta el borde y se cierran; en los
+  demás pasos viajan la cápsula o el tubo; al terminar (o si el dedo la corta) todo regresa y el estado no cambia.
+- Los textos nombran la parte: «toma las pinzas por los aros», «por el mango de la pinza».
+- **Causa (nueva, salió al tomarlas por el aro):** con las puntas en el borde, los aros quedaban fuera de la pantalla y un
+  dedo real no puede salirse. «Ver todo» encuadraba las piezas donde están, no donde quedan al usarlas. Ahora la práctica da
+  marcas fijas (reposo y uso de aros, mango, fondo inclinado, orillas de azulejo, papel y gradilla) y lo que se mueve ya no
+  decide el encuadre. Prueba: «el dedo nunca tiene que salir de la pantalla» en todo el Guíame.
+- **Causa:** «Ver todo» se recalculaba con las pinzas movidas por la demostración y la cámara viajaba justo cuando el dedo
+  bajaba (el arrastre nunca llegaba al borde). Se arregla con lo mismo (las marcas fijas).
+- **Causa (prueba):** la punta de las pinzas se medía 6 mm arriba; en una vista baja eso la corría 3 cm en profundidad.
+
+### Parte 2 · física visible: cómo se ve cada fenómeno real (fuentes abiertas por un agente)
+- **Metal al rojo** (Wikipedia «Red heat», escala Chapman y Stirling; «Draper point»): nada abajo de ≈ 525 °C; rojo
+  apagado ≈ 600–700, rojo oscuro 700–815, cereza 815–980, naranja 980–1090, amarillo 1090–1260, blanco > 1300.
+  Flinn: el asa de nicromo se calienta «al rojo cereza» en la flama azul. Al sacarlo, el alambre delgado deja de brillar
+  en pocos segundos (verificar: 1–3 s). Las puntas de las pinzas de acero junto a la cápsula en la flama: rojo apagado
+  solo si pasan de 525 °C (verificar).
+- **Aire que tiembla** (Wikipedia «Heat haze», «Schlieren»): una distorsión que ondula sobre la flama y lo caliente; basta
+  ≈ 10 °C de diferencia; la pluma sube lisa y luego se rompe. Altura y cómo se apaga al enfriarse: verificar (la pongo
+  proporcional a la temperatura, de 2 a 4 veces el alto de lo caliente).
+- **Agua en el tubo** (Wikipedia «Nucleate boiling»): primero burbujitas de aire pegadas a la pared y al fondo (verificar:
+  desde ≈ 45 °C), crecen y se sueltan; cerca de 100 °C, burbujas de vapor que revientan al subir (el zumbido); luego
+  hierve. El vapor sale por la boca; la parte de arriba del vidrio, más fría, se empaña con gotitas (verificar).
+- **Cerillo** (U. de Bristol «The chemistry of matches»; Wikipedia «Match»): al raspar, chispa y destello; la cabeza
+  humea; la llama baja por el palito, que se ennegrece desde la cabeza y se consume; arde 10–15 s; al apagarse sale un
+  hilo de humo gris (verificar).
+- **Flama amarilla** (xaktly «Lab burner»; Wikipedia «Luminous flame»): brilla por hollín al rojo; deja hollín en lo que
+  toca (el plato blanco queda negro en ≈ 1 min) y la azul lo quema. Humo oscuro que sube: verificar (lo pongo solo con
+  algo frío metido en la amarilla, donde el hollín no alcanza a quemarse).
+- **Porcelana**: brilla solo arriba de 525 °C (verificar que llegue); «parece fría y sigue peligrosa» (proveedores).
+- No hallé fotos o videos libres concretos de cada fenómeno: la descripción sale de las fuentes de texto (pendiente para
+  la hoja lado a lado).
+
+### Parte 2 · cómo lo hago (todo sale de la temperatura de cada objeto)
+- Cada objeto guarda su temperatura (alambre `sonda_c`, cápsula `capsula_c`, puntas `pinzas_c`, agua `tubo_c`, vaho
+  `tubo_vaho`, cerillo `cerillo_quemado`) y se enfría con la ley de Newton. El color al rojo, el temblor, el humo, el
+  vapor y las burbujas se leen de ahí cada cuadro; no hay animaciones sueltas.
+- Temblor del aire: con algo caliente, la escena se pinta en una textura, se pasa a la pantalla y se vuelve a pintar solo
+  encima de lo caliente con un corrimiento ondulado. En calidad ligera no se pinta; las partículas bajan a la mitad.
+
+### Parte 2 · qué quedó y causas encontradas (cada una con su prueba, grupo `fisica`)
+- Alambre al rojo con su color de temperatura (cereza en la flama azul); afuera deja de brillar en ≈ 1–2 s y el aire deja de
+  temblar ya frío (< 120 °C). Flama: tiembla más la azul que la amarilla; apagada, nada. La amarilla echa humo oscuro, la azul no.
+- Cerillo: chispas al raspar, humo mientras arde, la madera se ennegrece desde la cabeza; al apagarse, un hilo de humo que se va.
+- Pinzas: las puntas se ponen al rojo con la cápsula en la flama; afuera se enfrían (brillo y temblor bajan). Tubo: a 60 °C
+  burbujitas pegadas sin vapor; cerca de hervir suben burbujas, sale vapor y el vidrio de arriba se empaña; frío, se seca.
+- **Causa 1 · el hilo de humo nunca se acababa**: al apagarse, el disparo «estaba prendido y ya no» se repetía cada cuadro
+  porque el estado anterior no se actualizaba durante el hilo. Ahora se guarda dónde se apagó y el estado avanza siempre.
+- **Causa 2 · la funda negra del cerillo era una placa de 3 cm**: la caja que mide el palito incluía la esfera invisible de
+  toque (2.4 cm de radio). Ahora solo mide la madera visible.
+- **Causa 3 · la captura de la flama amarilla salía en blanco**: copiar la pantalla para el temblor
+  (`copyFramebufferToTexture`) hacía que Chrome a veces presentara el lienzo vacío (la primera captura tras una espera; con
+  `readPixels` o en ligera no pasaba). Ahora la escena se pinta en una textura propia. Para que salga idéntica (lo traslúcido
+  se mezcla en sRGB como en la pantalla) el destino se marca `isXRRenderTarget` con RGBA8: en three r17x eso solo cambia el
+  espacio de color de salida. Prueba: 81 puntos iguales a `renderer.render` (diferencia 0) y la primera captura trae la escena.
+- Puntas de las pinzas (decisión, verificar): solo con el calor del borde (≈ 560 °C) apenas llegaban a 525 °C y no se
+  veían. Son delgadas y quedan en el gas de la flama que rodea la cápsula: van al 85 % del calor que recibe el fondo.
+- Pruebas que estaban mal: leían el vapor después del paso a 97 °C, y esperaban el brillo del alambre más de lo que dura.
+- Capturas: `docs/pulido/fisica/` (alambre-al-rojo, flama-amarilla-humo, cerillo-humo-y-madera-quemada,
+  pinzas-puntas-al-rojo, tubo-vapor-y-vidrio-empanado).
+- Falta: «tocarlo antes quema» de las puntas (la cápsula, el alambre y el tubo ya lo tienen), temblor sobre el cañón del
+  mechero, sonidos nuevos (siguen los de antes) y fotos o videos de referencia libres.
+
+## Encargo (18 dic) · mechero: errores de la prueba de Gato
+
+**Gestos reales, antes de programar (lección 14):**
+- **Pinzas de crisol.** Se toman como tijeras: el pulgar entra en un aro y el dedo medio (con el anular junto) en el otro;
+  el índice va estirado sobre el brazo, cerca del perno, y guía la punta. La palma queda hacia abajo y los dedos apuntan a
+  las puntas. Se abren y cierran separando pulgar y medio. Se mira la punta, no la mano. Mal hecho (tomarlas por los
+  brazos, cerca del perno): no cierran con fuerza y la cápsula se resbala.
+- **Pinza de madera del tubo.** El tubo va en la quijada, cerca de la boca (el cuello). La mano toma el extremo del mango
+  con el puño cerrado, el pulgar hacia el tubo y el dorso arriba; la muñeca gira para inclinar el tubo. Mal hecho (apretar
+  junto al resorte): la quijada se abre y el tubo se cae.
+- **Cerillo.** Va atravesado entre las yemas del pulgar, el índice y el medio, tomado por la cola; la cabeza queda libre y
+  lejos de los dedos. La muñeca queda del lado de afuera de la flama. Mal hecho (tomarlo cerca de la cabeza): quema.
+- **Mano junto a la flama.** El aire sube a cientos de grados encima de la boca; a un lado de la boca no quema (por ahí
+  se acerca el cerillo). La mano real se retira sola al sentir el calor: en la pieza se pone roja mientras esté ahí.
+
+**Qué quedó y causas encontradas:**
+1. **«Cannot read properties of undefined (reading 'userData')».** Causa: `elegir("combustion")` pide la cápsula y las
+   pinzas a la vez; en cuanto llegaba la cápsula ya estaba en `raices` y el ciclo (`paso`, `colocar`) usaba
+   `raices.pinzas.userData` sin tener las pinzas. En el cel casi siempre llegaban juntas; en la PC de Gato, no.
+   Reproducido retrasando 1.5 s `pinzas.glb` (grupo `carrera`: 4 fallas antes del arreglo). Arreglo de raíz: los modelos
+   de una práctica se publican juntos, cuando ya llegaron todos (`traidos` → `raices`).
+   Los tres Guíame (mechero, combustión y tubo) ahora se recorren completos también en PC (1552 × 762, con ratón):
+   `TAMANOS` en la suite.
+   **Segundo error de PC, encontrado por esa prueba:** en Guíame de las prácticas la cámara no paraba. Con la tarjeta arriba a
+   la izquierda, «Ver todo» pedía una mira debajo de la mesa; `kit/camara.js` no deja que la mira salga de la caja de la
+   pieza y la regresaba; el reajuste la volvía a pedir cada 0.6 s. El clic que caía en el viaje no agarraba las pinzas.
+   Arreglo: `alcanzable()` recorre la pose entera (cámara y mira) para que la mira quede dentro de esa caja.
+   Además, con ratón no se atinaba al hueco de los aros ni al de la pinza de madera: zonas de toque invisibles en ambos.
+   De paso: al cambiar de práctica se quedaban en la mesa el tubo y la pinza de madera de la anterior (ya se quitan).
+2. **Peligro en rojo.** Un solo lugar: `decidirPeligro()` en `mechero.js`, cada cuadro. Mide a cuánto está lo que la
+   mano tiene cerca (`aireEn`, lo caliente de la práctica con `PR.calorCerca`, y lo que la alcanzó de golpe con
+   `foco()`) o la punta de lo que lleva (`PR.herramienta`), y la tabla `PELIGROSO` dice desde cuántos grados es
+   peligroso (mano 49 °C con aviso desde 44 °C —Gato, 16 dic: `docs/referencias/calor.md`, que sube A—; pinza de madera
+   250 °C y papel 230 °C: **verificar**). Nadie más llama a
+   `MANO.peligro()`. Antes, junto a la flama el rojo duraba 1.5 s y se renovaba cada 2.5 s: a ratos se apagaba.
+   Segunda causa (la prueba la sacó): con el dedo quieto en el alambre sobre la flama, un cuadro lento vencía el reloj del
+   rojo y la mano se deshacía con el dedo todavía ahí. Ahora la mano se queda —y roja— mientras el dedo siga donde quema
+   y se va al soltar. Prueba (grupo `seguro`): 20 de 20 muestras rojas en 3 s; al soltar, ni roja ni visible.
+   Con la flama prendida la mano solo llega junto a ella por el alambre: el cerillo ya se guardó y los aros de las pinzas
+   quedan 10 cm hacia el alumno (ahí el aire no quema y la mano no se pone roja: correcto).
+3. **Aire caliente.** El corrimiento bajó de 2.5 a 1.1 px (en un cel de 900 px de alto) y lo que se sostiene (tubo, pinza
+   de madera, cápsula, pinzas, cerillo, alambre) no se deforma: su silueta se pinta aparte (`TEMBLOR.firme`, capa 1, a
+   media resolución) y el temblor no corre sus pixeles ni trae pixeles suyos a los de junto.
+4. **Una postura por objeto.** `mano.py`: posturas `aros`, `mango` y `cerillo` (mano 1 con shape keys y mano 2 con
+   huesos), cada una con su punto de agarre y su eje (`cv_<pose>_eje`). `manos.js`: `orientarEje` acomoda la mano a la
+   pieza (no a la cámara). El punto de agarre de las pinzas pasó del hueco entre los brazos al punto medio de los aros.
+5. **Celular.** La franja libre de la escena ahora descuenta el texto de ayuda y la fila de botones de abajo
+   (`franjaLibre`): «Ver todo» acomoda el mechero y la caja de cerillos en lo que queda.
+6. **Agarre del kit.** El carril A no lo ha subido a main (15 dic, 21:30): queda pendiente; ver «Pedidos».
+
+## Encargo (16 dic) · Balanza y separación al nivel del mechero
+
+### Parte 2 · balanza de triple brazo con técnica real (camino A; la de dos platillos con pesas queda como instrumento aparte)
+
+- **Cero y platillo limpio:** el platillo vacío se limpia frotando con el paño (`crearFrotar` del kit, 3 pasadas de ida y
+  vuelta; el paño sigue al dedo y la mancha se desvanece). Un toque ya no limpia: avisa que se frota. Alternativo: «Pasar
+  el paño» en «Controles alternativos».
+- **De la pesa grande a la chica:** al soltar una pesa chica (arriba de cero) sin que las grandes estén en su muesca se
+  cuenta el error `orden_pesas`. La flecha del Guíame ya señalaba la que sigue.
+- **Ojos a la altura del fiel:** variable `a_la_altura` (cámara a 15° o menos de la altura del fiel y de frente, o la
+  lectura de cerca). Paso nuevo «altura» en el Guíame (arrastrar hacia arriba en un espacio vacío); responder viendo desde
+  arriba no se acepta y cuenta `paralaje`. 15° es criterio mío: verificar.
+- **No recargarse:** un dedo quieto 0.7 s sobre la mesa junto a la balanza hace brincar el fiel y no lo deja parar
+  (`recargarse`); al quitarlo se detiene.
+- **Nada caliente:** el crisol tiene temperatura (`crisol_c`, 600 °C de ejemplo: verificar) y se enfría solo desde que
+  se toca o se pone. Usa `CALOR` y `TIBIO` de `mechero/quemador.js`: desde 49 °C no se deja tomar (mano roja,
+  `tocar_caliente`), de 44 a 49 °C avisa, y abajo de 44 °C ya no mueve el fiel. Física visible: el fondo al rojo arriba
+  de 525 °C y el aire que tiembla encima (`crearTemblor` de `mechero/fisica.js`; en calidad ligera no se pinta).
+- **Manos holograma** (`interactivos/manos/`): una postura por objeto con las poses que ya existen (pesas, monedas,
+  vidrio y crisol se pellizcan; el tornillo se gira; piedra y botella a mano llena; el paño con la palma; la base con las
+  dos manos). En cada paso del Guíame la mano hace sola el gesto una vez. Interruptor y estilo en «Controles alternativos».
+- **Prácticas** (`practicas` en balanza.json, selector arriba): «Pesar un sólido» (la de siempre, 16 pasos), «Pesar un
+  polvo» (por diferencia con el vidrio de reloj, 10 pasos) y «Pesar algo que estuvo al fuego» (8 pasos). Retos nuevos:
+  «el crisol» (secundaria) y «pesar sal» (prepa); 3 preguntas nuevas.
+- **Causas encontradas con las capturas:** la botella de 1 L, al frente, tapaba el fiel visto a su altura → su lugar pasó
+  atrás a la derecha (`muestras.js`). El aviso «todavía caliente» lo pisaba el de «llévala con el dedo» → se queda el
+  primero. La prueba «bajarla de golpe» dependía de la velocidad de la máquina → ahora manda la hora del dedo.
+- **Suite:** `captura-balanza.mjs` 231 ok, 0 fallas; grupo nuevo `tecnica` en 360, 390, 412 y PC; Guíame en 360/390/412.
+- **Página de prueba:** `plantilla/interactivos/balanza/prueba-gato.html`.
+- **Sin verificar:** nada probado con un dedo real en un celular; el panel «Controles alternativos» de la lectura de
+  cerca se ve cortado a la derecha en la captura de 412 px (no revisé si ya pasaba antes).
+
+### Parte 3 · separación: el cerillo del mechero y manos en decantar, filtrar y evaporar
+
+- **Una sola copia del raspado:** `interactivos/mechero/cerillo.js` (`crearCerillo`) lleva sacar el cerillo de la caja,
+  rasparlo en la lija (velocidad, chispas, trazos), las dos manos y sus demostraciones. Lo usan `mechero.js` (que bajó
+  de 1518 a 1336 líneas, sin cambio de comportamiento) y `separacion.js` (se quitó su raspado simple, `crearRaspar`).
+- **Separación, Guíame de 44 a 45 pasos:** paso nuevo «Saca un cerillo» antes de «Ráspalo en la lija»; variable
+  `cerillo_afuera`; vista «raspar» (la cámara se acerca a la caja; la izquierda la sostiene). Despacio o fuera de la lija
+  no prende; con el jalón rápido sí. Alternativo: «Raspar un cerillo».
+- **Postura por objeto** (`posturaDe`): vasos, probeta, anillo y cápsula a mano llena; cuchara, papel, pesas, agitador,
+  papel filtro y tela pellizcados; llave y collarín girando; pinzas por los aros. Tomar la cápsula caliente con el dedo:
+  mano roja (mismo `CALOR` de `quemador.js`).
+- **La mano enseña el gesto** una vez en cada paso del Guíame (`demoDelPaso`, `demoPieza`); la piseta conserva la suya.
+- **Causas encontradas:** al reducir lo que `mechero.js` toma del módulo dejé fuera `qCerillo` (dos usos de la mano):
+  `node --check` y el armado no lo ven; lo encontró la suite del mechero («qCerillo is not defined» en el paso «sacar»).
+  Dos pruebas de `captura-gestos.mjs` estaban viejas: la cuchara de golpe deja 3.4 g en el papel (15 % se tira, ronda 2)
+  y un toque a la caja ahora pide sacar el cerillo.
+- **Semáforo (error mío):** la marca de `turno.mjs` debe coincidir con el proceso propio (`captura-separacion`). Con
+  otra marca el semáforo ve mi suite como «otro carril» y la mata a los 8 s: perdí dos esperas así (12:10 y 14:07).
+- **Suite:** `captura-separacion.mjs` 113 ok, 0 fallas (85 sin el Guíame + Guíame de 45 pasos a 360, 390 y 412);
+  `captura-gestos.mjs` 46 ok y las 2 viejas corregidas (su grupo repetido: 10 ok); `captura-mechero.mjs` completa tras
+  el módulo: 342 ok, 0 fallas, en tres tandas. Cada tanda con su turno, la más larga de 19 min.
+- **Página de prueba:** `plantilla/interactivos/separacion/prueba-gato.html`.
+- **Sin verificar:** nada probado con un dedo real en un celular.
+
+### Pendientes que anotó A (mono y fallas previas, 16 dic) · qué quedó
+
+- **5 · Dinamómetro a 360 px, paso «Comparar» (razon):** la tarjeta bajaba a 417 px (mitad en 400) y la etiqueta «Cada
+  kilogramo pesa» salía cortada. En `dinamometro.css` (solo ≤ 374 px): el campo usa el ancho bajo los botones − y ×, y
+  se aprietan los huecos de la tarjeta. Grupo `tarjetas`: 4 de 4. No cambié el texto.
+- **6 · Vacunas a 360 y 390 px, paso «vacunar» sin flecha:** causa: `kit/paneles.js` le pone `top` en línea al aviso y
+  la página le pone `bottom`; con los dos, el aviso se estiraba, tapaba el patio y dejaba la barra «Vacunados» fuera de
+  la franja (por eso la flecha se escondía). Arreglo: `top: auto !important` en `vacunas.css` (cel). Eso destapó otra
+  falla real: al irse un aviso la mesa crecía, el tope del scroll bajaba y lo de abajo se recorría bajo el dedo (un toque
+  a la predicción movía la barra a 80 %); ahora `acomodarMesa` espera a que no haya dedo. Suite: 83 de 83.
+- **1 · Probeta, cámara en NaN:** reproducido con el guion de A (`repro-mono-probeta.mjs`, copia en mi scratchpad): si
+  la lectura de cerca se abre con un giro de dos dedos a medias, el lienzo queda en 0 × 0 y OrbitControls divide entre
+  cero. Aquí **no** se recuperaba sola: seguía en NaN al volver a la mesa. Arreglo en `probeta.js`: los controles se
+  apagan mientras la lectura de cerca está abierta. Guion dos veces sin NaN; suite 103 ok, 0 fallas.
+- **2 · Separación a 360 px, lista de pasos encimada:** en cel la lista va de nueve por fila (5 filas, no 8) y la
+  tarjeta desplegada queda por encima de la lectura de brazos y de «Controles alternativos» (`separacion.css`). Prueba
+  nueva en `extras` (360 × 640: los 45 pasos visibles, la tarjeta no llega a los botones): 7 ok.
+- **3 · Pellizcar sobre un panel agranda la página:** no lo arreglé pieza por pieza, como pidió A. Va como pedido abajo.
+- **Encontrado de paso, sin arreglar:** `captura-dinamometro.mjs`, grupo `prueba` (390 px): truena en el reto 1 porque
+  `pantalla("cero")` da null (el tornillo de cero no se puede tocar en «Ver todo»: queda arriba, tras la barra de vistas
+  y el aviso). Sale igual dos veces. Mi cambio de hoy solo aplica a ≤ 374 px, así que no viene de él; no busqué desde
+  qué commit pasa. El resto de la suite: 93 ok antes del tronido y `extras` 6 de 6.
+
+### Parte 4 · suites de las tres piezas (360, 390, 412 y PC)
+
+| Suite | Resultado | Notas |
+|---|---|---|
+| `captura-balanza.mjs` | 231 ok, 0 fallas | corrida con el commit 9edaf7c; la balanza no cambió después |
+| `captura-mechero.mjs` (completa) | 342 ok, 0 fallas | tres tandas, ya con `cerillo.js` |
+| `captura-separacion.mjs` | 113 ok, 0 fallas | Guíame de 45 pasos a 360, 390 y 412; tras el arreglo de la lista solo se repitió `extras` (7 ok) |
+| `captura-gestos.mjs` (separación) | 46 ok + 2 pruebas viejas corregidas | su grupo repetido: 10 ok |
+| `captura-termometro.mjs` | 96 ok, 0 fallas | corrida hoy antes de la parte 3; no cambió después |
+
+Cada tanda con su turno del semáforo; la más larga duró 19 min.
+
+## Encargo (16 dic, tarde) · bisect del dinamómetro, pedidos de la balanza y rediseño de manos
+
+### Parte 2 · pedidos de Gato de la balanza (16 dic; los pasó el coordinador y Gato confirmó la lectura)
+
+1. **Perilla del cero con tope:** ±1.5 g (unas 5 vueltas por lado). Al llegar se siente y avisa; no gira en vacío.
+2. **«Ajustar el cero»:** la cámara encuadra la perilla y el fiel juntos.
+3. **Paso de la pesa de 10 g:** aviso «ya casi» cuando el fiel se acerca a la raya.
+
+**Cómo quedó (programado el 16 dic; falta correrlo: espera turno del semáforo):**
+- Tope: la perilla ya paraba en ±1.5 g y el kit vibra al llegar; faltaba decirlo. Al seguir girando en el tope sale «La
+  perilla llegó a su tope…» una vez por gesto (`balanza.js`, junto a `GIRO_CERO.mover`).
+- Encuadre: vista nueva «ajuste» (`CAM.verTodo` con la perilla y el fiel); la usa el paso `ajustar` en `VISTA_PASO`.
+- «Ya casi»: en el paso `p10`, al mover la pesa de 10 g con el desequilibrio entre 0.05 y 0.5 g; se rearma al alejarse
+  más de 1 g (`yaCasi`). El 0.5 g es criterio mío: verificar con Gato.
+- Pruebas nuevas en el grupo `tecnica` de `captura-balanza.mjs` (tope, encuadre, «ya casi»), sin correr todavía.
+
+### Parte 3 · rediseño de manos: tres variantes para que Gato elija
+
+- **Página de prueba:** `plantilla/interactivos/manos/variantes.html`. La mano de hoy y tres propuestas, lado a lado,
+  sobre un vaso claro y una pieza oscura. Control «Qué tan cerca estás del lugar correcto» (0 a 100 %), cuatro posturas,
+  fondo oscuro, dar vuelta y peligro (rojo). «Usar en las piezas» guarda la variante en el aparato (`cv-manos-estilo`) y
+  las piezas la usan al abrirlas; no cambia lo que ve nadie más.
+- **Las tres** (estilos nuevos en `ESTILOS` de `manos.js`; los tres de antes no cambian): **A · Contorno** (línea azul
+  en el borde, nada adentro), **B · Bruma** (borde ancho y suave, relleno leve y halo), **C · Tinta** (añil del Códice,
+  relleno leve). Ninguna suma luz (mezcla normal): se leen igual en fondo claro, que es el de las piezas.
+- **Fresnel sin pliegues:** el borde se calcula con normales alisadas (`alisar`, 14 pasadas al cargar la mano 2) y la
+  mano escribe antes su profundidad (`solido`), así no se ve el borde de un dedo a través de otro.
+- **Antes de la muñeca:** la opacidad baja a cero de la palma hacia la muñeca (`muneca`); ya no se ve el corte.
+- **Cercanía:** `MANO.intensidad(0…1)` ya existía; en las variantes lo lejano queda casi invisible (`kmin` 0.12 a 0.18,
+  antes 0.45). **Falta** (cuando Gato elija): que cada pieza mande la cercanía real al lugar correcto; hoy mandan
+  valores fijos en casi todos los gestos.
+- **Comprobado:** los seis estilos cargan sin errores con la mano 1 (ligera) y la mano 2 en `manos/vista.html`.
+  **Sin correr:** las suites de las piezas con el `manos.js` nuevo (esperan turno del semáforo).
+
+## Encargo (16 dic, noche) · pedidos de Gato del mechero (lo probó en su cel; los pasó el coordinador)
+
+1. **Collarín:** girarlo es tedioso por el límite de movimiento. Que una vuelta del dedo lo gire más y se pueda girar
+   seguido sin soltar; de cerrado a abierto en uno o dos gestos.
+2. **Sonidos cruzados:** al sacar el cerillo suena a cerillo encendiéndose y al terminar de abrir la llave del gas suena
+   algo del microscopio. Corregirlos y agregar una prueba que registre qué suena en cada paso del Guíame.
+3. **No tocar:** la mano que se queda pegada a la palanca (va en Maitl, de A; llega con la migración).
+
+**Cómo quedó (programado el 16 dic; falta correrlo: espera turno del semáforo):**
+- **Collarín** (`mechero.js` y `separacion.js`): el dedo y el collarín giran igual (antes el collarín giraba la mitad):
+  un cuarto de vuelta lo abre del todo. El giro ya era continuo; junto al eje (22 px, antes 14) el dedo no cuenta, para
+  que no brinque y apague la flama. Ojo: la flama azul queda en 54° de dedo (antes 108°); si a Gato le resulta brusco, se
+  baja la ganancia a 0.75.
+- **Sacar el cerillo** (`cerillo.js`): sonaba `mechero/cerillo` (el de encender). Ahora `mechero/caja-cerillos`.
+- **Tope de la llave** (`quemador.js`): sonaba `sonar.interruptor()`, el clic genérico de interruptor (el del
+  microscopio). Ahora `mechero/llave-tope`. Los dos objetos nuevos no tienen archivo: suena un respaldo sintetizado
+  (un diente y un golpe sordo) hasta que Gato elija en la sala de sonidos.
+- **Prueba** (`captura-mechero.mjs`, grupo `guia`, a 412 px): prende el sonido, guarda lo que el kit registra en cada
+  paso y falla si suena algo que no es de ese paso o falta lo que debe sonar (tablas `SUYOS` y `DEBE`).
+- **Siguen con respaldo prestado** (no los cambié; la prueba los deja pasar en su paso): la manguera suena a vidrio, el
+  alambre y las casillas de «Prepárate» al clic de interruptor. Se quitan cuando la sala les dé archivo.
+
+## Pedidos
+- **C → A · pellizcar sobre un panel agranda la página (punto 3 del mono):** de acuerdo en resolverlo una vez en el
+  kit. Sugerencia: `touch-action: pan-x pan-y` en la carcasa (`.escena`, paneles y tarjetas de `demo.css`), que deja
+  el scroll y quita el zoom de dos dedos; el lienzo ya tiene `none`. Ojo: quita el zoom a quien lo usa para leer.
+  **Verificar en un cel real** (yo no lo medí en uno).
+- **C → A · `kit/paneles.js` mueve el aviso con `top` en línea:** si la pieza lo ancla con `bottom`, el aviso se
+  estira (vacunas, 16 dic; lo resolví en la página con `top: auto !important`). Sugiero que `acomodarAviso` no toque
+  avisos anclados por abajo, o que mueva `bottom`.
+- **C → A · `CAM.verTodo` puede pedir una mira fuera de la caja de la pieza (PC, tarjeta de Guíame alta):** el mismo
+  kit la regresa en `revisar()` (`controles.target.clamp`) y quien reajusta «Ver todo» entra en un ciclo. En el mechero lo
+  resuelvo con `alcanzable()`; sugiero que `verTodo` devuelva ya la pose recorrida. Separación y termómetro usan el mismo
+  reajuste: no lo vi en ellos, pero no los probé a 1552 × 762.
+- **C ← A · agarre del kit (encargo de Gato, 18 dic):** cuando esté en main, conecto el mechero a él y quito lo propio
+  (`PR.mano()`, `PR.postura()`, `qCerillo` y `seguirMano` en `mechero.js`). Lo que el kit necesita de la mano: postura
+  por objeto (`aros`, `mango`, `cerillo`), su punto de agarre y su eje; ya están en `manos/mano*.glb`.
+- **C → A · `kit/condicion.js` lee una variable que no existe como su propio nombre (verdadero):** un error con
+  `cuando` de una variable que la página aún no tiene se cuenta solo (mechero, 16 dic). Sugiero que el kit avise en la consola
+  (o la lea como falso) cuando falta la variable.
+- **C → A · `docs/fidelidad.md`:** agregar el tubo de ensayo con su hoja (`modelos/tubo-ensayo/capturas/lado-a-lado.webp`,
+  fotos CC0 de B.Lachner) y mi calificación 4 · 3 · 4; no lo escribo porque el archivo no es de mi carril.
+- **C → A · `npm run revisar:duenos` no está en main** (solo en `demo/microscopio`); lo corrí desde esa rama: todo bien.
+- **C → A · un giro no se da por zona (`kit/toques.js`):** la zona mínima de 40 px (20 px alrededor de una pieza chica) le
+  da el dedo a una perilla o collarín que el dedo no tocó. Para arrastres está bien; para un **giro** es peligroso: el dedo
+  que pasa junto a la pieza la gira sin querer (mechero, 18:25: el aire bajó de 61 % a 21 % al mover el alambre). Sugiero
+  una bandera `soloDirecto` por pieza en `candidatosDe`. En el mechero lo mitigo en el paso del alambre.
+- **C → A · avisos en la franja de arriba (`kit/paneles.js` → `acomodarAviso`):** Gato pide que los avisos vayan arriba y
+  nunca encima de la pieza que se usa. En el mechero lo fijo con CSS `!important`; sugiero que el kit los ponga arriba en el
+  cel en vez de bajarlos al primer hueco.
+- **C → A · perfiles de Chrome de las suites:** cada `captura-*.mjs` abre Chrome con `--user-data-dir=mkdtempSync("cdp-")` y
+  nunca lo borra (≈200 MB por corrida; el 14 dic llenaron el disco). Sugiero que el bloque común borre el perfil al cerrar Chrome
+  (`rmSync(perfil, { recursive: true, force: true })` tras `ch.kill()`), como `captura-gestos.mjs`. No lo toco porque son
+  suites de todos los carriles.
+- **C → A · avisos sobre la pieza que se usa (`kit/paneles.js` → `acomodarAviso`):** en el cel baja el aviso al primer hueco sin
+  botones, que suele ser el centro de la escena 3D; en el mechero quedaba sobre la lija y se quedaba con el siguiente trazo.
+  En mis páginas el cuerpo del aviso ya deja pasar los toques (solo el × los recibe) y la vista «Raspar» deja la caja a la
+  derecha. Sugiero que el kit le pida a la pieza una zona a evitar (lo que se está tocando).
+- **C → A · `.alternativos` cerrado del kit (`kit/demo.css`):** cerrado, `.mandos` sigue maquetado y sale de la pantalla
+  por la derecha; en mechero, separación y prensa lo oculto con `.m-alternativos:not([open]) .mandos { display: none; }`. Sugiero
+  lo mismo en el kit para las demás piezas.
+- **C → A · `CAM.verTodo` con `marco: true` y `evitar`:** mide la pieza para la franja sin lo de `evitar`, pero la centra
+  en el marco del kit, que no lo cuenta (solo mira el 40 % del centro). A 360 px la caja de cerillos quedaba bajo el chip
+  «Prepárate». Mechero y separación corren la mira la mitad de la diferencia (`verTodo()` con comentario `shortcut:`);
+  en cuanto el kit lo corrija, se quita.
+- **C → A · mover `interactivos/manos/` al kit:** `manos.js` es reutilizable (solo pide escena, renderer, cargador y
+  url); vive fuera de `kit/` porque el kit es de A. Al moverlo, mechero y separación solo cambian el import.
+
+## Noche del 16 al 17 dic (encargo de noche)
+
+Commits: `8fe8170` (bitácora de bugs y revisión de los choques de A), `1bb9e6c` (balanza: 3 pedidos y encaje tras reto), `de43efd` (cerillo: #2, #3, #4 de A), `1dc64d1` (dinamómetro: aviso del reto), `a36788e` (mechero, separación y termómetro: collarín,
+sonidos, llave del gas, cerillo afuera, pinzas y platillo, cámara con el dedo puesto, llave del termómetro, columna cortada).
+
+| Suite | Resultado | Notas |
+|---|---|---|
+| `captura-mechero.mjs` (completa, 3 tandas) | 346 ok, 0 fallas | con `a36788e` |
+| `captura-separacion.mjs` sin Guíame | 86 ok, 0 fallas | con `a36788e` y el `manos.js` nuevo |
+| `captura-separacion.mjs` `guia` | 23 ok, 1 falla | recuperación 100.1 % a 412 px: la prueba no daba margen a las dos lecturas de ±0.05 g; corregida (≤ 101 %) |
+| `captura-gestos.mjs` | 19 ok, 0 fallas | `pinzas,collarin,llave,cerillo`, con la prueba nueva de la cápsula del platillo |
+| `captura-termometro.mjs` (completa) | 97 ok, 0 fallas | con la prueba nueva de la llave casi cerrada |
+| `captura-dinamometro.mjs` | 7 de 7 (`prueba`) + 96 de 96 (resto) | el tronido del reto 1 era el aviso «¡Reto!» encima de la tuerca del cero: ya no sale si la tarjeta del reto trae el texto |
+| `captura-balanza.mjs` | 126 ok (resto) + 135 ok (`tecnica,errores` repetidos), 0 fallas | las 2 fallas de la primera corrida eran de pruebas mías; corregidas |
+| `captura-mechero.mjs` `prende` | 15 ok, 0 fallas | con los arreglos #2, #3 y #4 de la revisión de A |
+
+Turno: desde las 23:38 uso el `turno.mjs` de A (fila justa) encima del mío, sin commit (A lo fusiona).
 ## Pendientes anotados por A · prueba del «mono» en todas las piezas del kit (16 dic)
 
 Los escribió el carril A por encargo expreso de Gato (encargo A del 16 dic, parte 6: «reporta cada falla que encuentres
@@ -1282,3 +2160,9 @@ Caquiztli y ajustes.js»). Manual corto en `docs/sonido.md` §0. Cuando pases ca
    elegida se recuerda solo en el aparato.
 3. **Paneles sin pellizco (bug 3):** si quieres que un panel de pantalla completa no agrande la página, ponle
    `data-sin-pellizco` a su `.ocular` (`kit/demo.css`). Es opcional porque quita el zoom de accesibilidad ahí.
+
+## C → A · 18 dic · Caquiztli y suites con el armado nuevo
+
+- **Hecho:** las 9 piezas suenan con `S.suena`/`S.mueve` (mechero 5f281fe, separación 71a5207, balanza 101e0b6, termómetro a6ba028, dinamómetro 1583f8a; armados dcf654e). manos.js lee el estilo con kit/ajustes.js y no sale con «Preparar para proyector» (540a799). revisar:sonido TODO BIEN (1006).
+- **Faltan en el vocabulario** (no los inventé): una acción «apagar» para `mechero/cerillo.apaga` y `mechero/flama.apaga`, y los continuos de Ollin (§3.3) para el gas, la flama, el rugido y el alambre al rojo. Mientras tanto el mechero los deja con `declararSonidos` + roce.
+- **Regresión del kit (pido a A):** la línea `caja.min.y = suelo;` de `kit/camara.js` (16 dic, «hacia abajo no hay holgura») tumba 66 pruebas del mechero (prácticas tubo y combustión no pasan de «tomar» a 360–412 px; el dedo sale de la pantalla; «cámara quieta» en Guíame; retos «punto caliente» y «apagar bien»), y 2 de la técnica de balanza (fuego a 390, «Ajustar el cero» a 1280). Con esa sola línea quitada (prueba local, sin commit), pasan todas: mechero 107 + 25 sin fallas y balanza técnica 62 sin fallas. Parece que el punto que miran las vistas de esas piezas queda abajo de lo más bajo de `mallas()` (las mallas tocables no incluyen la mesa). No toqué el kit.

@@ -17,9 +17,12 @@ import { crearCamara } from "../kit/camara.js";
 import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
-import { sonar, alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
-import { preparar, tocar as suena } from "../sonidos-piezas/sonidos.js";   // sonido propio (CC0): el resorte al colgarle un cilindro
-preparar(["resorte"]);
+import { alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { crearSonido } from "../kit/caquiztli.js";
+import { reflejarEnPagina } from "../kit/ajustes.js";
+// 17 dic · Caquiztli: la pieza dice qué pasó y el motor elige el sonido (kit/sonidos/eventos.js)
+const S = crearSonido({ pieza: "dinamometro" });
+reflejarEnPagina();
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
 import { crearGuiame } from "../kit/guiame.js";
@@ -69,8 +72,8 @@ function estado() {
 }
 
 // el disco (oscila hacia la lectura) y la aguja de la balanza (hacia el desequilibrio)
-const DISCO = crearResorte({ frecuencia: 1.9, amortiguamiento: 0.2, min: -0.2, max: 5.4, alTope: (f) => { sonar.tope(f); vibrar(25); } });
-const FIEL = crearResorte({ frecuencia: 0.85, amortiguamiento: 0.24, min: -TOPE, max: TOPE, alTope: (f) => { if (f > 0.1) sonar.tope(f * 0.5); } });
+const DISCO = crearResorte({ frecuencia: 1.9, amortiguamiento: 0.2, min: -0.2, max: 5.4, alTope: (f) => { S.suena("resorte.tope", { fuerza: f }); vibrar(25); } });
+const FIEL = crearResorte({ frecuencia: 0.85, amortiguamiento: 0.24, min: -TOPE, max: TOPE, alTope: (f) => { if (f > 0.1) S.suena("fiel.tope", { fuerza: f * 0.5 }); } });
 let tQuietoD = 0, tQuietoF = 0;
 
 // ---------------------------------------------------------------- escena
@@ -255,20 +258,20 @@ function ponerEn(id, lugar, { animar = true, sonido = true } = {}) {
   if (antes === "platillo" || lugar === "platillo") E.fiel_quieto = false;
   o.anim = animar ? { de: o.g.position.clone(), t0: performance.now(), dur: lugar === "mesa" ? 420 : 300 } : null;
   if (!animar) o.g.position.copy(metaDe(id));
-  if (sonido) { if (lugar === "gancho") { suena("resorte", { gan: 0.7 }); vibrar(20); } else if (lugar === "platillo") { sonar.pesa(); vibrar(12); } else sonar.vidrio(); }
+  if (sonido) { if (lugar === "gancho") { S.suena("objeto.cuelga", { fuerza: 0.7 }); vibrar(20); } else if (lugar === "platillo") { S.suena("objeto.platillo"); vibrar(12); } else S.suena("objeto.mesa"); }
   // con el dinamómetro de cerca, la cámara sigue al disco
   if (vistaNormal === "dinamometro" && !orbitado && (antes === "gancho" || lugar === "gancho")) setTimeout(() => { if (vistaNormal === "dinamometro" && !orbitado) viajar(poseVista("dinamometro"), 700); }, 350);
   cambio();
   return true;
 }
 const aMesa = (id) => ponerEn(id, "mesa");
-function todoAMesa() { for (const id of OBJ) if (OB[id].lugar !== "mesa") ponerEn(id, "mesa", { sonido: false }); sonar.vidrio(); }
+function todoAMesa() { for (const id of OBJ) if (OB[id].lugar !== "mesa") ponerEn(id, "mesa", { sonido: false }); S.suena("objeto.mesa"); }
 
 // ---------------------------------------------------------------- tuerca, jalón y pesas de la balanza
 function moverCero(mm) {
   const antes = E.cero_mm;
   E.cero_mm = Math.round(limitar(mm, -4, 4) * 10) / 10;
-  if (Math.floor(antes * 5) !== Math.floor(E.cero_mm * 5)) { sonar.trinquete(0.4); vibrar(4); }
+  if (Math.floor(antes * 5) !== Math.floor(E.cero_mm * 5)) { S.suena("tuerca.diente", { fuerza: 0.4 }); vibrar(4); }
   if (E.deformado && Math.abs(E.cero_mm) < 0.25) E.deformado = false;
   E.indicador_quieto = false;
   cambio();
@@ -286,7 +289,7 @@ function soltarJalon() {
   if (jaloDeMas) {                                   // el resorte quedó estirado: sin nada ya no regresa al 0
     jaloDeMas = false; E.deformado = true; E.cero_mm = Math.round(limitar(E.cero_mm + 1, -4, 4) * 10) / 10;
   }
-  sonar.revolver?.();
+  S.suena("resorte.suelta");   // regresa y oscila: el mismo sonido de estirarse (resorte.oscila del inventario)
   cambio();
 }
 function moverPesa(c, g, soltar = true) {
@@ -295,8 +298,8 @@ function moverPesa(c, g, soltar = true) {
   if (c === "jinete_10" || soltar) v = Math.round(v / p.paso) * p.paso;
   v = +v.toFixed(c === "jinete_10" ? 1 : 3);
   E[c] = v;
-  if (soltar && p.paso >= 10 && v !== antes) { sonar.pesa(); vibrar(10); }
-  else if (c === "jinete_10" && Math.round(v * 2) !== Math.round(antes * 2)) sonar.trinquete(0.15);
+  if (soltar && p.paso >= 10 && v !== antes) { S.suena("pesa.encaja"); vibrar(10); }
+  else if (c === "jinete_10" && Math.round(v * 2) !== Math.round(antes * 2)) S.suena("pesa.diente", { fuerza: 0.15 });
   E.fiel_quieto = false;
   cambio();
 }
@@ -387,7 +390,7 @@ function responder(variable, v) {
     if (!ok && malos.length) setTimeout(() => aviso(TEXTO_LECTURA[malos[0].id](s), 6500), 50);
     mostrarCampoReto(); cambio(); return true;
   }
-  if (malos.length) { vibrar(30); sonar.tope(0.3); cambio(); return TEXTO_LECTURA[malos[0].id](s); }
+  if (malos.length) { vibrar(30); S.suena("error.avisa", { fuerza: 0.3 }); cambio(); return TEXTO_LECTURA[malos[0].id](s); }
   if (variable === "respuesta_peso") {
     if (E.colgado === "nada") return "Primero cuelga un objeto del gancho.";
     if (Math.abs(v - s.lectura_N) > 0.05 + 1e-9) { cambio(); return "No coincide: cuenta las rayitas desde el 0 de la escala de la izquierda; cada una vale 0.1 N."; }
@@ -404,7 +407,7 @@ function responder(variable, v) {
     aviso(`¡Eso! Cada kilogramo pesa unos ${v} N: por eso 100 g pesan casi 1 N.`, 4000);
   }
   E.objetos_medidos = OBJ.filter((id) => E.tabla[id]?.peso != null && E.tabla[id]?.masa != null).length;
-  sonar.revolver?.(); vibrar(10);
+  S.suena("respuesta.bien"); vibrar(10);
   if (!$("tabla").hidden) abrirTabla(true);
   cambio();
   return true;
@@ -498,7 +501,8 @@ function prepararKit() {
   };
   const retos = L.retos.filter((r) => r.condiciones.length && r.condiciones.every((c) => c.f)).map((r) => retoDeDatos(r, {
     empezar: () => { if (GUIAME.G.activa) abrirGuia(false); irA("completa"); cambio(); },
-    alEmpezar: (x) => { aviso(`¡Reto! ${x.datos.texto}`); mostrarCampoReto(); cambio(); },
+    // si el reto pide escribir, su tarjeta ya trae el texto: el aviso lo repetía y en cel tapaba la tuerca del cero 4.5 s
+    alEmpezar: (x) => { if (!x.datos.pide) aviso(`¡Reto! ${x.datos.texto}`); mostrarCampoReto(); cambio(); },
     bien: BIEN[r.id] || "¡Reto logrado!",
     fueraDeTiempo: "Se acabó el tiempo. Recuerda: cero antes de colgar, disco quieto y la escala de la izquierda (N).",
   }));
@@ -723,6 +727,8 @@ function conectarToques() {
     const dx = ev.clientX - gesto.x0, dy = ev.clientY - gesto.y0;
     if (!gesto.movio && Math.hypot(dx, dy) > 8) {
       gesto.movio = true;
+      // M13: con algo colgado, la zona del gancho tapa la argolla: hacia un lado o arriba se lleva el objeto; hacia abajo se jala
+      if (gesto.control === "gancho" && E.colgado !== "nada" && dy < Math.abs(dx)) { gesto.control = "obj"; gesto.id = E.colgado; }
       if (gesto.control === "obj") {
         const o = OB[gesto.id];
         gesto.modo = "mover";
@@ -900,6 +906,8 @@ function cuadro(t) {
     if (k >= 1) viaje = null;
     sucio = true;
   } else if (E.modo === "normal" && controles?.update()) sucio = true;
+  // la cámara nunca baja de la mesa (mono de A, 17 dic: con dos y tres dedos llegó a quedar abajo de la mesa)
+  if (camara.position.y < 0.01) { camara.position.y = 0.01; camara.lookAt(controles.target); sucio = true; }
   if (L && (moviendose() || CONSECUENCIA.escala > t || CONSECUENCIA.cero > t || CONSECUENCIA.jinetes > t)) sucio = true;
   if (!sucio) return;
   sucio = false;

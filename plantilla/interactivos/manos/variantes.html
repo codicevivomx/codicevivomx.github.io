@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Manos · variantes para elegir</title>
+<!-- Página de prueba (carril C, 16 dic): la mano de hoy y tres propuestas del rediseño (ESTILOS de manos.js), lado a lado.
+     ?cerca=0…100 · ?pose=pellizcar|girar|apretar|recorrer · ?fondo=oscuro · ?quieta=1 (sin giro, para capturas) -->
+<script type="importmap">
+{ "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }
+</script>
+<style>
+  html, body { margin: 0; height: 100%; font: 15px/1.35 system-ui, sans-serif; color: #1c1b19; background: #f4f1ea; overflow: hidden; }
+  body.oscuro { background: #10151f; color: #e6eefb; }
+  #vista { position: fixed; inset: 0 0 168px 0; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .rotulo { position: absolute; width: 50%; box-sizing: border-box; padding: 8px 10px; pointer-events: none; }
+  .rotulo b { display: block; font-size: 16px; }
+  .rotulo small { opacity: .75; }
+  .rotulo button { pointer-events: auto; margin-top: 4px; min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-weight: 600; }
+  .rotulo button[aria-pressed=true] { background: #1c1b19; color: #fff; border-color: #1c1b19; }
+  body.oscuro .rotulo button[aria-pressed=true] { background: #e6eefb; color: #10151f; border-color: #e6eefb; }
+  #mando { position: fixed; left: 0; right: 0; bottom: 0; height: 168px; box-sizing: border-box; padding: 10px 14px; background: rgba(255, 255, 255, .92); color: #1c1b19; border-top: 1px solid #ddd6c8; }
+  #mando label { display: block; font-weight: 600; }
+  #cerca { width: 100%; height: 36px; margin: 0; }
+  .fila { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .fila button { flex: 1 1 auto; min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid #b9b2a3; background: #fff; font: inherit; font-weight: 600; }
+  .fila button[aria-pressed=true] { background: #1c1b19; color: #fff; border-color: #1c1b19; }
+</style>
+</head>
+<body>
+<div id="vista"></div>
+<div id="mando">
+  <label for="cerca">Qué tan cerca estás del lugar correcto: <output id="cerca-v">60 %</output></label>
+  <input id="cerca" type="range" min="0" max="100" value="60">
+  <div class="fila" id="poses" role="group" aria-label="Postura"></div>
+  <div class="fila">
+    <button id="b-fondo" type="button" aria-pressed="false">Fondo oscuro</button>
+    <button id="b-giro" type="button" aria-pressed="true">Dar vuelta</button>
+    <button id="b-peligro" type="button">Peligro (rojo)</button>
+  </div>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { crearManos } from "./manos.js";
+
+const q = new URLSearchParams(location.search), CLAVE = "cv-manos-estilo", $ = (id) => document.getElementById(id);
+const VARIANTES = [
+  ["holograma", "Hoy", "con pliegues, escáner y muñeca cortada"],
+  ["contorno", "A · Contorno", "línea azul en el borde, nada adentro"],
+  ["bruma", "B · Bruma", "borde ancho y suave, con relleno leve y halo"],
+  ["vidrio", "C · Tinta", "añil del Códice, con relleno leve"],
+];
+const POSES = [["pellizcar", "Pellizcar"], ["girar", "Girar"], ["apretar", "A mano llena"], ["recorrer", "Recorrer"]];
+let elegido = null; try { elegido = localStorage.getItem(CLAVE); } catch { /* sin almacenamiento */ }
+const vista = $("vista"), renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); vista.appendChild(renderer.domElement);
+const escena = new THREE.Scene(), camara = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 5); camara.position.set(0, 0, 1);
+const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), ALTO = 0.42;   // alto de cada cuadro, en metros
+const manos = VARIANTES.map(([estilo, nombre, nota], i) => {
+  const M = crearManos({ escena, renderer, cargador, url: "./mano2.glb", particulas: 10 });
+  M.ponerEstilo(estilo);
+  // algo detrás, para ver cómo se lee la mano encima de un objeto (un vaso y una pieza oscura)
+  const fondo = new THREE.Group();
+  const vaso = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.026, 0.1, 24), new THREE.MeshBasicMaterial({ color: "#c9d6dc" })); vaso.position.set(-0.03, -0.02, -0.2);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.03, 0.05), new THREE.MeshBasicMaterial({ color: "#3a3d45" })); base.position.set(0.04, -0.07, -0.2);
+  fondo.add(vaso, base); escena.add(fondo);
+  const r = document.createElement("div"); r.className = "rotulo"; r.style.left = `${(i % 2) * 50}%`; r.style.top = `${(i >> 1) * 50}%`;
+  r.innerHTML = `<b>${nombre}</b><small>${nota}</small><br>`;
+  const b = document.createElement("button"); b.type = "button"; b.textContent = "Usar en las piezas";
+  b.addEventListener("click", () => { elegido = estilo; try { localStorage.setItem(CLAVE, estilo); } catch { /* sin almacenamiento */ } pintar(); });
+  r.appendChild(b); vista.appendChild(r);
+  return { M, fondo, b, estilo, i };
+});
+try { if (elegido) localStorage.setItem(CLAVE, elegido); else localStorage.removeItem(CLAVE); } catch { /* sin almacenamiento */ }   // ponerEstilo lo guarda: se deja como estaba
+const pintar = () => manos.forEach((m) => m.b.setAttribute("aria-pressed", String(m.estilo === elegido)));
+let pose = q.get("pose") || "pellizcar", girar = q.get("quieta") !== "1";
+POSES.forEach(([p, n]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.dataset.pose = p;
+  b.addEventListener("click", () => { pose = p; ponerPose(); }); $("poses").appendChild(b); });
+function ponerPose() { manos.forEach(({ M }) => M.mostrar(pose, 1)); document.querySelectorAll("#poses button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pose === pose))); }
+function ponerCerca(v) { $("cerca").value = v; $("cerca-v").textContent = `${v} %`; manos.forEach(({ M }) => M.intensidad(v / 100)); }
+$("cerca").addEventListener("input", (e) => ponerCerca(+e.target.value));
+function ponerFondo(o) { document.body.classList.toggle("oscuro", o); $("b-fondo").setAttribute("aria-pressed", String(o)); }
+$("b-fondo").addEventListener("click", () => ponerFondo(!document.body.classList.contains("oscuro")));
+$("b-giro").addEventListener("click", () => { girar = !girar; $("b-giro").setAttribute("aria-pressed", String(girar)); });
+$("b-peligro").addEventListener("click", () => manos.forEach(({ M }) => M.peligro(1500)));
+function medida() {
+  const w = vista.clientWidth, h = vista.clientHeight; renderer.setSize(w, h, false);
+  camara.top = ALTO; camara.bottom = -ALTO; camara.right = ALTO * w / h; camara.left = -camara.right; camara.updateProjectionMatrix();
+}
+addEventListener("resize", medida); medida(); ponerPose(); ponerCerca(+(q.get("cerca") ?? 60)); ponerFondo(q.get("fondo") === "oscuro"); pintar();
+$("b-giro").setAttribute("aria-pressed", String(girar));
+const giro = new THREE.Quaternion(), eje = new THREE.Vector3(0, 1, 0);
+let t0 = performance.now(), n = 0, ang = 0;
+function ciclo(t) {
+  const dt = n++ < 8 ? 0.3 : Math.min(0.05, (t - t0) / 1000); t0 = t;      // los primeros cuadros terminan de aparecer (capturas)
+  if (girar) ang += dt * 0.6;
+  giro.setFromAxisAngle(eje, girar ? Math.sin(ang) * 0.7 : 0.35);
+  for (const { M, fondo, i } of manos) {
+    const x = (i % 2 ? 0.5 : -0.5) * camara.right, y = (i >> 1 ? -0.5 : 0.5) * ALTO;
+    fondo.position.set(x, y, 0);
+    if (M.lista) M.colocar(new THREE.Vector3(x, y - 0.1, 0).add(M.agarre().clone().applyQuaternion(giro)), giro);
+    M.paso(dt);
+  }
+  renderer.render(escena, camara);
+  if (n === 14) document.title = "lista";
+  requestAnimationFrame(ciclo);
+}
+requestAnimationFrame(ciclo);
+window.__variantes = { manos, estado: () => manos.map(({ M }) => M.estado()) };
+</script>
+</body>
+</html>

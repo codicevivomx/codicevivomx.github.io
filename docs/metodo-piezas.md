@@ -205,3 +205,45 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - Sonidos: sala de sonidos (`interactivos/sala-sonidos/`) con 345 candidatos CC0 por elegir; tomas sin repetir y roce
   de corrido en el kit. Falta que Gato elija y que el carril C declare sus objetos.
 - Detalle y pendientes: `docs/carriles/A.md` (ronda 2) y `docs/estandar-instrumentos.md` §17.9 y §17.10.
+
+## Estado al 16 dic (carril C: mechero con técnica segura y dos prácticas nuevas)
+- Mechero: la mano toma el alambre por la nuez del soporte y acerca el cerillo de costado; nunca entra a la columna
+  caliente (la rodea) y se pone roja con el porqué ante un peligro.
+- Prácticas nuevas en la misma página («Práctica»): «Combustión completa e incompleta» (cápsula con pinzas, hollín en
+  la amarilla, limpiar frotando un papel) y «Calentar un tubo de ensayo» (pinza de madera, inclinado, vaivén; quieto
+  brinca). Modelo nuevo `modelos/tubo-ensayo/`. Guíame de cada una completo con toques reales a 360/390/412 @3.
+- Falta: que Gato elija los sonidos nuevos en la sala (3 candidatos por objeto) y los datos marcados «verificar»
+  (`docs/carriles/C.md`, encargo del 16 dic).
+
+## Estado al 17 dic (carril C: paso de las pinzas y «física visible» del mechero)
+- Pinzas: la flecha va a los aros, la mano holograma demuestra una vez el gesto y el texto nombra la parte; igual en cada
+  paso de las dos prácticas (aros, mango, fondo del tubo).
+- Física visible (`interactivos/mechero/fisica.js`): metal al rojo según su temperatura (alambre, puntas de las pinzas),
+  aire que tiembla sobre la flama y lo caliente, humo del cerillo y madera quemada, humo oscuro de la flama amarilla,
+  burbujitas, vapor y vidrio empañado en el tubo. Todo sale de la temperatura de cada objeto y se enfría. En ligera, sin
+  temblor y con la mitad de partículas. Capturas en `docs/pulido/fisica/`.
+- Falta: los datos marcados «verificar» y fotos o videos de referencia libres (`docs/carriles/C.md`, encargo del 17 dic).
+
+## Estado al 18 dic (carril C: mechero, errores de la prueba de Gato)
+- Mechero: las prácticas ya no truenan si un modelo llega tarde (grupo `carrera`); los tres Guíame se recorren completos
+  a 360, 390 y 412 px y en PC (1552 × 762, con ratón). En PC la cámara ya no oscila en el Guíame de las prácticas.
+- Peligro en rojo: lo decide un solo lugar (`decidirPeligro` + tabla `PELIGROSO`, valores «verificar»).
+- Aire caliente a menos de la mitad; lo que se sostiene no se deforma (`TEMBLOR.firme`).
+- Mano: una postura por objeto (`aros`, `mango`, `cerillo`) en `manos/mano*.glb`; capturas en `docs/pulido/posturas/`.
+- Celular: el texto de ayuda y los botones de abajo cuentan en la franja libre.
+- Falta: conectar el mechero al agarre del kit cuando A lo suba (ver «Pedidos» en `docs/carriles/C.md`).
+
+## Estado al 16 dic (carril C: balanza con técnica real)
+
+- Balanza de triple brazo al nivel del mechero: limpiar frotando, de la pesa grande a la chica, ojos a la altura del
+  fiel, no recargarse, nada caliente (mismo límite que el mechero), manos holograma y tres prácticas con Guíame.
+  Suite 231 ok en 360/390/412/PC. Página de prueba: `plantilla/interactivos/balanza/prueba-gato.html`.
+- Falta: prueba de Gato en celular; datos «verificar» (600 °C del crisol, 15° de la altura). Detalle en
+  `docs/carriles/C.md` (encargo del 16 dic, parte 2). La balanza de dos platillos queda como instrumento aparte.
+
+## Estado al 16 dic (carril C: separación con el cerillo del mechero y manos)
+
+- Separación: el cerillo se saca y se raspa igual que en el mechero (una sola copia: `interactivos/mechero/cerillo.js`),
+  postura de la mano por objeto y la mano enseña el gesto en cada paso. Guíame de 45 pasos completo a 360/390/412.
+  Página de prueba: `plantilla/interactivos/separacion/prueba-gato.html`.
+- Falta: prueba de Gato en celular. Detalle en `docs/carriles/C.md` (encargo del 16 dic, parte 3).

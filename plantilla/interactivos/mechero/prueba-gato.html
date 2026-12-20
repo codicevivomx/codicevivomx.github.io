@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mechero · página de prueba (18 dic)</title>
+<style>
+  body { margin: 0 auto; max-width: 720px; padding: 20px 16px 60px; font: 16px/1.45 system-ui, sans-serif; color: #1c1b19; background: #faf7f0; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 20px; color: #5b574f; }
+  a.abrir { display: inline-block; margin: 0 0 20px; padding: 12px 18px; border-radius: 12px; background: #1c1b19; color: #fff; font-weight: 600; text-decoration: none; }
+  ol { padding: 0; list-style: none; counter-reset: n; }
+  li { counter-increment: n; margin: 0 0 14px; padding: 14px 14px 12px; border: 1px solid #ddd6c8; border-radius: 14px; background: #fff; }
+  li h2 { font-size: 17px; margin: 0 0 6px; }
+  li h2::before { content: counter(n) ". "; }
+  li p { margin: 4px 0; }
+  li b { color: #23408e; }
+  label { display: flex; gap: 10px; align-items: center; margin-top: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
+  input[type=checkbox] { width: 22px; height: 22px; }
+  small { color: #5b574f; }
+</style>
+</head>
+<body>
+<h1>Mechero · página de prueba</h1>
+<p class="sub">Encargo C del 18 dic: los errores de tu prueba. Cada punto dice qué hacer y qué debe pasar. Las marcas se guardan en este aparato.</p>
+<a class="abrir" href="index.html" target="_blank" rel="noopener">Abrir el mechero</a>
+<ol id="lista">
+  <li><h2>«Combustión» ya no truena (PC)</h2>
+    <p><b>Haz:</b> en la PC abre el mechero, toca «Empezar» y elige la práctica «Combustión completa e incompleta». Repite recargando la página dos o tres veces.</p>
+    <p><b>Debe pasar:</b> aparecen la cápsula, las pinzas, el azulejo y el papel; no sale ningún aviso de error. Lo mismo con «Calentar un tubo de ensayo».</p></li>
+  <li><h2>Las dos prácticas, de principio a fin</h2>
+    <p><b>Haz:</b> en la PC y en el celular, abre «Guíame» en cada práctica y sigue todos los pasos.</p>
+    <p><b>Debe pasar:</b> se llega al último paso sin atorarse. En la PC las pinzas se agarran con el ratón donde apunta la flecha.</p></li>
+  <li><h2>Peligro en rojo, siempre</h2>
+    <p><b>Haz:</b> con la flama prendida, pon el dedo (o el ratón) en el alambre, justo encima de la flama, y déjalo ahí unos segundos. Luego suelta.</p>
+    <p><b>Debe pasar:</b> la mano aparece roja y se queda roja todo el tiempo que el dedo sigue ahí (antes se apagaba a ratos); al soltar, se va. En las prácticas, los aros de las pinzas quedan lejos del calor: ahí la mano no se pone roja. A un lado de la boca del mechero (donde se acerca el cerillo) no se pone roja.</p></li>
+  <li><h2>Aire caliente más suave</h2>
+    <p><b>Haz:</b> en «Calentar un tubo de ensayo», lleva el tubo a la flama y míralo de cerca (vista «Flama»).</p>
+    <p><b>Debe pasar:</b> el aire tiembla poco arriba de la flama; el tubo, su pinza, la cápsula y las pinzas se ven derechos, sin doblarse.</p></li>
+  <li><h2>La mano toma cada cosa como en la vida real</h2>
+    <p><b>Haz:</b> toma las pinzas de crisol, la pinza de madera del tubo y un cerillo.</p>
+    <p><b>Debe pasar:</b> en las pinzas de crisol, el pulgar y el dedo medio entran en los aros; la pinza de madera se toma con el puño en el extremo del mango (lejos del resorte); el cerillo va entre las yemas, tomado por la cola.</p></li>
+  <li><h2>En el celular nada tapa al mechero</h2>
+    <p><b>Haz:</b> abre el mechero en tu celular, en «Ver todo», sin abrir «Guíame».</p>
+    <p><b>Debe pasar:</b> el texto de ayuda («Prepárate · revisa la manguera…») queda abajo del mechero, no encima; los botones de abajo no tapan la caja de cerillos.</p></li>
+</ol>
+<p><small>Pendiente (punto 6): conectar el mechero al agarre del kit cuando el carril A lo termine.</small></p>
+<script>
+// una casilla por punto; se guarda en el teléfono
+document.querySelectorAll("#lista li").forEach((li, i) => {
+  const l = document.createElement("label"), c = document.createElement("input"); c.type = "checkbox";
+  const k = "cv-prueba-mechero-18dic-" + i; try { c.checked = localStorage.getItem(k) === "1"; } catch {}
+  c.addEventListener("change", () => { try { localStorage.setItem(k, c.checked ? "1" : "0"); } catch {} });
+  l.append(c, "Ya lo probé y está bien"); li.append(l);
+});
+</script>
+</body>
+</html>

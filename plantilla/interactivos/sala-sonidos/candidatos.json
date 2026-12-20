@@ -5172,6 +5172,234 @@
      "corte": "tomas=0.000-0.560"
     }
    ]
+  },
+  "mechero/capsula": {
+   "pieza": "Mechero",
+   "nombre": "Cápsula de porcelana",
+   "material": "porcelana",
+   "gesto": "golpe",
+   "descripcion": "Se apoya en el azulejo o cae con las pinzas abiertas.",
+   "actual": null,
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-capsula-b",
+     "titulo": "stick hit porcelain.wav",
+     "autor": "frosthardr",
+     "fuente": "https://freesound.org/people/frosthardr/sounds/129796/",
+     "nota": "golpe de palo sobre porcelana",
+     "tomas": 4,
+     "corte": "tomas=0.175-0.865,0.920-1.090,1.130-1.375,1.425-1.590"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-capsula-c",
+     "titulo": "ceramic ice cream bowl - hit 04.wav",
+     "autor": "Anthousai",
+     "fuente": "https://freesound.org/people/Anthousai/sounds/447862/",
+     "nota": "golpe corto en un tazón de cerámica",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.090"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-capsula-d",
+     "titulo": "Tea cup set down 2.mp3",
+     "autor": "TheHiraHira",
+     "fuente": "https://freesound.org/people/TheHiraHira/sounds/460241/",
+     "nota": "taza de porcelana que se apoya en la mesa",
+     "tomas": 1,
+     "corte": "tomas=1.950-2.115"
+    }
+   ]
+  },
+  "mechero/pinzas-crisol": {
+   "pieza": "Mechero",
+   "nombre": "Pinzas para crisol",
+   "material": "acero niquelado",
+   "gesto": "golpe",
+   "descripcion": "Las puntas se cierran sobre el borde de la cápsula.",
+   "actual": null,
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-pinzas-crisol-b",
+     "titulo": "Tongs.m4a",
+     "autor": "TiidWunduniik",
+     "fuente": "https://freesound.org/people/TiidWunduniik/sounds/489530/",
+     "nota": "pinzas metálicas, clic corto",
+     "tomas": 1,
+     "corte": "tomas=0.545-0.650"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-pinzas-crisol-c",
+     "titulo": "Tongs; clicking.wav",
+     "autor": "cfedorek16",
+     "fuente": "https://freesound.org/people/cfedorek16/sounds/660562/",
+     "nota": "pinzas que se abren y cierran con clics metálicos",
+     "tomas": 4,
+     "corte": "tomas=0.400-0.465,0.815-0.890,1.990-2.065,3.745-3.820"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-pinzas-crisol-d",
+     "titulo": "clicking kitchen tongs.wav",
+     "autor": "itinerantmonk108",
+     "fuente": "https://freesound.org/people/itinerantmonk108/sounds/640672/",
+     "nota": "clics de pinzas de cocina de metal",
+     "tomas": 4,
+     "corte": "tomas=4.085-4.180,13.095-13.190,16.025-16.090,16.225-16.275"
+    }
+   ]
+  },
+  "mechero/papel": {
+   "pieza": "Mechero",
+   "nombre": "Toalla de papel",
+   "material": "papel",
+   "gesto": "continuo",
+   "descripcion": "Frota el hollín de la cápsula de ida y vuelta.",
+   "actual": null,
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-papel-b",
+     "titulo": "wipe and scrub.wav",
+     "autor": "polyn",
+     "fuente": "https://freesound.org/people/polyn/sounds/540972/",
+     "nota": "limpiar y tallar de ida y vuelta",
+     "tomas": 1,
+     "corte": "continuo=2.30-4.80"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-papel-c",
+     "titulo": "Galley-paper-towel-rip-and-wipe-skillet.wav",
+     "autor": "4billboards",
+     "fuente": "https://freesound.org/people/4billboards/sounds/512124/",
+     "nota": "toalla de papel limpiando un sartén",
+     "tomas": 1,
+     "corte": "continuo=7.60-10.10"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-papel-d",
+     "titulo": "fh_Paper_Swipe_Surface1_Long_01.wav",
+     "autor": "Frank1100",
+     "fuente": "https://freesound.org/people/Frank1100/sounds/147284/",
+     "nota": "papel deslizado sobre una superficie",
+     "tomas": 1,
+     "corte": "continuo=0.00-1.72"
+    }
+   ]
+  },
+  "mechero/tubo-ensayo": {
+   "pieza": "Mechero",
+   "nombre": "Tubo de ensayo",
+   "material": "vidrio borosilicato",
+   "gesto": "golpe",
+   "descripcion": "Entra o sale de la gradilla; toca el vidrio.",
+   "actual": null,
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-tubo-ensayo-b",
+     "titulo": "Test Tube pluck (Bb)",
+     "autor": "robni7",
+     "fuente": "https://freesound.org/people/robni7/sounds/857650/",
+     "nota": "golpecito en un tubo de ensayo",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.150"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-tubo-ensayo-c",
+     "titulo": "Glass_tink_8.mp3",
+     "autor": "NikitaGusev",
+     "fuente": "https://freesound.org/people/NikitaGusev/sounds/509381/",
+     "nota": "tintineo de vidrio",
+     "tomas": 1,
+     "corte": "tomas=0.450-0.680"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-tubo-ensayo-d",
+     "titulo": "Mein bottle pling",
+     "autor": "skylarjulian",
+     "fuente": "https://freesound.org/people/skylarjulian/sounds/521332/",
+     "nota": "golpecito agudo en una botella de vidrio",
+     "tomas": 1,
+     "corte": "tomas=0.010-0.275"
+    }
+   ]
+  },
+  "mechero/pinza-madera": {
+   "pieza": "Mechero",
+   "nombre": "Pinza de madera para tubo",
+   "material": "madera con resorte",
+   "gesto": "golpe",
+   "descripcion": "El resorte la cierra sobre el tubo.",
+   "actual": null,
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-pinza-madera-b",
+     "titulo": "Clothespin - snap - wood - close.wav",
+     "autor": "ValentinPetiteau",
+     "fuente": "https://freesound.org/people/ValentinPetiteau/sounds/624484/",
+     "nota": "pinza de ropa de madera que se cierra",
+     "tomas": 4,
+     "corte": "tomas=0.755-0.815,1.425-1.485,2.135-2.185,2.690-2.735"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-pinza-madera-c",
+     "titulo": "Clothespin",
+     "autor": "aunrea",
+     "fuente": "https://freesound.org/people/aunrea/sounds/495654/",
+     "nota": "pinza de ropa que se abre y cierra",
+     "tomas": 4,
+     "corte": "tomas=3.030-3.075,5.980-6.025,8.690-8.730,11.485-11.525"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-pinza-madera-d",
+     "titulo": "wire snap / clothespin",
+     "autor": "MasterSuite",
+     "fuente": "https://freesound.org/people/MasterSuite/sounds/667382/",
+     "nota": "chasquido del resorte de una pinza de ropa",
+     "tomas": 1,
+     "corte": "tomas=0.000-0.220"
+    }
+   ]
+  },
+  "mechero/borboteo": {
+   "pieza": "Mechero",
+   "nombre": "Agua que brinca en el tubo",
+   "material": "agua hirviendo",
+   "gesto": "golpe",
+   "descripcion": "Calentar el fondo quieto: una burbuja grande avienta el agua.",
+   "actual": null,
+   "comparte": [],
+   "candidatos": [
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-borboteo-b",
+     "titulo": "Bubbling Cauldron Boiling",
+     "autor": "Qvantor",
+     "fuente": "https://freesound.org/people/Qvantor/sounds/882271/",
+     "nota": "hervor con burbujas gruesas",
+     "tomas": 4,
+     "corte": "tomas=0.000-0.700,1.510-2.210,2.270-2.970,3.030-3.730"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-borboteo-c",
+     "titulo": "Bubbling",
+     "autor": "mattfinarelli",
+     "fuente": "https://freesound.org/people/mattfinarelli/sounds/533147/",
+     "nota": "burbujeo corto e intenso",
+     "tomas": 4,
+     "corte": "tomas=0.000-0.700,0.765-1.465,1.550-2.250,2.310-3.010"
+    },
+    {
+     "archivo": "sala-sonidos/candidatos/mechero-borboteo-d",
+     "titulo": "Kettle Rolling Boil",
+     "autor": "jashngooyen",
+     "fuente": "https://freesound.org/people/jashngooyen/sounds/556764/",
+     "nota": "hervor fuerte de tetera",
+     "tomas": 4,
+     "corte": "tomas=4.660-5.360,6.320-7.020,7.970-8.670,11.345-12.045"
+    }
+   ]
   }
  }
 }

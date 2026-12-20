@@ -76,3 +76,12 @@
   /* el aviso no estorba al dedo: lo que queda debajo se sigue agarrando; solo su × recibe el toque */
   .prensa .escena .aviso .aviso-x { pointer-events: auto; }
 }
+
+/* 12:40 (Gato, en su cel): cerrado, el panel seguía maquetado y salía ~150 px por la derecha: la página quedaba más ancha
+   que la pantalla y se desplazaba de lado. Cerrado no existe. */
+.m-alternativos:not([open]) .mandos { display: none; }
+
+/* 12:40 (Gato: «raspar no funciona»): tras un raspado fallido el aviso quedaba encima de la caja y se quedaba con el
+   siguiente trazo. El aviso deja pasar los toques a la escena; solo su botón de cerrar los recibe. */
+.escena .aviso { pointer-events: none; }
+.escena .aviso button { pointer-events: auto; }

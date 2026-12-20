@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Separación · página de prueba (16 dic)</title>
+<style>
+  body { margin: 0 auto; max-width: 720px; padding: 20px 16px 60px; font: 16px/1.45 system-ui, sans-serif; color: #1c1b19; background: #faf7f0; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 20px; color: #5b574f; }
+  a.abrir { display: inline-block; margin: 0 0 20px; padding: 12px 18px; border-radius: 12px; background: #1c1b19; color: #fff; font-weight: 600; text-decoration: none; }
+  ol { padding: 0; list-style: none; counter-reset: n; }
+  li { counter-increment: n; margin: 0 0 14px; padding: 14px 14px 12px; border: 1px solid #ddd6c8; border-radius: 14px; background: #fff; }
+  li h2 { font-size: 17px; margin: 0 0 6px; }
+  li h2::before { content: counter(n) ". "; }
+  li p { margin: 4px 0; }
+  li b { color: #23408e; }
+  label { display: flex; gap: 10px; align-items: center; margin-top: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
+  input[type=checkbox] { width: 22px; height: 22px; }
+  small { color: #5b574f; }
+</style>
+</head>
+<body>
+<h1>Separación de mezclas · página de prueba</h1>
+<p class="sub">Encargo C, parte 3: decantar, filtrar y evaporar con manos holograma y el cerillo igual al del mechero. Cada punto dice qué hacer y qué debe pasar. Las marcas se guardan en este aparato.</p>
+<a class="abrir" href="index.html" target="_blank" rel="noopener">Abrir la separación</a>
+<ol id="lista">
+  <li><h2>La mano toma cada cosa a su modo</h2>
+    <p><b>Haz:</b> arrastra un vaso, la probeta, la cuchara, una pesa de la balanza, el agitador, el papel filtro y las pinzas.</p>
+    <p><b>Debe pasar:</b> vasos y probeta se toman a mano llena; cuchara, pesa, agitador y papel se pellizcan; las pinzas se toman por los aros, como tijeras.</p></li>
+  <li><h2>La mano enseña el gesto</h2>
+    <p><b>Haz:</b> abre «Guíame» y, en cada paso, espera un par de segundos sin tocar nada.</p>
+    <p><b>Debe pasar:</b> la mano hace sola el gesto una vez (inclinar, agitar en círculo, apretar la piseta, girar la llave) y luego te deja hacerlo.</p></li>
+  <li><h2>Sacar el cerillo</h2>
+    <p><b>Haz:</b> en el paso «Saca un cerillo», toca la caja.</p>
+    <p><b>Debe pasar:</b> la cámara se acerca a la caja; la mano izquierda la sostiene y la derecha saca un cerillo. El paso siguiente pide rasparlo.</p></li>
+  <li><h2>Rasparlo como en el mechero</h2>
+    <p><b>Haz:</b> toma el cerillo por la cabeza y pásalo sobre la lija de la caja: primero despacio, luego fuera de la lija, luego con un jalón rápido.</p>
+    <p><b>Debe pasar:</b> despacio no prende; fuera de la lija tampoco; con el jalón rápido prende. Es el mismo raspado del mechero.</p></li>
+  <li><h2>Encender y evaporar</h2>
+    <p><b>Haz:</b> lleva el cerillo prendido a la boca del mechero y abre la llave; pasa a flama azul y deja que el agua se evapore.</p>
+    <p><b>Debe pasar:</b> al girar la llave y el collarín la mano gira con los dedos; la sal queda en la cápsula.</p></li>
+  <li><h2>La cápsula quema</h2>
+    <p><b>Haz:</b> recién apagado el mechero, intenta tomar la cápsula con el dedo. Empieza otra vez y tómala con las pinzas.</p>
+    <p><b>Debe pasar:</b> con el dedo la mano se pone roja, la cápsula se suelta y se rompe, y la práctica se detiene; con las pinzas se deja llevar al azulejo.</p></li>
+  <li><h2>Guíame completo</h2>
+    <p><b>Haz:</b> sigue «Guíame» de principio a fin (45 pasos).</p>
+    <p><b>Debe pasar:</b> ningún paso se queda atorado y la flecha siempre señala algo que se ve.</p></li>
+  <li><h2>Sin manos</h2>
+    <p><b>Haz:</b> abre «Controles alternativos», apaga «Manos holograma» y toca «Raspar un cerillo».</p>
+    <p><b>Debe pasar:</b> todo funciona igual, sin las manos, y el botón prende el cerillo sin raspar.</p></li>
+</ol>
+<script>
+// una casilla por punto; se guarda en el teléfono
+document.querySelectorAll("#lista li").forEach((li, i) => {
+  const l = document.createElement("label"), c = document.createElement("input"); c.type = "checkbox";
+  const k = "cv-prueba-separacion-16dic-" + i; try { c.checked = localStorage.getItem(k) === "1"; } catch {}
+  c.addEventListener("change", () => { try { localStorage.setItem(k, c.checked ? "1" : "0"); } catch {} });
+  l.append(c, "Ya lo probé y está bien"); li.append(l);
+});
+</script>
+</body>
+</html>

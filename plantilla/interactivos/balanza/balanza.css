@@ -48,3 +48,13 @@
 .b-lectura .mandos .ocular-nota { margin: 0; font-size: 13px; line-height: 1.35; color: #c9c4b6; }
 .b-campo.guiada { box-shadow: 0 0 0 3px var(--coral); }
 .boton.guiada { box-shadow: 0 0 0 3px var(--coral); }
+
+/* al nivel del mechero (16 dic): selector de práctica y «Calidad» (manos holograma), iguales a los del mechero */
+.practica-sel { display: inline-flex; align-items: center; min-width: 0; flex: 0 1 auto; font-size: .8rem; }
+.practica-sel select { font: inherit; min-width: 0; width: 100%; max-width: 12.5em; padding: .2em .3em; border-radius: .5em; border: 1px solid currentColor; background: transparent; color: inherit; }
+.m-calidad { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 0 4px; }
+.b-dos { display: flex; gap: 8px; }
+.b-dos .boton { flex: 1 1 0; min-width: 0; }
+.m-calidad label { display: flex; align-items: center; gap: 8px; min-height: 40px; font: 600 14px var(--ui); cursor: pointer; }
+.m-calidad input { width: 20px; height: 20px; accent-color: var(--anil); }
+.m-calidad select { min-height: 40px; padding: 0 8px; font: 600 14px var(--ui); border: 1px solid #c9c2b4; border-radius: 8px; background: #fff; }

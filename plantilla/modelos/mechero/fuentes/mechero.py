@@ -243,27 +243,108 @@ def hacer_flamas():
 
 
 # ---------------------------------------------------------------- manguera hueca (entra en las dos olivas)
+def hermite(ctrl, d0, d1, paso=0.0005):
+    """Curva suave por los puntos; en los dos primeros y los dos últimos la tangente es d0 / d1 (recta sobre las olivas, sin quiebre)."""
+    P = [Vector(p) for p in ctrl]
+    n = len(P)
+    T = []
+    for i in range(n):
+        largo = (P[min(i + 1, n - 1)] - P[max(i - 1, 0)]).length / (2 if 0 < i < n - 1 else 1)
+        T.append(Vector(d0).normalized() * largo if i <= 1 else Vector(d1).normalized() * largo if i >= n - 2 else (P[i + 1] - P[i - 1]) / 2)
+    out = []
+    for i in range(n - 1):
+        a, b, ta, tb = P[i], P[i + 1], T[i], T[i + 1]
+        m = max(2, int((b - a).length / paso))
+        for k in range(m):
+            t = k / m
+            out.append((2 * t ** 3 - 3 * t * t + 1) * a + (t ** 3 - 2 * t * t + t) * ta + (-2 * t ** 3 + 3 * t * t) * b + (t ** 3 - t * t) * tb)
+    out.append(P[-1])
+    return out
+
+
+def por_largo(ruta, paso):
+    """Remuestrea la ruta a pasos iguales de arco; devuelve (puntos, s de cada uno)."""
+    s = [0.0]
+    for p, q in zip(ruta, ruta[1:]):
+        s.append(s[-1] + (q - p).length)
+    out, ss, j = [], [], 0
+    k = 0
+    while k * paso <= s[-1] + 1e-9:
+        x = min(k * paso, s[-1])
+        while j < len(s) - 2 and s[j + 1] < x:
+            j += 1
+        u = (x - s[j]) / max(1e-9, s[j + 1] - s[j])
+        out.append(ruta[j].lerp(ruta[j + 1], u))
+        ss.append(x)
+        k += 1
+    if s[-1] - ss[-1] > paso * 0.3:
+        out.append(ruta[-1].copy()); ss.append(s[-1])
+    else:
+        out[-1] = ruta[-1].copy(); ss[-1] = s[-1]
+    return out, ss
+
+
 def hacer_manguera():
-    ro, ri = 0.0064, 0.0045
+    """15 dic (manos holograma, parte 2): hule estriado, curva suave sin tramos rectos fuera de las olivas, abrazadera de
+    tornillo sinfín en cada boquilla y una grieta de verdad (hendidura con los labios abiertos) como nodo aparte que la
+    página muestra solo si la manguera está agrietada."""
+    ro, ri, estria, paso_e, lados = 0.0064, 0.0045, 0.00028, 0.0040, 16
     ctrl = [(0.0205, 0.0, Z_OLIVA), (0.054, 0.0, Z_OLIVA), (0.090, 0.004, 0.0170), (0.120, 0.030, 0.0070), (0.150, 0.075, 0.0066),
-            (0.180, 0.118, 0.0120), (0.195, 0.148, 0.0320), (LLAVE.x, 0.166, 0.0480), (LLAVE.x, 0.178, Z_SALIDA - 0.0005),
-            (LLAVE.x, 0.186, Z_SALIDA), (LLAVE.x, 0.2105, Z_SALIDA)]
-    pasos = 7
-    ruta = c.catmull(ctrl, pasos)
-    # tramos rectos exactos sobre las olivas (primer y último tramo)
-    for k in range(pasos + 1):
-        ruta[k] = Vector(ctrl[0]).lerp(Vector(ctrl[1]), k / pasos)
-        ruta[len(ruta) - 1 - k] = Vector(ctrl[-1]).lerp(Vector(ctrl[-2]), k / pasos)
+            (0.180, 0.118, 0.0120), (0.195, 0.148, 0.0320), (LLAVE.x, 0.166, 0.0480), (LLAVE.x, 0.186, Z_SALIDA), (LLAVE.x, 0.2105, Z_SALIDA)]
+    ruta, s = por_largo(hermite(ctrl, (1, 0, 0), (0, 1, 0)), paso_e / 4)
+    L = s[-1]
+    # estrías: una cresta cada 4 mm (cuatro anillos por estría); lisa en los 3 mm de cada punta (el corte del hule)
+    radios = [ro + (estria * (0.5 - 0.5 * math.cos(2 * math.pi * x / paso_e)) if 0.003 < x < L - 0.003 else 0.0) for x in s]
     bm = bmesh.new()
-    fuera = formas.tubo(bm, ruta, [ro] * len(ruta), lados=14, tapa=False)
-    dentro = formas.tubo(bm, ruta, [ri] * len(ruta), lados=14, tapa=False)
+    fuera = formas.tubo(bm, ruta, radios, lados=lados, tapa=False)
+    adentro = ruta[::8] + ([ruta[-1]] if (len(ruta) - 1) % 8 else [])
+    dentro = formas.tubo(bm, adentro, [ri] * len(adentro), lados=lados, tapa=False)
     for a, b in ((fuera[0], dentro[0]), (fuera[-1], dentro[-1])):
-        for k in range(14):
-            j = (k + 1) % 14
+        for k in range(lados):
+            j = (k + 1) % lados
             bm.faces.new((a[k], a[j], b[j], b[k]))
     man = c.malla("manguera", bm, M["manguera"])
-    man = c.unir([man], "mechero_manguera")
+    # abrazaderas: banda de acero sobre cada oliva con la cajita del tornillo arriba
+    piezas = [man]
+    for i, x in ((0, 0.010), (1, L - 0.009)):
+        j = min(range(len(s)), key=lambda k: abs(s[k] - x))
+        p, t = ruta[j], (ruta[min(j + 1, len(ruta) - 1)] - ruta[max(j - 1, 0)]).normalized()
+        banda = formas.toro(f"abrazadera_{i}", ro + estria + 0.0005, 0.0006, (0, 0, 0), M["acero"], n=32, m=8)
+        banda.matrix_world = c.hacia(t, p) @ Matrix.Diagonal((1, 1, 4.5, 1))
+        arriba = Vector((0, 0, 1))
+        med = (0.0055, 0.0042, 0.0032) if abs(t.x) > abs(t.y) else (0.0042, 0.0055, 0.0032)
+        cajita = c.caja(f"abrazadera_caja_{i}", med, p + arriba * (ro + estria + 0.0016), M["acero"], bisel=0.25, seg=2)
+        lado = t.cross(arriba).normalized()
+        tor = c.tornillo(f"abrazadera_tornillo_{i}", p + arriba * (ro + estria + 0.0016) + lado * 0.0029, lado, r=0.0012)
+        piezas += [banda, cajita, *tor]
+    man = c.unir(piezas, "mechero_manguera")
     c.parte(man, "mechero_manguera", 0.0008, piv=ctrl[0])
+    # la grieta: cruzada, en la cara de arriba del primer tramo curvo; hendidura oscura con dos labios de hule levantados
+    xg = 0.062
+    j = min(range(len(s)), key=lambda k: abs(s[k] - xg))
+    p, t = ruta[j], (ruta[j + 1] - ruta[j - 1]).normalized()
+    nz = (Vector((0, 0, 1)) - t * t.z).normalized()
+    bz = t.cross(nz).normalized()
+    R0 = ro + estria + 0.00008
+    fondo, labios = bmesh.new(), bmesh.new()
+    filas = []
+    N, MAX = 15, math.radians(62)
+    for k in range(N):
+        f = -1 + 2 * k / (N - 1)
+        phi = f * MAX
+        d = nz * math.cos(phi) + bz * math.sin(phi)
+        g = 0.00085 * (1 - f * f) ** 0.8 + 0.00004          # medio ancho de la abertura
+        jag = 0.00022 * math.sin(7.3 * f + 0.6) + 0.00010 * math.sin(17.0 * f)   # el borde no es recto
+        filas.append([p + t * (jag + sg * w) + d * (R0 + h) for sg, w, h in
+                      ((-1, g + 0.0011, -0.00002), (-1, g, 0.00042), (-1, g * 0.35, 0.00002), (1, g * 0.35, 0.00002), (1, g, 0.00042), (1, g + 0.0011, -0.00002))])
+    for bm_, cols in ((labios, (0, 4)), (fondo, (1, 2, 3))):
+        vs = [[bm_.verts.new(q) for q in fila] for fila in filas]
+        for a, b in zip(vs, vs[1:]):
+            for col in cols:
+                bm_.faces.new((a[col], a[col + 1], b[col + 1], b[col]))
+    gri = c.unir([c.malla("grieta_fondo", fondo, M["negro"], suave=False), c.malla("grieta_labios", labios, M["manguera"])], "mechero_manguera_grieta")
+    c.parte(gri, "mechero_manguera_grieta", 0.0003, piv=p)
+    c.colgar_de(gri, c.PARTES["mechero_manguera"])
 
 
 # ---------------------------------------------------------------- llave del gas de la mesa (un cuarto de vuelta)
