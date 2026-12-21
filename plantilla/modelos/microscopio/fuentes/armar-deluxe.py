@@ -690,7 +690,7 @@ def iris():
 iris()
 
 # 5) laminilla real: 75 × 25 × 1, vidrio casi sin color con el canto verdoso, extremo esmerilado, cubreobjetos
-# 22 × 22 × 0.17 y dos muestras en la misma malla (la página enseña la de la práctica con material.visible):
+# 22 × 22 × 0.17 y dos muestras, cada una en su nodo (la página enseña la de la práctica con material.visible):
 #   cebolla: un pedacito de epidermis, membrana delgadísima y translúcida teñida con lugol (ámbar), con una esquina
 #   doblada (donde hay dos capas se ve más oscura);
 #   mejilla: frotis, capa delgada y extendida casi transparente con puntitos azules (azul de metileno).
@@ -728,24 +728,63 @@ def abanico(bm, centro, borde, z, mi):
         bm.faces.new((c0, p, q)).material_index = mi
 
 
+# Capas delgadas (esmerilado, agua, lápiz, muestras): cada una en su nodo, hijo de micro_laminilla, con la malla en su
+# z = 0 y la altura en la traslación. gltfpack cuantiza las posiciones en una sola cuadrícula para toda la escena (paso
+# de 130 µm en ligera y alta, 33 µm en deluxe) y juntaba en un plano vidrio, agua, muestra, esmerilado y lápiz (estaban
+# a 2–15 µm); en z = 0 todas redondean igual y la traslación del nodo no se cuantiza. Por nodo, además, Eevee y three.js
+# las dibujan de abajo arriba: en la misma malla el agua se pintaba después de la cebolla y la deslavaba (tostada en vez
+# de ámbar). Alturas (mm, sobre la cara de abajo): vidrio 1.2, esmerilado 1.205, agua 1.21, lápiz 1.215, muestras 1.22,
+# puntos de la mejilla 1.23; el cubreobjetos (1.2–1.37) va con el vidrio (micro_laminilla_vidrio, origen en su cara de
+# arriba).
+
+
+def capa(nombre, z, mats, hacer):
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    hacer(bm, z)
+    return objeto(nombre, bpy.data.objects["micro_laminilla"], mats, bm, Matrix.Translation((0, 0, z * MM)))
+
+
 def laminilla(bm):
-    rnd = np.random.default_rng(20261220)
     caja(bm, -37.5, 37.5, -12.5, 12.5, 0.2, 1.2, 0, 1)
     caja(bm, -11.0, 11.0, -11.0, 11.0, 1.2, 1.37, 0, 1)                       # cubreobjetos
     for x0, x1, y0, y1 in ((-37.5, 37.5, -12.5, -11.9), (-37.5, 37.5, 11.9, 12.5), (-37.5, -36.9, -11.9, 11.9),
                            (36.9, 37.5, -11.9, 11.9)):                         # el verde del canto, visto desde arriba
         e = [bm.verts.new((x * MM, y * MM, 1.203 * MM)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
         bm.faces.new(e).material_index = 1
-    e = [bm.verts.new((x * MM, y * MM, 1.205 * MM)) for x, y in ((18, -12.5), (37.5, -12.5), (37.5, 12.5), (18, 12.5))]
-    bm.faces.new(e).material_index = 2                                         # esmerilado para la etiqueta
+
+
+def capa_esmerilado(bm, z):                                                    # esmerilado para la etiqueta
+    e = [bm.verts.new((x * MM, y * MM, z * MM)) for x, y in ((18, -12.5), (37.5, -12.5), (37.5, 12.5), (18, 12.5))]
+    bm.faces.new(e).material_index = 0
+
+
+def capa_agua(bm, z):                                                          # agua bajo el cubreobjetos
     borde = []
-    for k in range(64):                                                        # agua bajo el cubreobjetos
+    for k in range(64):
         t = 2 * math.pi * k / 64
         c, s_ = math.cos(t), math.sin(t)
         r = 11.15 * (1 + 0.012 * math.sin(5 * t + 0.4) + 0.008 * math.sin(11 * t))
         borde.append((r * math.copysign(abs(c) ** 0.2, c), r * math.copysign(abs(s_) ** 0.2, s_)))
-    abanico(bm, (0, 0), borde, 1.19, 8)   # 10 µm bajo la cara de arriba: encima de la muestra la deslavaba
+    abanico(bm, (0, 0), borde, z, 0)
+
+
+def capa_lapiz(bm, z):
+    # etiquetas a lápiz sobre el esmerilado (x 18–37.5 mm), de izquierda a derecha y renglones hacia −y
+    r_ = 10.0
+    for mi, renglones in ((0, ("Cebolla", "lugol")), (1, ("Mejilla", "azul de", "metileno"))):
+        n = len(renglones)
+        for k, t in enumerate(renglones):
+            texto_en_cilindro(bm, t, 3.0 * MM, Vector((27.75 * MM, 0, z * MM - r_)), Vector((0, 0, 1)),
+                              Vector((1, 0, 0)), Vector((0, 1, 0)), ((n - 1) / 2 - k) * 4.2 * MM, r_, mi, LETRA_LAPIZ, True)
+
+
+rnd_muestras = np.random.default_rng(20261220)
+
+
+def capa_cebolla(bm, z):
     # cebolla: rectángulo de 9 × 6.5 mm de orillas rasgadas, girado 12°, y una esquina doblada encima
+    rnd = rnd_muestras
     g = math.radians(12)
     rot = lambda x, y: (x * math.cos(g) - y * math.sin(g), x * math.sin(g) + y * math.cos(g))
     esq = [(-4.5, -3.25), (4.5, -3.25), (4.5, 3.25), (-4.5, 3.25)]
@@ -757,17 +796,27 @@ def laminilla(bm):
         for k in range(n):
             t, j = k / n, (rnd.random() - 0.5) * 0.5 if k else 0.0
             borde.append(rot(x0 + (x1 - x0) * t + nx / ln * j, y0 + (y1 - y0) * t + ny / ln * j))
-    abanico(bm, (0, 0), borde, 1.2045, 3)
-    abanico(bm, rot(3.3, 2.1), [rot(4.4, 3.2), rot(2.0, 3.2), rot(4.4, 0.9)], 1.2075, 3)   # esquina doblada
-    # mejilla: frotis alargado de 19 × 6 mm, orillas deshilachadas, con células (puntos) repartidas
-    g2 = math.radians(-8)
-    rot2 = lambda x, y: (x * math.cos(g2) - y * math.sin(g2), x * math.sin(g2) + y * math.cos(g2))
+    abanico(bm, (0, 0), borde, z, 0)
+    abanico(bm, rot(3.3, 2.1), [rot(4.4, 3.2), rot(2.0, 3.2), rot(4.4, 0.9)], z + 0.003, 0)   # esquina doblada
+
+
+# mejilla: frotis alargado de 19 × 6 mm, orillas deshilachadas, con células (puntos) repartidas
+G2 = math.radians(-8)
+rot2 = lambda x, y: (x * math.cos(G2) - y * math.sin(G2), x * math.sin(G2) + y * math.cos(G2))
+
+
+def capa_mejilla(bm, z):
+    rnd = rnd_muestras
     borde = []
     for k in range(48):
         t = 2 * math.pi * k / 48
         f = 1 + 0.10 * math.sin(5 * t + 0.7) + 0.06 * (rnd.random() - 0.5)
         borde.append(rot2(9.5 * math.cos(t) * f, 3.0 * math.sin(t) * f * (1 + 0.25 * math.cos(t))))
-    abanico(bm, (0, 0), borde, 1.2035, 4)
+    abanico(bm, (0, 0), borde, z, 0)
+
+
+def capa_puntos(bm, z):
+    rnd = rnd_muestras
     for _ in range(70):
         while True:
             x, y = rnd.uniform(-1, 1), rnd.uniform(-1, 1)
@@ -776,18 +825,18 @@ def laminilla(bm):
         cx, cy = rot2(x * 9.5, y * 3.0)
         r = rnd.uniform(0.18, 0.38)
         abanico(bm, (cx, cy), [(cx + r * math.cos(2 * math.pi * k / 6), cy + r * math.sin(2 * math.pi * k / 6))
-                               for k in range(6)], 1.2045, 5)
-    # etiquetas a lápiz sobre el esmerilado (x 18–37.5 mm), de izquierda a derecha y renglones hacia −y
-    r_ = 10.0
-    for mi, renglones in ((6, ("Cebolla", "lugol")), (7, ("Mejilla", "azul de", "metileno"))):
-        n = len(renglones)
-        for k, t in enumerate(renglones):
-            texto_en_cilindro(bm, t, 3.0 * MM, Vector((27.75 * MM, 0, 1.207 * MM - r_)), Vector((0, 0, 1)),
-                              Vector((1, 0, 0)), Vector((0, 1, 0)), ((n - 1) / 2 - k) * 4.2 * MM, r_, mi, LETRA_LAPIZ, True)
+                               for k in range(6)], z, 0)
 
 
-rehacer("micro_laminilla", [M_["vidrio_laminilla"], canto, esmerilado, cebolla, mejilla, puntos, lapiz_cebolla,
-                            lapiz_mejilla, agua], laminilla)
+for o in malla_de("micro_laminilla"):                                        # el vidrio también es capa: cara de arriba en su z = 0
+    bpy.data.objects.remove(o)
+capa("micro_laminilla_vidrio", 1.2, [M_["vidrio_laminilla"], canto], lambda bm, z: laminilla(bm))
+capa("micro_laminilla_esmerilado", 1.205, [esmerilado], capa_esmerilado)
+capa("micro_laminilla_agua", 1.21, [agua], capa_agua)
+capa("micro_laminilla_lapiz", 1.215, [lapiz_cebolla, lapiz_mejilla], capa_lapiz)
+capa("micro_laminilla_cebolla", 1.22, [cebolla], capa_cebolla)          # mismo orden de azar que antes: misma forma
+capa("micro_laminilla_mejilla", 1.22, [mejilla], capa_mejilla)
+capa("micro_laminilla_mejilla_puntos", 1.23, [puntos], capa_puntos)
 
 # 4) foco LED blanco un poco frío (el amarillo es de halógeno); el material led es también la lente de arriba del
 # condensador. La página lo pinta con LED_ON / LED_OFF del kit (aviso a A).
@@ -994,6 +1043,12 @@ frasco_aceite()
 # la X en la barra del carro (se mueve con él) y la Y en el riel izquierdo de la platina (fijo). Cada vernier va en la
 # otra pieza: el de X grabado en la platina, al ras, frente a la barra; el de Y en una lengüeta del carro que corre
 # sobre el riel junto a su escala. 10 divisiones en 9 mm (lectura de 0.1 mm), con 0, 5 y 10 más largas.
+# gltfpack cuantiza las posiciones en una cuadrícula para toda la escena (0.53 m): paso de 0.13 mm con 12 bits (ligera
+# y alta) y 0.033 mm con 14 (deluxe). Una pintura sobre su superficie va al menos 1.25 pasos arriba: dos alturas que
+# difieren en un paso o más nunca caen en el mismo escalón (con 0.03 mm, en el .glb las rayas se hundían en la placa).
+ALZA_PINTURA = {"ligera": 0.163, "alta": 0.163, "deluxe": 0.041}[NIVEL]   # mm
+
+
 def vernier():
     def rayas(bm, origen, paso, largo, ancho, z, mi):
         """origen: (x, y) de la raya 0; paso: vector entre rayas; largo: vector a lo largo de cada raya."""
@@ -1011,7 +1066,7 @@ def vernier():
     # X: en la platina (z 120), frente a la barra del carro (su escala empieza en y 15.5); cero bajo el eje óptico
     bm = bmesh.new()
     bm.faces.layers.int.new("moleteado")
-    rayas(bm, (0.0, 14.9), (0.9, 0.0), (0.0, -1.2), 0.18, 120.03, 0)
+    rayas(bm, (0.0, 14.9), (0.9, 0.0), (0.0, -1.2), 0.18, 120.0 + ALZA_PINTURA, 0)
     bm.transform(inv)
     ox = objeto("vernier_x", pl_, [M_["grabado_blanco"]], bm)
     # Y: lengüeta de 0.4 mm del carro sobre el riel (z 124), del frente del bloque (y −2.5) hacia −y, entre las rayas
@@ -1022,7 +1077,7 @@ def vernier():
     bm = bmesh.new()
     bm.faces.layers.int.new("moleteado")
     prisma(bm, [(-58.1, -12.2), (-55.0, -12.2), (-55.0, -2.0), (-58.1, -2.0)], 124.0, 124.4, 0)
-    rayas(bm, (-58.1, -2.9), (0.0, -0.9), (1.0, 0.0), 0.16, 124.41, 1)
+    rayas(bm, (-58.1, -2.9), (0.0, -0.9), (1.0, 0.0), 0.16, 124.4 + ALZA_PINTURA, 1)
     bm.transform(car.matrix_world.inverted())
     oy = objeto("vernier_y", car, [M_["metal_carro"], M_["grabado_negro"]], bm)
     reporte.append(f"vernier: X en la platina y Y en el carro, 10 divisiones en 9 mm, {tris(ox) + tris(oy)} tri")
@@ -1276,12 +1331,13 @@ clavija()
 
 
 # 16) ligera: las mallas grandes se simplifican (Decimate, que el .glb se lleva aplicado y la hoja también dibuja)
-# para caber en 170 KB; se quedan como están la laminilla (etiquetas que usa la práctica), las mallas con morph y las
+# para caber en 170 KB; se quedan como están la laminilla (etiquetas que usa la práctica), el carro (simplificado, el
+# bisel de la barra se doblaba sobre la escala X: rayas dobles en el cuadro Vernier X), las mallas con morph y las
 # de cromo (objetivos, revólver, puntas): simplificadas, sus bandas de brillo salían en zigzag
 DECIMAR = {"ligera": 0.4}.get(NIVEL)
 if DECIMAR:
     for o in [o for o in bpy.data.objects if o.type == "MESH"]:
-        if (len(o.data.polygons) > 400 and not o.data.shape_keys and o.parent.name != "micro_laminilla"
+        if (len(o.data.polygons) > 400 and not o.data.shape_keys and o.parent.name not in ("micro_laminilla", "micro_carro")
                 and "cromo_objetivos" not in o.data.materials):
             md = o.modifiers.new("ligera", "DECIMATE")
             md.ratio = DECIMAR
@@ -1326,6 +1382,11 @@ assert not malos, malos
 # ---------------------------------------------------------------- 5. guardar y exportar
 if BLEND:
     bpy.ops.wm.save_as_mainfile(filepath=BLEND)
+# con Decimate (ligera) el exportador toma los materiales de la copia evaluada, que no se entera de los extras cambiados
+# desde Python: sin esto el .glb ligera salía con los cv_* del modelo de detalle (led FFE9B0, metal sin bandas, sin grano)
+for m in bpy.data.materials:
+    m.update_tag()
+bpy.context.view_layer.update()
 bpy.ops.export_scene.gltf(filepath=SALIDA, export_format="GLB", export_yup=True, export_apply=True,
                           export_extras=True, export_cameras=False, export_lights=False, export_texcoords=False,
                           export_normals=True, export_materials="EXPORT")
