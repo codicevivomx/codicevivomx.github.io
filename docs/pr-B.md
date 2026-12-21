@@ -1,3 +1,30 @@
+# PR de B · sub-simuladores · `unidades/sub-simuladores` → `main`
+
+- **PR 1, «B · look-dev célula C y B · 22 dic 2026»** (lo abre Gato): hasta `66f5b52`. La misma célula en versión C
+  (renders) y B (three.js) con la tabla de decisión (`docs/look-dev-sub.md`). 0 atrás de main al subir.
+- **PR 2, «B · célula final · 24 dic 2026»** (lo abre Gato después de revisar): la célula con técnica C.
+
+  | Parte | Qué |
+  |---|---|
+  | 1 | Sale la versión B de la página (`b/`, su `.glb`, sus pasos de prueba). Queda la tabla y «B meta» en el documento |
+  | 2 | La mesa es el microscopio del alumno: platina mecánica del deluxe de C, revólver en 40×, gotero inclinado, papel en diagonal; tres niveles de los mismos renders |
+  | 3 | Ocular: células con puntas en cuña, escalonadas, pared doble; sin rayitas ni hilos de Hecht |
+  | 4 | Interfaz «propuesta» por omisión, lectura del protoplasto en dos renglones, contraste medido, letra de proyector |
+  | 5 | Prueba completa, capturas de cada paso y hoja de cuadros clave |
+  | 6 | Documentos y diseño del giro del cristal |
+
+  - **Medidas:** prueba con toques reales a 360 / 390 / 412 (DPR 3), 25 comprobaciones por ancho, todas pasan; peor
+    caso 57 / 52 / 59 cuadros por segundo; carga con 4G lenta 4.0 / 4.2 / 4.5 s; capas 125 / 174 / 229 KB.
+  - **Peso que agrega al repo:** `docs/fidelidad/celula-final/` 3.1 MB (la hoja de cuadros clave pesa 1 MB) y las
+    capas (0.5 MB, reemplazan a las del look-dev). Sale `b/sub-celula.glb` (283 KB).
+  - **Qué probar en el cel:** `plantilla/interactivos/sub-celula-vegetal/c/`. Tomar el gotero del bulbo, llevarlo a
+    la orilla izquierda del cubreobjetos y dejar el dedo quieto; arrastrar la tira de papel a la orilla derecha; mirar
+    el ocular; repetir con agua de la llave; guardar en el cuaderno.
+  - **Riesgos:** no se probó en un celular de verdad. La mesa depende del archivo de trabajo del deluxe de C (fuera
+    del repo) para volver a rendir. Interfaz y fondo crema van «a prueba». `tipos` y `lint`: ver la bitácora.
+
+---
+
 # PR de B · `historia/tenochtitlan` → `main`
 
 ## Estado (20 dic): primer PR fusionado; falta uno corto

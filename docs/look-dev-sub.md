@@ -1,5 +1,23 @@
 # Look-dev de sub-simuladores: célula vegetal en versión C y en versión B (carril B, 20–22 dic 2026)
 
+> **Decisión de Gato (21 dic 2026): técnica C** para los tres sub-simuladores del piloto (célula, paramecio y
+> sal/cristal). Interfaz «propuesta» (ocular sobre negro, mesa clara) y fondo crema de la escena, las dos a prueba.
+>
+> **Por qué C:**
+> - **Se ve como la hoja deluxe hoy**, porque es el mismo render. B solo llegaba con trabajo de A en `kit/npr.js`.
+> - **Arranca en frío en 4 s** con 4G lenta; B tardaba 10 s (el tope del taller es 5 s), casi todo por el motor.
+> - **Pesa la quinta parte:** 194–271 KB contra 1 369 KB.
+> - **En esta práctica girar la cámara no enseña nada:** lo que importa pasa en el ocular y en la orilla del
+>   cubreobjetos. Donde sí enseña (el cristal de sal) se resuelve con una vuelta de renders
+>   (`docs/sub-simuladores.md` §4).
+> - Los cuadros por segundo no decidieron: las dos pasaban el piso de 30.
+>
+> **Qué cambió después de la decisión:** la versión B salió de la página (carpeta `b/`, su `.glb` y sus pasos de
+> prueba; quedan en el historial, último commit con B: `66f5b52`). Este documento se queda como registro de la
+> comparación: la tabla, las capturas y el render «B meta» siguen abajo tal como se midieron el 20–21 dic. La
+> célula final (platina del microscopio deluxe, ocular nuevo, interfaz «propuesta») está descrita en
+> `docs/sub-simuladores.md` §1; sus números no son los de esta tabla.
+
 Gato vio el prototipo de la célula: la lógica sirve, el aspecto no (el café se ve antiguo y queda muy por debajo del
 microscopio deluxe). Antes de hacer más sub-simuladores hay que decidir **cómo se pinta la mesa**. Aquí está la misma
 célula hecha de las dos maneras, con el mismo cerebro y las mismas manos, para decidir con datos.
@@ -9,8 +27,8 @@ célula hecha de las dos maneras, con el mismo cerebro y las mismas manos, para 
 - **B** = escena 3D en la página (three.js) con los mismos modelos, cámara que se puede girar.
   `plantilla/interactivos/sub-celula-vegetal/b/`
 
-Para verlas: servir `plantilla/interactivos/` y abrir `sub-celula-vegetal/c/` y `sub-celula-vegetal/b/`
-(`?calidad=ligera|alta|deluxe`, `?tema=oscuro|propuesta`).
+Para ver la que quedó: servir `plantilla/interactivos/` y abrir `sub-celula-vegetal/c/`
+(`?calidad=ligera|alta|deluxe`, `?tema=clara|oscuro` para las otras dos direcciones de interfaz). La versión B ya no está en la página.
 
 ## Qué se comparte y qué cambia
 

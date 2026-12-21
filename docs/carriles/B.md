@@ -15,20 +15,18 @@ Solo el carril B edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
 
-- **Look-dev de la célula, C contra B (20 dic, detalle y tabla en `docs/look-dev-sub.md`).** Lo que se pide
-  depende del camino que elija Gato; `kit/` no se tocó.
-  - **A A, en los dos caminos:** `kit/cuaderno.js` (sigue pendiente; las dos versiones guardan en `localStorage`,
-    `cv-cuaderno`).
-  - **A A, solo si se elige B** (escena 3D en la página). Hoy `kit/npr.js` no llega al look deluxe; faltaría:
-    1. Tinta sepia fija (#3A2716) como opción; hoy el contorno es el color de la pieza oscurecido.
-    2. Metal en bandas leído de los datos del material (`cv_bandas_*`).
-    3. Vidrio con opacidad propia (`cv_opacidad`) y canto de otro color; hoy la opacidad es fija (0.32) y
-       `b/piel.js` cambia el uniforme a mano.
-    4. Tipo `plano` con transparencia (charco, gota, brillos).
-    5. Sombra de contacto barata bajo las piezas que se mueven.
-  - **A C, en los dos caminos:** el aviso «encontrado» de abajo, y pasar la cámara y la luz de `hoja-deluxe.py` al
-    kit de Blender para que los renders de los sub-simuladores salgan con la misma luz que las hojas del microscopio
-    (hoy `plantilla/modelos/sub-celula/fuentes/render.py` las repite por su cuenta).
+- **Sub-simuladores con técnica C (decisión de Gato del 21 dic; célula final en `docs/sub-simuladores.md` §1).**
+  - **A A:** `kit/cuaderno.js` (sigue pendiente; la célula guarda en `localStorage`, `cv-cuaderno`). Lo que se pedía
+    en `kit/npr.js` para la versión B (tinta sepia, metal en bandas, vidrio con opacidad, `plano` transparente, sombra
+    de contacto) **ya no hace falta**: B salió de la página.
+  - **A C:**
+    1. El aviso «célula encontrada» de abajo (sigue pendiente).
+    2. La mesa de la célula trae la platina del deluxe desde su archivo de trabajo
+       (`codice-blender/laboratorio/pruebas/microscopio/microscopio-deluxe.blend`, fuera del repo), porque el `.glb`
+       va comprimido y Blender no lo abre. Si cambian nombres de nodos `micro_*` o de materiales, avisar: hay que
+       volver a rendir (`plantilla/modelos/sub-celula/fuentes/`, 1 min).
+    3. Pasar la cámara, la luz y los materiales ilustrados de `hoja-deluxe.py` al kit de Blender: hoy
+       `sub-celula/fuentes/render.py` los repite por su cuenta.
 
 - **Sub-simuladores (20 dic, detalle en `docs/sub-simuladores.md`).**
   - **A C:** en el microscopio, un aviso «encontrado» cuando el alumno deja una célula centrada, enfocada y en el
@@ -1105,3 +1103,22 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
 - Las corridas de la 01:20 a las 02:20 coincidieron con un juego abierto en la PC (no había `pc-ocupada.txt`): sus
   cuadros por segundo no cuentan; se repitió a las 03:00 con la PC quieta.
 - Pedidos de este encargo: arriba, en «Pedidos».
+
+### 21 dic · célula final (técnica C)
+
+- Paso 0: main mezclado dos veces en la rama (`5a4b430`, `66f5b52`); prueba completa de C y B tras la mezcla, todo
+  pasa; push autorizado en el encargo. Para el PR 1.
+- Decisiones de Gato: técnica C para los tres del piloto; interfaz «propuesta» y fondo crema, a prueba.
+- Hecho (05a3d60, 9e1390f, bbe0635, 4919a70, e9e0fa5): B fuera de la página; platina mecánica del deluxe de C en la mesa (revólver en 40×, gotero
+  inclinado, papel en diagonal); ocular nuevo (puntas en cuña, escalonado, pared doble); lectura del protoplasto en
+  dos renglones; interfaz «propuesta» por omisión con contraste medido; giro del cristal diseñado y pesado
+  (`docs/sub-simuladores.md` §4).
+- Prueba completa con toques reales, 360 / 390 / 412, DPR 3: 25 comprobaciones por ancho, todas pasan. Peor caso:
+  57 / 52 / 59 cuadros por segundo. Carga con 4G lenta: 4.0 / 4.2 / 4.5 s. Capas: 125 / 174 / 229 KB.
+- Fallos encontrados por la prueba y corregidos: a 360 px el gotero no cambiaba de frasco (los dos quedan a menos de
+  40 px: ahora gana el más cercano) y la lectura del protoplasto se encimaba en la barra; al acercarse la vista, el
+  dedo quieto soltaba una gota donde no era (ahora el reloj del dedo quieto espera a que la vista termine).
+- Hoja para el coordinador: `docs/fidelidad/celula-final/hoja-cuadros-clave.webp`.
+- Pendientes que siguen: `kit/cuaderno.js` (A) y el aviso «célula encontrada» (C), arriba en «Pedidos». La ficha que
+  explica qué es simulado en el % no existe todavía. Guíame y sonidos, sin hacer. El prototipo café sigue en la
+  carpeta. `pc-ocupada.txt` se revisó antes de cada tanda y no existió.
