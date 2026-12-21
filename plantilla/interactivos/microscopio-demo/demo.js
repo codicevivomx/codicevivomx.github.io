@@ -301,7 +301,7 @@ function viajar(pose, dur, alTerminar) {
 // ---------------------------------------------------------------- modelo
 const partes = {}, zonas = [], tocables = [], realces = {};
 const GROSOR = { micro_base: 0.0011, micro_brazo: 0.0011, micro_platina: 0.001, micro_tubo: 0.0009, micro_tornillo_macro: 0.0009 };
-const brillo = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(), color: 0xfff1c0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+const brillo = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(), color: 0xeef4ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
 brillo.scale.set(0.07, 0.07, 1);
 
 const ALIAS = { micro_pinon: "micro_cremallera" };   // el piñón comparte ficha con la cremallera
@@ -421,7 +421,7 @@ function actualizarModelo() {
   partes.micro_diafragma_palanca.rotation.y = (E.diafragma - 0.5) * 1.1;
   partes.micro_perilla_luz.rotation.x = -E.intensidad * Math.PI * 1.6;
   partes.micro_interruptor.rotation.y = E.luz ? -0.28 : 0;
-  if (materiales.led) materiales.led.color.copy(LED_OFF).lerp(LED_ON, E.luz ? 0.35 + 0.65 * E.intensidad : 0);
+  if (materiales.led) materiales.led.color.copy(LED_OFF).lerp(materiales.led.userData.ledOn || LED_ON, E.luz ? 0.35 + 0.65 * E.intensidad : 0);
   brillo.visible = E.luz;
   brillo.material.opacity = 0.25 + 0.75 * E.intensidad;
   brillo.scale.setScalar(0.045 + 0.04 * E.intensidad);

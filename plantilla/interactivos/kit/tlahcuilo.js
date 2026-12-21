@@ -28,7 +28,7 @@ export const TINTA = "#3A2716";
 
 // Cómo pinta cada nivel (docs/tlahcuilo.md §2 y §3). La geometría de cada uno la dice el manifiesto de la pieza.
 export const PINTURAS = {
-  ligera: { bandas: false, facetado: false, grano: false },     // metal en 3 bandas, sin papel: lo de siempre, con tinta
+  ligera: { bandas: true, facetado: false, grano: false },      // cromo en bandas del modelo (sin ellas salía en manchas), sin papel ni moleteado
   alta: { bandas: true, facetado: true, grano: true },          // cromo en bandas del modelo, moleteado facetado, papel limpio
 };
 export const NIVELES_T = ["ligera", "alta"];

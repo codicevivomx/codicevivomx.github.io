@@ -138,10 +138,14 @@ void main() {
     float g = uGris;
     vec3 s = vec3(g * 0.30, g * 0.32, g * 0.44), m = vec3(g, g, g * 1.04), h = min(vec3(1.0), vec3(g * 1.6, g * 1.6, g * 1.58));
     c = mix(mix(s, m, smoothstep(0.36, 0.40, l)), h, smoothstep(0.74, 0.78, l));
+    #ifndef TLA
+    // brillo dibujado: punto blanco con anillo oscuro. Con Tlahcuilo no va: sobre el cromo grande del deluxe se leía como
+    // óvalos de tinta que no eran contorno ni grabado (revisión del 21 dic); ahí el cromo lo pintan las bandas del modelo.
     float e = max(dot(reflect(-uSol, n), v), 0.0);
     float alto = smoothstep(0.955, 0.965, e), cerca = smoothstep(0.86, 0.875, e);
     c = mix(c, vec3(0.008, 0.008, 0.014), cerca * (1.0 - alto));
     c = mix(c, vec3(1.0), alto);
+    #endif
   } else {                          // toon: sombra de color (más azul), luz cálida
     vec3 s = uColor * uSombra;
     vec3 h = min(uColor * uLuz * vec3(1.03, 1.0, 0.93), vec3(1.0));
@@ -305,8 +309,10 @@ export function materialNPR(m, perfil = null) {
         uTiempo, uOndula: { value: tipo === "flama" ? 1 : 0 } },
     });
   } else if (tipo === "plano" || tipo === "led") {
-    nuevo = new THREE.MeshBasicMaterial({ color: "#" + hex });
-    if (tipo === "led") { materiales.led = nuevo; nuevo.color.copy(LED_OFF); }
+    // el LED de Tlahcuilo se ve por las dos caras (el disco de arriba del condensador mira hacia abajo en el modelo) y
+    // prende en el color del modelo (cv_hex, blanco frío); sin perfil, como siempre
+    nuevo = new THREE.MeshBasicMaterial({ color: "#" + hex, ...(perfil && tipo === "led" ? { side: THREE.DoubleSide } : {}) });
+    if (tipo === "led") { materiales.led = nuevo; if (perfil) nuevo.userData.ledOn = new THREE.Color("#" + hex); nuevo.color.copy(LED_OFF); }
   } else {
     const negro = hex === "2B2D33", crema = hex === "FFF4D6";
     const grano = perfil ? !!perfil.grano : GRANO;
