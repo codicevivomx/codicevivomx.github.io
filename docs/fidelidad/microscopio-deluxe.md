@@ -14,13 +14,16 @@ Medidas del modelo leídas de `plantilla/modelos/microscopio/microscopio-deluxe.
 | Cabeza monocular | inclinada 45°, gira 360° | 45° (eje del ocular 0, −0.707, 0.707) | Igual; el giro no se anima |
 | Ocular | WF 10×/18 mm | 10× grabado | Igual |
 | Revólver | cuádruple con tope | cuádruple, 4 posiciones con tope en la página | Igual |
-| Objetivos | 4×, 10×, 40×, 100× aceite; 40× y 100× retráctiles | los cuatro, con anillo de color, moleteado y grabado; 40× y 100× con punta retráctil y resorte | Cambia: se agrega la punta retráctil |
-| Platina | doble placa 130 × 130, X-Y coaxial, vernier, escala mm, pinzas | 130 × 141.8 con escala y pinzas | Se queda (el fondo extra lo da el carro) |
-| Condensador | Abbe A.N. 1.25 con tornillo elevador | Ø33.6, cuerpo con anillos, lente arriba y tornillo elevador | Cambia: antes era un bloque liso |
-| Diafragma | iris con portafiltros | iris con laminillas que se cierran y palanquita | Cambia: antes era un dibujo plano |
-| Enfoque | coaxial macro/micro con ajuste de tensión | macro Ø45 y micro Ø26 coaxiales, moleteados | Igual; la tensión no se modela |
+| Objetivos | 4×, 10×, 40×, 100× aceite; 40× y 100× retráctiles | los cuatro, con anillo de color, moleteado y grabado; lente frontal como disco centrado de su radio real; 40× y 100× con punta retráctil (nodo propio, aristas duras) y resorte | Cambia: se agrega la punta retráctil |
+| Platina | doble placa 130 × 130, X-Y coaxial, vernier, escala mm, pinzas | 130 × 141.8 con escalas en mm (X en la barra del carro, Y en el riel), vernier X grabado en la platina y vernier Y en una lengüeta del carro (10 divisiones en 9 mm, lectura 0.1 mm), pinzas y tope de altura | Cambia: se agrega el vernier; el tamaño se queda (el fondo extra lo da el carro) |
+| Condensador | Abbe A.N. 1.25 con tornillo elevador | Ø33.6, cuerpo con anillos y lente arriba; tornillo elevador moleteado como nodo propio (`micro_condensador_tornillo`, gira en su eje; recorrido 15 mm hacia abajo en `cv_recorrido_*`) | Cambia: antes era un bloque liso |
+| Diafragma | iris con portafiltros | iris de 8 laminillas (morph «cerrado») y palanquita; portafiltros con filtro azul que abre hacia atrás en su perno (`micro_portafiltros`, +1.6 rad) | Cambia: antes era un dibujo plano |
+| Enfoque | coaxial macro/micro con ajuste de tensión | macro Ø45 y micro Ø26 coaxiales, moleteados; anillo de tensión moleteado a la izquierda (`cv_tension` en el macro: 0 suelto, 1 duro) | Igual |
 | Iluminación | LED de intensidad variable | foco LED bajo lente de vidrio con anillo portafiltros | Cambia: antes era un disco plano |
-| Laminilla | (accesorio: 5 preparaciones) | 75 × 25 × 1, cubreobjetos 22 × 22, extremo esmerilado, muestra teñida | Cambia: antes era una placa gris |
+| Laminilla | (accesorio: 5 preparaciones) | 75 × 25 × 1, cubreobjetos 22 × 22, extremo esmerilado con etiqueta a lápiz («Cebolla · lugol» o «Mejilla · azul de metileno», se ve solo la de la práctica); viene de una caja de 5 en la mesa | Cambia: antes era una placa gris |
+| Aceite de inmersión | (accesorio) | frasco gotero de 30 mL ámbar; tapa de rosca y gotero (goma y pipeta) como nodos propios para desenroscar y sacar | Nuevo |
+| Papel seda | (accesorio de limpieza) | librito de 100 × 60 mm en la mesa | Nuevo |
+| Funda | funda de plástico contra el polvo | bolsa lechosa con pliegues; quitada, doblada en la mesa | Nuevo (decisión de Gato) |
 | Pila y cable | 3 AA y enrolla-cable atrás | cable atrás | Se queda sin pilas |
 
 ## Lo que se queda distinto a propósito
@@ -28,5 +31,23 @@ Medidas del modelo leídas de `plantilla/modelos/microscopio/microscopio-deluxe.
 - **Proporciones generales (alto, ancho, fondo, platina):** la diferencia es de 3 a 10 %. Cambiarlas
   movería los pivotes de los 26 nodos `micro_*` (perillas en x ±0.0645 / 0.0672, platina, revólver)
   de los que dependen las zonas de tacto, la cámara y las capturas aprobadas. No se nota a la vista.
-- **Giro de 360° de la cabeza, ajuste de tensión y pilas:** el guion no los usa.
+- **Giro de 360° de la cabeza y pilas:** el guion no los usa.
 - **Marca:** Amoxtli en el frente de la base; nada de la referencia.
+
+## Nodos nuevos (además de los 26 `micro_*`, que no cambian)
+
+| Nodo | Hijo de | Para qué |
+|---|---|---|
+| `micro_objetivo_40x_punta`, `micro_objetivo_100x_punta` | su objetivo | la punta se hunde 1.5 mm en +Y local al tocar la laminilla |
+| `micro_objetivo_40x_resorte`, `micro_objetivo_100x_resorte` | su objetivo | se aplasta escalando su Y local |
+| `micro_iris` | `micro_condensador` | morph «cerrado» (0 abierto, 1 cerrado) |
+| `micro_portafiltros` | `micro_condensador` | abre girando en Y local (+1.6 rad) |
+| `micro_condensador_tornillo` | `micro_condensador` | gira en su Y local; `cv_recorrido_alto` 0, `cv_recorrido_bajo` −0.015 m, `cv_avance_por_vuelta` 0.0025 m |
+| `micro_aceite` | `microscopio` | el frasco en la mesa, adelante a la izquierda |
+| `micro_aceite_tapa`, `micro_aceite_gotero` | `micro_aceite` | origen en el eje: la tapa se desenrosca (giro en Y y sube) y el gotero sale hacia arriba |
+| `micro_caja_laminillas` | `microscopio` | estuche de 5 en la mesa, de donde sale la laminilla (ranura de en medio vacía) |
+| `micro_papel_seda` | `microscopio` | librito para limpiar el 100× al terminar |
+| `micro_funda` | `microscopio` | funda puesta al empezar y doblada en la mesa al quitarla (`funda_puesta`, `funda_doblada`) |
+
+El frasco, la caja y el papel están puestos donde no tapan nada del microscopio en frente, lado ni 3/4
+(buscado proyectando las tres vistas).
