@@ -62,8 +62,8 @@ Solo en los tres niveles (`NIVEL` puesto); `balanza.glb` de la página conserva 
 
 | Nivel | Triángulos | .glb | Qué cambia |
 |---|---|---|---|
-| ligera | 11 843 | 73 KB | torneados a 0.6 de sus lados; sin letras de adorno (la etiqueta del frasco); escalas, números, flechas, cero, leyenda y marca, sí |
-| alta | 15 152 | 86 KB | lados de siempre, con la etiqueta del frasco |
+| ligera | 12 219 | 76 KB | torneados a 0.6 de sus lados; todas las letras y escalas de uso: escalas, números, flechas, cero, leyenda, marca y la etiqueta «Cloruro de sodio · NaCl» (el alumno lee qué pesa) |
+| alta | 15 152 | 86 KB | lados de siempre |
 | deluxe | 20 213 | 103 KB | torneados a 1.6; perilla de cero con moleteado de verdad (40 crestas, `negro_mate_moleteado`, `cv_moleteado: 1`) |
 
 Mismos 16 nodos `balanza_*` (los 11 de la página, sin cambios de nombre ni pivote, más `balanza_vidrio_reloj`,

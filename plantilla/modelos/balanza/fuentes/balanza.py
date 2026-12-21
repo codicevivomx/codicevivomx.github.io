@@ -353,9 +353,9 @@ def hacer_mesa():
                    abajo=False, arriba=False, marco=m)
     eti = torneado("frasco_etiqueta", [(0.0253, 0.017), (0.0253, 0.045)], 48, M["etiqueta"], abajo=False, arriba=False, marco=m)
     obs = [vid, sal, eti]
-    if NIVEL != "ligera":                                 # letras de adorno: fuera en ligera, como en el microscopio
-        for txt, alto, zc in (("Cloruro de sodio", 0.0038, 0.0355), ("NaCl", 0.0068, 0.0255)):
-            obs.append(c.grabado_cilindro("frasco_txt", txt, alto, 0.0253, -math.pi / 2, zc, m, M["grabado_negro"]))
+    # la etiqueta es de uso (el alumno lee qué sustancia pesa): en los tres niveles
+    for txt, alto, zc in (("Cloruro de sodio", 0.0038, 0.0355), ("NaCl", 0.0068, 0.0255)):
+        obs.append(c.grabado_cilindro("frasco_txt", txt, alto, 0.0253, -math.pi / 2, zc, m, M["grabado_negro"]))
     fr = c.unir(obs, "balanza_frasco_sal")
     c.parte(fr, "balanza_frasco_sal", 0.0007, piv=(x, y, 0))
     tapa = torneado("frasco_tapa", [(0.0, 0.0738), (0.0196, 0.0738), (0.0208, 0.0726), (0.0208, 0.0604), (0.0200, 0.0600),

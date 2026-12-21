@@ -2382,7 +2382,7 @@ tres niveles):
 
 ## C → A · 21 dic · balanza en tres niveles (`piezas/balanza-deluxe`)
 
-- `plantilla/modelos/balanza/balanza-{ligera,alta,deluxe}.glb` (73 / 86 / 103 KB) salen del mismo `balanza.py` con
+- `plantilla/modelos/balanza/balanza-{ligera,alta,deluxe}.glb` (76 / 86 / 103 KB) salen del mismo `balanza.py` con
   `NIVEL` (`bash plantilla/modelos/balanza/fuentes/exportar-niveles.sh`); `revisar:niveles` revisa ya los dos
   instrumentos. `balanza.glb` de la página **no cambió**: el manifiesto de la balanza es tuyo, cámbialo cuando quieras.
 - **16 nodos:** los 11 `balanza_*` de la página (mismos nombres y pivotes) más `balanza_vidrio_reloj`,
