@@ -446,10 +446,36 @@ ARRIBA = nodos("micro_revolver", "micro_tubo", "micro_ocular", "micro_brazo")   
 # encuadre del extremo esmerilado: sus cuatro esquinas (m, del mundo); cuadro() acepta puntos además de objetos
 _lam = bpy.data.objects["micro_laminilla"].matrix_world
 ESMERILADO = [_lam @ Vector((x, y, 0.0012)) for x in (0.018, 0.0375) for y in (-0.0125, 0.0125)]
+def hacer_piso():
+    """La mesa (z −3.5 mm, donde se apoyan las patas de hule, el cable y lo que está en la mesa), del color del papel:
+    solo se ven las sombras de contacto. Sin ella, en el 3/4 el cable y la clavija se leían flotando (revisión del
+    21 dic)."""
+    me = bpy.data.meshes.new("piso")
+    z = -0.0035
+    L = 40.0                       # su orilla, fuera de cuadro aun en la vista de frente (casi rasante)
+    me.from_pydata([(-L, -L, z), (L, -L, z), (L, L, z), (-L, L, z)], [], [(0, 1, 2, 3)])
+    me.materials.append(npr.material_toon("piso_npr", hex_base=PAPEL, papel=0.0, temblor=0.0, borde=0.0, luz=1.0,
+                                          sombra=0.8, giro_sombra=0.0, sat_sombra=1.0))
+    return bpy.data.objects.new("piso", me)
+
+
+PISO = hacer_piso()
+
+
+def con_piso(*a, **k):
+    """Un cuadro de vista completa con la mesa puesta (no entra en el encuadre: es más grande que el cuadro)."""
+    sc.collection.objects.link(PISO)
+    pool, sc.eevee.shadow_pool_size = sc.eevee.shadow_pool_size, "2048"   # con 512, la sombra larga se cortaba en seco
+    r = cuadro(*a, **k)
+    sc.eevee.shadow_pool_size = pool
+    sc.collection.objects.unlink(PISO)
+    return r
+
+
 CUADROS = {
-    "frente": lambda: cuadro("frente", "Frente", TODO, (0, -1, 0.12)),
-    "lado": lambda: cuadro("lado", "Lado", TODO, (1, 0, 0.12)),
-    "taller": lambda: cuadro("taller", "3/4 (cámara del taller)", TODO, (1, -1, 0.95)),
+    "frente": lambda: con_piso("frente", "Frente", TODO, (0, -1, 0.12)),
+    "lado": lambda: con_piso("lado", "Lado", TODO, (1, 0, 0.12)),
+    "taller": lambda: con_piso("taller", "3/4 (cámara del taller)", TODO, (1, -1, 0.95)),
     "revolver": lambda: cuadro("revolver", "Revólver y objetivos (sin platina)", nodos("micro_revolver"),
                                (0.35, -1, -0.28), margen=0.02, zoom=1.15, ocultar=nodos("micro_platina")),
     "perillas": lambda: cuadro("perillas", "Macro y micro, con el anillo de tensión",
@@ -477,7 +503,7 @@ CUADROS = {
                                 ocultar=ARRIBA),
     "vernier_y": lambda: cuadro("vernier_y", "Vernier Y (en el carro)", VERNIER[1], (-0.25, -0.2, 1), margen=1.4,
                                 ocultar=ARRIBA),
-    "funda": lambda: cuadro("funda", "Funda puesta (así empieza; laminilla en su caja)",
+    "funda": lambda: con_piso("funda", "Funda puesta (así empieza; laminilla en su caja)",
                             TODO + PUESTA + GUARDADA, (1, -1, 0.5),
                             ocultar=[o for o in nodos("micro_funda") if o not in PUESTA] + nodos("micro_laminilla")),
     "funda_doblada": lambda: cuadro("funda_doblada", "Funda quitada y doblada en la mesa",

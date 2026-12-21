@@ -66,12 +66,13 @@ en relieve, no la forma.
 
 | Nivel | Triángulos | Tamaño | Qué le falta respecto al deluxe |
 |---|---|---|---|
-| ligera | 26.5 k | 168 096 B | moleteado y letras en relieve (salvo la etiqueta de la laminilla); torneado a ⅓; mallas grandes simplificadas (no la laminilla, el carro ni el cromo) |
-| alta | 53.3 k | 248 436 B | moleteado en relieve; torneado a ½ |
-| deluxe | 135.8 k | 544 548 B | — |
+| ligera | 26.3 k | 172 264 B | moleteado y letras de adorno (frasco, papel seda); torneado a ⅓; mallas grandes simplificadas (no la laminilla, el carro ni el cromo). Sí lleva las letras de uso: aumento, apertura, 160/0.17 y Oil de los objetivos, «10×» y WF10×/18 del ocular, «Amoxtli» y la etiqueta a lápiz |
+| alta | 53.3 k | 249 468 B | moleteado en relieve; torneado a ½ |
+| deluxe | 135.8 k | 543 612 B | — |
 
 Hoja de los tres lado a lado: `microscopio-niveles-hoja-1.webp` y `-2.webp`; sus dos últimas filas (cebolla y vernier X)
-están dibujadas desde los `.glb` comprimidos, no desde el `.blend`.
+están dibujadas desde los `.glb` comprimidos, no desde el `.blend`. Desde el 22 dic son todos los cuadros con texto o
+escala: frente (marca), los cuatro objetivos, ocular, etiqueta, vernier X y Y, y la cebolla.
 
 ## Capas delgadas y cuantización (22 dic)
 
@@ -100,3 +101,16 @@ de agua, ámbar otra vez. Causa: el agua bajo el cubreobjetos (21 dic) iba en la
 three.js) dibujan una malla por materiales en orden, sin ordenar por profundidad, y el agua, material 8, se pintaba
 después de la cebolla, material 3: la deslavaba aunque estuviera 15 µm abajo. Con cada capa en su nodo se dibujan de
 abajo arriba: el lugol vuelve al ámbar (yodo-almidón) en la vista de mesa, con el agua puesta.
+
+## Letras de uso, pintura sobre superficie y mesa (22 dic, revisión del 21 dic)
+
+- **Ligera pierde lo que se ve, nunca lo que se hace:** las letras de uso van en los tres niveles (aumento, apertura,
+  160/0.17 y Oil de los objetivos; «10×» y WF10×/18 del ocular; «Amoxtli»; etiqueta a lápiz). En ligera, sus curvas
+  van en un tramo para caber en 170 KB. Se probaron como geometría y no como textura: la página pinta los materiales
+  desde `cv_hex` y no lee mapas.
+- **Toda pintura sobre una superficie de su misma malla** (`grabado*`: letras, escalas, rayas, marca) queda al menos a
+  1.8 pasos de cuantización (0.24 mm en ligera y alta, 0.06 mm en deluxe; `alzar_grabados()` en el armador). Estaban a
+  0.02–0.17 mm y en alta y ligera se hundían. Los vernier usan la misma separación.
+- **La mesa está en z −3.5 mm**, donde se apoyan las patas de hule, el cable y la clavija. El frasco, la caja, el papel y
+  la funda doblada estaban en z 0 (3.5 mm en el aire); ahora están en la mesa. En la hoja, las vistas completas
+  llevan la mesa del color del papel: se ven las sombras de contacto (sin ella, la clavija se leía flotando).
