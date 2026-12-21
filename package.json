@@ -6,6 +6,7 @@
   "scripts": {
     "armar": "node plantilla/modelos/kit-instrumentos/fuentes/armar.mjs",
     "armar:revisar": "node plantilla/modelos/kit-instrumentos/fuentes/armar.mjs --revisar",
+    "revisar:niveles": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-niveles.mjs",
     "revisar:duenos": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-duenos.mjs",
     "tipos": "tsc -p tsconfig.json && tsc -p tsconfig.estricto.json",
     "lint": "eslint .",
