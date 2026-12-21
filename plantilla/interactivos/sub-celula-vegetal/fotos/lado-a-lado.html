@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ocular: foto de referencia y pintura, lado a lado · look-dev</title>
+<style>
+  body { margin: 0; padding: 20px; background: #FAF8F4; color: #1F1D1A; font: 15px/1.4 Inter, "Segoe UI", Roboto, system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; } p { margin: 0 0 14px; color: #5C5852; max-width: 900px; }
+  .par { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 1240px; margin-bottom: 18px; align-items: start; }
+  figure { margin: 0; } figcaption { font-size: 13px; color: #5C5852; margin-top: 6px; }
+  img { width: 100%; display: block; border-radius: 10px; }
+  canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 50%; box-shadow: 0 0 0 6px #17181C; }
+  .tira { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 6px; }
+  .tira figcaption { text-align: center; }
+</style>
+</head>
+<body>
+<h1>Ocular de la célula de cebolla morada: foto y pintura</h1>
+<p>A la izquierda, fotos abiertas de Wikimedia Commons (créditos en <a href="creditos.json">creditos.json</a>). A la derecha, lo que pinta
+  <code>comun/ocular.js</code> con código, en el nivel deluxe: una sola capa de células, cada vacuola con su color, núcleo casi sin color y sin «fibras».</p>
+<div class="par">
+  <figure><img src="cebolla-morada-plasmolisis-khai.webp" alt="Foto de epidermis de cebolla morada a 400×">
+    <figcaption>Foto: Trương Minh Khải, CC BY 4.0 (400×).</figcaption></figure>
+  <figure><canvas id="c1" width="1100" height="1100"></canvas><figcaption>Pintura (deluxe), célula turgente: protoplasto 100 %.</figcaption></figure>
+</div>
+<div class="par">
+  <figure><img src="cebolla-morada-plasmolisis-classon.webp" alt="Cuadros de una animación de plasmólisis en cebolla morada">
+    <figcaption>Cuadros de la animación de Gabe Classon, CC0 (400×, agua con sal).</figcaption>
+    <img src="cebolla-morada-epidermis-hunter.webp" alt="Epidermis de cebolla morada con barra de 200 micrómetros" style="margin-top:12px">
+    <figcaption>Foto: Adrian J. Hunter, CC BY-SA 3.0 (barra de 200 µm).</figcaption></figure>
+  <figure><div class="tira">
+    <figure><canvas id="c2" width="540" height="540"></canvas><figcaption>80 %</figcaption></figure>
+    <figure><canvas id="c3" width="540" height="540"></canvas><figcaption>60 %</figcaption></figure>
+    <figure><canvas id="c4" width="540" height="540"></canvas><figcaption>40 %</figcaption></figure>
+    <figure><canvas id="c5" width="540" height="540"></canvas><figcaption>ligera · 100 %</figcaption></figure>
+    <figure><canvas id="c6" width="540" height="540"></canvas><figcaption>alta · 60 %</figcaption></figure>
+    <figure><canvas id="c7" width="540" height="540"></canvas><figcaption>ligera · 40 %</figcaption></figure>
+  </div><figcaption>Pintura con plasmólisis (arriba, deluxe) y los otros niveles (abajo).</figcaption></figure>
+</div>
+<script type="module">
+import { crearCelulas, pintarCampo } from "../comun/ocular.js";
+const pinta = (id, V, nivel) => {
+  const c = document.getElementById(id), g = c.getContext("2d"), { celulas } = crearCelulas(20261222, 0.5);
+  let k = 0;
+  for (const cel of celulas) { k++; cel.fis.V = Math.max(0.25, Math.min(1, V + (V < 1 ? ((k * 37) % 11 - 5) * 0.012 : 0))); }
+  pintarCampo(g, { R: c.width / 2, celulas, foco: 0.5, nivel, t: 3 });
+};
+pinta("c1", 1, "deluxe"); pinta("c2", 0.8, "deluxe"); pinta("c3", 0.6, "deluxe"); pinta("c4", 0.4, "deluxe");
+pinta("c5", 1, "ligera"); pinta("c6", 0.6, "alta"); pinta("c7", 0.4, "ligera");
+window.__listo = true;
+</script>
+</body>
+</html>

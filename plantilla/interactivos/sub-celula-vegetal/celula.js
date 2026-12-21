@@ -13,7 +13,7 @@
 // Tres niveles (ligera, alta, deluxe): cambia el dibujo, nunca lo que se hace (docs/tlahcuilo.md).
 import { instalarAvisos, proteger, reportar } from "../kit/aviso-error.js";
 import { contexto2d } from "../kit/lienzo-seguro.js";
-import { PARAM, crearCelula, pasoCelula, crearPorta, echarGota, pasoPorta, concentracionEn, frente } from "./osmosis.js";
+import { PARAM, crearCelula, pasoCelula, crearPorta, echarGota, pasoPorta, concentracionEn, frente } from "./comun/osmosis.js";
 
 instalarAvisos("sub-celula-vegetal");
 
