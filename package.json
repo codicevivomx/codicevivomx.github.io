@@ -7,6 +7,7 @@
     "armar": "node plantilla/modelos/kit-instrumentos/fuentes/armar.mjs",
     "armar:revisar": "node plantilla/modelos/kit-instrumentos/fuentes/armar.mjs --revisar",
     "revisar:duenos": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-duenos.mjs",
+    "revisar:niveles": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-niveles.mjs",
     "tipos": "tsc -p tsconfig.json && tsc -p tsconfig.estricto.json",
     "lint": "eslint .",
     "revisar:sonido": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-caquiztli.mjs",
