@@ -1134,3 +1134,30 @@ el evento 3542 a veces, **también en main limpio** (en `a4df989`: 1 de 3 bien e
 causa es el panel «Controles alternativos», que según el tiempo queda abierto encima del lienzo en (180, 192): arrastrar
 ahí no mueve ni la cámara ni la mano. No depende de la rama. **No se arregla ahora** (coordinador, 20 dic); queda
 anotada para cuando se haga estable el aviso «inservible» del mono.
+
+## 21 dic · Para C · Tlahcuilo etapa 1: cómo entran tus paquetes del microscopio
+
+Rama `motores/tlahcuilo` (detalle en `docs/tlahcuilo.md` §11 y `docs/pr-tlahcuilo.md`).
+
+- **El contrato es el esqueleto del deluxe**: los 33 nodos con padre y pivote de `microscopio-deluxe.glb`, escritos en
+  `plantilla/interactivos/microscopio-demo/niveles.json` («esqueleto»). Tus paquetes ligera y alta deben traer esos
+  mismos nombres y pivotes; solo cambian las mallas que cuelgan de cada nodo.
+- **Cambiar un paquete es una línea**: el «archivo» del nivel en `niveles.json`. Al poner tu ligera, quita también
+  `provisional` y `faltan`; desde ahí un nodo faltante hace fallar `npm run revisar:niveles` y `probar-tlahcuilo.mjs`.
+- **A la ligera de hoy (`microscopio-detalle.glb`) le faltan 7 nodos**: `micro_aceite`, `micro_iris`,
+  `micro_portafiltros` y las puntas y resortes del 40× y del 100×.
+- **Alta de hoy es el deluxe completo**: 123 411 triángulos y 481 KB, contra topes de 120 000 y 250 KB. Tu paquete
+  alta cierra las dos cosas. Si trae las aristas horneadas, Tlahcuilo les pone tinta (hoy alta solo tiene silueta).
+- Los materiales se leen de los extras `cv_*` tal como los dejaste; no hay nombres de material en el código.
+
+## 21 dic · Para todos · anillos rojos en los controles del microscopio (también en main)
+
+Los cascos de realce de los controles se dibujaban en reposo desde `6260272`: `visible` recibía `null` en vez de
+`false` y three los pintaba. Arreglado en `microscopio-demo/demo.js` (`!!E.pendiente`) dentro de esta rama.
+
+## 21 dic · Para todos · `captura-demo.mjs`: `CALIDAD=` con tema y `GPU=1`
+
+`CALIDAD=` pegaba `calidad=` después del `#b` de la dirección: en esos casos no llegaban ni el tema ni la calidad
+(7 pruebas de la tanda 3 fallaban con cualquier `CALIDAD`). Corregido. `GPU=1` corre la suite con la tarjeta de la PC:
+sirve para probar «alta», que sin tarjeta dibuja a unos 50 ms por cuadro y no alcanza las esperas fijas de la tanda 2.
+`probar-mono.mjs` acepta `SIN_CADA=1` para no cambiar de nivel en el microscopio.
