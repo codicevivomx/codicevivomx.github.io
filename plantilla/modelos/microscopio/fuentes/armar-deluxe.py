@@ -12,6 +12,10 @@ cv_hex, cv_gris): el .glb deluxe entra en la página sin cambiarle nada. revisar
     blender -b -P armar-deluxe.py -- <entrada microscopio-detalle.glb> <salida microscopio-deluxe.glb> [<salida .blend>]
     (exportar-deluxe.sh lo corre y comprime con gltfpack)
 
+Niveles (tlahcuilo.md §3): con NIVEL=ligera o NIVEL=alta este mismo script saca ese nivel del mismo esqueleto: los
+mismos nodos, nombres, pivotes y extras (revisar-niveles.mjs lo comprueba); solo cambia la malla: menos lados al
+tornear y el moleteado más grueso (alta) o fuera (ligera: lo pinta el material, cv_moleteado). exportar-niveles.sh
+saca los tres.
 """
 import math
 import os
@@ -27,6 +31,16 @@ ARGS = sys.argv[sys.argv.index("--") + 1:]
 ENTRADA, SALIDA = ARGS[0], ARGS[1]
 BLEND = ARGS[2] if len(ARGS) > 2 else None
 MM = 0.001
+NIVEL = os.environ.get("NIVEL", "deluxe")
+assert NIVEL in ("ligera", "alta", "deluxe"), NIVEL
+F_LADOS = {"ligera": 0.34, "alta": 0.5, "deluxe": 1.0}[NIVEL]   # lados al tornear (los de 16 o menos no cambian)
+# el moleteado y el grabado en relieve son del deluxe; en alta y ligera los pinta el material (cv_moleteado, atlas)
+F_ROMBO = {"ligera": 0.0, "alta": 0.0, "deluxe": 1.0}[NIVEL]    # paso del moleteado (0: sin moleteado)
+LETRAS = NIVEL != "ligera"                                       # en ligera solo la etiqueta de la laminilla (la usa la práctica)
+
+
+def lados_de(n):
+    return n if n <= 16 else max(16, round(n * F_LADOS))
 
 # ---------------------------------------------------------------- datos de los objetivos
 # código de color usual (ISO 8578 / DIN): 4× rojo, 10× amarillo, 40× azul claro, 100× blanco. Verificar con el
@@ -145,6 +159,7 @@ def r_en(perf, h):
 
 def tornear(bm, perf, lados, c, u, v, a):
     """Superficie de revolución del perfil; devuelve las caras nuevas."""
+    lados = lados_de(lados)
     c = Vector(c)
     anillos = []
     for h, r in perf:
@@ -175,6 +190,9 @@ def tornear(bm, perf, lados, c, u, v, a):
 def moletear(bm, perf, h0, h1, paso, c, u, v, a, mat, alto=0.42, holgura=0.015 * MM):
     """Rombos (moleteado en diamante) sobre el perfil entre h0 y h1: cuadrícula con alturas en ajedrez, cada cuadro
     partido por la diagonal de los dos bajos → pirámides de base rombo, con las aristas a 45° del eje."""
+    if not F_ROMBO:
+        return []
+    paso *= F_ROMBO
     c = Vector(c)
     s = paso / 2
     rm = max(r_en(perf, h0), r_en(perf, h1), r_en(perf, (h0 + h1) / 2))
@@ -205,8 +223,10 @@ def moletear(bm, perf, h0, h1, paso, c, u, v, a, mat, alto=0.42, holgura=0.015 *
     return caras
 
 
-def texto_en_cilindro(bm, cuerpo, alto, c, u, v, a, h_centro, r, mat, fuente=None):
+def texto_en_cilindro(bm, cuerpo, alto, c, u, v, a, h_centro, r, mat, fuente=None, siempre=False):
     """Texto plano de Blender envuelto en el cilindro de radio r (pintura de relleno sobre el grabado)."""
+    if not (LETRAS or siempre):
+        return 0
     cu = bpy.data.curves.new("t", "FONT")
     cu.body = cuerpo
     cu.size = alto
@@ -763,7 +783,7 @@ def laminilla(bm):
         n = len(renglones)
         for k, t in enumerate(renglones):
             texto_en_cilindro(bm, t, 3.0 * MM, Vector((27.75 * MM, 0, 1.207 * MM - r_)), Vector((0, 0, 1)),
-                              Vector((1, 0, 0)), Vector((0, 1, 0)), ((n - 1) / 2 - k) * 4.2 * MM, r_, mi, LETRA_LAPIZ)
+                              Vector((1, 0, 0)), Vector((0, 1, 0)), ((n - 1) / 2 - k) * 4.2 * MM, r_, mi, LETRA_LAPIZ, True)
 
 
 rehacer("micro_laminilla", [M_["vidrio_laminilla"], canto, esmerilado, cebolla, mejilla, puntos, lapiz_cebolla,
@@ -1105,7 +1125,7 @@ def funda():
     lechosa = material("plastico_funda", "vidrio", "EEF1EE", cv_opacidad=0.55, cv_brillo=0)
     bm = bmesh.new()
     bm.faces.layers.int.new("moleteado")
-    N, anillos = 64, []
+    N, anillos = lados_de(64), []
     for k in range(len(FUNDA_PERFIL) - 1):
         a, b = FUNDA_PERFIL[k], FUNDA_PERFIL[k + 1]
         pasos = 6 if b[0] - a[0] > 30 else 3
@@ -1133,7 +1153,7 @@ def funda():
     # orillas de las capas de arriba dibujan los dobleces sobre las de abajo
     bm = bmesh.new()
     bm.faces.layers.int.new("moleteado")
-    NA, NR = 72, 8
+    NA, NR = lados_de(72), max(4, round(8 * F_LADOS ** 0.5))
 
     def capa(esc, dx, dy, giro, zb, fa):
         def orilla(th):
@@ -1255,6 +1275,26 @@ def clavija():
 clavija()
 
 
+# 16) ligera: las mallas grandes se simplifican (Decimate, que el .glb se lleva aplicado y la hoja también dibuja)
+# para caber en 170 KB; se quedan como están la laminilla (etiquetas que usa la práctica), las mallas con morph y las
+# de cromo (objetivos, revólver, puntas): simplificadas, sus bandas de brillo salían en zigzag
+DECIMAR = {"ligera": 0.4}.get(NIVEL)
+if DECIMAR:
+    for o in [o for o in bpy.data.objects if o.type == "MESH"]:
+        if (len(o.data.polygons) > 400 and not o.data.shape_keys and o.parent.name != "micro_laminilla"
+                and "cromo_objetivos" not in o.data.materials):
+            md = o.modifiers.new("ligera", "DECIMATE")
+            md.ratio = DECIMAR
+            # las letras y rayas grabadas (WF10×/18, escalas, marca) no se tocan: se protegen con un grupo de vértices
+            gr = {i for i, m in enumerate(o.data.materials) if m and m.name.startswith("grabado")}
+            vs = {v for p in o.data.polygons if p.material_index in gr for v in p.vertices}
+            if vs:
+                g = o.vertex_groups.new(name="grabado")
+                g.add(list(vs), 1.0, "REPLACE")
+                md.vertex_group, md.invert_vertex_group, md.vertex_group_factor = "grabado", True, 10.0
+    bpy.context.view_layer.update()
+
+
 # ---------------------------------------------------------------- 4. revisar: mismos nodos, pivotes y materiales
 def revisar():
     malos = []
@@ -1275,10 +1315,11 @@ def revisar():
 
 
 malos = revisar()
-tri1 = sum(tris(o) for o in bpy.data.objects if o.type == "MESH")
+_dg = bpy.context.evaluated_depsgraph_get()
+tri1 = sum(len(p.vertices) - 2 for o in bpy.data.objects if o.type == "MESH" for p in o.evaluated_get(_dg).data.polygons)
 for r in reporte:
     print("DLX", r)
-print(f"DLX triangulos: detalle {tri0} → deluxe {tri1}")
+print(f"DLX triangulos: detalle {tri0} → {NIVEL} {tri1}")
 print("DLX revisar:", "bien (mismos nodos, pivotes y materiales)" if not malos else "; ".join(malos))
 assert not malos, malos
 
