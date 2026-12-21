@@ -419,7 +419,8 @@ CUADROS = {
     "4x": lambda: de_cerca("micro_objetivo_4x", "Objetivo 4× de cerca"),
     "10x": lambda: de_cerca("micro_objetivo_10x", "Objetivo 10× de cerca"),
     "40x": lambda: de_cerca("micro_objetivo_40x", "Objetivo 40× de cerca (sin brazo)", ("micro_brazo",)),
-    "100x": lambda: de_cerca("micro_objetivo_100x", "Objetivo 100× de cerca"),
+    "100x": lambda: de_cerca("micro_objetivo_100x", "Objetivo 100× de cerca (sin brazo)",
+                             ("micro_brazo", "micro_guia_platina")),   # su contorno, crema sobre papel, salía como raya
     "puntas": lambda: cuadro("puntas", "Puntas de los objetivos (desde abajo)", nodos("micro_revolver"), (0.1, -0.2, -1),
                              margen=0.06, ocultar=menos("micro_revolver")),
     "aceite": lambda: cuadro("aceite", "Aceite de inmersión (frasco gotero)", nodos("micro_aceite"), (0.35, -1, 0.3),
