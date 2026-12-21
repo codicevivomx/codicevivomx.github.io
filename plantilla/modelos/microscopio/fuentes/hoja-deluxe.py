@@ -273,14 +273,15 @@ fondo_rot.parent = cam
 
 
 def nodos(*nombres):
-    """Mallas bajo esos nodos (y sus hijos), en las dos colecciones."""
+    """Mallas con caras bajo esos nodos (y sus hijos), en las dos colecciones (la que quedó vacía al separar sus caras
+    planas no cuenta: su origen, en un .glb importado, cae lejos y desencuadraba el cuadro)."""
     def bajo(o, n):
         while o:
             if o.name == n:
                 return True
             o = o.parent
         return False
-    return [o for o in bpy.data.objects if o.type == "MESH" and any(bajo(o, n) for n in nombres)]
+    return [o for o in bpy.data.objects if o.type == "MESH" and o.data.polygons and any(bajo(o, n) for n in nombres)]
 
 
 PUESTA = [o for o in nodos("micro_funda") if o.name.startswith("funda_puesta")]   # la funda puesta solo sale en su cuadro

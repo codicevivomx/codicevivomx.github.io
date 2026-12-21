@@ -1,5 +1,6 @@
 // revisar-niveles (docs/tlahcuilo.md §3 y §7): ligera, alta y deluxe de un instrumento tienen los MISMOS nodos
-// (nombre, padre, pivote y extras cv_*) y cada uno cabe en su presupuesto (KB del .glb y triángulos).
+// (nombre, padre, pivote y extras cv_*), sus materiales llevan los mismos extras que en deluxe (ligera y alta pueden
+// tener menos: sin moleteado) y cada uno cabe en su presupuesto (KB del .glb y triángulos).
 // Truena (código 1) si algo difiere.
 //
 //     node plantilla/modelos/kit-instrumentos/fuentes/revisar-niveles.mjs [<carpeta> <prefijo>]
@@ -43,6 +44,12 @@ export function esqueleto(g) {
   return fuera;
 }
 
+/** material → sus extras cv_* (en texto). */
+export function materiales(g) {
+  return Object.fromEntries((g.materials || []).map((m) => [m.name, JSON.stringify(Object.entries(m.extras || {})
+    .filter(([k]) => k.startsWith("cv_")).sort())]));
+}
+
 /** Triángulos de todas las mallas que cuelgan de algún nodo (cada instancia cuenta). */
 export function triangulos(g) {
   const porMalla = (m) => (g.meshes[m].primitives || []).reduce((s, p) => {
@@ -54,11 +61,12 @@ export function triangulos(g) {
 }
 
 function revisar() {
-  const malos = [], niveles = {};
+  const malos = [], niveles = {}, mats = {};
   for (const nivel of Object.keys(PRESUPUESTO)) {
     const ruta = resolve(RAIZ, carpeta, `${prefijo}-${nivel}.glb`);
     const g = leerGlb(ruta), kb = statSync(ruta).size / 1024, tri = triangulos(g);
     niveles[nivel] = esqueleto(g);
+    mats[nivel] = materiales(g);
     const [maxKb, maxTri] = PRESUPUESTO[nivel];
     console.log(`${nivel}: ${Object.keys(niveles[nivel]).length} nodos, ${Math.round(tri)} triángulos (≤ ${maxTri}), ` +
       `${kb.toFixed(0)} KB (≤ ${maxKb})`);
@@ -73,13 +81,17 @@ function revisar() {
       else if (n[k] !== ref[k]) malos.push(`${nivel}: ${k} difiere\n    deluxe ${ref[k]}\n    ${nivel} ${n[k]}`);
     }
     for (const k of Object.keys(n)) if (!(k in ref)) malos.push(`${nivel}: nodo ${k} que deluxe no tiene`);
+    for (const [m, ex] of Object.entries(mats[nivel])) {
+      if (!(m in mats.deluxe)) malos.push(`${nivel}: material ${m} que deluxe no tiene`);
+      else if (ex !== mats.deluxe[m]) malos.push(`${nivel}: material ${m} con otros extras\n    deluxe ${mats.deluxe[m]}\n    ${nivel} ${ex}`);
+    }
   }
   if (!Object.keys(ref).length) malos.push("deluxe sin nodos del esqueleto");
   if (malos.length) {
     console.log("MAL:\n  " + malos.join("\n  "));
     process.exit(1);
   }
-  console.log(`TODO BIEN: ${Object.keys(ref).length} nodos con el mismo padre, pivote y extras en los tres niveles`);
+  console.log(`TODO BIEN: ${Object.keys(ref).length} nodos con el mismo padre, pivote y extras, y materiales con los mismos extras, en los tres niveles`);
 }
 
 // self-check del comparador: un pivote movido 2 µm se nota, 0.2 µm no
