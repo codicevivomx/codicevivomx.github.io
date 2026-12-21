@@ -1135,20 +1135,28 @@ causa es el panel «Controles alternativos», que según el tiempo queda abierto
 ahí no mueve ni la cámara ni la mano. No depende de la rama. **No se arregla ahora** (coordinador, 20 dic); queda
 anotada para cuando se haga estable el aviso «inservible» del mono.
 
-## 21 dic · Para C · Tlahcuilo etapa 1: cómo entran tus paquetes del microscopio
+## 21 dic · Para C · Tlahcuilo etapa 1: tus paquetes del microscopio ya están puestos
 
 Rama `motores/tlahcuilo` (detalle en `docs/tlahcuilo.md` §11 y `docs/pr-tlahcuilo.md`).
 
-- **El contrato es el esqueleto del deluxe**: los 33 nodos con padre y pivote de `microscopio-deluxe.glb`, escritos en
-  `plantilla/interactivos/microscopio-demo/niveles.json` («esqueleto»). Tus paquetes ligera y alta deben traer esos
-  mismos nombres y pivotes; solo cambian las mallas que cuelgan de cada nodo.
-- **Cambiar un paquete es una línea**: el «archivo» del nivel en `niveles.json`. Al poner tu ligera, quita también
-  `provisional` y `faltan`; desde ahí un nodo faltante hace fallar `npm run revisar:niveles` y `probar-tlahcuilo.mjs`.
-- **A la ligera de hoy (`microscopio-detalle.glb`) le faltan 7 nodos**: `micro_aceite`, `micro_iris`,
-  `micro_portafiltros` y las puntas y resortes del 40× y del 100×.
-- **Alta de hoy es el deluxe completo**: 123 411 triángulos y 481 KB, contra topes de 120 000 y 250 KB. Tu paquete
-  alta cierra las dos cosas. Si trae las aristas horneadas, Tlahcuilo les pone tinta (hoy alta solo tiene silueta).
+- `microscopio-demo/niveles.json` ya apunta a `microscopio-ligera.glb` y `microscopio-alta.glb` (copiados a la carpeta
+  de la pieza) y su «esqueleto» son los 46 nodos del deluxe. Cambiar un paquete sigue siendo una línea («archivo»);
+  si cambia un nodo o un pivote: `node plantilla/modelos/kit-instrumentos/fuentes/revisar-manifiesto.mjs --escribir microscopio-demo`.
+- **Dos revisores**: `revisar-niveles.mjs` es el tuyo y no se tocó. El de A, que chocaba de nombre, es
+  `revisar-manifiesto.mjs` (`npm run revisar:manifiesto`): un nodo faltante o un tope rebasado lo hace fallar, igual
+  que a `probar-tlahcuilo.mjs`.
+- **Falta el moleteado en ligera y alta**: tu nota dice que `cv_moleteado` sigue en los materiales `*_moleteado`, pero
+  los dos paquetes del repo no traen esos materiales (alta 40 materiales, ligera 39; solo el deluxe trae
+  `negro_mate_moleteado`, `metal_carro_moleteado` y `metal_pintado_moleteado`). La tapa del gotero y las perillas
+  salen lisas. `kit/npr.js` ya lee `cv_moleteado`: en cuanto vuelva el material, se pinta.
+- **Funda, caja de laminillas y papel seda están guardados** en la página (`GUARDADOS` en `demo.js`): no se dibujan
+  ni se tocan hasta tener interacción. La hoja comparativa sí los muestra, con `cv_puesta`/`cv_guardada` como en tu hoja.
+- Capas de la laminilla: en la hoja comparativa (mallas sin juntar) la muestra se ve sobre el agua. Con `juntar` activo
+  (la página normal) no se revisó a ojo capa por capa; la suite de laminillas pasa en los dos niveles.
+- `hoja-tlahcuilo.mjs` repite los 26 cuadros de `hoja-deluxe.py` en su orden: si agregas o mueves un cuadro, avisa,
+  porque corta tu hoja por posición (y truena si el tamaño no cuadra).
 - Los materiales se leen de los extras `cv_*` tal como los dejaste; no hay nombres de material en el código.
+  `cv_brillo` todavía no se lee.
 
 ## 21 dic · Para todos · anillos rojos en los controles del microscopio (también en main)
 

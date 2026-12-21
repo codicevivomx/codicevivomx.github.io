@@ -193,93 +193,100 @@ Rama `motores/tlahcuilo`. Estreno en `microscopio-demo`. Queda para la etapa 2: 
 | §5 calidad | Bajar cambia malla y material sin recargar; el estado de la página no cambia. No vuelve a subir sola en la sesión. Si se pierde el contexto gráfico, vuelve en ligera en el mismo paso | `kit/tlahcuilo.js`, `microscopio-demo/demo.js` |
 | §6 materiales | `kit/npr.js` lee los extras `cv_*` del deluxe: bandas de cromo, moleteado, grabados, opacidad y grano | `kit/npr.js` (`materialNPR(m, perfil)`) |
 | La tinta | Una sola línea: `export const TINTA = "#3A2716"` en `kit/tlahcuilo.js`. `T.tinta(hex)` la cambia en vivo | `kit/tlahcuilo.js` |
-| Manifiesto | Qué archivo baja cada nivel, topes y esqueleto (33 nodos con padre y pivote). Cambiar un paquete es cambiar su «archivo» | `microscopio-demo/niveles.json` |
+| Manifiesto | Qué archivo baja cada nivel, topes y esqueleto (46 nodos con padre y pivote). Cambiar un paquete es cambiar su «archivo» | `microscopio-demo/niveles.json` |
 | Selector | Auto · Ligera · Alta, visible en la barra de la página, con el nivel en uso | `microscopio-demo/index.html` |
 
 **El contrato es el esqueleto del deluxe** (decisión del coordinador, 20 dic): Tlahcuilo y la página trabajan con los
-nodos y pivotes de `microscopio-deluxe.glb`. No hay código especial para `microscopio-detalle.glb`.
+nodos y pivotes de `microscopio-deluxe.glb`. No hay código especial por archivo.
 
-**Pendiente de los paquetes de C**
+**Los paquetes de C ya están puestos** (#86 y #87, mezclados en la rama el 21 dic)
 
-- **Ligera usa `microscopio-detalle.glb` y le faltan 7 nodos** (no 6): `micro_aceite`, `micro_iris`,
-  `micro_portafiltros`, `micro_objetivo_40x_punta`, `micro_objetivo_40x_resorte`, `micro_objetivo_100x_punta` y
-  `micro_objetivo_100x_resorte`. Están en `niveles.json` como «faltan», con `provisional: true`. Hoy
-  `revisar-niveles.mjs` y `probar-tlahcuilo.mjs` los reportan como aviso; al quitar `provisional` (cuando exista el
-  paquete ligera de C) un nodo faltante hace fallar las dos. El frasco de aceite de ligera es uno de respaldo que
-  arma la página.
-- **Alta usa el deluxe completo y pasa sus topes**: 123 411 triángulos (tope 120 000, 3 411 arriba) y 481 KB (tope
-  250 KB). En 4G lenta alta entra a los 11.2 s, 3.3 s después de que ligera ya se usa. Se cierra cuando C entregue
-  el paquete alta.
-- **Tinta en aristas**: alta solo tiene la tinta de la silueta. Las aristas marcadas esperan el paquete alta de C
-  (aristas horneadas).
+- Ligera baja `microscopio-ligera.glb` y alta `microscopio-alta.glb`, copiados a la carpeta de la pieza. Los dos traen
+  los 46 nodos del deluxe: **ya no falta ninguno** (antes faltaban 7 en ligera, no 6) y **alta cabe en su tope**. Las
+  condiciones 2 y 3 del coordinador quedan cerradas: hoy un nodo faltante o un tope rebasado hace fallar
+  `npm run revisar:manifiesto` y `probar-tlahcuilo.mjs`.
+- Hay dos revisores: `revisar-niveles.mjs` es el de C (compara los tres .glb entre sí); el de A quedó como
+  `revisar-manifiesto.mjs` (compara `niveles.json` con lo que baja la página).
+- **Funda, caja de laminillas y papel seda están guardados**: el modelo los trae, pero la página no los dibuja ni deja
+  tocarlos hasta que tengan su interacción (`GUARDADOS` en `microscopio-demo/demo.js`, una línea). La funda puesta
+  tapaba todo el microscopio. La hoja comparativa sí los muestra, como Blender.
+- El frasco de aceite ya viene en el paquete ligera; se quitó el de respaldo que armaba la página.
 
 **Medidas** (`medir-tlahcuilo.mjs`, PC con RTX 3060 Ti, CPU frenada ×6; el dato que decide sigue siendo el del cel real)
 
 | | Ligera | Alta |
 |---|---|---|
-| Archivo | `microscopio-detalle.glb` | `microscopio-deluxe.glb` |
-| KB | 162 (tope 170) | 481 (tope 250) |
-| Triángulos | 30 399 (tope 60 000) | 123 411 (tope 120 000) |
-| Llamadas de dibujo (sin juntar → juntando) | 79 → 31 | 113 → 37 |
+| Archivo | `microscopio-ligera.glb` | `microscopio-alta.glb` |
+| KB | 164 (tope 170) | 243 (tope 250) |
+| Triángulos | 26 517 (tope 60 000) | 53 329 (tope 120 000) |
+| Mallas | 105 | 112 |
+| Llamadas de dibujo (sin juntar → juntando) | 105 → 32 | 114 → 36 |
 
 | Pantalla | Ligera, girando | Alta, girando | Peor cuadro al entrar alta |
 |---|---|---|---|
-| 360 × 640 | 176 fps (peor cuadro 16.8 ms) | 169 fps (11.2 ms) | 16.6 ms |
-| 390 × 844 | 180 fps (11.2 ms) | 178 fps (11.2 ms) | 16.6 ms |
-| 412 × 915 | 179 fps (11.1 ms) | 179 fps (11.2 ms) | 16.7 ms |
-| PC 1920 × 1080 | 180 fps (5.7 ms) | 180 fps (11.2 ms) | 11.1 ms |
+| 360 × 640 | 169 fps (peor cuadro 22.3 ms) | 163 fps (11.2 ms) | 11.1 ms |
+| 390 × 844 | 180 fps (11.1 ms) | 180 fps (5.8 ms) | 11.2 ms |
+| 412 × 915 | 180 fps (5.7 ms) | 179 fps (16.7 ms) | 11.2 ms |
+| PC 1920 × 1080 | 177 fps (22.3 ms) | 179 fps (11.2 ms) | 16.6 ms |
 
 Los fps están topados por la pantalla de la PC (180 Hz): dicen que sobra tiempo, no cuánto. Esta PC no es un cel:
 la medida que falta es la del cel de Gato.
 
-Carga con red 4G lenta (1.6 Mbps, 150 ms de retraso, CPU ×4, sin caché; dos vueltas):
+Carga con red 4G lenta (1.6 Mbps, 150 ms de retraso, CPU ×4, sin caché; dos vueltas por caso):
 
 | | Vuelta 1 | Vuelta 2 |
 |---|---|---|
-| Ligera lista para usarse | 7.9 s | 8.0 s |
-| Alta entra (ligera ya en uso desde los 8.0 s) | 11.3 s | 11.2 s |
-| De esos, bajar el paquete alta | 3.0 s | 3.0 s |
-| Preparar alta (mallas y materiales) | 0.29 s | 0.26 s |
+| Ligera lista para usarse | 8.8 s | 8.9 s |
+| Alta entra (ligera ya en uso desde los 8.7–8.9 s) | 10.9 s | 10.7 s |
+| De esos, bajar el paquete alta | 1.7 s | 1.7 s |
+| Preparar alta (mallas y materiales) | 0.23 s | 0.22 s |
 
-Ligera tarda 8 s con esta red. El modelo se pide desde el arranque, junto con el código, y cuando Tlahcuilo lo necesita
-ya casi llegó (espera menos de 0.1 s): el tiempo se va en bajar y arrancar lo demás de la página. La meta de §4 (3.5 s
-en 3G) no se midió aquí con 3G y con esta red no se cumple; queda abierta.
+Ligera tarda casi 9 s con esta red (con el modelo anterior eran 8 s; no se buscó de dónde sale la diferencia). Bajar el
+paquete ligera toma 0.9–1.0 s: el resto se va en bajar y arrancar lo demás de la página. Alta entra unos 2 s después
+de ligera (antes 3.3 s: el paquete de C pesa la mitad). La meta de §4 (3.5 s en 3G) no se midió con 3G y con esta red
+no se cumple; queda abierta.
 
-**Diferencias con la hoja de Blender** (hoja comparativa, 18 ángulos: `docs/fidelidad/tlahcuilo-etapa1-hoja.webp`)
+**Diferencias con la hoja de Blender** (hoja comparativa, 26 cuadros, los mismos de `hoja-deluxe.py`:
+`docs/fidelidad/tlahcuilo-etapa1-hoja.webp`; a tamaño completo fuera del repo, ver `docs/pr-tlahcuilo.md`)
 
-- Las piezas oscuras salen más cálidas, hacia olivo.
-- Las bandas de cromo de los objetivos salen más cargadas.
-- La abertura del iris se ve clara en vez de oscura.
-- El vidrio de la laminilla sale gris con la orilla verde gruesa (el tinte del vidrio queda para la etapa 2).
-- El LED no es blanco frío todavía.
-- Falta la tinta de las aristas (arriba).
+- El encuadre de los 26 cuadros coincide con el de Blender.
+- **El moleteado no sale en ligera ni en alta**: los paquetes de C no traen los materiales `*_moleteado` (solo el
+  deluxe trae `cv_moleteado`), así que la tapa del gotero y las perillas salen lisas. Avisado a C en `carriles/A.md`.
+- **Lo de la mesa sale sin tinta y plano**: la funda doblada es una mancha clara, la funda puesta sale azulada en vez de
+  beige con contorno, y la caja y el papel no tienen línea. `cv_brillo` no se lee todavía.
+- El aceite de la pipeta casi no se ve (en Blender es amarillo).
+- En ligera, la regla del carro muestra una franja negra punteada, el revólver sale muy claro y las letras a lápiz de la
+  etiqueta salen cortadas. En alta la regla sale más oscura que en Blender.
+- El vidrio de la laminilla sale gris con la orilla verde gruesa y sin el reflejo de la ventana ni el círculo de luz bajo
+  la muestra (tinte del vidrio y luz: etapa 2).
+- Las piezas oscuras salen más cálidas; el LED no es blanco frío todavía.
+- Alta solo tiene la tinta de la silueta; faltan las aristas interiores.
 - El grosor de la tinta se topa en los acercamientos (`TOPE_TINTA`, 0.34 % del alto de la vista) para parecerse a la hoja.
 
-**Pruebas** (21 dic, todas por el semáforo; Chrome sin tarjeta de video salvo donde dice GPU)
+**Pruebas** (21 dic, sobre la mezcla con main, todas por el semáforo; Chrome sin tarjeta de video salvo donde dice GPU)
 
 | Prueba | Resultado |
 |---|---|
-| `probar-tlahcuilo.mjs` (10 partes: manifiesto, arranque, estado idéntico al cambiar de nivel, transición, cambio a medio gesto, subida sola, baja con techo, pérdida de contexto, selector, tinta) | TODO BIEN, 3 avisos (los 7 nodos y los dos topes de alta) |
-| `revisar:niveles`, `revisar:duenos`, `armar:revisar`, `tipos`, `lint` | en verde |
-| Suite del microscopio en ligera (`captura-demo.mjs`, tandas 1 a 4) | 118, 90, 106 y 7 ok. La tanda 1 falló una vez por 38 ms en un límite de tiempo (2 638 contra 2 600 ms) y pasó completa al repetirla |
-| Suite en alta con GPU (`CALIDAD=alta GPU=1`) | 118, 90, 105 y 7 ok; 1 falla: «planos diatomeas 10×: paso suave» (salto de 0.49). Es del campo del ocular; no se había corrido antes con GPU y no se comparó con main |
-| Suite en alta sin GPU | 118 y 7 ok en las tandas 1 y 4; 6 fallas en la tanda 2 (esperas fijas de 200 a 300 ms que no alcanzan: sin tarjeta, alta dibuja a unos 50 ms por cuadro). La tanda 3 tuvo 7 fallas por un defecto del guion, ya corregido: pegaba `calidad=` después del `#b` y no llegaban ni el tema ni la calidad |
+| `probar-tlahcuilo.mjs` (10 partes: manifiesto, arranque, estado idéntico al cambiar de nivel, transición, cambio a medio gesto, subida sola, baja con techo, pérdida de contexto, selector, tinta) | TODO BIEN, 0 avisos |
+| `revisar:manifiesto`, `revisar:niveles` (C), `revisar:duenos`, `armar:revisar`, `tipos`, `lint` | en verde |
+| Suite del microscopio en ligera (`captura-demo.mjs`, tandas 1 a 4) | 118, 90, 106 y 7 ok, 0 fallas |
+| Suite en alta con GPU (`CALIDAD=alta GPU=1`) | 118, 90, 105 y 7 ok; 1 falla que se repite: «planos diatomeas 10×: paso suave» (salto de 0.49; el campo del ocular se dibuja al doble de resolución en alta; no se comparó con main). «Conocer: tocar el tubo» falló 1 vez de 2: la prueba elige un punto en el borde entre tubo y ocular mientras la cámara todavía se acomoda |
 | `probar-maitl`, `probar-maitl-gestos`, `probar-ollin-pagina`, `probar-camara`, `probar-sonido` (24), `captura-estereo` (70) | sin fallas |
-| Mono, 16 piezas (semilla 20261216, 3000 eventos; en el microscopio cambia de nivel cada 25 gestos: 22 cambios) | ver abajo |
+| Mono, 16 piezas (semilla 20261216, 3000 eventos; en el microscopio cambia de nivel cada 25 gestos) | 15 bien; falla vacunas (C), ver abajo |
+
+La suite en alta se corre con tarjeta de video: sin ella alta dibuja a unos 50 ms por cuadro y con el modelo anterior
+fallaban 6 pruebas de la tanda 2, que se atribuyeron a esperas fijas de 200 a 300 ms sin comprobarlo una por una. Con
+los paquetes de C no se volvió a correr sin tarjeta.
 
 **El mono**
 
-- **Microscopio**: el «inservible» del final en el ocular es el mismo de main. **Nuevo y sin causa encontrada**: en las
-  3 corridas de la rama hubo un cuadro de 3.4 a 4.5 s dentro del ocular («trabada»), también en la corrida sin cambios
-  de nivel (`SIN_CADA=1`); en main, corrido el mismo día, no salió. No se pudo repetir con acciones guiadas: el costo
-  por cuadro de la rama y de main es igual (18 contra 21 ms en la mesa, 11 contra 10 ms en el ocular), mostrar la guía
-  compila un material en 88 ms, y con «Alta» forzada sin tarjeta el peor cuadro fue de 193 ms. Queda abierto para la
-  etapa 2; no se descarta que sea carga de la PC (las corridas de la rama fueron de noche, con otro carril en fila).
-  Una de las tres corridas marcó además dos botones del ocular 26 px fuera de la pantalla tras un pellizco que agrandó
-  la página.
-- **Ningún nodo se perdió ni quedó con pose rara, y siempre hubo un solo nivel a la vista** en los 22 cambios.
-- **Piezas de C**: probeta y termómetro («inservible» al final) y vacunas (un cuadro de 2.4 s dentro del iframe del
-  microscopio) fallan igual que en main. Separación salió «inservible» al final (antes pasaba). Las demás, bien.
+- **Microscopio: pasó** (3 019 eventos, sin «trabada» ni «inservible»). Con el modelo anterior, las 3 corridas de la
+  rama marcaron un cuadro de 3.4 a 4.5 s dentro del ocular y main no; nunca se encontró la causa ni se pudo repetir con
+  acciones guiadas. Con los paquetes de C no salió en 1 corrida: **una sola corrida no lo descarta**; queda en
+  observación para la etapa 2.
+- **Vacunas (C) falla**: un cuadro de 4.0 s dentro del iframe del microscopio (evento 2330). En main ya fallaba igual
+  (2.4 s). Es la misma clase de «trabada» de arriba, vista desde otra pieza.
+- Las otras 14 piezas, bien (probeta, termómetro y separación, que antes terminaban «inservibles», pasaron).
 
 ## Para A · valores de material del microscopio deluxe (C, 19 dic)
 
