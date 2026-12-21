@@ -1,0 +1,95 @@
+/* Interfaz provisional del look-dev de sub-simuladores (carril B, 22 dic 2026), igual en las versiones C y B.
+   Blanco cálido, sin café; letra sans tipo Inter (la del sistema si no está); botones de 44 px o más; contraste ≥ 4.5:1
+   (texto #1F1D1A sobre #FAF8F4 = 15.6:1; texto suave #5C5852 = 6.6:1; botón principal blanco sobre #3D3A8C = 9.3:1). */
+:root {
+  --fondo: #FAF8F4; --panel: #FFFFFF; --texto: #1F1D1A; --suave: #5C5852; --linea: #DDD8CF; --acento: #3D3A8C; --acento-suave: #ECEBF7;
+  --radio: 12px; --sombra: 0 1px 2px rgba(31, 29, 26, .06), 0 4px 14px rgba(31, 29, 26, .06);
+}
+body[data-tema="oscuro"] {
+  --fondo: #121316; --panel: #1B1D22; --texto: #F2F1EE; --suave: #B4B1AA; --linea: #33363D; --acento: #A9A6F5; --acento-suave: #262842;
+  --sombra: 0 1px 2px rgba(0, 0, 0, .4);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
+  font: 15px/1.4 Inter, "Segoe UI Variable", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif; overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased; }
+body { display: flex; flex-direction: column; height: 100dvh; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.barra { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--panel); border-bottom: 1px solid var(--linea); }
+.barra h1 { flex: 1; margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra h1 small { font-size: 12px; font-weight: 600; color: var(--acento); background: var(--acento-suave); border-radius: 99px; padding: 2px 8px; margin-left: 4px; vertical-align: 1px; }
+select, button { font: inherit; font-weight: 550; color: var(--texto); background: var(--panel); border: 1px solid var(--linea); border-radius: 10px;
+  min-height: 44px; padding: 6px 14px; }
+button { cursor: pointer; }
+button:active { background: var(--acento-suave); }
+button.principal { background: var(--acento); border-color: var(--acento); color: #FFFFFF; }
+body[data-tema="oscuro"] button.principal { color: #121316; }
+:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+
+.trabajo { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(120px, 1fr) auto; gap: 8px; padding: 8px 10px 4px; }
+.ocular-caja { min-height: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.ocular-marco { position: relative; height: min(100%, 100vw - 126px); aspect-ratio: 1; flex: none; }
+#ocular { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; background: #F3F0F6; touch-action: none;
+  box-shadow: 0 0 0 5px #17181C, 0 0 0 6px var(--linea), var(--sombra); }
+.etiqueta { position: absolute; transform: translate(10px, -130%); background: var(--texto); color: var(--fondo); font-size: 13px; font-weight: 600;
+  padding: 5px 9px; border-radius: 8px; pointer-events: none; white-space: nowrap; max-width: 92vw; z-index: 2; }
+.etiqueta[data-lado="izq"] { transform: translate(calc(-100% - 10px), -130%); }
+.al-lado { width: 86px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.medida { font-size: 12px; font-weight: 650; text-align: center; color: var(--texto); background: var(--panel); border: 1px solid var(--linea); border-radius: 10px;
+  padding: 4px 6px; min-height: 2.9em; width: 100%; font-variant-numeric: tabular-nums; }
+.perilla { --giro: 110px; width: 48px; height: 112px; border-radius: 12px; border: 1px solid #0E0F12; touch-action: none; cursor: ns-resize; overflow: hidden;
+  background: repeating-linear-gradient(180deg, #2A2C33 0 5px, #4B4E58 5px 7px, #2A2C33 7px 10px) 0 var(--giro) / 100% 10px;
+  box-shadow: inset 9px 0 10px -6px rgba(255, 255, 255, .28), inset -10px 0 12px -6px rgba(0, 0, 0, .6), var(--sombra); }
+.rotulo { font-size: 11px; color: var(--suave); }
+.escena { position: relative; justify-self: center; width: min(100%, calc((100dvh - 290px) * 4 / 3)); min-width: min(100%, 300px); aspect-ratio: 4 / 3;
+  border-radius: var(--radio); overflow: hidden; background: #EFEBE4; border: 1px solid var(--linea); touch-action: none; }
+.escena canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.abajo { padding: 6px 12px 8px; background: var(--panel); border-top: 1px solid var(--linea); }
+/* la pista aparta siempre tres renglones: si cambiara de alto, la mesa se movería bajo el dedo a media maniobra */
+#pista { margin: 0; font-weight: 600; font-size: 15px; line-height: 1.3; min-height: 3.9em; }
+@media (max-width: 380px) { #pista { font-size: 14px; } }
+.lectura { margin: 2px 0 2px; font-size: 12.5px; line-height: 1.4; min-height: 2.8em; color: var(--suave); }
+.alternativos summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 550; color: var(--acento); }
+.mandos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 2px 0 6px; }
+.mandos button { font-size: 13px; padding: 4px 8px; }
+dialog { width: min(520px, 94vw); border: 1px solid var(--linea); border-radius: 16px; background: var(--panel); color: var(--texto); box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
+dialog::backdrop { background: rgba(18, 19, 22, .45); }
+dialog h2 { margin: 0 0 2px; font-size: 18px; letter-spacing: -.01em; }
+.suave { color: var(--suave); margin: 0 0 8px; font-size: 13px; }
+#paginas { display: grid; gap: 8px; max-height: 55vh; overflow: auto; }
+.pagina { display: flex; gap: 10px; border: 1px solid var(--linea); border-radius: 12px; padding: 8px; background: var(--fondo); }
+.pagina img { width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 0 0 3px #17181C; flex: none; margin: 3px; }
+.pagina p { margin: 0; font-size: 13px; }
+.botones { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+
+/* proyector y PC (apaisado): el ocular a la izquierda, la mesa a la derecha */
+@media (min-width: 820px) and (min-aspect-ratio: 5/4) {
+  html, body { font-size: 17px; }
+  .trabajo { grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: 18px; padding: 14px 22px; }
+  .ocular-caja { height: 100%; }
+  .ocular-marco { height: auto; width: min(100% - 100px, 100dvh - 250px); }
+  .escena { width: min(100%, calc((100dvh - 240px) * 4 / 3)); }
+  .al-lado { width: 80px; }
+  .perilla { height: 150px; }
+  .mandos { grid-template-columns: repeat(3, 1fr); }
+  .abajo { padding: 10px 22px 12px; }
+}
+
+/* Dirección «propuesta» (?tema=propuesta): oscuro donde MIRAS (el ocular, como asomarse al microscopio) y claro donde
+   TRABAJAS con las manos (la mesa y los textos); el acento es el magenta de la cebolla (#9C2C78 sobre blanco = 6.9:1). */
+body[data-tema="propuesta"] { --acento: #9C2C78; --acento-suave: #F8E9F3; }
+body[data-tema="propuesta"] .barra { background: #15161A; color: #F4F2EE; border-bottom-color: #15161A; }
+body[data-tema="propuesta"] .barra select, body[data-tema="propuesta"] .barra button { background: #23252B; color: #F4F2EE; border-color: #3A3D45; }
+body[data-tema="propuesta"] .barra h1 small { color: #FFD3F0; background: #4A1D3C; }
+body[data-tema="propuesta"] .trabajo { padding-top: 0; gap: 10px; }
+body[data-tema="propuesta"] .ocular-caja { background: #15161A; margin: 0 -10px; padding: 10px 10px 12px; border-radius: 0 0 22px 22px; }
+body[data-tema="propuesta"] #ocular { box-shadow: 0 0 0 5px #000, 0 0 0 6px #3A3D45, 0 0 40px rgba(214, 150, 255, .18); }
+body[data-tema="propuesta"] .medida { background: #23252B; color: #F4F2EE; border-color: #3A3D45; }
+body[data-tema="propuesta"] .rotulo { color: #C9C6BF; }
+body[data-tema="propuesta"] .escena { border-radius: 18px; box-shadow: var(--sombra); }
+body[data-tema="propuesta"] #pista { border-left: 4px solid var(--acento); padding-left: 10px; }
+@media (min-width: 820px) and (min-aspect-ratio: 5/4) {
+  body[data-tema="propuesta"] .trabajo { padding: 0 22px 0 0; }
+  body[data-tema="propuesta"] .ocular-caja { margin: 0; padding: 18px; border-radius: 0 28px 28px 0; height: 100%; }
+}
