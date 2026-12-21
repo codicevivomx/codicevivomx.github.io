@@ -45,7 +45,18 @@ propio nodo o separada al menos 1.25 pasos de cuantización de la superficie en 
 
 ## Colores
 
-Pendiente de la ficha (fotos de la referencia).
+Solo en los tres niveles (`NIVEL` puesto); `balanza.glb` de la página conserva los suyos hasta que A cambie el manifiesto.
+
+| Parte | Material | Color |
+|---|---|---|
+| Base, torre, poste del fiel, plato de la base | `gris_cuerpo` (cantos `gris_cuerpo_gastado`) | `C6C8C9` (cantos `E0E1E1`) |
+| Bastidor de los brazos (placas, brazo de carga, aleta) y fiel | `bastidor_oscuro` | `3F4249` |
+| Brazos | `aluminio_mate` con escala `grabado_negro` | `E9E7E0` / `1C1C21` |
+| Platillo | `acero_inox` | `DADCE0` |
+| Cuchillas, horquillas, mejillas, varilla | `metal_carro` | `95969C` |
+| Perilla de cero | `negro_mate` + `negro_mate_moleteado` (`cv_moleteado: 1`) | `8D919B` en las crestas |
+| Punta del fiel | `coral_interruptor` | el único acento: ahí se mira |
+| Logo «amoxtli» | `grabado_gris_oscuro` | `55585F` (antes crema sobre arena: casi no se leía) |
 
 ## Niveles (`exportar-niveles.sh`, `npm run revisar:niveles`)
 
@@ -67,3 +78,7 @@ números a 0.12 mm = 4.2 pasos; la etiqueta del frasco a 0.3 mm del vidrio.
 
 Hoja deluxe: [balanza-deluxe-hoja.webp](balanza-deluxe-hoja.webp) (18 cuadros; las escalas en tramos de ~65 mm, que
 dan ~20 px por división de 0.1 g).
+
+Hoja de niveles: [balanza-niveles-hoja-1.webp](balanza-niveles-hoja-1.webp) y [-2](balanza-niveles-hoja-2.webp)
+(`INSTR=balanza bash plantilla/modelos/microscopio/fuentes/hoja-niveles.sh`): los 18 cuadros en ligera, alta y deluxe,
+y luego lectura, los tres brazos, los tres jinetes, fiel, base y frasco otra vez, dibujados desde los .glb comprimidos.

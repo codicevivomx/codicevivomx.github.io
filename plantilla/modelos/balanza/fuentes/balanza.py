@@ -51,6 +51,11 @@ M["sal"] = c.toon("sal", "F4F3EE", papel=0.5)
 M["etiqueta"] = c.toon("etiqueta_papel", "FBF8EF", papel=0.3)
 M["madera"] = c.toon("mango_madera", "B9824F", papel=0.4)
 M["tapa"] = c.toon("tapa_frasco", "2F5D8A", papel=0.3)
+if NIVEL:   # colores de la ficha (docs/fidelidad/balanza-deluxe.md, «Colores»); balanza.glb de la página guarda los suyos
+    M["arena"] = c.toon("gris_cuerpo", "C6C8C9", papel=0.35)                 # base y torre gris claro
+    M["arena_gastado"] = c.toon("gris_cuerpo_gastado", "E0E1E1", papel=0.25)
+    M["metal"] = c.toon("bastidor_oscuro", "3F4249", papel=0.5, sombra=0.62, luz=1.45, borde=0.35)   # bastidor y fiel
+    M["grabado_crema"] = c.plano("grabado_gris_oscuro", "55585F")            # «amoxtli» que se lea sobre el gris
 
 # ---------------------------------------------------------------- medidas
 Z0 = 0.108                    # eje del brazo
