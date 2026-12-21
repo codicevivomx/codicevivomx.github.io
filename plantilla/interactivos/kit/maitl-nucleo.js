@@ -61,21 +61,46 @@
 //  · Avisos: alTomarControl(control) · alSoltarControl(control, motivo: "dedo" | "alejado" | "camara" | "cancelado").
 //  · estado().postura dice cómo va la mano: "neutra" (vacía), "control" o "carga". Al soltar un control siempre vuelve
 //    a "neutra": la página (o el kit de manos) lee eso para regresar la mano a su postura de descanso.
+// Tacto real, etapa 1 (19 dic; docs/maitl-tacto.md) · peso, rapidez de contacto e inventario:
+//     objetos: [{ id, …, masa_g: 85 }]   o   masa: () => gramos de ahora (cuerpo + contenido, p. ej. de Ollin)
+//     inventario: ["capsula", "tubo"]     // lo que está en la mesa desde el inicio (de tacto.json, kit/tacto.js)
+//  · Peso: lo cargado sigue a la mano con un retraso que sale de su masa (retraso_s de kit/tacto.js: 0 hasta 10 g,
+//    0.18 s con 1 kg). Es un resorte con amortiguamiento crítico resuelto exacto: no rebota, no se pasa y da lo mismo
+//    a 30 que a 120 cuadros. Sin masa, el objeto va pegado a la mano, como antes. objeto.ladeo = { x, z } (radianes,
+//    hasta 4°) es cuánto se inclina contra el arranque y el frenado: solo para pintarlo.
+//  · Rapidez: alCaer(obj, { …, rapidez }) y alPoner(obj, sup, { rapidez }) dicen a cuántos m/s tocó. El daño lo decide
+//    la pieza u Ollin.
+//  · Lo soltado se queda donde cae. Con `inventario`, mover un objeto con colocar() o cancelar(donde) sin decir por
+//    qué es un TELETRANSPORTE: se anota en N.teletransportes y revisar() lo reporta. Los únicos motivos que valen:
+//    colocar(id, donde, { motivo: "reinicio" | "rescate" }). También se anota el objeto que avance en un paso más de lo
+//    que la mano o la caída permiten.
+//  · revisar() suma «inventario conservado»: cada objeto declarado existe una sola vez y está en un solo lugar (en la
+//    mano, cayendo o quieto sobre algo).
 //   rayo: { o: [x, y, z], d: [x, y, z] } (el dedo visto desde la cámara) · N.mano · N.objeto(id) · N.estado() · N.revisar()
 import { solido, sobreHuella, tocan } from "./formas.js";
+import { retraso_s } from "./tacto.js";
 const fin = (v) => typeof v === "number" && Number.isFinite(v);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 const G = 9.81;
+const LADEO_MAX = 4 * Math.PI / 180, LADEO_A = 3, LADEO_TAU = 0.08;   // inclinación de carga: 4° a 3 m/s² o más, suavizada 80 ms
+const MOTIVOS = ["reinicio", "rescate"];
 
 export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 },
   superficies = () => [], zonas = () => [], obstaculos = () => [], fijos = () => [], plano = () => 0.12, puede = () => true, condicion = () => null,
-  velocidad = 1.2, velocidadY = 0.5, cerca = 0.012, rasante = 0.02,
+  velocidad = 1.2, velocidadY = 0.5, cerca = 0.012, rasante = 0.02, inventario = null,
   alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alTomarControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
   const O = new Map();
-  for (const o of objetos) O.set(o.id, { id: o.id, x: o.x || 0, y: o.y ?? mesa.y, z: o.z || 0, radio: o.radio ?? 0.02, estado: "quieto", vy: 0, sobre: o.sobre ?? null, desde: 0,
-    f: o.forma ? solido({ id: o.id, forma: o.forma }) : null });
+  for (const o of objetos) {
+    if (O.has(o.id)) throw new Error(`Maitl: el objeto «${o.id}» está dos veces`);
+    O.set(o.id, { id: o.id, x: o.x || 0, y: o.y ?? mesa.y, z: o.z || 0, radio: o.radio ?? 0.02, estado: "quieto", vy: 0, sobre: o.sobre ?? null, desde: 0,
+      f: o.forma ? solido({ id: o.id, forma: o.forma }) : null, material: o.material ?? null,
+      masa: typeof o.masa === "function" ? o.masa : fin(o.masa_g) ? o.masa_g : null, vx: 0, vz: 0, ladeo: { x: 0, z: 0 }, px: o.x || 0, py: o.y ?? mesa.y, pz: o.z || 0 });
+  }
+  // inventario (tacto.json): lo que está en la mesa desde el inicio; de esos objetos se vigilan los teletransportes
+  const INV = Array.isArray(inventario) ? new Set(inventario) : null;
+  if (INV) for (const id of INV) if (!O.has(id)) throw new Error(`Maitl: «${id}» está en el inventario y no en los objetos`);
   const NADA = /** @type {any[]} */ ([]);
-  const N = { mano: null, control: null, alejados: 0, tomarControl, dedoEnControl, soltarControl, distanciaAlRayo, t: 0, sueltas: 0, puestas: 0, tomar, apuntar, mover, desapuntar, llevar, altura, soltar, cancelar, paso, apoyo, colocar, estado, revisar,
+  const N = { mano: null, control: null, alejados: 0, teletransportes: /** @type {any[]} */ ([]), reinicios: 0, rescates: 0, masaDe, tomarControl, dedoEnControl, soltarControl, distanciaAlRayo, t: 0, sueltas: 0, puestas: 0, tomar, apuntar, mover, desapuntar, llevar, altura, soltar, cancelar, paso, apoyo, colocar, estado, revisar,
     soporte: (id) => { const o = O.get(id); if (!o) return null; const a = soporte(o, o.x, o.z, o.y, lista(superficies), solidos(o)); return { y: a.y, sup: a.sup }; }, solidos: (sin) => solidos(sin ? O.get(sin) : null).slice(),
     objeto: (id) => O.get(id) || null, objetos: () => [...O.values()], zonaDe, valida };
   // lo que da la página puede fallar: nunca debe tumbar a la mano
@@ -83,6 +108,17 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   const lista = (f) => { const l = llamar(f); return Array.isArray(l) ? l : []; };
   const acepta = (s, o) => (typeof s.acepta === "function" ? llamar(s.acepta, o) !== false : true);
 
+  // gramos de ahora (un número, o lo que diga la pieza: cuerpo + contenido). Sin masa declarada: null (va pegado a la mano)
+  function masaDe(o) { const g = typeof o.masa === "function" ? llamar(o.masa, o) : o.masa; return fin(g) && g > 0 ? g : null; }
+  // la página movió algo del inventario: solo vale al reiniciar la mesa o al rescatar lo que se salió
+  function anotarSalto(o, motivo, de) {
+    o.px = o.x; o.py = o.y; o.pz = o.z; o.vx = 0; o.vz = 0; o.ladeo.x = 0; o.ladeo.z = 0;
+    if (!INV || !INV.has(o.id)) return;
+    if (motivo === "reinicio") { N.reinicios++; return; }
+    if (motivo === "rescate") { N.rescates++; return; }
+    if (Math.hypot(o.x - de[0], o.y - de[1], o.z - de[2]) < 1e-6) return;                // lo dejó donde estaba: no es un salto
+    if (N.teletransportes.length < 50) N.teletransportes.push({ id: o.id, t: N.t, motivo: motivo || "colocar", de, a: [o.x, o.y, o.z] });
+  }
   // lo más alto que hay debajo de (x, z): una superficie o la mesa
   function apoyo(x, z, sups = lista(superficies)) {
     let y = mesa.y, sup = null;
@@ -259,11 +295,11 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     if (N.mano) { llamar(alNegar, o, "mano_ocupada"); return false; }
     const p = llamar(puede, o);
     if (p !== true && p !== undefined) { llamar(alNegar, o, typeof p === "string" ? p : "no_se_puede"); return false; }
-    o.estado = "mano"; o.sobre = null; o.vy = 0; o.asienta = null;
+    o.estado = "mano"; o.sobre = null; o.vy = 0; o.asienta = null; o.vx = 0; o.vz = 0;
     if (o.f) sinApoyo();                              // lo que estaba apoyado en él cae desde ya (no espera al siguiente cuadro)
     const ap = apoyo(o.x, o.z), h = llamar(plano, o);
     N.mano = { id, tx: o.x, tz: o.z, meta: limitar(fin(h) ? h : o.y, Math.max(ap.y, o.y), Math.max(limites.yMax, o.y)), ancla: null, rayo: null,
-      pone: false, aviso: null, negado: null, zona: null, alineada: zonaDe(o).alineada, acomodos: 0, desde: N.t };
+      pone: false, aviso: null, negado: null, zona: null, alineada: zonaDe(o).alineada, acomodos: 0, desde: N.t, baja: 0 };
     llamar(alTomar, o);
     return true;
   }
@@ -311,9 +347,11 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   function poner(o, sup) {
     // al centro de la superficie se va deslizando (paso), no de un brinco
     o.asienta = sup && sup.centra !== false && (o.x !== sup.x || o.z !== sup.z) ? { x: sup.x, z: sup.z } : null;
-    o.y = sup ? sup.y : mesa.y; o.estado = "quieto"; o.vy = 0; o.sobre = sup ? sup.id : "mesa";
+    o.y = sup ? sup.y : mesa.y; o.estado = "quieto"; o.vy = 0; o.sobre = sup ? sup.id : "mesa"; o.vx = 0; o.vz = 0; o.ladeo.x = 0; o.ladeo.z = 0;
+    const rapidez = N.mano ? N.mano.baja : 0;
+    o.px = o.x; o.py = o.y; o.pz = o.z;                 // lo puso la mano: el último tramo (hasta 12 mm) no es un salto
     N.mano = null; N.puestas++;
-    llamar(alPoner, o, sup || null);
+    llamar(alPoner, o, sup || null, { rapidez });
   }
   // el gesto de soltar: pegado a una superficie válida, se deja ahí; si no, cae (y la página decide qué le pasa)
   function soltar() {
@@ -321,24 +359,32 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     const o = O.get(m.id), ap = reposo(o, o.y, lista(superficies), solidos(o)), h = o.y - ap.y;
     if (m.aviso) { const a = m.aviso; m.aviso = null; llamar(alCorregir, o, a, "soltado"); }
     if (m.zona) llamar(alSalir, o, m.zona, "soltado");
-    if (h <= cerca && valida(o, ap.sup)) { poner(o, ap.sup); return true; }
-    o.estado = "cae"; o.vy = 0; o.desde = Math.max(0, h); N.mano = null; N.sueltas++;
+    if (h >= -1e-9 && h <= cerca && valida(o, ap.sup)) { poner(o, ap.sup); return true; }   // metido en algo (h < 0) no se «pone»: primero sale
+    o.estado = "cae"; o.vy = 0; o.vx = 0; o.vz = 0; o.ladeo.x = 0; o.ladeo.z = 0; o.desde = Math.max(0, h); N.mano = null; N.sueltas++;
     llamar(alSoltar, o, { altura: h });
     return true;
   }
   // vaciar la mano sin efectos (reinicio, cambio de modo): ni soltar ni caer ni poner. El objeto queda quieto en
   // `donde` ({ x, y, z, sobre }) o, sin él, apoyado en lo que tiene abajo. Regresa el id de lo que tenía, o null
-  function cancelar(donde) {
+  function cancelar(donde, { motivo = "" } = /** @type {Record<string, any>} */ ({})) {
     soltarControl("cancelado");
     const m = N.mano; if (!m) return null;
-    const o = O.get(m.id); N.mano = null;
+    const o = O.get(m.id), de = [o.x, o.y, o.z]; N.mano = null;
     if (m.zona) llamar(alSalir, o, m.zona, "cancelado");
     o.estado = "quieto"; o.vy = 0; o.asienta = null;
     if (donde && typeof donde === "object") {
       if (fin(donde.x)) o.x = enX(donde.x); if (fin(donde.z)) o.z = enZ(donde.z);
       if (fin(donde.y)) o.y = limitar(donde.y, mesa.y, Math.max(limites.yMax, mesa.y));
       o.sobre = donde.sobre ?? null;
-    } else { const ap = reposo(o, o.y, lista(superficies), solidos(o)); o.y = ap.y; o.sobre = ap.sup ? ap.sup.id : "mesa"; }
+      anotarSalto(o, MOTIVOS.includes(motivo) ? motivo : "cancelar", de);
+    } else {
+      // sin lugar: se queda donde está; si estaba en el aire, cae hasta lo que tiene abajo (como soltarlo, sin avisos),
+      // y si estaba metido en algo, sale por arriba (paso): nunca aparece en otro lado de golpe
+      const ap = reposo(o, o.y, lista(superficies), solidos(o));
+      if (INV && INV.has(o.id) && Math.abs(o.y - ap.y) > 1e-4) { o.estado = "cae"; o.desde = Math.max(0, o.y - ap.y); o.sobre = null; o.silencio = true; }
+      else { o.y = ap.y; o.sobre = ap.sup ? ap.sup.id : "mesa"; }
+      o.vx = 0; o.vz = 0; o.ladeo.x = 0; o.ladeo.z = 0;
+    }
     return o.id;
   }
   function negar(m, o, motivo) {
@@ -348,14 +394,31 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   }
   function paso(dt) {
     if (!fin(dt) || dt <= 0) return false;
-    dt = Math.min(dt, 0.1); N.t += dt;
+    dt = Math.min(dt, 0.1);
+    const r = avanzar(dt);
+    // cero teletransportes: nada del inventario avanza en un paso más de lo que la mano o la caída permiten
+    for (const o of O.values()) {
+      if (INV && INV.has(o.id)) {
+        const d = Math.hypot(o.x - o.px, o.y - o.py, o.z - o.pz), tope = (velocidad + velocidadY + (o.vcae || 0) + G * dt) * dt + 1e-6;
+        if (d > tope && N.teletransportes.length < 50) N.teletransportes.push({ id: o.id, t: N.t, motivo: "salto", de: [o.px, o.py, o.pz], a: [o.x, o.y, o.z] });
+      }
+      o.px = o.x; o.py = o.y; o.pz = o.z; o.vcae = 0;
+    }
+    return r;
+  }
+  function avanzar(dt) {
+    N.t += dt;
     let movio = false;
     const sups = lista(superficies);
     for (const o of O.values()) {
       if (o.estado === "quieto" && o.asienta) {       // recién puesto: se desliza al centro de su superficie
         const ax = o.asienta.x - o.x, az = o.asienta.z - o.z, ad = Math.hypot(ax, az), aa = velocidad * dt;
         movio = true;
-        if (!(ad > aa)) { o.x = o.asienta.x; o.z = o.asienta.z; o.asienta = null; } else { o.x += ax / ad * aa; o.z += az / ad * aa; }
+        const llega = !(ad > aa), nx = llega ? o.asienta.x : o.x + ax / ad * aa, nz = llega ? o.asienta.z : o.z + az / ad * aa;
+        // al centrarse tampoco atraviesa: si un vecino estorba, se queda en su orilla (19 dic)
+        const libre = o.f ? avance(o, o.x, o.z, nx, nz, o.y, sups, solidos(o)) : 1;
+        o.x += (nx - o.x) * libre; o.z += (nz - o.z) * libre;
+        if (llega || libre < 1) o.asienta = null;
         continue;
       }
       if (o.estado === "quieto" && o.f && o.sobre !== null && o.sobre !== undefined) {
@@ -366,8 +429,11 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
       }
       if (o.estado !== "cae") continue;
       movio = true;
+      // quedó metido en otra cosa (lo soltaron ahí, o algo cayó donde él estaba): sale por arriba a velocidad de mano,
+      // no de un brinco; ya libre, cae sobre eso (19 dic: cero teletransportes)
+      if (o.f) { const libre = porEncima(o, o.y, solidos(o)); if (libre > o.y + 1e-9) { o.vy = 0; o.y = Math.min(libre, o.y + velocidadY * dt); continue; } }
       const yAntes = o.y;
-      o.vy -= G * dt; o.y += o.vy * dt;
+      o.vy -= G * dt; o.y += o.vy * dt; o.vcae = -o.vy;      // con qué rapidez cae en este paso (para vigilar saltos)
       let ap;
       if (o.f) {
         // cae sobre lo que tenía abajo al empezar el cuadro. Si otro objeto que caía junto con él ya se asentó y lo
@@ -375,14 +441,19 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
         ap = reposo(o, yAntes, sups, solidos(o));
       } else ap = apoyo(o.x, o.z, sups);
       if (o.y <= ap.y) {
+        const rapidez = Math.sqrt(2 * G * Math.max(0, o.desde));            // la de una caída libre desde esa altura (no la del cuadro)
         o.y = ap.y; o.vy = 0; o.estado = "quieto"; o.sobre = ap.sup ? ap.sup.id : "mesa";
-        llamar(alCaer, o, { altura: o.desde, sup: ap.sup || null, valida: valida(o, ap.sup) });
+        if (o.silencio) o.silencio = false;                                // cayó por un cancelar(): sin avisos
+        else llamar(alCaer, o, { altura: o.desde, sup: ap.sup || null, valida: valida(o, ap.sup), rapidez });
       }
     }
     const m = N.mano; if (!m) return movio;
     const o = O.get(m.id);
     // en planta: hacia donde apunta el dedo, a la velocidad de una mano
     const dx = m.tx - o.x, dz = m.tz - o.z, d = Math.hypot(dx, dz), av = velocidad * dt;
+    // peso: con masa, el objeto no va pegado a la mano; la alcanza con un retraso (resorte de amortiguamiento crítico,
+    // resuelto exacto para este dt: w = 3.89 / retraso da 90 % del camino en ese tiempo, sin pasarse)
+    const g_ = masaDe(o), ret = g_ === null ? 0 : retraso_s(g_), vx0 = o.vx, vz0 = o.vz;
     const S = o.f ? solidos(o) : NADA, alto = o.f ? o.f.alto : 0;
     // si algo quedó metido en el objeto (la página lo movió ahí, o cayó donde iba la mano), eso no lo atora: se le deja
     // salir, y la mano lo saca por arriba a su velocidad (no puede dejarlo ahí dentro)
@@ -391,12 +462,26 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     let sube = -Infinity;                             // lo que hay que librar antes de seguir
     if (d > 1e-7) {
       movio = true;
-      const f = d <= av ? 1 : av / d, x0 = o.x, z0 = o.z, x1 = d <= av ? m.tx : x0 + dx * f, z1 = d <= av ? m.tz : z0 + dz * f;
+      const x0 = o.x, z0 = o.z;
+      let x1, z1;
+      if (ret > 0 && !(d < 1e-4 && Math.hypot(o.vx, o.vz) < 1e-3)) {
+        const w = 3.89 / ret, k = Math.exp(-w * dt), ax = o.vx - w * dx, az = o.vz - w * dz;   // e = −d (lo que falta, con signo)
+        let sx = dx + (-dx + ax * dt) * k, sz = dz + (-dz + az * dt) * k;                    // cuánto avanza en este paso
+        o.vx = (o.vx - w * ax * dt) * k; o.vz = (o.vz - w * az * dt) * k;
+        const sl = Math.hypot(sx, sz);
+        if (sl > av) { sx *= av / sl; sz *= av / sl; o.vx = sx / dt; o.vz = sz / dt; }       // nunca más rápido que la mano
+        x1 = x0 + sx; z1 = z0 + sz;
+        // lo pesado que venía con vuelo se pasa un poco de la mano al frenar de golpe; de la mesa no se sale
+        if (x1 !== enX(x1)) { x1 = enX(x1); o.vx = 0; } if (z1 !== enZ(z1)) { z1 = enZ(z1); o.vz = 0; }
+      } else {
+        const f = d <= av ? 1 : av / d; x1 = d <= av ? m.tx : x0 + dx * f; z1 = d <= av ? m.tz : z0 + dz * f; o.vx = 0; o.vz = 0;
+      }
       // sin brincos ni atravesar: el tramo se revisa cada 4 mm; si algo estorba (una superficie más alta que la mano,
       // un sólido), el objeto llega hasta su orilla
       const libre = avance(o, x0, z0, x1, z1, o.y, sups, S);
       o.x = x0 + (x1 - x0) * libre; o.z = z0 + (z1 - z0) * libre;
       if (libre < 1) {
+        o.vx = 0; o.vz = 0;                            // topó: pierde el vuelo
         // si se puede librar por arriba (cabe bajo el tope de altura y no hay nada encima), sube a velocidad de mano y
         // cruza; si no, resbala por su lado con lo que quedaba del paso (primero en x, luego en z)
         if (!o.f || (TOPE <= Math.max(limites.yMax, o.y) + 1e-9 && TOPE + alto <= techo(o, o.x, o.z, o.y, S) + 1e-9)) sube = TOPE;
@@ -406,6 +491,14 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
           if (Math.abs(rz) > 1e-7) o.z += rz * avance(o, o.x, o.z, o.x, o.z + rz, o.y, sups, S);
         }
       }
+    }
+    else { o.vx = 0; o.vz = 0; }
+    // inclinación de carga (solo para pintar): contra la aceleración, hasta 4°, suavizada. Sin masa no hay
+    {
+      const kL = 1 - Math.exp(-dt / LADEO_TAU), ax = ret > 0 ? (o.vx - vx0) / dt : 0, az = ret > 0 ? (o.vz - vz0) / dt : 0;
+      const lz = limitar(ax / LADEO_A, -1, 1) * LADEO_MAX, lx = limitar(-az / LADEO_A, -1, 1) * LADEO_MAX;
+      o.ladeo.x += (lx - o.ladeo.x) * kL; o.ladeo.z += (lz - o.ladeo.z) * kL;
+      if (Math.abs(o.ladeo.x) + Math.abs(o.ladeo.z) > 1e-4) movio = true; else { o.ladeo.x = 0; o.ladeo.z = 0; }
     }
     // en altura: hacia el plano de trabajo, nunca por debajo de lo que tiene abajo ni metiéndose en lo que tiene arriba
     const ap = soporte(o, o.x, o.z, yRef > o.y ? porEncima(o, o.y, S) : o.y, sups, S), hasta = techo(o, o.x, o.z, o.y, S) - alto;
@@ -417,6 +510,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
       let ny = Math.abs(dy) <= avY ? meta : o.y + Math.sign(dy) * avY;
       // la parte ancha de una cápsula puede topar con algo que su punta libró: ahí ya no baja (ni sube) más
       if (o.f && !(ny > o.y && yRef > o.y)) for (let i = 0; i < S.length; i++) if (!S[i].pasa && tocan(o.f, o.x, ny, o.z, S[i])) { ny = o.y; topo = true; break; }
+      m.baja = ny < o.y ? (o.y - ny) / dt : 0;         // a cuánto baja (m/s): la rapidez con que toca al ponerlo
       if (ny !== o.y) { movio = true; o.y = ny; }
     }
     // lo bajó hasta tocar: se deja si aquí se puede; si no, la mano avisa y lo sigue teniendo
@@ -444,10 +538,13 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     return movio || !!m.aviso || !!m.negado;
   }
   // la página acomoda un objeto que no está en la mano (reinicio, animaciones propias)
-  function colocar(id, { x, y, z, sobre = null } = /** @type {Record<string, any>} */ ({})) {
+  // Con inventario, hay que decir por qué: { motivo: "reinicio" | "rescate" }. Sin motivo queda anotado como teletransporte
+  function colocar(id, { x, y, z, sobre = null } = /** @type {Record<string, any>} */ ({}), { motivo = "" } = /** @type {Record<string, any>} */ ({})) {
     const o = O.get(id); if (!o || o.estado === "mano") return false;
+    const de = [o.x, o.y, o.z];
     if (fin(x)) o.x = x; if (fin(y)) o.y = y; if (fin(z)) o.z = z;
-    o.estado = "quieto"; o.vy = 0; o.sobre = sobre; o.asienta = null;
+    o.estado = "quieto"; o.vy = 0; o.sobre = sobre; o.asienta = null; o.silencio = false;
+    anotarSalto(o, MOTIVOS.includes(motivo) ? motivo : "colocar", de);
     return true;
   }
   function estado() {
@@ -476,6 +573,15 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
       if (o.y - reposo(o, o.y, sups, S).y > 1e-3) mal.push(`${o.id}: flota`);
     }
     if (enMano > 1) mal.push("dos objetos en la mano");
+    // inventario conservado: cada objeto declarado está, y en un solo lugar (en la mano, cayendo o quieto sobre algo)
+    if (INV) {
+      for (const id of INV) {
+        const o = O.get(id);
+        if (!o) { mal.push(`inventario: falta «${id}»`); continue; }
+        if (o.estado === "quieto" && (o.sobre === null || o.sobre === undefined)) mal.push(`inventario: «${id}» está quieto sin estar sobre nada`);
+      }
+      for (const s of N.teletransportes) mal.push(`teletransporte: «${s.id}» (${s.motivo}) de [${s.de.map((v) => v.toFixed(3))}] a [${s.a.map((v) => v.toFixed(3))}]`);
+    }
     if (N.control && N.mano) mal.push(`agarra el control «${N.control.id}» y carga «${N.mano.id}» a la vez`);
     if (N.mano && O.get(N.mano.id)?.estado !== "mano") mal.push("la mano tiene algo que no está «en mano»");
     if (N.mano && ![N.mano.tx, N.mano.tz, N.mano.meta].every(fin)) mal.push("la mano apunta a algo que no es número");

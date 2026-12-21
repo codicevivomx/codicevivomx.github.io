@@ -19,9 +19,12 @@
 //   existe no cuenta. Con --medida no se hace fila (la medición tiene prioridad). Los carriles con un turno.mjs
 //   anterior no ven la cola: hay que traer este archivo a cada rama.
 // Al terminar dice cuánto duró; si pasó de 30 min lo avisa (regla de Gato: tandas de 30 min como máximo).
+// PC ocupada (20 dic, encargo del coordinador): si existe «pc-ocupada.txt» junto al semáforo (o la variable PC_OCUPADA),
+//   ningún turno arranca, tampoco una medición: Gato está usando la PC. Lo que ya corre termina su tanda. Quitar el
+//   archivo libera la cola en el orden de llegada. Sirve vacío o con una nota («Gato · juego hasta las 22:00»).
 import { spawn, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 const args = process.argv.slice(2), medida = args[0] === "--medida"; if (medida) args.shift();
 const [marca, comando] = args;
 const SUITE = "captura|medir-arranque|probar-|auditar|foto\\.mjs";   // lo que cuenta como suite corriendo (de cualquier carril)
@@ -45,6 +48,8 @@ if (!marca || !comando || args.length !== 2) {
 }
 const w = (ms) => new Promise((r) => setTimeout(r, ms)), hora = () => new Date().toLocaleTimeString("es-MX", { hour12: false });
 const SEMAFORO = process.env.SEMAFORO || "C:/Users/Gato/Documents/semaforo-pruebas.txt", CARRIL = process.env.CARRIL || "A";
+const PC_OCUPADA = process.env.PC_OCUPADA || join(dirname(SEMAFORO), "pc-ocupada.txt");
+const pcOcupada = () => { try { return existsSync(PC_OCUPADA); } catch { return false; } };
 const hhmm = () => new Date().toLocaleTimeString("es-MX", { hour12: false, hour: "2-digit", minute: "2-digit" });
 function semaforoLibre() {                        // libre, o ya es mío (p. ej. «A · medición pendiente» puesto a mano)
   try {
@@ -92,15 +97,16 @@ let dicho = "";
 for (let intento = 1; intento <= 40; intento++) {
   for (;;) {
     const d = delante();
-    if (semaforoLibre() && !d.length) break;
-    const aviso = d.length ? `hago fila: antes que yo llegó ${[...new Set(d)].join(", ")}` : "el semáforo está tomado: espero";
+    const ocupada = pcOcupada();
+    if (semaforoLibre() && !d.length && !ocupada) break;
+    const aviso = ocupada ? `la PC está ocupada (${PC_OCUPADA}): espero` : d.length ? `hago fila: antes que yo llegó ${[...new Set(d)].join(", ")}` : "el semáforo está tomado: espero";
     if (aviso !== dicho) { dicho = aviso; console.log(`[${hora()}] ${aviso}`); }
     await w(PAUSA);
   }
   if (medida) tomar();                            // la medición tiene prioridad: se aparta el turno y se espera a que acaben los demás
   for (let libres = 0; libres < 2;) { if (otros() === "") libres++; else libres = 0; await w(PAUSA / 2); }
   await w(Math.random() * PAUSA * 1.2);
-  if (otros() !== "" || !semaforoLibre() || delante().length) continue;
+  if (otros() !== "" || !semaforoLibre() || delante().length || pcOcupada()) continue;
   tomar();
   console.log(`[${hora()}] libre: arranca (intento ${intento})`);
   const t0 = Date.now(), h = spawn("sh", ["-c", comando], { stdio: "inherit" });

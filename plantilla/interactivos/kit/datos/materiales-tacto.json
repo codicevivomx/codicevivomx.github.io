@@ -1,0 +1,18 @@
+{
+  "version": "prueba-1 (2026-12-19)",
+  "nota": "Tabla de tacto del kit (docs/maitl-tacto.md §2). Son valores de sensación, no física medida: se afinan con Gato en el cel. golpe_aviso_m_s y golpe_rompe_m_s: rapidez de contacto desde la que el material avisa («vidrio golpeado») o se daña; null = no le pasa nada. El daño lo decide la pieza u Ollin: Maitl solo entrega la rapidez.",
+  "materiales": {
+    "vidrio": { "friccion": 0.4, "golpe_aviso_m_s": 0.35, "golpe_rompe_m_s": 1.2, "sonido": "vidrio" },
+    "porcelana": { "friccion": 0.5, "golpe_aviso_m_s": 0.4, "golpe_rompe_m_s": 1.4, "sonido": "porcelana" },
+    "metal": { "friccion": 0.4, "golpe_aviso_m_s": null, "golpe_rompe_m_s": null, "sonido": "metal" },
+    "madera": { "friccion": 0.6, "golpe_aviso_m_s": null, "golpe_rompe_m_s": null, "sonido": "madera" },
+    "papel": { "friccion": 0.7, "golpe_aviso_m_s": null, "golpe_rompe_m_s": null, "sonido": "papel" },
+    "plastico": { "friccion": 0.5, "golpe_aviso_m_s": null, "golpe_rompe_m_s": null, "sonido": "plastico" },
+    "hule": { "friccion": 0.9, "golpe_aviso_m_s": null, "golpe_rompe_m_s": null, "sonido": "hule" },
+    "piedra": { "friccion": 0.7, "golpe_aviso_m_s": null, "golpe_rompe_m_s": null, "sonido": "piedra" }
+  },
+  "peso": {
+    "nota": "Retraso con que el objeto sigue a la mano (s en llegar al 90 %), por masa en gramos; entre puntos se interpola con el logaritmo de la masa. docs/maitl-tacto.md §3a.",
+    "tabla": [[10, 0], [100, 0.06], [300, 0.11], [1000, 0.18], [3000, 0.25]]
+  }
+}

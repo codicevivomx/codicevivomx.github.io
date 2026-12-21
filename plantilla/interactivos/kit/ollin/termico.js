@@ -20,6 +20,9 @@
 // (`gas_suelto_g`) y se dispersa solo. Sin `flama.gasto_max_g_s` en la calibración, los campos de gas se leen null.
 // Llamarada (1.3.0, 19 dic): si al prender el gas suelto está entre los límites de inflamabilidad del propano (2.1 % a 9.5 %
 // en volumen, dentro de `flama.llamarada.volumen_L` junto a la boca), sale el evento «llamarada» y ese gas se quema.
+// Tipo de flama (1.4.0, 19 dic; Ollin decide y la pieza solo dibuja): la flama que «sopla» sigue prendida, despegada de
+// la boca, `flama.sopla_apaga_s` segundos y entonces se apaga con el gas saliendo; la «calada» da poca potencia
+// (`factor_calada`), no cero. Los cortes son los mismos de la pieza del mechero (calibración, «verificar»).
 import datos from "./datos/termico.json" with { type: "json" };
 import { presionDeAltitud_Pa } from "./ambiente.js";
 
@@ -41,7 +44,7 @@ const noNeg = (/** @type {any} */ v, /** @type {string} */ que) => { if (num(v, 
 
 /** @type {import("./nucleo.js").Modulo} */
 export const termico = {
-  id: "termico", version: "1.3.0", interfaz: 1, requiere: [],
+  id: "termico", version: "1.4.0", interfaz: 1, requiere: [],
   libros: {
     energia: { unidad: "J" },
     masa: { unidad: "kg", porSustancia: SUST, partes: PARTES, noNegativa: true },
@@ -61,7 +64,7 @@ export const termico = {
     llave: { unidad: "grados", inicial: 0, min: 0, max: 360 }, collarin: { unidad: "grados", inicial: 0, min: 0, max: 360 },
     encendida: { unidad: "0/1", inicial: 0, min: 0, max: 1 }, tipo_flama: { unidad: "0–4", inicial: 0, min: 0, max: 4 }, util_W: { unidad: "W", inicial: 0, min: 0, max: 1e6 },
     cerca_azul: { unidad: "0–1", inicial: 0, min: 0, max: 1 }, rojo: { unidad: "0/1", inicial: 0, min: 0, max: 1 }, riesgo_violenta: { unidad: "0/1", inicial: 0, min: 0, max: 1 },
-    gas_g_s: { unidad: "g/s", inicial: 0, min: 0, max: 1e3 }, gas_suelto_g: { unidad: "g", inicial: 0, min: 0, max: 1e3 },
+    gas_g_s: { unidad: "g/s", inicial: 0, min: 0, max: 1e3 }, gas_suelto_g: { unidad: "g", inicial: 0, min: 0, max: 1e3 }, sopla_s: { unidad: "s", inicial: 0, min: 0, max: 1e6 },
     sostiene: { unidad: "índice", inicial: -1, min: -1, max: 1e6 }, mano_K: { unidad: "K", inicial: T_REF + 20, min: T_MIN, max: T_MAX }, mano_nivel: { unidad: "0/1/2", inicial: 0, min: 0, max: 2 }, mano_causa: { unidad: "índice", inicial: -1, min: -1, max: 1e6 },
   },
   derivadas: { temperatura: { unidad: "K", min: T_MIN, max: T_MAX, lectura: "°C" } },
@@ -87,6 +90,7 @@ export const termico = {
     { que: "El alambre delgado sigue una exponencial de calibración", deja_de_valer: "otra flama que la azul de 1300 °C, otro grosor, alambre a medias dentro de la flama", hace: "solo calienta en la flama azul; cada grosor es una fila de la tabla «alambres»; se aleja ≤ 27 °C del modelo completo" },
     { que: "Método de primer orden (Euler implícito)", deja_de_valer: "algo cambia más rápido que el paso de 50 ms", hace: "llega al mismo final y conserva la energía; el camino se suaviza" },
     { que: "La flama es una zona con potencia de calibración", deja_de_valer: "viento, varias flamas sobre un mismo cuerpo", hace: "cada cuerpo recibe de una sola flama; el viento no se simula" },
+    { que: "Tipo de flama por cortes de calibración", deja_de_valer: "se quiere el mechero real: los cortes del collarín, cuánto calienta la calada y cuánto dura la que sopla no tienen fuente", hace: "luminosa, azul, calada o sopla según collarín y llave; la calada y la que sopla calientan una fracción de la azul (factor_calada, factor_sopla) en la misma zona; la que sopla se apaga a los sopla_apaga_s. La calada no calienta el tubo del mechero (no es un cuerpo de Ollin todavía)" },
     { que: "Gasto de gas de calibración", deja_de_valer: "se quiere el gasto real del mechero de la escuela o su relación con la potencia útil", hace: "gas_g_s = gasto_max_g_s × llave / llave_max (lineal); gasto_max_g_s es de prueba, «verificar» (T8). La potencia útil sigue saliendo de potencia_util_W, no del gasto" },
     { que: "Gas suelto como un solo número cerca de la boca", deja_de_valer: "importa dónde está el gas (corrientes, cuarto cerrado) o la llamarada", hace: "se junta lo que no arde y se dispersa con τ = gas_ventila_s. La llamarada es un evento al prender (fracción de gas en flama.llamarada.volumen_L, un supuesto, entre los límites del propano): no tiene tamaño, forma ni calor, y solo la prende la flama del propio quemador" },
     { que: "Convección al aire y películas con coeficiente constante", deja_de_valer: "corriente fuerte; líquido hirviendo o agitado", hace: "calibración; se declara" },
@@ -121,7 +125,7 @@ export const termico = {
       antE: f64(NS * 3), antV: f64(NS * 3), sol: /** @type {number[][][]} */ ([]),
       // calibración
       hPel: noNeg(t.h_pelicula_W_m2K, "termico.h_pelicula_W_m2K"), hSeco: noNeg(t.h_seco_W_m2K, "termico.h_seco_W_m2K"), ke: noNeg(t.k_e_kg_s_m2_Pa, "termico.k_e_kg_s_m2_Pa"), kd: noNeg(t.k_d_1_s, "termico.k_d_1_s"),
-      util: noNeg(t.potencia_util_W, "termico.potencia_util_W"), fl: t.flama, cal: t.caliente_C, casi: t.casi_seco_mL, contacto: t.contacto_W_m2K, pel: ctx.cal("peligro"),
+      util: noNeg(t.potencia_util_W, "termico.potencia_util_W"), fl: (noNeg(t.flama.factor_calada, "termico.flama.factor_calada"), noNeg(t.flama.factor_sopla, "termico.flama.factor_sopla"), noNeg(t.flama.sopla_apaga_s, "termico.flama.sopla_apaga_s"), t.flama), cal: t.caliente_C, casi: t.casi_seco_mL, contacto: t.contacto_W_m2K, pel: ctx.cal("peligro"),
       zonaAzul_K: T_REF + datos.flama.azul_punta_C.valor_min,
       gas: t.flama?.gasto_max_g_s === undefined ? null : { max: noNeg(t.flama.gasto_max_g_s, "termico.flama.gasto_max_g_s"), tau: noNeg(t.flama.gas_ventila_s, "termico.flama.gas_ventila_s") || 1,
         vol_m3: t.flama.llamarada ? noNeg(t.flama.llamarada.volumen_L, "termico.flama.llamarada.volumen_L") * 1e-3 : 0, lie: t.flama.llamarada ? noNeg(t.flama.llamarada.limite_inferior, "termico.flama.llamarada.limite_inferior") : 0, lse: t.flama.llamarada ? noNeg(t.flama.llamarada.limite_superior, "termico.flama.llamarada.limite_superior") : 0 },
@@ -381,12 +385,23 @@ export const termico = {
     }
     // 6. la temperatura que se lee es siempre la derivada de la entalpía confirmada; «caliente» y la mano salen de ella
     derivarTodo(ctx, e);
+    // la flama que sopla (demasiado aire con mucho gas) está despegada de la boca: dura sopla_apaga_s y se apaga sola,
+    // con el gas saliendo (ese gas ya se junta abajo, como gas suelto)
+    for (let i = 0; i < N; i++) {
+      if (tipo[i] !== 3 || e[oCuar + i]) continue;
+      if (e[m.o_tipo_flama + i] !== 4) { e[m.o_sopla_s + i] = 0; continue; }
+      e[m.o_sopla_s + i] += dt;
+      if (e[m.o_sopla_s + i] >= m.fl.sopla_apaga_s - 1e-9) {
+        e[m.o_tipo_flama + i] = 0; e[m.o_encendida + i] = 0; e[m.o_util_W + i] = 0; e[m.o_sopla_s + i] = 0;
+        ctx.emitir(m.evs.se_apaga, i, 4); repartirFlamas(m, e);
+      }
+    }
     // gas por la boca de cada quemador (docs/motor.md §2.1): gasto = gasto_max × llave / llave_max. Lo que no arde (sin
     // flama, o la flama que sopla y se apaga) se junta cerca de la boca y se dispersa con τ; implícito, estable con Δt grande
     if (m.gas) for (let i = 0; i < N; i++) {
       if (tipo[i] !== 3 || e[oCuar + i]) continue;
       const lv = e[m.o_llave + i] / m.fl.llave_max_grados, g = m.gas.max * (lv > 1 ? 1 : lv > 0 ? lv : 0), tf = e[m.o_tipo_flama + i];
-      const arde = e[m.o_encendida + i] === 1 && tf >= 1 && tf <= 3;
+      const arde = e[m.o_encendida + i] === 1 && tf >= 1 && tf <= 4;                // la que sopla todavía quema su gas
       e[m.o_gas_g_s + i] = g;
       e[m.o_gas_suelto_g + i] = (e[m.o_gas_suelto_g + i] + (arde ? 0 : g * dt)) / (1 + dt / m.gas.tau);
     }
@@ -435,7 +450,9 @@ export const termico = {
       }
     } else if (t === 3) {
       const tf = e[m.o_tipo_flama + i];
-      o.tipo_de_flama = TIPOS[tf]; o.color = tf === 1 ? "amarilla" : tf === 2 ? "azul" : null; o.potencia_W = e[m.o_util_W + i];
+      o.tipo_de_flama = TIPOS[tf]; o.color = tf === 1 ? "amarilla" : tf === 2 || tf === 4 ? "azul" : null; o.potencia_W = e[m.o_util_W + i];
+      // la que sopla: cuánto le queda antes de apagarse sola (null si no sopla)
+      o.se_apaga_en_s = tf === 4 ? Math.max(0, m.fl.sopla_apaga_s - e[m.o_sopla_s + i]) : null;
       o.llave_grados = e[m.o_llave + i]; o.collarin_grados = e[m.o_collarin + i]; o.encendida = e[m.o_encendida + i] === 1;
       // gas (18 dic): lo que sale por la boca y lo que se juntó sin arder. gas_sale 0–1 es el mismo gasto sobre el máximo
       // (para el siseo); gasto_max es de calibración, «verificar» (T8)
@@ -615,10 +632,11 @@ export const termico = {
         if (e[m.o_encendida + i] && gas > 0) {
           const hist = antes === 2 ? 0.98 : antes === 1 ? 1.02 : 1;
           tipo = lam < f.lambda_1 * hist ? 1 : lam <= f.lambda_2 ? 2 : gas < f.gas_poco ? 3 : 4;
-          if (tipo === 4) { tipo = 0; e[m.o_encendida + i] = 0; }                // sopla: se despega y se apaga
+          // 4 = sopla: se despega de la boca y sigue prendida; el paso la apaga a los sopla_apaga_s (no aquí, al momento)
         } else if (!(gas > 0)) e[m.o_encendida + i] = 0;                          // sin gas no hay flama
         e[m.o_tipo_flama + i] = tipo;
-        e[m.o_util_W + i] = tipo === 2 ? m.util * gas : tipo === 1 ? m.util * gas * f.factor_amarilla : 0;
+        if (tipo !== 4) e[m.o_sopla_s + i] = 0;
+        e[m.o_util_W + i] = m.util * gas * (tipo === 2 ? 1 : tipo === 1 ? f.factor_amarilla : tipo === 3 ? f.factor_calada : tipo === 4 ? f.factor_sopla : 0);
         if (tipo && !antes) {
           ctx.emitir(m.evs.se_enciende, i, tipo);
           // llamarada: al llegar la flama, el gas que se juntó sin arder prende de golpe si su mezcla con el aire es inflamable

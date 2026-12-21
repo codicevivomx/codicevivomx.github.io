@@ -192,6 +192,7 @@ export function crearRaspar({ vMin = 0.55, largo = 26, ventana = 120, alRaspar, 
 //   F.pasadas   cuántas idas o vueltas         F.recorrido  px en total
 //   F.quieto    ms desde el último movimiento de ≥ 3 px (el dedo puede estar abajo y quieto)
 //   F.vel       px/ms en los últimos 300 ms
+/** @param {{ minimo?: number, alPasar?: (n: number) => void }} [op] */
 export function crearFrotar({ minimo = 14, alPasar } = {}) {
   const F = { activo: false, pasadas: 0, recorrido: 0, vel: 0, get quieto() { return F.activo ? ahora() - tMov : 0; }, tomar, mover, soltar };
   let ult = null, eje = null, signo = 0, tramo = 0, tMov = 0, hist = [];

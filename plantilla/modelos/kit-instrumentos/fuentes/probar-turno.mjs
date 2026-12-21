@@ -43,7 +43,10 @@ try {
   ok(fichas === "BCA", `los tres esperan formados en orden de llegada (${fichas})`);
   ok(!existsSync(BITACORA), "con el semáforo tomado nadie corre");
   ok(/hago fila: antes que yo llegó B/.test(salidas.C) && /antes que yo llegó B, C/.test(salidas.A), "cada uno dice a quién espera");
-  writeFileSync(SEM, "");                          // se libera
+  writeFileSync(join(DIR, "pc-ocupada.txt"), "Gato · prueba\n");   // Gato usa la PC: aunque se libere el semáforo, nadie arranca
+  writeFileSync(SEM, ""); await w(3000);
+  ok(!existsSync(BITACORA) && /la PC está ocupada/.test(salidas.B), "con pc-ocupada.txt nadie arranca aunque el semáforo esté libre");
+  rmSync(join(DIR, "pc-ocupada.txt"));             // Gato la suelta
   const codigos = await Promise.all(hijos);
   const orden = existsSync(BITACORA) ? readFileSync(BITACORA, "utf8") : "";
   ok(orden === "BCA", `pasan en el orden en que llegaron: ${orden || "(nadie)"}`);

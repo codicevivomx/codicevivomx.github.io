@@ -37,6 +37,8 @@ modeloPrevio.catch(() => {});
 import { alternarSonido, sonidoActivo, luzLED, vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { reflejarEnPagina } from "../kit/ajustes.js";
+import { leerTacto } from "../kit/tacto.js";
+import datosTacto from "./tacto.json" with { type: "json" };
 // 17 dic · Caquiztli (docs/sonido.md §0): la pieza dice qué pasó y el motor elige el sonido por material y acción
 // (los eventos y sus etiquetas están en kit/sonidos/eventos.js; aquí no se nombra ningún archivo). El volumen y los
 // sonidos vetados salen de kit/ajustes.js, igual que letra grande, alto contraste, movimiento y modo clase (en <html>).
@@ -143,7 +145,11 @@ function puntoMano(c, k) {            // punto del mundo que lleva la mano: la p
   return n.parent.localToWorld(n.userData.p0.clone().setZ(n.userData.p0.z + k * LAM_Z));
 }
 let avisoPinza = 0;
-const CON_INERCIA = new Set(["macro", "micro", "carroX", "carroY", "diafragma", "intensidad"]);
+// Tacto real (19 dic; docs/maitl-tacto.md): la fricción de cada control es un dato de tacto.json. Con fricción 1 se
+// detiene en cuanto se suelta (un tornillo real no sigue girando solo: auditoría de C); con menos, sigue y frena.
+const TACTO = leerTacto(datosTacto);
+const libreDe = (c) => 1 - (TACTO.controles[c]?.friccion ?? 1);          // 0: se detiene al soltarlo · 1: gira libre
+const CON_INERCIA = new Set(["macro", "micro", "carroX", "carroY", "diafragma", "intensidad"].filter((c) => libreDe(c) > 0));
 
 function arrastrarControl(c, dx, dy, mano = true) {   // dx, dy: px desde el último movimiento; mano = false: inercia
   if (GUIA.activa) GUIA.usado[c] = true;
@@ -1583,7 +1589,7 @@ function conectarToques() {
     window.__registro?.push({ control: g.control, ms: Math.round(performance.now() - g.t), desde_ultimo: Math.round(performance.now() - g.tu), v: +Math.hypot(g.vx, g.vy).toFixed(3), movio: g.movio });
     if (g.movio) {
       if (g.control && CON_INERCIA.has(g.control) && performance.now() - g.tu < 80 && Math.hypot(g.vx, g.vy) > 0.05) {
-        inercia = { control: g.control, vx: g.vx * 0.6, vy: g.vy * 0.6 };   // sigue girando y frena suave
+        const k = 0.6 * libreDe(g.control); inercia = { control: g.control, vx: g.vx * k, vy: g.vy * k };   // sigue girando y frena suave
       }
       return;                                          // «Usar»: mover nunca abre fichas
     }
@@ -1627,7 +1633,7 @@ function crearConsola() {                 // perillas del kit (../kit/perillas.j
     mover: moverPerilla,
     empezar(c, tipo) { if (tipo === "mano") inercia = null; if (c === "macro") E.macroCrudo = E.platina; },
     tocar(c) { if (c === "intensidad") luz(); },
-    soltar(c, v) { inercia = { control: c, ...vectorPerilla(c, v * 0.6) }; },
+    soltar(c, v) { inercia = CON_INERCIA.has(c) ? { control: c, ...vectorPerilla(c, v * 0.6 * libreDe(c)) } : null; },   // la perilla de pantalla mueve el mismo control: misma fricción
   });
 }
 function sincronizarPerillas() {
