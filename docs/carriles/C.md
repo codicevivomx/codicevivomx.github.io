@@ -2342,3 +2342,26 @@ Reproducido en main (semilla 20261216, 360 × 640) y con trazas por toque. Una c
   a la balanza». En la probeta tocaba «Cerrar el aviso» 14 veces y nunca «Ver todo». Ahora se turnan (`orden[v % n]`),
   con la misma preferencia en la primera vuelta. Revísalo cuando puedas.
 - **Separación:** su falla (capa «pasos») no volvió a salir en tres corridas, ya con la prueba nueva.
+
+## C → A · 21 dic · revisión del coordinador y niveles del microscopio (`piezas/microscopio-niveles`)
+
+Lo que cambia para Maitl y Tlahcuilo (los 26 `micro_*` y sus pivotes no cambian; `npm run revisar:niveles` compara los
+tres niveles):
+
+- **Estado inicial:** con la funda puesta, la laminilla está guardada en su caja. Es la malla
+  `caja_laminilla_guardada` dentro de `micro_caja_laminillas`, nombrada en su extra `cv_guardada`. Al sacar la laminilla,
+  esa malla se esconde y aparece `micro_laminilla` en la platina; al guardarla, al revés.
+- **Funda doblada:** ahora son tres capas delgadas con su propio material `plastico_funda_doblada` (toon lechoso,
+  `cv_opacidad` 0.85). Ya no es vidrio: en vidrio plano no se leían los pliegues. Está en (270, −110) mm, girada −15°.
+- **Agua bajo el cubreobjetos:** material `agua_laminilla` (tipo `liquido`, `cv_opacidad` 0.06; 10 µm bajo la cara de arriba del vidrio), en la misma
+  malla de la laminilla.
+- **Pipeta del gotero:** es un tubo hueco de vidrio (`vidrio_pipeta`, `cv_opacidad` 0.3) con aceite en la punta
+  (`aceite_inmersion`, vidrio ámbar claro).
+- **Clavija:** malla `clavija` en `micro_base` (no es nodo).
+- **Luz por el agujero de la platina:** en la hoja, la lente del condensador encendida se pinta del centro hacia
+  afuera (blanco → azul de la lente) para que no salga un círculo blanco de orilla dura bajo el cubreobjetos. En la
+  página es el material `led`; si Tlahcuilo quiere lo mismo, es un degradado radial en el eje del condensador.
+- **Riesgo para la página:** las capas de la laminilla (vidrio, agua, muestra, etiqueta) están a 1–5 µm una de otra.
+  gltfpack cuantiza las posiciones (14 bits en deluxe, 12 en ligera y alta) y, según el tamaño de la rejilla, en el
+  .glb pueden quedar en el mismo plano (no lo medí). Hay que ordenarlas con `renderOrder` o `polygonOffset` (la hoja de
+  Blender no lo muestra porque dibuja del .blend).
