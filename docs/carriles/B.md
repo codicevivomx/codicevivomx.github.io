@@ -1064,3 +1064,12 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
 - El PR #77 de B ya estaba fusionado (20 dic, 00:04). Mezclé `main` en la rama y `docs/pr-B.md` describe el PR nuevo, de
   2 commits, que saca 1.65 MB de `main`.
 - `tipos` falla en `kit/gestos.js` de `main`; no es de esta rama.
+
+## Sub-simuladores de las unidades del piloto (20 dic)
+
+- Rama `unidades/sub-simuladores` (desde main).
+- Fuente del estuco (`24eb570`): LL2019, p. 209 respalda el aplanado de pisos, muros y escalinatas del Templo Mayor,
+  sin color. El crema y el resto del recinto siguen como supuesto. No se pintó nada.
+- Diseño de los seis (`e4b0230`): `docs/sub-simuladores.md`, con pedidos a A y C arriba en «Pedidos».
+- Prototipo de la célula vegetal: `plantilla/interactivos/sub-celula-vegetal/` (estado en sub-simuladores.md §1).
+- `docs/vivirlo.md` todavía no existe. `pc-ocupada.txt` se revisó antes de cada tanda y nunca existió.
