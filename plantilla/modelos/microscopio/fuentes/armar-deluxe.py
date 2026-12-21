@@ -566,16 +566,33 @@ def condensador(bm):
         (0, [(-26.0, 9.6), (-18.2, 9.6)]),
         (4, [(-18.2, 9.6), (-18.8, 6.0), (-19.1, 0.0)]),                                      # lente de abajo
     ], 96, Z0, X_, Y_, Z_)
-    # tornillo elevador: eje hacia −x a 8.5 mm bajo la lente
-    ce, (ue, ve, ae) = Vector((0, 0, -8.5 * MM)), marco((-1, 0, 0))
-    piezas_torneadas(bm, [(2, [(16.0, 1.7), (21.0, 1.7)])], 24, ce, ue, ve, ae)
-    perilla = [(21.0, 1.7), (21.0, 3.6), (21.5, 4.0), (26.5, 4.0), (27.0, 3.6), (27.0, 0.0)]
-    piezas_torneadas(bm, [(0, perilla)], 48, ce, ue, ve, ae)
-    moletear(bm, [(h * MM, r * MM) for h, r in perilla], 21.7 * MM, 26.3 * MM, 0.8 * MM, ce, ue, ve, ae, 5, alto=0.6)
 
 
 cond = rehacer("micro_condensador", [M_["negro_mate"], M_["led"], M_["metal_carro"], M_["negro_gastado"], M_["lente"],
                                      moleteado(M_["negro_mate"])], condensador)
+
+
+# b2) tornillo elevador del condensador: nodo propio (micro_condensador_tornillo, hijo del condensador), con el origen
+# en su eje a 8.5 mm bajo la lente y su +Z de Blender (+Y del glTF) a lo largo del eje, hacia −x: girarlo sube y baja
+# el condensador. Recorrido en extras: cv_recorrido_alto / cv_recorrido_bajo (m, desde donde está, que es arriba) y
+# cv_avance_por_vuelta (m que sube el condensador por vuelta de la perilla).
+def tornillo_condensador():
+    ce, giro = Vector((0, 0, -8.5 * MM)), Vector((-1, 0, 0)).to_track_quat("Z", "Y").to_matrix().to_4x4()
+    ue, ve, ae = marco((-1, 0, 0))
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    piezas_torneadas(bm, [(0, [(16.0, 1.7), (21.0, 1.7)])], 24, ce, ue, ve, ae)
+    perilla = [(21.0, 1.7), (21.0, 3.6), (21.5, 4.0), (26.5, 4.0), (27.0, 3.6), (27.0, 0.0)]
+    piezas_torneadas(bm, [(1, perilla)], 48, ce, ue, ve, ae)
+    moletear(bm, [(h * MM, r * MM) for h, r in perilla], 21.7 * MM, 26.3 * MM, 0.8 * MM, ce, ue, ve, ae, 2, alto=0.6)
+    ob = objeto("micro_condensador_tornillo", cond.parent, [M_["metal_carro"], M_["negro_mate"],
+                                                            moleteado(M_["negro_mate"])], bm,
+                Matrix.Translation(ce) @ giro)
+    ob["cv_recorrido_alto"], ob["cv_recorrido_bajo"], ob["cv_avance_por_vuelta"] = 0.0, -0.015, 0.0025
+    reporte.append(f"micro_condensador_tornillo: perilla del elevador en su eje, recorrido 15 mm, {tris(ob)} tri")
+
+
+tornillo_condensador()
 
 
 def laminillas_iris():
