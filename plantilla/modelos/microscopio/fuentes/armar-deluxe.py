@@ -204,7 +204,7 @@ def moletear(bm, perf, h0, h1, paso, c, u, v, a, mat, alto=0.42, holgura=0.015 *
     return caras
 
 
-def texto_en_cilindro(bm, cuerpo, alto, c, u, v, a, h_centro, r, mat):
+def texto_en_cilindro(bm, cuerpo, alto, c, u, v, a, h_centro, r, mat, fuente=None):
     """Texto plano de Blender envuelto en el cilindro de radio r (pintura de relleno sobre el grabado)."""
     cu = bpy.data.curves.new("t", "FONT")
     cu.body = cuerpo
@@ -213,8 +213,8 @@ def texto_en_cilindro(bm, cuerpo, alto, c, u, v, a, h_centro, r, mat):
     cu.align_y = "CENTER"
     cu.resolution_u = 2
     cu.fill_mode = "FRONT"
-    if FUENTE:
-        cu.font = FUENTE
+    if fuente or FUENTE:
+        cu.font = fuente or FUENTE
     ob = bpy.data.objects.new("t", cu)
     bpy.context.scene.collection.objects.link(ob)
     bpy.context.view_layer.update()
@@ -566,16 +566,33 @@ def condensador(bm):
         (0, [(-26.0, 9.6), (-18.2, 9.6)]),
         (4, [(-18.2, 9.6), (-18.8, 6.0), (-19.1, 0.0)]),                                      # lente de abajo
     ], 96, Z0, X_, Y_, Z_)
-    # tornillo elevador: eje hacia −x a 8.5 mm bajo la lente
-    ce, (ue, ve, ae) = Vector((0, 0, -8.5 * MM)), marco((-1, 0, 0))
-    piezas_torneadas(bm, [(2, [(16.0, 1.7), (21.0, 1.7)])], 24, ce, ue, ve, ae)
-    perilla = [(21.0, 1.7), (21.0, 3.6), (21.5, 4.0), (26.5, 4.0), (27.0, 3.6), (27.0, 0.0)]
-    piezas_torneadas(bm, [(0, perilla)], 48, ce, ue, ve, ae)
-    moletear(bm, [(h * MM, r * MM) for h, r in perilla], 21.7 * MM, 26.3 * MM, 0.8 * MM, ce, ue, ve, ae, 5, alto=0.6)
 
 
 cond = rehacer("micro_condensador", [M_["negro_mate"], M_["led"], M_["metal_carro"], M_["negro_gastado"], M_["lente"],
                                      moleteado(M_["negro_mate"])], condensador)
+
+
+# b2) tornillo elevador del condensador: nodo propio (micro_condensador_tornillo, hijo del condensador), con el origen
+# en su eje a 8.5 mm bajo la lente y su +Z de Blender (+Y del glTF) a lo largo del eje, hacia −x: girarlo sube y baja
+# el condensador. Recorrido en extras: cv_recorrido_alto / cv_recorrido_bajo (m, desde donde está, que es arriba) y
+# cv_avance_por_vuelta (m que sube el condensador por vuelta de la perilla).
+def tornillo_condensador():
+    ce, giro = Vector((0, 0, -8.5 * MM)), Vector((-1, 0, 0)).to_track_quat("Z", "Y").to_matrix().to_4x4()
+    ue, ve, ae = marco((-1, 0, 0))
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    piezas_torneadas(bm, [(0, [(16.0, 1.7), (21.0, 1.7)])], 24, ce, ue, ve, ae)
+    perilla = [(21.0, 1.7), (21.0, 3.6), (21.5, 4.0), (26.5, 4.0), (27.0, 3.6), (27.0, 0.0)]
+    piezas_torneadas(bm, [(1, perilla)], 48, ce, ue, ve, ae)
+    moletear(bm, [(h * MM, r * MM) for h, r in perilla], 21.7 * MM, 26.3 * MM, 0.8 * MM, ce, ue, ve, ae, 2, alto=0.6)
+    ob = objeto("micro_condensador_tornillo", cond.parent, [M_["metal_carro"], M_["negro_mate"],
+                                                            moleteado(M_["negro_mate"])], bm,
+                Matrix.Translation(ce) @ giro)
+    ob["cv_recorrido_alto"], ob["cv_recorrido_bajo"], ob["cv_avance_por_vuelta"] = 0.0, -0.015, 0.0025
+    reporte.append(f"micro_condensador_tornillo: perilla del elevador en su eje, recorrido 15 mm, {tris(ob)} tri")
+
+
+tornillo_condensador()
 
 
 def laminillas_iris():
@@ -662,6 +679,12 @@ esmerilado = material("esmerilado", "toon", "F3F1EA")
 cebolla = material("muestra_cebolla", "vidrio", "C88F00", cv_opacidad=0.7)   # membrana translúcida
 mejilla = material("muestra_mejilla", "toon", "BCD3EE", cv_opacidad=0.3)
 puntos = material("muestra_mejilla_puntos", "toon", "1F4FA8")
+# etiqueta a lápiz en el extremo esmerilado: un material por muestra con su prefijo (muestra_cebolla_*,
+# muestra_mejilla_*), así se enseña solo la de la práctica igual que la muestra
+lapiz_cebolla = material("muestra_cebolla_etiqueta", "plano", "55565C")
+lapiz_mejilla = material("muestra_mejilla_etiqueta", "plano", "55565C")
+_lapiz = "C:/Windows/Fonts/Inkfree.ttf"
+LETRA_LAPIZ = bpy.data.fonts.load(_lapiz) if os.path.exists(_lapiz) else None
 
 
 def caja(bm, x0, x1, y0, y1, z0, z1, m_cara, m_canto):
@@ -721,9 +744,17 @@ def laminilla(bm):
         r = rnd.uniform(0.18, 0.38)
         abanico(bm, (cx, cy), [(cx + r * math.cos(2 * math.pi * k / 6), cy + r * math.sin(2 * math.pi * k / 6))
                                for k in range(6)], 1.2045, 5)
+    # etiquetas a lápiz sobre el esmerilado (x 18–37.5 mm), de izquierda a derecha y renglones hacia −y
+    r_ = 10.0
+    for mi, renglones in ((6, ("Cebolla", "lugol")), (7, ("Mejilla", "azul de", "metileno"))):
+        n = len(renglones)
+        for k, t in enumerate(renglones):
+            texto_en_cilindro(bm, t, 3.0 * MM, Vector((27.75 * MM, 0, 1.207 * MM - r_)), Vector((0, 0, 1)),
+                              Vector((1, 0, 0)), Vector((0, 1, 0)), ((n - 1) / 2 - k) * 4.2 * MM, r_, mi, LETRA_LAPIZ)
 
 
-rehacer("micro_laminilla", [M_["vidrio_laminilla"], canto, esmerilado, cebolla, mejilla, puntos], laminilla)
+rehacer("micro_laminilla", [M_["vidrio_laminilla"], canto, esmerilado, cebolla, mejilla, puntos, lapiz_cebolla,
+                            lapiz_mejilla], laminilla)
 
 # 4) foco LED blanco un poco frío (el amarillo es de halógeno); el material led es también la lente de arriba del
 # condensador. La página lo pinta con LED_ON / LED_OFF del kit (aviso a A).
@@ -881,31 +912,217 @@ def frasco_aceite():
     ambar = material("vidrio_ambar", "vidrio", "9A5B1E", cv_opacidad=0.75)
     etiqueta = material("etiqueta_aceite", "toon", "FFF4D6")
     franja = material("coral_aceite", "coral", "E8613C", cv_parejo=1)   # rojo parejo, como el anillo del 4×
-    mats = [ambar, etiqueta, franja, M_["negro_mate"], moleteado(M_["negro_mate"]), M_["hule_toon"],
-            M_["vidrio_laminilla"], M_["grabado_negro"]]
+    # la pipeta, de vidrio, sin brillo de sol: con el del hombro del frasco salían dos puntos blancos encimados
+    vidrio_pipeta = material("vidrio_pipeta", "vidrio", "F3F7F5", cv_opacidad=0.12, cv_brillo=0)
+    # cuerpo (frasco, etiqueta y letras), tapa y gotero: tres piezas. La tapa y el gotero son nodos propios, hijos de
+    # micro_aceite, con el origen en el eje y su +Z de Blender (+Y del glTF) hacia arriba: la tapa se desenrosca
+    # girando en Y y subiendo; el gotero (goma y pipeta) sale hacia arriba desde la boca de la tapa.
     bm = bmesh.new()
     bm.faces.layers.int.new("moleteado")
-    tapa = [(43.5, 7.6), (43.5, 9.6), (54.4, 9.6), (55.0, 9.0), (55.0, 6.0)]
     piezas_torneadas(bm, [
         (0, [(0.0, 0.0), (0.0, 14.5), (0.4, 15.6), (2.0, 16.0), (30.0, 16.0), (31.5, 15.4), (34.5, 13.0), (37.0, 9.0),
              (38.0, 8.0), (43.5, 7.6)]),                                                     # frasco
         (1, [(8.0, 16.25), (25.0, 16.25)]),                                                  # etiqueta
         (2, [(20.5, 16.3), (23.0, 16.3)]),                                                   # franja
-        (3, tapa),
-        (5, [(55.0, 6.0), (56.0, 6.4), (59.0, 6.7), (66.0, 6.4), (70.0, 5.4), (72.5, 3.6), (74.0, 1.2), (74.3, 0.0)]),
-        (6, [(5.0, 0.0), (5.5, 1.2), (8.0, 2.2), (43.5, 2.2)]),                              # pipeta
     ], 48, Z0, X_, Y_, Z_)
-    moletear(bm, [(h * MM, r * MM) for h, r in tapa], 44.5 * MM, 53.6 * MM, 0.9 * MM, Z0, X_, Y_, Z_, 4, alto=0.5)
     nt = 0
     for cuerpo, alto, h in (("ACEITE DE", 2.6, 16.2), ("INMERSIÓN", 2.6, 12.9), ("n = 1.515 · 30 mL", 1.5, 9.8)):
         nt += texto_en_cilindro(bm, cuerpo, alto * MM, Z0, Vector((0, -1, 0)), Vector((1, 0, 0)), Z_, h * MM,
-                                16.32 * MM, 7)
-    ob = objeto("frasco_aceite", nodo, mats, bm)
-    reporte.append(f"micro_aceite: frasco gotero de 30 mL con tapa, gotero y etiqueta ({nt} tri de letras), "
-                   f"{tris(ob)} tri")
+                                16.32 * MM, 3)
+    ob = objeto("frasco_aceite", nodo, [ambar, etiqueta, franja, M_["grabado_negro"]], bm)
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    tapa = [(43.5, 7.6), (43.5, 9.6), (54.4, 9.6), (55.0, 9.0), (55.0, 6.0)]
+    piezas_torneadas(bm, [(0, tapa)], 48, Z0, X_, Y_, Z_)
+    moletear(bm, [(h * MM, r * MM) for h, r in tapa], 44.5 * MM, 53.6 * MM, 0.9 * MM, Z0, X_, Y_, Z_, 1, alto=0.5)
+    ob_t = objeto("micro_aceite_tapa", nodo, [M_["negro_mate"], moleteado(M_["negro_mate"])], bm,
+                  Matrix.Translation((0, 0, 43.5 * MM)))
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    piezas_torneadas(bm, [
+        (0, [(55.0, 6.0), (56.0, 6.4), (59.0, 6.7), (66.0, 6.4), (70.0, 5.4), (72.5, 3.6), (74.0, 1.2), (74.3, 0.0)]),
+        (1, [(5.0, 0.0), (5.5, 1.2), (8.0, 2.2), (55.0, 2.2)]),                              # pipeta
+    ], 48, Z0, X_, Y_, Z_)
+    ob_g = objeto("micro_aceite_gotero", nodo, [M_["hule_toon"], vidrio_pipeta], bm, Matrix.Translation((0, 0, 55.0 * MM)))
+    reporte.append(f"micro_aceite: frasco gotero de 30 mL ({nt} tri de letras, {tris(ob)} tri), tapa {tris(ob_t)} tri "
+                   f"y gotero {tris(ob_g)} tri como nodos propios")
 
 
 frasco_aceite()
+
+
+# 12) vernier de la platina (ficha VE-M5: escala en mm y vernier). Las escalas en mm ya venían del modelo de detalle:
+# la X en la barra del carro (se mueve con él) y la Y en el riel izquierdo de la platina (fijo). Cada vernier va en la
+# otra pieza: el de X grabado en la platina, al ras, frente a la barra; el de Y en una lengüeta del carro que corre
+# sobre el riel junto a su escala. 10 divisiones en 9 mm (lectura de 0.1 mm), con 0, 5 y 10 más largas.
+def vernier():
+    def rayas(bm, origen, paso, largo, ancho, z, mi):
+        """origen: (x, y) de la raya 0; paso: vector entre rayas; largo: vector a lo largo de cada raya."""
+        o, p, l = Vector((*origen, 0)), Vector((*paso, 0)), Vector((*largo, 0))
+        w = p.normalized() * ancho / 2
+        for i in range(11):
+            k = 1.6 if i in (0, 5, 10) else 1.0
+            c0 = o + p * i
+            pts = [c0 - w, c0 + w, c0 + w + l * k, c0 - w + l * k]
+            if (pts[1] - pts[0]).cross(pts[3] - pts[0]).z < 0:
+                pts.reverse()
+            bm.faces.new([bm.verts.new((q.x * MM, q.y * MM, z * MM)) for q in pts]).material_index = mi
+    pl_ = bpy.data.objects["micro_platina"]
+    inv = pl_.matrix_world.inverted()
+    # X: en la platina (z 120), frente a la barra del carro (su escala empieza en y 15.5); cero bajo el eje óptico
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    rayas(bm, (0.0, 14.9), (0.9, 0.0), (0.0, -1.2), 0.18, 120.03, 0)
+    bm.transform(inv)
+    ox = objeto("vernier_x", pl_, [M_["grabado_blanco"]], bm)
+    # Y: lengüeta de 0.4 mm del carro sobre el riel (z 124), junto a la escala (x −60…−53.4), del frente del bloque
+    # (y −2.5) hacia −y; rayas negras desde la orilla de la escala
+    car = bpy.data.objects["micro_carro"]
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    prisma(bm, [(-53.3, -12.2), (-50.6, -12.2), (-50.6, -2.0), (-53.3, -2.0)], 124.0, 124.4, 0)
+    rayas(bm, (-53.3, -2.9), (0.0, -0.9), (1.0, 0.0), 0.16, 124.41, 1)
+    bm.transform(car.matrix_world.inverted())
+    oy = objeto("vernier_y", car, [M_["metal_carro"], M_["grabado_negro"]], bm)
+    reporte.append(f"vernier: X en la platina y Y en el carro, 10 divisiones en 9 mm, {tris(ox) + tris(oy)} tri")
+
+
+vernier()
+
+
+# 13) nada aparece de la nada: en la mesa, la caja de laminillas (estuche de 5: de ahí sale la laminilla de la
+# práctica, su ranura queda vacía) y el librito de papel seda para limpiar el 100×. Cada uno en su nodo micro_*, en el
+# suelo, fuera de lo que se ve del microscopio en frente, lado y 3/4 (coordenadas en mm del mundo).
+CAJA_POS, PAPEL_POS = (120.0, -170.0, 0.0), (0.0, -220.0, 0.0)   # buscados para no encimarse en ninguna vista
+
+
+def nodo_mesa(nombre, pos, giro=0.0):
+    n = bpy.data.objects.new(nombre, None)
+    bpy.context.scene.collection.objects.link(n)
+    n.parent = bpy.data.objects["microscopio"]
+    n.matrix_parent_inverse = Matrix.Identity(4)
+    n.location = Vector(pos) * MM
+    n.rotation_euler.z = giro
+    return n
+
+
+def caja_laminillas():
+    """Estuche de plástico de 5 ranuras (85 × 24 × 30 mm), abierto, con la tapa al lado; 4 laminillas paradas con el
+    esmerilado arriba y la ranura de en medio vacía."""
+    nodo = nodo_mesa("micro_caja_laminillas", CAJA_POS)
+    plastico = material("plastico_caja", "toon", "7FA9C4")
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    L, W, H, e = 85.0, 24.0, 30.0, 1.6
+    caja(bm, -L / 2, L / 2, -W / 2, W / 2, 0.0, e, 0, 0)                                   # fondo
+    caja(bm, -L / 2, L / 2, -W / 2, -W / 2 + e, e, H, 0, 0)                                # paredes
+    caja(bm, -L / 2, L / 2, W / 2 - e, W / 2, e, H, 0, 0)
+    caja(bm, -L / 2, -L / 2 + e, -W / 2 + e, W / 2 - e, e, H, 0, 0)
+    caja(bm, L / 2 - e, L / 2, -W / 2 + e, W / 2 - e, e, H, 0, 0)
+    paso = (W - 2 * e) / 5
+    for k in range(1, 5):                                                                  # separadores de ranura
+        y = -W / 2 + e + paso * k
+        caja(bm, -L / 2 + e, -L / 2 + 6, y - 0.4, y + 0.4, e, H - 4, 0, 0)
+        caja(bm, L / 2 - 6, L / 2 - e, y - 0.4, y + 0.4, e, H - 4, 0, 0)
+    for k in (0, 1, 3, 4):                                                                 # laminillas paradas
+        y = -W / 2 + e + paso * (k + 0.5)
+        caja(bm, -37.5, 37.5, y - 0.5, y + 0.5, e + 0.4, e + 0.4 + 25.0, 2, 1)     # caras grandes de vidrio
+        caja(bm, 18.0, 37.5, y - 0.52, y + 0.52, e + 0.4 + 18.6, e + 0.4 + 25.0, 3, 3)    # esmerilado arriba
+    # tapa al lado, boca abajo
+    caja(bm, -L / 2, L / 2, W / 2 + 6, W / 2 + 6 + W + 1, 0.0, 8.0, 0, 0)
+    ob = objeto("caja_laminillas", nodo, [plastico, M_["vidrio_laminilla"], canto, esmerilado], bm)
+    reporte.append(f"micro_caja_laminillas: estuche de 5 con 4 laminillas y la tapa, {tris(ob)} tri")
+
+
+def papel_seda():
+    """Librito de papel seda para lentes (100 × 60 mm, 4 mm): portada con rótulo y una hoja asomando."""
+    nodo = nodo_mesa("micro_papel_seda", PAPEL_POS)
+    portada = material("portada_papel_seda", "toon", "E9EEF2")
+    hoja = material("papel_seda", "toon", "FBFBF7")
+    franja_p = material("coral_papel_seda", "coral", "2E7DB8", cv_parejo=1)
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    caja(bm, -50.0, 50.0, -30.0, 30.0, 0.0, 4.0, 0, 0)
+    caja(bm, -46.0, 50.0, -27.0, 27.0, 4.0, 4.25, 1, 1)                                    # hoja que asoma
+    caja(bm, -50.0, -36.0, -30.0, 30.0, 4.0, 4.4, 2, 2)                                    # lomo con franja
+    caja(bm, -46.0, 50.0, -27.0, 27.0, 4.4, 4.6, 0, 0)                                     # portada encima
+    nt = 0
+    for t, alto, y in (("PAPEL SEDA", 6.0, 8.0), ("para lentes", 4.5, -2.0), ("50 hojas", 3.5, -12.0)):
+        nt += texto_en_cilindro(bm, t, alto * MM, Vector((7.0 * MM, 0, 4.61 * MM - 10.0)), Vector((0, 0, 1)),
+                                Vector((1, 0, 0)), Vector((0, 1, 0)), y * MM, 10.0, 3)
+    ob = objeto("papel_seda", nodo, [portada, hoja, franja_p, M_["grabado_negro"]], bm)
+    reporte.append(f"micro_papel_seda: librito de papel seda ({nt} tri de letras), {tris(ob)} tri")
+
+
+caja_laminillas()
+papel_seda()
+
+
+# 14) funda de plástico (decisión de Gato): la práctica empieza con el microscopio enfundado. Nodo micro_funda con dos
+# mallas: funda_puesta (sobre el microscopio, lechosa, con pliegues que se abren hacia el dobladillo) y funda_doblada
+# (quitada: doblada en la mesa, sin tapar nada en frente, lado ni 3/4). Maitl enseña una u otra (cv_puesta, cv_quitada).
+FUNDA_POS, FUNDA_GIRO = (220.0, 10.0, 0.0), math.pi / 2   # buscado como la caja y el papel
+# (z, centro x, centro y, semieje x, semieje y) en mm: sigue al microscopio (base ancha, cabeza inclinada al frente)
+FUNDA_PERFIL = [(-2, 8, 12, 104, 124), (120, 8, 10, 98, 118), (185, 4, -8, 78, 116), (245, 0, -18, 64, 122),
+                (300, 0, -48, 50, 86), (340, 0, -54, 34, 64), (356, 0, -54, 14, 30), (360, 0, -54, 0.5, 0.5)]
+
+
+def funda():
+    nodo = nodo_mesa("micro_funda", (0.0, 0.0, 0.0))
+    nodo["cv_puesta"], nodo["cv_quitada"] = "funda_puesta", "funda_doblada"
+    lechosa = material("plastico_funda", "vidrio", "EEF1EE", cv_opacidad=0.55, cv_brillo=0)
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    N, anillos = 64, []
+    for k in range(len(FUNDA_PERFIL) - 1):
+        a, b = FUNDA_PERFIL[k], FUNDA_PERFIL[k + 1]
+        pasos = 6 if b[0] - a[0] > 30 else 3
+        for s in range(pasos):
+            t = s / pasos
+            anillos.append([a[i] + (b[i] - a[i]) * t for i in range(5)])
+    anillos.append(list(FUNDA_PERFIL[-1]))
+    filas = []
+    for z, cx, cy, rx, ry in anillos:
+        caida = max(0.0, 1 - z / 330)                                   # los pliegues se abren hacia abajo
+        fila = []
+        for j in range(N):
+            th = 2 * math.pi * j / N
+            pl = 1 + (0.02 + 0.10 * caida) * math.sin(9 * th + 1.7 * math.sin(3 * th) + 0.01 * z)
+            zz = z + (10 * caida * math.sin(5 * th + 0.8) if z < 10 else 0)   # dobladillo ondulado
+            fila.append(bm.verts.new((Vector((cx + rx * pl * math.cos(th), cy + ry * pl * math.sin(th), zz))) * MM))
+        filas.append(fila)
+    for f0, f1 in zip(filas, filas[1:]):
+        for j in range(N):
+            f = bm.faces.new((f0[j], f0[(j + 1) % N], f1[(j + 1) % N], f1[j]))
+            f.smooth = True
+    objeto("funda_puesta", nodo, [lechosa], bm)
+    # quitada: tres capas dobladas, cada una un poco corrida, con el borde redondeado
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    for k, (w, h, dx) in enumerate(((150, 105, 0), (144, 100, 3), (136, 96, -2))):
+        z0 = k * 3.2
+        anillo = []
+        for j in range(32):
+            th = 2 * math.pi * j / 32
+            ex = 6                                                      # esquina redonda (superelipse)
+            c, s = math.cos(th), math.sin(th)
+            x = w / 2 * math.copysign(abs(c) ** (2 / ex), c) + dx
+            y = h / 2 * math.copysign(abs(s) ** (2 / ex), s) + 0.8 * math.sin(4 * th)
+            anillo.append((x, y))
+        ab = [bm.verts.new(Vector((x, y, z0)) * MM) for x, y in anillo]
+        ar = [bm.verts.new(Vector((x, y, z0 + 2.6 + 0.4 * math.sin(3 * x / w))) * MM) for x, y in anillo]
+        bm.faces.new(ar)
+        bm.faces.new(list(reversed(ab)))
+        for j in range(32):
+            bm.faces.new((ab[j], ab[(j + 1) % 32], ar[(j + 1) % 32], ar[j]))
+    for f in bm.faces:
+        f.smooth = False
+    doblada = objeto("funda_doblada", nodo, [lechosa], bm)
+    doblada.location, doblada.rotation_euler.z = Vector(FUNDA_POS) * MM, FUNDA_GIRO
+    reporte.append(f"micro_funda: puesta {tris(bpy.data.objects['funda_puesta'])} tri, doblada {tris(doblada)} tri")
+
+
+funda()
 
 
 # ---------------------------------------------------------------- 4. revisar: mismos nodos, pivotes y materiales
