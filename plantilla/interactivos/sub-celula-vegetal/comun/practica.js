@@ -9,7 +9,7 @@
 //   aPlano(cx, cy, z) → { x, y }          px de la página → mm, sobre el plano horizontal de altura z
 //   pintar(E)                             E: dónde está cada cosa en este cuadro (ver estadoEscena)
 //   nivel(n), medir()                     cambió la calidad o el tamaño
-//   vacio(tipo, e) → bool                 un dedo en la mesa vacía (la versión B gira la cámara; la C no hace nada)
+//   vacio(tipo, e) → bool                 un dedo en la mesa vacía (hoy no hace nada: la versión B, que giraba la cámara, se quitó el 21 dic)
 //
 // Gestos (lección 14: mano, dedos, dirección, rapidez y fuerza):
 //   - gotero: un dedo lo toma del bulbo de hule y lo lleva (queda 13 mm arriba del vidrio). Dejar el dedo QUIETO sin

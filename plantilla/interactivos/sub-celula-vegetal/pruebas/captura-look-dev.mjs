@@ -1,6 +1,6 @@
 // Capturas del look-dev de la célula vegetal para docs/look-dev-sub.md: el ocular junto a las fotos de referencia, las
 // tres direcciones de interfaz (clara, oscura de laboratorio y la propuesta) en cel de 412 px y en proyector 16:9, y la
-// mesa de las versiones C y B (encuadre «mesa» y «acción») para ponerlas junto a la hoja deluxe del microscopio.
+// mesa (encuadre «mesa» y «acción») para ponerla junto a la hoja deluxe del microscopio.
 //   CARRIL=B node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "captura-look-dev" "node plantilla/interactivos/sub-celula-vegetal/pruebas/captura-look-dev.mjs <carpeta> [ocular,interfaz,mesa]"
 import { arrancar } from "../../../modelos/kit-instrumentos/fuentes/probador.mjs";
 import { writeFileSync } from "node:fs";
@@ -35,7 +35,7 @@ try {
     }
   }
   if (QUE.includes("mesa")) {
-    for (const v of ["c", "b"]) {
+    for (const v of ["c"]) {
       await A.abrir(`sub-celula-vegetal/${v}/index.html?calidad=deluxe`, { ancho: 1280, alto: 720, movil: false, dpr: 2, listo: LISTO });
       await recorte("#escena", `mesa-${v}.png`);
       const p = JSON.parse(await A.evalua("JSON.stringify(__sub.puntos())"));

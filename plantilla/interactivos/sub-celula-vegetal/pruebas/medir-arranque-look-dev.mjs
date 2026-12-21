@@ -1,4 +1,4 @@
-// Tiempo de carga y peso de las versiones C y B del look-dev con red «4G lenta» (como el preajuste de Chrome: 1.6 Mbps
+// Tiempo de carga y peso de la célula vegetal (c/) con red «4G lenta» (como el preajuste de Chrome: 1.6 Mbps
 // de bajada, 750 kbps de subida, 150 ms de latencia), sin caché, en un cel de 412 px DPR 3, por nivel. El tiempo es
 // hasta que la página dice que está lista (mesa pintada y el ocular ya a 40×; el acercamiento de 10× a 40× dura 1.6 s
 // y va incluido). El servidor de la prueba no comprime: los KB son los de los archivos.
@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CORRIDAS = Number(process.env.CORRIDAS || 2);
 const filas = [];
-for (const v of ["c", "b"]) for (const nivel of ["ligera", "alta", "deluxe"]) {
+for (const v of ["c"]) for (const nivel of ["ligera", "alta", "deluxe"]) {
   const ms = [], kb = [];
   for (let i = 0; i < CORRIDAS; i++) {
     const A = await arrancar({ raiz: RAIZ, salida: join(tmpdir(), "carril-B", "look-dev-sub"), puerto: 8062 });

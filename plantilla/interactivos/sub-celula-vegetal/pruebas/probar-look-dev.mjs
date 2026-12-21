@@ -1,8 +1,7 @@
-// Prueba completa del look-dev de la célula vegetal (versiones C y B) con toques reales (lección 1), a 360, 390 y 412 px,
-// DPR 3, con captura de cada paso. Espera condiciones, no tiempos fijos (lección 2). La misma prueba para las dos pieles:
-// los puntos donde va el dedo los da la página (__sub.puntos) en px, y cambian cuando la vista se acerca.
+// Prueba completa de la célula vegetal (c/, renders) con toques reales (lección 1), a 360, 390 y 412 px,
+// DPR 3, con captura de cada paso. Espera condiciones, no tiempos fijos (lección 2). Los puntos donde va el dedo los da la página (__sub.puntos) en px, y cambian cuando la vista se acerca.
 //   desde la raíz del repo:
-//   CARRIL=B node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-look-dev" "node plantilla/interactivos/sub-celula-vegetal/pruebas/probar-look-dev.mjs <carpeta> c,b 360,390,412"
+//   CARRIL=B node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-look-dev" "node plantilla/interactivos/sub-celula-vegetal/pruebas/probar-look-dev.mjs <carpeta> c 360,390,412"
 import { arrancar } from "../../../modelos/kit-instrumentos/fuentes/probador.mjs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -10,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-B", "look-dev-sub");
-const VERSIONES = (process.argv[3] || "c,b").split(",");
+const VERSIONES = (process.argv[3] || "c").split(",");
 const TODOS = [[360, 640], [390, 844], [412, 915]];
 const ANCHOS = process.argv[4] ? TODOS.filter(([a]) => process.argv[4].split(",").map(Number).includes(a)) : TODOS;
 let mal = 0;
@@ -122,15 +121,6 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
       p = await pts(); await A.toque(p.nucleo.x, p.nucleo.y);
       e = await est(); ok(e.calidad === nivel && e.recuperada, `en ${nivel} sigue el mismo estado y se toca igual`);
       await foto(`10-${nivel}`);
-    }
-    if (v === "b") {                                     // girar la cámara con un dedo en la mesa vacía: tiene límites y regresa sola
-      p = await pts();
-      await A.puntero("abajo", p.vacio.x, p.vacio.y); await mover(p.vacio, { x: p.vacio.x - 140, y: p.vacio.y + 30 }, 16);
-      e = await est(); ok(Math.abs(e.piel.az) > 0.3 && Math.abs(e.piel.az) <= 0.7, `un dedo en la mesa vacía gira la cámara, con límite (${(e.piel.az * 57.3).toFixed(0)}°)`);
-      await foto("11-girada");
-      await A.puntero("arriba", p.vacio.x - 140, p.vacio.y + 30);
-      const volvio = await hasta("__sub.estado().piel.az === 0 && __sub.estado().piel.el === 0", 5000, "la cámara regresa");
-      ok(volvio, "al soltar, la cámara regresa sola al encuadre");
     }
     // peor caso (lección 4): ligera con CPU ×6, repintando todo en cada cuadro, ≥ 30 cuadros por segundo
     await A.evalua(`(() => { const s = document.getElementById("calidad"); s.value = "ligera"; s.dispatchEvent(new Event("change")); })()`);
