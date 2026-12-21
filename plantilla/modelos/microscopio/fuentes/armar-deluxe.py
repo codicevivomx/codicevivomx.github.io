@@ -881,28 +881,40 @@ def frasco_aceite():
     ambar = material("vidrio_ambar", "vidrio", "9A5B1E", cv_opacidad=0.75)
     etiqueta = material("etiqueta_aceite", "toon", "FFF4D6")
     franja = material("coral_aceite", "coral", "E8613C", cv_parejo=1)   # rojo parejo, como el anillo del 4×
-    mats = [ambar, etiqueta, franja, M_["negro_mate"], moleteado(M_["negro_mate"]), M_["hule_toon"],
-            M_["vidrio_laminilla"], M_["grabado_negro"]]
+    # la pipeta, de vidrio, sin brillo de sol: con el del hombro del frasco salían dos puntos blancos encimados
+    vidrio_pipeta = material("vidrio_pipeta", "vidrio", "F3F7F5", cv_opacidad=0.12, cv_brillo=0)
+    # cuerpo (frasco, etiqueta y letras), tapa y gotero: tres piezas. La tapa y el gotero son nodos propios, hijos de
+    # micro_aceite, con el origen en el eje y su +Z de Blender (+Y del glTF) hacia arriba: la tapa se desenrosca
+    # girando en Y y subiendo; el gotero (goma y pipeta) sale hacia arriba desde la boca de la tapa.
     bm = bmesh.new()
     bm.faces.layers.int.new("moleteado")
-    tapa = [(43.5, 7.6), (43.5, 9.6), (54.4, 9.6), (55.0, 9.0), (55.0, 6.0)]
     piezas_torneadas(bm, [
         (0, [(0.0, 0.0), (0.0, 14.5), (0.4, 15.6), (2.0, 16.0), (30.0, 16.0), (31.5, 15.4), (34.5, 13.0), (37.0, 9.0),
              (38.0, 8.0), (43.5, 7.6)]),                                                     # frasco
         (1, [(8.0, 16.25), (25.0, 16.25)]),                                                  # etiqueta
         (2, [(20.5, 16.3), (23.0, 16.3)]),                                                   # franja
-        (3, tapa),
-        (5, [(55.0, 6.0), (56.0, 6.4), (59.0, 6.7), (66.0, 6.4), (70.0, 5.4), (72.5, 3.6), (74.0, 1.2), (74.3, 0.0)]),
-        (6, [(5.0, 0.0), (5.5, 1.2), (8.0, 2.2), (43.5, 2.2)]),                              # pipeta
     ], 48, Z0, X_, Y_, Z_)
-    moletear(bm, [(h * MM, r * MM) for h, r in tapa], 44.5 * MM, 53.6 * MM, 0.9 * MM, Z0, X_, Y_, Z_, 4, alto=0.5)
     nt = 0
     for cuerpo, alto, h in (("ACEITE DE", 2.6, 16.2), ("INMERSIÓN", 2.6, 12.9), ("n = 1.515 · 30 mL", 1.5, 9.8)):
         nt += texto_en_cilindro(bm, cuerpo, alto * MM, Z0, Vector((0, -1, 0)), Vector((1, 0, 0)), Z_, h * MM,
-                                16.32 * MM, 7)
-    ob = objeto("frasco_aceite", nodo, mats, bm)
-    reporte.append(f"micro_aceite: frasco gotero de 30 mL con tapa, gotero y etiqueta ({nt} tri de letras), "
-                   f"{tris(ob)} tri")
+                                16.32 * MM, 3)
+    ob = objeto("frasco_aceite", nodo, [ambar, etiqueta, franja, M_["grabado_negro"]], bm)
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    tapa = [(43.5, 7.6), (43.5, 9.6), (54.4, 9.6), (55.0, 9.0), (55.0, 6.0)]
+    piezas_torneadas(bm, [(0, tapa)], 48, Z0, X_, Y_, Z_)
+    moletear(bm, [(h * MM, r * MM) for h, r in tapa], 44.5 * MM, 53.6 * MM, 0.9 * MM, Z0, X_, Y_, Z_, 1, alto=0.5)
+    ob_t = objeto("micro_aceite_tapa", nodo, [M_["negro_mate"], moleteado(M_["negro_mate"])], bm,
+                  Matrix.Translation((0, 0, 43.5 * MM)))
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    piezas_torneadas(bm, [
+        (0, [(55.0, 6.0), (56.0, 6.4), (59.0, 6.7), (66.0, 6.4), (70.0, 5.4), (72.5, 3.6), (74.0, 1.2), (74.3, 0.0)]),
+        (1, [(5.0, 0.0), (5.5, 1.2), (8.0, 2.2), (55.0, 2.2)]),                              # pipeta
+    ], 48, Z0, X_, Y_, Z_)
+    ob_g = objeto("micro_aceite_gotero", nodo, [M_["hule_toon"], vidrio_pipeta], bm, Matrix.Translation((0, 0, 55.0 * MM)))
+    reporte.append(f"micro_aceite: frasco gotero de 30 mL ({nt} tri de letras, {tris(ob)} tri), tapa {tris(ob_t)} tri "
+                   f"y gotero {tris(ob_g)} tri como nodos propios")
 
 
 frasco_aceite()

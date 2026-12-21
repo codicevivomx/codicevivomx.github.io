@@ -78,7 +78,7 @@ def transparentar(m, opacidad):
     return m
 
 
-def vidrio_hoja(m, hx, opacidad):
+def vidrio_hoja(m, hx, opacidad, sol=1.0):
     """Vidrio de verdad en la hoja: lo de atrás pasa teñido con el color del vidrio (sobre negro se ve casi negro; con
     luz atrás, del color del vidrio), una capa de su tono (opacidad² × 0.6: casi nada en el vidrio claro, más en el canto y en lo teñido) y encima solo sus brillos: el reflejo
     del sol y las orillas rasantes. Sin caras de atrás (no se apilan capas lechosas)."""
@@ -94,7 +94,7 @@ def vidrio_hoja(m, hx, opacidad):
     nt.links.new(s2.outputs["Color"], bw.inputs[0])
     lw = nt.nodes.new("ShaderNodeLayerWeight")
     lw.inputs["Blend"].default_value = 0.3
-    brillo = npr._mat(nt, "MAXIMUM", npr._escalon(nt, bw.outputs[0], 0.95, 0.04),
+    brillo = npr._mat(nt, "MAXIMUM", npr._mat(nt, "MULTIPLY", npr._escalon(nt, bw.outputs[0], 0.95, 0.04), sol),
                       npr._mat(nt, "MULTIPLY", npr._escalon(nt, lw.outputs["Facing"], 0.8, 0.06), 0.55))
     # reflejo de la ventana en las caras de arriba: dos franjas en diagonal (coordenadas del objeto), como se pinta
     # el vidrio plano
@@ -151,7 +151,7 @@ for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
                 n = npr.material_toon(m.name + "_npr", hex_base=hx, papel=float(m.get("cv_grano", 0.0)),
                                       temblor=float(m.get("cv_temblor", 0.09)))
             if tipo == "vidrio":
-                vidrio_hoja(n, hx, float(m.get("cv_opacidad", 0.45)))
+                vidrio_hoja(n, hx, float(m.get("cv_opacidad", 0.45)), float(m.get("cv_brillo", 1)))
             elif "cv_opacidad" in m:
                 transparentar(n, float(m["cv_opacidad"]))
             hechos[m.name] = n
@@ -370,6 +370,20 @@ def con_muestra(cual, *a, **k):
     return r
 
 
+def con_aceite_abierto(*a, **k):
+    """Tapa desenroscada (media vuelta y más) y gotero afuera: los dos suben 45 mm, la pipeta sale de la boca."""
+    piezas = [o for o in bpy.data.objects if o.name.startswith(("micro_aceite_tapa", "micro_aceite_gotero"))]
+    viejas = [o.matrix_basis.copy() for o in piezas]
+    for o in piezas:
+        o.location.z += 0.045
+        if o.name.startswith("micro_aceite_tapa"):
+            o.rotation_euler.z += 2.5
+    r = cuadro(*a, **k)
+    for o, M in zip(piezas, viejas):
+        o.matrix_basis = M
+    return r
+
+
 def con_portafiltros_abierto(hacer, *a, **k):
     pf = bpy.data.objects["micro_portafiltros"]
     pf.rotation_euler.z = 1.6
@@ -401,6 +415,8 @@ CUADROS = {
                              margen=0.06, ocultar=menos("micro_revolver")),
     "aceite": lambda: cuadro("aceite", "Aceite de inmersión (frasco gotero)", nodos("micro_aceite"), (0.35, -1, 0.3),
                              margen=0.25),
+    "aceite_abierto": lambda: con_aceite_abierto("aceite_abierto", "Frasco abierto (tapa y gotero afuera)",
+                                                 nodos("micro_aceite"), (0.35, -1, 0.3), margen=0.25),
     "ocular": lambda: de_cerca("micro_ocular", "Ocular de cerca"),
     "tope": lambda: cuadro("tope", "Tope de altura de la platina", TOPE, (1, 0.45, 0.25), margen=1.6),
     "luz": lambda: cuadro("luz", "Zona de la luz (sin platina)", nodos("micro_condensador", "micro_luz_led"),
