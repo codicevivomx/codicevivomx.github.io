@@ -2353,15 +2353,21 @@ tres niveles):
   esa malla se esconde y aparece `micro_laminilla` en la platina; al guardarla, al revés.
 - **Funda doblada:** ahora son tres capas delgadas con su propio material `plastico_funda_doblada` (toon lechoso,
   `cv_opacidad` 0.85). Ya no es vidrio: en vidrio plano no se leían los pliegues. Está en (270, −110) mm, girada −15°.
-- **Agua bajo el cubreobjetos:** material `agua_laminilla` (tipo `liquido`, `cv_opacidad` 0.06; 10 µm bajo la cara de arriba del vidrio), en la misma
-  malla de la laminilla.
+- **Agua bajo el cubreobjetos:** material `agua_laminilla` (tipo `liquido`, `cv_opacidad` 0.06), en su nodo
+  `micro_laminilla_agua` (22 dic, ver abajo).
 - **Pipeta del gotero:** es un tubo hueco de vidrio (`vidrio_pipeta`, `cv_opacidad` 0.3) con aceite en la punta
   (`aceite_inmersion`, vidrio ámbar claro).
 - **Clavija:** malla `clavija` en `micro_base` (no es nodo).
 - **Luz por el agujero de la platina:** en la hoja, la lente del condensador encendida se pinta del centro hacia
   afuera (blanco → azul de la lente) para que no salga un círculo blanco de orilla dura bajo el cubreobjetos. En la
   página es el material `led`; si Tlahcuilo quiere lo mismo, es un degradado radial en el eje del condensador.
-- **Riesgo para la página:** las capas de la laminilla (vidrio, agua, muestra, etiqueta) están a 1–5 µm una de otra.
-  gltfpack cuantiza las posiciones (14 bits en deluxe, 12 en ligera y alta) y, según el tamaño de la rejilla, en el
-  .glb pueden quedar en el mismo plano (no lo medí). Hay que ordenarlas con `renderOrder` o `polygonOffset` (la hoja de
-  Blender no lo muestra porque dibuja del .blend).
+- **Capas de la laminilla (22 dic, medido):** gltfpack cuantiza con una cuadrícula para toda la escena, paso de
+  0.130 mm (ligera y alta) y 0.033 mm (deluxe); las capas, a 2–15 µm, quedaban en un plano. Ahora cada una es un nodo
+  hijo de `micro_laminilla` con la malla en z = 0: `micro_laminilla_vidrio` (1.2 mm, con el cubreobjetos),
+  `_esmerilado` (+5 µm), `_agua` (+10), `_lapiz` (+15), `_cebolla` y `_mejilla` (+20), `_mejilla_puntos` (+30).
+  Por nodo, three.js las ordena de abajo arriba sin `renderOrder`; si `juntar` las mezcla en una malla, el agua se
+  pinta encima de la muestra (eso tostaba la cebolla en la hoja). Las rayas de los vernier suben 1.25 pasos (0.163 mm
+  en ligera y alta, 0.041 en deluxe).
+- **Ligera traía los extras del modelo de detalle** (LED FFE9B0, metal sin `cv_bandas_*`, sin `cv_grano`): el
+  exportador, con Decimate, leía una copia de los materiales sin los cambios. Arreglado; `revisar:niveles` compara ya
+  los extras de los materiales.

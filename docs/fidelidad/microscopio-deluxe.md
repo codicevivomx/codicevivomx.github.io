@@ -49,6 +49,7 @@ Medidas del modelo leídas de `plantilla/modelos/microscopio/microscopio-deluxe.
 | `micro_aceite` | `microscopio` | el frasco en la mesa, adelante a la izquierda |
 | `micro_aceite_tapa`, `micro_aceite_gotero` | `micro_aceite` | origen en el eje: la tapa se desenrosca (giro en Y y sube) y el gotero sale hacia arriba |
 | `micro_caja_laminillas` | `microscopio` | estuche de 5 en la mesa, de donde sale la laminilla. Al empezar la laminilla está guardada en la ranura de en medio (malla `caja_laminilla_guardada`, nombrada en `cv_guardada`); cuando sale, esa malla se esconde y aparece `micro_laminilla` en la platina |
+| `micro_laminilla_vidrio`, `_esmerilado`, `_agua`, `_lapiz`, `_cebolla`, `_mejilla`, `_mejilla_puntos` | `micro_laminilla` | capas de la laminilla, cada una con su malla en z = 0 y la altura en el nodo (ver «Capas delgadas»); no se tocan solas, se mueven con la laminilla |
 | `micro_papel_seda` | `microscopio` | librito para limpiar el 100× al terminar |
 | `micro_funda` | `microscopio` | funda puesta al empezar y doblada en la mesa al quitarla (`funda_puesta`, `funda_doblada`) |
 
@@ -65,8 +66,37 @@ en relieve, no la forma.
 
 | Nivel | Triángulos | Tamaño | Qué le falta respecto al deluxe |
 |---|---|---|---|
-| ligera | 25.6 k | 163 548 B | moleteado y letras en relieve (salvo la etiqueta de la laminilla); torneado a ⅓; mallas grandes simplificadas |
-| alta | 53.3 k | 246 972 B | moleteado en relieve; torneado a ½ |
-| deluxe | 135.8 k | 543 208 B | — |
+| ligera | 26.5 k | 168 096 B | moleteado y letras en relieve (salvo la etiqueta de la laminilla); torneado a ⅓; mallas grandes simplificadas (no la laminilla, el carro ni el cromo) |
+| alta | 53.3 k | 248 436 B | moleteado en relieve; torneado a ½ |
+| deluxe | 135.8 k | 544 548 B | — |
 
-Hoja de los tres lado a lado: `microscopio-niveles-hoja-1.webp` y `-2.webp`.
+Hoja de los tres lado a lado: `microscopio-niveles-hoja-1.webp` y `-2.webp`; sus dos últimas filas (cebolla y vernier X)
+están dibujadas desde los `.glb` comprimidos, no desde el `.blend`.
+
+## Capas delgadas y cuantización (22 dic)
+
+gltfpack cuantiza las posiciones en una sola cuadrícula para toda la escena (0.53 m de alto con cable y funda). Paso
+real (escala del nodo de cada malla en el `.glb`):
+
+| Nivel | Bits de posición | Paso |
+|---|---|---|
+| ligera | 12 | 0.130 mm |
+| alta | 12 | 0.130 mm |
+| deluxe | 14 | 0.033 mm |
+
+Vidrio (1.2 mm), esmerilado (1.205), agua (1.19), muestras (1.2035–1.2075) y lápiz (1.207) estaban a 2–15 µm: menos de
+un paso en los tres niveles, y en el `.glb` las nueve caras quedaban en el mismo plano (medido: todas a 1223.7 µm en
+ligera). Arreglo: cada capa en su nodo hijo de `micro_laminilla` con la malla en su z = 0 local; todas redondean igual y
+la altura va en la traslación del nodo, que no se cuantiza. Medido en los tres `.glb`: vidrio, +5 µm esmerilado,
++10 agua, +15 lápiz, +20 muestras, +30 puntos de la mejilla, exactos (solo se corre todo junto hasta 54 µm). Las rayas
+de los vernier (X a 0.03 mm de la placa, Y a 0.01 de su lengüeta) suben 1.25 pasos según el nivel (0.163 mm en ligera y
+alta, 0.041 en deluxe): dos alturas a un paso o más nunca caen en el mismo escalón. Desde arriba no se nota.
+
+## Cebolla tostada en vez de ámbar: causa (22 dic)
+
+No era la luz de la laminilla. Prueba: el mismo cuadro con el script de la hoja de ae85ac2 (LED liso) y con el de hoy
+(luz suave), sobre el mismo `.blend`: los dos tostados. Con el `.blend` de ae85ac2, ámbar; con el de hoy sin la capa
+de agua, ámbar otra vez. Causa: el agua bajo el cubreobjetos (21 dic) iba en la misma malla que la muestra; Eevee (y
+three.js) dibujan una malla por materiales en orden, sin ordenar por profundidad, y el agua, material 8, se pintaba
+después de la cebolla, material 3: la deslavaba aunque estuviera 15 µm abajo. Con cada capa en su nodo se dibujan de
+abajo arriba: el lugol vuelve al ámbar (yodo-almidón) en la vista de mesa, con el agua puesta.

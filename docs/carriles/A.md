@@ -1141,11 +1141,11 @@ Rama `piezas/microscopio-niveles`. Para el manifiesto por nivel (`motores/tlahcu
 
 | Nivel | Archivo | Triángulos | Tamaño |
 |---|---|---|---|
-| ligera | `plantilla/modelos/microscopio/microscopio-ligera.glb` | 25.6 k | 163 548 B (tope 170 KB) |
-| alta | `plantilla/modelos/microscopio/microscopio-alta.glb` | 53.3 k | 246 972 B (tope 250 KB) |
-| deluxe | `plantilla/modelos/microscopio/microscopio-deluxe.glb` | 135.8 k | 543 208 B (tope 600 KB) |
+| ligera | `plantilla/modelos/microscopio/microscopio-ligera.glb` | 26.5 k | 168 096 B (tope 170 KB) |
+| alta | `plantilla/modelos/microscopio/microscopio-alta.glb` | 53.3 k | 248 436 B (tope 250 KB) |
+| deluxe | `plantilla/modelos/microscopio/microscopio-deluxe.glb` | 135.8 k | 544 548 B (tope 600 KB) |
 
-- Los tres salen del mismo `armar-deluxe.py` (`NIVEL=ligera|alta|deluxe`, `exportar-niveles.sh`): los mismos 39
+- Los tres salen del mismo `armar-deluxe.py` (`NIVEL=ligera|alta|deluxe`, `exportar-niveles.sh`): los mismos 46
   nodos `micro*` con el mismo padre, pivote y extras `cv_*`. `npm run revisar:niveles` lo comprueba (y el
   presupuesto) y truena si algo difiere.
 - Lo que cambia es la malla: alta y ligera tornean con menos lados y no traen el moleteado en relieve (lo pinta el
@@ -1153,3 +1153,7 @@ Rama `piezas/microscopio-niveles`. Para el manifiesto por nivel (`motores/tlahcu
   etiqueta de la laminilla (`muestra_*_etiqueta`, la usa la práctica), y sus mallas grandes van simplificadas (menos el cromo, los grabados, la laminilla y el iris).
   Ligera y alta van con `-vp 12 -vn 6` en gltfpack.
 - `microscopio.glb` y `microscopio-detalle.glb` no se tocaron: la página sigue con ellos hasta que entre el manifiesto.
+- **22 dic:** la laminilla trae 7 nodos hijos nuevos, uno por capa (`micro_laminilla_vidrio`, `_esmerilado`, `_agua`,
+  `_lapiz`, `_cebolla`, `_mejilla`, `_mejilla_puntos`): así gltfpack no las junta en un plano y se pintan de abajo
+  arriba. `parteDe` de `demo.js` sube a `micro_laminilla`, así que el toque no cambia. Ojo con `juntar`: si mezcla
+  esas mallas en una, el agua puede volver a pintarse encima de la muestra y deslavarla (la cebolla sale tostada).
