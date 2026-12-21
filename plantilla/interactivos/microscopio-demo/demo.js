@@ -314,24 +314,6 @@ function parteDe(o) {
 // modelo (vidrio ámbar, etiqueta crema, tapa negra con su gotero de goma), junto a la base, del lado del interruptor.
 // Modelo real: frasco gotero de vidrio ámbar de 30 mL, como los de aceite de inmersión de laboratorio escolar.
 let gotaAceite = null;
-// Respaldo del frasco mientras el paquete ligera no traiga el nodo «micro_aceite» (niveles.json → faltan): las mismas
-// formas de antes, con extras cv_* para que Tlahcuilo las pinte como lo demás. Se quita con el paquete ligera de C.
-function frascoDeRespaldo() {
-  const mat = (nombre, hex, tipo = "toon") => { const m = new THREE.MeshStandardMaterial({ color: "#" + hex }); m.name = nombre; m.userData = { cv_tipo: tipo, cv_hex: hex }; return m; };
-  const g = new THREE.Group(); g.name = "frasco_respaldo";
-  const perfil = [[0, 0], [0.0145, 0], [0.016, 0.002], [0.016, 0.030], [0.0145, 0.0345], [0.0085, 0.038], [0.0075, 0.040], [0.0075, 0.045], [0, 0.045]].map(([x, y]) => new THREE.Vector2(x, y));
-  const cuerpo = new THREE.Mesh(new THREE.LatheGeometry(perfil, 28), mat("cv_vidrio_ambar", "9A5B1E"));
-  const etiqueta = new THREE.Mesh(new THREE.CylinderGeometry(0.0163, 0.0163, 0.017, 28, 1, true), mat("cv_etiqueta_aceite", "FFF4D6"));
-  etiqueta.position.y = 0.017;
-  const franja = new THREE.Mesh(new THREE.CylinderGeometry(0.0165, 0.0165, 0.004, 28, 1, true), mat("cv_coral_aceite", "E8613C", "coral"));
-  franja.position.y = 0.0225;
-  const tapa = new THREE.Mesh(new THREE.CylinderGeometry(0.0095, 0.0095, 0.011, 24), mat("cv_tapa_aceite", "2B2D33"));
-  tapa.position.y = 0.0495;
-  const goma = new THREE.Mesh(new THREE.LatheGeometry([[0, 0.019], [0.004, 0.0185], [0.0062, 0.015], [0.0066, 0.009], [0.0058, 0.003], [0.0058, 0], [0, 0]].map(([x, y]) => new THREE.Vector2(x, y)), 20), mat("cv_tapa_aceite", "2B2D33"));
-  goma.position.y = 0.055;
-  g.add(cuerpo, etiqueta, franja, tapa, goma);
-  return g;
-}
 // El esqueleto (los nodos con nombre del manifiesto) existe desde el primer momento: de él cuelga todo lo que la página
 // usa para trabajar (zonas de toque, la gota, el brillo de la luz). Lo que se ve lo cuelga Tlahcuilo, nivel por nivel.
 function prepararEsqueleto() {
@@ -352,11 +334,16 @@ function prepararEsqueleto() {
   }
   partes.revolver0 = partes.micro_revolver.quaternion.clone();
   partes.micro_laminilla.add(gotaAceite); gotaAceite.position.set(0, 0.0014, 0);   // sobre el cubreobjetos (1.37 mm en el deluxe)
+  for (const n of GUARDADOS) if (TLA.nodos[n]) TLA.nodos[n].visible = false;
   partes.micro_luz_led.add(brillo);
   brillo.position.set(0, 0.006, 0);
 }
 const nodoControl = Object.fromEntries(Object.entries(CONTROLES).map(([c, d]) => [d.nodo, c]));
 const bajo = (o, nombre) => { for (; o; o = o.parent) if (o.name === nombre) return true; return false; };
+// Lo que el deluxe trae en la mesa y la página todavía no sabe usar (quitar la funda, sacar la laminilla de su caja,
+// limpiar con el papel): se queda guardado, sin dibujarse ni tocarse, hasta que tenga su interacción.
+const GUARDADOS = ["micro_funda", "micro_caja_laminillas", "micro_papel_seda"];
+const guardado = (o) => GUARDADOS.some((n) => bajo(o, n));
 function crearPintor() {
   TLA = crearTlahcuilo({
     manifiesto, renderer, escena, camara, calidad: CAL, previo: { ligera: modeloPrevio },
@@ -366,9 +353,8 @@ function crearPintor() {
     grosor: (o) => { const n = parteDe(o); return !n || n === "micro_laminilla" ? 0 : GROSOR[n] || 0.0008; },
     // el cuerpo de una malla es su parte más cercana (todo lo que se mueve o tiene ficha está en «partes»)
     cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; },
-    sinJuntar: (o) => !!o.userData.cvMuestra,                       // las muestras de la laminilla se prenden y apagan solas
+    sinJuntar: (o) => !!o.userData.cvMuestra || guardado(o),        // las muestras de la laminilla se prenden y apagan solas; lo guardado no se mezcla con lo que sí se ve
     juntar: new URLSearchParams(location.search).get("juntar") !== "0",   // «?juntar=0» lo apaga (para comparar)
-    alArmar(V) { if (V.faltan.includes("micro_aceite")) V.percha("micro_aceite").add(frascoDeRespaldo()); },
     alVestir(V) {
       V.datos.muestras = [];
       for (const o of V.mallas) {
@@ -379,7 +365,7 @@ function crearPintor() {
       }
     },
     alCambiar(nivel, V) {
-      tocables.length = 0; tocables.push(...V.mallas);
+      tocables.length = 0; tocables.push(...V.mallas.filter((o) => !guardado(o)));
       window.__juntas = V.juntas;
       const sel = RES.actual()?.nombre; if (sel) { quitarSeleccion(); seleccionar(sel); }
       marcarNivel();

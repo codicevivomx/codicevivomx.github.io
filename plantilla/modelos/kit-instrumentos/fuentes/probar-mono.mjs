@@ -176,8 +176,12 @@ function enPagina() {
     const s = t.closest('[role="dialog"][id], section[id], article[id], details[id], nav[id], main[id]');
     return s ? s.id : t.tagName.toLowerCase();
   };
-  M.en = (x, y) => {
-    const t = document.elementFromPoint(x, y); if (!t) return "(nada)";
+  M.en = (x, y) => M.enEl(document.elementFromPoint(x, y));
+  // 20 dic (C): dónde bajó de verdad cada dedo (el target del touchstart): mirar antes del gesto no basta, un clic del gesto
+  // anterior (summary «Controles alternativos») abría el panel justo después y el zoom sobre el panel se culpaba al lienzo
+  M.bajaron = []; addEventListener("touchstart", (e) => { for (const t of e.changedTouches) M.bajaron.push(M.enEl(t.target)); }, true);
+  M.enEl = (t) => {
+    if (!t) return "(nada)";
     if (t.tagName === "CANVAS") return M.es3d(t) ? "lienzo" : "canvas#" + t.id;
     const s = t.closest('button, summary, [role="dialog"][id], section[id], article[id], details[id], nav, header, [id]');
     return s ? M.desc(s).replace(/«.*/, "") : t.tagName.toLowerCase();
@@ -379,7 +383,7 @@ async function probarPieza(nombre) {
     return malas;
   }
   // qué hay bajo cada dedo en el momento de bajarlos (pedido de C, 17 dic); se usa si el gesto agrandó la página
-  async function anotarInicio() { inicioDonde = inicio.length ? await ev(`${JSON.stringify(inicio)}.map((p) => __mono.en(p.x, p.y))`).catch(() => []) : []; }
+  async function anotarInicio() { inicioDonde = inicio.length ? await ev(`__mono.bajaron = []; ${JSON.stringify(inicio)}.map((p) => __mono.en(p.x, p.y))`).catch(() => []) : []; }
   async function revisa() {
     let r; try { r = await ev(`__mono.revisa(${JSON.stringify(P.extra || "")})`, 15000); } catch (e) { muerta = true; await falla("trabada", `la página dejó de contestar (${e.message})`); return null; }
     if (r.vivo !== ficha) return r;                 // se recargó o navegó: lo resuelve quien llama
@@ -396,7 +400,8 @@ async function probarPieza(nombre) {
     if (Math.abs(r.zoom - 1) > 0.02) {              // el pellizco agrandó la PÁGINA (zoom del navegador): los controles fijos ya no caben
       await conTope(A.cdp("Emulation.setPageScaleFactor", { pageScaleFactor: 1 }), 8000, "zoom"); await A.w(120);
       const z = await ev("window.visualViewport ? visualViewport.scale : 1").catch(() => 1);
-      const donde = inicioDonde;                  // lo que había bajo los dedos cuando bajaron (no ahora: el panel pudo cerrarse)
+      const bajaron = inicioDonde.length ? await ev("__mono.bajaron").catch(() => []) : [];
+      const donde = bajaron.length ? bajaron : inicioDonde;                // lo que había bajo los dedos cuando bajaron (no ahora: el panel pudo cerrarse)
       const k = donde.length ? [...new Set(donde)].sort().join(" + ") : "(gesto de un dedo)";
       R.zooms[k] = (R.zooms[k] || 0) + 1;
       if (donde.length && donde.every((d) => d === "lienzo")) await falla("zoom", `un pellizco con todos los dedos sobre el lienzo 3D agrandó la página entera (zoom del navegador × ${r.zoom.toFixed(2)}) en vez de mover la cámara`, { capa: r.capa });
@@ -510,7 +515,9 @@ async function probarPieza(nombre) {
             if (giro) break;
             const l = (await refrescar()).filter((c) => SALIDAS.test(c.d) || /^summary|\[vista=completa\]/.test(c.d));
             if (!l.length) break;
-            const c = l.find((x) => !/vista=completa/.test(x.d)) || l[0];
+            // 20 dic (C): se turnan las salidas; siempre la primera abría y cerraba el mismo summary o el mismo aviso 14 veces
+            // y nunca llegaba a «Volver a la balanza» ni a «Ver todo» (balanza en el ocular, probeta de cerca)
+            const orden = [...l.filter((x) => !/vista=completa/.test(x.d)), ...l.filter((x) => /vista=completa/.test(x.d))], c = orden[v % orden.length];
             await toca("touchStart", [c]); await A.w(40); await toca("touchEnd", []); await A.w(500); await hasta("__mono.quieta()", 5000);
           }
           if (!giro) {

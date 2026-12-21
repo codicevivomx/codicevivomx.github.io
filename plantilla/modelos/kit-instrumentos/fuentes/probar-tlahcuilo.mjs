@@ -3,7 +3,7 @@
 //   node probar-tlahcuilo.mjs [raiz plantilla/interactivos] [carpeta de capturas]
 //
 // Con el microscopio (la pieza de estreno), en 390 × 844:
-//   1  manifiesto: revisar-niveles.mjs en verde (pivotes y padres del esqueleto contra los paquetes)
+//   1  manifiesto: revisar-manifiesto.mjs en verde (pivotes y padres del esqueleto contra los paquetes)
 //   2  arranque: entra ligera; el paquete trae los nodos del esqueleto (los que faltan, declarados); pesos y triángulos
 //   3  cambio de nivel con la práctica a medias: el estado (E, pose del esqueleto, cámara, paso de la guía) queda idéntico
 //   4  la transición dura lo suyo, deja un solo nivel a la vista y con «reducir movimiento» es instantánea
@@ -34,8 +34,8 @@ const aviso = (t) => { console.log("  AVISO", t); avisos++; };
 // ---------------------------------------------------------------- 1 · el manifiesto
 console.log("== 1 · manifiesto");
 {
-  const r = spawnSync(process.execPath, [join(AQUI, "revisar-niveles.mjs")], { encoding: "utf8" });
-  ok(r.status === 0, "revisar-niveles.mjs: " + ((r.stdout || "").trim().split(/\r?\n/).pop() || r.stderr));
+  const r = spawnSync(process.execPath, [join(AQUI, "revisar-manifiesto.mjs")], { encoding: "utf8" });
+  ok(r.status === 0, "revisar-manifiesto.mjs: " + ((r.stdout || "").trim().split(/\r?\n/).pop() || r.stderr));
 }
 
 // ---------------------------------------------------------------- lo que corre dentro de la página
