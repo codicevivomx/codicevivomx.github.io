@@ -28,6 +28,9 @@ SALIDA = ARGS[0]
 ANCHO = int(ARGS[1]) if len(ARGS) > 1 else 720
 ALTO = round(ANCHO * 1.2)
 TINTA, PAPEL = "3A2716", "EFE3C8"
+# hoja de niveles (hoja-niveles.sh): el nivel va al principio de cada rótulo y los cuadros se quedan en su carpeta
+NIVEL_TITULO = os.environ.get("HOJA_NIVEL", "")
+GUARDAR = os.environ.get("HOJA_GUARDAR") == "1"
 sc = bpy.context.scene
 
 # ---------------------------------------------------------------- materiales ilustrados (por cv_tipo)
@@ -316,7 +319,7 @@ def cuadro(nombre, titulo, objs, direccion, margen=0.1, zoom=1.0, ocultar=()):
     cam.data.ortho_scale = esc
     # rótulo arriba a la izquierda, en tinta
     mw, mh = esc / 2 * ANCHO / ALTO, esc / 2
-    rot.data.body = titulo
+    rot.data.body = f"{NIVEL_TITULO} · {titulo}" if NIVEL_TITULO else titulo
     rot.data.size = esc * 0.04
     rot.location = (-mw + esc * 0.035, mh - esc * 0.06, -1)
     rot.rotation_euler = (0, 0, 0)
@@ -515,6 +518,6 @@ hoja.filepath_raw = SALIDA
 hoja.file_format = "WEBP" if SALIDA.endswith(".webp") else "PNG"
 sc.render.image_settings.quality = 88
 hoja.save()
-for r in rutas:
+for r in rutas if not GUARDAR else ():
     os.remove(r)
 print("HOJA", SALIDA, W, "×", H)
