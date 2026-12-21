@@ -78,7 +78,7 @@ def transparentar(m, opacidad):
     return m
 
 
-def vidrio_hoja(m, hx, opacidad):
+def vidrio_hoja(m, hx, opacidad, sol=1.0):
     """Vidrio de verdad en la hoja: lo de atrás pasa teñido con el color del vidrio (sobre negro se ve casi negro; con
     luz atrás, del color del vidrio), una capa de su tono (opacidad² × 0.6: casi nada en el vidrio claro, más en el canto y en lo teñido) y encima solo sus brillos: el reflejo
     del sol y las orillas rasantes. Sin caras de atrás (no se apilan capas lechosas)."""
@@ -94,7 +94,7 @@ def vidrio_hoja(m, hx, opacidad):
     nt.links.new(s2.outputs["Color"], bw.inputs[0])
     lw = nt.nodes.new("ShaderNodeLayerWeight")
     lw.inputs["Blend"].default_value = 0.3
-    brillo = npr._mat(nt, "MAXIMUM", npr._escalon(nt, bw.outputs[0], 0.95, 0.04),
+    brillo = npr._mat(nt, "MAXIMUM", npr._mat(nt, "MULTIPLY", npr._escalon(nt, bw.outputs[0], 0.95, 0.04), sol),
                       npr._mat(nt, "MULTIPLY", npr._escalon(nt, lw.outputs["Facing"], 0.8, 0.06), 0.55))
     # reflejo de la ventana en las caras de arriba: dos franjas en diagonal (coordenadas del objeto), como se pinta
     # el vidrio plano
@@ -151,7 +151,7 @@ for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
                 n = npr.material_toon(m.name + "_npr", hex_base=hx, papel=float(m.get("cv_grano", 0.0)),
                                       temblor=float(m.get("cv_temblor", 0.09)))
             if tipo == "vidrio":
-                vidrio_hoja(n, hx, float(m.get("cv_opacidad", 0.45)))
+                vidrio_hoja(n, hx, float(m.get("cv_opacidad", 0.45)), float(m.get("cv_brillo", 1)))
             elif "cv_opacidad" in m:
                 transparentar(n, float(m["cv_opacidad"]))
             hechos[m.name] = n
@@ -280,8 +280,9 @@ def nodos(*nombres):
     return [o for o in bpy.data.objects if o.type == "MESH" and any(bajo(o, n) for n in nombres)]
 
 
-TODO = nodos("microscopio")
-ACEITE = nodos("micro_aceite")
+PUESTA = [o for o in nodos("micro_funda") if o.name.startswith("funda_puesta")]   # la funda puesta solo sale en su cuadro
+TODO = [o for o in nodos("microscopio") if o not in PUESTA]
+MESA = nodos("micro_aceite", "micro_caja_laminillas", "micro_papel_seda", "micro_funda")   # lo que está en la mesa, aparte
 
 _limpio = {}
 for ob in nodos("micro_brazo", "micro_base"):
@@ -293,14 +294,14 @@ for ob in nodos("micro_brazo", "micro_base"):
 
 
 def cuadro(nombre, titulo, objs, direccion, margen=0.1, zoom=1.0, ocultar=()):
-    if not set(ACEITE) <= set(objs):                       # el frasco sale solo en las vistas completas y en su cuadro
-        ocultar = tuple(ocultar) + tuple(ACEITE)
+    # lo de la mesa sale solo en las vistas completas y en su propio cuadro
+    ocultar = tuple(ocultar) + tuple(o for o in MESA if o not in objs)
     d = Vector(direccion).normalized()
     cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
     pts = []
     dg = bpy.context.evaluated_depsgraph_get()
     for o in objs:
-        pts += [o.matrix_world @ Vector(c) for c in o.evaluated_get(dg).bound_box]
+        pts += [o] if isinstance(o, Vector) else [o.matrix_world @ Vector(c) for c in o.evaluated_get(dg).bound_box]
     centro = sum(pts, Vector()) / len(pts)
     cam.location = centro + d * 20
     bpy.context.view_layer.update()
@@ -370,6 +371,20 @@ def con_muestra(cual, *a, **k):
     return r
 
 
+def con_aceite_abierto(*a, **k):
+    """Tapa desenroscada (media vuelta y más) y gotero afuera: los dos suben 45 mm, la pipeta sale de la boca."""
+    piezas = [o for o in bpy.data.objects if o.name.startswith(("micro_aceite_tapa", "micro_aceite_gotero"))]
+    viejas = [o.matrix_basis.copy() for o in piezas]
+    for o in piezas:
+        o.location.z += 0.045
+        if o.name.startswith("micro_aceite_tapa"):
+            o.rotation_euler.z += 2.5
+    r = cuadro(*a, **k)
+    for o, M in zip(piezas, viejas):
+        o.matrix_basis = M
+    return r
+
+
 def con_portafiltros_abierto(hacer, *a, **k):
     pf = bpy.data.objects["micro_portafiltros"]
     pf.rotation_euler.z = 1.6
@@ -383,6 +398,15 @@ PLATINA = [o for o in TODO if o.parent and o.parent.name == "micro_platina"]   #
 # en los detalles se quita lo que tapa (la platina bajo el revólver, el carro frente al macro)
 LAMINILLA = dict(margen=0.06, ocultar=menos("micro_platina"))
 TOPE = [bpy.data.objects["tope_platina"], bpy.data.objects["tope_brazo"]]
+# con sus copias sin tinta (el vernier X es todo grabado: su objeto original se queda sin caras)
+VERNIER = [[o for o in bpy.data.objects if o.name.startswith(n) and o.type == "MESH" and o.data.polygons]
+           for n in ("vernier_x", "vernier_y")]
+ARRIBA = nodos("micro_revolver", "micro_tubo", "micro_ocular", "micro_brazo")     # lo que tapa la platina desde arriba
+
+
+# encuadre del extremo esmerilado: sus cuatro esquinas (m, del mundo); cuadro() acepta puntos además de objetos
+_lam = bpy.data.objects["micro_laminilla"].matrix_world
+ESMERILADO = [_lam @ Vector((x, y, 0.0012)) for x in (0.018, 0.0375) for y in (-0.0125, 0.0125)]
 CUADROS = {
     "frente": lambda: cuadro("frente", "Frente", TODO, (0, -1, 0.12)),
     "lado": lambda: cuadro("lado", "Lado", TODO, (1, 0, 0.12)),
@@ -396,11 +420,28 @@ CUADROS = {
     "4x": lambda: de_cerca("micro_objetivo_4x", "Objetivo 4× de cerca"),
     "10x": lambda: de_cerca("micro_objetivo_10x", "Objetivo 10× de cerca"),
     "40x": lambda: de_cerca("micro_objetivo_40x", "Objetivo 40× de cerca (sin brazo)", ("micro_brazo",)),
-    "100x": lambda: de_cerca("micro_objetivo_100x", "Objetivo 100× de cerca"),
+    "100x": lambda: de_cerca("micro_objetivo_100x", "Objetivo 100× de cerca (sin brazo)",
+                             ("micro_brazo", "micro_guia_platina")),   # su contorno, crema sobre papel, salía como raya
     "puntas": lambda: cuadro("puntas", "Puntas de los objetivos (desde abajo)", nodos("micro_revolver"), (0.1, -0.2, -1),
                              margen=0.06, ocultar=menos("micro_revolver")),
     "aceite": lambda: cuadro("aceite", "Aceite de inmersión (frasco gotero)", nodos("micro_aceite"), (0.35, -1, 0.3),
                              margen=0.25),
+    "aceite_abierto": lambda: con_aceite_abierto("aceite_abierto", "Frasco abierto (tapa y gotero afuera)",
+                                                 nodos("micro_aceite"), (0.35, -1, 0.3), margen=0.25),
+    "caja": lambda: cuadro("caja", "Caja de laminillas (de aquí sale la de la práctica)", nodos("micro_caja_laminillas"),
+                           (0.5, -0.8, 0.8), margen=0.15, ocultar=menos("micro_caja_laminillas")),
+    "papel": lambda: cuadro("papel", "Papel seda para lentes", nodos("micro_papel_seda"), (0.2, -0.6, 1), margen=0.15),
+    "etiqueta": lambda: con_muestra("cebolla", "etiqueta", "Etiqueta a lápiz en el esmerilado", ESMERILADO,
+                                    (0.1, -0.25, 1), margen=0.35, ocultar=menos("micro_platina")),
+    "vernier_x": lambda: con_muestra("cebolla", "vernier_x", "Vernier X (en la platina)", VERNIER[0], (0.0, -0.35, 1), margen=2.2,
+                                ocultar=ARRIBA),
+    "vernier_y": lambda: cuadro("vernier_y", "Vernier Y (en el carro)", VERNIER[1], (-0.25, -0.2, 1), margen=1.4,
+                                ocultar=ARRIBA),
+    "funda": lambda: cuadro("funda", "Con la funda puesta (así empieza la práctica)", TODO + PUESTA, (1, -1, 0.5),
+                            ocultar=[o for o in nodos("micro_funda") if o not in PUESTA]),
+    "funda_doblada": lambda: cuadro("funda_doblada", "Funda quitada y doblada en la mesa",
+                                     [o for o in nodos("micro_funda") if o not in PUESTA], (0.4, -0.8, 0.9), margen=0.4,
+                                     ocultar=menos("micro_funda")),
     "ocular": lambda: de_cerca("micro_ocular", "Ocular de cerca"),
     "tope": lambda: cuadro("tope", "Tope de altura de la platina", TOPE, (1, 0.45, 0.25), margen=1.6),
     "luz": lambda: cuadro("luz", "Zona de la luz (sin platina)", nodos("micro_condensador", "micro_luz_led"),

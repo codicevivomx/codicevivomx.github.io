@@ -2292,3 +2292,53 @@ Lo demás:
   En el resto del modelo, el cromo saca sus bandas de las normales suaves.
 - **Brazo y base:** en la hoja se pintan sin sombras proyectadas, porque de cerca salían como manchas cafés. En la
   página no cambia nada.
+
+## C → A · 20 dic · deluxe completo (`piezas/deluxe-completo`): nodos nuevos y para qué sirven en Maitl
+
+Los 26 nodos `micro_*` y sus pivotes no cambian. Lo nuevo (resumen también en `docs/fidelidad/microscopio-deluxe.md`):
+
+- **`micro_condensador_tornillo`** (hijo de `micro_condensador`): la perilla del elevador, con el origen en su eje y
+  +Y local a lo largo del eje. En Maitl: girarla en su Y sube y baja el condensador. Extras: `cv_recorrido_alto` 0 (está
+  arriba), `cv_recorrido_bajo` −0.015 m y `cv_avance_por_vuelta` 0.0025 m. Con el condensador se mueven el iris, la
+  palanca y el portafiltros.
+- **`micro_aceite_tapa`** y **`micro_aceite_gotero`** (hijos de `micro_aceite`, origen en el eje): desenroscar = girar
+  la tapa en su Y (≈ 2 vueltas) mientras sube; luego tapa y gotero salen juntos hacia arriba (la pipeta sale de la
+  boca a los ≈ 45 mm). La gota se pone con el gotero, como ya está anotado; al terminar, el gotero entra y la tapa se
+  enrosca.
+- **`micro_caja_laminillas`** (en la mesa, a la derecha al frente): estuche de 5 con 4 laminillas y la ranura de en
+  medio vacía. En Maitl: la laminilla de la práctica sale de ahí (no aparece en la platina de la nada) y regresa ahí.
+- **`micro_papel_seda`** (en la mesa, al frente): el librito para limpiar el 100× al terminar; el papel usado va al
+  bote. Reemplaza al botón suelto de papel.
+- **`micro_funda`** (hijo de `microscopio`, origen en el de él): dos mallas, `funda_puesta` (bolsa lechosa con pliegues
+  sobre todo el microscopio) y `funda_doblada` (quitada: doblada en la mesa a la derecha, sin tapar nada en frente, lado
+  ni 3/4). Extras `cv_puesta`/`cv_quitada` con sus nombres. En Maitl: la práctica empieza con la puesta; «quitar la
+  funda» la sube y la esconde y enseña la doblada (al terminar, al revés). Material `plastico_funda`, vidrio con
+  `cv_opacidad` 0.55 y `cv_brillo` 0.
+- **Etiqueta a lápiz** en el esmerilado de la laminilla: materiales `muestra_cebolla_etiqueta` y
+  `muestra_mejilla_etiqueta`. Con la misma regla de prefijo que las muestras (`muestra_<cual>*`) se ve solo la de la
+  práctica.
+- **Vernier:** `vernier_x` (malla de la platina, grabado al ras frente a la barra del carro) y `vernier_y` (lengüeta del
+  carro sobre el riel izquierdo). Son solo forma: 10 divisiones en 9 mm, se leen de cerca. Si la página quiere leer la
+  posición del carro en mm, la escala X empieza en 0 a x = −35 mm y el cero del vernier X está en x = 0.
+- **Vidrio de la pipeta** (`vidrio_pipeta`) lleva `cv_brillo` 0: sin el punto de sol que se encimaba con el del hombro
+  del frasco. Si Tlahcuilo pinta un brillo puntual en el vidrio, que respete `cv_brillo`.
+- **Hoja:** el 100× de cerca va sin brazo ni guía de la platina; la «línea que baja de la punta» era el contorno del
+  brazo (crema sobre el papel), no una pieza.
+
+## C → A · 20 dic · mono de balanza, mechero, probeta y separación (`piezas/deluxe-completo`, commit 1)
+
+Reproducido en main (semilla 20261216, 360 × 640) y con trazas por toque. Una causa en la probeta y dos en tu prueba:
+- **Probeta (pieza):** `acomodar` de las canicas recorría todos los hijos del grupo y la zona invisible del dedo (6.º
+  hijo) quedaba con x = NaN. Si el mono terminaba con las canicas elegidas, todo rayo «chocaba» con esa zona: `bajo` decía
+  pieza en cualquier punto y la cámara del kit no dejaba girar. Por eso parecía intermitente (dependía del sólido
+  elegido al final).
+- **Mechero (tu prueba, no la pieza):** el zoom «con todos los dedos sobre el lienzo» fue sobre el panel «Controles
+  alternativos». El gesto anterior terminó con un dedo en su summary y el clic lo abrió justo después de que la prueba
+  anotara dónde iban a bajar los dedos. La traza por toque lo enseña: el touchstart cayó en `DETAILS#alternativos` y en un
+  botón, donde el pellizco de la página está permitido. La prueba ahora toma el `target` real de cada touchstart
+  (`__mono.bajaron`); el muestreo de antes queda solo de respaldo.
+- **probar-mono.mjs, salidas (tu prueba, una línea):** al cerrar capas en el chequeo final siempre tocaba la primera salida.
+  En la balanza, en el ocular, abría y cerraba el summary «Controles alternativos» 14 veces y nunca llegaba a «Volver
+  a la balanza». En la probeta tocaba «Cerrar el aviso» 14 veces y nunca «Ver todo». Ahora se turnan (`orden[v % n]`),
+  con la misma preferencia en la primera vuelta. Revísalo cuando puedas.
+- **Separación:** su falla (capa «pasos») no volvió a salir en tres corridas, ya con la prueba nueva.
