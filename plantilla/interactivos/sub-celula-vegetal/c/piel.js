@@ -1,0 +1,132 @@
+// Versión C del look-dev: la mesa es un render isométrico de Blender de un solo ángulo (plantilla/modelos/sub-celula/
+// fuentes/render.py), en capas. Mover una pieza es mover su capa: la proyección ortográfica es lineal (escena.json).
+// Dos encuadres del mismo ángulo: «mesa» (base) y «acción» (base-accion, la laminilla de cerca); la vista pasa de uno a
+// otro acercándose. Los tres niveles son los mismos renders a distinta resolución (capas/ligera, alta, deluxe).
+import { contexto2d } from "../../kit/lienzo-seguro.js";
+import { alFallarCarga } from "../../kit/aviso-error.js";
+
+const AQUI = new URL(".", import.meta.url);
+const CAPAS = ["base", "base-accion", "gotero", "gotero-apretado", "gotero-liquido", "gotero-llevado", "gotero-llevado-apretado", "gotero-llevado-liquido", "papel", "papel-mojado", "gota", "charco", "frasco-sal-frente", "frasco-llave-frente"];
+const DPR = { ligera: 1, alta: 2, deluxe: 3 };
+
+export function crearPiel() {
+  const BLANDO = new URLSearchParams(location.search).get("blando") !== "0";
+  let E = null, caja = null, lienzo = null, ctx = null, nivel = "alta", W = 1, H = 1, dpr = 1, firma = "", acerca = 0;
+  const img = {}, cargadas = { n: 0, nivel: "" };
+  let fondo = null, firmaFondo = "", pintado = 0;
+
+  function cargar(n) {
+    cargadas.n = 0; cargadas.nivel = n;
+    return Promise.all(CAPAS.map((k) => new Promise((ok) => {
+      const i = new Image();
+      i.decoding = "async";
+      i.onload = () => { if (cargadas.nivel === n) { img[k] = i; cargadas.n++; firma = ""; } ok(null); };
+      i.onerror = () => { alFallarCarga(`la capa ${k} (${n})`)(); ok(null); };
+      i.src = new URL(`capas/${n}/${k}.webp`, AQUI).href;
+    })));
+  }
+  // la vista: qué rectángulo del cuadro «mesa» (px del render) se ve; se interpola hacia el de «acción»
+  function vista(a = acerca) {
+    const A = E.capas["base-accion"], e = a * a * (3 - 2 * a);
+    const w = E.ancho * Math.pow(A.w / E.ancho, e), k = (E.ancho - w) / (E.ancho - A.w || 1);
+    return { x: A.x * k, y: A.y * k, s: W / w };           // px de pantalla = (px del render − x, y) · s
+  }
+  const aRender = (x, y, z) => [E.origen[0] + x * E.ex[0] + y * E.ey[0] + z * E.ez[0], E.origen[1] + x * E.ex[1] + y * E.ey[1] + z * E.ez[1]];
+
+  const piel = {
+    nodos: null, datos: null,
+    async montar(c, n) {
+      caja = c; nivel = n;
+      E = await (await fetch(new URL("escena.json", AQUI))).json();
+      piel.nodos = E.nodos;
+      piel.datos = { goteroLlevado: E.gotero_llevado, papelDir: E.papel_dir };
+      lienzo = document.createElement("canvas"); caja.append(lienzo);
+      ctx = contexto2d(lienzo, BLANDO);
+      await cargar(n);
+    },
+    lista: () => cargadas.n === CAPAS.length,
+    estado: () => ({ capas: cargadas.n, nivel: cargadas.nivel, lienzo: [lienzo.width, lienzo.height] }),
+    nivel(n) { nivel = n; piel.medir(); cargar(n); },
+    medir() {
+      const r = caja.getBoundingClientRect();
+      W = Math.max(1, r.width); H = Math.max(1, r.height);
+      dpr = Math.min(window.devicePixelRatio || 1, DPR[nivel]);
+      const w = Math.round(W * dpr), h = Math.round(H * dpr);
+      if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; firma = ""; }
+    },
+    aPantalla(x, y, z) {
+      const r = caja.getBoundingClientRect(), v = vista(), p = aRender(x, y, z);
+      return { x: r.left + (p[0] - v.x) * v.s, y: r.top + (p[1] - v.y) * v.s };
+    },
+    aPlano(cx, cy, z) {                                   // invierte la proyección sobre el plano de altura z
+      const r = caja.getBoundingClientRect(), v = vista();
+      const px = (cx - r.left) / v.s + v.x - E.origen[0] - z * E.ez[0], py = (cy - r.top) / v.s + v.y - E.origen[1] - z * E.ez[1];
+      const det = E.ex[0] * E.ey[1] - E.ey[0] * E.ex[1];
+      return { x: (px * E.ey[1] - py * E.ey[0]) / det, y: (py * E.ex[0] - px * E.ex[1]) / det };
+    },
+    vacio: () => false,
+    pintar(S) {
+      acerca = S.acerca;
+      const g = S.gotero, p = S.papel;
+      const k = [W, H, dpr, cargadas.n, acerca.toFixed(4), g.x.toFixed(2), g.y.toFixed(2), g.z.toFixed(2), g.apretando, g.lleno, g.enFrasco, p.x.toFixed(2), p.y.toFixed(2), p.z.toFixed(1),
+        p.mojado.toFixed(3), S.charco.toFixed(3), S.caidas.length ? S.t : 0, S.manchas.length, S.usados].join("|");
+      if (k === firma && !S.peorCaso) return;
+      // ligera: la mesa se repinta a lo más 30 veces por segundo (lo caro es pasar el lienzo a la pantalla, no dibujarlo);
+      // los gestos y la física siguen a la velocidad de la pantalla
+      const ahora = performance.now();
+      if (nivel === "ligera" && ahora - pintado < 32) return;
+      pintado = ahora;
+      firma = k;
+      if (!img.base) return;
+      const v = vista();
+      // el fondo (lo que no se mueve) se escala una sola vez por vista y se guarda: mientras la vista está quieta, cada
+      // cuadro solo lo copia tal cual (lección 4: escalar el render grande en cada cuadro no cabe en el peor celular)
+      const kf = [lienzo.width, lienzo.height, cargadas.n, acerca.toFixed(4)].join("|"), quieta = acerca === 0 || acerca === 1;
+      const pintarFondo = (g) => {
+        g.setTransform(dpr * v.s, 0, 0, dpr * v.s, -v.x * v.s * dpr, -v.y * v.s * dpr);   // se pinta en px del render
+        g.imageSmoothingEnabled = true; g.imageSmoothingQuality = nivel === "ligera" || !quieta ? "low" : "high";
+        g.drawImage(img.base, 0, 0, E.ancho, E.alto);
+        const A = E.capas["base-accion"];
+        if (acerca > 0.3 && img["base-accion"]) {         // de cerca, el render de la laminilla a su resolución
+          g.globalAlpha = Math.min(1, (acerca - 0.3) / 0.3); g.drawImage(img["base-accion"], A.x, A.y, A.w, A.h); g.globalAlpha = 1;
+        }
+      };
+      if (quieta) {
+        if (kf !== firmaFondo) {
+          if (!fondo) fondo = document.createElement("canvas");
+          fondo.width = lienzo.width; fondo.height = lienzo.height;
+          pintarFondo(contexto2d(fondo, BLANDO)); firmaFondo = kf;
+        }
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(fondo, 0, 0);
+      } else pintarFondo(ctx);
+      ctx.setTransform(dpr * v.s, 0, 0, dpr * v.s, -v.x * v.s * dpr, -v.y * v.s * dpr);
+      ctx.imageSmoothingEnabled = nivel !== "ligera"; ctx.imageSmoothingQuality = "high";   // en ligera las piezas van sin suavizar (más rápido)
+      const poner = (nombre, x, y, z, { ancho = 1, alto = 1, escala = 1 } = {}) => {
+        const c = E.capas[nombre], i = img[nombre]; if (!i) return;
+        const q = aRender(x, y, z), x0 = q[0] - c.ancla[0] * escala, y0 = q[1] - c.ancla[1] * escala;
+        if (ancho >= 1 && alto >= 1) ctx.drawImage(i, x0, y0, c.w * escala, c.h * escala);
+        else if (ancho < 1) ctx.drawImage(i, 0, 0, i.naturalWidth * ancho, i.naturalHeight, x0, y0, c.w * ancho, c.h);                 // lo mojado avanza desde la punta
+        else ctx.drawImage(i, 0, i.naturalHeight * (1 - alto), i.naturalWidth, i.naturalHeight * alto, x0, y0 + c.h * (1 - alto), c.w, c.h * alto);   // el nivel baja
+      };
+      for (const m of S.manchas) {                        // gotas que cayeron fuera de la orilla
+        const q = aRender(m.x, m.y, m.z);
+        ctx.beginPath(); ctx.ellipse(q[0], q[1], m.r * E.px_por_mm, m.r * E.px_por_mm * 0.62, 0.33, 0, 7);
+        ctx.fillStyle = "rgba(150,196,220,.5)"; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(58,39,22,.55)"; ctx.stroke();
+      }
+      const N = E.nodos;
+      if (S.charco > 0.02) poner("charco", N.sub_charco[0], N.sub_charco[1], N.sub_charco[2], { escala: 0.45 + 0.75 * S.charco });
+      for (let i = 0; i < Math.min(4, S.usados); i++) {   // los papeles empapados que ya se quitaron
+        const u = N.sub_papel_usados;
+        poner("papel", u[0] + i * 2, u[1] - i * 5, u[2] + 0.3 + i * 0.3); poner("papel-mojado", u[0] + i * 2, u[1] - i * 5, u[2] + 0.45 + i * 0.3);
+      }
+      poner("papel", p.x, p.y, p.z);
+      if (p.mojado > 0.01) poner("papel-mojado", p.x, p.y, p.z + 0.16, { ancho: Math.min(1, p.mojado) });
+      for (const c of S.caidas) poner("gota", c.x, c.y, c.z);
+      const ll = g.enFrasco ? "gotero" : "gotero-llevado";   // en su frasco, derecho; en la mano, inclinado
+      if (g.lleno > 0) poner(ll + "-liquido", g.x, g.y, g.z, { alto: g.lleno });
+      poner(ll + (g.apretando ? "-apretado" : ""), g.x, g.y, g.z);
+      if (g.enFrasco) { const f = N[g.enFrasco === "sal" ? "sub_frasco_sal" : "sub_frasco_llave"]; poner(`frasco-${g.enFrasco}-frente`, f[0], f[1], f[2]); }
+    },
+  };
+  return piel;
+}
