@@ -1,0 +1,28 @@
+/* Sub-simulador «Célula vegetal» (prototipo, carril B, 20 dic 2026). Papel y tinta sepia de plantilla/codice/codice.css. */
+:root { --papel: #EFE3C8; --tinta: #3A2716; --tinta-suave: #7A6248; --realce: #9B3D2A; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--papel); color: var(--tinta);
+  font: 15px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overscroll-behavior: none; }
+body { display: flex; flex-direction: column; height: 100dvh; }
+.barra { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1.5px solid var(--tinta); }
+.barra h1 { flex: 1; margin: 0; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.calidad { display: flex; align-items: center; gap: 4px; font-size: 13px; }
+select, button { font: inherit; color: var(--tinta); background: #F7EFDC; border: 1.5px solid var(--tinta); border-radius: 8px;
+  min-height: 40px; padding: 4px 10px; }
+button:active { background: #E6D6B3; }
+#escena { position: relative; flex: 1; min-height: 0; }
+#lienzo { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+.abajo { padding: 6px 10px 8px; border-top: 1.5px solid var(--tinta); }
+#pista { margin: 0; font-weight: 600; min-height: 2.7em; }
+.lectura { margin: 2px 0 4px; font-size: 13px; color: var(--tinta-suave); }
+.alternativos summary { cursor: pointer; min-height: 32px; font-size: 14px; }
+.mandos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-top: 6px; }
+.mandos button { min-height: 44px; font-size: 13px; }
+dialog { max-width: min(520px, 94vw); border: 2px solid var(--tinta); border-radius: 12px; background: var(--papel); color: var(--tinta); }
+dialog h2 { margin: 0 0 4px; font-size: 18px; }
+.suave { color: var(--tinta-suave); margin: 0 0 8px; font-size: 13px; }
+#paginas { display: grid; gap: 8px; max-height: 55vh; overflow: auto; }
+.pagina { display: flex; gap: 8px; border: 1px solid var(--tinta-suave); border-radius: 8px; padding: 6px; background: #F7EFDC; }
+.pagina img { width: 96px; height: 96px; border-radius: 50%; border: 1.5px solid var(--tinta); flex: none; }
+.pagina p { margin: 0; font-size: 13px; }
+.botones { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }

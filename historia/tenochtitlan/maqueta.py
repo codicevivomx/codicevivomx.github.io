@@ -71,7 +71,7 @@ COLOR_SUPUESTO = [
     ("~_casas_azotea_", ["casa"], "azotea"),                                   # muros de las casas de azotea: encalados (revisión de A, B6)
     ("acueducto_", ["acueducto"], "azotea"),                                   # caños de argamasa (Cortés): blanco de cal (revisión de A, B4)
     ("*_escalinata", ["templo"], None),                                       # escalinatas estucadas como el cuerpo del templo (revisión de A, B8)
-    # recinto ceremonial (revisión de A, R1): estuco pintado (arquitectura.md §5), el crema del cuerpo del Templo Mayor
+    # recinto ceremonial (revisión de A, R1): aplanado de cal (LL2019 p. 209, el Templo Mayor), color crema supuesto
     ("templo_mayor_plataforma", ["plataforma"], "templo"),
     ("templo_mayor_alfardas", ["templo"], None),
     ("coatepantli", ["plataforma"], "templo"),

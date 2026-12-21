@@ -5,8 +5,9 @@ Se arreglaron los dos puntos que la bloqueaban:
 
 - **R1 · el gris dominaba el recinto.**
   - Van en el crema del cuerpo del Templo Mayor: plataforma y alfardas del Templo Mayor, coatepantli, Ehécatl, calmécac,
-    juego de pelota, cuauhxicalco, edificios A y B y los 8 adoratorios. Es supuesto: estuco pintado (`arquitectura.md` §5;
-    la página de LL2019 está por verificar).
+    juego de pelota, cuauhxicalco, edificios A y B y los 8 adoratorios. El aplanado de cal del Templo Mayor tiene fuente
+    (LL2019, p. 209, verificado el 20 dic); el color crema y que lo demás del recinto fuera igual siguen siendo supuesto
+    (ninguna fuente abierta lo dice; ver `arquitectura.md`, «Color supuesto»).
   - Los Templos Rojos van en rojo y los postes del tzompantli en madera.
   - Lo único que sigue en gris en el recinto: la gente, las cabezas de serpiente de basalto, el techo y las almenas de las capillas (sin medidas) y los esquemas de las
     etapas y del corte.
