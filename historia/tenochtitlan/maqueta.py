@@ -29,7 +29,7 @@ PALETA = {
     "casa":       (205, 170, 130),
     "canal":      (70, 118, 150),
     "chinampa":   (110, 150, 80),
-    "acueducto":  (120, 110, 150),
+    "acueducto":  (150, 128, 98),     # terraplén del acueducto: tierra, como las calzadas (CF1997: terraplén). Antes gris violeta (revisión de A, R2)
     "dique":      (120, 96, 72),
     "calle":      (178, 156, 118),
     "persona":    (120, 72, 48),
@@ -71,6 +71,18 @@ COLOR_SUPUESTO = [
     ("~_casas_azotea_", ["casa"], "azotea"),                                   # muros de las casas de azotea: encalados (revisión de A, B6)
     ("acueducto_", ["acueducto"], "azotea"),                                   # caños de argamasa (Cortés): blanco de cal (revisión de A, B4)
     ("*_escalinata", ["templo"], None),                                       # escalinatas estucadas como el cuerpo del templo (revisión de A, B8)
+    # recinto ceremonial (revisión de A, R1): aplanado de cal (LL2019 p. 209, el Templo Mayor), color crema supuesto
+    ("templo_mayor_plataforma", ["plataforma"], "templo"),
+    ("templo_mayor_alfardas", ["templo"], None),
+    ("coatepantli", ["plataforma"], "templo"),
+    ("templo_ehecatl", ["templo"], None),
+    ("calmecac", ["plataforma"], "templo"),
+    ("juego_pelota", ["plataforma"], "templo"),
+    ("cuauhxicalco", ["plataforma"], "templo"),
+    ("edificio_", ["plataforma"], "templo"),
+    ("adoratorio_recinto_", ["templo"], None),
+    ("templo_rojo_", ["plataforma"], "pintura_roja"),                         # «Templos Rojos» (LL1993, p. 79-80): su nombre viene de su pintura roja
+    ("tzompantli_postes", ["plataforma"], "puente"),                           # postes de madera (INAH): el color de la madera de los puentes
 ]
 def coincide(pre, nombre):   # «*fin»: termina en; «~parte»: contiene; si no, empieza con
     return nombre.endswith(pre[1:]) if pre[:1] == "*" else (pre[1:] in nombre) if pre[:1] == "~" else nombre.startswith(pre)
@@ -253,11 +265,15 @@ def hacer(e):
         bm, bma = bmesh.new(), bmesh.new()
         w, h, mu, sep = m["cano_ancho"], m["cano_alto"], m["muro"], m["separacion"]
         z0 = m["z"]; d0 = m.get("desplazamiento", 0)
+        # cuerpo macizo de argamasa con los dos canales arriba (revisión de A, R2: con piso de 30 cm y paredes delgadas se leía
+        # como carretera). Medidas de Cortés en metros, supuesto: «dos pasos» de ancho y «casi un estado» de alto cada caño.
+        fondo = z0 + m["agua_alto"] - 0.3   # piso de los canales (supuesto): el agua llena 0.3 m hasta agua_alto
+        franja(bm, m["linea"], 2 * w + sep, z0, fondo, d0, True)           # cuerpo: los dos caños y la separación, macizos
+        franja(bm, m["linea"], sep, fondo, z0 + h, d0, True)               # pared de en medio
         for lado in (-1, 1):
             dc = d0 + lado * (w + sep) / 2
-            for sm in (-1, 1): franja(bm, m["linea"], mu, z0, z0 + h, dc + sm * (w - mu) / 2, True)
-            franja(bm, m["linea"], w - 2 * mu, z0, z0 + 0.3, dc, True)
-            if lado == 1: franja(bma, m["linea"], w - 2 * mu, z0 + 0.3, z0 + m["agua_alto"], dc, True)
+            franja(bm, m["linea"], mu, fondo, z0 + h, dc + lado * (w - mu) / 2, True)   # pared de afuera
+            if lado == 1: franja(bma, m["linea"], w - mu, fondo, z0 + m["agua_alto"], dc - mu / 2, True)   # agua: el hueco del canal
         return [objeto(e["id"], bm, COL, t, gris, extra), objeto(e["id"] + "_agua", bma, COL, "canal", False, {**extra, "parte": "agua"})]   # el agua sí tiene fuente (Cortés: un caño lleno y otro vacío): va en su color
     if forma == "pueblo":   # casas sueltas en tierra firme: [x, y, frente, fondo, alto, giro]
         a = np.array(m["casas"], dtype=np.float64)

@@ -296,7 +296,7 @@ try {
   n = 0; rotos = []; let tomas = 0, antes = null;
   while (n < MONO / 2 && rotos.length < 3) {
     const tipo = azar();
-    if (tipo < 0.3) { const cual = azar() < 0.5 ? "tubo" : "capsula"; let q = azar() < 0.5 ? await pantalla(cual) : { x: entre(2, 358), y: entre(2, 638) };
+    if (tipo < 0.3) { const cual = ["tubo", "capsula", "pesa"][Math.floor(azar() * 3)]; let q = azar() < 0.5 ? await pantalla(cual) : { x: entre(2, 358), y: entre(2, 638) };
       if (!q) q = { x: entre(2, 358), y: entre(2, 638) };   // el objeto quedó detrás de la cámara (el mono la acercó y lo subió): no hay dónde tocarlo
       const veces = azar() < 0.4 ? 2 : 1; for (let i = 0; i < veces; i++) { await toca("touchStart", [q]); await toca("touchEnd", []); n += 2; } }
     else {
@@ -314,6 +314,25 @@ try {
   ok(rotos.length === 0, `en ${n} eventos nada tronó: posiciones válidas, sin errores, y «Soltar» y la flecha se ven solo con algo en la mano${rotos.length ? ": " + rotos[0] : ""}`);
   ok(tomas >= Math.min(5, MONO / 400), `el mono sí tomó cosas (${tomas} veces; rotas al soltarlas en el aire: ${await ev(`${P}.E.rotas`)})`);
   ok(fin.cuadros > c01.cuadros + 5, "la página sigue dibujando");
+  // tacto real, etapa 1: el mono no hizo aparecer ni desaparecer nada, y nada se movió sin la mano
+  const inv = JSON.parse(await ev(`JSON.stringify({ t: ${P}.teletransportes(), ids: ${P}.M.estado().objetos.map((o) => o.id), mal: ${P}.revisar() })`));
+  ok(inv.ids.join() === "capsula,tubo,pesa" && inv.mal.length === 0, `inventario conservado después del mono: ${inv.ids.join(", ")}${inv.mal.length ? " · " + inv.mal[0] : ""}`);
+  ok(inv.t.length === 0, `cero teletransportes en los dos monos${inv.t.length ? ": " + JSON.stringify(inv.t[0]) : ""}`);
+
+  console.log("== 8 · tacto real, etapa 1: lo soltado se queda donde cae; el peso sale de tacto.json");
+  await reiniciar();
+  ok((await ev(`${P}.revisar().length`)) === 0 && (await ev(`${P}.teletransportes().length`)) === 0, "«Empezar de nuevo» acomoda todo de golpe y no cuenta como teletransporte");
+  await tomar("pesa"); await ev(`(${P}.M.llevar(-0.05, 0.14), true)`); await quieto();
+  const antesP = await obj("pesa"); await ev(`(${P}.M.soltar(), true)`); await hasta(`${P}.M.estado().objetos.find((o) => o.id === "pesa").estado === "quieto"`, 4000); await A.w(1500);
+  const cayo = await obj("pesa"), golpe = JSON.parse(await ev(`JSON.stringify(${P}.E.golpes)`)).at(-1);
+  ok(cayo.estado === "quieto" && cayo.sobre === "mesa" && Math.abs(cayo.x - antesP.x) < 1e-6 && Math.abs(cayo.z - antesP.z) < 1e-6 && Math.abs(cayo.x - 0.15) > 0.1, `la pesa soltada en el aire cae derecho y se queda ahí (x ${cayo.x.toFixed(3)}, z ${cayo.z.toFixed(3)}), no regresa a su lugar`);
+  ok(golpe?.[0] === "pesa" && Math.abs(golpe[1] - Math.sqrt(2 * 9.81 * antesP.y)) < 0.01, `la página supo con qué rapidez tocó: ${golpe?.[1]} m/s desde ${(antesP.y * 100).toFixed(1)} cm`);
+  await tomar("pesa"); ok((await est()).mano?.id === "pesa", "y se vuelve a tomar de donde quedó");
+  // peso: en el mismo recorrido, la pesa de 1 kg va más atrás de la mano que el tubo de 25 g (se mide en el núcleo, sin depender de los cuadros de la página)
+  const atras = async (id) => JSON.parse(await ev(`(() => { const N = ${P}.M.nucleo; ${P}.M.cancelar(); ${P}.reiniciar(); N.tomar("${id}"); for (let i = 0; i < 240; i++) N.paso(1 / 120); const o = N.objeto("${id}"), x0 = o.x; N.llevar(x0 - Math.sign(x0) * 0.1, o.z); for (let i = 0; i < 6; i++) N.paso(1 / 120); const r = Math.abs(o.x - x0); ${P}.M.cancelar(); ${P}.reiniciar(); return JSON.stringify(r); })()`));
+  const aPesa = await atras("pesa"), aTubo = await atras("tubo");
+  ok(aPesa < aTubo * 0.7 && aTubo > 0.04, `a los 50 ms de mover la mano 10 cm, el tubo ya avanzó ${(aTubo * 100).toFixed(1)} cm y la pesa ${(aPesa * 100).toFixed(1)} cm: pesa`);
+  ok((await ev(`${P}.tacto.objetos.pesa.masa_g`)) === 1000 && (await ev(`${P}.revisar().length`)) === 0, "los pesos salen de tacto.json y la mesa queda limpia");
   // después del mono todo sigue sirviendo
   await reiniciar(); await tomar("capsula");
   ok((await est()).mano?.id === "capsula", "después del mono se puede seguir usando: tomar la cápsula funciona");

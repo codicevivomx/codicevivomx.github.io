@@ -595,6 +595,25 @@ y el movimiento cambiaba con el ángulo de la cámara. Toda pieza donde algo se 
   la página fallando) y `probar-maitl.mjs` (Chrome a 360 × 640, DPR 3, multitoque: regresión de cada punto y dos monos).
   Página de prueba: `interactivos/maitl/`. Una pieza que adopte la mano corre las dos antes de cerrar.
 
+**Tacto real, etapa 1 (19 dic; diseño completo en `docs/maitl-tacto.md`).** La pieza declara datos y Maitl hace el
+tacto:
+
+- **`tacto.json` junto a la pieza** (`kit/tacto.js` lo valida al cargar y truena con el renglón malo): cada objeto con
+  su `material` (de `kit/datos/materiales-tacto.json`), su `masa_g`, su `forma` y su casa; los estorbos `fijos`; y los
+  `controles` con su `friccion` (1 = se detiene al soltarlo, 0 = sigue por inercia). Se pasa con
+  `crearMano({ tacto })`: un objeto que no esté en el archivo es error.
+- **Lo soltado se queda donde cae y se apoya.** Ya no vuelve solo a su lugar. La página recibe `alCaer(o, { rapidez })`
+  y `alPoner(o, sup, { rapidez })` y decide con los umbrales del material (aviso, rotura).
+- **Nada atraviesa nada.** Ni al llevarlo, ni al caer, ni al acomodarse en una superficie. Si queda encimado sale
+  subiendo a paso de mano, no de un brinco.
+- **El peso se siente.** Lo pesado tarda más en seguir al dedo (tabla `peso` de los materiales: 0 s a 10 g, 0.18 s a
+  1 kg) y se ladea hasta 4° al arrancar y frenar (no con «reducir movimiento»).
+- **Inventario y teletransportes.** Los objetos del `tacto.json` son el inventario: ninguno desaparece ni se duplica.
+  Un objeto solo cambia de lugar de golpe con `M.sincronizar(id, { motivo: "reinicio" | "rescate" })`; cualquier otro
+  salto queda en `N.teletransportes` y `revisar()` lo reporta. El mono exige inventario conservado y cero
+  teletransportes.
+- **Vibración:** ajuste `vibracion` (encendido por omisión; se apaga en Ajustes). `vibrar()` del kit ya lo respeta.
+
 ## Laminilla nueva (microscopio; el mismo patrón sirve para cualquier catálogo de muestras)
 
 Una laminilla = **una entrada en `MUESTRAS`** (`celulas.js`: cómo se dibuja) **+ un módulo de datos**

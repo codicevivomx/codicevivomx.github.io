@@ -134,3 +134,85 @@ parada a una fracción de eso.
 | # | Además | Gravedad | Cómo arreglarlo |
 |---|---|---|---|
 | D8 | **El 3D sin pintar se ve muy oscuro** (casi negro en la parada entrada): luces débiles para el material Lambert en three r187. Confunde al revisar las formas a ojo; no afecta lo pintado. | Baja | Subir la luz del cielo a ≈ 2 o usar `MeshBasicMaterial` con el color tal cual mientras no haya pintura. |
+
+## Ronda 3 · segunda revisión (20 dic)
+
+Revisé la rama `historia/tenochtitlan` en `2f5f4b1`:
+
+- **Qué leí:** la ronda 3 de `docs/maqueta-revision.md` (`61105ff`), las secciones nuevas de `arquitectura.md`
+  (recinto, retícula deformada, chinampas, pueblos de la orilla, color supuesto) y `datos.json` (`comprobaciones`,
+  `no_inventar` de la aérea).
+- **Qué miré:** `revision/despues/` (aérea, recinto, calzada, acueducto, chinampas) y `revision/3d/ciudad-3d-entrada`.
+- **Qué comprobé en git:** `prueba-3d/ciudad/` tiene 0 archivos en el índice, lo excluye `.gitignore` y no queda
+  ningún `skip-worktree`.
+
+No toqué ningún archivo de B.
+
+**Veredicto: se puede congelar `maqueta-final-v3` cuando B arregle R1 y R2** (dos cambios de color y de volumen, sin
+historia nueva). Lo demás de la ronda 2 quedó resuelto o bien explicado. Lo que sigue abierto ya está en la lista de
+«flojo» de B y no bloquea.
+
+### Lo de la ronda 2, comprobado
+
+| # | Qué marqué | Cómo quedó |
+|---|---|---|
+| A1 / C1 | Sin cerros ni volcanes | **Resuelto.** La sierra sale al fondo en recinto, calzada, chinampas y en el 3D; `no_inventar` de la aérea ya pide solo el relieve de la guía. |
+| A2 | Chapultepec | **Resuelto.** Domo supuesto al pie del acueducto, bien anotado. Desde la parada no se ve, como dice B. |
+| A3 | Lado de 335 m | **Acepto que se quede.** Correrlo hasta los 460 m lo mete en el palacio. La fuente (BR2025, p. 10) no la pude ver; «verificar». |
+| A4 | Tlacopan al doble | **Resuelto** con el tramo sobre el agua (2.3 km dentro de la media legua de 2.1–2.4 km). Ver R4. |
+| A5 / A6 | Retícula pareja; chinampas al poniente y al norte | **Resueltos.** Las franjas nuevas se ven en la aérea. La deformación casi no se nota desde el aire, y está bien: no estorba. |
+| A7, A11 | Azotea al 5 %; temazcal | **Resueltos.** |
+| A8 | Recinto vacío | **En parte**, como dice B. Ver R1 sobre su color. |
+| B1, B2 | Árboles grises | **Resueltos.** Los ahuejotes son columnas verdes (así son) y las copas de los patios son verdes. |
+| B3, B5, B6, B7 | Calles, palacios, ciudad color barro, tejas | **Resueltos.** La ciudad ya no es café: los muros encalados leen bien en recinto y calzada. |
+| B4 | Caños como carretera | **No del todo.** Ver R2. |
+| B8 | Escalinatas | **Resuelto**, pero la plataforma del templo sigue gris. Ver R1. |
+| C4 | Pueblos de la orilla | **Resuelto.** |
+| D1, D2, D3, D5, D8 | 3D | **Resueltos.** Sin huecos y ya no se ve oscuro (`ciudad-3d-entrada`); 14–16 llamadas (meta ≤ 30); 105–169 k triángulos visibles (antes 883 k). |
+| D6 | `ciudad/` en el índice | **Resuelto** (comprobado arriba). |
+| D7 | Medir en el cel | Lo hace Gato con el ZIP. Ver R6. |
+
+### Lo nuevo
+
+| # | Problema | Gravedad | Cómo arreglarlo |
+|---|---|---|---|
+| R1 | **El gris domina el recinto.** En `02-recinto` y en la parada entrada del 3D, lo más grande del primer plano es gris: la plataforma del Templo Mayor, los muros y banquetas del recinto, el templo redondo de Ehécatl, el tzompantli y los 8 adoratorios. Con la regla «gris = sin fuente, sobrio», la IA lo pinta de piedra gris o de concreto: un recinto de cemento alrededor de un templo blanco. | Media | Color supuesto de estuco (el mismo crema del Templo Mayor) para plataformas, muros, banquetas y el templo de Ehécatl, anotado en «Color supuesto», como se hizo con las escalinatas. Dejar en gris solo lo que de veras no tenga ni supuesto. |
+| R2 | **Los caños del acueducto todavía se leen como carretera.** En `09-acueducto` siguen siendo una franja plana y ancha, gris en medio, con dos orillas blancas y una raya azul: un camino con camellón. El color blanco de cal ayudó poco porque el cuerpo es gris y no tiene alto. | Media | Darle a los caños el volumen que ya está anotado (≈ 1.6 m, «casi como un estado») y todo el cuerpo en blanco de cal; la regla anti-IA «no son un camino» ya está. |
+| R3 | **Los 39 templos de barrio forman una retícula** que se ve desde el aire (`aerea-completa`): cuadros grises a la misma distancia, en filas. La IA puede pintar un patrón regular que no existió. Es A9, que sigue pendiente. | Baja | Hasta ubicarlos con Caso (1956), moverlos al azar dentro de su celda (semilla fija, ±150 m, supuesto). |
+| R4 | **`comprobaciones.calzada_tlacopan_m` sigue en 4 803 m** sin desglose, y la fuente habla del tramo sobre el agua. Quien compare el número con la media legua verá el doble otra vez. | Baja | Agregar `calzada_tlacopan_agua_m` (≈ 2 300) y comparar ese con GL1978. |
+| R5 | **Mi cita de Calnek 1972.** La referencia existe (*American Antiquity* 37(1), 1972, p. 104–115), pero yo tampoco revisé las páginas con el texto en la mano. B hizo bien en marcar como supuestos la deformación y las chinampas nuevas. | — | Nada que cambiar: se queda «verificar» de mi lado. |
+| R6 | **El peor caso del 3D no se midió como en la ronda 1.** La pasada «sin tarjeta» de `probar-ciudad.mjs` corre con la CPU sin frenar (`cpu: 1`); yo medí la ronda 1 con la CPU frenada ×4 (9 fps). Los 39 fps de ahora no se comparan con aquellos 9. | Baja | Mido la misma pasada con la CPU ×4 en una copia aparte; el resultado va abajo. Para B: dejar en la pasada `sin` la CPU ×4, que se parece más a un cel. |
+
+### Medida del peor caso (A, 20 dic)
+
+Medí el 3D de `2f5f4b1` (los archivos de `ciudad/` de la carpeta de B, copiados tal cual) en una copia aparte de la
+rama, con `probar-ciudad.mjs` y una pasada más con la CPU frenada ×4. Recorrido completo, 20 dic, con el semáforo:
+
+| Pasada (cel 390 × 844 a 1×, sin tarjeta, «ligera») | fps media | 1 % más lento | Tirones > 50 ms | Cuadro máx. | Triángulos visibles | Llamadas |
+|---|---|---|---|---|---|---|
+| CPU sin frenar (la de B) | 39 | 26 | 5 | 83 ms | 114 442 | 14 |
+| **CPU ×4 (como mi ronda 1)** | **35** | **20** | 17 | 83 ms | 114 230 | 14 |
+| Ronda 1 (18 dic), CPU ×4 | 9 | 4 | — | — | 885 705 | 55 |
+
+**Qué dice:** el peor caso pasó de 9 a 35 fps, y el 1 % más lento queda justo en la meta de `RECORRIDO.md` (20 fps).
+Lo que queda son los tirones al prender nodos (17 por recorrido con la CPU frenada), que es el punto 9 de B. R6 queda
+cerrado del lado de la medida; solo sugiero que la pasada `sin` de B use la CPU ×4.
+
+## Ronda 4 · R1 y R2 en la v3 congelada (20 dic)
+
+Vistas las 5 comparaciones de antes y después de B (`Descargas\amoxtli-docs\maqueta-v3-antes-despues\`, fuera del
+repo).
+
+| | Veredicto | Lo que se ve |
+|---|---|---|
+| **R1** · recinto en estuco crema | **Bien** | El gris desapareció del recinto: plataforma y alfardas del Templo Mayor, coatepantli, Ehécatl, juego de pelota, adoratorios y edificios A y B van en crema. Los Templos Rojos se leen en rojo y el tzompantli en madera. Desde la entrada (04) y en el 3D, Ehécatl ya no parece de concreto |
+| **R2** · acueducto como muro macizo con dos canales | **Aceptable; el cambio cercano es modesto, como dice B** | De cerca (09, cerca) se lee un cuerpo blanco con dos canales y agua en uno, ya no cuatro carriles. A media distancia el canal seco aún parece una franja más: falta que se vea la cara lateral del muro (su sombra o un tono más oscuro) y que el fondo del canal seco sea más oscuro que su borde |
+
+Nuevo, bajo, para la siguiente versión (no frena nada):
+
+- **R7** (baja): con todo el recinto en crema sobre la plaza crema, las plataformas bajas pierden su orilla vista desde
+  lejos (02, después). Un tono un poco más oscuro en las caras verticales las separa del piso.
+- **R8** (baja): el puente de vigas de la calzada (08) y las personas siguen en el gris «sin fuente». Si ya hay fuente,
+  van en madera; si no, se quedan así a propósito.
+
+La v3 se puede quedar congelada: R2 cumple lo que se pidió, y lo que le falta es de lectura a media distancia.

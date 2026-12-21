@@ -268,9 +268,21 @@ console.log("Flama por zonas continuas");
   ok(M.ver("tapa").calor_de_flama_W === 250, "al quitar lo de abajo, la flama le da a lo de arriba");
   M.mover("capsula", [0, 0.20, 0]); M.mover("tapa", null);
   M.flama("mechero", { llave_grados: 20, collarin_grados: 90 }); M.darPasos(1);
-  ok(M.ver("mechero").tipo_de_flama === "calada" && M.ver("capsula").calor_de_flama_W === 0, "mucho aire y poco gas: flama calada");
+  const FL = CAL.termico.flama;
+  ok(M.ver("mechero").tipo_de_flama === "calada" && cerca(M.ver("capsula").calor_de_flama_W, 250 * (20 / 90) * FL.factor_calada, 1e-9) && M.ver("mechero").potencia_W > 0, `mucho aire y poco gas: flama calada, calienta poco (${f(M.ver("mechero").potencia_W, 1)} W) pero no es muda`);
   M.flama("mechero", { llave_grados: 90 }); M.darPasos(1);
-  ok(M.ver("mechero").tipo_de_flama === "apagada" && !M.ver("mechero").encendida, "mucho aire y mucho gas: sopla y se apaga");
+  const so = M.ver("mechero");
+  ok(so.tipo_de_flama === "sopla" && so.encendida && cerca(so.potencia_W, 250 * FL.factor_sopla, 1e-9) && cerca(so.se_apaga_en_s, FL.sopla_apaga_s - 0.05, 1e-9) && ev.join() === "se_enciende", `mucho aire y mucho gas: sopla, sigue prendida y despegada (le quedan ${f(so.se_apaga_en_s, 2)} s)`);
+  M.darPasos(FL.sopla_apaga_s / 0.05 - 2);
+  ok(M.ver("mechero").tipo_de_flama === "sopla", "un paso antes de sopla_apaga_s todavía arde");
+  M.darPasos(1); const gasAntes = M.ver("mechero").gas_suelto_g; M.darPasos(20);
+  ok(M.ver("mechero").tipo_de_flama === "apagada" && !M.ver("mechero").encendida && M.ver("mechero").se_apaga_en_s === null && M.ver("mechero").gas_sale === 1 && M.ver("mechero").gas_suelto_g > gasAntes, `a los ${FL.sopla_apaga_s} s se apaga sola y el gas sigue saliendo (se junta)`);
+  { const M3 = mundo(); M3.flama("q", { boca_m: [0, 0.14, 0], llave_grados: 90, collarin_grados: 90, encendida: true }); M3.darPasos(20); M3.flama("q", { collarin_grados: 45 }); M3.darPasos(100);
+    ok(M3.ver("q").tipo_de_flama === "azul" && M3.ver("q").se_apaga_en_s === null, "si se le quita aire antes de que se apague, vuelve a azul y ya no se apaga"); M3.flama("q", { collarin_grados: 90 }); M3.darPasos(49);
+    ok(M3.ver("q").tipo_de_flama === "sopla", "y si vuelve a soplar, la cuenta empieza de cero"); }
+  { const c = (col, llave) => { const X = mundo(); X.flama("q", { boca_m: [0, 0.14, 0], llave_grados: llave, collarin_grados: col, encendida: true }); X.darPasos(1); return X.ver("q").tipo_de_flama; };
+    ok(c(0.24 * 90, 90) === "amarilla" && c(0.26 * 90, 90) === "azul" && c(0.85 * 90, 90) === "azul" && c(0.86 * 90, 90) === "sopla" && c(90, 0.39 * 90) === "calada" && c(90, 0.41 * 90) === "sopla",
+      "un solo par de cortes, los de la pieza: luminosa < 0.25 de collarín, azul hasta 0.85; con más aire, calada con menos de 0.4 de gas y sopla con más"); }
   ok(ev.join() === "se_enciende,se_apaga", `eventos: ${ev.join(", ")}`);
   M.flama("mechero", { collarin_grados: 45, encendida: true });
   M.darPasos(1); M.marcar("prende");
@@ -376,7 +388,12 @@ console.log("Peligro: la temperatura cerca de la mano (interfaz para Tlamatini)"
   const INTER = join(OLLIN, "..", ".."), usan = [];
   const ver = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) { if (!/[\\/](vendor|armado|sonidos)$/.test(p) && p !== OLLIN && p !== join(INTER, "ollin")) ver(p); } else if (/\.(js|mjs|html)$/.test(n) && /ollin\//.test(readFileSync(p, "utf8"))) usan.push(p.slice(INTER.length + 1)); } };
   ver(INTER);
-  ok(usan.length === 0, `ninguna pieza está conectada a Ollin todavía (${usan.join(", ") || "ninguna"}): eso lo hace C`);
+  // 19 dic: C conectó el quemador del mechero (PR #76; por ahora solo para el sonido). Una pieza nueva conectada se anota
+  // aquí a propósito, para que A revise que pasa sus datos por la calibración y no escribe números propios.
+  // 20 dic: la pantalla de Ajustes de B (y su prueba) lee ollin/lugares.js para la lista de ciudades; no simula nada.
+  const CONECTADAS = ["mechero/quemador.js", "kit/ajustes-pantalla.js", "ajustes/pruebas/probar-ajustes-pantalla.mjs"], norm = (p) => p.replace(/\\/g, "/");
+  const nuevas = usan.map(norm).filter((p) => !CONECTADAS.includes(p));
+  ok(nuevas.length === 0, `piezas conectadas a Ollin: ${usan.map(norm).join(", ") || "ninguna"}; sin anotar aquí: ${nuevas.join(", ") || "ninguna"}`);
 }
 
 console.log("Datos que faltan: la mesa no se arma (nunca un valor inventado)");
@@ -451,7 +468,7 @@ console.log("Módulo de juguete (regla N5): entra sin tocar el núcleo");
 }
 
 console.log("Determinismo, guardar y cargar");
-let HUELLA = ""; const HUELLA_REF = "8d4d99ae92d2c877";
+let HUELLA = ""; const HUELLA_REF = "25d8ee2e2cbb0857";
 {
   const guion = guionDePrueba;
   const TOTAL = PASOS_PRACTICA, op = { depurar: false };

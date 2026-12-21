@@ -185,7 +185,7 @@ res.push({ prueba: "cel: enfocado sin resaltar", guia: await evalua("__demo.guia
 
 }
 if (va("guia")) {
-// inercia: un arrastre rápido sigue moviendo la platina después de soltar
+// fricción (tacto real, 19 dic): el macro se detiene en cuanto se suelta, aunque el arrastre haya sido rápido (antes seguía girando)
 await abrir(412, 915, true, "index.html?captura=ocular-lejos");
 {
   await camaraQuieta();
@@ -196,14 +196,14 @@ await abrir(412, 915, true, "index.html?captura=ocular-lejos");
   const r = JSON.parse(await evalua(`new Promise(async (listo) => {
     const el = document.querySelector(".lienzo-o canvas"), ev = (t, y) => el.dispatchEvent(new PointerEvent(t, { clientX: ${p.x}, clientY: y, pointerId: 7, pointerType: "touch", isPrimary: true, bubbles: true }));
     const espera = (ms) => new Promise((r) => setTimeout(r, ms));
-    // soltar en el mismo turno que el último movimiento (un «flick»): con la PC cargada, una espera aquí se estiraba más de
-    // 80 ms y la app (con razón) no da inercia si el dedo se detuvo antes de levantarse; eso hacía la prueba intermitente
+    // soltar en el mismo turno que el último movimiento (un «flick»): es el gesto que antes daba inercia
+    const antes = __demo.E.platina;
     ev("pointerdown", ${p.y}); for (let k = 1; k <= 5; k++) { await espera(16); ev("pointermove", ${p.y} - k * 14); } ev("pointerup", ${p.y} - 70);
-    const a = __demo.E.platina; for (let i = 0; i < 40 && __demo.E.platina === a; i++) await espera(50);   // sin GPU el primer cuadro tras soltar puede tardar > 0.5 s
-    await espera(150); listo(JSON.stringify({ a, b: __demo.E.platina }));
+    const a = __demo.E.platina; await espera(600);            // sin GPU el primer cuadro tras soltar puede tardar > 0.5 s
+    listo(JSON.stringify({ antes, a, b: __demo.E.platina }));
   })`));
   const a = r.a, b = r.b;
-  res.push({ prueba: "inercia del macro al soltar", al_soltar: a, despues_400ms: b, gesto: JSON.parse(await evalua("JSON.stringify((window.__registro || []).slice(-1))")), ok: b > a });
+  res.push({ prueba: "el macro se mueve con el dedo y se detiene al soltarlo (fricción de tacto.json)", antes: r.antes, al_soltar: a, despues_600ms: b, gesto: JSON.parse(await evalua("JSON.stringify((window.__registro || []).slice(-1))")), ok: a !== r.antes && b === a });
 }
 
 // ---------------------------------------------------------------- fichas en 3 líneas y «Guíame» (6 pasos) con toques reales

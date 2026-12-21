@@ -1,9 +1,50 @@
 # Maqueta de Tenochtitlan · revisión antes de congelar (maqueta-final-v3)
 
-Ronda 3 (19 dic): los 7 pendientes de la revisión de A, `ciudad/` fuera del índice y el ZIP del 3D para medir en el cel. **Lista para la segunda revisión de A.**
+**Congelada (20 dic) como `maqueta-final-v3`, en `420856f`**, después de la ronda 3 de A (`docs/revision-maqueta-por-A.md`).
+Se arreglaron los dos puntos que la bloqueaban:
 
-Para el chat que revisa y para Gato. **No se ha pintado nada ni se ha gastado ningún crédito.** La etiqueta
-`maqueta-final-v3` la pone el coordinador cuando Gato apruebe.
+- **R1 · el gris dominaba el recinto.**
+  - Van en el crema del cuerpo del Templo Mayor: plataforma y alfardas del Templo Mayor, coatepantli, Ehécatl, calmécac,
+    juego de pelota, cuauhxicalco, edificios A y B y los 8 adoratorios. El aplanado de cal del Templo Mayor tiene fuente
+    (LL2019, p. 209, verificado el 20 dic); el color crema y que lo demás del recinto fuera igual siguen siendo supuesto
+    (ninguna fuente abierta lo dice; ver `arquitectura.md`, «Color supuesto»).
+  - Los Templos Rojos van en rojo y los postes del tzompantli en madera.
+  - Lo único que sigue en gris en el recinto: la gente, las cabezas de serpiente de basalto, el techo y las almenas de las capillas (sin medidas) y los esquemas de las
+    etapas y del corte.
+- **R2 · los caños se leían como carretera.**
+  - Los caños son ahora un cuerpo macizo de argamasa blanca de 3.1 m: dos caños de «dos pasos» y la separación.
+  - Arriba van dos canales de 0.7 m de hondo, con paredes hasta 1.6 m («casi un estado», HC1520 p. 152); uno lleva agua.
+  - El terraplén va en color tierra, como las calzadas.
+- **Dos reglas anti-IA nuevas:** el recinto es de estuco, no de concreto; el acueducto es un muro macizo, no una vía.
+
+**Antes y después:** `Descargas\amoxtli-docs\maqueta-v3-antes-despues\` (recinto, entrada, acueducto, calzada y entrada
+del 3D).
+
+**Medidas:**
+
+- Maqueta: 6 748 148 caras; el render completo, sin errores, tarda 1 038 s.
+- 3D: 8.6 MB.
+
+| | PC | Cel Lite | Sin tarjeta |
+|---|---|---|---|
+| fps de media | 180 | 179 | 33 |
+| fps del 1 % más lento | 175 | 175 | 16 |
+| Triángulos visibles (máximo) | 169 k | 114 k | 118 k |
+
+**Qué salió del repo:** `revision/` (`c08e1d9`) y las `referencias/`, que ya estaban fuera. Las imágenes que esta página
+cita en `revision/` y `referencias/` están en el disco de B y en `Descargas\amoxtli-docs\respaldo-referencias\`; las
+referencias de la v3, en su carpeta `maqueta-final-v3`.
+
+**Quedan bajas, sin hacer (no bloquean):**
+
+- R3: los templos de barrio en retícula. Esperan a Caso (1956).
+- R4: desglosar `calzada_tlacopan_m`.
+- R6: la pasada «sin tarjeta» con la CPU ×4. A ya la midió: 35 fps de media y 20 en el 1 % más lento.
+- Los templos con nombre del recinto siguen pendientes hasta encontrar fuente abierta.
+
+**No se ha pintado nada ni se ha gastado ningún crédito.**
+
+Lo de abajo es la ronda 3 (19 dic), tal como la revisó A.
 
 Rama `historia/tenochtitlan`. Todo está en `historia/tenochtitlan/`.
 

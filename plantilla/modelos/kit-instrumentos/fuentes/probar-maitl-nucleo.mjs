@@ -3,6 +3,8 @@
 // uso: node probar-maitl-nucleo.mjs [gestos del mono = 60000] [semilla = 20261215]
 import { crearAgarre } from "../../../interactivos/kit/maitl-nucleo.js";
 import { sacarPunto, solido, tocan } from "../../../interactivos/kit/formas.js";
+import { leerTacto, paraAgarre, retraso_s, MATERIALES } from "../../../interactivos/kit/tacto.js";
+import { readFileSync } from "node:fs";
 let mal = 0;
 const ok = (c, t) => { if (!c) { mal++; console.log("  MAL", t); } else console.log("  ok ", t); };
 const cerca = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol;
@@ -534,6 +536,153 @@ console.log("== 11 · controles fijos: se agarran sin cargarlos y se sueltan sol
     void lim;
   }
   ok(malos === 0 && alej > 1000 && tomas > 1000, `mono: en 20000 pasos la regla se cumple siempre (${alej} veces se alejó, ${tomas} tomas, ${malos} fallas)`);
+}
+// ---------------------------------------------------------------- tacto real, etapa 1 (docs/maitl-tacto.md)
+const DATOS = JSON.parse(readFileSync(new URL("../../../interactivos/maitl/tacto.json", import.meta.url), "utf8"));
+console.log("== 12 · tacto.json: los datos de la pieza se revisan al cargar (nunca un valor inventado)");
+{
+  const T = leerTacto(DATOS);
+  ok(Object.keys(T.objetos).join() === "capsula,tubo,pesa" && T.fijos.length === 2 && T.controles.collarin.friccion === 1 && T.objetos.pesa.casa[2] === -0.13, "el de la página de prueba carga: 3 objetos con su casa, 2 fijos y 1 control");
+  const falla = (cambio, texto) => { const d = structuredClone(DATOS); cambio(d); try { leerTacto(d); return false; } catch (e) { return e.message.startsWith("Tacto: ") && e.message.includes(texto); } };
+  ok(falla((d) => { delete d.objetos.pesa.masa_g; }, "falta el peso"), "un objeto sin peso no carga");
+  ok(falla((d) => { d.objetos.pesa.masa_g = -5; }, "masa_g"), "ni con un peso que no sirve");
+  ok(falla((d) => { d.objetos.tubo.material = "cristal"; }, "no está en la tabla"), "ni con un material que no está en la tabla");
+  ok(falla((d) => { d.objetos.tubo.forma = { tipo: "capsula", radio: 0.01 }; }, "forma"), "ni con una forma incompleta");
+  ok(falla((d) => { d.inventario.pop(); }, "no en el inventario"), "todo lo que se carga tiene que estar en el inventario");
+  ok(falla((d) => { d.inventario.push({ ...d.inventario[0] }); }, "dos veces"), "y una sola vez");
+  ok(falla((d) => { d.inventario[0].zona = "bodega"; }, "zona"), "en una zona de la mesa común");
+  ok(falla((d) => { d.objetos.tubo.pezo = 3; }, "no se conoce «pezo»"), "una clave mal escrita se dice (no se ignora)");
+  ok(falla((d) => { d.controles[0].friccion = 2; }, "friccion"), "la fricción de un control va de 0 a 1");
+  ok(falla((d) => { delete d.controles[0].max; }, "min y max"), "un control con topes dice su recorrido");
+  ok(retraso_s(5) === 0 && retraso_s(10) === 0 && cerca(retraso_s(100), 0.06) && cerca(retraso_s(1000), 0.18) && retraso_s(180) > 0.06 && retraso_s(180) < 0.11 && cerca(retraso_s(9e9), 0.25),
+    `tabla de peso: 10 g → 0 ms, 100 g → 60, 180 g → ${(retraso_s(180) * 1000).toFixed(0)}, 1 kg → 180, tope 250`);
+  ok(MATERIALES.vidrio.golpe_aviso_m_s > 0 && MATERIALES.metal.golpe_rompe_m_s === null, "la tabla de materiales dice desde qué rapidez avisa cada uno (o que no le pasa nada)");
+  let sinMasa = false; try { paraAgarre(leerTacto({ ...DATOS, objetos: { ...DATOS.objetos, pesa: { material: "metal", masa: "pieza", forma: DATOS.objetos.pesa.forma } } })); } catch (e) { sinMasa = e.message.includes("masa(id)"); }
+  ok(sinMasa, "masa: \"pieza\" sin que la pieza diga la masa: no arma");
+}
+// la mesa de la página de prueba, armada desde sus datos
+const SUPS12 = [{ id: "azulejo", x: 0.13, y: 0.007, z: 0.07, radio: 0.05, centra: false }, { id: "gradilla", x: -0.13, y: 0.012, z: 0.07, radio: 0.022, acepta: (o) => o.id === "tubo" }];
+function mesaT(extra = {}) {
+  const A = paraAgarre(leerTacto(DATOS)), ev = [];
+  const N = crearAgarre({ objetos: A.objetos.map((o) => ({ ...o, sobre: o.id === "tubo" ? "gradilla" : "mesa" })), inventario: A.inventario, obstaculos: () => A.obstaculos,
+    mesa: { y: 0, valida: true }, limites: { x: [-0.22, 0.22], z: [-0.2, 0.22], yMax: 0.34 }, superficies: () => SUPS12, plano: () => 0.185,
+    alPoner: (o, s2, d) => ev.push(["poner", o.id, s2?.id ?? "mesa", d.rapidez]), alCaer: (o, d) => ev.push(["caer", o.id, d.rapidez, d.altura]), ...extra });
+  return { N, ev, A };
+}
+console.log("== 13 · peso que se siente: lo cargado sigue a la mano con un retraso que sale de su masa");
+{
+  // cuánto tarda en recorrer el 90 % de 15 cm (sin tope de velocidad de mano, para medir solo el peso)
+  const t90 = (id, fps, masa) => {
+    const { N } = mesaT({ velocidad: 50, ...(masa ? { objetos: [{ id, x: 0.15, y: 0, z: -0.13, radio: 0.025, forma: DATOS.objetos.pesa.forma, masa, sobre: "mesa" }], inventario: [id] } : null) });
+    N.tomar(id); correr(N, 2, 1 / 120); const x0 = N.objeto(id).x, z0 = N.objeto(id).z;
+    const d = z0 > 0 ? -1 : 1, va = () => (N.objeto(id).z - z0) * d;       // hacia el centro de la mesa (cabe en sus límites)
+    N.llevar(x0, z0 + 0.15 * d); let t = 0, pasado = 0;
+    while (va() < 0.135 && t < 3) { N.paso(1 / fps); t += 1 / fps; }
+    for (let i = 0; i < 3 * fps; i++) { N.paso(1 / fps); pasado = Math.max(pasado, va() - 0.15); }
+    return { t, pasado, fin: va(), mal: N.revisar() };
+  };
+  const pesa = t90("pesa", 120), pesa30 = t90("pesa", 30), caps = t90("capsula", 120), tubo = t90("tubo", 120);
+  ok(Math.abs(pesa.t - 0.18) <= 0.02, `la pesa de 1 kg tarda ${(pesa.t * 1000).toFixed(0)} ms en llegar al 90 % (180 ± 20)`);
+  ok(caps.t > 0.03 && caps.t < pesa.t / 2 && tubo.t < caps.t, `la cápsula de 85 g, ${(caps.t * 1000).toFixed(0)} ms; el tubo de 25 g, ${(tubo.t * 1000).toFixed(0)} ms: lo ligero va casi pegado al dedo`);
+  ok(pesa.pasado <= 1e-9 && cerca(pesa.fin, 0.15, 1e-6) && pesa.mal.length === 0, "llega justo a donde está la mano: no se pasa ni rebota");
+  ok(Math.abs(pesa30.t - pesa.t) <= 1 / 30 + 1e-9 && cerca(pesa30.fin, 0.15, 1e-6), `igual a 30 que a 120 cuadros por segundo (${(pesa30.t * 1000).toFixed(0)} ms contra ${(pesa.t * 1000).toFixed(0)})`);
+  let m = 1000; const viva = t90("pesa", 120, () => m), antes = viva.t; m = 5; const ligera = t90("pesa", 120, () => m);
+  ok(Math.abs(antes - 0.18) <= 0.02 && ligera.t <= 2 / 120 + 1e-9, "la masa puede venir de la pieza (un vaso se aligera al vaciarlo): con 5 g va pegado al dedo");
+  // sin masa declarada: como antes (pegado a la mano, a su velocidad)
+  const { N } = mesa(); N.tomar("tubo"); correr(N, 2); N.llevar(0, 0.2); N.paso(0.05);
+  ok(cerca(Math.hypot(N.objeto("tubo").x + 0.2, N.objeto("tubo").z - 0.05), 1.2 * 0.05, 1e-9) && N.objeto("tubo").ladeo.z === 0, "un objeto sin masa declarada se mueve como antes (pegado a la mano, sin ladearse)");
+  // se ladea al arrancar y al frenar, hasta 4°, y queda derecho
+  const T2 = mesaT().N; T2.tomar("pesa"); correr(T2, 2, 1 / 120); T2.llevar(-0.1, -0.13); let lad = 0; for (let i = 0; i < 240; i++) { T2.paso(1 / 120); lad = Math.max(lad, Math.abs(T2.objeto("pesa").ladeo.z)); }
+  ok(lad > 0.01 && lad <= 4 * Math.PI / 180 + 1e-9 && T2.objeto("pesa").ladeo.z === 0 && T2.objeto("pesa").ladeo.x === 0, `al arrancar y frenar se ladea (hasta ${(lad * 180 / Math.PI).toFixed(1)}°, tope 4°) y termina derecho`);
+  // con peso tampoco atraviesa: la pesa lanzada contra el mechero se detiene en su orilla
+  const T3 = mesaT().N; T3.tomar("pesa"); T3.altura(0.02); correr(T3, 2, 1 / 120); T3.llevar(0.1, 0); correr(T3, 2, 1 / 120); T3.altura(0.02); correr(T3, 1, 1 / 120); T3.llevar(-0.15, 0);
+  let dentro = 0; for (let i = 0; i < 360; i++) { T3.paso(1 / 120); const o = T3.objeto("pesa"); for (const q of T3.solidos("pesa")) if (tocan(o.f, o.x, o.y, o.z, q)) dentro++; }
+  ok(dentro === 0 && T3.revisar().length === 0, "con todo y su peso, la pesa no se mete en el mechero (lo libra por arriba o se detiene)");
+}
+console.log("== 14 · lo soltado se queda donde cae, y la mesa sabe con qué rapidez tocó");
+{
+  const { N, ev } = mesaT();
+  N.tomar("capsula"); correr(N, 2); N.llevar(-0.05, 0.16); correr(N, 2); N.altura(0.2); correr(N, 2); N.soltar(); correr(N, 2);
+  const o = N.objeto("capsula"), r = ev.find((e) => e[0] === "caer");
+  ok(o.estado === "quieto" && o.sobre === "mesa" && cerca(o.y, 0) && cerca(o.x, -0.05, 1e-3) && cerca(o.z, 0.16, 1e-3), "soltada en el aire, cae derecho y queda sobre la mesa, ahí donde cayó");
+  ok(r && cerca(r[2], Math.sqrt(2 * 9.81 * 0.2), 1e-6), `alCaer dice la rapidez del golpe: ${r?.[2].toFixed(2)} m/s desde 20 cm (√(2·g·h))`);
+  const p0 = [o.x, o.y, o.z]; correr(N, 30);
+  ok(o.x === p0[0] && o.y === p0[1] && o.z === p0[2] && N.revisar().length === 0, "medio minuto después sigue ahí: nada la regresa a su lugar");
+  ok(N.tomar("capsula"), "y se puede volver a tomar de donde quedó");
+  correr(N, 2); N.llevar(0.13, 0.07); correr(N, 2); N.altura(0); correr(N, 3);
+  const pu = ev.find((e) => e[0] === "poner");
+  ok(pu && pu[2] === "azulejo" && pu[3] > 0 && pu[3] <= 0.5 + 1e-9, `alPoner dice a cuánto tocó al bajarla con la mano (${pu?.[3].toFixed(2)} m/s)`);
+  // encima de otra cosa también se queda: la cápsula sobre la pesa
+  N.tomar("capsula"); correr(N, 2); N.altura(0.25); N.llevar(0.15, -0.13); correr(N, 3); N.soltar(); correr(N, 2);
+  ok(N.objeto("capsula").sobre === "pesa" && cerca(N.objeto("capsula").y, 0.06, 1e-6) && N.revisar().length === 0, "soltada sobre la pesa, queda apoyada en su tapa (a 6 cm)");
+}
+console.log("== 15 · inventario conservado y cero teletransportes");
+{
+  const { N } = mesaT();
+  ok(N.revisar().length === 0, "la mesa recién armada está limpia");
+  N.colocar("capsula", { x: 0.07, y: 0, z: 0.15, sobre: "mesa" });
+  ok(N.revisar().length === 0, "dejar algo donde ya estaba no es un salto");
+  N.colocar("capsula", { x: -0.1, y: 0, z: 0.1, sobre: "mesa" });
+  ok(N.revisar().some((t) => t.startsWith("teletransporte: «capsula» (colocar)")), "mover un objeto sin la mano (regresarlo solo a su lugar) queda anotado como teletransporte");
+  N.teletransportes.length = 0;
+  N.colocar("capsula", { x: 0.07, y: 0, z: 0.15, sobre: "mesa" }, { motivo: "reinicio" }); N.colocar("tubo", { x: -0.13, y: 0.012, z: 0.07, sobre: "gradilla" }, { motivo: "rescate" });
+  ok(N.revisar().length === 0 && N.reinicios === 1 && N.rescates === 1, "con su motivo sí se vale: «Empezar de nuevo» (reinicio) y lo que se salió de la mesa (rescate)");
+  N.colocar("capsula", { x: 0, y: 0, z: 0.1, sobre: "mesa" }, { motivo: "porque sí" });
+  ok(N.teletransportes.length === 1, "un motivo inventado no cuenta");
+  N.teletransportes.length = 0; N.colocar("capsula", { x: 0.07, y: 0, z: 0.15, sobre: "mesa" }, { motivo: "reinicio" });
+  N.tomar("tubo"); correr(N, 2); N.cancelar({ x: 0.1, y: 0, z: 0.1, sobre: "mesa" });
+  ok(N.teletransportes.length === 1 && N.teletransportes[0].motivo === "cancelar", "quitarle algo a la mano y aparecerlo en otro lado, también");
+  N.teletransportes.length = 0; N.colocar("tubo", { x: -0.13, y: 0.012, z: 0.07, sobre: "gradilla" }, { motivo: "reinicio" });
+  N.tomar("tubo"); correr(N, 2); N.cancelar(); const enAire = N.objeto("tubo").estado; correr(N, 2);
+  ok(enAire === "cae" && N.objeto("tubo").estado === "quieto" && N.revisar().length === 0, "vaciar la mano sin lugar (cambio de modo) lo deja caer donde está: no aparece abajo de golpe");
+  N.colocar("pesa", { x: 0, y: 0.2, z: 0.1, sobre: null }, { motivo: "reinicio" });
+  ok(N.revisar().some((t) => t.includes("quieto sin estar sobre nada")), "inventario: algo quieto que no está sobre nada se reporta");
+  let dos = false; try { crearAgarre({ objetos: [{ id: "a" }, { id: "a" }] }); } catch { dos = true; }
+  let falta = false; try { crearAgarre({ objetos: [{ id: "a" }], inventario: ["a", "b"] }); } catch { falta = true; }
+  ok(dos && falta, "un objeto repetido, o uno del inventario que no existe, no arma la mesa");
+}
+console.log(`== 16 · mono de tacto: ${GESTOS / 2} gestos al azar en la mesa de tacto.json (inventario conservado, cero teletransportes)`);
+{
+  const corre = (semilla) => {
+    let s = semilla >>> 0;
+    const azar = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const entre = (a, b) => a + (b - a) * azar(), uno = (l) => l[Math.floor(azar() * l.length)];
+    const { N, A } = mesaT({ plano: () => entre(0, 0.34) }), IDS = A.inventario, CASA = Object.fromEntries(A.objetos.map((o) => [o.id, [o.x, o.y, o.z]]));
+    const fallas = []; let tomas = 0, caidas = 0, reinicios = 0, entra = 0, h = 0;
+    const pasoV = (dt) => {
+      const id = N.mano?.id, a = id ? { ...N.objeto(id) } : null, antes = id ? new Map(N.solidos(id).map((q) => [q.id, [q.x, q.y, q.z, tocan(a.f, a.x, a.y, a.z, q)]])) : null;
+      N.paso(dt);
+      if (!id || N.mano?.id !== id) return;
+      const o = N.objeto(id);
+      for (const q of N.solidos(id)) { const p = antes.get(q.id); if (p && !p[3] && p[0] === q.x && p[1] === q.y && p[2] === q.z && tocan(o.f, o.x, o.y, o.z, q)) entra++; }
+    };
+    for (let k = 0; k < GESTOS / 2 && fallas.length < 5; k++) {
+      const g = uno(["tomar", "tomar", "llevar", "llevar", "llevar", "altura", "altura_abajo", "soltar", "soltar", "pasos", "pasos", "pasos", "encima", "cancelar", "mover", "reiniciar"]);
+      try {
+        if (g === "tomar") { if (N.tomar(uno(IDS))) tomas++; }
+        else if (g === "llevar") N.llevar(entre(-0.3, 0.3), entre(-0.25, 0.25));
+        else if (g === "altura") N.altura(entre(0, 0.34));
+        else if (g === "altura_abajo") { N.altura(0); for (let i = 0; i < 60; i++) pasoV(1 / 30); }
+        else if (g === "soltar") { if (N.mano) caidas++; N.soltar(); for (let i = 0; i < 40; i++) pasoV(1 / 30); }
+        else if (g === "pasos") for (let i = 0; i < 20; i++) pasoV(entre(0.004, 0.05));
+        else if (g === "cancelar") N.cancelar();
+        else if (g === "mover") { N.apuntar(rayo(CAMS.frente, [entre(-0.2, 0.2), 0.2, entre(-0.2, 0.2)])); N.mover(rayo(CAMS.frente, [entre(-0.2, 0.2), 0.2, entre(-0.2, 0.2)])); N.desapuntar(); }
+        else if (g === "encima" && N.mano) { const q = N.objeto(uno(IDS.filter((i) => i !== N.mano.id))); N.altura(0.3); N.llevar(q.x + entre(-0.02, 0.02), q.z + entre(-0.02, 0.02)); for (let i = 0; i < 60; i++) pasoV(1 / 30); N.soltar(); for (let i = 0; i < 40; i++) pasoV(1 / 30); }
+        else if (g === "reiniciar" && azar() < 0.15) { N.cancelar(); for (const id of IDS) N.colocar(id, { x: CASA[id][0], y: CASA[id][1], z: CASA[id][2], sobre: id === "tubo" ? "gradilla" : "mesa" }, { motivo: "reinicio" }); reinicios++; }
+      } catch (err) { fallas.push(`gesto ${k} (${g}) tronó: ${err.message}`); }
+      const r = N.revisar(); if (r.length) fallas.push(`gesto ${k} (${g}): ${r.slice(0, 3).join("; ")}`);
+      if (N.objetos().length !== IDS.length || N.objetos().filter((o) => o.estado === "mano").length > 1) fallas.push(`gesto ${k} (${g}): el inventario cambió`);
+      for (const o of N.objetos()) h = (Math.imul(h, 31) + Math.round(o.x * 1e6) + Math.round(o.y * 1e6) * 7 + Math.round(o.z * 1e6) * 13) | 0;
+    }
+    return { fallas, tomas, caidas, reinicios, entra, h, tele: N.teletransportes.length };
+  };
+  const a = corre(SEMILLA ^ 0x7ac70), b = corre(SEMILLA ^ 0x7ac70);
+  for (const f of a.fallas) console.log("    ·", f);
+  ok(a.fallas.length === 0, "después de cada gesto: inventario completo, cada cosa en un solo lugar, nada encimado ni flotando");
+  ok(a.tele === 0, `cero teletransportes: nada se movió sin la mano, sin caer o sin reinicio (${a.tele})`);
+  ok(a.entra === 0, `con peso, lo que se carga nunca entró en otra cosa (${a.entra})`);
+  ok(a.tomas > 100 && a.caidas > 100 && a.reinicios > 5, `el mono sí tomó (${a.tomas}), soltó (${a.caidas}) y reinició la mesa (${a.reinicios})`);
+  ok(a.h === b.h, "misma semilla, mismos gestos, mismas posiciones (determinista)");
 }
 console.log(mal ? `FALLARON ${mal}` : "TODO BIEN");
 process.exit(mal ? 1 : 0);

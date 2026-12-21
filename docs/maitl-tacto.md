@@ -1,6 +1,10 @@
 # Maitl · tacto real (diseño, 19 dic 2026)
 
-Carril A. **Solo diseño: no se construye nada hasta que se fusione la rama de A y Gato lo apruebe.**
+Carril A. Diseño aprobado por Gato el 19 dic (decisiones en §7). Se construye por etapas en la rama
+`motores/maitl-tacto`, con fusiones seguidas (no más de unos 15 commits sin pedir fusión).
+**Estado (19 dic): etapa 1 construida** (§4): `kit/tacto.js`, `kit/datos/materiales-tacto.json`, núcleo y mano; estrenada
+en la página de prueba (`interactivos/maitl/tacto.json`) y en los controles del microscopio
+(`microscopio-demo/tacto.json`). Lo que quedó fuera de la etapa 1 está al final de §4.
 Parte de la auditoría de C (`docs/auditoria-tacto.md`, rama `instrumentos/piezas`, 048461e) y de sus cinco decisiones de
 Gato del 18 dic.
 
@@ -184,7 +188,8 @@ Hoy los giros viven en `crearGiro` (`kit/gestos.js`) y los controles fijos en Ma
 - Límite: mínimo 40 ms entre pulsos y no más de 8 por segundo (un giro rápido por muchas muescas no zumba).
 - **iPhone no vibra desde el navegador** (Safari no tiene `navigator.vibrate`). Ahí la misma señal sale como un «tic»
   corto de sonido y un temblor de 1 px del objeto. Se dice para que nadie lo reporte como falla.
-- Ajuste nuevo propuesto: `vibracion` (sí/no) en `kit/ajustes.js`. Toca la pantalla de Ajustes de B: se coordina antes.
+- **La vibración viene encendida y se apaga en Ajustes** (decisión de Gato, 19 dic): ajuste `vibracion` en
+  `kit/ajustes.js`, por omisión `true`. La pantalla de Ajustes de B le pone su interruptor.
 
 ### g) «Nada aparece de la nada» y la mesa común
 
@@ -205,17 +210,25 @@ Hoy los giros viven en `crearGiro` (`kit/gestos.js`) y los controles fijos en Ma
 
 ## 4. Qué se construye en Maitl, en orden
 
-Cada etapa se puede entregar y probar sola en la página de prueba `interactivos/maitl/`, que pasa a ser una mesa común
-completa con objetos de ejemplo.
+Orden de Gato (19 dic): primero los tres arreglos que más cambian la sensación en la auditoría de C. Cada etapa se
+entrega y se prueba sola en la página de prueba `interactivos/maitl/`, y se pide fusión al cerrarla.
 
-1. **Controles** (d). No depende de lo demás y arregla ya el microscopio (tornillos, revólver) y la llave del mechero.
-2. **Datos y peso**: `tacto.json` con su esquema, tabla de materiales, masa e inercia (a), `?tacto=1`.
-3. **Formas y reposo** (c): compuestas, huecos, acostado, rodado, apoyo inestable, rapidez de contacto.
+1. **Datos, apoyo, choques y peso** (arreglos 1 a 3 de la auditoría): `tacto.json` con su esquema y la tabla de
+   materiales; lo soltado se queda donde cae y se apoya; nada atraviesa nada al llevarlo; masa e inercia (a). Con el
+   invariante de inventario conservado y cero teletransportes en el mono. Se estrena en el microscopio.
+2. **Controles** (d): fricción, muescas al arrastrar y topes.
+3. **Formas compuestas y reposo** (lo que falta de c): huecos, acostado, rodado, apoyo inestable.
 4. **Agarres** (b): puntos, posturas, herramientas, condiciones; `kit/manos.js`.
 5. **Encajes** (e).
-6. **Mesa común e inventario** (g), con el invariante de teletransporte.
+6. **Mesa común** (g): zonas, surtidores, sumideros y marcas de casa.
 
 La vibración (f) entra con cada etapa: cada aviso nuevo nace con su renglón en el catálogo.
+
+**Cómo quedó la etapa 1 (19 dic).** El esquema acepta ya `controles`, `encajes`, `reposo` y `agarres` para que las piezas
+los declaren desde hoy, pero Maitl solo usa: material, masa, forma (una sola primitiva), casa, fijos e inventario. De
+los controles solo se usa `friccion`, y la aplica la pieza (el microscopio: sus mandos ya no siguen girando al soltarlos).
+En el microscopio la laminilla todavía no es un objeto de Maitl (la pone y la quita la pinza de la pieza): entra con la
+etapa 4 (agarres). Por eso el mono de inventario y teletransportes corre en el núcleo y en la página de prueba.
 
 ## 5. Orden de migración de las piezas
 
@@ -274,14 +287,19 @@ Si algo declarado no se puede alcanzar, la suite lo nombra. Es la prueba de que 
 Gato firma en su cel. Los números de sensación (retrasos, fricciones, vibraciones) viven en datos para poder ajustarlos
 ahí mismo sin tocar código.
 
-## 7. Para decidir (Gato)
+## 7. Decisiones de Gato (19 dic)
 
-1. **Tabla de peso** de §3a: ¿180 ms para 1 kg es demasiado lento en el cel? Se afina con la página de prueba.
-2. **Rodar**: ¿lo redondo acostado rueda siempre, o solo donde enseña algo (termómetro en la orilla)?
-3. **Ayuda de encaje** en el cel: ¿1.5× de inicio?
-4. **Ajuste `vibracion`** en la pantalla de Ajustes (trabajo de B).
-5. **Dónde va «ponerse» lentes y bata**: ¿una silueta en la orilla de la pantalla o el perchero junto a la mesa?
-6. **`manos.js` al kit**: pasa del carril C al kit, con A como dueño del archivo y C del estilo.
+1. **Vibración**: encendida por omisión; se apaga en Ajustes.
+2. **Orden**: la etapa 1 son los arreglos 1 a 3 de la auditoría (§4) y se estrena en el microscopio.
+3. **Fusionar seguido**: cada etapa que pasa sus pruebas se entrega con su `docs/pr-….md`.
+
+Sin decisión todavía; se sigue con esto y se cambia si Gato dice otra cosa:
+
+- **Tabla de peso** de §3a: los valores de la tabla; se afinan en el cel con la página de prueba.
+- **Rodar**: solo donde enseña algo (el termómetro en la orilla); lo demás acostado se queda quieto.
+- **Ayuda de encaje** en el cel: 1.5×.
+- **Ponerse lentes y bata**: una silueta en la orilla de la pantalla.
+- **`manos.js`**: pasa al kit cuando llegue la etapa 4, con A como dueño del archivo y C del estilo.
 
 ## 8. Lo que falta fuera de Maitl
 

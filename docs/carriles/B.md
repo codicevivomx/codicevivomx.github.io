@@ -15,6 +15,16 @@ Solo el carril B edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
 
+- **Sub-simuladores (20 dic, detalle en `docs/sub-simuladores.md`).**
+  - **A C:** en el microscopio, un aviso «encontrado» cuando el alumno deja una célula centrada, enfocada y en el
+    objetivo en que se distingue (cebolla 40×, yogur 40×, paramecio 10× o 40×), con la posición y el aumento. Con eso
+    se abre el sub-simulador desde el mismo campo.
+  - **A A:**
+    1. `kit/cuaderno.js`, donde el alumno pega lo que hizo. Hoy el prototipo guarda en `localStorage`
+       (`cv-cuaderno`).
+    2. Si lo quiere en Ollin, el modelo de ósmosis del prototipo (`sub-celula-vegetal/osmosis.js`).
+    3. `docs/vivirlo.md`, para revisar contra él la parte de química.
+
 - **A A · paquete USB del microscopio (9 dic).** Funciona: `plantilla/biblioteca/pruebas/usb.mjs` arma el paquete, levanta
   `servidor.ps1` sin permisos de administrador y el microscopio carga sin internet (33 archivos, sin errores). Detalles
   que confunden al maestro, en `plantilla/modelos/microscopio/fuentes/empaquetar-usb.mjs` y `microscopio-demo/index.html`:
@@ -1041,3 +1051,25 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
 - La prueba de la página solo pide los vuelos que se usan, y el dedo simulado lleva ritmo (`5fe35af`). En la copia
   limpia pasó en verde dos veces.
 - Fallas que trae `main`, sin relación con esta rama: `revisar:duenos` (termómetro de C) y `tipos` (`kit/gestos.js`).
+
+### 20 dic · maqueta-final-v3
+
+- R1 y R2 de la ronda 3 de A (`420856f`):
+  - el recinto pasa al crema del estuco (supuesto); los Templos Rojos van en rojo y el tzompantli en madera;
+  - los caños del acueducto son un cuerpo macizo de argamasa blanca con dos canales arriba, sobre un terraplén de tierra.
+- Medidas: 6 748 148 caras; 3D en 180 / 179 / 33 fps.
+- Etiqueta `maqueta-final-v3` en `420856f`, subida.
+- `revision/` fuera del repo (`c08e1d9`). Respaldos verificados: `revision/` en `otros\`; las referencias de la v3 en
+  `respaldo-referencias\maqueta-final-v3`.
+- El PR #77 de B ya estaba fusionado (20 dic, 00:04). Mezclé `main` en la rama y `docs/pr-B.md` describe el PR nuevo, de
+  2 commits, que saca 1.65 MB de `main`.
+- `tipos` falla en `kit/gestos.js` de `main`; no es de esta rama.
+
+## Sub-simuladores de las unidades del piloto (20 dic)
+
+- Rama `unidades/sub-simuladores` (desde main).
+- Fuente del estuco (`24eb570`): LL2019, p. 209 respalda el aplanado de pisos, muros y escalinatas del Templo Mayor,
+  sin color. El crema y el resto del recinto siguen como supuesto. No se pintó nada.
+- Diseño de los seis (`e4b0230`): `docs/sub-simuladores.md`, con pedidos a A y C arriba en «Pedidos».
+- Prototipo de la célula vegetal: `plantilla/interactivos/sub-celula-vegetal/` (estado en sub-simuladores.md §1).
+- `docs/vivirlo.md` todavía no existe. `pc-ocupada.txt` se revisó antes de cada tanda y nunca existió.
