@@ -397,6 +397,12 @@ PLATINA = [o for o in TODO if o.parent and o.parent.name == "micro_platina"]   #
 # en los detalles se quita lo que tapa (la platina bajo el revólver, el carro frente al macro)
 LAMINILLA = dict(margen=0.06, ocultar=menos("micro_platina"))
 TOPE = [bpy.data.objects["tope_platina"], bpy.data.objects["tope_brazo"]]
+# con sus copias sin tinta (el vernier X es todo grabado: su objeto original se queda sin caras)
+VERNIER = [[o for o in bpy.data.objects if o.name.startswith(n) and o.type == "MESH" and o.data.polygons]
+           for n in ("vernier_x", "vernier_y")]
+ARRIBA = nodos("micro_revolver", "micro_tubo", "micro_ocular", "micro_brazo")     # lo que tapa la platina desde arriba
+
+
 # encuadre del extremo esmerilado: sus cuatro esquinas (m, del mundo); cuadro() acepta puntos además de objetos
 _lam = bpy.data.objects["micro_laminilla"].matrix_world
 ESMERILADO = [_lam @ Vector((x, y, 0.0012)) for x in (0.018, 0.0375) for y in (-0.0125, 0.0125)]
@@ -425,6 +431,10 @@ CUADROS = {
     "papel": lambda: cuadro("papel", "Papel seda para lentes", nodos("micro_papel_seda"), (0.2, -0.6, 1), margen=0.15),
     "etiqueta": lambda: con_muestra("cebolla", "etiqueta", "Etiqueta a lápiz en el esmerilado", ESMERILADO,
                                     (0.1, -0.25, 1), margen=0.35, ocultar=menos("micro_platina")),
+    "vernier_x": lambda: con_muestra("cebolla", "vernier_x", "Vernier X (en la platina)", VERNIER[0], (0.0, -0.35, 1), margen=2.2,
+                                ocultar=ARRIBA),
+    "vernier_y": lambda: cuadro("vernier_y", "Vernier Y (en el carro)", VERNIER[1], (-0.25, -0.2, 1), margen=1.4,
+                                ocultar=ARRIBA),
     "ocular": lambda: de_cerca("micro_ocular", "Ocular de cerca"),
     "tope": lambda: cuadro("tope", "Tope de altura de la platina", TOPE, (1, 0.45, 0.25), margen=1.6),
     "luz": lambda: cuadro("luz", "Zona de la luz (sin platina)", nodos("micro_condensador", "micro_luz_led"),

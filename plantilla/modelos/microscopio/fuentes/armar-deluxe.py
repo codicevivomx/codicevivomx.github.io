@@ -951,6 +951,45 @@ def frasco_aceite():
 frasco_aceite()
 
 
+# 12) vernier de la platina (ficha VE-M5: escala en mm y vernier). Las escalas en mm ya venían del modelo de detalle:
+# la X en la barra del carro (se mueve con él) y la Y en el riel izquierdo de la platina (fijo). Cada vernier va en la
+# otra pieza: el de X grabado en la platina, al ras, frente a la barra; el de Y en una lengüeta del carro que corre
+# sobre el riel junto a su escala. 10 divisiones en 9 mm (lectura de 0.1 mm), con 0, 5 y 10 más largas.
+def vernier():
+    def rayas(bm, origen, paso, largo, ancho, z, mi):
+        """origen: (x, y) de la raya 0; paso: vector entre rayas; largo: vector a lo largo de cada raya."""
+        o, p, l = Vector((*origen, 0)), Vector((*paso, 0)), Vector((*largo, 0))
+        w = p.normalized() * ancho / 2
+        for i in range(11):
+            k = 1.6 if i in (0, 5, 10) else 1.0
+            c0 = o + p * i
+            pts = [c0 - w, c0 + w, c0 + w + l * k, c0 - w + l * k]
+            if (pts[1] - pts[0]).cross(pts[3] - pts[0]).z < 0:
+                pts.reverse()
+            bm.faces.new([bm.verts.new((q.x * MM, q.y * MM, z * MM)) for q in pts]).material_index = mi
+    pl_ = bpy.data.objects["micro_platina"]
+    inv = pl_.matrix_world.inverted()
+    # X: en la platina (z 120), frente a la barra del carro (su escala empieza en y 15.5); cero bajo el eje óptico
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    rayas(bm, (0.0, 14.9), (0.9, 0.0), (0.0, -1.2), 0.18, 120.03, 0)
+    bm.transform(inv)
+    ox = objeto("vernier_x", pl_, [M_["grabado_blanco"]], bm)
+    # Y: lengüeta de 0.4 mm del carro sobre el riel (z 124), junto a la escala (x −60…−53.4), del frente del bloque
+    # (y −2.5) hacia −y; rayas negras desde la orilla de la escala
+    car = bpy.data.objects["micro_carro"]
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    prisma(bm, [(-53.3, -12.2), (-50.6, -12.2), (-50.6, -2.0), (-53.3, -2.0)], 124.0, 124.4, 0)
+    rayas(bm, (-53.3, -2.9), (0.0, -0.9), (1.0, 0.0), 0.16, 124.41, 1)
+    bm.transform(car.matrix_world.inverted())
+    oy = objeto("vernier_y", car, [M_["metal_carro"], M_["grabado_negro"]], bm)
+    reporte.append(f"vernier: X en la platina y Y en el carro, 10 divisiones en 9 mm, {tris(ox) + tris(oy)} tri")
+
+
+vernier()
+
+
 # 13) nada aparece de la nada: en la mesa, la caja de laminillas (estuche de 5: de ahí sale la laminilla de la
 # práctica, su ranura queda vacía) y el librito de papel seda para limpiar el 100×. Cada uno en su nodo micro_*, en el
 # suelo, fuera de lo que se ve del microscopio en frente, lado y 3/4 (coordenadas en mm del mundo).
