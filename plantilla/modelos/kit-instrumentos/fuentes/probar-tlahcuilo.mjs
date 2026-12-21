@@ -1,0 +1,261 @@
+// probar-tlahcuilo.mjs — Tlahcuilo etapa 1 (docs/tlahcuilo.md §3–§7): los niveles cambian lo que se VE, nunca lo que se HACE.
+//   node turno.mjs "probar-tlahcuilo" "node probar-tlahcuilo.mjs"        (Node ≥ 22, Chrome; puerto 8043; siempre con el semáforo)
+//   node probar-tlahcuilo.mjs [raiz plantilla/interactivos] [carpeta de capturas]
+//
+// Con el microscopio (la pieza de estreno), en 390 × 844:
+//   1  manifiesto: revisar-niveles.mjs en verde (pivotes y padres del esqueleto contra los paquetes)
+//   2  arranque: entra ligera; el paquete trae los nodos del esqueleto (los que faltan, declarados); pesos y triángulos
+//   3  cambio de nivel con la práctica a medias: el estado (E, pose del esqueleto, cámara, paso de la guía) queda idéntico
+//   4  la transición dura lo suyo, deja un solo nivel a la vista y con «reducir movimiento» es instantánea
+//   5  a medio gesto: subir espera a que el dedo se levante, bajar no espera; el gesto termina igual que sin cambio
+//   6  subida sola: con el aparato en alta, arranca en ligera y sube sin tocar nada
+//   7  calidad automática: al bajar por lentitud se recuerda el techo y el estado no cambia
+//   8  contexto gráfico perdido: vuelve en ligera, con el mismo estado, y suelta alta
+//   9  selector visible: Auto · Ligera · Alta
+//  10  la tinta es un parámetro: una sola línea en el código y T.tinta() la cambia en vivo
+//
+// Nodos que faltan: mientras el paquete sea «provisional» en el manifiesto es AVISO; en cuanto deje de serlo (el paquete
+// de C), un nodo faltante es MAL. Lo mismo los topes con «pendiente».
+import { arrancar } from "./probador.mjs";
+import { spawnSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const AQUI = dirname(fileURLToPath(import.meta.url));
+const RAIZ = process.argv[2] || join(AQUI, "..", "..", "..", "interactivos"), SALIDA = process.argv[3] || join(tmpdir(), "carril-A", "tlahcuilo");
+const PIEZA = "microscopio-demo", PUERTO = +(process.env.PUERTO || 8043), ANCHO = 390, ALTO = 844;
+const M = JSON.parse(readFileSync(join(RAIZ, PIEZA, "niveles.json"), "utf8"));
+let mal = 0, avisos = 0;
+const ok = (c, t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; return !!c; };
+const aviso = (t) => { console.log("  AVISO", t); avisos++; };
+
+// ---------------------------------------------------------------- 1 · el manifiesto
+console.log("== 1 · manifiesto");
+{
+  const r = spawnSync(process.execPath, [join(AQUI, "revisar-niveles.mjs")], { encoding: "utf8" });
+  ok(r.status === 0, "revisar-niveles.mjs: " + ((r.stdout || "").trim().split(/\r?\n/).pop() || r.stderr));
+}
+
+// ---------------------------------------------------------------- lo que corre dentro de la página
+const EN_PAGINA = `(() => {
+  const T = () => window.__tlahcuilo, D = () => window.__demo, r5 = (v) => +v.toFixed(5);
+  window.__tla = {
+    // el estado de la práctica: lo que el alumno hizo (E), la pose de cada nodo del esqueleto, la cámara y la guía
+    estado() {
+      const E = {}; for (const k in D().E) { const v = D().E[k]; E[k] = typeof v === "number" ? r5(v) : v; }
+      const n = {}; for (const k in T().nodos) { const o = T().nodos[k]; n[k] = [...o.position.toArray(), ...o.quaternion.toArray()].map(r5).concat(o.visible ? 1 : 0); }
+      return JSON.stringify({ E, n, cam: D().cam(), paso: D().paso(), modo: D().modo() });
+    },
+    nivel() { const t = T(); return JSON.stringify({ nivel: t.nivel, cambiando: t.cambiando, vestidos: Object.keys(t.vestidos), eleccion: t.eleccion, meta: t.meta(), techo: t.techo(), historia: t.historia }); },
+    paquete(nivel) {
+      const V = T().vestidos[nivel]; if (!V) return "null";
+      let tri = 0; for (const o of V.mallas) { const g = o.userData.cvGeoOriginal || o.geometry; tri += (g.index ? g.index.count : g.attributes.position.count) / 3; }
+      const kb = (T().historia.find((h) => h.que === "bajó" && h.nivel === nivel) || {}).kb;
+      return JSON.stringify({ faltan: V.faltan, sinDeclarar: V.faltanSinDeclarar, difieren: V.difieren, sobran: V.sobran, mallas: V.mallas.length, tri: Math.round(tri), kb, juntas: V.juntas });
+    },
+    // cuántos niveles tienen algo a la vista en este momento
+    aLaVista() { const t = T(), out = []; for (const n in t.vestidos) if ([...t.vestidos[n].perchas.values()].some((p) => p.visible)) out.push(n); return JSON.stringify(out); },
+    tintas() { const s = new Set(); T().raiz.traverse((o) => { const u = o.userData && (o.userData.cvContorno || o.userData.cvContornoJunto) && o.material && o.material.uniforms; const c = u && (u.uTinta || u.uColor); if (c && c.value && c.value.isColor) s.add("#" + c.value.getHexString()); }); return JSON.stringify([...s]); },
+  };
+  return true;
+})()`;
+
+const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: PUERTO });
+const j = async (expr) => JSON.parse(await A.evalua(expr));
+const nivel = () => j("__tla.nivel()"), estado = () => A.evalua("__tla.estado()");
+async function hasta(expr, ms = 20000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await A.evalua(expr).catch(() => false)) return true; await A.w(100); } return false; }
+const quieto = () => hasta("!__tlahcuilo.cambiando && !__demo.viajando() && !__demo.cambiando()", 20000);
+async function abrir(extra = "") {
+  await A.abrir(`${PIEZA}/index.html?captura=1${extra}`, { ancho: ANCHO, alto: ALTO, listo: "!!window.__tlahcuilo && !!__tlahcuilo.nivel && !!window.__demo" });
+  await A.evalua(EN_PAGINA); await A.w(800);
+}
+// en qué difieren dos estados (para el mensaje)
+function difiere(a, b) {
+  const x = JSON.parse(a), y = JSON.parse(b), out = [];
+  for (const g of ["E", "n"]) for (const k of new Set([...Object.keys(x[g]), ...Object.keys(y[g])])) if (JSON.stringify(x[g][k]) !== JSON.stringify(y[g][k])) out.push(`${g}.${k}: ${JSON.stringify(x[g][k])} → ${JSON.stringify(y[g][k])}`);
+  for (const k of ["cam", "paso", "modo"]) if (JSON.stringify(x[k]) !== JSON.stringify(y[k])) out.push(`${k}: ${JSON.stringify(x[k])} → ${JSON.stringify(y[k])}`);
+  return out.slice(0, 4).join(" · ");
+}
+const mismo = (a, b, t) => ok(a === b, t + (a === b ? "" : " — cambió " + difiere(a, b)));
+const control = (c) => j(`JSON.stringify(__demo.pantallaControl(${JSON.stringify(c)}))`);
+// la práctica a medias: luz prendida, platina subida, revólver girado
+async function practicar() {
+  let p = await control("interruptor"); await A.toque(p.x, p.y, 500);
+  p = await control("macro"); await A.arrastrar(p.x, p.y, 0, -46, 8, 25);
+  p = await control("revolver"); await A.arrastrar(p.x, p.y, 34, 0, 8, 25);
+  await A.w(900); await quieto();
+}
+// un gesto sobre el macro, con algo a la mitad (mientras el dedo sigue abajo)
+async function gestoMacro(aMedias = async () => {}) {
+  const p = await control("macro");
+  await A.puntero("abajo", p.x, p.y);
+  for (let k = 1; k <= 6; k++) { await A.puntero("mover", p.x, p.y - 5 * k); await A.w(30); }
+  const r = await aMedias();
+  for (let k = 7; k <= 12; k++) { await A.puntero("mover", p.x, p.y - 5 * k); await A.w(30); }
+  await A.puntero("arriba", p.x, p.y - 60); await A.w(700);
+  return r;
+}
+
+try {
+  // -------------------------------------------------------------- 2 · arranque
+  console.log("== 2 · arranque en ligera");
+  await abrir();
+  let n = await nivel();
+  ok(n.nivel === "ligera", `entra ligera al arrancar (${n.nivel}); historia: ${n.historia.map((h) => h.que + (h.nivel ? " " + h.nivel : "")).join(", ")}`);
+  ok((await j("__tla.aLaVista()")).join() === "ligera", "solo ligera a la vista");
+  const revisarPaquete = async (nv) => {
+    const p = await j(`__tla.paquete("${nv}")`), paq = M.niveles[nv], tope = M.topes?.[nv] || {};
+    if (!ok(!!p, `${nv}: vestido`)) return;
+    ok(!p.sinDeclarar.length, `${nv}: ningún nodo falta sin estar declarado en el manifiesto (${p.sinDeclarar.join(", ") || "ninguno"})`);
+    if (p.faltan.length) { if (paq.provisional) aviso(`${nv}: faltan ${p.faltan.length} nodos hasta los paquetes de C: ${p.faltan.join(", ")}`); else ok(false, `${nv}: el paquete ya no es provisional y le faltan nodos: ${p.faltan.join(", ")}`); }
+    else ok(true, `${nv}: trae los ${M.esqueleto.nodos.length} nodos del esqueleto`);
+    ok(!p.difieren.length, `${nv}: pivotes y padres iguales a los del esqueleto (${p.difieren.join(", ") || "todos"})`);
+    ok(!p.sobran.length, `${nv}: sin nodos de más (${p.sobran.join(", ") || "ninguno"})`);
+    for (const [que, v, t] of [["KB", p.kb, tope.kb], ["triángulos", p.tri, tope.triangulos]]) {
+      if (t == null) continue;
+      if (v <= t) ok(true, `${nv}: ${v.toLocaleString("es-MX")} ${que} (tope ${t.toLocaleString("es-MX")})`);
+      else if (tope.pendiente) aviso(`${nv}: ${v.toLocaleString("es-MX")} ${que}, arriba del tope de ${t.toLocaleString("es-MX")} — ${tope.pendiente}`);
+      else ok(false, `${nv}: ${v.toLocaleString("es-MX")} ${que}, arriba del tope de ${t.toLocaleString("es-MX")}`);
+    }
+    console.log(`       ${nv}: ${p.mallas} mallas` + (p.juntas ? ` · llamadas de dibujo ${p.juntas.antes} → ${p.juntas.despues} (${Math.round(p.juntas.ms)} ms)` : ""));
+  };
+  await revisarPaquete("ligera");
+
+  // -------------------------------------------------------------- 3 · cambio con la práctica a medias
+  console.log("== 3 · cambiar de nivel no toca la práctica");
+  const e0 = await estado();
+  await practicar();
+  const e1 = await estado();
+  ok(e0 !== e1, "la práctica cambió el estado (luz, platina, revólver): " + difiere(e0, e1));
+  await A.evalua(`__tlahcuilo.poner("alta", "prueba").then(() => true)`); await hasta(`__tlahcuilo.nivel === "alta"`); await quieto(); await A.w(200);
+  n = await nivel();
+  ok(n.nivel === "alta", `sube a alta sin recargar (${n.nivel})`);
+  mismo(e1, await estado(), "ligera → alta: estado idéntico");
+  await revisarPaquete("alta");
+  await A.foto("tla-alta.png");
+  await A.evalua(`__tlahcuilo.poner("ligera", "prueba").then(() => true)`); await quieto(); await A.w(200);
+  ok((await nivel()).nivel === "ligera", "baja a ligera sin recargar");
+  mismo(e1, await estado(), "alta → ligera: estado idéntico");
+  await A.foto("tla-ligera.png");
+
+  // -------------------------------------------------------------- 4 · la transición
+  console.log("== 4 · transición");
+  let t0 = Date.now();
+  await A.evalua(`__tlahcuilo.poner("alta", "prueba").then(() => true)`);
+  await hasta(`__tlahcuilo.nivel === "alta"`, 5000);
+  const dos = (await j("__tla.aLaVista()")).length;
+  await hasta("!__tlahcuilo.cambiando", 5000); const ms = Date.now() - t0;
+  ok(dos === 2, `durante la transición se ven los dos niveles (${dos})`);
+  ok(ms >= 200 && ms < 2500, `la transición termina sola (${ms} ms; 300 ms de dibujo)`);
+  await A.w(200);
+  ok((await j("__tla.aLaVista()")).join() === "alta", "al terminar queda un solo nivel a la vista");
+  await A.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await A.w(200);
+  await A.evalua(`__tlahcuilo.poner("ligera", "prueba").then(() => true)`); await A.w(120);
+  ok((await j("__tla.aLaVista()")).join() === "ligera" && !(await nivel()).cambiando, "con «reducir movimiento» el cambio es instantáneo");
+  await A.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+
+  // -------------------------------------------------------------- 5 · a medio gesto
+  console.log("== 5 · cambio a medio gesto");
+  const finales = {};
+  for (const caso of ["sin cambio", "sube a medias", "baja a medias"]) {
+    await abrir();
+    if (caso !== "sin cambio") { await A.evalua(`__tlahcuilo.poner("alta", "prueba", { inmediato: true }).then(() => true)`); await quieto(); }
+    if (caso === "sube a medias") { await A.evalua(`__tlahcuilo.poner("ligera", "prueba", { inmediato: true }).then(() => true)`); await quieto(); }
+    const antes = JSON.parse(await estado()).E.platina;
+    const r = await gestoMacro(async () => {
+      if (caso === "sin cambio") return null;
+      const a = JSON.parse(await estado()).E.platina;
+      await A.evalua(`__tlahcuilo.poner("${caso === "sube a medias" ? "alta" : "ligera"}", "prueba").then(() => true)`); await A.w(450);
+      return { a, n: await nivel() };
+    });
+    await quieto(); await A.w(300);
+    const fin = await estado(); finales[caso] = fin;
+    ok(JSON.parse(fin).E.platina !== antes, `${caso}: el gesto movió la platina (${antes} → ${JSON.parse(fin).E.platina})`);
+    if (caso === "sube a medias") {
+      ok(r.n.nivel === "ligera" && r.n.cambiando, `subir espera con el dedo abajo (nivel ${r.n.nivel}, pendiente ${r.n.cambiando})`);
+      ok((await nivel()).nivel === "alta", "y entra al levantar el dedo");
+    }
+    if (caso === "baja a medias") ok(r.n.nivel === "ligera", `bajar no espera al dedo (nivel ${r.n.nivel})`);
+    if (caso !== "sin cambio") mismo(finales["sin cambio"], fin, `${caso}: el gesto termina igual que sin cambio de nivel`);
+  }
+
+  // -------------------------------------------------------------- 6 · subida sola
+  console.log("== 6 · subida sola (aparato en alta)");
+  await abrir("&calidad=alta");
+  await hasta(`__tlahcuilo.nivel === "alta" && !__tlahcuilo.cambiando`, 30000);
+  n = await nivel();
+  const entradas = n.historia.filter((h) => h.que === "entra").map((h) => `${h.nivel} (${h.razon})`);
+  ok(entradas[0]?.startsWith("ligera") && entradas[1]?.startsWith("alta"), "arranca en ligera y sube sola: " + entradas.join(" → "));
+  const bajo = n.historia.filter((h) => h.que === "bajó").map((h) => `${h.nivel} ${h.kb} KB`);
+  console.log("       paquetes: " + bajo.join(" · "));
+
+  // -------------------------------------------------------------- 7 · calidad automática
+  console.log("== 7 · la calidad automática baja sin perder estado");
+  await abrir();
+  await A.evalua(`__tlahcuilo.poner("alta", "prueba", { inmediato: true }).then(() => true)`); await practicar();
+  const e7 = await estado();
+  await A.evalua(`__tlahcuilo.alCambiarCalidad("ligera", "lento: prueba").then(() => true)`); await quieto(); await A.w(200);
+  n = await nivel();
+  ok(n.nivel === "ligera", `baja a ligera (${n.nivel})`);
+  ok(n.techo === "ligera", `recuerda el techo del aparato (${n.techo})`);
+  mismo(e7, await estado(), "estado idéntico tras bajar");
+  ok(n.vestidos.includes("alta"), "alta sigue en memoria (volver no baja nada de la red)");
+
+  // -------------------------------------------------------------- 8 · contexto perdido
+  console.log("== 8 · contexto gráfico perdido");
+  await A.evalua(`localStorage.removeItem("cv-tlahcuilo-techo"); __tlahcuilo.poner("alta", "prueba", { inmediato: true }).then(() => true)`); await quieto();
+  const e8 = await estado();
+  await A.evalua(`(() => { const x = __demo.tres().renderer.getContext().getExtension("WEBGL_lose_context"); window.__ext = x; x.loseContext(); return true; })()`);
+  await A.w(600);
+  await A.evalua(`__ext.restoreContext(); true`);
+  await hasta(`__tlahcuilo.historia.some((h) => h.que === "contexto devuelto")`, 8000); await A.w(600);
+  n = await nivel();
+  ok(n.historia.some((h) => h.que === "contexto perdido"), "la página se entera de la pérdida");
+  ok(n.nivel === "ligera", `vuelve en ligera (${n.nivel})`);
+  ok(!n.vestidos.includes("alta"), "suelta alta para no volver a quedarse sin memoria");
+  mismo(e8, await estado(), "estado idéntico tras recuperar el contexto");
+  ok(await A.evalua(`(() => { const s = __demo.sonda3d(); return !!s; })()`).catch(() => false), "la vista 3D vuelve a dibujar");
+  await A.foto("tla-contexto.png");
+  await A.evalua(`localStorage.removeItem("cv-tlahcuilo-techo"); true`);
+
+  // -------------------------------------------------------------- 9 · selector visible
+  console.log("== 9 · selector de nivel en pantalla");
+  await abrir();
+  const boton = (b) => j(`(() => { const e = document.querySelector('#nivel-sel [data-nivel="${b}"]'), r = e.getBoundingClientRect(); return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2, an: r.width, al: r.height, encima: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e, pulsado: e.getAttribute("aria-pressed") }); })()`);
+  for (const b of ["auto", "ligera", "alta"]) { const r = await boton(b); ok(r.encima && r.an >= 44 && r.al >= 40 && r.x > 0 && r.x < ANCHO, `«${b}» visible y tocable en ${ANCHO} px (${Math.round(r.an)} × ${Math.round(r.al)})`); }
+  ok((await boton("auto")).pulsado === "true", "empieza en Auto");
+  let b = await boton("alta"); await A.toque(b.x, b.y, 300);
+  await hasta(`__tlahcuilo.nivel === "alta" && !__tlahcuilo.cambiando`, 30000);
+  ok((await nivel()).nivel === "alta" && (await boton("alta")).pulsado === "true", "tocar «Alta» sube a alta y queda marcado");
+  ok(/Alta/.test(await A.evalua(`document.getElementById("nivel-estado").textContent`)), "el letrero dice el nivel en uso");
+  b = await boton("ligera"); await A.toque(b.x, b.y, 300); await quieto(); await A.w(300);
+  ok((await nivel()).nivel === "ligera" && (await boton("ligera")).pulsado === "true", "tocar «Ligera» baja a ligera");
+  b = await boton("auto"); await A.toque(b.x, b.y, 300); await quieto(); await A.w(600);
+  n = await nivel();
+  ok(n.eleccion === "auto" && n.nivel === n.meta && (await boton("auto")).pulsado === "true", `«Auto» vuelve a lo que diga el aparato (${n.nivel})`);
+  await A.evalua(`localStorage.clear(); true`);
+
+  // -------------------------------------------------------------- 10 · la tinta
+  console.log("== 10 · la tinta es un parámetro");
+  const fuente = readFileSync(join(RAIZ, "kit", "tlahcuilo.js"), "utf8");
+  const lineas = fuente.split(/\r?\n/).filter((l) => /^export const TINTA = "#[0-9A-Fa-f]{6}";/.test(l));
+  const TINTA = (lineas[0]?.match(/#[0-9A-Fa-f]{6}/) || [""])[0].toLowerCase();
+  ok(lineas.length === 1, `kit/tlahcuilo.js: una sola línea la define (${TINTA})`);
+  const otros = [];
+  for (const f of readdirSync(join(RAIZ, "kit")).filter((x) => x.endsWith(".js"))) if (f !== "tlahcuilo.js" && TINTA && readFileSync(join(RAIZ, "kit", f), "utf8").toLowerCase().includes(TINTA + '"')) otros.push(f);
+  for (const f of ["demo.js"]) if (TINTA && readFileSync(join(RAIZ, PIEZA, f), "utf8").toLowerCase().includes(TINTA)) otros.push(PIEZA + "/" + f);
+  ok(!otros.length, `ningún otro módulo repite el color (${otros.join(", ") || "ninguno"})`);
+  let ts = await j("__tla.tintas()");
+  ok(ts.length === 1 && ts[0] === TINTA, `todos los contornos usan esa tinta (${ts.join(", ")})`);
+  await A.evalua(`__tlahcuilo.tinta("#102a43")`); ts = await j("__tla.tintas()");
+  ok(ts.length === 1 && ts[0] === "#102a43", `T.tinta() la cambia en vivo (${ts.join(", ")})`);
+  await A.evalua(`__tlahcuilo.tinta("${TINTA}")`);
+
+  const errores = A.consola.filter((x) => !/favicon|WebGL: CONTEXT_LOST|context lost|Context Lost|THREE.WebGLRenderer: Context/i.test(x));
+  ok(!errores.length, `consola sin errores (${errores.slice(0, 3).join(" | ") || "limpia"})`);
+} catch (err) { mal++; console.log("  MAL la prueba se cayó:", err.stack || err.message); } finally { A.cerrar(); }
+console.log(mal ? `${mal} MAL · ${avisos} avisos` : `TODO BIEN · ${avisos} avisos`);
+process.exit(mal ? 1 : 0);
